@@ -7,13 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
-import Mathlib.Analysis.Normed.Module.FiniteDimension
-import TauCeti.Analysis.Calculus.SecondOrderExpansion
-import TauCeti.Analysis.ODE.ExponentialDichotomy
-import TauCeti.Geometry.Manifold.VectorField.Chart.Linearization
-import TauCeti.Topology.Algebra.Module.BilinearForm
+import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrderTaylor
+import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
-import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 
@@ -64,213 +60,6 @@ open scoped ContDiff Manifold NNReal Topology
 
 namespace SymplecticGeometry
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- **A positive quadratic term on a face, at second order.** Let `Φ z - B z z = o(‖z‖²)` at `0`,
-for a continuous bilinear form `B` with `c * ‖P z‖ ^ 2 ≤ B (P z) (P z)` for a continuous linear
-map `P` and some `c > 0`. Let `ν₁`, `ν₂` measure `P z` and `(1 - P) z` up to a constant `C`:
-`ν₁ z ≤ C * ‖P z‖`, `‖P z‖ ≤ C * ν₁ z` and `‖(1 - P) z‖ ≤ C * ν₂ z`. Then there are `r₀ > 0` and
-`δ > 0` with `0 < Φ z` whenever `ν₁ z = r` and `ν₂ z ≤ δ * r` for some `0 < r ≤ r₀`. -/
-theorem _root_.Asymptotics.IsLittleO.exists_pos_forall_pos_of_mul_norm_sq_le {Φ : E → ℝ}
-    {B : E →L[ℝ] E →L[ℝ] ℝ}
-    (hΦ : (fun z ↦ Φ z - B z z) =o[𝓝 0] fun z ↦ ‖z‖ ^ 2) {P : E →L[ℝ] E} {c : ℝ} (hc : 0 < c)
-    (hB : ∀ z, c * ‖P z‖ ^ 2 ≤ B (P z) (P z)) {ν₁ ν₂ : E → ℝ} {C : ℝ} (hC : 0 < C)
-    (h₁ : ∀ z, ν₁ z ≤ C * ‖P z‖) (h₁' : ∀ z, ‖P z‖ ≤ C * ν₁ z)
-    (h₂ : ∀ z, ‖(1 - P) z‖ ≤ C * ν₂ z) :
-    ∃ r₀ > 0, ∃ δ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ z, ν₁ z = r → ν₂ z ≤ δ * r → 0 < Φ z := by
-  set b := ‖B‖ + 1
-  set δ := min 1 (c / (6 * b * C ^ 4))
-  have hδ : 0 < δ := lt_min one_pos (by positivity)
-  have hδ1 : δ ≤ 1 := min_le_left _ _
-  have hδc : 6 * b * C ^ 4 * δ ≤ c := by
-    have := min_le_right 1 (c / (6 * b * C ^ 4))
-    rwa [le_div_iff₀' (by positivity)] at this
-  set ε := c / (16 * C ^ 4)
-  have hε : 0 < ε := by positivity
-  obtain ⟨ρ, hρ, hball⟩ := Metric.eventually_nhds_iff_ball.1 (hΦ.def hε)
-  refine ⟨ρ / (4 * C), by positivity, δ, hδ, fun r hr hrρ z hz1 hz2 ↦ ?_⟩
-  set u := P z
-  set v := (1 - P) z
-  have hzuv : z = u + v := by simp [u, v]
-  have hu := norm_nonneg u
-  have hv := norm_nonneg v
-  have hur : r ≤ C * ‖u‖ := hz1 ▸ h₁ z
-  have hur' : ‖u‖ ≤ C * r := hz1 ▸ h₁' z
-  have hvr : ‖v‖ ≤ C * (δ * r) := (h₂ z).trans (by gcongr)
-  have hvr' : ‖v‖ ≤ C * r := hvr.trans (by gcongr; nlinarith)
-  have hzr : ‖z‖ ≤ 2 * C * r := by
-    rw [hzuv]
-    linarith [norm_add_le u v]
-  have hzρ : ‖z‖ < ρ := by
-    have : 2 * C * r ≤ ρ / 2 := by
-      rw [le_div_iff₀' (by positivity)] at hrρ
-      linarith
-    linarith
-  have hrem := hball z (mem_ball_zero_iff.2 hzρ)
-  simp only [Real.norm_eq_abs, abs_pow, abs_norm] at hrem
-  -- The cross terms are at most `3 * b * C ^ 2 * δ * r ^ 2`.
-  have hsplit : B z z = B u u + B u v + B v z := by
-    have e1 : B (u + v) z = B u z + B v z := by simp
-    have e2 : B u (u + v) = B u u + B u v := by simp
-    rw [← hzuv] at e1 e2
-    rw [e1, e2]
-  have huv : |B u v| ≤ b * (C * r) * (C * (δ * r)) :=
-    calc |B u v| ≤ ‖B‖ * ‖u‖ * ‖v‖ := by
-          rw [← Real.norm_eq_abs]; exact B.le_opNorm₂ u v
-      _ ≤ b * (C * r) * (C * (δ * r)) := by gcongr; linarith
-  have hvz : |B v z| ≤ b * (C * (δ * r)) * (2 * C * r) :=
-    calc |B v z| ≤ ‖B‖ * ‖v‖ * ‖z‖ := by
-          rw [← Real.norm_eq_abs]; exact B.le_opNorm₂ v z
-      _ ≤ b * (C * (δ * r)) * (2 * C * r) := by gcongr; linarith
-  have hcu : c * r ^ 2 ≤ C ^ 2 * B u u := by
-    have h1 : r ^ 2 ≤ C ^ 2 * ‖u‖ ^ 2 := by
-      rw [← mul_pow]; exact pow_le_pow_left₀ hr.le hur 2
-    have h2 := hB z
-    nlinarith [sq_nonneg C]
-  have hcross : C ^ 2 * (3 * b * C ^ 2 * δ * r ^ 2) ≤ c * r ^ 2 / 2 := by
-    have : C ^ 2 * (3 * b * C ^ 2 * δ * r ^ 2) = (6 * b * C ^ 4 * δ) * r ^ 2 / 2 := by ring
-    rw [this]
-    gcongr
-  have hremC : C ^ 2 * (ε * ‖z‖ ^ 2) ≤ c * r ^ 2 / 4 := by
-    have hz2 : ‖z‖ ^ 2 ≤ 4 * C ^ 2 * r ^ 2 := by
-      have := pow_le_pow_left₀ (norm_nonneg z) hzr 2
-      nlinarith
-    have : C ^ 2 * (ε * (4 * C ^ 2 * r ^ 2)) = c * r ^ 2 / 4 := by
-      simp only [ε]; field_simp; ring
-    rw [← this]
-    gcongr
-  have hC2 : 0 < C ^ 2 := by positivity
-  have key : 0 < C ^ 2 * Φ z := by
-    have hΦ' : B z z - ε * ‖z‖ ^ 2 ≤ Φ z := by linarith [neg_abs_le (Φ z - B z z)]
-    have hBzz : B u u - 3 * b * C ^ 2 * δ * r ^ 2 ≤ B z z := by
-      rw [hsplit]
-      have : b * (C * r) * (C * (δ * r)) + b * (C * (δ * r)) * (2 * C * r) =
-          3 * b * C ^ 2 * δ * r ^ 2 := by ring
-      linarith [neg_abs_le (B u v), neg_abs_le (B v z)]
-    have hr2 : 0 < c * r ^ 2 := by positivity
-    nlinarith
-  exact pos_of_mul_pos_right key hC2.le
-
-/-- **Second-order expansion through a map tangent to the identity.** Let `φ` be `C²` at `w₀`
-with vanishing derivative there, and let `ψ` send `0` to `w₀` with derivative the identity at
-`0`. Then `φ (ψ z) - φ w₀ - D²φ(w₀) z z / 2 = o(‖z‖²)` at `0`. -/
-theorem _root_.ContDiffAt.isLittleO_comp_sub_sub_fderiv_fderiv {φ : E → ℝ} {w₀ : E}
-    (hφ : ContDiffAt ℝ 2 φ w₀)
-    (hφ' : fderiv ℝ φ w₀ = 0) {ψ : E → E}
-    (hψ : HasFDerivAt ψ (ContinuousLinearMap.id ℝ E) 0) (hψ0 : ψ 0 = w₀) :
-    (fun z ↦ φ (ψ z) - φ w₀ - (2⁻¹ : ℝ) * fderiv ℝ (fderiv ℝ φ) w₀ z z) =o[𝓝 0]
-      fun z ↦ ‖z‖ ^ 2 := by
-  set H := fderiv ℝ (fderiv ℝ φ) w₀
-  have hT : Tendsto ψ (𝓝 0) (𝓝 w₀) := hψ0 ▸ hψ.continuousAt.tendsto
-  have hO : (fun z ↦ ψ z - w₀) =O[𝓝 0] fun z ↦ z := by
-    simpa [hψ0] using hψ.isBigO_sub
-  have hd : (fun z ↦ ψ z - w₀ - z) =o[𝓝 0] fun z ↦ z := by
-    simpa [hψ0] using hψ.isLittleO
-  -- The Taylor remainder of `φ` at `w₀`, along `ψ`.
-  have h1 : (fun z ↦ φ (ψ z) - φ w₀ - fderiv ℝ φ w₀ (ψ z - w₀) -
-      (2⁻¹ : ℝ) • H (ψ z - w₀) (ψ z - w₀)) =o[𝓝 0] fun z ↦ ‖z‖ ^ 2 :=
-    (hφ.isLittleO_sub_taylor_two.comp_tendsto hT).trans_isBigO (hO.norm_norm.pow 2)
-  -- The change of the quadratic term from `ψ z - w₀` to `z`.
-  have hbil (T : E →L[ℝ] E →L[ℝ] ℝ) {d y : E → E} (hd : d =o[𝓝 0] fun z ↦ z)
-      (hy : y =O[𝓝 0] fun z ↦ z) : (fun z ↦ T (d z) (y z)) =o[𝓝 0] fun z ↦ ‖z‖ ^ 2 := by
-    have h : (fun z ↦ ‖d z‖ * ‖y z‖) =o[𝓝 0] fun z ↦ ‖z‖ * ‖z‖ :=
-      hd.norm_norm.mul_isBigO hy.norm_norm
-    refine (IsBigO.of_bound ‖T‖ (Eventually.of_forall fun z ↦ ?_)).trans_isLittleO
-      (h.congr_right fun z ↦ (sq _).symm)
-    simpa [mul_assoc] using T.le_opNorm₂ (d z) (y z)
-  have h2 := hbil H hd hO
-  have h3 := hbil H.flip hd (isBigO_refl _ _)
-  refine ((h1.add ((h2.add h3).const_mul_left (2⁻¹ : ℝ)))).congr_left fun z ↦ ?_
-  have e : H (ψ z - w₀ - z) (ψ z - w₀) + H.flip (ψ z - w₀ - z) z =
-      H (ψ z - w₀) (ψ z - w₀) - H z z := by
-    simp only [map_sub]
-    simp
-    ring
-  rw [hφ']
-  simp only [smul_eq_mul, e]
-  simp
-  ring
-
-/-- A continuous linear map injective on the range of a continuous linear map `P` on a
-finite-dimensional space is bounded below there: `m * ‖P v‖ ≤ ‖L (P v)‖` for some `m > 0`. -/
-theorem _root_.ContinuousLinearMap.exists_pos_mul_norm_le_norm_apply_apply
-    [FiniteDimensional ℝ E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (P : E →L[ℝ] E) (L : E →L[ℝ] F) (hL : ∀ v, L (P v) = 0 → P v = 0) :
-    ∃ m > 0, ∀ v, m * ‖P v‖ ≤ ‖L (P v)‖ := by
-  set V := LinearMap.range (P : E →ₗ[ℝ] E)
-  set L' : V →ₗ[ℝ] F := (L : E →ₗ[ℝ] F).comp V.subtype
-  have hker : LinearMap.ker L' = ⊥ := by
-    refine (Submodule.eq_bot_iff _).2 fun ⟨w, hw⟩ hw0 ↦ ?_
-    obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hw
-    exact Subtype.ext (hL v hw0)
-  obtain ⟨K, hK, hKL⟩ := L'.exists_antilipschitzWith hker
-  refine ⟨(K : ℝ)⁻¹, by positivity, fun v ↦ ?_⟩
-  have h := ZeroHomClass.bound_of_antilipschitz L' hKL ⟨P v, LinearMap.mem_range_self _ v⟩
-  rw [inv_mul_le_iff₀ (by positivity)]
-  simpa [L'] using h
-
-end SymplecticGeometry
-
-namespace TauCeti.IsManifoldNondegenerateCriticalPoint
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
-  {f : M → ℝ} {p : M}
-  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
-
-/-- **The Hessian is positive definite on the stable subspace of the negative gradient.** For a
-smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of `f`, `A` the chart
-derivative at `p` of `-∇f`, and `P` a projection giving an exponential dichotomy of `A`. Then the
-second derivative of `f` read in the extended chart at `p` is positive definite on the range of
-`P`: `c * ‖P v‖ ^ 2 ≤ D²(f ∘ φ⁻¹)(φ p) (P v) (P v)` for some `c > 0` and every `v`. -/
-theorem exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient
-    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
-    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    ∃ c > 0, ∀ v : E, c * ‖P v‖ ^ 2 ≤
-      fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p)
-        (P v) (P v) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  -- The negative gradient of `f` is the gradient of `-f`, which is gradient-like for `-f`.
-  have hA' : A = sectionLinearization (F := E) 𝓘(ℝ, E) id (mgradient 𝓘(ℝ, E) (-f)) p :=
-    ContinuousLinearMap.coe_injective <| by
-      rw [hA, sectionLinearization_eq_vectorFieldChartDerivative,
-        SymplecticGeometry.mgradient_neg']
-  obtain ⟨c, hc, hcB⟩ :=
-    (SymplecticGeometry.isGradientLike_mgradient g (-f)).exists_pos_mul_norm_sq_le_fderiv_fderiv
-      hp.neg (mdifferentiableAt_mgradient hp.neg.contMDiffAt) hA'
-  set e := extChartAt 𝓘(ℝ, E) p
-  set H := fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p)
-  have hneg : fderiv ℝ (fderiv ℝ ((-f) ∘ e.symm)) (e p) = -H := by
-    have : fderiv ℝ ((-f) ∘ e.symm) = fun y ↦ -fderiv ℝ (f ∘ e.symm) y :=
-      funext fun y ↦ fderiv_neg (f := f ∘ e.symm)
-    rw [this]
-    exact fderiv_neg (f := fderiv ℝ (f ∘ e.symm))
-  -- `-H` is a Lyapunov form of `A`, so `H` is positive definite on its stable subspace.
-  set V := LinearMap.range (P : E →ₗ[ℝ] E)
-  have hpos (v : V) (hv : v ≠ 0) : 0 < H v v := by
-    have hvs : (v : E) ∈ A.stableSubspace := by
-      rw [← ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu]
-      exact v.property
-    have h := ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace
-      hp.neg.isSymmSndFDerivAt_comp_extChartAt_symm hc hcB hvs (by simpa using hv)
-    rw [hneg] at h
-    simpa using h
-  obtain ⟨c', hc', hc'H⟩ := (isCompact_singleton (x := ())).exists_pos_forall_mul_norm_sq_le
-    (b := fun _ ↦ H.bilinearComp V.subtypeL V.subtypeL) continuousOn_const
-    fun _ _ v hv ↦ by simpa using hpos v hv
-  refine ⟨c', hc', fun v ↦ ?_⟩
-  simpa using hc'H () rfl ⟨P v, LinearMap.mem_range_self _ v⟩
-
-end TauCeti.IsManifoldNondegenerateCriticalPoint
-
-namespace SymplecticGeometry
-
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
@@ -311,8 +100,7 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
       (χ.symm 0) := by
     rw [hχ0]
     have : (χ : E → E) = q ∘ e.symm := by
-      rw [extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ)]
-      rfl
+      rw [extChartAt_model_symm_eq_chartAt_symm (𝕜 := ℝ), OpenPartialHomeomorph.coe_trans]
     rw [this]
     simpa using hq
   have hψ : HasFDerivAt χ.symm (ContinuousLinearMap.id ℝ E) 0 := by
@@ -336,29 +124,43 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
     rw [← hfa, ← hfz]
     simp [H, e]
   -- The comparison of the two norms with the norm of `E`.
-  obtain ⟨m₁, hm₁, hL₁m⟩ := P.exists_pos_mul_norm_le_norm_apply_apply L₁ hL₁
-  obtain ⟨m₂, hm₂, hL₂m⟩ := (1 - P).exists_pos_mul_norm_le_norm_apply_apply L₂ hL₂
-  set C := ‖L₁‖ + m₁⁻¹ + m₂⁻¹
-  have hC : 0 < C := by positivity
-  have hinv {m x y : ℝ} (hm : 0 < m) (hmC : m⁻¹ ≤ C) (hx : 0 ≤ x) (h : m * x ≤ y) :
-      x ≤ C * y := by
-    have hy : 0 ≤ y := (mul_nonneg hm.le hx).trans h
-    calc x = m⁻¹ * (m * x) := by field_simp
-      _ ≤ m⁻¹ * y := by gcongr
-      _ ≤ C * y := by gcongr
-  have hm₁C : m₁⁻¹ ≤ C := by simp only [C]; linarith [norm_nonneg L₁, inv_pos.2 hm₂]
-  have hm₂C : m₂⁻¹ ≤ C := by simp only [C]; linarith [norm_nonneg L₁, inv_pos.2 hm₁]
-  have hL₁C : ‖L₁‖ ≤ C := by simp only [C]; linarith [inv_pos.2 hm₁, inv_pos.2 hm₂]
+  obtain ⟨C₁, hC₁, hC₁L⟩ :=
+    (isCompact_singleton (x := ())).exists_norm_le_mul_norm_apply_of_continuousOn
+      (L := fun _ ↦ L₁ ∘L (LinearMap.range (P : E →ₗ[ℝ] E)).subtypeL) continuousOn_const
+      fun _ _ ↦ (injective_iff_map_eq_zero _).2 fun ⟨w, hw⟩ h0 ↦ by
+        obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hw
+        refine Subtype.ext (hL₁ v ?_)
+        simpa only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+          Submodule.coe_subtypeL, Submodule.subtype_apply] using h0
+  obtain ⟨C₂, -, hC₂L⟩ :=
+    (isCompact_singleton (x := ())).exists_norm_le_mul_norm_apply_of_continuousOn
+      (L := fun _ ↦ L₂ ∘L (LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)).subtypeL)
+      continuousOn_const
+      fun _ _ ↦ (injective_iff_map_eq_zero _).2 fun ⟨w, hw⟩ h0 ↦ by
+        obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hw
+        refine Subtype.ext (hL₂ v ?_)
+        simpa only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+          Submodule.coe_subtypeL, Submodule.subtype_apply] using h0
+  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by
+    simpa only [← Submodule.norm_coe, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+      Submodule.coe_subtypeL, Submodule.subtype_apply] using
+      hC₁L () rfl ⟨P z, LinearMap.mem_range_self _ z⟩
+  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by
+    simpa only [← Submodule.norm_coe, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
+      Submodule.coe_subtypeL, Submodule.subtype_apply] using
+      hC₂L () rfl ⟨(1 - P) z, LinearMap.mem_range_self _ z⟩
+  set C := max ‖L₁‖ (max C₁ C₂)
   have hB (z : E) : c / 2 * ‖P z‖ ^ 2 ≤ ((2⁻¹ : ℝ) • H) (P z) (P z) := by
-    have h := hcH z
-    simp only [H, e] at h ⊢
-    simp at h ⊢
-    linarith
-  obtain ⟨r₀, hr₀, δ, hδ, h⟩ := hΦ.exists_pos_forall_pos_of_mul_norm_sq_le (half_pos hc) hB hC
+    rw [smul_apply, smul_apply, smul_eq_mul]
+    linarith [hcH z]
+  obtain ⟨r₀, hr₀, δ, hδ, h⟩ := hΦ.exists_pos_forall_pos_of_mul_norm_sq_le (half_pos hc) hB
+    (lt_max_of_lt_right (lt_max_of_lt_left hC₁))
     (ν₁ := fun z ↦ ‖L₁ (P z)‖) (ν₂ := fun z ↦ ‖L₂ ((1 - P) z)‖)
-    (fun z ↦ (L₁.le_opNorm _).trans (by gcongr))
-    (fun z ↦ hinv hm₁ hm₁C (norm_nonneg _) (hL₁m z))
-    (fun z ↦ hinv hm₂ hm₂C (norm_nonneg _) (hL₂m z))
+    (fun z ↦ (L₁.le_opNorm _).trans (by gcongr; exact le_max_left _ _))
+    (fun z ↦ (hC₁P z).trans
+      (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (norm_nonneg _)))
+    (fun z ↦ (hC₂P z).trans
+      (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) (norm_nonneg _)))
   exact ⟨r₀, hr₀, δ, hδ, fun r hr hrr₀ z h1 h2 ↦ sub_pos.1 (h r hr hrr₀ z h1 h2)⟩
 
 /-- **The face inequalities of a box at a critical point.** For a smooth Riemannian metric `g`,
