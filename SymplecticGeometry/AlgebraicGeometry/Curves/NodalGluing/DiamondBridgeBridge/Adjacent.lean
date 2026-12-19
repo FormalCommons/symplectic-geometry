@@ -261,23 +261,24 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
 /-- The case of `exists_contractionStep_contractBridge_iso_of_adjacent` with the shared node
 named: it is the node `j` of `v₁` and `k` of `v₂`. -/
 private theorem exists_contractionStep_contractBridge_iso_of_eq
-    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R)
-    {v₁ v₂ : C.ι} {p₁ p₂ : Fin 2 → C.Flag × Bool} (hne : v₁ ≠ v₂)
-    (hbridge₁ : ∀ q, (flagPoint C.data q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1) (hp₁ : (p₁ 0).1 ≠ (p₁ 1).1)
-    (hm₁ : ∀ l, (C.marking.point l).1 ≠ v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
-    (hbridge₂ : ∀ q, (flagPoint C.data q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hp₂ : (p₂ 0).1 ≠ (p₂ 1).1)
-    (hm₂ : ∀ l, (C.marking.point l).1 ≠ v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
-    {j k : Fin 2} (hjk : p₂ k = ((p₁ j).1, !(p₁ j).2))
-    (hA : (flagPoint C.data ((p₁ j.rev).1, !(p₁ j.rev).2)).1 ≠ v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hbridge₁ hp₁ hm₁) D₁ ∧
-      ContractionStep (C.contractBridge hbridge₂ hp₂ hm₂) D₂ ∧
+    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v₁ v₂ : C.ι} (hne : v₁ ≠ v₂)
+    (hv₁ : C.marking.IsUnmarkedBridge v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
+    (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
+    {j k : Fin 2} (hjk : hv₂.flags k = ((hv₁.flags j).1, !(hv₁.flags j).2))
+    (hA : (flagPoint C.data ((hv₁.flags j.rev).1, !(hv₁.flags j.rev).2)).1 ≠ v₂) :
+    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
+        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
+      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
+        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
-  have hjk' : p₁ j = ((p₂ k).1, !(p₂ k).2) := by rw [hjk, Bool.not_not]
+  have hbridge₁ := hv₁.flagPoint_fst_eq_iff
+  have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
+  have hm₁ := hv₁.point_fst_ne
+  have hbridge₂ := hv₂.flagPoint_fst_eq_iff
+  have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
+  have hm₂ := hv₂.point_fst_ne
+  have hjk' : hv₁.flags j = ((hv₂.flags k).1, !(hv₂.flags k).2) := by rw [hjk, Bool.not_not]
   have hB := fst_flagPoint_rev_ne_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA
-  have hb₂ := fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge hbridge₁ hbridge₂ hp₂ hjk hA
-    hp₁ hne
-  have hb₁ := fst_flagPoint_contractBridge_eq_iff_of_bridge_of_bridge hbridge₂ hbridge₁ hp₁ hjk'
-    hB hp₂ hne.symm
   -- The steps contract the bridges at their chosen flag points; the arrows `e₁` and `e₂` compare
   -- them with the contractions at the flag points `adjacentBridgeFlagPoints`.
   obtain ⟨D₁, hD₁, ⟨e₁⟩⟩ :=
@@ -320,16 +321,15 @@ zero of `C`, carrying no mark, such that one attaching point of `v₁` lies on `
 does not: the two bridges share exactly one node. After contracting either of them, a contraction
 step contracts the other one, and the two curves obtained are isomorphic. -/
 theorem exists_contractionStep_contractBridge_iso_of_adjacent
-    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R)
-    {v₁ v₂ : C.ι} {p₁ p₂ : Fin 2 → C.Flag × Bool} (hne : v₁ ≠ v₂)
-    (hbridge₁ : ∀ q, (flagPoint C.data q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1) (hp₁ : (p₁ 0).1 ≠ (p₁ 1).1)
-    (hm₁ : ∀ l, (C.marking.point l).1 ≠ v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
-    (hbridge₂ : ∀ q, (flagPoint C.data q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hp₂ : (p₂ 0).1 ≠ (p₂ 1).1)
-    (hm₂ : ∀ l, (C.marking.point l).1 ≠ v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
-    (hadj : ∃ j, (flagPoint C.data ((p₁ j).1, !(p₁ j).2)).1 = v₂)
-    (hnb : ∃ j, (flagPoint C.data ((p₁ j).1, !(p₁ j).2)).1 ≠ v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hbridge₁ hp₁ hm₁) D₁ ∧
-      ContractionStep (C.contractBridge hbridge₂ hp₂ hm₂) D₂ ∧
+    (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) {v₁ v₂ : C.ι} (hne : v₁ ≠ v₂)
+    (hv₁ : C.marking.IsUnmarkedBridge v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
+    (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
+    (hadj : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂)
+    (hnb : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 ≠ v₂) :
+    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
+        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
+      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
+        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) := by
   obtain ⟨j, hj⟩ := hadj
   obtain ⟨j', hj'⟩ := hnb
@@ -337,11 +337,10 @@ theorem exists_contractionStep_contractBridge_iso_of_adjacent
   obtain rfl : j' = j.rev := by
     fin_cases j <;> fin_cases j'
     exacts [(hj' hj).elim, rfl, rfl, (hj' hj).elim]
-  obtain ⟨k, hk⟩ : ∃ k, p₂ k = ((p₁ j).1, !(p₁ j).2) := by
-    rcases (hbridge₂ _).mp hj with h | h
+  obtain ⟨k, hk⟩ : ∃ k, hv₂.flags k = ((hv₁.flags j).1, !(hv₁.flags j).2) := by
+    rcases (hv₂.flagPoint_fst_eq_iff _).mp hj with h | h
     exacts [⟨0, h.symm⟩, ⟨1, h.symm⟩]
-  exact C.exists_contractionStep_contractBridge_iso_of_eq hne hbridge₁ hp₁ hm₁ hg₁ hbridge₂ hp₂
-    hm₂ hg₂ hk hj'
+  exact C.exists_contractionStep_contractBridge_iso_of_eq hne hv₁ hg₁ hv₂ hg₂ hk hj'
 
 /-- **Two adjacent bridges can be contracted in either order, in the stable range.** Let `C` be a
 connected curve with finitely many components and nodes, whose dual graph, with the genera of the
@@ -354,21 +353,20 @@ theorem exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq
     [DecidableEq C.Flag] [Fintype (N ⊕ R)]
     (hrange : 0 < 2 * ((dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus : ℤ) -
       2 + Fintype.card (N ⊕ R))
-    {v₁ v₂ : C.ι} {p₁ p₂ : Fin 2 → C.Flag × Bool} (hne : v₁ ≠ v₂)
-    (hbridge₁ : ∀ q, (flagPoint C.data q).1 = v₁ ↔ q = p₁ 0 ∨ q = p₁ 1) (hp₁ : (p₁ 0).1 ≠ (p₁ 1).1)
-    (hm₁ : ∀ l, (C.marking.point l).1 ≠ v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
-    (hbridge₂ : ∀ q, (flagPoint C.data q).1 = v₂ ↔ q = p₂ 0 ∨ q = p₂ 1) (hp₂ : (p₂ 0).1 ≠ (p₂ 1).1)
-    (hm₂ : ∀ l, (C.marking.point l).1 ≠ v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
-    {j : Fin 2} (hj : (flagPoint C.data ((p₁ j).1, !(p₁ j).2)).1 = v₂) :
-    ∃ D₁ D₂, ContractionStep (C.contractBridge hbridge₁ hp₁ hm₁) D₁ ∧
-      ContractionStep (C.contractBridge hbridge₂ hp₂ hm₂) D₂ ∧
+    {v₁ v₂ : C.ι} (hne : v₁ ≠ v₂)
+    (hv₁ : C.marking.IsUnmarkedBridge v₁) (hg₁ : surfaceGenus (C.X v₁) = 0)
+    (hv₂ : C.marking.IsUnmarkedBridge v₂) (hg₂ : surfaceGenus (C.X v₂) = 0)
+    {j : Fin 2} (hj : (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂) :
+    ∃ D₁ D₂, ContractionStep (C.contractBridge hv₁.flagPoint_fst_eq_iff
+        hv₁.fst_flags_zero_ne_fst_flags_one hv₁.point_fst_ne) D₁ ∧
+      ContractionStep (C.contractBridge hv₂.flagPoint_fst_eq_iff
+        hv₂.fst_flags_zero_ne_fst_flags_one hv₂.point_fst_ne) D₂ ∧
       Nonempty (AuxiliaryIso I n D₁.marking D₂.marking) :=
-  C.exists_contractionStep_contractBridge_iso_of_adjacent hne hbridge₁ hp₁ hm₁ hg₁ hbridge₂ hp₂
-    hm₂ hg₂ ⟨j, hj⟩ <| by
-      obtain ⟨q, hq, hq'⟩ := exists_fst_flagPoint_ne_of_bridge_of_bridge _ C.marking hrange hne
-        ⟨⟨p₁, hbridge₁, hp₁⟩, hm₁⟩ hg₁ ⟨⟨p₂, hbridge₂, hp₂⟩, hm₂⟩ hg₂
-      rcases (hbridge₁ q).mp hq with rfl | rfl
-      exacts [⟨0, hq'⟩, ⟨1, hq'⟩]
+  C.exists_contractionStep_contractBridge_iso_of_adjacent hne hv₁ hg₁ hv₂ hg₂ ⟨j, hj⟩ <| by
+    obtain ⟨q, hq, hq'⟩ := exists_fst_flagPoint_ne_of_bridge_of_bridge _ C.marking hrange hne
+      hv₁ hg₁ hv₂ hg₂
+    rcases (hv₁.flagPoint_fst_eq_iff q).mp hq with rfl | rfl
+    exacts [⟨0, hq'⟩, ⟨1, hq'⟩]
 
 end AuxiliaryMarkedCurve
 

@@ -88,8 +88,6 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
       Nonempty (D₁ ⟶ D₂) := by
   cases h₁ with
   | @tail v₁ hv₁ hg₁ =>
-    have htail₁ := hv₁.flagPoint_fst_eq_iff
-    have hm₁ := hv₁.subsingleton_marks
     cases h₂ with
     | @tail v₂ hv₂ hg₂ =>
       have htail₂ := hv₂.flagPoint_fst_eq_iff
@@ -98,35 +96,30 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
         exact ⟨_, _, .refl, .refl, ⟨𝟙 _⟩⟩
       have hatt := fst_flagPoint_ne_of_tail_of_tail _ C.marking hrange hne hv₁ hg₁ hv₂ hg₂
       obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractTail_iso hv₁ hv₂ hne
-        ((fst_ne_fst_iff_of_tail_of_tail htail₁ htail₂ hne).mpr hatt) hg₁ hg₂
+        ((fst_ne_fst_iff_of_tail_of_tail hv₁.flagPoint_fst_eq_iff htail₂ hne).mpr hatt) hg₁ hg₂
       exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
     | @bridge v₂ hv₂ hg₂ =>
-      have hbridge₂ := hv₂.flagPoint_fst_eq_iff
-      have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
-      have hm₂ := hv₂.point_fst_ne
       by_cases hatt : (flagPoint C.data (hv₁.flag.1, !hv₁.flag.2)).1 = v₂
-      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_iso_of_tail_of_bridge htail₁ hm₁
-          hg₁ hbridge₂ hp₂ hm₂ hg₂ hatt
+      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ :=
+          C.exists_contractionStep_iso_of_tail_of_bridge hv₁ hg₁ hv₂ hg₂ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
-      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_iso_contractTail_contractBridge_of_ne htail₁ hm₁
-          hg₁ hbridge₂ hp₂ hm₂ hg₂ hatt
+      · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ :=
+          C.exists_iso_contractTail_contractBridge_of_ne hv₁ hg₁ hv₂ hg₂ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
   | @bridge v₁ hv₁ hg₁ =>
-    have hbridge₁ := hv₁.flagPoint_fst_eq_iff
-    have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
-    have hm₁ := hv₁.point_fst_ne
     cases h₂ with
     | @tail v₂ hv₂ hg₂ =>
-      have htail₂ := hv₂.flagPoint_fst_eq_iff
-      have hm₂ := hv₂.subsingleton_marks
       by_cases hatt : (flagPoint C.data (hv₂.flag.1, !hv₂.flag.2)).1 = v₁
-      · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ := C.exists_contractionStep_iso_of_tail_of_bridge htail₂
-          hm₂ hg₂ hbridge₁ hp₁ hm₁ hg₁ hatt
+      · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ :=
+          C.exists_contractionStep_iso_of_tail_of_bridge hv₂ hg₂ hv₁ hg₁ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, ⟨Groupoid.inv e⟩⟩
-      · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ := C.exists_iso_contractTail_contractBridge_of_ne htail₂
-          hm₂ hg₂ hbridge₁ hp₁ hm₁ hg₁ hatt
+      · obtain ⟨D₂, D₁, hD₂, hD₁, ⟨e⟩⟩ :=
+          C.exists_iso_contractTail_contractBridge_of_ne hv₂ hg₂ hv₁ hg₁ hatt
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, ⟨Groupoid.inv e⟩⟩
     | @bridge v₂ hv₂ hg₂ =>
+      have hbridge₁ := hv₁.flagPoint_fst_eq_iff
+      have hp₁ := hv₁.fst_flags_zero_ne_fst_flags_one
+      have hm₁ := hv₁.point_fst_ne
       have hbridge₂ := hv₂.flagPoint_fst_eq_iff
       have hp₂ := hv₂.fst_flags_zero_ne_fst_flags_one
       have hm₂ := hv₂.point_fst_ne
@@ -136,8 +129,8 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
       by_cases hadj : ∃ j, (flagPoint C.data ((hv₁.flags j).1, !(hv₁.flags j).2)).1 = v₂
       · obtain ⟨j, hj⟩ := hadj
         obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ :=
-          C.exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq hrange hne hbridge₁ hp₁
-            hm₁ hg₁ hbridge₂ hp₂ hm₂ hg₂ hj
+          C.exists_contractionStep_contractBridge_iso_of_fst_flagPoint_eq hrange hne hv₁ hg₁ hv₂
+            hg₂ hj
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
       · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractBridge_iso hne hbridge₁
           hp₁ hm₁ hg₁ hbridge₂ hp₂ hm₂ hg₂ fun k hk ↦ hadj ⟨k, hk⟩
