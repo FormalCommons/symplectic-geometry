@@ -31,8 +31,9 @@ existential; `SymplecticGeometry.IsPrestableDomain.arithmeticGenus_eq` computes 
 other choice of them.
 
 The predicate is used by `SymplecticGeometry.IsStableDomainCurve`, which adds the stability of
-every component, and is satisfied by the curve of every
-`SymplecticGeometry.StableMap` (`SymplecticGeometry.StableMap.isPrestableDomain`).
+every component, and is satisfied by the curve of every smooth map from a prestable domain, so of
+every stable map and every thickened map
+(`SymplecticGeometry.StableMap.SmoothNodalMap.isPrestableDomain`).
 
 ## Main definitions
 
@@ -193,7 +194,7 @@ genus `g`, contracting a component of genus zero that is a tail carrying at most
 prestable domain of genus `g`. -/
 theorem contractTail (h : IsPrestableDomain g C) {v : C.ι} (hv : C.marking.IsContractibleTail v)
     (hg : surfaceGenus (C.X v) = 0) :
-    IsPrestableDomain g (C.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks) := by
+    IsPrestableDomain g (C.contractTailOf hv) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
   have := connectedSpace_gluedCurve_deleteComponent_of_tail hv.flagPoint_fst_eq_iff (d := C.data)
   refine mk ?_
@@ -207,8 +208,7 @@ genus `g`, contracting a component of genus zero that is a bridge carrying no ma
 prestable domain of genus `g`. -/
 theorem contractBridge (h : IsPrestableDomain g C) {v : C.ι} (hv : C.marking.IsUnmarkedBridge v)
     (hg : surfaceGenus (C.X v) = 0) :
-    IsPrestableDomain g (C.contractBridge hv.flagPoint_fst_eq_iff
-      hv.fst_flags_zero_ne_fst_flags_one hv.point_fst_ne) := by
+    IsPrestableDomain g (C.contractBridgeOf hv) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, -⟩ := id h
   have := connectedSpace_gluedCurve_contractBridge hv.flagPoint_fst_eq_iff
     hv.fst_flags_zero_ne_fst_flags_one (d := C.data)

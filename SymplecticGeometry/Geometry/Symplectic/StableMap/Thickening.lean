@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.CategoryTheory.IsomorphismClasses
 public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
@@ -38,8 +39,9 @@ into the perturbation forms of the chart.
 
 For a finite set `A` of data and a family `Jfam` of almost complex structures on `M` over `P`,
 `SymplecticGeometry.StableMap.ThickenedMap Jfam β A` is an `A`-thickened map of class `β`
-([Pardon2016], Definition 9.2.3): a parameter `p`, a map `u` from a marked nodal curve, and for
-each datum `α` a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
+([Pardon2016], Definition 9.2.3): a parameter `p`, a smooth map `u` from a marked nodal curve
+(a `SymplecticGeometry.StableMap.SmoothNodalMap`, as for stable maps), and for each datum `α`
+a vector `e α`, a marking by the points where `u` meets the divisor of `α`, and an
 isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation. The
 perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
@@ -51,6 +53,15 @@ with the map groupoid, here with target `M` times the total spaces of the charts
 (`SymplecticGeometry.StableMap.ThickenedMap.toChartElements`); its API is `homMk`,
 `homMkOfAuxiliaryIso`, `hom_ext`, `toElementsFunctor` and `isIsomorphic_iff`.
 
+The thickened space `SymplecticGeometry.StableMap.thickened Jfam g n β A` is the set of
+isomorphism classes of the `A`-thickened maps of class `β` with finite automorphism group, with
+the API of `SymplecticGeometry.StableMap.moduli` (`thickened.mk`, `thickened.lift`,
+`thickened.ind`, `thickened.mk_eq_mk_iff`). Since an arrow of thickened maps preserves the
+vectors, the vector `e α` descends to the Kuranishi map
+`SymplecticGeometry.StableMap.kuranishi A α` of each datum `α` of `A`. The arrows of thickened
+maps may permute the extra marks of the markings, so the order of these marks is not part of a
+point of the thickened space. The topology of the thickened spaces is not defined here.
+
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
@@ -59,7 +70,7 @@ perturbation onto its antilinear part for the structure at hand.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1 and 9.2.3.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.1, 9.2.3 and 9.2.4.
 -/
 
 public noncomputable section
@@ -278,11 +289,13 @@ variable {P : Type}
 /-- **A thickened map** for a finite set `A` of thickening data ([Pardon2016], Definition 9.2.3),
 for a family `Jfam` of almost complex structures on `M` over `P`, in the class `β`:
 
-* a parameter `p`, and a nodal curve with `n` ordered marks and no auxiliary marks, presented by
-  finitely many Hausdorff compact connected Riemann surfaces glued into a connected curve of
-  arithmetic genus `g`;
-* a map `u` from its normalization to `M`, smooth on each component, taking the same value at the
-  two points of each flag pair, of class `β`;
+* a smooth map `u` of class `β` from a prestable domain of genus `g` with `n` ordered marks
+  (`SymplecticGeometry.StableMap.SmoothNodalMap`, which it extends): a nodal curve with `n`
+  ordered marks and no auxiliary marks, presented by finitely many Hausdorff compact connected
+  Riemann surfaces glued into a connected curve of arithmetic genus `g`, and a map from its
+  normalization to `M`, smooth on each component, taking the same value at the two points of
+  each flag pair;
+* a parameter `p`;
 * for each datum `α ∈ A`: a vector `e α` of its obstruction space; transversality of `u` to its
   divisor; a marking `marking α` with `n + r α` labels whose first `n` points are the marks of the
   curve and whose last `r α` points are exactly the points that `u` sends into the divisor, so
@@ -298,30 +311,9 @@ perturbations are already antilinear; here they are projected to their antilinea
 datum does not depend on the almost complex structure. Pardon does not ask explicitly that the
 curve be connected; here it is, as for `SymplecticGeometry.StableMap`. -/
 structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
-    (A : Finset (Datum I M g n)) where
+    (A : Finset (Datum I M g n)) extends SmoothNodalMap I M g n β where
   /-- The parameter of the thickened map. -/
   p : P
-  /-- The marked nodal curve. -/
-  curve : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty
-  /-- The map, on the normalization of the curve. -/
-  u : (Σ i, curve.X i) → M
-  [fintypeIndex : Fintype curve.ι]
-  [decidableEqIndex : DecidableEq curve.ι]
-  [fintypeFlag : Fintype curve.Flag]
-  [decidableEqFlag : DecidableEq curve.Flag]
-  [t2Space (i : curve.ι) : T2Space (curve.X i)]
-  [isManifold (i : curve.ι) : IsManifold 𝓘(ℂ) ∞ (curve.X i)]
-  [compactSpace (i : curve.ι) : CompactSpace (curve.X i)]
-  [connectedSpace (i : curve.ι) : ConnectedSpace (curve.X i)]
-  [connectedSpace_gluedCurve : ConnectedSpace (GluedCurve curve.data)]
-  /-- The map is smooth on every component. -/
-  contMDiff (i : curve.ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun z : curve.X i ↦ u ⟨i, z⟩
-  /-- The map takes the same value at the two points of every flag pair. -/
-  apply_fstPoint (f : curve.Flag) : u (fstPoint curve.data f) = u (sndPoint curve.data f)
-  /-- The curve has arithmetic genus `g`. -/
-  genus_eq : (dualGraph (fun i ↦ surfaceGenus (curve.X i)) curve.marking).arithmeticGenus = g
-  /-- The class of the map is `β`. -/
-  class_eq : normalizationClass ⟨u, continuous_sigma fun i ↦ (contMDiff i).continuous⟩ = β
   /-- The vector of the obstruction space of each datum. -/
   e (α : A) : α.val.E
   /-- The map is transverse to the divisor of each datum. -/
@@ -349,19 +341,8 @@ structure ThickenedMap (Jfam : P → SmoothAlmostComplexStructure I M) (β : sec
 
 namespace ThickenedMap
 
-attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t2Space isManifold
-  compactSpace connectedSpace connectedSpace_gluedCurve
-
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
-
-/-- The curve of a thickened map is a prestable domain of genus `g`. -/
-theorem isPrestableDomain (x : ThickenedMap Jfam β A) : IsPrestableDomain g x.curve :=
-  .mk x.genus_eq
-
-/-- The map of a thickened map is continuous on the normalization. -/
-theorem continuous_u (x : ThickenedMap Jfam β A) : Continuous x.u :=
-  continuous_sigma fun i ↦ (x.contMDiff i).continuous
 
 /-- **A thickened map for no data is pseudoholomorphic**: for `A = ∅` the thickened equation
 says that the map is `J_p`-holomorphic on every component. -/
@@ -375,20 +356,6 @@ theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = �
   have h := x.delbar_add_sum_eq_zero ⟨i, z⟩
   rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
-
--- Exposed and reducible as `StableMap.toElements`, so that `x.toElements.obj` is `x.curve`.
-/-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
-@[expose, reducible] def toElements (x : ThickenedMap Jfam β A) :
-    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
-  Functor.elementsMk _ x.curve x.u
-
-@[simp]
-theorem toElements_obj (x : ThickenedMap Jfam β A) : x.toElements.obj = x.curve :=
-  (rfl)
-
-@[simp]
-theorem toElements_val (x : ThickenedMap Jfam β A) : x.toElements.val = x.u :=
-  (rfl)
 
 /-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
 to a point `z` of the normalization: the image of `φ α z` in the fibre over `b α`. -/
@@ -406,7 +373,8 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
 
 /-! ### Isomorphisms of thickened maps -/
 
--- Exposed and reducible as `toElements`, so that `x.toChartElements.obj` is `x.curve`.
+-- Exposed and reducible as `SmoothNodalMap.toElements`, so that `x.toChartElements.obj` is
+-- `x.curve`.
 /-- The map of a thickened map together with its points in the charts of the data, as an object
 of Tau Ceti's map groupoid with target `M × ((α : A) → α.val.chart.X)`. An arrow of this
 groupoid intertwines both the maps and the isomorphisms to the charts. -/
@@ -558,7 +526,8 @@ def homMk (f : x.toElements ⟶ y.toElements) (hp : x.p = y.p) (he : x.e = y.e)
       AuxiliaryMarkedCurve.mapHomMk (p := x.toChartElements) (q := y.toChartElements) f.hom
         (funext fun w ↦ by
           rw [Function.comp_apply, Prod.mk.injEq]
-          exact ⟨by simpa only [toElements_val] using AuxiliaryMarkedCurve.val_hom_apply f w,
+          exact ⟨by
+            simpa only [SmoothNodalMap.toElements_val] using AuxiliaryMarkedCurve.val_hom_apply f w,
             funext (hf · w)⟩))
 
 @[simp]
@@ -597,6 +566,73 @@ theorem isIsomorphic_iff : IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧
     fun ⟨hp, he, f, hf⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk f hp he hf)⟩⟩
 
 end ThickenedMap
+
+/-! ### The thickened spaces -/
+
+/-- **The thickened space** $\overline{\mathcal M}^\beta_{g,n}(M)_A$ of a finite set `A` of
+thickening data ([Pardon2016], Definition 9.2.4): the `A`-thickened maps of class `β` whose
+automorphism group is finite, up to isomorphism. Isomorphic thickened maps have isomorphic
+automorphism groups, so one has finite automorphism group exactly when the other has
+(`CategoryTheory.Iso.finite_aut_iff`): these are the isomorphism classes of thickened maps whose
+members have finite automorphism group.
+
+Milestone: *Thickened moduli spaces of stable maps* (`Q40JG`, `KS994@1`), the thickened spaces,
+as sets. -/
+def thickened (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ) (β : secondHomology M)
+    (A : Finset (Datum I M g n)) : Type 1 :=
+  Quotient ((isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap
+    (Subtype.val : {x : ThickenedMap Jfam β A // Finite (Aut x)} → _))
+
+variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
+  {A : Finset (Datum I M g n)} {x y : ThickenedMap Jfam β A}
+
+/-- The isomorphism class of a thickened map with finite automorphism group. -/
+def thickened.mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) : thickened Jfam g n β A :=
+  Quotient.mk _ ⟨x, hx⟩
+
+/-- A function on the thickened maps with finite automorphism group that takes the same value on
+isomorphic ones, as a function on the thickened space. -/
+def thickened.lift {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
+    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) : thickened Jfam g n β A → α :=
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ↦ hf x.val x.property y.val y.property
+
+@[simp]
+theorem thickened.lift_mk {α : Sort*} (f : (x : ThickenedMap Jfam β A) → Finite (Aut x) → α)
+    (hf : ∀ x hx y hy, IsIsomorphic x y → f x hx = f y hy) (x : ThickenedMap Jfam β A)
+    (hx : Finite (Aut x)) : thickened.lift f hf (thickened.mk x hx) = f x hx :=
+  (rfl)
+
+/-- **Induction on the thickened space**: a property that holds for the class of every thickened
+map with finite automorphism group holds for every point of the thickened space. -/
+@[elab_as_elim, induction_eliminator]
+theorem thickened.ind {motive : thickened Jfam g n β A → Prop}
+    (h : ∀ x hx, motive (thickened.mk x hx)) (c : thickened Jfam g n β A) : motive c :=
+  Quotient.ind (fun x ↦ h x.val x.property) c
+
+theorem thickened.mk_surjective (c : thickened Jfam g n β A) :
+    ∃ x hx, thickened.mk x hx = c :=
+  c.ind fun x hx ↦ ⟨x, hx, rfl⟩
+
+theorem thickened.mk_eq_mk_iff {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
+    thickened.mk x hx = thickened.mk y hy ↔ IsIsomorphic x y :=
+  Quotient.eq (r := (isIsomorphicSetoid.{1} (ThickenedMap Jfam β A)).comap Subtype.val)
+
+/-- Isomorphic thickened maps have the same class. -/
+theorem thickened.mk_eq_mk_of_iso (e : x ≅ y) {hx : Finite (Aut x)} {hy : Finite (Aut y)} :
+    thickened.mk x hx = thickened.mk y hy :=
+  thickened.mk_eq_mk_iff.mpr ⟨e⟩
+
+variable (A) in
+/-- **The Kuranishi map** of a datum `α` of `A` on the thickened space: the class of a thickened
+map goes to its vector `e α` of the obstruction space of `α`. -/
+def kuranishi (α : A) : thickened Jfam g n β A → α.val.E :=
+  thickened.lift (fun x _ ↦ x.e α) fun _ _ _ _ ⟨f⟩ ↦
+    congrFun (ThickenedMap.e_eq_of_hom f.hom) α
+
+@[simp]
+theorem kuranishi_mk (α : A) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
+    kuranishi A α (thickened.mk x hx) = x.e α :=
+  thickened.lift_mk _ _ x hx
 
 end ThickenedMap
 
