@@ -251,6 +251,26 @@ def uliftFunctorObjOfSubsetIso :
   inv_hom_id := hom_ext_of_fst _ (Category.id_comp _)
 
 /-- On the ambient spaces, `TopPair.uliftFunctorObjOfSubsetIso` is the identity. -/
+@[simp]
+lemma uliftFunctorObjOfSubsetIso_hom_fst :
+    Hom.fst (uliftFunctorObjOfSubsetIso.{v, u} S).hom = 𝟙 _ :=
+  (rfl)
+
+/-- On the subspaces, `TopPair.uliftFunctorObjOfSubsetIso` is
+`TopCat.uliftFunctorObjSubtypeHom`. -/
+lemma uliftFunctorObjOfSubsetIso_hom_snd :
+    Hom.snd (uliftFunctorObjOfSubsetIso.{v, u} S).hom =
+      TopCat.uliftFunctorObjSubtypeHom (TopCat.mapsTo_uliftFunctorObjHomeo_preimage_symm S) :=
+  (rfl)
+
+/-- On the ambient spaces, the inverse of `TopPair.uliftFunctorObjOfSubsetIso` is the
+identity. -/
+@[simp]
+lemma uliftFunctorObjOfSubsetIso_inv_fst :
+    Hom.fst (uliftFunctorObjOfSubsetIso.{v, u} S).inv = 𝟙 _ :=
+  (rfl)
+
+/-- On the ambient spaces, `TopPair.uliftFunctorObjOfSubsetIso` is the identity. -/
 lemma uliftFunctorObjOfSubsetIso_hom_fst_apply (x : TopCat.uliftFunctor.{u}.obj X) :
     Hom.fst (uliftFunctorObjOfSubsetIso S).hom x = x :=
   (rfl)

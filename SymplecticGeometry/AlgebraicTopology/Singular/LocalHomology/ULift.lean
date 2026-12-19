@@ -96,8 +96,8 @@ of the universe lift comes from. -/
 lemma _root_.LinearIsometry.uliftComplZeroPairHom_fst_apply (f : E →ₗᵢ[ℝ] F)
     (x : TopCat.uliftFunctor.{u}.obj (TopCat.of E)) :
     TopPair.Hom.fst f.uliftComplZeroPairHom x = f ((TopCat.of E).uliftFunctorObjHomeo.symm x) := by
-  rw [f.uliftComplZeroPairHom_def, TopPair.Hom.fst_comp, TopCat.comp_app,
-    TopPair.uliftFunctorObjOfSubsetIso_hom_fst_apply]
+  simp only [f.uliftComplZeroPairHom_def, TopPair.Hom.fst_comp,
+    TopPair.uliftFunctorObjOfSubsetIso_hom_fst, Category.id_comp]
   exact TopPair.ofSubsetMap_fst_apply _ _ x
 
 /-- On the punctured spaces, `LinearIsometry.uliftComplZeroPairHom` is `f` at the point that a
