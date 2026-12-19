@@ -129,7 +129,6 @@ lemma tensorMap_comp {A A' A'' : IntervalDiagram S D} {B B' B'' : IntervalDiagra
 `A ⊗ (B ⊗ C)` on `S × (T × U)` reindexed along the order isomorphism `OrderIso.prodAssoc`: on
 each interval the three intervals of the factors are the same, and the two values agree by the
 associator of `D` (`tensorAssocIso_hom_app`). -/
-@[expose]
 def tensorAssocIso (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (C : IntervalDiagram U D) :
     tensor (tensor A B) C ≅
@@ -145,7 +144,7 @@ lemma tensorAssocIso_hom_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (tensorAssocIso A B C).hom.app I =
       (α_ (A.obj (op (prodEquiv (prodEquiv I.unop).1).1))
         (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).hom :=
-  rfl
+  (rfl)
 
 @[simp]
 lemma tensorAssocIso_inv_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
@@ -153,7 +152,7 @@ lemma tensorAssocIso_inv_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
     (tensorAssocIso A B C).inv.app I =
       (α_ (A.obj (op (prodEquiv (prodEquiv I.unop).1).1))
         (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).inv :=
-  rfl
+  (rfl)
 
 end IntervalDiagram
 

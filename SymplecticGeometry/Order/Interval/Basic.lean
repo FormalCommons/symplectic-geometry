@@ -122,24 +122,27 @@ theorem prodEquiv_map_prodAssoc (I : NonemptyInterval ((α × β) × γ)) :
 
 /-- The factor in `α` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is the
 first factor of its first factor. -/
+@[simp]
 theorem prodEquiv_map_prodAssoc_fst (I : NonemptyInterval ((α × β) × γ)) :
     (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).1 =
       (prodEquiv (prodEquiv I).1).1 :=
-  (rfl)
+  rfl
 
 /-- The factor in `β` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is the
 second factor of its first factor. -/
+@[simp]
 theorem prodEquiv_map_prodAssoc_snd_fst (I : NonemptyInterval ((α × β) × γ)) :
     (prodEquiv (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).2).1 =
       (prodEquiv (prodEquiv I).1).2 :=
-  (rfl)
+  rfl
 
 /-- The factor in `γ` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is its
 second factor. -/
+@[simp]
 theorem prodEquiv_map_prodAssoc_snd_snd (I : NonemptyInterval ((α × β) × γ)) :
     (prodEquiv (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).2).2 =
       (prodEquiv I).2 :=
-  (rfl)
+  rfl
 
 end Preorder
 
