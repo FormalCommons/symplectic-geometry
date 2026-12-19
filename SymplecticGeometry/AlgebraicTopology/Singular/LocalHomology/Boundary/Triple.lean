@@ -232,6 +232,17 @@ lemma isCompact_collarSegment : IsCompact (collarSegment c z) := by
 lemma isClosed_collarSegment [T2Space X] : IsClosed (collarSegment c z) :=
   (isCompact_collarSegment hc z).isClosed
 
+/-- The base point `z` lies on the segment `c ({z} × [0, 1 / 2])` of the collar. -/
+lemma coe_mem_collarSegment : (z : X) ∈ collarSegment c z :=
+  (mem_collarSegment_iff c z).2 ⟨⟨0, by norm_num⟩, by norm_num, hc.apply_zero z⟩
+
+/-- If a subset `N` meets the segment `c ({z} × [0, 1 / 2])` of the collar at most in `z`, then
+the top `c (z, 1 / 2)` of the segment is not in `N`. -/
+lemma apply_half_notMem_of_inter_collarSegment_subset {N : Set X}
+    (hN : N ∩ collarSegment c z ⊆ {(z : X)}) : c (z, CollarModel.half) ∉ N := fun hp ↦
+  hc.apply_half_notMem z
+    ((hN ⟨hp, apply_half_mem_collarSegment c z⟩ : c (z, CollarModel.half) = z) ▸ z.property)
+
 private lemma preimage_collarSegment : c ⁻¹' collarSegment c z = CollarModel.segment z := by
   rw [collarSegment_eq_image_segment]
   exact hc.isOpenEmbedding.injective.preimage_image _

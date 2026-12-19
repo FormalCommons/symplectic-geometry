@@ -24,9 +24,9 @@ A compact set `K ⊆ M°` does not meet `N`, which lies in the boundary, so the 
 `C(N, N ∖ K) = C(N, N)` vanish (`SymplecticGeometry.relativeConeSupportOf_eq_empty_iff`). The
 inclusion `C_(n + 1 - •)(M, M ∖ K) ⟶ cone` of the target into the mapping cone (Tau Ceti's
 `CategoryTheory.NatTrans.mappingConeInrShortComplex`) is then an isomorphism
-(`CochainComplex.mappingCone.isIso_inr_of_isZero`), and the cohomology in degree `0` of the
-relative chains is `H_(n+1)(M, M ∖ K)` (`TauCeti.localChainKPresheafHomologyIso`). Excision
-along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identifies this with
+(`SymplecticGeometry.isIso_inr_relativeConeInclusion_app_of_disjoint`), and the cohomology in
+degree `0` of the relative chains is `H_(n+1)(M, M ∖ K)` (`TauCeti.localChainKPresheafHomologyIso`).
+Excision along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identifies this with
 `H_(n+1)(M°, M° ∖ K)`. So:
 
 * `SymplecticGeometry.relativeConeHomologyZeroKPresheafPullbackIso`: the pullback to `M°` of the
@@ -143,28 +143,14 @@ lemma relativeConeHomologyZeroInteriorInr_app
           (op (K.unop.map Subtype.val continuous_subtypeVal)))) 0 :=
   (rfl)
 
-/-- Along a compact subset of the interior of `M`, the relative chains of a subset `N` of the
-boundary vanish. -/
-lemma isZero_localChainKPresheaf_obj_map_subtypeVal
-    (hN : N ⊆ (𝓡∂ (n + 1)).boundary M)
-    (K : Compacts (TopCat.of ((𝓡∂ (n + 1)).interiorOpens M))) :
-    IsZero ((localChainKPresheaf S (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)))
-      (n + 1)).obj (op (K.map Subtype.val continuous_subtypeVal))) := by
-  rw [localChainKPresheaf_obj, unop_op,
-    relativeConeSupportOf_eq_empty_iff.2 (disjoint_map_subtypeVal_interiorOpens hN K)]
-  exact ((ComplexShape.embeddingUpIntLE _).extendFunctor _).map_isZero
-    (isZero_localChainComplex_empty S)
-
 /-- On the interior of `M`, the inclusion of the relative chains of `M` into the relative cone
 is an isomorphism on cohomology in degree `0`. -/
 theorem isIso_relativeConeHomologyZeroInteriorInr (hN : N ⊆ (𝓡∂ (n + 1)).boundary M) :
     IsIso (relativeConeHomologyZeroInteriorInr n N S) := by
   have : ∀ K, IsIso ((relativeConeHomologyZeroInteriorInr n N S).app K) := fun K ↦ by
     rw [relativeConeHomologyZeroInteriorInr_app]
-    have := CochainComplex.mappingCone.isIso_inr_of_isZero
-      ((relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1)).app
-        (op (K.unop.map Subtype.val continuous_subtypeVal)))
-      (isZero_localChainKPresheaf_obj_map_subtypeVal S hN K.unop)
+    have := isIso_inr_relativeConeInclusion_app_of_disjoint S (n + 1)
+      (disjoint_map_subtypeVal_interiorOpens hN K.unop)
     exact Functor.map_isIso (homologyFunctor _ _ 0) _
   exact NatIso.isIso_of_isIso_app _
 
