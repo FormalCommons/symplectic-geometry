@@ -389,7 +389,7 @@ def simplex (n : ℕ) : PLCell.{0} where
           V.Nonempty}) = V ↔ x.weights.support = V.val := fun _ => Subtype.ext_iff
     simp only [preimage, mem_singleton_iff, mem_Iic, h]
     -- The order of `Finset` is inclusion by definition.
-    exact Convexity.StdSimplex.closure_setOf_support_eq V.property
+    exact Convexity.StdSimplex.closure_setOf_support_eq V.val
   dim V := V.val.card - 1
   isPseudomanifold V := isPseudomanifold_simplex (Nat.sub_add_cancel V.property.card_pos).symm
   mem_pseudomanifoldBoundary_iff V σ := by
@@ -402,27 +402,47 @@ def simplex (n : ℕ) : PLCell.{0} where
         fun ⟨_, hWV, hσW⟩ => ⟨(mem_simplex.mp hσW).1,
           (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩)
 
+/-- The top stratum of the standard simplex is indexed by the set of all vertices. -/
+@[simp]
+theorem coe_top_simplex {n : ℕ} :
+    (Subtype.val (⊤ : (simplex n).Idx) : Finset (Fin (n + 1))) = Finset.univ :=
+  (rfl)
+
+/-- The closed stratum of `V` in the standard simplex is triangulated by the full simplex on
+`V`. -/
+@[simp]
+theorem simplex_subcomplex {n : ℕ} (V : (simplex n).Idx) :
+    (simplex n).subcomplex V = PreAbstractSimplicialComplex.simplex V.val :=
+  (rfl)
+
+/-- The stratum of `V` in the standard simplex has dimension `V.card - 1`. -/
+@[simp]
+theorem simplex_dim {n : ℕ} (V : (simplex n).Idx) : (simplex n).dim V = V.val.card - 1 :=
+  (rfl)
+
+/-- The top stratum of the standard `n`-simplex has dimension `n`. -/
+theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
+  rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel]
+
 /-- The stratum of a point of the standard simplex is the support of its weights. -/
-theorem simplex_stratum {n : ℕ} (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+theorem simplex_stratum {n : ℕ} (x : simplex n) :
     (simplex n).stratum x =
-      (⟨x.weights.support, x.support_weights_nonempty⟩ : {V : Finset (Fin (n + 1)) //
-        V.Nonempty}) :=
+      ⟨(Convexity.StdSimplex.weights x).support,
+        Convexity.StdSimplex.support_weights_nonempty x⟩ :=
   (rfl)
 
 /-- A point of the standard simplex lies in the closed stratum of `V` exactly when its weights
 are supported in `V`. -/
 @[simp]
-theorem simplex_stratum_le_iff {n : ℕ} {x : Convexity.StdSimplex ℝ (Fin (n + 1))}
-    {V : {V : Finset (Fin (n + 1)) // V.Nonempty}} :
-    (simplex n).stratum x ≤ V ↔ x.weights.support ⊆ V.val :=
+theorem simplex_stratum_le_iff {n : ℕ} {x : simplex n} {V : (simplex n).Idx} :
+    (simplex n).stratum x ≤ V ↔ (Convexity.StdSimplex.weights x).support ⊆ V.val :=
   (simplex_stratum x).symm ▸ Subtype.mk_le_mk
 
 /-- A point of the standard simplex lies in the open stratum of `V` exactly when the support of
 its weights is `V`. -/
 @[simp]
-theorem simplex_stratum_eq_iff {n : ℕ} {x : Convexity.StdSimplex ℝ (Fin (n + 1))}
-    {V : {V : Finset (Fin (n + 1)) // V.Nonempty}} :
-    (simplex n).stratum x = V ↔ x.weights.support = V.val :=
+theorem simplex_stratum_eq_iff {n : ℕ} {x : simplex n} {V : (simplex n).Idx} :
+    (simplex n).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (simplex_stratum x).symm ▸ Subtype.ext_iff
 
 /-! ### The model circle -/

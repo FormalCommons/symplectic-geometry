@@ -7,20 +7,22 @@ module
 
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Topology.Algebra.Ring.Real
-import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
+public import Mathlib.Geometry.Convex.ConvexSpace.Barycenter
 import Mathlib.Geometry.Convex.ConvexSpace.PathConnectedSpaceStdSimplex
 
 /-!
 # Faces of the standard simplex
 
-The points of Mathlib's standard simplex `Convexity.StdSimplex ℝ ι` whose weights are supported
-in a set `s` form a closed set, the closed face spanned by `s`. For a nonempty finite set `V`,
-the points whose support is exactly `V`, the open face of `V`, are dense in the closed face of `V`:
-the segment from a point of the closed face to the barycenter of `V` lies in the open face except
-at its starting point.
+The points of Mathlib's standard simplex `Convexity.StdSimplex R ι` whose weights are supported
+in a set `s` form a closed set, the closed face spanned by `s`. For a finite set `V`, the points
+of `Convexity.StdSimplex ℝ ι` whose support is exactly `V`, the open face of `V`, are dense in the
+closed face of `V`: when `V` is nonempty, the segment from a point of the closed face to the
+barycenter of `V` lies in the open face except at its starting point, and when `V` is empty both
+faces are empty.
 
 ## Main results
 
+* `Convexity.StdSimplex.support_weights_subBarycenter`: the barycenter of `S` has support `S`.
 * `Convexity.StdSimplex.isClosed_setOf_support_subset`: closed faces are closed.
 * `Convexity.StdSimplex.closure_setOf_support_eq`: the closure of the open face of `V` is the
   closed face of `V`.
@@ -34,25 +36,31 @@ namespace Convexity.StdSimplex
 
 variable {ι : Type*}
 
+/-- The barycenter of a nonempty finite set `S` has weights with support exactly `S`. -/
+@[simp]
+theorem support_weights_subBarycenter {K M : Type*} [Field K] [LinearOrder K]
+    [IsStrictOrderedRing K] (S : Finset M) (hS : S.Nonempty) :
+    (subBarycenter (K := K) S hS).weights.support = S := by
+  classical
+  ext i
+  by_cases hi : i ∈ S <;> simp [weights_subBarycenter, Finsupp.single_apply, hi, hS.ne_empty]
+
 /-- The points of the standard simplex whose weights are supported in `s` form a closed set. -/
-theorem isClosed_setOf_support_subset (s : Set ι) :
-    IsClosed {x : StdSimplex ℝ ι | ↑x.weights.support ⊆ s} := by
-  have h : {x : StdSimplex ℝ ι | ↑x.weights.support ⊆ s} =
-      ⋂ i ∈ sᶜ, (fun x : StdSimplex ℝ ι => x.weights i) ⁻¹' {0} := by
-    ext x
-    simp only [mem_ofPred_eq, mem_iInter, mem_preimage, mem_singleton_iff, mem_compl_iff]
-    refine ⟨fun h i hi => Finsupp.notMem_support_iff.mp fun h' => hi (h h'), fun h i hi => ?_⟩
-    by_contra hs
-    exact Finsupp.mem_support_iff.mp hi (h i hs)
-  rw [h]
-  exact isClosed_biInter fun i _ =>
-    isClosed_singleton.preimage (continuous_weights_apply ℝ i)
+theorem isClosed_setOf_support_subset {R : Type*} [PartialOrder R] [Ring R] [TopologicalSpace R]
+    [IsStrictOrderedRing R] [IsTopologicalRing R] [T1Space R] (s : Set ι) :
+    IsClosed {x : StdSimplex R ι | ↑x.weights.support ⊆ s} := by
+  simp only [Finsupp.support_subset_iff, ofPred_forall]
+  exact isClosed_iInter fun i => isClosed_iInter fun _ =>
+    isClosed_singleton.preimage (continuous_weights_apply R i)
 
 /-- The closure of the set of points of the standard simplex whose weights have support exactly
-`V`, a nonempty finite set, is the set of points whose weights are supported in `V`. -/
-theorem closure_setOf_support_eq {V : Finset ι} (hV : V.Nonempty) :
+`V`, a finite set, is the set of points whose weights are supported in `V`. -/
+theorem closure_setOf_support_eq (V : Finset ι) :
     closure {x : StdSimplex ℝ ι | x.weights.support = V} =
       {x : StdSimplex ℝ ι | x.weights.support ⊆ V} := by
+  rcases V.eq_empty_or_nonempty with rfl | hV
+  · -- Both sides are empty, since the weights of a point have nonempty support.
+    simp [Finset.subset_empty, fun x : StdSimplex ℝ ι => x.support_weights_nonempty.ne_empty]
   refine subset_antisymm ?_ ?_
   · refine closure_minimal (fun _ hx => le_of_eq hx) ?_
     exact_mod_cast isClosed_setOf_support_subset (V : Set ι)
@@ -64,9 +72,8 @@ theorem closure_setOf_support_eq {V : Finset ι} (hV : V.Nonempty) :
     (unitInterval.symm t) t (unitInterval.nonneg _) (unitInterval.nonneg _) (by simp) x b
   have hγ : Continuous γ := continuous_convexCombPair x b
   have hb : ∀ i, b.weights i ≠ 0 ↔ i ∈ V := fun i => by
-    refine ⟨fun h => by_contra fun hi => h (subBarycenter_weights_apply_eq_zero V hV i hi),
-      fun hi => ?_⟩
-    simp [b, weights_subBarycenter, Finsupp.single_apply, hi, hV.ne_empty]
+    rw [← Finsupp.mem_support_iff]
+    exact Finset.ext_iff.mp (support_weights_subBarycenter V hV) i
   have hmaps : MapsTo γ {t | t ≠ 0} {x : StdSimplex ℝ ι | x.weights.support = V} := by
     intro t ht
     have ht : (0 : ℝ) < t := lt_of_le_of_ne (unitInterval.nonneg t)
