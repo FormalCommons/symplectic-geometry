@@ -7,10 +7,13 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
+import TauCeti.Analysis.InnerProductSpace.PiL2
+import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
@@ -58,6 +61,20 @@ for spaces charted on `{x : E | 0 ≤ f x}`, such as Tau Ceti's local homology l
 `M` as they are; the `ULift` lets the model live in the universe of `M`, which those lemmas
 ask for. The transport adapts the one inside the proof of Tau Ceti's
 `TauCeti.isZero_localHomology_of_isCompact_euclideanHalfSpace`, which is made in universe `0`.
+
+In the other direction, when `E` has dimension `n + 1`, a space `M` charted on
+`{x : E | 0 ≤ f x}` is charted on `EuclideanHalfSpace (n + 1)` by
+`ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M`, meant as a local instance too. Its
+charts are those of `M` followed by the homeomorphism
+`ContinuousLinearMap.halfSpaceEuclideanHomeomorph hf hn`, the restriction of a linear isomorphism
+`E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` that carries `f` to the first coordinate
+(`ContinuousLinearMap.exists_continuousLinearEquiv_euclideanSpace_apply_zero`: split `E` along a
+vector on which `f` is `1` with Mathlib's `ContinuousLinearEquiv.equivOfRightInverse`, and put
+`f` first with Tau Ceti's `EuclideanSpace.consEquivL`). For it, the boundary and the interior of
+`M` for the model `𝓡∂ (n + 1)` are those for `f.halfSpaceModelWithCorners hf`
+(`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`,
+`ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`), by Tau Ceti's
+`TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff`.
 
 ## References
 
@@ -395,5 +412,122 @@ lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
 end HalfSpace
 
 end SymplecticGeometry
+
+/-! ### Charts in `EuclideanHalfSpace (n + 1)` -/
+
+namespace ContinuousLinearMap
+
+section EuclideanHalfSpace
+
+open scoped Manifold
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E} {n : ℕ}
+
+/-- A nonzero continuous linear functional `f` on a real normed space of dimension `n + 1` is the
+first coordinate for some linear isomorphism of the space with `EuclideanSpace ℝ (Fin (n + 1))`:
+split off `f` along a vector on which it is `1`, identify `ker f` with `ℝⁿ`, and put the value of
+`f` first. -/
+theorem exists_continuousLinearEquiv_euclideanSpace_apply_zero (hf : f ≠ 0)
+    (hn : Module.finrank ℝ E = n + 1) :
+    ∃ L : E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1)), ∀ x, L x 0 = f x := by
+  have : FiniteDimensional ℝ E := Module.finite_of_finrank_eq_succ hn
+  obtain ⟨v, hv⟩ := exists_apply_eq_one f hf
+  have hv' : f v ≠ 0 := by simp [hv]
+  have hk : Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) =
+      Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) := by
+    have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[ℝ] ℝ))
+      (fun h => hf (coe_injective h))
+    rw [finrank_euclideanSpace_fin]
+    omega
+  refine ⟨((ContinuousLinearEquiv.equivOfRightInverse f _
+    (f.rightInverse_toSpanSingleton_inv_smul hv')).trans
+      ((ContinuousLinearEquiv.refl ℝ ℝ).prodCongr (ContinuousLinearEquiv.ofFinrankEq hk))).trans
+    (EuclideanSpace.consEquivL ℝ n), fun x => ?_⟩
+  simp [EuclideanSpace.consEquivL_apply_zero]
+
+variable (hf : f ≠ 0) (hn : Module.finrank ℝ E = n + 1)
+
+/-- The half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a real normed space of
+dimension `n + 1` is homeomorphic to Mathlib's `EuclideanHalfSpace (n + 1)`, by a linear
+isomorphism that carries `f` to the first coordinate
+(`ContinuousLinearMap.exists_continuousLinearEquiv_euclideanSpace_apply_zero`). -/
+noncomputable def halfSpaceEuclideanHomeomorph :
+    {x : E | 0 ≤ f x} ≃ₜ EuclideanHalfSpace (n + 1) :=
+  (exists_continuousLinearEquiv_euclideanSpace_apply_zero hf hn).choose.toHomeomorph.subtype
+    fun x => by
+      simp [(exists_continuousLinearEquiv_euclideanSpace_apply_zero hf hn).choose_spec x]
+
+/-- The homeomorphism `halfSpaceEuclideanHomeomorph hf hn` carries `f` to the first
+coordinate. -/
+@[simp]
+theorem halfSpaceEuclideanHomeomorph_apply_zero (x : {x : E | 0 ≤ f x}) :
+    (halfSpaceEuclideanHomeomorph hf hn x).val 0 = f x := by
+  rw [halfSpaceEuclideanHomeomorph, Homeomorph.subtype_apply_coe,
+    ContinuousLinearEquiv.coe_toHomeomorph,
+    (exists_continuousLinearEquiv_euclideanSpace_apply_zero hf hn).choose_spec]
+
+variable (M : Type*) [TopologicalSpace M] [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- The charts of a space `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional
+`f` on a space of dimension `n + 1`, read in `EuclideanHalfSpace (n + 1)`: each chart is followed
+by the homeomorphism `halfSpaceEuclideanHomeomorph hf hn`. Used as a local instance, it lets
+lemmas stated for the model `𝓡∂ (n + 1)` apply to `M`; it has the same boundary
+(`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`) and interior
+(`ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace`) as the half-space model
+`f.halfSpaceModelWithCorners hf`. -/
+@[instance_reducible]
+noncomputable def euclideanHalfSpaceChartedSpace : ChartedSpace (EuclideanHalfSpace (n + 1)) M :=
+  (halfSpaceEuclideanHomeomorph hf hn).chartedSpaceComp M
+
+variable {M}
+
+/-- The chart at `x` of `euclideanHalfSpaceChartedSpace hf hn M` has the source of the chart at
+`x` of `M`. -/
+theorem euclideanHalfSpaceChartedSpace_chartAt_source (x : M) :
+    (@chartAt _ _ M _ (euclideanHalfSpaceChartedSpace hf hn M) x).source =
+      (chartAt {x : E | 0 ≤ f x} x).source := by
+  rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp,
+    OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source, preimage_univ,
+    inter_univ]
+
+/-- The chart at `x` of `euclideanHalfSpaceChartedSpace hf hn M` reads `y` with first coordinate
+the value of `f` at the point that the chart at `x` of `M` gives it. -/
+@[simp]
+theorem euclideanHalfSpaceChartedSpace_chartAt_apply_zero (x y : M) :
+    (@chartAt _ _ M _ (euclideanHalfSpaceChartedSpace hf hn M) x y).val 0 =
+      f (chartAt {x : E | 0 ≤ f x} x y) := by
+  rw [euclideanHalfSpaceChartedSpace, Homeomorph.chartAt_chartedSpaceComp,
+    OpenPartialHomeomorph.coe_trans, Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply,
+    halfSpaceEuclideanHomeomorph_apply_zero]
+
+variable (M)
+
+/-- Read in `EuclideanHalfSpace (n + 1)` through `euclideanHalfSpaceChartedSpace hf hn M`, a space
+charted on the half-space `{x | 0 ≤ f x}` has the boundary that it has for the half-space model
+`f.halfSpaceModelWithCorners hf`. -/
+theorem boundary_euclideanHalfSpaceChartedSpace :
+    @ModelWithCorners.boundary _ _ _ _ _ _ _ (𝓡∂ (n + 1)) M _
+      (euclideanHalfSpaceChartedSpace hf hn M) = (f.halfSpaceModelWithCorners hf).boundary M := by
+  let := euclideanHalfSpaceChartedSpace hf hn M
+  ext x
+  rw [TauCeti.ModelWithCorners.mem_boundary_euclideanHalfSpace_iff (mem_chart_source _ x),
+    euclideanHalfSpaceChartedSpace_chartAt_apply_zero, mem_boundary_halfSpaceModelWithCorners_iff]
+
+/-- Read in `EuclideanHalfSpace (n + 1)` through `euclideanHalfSpaceChartedSpace hf hn M`, a space
+charted on the half-space `{x | 0 ≤ f x}` has the interior that it has for the half-space model
+`f.halfSpaceModelWithCorners hf`. -/
+theorem interiorOpens_euclideanHalfSpaceChartedSpace [FiniteDimensional ℝ E] :
+    @ModelWithCorners.interiorOpens _ _ _ M _ _ _ _ (𝓡∂ (n + 1)) _
+      (euclideanHalfSpaceChartedSpace hf hn M) _ =
+      (f.halfSpaceModelWithCorners hf).interiorOpens M := by
+  let := euclideanHalfSpaceChartedSpace hf hn M
+  ext1
+  rw [ModelWithCorners.coe_interiorOpens, ModelWithCorners.coe_interiorOpens,
+    ← ModelWithCorners.compl_boundary, ← ModelWithCorners.compl_boundary,
+    boundary_euclideanHalfSpaceChartedSpace]
+
+end EuclideanHalfSpace
+
+end ContinuousLinearMap
 
 end
