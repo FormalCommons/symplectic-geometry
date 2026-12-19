@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Fibration.LoopTrivialization
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Skeleton
+import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Geometry.Manifold.FiberBundle.TrivializationExtension
 import SymplecticGeometry.Topology.Connected.Clopen
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Compact
@@ -251,8 +252,8 @@ theorem exists_trivialization_sUnion [SigmaCompactSpace B] [Nonempty B]
     have hU : ⋃₀ ((insert C Q : Finset (Set B)) : Set (Set B)) = C ∪ ⋃₀ (Q : Set (Set B)) := by
       rw [Finset.coe_insert, sUnion_insert]
     refine ih (insert C Q) (Finset.insert_subset hC.1 hQ) ?_ ?_ ?_ ⟨e', ?_, he'⟩
-    · rw [Finset.sdiff_insert, Finset.card_erase_of_mem (Finset.mem_sdiff.2 hC), hn]
-      rfl
+    · rw [Finset.sdiff_insert]
+      exact Finset.card_erase_of_mem_of_card_eq_add_one (Finset.mem_sdiff.2 hC) hn
     · rw [hU]
       exact hCp.2.union x hxC ⟨D, hD, hxD⟩ hQp
     · rw [hU]

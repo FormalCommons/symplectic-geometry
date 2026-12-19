@@ -110,9 +110,8 @@ theorem map_orderedProd_swap : (K.orderedProd L).map Prod.swap = L.orderedProd K
   refine SetLike.ext fun τ => ⟨?_, fun hτ => mem_map_iff.mpr ⟨τ.image Prod.swap, ?_, ?_⟩⟩
   · rintro ⟨σ, hσ, rfl⟩
     exact image_swap_mem_orderedProd_iff.mpr hσ
-  · rwa [← image_swap_mem_orderedProd_iff, Finset.image_image, Prod.swap_swap_eq,
-      Finset.image_id]
-  · rw [Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
+  · rwa [← image_swap_mem_orderedProd_iff, Prod.swap_leftInverse.finset_image_image]
+  · exact Prod.swap_leftInverse.finset_image_image τ
 
 end PreAbstractSimplicialComplex
 
