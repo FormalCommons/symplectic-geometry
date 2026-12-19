@@ -108,12 +108,9 @@ of deformation spaces. It is equivariant for `Γ_B`
 outside `Z_K` goes to a point outside `Z_K`
 (`TauCeti.ImplicitAtlas.Core.Shrinking.deformationEmbedding_mem_deformationSupport_iff`). -/
 def deformationPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (K : Set X) :
-    𝒜'.deformationPairFunctor I hJB K ⟶ 𝒜.deformationPairFunctor I hJB K where
-  app _ := TopPair.ofSubsetMap (TopCat.ofHom (S.deformationEmbedding I hJB))
-    fun p hp h ↦ hp ((S.deformationEmbedding_mem_deformationSupport_iff p).1 h)
-  naturality x y g := by
-    obtain rfl : x = SingleObj.star _ := rfl
-    obtain rfl : y = SingleObj.star _ := rfl
+    𝒜'.deformationPairFunctor I hJB K ⟶ 𝒜.deformationPairFunctor I hJB K :=
+  SingleObj.natTrans (TopPair.ofSubsetMap (TopCat.ofHom (S.deformationEmbedding I hJB))
+    fun p hp h ↦ hp ((S.deformationEmbedding_mem_deformationSupport_iff p).1 h)) fun g ↦ by
     dsimp only [deformationPairFunctor_map]
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
       (ConcreteCategory.hom_ext _ _ fun p ↦ S.deformationEmbedding_deformationAction g p)
@@ -282,17 +279,15 @@ equivariant for `Γ_B` and natural in the compact set `K ⊆ X`. -/
 def boundaryPairHom (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     𝒜'.boundaryPairPresheaf I hJB ⟶ 𝒜.boundaryPairPresheaf I hJB where
   app K :=
-    { app _ := TopPair.ofSubsetMap (TopCat.ofHom (S.deformationBoundaryEmbedding I hJB))
+    SingleObj.natTrans (TopPair.ofSubsetMap (TopCat.ofHom (S.deformationBoundaryEmbedding I hJB))
         fun p hp h ↦ by
           rw [Set.mem_compl_iff, boundarySupportHom_apply, Set.mem_preimage] at hp
           rw [boundarySupportHom_apply, Set.mem_preimage] at h
-          exact hp ((S.deformationEmbedding_mem_deformationSupport_iff p.val).1 h)
-      naturality x y g := by
-        obtain rfl : x = SingleObj.star _ := rfl
-        obtain rfl : y = SingleObj.star _ := rfl
+          exact hp ((S.deformationEmbedding_mem_deformationSupport_iff p.val).1 h))
+      fun g ↦
         -- Both composites send `p` to `g • (e, t, ι_J x)`, as the embedding is equivariant.
-        exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
-          fun p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val)) .. }
+        TopPair.ofSubsetMap_comp_ofSubsetMap_eq (h := ConcreteCategory.hom_ext _ _
+          fun p ↦ Subtype.ext (S.deformationEmbedding_deformationAction g p.val)) ..
   naturality K L h := by
     refine NatTrans.ext (funext fun _ ↦ ?_)
     -- Both composites are the embedding, as the restrictions are identities.
