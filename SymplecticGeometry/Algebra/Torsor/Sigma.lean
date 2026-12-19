@@ -24,11 +24,13 @@ that its orbits are exactly the fibres, and hence that its orbit space is `ι`.
 
 ## Main results
 
-* `Sigma.vadd_eq_self_iff`: the action of `G` on `Σ i, α i` is free.
+* `Sigma.instIsCancelVAdd`: the action of `G` on `Σ i, α i` is free, as an instance of
+  Mathlib's `IsCancelVAdd`.
+* `Sigma.vadd_eq_self_iff`: only `0` fixes a point of `Σ i, α i`.
 * `Sigma.addOrbitRel_iff`: two points lie in one orbit exactly when they lie in one fibre.
 * `Sigma.instFiniteAddOrbitRelQuotient`: for finite `ι` there are finitely many orbits.
 
-Tau Ceti's `MulAction.orbitRelQuotientSigmaEquiv` describes the orbit space of a fibrewise
+Tau Ceti's `TauCeti.MulAction.orbitRelQuotientSigmaEquiv` describes the orbit space of a fibrewise
 multiplicative action on a sigma type for arbitrary fibres; here the fibres are torsors, so that
 each fibre is a single orbit.
 -/
@@ -39,11 +41,19 @@ namespace Sigma
 
 variable {G ι : Type*} [AddGroup G] {α : ι → Type*} [∀ i, AddTorsor G (α i)]
 
-/-- **The action of a group on a sigma type of torsors under it is free.** -/
-theorem vadd_eq_self_iff {g : G} {p : Σ i, α i} : g +ᵥ p = p ↔ g = 0 := by
-  obtain ⟨i, a⟩ := p
-  rw [vadd_mk, mk.inj_iff, heq_iff_eq, ← vadd_right_cancel_iff a, zero_vadd]
-  exact and_iff_right rfl
+/-- **The action of a group on a sigma type of torsors under it is free**, stated with Mathlib's
+class of cancellative actions, which for a group action means free. -/
+instance instIsCancelVAdd : IsCancelVAdd G (Σ i, α i) where
+  left_cancel' g _ _ := (vadd_left_cancel_iff g).1
+  right_cancel' g h p hgh := by
+    obtain ⟨i, a⟩ := p
+    rw [vadd_mk, vadd_mk, mk.inj_iff, heq_iff_eq] at hgh
+    exact vadd_right_cancel a hgh.2
+
+/-- **The action of a group on a sigma type of torsors under it is free**: only `0` fixes a
+point. -/
+theorem vadd_eq_self_iff {g : G} {p : Σ i, α i} : g +ᵥ p = p ↔ g = 0 :=
+  ⟨IsCancelVAdd.eq_zero_of_vadd, fun h ↦ h ▸ zero_vadd G p⟩
 
 /-- **The orbits of a sigma type of torsors are its fibres**: two points lie in one orbit exactly
 when they have the same index. -/
