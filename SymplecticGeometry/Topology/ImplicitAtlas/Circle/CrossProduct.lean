@@ -637,8 +637,8 @@ theorem crossProduct_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
     · exact baseCross_naturality R f f'
   exact h
 
-/-- `crossProduct_naturality` followed by a map `g` out of the cone of `CirclePair.prodObj P' Q'`.
--/
+/-- `crossProduct_naturality` followed by a map `g` out of the cone of the product
+`CirclePair.prodObj P' Q'`. -/
 -- Stated by hand, as `inr_whiskerRight_crossProduct_assoc`.
 theorem crossProduct_naturality_assoc (f : P ⟶ P') (f' : Q ⟶ Q')
     {Z : CochainComplex (ModuleCat.{u} R) ℤ} (g : (circleChains R).obj (prodObj P' Q') ⟶ Z) :
