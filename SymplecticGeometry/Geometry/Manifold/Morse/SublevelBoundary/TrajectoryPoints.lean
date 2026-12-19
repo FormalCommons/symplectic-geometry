@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
-public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
+public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
 import SymplecticGeometry.Geometry.Manifold.Morse.UnstableSet
 import TauCeti.Topology.Homeomorph.CompactQuotient
 import TauCeti.Topology.Homeomorph.SetCongr
@@ -34,12 +34,26 @@ manifold of `p` there.
   a bijection from the unit sphere onto `W^u(p) ∩ {f = f p - ε}`, and
   `TauCeti.IsAdaptedPseudoGradient.morseCellMapSphereHomeomorph` is the resulting homeomorphism
   between them.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_unstableSet_inter_level` and
+  `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_unstableSet_inter_level`: for levels
+  `d ≤ c < f p` with no critical value in `[d, c]`, the level point on `d`
+  (`TauCeti.IsAdaptedPseudoGradient.levelPoint`) is a continuous bijection from
+  `W^u(p) ∩ {f = c}` onto `W^u(p) ∩ {f = d}`.
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level`
+  and `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`: pushing the
+  attaching sphere down to such a level `d ≤ f p - ε` is a continuous bijection from the unit
+  sphere onto `W^u(p) ∩ {f = d}`.
 
 For the surjectivity, a point `x` of `W^u(p)` on the level is `Φ s y` for a point `y` of the
 boundary sphere of the descending cell
 (`TauCeti.MorseChart.exists_globalFlow_eq_of_mem_unstableSet`). That sphere lies on the same
 level, so `x = y` (`TauCeti.IsAdaptedPseudoGradient.flow_eq_self_of_apply_flow_eq`). The inverse
 is continuous since the sphere is compact and `M` is Hausdorff.
+
+Between the levels `c` and `d`, each point of `W^u(p) ∩ {f = c}` lies on a trajectory from `p` to
+a critical point below `d` (no critical value lies in `[d, c]`), along which `f` strictly
+decreases, so its orbit crosses the level `d` once; continuity of the level point there is
+`TauCeti.IsAdaptedPseudoGradient.tendsto_levelPoint`.
 
 ## References
 
@@ -67,6 +81,72 @@ variable (hX : IsAdaptedPseudoGradient f X)
 theorem flow_eq_globalFlow :
     hX.flow = globalFlow X (hX.contMDiff.of_le (by simp)) hX.isCompleteVectorField :=
   Flow.ext fun t y ↦ by rw [hX.flow_apply, globalFlow_apply]
+
+section LevelPoint
+
+variable {p : M} {c d : ℝ}
+
+/-- A point of `W^u(p)` on a level `c < f p` lies on a trajectory from `p` to a different
+critical point `b`, and if no critical value of `f` lies in `[d, c]` then `f b < d`. -/
+theorem exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc (hcp : c < f p)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) {x : M}
+    (hx : x ∈ hX.flow.unstableSet p) (hxc : f x = c) :
+    ∃ b, p ≠ b ∧ x ∈ hX.flow.unstableSet p ∩ hX.flow.stableSet b ∧ f b < d := by
+  obtain ⟨b, hpb, hxb⟩ := hX.exists_mem_unstableSet_inter_stableSet_of_mem_unstableSet hx
+    (ne_of_apply_ne f (by rw [hxc]; exact hcp.ne))
+  have hbx := (hX.mem_Ioo_of_mem_unstableSet_inter_stableSet hpb hxb).1
+  have hb := hgap b (mem_criticalPoints_iff_mfderiv_eq_zero.2
+    (hX.mfderiv_eq_zero_of_mem_stableSet hxb.2))
+  exact ⟨b, hpb, hxb, lt_of_not_ge fun hdb ↦ hb ⟨hdb, hxc ▸ hbx.le⟩⟩
+
+/-- **Flowing down between level slices of an unstable manifold.** Let `d ≤ c < f p` be levels
+such that no critical value of `f` lies in `[d, c]`. Then the level point on the level `d` is a
+bijection from the slice `W^u(p) ∩ {f = c}` onto the slice `W^u(p) ∩ {f = d}`. -/
+theorem bijOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+    BijOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c})
+      (hX.flow.unstableSet p ∩ {x | f x = d}) := by
+  have hdp : d < f p := hdc.trans_lt hcp
+  refine ⟨fun x ⟨hx, hxc⟩ ↦ ?_, fun x ⟨hx, hxc⟩ y ⟨hy, hyc⟩ hxy ↦ ?_, fun z ⟨hz, hzd⟩ ↦ ?_⟩
+  · obtain ⟨b, -, hxb, hbd⟩ :=
+      hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+    obtain ⟨t, ht, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd hdp
+    exact ⟨(hX.levelPoint_mem_unstableSet_iff d).2 hx, hX.apply_levelPoint ⟨t, ht⟩⟩
+  · obtain ⟨b, hpb, hxb, hbd⟩ :=
+      hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+    obtain ⟨b', hpb', hyb', hb'd⟩ :=
+      hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hy hyc
+    obtain ⟨t, ht, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hxb hbd hdp
+    obtain ⟨s, hs, -⟩ := hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hyb' hb'd hdp
+    rw [hX.levelPoint_eq hpb hxb ht, hX.levelPoint_eq hpb' hyb' hs] at hxy
+    exact hX.eq_of_flow_eq_of_value_eq hpb hxb hxy (hxc.trans hyc.symm)
+  · -- The point of the orbit of `z` on the level `c` flows down to `z`.
+    obtain ⟨b, hpb, hzb, -⟩ := hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc
+      hdp (fun q hq hqd ↦ hgap q hq ⟨hqd.1, hqd.2.trans hdc⟩) hz hzd
+    obtain ⟨t, ht⟩ := hX.exists_upperLevelPoint_eq_flow c z
+    have hfc : f (hX.upperLevelPoint c z) = c := by
+      rw [hX.apply_upperLevelPoint_eq_max hz hcp, hzd, max_eq_right hdc]
+    refine ⟨hX.upperLevelPoint c z, ⟨ht ▸ (Flow.apply_mem_unstableSet_iff _ _).2 hz, hfc⟩, ?_⟩
+    rw [ht, hX.levelPoint_flow hpb hzb ⟨0, by rw [Flow.map_zero_apply, hzd]⟩,
+      hX.levelPoint_eq_self hpb hzb hzd]
+
+/-- **Flowing down from a level slice of an unstable manifold is continuous.** Let `d ≤ c < f p`
+be levels such that no critical value of `f` lies in `[d, c]`. Then the level point on the level
+`d` is continuous on the slice `W^u(p) ∩ {f = c}`. -/
+theorem continuousOn_levelPoint_unstableSet_inter_level (hdc : d ≤ c) (hcp : c < f p)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d c) :
+    ContinuousOn (hX.levelPoint d) (hX.flow.unstableSet p ∩ {x | f x = c}) := by
+  intro x ⟨hx, hxc⟩
+  obtain ⟨b, -, hxb, hbd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hx hxc
+  refine hX.tendsto_levelPoint hxb hbd (hdc.trans_lt hcp) nhdsWithin_le_nhds
+    (eventually_nhdsWithin_of_forall fun y ⟨hy, hyc⟩ ↦ ?_)
+  obtain ⟨b', -, hyb', hb'd⟩ :=
+    hX.exists_mem_unstableSet_inter_stableSet_lt_of_forall_notMem_Icc hcp hgap hy hyc
+  exact (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hyb' hb'd
+    (hdc.trans_lt hcp)).exists
+
+end LevelPoint
 
 variable {p : M} (φ : MorseChart E f p)
   (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
@@ -152,6 +232,35 @@ theorem coe_morseCellMapSphereHomeomorph_apply (w : sphere (0 : EuclideanSpace �
     (hX.morseCellMapSphereHomeomorph φ hφ hk hkp hε hdisc w : M) =
       φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w := by
   simp [morseCellMapSphereHomeomorph, IsCompact.imageHomeomorph_apply]
+
+/-- **Pushing the attaching sphere down to a lower level is continuous.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let
+`d ≤ f p - ε` be a level such that no critical value of `f` lies in `[d, f p - ε]`. Then sending
+`w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
+chart of `φ`, is continuous on the unit sphere of `ℝᵏ`. -/
+theorem continuousOn_levelPoint_morseCellMap_sphere {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
+    ContinuousOn
+      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (sphere 0 1) :=
+  (hX.continuousOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    ((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono sphere_subset_closedBall)
+    (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).mapsTo
+
+/-- **The attaching sphere pushed down to a lower level is the slice of the unstable manifold
+there.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.bijOn_morseCellMap_sphere_unstableSet_inter_level`, let
+`d ≤ f p - ε` be a level such that no critical value of `f` lies in `[d, f p - ε]`. Then sending
+`w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
+chart of `φ`, is a bijection from the unit sphere of `ℝᵏ` onto the points of the unstable set of
+`p` on the level `d`. -/
+theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (hd : d ≤ f p - ε)
+    (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
+    BijOn
+      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
+      (sphere 0 1) (hX.flow.unstableSet p ∩ {x | f x = d}) :=
+  (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
 
 end IsAdaptedPseudoGradient
 
