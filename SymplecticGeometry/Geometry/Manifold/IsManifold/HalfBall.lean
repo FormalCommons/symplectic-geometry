@@ -293,6 +293,8 @@ open scoped Manifold
 
 universe w
 
+section EuclideanHalfSpace
+
 variable {n : ℕ} {M : Type w} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
 /-- **Half-ball neighbourhoods in `M° ∪ int N`.** Let `M` be an `(n + 1)`-manifold with
@@ -340,14 +342,21 @@ theorem exists_halfBall_subset_interiorUnionInteriorOpens {N : Set M} {p : M}
   rw [φ.mem_chartBall] at hy
   exact hrB ⟨φ y, ball_subset_closedBall hy.2, φ.left_inv hy.1⟩
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E}
+end EuclideanHalfSpace
+
+section BoundaryTrace
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E' H : Type*} [NormedAddCommGroup E']
+  [NormedSpace 𝕜 E'] [TopologicalSpace H] {I : ModelWithCorners 𝕜 E' H}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : StrongDual ℝ E}
 
 /-- Let `φ : M → {x | 0 ≤ f x}` be a chart that reads the interior points of `M` in its source as
 the points sent to the open half-space `f > 0`. Then a point of the source of `φ` is a boundary
 point of `M` exactly when `φ` sends it to the hyperplane `f = 0`. -/
 theorem mem_boundary_iff_apply_eq_zero (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
-    (hint : ∀ y ∈ φ.source, y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < f (φ y)) {y : M}
-    (hy : y ∈ φ.source) : y ∈ (𝓡∂ (n + 1)).boundary M ↔ f (φ y) = 0 := by
+    (hint : ∀ y ∈ φ.source, y ∈ I.interior M ↔ 0 < f (φ y)) {y : M}
+    (hy : y ∈ φ.source) : y ∈ I.boundary M ↔ f (φ y) = 0 := by
   rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
   exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
 
@@ -356,14 +365,16 @@ theorem mem_boundary_iff_apply_eq_zero (φ : OpenPartialHomeomorph M {x : E | 0 
 the points sent to `f > 0`, with a half-ball `φ.chartBall p r` inside `M° ∪ int N`, as
 `exists_halfBall_subset_interiorUnionInteriorOpens` gives. Then a point of the half-ball lies in
 `N` exactly when `φ` sends it to the hyperplane `f = 0`. -/
-theorem mem_iff_apply_eq_zero_of_mem_chartBall (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
-    (hint : ∀ y ∈ φ.source, y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < f (φ y)) {N : Set M}
-    (hN : N ⊆ (𝓡∂ (n + 1)).boundary M) {p : M} {r : ℝ}
-    (hW : φ.chartBall p r ⊆ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) {y : M}
+theorem mem_iff_apply_eq_zero_of_mem_chartBall [FiniteDimensional 𝕜 E']
+    (φ : OpenPartialHomeomorph M {x : E | 0 ≤ f x})
+    (hint : ∀ y ∈ φ.source, y ∈ I.interior M ↔ 0 < f (φ y)) {N : Set M}
+    (hN : N ⊆ I.boundary M) {p : M} {r : ℝ}
+    (hW : φ.chartBall p r ⊆ I.interiorUnionInteriorOpens M N) {y : M}
     (hy : y ∈ φ.chartBall p r) : y ∈ N ↔ f (φ y) = 0 := by
   rw [← mem_boundary_iff_apply_eq_zero φ hint (φ.mem_chartBall.1 hy).1]
-  exact ⟨fun h ↦ hN h, fun h ↦
-    (𝓡∂ (n + 1)).interiorUnionInteriorOpens_inter_boundary_subset N ⟨hW hy, h⟩⟩
+  exact ⟨fun h ↦ hN h, fun h ↦ I.interiorUnionInteriorOpens_inter_boundary_subset N ⟨hW hy, h⟩⟩
+
+end BoundaryTrace
 
 end SymplecticGeometry
 

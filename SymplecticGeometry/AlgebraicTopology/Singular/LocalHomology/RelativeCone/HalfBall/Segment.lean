@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
+import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-!
@@ -87,19 +88,6 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M} {Λ : Type w} [Ring Λ]
   (S : ModuleCat.{w} Λ)
 
-/-- In a chart `φ` of `M` to the half-space `{x | 0 ≤ x₀}` that reads the interior of `M` as
-`x₀ > 0`, a point of the source of `φ` is a boundary point exactly when `φ` reads it on the
-hyperplane `x₀ = 0`. -/
-private lemma mem_boundary_iff_of_mem_source
-    (φ : OpenPartialHomeomorph M {x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))) |
-      0 ≤ euclideanHalfSpaceFunctional (n + 1) x})
-    (hint : ∀ y ∈ φ.source,
-      y ∈ (𝓡∂ (n + 1)).interior M ↔ 0 < euclideanHalfSpaceFunctional (n + 1) (φ y))
-    {y : M} (hy : y ∈ φ.source) :
-    y ∈ (𝓡∂ (n + 1)).boundary M ↔ euclideanHalfSpaceFunctional (n + 1) (φ y) = 0 := by
-  rw [← ModelWithCorners.compl_interior, mem_compl_iff, hint y hy, not_lt]
-  exact ⟨fun h ↦ le_antisymm h (φ y).property, fun h ↦ h.le⟩
-
 /-- In a chart `φ` as `exists_halfBall_subset_interiorUnionInteriorOpens` gives it, the points
 that `φ` reads on the hyperplane `x₀ = 0` within distance `ρ ≤ r` of `φ p` lie in `N` and form
 a neighbourhood of `p` in `N`. -/
@@ -117,20 +105,20 @@ private lemma symm_image_hyperplane_inter_ball (hN : IsTameBoundarySubset n N) {
       φ.symm '' {x | euclideanHalfSpaceFunctional (n + 1) x = 0 ∧
         (x : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) ∈
           ball (φ p : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1)))) ρ} ∈ 𝓝[N] p := by
-  have hb (y) (hy : y ∈ φ.source) := mem_boundary_iff_of_mem_source φ hint hy
   refine ⟨?_, mem_nhdsWithin.2 ⟨φ.chartBall p ρ, φ.isOpen_chartBall _ _,
     φ.mem_chartBall_self hp hρ, ?_⟩⟩
   · rintro _ ⟨x, ⟨hx0, hxρ⟩, rfl⟩
     have hxr : dist x (φ p) < r := (mem_ball.1 hxρ).trans_le hρr
     have hxT : x ∈ φ.target := hr (mem_closedBall.2 hxr.le)
-    refine ModelWithCorners.interiorUnionInteriorOpens_inter_boundary_subset N ⟨hW ?_, ?_⟩
-    · refine φ.mem_chartBall.2 ⟨φ.map_target hxT, ?_⟩
+    have hxB : φ.symm x ∈ φ.chartBall p r := by
+      refine φ.mem_chartBall.2 ⟨φ.map_target hxT, ?_⟩
       rwa [mem_ball, φ.right_inv hxT]
-    · rw [hb _ (φ.map_target hxT), φ.right_inv hxT]
-      exact hx0
+    refine (mem_iff_apply_eq_zero_of_mem_chartBall φ hint hN.subset_boundary hW hxB).2 ?_
+    rwa [φ.right_inv hxT]
   · rintro y ⟨hyB, hyN⟩
     rw [φ.mem_chartBall] at hyB
-    exact ⟨φ y, ⟨(hb y hyB.1).1 (hN.subset_boundary hyN), hyB.2⟩, φ.left_inv hyB.1⟩
+    exact ⟨φ y, ⟨(mem_boundary_iff_apply_eq_zero φ hint hyB.1).1 (hN.subset_boundary hyN), hyB.2⟩,
+      φ.left_inv hyB.1⟩
 
 /-- **The relative cone from a vertical segment to its top point.** Let `M` be a Hausdorff
 `(n + 1)`-manifold with boundary, `N` a tame boundary subset, and `φ` a chart of `M` to the
@@ -176,7 +164,6 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
   set c := fun q : D × Ico (0 : ℝ) 1 ↦ φ.symm ⟨(φ q.1 : ULift.{w} (EuclideanSpace ℝ (Fin (n + 1))))
     + (2 * t * q.2) • e, StrongDual.nonneg_apply_add_smul hFe (φ q.1).property
       (mul_nonneg hδ.le q.2.property.1)⟩
-  have hb (y) (hy : y ∈ φ.source) := mem_boundary_iff_of_mem_source φ hint hy
   obtain ⟨hDN, hDnhds⟩ := symm_image_hyperplane_inter_ball hN φ hp hr hint hW hρ
     (by linarith : r - 2 * t ≤ r)
   -- The collar above `p` at depth `τ` is `φ⁻¹ (φ p + 2 t τ e)`, with `φ p + 2 t τ e` in the target.
@@ -194,7 +181,8 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_symm_image_segment [T2Space M]
     obtain ⟨τ, -, rfl⟩ := (IsCollar.mem_collarSegment_iff c z).1 hy
     obtain ⟨x, hxT, hcx, hx⟩ := hcT τ
     rw [hcx] at hyN ⊢
-    have h0 := (hb _ (φ.map_target hxT)).1 (hN.subset_boundary hyN)
+    have h0 :=
+      (mem_boundary_iff_apply_eq_zero φ hint (φ.map_target hxT)).1 (hN.subset_boundary hyN)
     rw [φ.right_inv hxT, hx, map_add, map_smul, hp0, hFe, smul_eq_mul, mul_one, zero_add] at h0
     have hτ0 : (τ : ℝ) = 0 := (mul_eq_zero.1 h0).resolve_left hδ.ne'
     have hxp : x = φ p := Subtype.ext (by rw [hx, hτ0, mul_zero, zero_smul, add_zero])
