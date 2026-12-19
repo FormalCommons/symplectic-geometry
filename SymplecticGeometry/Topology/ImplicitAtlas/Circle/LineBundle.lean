@@ -16,9 +16,10 @@ For a circle pair `P` with ambient space $Y$, the quotient map $\pi : E(Y) \to B
 construction is a principal `Circle`-bundle (`SymplecticGeometry.circleBorel.isPrincipal`). This
 file makes that structure available by instances, on the family of fibres
 `SymplecticGeometry.circleBorel.fiber P` of $\pi$ (Tau Ceti's `TauCeti.MapFiber`): the fibre bundle
-structure of the atlas `SymplecticGeometry.circleBorel.atlas`, the right action of `Circle` on the
-fibres, which is its action on $E(Y)$ (`SymplecticGeometry.circleBorel.coe_op_smul`), and the
-principal bundle structure.
+structure of the atlas `SymplecticGeometry.circleBorel.atlas` and the principal bundle structure.
+The right action of `Circle` on the fibres, which is its action on $E(Y)$, is the instance on the
+fibres of an orbit projection, `SymplecticGeometry.OrbitFiber`, described on points by
+`SymplecticGeometry.OrbitFiber.coe_op_smul`.
 
 It then defines the complex line bundle $L_Y = E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$,
 `SymplecticGeometry.circleBorel.lineBundle P`, as the bundle of weight one
@@ -55,7 +56,7 @@ noncomputable section
 
 universe u
 
-open Bundle MulOpposite TauCeti
+open Bundle TauCeti
 
 namespace SymplecticGeometry
 
@@ -70,20 +71,10 @@ pair `P`. They carry, as instances, the fibre bundle structure of `circleBorel.a
 action of `Circle` by its action on $E(Y)$, and the structure of a principal `Circle`-bundle
 (`circleBorel.isPrincipal`). -/
 abbrev fiber : baseSpace P → Type u :=
-  MapFiber (Quotient.mk (MulAction.orbitRel Circle (totalSpace P)))
+  OrbitFiber Circle (totalSpace P)
 
 instance : FiberBundle Circle (fiber P) :=
   (atlas P).fiberBundle
-
-instance (b : baseSpace P) : MulAction Circleᵐᵒᵖ (fiber P b) :=
-  letI := MulAction.toMulOpposite Circle (totalSpace P)
-  MapFiber.mulAction (MulAction.quotientMk_toMulOpposite_smul (G := Circle) (X := totalSpace P)) b
-
-variable {P} in
-/-- `Circle` acts on the right on the fibres of $\pi$ as it acts on $E(Y)$. -/
-theorem coe_op_smul {b : baseSpace P} (g : Circle) (x : fiber P b) :
-    ((op g • x : fiber P b) : totalSpace P) = g • (x : totalSpace P) := by
-  simp
 
 instance : PrincipalBundle Circle (fiber P) :=
   isPrincipal P

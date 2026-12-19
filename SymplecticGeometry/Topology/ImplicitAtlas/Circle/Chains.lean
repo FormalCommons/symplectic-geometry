@@ -1253,14 +1253,11 @@ theorem atlas_def :
 /-- **The Borel projection is a principal bundle.** For a circle pair `P` with ambient space `Y`,
 the fibres of the quotient map $\pi : E(Y) \to B(Y)$ (`circleBorel.quotientMap`, whose underlying
 map is `Quotient.mk _` by `circleBorel.coe_quotientMap`) form a principal `Circle`-bundle, with
-the charts of `circleBorel.atlas` and with `Circle` acting on the right as it acts on $E(Y)$. -/
+the charts of `circleBorel.atlas` and with `Circle` acting on the right as it acts on $E(Y)$
+(the instance on `OrbitFiber`). -/
 theorem isPrincipal :
     letI := (atlas P).fiberBundle
-    letI := MulAction.toMulOpposite Circle (totalSpace P)
-    letI := TauCeti.MapFiber.mulAction
-      (MulAction.quotientMk_toMulOpposite_smul (G := Circle) (X := totalSpace P))
-    TauCeti.PrincipalBundle Circle
-      (TauCeti.MapFiber (Quotient.mk (MulAction.orbitRel Circle (totalSpace P)))) :=
+    TauCeti.PrincipalBundle Circle (OrbitFiber Circle (totalSpace P)) :=
   principalBundle_milnorOrbitAtlas _ _ _
 
 end circleBorel
