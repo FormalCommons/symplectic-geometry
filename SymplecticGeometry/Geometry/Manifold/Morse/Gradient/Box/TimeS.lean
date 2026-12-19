@@ -12,7 +12,6 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import Mathlib.LinearAlgebra.Projection
 
 /-!
 # The box estimates of the time-`s` maps of the negative gradient flow
@@ -124,6 +123,9 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The tangent space at `c` is `E` with the norm of `g` at `c`.
   let V := TangentSpace 𝓘(ℝ, E) c
   let ι : E ≃L[ℝ] V := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+  have hι (v : E) : ι v = v := tangentSpaceCastModel_symm_apply c v
+  have hιs (v : V) : ι.symm v = v := by
+    rw [ContinuousLinearEquiv.symm_symm]; exact tangentSpaceCastModel_apply c v
   -- The splitting of the tangent space into `Eₛ` and `Eᵤ`.
   have hmemₛ (v : V) : v ∈ Eₛ ↔ ∃ w, P w = v := by rw [← SetLike.mem_coe, hEₛ]; rfl
   have hmemᵤ (v : V) : v ∈ Eᵤ ↔ P v = 0 := by rw [← SetLike.mem_coe, hEᵤ]; rfl
@@ -139,6 +141,10 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The restrictions of `exp (t • A)` to `Eₛ` and `Eᵤ`.
   let X (t : ℝ) : V →L[ℝ] V :=
     (ι : E →L[ℝ] V).comp ((exp (t • A)).comp (ι.symm : V →L[ℝ] E))
+  have hX (t : ℝ) (v : V) : X t v = exp (t • A) v := by
+    simp only [X, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, hι, hιs]
+    -- The two sides differ only in reading `v` in `E` or in the tangent space at `c`.
+    rfl
   have hXP (t : ℝ) (v : E) : exp (t • A) (P v) = P (exp (t • A) v) :=
     congr($(((hAP.smul_left t).exp_left).eq) v)
   have hXₛ (t : ℝ) : ∀ v ∈ Eₛ, X t v ∈ Eₛ := fun v hv ↦ by
@@ -159,6 +165,15 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
         have := hXX (-t) v
         rwa [neg_neg] at this))
       (ContinuousLinearMap.ext fun v ↦ Subtype.ext (hXX t v))
+  have hR (W : Submodule ℝ V) (hW : ∀ t, ∀ v ∈ W, X t v ∈ W) (t : ℝ) (v : W) :
+      (R W hW t v : V) = exp (t • A) (v : V) := by
+    rw [ContinuousLinearEquiv.coe_ofContinuousLinearMap, ContinuousLinearMap.coe_restrict_apply,
+      hX]
+  have hRs (W : Submodule ℝ V) (hW : ∀ t, ∀ v ∈ W, X t v ∈ W) (t : ℝ) (v : W) :
+      ((R W hW t).symm v : V) = exp (-(t • A)) (v : V) := by
+    rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
+      ContinuousLinearEquiv.coe_ofContinuousLinearMap, ContinuousLinearMap.coe_restrict_apply, hX,
+      neg_smul]
   -- The radius: the derivative bound of the time maps, with the constants of `ι` and `j`.
   set Cj := ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖ * ‖(ι : E →L[ℝ] V)‖ * ‖(ι.symm : V →L[ℝ] E)‖ *
     ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖ + 1 with hCj
@@ -167,16 +182,14 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
     hc hA hq hcq hqd (η := η / Cj) (by positivity)
   set a := ‖(ι.symm : V →L[ℝ] E)‖ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖ with ha
   have ha0 : 0 ≤ a := by positivity
-  refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ⟨R Eₛ hXₛ t, R Eᵤ hXᵤ t, fun x ↦ rfl,
-    fun x ↦ by rw [← neg_smul]; rfl, fun y ↦ rfl, fun y ↦ by rw [← neg_smul]; rfl,
-    fun r hr F hF ↦ ?_⟩⟩
+  refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ⟨R Eₛ hXₛ t, R Eᵤ hXᵤ t, hR Eₛ hXₛ t,
+    hRs Eₛ hXₛ t, hR Eᵤ hXᵤ t, hRs Eᵤ hXᵤ t, fun r hr F hF ↦ ?_⟩⟩
   set G := q ∘ negGradientFlow g hf t ∘ q.symm
   set F' : Eₛ × Eᵤ → Eₛ × Eᵤ := fun p ↦ j.symm (ι (G (ι.symm (j p))))
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   have hFF : ∀ p ∈ box, F p = F' p := fun p hp ↦ by
     simp only [F']
-    rw [j.eq_symm_apply, hj, hF p hp, hj]
-    rfl
+    rw [j.eq_symm_apply, hj, hF p hp, hι, hj, hιs]
   have hball : ∀ p ∈ box, ι.symm (j p) ∈ closedBall (q c) rd := fun p hp ↦ by
     have hp' : ‖p‖ ≤ r :=
       norm_prod_le_iff.2 ⟨mem_closedBall_zero_iff.1 hp.1, mem_closedBall_zero_iff.1 hp.2⟩
@@ -200,9 +213,10 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
     ((exp (t • A)).comp ((ι.symm : V →L[ℝ] E).comp (j : Eₛ × Eᵤ →L[ℝ] V))))
   have hLt : ((R Eₛ hXₛ t : Eₛ →L[ℝ] Eₛ).prodMap (R Eᵤ hXᵤ t : Eᵤ →L[ℝ] Eᵤ)) = Lt :=
     ContinuousLinearMap.ext fun p ↦ by
-      change _ = j.symm (X t (j p))
-      rw [j.eq_symm_apply, hj, hj, map_add]
-      rfl
+      simp only [Lt, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearMap.coe_prodMap']
+      rw [j.eq_symm_apply, hj, hj, hι, hιs, Prod.map_fst, Prod.map_snd, hR, hR, ← hX, ← hX, ← hX,
+        map_add]
   have hb : ∀ p ∈ box, ‖fderiv ℝ F' p - Lt‖₊ ≤ η * Real.toNNReal |t| := fun p hp ↦ by
     rw [(hFd p hp).fderiv, ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.comp_sub,
       ← ContinuousLinearMap.sub_comp, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_mul,
@@ -245,7 +259,7 @@ box, each such `Φ s` satisfies `SymplecticGeometry.BoxEstimates` with constants
 `ε'` and `B'` with `m' + ε' (1 + S) ≤ ‖B'⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S`: this is the hypothesis
 `hΦs` of `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`. The map `Φ` of
 `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies these
-hypotheses on every small enough box. Here `B'` is the restriction of `exp (s • A)` to `Eᵤ`. -/
+hypotheses on every small enough box. -/
 theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
@@ -329,8 +343,7 @@ for every `r ≤ r₁` and every `Φ` whose time-`(-s)` maps, `0 < s ≤ 1`, agr
 conjugate `p ↦ (Φ (-s) p.swap).swap` of each `Φ (-s)` by `Prod.swap` satisfies
 `SymplecticGeometry.BoxEstimates` with constants `k' ≤ 1 < m'`, `ε'` and `B'` with
 `m' + ε' (1 + S) ≤ ‖B'⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S`: this is the hypothesis `hΦs` of
-`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. Here `B'` is the restriction of
-`exp (-(s • A))` to `Eₛ`. -/
+`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
