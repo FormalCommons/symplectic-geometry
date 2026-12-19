@@ -8,7 +8,6 @@ module
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
 public import TauCeti.Geometry.Manifold.RegularValue
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 
 /-!
 # The orbits of an adapted pseudo-gradient through a regular level
