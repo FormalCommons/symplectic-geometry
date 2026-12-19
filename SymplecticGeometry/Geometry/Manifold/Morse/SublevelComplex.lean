@@ -48,10 +48,24 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   `n ≠ k` (`TauCeti.IsMorse.isZero_singularHomology_sublevelPair_of_apply_eq_manifoldMorseIndex`)
   and is free on the critical points of index `k` for `n = k`, by
   `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_apply_eq_manifoldMorseIndex`;
+  for the pairs `(M_{j+1/2}, M_{(j-1)+1/2})` indexed by all integers `j`, the homology vanishes
+  outside degree `j`
+  (`TauCeti.IsMorse.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex`);
   the relative cohomology vanishes for `n ≠ k`
   (`TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_apply_eq_manifoldMorseIndex`, and
   for the pairs `(M_{j+1/2}, M_{(j-1)+1/2})` indexed by all integers `j`,
   `TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex`).
+* `TauCeti.IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex`: for such a
+  function, the sublevel chain complex, with `Hₙ(M_{n+1/2}, M_{n-1/2})` in degree `n` and the
+  connecting morphisms of the triples `(M_{n+3/2}, M_{n+1/2}, M_{n-1/2})` as differentials, has
+  homology `Hₙ(M)` in degree `n`, with any coefficients (for instance `ℤ` in `ModuleCat ℤ`). The
+  least value of `f` is taken at a critical point, so it is nonnegative and `M_{-1/2}` is empty
+  (`TauCeti.IsMorse.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex`), and
+  `M_{⌈sup f⌉ + 1/2}` is all of `M` (`TauCeti.setOfPred_le_ceil_iSup_add_half_eq_univ`); so this
+  is `TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`
+  (`SymplecticGeometry.AlgebraicTopology.Singular.FilteredSpace.Concentrated`), and
+  `IsMorse.homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex_hom`
+  describes it on the cycles.
 * `TauCeti.IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex`: for such a
   function, the sublevel cochain complex, with `Hⁿ(M_{n+1/2}, M_{n-1/2})` in degree `n` and the
   connecting maps of the triples `(M_{n+3/2}, M_{n+1/2}, M_{n-1/2})` as differentials, has
@@ -62,23 +76,19 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   (`SymplecticGeometry.AlgebraicTopology.Cohomology.FilteredSpace.Concentrated`), the argument by
   which cellular cohomology computes singular cohomology.
 
-The chain groups assemble into the **sublevel complex** `TauCeti.sublevelChainComplex`, the step
-complex `TauCeti.filteredSpaceChainComplex` of the filtration of `M` by the sublevels `{f ≤ a n}`:
-in degree `n` it is `Hₙ({f ≤ a (n + 1)}, {f ≤ a n})`, with the connecting morphisms of triples of
-consecutive sublevels as differentials.
+For any cut values `a : ℤ → ℝ`, the chain groups assemble into the **sublevel complex**
+`TauCeti.sublevelChainComplex`, the step complex `TauCeti.filteredSpaceChainComplex` of the
+filtration of `M` by the sublevels `{f ≤ a j}`, `j : ℤ`: in degree `n` it is
+`Hₙ({f ≤ a n}, {f ≤ a (n - 1)})`, with the connecting morphisms of triples of consecutive sublevels
+as differentials.
 
 * `TauCeti.IsMorse.isZero_singularHomology_sublevelPair_succ`: on a compact manifold, if the values
-  `a n` are regular and every critical point in `f⁻¹[a n, a (n + 1)]` has index `n`, the `n`th
-  step carries homology only in degree `n`.
-* `TauCeti.IsMorse.sublevelHomologyIso`: under these hypotheses, if moreover `a 0 < f ≤ a N`, the
-  homology of the sublevel complex in degree `n ≤ N - 2` is the singular homology `Hₙ(M)`. This
-  is `TauCeti.filteredSpaceChainComplexHomologyIsoOfLE` for the sublevels, followed by Tau Ceti's
-  `TauCeti.singularHomologyIsoSublevelPair`.
-* `TauCeti.IsMorse.nonempty_homology_sublevelChainComplex_iso_of_apply_eq_manifoldMorseIndex`: for a
-  self-indexing Morse function on a compact manifold, cut at the values `n - 1/2`, the homology of
-  the sublevel complex is `Hₙ(M)` in every degree, with any coefficients (for instance `ℤ` in
-  `ModuleCat ℤ`). The least value of `f` is taken at a critical point, so it is nonnegative, and
-  `{f ≤ -1/2}` is empty.
+  `a j` are regular and every critical point in `f⁻¹[a (j - 1), a j]` has index `j`, the step
+  `({f ≤ a j}, {f ≤ a (j - 1)})` carries homology only in degree `j`.
+* `TauCeti.IsMorse.sublevelHomologyIso`: under these hypotheses, if moreover `a (-1) < f ≤ a N`,
+  the homology of the sublevel complex in degree `n ≤ N - 1` is the singular homology `Hₙ(M)`.
+  This is `TauCeti.filteredSpaceChainComplexHomologyIsoOfLE` for the sublevels, followed by Tau
+  Ceti's `TauCeti.singularHomologyIsoSublevelPair`.
 
 The case of a band with several critical values, all of index `k`, in degree `k` is not treated
 here.
@@ -128,14 +138,6 @@ theorem isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex (z : ℤ)
     have := Int.cast_injective this
     omega
 
-/-- If the value of `f` at each critical point is its Morse index, `k - 1/2` is a regular value
-of `f`. -/
-theorem isRegularValue_natCast_sub_half_of_apply_eq_manifoldMorseIndex (k : ℕ) :
-    IsRegularValue I 𝓘(ℝ) f ((k : ℝ) - 1 / 2) := by
-  convert isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex hself ((k : ℤ) - 1)
-    using 1
-  push_cast; ring
-
 /-- If the value of `f` at each critical point is its Morse index, `k + 1/2` is a regular value
 of `f`. -/
 theorem isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex (k : ℕ) :
@@ -168,6 +170,17 @@ subsets. -/
 theorem monotone_setOf_le_intCast_add_half (f : M → ℝ) :
     Monotone fun q : ℤ ↦ ({x | f x ≤ (q : ℝ) + 1 / 2} : Set (TopCat.of M)) :=
   fun _ _ h ↦ sublevel_mono f (by gcongr)
+
+/-- On a compact space, the sublevel `{f ≤ ⌈sup f⌉ + 1/2}` of a continuous function `f` is the
+whole space. -/
+theorem setOfPred_le_ceil_iSup_add_half_eq_univ [CompactSpace M] (hf : Continuous f) :
+    ({x | f x ≤ ((⌈⨆ x, f x⌉ : ℤ) : ℝ) + 1 / 2} : Set (TopCat.of M)) = Set.univ :=
+  Set.eq_univ_of_forall fun x ↦ by
+    have := le_ciSup (isCompact_range hf).bddAbove x
+    have := Int.le_ceil (⨆ x, f x)
+    -- Membership in the sublevel is, by definition, the inequality on the value.
+    change f x ≤ _
+    linarith
 
 variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space M]
 
@@ -235,23 +248,6 @@ theorem IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_manifoldMors
 section SelfIndexing
 variable [CompactSpace M]
 
-/-- **The sublevel pairs of a self-indexing Morse function carry homology in one degree.** Let `f`
-be a Morse function on a compact manifold whose value at each critical point is its Morse index.
-Then `Hₙ({f ≤ k + 1/2}, {f ≤ k - 1/2}; R) = 0` for every `n ≠ k` and every coefficient object `R`
-of an abelian category with coproducts. -/
-theorem IsMorse.isZero_singularHomology_sublevelPair_of_apply_eq_manifoldMorseIndex
-    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
-    (k : ℕ) {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) {n : ℕ}
-    (hn : n ≠ k) :
-    IsZero ((sublevelPair f (a := (k : ℝ) - 1 / 2) (b := k + 1 / 2) (by linarith)
-      ).singularHomology R n) :=
-  hf.isZero_singularHomology_sublevelPair_of_manifoldMorseIndex_ne (by linarith)
-    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
-    (isRegularValue_natCast_sub_half_of_apply_eq_manifoldMorseIndex hself k)
-    (isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex hself k)
-    (fun p hp h ↦ hn <| h.symm.trans
-      ((manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex hself k hp.1).2 hp.2)) R
-
 /-- **The sublevel pairs of a self-indexing Morse function are free on the critical points.** Let
 `f` be a Morse function on a compact manifold whose value at each critical point is its Morse
 index. Then `H_k({f ≤ k + 1/2}, {f ≤ k - 1/2}; R)`, with coefficients in an object `R` of an
@@ -285,6 +281,107 @@ theorem IsMorse.nonneg_of_apply_eq_manifoldMorseIndex (hf : IsMorse I f)
   have hcrit : y ∈ criticalPoints I f := hy.mem_criticalPoints BoundarylessManifold.isInteriorPoint
   have h₁ : f y ≤ f x := hy (Set.mem_univ x)
   exact (hself y hcrit ▸ Nat.cast_nonneg _ : (0 : ℝ) ≤ f y).trans h₁
+
+omit [FiniteDimensional ℝ E] [IsManifold I ∞ M] [T2Space M] in
+/-- The sublevel `{f ≤ -1/2}` of a self-indexing Morse function on a compact manifold is empty,
+since the function is nonnegative. -/
+theorem IsMorse.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex
+    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p) :
+    ({x | f x ≤ ((-1 : ℤ) : ℝ) + 1 / 2} : Set (TopCat.of M)) = ∅ :=
+  -- Membership in a sublevel is, by definition, the inequality on the value.
+  Set.eq_empty_of_forall_notMem fun x (hx : f x ≤ ((-1 : ℤ) : ℝ) + 1 / 2) ↦ by
+    have := hf.nonneg_of_apply_eq_manifoldMorseIndex hself x
+    push_cast at hx
+    linarith
+
+/-- **The sublevel pairs of a self-indexing Morse function carry homology in one degree.** Let `f`
+be a Morse function on a compact manifold whose value at each critical point is its Morse index.
+Then `Hₙ({f ≤ j + 1/2}, {f ≤ (j - 1) + 1/2}; R) = 0` for every integer `j`, every `n ≠ j` and
+every coefficient object `R` of an abelian category with coproducts. -/
+theorem IsMorse.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
+    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
+    (j : ℤ) {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) {n : ℕ}
+    (hn : (n : ℤ) ≠ j) :
+    IsZero ((sublevelPair f (a := ((j - 1 : ℤ) : ℝ) + 1 / 2) (b := j + 1 / 2)
+      (by push_cast; linarith)).singularHomology R n) :=
+  hf.isZero_singularHomology_sublevelPair_of_manifoldMorseIndex_ne (by push_cast; linarith)
+    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact
+    (isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex hself (j - 1))
+    (isRegularValue_intCast_add_half_of_apply_eq_manifoldMorseIndex hself j)
+    (fun p ⟨hp, h₁, h₂⟩ h ↦ hn <| by
+      -- The value of `f` at `p` is its index `n`, which lies within `1/2` of `j`.
+      have hv : f p = n := by rw [hself p hp, h]
+      rw [hv] at h₁ h₂
+      push_cast at h₁ h₂
+      have h₃ : (n : ℤ) < j + 1 := by exact_mod_cast (by linarith : (n : ℝ) < j + 1)
+      have h₄ : j - 1 < (n : ℤ) := by exact_mod_cast (by linarith : (j : ℝ) - 1 < n)
+      lia) R
+
+/-- **The sublevel pairs of a self-indexing Morse function carry homology in one degree.** Let `f`
+be a Morse function on a compact manifold whose value at each critical point is its Morse index.
+Then `Hₙ({f ≤ k + 1/2}, {f ≤ k - 1/2}; R) = 0` for every `n ≠ k` and every coefficient object `R`
+of an abelian category with coproducts. -/
+theorem IsMorse.isZero_singularHomology_sublevelPair_of_apply_eq_manifoldMorseIndex
+    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
+    (k : ℕ) {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) {n : ℕ}
+    (hn : n ≠ k) :
+    IsZero ((sublevelPair f (a := (k : ℝ) - 1 / 2) (b := k + 1 / 2) (by linarith)
+      ).singularHomology R n) := by
+  convert hf.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex hself k R
+    (n := n) (by exact_mod_cast hn) using 4
+  push_cast; ring
+
+/-- **The sublevel complex of a self-indexing Morse function computes the homology of the
+manifold.** Let `f` be a Morse function on a compact boundaryless manifold `M` whose value at each
+critical point is its Morse index. The step complex `TauCeti.filteredSpaceChainComplex` of the
+sublevels `M_{q + 1/2} = {f ≤ q + 1/2}`, `q : ℤ`, has in degree `n` the relative homology
+`Hₙ(M_{n + 1/2}, M_{n - 1/2}; R)`, and its differential is the connecting morphism of the triple
+`(M_{n + 3/2}, M_{n + 1/2}, M_{n - 1/2})`. Its homology in degree `n` is `Hₙ(M; R)`, for every
+coefficient object `R` of an abelian category with coproducts (for instance `ℤ` in
+`ModuleCat ℤ`). The sublevels start empty at `q = -1`, since `f` is nonnegative, and end at `M`,
+so this is `TauCeti.filteredSpaceChainComplexHomologyIsoSingularHomology`. -/
+def IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex (hf : IsMorse I f)
+    (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
+    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
+    (filteredSpaceChainComplex R (monotone_setOf_le_intCast_add_half f)).homology n ≅
+      ((AlgebraicTopology.singularHomologyFunctor A n).obj R).obj (TopCat.of M) :=
+  filteredSpaceChainComplexHomologyIsoSingularHomology (R := R)
+    (hX := monotone_setOf_le_intCast_add_half f)
+    (fun j _ hn ↦ hf.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
+      hself j R hn)
+    (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
+    (setOfPred_le_ceil_iSup_add_half_eq_univ hf.contMDiff.continuous)
+    n
+
+/-- Under `TauCeti.filteredSpaceChainComplexCyclesIso` and
+`TauCeti.IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex`, the projection
+from the cycles `Hₙ(M_{n + 1/2}, M_{-1/2})` to the homology of the sublevel chain complex, followed
+by the map `Hₙ(M) ⟶ Hₙ(Set.univ, ∅)`, is the map induced by the inclusion of `M_{n + 1/2}` into
+`M_{m + 1/2} = M`, `m = max ⌈sup f⌉ (n + 1)`, followed by the transport along
+`(M_{m + 1/2}, M_{-1/2}) = (Set.univ, ∅)`. -/
+@[reassoc]
+lemma IsMorse.homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex_hom
+    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
+    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
+    (filteredSpaceChainComplex R (monotone_setOf_le_intCast_add_half f)).homologyπ n ≫
+        (hf.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex hself R n).hom ≫
+        ((AlgebraicTopology.singularHomologyFunctor A n).obj R).map
+          (TopCat.isoOfHomeo (Homeomorph.Set.univ (TopCat.of M))).inv ≫
+        (TopPair.ofInclusion (Set.empty_subset (Set.univ : Set (TopCat.of M)))).singularHomologyπ
+          R n =
+      (filteredSpaceChainComplexCyclesIso (R := R) (hX := monotone_setOf_le_intCast_add_half f)
+        (fun j _ hn ↦
+          hf.isZero_singularHomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex hself j R
+            hn) n).hom ≫
+        filteredSpaceBaseMap R (monotone_setOf_le_intCast_add_half f) (by lia)
+          (by lia : (n : ℤ) ≤ max ⌈⨆ x, f x⌉ (n + 1)) n ≫
+        eqToHom (congrArg (TopPair.singularHomology · R n) (TopPair.ofInclusion_congr _ _
+          (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
+          (Set.eq_univ_of_univ_subset
+            (setOfPred_le_ceil_iSup_add_half_eq_univ hf.contMDiff.continuous ▸
+              monotone_setOf_le_intCast_add_half f (le_max_left _ ((n : ℤ) + 1)))))) := by
+  rw [IsMorse.filteredSpaceChainComplexHomologyIsoOfApplyEqManifoldMorseIndex]
+  exact homologyπ_comp_filteredSpaceChainComplexHomologyIsoSingularHomology_hom _ _ _ n
 
 /-- **The sublevel pairs of a self-indexing Morse function carry cohomology in one degree.** Let
 `f` be a Morse function on a compact manifold whose value at each critical point is its Morse
@@ -350,115 +447,77 @@ def IsMorse.filteredSpaceCochainComplexHomologyIsoOfApplyEqManifoldMorseIndex (h
   filteredSpaceCochainComplexHomologyIso (monotone_setOf_le_intCast_add_half f)
     (fun j _ hn ↦ hf.isZero_singularCohomology_sublevelPair_intCast_of_apply_eq_manifoldMorseIndex
       hself j V N hn)
-    -- Membership in a sublevel is, by definition, the inequality on the value.
-    (Set.eq_empty_of_forall_notMem fun x (hx : f x ≤ ((-1 : ℤ) : ℝ) + 1 / 2) ↦ by
-      have := hf.nonneg_of_apply_eq_manifoldMorseIndex hself x
-      push_cast at hx
-      linarith)
-    (b := ⌈⨆ x, f x⌉) (Set.eq_univ_of_forall fun x ↦ by
-      have := le_ciSup (isCompact_range hf.contMDiff.continuous).bddAbove x
-      have := Int.le_ceil (⨆ x, f x)
-      -- As above, membership in the sublevel is the inequality.
-      change f x ≤ _
-      linarith)
+    (hf.setOfPred_le_neg_one_add_half_eq_empty_of_apply_eq_manifoldMorseIndex hself)
+    (setOfPred_le_ceil_iSup_add_half_eq_univ hf.contMDiff.continuous)
     n
 
 /-! ### The sublevel complex -/
 
-/-- The **sublevel complex** of a function `f` cut at the values `a 0 ≤ a 1 ≤ ⋯`: the step complex
-(`TauCeti.filteredSpaceChainComplex`) of the filtration of `M` by the sublevels `{f ≤ a n}`. In
-degree `n` it is `Hₙ({f ≤ a (n + 1)}, {f ≤ a n}; R)`, and its differential is the connecting
-morphism of the triple `({f ≤ a (n + 2)}, {f ≤ a (n + 1)}, {f ≤ a n})`. -/
-abbrev sublevelChainComplex (f : M → ℝ) {a : ℕ → ℝ} (ha : Monotone a) {A : Type v}
+/-- The **sublevel complex** of a function `f` cut at the values `⋯ ≤ a (-1) ≤ a 0 ≤ a 1 ≤ ⋯`: the
+step complex (`TauCeti.filteredSpaceChainComplex`) of the filtration of `M` by the sublevels
+`{f ≤ a j}`, `j : ℤ`. In degree `n` it is `Hₙ({f ≤ a n}, {f ≤ a (n - 1)}; R)`, and its differential
+is the connecting morphism of the triple `({f ≤ a (n + 1)}, {f ≤ a n}, {f ≤ a (n - 1)})`. -/
+abbrev sublevelChainComplex (f : M → ℝ) {a : ℤ → ℝ} (ha : Monotone a) {A : Type v}
     [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) : ChainComplex A ℕ :=
-  filteredSpaceChainComplex R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+  filteredSpaceChainComplex R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
     fun _ _ h ↦ sublevel_mono f (ha h)
 
 /-- **The steps of the sublevel complex carry homology in one degree.** If `f` is a Morse function
-on a compact manifold, the values `a n` are regular and every critical point in the band
-`f⁻¹[a n, a (n + 1)]` has index `n`, then `Hₖ({f ≤ a (n + 1)}, {f ≤ a n}; R) = 0` for `k ≠ n`. -/
-theorem IsMorse.isZero_singularHomology_sublevelPair_succ (hf : IsMorse I f) {a : ℕ → ℝ}
-    (ha : Monotone a) (hreg : ∀ n, IsRegularValue I 𝓘(ℝ) f (a n))
-    (hidx : ∀ n, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a n) (a (n + 1)),
-      manifoldMorseIndex I f p = n)
-    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n k : ℕ)
-    (hk : k ≠ n) : IsZero ((sublevelPair f (ha n.le_succ)).singularHomology R k) :=
-  hf.isZero_singularHomology_sublevelPair_of_manifoldMorseIndex_ne (ha n.le_succ)
-    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact (hreg n) (hreg (n + 1))
-    (fun p hp ↦ (hidx n p hp).trans_ne hk.symm) R
+on a compact manifold, the values `a j` are regular and every critical point in the band
+`f⁻¹[a (j - 1), a j]` has index `j`, then `Hₖ({f ≤ a j}, {f ≤ a (j - 1)}; R) = 0` for `k ≠ j`. -/
+theorem IsMorse.isZero_singularHomology_sublevelPair_succ (hf : IsMorse I f) {a : ℤ → ℝ}
+    (ha : Monotone a) (hreg : ∀ j, IsRegularValue I 𝓘(ℝ) f (a j))
+    (hidx : ∀ j : ℤ, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a (j - 1)) (a j),
+      (manifoldMorseIndex I f p : ℤ) = j)
+    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (j : ℤ) (k : ℕ)
+    (hk : (k : ℤ) ≠ j) :
+    IsZero ((sublevelPair f (ha (by lia : j - 1 ≤ j))).singularHomology R k) :=
+  hf.isZero_singularHomology_sublevelPair_of_manifoldMorseIndex_ne (ha (by lia))
+    (isClosed_Icc.preimage hf.contMDiff.continuous).isCompact (hreg (j - 1)) (hreg j)
+    (fun p hp h ↦ hk (by rw [← h]; exact hidx j p hp)) R
 
 /-- **The sublevel complex of a Morse function ordered by index computes singular homology.** Let
-`f` be a Morse function on a compact manifold `M` and `a 0 ≤ a 1 ≤ ⋯` regular values of `f` such
-that every critical point in the band `f⁻¹[a n, a (n + 1)]` has index `n`, with `a 0 < f` and
-`f ≤ a N`. Then for `n + 2 ≤ N` the homology of the sublevel complex in degree `n` is `Hₙ(M; R)`.
-This is the computation of cellular homology (Hatcher, Theorem 2.35) with the skeleta replaced by
-sublevels, as in Milnor's Section 7. -/
-def IsMorse.sublevelHomologyIso (hf : IsMorse I f) {a : ℕ → ℝ} (ha : Monotone a)
-    (hreg : ∀ n, IsRegularValue I 𝓘(ℝ) f (a n))
-    (hidx : ∀ n, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a n) (a (n + 1)),
-      manifoldMorseIndex I f p = n)
-    (hbot : ∀ x, a 0 < f x) {N : ℕ} (htop : ∀ x, f x ≤ a N)
+`f` be a Morse function on a compact manifold `M` and `⋯ ≤ a (-1) ≤ a 0 ≤ ⋯` regular values of `f`
+such that every critical point in the band `f⁻¹[a (j - 1), a j]` has index `j`, with `a (-1) < f`
+and `f ≤ a N`. Then for `n + 1 ≤ N` the homology of the sublevel complex in degree `n` is
+`Hₙ(M; R)`. This is the computation of cellular homology (Hatcher, Theorem 2.35) with the skeleta
+replaced by sublevels, as in Milnor's Section 7. -/
+def IsMorse.sublevelHomologyIso (hf : IsMorse I f) {a : ℤ → ℝ} (ha : Monotone a)
+    (hreg : ∀ j, IsRegularValue I 𝓘(ℝ) f (a j))
+    (hidx : ∀ j : ℤ, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a (j - 1)) (a j),
+      (manifoldMorseIndex I f p : ℤ) = j)
+    (hbot : ∀ x, a (-1) < f x) {N : ℤ} (htop : ∀ x, f x ≤ a N)
     {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ)
-    (hN : n + 2 ≤ N) :
+    (hN : (n : ℤ) + 1 ≤ N) :
     (sublevelChainComplex f ha R).homology n ≅
       ((AlgebraicTopology.singularHomologyFunctor A n).obj R).obj (TopCat.of M) :=
-  filteredSpaceChainComplexHomologyIsoOfLE R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
-      (fun _ _ h ↦ sublevel_mono f (ha h))
+  filteredSpaceChainComplexHomologyIsoOfLE (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+      (hX := fun _ _ h ↦ sublevel_mono f (ha h))
       (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n hN ≪≫
-    (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).symm
+    (singularHomologyIsoSublevelPair (ha (by lia : (-1 : ℤ) ≤ N)) hbot htop R n).symm
 
 /-- Under `TauCeti.filteredSpaceChainComplexCyclesIso` and `TauCeti.IsMorse.sublevelHomologyIso`,
 the projection from the cycles to the homology of the sublevel complex is the map
-`Hₙ({f ≤ a (n + 1)}, {f ≤ a 0}) ⟶ Hₙ({f ≤ a N}, {f ≤ a 0})` induced by the inclusion, followed by
+`Hₙ({f ≤ a n}, {f ≤ a (-1)}) ⟶ Hₙ({f ≤ a N}, {f ≤ a (-1)})` induced by the inclusion, followed by
 the inverse of `TauCeti.singularHomologyIsoSublevelPair`. -/
 @[reassoc (attr := simp)]
-lemma IsMorse.homologyπ_comp_sublevelHomologyIso_hom (hf : IsMorse I f) {a : ℕ → ℝ}
-    (ha : Monotone a) (hreg : ∀ n, IsRegularValue I 𝓘(ℝ) f (a n))
-    (hidx : ∀ n, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a n) (a (n + 1)),
-      manifoldMorseIndex I f p = n)
-    (hbot : ∀ x, a 0 < f x) {N : ℕ} (htop : ∀ x, f x ≤ a N)
+lemma IsMorse.homologyπ_comp_sublevelHomologyIso_hom (hf : IsMorse I f) {a : ℤ → ℝ}
+    (ha : Monotone a) (hreg : ∀ j, IsRegularValue I 𝓘(ℝ) f (a j))
+    (hidx : ∀ j : ℤ, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a (j - 1)) (a j),
+      (manifoldMorseIndex I f p : ℤ) = j)
+    (hbot : ∀ x, a (-1) < f x) {N : ℤ} (htop : ∀ x, f x ≤ a N)
     {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ)
-    (hN : n + 2 ≤ N) :
+    (hN : (n : ℤ) + 1 ≤ N) :
     (sublevelChainComplex f ha R).homologyπ n ≫
         (hf.sublevelHomologyIso ha hreg hidx hbot htop R n hN).hom =
-      (filteredSpaceChainComplexCyclesIso R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
-          (fun _ _ h ↦ sublevel_mono f (ha h))
+      (filteredSpaceChainComplexCyclesIso (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+          (hX := fun _ _ h ↦ sublevel_mono f (ha h))
           (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n).hom ≫
-        filteredSpaceBaseMap R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
-          (fun _ _ h ↦ sublevel_mono f (ha h)) (by lia : n + 1 ≤ N) n ≫
-        (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).inv := by
-  rw [IsMorse.sublevelHomologyIso, Iso.trans_hom, Iso.symm_hom,
-    homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfLE_hom_assoc]
-
-/-- The cut values `n - 1/2` of a self-indexing function increase with `n`. -/
-theorem monotone_natCast_sub_half : Monotone fun n : ℕ ↦ (n : ℝ) - 1 / 2 :=
-  fun _ _ h ↦ sub_le_sub_right (Nat.cast_le.2 h) _
-
-/-- **The sublevel complex of a self-indexing Morse function computes singular homology.** Let `f`
-be a Morse function on a compact manifold `M` whose value at each critical point is its Morse
-index. The sublevel complex of `f` cut at the values `n - 1/2`, which in degree `n` is
-`Hₙ({f ≤ n + 1/2}, {f ≤ n - 1/2}; R)`, has homology `Hₙ(M; R)` in every degree `n`. -/
-theorem IsMorse.nonempty_homology_sublevelChainComplex_iso_of_apply_eq_manifoldMorseIndex
-    (hf : IsMorse I f) (hself : ∀ p ∈ criticalPoints I f, f p = manifoldMorseIndex I f p)
-    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ) :
-    Nonempty ((sublevelChainComplex f monotone_natCast_sub_half R).homology n ≅
-      ((AlgebraicTopology.singularHomologyFunctor A n).obj R).obj (TopCat.of M)) := by
-  obtain ⟨B, hB⟩ := (isCompact_range hf.contMDiff.continuous).bddAbove
-  obtain ⟨N, hN⟩ := exists_nat_ge (max (B + 1) ((n : ℝ) + 2))
-  have hidx : ∀ k : ℕ, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc ((k : ℝ) - 1 / 2)
-      (((k + 1 : ℕ) : ℝ) - 1 / 2), manifoldMorseIndex I f p = k := fun k p hp ↦
-    (manifoldMorseIndex_eq_iff_of_apply_eq_manifoldMorseIndex hself k hp.1).2
-      ⟨hp.2.1, by have := hp.2.2; push_cast at this; linarith⟩
-  have hbot : ∀ x, ((0 : ℕ) : ℝ) - 1 / 2 < f x := fun x ↦ by
-    have := hf.nonneg_of_apply_eq_manifoldMorseIndex hself x
-    push_cast
-    linarith
-  have htop : ∀ x, f x ≤ (N : ℝ) - 1 / 2 := fun x ↦ by
-    have := hB ⟨x, rfl⟩
-    linarith [le_max_left (B + 1) ((n : ℝ) + 2)]
-  exact ⟨hf.sublevelHomologyIso monotone_natCast_sub_half
-    (isRegularValue_natCast_sub_half_of_apply_eq_manifoldMorseIndex hself) hidx hbot htop R n
-    (by exact_mod_cast (le_max_right _ _).trans hN)⟩
+        filteredSpaceBaseMap R (Y := TopCat.of M) (X := fun j ↦ {x | f x ≤ a j})
+          (fun _ _ h ↦ sublevel_mono f (ha h)) (by lia) (by lia : (n : ℤ) ≤ N) n ≫
+        (singularHomologyIsoSublevelPair (ha (by lia : (-1 : ℤ) ≤ N)) hbot htop R n).inv := by
+  rw [IsMorse.sublevelHomologyIso, Iso.trans_hom, Iso.symm_hom]
+  exact homologyπ_comp_filteredSpaceChainComplexHomologyIsoOfLE_hom_assoc _ n hN _
 
 end SelfIndexing
 
