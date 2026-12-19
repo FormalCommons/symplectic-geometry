@@ -42,8 +42,8 @@ diffeomorphism.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Theorem 21.18
-  (homogeneous space characterization).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Theorem 21.18 (homogeneous space characterization).
 -/
 
 public section

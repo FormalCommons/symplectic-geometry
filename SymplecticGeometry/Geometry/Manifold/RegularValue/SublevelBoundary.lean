@@ -45,9 +45,9 @@ So a map `g'` into the boundary is as regular as the map `ι ∘ g'` into `M`, w
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Proposition 5.47 (regular sublevel sets are regular domains, with boundary the
-  level).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Proposition 5.47 (regular sublevel sets are regular domains, with boundary
+  the level).
 -/
 
 public section
