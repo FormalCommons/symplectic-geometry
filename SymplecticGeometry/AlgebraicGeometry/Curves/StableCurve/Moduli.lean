@@ -10,6 +10,7 @@ public import TauCeti.Topology.Compactification.OnePoint.SecondCountable
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Topology.Metrizable.Urysohn
 public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.Logic.Embedding.Extend
 import SymplecticGeometry.Logic.Embedding.Option
@@ -48,9 +49,17 @@ The cross ratio is Tau Ceti's `OnePoint.crossRatio`: `crossRatio a b c d` is the
 under the Möbius map that sends `a`, `b`, `c` to `0`, `1`, `∞`. McDuff and Salamon use another
 order of the four points; the two conventions differ by a permutation of the quadruple.
 
+Three distinct labels `t : Fin 3 ↪ L` turn a vector `w` of cross ratios into coordinates of the
+labels, `normalizedCoords w t`: at a label `i` that is none of the `t k` it is `w` at the
+quadruple `t 0, t 1, t 2, i`, and at `t 0`, `t 1`, `t 2` it is `0`, `1`, `∞`. For the cross ratios
+of a configuration `p`, it is the image of `p` under the Möbius map that sends `p (t 0)`,
+`p (t 1)`, `p (t 2)` to `0`, `1`, `∞` (`normalizedCoords_crossRatios`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.crossRatios`: the cross ratios of a configuration.
+* `SymplecticGeometry.StableCurve.normalizedCoords`: the coordinates of the labels given by a
+  vector of cross ratios, normalized by three labels.
 * `SymplecticGeometry.StableCurve.moduliSet`, `SymplecticGeometry.StableCurve.Moduli`: the space
   of stable genus-zero curves with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.smoothLocus`: the points given by configurations.
@@ -126,6 +135,91 @@ theorem tendsto_crossRatios {ι : Type*} {l : Filter ι} {p : ι → L ↪ OnePo
   exact ((continuousOn_crossRatio (𝕜 := ℂ)) _ (p₀.injective.comp q.injective)).tendsto.comp
     (tendsto_nhdsWithin_iff.2 ⟨hq, Eventually.of_forall fun n ↦
       (p n).injective.comp q.injective⟩)
+
+/-- The cross ratio of a configuration at three labels followed by a fourth one. -/
+theorem crossRatios_snoc (p : L ↪ OnePoint ℂ) (t : Fin 3 ↪ L) {i : L} (h : i ∉ range t) :
+    crossRatios p (Fin.Embedding.snoc t h) = crossRatio (p (t 0)) (p (t 1)) (p (t 2)) (p i) :=
+  (rfl)
+
+/-! ### Normalized coordinates -/
+
+open Classical in
+/-- The coordinates of the labels given by a vector `w` of cross ratios, normalized by three
+distinct labels `t`: for a label `i` that is none of the `t k`, the value of `w` at the
+quadruple `t 0, t 1, t 2, i`, and `0`, `1`, `∞` at `t 0`, `t 1`, `t 2`. -/
+noncomputable def normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fin 3 ↪ L) (i : L) :
+    OnePoint ℂ :=
+  if h : i ∈ range t then
+    ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] (t.invOfMemRange ⟨i, h⟩)
+  else w (Fin.Embedding.snoc t h)
+
+open Classical in
+theorem normalizedCoords_def (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fin 3 ↪ L) (i : L) :
+    normalizedCoords w t i =
+      if h : i ∈ range t then
+        ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] (t.invOfMemRange ⟨i, h⟩)
+      else w (Fin.Embedding.snoc t h) :=
+  (rfl)
+
+/-- The normalized coordinates of the three normalizing labels are `0`, `1`, `∞`. -/
+@[simp]
+theorem normalizedCoords_apply_self (w : (Fin 4 ↪ L) → OnePoint ℂ) (t : Fin 3 ↪ L) (k : Fin 3) :
+    normalizedCoords w t (t k) = ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), ∞] k := by
+  rw [normalizedCoords_def, dite_eq_left (mem_range_self k)]
+  simp
+
+/-- The normalized coordinate of a label that is not one of the three normalizing labels is a
+value of the vector of cross ratios. -/
+theorem normalizedCoords_of_notMem (w : (Fin 4 ↪ L) → OnePoint ℂ) {t : Fin 3 ↪ L} {i : L}
+    (h : i ∉ range t) : normalizedCoords w t i = w (Fin.Embedding.snoc t h) := by
+  rw [normalizedCoords_def, dite_eq_right h]
+
+/-- The normalized coordinates depend continuously on the vector of cross ratios. -/
+@[fun_prop]
+theorem continuous_normalizedCoords (t : Fin 3 ↪ L) :
+    Continuous fun w : (Fin 4 ↪ L) → OnePoint ℂ ↦ normalizedCoords w t := by
+  refine continuous_pi fun i ↦ ?_
+  by_cases h : i ∈ range t
+  · simpa only [normalizedCoords_def, dite_eq_left h] using continuous_const
+  · simpa only [normalizedCoords_def, dite_eq_right h] using continuous_apply _
+
+/-- **Normalized coordinates as cross ratios.** Let `f` take the three normalizing labels to
+distinct points, and let `w` at the quadruple `t 0, t 1, t 2, i` be the cross ratio of
+`f (t 0)`, `f (t 1)`, `f (t 2)`, `f i` for every label `i` that is none of the `t k`. Then every
+normalized coordinate `normalizedCoords w t i` is that cross ratio. -/
+theorem normalizedCoords_eq_crossRatio {w : (Fin 4 ↪ L) → OnePoint ℂ} {t : Fin 3 ↪ L}
+    {f : L → OnePoint ℂ} (hf : Injective (f ∘ t))
+    (hw : ∀ i (h : i ∉ range t),
+      w (Fin.Embedding.snoc t h) = crossRatio (f (t 0)) (f (t 1)) (f (t 2)) (f i)) (i : L) :
+    normalizedCoords w t i = crossRatio (f (t 0)) (f (t 1)) (f (t 2)) (f i) := by
+  have h01 := hf.ne (by decide : (0 : Fin 3) ≠ 1)
+  have h02 := hf.ne (by decide : (0 : Fin 3) ≠ 2)
+  have h12 := hf.ne (by decide : (1 : Fin 3) ≠ 2)
+  by_cases hi : i ∈ range t
+  · obtain ⟨k, rfl⟩ := hi
+    rw [normalizedCoords_apply_self]
+    fin_cases k
+    · exact (crossRatio_fourth_eq_first h01 h02 h12).symm
+    · exact (crossRatio_fourth_eq_second h01 h02 h12).symm
+    · exact (crossRatio_fourth_eq_third _ _ _).symm
+  · rw [normalizedCoords_of_notMem _ hi, hw i hi]
+
+/-- The normalized coordinates of the cross ratios of a configuration `p`: the cross ratio of
+`p (t 0)`, `p (t 1)`, `p (t 2)` with `p i`, the image of `p i` under the Möbius map that sends
+`p (t 0)`, `p (t 1)`, `p (t 2)` to `0`, `1`, `∞`. -/
+theorem normalizedCoords_crossRatios (p : L ↪ OnePoint ℂ) (t : Fin 3 ↪ L) (i : L) :
+    normalizedCoords (crossRatios p) t i =
+      crossRatio (p (t 0)) (p (t 1)) (p (t 2)) (p i) :=
+  normalizedCoords_eq_crossRatio (p.injective.comp t.injective)
+    (fun _ h ↦ crossRatios_snoc p t h) i
+
+/-- For a configuration that puts the three normalizing labels at `0`, `1`, `∞`, the normalized
+coordinates of its cross ratios are its points. -/
+theorem normalizedCoords_crossRatios_of_eq {p : L ↪ OnePoint ℂ} {t : Fin 3 ↪ L}
+    (h0 : p (t 0) = (0 : ℂ)) (h1 : p (t 1) = (1 : ℂ)) (h2 : p (t 2) = ∞) :
+    normalizedCoords (crossRatios p) t = p := by
+  ext i
+  rw [normalizedCoords_crossRatios, h0, h1, h2, crossRatio_zero_one_infty]
 
 variable (L) in
 /-- The space of stable genus-zero curves with marked points labelled by `L`, as a subset of the
