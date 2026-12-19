@@ -122,31 +122,18 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
     rw [← hfa, ← hfz]
     simp [H, e]
   -- The comparison of the two norms with the norm of `E`.
-  obtain ⟨C₁, hC₁, hC₁L⟩ :=
-    (isCompact_singleton (x := ())).exists_norm_le_mul_norm_apply_of_continuousOn
-      (L := fun _ ↦ L₁ ∘L (LinearMap.range (P : E →ₗ[ℝ] E)).subtypeL) continuousOn_const
-      fun _ _ ↦ (injective_iff_map_eq_zero _).2 fun ⟨w, hw⟩ h0 ↦ by
-        obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hw
-        refine Subtype.ext (hL₁ v ?_)
-        simpa only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-          Submodule.coe_subtypeL, Submodule.subtype_apply] using h0
-  obtain ⟨C₂, -, hC₂L⟩ :=
-    (isCompact_singleton (x := ())).exists_norm_le_mul_norm_apply_of_continuousOn
-      (L := fun _ ↦ L₂ ∘L (LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)).subtypeL)
-      continuousOn_const
-      fun _ _ ↦ (injective_iff_map_eq_zero _).2 fun ⟨w, hw⟩ h0 ↦ by
-        obtain ⟨v, rfl⟩ := LinearMap.mem_range.1 hw
-        refine Subtype.ext (hL₂ v ?_)
-        simpa only [ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-          Submodule.coe_subtypeL, Submodule.subtype_apply] using h0
+  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_forall_mem_norm_le_mul_norm_apply
+    (V := LinearMap.range (P : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
+      subst hv
+      simpa using hL₁ v (by simpa using h0)
+  obtain ⟨C₂, -, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_forall_mem_norm_le_mul_norm_apply
+    (V := LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
+      subst hv
+      simpa using hL₂ v (by simpa using h0)
   have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by
-    simpa only [← Submodule.norm_coe, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-      Submodule.coe_subtypeL, Submodule.subtype_apply] using
-      hC₁L () rfl ⟨P z, LinearMap.mem_range_self _ z⟩
+    simpa using hC₁L _ (LinearMap.mem_range_self _ z)
   have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by
-    simpa only [← Submodule.norm_coe, ContinuousLinearMap.coe_coe, ContinuousLinearMap.comp_apply,
-      Submodule.coe_subtypeL, Submodule.subtype_apply] using
-      hC₂L () rfl ⟨(1 - P) z, LinearMap.mem_range_self _ z⟩
+    simpa using hC₂L _ (LinearMap.mem_range_self _ z)
   set C := max ‖L₁‖ (max C₁ C₂)
   have hB (z : E) : c / 2 * ‖P z‖ ^ 2 ≤ ((2⁻¹ : ℝ) • H) (P z) (P z) := by
     rw [smul_apply, smul_apply, smul_eq_mul]
