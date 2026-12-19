@@ -291,7 +291,7 @@ theorem negGradientFlow_neg (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     negGradientFlow g hf' = (negGradientFlow g hf).reverse := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hneg : -mgradient 𝓘(ℝ, E) (-f) = -(-mgradient 𝓘(ℝ, E) f) :=
-    congrArg Neg.neg (funext fun _ ↦ mgradient_neg)
+    congrArg Neg.neg mgradient_neg'
   -- The field may be rewritten only together with the proofs that `globalFlow` takes.
   have key (w : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hw hcw) (h : w = -(-mgradient 𝓘(ℝ, E) f)) :
       globalFlow w hw hcw = (negGradientFlow g hf).reverse := by
