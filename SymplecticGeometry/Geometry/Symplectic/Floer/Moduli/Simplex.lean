@@ -454,11 +454,11 @@ theorem exists_extension_H (σ : Fin (n + 2) → JHSimplex ω n)
 with an extension to `Fin (n + 1) → ℝ` that is smooth in the charts on the simplex (the form of
 `JHSimplex.exists_contDiffOn_J`), and whose restriction to the face `i` is the family of `σ i`.
 Then there is a family `J''` with the same three properties that is equal, near each vertex `v`,
-to the structure `J v` at that vertex.
+to the value of `J` at `v`.
 
-Near `v` it is the structure whose Cayley coordinate relative to `J v` is `1 - χ v` times that of
-`J`, for a cutoff `χ v` equal to `1` near `v`; on the faces near `v` the structures are already
-`J v`, so they do not change. -/
+Near `v` it is the structure whose Cayley coordinate relative to that value is `1 - χ v` times
+that of `J`, for a cutoff `χ v` equal to `1` near `v`; on the faces near `v` the structures are
+already that value, so they do not change. -/
 theorem exists_J_eventually_eq_vertex (σ : Fin (n + 2) → JHSimplex ω n)
     {J : orderPolytope (Fin (n + 1)) → SmoothAlmostComplexStructure I M}
     (hJt : ∀ x, ω.Tames (J x))
