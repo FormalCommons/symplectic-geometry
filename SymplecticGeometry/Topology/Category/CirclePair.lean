@@ -54,6 +54,16 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   `CartesianMonoidalCategory.fst` and `CartesianMonoidalCategory.snd`. It sends a pair of
   morphisms to the product `⊗ₘ` of their maps of ambient spaces (`prodMap`), as in
   `TopCat.shufflePair_naturality`, so that Tau Ceti's lemmas about these products apply.
+* `SymplecticGeometry.CirclePair.ofHomeomorph`, `SymplecticGeometry.CirclePair.prodObjHomeomorph`
+  and `SymplecticGeometry.CirclePair.prodHomeomorph`: the identity of `X`, or of `Y × Z`, read as a
+  homeomorphism from the ambient space of `forget.obj (of X S hS)`, `forget.obj (prodObj P Q)` or
+  `forget.obj (prod.obj (P, Q))`. These types agree with `X` or `Y × Z` only after unfolding, so
+  `simp` cannot pass a point from one to the other. Each pointwise `simp` lemma therefore comes in
+  two forms: one for points typed as `X` or `Y × Z` (such as `of_act_fst_apply`), and a primed one
+  for points typed as the ambient space (such as `of_act_fst_apply'`), which goes through these
+  homeomorphisms. With them, `ext x; simp` proves `ofHom_comp` and `prodMap_comp`. Lemmas such
+  as `ofHomeomorph_apply`, `fst_prodObjHomeomorph` and `prodHomeomorph_def` give the values of
+  these homeomorphisms; they are not `@[simp]`.
 
 ## References
 
@@ -239,6 +249,30 @@ lemma of_act (g : Circle) :
       TopPair.ofSubsetMap (TopCat.ofHom ⟨(g • · : X → X), continuous_const_smul g⟩) (hS g) :=
   (rfl)
 
+/-- The ambient space of the circle pair `(X, S)` is `X`: the identity of `X`, read as a
+homeomorphism from the ambient space of `forget.obj (of X S hS)`. The two types agree only after
+unfolding `forget` and `of`, so the lemmas about points of that ambient space, such as those that
+`ext` produces, go through it (`of_act_fst_apply'`, `forget_map_ofHom_fst_apply'`). -/
+def ofHomeomorph : (forget.obj (of X S hS)).fst ≃ₜ X :=
+  Homeomorph.refl X
+
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as said in the module docstring.
+lemma ofHomeomorph_apply (x : (forget.obj (of X S hS)).fst) : ofHomeomorph X S hS x = x :=
+  (rfl)
+
+lemma ofHomeomorph_symm_apply (x : X) : (ofHomeomorph X S hS).symm x = x :=
+  (rfl)
+
+/-- In the circle pair `(X, S)`, an element `g` of `Circle` acts on a point `x` of the ambient
+space by `g • ·` on `X`, read through `ofHomeomorph`. Unlike `of_act_fst_apply`, this applies to
+`x` typed as a point of the ambient space of `forget.obj (of X S hS)`. -/
+@[simp]
+lemma of_act_fst_apply' (g : Circle) (x : (forget.obj (of X S hS)).fst) :
+    TopPair.Hom.fst (act (of X S hS) g) x =
+      (ofHomeomorph X S hS).symm (g • ofHomeomorph X S hS x) :=
+  of_act_fst_apply X S hS g x
+
 variable {X S hS} {Y Z : TopCat.{u}} [MulAction Circle Y] [ContinuousSMul Circle Y]
   [MulAction Circle Z] [ContinuousSMul Circle Z] {T : Set Y}
   {hT : ∀ g : Circle, Set.MapsTo (g • ·) T T}
@@ -253,19 +287,36 @@ def ofHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
       (ConcreteCategory.hom_ext _ _ fun x ↦ by simp [hf])
 
-@[simp]
+-- Not `@[simp]`: it changes the type of the map from `forget.obj (of X S hS) ⟶ _` to
+-- `TopPair.ofSubset S ⟶ _`, after which the pointwise lemmas below no longer match.
 lemma forget_map_ofHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
     (hfS : Set.MapsTo f S T) :
     forget.map (ofHom (hS := hS) (hT := hT) f hf hfS) = TopPair.ofSubsetMap f hfS :=
   (rfl)
 
+/-- On ambient spaces, `ofHom f hf hfS` is `f`. -/
+@[simp]
+lemma forget_map_ofHom_fst_apply (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
+    (hfS : Set.MapsTo f S T) (x : X) :
+    TopPair.Hom.fst (forget.map (ofHom (hS := hS) (hT := hT) f hf hfS)) x = f x :=
+  TopPair.ofSubsetMap_fst_apply f hfS x
+
+/-- On ambient spaces, `ofHom f hf hfS` is `f`, read through `ofHomeomorph`. Unlike
+`forget_map_ofHom_fst_apply`, this applies to `x` typed as a point of the ambient space of
+`forget.obj (of X S hS)`. -/
+@[simp]
+lemma forget_map_ofHom_fst_apply' (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
+    (hfS : Set.MapsTo f S T) (x : (forget.obj (of X S hS)).fst) :
+    TopPair.Hom.fst (forget.map (ofHom (hS := hS) (hT := hT) f hf hfS)) x =
+      (ofHomeomorph Y T hT).symm (f (ofHomeomorph X S hS x)) :=
+  forget_map_ofHom_fst_apply f hf hfS x
+
 @[simp]
 lemma ofHom_id (hf : ∀ (g : Circle) (x : X), (𝟙 X : X ⟶ X) (g • x) = g • (𝟙 X : X ⟶ X) x)
     (hfS : Set.MapsTo (𝟙 X : X ⟶ X) S S) :
     ofHom (hS := hS) (hT := hS) (𝟙 X) hf hfS = 𝟙 (of X S hS) := by
-  ext1
-  exact congrArg TopPair.Hom.fst
-    ((TopPair.ofSubsetMap_id hfS).trans (forget.map_id (of X S hS)).symm)
+  ext x
+  simp
 
 @[reassoc]
 lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
@@ -273,9 +324,8 @@ lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g �
     (hf'T : Set.MapsTo f' T U) :
     ofHom (hS := hS) (hT := hT) f hf hfS ≫ ofHom (hT := hU) f' hf' hf'T =
       ofHom (f ≫ f') (fun g x ↦ by simp [hf, hf']) (hf'T.comp hfS) := by
-  ext1
-  rw [Functor.map_comp, forget_map_ofHom, forget_map_ofHom, forget_map_ofHom]
-  exact congrArg TopPair.Hom.fst (TopPair.ofSubsetMap_comp _ _ _ _ _).symm
+  ext x
+  simp
 
 end Of
 
@@ -342,6 +392,38 @@ lemma act_prodObj_fst_apply (g : Circle) (x : (forget.obj P).fst × Q.fst) :
   letI := prodContinuousSMul P Q
   (of_act_fst_apply ((forget.obj P).fst ⊗ Q.fst) _ _ g x).trans (prodMulAction_smul P Q g x)
 
+/-- The ambient space of `prodObj P Q`, for a circle pair `P` with ambient space `Y` and a pair
+`Q` with ambient space `Z`, is `Y × Z`: the identity, read as a homeomorphism. The two types agree
+only after unfolding, so the lemmas about points of the ambient space of `forget.obj (prodObj P Q)`,
+such as those that `ext` produces, go through it (`act_prodObj_fst_apply'`,
+`forget_map_prodMap_fst_apply'`). -/
+def prodObjHomeomorph : (forget.obj (prodObj P Q)).fst ≃ₜ (forget.obj P).fst × Q.fst :=
+  Homeomorph.refl _
+
+-- Not `@[simp]`: they would rewrite the results of `act_prodObj_fst_apply'` and
+-- `forget_map_prodMap_fst_apply'` before `Homeomorph.symm_apply_apply` can cancel them, and
+-- `prodObjHomeomorph_symm_apply` retypes a point as `ofHomeomorph_apply` does.
+lemma fst_prodObjHomeomorph (x : (forget.obj (prodObj P Q)).fst) :
+    (prodObjHomeomorph P Q x).1 = x.1 :=
+  (rfl)
+
+lemma snd_prodObjHomeomorph (x : (forget.obj (prodObj P Q)).fst) :
+    (prodObjHomeomorph P Q x).2 = x.2 :=
+  (rfl)
+
+lemma prodObjHomeomorph_symm_apply (x : (forget.obj P).fst × Q.fst) :
+    (prodObjHomeomorph P Q).symm x = x :=
+  (rfl)
+
+/-- On `prodObj P Q`, an element `g` of `Circle` acts by `(y, z) ↦ (g • y, z)`, read through
+`prodObjHomeomorph`. Unlike `act_prodObj_fst_apply`, this applies to `x` typed as a point of the
+ambient space of `forget.obj (prodObj P Q)`. -/
+@[simp]
+lemma act_prodObj_fst_apply' (g : Circle) (x : (forget.obj (prodObj P Q)).fst) :
+    TopPair.Hom.fst (act (prodObj P Q) g) x = (prodObjHomeomorph P Q).symm
+      (TopPair.Hom.fst (act P g) (prodObjHomeomorph P Q x).1, (prodObjHomeomorph P Q x).2) :=
+  act_prodObj_fst_apply P Q g x
+
 variable {P Q} {P' : CirclePair.{u}} {Q' : TopPair.{u}}
 
 /-- The morphism `prodObj P Q ⟶ prodObj P' Q'` of a morphism `f : P ⟶ P'` of circle pairs and a
@@ -375,31 +457,28 @@ lemma forget_map_prodMap_fst_apply (f : P ⟶ P') (f' : Q ⟶ Q')
   exact (TopPair.ofSubsetMap_fst_apply (X := (forget.obj P).fst ⊗ Q.fst) _ _ x).trans
     (TopCat.tensor_apply _ _ x)
 
+/-- On ambient spaces, `prodMap f f'` is `Prod.map` of the maps of `f` and `f'`, read through
+`prodObjHomeomorph`. Unlike `forget_map_prodMap_fst_apply`, this applies to `x` typed as a point of
+the ambient space of `forget.obj (prodObj P Q)`. -/
+@[simp]
+lemma forget_map_prodMap_fst_apply' (f : P ⟶ P') (f' : Q ⟶ Q')
+    (x : (forget.obj (prodObj P Q)).fst) :
+    TopPair.Hom.fst (forget.map (prodMap f f')) x = (prodObjHomeomorph P' Q').symm
+      (TopPair.Hom.fst (forget.map f) (prodObjHomeomorph P Q x).1,
+        TopPair.Hom.fst f' (prodObjHomeomorph P Q x).2) :=
+  forget_map_prodMap_fst_apply f f' x
+
 @[simp]
 lemma prodMap_id : prodMap (𝟙 P) (𝟙 Q) = 𝟙 (prodObj P Q) := by
-  let := prodMulAction P Q
-  let := prodContinuousSMul P Q
-  unfold prodMap
-  simp only [CategoryTheory.Functor.map_id, TopPair.Hom.fst_id, id_tensorHom_id]
-  -- `prodObj P Q` is `of _ _ _` by definition, and `ofHom_id` is stated for `of`.
-  exact ofHom_id _ _
+  ext x
+  simp
 
 @[reassoc]
 lemma prodMap_comp {P'' : CirclePair.{u}} {Q'' : TopPair.{u}} (f : P ⟶ P') (f' : Q ⟶ Q')
     (g : P' ⟶ P'') (g' : Q' ⟶ Q'') :
     prodMap (f ≫ g) (f' ≫ g') = prodMap f f' ≫ prodMap g g' := by
-  let := prodMulAction P Q
-  let := prodContinuousSMul P Q
-  let := prodMulAction P' Q'
-  let := prodContinuousSMul P' Q'
-  let := prodMulAction P'' Q''
-  let := prodContinuousSMul P'' Q''
-  unfold prodMap
-  refine Eq.trans ?_ (ofHom_comp _ _ _ _ _ _).symm
-  simp only [CategoryTheory.Functor.map_comp, TopPair.Hom.fst_comp,
-    tensorHom_comp_tensorHom]
-  -- The two sides now differ only in their proof arguments.
-  rfl
+  ext x
+  simp
 
 end Prod
 
@@ -418,7 +497,8 @@ def prod : CirclePair.{u} × TopPair.{u} ⥤ CirclePair.{u} where
 @[simp]
 lemma prod_obj (X : CirclePair.{u} × TopPair.{u}) : prod.obj X = prodObj X.1 X.2 := (rfl)
 
-@[simp]
+-- Not `@[simp]`, as for `forget_map_ofHom`: `prodMap f.1 f.2` has another type, on which the
+-- pointwise lemmas about `prod.map f` below no longer match.
 lemma prod_map {X Y : CirclePair.{u} × TopPair.{u}} (f : X ⟶ Y) : prod.map f = prodMap f.1 f.2 :=
   (rfl)
 
@@ -437,6 +517,35 @@ lemma act_prod_obj_fst_apply (g : Circle) (x : (forget.obj X.1).fst × X.2.fst) 
     TopPair.Hom.fst (act (prod.obj X) g) x = (TopPair.Hom.fst (act X.1 g) x.1, x.2) :=
   act_prodObj_fst_apply X.1 X.2 g x
 
+/-- The ambient space of the product of a circle pair `P`, with ambient space `Y`, and a pair
+`Q`, with ambient space `Z`, is `Y × Z`: `prodObjHomeomorph P Q`, typed for `prod.obj (P, Q)`. -/
+def prodHomeomorph : (forget.obj (prod.obj X)).fst ≃ₜ (forget.obj X.1).fst × X.2.fst :=
+  prodObjHomeomorph X.1 X.2
+
+-- Not `@[simp]`: `prodObjHomeomorph X.1 X.2` has the domain `forget.obj (prodObj X.1 X.2)`, as
+-- for `prod_map`. The lemmas after it are not `@[simp]` for the reasons at `fst_prodObjHomeomorph`.
+lemma prodHomeomorph_def : prodHomeomorph X = prodObjHomeomorph X.1 X.2 :=
+  (rfl)
+
+lemma fst_prodHomeomorph (x : (forget.obj (prod.obj X)).fst) : (prodHomeomorph X x).1 = x.1 :=
+  (rfl)
+
+lemma snd_prodHomeomorph (x : (forget.obj (prod.obj X)).fst) : (prodHomeomorph X x).2 = x.2 :=
+  (rfl)
+
+lemma prodHomeomorph_symm_apply (x : (forget.obj X.1).fst × X.2.fst) :
+    (prodHomeomorph X).symm x = x :=
+  (rfl)
+
+/-- On the product of a circle pair `P` and a pair `Q`, an element `g` of `Circle` acts by
+`(y, z) ↦ (g • y, z)`, read through `prodHomeomorph`. Unlike `act_prod_obj_fst_apply`, this applies
+to `x` typed as a point of the ambient space of `forget.obj (prod.obj X)`. -/
+@[simp]
+lemma act_prod_obj_fst_apply' (g : Circle) (x : (forget.obj (prod.obj X)).fst) :
+    TopPair.Hom.fst (act (prod.obj X) g) x = (prodHomeomorph X).symm
+      (TopPair.Hom.fst (act X.1 g) (prodHomeomorph X x).1, (prodHomeomorph X x).2) :=
+  act_prodObj_fst_apply X.1 X.2 g x
+
 variable {X} {Y : CirclePair.{u} × TopPair.{u}}
 
 /-- The product of a morphism `f.1 : P ⟶ P'` of circle pairs and a morphism `f.2 : Q ⟶ Q'` of
@@ -450,9 +559,21 @@ lemma forget_map_prod_map (f : X ⟶ Y) :
 
 /-- On ambient spaces, the product of a morphism `f.1 : P ⟶ P'` of circle pairs and a morphism
 `f.2 : Q ⟶ Q'` of pairs is `Prod.map` of their maps. -/
+@[simp]
 lemma forget_map_prod_map_fst_apply (f : X ⟶ Y) (x : (forget.obj X.1).fst × X.2.fst) :
     TopPair.Hom.fst (forget.map (prod.map f)) x =
       (TopPair.Hom.fst (forget.map f.1) x.1, TopPair.Hom.fst f.2 x.2) :=
+  forget_map_prodMap_fst_apply f.1 f.2 x
+
+/-- On ambient spaces, the product of a morphism `f.1 : P ⟶ P'` of circle pairs and a morphism
+`f.2 : Q ⟶ Q'` of pairs is `Prod.map` of their maps, read through `prodHomeomorph`. Unlike
+`forget_map_prod_map_fst_apply`, this applies to `x` typed as a point of the ambient space of
+`forget.obj (prod.obj X)`. -/
+@[simp]
+lemma forget_map_prod_map_fst_apply' (f : X ⟶ Y) (x : (forget.obj (prod.obj X)).fst) :
+    TopPair.Hom.fst (forget.map (prod.map f)) x = (prodHomeomorph Y).symm
+      (TopPair.Hom.fst (forget.map f.1) (prodHomeomorph X x).1,
+        TopPair.Hom.fst f.2 (prodHomeomorph X x).2) :=
   forget_map_prodMap_fst_apply f.1 f.2 x
 
 end CirclePair
