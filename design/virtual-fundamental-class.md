@@ -402,6 +402,192 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
 
 Sources: Pardon, Definition A.6.2. About 450 lines.
 
+#### The boundary map `orientationSheafBoundaryMap`
+
+The last map of `orientationSheaf_shortExact` is
+
+```
+orientationSheafBoundaryMap k M hf :
+  orientationSheaf k M I ⟶
+    (TopCat.Sheaf.pushforward _ i).obj
+      (orientationSheaf k (I.boundary M) 𝓘(ℝ, LinearMap.ker f))
+```
+
+for `I = f.halfSpaceModelWithCorners hf`, `i : I.boundary M → M` the
+inclusion and the boundary charted on `LinearMap.ker f`
+(`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), in the generality
+of the rest of the file: `M : Type w` Hausdorff, `E` of finite dimension
+`n + 1` (it is at least `1`, since `f ≠ 0`), so that the boundary has
+dimension `n`; #18583 writes `n` for `finrank ℝ E`. This is the statement
+of #18583; only its lemma on germs changes (below).
+
+**Route: the relative cone of the boundary.** Pardon defines the map by
+the connecting map of the pair $(M,\partial M)$, which on a compact
+$K\subseteq M$ is
+$H_{n+1}(M,(M\setminus K)\cup\partial M)\to H_n(\partial M,\partial
+M\setminus K)$. The library does not use these groups: $(M\setminus
+K)\cup\partial M$ is not open, so their K-sheaf axioms would need excision
+across $\partial M$, that is a collar. It uses instead their chain-level
+form, the mapping cone of $C_{n+1-\bullet}(\partial M,\partial M\setminus
+K)\to C_{n+1-\bullet}(M,M\setminus K)$, which is the relative cone
+K-presheaf of *Homotopy K-sheaves* for $N=\partial M$
+(`relativeConeKPresheafOf`, `RelativeCone.lean`). It is a homotopy
+K-sheaf with no collar (`isHomotopyKSheaf_relativeConeKPresheafOf_coeOrderHom`),
+its $H^0$ is the K-sheaf `relativeConeHomologyZeroKSheaf` (the whole
+boundary is tame, `isTameBoundarySubset_boundary`), and the projection of
+the cone onto its shifted first term is a connecting morphism
+$H^0\to H_n(\partial M,\partial M\setminus K)$ that is natural in $K$, so
+it is a morphism of K-sheaves and gives a morphism of sheaves with no
+choices. The map is this morphism after an isomorphism
+$\mathfrak o_M\cong\mathcal G$, $\mathcal G$ the sheaf of the $H^0$.
+Collars enter only in the proof that this isomorphism exists and in the
+lemma on germs, both pointwise, so nothing has to be glued and no
+independence of the collar is needed.
+
+The two other routes of #18606 were set aside. Collars along compact sets
+of $\partial M$ (Tau Ceti's `TauCeti.IsCollar.localHomologySuccIso`
+extended from a point) would define the map through local collars and
+then need the suspension to be independent of the collar in order to glue;
+that is not proved anywhere, and it cannot be proved from Tau Ceti's
+public API at the pinned commit, which hides the construction of the
+suspension (see the lemma on germs below). The triple
+$(M,(M\setminus K)\cup\partial M,M\setminus K)$ itself is the route
+above without the mapping cone, and needs the excision that the cone
+avoids. *Homotopy K-sheaves*' boundary map of #18221 is the same
+connecting morphism, at a point and for a tame $N$; the model-free part
+below serves both.
+
+**Models and universes.** `RelativeCone.lean` states the K-sheaf of the
+$H^0$ for `M` charted on `EuclideanHalfSpace (n + 1)`, in any universe,
+and *Homotopy K-sheaves* compares it with the orientation sheaf only for
+`M : Type` and the model `𝓡∂ (n + 1)` (`RelativeCone/Interior.lean`,
+#18221), since `orientationSheaf` takes `M` and `E` in one universe. This
+file keeps its own setting, the half-space `{x | 0 ≤ f x}` and `M : Type w`
+that the rest of it and its users have: it reads `M` as charted on
+`EuclideanHalfSpace (n + 1)` through a linear isomorphism of `E` with
+`ℝⁿ⁺¹` that carries `f` to the first coordinate, uses the K-sheaf of
+`RelativeCone.lean` as it is, and compares it with `orientationSheaf k M
+I` itself. So it repeats #18221's comparison for $N=\partial M$, in the
+functional model and universe `w`, which #18221 does not reach.
+
+**Files and steps**, in the order to build them, each a few hundred
+lines; the issues may move a declaration to the file of its topic.
+
+1. `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Boundary.lean`,
+   for any space `M`, any `N ⊆ M` and support map `Z` (no manifold):
+   - `relativeConeHomologyZeroδ R N Z p`: the morphism of K-presheaves from
+     the $H^0$ of `relativeConeKPresheafOf R N Z p` to
+     $K\mapsto H_{p-1}(N,N\setminus Z K)$, the connecting morphism of the
+     short exact sequence of the cone (Tau Ceti's
+     `CategoryTheory.NatTrans.mappingConeInrShortComplex` and
+     `shortExact_mappingConeInrShortComplex`), read in homology through
+     `TauCeti.localChainKPresheafHomologyIso`, with the sign that makes
+     the collar lemma below hold as stated, so that it agrees with the
+     connecting morphisms of pairs and triples
+     (`TopTriple.singularHomologyδ`) and with Pardon's;
+   - its exactness with the inclusion into the cone, and
+     `isIso_relativeConeHomologyZeroδ_app`: it is an isomorphism at `K`
+     when $H_p(M,M\setminus ZK)$ and $H_{p-1}(M,M\setminus ZK)$ vanish,
+     a monomorphism when the first does;
+   - `relativeConeHomologyZeroδ_collarSegment`: for a collar `c` of a
+     subset `D ⊆ N` of a Hausdorff `M` (`IsCollar (Subtype.val : D → M) c`),
+     `z ∈ D`, $p=c(z,1/2)$ and $\sigma$ =
+     `TauCeti.IsCollar.collarSegment c z`, with $N\cap\sigma=\{z\}$: the
+     restriction of the $H^0$ from $\sigma$ to $\{p\}$, read in
+     $H_p(M,M\setminus p)$ (the cone at a compact set that misses $N$ is
+     its second term, `CochainComplex.mappingCone.isIso_inr_of_isZero`),
+     followed by the connecting morphism of
+     `TauCeti.IsCollar.collarSegmentTriple`, is the value of
+     `relativeConeHomologyZeroδ` at $\sigma$, read in
+     $H_{p-1}(N,N\setminus z)$, followed by the inclusion
+     $(N,N\setminus z)\to(M\setminus p,M\setminus\sigma)$. By naturality of
+     the connecting morphism along the map of cones that $N\subseteq
+     M\setminus p$ induces, the second cone being that of the triple.
+   #18614 is the value at a point: if it lands first, this step states it
+   as that value; otherwise #18614 takes its map from here.
+2. `Geometry/Manifold/Instances/FunctionalHalfSpace.lean`: a charted space
+   on `{x | 0 ≤ f x}`, with `finrank ℝ E = n + 1`, as a charted space on
+   `EuclideanHalfSpace (n + 1)` (a `def`, used as a local instance, like
+   `chartedSpaceHalfSpace`, from the homeomorphism of half-spaces that a
+   linear isomorphism `E ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1))` carrying `f`
+   to a positive multiple of the first coordinate induces, composed with
+   `euclideanHalfSpaceHomeomorph`), and the equality of
+   `(𝓡∂ (n + 1)).boundary M` for it with `I.boundary M`.
+3. `AlgebraicTopology/Singular/LocalHomology/Boundary/RelativeCone.lean`:
+   with $\mathcal G$ = `relativeConeHomologyZeroSheaf (ModuleCat.of k k)`
+   for $N=\partial M$ under step 2 (no new definition):
+   - `relativeConeHomologyZeroSheafBoundaryMap`: $\mathcal G\to
+     i_*\mathfrak o_{\partial M}$, the sheaf of the K-sheaf morphism of
+     step 1, followed by the identification of the K-presheaf
+     $K\mapsto H_n(\partial M,\partial M\setminus K)$ with the pushforward
+     along the closed, hence proper, inclusion `i` of the K-sheaf
+     `TauCeti.orientationKSheaf` of $\partial M$, by
+     `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`, and by
+     `orientationSheafIso` of the boundaryless $\partial M$;
+   - at a boundary point its stalk map is an isomorphism (step 1 at
+     $\{z\}$, with Tau Ceti's
+     `isZero_localHomology_singleton_of_mem_source_halfSpace_of_eq_zero`),
+     and at an interior point the target stalk vanishes.
+4. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
+   - `relativeConeHomologyZeroSheafToOrientationSheaf`: $\mathcal G\to
+     \mathfrak o_M$, the unit $\mathcal G\to j_*j^*\mathcal G$ of the
+     inclusion `j` of the interior followed by $j_*$ of the comparison of
+     $j^*\mathcal G$ with the sheaf of `TauCeti.orientationKSheaf` of the
+     interior, built from `relativeConeHomologyZeroKPresheafPullbackIso`
+     (universe `w`) and `TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`
+     as `relativeConeHomologyZeroSheafRestrictIso` is, so that
+     `orientationSheaf_def` makes the target $\mathfrak o_M$;
+   - its stalk maps at interior points are isomorphisms, from the
+     comparison over the interior.
+5. Same file: `orientationSheafRelativeConeIso : orientationSheaf k M I ≅
+   𝒢`, the inverse of the map of step 4, which is an isomorphism on stalks
+   at boundary points too. At `z ∈ ∂M`, take an open `U ∋ z` in a chart
+   whose interior points form a preconnected set
+   (`ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`),
+   so that $\mathfrak o_M$, which is locally constant
+   (`orientationSheaf_isLocallyConstant`), has sections over `U` that map
+   isomorphically to the stalk at `z` and to the stalk at any interior
+   point of `U`. Take the collar of $\partial M$ near `z` that a chart
+   gives: Tau Ceti's `IsOpen.exists_isCollar_of_homeomorph` pulls back the
+   collar of the half-space (`TauCeti.SmoothCollar.euclideanHalfSpace`,
+   through step 2) and says that its points of positive depth are not on
+   $\partial M$; shrink it so that its segment $\sigma$ lies in `U`
+   (`TauCeti.IsCollar.exists_isCollar_forall_mem`), and let
+   $p=c(z,1/2)$. By step 1's collar lemma, evaluation at `p` after the
+   stalk map of step 4 is step 3's stalk isomorphism
+   followed by the inverses of the isomorphisms of `Boundary/Triple.lean`
+   (`isIso_singularHomologyδ_collarSegmentTriple`,
+   `isIso_singularHomologyMap_collarSegmentTripleInnerMap`) and excision
+   from `D` to $\partial M$, so it is an isomorphism.
+6. Same file: `orientationSheafBoundaryMap`, the isomorphism of step 5
+   followed by the map of step 3, with `orientationSheafBoundaryMap_def`,
+   and the lemma on germs `orientationSheafBoundaryMap_germ`: for `z ∈ ∂M`,
+   a collar `c` of an open `D ⊆ ∂M` with `z ∈ D` whose points of positive
+   depth are interior, and a section `s` over an open `U ⊇ σ`, the germ at
+   `z` of the image of `s`, read in $H_n(D,D\setminus z)$, is the inverse
+   of `collarSegmentTripleInnerMap` applied to the connecting morphism of
+   `collarSegmentTriple` on the value of `s` at $p$ in
+   $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
+   `orientationSheafInteriorStalkIso` and excision, as in
+   `orientationSheafRelBoundaryStalkIso`).
+
+**The lemma on germs is stated through the triple, not through
+`TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
+commit Tau Ceti keeps the lemma that unfolds the suspension private
+(`localHomologySuccIso_hom`), so outside its file the suspension is known
+only on restrictions of classes of $H_{k+1}(X,\partial X)$ for a collar of
+all of $\partial X$
+(`TauCeti.IsCollar.singularHomologyδ_comp_singularHomologyπ`). Near a
+boundary point those groups vanish (a collared chart neighbourhood is a
+product with its boundary), so this lemma says nothing there. The triple
+of `Boundary/Triple.lean` is the one Tau Ceti builds the suspension from,
+by naturality along the collar; once Tau Ceti exposes that unfolding, the
+form of #18583 is a short corollary.
+
+`orientationSheaf_shortExact` and `orientationSheafStalkIso` then follow
+from the stalks of steps 3 and 5 and from
+`isZero_stalk_orientationRelBoundarySheaf`.
+
 ### `Topology/ImplicitAtlas/LocallyOrientable/Boundary.lean`
 
 - `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable 𝒜`, as in
@@ -771,7 +957,8 @@ is Tau Ceti and Mathlib, as listed above, the comparison of compact-cover
 In an order in which they can be done, each with what it waits for:
 
 1. **Orientation sheaves of manifolds with boundary.**
-   `LocalHomology/OrientationSheaf.lean`. Waits for nothing.
+   `LocalHomology/OrientationSheaf.lean`, then the boundary map in the six
+   steps of its section, in their order. Waits for nothing.
 2. **Local orientability with boundary.** `LocallyOrientable/Boundary.lean`.
    Waits for 1.
 3. **The virtual orientation sheaf.** `ImplicitAtlas/OrientationSheaf.lean`.
