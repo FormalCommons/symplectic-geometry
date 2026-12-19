@@ -15,8 +15,8 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 /-!
 # Splitting a quadratic form into a positive and a negative definite part
 
-Let `Q` be a quadratic form on a finite-dimensional vector space `V` over a linearly ordered
-field. We say informally that `Q` is *adapted* to a pair of subspaces `(U, W)` if `U` and `W` are
+Throughout, `K` is a linearly ordered field and `Q` a quadratic form on a `K`-vector space `V`.
+We say informally that `Q` is *adapted* to a pair of subspaces `(U, W)` if `U` and `W` are
 complementary, `Q` is positive definite on `U` and `Q` is negative definite on `W`. As in Mathlib's
 `exists_finrank_eq_sigNeg_and_negDef`, the last two conditions are written
 `(Q.restrict U).PosDef` and `((-Q).restrict W).PosDef`; no new predicate is introduced.
