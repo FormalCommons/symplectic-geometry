@@ -472,12 +472,8 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 @[simp]
 theorem deformationBoundaryCirclePairRestriction_refl (hJB : J ⊆ B) :
     𝒮.deformationBoundaryCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
-  let := 𝒮.deformationBoundaryMulAction I hJB
-  have := 𝒮.deformationBoundaryContinuousSMul I hJB
-  have := 𝒮.deformationBoundarySMulCommClass I hJB
-  rw [deformationBoundaryCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_refl (TopCat.of (𝒜.deformationBoundary I hJB))
-    (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) _
+  ext Y p
+  simp
 
 @[reassoc (attr := simp)]
 theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
@@ -485,18 +481,8 @@ theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCircleP
     𝒮.deformationBoundaryCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h₁ =
       𝒮.deformationBoundaryCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
-  let := 𝒮.deformationBoundaryMulAction I hJB
-  have := 𝒮.deformationBoundaryContinuousSMul I hJB
-  have := 𝒮.deformationBoundarySMulCommClass I hJB
-  rw [deformationBoundaryCirclePairRestriction_def, deformationBoundaryCirclePairRestriction_def,
-    deformationBoundaryCirclePairRestriction_def]
-  exact CirclePair.ofActionFunctorMap_comp_ofActionFunctorMap
-    (TopCat.of (𝒜.deformationBoundary I hJB))
-    (𝒮.mapsTo_smul_compl_preimage_deformationSupport hM I hJB)
-    (𝒮.mapsTo_smul_compl_preimage_deformationSupport hL I hJB)
-    (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) _ _ _
-    (Set.compl_subset_compl.2 (Set.preimage_mono (Core.deformationSupport_mono h₂)))
-    (Set.compl_subset_compl.2 (Set.preimage_mono (Core.deformationSupport_mono h₁)))
+  ext Y p
+  simp
 
 @[reassoc]
 theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairArrow
