@@ -1368,6 +1368,35 @@ theorem coe_puncturedHomeomorph_symm_apply (e : D.toTreeCurve.Iso D'.toTreeCurve
     ((puncturedHomeomorph e).symm y : GluedCurve D.data) = e.toIso.gluedCurveHomeomorph.symm y :=
   Homeomorph.subtype_symm_apply_coe _ _ y
 
+variable (D) in
+/-- The homeomorphism of punctured domains induced by the identity is the identity. -/
+@[simp]
+theorem puncturedHomeomorph_refl :
+    puncturedHomeomorph (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) =
+      Homeomorph.refl D.punctured :=
+  Homeomorph.ext fun x ↦ Subtype.ext <| by
+    rw [coe_puncturedHomeomorph_apply, AuxiliaryIso.toIso_refl,
+      NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply, Homeomorph.refl_apply,
+      id_eq, id_eq]
+
+/-- The homeomorphism of punctured domains induced by the inverse is the inverse. -/
+@[simp]
+theorem puncturedHomeomorph_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) :
+    puncturedHomeomorph e.symm = (puncturedHomeomorph e).symm :=
+  Homeomorph.ext fun x ↦ Subtype.ext <| by
+    rw [coe_puncturedHomeomorph_apply, coe_puncturedHomeomorph_symm_apply,
+      AuxiliaryIso.toIso_symm, NodalGluing.Iso.gluedCurveHomeomorph_symm]
+
+/-- The homeomorphism of punctured domains induced by a composite is the composite. -/
+@[simp]
+theorem puncturedHomeomorph_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (e' : D'.toTreeCurve.Iso D''.toTreeCurve) :
+    puncturedHomeomorph (e.trans e') = (puncturedHomeomorph e).trans (puncturedHomeomorph e') :=
+  Homeomorph.ext fun x ↦ Subtype.ext <| by
+    rw [coe_puncturedHomeomorph_apply, Homeomorph.trans_apply, coe_puncturedHomeomorph_apply,
+      coe_puncturedHomeomorph_apply, AuxiliaryIso.toIso_trans,
+      NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply]
+
 open Real in
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its
