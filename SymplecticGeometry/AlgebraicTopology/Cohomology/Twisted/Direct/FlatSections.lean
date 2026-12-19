@@ -1,0 +1,224 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.Sites.Sheafification
+public import TauCeti.AlgebraicTopology.Cohomology.Twisted.Direct.Zero
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Presheaf
+public import SymplecticGeometry.Topology.Sheaves.FlatSections
+
+/-!
+# Zeroth cohomology of the open sets of a space and flat sections
+
+For a local system `L` of `R`-modules on a space `X` and a subset `A ⊆ X`, a flat section of `L`
+over `A` (`TauCeti.LocalCoefficientSystem.flatSubmodule L A`) is the same as a compatible family
+of elements of the fibres of the restriction `L|A` over the fundamental groupoid of `A`, so the
+flat sections over `A` form a limit cone over `L|A`
+(`TauCeti.LocalCoefficientSystem.isLimitFlatSubmoduleCone`); both the cone and its lift come from
+the correspondence `TauCeti.LocalCoefficientSystem.constHomEquivFlatSubmodule` between cones and
+linear maps into the flat sections. Tau Ceti's
+`TauCeti.LocalCoefficientSystem.isLimitCohomology₀Cone` shows that `H^0(A; L|A)`, with the values
+of a class at the points, is a limit cone too, so taking a class to the family of its values is an
+isomorphism `H^0(A; L|A) ≅ flatSubmodule L A`
+(`TauCeti.LocalCoefficientSystem.cohomology₀IsoFlatSubmodule`), for every space and every subset.
+
+These isomorphisms commute with restriction to smaller open sets
+(`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf_map_cohomology₀Eval`), so on
+the open sets they form an isomorphism of presheaves from `V ↦ H^0(V; L|V)`
+(`TauCeti.LocalCoefficientSystem.restrictCohomologyPresheaf L 0`) to the presheaf of flat
+sections, `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`. Since the presheaf
+of flat sections is a sheaf, the sheafification of `V ↦ H^0(V; L|V)` is the sheaf of flat
+sections (`TauCeti.LocalCoefficientSystem.sheafifyRestrictCohomologyPresheafZeroIso`). Its
+composite with the unit of sheafification is the isomorphism of presheaves
+(`TauCeti.LocalCoefficientSystem.toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom`). The
+sheafification of the morphism of presheaves is an isomorphism, as Tau Ceti's
+`TauCeti.Topology.isIso_cechCohomology_map_of_isIso_sheafification` asks. This is the input in
+degree zero of the comparison of Čech and singular cohomology with values in `L`.
+
+The fibres of `L` lie in universe `max v w` for `X : TopCat.{v}`, as Tau Ceti's description of
+zeroth cohomology asks; both presheaves then take values in `ModuleCat.{max v w} R`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.H (cohomology with
+  local coefficients).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Opposite TopologicalSpace
+
+universe u v w
+
+namespace TauCeti.LocalCoefficientSystem
+
+variable {R : Type u} [Ring R] {X : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, max v w} R X)
+
+/-- The flat sections of `L` over a subset `A`, as a cone over the restriction of `L` to `A`:
+its component at a point of `A` is the value of a flat section there. -/
+-- Exposed, so that other files see the elements of the cone point as flat sections.
+@[expose] def flatSubmoduleCone (A : Set X) :
+    Cone ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L) where
+  pt := ModuleCat.of R (L.flatSubmodule A)
+  π := (L.constHomEquivFlatSubmodule A _).symm LinearMap.id
+
+@[simp]
+lemma flatSubmoduleCone_pt (A : Set X) :
+    (flatSubmoduleCone L A).pt = ModuleCat.of R (L.flatSubmodule A) :=
+  rfl
+
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma flatSubmoduleCone_π_app_apply (A : Set X) (x : FundamentalGroupoid (TopCat.of ↥A))
+    (s : L.flatSubmodule A) :
+    (flatSubmoduleCone L A).π.app x s = s.val x.as :=
+  L.constHomEquivFlatSubmodule_symm_apply_app A (ModuleCat.of R (L.flatSubmodule A))
+    LinearMap.id x s
+
+/-- **Flat sections are the limit of the restricted system.** The flat sections of `L` over `A`
+form a limit cone over the restriction of `L` to `A`. -/
+def isLimitFlatSubmoduleCone (A : Set X) : IsLimit (flatSubmoduleCone L A) where
+  lift c := ModuleCat.ofHom (L.constHomEquivFlatSubmodule A c.pt c.π)
+  fac c x := by
+    ext m
+    exact (flatSubmoduleCone_π_app_apply L A x _).trans
+      (L.constHomEquivFlatSubmodule_apply_coe A c.pt c.π m x.as)
+  uniq c f hf := by
+    ext m
+    exact Subtype.ext <| funext fun x ↦ (flatSubmoduleCone_π_app_apply L A _ (f m)).symm.trans <|
+      (ConcreteCategory.congr_hom (hf (FundamentalGroupoid.mk x)) m).trans
+        (L.constHomEquivFlatSubmodule_apply_coe A c.pt c.π m x).symm
+
+/-- The zeroth cohomology of a subset `A` with values in the restriction of `L` is the module of
+flat sections of `L` over `A`: a class goes to the family of its values at the points of `A`. -/
+def cohomology₀IsoFlatSubmodule (A : Set X) :
+    ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).cohomology 0 ≅
+      ModuleCat.of R (L.flatSubmodule A) :=
+  (isLimitCohomology₀Cone _).conePointUniqueUpToIso (isLimitFlatSubmoduleCone L A)
+
+/-- The value at `x` of the flat section given by a class is the value of the class at `x`. -/
+@[simp]
+lemma cohomology₀IsoFlatSubmodule_hom_apply_coe (A : Set X)
+    (c : ((pullback (X := TopCat.of ↥A) (ContinuousMap.subtypeVal A)).obj L).cohomology 0)
+    (x : A) :
+    ((cohomology₀IsoFlatSubmodule L A).hom c).val x = cohomology₀Eval _ x c :=
+  (flatSubmoduleCone_π_app_apply L A (FundamentalGroupoid.mk x) _).symm.trans <|
+    ConcreteCategory.congr_hom ((isLimitCohomology₀Cone _).conePointUniqueUpToIso_hom_comp
+      (isLimitFlatSubmoduleCone L A) (FundamentalGroupoid.mk x)) c
+
+/-- The value at `x` of the class given by a flat section `s` is `s x`. -/
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply (A : Set X)
+    (s : L.flatSubmodule A) (x : A) :
+    cohomology₀Eval _ x ((cohomology₀IsoFlatSubmodule L A).inv s) = s.val x := by
+  rw [← cohomology₀IsoFlatSubmodule_hom_apply_coe, Iso.inv_hom_id_apply]
+
+/-- Restricting a class in zeroth cohomology from an open set `W` to an open set `V ≤ W` and
+evaluating at a point of `V` gives the value of the class at that point. -/
+@[reassoc]
+lemma restrictCohomologyPresheaf_map_cohomology₀Eval {V W : Opens X} (h : V ≤ W) (x : V) :
+    (restrictCohomologyPresheaf L 0).map (homOfLE h).op ≫
+        cohomology₀Eval
+          ((pullback (X := TopCat.of ↥(V : Set X)) (ContinuousMap.subtypeVal _)).obj L) x =
+      cohomology₀Eval ((pullback (X := TopCat.of ↥(W : Set X)) (ContinuousMap.subtypeVal _)).obj L)
+        (Set.inclusion (SetLike.coe_subset_coe.2 h) x) := by
+  rw [restrictCohomologyPresheaf_map_eq]
+  -- The restrictions of `L` to `V` through `W` and directly agree only up to unfolding, so the
+  -- steps are composed by `Eq.trans` rather than by rewriting the goal.
+  have h1 := cohomologyCoefficientMap_cohomology₀Eval _
+    ((pullbackCompIso (TopCat.ofHom (ContinuousMap.inclusion (SetLike.coe_subset_coe.2 h))).hom
+      (TopCat.ofHom (ContinuousMap.subtypeVal (W : Set X))).hom).inv.app L) x
+  rw [pullbackCompIso_inv_app_app] at h1
+  have h2 := cohomologyPullback_cohomology₀Eval
+    ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal (W : Set X))).hom).obj L)
+    (TopCat.ofHom (ContinuousMap.inclusion (SetLike.coe_subset_coe.2 h))) x
+  exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (h1.trans (Category.comp_id _))).trans h2)
+
+/-- **Zeroth cohomology of the open sets is the presheaf of flat sections.** The presheaf
+`V ↦ H^0(V; L|V)` is isomorphic to the presheaf of flat sections of `L`, by taking a class over
+`V` to the family of its values at the points of `V`. -/
+def restrictCohomologyPresheafZeroIso :
+    restrictCohomologyPresheaf L 0 ≅ L.flatSectionsPresheaf :=
+  NatIso.ofComponents (fun V ↦ cohomology₀IsoFlatSubmodule L (V.unop : Set X)) fun {V W} i ↦ by
+    ext c
+    refine Subtype.ext <| funext fun x ↦ ?_
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply]
+    have hx := restrictCohomologyPresheaf_map_cohomology₀Eval L (leOfHom i.unop) x
+    -- Restriction of flat sections evaluates at the inclusion of `x`, by definition.
+    exact (cohomology₀IsoFlatSubmodule_hom_apply_coe L _ _ x).trans <|
+      (ConcreteCategory.congr_hom hx c).trans <|
+        (cohomology₀IsoFlatSubmodule_hom_apply_coe L _ c _).symm.trans <|
+          (flatSubmoduleRestrict_apply (SetLike.coe_subset_coe.2 (leOfHom i.unop))
+            ((cohomology₀IsoFlatSubmodule L _).hom c) x).symm.trans
+            (congrArg (fun s ↦ s.val x) (flatSectionsPresheaf_map_apply L i _).symm)
+
+/-- The value at `x` of the flat section given by a class `c` over `V` is the value of `c` at
+`x`. -/
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma restrictCohomologyPresheafZeroIso_hom_app_apply_coe (V : (Opens X)ᵒᵖ)
+    (c : (restrictCohomologyPresheaf L 0).obj V) (x : V.unop) :
+    ((restrictCohomologyPresheafZeroIso L).hom.app V c).val x = cohomology₀Eval _ x c :=
+  cohomology₀IsoFlatSubmodule_hom_apply_coe L _ c x
+
+/-- The value at `x` of the class given by a flat section `s` over `V` is `s x`. -/
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma cohomology₀Eval_restrictCohomologyPresheafZeroIso_inv_app_apply (V : (Opens X)ᵒᵖ)
+    (s : L.flatSectionsPresheaf.obj V) (x : V.unop) :
+    cohomology₀Eval _ x ((restrictCohomologyPresheafZeroIso L).inv.app V s) = s.val x :=
+  cohomology₀Eval_cohomology₀IsoFlatSubmodule_inv_apply L _ s x
+
+/-- The sheafification of the presheaf `V ↦ H^0(V; L|V)` is the sheaf of flat sections of `L`:
+the sheafification of `restrictCohomologyPresheafZeroIso`, followed by the identification of the
+sheafification of a sheaf with itself. -/
+def sheafifyRestrictCohomologyPresheafZeroIso
+    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] :
+    (presheafToSheaf (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)).obj
+        (restrictCohomologyPresheaf L 0) ≅ L.flatSectionsSheaf :=
+  (presheafToSheaf _ _).mapIso
+      (restrictCohomologyPresheafZeroIso L ≪≫ eqToIso (flatSectionsSheaf_presheaf L).symm) ≪≫
+    (sheafificationIso L.flatSectionsSheaf).symm
+
+/-- The unit of sheafification followed by `sheafifyRestrictCohomologyPresheafZeroIso` is
+`restrictCohomologyPresheafZeroIso`, followed by the identification of the presheaf of flat
+sections with the presheaf underlying the sheaf of flat sections. -/
+@[reassoc (attr := simp)]
+lemma toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom
+    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] :
+    toSheafify _ _ ≫ (sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom =
+      (restrictCohomologyPresheafZeroIso L).hom ≫ eqToHom (flatSectionsSheaf_presheaf L).symm := by
+  simp only [sheafifyRestrictCohomologyPresheafZeroIso, Functor.mapIso_trans, sheafificationIso,
+    isoSheafify_hom, isoSheafify_inv, Iso.symm_mk, Iso.trans_assoc, Iso.trans_hom,
+    Functor.mapIso_hom, eqToIso.hom, ObjectProperty.FullSubcategory.comp_hom,
+    sheafifyMap_sheafifyLift, Category.comp_id, toSheafify_sheafifyLift]
+
+/-- The value at `x` of the section of the sheaf of flat sections given by the image of a class
+`c` over `V` in the sheafification is the value of `c` at `x`. -/
+-- A pre-simp lemma, as in `SymplecticGeometry.Topology.Sheaves.FlatSections`: `simp` rewrites
+-- the fibres of the restricted system in the types of its left-hand side.
+@[simp↓]
+lemma sheafifyRestrictCohomologyPresheafZeroIso_hom_hom_app_toSheafify_apply_coe
+    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{max v w} R)] (V : (Opens X)ᵒᵖ)
+    (c : (restrictCohomologyPresheaf L 0).obj V) (x : V.unop) :
+    ((sheafifyRestrictCohomologyPresheafZeroIso L).hom.hom.app V
+      ((toSheafify (Opens.grothendieckTopology X) (restrictCohomologyPresheaf L 0)).app V c)).val
+        x = cohomology₀Eval _ x c := by
+  rw [← ModuleCat.comp_apply, ← NatTrans.comp_app,
+    toSheafify_sheafifyRestrictCohomologyPresheafZeroIso_hom_hom]
+  -- The `eqToHom` of the `rfl`-equation `flatSectionsSheaf_presheaf` is the identity by
+  -- definition; `eqToHom_refl` does not match, since the two sides differ syntactically.
+  exact restrictCohomologyPresheafZeroIso_hom_app_apply_coe L V c x
+
+end TauCeti.LocalCoefficientSystem

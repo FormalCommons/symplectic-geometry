@@ -5,11 +5,15 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
+import SymplecticGeometry.Topology.Constructions.ULift
+import TauCeti.Geometry.Manifold.ModelTransport.Homeomorph
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 
 /-!
 # The half-space cut out by a continuous linear functional as a model with corners
@@ -45,6 +49,15 @@ lemmas on its range, the interior and the frontier of the range adapt
 `TauCeti.range_modelWithCornersHalfSpace`, `TauCeti.interior_range_modelWithCornersHalfSpace`
 and `TauCeti.frontier_range_modelWithCornersHalfSpace`.
 
+Mathlib's `EuclideanHalfSpace m` is, up to `ULift`, the half-space of the first coordinate
+`SymplecticGeometry.euclideanHalfSpaceFunctional m` on `ULift (EuclideanSpace ℝ (Fin m))`.
+Reading the charts of an `m`-manifold with boundary in that half-space gives
+`SymplecticGeometry.chartedSpaceHalfSpace m M`. Used as a local instance, it lets lemmas stated
+for spaces charted on `{x : E | 0 ≤ f x}`, such as Tau Ceti's local homology lemmas, apply to
+`M` as they are; the `ULift` lets the model live in the universe of `M`, which those lemmas
+ask for. The transport adapts the one inside the proof of Tau Ceti's
+`TauCeti.isZero_localHomology_of_isCompact_euclideanHalfSpace`, which is made in universe `0`.
+
 ## References
 
 * [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], Chapter 1
@@ -53,6 +66,8 @@ and `TauCeti.frontier_range_modelWithCornersHalfSpace`.
 public section
 
 open Set
+
+universe w
 
 namespace ContinuousLinearMap
 
@@ -281,5 +296,80 @@ example (p q : (f.halfSpaceModelWithCorners hf).boundary {x : E | 0 ≤ f x}) :
 end Boundary
 
 end ContinuousLinearMap
+
+namespace SymplecticGeometry
+
+/-! ### The first coordinate functional -/
+
+section Functional
+
+variable (m : ℕ) [NeZero m]
+
+/-- The first coordinate `x ↦ x 0` on `ULift (EuclideanSpace ℝ (Fin m))`, a continuous linear
+functional whose half-space `{x | 0 ≤ x 0}` is Mathlib's `EuclideanHalfSpace m`, up to
+`ULift`. -/
+noncomputable def euclideanHalfSpaceFunctional :
+    StrongDual ℝ (ULift.{w} (EuclideanSpace ℝ (Fin m))) :=
+  (EuclideanSpace.proj (0 : Fin m)).comp
+    (ContinuousLinearEquiv.ulift (R₁ := ℝ) (M₁ := EuclideanSpace ℝ (Fin m))).toContinuousLinearMap
+
+variable {m} in
+@[simp]
+lemma euclideanHalfSpaceFunctional_apply (x : ULift.{w} (EuclideanSpace ℝ (Fin m))) :
+    euclideanHalfSpaceFunctional m x = x.down 0 := by
+  simp [euclideanHalfSpaceFunctional]
+
+lemma euclideanHalfSpaceFunctional_ne_zero : euclideanHalfSpaceFunctional.{w} m ≠ 0 := fun h ↦ by
+  simpa using congr($h (ULift.up (EuclideanSpace.single (0 : Fin m) 1)))
+
+end Functional
+
+/-! ### Charts in a half-space cut out by a functional -/
+
+section HalfSpace
+
+open scoped Manifold
+
+variable (m : ℕ) [NeZero m] (M : Type*) [TopologicalSpace M]
+  [ChartedSpace (EuclideanHalfSpace m) M]
+
+/-- The charts of an `m`-manifold `M` with boundary, modelled on `EuclideanHalfSpace m`, read in
+the half-space `{x | 0 ≤ euclideanHalfSpaceFunctional m x}` of
+`ULift.{w} (EuclideanSpace ℝ (Fin m))`: each chart is followed by the homeomorphism
+`x ↦ ULift.up x` between the two half-spaces. With it as a local instance, Tau Ceti's local
+homology lemmas for spaces charted on a half-space `{x : E | 0 ≤ f x}`, which ask for `E` in the
+universe of the space, apply to `M : Type w`. -/
+@[instance_reducible]
+noncomputable def chartedSpaceHalfSpace :
+    ChartedSpace {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
+      0 ≤ euclideanHalfSpaceFunctional m x} M :=
+  let e : EuclideanHalfSpace m ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin m)) |
+      0 ≤ euclideanHalfSpaceFunctional m x} := Homeomorph.ulift.symm.subtype fun x ↦ by simp
+  e.chartedSpaceComp M
+
+variable {m M}
+
+/-- The chart at `x` of `chartedSpaceHalfSpace m M` has the source of the chart at `x` of `M`. -/
+lemma chartedSpaceHalfSpace_chartAt_source (x : M) :
+    (@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x).source =
+      (chartAt (EuclideanHalfSpace m) x).source := by
+  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp,
+    OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source, preimage_univ,
+    inter_univ]
+
+/-- The chart at `x` of `chartedSpaceHalfSpace m M` is the chart at `x` of `M`, followed by
+`ULift.up`. -/
+@[simp]
+lemma chartedSpaceHalfSpace_chartAt_apply (x y : M) :
+    ((@chartAt _ _ M _ (chartedSpaceHalfSpace.{w} m M) x y : ULift _).down :
+      EuclideanSpace ℝ (Fin m)) =
+      Subtype.val (chartAt (EuclideanHalfSpace m) x y) := by
+  rw [chartedSpaceHalfSpace, Homeomorph.chartAt_chartedSpaceComp, OpenPartialHomeomorph.coe_trans,
+    Function.comp_apply, Homeomorph.toOpenPartialHomeomorph_apply, Homeomorph.subtype_apply_coe]
+  simp
+
+end HalfSpace
+
+end SymplecticGeometry
 
 end
