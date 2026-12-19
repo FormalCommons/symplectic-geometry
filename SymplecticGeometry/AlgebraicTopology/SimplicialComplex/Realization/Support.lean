@@ -1,0 +1,54 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Basic
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
+
+/-!
+# Points of a realization with a given support
+
+For a face `σ` of an abstract simplicial complex `K`, the points of the realization of `K` whose
+barycentric coordinates have support exactly `σ` form the open simplex of `σ`, and those whose
+support lies in `σ` form its closed simplex, the range of the face inclusion of `σ`. This file
+shows that the closed simplex is the closure of the open one.
+
+## Main results
+
+* `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
+  support `σ` is the set of points with support in `σ`.
+
+The two sets are the open and the closed cell of `σ` in Tau Ceti's CW structure
+`realizationCWComplex` on the realization (`openCell_realizationCellEquiv_symm`,
+`closedCell_realizationCellEquiv_symm`), so the result is Mathlib's
+`Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
+-/
+
+public section
+
+open Set
+
+namespace AbstractSimplicialComplex
+
+variable {ι : Type*}
+
+/-- In the realization of `K`, the closure of the set of points whose barycentric coordinates
+have support exactly the face `σ` is the set of points whose support lies in `σ`. -/
+theorem closure_setOf_support_eq {K : AbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ K) :
+    closure {y : Realization K | y.val.support = σ} = {y | y.val.support ⊆ σ} := by
+  classical
+  let : LinearOrder ι := linearOrderOfSTO WellOrderingRel
+  let := realizationCWComplex K
+  have hne : σ.Nonempty := K.isRelLowerSet_faces.prop_of_mem hσ
+  let c : RealizationCell K (σ.card - 1) :=
+    ⟨⟨σ, hσ⟩, (Nat.sub_add_cancel (Finset.card_pos.mpr hne)).symm⟩
+  have := Topology.RelCWComplex.closure_openCell_eq_closedCell
+    (C := (univ : Set (Realization K))) (j := (realizationCellEquiv K _).symm c)
+  rwa [openCell_realizationCellEquiv_symm, closedCell_realizationCellEquiv_symm] at this
+
+end AbstractSimplicialComplex
+
+end
