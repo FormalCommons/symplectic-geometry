@@ -280,7 +280,7 @@ second action or grading of a cap: the action is read off Tau Ceti's
   `-(Tau Ceti's RawCap.action (Ham := -H) of D) + ω h`,
   well defined by Tau Ceti's `RawCap.action_vadd`, which holds on any
   `M`; with `action_mk` (on representatives), `action_vadd :
-  action (h +ᵥ p) = action p + ω h` and `action_mk_disc` (on the class of a
+  action ⟨x, h +ᵥ q⟩ = action ⟨x, q⟩ + ω h` and `action_mk_disc` (on the class of a
   smooth cap, the plan's formula).
 - `Floer.DiscCappedOrbit.grading`: on `⟨x, ⟦(D, h)⟧⟩` it is
   `n - (Tau Ceti's CappedOrbit.grading of ⟨x, class of D⟩) + 2 * c h`,

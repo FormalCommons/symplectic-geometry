@@ -66,8 +66,8 @@ Chern number, a quotient of these classes; this file builds the classes with the
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.vadd_eq_self_iff`: the action of the spherical classes
   on capped orbits is free.
-* `SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`: translating a capped orbit by `h` raises
-  its action by the area of `h`.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`: translating the disc class of a capped
+  orbit by `h` raises its action by the area of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`: the action on the class of a smooth
   cap.
 
@@ -251,6 +251,10 @@ spherical class `h`. On the class of a smooth based cap it is `∫₀¹ H_t(x(t)
 the disc `x̄` that the cap sweeps from its centre to `x`
 (`SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`).
 
+The action functional of Floer theory is the case `σ = ω` of a closed `ω`, with
+`hσ := (SmoothForm.isSmoothForm ω).of_le …`; for another closed form `σ` the function obeys
+the same recapping law but takes other values.
+
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action of
 the capped orbits. -/
 def action (p : DiscCappedOrbit ω H) : ℝ :=
@@ -274,28 +278,36 @@ theorem action_mk (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVe
   rw [action, InducedAddTorsor.lift_mk, vadd_eq_add, AddMonoidHom.comp_apply,
     AddSubgroup.subtype_apply, add_comm]
 
-/-- **The recapping law.** Translating a capped orbit by a spherical class `h`, that is replacing
-its disc class `x̄` by `x̄ - h`, raises its action by the area of `h`. -/
+/-- The action of the capped orbit of the disc class of a raw cap `D`: minus the action of `D`
+for `-H`. -/
 @[simp]
-theorem action_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
-    action hX hσ hdσ harea (h +ᵥ p) = action hX hσ hdσ harea p + area h := by
-  obtain ⟨x, q⟩ := p
-  induction q using InducedAddTorsor.induction_on with
-  | h D g =>
-    rw [Sigma.vadd_mk, InducedAddTorsor.vadd_mk, action_mk, action_mk, AddSubgroup.coe_add,
-      map_add, add_assoc]
+theorem action_discClass_mk
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (D : RawCap (orbitLoop x)) :
+    action hX hσ hdσ harea ⟨x, DiscClass.mk D⟩ =
+      -RawCap.action σ (-H) (exists_isSmoothBasedCap_orbitLoop hX x) D := by
+  rw [DiscClass.mk_def, action_mk, ZeroMemClass.coe_zero, map_zero, add_zero]
+
+/-- **The recapping law.** Translating the disc class `q` of a capped orbit by a spherical class
+`h`, that is replacing `x̄` by `x̄ - h`, raises its action by the area of `h`. -/
+@[simp]
+theorem action_vadd
+    (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (h : sphericalClasses M 1) (q : DiscClass x) :
+    action hX hσ hdσ harea ⟨x, h +ᵥ q⟩ = action hX hσ hdσ harea ⟨x, q⟩ + area h :=
+  (InducedAddTorsor.lift_vadd _ _ _ _ h q).trans (add_comm _ _)
 
 /-- **The action of a smooth cap.** On the disc class of a smooth based cap `u` of the orbit `x`,
 the action is `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ`, for the disc `x̄ = u ∘ (1 - s, t)` swept by `u` from
-its centre to `x`. -/
+its centre to `x`. For `σ = ω`, with `ω` closed and `hσ := (SmoothForm.isSmoothForm ω).of_le …`,
+this is the action functional `∫₀¹ H_t(x(t)) dt - ∫ x̄^* ω` of Floer theory. -/
 theorem action_mk_disc
     {x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1}
     {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u) :
     action hX hσ hdσ harea ⟨x, DiscClass.mk hu.homotopyClass⟩ =
       (∫ t in 0..1, H t (u (0, t))) -
         rectangleIntegral σ (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
-  rw [DiscClass.mk_def, action_mk, ZeroMemClass.coe_zero, map_zero, add_zero,
-    RawCap.action_homotopyClass hσ hdσ (-H) hu, cappedLoopAction_def]
+  rw [action_discClass_mk, RawCap.action_homotopyClass hσ hdσ (-H) hu, cappedLoopAction_def]
   simp only [Pi.neg_apply, intervalIntegral.integral_neg]
   ring
 
