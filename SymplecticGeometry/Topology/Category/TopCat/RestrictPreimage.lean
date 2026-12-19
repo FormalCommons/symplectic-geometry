@@ -51,8 +51,8 @@ lemma restrictOfSubsetPreimage_comp_ofHom_subtypeVal (f : Y ⟶ X) {A : Set X} {
 
 /-- The restriction of the identity from `B` to `A ⊇ B` is the inclusion of `B` into `A`. -/
 @[simp]
-lemma restrictOfSubsetPreimage_id {A B : Set X} (h : B ⊆ (𝟙 X : X ⟶ X) ⁻¹' A) :
-    restrictOfSubsetPreimage (𝟙 X) h = ofHom (ContinuousMap.inclusion h) :=
+lemma restrictOfSubsetPreimage_id {A B : Set X} (h : B ⊆ A) :
+    restrictOfSubsetPreimage (𝟙 X) (A := A) (B := B) h = ofHom (ContinuousMap.inclusion h) :=
   (rfl)
 
 /-- The restriction of a composite `f ≫ g` is the restriction of `f` followed by that of `g`. -/

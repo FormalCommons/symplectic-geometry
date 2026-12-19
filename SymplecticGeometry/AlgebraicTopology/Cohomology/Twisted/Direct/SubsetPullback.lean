@@ -217,8 +217,9 @@ lemma restrictCochainComplexPullback_id {A B : Set X} (h : B ⊆ A) :
   refine (restrictCochainComplexPullback_eval _ _ n c σ).trans
     (Eq.trans ?_ (ModuleCat.id_apply _ _).symm)
   rw [subsetCochainComplexPullback_eval]
-  -- `rw [TopCat.restrictOfSubsetPreimage_id]` fails here, since the type of the value of a
-  -- cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
+  -- `rw [TopCat.restrictOfSubsetPreimage_id]` finds the map here, but its motive is not type
+  -- correct, since the type of the value of a cochain depends on the simplex; that lemma holds by
+  -- `rfl`, and so does this.
   rfl
 
 /-- Pullback along a composite `f ≫ g`, from `A` to `C`, read in the coefficients pulled back
