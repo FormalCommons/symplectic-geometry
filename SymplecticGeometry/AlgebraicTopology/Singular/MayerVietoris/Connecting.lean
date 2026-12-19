@@ -62,8 +62,9 @@ pairs, and `TopPair.interPairSndHomeomorph`, are in `Singular/PairMap.lean`.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 2.2: the
-  Mayer–Vietoris sequence, and its derivation from excision and the long exact sequence of a pair.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2: the Mayer–Vietoris
+  sequence, and its derivation from excision and the long exact sequence of a pair.
 -/
 
 public section

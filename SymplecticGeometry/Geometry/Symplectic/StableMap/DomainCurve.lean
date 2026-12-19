@@ -9,6 +9,17 @@ public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+public import Mathlib.Geometry.Manifold.Submersion
+public import Mathlib.Geometry.Manifold.VectorBundle.Hom
+public import TauCeti.Geometry.Manifold.Complex.Orientation
+public import TauCeti.Geometry.Symplectic.AlmostComplex
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
+import TauCeti.Geometry.Manifold.Submersion.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
+import TauCeti.Geometry.Manifold.Distribution.Submersion
+import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
 # Stable domain curves
@@ -17,7 +28,7 @@ The domain of a stable map of type `(g, n)` is a marked nodal curve in Tau Ceti'
 flag pairs: finitely many compact connected Riemann surfaces, finitely many flag pairs glued to
 nodes, and pairwise distinct marks, `n` of them ordered and `r` auxiliary, bundled as an object of
 `TauCeti.NodalGluing.AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r)`. This file defines the set of
-stable such curves up to isomorphism.
+stable such curves up to isomorphism, and families of nodal curves over a manifold.
 
 A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) when it is a
 prestable domain of genus `g` (`SymplecticGeometry.IsPrestableDomain g C`: finitely many
@@ -41,6 +52,21 @@ in the sense of `TauCeti.DualGraph.IsStable`
 (`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`, in
 `SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms`).
 
+The charts of the Deligne–Mumford spaces are families of such curves over manifolds. The
+structure `SymplecticGeometry.NodalCurveFamily I B X Y` is the underlying geometric object, a
+family of nodal curves over a real manifold `B`, without marks: a proper surjection of a
+topological space `X` onto `B`, smooth off a closed set of nodes, finitely many in each fibre and
+with the smooth points dense in each fibre, and with a smooth family of complex structures on the
+fibres. The smooth locus is a manifold `Y` with an open embedding into `X`, of dimension
+`dim B + 2`, on which the projection is a submersion. The complex structure of the fibres is a
+complex structure on each kernel of the differential of the projection, which near each point is
+the restriction of a smooth endomorphism field of the tangent bundle of `Y`. At each smooth point
+the relative antilinear forms are the real linear maps on the vertical tangent space which are
+antilinear for this complex structure (`SymplecticGeometry.NodalCurveFamily.antilinearForms`).
+The trivial family `B × S` of a compact Riemann surface `S` is an example; its fibre structures
+are the restrictions of the product field `ContMDiffSection.tangentProdMap` of the zero field of
+`B` and the complex structure of `S`.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsStableDomainCurve g C`: the curve `C` is a stable domain curve of
@@ -48,6 +74,17 @@ in the sense of `TauCeti.DualGraph.IsStable`
 * `SymplecticGeometry.curveModuli g n r`: the stable curves of genus `g` with `n` ordered and `r`
   auxiliary marks, up to isomorphism.
 * `SymplecticGeometry.curveModuli.mk`: the class of a stable curve.
+* `SymplecticGeometry.NodalCurveFamily I B X Y`: a family of nodal curves over a manifold `B`, with
+  total space `X` and smooth locus `Y`.
+* `SymplecticGeometry.NodalCurveFamily.fibre`, `SymplecticGeometry.NodalCurveFamily.nodes`,
+  `SymplecticGeometry.NodalCurveFamily.smoothLocus`: the fibre over a point, the nodes and the
+  smooth locus.
+* `SymplecticGeometry.NodalCurveFamily.verticalSpace`: the vertical tangent space at a smooth
+  point, the tangent space of the fibre; the field `NodalCurveFamily.verticalStructure` is its
+  complex structure.
+* `SymplecticGeometry.NodalCurveFamily.antilinearForms`: the relative antilinear forms at a smooth
+  point, as a real vector space.
+* `SymplecticGeometry.NodalCurveFamily.trivial`: the trivial family of a compact Riemann surface.
 
 ## Main results
 
@@ -58,6 +95,14 @@ in the sense of `TauCeti.DualGraph.IsStable`
 * `SymplecticGeometry.curveModuli.ind`: induction on the classes.
 * `SymplecticGeometry.IsStableDomainCurve.isPrestableDomain`: a stable domain curve of genus `g`
   is a prestable domain of genus `g`.
+* `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
+  `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
+  smooth locus is open.
+* `SymplecticGeometry.NodalCurveFamily.finite_nodes_inter_fibre`,
+  `SymplecticGeometry.NodalCurveFamily.fibre_subset_closure_smoothLocus_inter`: each fibre has
+  finitely many nodes, and its smooth points are dense in it.
+* `SymplecticGeometry.NodalCurveFamily.finrank_verticalSpace`: the vertical tangent spaces have
+  real dimension two.
 
 ## References
 
@@ -174,6 +219,287 @@ theorem mk_eq_mk_of_hom (hC : IsStableDomainCurve g C) (hC' : IsStableDomainCurv
   mk_eq_mk_iff.mpr ⟨asIso e⟩
 
 end curveModuli
+
+section NodalCurveFamily
+
+open Bundle Manifold
+open scoped TauCeti.ComplexManifold
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {B : Type*} [TopologicalSpace B] [ChartedSpace H B]
+
+variable (I B) in
+/-- **A family of nodal curves over a manifold `B`**, with total space `X` and smooth locus `Y`.
+
+The projection `proj : X → B` is proper and surjective. The smooth locus is a real manifold `Y`
+modelled on `I.prod 𝓘(ℝ, ℂ)`, so of dimension `dim B + 2`, with an open embedding
+`incl : Y → X`; the nodes are the points of `X` off its image (`NodalCurveFamily.nodes`, a
+closed set). Each fibre has finitely many nodes, and its smooth points are dense in it. On `Y` the
+projection is a smooth submersion, so the vertical tangent spaces, the kernels of its
+differential, have real dimension two (`NodalCurveFamily.finrank_verticalSpace`): they are the
+tangent spaces of the fibres.
+
+The complex structure of the fibres is `verticalStructure`, a complex structure on each vertical
+tangent space. It varies smoothly in the following sense: near each point of `Y` it is the
+restriction to the vertical tangent spaces of an endomorphism field of the tangent bundle of `Y`
+that is smooth there. Only these restrictions are data, so a family is determined by its
+projection, its inclusion and its fibre structures. In the product `B × V`, Tau Ceti's block
+structures (`TauCeti.ComplexStructureFamily.fiberBlock`) restrict in this way to their vertical
+block.
+
+Hausdorffness and compactness of `X` are not fields; statements that need them take instance
+arguments. The structure does not ask for the local model `zw = t` of Pardon's §9.1 at the
+nodes. -/
+structure NodalCurveFamily (X : Type*) [TopologicalSpace X] (Y : Type*) [TopologicalSpace Y]
+    [ChartedSpace (ModelProd H ℂ) Y] [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y] where
+  /-- The projection of the total space onto the base. -/
+  proj : X → B
+  /-- The projection is proper, so in particular continuous, with compact fibres. -/
+  isProperMap_proj : IsProperMap proj
+  /-- Every fibre is nonempty. -/
+  surjective_proj : Function.Surjective proj
+  /-- The inclusion of the smooth locus into the total space. -/
+  incl : Y → X
+  /-- The smooth locus is an open subset of the total space, with the subspace topology. -/
+  isOpenEmbedding_incl : Topology.IsOpenEmbedding incl
+  /-- Each fibre has finitely many nodes. -/
+  finite_compl_range_inter_preimage : ∀ b, ((Set.range incl)ᶜ ∩ proj ⁻¹' {b}).Finite
+  /-- The smooth points of each fibre are dense in it. -/
+  preimage_subset_closure : ∀ b, proj ⁻¹' {b} ⊆ closure (Set.range incl ∩ proj ⁻¹' {b})
+  /-- Off the nodes, the projection is a smooth submersion. -/
+  isSubmersion_proj_comp_incl : IsSubmersion (I.prod 𝓘(ℝ, ℂ)) I ∞ (proj ∘ incl)
+  /-- The complex structure of the fibres, on the vertical tangent spaces. -/
+  verticalStructure : ∀ y : Y,
+    AlmostComplexStructure (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker
+  /-- The fibre structures vary smoothly: near each point of the smooth locus they are the
+  restrictions of an endomorphism field of the tangent bundle which is smooth there. -/
+  exists_contMDiffOn_restrict : ∀ y₀ : Y, ∃ U ∈ nhds y₀,
+    ∃ J : ∀ y : Y, TangentSpace (I.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) y,
+      ContMDiffOn (I.prod 𝓘(ℝ, ℂ)) ((I.prod 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, (E × ℂ) →L[ℝ] (E × ℂ))) ∞
+        (fun y ↦ TotalSpace.mk' ((E × ℂ) →L[ℝ] (E × ℂ))
+          (E := fun y : Y ↦ TangentSpace (I.prod 𝓘(ℝ, ℂ)) y →L[ℝ] TangentSpace (I.prod 𝓘(ℝ, ℂ)) y)
+          y (J y)) U ∧
+      ∀ y ∈ U, ∀ v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker,
+        J y v = verticalStructure y v
+
+namespace NodalCurveFamily
+
+variable {X : Type*} [TopologicalSpace X] {Y : Type*} [TopologicalSpace Y]
+  [ChartedSpace (ModelProd H ℂ) Y] [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y]
+  (F : NodalCurveFamily I B X Y)
+
+/-- The fibre of the family over a point `b` of the base. -/
+def fibre (b : B) : Set X :=
+  F.proj ⁻¹' {b}
+
+theorem fibre_def (b : B) : F.fibre b = F.proj ⁻¹' {b} :=
+  (rfl)
+
+@[simp]
+theorem mem_fibre_iff {b : B} {x : X} : x ∈ F.fibre b ↔ F.proj x = b :=
+  Iff.rfl
+
+/-- The fibres of the family are compact. -/
+theorem isCompact_fibre (b : B) : IsCompact (F.fibre b) :=
+  F.isProperMap_proj.isCompact_preimage isCompact_singleton
+
+/-- The fibres of the family are nonempty. -/
+theorem nonempty_fibre (b : B) : (F.fibre b).Nonempty :=
+  F.surjective_proj b
+
+/-- The projection is continuous. -/
+theorem continuous_proj : Continuous F.proj :=
+  F.isProperMap_proj.continuous
+
+/-- The smooth locus of the family, the image of `F.incl` in the total space. -/
+def smoothLocus : Set X :=
+  Set.range F.incl
+
+theorem smoothLocus_def : F.smoothLocus = Set.range F.incl :=
+  (rfl)
+
+theorem mem_smoothLocus_iff {x : X} : x ∈ F.smoothLocus ↔ ∃ y, F.incl y = x :=
+  Iff.rfl
+
+/-- The smooth locus is open. -/
+theorem isOpen_smoothLocus : IsOpen F.smoothLocus :=
+  F.isOpenEmbedding_incl.isOpen_range
+
+/-- The nodes of the family: the points of the total space off the smooth locus. -/
+def nodes : Set X :=
+  F.smoothLocusᶜ
+
+theorem nodes_def : F.nodes = F.smoothLocusᶜ :=
+  (rfl)
+
+theorem mem_nodes_iff {x : X} : x ∈ F.nodes ↔ ∀ y, F.incl y ≠ x := by
+  simp [nodes_def, smoothLocus_def]
+
+/-- The set of nodes is closed. -/
+theorem isClosed_nodes : IsClosed F.nodes :=
+  F.isOpen_smoothLocus.isClosed_compl
+
+/-- Each fibre has finitely many nodes. -/
+theorem finite_nodes_inter_fibre (b : B) : (F.nodes ∩ F.fibre b).Finite := by
+  rw [nodes_def, smoothLocus_def, fibre_def]
+  exact F.finite_compl_range_inter_preimage b
+
+/-- The smooth points of each fibre are dense in it. -/
+theorem fibre_subset_closure_smoothLocus_inter (b : B) :
+    F.fibre b ⊆ closure (F.smoothLocus ∩ F.fibre b) := by
+  rw [smoothLocus_def, fibre_def]
+  exact F.preimage_subset_closure b
+
+/-- The vertical tangent space at a point `y` of the smooth locus: the kernel of the differential
+of the projection. It is the tangent space at `y` of the fibre through `y`, and the space on which
+`F.verticalStructure y` acts; it is reducible, so that the two types agree. -/
+abbrev verticalSpace (y : Y) : Submodule ℝ (TangentSpace (I.prod 𝓘(ℝ, ℂ)) y) :=
+  (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (F.proj ∘ F.incl) y).ker
+
+theorem verticalSpace_def (y : Y) :
+    F.verticalSpace y = (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (F.proj ∘ F.incl) y).ker :=
+  (rfl)
+
+theorem mem_verticalSpace_iff {y : Y} {v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) y} :
+    v ∈ F.verticalSpace y ↔ mfderiv (I.prod 𝓘(ℝ, ℂ)) I (F.proj ∘ F.incl) y v = 0 :=
+  LinearMap.mem_ker
+
+/-- The vertical tangent spaces have real dimension two: they are the kernels of the differential
+of a submersion from a manifold of dimension `dim B + 2` to `B`. -/
+theorem finrank_verticalSpace [FiniteDimensional ℝ E] (y : Y) :
+    Module.finrank ℝ (F.verticalSpace y) = 2 := by
+  have := (F.isSubmersion_proj_comp_incl.isContMDiffDistribution_ker_mfderiv
+    (m := 0) (by simp)).finrank_eq y
+  rw [Module.finrank_prod, Complex.finrank_real_complex, Nat.add_sub_cancel_left] at this
+  exact this
+
+/-- The relative antilinear forms at a point `y` of the smooth locus, with values in a real vector
+space `W` with an endomorphism `J'` (a complex structure, in the cases of interest): the real
+linear maps from the vertical tangent space at `y` to `W` which are antilinear for the complex
+structure of the fibre and `J'`. They form a real vector space. -/
+def antilinearForms (y : Y) {W : Type*} [AddCommGroup W] [Module ℝ W] (J' : W →ₗ[ℝ] W) :
+    Submodule ℝ (F.verticalSpace y →ₗ[ℝ] W) :=
+  complexAntilinearMaps (F.verticalStructure y).toLinearMap J'
+
+theorem antilinearForms_def (y : Y) {W : Type*} [AddCommGroup W] [Module ℝ W] (J' : W →ₗ[ℝ] W) :
+    F.antilinearForms y J' = complexAntilinearMaps (F.verticalStructure y).toLinearMap J' :=
+  (rfl)
+
+@[simp]
+theorem mem_antilinearForms_iff {y : Y} {W : Type*} [AddCommGroup W] [Module ℝ W]
+    {J' : W →ₗ[ℝ] W} {L : F.verticalSpace y →ₗ[ℝ] W} :
+    L ∈ F.antilinearForms y J' ↔ ∀ v, L (F.verticalStructure y v) = -J' (L v) := by
+  rw [antilinearForms_def, mem_complexAntilinearMaps]
+  exact ⟨fun h v ↦ h.apply v, isComplexAntilinear_of_apply⟩
+
+end NodalCurveFamily
+
+section Trivial
+
+variable [IsManifold I ∞ B] [FiniteDimensional ℝ E]
+  {S : Type*} [TopologicalSpace S] [ChartedSpace ℂ S] [IsManifold 𝓘(ℂ) ∞ S]
+
+/-- The endomorphism field of `B × S` which is zero on the tangent vectors of `B` and the
+complex structure of `S` on those of `S`. -/
+private abbrev trivialEndomorphism :=
+  (0 : ContMDiffSection I (E →L[ℝ] E) ∞
+    (fun x : B ↦ TangentSpace I x →L[ℝ] TangentSpace I x)).tangentProdMap
+    (SmoothAlmostComplexStructure.ofComplexManifold ℂ S).toEndomorphism
+
+/-- The field `trivialEndomorphism` is zero on the component in `B` of a tangent vector and
+multiplication by `i` on its component in `S`. -/
+private theorem trivialEndomorphism_apply (p : B × S) (v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) :
+    trivialEndomorphism (I := I) (B := B) (S := S) p v = ((0 : E), Complex.I • (v : E × ℂ).2) := by
+  rw [ContMDiffSection.tangentProdMap_apply]
+  -- The first component of `ContinuousLinearMap.prodMap 0 _` vanishes by definition.
+  refine Prod.ext (rfl) ?_
+  exact SmoothAlmostComplexStructure.toEndomorphism_ofComplexManifold_apply (M := S) p.2 _
+
+/-- The complex structure of `S` on the vertical tangent spaces of `B × S → B`. -/
+private def trivialVerticalStructure (p : B × S) :
+    AlmostComplexStructure (mfderiv (I.prod 𝓘(ℝ, ℂ)) I Prod.fst p).ker where
+  toLinearMap := (trivialEndomorphism (I := I) p).toLinearMap.restrict fun v _ ↦ by
+    rw [mem_ker_mfderiv_fst_iff, ContinuousLinearMap.coe_coe, trivialEndomorphism_apply]
+  square_neg := by
+    ext ⟨v, hv⟩
+    have h := mem_ker_mfderiv_fst_iff.1 hv
+    simp only [LinearMap.comp_apply, LinearMap.restrict_apply, LinearMap.neg_apply,
+      LinearMap.id_apply, NegMemClass.coe_neg, ContinuousLinearMap.coe_coe,
+      trivialEndomorphism_apply]
+    refine (trivialEndomorphism_apply (I := I) p _).trans ?_
+    -- The negation of the tangent space of `B × S` is that of `E × ℂ` by definition only.
+    refine Prod.ext ?_ ?_
+    · change (0 : E) = -v.1
+      rw [h]
+      exact neg_zero.symm
+    · change Complex.I • Complex.I • v.2 = -v.2
+      rw [smul_smul, Complex.I_mul_I, neg_one_smul]
+
+/-- The complex structure `trivialVerticalStructure` is the restriction of
+`trivialEndomorphism`. -/
+private theorem trivialVerticalStructure_apply (p : B × S)
+    (v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I Prod.fst p).ker) :
+    (trivialVerticalStructure p v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) =
+      trivialEndomorphism (I := I) p v :=
+  (rfl)
+
+variable (I B S) in
+/-- **The trivial family** `B × S → B` of a compact Riemann surface `S` over a manifold `B`: it has
+no nodes, and the complex structure of every fibre is that of `S`. -/
+def NodalCurveFamily.trivial [CompactSpace S] [Nonempty S] :
+    NodalCurveFamily I B (B × S) (B × S) where
+  proj := Prod.fst
+  isProperMap_proj := isProperMap_fst_of_compactSpace
+  surjective_proj := Prod.fst_surjective
+  incl := id
+  isOpenEmbedding_incl := .id
+  finite_compl_range_inter_preimage b := by simp
+  preimage_subset_closure b := by simpa using subset_closure
+  isSubmersion_proj_comp_incl := isSubmersion_fst
+  verticalStructure := trivialVerticalStructure
+  exists_contMDiffOn_restrict _ := ⟨Set.univ, Filter.univ_mem, trivialEndomorphism,
+    (trivialEndomorphism (I := I) (B := B) (S := S)).contMDiff.contMDiffOn,
+    fun p _ v ↦ (trivialVerticalStructure_apply p v).symm⟩
+
+variable [CompactSpace S] [Nonempty S]
+
+@[simp]
+theorem NodalCurveFamily.trivial_proj : (NodalCurveFamily.trivial I B S).proj = Prod.fst :=
+  (rfl)
+
+@[simp]
+theorem NodalCurveFamily.trivial_incl : (NodalCurveFamily.trivial I B S).incl = id :=
+  (rfl)
+
+/-- The vertical tangent vectors of the trivial family are those with zero component in `B`. -/
+theorem NodalCurveFamily.mem_trivial_verticalSpace_iff {p : B × S}
+    {v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p} :
+    v ∈ (NodalCurveFamily.trivial I B S).verticalSpace p ↔ (v : E × ℂ).1 = 0 :=
+  mem_ker_mfderiv_fst_iff
+
+/-- The complex structure of the fibres of the trivial family is that of `S`: on a vertical
+tangent vector it is multiplication by `i` on the component in `S`. -/
+theorem NodalCurveFamily.trivial_verticalStructure_apply (p : B × S)
+    (v : (NodalCurveFamily.trivial I B S).verticalSpace p) :
+    ((NodalCurveFamily.trivial I B S).verticalStructure p v :
+        TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) =
+      ((0 : E), Complex.I • ((v : TangentSpace (I.prod 𝓘(ℝ, ℂ)) p) : E × ℂ).2) :=
+  (trivialVerticalStructure_apply p v).trans (trivialEndomorphism_apply (I := I) p _)
+
+/-- The trivial family has every point smooth. -/
+@[simp]
+theorem NodalCurveFamily.trivial_smoothLocus :
+    (NodalCurveFamily.trivial I B S).smoothLocus = Set.univ := by
+  rw [NodalCurveFamily.smoothLocus_def, NodalCurveFamily.trivial_incl, Set.range_id]
+
+/-- The trivial family has no nodes. -/
+@[simp]
+theorem NodalCurveFamily.trivial_nodes : (NodalCurveFamily.trivial I B S).nodes = ∅ := by
+  rw [NodalCurveFamily.nodes_def, NodalCurveFamily.trivial_smoothLocus, Set.compl_univ]
+
+end Trivial
+
+end NodalCurveFamily
 
 end SymplecticGeometry
 

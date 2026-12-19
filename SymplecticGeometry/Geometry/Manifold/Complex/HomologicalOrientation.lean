@@ -64,8 +64,9 @@ Tau Ceti's `TauCeti.complexHomologicalOrientation` (in
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §3 (orienting a
   manifold by an atlas whose transition maps have positive Jacobian determinant).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002), §3.3 (homological
-  orientations and fundamental classes).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §3.3 (homological orientations and
+  fundamental classes).
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §11 (the Euler class as a sum of indices of a section) and §14 (the canonical
   orientation of a complex vector bundle).

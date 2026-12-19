@@ -90,8 +90,9 @@ it gives the identity for `f^* 𝒪(1)`, with any smooth Hermitian metric.
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], Theorem 2.7.4.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the Euler
   class of a circle bundle as the class of the curvature of an angular form).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (fundamental classes and Poincaré duality).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (fundamental classes
+  and Poincaré duality).
 -/
 
 public section

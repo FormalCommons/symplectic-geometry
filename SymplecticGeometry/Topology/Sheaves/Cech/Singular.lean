@@ -127,8 +127,9 @@ and `TauCeti.LocalCoefficientSystem.cochainComplexPullback_comp`.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.H, for cohomology with local
-  coefficients.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.H, for cohomology with
+  local coefficients.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §8, for the
   analogous Čech–de Rham double complex of an open cover.
 -/
