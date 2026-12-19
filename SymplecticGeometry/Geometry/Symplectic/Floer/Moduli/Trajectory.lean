@@ -1369,7 +1369,7 @@ theorem coe_puncturedHomeomorph_symm_apply (e : D.toTreeCurve.Iso D'.toTreeCurve
   Homeomorph.subtype_symm_apply_coe _ _ y
 
 open Real in
-/-- **An isomorphism of trajectory domains is a translation in `s` in the coordinates.** At a point
+/-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its
 own coordinates with `log ‖a‖ / (2π)` added to `s` and the class of `arg a / (2π)` added to `t`,
 where `a` is the unit by which the isomorphism dilates the cylinder to which `v` is attached: the

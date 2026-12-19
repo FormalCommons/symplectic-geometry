@@ -841,15 +841,6 @@ section Iso
 
 variable {C' : TreeCurve L}
 
-/-- On a component `v`, an isomorphism `e : C.Iso C'` acts by its restriction
-`e.toIso.componentDiffeomorph v`: it sends a point `x` of `v` to the point
-`e.toIso.componentDiffeomorph v x.2` of `e.toIso.vertexEquiv v`. -/
-theorem Iso.apply_eq_mk_componentDiffeomorph (e : C.Iso C') {v : C.V}
-    (x : Σ _ : C.V, OnePoint ℂ) (hx : x.1 = v) :
-    e.toIso x = ⟨e.toIso.vertexEquiv v, e.toIso.componentDiffeomorph v x.2⟩ := by
-  rw [NodalGluing.Iso.mk_componentDiffeomorph_apply]
-  exact congrArg e.toIso (Sigma.ext hx HEq.rfl)
-
 /-- **An isomorphism carries flag points toward a component to flag points toward its image.**
 For an isomorphism `e : C.Iso C'` and components `u ≠ w`, the flag point on `e.toIso.vertexEquiv u`
 toward `e.toIso.vertexEquiv w` is the image of the flag point on `u` toward `w` under the
@@ -857,17 +848,13 @@ biholomorphism `e.toIso.componentDiffeomorph u` by which `e` acts on `u`. -/
 theorem Iso.flagPointToward_vertexEquiv (e : C.Iso C') {u w : C.V} (h : u ≠ w) :
     C'.flagPointToward (e.toIso.vertexEquiv u) (e.toIso.vertexEquiv w) =
       e.toIso.componentDiffeomorph u (C.flagPointToward u w) := by
-  obtain ⟨b, hb, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = u ∧
+  obtain ⟨b, rfl, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = u ∧
       (serreGraph C.data).Crosses u w b := exists_crosses_of_ne h
-  have hb' : (serreGraph C'.data).src (e.toIso.branchEquiv b) = e.toIso.vertexEquiv u := by
-    have h := e.toIso.toSerreGraphIso.map_src b
-    rwa [NodalGluing.Iso.toSerreGraphIso_equivE, NodalGluing.Iso.toSerreGraphIso_equivV, hb] at h
-  have hc' : (serreGraph C'.data).Crosses (e.toIso.vertexEquiv u) (e.toIso.vertexEquiv w)
-      (e.toIso.branchEquiv b) :=
-    e.toIso.crosses_branchEquiv_iff.2 hc
-  rw [flagPointToward_eq_flagPoint hb hc, flagPointToward_eq_flagPoint hb' hc',
-    NodalGluing.Iso.flagPoint_branchEquiv,
-    e.apply_eq_mk_componentDiffeomorph _ ((serreGraph_src b).symm.trans hb)]
+  have hc' := e.toIso.crosses_branchEquiv_iff.2 hc
+  rw [flagPointToward_eq_flagPoint rfl hc]
+  exact (flagPointToward_eq_flagPoint (e.toIso.fst_flagPoint_branchEquiv b) hc').trans
+    (congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
+      (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
 
 /-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
 projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the
@@ -879,8 +866,9 @@ theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
   have hmark : C'.marking.point i = e.toIso (C.marking.point i) := by
     rw [AuxiliaryIso.coe_toIso, Iso.apply_point]
   by_cases hi : (C.marking.point i).1 = v
-  · have h := hmark.trans (e.apply_eq_mk_componentDiffeomorph _ hi)
-    rw [pointToward_of_fst_eq hi, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
+  · subst hi
+    have h := hmark.trans (e.toIso.mk_componentDiffeomorph_apply _ _).symm
+    rw [pointToward_of_fst_eq rfl, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
   have hi' : (C'.marking.point i).1 ≠ e.toIso.vertexEquiv v := by
     rw [hmark, NodalGluing.Iso.fst_apply, Ne, e.toIso.vertexEquiv.apply_eq_iff_eq]
     exact hi
