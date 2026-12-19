@@ -41,7 +41,9 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
   `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`); in particular a point
   whose orbit converges to the same point `x` in both time directions is `x`
   (`SymplecticGeometry.eq_of_mem_unstableSet_inter_stableSet_negGradientFlow`). Its rest points are
-  the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). Its time maps
+  the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`), so a point along
+  whose orbit `f` is constant is critical
+  (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 * `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
   and `b` of `f`, at each point `y` of the unstable set of `a` and the stable set of `b` for the
@@ -165,6 +167,13 @@ theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
     (by rwa [Flow.map_zero_apply]) zero_lt_one
   simp only [h] at this
   exact lt_irrefl _ this
+
+/-- **A point along whose orbit `f` is constant is critical**: it is a rest point of the negative
+gradient flow, and those are the critical points of `f`. -/
+theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) : y ∈ criticalPoints 𝓘(ℝ, E) f :=
+  (forall_negGradientFlow_eq_self_iff g hf).1
+    (negGradientFlow_apply_eq_self_of_forall_apply_eq g hf hy)
 
 /-- For a `C^(n+1)` function `f`, `1 ≤ n`, each time map of the negative gradient flow of `f` is
 `C^n`. -/
