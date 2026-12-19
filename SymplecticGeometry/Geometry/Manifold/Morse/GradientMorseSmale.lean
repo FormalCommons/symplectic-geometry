@@ -38,7 +38,9 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
   (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
   `IsMIntegralCurve.strictAnti_comp_neg_mgradient`), so it is a strict Lyapunov function of the
   flow (`SymplecticGeometry.antitone_negGradientFlow`,
-  `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`). Its rest points are
+  `SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`); in particular a point
+  whose orbit converges to the same point `x` in both time directions is `x`
+  (`SymplecticGeometry.eq_of_mem_unstableSet_inter_stableSet_negGradientFlow`). Its rest points are
   the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
 * `SymplecticGeometry.IsMorseSmaleGradient g f`: `f` is smooth, and for all critical points `a`
@@ -142,6 +144,16 @@ theorem negGradientFlow_apply_eq_self_of_forall_apply_eq (hf : ContMDiff 𝓘(�
     {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) (t : ℝ) :
     negGradientFlow g hf t y = y :=
   Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti (strictAnti_negGradientFlow g hf) hy t
+
+/-- **A trajectory from a point back to itself is constant.** If the orbit of `y` converges to the
+same point `x` in backward and in forward time, then `y = x`. -/
+theorem eq_of_mem_unstableSet_inter_stableSet_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
+    (hy : y ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet x) :
+    y = x :=
+  Flow.eq_of_mem_unstableSet_inter_stableSet_of_antitone hf.continuous.continuousAt
+    (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
+    hy
 
 /-- The rest points of the negative gradient flow are the critical points of `f`. -/
 theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p : M} :

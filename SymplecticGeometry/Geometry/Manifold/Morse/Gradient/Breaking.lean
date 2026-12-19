@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import Mathlib.Geometry.Manifold.Metrizable
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Flow
 
@@ -68,7 +67,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/-! ### `f` is a strict Lyapunov function of the negative gradient flow -/
+/-! ### Critical points from the orbits of the negative gradient flow -/
 
 /-- **A point along whose orbit `f` is constant is critical**, since `-∇f` is gradient-like for
 `-f` (`SymplecticGeometry.isGradientLike_mgradient`). -/
@@ -87,7 +86,7 @@ theorem mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self (hf : ContMDi
     {y : M} (hy : ∀ t, negGradientFlow g hf t y = y) : y ∈ criticalPoints 𝓘(ℝ, E) f :=
   mem_criticalPoints_of_forall_apply_negGradientFlow_eq g hf fun t ↦ by rw [hy t]
 
-/-! ### Trapped trajectories and the strict decrease of `f` -/
+/-! ### Trapped trajectories -/
 
 /-- **A trapped forward trajectory converges to a critical point.** If the forward orbit of `w`
 under the negative gradient flow stays in a closed set `K` containing only finitely many critical
@@ -116,16 +115,6 @@ theorem exists_mem_unstableSet_negGradientFlow_of_forall_mem (hf : ContMDiff �
     hK hfin (fun _ hx hfix ↦
       ⟨mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self g hf hfix, hx⟩)
     hw
-
-/-- **A trajectory from a point back to itself is constant.** If the orbit of `y` converges to the
-same point `x` in backward and in forward time, then `y = x`. -/
-theorem eq_of_mem_unstableSet_inter_stableSet_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x y : M}
-    (hy : y ∈ (negGradientFlow g hf).unstableSet x ∩ (negGradientFlow g hf).stableSet x) :
-    y = x :=
-  Flow.eq_of_mem_unstableSet_inter_stableSet_of_antitone hf.continuous.continuousAt
-    (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-    hy
 
 /-! ### Breaking at an isolated critical point -/
 
