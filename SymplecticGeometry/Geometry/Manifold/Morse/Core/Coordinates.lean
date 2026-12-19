@@ -45,7 +45,8 @@ unstable disc, `N` being the Euclidean space of the coordinates of negative weig
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Part I, §3.
 -/
 

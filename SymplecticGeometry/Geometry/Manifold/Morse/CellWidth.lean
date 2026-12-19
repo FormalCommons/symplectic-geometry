@@ -49,7 +49,8 @@ its map of ambient spaces by `TopPair.homotopic_of_homotopy_fst_ofInclusion`.
 
 ## References
 
-* J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
+* [J. Milnor, *Morse Theory*][Milnor1963], Annals of Mathematics Studies 51,
+  Princeton University Press, 1963,
   Theorem 3.2.
 -/
 

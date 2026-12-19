@@ -365,7 +365,7 @@ isomorphism is in degrees `n : ℕ`; in negative degrees the left side
 vanishes by `IsPure.exactAt_of_neg` and the plan's Čech cohomology is zero
 by its definition, so this is the plan's statement.
 
-### `AlgebraicTopology/Singular/LocalHomology/RelativeCone.lean`
+### `AlgebraicTopology/Singular/LocalHomology/RelativeCone/Basic.lean`
 
 The K-presheaf of the duality and its purity. `M` is an
 `(n + 1)`-dimensional topological manifold with boundary,
@@ -491,7 +491,7 @@ In this order; 1, 3 and 4 can start at once and side by side.
    it.
 2. `IntervalDiagram/Product.lean`: `tensor`, `hocolimTensor`, its
    naturality and associativity. Needs 1.
-3. `LocalHomology/RelativeCone.lean`: `IsTameBoundarySubset` (in
+3. `LocalHomology/RelativeCone/Basic.lean`: `IsTameBoundarySubset` (in
    `LocalHomology/TameBoundarySubset.lean`), `relativeConeKPresheaf`, its
    homotopy axioms and purity, and
    `relativeConeHomologyZeroIso`.

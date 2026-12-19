@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
+public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
-import SymplecticGeometry.AlgebraicTopology.Singular.SurfaceGenus
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.SetTheory.Cardinal.NatCard
 
@@ -54,7 +54,10 @@ the case of the diamond of two steps in which both steps contract the same compo
   `C` by contracting a genus-zero tail carrying at most one mark, or a genus-zero bridge carrying
   no mark.
 * `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
-  other than `v`, between the data `FlagPairData.deleteComponent`. It acts on components, nodes
+  other than `v`, between the data `FlagPairData.deleteComponent`, whose diffeomorphism is
+  `Iso.deleteComponentDiffeomorph`, the `Diffeomorph.sigmaCongr` of the restricted component map
+  and the restrictions `Iso.componentDiffeomorph` (`Iso.toDiffeomorph_deleteComponent`,
+  `Iso.sigmaMap_deleteComponentDiffeomorph_apply`). It acts on components, nodes
   and branches as the isomorphism does (`Iso.coe_vertexEquiv_deleteComponent_apply`,
   `Iso.coe_edgeEquiv_deleteComponent_apply`, `Iso.prodMap_branchEquiv_deleteComponent_apply`).
 * `TauCeti.NodalGluing.Iso.contractBridge`: the restriction of an isomorphism to the curves with a
@@ -104,7 +107,7 @@ the case of the diamond of two steps in which both steps contract the same compo
 
 public noncomputable section
 
-open scoped ContDiff
+open scoped ContDiff Manifold
 
 universe u₁ u₂
 
@@ -181,6 +184,17 @@ end Bridge
 section SameComponent
 
 variable (C : AuxiliaryMarkedCurve I n N R) {v : C.ι}
+
+/-- The new node `none` of the curve with a bridge contracted has the two attaching points of the
+bridge as its flag points. -/
+@[simp]
+theorem _root_.TauCeti.NodalGluing.flagPoint_contractBridge_none {ι Flag : Type*}
+    {X : ι → Type*} {d : FlagPairData ι Flag X} {v : ι} {p : Fin 2 → Flag × Bool}
+    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+    (b : Bool) :
+    flagPoint (d.contractBridge hbridge hp) (none, b) =
+      bridgeAttachPoint d hbridge hp (bif b then 1 else 0) := by
+  cases b <;> simp [fstPoint_selfClutch_none, sndPoint_selfClutch_none]
 
 /-- **No component is both a tail and a bridge**: a tail carries a single flag point, and a bridge
 two flag points of different nodes. -/
@@ -526,59 +540,65 @@ variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [�
   [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
   {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
 
-/-- The inverse of an isomorphism `e` carries a component other than `e.vertexEquiv v` to a
-component other than `v`. -/
-theorem symm_vertexEquiv_ne (e : Iso I n d d') {v : ι} (j : {j // j ≠ e.vertexEquiv v}) :
-    e.symm.vertexEquiv j ≠ v := by
-  rw [vertexEquiv_symm, Ne, Equiv.symm_apply_eq]
-  exact j.property
+/-- The diffeomorphism of the disjoint unions of the components other than `v` and of those other
+than `e.vertexEquiv v`, along the restricted component map, acting on each component by
+`Iso.componentDiffeomorph`. -/
+def deleteComponentDiffeomorph (e : Iso I n d d') (v : ι) :
+    (Σ i : {i // i ≠ v}, X i) ≃ₘ^n⟮I, I⟯ Σ j : {j // j ≠ e.vertexEquiv v}, X' j :=
+  Diffeomorph.sigmaCongr
+    (e.vertexEquiv.subtypeEquiv (p := (· ≠ v)) (q := (· ≠ e.vertexEquiv v))
+      fun _ ↦ e.vertexEquiv.injective.ne_iff.symm)
+    fun i ↦ e.componentDiffeomorph i
+
+/-- `Iso.deleteComponentDiffeomorph` is `Diffeomorph.sigmaCongr` of the restricted component map
+and the diffeomorphisms `Iso.componentDiffeomorph`. -/
+theorem deleteComponentDiffeomorph_def (e : Iso I n d d') (v : ι) :
+    e.deleteComponentDiffeomorph v = Diffeomorph.sigmaCongr
+      (e.vertexEquiv.subtypeEquiv (p := (· ≠ v)) (q := (· ≠ e.vertexEquiv v))
+        fun _ ↦ e.vertexEquiv.injective.ne_iff.symm)
+      fun i ↦ e.componentDiffeomorph i :=
+  (rfl)
+
+/-- The diffeomorphism `Iso.deleteComponentDiffeomorph` acts as the isomorphism, on the points of
+the components other than `v`. -/
+@[simp]
+theorem sigmaMap_deleteComponentDiffeomorph_apply (e : Iso I n d d') (v : ι)
+    (x : Σ i : {i // i ≠ v}, X i) :
+    Sigma.map Subtype.val (fun _ ↦ id) (e.deleteComponentDiffeomorph v x) =
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) := by
+  -- `rw [Diffeomorph.sigmaCongr_apply]` finds no instance here: the family has the type
+  -- `X i ≃ₘ^n⟮I, I⟯ X' (e.vertexEquiv i)`, which is the type that `sigmaCongr` asks for only
+  -- after unfolding `Equiv.subtypeEquiv`. So the lemma is applied as a term.
+  rw [deleteComponentDiffeomorph_def]
+  exact (congrArg (Sigma.map Subtype.val fun _ ↦ id) (Diffeomorph.sigmaCongr_apply _ _ x)).trans
+    (e.mk_componentDiffeomorph_apply x.1 x.2)
 
 /-- **The restriction of an isomorphism to the other components.** An isomorphism `e` carries the
 components other than `v` onto the components other than `e.vertexEquiv v`, and restricts to an
 isomorphism of the curves with these components deleted, `FlagPairData.deleteComponent`. -/
 def deleteComponent (e : Iso I n d d') (v : ι) :
     Iso I n (d.deleteComponent v) (d'.deleteComponent (e.vertexEquiv v)) where
-  toDiffeomorph :=
-    { toFun := Sigma.map (fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩)
-        fun i ↦ e.componentDiffeomorph i
-      invFun := Sigma.map (fun j ↦ ⟨e.symm.vertexEquiv j, e.symm_vertexEquiv_ne j⟩)
-        fun j ↦ e.symm.componentDiffeomorph j
-      left_inv := fun ⟨i, a⟩ ↦
-        Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
-          simp only [Sigma.map, id]
-          rw [e.symm.mk_componentDiffeomorph_apply, e.mk_componentDiffeomorph_apply,
-            symm_apply_apply]
-      right_inv := fun ⟨j, b⟩ ↦
-        Subtype.val_injective.sigma_map (fun _ ↦ Function.injective_id) <| by
-          simp only [Sigma.map, id]
-          rw [e.mk_componentDiffeomorph_apply, e.symm.mk_componentDiffeomorph_apply,
-            apply_symm_apply]
-      contMDiff_toFun := ContMDiff.sigmaMap (M := fun i : {i // i ≠ v} ↦ X i)
-        (M' := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
-        (f := fun i ↦ ⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩)
-        fun i ↦ (e.componentDiffeomorph i).contMDiff
-      contMDiff_invFun := ContMDiff.sigmaMap (M := fun j : {j // j ≠ e.vertexEquiv v} ↦ X' j)
-        (M' := fun i : {i // i ≠ v} ↦ X i)
-        (f := fun j ↦ ⟨e.symm.vertexEquiv j, e.symm_vertexEquiv_ne j⟩)
-        fun j ↦ (e.symm.componentDiffeomorph j).contMDiff }
+  toDiffeomorph := e.deleteComponentDiffeomorph v
   flagRel_apply_iff' x y := by
-    have h (z : Σ i : {i // i ≠ v}, X i) :
-        Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map (fun i : {i // i ≠ v} ↦
-          (⟨e.vertexEquiv i, e.vertexEquiv.injective.ne i.property⟩ : {j // j ≠ e.vertexEquiv v}))
-          (fun i ↦ e.componentDiffeomorph i.val) z) = e (Sigma.map Subtype.val (fun _ ↦ id) z) :=
-      e.mk_componentDiffeomorph_apply z.1 z.2
-    rw [flagRel_deleteComponent_iff, flagRel_deleteComponent_iff, ← e.flagRel_apply_iff]
-    exact Iff.of_eq (congrArg₂ _ (h x) (h y))
+    rw [flagRel_deleteComponent_iff, flagRel_deleteComponent_iff, ← e.flagRel_apply_iff,
+      sigmaMap_deleteComponentDiffeomorph_apply, sigmaMap_deleteComponentDiffeomorph_apply]
 
 variable (e : Iso I n d d') (v : ι)
+
+/-- The diffeomorphism of the restriction of an isomorphism to the components other than `v` is
+`Iso.deleteComponentDiffeomorph`. -/
+theorem toDiffeomorph_deleteComponent :
+    (e.deleteComponent v).toDiffeomorph = e.deleteComponentDiffeomorph v :=
+  (rfl)
 
 /-- The restriction of an isomorphism to the components other than `v` acts as the isomorphism,
 on the points of these components. -/
 @[simp]
 theorem sigmaMap_deleteComponent_apply (x : Σ i : {i // i ≠ v}, X i) :
     Sigma.map Subtype.val (fun _ ↦ id) (e.deleteComponent v x) =
-      e (Sigma.map Subtype.val (fun _ ↦ id) x) :=
-  e.mk_componentDiffeomorph_apply x.1 x.2
+      e (Sigma.map Subtype.val (fun _ ↦ id) x) := by
+  rw [← coe_toDiffeomorph, toDiffeomorph_deleteComponent,
+    sigmaMap_deleteComponentDiffeomorph_apply]
 
 /-- The restriction of an isomorphism to the components other than `v` sends `x` to `y` exactly
 when the isomorphism sends `x` to `y`, as points of the whole normalizations. -/
@@ -802,7 +822,7 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
       obtain ⟨k₂, hk₂, he₂⟩ := key hl₂
       exact D.marking.point_injective (by rw [← he₁, ← he₂, hm hk₁ hk₂])
     have hg' : surfaceGenus (D.X (e.toIso.vertexEquiv v)) = 0 := by
-      rw [← (e.toIso.componentDiffeomorph v).toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, hg]
+      rw [e.toIso.surfaceGenus_vertexEquiv, hg]
     refine ⟨_, .tail D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_tail v htail) hm' hg',
       ⟨{ toIso := e.toIso.deleteComponent v
          perm := e.perm
@@ -815,7 +835,7 @@ theorem ContractionStep.exists_iso (h : ContractionStep C C') (e : C ⟶ D) :
       obtain ⟨k, hk, -⟩ := key hl
       exact hm k hk
     have hg' : surfaceGenus (D.X (e.toIso.vertexEquiv v)) = 0 := by
-      rw [← (e.toIso.componentDiffeomorph v).toHomeomorph.toHomotopyEquiv.surfaceGenus_eq, hg]
+      rw [e.toIso.surfaceGenus_vertexEquiv, hg]
     refine ⟨_, .bridge D (e.toIso.fst_flagPoint_eq_vertexEquiv_iff_of_bridge v hbridge)
       (e.toIso.fst_branchEquiv_ne_of_bridge hp) hm' hg',
       ⟨{ toIso := e.toIso.contractBridge v hbridge hp
