@@ -93,6 +93,8 @@ lemma circleLocalPair.mapsTo_compl {K L : (Compacts X)ᵒᵖ} (h : K ⟶ L) :
 
 /-- The circle pairs $(M, M \setminus Z(K))$ for the compact subsets `K` of `X`, with the maps
 induced by the identity of `M`. -/
+-- Exposed so that the statements of `circleLocalPair_obj` and `circleLocalPair_map` typecheck,
+-- and so that other files can type the values as `CirclePair.of`, as `CirclePair.of` is exposed.
 @[expose]
 def circleLocalPair : (Compacts X)ᵒᵖ ⥤ CirclePair.{u} where
   obj K := CirclePair.of (TopCat.of M) (Z K.unop)ᶜ (hZ K.unop).mapsTo_smul_compl
