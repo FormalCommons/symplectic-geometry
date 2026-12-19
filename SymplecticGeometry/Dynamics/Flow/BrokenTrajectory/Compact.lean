@@ -9,7 +9,6 @@ public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Convergence
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
-import TauCeti.Data.Fin.Basic
 
 /-!
 # Limits of broken trajectories of a flow with a strict Lyapunov function are broken
@@ -18,9 +17,9 @@ Let `φ` be a flow of `ℝ` on a compact metrizable space `M` with finitely many
 `f : M → ℝ` a continuous strict Lyapunov function of `φ`, in the convention of
 `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Basic.lean`: `f` decreases strictly along the
 orbit of each point that `φ` moves. Record broken trajectories from `p` to `r` on countably many
-levels `c i` strictly between `f r` and `f p`, none of which is the value of `f` at a rest point
-(`Flow.brokenTrajectoryRecords`). This file shows that the set of these records is closed in
-`ι → M`, hence compact, and so are the spaces of broken trajectories `Flow.brokenTrajectorySpace`.
+levels `c i`, none of which is the value of `f` at a rest point (`Flow.brokenTrajectoryRecords`).
+This file shows that the set of these records is closed in `ι → M`, hence compact, and so are the
+spaces of broken trajectories `Flow.brokenTrajectorySpace`.
 
 The proof does not use that unbroken trajectories are dense among broken ones. First, a limit of
 records of *unbroken* trajectories is the record of a broken trajectory
@@ -52,9 +51,6 @@ from the density of the unbroken trajectories.
 
 In the namespace `Flow`:
 
-* `mem_brokenTrajectoryRecords_of_domRestrict`: records of broken trajectories from `p` to `q` on
-  the levels above `f q` and from `q` to `r` on the levels below `f q` glue to a record of a broken
-  trajectory from `p` to `r`.
 * `closure_trajectoryRecords_subset`: limits of records of trajectories are records of broken
   trajectories.
 * `isClosed_brokenTrajectoryRecords`, `isCompact_brokenTrajectoryRecords`: the records of broken
@@ -78,29 +74,6 @@ namespace Flow
 universe u
 
 variable {M : Type*} [TopologicalSpace M] {φ : Flow ℝ M} {f : M → ℝ} {ι : Type u}
-
-/-- **Gluing records of broken trajectories at a rest point.** Let no level of `c` be `f q`. If
-the restriction of `w` to the levels above `f q` records a broken trajectory from `p` to `q`, and
-its restriction to the levels below `f q` records a broken trajectory from `q` to `r`, then `w`
-records a broken trajectory from `p` to `r`, through the two chains put end to end. -/
-theorem mem_brokenTrajectoryRecords_of_domRestrict {p q r : M} {c : ι → ℝ} {w : ι → M}
-    (hq : ∀ i, c i ≠ f q)
-    (h₁ : (c ⁻¹' Ioi (f q)).domRestrict w ∈
-      φ.brokenTrajectoryRecords f p q ((c ⁻¹' Ioi (f q)).domRestrict c))
-    (h₂ : (c ⁻¹' Iio (f q)).domRestrict w ∈
-      φ.brokenTrajectoryRecords f q r ((c ⁻¹' Iio (f q)).domRestrict c)) :
-    w ∈ φ.brokenTrajectoryRecords f p r c := by
-  obtain ⟨k₁, x₁, z₁, hx0₁, hxk₁, hxc₁, hxne₁, hz₁, hrec₁⟩ := mem_brokenTrajectoryRecords.1 h₁
-  obtain ⟨k₂, x₂, z₂, hx0₂, hxk₂, hxc₂, hxne₂, hz₂, hrec₂⟩ := mem_brokenTrajectoryRecords.1 h₂
-  obtain ⟨h0, hxc, hxne, hz⟩ :=
-    chain_append (hxk₁.trans hx0₂.symm) hxc₁ hxne₁ hz₁ hxc₂ hxne₂ hz₂
-  refine mem_brokenTrajectoryRecords.2 ⟨k₁ + k₂, _, _, h0.trans hx0₁,
-    Fin.append_init_last.trans hxk₂, hxc, hxne, hz, fun i ↦ ?_⟩
-  rcases (hq i).lt_or_gt with h | h
-  · obtain ⟨hwc, j, t, ht⟩ := hrec₂ ⟨i, h⟩
-    exact ⟨hwc, Fin.natAdd k₁ j, t, by rwa [Fin.append_right]⟩
-  · obtain ⟨hwc, j, t, ht⟩ := hrec₁ ⟨i, h⟩
-    exact ⟨hwc, Fin.castAdd k₂ j, t, by rwa [Fin.append_left]⟩
 
 /-- **A broken trajectory is unbroken or splits at its first breaking point.** For `f` continuous
 and strictly decreasing along the orbit of each point that `φ` moves, and levels `c i` strictly
@@ -166,16 +139,22 @@ theorem closure_trajectoryRecords_subset {p r : M} {c : ι → ℝ} (hc : ∀ i,
 
 /-- **Limits of broken trajectories are broken.** Let `M` be compact and metrizable, `φ` have
 finitely many rest points, and `f` be continuous and strictly decreasing along the orbit of each
-point that `φ` moves. On countably many levels `c i` strictly between `f r` and `f p`, none of
-which is the value of `f` at a rest point, the records of broken trajectories from `p` to `r` form
-a closed set.
+point that `φ` moves. On countably many levels `c i`, none of which is the value of `f` at a rest
+point, the records of broken trajectories from `p` to `r` form a closed set.
 
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectoryRecords`
 proves this for the flow of an adapted Morse–Smale pseudo-gradient, as the closure of the unbroken
 trajectories; here neither condition is assumed. -/
-theorem isClosed_brokenTrajectoryRecords {p r : M} {c : ι → ℝ} (hc : ∀ i, c i ∈ Ioo (f r) (f p))
+theorem isClosed_brokenTrajectoryRecords {p r : M} {c : ι → ℝ}
     (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) :
     IsClosed (φ.brokenTrajectoryRecords f p r c) := by
+  -- If a level is not strictly between `f r` and `f p`, the set is empty.
+  by_cases hc : ∀ i, c i ∈ Ioo (f r) (f p)
+  swap
+  · obtain ⟨i, hi⟩ := not_forall.1 hc
+    rw [eq_empty_of_forall_notMem fun w hw ↦
+      hi (level_mem_Ioo_of_mem_brokenTrajectoryRecords hf hstrict hw i)]
+    exact isClosed_empty
   -- Induction on the number of rest points below `f p`, for all countable families of levels in
   -- the universe of `ι`.
   suffices H : ∀ (n : ℕ) (p : M), {y | (∀ t, φ t y = y) ∧ f y < f p}.ncard = n →
@@ -200,8 +179,6 @@ theorem isClosed_brokenTrajectoryRecords {p r : M} {c : ι → ℝ} (hc : ∀ i,
   rintro w ⟨h₁, h₂⟩
   -- The limit of the first pieces is a broken trajectory from `p` to `q`, and that of the second
   -- pieces one from `q` to `r`, by induction since fewer rest points lie below `f q`.
-  have hres (s : Set κ) : Continuous fun w : κ → M ↦ s.domRestrict w :=
-    continuous_pi fun _ ↦ continuous_apply _
   have hlt : {y | (∀ t, φ t y = y) ∧ f y < f q}.ncard <
       {y | (∀ t, φ t y = y) ∧ f y < f p}.ncard :=
     ncard_lt_ncard ⟨fun y hy ↦ ⟨hy.1, hy.2.trans hqp⟩,
@@ -209,17 +186,17 @@ theorem isClosed_brokenTrajectoryRecords {p r : M} {c : ι → ℝ} (hc : ∀ i,
   refine mem_brokenTrajectoryRecords_of_domRestrict (fun i ↦ hcrest i q hqc)
     (closure_trajectoryRecords_subset hf hstrict hfin (c := (c ⁻¹' Ioi (f q)).domRestrict c)
       (fun i ↦ ⟨i.property, (hc i).2⟩)
-      (fun i ↦ hcrest i.val) ((hres _).closure_preimage_subset _ h₁)) ?_
+      (fun i ↦ hcrest i.val) ((Pi.continuous_domRestrict _).closure_preimage_subset _ h₁)) ?_
   exact (ih _ hlt q rfl ((c ⁻¹' Iio (f q)).domRestrict c) (fun i ↦ ⟨(hc i).1, i.property⟩)
     fun i ↦ hcrest i.val).closure_subset
-      ((hres _).closure_preimage_subset _ h₂)
+      ((Pi.continuous_domRestrict _).closure_preimage_subset _ h₂)
 
 /-- **The records of broken trajectories form a compact set**, under the hypotheses of
 `Flow.isClosed_brokenTrajectoryRecords`. -/
 theorem isCompact_brokenTrajectoryRecords {p r : M} {c : ι → ℝ}
-    (hc : ∀ i, c i ∈ Ioo (f r) (f p)) (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) :
+    (hcrest : ∀ i y, (∀ t, φ t y = y) → c i ≠ f y) :
     IsCompact (φ.brokenTrajectoryRecords f p r c) :=
-  (isClosed_brokenTrajectoryRecords hf hstrict hfin hc hcrest).isCompact
+  (isClosed_brokenTrajectoryRecords hf hstrict hfin hcrest).isCompact
 
 /-- **The spaces of broken trajectories are closed** in the space of all records on their levels,
 for a flow on a compact metrizable space with finitely many rest points, a continuous function
@@ -235,8 +212,7 @@ theorem isClosed_brokenTrajectorySpace {c : ι → ℝ}
       φ.brokenTrajectoryRecords f x y ((c ⁻¹' Ioo (f y) (f x)).domRestrict c) :=
     Set.ext fun _ ↦ by rw [mem_brokenTrajectorySpace, and_iff_right hxy]
   rw [h]
-  exact isClosed_brokenTrajectoryRecords hf hstrict hfin (fun i ↦ i.property)
-    fun i ↦ hcrest i.val
+  exact isClosed_brokenTrajectoryRecords hf hstrict hfin fun i ↦ hcrest i.val
 
 /-- **The spaces of broken trajectories are compact**, under the hypotheses of
 `Flow.isClosed_brokenTrajectorySpace`. -/

@@ -18,12 +18,12 @@ function with finitely many critical points (for instance a Morse function,
 `TauCeti.IsMorse.finite_criticalPoints`). On countably many levels, none of which is a critical
 value of `f`, limits of broken trajectories of the negative gradient flow
 `SymplecticGeometry.negGradientFlow g hf` are broken: the records of broken trajectories
-(`Flow.brokenTrajectoryRecords`) on levels between the values at the ends form a closed, hence
-compact, subset of the space of all records, and the spaces of broken trajectories
-(`Flow.brokenTrajectorySpace`) are compact. This is the case of the negative gradient flow of
+(`Flow.brokenTrajectoryRecords`) form a closed, hence compact, subset of the space of all records,
+and the spaces of broken trajectories (`Flow.brokenTrajectorySpace`) are compact.
+This is the case of the negative gradient flow of
 `SymplecticGeometry/Dynamics/Flow/BrokenTrajectory/Compact.lean`, which holds for any flow on a
-compact metrizable space with a continuous strict Lyapunov function and finitely many rest
-points; `M` is metrizable by `Manifold.metrizableSpace`.
+compact metrizable space with a continuous strict Lyapunov function and finitely many rest points;
+`M` is metrizable by `Manifold.metrizableSpace`.
 
 No Morse–Smale condition and no condition on the metric near the critical points is assumed.
 The statements are those of Tau Ceti's
@@ -68,30 +68,29 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **Limits of broken trajectories of the negative gradient flow are broken.** Let `f` have
 finitely many critical points (for instance, a Morse function on the compact manifold `M`), and
-`g` be any metric. On countably many levels `c i` strictly between `f r` and `f p`, none of which
-is a critical value of `f`, the records of broken trajectories of the negative gradient flow from
-`p` to `r` form a closed set.
+`g` be any metric. On countably many levels `c i`, none of which is a critical value of `f`, the
+records of broken trajectories of the negative gradient flow from `p` to `r` form a closed set.
 
 Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.isClosed_morseBrokenTrajectoryRecords`
 proves this for an adapted Morse–Smale pseudo-gradient of a Morse function; here neither
 adaptedness nor the Morse–Smale condition is assumed. -/
 theorem isClosed_brokenTrajectoryRecords_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hfin : (criticalPoints 𝓘(ℝ, E) f).Finite) {p r : M} {c : ι → ℝ}
-    (hc : ∀ i, c i ∈ Ioo (f r) (f p)) (hcrit : ∀ i, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c i ≠ f y) :
+    (hcrit : ∀ i, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c i ≠ f y) :
     IsClosed ((negGradientFlow g hf).brokenTrajectoryRecords f p r c) :=
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.isClosed_brokenTrajectoryRecords (hf.continuous (n := 2))
     (fun _ ↦ strictAnti_negGradientFlow g hf)
-    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1) hc
+    (hfin.subset fun _ ↦ (forall_negGradientFlow_eq_self_iff g hf).1)
     fun i y hy ↦ hcrit i y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)
 
 /-- **The records of broken trajectories of the negative gradient flow form a compact set**, under
 the hypotheses of `SymplecticGeometry.isClosed_brokenTrajectoryRecords_negGradientFlow`. -/
 theorem isCompact_brokenTrajectoryRecords_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     (hfin : (criticalPoints 𝓘(ℝ, E) f).Finite) {p r : M} {c : ι → ℝ}
-    (hc : ∀ i, c i ∈ Ioo (f r) (f p)) (hcrit : ∀ i, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c i ≠ f y) :
+    (hcrit : ∀ i, ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, c i ≠ f y) :
     IsCompact ((negGradientFlow g hf).brokenTrajectoryRecords f p r c) :=
-  (isClosed_brokenTrajectoryRecords_negGradientFlow g hf hfin hc hcrit).isCompact
+  (isClosed_brokenTrajectoryRecords_negGradientFlow g hf hfin hcrit).isCompact
 
 variable (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hfin : (criticalPoints 𝓘(ℝ, E) f).Finite)
   {c : ι → ℝ} (hc : ∀ i (x : criticalPoints 𝓘(ℝ, E) f), c i ≠ f x)

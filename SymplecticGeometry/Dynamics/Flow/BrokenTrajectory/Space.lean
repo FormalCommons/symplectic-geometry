@@ -60,6 +60,9 @@ In the namespace `Flow`:
 
 * `chain_concatLevelRecords`, `concatLevelRecords_mem_brokenTrajectoryRecords`: the
   concatenation of records of broken trajectories records the glued broken trajectory.
+* `mem_brokenTrajectoryRecords_of_domRestrict`: gluing at a rest point `q`, for a record whose
+  restrictions to the levels above and below `f q` are records of broken trajectories that meet
+  at `q`.
 * `brokenTrajectorySpace`, `brokenTrajectorySpaceBoundary`: the space of broken trajectories and
   its boundary.
 * `mem_brokenTrajectorySpaceBoundary_of_notMem_trajectoryRecords`: records that are not unbroken
@@ -210,6 +213,29 @@ theorem concatLevelRecords_mem_brokenTrajectoryRecords
   obtain ⟨k₂, x₂, z₂, hx0₂, hxk₂, hxc₂, hxne₂, hz₂, hrec₂⟩ := mem_brokenTrajectoryRecords.1 hw₂
   exact mem_brokenTrajectoryRecords.2 ⟨k₁ + k₂, (Fin.append (Fin.init x₁) x₂ :), _,
     chain_concatLevelRecords hq hx0₁ hxk₁ hxc₁ hxne₁ hz₁ hrec₁ hx0₂ hxk₂ hxc₂ hxne₂ hz₂ hrec₂⟩
+
+include hq in
+/-- **Gluing records of broken trajectories at a rest point.** Let no level of `c` be `f q`. If
+the restriction of `w` to the levels above `f q` records a broken trajectory from `p` to `q`, and
+its restriction to the levels below `f q` records a broken trajectory from `q` to `r`, then `w`
+records a broken trajectory from `p` to `r`, through the two chains put end to end. -/
+theorem mem_brokenTrajectoryRecords_of_domRestrict {w : ι → M}
+    (h₁ : (c ⁻¹' Ioi (f q)).domRestrict w ∈
+      φ.brokenTrajectoryRecords f p q ((c ⁻¹' Ioi (f q)).domRestrict c))
+    (h₂ : (c ⁻¹' Iio (f q)).domRestrict w ∈
+      φ.brokenTrajectoryRecords f q r ((c ⁻¹' Iio (f q)).domRestrict c)) :
+    w ∈ φ.brokenTrajectoryRecords f p r c := by
+  obtain ⟨k₁, x₁, z₁, hx0₁, hxk₁, hxc₁, hxne₁, hz₁, hrec₁⟩ := mem_brokenTrajectoryRecords.1 h₁
+  obtain ⟨k₂, x₂, z₂, hx0₂, hxk₂, hxc₂, hxne₂, hz₂, hrec₂⟩ := mem_brokenTrajectoryRecords.1 h₂
+  obtain ⟨h0, hxc, hxne, hz⟩ :=
+    chain_append (hxk₁.trans hx0₂.symm) hxc₁ hxne₁ hz₁ hxc₂ hxne₂ hz₂
+  refine mem_brokenTrajectoryRecords.2 ⟨k₁ + k₂, _, _, h0.trans hx0₁,
+    Fin.append_init_last.trans hxk₂, hxc, hxne, hz, fun i ↦ ?_⟩
+  rcases (hq i).lt_or_gt with h | h
+  · obtain ⟨hwc, j, t, ht⟩ := hrec₂ ⟨i, h⟩
+    exact ⟨hwc, Fin.natAdd k₁ j, t, by rwa [Fin.append_right]⟩
+  · obtain ⟨hwc, j, t, ht⟩ := hrec₁ ⟨i, h⟩
+    exact ⟨hwc, Fin.castAdd k₂ j, t, by rwa [Fin.append_left]⟩
 
 end Concat
 
