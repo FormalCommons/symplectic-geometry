@@ -33,7 +33,9 @@ what the cases share on top of these:
   remaining flag point (`TauCeti.NodalGluing.coe_fst_flagPoint_deleteComponent`), and contracting
   a bridge keeps the marks of every other component
   (`TauCeti.NodalGluing.Marking.setOf_fst_point_contractBridge_eq`,
-  `TauCeti.NodalGluing.AuxiliaryMarkedCurve.subsingleton_contractBridge_of_subsingleton`).
+  `TauCeti.NodalGluing.AuxiliaryMarkedCurve.subsingleton_contractBridge_of_subsingleton`), and
+  contracting a tail keeps the marks of every component that it is not attached to
+  (`TauCeti.NodalGluing.Marking.fst_point_contractTail_eq_iff`).
 
 ## References
 
@@ -82,6 +84,19 @@ theorem Marking.setOf_fst_point_contractBridge_eq {L : Type*} {m : Marking d L}
         hv.point_fst_ne).point l).1 = ⟨v₁, hne⟩} = {l | (m.point l).1 = v₁} := by
   ext l
   simp [Marking.point_contractBridge, Subtype.ext_iff]
+
+/-- **Contracting a tail does not move marks onto or off a far component.** On a component `w`
+that is neither the tail `v` nor the component that the tail is attached to, a mark lies on `w`
+after the contraction exactly when it does before. -/
+theorem Marking.fst_point_contractTail_eq_iff {L : Type*} {m : Marking d L} {v : ι}
+    (hv : m.IsContractibleTail v) {w : ι} (hw : w ≠ v)
+    (hatt : (flagPoint d (hv.flag.1, !hv.flag.2)).1 ≠ w) (l : L) :
+    ((m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks).point l).1 = ⟨w, hw⟩ ↔
+      (m.point l).1 = w := by
+  by_cases hl : (m.point l).1 = v
+  · rw [Marking.point_contractTail_of_fst_eq _ m _ hl, fst_attachPoint, hl, Subtype.mk.injEq]
+    exact iff_of_false hatt hw.symm
+  · rw [Marking.point_contractTail_of_fst_ne _ m _ hl, Subtype.mk.injEq]
 
 end TailBridge
 

@@ -36,7 +36,8 @@ hypotheses, so that any chart with them can be used.
   of `P` near `0`. This holds for any flow fixing `c` in place of the negative gradient flow. The
   orbit of the image of `z` is that of `q.symm z` shifted in time by `t`; the piece of orbit
   between times `0` and `t` stays close to the fixed point `c` for `z` close to `0`, by
-  compactness of the interval of times.
+  compactness of the interval of times, and the same argument over a compact set of times gives
+  this uniformly in the time.
 * When `q` is a chart of the maximal `C²` atlas, the derivatives at a point `z` of the target of
   `q` of the time-`u` maps solve the variational equation at every time `s` at which `φ s` keeps
   `q.symm z` in the source of `q`: their derivative in `u` at `s` is the derivative of the
@@ -51,8 +52,10 @@ hypotheses, so that any chart with them can be used.
   the maximal `C^n` atlas are `C^n`.
 * `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: their derivative at the image
   of a critical point is `exp (t • A)`.
-* `Flow.eventually_comp_comp_symm_mem_range_and_eq_zero`: in a chart such as the box chart, the
-  time maps of a flow fixing `c` keep the range and the kernel of `P` near `0`.
+* `Flow.eventually_forall_comp_comp_symm_mem_range_and_eq_zero`: in a chart such as the box chart,
+  the time maps of a flow fixing `c` keep the range and the kernel of `P` near `0`, uniformly over
+  a compact set of times.
+* `Flow.eventually_comp_comp_symm_mem_range_and_eq_zero`: the same for one time.
 * `SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`: the same
   for the negative gradient flow.
 * `SymplecticGeometry.hasDerivAt_fderiv_comp_negGradientFlow_comp_symm`: the variational equation
@@ -70,6 +73,66 @@ section Flow
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
 
+/-- **The time maps of a flow keep both factors of a box chart, uniformly over a compact set of
+times.** Let `φ` be a flow on `M` fixing `c`, `q` a partial homeomorphism with `c` in its source
+and `q c = 0`, and let `0 < ρ` and `0 < r` be such that for every `z` with `‖z‖ ≤ ρ`, the forward
+orbit of `q.symm z` stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of
+`P`, and its backward orbit stays there exactly when `P z = 0`. Then for every compact set `K` of
+times, the points near `0` of the range of `P` are mapped into the range of `P`, and those of the
+kernel of `P` into the kernel of `P`, by the time-`t` map of `φ` read through `q`, for every
+`t ∈ K` at once. -/
+theorem _root_.Flow.eventually_forall_comp_comp_symm_mem_range_and_eq_zero (φ : Flow ℝ M)
+    {c : M} (hφc : ∀ s, φ s c = c) {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source)
+    (hqc : q c = 0) {P : E →L[ℝ] E} {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → φ t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ P z = 0))
+    {K : Set ℝ} (hK : IsCompact K) :
+    (∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ range P → (q ∘ φ t ∘ q.symm) z ∈ range P) ∧
+      ∀ᶠ z in 𝓝 0, ∀ t ∈ K, P z = 0 → P ((q ∘ φ t ∘ q.symm) z) = 0 := by
+  set S := q.symm '' closedBall 0 r
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
+  have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
+  have hqs : ContinuousAt q.symm 0 := q.continuousAt_symm (hqc ▸ q.map_source hcq)
+  have hS : S ∈ 𝓝 c := by
+    filter_upwards [q.open_source.mem_nhds hcq,
+      (q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds (0 : E) hr)]
+      with y hy hy'
+    exact ⟨q y, hy', q.left_inv hy⟩
+  -- The times between `0` and a time of `K` lie in `[-R, R]`.
+  have hKR {t : ℝ} (ht : t ∈ K) : uIcc 0 t ⊆ Icc (-R) R := by
+    have := abs_le.1 (Real.norm_eq_abs t ▸ mem_closedBall_zero_iff.1 (hR ht))
+    exact uIcc_subset_Icc ⟨by linarith, by linarith⟩ this
+  -- Over `[-R, R]`, the orbits of the points near `c` stay in `S`.
+  have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ Icc (-R) R, φ u (q.symm z) ∈ S :=
+    hqs.eventually <| φ.eventually_forall_apply_mem_of_isCompact isCompact_Icc fun u _ ↦ by
+      rwa [hcs, hφc]
+  -- Over `K`, they stay in the source of `q`, and `q` maps them into the ball of radius `ρ`.
+  have hsrc : ∀ᶠ z in 𝓝 (0 : E), ∀ t ∈ K,
+      φ t (q.symm z) ∈ q.source ∩ q ⁻¹' closedBall 0 ρ :=
+    hqs.eventually <| φ.eventually_forall_apply_mem_of_isCompact hK fun t _ ↦ by
+      rw [hcs, hφc]
+      exact inter_mem (q.open_source.mem_nhds hcq)
+        ((q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds 0 hρ))
+  have hz : ∀ᶠ z in 𝓝 (0 : E), z ∈ closedBall 0 ρ := closedBall_mem_nhds 0 hρ
+  -- The orbit of the image of `z` is the orbit of `q.symm z` shifted by `t`.
+  have hshift {z : E} {t : ℝ} (hzs : φ t (q.symm z) ∈ q.source) (s : ℝ) :
+      φ s (q.symm (q (φ t (q.symm z)))) = φ (s + t) (q.symm z) := by
+    rw [q.left_inv hzs, Flow.map_add]
+  constructor
+  · filter_upwards [htube, hsrc, hz] with z hzt hzs hzρ t ht hzP
+    refine (hPq _ (hzs t ht).2).1.1 fun s hs ↦ ?_
+    rw [hshift (hzs t ht).1]
+    rcases le_total 0 (s + t) with h | h
+    · exact (hPq z hzρ).1.2 hzP _ h
+    · exact hzt _ (hKR ht (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩)))
+  · filter_upwards [htube, hsrc, hz] with z hzt hzs hzρ t ht hzP
+    refine (hPq _ (hzs t ht).2).2.1 fun s hs ↦ ?_
+    rw [hshift (hzs t ht).1]
+    rcases le_total (s + t) 0 with h | h
+    · exact (hPq z hzρ).2.2 hzP _ h
+    · exact hzt _ (hKR ht (mem_uIcc.2 (Or.inl ⟨h, by linarith⟩)))
+
 /-- **The time maps of a flow keep both factors of a box chart.** Let `φ` be a flow on `M` fixing
 `c`, `q` a partial homeomorphism with `c` in its source and `q c = 0`, and let `0 < ρ` and
 `0 < r` be such that for every `z` with `‖z‖ ≤ ρ`, the forward orbit of `q.symm z` stays in
@@ -86,43 +149,9 @@ theorem _root_.Flow.eventually_comp_comp_symm_mem_range_and_eq_zero (φ : Flow �
     (t : ℝ) :
     (∀ᶠ z in 𝓝 0, z ∈ range P → (q ∘ φ t ∘ q.symm) z ∈ range P) ∧
       ∀ᶠ z in 𝓝 0, P z = 0 → P ((q ∘ φ t ∘ q.symm) z) = 0 := by
-  set S := q.symm '' closedBall 0 r
-  have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
-  have hqs : ContinuousAt q.symm 0 := q.continuousAt_symm (hqc ▸ q.map_source hcq)
-  have hS : S ∈ 𝓝 c := by
-    filter_upwards [q.open_source.mem_nhds hcq,
-      (q.continuousAt hcq).preimage_mem_nhds (by rw [hqc]; exact closedBall_mem_nhds (0 : E) hr)]
-      with y hy hy'
-    exact ⟨q y, hy', q.left_inv hy⟩
-  -- Between times `0` and `t`, the orbits of the points near `c` stay in `S`.
-  have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ uIcc 0 t, φ u (q.symm z) ∈ S :=
-    hqs.eventually <| φ.eventually_forall_apply_mem_of_isCompact isCompact_uIcc fun u _ ↦ by
-      rwa [hcs, hφc]
-  have hφt : ContinuousAt (φ t ∘ q.symm) 0 :=
-    (φ.continuous continuous_const continuous_id).continuousAt.comp hqs
-  have hsrc : ∀ᶠ z in 𝓝 (0 : E), φ t (q.symm z) ∈ q.source :=
-    hφt.eventually_mem (q.open_source.mem_nhds (by rwa [comp_apply, hcs, hφc]))
-  have hball : ∀ᶠ z in 𝓝 (0 : E), (q ∘ φ t ∘ q.symm) z ∈ closedBall 0 ρ :=
-    ((q.continuousAt (by rwa [comp_apply, hcs, hφc])).comp hφt).eventually_mem
-      (by rw [comp_apply, comp_apply, hcs, hφc, hqc]; exact closedBall_mem_nhds 0 hρ)
-  have hz : ∀ᶠ z in 𝓝 (0 : E), z ∈ closedBall 0 ρ := closedBall_mem_nhds 0 hρ
-  -- The orbit of the image of `z` is the orbit of `q.symm z` shifted by `t`.
-  have hshift {z : E} (hzs : φ t (q.symm z) ∈ q.source) (s : ℝ) :
-      φ s (q.symm ((q ∘ φ t ∘ q.symm) z)) = φ (s + t) (q.symm z) := by
-    rw [comp_apply, comp_apply, q.left_inv hzs, Flow.map_add]
-  constructor
-  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
-    refine (hPq _ hzb).1.1 fun s hs ↦ ?_
-    rw [hshift hzs]
-    rcases le_total 0 (s + t) with h | h
-    · exact (hPq z hzρ).1.2 hzP _ h
-    · exact hzt _ (mem_uIcc.2 (Or.inr ⟨by linarith, h⟩))
-  · filter_upwards [htube, hsrc, hball, hz] with z hzt hzs hzb hzρ hzP
-    refine (hPq _ hzb).2.1 fun s hs ↦ ?_
-    rw [hshift hzs]
-    rcases le_total (s + t) 0 with h | h
-    · exact (hPq z hzρ).2.2 hzP _ h
-    · exact hzt _ (mem_uIcc.2 (Or.inl ⟨h, by linarith⟩))
+  obtain ⟨h₁, h₂⟩ := φ.eventually_forall_comp_comp_symm_mem_range_and_eq_zero hφc hcq hqc hρ hr
+    hPq isCompact_singleton (K := {t})
+  exact ⟨h₁.mono fun z hz ↦ hz t rfl, h₂.mono fun z hz ↦ hz t rfl⟩
 
 end Flow
 

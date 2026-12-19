@@ -96,6 +96,15 @@ theorem orderedProdLex_mono {K' : PreAbstractSimplicialComplex α}
     K.orderedProdLex L ≤ K'.orderedProdLex L' := fun _ hσ =>
   mem_orderedProdLex_iff.mpr (orderedProd_mono hK hL (mem_orderedProdLex_iff.mp hσ))
 
+/-- For a face `σ` of some staircase product `K'.orderedProdLex L'`, membership of `σ` in
+`K.orderedProdLex L` depends only on its two projections: the chain condition holds already. -/
+theorem mem_orderedProdLex_iff_of_mem {K' : PreAbstractSimplicialComplex α}
+    {L' : PreAbstractSimplicialComplex β} {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K'.orderedProdLex L') :
+    σ ∈ K.orderedProdLex L ↔
+      (σ.image ofLex).image Prod.fst ∈ K ∧ (σ.image ofLex).image Prod.snd ∈ L := by
+  rw [mem_orderedProdLex_iff, mem_orderedProd_iff] at hσ ⊢
+  exact ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, hσ.2.2⟩⟩
+
 /-- Swapping the coordinates carries the faces of `K.orderedProd L` exactly to those of
 `L.orderedProd K`. -/
 theorem image_swap_mem_orderedProd_iff {σ : Finset (α × β)} :
@@ -110,9 +119,8 @@ theorem map_orderedProd_swap : (K.orderedProd L).map Prod.swap = L.orderedProd K
   refine SetLike.ext fun τ => ⟨?_, fun hτ => mem_map_iff.mpr ⟨τ.image Prod.swap, ?_, ?_⟩⟩
   · rintro ⟨σ, hσ, rfl⟩
     exact image_swap_mem_orderedProd_iff.mpr hσ
-  · rwa [← image_swap_mem_orderedProd_iff, Finset.image_image, Prod.swap_swap_eq,
-      Finset.image_id]
-  · rw [Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
+  · rwa [← image_swap_mem_orderedProd_iff, Prod.swap_leftInverse.finset_image_image]
+  · exact Prod.swap_leftInverse.finset_image_image τ
 
 end PreAbstractSimplicialComplex
 

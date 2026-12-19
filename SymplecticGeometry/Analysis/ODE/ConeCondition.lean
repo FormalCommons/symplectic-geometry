@@ -127,10 +127,9 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
   refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, fun γ a b hγ hR h0 ↦ ?_⟩
   -- Item 1: the derivative of `B (γ s) (γ s)` is `2 * B (γ s) (V (γ s)) > 0`.
   have hmono : StrictMonoOn (fun s ↦ B (γ s) (γ s)) (Icc a b) := by
+    have hBs (u v : E) : B u v = B v u := by rw [hB, hB, hB₁, hB₂]
     refine .of_forall_hasDerivAt_pos (convex_Icc a b) fun s hs ↦ ⟨2 * B (γ s) (V (γ s)), ?_,
-      by simpa using (hasDerivAt_neg_apply_self_comp (B := -B)
-        (fun u v ↦ by rw [neg_apply, neg_apply, neg_apply, neg_apply, hB, hB, hB₁, hB₂]) 1
-        (hγ s hs))⟩
+      by simpa using hasDerivAt_apply_self_comp hBs 1 (hγ s hs)⟩
     have h := h₁ (γ s) ((hR s hs).trans_le (min_le_left _ _)) (by simp)
     simp only [one_apply_eq_self] at h
     nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos (norm_pos_iff.2 (h0 s hs)) 2)]
@@ -143,10 +142,7 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
     rw [hB, hB] at h
     exact norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le hc ((hB₂c _).trans (by linarith))
   refine .of_forall_hasDerivAt_neg (convex_Icc a b) fun s hs ↦
-    ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, by
-    convert (hasDerivAt_neg_apply_self_comp hB₁ P (hγ s hs)).neg using 1
-    · ext; simp
-    · ring⟩
+    ⟨2 * B₁ (P (γ s)) (P (V (γ s))), ?_, hasDerivAt_apply_self_comp hB₁ P (hγ s hs)⟩
   have h := h₂ (γ s) ((hR s hs).trans_le (min_le_right _ _)) (hcone s hs)
   rw [hB] at h
   simp only [sub_apply, one_apply_eq_self, IsIdempotentElem.apply_apply hP, sub_self, map_zero,
