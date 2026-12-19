@@ -42,7 +42,9 @@ come from the faces of `σ` omitting an interior vertex.
 * `Stratum t`: a stratum of a triple `t`, given by vertices `j` of `t.σ` that contain the
   first and last one, cut points `a` among them and generators `p` at the cut points.
   `Stratum.factors` is the list of triples it is made of, `Stratum.codim` its codimension, and
-  `Stratum.top` the stratum with all vertices and the single factor `t`.
+  `Stratum.top` the stratum with all vertices and the single factor `t`, the only one of
+  codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
+  vertices and its cut points with their generators, as subsets of those of `t`.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -815,6 +817,99 @@ lemma factor_top (i : Fin (top t).m) : (top t).factor i = t := by
 @[simp]
 lemma factors_top : (top t).factors = [t] := by
   simp [factors_def, List.ofFn_succ, factor_top]
+
+
+/-! ### Vertices and cut pairs of a stratum -/
+
+/-- The vertices of `t.σ` that a stratum keeps: the range of `s.j`. -/
+def vertices : Set (Fin (t.n + 1)) := Set.range s.j
+
+lemma vertices_def : s.vertices = Set.range s.j := (rfl)
+
+@[simp]
+lemma mem_vertices {v : Fin (t.n + 1)} : v ∈ s.vertices ↔ ∃ k, s.j k = v := Iff.rfl
+
+lemma zero_mem_vertices : 0 ∈ s.vertices := ⟨0, s.j_zero⟩
+
+lemma last_mem_vertices : Fin.last t.n ∈ s.vertices := ⟨Fin.last s.ℓ, s.j_last⟩
+
+@[simp]
+lemma vertices_top : (top t).vertices = Set.univ :=
+  Set.eq_univ_of_forall fun v ↦ ⟨v, rfl⟩
+
+/-- The cut pairs of a stratum: each cut point `s.j (s.a i)`, as a vertex of `t.σ`, together with
+the generator `s.p i` over it. -/
+def cuts : Set (Σ v : Fin (t.n + 1), P.P (vertex t.σ v)) :=
+  Set.range fun i ↦ ⟨s.j (s.a i), s.p i⟩
+
+lemma cuts_def : s.cuts = Set.range fun i ↦ ⟨s.j (s.a i), s.p i⟩ := (rfl)
+
+@[simp]
+lemma mem_cuts {x : Σ v : Fin (t.n + 1), P.P (vertex t.σ v)} :
+    x ∈ s.cuts ↔ ∃ i, (⟨s.j (s.a i), s.p i⟩ : Σ v, P.P (vertex t.σ v)) = x := Iff.rfl
+
+/-- The first cut pair of a stratum is the first vertex with the generator `t.p`. -/
+lemma sigma_mk_zero :
+    (⟨s.j (s.a 0), s.p 0⟩ : Σ v, P.P (vertex t.σ v)) = ⟨0, t.p⟩ :=
+  Sigma.ext ((congrArg s.j s.a_zero).trans s.j_zero) s.p_zero
+
+/-- The last cut pair of a stratum is the last vertex with the generator `t.q`. -/
+lemma sigma_mk_last :
+    (⟨s.j (s.a (Fin.last s.m)), s.p (Fin.last s.m)⟩ : Σ v, P.P (vertex t.σ v)) =
+      ⟨Fin.last t.n, t.q⟩ :=
+  Sigma.ext ((congrArg s.j s.a_last).trans s.j_last) s.p_last
+
+lemma zero_mem_cuts : (⟨0, t.p⟩ : Σ v, P.P (vertex t.σ v)) ∈ s.cuts := ⟨0, s.sigma_mk_zero⟩
+
+lemma last_mem_cuts : (⟨Fin.last t.n, t.q⟩ : Σ v, P.P (vertex t.σ v)) ∈ s.cuts :=
+  ⟨Fin.last s.m, s.sigma_mk_last⟩
+
+/-- The cut pairs of the top stratum are the first vertex with `t.p` and the last vertex with
+`t.q`. -/
+lemma cuts_top : (top t).cuts = {⟨0, t.p⟩, ⟨Fin.last t.n, t.q⟩} := by
+  refine Set.Subset.antisymm ?_ (Set.insert_subset_iff.2
+    ⟨(top t).zero_mem_cuts, Set.singleton_subset_iff.2 (top t).last_mem_cuts⟩)
+  rintro _ ⟨i, rfl⟩
+  obtain rfl | rfl : i = 0 ∨ i = Fin.last (top t).m := by
+    rcases i with ⟨_ | _ | k, hk⟩
+    · exact .inl rfl
+    · exact .inr rfl
+    · simp at hk
+  · exact .inl (top t).sigma_mk_zero
+  · exact .inr (top t).sigma_mk_last
+
+/-! ### Strata of codimension zero -/
+
+/-- A stratum with a single factor that keeps every vertex of `t.σ` is the top stratum. -/
+lemma eq_top_of_m_eq_one_of_ℓ_eq (hm : s.m = 1) (hℓ : s.ℓ = t.n) : s = top t := by
+  obtain ⟨ℓ, j, j_zero, j_last, m, one_le_m, a, a_zero, a_last, p, p_zero, p_last, lt⟩ := s
+  dsimp only at hm hℓ
+  subst hm hℓ
+  obtain rfl : j = RelEmbedding.refl _ := by
+    ext k
+    exact congrArg Fin.val (congrFun j.strictMono.eq_id k)
+  obtain rfl : a = (top t).a := by
+    ext i
+    rcases i with ⟨_ | _ | k, hk⟩
+    · exact congrArg Fin.val (a_zero.trans (top t).a_zero.symm)
+    · exact congrArg Fin.val (a_last.trans (top t).a_last.symm)
+    · omega
+  obtain rfl : p = (top t).p := by
+    funext i
+    rcases i with ⟨_ | _ | k, hk⟩
+    · exact eq_of_heq (p_zero.trans (top t).p_zero.symm)
+    · exact eq_of_heq (p_last.trans (top t).p_last.symm)
+    · omega
+  -- every field is now that of `top t`, by its definition
+  rfl
+
+/-- A stratum has codimension zero exactly when it is the top stratum. -/
+lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
+  refine ⟨fun h ↦ ?_, fun h ↦ h ▸ codim_top⟩
+  have := s.one_le_m
+  have := s.ℓ_le
+  rw [codim_def] at h
+  exact s.eq_top_of_m_eq_one_of_ℓ_eq (by omega) (by omega)
 
 end Stratum
 
