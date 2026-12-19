@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
 public import SymplecticGeometry.Order.Interval.Basic
 
 /-!
@@ -32,12 +33,16 @@ The map is stated for a monotone map with the order-reflecting hypothesis rather
 ## Main definitions
 
 * `TauCeti.IntervalDiagram.flagEmbedding`: an order embedding, as a map of linear extensions; it
-  carries flags to flags (`TauCeti.IntervalDiagram.IsFlag.map`) and spanned intervals to their
-  images (`TauCeti.IntervalDiagram.flagInterval_map_flagEmbedding`).
+  carries flags to flags, and only flags (`TauCeti.IntervalDiagram.IsFlag.map`,
+  `TauCeti.IntervalDiagram.isFlag_map_flagEmbedding_iff`), and spanned intervals to their images
+  (`TauCeti.IntervalDiagram.flagInterval_map_flagEmbedding`).
 * `TauCeti.IntervalDiagram.hocolimReindex`: the map of homotopy colimits along an order embedding,
   with its value on a summand, `TauCeti.IntervalDiagram.hocolimι_hocolimReindex_f`, on the
-  inclusion of a vertex, `TauCeti.IntervalDiagram.vertexHocolimι_hocolimReindex`, and its
-  naturality, `TauCeti.IntervalDiagram.hocolimReindex_naturality`.
+  inclusion of a vertex, `TauCeti.IntervalDiagram.vertexHocolimι_hocolimReindex`, its
+  naturality, `TauCeti.IntervalDiagram.hocolimReindex_naturality`. After
+  `TauCeti.IntervalDiagram.hocolimFlagSum` on an interval `I`, it is `hocolimFlagSum` on the image
+  of `I`, of the function pushed forward along the map of flags
+  (`TauCeti.IntervalDiagram.hocolimFlagSum_hocolimReindex_f`).
 * `TauCeti.IntervalDiagram.hocolimReindexIso`: the isomorphism of homotopy colimits along an order
   isomorphism, with its inverse on a summand,
   `TauCeti.IntervalDiagram.hocolimι_hocolimReindexIso_inv_f`.
@@ -115,6 +120,14 @@ strict order. -/
 lemma IsFlag.flagEmbedding_lt_iff (hs : IsFlag s) {a b : LinearExtension S} (ha : a ∈ s)
     (hb : b ∈ s) : flagEmbedding f hf a < flagEmbedding f hf b ↔ a < b :=
   lt_iff_lt_of_le_iff_le' (hs.flagEmbedding_le_iff hb ha) (hs.flagEmbedding_le_iff ha hb)
+
+/-- A finite set of the linear extension of `S` is a flag if and only if its image under an order
+embedding is a flag. -/
+lemma isFlag_map_flagEmbedding_iff : IsFlag (s.map (flagEmbedding f hf)) ↔ IsFlag s := by
+  refine ⟨fun hs ↦ ⟨map_nonempty.1 hs.nonempty, fun a ha b hb ↦ ?_⟩, fun hs ↦ hs.map f hf⟩
+  have := hs.total _ (mem_map_of_mem _ ha) _ (mem_map_of_mem _ hb)
+  simp only [ofLinearExtension_flagEmbedding] at this
+  exact this.imp (fun h ↦ hf h) fun h ↦ hf h
 
 /-- The least vertex of the image of a flag is the image of its least vertex. -/
 lemma IsFlag.min'_map (hs : IsFlag s) (h : (s.map (flagEmbedding f hf)).Nonempty) :
@@ -244,6 +257,37 @@ lemma hocolimReindex_naturality {A A' : IntervalDiagram S' (CochainComplex D ℤ
     Functor.whiskerLeft_app, ← HomologicalComplex.comp_f_assoc,
     ← HomologicalComplex.comp_f_assoc, α.naturality]
   simp only [Functor.op_obj, Monotone.functor_obj]
+
+/-- The reindexing of the homotopy colimit along an order embedding `f`, after `hocolimFlagSum` of
+the pulled back diagram on an interval `I` of `S`, is `hocolimFlagSum` of `A` on the image interval
+`I.map f`, applied to the pushforward `Finsupp.mapDomain` of the function along the map
+`s ↦ s.map (flagEmbedding f hf)` of finite sets of linear extensions. -/
+@[reassoc]
+lemma hocolimFlagSum_hocolimReindex_f (A : IntervalDiagram S' (CochainComplex D ℤ))
+    (I : NonemptyInterval S) {p : ℕ} (n q : ℤ) (h : n + p = q)
+    (g : Finset (LinearExtension S) →₀ ℤ) :
+    hocolimFlagSum ((NonemptyInterval.monotone_map f).functor.op ⋙ A) I p n q h g ≫
+        (hocolimReindex f hf A).f n =
+      hocolimFlagSum A (I.map f) p n q h (g.mapDomain (Finset.map (flagEmbedding f hf))) := by
+  induction g using Finsupp.induction_linear with
+  | zero => simp
+  | add g g' hg hg' => rw [map_add, Preadditive.add_comp, hg, hg', Finsupp.mapDomain_add, map_add]
+  | single s k =>
+    rw [Finsupp.mapDomain_single]
+    by_cases hflag : ∃ hs : IsFlag s, #s = p + 1 ∧ flagInterval hs ≤ I
+    · obtain ⟨hs, hp, hsI⟩ := hflag
+      rw [hocolimFlagSum_single _ I hs hp hsI,
+        hocolimFlagSum_single A (I.map f) (hs.map f hf) (by rw [card_map, hp])
+          ((flagInterval_map_flagEmbedding hs).trans_le (NonemptyInterval.monotone_map f hsI)),
+        Preadditive.zsmul_comp, Category.assoc, hocolimι_hocolimReindex_f,
+        map_monotone_map_functor_op_comp_map, ← HomologicalComplex.comp_f_assoc,
+        ← Functor.map_comp, ← op_comp, homOfLE_comp]
+    · rw [hocolimFlagSum_single_eq_zero _ I (fun hs hp hsI ↦ hflag ⟨hs, hp, hsI⟩), zero_comp,
+        hocolimFlagSum_single_eq_zero]
+      intro ht hp hle
+      have hs := isFlag_map_flagEmbedding_iff.1 ht
+      refine hflag ⟨hs, by rwa [card_map] at hp, ?_⟩
+      rwa [flagInterval_map_flagEmbedding hs, NonemptyInterval.map_le_map_iff f hf] at hle
 
 section Iso
 
