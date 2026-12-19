@@ -105,6 +105,8 @@ applied to a single form, so its sublevel sets `{x | B x x ≤ c}` are compact.
   dimension, `B.toContinuousBilinearMap.inverse f = (B.toDual hB).symm f`.
 * `ContinuousLinearMap.ker_eq_ker_of_mul_norm_sq_add_norm_sq_le`: a form `B` and an operator `A`
   with `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` have the same kernel.
+* `ContinuousLinearMap.exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible`: under that inequality,
+  with `B` invertible in finite dimension, `A` is bounded below.
 * `ContinuousLinearMap.exists_apply_eq_of_ker_le_ker`: in finite dimension, a symmetric form
   `B` takes as values `B w` every linear form that vanishes on its kernel.
 * `ContinuousLinearMap.apply_eq_zero_of_apply_eq_zero_of_mul_norm_sq_add_norm_sq_le`: if two
@@ -458,6 +460,30 @@ theorem ker_eq_ker_of_mul_norm_sq_add_norm_sq_le {F : Type*} [NormedAddCommGroup
     (h : ∀ v, c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)) : B.ker = A.ker := by
   ext v
   simpa using eq_zero_iff_eq_zero_of_mul_le_apply hc (h v)
+
+/-- If `c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)` for every `v`, with `c > 0` and an invertible
+continuous bilinear form `B` in finite dimension, then `A` is bounded below:
+`k * ‖v‖ ^ 2 ≤ ‖A v‖ ^ 2` for some `k > 0` and every `v`. -/
+theorem exists_pos_mul_norm_sq_le_norm_sq_of_isInvertible [FiniteDimensional ℝ E] {A : E →L[ℝ] E}
+    {B : E →L[ℝ] E →L[ℝ] ℝ} (hB : B.IsInvertible) {c : ℝ} (hc : 0 < c)
+    (h : ∀ v, c * (‖A v‖ ^ 2 + ‖B v‖ ^ 2) ≤ B v (A v)) :
+    ∃ k > 0, ∀ v, k * ‖v‖ ^ 2 ≤ ‖A v‖ ^ 2 := by
+  obtain ⟨L, rfl⟩ := hB
+  -- `A` has the kernel of `B`, which is trivial.
+  have hker : LinearMap.ker (A : E →ₗ[ℝ] E) = ⊥ := by
+    refine (LinearMap.ker_eq_bot').2 fun v hv ↦ ?_
+    have hv' : v ∈ (L : E →L[ℝ] E →L[ℝ] ℝ).ker := by
+      rw [ker_eq_ker_of_mul_norm_sq_add_norm_sq_le hc h]
+      simpa using hv
+    exact L.map_eq_zero_iff.1 (by simpa using hv')
+  obtain ⟨K, hK0, hK⟩ := (A : E →ₗ[ℝ] E).exists_antilipschitzWith hker
+  refine ⟨1 / (K : ℝ) ^ 2, by positivity, fun v ↦ ?_⟩
+  have hv : ‖v‖ ≤ K * ‖A v‖ := A.bound_of_antilipschitz hK v
+  have hv2 : ‖v‖ ^ 2 ≤ (K : ℝ) ^ 2 * ‖A v‖ ^ 2 := by
+    rw [← mul_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) hv 2
+  rw [div_mul_eq_mul_div, one_mul, div_le_iff₀ (by positivity)]
+  linarith
 
 /-- In finite dimension, a symmetric continuous bilinear form `B` takes as values `B w` every
 continuous linear form `ℓ` that vanishes on the kernel of `B`. -/

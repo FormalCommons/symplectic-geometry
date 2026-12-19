@@ -60,6 +60,9 @@ All names below are in the namespace `SymplecticGeometry`.
   `IsGradientLike.one_sub_smul_add_smul_right`: for a fixed function, the condition is
   convex in the field, near a point and globally. Near a point, one metric and one constant serve
   for the whole segment (`IsGradientLikeAt.exists_forall_one_sub_smul_add_smul_right`).
+  So a field gradient-like for `f` blends, through a cutoff `χ` with values in `[0, 1]`, with one
+  that is gradient-like near the support of `χ`
+  (`IsGradientLike.one_sub_smul_add_smul_right_of_forall_mem_tsupport`).
 * `exists_nhds_mul_le_of_mvfderiv_apply_pos`: near a point where `df(X) > 0`, the
   inequality holds for every metric and a small constant, when `f` is `C¹` and `X` continuous.
   Hence `isGradientLikeAt_of_mvfderiv_apply_pos`: on a σ-compact Hausdorff manifold, `X`
@@ -730,6 +733,30 @@ theorem IsGradientLike.one_sub_smul_add_smul_right [T2Space M] [SigmaCompactSpac
     {s : ℝ} (hs : s ∈ Icc (0 : ℝ) 1) : IsGradientLike f (fun y ↦ (1 - s) • X y + s • X' y) :=
   isGradientLike_of_forall_isGradientLikeAt fun x ↦
     (h.isGradientLikeAt x).one_sub_smul_add_smul_right (h'.isGradientLikeAt x) hs
+
+/-- **Blending gradient-like fields with a cutoff.** On a σ-compact Hausdorff manifold, let `X`
+be gradient-like for `f`, and let `χ : M → ℝ` take values in `[0, 1]`. If `X'` is gradient-like
+for `f` near every point of the support of `χ`, then the field `(1 - χ) • X + χ • X'` is
+gradient-like for `f`. -/
+theorem IsGradientLike.one_sub_smul_add_smul_right_of_forall_mem_tsupport [T2Space M]
+    [SigmaCompactSpace M] {X' : (x : M) → TangentSpace 𝓘(ℝ, E) x}
+    (hX : IsGradientLike f X) {χ : M → ℝ} (hχ : ∀ x, χ x ∈ Icc (0 : ℝ) 1)
+    (hX' : ∀ x ∈ tsupport χ, IsGradientLikeAt f X' x) :
+    IsGradientLike f
+      (fun y ↦ (1 - χ y) • X y + χ y • X' y : (x : M) → TangentSpace 𝓘(ℝ, E) x) := by
+  refine isGradientLike_of_forall_isGradientLikeAt fun x ↦ ?_
+  by_cases hx : x ∈ tsupport χ
+  · -- Near the support, one metric and one constant serve every convex combination.
+    obtain ⟨U, hU, g, c, hc, H⟩ :=
+      (hX.isGradientLikeAt x).exists_forall_one_sub_smul_add_smul_right (hX' x hx)
+    exact (isGradientLikeAt_def _ _ x).2 ⟨U, hU, g, c, hc, fun y hy ↦ H (χ y) (hχ y) y hy⟩
+  · -- Off the support, the field is `X` near the point.
+    refine (hX.isGradientLikeAt x).congr_field ?_
+    filter_upwards [notMem_tsupport_iff_eventuallyEq.1 hx] with y hy
+    have hy' : χ y = 0 := hy
+    simp only [hy', sub_zero, one_smul, zero_smul, add_zero]
+    -- The two sides differ only in the type `E` or `T_y M` of the vector, which are the same.
+    rfl
 
 /-- If `X₁` is gradient-like near `x` for `f₁` and `X₂` for `f₂`, then on some neighbourhood of
 `x` one smooth metric `g` and one constant `c > 0` give the inequality of
