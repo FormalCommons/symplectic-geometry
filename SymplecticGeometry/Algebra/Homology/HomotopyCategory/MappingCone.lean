@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
@@ -28,6 +29,13 @@ induce, is a coproduct of the mapping cones of the `φ j`:
   the `mappingCone (φ j)` to `mappingCone g`, with its compatibility with the injections, with
   `mappingCone.inr` and with the third map of `mappingCone.triangle`.
 
+It also shows that Mathlib's `CochainComplex.mappingCone.mapHomologicalComplexIso`, which compares
+the image of a mapping cone by an additive functor with the mapping cone of the image, is natural
+for commutative squares (`CochainComplex.mappingCone.map_map_comp_mapHomologicalComplexIso_hom`);
+its proof follows that of Tau Ceti's
+`CochainComplex.mappingCone.mapHomologicalComplexIso_hom_naturality`, the naturality in the
+functor.
+
 The proof is degreewise: in each degree, the mapping cone is a binary biproduct of a term of the
 source and a term of the target, and evaluation in a degree preserves coproducts
 (`HomologicalComplex.isColimitOfEval`). The components of `mappingCone.map` on the two
@@ -46,6 +54,10 @@ commutative squares of natural transformations:
   the natural transformation `mappingConeFunctor τ ⟶ mappingConeFunctor τ'` given at each object
   by `mappingCone.map`. Tau Ceti builds its special case `α = 𝟙` by hand, as a local definition in
   the proof of `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
+
+Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
+(`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
+`CochainComplex.isStrictlyLE_mappingCone`.
 -/
 
 public section
@@ -156,6 +168,31 @@ lemma inj_coproductIso_hom_triangle_mor₃ (j : J) :
   rw [inj_coproductIso_hom_assoc]
   simpa using ((triangleMap _ _ _ _ (hg j)).comm₃).symm
 
+section MapHomologicalComplex
+
+variable {D : Type*} [Category* D] [Preadditive D] [HasBinaryBiproducts D] (H : C ⥤ D)
+  [H.Additive] {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂)
+  (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+
+/-- The identification `mappingCone.mapHomologicalComplexIso` of the image of a mapping cone by
+an additive functor `H` with the mapping cone of the image is natural for commutative squares:
+it intertwines the image by `H` of the map of mapping cones with the map of mapping cones of the
+images by `H`. -/
+@[reassoc]
+lemma map_map_comp_mapHomologicalComplexIso_hom :
+    (H.mapHomologicalComplex _).map (map φ₁ φ₂ a b comm) ≫ (mapHomologicalComplexIso φ₂ H).hom =
+      (mapHomologicalComplexIso φ₁ H).hom ≫
+        map _ _ ((H.mapHomologicalComplex _).map a) ((H.mapHomologicalComplex _).map b)
+          (by simp only [← Functor.map_comp, comm]) := by
+  ext n
+  simp only [HomologicalComplex.comp_f, mapHomologicalComplexIso,
+    HomologicalComplex.Hom.isoOfComponents_hom_f, mapHomologicalComplexXIso_eq _ _ n (n + 1) rfl,
+    mapHomologicalComplexXIso'_hom, Functor.mapHomologicalComplex_map_f, Preadditive.comp_add,
+    ← Functor.map_comp_assoc, map_f_fst_v, map_f_snd_v]
+  simp
+
+end MapHomologicalComplex
+
 section Mono
 
 variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ} (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂)
@@ -203,6 +240,13 @@ lemma mappingConeFunctorMap_app (X : D) :
       mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
         (by simpa using congr_app comm X) :=
   (rfl)
+
+/-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
+when those of `F` and `G` are. -/
+instance isStrictlyLE_mappingConeFunctor_obj (N : ℤ) [∀ X, (F.obj X).IsStrictlyLE N]
+    [∀ X, (G.obj X).IsStrictlyLE N] (X : D) :
+    ((mappingConeFunctor τ).obj X).IsStrictlyLE N :=
+  isStrictlyLE_mappingCone (τ.app X) N N N
 
 end CategoryTheory.NatTrans
 

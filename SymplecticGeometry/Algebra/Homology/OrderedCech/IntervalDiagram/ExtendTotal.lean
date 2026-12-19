@@ -490,6 +490,19 @@ lemma flagFlipBicomplexTotalIso_hom_naturality {A B : IntervalDiagram S (Cochain
     ← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp,
     flagFlipBicomplexRestrictionIso_hom_naturality]
 
+/-- The inverse of `flagFlipBicomplexTotalIso` is natural in the interval diagram. -/
+@[reassoc]
+lemma flagFlipBicomplexTotalIso_inv_naturality {A B : IntervalDiagram S (CochainComplex C ℤ)}
+    (α : A ⟶ B) (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N] [∀ I, (B.obj I).IsStrictlyLE N] :
+    HomologicalComplex₂.total.map ((flagFlipBicomplexFunctor S C).map α) (up ℤ) ≫
+        (flagFlipBicomplexTotalIso B N).inv =
+      (flagFlipBicomplexTotalIso A N).inv ≫
+        HomologicalComplex.extendMap
+          (totalMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C)))
+          (embeddingUpIntLE N) := by
+  rw [Iso.comp_inv_eq, Category.assoc, flagFlipBicomplexTotalIso_hom_naturality,
+    Iso.inv_hom_id_assoc]
+
 end Total
 
 end IntervalDiagram
