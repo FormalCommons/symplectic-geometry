@@ -25,7 +25,7 @@ suitable charts of `∂M` (Tau Ceti's `TauCeti.boundaryChartedSpace` makes `∂M
 is empty, a half-space or everything: the condition on `N` in [Pardon2016, Lemma A.6.4]. This
 file defines them, gives their local models as spaces of their own, and computes the local
 homology of `N` that the purity of the relative cone K-presheaf
-(`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/RelativeCone.lean`) needs.
+(`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/RelativeCone/Basic.lean`) needs.
 
 ## Main definitions
 
