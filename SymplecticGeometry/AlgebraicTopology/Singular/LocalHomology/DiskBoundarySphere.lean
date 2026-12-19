@@ -45,7 +45,7 @@ neither is this orientation compared here with the outward-normal orientation of
 Last, for an open set `W ⊆ S` and a map `g : W → F` to an oriented real normed space with compact
 zero set `K`, the class of `S`, read in `Hₘ(F, F ∖ {0}; ℤ)` through excision to
 `Hₘ(W, W ∖ K; ℤ)` and `g`, is the local degree of `g` at `0` times the local orientation at `0`;
-for finite `K` and `F` of dimension `m`, the local degree is the sum of the local indices of `g`
+for finite `K` and `F` of dimension `m`, the local degree adds up the local indices of `g`
 at its zeros. These are the case of `S` of
 `TauCeti.HomologicalOrientation.localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv`
 and of its finite form.
