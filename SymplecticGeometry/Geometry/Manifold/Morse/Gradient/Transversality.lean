@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import Mathlib.Analysis.LocallyConvex.HahnBanach
+import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
+import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import TauCeti.Dynamics.Flow.Stable
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.TangentCone.Basic
-import TauCeti.LinearAlgebra.Dimension.RankNullity
 
 /-!
 # Transverse intersections of the stable and unstable sets of a Morse–Smale negative gradient
@@ -60,8 +62,10 @@ These rest on statements, in the namespace `SymplecticGeometry`, that need no tr
 * `span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradientFlow`:
   for `a ≠ b`, the levels of `f` are transverse to `W^u(a) ∩ W^s(b)`.
 
-The general fact `TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`, that `f` decreases
-strictly in the direction of `-∇f` exactly away from its critical points, is proved on the way.
+The first and the last are the negative gradient cases of `Flow.mem_mtangentConeAt_of_isInvariant`
+and `Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`
+(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), with
+`TauCeti.Manifold.mvfderiv_apply_neg_mgradient_lt_zero_iff`.
 
 ## Implementation notes
 
@@ -70,13 +74,12 @@ for an adapted pseudo-gradient, which near each critical point is the linear fie
 chart. In `TauCeti.Geometry.Manifold.Morse.Stable.Transversality` these are
 `exists_unstableSet_inter_stableSet_chart`, `span_mtangentConeAt_unstableSet_inter_stableSet`,
 `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_add_manifoldMorseIndex`,
-`mem_mtangentConeAt_of_isInvariant`, `mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet` and
+`mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet` and
 `manifoldMorseIndex_lt_of_mem_unstableSet_inter_stableSet`; in
 `TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice` they are
 `exists_unstableSet_inter_stableSet_level_chart` and the dimension count
 `finrank_span_mtangentConeAt_unstableSet_inter_stableSet_level_add_manifoldMorseIndex`. The
-latter go through the Morse–Bott statements
-`TauCeti.IsBottAdaptedPseudoGradient.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant` and
+latter go through the Morse–Bott statement
 `TauCeti.IsBottAdaptedPseudoGradient.exists_isSliceChart_inter_level_of_isInvariant`
 (`TauCeti.Geometry.Manifold.Morse.Bott.LevelCrossing`). Here they are run for the negative
 gradient of an arbitrary smooth metric, with the slice charts of the stable and unstable sets of
@@ -95,21 +98,6 @@ public section
 open Bundle Filter Module Set TauCeti TauCeti.Manifold
 open scoped ContDiff Manifold
 
-namespace TauCeti.Manifold
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I 1 M]
-  [RiemannianBundle (fun x : M ↦ TangentSpace I x)] {f : M → ℝ} {x : M}
-
-/-- The differential of `f` in the direction of its negative gradient is negative exactly where
-the differential does not vanish. -/
-theorem mvfderiv_apply_neg_mgradient_lt_zero_iff :
-    mvfderiv I f x (-mgradient I f x) < 0 ↔ mvfderiv I f x ≠ 0 := by
-  rw [map_neg, neg_lt_zero, mvfderiv_apply_mgradient_pos_iff]
-
-end TauCeti.Manifold
-
 namespace SymplecticGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -120,19 +108,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-! ### Invariant sets and connecting trajectories -/
 
-/-- The velocity `-∇f z` of the trajectory of the negative gradient flow through a point `z` of a
-set `S` invariant under the flow lies in the tangent cone of `S` at `z`, since the trajectory
-stays in `S`. -/
-theorem neg_mgradient_mem_mtangentConeAt_of_isInvariant (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {S : Set M} (hS : IsInvariant (negGradientFlow g hf) S) (hz : z ∈ S) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
-    -mgradient 𝓘(ℝ, E) f z ∈ mtangentConeAt 𝓘(ℝ, E) S z := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have h := ((isMIntegralCurve_negGradientFlow g hf z).isMIntegralCurveAt 0).mem_mtangentConeAt
-    (s := S) (Eventually.of_forall fun t ↦ hS t hz)
-  rwa [Flow.map_zero_apply] at h
-
 /-- **The velocity of the flow is tangent to `W^u(a) ∩ W^s(b)`.** At a point `z` of the
 intersection of the unstable set of `a` and the stable set of `b` for the flow of `-∇f`, the
 vector `-∇f z` lies in the span of the tangent cone of that intersection. -/
@@ -142,8 +117,10 @@ theorem neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
     -mgradient 𝓘(ℝ, E) f z ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) :=
-  Submodule.subset_span (neg_mgradient_mem_mtangentConeAt_of_isInvariant g hf
-    (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz)
+  letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  haveI : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  Submodule.subset_span (Flow.mem_mtangentConeAt_of_isInvariant
+    (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz)
 
 /-- **Connecting trajectories avoid the critical points.** A point on a trajectory of the flow of
 `-∇f` from `a` to a different point `b` is not a critical point of `f`: a critical point is fixed
@@ -168,11 +145,10 @@ theorem span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradie
       (mvfderiv 𝓘(ℝ, E) f z).ker = ⊤ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have hlt := mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
-    (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))
-  exact top_unique ((LinearMap.span_singleton_sup_ker_eq_top _ hlt.ne).ge.trans
-    (sup_le_sup_right ((Submodule.span_singleton_le_iff_mem (R := ℝ) (M := E) _ _).2
-      (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz)) _))
+  exact Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
+    (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
+      (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))).ne
 
 /-! ### Transverse intersections -/
 
@@ -217,12 +193,11 @@ theorem exists_isSliceChart_unstableSet_inter_stableSet
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) := by
   obtain ⟨L₁, L₂, q₁, q₂, hz₁, hz₂, hq₁, hq₂, h₁, h₂⟩ :=
     exists_isSliceChart_unstableSet_and_stableSet hf h.contMDiff ha hb hz
-  have hcc (V : Submodule ℝ E) : V.ClosedComplemented :=
-    .of_finiteDimensional_quotient V.isClosed_of_finiteDimensional
   exact exists_isSliceChart_inter_of_span_mtangentConeAt_sup_eq_top (by simp) hq₁ hq₂ h₁ h₂ hz₁
     hz₂ (h.span_mtangentConeAt_sup_eq_top hf (mem_criticalPoints_iff_mfderiv_eq_zero.1
       ha.mem_criticalPoints) (mem_criticalPoints_iff_mfderiv_eq_zero.1 hb.mem_criticalPoints) hz)
-    (hcc _) (hcc _) (hcc _)
+    (.of_finiteDimensional _) (.of_finiteDimensional _)
+    (.of_finiteDimensional _)
 
 
 /-- **The tangent space of a transverse intersection.** Let the negative gradient of `f` for `g`
@@ -240,12 +215,11 @@ theorem span_mtangentConeAt_unstableSet_inter_stableSet
         Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) ((negGradientFlow g hf).stableSet b) z) := by
   obtain ⟨L₁, L₂, q₁, q₂, hz₁, hz₂, hq₁, hq₂, h₁, h₂⟩ :=
     exists_isSliceChart_unstableSet_and_stableSet hf h.contMDiff ha hb hz
-  have hcc (V : Submodule ℝ E) : V.ClosedComplemented :=
-    .of_finiteDimensional_quotient V.isClosed_of_finiteDimensional
   exact span_mtangentConeAt_inter_of_span_mtangentConeAt_sup_eq_top (by simp) hq₁ hq₂ h₁ h₂ hz₁
     hz₂ (h.span_mtangentConeAt_sup_eq_top hf (mem_criticalPoints_iff_mfderiv_eq_zero.1
       ha.mem_criticalPoints) (mem_criticalPoints_iff_mfderiv_eq_zero.1 hb.mem_criticalPoints) hz)
-    (hcc _) (hcc _) (hcc _)
+    (.of_finiteDimensional _) (.of_finiteDimensional _)
+    (.of_finiteDimensional _)
 
 /-- **A transverse intersection has dimension the index difference.** Let the negative gradient
 of `f` for `g` be Morse–Smale, and `a`, `b` nondegenerate critical points of `f`. At a point `z` of
@@ -287,10 +261,8 @@ theorem manifoldMorseIndex_lt
     rw [neg_ne_zero, ne_eq, mgradient_eq_zero_iff, mvfderiv_eq_zero_iff]
     exact mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
   have hpos : 0 < finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
-      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) := by
-    refine Nat.pos_of_ne_zero fun h' ↦ h0 ?_
-    rw [Submodule.finrank_eq_zero.1 h'] at hmem
-    exact (Submodule.mem_bot ℝ).1 hmem
+      ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
+    Submodule.one_le_finrank_iff.2 ((Submodule.ne_bot_iff _).2 ⟨_, hmem, h0⟩)
   omega
 
 /-- **No trajectory runs up in index.** Let the negative gradient of `f` for `g` be Morse–Smale,
@@ -327,12 +299,14 @@ theorem exists_isSliceChart_unstableSet_inter_stableSet_level
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b ∩
           {x | f x = c}) := by
   obtain ⟨q, hzq, hq, hs⟩ := h.exists_isSliceChart_unstableSet_inter_stableSet hf ha hb hz
-  have hcc (V : Submodule ℝ E) : V.ClosedComplemented :=
-    .of_finiteDimensional_quotient V.isClosed_of_finiteDimensional
   have hlevel : {x | f x = c} = f ⁻¹' {c} := by
     ext
     simp
   rw [hlevel, ← h.span_mtangentConeAt_unstableSet_inter_stableSet hf ha hb hz]
+  -- Stated for submodules of `E`, so that it applies to the kernel of `df_z`, a submodule of
+  -- `TangentSpace 𝓘(ℝ, E) z`, on which instance search sees neither the norm nor the finite
+  -- dimension of `E`.
+  have hcc (V : Submodule ℝ E) : V.ClosedComplemented := .of_finiteDimensional V
   exact exists_isSliceChart_inter_preimage_of_span_mtangentConeAt_sup_ker_eq_top (by simp) hq hs
     hzq isOpen_univ (mem_univ z) h.contMDiff.contMDiffOn hzc
     (range_mvfderiv_eq_top_of_mfderiv_ne_zero
@@ -364,8 +338,8 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) ⊓
         (mvfderiv 𝓘(ℝ, E) f z).ker) + 1 = finrank ℝ (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z)) :=
-    LinearMap.finrank_inf_ker_add_one_of_apply_ne_zero (M := E) _
-    (neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet g hf hz)
+    Flow.finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant
+    (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
       (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz))).ne
   have hW :=
