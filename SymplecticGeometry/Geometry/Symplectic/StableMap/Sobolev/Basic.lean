@@ -13,7 +13,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
-import TauCeti.Analysis.Fredholm.Pi
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
 
@@ -484,18 +483,10 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
     IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
     ← hκ, ← map_add, hsum]
 
--- The searches for the group and module structures of the products of Sobolev spaces run out of
--- time; they are given directly.
-local instance (priority := high) instAddCommGroupPiSobolevSection :
-    AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
-local instance (priority := high) instAddGroupPiSobolevSection :
-    AddGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := AddCommGroup.toAddGroup
-local instance (priority := high) instModulePiSobolevSection :
-    Module ℝ (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.module _ _ _
-local instance (priority := high) instIsTopologicalAddGroupPiSobolevSection :
-    IsTopologicalAddGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.isTopologicalAddGroup
-local instance (priority := high) instAddCommGroupPiZeroOneSobolevSections :
-    AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
+-- The search for the group structures of the products of Sobolev spaces runs out of time; they are
+-- given directly.
+local instance : AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
+local instance : AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
 
 /-- **The Sobolev realization is Fredholm.** For finitely many components and nodes and
 `1 < p < ∞`, the Sobolev realization `sobolevL` of a splitting, from the node subspace of
@@ -504,23 +495,20 @@ operator. -/
 theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplitting G d η u₀ e₀ hu₀)
     (hp : 1 < p) (hp_top : p ≠ ⊤) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     (S.sobolevL A p k hkp).IsFredholm := by
+  let _ (i : ι) : NormedAddCommGroup (SobolevSection (A i) volume p (k + 1)) := inferInstance
+  let _ (i : ι) : NormedSpace ℝ (SobolevSection (A i) volume p (k + 1)) := inferInstance
   let _ (i : ι) : AddCommGroup (SobolevSection (A i).tangentHom volume p k) := inferInstance
-  let _ (i : ι) : NormedAddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
-    Submodule.normedAddCommGroup _
-  have hD (i : ι) := IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
+  let _ (i : ι) : NormedAddCommGroup (zeroOneSobolevSections (A i) volume p k) := inferInstance
+  let _ (i : ι) : NormedSpace ℝ (zeroOneSobolevSections (A i) volume p k) := inferInstance
+  have hD (i : ι) : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
+      (S.contMDiffCovariantDerivativeOn i) volume p k).IsFredholm :=
+    IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
     (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
-  have hF := ContinuousLinearMap.isFredholm_fst (𝕜 := ℝ)
-    (E := ∀ i, SobolevSection (A i) volume p (k + 1)) (S := E)
-  -- FIXME: this composition times out in `isDefEq` (see the pull request's progress notes).
-  have hT := ((ContinuousLinearMap.IsFredholm.piMap hD).comp hF).comp
-    (Submodule.isFredholm_subtypeL (isClosed_sobolevDomain E A p k d hkp))
-  have hK : (((ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp) ∘L
-      (sobolevDomain E A p k d hkp).subtypeL).toLinearMap.HasFiniteRange :=
-    (LinearMap.HasFiniteRange.of_finite_dom.comp_right _).comp_right _
-  convert hT.add_hasFiniteRange hK using 1
-  refine ContinuousLinearMap.ext fun x ↦ funext fun i ↦ ?_
-  rw [sobolevL_apply]
-  simp
+  -- FIXME: this application times out in `isDefEq` (see the pull request's progress notes).
+  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
+    (isClosed_sobolevDomain E A p k d hkp) hD
+    (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
+    (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
 
 end LinearizationSplitting
 
