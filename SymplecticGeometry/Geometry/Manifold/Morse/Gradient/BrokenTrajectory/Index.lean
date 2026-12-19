@@ -68,8 +68,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-- **The Morse index drops strictly along a broken trajectory.** Let `f` be a Morse function whose
 negative gradient for `g` is Morse–Smale. For a chain `x 0, …, x k` of points, consecutive ones
 distinct, with a point `z j` of `W^u(x j) ∩ W^s(x (j + 1))` for the flow of `-∇f` for each `j`,
-the Morse indices `j ↦ ind (x j)` decrease strictly. No hypothesis says that the `x j` are
-critical points: as limits of trajectories, they are. -/
+the Morse indices `j ↦ ind (x j)` decrease strictly. The `x j` are not assumed to be
+critical: for `k > 0` each is a limit of a trajectory of the chain, hence a critical point. -/
 theorem strictAnti_manifoldMorseIndex_of_chain (h : IsMorseSmaleGradient g f)
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hmorse : IsMorse 𝓘(ℝ, E) f) {k : ℕ}
     {x : Fin (k + 1) → M} {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
