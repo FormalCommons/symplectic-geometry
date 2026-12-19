@@ -37,7 +37,7 @@ one time: following the flow from the middle level to `S` is a bijection of the 
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014],
   Chapters 3 and 4 (spaces of trajectories represented on a level; the signed count).
 -/
 
