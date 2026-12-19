@@ -13,7 +13,60 @@ import SymplecticGeometry.Topology.Constructions.ULift
 /-!
 # Charts on the regular loci of an implicit atlas with boundary
 
-TODO
+Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundary`, Pardon,
+Definition 3.2.1) whose thickenings `X_I` live in a universe `Type w`. Its axiom of local product
+charts, at `J = I`, says that the regular locus `X_I^reg` is a topological manifold of dimension
+`n = d + m_I`, `m_I = ∑_(α ∈ I) dim E_α`, with boundary `X_I^reg ∩ ∂X_I`: near a regular point
+off `∂X_I` there is a chart into `ℝⁿ` missing `∂X_I`, and near a regular point of `∂X_I` a chart
+into the half-space `EuclideanHalfSpace n` in which `∂X_I` is the hyperplane `x₀ = 0`. This file
+puts these charts together into a `ChartedSpace` on `X_I^reg` with a model with corners, so that
+the orientation sheaf `SymplecticGeometry.orientationSheaf` of Pardon, Definition A.6.2, applies
+to `X_I^reg`.
+
+## The model
+
+Both kinds of charts land in one model space,
+`SymplecticGeometry.HalfSpaceOrSelf n`, the half-space `{x | 0 ≤ x₀}` of
+`ULift.{w} (EuclideanSpace ℝ (Fin n))` cut out by `SymplecticGeometry.halfSpaceFunctionalOrZero n`.
+For `n ≥ 1` this functional is the first coordinate `euclideanHalfSpaceFunctional n`, and the
+model with corners `SymplecticGeometry.modelWithCornersHalfSpaceOrSelf n` is the library's
+half-space model `ContinuousLinearMap.halfSpaceModelWithCorners`. In dimension `0` there is no
+nonzero functional: the functional is `0`, the model space is the whole (one-point) space, and the
+model is its identity. The `ULift` puts the model vector space in the universe of `X_I`, as
+`orientationSheaf` asks. A point of the model space is sent into the interior of the range of the
+model exactly when `n = 0` or its first coordinate is positive
+(`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff`).
+
+## The charts
+
+* `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_of_mem_regLocus`: the two kinds
+  of charts at a regular point, from the axiom `exists_openPartialHomeomorph` at `J = I`. As
+  consequences, `d + m_I ≥ 0` wherever `X_I^reg` is nonempty
+  (`TauCeti.ImplicitAtlasWithBoundary.nonneg_of_mem_regLocus`) and `X_I^reg` is empty where
+  `d + m_I < 0` (`TauCeti.ImplicitAtlasWithBoundary.regLocus_eq_empty_of_neg`). These adapt Tau
+  Ceti's `TauCeti.ImplicitAtlas.exists_openPartialHomeomorph_of_mem_regLocus`,
+  `TauCeti.ImplicitAtlas.nonneg_of_mem_regLocus` and
+  `TauCeti.ImplicitAtlas.regLocus_eq_empty_of_neg`
+  for atlases without boundary.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number.
+* `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace I`: the charted space on `X_I^reg`,
+  modelled on `HalfSpaceOrSelf (regLocusDim I)`, a definition to be used as a local instance, as
+  Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocusChartedSpace` is. A chart into `ℝⁿ`,
+  `n ≥ 1`, is followed by an open embedding of `ℝⁿ` onto a ball in the open half-space
+  (`OpenPartialHomeomorph.univBall`), so that it reads its points in the interior of the range of
+  the model; a half-space chart is followed by the identification of `EuclideanHalfSpace n` with
+  the model space. An empty `X_I^reg` gets the empty atlas.
+* `TauCeti.ImplicitAtlasWithBoundary.interior_regLocus` and
+  `TauCeti.ImplicitAtlasWithBoundary.boundary_regLocus`: the manifold interior of `X_I^reg`, in
+  the sense of `ModelWithCorners.interior`, is the complement of `∂X_I`, and its manifold
+  boundary is its intersection with `∂X_I`. So the action of `Γ_I`, which preserves `∂X_I`,
+  preserves the interior (`TauCeti.ImplicitAtlasWithBoundary.act_mem_interior_regLocus_iff`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definitions 3.2.1
+  and A.6.2.
 -/
 
 public section
@@ -42,6 +95,7 @@ theorem halfSpaceFunctionalOrZero_succ (m : ℕ) :
     halfSpaceFunctionalOrZero.{w} (m + 1) = euclideanHalfSpaceFunctional (m + 1) :=
   (rfl)
 
+/-- In positive dimension the functional is nonzero. -/
 theorem halfSpaceFunctionalOrZero_succ_ne_zero (m : ℕ) :
     halfSpaceFunctionalOrZero.{w} (m + 1) ≠ 0 := by
   rw [halfSpaceFunctionalOrZero_succ]
@@ -60,10 +114,9 @@ private noncomputable def halfSpaceOrSelfZeroHomeomorph :
 /-- The model with corners of dimension `0`, the identity of the whole space. -/
 private noncomputable def modelWithCornersHalfSpaceOrSelfZero :
     ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin 0))) (HalfSpaceOrSelf.{w} 0) :=
-  ModelWithCorners.ofConvexRange
-    halfSpaceOrSelfZeroHomeomorph.toOpenPartialHomeomorph.toPartialEquiv
-    (by simp) (by simpa using convex_univ) halfSpaceOrSelfZeroHomeomorph.continuous
-    halfSpaceOrSelfZeroHomeomorph.symm.continuous (by simp)
+  ModelWithCorners.ofTargetUniv ℝ
+    halfSpaceOrSelfZeroHomeomorph.toOpenPartialHomeomorph.toPartialEquiv (by simp) (by simp)
+    halfSpaceOrSelfZeroHomeomorph.continuous halfSpaceOrSelfZeroHomeomorph.symm.continuous
 
 /-- The model with corners of dimension `n` on `HalfSpaceOrSelf n`: the library's half-space model
 `ContinuousLinearMap.halfSpaceModelWithCorners` of the first coordinate for `n ≥ 1`, and the
@@ -87,6 +140,7 @@ half-space. -/
 theorem coe_modelWithCornersHalfSpaceOrSelf (n : ℕ) :
     ⇑(modelWithCornersHalfSpaceOrSelf.{w} n) = Subtype.val := by
   cases n with
+  -- In dimension `0` the model is, by construction, the inclusion of the whole space.
   | zero => rfl
   | succ m => exact ContinuousLinearMap.coe_halfSpaceModelWithCorners _ _
 
@@ -166,6 +220,7 @@ noncomputable def regLocusDim (_𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X
     ℕ :=
   (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat
 
+/-- The dimension of `X_I^reg` is `d + m_I`, as a natural number. -/
 theorem regLocusDim_def (I : Finset A) :
     𝒜.regLocusDim I = (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat :=
   (rfl)
