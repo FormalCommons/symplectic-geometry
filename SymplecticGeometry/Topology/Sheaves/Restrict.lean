@@ -19,6 +19,10 @@ on `U`, the sections of `ι_* G` on an open `W ⊆ X` are `G(ι⁻¹ W)`, and re
 so the restriction of `ι_* G` to `U` is `G` again. This file records this as a natural
 isomorphism, first for any open embedding in place of `ι`.
 
+More generally, for a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, restricting the pushforward
+`f_* G` to `U` is pushing forward the restriction of `G` to `f⁻¹(U)` along the restriction
+`f⁻¹(U) → U` of `f`, naturally in `G`.
+
 The file also compares stalks: a morphism of sheaves whose restriction to `U` is an isomorphism
 is an isomorphism on the stalks at the points of `U`. The proof identifies these stalks with those
 of the restrictions by Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`, as Tau
@@ -36,6 +40,10 @@ Ceti's `TauCeti.smoothSheafRing.stalkIso` does.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
   its components on opens (`sheafRestrictPushforwardIso_hom_hom_app`,
   `sheafRestrictPushforwardIso_inv_hom_app`).
+* `TopologicalSpace.Opens.pushforwardCompSheafRestrictIsoRestrictPreimage`: for a continuous map
+  `f : X ⟶ Y` and an open `U ⊆ Y`, the pushforward along `f` followed by restriction to `U` is
+  isomorphic to restriction to `f⁻¹(U)` followed by the pushforward along `f⁻¹(U) → U`, with its
+  components on opens (`pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app`).
 * `TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`: a morphism of sheaves
   that restricts to an isomorphism on `U` induces isomorphisms on the stalks at the points of `U`.
 
@@ -131,6 +139,77 @@ lemma sheafRestrictPushforwardIso_inv_hom_app (G : (TopCat.of U).Sheaf A) (V : O
     (U.sheafRestrictPushforwardIso G).inv.hom.app (op V) =
       G.obj.map (eqToHom (map_functor_eq V)).op :=
   U.isOpenEmbedding.pushforwardCompSheafPushforwardIso_inv_app_hom_app G V
+
+section RestrictPreimage
+
+variable {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens Y) (A : Type v) [Category.{w} A]
+
+/-- For a continuous map `f : X ⟶ Y` and an open `U ⊆ Y`, pushing a sheaf forward along `f` and
+restricting it to `U` is the same as restricting it to `f⁻¹(U)` and pushing it forward along the
+restriction `f⁻¹(U) → U` of `f`, naturally in the sheaf: both give the sections over the preimage
+in `X` of an open of `U`. -/
+noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
+    TopCat.Sheaf.pushforward A f ⋙ U.sheafRestrict ≅
+      ((Opens.map f).obj U).sheafRestrict ⋙
+        TopCat.Sheaf.pushforward A (TopCat.ofHom (f.hom.restrictPreimage U) :
+          TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U) :=
+  haveI HU : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+    TopCat.of U ⟶ Y)) := U.isOpenEmbedding
+  haveI HV : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+    TopCat.of ((Opens.map f).obj U) ⟶ X)) := ((Opens.map f).obj U).isOpenEmbedding
+  haveI := HU.functor_isContinuous
+  haveI := HV.functor_isContinuous
+  haveI : (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
+      TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).IsContinuous
+      (Opens.grothendieckTopology (TopCat.of U))
+      (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj U))) :=
+    Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
+      (coverPreserving_opens_map _)
+  haveI := Functor.isContinuous_comp
+    (Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
+      TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)) HV.isOpenMap.functor
+    (Opens.grothendieckTopology (TopCat.of U))
+    (Opens.grothendieckTopology (TopCat.of ((Opens.map f).obj U)))
+    (Opens.grothendieckTopology X)
+  -- both composites of functors on opens send `V ⊆ U` to `f⁻¹(V)`
+  Functor.sheafPushforwardContinuousComp' (F := HU.isOpenMap.functor) (G := Opens.map f)
+    (NatIso.ofComponents (fun V ↦ eqToIso (by
+      ext x
+      simp only [Functor.comp_obj, IsOpenMap.coe_functor_obj, Opens.map_coe]
+      constructor
+      · rintro ⟨v, hv, hvx⟩
+        refine ⟨⟨x, ?_⟩, ?_, rfl⟩
+        · exact (congrArg (· ∈ U) hvx).mp v.property
+        · convert hv using 0
+          exact iff_of_eq (congrArg (· ∈ V) (Subtype.ext hvx.symm))
+      · rintro ⟨y, hy, rfl⟩
+        exact ⟨_, hy, rfl⟩)) (by intros; rfl)) A _ _ _ ≪≫
+    (Functor.sheafPushforwardContinuousComp _ _ A _ _ _).symm
+
+/-- On an open `V` of `U`, the isomorphism `pushforwardCompSheafRestrictIsoRestrictPreimage` at a
+sheaf `G` on `X` is the restriction map of `G` along the equality of the two descriptions of the
+preimage of `V` in `X`. -/
+@[simp]
+lemma pushforwardCompSheafRestrictIsoRestrictPreimage_hom_app_hom_app (G : X.Sheaf A)
+    (V : Opens U) :
+    ((pushforwardCompSheafRestrictIsoRestrictPreimage f U A).hom.app G).hom.app (op V) =
+      G.obj.map (homOfLE (by
+        rintro x ⟨y, hy, rfl⟩
+        exact ⟨_, hy, rfl⟩) :
+          (((Opens.map f).obj U).isOpenEmbedding.isOpenMap.functor.obj
+            ((Opens.map (TopCat.ofHom (f.hom.restrictPreimage U) :
+              TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U)).obj V)) ⟶
+          (Opens.map f).obj (U.isOpenEmbedding.isOpenMap.functor.obj V)).op := by
+  rw [pushforwardCompSheafRestrictIsoRestrictPreimage]
+  -- `erw`: the instances of continuity in the statement are those of `Opens.sheafRestrict`, which
+  -- agree with those of the definition only up to unfolding
+  erw [Iso.trans_hom, NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app,
+    Category.comp_id, Functor.sheafPushforwardContinuousComp_hom_app_hom_app, Category.id_comp,
+    Functor.sheafPushforwardContinuousIso_hom, Functor.sheafPushforwardContinuousNatTrans_app_hom]
+  -- `homOfLE` and `eqToHom` of the same inclusion of opens agree by definition
+  rfl
+
+end RestrictPreimage
 
 section Stalks
 
