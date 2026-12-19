@@ -86,6 +86,9 @@ and `TauCeti.ContMDiffAlmostComplexStructure.cayleyParam_cayleyCoord`, with the 
 * `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`: a family of endomorphisms in the
   Cayley balls, smooth in the charts over a set of parameters, has as Cayley parametrizations a
   family of tame smooth structures that is smooth in the charts over the same set.
+* `TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_smul_family`: the same for the multiples
+  `κ z • ζ z` of such a family by a smooth weight of norm at most `1`, when `ζ z` lies in the
+  Cayley balls wherever `κ z ≠ 0`.
 * `TauCeti.SmoothTwoForm.Compatible.exists_smul_cayleyCoord_family`: multiplying the Cayley
   coordinates of a chart-smooth family of tame structures by a smooth weight of norm at most `1`
   gives again such a family.

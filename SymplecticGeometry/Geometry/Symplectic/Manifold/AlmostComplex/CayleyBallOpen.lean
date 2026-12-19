@@ -39,9 +39,9 @@ Then take a family `ζ` that is smooth in the charts over a set `T` of parameter
 Cayley balls over a closed set `K ⊆ T`. Multiplied by a smooth cutoff equal to `1` on `K` and to
 `0` off such a neighbourhood of `K`, it lies in the balls over all of `T`, since the balls are
 balanced and contain `0`. Its Cayley parametrization
-(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family`) is then a family of tame structures,
-smooth in the charts over `T`, whose member at `z ∈ K` is the Cayley parametrization of `ζ z`
-(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`).
+(`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_smul_family`) is then a family of tame
+structures, smooth in the charts over `T`, whose member at `z ∈ K` is the Cayley parametrization
+of `ζ z` (`TauCeti.SmoothTwoForm.Compatible.exists_cayleyParam_family_of_isClosed`).
 
 The openness argument follows Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_mem_nhds_forall_mul_norm_mvfderiv_sq_le`, which
