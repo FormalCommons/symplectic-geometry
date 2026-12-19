@@ -274,8 +274,7 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq_of_metric
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   -- The tangent space at `a` is `E` with the inner product of `g` at `a`; `ι` is the identity
   -- of `E`, so `ι v` is `v` read in the tangent space, by definition.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) a :=
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) a).toContinuousLinearEquiv
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) a := (tangentSpaceCastModel 𝓘(ℝ, E) a).symm
   obtain ⟨c, hc, h₁, h₂⟩ :=
     ha.exists_pos_inner_apply_le_of_neg_mgradient g hA hP hAP hα hs hu
   exact exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq g hf ha hA hP hAP hα hs hu hq
