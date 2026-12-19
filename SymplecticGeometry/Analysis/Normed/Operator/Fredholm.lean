@@ -12,7 +12,7 @@ import TauCeti.Analysis.Fredholm.Pi
 import TauCeti.Analysis.Fredholm.SemiFredholm
 
 /-!
-# Fredholm operators along connected families
+# Fredholm operators: connected families, projections and products
 
 ## Main results
 
@@ -25,6 +25,17 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
 * `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`: an operator on a closed subspace of
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
   Fredholm operators on the first factor plus an operator of finite rank, is Fredholm.
+
+## References
+
+The proof of `ContinuousLinearMap.isFredholm_fst` is the step of the proof of Tau Ceti's
+`ContinuousLinearMap.IsFredholm.coprod_of_finiteDimensional` that shows the projection is
+Fredholm, there for normed spaces, here for topological vector spaces. The proof of
+`ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add` follows the same proof: a composition
+of Fredholm operators, plus an operator of finite rank (Mathlib's
+`ContinuousLinearMap.IsFredholm.add_hasFiniteRange`), with Tau Ceti's
+`ContinuousLinearMap.IsFredholm.piMap` for the product and Mathlib's
+`Submodule.isFredholm_subtypeL` for the closed subspace.
 -/
 
 public section
