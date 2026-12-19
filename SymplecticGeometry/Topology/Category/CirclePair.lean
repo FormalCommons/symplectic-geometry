@@ -109,6 +109,34 @@ def act (P : CirclePair.{u}) (g : Circle) : forget.obj P ⟶ forget.obj P :=
 
 lemma act_def (P : CirclePair.{u}) (g : Circle) : act P g = (P.obj.ρ g).asHom := (rfl)
 
+/-- The unit of `Circle` acts on a circle pair by the identity. -/
+@[simp]
+lemma act_one (P : CirclePair.{u}) : act P 1 = 𝟙 _ := by
+  rw [act_def, Action.ρ_one, End.one_asHom]
+  -- `forget.obj P` is `P.obj.V` by definition (`forget_obj`); `rw [forget_obj]` cannot rewrite
+  -- the object of `𝟙`, since the type of the goal depends on it.
+  rfl
+
+/-- The action of a product `g * h` on a circle pair is that of `h` followed by that of `g`. -/
+@[reassoc]
+lemma act_mul (P : CirclePair.{u}) (g h : Circle) : act P (g * h) = act P h ≫ act P g := by
+  rw [act_def, act_def, act_def, map_mul, End.mul_asHom]
+  -- The two sides differ only in writing the objects of the composite as `forget.obj P` or as
+  -- `P.obj.V`, equal by definition (`forget_obj`); `rw` cannot rewrite them.
+  rfl
+
+/-- The unit of `Circle` fixes every point of the ambient space of a circle pair. -/
+lemma act_one_apply (P : CirclePair.{u}) (x : (forget.obj P).fst) :
+    TopPair.Hom.fst (act P 1) x = x := by
+  simp
+
+/-- On the ambient space of a circle pair, `g * h` acts by acting with `h` and then with `g`. -/
+@[simp]
+lemma act_mul_apply (P : CirclePair.{u}) (g h : Circle) (x : (forget.obj P).fst) :
+    TopPair.Hom.fst (act P (g * h)) x =
+      TopPair.Hom.fst (act P g) (TopPair.Hom.fst (act P h) x) := by
+  simp [act_mul]
+
 /-- The action of `Circle` on the ambient space of a circle pair is jointly continuous. -/
 lemma continuous_act (P : CirclePair.{u}) :
     Continuous fun p : Circle × (forget.obj P).fst ↦ TopPair.Hom.fst (act P p.1) p.2 :=
