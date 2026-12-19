@@ -274,14 +274,15 @@ open CategoryTheory
 variable {P} {Q R : CirclePair.{u}}
 
 /-- The map of the fibres of the Borel quotients induced by an equivariant map of circle pairs
-`f : P ⟶ Q`: `circleBorel.totalSpaceMap f` sends the fibre of $E(Y) \to B(Y)$ over `b` to the fibre
-of $E(Z) \to B(Z)$ over `baseSpaceMap f b`. -/
+`f : P ⟶ Q`, where `Q` has ambient space $Z$: `circleBorel.totalSpaceMap f` sends the fibre of
+$E(Y) \to B(Y)$ over `b` to the fibre of $E(Z) \to B(Z)$ over `baseSpaceMap f b`. -/
 def fiberMap (f : P ⟶ Q) (b : baseSpace P) (x : fiber P b) : fiber Q (baseSpaceMap f b) :=
   ⟨totalSpaceMap f x, by
     obtain ⟨x, rfl⟩ := x
     exact ((quotientMap_apply Q _).symm.trans (baseSpaceMap_quotientMap_apply f x).symm).trans
       (congrArg _ (quotientMap_apply P x))⟩
 
+/-- The map of fibres is `circleBorel.totalSpaceMap f` on points of $E(Y)$. -/
 @[simp]
 theorem coe_fiberMap (f : P ⟶ Q) (b : baseSpace P) (x : fiber P b) :
     (fiberMap f b x : totalSpace Q) = totalSpaceMap f x :=
@@ -309,6 +310,8 @@ def lineBundleMap (f : P ⟶ Q) :
     TotalSpace (𝕃 1) (lineBundle P) → TotalSpace (𝕃 1) (lineBundle Q) :=
   AssociatedBundle.totalSpaceBaseMap (baseSpaceMap f).hom (fiberMap f) (fiberMap_op_smul f)
 
+/-- The map of Borel line bundles is Tau Ceti's map of associated bundles induced by the map of
+principal bundles `circleBorel.fiberMap f`. -/
 theorem lineBundleMap_def (f : P ⟶ Q) :
     lineBundleMap f =
       AssociatedBundle.totalSpaceBaseMap (baseSpaceMap f).hom (fiberMap f) (fiberMap_op_smul f) :=
@@ -336,6 +339,7 @@ def lineBundleMapEquiv (f : P ⟶ Q) (b : baseSpace P) :
   AssociatedBundle.baseMapContinuousLinearEquiv ℂ (baseSpaceMap f).hom (fiberMap f)
     (fiberMap_op_smul f) b
 
+/-- The linear isomorphism of fibres sends `[x, z]` to `[f(x), z]`. -/
 @[simp]
 theorem lineBundleMapEquiv_mk (f : P ⟶ Q) {b : baseSpace P} (x : fiber P b) (z : 𝕃 1) :
     lineBundleMapEquiv f b (AssociatedBundle.mk Circle x z) =
