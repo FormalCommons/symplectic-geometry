@@ -56,8 +56,9 @@ chains of `(M, M \ {p})`.
   coefficients in `R` that Pardon's proof of Proposition 6.2.3 uses at a point. This is the
   pair of Tau Ceti's local homology `TauCeti.localHomology`. The map is given by
   morphisms `e t : L.line t ⟶ R` for the strata `t` of codimension `0`: on their chains it is
-  `e t` on the coefficients followed by the map of the inclusion `M^{≤t} ⊆ M`
-  (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
+  `e t` on the coefficients followed by the map of the inclusion of pairs into `(M, M \ {p})`,
+  Tau Ceti's `TopCat.restrictPreimagePairMap` (`SymplecticGeometry.stratumChainsToPointCompl`;
+  `SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
   chains of the other strata it is zero
   (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is Tau
   Ceti's `HomologicalComplex₂.totalAugmentation` of the map from the column `0`. The morphisms
@@ -439,57 +440,27 @@ section Interior
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   {M : Type w} [TopologicalSpace M] (σ : M → S) (p : M)
 
-/-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ {p})`, into the pair
-`TopPair.ofSubset {p}ᶜ` of local homology. -/
-def stratumPairToPointComplPair (s : S) :
-    stratumPair σ p s ⟶ TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)) :=
-  TopPair.ofHom (TopCat.ofHom (ContinuousMap.subtypeVal _))
-    (TopCat.ofHom ⟨fun x ↦ ⟨x.val, x.property.2⟩, by fun_prop⟩)
-
-theorem stratumPairToPointComplPair_def (s : S) :
-    stratumPairToPointComplPair σ p s =
-      TopPair.ofHom (TopCat.ofHom (ContinuousMap.subtypeVal _))
-        (TopCat.ofHom (⟨fun x ↦ ⟨x.val, x.property.2⟩, by fun_prop⟩ :
-          C(↥(σ ⁻¹' Iic s \ {p}), ↥({p}ᶜ : Set M)))) :=
-  (rfl)
-
-/-- On ambient spaces, the inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ {p})` is the
-inclusion of the closed stratum. -/
-@[simp]
-theorem stratumPairToPointComplPair_fst_apply (s : S) (x : (stratumPair σ p s).fst) :
-    TopPair.Hom.fst (stratumPairToPointComplPair σ p s) x = x.val :=
-  (rfl)
-
-/-- The inclusions of pairs of closed strata are compatible with the inclusions into
-`(M, M \ {p})`. -/
-@[reassoc (attr := simp)]
-theorem stratumPairMap_comp_stratumPairToPointComplPair {s t : S} (hst : s ≤ t) :
-    stratumPairMap σ p hst ≫ stratumPairToPointComplPair σ p t =
-      stratumPairToPointComplPair σ p s := by
-  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun x ↦ ?_)
-  rw [TopPair.Hom.fst_comp, TopCat.comp_app, stratumPairToPointComplPair_fst_apply,
-    stratumPairToPointComplPair_fst_apply, stratumPairMap, TopPair.ofInclusionMap_fst_apply]
-  exact Set.coe_inclusion (preimage_mono (Iic_subset_Iic.2 hst)) x
-
 section Preadditive
 
 variable [HasCoproducts.{w} C] [Preadditive C]
 
 /-- The map from the chains of a stratum `t` with coefficients in `X` to the relative chains of
 `(M, M \ {p})` with coefficients in `R`: the map `f : X ⟶ R` on the coefficients, followed by the
-map induced by the inclusion `M^{≤t} ⊆ M`. -/
+map of the inclusion of pairs `(M^{≤t}, M^{≤t} \ {p}) ⟶ (M, M \ {p})`
+(`TopCat.restrictPreimagePairMap`). -/
 def stratumChainsToPointCompl (t : S) {X R : C} (f : X ⟶ R) :
     stratumChains C σ p X t ⟶
       ((TopPair.singularChainComplexFunctor C).obj R).obj
         (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
   ((TopPair.singularChainComplexFunctor C).map f).app _ ≫
-    ((TopPair.singularChainComplexFunctor C).obj R).map (stratumPairToPointComplPair σ p t)
+    ((TopPair.singularChainComplexFunctor C).obj R).map
+      (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t))
 
 theorem stratumChainsToPointCompl_def (t : S) {X R : C} (f : X ⟶ R) :
     stratumChainsToPointCompl σ p t f =
       ((TopPair.singularChainComplexFunctor C).map f).app _ ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
-          (stratumPairToPointComplPair σ p t) :=
+          (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)) :=
   (rfl)
 
 /-- The map from the chains of a stratum induced by the zero coefficient map is zero. -/
@@ -525,8 +496,15 @@ theorem stratumChainsMap_comp_stratumChainsToPointCompl {s t : S} (hst : s < t)
       stratumChainsToPointCompl σ p s ((L.coboundary hst hdim).hom ≫ f) := by
   simp only [stratumChainsMap, stratumChainsToPointCompl, Category.assoc, Functor.map_comp,
     NatTrans.comp_app]
-  rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc, ← Functor.map_comp,
-    stratumPairMap_comp_stratumPairToPointComplPair]
+  have h : stratumPairMap σ p hst.le ≫
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t) =
+        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) :=
+    TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst.le)
+  rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc]
+  -- `rw [← Functor.map_comp]` fails: `stratumPair σ p t` is the source of
+  -- `TopCat.restrictPreimagePairMap` only up to `A \ B = A ∩ Bᶜ`, which is not reducible.
+  exact congrArg (fun g ↦ _ ≫ _ ≫ g)
+    ((((TopPair.singularChainComplexFunctor C).obj R).map_comp _ _).symm.trans (congrArg _ h))
 
 end Preadditive
 
