@@ -36,8 +36,10 @@ products and the continuity of the norm (`Topology/VectorBundle/Associated/Metri
 the action of `Circle` on `𝕃 k` is isometric. The compatibility of real and complex scalars on
 the fibres is `TauCeti.AssociatedBundle.instIsScalarTower`, in
 `SymplecticGeometry/Topology/VectorBundle/Associated/Basic.lean`. The `example`s of the file
-check these structures. The smooth structure, the identification of the bundle of weight one of
-the unitary frames of a Hermitian line bundle with that bundle, and the Euler classes are in
+check these structures. The relation between the Euler classes of the weights `k` and one is in
+`SymplecticGeometry/Topology/VectorBundle/Associated/Circle/EulerClass.lean`. The smooth
+structure, the identification of the bundle of weight one of the unitary frames of a Hermitian
+line bundle with that bundle, and the Euler classes that it gives are in
 `SymplecticGeometry/Geometry/Symplectic/AsymptoticallyHolomorphic/Power/Basic.lean`.
 
 `PowerBundle P k` is built as an associated bundle, not as a tensor power, so that its model fibre
