@@ -11,6 +11,7 @@ public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Fl
 public import SymplecticGeometry.Algebra.Homology.Embedding.Restriction
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 public import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
+import Mathlib.Tactic.Ring
 
 /-!
 # The flipped flag bicomplex of an interval diagram of cochain complexes
@@ -40,6 +41,18 @@ Mathlib's stupid truncation `HomologicalComplex.stupidTrunc`, and the projection
 `≤ N`. Passing between a cochain complex and its stupid truncation in this way follows Tau Ceti's
 `TopCat.KPresheaf.isHomotopyKSheaf_intervalDiagramTotal`.
 
+For finite `S` and values strictly supported in degrees `≤ N`, the flag total of the restricted
+diagram, extended back along `embeddingUpIntLE N`, is the total complex of the flipped flag
+bicomplex (`TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso`). This removes the truncation from
+the flag total that Tau Ceti's `TopCat.KPresheaf.intervalDiagramTotal` forms. The isomorphism
+passes to the total of the flipped flag complex (`HomologicalComplex₂.totalFlipIso`, as in Tau
+Ceti's `TauCeti.IntervalDiagram.totalFunctorIsoFlip`), commutes the total with the extension
+(`HomologicalComplex₂.totalExtendIso`) and then applies
+`TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso`. On the summand of a flag with `p + 1`
+vertices in the restricted degree `k` it is the multiplication by `(p * (k + N)).negOnePow`: the
+Koszul sign `(-1) ^ (p * k)` of the flip times the sign `(N * p).negOnePow` by which the tensor
+signs of `down ℕ` and `up ℤ` differ.
+
 ## Main definitions
 
 * `TauCeti.IntervalDiagram.flagFlipBicomplexFunctor`: the flipped and extended flag complex, as a
@@ -50,6 +63,9 @@ Mathlib's stupid truncation `HomologicalComplex.stupidTrunc`, and the projection
 * `TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso`: for values strictly supported in
   degrees `≤ N`, the flipped flag bicomplex as the extension of the flipped flag complex of the
   restricted diagram.
+* `TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso`: for finite `S` and values strictly
+  supported in degrees `≤ N`, the extended flag total of the restricted diagram as the total
+  complex of the flipped flag bicomplex.
 
 ## Main results
 
@@ -64,6 +80,9 @@ Mathlib's stupid truncation `HomologicalComplex.stupidTrunc`, and the projection
 * `TauCeti.IntervalDiagram.flagComplexι_flagFlipBicomplexRestrictionIso_hom`,
   `TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso_hom_naturality`: that isomorphism on
   the summands, and its naturality.
+* `TauCeti.IntervalDiagram.flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom`,
+  `TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso_hom_naturality`: the isomorphism
+  `flagFlipBicomplexTotalIso` on the summands, with its sign, and its naturality.
 
 ## References
 
@@ -341,6 +360,137 @@ lemma flagFlipBicomplexRestrictionIso_hom_naturality {A B : IntervalDiagram S (C
   rfl
 
 end Restriction
+
+section Total
+
+open ComplexShape
+
+variable [Finite S] (A : IntervalDiagram S (CochainComplex C ℤ)) (N : ℤ)
+  [∀ I, (A.obj I).IsStrictlyLE N]
+
+/-- When every value of `A` is strictly supported in degrees `≤ N`, the flag total of the diagram
+of chain complexes obtained by restricting every value of `A` along `embeddingUpIntLE N`, extended
+back along `embeddingUpIntLE N`, is the total complex of the flipped flag bicomplex of `A`. It is
+the composite of three isomorphisms: the extension of `HomologicalComplex₂.totalFlipIso`, which
+is the component at the restricted diagram of Tau Ceti's `totalFunctorIsoFlip` (the flag total as
+the total of the flipped flag complex); `HomologicalComplex₂.totalExtendIso` with the signs
+`ComplexShape.areTotalCompatible_embeddingUpIntLE_zero_right N`; and the total of
+`flagFlipBicomplexRestrictionIso`. On the summand of a flag with `p + 1` vertices in the restricted
+degree `k` it is the multiplication by `(p * (k + N)).negOnePow`
+(`flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom`). -/
+def flagFlipBicomplexTotalIso :
+    (total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N) ≅
+      (flagFlipBicomplex A).total (up ℤ) :=
+  ((embeddingUpIntLE N).extendFunctor C).mapIso
+      (HomologicalComplex₂.totalFlipIso
+        (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)) (down ℕ)).symm ≪≫
+    HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero_right N)
+      (HomologicalComplex₂.flip (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) ≪≫
+    HomologicalComplex₂.total.mapIso (flagFlipBicomplexRestrictionIso A N) (up ℤ)
+
+lemma flagFlipBicomplexTotalIso_hom :
+    (flagFlipBicomplexTotalIso A N).hom =
+      HomologicalComplex.extendMap
+          (HomologicalComplex₂.totalFlipIso
+            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)) (down ℕ)).inv
+          (embeddingUpIntLE N) ≫
+        (HomologicalComplex₂.totalExtendIso (areTotalCompatible_embeddingUpIntLE_zero_right N)
+          (HomologicalComplex₂.flip
+            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)))).hom ≫
+        HomologicalComplex₂.total.map (flagFlipBicomplexRestrictionIso A N).hom (up ℤ) :=
+  (rfl)
+
+/-- The isomorphism `flagFlipBicomplexTotalIso` on the summand of a flag `s` with `p + 1` vertices
+and the restricted degree `k`, that is, the cochain degree `q = N - k`: it is the multiplication by
+the sign `(p * (k + N)).negOnePow` followed by the inclusion `flagFlipBicomplexι` of the summand of
+`s` in bidegree `(q, -p)`. The sign is the product of the Koszul sign `(-1) ^ (p * k)` of
+`HomologicalComplex₂.totalFlipIso` and the sign `(N * p).negOnePow` of
+`ComplexShape.areTotalCompatible_embeddingUpIntLE_zero_right`. -/
+@[reassoc]
+lemma flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) {p : ℕ} (hp : #s = p + 1) {k n : ℕ}
+    (hkn : ComplexShape.π (down ℕ) (down ℕ) (down ℕ) (p, k) = n) {q n' : ℤ}
+    (hq : (embeddingUpIntLE N).f k = q) (hn : (embeddingUpIntLE N).f n = n') :
+    (flagComplexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) hs hp).f k ≫
+        HomologicalComplex₂.ιTotal (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))
+          (down ℕ) p k n hkn ≫
+        ((total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)).extendXIso _ hn).inv ≫
+        (flagFlipBicomplexTotalIso A N).hom.f n' =
+      ((p : ℤ) * (k + N)).negOnePow •
+        (((A.obj (op (flagInterval hs))).restrictionXIso _ hq).hom ≫
+          A.flagFlipBicomplexι hs hp q ≫
+          (flagFlipBicomplex A).ιTotal (up ℤ) q (-p) n' (by
+            simp only [ComplexShape.π_def, embeddingUpIntLE_f] at hkn hq hn ⊢
+            omega)) := by
+  rw [flagFlipBicomplexTotalIso_hom, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    HomologicalComplex.extendMap_f _ _ hn, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+    HomologicalComplex₂.ιTotal_totalFlipIso_f_inv_assoc, Linear.units_smul_comp,
+    Linear.comp_units_smul,
+    HomologicalComplex₂.ιTotal_extendXIso_inv_totalExtendIso_hom_f_assoc]
+  subst hq
+  have key : ∀ (j₁ j₂ : ℤ) (_ : j₁ = j₂) (hj₁ : (embeddingUpIntLE 0).f p = j₁)
+      (hj₂ : (embeddingUpIntLE 0).f p = j₂) (h₁ h₂) {Z : C}
+      (g : ((((HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).obj
+        (HomologicalComplex₂.flip
+          (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)))).total (up ℤ)).X n' ⟶ Z)),
+      (HomologicalComplex₂.extendFunctorObjXXIso (i := k) _ rfl hj₁).inv ≫
+          HomologicalComplex₂.ιTotal _ (up ℤ) _ j₁ n' h₁ ≫ g =
+        (HomologicalComplex₂.extendFunctorObjXXIso (i := k)
+          ((HomologicalComplex₂.flipFunctor C _ _).obj
+            (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))) rfl hj₂).inv ≫
+          HomologicalComplex₂.ιTotal
+            ((HomologicalComplex₂.extendFunctor C (embeddingUpIntLE N) (embeddingUpIntLE 0)).obj
+              ((HomologicalComplex₂.flipFunctor C _ _).obj
+                (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))))
+            (up ℤ) _ j₂ n' h₂ ≫ g := by
+    rintro _ _ rfl _ _ _ _ _ _
+    -- The two sides differ only in writing the flipped flag complex as `HomologicalComplex₂.flip`
+    -- or through `HomologicalComplex₂.flipFunctor`, as `flagFlipBicomplexRestrictionIso` does.
+    rfl
+  rw [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul, Category.assoc,
+    key _ (-p) (by simp) rfl (by simp) _
+      (by simp only [ComplexShape.π_def, embeddingUpIntLE_f] at hkn hn ⊢; omega),
+    HomologicalComplex₂.ιTotal_map,
+    flagComplexι_flagFlipBicomplexRestrictionIso_hom_assoc]
+  congr 1
+  rw [ComplexShape.σ_down_ℕ, Int.units_inv_eq_self, ← zpow_natCast, ← Int.negOnePow_def,
+    ← Int.negOnePow_add]
+  congr 1
+  rw [Nat.cast_mul]
+  ring
+
+/-- The isomorphism `flagFlipBicomplexTotalIso` is natural in the interval diagram. -/
+@[reassoc]
+lemma flagFlipBicomplexTotalIso_hom_naturality {A B : IntervalDiagram S (CochainComplex C ℤ)}
+    (α : A ⟶ B) (N : ℤ) [∀ I, (A.obj I).IsStrictlyLE N] [∀ I, (B.obj I).IsStrictlyLE N] :
+    HomologicalComplex.extendMap
+        (totalMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C)))
+        (embeddingUpIntLE N) ≫ (flagFlipBicomplexTotalIso B N).hom =
+      (flagFlipBicomplexTotalIso A N).hom ≫
+        HomologicalComplex₂.total.map ((flagFlipBicomplexFunctor S C).map α) (up ℤ) := by
+  -- The map of totals is stated between the totals of `HomologicalComplex₂.flip`, as the source
+  -- of `HomologicalComplex₂.totalExtendIso` in `flagFlipBicomplexTotalIso` is, so that
+  -- `totalExtendIso_hom_naturality` applies to it.
+  have h : totalMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C)) ≫
+        (HomologicalComplex₂.totalFlipIso
+          (flagComplex (B ⋙ (embeddingUpIntLE N).restrictionFunctor C)) (down ℕ)).inv =
+      (HomologicalComplex₂.totalFlipIso
+          (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)) (down ℕ)).inv ≫
+        HomologicalComplex₂.total.map (K := HomologicalComplex₂.flip _)
+          (L := HomologicalComplex₂.flip _) ((HomologicalComplex₂.flipFunctor C _ _).map
+          (flagComplexMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C))))
+          (down ℕ) := by
+    -- This is the naturality square of Tau Ceti's `totalFunctorIsoFlip`.
+    have := (totalFunctorIsoFlip S C).hom.naturality
+      (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C))
+    rwa [totalFunctorIsoFlip_hom_app, totalFunctorIsoFlip_hom_app] at this
+  rw [flagFlipBicomplexTotalIso_hom, flagFlipBicomplexTotalIso_hom,
+    ← HomologicalComplex.extendMap_comp_assoc, h, HomologicalComplex.extendMap_comp_assoc,
+    HomologicalComplex₂.totalExtendIso_hom_naturality_assoc, Category.assoc, Category.assoc,
+    ← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp,
+    flagFlipBicomplexRestrictionIso_hom_naturality]
+
+end Total
 
 end IntervalDiagram
 
