@@ -16,8 +16,9 @@ Two vertices `a` and `b` joined by a path have, at each distance `n` up to the d
 them, a vertex between them at distance `n` from `a`. In an acyclic graph, two such vertices at
 consecutive distances are the source and the target of a dart crossed from `a` to `b`; so the
 vertices between `a` and `b`, ordered by their distance from `a`, run along the path from `a` to
-`b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph the
-darts crossed from `a` to `b` are those through which every path from `a` to `b` passes.
+`b`. The darts of the reduced path lie on every path from `a` to `b`, so in an acyclic graph, when
+`a` and `b` are joined by a path, the darts crossed from `a` to `b` are those through which every
+path from `a` to `b` passes.
 
 Reduced paths between vertices of a convex set lift to the subgraph induced on the set, which
 keeps their distances (Tau Ceti's `TauCeti.SerreGraph.IsConvex.dist_induce`), so betweenness and
@@ -64,8 +65,9 @@ dart `e` is.
   acyclic graph, preserves crossings of darts.
 * `TauCeti.SerreGraph.dist_eq_one_iff`: vertices at distance one are distinct joined vertices with
   nothing else between them.
-* `TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`: in an acyclic graph, the darts
-  crossed from `a` to `b` are those through which every path from `a` to `b` passes.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_iff_forall_mem_darts`: in an acyclic graph, if `a` and
+  `b` are joined by a path, the darts crossed from `a` to `b` are those through which every path
+  from `a` to `b` passes.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
   `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
 * `TauCeti.SerreGraph.crosses_iff_crosses_rev_of_forall_src_eq`: if `e` and `f` are the only

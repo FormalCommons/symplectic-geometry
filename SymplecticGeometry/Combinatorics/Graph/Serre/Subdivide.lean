@@ -27,9 +27,12 @@ the half of the subdivided edge that does not contain `x` maps the subdivision o
 `x` and its reverse, and no other dart, to a dart of `Γ` and its reverse, so
 `TauCeti.SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap` applies.
 
-In a forest, a dart is crossed between two vertices (Tau Ceti's `TauCeti.SerreGraph.Crosses`)
-exactly when every path between them passes through it. Paths of `Γ` lift to the subdivision,
-each dart of the lift lying on a dart of the path, and paths of the subdivision project to `Γ`
+In a forest, a dart is crossed between two vertices joined by a path (Tau Ceti's
+`TauCeti.SerreGraph.Crosses`) exactly when every path between them passes through it. Paths of `Γ`
+lift to the subdivision, each dart of the lift lying on a dart of the path
+(`TauCeti.SerreGraph.exists_subdivide_path_subdivideOrigin_mem_darts`, which follows the
+construction of Tau Ceti's `TauCeti.SerreGraph.nonempty_subdivide_path` and
+`TauCeti.SerreGraph.nonempty_subdivide_path_dart`), and paths of the subdivision project to `Γ`
 by the collapses above; so between two old vertices, the initial half of a dart of `Γ` is crossed
 in the subdivision exactly when the dart is crossed in `Γ`. A path from an old vertex to the new
 one, continued to an end of the subdivided edge, then describes the darts crossed towards the new
@@ -43,6 +46,8 @@ subdivision.
 * `TauCeti.SerreGraph.isAcyclic_subdivide_iff`: a subdivision is acyclic exactly when the graph is.
 * `TauCeti.SerreGraph.isTree_subdivide_iff`: a subdivision is a tree exactly when the graph is.
 * `TauCeti.SerreGraph.IsTree.subdivide`: subdividing an edge of a tree gives a tree.
+* `TauCeti.SerreGraph.exists_subdivide_path_subdivideOrigin_mem_darts`: a path of `Γ` lifts to a
+  path of the subdivision whose darts lie on darts of the path.
 * `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_some_some_iff`,
   `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_some_none_iff`,
   `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_none_some_iff`: in a forest, the darts of the
@@ -217,9 +222,11 @@ private theorem subdivideProj_inl (e : Γ.E) :
     simp [subdivideProj, (Γ.rev_ne e).symm]
   · simp [subdivideProj, h]
 
-/-- Every path of `Γ` is replaced by a path of the subdivision with the same endpoints, whose darts
-lie on darts of the given path. -/
-private theorem exists_subdivide_path {x y : Γ.V} (p : Γ.Path x y) :
+/-- Every path of `Γ` is replaced by a path of the subdivision with the same endpoints, each of
+whose darts lies on a dart of the given path. This strengthens Tau Ceti's
+`TauCeti.SerreGraph.nonempty_subdivide_path`, whose construction it follows, with the darts of the
+lift. -/
+theorem exists_subdivide_path_subdivideOrigin_mem_darts {x y : Γ.V} (p : Γ.Path x y) :
     ∃ q : (Γ.subdivide a).Path (some x) (some y),
       ∀ z ∈ Path.darts _ q, Γ.subdivideOrigin a z ∈ Path.darts Γ p := by
   -- The vertex type of the subdivision reduces to `Option Γ.V`, which hides its quiver structure.
@@ -264,7 +271,7 @@ theorem IsAcyclic.crosses_subdivide_some_some_iff (h : Γ.IsAcyclic) {u w : Γ.V
   · obtain ⟨q⟩ := he.isBetween_src.nonempty_path
     obtain ⟨p, -⟩ := hproj q
     refine (h.crosses_iff_forall_mem_darts ⟨p⟩).2 fun p => ?_
-    obtain ⟨q, hq⟩ := exists_subdivide_path a p
+    obtain ⟨q, hq⟩ := exists_subdivide_path_subdivideOrigin_mem_darts a p
     simpa using hq _ (((h.subdivide a).crosses_iff_forall_mem_darts ⟨q⟩).1 he q)
   · obtain ⟨q⟩ := nonempty_subdivide_path a he.isBetween_src.nonempty_path.some
     refine ((h.subdivide a).crosses_iff_forall_mem_darts ⟨q⟩).2 fun q => ?_
