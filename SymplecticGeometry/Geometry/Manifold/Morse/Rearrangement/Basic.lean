@@ -29,7 +29,7 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
 
 * `TauCeti.mfderiv_eq_zero_iff_of_eventuallyEq_add_const` (at one point) and
   `TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`: `f` and `g` have the same
-  critical points. `Equiv.setCongr` of this equality is the identity on points.
+  critical points. `Set.equivOfEq` of this equality is the identity on points.
   `TauCeti.exists_eventuallyEq_add_const_of_mem_criticalPoints`: so `g` is `f` plus a constant
   near each critical point of `g`.
 * `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_eventuallyEq_add_const` and
@@ -38,6 +38,8 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
   take their hypotheses only at that point, so they apply when `f` changes near a single
   critical point. `TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const` gives the
   equality of the Morse indices at every critical point of `f`.
+  `TauCeti.criticalPointsOfIndexEquivOfForallEventuallyEqAddConst`: so the critical points of
+  `f` of index `n` are identified with those of `g` of index `n`, each point with itself.
 * `TauCeti.IsMorse.of_forall_eventuallyEq_add_const`: if `f` is Morse and `g` is smooth, then `g`
   is Morse.
 * `TauCeti.MorseChart.congrAddConst`: a Morse chart of `f` is a Morse chart, with the same chart,
@@ -293,6 +295,43 @@ theorem manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const
     manifoldMorseIndex 𝓘(ℝ, E) g p = manifoldMorseIndex 𝓘(ℝ, E) f p :=
   manifoldMorseIndex_eq_of_eventuallyEq_add_const
     (hloc p (mem_criticalPoints_iff_mfderiv_eq_zero.1 hp)).choose_spec
+
+section CriticalPointsOfIndex
+
+variable (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
+  (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c)
+
+/-- **The critical points of index `n` of `f` and of `g`.** If `g` strictly decreases along `X`
+wherever `df ≠ 0`, and is `f` plus a constant near each critical point of `f`, the critical points
+of `f` of Morse index `n` are identified with those of `g` of Morse index `n`, each point with
+itself. -/
+noncomputable def criticalPointsOfIndexEquivOfForallEventuallyEqAddConst (n : ℕ) :
+    {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} ≃
+      {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} :=
+  (Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc).symm).subtypeEquiv
+    fun p ↦ by
+      rw [Set.equivOfEq_apply, manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const hloc
+        p.property]
+
+/-- The identification of the critical points of index `n` keeps each point. -/
+@[simp]
+theorem coe_criticalPointsOfIndexEquivOfForallEventuallyEqAddConst_apply (n : ℕ)
+    (p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n}) :
+    (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n p :
+        criticalPoints 𝓘(ℝ, E) g) =
+      Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc).symm p :=
+  (rfl)
+
+/-- The inverse identification of the critical points of index `n` keeps each point. -/
+@[simp]
+theorem coe_criticalPointsOfIndexEquivOfForallEventuallyEqAddConst_symm_apply (n : ℕ)
+    (p : {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n}) :
+    ((criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n).symm p :
+        criticalPoints 𝓘(ℝ, E) f) =
+      Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc) p :=
+  (rfl)
+
+end CriticalPointsOfIndex
 
 /-- **A change of function under a fixed field keeps the Morse property.** If `f` is Morse, `g`
 is smooth, `g` strictly decreases along `X` wherever `df ≠ 0`, and `g` is `f` plus a constant near

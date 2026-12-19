@@ -20,8 +20,10 @@ data `𝔬` for `(f, X)` give orientation data `𝔬.congrEventuallyAddConst hdg
 (`SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Basic` and `…Rearrangement.Sign`).
 
 This file shows that the integral Morse complexes of `(f, X, 𝔬)` and of `(g, X)` with these data
-are the same up to the identification of the critical points. The flows agree, so the signed
-count of the trajectories from `p` to `q` defined with `f` can be read on the middle level of `g`
+are the same up to the identification of the critical points of each index
+(`TauCeti.criticalPointsOfIndexEquivOfForallEventuallyEqAddConst`, in `…Rearrangement.Basic`).
+The flows agree, so the signed count of the trajectories from `p` to `q` defined with `f` can be
+read on the middle level of `g`
 (`TauCeti.IsAdaptedPseudoGradient.signedTrajectoryCount_eq_finsum_morseTrajectorySlice`), and
 there each trajectory has the same sign for `f` and for `g`
 (`TauCeti.IsAdaptedPseudoGradient.trajectorySign_congrEventuallyAddConst`). So the boundary
@@ -30,8 +32,6 @@ compatibly with the boundaries.
 
 ## Main definitions
 
-* `TauCeti.criticalPointsOfIndexEquivOfForallEventuallyEqAddConst`: the identification of the
-  critical points of index `n` of `f` with those of `g`; it is the identity on points.
 In the namespace `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale`:
 
 * `signedMorseComplexIsoOfForallEventuallyEqAddConst`: the isomorphism of the integral Morse
@@ -73,40 +73,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {f g : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
   (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c)
-
-/-! ### The critical points of each index -/
-
-/-- **The critical points of index `n` of `f` and of `g`.** If `g` strictly decreases along `X`
-wherever `df ≠ 0`, and is `f` plus a constant near each critical point of `f`, the critical points
-of `f` of Morse index `n` are identified with those of `g` of Morse index `n`, each point with
-itself. -/
-noncomputable def criticalPointsOfIndexEquivOfForallEventuallyEqAddConst (n : ℕ) :
-    {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n} ≃
-      {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n} :=
-  (Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc).symm).subtypeEquiv
-    fun p ↦ by
-      rw [Set.equivOfEq_apply, manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const hloc
-        p.property]
-
-/-- The identification of the critical points of index `n` keeps each point. -/
-@[simp]
-theorem coe_criticalPointsOfIndexEquivOfForallEventuallyEqAddConst_apply (n : ℕ)
-    (p : {p : criticalPoints 𝓘(ℝ, E) f // manifoldMorseIndex 𝓘(ℝ, E) f p = n}) :
-    (criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n p :
-        criticalPoints 𝓘(ℝ, E) g) =
-      Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc).symm p :=
-  (rfl)
-
-/-- The inverse identification of the critical points of index `n` keeps each point. -/
-@[simp]
-theorem coe_criticalPointsOfIndexEquivOfForallEventuallyEqAddConst_symm_apply (n : ℕ)
-    (p : {p : criticalPoints 𝓘(ℝ, E) g // manifoldMorseIndex 𝓘(ℝ, E) g p = n}) :
-    ((criticalPointsOfIndexEquivOfForallEventuallyEqAddConst hdg hloc n).symm p :
-        criticalPoints 𝓘(ℝ, E) f) =
-      Set.equivOfEq (criticalPoints_eq_of_forall_eventuallyEq_add_const hdg hloc) p :=
-  (rfl)
-
-variable [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
+  [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M]
 
 namespace IsAdaptedPseudoGradient.IsMorseSmale
 
