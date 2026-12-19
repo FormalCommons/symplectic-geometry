@@ -86,8 +86,8 @@ theorem _root_.Flow.eventually_comp_comp_symm_mem_range_and_eq_zero (φ : Flow �
     exact ⟨q y, hy', q.left_inv hy⟩
   -- Between times `0` and `t`, the orbits of the points near `c` stay in `S`.
   have htube : ∀ᶠ z in 𝓝 (0 : E), ∀ u ∈ uIcc 0 t, φ u (q.symm z) ∈ S :=
-    hqs.tendsto.eventually (p := fun y ↦ ∀ u ∈ uIcc 0 t, φ u y ∈ S) <| hcs ▸
-      φ.eventually_forall_apply_mem_of_isCompact isCompact_uIcc fun u _ ↦ by rwa [hφc]
+    hqs.eventually <| φ.eventually_forall_apply_mem_of_isCompact isCompact_uIcc fun u _ ↦ by
+      rwa [hcs, hφc]
   have hφt : ContinuousAt (φ t ∘ q.symm) 0 :=
     (φ.continuous continuous_const continuous_id).continuousAt.comp hqs
   have hsrc : ∀ᶠ z in 𝓝 (0 : E), φ t (q.symm z) ∈ q.source :=
