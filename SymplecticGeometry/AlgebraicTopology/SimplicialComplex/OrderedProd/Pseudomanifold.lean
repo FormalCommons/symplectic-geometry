@@ -50,6 +50,14 @@ longest chain of `τK ×ˢ t`, for a top simplex `t` of `L`
 For `k = 0` the boundary subcomplex of `K` is empty, so only `L` contributes, and likewise for
 `l = 0`.
 
+When `L` is a simplex `simplex V`, its boundary subcomplex is `simplexBoundary V`
+(`PreAbstractSimplicialComplex.pseudomanifoldBoundary_simplex`), so the boundary of the product
+is the union of the products of `K` with `simplexBoundary V` and of the boundary of `K` with
+`simplex V`. For the cylinder `K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, where the full complex `⊤`
+is `simplex univ` (`PreAbstractSimplicialComplex.simplex_univ`), the product of `K` with
+`simplexBoundary univ` is the union of the two ends, the copies of `K` at `0` and at `1`
+(`PreAbstractSimplicialComplex.orderedProdLex_simplex_singleton`).
+
 ## Main results
 
 * `PreAbstractSimplicialComplex.card_image_fst_snd_of_mem_orderedProd`,
@@ -67,6 +75,11 @@ For `k = 0` the boundary subcomplex of `K` is empty, so only `L` contributes, an
 * `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProd_iff`,
   `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`: the boundary
   subcomplex of the product.
+* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff`: the
+  boundary subcomplex of the product with a simplex.
+* `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_top_iff`: the
+  boundary subcomplex of the cylinder on `α ×ₗ Fin 2` has three pieces, the cylinder on the
+  boundary of `K` and the two ends.
 
 ## References
 
@@ -392,6 +405,43 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_iff (hK : K.IsPure k) (hL : L.
           (σ.image ofLex).image Prod.snd ∈ L.pseudomanifoldBoundary l) := by
   rw [mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex,
     mem_pseudomanifoldBoundary_orderedProd_iff hK hL, mem_orderedProdLex_iff]
+
+
+/-- If `K` is pure of dimension `k` and `V` has `l + 1` elements, the boundary subcomplex of
+`K.orderedProdLex (simplex V)`, as a pseudomanifold of dimension `k + l`, is the union of
+`(K.pseudomanifoldBoundary k).orderedProdLex (simplex V)` and
+`K.orderedProdLex (simplexBoundary V)`. -/
+theorem mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff (hK : K.IsPure k) {V : Finset β}
+    (hV : V.card = l + 1) {σ : Finset (α ×ₗ β)} :
+    σ ∈ (K.orderedProdLex (simplex V)).pseudomanifoldBoundary (k + l) ↔
+      σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex (simplex V) ∨
+        σ ∈ K.orderedProdLex (simplexBoundary V) := by
+  have hKb : (σ.image ofLex).image Prod.fst ∈ K.pseudomanifoldBoundary k →
+      (σ.image ofLex).image Prod.fst ∈ K := fun h => K.pseudomanifoldBoundary_le k h
+  have hVb : (σ.image ofLex).image Prod.snd ∈ simplexBoundary V →
+      (σ.image ofLex).image Prod.snd ∈ simplex V := fun h => simplexBoundary_le_simplex h
+  simp only [mem_pseudomanifoldBoundary_orderedProdLex_iff hK (isPure_simplex hV),
+    pseudomanifoldBoundary_simplex hV, mem_orderedProdLex_iff, mem_orderedProd_iff]
+  tauto
+
+/-- If `K` is pure of dimension `k`, the boundary subcomplex of the cylinder
+`K.orderedProdLex ⊤` on `α ×ₗ Fin 2`, as a pseudomanifold of dimension `k + 1`, has three
+pieces: the cylinder `(K.pseudomanifoldBoundary k).orderedProdLex ⊤` on the boundary of `K`, and
+the copies of `K` at the ends `0` and `1`. -/
+theorem mem_pseudomanifoldBoundary_orderedProdLex_top_iff (hK : K.IsPure k)
+    {σ : Finset (α ×ₗ Fin 2)} :
+    σ ∈ (K.orderedProdLex ⊤).pseudomanifoldBoundary (k + 1) ↔
+      σ ∈ (K.pseudomanifoldBoundary k).orderedProdLex ⊤ ∨
+        σ ∈ K.map (fun a => toLex (a, 0)) ∨ σ ∈ K.map (fun a => toLex (a, 1)) := by
+  rw [← simplex_univ]
+  have hV : ∀ t : Finset (Fin 2),
+      t ∈ simplexBoundary univ ↔ t ∈ simplex {0} ∨ t ∈ simplex {1} := by
+    simp only [mem_simplexBoundary, mem_simplex]
+    decide
+  rw [mem_pseudomanifoldBoundary_orderedProdLex_simplex_iff hK (by simp),
+    ← orderedProdLex_simplex_singleton, ← orderedProdLex_simplex_singleton]
+  simp only [mem_orderedProdLex_iff, mem_orderedProd_iff, hV]
+  tauto
 
 end PreAbstractSimplicialComplex
 
