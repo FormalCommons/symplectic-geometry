@@ -60,6 +60,9 @@ commutative squares of natural transformations:
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
 `CochainComplex.isStrictlyLE_mappingCone`.
+
+In each degree, the third map of the standard triangle `mappingCone φ ⟶ K⟦1⟧` is `-fst φ`
+(`CochainComplex.mappingCone.triangle_mor₃_f_shiftFunctorObjXIso_hom`).
 -/
 
 public section
@@ -212,6 +215,20 @@ lemma mono_map_f (p q : ℤ) (hpq : p + 1 = q) [Mono (a.f q)] [Mono (b.f p)] :
       reassoc_of% hg, zero_comp, zero_comp]
 
 end Mono
+
+section Triangle
+
+variable {K L : CochainComplex C ℤ} (φ : K ⟶ L)
+
+/-- In components, the third morphism `mappingCone φ ⟶ K⟦1⟧` of the standard triangle is
+`-fst φ`. -/
+@[reassoc]
+lemma triangle_mor₃_f_shiftFunctorObjXIso_hom (p q : ℤ) (hpq : p + 1 = q) :
+    (triangle φ).mor₃.f p ≫ (K.shiftFunctorObjXIso 1 p q (by lia)).hom =
+      -(fst φ).val.v p q hpq := by
+  apply ext_from φ q p hpq <;> simp
+
+end Triangle
 
 end CochainComplex.mappingCone
 

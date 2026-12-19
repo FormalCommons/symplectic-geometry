@@ -58,6 +58,9 @@ of `y` (`TopPair.ofSubsetComplSingletonIso`).
   `TauCeti.IsManifoldBoundaryPair.isZero_singularHomology_ofInclusion_of_notMem`,
   `TauCeti.IsManifoldBoundaryPair.nonempty_singularHomology_ofInclusion_iso_of_notMem`: the same
   for the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`.
+* `TauCeti.IsManifoldBoundaryPair.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`:
+  when the whole space `X` is a manifold with boundary `B`, the relative chains of
+  `(X, X ∖ {x})` are acyclic at a point `x ∈ B`.
 
 ## References
 
@@ -156,6 +159,19 @@ theorem nonempty_singularHomology_ofInclusion_iso_of_notMem (h : IsManifoldBound
       (inter_subset_left : Y ∩ {y}ᶜ ⊆ Y)).singularHomology R k ≅ R) :=
   let ⟨i⟩ := h.nonempty_localHomology_iso_of_notMem R (y := ⟨y, hy⟩) hyB hk
   ⟨(TopPair.singularHomologyMapIso R (TopPair.ofSubsetComplSingletonIso hy) k).symm ≪≫ i⟩
+
+/-! ### A manifold with boundary filling its space -/
+
+/-- **The relative chains of a manifold with boundary at a boundary point are acyclic.** If the
+whole space `X` is a topological manifold with boundary `B` and `x ∈ B`, then the relative
+singular chains of `(X, X ∖ {x})` have zero homology in every degree. -/
+theorem acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem
+    (h : IsManifoldBoundaryPair (univ : Set X) B n) {x : X} (hxB : x ∈ B) :
+    ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R).Acyclic := fun k ↦ by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  exact (h.isZero_singularHomology_ofInclusion_of_mem R hxB k).of_iso
+    (TopPair.singularHomologyMapIso R
+      (TopPair.ofInclusionIsoOfSubset _ mem_univ fun _ ↦ by simp) k).symm
 
 end IsManifoldBoundaryPair
 
