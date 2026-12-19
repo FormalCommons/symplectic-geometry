@@ -51,7 +51,7 @@ For a finite-dimensional model, positivity of `σ(v, A v)` on the nonzero tangen
 open condition when both the smooth two-form `σ` and a field `A` of tangent endomorphisms vary
 with the point, `A` being only continuous as a section of `End(TM)`
 (`TauCeti.SmoothTwoForm.eventually_forall_eval₂_pos`,
-`TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`). The field `x ↦ -σ(A x ·, ·)` of
+`TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_eval₂_pos`). The field `x ↦ -σ(A x ·, ·)` of
 bilinear forms is a continuous section of the bilinear bundle (Tau Ceti's
 `TauCeti.SmoothTwoForm.contMDiff_flat` and `ContinuousAt.clm_bundle_comp`), its diagonal is
 `v ↦ σ(v, A v)`, and diagonal positivity is open in the total space of that bundle
@@ -74,7 +74,7 @@ and Tau Ceti's `TauCeti.isOpen_setOf_forall_bilinear_apply_endomorphism_pos` app
 * `TauCeti.SmoothAlmostComplexStructure.im_inChart_apply_one_pos_of_tames`.
 * `TauCeti.SmoothAlmostComplexStructure.inChart_apply_one_ne_neg_I_of_tames`.
 * `TauCeti.SmoothTwoForm.eventually_forall_eval₂_pos`.
-* `TauCeti.SmoothTwoForm.isOpen_setOf_forall_eval₂_pos`.
+* `TauCeti.SmoothTwoForm.isOpen_setOfPred_forall_eval₂_pos`.
 * `TauCeti.SmoothTwoForm.eventually_forall_eval₂_mfderiv_pos`.
 
 ## References
@@ -227,7 +227,7 @@ theorem eventually_forall_eval₂_pos {x₀ : M}
 /-- For a finite-dimensional model, if the field `A` of tangent endomorphisms is continuous on an
 open set `U` as a section of `End(TM)`, then the points of `U` at which `σ(v, A x v) > 0` for every
 nonzero tangent vector `v` form an open set. -/
-theorem isOpen_setOf_forall_eval₂_pos {U : Set M} (hU : IsOpen U)
+theorem isOpen_setOfPred_forall_eval₂_pos {U : Set M} (hU : IsOpen U)
     (hA : ContinuousOn (fun x ↦ TotalSpace.mk' (E →L[ℝ] E)
       (E := fun x : M ↦ TangentSpace I x →L[ℝ] TangentSpace I x) x (A x)) U) :
     IsOpen {x | x ∈ U ∧ ∀ v : TangentSpace I x, v ≠ 0 → 0 < σ.eval₂ x v (A x v)} := by

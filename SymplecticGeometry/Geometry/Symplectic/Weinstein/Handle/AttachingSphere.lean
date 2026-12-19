@@ -85,7 +85,7 @@ that level, and horizontal for its contact form.
   sends a stable set into its part on the lower level.
 * `SymplecticGeometry.IsWeinsteinStructure.ker_mfderiv_flow_levelCrossingTime`: the kernel of the
   derivative of the backward map at `x` is the span of `X x`.
-* `SymplecticGeometry.IsWeinsteinStructure.subsingleton_setOf_flow_apply_eq` and
+* `SymplecticGeometry.IsWeinsteinStructure.subsingleton_setOfPred_flow_apply_eq` and
   `.eq_levelCrossingTime_iff_of_mem_Ioo`: if `f` has no critical point in `f ⁻¹' Ioo a b`, an
   orbit meets a level `ℓ ∈ Ioo a b` at most once, and if it meets it, exactly at the time
   `Flow.levelCrossingTime φ f ℓ x`; `.contMDiffOn_levelCrossingTime_prod` and
@@ -146,7 +146,7 @@ nondegeneracy nor the cobordism is needed. The backward orbit reaches the level 
 band `f ⁻¹' Icc a (f x)` is compact, since `f` is proper, and the reversed field `-X` decreases
 `f` on it, so that `SymplecticGeometry.exists_forall_isMIntegralCurve_apply_lt` applies to the
 reversed orbit. It meets the level at most once by
-`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos` with `g = f`, since `df(X) > 0` on a
+`TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos` with `g = f`, since `df(X) > 0` on a
 regular level. The smoothness is the implicit function theorem
 at the regular level `a`, in the form of
 `SymplecticGeometry.IsWeinsteinStructure.contMDiffOn_flow_levelCrossingTime_of_mvfderiv_pos`
@@ -162,7 +162,7 @@ the orbit of `x` reaches the level by
 For a moving level, `df (X) > 0` on `f ⁻¹' Ioo a b` by
 `IsGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty`. So each orbit
 meets a level in `Ioo a b` at most once, by
-`TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos`, and the smoothness in the point and
+`TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos`, and the smoothness in the point and
 the level is that of a complete field that crosses upwards the levels in an open set of values:
 `TauCeti.contMDiffOn_levelCrossingTime_prod` and `TauCeti.contMDiffOn_flow_levelCrossingTime_prod`.
 
@@ -310,7 +310,7 @@ theorem eq_levelCrossingTime_iff (hc : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹
   obtain ⟨s, -, hs⟩ := hW.exists_nonpos_flow_apply_eq hc hx
   exact ⟨fun h ↦ h ▸ Flow.apply_flow_levelCrossingTime ⟨s, hs⟩, fun h ↦
     (Flow.levelCrossingTime_eq_of_subsingleton
-      (_root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+      (_root_.TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
         (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow
         (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp)) (fun _ hy ↦
           hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_Ico_eq_empty
@@ -391,9 +391,9 @@ variable {b ℓ : ℝ}
 /-- **An orbit meets a regular level at most once.** If `f` has no critical point in
 `f ⁻¹' Ioo a b` and `ℓ ∈ Ioo a b`, the orbit of each point `x` lies on the level `f ⁻¹' {ℓ}` at
 most at one time. -/
-theorem subsingleton_setOf_flow_apply_eq (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅)
+theorem subsingleton_setOfPred_flow_apply_eq (hab : criticalPoints 𝓘(ℝ, E) f ∩ f ⁻¹' Ioo a b = ∅)
     (hℓ : ℓ ∈ Ioo a b) (x : M) : {t | f (hW.flow t x) = ℓ}.Subsingleton :=
-  _root_.TauCeti.subsingleton_setOf_flow_apply_eq_of_mvfderiv_pos
+  _root_.TauCeti.subsingleton_setOfPred_flow_apply_eq_of_mvfderiv_pos
     (hW.contMDiff_field.of_le (by simp)) hW.isCompleteVectorField hW.flowOf_eq_flow
     (hW.isGeneralizedMorse.contMDiff.mdifferentiable (by simp))
     (fun _ hy ↦ hW.isGradientLike.mvfderiv_apply_pos_of_criticalPoints_inter_preimage_eq_empty
@@ -407,7 +407,7 @@ theorem eq_levelCrossingTime_iff_of_mem_Ioo
     (hx : ∃ t, f (hW.flow t x) = ℓ) {t : ℝ} :
     t = Flow.levelCrossingTime hW.flow f ℓ x ↔ f (hW.flow t x) = ℓ :=
   ⟨fun h ↦ h ▸ Flow.apply_flow_levelCrossingTime hx, fun h ↦
-    (Flow.levelCrossingTime_eq_of_subsingleton (hW.subsingleton_setOf_flow_apply_eq hab hℓ x)
+    (Flow.levelCrossingTime_eq_of_subsingleton (hW.subsingleton_setOfPred_flow_apply_eq hab hℓ x)
       h).symm⟩
 
 /-! ### Smoothness in the point and the level -/

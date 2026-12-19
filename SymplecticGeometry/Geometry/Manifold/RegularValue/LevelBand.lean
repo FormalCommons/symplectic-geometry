@@ -27,9 +27,9 @@ differential of `φ` does not vanish there either.
 The argument has three steps.
 
 * At a point `x` where `φ` is regular, the sublevel set `{φ ≤ φ x}` is a set of unique
-  differentiability (`HasFDerivAt.uniqueDiffWithinAt_setOf_le`, in a chart), so a function that
+  differentiability (`HasFDerivAt.uniqueDiffWithinAt_setOfPred_le`, in a chart), so a function that
   agrees with `φ` on it has the same differential at `x`
-  (`SymplecticGeometry.mfderiv_eq_of_eqOn_setOf_le`).
+  (`SymplecticGeometry.mfderiv_eq_of_eqOn_setOfPred_le`).
 * Near a point where the two differentials agree and do not vanish, `dφ` is not a nonpositive
   multiple of `dφ̂` (`SymplecticGeometry.eventually_mfderiv_ne_neg_smul`). In the chart at the
   point the two differentials, composed with the same change of tangent coordinates, are
@@ -61,14 +61,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [Top
 omit [IsManifold 𝓘(ℝ, E) 1 M] in
 /-- At a point `x` that is not critical for `φ`, a function `φ'` that is differentiable at `x`
 and agrees with `φ` on the sublevel set `{y | φ y ≤ φ x}` has the same differential at `x`. -/
-theorem mfderiv_eq_of_eqOn_setOf_le (hφ' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ' x)
+theorem mfderiv_eq_of_eqOn_setOfPred_le (hφ' : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ' x)
     (hx : x ∉ criticalPoints 𝓘(ℝ, E) φ) (h : EqOn φ' φ {y | φ y ≤ φ x}) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ' x = mfderiv 𝓘(ℝ, E) 𝓘(ℝ) φ x := by
   have hφ : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) φ x := by
     by_contra hφ
     exact hx (mem_criticalPoints_iff_mfderiv_eq_zero.2 (mfderiv_zero_of_not_mdifferentiableAt hφ))
   rw [mem_criticalPoints_iff_fderiv_comp_extChartAt_symm_eq_zero] at hx
-  have hs := hφ.differentiableAt_comp_extChartAt_symm.hasFDerivAt.uniqueDiffWithinAt_setOf_le hx
+  have hs := hφ.differentiableAt_comp_extChartAt_symm.hasFDerivAt.uniqueDiffWithinAt_setOfPred_le hx
   simp only [Function.comp_apply, extChartAt_to_inv] at hs
   refine UniqueMDiffWithinAt.mfderiv_eq_of_eqOn ?_ (le_refl (φ x)) hφ' hφ h
   simpa [UniqueMDiffWithinAt, preimage_ofPred_eq] using hs
@@ -128,7 +128,7 @@ theorem exists_pos_mfderiv_ne_neg_smul_of_eqOn {D : Set M} {δ₀ δ₂ : ℝ}
     have hxD : x ∈ D := hφD (show φ x ≤ 0 from hx0.le)
     have hφ'x := hφ'.contMDiffAt (hD.mem_nhds hxD)
     have hφx := hφ x
-    have heqx := mfderiv_eq_of_eqOn_setOf_le (hφ'x.mdifferentiableAt one_ne_zero) (hcrit x hx0)
+    have heqx := mfderiv_eq_of_eqOn_setOfPred_le (hφ'x.mdifferentiableAt one_ne_zero) (hcrit x hx0)
       (by rwa [hx0])
     filter_upwards [hD.mem_nhds hxD, eventually_mfderiv_ne_neg_smul hφx hφ'x heqx
       fun h ↦ hcrit x hx0 (mem_criticalPoints_iff_mfderiv_eq_zero.2 h)] with y hy h

@@ -119,7 +119,7 @@ theorem mem_ball_of_norm_le_one {z : ℂ} (hz : ‖z‖ ≤ 1) : z ∈ ball :=
 
 /-- For `s ≤ 2`, the points of the ball of radius `2` of norm less than `s` form, in `ℂ`, the
 ball of radius `s` about `0`. -/
-theorem image_val_setOf_norm_lt {s : ℝ} (hs : s ≤ 2) :
+theorem image_val_setOfPred_norm_lt {s : ℝ} (hs : s ≤ 2) :
     ((↑) : ball → ℂ) '' {z | ‖(z : ℂ)‖ < s} = Metric.ball 0 s := by
   ext w
   refine ⟨fun ⟨z, hz, h⟩ ↦ h ▸ mem_ball_zero_iff.2 hz, fun hw ↦ ?_⟩
@@ -128,7 +128,7 @@ theorem image_val_setOf_norm_lt {s : ℝ} (hs : s ≤ 2) :
 
 /-- For `s < 2`, the points of the ball of radius `2` of norm at most `s` form, in `ℂ`, the
 closed ball of radius `s` about `0`. -/
-theorem image_val_setOf_norm_le {s : ℝ} (hs : s < 2) :
+theorem image_val_setOfPred_norm_le {s : ℝ} (hs : s < 2) :
     ((↑) : ball → ℂ) '' {z | ‖(z : ℂ)‖ ≤ s} = Metric.closedBall 0 s := by
   ext w
   refine ⟨fun ⟨z, hz, h⟩ ↦ h ▸ mem_closedBall_zero_iff.2 hz, fun hw ↦ ?_⟩
