@@ -107,9 +107,7 @@ theorem absoluteVirtualComplexIsoMappingCone_hom :
       intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
           (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom ≫
         (intervalDiagramTotalMappingConeIso _ _).hom :=
-  -- `Iso.trans_hom` and `intervalDiagramTotalMapIso_hom` do not rewrite here: the source is written
-  -- `absoluteVirtualComplex`, which is by definition the flag total they mention.
-  (rfl)
+  (Iso.trans_hom _ _).trans (congrArg (· ≫ _) (intervalDiagramTotalMapIso_hom _ _))
 
 /-- **The restriction to the absolute complex is the inclusion into the cone.** Under
 `absoluteVirtualComplexIsoMappingCone`, Tau Ceti's restriction `virtualComplexToAbsolute` from the
