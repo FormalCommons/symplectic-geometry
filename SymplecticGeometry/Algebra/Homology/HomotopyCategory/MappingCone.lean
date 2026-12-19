@@ -69,6 +69,10 @@ Its values are strictly supported in degrees `≤ N` when those of `F` and `G` a
 In each degree, the third map of the standard triangle `mappingCone φ ⟶ K⟦1⟧` is `-fst φ`
 (`CochainComplex.mappingCone.triangle_mor₃_f_shiftFunctorObjXIso_hom`).
 
+When the source of `φ` is zero, so that `inr φ` is an isomorphism (Tau Ceti's
+`CochainComplex.mappingCone.isIso_inr_of_isZero`), its inverse is `desc φ 0 (𝟙 _)`
+(`CochainComplex.mappingCone.inv_inr_of_isZero`).
+
 In an abelian category, on cohomology:
 
 * the third map of the triangle is natural for the map of mapping cones induced by a commutative
@@ -79,10 +83,6 @@ In an abelian category, on cohomology:
   (`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`). It restates Mathlib's
   `CochainComplex.mappingCone.homologySequenceδ_triangleh` outside the homotopy category, by the
   steps of Tau Ceti's `CochainComplex.mappingCone.shiftMap_mappingConeCompTriangle_mor₃`.
-
-When the source of `φ` is zero, so that `inr φ` is an isomorphism (Tau Ceti's
-`CochainComplex.mappingCone.isIso_inr_of_isZero`), its inverse is `desc φ 0 (𝟙 _)`
-(`CochainComplex.mappingCone.inv_inr_of_isZero`).
 -/
 
 public section
@@ -248,6 +248,13 @@ lemma triangle_mor₃_f_shiftFunctorObjXIso_hom (p q : ℤ) (hpq : p + 1 = q) :
       -(fst φ).val.v p q hpq := by
   apply ext_from φ q p hpq <;> simp
 
+/-- If the source of `φ : K ⟶ L` is zero, the inverse of the isomorphism
+`inr φ : L ⟶ mappingCone φ` is the map `mappingCone φ ⟶ L` that is zero on `K⟦1⟧` and the
+identity on `L`. -/
+lemma inv_inr_of_isZero (hK : IsZero K) [IsIso (inr φ)] :
+    inv (inr φ) = desc φ 0 (𝟙 L) (by rw [hK.eq_of_src φ 0]; simp) :=
+  IsIso.inv_eq_of_hom_inv_id (inr_desc _ _ _ _)
+
 end Triangle
 
 end CochainComplex.mappingCone
@@ -285,14 +292,6 @@ lemma homologyMap_map_comp_triangle_mor₃ (n₀ n₁ : ℤ) (h : 1 + n₀ = n�
     (((HomologicalComplex.homologyFunctor C _ 0).shiftIso 1 n₀ n₁ h).hom.naturality a)
 
 end Map
-
-/-- If the source of `φ : K ⟶ L` is zero, the inverse of the isomorphism
-`inr φ : L ⟶ mappingCone φ` is the map `mappingCone φ ⟶ L` that is zero on `K⟦1⟧` and the
-identity on `L`. -/
-lemma inv_inr_of_isZero {K L : CochainComplex C ℤ} (φ : K ⟶ L) (hK : IsZero K)
-    [IsIso (inr φ)] :
-    inv (inr φ) = desc φ 0 (𝟙 L) (by rw [hK.eq_of_src φ 0]; simp) :=
-  IsIso.inv_eq_of_hom_inv_id (inr_desc _ _ _ _)
 
 variable {S : ShortComplex (CochainComplex C ℤ)}
 
