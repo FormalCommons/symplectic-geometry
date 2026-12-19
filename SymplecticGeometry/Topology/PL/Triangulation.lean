@@ -84,6 +84,18 @@ open AbstractSimplicialComplex Set
 
 /-! ### Ordered products with the lexicographic vertex order -/
 
+namespace Prod.Lex
+
+variable {α β : Type*} [PartialOrder α] [PartialOrder β]
+
+/-- Of two pairs that are comparable coordinatewise, the lexicographically smaller one is
+smaller coordinatewise. -/
+theorem le_of_toLex_le {p q : α × β} (h₁ : p ≤ q ∨ q ≤ p) (h₂ : toLex p ≤ toLex q) :
+    p ≤ q :=
+  h₁.elim id fun h => (toLex.injective (le_antisymm h₂ (toLex_mono h))).le
+
+end Prod.Lex
+
 namespace AbstractSimplicialComplex
 
 open PreAbstractSimplicialComplex.SimplicialMap
@@ -190,13 +202,6 @@ theorem image_swap_mem_orderedProd {σ : Finset (α × β)} (hσ : σ ∈ K.orde
   · rw [Finset.coe_image]
     exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ.2.2
 
-/-- Of two pairs that are comparable coordinatewise, the lexicographically smaller one is
-smaller coordinatewise. -/
-private theorem le_of_toLex_le {p q : α × β} (h₁ : p ≤ q ∨ q ≤ p)
-    (h₂ : toLex p ≤ toLex q) : p ≤ q :=
-  h₁.elim id fun h =>
-    (toLex.injective (le_antisymm h₂ (Prod.Lex.toLex_mono h))).le
-
 /-- Reassociating the vertices carries the faces of `(K.orderedProdLex L).orderedProd R` to
 faces of `K.orderedProd (L.orderedProdLex R)`: on a face, the lexicographic order of the first
 two coordinates agrees with the coordinatewise one. -/
@@ -209,9 +214,9 @@ theorem image_assoc_mem_orderedProd {σ : Finset ((α ×ₗ β) × γ)}
   -- On two vertices of `σ`, the order of `σ` gives the coordinatewise order of all three
   -- coordinates.
   have key : ∀ x ∈ σ, ∀ y ∈ σ, x ≤ y → ofLex x.1 ≤ ofLex y.1 ∧ x.2 ≤ y.2 := fun x hx y hy h =>
-    ⟨le_of_toLex_le (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _
-      (Finset.mem_image_of_mem _ hx))) (Finset.mem_coe.mpr (Finset.mem_image_of_mem _
-        (Finset.mem_image_of_mem _ hy)))) h.1, h.2⟩
+    ⟨Prod.Lex.le_of_toLex_le (hch.total
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hx)))
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ hy)))) h.1, h.2⟩
   rw [mem_orderedProd_iff, mem_orderedProdLex_iff, mem_orderedProd_iff]
   simp only [Finset.image_image, Function.comp_def, ofLex_toLex] at hK hL hR ⊢
   refine ⟨hK, ⟨hL, hR, ?_⟩, ?_⟩ <;> rw [Finset.coe_image] <;>
@@ -261,6 +266,57 @@ theorem orderedProdLexAssoc_apply (p : (α ×ₗ β) ×ₗ γ) :
     orderedProdLexAssoc K L R p =
       toLex ((ofLex (ofLex p).1).1, toLex ((ofLex (ofLex p).1).2, (ofLex p).2)) :=
   (rfl)
+
+variable {K L R}
+
+/-- The symmetry of vertices is its own inverse. -/
+@[simp]
+theorem orderedProdLexComm_comp_orderedProdLexComm :
+    (orderedProdLexComm L K).comp (orderedProdLexComm K L) =
+      PreAbstractSimplicialComplex.SimplicialMap.id _ := by
+  ext p : 2
+  exact (comp_apply _ _ p).trans ((by simp : _ = p).trans (id_apply p).symm)
+
+/-- The symmetry of vertices keeps the order of the vertices of each face. -/
+theorem monotoneOn_orderedProdLexComm {σ : Finset (α ×ₗ β)} (hσ : σ ∈ K.orderedProdLex L) :
+    MonotoneOn (orderedProdLexComm K L) σ := by
+  intro p hp q hq hpq
+  have hch := (mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp hσ)).2.2
+  exact Prod.Lex.toLex_mono (Prod.swap_le_swap.mpr (Prod.Lex.le_of_toLex_le
+    (hch.total (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hp))
+      (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))) hpq))
+
+/-- The associator of vertices is a bijection. -/
+theorem bijective_orderedProdLexAssoc : Function.Bijective (orderedProdLexAssoc K L R) := by
+  refine ⟨fun p q h => ?_, fun p => ?_⟩
+  · simp only [orderedProdLexAssoc_apply, EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq] at h
+    apply ofLex.injective
+    ext
+    · apply ofLex.injective
+      ext
+      · exact h.1
+      · exact h.2.1
+    · exact h.2.2
+  · exact ⟨toLex (toLex ((ofLex p).1, (ofLex (ofLex p).2).1), (ofLex (ofLex p).2).2), by simp⟩
+
+/-- The associator of vertices keeps the order of the vertices of each face. -/
+theorem monotoneOn_orderedProdLexAssoc {σ : Finset ((α ×ₗ β) ×ₗ γ)}
+    (hσ : σ ∈ (K.orderedProdLex L).orderedProdLex R) :
+    MonotoneOn (orderedProdLexAssoc K L R) σ := by
+  intro p hp q hq hpq
+  rw [mem_orderedProdLex_iff, mem_orderedProd_iff, mem_orderedProdLex_iff,
+    mem_orderedProd_iff] at hσ
+  obtain ⟨⟨-, -, hch⟩, -, hch'⟩ := hσ
+  have h := Prod.Lex.le_of_toLex_le (hch'.total (Finset.mem_coe.mpr
+    (Finset.mem_image_of_mem _ hp)) (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hq))) hpq
+  have h' := Prod.Lex.le_of_toLex_le (hch.total
+    (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _
+      (Finset.mem_image_of_mem _ hp))))
+    (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _
+      (Finset.mem_image_of_mem _ hq))))) h.1
+  exact Prod.Lex.toLex_mono ⟨h'.1, Prod.Lex.toLex_mono ⟨h'.2, h.2⟩⟩
+
+variable (K L R)
 
 /-- Under the identification of realizations with products, the symmetry of vertices realizes
 the swap of factors. -/
