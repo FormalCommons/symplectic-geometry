@@ -253,6 +253,74 @@ lemma factor_addVertex_of_gt {c : Fin s.m} (hc : s.addVertexIndex hv < c) :
   s.factor_addVertex_eq hv c (.inr ((s.indexAbove_le_a_addVertexIndex hv).trans
     (Fin.le_def.1 (s.a.monotone (Fin.succ_le_castSucc_iff.2 hc)))))
 
+/-- The factor of `s.addVertex hv` that receives `v` is the target of the face map, at the
+position of `v` in it, from the factor of `s` with the same index. -/
+lemma isFace_factor_addVertex :
+    ((s.addVertex hv).factor (s.addVertexIndex hv)).IsFace
+      (s.indexAbove hv - s.a (s.addVertexIndex hv).castSucc)
+      (s.factor (s.addVertexIndex hv)) := by
+  set c := s.addVertexIndex hv
+  have hlt : (s.a c.castSucc : ℕ) < s.indexAbove hv :=
+    Fin.lt_def.1 (s.a_addVertexIndex_lt_indexAbove hv)
+  have hle : (s.indexAbove hv : ℕ) ≤ s.a c.succ :=
+    Fin.le_def.1 (s.indexAbove_le_a_addVertexIndex hv)
+  have e₁ := s.val_a_addVertex_of_val_eq hv (x := c.castSucc)
+    (y := Fin.castSucc (n := (s.addVertex hv).m) c) rfl
+  have e₂ := s.val_a_addVertex_of_val_eq hv (x := c.succ)
+    (y := Fin.succ (n := (s.addVertex hv).m) c) rfl
+  rw [ite_eq_left hlt] at e₁
+  rw [ite_eq_right (by omega)] at e₂
+  have hN : ((s.addVertex hv).factor c).n = s.a c.succ + 1 - s.a c.castSucc := by
+    rw [show ((s.addVertex hv).factor c).n = _ from (s.addVertex hv).n_factor c, e₁, e₂]
+  have h₀ : 0 < s.indexAbove hv - (s.a c.castSucc : ℕ) := by omega
+  have h₁ : s.indexAbove hv - (s.a c.castSucc : ℕ) < ((s.addVertex hv).factor c).n := by
+    rw [hN]; omega
+  have hn : (s.factor c).n = ((s.addVertex hv).factor c).n - 1 := by
+    rw [hN, n_factor]; omega
+  have e : s.factor c = ((s.addVertex hv).factor c).face _ h₀ h₁ := by
+    refine Triple.ext hn ?_ ?_ ?_
+    · refine (face_heq_face t.σ _ ((Fin.omitOrderEmb _ _ h₁).trans
+        ((s.addVertex hv).factorEmb c)) hn fun x ↦ ?_).trans
+          (heq_of_eq (face_face t.σ ((s.addVertex hv).factorEmb c) _).symm)
+      refine (s.factorEmb_apply c x).trans
+        ((s.j_addVertex_mk hv _ _).symm.trans (Eq.trans ?_ ((s.addVertex hv).factorEmb_apply c _).symm))
+      congr 1; ext
+      have hx := x.isLt
+      simp only [n_factor] at hx
+      simp only [e₁]
+      erw [Fin.val_omitOrderEmb]
+      simp only [Fin.val_cast]
+      split_ifs <;> omega
+    · exact ((s.p_factor_heq c).trans (s.p_addVertex_heq hv _).symm).trans
+        (((s.addVertex hv).p_factor_heq c).symm.trans (Triple.p_face_heq ..).symm)
+    · exact ((s.q_factor_heq c).trans (s.p_addVertex_heq hv _).symm).trans
+        (((s.addVertex hv).q_factor_heq c).symm.trans (Triple.q_face_heq ..).symm)
+  rw [e]
+  exact Triple.isFace_face ..
+
+/-- The factors of `s.addVertex hv`: those of `s`, except that the factor that receives `v`
+replaces the one of `s` with the same index. -/
+lemma factors_addVertex :
+    (s.addVertex hv).factors = s.factors.take (s.addVertexIndex hv) ++
+      (s.addVertex hv).factor (s.addVertexIndex hv) ::
+        s.factors.drop (s.addVertexIndex hv + 1) := by
+  set c := s.addVertexIndex hv
+  have hl : (s.factors.take c).length = c := by simp
+  refine List.ext_getElem (by simp; omega) fun k hk hk' ↦ ?_
+  simp only [length_factors, m_addVertex] at hk
+  rw [getElem_factors]
+  rcases lt_trichotomy k c with h | h | h
+  · rw [List.getElem_append_left (by rw [hl]; omega), List.getElem_take, getElem_factors]
+    exact s.factor_addVertex_of_lt hv (c := ⟨k, hk⟩) h
+  · rw [List.getElem_append_right (by rw [hl]; omega)]
+    simp only [hl, h, Nat.sub_self, List.getElem_cons_zero]
+    rfl
+  · rw [List.getElem_append_right (by rw [hl]; omega)]
+    simp only [hl, show k - c = k - (c + 1) + 1 by omega, List.getElem_cons_succ,
+      List.getElem_drop, getElem_factors]
+    refine (s.factor_addVertex_of_gt hv (c := ⟨k, hk⟩) h).trans ?_
+    congr 2; omega
+
 end Stratum
 
 end SymplecticGeometry
