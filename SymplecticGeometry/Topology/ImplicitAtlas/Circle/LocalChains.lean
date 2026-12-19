@@ -245,7 +245,11 @@ private lemma isHomotopyKSheaf_of_iso_complPairDiagram {N : Type u} [Topological
     (NatIso.ofComponents (F := (G ⋙ Φ) ⋙ (TopPair.singularChainComplexFunctor _).obj
       (ModuleCat.of R R) ⋙ (ComplexShape.embeddingUpIntLE 1).extendFunctor _)
       (fun _ ↦ Iso.refl _) fun h ↦ ?_)
-  simp
+  simp only [Functor.comp_map, Functor.prod_map, Functor.id_map, Prod.sectR_map,
+    circleChains.chainsFunctor_map_id_prod, Iso.refl_hom]
+  -- The identities are typed by `chainsFunctor`'s values, which `simp` does not see as the
+  -- extended singular chains of the other side, so `Category.comp_id` is applied by hand.
+  exact (Category.comp_id _).trans (Category.id_comp _).symm
 
 variable [WeaklyLocallyCompactSpace X]
 
