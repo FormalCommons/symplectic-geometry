@@ -71,12 +71,11 @@ since singular homology of spaces in `Type u` needs coproducts indexed by `Type 
 
 The sign `normalizedSign` compares `𝔬` with the coordinate orientation of the normalized chart,
 and the characteristic map keeps the coordinates. But `TauCeti.diskFundamentalClass` is the
-preimage of `1` under `TauCeti.singularHomologyDiskBoundaryPairIso`, which, with the coefficients
-`ℤ`, is `(-1) ^ (m (m + 1) / 2)` times the coordinate disc class
-(`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`). So the basis vector of `p` is the
-descending disc of `p` oriented by `𝔬` times that sign: the disc with the orientation of `𝔬` for
-`m ≡ 0, 3 (mod 4)`, and with the opposite one for `m ≡ 1, 2 (mod 4)`, index `1` included. This
-file does not prove that comparison with the coefficients `ULift.{u} ℤ`.
+preimage of `1` under `TauCeti.singularHomologyDiskBoundaryPairIso`, which is
+`(-1) ^ (m (m + 1) / 2)` times the coordinate disc class `TauCeti.uliftIntCoordinateDiskClass`
+(`TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`). So the basis vector of `p`
+is the descending disc of `p` oriented by `𝔬` times that sign: the disc with the orientation of
+`𝔬` for `m ≡ 0, 3 (mod 4)`, and with the opposite one for `m ≡ 1, 2 (mod 4)`, index `1` included.
 
 Milnor (§7) takes the descending discs of the critical points, oriented, as a basis of the
 relative homology of the band; here each basis vector is such a disc, oriented by `𝔬` up to the
@@ -512,8 +511,8 @@ def bandCellEquiv :
 /-- **The basis vector of a critical point.** The inverse of
 `TauCeti.MorseOrientation.bandCellEquiv` sends `Finsupp.single p 1` to the sign of `𝔬` at `p`
 times the class of the cell of `p`, the image of the generator `TauCeti.diskFundamentalClass`.
-With the coefficients `ℤ`, that generator is `(-1) ^ (m (m + 1) / 2)` times the coordinate disc
-class (`TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one`), so this vector is the
+That generator is `(-1) ^ (m (m + 1) / 2)` times the coordinate disc class
+(`TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`), so this vector is the
 descending disc of `p` oriented by `𝔬` only up to that sign. -/
 theorem bandCellEquiv_symm_single
     (p : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
