@@ -44,8 +44,8 @@ induction on the distance from `v` to the component of the mark. If the path sta
 branch `e` from `v` to `w`, the coordinate on `w` tends to the projection onto `w`, which is not
 the flag point of the reverse of `e` (`TreeCurve.pointToward_eq_flagPoint_iff`); so the plumbing
 map of `e` carries it to points tending to the flag point of `e`
-(`OnePoint.tendsto_scaledInversion_smul`), which is the projection onto `v`
-(`TreeCurve.pointToward_eq_flagPoint`).
+(`TreeCurve.tendsto_plumbing_smul`, from `OnePoint.tendsto_scaledInversion_smul`), which is the
+projection onto `v` (`TreeCurve.pointToward_eq_flagPoint`).
 
 ## Main definitions
 
@@ -112,6 +112,21 @@ def plumbing (t : ℂˣ) (e : (serreGraph C.data).E) : PGL(2, ℂ) :=
 theorem plumbing_def (t : ℂˣ) (e : (serreGraph C.data).E) : C.plumbing t e =
     (C.flagChart e)⁻¹ * scaledInversion t * C.flagChart ((serreGraph C.data).rev e) :=
   (rfl)
+
+/-- **The plumbing map near the node.** As the units `t x` tend to `0`, if points `z x` of the
+target of the branch `e` tend to a point `b` other than the flag point of the reverse of `e`, then
+their images `C.plumbing (t x) e • z x` tend to the flag point of `e`. -/
+theorem tendsto_plumbing_smul {α : Type*} {l : Filter α} {t : α → ℂˣ} {z : α → OnePoint ℂ}
+    {b : OnePoint ℂ} (e : (serreGraph C.data).E) (ht : Tendsto t l (comap Units.val (𝓝 0)))
+    (hz : Tendsto z l (𝓝 b)) (hb : b ≠ (flagPoint C.data ((serreGraph C.data).rev e)).2) :
+    Tendsto (fun x ↦ C.plumbing (t x) e • z x) l (𝓝 (flagPoint C.data e).2) := by
+  have hb' : C.flagChart ((serreGraph C.data).rev e) • b ≠ ((0 : ℂ) : OnePoint ℂ) := by
+    rw [← C.flagChart_smul_flagPoint ((serreGraph C.data).rev e)]
+    exact (MulAction.injective _).ne hb
+  have h := (tendsto_scaledInversion_smul ht
+    (hz.const_smul (C.flagChart ((serreGraph C.data).rev e))) hb').const_smul (C.flagChart e)⁻¹
+  rw [inv_flagChart_smul_zero] at h
+  simpa [plumbing_def, mul_smul] using h
 
 /-- The plumbing map of the reverse of a branch is the inverse of its plumbing map. -/
 theorem plumbing_rev (t : ℂˣ) (e : (serreGraph C.data).E) :
@@ -210,16 +225,11 @@ theorem tendsto_plumbingCoord (v : C.V) (i : L) :
       (flagPoint C.data ((serreGraph C.data).rev e)).2 := by
     rw [Ne, pointToward_eq_flagPoint_iff (SerreGraph.src_rev (serreGraph C.data) e)]
     exact fun h ↦ he.not_crosses_right (SerreGraph.crosses_rev.1 h)
-  have hb : C.flagChart ((serreGraph C.data).rev e) • C.pointToward ((serreGraph C.data).tgt e) i ≠
-      ((0 : ℂ) : OnePoint ℂ) := by
-    rw [← C.flagChart_smul_flagPoint ((serreGraph C.data).rev e)]
-    exact (MulAction.injective _).ne hne
-  have hlim := (tendsto_scaledInversion_smul tendsto_id
-    (hw.const_smul (C.flagChart ((serreGraph C.data).rev e))) hb).const_smul (C.flagChart e)⁻¹
-  rw [inv_flagChart_smul_zero, ← pointToward_eq_flagPoint hes he] at hlim
+  have hlim := C.tendsto_plumbing_smul e tendsto_id hw hne
+  rw [← pointToward_eq_flagPoint hes he] at hlim
   refine hlim.congr fun t ↦ ?_
   rw [C.plumbingCoord_eq_transition_smul t v ((serreGraph C.data).tgt e), ← hes,
-    transition_src_tgt, plumbing_def, mul_smul, mul_smul, id_eq]
+    transition_src_tgt, id_eq]
 
 end TreeCurve
 

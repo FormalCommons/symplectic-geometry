@@ -18,6 +18,13 @@ involution (`OnePoint.scaledInversion_mul_self`). Composed with Tau Ceti's inver
 `OnePoint.inversion`, `z ↦ 1 / z`, it is the dilation `z ↦ t * z`
 (`OnePoint.scaledInversion_smul_inversion_smul_coe`).
 
+The definition and its basic lemmas adapt Tau Ceti's `OnePoint.inversion` API, in
+`TauCeti.Topology.Compactification.OnePoint.ProjectiveLine`, from `z ↦ 1 / z` to `z ↦ t / z`:
+`scaledInversion` follows `OnePoint.inversion`, and `scaledInversion_smul_infty`,
+`scaledInversion_smul_zero`, `scaledInversion_smul_coe`, `scaledInversion_mul_self` and
+`inv_scaledInversion` follow `inversion_smul_infty`, `inversion_smul_zero`, `inversion_smul_coe`,
+`inversion_mul_self` and `inv_inversion`, with the same matrices and the same proofs.
+
 Over a nontrivially normed field, `t / z` tends to `0` when `t` tends to `0` among the units and
 `z` tends to a point other than `0`, the point `∞` included
 (`OnePoint.tendsto_scaledInversion_smul`). This is the analytic step of the smoothing of a node
@@ -86,7 +93,7 @@ omit [DecidableEq K] in
 theorem inv_scaledInversion (t : Kˣ) : (scaledInversion t)⁻¹ = scaledInversion t :=
   inv_eq_of_mul_eq_one_right (scaledInversion_mul_self t)
 
-/-- Followed by the inversion `z ↦ 1 / z`, the scaled inversion `z ↦ t / z` is the dilation
+/-- After the inversion `z ↦ 1 / z`, the scaled inversion `z ↦ t / z` is the dilation
 `z ↦ t * z`. -/
 theorem scaledInversion_smul_inversion_smul_coe (t : Kˣ) (z : K) :
     scaledInversion t • inversion (K := K) • (z : OnePoint K) =
@@ -101,42 +108,31 @@ section Normed
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜] [ProperSpace 𝕜]
 
-/-- **The plumbing limit.** As the unit `t` tends to `0` and the point `z` of the projective line
-tends to a point `b ≠ 0`, possibly `∞`, the point `t / z` tends to `0`. -/
-theorem tendsto_scaledInversion_smul_prod {b : OnePoint 𝕜} (hb : b ≠ ((0 : 𝕜) : OnePoint 𝕜)) :
-    Tendsto (fun p : 𝕜ˣ × OnePoint 𝕜 ↦ scaledInversion p.1 • p.2)
-      (comap Units.val (𝓝 0) ×ˢ 𝓝 b) (𝓝 ((0 : 𝕜) : OnePoint 𝕜)) := by
-  -- Write `z = 1 / w`: then `w` tends to the affine point `1 / b`, and `t / z = t * w`.
-  obtain ⟨c, hc⟩ : ∃ c : 𝕜, (c : OnePoint 𝕜) = inversion • b :=
-    OnePoint.ne_infty_iff_exists.1 ((inversion_smul_eq_infty_iff b).not.2 hb)
-  have hinv : Tendsto (fun p : 𝕜ˣ × OnePoint 𝕜 ↦ (p.1, inversion (K := 𝕜) • p.2))
-      (comap Units.val (𝓝 0) ×ˢ 𝓝 b) (comap Units.val (𝓝 0) ×ˢ 𝓝 (c : OnePoint 𝕜)) :=
-    tendsto_fst.prodMk (hc.symm ▸ ((continuous_const_smul _).tendsto b).comp tendsto_snd)
-  have hmul : Tendsto (fun p : 𝕜ˣ × OnePoint 𝕜 ↦ scaledInversion p.1 • inversion (K := 𝕜) • p.2)
-      (comap Units.val (𝓝 0) ×ˢ 𝓝 (c : OnePoint 𝕜)) (𝓝 ((0 : 𝕜) : OnePoint 𝕜)) := by
-    rw [nhds_coe_eq, prod_map_right, tendsto_map'_iff]
-    have h1 : Tendsto (fun p : 𝕜ˣ × 𝕜 ↦ (p.1 : 𝕜)) (comap Units.val (𝓝 0) ×ˢ 𝓝 c) (𝓝 0) :=
-      tendsto_comap.comp tendsto_fst
-    have h2 : Tendsto (fun p : 𝕜ˣ × 𝕜 ↦ p.2) (comap Units.val (𝓝 0) ×ˢ 𝓝 c) (𝓝 c) :=
-      tendsto_snd
-    have h : Tendsto (fun p : 𝕜ˣ × 𝕜 ↦ (p.1 : 𝕜) * p.2) (comap Units.val (𝓝 0) ×ˢ 𝓝 c)
-        (𝓝 0) := by
-      simpa using h1.mul h2
-    refine ((continuous_coe.tendsto 0).comp h).congr fun p ↦ ?_
-    exact (scaledInversion_smul_inversion_smul_coe p.1 p.2).symm
-  refine (hmul.comp hinv).congr fun p ↦ ?_
-  rw [Function.comp_apply, ← mul_smul (inversion (K := 𝕜)) inversion, inversion_mul_self,
-    one_smul]
-
-/-- **The plumbing limit, along a filter.** If units `t x` tend to `0` and points `z x` of the
-projective line tend to a point `b ≠ 0`, possibly `∞`, then `t x / z x` tends to `0`. -/
+/-- If units `t x` tend to `0` and points `z x` of the projective line tend to a point `b ≠ 0`,
+possibly `∞`, then `t x / z x` tends to `0`. -/
 theorem tendsto_scaledInversion_smul {α : Type*} {l : Filter α} {t : α → 𝕜ˣ}
     {z : α → OnePoint 𝕜} {b : OnePoint 𝕜} (ht : Tendsto t l (comap Units.val (𝓝 0)))
     (hz : Tendsto z l (𝓝 b)) (hb : b ≠ ((0 : 𝕜) : OnePoint 𝕜)) :
     Tendsto (fun x ↦ scaledInversion (t x) • z x) l (𝓝 ((0 : 𝕜) : OnePoint 𝕜)) := by
-  -- Elaborated first without the expected type, the composite is accepted at once.
-  have h := (tendsto_scaledInversion_smul_prod hb).comp (ht.prodMk hz)
-  exact h
+  -- Write `z = 1 / w`: then `w` tends to the affine point `c = 1 / b`, and `t / z = t * w`.
+  obtain ⟨c, hc⟩ : ∃ c : 𝕜, (c : OnePoint 𝕜) = inversion • b :=
+    OnePoint.ne_infty_iff_exists.1 ((inversion_smul_eq_infty_iff b).not.2 hb)
+  have hw : Tendsto (fun x ↦ inversion (K := 𝕜) • z x) l (𝓝 (c : OnePoint 𝕜)) :=
+    hc ▸ ((continuous_const_smul _).tendsto b).comp hz
+  -- Eventually `w x` is an affine point `w' x`, and `w'` tends to `c`.
+  set w' : α → 𝕜 := fun x ↦ (inversion (K := 𝕜) • z x).elim 0 id
+  have hw' : (fun x ↦ ((w' x : 𝕜) : OnePoint 𝕜)) =ᶠ[l] fun x ↦ inversion (K := 𝕜) • z x := by
+    filter_upwards [hw (isOpen_range_coe.mem_nhds ⟨c, rfl⟩)] with x ⟨y, hy⟩
+    simp only at hy
+    simp only [w', ← hy, OnePoint.elim_some, id]
+  have hc' : Tendsto w' l (𝓝 c) :=
+    isOpenEmbedding_coe.isInducing.tendsto_nhds_iff.2 (hw.congr' hw'.symm)
+  have h : Tendsto (fun x ↦ (t x : 𝕜) * w' x) l (𝓝 0) := by
+    simpa using (tendsto_comap.comp ht).mul hc'
+  refine ((continuous_coe.tendsto 0).comp h).congr' ?_
+  filter_upwards [hw'] with x hx
+  rw [Function.comp_apply, ← scaledInversion_smul_inversion_smul_coe, hx, smul_smul inversion,
+    inversion_mul_self, one_smul]
 
 end Normed
 
