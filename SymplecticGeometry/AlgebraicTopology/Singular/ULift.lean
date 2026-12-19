@@ -260,4 +260,83 @@ lemma map_homologyMap_comp_uliftHomologyIso_hom {P Q : SSetPair.{v}} (f : P ⟶ 
 
 end SSetPair
 
+namespace TopCat
+
+/-- The singular simplicial set of the universe lift of a space `X` is the universe lift of the
+singular simplicial set of `X`: a singular simplex of the lift is a singular simplex of `X`
+followed by the homeomorphism `X ≃ₜ TopCat.uliftFunctor.obj X`. -/
+def toSSetUliftIso (X : TopCat.{v}) :
+    toSSet.obj (uliftFunctor.{u}.obj X) ≅ SSet.uliftFunctor.{u}.obj (toSSet.obj X) :=
+  NatIso.ofComponents (fun n ↦ Equiv.toIso
+    (((uliftFunctor.{u}.obj X).toSSetObjEquiv n).trans
+      (((Homeomorph.refl _).continuousMapCongr X.uliftFunctorObjHomeo.{u}.symm).trans
+        ((X.toSSetObjEquiv n).symm.trans Equiv.ulift.symm))))
+    (fun _ ↦ (rfl))
+
+/-- The comparison `TopCat.toSSetUliftIso` is natural in the space. -/
+@[reassoc]
+lemma toSSet_map_uliftFunctor_map_comp_toSSetUliftIso_hom {X Y : TopCat.{v}} (f : X ⟶ Y) :
+    toSSet.map (uliftFunctor.{u}.map f) ≫ (toSSetUliftIso Y).hom =
+      (toSSetUliftIso X).hom ≫ SSet.uliftFunctor.map (toSSet.map f) :=
+  (rfl)
+
+end TopCat
+
+namespace TopPair
+
+/-- The universe lift of a topological pair: both spaces are lifted by `TopCat.uliftFunctor`. -/
+@[expose, reducible]
+def uliftFunctor : TopPair.{v} ⥤ TopPair.{max v u} where
+  obj P := TopPair.of (TopCat.uliftFunctor.{u}.map P.map)
+    (P.fst.uliftFunctorObjHomeo.isEmbedding.comp
+      (P.isEmbedding_map.comp P.snd.uliftFunctorObjHomeo.symm.isEmbedding))
+  map f := TopPair.ofHom (TopCat.uliftFunctor.map (Hom.fst f)) (TopCat.uliftFunctor.map (Hom.snd f))
+    ((Functor.map_comp ..).symm.trans ((congrArg TopCat.uliftFunctor.{u}.map (Arrow.w f.hom)).trans
+      (Functor.map_comp ..)))
+
+/-- The singular pair of the universe lift of a topological pair `P` is the universe lift of the
+singular pair of `P`. -/
+def toSSetPairUliftIso (P : TopPair.{v}) :
+    toSSetPair.obj (uliftFunctor.{v, u}.obj P) ≅
+      SSetPair.uliftFunctor.{v, u}.obj (toSSetPair.obj P) :=
+  MorphismProperty.Comma.isoMk (TopCat.toSSetUliftIso P.snd) (TopCat.toSSetUliftIso P.fst)
+    (TopCat.toSSet_map_uliftFunctor_map_comp_toSSetUliftIso_hom P.map).symm
+
+/-- The comparison `TopPair.toSSetPairUliftIso` is natural in the pair. -/
+@[reassoc]
+lemma toSSetPair_map_uliftFunctor_map_comp_toSSetPairUliftIso_hom {P Q : TopPair.{v}}
+    (f : P ⟶ Q) :
+    toSSetPair.map (uliftFunctor.{v, u}.map f) ≫ (toSSetPairUliftIso Q).hom =
+      (toSSetPairUliftIso P).hom ≫ SSetPair.uliftFunctor.map (toSSetPair.map f) :=
+  (rfl)
+
+variable {k : Type w} [Ring k]
+
+/-- **Relative singular homology across universes.** The universe lift of the relative singular
+homology of a pair `P : TopPair.{v}` with coefficients in `M : ModuleCat.{v} k` is the relative
+singular homology of the universe lift of `P` with coefficients in the universe lift of `M`. -/
+def uliftSingularHomologyIso (P : TopPair.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).obj (P.singularHomology M n) ≅
+      (uliftFunctor.{v, u}.obj P).singularHomology ((ModuleCat.uliftFunctor.{u} k).obj M) n :=
+  (toSSetPair.obj P).uliftHomologyIso M n ≪≫
+    (HomologicalComplex.homologyFunctor _ _ n).mapIso
+      (((SSetPair.chainComplexFunctor _).obj _).mapIso (toSSetPairUliftIso P).symm)
+
+/-- The comparison `TopPair.uliftSingularHomologyIso` is natural in maps of pairs. -/
+@[reassoc]
+lemma map_singularHomologyMap_comp_uliftSingularHomologyIso_hom {P Q : TopPair.{v}} (f : P ⟶ Q)
+    (M : ModuleCat.{v} k) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (TopPair.singularHomologyMap f M n) ≫
+        (Q.uliftSingularHomologyIso M n).hom =
+      (P.uliftSingularHomologyIso M n).hom ≫
+        TopPair.singularHomologyMap (uliftFunctor.{v, u}.map f) _ n := by
+  simp only [uliftSingularHomologyIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
+    HomologicalComplex.homologyFunctor_map, Category.assoc, TopPair.singularHomologyMap]
+  rw [SSetPair.map_homologyMap_comp_uliftHomologyIso_hom_assoc, SSetPair.homologyMap,
+    SSetPair.homologyMap, ← HomologicalComplex.homologyMap_comp,
+    ← HomologicalComplex.homologyMap_comp, ← Functor.map_comp, ← Functor.map_comp]
+  congr 3
+
+end TopPair
+
 end
