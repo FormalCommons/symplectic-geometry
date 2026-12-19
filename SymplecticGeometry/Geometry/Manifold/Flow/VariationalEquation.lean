@@ -34,8 +34,8 @@ of `TauCeti.hasDerivAt_mfderiv_extChartAt_comp_timeDependentFlowOf`: near `z`, t
 the flow gives `Ψ u = Ψ (u - s) ∘ Ψ s` for every `u`, the family `τ ↦ Ψ τ` near `Ψ s z` is the
 identity at `τ = 0` and moves along `W`, so the equation at the initial time applies to it, and
 the chain rule carries it to time `s`. The maps `Ψ τ` are differentiable at `Ψ s z` for small `τ`
-since their derivatives there are close to the identity, as in
-`SymplecticGeometry.Geometry.Manifold.Flow.Linearization`.
+since their derivatives there are close to the identity, hence invertible
+(`ContinuousLinearMap.IsInvertible.eventually_nhds`, `differentiableAt_of_isInvertible_fderiv`).
 
 ## Main results
 
@@ -101,17 +101,11 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
         (IsManifold.maximalAtlas_subset_of_le (by norm_num) hq) (hϕ _ p.1) hp
   -- For small `τ`, the map `ψ τ` is differentiable at `w`, since `F τ` is close to `F 0 = id`.
   have hsmall : ∀ᶠ τ in 𝓝 (0 : ℝ), DifferentiableAt ℝ (ψ τ) w := by
-    rcases subsingleton_or_nontrivial E with hE | hE
-    · exact Eventually.of_forall fun τ ↦ (differentiableAt_const w).congr_of_eventuallyEq
-        (Eventually.of_forall fun _ ↦ Subsingleton.elim _ _)
-    · have hid : F 0 ≠ 0 := by
-        obtain ⟨x, hx⟩ := exists_ne (0 : E)
-        intro h
-        apply hx
-        simpa [F, hψ0.fderiv_eq] using congr($h x)
-      filter_upwards [hF0.continuousAt.eventually_ne hid] with τ hτ
-      by_contra h
-      exact hτ (fderiv_zero_of_not_differentiableAt h)
+    have hinv : (F 0).IsInvertible := by
+      simp only [F, hψ0.fderiv_eq, fderiv_id]
+      exact ⟨ContinuousLinearEquiv.refl ℝ E, rfl⟩
+    exact (hF0.continuousAt.eventually hinv.eventually_nhds).mono
+      fun _ h ↦ differentiableAt_of_isInvertible_fderiv h
   -- Near `z`, the group law of the flow gives `ψ u = ψ (u - s) ∘ ψ s`.
   have hsrc : ∀ᶠ y in 𝓝 z, ϕ s (q.symm y) ∈ q.source :=
     ((ϕ.continuous continuous_const continuous_id).continuousAt.comp
