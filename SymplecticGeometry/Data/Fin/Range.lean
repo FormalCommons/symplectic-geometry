@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Data.Fin.Basic
 public import Mathlib.Data.Set.Operations
+public import TauCeti.Order.Interval.Set.Fin
 
 /-!
 # The range of a function on `Fin` from two overlapping segments
@@ -16,10 +16,15 @@ The points `{0, …, a + b}` are covered by the initial segment `{0, …, a}` an
 union of its ranges on the two segments. This is how one reads off the range of a function that is
 glued from two functions which agree at the shared point.
 
+The two segments are given by Mathlib's `Fin.castLEOrderEmb` and Tau Ceti's
+`Fin.intervalOrderEmb`, and the cover of the final segment comes from Tau Ceti's
+`Fin.mem_range_intervalOrderEmb`.
+
 ## Main results
 
-* `Fin.range_eq_range_castLE_union_range_natAdd`: the range of `f : Fin (a + b + 1) → α` is the
-  union of the ranges of `f` on `{0, …, a}` and on `{a, …, a + b}`.
+* `Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb`: the range of
+  `f : Fin (a + b + 1) → α` is the union of the ranges of `f` on `{0, …, a}` and on
+  `{a, …, a + b}`.
 -/
 
 public section
@@ -29,16 +34,19 @@ namespace Fin
 variable {α : Type*}
 
 /-- The range of a function on `Fin (a + b + 1)` is the union of its ranges on the overlapping
-segments `{0, …, a}` (through `Fin.castLE`) and `{a, …, a + b}` (through `Fin.natAdd a`). -/
-lemma range_eq_range_castLE_union_range_natAdd {a b : ℕ} (f : Fin (a + b + 1) → α) :
-    Set.range f = Set.range (fun i : Fin (a + 1) ↦ f (i.castLE (by omega))) ∪
-      Set.range (fun i : Fin (b + 1) ↦ f ((i.natAdd a).cast (by omega))) := by
+segments `{0, …, a}` (through `Fin.castLEOrderEmb`) and `{a, …, a + b}` (through
+`Fin.intervalOrderEmb a`). -/
+lemma range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb {a b : ℕ}
+    (f : Fin (a + b + 1) → α) :
+    Set.range f = Set.range (f ∘ Fin.castLEOrderEmb (by omega : a + 1 ≤ a + b + 1)) ∪
+      Set.range (f ∘ Fin.intervalOrderEmb (m := a + b + 1) (d := b) a (by omega)) := by
   ext x
   constructor
   · rintro ⟨i, rfl⟩
     by_cases hi : (i : ℕ) ≤ a
     · exact Or.inl ⟨⟨i, by omega⟩, rfl⟩
-    · exact Or.inr ⟨⟨i - a, by omega⟩, congrArg f (Fin.ext (by simp; omega))⟩
+    · obtain ⟨k, hk⟩ := (mem_range_intervalOrderEmb (d := b) a (by omega) i).2 ⟨by omega, by omega⟩
+      exact Or.inr ⟨k, congrArg f hk⟩
   · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩) <;> exact ⟨_, rfl⟩
 
 end Fin

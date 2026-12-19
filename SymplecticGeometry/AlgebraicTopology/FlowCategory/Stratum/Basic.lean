@@ -747,7 +747,8 @@ lemma factors_prod : (prod h s₁ s₂).factors = s₁.factors ++ s₂.factors :
 lemma vertices_prod : (prod h s₁ s₂).vertices =
     h.embLeft '' s₁.vertices ∪ h.embRight '' s₂.vertices := by
   rw [vertices_def, vertices_def, vertices_def, ← Set.range_comp, ← Set.range_comp]
-  refine (Fin.range_eq_range_castLE_union_range_natAdd (prod h s₁ s₂).j).trans ?_
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).j).trans ?_
   congr 1 <;> congr 1 <;> funext x <;> refine Fin.ext ?_
   · exact (val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp)
   · exact (val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp)
@@ -797,7 +798,8 @@ lemma cuts_prod :
       Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) '' s₁.cuts ∪
         Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) '' s₂.cuts := by
   rw [cuts_def, cuts_def, cuts_def, ← Set.range_comp, ← Set.range_comp]
-  refine (Fin.range_eq_range_castLE_union_range_natAdd (prod h s₁ s₂).cut).trans ?_
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).cut).trans ?_
   congr 1 <;> congr 1 <;> funext x
   · exact (cut_prod_of_le h s₁ s₂ (by simp; omega)).trans (congrArg _ (congrArg s₁.cut (by simp)))
   · exact (cut_prod_of_ge h s₁ s₂ (by simp)).trans (congrArg _ (congrArg s₂.cut (by simp)))
