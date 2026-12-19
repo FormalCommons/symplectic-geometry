@@ -46,6 +46,19 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by the
   inclusion into `(M, M \ {p})`
   (`stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap`).
+* `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
+  `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
+  the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
+  `σ ⁻¹' T'`, induced by the isomorphism of pairs `TopPair.ofSubsetComplSingletonPreimageValIso`.
+  For `T = Iio t` and `T' = Iic t` it compares the boundary `M^{<t}` of the closed stratum, as a
+  space, with the same boundary as a subset of `M^{≤t}`, as Pardon's proof of Proposition 6.2.3
+  does. For lower sets `T ⊆ T'` it turns the map from the chains of a closed stratum of `σ ⁻¹' T`
+  into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` into the map from the chains of the same closed
+  stratum of `σ ⁻¹' T'` along `SymplecticGeometry.stratumPairToBoundary`, the two closed strata
+  being compared by `SymplecticGeometry.stratumChainsRestrictPreimageIso`
+  (`SymplecticGeometry.stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom`, from
+  the same statement for pairs,
+  `SymplecticGeometry.restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom`).
 
 ## References
 
@@ -249,6 +262,114 @@ theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap (L : StratumL
   exact (stratumChainsToPair_comp_map ..).symm
 
 end Chains
+
+/-! ### The boundary of a larger lower set -/
+
+section Boundary
+
+variable {T' : Set S} (hTT' : T ⊆ T')
+
+omit [TopologicalSpace M] in
+include hT in
+/-- For a lower set `T` and `s ∈ T ⊆ T'`, the closed stratum of `s` in `σ ⁻¹' T'` lies in the
+preimage of `σ ⁻¹' T`. -/
+theorem preimage_restrictPreimage_Iic_subset_preimage_val (s : T) :
+    T'.restrictPreimage σ ⁻¹' Iic ⟨s.val, hTT' s.property⟩ ⊆
+      ((↑) : σ ⁻¹' T' → M) ⁻¹' (σ ⁻¹' T) :=
+  fun _ hx ↦ hT (Subtype.coe_le_coe.2 hx) s.property
+
+/-- For lower sets `T ⊆ T'`, a point `p` of `σ ⁻¹' T` and `s ∈ T`, the inclusion of the pair of
+the closed stratum of `s` in `σ ⁻¹' T` into `(σ ⁻¹' T, σ ⁻¹' T \ {p})`, followed by the
+isomorphism `TopPair.ofSubsetComplSingletonPreimageValIso` onto the pair `boundaryPointPair` of
+the preimage of `σ ⁻¹' T` in `σ ⁻¹' T'`, is the inclusion of the pair of the closed stratum of `s`
+in `σ ⁻¹' T'` into `boundaryPointPair`, after the closed strata of `s` in `σ ⁻¹' T` and in
+`σ ⁻¹' T'` are identified through those of `M`. For `T = Iio t` and `T' = Iic t`, the pair
+`boundaryPointPair` is that of the boundary of the closed stratum of `t` inside it. -/
+theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom
+    (hT' : IsLowerSet T') (s : T) :
+    TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+          ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s) ≫
+        (TopPair.ofSubsetComplSingletonPreimageValIso (X := TopCat.of M) (preimage_mono hTT')
+          p.property).hom =
+      (stratumPairRestrictPreimageIso hT p s).hom ≫
+        (stratumPairRestrictPreimageIso hT' ⟨p.val, preimage_mono hTT' p.property⟩
+          ⟨s.val, hTT' s.property⟩).inv ≫
+        stratumPairToBoundary _ (preimage_restrictPreimage_Iic_subset_preimage_val hT hTT' s) :=
+  TopPair.hom_ext_of_fst _ (by
+    ext x
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp,
+      ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+      TopCat.restrictPreimagePairMap_fst_apply, stratumPairToBoundary_fst, TopCat.ofHom_apply]
+    refine Subtype.ext (Subtype.ext ?_)
+    rw [ContinuousMap.inclusion_apply_coe,
+      TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply,
+      stratumPairRestrictPreimageIso_inv_fst_apply, stratumPairRestrictPreimageIso_hom_fst_apply])
+
+section Chains
+
+variable [HasCoproducts.{w} C] [Preadditive C]
+
+/-- For `T ⊆ T'` and a point `p` of `σ ⁻¹' T`, the isomorphism of the relative chains of
+`(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of the pair `boundaryPointPair` of the preimage of
+`σ ⁻¹' T` in `σ ⁻¹' T'` and its complement of `p`, with coefficients in `R`, induced by the
+isomorphism of pairs `TopPair.ofSubsetComplSingletonPreimageValIso`. For `T = Iio t` and
+`T' = Iic t`, these are the relative chains of the boundary of the closed stratum of `t`, as a
+space and as a subset of the closed stratum. -/
+def boundaryPointChainsRestrictPreimageIso (R : C) :
+    ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of (σ ⁻¹' T)))) ≅
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (boundaryPointPair (⟨p.val, preimage_mono hTT' p.property⟩ : σ ⁻¹' T')
+          (((↑) : σ ⁻¹' T' → M) ⁻¹' (σ ⁻¹' T))) :=
+  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
+    (TopPair.ofSubsetComplSingletonPreimageValIso (X := TopCat.of M) (preimage_mono hTT')
+      p.property)
+
+omit [PartialOrder S] in
+theorem boundaryPointChainsRestrictPreimageIso_hom (R : C) :
+    (boundaryPointChainsRestrictPreimageIso (C := C) p hTT' R).hom =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopPair.ofSubsetComplSingletonPreimageValIso (X := TopCat.of M) (preimage_mono hTT')
+          p.property).hom :=
+  (rfl)
+
+omit [PartialOrder S] in
+theorem boundaryPointChainsRestrictPreimageIso_inv (R : C) :
+    (boundaryPointChainsRestrictPreimageIso (C := C) p hTT' R).inv =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopPair.ofSubsetComplSingletonPreimageValIso (X := TopCat.of M) (preimage_mono hTT')
+          p.property).inv :=
+  (rfl)
+
+/-- For lower sets `T ⊆ T'`, a point `p` of `σ ⁻¹' T`, `s ∈ T` and a morphism `f` of
+coefficients, the map from the chains of the closed stratum of `s` in `σ ⁻¹' T` to the relative
+chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` along the inclusion and `f`, followed by
+`SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`, is the map from the chains of the
+closed stratum of `s` in `σ ⁻¹' T'` into those of `boundaryPointPair` along
+`SymplecticGeometry.stratumPairToBoundary` and `f`, after the chains of the closed strata of `s`
+in `σ ⁻¹' T` and in `σ ⁻¹' T'` are identified through those of `M`. -/
+@[reassoc]
+theorem stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom
+    (hT' : IsLowerSet T') (s : T) {X R : C} (f : X ⟶ R) :
+    stratumChainsToPair p
+          (TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+            ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s)) f ≫
+        (boundaryPointChainsRestrictPreimageIso p hTT' R).hom =
+      (stratumChainsRestrictPreimageIso hT p X s).hom ≫
+        (stratumChainsRestrictPreimageIso hT' ⟨p.val, preimage_mono hTT' p.property⟩ X
+          ⟨s.val, hTT' s.property⟩).inv ≫
+        stratumChainsToPair _
+          (stratumPairToBoundary _ (preimage_restrictPreimage_Iic_subset_preimage_val hT hTT' s))
+          f := by
+  rw [boundaryPointChainsRestrictPreimageIso_hom, stratumChainsToPair_comp_map,
+    restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom hT p hTT' hT',
+    ← stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair, stratumChainsToPair_def,
+    stratumChainsToPair_def, stratumChainsRestrictPreimageIso_inv, NatTrans.naturality_assoc,
+    Functor.map_comp]
+
+end Chains
+
+end Boundary
 
 end SymplecticGeometry
 
