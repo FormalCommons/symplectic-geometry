@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains
 public import SymplecticGeometry.Data.Set.Restrict
 public import SymplecticGeometry.Topology.Category.TopPair
+public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import TauCeti.Data.Set.Restrict
+import TauCeti.Algebra.Homology.Embedding.HomEquiv
 
 /-!
 # Stratified chains on the preimage of a lower set of strata
@@ -53,6 +55,17 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by the
   inclusion into `(M, M \ {p})`
   (`stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap`).
+* `SymplecticGeometry.stratifiedChainsRestrictIic`: for a stratum `t`, a point `p` of the closed
+  stratum `M^{≤t}` and `k = d - dim t`, the chain map from the stratified chains of `M` at `p` to
+  those of `M^{≤t}` at `p`, of total dimension `dim t`, that lowers degrees by `k`. Its target is
+  the stratified chains of `M^{≤t}` extended by zero along Tau Ceti's embedding
+  `ComplexShape.embeddingDownNatAdd k`, `n ↦ n + k`, and it is built with Mathlib's
+  `ComplexShape.Embedding.liftExtend` from a chain map out of the restriction of the stratified
+  chains of `M` to the degrees `≥ k`, as Tau Ceti's `HomologicalComplex₂.dropRowZero` is. On the
+  chains of a stratum `s ≤ t` of codimension `i ≥ k` in degree `j` it is `(-1) ^ (k * j)` times
+  the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces
+  it is zero (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le`,
+  `SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not`).
 * `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
   `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
   the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
@@ -94,8 +107,9 @@ variable [Preadditive C]
 /-- The restriction of coefficient lines on the strata of `σ : M → S` to the stratification
 `T.restrictPreimage σ` of `σ ⁻¹' T` by `T`: the lines of the strata in `T`, with the same
 coboundaries. It is exposed so that the lines and coboundaries of the restriction are those of `L`
-by definition, as the chains of the restriction are compared with those of `M`. -/
-@[expose]
+by definition, as the chains of the restriction are compared with those of `M`, and reducible so
+that rewriting sees the chains of a stratum for both lines as the same complex. -/
+@[expose, reducible]
 def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
     StratumLines (T.restrictPreimage σ) (fun t ↦ dim t) C where
   line t := L.line t
@@ -134,14 +148,18 @@ boundary. This is `StratumLines.coboundary_comp_coboundary` for the diamonds wit
 theorem StratumLines.isTopSignCompatible_coboundaryToTop (t : S) (p : σ ⁻¹' Iio t) :
     (L.restrictPreimage (Iio t)).IsTopSignCompatible p (dim t - 1) (L.coboundaryToTop t) := by
   refine (isTopSignCompatible_iff ..).2 fun s u u' _ hs₀ hsu hsu' hne hu hu' hud hu'd ↦ ?_
-  simp only [restrictPreimage_coboundary, coboundaryToTop_def]
+  simp only [coboundaryToTop_def]
   exact L.coboundary_comp_coboundary (nonempty_preimage_restrictPreimage_singleton_iff _ |>.1 hs₀)
     (Subtype.coe_lt_coe.2 hsu) (mem_Iio.1 u.property) (Subtype.coe_lt_coe.2 hsu')
     (mem_Iio.1 u'.property) (Subtype.coe_injective.ne hne) hu (by omega) hu' (by omega)
 
 end Lines
 
-variable [TopologicalSpace M] {T : Set S} (hT : IsLowerSet T) (p : σ ⁻¹' T)
+variable [TopologicalSpace M]
+
+section LowerSet
+
+variable {T : Set S} (hT : IsLowerSet T) (p : σ ⁻¹' T)
 
 section Pairs
 
@@ -290,6 +308,19 @@ theorem stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap (L : StratumL
     stratumChainsRestrictPreimageIso_hom]
   exact (stratumChainsToPair_comp_map ..).symm
 
+/-- The inverses of the isomorphisms of chains of closed strata commute with the stratum maps of
+`L` and of the restricted lines `L.restrictPreimage T`. -/
+@[reassoc]
+theorem stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv (L : StratumLines σ dim C)
+    {s t : T} (hst : s < t) (hdim : dim t = dim s + 1) :
+    stratumChainsMap p.val L (Subtype.coe_lt_coe.2 hst) hdim ≫
+        (stratumChainsRestrictPreimageIso hT p (L.line t) t).inv =
+      (stratumChainsRestrictPreimageIso hT p (L.line s) s).inv ≫
+        stratumChainsMap p (L.restrictPreimage T) hst hdim := by
+  rw [← cancel_epi (stratumChainsRestrictPreimageIso hT p (L.line s) s).hom, Iso.hom_inv_id_assoc,
+    stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap_assoc, Iso.hom_inv_id,
+    Category.comp_id]
+
 end Chains
 
 /-! ### The boundary of a larger lower set -/
@@ -399,6 +430,321 @@ theorem stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom
 end Chains
 
 end Boundary
+
+end LowerSet
+
+/-! ### The restriction to a closed stratum -/
+
+section Restriction
+
+variable [HasCoproducts.{w} C] [Abelian C] [Finite S] (L : StratumLines σ dim C) (d : ℤ)
+  (h : TauCeti.IsCellLike σ dim) {t : S} (p : σ ⁻¹' Iic t) {k : ℕ} (hk : (k : ℤ) = d - dim t)
+
+attribute [local instance] Abelian.hasFiniteBiproducts
+
+include hk
+
+open ComplexShape (embeddingDownNatAdd embeddingDownNatAdd_f)
+
+open scoped Classical in
+/-- The component of the degreewise restriction map on the degree-`j` chains of the strata of
+codimension `i`. -/
+private def stratifiedChainsRestrictIicXPiece (n i j : ℕ) (hij : i + j = n + k) :
+    ((stratifiedChainsDoubleComplex p.val L d h).X i).X j ⟶
+      (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+        (h.restrictPreimage (IsLowerSet.Iic t))).X n :=
+  (stratifiedChainsDoubleComplexXIso p.val L d h i).hom.f j ≫
+    ((HomologicalComplex.eval C _ j).mapBiproduct _).hom ≫ biproduct.desc fun s ↦
+      if hs : s.val ≤ t ∧ k ≤ i then
+        ((-1 : ℤ) ^ (k * j)) •
+          ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s.val)
+              ⟨s.val, hs.1⟩).inv.f j ≫
+            stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s.val, hs.1⟩ (i - k) j n
+              (by have := s.property; push_cast [Nat.cast_sub hs.2] at *; omega) (by omega))
+      else 0
+
+/-- The degreewise restriction map, from degree `n + k` of the stratified chains of `M` to
+degree `n` of those of the closed stratum. -/
+private def stratifiedChainsRestrictIicX (n : ℕ) :
+    (stratifiedChains p.val L d h).X (n + k) ⟶
+      (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+        (h.restrictPreimage (IsLowerSet.Iic t))).X n :=
+  (stratifiedChainsDoubleComplex p.val L d h).totalDesc fun i j hij ↦
+    stratifiedChainsRestrictIicXPiece L d h p hk n i j (by simpa using hij)
+
+open scoped Classical in
+private theorem stratifiedChainsι_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + k) :
+    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫ stratifiedChainsRestrictIicX L d h p hk n =
+      if hst : s ≤ t ∧ k ≤ i then
+        ((-1 : ℤ) ^ (k * j)) •
+          ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s)
+              ⟨s, hst.1⟩).inv.f j ≫
+            stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst.1⟩ (i - k) j n
+              (by push_cast [Nat.cast_sub hst.2] at *; omega) (by omega))
+      else 0 := by
+  rw [stratifiedChainsι_def, stratifiedChainsRestrictIicX, Category.assoc, Category.assoc,
+    HomologicalComplex₂.ι_totalDesc, stratifiedChainsRestrictIicXPiece,
+    ← HomologicalComplex.comp_f_assoc (stratifiedChainsDoubleComplexXIso p.val L d h i).inv,
+    Iso.inv_hom_id, HomologicalComplex.id_f,
+    Category.id_comp, ← HomologicalComplex.eval_map,
+    ← biproduct.ι_desc (fun s ↦ (HomologicalComplex.eval C _ j).map (biproduct.ι _ s)),
+    ← Functor.mapBiproduct_inv, Category.assoc, Iso.inv_hom_id_assoc, biproduct.ι_desc]
+
+@[reassoc]
+private theorem stratifiedChainsι_stratifiedChainsRestrictIicX_of_le (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + k) (i' : ℕ) (hi : i = i' + k) (hst : s ≤ t) :
+    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫ stratifiedChainsRestrictIicX L d h p hk n =
+      ((-1 : ℤ) ^ (k * j)) •
+        ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s) ⟨s, hst⟩).inv.f j ≫
+          stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst⟩ i' j n
+            (by push_cast at *; omega) (by omega)) := by
+  subst hi
+  rw [stratifiedChainsι_stratifiedChainsRestrictIicX]
+  simp only [hst, show k ≤ i' + k by omega, and_self, ↓reduceDIte, Nat.add_sub_cancel]
+
+@[reassoc]
+private theorem stratifiedChainsι_stratifiedChainsRestrictIicX_of_not (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
+    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
+      stratifiedChainsRestrictIicX L d h p hk n = 0 := by
+  rw [stratifiedChainsι_stratifiedChainsRestrictIicX]
+  simp only [hst, ↓reduceDIte]
+
+/-- The degreewise restriction maps commute with the parts of the differentials that come from the
+relative chains. -/
+private theorem stratifiedChainsι_D₂_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + 1 + k) :
+    stratifiedChainsι p.val L d h s i j (n + 1 + k) hs hn ≫
+        (stratifiedChainsDoubleComplex p.val L d h).D₂ (ComplexShape.down ℕ) (n + 1 + k) (n + k) ≫
+          stratifiedChainsRestrictIicX L d h p hk n =
+      stratifiedChainsι p.val L d h s i j (n + 1 + k) hs hn ≫
+        stratifiedChainsRestrictIicX L d h p hk (n + 1) ≫
+          (stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).D₂ (ComplexShape.down ℕ) (n + 1) n := by
+  by_cases hc : s ≤ t ∧ k ≤ i
+  · obtain ⟨i', rfl⟩ : ∃ i', i = i' + k := ⟨i - k, by omega⟩
+    rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn i'
+      rfl hc.1, Preadditive.zsmul_comp, Category.assoc]
+    rcases j with _ | j
+    · rw [← Category.assoc, stratifiedChainsι_D₂_zero, zero_comp, stratifiedChainsι_D₂_zero,
+        comp_zero, smul_zero]
+    · rw [← Category.assoc, stratifiedChainsι_D₂ _ _ _ _ _ _ _ _ _ _ _ (by omega),
+        Preadditive.zsmul_comp, Category.assoc,
+        stratifiedChainsι_stratifiedChainsRestrictIicX_of_le L d h p hk s _ j n hs _ i' rfl hc.1,
+        stratifiedChainsι_D₂ _ _ _ _ _ _ _ _ _ _ _ (by omega), Preadditive.comp_zsmul,
+        Preadditive.comp_zsmul, smul_smul, smul_smul, ← HomologicalComplex.Hom.comm_assoc]
+      congr 1
+      ring
+  · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j (n + 1) hs hn
+      hc, zero_comp]
+    rcases j with _ | j
+    · rw [← Category.assoc, stratifiedChainsι_D₂_zero, zero_comp]
+    · rw [← Category.assoc, stratifiedChainsι_D₂ _ _ _ _ _ _ _ _ _ _ _ (by omega),
+        Preadditive.zsmul_comp, Category.assoc,
+        stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk s i j n hs _ hc,
+        comp_zero, smul_zero]
+
+private theorem comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not {X : C} (s : S)
+    (i j n : ℕ) (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i))
+    (f : X ⟶ (stratumChains C σ p.val (L.line s) s).X j) :
+    (f ≫ stratifiedChainsι p.val L d h s i j (n + k) hs hn) ≫
+      stratifiedChainsRestrictIicX L d h p hk n = 0 := by
+  rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _
+    _ hst, comp_zero]
+
+/-- The case of `stratifiedChainsι_D₁_stratifiedChainsRestrictIicX` for a stratum `s ≤ t` whose
+codimension `i₁ + k + 1` is at least `k + 1`: the sum over the strata of `M` of codimension
+`i₁ + k` above `s` is the sum over those of the closed stratum. -/
+private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX_of_le (s : S) (i₁ j n : ℕ)
+    (hs : dim s = d - ↑(i₁ + k + 1)) (hn : i₁ + k + 1 + j = n + 1 + k) (hst : s ≤ t) :
+    stratifiedChainsι p.val L d h s (i₁ + k + 1) j (n + 1 + k) hs hn ≫
+        (stratifiedChainsDoubleComplex p.val L d h).D₁ (ComplexShape.down ℕ) (n + 1 + k) (n + k) ≫
+          stratifiedChainsRestrictIicX L d h p hk n =
+      stratifiedChainsι p.val L d h s (i₁ + k + 1) j (n + 1 + k) hs hn ≫
+        stratifiedChainsRestrictIicX L d h p hk (n + 1) ≫
+          (stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).D₁ (ComplexShape.down ℕ) (n + 1) n := by
+  classical
+  have := Fintype.ofFinite S
+  rw [stratifiedChainsι_D₁_assoc _ _ _ h s (i₁ + k) j _ _ hs hn (by omega), Preadditive.sum_comp,
+    stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
+      (i₁ + 1) (by omega) hst, Preadditive.zsmul_comp, Category.assoc,
+    stratifiedChainsι_D₁ _ _ _ _ _ _ _ _ _ _ _ (by omega),
+    Preadditive.comp_sum, Finset.smul_sum]
+  refine Eq.symm (Fintype.sum_of_injective
+    (fun x ↦ ⟨x.val.val, by have := x.property; push_cast at *; omega⟩)
+    (fun a b hab ↦ Subtype.ext (Subtype.ext (congrArg Subtype.val hab |>.trans rfl))) _ _ ?_
+    fun x ↦ ?_)
+  · -- The summand of a stratum above `s` that is not in the closed stratum vanishes.
+    intro t' ht'
+    by_cases hst' : s < t'.val
+    · refine comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (fun htt ↦ ht' ⟨⟨⟨t'.val, htt.1⟩, ?_⟩, rfl⟩) _
+      have := t'.property
+      push_cast at *
+      omega
+    · simp only [hst', ↓reduceDIte, zero_comp]
+  -- Each summand of a stratum of the closed stratum is the corresponding summand there.
+  by_cases hsx : s < x.val.val
+  · have hsx' : (⟨s, hst⟩ : Iic t) < x.val := hsx
+    simp only [hsx, hsx', ↓reduceDIte]
+    rw [Category.assoc, stratifiedChainsι_stratifiedChainsRestrictIicX_of_le L d h p hk _ (i₁ + k) j
+      n _ _ i₁ rfl x.val.property, Preadditive.comp_zsmul, ← HomologicalComplex.comp_f_assoc,
+      ← stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv _ _ _ hsx',
+      HomologicalComplex.comp_f, Category.assoc]
+  · have hsx' : ¬(⟨s, hst⟩ : Iic t) < x.val := hsx
+    simp only [hsx, hsx', ↓reduceDIte, zero_comp, comp_zero, smul_zero]
+
+/-- The degreewise restriction maps commute with the parts of the differentials that come from the
+stratum maps. -/
+private theorem stratifiedChainsι_D₁_stratifiedChainsRestrictIicX (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + 1 + k) :
+    stratifiedChainsι p.val L d h s i j (n + 1 + k) hs hn ≫
+        (stratifiedChainsDoubleComplex p.val L d h).D₁ (ComplexShape.down ℕ) (n + 1 + k) (n + k) ≫
+          stratifiedChainsRestrictIicX L d h p hk n =
+      stratifiedChainsι p.val L d h s i j (n + 1 + k) hs hn ≫
+        stratifiedChainsRestrictIicX L d h p hk (n + 1) ≫
+          (stratifiedChainsDoubleComplex p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).D₁ (ComplexShape.down ℕ) (n + 1) n := by
+  classical
+  have := Fintype.ofFinite S
+  rcases i with _ | i₀
+  · -- In codimension zero both sides vanish, since `D₁` vanishes there.
+    rw [← Category.assoc, stratifiedChainsι_D₁_zero, zero_comp]
+    by_cases hc : s ≤ t ∧ k ≤ 0
+    · obtain rfl : k = 0 := by omega
+      rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s 0 j (n + 1) hs hn
+        0 rfl hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero, comp_zero,
+        smul_zero]
+    · rw [stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s 0 j (n + 1) hs hn
+        hc, zero_comp]
+  by_cases hc : s ≤ t ∧ k ≤ i₀ + 1
+  swap
+  · -- A piece that the restriction drops: every summand on the left is dropped too.
+    rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp,
+      stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s _ j (n + 1) hs hn
+        hc, zero_comp]
+    refine Finset.sum_eq_zero fun t' _ ↦ ?_
+    by_cases hst : s < t'.val
+    · exact comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (fun ht' ↦ hc ⟨hst.le.trans ht'.1, by omega⟩) _
+    · simp only [hst, ↓reduceDIte, zero_comp]
+  by_cases hk0 : k = i₀ + 1
+  · -- The piece lands in codimension zero of the closed stratum, where `D₁` vanishes, and the
+    -- summands on the left have codimension `i₀ < k`.
+    rw [stratifiedChainsι_D₁_assoc _ _ _ h s i₀ j _ _ hs hn (by omega), Preadditive.sum_comp,
+      stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s _ j (n + 1) hs hn
+      0 (by omega) hc.1, Preadditive.zsmul_comp, Category.assoc, stratifiedChainsι_D₁_zero,
+      comp_zero, smul_zero]
+    exact Finset.sum_eq_zero fun t' _ ↦
+      comp_stratifiedChainsι_stratifiedChainsRestrictIicX_of_not L d h p hk _ _ _ _ _ _
+        (by omega) _
+  obtain ⟨i₁, rfl⟩ : ∃ i₁, i₀ = i₁ + k := ⟨i₀ - k, by omega⟩
+  exact stratifiedChainsι_D₁_stratifiedChainsRestrictIicX_of_le L d h p hk s i₁ j n hs hn hc.1
+
+/-- The degreewise restriction maps commute with the differentials. -/
+private theorem stratifiedChainsRestrictIicX_comm (n : ℕ) :
+    (stratifiedChains p.val L d h).d (n + 1 + k) (n + k) ≫
+        stratifiedChainsRestrictIicX L d h p hk n =
+      stratifiedChainsRestrictIicX L d h p hk (n + 1) ≫
+        (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).d (n + 1) n := by
+  refine stratifiedChains_hom_ext p.val L d h fun s i j hs hn ↦ ?_
+  rw [HomologicalComplex₂.total_d, HomologicalComplex₂.total_d, Preadditive.add_comp,
+    Preadditive.comp_add, Preadditive.comp_add, Preadditive.comp_add,
+    stratifiedChainsι_D₁_stratifiedChainsRestrictIicX,
+    stratifiedChainsι_D₂_stratifiedChainsRestrictIicX]
+
+/-- The restriction as a chain map out of the stratified chains of `M` in the degrees `≥ k`. -/
+private def stratifiedChainsRestrictIicAux :
+    (stratifiedChains p.val L d h).restriction (embeddingDownNatAdd k) ⟶
+      stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+        (h.restrictPreimage (IsLowerSet.Iic t)) where
+  f n := ((stratifiedChains p.val L d h).restrictionXIso (embeddingDownNatAdd k)
+    (embeddingDownNatAdd_f k n)).hom ≫ stratifiedChainsRestrictIicX L d h p hk n
+  comm' := by
+    rintro _ n rfl
+    rw [HomologicalComplex.restriction_d_eq _ _ (embeddingDownNatAdd_f k (n + 1))
+      (embeddingDownNatAdd_f k n)]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    rw [stratifiedChainsRestrictIicX_comm]
+
+/-- **The restriction of stratified chains to a closed stratum** (Pardon, Example 6.2.1 and the
+proof of Proposition 6.2.3). Let `σ : M → S` be cell-like for `dim` with `S` finite, let `t` be a
+stratum, and let `p` be a point of the closed stratum `M^{≤t} = σ ⁻¹' Iic t`, which is stratified
+by `(Iic t).restrictPreimage σ`, cell-like for the restriction of `dim`, with the lines
+`L.restrictPreimage (Iic t)` and total dimension `dim t`. For `k = d - dim t`, this is the chain
+map from the stratified chains of `M` at `p` to those of `M^{≤t}` at `p`, extended by zero along
+`n ↦ n + k`, so that it lowers degrees by `k`.
+
+A stratum `s ≤ t` of codimension `i ≥ k` in `M` has codimension `i - k` in `M^{≤t}`, and on its
+degree-`j` chains the map is `(-1) ^ (k * j)` times the inverse of the isomorphism
+`stratumChainsRestrictPreimageIso` followed by the inclusion of the chains of `s` into those of
+`M^{≤t}` (`stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le`). The sign makes the map
+commute with the parts of the differentials that come from the relative chains, which carry the
+sign `(-1) ^ i` in `M` and `(-1) ^ (i - k)` in `M^{≤t}` (`stratifiedChainsι_D₂`); the stratum
+maps carry no sign (`stratifiedChainsι_D₁`).
+
+On the other pieces the map is zero (`stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not`).
+The pieces of the strata not `≤ t` span a subcomplex, since a stratum above one that is not
+`≤ t` is not `≤ t` either. A stratum `s ≤ t` of codimension `i < k`, that is `dim s > dim t`,
+has no chains at all: either its stratum is empty, and then so are its chains
+(`isZero_stratumChains`), or it has a point `x`, and `TauCeti.IsCellLike.dim_le_of_le` at `x`
+gives `dim s ≤ dim t`. -/
+def stratifiedChainsRestrictIic :
+    stratifiedChains p.val L d h ⟶
+      (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+        (h.restrictPreimage (IsLowerSet.Iic t))).extend (embeddingDownNatAdd k) :=
+  (embeddingDownNatAdd k).liftExtend (stratifiedChainsRestrictIicAux L d h p hk)
+    ((embeddingDownNatAdd k).hasLift_of_isTruncLE _)
+
+private theorem stratifiedChainsRestrictIic_f (n : ℕ) :
+    (stratifiedChainsRestrictIic L d h p hk).f (n + k) =
+      stratifiedChainsRestrictIicX L d h p hk n ≫
+        ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+          (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
+            (embeddingDownNatAdd_f k n)).inv := by
+  rw [stratifiedChainsRestrictIic,
+    (embeddingDownNatAdd k).liftExtend_f _ _ (embeddingDownNatAdd_f k n)]
+  simp [stratifiedChainsRestrictIicAux]
+
+/-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, the restriction
+to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times the inverse of
+`stratumChainsRestrictPreimageIso` followed by the inclusion of the chains of `s`, of codimension
+`i'` in `M^{≤t}`, into degree `n` of the stratified chains of `M^{≤t}`. -/
+@[reassoc]
+theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + k) (i' : ℕ) (hi : i = i' + k) (hst : s ≤ t) :
+    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
+        (stratifiedChainsRestrictIic L d h p hk).f (n + k) =
+      ((-1 : ℤ) ^ (k * j)) •
+        ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s) ⟨s, hst⟩).inv.f j ≫
+          stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst⟩ i' j n
+            (by push_cast at *; omega) (by omega) ≫
+          ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
+              (embeddingDownNatAdd_f k n)).inv) := by
+  rw [stratifiedChainsRestrictIic_f,
+    stratifiedChainsι_stratifiedChainsRestrictIicX_of_le_assoc L d h p hk s i j n hs hn i' hi hst,
+    Preadditive.zsmul_comp, Category.assoc]
+
+/-- On the chains of a stratum `s` that is not `≤ t`, or of codimension less than `k`, the
+restriction to the closed stratum `M^{≤t}` vanishes. -/
+@[reassoc]
+theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n : ℕ)
+    (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
+    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
+      (stratifiedChainsRestrictIic L d h p hk).f (n + k) = 0 := by
+  rw [stratifiedChainsRestrictIic_f,
+    stratifiedChainsι_stratifiedChainsRestrictIicX_of_not_assoc L d h p hk s i j n hs hn hst,
+    zero_comp]
+
+end Restriction
 
 end SymplecticGeometry
 
