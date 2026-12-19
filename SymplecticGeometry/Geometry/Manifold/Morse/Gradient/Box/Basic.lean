@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
 # A chart at a critical point straightening the local stable and unstable sets
@@ -92,8 +93,7 @@ private theorem exists_eq_add_iff_mem_range {P Q : E →L[ℝ] E} (hP : IsIdempo
     (hz : z ∈ Θ.source) {ρ : ℝ} (hzρ : ‖P z‖ < ρ) (hPΘ : P (Θ z) ∈ Θ.source) :
     (∃ w ∈ range P ∩ closedBall 0 ρ, Θ z = w + G₁ w) ↔ z ∈ range P := by
   have hPz {v : E} (hv : v ∈ range P) : P v = v :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)).1 (LinearMap.mem_range.2 hv)
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨v, LinearMap.mem_range.2 hv⟩
   have hQz {v : E} (hv : v ∈ range P) : Q v = 0 := by simpa [hPz hv] using hPQ v
   constructor
   · rintro ⟨w, hw, hwz⟩
@@ -149,8 +149,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       hQ' hAQ hα hs' hu'
   have hPQ (v : E) : P v + Q v = v := by simp [hQ]
   have hQz {v : E} (hv : v ∈ range Q) : Q v = v :=
-    (LinearMap.IsIdempotentElem.mem_range_iff
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hQ')).1 (LinearMap.mem_range.2 hv)
+    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hQ' ⟨v, LinearMap.mem_range.2 hv⟩
   -- The map adding both graphs, a local diffeomorphism near `0` tangent to the identity.
   obtain ⟨Θ, hΘz, h0Θ, hΘs, hΘn, hΘsymm, hΘd⟩ :=
     P.exists_openPartialHomeomorph_add_comp_add_comp Q (by exact_mod_cast hn) hρs hρu
