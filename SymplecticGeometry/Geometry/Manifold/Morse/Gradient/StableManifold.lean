@@ -68,9 +68,9 @@ the charts are in the `C^n` atlas for each `n`, not in the smooth one.
   maximal `C^n` atlas, with slice the range of `P` or of `1 - P`, around every point of the
   stable or of the unstable set.
 * `SymplecticGeometry.exists_submodule_forall_isSliceChart_stableSet_negGradientFlow` and
-  `SymplecticGeometry.exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`: for a
-  smooth `f`, one linear subspace that is the slice of such charts around every point of the set,
-  for every finite `n`.
+  `SymplecticGeometry.exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`: one
+  linear subspace that is the slice of such charts around every point of the set, for every
+  finite `n` such that `f` is `C^(n+1)`.
 
 ## Implementation notes
 
@@ -309,14 +309,16 @@ theorem exists_isSliceChart_unstableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ
     (Flow.isInvariant_unstableSet _ a) e.open_source subset_rfl hDW hT
 
 /-- **The stable set of a nondegenerate critical point is an embedded submanifold.** Let `g` be a
-smooth Riemannian metric on a compact boundaryless manifold, `f` a smooth function and `a` a
+smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a
 nondegenerate critical point of `f`. There is a linear subspace `L` of the model such that, for
-every finite `n`, every point of the stable set of `a` under the flow of `-∇f` lies in the source
-of a chart of the maximal `C^n` atlas that is a slice chart for that stable set, with slice `L`. -/
+every finite `n` for which `f` is `C^(n+1)`, every point of the stable set of `a` under the flow
+of `-∇f` lies in the source of a chart of the maximal `C^n` atlas that is a slice chart for that
+stable set, with slice `L`. -/
 theorem exists_submodule_forall_isSliceChart_stableSet_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) {a : M}
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) :
-    ∃ L : Submodule ℝ E, ∀ n : ℕ, ∀ p ∈ Flow.stableSet (negGradientFlow g hf) a,
+    ∃ L : Submodule ℝ E, ∀ n : ℕ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
+      ∀ p ∈ Flow.stableSet (negGradientFlow g hf) a,
       ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧
         q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
         IsSliceChart q L (Flow.stableSet (negGradientFlow g hf) a) := by
@@ -325,22 +327,28 @@ theorem exists_submodule_forall_isSliceChart_stableSet_negGradientFlow
     LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     ha.exists_projection_exponential_bounds_neg_mgradient g (A := A) rfl
-  refine ⟨LinearMap.range (P : E →ₗ[ℝ] E), fun n p hp ↦ ?_⟩
+  refine ⟨LinearMap.range (P : E →ₗ[ℝ] E), fun n hfn p hp ↦ ?_⟩
+  -- The chart needs `1 ≤ n`; for `n = 0` it is taken in the `C^1` atlas.
+  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ) + 1) f := by
+    rcases le_total n 1 with h | h
+    · rw [max_eq_right h]; exact hf
+    · rw [max_eq_left h]; exact hfn
   obtain ⟨q, hpq, hq, hslice⟩ := exists_isSliceChart_stableSet_negGradientFlow g hf
-    (le_max_right n 1) (hf'.of_le (by exact_mod_cast le_top)) ha rfl hP hAP hα hs hu hp
+    (le_max_right n 1) hfn' ha rfl hP hAP hα hs hu hp
   exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast le_max_left n 1) hq,
     by rwa [LinearMap.coe_range, ContinuousLinearMap.coe_coe]⟩
 
 /-- **The unstable set of a nondegenerate critical point is an embedded submanifold.** Let `g` be
-a smooth Riemannian metric on a compact boundaryless manifold, `f` a smooth function and `a` a
+a smooth Riemannian metric on a compact boundaryless manifold, `f` a `C^2` function and `a` a
 nondegenerate critical point of `f`. There is a linear subspace `L` of the model such that, for
-every finite `n`, every point of the unstable set of `a` under the flow of `-∇f` lies in the
-source of a chart of the maximal `C^n` atlas that is a slice chart for that unstable set, with
-slice `L`. -/
+every finite `n` for which `f` is `C^(n+1)`, every point of the unstable set of `a` under the
+flow of `-∇f` lies in the source of a chart of the maximal `C^n` atlas that is a slice chart for
+that unstable set, with slice `L`. -/
 theorem exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hf' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f) {a : M}
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) :
-    ∃ L : Submodule ℝ E, ∀ n : ℕ, ∀ p ∈ Flow.unstableSet (negGradientFlow g hf) a,
+    ∃ L : Submodule ℝ E, ∀ n : ℕ, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f →
+      ∀ p ∈ Flow.unstableSet (negGradientFlow g hf) a,
       ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧
         q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
         IsSliceChart q L (Flow.unstableSet (negGradientFlow g hf) a) := by
@@ -349,9 +357,14 @@ theorem exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow
     LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
   obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
     ha.exists_projection_exponential_bounds_neg_mgradient g (A := A) rfl
-  refine ⟨LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E), fun n p hp ↦ ?_⟩
+  refine ⟨LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E), fun n hfn p hp ↦ ?_⟩
+  -- The chart needs `1 ≤ n`; for `n = 0` it is taken in the `C^1` atlas.
+  have hfn' : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max n 1 : ℕ) + 1) f := by
+    rcases le_total n 1 with h | h
+    · rw [max_eq_right h]; exact hf
+    · rw [max_eq_left h]; exact hfn
   obtain ⟨q, hpq, hq, hslice⟩ := exists_isSliceChart_unstableSet_negGradientFlow g hf
-    (le_max_right n 1) (hf'.of_le (by exact_mod_cast le_top)) ha rfl hP hAP hα hs hu hp
+    (le_max_right n 1) hfn' ha rfl hP hAP hα hs hu hp
   exact ⟨q, hpq, IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast le_max_left n 1) hq,
     by rwa [LinearMap.coe_range, ContinuousLinearMap.coe_coe]⟩
 

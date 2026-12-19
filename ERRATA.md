@@ -3491,10 +3491,9 @@ Palais1960.
   discs. The library's
   `SymplecticGeometry.exists_submodule_forall_isSliceChart_stableSet_negGradientFlow`
   and `exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow`
-  (`Geometry/Manifold/Morse/Gradient/StableManifold.lean`) give, for a
-  smooth `f` and any smooth metric, one linear subspace and, for each finite
-  `n` separately, a slice chart of the maximal `C^n` atlas around every
-  point of the set. Tau Ceti's local stable graph is `C^n` only on a ball
+  (`Geometry/Manifold/Morse/Gradient/StableManifold.lean`) give, for any smooth metric, one linear subspace, the same for every finite
+  `n`, and, for each `n` such that `f` is of class `C^(n+1)`, a slice chart
+  of the maximal `C^n` atlas with that slice around every point of the set. Tau Ceti's local stable graph is `C^n` only on a ball
   whose radius depends on `n`, so no chart of the smooth atlas is built.
   Neither the library nor its design shows that these sets are discs.
 - **Compared with:** the account of the source in
