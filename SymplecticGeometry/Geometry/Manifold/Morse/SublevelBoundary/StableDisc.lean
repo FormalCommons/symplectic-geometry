@@ -411,25 +411,27 @@ theorem symmetricBandNormalSliceMap_eq_comp
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
   (hcompact : IsCompact (f ⁻¹' Icc a b))
-  (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) (hac : a < c) (hcb : c < b)
+  (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c)
 
 /-- The **normal-slice map** `ρ_q : Hₘ(M_b, M_a) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})` of a critical point `q` of
 index `m` on the level `c`: the identification `Hₘ(M_b, M_a) ≅ Hₘ(M_{c+ε}, M_{c-ε})` of Tau Ceti's
 `TauCeti.singularHomologySublevelPairIsoSymmetricBand`, followed by the normal-slice map `ρ'_q`
 of the narrow band (`TauCeti.MorseOrientation.BandCellChoice.symmetricBandNormalSliceMap`). -/
 def normalSliceMap :
-    (sublevelPair f (hac.trans hcb).le).singularHomology R m ⟶
+    (sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomology R m ⟶
       (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m)))))).singularHomology
         R m :=
-  (singularHomologySublevelPairIsoSymmetricBand hfs hac hcb hcompact hcrit D.ε_pos D.ε_le R m).hom ≫
+  (singularHomologySublevelPairIsoSymmetricBand hfs (by linarith [D.le_sub_ε, D.ε_pos])
+      (by linarith [D.add_ε_le, D.ε_pos]) hcompact hcrit D.ε_pos D.ε_le R m).hom ≫
     D.symmetricBandNormalSliceMap q R
 
 /-- **The factorisation of the normal-slice map** through the narrow band: `ρ_q` is the
 identification `Hₘ(M_b, M_a) ≅ Hₘ(M_{c+ε}, M_{c-ε})` followed by `ρ'_q`. -/
 theorem normalSliceMap_def :
-    D.normalSliceMap q R hfs hcompact hcrit hac hcb =
-      (singularHomologySublevelPairIsoSymmetricBand hfs hac hcb hcompact hcrit D.ε_pos D.ε_le R
-        m).hom ≫ D.symmetricBandNormalSliceMap q R :=
+    D.normalSliceMap q R hfs hcompact hcrit =
+      (singularHomologySublevelPairIsoSymmetricBand hfs (by linarith [D.le_sub_ε, D.ε_pos])
+        (by linarith [D.add_ε_le, D.ε_pos]) hcompact hcrit D.ε_pos D.ε_le R m).hom ≫
+        D.symmetricBandNormalSliceMap q R :=
   (rfl)
 
 end NormalSlice
