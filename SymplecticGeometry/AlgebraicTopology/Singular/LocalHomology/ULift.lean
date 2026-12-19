@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 public import SymplecticGeometry.AlgebraicTopology.Singular.SphereULift
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # Local homology generators across universes
@@ -69,7 +70,7 @@ noncomputable section
 
 open CategoryTheory Limits Metric Module
 
-universe w v u v' u₁ u₂
+universe w v u u₁ u₂
 
 namespace TauCeti
 
@@ -183,19 +184,6 @@ end Refl
 
 variable {k : Type w} [Ring k] (M : ModuleCat.{v} k)
 
--- The pair `(V, V ∖ {0})` has the punctured space as its subspace only up to unfolding
--- `TopPair.ofSubset`, so `TopPair.reducedSingularHomologyδ_comp_ι` is restated at the punctured
--- space, followed by a map out of it, for `rw`.
-private lemma reducedSingularHomologyδ_ι_homologyMap_complZero {V : Type v'}
-    [NormedAddCommGroup V] [InnerProductSpace ℝ V] (N : ModuleCat.{v'} k) (n : ℕ)
-    {Y : TopCat.{v'}} (g : TopCat.of ({0}ᶜ : Set V) ⟶ Y) :
-    (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of V))).reducedSingularHomologyδ N n ≫
-        (reducedSingularHomologyι N n).app (TopCat.of ({0}ᶜ : Set V)) ≫
-          ((AlgebraicTopology.singularHomologyFunctor _ n).obj N).map g =
-      (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of V))).singularHomologyδ N (n + 1) n ≫
-        SSet.homologyMap (TopCat.toSSet.map g) N n :=
-  TopPair.reducedSingularHomologyδ_comp_ι_assoc _ _ _ _
-
 /-- **Local homology generators across universes.** Let `f : E →ₗᵢ[ℝ] F` be a linear isometry
 from a real inner product space `E : Type v` to one `F : Type (max v u)`, both of dimension
 `n + 1`, and let `b` and `c` be orthonormal bases of `E` and `F`, of orientations `o` and `o'`,
@@ -231,7 +219,7 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
     rw [← reducedSingularHomologySphereIsoOfOrientation_eq M o hE b hb,
       ← singularHomologyComplSingletonIsoOfOrientation_refl_inv_reducedSingularHomologyδ_assoc M
         (OpenPartialHomeomorph.mem_refl_source 0),
-      hι, reducedSingularHomologyδ_ι_homologyMap_complZero]
+      hι, TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map]
     -- The two sides differ only in how the homology of the punctured space is written, as that of
     -- the subspace of the pair or as that of the space.
     rfl
@@ -248,7 +236,7 @@ theorem map_singularHomologyComplSingletonIsoOfOrientation_inv_comp_uliftSingula
       (reducedSingularHomologySphereIso ((ModuleCat.uliftFunctor.{u} k).obj M) c).inv := by
     rw [← cancel_mono ((reducedSingularHomologyι ((ModuleCat.uliftFunctor.{u} k).obj M) n).app _),
       Category.assoc, Category.assoc, Category.assoc, Category.assoc, hι',
-      reducedSingularHomologyδ_ι_homologyMap_complZero]
+      TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map]
     have h₁ := reassoc_of% (TopPair.singularHomologyδ_naturality
       (R := (ModuleCat.uliftFunctor.{u} k).obj M) (f := f.uliftComplZeroPairHom) (n + 1) n)
     have h₂ : SSet.homologyMap (TopCat.toSSet.map (TopPair.Hom.snd f.uliftComplZeroPairHom))
