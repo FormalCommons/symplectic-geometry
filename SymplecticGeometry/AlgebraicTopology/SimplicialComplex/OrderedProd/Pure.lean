@@ -62,12 +62,10 @@ theorem mem_orderedProd_of_subset_product {s : Finset α} {t : Finset β} {σ : 
     (hs : s ∈ K) (ht : t ∈ L) (hσst : σ ⊆ s ×ˢ t) (hσne : σ.Nonempty)
     (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) : σ ∈ K.orderedProd L := by
   refine mem_orderedProd_iff.mpr ⟨?_, ?_, hσ⟩
-  · exact (K.isRelLowerSet_faces hs).2 (fun x hx => by
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-      exact (mem_product.mp (hσst hp)).1) (hσne.image _)
-  · exact (L.isRelLowerSet_faces ht).2 (fun x hx => by
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hx
-      exact (mem_product.mp (hσst hp)).2) (hσne.image _)
+  · exact (K.isRelLowerSet_faces hs).2
+      ((image_subset_image hσst).trans subset_product_image_fst) (hσne.image _)
+  · exact (L.isRelLowerSet_faces ht).2
+      ((image_subset_image hσst).trans subset_product_image_snd) (hσne.image _)
 
 /-- A chain of `s ×ˢ t`, for faces `s` of `K` and `t` of `L`, lies in a face of `K.orderedProd L`
 contained in `s ×ˢ t` with `#s + #t - 1` vertices. -/
@@ -88,9 +86,8 @@ theorem IsPure.orderedProd (hK : K.IsPure k) (hL : L.IsPure l) :
   obtain ⟨hσK, hσL, hch⟩ := mem_orderedProd_iff.mp hσ
   obtain ⟨s, hs, hσs, hsc⟩ := hK.exists_coface hσK
   obtain ⟨t, ht, hσt, htc⟩ := hL.exists_coface hσL
-  have hσst : σ ⊆ s ×ˢ t := fun p hp =>
-    mem_product.mpr ⟨hσs (mem_image_of_mem _ hp), hσt (mem_image_of_mem _ hp)⟩
-  obtain ⟨τ, hτ, hστ, -, hτc⟩ := exists_superset_mem_orderedProd hs ht hσst hch
+  obtain ⟨τ, hτ, hστ, -, hτc⟩ := exists_superset_mem_orderedProd hs ht
+    (subset_product.trans (product_subset_product hσs hσt)) hch
   exact ⟨τ, hτ, hστ, by omega⟩
 
 /-- The staircase product on `α ×ₗ β` of a pure `k`-complex and a pure `l`-complex is pure of

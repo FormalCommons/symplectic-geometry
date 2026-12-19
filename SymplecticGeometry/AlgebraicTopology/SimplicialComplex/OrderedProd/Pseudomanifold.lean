@@ -267,7 +267,7 @@ theorem mem_pseudomanifoldBoundary_orderedProd_of_image_snd_mem (hK : K.IsPure k
     (hσL : σ.image Prod.snd ∈ L.pseudomanifoldBoundary l) :
     σ ∈ (K.orderedProd L).pseudomanifoldBoundary (k + l) := by
   -- The case of the first factor, through the swap of the factors.
-  rw [← image_mem_map_iff Prod.swap_injective, ← pseudomanifoldBoundary_map Prod.swap_injective,
+  rw [← image_mem_pseudomanifoldBoundary_map_iff Prod.swap_injective,
     map_orderedProd_swap, add_comm k l]
   refine mem_pseudomanifoldBoundary_orderedProd_of_image_fst_mem hL hK
     (image_swap_mem_orderedProd_iff.mpr hσ) ?_
@@ -379,8 +379,7 @@ theorem mem_pseudomanifoldBoundary_orderedProdLex_iff_image_ofLex {n : ℕ}
       σ.image ofLex ∈ (K.orderedProd L).pseudomanifoldBoundary n := by
   have hσ : (σ.image ofLex).image toLex = σ := by simp [image_image, Function.comp_def]
   conv_lhs => rw [← hσ]
-  rw [orderedProdLex_def, pseudomanifoldBoundary_map toLex.injective,
-    image_mem_map_iff toLex.injective]
+  rw [orderedProdLex_def, image_mem_pseudomanifoldBoundary_map_iff toLex.injective]
 
 /-- If `K` is pure of dimension `k` and `L` pure of dimension `l`, the boundary subcomplex of
 `K.orderedProdLex L`, as a pseudomanifold of dimension `k + l`, consists of the faces of
