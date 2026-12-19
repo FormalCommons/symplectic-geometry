@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Neighborhood.Frames
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Subbundle
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Subbundle
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Quotient
 import TauCeti.Geometry.Manifold.VectorBundle.Trivial
 import SymplecticGeometry.LinearAlgebra.Quotient.Basic
@@ -700,8 +701,8 @@ theorem IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift
   have hgs : ContMDiff J₀ I₁ ∞ g := (hf₁.comp hφ).congr fun q ↦ hg q
   have := Bundle.Pullback.contMDiffVectorBundle (n := ∞) (F := E₁) (E := TangentSpace I₁)
     (IB := I₁) (IB' := J₀) hgs
-  refine (TauCeti.contMDiff_hom_bundle_iff (E₁ := (f₀ : Q₀ → M₀) *ᵖ (TangentSpace I₀))
-    (E₂ := (g : Q₀ → M₁) *ᵖ (TangentSpace I₁)) L).2 ?_
+  refine (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := (f₀ : Q₀ → M₀) *ᵖ
+    (TangentSpace I₀)) (W := TangentSpace I₁) g hgs L).2 ?_
   let := (hV₀.quotientPrebundle hκ₀).totalSpaceTopology
   let := (hV₀.quotientPrebundle hκ₀).toFiberBundle
   let := (hV₁.quotientPrebundle hκ₁).totalSpaceTopology
@@ -715,7 +716,7 @@ theorem IsIsotropicMap.ContMDiffSymplecticNormalMap.exists_lift
   -- Then `Φ`, then `s₁`, read in `TM₁`.
   have hS := (Bundle.Pullback.contMDiff_lift f₁ hf₁).comp
     (hW₁.contMDiff_totalSpace_inclusion.comp (hS₁.comp (hΦ.comp hP)))
-  refine (Bundle.Pullback.contMDiff_iff g hgs).2 ⟨contMDiff_proj _, hS.congr fun p ↦ ?_⟩
+  refine hS.congr fun p ↦ ?_
   exact congrArg (fun x ↦ (⟨x, L p.proj p.snd⟩ : TangentBundle I₁ M₁)) (hg p.proj)
 
 end Map
