@@ -95,8 +95,8 @@ one are paired directly with classes of the other.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 11 (the angle form on the
-  circle).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Chapter 11 (the angle form on
+  the circle).
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982]
 -/
 

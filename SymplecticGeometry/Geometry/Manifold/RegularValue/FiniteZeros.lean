@@ -30,8 +30,8 @@ map `h₁` within `c / 2` of `h₀` (Mathlib's
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 6.10 (Sard's theorem) and Theorem 6.21 (smooth approximation).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Theorem 6.10 (Sard's theorem) and Theorem 6.21 (smooth approximation).
 -/
 
 public section

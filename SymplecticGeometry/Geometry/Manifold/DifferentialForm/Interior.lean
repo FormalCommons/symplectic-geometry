@@ -40,8 +40,8 @@ The map is not named `interiorₗ`, so that it does not clash with Tau Ceti's
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 14 (Lemma 14.13).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 14 (Lemma 14.13).
 -/
 
 public section
