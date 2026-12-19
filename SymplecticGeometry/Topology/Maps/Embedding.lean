@@ -45,7 +45,7 @@ preimage `f ⁻¹' s`, stated pointwise as `f x ∈ s ↔ x ∈ t`. Unlike
 theorem Topology.IsOpenEmbedding.restrict_of_mem_iff {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} (hf : IsOpenEmbedding f) {s : Set Y} {t : Set X}
     (h : ∀ x, f x ∈ s ↔ x ∈ t) :
-    IsOpenEmbedding (MapsTo.restrict f t s fun x hx ↦ (h x).2 hx) := by
+    IsOpenEmbedding (MapsTo.restrict f t s (show MapsTo f t s from fun x hx ↦ (h x).2 hx)) := by
   obtain rfl : t = f ⁻¹' s := Set.ext fun x ↦ (h x).symm
   exact hf.restrictPreimage s
 
