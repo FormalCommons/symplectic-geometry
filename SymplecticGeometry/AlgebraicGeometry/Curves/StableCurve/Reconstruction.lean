@@ -48,11 +48,12 @@ from its source has only one branch, and so carries two marks. Hence every compo
 by three labels `q`, in the sense that their marks project onto `v` to pairwise distinct points
 (`TreeCurve.exists_embedding_injective_pointToward`), and three labels see at most one component
 (`TreeCurve.eq_of_injective_pointToward`). On that component the projection of a mark is read off
-from the cross ratios: `TreeCurve.crossRatioWith q i` is `C.crossRatios` of `q 0, q 1, q 2, i`
-when `i` is not among the labels of `q`, and `0`, `1`, `∞` when it is `q 0`, `q 1`, `q 2`; it is
-the cross ratio of the four projections onto `v`, so two marks project to the same point of `v`
-exactly when these values agree. Finally, the mark of `i` lies on `v` exactly when no other mark
-projects onto `v` where it does (`TreeCurve.fst_marking_point_eq_iff`).
+from the cross ratios: the normalized coordinate `normalizedCoords C.crossRatios q i` is
+`C.crossRatios` of `q 0, q 1, q 2, i` when `i` is not among the labels of `q`, and `0`, `1`, `∞`
+when it is `q 0`, `q 1`, `q 2`; it is the cross ratio of the four projections onto `v`, so two
+marks project to the same point of `v` exactly when these values agree. Finally, the mark of `i`
+lies on `v` exactly when no other mark projects onto `v` where it does
+(`TreeCurve.fst_marking_point_eq_iff`).
 
 Write `C.median q` for the component seen by three labels `q`; it lies between the components of
 any two of their marks (`TreeCurve.isBetween_median`). If `C'` has the same cross ratios as `C`,
@@ -94,8 +95,6 @@ points.
 
 ## Main definitions
 
-* `SymplecticGeometry.StableCurve.TreeCurve.crossRatioWith`: the cross ratio of three labels with
-  a fourth.
 * `SymplecticGeometry.StableCurve.TreeCurve.median`: the component seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.componentEquiv`: the bijection of components of
   stable trees with the same cross ratios.
@@ -120,9 +119,9 @@ points.
   component of a stable tree is seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
   one component.
-* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_pointToward_iff_crossRatioWith_eq`: on
-  the component seen by three labels, two marks project to the same point exactly when their cross
-  ratios with the three labels agree.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_pointToward_iff_normalizedCoords_eq`:
+  on the component seen by three labels, two marks project to the same point exactly when their
+  normalized coordinates with respect to the three labels agree.
 * `SymplecticGeometry.StableCurve.TreeCurve.fst_marking_point_eq_iff`: in a stable tree, a mark
   lies on a component exactly when no other mark projects onto it at the same point.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_median_iff`, `isBetween_median`: the component
@@ -390,83 +389,32 @@ end Stable
 
 /-! ### Projections onto the component seen by three labels -/
 
-section CrossRatioWith
+section NormalizedCoords
 
-open Set
-
-variable (C)
-
-open Classical in
-/-- **The cross ratio of three labels with a fourth.** For three distinct labels `q` and a label
-`i`, the cross ratio `C.crossRatios` of the quadruple `q 0, q 1, q 2, i` when `i` is none of the
-`q k`, and `0`, `1` or `∞` when `i` is `q 0`, `q 1` or `q 2`. On the component onto which the
-marks of `q` project to pairwise distinct points, it is the cross ratio of the four projections
-(`crossRatioWith_eq_crossRatio`). -/
-def crossRatioWith (q : Fin 3 ↪ L) (i : L) : OnePoint ℂ :=
-  if h : i ∈ range q then
-    ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] (q.invOfMemRange ⟨i, h⟩)
-  else C.crossRatios (Fin.Embedding.snoc q h)
-
-open Classical in
-/-- The definition of the cross ratio of three labels with a fourth. -/
-theorem crossRatioWith_def (q : Fin 3 ↪ L) (i : L) : C.crossRatioWith q i =
-    if h : i ∈ range q then
-      ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] (q.invOfMemRange ⟨i, h⟩)
-    else C.crossRatios (Fin.Embedding.snoc q h) :=
-  (rfl)
-
-variable {C}
-
-/-- The cross ratio of three labels with one of them is `0`, `1` or `∞`. -/
-@[simp]
-theorem crossRatioWith_apply_self (q : Fin 3 ↪ L) (k : Fin 3) :
-    C.crossRatioWith q (q k) = ![((0 : ℂ) : OnePoint ℂ), (1 : ℂ), OnePoint.infty] k := by
-  rw [crossRatioWith_def, dite_eq_left (mem_range_self k)]
-  simp
-
-/-- The cross ratio of three labels with a fourth label, distinct from them, is a cross ratio of
-the tree. -/
-theorem crossRatioWith_of_notMem {q : Fin 3 ↪ L} {i : L} (h : i ∉ range q) :
-    C.crossRatioWith q i = C.crossRatios (Fin.Embedding.snoc q h) := by
-  rw [crossRatioWith_def, dite_eq_right h]
-
-/-- **The cross ratios with three labels are determined by the cross ratios of the tree.** -/
-theorem crossRatioWith_eq_of_crossRatios_eq {C' : TreeCurve L}
-    (h : C.crossRatios = C'.crossRatios) : C.crossRatioWith = C'.crossRatioWith := by
-  ext q i
-  simp only [crossRatioWith_def, h]
-
-/-- **The cross ratio with three labels on the component they see.** If the marks of `q` project
-onto `v` to pairwise distinct points, `C.crossRatioWith q i` is the cross ratio of the projections
-of the marks of `q 0`, `q 1`, `q 2`, `i` onto `v`. -/
-theorem crossRatioWith_eq_crossRatio {q : Fin 3 ↪ L} {v : C.V}
+/-- **The normalized coordinates on the component seen by three labels.** If the marks of `q`
+project onto `v` to pairwise distinct points, the normalized coordinate
+`normalizedCoords C.crossRatios q i` is the cross ratio of the projections of the marks of `q 0`,
+`q 1`, `q 2`, `i` onto `v`. -/
+theorem normalizedCoords_crossRatios_eq_crossRatio {q : Fin 3 ↪ L} {v : C.V}
     (hv : Injective fun k ↦ C.pointToward v (q k)) (i : L) :
-    C.crossRatioWith q i = OnePoint.crossRatio (C.pointToward v (q 0))
-      (C.pointToward v (q 1)) (C.pointToward v (q 2)) (C.pointToward v i) := by
-  have h01 := hv.ne (by decide : (0 : Fin 3) ≠ 1)
-  have h02 := hv.ne (by decide : (0 : Fin 3) ≠ 2)
-  have h12 := hv.ne (by decide : (1 : Fin 3) ≠ 2)
-  by_cases hi : i ∈ range q
-  · obtain ⟨k, rfl⟩ := hi
-    rw [crossRatioWith_apply_self]
-    fin_cases k
-    · exact (OnePoint.crossRatio_fourth_eq_first h01 h02 h12).symm
-    · exact (OnePoint.crossRatio_fourth_eq_second h01 h02 h12).symm
-    · exact (OnePoint.crossRatio_fourth_eq_third _ _ _).symm
-  · rw [crossRatioWith_of_notMem hi]
-    exact crossRatios_eq_crossRatio (q := Fin.Embedding.snoc q hi) h01 h02 h12
+    normalizedCoords C.crossRatios q i = OnePoint.crossRatio (C.pointToward v (q 0))
+      (C.pointToward v (q 1)) (C.pointToward v (q 2)) (C.pointToward v i) :=
+  normalizedCoords_eq_crossRatio (f := C.pointToward v) hv (fun _ hi ↦
+    crossRatios_eq_crossRatio (q := Fin.Embedding.snoc q hi) (hv.ne (by decide))
+      (hv.ne (by decide)) (hv.ne (by decide))) i
 
 /-- **Projections onto the component seen by three labels are read off from the cross ratios.**
 If the marks of `q` project onto `v` to pairwise distinct points, the marks of `i` and `j` project
-onto `v` to the same point exactly when their cross ratios with `q` agree. -/
-theorem pointToward_eq_pointToward_iff_crossRatioWith_eq {q : Fin 3 ↪ L} {v : C.V}
+onto `v` to the same point exactly when their normalized coordinates with respect to `q` agree. -/
+theorem pointToward_eq_pointToward_iff_normalizedCoords_eq {q : Fin 3 ↪ L} {v : C.V}
     (hv : Injective fun k ↦ C.pointToward v (q k)) (i j : L) :
-    C.pointToward v i = C.pointToward v j ↔ C.crossRatioWith q i = C.crossRatioWith q j := by
-  rw [crossRatioWith_eq_crossRatio hv, crossRatioWith_eq_crossRatio hv]
+    C.pointToward v i = C.pointToward v j ↔
+      normalizedCoords C.crossRatios q i = normalizedCoords C.crossRatios q j := by
+  rw [normalizedCoords_crossRatios_eq_crossRatio hv, normalizedCoords_crossRatios_eq_crossRatio hv]
   exact ((OnePoint.crossRatio_bijective ⟨hv.ne (by decide), hv.ne (by decide),
     hv.ne (by decide)⟩).injective.eq_iff).symm
 
-end CrossRatioWith
+end NormalizedCoords
 
 /-! ### The component seen by three labels -/
 
@@ -542,8 +490,8 @@ theorem pointToward_eq_pointToward_iff_of_crossRatios_eq (h : C.crossRatios = C'
     {q : Fin 3 ↪ L} {v : C.V} {v' : C'.V} (hv : Injective fun k ↦ C.pointToward v (q k))
     (hv' : Injective fun k ↦ C'.pointToward v' (q k)) (i j : L) :
     C.pointToward v i = C.pointToward v j ↔ C'.pointToward v' i = C'.pointToward v' j := by
-  rw [pointToward_eq_pointToward_iff_crossRatioWith_eq hv,
-    pointToward_eq_pointToward_iff_crossRatioWith_eq hv', crossRatioWith_eq_of_crossRatios_eq h]
+  rw [pointToward_eq_pointToward_iff_normalizedCoords_eq hv,
+    pointToward_eq_pointToward_iff_normalizedCoords_eq hv', h]
 
 /-- **Trees with the same cross ratios see the same families on corresponding components.** Under
 the hypotheses of `pointToward_eq_pointToward_iff_of_crossRatios_eq`, the marks of the labels of
@@ -720,8 +668,8 @@ theorem exists_diffeomorph_pointToward_componentEquiv (v : C.V) :
   have hg' := OnePoint.crossRatio_psl_smul g (C.pointToward v (q 0)) (C.pointToward v (q 1))
     (C.pointToward v (q 2)) (C.pointToward v i)
   rw [hk, hk, hk] at hg'
-  rw [hg', ← crossRatioWith_eq_crossRatio hq, crossRatioWith_eq_of_crossRatios_eq h,
-    crossRatioWith_eq_crossRatio hq']
+  rw [hg', ← normalizedCoords_crossRatios_eq_crossRatio hq, h,
+    normalizedCoords_crossRatios_eq_crossRatio hq']
 
 /-- **Stable trees with the same cross ratios are isomorphic.** Two stable trees of spheres with
 the same labels are isomorphic exactly when they have the same cross ratios. -/

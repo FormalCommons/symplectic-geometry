@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -426,6 +427,49 @@ theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnD [Finite S]
     split_ifs with h₁ h₂
     · exact absurd ⟨h₁, h₂⟩ htIoo
     all_goals simp
+
+/-- For a cell-like stratification with a greatest stratum `t`, the column of index `0` of the
+double complex of stratified chains at `p`, of dimension `dim t`, is isomorphic to the relative
+chains of the closed stratum of `t`, with coefficients in its line: the other strata of dimension
+`dim t` are below `t`, so they are empty or of smaller dimension, and contribute zero. The
+isomorphism is the projection to the summand of `t`
+(`SymplecticGeometry.stratifiedChainsColumnZeroIsoOfIsTop_hom`). -/
+def stratifiedChainsColumnZeroIsoOfIsTop [Finite S] (h : TauCeti.IsCellLike σ dim) {t : S}
+    (ht : IsTop t) :
+    stratifiedChainsColumn p L (dim t) 0 ≅ stratumChains C σ p (L.line t) t :=
+  let s : {s : S // dim s = dim t - ↑(0 : ℕ)} := ⟨t, by simp⟩
+  (TauCeti.biproductSubtypeIsoOfIsZero _ (· = s) fun r hr ↦ by
+      by_cases h0 : σ ⁻¹' {r.val} = ∅
+      · exact isZero_stratumChains h h0 _
+      obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
+      rw [mem_preimage, mem_singleton_iff] at hx
+      have hlt := h.dim_lt_of_lt (hx ▸ lt_of_le_of_ne (ht r.val) fun e ↦ hr (Subtype.ext e))
+      have := r.property
+      rw [hx] at hlt
+      push_cast at this
+      omega).symm ≪≫
+    biproductUniqueIso (Subtype.restrict (· = s)
+      fun r : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦ stratumChains C σ p (L.line r.val) r.val)
+
+/-- The isomorphism `stratifiedChainsColumnZeroIsoOfIsTop` is the projection to the summand of
+the greatest stratum. -/
+@[simp]
+theorem stratifiedChainsColumnZeroIsoOfIsTop_hom [Finite S] (h : TauCeti.IsCellLike σ dim)
+    {t : S} (ht : IsTop t) :
+    (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).hom =
+      biproduct.π (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
+        stratumChains C σ p (L.line s.val) s.val) ⟨t, by simp⟩ := by
+  simp [stratifiedChainsColumnZeroIsoOfIsTop]
+
+/-- The inverse of `stratifiedChainsColumnZeroIsoOfIsTop` is the inclusion of the summand of the
+greatest stratum. -/
+@[simp]
+theorem stratifiedChainsColumnZeroIsoOfIsTop_inv [Finite S] (h : TauCeti.IsCellLike σ dim)
+    {t : S} (ht : IsTop t) :
+    (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).inv =
+      biproduct.ι (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
+        stratumChains C σ p (L.line s.val) s.val) ⟨t, by simp⟩ := by
+  simp [stratifiedChainsColumnZeroIsoOfIsTop]
 
 section FiniteStrata
 
