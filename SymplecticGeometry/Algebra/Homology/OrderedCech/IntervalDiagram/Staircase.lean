@@ -50,6 +50,10 @@ the first count come from Tau Ceti's API for this count, in `TauCeti/Data/Fin/Pr
   exchanging the steps `k` and `k + 1` keeps the counts after `j` steps for `j ≠ k + 1`; with
   `Finset.sign_shufflePerm_map_swap`, it changes the sign of a shuffle whose steps `k` and `k + 1`
   are taken in different factors.
+* `TauCeti.IntervalDiagram.staircaseVertex_map_swap`,
+  `TauCeti.IntervalDiagram.erase_staircaseFlag_map_swap`: exchanging the steps `k` and `k + 1`
+  moves only the vertex between them, so both staircase flags have the same face there. At a
+  corner of the path the two shuffles differ, with opposite signs.
 * `TauCeti.IntervalDiagram.staircaseFst_insert_map_succAboveEmb` and its three companions: the
   counts after a step is inserted at position `k`, in either factor.
 * `TauCeti.IntervalDiagram.sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd`,
@@ -472,6 +476,37 @@ lemma staircaseFlag_inj (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hσ : #σ = p + 1
     simp only [ofLinearExtension_staircaseVertex_fst] at e₁
     exact Fin.mk.inj_iff.1 ((hσ'.strictMono_orderEmbOfFin hσ).injective e₁)
   · rw [staircaseFst_of_le c hk.le, staircaseFst_of_le c' hk.le, hc, hc']
+
+/-! ### Faces at a corner -/
+
+section Corner
+
+variable {c : Finset (Fin (p + (q + 1)))}
+
+/-- Exchanging the steps `k` and `k + 1` of a staircase keeps every vertex but the one after
+`k + 1` steps. The shuffle has `p + q + 1` steps, written `p + (q + 1)` so that the exchange of
+two positions of `Fin (p + q + 1)` applies to it. -/
+lemma staircaseVertex_map_swap (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) (hc : #c = p)
+    (k : Fin (p + q)) (hc' : #(c.map (Equiv.swap k.castSucc k.succ).toEmbedding) = p)
+    {j : Fin (p + (q + 1) + 1)} (hj : j ≠ k.succ.castSucc) :
+    staircaseVertex hσ hτ hc' j = staircaseVertex hσ hτ hc j := by
+  have hj' : j.val ≠ k.val + 1 := fun h ↦ hj (Fin.ext (by simp [h]))
+  simp only [staircaseVertex_def, staircaseFst_map_swap c k hj', staircaseSnd_map_swap c k hj']
+
+/-- Removing the vertex after `k + 1` steps from the staircase flag along `c` gives the same face
+as removing it from the staircase flag along the shuffle that exchanges the steps `k` and
+`k + 1`. When exactly one of these two steps is in `c`, that vertex is a corner of the path and
+the two shuffles differ, with opposite signs (`Finset.sign_shufflePerm_map_swap`); otherwise
+they are equal. -/
+lemma erase_staircaseFlag_map_swap (hσ : #σ = p + 1) (hτ : #τ = q + 1 + 1) (hc : #c = p)
+    (k : Fin (p + q)) (hc' : #(c.map (Equiv.swap k.castSucc k.succ).toEmbedding) = p) :
+    (staircaseFlag hσ hτ hc').erase (staircaseVertex hσ hτ hc' k.succ.castSucc) =
+      (staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc k.succ.castSucc) := by
+  rw [staircaseFlag_def, staircaseFlag_def, ← image_erase (staircaseVertex_injective _ _ _),
+    ← image_erase (staircaseVertex_injective _ _ _)]
+  exact image_congr fun j hj ↦ staircaseVertex_map_swap hσ hτ hc k hc' (ne_of_mem_erase hj)
+
+end Corner
 
 end IntervalDiagram
 

@@ -14,6 +14,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -42,7 +43,8 @@ labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl
 `AuxiliaryIso.symm` and `AuxiliaryIso.trans`.
 
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
-with one component and no node, which is stable exactly when `L` has at least three elements.
+with one component and no node, which is stable exactly when `L` has at least three elements;
+then the identity is its only automorphism fixing every mark.
 
 For components `u ≠ w`, `TreeCurve.flagPointToward u w` is the flag point on `u` of the branch
 out of `u` that starts the path in the tree from `u` to `w`, that is, the branch crossed from `u`
@@ -91,6 +93,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
   is stable exactly when there are at least three labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.subsingleton_ordered_ofConfig`: the curve of a
+  configuration of at least three points has no automorphism fixing every mark but the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
@@ -298,6 +302,14 @@ theorem isStable_ofConfig_iff [Fintype L] : (ofConfig p).IsStable ↔ 3 ≤ Fint
 theorem isStable_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) : (ofConfig p).IsStable :=
   (isStable_ofConfig_iff p).2 h
 
+/-- **The curve of a configuration of at least three points has no automorphism but the
+identity** that fixes every mark. -/
+theorem subsingleton_ordered_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) :
+    Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ (ofConfig p).markingSumEmpty) :=
+  AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
+    (fun _ ↦ Diffeomorph.refl _ _ _) fun v ↦ (specialPoints_markingSumEmpty _ v).symm ▸
+      (isStable_iff_forall_two_lt_encard _).1 (isStable_ofConfig p h) v
+
 /-! ### Projections of the marks onto the components -/
 
 section PointToward
@@ -455,14 +467,18 @@ theorem pointToward_ne_of_isBetween {v : C.V} {i j : L} (hij : i ≠ j)
       ((pointToward_eq_flagPoint_iff hev).1 h.symm)).not_crosses_rev
       (hv.crosses_of_crosses_left (SerreGraph.crosses_rev.2 he))
 
-/-- **A component on which three projections are distinct.** For three distinct labels, there is a
-component onto which the projections of their marks are pairwise distinct; the median of the
-components of the three marks in the tree is one. -/
-theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
-    ∃ v, Function.Injective fun k ↦ C.pointToward v (q k) := by
-  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
-    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
-  refine ⟨m, fun k l hkl ↦ ?_⟩
+/-- **Projections onto a median of three marks are distinct.** If the component `m` lies between
+the components of the marks of each two of the labels of `q`, the marks of `q` project onto `m` to
+pairwise distinct points. -/
+theorem injective_pointToward_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
+    (h01 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 1)).1)
+    (h12 : (serreGraph C.data).IsBetween (C.marking.point (q 1)).1 m
+      (C.marking.point (q 2)).1)
+    (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
+      (C.marking.point (q 2)).1) :
+    Function.Injective fun k ↦ C.pointToward m (q k) := by
+  intro k l hkl
   by_contra hne
   have hq := q.injective.ne hne
   fin_cases k <;> fin_cases l
@@ -475,6 +491,15 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
     | exact pointToward_ne_of_isBetween hq h12.symm hkl
     | exact pointToward_ne_of_isBetween hq h02.symm hkl
 
+/-- **A component on which three projections are distinct.** For three distinct labels, there is a
+component onto which the projections of their marks are pairwise distinct; the median of the
+components of the three marks in the tree is one. -/
+theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
+    ∃ v, Function.Injective fun k ↦ C.pointToward v (q k) := by
+  obtain ⟨m, ⟨h01, h12, h02⟩, -⟩ := C.isTree.existsUnique_isBetween
+    (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
+  exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
+
 /-- **A component on which three of four projections are distinct.** For four distinct labels,
 there is a component onto which the projections of the first three marks are pairwise distinct;
 the median of the components of these three marks in the tree is one. -/
@@ -486,6 +511,14 @@ theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
     ext k
     fin_cases k <;> simp [Fin.ext_iff]
   exact this ▸ hv.injOn_range
+
+/-- For four distinct labels, there is a component onto which the projections of the marks are
+injective away from the last position: `exists_injOn_pointToward` in the form that
+`crossRatios_eq_crossRatioExtend` takes. -/
+theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
+    ∃ v, Set.InjOn (fun k ↦ C.pointToward v (q k)) {3}ᶜ := by
+  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
+  exact ⟨v, hv.mono fun m hm ↦ by fin_cases m <;> simp_all⟩
 
 /-- **Projections onto two components.** Let `e` be a branch out of `v` on the path from `v` to
 `w`, and `f` a branch out of `w` on the path from `w` to `v`. Then every mark projects onto `v`
@@ -516,14 +549,17 @@ variable (C)
 /-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
 extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
 `q 3` onto a component on which the first three projections are pairwise distinct; such a
-component exists by `exists_injOn_pointToward`. The value is the same on every component on which
-the projections are injective away from one position (`crossRatios_eq_crossRatioExtend`). -/
+component exists by `exists_injOn_compl_pointToward`. The value is the same on every component
+on which the projections are injective away from one position
+(`crossRatios_eq_crossRatioExtend`). -/
 def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
-  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k)
+  OnePoint.crossRatioExtend fun k ↦
+    C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k)
 
 /-- The definition of the cross ratios of a tree of spheres. -/
 theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
-    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k) :=
+    OnePoint.crossRatioExtend fun k ↦
+      C.pointToward (C.exists_injOn_compl_pointToward q).choose (q k) :=
   (rfl)
 
 variable {C}
@@ -553,12 +589,8 @@ extended cross ratio of these projections. -/
 theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V} {k : Fin 4}
     (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ) :
     C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
-  have h := (C.exists_injOn_pointToward q).choose_spec
-  have hc : ({3}ᶜ : Set (Fin 4)) = {0, 1, 2} := by
-    ext m
-    fin_cases m <;> simp
   rw [crossRatios_def]
-  exact crossRatioExtend_pointToward_eq (h.mono hc.subset) hv
+  exact crossRatioExtend_pointToward_eq (C.exists_injOn_compl_pointToward q).choose_spec hv
 
 /-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
 pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
@@ -630,9 +662,7 @@ theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
   ext q
-  obtain ⟨v, hv⟩ := C.exists_injOn_pointToward q
-  have hv3 : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
-    hv.mono fun m hm ↦ by fin_cases m <;> simp_all
+  obtain ⟨v, hv3⟩ := C.exists_injOn_compl_pointToward q
   have hv3' : InjOn (fun m ↦ C'.pointToward (e.toIso.vertexEquiv v) (q m)) {3}ᶜ := by
     simp_rw [Iso.pointToward_vertexEquiv]
     exact (e.toIso.componentDiffeomorph v).injective.comp_injOn hv3

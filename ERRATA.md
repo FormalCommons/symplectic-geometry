@@ -3512,6 +3512,38 @@ Palais1960.
 
 ## Other sources
 
+### Banyaga–Hurtubise's and Wehrheim's unbroken trajectory spaces without a canonical structure
+
+- **Kind:** `difference`.
+- **Where:** [BanyagaHurtubise2004], Chapter 6, and [Wehrheim2012], §2.1:
+  the space of unbroken trajectories between two distinct critical points
+  of a Morse–Smale pair, as `design/hamiltonian-floer-cohomology.md` uses
+  it for `Morse/Gradient/Trajectory.lean`.
+- **Difference:** Wehrheim describes this space in two ways, as the
+  intersection of the unstable and stable manifolds divided by the flow,
+  and as that intersection cut by any regular level between the two
+  critical values, and gives both a canonical smooth structure. The
+  library proves that each nonempty level slice is a smooth manifold
+  smoothly embedded in $M$
+  (`SymplecticGeometry.IsMorseSmaleGradient.exists_isSmoothEmbedding_unstableSet_inter_stableSet_level`,
+  `Geometry/Manifold/Morse/Gradient/Transversality.lean`), and that the
+  quotient by the flow admits some smooth structure, of dimension
+  `ind a - ind b - 1`, pulled back from the slice at the middle value
+  $(f(a)+f(b))/2$ along a homeomorphism
+  (`SymplecticGeometry.IsMorseSmaleGradient.exists_isManifold_orbitQuotient`,
+  `Geometry/Manifold/Morse/Gradient/Trajectory.lean`). It does not show
+  that this structure does not depend on the level, that is, that the
+  flow maps the slices at two levels diffeomorphically onto each other,
+  nor that it is the structure of the quotient of the manifold
+  $W^u(a)\cap W^s(b)$ by its free and proper action of $\mathbb R$.
+  The dimension, and the emptiness of the space when the index does not
+  drop (`SymplecticGeometry.IsMorseSmaleGradient.isEmpty_orbitQuotient`),
+  agree with the sources.
+- **Compared with:** [Wehrheim2012], arXiv 1205.0713v1, §2.1; for
+  [BanyagaHurtubise2004], the account of it in #18096 and #18123, the
+  source itself was not read.
+- **Issue:** #18123.
+
 ### Banyaga–Hurtubise's stable manifold theorem with C^n slice charts
 
 - **Kind:** `difference`.
