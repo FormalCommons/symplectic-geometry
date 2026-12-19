@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Geometry.Manifold.Flow.Complete
 import TauCeti.Geometry.Manifold.Metrizable
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Conjugating a Weinstein structure onto a Stein structure that agrees with it near its stable sets
@@ -190,11 +191,11 @@ theorem IsWeinsteinStructure.exists_isSteinStructureOn_conjugation
   have hcritE (q : M) (hq : q ∈ criticalPoints 𝓘(ℝ, E) fE) (hqO : q ∈ O) :
       ∃ hq' : q ∈ R, (h ⟨q, hq'⟩ : M) = q ∧ θ =ᶠ[𝓝 q] fE := by
     have hnhds : ∀ᶠ z in 𝓝 q, ∀ s ∈ uIcc (-T) 0, hE.flow s z ∈ O ∩ W :=
-      isCompact_uIcc.eventually_forall_of_forall_eventually fun s _ ↦
-        (hE.flow.continuous continuous_snd continuous_fst).continuousAt.preimage_mem_nhds
-          ((hO.inter W.isOpen).mem_nhds (by
-            simp only [hE.flow_apply_of_mem_criticalPoints hq]
-            exact ⟨hqO, hOW hqO⟩))
+      (isCompact_uIcc.isOpen_setOfPred_forall_prodMk_mem
+        ((hO.inter W.isOpen).preimage (hE.flow.continuous continuous_snd continuous_fst))).mem_nhds
+        fun s _ ↦ by
+          simp only [mem_preimage, hE.flow_apply_of_mem_criticalPoints hq]
+          exact ⟨hqO, hOW hqO⟩
     obtain ⟨hqR, hhq⟩ := hC.exists_mem_of_mapsTo q hnhds.self_of_nhds
     refine ⟨hqR, hhq, ?_⟩
     filter_upwards [hnhds] with z hz
