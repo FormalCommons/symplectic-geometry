@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
+public import SymplecticGeometry.Topology.PL.Triangulation.Prod
 public import SymplecticGeometry.Topology.PL.Triangulation.Restrict
 public import TauCeti.Topology.Stratification.CellLike
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
@@ -89,6 +90,7 @@ each stratum into a stratum (`SymplecticGeometry.PLCell.prod_stratum`). The symm
 * `SymplecticGeometry.PLCell.prod`: the product of two cells.
 * `SymplecticGeometry.PLCell.prodComm`, `SymplecticGeometry.PLCell.prodAssoc`: the symmetry and
   the associator of products of cells, as isomorphisms of cells.
+* `SymplecticGeometry.PLCell.Iso.prod`: the product of two isomorphisms of cells.
 
 ## Main results
 
@@ -1274,6 +1276,85 @@ theorem snd_prodAssoc_idxIso_symm_apply (s : (X.prod (Y.prod Z)).Idx) :
   exact congrArg Prod.snd (OrderIso.prodAssoc_symm_apply X.Idx Y.Idx Z.Idx s)
 
 end ProdIso
+
+/-! ### Products of isomorphisms of cells -/
+
+namespace Iso
+
+variable {X X' X'' Y Y' Y'' : PLCell.{u}}
+
+/-- The product of isomorphisms of cells `f : Iso X X'` and `g : Iso Y Y'`, an isomorphism from
+`X.prod Y` to `X'.prod Y'`: the product of the piecewise-linear homeomorphisms
+(`OrderedTriangulation.PLHomeomorph.prod`) and of the order isomorphisms of the indices
+(`OrderIso.prodCongr`). -/
+protected def prod (f : Iso X X') (g : Iso Y Y') : Iso (X.prod Y) (X'.prod Y') where
+  toPLHomeomorph := f.toPLHomeomorph.prod g.toPLHomeomorph
+  idxIso := f.idxIso.prodCongr g.idxIso
+  stratum_apply' p :=
+    (congrArg (X'.prod Y').stratum
+      (congrFun (OrderedTriangulation.PLHomeomorph.coe_prod f.toPLHomeomorph g.toPLHomeomorph)
+        p)).trans
+      (Prod.ext (f.stratum_apply' p.1) (g.stratum_apply' p.2))
+
+@[simp]
+theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
+    (f.prod g).toPLHomeomorph = f.toPLHomeomorph.prod g.toPLHomeomorph :=
+  (rfl)
+
+-- As for `prodComm`, `coe_prod` and `prod_idxIso` are not `@[simp]`: their right sides are maps of
+-- `X × Y` and of `X.Idx × Y.Idx` taken at the types of `X.prod Y`, on which Mathlib's simp lemmas
+-- on products do not apply, and rewriting the coercion first would keep `Iso.symm_apply_apply`
+-- from applying. The `@[simp]` lemmas below give the coordinates of the images instead.
+
+theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
+    (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
+  (rfl)
+
+theorem coe_prod (f : Iso X X') (g : Iso Y Y') : ⇑(f.prod g) = Prod.map f g :=
+  -- `(X.prod Y).triangulation` is `X.triangulation.prod Y.triangulation` on the carrier `X × Y`
+  -- by definition (`prod_triangulation`), which a rewrite cannot reach.
+  OrderedTriangulation.PLHomeomorph.coe_prod f.toPLHomeomorph g.toPLHomeomorph
+
+@[simp]
+theorem fst_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X.prod Y) : (f.prod g p).1 = f p.1 := by
+  rw [coe_prod]
+  exact Prod.map_fst f g p
+
+@[simp]
+theorem snd_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X.prod Y) : (f.prod g p).2 = g p.2 := by
+  rw [coe_prod]
+  exact Prod.map_snd f g p
+
+@[simp]
+theorem fst_prod_idxIso_apply (f : Iso X X') (g : Iso Y Y') (s : (X.prod Y).Idx) :
+    ((f.prod g).idxIso s : X'.Idx × Y'.Idx).1 = f.idxIso (s : X.Idx × Y.Idx).1 := by
+  rw [prod_idxIso]
+  exact congrArg Prod.fst (OrderIso.prodCongr_apply f.idxIso g.idxIso s)
+
+@[simp]
+theorem snd_prod_idxIso_apply (f : Iso X X') (g : Iso Y Y') (s : (X.prod Y).Idx) :
+    ((f.prod g).idxIso s : X'.Idx × Y'.Idx).2 = g.idxIso (s : X.Idx × Y.Idx).2 := by
+  rw [prod_idxIso]
+  exact congrArg Prod.snd (OrderIso.prodCongr_apply f.idxIso g.idxIso s)
+
+@[simp]
+theorem prod_symm (f : Iso X X') (g : Iso Y Y') : (f.prod g).symm = f.symm.prod g.symm :=
+  -- As for `coe_prod`, the product triangulations are reached by definition.
+  toPLHomeomorph_injective (OrderedTriangulation.PLHomeomorph.prod_symm _ _)
+
+@[simp]
+theorem refl_prod_refl (X Y : PLCell.{u}) :
+    (Iso.refl X).prod (Iso.refl Y) = Iso.refl (X.prod Y) :=
+  -- As for `coe_prod`, the product triangulations are reached by definition.
+  toPLHomeomorph_injective (OrderedTriangulation.PLHomeomorph.refl_prod_refl _ _)
+
+@[simp]
+theorem prod_trans (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'') :
+    (f.prod g).trans (f'.prod g') = (f.trans f').prod (g.trans g') :=
+  -- As for `coe_prod`, the product triangulations are reached by definition.
+  toPLHomeomorph_injective (OrderedTriangulation.PLHomeomorph.prod_trans _ _ _ _)
+
+end Iso
 
 end PLCell
 
