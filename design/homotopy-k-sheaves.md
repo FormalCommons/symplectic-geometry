@@ -371,7 +371,7 @@ boundary (`TauCeti.boundaryChartedSpace`). No second
 countability is assumed, as in the plan. `X ⊆ M` is closed and
 `N ⊆ ∂M`.
 
-- `SymplecticGeometry.IsTameBoundarySubset (N : Set M) : Prop`, a
+- `SymplecticGeometry.IsTameBoundarySubset (n : ℕ) (N : Set M) : Prop`, a
   structure: `N` is closed, contained in the boundary, and every point of
   the boundary has a partial homeomorphism of the boundary onto an open
   subset of `EuclideanSpace ℝ (Fin n)` that carries `N` to the trace of
@@ -394,7 +394,7 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
 - `isHomotopyKSheaf_relativeConeKPresheaf`, from
   `isHomotopyKSheaf_localChainKPresheaf` twice and
   `isHomotopyKSheaf_mappingConeFunctor`.
-- `isPure_relativeConeKPresheaf (hN : IsTameBoundarySubset N)`: the
+- `isPure_relativeConeKPresheaf (hN : IsTameBoundarySubset n N)`: the
   stalk at `x` has cohomology `R` in degree `0` if `x` lies in the
   interior of `M` or in the interior of `N` in `∂M`, and none otherwise;
   in the half-space case of `N`, the local homology of `N` at its boundary
@@ -425,7 +425,7 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
 Pardon's Lemma A.6.4.
 
 - `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology
-  (hN : IsTameBoundarySubset N) (k : ℕ)`: the cohomology in degree `k` of
+  (hN : IsTameBoundarySubset n N) (k : ℕ)`: the cohomology in degree `k` of
   the global sections of `relativeConeKPresheaf R X N (n + 1)` (the mapping cone of
   the plan, on `X`) is isomorphic to
   `(compactCoverCechCohomology (OnePoint X) _ k).obj` of the K-presheaf

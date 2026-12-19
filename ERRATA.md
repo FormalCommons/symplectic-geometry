@@ -3067,6 +3067,34 @@ Palais1960.
 
 ## Items of the plan
 
+### Flow modules ask for the commutation identities of their maps
+
+- **Kind:** `difference`.
+- **Where:** `21FF4` *Flow category diagram*, statement `C7JTZ@1`, the
+  flow modules; [Pardon2016], Definition 7.1.4.
+- **Difference:** the plan's condition on the product and face maps of a
+  flow module can be read in two ways. Read literally, any two composites
+  of these maps between the same two objects agree. Read as Pardon writes
+  it, the composite that a stratum (vertices $j_0<\dots<j_\ell$, cut
+  points and generators) determines does not depend on the order in which
+  its product and face maps are applied, and Pardon remarks that this comes
+  down to three basic commutation identities. The two readings differ,
+  because two different faces of a simplex of a semisimplicial set can be
+  the same simplex. For example, let $Z$ be the terminal semisimplicial
+  set, with one generator of action $0$, and let
+  $\mathcal W(\sigma,p,p)=[0,1]^{n-1}$ for $\sigma\in Z_n$, with the face
+  map at $k$ inserting the coordinate $0$ at place $k$ and the product map
+  at $k$ inserting $1$ there. This satisfies the identities, but for
+  $n=3$ the face maps at $k=1$ and at $k=2$ are two different maps between
+  the same two objects, which the literal reading forbids. The library
+  takes Pardon's reading: `SymplecticGeometry.FlowModule` asks for the
+  identities `prod_assoc`, `face_face`, `prod_face_left` and
+  `prod_face_right`, the last two being Pardon's identity for a product and
+  a face, split by the factor that carries the face.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, Definition 7.1.4,
+  and the plan's statement.
+- **Issue:** #17656.
+
 ### Domains of stable maps are connected
 
 - **Kind:** `difference`.
