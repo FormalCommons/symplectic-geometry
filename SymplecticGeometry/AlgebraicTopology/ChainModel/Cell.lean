@@ -434,6 +434,29 @@ theorem simplex_dim_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
     (simplex n).dim (⟨V, hV⟩ : (simplex n).Idx) = V.card - 1 :=
   simplex_dim _
 
+/-- A set of vertices of the standard simplex is a face of the closed stratum of `V` exactly when
+it is a nonempty subset of `V`.
+
+This is a pre-simp lemma (`simp↓`), so that `simp` applies it before `simplex_subcomplex`
+rewrites the subcomplex. After that rewrite the complex is `PreAbstractSimplicialComplex.simplex`
+on `Fin (n + 1)`, but its membership instance is on the vertex type of `simplex n`, which is
+`Fin (n + 1)` only after unfolding `simplex`; then `PreAbstractSimplicialComplex.mem_simplex`
+does not apply. -/
+@[simp↓]
+theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset (Fin (n + 1))} :
+    σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
+  -- `(simplex n).subcomplex V` is `PreAbstractSimplicialComplex.simplex V.val` by definition
+  -- (`simplex_subcomplex`), on the vertex type of `simplex n`, which is `Fin (n + 1)`.
+  PreAbstractSimplicialComplex.mem_simplex
+
+/-- `simplex_mem_subcomplex_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose
+type `{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. It is a pre-simp
+lemma (`simp↓`) for the same reason. -/
+@[simp↓]
+theorem simplex_mem_subcomplex_mk_iff {n : ℕ} {V σ : Finset (Fin (n + 1))} (hV : V.Nonempty) :
+    σ ∈ (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) ↔ σ.Nonempty ∧ σ ⊆ V :=
+  simplex_mem_subcomplex_iff
+
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
   rw [simplex_dim, coe_top_simplex, Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel]
