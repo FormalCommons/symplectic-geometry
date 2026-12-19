@@ -29,7 +29,7 @@ together the cases proved in the files of the diamond:
 
 * the same component: both steps contract it at the flag points that its predicate chooses, so
   they reach the same curve, and no component is both a tail and a bridge
-  (`TauCeti.NodalGluing.false_of_tail_of_bridge`);
+  (`TauCeti.NodalGluing.ne_of_tail_of_bridge`);
 * two tails, which in the stable range are not attached to each other
   (`TauCeti.NodalGluing.fst_flagPoint_ne_of_tail_of_tail`):
   `AuxiliaryMarkedCurve.exists_contractionStep_contractTail_iso`;
