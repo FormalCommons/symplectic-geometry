@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.Topology.PL.Triangulation
 public import TauCeti.Topology.Stratification.CellLike
+import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Subcomplex
 
 /-!
@@ -32,6 +33,13 @@ An **isomorphism of cells** (`SymplecticGeometry.PLCell.Iso`) is a piecewise-lin
 (`SymplecticGeometry.OrderedTriangulation.PLHomeomorph`) that maps strata to strata along an
 order isomorphism of the index posets. Isomorphisms form a groupoid.
 
+The standard simplex `SymplecticGeometry.PLCell.simplex n` is Mathlib's
+`Convexity.StdSimplex ℝ (Fin (n + 1))`, triangulated by
+`SymplecticGeometry.OrderedTriangulation.simplex` and stratified by its faces. The strata are
+indexed by the nonempty subsets `V` of `Fin (n + 1)`. A point lies in the closed stratum of `V`
+when its weights are supported in `V` (`SymplecticGeometry.PLCell.simplex_stratum_le_iff`), and
+in the open one when their support is `V` (`SymplecticGeometry.PLCell.simplex_stratum_eq_iff`).
+
 The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulated by
 `SymplecticGeometry.OrderedTriangulation.addCircle`, with a single stratum.
 
@@ -39,6 +47,7 @@ The model circle `SymplecticGeometry.PLCell.circle` is `AddCircle 1`, triangulat
 
 * `SymplecticGeometry.PLCell`: cells.
 * `SymplecticGeometry.PLCell.Iso`: isomorphisms of cells, with `refl`, `symm` and `trans`.
+* `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 
 ## Main results
@@ -351,6 +360,70 @@ theorem symm_trans_self (f : Iso X Y) : f.symm.trans f = Iso.refl Y :=
   ext fun y => by rw [trans_apply, apply_symm_apply, coe_refl, id]
 
 end Iso
+
+/-! ### The standard simplex -/
+
+open PreAbstractSimplicialComplex in
+/-- The **standard `n`-simplex** as a cell: Mathlib's standard simplex
+`Convexity.StdSimplex ℝ (Fin (n + 1))`, triangulated by the full complex on `Fin (n + 1)`
+(`OrderedTriangulation.simplex n`) and stratified by its faces. The strata are indexed by the
+nonempty subsets `V` of `Fin (n + 1)`, ordered by inclusion; the stratum of a point is the support
+of its weights, so that the closed stratum of `V` is the face spanned by `V`, triangulated by
+`simplex V`, of dimension `V.card - 1`. -/
+@[expose]
+def simplex (n : ℕ) : PLCell.{0} where
+  carrier := Convexity.StdSimplex ℝ (Fin (n + 1))
+  triangulation := OrderedTriangulation.simplex n
+  Idx := {V : Finset (Fin (n + 1)) // V.Nonempty}
+  orderTop := Subtype.orderTop Finset.univ_nonempty
+  stratum x := ⟨x.weights.support, x.support_weights_nonempty⟩
+  subcomplex V := PreAbstractSimplicialComplex.simplex V.val
+  subcomplex_le _ _ hσ := TauCeti.AbstractSimplicialComplex.mem_top_iff.mpr (mem_simplex.mp hσ).1
+  stratum_le_iff x V := by
+    rw [OrderedTriangulation.coe_simplex_e_symm_apply]
+    exact Subtype.mk_le_mk.trans ((and_iff_right x.support_weights_nonempty).symm.trans
+      mem_simplex.symm)
+  closure_preimage_singleton V := by
+    have h : ∀ x : Convexity.StdSimplex ℝ (Fin (n + 1)),
+        (⟨x.weights.support, x.support_weights_nonempty⟩ : {V : Finset (Fin (n + 1)) //
+          V.Nonempty}) = V ↔ x.weights.support = V.val := fun _ => Subtype.ext_iff
+    simp only [preimage, mem_singleton_iff, mem_Iic, h]
+    -- The order of `Finset` is inclusion by definition.
+    exact Convexity.StdSimplex.closure_setOf_support_eq V.property
+  dim V := V.val.card - 1
+  isPseudomanifold V := isPseudomanifold_simplex (Nat.sub_add_cancel V.property.card_pos).symm
+  mem_pseudomanifoldBoundary_iff V σ := by
+    have hV : V.val.card = V.val.card - 1 + 1 := (Nat.sub_add_cancel V.property.card_pos).symm
+    -- `rw` cannot rewrite with `pseudomanifoldBoundary_simplex` here: the vertex type of
+    -- `OrderedTriangulation.simplex n` is `Fin (n + 1)` only by definition.
+    refine (iff_of_eq (congrArg (σ ∈ ·) (pseudomanifoldBoundary_simplex hV))).trans
+      (mem_simplexBoundary.trans
+        ⟨fun ⟨hσ, hσV⟩ => ⟨⟨σ, hσ⟩, hσV, mem_simplex.mpr ⟨hσ, subset_rfl⟩⟩,
+        fun ⟨_, hWV, hσW⟩ => ⟨(mem_simplex.mp hσW).1,
+          (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩)
+
+/-- The stratum of a point of the standard simplex is the support of its weights. -/
+theorem simplex_stratum {n : ℕ} (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
+    (simplex n).stratum x =
+      (⟨x.weights.support, x.support_weights_nonempty⟩ : {V : Finset (Fin (n + 1)) //
+        V.Nonempty}) :=
+  (rfl)
+
+/-- A point of the standard simplex lies in the closed stratum of `V` exactly when its weights
+are supported in `V`. -/
+@[simp]
+theorem simplex_stratum_le_iff {n : ℕ} {x : Convexity.StdSimplex ℝ (Fin (n + 1))}
+    {V : {V : Finset (Fin (n + 1)) // V.Nonempty}} :
+    (simplex n).stratum x ≤ V ↔ x.weights.support ⊆ V.val :=
+  (simplex_stratum x).symm ▸ Subtype.mk_le_mk
+
+/-- A point of the standard simplex lies in the open stratum of `V` exactly when the support of
+its weights is `V`. -/
+@[simp]
+theorem simplex_stratum_eq_iff {n : ℕ} {x : Convexity.StdSimplex ℝ (Fin (n + 1))}
+    {V : {V : Finset (Fin (n + 1)) // V.Nonempty}} :
+    (simplex n).stratum x = V ↔ x.weights.support = V.val :=
+  (simplex_stratum x).symm ▸ Subtype.ext_iff
 
 /-! ### The model circle -/
 
