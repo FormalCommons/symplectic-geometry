@@ -146,10 +146,10 @@ private lemma factor_merge_eq (k : Fin (s.merge i h₀ h₁).m) (k' : Fin s.m)
   rw [hs] at e₂
   have hn : ((s.merge i h₀ h₁).factor k).n = (s.factor k').n := by
     rw [n_factor, n_factor, e₁, e₂]
-  refine factor_eq_factor _ _ _ hn (fun x ↦ ?_) ((p_merge_heq ..).trans (by rw [hc]))
+  refine factor_eq_factor _ _ _ hn (fun x _ ↦ ?_) ((p_merge_heq ..).trans (by rw [hc]))
     ((p_merge_heq ..).trans (by rw [hs]))
   rw [factorEmb_apply, factorEmb_apply, j_merge_apply]
-  exact congrArg s.j (Fin.ext (by simp [e₁]; rfl))
+  exact congrArg s.j (Fin.ext (by simp [e₁]))
 
 /-- The factors of the merged stratum before the merged one are those of `s`. -/
 lemma factor_merge_of_lt (k : Fin (s.merge i h₀ h₁).m) (hk : (k : ℕ) + 1 < i) :

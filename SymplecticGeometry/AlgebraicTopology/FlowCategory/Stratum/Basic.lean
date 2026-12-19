@@ -180,10 +180,11 @@ lemma gr_q_factor (i : Fin s.m) : P.gr (s.factor i).q = P.gr (s.p i.succ) :=
 the same vertices of `t.σ`, and have the same generators at their ends. -/
 lemma factor_eq_factor {s' : Stratum t} (i : Fin s.m) (i' : Fin s'.m)
     (hn : (s.factor i).n = (s'.factor i').n)
-    (he : ∀ x, s.factorEmb i x = s'.factorEmb i' (Fin.cast (congrArg (· + 1) hn) x))
+    (he : ∀ x (hx : x ≤ (s.factor i).n), s.factorEmb i ⟨x, Nat.lt_succ_of_le hx⟩ =
+      s'.factorEmb i' ⟨x, Nat.lt_succ_of_le (hx.trans_eq hn)⟩)
     (hp : s.p i.castSucc ≍ s'.p i'.castSucc) (hq : s.p i.succ ≍ s'.p i'.succ) :
     s.factor i = s'.factor i' :=
-  Triple.ext hn (face_heq_face _ _ _ hn he)
+  Triple.ext hn (face_heq_face _ _ _ hn fun x ↦ he x (Nat.lt_succ_iff.1 x.isLt))
     ((s.p_factor_heq i).trans (hp.trans (s'.p_factor_heq i').symm))
     ((s.q_factor_heq i).trans (hq.trans (s'.q_factor_heq i').symm))
 

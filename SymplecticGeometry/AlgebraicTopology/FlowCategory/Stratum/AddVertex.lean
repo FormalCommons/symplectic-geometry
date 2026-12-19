@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 import Mathlib.Order.Fin.Tuple
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Adding a vertex to a stratum
@@ -162,6 +163,95 @@ lemma vertices_addVertex : (s.addVertex hv).vertices = insert v s.vertices := by
 lemma cuts_addVertex : (s.addVertex hv).cuts = s.cuts := by
   rw [cuts_def, cuts_def]
   exact congrArg Set.range (funext (s.cut_addVertex hv))
+
+/-- A kept vertex of `s` is a kept vertex of `s.addVertex hv`, at the same index if it lies below
+`v` and at the next one otherwise. -/
+private lemma j_addVertex_mk (y : ℕ) (hy : y < s.ℓ + 1) :
+    (s.addVertex hv).j ⟨if y < s.indexAbove hv then y else y + 1, by split_ifs <;> simp <;> omega⟩ =
+      s.j ⟨y, hy⟩ := by
+  rw [← s.j_addVertex_succAbove hv ⟨y, hy⟩]
+  congr 1; ext; simp [Fin.val_succAbove]
+
+/-! ### The factor that receives the added vertex -/
+
+/-- The index of the factor of `s` whose vertices surround the vertex `v` that `s.addVertex hv`
+adds: the first factor whose last cut point is at least `s.indexAbove hv`. -/
+def addVertexIndex : Fin s.m :=
+  Fin.find (fun c ↦ s.indexAbove hv ≤ s.a c.succ) ⟨⟨s.m - 1, by have := s.one_le_m; omega⟩, by
+    rw [show (⟨s.m - 1, _⟩ : Fin s.m).succ = Fin.last s.m from
+      Fin.ext (by simp; have := s.one_le_m; omega), s.a_last]
+    exact Fin.le_last _⟩
+
+/-- The factor `s.addVertexIndex hv` ends at or above the index of `v`. -/
+lemma indexAbove_le_a_addVertexIndex :
+    s.indexAbove hv ≤ s.a (s.addVertexIndex hv).succ :=
+  Fin.find_spec (p := fun c ↦ s.indexAbove hv ≤ s.a c.succ) _
+
+/-- The factor `s.addVertexIndex hv` starts below the index of `v`. -/
+lemma a_addVertexIndex_lt_indexAbove :
+    s.a (s.addVertexIndex hv).castSucc < s.indexAbove hv := by
+  by_cases hc : (s.addVertexIndex hv : ℕ) = 0
+  · rw [show (s.addVertexIndex hv).castSucc = 0 from Fin.ext hc, s.a_zero]
+    exact Fin.pos_iff_ne_zero.2 (s.indexAbove_ne_zero hv)
+  · have := Fin.find_min (p := fun c ↦ s.indexAbove hv ≤ s.a c.succ) _
+      (j := ⟨s.addVertexIndex hv - 1, by omega⟩) 
+      (show _ < s.addVertexIndex hv from Fin.lt_def.2 (by simp; omega))
+    rw [not_le] at this
+    convert this using 3
+    ext; simp; omega
+
+/-- The cut points of `s.addVertex hv`, as indices of its kept vertices: those of `s` below the
+index of `v` stay, and the others move up by one. -/
+lemma val_a_addVertex (x : Fin (s.m + 1)) :
+    ((s.addVertex hv).a x : ℕ) =
+      if (s.a x : ℕ) < s.indexAbove hv then (s.a x : ℕ) else (s.a x : ℕ) + 1 := by
+  rw [a_addVertex, Fin.val_succAbove]; simp
+
+/-- `val_a_addVertex` for indices that are equal as natural numbers, but may be stated as
+indices of different types: inside proofs, the indices of `s.addVertex hv` are those of `s`
+only up to unfolding `m_addVertex`. -/
+private lemma val_a_addVertex_of_val_eq {x : Fin (s.m + 1)} {y : Fin ((s.addVertex hv).m + 1)}
+    (h : (x : ℕ) = y) : ((s.addVertex hv).a y : ℕ) =
+      if (s.a x : ℕ) < s.indexAbove hv then (s.a x : ℕ) else (s.a x : ℕ) + 1 := by
+  obtain rfl : y = x := Fin.ext h.symm
+  exact s.val_a_addVertex hv y
+
+/-- A factor of `s.addVertex hv` that does not receive `v` is the factor of `s` with the same
+index. -/
+private lemma factor_addVertex_eq (c : Fin s.m)
+    (hc : (s.a c.succ : ℕ) < s.indexAbove hv ∨ s.indexAbove hv ≤ (s.a c.castSucc : ℕ)) :
+    (s.addVertex hv).factor c = s.factor c := by
+  have hle := s.a_castSucc_le_succ c
+  have hn : ((s.addVertex hv).factor c).n = (s.factor c).n := by
+    have e₁ := s.val_a_addVertex_of_val_eq hv (x := c.castSucc) (y := Fin.castSucc (n := (s.addVertex hv).m) c) rfl
+    have e₂ := s.val_a_addVertex_of_val_eq hv (x := c.succ) (y := Fin.succ (n := (s.addVertex hv).m) c) rfl
+    rw [show ((s.addVertex hv).factor c).n = _ from (s.addVertex hv).n_factor c, n_factor]
+    split_ifs at e₁ e₂ <;> omega
+  refine factor_eq_factor _ _ _ hn (fun x hx ↦ ?_) (s.p_addVertex_heq hv _)
+    (s.p_addVertex_heq hv _)
+  have e₁ := s.val_a_addVertex_of_val_eq hv (x := c.castSucc)
+    (y := Fin.castSucc (n := (s.addVertex hv).m) c) rfl
+  have hx' : x ≤ (s.factor c).n := hx.trans_eq hn
+  rw [n_factor] at hx'
+  refine ((s.addVertex hv).factorEmb_apply c _).trans ?_
+  rw [factorEmb_apply]
+  refine Eq.trans ?_ (s.j_addVertex_mk hv _ _)
+  congr 1; ext
+  simp only
+  split_ifs at e₁ ⊢ <;> omega
+
+/-- The factors of `s.addVertex hv` before the one that receives `v` are those of `s`. -/
+lemma factor_addVertex_of_lt {c : Fin s.m} (hc : c < s.addVertexIndex hv) :
+    (s.addVertex hv).factor c = s.factor c :=
+  s.factor_addVertex_eq hv c (.inl (lt_of_le_of_lt
+    (Fin.le_def.1 (s.a.monotone (Fin.succ_le_castSucc_iff.2 hc)))
+    (s.a_addVertexIndex_lt_indexAbove hv)))
+
+/-- The factors of `s.addVertex hv` after the one that receives `v` are those of `s`. -/
+lemma factor_addVertex_of_gt {c : Fin s.m} (hc : s.addVertexIndex hv < c) :
+    (s.addVertex hv).factor c = s.factor c :=
+  s.factor_addVertex_eq hv c (.inr ((s.indexAbove_le_a_addVertexIndex hv).trans
+    (Fin.le_def.1 (s.a.monotone (Fin.succ_le_castSucc_iff.2 hc)))))
 
 end Stratum
 
