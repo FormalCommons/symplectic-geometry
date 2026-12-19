@@ -308,6 +308,20 @@ theorem pullback_const (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
     (const n J H hJ hper hH hnd).pullback f = const m J H hJ hper hH hnd := by
   ext : 1 <;> funext x <;> simp
 
+/-- A constant family has variation `0`: its Hamiltonian does not depend on the point of the
+simplex. -/
+@[simp]
+theorem variation_const : (const n J H hJ hper hH hnd).variation = 0 := by
+  rw [variation_def]
+  refine sum_eq_zero fun j _ ↦ ?_
+  have h (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
+      fderivWithin ℝ (Function.extend Subtype.val
+        (fun _ : orderPolytope (Fin n) ↦ H t y) 0) (orderPolytope (Fin n)) x = 0 := by
+    rw [fderivWithin_congr (f := fun _ ↦ H t y)
+      (fun z hz ↦ Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩)
+      (Subtype.val_injective.extend_apply _ _ x), fderivWithin_const_apply]
+  simp [h]
+
 end const
 
 /-- **Families of Floer data exist** over every simplex, in particular a `0`-simplex of
