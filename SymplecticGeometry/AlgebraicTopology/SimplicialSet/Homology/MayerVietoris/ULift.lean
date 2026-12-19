@@ -7,7 +7,6 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.ULift
-public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MayerVietoris.MapCoefficients
 
 /-!
@@ -110,17 +109,6 @@ end Relabel
 section Module
 
 variable {k : Type w} [Ring k]
-
-/-- The comparison `SSet.uliftHomologyIso` is the identification
-`SSet.homologyMapCoefficientsIso` of the lift of the homology with the homology with lifted
-coefficients, followed by the relabelling `SSet.chainComplexUliftIso` of the simplices. -/
-lemma uliftHomologyIso_hom_eq (X : SSet.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
-    (X.uliftHomologyIso.{w, v, u} M n).hom =
-      (homologyMapCoefficientsIso (ModuleCat.uliftFunctor.{u} k) M X n).hom ≫
-        HomologicalComplex.homologyMap
-          (X.chainComplexUliftIso.{v, u} ((ModuleCat.uliftFunctor.{u} k).obj M)).hom n := by
-  rw [uliftHomologyIso_hom, homologyMapCoefficientsIso_hom, Category.assoc,
-    ← HomologicalComplex.homologyMap_comp, mapChainComplexUliftIso_hom]
 
 variable [Mono t]
 

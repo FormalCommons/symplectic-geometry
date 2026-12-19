@@ -10,6 +10,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalCom
 public import TauCeti.AlgebraicTopology.SimplicialSet.ULift
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 public import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.MapCoefficients
 import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
@@ -26,7 +27,9 @@ simplicial chains and homology commute with this change of universe.
   `SSet.chainComplexFunctorObjCompMapIso`). With the previous step this gives
   `SSet.mapChainComplexUliftIso`, and, since the lift of modules is exact, the comparison of
   homology `SSet.uliftHomologyIso`, natural in the simplicial set
-  (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`).
+  (`SSet.map_homologyMap_comp_uliftHomologyIso_hom`). This comparison is also the library's
+  `SSet.homologyMapCoefficientsIso` for the lift of modules, followed by the relabelling of
+  simplices (`SSet.uliftHomologyIso_hom_eq`).
 
 The universe lift of simplicial sets also preserves monomorphisms (`SSet.mono_uliftFunctor_map`),
 so that it lifts pairs of simplicial sets, and colimits of shapes in `Type`, such as pushouts
@@ -168,6 +171,17 @@ lemma uliftHomologyIso_hom (X : SSet.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
           (X.chainComplex M) ≫
         HomologicalComplex.homologyMap (X.mapChainComplexUliftIso M).hom n :=
   (rfl)
+
+/-- The comparison `SSet.uliftHomologyIso` is the identification
+`SSet.homologyMapCoefficientsIso` of the lift of the homology with the homology with lifted
+coefficients, followed by the relabelling `SSet.chainComplexUliftIso` of the simplices. -/
+lemma uliftHomologyIso_hom_eq (X : SSet.{v}) (M : ModuleCat.{v} k) (n : ℕ) :
+    (X.uliftHomologyIso.{w, v, u} M n).hom =
+      (homologyMapCoefficientsIso (ModuleCat.uliftFunctor.{u} k) M X n).hom ≫
+        HomologicalComplex.homologyMap
+          (X.chainComplexUliftIso.{v, u} ((ModuleCat.uliftFunctor.{u} k).obj M)).hom n := by
+  rw [uliftHomologyIso_hom, homologyMapCoefficientsIso_hom, Category.assoc,
+    ← HomologicalComplex.homologyMap_comp, mapChainComplexUliftIso_hom]
 
 /-- The comparison `SSet.uliftHomologyIso` is natural in the simplicial set. -/
 @[reassoc]
