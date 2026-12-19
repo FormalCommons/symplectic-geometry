@@ -753,10 +753,8 @@ theorem normalSliceMap_bandCellClass_self_zero
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = 0}) :
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
         (bandCellClass D 0 hfs hcompact hcrit q) =
-      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
-          (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
-        (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))).singularHomologyπ
-          (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
+      localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
   rw [normalSliceMap_bandCellClass_self,
     singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero]
 
@@ -853,10 +851,8 @@ theorem normalSliceMap_eq_bandCellEquiv_smul_zero
       (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) :
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
       (bandCellEquiv D 0 hcompact hcrit hf x q * ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
-        (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
-            (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
-          (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))
-            ).singularHomologyπ (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
+        localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
+          ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
   rw [normalSliceMap_eq_bandCellEquiv_smul, ← normalSliceMap_bandCellClass_self D q hf.contMDiff
       hcompact hcrit,
     normalSliceMap_bandCellClass_self_zero]
