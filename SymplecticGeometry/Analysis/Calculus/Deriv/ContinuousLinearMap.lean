@@ -8,7 +8,7 @@ module
 public import TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap
 
 /-!
-# Derivatives of paths of skew-symmetric bilinear maps
+# Derivatives of bilinear maps along paths
 
 If `ω s` is a skew-symmetric continuous bilinear map for every `s` near `t`, then so is
 `deriv ω t`. This is the skew analogue of Tau Ceti's `TauCeti.fderiv_apply_apply_comm`, and it
@@ -18,9 +18,14 @@ follows from Tau Ceti's `TauCeti.clm_apply_fderiv_eq_zero`, applied to the conti
 No differentiability is assumed: where the path is not differentiable its `deriv` is zero, and
 the identity is trivial.
 
+For a constant symmetric bilinear form `B` and a curve `u`, the derivative of `s ↦ B (u s) (u s)`
+is `2 * B (u t) u'`. This is Tau Ceti's `HasDerivAt.clm_apply_self` for a constant path of forms.
+
 ## Main results
 
 * `SymplecticGeometry.deriv_apply_apply_eq_neg`: the derivative of a path of skew forms is skew.
+* `ContinuousLinearMap.hasDerivAt_apply_self`: the derivative of `B (u s) (u s)` for a constant
+  symmetric form `B`.
 
 ## References
 
@@ -33,9 +38,9 @@ public section
 open Filter
 open scoped Topology
 
-namespace SymplecticGeometry
-
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+
+namespace SymplecticGeometry
 
 /-- If `ω s` is skew-symmetric for every `s` near `t`, then so is `deriv ω t`. -/
 theorem deriv_apply_apply_eq_neg {F G : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
@@ -50,5 +55,18 @@ theorem deriv_apply_apply_eq_neg {F G : Type*} [NormedAddCommGroup F] [NormedSpa
   exact eq_neg_iff_add_eq_zero.2 h'
 
 end SymplecticGeometry
+
+namespace ContinuousLinearMap
+
+/-- The derivative of `s ↦ B (u s) (u s)` at `t`, along a curve `u` with derivative `u'` at `t`,
+is `2 * B (u t) u'`, for a symmetric continuous bilinear form `B`. -/
+theorem hasDerivAt_apply_self {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+    {B : F →L[𝕜] F →L[𝕜] 𝕜} (hB : ∀ u v, B u v = B v u) {u : 𝕜 → F} {u' : F} {t : 𝕜}
+    (hu : HasDerivAt u u' t) :
+    HasDerivAt (fun s ↦ B (u s) (u s)) (2 * B (u t) u') t := by
+  have h := (hasDerivAt_const t B).clm_apply_self hu (hB _ _)
+  rwa [zero_apply, zero_apply, zero_add, two_nsmul, ← two_mul] at h
+
+end ContinuousLinearMap
 
 end
