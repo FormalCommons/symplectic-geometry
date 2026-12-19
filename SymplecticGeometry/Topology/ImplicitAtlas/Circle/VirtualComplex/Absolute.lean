@@ -28,7 +28,11 @@ total, the absolute equivariant virtual complex, as Tau Ceti's file
   complexes on `X/S¹`. The inclusion of `R_IJ` in the cone is the restriction
   `partialVirtualComplexToAbsolute : R_IJ ⟶ cone (i_*)`, the first map of the short exact
   sequence `R_IJ ⟶ cone (i_*) ⟶ N'_IJ⟦1⟧`
-  (`CategoryTheory.NatTrans.mappingConeInrShortComplex`).
+  (`CategoryTheory.NatTrans.mappingConeInrShortComplex`). Where the boundary complex vanishes,
+  the restriction is an isomorphism (`isIso_partialVirtualComplexToAbsolute_app_of_isZero`); so
+  it is on every compact set when the boundary `∂X_J` of the thickening is empty
+  (`isIso_partialVirtualComplexToAbsolute_app_of_boundary_eq_empty`), and when the boundary `bd`
+  of `X` is (`isIso_partialVirtualComplexToAbsolute_app_of_bd_eq_empty`).
 * **The interval arrows.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, the comparison of boundary complexes
   multiplied by `|Γ_(J ∖ J')|⁻¹` is the interval arrow `boundaryPartialComplexArrow`, which
   commutes with the inclusions `i_*` and the interval arrows `partialVirtualComplexArrow`. The
@@ -59,9 +63,11 @@ total, the absolute equivariant virtual complex, as Tau Ceti's file
 
 The definitions and proofs of Tau Ceti's `absolutePartialVirtualComplex` (with
 `absolutePartialVirtualComplex_obj` and `absolutePartialVirtualComplex_map`),
-`partialVirtualComplexToAbsolute`, `boundaryPartialComplexArrow` (with
-`boundaryPartialComplexArrow_self`, `boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow`
-and `boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`) and
+`partialVirtualComplexToAbsolute`,
+`isIso_partialVirtualComplexToAbsolute_app_of_boundary_eq_empty`, `boundaryPartialComplexArrow`
+(with `boundaryPartialComplexArrow_self`,
+`boundaryPartialComplexArrow_comp_boundaryPartialComplexArrow` and
+`boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow`) and
 `partialVirtualComplexToAbsolute_comp_absolutePartialVirtualComplexArrow`, all in the namespace
 `TauCeti.ImplicitAtlasWithBoundary`, are adapted here. The diagram `boundaryPartialComplexDiagram`
 and the map `boundaryPartialComplexDiagramInclusion` follow the library's
@@ -171,6 +177,38 @@ theorem partialVirtualComplexToAbsolute_app
     (𝒮.partialVirtualComplexToAbsolute I hJB k).app K =
       CochainComplex.mappingCone.inr ((𝒮.boundaryPartialComplexInclusion I hJB k).app K) :=
   (rfl)
+
+/-- The restriction `R_IJ ⟶ cone (i_*)` is an isomorphism on a compact set `K` of `X/S¹` where
+the equivariant boundary complex `N'_IJ` vanishes: then the third term `N'_IJ(K)⟦1⟧` of the short
+exact sequence `R_IJ ⟶ cone (i_*) ⟶ N'_IJ⟦1⟧` vanishes. -/
+theorem isIso_partialVirtualComplexToAbsolute_app_of_isZero
+    {K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ}
+    (hK : IsZero ((𝒮.boundaryPartialComplex I hJB k).obj K)) :
+    IsIso ((𝒮.partialVirtualComplexToAbsolute I hJB k).app K) :=
+  ((NatTrans.shortExact_mappingConeInrShortComplex (𝒮.boundaryPartialComplexInclusion I hJB k)
+    ).map_of_exact ((evaluation _ _).obj K)).isIso_f_iff.2
+      ((shiftFunctor _ (1 : ℤ)).map_isZero hK)
+
+/-- **For an empty boundary the relative and absolute equivariant complexes agree.** If the
+boundary `∂X_J` of the thickening is empty, the restriction `R_IJ ⟶ cone (i_*)` is an isomorphism
+on every compact set `K` of `X/S¹`. This is the equivariant analogue of Tau Ceti's
+`TauCeti.ImplicitAtlasWithBoundary.isIso_partialVirtualComplexToAbsolute_app_of_boundary_eq_empty`.
+-/
+theorem isIso_partialVirtualComplexToAbsolute_app_of_boundary_eq_empty (hJ : 𝒜.boundary J = ∅)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsIso ((𝒮.partialVirtualComplexToAbsolute I hJB k).app K) :=
+  𝒮.isIso_partialVirtualComplexToAbsolute_app_of_isZero I hJB k
+    (𝒮.isZero_boundaryPartialComplex_obj_of_boundary_eq_empty I hJB k hJ K)
+
+/-- **For an atlas on a space without boundary the relative and absolute equivariant complexes
+agree.** If `X` has empty boundary `bd`, as for an implicit atlas without boundary, the
+restriction `R_IJ ⟶ cone (i_*)` is an isomorphism on every compact set `K` of `X/S¹`, although
+the boundary `∂X_J` of the thickening need not be empty. -/
+theorem isIso_partialVirtualComplexToAbsolute_app_of_bd_eq_empty (hbd : bd = ∅)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    IsIso ((𝒮.partialVirtualComplexToAbsolute I hJB k).app K) :=
+  𝒮.isIso_partialVirtualComplexToAbsolute_app_of_isZero I hJB k
+    (𝒮.isZero_boundaryPartialComplex_obj_of_bd_eq_empty I hJB k hbd K)
 
 end Complexes
 
