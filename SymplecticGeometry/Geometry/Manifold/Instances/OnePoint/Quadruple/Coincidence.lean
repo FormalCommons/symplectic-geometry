@@ -43,7 +43,9 @@ position and has the coincidence `x i = x j`, it is `crossRatioOfPair i j`, whic
 is. Two quadruples that are injective away from one position, such that at each position the first
 takes a value `a` or the second a value `b`, have their coincidences at complementary pairs, so
 their values agree (`OnePoint.crossRatioExtend_eq_of_forall_or`); this is what makes the cross
-ratios of a tree of spheres independent of the component on which they are computed.
+ratios of a tree of spheres independent of the component on which they are computed. Like the
+cross ratio, `crossRatioExtend` does not change when the four points are moved by a Möbius
+transformation (`OnePoint.crossRatioExtend_smul`).
 
 ## Main definitions
 
@@ -61,6 +63,7 @@ ratios of a tree of spheres independent of the component on which they are compu
   quadruple with one coincidence.
 * `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
   whose coincidences are at complementary pairs.
+* `OnePoint.crossRatioExtend_smul`: Möbius invariance of `crossRatioExtend`.
 
 ## References
 
@@ -242,6 +245,14 @@ theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : One
     crossRatioExtend_eq_crossRatioOfPair hb hyb hy]
   exact crossRatioOfPair_eq_of_pairwise_ne ha (hne (.inl rfl) (.inl rfl))
     (hne (.inl rfl) (.inr rfl)) (hne (.inr rfl) (.inl rfl)) (hne (.inr rfl) (.inr rfl)) hb
+
+/-- **Möbius invariance of `crossRatioExtend`.** Moving the four points by a Möbius
+transformation does not change `crossRatioExtend`. -/
+@[simp]
+theorem crossRatioExtend_smul (g : PGL(2, K)) (x : Fin 4 → OnePoint K) :
+    crossRatioExtend (fun k ↦ g • x k) = crossRatioExtend x := by
+  simp only [crossRatioExtend_def, crossRatio_smul]
+  split_ifs <;> simp_all [smul_left_cancel_iff]
 
 end Extend
 
