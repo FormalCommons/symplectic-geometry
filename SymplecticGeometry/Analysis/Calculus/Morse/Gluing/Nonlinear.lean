@@ -5,8 +5,12 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.Ultrafilter
 
 /-!
 # Gluing through one box for a flow that is not linear
@@ -20,7 +24,9 @@ fixed point, whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates of th
 of `Φ` through the box from an entrance disc to an exit disc: for every long enough transit time
 there is one, with a threshold uniform over the discs (existence), there is at most one
 (uniqueness), and as the transit time tends to infinity they tend to the broken pair
-`(g₀ 0, 0)`, `(0, h₀ 0)`, uniformly over the discs.
+`(g₀ 0, 0)`, `(0, h₀ 0)`, uniformly over the discs. For a family of pairs of discs depending
+continuously on a parameter, these orbit segments then depend continuously on the transit time and
+the parameter, and extend continuously by the broken pairs at infinite transit time.
 
 ## Main results
 
@@ -32,6 +38,10 @@ there is one, with a threshold uniform over the discs (existence), there is at m
   on the exit disc.
 * `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`: such points tend to `(g₀ 0, 0)` and
   their images to `(0, h₀ 0)` as `t → ∞`, uniformly over the discs.
+* `SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`: for a family of pairs
+  of discs continuous in a parameter `p`, the entrance and exit points of the orbit segments,
+  written in terms of `τ = e ^ (-t)`, form a map continuous on `[0, e ^ (-T)] × A` whose value at
+  `τ = 0` is the broken pair.
 
 ## Implementation notes
 
@@ -58,6 +68,14 @@ The limit does not use the λ-lemma, which only describes a part of the time-`t`
 it follows from `SymplecticGeometry.eventually_norm_snd_le_of_forall_flow_mem` and
 `SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`, which use the estimates of the
 time-one map on the two axes of the box at the integer times of the segment.
+
+The continuous parametrization follows the plan of the private
+`TauCeti.exists_splitGluingPairs_family_parametrization` of Tau Ceti, which proves continuity in the
+linear case from an explicit formula. Here the solution is chosen pointwise, and its continuity
+for `τ > 0` comes from compactness of the ball of `Eᵤ` and uniqueness: every cluster value of
+the solutions near `(τ₀, p₀)` is again a solution for `(τ₀, p₀)`, by continuity of the flow and
+of the discs (`IsCompact.tendsto_nhds_of_unique_mapClusterPt`). At `τ = 0`, continuity comes
+from the uniform limit `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`.
 
 ## References
 
@@ -232,6 +250,227 @@ theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
       simpa using hh₀.dist_le_mul _ hz _ hz0
     rw [Prod.dist_eq, dist_zero_right, max_comm]
     exact (max_le_max_right _ hh).trans (key S' _ (norm_nonneg _) (by simp) hz')
+
+/-- **Continuity of the one-box gluing in the transit time and the discs.** Under the hypotheses
+of the existence and uniqueness of orbit segments through the box
+(`SymplecticGeometry.exists_forall_flow_mem_box_and_flow_mem_graph` and
+`SymplecticGeometry.eq_of_flow_eq_of_flow_eq`), with `Eᵤ` finite-dimensional and
+`(t, x) ↦ Φ t x` continuous on `[0, ∞) × box`, let `g p` and `h p`, for `p` in a set `A` of a
+topological space, be entrance discs over the ball of radius `ρ₀` of `Eᵤ` and exit discs over
+the ball of radius `ρ₀'` of `Eₛ`, with common Lipschitz constants `S` and `S'`, `S * S' < 1`,
+continuous in `p` at each point. Then there are `T` and a map `F` continuous on
+`[0, e ^ (-T)] × A` such that for `τ > 0`, `F (τ, p)` is a pair `((g p w, w), (z, h p z))` of a
+point of the entrance disc of `p` whose orbit segment over `[0, -log τ]` lies in the box and of its
+image by `Φ (-log τ)`, on the exit disc of `p`, and `F (0, p)` is the broken pair
+`((g p 0, 0), (0, h p 0))`. By `SymplecticGeometry.eq_of_flow_eq_of_flow_eq`, `F (τ, p)` is the
+only such pair.
+
+This is the analogue, for a flow that is not linear, of the gluing parametrization in the proof of
+Tau Ceti's `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs`, with `e ^ (-t)` in
+place of its gluing parameter; unlike that one, it does not recover the parameter from a norm. -/
+theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional ℝ Eᵤ]
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {S : ℝ≥0}
+    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
+      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+      BoxEstimates (Φ s) r k' ε' B')
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
+    (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
+    {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
+    (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh : ∀ p ∈ A, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
+    (hhr : ∀ p ∈ A, MapsTo (h p) (closedBall 0 ρ₀') (closedBall 0 r))
+    (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A)
+    (hhc : ∀ z ∈ closedBall (0 : Eₛ) ρ₀', ContinuousOn (fun p ↦ h p z) A) :
+    ∃ T : ℝ, ∃ F : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ),
+      ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
+      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+        (∀ u ∈ Icc 0 (-Real.log τ),
+          Φ u (g p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ (-Real.log τ) (g p w, w) = (z, h p z) ∧
+          F (τ, p) = ((g p w, w), (z, h p z))) ∧
+      ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
+  set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  obtain ⟨T₀, hT₀⟩ := exists_forall_flow_mem_box_and_flow_mem_graph hΦ₀ hadd
+    (fun x hx ↦ hΦc.comp (continuous_id.prodMk continuous_const :
+      Continuous fun t : ℝ ↦ (t, x)).continuousOn fun u (hu : u ∈ Icc (0 : ℝ) 1) ↦ ⟨hu.1, hx⟩)
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' hρ₀'
+  set T := max T₀ 1
+  -- The solutions of the gluing problem of transit time `t` for the member `p`.
+  let Sol : ℝ → P → Eᵤ → Prop := fun t p w ↦ w ∈ closedBall (0 : Eᵤ) ρ₀ ∧
+    (∀ u ∈ Icc 0 t, Φ u (g p w, w) ∈ box) ∧
+      ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g p w, w) = (z, h p z)
+  have hex : ∀ t ≥ T, ∀ p ∈ A, ∃ w, Sol t p w := fun t ht p hp ↦ by
+    obtain ⟨w, hw, hseg, z, hz, heq⟩ :=
+      hT₀ (g p) (hg p hp) (hgr p hp) (h p) (hh p hp) (hhr p hp) t (le_of_max_le_left ht)
+    exact ⟨w, hw, hseg, z, hz, heq⟩
+  have huniq : ∀ t ≥ (0 : ℝ), ∀ p ∈ A, ∀ w w', Sol t p w → Sol t p w' → w = w' := by
+    rintro t ht p hp w w' ⟨hw, hseg, z, hz, heq⟩ ⟨hw', hseg', z', hz', heq'⟩
+    exact eq_of_flow_eq_of_flow_eq hΦ₀ hadd (fun s hs ↦ by
+        obtain ⟨k', m', ε', B', -, hm', h₁, h₂, h₃⟩ := hΦs s hs
+        exact ⟨k', m', ε', B', hm'.le, h₁, h₂, h₃⟩) hSS'
+      (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp) ht hw hw' hseg hseg'
+      hz hz' heq heq'
+  -- The solution, chosen where it exists.
+  classical
+  let W : ℝ × P → Eᵤ := fun q ↦
+    if hq : ∃ w, Sol (-Real.log q.1) q.2 w then hq.choose else 0
+  let F : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ) := fun q ↦
+    if q.1 = 0 then ((g q.2 0, 0), (0, h q.2 0))
+    else ((g q.2 (W q), W q), Φ (-Real.log q.1) (g q.2 (W q), W q))
+  set D' := Ioc 0 (Real.exp (-T)) ×ˢ A
+  have hTt : ∀ q ∈ D', T ≤ -Real.log q.1 := fun q hq ↦ by
+    have := Real.log_le_log hq.1.1 hq.1.2
+    rw [Real.log_exp] at this
+    linarith
+  have hT1 : (1 : ℝ) ≤ T := le_max_right _ _
+  have hsol : ∀ q ∈ D', Sol (-Real.log q.1) q.2 (W q) := fun q hq ↦ by
+    have hq' := hex _ (hTt q hq) q.2 hq.2
+    simp only [W, hq', ↓reduceDIte]
+    exact hq'.choose_spec
+  have hFeq : ∀ q ∈ D',
+      F q = ((g q.2 (W q), W q), Φ (-Real.log q.1) (g q.2 (W q), W q)) := fun q hq ↦ by
+    simp only [F, hq.1.1.ne', ↓reduceIte]
+  have hgj : ContinuousOn (fun x : P × Eᵤ ↦ g x.1 x.2) (A ×ˢ closedBall 0 ρ₀) :=
+    continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun x : P × Eᵤ ↦ g x.1 x.2) S hg hgc
+  have hhj : ContinuousOn (fun x : P × Eₛ ↦ h x.1 x.2) (A ×ˢ closedBall 0 ρ₀') :=
+    continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun x : P × Eₛ ↦ h x.1 x.2) S' hh hhc
+  have hbox : ∀ p ∈ A, ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, (g p w, w) ∈ box := fun p hp w hw ↦
+    ⟨hgr p hp hw, closedBall_subset_closedBall hρ₀r hw⟩
+  -- Along a filter on `D'` tending to `q₀` along which the solutions tend to `w₀`, the points of
+  -- their orbit segments tend to the corresponding points of the orbit segment of `w₀`.
+  have hlim : ∀ (U : Filter (ℝ × P)) (q₀ : ℝ × P) (w₀ : Eᵤ), q₀ ∈ D' →
+      w₀ ∈ closedBall (0 : Eᵤ) ρ₀ → U ≤ 𝓝[D'] q₀ → Tendsto W U (𝓝 w₀) →
+      ∀ s ∈ Icc (0 : ℝ) 1, Tendsto (fun q ↦ Φ (s * -Real.log q.1) (g q.2 (W q), W q)) U
+        (𝓝 (Φ (s * -Real.log q₀.1) (g q₀.2 w₀, w₀))) := by
+    intro U q₀ w₀ hq₀ hw₀ hU hW s hs
+    have hUD : ∀ᶠ q in U, q ∈ D' := hU self_mem_nhdsWithin
+    have hUq : Tendsto id U (𝓝 q₀) := hU.trans nhdsWithin_le_nhds
+    have hpw : Tendsto (fun q ↦ (q.2, W q)) U (𝓝[A ×ˢ closedBall 0 ρ₀] (q₀.2, w₀)) :=
+      tendsto_nhdsWithin_iff.2 ⟨((continuous_snd.tendsto _).comp hUq).prodMk_nhds hW,
+        hUD.mono fun q hq ↦ ⟨hq.2, (hsol q hq).1⟩⟩
+    have hlog : Tendsto (fun q : ℝ × P ↦ s * -Real.log q.1) U (𝓝 (s * -Real.log q₀.1)) :=
+      (((Real.continuousAt_log hq₀.1.1.ne').comp (continuous_fst.continuousAt)).neg.const_mul
+        s).tendsto.comp hUq
+    have harg : Tendsto (fun q ↦ (s * -Real.log q.1, (g q.2 (W q), W q))) U
+        (𝓝[Ici 0 ×ˢ box] (s * -Real.log q₀.1, (g q₀.2 w₀, w₀))) :=
+      tendsto_nhdsWithin_iff.2 ⟨hlog.prodMk_nhds (((hgj _ ⟨hq₀.2, hw₀⟩).tendsto.comp
+        hpw).prodMk_nhds hW), hUD.mono fun q hq ↦ ⟨mul_nonneg hs.1 (by linarith [hTt q hq]),
+          hbox _ hq.2 _ (hsol q hq).1⟩⟩
+    exact (hΦc _ ⟨mul_nonneg hs.1 (by linarith [hTt q₀ hq₀]), hbox _ hq₀.2 _ hw₀⟩).tendsto.comp
+      harg
+  -- The limit `w₀` of the solutions along such a filter is a solution.
+  have hsolLim : ∀ (U : Filter (ℝ × P)) [U.NeBot] (q₀ : ℝ × P) (w₀ : Eᵤ), q₀ ∈ D' →
+      w₀ ∈ closedBall (0 : Eᵤ) ρ₀ → U ≤ 𝓝[D'] q₀ → Tendsto W U (𝓝 w₀) →
+      Sol (-Real.log q₀.1) q₀.2 w₀ := by
+    intro U _ q₀ w₀ hq₀ hw₀ hU hW
+    have hUD : ∀ᶠ q in U, q ∈ D' := hU self_mem_nhdsWithin
+    have ht₀ := hTt q₀ hq₀
+    refine ⟨hw₀, fun u hu ↦ ?_, ?_⟩
+    · have hs : u / -Real.log q₀.1 ∈ Icc (0 : ℝ) 1 :=
+        ⟨div_nonneg hu.1 (by linarith), div_le_one_of_le₀ hu.2 (by linarith)⟩
+      have := hlim U q₀ w₀ hq₀ hw₀ hU hW _ hs
+      rw [div_mul_cancel₀ _ (by linarith)] at this
+      refine (isClosed_closedBall.prod isClosed_closedBall).mem_of_tendsto this
+        (hUD.mono fun q hq ↦ (hsol q hq).2.1 _ ⟨mul_nonneg hs.1 (by linarith [hTt q hq]), ?_⟩)
+      exact mul_le_of_le_one_left (by linarith [hTt q hq]) hs.2
+    · have h1 := hlim U q₀ w₀ hq₀ hw₀ hU hW 1 ⟨zero_le_one, le_rfl⟩
+      simp only [one_mul] at h1
+      set y := Φ (-Real.log q₀.1) (g q₀.2 w₀, w₀)
+      have hz : y.1 ∈ closedBall (0 : Eₛ) ρ₀' :=
+        isClosed_closedBall.mem_of_tendsto ((continuous_fst.tendsto _).comp h1)
+          (hUD.mono fun q hq ↦ by
+            obtain ⟨-, -, z, hz, heq⟩ := hsol q hq
+            simpa [heq] using hz)
+      refine ⟨y.1, hz, Prod.ext rfl ?_⟩
+      have hUq : Tendsto id U (𝓝 q₀) := hU.trans nhdsWithin_le_nhds
+      have hpz : Tendsto (fun q ↦ (q.2, (Φ (-Real.log q.1) (g q.2 (W q), W q)).1)) U
+          (𝓝[A ×ˢ closedBall 0 ρ₀'] (q₀.2, y.1)) :=
+        tendsto_nhdsWithin_iff.2 ⟨((continuous_snd.tendsto _).comp hUq).prodMk_nhds
+          ((continuous_fst.tendsto _).comp h1), hUD.mono fun q hq ↦ ⟨hq.2, by
+            obtain ⟨-, -, z, hz, heq⟩ := hsol q hq
+            simpa [heq] using hz⟩⟩
+      refine tendsto_nhds_unique ((continuous_snd.tendsto _).comp h1)
+        (((hhj _ ⟨hq₀.2, hz⟩).tendsto.comp hpz).congr' (hUD.mono fun q hq ↦ ?_))
+      obtain ⟨-, -, z, -, heq⟩ := hsol q hq
+      simp [heq]
+  -- The solutions depend continuously on `(τ, p)` for `τ > 0`.
+  have hW : ContinuousOn W D' := by
+    intro q₀ hq₀
+    refine (isCompact_closedBall (0 : Eᵤ) ρ₀).tendsto_nhds_of_unique_mapClusterPt
+      (eventually_nhdsWithin_of_forall fun q hq ↦ (hsol q hq).1) fun w hw hcl ↦ ?_
+    obtain ⟨U, hU, hWU⟩ := mapClusterPt_iff_ultrafilter.1 hcl
+    exact huniq _ (by linarith [hTt q₀ hq₀]) _ hq₀.2 _ _
+      (hsolLim U q₀ w hq₀ hw hU hWU) (hsol q₀ hq₀)
+  have hFD' : ContinuousOn F D' := by
+    refine ContinuousOn.congr ?_ hFeq
+    refine ContinuousOn.prodMk ((hgj.comp (continuousOn_snd.prodMk hW) fun q hq ↦
+      ⟨hq.2, (hsol q hq).1⟩).prodMk hW) ?_
+    have harg : ContinuousOn (fun q : ℝ × P ↦ (-Real.log q.1, (g q.2 (W q), W q))) D' :=
+      ContinuousOn.prodMk (fun q hq ↦ ((Real.continuousAt_log hq.1.1.ne').comp
+        continuous_fst.continuousAt).neg.continuousWithinAt)
+        ((hgj.comp (continuousOn_snd.prodMk hW) fun q hq ↦ ⟨hq.2, (hsol q hq).1⟩).prodMk hW)
+    exact hΦc.comp harg fun q hq ↦
+      ⟨mem_Ici.2 (by linarith [hTt q hq]), hbox _ hq.2 _ (hsol q hq).1⟩
+  have hρ₀0 : (0 : Eᵤ) ∈ closedBall (0 : Eᵤ) ρ₀ := mem_closedBall_self hρ₀.le
+  have hρ₀'0 : (0 : Eₛ) ∈ closedBall (0 : Eₛ) ρ₀' := mem_closedBall_self hρ₀'.le
+  refine ⟨T, F, ?_, fun τ hτ p hp ↦ ?_, fun p _ ↦ by simp [F]⟩
+  · rintro ⟨τ₀, p₀⟩ ⟨hτ₀, hp₀⟩
+    rcases hτ₀.1.eq_or_lt with rfl | hτ₀pos
+    · -- At `τ = 0`, the glued pairs tend to the broken pair, uniformly over the discs.
+      have hbk : ContinuousOn (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A :=
+        ((hgc 0 hρ₀0).prodMk continuousOn_const).prodMk
+          (continuousOn_const.prodMk (hhc 0 hρ₀'0))
+      rw [ContinuousWithinAt, Metric.tendsto_nhds]
+      intro δ hδ
+      obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ₀ hadd
+        hΦ₁.toBoxEstimates hk hm
+        (hmS.trans' (add_le_add_right
+          (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _))
+        S S' hρ₀r ρ₀' (half_pos (half_pos hδ)))
+      have hev₁ : ∀ᶠ q in 𝓝[Icc 0 (Real.exp (-T)) ×ˢ A] ((0 : ℝ), p₀),
+          dist ((g q.2 0, (0 : Eᵤ)), ((0 : Eₛ), h q.2 0)) (F (0, p₀)) < δ / 2 := by
+        have := (hbk p₀ hp₀).tendsto.comp (tendsto_nhdsWithin_iff.2
+          ⟨(continuous_snd.tendsto ((0 : ℝ), p₀)).mono_left nhdsWithin_le_nhds,
+            eventually_nhdsWithin_of_forall
+              fun q (hq : q ∈ Icc 0 (Real.exp (-T)) ×ˢ A) ↦ hq.2⟩)
+        exact (Metric.tendsto_nhds.1 this _ (half_pos hδ)).mono fun q hq ↦ by
+          simpa [F] using hq
+      have hev₂ : ∀ᶠ q in 𝓝[Icc 0 (Real.exp (-T)) ×ˢ A] ((0 : ℝ), p₀),
+          q.1 < Real.exp (-T₁) :=
+        ((continuous_fst.tendsto ((0 : ℝ), p₀)).mono_left nhdsWithin_le_nhds).eventually
+          (Iio_mem_nhds (Real.exp_pos _))
+      filter_upwards [hev₁, hev₂, self_mem_nhdsWithin] with q hq₁ hq₂ hq
+      refine (dist_triangle _ ((g q.2 0, (0 : Eᵤ)), ((0 : Eₛ), h q.2 0)) _).trans_lt ?_
+      suffices dist (F q) ((g q.2 0, (0 : Eᵤ)), ((0 : Eₛ), h q.2 0)) ≤ δ / 2 / 2 by linarith
+      rcases hq.1.1.eq_or_lt with h0 | hpos
+      · simp only [F, ← h0, ite_true, dist_self]
+        positivity
+      have hqD : q ∈ D' := ⟨⟨hpos, hq.1.2⟩, hq.2⟩
+      obtain ⟨hw, hseg, z, hz, heq⟩ := hsol q hqD
+      have ht : T₁ ≤ -Real.log q.1 := by
+        have := Real.log_lt_log hpos hq₂
+        rw [Real.log_exp] at this
+        linarith
+      obtain ⟨h₁, h₂⟩ := hT₁ _ ht (g q.2) (hg q.2 hq.2) (hgr q.2 hq.2) (h q.2) (hh q.2 hq.2)
+        _ hw z hz hseg heq
+      rw [hFeq q hqD, heq, Prod.dist_eq]
+      exact max_le h₁ h₂
+    · -- For `τ > 0`, `F` is continuous on the neighbourhood `D'`.
+      refine (hFD' _ ⟨⟨hτ₀pos, hτ₀.2⟩, hp₀⟩).mono_of_mem_nhdsWithin ?_
+      filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
+        ((continuous_fst.tendsto ((τ₀, p₀) : ℝ × P)).eventually (Ioi_mem_nhds hτ₀pos))]
+        with q hq hq'
+      exact ⟨⟨hq', hq.1.2⟩, hq.2⟩
+  · obtain ⟨hw, hseg, z, hz, heq⟩ := hsol (τ, p) ⟨hτ, hp⟩
+    exact ⟨W (τ, p), hw, hseg, z, hz, heq, by rw [hFeq _ ⟨hτ, hp⟩, heq]⟩
 
 end SymplecticGeometry
 
