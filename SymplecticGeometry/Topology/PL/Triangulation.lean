@@ -788,7 +788,8 @@ theorem addCircleCoord_add_one (θ : ℝ) : addCircleCoord (θ + 1) = addCircleC
 theorem addCircleCoord_periodic : Function.Periodic addCircleCoord 1 :=
   addCircleCoord_add_one
 
-
+/-- For `0 ≤ u ≤ 1`, `addCircleEdgePoint a u` lies in the coordinate image of the realization of
+the boundary of the standard `2`-simplex. -/
 theorem addCircleEdgePoint_mem_range (a : Fin 3) {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) :
     addCircleEdgePoint a u ∈ range fun y : Realization (standardSuccSimplexBoundary 1) =>
       (y.val : Fin 3 → ℝ) := by
