@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Flow.Basic
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Basic
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Spanning
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Surjective
 
 /-!
@@ -104,7 +104,8 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
   -- For each `x ∈ C`, a family supported in the slab whose parameter derivative at `x` is onto;
   -- then one family for all of `C`.
   obtain ⟨n, Y, K, hK, hKW, hY, hYK, hspan⟩ :=
-    exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top hX₀.contMDiff hC
+    exists_forall_range_mfderiv_flowOf_add_sum_smul_zero_sup_span_eq_top (m := ∞) (by simp)
+      (hX₀.contMDiff.of_le (by simp)) hC
       fun x hx ↦ by
         obtain ⟨σ₀, hσ₀, hslab, hret⟩ := hX₀.exists_mem_Icc_apply_flowOf_mem_Ioo hc hT
           (hCreg x hx) (hC₁ x hx) (hC₂ x hx)
@@ -112,7 +113,8 @@ theorem IsAdaptedPseudoGradient.exists_forall_range_mfderiv_flowOf_add_sum_smul_
           hX₀.contMDiff hT hσ₀ hret (hW.mem_nhds hslab)
         exact ⟨n, Y, K, hK, hKW, hY, hYK, by rw [hsurj, top_sup_eq]⟩
   exact ⟨n, Y, K, hK, hKW, hY, hYK, hspan,
-    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top hX₀.contMDiff hY hC hspan⟩
+    exists_pos_forall_range_mfderiv_flowOf_add_sum_smul_sup_span_eq_top
+      (hX₀.contMDiff.of_le (by simp)) (fun i ↦ (hY i).of_le (by simp)) hC hspan⟩
 
 end TauCeti
 
