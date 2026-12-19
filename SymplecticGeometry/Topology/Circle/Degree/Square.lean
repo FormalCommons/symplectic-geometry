@@ -43,8 +43,8 @@ annulus, which leaves the composite of the loop on the circle with the direction
 
 ## References
 
-* A. Hatcher, *Vector Bundles and K-Theory*, Section 1.2 (clutching functions and the winding
-  number of a map from the boundary of a disc to the circle).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], Section 1.2 (clutching functions and the
+  winding number of a map from the boundary of a disc to the circle).
 -/
 
 public section

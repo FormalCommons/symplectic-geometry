@@ -78,8 +78,8 @@ carry them.
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §21 (the splitting
   principle).
-* A. Hatcher, *Vector Bundles and K-Theory*, Proposition 1.4 (complements of subbundles of a
-  trivial bundle, over a compact Hausdorff base) and §3.1 (the splitting principle).
+* [A. Hatcher, *Vector Bundles and K-Theory*][Hatcher2017], Proposition 1.4 (complements of
+  subbundles of a trivial bundle, over a compact Hausdorff base) and §3.1 (the splitting principle).
 -/
 
 public section
