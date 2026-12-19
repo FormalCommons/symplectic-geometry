@@ -41,6 +41,15 @@ fundamental class of its disc pair. For a Morse function, the normalized Morse c
 cells for every small width
 (`IsMorse.exists_isIso_sigmaDesc_singularHomologyMap_morseCharacteristicPairMap_comp_inclusion`).
 
+Tau Ceti's identification of `Hₘ(M_b, M_a; R)` with `Hₘ(M_{c+ε}, M_{c-ε}; R)`,
+`TauCeti.singularHomologySublevelPairIsoSymmetricBand`, followed by the map of the upper
+inclusion, is the map of the lower inclusion
+(`TauCeti.singularHomologySublevelPairIsoSymmetricBand_hom_comp_singularHomologyMap`). The proof
+cancels an inclusion that is an isomorphism on homology and compares composites of inclusions,
+as the proof of Tau Ceti's lemma
+`singularHomologySublevelPairIsoOfCollars_hom_comp_singularHomologyMap_sublevelPairInclusion`
+does for the identification across collars.
+
 ## Main results
 
 * `TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_lower_of_mfderiv_ne_zero`: shrinking
@@ -48,6 +57,8 @@ cells for every small width
 * `TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_upper_of_criticalValue` and
   `TauCeti.isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue`: the two
   inclusions that join `(M_{c+ε}, M_{c-ε})` and `(M_b, M_a)`.
+* `TauCeti.singularHomologySublevelPairIsoSymmetricBand_hom_comp_singularHomologyMap`: Tau Ceti's
+  identification of `(M_b, M_a)` with `(M_{c+ε}, M_{c-ε})` agrees with the two inclusions.
 * `TauCeti.isIso_sigmaDesc_singularHomologyMap_morseCharacteristicPairMap_comp_inclusion`
   and its Morse form
   `IsMorse.exists_isIso_sigmaDesc_singularHomologyMap_morseCharacteristicPairMap_comp_inclusion`:
@@ -138,6 +149,51 @@ theorem isIso_singularHomologyMap_sublevelPairInclusion_lower_of_criticalValue
   exact isIso_singularHomologyMap_sublevelPairInclusion_lower_of_mfderiv_ne_zero hf has
     (by linarith) (isCompact_preimage_Icc_of_subset hf.continuous hcompact le_rfl (by linarith))
     (mfderiv_ne_zero_of_notMem_Icc hcrit le_rfl (by linarith) fun h ↦ by linarith [h.2]) R n
+
+/-- **Narrowing a band, then widening it above.** Let `a < c < b`, with the band `f⁻¹[a, b]`
+compact and every critical point of `f` in it on the level `c`, and `0 < ε ≤ min (c - a) (b - c)`.
+The identification `Hₙ({f ≤ b}, {f ≤ a}) ≅ Hₙ({f ≤ c + ε}, {f ≤ c - ε})` of
+`TauCeti.singularHomologySublevelPairIsoSymmetricBand`, followed by the map induced by the
+inclusion `({f ≤ c + ε}, {f ≤ c - ε}) ⟶ ({f ≤ b}, {f ≤ c - ε})`, is the map induced by the
+inclusion `({f ≤ b}, {f ≤ a}) ⟶ ({f ≤ b}, {f ≤ c - ε})`. -/
+@[reassoc]
+theorem singularHomologySublevelPairIsoSymmetricBand_hom_comp_singularHomologyMap
+    (hf : ContMDiff I 𝓘(ℝ) ∞ f) (hac : a < c) (hcb : c < b)
+    (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (hcrit : ∀ x ∈ criticalPoints I f, f x ∈ Icc a b → f x = c) (hε : 0 < ε)
+    (hεδ : ε ≤ min (c - a) (b - c)) (R : A) (n : ℕ) :
+    (singularHomologySublevelPairIsoSymmetricBand hf hac hcb hcompact hcrit hε hεδ R n).hom ≫
+        TopPair.singularHomologyMap (sublevelPairInclusion f (a := c - ε) (b := c + ε)
+          (a' := c - ε) (b' := b) (by linarith) (by linarith [hεδ.trans (min_le_right _ _)])
+          le_rfl (by linarith [hεδ.trans (min_le_right _ _)])) R n =
+      TopPair.singularHomologyMap (sublevelPairInclusion f (hac.trans hcb).le
+        (by linarith [hεδ.trans (min_le_right _ _)]) (by linarith [hεδ.trans (min_le_left _ _)])
+        le_rfl) R n := by
+  have hband := Icc_subset_and_isCompact_preimage_Icc hf.continuous hcompact hεδ
+  have hεb : c + ε ≤ b := by linarith [hεδ.trans (min_le_right _ _)]
+  have hreg := mfderiv_ne_zero_of_notMem_Icc hcrit (a₁ := c + ε) (b₁ := b) (by linarith) le_rfl
+    fun h ↦ (lt_add_of_pos_right c hε).not_ge h.1
+  have hcompact₂ := isCompact_preimage_Icc_of_subset hf.continuous hcompact
+    (by linarith : a ≤ c + ε) le_rfl
+  -- The inclusion `({f ≤ t₀}, {f ≤ a₀}) ⟶ ({f ≤ b}, {f ≤ a})` is an isomorphism on homology for
+  -- `a₀ = a` and `t₀ = c + ε`, whatever form these levels take.
+  have hiso : ∀ (a₀ t₀ : ℝ), a₀ = a → t₀ = c + ε → ∀ (h₁ : a₀ ≤ t₀) (h₂ : a ≤ b)
+      (h₃ : a₀ ≤ a) (h₄ : t₀ ≤ b),
+      IsIso (TopPair.singularHomologyMap (sublevelPairInclusion f h₁ h₂ h₃ h₄) R n) := by
+    rintro a₀ t₀ rfl rfl h₁ _ _ h₄
+    exact isIso_singularHomologyMap_sublevelPairInclusion_of_mfderiv_ne_zero hf h₁ h₄ hcompact₂
+      hreg R n
+  have key := singularHomologyMap_comp_singularHomologySublevelPairIsoOfCriticalValue_hom hf hac
+    hcb (by linarith : c - ε < c) (by linarith : c < c + ε) hcompact hband.2 hcrit
+    (fun x hx hfx ↦ hcrit x hx (hband.1 hfx)) R n
+  have := hiso _ _ (min_eq_left (show a ≤ c - ε by linarith [hεδ.trans (min_le_left _ _)]))
+    (min_eq_right hεb) ((min_le_left a (c - ε)).trans (hac.trans (lt_min hcb (by linarith))).le)
+    (hac.trans hcb).le (min_le_left a (c - ε)) (min_le_left b (c + ε))
+  rw [singularHomologySublevelPairIsoSymmetricBand_def, ← cancel_epi (TopPair.singularHomologyMap
+    (sublevelPairInclusion f _ _ (min_le_left a (c - ε)) (min_le_left b (c + ε))) R n),
+    reassoc_of% key, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp,
+    sublevelPairInclusion_comp_sublevelPairInclusion,
+    sublevelPairInclusion_comp_sublevelPairInclusion]
 
 end Collars
 
