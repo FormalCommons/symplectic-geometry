@@ -37,7 +37,7 @@ $(E(Y), E(Y'))$ to $(B(Y), B(Y'))$. The cross product is put together as follows
   Tau Ceti's `TopPair.isoOfSubsetRange`), with the coefficients `R ⊗ R ≅ R` and followed by the
   Borel homeomorphism `circleBorel.totalProdIso`, gives `circleChains.totalShuffle`; likewise
   `circleChains.baseShuffle` for $B$ and `circleBorel.baseProdIso`. Read in cochain degrees
-  through `ChainComplex.extendTensorObjExtendZeroIso`, they are `circleChains.totalCross` and
+  by `ChainComplex.extendCross`, they are `circleChains.totalCross` and
   `circleChains.baseCross`.
 * These commute with $\pi_*$ (`circleChains.borelChainMap_whiskerRight_comp_baseCross`), by the
   naturality `TopCat.singularChainComplexFunctorShuffleTopPair_naturality` and
@@ -55,6 +55,12 @@ inclusion `CochainComplex.mappingCone.inr` (`circleChains.inr_whiskerRight_cross
 followed by the third map of the mapping cone triangle it is that map tensored with `C(Q)`,
 followed by `circleChains.totalCross` (`circleChains.crossProduct_triangle_mor₃`). It is natural
 in `P` and `Q` (`circleChains.crossProduct_naturality`).
+
+For a second pair `Q'` with trivial action, the Borel homeomorphisms of products are compatible
+with the associator `CirclePair.prodAssoc` of `prodObj (prodObj P Q) Q'` and
+`prodObj P (Q × Q')`: `circleBorel.totalProdIso_hom_comp_associator` on total spaces and
+`circleBorel.baseProdIso_hom_comp_associator` on orbit spaces. These are the topological inputs to
+the associativity of `circleChains.totalShuffle` and `circleChains.baseShuffle`.
 
 Followed by the transfer `circleChains.transfer` of the product, the cross product is the transfer
 of `P` tensored with `C(Q)`, followed by the shuffle map of the pairs $(Y, Y')$ and $(Z, Z')$
@@ -74,6 +80,9 @@ projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natura
 * `SymplecticGeometry.circleChains.inr_whiskerRight_crossProduct`,
   `SymplecticGeometry.circleChains.crossProduct_triangle_mor₃`: the cross product on the two
   summands of the cone.
+* `SymplecticGeometry.circleBorel.totalProdIso_hom_comp_associator`,
+  `SymplecticGeometry.circleBorel.baseProdIso_hom_comp_associator`: the Borel homeomorphisms of
+  products and the associator `CirclePair.prodAssoc`.
 * `SymplecticGeometry.circleChains.transfer_crossProduct`: the transfer of a cross product.
 
 ## References
@@ -89,6 +98,89 @@ universe u
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomologicalComplex
 
 namespace SymplecticGeometry
+
+namespace circleBorel
+
+open CirclePair
+
+variable (P : CirclePair.{u}) (Q Q' : TopPair.{u})
+
+/-- The isomorphisms `totalProdIso` are compatible with the associator `CirclePair.prodAssoc`:
+for a circle pair `P` with ambient space $Y$ and pairs `Q`, `Q'` with ambient spaces $Z$, $Z'$,
+the map of pairs $E((Y \times Z) \times Z') \to E(Y \times Z) \times Z' \to
+(E(Y) \times Z) \times Z' \to E(Y) \times (Z \times Z')$ given by `totalProdIso` for
+`prodObj P Q` and `Q'`, then the homeomorphism of `totalProdIso P Q` on the first factor
+(`totalProdIso_hom_fst`), then the associator of `TopCat`, is the map that `prodAssoc` induces on
+total spaces followed by `totalProdIso` for `P` and the pair `Q × Q'`. Both send
+$(((y, z), z'), e)$ to $((y, e), (z, z'))$. -/
+@[reassoc]
+lemma totalProdIso_hom_comp_associator :
+    (totalProdIso (prodObj P Q) Q').hom ≫
+        TopPair.ofSubsetMap (X := totalSpace (prodObj P Q) ⊗ Q'.fst)
+          (Y := (totalSpace P ⊗ Q.fst) ⊗ Q'.fst)
+          (TopCat.ofHom (X := totalSpace (prodObj P Q)) (Y := (totalSpace P ⊗ Q.fst : TopCat.{u}))
+            (totalSpaceProdHomeomorph P Q).toContinuousMap ⊗ₘ 𝟙 Q'.fst)
+          (TopCat.mapsTo_tensorHom_preimage_union _ _
+            (fun x hx ↦ (mem_totalSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
+        TopPair.ofSubsetMap (α_ (totalSpace P) Q.fst Q'.fst).hom (by
+          rw [TopPair.range_ofSubset_map]
+          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) =
+      forget.map (total.map (prodAssoc P Q Q').hom) ≫
+        (totalProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun x ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, totalProdIso_hom_fst_apply,
+    totalProdIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply, total_map_fst_apply]
+  refine (congrArg _ ((TopPair.ofSubsetMap_fst_apply
+    (X := totalSpace (prodObj P Q) ⊗ Q'.fst) _ _ _).trans (TopCat.tensor_apply _ _ _))).trans ?_
+  obtain ⟨⟨⟨y, z⟩, z'⟩, e⟩ := x
+  -- `erw`: the points are typed in the ambient spaces of `forget.obj _` and in `X ⊗ Y`, which are
+  -- the products of these lemmas only after unfolding.
+  erw [totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply, TopCat.associator_hom_apply,
+    forget_map_prodAssoc_hom_fst_apply, totalSpaceProdHomeomorph_apply]
+  -- Both sides are `((y, e), (z, z'))`, up to projections of pairs and the identity of `Z'`.
+  rfl
+
+/-- The isomorphisms `baseProdIso` are compatible with the associator `CirclePair.prodAssoc`:
+for a circle pair `P` with ambient space $Y$ and pairs `Q`, `Q'` with ambient spaces $Z$, $Z'$,
+the map of pairs $B((Y \times Z) \times Z') \to B(Y \times Z) \times Z' \to
+(B(Y) \times Z) \times Z' \to B(Y) \times (Z \times Z')$ given by `baseProdIso` for
+`prodObj P Q` and `Q'`, then the homeomorphism of `baseProdIso P Q` on the first factor
+(`baseProdIso_hom_fst`), then the associator of `TopCat`, is the map that `prodAssoc` induces on
+orbit spaces followed by `baseProdIso` for `P` and the pair `Q × Q'`. Both send the orbit of
+$(((y, z), z'), e)$ to $([y, e], (z, z'))$, where $[y, e]$ is the orbit of $(y, e)$. -/
+@[reassoc]
+lemma baseProdIso_hom_comp_associator :
+    (baseProdIso (prodObj P Q) Q').hom ≫
+        TopPair.ofSubsetMap (X := baseSpace (prodObj P Q) ⊗ Q'.fst)
+          (Y := (baseSpace P ⊗ Q.fst) ⊗ Q'.fst)
+          (TopCat.ofHom (X := baseSpace (prodObj P Q)) (Y := (baseSpace P ⊗ Q.fst : TopCat.{u}))
+            (baseSpaceProdHomeomorph P Q).toContinuousMap ⊗ₘ 𝟙 Q'.fst)
+          (TopCat.mapsTo_tensorHom_preimage_union _ _
+            (fun x hx ↦ (mem_baseSubset_prodObj_iff P Q x).1 hx) (Set.mapsTo_id _)) ≫
+        TopPair.ofSubsetMap (α_ (baseSpace P) Q.fst Q'.fst).hom (by
+          rw [TopPair.range_ofSubset_map]
+          exact TopCat.mapsTo_associator_hom_preimage_union _ _ _ _ _ _) =
+      base.map (prodAssoc P Q Q').hom ≫
+        (baseProdIso P (TopPair.ofSubset (Q.prodSubspace Q'))).hom := by
+  refine TopPair.hom_ext_of_fst _ (ConcreteCategory.hom_ext _ _ fun b ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, baseProdIso_hom_fst_apply,
+    baseProdIso_hom_fst_apply, TopPair.ofSubsetMap_fst_apply, base_map_fst_apply]
+  obtain ⟨x, rfl⟩ := quotientMap_surjective _ b
+  refine (congrArg _ ((TopPair.ofSubsetMap_fst_apply
+    (X := baseSpace (prodObj P Q) ⊗ Q'.fst) _ _ _).trans (TopCat.tensor_apply _ _ _))).trans ?_
+  -- `erw`, as in `totalProdIso_hom_comp_associator`: the points are typed in the ambient spaces of
+  -- `base.obj _` and `forget.obj _` and in `X ⊗ Y`.
+  erw [baseSpaceProdHomeomorph_quotientMap, baseSpaceMap_quotientMap_apply,
+    baseSpaceProdHomeomorph_quotientMap, baseSpaceProdHomeomorph_quotientMap]
+  obtain ⟨⟨⟨y, z⟩, z'⟩, e⟩ := x
+  erw [totalSpaceProdHomeomorph_apply, totalSpaceProdHomeomorph_apply, totalSpaceMap_apply,
+    forget_map_prodAssoc_hom_fst_apply, totalSpaceProdHomeomorph_apply, TopCat.associator_hom_apply]
+  -- Both sides are `([y, e], (z, z'))`, up to projections of pairs and the identity of `Z'`.
+  rfl
+
+end circleBorel
 
 namespace circleChains
 
@@ -220,7 +312,7 @@ lemma whiskerRight_comp_baseShuffle :
 
 /-- The product $C(E(Y), E(Y')) \otimes C(Z, Z') \to C(E(Y \times Z), E(Y' \times Z \cup
 Y \times Z'))$ of the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`:
-`circleChains.totalShuffle` through `ChainComplex.extendTensorObjExtendZeroIso`. On the summand
+`circleChains.totalShuffle` read in cochain degrees, `ChainComplex.extendCross`. On the summand
 $C_p(E(Y), E(Y')) \otimes C_q(Z, Z')$ it is $(-1)^q$ times the shuffle map: the first factor is
 read with a shift by one, and passing it past the second factor gives the Koszul sign
 (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
@@ -229,16 +321,16 @@ def totalCross :
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
       (chainsFunctor (ModuleCat.{u} R)).obj
         (ModuleCat.of R R, forget.obj (total.obj (prodObj P Q))) :=
-  (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (totalShuffle R P Q) _
+  ChainComplex.extendCross 1 (totalShuffle R P Q)
 
 lemma totalCross_def :
     totalCross R P Q =
-      (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (totalShuffle R P Q) _ :=
+      ChainComplex.extendCross 1 (totalShuffle R P Q) :=
   (rfl)
 
 /-- The product $C(B(Y), B(Y')) \otimes C(Z, Z') \to C(B(Y \times Z), B(Y' \times Z \cup
 Y \times Z'))$ of the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`:
-`circleChains.baseShuffle` through `ChainComplex.extendTensorObjExtendZeroIso`. On the summand
+`circleChains.baseShuffle` read in cochain degrees, `ChainComplex.extendCross`. On the summand
 $C_p(B(Y), B(Y')) \otimes C_q(Z, Z')$ it is $(-1)^q$ times the shuffle map: the first factor is
 read with a shift by one, and passing it past the second factor gives the Koszul sign
 (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
@@ -246,11 +338,11 @@ def baseCross :
     (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, base.obj P) ⊗
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
       (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, base.obj (prodObj P Q)) :=
-  (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (baseShuffle R P Q) _
+  ChainComplex.extendCross 1 (baseShuffle R P Q)
 
 lemma baseCross_def :
     baseCross R P Q =
-      (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (baseShuffle R P Q) _ :=
+      ChainComplex.extendCross 1 (baseShuffle R P Q) :=
   (rfl)
 
 /-- The products `totalCross` and `baseCross` commute with the maps `borelChainMap`. -/
@@ -260,18 +352,14 @@ lemma borelChainMap_whiskerRight_comp_baseCross :
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫ baseCross R P Q =
       totalCross R P Q ≫
         (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, prodObj P Q) := by
-  have h := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1
-    (((TopPair.singularChainComplexFunctor _).obj (ModuleCat.of R R)).map (circleBorel.app P))
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q))
+  have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
+    (whiskerRight_comp_baseShuffle R P Q)
   rw [extendMap_id] at h
   rw [borelChainMap_app, borelChainMap_app,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def, totalCross_def,
     whiskerRight_eq_mapBifunctorMap]
-  erw [reassoc_of% h]
-  rw [Category.assoc, ← extendMap_comp, ← extendMap_comp]
-  congr 2
-  exact whiskerRight_comp_baseShuffle R P Q
+  exact h
 
 /-- **The cross product** of the cone of the Borel projection with the chains of a pair with the
 trivial action: for a circle pair `P` with pair $(Y, Y')$ and a pair `Q` with pair $(Z, Z')$, the
@@ -354,10 +442,8 @@ lemma totalCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, totalCross_def,
-    tensorHom_eq_mapBifunctorMap, ChainComplex.extendTensorObjExtendZeroIso_hom_naturality_assoc,
-    ← extendMap_comp, Category.assoc, ← extendMap_comp]
-  congr 2
-  exact totalShuffle_naturality R f f'
+    tensorHom_eq_mapBifunctorMap]
+  exact ChainComplex.extendCross_naturality 1 (totalShuffle_naturality R f f')
 
 /-- `circleChains.baseCross` is natural in the circle pair and the pair. -/
 @[reassoc]
@@ -372,10 +458,8 @@ lemma baseCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, baseCross_def, baseCross_def,
-    tensorHom_eq_mapBifunctorMap, ChainComplex.extendTensorObjExtendZeroIso_hom_naturality_assoc,
-    ← extendMap_comp, Category.assoc, ← extendMap_comp]
-  congr 2
-  exact baseShuffle_naturality R f f'
+    tensorHom_eq_mapBifunctorMap]
+  exact ChainComplex.extendCross_naturality 1 (baseShuffle_naturality R f f')
 
 /-- **Naturality of the cross product** in the circle pair and in the pair with the trivial
 action: for an equivariant map of pairs `f : P ⟶ P'` and a map of pairs `f' : Q ⟶ Q'`, the cross
@@ -425,18 +509,18 @@ lemma pairShuffle_def :
 
 /-- The product $C(Y, Y') \otimes C(Z, Z') \to C(Y \times Z, Y' \times Z \cup Y \times Z')$ of
 the chains of `circleChains.chainsFunctor` and `circleChains.chainsFunctorZero`, for the pair
-underlying `P`: `circleChains.pairShuffle` through `ChainComplex.extendTensorObjExtendZeroIso`.
+underlying `P`: `circleChains.pairShuffle` read in cochain degrees, `ChainComplex.extendCross`.
 As for `circleChains.totalCross`, on the summand $C_p(Y, Y') \otimes C_q(Z, Z')$ it is $(-1)^q$
 times the shuffle map (`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
 def pairCross :
     (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj P) ⊗
         (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ⟶
       (chainsFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R, forget.obj (prodObj P Q)) :=
-  (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (pairShuffle R P Q) _
+  ChainComplex.extendCross 1 (pairShuffle R P Q)
 
 lemma pairCross_def :
     pairCross R P Q =
-      (ChainComplex.extendTensorObjExtendZeroIso 1 _ _).hom ≫ extendMap (pairShuffle R P Q) _ :=
+      ChainComplex.extendCross 1 (pairShuffle R P Q) :=
   (rfl)
 
 section Naturality
@@ -467,10 +551,8 @@ lemma pairCross_naturality (f : P ⟶ P') (f' : Q ⟶ Q') :
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, pairCross_def, pairCross_def,
-    tensorHom_eq_mapBifunctorMap, ChainComplex.extendTensorObjExtendZeroIso_hom_naturality_assoc,
-    ← extendMap_comp, Category.assoc, ← extendMap_comp]
-  congr 2
-  exact pairShuffle_naturality R f f'
+    tensorHom_eq_mapBifunctorMap]
+  exact ChainComplex.extendCross_naturality 1 (pairShuffle_naturality R f f')
 
 end Naturality
 
@@ -523,20 +605,13 @@ lemma totalCross_comp_chainsFunctor_map_proj :
             (ModuleCat.of R R, forget.obj (total.obj P)) ⟶ (ModuleCat.of R R, forget.obj P)) ▷
           (chainsFunctorZero (ModuleCat.{u} R)).obj (ModuleCat.of R R, Q) ≫
         pairCross R P Q := by
-  have h := ChainComplex.extendTensorObjExtendZeroIso_hom_naturality 1
-    (((TopPair.singularChainComplexFunctor _).obj (ModuleCat.of R R)).map
-      (forget.map (proj.app P) : _ ⟶ forget.obj P))
-    (𝟙 (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj Q))
+  have h := ChainComplex.extendCross_naturality 1 (g := 𝟙 _)
+    ((congrArg (· ≫ _) (tensorHom_id _ _)).trans (totalShuffle_comp_map_proj R P Q).symm)
   rw [extendMap_id] at h
   rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod,
     ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod, totalCross_def, pairCross_def,
     whiskerRight_eq_mapBifunctorMap]
-  -- `h` is stated with `HomologicalComplex.tensorHom` and the goal with `mapBifunctorMap`, which
-  -- agree only after unfolding (as in `borelChainMap_whiskerRight_comp_baseCross`).
-  erw [reassoc_of% h]
-  rw [Category.assoc, ← extendMap_comp, ← extendMap_comp]
-  congr 2
-  exact (totalShuffle_comp_map_proj R P Q).trans (congrArg (· ≫ _) (tensorHom_id _ _).symm)
+  exact h.symm
 
 /-- **The transfer of a cross product**: for a circle pair `P` with pair $(Y, Y')$ and a pair `Q`
 with pair $(Z, Z')$, the cross product followed by the transfer `circleChains.transfer` of the

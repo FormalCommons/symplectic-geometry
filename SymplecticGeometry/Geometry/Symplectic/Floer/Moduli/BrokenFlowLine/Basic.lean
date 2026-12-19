@@ -54,12 +54,13 @@ The closure of the range of a non-constant flow line adds its two end vertices t
 change under translation, so it is defined on classes (`Floer.SimplexFlowLineClass.closedRange`).
 The image of a broken flow line, `Floer.BrokenSimplexFlowLine.toNonemptyCompacts`, is the union
 of these sets over its levels, with the vertices `n` and `0` added so that it is nonempty also
-for `n = 0`. A point of it that is not a vertex lies on the line of a single class, as two flow
-lines through one point differ by a translation, and the levels of a chain start at strictly
-decreasing vertices; so a broken flow line is determined by its image
-(`Floer.BrokenSimplexFlowLine.toNonemptyCompacts_injective`). Broken flow lines carry the
-topology induced from the Hausdorff topology of `TopologicalSpace.NonemptyCompacts`, which is
-therefore Hausdorff.
+for `n = 0`. It is connected, since each level meets the next at a vertex
+(`Floer.BrokenSimplexFlowLine.isConnected_toNonemptyCompacts`). A point of it that is not a
+vertex lies on the line of a single class, as two flow lines through one point differ by a
+translation, and the levels of a chain start at strictly decreasing vertices; so a broken flow
+line is determined by its image (`Floer.BrokenSimplexFlowLine.toNonemptyCompacts_injective`).
+Broken flow lines carry the topology induced from the Hausdorff topology of
+`TopologicalSpace.NonemptyCompacts`, which is therefore Hausdorff.
 
 ## Main definitions
 
@@ -685,6 +686,9 @@ theorem closedRange_mk_eq_insert (ℓ : SimplexFlowLine n) (h : ℓ.startVertex 
 theorem isCompact_closedRange (c : SimplexFlowLineClass n) : IsCompact c.closedRange :=
   c.ind fun ℓ h ↦ (closedRange_mk ℓ h).symm ▸ ℓ.isCompact_closure_range
 
+theorem isConnected_closedRange (c : SimplexFlowLineClass n) : IsConnected c.closedRange :=
+  c.ind fun ℓ h ↦ (closedRange_mk ℓ h).symm ▸ (isConnected_range ℓ.continuous).closure
+
 theorem simplexVertex_startVertex_mem_closedRange (c : SimplexFlowLineClass n) :
     simplexVertex n c.startVertex ∈ c.closedRange :=
   c.ind fun ℓ h ↦ by
@@ -732,6 +736,25 @@ theorem IsChainFrom.eq_of_forall_mem_iff {a b : Fin (n + 1)}
   have : Std.Irrefl r := ⟨fun _ ↦ lt_irrefl _⟩
   exact h₁.pairwise.eq_of_mem_iff h₂.pairwise h
 
+/-- The closed ranges of the classes of a chain from `a`, together with the vertices `a` and `0`,
+form a connected set: each class meets the next at a vertex. -/
+theorem IsChainFrom.isConnected {a : Fin (n + 1)} {l : List (SimplexFlowLineClass n)}
+    (h : IsChainFrom a l) :
+    IsConnected (insert (simplexVertex n a) (insert (simplexVertex n 0)
+      (⋃ c ∈ l, c.closedRange))) := by
+  induction l generalizing a with
+  | nil =>
+    rw [isChainFrom_nil.1 h]
+    simpa using isConnected_singleton
+  | cons c l ih =>
+    obtain ⟨rfl, hl⟩ := isChainFrom_cons.1 h
+    have hs := c.simplexVertex_startVertex_mem_closedRange
+    have he := c.simplexVertex_endVertex_mem_closedRange
+    convert c.isConnected_closedRange.union ⟨_, he, mem_insert _ _⟩ (ih hl) using 1
+    ext y
+    simp only [mem_insert_iff, mem_union, List.mem_cons, iUnion_iUnion_eq_or_left]
+    grind
+
 end SimplexFlowLineClass
 
 namespace BrokenSimplexFlowLine
@@ -767,6 +790,12 @@ theorem closedRange_subset_toNonemptyCompacts (γ : BrokenSimplexFlowLine n)
     {c : SimplexFlowLineClass n} (hc : c ∈ γ.levels) :
     c.closedRange ⊆ γ.toNonemptyCompacts := fun x hx ↦
   (γ.mem_toNonemptyCompacts_iff x).2 (Or.inr (Or.inr ⟨c, hc, hx⟩))
+
+/-- The image of a broken flow line is connected. -/
+theorem isConnected_toNonemptyCompacts (γ : BrokenSimplexFlowLine n) :
+    IsConnected (γ.toNonemptyCompacts : Set (Fin n → ℝ)) := by
+  rw [coe_toNonemptyCompacts]
+  exact γ.isChainFrom_levels.isConnected
 
 /-- If the image of a broken flow line lies in that of another, each of its levels is a level of
 the other: a point of a level that is not a vertex lies on one level only. -/

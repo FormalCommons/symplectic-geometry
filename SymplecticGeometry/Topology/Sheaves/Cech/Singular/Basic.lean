@@ -45,10 +45,10 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
 
 ## Main definitions
 
-* `SymplecticGeometry.cechSingularCosimplicial L U`: the cosimplicial cochain complex whose term
-  in degree `[p]` is the product above, over Tau Ceti's intersections
+* `TauCeti.LocalCoefficientSystem.cechSingularCosimplicial L U`: the cosimplicial cochain complex
+  whose term in degree `[p]` is the product above, over Tau Ceti's intersections
   `TauCeti.TopCat.openCoverTupleIntersection U a`, with restrictions as cosimplicial maps.
-* `SymplecticGeometry.cechSingularBicomplex L U`: its alternating coface map complex, a
+* `TauCeti.LocalCoefficientSystem.cechSingularBicomplex L U`: its alternating coface map complex, a
   `HomologicalComplex₂` indexed by `ℕ × ℕ`, whose first differential is the Čech differential
   (the alternating sum of the restrictions, `cechSingularBicomplex_d_π`) and whose second is the
   singular coboundary of each factor. Its columns are used through the projections
@@ -59,43 +59,40 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   of the modules of `q`-cochains of the intersections, since evaluation in a degree preserves
   products: `cechSingularBicomplex_X_X_ext` and `cechSingularBicomplex_X_X_hom_ext` compare
   its elements and maps into it through the components `(cechSingularBicomplexπ L U p a).f q`.
-* `SymplecticGeometry.cechSingularCosimplicialMap L U L' V r φ hφ`: the map of cosimplicial
-  cochain complexes from `U` with values in `L` to a family `V` of opens of another space with
-  values in `L'`, assembled factor by factor from a reindexing `r` of tuples and maps `φ p b` from
-  the factor of `r ∘ b` to the factor of `b` that commute with restriction
+* `TauCeti.LocalCoefficientSystem.cechSingularCosimplicialMap L U L' V r φ hφ`: the map of
+  cosimplicial cochain complexes from `U` with values in `L` to a family `V` of opens of another
+  space with values in `L'`, assembled factor by factor from a reindexing `r` of tuples and maps
+  `φ p b` from the factor of `r ∘ b` to the factor of `b` that commute with restriction
   (`cechSingularCosimplicialMap_app_π`).
-  `SymplecticGeometry.cechSingularBicomplexMap L U L' V r φ hφ` is its image under the
-  alternating coface map complex (`cechSingularBicomplexMap_eq`, `cechSingularBicomplexMap_π`),
-  so that Mathlib's `AlgebraicTopology.AlternatingCofaceMapComplex.map` gives the commutation with
-  the Čech differential. The coefficient, refinement and pullback maps of
+  `TauCeti.LocalCoefficientSystem.cechSingularBicomplexMap L U L' V r φ hφ` is its image under the
+  alternating coface map complex (`cechSingularBicomplexMap_eq`, `cechSingularBicomplexMap_π`), so
+  that Mathlib's `AlgebraicTopology.AlternatingCofaceMapComplex.map` gives the commutation with the
+  Čech differential. The coefficient, refinement and pullback maps of
   `SymplecticGeometry.Topology.Sheaves.Cech.Singular.Functoriality` are built with them.
-* `SymplecticGeometry.cechSingularBicomplexRowIso L U q`: the row of the double complex in
-  singular degree `q` is, with identity components, the alternating coface map complex of the
+* `TauCeti.LocalCoefficientSystem.cechSingularBicomplexRowIso L U q`: the row of the double complex
+  in singular degree `q` is, with identity components, the alternating coface map complex of the
   cosimplicial module of degree `q` cochains. It is the general comparison
   `AlgebraicTopology.alternatingCofaceMapComplexCompMapHomologicalComplexIso` for evaluation in
   degree `q`, and lets results on alternating coface map complexes, such as Tau Ceti's
-  `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row.
-  Its components keep the factor at each tuple
-  (`cechSingularBicomplexRowIso_hom_f_pi_π_f`,
+  `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv`, apply to a row. Its
+  components keep the factor at each tuple (`cechSingularBicomplexRowIso_hom_f_pi_π_f`,
   `cechSingularBicomplexRowIso_inv_f_cechSingularBicomplexπ_f`, which are simp lemmas, with their
   `_assoc` and `_apply` forms). Elements of the terms of the cosimplicial module are compared
-  through their factors by `cechSingularCosimplicial_obj_X_ext`, and
-  `cechSingularCosimplicialXLift` builds maps from a module into such a term out of their
-  components.
-* `SymplecticGeometry.cechSingularTotal L U`: its total complex, with the sign `(-1) ^ p` on the
-  singular differential in bidegree `(p, q)`.
-* `SymplecticGeometry.cechSingularAugmentation L U`: the chain map from the cochains of `Y` to the
-  total complex, restriction to each `U i` in Čech degree zero. It is Tau Ceti's
+  through their factors by `cechSingularCosimplicial_obj_X_ext`, and `cechSingularCosimplicialXLift`
+  builds maps from a module into such a term out of their components.
+* `TauCeti.LocalCoefficientSystem.cechSingularTotal L U`: its total complex, with the sign
+  `(-1) ^ p` on the singular differential in bidegree `(p, q)`.
+* `TauCeti.LocalCoefficientSystem.cechSingularAugmentation L U`: the chain map from the cochains of
+  `Y` to the total complex, restriction to each `U i` in Čech degree zero. It is Tau Ceti's
   `HomologicalComplex₂.totalCoaugmentation` of the column map `cechSingularCoaugmentation`, which
   vanishes after the Čech differential (`cechSingularCoaugmentation_d`).
-* `SymplecticGeometry.cechSingularSmallCoaugmentation L U`: the same column map out of the cochains
-  on simplices small for `U` (`TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`),
-  restricting them to every `U i`. It also vanishes after the Čech differential
-  (`cechSingularSmallCoaugmentation_d`), and `cechSingularCoaugmentation` factors through it by
-  restriction of all cochains to the small ones
-  (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`).
-  It is the cochain counterpart of Tau Ceti's
-  `TauCeti.TopCat.openCoverSmallSingularAugmentation`
+* `TauCeti.LocalCoefficientSystem.cechSingularSmallCoaugmentation L U`: the same column map out of
+  the cochains on simplices small for `U`
+  (`TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`), restricting them to every `U i`.
+  It also vanishes after the Čech differential (`cechSingularSmallCoaugmentation_d`), and
+  `cechSingularCoaugmentation` factors through it by restriction of all cochains to the small ones
+  (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`). It is the cochain
+  counterpart of Tau Ceti's `TauCeti.TopCat.openCoverSmallSingularAugmentation`
   (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains. Its counterpart
   `cechSingularCosimplicialSmallCoaugmentation` is the same restriction, into the term of degree
   `⦋0⦌` of the cosimplicial object
@@ -158,9 +155,7 @@ lemma openCoverTupleIntersection_subset {X : TopCat.{v}} {ι : Type v}
 
 end TauCeti.TopCat
 
-namespace SymplecticGeometry
-
-open LocalCoefficientSystem
+namespace TauCeti.LocalCoefficientSystem
 
 variable {R : Type u} [Ring R] {Y : TopCat.{v}} (L : LocalCoefficientSystem.{u, v, w} R Y)
 variable {ι : Type v} (U : ι → Opens Y)
@@ -686,4 +681,4 @@ lemma cechSingularSmallCoaugmentation_d :
     cechSingularCoaugmentation_d, comp_zero]
 
 
-end SymplecticGeometry
+end TauCeti.LocalCoefficientSystem

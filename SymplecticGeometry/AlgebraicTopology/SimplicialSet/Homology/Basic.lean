@@ -8,13 +8,17 @@ module
 public import Mathlib.AlgebraicTopology.SimplicialSet.Homology.Basic
 
 /-!
-# Simplicial chains and homology: change of coefficients and conjugation
+# Simplicial chains and homology: maps out of chains, change of coefficients, conjugation
 
 For a morphism of simplicial sets `f : X ⟶ Y`, this file shows that the map
 `SSet.homologyMap f` on simplicial homology commutes with the maps induced by a morphism of
 coefficient objects `g : S ⟶ S'`.  It also shows that the chain maps of two morphisms of
 simplicial sets which correspond under isomorphisms are conjugate by the chain maps of these
 isomorphisms.
+
+The `n`-chains of a simplicial set `X` are a coproduct of copies of the coefficient object, one
+for each `n`-simplex, so a family of maps out of the coefficients indexed by the `n`-simplices
+defines a map out of the `n`-chains (`SSet.chainComplexXDesc`).
 
 ## Main results
 
@@ -31,7 +35,7 @@ proof is the same: the naturality of the natural transformation
 
 public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits Simplicial
 
 universe w v u
 
@@ -62,6 +66,21 @@ lemma chainComplexMap_conj_f {C : Type u} [Category.{v} C] [Preadditive C] [HasC
         (chainComplexMap e'.inv T).f m = (chainComplexMap g T).f m := by
   simp only [chainComplexMap, ← HomologicalComplex.comp_f, ← Functor.map_comp]
   rw [← reassoc_of% hg, Iso.hom_inv_id, Category.comp_id]
+
+/-- The map out of the `n`-chains of a simplicial set `X` with coefficients in `M` that is `f x`
+on the summand of each `n`-simplex `x`. -/
+noncomputable def chainComplexXDesc {C : Type u} [Category.{v} C] [Preadditive C]
+    [HasCoproducts.{w} C] (X : SSet.{w}) {M T : C} {n : ℕ} (f : X _⦋n⦌ → (M ⟶ T)) :
+    (X.chainComplex M).X n ⟶ T :=
+  Cofan.IsColimit.desc (X.isColimitChainComplexXCofan M n) f
+
+/-- On the summand of `x`, the map `SSet.chainComplexXDesc f` is `f x`. -/
+@[reassoc (attr := simp)]
+lemma ιChainComplex_chainComplexXDesc {C : Type u} [Category.{v} C] [Preadditive C]
+    [HasCoproducts.{w} C] (X : SSet.{w}) {M T : C} {n : ℕ} (f : X _⦋n⦌ → (M ⟶ T))
+    (x : X _⦋n⦌) :
+    X.ιChainComplex x ≫ X.chainComplexXDesc f = f x :=
+  Cofan.IsColimit.fac _ f x
 
 end SSet
 
