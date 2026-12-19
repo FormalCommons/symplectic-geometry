@@ -3297,6 +3297,28 @@ Palais1960.
   notes the same defect.
 - **Issue:** #17334.
 
+### Local orientability is defined with integral coefficients
+
+- **Kind:** `difference`.
+- **Where:** `2JTFD` *Virtual orientation sheaf*, statement `TRYF2@1`, the
+  definition of local orientability; [Pardon2016], Definition 4.1.2.
+- **Difference:** the plan fixes a ring $R$ in which the orders of the
+  groups $\Gamma_\alpha$ are units, and asks that the stabilizer of each
+  regular zero act trivially on the stalk of $\mathfrak o_{X_I^{\rm
+  reg}}\otimes\mathfrak o_{E_I}^\vee$ with coefficients in $R$; Pardon
+  remarks that the condition does not depend on $R$. The library's
+  `TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable` takes no ring:
+  off $\partial X_I$ it asks Tau Ceti's condition on the integral local
+  homology $H_n(X_I,X_I\setminus x;\mathbb Z)$, and on the boundary it asks
+  Tau Ceti's predicate for the boundary atlas, whose local orientation line
+  the boundary map of the pair identifies with the stalk of $j_*\mathfrak
+  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, which
+  `isLocallyOrientable_iff_stalk` (#17423) is to state; for the zero ring
+  the plan's condition holds for every atlas, while the library's need not.
+- **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
+  LaTeX source of the e-print, Definition 4.1.2.
+- **Issue:** #19148.
+
 ### Normalization of the Floer grading for small multiples of one Morse function
 
 - **Kind:** `difference`.
