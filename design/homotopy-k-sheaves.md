@@ -271,17 +271,19 @@ semilattice (the subsets of a finite set, `Finset A`, in the plan),
 - `SymplecticGeometry.IsConvexSupCover U : Prop`, a structure with fields
   `iSup_eq_top : ⨆ s, U s = ⊤`, `inf_le_of_le_of_le : s ≤ t → t ≤ u →
   U s ⊓ U u ≤ U t` and `inf_le_sup : U s ⊓ U t ≤ U (s ⊔ t)`; the two
-  conditions of the plan and the covering. Used by
-  `extendByZeroIntervalDiagram` and the last two theorems below;
-  `isConvexSupCover_const_top` is an example.
-- `TopCat.Sheaf.extendByZeroIntervalDiagram (G : TopCat.Sheaf (ModuleCat R) X)
-  (hU : IsConvexSupCover U) : IntervalDiagram S (TopCat.Sheaf (ModuleCat R) X)`,
+  conditions of the plan and the covering. Used by the last two theorems
+  below; `isConvexSupCover_const_top` is an example.
+- `TopCat.Sheaf.extendByZeroIntervalDiagram (G : X.Sheaf D)
+  (hU : ∀ ⦃s t u⦄, s ≤ t → t ≤ u → U s ⊓ U u ≤ U t) : IntervalDiagram S (X.Sheaf D)`,
+  in `Topology/Sheaves/IntervalDiagram.lean`, for `D` such as `ModuleCat R`
+  (`hU` is the field `inf_le_of_le_of_le` of `IsConvexSupCover`),
   with value `(U s ⊓ U t).extendByZero` of the restriction of `G` on
   `[s, t]` and, for `[s', t'] ⊆ [s, t]`, the map induced by
-  `U s ⊓ U t ≤ U s' ⊓ U t'` (from `inf_le_of_le_of_le`): the plan's
+  `U s ⊓ U t ≤ U s' ⊓ U t'`: the plan's
   `G_IJ = j_! j^* G`. API: `extendByZeroIntervalDiagram_obj`,
   `extendByZeroIntervalDiagram_map`, and its stalks
-  (`stalk_extendByZeroIntervalDiagram`, zero off `U s ⊓ U t`, `G_x` on it).
+  (`isZero_stalk_extendByZeroIntervalDiagram_obj`, zero off `U s ⊓ U t`;
+  `extendByZeroIntervalDiagramObjStalkIso`, `G_x` on it).
 - `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup`: the
   ℤ-graded counterpart of Tau Ceti's
   `isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`,
@@ -296,7 +298,7 @@ semilattice (the subsets of a finite set, `Finset A`, in the plan),
 - `TopCat.KPresheaf.isPure_comp_hocolimFunctor` and
   `TopCat.KPresheaf.hocolimHomologyZeroIso`: let `F` be a K-presheaf of
   interval diagrams whose values are pure, and
-  `e : (extendByZeroIntervalDiagram G hU ⋙ toKPresheaf) ≅` the diagram of
+  `e : (extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le ⋙ toKPresheaf) ≅` the diagram of
   the `H⁰` of the values (an isomorphism of interval diagrams of
   K-presheaves, which is what the plan's compatibility asks). Then
   `F ⋙ hocolimFunctor S _` is pure, and
