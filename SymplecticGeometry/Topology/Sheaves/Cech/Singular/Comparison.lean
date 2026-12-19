@@ -171,7 +171,8 @@ lemma flatSectionsToRestrictCochainsZero_app (V : (Opens Y)ᵒᵖ) :
           (i := 0) rfl).hom := by
   simp only [flatSectionsToRestrictCochainsZero, NatTrans.comp_app,
     Topology.homologyZeroToEvalZero_app]
-  -- the associator and the whiskering are identities on components
+  -- the associator is the identity, and the components of `extendFunctorCompEvalIso` are the
+  -- isomorphisms `extendXIso`
   rfl
 
 /-- The step on coefficients of `cechFlatSectionsToCechSingularTotal_f`: for a presheaf `P` of
