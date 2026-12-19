@@ -84,7 +84,8 @@ in that universe; every curve of the source is isomorphic to one of them.
 * `SymplecticGeometry.StableMap.moduli.param`, `SymplecticGeometry.StableMap.moduli.eval`: the
   parameter of a class and the values at its marks.
 * `SymplecticGeometry.StableMap.Divisor`: compact codimension-two submanifolds with boundary, with
-  their parametrizations `SymplecticGeometry.StableMap.Divisor.Parametrization`.
+  their parametrizations `SymplecticGeometry.StableMap.Divisor.Parametrization` and the divisor
+  `SymplecticGeometry.StableMap.Divisor.Parametrization.toDivisor` that one realizes.
 * `SymplecticGeometry.StableMap.IsTransverse m u D`: transversality of a map to a divisor.
 * `SymplecticGeometry.StableMap.transversePoints u D`: the points that `u` sends into `D`.
 
@@ -106,7 +107,7 @@ in that universe; every curve of the source is isomorphic to one of them.
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.1.1–9.1.3 and 9.2.2.
+  pseudo-holomorphic curves*][Pardon2016], Definitions 9.1.1–9.1.3, 9.2.1 and 9.2.2.
 -/
 
 public section
@@ -414,8 +415,8 @@ of a compact manifold and the image of the boundary of that manifold
 so that two divisors with the same set and boundary are equal
 (`SymplecticGeometry.StableMap.Divisor.ext`). -/
 @[ext]
-structure Divisor (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M] [ChartedSpace H M] :
-    Type 1 where
+structure Divisor (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M] [ChartedSpace H M]
+    where
   /-- The points of the divisor. -/
   carrier : Set M
   /-- The boundary of the divisor. -/
@@ -424,6 +425,23 @@ structure Divisor (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M]
   divisor. -/
   exists_parametrization : ∃ p : Divisor.Parametrization I M,
     range p.ι = carrier ∧ p.ι '' p.J.boundary p.N = boundary
+
+/-- The divisor that a parametrization `p` realizes: the image of `p.ι`, with boundary the image
+of the boundary of the parametrizing manifold. -/
+def Divisor.Parametrization.toDivisor (p : Divisor.Parametrization I M) : Divisor I M where
+  carrier := range p.ι
+  boundary := p.ι '' p.J.boundary p.N
+  exists_parametrization := ⟨p, rfl, rfl⟩
+
+@[simp]
+theorem Divisor.Parametrization.carrier_toDivisor (p : Divisor.Parametrization I M) :
+    p.toDivisor.carrier = range p.ι :=
+  (rfl)
+
+@[simp]
+theorem Divisor.Parametrization.boundary_toDivisor (p : Divisor.Parametrization I M) :
+    p.toDivisor.boundary = p.ι '' p.J.boundary p.N :=
+  (rfl)
 
 namespace Divisor
 
