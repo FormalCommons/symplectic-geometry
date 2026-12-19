@@ -67,7 +67,7 @@ which `f` is constant, so its velocity lies in the kernel
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013),
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
   Theorem 4.12 (the rank theorem) and Chapter 19 (distributions and foliations).
 -/
 

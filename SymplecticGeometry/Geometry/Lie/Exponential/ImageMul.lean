@@ -27,8 +27,8 @@ the image of its domain is a neighbourhood of `1`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd edition (2013), Theorem 20.12, for the
-  local product chart.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd edition (2013), Theorem 20.12, for
+  the local product chart.
 -/
 
 public section
