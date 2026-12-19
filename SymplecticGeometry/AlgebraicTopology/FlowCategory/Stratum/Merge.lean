@@ -109,6 +109,7 @@ lemma cut_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
   exact Sigma.ext (congrArg s.j (Fin.ext (val_a_merge s i h₀ h₁ k))) (p_merge_heq s i h₀ h₁ k)
 
 /-- The cut pairs of the merged stratum are those of `s` at every index but `i`. -/
+@[simp]
 lemma cuts_merge : (s.merge i h₀ h₁).cuts = s.cut '' {⟨i, by omega⟩}ᶜ := by
   rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp,
     ← (finCongr (by simp : (s.merge i h₀ h₁).m + 1 = _)).surjective.range_comp
