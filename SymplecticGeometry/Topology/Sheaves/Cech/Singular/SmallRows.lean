@@ -460,8 +460,8 @@ lemma cechSingularSmallRowHomotopyEquiv_hom (q : ℕ) :
   refine (congrArg (· ≫ _)
     (cechSingularSmallCoaugmentation_f_comp_cechSingularBicomplexRowIso_hom_f L U q).symm).trans ?_
   exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-    ((HomologicalComplex.comp_f _ _ 0).symm.trans (congrArg (fun f ↦ HomologicalComplex.Hom.f f 0)
-      (cechSingularBicomplexRowIso L U q).hom_inv_id))).trans (Category.comp_id _))
+    (HomologicalComplex.hom_inv_id_f (cechSingularBicomplexRowIso L U q) 0)).trans
+      (Category.comp_id _))
 
 /-- **The rows coaugmented by the small cochains are exact.** For every family `U` of opens, with
 no covering hypothesis, and every singular degree `q`, the coaugmentation of the row of degree `q`
