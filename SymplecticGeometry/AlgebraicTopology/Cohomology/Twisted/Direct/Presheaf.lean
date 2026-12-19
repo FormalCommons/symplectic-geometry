@@ -8,6 +8,8 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
+public import Mathlib.Topology.Homotopy.LocallyContractible
+import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Point
 
 /-!
 # The presheaves of twisted singular cochains and cohomology
@@ -35,6 +37,11 @@ is what Tau Ceti's Čech cohomology of presheaves on `X` takes.
 * `restrictCochainComplexPresheafMap η` and `restrictCohomologyPresheafMap η q`: the morphisms
   of presheaves given by a morphism `η : L ⟶ K` of local systems, with their identity and
   composition lemmas.
+* `isZero_restrictCohomologyPresheaf_obj_bot`: the value on the empty open set is zero.
+* `restrictCohomologyPresheaf_map_eq_zero_of_nullhomotopic`: in positive degree, the restriction
+  map from `W` to `V` vanishes when the inclusion of `V` into `W` is null-homotopic.
+* `exists_restrictCohomologyPresheaf_map_eq_zero`: on a locally contractible space, every section
+  in positive degree restricts to zero on a neighbourhood of each point of its domain.
 
 ## References
 
@@ -184,6 +191,46 @@ lemma restrictCohomologyPresheafMap_comp (q : ℕ) :
     (cohomologyCoefficientMap_comp _ _ q)
 
 end CoefficientMap
+
+/-- The value of `restrictCohomologyPresheaf L q` on the empty open set is zero. -/
+lemma isZero_restrictCohomologyPresheaf_obj_bot (q : ℕ) :
+    Limits.IsZero ((restrictCohomologyPresheaf L q).obj (op ⊥)) :=
+  haveI : IsEmpty (TopCat.of ↥((⊥ : Opens X) : Set X)) := ⟨fun ⟨_, hx⟩ ↦ by simp at hx⟩
+  isZero_cohomology_of_isEmpty _ q
+
+end TauCeti.LocalCoefficientSystem
+
+/-! ### Vanishing of restrictions in positive degree -/
+
+namespace TauCeti.LocalCoefficientSystem
+
+variable {R : Type u} [CommRing R] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} R Y)
+
+/-- If the inclusion of an open set `V` into an open set `W ⊇ V` is null-homotopic, then the
+restriction map of `restrictCohomologyPresheaf L q` from `W` to `V` is zero in every positive
+degree `q`. -/
+theorem restrictCohomologyPresheaf_map_eq_zero_of_nullhomotopic {V W : Opens Y} (h : V ≤ W)
+    (hVW : (ContinuousMap.inclusion (SetLike.coe_subset_coe.2 h)).Nullhomotopic) {q : ℕ}
+    (hq : q ≠ 0) : (restrictCohomologyPresheaf L q).map (homOfLE h).op = 0 :=
+  (restrictCohomologyPresheaf_map_eq L q h).trans <| (congrArg (· ≫ _)
+    (cohomologyPullback_eq_zero_of_nullhomotopic
+      (f := TopCat.ofHom (ContinuousMap.inclusion (SetLike.coe_subset_coe.2 h))) hVW _ hq)).trans
+    Limits.zero_comp
+
+/-- On a locally contractible space, every section of `restrictCohomologyPresheaf L q` in a
+positive degree `q` vanishes near each point of its domain: for `s` over `W` and `x ∈ W` there
+is an open `V ≤ W` containing `x` to which `s` restricts to zero. -/
+theorem exists_restrictCohomologyPresheaf_map_eq_zero (hY : LocallyContractibleSpace Y)
+    {q : ℕ} (hq : q ≠ 0) (W : Opens Y) (s : (restrictCohomologyPresheaf L q).obj (op W)) (x : Y)
+    (hx : x ∈ W) : ∃ (V : Opens Y) (hVW : V ≤ W), x ∈ V ∧
+      (restrictCohomologyPresheaf L q).map (homOfLE hVW).op s = 0 := by
+  obtain ⟨N, hNW, hN, hnull⟩ := hY x W (W.isOpen.mem_nhds hx)
+  have hVW : (⟨interior N, isOpen_interior⟩ : Opens Y) ≤ W := interior_subset.trans hNW
+  refine ⟨_, hVW, mem_interior_iff_mem_nhds.2 hN, ?_⟩
+  rw [restrictCohomologyPresheaf_map_eq_zero_of_nullhomotopic L hVW
+    (hnull.comp_left (ContinuousMap.inclusion interior_subset)) hq]
+  -- `simp` does not see through the `ConcreteCategory.hom` of `ModuleCat` here.
+  exact LinearMap.zero_apply s
 
 end TauCeti.LocalCoefficientSystem
 

@@ -26,6 +26,8 @@ For a hyperbolic operator on a finite-dimensional space, the same splitting is T
 * `ContinuousLinearMap.isCompl_stableSubspace_unstableSubspace_of_exponential_bounds`: the stable
   and unstable subspaces of an operator whose flow has an exponential dichotomy are
   complementary.
+* `ContinuousLinearMap.exponential_bounds_neg_one_sub`: if `P` gives an exponential dichotomy
+  of `A`, then `1 - P` gives one of `-A`, with the same constants.
 -/
 
 public section
@@ -52,6 +54,27 @@ theorem isCompl_stableSubspace_unstableSubspace_of_exponential_bounds {A P : X �
   rwa [toLinearMap_sub, coe_id]
 
 end Complete
+
+section Neg
+
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+
+/-- **Reversing time swaps the two sides of an exponential dichotomy.** If the projection `P`
+gives an exponential dichotomy of the flow of `A`, with forward bounds on the range of `P` and
+backward bounds on its kernel, then `1 - P` gives one of the flow of `-A`, with the same
+constants. -/
+theorem exponential_bounds_neg_one_sub {A P : X →L[ℝ] X} {K α : ℝ}
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : X, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : X, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    (∀ t : ℝ, 0 ≤ t → ∀ v : X,
+      ‖exp (t • -A) ((1 - P) v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
+    (∀ t : ℝ, t ≤ 0 → ∀ v : X,
+      ‖exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
+  refine ⟨fun t ht v ↦ ?_, fun t ht v ↦ ?_⟩
+  · simpa [smul_neg, ← neg_smul] using hu (-t) (neg_nonpos.2 ht) v
+  · simpa [smul_neg, ← neg_smul] using hs (-t) (neg_nonneg.2 ht) v
+
+end Neg
 
 end ContinuousLinearMap
 
