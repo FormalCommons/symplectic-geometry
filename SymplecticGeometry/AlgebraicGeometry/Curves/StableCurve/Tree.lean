@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 
@@ -47,6 +48,16 @@ is, the branch crossed from `v` to that component in the sense of Tau Ceti's
 the projections of these marks are distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
 
+The cross ratio `TreeCurve.crossRatios C q` of a quadruple `q` of distinct labels is the extended
+cross ratio `OnePoint.crossRatioExtend` of the four projections onto a component on which at least
+three of them are distinct: the cross ratio where the first three are distinct, and the limit
+`OnePoint.crossRatioOfPair` at a coincidence among them. It does not depend on the component.
+For two components `v ≠ w`, let `e` be the branch out of `v` towards `w` and `f` the branch out of
+`w` towards `v`. Every mark projects onto `v` at the flag point of `e` or onto `w` at the flag
+point of `f` (`TauCeti.SerreGraph.IsAcyclic.crosses_or_crosses`), and
+`OnePoint.crossRatioExtend_eq_of_forall_or` gives the equality. On the curve of a configuration,
+the cross ratios are those of the configuration.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve`: trees of spheres with marks labelled by `L`.
@@ -55,6 +66,7 @@ the projections of these marks are distinct, so onto the median of the component
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios`: the cross ratios of a tree of spheres.
 
 ## Main results
 
@@ -70,6 +82,10 @@ the projections of these marks are distinct, so onto the median of the component
   component between two marks are distinct.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_injOn_pointToward`: for four marks, there is a
   component onto which three of the projections are pairwise distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_crossRatioExtend`: the cross ratios
+  can be computed on any component on which three of the four projections are distinct.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_ofConfig`: the cross ratios of the curve
+  of a configuration are those of the configuration.
 
 ## References
 
@@ -403,6 +419,101 @@ theorem exists_injOn_pointToward (q : Fin 4 ↪ L) :
   exact this ▸ hv.injOn_range
 
 end PointToward
+
+/-! ### Cross ratios -/
+
+section CrossRatios
+
+variable (C)
+
+/-- **The cross ratios of a tree of spheres.** For a quadruple `q` of distinct labels, the
+extended cross ratio `OnePoint.crossRatioExtend` of the projections of the marks of `q 0`, …,
+`q 3` onto a component on which the first three projections are pairwise distinct; such a
+component exists by `exists_injOn_pointToward`. The value is the same on every component on which
+the projections are injective away from one position (`crossRatios_eq_crossRatioExtend`). -/
+def crossRatios (q : Fin 4 ↪ L) : OnePoint ℂ :=
+  OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k)
+
+/-- The definition of the cross ratios of a tree of spheres. -/
+theorem crossRatios_def (q : Fin 4 ↪ L) : C.crossRatios q =
+    OnePoint.crossRatioExtend fun k ↦ C.pointToward (C.exists_injOn_pointToward q).choose (q k) :=
+  (rfl)
+
+variable {C}
+
+/-- **The cross ratio does not depend on the component.** If the projections of the marks of a
+quadruple `q` onto `v` are injective away from one position, and so are those onto `w`, the
+extended cross ratios of the two quadruples of projections agree. -/
+theorem crossRatioExtend_pointToward_eq {q : Fin 4 ↪ L} {v w : C.V} {k l : Fin 4}
+    (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ)
+    (hw : InjOn (fun m ↦ C.pointToward w (q m)) {l}ᶜ) :
+    OnePoint.crossRatioExtend (fun m ↦ C.pointToward v (q m)) =
+      OnePoint.crossRatioExtend (fun m ↦ C.pointToward w (q m)) := by
+  obtain rfl | hvw := eq_or_ne v w
+  · rfl
+  -- The branches out of `v` towards `w` and out of `w` towards `v`.
+  have hpath := C.isTree.nonempty_path
+  obtain ⟨e, he, hes⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left (hpath v w)) hvw
+  obtain ⟨f, hf, hfs⟩ := SerreGraph.exists_crosses_of_isBetween
+    (SerreGraph.isBetween_left (hpath w v)) hvw.symm
+  refine OnePoint.crossRatioExtend_eq_of_forall_or (a := (flagPoint C.data e).2)
+    (b := (flagPoint C.data f).2) (fun m ↦ ?_) hv hw
+  -- Every mark lies beyond `e` seen from `v`, or beyond `f` seen from `w`.
+  set c := (C.marking.point (q m)).1
+  refine (C.isTree.isAcyclic.crosses_or_crosses he (hpath v c)).imp
+    (pointToward_eq_flagPoint hes) fun hce ↦ ?_
+  refine pointToward_eq_flagPoint hfs <|
+    (C.isTree.isAcyclic.crosses_or_crosses hf (hpath w c)).resolve_right fun hcf ↦ ?_
+  -- Otherwise `w` lies between the mark and `v`, so the path from the mark to `v` crosses `e`,
+  -- which leaves from `v`.
+  have hcv := (hfs ▸ hcf.isBetween_src).crosses_of_crosses_left hce
+  exact SerreGraph.not_crosses_self _ e (hes ▸ hcv.crosses_src)
+
+/-- **The cross ratios of a tree of spheres on any component.** On a component `v` onto which the
+projections of the marks of `q` are injective away from one position, `C.crossRatios q` is the
+extended cross ratio of these projections. -/
+theorem crossRatios_eq_crossRatioExtend {q : Fin 4 ↪ L} {v : C.V} {k : Fin 4}
+    (hv : InjOn (fun m ↦ C.pointToward v (q m)) {k}ᶜ) :
+    C.crossRatios q = OnePoint.crossRatioExtend fun m ↦ C.pointToward v (q m) := by
+  have h := (C.exists_injOn_pointToward q).choose_spec
+  have hc : ({3}ᶜ : Set (Fin 4)) = {0, 1, 2} := by
+    ext m
+    fin_cases m <;> simp
+  rw [crossRatios_def]
+  exact crossRatioExtend_pointToward_eq (h.mono hc.subset) hv
+
+/-- On a component `v` onto which the projections of the marks of `q 0`, `q 1`, `q 2` are
+pairwise distinct, `C.crossRatios q` is the cross ratio of the four projections. -/
+theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
+    (h01 : C.pointToward v (q 0) ≠ C.pointToward v (q 1))
+    (h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2))
+    (h12 : C.pointToward v (q 1) ≠ C.pointToward v (q 2)) :
+    C.crossRatios q = OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
+      (C.pointToward v (q 2)) (C.pointToward v (q 3)) := by
+  have hv : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ := by
+    intro m hm n hn hmn
+    simp only [mem_compl_iff, mem_singleton_iff] at hm hn
+    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+  rw [crossRatios_eq_crossRatioExtend hv, OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+
+/-- The projection of a mark onto the component of the curve of a configuration is its point. -/
+@[simp]
+theorem pointToward_ofConfig (p : L ↪ OnePoint ℂ) (v : (ofConfig p).V) (i : L) :
+    (ofConfig p).pointToward v i = p i :=
+  pointToward_of_fst_eq (Subsingleton.elim _ _)
+
+/-- **The cross ratios of the curve of a configuration** are the cross ratios of the
+configuration. -/
+@[simp]
+theorem crossRatios_ofConfig (p : L ↪ OnePoint ℂ) :
+    (ofConfig p).crossRatios = StableCurve.crossRatios p := by
+  ext q
+  rw [crossRatios_eq_crossRatio (v := default) (by simp) (by simp) (by simp),
+    StableCurve.crossRatios_apply]
+  simp
+
+end CrossRatios
 
 end TreeCurve
 
