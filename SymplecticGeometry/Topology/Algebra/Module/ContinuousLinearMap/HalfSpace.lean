@@ -12,7 +12,7 @@ import Mathlib.Topology.Algebra.Ring.Real
 import Mathlib.Topology.Order.DenselyOrdered
 
 /-!
-# Closure, interior and frontier of the half-space cut out by a functional
+# Half-spaces cut out by a continuous linear functional
 
 For a nonzero continuous linear functional `f` on a real topological vector space `E`, the set
 `{x | 0 < f x}` has closure `{x | 0 ≤ f x}`, and `{x | 0 ≤ f x}` has interior `{x | 0 < f x}` and
@@ -22,6 +22,10 @@ Each is the corresponding fact for `Ioi 0` or `Ici 0` in `ℝ`, pulled back alon
 continuous linear functional is an open map (`ContinuousLinearMap.isOpenMap_of_ne_zero`), and the
 preimage of a closure, an interior or a frontier under a continuous open map is the closure, the
 interior or the frontier of the preimage.
+
+The closed half-space `{x | 0 ≤ f x}` is closed for every continuous `f`, zero or not. So on a
+proper space it is itself a proper space (`ProperSpace.of_isClosed`), and its closed balls are
+compact.
 
 ## Main results
 
@@ -37,6 +41,8 @@ public section
 open Set
 
 namespace ContinuousLinearMap
+
+section Nonzero
 
 variable {E : Type*} [AddCommGroup E] [TopologicalSpace E] [ContinuousAdd E] [Module ℝ E]
   [ContinuousSMul ℝ E] (f : StrongDual ℝ E) (hf : f ≠ 0)
@@ -63,9 +69,7 @@ theorem frontier_setOfPred_nonneg : frontier {x : E | 0 ≤ f x} = {x : E | f x 
     ← (f.isOpenMap_of_ne_zero hf).preimage_frontier_eq_frontier_preimage f.continuous]
   exact congrArg _ frontier_Ici
 
-end ContinuousLinearMap
-
-namespace ContinuousLinearMap
+end Nonzero
 
 /-- The closed half-space `{x | 0 ≤ f x}` of a continuous linear functional `f` on a proper real
 vector space with a pseudometric is proper, as a closed subset: its closed balls are compact. -/
