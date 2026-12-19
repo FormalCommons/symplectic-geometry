@@ -52,16 +52,31 @@ structure Pair (_φ : A →+ G) (P : Type*) where
 
 variable (φ : A →+ G) {P : Type*}
 
-instance [AddAction A P] : AddAction A (Pair φ P) where
-  vadd a x := ⟨a +ᵥ x.fst, x.snd - φ a⟩
-  zero_vadd x := Pair.ext (zero_vadd A x.fst) (by change x.snd - φ 0 = x.snd; simp)
-  add_vadd a b x := Pair.ext (add_vadd a b x.fst) (by
-    change x.snd - φ (a + b) = x.snd - φ b - φ a
-    rw [map_add]; abel)
+namespace Pair
 
-theorem pair_vadd_def [AddAction A P] (a : A) (x : Pair φ P) :
-    a +ᵥ x = ⟨a +ᵥ x.fst, x.snd - φ a⟩ :=
+variable [VAdd A P]
+
+instance : VAdd A (Pair φ P) where
+  vadd a x := ⟨a +ᵥ x.fst, x.snd - φ a⟩
+
+theorem vadd_def (a : A) (x : Pair φ P) : a +ᵥ x = ⟨a +ᵥ x.fst, x.snd - φ a⟩ :=
   (rfl)
+
+@[simp]
+theorem fst_vadd (a : A) (x : Pair φ P) : (a +ᵥ x).fst = a +ᵥ x.fst :=
+  (rfl)
+
+@[simp]
+theorem snd_vadd (a : A) (x : Pair φ P) : (a +ᵥ x).snd = x.snd - φ a :=
+  (rfl)
+
+end Pair
+
+instance [AddAction A P] : AddAction A (Pair φ P) where
+  zero_vadd x := Pair.ext (by rw [Pair.fst_vadd, zero_vadd]) (by rw [Pair.snd_vadd, map_zero,
+    sub_zero])
+  add_vadd a b x := Pair.ext (by rw [Pair.fst_vadd, Pair.fst_vadd, Pair.fst_vadd, add_vadd]) (by
+    rw [Pair.snd_vadd, Pair.snd_vadd, Pair.snd_vadd, map_add]; abel)
 
 end InducedAddTorsor
 
@@ -97,14 +112,14 @@ theorem mk_vadd_left (a : A) (p : P) (g : G) : mk φ (a +ᵥ p) g = mk φ p (g +
 theorem mk_eq_mk_iff {p p' : P} {g g' : G} :
     mk φ p g = mk φ p' g' ↔ ∃ a : A, a +ᵥ p' = p ∧ g' - φ a = g :=
   Quotient.eq''.trans (by
-    simp [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, pair_vadd_def, Pair.ext_iff])
+    simp [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, Pair.vadd_def, Pair.ext_iff])
 
 instance : VAdd G (InducedAddTorsor φ P) where
   vadd h := Quotient.map' (fun x : Pair φ P ↦ (⟨x.fst, x.snd + h⟩ : Pair φ P))
     fun x y hxy ↦ by
       obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hxy)
       refine AddAction.orbitRel_apply.2 (AddAction.mem_orbit_iff.2 ⟨a, ?_⟩)
-      simp only [pair_vadd_def, Pair.mk.injEq, true_and]
+      simp only [Pair.vadd_def, Pair.mk.injEq, true_and]
       abel
 
 /-- The action of `G` on the induced torsor adds to the second component. -/
@@ -136,8 +151,7 @@ def lift (ψ : G →+ G') (f : P → Q) (hf : ∀ a p, f (a +ᵥ p) = ψ (φ a) 
     InducedAddTorsor φ P → Q :=
   Quotient.lift (fun x : Pair φ P ↦ ψ x.snd +ᵥ f x.fst) fun x y hxy ↦ by
     obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hxy)
-    change ψ (y.snd - φ a) +ᵥ f (a +ᵥ y.fst) = _
-    rw [hf, vadd_vadd, map_sub, sub_add_cancel]
+    rw [Pair.fst_vadd, Pair.snd_vadd, hf, vadd_vadd, map_sub, sub_add_cancel]
 
 variable (ψ : G →+ G') (f : P → Q) (hf : ∀ a p, f (a +ᵥ p) = ψ (φ a) +ᵥ f p)
 
@@ -163,7 +177,7 @@ instance : VSub G (InducedAddTorsor φ P) where
     fun x₁ y₁ x₂ y₂ hx hy ↦ by
       obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hx)
       obtain ⟨b, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hy)
-      simp only [pair_vadd_def, vadd_vsub_assoc, vsub_vadd_eq_vsub_sub, map_add, map_sub]
+      simp only [Pair.vadd_def, vadd_vsub_assoc, vsub_vadd_eq_vsub_sub, map_add, map_sub]
       abel
 
 /-- The difference of two classes is computed on representatives. -/

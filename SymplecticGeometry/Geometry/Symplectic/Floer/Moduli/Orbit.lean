@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.AddTorsor.Induced
+public import SymplecticGeometry.Algebra.Torsor.Induced
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 
 /-!
@@ -20,7 +21,7 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * **Disc classes.** For a contractible orbit `x`, `SymplecticGeometry.Floer.DiscClass x` is the
   torsor induced from the raw caps `TauCeti.Floer.RawCap (orbitLoop x)`, a torsor under
   `π₂(M, x 0)`, along the Hurewicz map into the spherical classes `TauCeti.sphericalClasses M 1`
-  (`SymplecticGeometry.Floer.hurewiczSphericalHom`): pairs `(D, h)` of a raw cap and a spherical
+  (`SymplecticGeometry.hurewiczSphericalHom`): pairs `(D, h)` of a raw cap and a spherical
   class, modulo `(a +ᵥ D, h - [a]) ∼ (D, h)` for `a ∈ π₂(M, x 0)`. The pair stands for the disc
   class `D - h`: gluing a sphere `a` at the centre of a raw cap subtracts its class, as Tau Ceti's
   `TauCeti.Floer.SphericalCapClass.action_vadd` shows for the action. A spherical class `h` acts
@@ -74,16 +75,6 @@ namespace SymplecticGeometry.Floer
 
 variable {M : Type} [TopologicalSpace M]
 
-/-- The **Hurewicz map into the spherical classes**: the integral Hurewicz homomorphism
-`π₂(M, y) → H₂(M; ℤ)` at `y`, with values in the subgroup `TauCeti.sphericalClasses M 1`. -/
-def hurewiczSphericalHom (y : M) : Additive (π_ 2 M y) →+ sphericalClasses M 1 :=
-  (hurewiczIntHom M y 1).codRestrict _ (hurewiczIntHom_mem_sphericalClasses y)
-
-@[simp]
-theorem coe_hurewiczSphericalHom (y : M) (a : Additive (π_ 2 M y)) :
-    (hurewiczSphericalHom y a : _) = hurewiczIntHom M y 1 a :=
-  (rfl)
-
 /-- The class in the period group of the Hurewicz class of a sphere is the class of the sphere. -/
 @[simp]
 theorem coe_hurewiczSphericalHom_eq_ofHomotopyGroup
@@ -91,9 +82,22 @@ theorem coe_hurewiczSphericalHom_eq_ofHomotopyGroup
       (TopCat.of M) →+ ℝ)
     (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
       (TopCat.of M) →+ ℤ) (y : M) (a : Additive (π_ 2 M y)) :
-    (hurewiczSphericalHom y a : SphericalPeriodGroup area chern) =
+    (hurewiczSphericalHom y 1 a : SphericalPeriodGroup area chern) =
       SphericalPeriodGroup.ofHomotopyGroup area chern y a :=
   PeriodGroup.ext (by simp) (by simp)
+
+/-- Gluing a sphere `a` to a raw cap translates its cap class by the class in the period group of
+the Hurewicz class of `a`. -/
+theorem sphericalCapClass_mk_vadd
+    (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of M) →+ ℝ)
+    (chern : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+      (TopCat.of M) →+ ℤ) [PathConnectedSpace M] {y : M} {γ : Ω M y}
+    (a : Additive (π_ 2 M y)) (D : RawCap γ) :
+    SphericalCapClass.mk area chern (a +ᵥ D) =
+      ((hurewiczSphericalHom y 1 a : sphericalClasses M 1) : SphericalPeriodGroup area chern) +ᵥ
+        SphericalCapClass.mk area chern D := by
+  rw [coe_hurewiczSphericalHom_eq_ofHomotopyGroup, SphericalCapClass.ofHomotopyGroup_vadd_mk]
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H M] {X : ℝ → (x : M) → TangentSpace I x}
@@ -104,7 +108,11 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSp
 `x`. It is a torsor under the spherical classes, which act on the second component
 (`SymplecticGeometry.InducedAddTorsor.instAddTorsor`). -/
 abbrev DiscClass (x : contractiblePeriodicSolutions X 1) : Type :=
-  InducedAddTorsor (hurewiczSphericalHom (x.val 0)) (RawCap (orbitLoop x))
+  -- The group `A` is given as `π_ 2`: the domain of `hurewiczSphericalHom _ 1` is written with
+  -- `Fin (1 + 1)`, which instance search does not identify with the `Fin 2` of the action of
+  -- `π_ 2` on raw caps. The same holds in `mk` and `toOrbitCapClass`.
+  InducedAddTorsor (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom (x.val 0) 1)
+    (RawCap (orbitLoop x))
 
 namespace DiscClass
 
@@ -112,16 +120,17 @@ variable {x : contractiblePeriodicSolutions X 1}
 
 /-- The disc class of a raw cap `D`: the class of the pair `(D, 0)`. -/
 def mk (D : RawCap (orbitLoop x)) : DiscClass x :=
-  InducedAddTorsor.mk (hurewiczSphericalHom (x.val 0)) D 0
+  InducedAddTorsor.mk (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1) D 0
 
 theorem mk_def (D : RawCap (orbitLoop x)) :
-    mk D = InducedAddTorsor.mk (hurewiczSphericalHom (x.val 0)) D 0 :=
+    mk D = InducedAddTorsor.mk (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
+      D 0 :=
   (rfl)
 
 /-- **Gluing a sphere to a raw cap** translates its disc class by the Hurewicz class of the
 sphere. -/
 theorem mk_vadd (a : Additive (π_ 2 M (x.val 0))) (D : RawCap (orbitLoop x)) :
-    mk (a +ᵥ D) = hurewiczSphericalHom (x.val 0) a +ᵥ mk D :=
+    mk (a +ᵥ D) = hurewiczSphericalHom (x.val 0) 1 a +ᵥ mk D :=
   InducedAddTorsor.mk_vadd _ a D 0
 
 /-- **Every disc class is the translate of the class of a raw cap** by a spherical class. -/
@@ -139,30 +148,23 @@ variable (area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat
 
 variable [PathConnectedSpace M]
 
-/-- Gluing a sphere `a` to a raw cap translates its cap class by the class of the Hurewicz class
-of `a` in the period group. -/
-theorem sphericalCapClass_mk_vadd (a : Additive (π_ 2 M (x.val 0))) (D : RawCap (orbitLoop x)) :
-    SphericalCapClass.mk area chern (a +ᵥ D) =
-      (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
-        (hurewiczSphericalHom (x.val 0) a) +ᵥ SphericalCapClass.mk area chern D := by
-  rw [QuotientAddGroup.mk'_apply, coe_hurewiczSphericalHom_eq_ofHomotopyGroup,
-    SphericalCapClass.ofHomotopyGroup_vadd_mk]
-
 /-- The **comparison with Tau Ceti's cap classes**, on a path-connected `M`: the disc class
 `D - h` of the pair `(D, h)` goes to the translate of the cap class of `D` by minus the class of
 `h` in the period group `TauCeti.Floer.SphericalPeriodGroup area chern`, for the recapping of
 `TauCeti.Floer.OrbitCapClass`. -/
 def toOrbitCapClass (q : DiscClass x) : OrbitCapClass area chern x :=
   OrbitCapClass.toSphericalCapClass.symm
-    (InducedAddTorsor.lift (hurewiczSphericalHom (x.val 0))
+    (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
       (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
-      (SphericalCapClass.mk area chern) (sphericalCapClass_mk_vadd area chern) q)
+      (SphericalCapClass.mk area chern)
+      (fun a D ↦ by rw [QuotientAddGroup.mk'_apply, sphericalCapClass_mk_vadd]) q)
 
 theorem toOrbitCapClass_def (q : DiscClass x) :
     toOrbitCapClass area chern q = OrbitCapClass.toSphericalCapClass.symm
-      (InducedAddTorsor.lift (hurewiczSphericalHom (x.val 0))
+      (InducedAddTorsor.lift (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1)
         (QuotientAddGroup.mk' _ : sphericalClasses M 1 →+ SphericalPeriodGroup area chern)
-        (SphericalCapClass.mk area chern) (sphericalCapClass_mk_vadd area chern) q) :=
+        (SphericalCapClass.mk area chern)
+        (fun a D ↦ by rw [QuotientAddGroup.mk'_apply, sphericalCapClass_mk_vadd]) q) :=
   (rfl)
 
 /-- The comparison sends the disc class of a raw cap to its cap class. -/
@@ -170,7 +172,8 @@ theorem toOrbitCapClass_def (q : DiscClass x) :
 theorem toOrbitCapClass_mk (D : RawCap (orbitLoop x)) :
     toOrbitCapClass area chern (mk D) =
       OrbitCapClass.toSphericalCapClass.symm (SphericalCapClass.mk area chern D) := by
-  rw [toOrbitCapClass_def, mk_def, InducedAddTorsor.lift_mk, map_zero, zero_vadd]
+  rw [toOrbitCapClass_def, mk_def]
+  exact congrArg _ ((InducedAddTorsor.lift_mk _ _ _ _ D 0).trans (by rw [map_zero, zero_vadd]))
 
 /-- **The comparison turns the plan's recapping into Tau Ceti's**: translating a disc class by a
 spherical class `h` translates its image by minus the class of `h` in the period group, for the
@@ -180,8 +183,8 @@ theorem toOrbitCapClass_vadd (h : sphericalClasses M 1) (q : DiscClass x) :
       (-(h : SphericalPeriodGroup area chern)) +ᵥ toOrbitCapClass area chern q := by
   apply OrbitCapClass.toSphericalCapClass.injective
   rw [OrbitCapClass.toSphericalCapClass_vadd, neg_neg, toOrbitCapClass_def, toOrbitCapClass_def,
-    Equiv.apply_symm_apply, Equiv.apply_symm_apply, InducedAddTorsor.lift_vadd,
-    QuotientAddGroup.mk'_apply]
+    Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact (InducedAddTorsor.lift_vadd _ _ _ _ h q).trans (by rw [QuotientAddGroup.mk'_apply])
 
 end toOrbitCapClass
 
