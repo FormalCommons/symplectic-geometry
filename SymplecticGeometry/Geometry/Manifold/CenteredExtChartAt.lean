@@ -30,6 +30,8 @@ source (`contMDiffOn_centeredExtChartAt`, a case of Tau Ceti's
 `OpenPartialHomeomorph.contMDiffOn_extendTrans`) and so at each of its points
 (`contMDiffAt_centeredExtChartAt'`, a case of Tau Ceti's
 `OpenPartialHomeomorph.contMDiffAt_extendTrans`, and `mdifferentiableAt_centeredExtChartAt`),
+on a manifold modelled on `E` itself it is a chart of the maximal atlas
+(`centeredExtChartAt_mem_maximalAtlas`),
 its derivative is
 that of the extended chart (`mvfderiv_centeredExtChartAt`, from `TauCeti.mvfderiv_sub_const`), the
 chart balls `chartBall I x r` are the points of its source that it sends into the ball of radius
@@ -145,6 +147,18 @@ theorem contMDiffOn_centeredExtChartAt {n : WithTop ℕ∞} [IsManifold I n M] :
   rw [centeredExtChartAt_def]
   exact (chartAt H x).contMDiffOn_extendTrans (IsManifold.chart_mem_maximalAtlas x)
     (contDiff_id.sub contDiff_const).contDiffOn
+
+/-- On a `C^n` manifold modelled on the vector space `E` itself, the centred chart at a point is a
+chart of the maximal `C^n` atlas. -/
+theorem centeredExtChartAt_mem_maximalAtlas {M' : Type*} [TopologicalSpace M'] [ChartedSpace E M']
+    {n : WithTop ℕ∞} [IsManifold 𝓘(𝕜, E) n M'] (y : M') :
+    centeredExtChartAt 𝓘(𝕜, E) y ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) n M' := by
+  refine (IsManifold.mem_maximalAtlas_iff_contMDiffOn _).2
+    ⟨contMDiffOn_centeredExtChartAt _ y, ?_⟩
+  rw [centeredExtChartAt_def]
+  exact (chartAt E y).contMDiffOn_extendTrans_symm (IsManifold.chart_mem_maximalAtlas y)
+    ((contDiff_id.add (contDiff_const (c := extChartAt 𝓘(𝕜, E) y y))).contDiffOn.congr
+      fun v _ ↦ by simp)
 
 variable {I x} in
 /-- The centred chart at `x` is `C^n` at each point of its source, on a `C^n` manifold: a case
