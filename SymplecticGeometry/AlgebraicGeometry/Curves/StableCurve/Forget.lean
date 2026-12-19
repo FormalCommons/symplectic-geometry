@@ -109,11 +109,16 @@ since some component is never contracted (`TreeCurve.exists_not_isContractedBy`)
 
 A stable tree of spheres has neither a tail with at most one mark nor an unmarked bridge
 (`TreeCurve.IsStable.not_isContractibleTail`, `TreeCurve.IsStable.not_isUnmarkedBridge`), since
-contracting either would be a stabilization step of its dual graph. So the stabilization takes no
-step on it and returns the tree with the identity map (`TreeCurve.stabilizeAux_of_isStable`,
-`TreeCurve.stabilize_of_isStable`). When `C` is stable and `e` is surjective, `C.reindex e` is
-stable too, so `C.forget e` is `C.reindex e` (`TreeCurve.forget_eq_reindex_of_surjective`) and
-no component of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
+contracting either would be a stabilization step of its dual graph. Conversely, an unstable tree
+with at least three labels has one or the other (`TreeCurve.exists_tail_or_bridge_of_not_isStable`),
+so this characterizes stability when there are at least three labels
+(`TreeCurve.isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge`).
+
+So the stabilization takes no step on a stable tree and returns it with the identity map
+(`TreeCurve.stabilizeAux_of_isStable`, `TreeCurve.stabilize_of_isStable`). When `C` is stable and
+`e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reindex e`
+(`TreeCurve.forget_eq_reindex_of_surjective`) and no component of `C` is contracted
+(`TreeCurve.not_isContractedBy_of_surjective`).
 
 ## Main definitions
 
@@ -155,6 +160,9 @@ no component of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`)
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
   tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
   mark.
+* `TreeCurve.isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge` (in
+  `SymplecticGeometry.StableCurve`): a tree of spheres with at least three labels is stable
+  exactly when it has neither a tail with at most one mark nor a bridge with no mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_stabilize`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_stabilize`: the stabilization is stable
   when there are at least three labels, and keeps the cross ratios; its contraction map is
@@ -564,6 +572,16 @@ theorem IsStable.not_isUnmarkedBridge [Fintype L] (hC : C.IsStable) (v : C.V) :
     ¬ C.marking.IsUnmarkedBridge v := fun h ↦
   ((isStable_def C).1 hC).not_stabilizationStep
     (stabilizationStep_dualGraph_contractBridge (fun _ ↦ 0) C.marking h rfl)
+
+/-- **Stability by tails and bridges.** A tree of spheres with at least three labels is stable if
+and only if no component is a tail carrying at most one mark or a bridge carrying no mark. -/
+theorem isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge [Fintype L]
+    (hL : 3 ≤ Fintype.card L) :
+    C.IsStable ↔ ∀ v, ¬ C.marking.IsContractibleTail v ∧ ¬ C.marking.IsUnmarkedBridge v := by
+  refine ⟨fun hC v ↦ ⟨hC.not_isContractibleTail v, hC.not_isUnmarkedBridge v⟩, fun h ↦ ?_⟩
+  by_contra hC
+  obtain ⟨v, hv | hv⟩ := C.exists_tail_or_bridge_of_not_isStable hL hC
+  exacts [(h v).1 hv, (h v).2 hv]
 
 end TailBridge
 
