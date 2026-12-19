@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 
 /-!
-# Disc classes and capped orbits with the action of spherical classes
+# Disc classes and capped orbits, and the action functional
 
 The generators of the Floer complex of a closed symplectic manifold `M` are the contractible
 one-periodic orbits `x` of the Hamiltonian vector field, each with a class of discs bounding it,
@@ -36,6 +36,13 @@ Chern number, a quotient of these classes; this file builds the classes with the
   contractible one-periodic orbit of `X_{H_t} = ω.hamiltonianVectorField (-H_t)`
   (so that `ι(X_{H_t}) ω = -dH_t` for a nondegenerate `ω`), and a disc class of it. The spherical
   classes act on the second component, freely.
+* **The action.** `SymplecticGeometry.Floer.DiscCappedOrbit.action` sends `⟨x, ⟦(D, h)⟧⟩` to
+  minus Tau Ceti's action `TauCeti.Floer.RawCap.action` of `D` for the Hamiltonian `-H`, plus
+  the area of `h`. Tau Ceti's recapping law `TauCeti.Floer.RawCap.action_vadd`, which needs no
+  connectedness, makes this well defined, and the area term gives the recapping law
+  `a(h +ᵥ p) = a(p) + area(h)`. On the class of a smooth cap the action is
+  `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ` for the closed two-form `σ`, minus Tau Ceti's capped action for
+  `-H`.
 
 ## Main definitions
 
@@ -45,6 +52,7 @@ Chern number, a quotient of these classes; this file builds the classes with the
 * `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass`: the map to Tau Ceti's cap classes.
 * `SymplecticGeometry.Floer.DiscCappedOrbit`: the capped orbits with the action of the spherical
   classes.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.action`: the action of a capped orbit.
 
 ## Main results
 
@@ -58,12 +66,16 @@ Chern number, a quotient of these classes; this file builds the classes with the
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.vadd_eq_self_iff`: the action of the spherical classes
   on capped orbits is free.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.action_vadd`: translating a capped orbit by `h` raises
+  its action by the area of `h`.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`: the action on the class of a smooth
+  cap.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.1 (the abelian cover of the space of contractible
-  loops and the capped orbits `𝒫_H`)
+  loops, the capped orbits `𝒫_H` and their action)
 -/
 
 public section
@@ -221,6 +233,73 @@ theorem vadd_eq_self_iff {h : sphericalClasses M 1} {p : DiscCappedOrbit ω H} :
   obtain ⟨x, q⟩ := p
   rw [Sigma.vadd_mk, Sigma.mk.inj_iff, heq_iff_eq, ← vadd_right_cancel_iff q, zero_vadd]
   exact and_iff_right rfl
+
+section action
+
+variable [FiniteDimensional ℝ E] [I.Boundaryless] [CompactSpace M] [T2Space M]
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+    (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H p.1) p.2⟩ : TangentBundle I M)))
+  {σ : RoughForm I M ℝ 2} (hσ : IsSmoothForm I 1 σ) (hdσ : mextDeriv σ = 0)
+  {area : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj (ModuleCat.of ℤ ℤ)).obj
+    (TopCat.of M) →+ ℝ}
+  (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
+
+/-- The **action of a capped orbit** `⟨x, ⟦(D, h)⟧⟩`, for a closed `C¹` two-form `σ` whose
+integral over spheres is `area` of their Hurewicz classes (`harea`): minus Tau Ceti's action
+`TauCeti.Floer.RawCap.action` of the raw cap `D` for the Hamiltonian `-H`, plus the area of the
+spherical class `h`. On the class of a smooth based cap it is `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ` for
+the disc `x̄` that the cap sweeps from its centre to `x`
+(`SymplecticGeometry.Floer.DiscCappedOrbit.action_mk_disc`).
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the action of
+the capped orbits. -/
+def action (p : DiscCappedOrbit ω H) : ℝ :=
+  InducedAddTorsor.lift (A := Additive (π_ 2 M (p.1.val 0))) (hurewiczSphericalHom _ 1)
+    (area.comp (sphericalClasses M 1).subtype)
+    (fun D ↦ -RawCap.action σ (-H) (exists_isSmoothBasedCap_orbitLoop hX p.1) D)
+    (fun a D ↦ by
+      rw [RawCap.action_vadd hσ hdσ, AddMonoidHom.comp_apply, AddSubgroup.subtype_apply,
+        coe_hurewiczSphericalHom, harea, vadd_eq_add]
+      ring)
+    p.2
+
+/-- The action of the capped orbit of a pair `(D, h)` of a raw cap and a spherical class: minus
+the action of `D` for `-H`, plus the area of `h`. -/
+@[simp]
+theorem action_mk (x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1)
+    (D : RawCap (orbitLoop x)) (h : sphericalClasses M 1) :
+    action hX hσ hdσ harea
+        ⟨x, InducedAddTorsor.mk (A := Additive (π_ 2 M (x.val 0))) (hurewiczSphericalHom _ 1) D h⟩ =
+      -RawCap.action σ (-H) (exists_isSmoothBasedCap_orbitLoop hX x) D + area h := by
+  rw [action, InducedAddTorsor.lift_mk, vadd_eq_add, AddMonoidHom.comp_apply,
+    AddSubgroup.subtype_apply, add_comm]
+
+/-- **The recapping law.** Translating a capped orbit by a spherical class `h`, that is replacing
+its disc class `x̄` by `x̄ - h`, raises its action by the area of `h`. -/
+@[simp]
+theorem action_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
+    action hX hσ hdσ harea (h +ᵥ p) = action hX hσ hdσ harea p + area h := by
+  obtain ⟨x, q⟩ := p
+  induction q using InducedAddTorsor.induction_on with
+  | h D g =>
+    rw [Sigma.vadd_mk, InducedAddTorsor.vadd_mk, action_mk, action_mk, AddSubgroup.coe_add,
+      map_add, add_assoc]
+
+/-- **The action of a smooth cap.** On the disc class of a smooth based cap `u` of the orbit `x`,
+the action is `∫₀¹ H_t(x(t)) dt - ∫ x̄^* σ`, for the disc `x̄ = u ∘ (1 - s, t)` swept by `u` from
+its centre to `x`. -/
+theorem action_mk_disc
+    {x : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1}
+    {u : ℝ × ℝ → M} (hu : IsSmoothBasedCap I (orbitLoop x) u) :
+    action hX hσ hdσ harea ⟨x, DiscClass.mk hu.homotopyClass⟩ =
+      (∫ t in 0..1, H t (u (0, t))) -
+        rectangleIntegral σ (u ∘ Prod.map (fun s ↦ 1 - s) id) (0, 0) (1, 1) := by
+  rw [DiscClass.mk_def, action_mk, ZeroMemClass.coe_zero, map_zero, add_zero,
+    RawCap.action_homotopyClass hσ hdσ (-H) hu, cappedLoopAction_def]
+  simp only [Pi.neg_apply, intervalIntegral.integral_neg]
+  ring
+
+end action
 
 end DiscCappedOrbit
 
