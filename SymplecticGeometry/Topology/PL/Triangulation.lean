@@ -177,7 +177,7 @@ theorem orderedProdLexRealizationHomeomorph_snd_val (hprod : (K.orderedProd L).f
 
 /-! #### The symmetry and the associator -/
 
-variable {γ : Type*} [LinearOrder γ] {R : AbstractSimplicialComplex γ}
+variable {K L} {γ : Type*} [LinearOrder γ] {R : AbstractSimplicialComplex γ}
 
 /-- Swapping the coordinates carries the faces of `K.orderedProd L` to faces of
 `L.orderedProd K`. -/
@@ -666,6 +666,16 @@ theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulat
     simp only [A, LinearMap.pi_apply, LinearMap.sum_apply, LinearMap.proj_apply]
     simp [Finsupp.single_apply, eq_comm, Finset.sum_filter]
 
+/-- A map that, read through the triangulations, is the realization of a simplicial map is
+piecewise linear. -/
+theorem isPLMap_of_realizationMap {s : OrderedTriangulation M} {t : OrderedTriangulation N}
+    {f : M → N} (φ : PreAbstractSimplicialComplex.SimplicialMap s.K.toPreAbstractSimplicialComplex
+      t.K.toPreAbstractSimplicialComplex)
+    (hf : ∀ y : Realization s.K, f (s.e y) = t.e (φ.realizationMap y)) : s.IsPLMap t f :=
+  isPLMap_of_mapDomain φ fun y => by
+    rw [hf, Homeomorph.symm_apply_apply,
+      PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val]
+
 /-- The product of ordered triangulations of `M` and `N`: the ordered product of the complexes,
 on the lexicographically ordered vertex type `s.ι ×ₗ t.ι`, triangulating `M × N` through Tau
 Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph` and the product of the two
@@ -719,6 +729,58 @@ theorem isPLMap_snd : (s.prod t).IsPLMap t Prod.snd :=
   isPLMap_of_mapDomain _ (symm_prod_e_snd_val s t)
 
 end Product
+
+/-! ### The symmetry and the associator of products -/
+
+section ProductIso
+
+variable {M' N' P' : Type u} [TopologicalSpace M'] [TopologicalSpace N'] [TopologicalSpace P']
+  (s : OrderedTriangulation M') (t : OrderedTriangulation N') (r : OrderedTriangulation P')
+
+/-- The symmetry `M' × N' ≃ₜ N' × M'` as a piecewise-linear homeomorphism of products of ordered
+triangulations. It is realized by the isomorphism of complexes
+`AbstractSimplicialComplex.orderedProdLexComm`, which keeps the order of the vertices of each
+simplex. -/
+def prodComm : PLHomeomorph (s.prod t) (t.prod s) where
+  toHomeomorph := Homeomorph.prodComm M' N'
+  isPLMap := isPLMap_of_realizationMap (orderedProdLexComm s.K t.K) fun y => by
+    have h := orderedProdLexRealizationHomeomorph_realizationMap_comm s.K t.K
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _) y
+    -- Both sides are pairs; `prod_e_apply` holds by definition.
+    exact Prod.ext (congrArg (fun p : Realization t.K × Realization s.K => t.e p.1) h).symm
+      (congrArg (fun p : Realization t.K × Realization s.K => s.e p.2) h).symm
+
+@[simp]
+theorem prodComm_toHomeomorph :
+    (prodComm s t).toHomeomorph = Homeomorph.prodComm M' N' :=
+  (rfl)
+
+/-- The associator `(M' × N') × P' ≃ₜ M' × (N' × P')` as a piecewise-linear homeomorphism of
+products of ordered triangulations. It is realized by the isomorphism of complexes
+`AbstractSimplicialComplex.orderedProdLexAssoc`, which keeps the order of the vertices of each
+simplex. -/
+def prodAssoc : PLHomeomorph ((s.prod t).prod r) (s.prod (t.prod r)) where
+  toHomeomorph := Homeomorph.prodAssoc M' N' P'
+  isPLMap := isPLMap_of_realizationMap (orderedProdLexAssoc s.K t.K r.K) fun y => by
+    have : Finite (s.ι ×ₗ t.ι) := inferInstanceAs (Finite (s.ι × t.ι))
+    have : Finite (t.ι ×ₗ r.ι) := inferInstanceAs (Finite (t.ι × r.ι))
+    have h := orderedProdLexRealizationHomeomorph_realizationMap_assoc s.K t.K r.K
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _)
+      (PreAbstractSimplicialComplex.finite_faces _) (PreAbstractSimplicialComplex.finite_faces _) y
+    -- Both sides are triples; `prod_e_apply` holds by definition.
+    exact Prod.ext (congrArg (fun p : Realization s.K × Realization t.K × Realization r.K =>
+        s.e p.1) h).symm
+      (Prod.ext (congrArg (fun p : Realization s.K × Realization t.K × Realization r.K =>
+        t.e p.2.1) h).symm
+        (congrArg (fun p : Realization s.K × Realization t.K × Realization r.K =>
+          r.e p.2.2) h).symm)
+
+@[simp]
+theorem prodAssoc_toHomeomorph :
+    (prodAssoc s t r).toHomeomorph = Homeomorph.prodAssoc M' N' P' :=
+  (rfl)
+
+end ProductIso
 
 end OrderedTriangulation
 
