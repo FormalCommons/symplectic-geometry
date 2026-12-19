@@ -74,9 +74,9 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimen
   [ChartedSpace H M] [IsManifold I 1 M]
 
 /-- **The differential of a flow map read in a chart is invertible.** Let `v` be a `C¹` vector
-field on a boundaryless manifold modelled on a finite-dimensional space, `(u, x)` a point of the
-domain of its flow `φ = flowOf v`, and `e = extChartAt I z` an extended chart whose source
-contains `φᵤ x`. Then `d(e ∘ φᵤ)ₓ` is invertible. -/
+field on a Hausdorff boundaryless manifold modelled on a finite-dimensional space, `(u, x)` a
+point of the domain of its flow `φ = flowOf v`, and `e = extChartAt I z` an extended chart whose
+source contains `φᵤ x`. Then `d(e ∘ φᵤ)ₓ` is invertible. -/
 theorem isInvertible_mfderiv_extChartAt_comp_flowOf [T2Space M]
     {v : (x : M) → TangentSpace I x} (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)))
     {u : ℝ} {x z : M} (hu : (u, x) ∈ flowDomain v)
