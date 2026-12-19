@@ -1366,6 +1366,30 @@ theorem coe_puncturedHomeomorph_symm_apply (e : D.toTreeCurve.Iso D'.toTreeCurve
     ((puncturedHomeomorph e).symm y : GluedCurve D.data) = e.toIso.gluedCurveHomeomorph.symm y :=
   Homeomorph.subtype_symm_apply_coe _ _ y
 
+variable (D) in
+/-- The homeomorphism of punctured domains induced by the identity is the identity. -/
+@[simp]
+theorem puncturedHomeomorph_refl :
+    puncturedHomeomorph (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) =
+      Homeomorph.refl D.punctured := by
+  ext
+  simp
+
+/-- The homeomorphism of punctured domains induced by the inverse is the inverse. -/
+@[simp]
+theorem puncturedHomeomorph_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) :
+    puncturedHomeomorph e.symm = (puncturedHomeomorph e).symm := by
+  ext
+  simp
+
+/-- The homeomorphism of punctured domains induced by a composite is the composite. -/
+@[simp]
+theorem puncturedHomeomorph_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (e' : D'.toTreeCurve.Iso D''.toTreeCurve) :
+    puncturedHomeomorph (e.trans e') = (puncturedHomeomorph e).trans (puncturedHomeomorph e') := by
+  ext
+  simp
+
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its
 own coordinates plus the coordinates `Complex.cylinderCoord a`, that is `log ‖a‖ / (2π)` added to

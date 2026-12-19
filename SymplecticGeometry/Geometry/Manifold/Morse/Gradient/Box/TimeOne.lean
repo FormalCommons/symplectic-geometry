@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
+import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
@@ -33,7 +34,8 @@ product `Eₛ × Eᵤ` of the range and the kernel of `P`, as the map `F` with
 * its derivative at `0` is the product of the restrictions `S` and `T` of `exp A` to the two
   factors (`SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`);
 * it keeps both axes near `0`
-  (`SymplecticGeometry.eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero`);
+  (`Flow.eventually_forall_comp_comp_symm_mem` and
+  `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`, `SymplecticGeometry.Dynamics.Flow.Chart`);
 * `‖S‖₊ < 1` and `1 < ‖T⁻¹‖₊⁻¹` for the norm of `g_c`, since `exp A` contracts the range of `P`
   and `exp (-A)` its kernel by the factor `Real.exp (-α)`
   (`norm_exp_apply_projection_le_neg_mgradient` and
@@ -154,8 +156,12 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   have hΦd : HasFDerivAt Φ (exp A) (ι.symm 0) := by
     rw [map_zero, ← hqc, ← one_smul ℝ A]
     exact hasFDerivAt_comp_negGradientFlow_comp_symm g hf hcrit hA hcq hqd 1
-  have hax := eventually_comp_negGradientFlow_comp_symm_mem_range_and_eq_zero g hf hcrit hcq hqc
-    hρ hr hPq 1
+  have hax₁ := (negGradientFlow g hf).eventually_forall_comp_comp_symm_mem (A := range P)
+    (negGradientFlow_eq_self g hf hcrit) hcq hqc hρ hr (fun z hz ↦ (hPq z hz).1)
+    isCompact_singleton (K := {1})
+  have hax₂ := (negGradientFlow g hf).eventually_forall_comp_comp_symm_mem_of_nonpos
+    (B := {z | P z = 0}) (negGradientFlow_eq_self g hf hcrit) hcq hqc hρ hr
+    (fun z hz ↦ (hPq z hz).2) isCompact_singleton (K := {1})
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
   have hEᵤ0 : Eᵤ ≠ ⊥ := by
     obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
@@ -171,7 +177,9 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     ((ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _ (hΦd.comp _ ι.symm.hasFDerivAt))
     (ContinuousLinearMap.ext fun v ↦ congr($(hP.eq) v))
     (ContinuousLinearMap.ext fun v ↦ congr($(hAP.exp_left.eq) v))
-    (hι.eventually hax.1) (hι.eventually hax.2) (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
+    (hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl))
+    (hι.eventually (hax₂.mono fun z hz ↦ by simpa only [mem_ofPred_eq] using hz 1 rfl))
+    (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
     (IsManifoldNondegenerateCriticalPoint.norm_exp_apply_projection_le_neg_mgradient g hc hA hP hs)
     (fun v ↦ (congrArg (fun w : TangentSpace 𝓘(ℝ, E) c ↦ ‖w‖) (hLₑ _)).trans_le
       (IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
