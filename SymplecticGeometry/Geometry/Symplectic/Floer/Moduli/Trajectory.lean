@@ -122,6 +122,15 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   `cylinderPoint i (s, t)` and at `spherePoint`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.continuousOn_alongCylinders`: a family of continuous
   curves read along the cylinders is continuous on the punctured domain.
+* `SymplecticGeometry.Floer.TrajectoryDomain.length_eq_of_iso` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.vertexEquiv_cylinders`: isomorphic domains have the
+  same number of cylinders, and an isomorphism `e : D.toTreeCurve.Iso D'.toTreeCurve` sends the
+  `i`-th cylinder of `D` to the `i`-th cylinder of `D'`. It keeps the marks, so its map of the dual
+  trees fixes the components of `x⁻` and `x⁺` and preserves betweenness and distances.
+* `SymplecticGeometry.Floer.TrajectoryDomain.vertexEquiv_attachedCylinder` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.attachedIndex_vertexEquiv`: an isomorphism carries the
+  cylinder to which a component is attached to the cylinder to which its image is attached, with
+  the same index.
 
 ## References
 
@@ -1128,6 +1137,50 @@ theorem continuousOn_alongCylinders [TopologicalSpace X] {c : Fin (D.length + 1)
   exact fun x hx ↦ (D.continuousAt_sigmaAlongCylinders hc hx).continuousWithinAt.congr
     (fun y hy ↦ D.alongCylinders_mk_of_mem_punctured c hy)
     (D.alongCylinders_mk_of_mem_punctured c hx)
+
+/-! ### Isomorphisms carry cylinders to cylinders -/
+
+section Iso
+
+variable {D} {D' : TrajectoryDomain}
+
+/-- **Isomorphic trajectory domains have the same number of cylinders.** -/
+theorem length_eq_of_iso (e : D.toTreeCurve.Iso D'.toTreeCurve) : D.length = D'.length := by
+  rw [length_def, length_def, ← TreeCurve.Iso.vertexEquiv_fst_point e 0,
+    ← TreeCurve.Iso.vertexEquiv_fst_point e 1, NodalGluing.Iso.dist_vertexEquiv]
+
+/-- **An isomorphism of trajectory domains carries cylinders to cylinders, in order**: the `i`-th
+cylinder of `D` to the `i`-th cylinder of `D'`. -/
+@[simp]
+theorem vertexEquiv_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.length + 1)) :
+    e.toIso.vertexEquiv (D.cylinders i) =
+      D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i) := by
+  refine (D'.cylinders_eq_of_isBetween ?_ ?_).symm
+  · simpa only [← TreeCurve.Iso.vertexEquiv_fst_point e, NodalGluing.Iso.isBetween_vertexEquiv_iff]
+      using D.isBetween_cylinders i
+  · simp only [← TreeCurve.Iso.vertexEquiv_fst_point e, NodalGluing.Iso.dist_vertexEquiv,
+      dist_cylinders, Fin.val_cast]
+
+/-- An isomorphism of trajectory domains carries the cylinder to which a component is attached to
+the cylinder to which its image is attached. -/
+@[simp]
+theorem vertexEquiv_attachedCylinder (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
+    e.toIso.vertexEquiv (D.attachedCylinder v) = D'.attachedCylinder (e.toIso.vertexEquiv v) := by
+  have h := (e.toIso.isBetween_vertexEquiv_iff).2 (D.isBetween_attachedCylinder v)
+  have h₀ := (e.toIso.isBetween_vertexEquiv_iff).2 (D.isBetween_fst_marking_attachedCylinder v 0)
+  have h₁ := (e.toIso.isBetween_vertexEquiv_iff).2 (D.isBetween_fst_marking_attachedCylinder v 1)
+  simp only [TreeCurve.Iso.vertexEquiv_fst_point] at h h₀ h₁
+  exact (D'.attachedCylinder_eq_of_isBetween h h₀ h₁).symm
+
+/-- An isomorphism of trajectory domains preserves the index of the cylinder to which a component
+is attached. -/
+theorem attachedIndex_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) (v : D.V) :
+    D'.attachedIndex (e.toIso.vertexEquiv v) =
+      Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) (D.attachedIndex v) := by
+  rw [attachedIndex_eq_iff, ← vertexEquiv_attachedCylinder, ← cylinders_attachedIndex,
+    vertexEquiv_cylinders]
+
+end Iso
 
 /-! ### The domain with one cylinder -/
 
