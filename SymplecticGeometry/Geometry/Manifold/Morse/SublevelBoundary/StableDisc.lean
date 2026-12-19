@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Analysis.InnerProductSpace.PiL2
+public import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
 
 /-!
@@ -25,7 +25,8 @@ read near `q`:
   inverse chart of a closed `(n - m)`-disc
   (`TauCeti.MorseOrientation.BandCellChoice.stableDisc_eq_image`), so it is compact, and on it
   `c ≤ f ≤ c + ε`. In particular it lies in `M_{c+ε} = {f ≤ c + ε}` and misses `M_{c-ε}` and
-  `M_a`;
+  `M_a`. It contains `q`
+  (`TauCeti.MorseOrientation.BandCellChoice.self_mem_stableDisc`);
 * `TauCeti.MorseOrientation.BandCellChoice.stableDiscNeighborhood`: the set `V_q` of the points of
   the chart source in `M_{c+ε}` that the chart sends into the open ball of radius `√(2ε)`. It is
   open in `M_{c+ε}`, contains `S_q`, and meets the zero set of `ν_q` exactly in `S_q`
@@ -93,13 +94,13 @@ theorem negativeCoord_apply (y : M) (j : Fin m) :
 
 /-- `ν_q` vanishes at `y` exactly when the first `m` coordinates of `D.chart q` vanish at `y`. -/
 theorem negativeCoord_eq_zero_iff {y : M} :
-    D.negativeCoord q y = 0 ↔ ∀ j : Fin (finrank ℝ E), j.val < m → D.chart q.val y j = 0 := by
-  refine ⟨fun h j hj ↦ ?_, fun h ↦ ?_⟩
-  · have := congrArg (· ⟨j.val, hj⟩) h
-    simpa [negativeCoord_apply] using this
-  · ext j
-    rw [negativeCoord_apply, PiLp.zero_apply]
-    exact h _ j.isLt
+    D.negativeCoord q y = 0 ↔ ∀ j : Fin (finrank ℝ E), j.val < m → D.chart q.val y j = 0 :=
+  EuclideanSpace.take_eq_zero_iff _
+
+/-- `ν_q` vanishes at the critical point `q`, the centre of the chart. -/
+theorem negativeCoord_self : D.negativeCoord q q = 0 := by
+  rw [negativeCoord_def, Function.comp_apply, coe_chart, MorseChart.normalizedChart_apply_self,
+    EuclideanSpace.take_zero]
 
 /-- `ν_q` is continuous on the source of the chart. -/
 theorem continuousOn_negativeCoord : ContinuousOn (D.negativeCoord q) (D.chart q.val).source :=
@@ -128,49 +129,47 @@ theorem mem_stableDisc_iff {y : M} :
       y ∈ (D.chart q.val).source ∧ D.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε :=
   Iff.rfl
 
-/-- The closed ball of radius `√ε` lies in the target of the chart. -/
-theorem closedBall_sqrt_ε_subset_chart_target :
-    closedBall 0 √D.ε ⊆ (D.chart q.val).target :=
-  (closedBall_subset_closedBall (Real.sqrt_le_sqrt_two_mul D.ε)).trans
-    (D.closedBall_subset_chart_target q.val)
-
 /-- The stable disc is the image, under the inverse of the chart, of the closed disc of radius
-`√ε` in the coordinates of positive weight. -/
+`√ε` in the coordinates of positive weight, those whose first `m` coordinates vanish. -/
 theorem stableDisc_eq_image :
     D.stableDisc q = (D.chart q.val).toPartialEquiv.symm ''
       (closedBall 0 √D.ε ∩
-        {v : EuclideanSpace ℝ (Fin (finrank ℝ E)) |
-          ∀ j : Fin (finrank ℝ E), j.val < m → v j = 0}) := by
+        EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) ⁻¹' {0}) := by
   ext y
   constructor
   · rintro ⟨hy, h0, hr⟩
-    exact ⟨D.chart q.val y, ⟨mem_closedBall_zero_iff.2 hr, (D.negativeCoord_eq_zero_iff q).1 h0⟩,
+    exact ⟨D.chart q.val y,
+      ⟨mem_closedBall_zero_iff.2 hr, mem_preimage.2 (mem_singleton_iff.2 h0)⟩,
       (D.chart q.val).toPartialEquiv.left_inv hy⟩
-  · rintro ⟨v, ⟨hv, hv0⟩, rfl⟩
-    have ht := D.closedBall_sqrt_ε_subset_chart_target q hv
+  · rintro ⟨v, hv, rfl⟩
+    have ht := closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+      (D.closedBall_subset_chart_target q.val) hv
     have hv' : D.chart q.val ((D.chart q.val).toPartialEquiv.symm v) = v :=
       (D.chart q.val).toPartialEquiv.right_inv ht
     refine ⟨(D.chart q.val).toPartialEquiv.map_target ht, ?_, ?_⟩
-    · rw [negativeCoord_eq_zero_iff, hv']
-      exact hv0
+    · rw [negativeCoord_def, Function.comp_apply, hv']
+      exact mem_singleton_iff.1 (mem_preimage.1 hv.2)
     · rw [hv']
-      exact mem_closedBall_zero_iff.1 hv
+      exact mem_closedBall_zero_iff.1 hv.1
 
 /-- The stable disc is compact. -/
 theorem isCompact_stableDisc : IsCompact (D.stableDisc q) := by
   rw [stableDisc_eq_image]
-  have hclosed : IsClosed {v : EuclideanSpace ℝ (Fin (finrank ℝ E)) |
-      ∀ j : Fin (finrank ℝ E), j.val < m → v j = 0} := by
-    simp only [ofPred_forall]
-    exact isClosed_iInter fun j ↦ isClosed_iInter fun _ ↦
-      isClosed_eq (PiLp.continuous_apply 2 _ j) continuous_const
-  exact ((isCompact_closedBall _ _).inter_right hclosed).image_of_continuousOn
+  exact ((isCompact_closedBall _ _).inter_right
+    (isClosed_singleton.preimage (EuclideanSpace.continuous_take _))).image_of_continuousOn
     ((D.chart q.val).toOpenPartialHomeomorph.continuousOn_symm.mono
-      (inter_subset_left.trans (D.closedBall_sqrt_ε_subset_chart_target q)))
+      (closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
+        (D.closedBall_subset_chart_target q.val)))
 
 /-- The stable disc is closed, `M` being Hausdorff. -/
 theorem isClosed_stableDisc [T2Space M] : IsClosed (D.stableDisc q) :=
   (D.isCompact_stableDisc q).isClosed
+
+/-- The critical point `q` lies on its stable disc. -/
+theorem self_mem_stableDisc : (q : M) ∈ D.stableDisc q := by
+  refine ⟨D.mem_chart_source q.val, D.negativeCoord_self q, ?_⟩
+  rw [coe_chart, MorseChart.normalizedChart_apply_self, norm_zero]
+  exact Real.sqrt_nonneg _
 
 /-- On the stable disc, `f ≥ c`. -/
 theorem le_apply_of_mem_stableDisc {y : M} (hy : y ∈ D.stableDisc q) : c ≤ f y := by
@@ -253,21 +252,14 @@ theorem stableDiscNeighborhood_eq_stableDisc_of_eq_zero (hm : m = 0) :
 /-- For a critical point of index `dim M`, the stable disc is the point itself. -/
 theorem stableDisc_eq_singleton_of_eq_finrank (hm : m = finrank ℝ E) :
     D.stableDisc q = {(q.val : M)} := by
-  have hq : D.chart q.val (q : M) = 0 := by
-    rw [coe_chart]
-    exact MorseChart.normalizedChart_apply_self _
-  refine Subset.antisymm (fun y hy ↦ ?_) (singleton_subset_iff.2 ⟨D.mem_chart_source q.val, ?_, ?_⟩)
-  · have hy0 : D.chart q.val y = 0 := by
-      ext j
-      exact (D.negativeCoord_eq_zero_iff q).1 hy.2.1 j (hm ▸ j.isLt)
-    have hs := hy.1
-    rw [chart_source] at hs
-    rw [coe_chart] at hy0
-    exact ((𝔬.chart q.val).normalizedChart_eq_zero_iff hs.1).1 hy0
-  · rw [negativeCoord_eq_zero_iff, hq]
-    exact fun _ _ ↦ rfl
-  · rw [hq, norm_zero]
-    exact Real.sqrt_nonneg _
+  refine Subset.antisymm (fun y hy ↦ ?_) (singleton_subset_iff.2 (D.self_mem_stableDisc q))
+  have hy0 : D.chart q.val y = 0 := by
+    ext j
+    exact (D.negativeCoord_eq_zero_iff q).1 hy.2.1 j (hm ▸ j.isLt)
+  have hs := hy.1
+  rw [chart_source] at hs
+  rw [coe_chart] at hy0
+  exact ((𝔬.chart q.val).normalizedChart_eq_zero_iff hs.1).1 hy0
 
 end MorseOrientation.BandCellChoice
 
