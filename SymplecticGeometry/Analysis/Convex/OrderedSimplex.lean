@@ -179,6 +179,16 @@ theorem simplexVertex_mem (n : ℕ) (i : Fin (n + 1)) :
   · have : (k : ℕ) ≤ l := hkl
     split_ifs <;> first | omega | norm_num
 
+/-- The vertex `0` of the simplex is the origin. -/
+theorem simplexVertex_zero (n : ℕ) : simplexVertex n 0 = 0 := by
+  ext k
+  simp [simplexVertex_apply, k.isLt]
+
+/-- The vertex `n` of the simplex is the point with all coordinates `1`. -/
+theorem simplexVertex_last (n : ℕ) : simplexVertex n (Fin.last n) = 1 := by
+  ext k
+  simp [simplexVertex_apply]
+
 theorem simplexVertex_injective (n : ℕ) : Function.Injective (simplexVertex n) := by
   intro i j h
   by_contra hij
