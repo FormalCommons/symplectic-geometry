@@ -36,6 +36,9 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.le_iff` (reverse direction: `Stratum.le_of_vertices_subset_of_cuts_subset`): the order
   is refinement, `s ≤ s'` exactly when `s'` keeps the vertices of `s` and its cut pairs are cut
   pairs of `s`.
+* `Stratum.merge_merge_le`, `Stratum.addVertex_addVertex_le`, `Stratum.addVertex_merge_le`: a
+  stratum above two one-step strata of `s` is above the stratum that `Stratum.merge_merge`,
+  `Stratum.addVertex_comm` or `Stratum.addVertex_merge` obtains from `s` by doing both steps.
 * `Stratum.Chain s s'`: a chain of merges and added vertices from `s` to `s'`, as data, so that
   maps can be defined along it, with its concatenation `Stratum.Chain.append`; the only chain
   from `s` to itself is `Stratum.Chain.nil s` (`Stratum.Chain.eq_nil`);
@@ -254,6 +257,29 @@ theorem le_iff : s ≤ s' ↔ s.vertices ⊆ s'.vertices ∧ s'.cuts ⊆ s.cuts 
   ⟨fun h ↦ ⟨vertices_subset_of_le h, cuts_subset_of_le h⟩,
     fun h ↦ le_of_vertices_subset_of_cuts_subset h.1 h.2⟩
 
+/-! ### Upper bounds of two steps -/
+
+/-- For `0 < i < i' < s.m`, a stratum above both `s.merge i` and `s.merge i'` is above the
+stratum `(s.merge i).merge (i' - 1)` that `Stratum.merge_merge` obtains by the two merges. -/
+lemma merge_merge_le (s : Stratum t) {s' : Stratum t} {i i' : ℕ} (h₀ : 0 < i) (hii' : i < i')
+    (h₁ : i' < s.m) (h : s.merge i h₀ (hii'.trans h₁) ≤ s')
+    (h' : s.merge i' (by omega) h₁ ≤ s') :
+    (s.merge i h₀ (hii'.trans h₁)).merge (i' - 1) (by omega) (by simp; omega) ≤ s' := by
+  rw [le_iff, vertices_merge, cuts_merge_eq_diff] at h h'
+  rw [le_iff, vertices_merge, vertices_merge, cuts_merge_eq_diff, cuts_merge_eq_diff, cut_merge]
+  refine ⟨h.1, Set.subset_sdiff_singleton h.2 fun hc ↦ (h'.2 hc).2 (congrArg s.cut ?_)⟩
+  exact Fin.ext ((Fin.val_omitOrderEmb_of_le _ (by simp; omega)).trans (by simp; omega))
+
+/-- A stratum above both `s.addVertex hv` and `s.addVertex hw` is above the stratum
+`(s.addVertex hv).addVertex hw'` that `Stratum.addVertex_comm` obtains by adding both
+vertices. -/
+lemma addVertex_addVertex_le (s : Stratum t) {s' : Stratum t} {v w : Fin (t.n + 1)}
+    (hv : v ∉ s.vertices) (hw : w ∉ s.vertices) (hw' : w ∉ (s.addVertex hv).vertices)
+    (h : s.addVertex hv ≤ s') (h' : s.addVertex hw ≤ s') :
+    (s.addVertex hv).addVertex hw' ≤ s' := by
+  simp only [le_iff, vertices_addVertex, cuts_addVertex, Set.insert_subset_iff] at h h' ⊢
+  exact ⟨⟨h'.1.1, h.1⟩, h.2⟩
+
 /-! ### A merge and an added vertex commute -/
 
 section MergeAddVertex
@@ -270,6 +296,15 @@ theorem addVertex_merge :
   simp only [cuts_addVertex, cuts_merge]
   -- `m_addVertex` holds by `rfl`, so `cut_addVertex` compares the two maps on the same indices
   exact congrArg (· '' _) (funext (s.cut_addVertex hv)).symm
+
+/-- A stratum above both `s.merge i` and `s.addVertex hv` is above the stratum obtained by the
+merge and the added vertex, in the order of `Stratum.addVertex_merge`. -/
+lemma addVertex_merge_le {s' : Stratum t} (h : s.merge i h₀ h₁ ≤ s')
+    (h' : s.addVertex hv ≤ s') :
+    (s.merge i h₀ h₁).addVertex (v := v) (by rwa [vertices_merge]) ≤ s' := by
+  simp only [le_iff, vertices_addVertex, vertices_merge, cuts_addVertex,
+    Set.insert_subset_iff] at h h' ⊢
+  exact ⟨⟨h'.1.1, h.1⟩, h.2⟩
 
 /-- A merge keeps the index of the first kept vertex above `v`. -/
 lemma val_indexAbove_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices) :
