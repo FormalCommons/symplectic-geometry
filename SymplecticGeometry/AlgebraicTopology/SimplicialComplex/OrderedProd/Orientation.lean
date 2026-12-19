@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanif
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pseudomanifold
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
+import SymplecticGeometry.Order.Extension.Linear
 
 /-!
 # Coherent orientations of staircase products
@@ -19,8 +20,9 @@ Let `K` and `L` be pre-complexes on linearly ordered vertex types `α` and `β`,
 `k` and `l`, with `k + l ≥ 1`. This file builds a coherent orientation
 (`PreAbstractSimplicialComplex.IsCoherentOrientation`) of their staircase product
 `K.orderedProdLex L` on `α ×ₗ β` from coherent orientations of `K` and `L`. A factor of dimension
-`0` carries no orientation; it is replaced by the `0`-chain that is `1` on every vertex, which is
-finitely supported when the factor has finitely many vertices.
+`0` carries no orientation; it is replaced by the `0`-chain that is `1` on every vertex
+(`SymplecticGeometry.singletonIndicator`), which is finitely supported when the factor has finitely
+many vertices.
 
 The orientation of the product is the Eilenberg–Zilber shuffle product of the orientations of the
 factors: read as `ℤ`-valued functions on finite sets of vertices
@@ -38,6 +40,11 @@ in the boundary subcomplex of the product
 of the faces that cut a corner of a staircase is part of the boundary formula of the signed
 staircase product.
 
+## Main definitions
+
+* `SymplecticGeometry.singletonIndicator`: the function on finite sets that is `1` at the singleton
+  of each element of a finite set, a `0`-chain killed by the face operator.
+
 ## Main results
 
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_toFinsetFinsupp`: coherence of an
@@ -51,7 +58,8 @@ staircase product.
   orientations of `K` and `L` give one of the product.
 * `PreAbstractSimplicialComplex.IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_left`,
   `PreAbstractSimplicialComplex.IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_right`:
-  the same when one factor has dimension `0` and finitely many vertices.
+  the same when one factor has dimension `0` and finitely many vertices, with
+  `SymplecticGeometry.singletonIndicator` of its vertices in place of its orientation.
 
 ## References
 
@@ -69,18 +77,44 @@ open Finset TauCeti TauCeti.IntervalDiagram SymplecticGeometry
 
 namespace SymplecticGeometry
 
-/-- Every set in the support of the signed staircase product of `f : Finset α →₀ ℤ` and
-`g : Finset β →₀ ℤ` is nonempty. -/
-theorem nonempty_of_mem_support_staircaseProd {α β : Type*} [LinearOrder α] [LinearOrder β]
-    {f : Finset α →₀ ℤ} {g : Finset β →₀ ℤ} {ρ : Finset (α ×ₗ β)}
-    (hρ : ρ ∈ (staircaseProd f g).support) : ρ.Nonempty := by
-  obtain ⟨s, -, t, -, hρ'⟩ := exists_mem_support_staircaseSum_of_mem_support_staircaseProd hρ
-  obtain ⟨-, -, hc⟩ := isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseSum hρ'
-  obtain ⟨hs0, ht0⟩ := nonempty_and_nonempty_of_mem_support_domCongr_staircaseSum hρ'
-  rw [← card_pos]
-  have := hs0.card_pos
-  have := ht0.card_pos
-  omega
+variable {α : Type*}
+
+/-! ### The `0`-chain that is `1` on each vertex of a finite set -/
+
+/-- The function on finite sets of `α` that is `1` at the singleton `{v}` of each `v ∈ s` and `0`
+elsewhere: the `0`-chain that is `1` on each vertex of `s`. -/
+def singletonIndicator (s : Finset α) : Finset α →₀ ℤ :=
+  ∑ v ∈ s, Finsupp.single {v} 1
+
+lemma singletonIndicator_def (s : Finset α) :
+    singletonIndicator s = ∑ v ∈ s, Finsupp.single {v} 1 := (rfl)
+
+/-- The value of `singletonIndicator s` at a singleton `{v}` is `1` if `v ∈ s` and `0` otherwise. -/
+@[simp]
+lemma singletonIndicator_apply_singleton [DecidableEq α] (s : Finset α) (v : α) :
+    singletonIndicator s {v} = if v ∈ s then 1 else 0 := by
+  simp [singletonIndicator_def, Finsupp.single_apply]
+
+/-- The support of `singletonIndicator s` is the set of singletons of the elements of `s`. -/
+lemma support_singletonIndicator (s : Finset α) :
+    (singletonIndicator s).support = s.map ⟨singleton, singleton_injective⟩ := by
+  classical
+  ext σ
+  rw [Finsupp.mem_support_iff, mem_map]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · by_contra h'
+    refine h ?_
+    rw [singletonIndicator_def, _root_.sum_apply]
+    exact sum_eq_zero fun v hv ↦ Finsupp.single_eq_of_ne fun e ↦ h' ⟨v, hv, e.symm⟩
+  · rintro ⟨v, hv, rfl⟩
+    simp [hv]
+
+/-- The face operator sends `singletonIndicator s` to `0`. -/
+@[simp]
+lemma flagFaceSum_singletonIndicator [LinearOrder α] (s : Finset α) :
+    flagFaceSum (singletonIndicator s) = 0 := by
+  rw [singletonIndicator_def, map_sum]
+  exact sum_eq_zero fun v _ ↦ flagFaceSum_single_of_card_le_one (card_singleton v).le _
 
 end SymplecticGeometry
 
@@ -92,16 +126,22 @@ variable {ι : Type*} [LinearOrder ι] {K : PreAbstractSimplicialComplex ι}
 
 /-- An `(n + 1)`-chain `c` of `K` is a coherent orientation exactly when its function on finite
 sets of vertices is a unit at each face of `K` with `n + 2` vertices, and the face operator
-`flagFaceSum` sends it to a function supported on the boundary subcomplex. -/
+`flagFaceSum` sends it to a function supported on the boundary subcomplex. That function is
+always supported on the faces of `K` with `n + 2` vertices
+(`mem_and_card_of_mem_support_toFinsetFinsupp`), which the right side also states. -/
 theorem isCoherentOrientation_iff_toFinsetFinsupp {n : ℕ}
     {c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)} :
     K.IsCoherentOrientation n c ↔
-      (∀ σ ∈ K, #σ = n + 1 + 1 →
+      (∀ σ ∈ (OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c).support,
+          σ ∈ K ∧ #σ = n + 1 + 1) ∧
+        (∀ σ ∈ K, #σ = n + 1 + 1 →
           IsUnit (OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c σ)) ∧
         ∀ τ ∈ (flagFaceSum (OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c)).support,
           τ ∈ K.pseudomanifoldBoundary (n + 1) := by
   classical
-  rw [isCoherentOrientation_iff, ← OrderedSimplicialChain.toFinsetFinsupp_boundary,
+  rw [and_iff_right fun _ ↦ mem_and_card_of_mem_support_toFinsetFinsupp c,
+    isCoherentOrientation_iff,
+    ← OrderedSimplicialChain.toFinsetFinsupp_boundary,
     OrderedSimplicialChain.support_toFinsetFinsupp, forall_mem_image]
   refine and_congr ⟨fun h σ hσ hσc ↦ ?_, fun h σ ↦ ?_⟩ Iff.rfl
   · have := h ⟨⟨σ, (mem_addSingletons K).2 (Or.inl hσ)⟩, hσc⟩
@@ -114,26 +154,27 @@ theorem isCoherentOrientation_iff_toFinsetFinsupp {n : ℕ}
       rw [hv, card_singleton] at this
       omega
 
-omit [LinearOrder ι] in
-/-- Each set in the support of the function on finite sets of an `(n + 1)`-chain of `K` is a face
-of `K` with `n + 2` vertices. -/
-theorem mem_and_card_of_mem_support_toFinsetFinsupp {n : ℕ}
-    (c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) {σ : Finset ι}
-    (hσ : σ ∈ (OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c).support) :
-    σ ∈ K ∧ #σ = n + 1 + 1 := by
-  obtain ⟨hσK, hσc⟩ :=
-    (OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ c)) σ hσ
-  refine ⟨?_, hσc⟩
-  rcases (mem_addSingletons K).1 hσK with h | ⟨v, rfl⟩
-  · exact h
-  · rw [card_singleton] at hσc
-    omega
-
 end Finset
 
 variable {α β : Type*} [LinearOrder α] [LinearOrder β]
   {K : PreAbstractSimplicialComplex α} {L : PreAbstractSimplicialComplex β} {k l : ℕ}
   {f : Finset α →₀ ℤ} {g : Finset β →₀ ℤ}
+
+omit [LinearOrder α] in
+/-- On a pre-complex `K` with finitely many vertices, each set in the support of the function
+that is `1` on each vertex is a vertex of `K`. -/
+theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : {v | {v} ∈ K}.Finite)
+    {s : Finset α} (hs : s ∈ (singletonIndicator hKfin.toFinset).support) : s ∈ K ∧ #s = 1 := by
+  rw [support_singletonIndicator, mem_map] at hs
+  obtain ⟨v, hv, rfl⟩ := hs
+  exact ⟨hKfin.mem_toFinset.1 hv, card_singleton v⟩
+
+/-- On a pre-complex `K` with finitely many vertices, the function that is `1` on each vertex
+takes the value `1` at each face of `K` with one element. -/
+theorem singletonIndicator_toFinset_apply_of_mem (hKfin : {v | {v} ∈ K}.Finite) {s : Finset α}
+    (hsK : s ∈ K) (hs : #s = 1) : singletonIndicator hKfin.toFinset s = 1 := by
+  obtain ⟨v, rfl⟩ := card_eq_one.1 hs
+  simp [hKfin.mem_toFinset.2 hsK]
 
 /-! ### The support and the coefficients of the signed staircase product -/
 
@@ -147,28 +188,6 @@ theorem mem_orderedProdLex_of_mem_support_staircaseProd (hf : ∀ s ∈ f.suppor
   exact mem_orderedProdLex_iff.2 (mem_orderedProd_of_subset_product (hf s hs) (hg t ht) hst
     ((nonempty_of_mem_support_staircaseProd hρ).image _)
     (isChain_image_ofLex_of_mem_support_staircaseProd hρ))
-
-/-- If every set in the support of `f` lies in a pre-complex `B`, then so does the first projection
-of every set in the support of the signed staircase product `f ⊠ g`. -/
-theorem image_fst_mem_of_mem_support_staircaseProd {B : PreAbstractSimplicialComplex α}
-    (hf : ∀ s ∈ f.support, s ∈ B) {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) :
-    (ρ.image ofLex).image Prod.fst ∈ B := by
-  obtain ⟨s, hs, t, -, hst, -⟩ :=
-    exists_image_ofLex_subset_product_of_mem_support_staircaseProd hρ
-  exact (B.isRelLowerSet_faces (hf s hs)).2
-    ((image_subset_image hst).trans subset_product_image_fst)
-    (((nonempty_of_mem_support_staircaseProd hρ).image _).image _)
-
-/-- If every set in the support of `g` lies in a pre-complex `B`, then so does the second
-projection of every set in the support of the signed staircase product `f ⊠ g`. -/
-theorem image_snd_mem_of_mem_support_staircaseProd {B : PreAbstractSimplicialComplex β}
-    (hg : ∀ t ∈ g.support, t ∈ B) {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ (staircaseProd f g).support) :
-    (ρ.image ofLex).image Prod.snd ∈ B := by
-  obtain ⟨s, -, t, ht, hst, -⟩ :=
-    exists_image_ofLex_subset_product_of_mem_support_staircaseProd hρ
-  exact (B.isRelLowerSet_faces (hg t ht)).2
-    ((image_subset_image hst).trans subset_product_image_snd)
-    (((nonempty_of_mem_support_staircaseProd hρ).image _).image _)
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and `f` and `g` are
 units at the faces of `K` and `L` with `k + 1` and `l + 1` vertices, then the signed staircase
@@ -190,17 +209,16 @@ theorem isUnit_staircaseProd_apply (hK : ∀ s ∈ K, #s ≤ k + 1) (hL : ∀ t 
   have hτ : #(Equiv.finsetCongr linearExtensionEquiv t) = l + 1 := by
     rw [Equiv.finsetCongr_apply, card_map, htc]
   have hσs : (Equiv.finsetCongr linearExtensionEquiv s).image ofLinearExtension = s := by
-    simp [Equiv.finsetCongr_apply, map_eq_image, image_image, Function.comp_def]
+    rw [Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv]
   have hτt : (Equiv.finsetCongr linearExtensionEquiv t).image ofLinearExtension = t := by
-    simp [Equiv.finsetCongr_apply, map_eq_image, image_image, Function.comp_def]
+    rw [Equiv.finsetCongr_apply, image_ofLinearExtension_map_linearExtensionEquiv]
   obtain ⟨c, ⟨hc, hρflag⟩, -⟩ := existsUnique_image_ofLinearExtension_staircaseFlag_eq
     (.of_nonempty (card_pos.1 (by omega))) (.of_nonempty (card_pos.1 (by omega))) hσ hτ hch
     (by rw [hσs, hτt]; exact subset_product) (by omega)
   have hρe : ρ = Equiv.finsetCongr (linearExtensionEquiv.symm.trans toLex)
       (staircaseFlag hσ hτ hc) := by
     refine image_injective ofLex.injective ?_
-    rw [← hρflag]
-    simp [Equiv.finsetCongr_apply, map_eq_image, image_image, Function.comp_def]
+    rw [← hρflag, image_ofLex_finsetCongr_linearExtensionEquiv_symm_trans_toLex]
   rw [hρe, staircaseProd_apply_staircaseFlag]
   exact ((hfu s hsK hsc).mul (hgu t htL htc)).mul (Units.isUnit _)
 
@@ -221,19 +239,21 @@ theorem isCoherentOrientation_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l)
     (hc : OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c = staircaseProd f g) :
     (K.orderedProdLex L).IsCoherentOrientation n c := by
   classical
-  rw [isCoherentOrientation_iff_toFinsetFinsupp, hc, ← hn]
+  refine isCoherentOrientation_iff_toFinsetFinsupp.2
+    ⟨fun _ ↦ mem_and_card_of_mem_support_toFinsetFinsupp c, ?_⟩
+  rw [hc, ← hn]
   refine ⟨fun ρ hρ hρc ↦ isUnit_staircaseProd_apply (fun _ h ↦ hK.card_le h)
     (fun _ h ↦ hL.card_le h) hfu hgu hρ (by omega), fun τ hτ ↦ ?_⟩
   rw [flagFaceSum_staircaseProd fun s hs ↦ (hf s hs).2] at hτ
   rw [mem_pseudomanifoldBoundary_orderedProdLex_iff hK hL]
   rcases mem_union.1 (Finsupp.support_add hτ) with hτ | hτ
-  · exact ⟨mem_orderedProdLex_of_mem_support_staircaseProd
-      (fun s hs ↦ pseudomanifoldBoundary_le _ _ (hf' s hs)) (fun t ht ↦ (hg t ht).1) hτ,
-      Or.inl (image_fst_mem_of_mem_support_staircaseProd hf' hτ)⟩
-  · have hτ := Finsupp.support_smul hτ
-    exact ⟨mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1)
-      (fun t ht ↦ pseudomanifoldBoundary_le _ _ (hg' t ht)) hτ,
-      Or.inr (image_snd_mem_of_mem_support_staircaseProd hg' hτ)⟩
+  · have h := mem_orderedProdLex_of_mem_support_staircaseProd hf' (fun t ht ↦ (hg t ht).1) hτ
+    exact ⟨orderedProdLex_mono (pseudomanifoldBoundary_le _ _) le_rfl h,
+      Or.inl (image_fst_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
+  · have h := mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1) hg'
+      (Finsupp.support_smul hτ)
+    exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
+      Or.inr (image_snd_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
 
 /-- Under the hypotheses of `isCoherentOrientation_orderedProdLex`, the staircase product
 `K.orderedProdLex L` has a coherent orientation whose function on finite sets is the signed
@@ -256,41 +276,6 @@ theorem exists_isCoherentOrientation_orderedProdLex (hK : K.IsPure k) (hL : L.Is
         (fun s hs ↦ (hf s hs).1) (fun t ht ↦ (hg t ht).1) hρ)), by omega⟩
   exact ⟨c, isCoherentOrientation_orderedProdLex hK hL hf hfu hf' hg hgu hg' hn hc, hc⟩
 
-/-- The function on finite sets of a coherent orientation of `K`, of dimension `m + 1`, is
-supported on the `(m + 1)`-simplices of `K`, is a unit at each of them, and its image under the
-face operator is supported on the boundary subcomplex. -/
-private lemma IsCoherentOrientation.toFinsetFinsupp {m : ℕ}
-    {cK : OrderedSimplicialChain (addSingletons α K) ℤ (m + 1)}
-    (hcK : K.IsCoherentOrientation m cK) :
-    (∀ s ∈ (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK).support,
-        s ∈ K ∧ #s = m + 1 + 1) ∧
-      (∀ s ∈ K, #s = m + 1 + 1 →
-        IsUnit (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK s)) ∧
-      ∀ s ∈ (flagFaceSum (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK)).support,
-        s ∈ K.pseudomanifoldBoundary (m + 1) :=
-  ⟨fun _ hs ↦ mem_and_card_of_mem_support_toFinsetFinsupp cK hs,
-    isCoherentOrientation_iff_toFinsetFinsupp.1 hcK⟩
-
-/-- On a pre-complex of dimension `0` with finitely many vertices, the function that is `1` at
-each vertex is supported on the vertices, a unit at each of them, and killed by the face
-operator. -/
-private lemma exists_finsupp_of_finite_vertices (hKfin : {v | {v} ∈ K}.Finite) :
-    ∃ f : Finset α →₀ ℤ, (∀ s ∈ f.support, s ∈ K ∧ #s = 0 + 1) ∧
-      (∀ s ∈ K, #s = 0 + 1 → IsUnit (f s)) ∧
-      ∀ s ∈ (flagFaceSum f).support, s ∈ K.pseudomanifoldBoundary 0 := by
-  classical
-  refine ⟨∑ v ∈ hKfin.toFinset, Finsupp.single {v} 1, fun s hs ↦ ?_, fun s hsK hs ↦ ?_, ?_⟩
-  · obtain ⟨v, hv, hs⟩ := mem_biUnion.1 (Finsupp.support_finsetSum hs)
-    rw [mem_singleton.1 (Finsupp.support_single_subset hs)]
-    have hvK := hKfin.mem_toFinset.1 hv
-    exact ⟨hvK, card_singleton v⟩
-  · obtain ⟨v, rfl⟩ := card_eq_one.1 hs
-    have hv : v ∈ hKfin.toFinset := hKfin.mem_toFinset.2 hsK
-    simp [Finsupp.single_apply, hv]
-  · intro s hs
-    rw [map_sum, sum_eq_zero fun v _ ↦ flagFaceSum_single_of_card_le_one (by simp) _] at hs
-    simp at hs
-
 /-- Coherent orientations of `K`, pure of dimension `m + 1`, and of `L`, pure of dimension
 `p + 1`, give a coherent orientation of the staircase product `K.orderedProdLex L`, of dimension
 `m + p + 2`, whose function on finite sets is the signed staircase product of theirs. -/
@@ -302,34 +287,44 @@ theorem IsCoherentOrientation.exists_orderedProdLex {m p : ℕ} (hK : K.IsPure (
       OrderedSimplicialChain.toFinsetFinsupp ℤ (m + p + 1 + 1) c =
         staircaseProd (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK)
           (OrderedSimplicialChain.toFinsetFinsupp ℤ (p + 1) cL) := by
-  obtain ⟨hf, hfu, hf'⟩ := hcK.toFinsetFinsupp
-  obtain ⟨hg, hgu, hg'⟩ := hcL.toFinsetFinsupp
+  obtain ⟨hf, hfu, hf'⟩ := isCoherentOrientation_iff_toFinsetFinsupp.1 hcK
+  obtain ⟨hg, hgu, hg'⟩ := isCoherentOrientation_iff_toFinsetFinsupp.1 hcL
   exact exists_isCoherentOrientation_orderedProdLex hK hL hf hfu hf' hg hgu hg' (by omega)
 
 /-- If `K` is pure of dimension `0` with finitely many vertices, a coherent orientation of `L`,
-pure of dimension `p + 1`, gives one of the staircase product `K.orderedProdLex L`. -/
+pure of dimension `p + 1`, gives one of the staircase product `K.orderedProdLex L`, whose function
+on finite sets is the signed staircase product of the function that is `1` on each vertex of `K`
+and that of the orientation of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_left {p : ℕ}
     (hK : K.IsPure 0) (hKfin : {v | {v} ∈ K}.Finite) (hL : L.IsPure (p + 1))
     {cL : OrderedSimplicialChain (addSingletons β L) ℤ (p + 1)}
     (hcL : L.IsCoherentOrientation p cL) :
-    ∃ c, (K.orderedProdLex L).IsCoherentOrientation p c := by
-  obtain ⟨f, hf, hfu, hf'⟩ := exists_finsupp_of_finite_vertices hKfin
-  obtain ⟨hg, hgu, hg'⟩ := hcL.toFinsetFinsupp
-  obtain ⟨c, hc, -⟩ := exists_isCoherentOrientation_orderedProdLex hK hL hf hfu hf' hg hgu hg'
-    (n := p) (by omega)
-  exact ⟨c, hc⟩
+    ∃ c, (K.orderedProdLex L).IsCoherentOrientation p c ∧
+      OrderedSimplicialChain.toFinsetFinsupp ℤ (p + 1) c =
+        staircaseProd (singletonIndicator hKfin.toFinset)
+          (OrderedSimplicialChain.toFinsetFinsupp ℤ (p + 1) cL) := by
+  obtain ⟨hg, hgu, hg'⟩ := isCoherentOrientation_iff_toFinsetFinsupp.1 hcL
+  exact exists_isCoherentOrientation_orderedProdLex hK hL
+    (fun _ hs ↦ mem_and_card_of_mem_support_singletonIndicator hKfin hs)
+    (fun _ hsK hs ↦ by rw [singletonIndicator_toFinset_apply_of_mem hKfin hsK hs]; exact isUnit_one)
+    (by simp) hg hgu hg' (by omega)
 
 /-- If `L` is pure of dimension `0` with finitely many vertices, a coherent orientation of `K`,
-pure of dimension `m + 1`, gives one of the staircase product `K.orderedProdLex L`. -/
+pure of dimension `m + 1`, gives one of the staircase product `K.orderedProdLex L`, whose function
+on finite sets is the signed staircase product of that of the orientation of `K` and the function
+that is `1` on each vertex of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_right {m : ℕ}
     (hK : K.IsPure (m + 1)) {cK : OrderedSimplicialChain (addSingletons α K) ℤ (m + 1)}
     (hcK : K.IsCoherentOrientation m cK) (hL : L.IsPure 0) (hLfin : {v | {v} ∈ L}.Finite) :
-    ∃ c, (K.orderedProdLex L).IsCoherentOrientation m c := by
-  obtain ⟨hf, hfu, hf'⟩ := hcK.toFinsetFinsupp
-  obtain ⟨g, hg, hgu, hg'⟩ := exists_finsupp_of_finite_vertices hLfin
-  obtain ⟨c, hc, -⟩ := exists_isCoherentOrientation_orderedProdLex hK hL hf hfu hf' hg hgu hg'
-    (n := m) (by omega)
-  exact ⟨c, hc⟩
+    ∃ c, (K.orderedProdLex L).IsCoherentOrientation m c ∧
+      OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) c =
+        staircaseProd (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK)
+          (singletonIndicator hLfin.toFinset) := by
+  obtain ⟨hf, hfu, hf'⟩ := isCoherentOrientation_iff_toFinsetFinsupp.1 hcK
+  exact exists_isCoherentOrientation_orderedProdLex hK hL hf hfu hf'
+    (fun _ ht ↦ mem_and_card_of_mem_support_singletonIndicator hLfin ht)
+    (fun _ htL ht ↦ by rw [singletonIndicator_toFinset_apply_of_mem hLfin htL ht]; exact isUnit_one)
+    (by simp) (by omega)
 
 end PreAbstractSimplicialComplex
 
