@@ -10,7 +10,7 @@ public import SymplecticGeometry.Data.Set.Restrict
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import TauCeti.Data.Set.Restrict
-import TauCeti.Algebra.Homology.Embedding.HomEquiv
+import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 
 /-!
 # Stratified chains on the preimage of a lower set of strata
@@ -59,9 +59,8 @@ boundary `M^{<t}`. This file passes the data of the stratified chains of
   stratum `M^{≤t}` and `k = d - dim t`, the chain map from the stratified chains of `M` at `p` to
   those of `M^{≤t}` at `p`, of total dimension `dim t`, that lowers degrees by `k`. Its target is
   the stratified chains of `M^{≤t}` extended by zero along Tau Ceti's embedding
-  `ComplexShape.embeddingDownNatAdd k`, `n ↦ n + k`, and it is built with Mathlib's
-  `ComplexShape.Embedding.liftExtend` from a chain map out of the restriction of the stratified
-  chains of `M` to the degrees `≥ k`, as Tau Ceti's `HomologicalComplex₂.dropRowZero` is. On the
+  `ComplexShape.embeddingDownNatAdd k`, `n ↦ n + k`, and it is built from its degreewise maps by
+  `ChainComplex.liftExtendDownNatAdd`, as Tau Ceti's `HomologicalComplex₂.dropRowZero` is. On the
   chains of a stratum `s ≤ t` of codimension `i ≥ k` in degree `j` it is `(-1) ^ (k * j)` times
   the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces
   it is zero (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le`,
@@ -661,20 +660,6 @@ private theorem stratifiedChainsRestrictIicX_comm (n : ℕ) :
     stratifiedChainsι_D₁_stratifiedChainsRestrictIicX,
     stratifiedChainsι_D₂_stratifiedChainsRestrictIicX]
 
-/-- The restriction as a chain map out of the stratified chains of `M` in the degrees `≥ k`. -/
-private def stratifiedChainsRestrictIicAux :
-    (stratifiedChains p.val L d h).restriction (embeddingDownNatAdd k) ⟶
-      stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
-        (h.restrictPreimage (IsLowerSet.Iic t)) where
-  f n := ((stratifiedChains p.val L d h).restrictionXIso (embeddingDownNatAdd k)
-    (embeddingDownNatAdd_f k n)).hom ≫ stratifiedChainsRestrictIicX L d h p hk n
-  comm' := by
-    rintro _ n rfl
-    rw [HomologicalComplex.restriction_d_eq _ _ (embeddingDownNatAdd_f k (n + 1))
-      (embeddingDownNatAdd_f k n)]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    rw [stratifiedChainsRestrictIicX_comm]
-
 /-- **The restriction of stratified chains to a closed stratum** (Pardon, Example 6.2.1 and the
 proof of Proposition 6.2.3). Let `σ : M → S` be cell-like for `dim` with `S` finite, let `t` be a
 stratum, and let `p` be a point of the closed stratum `M^{≤t} = σ ⁻¹' Iic t`, which is stratified
@@ -701,18 +686,16 @@ def stratifiedChainsRestrictIic :
     stratifiedChains p.val L d h ⟶
       (stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t))).extend (embeddingDownNatAdd k) :=
-  (embeddingDownNatAdd k).liftExtend (stratifiedChainsRestrictIicAux L d h p hk)
-    ((embeddingDownNatAdd k).hasLift_of_isTruncLE _)
+  ChainComplex.liftExtendDownNatAdd k (stratifiedChainsRestrictIicX L d h p hk)
+    (stratifiedChainsRestrictIicX_comm L d h p hk)
 
 private theorem stratifiedChainsRestrictIic_f (n : ℕ) :
     (stratifiedChainsRestrictIic L d h p hk).f (n + k) =
       stratifiedChainsRestrictIicX L d h p hk n ≫
         ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
           (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
-            (embeddingDownNatAdd_f k n)).inv := by
-  rw [stratifiedChainsRestrictIic,
-    (embeddingDownNatAdd k).liftExtend_f _ _ (embeddingDownNatAdd_f k n)]
-  simp [stratifiedChainsRestrictIicAux]
+            (embeddingDownNatAdd_f k n)).inv :=
+  ChainComplex.liftExtendDownNatAdd_f _ _ _ n
 
 /-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, the restriction
 to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times the inverse of
