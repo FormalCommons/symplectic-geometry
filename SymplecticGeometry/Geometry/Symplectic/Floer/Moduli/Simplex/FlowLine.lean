@@ -209,6 +209,7 @@ theorem vadd_apply (a : ℝ) (ℓ : SimplexFlowLine n) (s : ℝ) : (a +ᵥ ℓ) 
   (rfl)
 
 /-- The curve of the translate `a +ᵥ ℓ` is the curve of `ℓ` shifted in time by `a`. -/
+@[simp]
 theorem curve_vadd (a : ℝ) (ℓ : SimplexFlowLine n) (s : ℝ) :
     (a +ᵥ ℓ).curve s = ℓ.curve (s + a) :=
   Subtype.ext (by simp)
