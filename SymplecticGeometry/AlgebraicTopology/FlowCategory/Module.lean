@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
 import TauCeti.Algebra.BigOperators.Fin
-import Mathlib.Order.Fin.Tuple
+import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
 /-!
@@ -31,7 +31,9 @@ come from the faces of `σ` omitting an interior vertex.
 * `Triple P`: a simplex `σ` with generators `p` over its first and `q` over its last vertex,
   with `a p < a q` when `σ` is a vertex. `Triple.prodLeft`, `Triple.prodRight` and
   `Triple.face` are the triples that the product and face maps start from, and
-  `Triple.IsProd`, `Triple.IsFace` say that given triples are these.
+  `Triple.IsProd`, `Triple.IsFace` say that given triples are these. The embeddings
+  `Triple.IsProd.embLeft`, `Triple.IsProd.embRight` and `Triple.IsFace.emb` carry the vertices
+  of the source triples into those of the target.
 * `FlowModule P C`: a flow module in a monoidal category `C`, given by its objects, its product
   and face maps, and the three kinds of commutation identities among them: two products
   (`FlowModule.prod_assoc`), two faces (`FlowModule.face_face`), and a product with a face
@@ -46,8 +48,12 @@ come from the faces of `σ` omitting an interior vertex.
   `Stratum.top` the stratum with all vertices and the single factor `t`, the only one of
   codimension zero (`Stratum.codim_eq_zero_iff`). `Stratum.vertices` and `Stratum.cuts` are its
   vertices and its cut pairs `Stratum.cut`, each a cut point with its generator, as subsets of
-  those of `t`. `Stratum.addVertex` adds a vertex of `t.σ` to a stratum, with the same cut pairs
-  (`Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`); it lowers the codimension by one.
+  those of `t`.
+* `Stratum.prod h s₁ s₂` and `Stratum.face h s`: the strata of the target of a product or a face
+  map given by strata of its sources. Their factors are those of `s₁` followed by those of
+  `s₂` (`Stratum.factors_prod`), and those of `s` (`Stratum.factors_face`). The vertices and
+  cut points of `Stratum.prod h s₁ s₂` are Tau Ceti's gluing `EndpointGluing.map` of those of
+  `s₁` and `s₂`.
 
 The product and face maps take their source triples as arguments, with a proof that they are the
 ones the map starts from (`Triple.IsProd`, `Triple.IsFace`). The identities then compare maps
@@ -109,6 +115,11 @@ lemma gr_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.gr (P.
 @[simp]
 lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.cast h x) = P.a x := by
   subst h; rfl
+
+/-- Generators over equal vertices that are heterogeneously equal have the same action. -/
+lemma a_eq_of_heq {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') {x : P.P z} {y : P.P z'}
+    (hxy : x ≍ y) : P.a x = P.a y := by
+  subst h; rw [eq_of_heq hxy]
 
 /-- The generators over `Y` pulled back along a map `f : Y ⟶ Z`: over a vertex `y`, those of
 `P` over `f y`. -/
@@ -426,6 +437,84 @@ lemma IsFace.map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t t' : Triple (P.pullback f)}
   obtain ⟨h₀, h₁, rfl⟩ := h
   rw [map_face]
   exact isFace_face _ _ _ _
+
+section Embeddings
+
+variable {t t₁ t₂ t' : Triple P} {k : ℕ}
+
+lemma IsFace.pos (h : t.IsFace k t') : 0 < k := h.1
+
+lemma IsFace.lt_n (h : t.IsFace k t') : k < t.n := h.2.1
+
+/-- The vertices of the source `t'` of a face map of `t` at `k`, as the vertices of `t.σ` other
+than `k`. -/
+def IsFace.emb (h : t.IsFace k t') : Fin (t'.n + 1) ↪o Fin (t.n + 1) :=
+  (Fin.castOrderIso (by have := h.n_eq; omega)).toOrderEmbedding.trans
+    (Fin.omitOrderEmb t.n k h.lt_n)
+
+lemma IsFace.val_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
+    (h.emb i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
+  simp [IsFace.emb, Fin.val_omitOrderEmb]
+
+lemma IsFace.face_emb (h : t.IsFace k t') : SemiSSet.face t.σ h.emb = t'.σ := by
+  obtain ⟨h₀, h₁, rfl⟩ := h
+  rw [σ_face]; congr 1
+
+lemma IsFace.vertex_eq (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
+    vertex t'.σ i = vertex t.σ (h.emb i) := by
+  rw [← h.face_emb, vertex_face]
+
+lemma IsFace.p_heq (h : t.IsFace k t') : t'.p ≍ t.p := by
+  obtain ⟨h₀, h₁, rfl⟩ := h; exact p_face_heq ..
+
+lemma IsFace.q_heq (h : t.IsFace k t') : t'.q ≍ t.q := by
+  obtain ⟨h₀, h₁, rfl⟩ := h; exact q_face_heq ..
+
+/-- The vertices of the first source `t₁` of a product map into `t`, as the first vertices of
+`t.σ`. -/
+def IsProd.embLeft (h : t.IsProd t₁ t₂) : Fin (t₁.n + 1) ↪o Fin (t.n + 1) :=
+  Fin.castLEOrderEmb (by have := h.n_eq; omega)
+
+/-- The vertices of the second source `t₂` of a product map into `t`, as the last vertices of
+`t.σ`. -/
+def IsProd.embRight (h : t.IsProd t₁ t₂) : Fin (t₂.n + 1) ↪o Fin (t.n + 1) :=
+  Fin.intervalOrderEmb t₁.n (by have := h.n_eq; omega)
+
+@[simp]
+lemma IsProd.val_embLeft (h : t.IsProd t₁ t₂) (i : Fin (t₁.n + 1)) :
+    (h.embLeft i : ℕ) = i := by simp [IsProd.embLeft]
+
+@[simp]
+lemma IsProd.val_embRight (h : t.IsProd t₁ t₂) (i : Fin (t₂.n + 1)) :
+    (h.embRight i : ℕ) = t₁.n + i := by simp [IsProd.embRight, Fin.intervalOrderEmb_apply_val]
+
+lemma IsProd.face_embLeft (h : t.IsProd t₁ t₂) : SemiSSet.face t.σ h.embLeft = t₁.σ := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  rw [σ_prodLeft]; congr 1
+
+lemma IsProd.face_embRight (h : t.IsProd t₁ t₂) : SemiSSet.face t.σ h.embRight = t₂.σ := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  rw [σ_prodRight]; congr 1
+
+lemma IsProd.vertex_left (h : t.IsProd t₁ t₂) (i : Fin (t₁.n + 1)) :
+    vertex t₁.σ i = vertex t.σ (h.embLeft i) := by
+  rw [← h.face_embLeft, vertex_face]
+
+lemma IsProd.vertex_right (h : t.IsProd t₁ t₂) (i : Fin (t₂.n + 1)) :
+    vertex t₂.σ i = vertex t.σ (h.embRight i) := by
+  rw [← h.face_embRight, vertex_face]
+
+lemma IsProd.p_heq (h : t.IsProd t₁ t₂) : t₁.p ≍ t.p := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h; exact p_prodLeft_heq ..
+
+lemma IsProd.q_heq (h : t.IsProd t₁ t₂) : t₂.q ≍ t.q := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h; exact q_prodRight_heq ..
+
+lemma IsProd.q_heq_p (h : t.IsProd t₁ t₂) : t₁.q ≍ t₂.p := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  exact (q_prodLeft_heq ..).trans (p_prodRight_heq ..).symm
+
+end Embeddings
 
 end Triple
 
@@ -821,7 +910,6 @@ lemma factor_top (i : Fin (top t).m) : (top t).factor i = t := by
 lemma factors_top : (top t).factors = [t] := by
   simp [factors_def, List.ofFn_succ, factor_top]
 
-
 /-! ### Vertices and cut pairs of a stratum -/
 
 /-- The vertices of `t.σ` that a stratum keeps: the range of `s.j`. -/
@@ -929,129 +1017,475 @@ lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
   rw [codim_def] at h
   exact s.eq_top_of_m_eq_one_of_ℓ_eq (by omega) (by omega)
 
-/-! ### Adding a vertex to a stratum -/
+variable {t' t₁ t₂ : Triple P} {k : ℕ}
 
-section addVertex
+/-! #### The stratum from a face map -/
 
-variable {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
-include hv
-
-/-- For a vertex `v` of `t.σ` that a stratum does not keep, the index of the first kept vertex
-above `v`: the kept vertices below `v` are exactly those of smaller index
-(`j_lt_iff_lt_indexAbove`). Such an index exists, since `v` lies below the last kept vertex,
-which is the last vertex of `t.σ`. -/
-def indexAbove : Fin (s.ℓ + 1) :=
-  Fin.find (fun k ↦ v < s.j k) ⟨Fin.last s.ℓ, by
-    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) fun h ↦ hv (h ▸ s.last_mem_vertices)⟩
-
-/-- The kept vertices below a vertex `v` that is not kept are those of index less than
-`s.indexAbove hv`. -/
-lemma j_lt_iff_lt_indexAbove (k : Fin (s.ℓ + 1)) : s.j k < v ↔ k < s.indexAbove hv := by
-  rw [indexAbove, Fin.lt_find_iff]
-  exact ⟨fun h m hm ↦ not_lt.2 ((s.j.monotone hm).trans h.le),
-    fun h ↦ lt_of_le_of_ne (not_lt.1 (h k le_rfl)) fun hk ↦ hv ⟨k, hk⟩⟩
-
-/-- A vertex that is not kept lies above the first vertex, so it gets a positive index. -/
-lemma indexAbove_ne_zero : s.indexAbove hv ≠ 0 := by
-  simp [indexAbove, s.j_zero]
-
-/-- Inserting `v` into the kept vertices at the index `s.indexAbove hv` keeps them in increasing
-order. -/
-lemma strictMono_insertNth_indexAbove :
-    StrictMono (Fin.insertNth (α := fun _ ↦ Fin (t.n + 1)) (s.indexAbove hv).castSucc v s.j) := by
-  refine (Fin.strictMono_insertNth_iff ..).2 ⟨s.j.strictMono, fun k hk ↦ ?_, fun k hk ↦ ?_⟩
-  · exact (s.j_lt_iff_lt_indexAbove hv k).2 (Fin.castSucc_lt_castSucc_iff.1 hk)
-  · refine lt_of_le_of_ne (le_of_not_gt fun h ↦ ?_) fun h ↦ hv ⟨k, h.symm⟩
-    exact (Fin.castSucc_le_castSucc_iff.1 hk).not_gt ((s.j_lt_iff_lt_indexAbove hv k).1 h)
-
-/-- The stratum obtained from `s` by adding a vertex `v` of `t.σ` that it does not keep, with the
-same cut pairs [Pardon2016, §7.1]. The vertex `v` gets the index `k = s.indexAbove hv`; the
-kept vertices of index at least `k`, and the cut points among them, move up by one. -/
-@[expose] def addVertex : Stratum t where
-  ℓ := s.ℓ + 1
-  j := OrderEmbedding.ofStrictMono _ (s.strictMono_insertNth_indexAbove hv)
-  j_zero := by
-    rw [OrderEmbedding.coe_ofStrictMono,
-      ← Fin.succAbove_ne_zero_zero (Fin.castSucc_ne_zero_iff.2 (s.indexAbove_ne_zero hv)),
-      Fin.insertNth_apply_succAbove, s.j_zero]
+/-- The stratum of `t` that a stratum `s` of the source `t'` of the face map of `t` at `k`
+gives: the same cut points and generators, with the vertices of `s` carried into `t.σ` along
+`h.emb`, which omits the vertex `k`. -/
+def face (h : t.IsFace k t') (s : Stratum t') : Stratum t where
+  ℓ := s.ℓ
+  j := s.j.trans h.emb
+  j_zero := by ext; simp [s.j_zero, Triple.IsFace.val_emb, h.pos]
   j_last := by
-    rw [OrderEmbedding.coe_ofStrictMono,
-      ← Fin.succAbove_ne_last_last (Fin.castSucc_ne_last _),
-      Fin.insertNth_apply_succAbove, s.j_last]
+    have := h.n_eq; have := h.lt_n
+    ext; simp only [RelEmbedding.coe_trans, Function.comp_apply, s.j_last,
+      Triple.IsFace.val_emb, Fin.val_last]
+    split_ifs <;> omega
   m := s.m
   one_le_m := s.one_le_m
-  a := (Fin.succAboveOrderEmb (s.indexAbove hv).castSucc).toOrderHom.comp s.a
+  a := s.a
+  a_zero := s.a_zero
+  a_last := s.a_last
+  p i := P.cast (h.vertex_eq _) (s.p i)
+  p_zero := (Generators.cast_heq _ _).trans (s.p_zero.trans h.p_heq)
+  p_last := (Generators.cast_heq _ _).trans (s.p_last.trans h.q_heq)
+  lt i hi := (Generators.a_cast _ _).trans_lt
+    ((s.lt i hi).trans_eq (Generators.a_cast _ _).symm)
+
+section face
+
+variable (h : t.IsFace k t') (s : Stratum t')
+
+@[simp]
+lemma ℓ_face : (s.face h).ℓ = s.ℓ := (rfl)
+
+@[simp]
+lemma m_face : (s.face h).m = s.m := (rfl)
+
+/-- The vertices of `s.face h` are those of `s`, carried into `t.σ` by `h.emb`. -/
+@[simp]
+lemma j_face (i : Fin ((s.face h).ℓ + 1)) :
+    (s.face h).j i = h.emb (s.j (Fin.cast (congrArg (· + 1) (s.ℓ_face h)) i)) := (rfl)
+
+/-- The cut points of `s.face h` are those of `s`. -/
+@[simp]
+lemma val_a_face (i : Fin ((s.face h).m + 1)) :
+    ((s.face h).a i : ℕ) = s.a (Fin.cast (congrArg (· + 1) (s.m_face h)) i) := (rfl)
+
+/-- The generators of `s.face h` are those of `s`. -/
+lemma p_face_heq (i : Fin ((s.face h).m + 1)) :
+    (s.face h).p i ≍ s.p (Fin.cast (congrArg (· + 1) (s.m_face h)) i) :=
+  Generators.cast_heq (h.vertex_eq _) _
+
+/-- The cut vertices of `s.face h` are those of `s`, carried into `t.σ` by `h.emb`. -/
+lemma j_a_face (i : Fin ((s.face h).m + 1)) :
+    (s.face h).j ((s.face h).a i) =
+      h.emb (s.j (s.a (Fin.cast (congrArg (· + 1) (s.m_face h)) i))) := by
+  rw [j_face]
+  exact congrArg (fun x ↦ h.emb (s.j x)) (Fin.ext ((Fin.val_cast ..).trans (val_a_face h s i)))
+
+/-- The vertices of `s.face h` are those of `s`, carried into `t.σ`. -/
+lemma vertices_face : (s.face h).vertices = h.emb '' s.vertices := by
+  rw [vertices_def, vertices_def,
+    show ⇑(s.face h).j = h.emb ∘ s.j ∘ finCongr (congrArg (· + 1) (s.ℓ_face h)) from
+    funext (j_face h s), Set.range_comp, Function.Surjective.range_comp (finCongr _).surjective]
+
+/-- The cut vertices of `s.face h` are those of `s`, carried into `t.σ`. -/
+lemma range_j_comp_a_face : Set.range ((s.face h).j ∘ (s.face h).a) =
+    h.emb '' Set.range (s.j ∘ s.a) := by
+  rw [show (s.face h).j ∘ (s.face h).a =
+      h.emb ∘ (s.j ∘ s.a) ∘ finCongr (congrArg (· + 1) (s.m_face h)) from
+    funext (j_a_face h s), Set.range_comp, Function.Surjective.range_comp (finCongr _).surjective]
+
+/-- The cut pairs of `s.face h`, each a cut vertex with its generator, are those of `s`,
+carried into `t.σ` along `h.emb`. -/
+lemma cuts_face :
+    (s.face h).cuts = Sigma.map h.emb (fun v ↦ P.cast (h.vertex_eq v)) '' s.cuts := by
+  rw [cuts_def, cuts_def, ← Function.Surjective.range_comp
+    (finCongr (congrArg (· + 1) (s.m_face h))).surjective, ← Set.range_comp]
+  refine congrArg Set.range (funext fun i ↦ ?_)
+  rw [Function.comp_apply, cut_def, Function.comp_apply, cut_def]
+  exact Sigma.ext (j_a_face h s i)
+    ((s.p_face_heq h i).trans (Generators.cast_heq (h.vertex_eq _) _).symm)
+
+/-- A face map raises the codimension by one. -/
+@[simp]
+lemma codim_face : (s.face h).codim = s.codim + 1 := by
+  have := h.n_eq; have := s.ℓ_le
+  simp only [codim_def, m_face, ℓ_face]; omega
+
+/-- The factors of `s.face h` are those of `s`. -/
+lemma factor_face (i : Fin (s.face h).m) :
+    (s.face h).factor i = s.factor (Fin.cast (s.m_face h) i) := by
+  have e₁ := val_a_face h s i.castSucc
+  have e₂ := val_a_face h s i.succ
+  rw [show Fin.cast (congrArg (· + 1) (s.m_face h)) i.castSucc =
+      (Fin.cast (s.m_face h) i).castSucc from Fin.ext (by simp)] at e₁
+  rw [show Fin.cast (congrArg (· + 1) (s.m_face h)) i.succ =
+      (Fin.cast (s.m_face h) i).succ from Fin.ext (by simp)] at e₂
+  have hn : ((s.face h).factor i).n = (s.factor (Fin.cast (s.m_face h) i)).n := by
+    rw [n_factor, n_factor, e₁, e₂]
+  refine Triple.ext hn ?_ ?_ ?_
+  · rw [σ_factor, σ_factor, ← h.face_emb, face_face]
+    refine face_heq_face _ _ _ hn fun x ↦ ?_
+    rw [factorEmb_apply, j_face, RelEmbedding.coe_trans, Function.comp_apply, factorEmb_apply]
+    exact congrArg (fun y ↦ h.emb (s.j y)) (Fin.ext (by simp [e₁]))
+  · exact ((s.face h).p_factor_heq i).trans ((s.p_face_heq h _).trans
+      ((congr_arg_heq s.p (Fin.ext (by simp))).trans (s.p_factor_heq _).symm))
+  · exact ((s.face h).q_factor_heq i).trans ((s.p_face_heq h _).trans
+      ((congr_arg_heq s.p (Fin.ext (by simp))).trans (s.q_factor_heq _).symm))
+
+/-- The factors of `s.face h` are those of `s`. -/
+@[simp]
+lemma factors_face : (s.face h).factors = s.factors := by
+  rw [factors_def, factors_def, List.ofFn_congr (s.m_face h)]
+  congr 1; funext i; simp [factor_face]
+
+end face
+
+/-! #### The stratum from a product map -/
+
+section prod
+
+open TauCeti.SimplexCategory
+
+variable (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+
+/-- The vertices of `prod h s₁ s₂`: the gluing `EndpointGluing.map` of `s₁.j`, which keeps the
+last vertex, to `s₂.j`, which keeps the first, so that those of `s₂` are shifted by `t₁.n`. -/
+private def prodJ : Fin (s₁.ℓ + s₂.ℓ + 1) → Fin (t.n + 1) := fun i ↦
+  Fin.cast (congrArg (· + 1) h.n_eq)
+    ((EndpointGluing.map (TopPreserving.homMk (SimplexCategory.Hom.mk s₁.j.toOrderHom) s₁.j_last)
+      (BotPreserving.homMk (SimplexCategory.Hom.mk s₂.j.toOrderHom) s₂.j_zero)).toOrderHom i)
+
+private lemma val_prodJ_of_le {i : Fin (s₁.ℓ + s₂.ℓ + 1)} (hi : (i : ℕ) ≤ s₁.ℓ) :
+    (prodJ h s₁ s₂ i : ℕ) = s₁.j ⟨i, by omega⟩ := by
+  simp only [prodJ, Fin.val_cast]
+  rw [EndpointGluing.map_toOrderHom_val_of_le]
+  · simp
+  · exact hi
+
+private lemma val_prodJ_of_ge {i : Fin (s₁.ℓ + s₂.ℓ + 1)} (hi : s₁.ℓ ≤ (i : ℕ)) :
+    (prodJ h s₁ s₂ i : ℕ) = t₁.n + s₂.j ⟨i - s₁.ℓ, by omega⟩ := by
+  simp only [prodJ, Fin.val_cast]
+  rw [EndpointGluing.map_toOrderHom_val_of_ge]
+  · simp
+  · exact hi
+
+private lemma prodJ_strictMono : StrictMono (prodJ h s₁ s₂) := by
+  refine Fin.strictMono_iff_lt_succ.2 fun i ↦ Fin.lt_def.2 ?_
+  have := i.isLt
+  by_cases hi : (i : ℕ) < s₁.ℓ
+  · rw [val_prodJ_of_le h s₁ s₂ (by simp; omega), val_prodJ_of_le h s₁ s₂ (by simp; omega)]
+    exact s₁.j.strictMono (Fin.lt_def.2 (by simp))
+  · rw [val_prodJ_of_ge h s₁ s₂ (by simp; omega), val_prodJ_of_ge h s₁ s₂ (by simp; omega)]
+    exact Nat.add_lt_add_left (s₂.j.strictMono (Fin.lt_def.2 (by simp; omega))) _
+
+/-- The cut points of `prod h s₁ s₂`: the gluing `EndpointGluing.map` of `s₁.a` to `s₂.a`, so
+that those of `s₂` are shifted by `s₁.ℓ`. -/
+private def prodA : Fin (s₁.m + s₂.m + 1) →o Fin (s₁.ℓ + s₂.ℓ + 1) :=
+  (EndpointGluing.map (TopPreserving.homMk (SimplexCategory.Hom.mk s₁.a) s₁.a_last)
+    (BotPreserving.homMk (SimplexCategory.Hom.mk s₂.a) s₂.a_zero)).toOrderHom
+
+-- `EndpointGluing.map_toOrderHom_val_of_le/_of_ge` at `prodA`: the generators of `prod` and the
+-- proofs of its fields need them before `val_a_prod_of_le/_of_ge` can be stated.
+private lemma val_prodA_of_le {i : Fin (s₁.m + s₂.m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    (prodA s₁ s₂ i : ℕ) = s₁.a ⟨i, by omega⟩ := by
+  rw [prodA, EndpointGluing.map_toOrderHom_val_of_le]
+  · simp
+  · exact hi
+
+private lemma val_prodA_of_ge {i : Fin (s₁.m + s₂.m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    (prodA s₁ s₂ i : ℕ) = s₁.ℓ + s₂.a ⟨i - s₁.m, by omega⟩ := by
+  rw [prodA, EndpointGluing.map_toOrderHom_val_of_ge]
+  · simp
+  · exact hi
+
+private lemma vertex_prod_left {i : Fin (s₁.m + s₂.m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    vertex t₁.σ (s₁.j (s₁.a ⟨i, by omega⟩)) = vertex t.σ (prodJ h s₁ s₂ (prodA s₁ s₂ i)) := by
+  have := (s₁.a ⟨i, by omega⟩).isLt
+  rw [h.vertex_left]; congr 1; ext
+  rw [Triple.IsProd.val_embLeft, val_prodJ_of_le h s₁ s₂ (by rw [val_prodA_of_le s₁ s₂ hi]; omega)]
+  congr 3; exact Fin.ext (val_prodA_of_le s₁ s₂ hi).symm
+
+private lemma vertex_prod_right {i : Fin (s₁.m + s₂.m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    vertex t₂.σ (s₂.j (s₂.a ⟨i - s₁.m, by omega⟩)) =
+      vertex t.σ (prodJ h s₁ s₂ (prodA s₁ s₂ i)) := by
+  rw [h.vertex_right]; congr 1; ext
+  rw [Triple.IsProd.val_embRight, val_prodJ_of_ge h s₁ s₂ (by rw [val_prodA_of_ge s₁ s₂ hi]; omega)]
+  congr 3; exact Fin.ext (by simp only [val_prodA_of_ge s₁ s₂ hi]; omega)
+
+/-- The generators of `prod h s₁ s₂`: those of `s₁`, followed by those of `s₂` after the
+first; the last generator of `s₁` and the first of `s₂` are both the generator of the cut. -/
+private def prodP (i : Fin (s₁.m + s₂.m + 1)) : P.P (vertex t.σ (prodJ h s₁ s₂ (prodA s₁ s₂ i))) :=
+  if hi : (i : ℕ) ≤ s₁.m then P.cast (vertex_prod_left h s₁ s₂ hi) (s₁.p ⟨i, by omega⟩)
+  else P.cast (vertex_prod_right h s₁ s₂ (by omega)) (s₂.p ⟨i - s₁.m, by omega⟩)
+
+private lemma prodP_heq_of_le {i : Fin (s₁.m + s₂.m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    prodP h s₁ s₂ i ≍ s₁.p ⟨i, by omega⟩ := by
+  simp only [prodP, hi, ↓reduceDIte]; exact Generators.cast_heq _ _
+
+private lemma prodP_heq_of_ge {i : Fin (s₁.m + s₂.m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    prodP h s₁ s₂ i ≍ s₂.p ⟨i - s₁.m, by omega⟩ := by
+  rcases hi.lt_or_eq with hi | hi
+  · simp only [prodP, hi.not_ge, ↓reduceDIte]; exact Generators.cast_heq _ _
+  · refine (prodP_heq_of_le h s₁ s₂ hi.ge).trans ?_
+    have h₁ : (⟨i, by omega⟩ : Fin (s₁.m + 1)) = Fin.last _ := Fin.ext hi.symm
+    have h₂ : (⟨i - s₁.m, by omega⟩ : Fin (s₂.m + 1)) = 0 := Fin.ext (by simp; omega)
+    rw [h₁, h₂]
+    exact s₁.p_last.trans (h.q_heq_p.trans s₂.p_zero.symm)
+
+private lemma a_prodP_of_le {i : Fin (s₁.m + s₂.m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    P.a (prodP h s₁ s₂ i) = P.a (s₁.p ⟨i, by omega⟩) :=
+  Generators.a_eq_of_heq (vertex_prod_left h s₁ s₂ hi).symm (prodP_heq_of_le h s₁ s₂ hi)
+
+private lemma a_prodP_of_ge {i : Fin (s₁.m + s₂.m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    P.a (prodP h s₁ s₂ i) = P.a (s₂.p ⟨i - s₁.m, by omega⟩) :=
+  Generators.a_eq_of_heq (vertex_prod_right h s₁ s₂ hi).symm (prodP_heq_of_ge h s₁ s₂ hi)
+
+/-- The stratum of `t` that strata `s₁` and `s₂` of the two sources `t₁` and `t₂` of a product
+map into `t` give: the vertices and cut points of `s₁`, followed by those of `s₂` shifted by
+`t₁.n`, so that the vertex `t₁.n`, with the generator of the cut, becomes a cut point. -/
+def prod : Stratum t where
+  ℓ := s₁.ℓ + s₂.ℓ
+  j := OrderEmbedding.ofStrictMono _ (prodJ_strictMono h s₁ s₂)
+  j_zero := by
+    ext
+    rw [OrderEmbedding.coe_ofStrictMono, val_prodJ_of_le h s₁ s₂ (Nat.zero_le _)]
+    simp [s₁.j_zero]
+  j_last := by
+    have := h.n_eq
+    ext
+    rw [OrderEmbedding.coe_ofStrictMono, val_prodJ_of_ge h s₁ s₂ (by simp)]
+    simp only [Fin.val_last, Nat.add_sub_cancel_left]
+    rw [show (⟨s₂.ℓ, by omega⟩ : Fin (s₂.ℓ + 1)) = Fin.last _ from rfl, s₂.j_last, Fin.val_last]
+    omega
+  m := s₁.m + s₂.m
+  one_le_m := by have := s₁.one_le_m; omega
+  a := prodA s₁ s₂
   a_zero := by
-    simp [s.a_zero,
-      Fin.succAbove_ne_zero_zero (Fin.castSucc_ne_zero_iff.2 (s.indexAbove_ne_zero hv))]
-  a_last := by simp [s.a_last]
-  p i := P.cast (congrArg (vertex t.σ) (by simp)) (s.p i)
-  p_zero := (Generators.cast_heq _ _).trans s.p_zero
-  p_last := (Generators.cast_heq _ _).trans s.p_last
-  lt i h := by
-    simpa only [Generators.a_cast] using s.lt i (Fin.succAbove_right_injective h)
+    ext
+    rw [val_prodA_of_le s₁ s₂ (Nat.zero_le _)]
+    simp [s₁.a_zero]
+  a_last := by
+    ext
+    rw [val_prodA_of_ge s₁ s₂ (by simp)]
+    simp only [Fin.val_last, Nat.add_sub_cancel_left]
+    rw [show (⟨s₂.m, by omega⟩ : Fin (s₂.m + 1)) = Fin.last _ from rfl, s₂.a_last, Fin.val_last]
+  p := prodP h s₁ s₂
+  p_zero := (prodP_heq_of_le h s₁ s₂ (by simp)).trans (s₁.p_zero.trans h.p_heq)
+  p_last := (prodP_heq_of_ge h s₁ s₂ (by simp)).trans
+    ((congr_arg_heq s₂.p (Fin.ext (by simp))).trans (s₂.p_last.trans h.q_heq))
+  lt i hi := by
+    have hi' : (prodA s₁ s₂ i.castSucc : ℕ) = prodA s₁ s₂ i.succ := congrArg Fin.val hi
+    by_cases hm : (i : ℕ) < s₁.m
+    · have h₁ : (i.castSucc : ℕ) ≤ s₁.m := by simp; omega
+      have h₂ : (i.succ : ℕ) ≤ s₁.m := by simp; omega
+      refine (a_prodP_of_le h s₁ s₂ h₁).trans_lt
+        (lt_of_lt_of_eq ?_ (a_prodP_of_le h s₁ s₂ h₂).symm)
+      refine s₁.lt ⟨i, hm⟩ (Fin.ext ?_)
+      rw [val_prodA_of_le s₁ s₂ h₁, val_prodA_of_le s₁ s₂ h₂] at hi'
+      exact hi'
+    · have h₁ : s₁.m ≤ (i.castSucc : ℕ) := by simp; omega
+      have h₂ : s₁.m ≤ (i.succ : ℕ) := by simp; omega
+      refine (a_prodP_of_ge h s₁ s₂ h₁).trans_lt
+        (lt_of_lt_of_eq ?_ (a_prodP_of_ge h s₁ s₂ h₂).symm)
+      rw [val_prodA_of_ge s₁ s₂ h₁, val_prodA_of_ge s₁ s₂ h₂, Nat.add_left_cancel_iff] at hi'
+      have := s₂.lt ⟨i - s₁.m, by omega⟩ (Fin.ext (by convert hi' using 3 <;> simp; omega))
+      rwa [show (⟨i.castSucc - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+          (⟨i - s₁.m, by omega⟩ : Fin s₂.m).castSucc from Fin.ext (by simp),
+        show (⟨i.succ - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+          (⟨i - s₁.m, by omega⟩ : Fin s₂.m).succ from Fin.ext (by simp; omega)]
 
 @[simp]
-lemma ℓ_addVertex : (s.addVertex hv).ℓ = s.ℓ + 1 := (rfl)
+lemma ℓ_prod : (prod h s₁ s₂).ℓ = s₁.ℓ + s₂.ℓ := (rfl)
 
 @[simp]
-lemma m_addVertex : (s.addVertex hv).m = s.m := (rfl)
+lemma m_prod : (prod h s₁ s₂).m = s₁.m + s₂.m := (rfl)
 
-/-- The kept vertices of `s.addVertex hv` are those of `s` with `v` inserted at the index
-`s.indexAbove hv`. -/
-lemma coe_j_addVertex :
-    ⇑(s.addVertex hv).j =
-      Fin.insertNth (α := fun _ ↦ Fin (t.n + 1)) (s.indexAbove hv).castSucc v s.j :=
-  (rfl)
+/-- The first vertices of `prod h s₁ s₂` are those of `s₁`. -/
+lemma val_j_prod_of_le {i : Fin ((prod h s₁ s₂).ℓ + 1)} (hi : (i : ℕ) ≤ s₁.ℓ) :
+    ((prod h s₁ s₂).j i : ℕ) = s₁.j ⟨i, by omega⟩ :=
+  val_prodJ_of_le h s₁ s₂ hi
 
-/-- The kept vertices of `s.addVertex hv` other than `v` are those of `s`, with their indices
-moved past `s.indexAbove hv`. -/
+/-- The last vertices of `prod h s₁ s₂` are those of `s₂`, shifted by `t₁.n`. -/
+lemma val_j_prod_of_ge {i : Fin ((prod h s₁ s₂).ℓ + 1)} (hi : s₁.ℓ ≤ (i : ℕ)) :
+    ((prod h s₁ s₂).j i : ℕ) =
+      t₁.n + s₂.j ⟨i - s₁.ℓ, by have := i.isLt; have := ℓ_prod h s₁ s₂; omega⟩ :=
+  val_prodJ_of_ge h s₁ s₂ hi
+
+/-- The first cut points of `prod h s₁ s₂` are those of `s₁`. -/
+lemma val_a_prod_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    ((prod h s₁ s₂).a i : ℕ) = s₁.a ⟨i, by omega⟩ :=
+  val_prodA_of_le s₁ s₂ hi
+
+/-- The last cut points of `prod h s₁ s₂` are those of `s₂`, shifted by `s₁.ℓ`. -/
+lemma val_a_prod_of_ge {i : Fin ((prod h s₁ s₂).m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    ((prod h s₁ s₂).a i : ℕ) =
+      s₁.ℓ + s₂.a ⟨i - s₁.m, by have := i.isLt; have := m_prod h s₁ s₂; omega⟩ :=
+  val_prodA_of_ge s₁ s₂ hi
+
+/-- The first generators of `prod h s₁ s₂` are those of `s₁`. -/
+lemma p_prod_heq_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    (prod h s₁ s₂).p i ≍ s₁.p ⟨i, by omega⟩ :=
+  prodP_heq_of_le h s₁ s₂ hi
+
+/-- The last generators of `prod h s₁ s₂` are those of `s₂`; the generator at the cut `t₁.n`
+is both the last of `s₁` and the first of `s₂`. -/
+lemma p_prod_heq_of_ge {i : Fin ((prod h s₁ s₂).m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    (prod h s₁ s₂).p i ≍
+      s₂.p ⟨i - s₁.m, by have := i.isLt; have := m_prod h s₁ s₂; omega⟩ :=
+  prodP_heq_of_ge h s₁ s₂ hi
+
+/-- A product map adds the codimensions of its two strata, and one more for the new cut. -/
 @[simp]
-lemma j_addVertex_succAbove (k : Fin (s.ℓ + 1)) :
-    (s.addVertex hv).j ((s.indexAbove hv).castSucc.succAbove k) = s.j k := by
-  rw [coe_j_addVertex, Fin.insertNth_apply_succAbove]
+lemma codim_prod : (prod h s₁ s₂).codim = s₁.codim + s₂.codim + 1 := by
+  have := h.n_eq; have := s₁.ℓ_le; have := s₂.ℓ_le; have := s₁.one_le_m; have := s₂.one_le_m
+  simp only [codim_def, m_prod, ℓ_prod]; omega
 
-/-- The added vertex `v` has the index `s.indexAbove hv` in `s.addVertex hv`. -/
-lemma j_addVertex_indexAbove : (s.addVertex hv).j (s.indexAbove hv).castSucc = v := by
-  rw [coe_j_addVertex, Fin.insertNth_apply_same]
+/-- The first factors of `prod h s₁ s₂` are those of `s₁`. -/
+lemma factor_prod_of_lt (i : Fin (prod h s₁ s₂).m) (hi : (i : ℕ) < s₁.m) :
+    (prod h s₁ s₂).factor i = s₁.factor ⟨i, hi⟩ := by
+  have h₁ : (i.castSucc : ℕ) ≤ s₁.m := by simp; omega
+  have h₂ : (i.succ : ℕ) ≤ s₁.m := by simp; omega
+  have e₁ := val_a_prod_of_le h s₁ s₂ h₁
+  have e₂ := val_a_prod_of_le h s₁ s₂ h₂
+  have hn : ((prod h s₁ s₂).factor i).n = (s₁.factor ⟨i, hi⟩).n := by
+    rw [n_factor, n_factor, e₁, e₂]; rfl
+  refine Triple.ext hn ?_ ?_ ?_
+  · rw [σ_factor, σ_factor, ← h.face_embLeft, face_face]
+    refine face_heq_face _ _ _ hn fun x ↦ Fin.ext ?_
+    have := (s₁.a ⟨_, Nat.lt_succ_of_le h₂⟩).isLt
+    have := x.isLt
+    simp only [n_factor] at hn
+    rw [factorEmb_apply]
+    refine (val_j_prod_of_le h s₁ s₂ (by simp only [e₁, e₂] at hn this ⊢; omega)).trans ?_
+    rw [RelEmbedding.coe_trans, Function.comp_apply, Triple.IsProd.val_embLeft, factorEmb_apply]
+    congr 3
+    simp [e₁]
+  · exact ((prod h s₁ s₂).p_factor_heq _).trans ((p_prod_heq_of_le h s₁ s₂ h₁).trans
+      ((congr_arg_heq s₁.p (Fin.ext (by simp))).trans (s₁.p_factor_heq _).symm))
+  · exact ((prod h s₁ s₂).q_factor_heq _).trans ((p_prod_heq_of_le h s₁ s₂ h₂).trans
+      ((congr_arg_heq s₁.p (Fin.ext (by simp))).trans (s₁.q_factor_heq _).symm))
 
-/-- The cut points of `s.addVertex hv` are those of `s`, moved past the added vertex. -/
+/-- The last factors of `prod h s₁ s₂` are those of `s₂`. -/
+lemma factor_prod_of_ge (i : Fin (prod h s₁ s₂).m) (hi : s₁.m ≤ (i : ℕ)) :
+    (prod h s₁ s₂).factor i = s₂.factor ⟨i - s₁.m, by have := i.isLt; simp at this; omega⟩ := by
+  have := i.isLt; simp only [m_prod] at this
+  have h₁ : s₁.m ≤ (i.castSucc : ℕ) := by simp; omega
+  have h₂ : s₁.m ≤ (i.succ : ℕ) := by simp; omega
+  have e₁ := val_a_prod_of_ge h s₁ s₂ h₁
+  have e₂ := val_a_prod_of_ge h s₁ s₂ h₂
+  have i₁ : (⟨i.castSucc - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+      (⟨i - s₁.m, by omega⟩ : Fin s₂.m).castSucc := Fin.ext (by simp)
+  have i₂ : (⟨i.succ - s₁.m, by simp; omega⟩ : Fin (s₂.m + 1)) =
+      (⟨i - s₁.m, by omega⟩ : Fin s₂.m).succ := Fin.ext (by simp; omega)
+  rw [i₁] at e₁; rw [i₂] at e₂
+  have hn : ((prod h s₁ s₂).factor i).n = (s₂.factor ⟨i - s₁.m, by omega⟩).n := by
+    rw [n_factor, n_factor, e₁, e₂]; omega
+  refine Triple.ext hn ?_ ?_ ?_
+  · rw [σ_factor, σ_factor, ← h.face_embRight, face_face]
+    refine face_heq_face _ _ _ hn fun x ↦ Fin.ext ?_
+    have := (s₂.a (⟨i - s₁.m, by omega⟩ : Fin s₂.m).succ).isLt
+    have := x.isLt
+    simp only [n_factor] at hn
+    rw [factorEmb_apply]
+    refine (val_j_prod_of_ge h s₁ s₂ (by simp only [e₁]; omega)).trans ?_
+    rw [RelEmbedding.coe_trans, Function.comp_apply, Triple.IsProd.val_embRight, factorEmb_apply]
+    congr 3
+    ext; simp [e₁]; omega
+  · refine ((prod h s₁ s₂).p_factor_heq _).trans ((p_prod_heq_of_ge h s₁ s₂ h₁).trans ?_)
+    rw [i₁]; exact (s₂.p_factor_heq _).symm
+  · refine ((prod h s₁ s₂).q_factor_heq _).trans ((p_prod_heq_of_ge h s₁ s₂ h₂).trans ?_)
+    rw [i₂]; exact (s₂.q_factor_heq _).symm
+
+/-- The factors of `prod h s₁ s₂` are those of `s₁` followed by those of `s₂`. -/
 @[simp]
-lemma a_addVertex (i : Fin (s.m + 1)) :
-    (s.addVertex hv).a i = (s.indexAbove hv).castSucc.succAbove (s.a i) :=
-  (rfl)
+lemma factors_prod : (prod h s₁ s₂).factors = s₁.factors ++ s₂.factors := by
+  rw [factors_def, factors_def, factors_def]
+  refine (List.ofFn_add (f := ((prod h s₁ s₂).factor : Fin (s₁.m + s₂.m) → Triple P))).trans ?_
+  congr 1 <;> congr 1 <;> funext i
+  · exact (factor_prod_of_lt h s₁ s₂ _ (by simp)).trans (congrArg s₁.factor (Fin.ext (by simp)))
+  · exact (factor_prod_of_ge h s₁ s₂ _ (by simp)).trans (congrArg s₂.factor (Fin.ext (by simp)))
 
-/-- The generators of `s.addVertex hv` are those of `s`. -/
-lemma p_addVertex_heq (i : Fin (s.m + 1)) : (s.addVertex hv).p i ≍ s.p i :=
-  Generators.cast_heq (congrArg (vertex t.σ) (s.j_addVertex_succAbove hv (s.a i)).symm) (s.p i)
+/-- The vertices of `prod h s₁ s₂` are those of `s₁` and those of `s₂`, carried into `t.σ`. -/
+lemma vertices_prod : (prod h s₁ s₂).vertices =
+    h.embLeft '' s₁.vertices ∪ h.embRight '' s₂.vertices := by
+  rw [vertices_def, vertices_def, vertices_def]
+  have hℓ := ℓ_prod h s₁ s₂
+  ext v
+  constructor
+  · rintro ⟨i, rfl⟩
+    by_cases hi : (i : ℕ) ≤ s₁.ℓ
+    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, Fin.ext (val_j_prod_of_le h s₁ s₂ hi).symm⟩
+    · exact Or.inr ⟨_, ⟨⟨i - s₁.ℓ, by omega⟩, rfl⟩,
+        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by omega)).trans (by simp)).symm⟩
+  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
+    · exact ⟨⟨x, by omega⟩, Fin.ext ((val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp))⟩
+    · exact ⟨⟨s₁.ℓ + x, by omega⟩,
+        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp))⟩
 
-/-- Adding a vertex does not change the cut pair at any cut point. -/
-@[simp]
-lemma cut_addVertex (i : Fin (s.m + 1)) : (s.addVertex hv).cut i = s.cut i := by
-  rw [cut_def]
-  -- `a_addVertex` holds by `rfl`, so `j_addVertex_succAbove` states the equality of vertices
-  exact ((s.addVertex hv).cut_def i).trans
-    (Sigma.ext (s.j_addVertex_succAbove hv (s.a i)) (s.p_addVertex_heq hv i))
+/-- The cut vertices of `prod h s₁ s₂` up to the cut `t₁.n` are those of `s₁`. -/
+lemma j_a_prod_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
+    (prod h s₁ s₂).j ((prod h s₁ s₂).a i) = h.embLeft (s₁.j (s₁.a ⟨i, by omega⟩)) := by
+  have := (s₁.a ⟨i, by omega⟩).isLt
+  refine Fin.ext ((val_j_prod_of_le h s₁ s₂ (by rw [val_a_prod_of_le h s₁ s₂ hi]; omega)).trans ?_)
+  rw [Triple.IsProd.val_embLeft]
+  congr 2; ext; exact val_a_prod_of_le h s₁ s₂ hi
 
-/-- Adding a vertex lowers the codimension by one. -/
-lemma codim_addVertex : (s.addVertex hv).codim + 1 = s.codim := by
-  have := (s.addVertex hv).ℓ_le
-  simp only [codim_def, ℓ_addVertex, m_addVertex] at this ⊢
-  omega
+/-- The cut vertices of `prod h s₁ s₂` from the cut `t₁.n` on are those of `s₂`. -/
+lemma j_a_prod_of_ge {i : Fin ((prod h s₁ s₂).m + 1)} (hi : s₁.m ≤ (i : ℕ)) :
+    (prod h s₁ s₂).j ((prod h s₁ s₂).a i) =
+      h.embRight (s₂.j (s₂.a ⟨i - s₁.m, by have := i.isLt; have := m_prod h s₁ s₂; omega⟩)) := by
+  refine Fin.ext ((val_j_prod_of_ge h s₁ s₂
+    ((Nat.le_add_right _ _).trans_eq (val_a_prod_of_ge h s₁ s₂ hi).symm)).trans ?_)
+  rw [Triple.IsProd.val_embRight]
+  congr 3; ext; simp [val_a_prod_of_ge h s₁ s₂ hi]
 
-/-- Adding a vertex `v` adds `v` to the kept vertices. -/
-@[simp]
-lemma vertices_addVertex : (s.addVertex hv).vertices = insert v s.vertices := by
-  rw [vertices_def, vertices_def, coe_j_addVertex]
-  exact Fin.range_insertNth ..
+/-- The cut vertices of `prod h s₁ s₂` are those of `s₁` and those of `s₂`, carried into
+`t.σ`; the last of `s₁` and the first of `s₂` both become the vertex `t₁.n`. -/
+lemma range_j_comp_a_prod : Set.range ((prod h s₁ s₂).j ∘ (prod h s₁ s₂).a) =
+    h.embLeft '' Set.range (s₁.j ∘ s₁.a) ∪ h.embRight '' Set.range (s₂.j ∘ s₂.a) := by
+  have hm := m_prod h s₁ s₂
+  ext v
+  constructor
+  · rintro ⟨i, rfl⟩
+    by_cases hi : (i : ℕ) ≤ s₁.m
+    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (j_a_prod_of_le h s₁ s₂ hi).symm⟩
+    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (j_a_prod_of_ge h s₁ s₂ (by omega)).symm⟩
+  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
+    · exact ⟨⟨x, by omega⟩, j_a_prod_of_le h s₁ s₂ (by simp; omega)⟩
+    · refine ⟨⟨s₁.m + x, by omega⟩, (j_a_prod_of_ge h s₁ s₂ (by simp)).trans ?_⟩
+      simp
 
-/-- Adding a vertex does not change the cut pairs. -/
-@[simp]
-lemma cuts_addVertex : (s.addVertex hv).cuts = s.cuts := by
-  rw [cuts_def, cuts_def]
-  exact congrArg Set.range (funext (s.cut_addVertex hv))
+/-- The cut pairs of `prod h s₁ s₂`, each a cut vertex with its generator, are those of `s₁` and
+those of `s₂`, carried into `t.σ`; the last pair of `s₁` and the first of `s₂` both become the
+vertex `t₁.n` with the generator of the cut. -/
+lemma cuts_prod :
+    (prod h s₁ s₂).cuts =
+      Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) '' s₁.cuts ∪
+        Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) '' s₂.cuts := by
+  have hm := m_prod h s₁ s₂
+  have hl : ∀ (i : Fin ((prod h s₁ s₂).m + 1)) (hi : (i : ℕ) ≤ s₁.m),
+      (prod h s₁ s₂).cut i =
+        Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) (s₁.cut ⟨i, by omega⟩) := by
+    intro i hi
+    rw [cut_def, cut_def]
+    exact Sigma.ext (j_a_prod_of_le h s₁ s₂ hi)
+      ((p_prod_heq_of_le h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_left _) _).symm)
+  have hr : ∀ (i : Fin ((prod h s₁ s₂).m + 1)) (hi : s₁.m ≤ (i : ℕ)),
+      (prod h s₁ s₂).cut i =
+        Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v))
+          (s₂.cut ⟨i - s₁.m, by omega⟩) := by
+    intro i hi
+    rw [cut_def, cut_def]
+    exact Sigma.ext (j_a_prod_of_ge h s₁ s₂ hi)
+      ((p_prod_heq_of_ge h s₁ s₂ hi).trans (Generators.cast_heq (h.vertex_right _) _).symm)
+  rw [cuts_def, cuts_def, cuts_def]
+  ext x
+  constructor
+  · rintro ⟨i, rfl⟩
+    by_cases hi : (i : ℕ) ≤ s₁.m
+    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (hl i hi).symm⟩
+    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (hr i (by omega)).symm⟩
+  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
+    · exact ⟨⟨x, by omega⟩, hl _ (by simp; omega)⟩
+    · refine ⟨⟨s₁.m + x, by omega⟩, (hr _ (by simp)).trans ?_⟩
+      exact congrArg _ (congrArg s₂.cut (Fin.ext (by simp)))
 
-end addVertex
+end prod
 
 end Stratum
 
