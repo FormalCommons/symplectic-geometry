@@ -44,7 +44,15 @@ those of Tau Ceti's `TauCeti.effectiveClasses`, which this file bundles into a s
 So the class of a stable map lies in `TauCeti.effectiveClasses (Jfam p) g n`
 (`SymplecticGeometry.StableMap.class_mem_effectiveClasses`), and its curve satisfies the
 conditions on the curve alone, `SymplecticGeometry.IsPrestableDomain g`, which stable domain
-curves share (`SymplecticGeometry.StableMap.isPrestableDomain`).
+curves share (`SymplecticGeometry.StableMap.SmoothNodalMap.isPrestableDomain`).
+
+All of these conditions but pseudoholomorphicity and finite isotropy involve no almost complex
+structure. They make up the structure `SymplecticGeometry.StableMap.SmoothNodalMap I M g n β`: a
+curve as above with a map `u` that is smooth on every component, agrees at the two points of
+each flag pair, and has class `β`. A stable map extends it by the parameter `p`, the
+`Jfam p`-holomorphicity of `u` on every component and the finiteness of the isotropy group,
+and thickened maps (`SymplecticGeometry.StableMap.ThickenedMap`) extend it by their own data,
+so that both share its fields and lemmas.
 
 An arrow between two stable maps is an arrow of Tau Ceti's map groupoid
 `(TauCeti.NodalGluing.AuxiliaryMarkedCurve.mapFunctor 𝓘(ℂ) ∞ (Fin n) Empty M).Elements` between
@@ -86,8 +94,11 @@ in that universe; every curve of the source is isomorphic to one of them.
 
 ## Main definitions
 
+* `SymplecticGeometry.StableMap.SmoothNodalMap I M g n β`: smooth maps of class `β` from
+  prestable domains of genus `g` with `n` ordered marks.
+* `SymplecticGeometry.StableMap.SmoothNodalMap.toElements`: the underlying object of the map
+  groupoid.
 * `SymplecticGeometry.StableMap Jfam g n β`: stable maps of type `(g, n)` in the class `β`.
-* `SymplecticGeometry.StableMap.toElements`: the underlying object of the map groupoid.
 * The groupoid of stable maps, with `SymplecticGeometry.StableMap.homMk`,
   `SymplecticGeometry.StableMap.homMkOfAuxiliaryIso`, and the forgetful functor
   `SymplecticGeometry.StableMap.toElementsFunctor` to the map groupoid.
@@ -103,8 +114,10 @@ in that universe; every curve of the source is isomorphic to one of them.
 
 ## Main results
 
-* `SymplecticGeometry.StableMap.isPrestableDomain`: the curve of a stable map is a prestable
-  domain.
+* `SymplecticGeometry.StableMap.SmoothNodalMap.isPrestableDomain`: the curve of a smooth map
+  from a prestable domain, and so of a stable map, is a prestable domain.
+* `SymplecticGeometry.StableMap.isPrestableMap`: the map of a stable map is a prestable map in
+  the sense of Tau Ceti.
 * `SymplecticGeometry.StableMap.class_mem_effectiveClasses`: the class of a stable map is
   effective.
 * `SymplecticGeometry.StableMap.isIsomorphic_iff`: two stable maps are isomorphic exactly when
@@ -132,23 +145,23 @@ public section
 noncomputable section
 
 open CategoryTheory TauCeti TauCeti.NodalGluing Set Module Manifold
-open scoped Manifold ContDiff
+open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 namespace SymplecticGeometry
 
-variable {E H M P : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable {E H : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} {M P : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M]
 
-/-- **A stable map** of type `(g, n)` in the class `β`, for a family `Jfam` of almost complex
-structures on `M` over `P`: a parameter `p`, a nodal curve with `n` ordered marks and no auxiliary
-marks, presented by finitely many Hausdorff compact connected Riemann surfaces glued at finitely
-many flag pairs into a connected curve, and a `Jfam p`-holomorphic map `u` from it, such that the
-curve has arithmetic genus `g`, only finitely many automorphisms of the marked curve intertwine
-`u`, and `u_*[C] = β`. -/
-structure StableMap (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
-    (β : secondHomology M) where
-  /-- The parameter of the stable map. -/
-  p : P
+variable (I M) in
+/-- **A smooth map from a prestable domain** of genus `g` with `n` ordered marks, in the class
+`β`: a nodal curve with `n` ordered marks and no auxiliary marks, presented by finitely many
+Hausdorff compact connected Riemann surfaces glued at finitely many flag pairs into a connected
+curve of arithmetic genus `g`, and a map `u` from its normalization to `M` that is smooth on every
+component, takes the same value at the two points of every flag pair, and satisfies
+`u_*[C] = β`. No almost complex structure enters: stable maps (`SymplecticGeometry.StableMap`)
+and thickened maps (`SymplecticGeometry.StableMap.ThickenedMap`) extend it by their equations. -/
+structure StableMap.SmoothNodalMap (g n : ℕ) (β : secondHomology M) where
   /-- The marked nodal curve. -/
   curve : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty
   /-- The map, on the normalization of the curve. -/
@@ -162,50 +175,84 @@ structure StableMap (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
   [compactSpace (i : curve.ι) : CompactSpace (curve.X i)]
   [connectedSpace (i : curve.ι) : ConnectedSpace (curve.X i)]
   [connectedSpace_gluedCurve : ConnectedSpace (GluedCurve curve.data)]
-  /-- The map is `Jfam p`-holomorphic on every component and descends to the glued curve. -/
-  isPrestableMap : IsPrestableMap (Jfam p) curve.data u
+  /-- The map is smooth on every component. -/
+  contMDiff (i : curve.ι) : ContMDiff 𝓘(ℝ, ℂ) I ∞ fun z : curve.X i ↦ u ⟨i, z⟩
+  /-- The map takes the same value at the two points of every flag pair. -/
+  apply_fstPoint (f : curve.Flag) : u (fstPoint curve.data f) = u (sndPoint curve.data f)
   /-- The curve has arithmetic genus `g`. -/
   genus_eq : (dualGraph (fun i ↦ surfaceGenus (curve.X i)) curve.marking).arithmeticGenus = g
-  /-- Only finitely many automorphisms of the marked curve intertwine the map. -/
-  finite_isotropy : Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ curve.marking u)
   /-- The class of the map is `β`. -/
-  class_eq : normalizationClass ⟨u, isPrestableMap.continuous⟩ = β
+  class_eq : normalizationClass ⟨u, continuous_sigma fun i ↦ (contMDiff i).continuous⟩ = β
 
-namespace StableMap
+namespace StableMap.SmoothNodalMap
+
+omit [IsManifold I ∞ M]
 
 attribute [instance] fintypeIndex decidableEqIndex fintypeFlag decidableEqFlag t2Space isManifold
   compactSpace connectedSpace connectedSpace_gluedCurve
 
+variable {g n : ℕ} {β : secondHomology M}
+
+/-- **The curve of a smooth map from a prestable domain is a prestable domain** of genus `g`: it
+has finitely many components and flag pairs, Hausdorff, compact and connected complex manifolds
+as components, a connected glued curve, and arithmetic genus `g`. -/
+theorem isPrestableDomain (x : SmoothNodalMap I M g n β) : IsPrestableDomain g x.curve :=
+  .mk x.genus_eq
+
+/-- The map is continuous on the normalization. -/
+theorem continuous_u (x : SmoothNodalMap I M g n β) : Continuous x.u :=
+  continuous_sigma fun i ↦ (x.contMDiff i).continuous
+
+-- Exposed so that `x.toElements.obj` is `x.curve` by definition: the arrows of the map groupoid
+-- between `x.toElements` and `y.toElements` are then isomorphisms of `x.curve` and `y.curve`.
+-- Reducible so that `simp` identifies `x.toElements.obj` with `x.curve` when it closes a goal
+-- whose two sides' types differ only there, as in
+-- `SymplecticGeometry.StableMap.homToElements_homMkOfAuxiliaryIso_hom`.
+/-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
+@[expose, reducible] def toElements (x : SmoothNodalMap I M g n β) :
+    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
+  Functor.elementsMk _ x.curve x.u
+
+@[simp]
+theorem toElements_obj (x : SmoothNodalMap I M g n β) : x.toElements.obj = x.curve :=
+  (rfl)
+
+@[simp]
+theorem toElements_val (x : SmoothNodalMap I M g n β) : x.toElements.val = x.u :=
+  (rfl)
+
+end StableMap.SmoothNodalMap
+
+/-- **A stable map** of type `(g, n)` in the class `β`, for a family `Jfam` of almost complex
+structures on `M` over `P`: a smooth map `u` from a prestable domain of genus `g` with `n` ordered
+marks, in the class `β` (`SymplecticGeometry.StableMap.SmoothNodalMap`), together with a
+parameter `p`, such that `u` is `Jfam p`-holomorphic on every component and only finitely many
+automorphisms of the marked curve intertwine `u`. -/
+structure StableMap (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) extends StableMap.SmoothNodalMap I M g n β where
+  /-- The parameter of the stable map. -/
+  p : P
+  /-- The map is `Jfam p`-holomorphic on every component. -/
+  isPseudoholomorphic (i : curve.ι) :
+    IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (curve.X i)) (Jfam p)
+      fun z : curve.X i ↦ u ⟨i, z⟩
+  /-- Only finitely many automorphisms of the marked curve intertwine the map. -/
+  finite_isotropy : Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ curve.marking u)
+
+namespace StableMap
+
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {g n : ℕ} {β : secondHomology M}
 
-/-- **The curve of a stable map is a prestable domain** of genus `g`: it has finitely many
-components and flag pairs, Hausdorff, compact and connected complex manifolds as components, a
-connected glued curve, and arithmetic genus `g`. -/
-theorem isPrestableDomain (x : StableMap Jfam g n β) : IsPrestableDomain g x.curve :=
-  .mk x.genus_eq
+/-- **The map of a stable map is a prestable map** for `Jfam p`: smooth and `Jfam p`-holomorphic
+on every component, with equal values at the two points of each node. -/
+theorem isPrestableMap (x : StableMap Jfam g n β) : IsPrestableMap (Jfam x.p) x.curve.data x.u :=
+  ⟨x.contMDiff, x.isPseudoholomorphic, x.apply_fstPoint⟩
 
 /-- **The class of a stable map is effective.** -/
 theorem class_mem_effectiveClasses (x : StableMap Jfam g n β) :
     β ∈ effectiveClasses (Jfam x.p) g n := by
   simpa only [x.class_eq] using
     normalizationClass_mem_effectiveClasses x.isPrestableMap x.genus_eq x.finite_isotropy
-
--- Exposed so that `x.toElements.obj` is `x.curve` by definition: the arrows of the map groupoid
--- between `x.toElements` and `y.toElements` are then isomorphisms of `x.curve` and `y.curve`.
--- Reducible so that `simp` identifies `x.toElements.obj` with `x.curve` when it closes a goal
--- whose two sides' types differ only there, as in `homToElements_homMkOfAuxiliaryIso_hom`.
-/-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
-@[expose, reducible] def toElements (x : StableMap Jfam g n β) :
-    (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
-  Functor.elementsMk _ x.curve x.u
-
-@[simp]
-theorem toElements_obj (x : StableMap Jfam g n β) : x.toElements.obj = x.curve :=
-  (rfl)
-
-@[simp]
-theorem toElements_val (x : StableMap Jfam g n β) : x.toElements.val = x.u :=
-  (rfl)
 
 /-! ### The groupoid of stable maps -/
 
