@@ -42,6 +42,7 @@ import TauCeti.Geometry.Manifold.ExtChartAt
 public import SymplecticGeometry.Geometry.Symplectic.Weinstein.OfStein
 import TauCeti.Geometry.Manifold.VectorField.Immersion
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # Stable sets of the flow of a Weinstein structure
@@ -270,7 +271,7 @@ private theorem eq_add_of_mem_localStableGraph {P : E →L[ℝ] E} (hP : IsIdemp
   simp only at hw
   have hPu : P u = w := by
     rw [← hw, map_add, hPg, add_zero, ← hv]
-    exact ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P v, v, rfl⟩
+    exact ContinuousLinearMap.IsIdempotentElem.apply_apply hP v
   rw [hPu, hw]
 
 namespace IsWeinsteinStructure
