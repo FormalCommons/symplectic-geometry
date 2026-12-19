@@ -273,7 +273,10 @@ end
   notices, so:
   - They go in a file of their own, at the path of Tau Ceti's file with
     `SymplecticGeometry/` in place of `TauCeti/`, under Tau Ceti's names and
-    namespaces. A move of Tau Ceti past them then deletes the file. Add no
+    namespaces. A move of Tau Ceti past them then deletes the file. Where
+    Tau Ceti has only some of a copy's declarations, the move removes those
+    from the copy, imports Tau Ceti's file in it, and says so in its module
+    docstring; its header and the rest of it stay. Add no
     declaration of your own to such a file, and copy none into a file with
     the header above. If the library's own file already has that path, the
     copy goes in the sibling `FromTauCeti.lean`: for Tau Ceti's
@@ -303,15 +306,47 @@ end
     at the pinned commit or on its main branch, which no other file can
     use. Copy it, with the `private` declarations of Tau Ceti's file that
     it needs, under Tau Ceti's names and namespace, and make them public:
-    that is the one change beyond those above, and the module docstring
-    says so. Do not write such a declaration anew under another name,
-    since Tau Ceti has it (*Use what exists*). In place of the deletion
-    that the first point asks for, a move of Tau Ceti keeps the file while
-    they stay `private`, and it stays a copy of the commit that it names.
-    Once a move makes them public, `node .github/name-clashes.mjs` reports
-    their names, and CI fails until the move deletes the copies and moves
-    their uses to Tau Ceti's. Such a file is
-    `SymplecticGeometry/Dynamics/LambdaLemma/Nonlinear.lean`.
+    that, and a rename where a name is taken as below, are the only
+    changes beyond those above, and the module docstring says so. Do not
+    write such a declaration anew under another name, since Tau Ceti has
+    it (*Use what exists*). Such a file is
+    `SymplecticGeometry/Dynamics/LambdaLemma/Nonlinear.lean`. For these
+    copies, the following points hold, both when you make one and at a
+    move, in place of the first point's deletion at a move:
+    - Tau Ceti needs a `private` name to be unique only in its own file,
+      so once public, a copy's full name may be that of a public
+      declaration of Tau Ceti, in any module, or of the library, another
+      copy included. Check this when you make the copy, and at a move
+      for each copy's name that `node .github/name-clashes.mjs` reports.
+      If the declaration of that name is Tau Ceti's, and is the original
+      made public or says the same or more, drop the copy and move its
+      uses to it, specialized where it is more general. If it is the
+      library's own, not a copy, and says the same or less, keep the
+      copy, move that declaration's uses to it, specialized where needed,
+      and delete that declaration. Of two copies, where one says the same
+      as the other or more, keep it and move the other's uses to it,
+      specialized where needed. Otherwise give the copy the closest free
+      name in the same namespace, such as Tau Ceti's name with a suffix,
+      rename its uses in the copy to match, and give each such name with Tau Ceti's in the module
+      docstring. The script cannot match a renamed copy to its original,
+      so the next point finds that by its Tau Ceti name.
+    - At each move, look up every copied declaration in Tau Ceti's file
+      at the new commit: by its Tau Ceti name, and if that name is gone,
+      by its statement. If Tau Ceti has it public, under any name, or has
+      a public declaration that says the same or more, delete the copy
+      and move its uses to Tau Ceti's declaration, specialized where it
+      is more general. Otherwise keep the copy as it is, a copy of the
+      commit that it names: while Tau Ceti keeps it `private`, under
+      either name, and also if Tau Ceti has removed it with nothing in
+      its place. Then delete every copied declaration that nothing left
+      in the library uses, such as a helper copied only for one now
+      deleted, and the file once it holds none.
+    - One copy can hold both declarations that the pinned version lacks
+      and `private` ones made public. A move treats the former as the
+      first point says for a copy of which Tau Ceti has only some
+      declarations, and the latter as the point above says: the file
+      keeps its header and what is left, and its module docstring says
+      what it no longer holds.
   - Only copied declarations take Tau Ceti's header. A proof written anew
     that follows a proof of Tau Ceti, or of Mathlib, in another setting
     stays in a file with the header above, and its module docstring credits

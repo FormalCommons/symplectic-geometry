@@ -38,13 +38,15 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   `CirclePair.ofActionFunctorMap`, and on compact sets of `X/S¹` the deformation circle pairs
   form the K-presheaf `deformationCirclePairPresheaf`, which is `CirclePair.supportPairPresheaf`
   of the supports in `D_(I,J,B)`, so that their functor and presheaf laws are those of
-  `Topology/Category/CirclePair.lean`. The comparisons are built with `CirclePair.homMk` from
-  Tau Ceti's map, which is their image under the faithful functor `CirclePair.forget`, so their
-  laws are Tau Ceti's. As in `Topology/Category/CirclePair.lean`,
-  each pointwise `simp` lemma about them comes in two forms: one for points typed as
-  `D_(I,J,B)`, and a primed one for points typed as the ambient space of the circle pair, which
-  goes through the identifications `deformationCirclePairHomeomorph` and
-  `deformationCirclePairFunctorHomeomorph`; with the primed forms, `ext; simp` proves their laws.
+  `Topology/Category/CirclePair.lean`. The comparisons are `CirclePair.ofActionFunctorHom` of
+  Tau Ceti's comparison map, so their image under the faithful functor `CirclePair.forget` is
+  Tau Ceti's comparison, and their laws are Tau Ceti's; the equivariance of that map under `Γ_B`
+  is proved as in the naturality of Tau Ceti's `deformationPairArrow`. As in
+  `Topology/Category/CirclePair.lean`, each pointwise `simp` lemma about them comes in two
+  forms: one for points typed as `D_(I,J,B)`, and a primed one for points typed as the ambient
+  space of the circle pair, which goes through the identifications
+  `deformationCirclePairHomeomorph` and `deformationCirclePairFunctorHomeomorph`; with the primed
+  forms, `ext; simp` proves their laws.
 * **Invariant equivariant chains.** For an action `L` of a monoid `G` on a coefficient object and
   an action `P` of `G` on a circle pair, the limit of `circleChains.diagonalAction L P` is the
   complex of `G`-invariant equivariant chains; it is a functor of `P`
@@ -197,7 +199,8 @@ variable {K L : Set X} (hK : ∀ z : Circle, z • K = K) (hL : ∀ z : Circle, 
 /-- The deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` of a subset `K ⊆ X` invariant under the
 circle, as a circle pair. -/
 -- Exposed so that the pair underlying it is definitionally Tau Ceti's deformation pair: the maps
--- of Tau Ceti's deformation pairs are maps of these circle pairs (`CirclePair.homMk`) only then.
+-- of these circle pairs are maps of Tau Ceti's deformation pairs under `CirclePair.forget` only
+-- then.
 @[expose]
 def deformationCirclePair (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) : CirclePair.{u} :=
   @CirclePair.of (TopCat.of (𝒜.deformationSpace I hJB)) (𝒮.deformationMulAction I hJB)
@@ -246,25 +249,6 @@ theorem act_deformationCirclePair_fst_apply' (I : Finset A) {J B : Finset A} (hJ
       (𝒮.deformationCirclePairHomeomorph hK I hJB).symm
         (𝒮.deformationCircleAction I hJB z (𝒮.deformationCirclePairHomeomorph hK I hJB p)) :=
   𝒮.act_deformationCirclePair_fst_apply hK I hJB z p
-
-/-- A map of pairs between deformation circle pairs commutes with the actions of the circle once
-its map of deformation spaces does; this is the condition of `CirclePair.homMk`. -/
-theorem act_comp_eq_comp_act_of_fst {K' : Set X} (hK' : ∀ z : Circle, z • K' = K')
-    {I I' J J' B : Finset A} (hJB : J ⊆ B) (hJ'B : J' ⊆ B)
-    (f : CirclePair.forget.obj (𝒮.deformationCirclePair hK I hJB) ⟶
-      CirclePair.forget.obj (𝒮.deformationCirclePair hK' I' hJ'B))
-    (hf : ∀ (z : Circle) (p : 𝒜.deformationSpace I hJB),
-      TopPair.Hom.fst f (𝒮.deformationCircleAction I hJB z p) =
-        𝒮.deformationCircleAction I' hJ'B z (TopPair.Hom.fst f p))
-    (z : Circle) :
-    CirclePair.act (𝒮.deformationCirclePair hK I hJB) z ≫ f =
-      f ≫ CirclePair.act (𝒮.deformationCirclePair hK' I' hJ'B) z :=
-  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun p ↦ by
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
-      act_deformationCirclePair_fst_apply', act_deformationCirclePair_fst_apply',
-      deformationCirclePairHomeomorph_apply, deformationCirclePairHomeomorph_apply,
-      deformationCirclePairHomeomorph_symm_apply, deformationCirclePairHomeomorph_symm_apply]
-    exact hf z p
 
 /-- **The deformation pair with the actions of `Γ_B` and of the circle.** For a subset `K ⊆ X`
 invariant under the circle, the deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` with the action of
@@ -423,28 +407,23 @@ the circle (`deformationMap_deformationCircleAction`). -/
 def deformationCirclePairArrow {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
     (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
     𝒮.deformationCirclePairFunctor hK I hJB ⟶
-      𝒮.deformationCirclePairFunctor hK I' (hJ'J.trans hJB) where
-  app Y := CirclePair.homMk (P := 𝒮.deformationCirclePair hK I hJB)
-    (Q := 𝒮.deformationCirclePair hK I' (hJ'J.trans hJB))
-    ((𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).app Y)
-    (𝒮.act_comp_eq_comp_act_of_fst hK hK hJB (hJ'J.trans hJB) _ fun z p ↦
-      (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y _).trans
-        ((𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB z p).trans
-          (congrArg _ (𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y p).symm)))
-  naturality x y g := by
-    obtain rfl : x = SingleObj.star _ := rfl
-    obtain rfl : y = SingleObj.star _ := rfl
-    exact CirclePair.forget.map_injective <| ((CirclePair.forget.map_comp _ _).trans
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairFunctor_map hK I hJB g)
-        (CirclePair.forget_map_homMk
-          (P := 𝒮.deformationCirclePair hK I hJB)
-          (Q := 𝒮.deformationCirclePair hK I' (hJ'J.trans hJB)) _ _))).trans <|
-      ((𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).naturality g).trans <|
-      (congrArg₂ (· ≫ ·) (CirclePair.forget_map_homMk
-          (P := 𝒮.deformationCirclePair hK I hJB)
-          (Q := 𝒮.deformationCirclePair hK I' (hJ'J.trans hJB)) _ _)
-        (𝒮.forget_map_deformationCirclePairFunctor_map hK I' (hJ'J.trans hJB) g)).symm.trans
-      (CirclePair.forget.map_comp _ _).symm
+      𝒮.deformationCirclePairFunctor hK I' (hJ'J.trans hJB) :=
+  letI := 𝒮.deformationMulAction I hJB
+  haveI := 𝒮.deformationContinuousSMul I hJB
+  haveI := 𝒮.deformationSMulCommClass I hJB
+  letI := 𝒮.deformationMulAction I' (hJ'J.trans hJB)
+  haveI := 𝒮.deformationContinuousSMul I' (hJ'J.trans hJB)
+  haveI := 𝒮.deformationSMulCommClass I' (hJ'J.trans hJB)
+  CirclePair.ofActionFunctorHom
+    (TopCat.ofHom ⟨fun p ↦ 𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl p 0,
+      Core.continuous_deformationMap.comp (continuous_id.prodMk continuous_const)⟩)
+    (𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB)
+    (fun g p ↦ by
+      have h := 𝒜.deformationMap_deformationAction (hII' := hII') (hIJ' := hII'.trans hI'J')
+        (hJ'J := hJ'J) (hBB' := subset_rfl) g p 0
+      simp only [Pi.zero_apply, map_zero] at h
+      exact h)
+    fun p hp h ↦ hp ((Core.deformationMap_mem_deformationSupport_iff p 0).1 h).1
 
 /-- The comparison of deformation circle pairs is Tau Ceti's comparison of the deformation
 pairs. -/
@@ -453,8 +432,17 @@ pairs. -/
 theorem forget_map_deformationCirclePairArrow_app {I I' J J' B : Finset A} (hII' : I ⊆ I')
     (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) :
     CirclePair.forget.map ((𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y) =
-      (𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).app Y :=
-  CirclePair.forget_map_homMk _ _
+      (𝒜.deformationPairArrow hII' hI'J' hJ'J hJB K).app Y := by
+  let := 𝒮.deformationMulAction I hJB
+  have := 𝒮.deformationContinuousSMul I hJB
+  have := 𝒮.deformationSMulCommClass I hJB
+  let := 𝒮.deformationMulAction I' (hJ'J.trans hJB)
+  have := 𝒮.deformationContinuousSMul I' (hJ'J.trans hJB)
+  have := 𝒮.deformationSMulCommClass I' (hJ'J.trans hJB)
+  exact (CirclePair.forget_map_ofActionFunctorHom_app
+    (X := TopCat.of (𝒜.deformationSpace I hJB))
+    (Y := TopCat.of (𝒜.deformationSpace I' (hJ'J.trans hJB))) _ _ _ _ Y).trans
+    (𝒜.deformationPairArrow_app hII' hI'J' hJ'J hJB K Y).symm
 
 /-- The comparison of deformation circle pairs is the comparison map of deformation spaces. -/
 @[simp]
@@ -518,11 +506,9 @@ theorem deformationCirclePairRestriction_comp_deformationCirclePairArrow (hII' :
 
 @[simp]
 theorem deformationCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    𝒮.deformationCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (𝒮.forget_map_deformationCirclePairArrow_app hK subset_rfl hIJ subset_rfl hJB Y).trans <|
-      (NatTrans.congr_app (Core.deformationPairArrow_self (𝒜 := 𝒜.toCore) hIJ hJB K) Y).trans
-        (CirclePair.forget.map_id (𝒮.deformationCirclePair hK I hJB)).symm
+    𝒮.deformationCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
+  ext Y p
+  simp [Core.deformationMap_self]
 
 @[reassoc (attr := simp)]
 theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆ I')
@@ -530,16 +516,9 @@ theorem deformationCirclePairArrow_comp_deformationCirclePairArrow (hII' : I ⊆
     (hJ''J' : J'' ⊆ J') (hJB : J ⊆ B) :
     𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
         𝒮.deformationCirclePairArrow hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
-      𝒮.deformationCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.forget.map_injective <|
-    (CirclePair.forget.map_comp _ _).trans <|
-      (congrArg₂ (· ≫ ·) (𝒮.forget_map_deformationCirclePairArrow_app hK hII' hI'J' hJ'J hJB Y)
-        (𝒮.forget_map_deformationCirclePairArrow_app hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB)
-          Y)).trans <|
-      (NatTrans.congr_app (Core.deformationPairArrow_comp_deformationPairArrow (𝒜 := 𝒜.toCore)
-        hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB K) Y).trans
-      (𝒮.forget_map_deformationCirclePairArrow_app hK (hII'.trans hI'I'') hI''J''
-        (hJ''J'.trans hJ'J) hJB Y).symm
+      𝒮.deformationCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) hJB := by
+  ext Y p
+  simp [Core.deformationMap_deformationMap]
 
 end PairLaws
 

@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.Singular.Circle
 public import Mathlib.LinearAlgebra.Complex.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Chart
 import SymplecticGeometry.AlgebraicTopology.Singular.Circle
+import SymplecticGeometry.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # The local homology of an oriented plane, read in `Circle`
@@ -92,17 +93,18 @@ theorem singularHomologyComplSingletonIsoOfOrientation_refl_hom_eq_radialProject
     Complex.orientation φ hφ hE
   dsimp only at hnat
   refine (singularHomologyComplSingletonIsoOfOrientation_refl_hom _ _ _ _).trans ?_
-  rw [hdir]
-  -- The subspace of the pair is `{p}ᶜ` only after unfolding `TopPair.ofSubset`.
-  erw [Functor.map_comp, Functor.map_comp]
-  rw [← hnat, hC, ← TopPair.reducedSingularHomologyδ_comp_ι]
-  erw [(reducedSingularHomologyι A 1).naturality_assoc,
-    (reducedSingularHomologyι A 1).naturality_assoc]
-  erw [Category.assoc, Category.assoc, Category.assoc]
-  -- The two sides now differ only in the implicit objects: the source of the radial projection
-  -- is written `{p}ᶜ` on one side and as the subspace of the pair `TopPair.ofSubset {p}ᶜ` on the
-  -- other, which agree after unfolding `TopPair.ofSubset`.
-  rfl
+  -- Naturality of the inclusion of reduced homology, taken at a map out of `TopCat.of {p}ᶜ`: the
+  -- rewrite by the `ofSubset` form of `reducedSingularHomologyδ_comp_ι` below needs the punctured
+  -- plane written as a space, not as the subspace of the pair.
+  have hι := (reducedSingularHomologyι A 1).naturality
+    (TopCat.ofHom (complSingletonHomotopyEquivSphere p).toFun ≫
+      TopCat.ofHom ⟨φ.toLinearIsometry.unitSphereMap, φ.toLinearIsometry.continuous_unitSphereMap⟩)
+  rw [← hnat, hC, ← Functor.map_comp_assoc, reassoc_of% hι, ← Functor.map_comp_assoc,
+    TopPair.reducedSingularHomologyδ_ofSubset_comp_ι_comp_map_assoc, Category.assoc, ← hdir,
+    singularHomologyFunctor_obj_map]
+  -- The middle object of the composite on the right is the homology of the subspace of the pair,
+  -- which is that of `{p}ᶜ` only after unfolding, so the reassociation is closed by a term.
+  exact Category.assoc _ _ _
 
 end TauCeti
 

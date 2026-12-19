@@ -277,7 +277,7 @@ Under `Topology/ImplicitAtlas/`:
   K-presheaves of the second item, with `stratifiedVirtualComplexToAbsolute_app_f`
   (its components: the top strata into the relative summand, the boundary
   strata of dimension $d-1$ into the boundary summand, zero elsewhere).
-- `AlgebraicTopology/Singular/StratifiedChains.lean`, outside this folder. For a
+- `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`, outside this folder. For a
   manifold with boundary carrying a cell-like
   stratification by a finite poset: the stratified relative chains at a point
   (Pardon's Example 6.2.1), their map to the relative chains, that this map
@@ -389,7 +389,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
 6. **The map.** `CellLike/Map.lean`. About 400 lines. Blocked by 3, 4
    and 5.
 7. **Stratified chains of a manifold.**
-   `AlgebraicTopology/Singular/StratifiedChains.lean`. About 500
+   `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`. About 500
    lines; split it at the cycle construction if it grows. No blockers.
 8. **The quasi-isomorphism.** `CellLike/QuasiIso.lean`. About 350 lines.
    Blocked by 6, 7 and the issue of *Virtual fundamental class* that builds

@@ -135,8 +135,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hcrit := hc.mem_criticalPoints
   -- The tangent space at `c` is `E` with the norm of `g` at `c`.
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
-    (LinearEquiv.refl ℝ E : E ≃ₗ[ℝ] TangentSpace 𝓘(ℝ, E) c).toContinuousLinearEquiv
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   set Φ := q ∘ negGradientFlow g hf 1 ∘ q.symm
   -- `exp A` as a linear equivalence, with inverse `exp (-A)`.
   let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _

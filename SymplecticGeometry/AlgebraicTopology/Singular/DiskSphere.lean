@@ -348,44 +348,45 @@ theorem diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass (m : ℕ) :
   ext
   simp [← mul_pow]
 
-/-! ### `simp` on sums and multiples of the classes
+/-! ### Examples
 
-With `ULift.eq_up_iff` and its neighbours, plain `simp` evaluates the identification on sums and
-integer multiples of the two classes, in the dimensions `m + 1` and for numerals, down to an
-equality in `ℤ`. One case ends in an identity of `ℤ` that `simp` does not normalize: the sum of
-`uliftIntCoordinateDiskClass (m + 1)` with itself, set against `ULift.up (2 * s)` with `s` the
-sign, comes down to `s + s = 2 * s`, which `simp [two_mul]` closes. -/
+`simp` evaluates the identification on sums and integer multiples of the two classes, in every
+dimension `n`, whether it is applied as a morphism of modules or as its linear map. Where the right
+side is a lift `ULift.up b`, `ULift.eq_up_iff` and its neighbours carry the equality down to `ℤ`,
+where `simp` finishes. One case ends in an identity of `ℤ` that `simp` does not normalize: the sum
+of `uliftIntCoordinateDiskClass n` with itself, set against `ULift.up (2 * s)` with `s` the sign,
+comes down to `s + s = 2 * s`, which `simp [two_mul]` closes. In a fixed dimension such as `3`,
+`simp` also evaluates the sign `(-1) ^ (n * (n + 1) / 2)` itself. -/
 
-example (m : ℕ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
-      (diskFundamentalClass.{u} (m + 1) + diskFundamentalClass.{u} (m + 1)) = ULift.up 2 := by
-  simp
+section Examples
 
-example (m : ℕ) (k : ℤ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
-      (k • diskFundamentalClass.{u} (m + 1)) = ULift.up k := by
+variable (n : ℕ) (k : ℤ) (j : ℕ)
+
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+      (k • diskFundamentalClass.{u} n + uliftIntCoordinateDiskClass.{u} n) =
+        ULift.up (k + (-1) ^ (n * (n + 1) / 2)) := by
   simp
 
 example :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
-      (diskFundamentalClass.{u} 3 + diskFundamentalClass.{u} 3) = ULift.up 2 := by
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+      (diskFundamentalClass.{u} n + diskFundamentalClass.{u} n) = ULift.up 2 := by
   simp
 
-example (k : ℤ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
-      (k • diskFundamentalClass.{u} 3) = ULift.up k := by
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+      (k • diskFundamentalClass.{u} n) = ULift.up k := by
   simp
 
-example (m : ℕ) (k : ℤ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
-      (k • uliftIntCoordinateDiskClass.{u} (m + 1)) =
-        ULift.up (k * (-1) ^ ((m + 1) * (m + 1 + 1) / 2)) := by
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+      (k • uliftIntCoordinateDiskClass.{u} n) = ULift.up (k * (-1) ^ (n * (n + 1) / 2)) := by
   simp
 
-example (m : ℕ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (m + 1)).hom
-      (uliftIntCoordinateDiskClass.{u} (m + 1) + uliftIntCoordinateDiskClass.{u} (m + 1)) =
-        ULift.up (2 * (-1) ^ ((m + 1) * (m + 1 + 1) / 2)) := by
+example :
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+      (uliftIntCoordinateDiskClass.{u} n + uliftIntCoordinateDiskClass.{u} n) =
+        ULift.up (2 * (-1) ^ (n * (n + 1) / 2)) := by
   simp [two_mul]
 
 example :
@@ -393,53 +394,38 @@ example :
       (uliftIntCoordinateDiskClass.{u} 3 + uliftIntCoordinateDiskClass.{u} 3) = ULift.up 2 := by
   simp
 
-example (k : ℤ) :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom
-      (k • uliftIntCoordinateDiskClass.{u} 3) = ULift.up k := by
-  simp
-
-/-! ### Examples
-
-`simp` takes the homology out of sums and multiples of the two classes in dimensions `n + 1` and
-at numerals, whether the identification is applied as a morphism of modules or as its linear
-map. -/
-
-section Examples
-
-variable (n : ℕ) (k : ℤ) (j : ℕ)
-
 example :
-    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom
-        (k • diskFundamentalClass.{u} (n + 1) + uliftIntCoordinateDiskClass.{u} (n + 1)) =
-      k • ULift.up 1 + ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+    (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom
+        (k • diskFundamentalClass.{u} n + uliftIntCoordinateDiskClass.{u} n) =
+      k • ULift.up 1 + ULift.up ((-1) ^ (n * (n + 1) / 2)) := by
   simp
 
 example :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
-        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom.hom
-        (diskFundamentalClass.{u} (n + 1) + uliftIntCoordinateDiskClass.{u} (n + 1)) =
-      ULift.up 1 + ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom.hom
+        (diskFundamentalClass.{u} n + uliftIntCoordinateDiskClass.{u} n) =
+      ULift.up 1 + ULift.up ((-1) ^ (n * (n + 1) / 2)) := by
   simp
 
 example :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
-        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) (n + 1)).hom.hom
-        (k • diskFundamentalClass.{u} (n + 1) - j • uliftIntCoordinateDiskClass.{u} (n + 1)) =
-      k • ULift.up 1 - j • ULift.up ((-1) ^ ((n + 1) * (n + 1 + 1) / 2)) := by
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom.hom
+        (k • diskFundamentalClass.{u} n - j • uliftIntCoordinateDiskClass.{u} n) =
+      k • ULift.up 1 - j • ULift.up ((-1) ^ (n * (n + 1) / 2)) := by
   simp
 
 example :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
-        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom.hom
-        (diskFundamentalClass.{u} 3 + -uliftIntCoordinateDiskClass.{u} 3) =
-      ULift.up 1 + -ULift.up ((-1) ^ (3 * (3 + 1) / 2)) := by
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom.hom
+        (diskFundamentalClass.{u} n + -uliftIntCoordinateDiskClass.{u} n) =
+      ULift.up 1 + -ULift.up ((-1) ^ (n * (n + 1) / 2)) := by
   simp
 
 example :
     DFunLike.coe (F := _ →ₗ[ℤ] ULift.{u} ℤ)
-        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) 3).hom.hom
-        (k • uliftIntCoordinateDiskClass.{u} 3 + j • diskFundamentalClass.{u} 3) =
-      k • ULift.up ((-1) ^ (3 * (3 + 1) / 2)) + j • ULift.up 1 := by
+        (singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) n).hom.hom
+        (k • uliftIntCoordinateDiskClass.{u} n + j • diskFundamentalClass.{u} n) =
+      k • ULift.up ((-1) ^ (n * (n + 1) / 2)) + j • ULift.up 1 := by
   simp
 
 end Examples
