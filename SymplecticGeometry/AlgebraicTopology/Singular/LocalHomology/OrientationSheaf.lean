@@ -726,7 +726,7 @@ def orientationSheafRelBoundaryStalkIso (hf : f ≠ 0) (x : I.interior M) :
       (orientationRelBoundarySheaf k M hf).presheaf.stalk x.val :=
   orientationSheafInteriorStalkIso k M I x ≪≫
     TauCeti.localHomologyIsoOfIsOpenEmbedding (ModuleCat.of k k)
-      (I.isOpen_interior_of_finiteDimensional M).isOpenEmbedding_subtypeVal x _ ≪≫
+      (I.isOpenEmbedding_subtypeVal_interior M) x _ ≪≫
     (orientationRelBoundarySheafStalkIso k M hf x.val).symm
 
 /-- The forward map of `orientationSheafRelBoundaryStalkIso` is the map of local homology at `x`

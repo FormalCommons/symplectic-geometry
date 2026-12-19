@@ -354,7 +354,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
         (m + 1 + 1)
       (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
       c.isCollar_complCollar.collarCrossDepthClass z (m + 1) τ h₀ h₁
         (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -413,7 +413,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
       localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hp' (m + 1 + 1)
         (((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
-        ((𝓡∂ (m + 1 + 1)).isOpen_interior_of_finiteDimensional S).isOpenEmbedding_subtypeVal
+        ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (T := {p})
