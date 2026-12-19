@@ -101,7 +101,7 @@ radial map, by the end formula below the collar, which also covers the negative 
 (`PowerBundle.isLocalDiffeomorphAt_completionMap_completionEnd`), with no truncation involved.
 
 Since the charted interior of the truncation is made of these two kinds of points
-(`IsStrongFilling.interior_setOf_completionHeight_le`), the two pointwise results together make
+(`IsStrongFilling.interior_setOfPred_completionHeight_le`), the two pointwise results together make
 `completionMap` a local diffeomorphism at the image of each of its points, when `ι` is one at each
 interior point of `W` (`PowerBundle.isLocalDiffeomorphAt_completionMap_of_mem_interior`), and
 `isLocalDiffeomorphAt_truncationInteriorMap_iff` passes this on to `q`.
@@ -949,7 +949,7 @@ theorem truncationMap_mem_nonzeroOpens
   let _ := hW.truncationChartedSpace hT
   have hk' : (0 : ℝ) < k := Int.cast_pos.2 hk
   intro z hz
-  rw [IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT] at hz
+  rw [IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT] at hz
   rcases hz with ⟨p, -, hp⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, hq⟩
   · rw [truncationMap_apply, ← hp, completionMap_toCompletion]
     exact hι p
@@ -1127,7 +1127,8 @@ theorem isLocalDiffeomorphAt_completionMap_of_mem_interior
         ((z : {z | hW.completionHeight z ≤ T}) : hW.Completion) := by
   let _ := hW.truncationChartedSpace hT
   intro z
-  rcases (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z.property with
+  rcases (IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT).subset
+      z.property with
     ⟨p, hp, hpz⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, htz⟩
   · rw [← hpz]
     exact isLocalDiffeomorphAt_completionMap_toCompletion f hW ι e.toHomeomorph hk hε hkε hsrc he
@@ -1209,8 +1210,9 @@ theorem injective_truncationInteriorMap
   have hc := congrArg Subtype.val hzz'
   simp only [coe_truncationInteriorMap_apply, truncationMap_apply] at hc
   refine Subtype.ext (Subtype.ext ?_)
-  have hz := (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z.property
-  have hz' := (IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT).subset z'.property
+  have hz := (IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT).subset z.property
+  have hz' :=
+    (IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT).subset z'.property
   rcases hz with ⟨p, -, hp⟩ | ⟨⟨t, x⟩, ⟨ht, -⟩, hq⟩ <;>
     rcases hz' with ⟨p', -, hp'⟩ | ⟨⟨t', x'⟩, ⟨ht', -⟩, hq'⟩
   · rw [← hp, ← hp', completionMap_toCompletion, completionMap_toCompletion] at hc
@@ -1263,7 +1265,7 @@ theorem surjective_truncationInteriorMap
       · rw [hW.completionHeight_completionEnd (by linarith [hW.collarWidth_pos, ht.1])]
         exact ht.2.le
     refine ⟨⟨⟨w, hwT⟩, ?_⟩, Subtype.ext ?_⟩
-    · rw [IsStrongFilling.interior_setOf_completionHeight_le (h := hW) hT.le]
+    · rw [IsStrongFilling.interior_setOfPred_completionHeight_le (h := hW) hT.le]
       exact hw
     · rw [coe_truncationInteriorMap_apply, truncationMap_apply]
       exact hwy

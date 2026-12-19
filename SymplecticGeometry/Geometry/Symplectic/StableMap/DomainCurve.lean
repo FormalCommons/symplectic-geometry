@@ -8,7 +8,7 @@ module
 public import Mathlib.CategoryTheory.IsomorphismClasses
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
-public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 public import Mathlib.Geometry.Manifold.Submersion
 public import Mathlib.Geometry.Manifold.VectorBundle.Hom
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -16,6 +16,7 @@ public import Mathlib.CategoryTheory.EqToHom
 public import TauCeti.Geometry.Manifold.Complex.Orientation
 public import TauCeti.Geometry.Symplectic.AlmostComplex
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Submersion.Basic
@@ -37,23 +38,28 @@ A curve is *stable of genus `g`* (`SymplecticGeometry.IsStableDomainCurve g C`) 
 prestable domain of genus `g` (`SymplecticGeometry.IsPrestableDomain g C`: finitely many
 components and flag pairs, Hausdorff, compact and connected complex manifolds as components, a
 connected glued curve, and arithmetic genus `g` of the dual graph with the component genera
-`TauCeti.surfaceGenus`) and the group of automorphisms fixing every mark
-(`TauCeti.NodalGluing.AuxiliaryAut.ordered`) is finite. The conditions follow the pattern of the
-existential in Tau Ceti's `TauCeti.effectiveClasses`, with the map dropped and with the finiteness
-of the map's isotropy group (`TauCeti.NodalGluing.AuxiliaryAut.isotropy`) replaced by the
-finiteness of the curve's own ordered automorphisms. So the domain of a stable map in
-`effectiveClasses` need not be a stable curve: an unmarked sphere under a nonconstant map is not.
+`TauCeti.surfaceGenus`) and every component `X i` satisfies `2 gᵢ - 2 + nᵢ > 0`, where `gᵢ` is
+its genus and `nᵢ` the number of its special points. This is the combinatorial stability of
+Deligne–Mumford and Knudsen, the stability `TauCeti.DualGraph.IsStable` of the dual graph
+(`SymplecticGeometry.isStableDomainCurve_iff_isStable_dualGraph`). The domain of a stable map in
+Tau Ceti's `TauCeti.effectiveClasses` need not be a stable curve: an unmarked sphere under a
+nonconstant map is not.
 
 The set `SymplecticGeometry.curveModuli g n r` is the quotient of the stable curves by
 isomorphism in the groupoid `unorderedAuxiliaryIsomorphismGroupoid`, whose arrows may permute
 the auxiliary marks. So it is the set of points of `\bar M_{g,n+r} / S_r`, and of
 `\bar M_{g,n}` when `r = 0`.
 
-Stability is stated by the finiteness of the ordered automorphisms. For curves whose
-components are all biholomorphic to the Riemann sphere, this is the stability of the dual graph
-in the sense of `TauCeti.DualGraph.IsStable`
-(`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`, in
-`SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms`).
+Classically a curve is stable exactly when it has finitely many automorphisms fixing every mark.
+Stability is stated combinatorially here because that equivalence needs analytic input in every
+genus, which is not available: uniformization in genus `0` and `1`, since `TauCeti.surfaceGenus`
+is homological, and the finiteness of the automorphisms of a compact Riemann surface (Hurwitz) in
+higher genus. For curves whose components are given as biholomorphic to the Riemann sphere the
+two agree (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
+`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). In general, the
+finiteness for a point of `curveModuli` follows from the Deligne–Mumford hypothesis, since a
+chart through it has a finite group whose stabilizers are the automorphism groups of the fibres
+(`SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`).
 
 The charts of the Deligne–Mumford spaces are families of such curves over manifolds. The
 structure `SymplecticGeometry.NodalCurveFamily I B X Y` is the underlying geometric object, a
@@ -111,6 +117,11 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.curveModuli.ind`: induction on the classes.
 * `SymplecticGeometry.IsStableDomainCurve.isPrestableDomain`: a stable domain curve of genus `g`
   is a prestable domain of genus `g`.
+* `SymplecticGeometry.isStableDomainCurve_iff_isStable_dualGraph`: stability of a curve is the
+  stability of its dual graph.
+* `SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`: for curves whose
+  components are all biholomorphic to the Riemann sphere, stability is the finiteness of the
+  automorphisms fixing every mark.
 * `SymplecticGeometry.NodalCurveFamily.isClosed_nodes`,
   `SymplecticGeometry.NodalCurveFamily.isOpen_smoothLocus`: the nodes form a closed set, and the
   smooth locus is open.
@@ -131,6 +142,9 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
   the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
   onto an open set of stable curves.
+* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`,
+  `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_ordered`: under the
+  Deligne–Mumford hypothesis, a stable curve has finitely many automorphisms.
 
 ## References
 
@@ -152,49 +166,88 @@ namespace SymplecticGeometry
 /-- **A stable domain curve of arithmetic genus `g`.** The marked nodal curve `C` is a prestable
 domain of genus `g` (`SymplecticGeometry.IsPrestableDomain`: finitely many components and flag
 pairs, Hausdorff, compact and connected complex manifolds as components, a connected glued curve,
-and arithmetic genus `g`), and it has finitely many automorphisms fixing every mark. This follows
-the existential of Tau Ceti's `TauCeti.effectiveClasses`, with the map dropped and the finiteness
-of its isotropy group replaced by that of the curve's own ordered automorphisms; the domain of a
-stable map need not be a stable curve. -/
+and arithmetic genus `g`), and every component `X i` satisfies `2 gᵢ - 2 + nᵢ > 0`, where `gᵢ` is
+its genus `TauCeti.surfaceGenus` and `nᵢ` the number of its special points, its flag points and
+marks. This is the stability of Deligne–Mumford and Knudsen, the stability
+`TauCeti.DualGraph.IsStable` of the dual graph (`isStableDomainCurve_iff_isStable_dualGraph`).
+The domain of a stable map need not be a stable curve. -/
 def IsStableDomainCurve {n r : ℕ} (g : ℕ)
     (C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)) : Prop :=
-  IsPrestableDomain g C ∧ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)
+  IsPrestableDomain g C ∧
+    ∀ i, 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (C.marking.specialPoints i).ncard
 
 section IsStableDomainCurve
 
 variable {g n r : ℕ} {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
 
 /-- A curve is a stable domain curve of genus `g` exactly when it is a prestable domain of genus
-`g` with finitely many automorphisms fixing every mark. -/
+`g` whose components all satisfy `2 gᵢ - 2 + nᵢ > 0`. -/
 theorem isStableDomainCurve_iff : IsStableDomainCurve g C ↔
-    IsPrestableDomain g C ∧ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
+    IsPrestableDomain g C ∧
+      ∀ i, 0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (C.marking.specialPoints i).ncard :=
   Iff.rfl
 
-/-- **Building a stable domain curve** from instances on its components and its glued curve. -/
+/-- **Stability of a domain curve is stability of its dual graph**: a curve is a stable domain
+curve of genus `g` exactly when it is a prestable domain of genus `g` whose dual graph, with the
+component genera `TauCeti.surfaceGenus`, is stable, for any choice of the finiteness and
+decidability instances. -/
+theorem isStableDomainCurve_iff_isStable_dualGraph [Fintype C.ι] [DecidableEq C.ι]
+    [Fintype C.Flag] [DecidableEq C.Flag] [∀ i, ConnectedSpace (C.X i)]
+    [ConnectedSpace (GluedCurve C.data)] : IsStableDomainCurve g C ↔
+      IsPrestableDomain g C ∧ (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).IsStable := by
+  simp only [isStableDomainCurve_iff, isStable_dualGraph_iff, Marking.specialPoints_def]
+
+/-- **Building a stable domain curve** from instances on its components and its glued curve, the
+genus and the stability of its dual graph. -/
 theorem IsStableDomainCurve.mk [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag]
     [DecidableEq C.Flag] [∀ i, T2Space (C.X i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (C.X i)]
     [∀ i, CompactSpace (C.X i)] [∀ i, ConnectedSpace (C.X i)]
     [ConnectedSpace (GluedCurve C.data)]
     (hg : (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g)
-    (hfin : Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking)) : IsStableDomainCurve g C :=
-  isStableDomainCurve_iff.mpr ⟨.mk hg, hfin⟩
+    (hs : (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).IsStable) :
+    IsStableDomainCurve g C :=
+  isStableDomainCurve_iff_isStable_dualGraph.mpr ⟨.mk hg, hs⟩
 
 /-- A stable domain curve of genus `g` is a prestable domain of genus `g`. -/
 theorem IsStableDomainCurve.isPrestableDomain (h : IsStableDomainCurve g C) :
     IsPrestableDomain g C :=
   (isStableDomainCurve_iff.mp h).1
 
-/-- A stable domain curve has finitely many automorphisms fixing every mark. -/
-theorem IsStableDomainCurve.finite_ordered (h : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
-  (isStableDomainCurve_iff.mp h).2
+/-- Every component of a stable domain curve satisfies `2 gᵢ - 2 + nᵢ > 0`. -/
+theorem IsStableDomainCurve.two_mul_surfaceGenus_sub_two_add_ncard_pos
+    (h : IsStableDomainCurve g C) (i : C.ι) :
+    0 < 2 * (surfaceGenus (C.X i) : ℤ) - 2 + (C.marking.specialPoints i).ncard :=
+  (isStableDomainCurve_iff.mp h).2 i
 
-/-- A stable domain curve has finitely many automorphisms, the auxiliary marks being finitely
-many (`TauCeti.NodalGluing.AuxiliaryIso.finite`). -/
-theorem IsStableDomainCurve.finite_auxiliaryAut (h : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) :=
-  have := h.finite_ordered
-  inferInstance
+/-- The dual graph of a stable domain curve is stable. -/
+theorem IsStableDomainCurve.isStable_dualGraph [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag]
+    [DecidableEq C.Flag] [∀ i, ConnectedSpace (C.X i)] [ConnectedSpace (GluedCurve C.data)]
+    (h : IsStableDomainCurve g C) :
+    (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).IsStable :=
+  (isStableDomainCurve_iff_isStable_dualGraph.mp h).2
+
+/-- A stable domain curve of genus `g` with `n` ordered and `r` auxiliary marks has
+`2g + n + r > 2`: summing `2 gᵢ - 2 + nᵢ > 0` over the components gives `2g - 2 + n + r > 0`
+(`TauCeti.DualGraph.IsStable.two_mul_arithmeticGenus_sub_two_add_card_pos`). -/
+theorem IsStableDomainCurve.two_lt_two_mul_add_add (h : IsStableDomainCurve g C) :
+    2 < 2 * g + n + r := by
+  obtain ⟨_, _, _, _, -, -, -, _, _, hg⟩ := isPrestableDomain_iff.mp h.isPrestableDomain
+  have := h.isStable_dualGraph.two_mul_arithmeticGenus_sub_two_add_card_pos
+  simp [hg] at this
+  omega
+
+/-- **For curves of spheres, stability is the finiteness of the ordered automorphisms**: a
+prestable domain whose components are all biholomorphic to the Riemann sphere is a stable
+domain curve exactly when it has finitely many automorphisms fixing every mark
+(`TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). -/
+theorem IsPrestableDomain.isStableDomainCurve_iff_finite_ordered (h : IsPrestableDomain g C)
+    (e : ∀ i, C.X i ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) :
+    IsStableDomainCurve g C ↔ Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) := by
+  obtain ⟨_, _, _, _, -⟩ := isPrestableDomain_iff.mp h
+  have := h.connectedSpace
+  have := h.connectedSpace_gluedCurve
+  rw [isStableDomainCurve_iff_isStable_dualGraph,
+    AuxiliaryAut.finite_ordered_iff_isStable_dualGraph (by simp) e, and_iff_right h]
 
 end IsStableDomainCurve
 
@@ -900,6 +953,30 @@ theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQu
 /-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
 theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
   (h.isOpenMap_classify c).isOpen_range
+
+/-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
+automorphisms**: it is isomorphic to the curve over a point of the base of some chart, whose
+automorphisms are the stabilizer of that point in the finite group of the chart
+(`CurveChart.bijective_stabilizerToAut`). -/
+theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+    (hC : IsStableDomainCurve g C) :
+    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
+  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r hC.two_lt_two_mul_add_add (curveModuli.mk C hC)
+  rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
+  obtain ⟨α⟩ := hb
+  have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
+    Finite.of_equiv _ (c.stabilizerEquiv b).toEquiv
+  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
+  have e : (c.fibre b ⟶ c.fibre b) ≃ (C ⟶ C) := α.homCongr α
+  exact Finite.of_equiv _ e
+
+/-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
+fixing every mark. -/
+theorem finite_ordered {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
+    (hC : IsStableDomainCurve g C) :
+    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
+  have := h.finite_auxiliaryAut hC
+  inferInstance
 
 end StableMap.DeligneMumfordHypothesis
 

@@ -84,25 +84,25 @@ diffeomorphism from `∂W` onto the boundary of `{f ≤ T}`; when `∂W` is empt
 * `SymplecticGeometry.IsStrongFilling.isRegularValue_completionHeight`: every `T ≥ 0` is a
   regular value of it, and its derivative along `Ŷ` is `1` on the level `T`
   (`SymplecticGeometry.IsStrongFilling.mvfderiv_completionHeight_of_eq`).
-* `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOf_completionHeight_le`: for `T ≥ 0`,
+* `SymplecticGeometry.IsStrongFilling.isStrongFilling_setOfPred_completionHeight_le`: for `T ≥ 0`,
   the sublevel `{f ≤ T}` is a strong filling, whose primitive `ι_{Y'} σ'` is the pull-back of
   `-completionPrimitive` along the inclusion
   (`SymplecticGeometry.IsStrongFilling.interior_mpullback_completionField_completionForm`).
-* `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_le`,
-  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_lt`,
-  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_eq`: for `T ≥ 0`, the sets
+* `SymplecticGeometry.IsStrongFilling.setOfPred_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.setOfPred_completionHeight_lt`,
+  `SymplecticGeometry.IsStrongFilling.setOfPred_completionHeight_eq`: for `T ≥ 0`, the sets
   `{f ≤ T}`, `{f < T}` and `{f = T}` in terms of `W`, its interior and the end, and
-  `SymplecticGeometry.IsStrongFilling.setOf_completionHeight_nonpos`: `{f ≤ 0}` is the image of
+  `SymplecticGeometry.IsStrongFilling.setOfPred_completionHeight_nonpos`: `{f ≤ 0}` is the image of
   `W`, and `SymplecticGeometry.IsStrongFilling.range_completionEnd_zero`: the image of `W` has
   as frontier the slice `{0} × ∂W` of the end.
-* `SymplecticGeometry.IsStrongFilling.isCompact_setOf_completionHeight_le`: when `W` is compact,
+* `SymplecticGeometry.IsStrongFilling.isCompact_setOfPred_completionHeight_le`: when `W` is compact,
   every sublevel `{f ≤ T}` is compact, and so is the subtype
-  (`SymplecticGeometry.IsStrongFilling.compactSpace_setOf_completionHeight_le`). For `T ≥ 0` the
+  (`SymplecticGeometry.IsStrongFilling.compactSpace_setOfPred_completionHeight_le`). For `T ≥ 0` the
   sublevel is the image of `W` together with a compact slab of the end, and for smaller `T` it is
   a closed subset of `{f ≤ 0}`.
-* `SymplecticGeometry.IsStrongFilling.interior_setOf_completionHeight_le`,
-  `SymplecticGeometry.IsStrongFilling.mem_interior_setOf_completionHeight_le_iff`,
-  `SymplecticGeometry.IsStrongFilling.boundary_setOf_completionHeight_le`: the charted interior
+* `SymplecticGeometry.IsStrongFilling.interior_setOfPred_completionHeight_le`,
+  `SymplecticGeometry.IsStrongFilling.mem_interior_setOfPred_completionHeight_le_iff`,
+  `SymplecticGeometry.IsStrongFilling.boundary_setOfPred_completionHeight_le`: the charted interior
   of the truncation is the part over `{f < T}`, and its boundary the part over the slice
   `{T} × ∂W` of the end.
 * `IsStrongFilling.completionHeight_flowOf_completionField_completionEnd_zero`: from time
@@ -228,7 +228,7 @@ theorem isRegularValue_completionHeight {T : ℝ} (hT : 0 ≤ T) :
       simpa [h0] using mvfderiv_completionHeight_of_eq hT hz
 
 /-- For `c ≥ -ε / 4`, the level `c` of `completionHeight` is the slice `{c} × ∂W` of the end. -/
-theorem setOf_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
+theorem setOfPred_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
     {z | h.completionHeight z = c} = h.completionEnd '' ({c} ×ˢ univ) := by
   ext z
   rw [mem_ofPred_eq]
@@ -240,12 +240,12 @@ theorem setOf_completionHeight_eq {c : ℝ} (hc : -h.collarWidth / 4 ≤ c) :
     exact (completionHeight_completionEnd (hc.trans_eq hq.symm)).trans hq
 
 /-- The sublevel `{f ≤ 0}` of `f = completionHeight` is the image of `W`. -/
-theorem setOf_completionHeight_nonpos :
+theorem setOfPred_completionHeight_nonpos :
     {z | h.completionHeight z ≤ 0} = range h.toCompletion := by
   have hab : -h.collarWidth / 2 < -h.collarWidth / 4 := by linarith [h.collarWidth_pos]
   have hc : -h.collarWidth / 4 ≤ 0 := by linarith [h.collarWidth_pos]
   rw [completionHeight_def]
-  exact h.setOf_endCoordComp_nonpos fun _ _ ↦ by
+  exact h.setOfPred_endCoordComp_nonpos fun _ _ ↦ by
     rw [le_iff_lt_or_eq, le_iff_lt_or_eq, smoothLowerTruncation_lt_iff hab hc,
       smoothLowerTruncation_eq_iff hab hc]
 
@@ -255,15 +255,15 @@ frontier of the image of `W`. -/
 theorem range_completionEnd_zero :
     range (fun x : (𝓡∂ (n + 1)).boundary W ↦ h.completionEnd (0, x)) =
       frontier (range h.toCompletion) := by
-  rw [← h.setOf_completionHeight_nonpos, IsRegularValue.frontier_setOfPred_le
+  rw [← h.setOfPred_completionHeight_nonpos, IsRegularValue.frontier_setOfPred_le
     (isRegularValue_completionHeight le_rfl) h.contMDiff_completionHeight.continuous,
-    setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), singleton_prod, image_image,
+    setOfPred_completionHeight_eq (by linarith [h.collarWidth_pos]), singleton_prod, image_image,
     image_univ]
 
 /-- On the image of `W`, the function `completionHeight` is at most `0`. -/
 theorem completionHeight_toCompletion_nonpos (p : W) :
     h.completionHeight (h.toCompletion p) ≤ 0 :=
-  (setOf_completionHeight_nonpos (h := h)).ge (mem_range_self p)
+  (setOfPred_completionHeight_nonpos (h := h)).ge (mem_range_self p)
 
 /-- Where `completionHeight` is nonnegative, the retraction onto `W` is a boundary point. -/
 theorem completionRetraction_mem_boundary {z : h.Completion} (hz : 0 ≤ h.completionHeight z) :
@@ -354,14 +354,14 @@ theorem completionHeight_toCompletion_neg {p : W} (hp : p ∈ (𝓡∂ (n + 1)).
     h.completionHeight (h.toCompletion p) < 0 := by
   refine (completionHeight_toCompletion_nonpos p).lt_of_ne fun h0 ↦ ?_
   obtain ⟨q, ⟨hq, -⟩, hqp⟩ :=
-    (setOf_completionHeight_eq (h := h) (by linarith [h.collarWidth_pos])).subset h0
+    (setOfPred_completionHeight_eq (h := h) (by linarith [h.collarWidth_pos])).subset h0
   have hq0 : q.1 = 0 := mem_singleton_iff.1 hq
   obtain ⟨-, rfl⟩ := (h.completionEnd_eq_toCompletion_iff (by linarith [h.collarWidth_pos])).1 hqp
   exact h.fst_ne_zero_of_collarFlow_mem_interior hp hq0
 
 /-- **The truncation as a set.** For `T ≥ 0`, the sublevel `{f ≤ T}` of
 `f = completionHeight` is the image of `W` together with the slab `[0, T] × ∂W` of the end. -/
-theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+theorem setOfPred_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     {z | h.completionHeight z ≤ T} =
       range h.toCompletion ∪ h.completionEnd '' (Icc 0 T ×ˢ univ) := by
   ext z
@@ -379,7 +379,7 @@ theorem setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
 
 /-- For `T ≥ 0`, the strict sublevel `{f < T}` of `f = completionHeight` is the image of the
 interior of `W` together with the slab `[0, T) × ∂W` of the end. -/
-theorem setOf_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
+theorem setOfPred_completionHeight_lt {T : ℝ} (hT : 0 ≤ T) :
     {z | h.completionHeight z < T} =
       h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ) := by
   have hε := h.collarWidth_pos
@@ -425,22 +425,22 @@ theorem isManifold_truncationChartedSpace {T : ℝ} (hT : 0 ≤ T) :
 /-- For `T ≥ 0`, the charted interior of the truncation `{f ≤ T}`, `f = completionHeight`, with
 the atlas `truncationChartedSpace`, consists of its points in the image of the interior of `W` or
 in the slab `[0, T) × ∂W` of the end. -/
-theorem interior_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+theorem interior_setOfPred_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     letI := h.truncationChartedSpace hT
     (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} =
       Subtype.val ⁻¹'
         (h.toCompletion '' (𝓡∂ (n + 1)).interior W ∪ h.completionEnd '' (Ico 0 T ×ˢ univ)) := by
   rw [interior_scalarRegularSublevel (isRegularValue_completionHeight hT)
     finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
-    ← setOf_completionHeight_lt hT, preimage_ofPred_eq]
+    ← setOfPred_completionHeight_lt hT, preimage_ofPred_eq]
 
 /-- For `T ≥ 0`, a point of the truncation `{f ≤ T}`, `f = completionHeight`, lies in its charted
 interior, for the atlas `truncationChartedSpace`, exactly when `f < T` there. -/
-theorem mem_interior_setOf_completionHeight_le_iff {T : ℝ} (hT : 0 ≤ T)
+theorem mem_interior_setOfPred_completionHeight_le_iff {T : ℝ} (hT : 0 ≤ T)
     (z : {z | h.completionHeight z ≤ T}) :
     letI := h.truncationChartedSpace hT
     z ∈ (𝓡∂ (n + 1)).interior {z | h.completionHeight z ≤ T} ↔ h.completionHeight z < T := by
-  rw [interior_setOf_completionHeight_le hT, mem_preimage, ← setOf_completionHeight_lt hT,
+  rw [interior_setOfPred_completionHeight_le hT, mem_preimage, ← setOfPred_completionHeight_lt hT,
     mem_ofPred_eq]
 
 variable (h) in
@@ -455,13 +455,13 @@ theorem completionHeight_flowOf_completionField_completionEnd_zero {u : ℝ}
 
 /-- For `T ≥ 0`, the boundary of the truncation `{f ≤ T}`, `f = completionHeight`, with the
 atlas `truncationChartedSpace`, consists of its points in the slice `{T} × ∂W` of the end. -/
-theorem boundary_setOf_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
+theorem boundary_setOfPred_completionHeight_le {T : ℝ} (hT : 0 ≤ T) :
     letI := h.truncationChartedSpace hT
     (𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T} =
       Subtype.val ⁻¹' (h.completionEnd '' ({T} ×ˢ univ)) := by
   rw [boundary_scalarRegularSublevel (isRegularValue_completionHeight hT)
     finrank_euclideanSpace_fin (by simp) h.contMDiff_completionHeight,
-    ← setOf_completionHeight_eq (by linarith [h.collarWidth_pos]), preimage_ofPred_eq]
+    ← setOfPred_completionHeight_eq (by linarith [h.collarWidth_pos]), preimage_ofPred_eq]
 
 open Classical in
 variable (h) in
@@ -479,7 +479,7 @@ noncomputable def truncationBoundaryDiffeomorph {T : ℝ} (hT : 0 ≤ T) :
   have hlevel (z : h.Completion) :
       h.completionHeight z = T ↔ ∃ x : (𝓡∂ (n + 1)).boundary W, h.completionEnd (T, x) = z := by
     rw [← mem_ofPred_eq (p := fun z ↦ h.completionHeight z = T),
-      setOf_completionHeight_eq (by linarith)]
+      setOfPred_completionHeight_eq (by linarith)]
     constructor
     · rintro ⟨⟨s, x⟩, ⟨rfl, -⟩, hx⟩
       exact ⟨x, hx⟩
@@ -497,7 +497,7 @@ noncomputable def truncationBoundaryDiffeomorph {T : ℝ} (hT : 0 ≤ T) :
   else
     haveI : IsEmpty ((𝓡∂ (n + 1)).boundary W) := not_nonempty_iff.1 hW
     haveI : IsEmpty ((𝓡∂ (n + 1)).boundary {z | h.completionHeight z ≤ T}) := ⟨fun q ↦ by
-      obtain ⟨⟨_, x⟩, -, -⟩ := (boundary_setOf_completionHeight_le hT).le q.property
+      obtain ⟨⟨_, x⟩, -, -⟩ := (boundary_setOfPred_completionHeight_le hT).le q.property
       exact isEmptyElim x⟩
     Diffeomorph.empty
 
@@ -516,7 +516,7 @@ theorem coe_truncationBoundaryDiffeomorph_apply {T : ℝ} (hT : 0 ≤ T)
 function `f = completionHeight` on the completion, with the atlas `truncationChartedSpace`, the
 pull-back of the symplectic form of the completion and the pull-back of its Liouville field along
 the inclusion, is a strong filling whose field is Liouville everywhere. -/
-theorem isStrongFilling_setOf_completionHeight_le (h : IsStrongFilling σ univ Y) {T : ℝ}
+theorem isStrongFilling_setOfPred_completionHeight_le (h : IsStrongFilling σ univ Y) {T : ℝ}
     (hT : 0 ≤ T) :
     letI := h.truncationChartedSpace hT
     haveI := h.isManifold_truncationChartedSpace hT
@@ -533,7 +533,7 @@ theorem isStrongFilling_setOf_completionHeight_le (h : IsStrongFilling σ univ Y
 
 /-- **The primitive of a truncation.** For `T ≥ 0`, on the truncation `{completionHeight ≤ T}` with
 the atlas `truncationChartedSpace`, the primitive `ι_{Y'} σ'` of the strong filling of
-`isStrongFilling_setOf_completionHeight_le`, where `σ'` and `Y'` are the pull-backs of
+`isStrongFilling_setOfPred_completionHeight_le`, where `σ'` and `Y'` are the pull-backs of
 `completionForm` and `completionField` along the inclusion, is the pull-back of
 `-completionPrimitive` along the inclusion. -/
 theorem interior_mpullback_completionField_completionForm {T : ℝ} (hT : 0 ≤ T) :
@@ -587,10 +587,10 @@ variable [CompactSpace W]
 
 /-- When `W` is compact, every sublevel `{f ≤ T}` of `f = completionHeight` is compact, for
 every real `T`, negative ones included. -/
-theorem isCompact_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
+theorem isCompact_setOfPred_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
     IsCompact {z | h.completionHeight z ≤ T} := by
   have hK : IsCompact {z | h.completionHeight z ≤ max T 0} := by
-    rw [setOf_completionHeight_le (le_max_right T 0)]
+    rw [setOfPred_completionHeight_le (le_max_right T 0)]
     exact (isCompact_range h.contMDiff_toCompletion.continuous).union
       (h.isCompact_completionEnd_image_Icc (by linarith [h.collarWidth_pos]))
   exact hK.of_isClosed_subset
@@ -599,9 +599,9 @@ theorem isCompact_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : �
 
 /-- When `W` is compact, every truncation `{f ≤ T}` of the completion, `f = completionHeight`,
 is a compact space. -/
-instance compactSpace_setOf_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
+instance compactSpace_setOfPred_completionHeight_le {h : IsStrongFilling σ U Y} (T : ℝ) :
     CompactSpace {z | h.completionHeight z ≤ T} :=
-  isCompact_iff_compactSpace.1 (isCompact_setOf_completionHeight_le T)
+  isCompact_iff_compactSpace.1 (isCompact_setOfPred_completionHeight_le T)
 
 /-- **The flow-out of the boundary stays below a positive height before that time.** For a
 strong filling `(W, σ, Y)` with `Y` Liouville on all of `W` and `W` compact, `ψ` the flow of the

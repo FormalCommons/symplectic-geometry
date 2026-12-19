@@ -28,8 +28,8 @@ and, for a finite partial order, that it has nonempty interior
 coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`.
 
 The coordinates of a point of the order polytope that are equal to `1`, and those that are
-positive, form upper sets of `P` (`TauCeti.isUpperSet_setOf_apply_eq_one`,
-`TauCeti.isUpperSet_setOf_apply_pos`).
+positive, form upper sets of `P` (`TauCeti.isUpperSet_setOfPred_apply_eq_one`,
+`TauCeti.isUpperSet_setOfPred_apply_pos`).
 
 ## References
 
@@ -64,12 +64,12 @@ theorem isCompact_orderPolytope : IsCompact (orderPolytope P) := by
   exact isCompact_Icc.inter_right isClosed_monotone
 
 /-- The coordinates equal to `1` of a point of the order polytope form an upper set. -/
-theorem isUpperSet_setOf_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
+theorem isUpperSet_setOfPred_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
     IsUpperSet {p | x p = 1} := fun _ q hpq hp ↦
   le_antisymm ((mem_orderPolytope.1 hx).1 q).2 (hp ▸ (mem_orderPolytope.1 hx).2 hpq)
 
 /-- The positive coordinates of a point of the order polytope form an upper set. -/
-theorem isUpperSet_setOf_apply_pos {x : P → ℝ} (hx : x ∈ orderPolytope P) :
+theorem isUpperSet_setOfPred_apply_pos {x : P → ℝ} (hx : x ∈ orderPolytope P) :
     IsUpperSet {p | 0 < x p} := fun _ _ hpq hp ↦
   hp.trans_le ((mem_orderPolytope.1 hx).2 hpq)
 

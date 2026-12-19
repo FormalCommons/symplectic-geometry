@@ -33,7 +33,7 @@ applying `star` to every coordinate preserves the norm, for every `p`, by Tau Ce
 * `PiLp.norm_le_card_mul_of_norm_apply_le`: `‖x‖ ≤ card ι * B` when `‖x i‖ ≤ B` for every `i`.
 * `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`: `‖x‖ ≤ √(card ι) * B` for `x : PiLp 2 γ` when
   `‖x i‖ ≤ B` for every `i`.
-* `PiLp.isCompact_setOf_forall_norm_apply_le`: the vectors whose coordinates all have norm at
+* `PiLp.isCompact_setOfPred_forall_norm_apply_le`: the vectors whose coordinates all have norm at
   most `B` form a compact set, when the coordinate spaces are proper.
 * `PiLp.lipschitzWith_apply`: the coordinate map `x ↦ x i` is `1`-Lipschitz, for `p ≥ 1`.
 * `PiLp.norm_toLp_star`, `PiLp.norm_toLp_conj`: `‖toLp p (star f)‖ = ‖toLp p f‖`, and the same
@@ -100,7 +100,7 @@ variable {p : ENNReal} {ι : Type*} {β : ι → Type*} [∀ i, SeminormedAddCom
 
 /-- When every coordinate space is proper, the vectors of `PiLp p β` whose coordinates all have
 norm at most `B` form a compact set. -/
-theorem isCompact_setOf_forall_norm_apply_le [∀ i, ProperSpace (β i)] (B : ℝ) :
+theorem isCompact_setOfPred_forall_norm_apply_le [∀ i, ProperSpace (β i)] (B : ℝ) :
     IsCompact {x : PiLp p β | ∀ i, ‖x i‖ ≤ B} := by
   have h : {x : PiLp p β | ∀ i, ‖x i‖ ≤ B} =
       homeomorph p β ⁻¹' Set.univ.pi fun _ ↦ Metric.closedBall 0 B := by

@@ -58,11 +58,12 @@ labels are split into `n` ordered and `r` auxiliary ones, seen as a marked nodal
 labels, is a stable domain curve of arithmetic genus `0`. -/
 theorem IsStable.isStableDomainCurve {n r : ℕ} {C : TreeCurve (Fin n ⊕ Fin r)}
     (hC : C.IsStable) : IsStableDomainCurve 0 C.toAuxiliaryMarkedCurve := by
-  refine .mk ?_ ?_
-  · simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph
-  · rw [AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
+  have hP : IsPrestableDomain 0 C.toAuxiliaryMarkedCurve :=
+    .mk (by simpa only [surfaceGenus_onePoint_complex] using C.arithmeticGenus_dualGraph)
+  rw [hP.isStableDomainCurve_iff_finite_ordered (fun _ ↦ Diffeomorph.refl _ _ _),
+    AuxiliaryAut.finite_ordered_iff_forall_two_lt_encard (by simp)
       (fun _ ↦ Diffeomorph.refl _ _ _)]
-    exact (C.isStable_iff_forall_two_lt_encard).1 hC
+  exact C.isStable_iff_forall_two_lt_encard.1 hC
 
 end StableCurve.TreeCurve
 

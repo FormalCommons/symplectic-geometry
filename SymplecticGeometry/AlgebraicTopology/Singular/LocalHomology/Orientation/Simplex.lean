@@ -38,7 +38,7 @@ the faces of any singular simplex of `X` that agrees with `g' ∘ σ` on `Δ²` 
 (`TauCeti.SmoothSimplex.range_toSSetObjEquiv_δ_subset_compl_of_eq_comp`), since they are `g'` of
 points of `B` on the faces of `σ`, which are not `0`.
 
-The sign comes from `TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`: Tau Ceti's
+The sign comes from `TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`: Tau Ceti's
 homological orientation of a smooth orientation selects at each point minus the class of a
 positively oriented simplex around it.
 
@@ -178,7 +178,8 @@ theorem relativeClass_eq_fundamentalClassOn [FiniteDimensional ℝ E'] [T2Space 
     rw [map_neg, Manifold.Orientation.localHomologyMap_toHomologicalOrientation hE2 hE2 ι hι hU',
       TopPair.relClass_localHomologyMap_apply R ι hι _ hσU hstd
         (toSSet_map_app_simplexOn_subtypeVal hU),
-      TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation hp hstd]
+      TopPair.relClass_fullSimplex_eq_neg_euclideanSpace hp hstd,
+      HomologicalOrientation.euclideanSpace_succ]
     -- `ι p'` is `p`, and the two proofs of `finrank ℝ ℝ² = 2` agree.
     rfl
   have hmap := TopPair.relClass_localHomologyMap_apply R f (T := {g p}) hf (simplexOn hU) hσU
@@ -248,7 +249,7 @@ The generator pairs to `1` with the local orientation of `ℝ²` at `0` that the
 selects, and the class of `σ` is minus that local orientation
 (`TauCeti.SmoothSimplex.relativeClass_eq_fundamentalClassOn`): Tau Ceti's local orientations are
 minus the classes of positively oriented simplices
-(`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`). -/
+(`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`). -/
 theorem singularKronecker_localCohomologyClass_relClass
     (σ : SmoothSimplex 𝓘(ℝ, EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) 2)
     {U : Opens (EuclideanSpace ℝ (Fin 2))} (hU : fullSimplex 2 ⊆ U)

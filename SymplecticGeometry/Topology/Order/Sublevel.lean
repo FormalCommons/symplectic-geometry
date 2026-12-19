@@ -23,7 +23,7 @@ Ceti's `TauCeti.exists_pos_sublevel_subset_of_isCompact_of_mem_nhdsSet`, whose a
 `IsCompact.exists_forall_le'` it follows.
 
 If a continuous `f` is at least `c` on the frontier of a set `W`, then `f = c` on the frontier of
-`W ∩ {f < c}` (`frontier_inter_setOf_lt_subset`). If a function `ρ` to a preorder is at least
+`W ∩ {f < c}` (`frontier_inter_setOfPred_lt_subset`). If a function `ρ` to a preorder is at least
 `c` on the frontier of a set `Ω`, then every point of `closure Ω` with `ρ ≤ b`, `b < c`, lies in
 `Ω` (`closure_inter_preimage_Iic_subset`); this needs no continuity. Its argument is the core of
 Tau Ceti's `TauCeti.exists_isCompact_inter_preimage_Ici_subset_subset`, without the proper metric
@@ -48,7 +48,7 @@ For a continuous `g : M → α` to a linear order with the order-closed topology
 that is, those with `g x = c` (`Continuous.mem_sublevelBoundary_iff_eq`); they lie in `{g ≥ c}`
 (`Continuous.mem_preimage_Ici_of_mem_sublevelBoundary`). The inclusion of `{g < c}` into
 `{g ≤ c}` is an open embedding (`Continuous.isOpenEmbedding_inclusion_preimage_Iio`), and
-`{g ≤ c}` is compact when `M` is (`Continuous.compactSpace_setOf_le`).
+`{g ≤ c}` is compact when `M` is (`Continuous.compactSpace_setOfPred_le`).
 
 On ambient spaces, Tau Ceti's inclusion of sublevel pairs `TauCeti.sublevelPairInclusion`, alone
 or after a map of pairs `φ`, does not move points of `X`
@@ -83,7 +83,7 @@ theorem exists_pos_sublevel_subset_of_isCompact_preimage_Icc {X : Type*} [Topolo
 
 /-- If a continuous function `ρ` is at least `c` on the frontier of `W`, then it equals `c` on the
 frontier of `W ∩ {ρ < c}`. -/
-theorem frontier_inter_setOf_lt_subset {X α : Type*} [TopologicalSpace X] [LinearOrder α]
+theorem frontier_inter_setOfPred_lt_subset {X α : Type*} [TopologicalSpace X] [LinearOrder α]
     [TopologicalSpace α] [OrderClosedTopology α] {W : Set X} {ρ : X → α} {c : α}
     (hρ : Continuous ρ) (h : ∀ x ∈ frontier W, c ≤ ρ x) :
     frontier (W ∩ {x | ρ x < c}) ⊆ {x | ρ x = c} := by
@@ -207,7 +207,7 @@ theorem isOpenEmbedding_inclusion_preimage_Iio (hg : Continuous g) (c : α) :
   IsOpenEmbedding.inclusion _ ((hg.sublevelOpens c).isOpen.preimage continuous_subtypeVal)
 
 /-- On a compact space, the sublevel set `{g ≤ c}` of a continuous `g` is compact. -/
-theorem compactSpace_setOf_le [CompactSpace M] (hg : Continuous g) (c : α) :
+theorem compactSpace_setOfPred_le [CompactSpace M] (hg : Continuous g) (c : α) :
     CompactSpace {x | g x ≤ c} :=
   isCompact_iff_compactSpace.1 (isClosed_le hg continuous_const).isCompact
 

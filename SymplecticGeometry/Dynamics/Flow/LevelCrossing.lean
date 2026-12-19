@@ -30,7 +30,7 @@ time by `t` (`Flow.levelCrossingTime_flow_of_subsingleton`), and so every point 
 the level at the same point (`Flow.flow_levelCrossingTime_flow_of_subsingleton`). These adapt the
 proofs of Tau Ceti's `Flow.levelCrossingTime_flow` and `Flow.flow_levelCrossingTime_flow`, again
 with the uniqueness as the hypothesis in place of strict monotonicity. The points whose orbits meet
-a level form an invariant set (`Flow.isInvariant_setOf_exists_apply_eq`).
+a level form an invariant set (`Flow.isInvariant_setOfPred_exists_apply_eq`).
 
 If instead `f` is monotone along the orbit of `x` and `f x < c`, the crossing time is
 nonnegative (`Flow.levelCrossingTime_nonneg_of_monotone`): the orbit lies below the level at
@@ -50,7 +50,7 @@ along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCros
   `Flow.flow_levelCrossingTime_flow_of_subsingleton`: on such an orbit a point of the level has
   crossing time `0`, the crossing time decreases at unit speed, and the crossing point is
   constant.
-* `Flow.isInvariant_setOf_exists_apply_eq`: the orbits that meet a level form an invariant set.
+* `Flow.isInvariant_setOfPred_exists_apply_eq`: the orbits that meet a level form an invariant set.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
@@ -80,7 +80,7 @@ theorem levelCrossingTime_eq_zero_of_subsingleton {X : Type*} [TopologicalSpace 
   levelCrossingTime_eq_of_subsingleton hsub (by rwa [map_zero_apply])
 
 /-- **The points whose orbits meet a level form an invariant set.** -/
-theorem isInvariant_setOf_exists_apply_eq {X : Type*} [TopologicalSpace X] (φ : Flow ℝ X)
+theorem isInvariant_setOfPred_exists_apply_eq {X : Type*} [TopologicalSpace X] (φ : Flow ℝ X)
     (f : X → ℝ) (c : ℝ) : IsInvariant φ {x | ∃ t, f (φ t x) = c} := fun t _ ⟨s, hs⟩ ↦
   ⟨s - t, by rwa [← φ.map_add, sub_add_cancel]⟩
 

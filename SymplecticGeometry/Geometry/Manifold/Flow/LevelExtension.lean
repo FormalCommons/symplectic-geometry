@@ -84,7 +84,7 @@ theorem exists_contMDiffMap_eq_abs_mvfderiv_lt_of_level
   have hv1 : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)) := hv.of_le (by simp)
   have hcurve := isMIntegralCurve_flow_of_flowOf_eq hv1 hcomplete hΦ
   have huniq (y : M) (hy : y ∈ O) : {t | G (Φ t y) = 0}.Subsingleton :=
-    subsingleton_setOf_flow_apply_eq_of_isInvariant hv1 hcomplete hΦ
+    subsingleton_setOfPred_flow_apply_eq_of_isInvariant hv1 hcomplete hΦ
       (hG.mdifferentiable (by simp)) hOinv hGv hy
   set s := Flow.levelCrossingTime Φ G 0
   set W := O ∩ {x | ∃ t, G (Φ t x) = 0}
