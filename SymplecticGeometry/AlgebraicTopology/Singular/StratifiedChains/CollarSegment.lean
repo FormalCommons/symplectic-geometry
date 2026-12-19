@@ -96,7 +96,7 @@ theorem inter_singleton_subset_segmentFamily (s : S) :
 
 /-- Away from `t`, the map of the chains along the family of the collar segment to the chains at
 `p` is an isomorphism: there both are the chains of `(M^{≤s}, M^{≤s} \ {p})`. -/
-theorem isIso_stratumChainsAlongHom_segmentFamily [HasCoproducts.{w} C] [Abelian C]
+theorem isIso_stratumChainsAlongHom_segmentFamily [HasCoproducts.{w} C] [Preadditive C]
     (R : C) {s : S} (hs : s ≠ t) :
     IsIso (stratumChainsAlongHom σ c.segmentFamily (fun _ ↦ {p})
       c.inter_singleton_subset_segmentFamily R s) :=

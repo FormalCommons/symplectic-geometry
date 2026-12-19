@@ -61,8 +61,8 @@ is taken relative to the complement of a collar segment in place of the compleme
   piece by `SymplecticGeometry.stratifiedChainsAlongι_D₁` and
   `SymplecticGeometry.stratifiedChainsAlongι_D₂`. On the piece of a stratum of codimension `i`
   it is the sum of the stratum maps, with no sign, and of `(-1) ^ i` times the boundary of
-  relative chains; the module docstring of `SymplecticGeometry.stratifiedChains` compares these
-  signs with Pardon's.
+  relative chains; the section *Signs* of the module docstring of `StratifiedChains/Basic.lean`
+  compares these signs with Pardon's.
 * `SymplecticGeometry.stratifiedChainsAlongHom`: for two such families `K`, `K'` with
   `M^{≤s} ∩ K' s ⊆ K s` for every `s`, the chain map of total complexes given on each summand by
   the inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ K' s)`
@@ -278,6 +278,51 @@ theorem isZero_stratumChainsAlong {s : S} (hs : σ ⁻¹' Iic s ∩ K s = ∅) (
   rw [TopPair.singularChainComplexFunctor_obj_obj]
   refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
   exact ⟨x.property, fun hx ↦ (hs.subset ⟨x.property, hx⟩ : x.val ∈ (∅ : Set M))⟩
+
+/-! ### Maps between families of stratum chains -/
+
+section Hom
+
+variable (hK : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K t ⊆ K s)
+  (K' : S → Set M) (hK' : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K' t ⊆ K' s)
+  (hKK' : ∀ s, σ ⁻¹' Iic s ∩ K' s ⊆ K s)
+
+variable (σ K) in
+/-- The map of the chains along `K` of a stratum `s` to its chains along `K'`, induced by the
+inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ K' s)`, for `M^{≤s} ∩ K' s ⊆ K s`. -/
+def stratumChainsAlongHom (R : C) (s : S) :
+    stratumChainsAlong C σ K R s ⟶ stratumChainsAlong C σ K' R s :=
+  ((TopPair.singularChainComplexFunctor C).obj R).map (stratumPairAlongMap K K' le_rfl (hKK' s))
+
+variable (σ K) in
+theorem stratumChainsAlongHom_def (R : C) (s : S) :
+    stratumChainsAlongHom σ K K' hKK' R s =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (stratumPairAlongMap K K' le_rfl (hKK' s)) :=
+  (rfl)
+
+/-- Where the sets `K s` and `K' s` agree on `M^{≤s}`, the map of the chains along `K` of `s` to
+its chains along `K'` is an isomorphism. -/
+theorem isIso_stratumChainsAlongHom (R : C) {s : S} (h : σ ⁻¹' Iic s ∩ K s ⊆ K' s) :
+    IsIso (stratumChainsAlongHom σ K K' hKK' R s) := by
+  have := isIso_stratumPairAlongMap K K' (hKK' s) h
+  rw [stratumChainsAlongHom_def]
+  infer_instance
+
+/-- The maps of the chains along `K` to the chains along `K'` commute with the stratum maps. -/
+@[reassoc]
+theorem stratumChainsAlongHom_comp_stratumChainsAlongMap {s t : S} (hst : s < t)
+    (hdim : dim t = dim s + 1) :
+    stratumChainsAlongHom σ K K' hKK' (L.line s) s ≫ stratumChainsAlongMap L hst hdim (hK' hst) =
+      stratumChainsAlongMap L hst hdim (hK hst) ≫
+        stratumChainsAlongHom σ K K' hKK' (L.line t) t := by
+  have hK'' : σ ⁻¹' Iic s ∩ K' t ⊆ K s := fun x hx ↦ hKK' s ⟨hx.1, hK' hst hx⟩
+  rw [stratumChainsAlongHom_def, stratumChainsAlongMap_def, map_comp_stratumChainsAlongToPair,
+    stratumChainsAlongMap_def, stratumChainsAlongHom_def, stratumChainsAlongToPair_comp_map,
+    stratumPairAlongMap_comp_stratumPairAlongMap _ _ _ _ _ _ _ hK'',
+    stratumPairAlongMap_comp_stratumPairAlongMap _ _ _ _ _ _ _ hK'']
+
+end Hom
 
 end Preadditive
 
@@ -553,46 +598,17 @@ section Hom
 variable (K' : S → Set M) (hK' : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K' t ⊆ K' s)
   (hKK' : ∀ s, σ ⁻¹' Iic s ∩ K' s ⊆ K s)
 
-variable (σ K) in
-/-- The map of the chains along `K` of a stratum `s` to its chains along `K'`, induced by the
-inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ K' s)`, for `M^{≤s} ∩ K' s ⊆ K s`. -/
-def stratumChainsAlongHom (R : C) (s : S) :
-    stratumChainsAlong C σ K R s ⟶ stratumChainsAlong C σ K' R s :=
-  ((TopPair.singularChainComplexFunctor C).obj R).map (stratumPairAlongMap K K' le_rfl (hKK' s))
-
-variable (σ K) in
-theorem stratumChainsAlongHom_def (R : C) (s : S) :
-    stratumChainsAlongHom σ K K' hKK' R s =
-      ((TopPair.singularChainComplexFunctor C).obj R).map
-        (stratumPairAlongMap K K' le_rfl (hKK' s)) :=
-  (rfl)
-
-/-- Where the sets `K s` and `K' s` agree on `M^{≤s}`, the map of the chains along `K` of `s` to
-its chains along `K'` is an isomorphism. -/
-theorem isIso_stratumChainsAlongHom (R : C) {s : S} (h : σ ⁻¹' Iic s ∩ K s ⊆ K' s) :
-    IsIso (stratumChainsAlongHom σ K K' hKK' R s) := by
-  have := isIso_stratumPairAlongMap K K' (hKK' s) h
-  rw [stratumChainsAlongHom_def]
-  infer_instance
-
-/-- The maps of the chains along `K` to the chains along `K'` commute with the stratum maps. -/
-@[reassoc]
-theorem stratumChainsAlongHom_comp_stratumChainsAlongMap {s t : S} (hst : s < t)
-    (hdim : dim t = dim s + 1) :
-    stratumChainsAlongHom σ K K' hKK' (L.line s) s ≫ stratumChainsAlongMap L hst hdim (hK' hst) =
-      stratumChainsAlongMap L hst hdim (hK hst) ≫
-        stratumChainsAlongHom σ K K' hKK' (L.line t) t := by
-  have hK'' : σ ⁻¹' Iic s ∩ K' t ⊆ K s := fun x hx ↦ hKK' s ⟨hx.1, hK' hst hx⟩
-  rw [stratumChainsAlongHom_def, stratumChainsAlongMap_def, map_comp_stratumChainsAlongToPair,
-    stratumChainsAlongMap_def, stratumChainsAlongHom_def, stratumChainsAlongToPair_comp_map,
-    stratumPairAlongMap_comp_stratumPairAlongMap _ _ _ _ _ _ _ hK'',
-    stratumPairAlongMap_comp_stratumPairAlongMap _ _ _ _ _ _ _ hK'']
-
 /-- The map of columns from the double complex along `K` to the double complex along `K'`: on the
 chains along `K` of each stratum, `stratumChainsAlongHom`. -/
 def stratifiedChainsAlongColumnHom [Finite S] (i : ℕ) :
     stratifiedChainsAlongColumn K L d i ⟶ stratifiedChainsAlongColumn K' L d i :=
   biproduct.map fun s ↦ stratumChainsAlongHom σ K K' hKK' (L.line s.val) s.val
+
+theorem stratifiedChainsAlongColumnHom_def [Finite S] (i : ℕ) :
+    stratifiedChainsAlongColumnHom L d K' hKK' i =
+      biproduct.map fun s : {s : S // dim s = d - i} ↦
+        stratumChainsAlongHom σ K K' hKK' (L.line s.val) s.val :=
+  (rfl)
 
 /-- On the chains along `K` of a stratum `s`, `stratifiedChainsAlongColumnHom` is
 `stratumChainsAlongHom` into the summand of `s`. -/
@@ -603,7 +619,7 @@ theorem ι_stratifiedChainsAlongColumnHom [Finite S] (i : ℕ) (s : {s : S // di
         biproduct.ι
           (fun s : {s : S // dim s = d - i} ↦ stratumChainsAlong C σ K' (L.line s.val) s.val)
           s := by
-  rw [stratifiedChainsAlongColumnHom, biproduct.ι_map]
+  rw [stratifiedChainsAlongColumnHom_def, biproduct.ι_map]
 
 /-- The maps of columns commute with the first differentials. -/
 @[reassoc]
@@ -612,7 +628,8 @@ theorem stratifiedChainsAlongColumnHom_comp_stratifiedChainsAlongColumnD [Finite
       stratifiedChainsAlongColumnD L d hK i ≫ stratifiedChainsAlongColumnHom L d K' hKK' i := by
   refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun t ↦ ?_
   simp only [Category.assoc]
-  rw [ι_stratifiedChainsAlongColumnHom_assoc, stratifiedChainsAlongColumnHom, biproduct.map_π]
+  rw [ι_stratifiedChainsAlongColumnHom_assoc, stratifiedChainsAlongColumnHom_def,
+    biproduct.map_π]
   by_cases hst : s.val < t.val
   · rw [ι_stratifiedChainsAlongColumnD_π_of_lt L d hK' i s t hst,
       ι_stratifiedChainsAlongColumnD_π_of_lt_assoc L d hK i s t hst,
