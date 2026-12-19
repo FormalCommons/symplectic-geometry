@@ -36,6 +36,11 @@ These are Tau Ceti's
 `CategoryTheory.Functor.mapCyclesIso_inv_comp_cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles`
 and `HomologicalComplex.cyclesComparison_homologyπ`, for a source or a target that is not itself
 mapped along a functor, proved by the same steps.
+
+When both categories have homology and `F` preserves it, the comparison
+`Functor.mapHomologicalComplexCompHomologyFunctorIso` sends the class of the cycle `F x` of
+`F(K)` to `F` applied to the class of the cycle `x` of `K`
+(`liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app`).
 -/
 
 public section
@@ -119,6 +124,33 @@ theorem homologyπ_comp_homologyMap_comp_mapHomologicalComplexCompHomologyFuncto
     Functor.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app]
 
 end Homology
+
+section Classes
+
+variable {C D : Type*} [Category* C] [Category* D] [Limits.HasZeroMorphisms C]
+  [Limits.HasZeroMorphisms D] [CategoryWithHomology C] [CategoryWithHomology D] (F : C ⥤ D)
+  [F.PreservesZeroMorphisms] [F.PreservesHomology] {ι : Type*} {c : ComplexShape ι}
+
+/-- The comparison `Functor.mapHomologicalComplexCompHomologyFunctorIso` sends the class of the
+cycle `F x` of the complex `K` mapped along `F` to `F` applied to the class of the cycle `x`
+of `K`. -/
+@[reassoc]
+theorem liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
+    (K : HomologicalComplex C c) {A : C} {i : ι} (x : A ⟶ K.X i) (j : ι) (hj : c.next i = j)
+    (hx : x ≫ K.d i j = 0) :
+    ((F.mapHomologicalComplex c).obj K).liftCycles (F.map x) j hj
+        (by simp [← F.map_comp, hx]) ≫
+        ((F.mapHomologicalComplex c).obj K).homologyπ i ≫
+          (F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app K =
+      F.map (K.liftCycles x j hj hx ≫ K.homologyπ i) := by
+  rw [Functor.homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app, F.map_comp,
+    ← Category.assoc]
+  congr 1
+  rw [← Iso.eq_comp_inv, ← cancel_mono (((F.mapHomologicalComplex c).obj K).iCycles i),
+    liftCycles_i, Category.assoc, Functor.mapCyclesIso_inv_comp_iCycles, ← F.map_comp,
+    liftCycles_i]
+
+end Classes
 
 end HomologicalComplex
 

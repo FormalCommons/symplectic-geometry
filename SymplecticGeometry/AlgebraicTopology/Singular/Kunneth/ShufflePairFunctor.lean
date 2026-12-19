@@ -215,15 +215,10 @@ lemma singularChainComplexFunctorShuffleTopPair_ofSubset {T : C} (μ : R ⊗ S �
   have hB : Set.MapsTo (𝟙 Y) B (Set.range (TopPair.ofSubset B).map) := by
     rw [TopPair.range_ofSubset_map]
     exact fun _ h ↦ h
-  have hι : (TopPair.isoOfSubsetRange (TopPair.ofSubset B)).hom = TopPair.ofSubsetMap (𝟙 Y) hB :=
-    TopPair.hom_ext_of_fst _ <| by
-      rw [TopPair.isoOfSubsetRange_hom_fst, TopPair.ofSubsetMap_fst]
-      -- the ambient space of `TopPair.ofSubset B` is `Y`, by definition
-      rfl
   have hA : Set.MapsTo (𝟙 X) A A := fun _ h ↦ h
   have hn := singularChainComplexFunctorShufflePair_naturality X Y A B R S (𝟙 X) hA (𝟙 Y) hB
   rw [TopPair.ofSubsetMap_id hA, CategoryTheory.Functor.map_id] at hn
-  rw [singularChainComplexFunctorShuffleTopPair_def, hι]
+  rw [singularChainComplexFunctorShuffleTopPair_def, TopPair.isoOfSubsetRange_hom_ofSubset hB]
   -- `hn` is stated for `Y`, which is the ambient space of `TopPair.ofSubset B` by definition
   refine ((reassoc_of% hn) _).trans ?_
   rw [NatTrans.naturality]
@@ -315,13 +310,10 @@ theorem _root_.TopPair.singularChainComplexFunctorShuffle_ofSubset_left (Q : Top
               (fun x hx ↦ by rwa [TopPair.range_ofSubset_map]) (Set.mapsTo_id _))) := by
   have hA' : Set.MapsTo (𝟙 X) A (Set.range (TopPair.ofSubset A).map) := fun x hx ↦ by
     rwa [TopPair.range_ofSubset_map]
-  have hA : (TopPair.isoOfSubsetRange (TopPair.ofSubset A)).hom = TopPair.ofSubsetMap (𝟙 X) hA' :=
-    TopPair.hom_ext_of_fst _ <|
-      (TopPair.isoOfSubsetRange_hom_fst _).trans (TopPair.ofSubsetMap_fst (𝟙 X) hA').symm
   have h := singularChainComplexFunctorShuffleTopPair_naturality X A R S μ (𝟙 X) hA' (𝟙 Q)
   simp only [CategoryTheory.Functor.map_id, TopPair.Hom.fst_id] at h
-  rw [TopPair.singularChainComplexFunctorShuffle_def, hA, ← h,
-    singularChainComplexFunctorShuffleTopPair_def]
+  rw [TopPair.singularChainComplexFunctorShuffle_def, TopPair.isoOfSubsetRange_hom_ofSubset hA',
+    ← h, singularChainComplexFunctorShuffleTopPair_def]
   simp only [tensorHom_eq_mapBifunctorMap, ← mapBifunctorMap_comp_assoc, Category.id_comp,
     Category.comp_id]
   -- The ambient space of `TopPair.ofSubset A` is `X` by definition.

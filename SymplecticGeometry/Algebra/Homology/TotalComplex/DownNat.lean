@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.TotalComplex
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
+public import TauCeti.Algebra.Homology.TotalComplex.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
@@ -26,6 +27,16 @@ columns `K.X i` vanish for `i ≠ i₀`. Then the total complex of `K` is the co
 the columns `< i₀` do (`HomologicalComplex₂.isZero_total_X_of_isZero_of_lt`), so it is exact there
 (`HomologicalComplex₂.exactAt_total_of_isZero_of_lt`), and its homology in degree `i₀ + j` is that
 of `K.X i₀` in degree `j` (`HomologicalComplex₂.homologyIsoTotalOfIsZero`).
+
+Without any condition on the other columns, if `K.d (i₀ + 1) i₀ = 0` the projection of `K` onto
+the one-column double complex on `K.X i₀` (Mathlib's `HomologicalComplex.mkHomToSingle`), followed
+by the inverse of `extendIsoTotalOfIsZero` for that double complex and by the identification
+of its column with `K.X i₀` (`HomologicalComplex.singleObjXSelf`), is a chain map
+`HomologicalComplex₂.totalToExtendOfDToEqZero` from the total complex of `K` to the column `i₀`
+placed `i₀` degrees higher. On the term `(i₀, j)` it is `(-1) ^ (i₀ * j)` times the
+identification of the extension with `(K.X i₀).X j`
+(`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
+(`HomologicalComplex₂.ιTotal_totalToExtendOfDToEqZero_f_of_ne`).
 
 The file begins with facts about a single complex indexed by `down ℕ`: the differentials out of
 or into degree `i₀` vanish as soon as `K.d i₀ (i₀ - 1)`, respectively `K.d (i₀ + 1) i₀`, does
@@ -259,6 +270,61 @@ lemma homologyπ_homologyIsoTotalOfIsZero_hom (j : ℕ) :
   congr 1
   rw [← cancel_mono ((K.total (down ℕ)).iCycles (i₀ + j))]
   simp [Units.smul_def]
+
+end HomologicalComplex₂
+
+namespace HomologicalComplex₂
+
+section Projection
+
+variable {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C] [HasFiniteCoproducts C]
+  (K : HomologicalComplex₂ C (down ℕ) (down ℕ)) (i₀ : ℕ) (h : K.d (i₀ + 1) i₀ = 0)
+
+open HomologicalComplex
+
+/-- If `K.d (i₀ + 1) i₀ = 0`, the projection of the total complex of `K` onto its column `i₀`,
+placed `i₀` degrees higher: the map of total complexes induced by the projection of `K` onto the
+one-column double complex on `K.X i₀`, followed by the inverse of `extendIsoTotalOfIsZero` for that
+double complex and by the identification of its column with `K.X i₀`. On the term `(i₀, j)` it is
+`(-1) ^ (i₀ * j)` times the identification of the extension in degree `i₀ + j` with `(K.X i₀).X j`
+(`ιTotal_totalToExtendOfDToEqZero_f`), and it vanishes on the other columns
+(`ιTotal_totalToExtendOfDToEqZero_f_of_ne`). -/
+noncomputable def totalToExtendOfDToEqZero :
+    K.total (down ℕ) ⟶ (K.X i₀).extend (embeddingDownNatAdd i₀) :=
+  total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+      simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ) ≫
+    (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
+      extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀)
+
+lemma totalToExtendOfDToEqZero_def :
+    K.totalToExtendOfDToEqZero i₀ h =
+      total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
+          simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ) ≫
+        (extendIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _)).inv ≫
+          extendMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom (embeddingDownNatAdd i₀) :=
+  (rfl)
+
+/-- On the term `(i₀, j)`, the projection `totalToExtendOfDToEqZero` is `(-1) ^ (i₀ * j)` times
+the identification of the extended column in degree `i₀ + j` with `(K.X i₀).X j`. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f (j n : ℕ) (hn : i₀ + j = n) :
+    K.ιTotal (down ℕ) i₀ j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n =
+      ((-1 : ℤˣ) ^ (i₀ * j)) •
+        ((K.X i₀).extendXIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).inv := by
+  subst hn
+  simp only [totalToExtendOfDToEqZero_def, comp_f, ιTotal_map_assoc, mkHomToSingle_f,
+    Category.id_comp, ιTotal_extendIsoTotalOfIsZero_inv_f_assoc]
+  rw [extendMap_f _ _ (i := j) (by simp [add_comm])]
+  simp
+
+/-- On a term `(i, j)` with `i ≠ i₀`, the projection `totalToExtendOfDToEqZero` vanishes. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_totalToExtendOfDToEqZero_f_of_ne {i : ℕ} (hi : i ≠ i₀) (j n : ℕ) (hn : i + j = n) :
+    K.ιTotal (down ℕ) i j n hn ≫ (K.totalToExtendOfDToEqZero i₀ h).f n = 0 := by
+  simp [totalToExtendOfDToEqZero_def, (isZero_single_obj_X _ _ _ _ hi).eq_of_tgt
+    ((mkHomToSingle (𝟙 (K.X i₀)) _).f i) 0]
+
+end Projection
 
 end HomologicalComplex₂
 
