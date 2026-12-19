@@ -19,18 +19,18 @@ Let `F : C ⥤ D` be an additive functor between abelian categories with coprodu
 coproducts, and let `R : C`. This file extends `SSet.homologyMapCoefficientsIso` to pairs of
 simplicial sets.
 
-* If `F` preserves finite colimits, such as cokernels, then Mathlib's identification `SSet.chainComplexFunctorObjCompMapIso` of
-  `F (C(X; R))` with `C(X; F R)` descends to relative chains: `SSetPair.mapChainComplexIso`
-  identifies `F (C(P; R))` with `C(P; F R)`, compatibly with the quotient maps
-  (`SSetPair.map_chainComplexπ_comp_mapChainComplexIso_hom`) and naturally in the pair
-  (`SSetPair.map_chainComplexMap_comp_mapChainComplexIso_hom`). Together with the absolute
-  comparisons it maps the short exact sequence `0 → C(A) → C(X) → C(P) → 0` along `F` onto the
-  one for `F R` (`SSetPair.chainComplexShortComplexMapIso`).
-* If `F` also preserves homology, commuting it with homology gives `SSetPair.homologyMapCoefficientsIso`,
-  `F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in the pair
+* If `F` preserves finite colimits, such as cokernels, then Mathlib's identification
+  `SSet.chainComplexFunctorObjCompMapIso` of `F (C(X; R))` with `C(X; F R)` descends to relative
+  chains: `SSetPair.mapChainComplexIso` identifies `F (C(P; R))` with `C(P; F R)`, compatibly
+  with the quotient maps (`SSetPair.map_chainComplexπ_comp_mapChainComplexIso_hom`) and naturally
+  in the pair (`SSetPair.map_chainComplexMap_comp_mapChainComplexIso_hom`). Together with the
+  absolute comparisons it maps the short exact sequence `0 → C(A) → C(X) → C(P) → 0` along `F`
+  onto the one for `F R` (`SSetPair.chainComplexShortComplexMapIso`).
+* If `F` also preserves homology, commuting it with homology gives
+  `SSetPair.homologyMapCoefficientsIso`, `F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in the pair
   (`SSetPair.homologyMapCoefficientsIso_hom_naturality`), also as an isomorphism of functors
-  `SSetPair.homologyFunctorCompIso`. It is compatible with the maps of the
-  long exact sequence of the pair: with the map from the homology of the ambient simplicial set
+  `SSetPair.homologyFunctorCompIso`. It is compatible with the maps of the long exact sequence of
+  the pair: with the map from the homology of the ambient simplicial set
   (`SSetPair.map_homologyπ_comp_homologyMapCoefficientsIso_hom`) and with the connecting morphism
   (`SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom`).
 
@@ -64,10 +64,10 @@ section Chains
 
 variable [PreservesFiniteColimits F]
 
-/-- **Relative chains commute with an exact coproduct-preserving functor of coefficients**: for a
-pair `P` of simplicial sets, `F (C(P; R)) ≅ C(P; F R)`. Both sides are cokernels of the map from
-the chains of the smaller simplicial set to those of the larger one, and the comparison is the map
-of cokernels induced by Mathlib's `SSet.chainComplexFunctorObjCompMapIso` on these chains. -/
+/-- **Relative chains commute with a right exact coproduct-preserving functor of coefficients**:
+for a pair `P` of simplicial sets, `F (C(P; R)) ≅ C(P; F R)`. Both sides are cokernels of the map
+from the chains of the smaller simplicial set to those of the larger one, and the comparison is the
+map of cokernels induced by Mathlib's `SSet.chainComplexFunctorObjCompMapIso` on these chains. -/
 def mapChainComplexIso (P : SSetPair.{w}) :
     (F.mapHomologicalComplex _).obj (P.chainComplex R) ≅ P.chainComplex (F.obj R) :=
   IsColimit.coconePointsIsoOfNatIso
@@ -139,9 +139,11 @@ end Chains
 
 section Homology
 
-attribute [local instance] Functor.preservesFiniteColimits_of_preservesHomology
-
 variable [F.PreservesHomology]
+
+/- `attribute [local instance] Functor.preservesFiniteColimits_of_preservesHomology` is not seen
+when the statements of the lemmas below are elaborated, so the instance is declared here. -/
+local instance : PreservesFiniteColimits F := F.preservesFiniteColimits_of_preservesHomology
 
 /-- **Relative simplicial homology commutes with an exact coproduct-preserving functor of
 coefficients**: for a pair `P` of simplicial sets, `F (Hₙ(P; R)) ≅ Hₙ(P; F R)`. It is the
