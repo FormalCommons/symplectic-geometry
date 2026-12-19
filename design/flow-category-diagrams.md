@@ -338,7 +338,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | File | Contents | About |
 |---|---|---|
 | `AlgebraicTopology/SemiSimplicialSet/Basic.lean` | `SemiSSet`, standard simplices and boundaries, `SSet.toSemiSSet`, `IsTrivialFibration` | 250 lines |
-| `Module.lean` | generators, triples, faces of simplices, flow modules, support, strata | 600 lines |
+| `Module.lean` | generators, triples, flow modules, support, strata | 600 lines |
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
