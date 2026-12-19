@@ -54,8 +54,9 @@ products of chain groups are described as in Tau Ceti's `SSet.tensorChainComplex
 
 ## References
 
-* S. Eilenberg and S. Mac Lane, *Acyclic models*, Amer. J. Math. 75 (1953).
-* C. Weibel, *An Introduction to Homological Algebra*, Section 8.6.
+* [S. Eilenberg and S. Mac Lane, *Acyclic models*][EilenbergMacLane1953Acyclic],
+  Amer. J. Math. 75 (1953).
+* [C. Weibel, *An Introduction to Homological Algebra*][Weibel1994], Section 8.6.
 -/
 
 public section
