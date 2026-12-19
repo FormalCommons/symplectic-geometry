@@ -9,8 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartComparison
 public import TauCeti.Topology.Homeomorph.SetCongr
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NeighborhoodExcision
+import SymplecticGeometry.Topology.Stratification.CellLike
 import SymplecticGeometry.Topology.Stratification.ManifoldBoundaryPair
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The collar suspension from the boundary of a closed stratum to the whole space
@@ -35,18 +35,19 @@ The data of these choices, which do not depend on the coefficients, are bundled 
 `SymplecticGeometry.CollarChartData.localHomologyIso`. Its naturality in the coefficients is
 `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`.
 
-In a cell-like stratification `σ : M → S` of a Hausdorff manifold `M` with boundary of dimension
+In a cell-like stratification `σ : M → S` of a manifold `M` with boundary of dimension
 `d`, let `p` be a point off the boundary of `M` and `t` a stratum with `σ p < t` and `dim t = d`.
 The closed stratum `M^{≤t}` is then a manifold with boundary `M^{<t}`, and `p` lies in that
 boundary. Such data exist for `Y = M^{≤t}` and `B = M^{<t}`
 (`TauCeti.IsCellLike.exists_collarChartData`): the chart is an interior chart of `M` at `p` and
 the compact set a closed ball of it, the collar is taken inside the trace of that ball on
-`M^{≤t}`, and its point `q` lies in the stratum of `t`, which is open in `M` since `dim t = d`
-(`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`), so that `M^{≤t}` is a
-neighbourhood of `q`. This gives the isomorphism `H_{d-1}(M^{<t}, M^{<t} ∖ {p}) ≅ H_d(M, M ∖ {p})`
-of the boundary step in Pardon's proof of Proposition 6.2.3 [Pardon2016]. The Hausdorff
-hypothesis is that of `TauCeti.IsCollar.localHomologyCollarSuspensionIso` and of
-`TauCeti.localHomologyChartIso`; a manifold with boundary need not be Hausdorff.
+`M^{≤t}`, and its point `q` lies in the stratum of `t`, which is open in `M` since `dim t = d`,
+so that `M^{≤t}` is a neighbourhood of `q` (`TauCeti.IsCellLike.preimage_Iic_mem_nhds_of_dim_eq`).
+These data need no Hausdorff hypothesis. On a Hausdorff `M`, which
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` and `TauCeti.localHomologyChartIso` ask for
+and which a manifold with boundary need not be, `localHomologyIso` then gives the isomorphism
+`H_{d-1}(M^{<t}, M^{<t} ∖ {p}) ≅ H_d(M, M ∖ {p})` of the boundary step in Pardon's proof of
+Proposition 6.2.3 [Pardon2016].
 
 ## Main definitions and results
 
@@ -77,65 +78,46 @@ open CategoryTheory Limits Metric Set Topology TauCeti
 
 universe w v u
 
-namespace TauCeti
-
-variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A]
-  {M N : Type w} [TopologicalSpace M] [TopologicalSpace N]
-
-/-- **Maps of local homology are natural in the coefficients.** For a continuous map
-`j : M → N` and `j ⁻¹' T ⊆ S`, the map `Hₖ(M, M ∖ S) ⟶ Hₖ(N, N ∖ T)` commutes with the maps
-induced by a morphism of coefficients `ψ : R ⟶ R'`. -/
-@[reassoc]
-theorem localHomologyMap_coefficient_naturality {R R' : A} (ψ : R ⟶ R') (j : C(M, N))
-    {S : Set M} {T : Set N} (h : j ⁻¹' T ⊆ S) (k : ℕ) :
-    localHomologyMap R j h k ≫
-        (TopPair.ofSubset (Tᶜ : Set (TopCat.of N))).singularHomologyCoefficientMap ψ k =
-      (TopPair.ofSubset (Sᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ k ≫
-        localHomologyMap R' j h k := by
-  rw [localHomologyMap_def, localHomologyMap_def]
-  exact TopPair.singularHomologyMap_singularHomologyCoefficientMap ψ _ k
-
-end TauCeti
-
 namespace SymplecticGeometry
 
 variable {M : Type w} [TopologicalSpace M]
 
 /-- **Data for the collar suspension through a chart.** For sets `B ⊆ Y` of `M` and a point `p`,
-a local collar `collar` of an open part `D` of the preimage of `B` in the subspace `Y`, based at
-the point `base` over `p`, whose segment from `p` to the point at depth `1 / 2` meets that
-preimage only in `p`, with `Y` a neighbourhood in `M` of the point at depth `1 / 2`; and a chart
-of `M` into `E` with a compact set `ball` in its target that contains the values of `p` and of
-the point at depth `1 / 2` and is star-convex about both. -/
+a local collar `collar` of an open part `domain` of the preimage of `B` in the subspace `Y`,
+based at the point `base` over `p`, whose segment from `p` to the point at depth `1 / 2` meets
+that preimage only in `p`, with `Y` a neighbourhood in `M` of the point at depth `1 / 2`; and a
+chart of `M` into `E` with a compact set `compactSet` in its target that contains the values of
+`p` and of the point at depth `1 / 2` and is star-convex about both. -/
 structure CollarChartData (Y B : Set M) (p : M) (E : Type w) [NormedAddCommGroup E]
     [NormedSpace ℝ E] where
   /-- The boundary `B` lies in `Y`. -/
   subset : B ⊆ Y
   /-- The open part of the boundary on which the collar is defined. -/
-  D : Set Y
+  domain : Set Y
   /-- The collar, with values in `Y`. -/
-  collar : D × Ico (0 : ℝ) 1 → Y
-  isCollar : IsCollar (Subtype.val : D → Y) collar
-  /-- The point of `D` over `p`. -/
-  base : D
+  collar : domain × Ico (0 : ℝ) 1 → Y
+  isCollar : IsCollar (Subtype.val : domain → Y) collar
+  /-- The point of `domain` over `p`. -/
+  base : domain
   coe_base : ((base : Y) : M) = p
-  subset_preimage : D ⊆ Subtype.val ⁻¹' B
-  isOpen_preimage : IsOpen (Subtype.val ⁻¹' D : Set (Subtype.val ⁻¹' B : Set Y))
+  subset_preimage : domain ⊆ Subtype.val ⁻¹' B
+  isOpen_preimage : IsOpen (Subtype.val ⁻¹' domain : Set (Subtype.val ⁻¹' B : Set Y))
   inter_collarSegment_subset :
     (Subtype.val ⁻¹' B : Set Y) ∩ IsCollar.collarSegment collar base ⊆ {(base : Y)}
   mem_nhds : Y ∈ 𝓝 ((collar (base, CollarModel.half) : Y) : M)
   /-- The chart of `M`. -/
   chart : OpenPartialHomeomorph M E
   /-- The compact set of the chart through which the two points are compared. -/
-  ball : Set E
-  isCompact_ball : IsCompact ball
-  ball_subset_target : ball ⊆ chart.target
+  compactSet : Set E
+  isCompact_compactSet : IsCompact compactSet
+  compactSet_subset_target : compactSet ⊆ chart.target
   mem_source : p ∈ chart.source
-  mem_ball : chart p ∈ ball
-  starConvex : StarConvex ℝ (chart p) ball
+  mem_compactSet : chart p ∈ compactSet
+  starConvex : StarConvex ℝ (chart p) compactSet
   mem_source_collar : ((collar (base, CollarModel.half) : Y) : M) ∈ chart.source
-  mem_ball_collar : chart ((collar (base, CollarModel.half) : Y) : M) ∈ ball
-  starConvex_collar : StarConvex ℝ (chart ((collar (base, CollarModel.half) : Y) : M)) ball
+  mem_compactSet_collar : chart ((collar (base, CollarModel.half) : Y) : M) ∈ compactSet
+  starConvex_collar :
+    StarConvex ℝ (chart ((collar (base, CollarModel.half) : Y) : M)) compactSet
 
 namespace CollarChartData
 
@@ -186,8 +168,9 @@ def localHomologyIso (k : ℕ) :
     IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
       c.inter_collarSegment_subset R c.isOpen_preimage k ≪≫
     asIso (localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1)) ≪≫
-    localHomologyChartIso R c.chart c.isCompact_ball c.ball_subset_target c.mem_source_collar
-      c.mem_ball_collar c.starConvex_collar c.mem_source c.mem_ball c.starConvex (k + 1)
+    localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
+      c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
+      c.mem_compactSet c.starConvex (k + 1)
 
 /-- The four steps of `SymplecticGeometry.CollarChartData.localHomologyIso`. -/
 lemma localHomologyIso_hom (k : ℕ) :
@@ -196,9 +179,9 @@ lemma localHomologyIso_hom (k : ℕ) :
         (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
           c.inter_collarSegment_subset R c.isOpen_preimage k).hom ≫
         localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1) ≫
-        (localHomologyChartIso R c.chart c.isCompact_ball c.ball_subset_target
-          c.mem_source_collar c.mem_ball_collar c.starConvex_collar c.mem_source c.mem_ball
-          c.starConvex (k + 1)).hom :=
+        (localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
+          c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
+          c.mem_compactSet c.starConvex (k + 1)).hom :=
   (rfl)
 
 /-- **The collar suspension through a chart is natural in the coefficients**: it commutes with
@@ -231,16 +214,16 @@ namespace TauCeti.IsCellLike
 
 open SymplecticGeometry
 
-variable {S : Type} [PartialOrder S] {dim : S → ℤ} {M : Type w} [TopologicalSpace M]
+variable {S : Type*} [PartialOrder S] {dim : S → ℤ} {M : Type w} [TopologicalSpace M]
   {σ : M → S}
 
 /-- **Collar suspension data for the boundary of a closed top stratum.** Let `σ` be a cell-like
-stratification of a Hausdorff manifold `M` with boundary `B` of dimension `d`, let `p ∉ B`, and
+stratification of a manifold `M` with boundary `B` of dimension `d`, let `p ∉ B`, and
 let `t` be a stratum with `σ p < t` and `dim t = d`. Then there are data
 `SymplecticGeometry.CollarChartData` for the closed stratum `M^{≤t}` with boundary `M^{<t}` at
 `p`, with an interior chart of `M` read in `ULift (EuclideanSpace ℝ (Fin m))`, `m = d`. Through
 `SymplecticGeometry.CollarChartData.localHomologyIso` they give the isomorphism
-`Hₖ(M^{<t}, M^{<t} ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`. -/
+`Hₖ(M^{<t}, M^{<t} ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})` when `M` is moreover Hausdorff. -/
 theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     (hM : IsManifoldBoundaryPair (univ : Set M) B d) {p : M} (hpB : p ∉ B) {t : S}
     (hpt : σ p < t) (ht : dim t = d) :
@@ -267,17 +250,12 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     (mem_preimage.1 q.property).lt_or_eq.resolve_left
       (IsCollar.apply_half_notMem_of_inter_collarSegment_subset hc z hKB)
   have hqY : Y ∈ 𝓝 (q : M) := by
-    have := (h.isCellLikeOn_univ.dim_eq_iff_preimage_singleton_mem_nhdsWithin hM
-      (mem_univ (q : M))).1 (by rw [hqt, ht])
-    rw [nhdsWithin_univ] at this
-    exact Filter.mem_of_superset this fun x hx ↦ by
-      rw [mem_preimage, mem_singleton_iff, hqt] at hx
-      exact mem_preimage.2 (le_of_eq hx)
+    simpa only [hqt] using h.preimage_Iic_mem_nhds_of_dim_eq hM (x := (q : M)) (by rw [hqt, ht])
   obtain ⟨hqφ, hqb⟩ := hball _ (hcV (mem_range_self _))
   have hconv : Convex ℝ (closedBall (φ p) r) := convex_closedBall _ _
   exact ⟨m, hm, ⟨{
     subset := fun x hx ↦ mem_preimage.2 (le_of_lt hx)
-    D := D
+    domain := D
     collar := c
     isCollar := hc
     base := z
@@ -287,14 +265,14 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     inter_collarSegment_subset := hKB
     mem_nhds := hqY
     chart := φ
-    ball := closedBall (φ p) r
-    isCompact_ball := isCompact_closedBall _ _
-    ball_subset_target := hrφ
+    compactSet := closedBall (φ p) r
+    isCompact_compactSet := isCompact_closedBall _ _
+    compactSet_subset_target := hrφ
     mem_source := hpφ
-    mem_ball := mem_closedBall_self hr.le
+    mem_compactSet := mem_closedBall_self hr.le
     starConvex := hconv.starConvex (mem_closedBall_self hr.le)
     mem_source_collar := hqφ
-    mem_ball_collar := hqb
+    mem_compactSet_collar := hqb
     starConvex_collar := hconv.starConvex hqb }⟩⟩
 
 end TauCeti.IsCellLike
