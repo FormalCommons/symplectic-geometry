@@ -90,7 +90,7 @@ ends to a lower level `b` is positive. -/
 theorem brokenTrajectoryTransitTime_pos (hw : w ∈ φ.brokenTrajectoryRecords f p r c)
     (ha : a ∈ Icc (f r) (f p)) (hba : b < a) :
     0 < φ.brokenTrajectoryTransitTime f p r c w a b :=
-  exitTime_preimage_Ici_pos (antitone_apply_of_strictAnti hstrict _) hf
+  exitTime_preimage_Ici_pos (antitone_apply_of_strictAnti (hstrict _)) hf
     (by rwa [apply_brokenTrajectoryLevelPoint hf hstrict hw ha])
 
 /-- **A finite transit time carries the point on one level to the point on the other.** If the
@@ -106,7 +106,7 @@ theorem brokenTrajectoryLevelPoint_eq_flow_toReal_brokenTrajectoryTransitTime
   obtain ⟨m, hm⟩ : ∃ m, φ.brokenTrajectoryLevelPoint f p r c w a = m := ⟨_, rfl⟩
   have hfm : f m = a := hm ▸ apply_brokenTrajectoryLevelPoint hf hstrict hw ha
   rw [brokenTrajectoryTransitTime_def, hm] at hT ⊢
-  have hft := apply_flow_toReal_exitTime_preimage_Ici (antitone_apply_of_strictAnti hstrict _) hf
+  have hft := apply_flow_toReal_exitTime_preimage_Ici (antitone_apply_of_strictAnti (hstrict _)) hf
     (hfm ▸ hba) hT
   by_cases hmove : ∃ s, φ s m ≠ m
   · have := brokenTrajectoryLevelPoint_apply_flow hf hstrict hdense hw (hm.symm ▸ hmove)
@@ -163,7 +163,7 @@ theorem brokenTrajectoryTransitTime_eq_top_iff (hdense : Ioo (f r) (f p) ⊆ clo
         φ.brokenTrajectoryLevelPoint f p r c w d := by
   obtain ⟨m, hm⟩ : ∃ m, φ.brokenTrajectoryLevelPoint f p r c w a = m := ⟨_, rfl⟩
   have hfm : f m = a := hm ▸ apply_brokenTrajectoryLevelPoint hf hstrict hw ha
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   simp only [brokenTrajectoryTransitTime_def, hm, exitTime_eq_top_iff, mem_preimage, mem_Ici]
   constructor
   · intro habove
