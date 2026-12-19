@@ -81,6 +81,12 @@ rows.
 * `TauCeti.IntervalDiagram.isIso_hocolimMap_f`: the degree `n` term of the homotopy colimit only
   involves the values in the degrees `n, …, n + Nat.card S - 1`, so a map of interval diagrams
   that is an isomorphism in those degrees induces an isomorphism in degree `n`.
+* `TauCeti.IntervalDiagram.isStrictlyGE_hocolim`, `TauCeti.IntervalDiagram.isGE_hocolim`: if
+  the values vanish, or have no cohomology, in the degrees below `n`, then so does the homotopy
+  colimit in the degrees below `n + 1 - Nat.card S`. The first holds termwise, a flag with
+  `p + 1` vertices shifting its value by `p ≤ Nat.card S - 1`. For the second, the truncations
+  `πTruncGE` form a map of interval diagrams that is a quasi-isomorphism on every interval, so
+  `quasiIso_hocolimMap` reduces it to the first applied to the truncated diagram.
 * `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι`,
   `TauCeti.IntervalDiagram.quasiIso_vertexHocolimι_top`: the value at a greatest vertex
   computes the homotopy colimit (Pardon, Lemma A.7.3), in the relative form of Tau Ceti's
@@ -685,6 +691,21 @@ theorem quasiIso_vertexHocolimι_top [OrderTop S] (A : IntervalDiagram S (Cochai
   quasiIso_vertexHocolimι A Set.ordConnected_univ isGreatest_univ
     (fun _ h ↦ (h ⟨Set.mem_univ _, Set.mem_univ _⟩).elim) fun _ _ h h' _ _ ↦ hA h h'
 
+/-- **A lower bound on the values bounds the homotopy colimit termwise.** If the values of an
+interval diagram `A` of cochain complexes on a finite partially ordered set vanish in the degrees
+below `n`, then its homotopy colimit vanishes in the degrees below `n + 1 - Nat.card S`: the
+summand of a flag with `p + 1` vertices sits `p ≤ Nat.card S - 1` degrees below its value. -/
+theorem isStrictlyGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
+    (hA : ∀ I, (A.obj I).IsStrictlyGE n) : (hocolim A).IsStrictlyGE (n + 1 - Nat.card S) := by
+  have := Fintype.ofFinite (LinearExtension S)
+  rw [CochainComplex.isStrictlyGE_iff]
+  intro i hi
+  rw [IsZero.iff_id_eq_zero]
+  refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
+  have : #s ≤ Nat.card S := (card_le_univ s).trans_eq Nat.card_eq_fintype_card.symm
+  have := hA (op (flagInterval hs))
+  exact (CochainComplex.isZero_of_isStrictlyGE _ n q (by omega)).eq_of_src _ _
+
 /-- **A lower bound on the cohomology of the values bounds that of the homotopy colimit.** If the
 values of an interval diagram `A` of cochain complexes on a finite partially ordered set have no
 cohomology in the degrees below `n`, then its homotopy colimit has none in the degrees below
@@ -692,23 +713,15 @@ cohomology in the degrees below `n`, then its homotopy colimit has none in the d
 below its value. -/
 theorem isGE_hocolim (A : IntervalDiagram S (CochainComplex D ℤ)) (n : ℤ)
     (hA : ∀ I, (A.obj I).IsGE n) : (hocolim A).IsGE (n + 1 - Nat.card S) := by
-  have := Fintype.ofFinite (LinearExtension S)
   let e := ComplexShape.embeddingUpIntGE n
   let α : A ⟶ A ⋙ e.truncGEFunctor D := Functor.whiskerLeft A (e.πTruncGENatTrans D)
   have (I : (NonemptyInterval S)ᵒᵖ) : QuasiIso (α.app I) :=
     have := hA I
     inferInstanceAs (QuasiIso ((A.obj I).πTruncGE n))
   have := quasiIso_hocolimMap α
-  have : (hocolim (A ⋙ e.truncGEFunctor D)).IsStrictlyGE (n + 1 - Nat.card S) := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro i hi
-    rw [IsZero.iff_id_eq_zero]
-    refine hocolim_hom_ext fun s hs p hp q hq ↦ ?_
-    have : #s ≤ Nat.card S := (card_le_univ s).trans_eq Nat.card_eq_fintype_card.symm
-    -- the value of the truncated diagram is the truncation of the value
-    have : CochainComplex.IsStrictlyGE ((A ⋙ e.truncGEFunctor D).obj (op (flagInterval hs))) n :=
-      inferInstanceAs (CochainComplex.IsStrictlyGE ((A.obj (op (flagInterval hs))).truncGE n) n)
-    exact (CochainComplex.isZero_of_isStrictlyGE _ n q (by omega)).eq_of_src _ _
+  -- the value of the truncated diagram is the truncation of the value
+  have := isStrictlyGE_hocolim (A ⋙ e.truncGEFunctor D) n fun I ↦
+    inferInstanceAs (CochainComplex.IsStrictlyGE ((A.obj I).truncGE n) n)
   exact (HomologicalComplex.isSupported_iff_of_quasiIso (hocolimMap α) _).2 inferInstance
 
 end IntervalDiagram
