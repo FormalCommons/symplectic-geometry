@@ -7,6 +7,8 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+import SymplecticGeometry.Data.Finset.Card
+import SymplecticGeometry.Data.Set.Function
 import SymplecticGeometry.Topology.Compactification.OnePoint.CrossRatio
 
 /-!
@@ -34,10 +36,20 @@ marked spheres by cross ratios, as in McDuff–Salamon, uses this extension of t
 quadruples with one coincidence; here it is written in the normalization of Tau Ceti's
 `OnePoint.crossRatio`.
 
+`OnePoint.crossRatioExtend x` puts these values together into one function of a quadruple `x`:
+the cross ratio where `x 0`, `x 1`, `x 2` are pairwise distinct, and `crossRatioOfPair` of the
+positions of a coincidence among them otherwise. At a quadruple that is injective away from one
+position and has the coincidence `x i = x j`, it is `crossRatioOfPair i j`, whichever the pair
+is. Two quadruples that are injective away from one position, such that at each position the first
+takes a value `a` or the second a value `b`, have their coincidences at complementary pairs, so
+their values agree (`OnePoint.crossRatioExtend_eq_of_forall_or`); this is what makes the cross
+ratios of a tree of spheres independent of the component on which they are computed.
+
 ## Main definitions
 
 * `OnePoint.crossRatioOfPair i j`: the limit of the cross ratio at a coincidence of the points at
   the positions `i` and `j`.
+* `OnePoint.crossRatioExtend x`: the cross ratio of a quadruple with at most one coincidence.
 
 ## Main results
 
@@ -45,6 +57,10 @@ quadruples with one coincidence; here it is written in the normalization of Tau 
   three points are pairwise distinct.
 * `OnePoint.tendsto_crossRatio_crossRatioOfPair`: the cross ratio of distinct points tends to
   `crossRatioOfPair i j` at a quadruple whose only coincidence is `p i = p j`.
+* `OnePoint.crossRatioExtend_eq_crossRatioOfPair`: the value of `crossRatioExtend` at a
+  quadruple with one coincidence.
+* `OnePoint.crossRatioExtend_eq_of_forall_or`: `crossRatioExtend` agrees on two quadruples
+  whose coincidences are at complementary pairs.
 
 ## References
 
@@ -126,6 +142,109 @@ theorem crossRatioOfPair_comm (i j : Fin 4) :
 
 end Field
 
+section Extend
+
+variable {K : Type*} [Field K]
+
+/-- `crossRatioOfPair` takes the same value on complementary pairs of positions. -/
+theorem crossRatioOfPair_eq_of_pairwise_ne {i j k l : Fin 4} (hij : i ≠ j) (hik : i ≠ k)
+    (hil : i ≠ l) (hjk : j ≠ k) (hjl : j ≠ l) (hkl : k ≠ l) :
+    crossRatioOfPair K i j = crossRatioOfPair K k l := by
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp_all
+
+variable [DecidableEq K]
+
+open Classical in
+/-- **The cross ratio at a quadruple with at most one coincidence.** For points `x 0`, `x 1`,
+`x 2` that are pairwise distinct, this is the cross ratio `crossRatio (x 0) (x 1) (x 2) (x 3)`;
+where two of these three points coincide, it is `crossRatioOfPair` of their positions. At a
+quadruple whose only coincidence is `x i = x j` it is `crossRatioOfPair K i j`
+(`OnePoint.crossRatioExtend_eq_crossRatioOfPair`), the limit of the cross ratio of distinct
+points (`OnePoint.tendsto_crossRatio_crossRatioOfPair`). -/
+noncomputable def crossRatioExtend (x : Fin 4 → OnePoint K) : OnePoint K :=
+  if x 0 = x 1 then crossRatioOfPair K 0 1
+  else if x 0 = x 2 then crossRatioOfPair K 0 2
+  else if x 1 = x 2 then crossRatioOfPair K 1 2
+  else crossRatio (x 0) (x 1) (x 2) (x 3)
+
+open Classical in
+/-- The definition of `crossRatioExtend`. -/
+theorem crossRatioExtend_def (x : Fin 4 → OnePoint K) :
+    crossRatioExtend x =
+      if x 0 = x 1 then crossRatioOfPair K 0 1
+      else if x 0 = x 2 then crossRatioOfPair K 0 2
+      else if x 1 = x 2 then crossRatioOfPair K 1 2
+      else crossRatio (x 0) (x 1) (x 2) (x 3) :=
+  (rfl)
+
+/-- Where its first three points are pairwise distinct, `crossRatioExtend` is the cross ratio. -/
+theorem crossRatioExtend_of_pairwise_ne {x : Fin 4 → OnePoint K} (h01 : x 0 ≠ x 1)
+    (h02 : x 0 ≠ x 2) (h12 : x 1 ≠ x 2) :
+    crossRatioExtend x = crossRatio (x 0) (x 1) (x 2) (x 3) := by
+  simp [crossRatioExtend_def, h01, h02, h12]
+
+/-- **`crossRatioExtend` at a quadruple with one coincidence.** If `x i = x j` for positions
+`i ≠ j`, and `x` is injective away from one position, then `crossRatioExtend x` is
+`crossRatioOfPair K i j`. -/
+theorem crossRatioExtend_eq_crossRatioOfPair {x : Fin 4 → OnePoint K} {i j k : Fin 4}
+    (hij : i ≠ j) (hp : x i = x j) (hinj : InjOn x {k}ᶜ) :
+    crossRatioExtend x = crossRatioOfPair K i j := by
+  wlog hk : k = i generalizing i j
+  · rw [crossRatioOfPair_comm]
+    refine this hij.symm hp.symm ?_
+    by_contra hkj
+    exact hij (hinj (Ne.symm hk) (Ne.symm hkj) hp)
+  subst hk
+  -- Two points of `x` differ unless their positions are `k` and `j`.
+  have hd (m n : Fin 4) (hmn : m ≠ n) (h₁ : m ≠ k ∨ n ≠ j) (h₂ : m ≠ j ∨ n ≠ k) : x m ≠ x n :=
+    hinj.ne_of_eq_of_compl_singleton hij hp hmn h₁ h₂
+  fin_cases k <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
+  all_goals first
+    | exact absurd rfl hij
+    | simp [crossRatioExtend_def, hp, hd, crossRatioOfPair_def]
+
+/-- **`crossRatioExtend` on two quadruples that split along complementary pairs.** Let `x` and
+`y` be quadruples, each injective away from one position, such that at every position `x` takes
+the value `a` or `y` takes the value `b`. Then `x` and `y` each have exactly one coincidence, at
+complementary pairs of positions, and `crossRatioExtend x = crossRatioExtend y`. -/
+theorem crossRatioExtend_eq_of_forall_or {x y : Fin 4 → OnePoint K} {a b : OnePoint K}
+    (h : ∀ k, x k = a ∨ y k = b) {k l : Fin 4} (hx : InjOn x {k}ᶜ) (hy : InjOn y {l}ᶜ) :
+    crossRatioExtend x = crossRatioExtend y := by
+  classical
+  set A := Finset.univ.filter (x · = a)
+  set B := Finset.univ.filter (y · = b)
+  have hAB : A ∪ B = Finset.univ := Finset.eq_univ_of_forall fun m ↦ by simpa [A, B] using h m
+  have hsum := Finset.card_union_add_card_inter A B
+  rw [hAB, Finset.card_univ, Fintype.card_fin] at hsum
+  have hA : A.card ≤ 2 := hx.card_filter_eq_le_two _ _
+  have hB : B.card ≤ 2 := hy.card_filter_eq_le_two _ _
+  obtain ⟨a₁, a₂, ha, hA'⟩ := Finset.card_eq_two.1 (show A.card = 2 by omega)
+  obtain ⟨b₁, b₂, hb, hB'⟩ := Finset.card_eq_two.1 (show B.card = 2 by omega)
+  have hint : (A ∩ B).card = 0 := by omega
+  rw [hA', hB', Finset.card_eq_zero] at hint
+  -- A quadruple takes the same value at the two positions where it takes a given value.
+  have hpair {z : Fin 4 → OnePoint K} {c : OnePoint K} {m n : Fin 4}
+      (hz : Finset.univ.filter (z · = c) = {m, n}) : z m = z n := by
+    have hm : m ∈ Finset.univ.filter (z · = c) := by simp [hz]
+    have hn : n ∈ Finset.univ.filter (z · = c) := by simp [hz]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hm hn
+    exact hm.trans hn.symm
+  have hxa : x a₁ = x a₂ := hpair hA'
+  have hyb : y b₁ = y b₂ := hpair hB'
+  -- The two pairs are disjoint.
+  have hne {m n : Fin 4} (hm : m = a₁ ∨ m = a₂) (hn : n = b₁ ∨ n = b₂) : m ≠ n := by
+    rintro rfl
+    have : m ∈ ({a₁, a₂} ∩ {b₁, b₂} : Finset (Fin 4)) := by
+      simp only [Finset.mem_inter, Finset.mem_insert, Finset.mem_singleton]
+      exact ⟨hm, hn⟩
+    simp [hint] at this
+  rw [crossRatioExtend_eq_crossRatioOfPair ha hxa hx,
+    crossRatioExtend_eq_crossRatioOfPair hb hyb hy]
+  exact crossRatioOfPair_eq_of_pairwise_ne ha (hne (.inl rfl) (.inl rfl))
+    (hne (.inl rfl) (.inr rfl)) (hne (.inr rfl) (.inl rfl)) (hne (.inr rfl) (.inr rfl)) hb
+
+end Extend
+
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [ProperSpace 𝕜] [DecidableEq 𝕜] [IsAlgClosed 𝕜]
 
 /-- **The cross ratio is continuous where its first three points are pairwise distinct**, over a
@@ -187,16 +306,8 @@ theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j :
     Tendsto (fun x : Fin 4 → OnePoint 𝕜 ↦ crossRatio (x 0) (x 1) (x 2) (x 3))
       (𝓝[{x | Injective x}] p) (𝓝 (crossRatioOfPair 𝕜 i j)) := by
   -- Two points of `p` differ unless their positions are `i` and `j`.
-  have hd (k l : Fin 4) (hkl : k ≠ l) (h₁ : k ≠ i ∨ l ≠ j) (h₂ : k ≠ j ∨ l ≠ i) : p k ≠ p l := by
-    intro h
-    by_cases hk : k = i
-    · have hl : l ≠ j := h₁.resolve_left (not_not.2 hk)
-      have hli : l ≠ i := hk ▸ Ne.symm hkl
-      exact hl (hinj (Ne.symm hij) hli (hp.symm.trans (hk ▸ h))).symm
-    by_cases hl : l = i
-    · have hk' : k ≠ j := h₂.resolve_right (not_not.2 hl)
-      exact hk' (hinj hk (Ne.symm hij) (h.trans (hl ▸ hp)))
-    exact hkl (hinj hk hl h)
+  have hd (k l : Fin 4) (hkl : k ≠ l) (h₁ : k ≠ i ∨ l ≠ j) (h₂ : k ≠ j ∨ l ≠ i) : p k ≠ p l :=
+    hinj.ne_of_eq_of_compl_singleton hij hp hkl h₁ h₂
   -- The two double transpositions that are used.
   have hσ₁ : ∀ x : Fin 4 → OnePoint 𝕜, Injective x →
       crossRatio (x 1) (x 0) (x 3) (x 2) = crossRatio (x 0) (x 1) (x 2) (x 3) := fun x hx ↦
