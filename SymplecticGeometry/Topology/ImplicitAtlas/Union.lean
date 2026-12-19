@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+import Mathlib.Topology.LocalAtTarget
 import Mathlib.Topology.OpenPartialHomeomorph.Constructions
 import TauCeti.Topology.Constructions.SumProd
 
@@ -511,6 +512,22 @@ theorem inl_mem_boundary_union {I : Finset A} {x : T₁ I} :
 theorem inr_mem_boundary_union {I : Finset A} {y : T₂ I} :
     (.inr y : T₁ I ⊕ T₂ I) ∈ (𝒜₁.union 𝒜₂).boundary I ↔ y ∈ 𝒜₂.boundary I :=
   Iff.rfl
+
+/-- The boundary `∂X₁_I` of `𝒜₁` is an open subspace of the boundary `∂X₁_I ⊕ ∂X₂_I` of the
+union, through `Sum.inl`. -/
+theorem isOpenEmbedding_inl_boundary_union (I : Finset A) :
+    IsOpenEmbedding fun x : 𝒜₁.boundary I ↦
+      (⟨.inl x, (inl_mem_boundary_union 𝒜₁ 𝒜₂).2 x.property⟩ : (𝒜₁.union 𝒜₂).boundary I) :=
+  (((𝒜₁.union 𝒜₂).boundary I).restrictPreimage_isOpenEmbedding IsOpenEmbedding.inl).comp
+    (Homeomorph.setCongr (ext fun _ ↦ (inl_mem_boundary_union 𝒜₁ 𝒜₂).symm)).isOpenEmbedding
+
+/-- The boundary `∂X₂_I` of `𝒜₂` is an open subspace of the boundary `∂X₁_I ⊕ ∂X₂_I` of the
+union, through `Sum.inr`. -/
+theorem isOpenEmbedding_inr_boundary_union (I : Finset A) :
+    IsOpenEmbedding fun y : 𝒜₂.boundary I ↦
+      (⟨.inr y, (inr_mem_boundary_union 𝒜₁ 𝒜₂).2 y.property⟩ : (𝒜₁.union 𝒜₂).boundary I) :=
+  (((𝒜₁.union 𝒜₂).boundary I).restrictPreimage_isOpenEmbedding IsOpenEmbedding.inr).comp
+    (Homeomorph.setCongr (ext fun _ ↦ (inr_mem_boundary_union 𝒜₁ 𝒜₂).symm)).isOpenEmbedding
 
 /-- On the first summand, the footprint map `ψ_IJ` of the union is `ψ₁_IJ`. -/
 @[simp]
