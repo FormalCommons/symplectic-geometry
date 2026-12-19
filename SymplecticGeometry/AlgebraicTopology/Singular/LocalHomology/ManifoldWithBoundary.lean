@@ -7,10 +7,10 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalChainKPresheaf
 import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 
 /-!
 # Local homology of a manifold with boundary along closed sets
@@ -31,8 +31,8 @@ charts of `M` there through `SymplecticGeometry.chartedSpaceHalfSpace`, as a loc
 * `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_isClosed`: for `M` of dimension
   `n + 1` and a monotone map `Z` from the compact subsets of a space `Y` to the subsets of `M`,
   the cohomology of `K ↦ C_(n + 1 - •)(M, M ∖ Z K)` (Tau Ceti's `TauCeti.localChainKPresheaf`)
-  vanishes in degrees `≤ -2` on every `K` with `Z K` closed, through
-  `SymplecticGeometry.exactAt_localChainKPresheaf_obj_of_lt`.
+  vanishes in degrees `≤ -2` on every `K` with `Z K` closed, through Tau Ceti's
+  `TauCeti.localChainComplex_extend_exactAt_iff`.
 
 ## References
 
@@ -76,9 +76,8 @@ theorem exactAt_localChainKPresheaf_obj_of_isClosed {n : ℕ}
     [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {Y : TopCat.{w}} (Z : Compacts Y →o Set M)
     (K : (Compacts Y)ᵒᵖ) (hZ : IsClosed (Z K.unop)) {i : ℤ} (hi : i ≤ -2) :
     ((localChainKPresheaf R Z (n + 1)).obj K).ExactAt i :=
-  exactAt_localChainKPresheaf_obj_of_lt R Z _ K (d := n + 2)
-    (fun _ hk ↦ isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) R hZ hk)
-    (by omega)
+  (localChainComplex_extend_exactAt_iff R _ _ _).2 fun _ hk ↦
+    isZero_localHomology_of_isClosed_euclideanHalfSpace (m := n + 1) R hZ (by omega)
 
 end SymplecticGeometry
 
