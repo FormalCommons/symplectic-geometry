@@ -477,28 +477,6 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] {u : ℝ → (Σ i, C i) → M} {i : ι} {x : C i}
 
-omit [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] in
-/-- A family of maps that is jointly `C²` near `(0, x)` on the component `C i` is jointly `C²` at
-`(0, extChartAt x x)` when read in the extended charts at `x` and at `u 0 ⟨i, x⟩`. -/
-private theorem contDiffAt_uncurry_extChartAt
-    (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x)) :
-    ContDiffAt ℝ 2 (Function.uncurry fun t w ↦
-      extChartAt I (u 0 ⟨i, x⟩) (u t ⟨i, (extChartAt 𝓘(ℝ, ℂ) x).symm w⟩))
-        (0, extChartAt 𝓘(ℝ, ℂ) x x) := by
-  have h1 : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, E') 2
-      (extChartAt I (u 0 ⟨i, x⟩) ∘ fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x) :=
-    (contMDiffAt_extChartAt (x := u 0 ⟨i, x⟩)).comp (0, x) hu
-  have hψ : ContMDiffAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) 2 (extChartAt 𝓘(ℝ, ℂ) x).symm
-      (extChartAt 𝓘(ℝ, ℂ) x x) := by
-    have h := contMDiffWithinAt_extChartAt_symm_range_self (n := 2) (I := 𝓘(ℝ, ℂ)) x
-    rwa [ModelWithCorners.Boundaryless.range_eq_univ, contMDiffWithinAt_univ] at h
-  have h2 : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) 2
-      (fun p : ℝ × ℂ ↦ (p.1, (extChartAt 𝓘(ℝ, ℂ) x).symm p.2)) (0, extChartAt 𝓘(ℝ, ℂ) x x) :=
-    contMDiffAt_fst.prodMk (hψ.comp (0, extChartAt 𝓘(ℝ, ℂ) x x) contMDiffAt_snd)
-  have h3 := h1.comp_of_eq h2 (by simp)
-  rw [← modelWithCornersSelf_prod, chartedSpaceSelf_prod] at h3
-  exact contMDiffAt_iff_contDiffAt.1 h3
-
 /-- At a time `t` where the restriction of `u t` to `C i` is differentiable at `x` and
 `u t ⟨i, x⟩` lies in the chart of `M` at `u 0 ⟨i, x⟩`, the reading of `∂bar_J (u t)` at `⟨i, x⟩`
 in that chart is `(dv + J_φ(v) ∘ dv ∘ i) / 2` at the chart centre, for the reading `v` of `u t`
@@ -550,9 +528,8 @@ maps from the normalization to `M`, jointly `C²` near `(0, x)` on the component
 `normalizedCauchyRiemannLinearization`, read in the extended charts of `C i` at `x` and of `M` at
 `u 0 ⟨i, x⟩`: that of the reading of `u 0`, for multiplication by `i` on `ℂ` and the structure
 `J` read in the chart, applied to the reading `w ↦ ∂_t (φ ∘ u t ∘ ψ⁻¹) w` at `t = 0` of the
-variation, and taken at the chart centre. The reading of the variation is the image of
-`∂_t u t ⟨i, y⟩` under the derivative of the chart `φ` (see the proof of
-`sectionDeriv_delbar_eq_of_eventuallyEq`). -/
+variation, and taken at the chart centre. Near the chart centre, the reading of the variation is
+the variation `∂_t u t ⟨i, y⟩` carried by the derivative of the chart `φ`. -/
 theorem sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization [I.Boundaryless]
     (J : SmoothAlmostComplexStructure I M)
     (hu : ContMDiffAt (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I 2 (fun p : ℝ × C i ↦ u p.1 ⟨i, p.2⟩) (0, x))
@@ -569,7 +546,13 @@ theorem sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization [I.Boundaryl
   set Jc := J.inChart (u 0 ⟨i, x⟩)
   set v : ℝ → ℂ → E' := fun t w ↦ φ (u t ⟨i, ψ.symm w⟩) with hv
   have hux (t : ℝ) : v t (ψ x) = φ (u t ⟨i, x⟩) := by simp only [hv, ψ, extChartAt_to_inv]
-  have hv2 : ContDiffAt ℝ 2 (Function.uncurry v) (0, ψ x) := contDiffAt_uncurry_extChartAt hu
+  have hv2 : ContDiffAt ℝ 2 (Function.uncurry v) (0, ψ x) := by
+    have h := ((contMDiffAt_extChartAt (x := u 0 ⟨i, x⟩)).comp (0, x)
+      hu).contDiffAt_comp_prod_extChartAt_symm
+    simp only [extChartAt_model_space_eq_id, PartialEquiv.refl_symm, PartialEquiv.refl_coe, id_eq,
+      Function.comp_apply] at h
+    -- `h` is the claim with `Function.uncurry v` unfolded.
+    exact h
   have hcont : ContinuousAt (fun t ↦ u t ⟨i, x⟩) 0 :=
     hu.continuousAt.comp (f := fun t : ℝ ↦ (t, x)) (by fun_prop)
   have hsrc : ∀ᶠ t in 𝓝 0, u t ⟨i, x⟩ ∈ φ.source :=
