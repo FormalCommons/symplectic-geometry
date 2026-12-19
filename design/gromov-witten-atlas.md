@@ -350,13 +350,13 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
 `DomainCurve.lean` and `Linearization.lean`.
 
 - `Datum g n`: Pardon's Definition 9.2.1, the plan's six items: `divisor`,
-  `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `Γ` with `[Group]`,
-  `[Finite]`, `chart : CurveChart g n r` with the action of `Γ`, the
-  representation `ρ : Representation ℝ Γ E` on a finite-dimensional `E`,
+  `r` with `two_mul_add_lt : 2 < 2 * g + n + r`, `chart : CurveChart g n r`,
+  whose finite group is `Datum.Γ`, the representation
+  `ρ : Representation ℝ Γ E` on a finite-dimensional `E`,
   and the equivariant linear `perturbation : E →ₗ[ℝ] _` into the smooth
   sections, on $\overline{\mathcal C}_\alpha\times M$, of the relative
-  antilinear forms, supported away from nodes and marks. Milestone line
-  for $A^{\rm GW}$.
+  forms with values in `TM`, all real linear and not only antilinear ones,
+  supported away from nodes and marks. Milestone line for $A^{\rm GW}$.
 - `ThickenedMap Jfam β I` for `I : Finset (Datum g n)`: Pardon's
   Definition 9.2.3. Its curve and map are an object of the map groupoid
   with marks `Fin n` and `R = Empty`, as for stable maps. For each
