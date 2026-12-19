@@ -27,12 +27,14 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
 
 ## Main results
 
-* `TauCeti.mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const` and
+* `TauCeti.mfderiv_eq_zero_iff_of_eventuallyEq_add_const` (at one point) and
   `TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`: `f` and `g` have the same
   critical points. `Equiv.setCongr` of this equality is the identity on points.
-* `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_forall_eventuallyEq_add_const` and
-  `TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const`: they have the same
-  nondegenerate critical points, with the same Morse indices.
+* `TauCeti.isManifoldNondegenerateCriticalPoint_iff_of_eventuallyEq_add_const` and
+  `TauCeti.manifoldMorseIndex_eq_of_eventuallyEq_add_const`: at one point, they have the same
+  nondegenerate critical points, with the same Morse indices. These lemmas, like the first,
+  take their hypotheses only at that point, so they apply when `f` changes near a single
+  critical point.
 * `TauCeti.IsMorse.of_forall_eventuallyEq_add_const`: if `f` is Morse and `g` is smooth, then `g`
   is Morse.
 * `TauCeti.MorseChart.congrAddConst`: a Morse chart of `f` is a Morse chart, with the same chart,
@@ -50,6 +52,10 @@ hold. This file shows that the Morse data of `(f, X)` then carry over to `(g, X)
 `TauCeti.IsAdaptedPseudoGradient.flow_congr` is Tau Ceti's
 `TauCeti.IsBottAdaptedPseudoGradient.flow_congr`, read through
 `TauCeti.IsAdaptedPseudoGradient.isBottAdaptedPseudoGradient_flow`.
+
+`TauCeti.MorseChart.congrAddConst` and its lemmas `congrAddConst_toChart`, `congrAddConst_coord`
+and `congrAddConst_weight` adapt Tau Ceti's `TauCeti.MorseBottChart.congr`, `congr_toChart`,
+`congr_coord` and `congr_weight` to Morse charts, allowing a constant to be added to the function.
 
 ## References
 
@@ -116,18 +122,18 @@ section ChangeOfFunction
 
 /-! ### Critical points, nondegeneracy and the Morse index -/
 
-/-- **A change of function under a fixed field keeps the critical points.** If `g` strictly
-decreases along `X` wherever `df ≠ 0`, and is `f` plus a constant near each critical point of `f`,
-then `dg` vanishes exactly where `df` does. -/
-theorem mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const
-    (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
-    (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c) (x : M) :
+/-- **A change of function under a fixed field keeps a critical point, or a regular point.** If
+`g` strictly decreases along `X` at `x` when `df x ≠ 0`, and is `f` plus a constant near `x` when
+`df x = 0`, then `dg x = 0` exactly when `df x = 0`. -/
+theorem mfderiv_eq_zero_iff_of_eventuallyEq_add_const {x : M}
+    (hdg : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
+    (hloc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 → ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c) :
     mfderiv 𝓘(ℝ, E) 𝓘(ℝ) g x = 0 ↔ mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 := by
   by_cases hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0
-  · obtain ⟨c, hc⟩ := hloc x hx
+  · obtain ⟨c, hc⟩ := hloc hx
     rw [← mem_criticalPoints_iff_mfderiv_eq_zero, hc.mem_criticalPoints_iff,
       criticalPoints_add_const, mem_criticalPoints_iff_mfderiv_eq_zero]
-  · refine iff_of_false (fun h ↦ (hdg x hx).ne ?_) hx
+  · refine iff_of_false (fun h ↦ (hdg hx).ne ?_) hx
     simp [mvfderiv_eq_zero_iff.2 h]
 
 /-- **A change of function under a fixed field keeps the critical points.** If `g` strictly
@@ -139,33 +145,29 @@ theorem criticalPoints_eq_of_forall_eventuallyEq_add_const
     criticalPoints 𝓘(ℝ, E) g = criticalPoints 𝓘(ℝ, E) f :=
   Set.ext fun x ↦ by
     rw [mem_criticalPoints_iff_mfderiv_eq_zero, mem_criticalPoints_iff_mfderiv_eq_zero,
-      mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const hdg hloc]
+      mfderiv_eq_zero_iff_of_eventuallyEq_add_const (hdg x) (hloc x)]
 
-/-- **A change of function under a fixed field keeps the nondegenerate critical points.** If `g`
-strictly decreases along `X` wherever `df ≠ 0`, and is `f` plus a constant near each critical point
-of `f`, then a point is a nondegenerate critical point of `g` exactly when it is one of `f`. -/
-theorem isManifoldNondegenerateCriticalPoint_iff_of_forall_eventuallyEq_add_const
-    (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
-    (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c) (x : M) :
+/-- **A change of function under a fixed field keeps a nondegenerate critical point.** If `g`
+strictly decreases along `X` at `x` when `df x ≠ 0`, and is `f` plus a constant near `x` when
+`df x = 0`, then `x` is a nondegenerate critical point of `g` exactly when it is one of `f`. -/
+theorem isManifoldNondegenerateCriticalPoint_iff_of_eventuallyEq_add_const {x : M}
+    (hdg : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
+    (hloc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0 → ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c) :
     IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) g x ↔
       IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f x := by
   by_cases hx : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x = 0
-  · obtain ⟨c, hc⟩ := hloc x hx
+  · obtain ⟨c, hc⟩ := hloc hx
     rw [hc.isManifoldNondegenerateCriticalPoint_iff,
       isManifoldNondegenerateCriticalPoint_add_const_iff]
-  · have hgx := (mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const hdg hloc x).not.2 hx
-    refine iff_of_false (fun h ↦ hgx ?_) (fun h ↦ hx ?_) <;>
-      exact mfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm.2
-        ((isManifoldNondegenerateCriticalPoint_iff _).1 h).fderiv_eq_zero
+  · have hgx := (mfderiv_eq_zero_iff_of_eventuallyEq_add_const hdg hloc).not.2 hx
+    exact iff_of_false (fun h ↦ hgx (mem_criticalPoints_iff_mfderiv_eq_zero.1 h.mem_criticalPoints))
+      (fun h ↦ hx (mem_criticalPoints_iff_mfderiv_eq_zero.1 h.mem_criticalPoints))
 
-/-- **A change of function under a fixed field keeps the Morse indices.** If `g` is `f` plus a
-constant near each critical point of `f`, then at each critical point of `f` the Morse index of
-`g` is that of `f`. -/
-theorem manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const
-    (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c) {p : M}
-    (hp : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0) :
+/-- **A change of function keeps the Morse index.** If `g` is `f` plus a constant near `p`, then
+the Morse index of `g` at `p` is that of `f`. -/
+theorem manifoldMorseIndex_eq_of_eventuallyEq_add_const {p : M} {c : ℝ}
+    (hc : g =ᶠ[𝓝 p] fun y ↦ f y + c) :
     manifoldMorseIndex 𝓘(ℝ, E) g p = manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  obtain ⟨c, hc⟩ := hloc p hp
   rw [manifoldMorseIndex_congr_of_eventuallyEq hc, manifoldMorseIndex_add_const]
 
 /-- **A change of function under a fixed field keeps the Morse property.** If `f` is Morse, `g`
@@ -177,10 +179,10 @@ theorem IsMorse.of_forall_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
     (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c) :
     IsMorse 𝓘(ℝ, E) g := by
   refine isMorse_iff.2 ⟨hg, fun x hx ↦ ?_⟩
-  have hxg := (mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const hdg hloc x).1
+  have hxg := (mfderiv_eq_zero_iff_of_eventuallyEq_add_const (hdg x) (hloc x)).1
     (mfderiv_eq_zero_iff_fderiv_comp_extChartAt_symm.2 hx)
-  exact (isManifoldNondegenerateCriticalPoint_iff_of_forall_eventuallyEq_add_const hdg hloc
-    x).2 (hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hxg)
+  exact (isManifoldNondegenerateCriticalPoint_iff_of_eventuallyEq_add_const (hdg x)
+    (hloc x)).2 (hf.isManifoldNondegenerateCriticalPoint_of_mfderiv_eq_zero hxg)
 
 /-! ### The adapted pseudo-gradient -/
 
@@ -196,7 +198,7 @@ theorem IsAdaptedPseudoGradient.of_forall_eventuallyEq_add_const
     (hdg : ∀ x, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f x ≠ 0 → mvfderiv 𝓘(ℝ, E) g x (X x) < 0)
     (hloc : ∀ p, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f p = 0 → ∃ c, g =ᶠ[𝓝 p] fun x ↦ f x + c) :
     IsAdaptedPseudoGradient g X := by
-  have hcrit := mfderiv_eq_zero_iff_of_forall_eventuallyEq_add_const hdg hloc
+  have hcrit x := mfderiv_eq_zero_iff_of_eventuallyEq_add_const (hdg x) (hloc x)
   refine ⟨hX.contMDiff, fun x hx ↦ hdg x ((hcrit x).not.1 hx), fun p hp ↦ ?_⟩
   rw [hcrit] at hp
   obtain ⟨φ, hφ⟩ := hX.exists_morseChart p hp
