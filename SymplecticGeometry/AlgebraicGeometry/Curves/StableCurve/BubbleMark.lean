@@ -235,8 +235,9 @@ theorem range_bubbleMarkComponent :
   · -- The components of `C.bubbleMark i` are those of the clutching, by the definitions of
     -- `bubbleMark` and of `reindex`, and the curve of a configuration has one component.
     obtain v | u := w
-    · exact ⟨v, rfl⟩
-    · exact absurd (congrArg Sum.inr (Subsingleton.elim u default)) hw
+    · exact ⟨v, bubbleMarkComponent_def C i v⟩
+    · exact absurd ((congrArg Sum.inr (Subsingleton.elim u default)).trans
+        (bubbleMarkNewComponent_def C i).symm) hw
 
 /-- Distinct nodes of `C` stay distinct in `C.bubbleMark i`. -/
 theorem bubbleMarkNode_injective : Function.Injective (C.bubbleMarkNode i) :=
@@ -274,8 +275,8 @@ theorem range_bubbleMarkNode :
   · -- The nodes of `C.bubbleMark i` are those of the clutching, by the definitions of
     -- `bubbleMark` and of `reindex`, and the curve of a configuration has no node.
     obtain _ | f | f := g
-    · exact absurd rfl hg
-    · exact ⟨f, rfl⟩
+    · exact absurd (bubbleMarkNewNode_def C i).symm hg
+    · exact ⟨f, bubbleMarkNode_def C i f⟩
     · exact isEmptyElim f
 
 /-! ### The marks -/
@@ -286,6 +287,7 @@ theorem marking_point_bubbleMark (l : Option L) :
     (C.bubbleMark i).marking.point l =
       ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch
         (ofConfig bubbleMarkConfig)).marking.point (bubbleMarkEquiv i l) :=
+  -- `C.bubbleMark i` is this clutching with its marks relabelled, by definition.
   marking_point_reindex _ _ l
 
 /-- The mark `some j` of `C.bubbleMark i`, for `j ≠ i`, lies on the component of the mark `j` of
@@ -296,7 +298,7 @@ theorem fst_marking_point_bubbleMark_some_of_ne {j : L} (h : j ≠ i) :
       C.bubbleMarkComponent i (C.marking.point j).1 := by
   rw [marking_point_bubbleMark, bubbleMarkComponent_def, bubbleMarkEquiv_some_of_ne h,
     fst_marking_point_clutch_inl,
-    marking_point_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_some, Subtype.coe_mk]
+    marking_point_reindex, Equiv.coe_toEmbedding, Equiv.optionSubtypeNe_some]
   -- The two sides differ only in how the type of the components of `C.reindex _` is written.
   rfl
 
