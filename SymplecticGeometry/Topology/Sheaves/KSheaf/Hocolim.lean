@@ -71,7 +71,7 @@ variable (F : KPresheaf (IntervalDiagram S (CochainComplex C ℤ)) X)
 
 /-- The degree `p` term of the flag complexes of `F`, as the cofan of the values
 `K ↦ F(K)[s₀, sₚ]` over the flags `s₀ < ⋯ < sₚ`. -/
-private noncomputable def flagComplexXCofan (p : ℕ) :
+private noncomputable def flagColumnCofan (p : ℕ) :
     Cofan fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
       F ⋙ (evaluation _ _).obj (op (flagInterval s.property.1)) :=
   Cofan.mk (F ⋙ flagComplexFunctor S (CochainComplex C ℤ) ⋙ HomologicalComplex.eval _ _ p)
@@ -81,8 +81,8 @@ private noncomputable def flagComplexXCofan (p : ℕ) :
 
 /-- The degree `p` term of the flag complexes of `F` is the coproduct of the values of `F` over the
 flags with `p + 1` vertices, at every compact set, so as a K-presheaf. -/
-private noncomputable def isColimitFlagComplexXCofan (p : ℕ) :
-    IsColimit (flagComplexXCofan F p) :=
+private noncomputable def isColimitFlagColumnCofan (p : ℕ) :
+    IsColimit (flagColumnCofan F p) :=
   evaluationJointlyReflectsColimits _ fun K ↦
     (isColimitMapCoconeCofanMkEquiv _ _ _).symm ((F.obj K).isColimitFlagComplexCofan p)
 
@@ -108,7 +108,7 @@ theorem isHomotopyKSheaf_comp_hocolimFunctor [Finite S]
   refine isHomotopyKSheaf_totalComplex G (1 - Nat.card S) 0
     (fun K p hp ↦ isZero_flagBicomplex_X (F.obj K) hp) fun p hp _ ↦ ?_
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, p = -k := ⟨(-p).toNat, by omega⟩
-  exact (isHomotopyKSheaf_of_isColimit_cofan (isColimitFlagComplexXCofan F k) fun s ↦
+  exact (isHomotopyKSheaf_of_isColimit_cofan (isColimitFlagColumnCofan F k) fun s ↦
     hF _).of_iso (Functor.isoWhiskerLeft (F ⋙ flagComplexFunctor S (CochainComplex C ℤ))
       ((embeddingUpIntLE 0).extendFunctorCompEvalIso _ (by simp))).symm
 
