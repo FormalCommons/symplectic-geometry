@@ -45,12 +45,14 @@ strict Lyapunov function: `TauCeti.IsAdaptedPseudoGradient.mem_stableSet_of_fora
 `TauCeti.IsAdaptedPseudoGradient.eq_of_mem_unstableSet_inter_stableSet` for the first two items,
 `TauCeti.IsAdaptedPseudoGradient.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet` and
 `TauCeti.IsAdaptedPseudoGradient.exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet` for the
-third, and
+third and fourth, and
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_subseq_tendsto_broken_of_tendsto_mem_stableSet`
 and `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_subseq_tendsto_broken` for the last.
 Where those order the chain by the Morse index, which decreases by the Morse–Smale condition, the
 chains here are ordered by the values of `g`, and the induction runs over the number of rest points
-below a given value.
+below a given value. This ordering and this induction follow Tau Ceti's
+`TauCeti.IsBottAdaptedPseudoGradient.exists_subseq_tendsto_broken_of_tendsto_mem_stableSet`, which
+counts critical values where the proof here counts rest points.
 
 ## References
 
@@ -94,15 +96,9 @@ theorem exists_mem_unstableSet_of_forall_mem_of_antitone (hg : Continuous g) {w 
     (hrest : ∀ y, (∀ t, g (φ t y) = g y) → ∀ t, φ t y = y) {K C : Set α} (hK : IsClosed K)
     (hC : C.Finite) (hKC : ∀ x ∈ K, (∀ t, φ t x = x) → x ∈ C)
     (hw : ∀ t, t ≤ 0 → φ t w ∈ K) : ∃ p ∈ C, w ∈ unstableSet φ p := by
-  simpa only [stableSet_reverse] using
-    exists_mem_stableSet_of_forall_mem_of_antitone (φ := φ.reverse) hg.neg
-      (antitone_reverse_neg hanti)
-      (fun y hy t ↦ by
-        simpa only [reverse_apply] using hrest y (fun s ↦ by
-          simpa only [reverse_apply, neg_neg, Pi.neg_apply, neg_inj] using hy (-s)) (-t))
-      hK hC
-      (fun x hx hfix ↦ hKC x hx fun t ↦ by simpa only [reverse_apply, neg_neg] using hfix (-t))
-      fun t ht ↦ by simpa only [reverse_apply] using hw (-t) (neg_nonpos.2 ht)
+  obtain ⟨p, hp, hlim⟩ := exists_tendsto_atBot_of_antitone φ hg w hanti hC fun z hz hconst ↦
+    hKC z (hK.mem_of_mapClusterPt hz (eventually_atBot.2 ⟨0, hw⟩)) (hrest z hconst)
+  exact ⟨p, hp, mem_unstableSet.2 hlim⟩
 
 end Trapped
 
