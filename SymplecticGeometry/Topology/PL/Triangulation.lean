@@ -16,6 +16,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
+import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
+import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
@@ -529,28 +531,6 @@ end PLHomeomorph
 
 /-! ### Products -/
 
-/-- On finitely supported functions, `FunOnFinite.linearMap R M f` is `Finsupp.mapDomain f`. -/
-theorem _root_.FunOnFinite.linearMap_coe (R : Type*) {M : Type*} [Semiring R] [AddCommMonoid M]
-    [Module R M] {X Y : Type*} [Finite X] [Finite Y] (f : X → Y) (x : X →₀ M) :
-    FunOnFinite.linearMap R M f ⇑x = ⇑(Finsupp.mapDomain f x) := by
-  ext y
-  simp [FunOnFinite.linearMap]
-
-/-- `FunOnFinite.linearMap R R f`, which sums a function over the fibres of `f : X → Y`, as a
-continuous linear map. -/
-def _root_.FunOnFinite.continuousLinearMap (R : Type*) [Semiring R] [TopologicalSpace R]
-    [IsTopologicalSemiring R] {X Y : Type*} [Finite X] [Finite Y] (f : X → Y) :
-    (X → R) →L[R] (Y → R) where
-  toLinearMap := FunOnFinite.linearMap R R f
-  cont := LinearMap.continuous_on_pi _
-
-/-- `FunOnFinite.continuousLinearMap R f` is `FunOnFinite.linearMap R R f` as a function. -/
-@[simp]
-theorem _root_.FunOnFinite.coe_continuousLinearMap (R : Type*) [Semiring R] [TopologicalSpace R]
-    [IsTopologicalSemiring R] {X Y : Type*} [Finite X] [Finite Y] (f : X → Y) :
-    ⇑(FunOnFinite.continuousLinearMap R f) = FunOnFinite.linearMap R R f :=
-  (rfl)
-
 section Product
 
 variable {M' : Type u} {N' : Type v} [TopologicalSpace M'] [TopologicalSpace N']
@@ -561,9 +541,9 @@ theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulat
     {f : M → N} (φ : s.ι → t.ι)
     (hf : ∀ y : Realization s.K, (t.e.symm (f (s.e y))).val = Finsupp.mapDomain φ y.val) :
     s.IsPLMap t f := by
-  refine ⟨FunOnFinite.continuousLinearMap ℝ φ, ?_, fun y => ?_⟩
+  refine ⟨FunOnFinite.continuousLinearMap ℝ ℝ φ, ?_, fun y => ?_⟩
   · exact TauCeti.isPLOn_continuousAffineMap
-      (FunOnFinite.continuousLinearMap ℝ φ).toContinuousAffineMap _
+      (FunOnFinite.continuousLinearMap ℝ ℝ φ).toContinuousAffineMap _
   · rw [hf, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_coe]
 
 /-- A map that, read through the triangulations, is the realization of a simplicial map is
@@ -720,11 +700,11 @@ theorem addCircleVertex_add_three (k : ℤ) :
   ext; simp [addCircleVertex]
 
 /-- The arc `[j/3, (j+1)/3]` starts at the vertex `j`. -/
-theorem addCircleVertex_intCast_val (j : Fin 3) : addCircleVertex (j.val : ℤ) = j := by
+theorem addCircleVertex_natCast_val (j : Fin 3) : addCircleVertex (j.val : ℤ) = j := by
   ext; simp [addCircleVertex]; omega
 
 /-- The index of `addCircleVertex k` is the residue of `k` modulo `3`. -/
-theorem intCast_val_addCircleVertex (k : ℤ) : ((addCircleVertex k).val : ℤ) = k % 3 := by
+theorem natCast_val_addCircleVertex (k : ℤ) : ((addCircleVertex k).val : ℤ) = k % 3 := by
   simp [addCircleVertex]; omega
 
 /-- The point of the edge from the vertex `a` to the vertex `a + 1` of the boundary of the
@@ -913,7 +893,7 @@ theorem addCircleCoord_addCircleLift {z : Fin 3 → ℝ}
       rw [addCircleLift_apply, hi]
       push_cast
       ring
-    rw [hL, addCircleCoord_div_three _ ⟨?_, ?_⟩, addCircleVertex_intCast_val]
+    rw [hL, addCircleCoord_div_three _ ⟨?_, ?_⟩, addCircleVertex_natCast_val]
     · ext i
       fin_cases j <;> fin_cases i <;> simp_all [addCircleEdgePoint] <;> linarith
     · fin_cases j <;> simp_all
@@ -922,9 +902,9 @@ private theorem coe_addCircleLift_addCircleEdgePoint (k : ℤ) {u : ℝ} {j : Fi
     (hj : 0 < addCircleEdgePoint (addCircleVertex k) u j) :
     ((addCircleLift j (addCircleEdgePoint (addCircleVertex k) u) : ℝ) : AddCircle (1 : ℝ)) =
       ((k + u) / 3 : ℝ) := by
-  have ha : ((addCircleVertex k).val : ℤ) = k % 3 := intCast_val_addCircleVertex k
+  have ha : ((addCircleVertex k).val : ℤ) = k % 3 := natCast_val_addCircleVertex k
   have hb : ((addCircleVertex k + 1).val : ℤ) = (k + 1) % 3 := by
-    rw [← addCircleVertex_add_one, intCast_val_addCircleVertex]
+    rw [← addCircleVertex_add_one, natCast_val_addCircleVertex]
   generalize addCircleVertex k = a at ha hb hj ⊢
   have hja : j = a ∨ j = a + 1 ∨ j = a + 2 := by
     fin_cases a <;> fin_cases j <;> simp
@@ -1083,8 +1063,8 @@ theorem isPLMap_addCircle_add_const (a : AddCircle (1 : ℝ)) :
 theorem isPLMap_addCircle_sub :
     (addCircle.prod addCircle).IsPLMap addCircle fun p => p.1 - p.2 := by
   -- The two marginals of barycentric coordinates on the product, as linear maps.
-  set A₁ := FunOnFinite.continuousLinearMap ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).1
-  set A₂ := FunOnFinite.continuousLinearMap ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
+  set A₁ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).1
+  set A₂ := FunOnFinite.continuousLinearMap ℝ ℝ fun p : Fin 3 ×ₗ Fin 3 => (ofLex p).2
   -- The coordinates of the two factors of a point of the product.
   have h₁ (y : Realization (addCircle.prod addCircle).K) :
       ((addCircle.e.symm ((addCircle.prod addCircle).e y).1).val : Fin 3 → ℝ) = A₁ y.val := by
