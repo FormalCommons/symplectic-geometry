@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
@@ -45,6 +46,19 @@ K-presheaf along a homeomorphism is the local homology K-presheaf of the target,
 of local homology that the homeomorphism induces. Its lemma `orientationSheafIso_def` states
 the construction, and `orientationSheafIso_hom_app` gives the map of germs along a compact set
 `K` that it induces: the map `Hₙ(M°, M° ∖ K) → Hₙ(M, M ∖ K)` of the inclusion.
+
+For such a boundaryless `M` and an open `U ⊆ M`, itself charted on `E`,
+`SymplecticGeometry.orientationSheafRestrictIso` identifies the restriction to `U` of the sheaf of
+the orientation K-sheaf of `M` with the sheaf of the orientation K-sheaf of `U`. It is the
+library's comparison of restriction of sheaves with pullback of K-sheaves
+(`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`) followed by excision for the local
+homology K-presheaf (`TauCeti.localHomologyKPresheafPullbackIso`): at a compact `K ⊆ U`, the
+inclusion induces an isomorphism `Hₙ(U, U ∖ K) ≅ Hₙ(M, M ∖ K)`. The restriction is stated
+with `TopologicalSpace.Opens.sheafRestrict`; Mathlib's
+`TopologicalSpace.Opens.sheafRestrictSheafEquivOver`
+turns it into the restriction `F.over U` to the site over `U`.
+`orientationSheafRestrictIso_hom_app_kRestrict` and `kGerm_orientationSheafRestrictIso_hom` say
+what it does to sections and to their germs along a compact set.
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
@@ -262,6 +276,113 @@ theorem orientationSheafIso_hom_app (K : Compacts (TopCat.of M)) :
   congr 1
 
 end Boundaryless
+
+section Restrict
+
+variable {M} [ChartedSpace E M] (U : Opens (TopCat.of M))
+
+/-- For a Hausdorff space `M` charted on a finite-dimensional real normed space `E`, a manifold
+without boundary, and an open `U ⊆ M`, charted on `E` as an open subset, the restriction to `U`
+of the sheaf of the orientation K-sheaf of `M` is isomorphic to the sheaf of the orientation
+K-sheaf of `U`. On a compact `K ⊆ U` the underlying comparison of K-sheaves is the inverse of
+excision, the map `Hₙ(U, U ∖ K) → Hₙ(M, M ∖ K)` induced by the inclusion, `n = dim E`. -/
+def orientationSheafRestrictIso :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E U
+    U.sheafRestrict.obj ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of U)).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) U E) :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  haveI := ChartedSpace.locallyCompactSpace E U
+  (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+    (TopCat.sheafEquivKSheaf _ _).inverse.mapIso (ObjectProperty.isoMk _
+      (eqToIso (congrArg (TopCat.KPresheaf.pullback (Opens.inclusion' U)).obj
+          (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
+        TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+          (j := (Opens.inclusion' U).hom) U.isOpenEmbedding _ ≪≫
+        eqToIso (TauCeti.orientationKSheaf_obj _ U E).symm))
+
+/-- The isomorphism `orientationSheafRestrictIso` is the comparison of the restriction of the
+sheaf of a K-sheaf with the sheaf of its pullback, followed by the inverse of the equivalence of
+sheaves and K-sheaves applied to excision for the local homology K-presheaf. -/
+theorem orientationSheafRestrictIso_def :
+    orientationSheafRestrictIso k U (E := E) =
+      haveI := ChartedSpace.locallyCompactSpace E M
+      haveI := ChartedSpace.locallyCompactSpace E U
+      (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+        (TopCat.sheafEquivKSheaf _ _).inverse.mapIso (ObjectProperty.isoMk _
+          (eqToIso (congrArg (TopCat.KPresheaf.pullback (Opens.inclusion' U)).obj
+              (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
+            TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+              (j := (Opens.inclusion' U).hom) U.isOpenEmbedding _ ≪≫
+            eqToIso (TauCeti.orientationKSheaf_obj _ U E).symm)) :=
+  (rfl)
+
+/-- On sections over an open `V ⊆ U`: the component on a compact `L ⊆ V` of the image of a section
+`s` under `orientationSheafRestrictIso`, carried to `Hₙ(M, M ∖ L)` by the map that the inclusion
+`U → M` induces, `n = dim E`, is the component of `s` on `L`, seen as a compact subset of `M`. -/
+theorem orientationSheafRestrictIso_hom_app_kRestrict (V : Opens U) (L : Compacts U)
+    (hL : (L : Set U) ⊆ V) :
+    (orientationSheafRestrictIso k U (E := E)).hom.hom.app (Opposite.op V) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) U E).obj.kRestrict V L hL ≫
+        eqToHom (by rw [TauCeti.orientationKSheaf_obj]; rfl) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) (Opens.inclusion' U).hom
+          (T := Opens.inclusion' U '' (L : Set U))
+          (U.isOpenEmbedding.injective.preimage_image _).subset (Module.finrank ℝ E) =
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          (U.isOpenEmbedding.isOpenMap.functor.obj V)
+          (L.map _ (Opens.inclusion' U).hom.continuous) (Set.image_mono hL) ≫
+        eqToHom (by rw [TauCeti.orientationKSheaf_obj]; rfl) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E U
+  -- `erw`: the restricted sheaf lives on `(Opens.toTopCat (TopCat.of M)).obj U` and the sheaf of
+  -- `U` on `TopCat.of U`, which agree only up to unfolding
+  erw [orientationSheafRestrictIso_def, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
+    NatTrans.comp_app, Category.assoc, Iso.app_hom,
+    TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom, Functor.mapIso_hom,
+    TopCat.sheafEquivKSheaf_inverse_map_hom,
+    TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict_assoc, ObjectProperty.isoMk_hom,
+    ObjectProperty.homMk_hom, Iso.trans_hom, Iso.trans_hom, NatTrans.comp_app, NatTrans.comp_app,
+    eqToIso.hom, eqToIso.hom, eqToHom_app, eqToHom_app]
+  simp only [Category.assoc]
+  rw [eqToHom_trans_assoc]
+  erw [eqToHom_refl, Category.id_comp,
+    TauCeti.localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap, Category.comp_id,
+    TopCat.KPresheaf.toPresheafPullbackIso_hom_app_kRestrict_assoc]
+  -- the two sides differ only in the proofs inside `eqToHom` and in how the inclusion is written
+  rfl
+
+/-- The map of germs along a compact `K ⊆ U` that `orientationSheafRestrictIso` induces. Send the
+germ along `K` of a section `s` over an open `V ⊇ K` of `U` to a germ of the sheaf of `U`, read
+it in `Hₙ(U, U ∖ K)` through the counit of the equivalence of sheaves and K-sheaves, `n = dim E`,
+and carry it to `Hₙ(M, M ∖ K)` by the map that the inclusion `U → M` induces: the result is the
+component of `s` on `K`. -/
+theorem kGerm_orientationSheafRestrictIso_hom (K : Compacts U) (V : Opens U)
+    (h : (K : Set U) ⊆ V) :
+    haveI := ChartedSpace.locallyCompactSpace E U
+    TopCat.Presheaf.kGerm _ _ V h ≫
+        (TopCat.Presheaf.toKPresheafFunctorMap
+          (orientationSheafRestrictIso k U (E := E)).hom.hom).app (Opposite.op K) ≫
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of U)).counitIso.hom.app
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) U E)).hom.app (Opposite.op K) ≫
+        eqToHom (by erw [TauCeti.orientationKSheaf_obj]; rfl) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) (Opens.inclusion' U).hom
+          (T := Opens.inclusion' U '' (K : Set U))
+          (U.isOpenEmbedding.injective.preimage_image _).subset (Module.finrank ℝ E) =
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          (U.isOpenEmbedding.isOpenMap.functor.obj V)
+          (K.map _ (Opens.inclusion' U).hom.continuous) (Set.image_mono h) ≫
+        eqToHom (by rw [TauCeti.orientationKSheaf_obj]; rfl) := by
+  have := ChartedSpace.locallyCompactSpace E U
+  -- `erw`, for the same reason as in `orientationSheafRestrictIso_hom_app_kRestrict`
+  erw [TopCat.Presheaf.toKPresheafFunctorMap_app,
+    TopCat.Presheaf.kGerm_toKPresheafFunctorMapApp_assoc,
+    TopCat.sheafEquivKSheaf_counitIso_hom_app_hom,
+    TopCat.KPresheaf.kGerm_toPresheafCounit_app_assoc]
+  exact orientationSheafRestrictIso_hom_app_kRestrict k U V K h
+
+end Restrict
 
 end SymplecticGeometry
 
