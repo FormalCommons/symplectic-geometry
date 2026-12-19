@@ -345,7 +345,8 @@ file states its own data in the same shape.
   domain $C^\circ$ as an open subset of Tau Ceti's `GluedCurve`, and the
   coordinates $(s,t)$ on each cylinder, extended to the trees by their
   value at the root, as in `4YYDM`.
-- `Floer.Trajectory σ p q`, for `σ : JHSimplex ω n`, `p : DiscCappedOrbit (σ.vertexH 0)`
+- `Floer.Trajectory σ p q` (in `FloerTrajectory.lean`, which imports this file),
+  for `σ : JHSimplex ω n`, `p : DiscCappedOrbit (σ.vertexH 0)`
   and `q : DiscCappedOrbit (σ.vertexH n)`: a domain, a broken flow line `ℓ` on
   the simplex with one level per cylinder, a smooth map `u` on the domain
   without the marked points and the nodes between cylinders, the plan's
