@@ -9,6 +9,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.CategoryTheory.Exact.HomologicalComplex
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+public import SymplecticGeometry.Data.Finset.Card
 
 /-!
 # Flag complexes of pointwise mapping cones
@@ -99,7 +100,7 @@ lemma mappingConeFlagComplexι_d {p : ℕ} {s : Finset (LinearExtension S)} (hs 
           (B.map (homOfLE (flagInterval_mono hs (hs.erase (by omega) i.val)
             (erase_subset _ _))).op) (φ.naturality _).symm ≫
           mappingConeFlagComplexι φ (hs.erase (by omega) i.val)
-            (by rw [card_erase_of_mem i.property, hp, Nat.add_sub_cancel]) :=
+            (card_erase_of_mem_of_card_eq_add_one i.property hp) :=
   flagComplexι_d _ hs hp
 
 /-- On the summand of a flag, the map of flag complexes induced by

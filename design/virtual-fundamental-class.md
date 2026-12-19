@@ -796,9 +796,9 @@ About 300 lines.
 - `TauCeti.ImplicitAtlasWithBoundary.union 𝒜₁ 𝒜₂`: the atlas on
   `X₁ ⊕ X₂` with boundary `bd₁ ⊕ bd₂`, one index set, thickenings
   `T₁ I ⊕ T₂ I`, the same groups and obstruction spaces;
-- its `@[simp]` lemmas for the data, `IsLocallyOrientable.union`, and
-  `virtualOrientationSheafUnionIso` with the sheaf on the sum. About 400
-  lines.
+- its `@[simp]` lemmas for the data, and `virtualOrientationSheafUnionIso`
+  with the sheaf on the sum. About 400 lines. `IsLocallyOrientable.union`
+  is in `LocallyOrientable/Union.lean`.
 
 ### `Topology/ImplicitAtlas/Shrinking.lean`
 
@@ -819,8 +819,8 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
 - `IsLocallyOrientable.of_shrinking`, in
   `Topology/ImplicitAtlas/LocallyOrientable/Shrinking.lean`;
 - `Shrinking.deformationEmbedding`, the embedding of deformation spaces
-  induced by $\iota_J$, and `virtualComplexShrinking hS k hΓ d B`, the map
-  of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
+  induced by $\iota_J$ (in `DeformationSpace/Shrinking.lean`), and
+  `virtualComplexShrinking hS k hΓ d B`, the map of K-presheaves $C^\bullet_{\rm vir}(-;B)_{\mathcal A'}\to C^\bullet_{\rm
   vir}(-;B)_{\mathcal A}$ with its absolute form, adapted from Tau Ceti's
   `partialVirtualComplexInclusion` and `virtualComplexInclusion`;
   `virtualComplexShrinking_comp_globalTrace`, adapted from Tau Ceti's

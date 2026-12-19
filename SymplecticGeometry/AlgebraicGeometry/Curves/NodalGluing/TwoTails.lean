@@ -33,8 +33,6 @@ attached to each other; that argument is not made here.
   exactly when the attaching point of the first does not lie on the second.
 * `TauCeti.NodalGluing.fst_flagPoint_deleteComponent_eq_iff_of_tail`: a tail stays a tail when a
   tail not attached to it is deleted.
-* `TauCeti.NodalGluing.Marking.fst_point_contractTail_eq_iff`: contracting a tail does not change
-  which marks lie on a component that the tail is not attached to.
 * `TauCeti.NodalGluing.Marking.IsContractibleTail.contractTail`: a tail carrying at most one
   mark stays one when another such tail, with a different node, is contracted.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_contractTail_iso`: two tails of
@@ -105,18 +103,6 @@ end TwoTails
 namespace Marking
 
 variable {L : Type*} {m : Marking d L}
-
-/-- **Contracting a tail does not move marks onto or off a far component.** On a component `w`
-that is neither the tail `v` nor the component that the tail is attached to, a mark lies on `w`
-after the contraction exactly when it does before. -/
-theorem fst_point_contractTail_eq_iff {v : ι} (hv : m.IsContractibleTail v) {w : ι} (hw : w ≠ v)
-    (hatt : (flagPoint d (hv.flag.1, !hv.flag.2)).1 ≠ w) (l : L) :
-    ((m.contractTail hv.flagPoint_fst_eq_iff hv.subsingleton_marks).point l).1 = ⟨w, hw⟩ ↔
-      (m.point l).1 = w := by
-  by_cases hl : (m.point l).1 = v
-  · rw [point_contractTail_of_fst_eq _ m _ hl, fst_attachPoint, hl, Subtype.mk.injEq]
-    exact iff_of_false hatt hw.symm
-  · rw [point_contractTail_of_fst_ne _ m _ hl, Subtype.mk.injEq]
 
 /-- **A tail stays a tail when a tail not attached to it is contracted.** If `v₂` is a tail
 carrying at most one mark, and `v₁ ≠ v₂` is another such tail whose flag point belongs to a
