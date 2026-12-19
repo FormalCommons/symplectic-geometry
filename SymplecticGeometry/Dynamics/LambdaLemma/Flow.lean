@@ -198,8 +198,9 @@ theorem forall_mem_box_of_iterate_mem_box
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` (with `k < 1 < m` and a slope bound
-`S`), and whose time-`s` maps, `0 < s ≤ 1`, keep both axes and satisfy the same estimates with
-constants `k' ≤ 1 < m'` and `ε'` that may depend on `s`, for the same `S`. Then for every `τ > 0`
+`S`), and whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates without the slab estimate
+(`SymplecticGeometry.BoxEstimates`), with constants `k' ≤ 1 < m'` and `ε'` that may depend on
+`s`, for the same `S`. Then for every `τ > 0`
 there is `T` such that, for every `S`-Lipschitz map `g₀` on the ball of radius `ρ₀` with values in
 the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of
 radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph is `Φ t` of a point of
@@ -215,27 +216,11 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
       Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
-    (hF₁₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0)
-    (hF₂₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0)
     {S : ℝ≥0}
     (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
       m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(Φ s p).1 - (Φ s q).1‖ ≤ k' * ‖p.1 - q.1‖ + ε' * ‖p.2 - q.2‖) ∧
-      ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(Φ s p).2 - (Φ s q).2 - B' (p.2 - q.2)‖ ≤ ε' * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
-    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ}
-    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(Φ 1 p).1 - (Φ 1 q).1‖ ≤ k * ‖p.1 - q.1‖ + ε * ‖p.2 - q.2‖)
-    (hF₁' : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
-        ‖(Φ 1 p).1 - (Φ 1 q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖)
-    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(Φ 1 p).2 - (Φ 1 q).2 - B (p.2 - q.2)‖ ≤ ε * (‖p.1 - q.1‖ + ‖p.2 - q.2‖))
+      BoxEstimates (Φ s) r k' ε' B')
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
@@ -249,23 +234,23 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
   -- The time-`v` maps, `0 < v ≤ 1`, keep orbit segments with both ends in the box in the box.
   have hstab : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ‖(Φ v x).1‖ ≤ r := fun v hv x hx ↦ by
-    obtain ⟨k', _, _, _, hk', _, _, _, hF₁s, _⟩ := hΦs v hv
-    exact (norm_fst_apply_le_mul_norm_fst (hF₁₀ v hv) hF₁s hx).trans
+    obtain ⟨k', _, _, _, hk', _, _, _, hF⟩ := hΦs v hv
+    exact (norm_fst_apply_le_mul_norm_fst hF.fst_apply_zero_left hF.norm_fst_sub_le hx).trans
       ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk')).trans
         (mem_closedBall_zero_iff.1 hx.1))
   have hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       x.2 = 0 → (Φ v x).2 = 0 := fun v hv x hx h0 ↦ by
+    obtain ⟨_, _, _, _, _, _, _, _, hF⟩ := hΦs v hv
     rw [← Prod.mk.eta (p := x), h0]
-    exact hF₂₀ v hv x.1 hx.1
+    exact hF.snd_apply_zero_right x.1 hx.1
   have hexp : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖ := fun v hv x hx h0 ↦ by
-    obtain ⟨_, m', _, _, _, hm', hmS', _, _, hF₂s⟩ := hΦs v hv
+    obtain ⟨_, m', _, _, _, hm', hmS', _, hF⟩ := hΦs v hv
     exact (lt_mul_of_one_lt_left (norm_pos_iff.2 h0) (by exact_mod_cast hm')).trans_le
-      (mul_norm_snd_le_norm_snd_apply (hF₂₀ v hv) hF₂s (zero_lt_one.trans hm')
+      (mul_norm_snd_le_norm_snd_apply hF.snd_apply_zero_right hF.norm_snd_sub_sub_le
+        (zero_lt_one.trans hm')
         (hmS'.trans' (by gcongr; exact le_mul_of_one_le_right zero_le le_self_add)) hx)
-  have h1 : (1 : ℝ) ∈ Ioc 0 1 := ⟨zero_lt_one, le_rfl⟩
-  obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith (hF₁₀ 1 h1) (hF₂₀ 1 h1) hF₁ hF₁' hF₂
-    hk hm hmS hS hρ₀ hρ₀r hτ
+  obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith hΦ₁ hk hm hmS hS hρ₀ hρ₀r hτ
   refine ⟨N + 1, fun g₀ hg₀ hg₀r t ht ↦ ?_⟩
   -- Write `t = n + s` with `n ≥ N` a natural number and `0 < s ≤ 1`.
   have ht0 : 0 ≤ t := le_trans (by positivity) ht
@@ -279,9 +264,10 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
   have hs : s ∈ Ioc (0 : ℝ) 1 := ⟨by linarith, by linarith⟩
   have hts : t = n + s := by rw [hs_def]; ring
   -- One step of the graph transform for the time-`s` map.
-  obtain ⟨k', m', ε', B', hk', hm', hmS', hS', hF₁s, hF₂s⟩ := hΦs s hs
-  obtain ⟨h₁, h₂, h₃⟩ := graphTransform_spec (L := S) (hF₁₀ s hs) (hF₂₀ s hs) hr
-    (fun p hp q hq _ _ ↦ hF₁s p hp q hq) hF₂s (zero_lt_one.trans hm') hmS' hρ₀.le hρ₀r le_rfl
+  obtain ⟨k', m', ε', B', hk', hm', hmS', hS', hF⟩ := hΦs s hs
+  obtain ⟨h₁, h₂, h₃⟩ := graphTransform_spec (L := S) hF.fst_apply_zero_left
+    hF.snd_apply_zero_right hr (fun p hp q hq _ _ ↦ hF.norm_fst_sub_le p hp q hq)
+    hF.norm_snd_sub_sub_le (zero_lt_one.trans hm') hmS' hρ₀.le hρ₀r le_rfl
     le_rfl hg₀ hg₀ fun y hy ↦ mem_closedBall_zero_iff.1 (hg₀r hy)
   have hsub : closedBall (0 : Eᵤ) ρ₀ ⊆ closedBall 0 (m' * ρ₀) :=
     closedBall_subset_closedBall (le_mul_of_one_le_left hρ₀.le (by exact_mod_cast hm'.le))
@@ -311,8 +297,11 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
 `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` for the flow `t ↦ Φ (-t)`, with the roles
 of the two factors exchanged: its hypotheses say that the time-`(-s)` maps, `0 < s ≤ 1`, keep both
 axes, do not expand the coordinate in `Eᵤ` and strictly expand the one in `Eₛ`, and that `Φ (-1)`
-satisfies the hypotheses of the uniform λ-lemma at integer times in these roles. Then for every
-`τ > 0` there is `T` such that, for every exit disc that is the graph `{(w, h₀ w)}` of an
+satisfies the hypotheses of the uniform λ-lemma at integer times in these roles. These estimates
+are stated for the map `p ↦ (Φ (-s) p.swap).swap` of `Eᵤ × Eₛ`, the conjugate of `Φ (-s)` by
+`Prod.swap`: as `SymplecticGeometry.BoxEstimates` for `0 < s ≤ 1`, and as
+`SymplecticGeometry.SlabBoxEstimates` for `s = 1`. Then for every `τ > 0` there is `T` such
+that, for every exit disc that is the graph `{(w, h₀ w)}` of an
 `S`-Lipschitz map `h₀` over the ball of radius `ρ₀` of `Eₛ`, with values in the ball of radius `r`,
 and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of radius `r` of `Eₛ`, with
 sup norm at most `τ`, each point `(z, g z)` of whose graph is `Φ (-t)` of a point of the disc whose
@@ -325,27 +314,12 @@ theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteS
         Φ (-(a + b)) x = Φ (-a) (Φ (-b) x))
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ (-t) x) (Icc 0 1))
-    (hF₁₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ (-s) (x, 0)).2 = 0)
-    (hF₂₀ : ∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ (-s) (0, y)).1 = 0)
     {S : ℝ≥0}
     (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eₛ ≃L[ℝ] Eₛ), k' ≤ 1 ∧ 1 < m' ∧
       m' + ε' * (1 + S) ≤ ‖(B'.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      (∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(Φ (-s) p).2 - (Φ (-s) q).2‖ ≤ k' * ‖p.2 - q.2‖ + ε' * ‖p.1 - q.1‖) ∧
-      ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ‖(Φ (-s) p).1 - (Φ (-s) q).1 - B' (p.1 - q.1)‖ ≤ ε' * (‖p.2 - q.2‖ + ‖p.1 - q.1‖))
+      BoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-s) p.swap).swap) r k' ε' B')
     {k ε : ℝ≥0} {B : Eₛ ≃L[ℝ] Eₛ}
-    (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(Φ (-1) p).2 - (Φ (-1) q).2‖ ≤ k * ‖p.2 - q.2‖ + ε * ‖p.1 - q.1‖)
-    (hF₁' : ∀ η : ℝ≥0, 0 < η → ∃ δ > 0, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.2‖ ≤ δ → ‖q.2‖ ≤ δ →
-        ‖(Φ (-1) p).2 - (Φ (-1) q).2‖ ≤ k * ‖p.2 - q.2‖ + η * ‖p.1 - q.1‖)
-    (hF₂ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ‖(Φ (-1) p).1 - (Φ (-1) q).1 - B (p.1 - q.1)‖ ≤ ε * (‖p.2 - q.2‖ + ‖p.1 - q.1‖))
+    (hΦ₁ : SlabBoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-1) p.swap).swap) r k ε B)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
@@ -362,17 +336,8 @@ theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteS
     (fun a ha b hb x hx h ↦ by
       simp only [Prod.swap_swap]
       rw [hadd a ha b hb x.swap (hsw hx) (by simpa using hsw h)])
-    (fun x hx ↦ continuous_swap.comp_continuousOn (hcont x.swap (hsw hx)))
-    (fun s hs y hy ↦ hF₁₀ s hs y hy) (fun s hs x hx ↦ hF₂₀ s hs x hx)
-    (fun s hs ↦ by
-      obtain ⟨k', m', ε', B', hk', hm', hmS', hS', h₁, h₂⟩ := hΦs s hs
-      exact ⟨k', m', ε', B', hk', hm', hmS', hS', fun p hp q hq ↦ h₁ _ (hsw hp) _ (hsw hq),
-        fun p hp q hq ↦ h₂ _ (hsw hp) _ (hsw hq)⟩)
-    (fun p hp q hq ↦ hF₁ _ (hsw hp) _ (hsw hq))
-    (fun η hη ↦ by
-      obtain ⟨δ, hδ, h⟩ := hF₁' η hη
-      exact ⟨δ, hδ, fun p hp q hq ↦ h _ (hsw hp) _ (hsw hq)⟩)
-    (fun p hp q hq ↦ hF₂ _ (hsw hp) _ (hsw hq)) hk hm hmS hS hρ₀ hρ₀r hτ
+    (fun x hx ↦ continuous_swap.comp_continuousOn (hcont x.swap (hsw hx))) hΦs hΦ₁ hk hm hmS hS
+    hρ₀ hρ₀r hτ
   refine ⟨T, fun h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, hg, hlip, hsup⟩ := hT h₀ hh₀ hh₀r t ht
   refine ⟨g, fun z hz ↦ ?_, hlip, hsup⟩
