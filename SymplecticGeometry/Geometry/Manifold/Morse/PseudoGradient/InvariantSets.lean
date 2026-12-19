@@ -263,9 +263,8 @@ theorem stableSet_inter_eq_of_eqOn_Ioo (hX : IsBottAdaptedPseudoGradient f X)
     (hX' : IsBottAdaptedPseudoGradient f X') {c' c'' : ℝ} (hXX' : EqOn X' X (f ⁻¹' Ioo c' c''))
     {q : M} (hq : c' < f q) :
     hX'.flow.stableSet q ∩ {x | f x < c''} = hX.flow.stableSet q ∩ {x | f x < c''} :=
-  (subset_inter (hX'.stableSet_inter_subset_of_eqOn_Ioo hX hXX'.symm hq)
-      inter_subset_right).antisymm
-    (subset_inter (hX.stableSet_inter_subset_of_eqOn_Ioo hX' hXX' hq) inter_subset_right)
+  inter_congr_right (hX.stableSet_inter_subset_of_eqOn_Ioo hX' hXX' hq)
+    (hX'.stableSet_inter_subset_of_eqOn_Ioo hX hXX'.symm hq)
 
 /-- **Unstable sets of adapted pseudo-gradients that agree on a band.** Let `X` and `X'` be
 adapted to `f` in the Morse–Bott sense, with `X' = X` on the band `f ⁻¹' Ioo c' c''`. Then for
@@ -275,9 +274,8 @@ theorem unstableSet_inter_eq_of_eqOn_Ioo (hX : IsBottAdaptedPseudoGradient f X)
     (hX' : IsBottAdaptedPseudoGradient f X') {c' c'' : ℝ} (hXX' : EqOn X' X (f ⁻¹' Ioo c' c''))
     {q : M} (hq : f q < c'') :
     hX'.flow.unstableSet q ∩ {x | c' < f x} = hX.flow.unstableSet q ∩ {x | c' < f x} :=
-  (subset_inter (hX'.unstableSet_inter_subset_of_eqOn_Ioo hX hXX'.symm hq)
-      inter_subset_right).antisymm
-    (subset_inter (hX.unstableSet_inter_subset_of_eqOn_Ioo hX' hXX' hq) inter_subset_right)
+  inter_congr_right (hX.unstableSet_inter_subset_of_eqOn_Ioo hX' hXX' hq)
+    (hX'.unstableSet_inter_subset_of_eqOn_Ioo hX hXX'.symm hq)
 
 end IsBottAdaptedPseudoGradient
 
