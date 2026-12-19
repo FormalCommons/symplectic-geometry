@@ -9,7 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Homology.TotalComplex
 import Mathlib.Tactic.Ring
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
+import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
