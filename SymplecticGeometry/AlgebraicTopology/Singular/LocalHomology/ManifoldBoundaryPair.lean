@@ -244,7 +244,8 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
     IsCollar.isZero_localHomology_collarSegment hc z R,
     IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R, fun k ↦ ?_⟩
   rw [TopPair.hom_ext_of_fst (_ ≫ _) (g := IsCollar.boundaryCollarSegmentMap hc z hDB hKB) ?_]
-  · exact IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hKB R hDo k
+  · exact IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hKB R
+      (preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (by exact hpD : (⟨p, hp⟩ : B) ∈ _))) k
   · ext x
     apply Subtype.ext
     rw [IsCollar.boundaryCollarSegmentMap_fst_apply, TopPair.Hom.fst_comp,
