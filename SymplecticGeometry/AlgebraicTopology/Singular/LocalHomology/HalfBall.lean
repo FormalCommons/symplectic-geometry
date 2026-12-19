@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 
 /-!
@@ -32,6 +34,11 @@ dimension and so also allows convex sets off the boundary.
   homology of `M` along the preimage of a compact set star-convex about a boundary point vanishes.
 * `SymplecticGeometry.isZero_localHomology_symm_image_closedBall_halfSpace`: the same for a closed
   half-ball.
+* `SymplecticGeometry.isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace`: for
+  a set `N` whose points in a half-ball about `q ∈ N` are those that `φ` sends to the hyperplane,
+  the restriction `Hₖ(N, N ∖ (N ∩ B)) ⟶ Hₖ(N, N ∖ {q})` is an isomorphism for a smaller closed
+  half-ball `B` about `q`: in the chart of `N` to `ker f` that `φ` restricts to, `N ∩ B` is a
+  closed ball, along which Tau Ceti's `TauCeti.isIso_localHomologyRestriction_symm_image` applies.
 
 ## References
 
@@ -78,6 +85,40 @@ theorem isZero_localHomology_symm_image_closedBall_halfSpace [ProperSpace E]
   rw [Subtype.image_closedBall]
   exact ((convex_closedBall _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).starConvex
     ⟨mem_closedBall_self hr, c.property⟩
+
+/-- **Local homology of the boundary trace along a closed half-ball.** Let
+`φ : M → {x | 0 ≤ f x}` be a chart of a Hausdorff space, with `f ≠ 0` and `E` finite-dimensional,
+and let `N ⊆ M` and `q ∈ N` in the source of `φ`, such that `ball (φ q) r` lies in the target
+of `φ` and the points of `N` in the half-ball `φ.source ∩ φ ⁻¹' ball (φ q) r` are those that `φ`
+sends to the hyperplane `f = 0`. For `0 ≤ s < r`, the restriction
+`Hₖ(N, N ∖ (N ∩ B)) ⟶ Hₖ(N, N ∖ {q})`, with `B = φ.symm '' closedBall (φ q) s`, is an isomorphism
+in every degree `k`: `N ∩ B` is a closed ball of `ker f` in the chart of `N` that `φ` restricts to
+(`OpenPartialHomeomorph.halfBallKerChart_symm_image_closedBall`). -/
+theorem isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace
+    [FiniteDimensional ℝ E] (hf : f ≠ 0) {N : Set M} {q : N} (hq : (q : M) ∈ φ.source)
+    {r : ℝ} (hqφ : ball (φ q) r ⊆ φ.target)
+    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball (φ q) r, y ∈ N ↔ f (φ y) = 0) {s : ℝ} (hs : 0 ≤ s)
+    (hsr : s < r) (k : ℕ) :
+    IsIso (localHomologyRestriction R
+      (singleton_subset_iff.2 ⟨φ q, mem_closedBall_self hs, φ.left_inv hq⟩ :
+        {q} ⊆ Subtype.val ⁻¹' (φ.symm '' closedBall (φ q) s)) k) := by
+  obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by simpa using DFunLike.ne_iff.1 hf
+  have hr : 0 < r := hs.trans_lt hsr
+  have hqr : (q : M) ∈ φ.source ∩ φ ⁻¹' ball (φ q) r := ⟨hq, mem_ball_self hr⟩
+  have hsb : closedBall (φ q) s ⊆ ball (φ q) r := closedBall_subset_ball hsr
+  set ψ := φ.halfBallKerChart hqφ hN q v hv
+  have hqψ : q ∈ ψ.source := by rwa [φ.halfBallKerChart_source]
+  have hKt : closedBall (ψ q) s ⊆ ψ.target := fun z hz ↦ by
+    rw [mem_closedBall, Subtype.dist_eq, φ.coe_halfBallKerChart_apply hqφ hN q hv hqr] at hz
+    rw [φ.halfBallKerChart_target, mem_preimage, mem_ball]
+    exact hz.trans_lt hsr
+  have key : ∀ {S T : Set N} (h : S ⊆ T), S = {q} → T = ψ.symm '' closedBall (ψ q) s →
+      IsIso (localHomologyRestriction R h k) := by
+    rintro S T h rfl rfl
+    exact isIso_localHomologyRestriction_symm_image R ψ
+      ((convex_closedBall _ _).starConvex (mem_closedBall_self hs)) (isCompact_closedBall _ _)
+      hKt hqψ (mem_closedBall_self hs) k
+  exact key _ rfl (φ.halfBallKerChart_symm_image_closedBall hqφ hN q hv hqr hsb).symm
 
 end SymplecticGeometry
 
