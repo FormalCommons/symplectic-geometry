@@ -26,7 +26,8 @@ through it of a morphism into `F` that takes its values in the submodules.
 * `TopCat.Sheaf.Submodule.toSheaf`: the sheaf of modules that it defines, with its sections
   `TopCat.Sheaf.Submodule.toSheaf_obj_obj` and its restriction maps
   `TopCat.Sheaf.Submodule.toSheaf_map_apply_coe`.
-* `TopCat.Sheaf.Submodule.ι`: its inclusion into `F`, a monomorphism.
+* `TopCat.Sheaf.Submodule.ι`: its inclusion into `F`, a monomorphism, whose image on the
+  sections over `U` is `N U` (`TopCat.Sheaf.Submodule.range_ι_hom_app`).
 * `TopCat.Sheaf.Submodule.lift`: the factorization through it of a morphism into `F` whose
   values lie in the submodules, with `TopCat.Sheaf.Submodule.lift_ι` and
   `TopCat.Sheaf.Submodule.lift_unique`.
@@ -124,6 +125,12 @@ def ι : N.toSheaf ⟶ F :=
 @[simp]
 theorem ι_hom_app_apply (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
     N.ι.hom.app (op U) s = Subtype.val s := (rfl)
+
+/-- The image of the inclusion on the sections over `U` is the submodule `N.obj U`. -/
+@[simp]
+theorem range_ι_hom_app (U : Opens X) :
+    LinearMap.range (N.ι.hom.app (op U)).hom = N.obj U :=
+  (N.obj U).range_subtype
 
 instance : Mono N.ι := by
   have (U : (Opens X)ᵒᵖ) : Mono (N.ι.hom.app U) :=
