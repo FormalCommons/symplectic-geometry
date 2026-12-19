@@ -43,7 +43,8 @@ the charts here trivialize.
 ## Main definitions and results
 
 * `SymplecticGeometry.OrbitFiber`: the fibres of the orbit projection `X → X ⧸ G`, with the right
-  action of `G` as an instance (`SymplecticGeometry.OrbitFiber.coe_op_smul`).
+  action of `G` as an instance, by which `g : Gᵐᵒᵖ` acts as `unop g` acts on `X`
+  (`SymplecticGeometry.OrbitFiber.coe_smul`, `SymplecticGeometry.OrbitFiber.coe_op_smul`).
 * `SymplecticGeometry.milnorOrbitBaseSet`: the open set of orbits with positive `i`-th weight.
 * `SymplecticGeometry.milnorOrbitTrivialization`: the chart over it.
 * `SymplecticGeometry.milnorOrbitAtlas`: the atlas of these charts, which at an orbit takes the
@@ -81,12 +82,15 @@ instance (b : Quotient (orbitRel G X)) : MulAction Gᵐᵒᵖ (OrbitFiber G X b)
   letI := toMulOpposite G X
   MapFiber.mulAction quotientMk_toMulOpposite_smul b
 
+/-- On the fibres of the orbit projection, `g : Gᵐᵒᵖ` acts as `unop g` acts on `X`. -/
+@[simp high] theorem OrbitFiber.coe_smul {b : Quotient (orbitRel G X)} (g : Gᵐᵒᵖ)
+    (x : OrbitFiber G X b) : ((g • x : OrbitFiber G X b) : X) = g.unop • (x : X) := by
+  simp [toMulOpposite_smul_def]
+
 /-- On the fibres of the orbit projection, `G` acts on the right as it acts on `X`. -/
 theorem OrbitFiber.coe_op_smul {b : Quotient (orbitRel G X)} (g : G) (x : OrbitFiber G X b) :
-    ((op g • x : OrbitFiber G X b) : X) = g • (x : X) :=
-  letI := toMulOpposite G X
-  (MapFiber.coe_smul (M := Gᵐᵒᵖ) quotientMk_toMulOpposite_smul (op g) x).trans
-    (toMulOpposite_op_smul g (x : X))
+    ((op g • x : OrbitFiber G X b) : X) = g • (x : X) := by
+  simp only [OrbitFiber.coe_smul, unop_op]
 
 variable (f) in
 /-- The set of orbits of `X` whose points have positive `i`-th Milnor weight under `f`: the image
