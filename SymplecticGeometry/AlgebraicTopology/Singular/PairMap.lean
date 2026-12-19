@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
 public import TauCeti.AlgebraicTopology.Singular.Excision
+public import TauCeti.AlgebraicTopology.Singular.Reduced
 
 /-!
 # Maps of topological pairs: excision maps and maps into a subspace
@@ -69,6 +70,11 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   `TopPair.singularHomologyCoefficientMap_inv_hom_id`: the changes of coefficients along an
   isomorphism and its inverse cancel, as Tau Ceti's `twistedHomologyCoefficientMap_hom_inv_id` and
   `twistedHomologyCoefficientMap_inv_hom_id` do for twisted homology.
+* `TopPair.singularHomology₀Section_singularHomologyπ_coefficient_naturality`: the relative class
+  of a point in zeroth homology is natural in the coefficient object. It generalises Tau Ceti's
+  `TauCeti.localHomologyPointClass_coefficient_naturality` from the pairs `(M, M ∖ S)` to any
+  pair, and is proved from Tau Ceti's `TauCeti.singularHomology₀Section_coefficient_naturality`
+  and `TopPair.singularHomologyπFst_coefficient_naturality`.
 * `TopPair.excisionMap_fst`: the ambient map of the excision map is the inclusion of `A`.
 * `TopPair.codRestrict_comp_ofSubset_map`: the corestriction of a map to `A`, followed by the
   embedding of the subspace of `(X, A)`, is the map.
@@ -425,6 +431,25 @@ lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set
   exact Category.comp_id _
 
 end Preadditive
+
+section Abelian
+
+variable [Abelian C] {R} {R' : C}
+
+/-- The relative class of a point in zeroth singular homology is natural in the coefficient
+object: the change of coefficients along `φ : R ⟶ R'` sends the class of `x` with coefficient `r`
+to the class of `x` with coefficient `φ r`. -/
+@[reassoc, elementwise]
+lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality (φ : R ⟶ R')
+    (P : TopPair.{w}) (x : P.fst) :
+    (TauCeti.singularHomology₀Section R x ≫ P.singularHomologyπ R 0) ≫
+        P.singularHomologyCoefficientMap φ 0 =
+      φ ≫ TauCeti.singularHomology₀Section R' x ≫ P.singularHomologyπ R' 0 :=
+  (Category.assoc _ _ _).trans <|
+    (congrArg (_ ≫ ·) (P.singularHomologyπFst_coefficient_naturality φ 0).symm).trans <|
+      TauCeti.singularHomology₀Section_coefficient_naturality_assoc φ x _
+
+end Abelian
 
 end TopPair
 

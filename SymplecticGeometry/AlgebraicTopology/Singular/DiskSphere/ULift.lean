@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
+public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ULift
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 
 /-!
 # The fixed generator of the disc pair across universes
@@ -33,8 +34,9 @@ images of the two generators under the connecting maps of the disc pairs, throug
 The proof in dimension `m = 0` follows the class of the centre of the disc, which
 `TopPair.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom` carries
 across universes. In dimension `m = n + 1` it maps both sides into `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` by
-Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`, which is injective there, since it
-sends the generator of the disc pair to Tau Ceti's standard local generator
+Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`, which induces an isomorphism there
+(`TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`), since it sends the generator of
+the disc pair to Tau Ceti's standard local generator
 (`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`);
 the standard local generators correspond across universes
 (`TauCeti.uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply`).
@@ -45,6 +47,8 @@ This follows the proof of
 
 * `TauCeti.diskBoundaryPairULiftHom`: the map of pairs from the universe lift of the disc pair to
   the disc pair of the larger universe.
+* `TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`: in positive dimension `n + 1`,
+  the inclusion `(Dⁿ⁺¹, ∂Dⁿ⁺¹) ⟶ (ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`.
 * `TauCeti.diskFundamentalClass_eq_uliftSingularHomologyIso_hom`: the fixed generator of the disc
   pair is the universe lift of the one of a smaller universe.
 * `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`: the same for
@@ -64,37 +68,6 @@ noncomputable section
 open CategoryTheory Limits
 
 universe w v u
-
-namespace TopPair
-
-open TauCeti
-
-/-- The relative class of a point in zeroth singular homology is natural in the coefficients: the
-change of coefficients along `φ` sends the class of `x` with coefficient `r` to the class of `x`
-with coefficient `φ r`. -/
-@[reassoc]
-lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality {A : Type*} [Category A]
-    [HasCoproducts.{w} A] [Abelian A] {R R' : A} (φ : R ⟶ R') (P : TopPair.{w}) (x : P.fst) :
-    (singularHomology₀Section R x ≫ P.singularHomologyπ R 0) ≫
-        P.singularHomologyCoefficientMap φ 0 =
-      φ ≫ singularHomology₀Section R' x ≫ P.singularHomologyπ R' 0 := by
-  have h₁ : P.singularHomologyπ R 0 ≫ P.singularHomologyCoefficientMap φ 0 =
-      HomologicalComplex.homologyMap
-        (((SSet.chainComplexFunctor A).map φ).app (TopCat.toSSet.obj P.fst)) 0 ≫
-        P.singularHomologyπ R' 0 :=
-    (SSetPair.homologyπ_coefficient_naturality _ φ 0).symm
-  have h₂ : singularHomology₀Section R x ≫ HomologicalComplex.homologyMap
-        (((SSet.chainComplexFunctor A).map φ).app (TopCat.toSSet.obj P.fst)) 0 =
-      φ ≫ singularHomology₀Section R' x := by
-    rw [singularHomology₀Section_def, singularHomology₀Section_def]
-    exact SSet.ιHomology₀_coefficient_naturality φ _ _
-  -- The section and the quotient map are typed on objects that agree only up to unfolding, so
-  -- the composites are reassociated by unification rather than by `rw`.
-  refine (Category.assoc _ _ _).trans ?_
-  refine (congrArg (_ ≫ ·) h₁).trans ?_
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₂).trans (Category.assoc _ _ _))
-
-end TopPair
 
 namespace TauCeti
 
@@ -142,20 +115,16 @@ private lemma diskBoundaryPairULiftHom_comp_diskBoundaryPairToComplZero (m : ℕ
     ((TopCat.disk m).uliftFunctorObjHomeo.symm x) ⟨i.down⟩).symm
 
 
-/-- In positive dimension, the inclusion of the disc pair into `(ℝᵐ, ℝᵐ ∖ {0})` is injective on
-`Hₘ`: it sends the generator of the disc pair to the standard local generator. -/
-private lemma injective_singularHomologyMap_diskBoundaryPairToComplZero_succ {k : Type*} [Ring k]
-    (R : ModuleCat.{u} k) (n : ℕ) :
-    Function.Injective
-      (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} (n + 1)) R (n + 1)) := by
-  have h : TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} (n + 1)) R (n + 1) =
-      (singularHomologyDiskBoundaryPairIso R (n + 1)).hom ≫
-        (stdULiftLocalHomologyIso.{u} R n).inv := by
-    rw [←
-      singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero,
-      Iso.hom_inv_id_assoc]
-  rw [h]
-  exact (ModuleCat.mono_iff_injective _).1 inferInstance
+/-- In positive dimension, the inclusion of the disc pair `(Dⁿ⁺¹, ∂Dⁿ⁺¹)` into
+`(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`: it sends the generator of the disc pair to
+the standard local generator. -/
+instance isIso_singularHomologyMap_diskBoundaryPairToComplZero {C : Type*} [Category C]
+    [HasCoproducts.{w} C] [Abelian C] (R : C) (n : ℕ) :
+    IsIso (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{w} (n + 1)) R (n + 1)) := by
+  rw [← Iso.hom_inv_id_assoc (singularHomologyDiskBoundaryPairIso R (n + 1))
+      (TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{w} (n + 1)) R (n + 1)),
+    singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero]
+  infer_instance
 
 private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_succ (n : ℕ) :
     diskFundamentalClass.{max v u} (n + 1) =
@@ -195,7 +164,8 @@ private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_succ (n : �
       diskBoundaryPairULiftHom_comp_diskBoundaryPairToComplZero,
       TopPair.singularHomologyMap_comp_assoc,
       TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom_assoc]
-  apply injective_singularHomologyMap_diskBoundaryPairToComplZero_succ
+  apply (ModuleCat.mono_iff_injective (TopPair.singularHomologyMap
+    (diskBoundaryPairToComplZero.{max v u} (n + 1)) _ (n + 1))).1 inferInstance
   rw [diskFundamentalClass_def, diskFundamentalClass_def]
   refine ((ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom
     (singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero
@@ -233,41 +203,38 @@ private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_zero :
           (ModuleCat.of ℤ (ULift.{v} ℤ)) 0).hom ≫
         TopPair.singularHomologyMap (diskBoundaryPairULiftHom.{v, u} 0) _ 0 ≫
         (diskBoundaryPair.{max v u} 0).singularHomologyCoefficientMap c 0 =
-      c ≫ singularHomology₀Section Z (diskCenter.{max v u} 0) ≫
-        (diskBoundaryPair.{max v u} 0).singularHomologyπ Z 0 := by
+      (singularHomology₀Section _ (diskCenter.{max v u} 0) ≫
+        (diskBoundaryPair.{max v u} 0).singularHomologyπ _ 0) ≫
+        (diskBoundaryPair.{max v u} 0).singularHomologyCoefficientMap c 0 := by
     intro Z c
     -- The section and the quotient maps are typed on objects that agree only up to unfolding, so
     -- the composites are reassociated by unification rather than by `rw`.
     refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
       (TopPair.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom
         (diskBoundaryPair.{v} 0) (ModuleCat.of ℤ (ULift.{v} ℤ)) (diskCenter.{v} 0))).trans ?_)
-    refine (Category.assoc _ _ _).symm.trans ((congrArg
+    exact (Category.assoc _ _ _).symm.trans (congrArg
       (· ≫ (diskBoundaryPair.{max v u} 0).singularHomologyCoefficientMap c 0)
       (TopPair.singularHomology₀Section_singularHomologyMap _
         ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)))
         (diskBoundaryPairULiftHom.{v, u} 0) ((diskBoundaryPair.{v} 0).fst.uliftFunctorObjHomeo.{u}
           (diskCenter.{v} 0)) (diskCenter.{max v u} 0)
-        (ULift.ext (Subtype.ext (PiLp.ext fun i ↦ i.elim0))))).trans ?_)
-    exact TopPair.singularHomology₀Section_singularHomologyπ_coefficient_naturality c _ _
+        (ULift.ext (Subtype.ext (PiLp.ext fun i ↦ i.elim0)))))
   rw [diskFundamentalClass_def, diskFundamentalClass_def,
     singularHomologyDiskBoundaryPairIso_zero_inv,
     singularHomologyDiskBoundaryPairIso_zero_inv]
-  -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, and the change of
-  -- coefficients sends `ULift.up (ULift.up 1)` to `ULift.up 1`, both by definition.
+  -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, by definition.
   refine Eq.trans ?_ (ConcreteCategory.congr_hom (key
     (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
       ULift.moduleEquiv.symm).toLinearMap :
       (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
         ModuleCat.of ℤ (ULift.{max v u} ℤ))) (ULift.up (ULift.up 1))).symm
-  have hc : ∀ (c : (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
-      ModuleCat.of ℤ (ULift.{max v u} ℤ)), c (ULift.up (ULift.up 1)) = ULift.up 1 →
-      (c ≫ singularHomology₀Section (ModuleCat.of ℤ (ULift.{max v u} ℤ)) (diskCenter.{max v u} 0) ≫
-        (diskBoundaryPair.{max v u} 0).singularHomologyπ _ 0) (ULift.up (ULift.up 1)) =
-      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{max v u} ℤ)) (diskCenter.{max v u} 0) ≫
-        (diskBoundaryPair.{max v u} 0).singularHomologyπ _ 0) (ULift.up 1) :=
-    fun c h ↦ (ConcreteCategory.comp_apply c _ _).trans (congrArg _ h)
+  refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm
   -- The change of coefficients sends `ULift.up (ULift.up 1)` to `ULift.up 1` by definition.
-  exact (hc _ rfl).symm
+  exact (TopPair.singularHomology₀Section_singularHomologyπ_coefficient_naturality_apply
+    (ModuleCat.ofHom ((ULift.moduleEquiv.trans ULift.moduleEquiv).trans
+      ULift.moduleEquiv.symm).toLinearMap :
+      (ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ)) ⟶
+        ModuleCat.of ℤ (ULift.{max v u} ℤ)) _ _ (ULift.up (ULift.up 1))).symm
 
 
 /-- **The fixed generator of the disc pair across universes.** For every `m`, the generator
