@@ -67,6 +67,7 @@ variable {R : Type*} [Ring R]
   {f : PreAbstractSimplicialComplex.SimplicialMap
     K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex} {n : ℕ}
 
+variable (R) in
 /-- A simplicial map injective on a cell sends each multiple of that cell to the same multiple of
 its image cell, up to a sign `u` that depends only on the cell: the sign of the permutation that
 sorts the image vertices. -/
@@ -80,18 +81,19 @@ theorem exists_map_single_eq_units_smul_single (c : RealizationCell K n)
   rw [map_single, show f ∘ c.vertexEmbedding = (c.map f hc).vertexEmbedding ∘ π from funext hπ,
     tupleChain_vertexEmbedding_comp, smul_comm, smul_single, smul_eq_mul, mul_one]
 
+variable (R) in
 /-- Under a simplicial map that is injective on vertices, the coefficient of the image of a cell
 `c` in the image of a chain `x` is the coefficient of `c` in `x`, times a sign `u` that depends
 only on `c`. -/
 theorem exists_map_apply_map_eq_units_smul (hf : Function.Injective f) (c : RealizationCell K n) :
     ∃ u : ℤˣ, ∀ x : OrderedSimplicialChain K R n, map R f n x (c.map f hf.injOn) = u • x c := by
-  obtain ⟨u, hu⟩ := exists_map_single_eq_units_smul_single (R := R) c hf.injOn
+  obtain ⟨u, hu⟩ := exists_map_single_eq_units_smul_single R c hf.injOn
   refine ⟨u, fun x ↦ ?_⟩
   induction x using Finsupp.induction_linear with
   | zero => simp
   | add x y hx hy => rw [map_add, add_apply, hx, hy, add_apply, smul_add]
   | single d r =>
-    obtain ⟨v, hv⟩ := exists_map_single_eq_units_smul_single (R := R) d hf.injOn
+    obtain ⟨v, hv⟩ := exists_map_single_eq_units_smul_single R d hf.injOn
     by_cases hdc : d = c
     · subst hdc
       rw [hu, smul_apply, single_eq_same, single_eq_same]
@@ -111,7 +113,7 @@ theorem support_map_of_injective (hf : Function.Injective f) (x : OrderedSimplic
     rw [RealizationCell.val_val_map, val_eq_image_of_mem_support_map_single f hdc]
   · intro hd
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hd
-    obtain ⟨u, hu⟩ := exists_map_apply_map_eq_units_smul (R := R) hf c
+    obtain ⟨u, hu⟩ := exists_map_apply_map_eq_units_smul R hf c
     rw [Finsupp.mem_support_iff, hu, Ne, smul_eq_zero_iff_eq]
     exact Finsupp.mem_support_iff.mp hc
 
@@ -129,7 +131,7 @@ theorem map_surjective
     exact ⟨a + b, map_add _ a b⟩
   | single d r =>
     obtain ⟨c, hc, rfl⟩ := h d
-    obtain ⟨u, hu⟩ := exists_map_single_eq_units_smul_single (R := R) c hc
+    obtain ⟨u, hu⟩ := exists_map_single_eq_units_smul_single R c hc
     exact ⟨u⁻¹ • single c r, by
       rw [Units.smul_def, map_zsmul, hu, ← Units.smul_def, inv_smul_smul]⟩
 

@@ -373,7 +373,7 @@ theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
   have hunit (σ : RealizationCell (addSingletons ι K) (n + 1)) :
       IsUnit (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c
         (addSingletonsCellMap hf (n + 1) σ)) ↔ IsUnit (c σ) := by
-    obtain ⟨u, hu⟩ := OrderedSimplicialChain.exists_map_apply_map_eq_units_smul (R := ℤ) hg σ
+    obtain ⟨u, hu⟩ := OrderedSimplicialChain.exists_map_apply_map_eq_units_smul ℤ hg σ
     rw [← hF, hu, Units.smul_def, smul_eq_mul, Units.isUnit_units_mul]
   rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
     OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply,
