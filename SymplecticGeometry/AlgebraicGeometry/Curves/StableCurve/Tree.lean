@@ -14,6 +14,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -42,7 +43,8 @@ labels, so identities, inverses and composites are Tau Ceti's `AuxiliaryIso.refl
 `AuxiliaryIso.symm` and `AuxiliaryIso.trans`.
 
 A configuration `p : L ↪ OnePoint ℂ` of distinct points gives the tree curve `TreeCurve.ofConfig p`
-with one component and no node, which is stable exactly when `L` has at least three elements.
+with one component and no node, which is stable exactly when `L` has at least three elements;
+then the identity is its only automorphism fixing every mark.
 
 For components `u ≠ w`, `TreeCurve.flagPointToward u w` is the flag point on `u` of the branch
 out of `u` that starts the path in the tree from `u` to `w`, that is, the branch crossed from `u`
@@ -91,6 +93,8 @@ transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossR
   least three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_ofConfig_iff`: the curve of a configuration
   is stable exactly when there are at least three labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.subsingleton_ordered_ofConfig`: the curve of a
+  configuration of at least three points has no automorphism fixing every mark but the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_ne_of_isBetween`: projections onto a
@@ -297,6 +301,14 @@ theorem isStable_ofConfig_iff [Fintype L] : (ofConfig p).IsStable ↔ 3 ≤ Fint
 /-- The curve of a configuration of at least three points is stable. -/
 theorem isStable_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) : (ofConfig p).IsStable :=
   (isStable_ofConfig_iff p).2 h
+
+/-- **The curve of a configuration of at least three points has no automorphism but the
+identity** that fixes every mark. -/
+theorem subsingleton_ordered_ofConfig [Fintype L] (h : 3 ≤ Fintype.card L) :
+    Subsingleton (AuxiliaryAut.ordered 𝓘(ℂ) ∞ (ofConfig p).markingSumEmpty) :=
+  AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
+    (fun _ ↦ Diffeomorph.refl _ _ _) fun v ↦ (specialPoints_markingSumEmpty _ v).symm ▸
+      (isStable_iff_forall_two_lt_encard _).1 (isStable_ofConfig p h) v
 
 /-! ### Projections of the marks onto the components -/
 
