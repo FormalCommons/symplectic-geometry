@@ -24,7 +24,10 @@ composes Tau Ceti's `CochainComplex.truncLEXIsoHomology`, for the complex `K.tru
 isomorphism that `K ⟶ K.truncGE n` induces on cohomology in degree `n`.
 
 For a complex `K` strictly bounded below by `n`, the cycles in degree `n` are `H^n(K)`, and
-`CochainComplex.homologyToX` is the resulting inclusion `H^n(K) ⟶ K.X n`. It is natural in `K`
+`CochainComplex.homologyToX` is the resulting inclusion `H^n(K) ⟶ K.X n`. It is a mono, it
+extends the inclusion of the cycles along `homologyπ`
+(`CochainComplex.homologyπ_comp_homologyToX`), its composite with the differential is zero
+(`CochainComplex.homologyToX_d`), and it is natural in `K`
 (`CochainComplex.homologyMap_comp_homologyToX`), by Tau Ceti's
 `HomologicalComplex.isoHomologyπ_inv_naturality`. Tau Ceti's `CochainComplex.truncLEXIsoHomology`
 identifies the degree `n` term of `K.truncLE n` with `H^n(K)`; followed by the inclusion of the
@@ -67,6 +70,25 @@ lemma homologyToX_def (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n] [K
     K.homologyToX n = (K.isoHomologyπ (n - 1) n (by simp)
       ((K.isZero_of_isStrictlyGE n (n - 1)).eq_of_src _ _)).inv ≫ K.iCycles n :=
   (rfl)
+
+/-- The projection of the cycles onto `H^n(K)`, followed by `CochainComplex.homologyToX`, is the
+inclusion of the cycles into `K.X n`. -/
+@[reassoc (attr := simp)]
+lemma homologyπ_comp_homologyToX (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n]
+    [K.HasHomology n] : K.homologyπ n ≫ K.homologyToX n = K.iCycles n := by
+  simp [homologyToX_def]
+
+/-- The inclusion `CochainComplex.homologyToX` of `H^n(K)` into `K.X n` lands in the cycles: its
+composite with the differential is zero. -/
+@[reassoc (attr := simp)]
+lemma homologyToX_d (K : CochainComplex C ℤ) (n m : ℤ) [K.IsStrictlyGE n] [K.HasHomology n] :
+    K.homologyToX n ≫ K.d n m = 0 := by
+  simp [homologyToX_def]
+
+instance (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n] [K.HasHomology n] :
+    Mono (K.homologyToX n) := by
+  rw [homologyToX_def]
+  infer_instance
 
 /-- The inclusion `CochainComplex.homologyToX` of `H^n` into the degree `n` term is natural. -/
 @[reassoc]
