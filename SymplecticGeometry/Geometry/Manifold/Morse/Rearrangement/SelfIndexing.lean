@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Complex
 public import TauCeti.Geometry.Manifold.Morse.Stable.LevelSlice
+import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Band
 
 /-!
@@ -39,8 +40,6 @@ the band rearrangement applies with `p` moved and the others fixed.
 * `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.exists_apply_eq_manifoldMorseIndex_nonempty_iso`:
   with the isomorphisms of `SymplecticGeometry.Geometry.Manifold.Morse.Rearrangement.Complex`,
   such a function has integral Morse (co)chain complexes isomorphic to those of `f`.
-* `TauCeti.IsAdaptedPseudoGradient.flowsTo_congr`: the trajectory relation depends only on the
-  field.
 
 ## References
 
@@ -60,11 +59,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 namespace IsAdaptedPseudoGradient
 
-/-- The trajectory relation depends only on the field. -/
-theorem flowsTo_congr {g : M → ℝ} (hX : IsAdaptedPseudoGradient f X)
-    (hX' : IsAdaptedPseudoGradient g X) {p q : M} : hX'.FlowsTo p q ↔ hX.FlowsTo p q := by
-  rw [flowsTo_iff, flowsTo_iff, hX.flow_congr hX']
-
 /-- One step of the induction: the critical point `p` not yet at its prescribed value with the
 least value of `f` is moved down to its prescribed value, and the others are kept. -/
 private theorem exists_step (c : M → ℝ) (hf : IsMorse 𝓘(ℝ, E) f) (hX : IsAdaptedPseudoGradient f X)
@@ -79,32 +73,20 @@ private theorem exists_step (c : M → ℝ) (hf : IsMorse 𝓘(ℝ, E) f) (hX : 
       (∀ p ∈ criticalPoints 𝓘(ℝ, E) f, ∃ k, g =ᶠ[𝓝 p] fun x ↦ f x + k) ∧
       g p₀ = c p₀ ∧ ∀ p ∈ criticalPoints 𝓘(ℝ, E) f, p ≠ p₀ → g p = f p := by
   set C := criticalPoints 𝓘(ℝ, E) f
-  have hF : (f '' C).Finite := hf.finite_criticalPoints.image f
   -- No other critical value lies within `ε₁` of `f p₀`, nor within `ε₂` of `c p₀`.
-  have hgap (v : ℝ) : ∃ ε > 0, ∀ q ∈ C, f q ≠ v → ε ≤ |f q - v| := by
-    obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.1
-      (hF.sdiff (s := f '' C) (t := {v}) |>.isClosed.isOpen_compl) v (by simp)
-    refine ⟨ε, hε, fun q hq hqv ↦ not_lt.1 fun h ↦ ?_⟩
-    exact hball (by rwa [Metric.mem_ball, Real.dist_eq]) ⟨mem_image_of_mem f hq, hqv⟩
-  obtain ⟨ε₁, hε₁, h₁⟩ := hgap (f p₀)
-  obtain ⟨ε₂, hε₂, h₂⟩ := hgap (c p₀)
+  obtain ⟨ε₁, hε₁, h₁⟩ := hf.exists_pos_isRegularValue (f p₀)
+  obtain ⟨ε₂, hε₂, h₂⟩ := hf.exists_pos_isRegularValue (c p₀)
+  have hcrit {q : M} (hq : q ∈ C) : ¬ IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f (f q) :=
+    fun h ↦ isRegularValue_iff_notMem_image_criticalPoints.1 h (mem_image_of_mem f hq)
   have hcf : c p₀ < f p₀ := (hinv p₀ hp₀).resolve_left hp₀c p₀ hp₀
   set a := c p₀ - ε₂ / 2
   set b := f p₀ + ε₁ / 2
   have hadef : a = c p₀ - ε₂ / 2 := rfl
   have hbdef : b = f p₀ + ε₁ / 2 := rfl
-  have ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a := by
-    refine isRegularValue_iff_notMem_image_criticalPoints.2 ?_
-    rintro ⟨q, hq, hqa⟩
-    have := h₂ q hq (by rw [hqa]; linarith)
-    rw [hqa, abs_of_neg (by linarith)] at this
-    linarith
-  have hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b := by
-    refine isRegularValue_iff_notMem_image_criticalPoints.2 ?_
-    rintro ⟨q, hq, hqb⟩
-    have := h₁ q hq (by rw [hqb]; linarith)
-    rw [hqb, abs_of_pos (by linarith)] at this
-    linarith
+  have ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a :=
+    h₂ a (by linarith : a < c p₀).ne (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
+  have hb : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f b :=
+    h₁ b (by linarith : f p₀ < b).ne' (abs_sub_lt_iff.2 ⟨by linarith, by linarith⟩)
   set Q : Set M := (C ∩ f ⁻¹' Ioo a b) \ {p₀}
   have hp₀ab : f p₀ ∈ Ioo a b := ⟨by linarith, by linarith⟩
   obtain ⟨g, hg, hgC, hXg, hgf, hgP, hgQ⟩ :=
@@ -117,22 +99,19 @@ private theorem exists_step (c : M → ℝ) (hf : IsMorse 𝓘(ℝ, E) f) (hX : 
       (singleton_subset_iff.2 ⟨hp₀, hp₀ab⟩) sdiff_subset
       (by
         rintro p rfl q ⟨⟨hq, hqab⟩, hqp⟩
-        refine disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 fun hpq ↦ ?_)
-        have hfq : f q < f p := apply_lt_apply_of_reflTransGen (.single (flowsTo_iff.2 hpq)) hqp
-        have hcq : c q < c p := hc p hp₀ q hq hqp (flowsTo_iff.2 hpq)
+        refine hX.not_flowsTo_iff_disjoint.1 fun hpq ↦ ?_
+        have hfq : f q < f p := apply_lt_apply_of_reflTransGen (.single hpq) hqp
+        have hcq : c q < c p := hc p hp₀ q hq hqp hpq
         rcases hinv q hq with hqc | hqc
-        · have := h₂ q hq (by rw [hqc]; exact hcq.ne)
-          rw [hqc, abs_of_neg (by linarith)] at this
-          linarith [hqab.1]
+        · exact hcrit hq (h₂ _ (by rw [hqc]; exact hcq.ne)
+            (abs_sub_lt_iff.2 ⟨by linarith [hqab.1], by linarith [hqab.1]⟩))
         · linarith [hmin q hq (hqc q hq).ne'])
       (by
         rintro p rfl q ⟨⟨hq, hqab⟩, hqp⟩
-        refine disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 fun hqp' ↦ ?_)
-        have hfq : f p < f q :=
-          apply_lt_apply_of_reflTransGen (.single (flowsTo_iff.2 hqp')) (Ne.symm hqp)
-        have := h₁ q hq hfq.ne'
-        rw [abs_of_pos (by linarith)] at this
-        linarith [hqab.2])
+        refine hX.not_flowsTo_iff_disjoint.1 fun hqp' ↦ ?_
+        have hfq : f p < f q := apply_lt_apply_of_reflTransGen (.single hqp') (Ne.symm hqp)
+        exact hcrit hq (h₁ _ hfq.ne'
+          (abs_sub_lt_iff.2 ⟨by linarith [hqab.2], by linarith [hqab.2]⟩)))
       (by rintro p rfl; simpa using ⟨by linarith, by linarith⟩) (fun q hq ↦ by simpa using hq.1.2)
   -- At a critical point other than `p₀`, `g` agrees with `f` near the point.
   have hgf' {p : M} (hp : p ∈ C) (hpp : p ≠ p₀) : g =ᶠ[𝓝 p] fun x ↦ f x + 0 := by
@@ -182,7 +161,7 @@ private theorem exists_of_forall_eq_or_lt (c : M → ℝ) (n : ℕ) :
     ih _ ((ncard_le_ncard hS' hS.sdiff).trans_lt hlt) g hg hXg
       (by
         rw [hgC]
-        exact fun p hp q hq hqp hpq ↦ hc p hp q hq hqp ((flowsTo_congr hX hXg).1 hpq))
+        exact fun p hp q hq hqp hpq ↦ hc p hp q hq hqp ((hX.flowsTo_congr hXg).2 hpq))
       (by
         rw [hgC]
         intro p hp
@@ -230,7 +209,7 @@ theorem exists_isAdaptedPseudoGradient_apply_eq (hf : IsMorse 𝓘(ℝ, E) f)
     (hf.of_forall_eventuallyEq_add_const (hf.contMDiff.add contMDiff_const) hdg₀ hloc₀) hX₀
     (by
       rw [hC₀]
-      exact fun p hp q hq hqp hpq ↦ hc p hp q hq hqp ((flowsTo_congr hX hX₀).1 hpq))
+      exact fun p hp q hq hqp hpq ↦ hc p hp q hq hqp ((hX.flowsTo_congr hX₀).2 hpq))
     (by
       rw [hC₀]
       refine fun p _ ↦ .inr fun q hq ↦ ?_
