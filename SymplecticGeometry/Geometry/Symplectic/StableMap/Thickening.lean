@@ -426,8 +426,8 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
   (α.val.chart.family.mem_fibre_iff).mp (α.val.chart.fibreHomeomorph (x.b α) _).property
 
-/-- The point that a thickened map assigns to `z` in the chart of a datum depends continuously
-on `z`. -/
+/-- The point that a thickened map assigns in the chart of a datum depends continuously on the
+point of the normalization. -/
 theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
     Continuous (x.chartPoint α) := by
   have hφ : Continuous (x.φ α) := by
@@ -665,8 +665,9 @@ theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
 
 /-- **A thickened map is determined by its image in the charts.** If `A` has a datum `α`, two
 thickened maps with the same parameter and the same vectors are isomorphic as soon as the image
-in the charts of the first lies in that of the second. The isomorphism of curves is that of the
-two isomorphisms `φ α` to the fibre of the chart of `α`, which agree on their bases. -/
+in the charts of the first lies in that of the second. The images fix the point `b α` of the
+base, and the isomorphism of curves is `φ α` of the first followed by the inverse of `φ α` of
+the second. -/
 theorem isIsomorphic_of_chartImage_le (α : A) (hp : x.p = y.p) (he : x.e = y.e)
     (h : x.chartImage ≤ y.chartImage) : IsIsomorphic x y := by
   have hw (w : Σ i, x.curve.X i) :
