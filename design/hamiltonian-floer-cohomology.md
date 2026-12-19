@@ -62,7 +62,7 @@ part's design file once it is merged.
   (`TauCeti.not_isAdaptedPseudoGradient_sq_real_neg_mgradient`), so Tau
   Ceti's `IsMorseSmale`, which takes an `IsAdaptedPseudoGradient` proof,
   cannot state the hypothesis of `EZVVT`. The hypothesis is
-  `IsMorseSmaleGradient f` of `Morse/GradientMorseSmale.lean` (Decision
+  `IsMorseSmaleGradient g f` of `Morse/GradientMorseSmale.lean` (Decision
   10), stated with the flow of $-\nabla f$ alone.
 - **The group $\pi$ and the ring $\mathbb Q[[\pi]]$.** $\pi$ is Tau Ceti's
   `TauCeti.sphericalClasses M 1`
@@ -288,7 +288,8 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
 (`TauCeti.isCompleteVectorField_of_compactSpace`) and has the flow
 `TauCeti.globalFlow`.
 
-- `IsMorseSmaleGradient f`: for all critical points `a`, `b` of `f` and
+- `IsMorseSmaleGradient g f`, for a metric `g` given as an argument: `f`
+  is smooth, and for all critical points `a`, `b` of `f` and
   each point `y` of the unstable set of `a` and the stable set of `b` for
   that flow (`Flow.unstableSet`, `Flow.stableSet`), the spans of the
   tangent cones of the two sets at `y` together are the whole tangent
@@ -298,7 +299,7 @@ $-\nabla f$ (`-mgradient 𝓘(ℝ, E) f`) is complete
 - `isMorseSmaleGradient_iff_isMorseSmale`: if the metric is Euclidean in
   a Morse chart at each critical point, so that Tau Ceti's
   `TauCeti.isAdaptedPseudoGradient_neg_mgradient` gives `hX`, then
-  `IsMorseSmaleGradient f ↔ hX.IsMorseSmale`, both flows being
+  `IsMorseSmaleGradient g f ↔ hX.IsMorseSmale`, both flows being
   `TauCeti.globalFlow` of the same field. With Tau Ceti's sufficient
   conditions for `IsMorseSmale` (such as
   `IsMorseSmale.of_manifoldMorseIndex_eq_zero_or_eq_finrank`) this gives
@@ -328,7 +329,7 @@ charts:
   does on a vector space, together with their dimensions and the
   identification of their tangent spaces ([BanyagaHurtubise2004],
   Chapter 4);
-- if `IsMorseSmaleGradient f` holds, the spaces of broken trajectories
+- if `IsMorseSmaleGradient g f` holds, the spaces of broken trajectories
   between two critical points are compact topological manifolds with
   corners, the corner strata being the breakings ([Wehrheim2012]);
 - orientations of the unstable manifolds, and from them orientations of
@@ -469,7 +470,7 @@ simplices of a vertex.
 ### `Geometry/Symplectic/Floer/Cohomology/SmallHamiltonian/`
 
 For a compatible `J`, a Morse function $H_0$ whose negative gradient for
-$g_J$ is Morse–Smale (`IsMorseSmaleGradient H₀` for $g_J$), and
+$g_J$ is Morse–Smale (`IsMorseSmaleGradient g H₀` for $g = g_J$), and
 $H=\varepsilon H_0$:
 
 - `SmallHamiltonian/Generators.lean`: for small $\varepsilon>0$, $H$ is
@@ -514,8 +515,8 @@ $H=\varepsilon H_0$:
   manifolds of `Morse/GradientTrajectories.lean`).
 - `SmallHamiltonian/Existence.lean` (Decision 10): a compatible `J` and a
   Morse function $H_0$ such that $g_J$ is Euclidean in a Morse chart of
-  $H_0$ at each critical point and `IsMorseSmaleGradient H₀` holds for
-  $g_J$. Near each critical point, `J` is the standard structure of a
+  $H_0$ at each critical point and `IsMorseSmaleGradient g H₀` holds for
+  $g = g_J$. Near each critical point, `J` is the standard structure of a
   Darboux chart (`TauCeti.SmoothTwoForm.IsSymplectic.exists_darbouxChart`)
   and $H_0$ a quadratic form with eigenvalues $\pm1$ for its Euclidean
   metric; the Morse–Smale condition is then reached by perturbing `J`
