@@ -219,6 +219,7 @@ the cohomology of the total complex `cechSingularTotal L U`, gives the image of 
 the chain map `cechFlatSectionsToCechSingularTotal L U`. Since that augmentation is a
 quasi-isomorphism (`quasiIso_cechSingularAugmentation`), this determines `cechSingularIso` on the
 image of the Čech cohomology of `U`. -/
+@[reassoc]
 theorem toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation
     (hY : LocallyContractibleSpace Y) (hU : IsOpenCover U) (n : ℕ) :
     (Topology.toCechCohomology (ModuleCat.{u} k) n U hU).app L.flatSectionsSheaf.presheaf ≫

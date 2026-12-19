@@ -30,7 +30,8 @@ in `L`
 by the naturality of the general comparison and that of
 `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`.
 The identification of the cohomology presheaf in degree `0` with the flat sections that it uses is
-`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyZeroIso`, and
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyZeroIso`, from
+`SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.FlatSections`, and
 `TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom` and
 `TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_inv` unfold the
 isomorphism through it.
@@ -57,30 +58,6 @@ open CategoryTheory Limits Opposite TopologicalSpace
 universe u
 
 namespace TauCeti.LocalCoefficientSystem
-
-section HomologyZero
-
-variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
-
-/-- The cohomology presheaf in degree `0` of the presheaf of `ℤ`-indexed cochain complexes
-`V ↦ C^•(V; L|V)` is the presheaf of the sheaf of flat sections of `L`: the identification of the
-cohomology of each extended complex with `H^0(V; L|V)`, followed by
-`restrictCohomologyPresheafZeroIso L`. -/
-def restrictIntCochainComplexPresheafHomologyZeroIso :
-    restrictIntCochainComplexPresheaf L ⋙ HomologicalComplex.homologyFunctor _ _ 0 ≅
-      L.flatSectionsSheaf.presheaf :=
-  restrictIntCochainComplexPresheafHomologyIso L 0 ≪≫ restrictCohomologyPresheafZeroIso L
-
-/-- The isomorphism `restrictIntCochainComplexPresheafHomologyZeroIso L` is the isomorphism
-`restrictIntCochainComplexPresheafHomologyIso L 0` followed by
-`restrictCohomologyPresheafZeroIso L`. -/
-lemma restrictIntCochainComplexPresheafHomologyZeroIso_hom :
-    (restrictIntCochainComplexPresheafHomologyZeroIso L).hom =
-      (restrictIntCochainComplexPresheafHomologyIso L 0).hom ≫
-        (restrictCohomologyPresheafZeroIso L).hom :=
-  (rfl)
-
-end HomologyZero
 
 variable {k : Type u} [CommRing k] {Y : TopCat.{u}} (L : LocalCoefficientSystem.{u, u, u} k Y)
   [ParacompactSpace Y] [NormalSpace Y]
@@ -143,6 +120,8 @@ lemma cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality
         isZero_cechCohomology_restrictIntCochainComplexPresheaf_homology hY L hq m),
     Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
+  rw [restrictIntCochainComplexPresheafHomologyZeroIso_def,
+    restrictIntCochainComplexPresheafHomologyZeroIso_def]
   -- `(α ≪≫ β).hom` is `α.hom ≫ β.hom` by definition; `Iso.trans_hom` does not rewrite here, since
   -- the two isomorphisms meet at `restrictCohomologyPresheaf _ 0` in two universe forms
   exact (restrictIntCochainComplexPresheafHomologyIso_hom_naturality_assoc _ η 0 _).trans
