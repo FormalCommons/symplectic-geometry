@@ -80,7 +80,8 @@ simplex.
 * `Floer.JHSimplex ω n`, its data at the vertices `Floer.JHSimplex.vertexJ`,
   `Floer.JHSimplex.vertexH`, and its pullback `Floer.JHSimplex.pullback f`;
 * `Floer.JHSimplex.variation σ`;
-* `Floer.jh ω`, the simplicial set of families of Floer data.
+* `Floer.jh ω`, the simplicial set of families of Floer data, and the equivalence
+  `Floer.jhObjEquiv ω n` of its `n`-simplices with `Floer.JHSimplex ω n`.
 
 ## References
 
@@ -602,12 +603,18 @@ by `JHSimplex.pullback f`. -/
 
 variable (ω : SmoothTwoForm I M)
 
-theorem jh_obj (n : ℕ) : (jh ω).obj (op (SimplexCategory.mk n)) = JHSimplex ω n :=
-  (rfl)
+/-- The `n`-simplices of `jh ω` are the families `JHSimplex ω n`. The equivalence is the
+identity; `simp` states the action of `jh ω` through it (`jhObjEquiv_map_apply`), at the type
+`JHSimplex ω n`, as Mathlib does for the singular simplicial set with `TopCat.toSSetObjEquiv`. -/
+noncomputable def jhObjEquiv (n : ℕ) : (jh ω).obj (op (SimplexCategory.mk n)) ≃ JHSimplex ω n :=
+  Equiv.refl _
 
+/-- A morphism `f` of `SimplexCategory` acts on the simplices of `jh ω` by
+`JHSimplex.pullback f`. -/
 @[simp]
-theorem jh_map_apply {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
-    (σ : JHSimplex ω n) : (jh ω).map f.op σ = σ.pullback f :=
+theorem jhObjEquiv_map_apply {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (σ : (jh ω).obj (op (SimplexCategory.mk n))) :
+    jhObjEquiv ω m ((jh ω).map f.op σ) = (jhObjEquiv ω n σ).pullback f :=
   (rfl)
 
 end jh
