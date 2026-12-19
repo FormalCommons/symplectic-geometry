@@ -7,8 +7,11 @@ module
 
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Collapse
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Combinatorics.Graph.Serre.Collapse
 
 /-!
 # The Serre graph of a curve with a bridge contracted
@@ -26,6 +29,17 @@ since the collapse of a tree is a tree (Tau Ceti's `TauCeti.SerreGraph.IsTree.co
 contracting a bridge of a curve whose Serre graph is a tree leaves a curve whose Serre graph is a
 tree (`TauCeti.NodalGluing.isTree_serreGraph_contractBridge`).
 
+In a forest, collapsing edges does not change which of the other darts are crossed between two
+vertices (`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`). So when the Serre graph of `d` is a
+tree, the paths between the remaining components of the contracted curve cross the branches of
+the old nodes that the paths of `d` cross
+(`TauCeti.NodalGluing.crosses_serreGraph_contractBridge_some_iff`), and they cross the branch of
+the new node at the attaching point `k` exactly when the path of `d` crosses the branch from the
+component of that attaching point into the bridge
+(`TauCeti.NodalGluing.crosses_serreGraph_contractBridge_none_iff`): a path through the bridge
+enters it along one of its nodes and leaves it along the other. This is the counterpart for a
+bridge of `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`.
+
 ## Main definitions
 
 * `TauCeti.NodalGluing.serreGraphContractBridgeIso`: the collapse of the Serre graph along the
@@ -35,6 +49,12 @@ tree (`TauCeti.NodalGluing.isTree_serreGraph_contractBridge`).
 
 * `TauCeti.NodalGluing.isTree_serreGraph_contractBridge`: contracting a bridge of a tree of
   components leaves a tree.
+* `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_iff`: in a tree, a branch of the contracted
+  curve is crossed between two remaining components exactly when the branch of `d` that the
+  isomorphism sends to it is.
+* `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_some_iff`,
+  `TauCeti.NodalGluing.crosses_serreGraph_contractBridge_none_iff`: the same for the branches of the
+  old nodes and of the new node, in terms of the branches of `d`.
 
 ## References
 
@@ -291,6 +311,57 @@ is a bridge, the Serre graph of `d.contractBridge hbridge hp` is a tree. -/
 theorem isTree_serreGraph_contractBridge (hT : (serreGraph d).IsTree) :
     (serreGraph (d.contractBridge hbridge hp)).IsTree :=
   (serreGraphContractBridgeIso d hbridge hp).isTree_iff.1 (hT.collapse _ _)
+
+variable {hbridge hp}
+
+/-- **Contracting a bridge of a tree keeps the crossings.** If the Serre graph of `d` is a tree, a
+branch `x` of the curve with the bridge `v` contracted is crossed from `a` to `b` exactly when the
+branch of `d` that `serreGraphContractBridgeIso` sends to `x` is crossed from `a` to `b`. -/
+theorem crosses_serreGraph_contractBridge_iff (hT : (serreGraph d).IsTree) {a b : {i // i ≠ v}}
+    {x : (serreGraph (d.contractBridge hbridge hp)).E} :
+    (serreGraph (d.contractBridge hbridge hp)).Crosses a b x ↔
+      (serreGraph d).Crosses a.val b.val
+        ((serreGraphContractBridgeIso d hbridge hp).equivE.symm x).val := by
+  have h := (serreGraphContractBridgeIso d hbridge hp).crosses_equivV_iff
+    (a := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1) a.val)
+    (b := (serreGraph d).collapseVertex _ (rev_mem_setOf_fst_eq d (p 0).1) b.val)
+    (e := (serreGraphContractBridgeIso d hbridge hp).equivE.symm x)
+  rw [serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp a.property,
+    serreGraphContractBridgeIso_equivV_collapseVertex_of_ne hbridge hp b.property,
+    Equiv.apply_symm_apply] at h
+  exact h.trans hT.isAcyclic.crosses_collapse_iff
+
+/-- **Contracting a bridge of a tree keeps the crossings of the old branches.** If the Serre graph
+of `d` is a tree, a branch `(some f, c)` of a node of the contracted curve that was a node of `d`
+is crossed from `a` to `b` exactly when the branch `(f, c)` of `d` is. -/
+theorem crosses_serreGraph_contractBridge_some_iff (hT : (serreGraph d).IsTree)
+    {a b : {i // i ≠ v}} {f : {f : Flag // d.fst f ≠ v ∧ d.snd f ≠ v}} {c : Bool} :
+    (serreGraph (d.contractBridge hbridge hp)).Crosses a b (some f, c) ↔
+      (serreGraph d).Crosses a.val b.val (f.val, c) := by
+  refine (crosses_serreGraph_contractBridge_iff hT).trans ?_
+  rw [coe_serreGraphContractBridgeIso_equivE_symm_some]
+
+/-- **Contracting a bridge of a tree keeps the crossings through the bridge.** If the Serre graph
+of `d` is a tree, the branch of the new node whose flag point is the attaching point `k` is crossed
+from `a` to `b` exactly when the branch `((p k).1, !(p k).2)` of `d`, from the component of the
+attaching point `k` into the bridge, is. -/
+theorem crosses_serreGraph_contractBridge_none_iff (hT : (serreGraph d).IsTree)
+    {a b : {i // i ≠ v}} {c : Bool} (k : Fin 2)
+    (hc : flagPoint (d.contractBridge hbridge hp) (none, c) = bridgeAttachPoint d hbridge hp k) :
+    (serreGraph (d.contractBridge hbridge hp)).Crosses a b (none, c) ↔
+      (serreGraph d).Crosses a.val b.val ((p k).1, !(p k).2) := by
+  refine (crosses_serreGraph_contractBridge_iff hT).trans ?_
+  rw [coe_serreGraphContractBridgeIso_equivE_symm_none]
+  cases c
+  · rw [flagPoint_false, fstPoint_selfClutch_none, point_bridgeAttachMarking_inr] at hc
+    obtain rfl := bridgeAttachPoint_injective hbridge hp hc
+    -- A path through the bridge enters it along one node and leaves it along the other.
+    rw [Bool.false_xor, Prod.mk.eta, ← serreGraph_rev]
+    exact hT.isAcyclic.crosses_iff_crosses_rev_of_forall_src_eq
+      (fun q ↦ (serreGraph_src q).symm ▸ hbridge q) a.property b.property
+  · rw [flagPoint_true, sndPoint_selfClutch_none, point_bridgeAttachMarking_inr] at hc
+    obtain rfl := bridgeAttachPoint_injective hbridge hp hc
+    rw [Bool.true_xor]
 
 end TauCeti.NodalGluing
 

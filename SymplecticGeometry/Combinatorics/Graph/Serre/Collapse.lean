@@ -1,0 +1,127 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Combinatorics.Graph.Serre.Between
+public import TauCeti.Combinatorics.Graph.Serre.Collapse
+
+/-!
+# Crossings in a collapse of a Serre graph
+
+Let `S` be a reversal-closed set of darts of a Serre graph `Γ`. A path of `Γ` gives a path of the
+collapse `Γ.collapse S hS` between the images of its ends, by dropping its darts in `S`; and a path
+of the collapse lifts to a path of `Γ` between any two vertices over its ends, by inserting paths of
+darts in `S` between its darts.
+
+In a forest, the reduced path between two vertices passes through the darts of every path between
+them (Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.darts_sublist`), and the collapse is again a forest
+(Tau Ceti's `TauCeti.SerreGraph.IsAcyclic.collapse`). Comparing reduced paths through these two
+constructions shows that collapsing darts of a forest does not change which of the other darts are
+crossed between two vertices (`TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`).
+
+## Main results
+
+* `TauCeti.SerreGraph.exists_collapse_path_forall_mem_darts`: a path of `Γ` gives a path of the
+  collapse through some of its darts.
+* `TauCeti.SerreGraph.exists_path_forall_mem_darts_of_collapse`: a path of the collapse lifts to a
+  path of `Γ` whose darts are collapsed or darts of the given path.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_collapse_iff`: in a forest, a dart that is not collapsed is
+  crossed between the images of two vertices in the collapse exactly when it is crossed between
+  the two vertices.
+
+## References
+
+* J.-P. Serre, *Trees*, Chapter I, §2.
+* V. Guirardel and G. Levitt, *JSJ decompositions of groups*, Astérisque 395 (2017), §1.4.1, for
+  collapse maps.
+-/
+
+public section
+
+namespace TauCeti.SerreGraph
+
+variable {Γ : SerreGraph} {S : Set Γ.E} (hS : ∀ e ∈ S, Γ.rev e ∈ S)
+
+/-- A path of `Γ` gives a path of the collapse between the images of its ends, all of whose darts
+are darts of the given path. -/
+theorem exists_collapse_path_forall_mem_darts {a b : Γ.V} (p : Γ.Path a b) :
+    ∃ P : (Γ.collapse S hS).Path (Γ.collapseVertex S hS a) (Γ.collapseVertex S hS b),
+      ∀ e ∈ Path.darts _ P, e.val ∈ Path.darts Γ p := by
+  induction p with
+  | nil => exact ⟨.nil, by simp⟩
+  | @cons b c p e ih =>
+    obtain ⟨P, hP⟩ := ih
+    obtain ⟨e, rfl, rfl⟩ := e
+    by_cases he : e ∈ S
+    · exact ⟨P.cast rfl (collapseVertex_src_eq_tgt hS he), fun f hf ↦ by
+        rw [Path.darts_cast] at hf
+        simpa using .inl (hP f hf)⟩
+    · refine ⟨P.cons ⟨⟨e, he⟩, collapse_src .., collapse_tgt ..⟩, fun f hf ↦ ?_⟩
+      rw [Path.darts_cons, List.mem_append, List.mem_singleton] at hf
+      rcases hf with hf | rfl
+      · simpa using .inl (hP f hf)
+      · simp
+
+/-- A path of the collapse lifts to a path of `Γ` between any two vertices over its ends, each of
+whose darts is collapsed or is a dart of the given path. -/
+theorem exists_path_forall_mem_darts_of_collapse {a b : Γ.V}
+    (P : (Γ.collapse S hS).Path (Γ.collapseVertex S hS a) (Γ.collapseVertex S hS b)) :
+    ∃ p : Γ.Path a b, ∀ e ∈ Path.darts Γ p, e ∈ S ∨ ∃ f ∈ Path.darts _ P, f.val = e := by
+  suffices h : ∀ {y} (P : (Γ.collapse S hS).Path (Γ.collapseVertex S hS a) y) (b : Γ.V),
+      Γ.collapseVertex S hS b = y →
+        ∃ p : Γ.Path a b, ∀ e ∈ Path.darts Γ p, e ∈ S ∨ ∃ f ∈ Path.darts _ P, f.val = e from
+    h P b rfl
+  intro y P
+  induction P with
+  | nil =>
+    intro b hb
+    obtain ⟨p, hp⟩ := (collapseVertex_eq_iff hS).1 hb.symm
+    exact ⟨p, fun e he ↦ .inl (hp e he)⟩
+  | @cons y' y P g ih =>
+    intro b hb
+    obtain ⟨g, hg₁, hg₂⟩ := g
+    rw [collapse_src] at hg₁
+    rw [collapse_tgt] at hg₂
+    obtain ⟨p, hp⟩ := ih (Γ.src g.val) hg₁
+    obtain ⟨q, hq⟩ := (collapseVertex_eq_iff hS).1 (hg₂.trans hb.symm)
+    refine ⟨(p.cons (Γ.dart g.val)).comp q, fun e he ↦ ?_⟩
+    simp only [Path.darts_comp, Path.darts_cons, dart_val, List.mem_append,
+      List.mem_singleton] at he
+    rcases he with (he | rfl) | he
+    · exact (hp e he).imp_right fun ⟨f, hf, hfe⟩ ↦ ⟨f, by simp [hf], hfe⟩
+    · exact .inr ⟨g, by simp, rfl⟩
+    · exact .inl (hq e he)
+
+variable {hS} in
+/-- **Collapsing darts of a forest keeps the crossings of the other darts.** In an acyclic graph, a
+dart that is not collapsed is crossed from the image of `a` to the image of `b` in the collapse
+exactly when it is crossed from `a` to `b`. -/
+theorem IsAcyclic.crosses_collapse_iff (h : Γ.IsAcyclic) {a b : Γ.V}
+    {e : (Γ.collapse S hS).E} :
+    (Γ.collapse S hS).Crosses (Γ.collapseVertex S hS a) (Γ.collapseVertex S hS b) e ↔
+      Γ.Crosses a b e.val := by
+  have hC := h.collapse S hS
+  constructor
+  · intro he
+    obtain ⟨P⟩ := he.isBetween_src.nonempty_path
+    obtain ⟨p, -⟩ := exists_path_forall_mem_darts_of_collapse hS P
+    obtain ⟨Q, hQ⟩ := exists_collapse_path_forall_mem_darts hS (Path.reduce Γ p)
+    rw [h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)]
+    exact hQ e ((hC.darts_sublist (Path.isReduced_reduce _ P) Q).subset
+      ((hC.crosses_iff_mem_darts (Path.isReduced_reduce _ P)).1 he))
+  · intro he
+    obtain ⟨p⟩ := he.isBetween_src.nonempty_path
+    obtain ⟨P, -⟩ := exists_collapse_path_forall_mem_darts hS p
+    obtain ⟨q, hq⟩ := exists_path_forall_mem_darts_of_collapse hS (Path.reduce _ P)
+    rw [hC.crosses_iff_mem_darts (Path.isReduced_reduce _ P)]
+    rcases hq e.val ((h.darts_sublist (Path.isReduced_reduce Γ p) q).subset
+        ((h.crosses_iff_mem_darts (Path.isReduced_reduce Γ p)).1 he)) with h' | ⟨f, hf, hfe⟩
+    · exact absurd h' e.property
+    · rwa [← Subtype.ext hfe]
+
+end TauCeti.SerreGraph
+
+end

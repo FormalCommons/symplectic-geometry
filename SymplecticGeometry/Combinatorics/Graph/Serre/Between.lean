@@ -35,7 +35,9 @@ else lies between them. So a bijection `f` between the vertices of two acyclic g
 preserves betweenness sends the ends of each dart to the ends of a dart, which is unique since an
 acyclic graph has no parallel darts; this gives an isomorphism with `f` as its map of vertices.
 In an acyclic graph, a vertex `x` lies between `a` and `b` exactly when the dart out of `x` that
-starts the path to `a` does not start the path to `b`.
+starts the path to `a` does not start the path to `b`. A reduced path through a vertex with only
+two darts out of it enters along one of their edges and leaves along the other, so between two
+other vertices the dart `f` out of it is crossed exactly when the reverse of the other dart `e` is.
 
 ## Main results
 
@@ -58,6 +60,9 @@ starts the path to `a` does not start the path to `b`.
   nothing else between them.
 * `TauCeti.SerreGraph.IsAcyclic.isBetween_iff_not_crosses`: in an acyclic graph, `x` lies between
   `a` and `b` exactly when the dart out of `x` towards `a` is not crossed from `x` to `b`.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_iff_crosses_rev_of_forall_src_eq`: in an acyclic
+  graph, if `e` and `f` are the only darts out of `v`, then between two vertices other than `v`
+  the dart `f` is crossed exactly when the reverse of `e` is.
 * `TauCeti.SerreGraph.Iso.ofIsBetween`: the isomorphism of acyclic graphs given by a bijection of
   vertices that preserves betweenness.
 
@@ -149,6 +154,40 @@ theorem IsAcyclic.isBetween_iff_not_crosses (h : Γ.IsAcyclic) {e : Γ.E} (hs : 
     exact (hx.crosses_of_crosses_right heb).not_crosses_rev
       (hx.crosses_of_crosses_left (crosses_rev.2 he))
   · exact hs ▸ ((h.crosses_or_crosses he hb).resolve_left heb).isBetween_src.symm
+
+/-- In an acyclic graph, if the darts out of `v` are `e` and `f`, a path from a vertex other than
+`v` that leaves `v` along `f` has entered it along the reverse of `e`. -/
+private theorem IsAcyclic.crosses_rev_of_crosses_of_forall_src_eq (h : Γ.IsAcyclic)
+    {v : Γ.V} {e f : Γ.E} (hv : ∀ g, Γ.src g = v ↔ g = e ∨ g = f) (ha : a ≠ v)
+    (hf : Γ.Crosses a b f) : Γ.Crosses a b (Γ.rev e) := by
+  obtain ⟨p⟩ := hf.isBetween_src.nonempty_path
+  have hp := Path.isReduced_reduce Γ p
+  rw [h.crosses_iff_mem_darts hp] at hf ⊢
+  obtain ⟨q, r, hqr⟩ := Path.exists_eq_cons_comp_of_mem_darts Γ _ hf
+  have hred := (hqr ▸ hp).of_comp_left
+  rw [← Quiver.Path.comp_toPath_eq_cons, Path.isReduced_comp_iff] at hred
+  -- The path to `v` is not empty, and its last dart `g` ends at `v`.
+  have hq : Path.darts Γ q ≠ [] := Path.darts_ne_nil Γ (Nat.pos_of_ne_zero fun h0 ↦
+    ha ((Quiver.Path.eq_of_length_zero q h0).trans ((hv f).2 (.inr rfl))))
+  obtain ⟨g, hg⟩ := Option.ne_none_iff_exists'.1 (mt List.getLast?_eq_none_iff.1 hq)
+  have hgv : Γ.src (Γ.rev g) = v := by
+    rw [src_rev, Path.tgt_eq_of_mem_getLast?_darts Γ q hg, (hv f).2 (.inr rfl)]
+  rcases (hv _).1 hgv with hge | hgf
+  · rw [hqr, Path.darts_comp, Path.darts_cons, ← hge, rev_rev]
+    exact List.mem_append_left _ (List.mem_append_left _ (List.mem_of_mem_getLast? hg))
+  · exact absurd hgf.symm (hred.2.2 g hg f (by simp))
+
+/-- **Crossings through a vertex of degree two.** In an acyclic graph, if the darts out of `v` are
+`e` and `f`, then for vertices `a` and `b` other than `v`, the dart `f` is crossed from `a` to `b`
+exactly when the reverse of `e` is: a path through `v` enters it along one of its edges and leaves
+it along the other. -/
+theorem IsAcyclic.crosses_iff_crosses_rev_of_forall_src_eq (h : Γ.IsAcyclic) {v : Γ.V}
+    {e f : Γ.E} (hv : ∀ g, Γ.src g = v ↔ g = e ∨ g = f) (ha : a ≠ v) (hb : b ≠ v) :
+    Γ.Crosses a b f ↔ Γ.Crosses a b (Γ.rev e) := by
+  refine ⟨h.crosses_rev_of_crosses_of_forall_src_eq hv ha, fun he ↦ ?_⟩
+  rw [← crosses_rev, rev_rev] at he
+  rw [← crosses_rev]
+  exact h.crosses_rev_of_crosses_of_forall_src_eq (fun g ↦ (hv g).trans or_comm) hb he
 
 section OfIsBetween
 
