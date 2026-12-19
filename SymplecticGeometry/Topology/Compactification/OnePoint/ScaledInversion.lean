@@ -119,20 +119,14 @@ theorem tendsto_scaledInversion_smul {α : Type*} {l : Filter α} {t : α → �
     OnePoint.ne_infty_iff_exists.1 ((inversion_smul_eq_infty_iff b).not.2 hb)
   have hw : Tendsto (fun x ↦ inversion (K := 𝕜) • z x) l (𝓝 (c : OnePoint 𝕜)) :=
     hc ▸ ((continuous_const_smul _).tendsto b).comp hz
-  -- Eventually `w x` is an affine point `w' x`, and `w'` tends to `c`.
-  set w' : α → 𝕜 := fun x ↦ (inversion (K := 𝕜) • z x).elim 0 id
-  have hw' : (fun x ↦ ((w' x : 𝕜) : OnePoint 𝕜)) =ᶠ[l] fun x ↦ inversion (K := 𝕜) • z x := by
-    filter_upwards [hw (isOpen_range_coe.mem_nhds ⟨c, rfl⟩)] with x ⟨y, hy⟩
-    simp only at hy
-    simp only [w', ← hy, OnePoint.elim_some, id]
-  have hc' : Tendsto w' l (𝓝 c) :=
-    isOpenEmbedding_coe.isInducing.tendsto_nhds_iff.2 (hw.congr' hw'.symm)
-  have h : Tendsto (fun x ↦ (t x : 𝕜) * w' x) l (𝓝 0) := by
-    simpa using (tendsto_comap.comp ht).mul hc'
+  -- Tau Ceti's affine chart reads `w` near `c`; then `t / z = t * w`.
+  have h : Tendsto (fun x ↦ (t x : 𝕜) * affineChart (inversion (K := 𝕜) • z x)) l (𝓝 0) := by
+    simpa using (tendsto_comap.comp ht).mul
+      ((affineChart.continuousAt (by simp)).tendsto.comp hw)
   refine ((continuous_coe.tendsto 0).comp h).congr' ?_
-  filter_upwards [hw'] with x hx
-  rw [Function.comp_apply, ← scaledInversion_smul_inversion_smul_coe, hx, smul_smul inversion,
-    inversion_mul_self, one_smul]
+  filter_upwards [hw.eventually_ne (coe_ne_infty c)] with x hx
+  rw [Function.comp_apply, ← scaledInversion_smul_inversion_smul_coe,
+    coe_affineChart_of_ne_infty hx, smul_smul inversion, inversion_mul_self, one_smul]
 
 end Normed
 
