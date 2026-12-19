@@ -152,6 +152,14 @@ theorem isZero_stratifiedChainsColumn_of_lt (h : TauCeti.IsCellLike σ dim) {i :
   have := t.property
   omega
 
+/-- The differential of the double complex into its column `i` vanishes when
+`i ≥ d - dim (σ p)`, since its source, the column `i + 1`, is zero
+(`SymplecticGeometry.isZero_stratifiedChainsColumn_of_lt`). -/
+theorem stratifiedChainsDoubleComplex_d_eq_zero (h : TauCeti.IsCellLike σ dim) {i : ℕ}
+    (hi : d - dim (σ p) ≤ i) : (stratifiedChainsDoubleComplex p L d h).d (i + 1) i = 0 :=
+  ((isZero_stratifiedChainsColumn_of_lt p L d h (by omega)).of_iso
+    (stratifiedChainsDoubleComplexXIso p L d h (i + 1))).eq_of_src _ _
+
 /-- The column of index `d - dim (σ p)` of the double complex is the chains of the stratum of `p`:
 the chains of the other strata of that dimension vanish. The isomorphism is the projection onto
 the summand of `σ p` (`SymplecticGeometry.stratifiedChainsColumnIsoStratumChains_hom`), with the
@@ -212,8 +220,7 @@ def stratifiedChainsHomologyIso (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
     HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero _ i
       (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
         (stratifiedChainsDoubleComplexXIso p L d h k).symm)
-      (((isZero_stratifiedChainsColumn_of_lt p L d h (by omega)).of_iso
-        (stratifiedChainsDoubleComplexXIso p L d h (i + 1))).eq_of_src _ _) j
+      (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j
 
 /-- The inverse of `stratifiedChainsHomologyIso` is the inverse of the assembly isomorphism
 `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` of the double complex at its column
@@ -225,8 +232,7 @@ theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : �
       (HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero _ i
           (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
             (stratifiedChainsDoubleComplexXIso p L d h k).symm)
-          (((isZero_stratifiedChainsColumn_of_lt p L d h (by omega)).of_iso
-            (stratifiedChainsDoubleComplexXIso p L d h (i + 1))).eq_of_src _ _) j).inv ≫
+          (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j).inv ≫
         HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
