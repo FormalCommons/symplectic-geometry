@@ -248,7 +248,7 @@ theorem injective_mfderiv (hs : 𝓕.IsSlice s) (u : U) :
     Injective (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (finrank ℝ E - k))) I s u) := by
   have hk := 𝓕.rank_le_finrank (s u)
   rw [← ContinuousLinearMap.coe_coe]
-  refine LinearMap.injective_of_isCompl_range (hs.isCompl_range_mfderiv u) ?_
+  refine LinearMap.injective_of_codisjoint_range (hs.isCompl_range_mfderiv u).codisjoint ?_
   rw [𝓕.finrank_distribution]
   -- The tangent spaces are the model spaces, by the definition of `TangentSpace`.
   change finrank ℝ (EuclideanSpace ℝ (Fin (finrank ℝ E - k))) + k = finrank ℝ E
