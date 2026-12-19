@@ -3481,9 +3481,9 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** `EZVVT` *The circle action for small Hamiltonian functions —
-  statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) quotes
-  the manifold structure of the spaces of broken gradient lines from
-  [Wehrheim2012], Theorem 2.3, as its sources (`1STCE@2`) say.
+  statement*, statement `EZVVT@2`, whose proof (`RES86@1`, Step 3) relies on
+  [Wehrheim2012], Theorem 2.3, for the corners of the fixed point set, as
+  its sources (`1STCE@2`) say.
 - **Difference:** for a Morse–Smale pair on a compact manifold
   $X$, [Wehrheim2012], Theorem 2.3, makes each space of generalized
   trajectories, with ends at critical points or on all of $X$
