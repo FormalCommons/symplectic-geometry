@@ -164,8 +164,8 @@ theorem normalDegree_eq_of_le {V : Opens (sphere (0 : EuclideanSpace ℝ (Fin (m
   rwa [HomologicalOrientation.comap_comap_of_comp_eq _ _ hι V.isOpenEmbedding' rfl] at key
 
 /-- **The normal degree as a sum of local indices.** If the normal map is continuous on `W` and
-has finitely many zeros there, the normal degree on `W` is the sum of the local indices of its
-restriction to `W` at these zeros, for the orientation of the sphere restricted to `W`. -/
+has finitely many zeros there, the normal degree on `W` is the total, over these zeros, of the
+local indices of the map restricted to `W`, for the orientation of the sphere restricted to `W`. -/
 theorem normalDegree_eq_sum_localIndex (h : ContinuousOn (hX.normalMap φ φq hk ε d) W)
     (hfin : ((W : Set _).domRestrict (hX.normalMap φ φq hk ε d) ⁻¹' {0}).Finite) :
     hX.normalDegree φ φq hk ε d o' W =
