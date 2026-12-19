@@ -8,6 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
+import Mathlib.Topology.LocallyConstant.Basic
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Neighborhood
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import TauCeti.Topology.Stratification.Dimension
 
@@ -41,12 +43,27 @@ image is a neighbourhood of `x`, so that every point of that image comes with th
 is the one of its proof, and the chart of `M` is read from a chart of the subspace `univ` as in
 `TauCeti.IsManifoldBoundaryPair.exists_isCollar_of_mem_nhds`.
 
+The isomorphism does not change when `L` is replaced by a smaller compact set with the same
+properties (`TauCeti.localHomologyChartIso_eq_of_subset`). With coefficients in a module, it is
+also compatible with classes along a preconnected set `S ⊆ φ.symm '' L` about each of whose
+points `L` is star-convex: restricting such a class to `x` and applying the isomorphism gives its
+restriction to `y`, in every degree
+(`TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected`). The class
+comes from a neighbourhood of `S` (`TauCeti.exists_mem_nhdsSet_localHomologyRestriction_eq`), so
+near each point of `S` its restrictions to points are read off from one class along a small
+ball of the chart, as in Hatcher's proof of Lemma 3.27; carried back to `x` by the isomorphism,
+they form a locally constant function on `S`. The open-and-closed argument is that of
+`TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected`, for a class along an open set of a
+`ChartedSpace`, adapted to a class along any subset of a chart of a Hausdorff space.
+
 ## Main definitions and results
 
 * `TauCeti.localHomologyChartIso`: the isomorphism `Hₖ(M, M ∖ {x}) ≅ Hₖ(M, M ∖ {y})` through a
   compact set of a chart, star-convex about both points.
 * `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom`: its characterization.
 * `TauCeti.localHomologyChartIso_hom_coefficient_naturality`: its naturality in the coefficients.
+* `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected`: its
+  compatibility with restriction along a preconnected set in the chart.
 * `TauCeti.IsManifoldBoundaryPair.exists_closedBall_mem_nhds_of_notMem`: such data near an
   interior point of a manifold with boundary.
 
@@ -54,7 +71,8 @@ is the one of its proof, and the chart of `M` is read from a chart of the subspa
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: the comparison of
-  the local homology groups `Hₙ(M | x)` through `Hₙ(M | B)` for a ball `B` in a chart.
+  the local homology groups `Hₙ(M | x)` through `Hₙ(M | B)` for a ball `B` in a chart, and the
+  proof of Lemma 3.27, for the local constancy of the restrictions of a class to points.
 -/
 
 public section
@@ -215,6 +233,22 @@ theorem localHomologyChartIso_inv_coefficient_naturality {R R' : A} (ψ : R ⟶ 
   rw [← Iso.symm_hom, localHomologyChartIso_symm, ← Iso.symm_hom, localHomologyChartIso_symm]
   exact localHomologyChartIso_hom_coefficient_naturality φ hLc hLφ hy hyL hLy hx hxL hLx ψ k
 
+/-- **`TauCeti.localHomologyChartIso` does not depend on the compact set.** For a compact set
+`L' ⊆ L` that contains `φ x` and `φ y` and is star-convex about both, the isomorphism through `L'`
+is the isomorphism through `L`. -/
+theorem localHomologyChartIso_eq_of_subset {L' : Set E} (hL'c : IsCompact L') (hL'L : L' ⊆ L)
+    (hxL' : φ x ∈ L') (hL'x : StarConvex ℝ (φ x) L') (hyL' : φ y ∈ L')
+    (hL'y : StarConvex ℝ (φ y) L') (k : ℕ) :
+    localHomologyChartIso R φ hL'c (hL'L.trans hLφ) hx hxL' hL'x hy hyL' hL'y k =
+      localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k := by
+  have hxS : ({x} : Set M) ⊆ φ.symm '' L' := singleton_subset_iff.2 ⟨φ x, hxL', φ.left_inv hx⟩
+  have hyS : ({y} : Set M) ⊆ φ.symm '' L' := singleton_subset_iff.2 ⟨φ y, hyL', φ.left_inv hy⟩
+  have hS : φ.symm '' L' ⊆ φ.symm '' L := image_mono hL'L
+  refine Iso.ext (localHomologyChartIso_hom_eq_of_comp R φ hLc hLφ hx hxL hLx hy hyL hLy _
+    (hxS.trans hS) (hyS.trans hS) ?_).symm
+  rw [← localHomologyRestriction_comp R hxS hS, Category.assoc,
+    localHomologyRestriction_comp_localHomologyChartIso_hom, localHomologyRestriction_comp]
+
 /-- **`TauCeti.localHomologyChartIso` is the transport along a path in the chart.** On a
 Hausdorff space with a `ChartedSpace` structure modelled on a finite-dimensional space, if `L` is
 convex and `γ` is a path from `x` to `y` inside `φ.symm '' L`, the forward map of
@@ -230,6 +264,93 @@ theorem localHomologyChartIso_hom_eq_localHomologyTransport [FiniteDimensional �
     (localHomologyRestriction_comp_localHomologyTransport R φ hL hLc hLφ γ hγ k)
 
 end Chart
+
+section Preconnected
+
+variable {Λ : Type w} [Ring Λ] (N : ModuleCat.{w} Λ) {M : Type w} [TopologicalSpace M]
+  [T2Space M] {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  {φ : OpenPartialHomeomorph M E} {L : Set E} (hLc : IsCompact L) (hLφ : L ⊆ φ.target)
+  {S : Set M} (hSφ : S ⊆ φ.source ∩ φ ⁻¹' L) (hLS : ∀ z ∈ S, StarConvex ℝ (φ z) L)
+
+include hSφ in
+/-- **The local step.** Near a point `z` of `S`, the restriction of a class along `S` to a point
+`w` of `S` is the image of its restriction to `z` under `TauCeti.localHomologyChartIso`: lift the
+class to a neighbourhood of `S` and compare both restrictions through a small ball of the chart
+about `φ z`, cut down to `L`. -/
+private lemma eventually_localHomologyRestriction_eq_localHomologyChartIso {k : ℕ}
+    (α : (localHomology N S k : ModuleCat.{w} Λ)) {z : M} (hz : z ∈ S) :
+    ∀ᶠ w in 𝓝 z, ∀ hw : w ∈ S,
+      localHomologyRestriction N (singleton_subset_iff.2 hw) k α =
+        (localHomologyChartIso N φ hLc hLφ (hSφ hz).1 (hSφ hz).2 (hLS z hz) (hSφ hw).1
+          (hSφ hw).2 (hLS w hw) k).hom
+          (localHomologyRestriction N (singleton_subset_iff.2 hz) k α) := by
+  obtain ⟨hzφ, hzL⟩ := hSφ hz
+  obtain ⟨U, hU, α', rfl⟩ := exists_mem_nhdsSet_localHomologyRestriction_eq N k α
+  obtain ⟨r, hr, hrφ, hrU, hrn⟩ :=
+    φ.exists_symm_image_closedBall_subset hzφ (mem_nhdsSet_iff_forall.1 hU z hz)
+  filter_upwards [hrn] with w hwD hw
+  obtain ⟨hwφ, hwL⟩ := hSφ hw
+  -- The chart ball `closedBall (φ z) r`, cut down to `L`, is compact and star-convex about both
+  -- `φ z` and `φ w`.
+  have hzD : φ z ∈ closedBall (φ z) r := mem_closedBall_self hr.le
+  have hwD' : φ w ∈ closedBall (φ z) r := by
+    obtain ⟨v, hv, rfl⟩ := hwD
+    rwa [φ.right_inv (hrφ hv)]
+  have hzK' : φ z ∈ L ∩ closedBall (φ z) r := ⟨hzL, hzD⟩
+  have hwK' : φ w ∈ L ∩ closedBall (φ z) r := ⟨hwL, hwD'⟩
+  have hKc : IsCompact (L ∩ closedBall (φ z) r) := hLc.inter_right isClosed_closedBall
+  have hKU : φ.symm '' (L ∩ closedBall (φ z) r) ⊆ U :=
+    (image_mono inter_subset_right).trans hrU
+  have hzK : ({z} : Set M) ⊆ φ.symm '' (L ∩ closedBall (φ z) r) :=
+    singleton_subset_iff.2 ⟨φ z, hzK', φ.left_inv hzφ⟩
+  rw [← localHomologyChartIso_eq_of_subset N φ hLc hLφ hzφ hzL (hLS z hz) hwφ hwL (hLS w hw) hKc
+    inter_subset_left hzK' ((hLS z hz).inter ((convex_closedBall _ _).starConvex hzD))
+    hwK' ((hLS w hw).inter ((convex_closedBall _ _).starConvex hwD')),
+    localHomologyRestriction_comp_apply, localHomologyRestriction_comp_apply,
+    ← localHomologyRestriction_comp_apply N hzK hKU, ← ConcreteCategory.comp_apply,
+    localHomologyRestriction_comp_localHomologyChartIso_hom N φ hKc _ hzφ _ _ hwφ _ _ hzK,
+    localHomologyRestriction_comp_apply]
+
+include hLS in
+/-- **`TauCeti.localHomologyChartIso` agrees with restriction along a preconnected set.** Let
+`L ⊆ φ.target` be compact and `S ⊆ φ.symm '' L` a preconnected set such that `L` is star-convex
+about `φ z` for every `z ∈ S`; a convex `L` is star-convex about each of its points. For two
+points `x, y` of `S`, the restriction `Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {x})` followed by the forward
+map of `TauCeti.localHomologyChartIso` from `x` to `y` is the restriction
+`Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {y})`, in every degree `k`. -/
+theorem localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected
+    (hSL : S ⊆ φ.symm '' L) (hS : IsPreconnected S) {x y : M} (hxS : x ∈ S) (hyS : y ∈ S)
+    (hx : x ∈ φ.source) (hxL : φ x ∈ L) (hLx : StarConvex ℝ (φ x) L) (hy : y ∈ φ.source)
+    (hyL : φ y ∈ L) (hLy : StarConvex ℝ (φ y) L) (k : ℕ) :
+    localHomologyRestriction N (singleton_subset_iff.2 hxS) k ≫
+        (localHomologyChartIso N φ hLc hLφ hx hxL hLx hy hyL hLy k).hom =
+      localHomologyRestriction N (singleton_subset_iff.2 hyS) k := by
+  have hSφ : S ⊆ φ.source ∩ φ ⁻¹' L :=
+    hSL.trans (φ.symm_image_eq_source_inter_preimage hLφ).subset
+  ext α
+  -- Carry the local class at each point `w` of `S` to `x`; this is locally constant on `S`.
+  let g : S → (localHomology N {x} k : ModuleCat.{w} Λ) := fun w ↦
+    (localHomologyChartIso N φ hLc hLφ (hSφ w.property).1 (hSφ w.property).2 (hLS w w.property)
+      hx hxL hLx k).hom
+      (localHomologyRestriction N (singleton_subset_iff.2 w.property) k α)
+  have hg : IsLocallyConstant g := by
+    refine (IsLocallyConstant.iff_eventually_eq g).2 fun w ↦ ?_
+    filter_upwards [(continuous_subtypeVal.tendsto w).eventually
+      (eventually_localHomologyRestriction_eq_localHomologyChartIso N hLc hLφ hSφ hLS α
+        w.property)]
+      with v hv
+    simp only [g]
+    rw [hv v.property, ← ConcreteCategory.comp_apply, ← Iso.trans_hom, localHomologyChartIso_trans]
+  have := isPreconnected_iff_preconnectedSpace.1 hS
+  have hgx : g ⟨x, hxS⟩ = localHomologyRestriction N (singleton_subset_iff.2 hxS) k α := by
+    simp only [g, localHomologyChartIso_self, Iso.refl_hom, ModuleCat.id_apply]
+  have hyx := hg.apply_eq_of_preconnectedSpace ⟨y, hyS⟩ ⟨x, hxS⟩
+  rw [hgx] at hyx
+  simp only [g] at hyx
+  rw [ConcreteCategory.comp_apply, ← hyx, ← ConcreteCategory.comp_apply, ← Iso.trans_hom,
+    localHomologyChartIso_trans, localHomologyChartIso_self, Iso.refl_hom, ModuleCat.id_apply]
+
+end Preconnected
 
 namespace IsManifoldBoundaryPair
 
