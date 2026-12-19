@@ -234,9 +234,10 @@ the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map `
 radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph is `Φ t` of a point of
 the graph of `g₀` whose orbit segment over `[0, t]` stays in the box.
 
-Palis and de Melo state the λ-lemma for a diffeomorphism and for one disc, and deduce the case of
-a flow from that of its time-one map; here the threshold is uniform over the discs and the orbit
-segments are kept in the box. -/
+Compared with Tau Ceti's λ-lemma
+`TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, which is about one
+disc at integer times, the threshold here is uniform over the discs, the times are real, and the
+orbit segments are kept in the box. -/
 theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
     (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
     (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
