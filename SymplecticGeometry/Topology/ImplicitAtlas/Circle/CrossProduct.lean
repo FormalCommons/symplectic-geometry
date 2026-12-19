@@ -809,7 +809,7 @@ theorem transfer_crossProduct :
     ((chainsFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R, Q))
     (curriedTensor (ModuleCat.{u} R)) 1
   rw [← whiskerRight_eq_mapBifunctorMap, ← whiskerRight_eq_mapBifunctorMap] at hnat
-  rw [transfer_app_eq_triangleMor₃_comp, transfer_app_eq_triangleMor₃_comp,
+  rw [transfer_app, transfer_app,
     crossProduct_triangleMor₃_assoc, comp_whiskerRight, Category.assoc]
   refine whisker_eq _ ?_
   rw [← CategoryTheory.Functor.map_comp, totalCross_comp_chainsFunctor_map_proj,

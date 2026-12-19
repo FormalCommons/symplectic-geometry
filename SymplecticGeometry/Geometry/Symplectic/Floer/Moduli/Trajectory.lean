@@ -143,8 +143,9 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
   `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling e i`, as every biholomorphism of the
   Riemann sphere fixing `0` and `∞` is (`Diffeomorph.exists_apply_coe_eq_mul`).
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_componentDiffeomorph_cylinders`: in the
-  coordinates `(s, t)` of a cylinder, an isomorphism translates `s` by `log ‖a‖ / (2π)` and
-  rotates `t` by the class of `arg a / (2π)`, where `a` is its unit of dilation.
+  coordinates `(s, t)` of a cylinder, an isomorphism adds `Complex.cylinderCoord a`, where `a` is
+  its unit of dilation: it translates `s` by `log ‖a‖ / (2π)` and rotates `t` by the class of
+  `arg a / (2π)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.coe_cylinderScaling`: that unit is the image of the
   point `1` of the cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff`: an isomorphism
@@ -1261,18 +1262,17 @@ theorem coe_cylinderScaling (e : D.toTreeCurve.Iso D'.toTreeCurve) (i : Fin (D.l
       e.toIso.componentDiffeomorph (D.cylinders i) ((1 : ℂ) : OnePoint ℂ) := by
   rw [componentDiffeomorph_cylinders_coe, mul_one]
 
-open Real in
 /-- **On a cylinder, an isomorphism of trajectory domains is a translation in `s`**, together with
-a rotation in `t`: in the coordinates `(s, t)` of the `i`-th cylinder it adds
-`log ‖a‖ / (2π)` to `s` and the class of `arg a / (2π)` to `t`, where `a = cylinderScaling e i`
-is its unit of dilation. -/
+a rotation in `t`: in the coordinates `(s, t)` of the `i`-th cylinder it adds the coordinates
+`Complex.cylinderCoord a` of its unit of dilation `a = cylinderScaling e i`, that is
+`log ‖a‖ / (2π)` to `s` and the class of `arg a / (2π)` to `t`. -/
 theorem cylinderCoord_componentDiffeomorph_cylinders (e : D.toTreeCurve.Iso D'.toTreeCurve)
     (i : Fin (D.length + 1)) {z : ℂ} (hz : z ≠ 0) :
     OnePoint.cylinderCoord (e.toIso.componentDiffeomorph (D.cylinders i) z) =
       OnePoint.cylinderCoord (z : OnePoint ℂ) +
-        (Real.log ‖(cylinderScaling e i : ℂ)‖ / (2 * π),
-          ((Complex.arg (cylinderScaling e i) / (2 * π) : ℝ) : AddCircle (1 : ℝ))) := by
-  rw [componentDiffeomorph_cylinders_coe, OnePoint.cylinderCoord_coe_mul (Units.ne_zero _) hz]
+        Complex.cylinderCoord (cylinderScaling e i : ℂ) := by
+  rw [componentDiffeomorph_cylinders_coe, OnePoint.cylinderCoord_coe_mul (Units.ne_zero _) hz,
+    Complex.cylinderCoord_def]
 
 /-! ### Isomorphisms carry the punctured domain and its coordinates along -/
 
@@ -1290,19 +1290,17 @@ theorem attachmentPoint_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve) {v : 
   rw [attachmentPoint_def, attachmentPoint_def, ← vertexEquiv_attachedCylinder,
     ← cylinders_attachedIndex, TreeCurve.Iso.flagPointToward_vertexEquiv e h]
 
-open Real in
 /-- **In coordinates, an isomorphism of trajectory domains moves points of attachment by a
 translation and a rotation.** For a component `v` that is not a cylinder, the coordinates `(s, t)`
-of the point of attachment of its image are those of the point of attachment of `v`, with
-`log ‖a‖ / (2π)` added to `s` and the class of `arg a / (2π)` added to `t`, where `a` is the unit
-by which the isomorphism dilates the cylinder to which `v` is attached. -/
+of the point of attachment of its image are those of the point of attachment of `v` plus the
+coordinates `Complex.cylinderCoord a`, that is `log ‖a‖ / (2π)` added to `s` and the class of
+`arg a / (2π)` added to `t`, where `a` is the unit by which the isomorphism dilates the cylinder
+to which `v` is attached. -/
 theorem cylinderCoord_attachmentPoint_vertexEquiv (e : D.toTreeCurve.Iso D'.toTreeCurve)
     {v : D.V} (hv : v ∉ range D.cylinders) :
     OnePoint.cylinderCoord (D'.attachmentPoint (e.toIso.vertexEquiv v)) =
       OnePoint.cylinderCoord (D.attachmentPoint v) +
-        (Real.log ‖(cylinderScaling e (D.attachedIndex v) : ℂ)‖ / (2 * π),
-          ((Complex.arg (cylinderScaling e (D.attachedIndex v)) / (2 * π) : ℝ) :
-            AddCircle (1 : ℝ))) := by
+        Complex.cylinderCoord (cylinderScaling e (D.attachedIndex v) : ℂ) := by
   obtain ⟨z, hz, h⟩ := D.exists_attachmentPoint_eq_coe hv
   rw [attachmentPoint_vertexEquiv e hv, h, cylinderCoord_componentDiffeomorph_cylinders e _ hz]
 
@@ -1392,19 +1390,17 @@ theorem puncturedHomeomorph_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Is
   ext
   simp
 
-open Real in
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its
-own coordinates with `log ‖a‖ / (2π)` added to `s` and the class of `arg a / (2π)` added to `t`,
-where `a` is the unit by which the isomorphism dilates the cylinder to which `v` is attached: the
-`i`-th cylinder itself when `v` is the `i`-th cylinder. -/
+own coordinates plus the coordinates `Complex.cylinderCoord a`, that is `log ‖a‖ / (2π)` added to
+`s` and the class of `arg a / (2π)` added to `t`, where `a` is the unit by which the isomorphism
+dilates the cylinder to which `v` is attached: the `i`-th cylinder itself when `v` is the `i`-th
+cylinder. -/
 theorem cylinderCoord_gluedCurveHomeomorph_mk (e : D.toTreeCurve.Iso D'.toTreeCurve)
     {x : Σ _ : D.V, OnePoint ℂ} (hx : Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured) :
     D'.cylinderCoord (e.toIso.gluedCurveHomeomorph (Quotient.mk _ x)) =
       D.cylinderCoord (Quotient.mk _ x) +
-        (Real.log ‖(cylinderScaling e (D.attachedIndex x.1) : ℂ)‖ / (2 * π),
-          ((Complex.arg (cylinderScaling e (D.attachedIndex x.1)) / (2 * π) : ℝ) :
-            AddCircle (1 : ℝ))) := by
+        Complex.cylinderCoord (cylinderScaling e (D.attachedIndex x.1) : ℂ) := by
   obtain ⟨v, z⟩ := x
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, cylinderCoord_mk, cylinderCoord_mk,
     ← NodalGluing.Iso.mk_componentDiffeomorph_apply]
