@@ -517,6 +517,23 @@ private lemma shuffleTop_shuffleChain {R T : C} :
   | 0, 0, _ + 1, hm, _, _, _, _ | _ + 1, _, 0, hm, _, _, _, _ | 0, _ + 1, 0, hm, _, _, _, _ =>
     absurd hm (by omega)
 termination_by p q _ _ r => p + q + r
+/-- **The first iterated shuffle map on the models.**  Shuffling the first two factors, then the
+result with the third, sends the summand of the triple of top simplices of `Δ[p]`, `Δ[q]` and
+`Δ[r]` to the triple shuffle chain of `(Δ[p] ⊗ Δ[q]) ⊗ Δ[r]`. -/
+theorem ιTripleTensorChainComplex_shuffle_whiskerRight_comp_shuffle_f (R S T : C)
+    (p q r n : ℕ) (h : p + q + r = n) :
+    ιTripleTensorChainComplex (yonedaEquiv (𝟙 (Δ[p] : SSet.{w})))
+        (yonedaEquiv (𝟙 (Δ[q] : SSet.{w}))) (yonedaEquiv (𝟙 (Δ[r] : SSet.{w}))) n h ≫
+      ((shuffle Δ[p] Δ[q] R S ▷ (Δ[r] : SSet.{w}).chainComplex T) ≫
+        shuffle ((Δ[p] : SSet.{w}) ⊗ Δ[q]) Δ[r] (R ⊗ S) T).f n =
+      tripleShuffleChain ((R ⊗ S) ⊗ T) p q r n h := by
+  rw [← shuffleTop_shuffleChain (R := R ⊗ S) p q (p + q) rfl r n h h, shuffleTop,
+    ιTripleTensorChainComplex_def, HomologicalComplex.comp_f]
+  simp only [Category.assoc, ι_whiskerRight_assoc]
+  rw [← comp_whiskerRight_assoc, ← tensorHom_id, tensorHom_comp_tensorHom_assoc, Category.comp_id,
+    ← Category.assoc, ιChainComplex_tensorHom_ιChainComplex_shuffle_f]
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply, id_tensorHom_id, chainComplexMap_id, id_f,
+    Category.comp_id, Category.assoc]
 
 end Shuffle
 
