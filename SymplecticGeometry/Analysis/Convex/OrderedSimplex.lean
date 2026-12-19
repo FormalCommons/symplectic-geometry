@@ -210,22 +210,13 @@ theorem exists_simplexVertex_eq_iff {n : ℕ} {x : Fin n → ℝ} :
 /-- The vertex `simplexVertex n i` has exactly `i` coordinates equal to `1`. -/
 theorem card_filter_simplexVertex_eq_one (n : ℕ) (i : Fin (n + 1)) :
     #{k | simplexVertex n i k = 1} = i := by
-  set c := #{k | simplexVertex n i k = 1} with hc
-  have h (k : Fin n) : n ≤ c + k ↔ n ≤ (i : ℕ) + k := by
-    rw [hc, ← apply_eq_one_iff_le_card_add (simplexVertex_mem n i), simplexVertex_apply]
-    split_ifs with hk <;> simp [hk]
-  have hcn : c ≤ n := (card_le_univ _).trans_eq (Fintype.card_fin n)
-  have hi := i.is_lt
-  rcases lt_trichotomy c i with hlt | heq | hgt
-  · -- the coordinate `n - i` is `1` but would not be counted
-    have := (h ⟨n - i, by omega⟩).2 (by simp only; omega)
-    simp only at this
-    omega
-  · exact heq
-  · -- the coordinate `n - c` is counted but is not `1`
-    have := (h ⟨n - c, by omega⟩).1 (by simp only; omega)
-    simp only at this
-    omega
+  have : (univ.filter fun k ↦ simplexVertex n i k = 1) =
+      univ.filter fun k : Fin n ↦ ¬ (k : ℕ) < n - i := by
+    ext k
+    simp only [mem_filter, simplexVertex_apply]
+    split_ifs <;> simp <;> omega
+  rw [this, filter_not, card_univ_sdiff, Fin.card_filter_val_lt, Fintype.card_fin]
+  omega
 
 /-- A point of the simplex is a vertex exactly when as many of its coordinates are positive as
 are equal to `1`. -/
