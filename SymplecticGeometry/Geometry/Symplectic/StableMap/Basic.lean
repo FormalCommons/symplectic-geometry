@@ -420,6 +420,8 @@ structure Divisor (I : ModelWithCorners ℝ E H) (M : Type) [TopologicalSpace M]
   carrier : Set M
   /-- The boundary of the divisor. -/
   boundary : Set M
+  /-- Some parametrization has image the divisor and sends its boundary onto that of the
+  divisor. -/
   exists_parametrization : ∃ p : Divisor.Parametrization I M,
     range p.ι = carrier ∧ p.ι '' p.J.boundary p.N = boundary
 
