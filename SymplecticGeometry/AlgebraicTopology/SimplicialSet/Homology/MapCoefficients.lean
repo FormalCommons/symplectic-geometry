@@ -83,6 +83,23 @@ lemma homologyMap_chainComplexFunctorObjCompMapIso_hom_homology₀ε :
   rw [ιHomology₀_homology₀ε, ← map_ιHomology₀_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom,
     ← he, Category.assoc, e.hom_inv_id_assoc, ← F.map_comp, ιHomology₀_homology₀ε, F.map_id]
 
+/-- The identification of `F` applied to the homology of a simplicial set with coefficients in `R`
+with the homology with coefficients in `F R` is natural in the simplicial set. -/
+@[reassoc]
+lemma map_homologyMap_comp_homologyMap_chainComplexFunctorObjCompMapIso_hom {Y : SSet.{w}}
+    (f : X ⟶ Y) (n : ℕ) :
+    F.map (SSet.homologyMap f R n) ≫
+        (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app (Y.chainComplex R) ≫
+        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app Y) n =
+      (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app (X.chainComplex R) ≫
+        HomologicalComplex.homologyMap ((chainComplexFunctorObjCompMapIso F R).hom.app X) n ≫
+        SSet.homologyMap f (F.obj R) n := by
+  have := ((Functor.isoWhiskerLeft ((chainComplexFunctor C).obj R)
+      (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).symm ≪≫
+    Functor.isoWhiskerRight (chainComplexFunctorObjCompMapIso F R)
+      (HomologicalComplex.homologyFunctor D (.down ℕ) n)).hom.naturality f)
+  simpa using this
+
 end SSet
 
 end

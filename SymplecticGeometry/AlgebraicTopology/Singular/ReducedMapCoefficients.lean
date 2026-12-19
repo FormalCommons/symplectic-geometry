@@ -86,6 +86,21 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
   (F : C ⥤ D) [F.Additive] [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] (R : C)
   [CategoryWithHomology C] [CategoryWithHomology D] [F.PreservesHomology]
 
+/-- The component of `F (Hₙ(X; R)) ≅ Hₙ(X; F R)` at a space `X`, written through the singular
+simplicial set of `X`: the comparison of the image of the homology with the homology of the image
+complex, followed by the map that Mathlib's simplicial comparison induces on homology. -/
+lemma singularHomologyFunctorObjCompIso_hom_app_toSSet (n : ℕ) (X : TopCat.{w}) :
+    (singularHomologyFunctorObjCompIso F R n).hom.app X =
+      (F.mapHomologicalComplexCompHomologyFunctorIso (.down ℕ) n).inv.app
+          ((TopCat.toSSet.obj X).chainComplex R) ≫
+        HomologicalComplex.homologyMap
+          ((SSet.chainComplexFunctorObjCompMapIso F R).hom.app (TopCat.toSSet.obj X)) n :=
+  -- A term rather than `rw`: the right side of `singularHomologyFunctorObjCompIso_hom_app` has
+  -- its objects stated on `singularChainComplexFunctor`, where `rw` cannot rewrite.
+  (singularHomologyFunctorObjCompIso_hom_app F R n X).trans
+    (congrArg (_ ≫ ·) (congrArg (HomologicalComplex.homologyMap · n)
+      (singularChainComplexFunctorObjCompMapIso_hom_app F R X)))
+
 /-- The identification `F (H₀(X; R)) ≅ H₀(X; F R)` sends `F` applied to the class of a point `x`
 to the class of `x` with coefficients in `F R`. -/
 @[reassoc (attr := simp)]
