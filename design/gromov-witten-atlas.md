@@ -298,7 +298,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   `classify_eq_iff`, `bijective_stabilizerToAut`.
 - The topology on `curveModuli g n r`: the final topology of the maps
   `classify` of all charts.
-- `stabilize`: forget the auxiliary marks, if any (`TauCeti.NodalGluing.Marking.reindex`)
+- `AuxiliaryMarkedCurve.stabilize` (in `NodalGluing/ContractionStep.lean`): forget the
+  auxiliary marks, if any (`TauCeti.NodalGluing.Marking.reindex`)
   and contract the unstable components one by one with Tau Ceti's
   contractions of tails and bridges (`NodalGluing/Contraction.lean`:
   `FlagPairData.deleteComponent`, `Marking.contractTail`,
@@ -308,8 +309,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   dual graphs, and in the stable range a dual graph that admits no step is
   stable (Tau Ceti's `TauCeti.DualGraph.isStable_iff_forall_not_stabilizationStep`);
   no analytic input is needed. The class of the result does not depend on the order
-  (`stabilize_iso`), which gives
-  `forgetStabilize : curveModuli g n r → curveModuli g n 0`.
+  (`IsPrestableDomain.nonempty_hom_stabilize`), which gives
+  `curveModuli.forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0`.
 - `DeligneMumfordHypothesis g n`: for every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
@@ -452,8 +453,8 @@ and *Virtual fundamental class*.
   from the orientation part of `GluingHypothesis`.
 - `gromovWittenClass (h : 2 < 2 * g + n)`: the pushforward of the virtual
   fundamental class along `stabilizedEval : moduli → curveModuli g n 0 × (Fin n → M)`,
-  which forgets the map and stabilizes the domain (`stabilize` of
-  `DomainCurve.lean`), with `continuous_stabilizedEval` under
+  which forgets the map and stabilizes the domain (`AuxiliaryMarkedCurve.stabilize` of
+  `NodalGluing/ContractionStep.lean`), with `continuous_stabilizedEval` under
   `DeligneMumfordHypothesis g n`: on the zero set of a one-element
   thickening it is `forgetStabilize` of the chart point and the values at
   the marks.
@@ -520,8 +521,9 @@ In order; each names what it waits for.
 4. `DomainCurve.lean`: `curveModuli`, `CurveChart`, the topology and
    `DeligneMumfordHypothesis` without its clause on `forgetStabilize`.
    Tau Ceti only; can start at once.
-5. `DomainCurve.lean`: `stabilize`, `forgetStabilize` and the last clause
-   of `DeligneMumfordHypothesis`. Waits for 4.
+5. `DomainCurve.lean`: `forgetStabilize` and the last clause of
+   `DeligneMumfordHypothesis`, with `AuxiliaryMarkedCurve.stabilize` in
+   `NodalGluing/ContractionStep.lean`. Waits for 4.
 6. `Thickening.lean`: `Datum`, thickened maps and spaces with their
    topology, actions, Kuranishi and footprint maps. Waits for 2, for
    `delbar`, and 4, for the charts.
