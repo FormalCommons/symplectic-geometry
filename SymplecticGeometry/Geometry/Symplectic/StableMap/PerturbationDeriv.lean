@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 
 /-!
-# The derivative of a perturbation term is linear in the variation
+# The derivative of a perturbation term and the vertical linearization are linear in the variation
 
 For a perturbation term `η : SymplecticGeometry.StableMap.Perturbation C E J` of the
 Cauchy–Riemann equation on the normalization `Σ i, C i`, the field
@@ -22,10 +22,10 @@ the existential:
   all three through the same `(u₀, e₀)`, then the derivative of the perturbation term along the
   first is `a` times that along the second plus `b` times that along the third.
 
-It is the part for `η` of `SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`, which
-needs the linearity of the derivative of `∂bar_J` as well
-(`SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_smul_add_smul`) and so a manifold `M`
-without boundary; this statement holds on any manifold.
+* `SymplecticGeometry.StableMap.linearization_eq_smul_add_smul`: the same for the vertical
+  linearization `SymplecticGeometry.StableMap.linearization`. It adds the linearity of the
+  derivative of `∂bar_J` (`SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_smul_add_smul`)
+  to the first, and so needs a manifold `M` without boundary; the first holds on any manifold.
 
 ## References
 
@@ -43,8 +43,6 @@ namespace SymplecticGeometry
 
 namespace StableMap
 
-namespace Perturbation
-
 open TauCeti
 
 variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
@@ -53,6 +51,8 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {J : SmoothAlmostComplexStructure I M}
   {u u₁ u₂ : ℝ → (Σ i, C i) → M} {e e₁ e₂ : ℝ → E}
+
+namespace Perturbation
 
 /-- **The derivative of a perturbation term is linear in the variation.** Let `t ↦ (u t, e t)`,
 `t ↦ (u₁ t, e₁ t)` and `t ↦ (u₂ t, e₂ t)` be smooth families with `u₁ 0 = u 0 = u₂ 0` and
@@ -85,6 +85,37 @@ theorem sectionDeriv_eq_smul_add_smul (η : Perturbation C E J) (a b : ℝ)
   rfl
 
 end Perturbation
+
+/-- **The vertical linearization is linear in the variation.** Let `t ↦ (u t, e t)`,
+`t ↦ (u₁ t, e₁ t)` and `t ↦ (u₂ t, e₂ t)` be smooth families with `u₁ 0 = u 0 = u₂ 0` and
+`e₁ 0 = e 0 = e₂ 0`, such that the variation of `u` is `a` times that of `u₁` plus `b` times that
+of `u₂` at every point, and `∂_t e t = a ∂_t e₁ t + b ∂_t e₂ t` at `t = 0`. Then the vertical
+linearization along the first is `a` times that along the second plus `b` times that along the
+third. -/
+theorem linearization_eq_smul_add_smul [I.Boundaryless] (η : Perturbation C E J) (a b : ℝ)
+    (hu : IsSmoothFamily I u) (hu₁ : IsSmoothFamily I u₁) (hu₂ : IsSmoothFamily I u₂)
+    (he : ContDiff ℝ ∞ e) (he₁ : ContDiff ℝ ∞ e₁) (he₂ : ContDiff ℝ ∞ e₂) (h₁ : u₁ 0 = u 0)
+    (h₂ : u₂ 0 = u 0) (he₁0 : e₁ 0 = e 0) (he₂0 : e₂ 0 = e 0)
+    (hξ : ∀ z, variation I u z = HAdd.hAdd (α := TangentSpace I (u 0 z))
+      (β := TangentSpace I (u 0 z)) (a • variation I u₁ z) (b • variation I u₂ z))
+    (hė : deriv e 0 = a • deriv e₁ 0 + b • deriv e₂ 0) (z : Σ i, C i) :
+    linearization η u e z =
+      HAdd.hAdd (α := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (β := TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u 0 z))
+        (a • linearization η u₁ e₁ z) (b • linearization η u₂ e₂ z) := by
+  obtain ⟨i, x⟩ := z
+  have hd := sectionDeriv_delbar_eq_smul_add_smul J a b (hu.contMDiffAt i (0, x))
+    (hu₁.contMDiffAt i (0, x)) (hu₂.contMDiffAt i (0, x))
+    (.of_forall fun y ↦ ⟨congrFun h₁ _, congrFun h₂ _, by
+      simpa only [variation_def] using hξ ⟨i, y⟩⟩)
+  rw [linearization_eq_add η hu he, linearization_eq_add η hu₁ he₁,
+    linearization_eq_add η hu₂ he₂, hd,
+    η.sectionDeriv_eq_smul_add_smul a b hu hu₁ hu₂ he he₁ he₂ h₁ h₂ he₁0 he₂0 hξ hė]
+  -- All the maps here are maps `ℂ →L[ℝ] E'` by definition of the tangent spaces.
+  have key (D₁ D₂ N₁ N₂ : TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] TangentSpace I (u 0 ⟨i, x⟩)) :
+      (a • D₁ + b • D₂) + (a • N₁ + b • N₂) = a • (D₁ + N₁) + b • (D₂ + N₂) := by
+    module
+  exact key _ _ _ _
 
 end StableMap
 

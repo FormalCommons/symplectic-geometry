@@ -68,7 +68,14 @@ every component, and is satisfied by the curve of every
   (`DualGraph/Stabilization.lean`) from labelled dual graphs to curves, by the same induction on
   the number of components in place of the number of vertices.
 * `SymplecticGeometry.IsPrestableDomain.forgetAuxiliary`: forgetting the auxiliary marks keeps a
-  prestable domain of genus `g`.
+  prestable domain of genus `g`, and so does the stabilization
+  (`SymplecticGeometry.IsPrestableDomain.stabilize`).
+* `SymplecticGeometry.IsPrestableDomain.nonempty_hom_stabilize`: in the stable range, every curve
+  reached from a prestable domain, with its auxiliary marks forgotten, by contraction steps, and
+  admitting no further step, is isomorphic to its stabilization
+  `TauCeti.NodalGluing.AuxiliaryMarkedCurve.stabilize`. Hence isomorphic prestable domains have
+  isomorphic stabilizations
+  (`SymplecticGeometry.IsPrestableDomain.nonempty_stabilize_hom_stabilize`).
 
 ## References
 
@@ -122,6 +129,11 @@ theorem mk [Fintype C.ι] [DecidableEq C.ι] [Fintype C.Flag] [DecidableEq C.Fla
     (hg : (dualGraph (fun i ↦ surfaceGenus (C.X i)) C.marking).arithmeticGenus = g) :
     IsPrestableDomain g C :=
   ⟨_, _, _, _, inferInstance, inferInstance, inferInstance, inferInstance, _, hg⟩
+
+/-- A prestable domain has finitely many components. -/
+theorem finite_ι (h : IsPrestableDomain g C) : Finite C.ι := by
+  obtain ⟨_, -⟩ := h
+  infer_instance
 
 /-- The components of a prestable domain are Hausdorff. -/
 theorem t2Space (h : IsPrestableDomain g C) (i : C.ι) : T2Space (C.X i) := by
@@ -277,11 +289,65 @@ theorem nonempty_iso_of_reflTransGen_contractionStep [Finite N] [Finite R]
 
 /-- **Forgetting the auxiliary marks keeps a prestable domain**: the components and their gluing
 are unchanged, and the dual graph changes only in its markings. -/
-theorem forgetAuxiliary (h : IsPrestableDomain g C) : IsPrestableDomain g C.forgetAuxiliary := by
+theorem forgetAuxiliary {R' : Type} [IsEmpty R'] (h : IsPrestableDomain g C) :
+    IsPrestableDomain g (C.forgetAuxiliary R') := by
   obtain ⟨_, _, _, _, _, _, _, _, _, hg⟩ := h
   exact ⟨_, _, _, _, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›, by
     rw [AuxiliaryMarkedCurve.forgetAuxiliary_marking, dualGraph_reindex,
       DualGraph.arithmeticGenus_reindex, hg]⟩
+
+section Stabilize
+
+variable {R' : Type} [IsEmpty R']
+
+/-- **The stabilization of a prestable domain is a prestable domain** of the same genus. -/
+theorem stabilize [Finite C.ι] (h : IsPrestableDomain g C) :
+    IsPrestableDomain g (C.stabilize R') :=
+  h.forgetAuxiliary.of_reflTransGen_contractionStep
+    (C.reflTransGen_contractionStep_stabilize R')
+
+open CategoryTheory in
+/-- **The stabilization does not depend on the order of the contractions.** Let `C` be a
+prestable domain of genus `g` with finitely many distinguished marks `N`, with `2 < 2g + #N`.
+Every curve `D` reached from `C`, with its auxiliary marks forgotten, by finitely many contraction
+steps, and admitting no further step, is isomorphic to the stabilization of `C`: there is an arrow
+`D ⟶ C.stabilize R'` of `unorderedAuxiliaryIsomorphismGroupoid`. -/
+theorem nonempty_hom_stabilize [Finite N] [Finite C.ι] (h : IsPrestableDomain g C)
+    (hr : 2 < 2 * g + Nat.card N) {D : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R'}
+    (hD : Relation.ReflTransGen AuxiliaryMarkedCurve.ContractionStep (C.forgetAuxiliary R') D)
+    (hD' : ∀ D', ¬ AuxiliaryMarkedCurve.ContractionStep D D') :
+    Nonempty (D ⟶ C.stabilize R') :=
+  h.forgetAuxiliary.nonempty_iso_of_reflTransGen_contractionStep (by simpa using hr) hD
+    (C.reflTransGen_contractionStep_stabilize R') hD' (C.not_contractionStep_stabilize R')
+
+open CategoryTheory in
+/-- **Isomorphic curves have isomorphic stabilizations.** If `C` and `C'` are prestable domains
+of genus `g` with finitely many distinguished marks `N`, with `2 < 2g + #N`, and `e : C ⟶ C'` is
+an arrow of `unorderedAuxiliaryIsomorphismGroupoid`, then there is an arrow
+`C.stabilize R' ⟶ C'.stabilize R'`. -/
+theorem nonempty_stabilize_hom_stabilize [Finite N]
+    {C' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R} [Finite C.ι] [Finite C'.ι]
+    (h : IsPrestableDomain g C) (h' : IsPrestableDomain g C')
+    (hr : 2 < 2 * g + Nat.card N) (e : C ⟶ C') :
+    Nonempty (C.stabilize R' ⟶ C'.stabilize R') := by
+  have := h.connectedSpace
+  have := h'.connectedSpace
+  -- Carry the chain of contractions of `C` along `e`, to a curve reached from `C'` that admits
+  -- no step either.
+  obtain ⟨D, hD, ⟨f⟩⟩ := AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso
+    (D := C'.forgetAuxiliary R') (C.reflTransGen_contractionStep_stabilize R')
+    (AuxiliaryMarkedCurve.forgetAuxiliaryHom e)
+  have hDp := h'.forgetAuxiliary.of_reflTransGen_contractionStep hD
+  have := (h.stabilize (R' := R')).connectedSpace
+  have := hDp.connectedSpace
+  have hD' (D' : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ N R') :
+      ¬ AuxiliaryMarkedCurve.ContractionStep D D' := fun hs ↦ by
+    obtain ⟨D'', hD''⟩ := (AuxiliaryMarkedCurve.exists_contractionStep_congr f).mpr ⟨D', hs⟩
+    exact C.not_contractionStep_stabilize R' D'' hD''
+  obtain ⟨f'⟩ := h'.nonempty_hom_stabilize hr hD hD'
+  exact ⟨f ≫ f'⟩
+
+end Stabilize
 
 end IsPrestableDomain
 

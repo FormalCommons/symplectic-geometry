@@ -166,10 +166,7 @@ theorem Manifold.IsImmersion.exists_contMDiff_leftInverse_mfderiv {f : K}
       (fun q ↦ TotalSpace.mk' (E' →L[ℝ] E' →L[ℝ] ℝ)
         (E := fun q ↦ TangentSpace J q →L[ℝ] TangentSpace J q →L[ℝ] ℝ) q (h q)) := fun q ↦
     Bundle.contMDiffAt_bilinearForm_pullback (hβ (f q)) (hf.contMDiff q)
-  have hT : ContMDiff J (J.prod 𝓘(ℝ, E' →L[ℝ] E)) ∞ (fun q ↦ TotalSpace.mk' (E' →L[ℝ] E)
-      (E := fun q ↦ TangentSpace J q →L[ℝ] ((f : Q → M) *ᵖ (TangentSpace I)) q) q (T q)) :=
-    (TauCeti.contMDiff_hom_bundle_iff (E₂ := (f : Q → M) *ᵖ (TangentSpace I)) _).2
-      (Bundle.Pullback.contMDiff_totalSpace_mfderiv f hf.contMDiff)
+  have hT := Bundle.Pullback.contMDiff_mfderiv_hom f hf.contMDiff
   -- `h` is definite, since `β` is definite on the image and `df` is injective.
   have hdef' (q : Q) (x : TangentSpace J q) (hx : h q x x = 0) : x = 0 :=
     hf.mfderiv_injective (by simp) q ((map_zero (T q)).symm ▸ hdef q _ hx)
