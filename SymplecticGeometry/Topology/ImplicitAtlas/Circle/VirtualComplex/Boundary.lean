@@ -423,6 +423,360 @@ theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply {I I' J J' B
 
 end Pairs
 
+section PairLaws
+
+variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, z • K = K)
+  (hL : ∀ z : Circle, z • L = L) (hM : ∀ z : Circle, z • M = M)
+
+@[simp]
+theorem deformationBoundaryCirclePairRestriction_refl (hJB : J ⊆ B) :
+    𝒮.deformationBoundaryCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hK I hJB subset_rfl Y p
+
+@[reassoc (attr := simp)]
+theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
+    (hJB : J ⊆ B) (h₁ : K ⊆ L) (h₂ : L ⊆ M) :
+    𝒮.deformationBoundaryCirclePairRestriction hL hM I hJB h₂ ≫
+        𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h₁ =
+      𝒮.deformationBoundaryCirclePairRestriction hK hM I hJB (h₁.trans h₂) :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    ((𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h₁ Y
+      _).trans
+      (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hL hM I hJB h₂ Y
+        p)).trans
+      (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hM I hJB
+        (h₁.trans h₂) Y p).symm
+
+@[reassoc]
+theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairArrow
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (h : K ⊆ L) :
+    𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h ≫
+        𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB =
+      𝒮.deformationBoundaryCirclePairArrow hL hII' hI'J' hJ'J hJB ≫
+        𝒮.deformationBoundaryCirclePairRestriction hK hL I' (hJ'J.trans hJB) h :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    ((𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
+      _).trans (congrArg (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)
+        (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h Y
+          p))).trans
+      ((𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I'
+        (hJ'J.trans hJB) h Y _).trans
+        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hL hII' hI'J' hJ'J hJB Y
+          p)).symm
+
+@[reassoc]
+theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairInclusion
+    (hJB : J ⊆ B) (h : K ⊆ L) :
+    𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h ≫
+        𝒮.deformationBoundaryCirclePairInclusion hK I hJB =
+      𝒮.deformationBoundaryCirclePairInclusion hL I hJB ≫
+        𝒮.deformationCirclePairRestriction hK hL I hJB h :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    ((𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I hJB Y _).trans
+      (congrArg Subtype.val
+        (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h Y
+          p))).trans
+      ((𝒮.forget_map_deformationCirclePairRestriction_app_fst_apply hK hL I hJB h Y _).trans
+        (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hL I hJB Y p)).symm
+
+@[simp]
+theorem deformationBoundaryCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :
+    𝒮.deformationBoundaryCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK subset_rfl hIJ subset_rfl
+      hJB Y p).trans
+      (ContinuousMap.congr_fun (ImplicitAtlasWithBoundary.deformationBoundaryMap_self (𝒜 := 𝒜) hIJ hJB)
+        p)
+
+@[reassoc (attr := simp)]
+theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArrow
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'')
+    (hJ''J' : J'' ⊆ J') (hJB : J ⊆ B) :
+    𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
+        𝒮.deformationBoundaryCirclePairArrow hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
+      𝒮.deformationBoundaryCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J)
+        hJB :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    ((𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hI'I'' hI''J'' hJ''J'
+      (hJ'J.trans hJB) Y _).trans
+      ((congrArg (𝒜.deformationBoundaryMap hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB))
+        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
+          p)).trans
+        (ContinuousMap.congr_fun
+          (ImplicitAtlasWithBoundary.deformationBoundaryMap_comp_deformationBoundaryMap
+            (𝒜 := 𝒜) hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB) p))).trans
+      (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK (hII'.trans hI'I'')
+        hI''J'' (hJ''J'.trans hJ'J) hJB Y p).symm
+
+/-- **The comparison of the boundary circle pairs commutes with their inclusion**: on the physical
+boundary of `D_(I,J,B)`, the comparison of deformation circle pairs is the comparison of the
+boundary circle pairs. -/
+@[reassoc]
+theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairInclusion
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
+    𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
+        𝒮.deformationBoundaryCirclePairInclusion hK I' (hJ'J.trans hJB) =
+      𝒮.deformationBoundaryCirclePairInclusion hK I hJB ≫
+        𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB :=
+  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
+    ((𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I' (hJ'J.trans hJB) Y
+      _).trans ((congrArg Subtype.val
+        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
+          p)).trans
+        (ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB p))).trans
+      ((𝒮.forget_map_deformationCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y _).trans
+        (congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
+          (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I hJB Y p))).symm
+
+end PairLaws
+
+/-! ### The boundary circle pairs as a K-presheaf on the quotient -/
+
+section Presheaf
+
+variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+
+/-- **The boundary circle pairs as a K-presheaf on `X/S¹`**: on a compact set `K` of the quotient,
+the boundary circle pair of its preimage `π⁻¹(K) ⊆ X`, which is invariant, with the action of
+`Γ_B`; the restrictions are `deformationBoundaryCirclePairRestriction`. -/
+-- Exposed so that its values are definitionally the boundary circle pairs: the boundary complex is
+-- defined through it, and its values typecheck against those pairs only then.
+@[expose]
+def deformationBoundaryCirclePairPresheaf :
+    (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ ⥤
+      (SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) where
+  obj K := 𝒮.deformationBoundaryCirclePairFunctor
+    (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB
+  map h := 𝒮.deformationBoundaryCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+    (MulAction.smul_preimage_orbitRel_mk _) I hJB
+    (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+  map_id _ := 𝒮.deformationBoundaryCirclePairRestriction_refl _ hJB
+  map_comp _ _ := (𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
+    _ _ _ hJB _ _).symm
+
+@[simp]
+theorem deformationBoundaryCirclePairPresheaf_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationBoundaryCirclePairPresheaf I hJB).obj K =
+      𝒮.deformationBoundaryCirclePairFunctor
+        (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB :=
+  (rfl)
+
+theorem deformationBoundaryCirclePairPresheaf_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.deformationBoundaryCirclePairPresheaf I hJB).map h =
+      𝒮.deformationBoundaryCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+        (MulAction.smul_preimage_orbitRel_mk _) I hJB
+        (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop))) :=
+  (rfl)
+
+/-- The inclusion of the boundary circle pairs, as a map of K-presheaves on `X/S¹`. -/
+def deformationBoundaryCirclePairPresheafInclusion :
+    𝒮.deformationBoundaryCirclePairPresheaf I hJB ⟶ 𝒮.deformationCirclePairPresheaf I hJB where
+  app K := by
+    exact 𝒮.deformationBoundaryCirclePairInclusion
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB
+  naturality _ _ h := by
+    exact 𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairInclusion
+      _ _ hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+
+theorem deformationBoundaryCirclePairPresheafInclusion_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationBoundaryCirclePairPresheafInclusion I hJB).app K =
+      𝒮.deformationBoundaryCirclePairInclusion
+        (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB := by
+  -- The two sides agree by definition, but elaborating `(rfl)` against them fails to unify the
+  -- values of the presheaves with the circle pair functors; `exact` succeeds.
+  exact rfl
+
+variable {I}
+
+/-- The comparisons of the boundary circle pairs, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, as a map of
+K-presheaves on `X/S¹`. -/
+def deformationBoundaryCirclePairPresheafArrow {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.deformationBoundaryCirclePairPresheaf I hJB ⟶
+      𝒮.deformationBoundaryCirclePairPresheaf I' (hJ'J.trans hJB) where
+  app K := by
+    exact 𝒮.deformationBoundaryCirclePairArrow
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hJB
+  naturality _ _ h := by
+    exact 𝒮.deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairArrow _ _
+      hII' hI'J' hJ'J hJB (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+
+theorem deformationBoundaryCirclePairPresheafArrow_app {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J).app K =
+      𝒮.deformationBoundaryCirclePairArrow
+        (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hJB := by
+  -- As for `deformationBoundaryCirclePairPresheafInclusion_app`.
+  exact rfl
+
+@[simp]
+theorem deformationBoundaryCirclePairPresheafArrow_self (hIJ : I ⊆ J) :
+    𝒮.deformationBoundaryCirclePairPresheafArrow hJB subset_rfl hIJ subset_rfl = 𝟙 _ :=
+  NatTrans.ext (funext fun K ↦ by
+    exact 𝒮.deformationBoundaryCirclePairArrow_self
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hIJ hJB)
+
+@[reassoc (attr := simp)]
+theorem
+    deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow
+    {I' I'' J' J'' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'') (hJ''J' : J'' ⊆ J') :
+    𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J ≫
+        𝒮.deformationBoundaryCirclePairPresheafArrow (hJ'J.trans hJB) hI'I'' hI''J'' hJ''J' =
+      𝒮.deformationBoundaryCirclePairPresheafArrow hJB (hII'.trans hI'I'') hI''J''
+        (hJ''J'.trans hJ'J) :=
+  NatTrans.ext (funext fun K ↦ by
+    exact 𝒮.deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArrow
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hI'I'' hI''J''
+      hJ''J' hJB)
+
+/-- The comparisons of the boundary circle pairs commute with their inclusions, as maps of
+K-presheaves on `X/S¹`. -/
+@[reassoc]
+theorem deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafInclusion
+    {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J ≫
+        𝒮.deformationBoundaryCirclePairPresheafInclusion I' (hJ'J.trans hJB) =
+      𝒮.deformationBoundaryCirclePairPresheafInclusion I hJB ≫
+        𝒮.deformationCirclePairPresheafArrow hJB hII' hI'J' hJ'J :=
+  NatTrans.ext (funext fun K ↦ by
+    rw [NatTrans.comp_app, NatTrans.comp_app, deformationBoundaryCirclePairPresheafArrow_app,
+      deformationBoundaryCirclePairPresheafInclusion_app,
+      deformationBoundaryCirclePairPresheafInclusion_app, deformationCirclePairPresheafArrow_app]
+    exact 𝒮.deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairInclusion
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hJB)
+
+end Presheaf
+
+/-! ### The equivariant boundary complexes -/
+
+section Complexes
+
+variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (k : Type u) [CommRing k]
+
+/-- **The equivariant boundary complex** `N'_IJ` of a circle-equivariant implicit atlas of virtual
+dimension `d`, for `I ⊆ J ⊆ B` (Pardon, Definition 8.4.2): the K-presheaf of cochain complexes on
+`X/S¹` whose value on a compact set `K` is the complex of `Γ_B`-invariant equivariant chains of the
+physical boundary pair `(∂ₓD, ∂ₓD ∖ Z_(π⁻¹(K)))`, with coefficients in `o_(E_B)^∨`, in the cochain
+degrees of the equivariant partial virtual complex `partialVirtualComplex`. It is the equivariant
+analogue of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplex`. -/
+-- Exposed so that its values are definitionally the shifted limits: the statement of
+-- `boundaryPartialComplexInclusion_app`, a map out of its values, typechecks only then.
+@[expose]
+def boundaryPartialComplex :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+      (TopCat.of (MulAction.orbitRel.Quotient Circle X)) :=
+  𝒮.deformationBoundaryCirclePairPresheaf I hJB ⋙ partialVirtualChainsFunctor ρ k d B
+
+/-- The value of the equivariant boundary complex on a compact set `K` of `X/S¹` is the limit of
+the diagonal action of `Γ_B` on the equivariant chains of the physical boundary pair of `π⁻¹(K)`,
+shifted by `-(d + m_B)`. -/
+@[simp]
+theorem boundaryPartialComplex_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.boundaryPartialComplex I hJB k).obj K =
+      (limit (circleChains.diagonalAction (partialVirtualCoefficients ρ k B)
+        (𝒮.deformationBoundaryCirclePairFunctor
+          (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB)))⟦-(d + ∑ α ∈ B,
+            (finrank ℝ (E α) : ℤ))⟧ :=
+  (rfl)
+
+/-- The restrictions of the equivariant boundary complex are induced by the restrictions of the
+boundary circle pairs. -/
+theorem boundaryPartialComplex_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.boundaryPartialComplex I hJB k).map h = (partialVirtualChainsFunctor ρ k d B).map
+      (𝒮.deformationBoundaryCirclePairRestriction (MulAction.smul_preimage_orbitRel_mk _)
+        (MulAction.smul_preimage_orbitRel_mk _) I hJB
+        (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))) :=
+  (rfl)
+
+/-- **The inclusion of the boundary chains** `i_* : N'_IJ ⟶ R_IJ` into the equivariant partial
+virtual complex, induced by the inclusion of the boundary circle pairs. -/
+def boundaryPartialComplexInclusion :
+    𝒮.boundaryPartialComplex I hJB k ⟶ 𝒮.partialVirtualComplex I hJB k :=
+  Functor.whiskerRight (𝒮.deformationBoundaryCirclePairPresheafInclusion I hJB)
+    (partialVirtualChainsFunctor ρ k d B)
+
+theorem boundaryPartialComplexInclusion_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.boundaryPartialComplexInclusion I hJB k).app K =
+      (partialVirtualChainsFunctor ρ k d B).map
+        (𝒮.deformationBoundaryCirclePairInclusion
+          (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) I hJB) :=
+  (rfl)
+
+variable {I}
+
+/-- **The comparison of equivariant boundary complexes** `N'_IJ ⟶ N'_I'J'`, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`, induced by the comparisons of the boundary circle pairs, without weight, as
+Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexMap`. -/
+def boundaryPartialComplexMap {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) :
+    𝒮.boundaryPartialComplex I hJB k ⟶ 𝒮.boundaryPartialComplex I' (hJ'J.trans hJB) k :=
+  Functor.whiskerRight (𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J)
+    (partialVirtualChainsFunctor ρ k d B)
+
+theorem boundaryPartialComplexMap_app {I' J' : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J')
+    (hJ'J : J' ⊆ J) (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.boundaryPartialComplexMap hJB k hII' hI'J' hJ'J).app K =
+      (partialVirtualChainsFunctor ρ k d B).map
+        (𝒮.deformationBoundaryCirclePairArrow
+          (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hJB) :=
+  (rfl)
+
+/-- The comparison of an equivariant boundary complex with itself is the identity. -/
+@[simp]
+theorem boundaryPartialComplexMap_self (hIJ : I ⊆ J) :
+    𝒮.boundaryPartialComplexMap hJB k subset_rfl hIJ subset_rfl = 𝟙 _ := by
+  rw [boundaryPartialComplexMap, deformationBoundaryCirclePairPresheafArrow_self,
+    Functor.whiskerRight_id']
+  -- This is the identity of `deformationBoundaryCirclePairPresheaf ⋙ partialVirtualChainsFunctor`,
+  -- which is the boundary complex by definition.
+  rfl
+
+/-- Comparisons of equivariant boundary complexes compose. -/
+@[reassoc (attr := simp)]
+theorem boundaryPartialComplexMap_comp_boundaryPartialComplexMap {I' I'' J' J'' : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hI'I'' : I' ⊆ I'') (hI''J'' : I'' ⊆ J'')
+    (hJ''J' : J'' ⊆ J') :
+    𝒮.boundaryPartialComplexMap hJB k hII' hI'J' hJ'J ≫
+        𝒮.boundaryPartialComplexMap (hJ'J.trans hJB) k hI'I'' hI''J'' hJ''J' =
+      𝒮.boundaryPartialComplexMap hJB k (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J) := by
+  exact (Functor.whiskerRight_comp _ _ _).symm.trans (by
+    rw [deformationBoundaryCirclePairPresheafArrow_comp_deformationBoundaryCirclePairPresheafArrow]
+    rfl)
+
+/-- **The inclusion of the boundary chains commutes with the comparisons**: the comparison of
+equivariant partial virtual complexes restricts on the chains of the physical boundary to the
+comparison of equivariant boundary complexes. -/
+@[reassoc]
+theorem boundaryPartialComplexInclusion_comp_partialVirtualComplexMap {I' J' : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.boundaryPartialComplexInclusion I hJB k ≫ 𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J =
+      𝒮.boundaryPartialComplexMap hJB k hII' hI'J' hJ'J ≫
+        𝒮.boundaryPartialComplexInclusion I' (hJ'J.trans hJB) k := by
+  refine NatTrans.ext (funext fun K ↦ ?_)
+  rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialComplexInclusion_app,
+    partialVirtualComplexMap_app, boundaryPartialComplexMap_app,
+    boundaryPartialComplexInclusion_app]
+  -- Both sides are the images under `F` of the two equal composites of maps of circle pairs
+  -- (`deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairInclusion`), composed
+  -- at values of the complexes that are values of `F` only by definition, so `F.map_comp` is
+  -- applied as a term on each side.
+  let F := partialVirtualChainsFunctor ρ k d B
+  have h := congrArg F.map
+    (𝒮.deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairInclusion
+      (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _)) hII' hI'J' hJ'J hJB)
+  exact (F.map_comp _ _).symm.trans (h.symm.trans (F.map_comp _ _))
+
+end Complexes
+
 end CircleEquivariantAtlas
 
 end SymplecticGeometry
