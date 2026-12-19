@@ -60,7 +60,19 @@ the API of `SymplecticGeometry.StableMap.moduli` (`thickened.mk`, `thickened.lif
 vectors, the vector `e α` descends to the Kuranishi map
 `SymplecticGeometry.StableMap.kuranishi A α` of each datum `α` of `A`. The arrows of thickened
 maps may permute the extra marks of the markings, so the order of these marks is not part of a
-point of the thickened space. The topology of the thickened spaces is not defined here.
+point of the thickened space.
+
+The image of the normalization of a thickened map under its map and its points in the charts is
+a compact subset `SymplecticGeometry.StableMap.ThickenedMap.chartImage` of `M` times the total
+spaces of the charts. When `A` is not empty, a thickened map is determined up to isomorphism by
+its parameter, its vectors and this image
+(`SymplecticGeometry.StableMap.ThickenedMap.isIsomorphic_iff_chartImage_eq`): over a datum `α`,
+the image fixes the fibre of the chart, hence the curve through `φ α`, and the map. So the graph
+map `SymplecticGeometry.StableMap.graph`, to
+`P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is
+injective (`SymplecticGeometry.StableMap.graph_injective`). The parameter is needed: a constant
+map can be holomorphic for every structure of the family. The topology of the thickened spaces is
+not defined here.
 
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
@@ -371,6 +383,23 @@ theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
   (α.val.chart.family.mem_fibre_iff).mp (α.val.chart.fibreHomeomorph (x.b α) _).property
 
+/-- The point that a thickened map assigns in the chart of a datum depends continuously on the
+point of the normalization. -/
+theorem continuous_chartPoint (x : ThickenedMap Jfam β A) (α : A) :
+    Continuous (x.chartPoint α) :=
+  continuous_subtypeVal.comp ((α.val.chart.fibreHomeomorph (x.b α)).continuous.comp
+    (continuous_quot_mk.comp (x.φ α).toIso.continuous))
+
+/-- Two points of the normalization have the same point in the chart of a datum exactly when
+they have the same image in the glued curve. -/
+theorem chartPoint_eq_chartPoint_iff (x : ThickenedMap Jfam β A) (α : A)
+    {w w' : Σ i, x.curve.X i} :
+    x.chartPoint α w = x.chartPoint α w' ↔
+      (Quotient.mk _ w : GluedCurve x.curve.data) = Quotient.mk _ w' := by
+  rw [chartPoint_def, chartPoint_def, Subtype.val_inj, EquivLike.apply_eq_iff_eq, Quotient.eq,
+    Quotient.eq, gluedRelSetoid_r, gluedRelSetoid_r, ← AuxiliaryIso.coe_toIso,
+    Iso.gluedRel_apply_iff]
+
 /-! ### Isomorphisms of thickened maps -/
 
 -- Exposed and reducible as `SmoothNodalMap.toElements`, so that `x.toChartElements.obj` is
@@ -555,6 +584,101 @@ theorem isIsomorphic_iff : IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧
       chartPoint_map_hom_apply e.hom⟩,
     fun ⟨hp, he, f, hf⟩ ↦ ⟨(Groupoid.isoEquivHom _ _).symm (homMk f hp he hf)⟩⟩
 
+/-! ### The image in the charts -/
+
+/-- The image of the normalization of a thickened map under the map and the points in the charts
+of the data, a compact subset of `M × ((α : A) → α.val.chart.X)`: the normalization is compact,
+having finitely many compact components. -/
+def chartImage (x : ThickenedMap Jfam β A) :
+    TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) :=
+  ⟨Set.range fun w ↦ (x.u w, fun α ↦ x.chartPoint α w),
+    isCompact_range (x.continuous_u.prodMk (continuous_pi x.continuous_chartPoint))⟩
+
+@[simp]
+theorem coe_chartImage (x : ThickenedMap Jfam β A) :
+    (x.chartImage : Set (M × ((α : A) → α.val.chart.X))) =
+      Set.range fun w ↦ (x.u w, fun α ↦ x.chartPoint α w) :=
+  (rfl)
+
+@[simp]
+theorem mem_chartImage_iff (x : ThickenedMap Jfam β A) {q : M × ((α : A) → α.val.chart.X)} :
+    q ∈ x.chartImage ↔ ∃ w, (x.u w, fun α ↦ x.chartPoint α w) = q :=
+  Set.mem_range
+
+@[simp high]
+theorem mk_mem_chartImage (x : ThickenedMap Jfam β A) (w : Σ i, x.curve.X i) :
+    (x.u w, fun α ↦ x.chartPoint α w) ∈ x.chartImage :=
+  x.mem_chartImage_iff.mpr ⟨w, rfl⟩
+
+/-- Isomorphic thickened maps have the same image in the charts. -/
+theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
+  let e : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking := (homToElements f).hom
+  refine TopologicalSpace.Compacts.ext ?_
+  rw [coe_chartImage, coe_chartImage, ← (EquivLike.surjective e).range_comp]
+  congr 1
+  funext w
+  simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply, chartPoint_map_hom_apply]
+
+/-- **A thickened map is determined by its image in the charts.** If `A` is not empty, two
+thickened maps with the same parameter and the same vectors are isomorphic as soon as the image
+in the charts of the first lies in that of the second. For a datum `α` of `A`, the images fix
+the point `b α` of the base, and the isomorphism of curves is `φ α` of the first followed by the
+inverse of `φ α` of the second. -/
+theorem isIsomorphic_of_chartImage_le (hA : A.Nonempty) (hp : x.p = y.p) (he : x.e = y.e)
+    (h : x.chartImage ≤ y.chartImage) : IsIsomorphic x y := by
+  obtain ⟨a, ha⟩ := hA
+  let α : A := ⟨a, ha⟩
+  have hw (w : Σ i, x.curve.X i) :
+      ∃ w', y.u w' = x.u w ∧ ∀ γ, y.chartPoint γ w' = x.chartPoint γ w := by
+    obtain ⟨w', hw'⟩ := y.mem_chartImage_iff.mp (h (x.mk_mem_chartImage w))
+    exact ⟨w', congrArg Prod.fst hw', fun γ ↦ congrFun (congrArg Prod.snd hw') γ⟩
+  have hb : x.b α = y.b α := by
+    obtain ⟨q⟩ := (inferInstance : Nonempty (GluedCurve x.curve.data))
+    obtain ⟨w, -⟩ := Quotient.exists_rep q
+    obtain ⟨w', -, hw'⟩ := hw w
+    rw [← x.proj_chartPoint α w, ← hw' α, proj_chartPoint]
+  -- Compose `φ α` of `x` with the inverse of `φ α` of `y`, over a common point of the base.
+  have key : ∀ {b b' : α.val.chart.B}, b = b' →
+      ∀ (φ : AuxiliaryIso 𝓘(ℂ) ∞ (x.marking α) (α.val.chart.fibre b).marking)
+        (φ' : AuxiliaryIso 𝓘(ℂ) ∞ (y.marking α) (α.val.chart.fibre b').marking),
+      ∃ ψ : AuxiliaryIso 𝓘(ℂ) ∞ (x.marking α) (y.marking α), ∀ w,
+        (α.val.chart.fibreHomeomorph b' (Quotient.mk _ (φ' (ψ w))) : α.val.chart.X) =
+          α.val.chart.fibreHomeomorph b (Quotient.mk _ (φ w)) := by
+    rintro b _ rfl φ φ'
+    exact ⟨φ.trans φ'.symm, fun w ↦ by simp⟩
+  obtain ⟨ψ, hψ⟩ := key hb (x.φ α) (y.φ α)
+  -- Forget the extra marks of `α`: `ψ` respects the ordered marks of the curves.
+  let ψ₀ : AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking :=
+    { toIso := ψ.toIso
+      perm := Equiv.refl _
+      apply_inl' := fun i ↦ by
+        rw [← x.marking_point_inl α i, ← y.marking_point_inl α i, AuxiliaryIso.coe_toIso,
+          AuxiliaryIso.apply_inl]
+      apply_inr' := fun j ↦ j.elim }
+  have hψ₀ (w : Σ i, x.curve.X i) : ψ₀ w = ψ w := by
+    rw [← AuxiliaryIso.coe_toIso ψ₀, ← AuxiliaryIso.coe_toIso ψ]
+  have hglued (w : Σ i, x.curve.X i) :
+      ∃ w', y.u w' = x.u w ∧ (∀ γ, y.chartPoint γ w' = x.chartPoint γ w) ∧
+        (Quotient.mk _ (ψ₀ w) : GluedCurve y.curve.data) = Quotient.mk _ w' := by
+    obtain ⟨w', hu, hc⟩ := hw w
+    refine ⟨w', hu, hc, (y.chartPoint_eq_chartPoint_iff α).mp ?_⟩
+    rw [hc α, hψ₀, chartPoint_def, chartPoint_def]
+    exact hψ w
+  refine ⟨(Groupoid.isoEquivHom _ _).symm (homMkOfAuxiliaryIso hp he ψ₀ (funext fun w ↦ ?_)
+    fun γ w ↦ ?_)⟩
+  · obtain ⟨w', hu, -, hq⟩ := hglued w
+    rw [Function.comp_apply, ← GluedCurve.lift_mk y.curve.data y.u y.apply_fstPoint, hq,
+      GluedCurve.lift_mk, hu]
+  · obtain ⟨w', -, hc, hq⟩ := hglued w
+    rw [(y.chartPoint_eq_chartPoint_iff γ).mpr hq, hc]
+
+/-- If `A` is not empty, two thickened maps are isomorphic exactly when they have the same
+parameter, the same vectors and the same image in the charts. -/
+theorem isIsomorphic_iff_chartImage_eq (hA : A.Nonempty) :
+    IsIsomorphic x y ↔ x.p = y.p ∧ x.e = y.e ∧ x.chartImage = y.chartImage :=
+  ⟨fun ⟨f⟩ ↦ ⟨p_eq_of_hom f.hom, e_eq_of_hom f.hom, chartImage_eq_of_hom f.hom⟩,
+    fun ⟨hp, he, h⟩ ↦ isIsomorphic_of_chartImage_le hA hp he h.le⟩
+
 end ThickenedMap
 
 /-! ### The thickened spaces -/
@@ -623,6 +747,33 @@ def kuranishi (α : A) : thickened Jfam g n β A → α.val.E :=
 theorem kuranishi_mk (α : A) (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
     kuranishi A α (thickened.mk x hx) = x.e α :=
   thickened.lift_mk _ _ x hx
+
+/-- **The graph map** of the thickened space: the class of a thickened map goes to its parameter,
+the compact image of its normalization in `M` times the total spaces of the charts of the data
+under the map and the isomorphisms to the fibres (`ThickenedMap.chartImage`), and its vectors.
+It is injective when `A` is not empty (`graph_injective`). -/
+def graph (Jfam : P → SmoothAlmostComplexStructure I M) (β : secondHomology M)
+    (A : Finset (Datum I M g n)) :
+    thickened Jfam g n β A →
+      P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E) :=
+  thickened.lift (fun x _ ↦ (x.p, x.chartImage, x.e)) fun _ _ _ _ ⟨f⟩ ↦ by
+    rw [ThickenedMap.p_eq_of_hom f.hom, ThickenedMap.chartImage_eq_of_hom f.hom,
+      ThickenedMap.e_eq_of_hom f.hom]
+
+@[simp]
+theorem graph_mk (x : ThickenedMap Jfam β A) (hx : Finite (Aut x)) :
+    graph Jfam β A (thickened.mk x hx) = (x.p, x.chartImage, x.e) :=
+  thickened.lift_mk _ _ x hx
+
+/-- **The graph map is injective** when `A` is not empty: a point of the thickened space is
+determined by its parameter, its image in the charts and its vectors. -/
+theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) := by
+  intro c c' h
+  induction c with | h x hx => ?_
+  induction c' with | h y hy => ?_
+  rw [graph_mk, graph_mk, Prod.mk.injEq, Prod.mk.injEq] at h
+  exact thickened.mk_eq_mk_iff.mpr (ThickenedMap.isIsomorphic_of_chartImage_le
+    (Finset.nonempty_of_ne_empty hA) h.1 h.2.2 h.2.1.le)
 
 end ThickenedMap
 
