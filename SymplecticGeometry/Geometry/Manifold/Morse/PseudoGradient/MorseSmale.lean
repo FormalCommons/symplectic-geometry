@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Transversality
+import SymplecticGeometry.Algebra.BigOperators.Module
+import Mathlib.Order.CountableDenseLinearOrder
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.InvariantSets
@@ -59,9 +61,13 @@ The declarations named in this section without a namespace are in
 * A source `p` below `c` is not affected by the slab fields: they vanish below `c₁`, where the
   unstable set of `p` and the trajectories from it lie, so the pair is transverse for the joint
   parameter as soon as it is for the block of the earlier parameters; under the projection to
-  that block, preimages of null sets are null (`LinearMap.quasiMeasurePreserving_of_surjective`).
+  that block, preimages of null sets are null (`LinearMap.quasiMeasurePreserving_of_surjective`),
+  and the pair has the same trajectories and tangent cones for both fields
+  (`unstableSet_inter_stableSet_eq_of_eqOn`,
+  `span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_eq_of_eqOn`).
 
-The induction is that of Tau Ceti's private declarations `AeBelow`, `AeBelow.step`, `aeBelow`,
+The induction is that of Tau Ceti's private declarations `AeBelow`, `AeBelow.of_forall_le`,
+`AeBelow.step`, `aeBelow`,
 `TransverseBelow.step` and `span_eq_top_of_value_eq`
 (`TauCeti/Analysis/Calculus/Morse/MorseSmale/Generic/Basic.lean`), which prove
 `TauCeti.exists_ae_transverse_perturb_below` for perturbations of a function on a vector space.
@@ -177,15 +183,15 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
     rcases lt_or_ge (f a) v with hav | hav
     · linarith [hv a ha hav]
     · linarith
+  have hKc₂ : K ⊆ {x | f x ≤ c₂} := union_subset (fun x hx ↦ ((hKhc hx).trans (hc1.trans h12)).le)
+    fun x hx ↦ (hKkW hx).2.le
   -- Small parameters of the earlier family keep the field adapted.
   obtain ⟨δa, hδa, hadapt₀⟩ := hX₀.exists_pos_forall_norm_lt_add_sum_smul
     (hf.contMDiff.of_le (by simp)) hh hKh hhK hKhf
   -- Almost every small joint parameter makes all pairs transverse at the time-`T` images of `C`.
   obtain ⟨δ₁, hδ₁, hae₁⟩ :=
     exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq_top volume hX₀ hf
-      hY (hKh.union hKk) hYK hKf (c₁ := c₁) (c₂ := c₂)
-      (union_subset (fun x hx ↦ ((hKhc hx).trans (hc1.trans h12)).le)
-        fun x hx ↦ (hKkW hx).2.le)
+      hY (hKh.union hKk) hYK hKf (c₁ := c₁) (c₂ := c₂) hKc₂
       (fun j x hx ↦ hkK j x fun h ↦ (not_lt.2 hx) (hKkW h).1) hρ hband hC
       (fun x hx ↦ (hCc x hx).symm ▸ h23) (fun x hx ↦ by rw [hφ₀]; exact (hTC x hx).2)
       hspan
@@ -210,24 +216,18 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
   · -- The source lies below the slab, where the joint field is the field of the earlier block.
     have hX' := hadapt₀ (L s) hsδa
     have heq : EqOn (X₀ + ∑ i, s i • Y i) (X₀ + ∑ i, L s i • h i) {x | f x < c₁} := by
-      intro x hx
-      have hk0 : ∀ j, k j x = 0 := fun j ↦ hkK j x fun h ↦ (lt_asymm hx) (hKkW h).1
-      simp [Y, L, Fintype.sum_sum_type, Finset.sum_apply, hk0]; rfl
-    have hU : IsOpen {x | f x < c₁} := isOpen_lt hfc continuous_const
+      have hLs : ∀ i, L s i = s (Sum.inl i) := fun i ↦ LinearMap.funLeft_apply _ _ _ _ _
+      simp only [Fintype.sum_sum_type, ← add_assoc, hLs, Y, Sum.elim_inl, Sum.elim_inr]
+      refine (Pi.eqOn_add_sum_smul_compl (g := X₀ + ∑ i, s (Sum.inl i) • h i)
+        (K := {x | c₁ < f x}) (t := Finset.univ) (fun j _ x hx ↦ hkK j x fun hK ↦ hx (hKkW hK).1)
+        (fun j ↦ s (Sum.inr j))).mono ?_
+      intro x hx hx'
+      exact lt_asymm (mem_ofPred.1 hx) (mem_ofPred.1 hx')
     have hpU : f p < c₁ := hpc.trans hc1
-    have hu : φ.unstableSet p = hX'.flow.unstableSet p :=
-      hX'.unstableSet_eq_of_eqOn hXs (heq.mono fun x hx ↦ (show f x ≤ f p from hx).trans_lt hpU)
-        (Filter.eventuallyEq_of_mem (hU.mem_nhds hpU) heq)
-    have hs := hX'.stableSet_inter_eq_of_eqOn hXs heq q
-    have hyU : f y < c₁ := (Flow.le_of_mem_unstableSet_of_antitone hy.1 hfc.continuousAt
-      (hXs.antitone_flow y)).trans_lt hpU
-    have hyU' : {x | f x < c₁} ∈ 𝓝 y := hU.mem_nhds hyU
-    have hys : y ∈ hX'.flow.stableSet q := ((hs.subset ⟨hy.2, hyU⟩).1)
-    have htc : mtangentConeAt 𝓘(ℝ, E) (φ.stableSet q) y =
-        mtangentConeAt 𝓘(ℝ, E) (hX'.flow.stableSet q) y := by
-      rw [← mtangentConeAt_inter_nhds hyU', hs, mtangentConeAt_inter_nhds hyU']
-    rw [hu, htc]
-    exact hs₀ hsε₀ hX' hp hq hpc ⟨hu ▸ hy.1, hys⟩
+    rw [hX'.span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_eq_of_eqOn hXs heq
+      hpU q hy.1]
+    exact hs₀ hsε₀ hX' hp hq hpc
+      ((hX'.unstableSet_inter_stableSet_eq_of_eqOn hXs heq hpU q).subset hy)
   -- The source has value `v`.
   obtain rfl | hpq := eq_or_ne p q
   · obtain rfl := hXs.eq_of_mem_unstableSet_inter_stableSet hy
@@ -241,10 +241,8 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
     ⟨hqc.trans hc3, hpv ▸ h3v⟩
   have hxu : φ t₀ y ∈ φ.unstableSet p := Flow.isInvariant_unstableSet φ p t₀ hy.1
   have hxu₀ : φ t₀ y ∈ hX₀.flow.unstableSet p :=
-    ((hX₀.unstableSet_add_sum_smul_inter_eq hXs hYK (c := c₂)
-      (union_subset (fun x hx ↦ ((hKhc hx).trans (hc1.trans h12)).le)
-        fun x hx ↦ (hKkW hx).2.le) p).subset ⟨hxu, by
-          rw [mem_ofPred_eq, ht₀]; exact h23⟩).1
+    ((hX₀.unstableSet_add_sum_smul_inter_eq hXs hYK hKc₂ p).subset ⟨hxu, by
+      rw [mem_ofPred_eq, ht₀]; exact h23⟩).1
   have hxC : φ t₀ y ∈ C :=
     mem_iUnion₂.2 ⟨p, ⟨mem_criticalPoints_iff_mfderiv_eq_zero.2 hp, hpv⟩, hxu₀, ht₀⟩
   have hTt : φ T (φ t₀ y) = φ (T + t₀) y := by rw [Flow.map_add]
@@ -259,8 +257,7 @@ below it. -/
 private theorem aeBelow (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMorse 𝓘(ℝ, E) f)
     (c : ℝ) : AeBelow f X₀ c := by
   classical
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using hf.finite_criticalPoints_inter isCompact_univ
+  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := hf.finite_criticalPoints
   set V : Finset ℝ := hfin.toFinset.image f
   have hmem : ∀ a, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → f a ∈ V := fun a ha ↦
     Finset.mem_image_of_mem f (hfin.mem_toFinset.2 (mem_criticalPoints_iff_mfderiv_eq_zero.2 ha))
@@ -280,12 +277,11 @@ private theorem aeBelow (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMorse �
       obtain ⟨-, hvc⟩ := Finset.mem_filter.1 (Finset.max'_mem _ hne)
       obtain ⟨c₀, hc₀, hlow⟩ : ∃ c₀ < (V.filter (· < c')).max' hne,
           ∀ w ∈ V, w < (V.filter (· < c')).max' hne → w < c₀ := by
-        generalize (V.filter (· < c')).max' hne = v
-        have : Nonempty {w : ℝ // w < v} := ⟨⟨v - 1, sub_one_lt v⟩⟩
-        obtain ⟨m, hm⟩ := Finset.exists_le ((V.filter (· < v)).subtype (· < v))
-        obtain ⟨c₀, hmc, hc₀⟩ := exists_between m.property
-        exact ⟨c₀, hc₀, fun w hw hwv ↦ (Subtype.coe_le_coe.2 (hm ⟨w, hwv⟩
-          (Finset.mem_subtype.2 (Finset.mem_filter.2 ⟨hw, hwv⟩)))).trans_lt hmc⟩
+        obtain ⟨c₀, hlo, hhi⟩ := Order.exists_between_finsets
+          (V.filter (· < (V.filter (· < c')).max' hne)) {(V.filter (· < c')).max' hne}
+          (by simp +contextual)
+        exact ⟨c₀, hhi _ (Finset.mem_singleton_self _),
+          fun w hw hwv ↦ hlo w (Finset.mem_filter.2 ⟨hw, hwv⟩)⟩
       have hmem' : ∀ a, mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f a = 0 → f a < c' → f a ∈ V.filter (· < c') :=
         fun a ha hlt ↦ Finset.mem_filter.2 ⟨hmem a ha, hlt⟩
       refine AeBelow.step hX₀ hf hc₀ hvc.le (fun a ha hlt ↦ hlow _ (hmem a ha) hlt)
@@ -312,16 +308,15 @@ with `X₀` on an open set containing every critical point of `f` and satisfies 
 condition: for all critical points `a` and `b`, the unstable manifold of `a` and the stable
 manifold of `b` for `X` meet transversally.
 
-Unlike Theorem 2.2.5 of [AudinDamian2014], this does not say that `X` can be taken close to `X₀`,
-nor that such fields are dense. -/
+This states neither that `X` can be taken close to `X₀` nor that such fields are dense; whether
+Theorem 2.2.5 of [AudinDamian2014] asserts either was not checked against the book (`ERRATA.md`,
+*Audin–Damian's Theorem 2.2.5 without closeness to the given field*). -/
 theorem exists_isMorseSmale_eqOn (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f) :
     ∃ (X : (x : M) → TangentSpace 𝓘(ℝ, E) x) (hX : IsAdaptedPseudoGradient f X) (U : Set M),
       IsOpen U ∧ criticalPoints 𝓘(ℝ, E) f ⊆ U ∧ EqOn X X₀ U ∧ hX.IsMorseSmale := by
   -- All critical values lie below some level `m + 1`.
-  have hfin : (criticalPoints 𝓘(ℝ, E) f).Finite := by
-    simpa using hf.finite_criticalPoints_inter isCompact_univ
-  obtain ⟨m, hm⟩ := (hfin.image f).bddAbove
+  obtain ⟨m, hm⟩ := (hf.finite_criticalPoints.image f).bddAbove
   obtain ⟨ι, _, Y, K, hK, hY, hYK, -, hKf, -, ε, hε, hae⟩ := hX₀.aeBelow hf (m + 1)
   obtain ⟨δ, hδ, hadapt⟩ := hX₀.exists_pos_forall_norm_lt_add_sum_smul
     (hf.contMDiff.of_le (by simp)) hY hK hYK hKf
@@ -335,7 +330,7 @@ theorem exists_isMorseSmale_eqOn (hX₀ : IsAdaptedPseudoGradient f X₀)
   refine ⟨_, hXs, Kᶜ, hK.isClosed.isOpen_compl, fun a ha haK ↦
     hKf a haK (mem_criticalPoints_iff_mfderiv_eq_zero.1 ha), fun x hx ↦ ?_,
     .of_forall fun p q y hp hq hy ↦ hs (hsn.trans_le (min_le_left _ _)) hXs hp hq ?_ hy⟩
-  · simp [Finset.sum_apply, hYK _ x hx]; rfl
+  · exact Pi.eqOn_add_sum_smul_compl (g := X₀) (t := Finset.univ) (fun i _ ↦ hYK i) s hx
   · exact (hm (mem_image_of_mem f (mem_criticalPoints_iff_mfderiv_eq_zero.2 hp))).trans_lt
       (lt_add_one m)
 

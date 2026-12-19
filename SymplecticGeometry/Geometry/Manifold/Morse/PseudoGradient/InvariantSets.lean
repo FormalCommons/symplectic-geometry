@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Bott.Flow
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Flow
+public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Stable
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import TauCeti.Dynamics.Flow.Lyapunov
@@ -65,6 +66,14 @@ inclusions give equalities.
   adapted pseudo-gradients: two fields adapted to `f` that agree on `f ⁻¹' Ioo c' c''` give a
   point `q` with `c' < f q` stable sets that agree on `{x | f x < c''}`, and a point `q` with
   `f q < c''` unstable sets that agree on `{x | c' < f x}`.
+* `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_of_eqOn_of_lt`,
+  `TauCeti.IsAdaptedPseudoGradient.unstableSet_inter_stableSet_eq_of_eqOn` and, in the same
+  namespace, `span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_eq_of_eqOn`:
+  two adapted pseudo-gradients that agree on `{x | f x < c}` give a point `p` with `f p < c`
+  the same unstable set and the same trajectories to any point `q`, and at each point of the
+  unstable set of `p` the tangent cones of that set and of the stable set of `q` span the same
+  subspace. The tangent cones of stable sets agree below `c`
+  (`TauCeti.IsAdaptedPseudoGradient.mtangentConeAt_stableSet_eq_of_eqOn`).
 
 ## Implementation notes
 
@@ -420,6 +429,69 @@ theorem unstableSet_inter_eq_of_eqOn_Ioo (hX : IsAdaptedPseudoGradient f X)
   rw [← hX.isBottAdaptedPseudoGradient_flow, ← hX'.isBottAdaptedPseudoGradient_flow]
   exact hX.isBottAdaptedPseudoGradient.unstableSet_inter_eq_of_eqOn_Ioo
     hX'.isBottAdaptedPseudoGradient hXX' hq
+
+/-- **Unstable sets of points below a level, for fields that agree below it.** Let `X` be adapted
+to `f` and `X'` adapted to some function. If `X' = X` on `{x | f x < c}` and `f p < c`, then the
+unstable set of `p` for the flow of `X'` is that for the flow of `X`. -/
+theorem unstableSet_eq_of_eqOn_of_lt (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) {p : M}
+    (hp : f p < c) :
+    hX'.flow.unstableSet p = hX.flow.unstableSet p :=
+  hX.unstableSet_eq_of_eqOn hX' (hXX'.mono fun x hx ↦ (show f x ≤ f p from hx).trans_lt hp)
+    (eventuallyEq_of_mem ((isOpen_lt hX.mdifferentiable.continuous continuous_const).mem_nhds hp)
+      hXX')
+
+/-- **Trajectories from below a level, for fields that agree below it.** Let `X` be adapted to
+`f` and `X'` adapted to some function. If `X' = X` on `{x | f x < c}` and `f p < c`, then for
+every point `q`, the unstable set of `p` meets the stable set of `q` in the same set for the
+flows of `X'` and of `X`. -/
+theorem unstableSet_inter_stableSet_eq_of_eqOn (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) {p : M}
+    (hp : f p < c) (q : M) :
+    hX'.flow.unstableSet p ∩ hX'.flow.stableSet q =
+      hX.flow.unstableSet p ∩ hX.flow.stableSet q := by
+  have hfc : Continuous f := hX.mdifferentiable.continuous
+  have hu := hX.unstableSet_eq_of_eqOn_of_lt hX' hXX' hp
+  have hs := Set.ext_iff.1 (hX.stableSet_inter_eq_of_eqOn hX' hXX' q)
+  have hlt : ∀ y ∈ hX.flow.unstableSet p, f y < c := fun y hy ↦
+    (Flow.le_of_mem_unstableSet_of_antitone hy hfc.continuousAt (hX.antitone_flow y)).trans_lt hp
+  rw [hu]
+  ext y
+  exact ⟨fun hy ↦ ⟨hy.1, ((hs y).1 ⟨hy.2, hlt y hy.1⟩).1⟩,
+    fun hy ↦ ⟨hy.1, ((hs y).2 ⟨hy.2, hlt y hy.1⟩).1⟩⟩
+
+/-- **Tangent cones of stable sets below a level, for fields that agree below it.** Let `X` be
+adapted to `f` and `X'` adapted to some function. If `X' = X` on `{x | f x < c}`, then at
+every point `y` with `f y < c`, the stable sets of any point `q` for the flows of `X'` and of
+`X` have the same tangent cone. -/
+theorem mtangentConeAt_stableSet_eq_of_eqOn (hX : IsAdaptedPseudoGradient f X)
+    (hX' : IsAdaptedPseudoGradient g X') {c : ℝ} (hXX' : EqOn X' X {x | f x < c}) (q : M)
+    {y : M} (hy : f y < c) :
+    mtangentConeAt 𝓘(ℝ, E) (hX'.flow.stableSet q) y =
+      mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet q) y := by
+  have hU : {x | f x < c} ∈ 𝓝 y :=
+    (isOpen_lt hX.mdifferentiable.continuous continuous_const).mem_nhds hy
+  rw [← mtangentConeAt_inter_nhds hU, hX.stableSet_inter_eq_of_eqOn hX' hXX' q,
+    mtangentConeAt_inter_nhds hU]
+
+/-- **Transversality from below a level depends only on the field below it.** Let `X` be adapted
+to `f` and `X'` adapted to some function, with `X' = X` on `{x | f x < c}`, and let `f p < c`.
+At every point `y` of the unstable set of `p` for the flow of `X'`, the tangent cones of the
+unstable set of `p` and of the stable set of any point `q` span the same subspace for the flows of
+`X'` and of `X`. -/
+theorem span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_eq_of_eqOn
+    (hX : IsAdaptedPseudoGradient f X) (hX' : IsAdaptedPseudoGradient g X') {c : ℝ}
+    (hXX' : EqOn X' X {x | f x < c}) {p : M} (hp : f p < c) (q : M) {y : M}
+    (hy : y ∈ hX'.flow.unstableSet p) :
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX'.flow.unstableSet p) y) ⊔
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX'.flow.stableSet q) y) =
+      Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.unstableSet p) y) ⊔
+        Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet q) y) := by
+  have hfc : Continuous f := hX.mdifferentiable.continuous
+  have hu := hX.unstableSet_eq_of_eqOn_of_lt hX' hXX' hp
+  rw [hu] at hy ⊢
+  rw [hX.mtangentConeAt_stableSet_eq_of_eqOn hX' hXX' q
+    ((Flow.le_of_mem_unstableSet_of_antitone hy hfc.continuousAt (hX.antitone_flow y)).trans_lt hp)]
 
 end IsAdaptedPseudoGradient
 

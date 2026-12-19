@@ -3551,11 +3551,7 @@ Palais1960.
 
 - **Kind:** `difference`.
 - **Where:** [AudinDamian2014], Theorem 2.2.5 and its proof in §2.2.
-- **Difference:** as #17668 and #17694 describe it, the theorem perturbs
-  a given pseudo-gradient of a Morse function on a compact manifold into
-  one that satisfies the Smale condition, equal to the given field near
-  the critical points, and the perturbed field may be chosen as close to
-  the given one as one wishes. The library's
+- **Difference:** the library's
   `TauCeti.IsAdaptedPseudoGradient.exists_isMorseSmale_eqOn`
   (`Morse/PseudoGradient/MorseSmale.lean`) gives a Morse–Smale adapted
   pseudo-gradient that agrees with the given one on an open set containing
@@ -3563,7 +3559,13 @@ Palais1960.
   writes the field as `X₀ + ∑ i, s i • Y i` with fixed fields `Y i` and
   takes `s` in a ball of any radius, so closeness in a norm on the span of
   the `Y i` would follow from the same argument; the theorem does not
-  state it because nothing in the library uses it yet.
+  state it because nothing in the library uses it yet (#18818 asks for
+  the parametric form). Whether Theorem 2.2.5 itself asserts closeness to
+  the given field or density was not checked, since the book was not
+  read. Of the accounts compared, #17668 cites the theorem only as the
+  published proof of Smale's induction, #17694 names closeness and
+  density only as differences that might exist, and Tau Ceti's account
+  says only that the Smale condition is generic.
 - **Compared with:** the accounts of the theorem in #17668 and #17694,
   and in the module docstring of Tau Ceti's
   `TauCeti/Analysis/Calculus/Morse/MorseSmale/Generic/Basic.lean`; the
