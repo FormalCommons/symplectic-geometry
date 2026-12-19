@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
-public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module.Basic
 
 /-!
 # Restricting the sheaf of locally constant functions to an open subset
