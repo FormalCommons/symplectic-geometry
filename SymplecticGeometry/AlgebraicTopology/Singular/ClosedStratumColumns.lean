@@ -96,10 +96,8 @@ stratum of `s` in `M^{≤t}` with those of the closed stratum of `s` in `M^{<t}`
 the complement of `p` and with coefficients in the line of `s`: both are isomorphic to the
 relative chains of the closed stratum of `s` in `M`. -/
 def closedStratumPieceIso {s : S} (hst : s < t) :
-    stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-        ((L.restrictPreimage (Iic t)).line ⟨s, hst.le⟩) ⟨s, hst.le⟩ ≅
-      stratumChains C ((Iio t).restrictPreimage σ) p
-        ((L.restrictPreimage (Iio t)).line ⟨s, hst⟩) ⟨s, hst⟩ :=
+    stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s) ⟨s, hst.le⟩ ≅
+      stratumChains C ((Iio t).restrictPreimage σ) p (L.line s) ⟨s, hst⟩ :=
   stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) (L.line s)
       ⟨s, hst.le⟩ ≪≫
     (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line s) ⟨s, hst⟩).symm
@@ -129,16 +127,11 @@ theorem closedStratumPieceIso_hom_comp_stratumChainsMap {s u : S} (hst : s < t) 
       stratumChainsMap (closedStratumPoint p) (L.restrictPreimage (Iic t))
           (s := ⟨s, hst.le⟩) (t := ⟨u, hut.le⟩) hsu hdim ≫
         (closedStratumPieceIso p L hut).hom := by
-  -- The lines of the two restrictions are those of `L` only after unfolding
-  -- `StratumLines.restrictPreimage`, which `rw` does not do, so the steps are composed as terms.
-  have h₁ := stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap (IsLowerSet.Iio t) p L
-    (s := ⟨s, hst⟩) (t := ⟨u, hut⟩) hsu hdim
-  have h₂ := stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap (IsLowerSet.Iic t)
-    (closedStratumPoint p) L (s := ⟨s, hst.le⟩) (t := ⟨u, hut.le⟩) hsu hdim
-  have h₁' := (Iso.inv_comp_eq _).2 (((Iso.eq_comp_inv _).2 h₁.symm).trans (Category.assoc ..))
-  rw [closedStratumPieceIso_hom, closedStratumPieceIso_hom]
-  exact (Category.assoc ..).trans ((congrArg (_ ≫ ·) h₁').trans ((Category.assoc ..).symm.trans
-    ((congrArg (· ≫ _) h₂).trans (Category.assoc ..))))
+  rw [closedStratumPieceIso_hom, closedStratumPieceIso_hom, Category.assoc,
+    ← stratumChainsMap_comp_stratumChainsRestrictPreimageIso_inv (IsLowerSet.Iio t) p L
+      (s := ⟨s, hst⟩) (t := ⟨u, hut⟩),
+    stratumChainsRestrictPreimageIso_hom_comp_stratumChainsMap_assoc (IsLowerSet.Iic t)
+      (closedStratumPoint p) L (s := ⟨s, hst.le⟩) (t := ⟨u, hut.le⟩)]
 
 end Pieces
 
@@ -164,14 +157,13 @@ def closedStratumColumnSuccIso (i : ℕ) :
 theorem ι_closedStratumColumnSuccIso_hom (i : ℕ) {s : S} (hst : s < t)
     (hs : dim s = dim t - ↑(i + 1)) :
     biproduct.ι (fun s : {s : Iic t // dim s = dim t - ↑(i + 1)} ↦
-          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-            ((L.restrictPreimage (Iic t)).line s.val) s.val)
+          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
+            s.val)
         ⟨⟨s, hst.le⟩, hs⟩ ≫
         (closedStratumColumnSuccIso p L i).hom =
       (closedStratumPieceIso p L hst).hom ≫
         biproduct.ι (fun s : {s : Iio t // dim s = dim t - 1 - ↑i} ↦
-          stratumChains C ((Iio t).restrictPreimage σ) p ((L.restrictPreimage (Iio t)).line s.val)
-            s.val)
+          stratumChains C ((Iio t).restrictPreimage σ) p (L.line s.val.val) s.val)
           ⟨⟨s, hst⟩, by dsimp only; push_cast at hs; omega⟩ := by
   -- The summands of `biproduct.whiskerEquiv` are indexed by `closedStratumColumnSuccEquiv i`
   -- applied to the index, which is the index of the right side only after unfolding the
@@ -185,12 +177,11 @@ theorem closedStratumColumnSuccIso_hom_π (i : ℕ) {s : S} (hst : s < t)
     (hs : dim s = dim t - 1 - ↑i) :
     (closedStratumColumnSuccIso p L i).hom ≫
         biproduct.π (fun s : {s : Iio t // dim s = dim t - 1 - ↑i} ↦
-          stratumChains C ((Iio t).restrictPreimage σ) p ((L.restrictPreimage (Iio t)).line s.val)
-            s.val)
+          stratumChains C ((Iio t).restrictPreimage σ) p (L.line s.val.val) s.val)
           ⟨⟨s, hst⟩, hs⟩ =
       biproduct.π (fun s : {s : Iic t // dim s = dim t - ↑(i + 1)} ↦
-          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-            ((L.restrictPreimage (Iic t)).line s.val) s.val)
+          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
+            s.val)
           ⟨⟨s, hst.le⟩, by dsimp only; push_cast; omega⟩ ≫
         (closedStratumPieceIso p L hst).hom :=
   (congrArg (· ≫ _) (biproduct.whiskerEquiv_hom_eq_lift _ _)).trans
@@ -210,16 +201,15 @@ theorem stratifiedChainsColumnD_comp_closedStratumColumnSuccIso_hom (i : ℕ) :
   obtain ⟨⟨u, hut⟩, hu⟩ := u
   have hrt' : r < t := by
     simpa using (closedStratumColumnSuccEquiv (i + 1) ⟨⟨r, hrt⟩, hr⟩).val.property
-  rw [Category.assoc, Category.assoc, closedStratumColumnSuccIso_hom_π p L i hut hu,
-    ← Category.assoc (biproduct.ι _ _) (closedStratumColumnSuccIso p L (i + 1)).hom,
-    ι_closedStratumColumnSuccIso_hom p L (i + 1) hrt' hr]
+  simp only [Category.assoc, closedStratumColumnSuccIso_hom_π p L i hut hu,
+    ι_closedStratumColumnSuccIso_hom_assoc p L (i + 1) hrt' hr]
   by_cases hru : r < u
-  · rw [ι_stratifiedChainsColumnD_π_of_lt_assoc _ _ _ _ _ _ hru, Category.assoc,
-      Category.assoc, ι_stratifiedChainsColumnD_π_of_lt _ _ _ _ _ _ hru,
+  · rw [ι_stratifiedChainsColumnD_π_of_lt_assoc _ (L.restrictPreimage (Iic t)) _ _ _ _ hru,
+      ι_stratifiedChainsColumnD_π_of_lt _ (L.restrictPreimage (Iio t)) _ _ _ _ hru,
       closedStratumPieceIso_hom_comp_stratumChainsMap]
-  · rw [ι_stratifiedChainsColumnD_π_of_not_lt_assoc _ _ _ _ _ _ hru,
-      Category.assoc, Category.assoc,
-      ι_stratifiedChainsColumnD_π_of_not_lt _ _ _ _ _ _ hru, zero_comp, comp_zero]
+  · rw [ι_stratifiedChainsColumnD_π_of_not_lt_assoc _ (L.restrictPreimage (Iic t)) _ _ _ _ hru,
+      ι_stratifiedChainsColumnD_π_of_not_lt _ (L.restrictPreimage (Iio t)) _ _ _ _ hru, zero_comp,
+      comp_zero]
 
 /-- The column of index `0` of the double complex of stratified chains of the closed stratum
 `M^{≤t}` at `p`, of dimension `dim t`, is isomorphic to the relative chains of
@@ -230,29 +220,25 @@ def closedStratumColumnZeroIso (h : TauCeti.IsCellLike σ dim) :
       stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line t)
         ⟨t, le_rfl⟩ :=
   stratifiedChainsColumnZeroIsoOfIsTop (closedStratumPoint p) (L.restrictPreimage (Iic t))
-    (h.restrictPreimage (IsLowerSet.Iic t)) (t := ⟨t, le_rfl⟩) fun s ↦ s.property
+    (h.restrictPreimage (IsLowerSet.Iic t)) (t := ⟨t, le_rfl⟩)
+    -- Typed as `IsTop`, so that `stratifiedChainsColumnZeroIsoOfIsTop_hom`/`_inv` rewrite this.
+    (show IsTop _ from fun s ↦ s.property)
 
 theorem closedStratumColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim) :
     (closedStratumColumnZeroIso p L h).hom =
       biproduct.π (fun s : {s : Iic t // dim s = dim t - ↑(0 : ℕ)} ↦
-          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-            ((L.restrictPreimage (Iic t)).line s.val) s.val)
-        ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  -- The line of `t` in the statement of `stratifiedChainsColumnZeroIsoOfIsTop_hom` is that of
-  -- `L.restrictPreimage (Iic t)`, which is `L.line t` only after unfolding, so `simp` does not
-  -- use the lemma and it is applied as a term.
-  stratifiedChainsColumnZeroIsoOfIsTop_hom _ _ _ _
+          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
+            s.val)
+        ⟨⟨t, le_rfl⟩, by simp⟩ := by
+  rw [closedStratumColumnZeroIso, stratifiedChainsColumnZeroIsoOfIsTop_hom]
 
 theorem closedStratumColumnZeroIso_inv (h : TauCeti.IsCellLike σ dim) :
     (closedStratumColumnZeroIso p L h).inv =
       biproduct.ι (fun s : {s : Iic t // dim s = dim t - ↑(0 : ℕ)} ↦
-          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-            ((L.restrictPreimage (Iic t)).line s.val) s.val)
-        ⟨⟨t, le_rfl⟩, by simp⟩ :=
-  -- The line of `t` in the statement of `stratifiedChainsColumnZeroIsoOfIsTop_inv` is that of
-  -- `L.restrictPreimage (Iic t)`, which is `L.line t` only after unfolding, so `simp` does not
-  -- use the lemma and it is applied as a term.
-  stratifiedChainsColumnZeroIsoOfIsTop_inv _ _ _ _
+          stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p) (L.line s.val.val)
+            s.val)
+        ⟨⟨t, le_rfl⟩, by simp⟩ := by
+  rw [closedStratumColumnZeroIso, stratifiedChainsColumnZeroIsoOfIsTop_inv]
 
 end Columns
 
