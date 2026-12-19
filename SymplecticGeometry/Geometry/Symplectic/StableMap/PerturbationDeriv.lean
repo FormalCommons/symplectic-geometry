@@ -101,13 +101,7 @@ theorem sectionDeriv_eq_toFun_deriv_of_eq_zero (η : Perturbation C E J)
     (fun z ↦ by simp [variation_apply]) (by simp)]
   simp only [map_zero, sectionDeriv_zero (hu.continuous z).continuousAt, smul_zero, zero_add,
     one_smul]
-  -- Along the constant family, the reading in the chart at `u 0 z` is `t ↦ η (u 0) z (e t)`.
-  have hread : sectionInChart (u 0 z) (fun _ : ℝ ↦ u 0)
-      (fun t w ↦ η.toFun (u 0) w (e t)) z = fun t ↦ η.toFun (u 0) z (e t) := by
-    funext t
-    rw [sectionInChart_def, mfderiv_extChartAt_self]
-    exact ContinuousLinearMap.id_comp _
-  rw [sectionDeriv_eq_deriv_self continuousAt_const, hread]
+  rw [sectionDeriv_const]
   -- The derivative is computed in `ℂ →L[ℝ] E'`: Lean finds no norm on the maps between the
   -- tangent spaces, which are that space only by definition.
   exact (HasFDerivAt.comp_hasDerivAt (E := ℂ →L[ℝ] E') (0 : ℝ) (η.toFun (u 0) z).hasFDerivAt

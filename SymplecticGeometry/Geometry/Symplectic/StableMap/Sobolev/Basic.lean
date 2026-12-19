@@ -354,6 +354,9 @@ private theorem contMDiff_fiberEquiv_symm_comp_toFun (i : ι) (e : E)
           (η.toFun u₀ ⟨i, y⟩ e)) := by
   have hJ (y : C i) := J.contMDiffAt_pullbackComplexStructure ((componentMap hu₀ i).contMDiff y)
   have hI := (J.pullbackComplexStructure (componentMap hu₀ i)).contMDiff_hom_fiberEquiv_symm G hJ
+  -- `SymplecticGeometry.StableMap.contMDiff_hom_section_iff_contMDiff_totalSpace` reads the
+  -- pull-back along `ContinuousMap.mk (fun y ↦ u₀ ⟨i, y⟩) _`, which is `componentMap hu₀ i` only by
+  -- unfolding `componentMap`, whose body is not exposed here; so use the general lemma.
   have hL := (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := TangentSpace 𝓘(ℝ, ℂ))
     (W := TangentSpace I) (F := ℂ) (G := E') (componentMap hu₀ i)
     (componentMap hu₀ i).contMDiff (fun y ↦ η.toFun u₀ ⟨i, y⟩ e)).2
@@ -438,7 +441,6 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
       -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding.
       exact add_apply _ _ _ }
 
-
 variable {h : ∀ z, delbar J u₀ z = 0}
   {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
     fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
@@ -470,7 +472,6 @@ theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
   fiberEquiv_symm_comp_toFun_apply i p.2 y v
 
 end OfDelbarEqZero
-
 
 end LinearizationSplitting
 
