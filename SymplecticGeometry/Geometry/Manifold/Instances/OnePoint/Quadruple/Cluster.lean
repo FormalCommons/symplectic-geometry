@@ -6,15 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
+import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
-import TauCeti.Topology.Compactification.OnePoint.Nhds
 
 /-!
 # Limits of cross ratios of quadruples with a cluster of points
 
 Let `x n` be a family of injective quadruples of points of `OnePoint 𝕜`, over a proper
-algebraically closed normed field `𝕜` such as `ℂ`, converging pointwise along a filter, and such
-that some of the four points come together in the limit. This file describes what happens to
+nontrivially normed field `𝕜` such as `ℂ`, converging pointwise along a filter, and such that
+some of the four points come together in the limit. This file describes what happens to
 the cross ratio `crossRatio (x n 0) (x n 1) (x n 2) (x n 3)` in three situations, which are those
 met in the compactification of the moduli space of marked spheres by cross ratios, where points
 cluster at a node (McDuff–Salamon, Appendix D):
@@ -42,16 +43,12 @@ differences with the same nonzero limit, so it tends to `1`, and then the two cr
 the same limit (`OnePoint.tendsto_coe_of_tendsto_coe_of_tendsto_div`). In the third, the factors
 of the formula that do not involve both points of the cluster have nonzero limits; where the
 factor of these two points is in the denominator, the cross ratio tends to `∞`
-(`OnePoint.tendsto_coe_div_infty`).
+(`OnePoint.tendsto_coe_div_infty`). These general facts about `OnePoint` are in
+`SymplecticGeometry.Topology.Compactification.OnePoint.Nhds` and
+`SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine`.
 
 ## Main results
 
-* `OnePoint.tendsto_coe_of_tendsto_coe_of_tendsto_div`: if `r n` converges in `OnePoint 𝕜` and
-  `s n / r n` tends to `1`, then `s n` has the same limit.
-* `OnePoint.tendsto_coe_div_infty`: a quotient whose numerator has a nonzero limit and whose
-  denominator tends to `0` tends to `∞`.
-* `OnePoint.exists_psl_smul_ne_infty`: a Möbius transformation sends finitely many given points
-  to finite points.
 * `OnePoint.tendsto_crossRatio_update_of_tendsto_of_ne`: replacing a point of a cluster.
 * `OnePoint.tendsto_crossRatio_update_of_tendsto_of_forall_ne`: replacing a point away from a
   cluster of three.
@@ -67,27 +64,10 @@ factor of these two points is in the denominator, the cross ratio tends to `∞`
 
 public section
 
-open Filter Function Bornology Topology
+open Filter Function Topology
 open scoped MatrixGroups
 
 namespace OnePoint
-
-section Topology
-
-variable {ι : Type*} {l : Filter ι}
-
-/-- A family of points of `OnePoint X` that converges to a finite point `v` is eventually given
-by a family of points of `X` that converges to `v`. -/
-theorem exists_tendsto_of_tendsto_coe {X : Type*} [TopologicalSpace X] {f : ι → OnePoint X}
-    {v : X} (hf : Tendsto f l (𝓝 (v : OnePoint X))) :
-    ∃ y : ι → X, (∀ᶠ n in l, f n = y n) ∧ Tendsto y l (𝓝 v) := by
-  have hev : ∀ᶠ n in l, f n = (((f n).elim v id : X) : OnePoint X) := by
-    filter_upwards [hf (isOpen_range_coe.mem_nhds ⟨v, rfl⟩)] with n ⟨y, hy⟩
-    rw [← hy, elim_some, id]
-  refine ⟨fun n ↦ (f n).elim v id, hev, ?_⟩
-  exact isOpenEmbedding_coe.isEmbedding.tendsto_nhds_iff.2 (hf.congr' hev)
-
-end Topology
 
 section NormedField
 
@@ -122,7 +102,11 @@ private theorem tendsto_crossRatio_div_crossRatio {y y' : ι → Fin 4 → 𝕜}
     (hT i j hi hj hij).congr'
       (by filter_upwards [hy, hy', hyy'] with n h₁ h₂ h₃ using (he n h₁ h₂ h₃).symm)
   fin_cases k <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] at *
-  · refine hev 3 1 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
+  on_goal 1 => refine hev 3 1 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
+  on_goal 2 => refine hev 2 0 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
+  on_goal 3 => refine hev 1 3 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
+  on_goal 4 => refine hev 0 2 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
+  all_goals
     have h₄ (a b : Fin 4) (hab : a ≠ b) : y n a - y n b ≠ 0 := sub_ne_zero.2 (h₁.ne hab)
     have h₅ (a b : Fin 4) (hab : a ≠ b) : y' n a - y' n b ≠ 0 := sub_ne_zero.2 (h₂.ne hab)
     have := h₄ 0 1 (by decide); have := h₄ 0 2 (by decide); have := h₄ 0 3 (by decide)
@@ -134,90 +118,9 @@ private theorem tendsto_crossRatio_div_crossRatio {y y' : ι → Fin 4 → 𝕜}
     have := h₅ 1 0 (by decide); have := h₅ 2 0 (by decide); have := h₅ 3 0 (by decide)
     have := h₅ 2 1 (by decide); have := h₅ 3 1 (by decide); have := h₅ 3 2 (by decide)
     rw [TauCeti.crossRatio_def, TauCeti.crossRatio_def]
-    simp only [h₃ 1 (by decide), h₃ 2 (by decide), h₃ 3 (by decide)] at *
+    simp (disch := decide) only [h₃] at *
     field_simp
-    ring
-  · refine hev 2 0 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
-    have h₄ (a b : Fin 4) (hab : a ≠ b) : y n a - y n b ≠ 0 := sub_ne_zero.2 (h₁.ne hab)
-    have h₅ (a b : Fin 4) (hab : a ≠ b) : y' n a - y' n b ≠ 0 := sub_ne_zero.2 (h₂.ne hab)
-    have := h₄ 0 1 (by decide); have := h₄ 0 2 (by decide); have := h₄ 0 3 (by decide)
-    have := h₄ 1 2 (by decide); have := h₄ 1 3 (by decide); have := h₄ 2 3 (by decide)
-    have := h₄ 1 0 (by decide); have := h₄ 2 0 (by decide); have := h₄ 3 0 (by decide)
-    have := h₄ 2 1 (by decide); have := h₄ 3 1 (by decide); have := h₄ 3 2 (by decide)
-    have := h₅ 0 1 (by decide); have := h₅ 0 2 (by decide); have := h₅ 0 3 (by decide)
-    have := h₅ 1 2 (by decide); have := h₅ 1 3 (by decide); have := h₅ 2 3 (by decide)
-    have := h₅ 1 0 (by decide); have := h₅ 2 0 (by decide); have := h₅ 3 0 (by decide)
-    have := h₅ 2 1 (by decide); have := h₅ 3 1 (by decide); have := h₅ 3 2 (by decide)
-    rw [TauCeti.crossRatio_def, TauCeti.crossRatio_def]
-    simp only [h₃ 0 (by decide), h₃ 2 (by decide), h₃ 3 (by decide)] at *
-    field_simp
-  · refine hev 1 3 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
-    have h₄ (a b : Fin 4) (hab : a ≠ b) : y n a - y n b ≠ 0 := sub_ne_zero.2 (h₁.ne hab)
-    have h₅ (a b : Fin 4) (hab : a ≠ b) : y' n a - y' n b ≠ 0 := sub_ne_zero.2 (h₂.ne hab)
-    have := h₄ 0 1 (by decide); have := h₄ 0 2 (by decide); have := h₄ 0 3 (by decide)
-    have := h₄ 1 2 (by decide); have := h₄ 1 3 (by decide); have := h₄ 2 3 (by decide)
-    have := h₄ 1 0 (by decide); have := h₄ 2 0 (by decide); have := h₄ 3 0 (by decide)
-    have := h₄ 2 1 (by decide); have := h₄ 3 1 (by decide); have := h₄ 3 2 (by decide)
-    have := h₅ 0 1 (by decide); have := h₅ 0 2 (by decide); have := h₅ 0 3 (by decide)
-    have := h₅ 1 2 (by decide); have := h₅ 1 3 (by decide); have := h₅ 2 3 (by decide)
-    have := h₅ 1 0 (by decide); have := h₅ 2 0 (by decide); have := h₅ 3 0 (by decide)
-    have := h₅ 2 1 (by decide); have := h₅ 3 1 (by decide); have := h₅ 3 2 (by decide)
-    rw [TauCeti.crossRatio_def, TauCeti.crossRatio_def]
-    simp only [h₃ 0 (by decide), h₃ 1 (by decide), h₃ 3 (by decide)] at *
-    field_simp
-    ring
-  · refine hev 0 2 (by decide) (by decide) (by decide) fun n h₁ h₂ h₃ ↦ ?_
-    have h₄ (a b : Fin 4) (hab : a ≠ b) : y n a - y n b ≠ 0 := sub_ne_zero.2 (h₁.ne hab)
-    have h₅ (a b : Fin 4) (hab : a ≠ b) : y' n a - y' n b ≠ 0 := sub_ne_zero.2 (h₂.ne hab)
-    have := h₄ 0 1 (by decide); have := h₄ 0 2 (by decide); have := h₄ 0 3 (by decide)
-    have := h₄ 1 2 (by decide); have := h₄ 1 3 (by decide); have := h₄ 2 3 (by decide)
-    have := h₄ 1 0 (by decide); have := h₄ 2 0 (by decide); have := h₄ 3 0 (by decide)
-    have := h₄ 2 1 (by decide); have := h₄ 3 1 (by decide); have := h₄ 3 2 (by decide)
-    have := h₅ 0 1 (by decide); have := h₅ 0 2 (by decide); have := h₅ 0 3 (by decide)
-    have := h₅ 1 2 (by decide); have := h₅ 1 3 (by decide); have := h₅ 2 3 (by decide)
-    have := h₅ 1 0 (by decide); have := h₅ 2 0 (by decide); have := h₅ 3 0 (by decide)
-    have := h₅ 2 1 (by decide); have := h₅ 3 1 (by decide); have := h₅ 3 2 (by decide)
-    rw [TauCeti.crossRatio_def, TauCeti.crossRatio_def]
-    simp only [h₃ 0 (by decide), h₃ 1 (by decide), h₃ 2 (by decide)] at *
-    field_simp
-
-variable [ProperSpace 𝕜]
-
-/-- If `r n` converges in `OnePoint 𝕜`, possibly to `∞`, and the quotient `s n / r n` tends to
-`1`, then `s n` converges to the same limit. -/
-theorem tendsto_coe_of_tendsto_coe_of_tendsto_div {r s : ι → 𝕜} {u : OnePoint 𝕜}
-    (hr : Tendsto (fun n ↦ (r n : OnePoint 𝕜)) l (𝓝 u))
-    (hrs : Tendsto (fun n ↦ s n / r n) l (𝓝 1)) :
-    Tendsto (fun n ↦ (s n : OnePoint 𝕜)) l (𝓝 u) := by
-  have hs : ∀ᶠ n in l, r n * (s n / r n) = s n := by
-    filter_upwards [hrs.eventually_ne one_ne_zero] with n hn
-    exact mul_div_cancel₀ _ (right_ne_zero_of_mul (by simpa [div_eq_mul_inv] using hn))
-  induction u using OnePoint.rec with
-  | infty =>
-    rw [TauCeti.tendsto_coe_infty_iff_tendsto_cobounded,
-      ← tendsto_norm_atTop_iff_cobounded] at hr ⊢
-    refine (hr.atTop_mul_pos one_pos (by simpa using hrs.norm)).congr' ?_
-    filter_upwards [hs] with n hn
-    rw [← norm_div, ← norm_mul, hn]
-  | coe v =>
-    replace hr := isOpenEmbedding_coe.isEmbedding.tendsto_nhds_iff.2 hr
-    refine isOpenEmbedding_coe.isEmbedding.tendsto_nhds_iff.1 ?_
-    simpa using (hr.mul hrs).congr' hs
-
-/-- If `N n` tends to a nonzero limit and `D n` tends to `0` without vanishing, then `N n / D n`
-tends to `∞` in `OnePoint 𝕜`. -/
-theorem tendsto_coe_div_infty {N D : ι → 𝕜} {ν : 𝕜} (hN : Tendsto N l (𝓝 ν)) (hν : ν ≠ 0)
-    (hD : Tendsto D l (𝓝 0)) (hD0 : ∀ᶠ n in l, D n ≠ 0) :
-    Tendsto (fun n ↦ ((N n / D n : 𝕜) : OnePoint 𝕜)) l (𝓝 ∞) := by
-  rw [TauCeti.tendsto_coe_infty_iff_tendsto_cobounded]
-  have h : Tendsto (fun n ↦ D n / N n) l (𝓝[≠] 0) := by
-    have h0 := hD.div hN hν
-    rw [zero_div] at h0
-    refine tendsto_nhdsWithin_iff.2 ⟨h0, ?_⟩
-    filter_upwards [hD0, hN.eventually_ne hν] with n h₁ h₂
-    exact div_ne_zero h₁ h₂
-  refine (tendsto_inv₀_nhdsNE_zero.comp h).congr fun n ↦ ?_
-  simp [inv_div]
+  all_goals ring
 
 /-- The cross ratio of a family of injective quadruples of points of `𝕜` converging to `p`, where
 `p i = p j` for positions `i < j` and the two other points of `p` differ from `p i`, tends to
@@ -279,17 +182,8 @@ section ProperField
 
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {ι : Type*} {l : Filter ι}
 
-variable [DecidableEq 𝕜] [IsAlgClosed 𝕜]
+variable [DecidableEq 𝕜]
 
-/-- **A Möbius transformation sends finitely many given points to finite points.** -/
-theorem exists_psl_smul_ne_infty (S : Finset (OnePoint 𝕜)) :
-    ∃ g : PSL(2, 𝕜), ∀ z ∈ S, g • z ≠ ∞ := by
-  obtain ⟨e, he⟩ := Infinite.exists_notMem_finset S
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq PSL(2, 𝕜) e ∞
-  refine ⟨g, fun z hz h ↦ he ?_⟩
-  rwa [← smul_left_cancel_iff g |>.1 (h.trans hg.symm)]
-
-omit [IsAlgClosed 𝕜] in
 /-- Moving the points of an injective quadruple by a Möbius transformation onto finite points
 `y j` gives an injective quadruple `y`, whose cross ratio is that of the original quadruple. -/
 private theorem crossRatio_eq_coe_crossRatio {x : Fin 4 → OnePoint 𝕜} {g : PSL(2, 𝕜)}
