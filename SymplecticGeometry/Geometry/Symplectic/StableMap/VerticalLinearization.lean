@@ -205,7 +205,7 @@ theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold
   refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
     funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
     ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
-    fun z ↦ (variation_eq_mfderiv _ z).trans (hF1 _), ?_⟩
+    fun z ↦ (variation_apply _ z).trans (hF1 _), ?_⟩
   · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
       congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
     exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))

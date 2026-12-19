@@ -113,8 +113,7 @@ theorem exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet_negGradientFlow
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.exists_tendsto_mem_unstableSet_of_tendsto_mem_stableSet_of_antitone hf.continuous
     (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-    (hx.mono fun _ hy hfix ↦
-      hy ((forall_negGradientFlow_eq_self_iff g hf).1 hfix))
+    (eventually_forall_negGradientFlow_eq_self_imp_eq g hf hx)
     hy hu hux
 
 /-- **Sequences converging into an unstable set break at its critical point.** The time reversal
@@ -133,8 +132,7 @@ theorem exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet_negGradientFlow
   have := Manifold.metrizableSpace 𝓘(ℝ, E) M
   Flow.exists_tendsto_mem_stableSet_of_tendsto_mem_unstableSet_of_antitone hf.continuous
     (antitone_negGradientFlow g hf) (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
-    (hx.mono fun _ hy hfix ↦
-      hy ((forall_negGradientFlow_eq_self_iff g hf).1 hfix))
+    (eventually_forall_negGradientFlow_eq_self_imp_eq g hf hx)
     hy hu hux
 
 /-! ### Sequential compactness -/
