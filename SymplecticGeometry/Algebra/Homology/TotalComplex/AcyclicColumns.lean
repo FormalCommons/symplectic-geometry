@@ -26,8 +26,9 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   column `i₀` to a complex `A` with `K.d i i₀ ≫ φ = 0` for all `i` defines, by Mathlib's
   `HomologicalComplex.mkHomToSingle`, a map from `K` to the double complex whose only column is
   `A`, in position `i₀`, and this map induces a quasi-isomorphism of total complexes. When
-  `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection of `K` onto its column
-  `i₀`; `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
+  `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection
+  `HomologicalComplex.toSingleOfDToEqZero` of `K` onto its column `i₀`;
+  `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
   from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
 * `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq`: the inverse of
   `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the projection
@@ -125,22 +126,19 @@ inverse is induced by the projection of `K` onto its column `i₀`
 (`homologyIsoTotalOfAcyclicOfDToEqZero_inv`). -/
 noncomputable def homologyIsoTotalOfAcyclicOfDToEqZero (j : ℕ) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
-  have := K.quasiIso_total_map_mkHomToSingle i₀ hK (𝟙 _) fun i hi ↦ by
-    simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]
+  have : QuasiIso (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) := by
+    rw [toSingleOfDToEqZero_def]
+    exact K.quasiIso_total_map_mkHomToSingle i₀ hK _ _
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
     homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
-    (asIso (homologyMap (total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
-      simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi])
-      (down ℕ)) (i₀ + j))).symm
+    (asIso (homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) (i₀ + j))).symm
 
 /-- The inverse of `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the
 projection of `K` onto its column `i₀`, followed by the identification of the homology of the
 total complex of that one-column double complex with the homology of the column. -/
 lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
     (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
-      homologyMap (total.map (mkHomToSingle (𝟙 _) fun i hi ↦ by
-          simp [K.d_eq_zero_of_d_add_one_eq_zero i₀ h i hi]) (down ℕ))
-          (i₀ + j) ≫
+      homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) (i₀ + j) ≫
         (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).inv ≫
           homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom j := by
   simp [homologyIsoTotalOfAcyclicOfDToEqZero]
