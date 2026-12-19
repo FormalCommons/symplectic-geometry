@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.LocallyOrientable.Boundary
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Topology.Maps.Embedding
 
 /-!
 # Local orientability along open embeddings of thickenings
@@ -157,8 +158,7 @@ theorem forall_localHomologyMap_boundaryAtlas_eq_sign_iff_of_isOpenEmbedding
     (act := ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary)
     (act' := ImplicitAtlas.restrictAct act' 𝒜'.boundary 𝒜'.act_mem_boundary)
     (f := fun x ↦ ⟨f x, (hbd x).2 x.property⟩)
-    ((hf.restrictPreimage (𝒜.boundary I)).comp
-      (Homeomorph.setCongr (ext fun x ↦ (hbd x).symm)).isOpenEmbedding)
+    (hf.restrict_of_mem_iff hbd)
     (fun g z ↦ Subtype.ext <| by simp only [ImplicitAtlas.coe_restrictAct_apply, hact]) x
 
 /-- **Local orientability of atlases with boundary passes back along open embeddings of

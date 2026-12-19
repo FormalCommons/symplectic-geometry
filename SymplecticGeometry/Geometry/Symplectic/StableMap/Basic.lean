@@ -221,6 +221,16 @@ theorem toElements_obj (x : SmoothNodalMap I M g n β) : x.toElements.obj = x.cu
 theorem toElements_val (x : SmoothNodalMap I M g n β) : x.toElements.val = x.u :=
   (rfl)
 
+/-- **An arrow of the map groupoid between smooth maps from prestable domains intertwines the
+maps**: `y.u (e w) = x.u w` for the underlying isomorphism `e` of curves. Through
+`homToElements`, this applies to the arrows of stable maps and of thickened maps. -/
+@[simp]
+theorem u_map_hom_apply {x y : SmoothNodalMap I M g n β} (f : x.toElements ⟶ y.toElements)
+    (w : Σ i, x.curve.X i) :
+    y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking) f.hom w) =
+      x.u w :=
+  AuxiliaryMarkedCurve.val_hom_apply f w
+
 end StableMap.SmoothNodalMap
 
 /-- **A stable map** of type `(g, n)` in the class `β`, for a family `Jfam` of almost complex
@@ -346,14 +356,6 @@ theorem hom_ext {f f' : x ⟶ y} (h : homToElements f = homToElements f') :
     f = f' :=
   InducedCategory.hom_ext (Prod.ext (Subsingleton.elim _ _) h)
 
-/-- **An arrow of stable maps intertwines the maps**: `y.u (e w) = x.u w` for the underlying
-isomorphism `e` of curves. -/
-@[simp]
-theorem u_map_hom_apply (f : x ⟶ y) (w : Σ i, x.curve.X i) :
-    y.u (DFunLike.coe (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking y.curve.marking)
-      (homToElements f).hom w) = x.u w :=
-  AuxiliaryMarkedCurve.val_hom_apply (homToElements f) w
-
 /-- Two stable maps are isomorphic exactly when they have the same parameter and isomorphic
 underlying maps in the map groupoid. -/
 theorem isIsomorphic_iff :
@@ -424,7 +426,7 @@ theorem eval_apply (x : StableMap Jfam g n β) (i : Fin n) :
 
 /-- An arrow of stable maps preserves the values at the marks. -/
 theorem eval_eq_of_hom (f : x ⟶ y) : x.eval = y.eval :=
-  funext fun i ↦ (u_map_hom_apply f _).symm.trans
+  funext fun i ↦ (SmoothNodalMap.u_map_hom_apply (homToElements f) _).symm.trans
     (congrArg y.u (AuxiliaryIso.apply_inl (homToElements f).hom i))
 
 /-- The values at the marks of a class of stable maps. -/
