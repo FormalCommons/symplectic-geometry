@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
 public import TauCeti.Combinatorics.Graph.Serre.Tree
+import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Path
 import TauCeti.Combinatorics.Graph.Serre.Collapse
 
@@ -25,11 +27,32 @@ the half of the subdivided edge that does not contain `x` maps the subdivision o
 `x` and its reverse, and no other dart, to a dart of `Γ` and its reverse, so
 `TauCeti.SerreGraph.Path.mem_or_rev_mem_darts_of_filterMap` applies.
 
+In a forest, a dart is crossed between two vertices joined by a path (Tau Ceti's
+`TauCeti.SerreGraph.Crosses`) exactly when every path between them passes through it. Paths of `Γ`
+lift to the subdivision, each dart of the lift lying on a dart of the path
+(`TauCeti.SerreGraph.exists_subdivide_path_subdivideOrigin_mem_darts`, which follows the
+construction of Tau Ceti's `TauCeti.SerreGraph.nonempty_subdivide_path` and
+`TauCeti.SerreGraph.nonempty_subdivide_path_dart`), and paths of the subdivision project to `Γ`
+by the collapses above; so between two old vertices, the initial half of a dart of `Γ` is crossed
+in the subdivision exactly when the dart is crossed in `Γ`. A path from an old vertex to the new
+one, continued to an end of the subdivided edge, then describes the darts crossed towards the new
+vertex, and reversing paths describes those crossed away from it. Since every dart out of an old
+vertex is the initial half of a dart of `Γ` and every dart out of the new vertex is one of the two
+halves of the subdivided edge, this describes the first dart of every reduced path of the
+subdivision.
+
 ## Main results
 
 * `TauCeti.SerreGraph.isAcyclic_subdivide_iff`: a subdivision is acyclic exactly when the graph is.
 * `TauCeti.SerreGraph.isTree_subdivide_iff`: a subdivision is a tree exactly when the graph is.
 * `TauCeti.SerreGraph.IsTree.subdivide`: subdividing an edge of a tree gives a tree.
+* `TauCeti.SerreGraph.exists_subdivide_path_subdivideOrigin_mem_darts`: a path of `Γ` lifts to a
+  path of the subdivision whose darts lie on darts of the path.
+* `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_some_some_iff`,
+  `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_some_none_iff`,
+  `TauCeti.SerreGraph.IsAcyclic.crosses_subdivide_none_some_iff`: in a forest, the darts of the
+  subdivision crossed between two old vertices, from an old vertex to the new one, and from the
+  new vertex to an old one.
 
 ## References
 
@@ -187,6 +210,137 @@ private theorem isAcyclic_of_isAcyclic_subdivide (h : (Γ.subdivide a).IsAcyclic
 /-- **Subdividing an edge of a tree gives a tree.** -/
 theorem IsTree.subdivide (h : Γ.IsTree) : (Γ.subdivide a).IsTree :=
   (isTree_subdivide_iff a).2 h
+
+/-! ### Darts crossed in the subdivision -/
+
+/-- The projection that keeps the dart `e` of `Γ`: it collapses the half of the subdivided edge
+that does not contain `Sum.inl e`. -/
+private theorem subdivideProj_inl (e : Γ.E) :
+    subdivideProj a (decide (e = a)) (.inl e) = some e := by
+  by_cases h : e = a
+  · subst h
+    simp [subdivideProj, (Γ.rev_ne e).symm]
+  · simp [subdivideProj, h]
+
+/-- Every path of `Γ` is replaced by a path of the subdivision with the same endpoints, each of
+whose darts lies on a dart of the given path. This strengthens Tau Ceti's
+`TauCeti.SerreGraph.nonempty_subdivide_path`, whose construction it follows, with the darts of the
+lift. -/
+theorem exists_subdivide_path_subdivideOrigin_mem_darts {x y : Γ.V} (p : Γ.Path x y) :
+    ∃ q : (Γ.subdivide a).Path (some x) (some y),
+      ∀ z ∈ Path.darts _ q, Γ.subdivideOrigin a z ∈ Path.darts Γ p := by
+  -- The vertex type of the subdivision reduces to `Option Γ.V`, which hides its quiver structure.
+  let := (Γ.subdivide a).toQuiver
+  induction p with
+  | nil => exact ⟨.nil, fun z hz => by rw [Path.darts_nil] at hz; cases hz⟩
+  | cons p f ih =>
+    obtain ⟨q, hq⟩ := ih
+    have he : ∀ z, Γ.subdivideOrigin a z = f.val → Γ.subdivideOrigin a z ∈ Path.darts Γ
+        (p.cons f) := fun z hz => by simp [hz]
+    have hq' : ∀ z ∈ Path.darts _ q, Γ.subdivideOrigin a z ∈ Path.darts Γ (p.cons f) :=
+      fun z hz => by simp [hq z hz]
+    obtain ⟨e, rfl, rfl⟩ := f
+    by_cases h : e = a ∨ e = Γ.rev a
+    · refine ⟨(q.cons ⟨.inl e, rfl, subdivide_tgt_inl_of_eq_or_eq a h⟩).cons
+        ⟨Γ.subdivideLast a e, by rw [subdivideLast_of_eq_or_eq h, subdivide_src_inr],
+          subdivide_tgt_subdivideLast a e⟩, fun z hz => ?_⟩
+      rw [Path.darts_cons, Path.darts_cons, List.mem_append, List.mem_append,
+        List.mem_singleton, List.mem_singleton] at hz
+      rcases hz with (hz | rfl) | rfl
+      · exact hq' z hz
+      · exact he _ (subdivideOrigin_inl a e)
+      · exact he _ (subdivideOrigin_subdivideLast a e)
+    · rw [not_or] at h
+      refine ⟨q.cons ⟨.inl e, rfl, subdivide_tgt_inl_of_ne h.1 h.2⟩, fun z hz => ?_⟩
+      rw [Path.darts_cons, List.mem_append, List.mem_singleton] at hz
+      rcases hz with hz | rfl
+      · exact hq' z hz
+      · exact he _ (subdivideOrigin_inl a e)
+
+/-- **Crossings between old vertices.** In a forest, a dart of `Γ` is crossed from `u` to `w`
+exactly when its initial half is crossed from `u` to `w` in the subdivision. -/
+theorem IsAcyclic.crosses_subdivide_some_some_iff (h : Γ.IsAcyclic) {u w : Γ.V} {e : Γ.E} :
+    (Γ.subdivide a).Crosses (some u) (some w) (.inl e) ↔ Γ.Crosses u w e := by
+  -- A dart of a forest is crossed exactly when every path between the two vertices passes
+  -- through it. Paths of `Γ` lift to the subdivision, and paths of the subdivision project to `Γ`
+  -- by collapsing the half of the subdivided edge that does not contain `Sum.inl e`.
+  have hproj {x y : (Γ.subdivide a).V} (q : (Γ.subdivide a).Path x y) :=
+    Path.exists_darts_eq_filterMap (subdivideProjV a (decide (e = a)))
+      (subdivideProj a (decide (e = a))) (subdivideProj_spec a _) (subdivideProj_none a _) q
+  refine ⟨fun he => ?_, fun he => ?_⟩
+  · obtain ⟨q⟩ := he.isBetween_src.nonempty_path
+    obtain ⟨p, -⟩ := hproj q
+    refine (h.crosses_iff_forall_mem_darts ⟨p⟩).2 fun p => ?_
+    obtain ⟨q, hq⟩ := exists_subdivide_path_subdivideOrigin_mem_darts a p
+    simpa using hq _ (((h.subdivide a).crosses_iff_forall_mem_darts ⟨q⟩).1 he q)
+  · obtain ⟨q⟩ := nonempty_subdivide_path a he.isBetween_src.nonempty_path.some
+    refine ((h.subdivide a).crosses_iff_forall_mem_darts ⟨q⟩).2 fun q => ?_
+    obtain ⟨p, hp⟩ := hproj q
+    have := (h.crosses_iff_forall_mem_darts ⟨p⟩).1 he p
+    rw [hp, List.mem_filterMap] at this
+    obtain ⟨z, hz, hze⟩ := this
+    rwa [subdivideProj_injective a _ hze (subdivideProj_inl a e)] at hz
+
+/-- **Crossings from an old vertex to the new one.** In a forest, the initial half of a dart `e` of
+`Γ` is crossed from `u` to the new vertex of the subdivision exactly when `e` is crossed from `u`
+to the source or to the target of `a`: the path from `u` to the middle of the edge of `a` is the
+path to its farther end, stopped at the middle. -/
+theorem IsAcyclic.crosses_subdivide_some_none_iff (h : Γ.IsAcyclic) {u : Γ.V} {e : Γ.E} :
+    (Γ.subdivide a).Crosses (some u) none (.inl e) ↔
+      Γ.Crosses u (Γ.src a) e ∨ Γ.Crosses u (Γ.tgt a) e := by
+  -- The vertex type of the subdivision reduces to `Option Γ.V`, which hides its quiver structure.
+  let := (Γ.subdivide a).toQuiver
+  have hs := h.subdivide a
+  -- The only dart crossed along the dart `d` of the subdivision is `d`.
+  have hd (d) {x y : (Γ.subdivide a).V} (hx : (Γ.subdivide a).src d = x)
+      (hy : (Γ.subdivide a).tgt d = y) {z} : (Γ.subdivide a).Crosses x y z ↔ z = d := by
+    subst hx hy
+    exact hs.crosses_src_tgt_iff d
+  have hpath (b : Bool) : Nonempty ((Γ.subdivide a).Path none (some (cond b (Γ.tgt a) (Γ.src a))))
+      := ⟨((Γ.subdivide a).dart (.inr b)).toPath.cast rfl (by cases b <;> simp)⟩
+  refine ⟨fun he => ?_, fun he => ?_⟩
+  · -- Follow the path on to the target of `a`, then, if it came through the reverse of `a`, on
+    -- to the source of `a`.
+    obtain ⟨q⟩ := he.isBetween_src.nonempty_path
+    rcases hs.crosses_or_crosses he ⟨q.comp (hpath true).some⟩ with he' | he'
+    · exact .inr ((h.crosses_subdivide_some_some_iff a).1 he')
+    rw [hd (.inl (Γ.rev a)) (by simp) (by simp), Sum.inl.injEq] at he'
+    subst he'
+    rcases hs.crosses_or_crosses he ⟨q.comp (hpath false).some⟩ with he' | he'
+    · exact .inl ((h.crosses_subdivide_some_some_iff a).1 he')
+    rw [hd (.inl a) (by simp) (by simp), Sum.inl.injEq] at he'
+    exact absurd he' (Γ.rev_ne a)
+  · -- The dart from the new vertex to that end of `a` is not the initial half of `e`.
+    obtain ⟨b, he⟩ : ∃ b, Γ.Crosses u (cond b (Γ.tgt a) (Γ.src a)) e := by
+      rcases he with he | he
+      · exact ⟨false, he⟩
+      · exact ⟨true, he⟩
+    have he := (h.crosses_subdivide_some_some_iff a).2 he
+    obtain ⟨q⟩ := he.isBetween_src.nonempty_path
+    have r : (Γ.subdivide a).Path (some (cond b (Γ.tgt a) (Γ.src a))) none :=
+      ((Γ.subdivide a).dart (.inl (cond b (Γ.rev a) a))).toPath.cast
+      (by cases b <;> simp) (by cases b <;> simp)
+    rcases hs.crosses_or_crosses he ⟨q.comp r⟩ with he' | he'
+    · exact he'
+    · rw [hd (.inr b) (by simp) (by cases b <;> simp)] at he'
+      exact absurd he' Sum.inl_ne_inr
+
+/-- **Crossings from the new vertex.** In a forest, the dart of the subdivision from the new
+vertex to an end of `a` is crossed from the new vertex to `w` exactly when the dart of `Γ` on which
+it lies is crossed from its source to `w`. -/
+theorem IsAcyclic.crosses_subdivide_none_some_iff (h : Γ.IsAcyclic) {w : Γ.V} (b : Bool) :
+    (Γ.subdivide a).Crosses none (some w) (.inr b) ↔
+      Γ.Crosses (Γ.src (Γ.subdivideOrigin a (.inr b))) w (Γ.subdivideOrigin a (.inr b)) := by
+  -- Reverse the path, and use the crossings from `w` to the new vertex; a dart crossed towards
+  -- its own source is not crossed at all.
+  rw [← crosses_rev, subdivide_rev, subdivideRev_inr, h.crosses_subdivide_some_none_iff a]
+  cases b
+  · simp only [Bool.cond_false, subdivideOrigin_inr]
+    rw [src_rev, crosses_rev, or_iff_right]
+    exact fun he => not_crosses_self _ _ he.crosses_src
+  · simp only [Bool.cond_true, subdivideOrigin_inr]
+    rw [← crosses_rev (e := a), or_iff_left]
+    exact fun he => by simpa using he.crosses_src
 
 end TauCeti.SerreGraph
 
