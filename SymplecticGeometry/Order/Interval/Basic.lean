@@ -10,10 +10,10 @@ public import Mathlib.Order.Interval.Basic
 /-!
 # Nonempty intervals of a product
 
-A nonempty interval `[(a, b), (a', b')]` of a product of preorders `α × β` is the same as a pair
-of nonempty intervals `[a, a']` of `α` and `[b, b']` of `β`, and inclusion of intervals of the
-product is inclusion in both factors. This file records this as an order isomorphism, and that
-the pushforward `NonemptyInterval.map` of a monotone map is monotone.
+A nonempty interval `[(a, b), (a', b')]` of a product `α × β` is the same as a pair of nonempty
+intervals `[a, a']` of `α` and `[b, b']` of `β`, and inclusion of intervals of the product is
+inclusion in both factors. This file records this as an order isomorphism, and that the
+pushforward `NonemptyInterval.map` of a monotone map is monotone.
 
 ## Main definitions
 
@@ -25,7 +25,8 @@ the pushforward `NonemptyInterval.map` of a monotone map is monotone.
 * `NonemptyInterval.monotone_map`: the pushforward of intervals along a monotone map is monotone
   for inclusion.
 * `NonemptyInterval.prodEquiv_map_prodAssoc`: `NonemptyInterval.prodEquiv` is compatible with
-  `OrderIso.prodAssoc`.
+  `OrderIso.prodAssoc`; `prodEquiv_map_prodAssoc_fst`, `prodEquiv_map_prodAssoc_snd_fst` and
+  `prodEquiv_map_prodAssoc_snd_snd` state this factor by factor.
 -/
 
 public section
@@ -34,19 +35,15 @@ variable {α β γ : Type*}
 
 namespace NonemptyInterval
 
-section Preorder
+section LE
 
-variable [Preorder α] [Preorder β] [Preorder γ]
-
-/-- The pushforward of nonempty intervals along a monotone map preserves inclusion. -/
-theorem monotone_map (f : α →o β) : Monotone (map f) := fun _ _ h ↦
-  le_def.2 ⟨f.mono (le_def.1 h).1, f.mono (le_def.1 h).2⟩
+variable [LE α] [LE β]
 
 /-- A nonempty interval of a product `α × β` is a pair of nonempty intervals of `α` and `β`: the
 interval `[(a, b), (a', b')]` corresponds to `([a, a'], [b, b'])`. Inclusion of intervals of the
 product is inclusion in each factor, so this is an order isomorphism. -/
 def prodEquiv : NonemptyInterval (α × β) ≃o NonemptyInterval α × NonemptyInterval β where
-  toFun I := (I.map OrderHom.fst, I.map OrderHom.snd)
+  toFun I := (⟨(I.fst.1, I.snd.1), I.fst_le_snd.1⟩, ⟨(I.fst.2, I.snd.2), I.fst_le_snd.2⟩)
   invFun p := ⟨((p.1.fst, p.2.fst), (p.1.snd, p.2.snd)), ⟨p.1.fst_le_snd, p.2.fst_le_snd⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
@@ -55,13 +52,23 @@ def prodEquiv : NonemptyInterval (α × β) ≃o NonemptyInterval α × Nonempty
     tauto
 
 @[simp]
-theorem prodEquiv_apply_fst (I : NonemptyInterval (α × β)) :
-    (prodEquiv I).1 = I.map OrderHom.fst :=
+theorem fst_prodEquiv_apply_fst (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).1.fst = I.fst.1 :=
   (rfl)
 
 @[simp]
-theorem prodEquiv_apply_snd (I : NonemptyInterval (α × β)) :
-    (prodEquiv I).2 = I.map OrderHom.snd :=
+theorem snd_prodEquiv_apply_fst (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).1.snd = I.snd.1 :=
+  (rfl)
+
+@[simp]
+theorem fst_prodEquiv_apply_snd (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).2.fst = I.fst.2 :=
+  (rfl)
+
+@[simp]
+theorem snd_prodEquiv_apply_snd (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).2.snd = I.snd.2 :=
   (rfl)
 
 @[simp]
@@ -72,6 +79,28 @@ theorem fst_prodEquiv_symm_apply (p : NonemptyInterval α × NonemptyInterval β
 @[simp]
 theorem snd_prodEquiv_symm_apply (p : NonemptyInterval α × NonemptyInterval β) :
     (prodEquiv.symm p).snd = (p.1.snd, p.2.snd) :=
+  (rfl)
+
+end LE
+
+section Preorder
+
+variable [Preorder α] [Preorder β] [Preorder γ]
+
+/-- The pushforward of nonempty intervals along a monotone map preserves inclusion. -/
+theorem monotone_map (f : α →o β) : Monotone (map f) := fun _ _ h ↦
+  le_def.2 ⟨f.mono (le_def.1 h).1, f.mono (le_def.1 h).2⟩
+
+/-- The first component of `NonemptyInterval.prodEquiv` is the pushforward along the first
+projection. -/
+theorem prodEquiv_apply_fst (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).1 = I.map OrderHom.fst :=
+  (rfl)
+
+/-- The second component of `NonemptyInterval.prodEquiv` is the pushforward along the second
+projection. -/
+theorem prodEquiv_apply_snd (I : NonemptyInterval (α × β)) :
+    (prodEquiv I).2 = I.map OrderHom.snd :=
   (rfl)
 
 @[simp]
@@ -89,6 +118,27 @@ theorem prodEquiv_map_prodAssoc (I : NonemptyInterval ((α × β) × γ)) :
     prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom) =
       ((prodEquiv (prodEquiv I).1).1,
         prodEquiv.symm ((prodEquiv (prodEquiv I).1).2, (prodEquiv I).2)) :=
+  (rfl)
+
+/-- The factor in `α` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is the
+first factor of its first factor. -/
+theorem prodEquiv_map_prodAssoc_fst (I : NonemptyInterval ((α × β) × γ)) :
+    (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).1 =
+      (prodEquiv (prodEquiv I).1).1 :=
+  (rfl)
+
+/-- The factor in `β` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is the
+second factor of its first factor. -/
+theorem prodEquiv_map_prodAssoc_snd_fst (I : NonemptyInterval ((α × β) × γ)) :
+    (prodEquiv (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).2).1 =
+      (prodEquiv (prodEquiv I).1).2 :=
+  (rfl)
+
+/-- The factor in `γ` of an interval of `(α × β) × γ` reindexed along `OrderIso.prodAssoc` is its
+second factor. -/
+theorem prodEquiv_map_prodAssoc_snd_snd (I : NonemptyInterval ((α × β) × γ)) :
+    (prodEquiv (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).2).2 =
+      (prodEquiv I).2 :=
   (rfl)
 
 end Preorder
