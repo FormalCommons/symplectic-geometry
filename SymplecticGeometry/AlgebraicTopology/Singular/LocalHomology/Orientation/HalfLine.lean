@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.HalfLine.Orientation
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coordinate
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Topology.Path.RealCoordinate
@@ -133,8 +134,8 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
     TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply]
   -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
   have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
-  rw [ConcreteCategory.comp_apply, show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext (by simp)]
-    at h
+  rw [ConcreteCategory.comp_apply,
+    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.eq_one_iff.2 (ULift.down_up _)] at h
   -- `h` and the goal differ only by the beta reduction of `(fun _ ↦ ℝ) 0`, so `exact` and not
   -- `rw`.
   exact h
@@ -167,7 +168,7 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ
     Topology.IsOpenEmbedding.coe_localOrientationEquiv,
     coe_localOrientationOfCoordinate_eq_neg_pathPairHom finrank_euclideanSpace_fin hW _ _ hx γ hγ
       h₀ h₁, map_neg, localHomologyIsoOfIsOpenEmbedding_hom, ConcreteCategory.comp_apply,
-    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext (by simp)]
+    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.eq_one_iff.2 (ULift.down_up _)]
   conv_rhs => rw [← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
 
 end SymplecticGeometry.EuclideanHalfSpace
