@@ -613,7 +613,7 @@ theorem exists_contMDiff_eventuallyEq_add_const (hf : IsMorse 𝓘(ℝ, E) f)
 /-- **The rearranged function keeps the adapted pseudo-gradient.** In the setting of
 `TauCeti.IsAdaptedPseudoGradient.exists_contMDiff_eventuallyEq_add_const`, the function `g` given
 there can be chosen so that `X` is also a pseudo-gradient adapted to `g`. Since `g` is `f` plus a
-constant near each critical point of `f`, it has the same critical points as `f`, with the same
+constant near each critical point of `f`, its critical points are those of `f`, with equal
 Morse indices (`TauCeti.criticalPoints_eq_of_forall_eventuallyEq_add_const`,
 `TauCeti.manifoldMorseIndex_eq_of_forall_eventuallyEq_add_const`), and `X` keeps the
 Morse–Smale condition (`TauCeti.IsAdaptedPseudoGradient.IsMorseSmale.congr`). -/
