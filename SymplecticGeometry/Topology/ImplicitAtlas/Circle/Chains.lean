@@ -57,7 +57,8 @@ equivariant maps of pairs; the map that one induces on orbit spaces is Tau Ceti'
 The quotient map $\pi : E(Y) \to B(Y)$ is a natural map of pairs `circleBorel`, as is the
 projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBorel.proj`).
 An equivariant map of pairs that is injective induces injective maps of the spaces $E$ and $B$
-(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`).
+(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`), and embeddings
+to embeddings (`circleBorel.isEmbedding_totalSpaceMap`, `circleBorel.isEmbedding_baseSpaceMap`).
 
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
@@ -611,6 +612,15 @@ lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.m
     funext (baseSpaceMap_apply f)]
   exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
     (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
+
+lemma isEmbedding_totalSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (totalSpaceMap f) := funext (totalSpaceMap_apply f) ▸ hf.prodMap .id
+
+/-- An equivariant embedding of ambient spaces induces an embedding of orbit spaces. -/
+lemma isEmbedding_baseSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (baseSpaceMap f) :=
+  funext (baseSpaceMap_apply f) ▸ (totalSpaceMulActionHom f).isEmbedding_orbitRelQuotientMap
+    (coe_totalSpaceMulActionHom f ▸ isEmbedding_totalSpaceMap hf) Function.surjective_id
 
 variable (P) in
 /-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its

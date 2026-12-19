@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Ring.ULift
+public import SymplecticGeometry.Algebra.Group.ULift
 public import SymplecticGeometry.Data.ULift
 
 /-!
@@ -21,7 +22,8 @@ rewrite `ULift.up` of a numeral or of a cast to a numeral or a cast in `ULift R`
 lemma is tried. This file gives the matching lemmas for an equality with such a right side:
 `ULift.eq_ofNat_iff`, `ULift.eq_natCast_iff` and `ULift.eq_intCast_iff`. The numerals `0` and
 `1` are not of this kind; `SymplecticGeometry.Algebra.Group.ULift` has `ULift.eq_zero_iff` and
-`ULift.eq_one_iff` for them.
+`ULift.eq_one_iff` for them. This file imports it, as Mathlib's `Mathlib.Algebra.Ring.ULift` sits
+above `Mathlib.Algebra.Group.ULift`, so that importing this file gives the whole family.
 
 ## Main results
 
