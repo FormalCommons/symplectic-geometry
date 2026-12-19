@@ -10,6 +10,8 @@ public import Mathlib.Basic.Real.Basic
 public import SymplecticGeometry.AlgebraicTopology.SemiSimplicialSet.Basic
 public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
+import Mathlib.Order.SuccPred.Archimedean
+import Mathlib.Order.SuccPred.Fin
 import TauCeti.Algebra.BigOperators.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 
@@ -218,8 +220,8 @@ lemma gr_q_restrict (t : Triple P) {m : ℕ} (e : Fin (m + 1) ↪o Fin (t.n + 1)
 /-- The source of the face map of `t` at the interior vertex `k`: the triple
 `(σ|[0 … k̂ … n], p, q)`. -/
 @[expose] def face (t : Triple P) (k : ℕ) (h₀ : 0 < k) (h₁ : k < t.n) : Triple P :=
-  t.restrict (Fin.omitOrderEmb t.n k h₁) (by ext; simp [Fin.val_omitOrderEmb, h₀])
-    (by ext; simp only [Fin.val_omitOrderEmb, Fin.val_last]; split_ifs <;> omega) t.p t.q
+  t.restrict (Fin.omitOrderEmb t.n k h₁) (Fin.omitOrderEmb_zero h₁ h₀)
+    (Fin.omitOrderEmb_last h₁) t.p t.q
     (fun h ↦ absurd h (by omega))
 
 @[simp]
@@ -933,15 +935,12 @@ lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
 are the same vertex: then every factor between them has a single vertex. -/
 lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
     P.a (s.p k) < P.a (s.p k') := by
-  induction k' using Fin.induction with
-  | zero => exact absurd hk (Fin.not_lt_zero k)
-  | succ i ih =>
-    have hki : k ≤ i.castSucc := Fin.le_castSucc_iff.2 hk
-    have hi : s.a i.castSucc = s.a i.succ :=
-      le_antisymm (s.a.monotone (Fin.castSucc_le_succ i)) (h ▸ s.a.monotone hki)
-    rcases hki.lt_or_eq with hki | rfl
-    · exact (ih hki (h.trans hi.symm)).trans (s.lt i hi)
-    · exact s.lt i hi
+  refine strictMonoOn_of_lt_succ (f := fun k ↦ P.a (s.p k))
+    ((Set.ordConnected_singleton (a := s.a k)).preimage_mono s.a.monotone) ?_ rfl h.symm hk
+  intro x hx hxs hsx
+  obtain ⟨y, rfl⟩ := (Fin.exists_castSucc_eq (i := x)).2 (by rintro rfl; exact hx isMax_top)
+  rw [Fin.orderSucc_castSucc] at hsx ⊢
+  exact s.lt y (hxs.trans hsx.symm)
 
 /-- The stratum obtained from `s` by merging its factors `i - 1` and `i`, for `0 < i < s.m`: it
 keeps the vertices of `s` and drops the cut point `s.a i` with its generator `s.p i`. Its cut
@@ -954,20 +953,11 @@ points and generators are those of `s` along `Fin.omitOrderEmb s.m i`. -/
   m := s.m - 1
   one_le_m := by omega
   a := s.a.comp (Fin.omitOrderEmb s.m i h₁).toOrderHom
-  a_zero := by
-    simp only [OrderHom.comp_coe, OrderEmbedding.toOrderHom_coe, Function.comp_apply]
-    rw [← s.a_zero]; congr 1; ext; simp [Fin.val_omitOrderEmb_of_lt h₁ (i := 0) h₀]
-  a_last := by
-    simp only [OrderHom.comp_coe, OrderEmbedding.toOrderHom_coe, Function.comp_apply]
-    rw [← s.a_last]; congr 1; ext
-    rw [Fin.val_omitOrderEmb_of_le h₁ (by simp; omega)]; simp; omega
+  a_zero := (congrArg s.a (Fin.omitOrderEmb_zero h₁ h₀)).trans s.a_zero
+  a_last := (congrArg s.a (Fin.omitOrderEmb_last h₁)).trans s.a_last
   p k := s.p (Fin.omitOrderEmb s.m i h₁ k)
-  p_zero := by
-    refine HEq.trans (congr_arg_heq s.p ?_) s.p_zero
-    ext; simp [Fin.val_omitOrderEmb_of_lt h₁ (i := 0) h₀]
-  p_last := by
-    refine HEq.trans (congr_arg_heq s.p ?_) s.p_last
-    ext; rw [Fin.val_omitOrderEmb_of_le h₁ (by simp; omega)]; simp; omega
+  p_zero := (congr_arg_heq s.p (Fin.omitOrderEmb_zero h₁ h₀)).trans s.p_zero
+  p_last := (congr_arg_heq s.p (Fin.omitOrderEmb_last h₁)).trans s.p_last
   lt k h :=
     s.a_p_lt_of_a_eq ((Fin.omitOrderEmb s.m i h₁).strictMono (Fin.castSucc_lt_succ (i := k))) h
 
@@ -982,11 +972,24 @@ lemma j_merge : (s.merge i h₀ h₁).j = s.j := (rfl)
 @[simp]
 lemma m_merge : (s.merge i h₀ h₁).m = s.m - 1 := (rfl)
 
-lemma a_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
-    (s.merge i h₀ h₁).a k = s.a (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+/-- The cut points of the merged stratum are those of `s` at the indices other than `i`. -/
+@[simp]
+lemma val_a_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    ((s.merge i h₀ h₁).a k : ℕ) = s.a (Fin.omitOrderEmb s.m i h₁ (k.cast (by simp))) := (rfl)
 
-lemma p_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
-    (s.merge i h₀ h₁).p k = s.p (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+/-- The generators of the merged stratum are those of `s` at the indices other than `i`. -/
+lemma p_merge_heq (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    (s.merge i h₀ h₁).p k ≍ s.p (Fin.omitOrderEmb s.m i h₁ (k.cast (by simp))) := .rfl
+
+@[simp]
+lemma a_p_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    P.a ((s.merge i h₀ h₁).p k) = P.a (s.p (Fin.omitOrderEmb s.m i h₁ (k.cast (by simp)))) :=
+  (rfl)
+
+@[simp]
+lemma gr_p_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
+    P.gr ((s.merge i h₀ h₁).p k) = P.gr (s.p (Fin.omitOrderEmb s.m i h₁ (k.cast (by simp)))) :=
+  (rfl)
 
 /-- Merging two factors lowers the codimension by one. -/
 lemma codim_merge : (s.merge i h₀ h₁).codim + 1 = s.codim := by
@@ -996,13 +999,17 @@ lemma codim_merge : (s.merge i h₀ h₁).codim + 1 = s.codim := by
 @[simp]
 lemma vertices_merge : (s.merge i h₀ h₁).vertices = s.vertices := (rfl)
 
+/-- The cut pairs of the merged stratum are those of `s` at the indices other than `i`. -/
+@[simp]
 lemma cut_merge (k : Fin ((s.merge i h₀ h₁).m + 1)) :
-    (s.merge i h₀ h₁).cut k = s.cut (Fin.omitOrderEmb s.m i h₁ k) := (rfl)
+    (s.merge i h₀ h₁).cut k = s.cut (Fin.omitOrderEmb s.m i h₁ (k.cast (by simp))) := (rfl)
 
 /-- The cut pairs of the merged stratum are those of `s` at every index but `i`. -/
 lemma cuts_merge : (s.merge i h₀ h₁).cuts = s.cut '' {⟨i, by omega⟩}ᶜ := by
-  rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp]
-  exact congrArg Set.range (funext (s.cut_merge i h₀ h₁))
+  rw [cuts_def, ← Fin.range_omitOrderEmb s.m i h₁, ← Set.range_comp,
+    ← (finCongr (by simp : (s.merge i h₀ h₁).m + 1 = _)).surjective.range_comp
+      (s.cut ∘ Fin.omitOrderEmb s.m i h₁)]
+  exact congrArg Set.range (funext fun k ↦ by simp)
 
 /-- Merging two factors only removes cut pairs. -/
 lemma cuts_merge_subset : (s.merge i h₀ h₁).cuts ⊆ s.cuts := by
