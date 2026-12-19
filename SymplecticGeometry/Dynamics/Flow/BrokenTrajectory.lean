@@ -6,19 +6,18 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Dynamics.Flow.Stable
+import SymplecticGeometry.Dynamics.Flow.Lyapunov
 import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # Records of broken trajectories of a flow with a strict Lyapunov function
 
 Let `φ` be a flow of `ℝ` on a topological space `M` and `f : M → ℝ` a continuous *strict Lyapunov
-function*: `f (φ t x) < f x` whenever `t > 0` and `φ t x ≠ x`. Then `f` never increases along the
-orbits (`Flow.antitone_apply_of_lt`), and along a trajectory from a point `a` to a point `b`, that
-is a point `y` of `W^u(a) ∩ W^s(b)`, the value `f y` lies in `[f b, f a]`, and in `(f b, f a)` when
-`a ≠ b` (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`,
-`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt`): if `f y` were `f a`, say, `f` would be
-constant on the orbit of `y` between the times `-1` and `0`, so `φ (-1) y` would be fixed by `φ 1`,
-the orbit of `y` would be periodic, and a periodic orbit with a limit is the limit.
+function*: `f` decreases strictly along the orbit of each point that `φ` moves. Then `f` never
+increases along the orbits (by Tau Ceti's `Flow.antitone_apply_of_lt`), and along a trajectory from
+a point `a` to a point `b`, that is a point `y` of `W^u(a) ∩ W^s(b)`, the value `f y` lies in
+`[f b, f a]` (`Flow.mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone`), and in `(f b, f a)`
+when `a ≠ b` and `M` is `T₁` (`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`).
 
 A *broken trajectory* from `p` to `r` is a chain of rest points `p = x 0, …, x k = r` of `φ`,
 consecutive ones distinct, with a point `z j` of a trajectory from `x j` to `x (j + 1)` for each
@@ -50,8 +49,6 @@ In the namespace `Flow`:
 
 * `trajectoryRecords φ f p r c`, `brokenTrajectoryRecords φ f p r c`: the trajectories and the
   broken trajectories from `p` to `r`, recorded on the levels `c`.
-* `mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt`: a trajectory between distinct points lies
-  strictly between their values.
 * `antitone_apply_of_chain`, `strictAnti_apply_of_chain`, `chain_snoc`: chains joined by
   trajectories.
 * `value_lt_of_mem_brokenTrajectoryRecords`, `value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords`,
@@ -84,38 +81,6 @@ theorem mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
     (hy : y ∈ φ.unstableSet a ∩ φ.stableSet b) (ha : ContinuousAt f a) (hb : ContinuousAt f b)
     (hanti : Antitone fun t ↦ f (φ t y)) : f y ∈ Icc (f b) (f a) :=
   ⟨le_of_mem_stableSet_of_antitone hy.2 hb hanti, le_of_mem_unstableSet_of_antitone hy.1 ha hanti⟩
-
-/-- **Trajectories between distinct points lie strictly between their values.** For a strict
-Lyapunov function `f` of a flow on a `T₁` space, continuous at `a` and `b`, a point `y` of
-`W^u(a) ∩ W^s(b)` with `a ≠ b` satisfies `f b < f y < f a`. -/
-theorem mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt [T1Space M] (ha : ContinuousAt f a)
-    (hb : ContinuousAt f b)
-    (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x) (hab : a ≠ b)
-    (hy : y ∈ φ.unstableSet a ∩ φ.stableSet b) : f y ∈ Ioo (f b) (f a) := by
-  have hanti := antitone_apply_of_lt hlt
-  have hIcc : ∀ s, f (φ s y) ∈ Icc (f b) (f a) := fun s ↦
-    mem_Icc_of_mem_unstableSet_inter_stableSet_of_antitone
-      (isInvariant_unstableSet_inter_stableSet φ a b s hy) ha hb (hanti _)
-  -- If `f` does not drop between `φ s y` and `φ 1 (φ s y)`, then `φ s y` is fixed by `φ 1`, so
-  -- the orbit of `y` is periodic, and `y` is both `a` and `b`.
-  have hper : ∀ s, f (φ 1 (φ s y)) ≠ f (φ s y) := fun s hs ↦ by
-    have hfix : φ 1 (φ s y) = φ s y := by_contra fun h ↦ (hlt _ 1 one_pos h).ne hs
-    have hp : Function.Periodic (fun t ↦ φ t y) 1 := fun t ↦
-      calc φ (t + 1) y = φ (t - s) (φ 1 (φ s y)) := by
-            rw [← map_add, ← map_add]; congr 1; ring
-        _ = φ t y := by rw [hfix, ← map_add]; congr 1; ring
-    exact hab ((eq_of_mem_unstableSet_of_periodic hy.1 one_ne_zero hp).symm.trans
-      (eq_of_mem_stableSet_of_periodic hy.2 one_ne_zero hp))
-  have h0 := hIcc 0
-  rw [map_zero_apply] at h0
-  refine ⟨h0.1.lt_of_ne fun h ↦ hper 0 ?_, h0.2.lt_of_ne fun h ↦ hper (-1) ?_⟩
-  · rw [map_zero_apply]
-    exact le_antisymm (by simpa only [map_zero_apply] using hanti y zero_le_one)
-      (h.symm.le.trans (hIcc 1).1)
-  · have h1 : φ 1 (φ (-1) y) = y := by rw [← map_add, add_neg_cancel, map_zero_apply]
-    rw [h1]
-    exact le_antisymm (by simpa only [h1, map_zero_apply] using hanti (φ (-1) y) zero_le_one)
-      ((hIcc (-1)).2.trans h.ge)
 
 end Lyapunov
 
@@ -187,13 +152,13 @@ theorem antitone_apply_of_chain (hf : Continuous f) (hanti : ∀ x, Antitone fun
 Lyapunov function on a `T₁` space, if consecutive points `x j ≠ x (j + 1)` of a chain are joined
 by trajectories, then `j ↦ f (x j)` is strictly antitone. -/
 theorem strictAnti_apply_of_chain [T1Space M] (hf : Continuous f)
-    (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x) {k : ℕ} {x : Fin (k + 1) → M}
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) {k : ℕ} {x : Fin (k + 1) → M}
     {z : Fin k → M} (hxne : ∀ j : Fin k, x j.castSucc ≠ x j.succ)
     (hz : ∀ j : Fin k, z j ∈ φ.unstableSet (x j.castSucc) ∩ φ.stableSet (x j.succ)) :
     StrictAnti fun j ↦ f (x j) :=
   Fin.strictAnti_iff_succ_lt.2 fun j ↦
-    have h := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf.continuousAt hf.continuousAt
-      hlt (hxne j) (hz j)
+    have h := mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict hf.continuousAt
+      hf.continuousAt (hxne j) (hz j)
     h.1.trans h.2
 
 /-- **Prolonging a broken trajectory by one trajectory.** A chain `x` joined by trajectories
@@ -227,10 +192,10 @@ theorem value_le_of_mem_brokenTrajectoryRecords (hf : Continuous f)
 continuous strict Lyapunov function on a `T₁` space, if there is a broken trajectory from `p` to
 `r ≠ p`, recorded on any levels, then `f r < f p`. -/
 theorem value_lt_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Continuous f)
-    (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x) (hpr : p ≠ r)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) (hpr : p ≠ r)
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) : f r < f p := by
   obtain ⟨k, x, z, rfl, rfl, -, hxne, hz, -⟩ := hw
-  refine strictAnti_apply_of_chain hf hlt hxne hz (Fin.pos_iff_ne_zero.2 fun h ↦ hpr ?_)
+  refine strictAnti_apply_of_chain hf hstrict hxne hz (Fin.pos_iff_ne_zero.2 fun h ↦ hpr ?_)
   rw [h]
 
 /-- **The end of a broken trajectory is a rest point**, whatever the levels of the record. -/
@@ -249,23 +214,24 @@ theorem value_apply_eq_of_mem_brokenTrajectoryRecords (hw : w ∈ φ.brokenTraje
 Lyapunov function on a `T₁` space, lie strictly between the values of `f` at `r` and at `p`: each
 lies on a component of the broken trajectory. -/
 theorem value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Continuous f)
-    (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (i : ι) : f (w i) ∈ Ioo (f r) (f p) := by
   obtain ⟨k, x, z, rfl, rfl, -, hxne, hz, hrec⟩ := hw
   obtain ⟨-, j, t, ht⟩ := hrec i
-  have hj := mem_Ioo_of_mem_unstableSet_inter_stableSet_of_lt hf.continuousAt hf.continuousAt hlt
+  have hj := mem_Ioo_of_mem_unstableSet_inter_stableSet hstrict hf.continuousAt hf.continuousAt
     (hxne j)
     (ht ▸ isInvariant_unstableSet_inter_stableSet φ _ _ t (hz j))
-  have hanti := antitone_apply_of_chain hf (antitone_apply_of_lt hlt) hz
+  have hanti := antitone_apply_of_chain hf (antitone_apply_of_lt fun x t ht hne ↦ by
+    simpa only [map_zero_apply] using hstrict x ⟨t, hne⟩ ht) hz
   exact ⟨(hanti (Fin.le_last _)).trans_lt hj.1, hj.2.trans_le (hanti (Fin.zero_le _))⟩
 
 /-- The levels of a record of a broken trajectory from `p` to `r`, for a continuous strict
 Lyapunov function on a `T₁` space, lie strictly between the values of `f` at `r` and at `p`. -/
 theorem level_mem_Ioo_of_mem_brokenTrajectoryRecords [T1Space M] (hf : Continuous f)
-    (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x)
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
     (hw : w ∈ φ.brokenTrajectoryRecords f p r c) (i : ι) : c i ∈ Ioo (f r) (f p) :=
   value_apply_eq_of_mem_brokenTrajectoryRecords hw i ▸
-    value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords hf hlt hw i
+    value_apply_mem_Ioo_of_mem_brokenTrajectoryRecords hf hstrict hw i
 
 /-- **Unbroken trajectories are broken trajectories with one component.** -/
 theorem trajectoryRecords_subset_brokenTrajectoryRecords (hp : ∀ t, φ t p = p)
@@ -296,13 +262,13 @@ strictly between `f r` and `f p`, every broken trajectory from `p` to `r` has a 
 `f` decreases strictly along its chain of rest points, so the rest point after a first step would
 take such a value. Its records are those of the unbroken trajectories from `p` to `r`. -/
 theorem brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem [T1Space M]
-    (hf : Continuous f) (hlt : ∀ x t, 0 < t → φ t x ≠ x → f (φ t x) < f x)
+    (hf : Continuous f) (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y))
     (hp : ∀ t, φ t p = p) (hr : ∀ t, φ t r = r) (hpr : p ≠ r)
     (hrest : ∀ y, (∀ t, φ t y = y) → f y ∉ Ioo (f r) (f p)) (c : ι → ℝ) :
     φ.brokenTrajectoryRecords f p r c = φ.trajectoryRecords f p r c := by
   refine Subset.antisymm ?_ (trajectoryRecords_subset_brokenTrajectoryRecords hp hr hpr c)
   rintro w ⟨k, x, z, hx0, hxk, hxc, hxne, hz, hw⟩
-  have hanti := strictAnti_apply_of_chain hf hlt hxne hz
+  have hanti := strictAnti_apply_of_chain hf hstrict hxne hz
   obtain _ | _ | k := k
   · exact absurd (hx0.symm.trans hxk) hpr
   · exact mem_trajectoryRecords_of_chain_one hx0 hxk hz hw

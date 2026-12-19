@@ -13,7 +13,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 
 Let `M` be a compact boundaryless manifold, `g` a smooth Riemannian metric on `M` and `f` a `C²`
 function. The function `f` is a continuous strict Lyapunov function of the negative gradient flow
-`SymplecticGeometry.negGradientFlow g hf` (`SymplecticGeometry.apply_negGradientFlow_lt`), and the
+`SymplecticGeometry.negGradientFlow g hf` (`SymplecticGeometry.strictAnti_negGradientFlow`), and the
 rest points of that flow are the critical points of `f`
 (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`). So the records of trajectories and of
 broken trajectories `Flow.trajectoryRecords` and `Flow.brokenTrajectoryRecords` of that flow on
@@ -83,7 +83,7 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
     (negGradientFlow g hf).brokenTrajectoryRecords f p r c =
       (negGradientFlow g hf).trajectoryRecords f p r c :=
   Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
-    (hf.continuous (n := 2)) (fun x _ ht hne ↦ apply_negGradientFlow_lt g hf x ht hne)
+    (hf.continuous (n := 2)) (fun _ ↦ strictAnti_negGradientFlow g hf)
     (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c
 
