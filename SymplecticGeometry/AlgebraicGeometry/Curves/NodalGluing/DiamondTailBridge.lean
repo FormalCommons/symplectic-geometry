@@ -126,8 +126,7 @@ theorem tail_contractBridge_of_tail
     · exact coe_fst_bridgeAttachPoint_ne_of_tail htail hbridge hp hatt 1 (by simpa using h)
   · have hq : ((flagPoint (d.contractBridge hbridge hp) (some ⟨f, hf⟩, b)).1 : ι) =
         (flagPoint d (f, b)).1 := by
-      rw [flagPoint_selfClutch_some]
-      exact coe_fst_flagPoint_deleteComponent (⟨f, hf⟩, b)
+      exact congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
     rw [Subtype.ext_iff, hq, htail]
     simp [Prod.ext_iff]
 

@@ -129,8 +129,7 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_bridge
       iff_false]
     intro h
     exact hnb₁ _ (by simpa [Subtype.ext_iff] using h)
-  · rw [flagPoint_selfClutch_some]
-    have h := congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent (v := v₁) (f, b))
+  · have h := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge₁ hp₁ f b)
     simp only [Sigma.map, Prod.mk.injEq, Option.some.injEq, Subtype.ext_iff] at h ⊢
     rw [h, ← Prod.mk.injEq, ← Prod.mk.injEq, ← hbridge₂]
 

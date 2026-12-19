@@ -10,7 +10,6 @@ public import SymplecticGeometry.Geometry.Manifold.Diffeomorph.Sigma
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.Data.Sigma.Basic
 import SymplecticGeometry.SetTheory.Cardinal.NatCard

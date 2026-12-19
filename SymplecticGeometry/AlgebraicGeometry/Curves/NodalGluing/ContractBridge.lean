@@ -225,15 +225,14 @@ private theorem src_contractBridgeDart (e : Flag × Bool) (he : e.1 ≠ (p 0).1)
         point_bridgeAttachMarking_inr, contractBridgeVertex_of_ne hbridge hp
           (fst_flagPoint_ne_of_bridge hbridge hp 1)]
       exact Subtype.ext (coe_fst_bridgeAttachPoint hbridge hp 1)
-  · rw [contractBridgeDart_of_ne hbridge he h, serreGraph_src, flagPoint_selfClutch_some]
+  · rw [contractBridgeDart_of_ne hbridge he h, serreGraph_src]
     have hf := (fst_ne_and_snd_ne_iff_of_bridge hbridge f).2 ⟨he, h⟩
-    have hv := congrArg Sigma.fst
-      (sigmaMap_flagPoint_deleteComponent (d := d) (v := v) (⟨f, hf⟩, b))
+    have hv := congrArg Sigma.fst (sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨f, hf⟩ b)
     refine Subtype.ext ?_
     rw [contractBridgeVertex_of_ne hbridge hp]
     · exact hv
     · rw [← hv]
-      exact (flagPoint (d.deleteComponent v) (⟨f, hf⟩, b)).1.property
+      exact (flagPoint (d.contractBridge hbridge hp) (some ⟨f, hf⟩, b)).1.property
 
 variable (d) in
 /-- **The Serre graph of the curve with a bridge contracted.** Collapsing the edge of the node
