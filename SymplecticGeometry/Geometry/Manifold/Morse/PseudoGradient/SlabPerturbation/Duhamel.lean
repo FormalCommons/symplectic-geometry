@@ -10,7 +10,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import SymplecticGeometry.Geometry.Manifold.Flow.Chart
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Variational
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Analysis.Calculus.ContinuousLinearMapInverse
 import TauCeti.Geometry.Manifold.Flow.Complete
@@ -21,8 +21,8 @@ import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 /-!
 # Duhamel's formula for the parameter derivative of a perturbed flow
 
-In the setting of `SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow`,
-let `φ = flowOf X₀` and let `D u` be the derivative at `s = 0` of
+On a compact Hausdorff manifold modelled on a finite-dimensional space, with smooth vector fields
+`X₀` and `Y i`, let `φ = flowOf X₀` and let `D u` be the derivative at `s = 0` of
 `s ↦ flowOf (X₀ + ∑ i, s i • Y i) u x`. Transporting `D u w` back to `x` by the differential of
 `φ (-u)` gives a curve `K` in `T_x M`, and `K` has derivative the transport back to `x` of the
 perturbation `∑ i, w i • Y i` met along the orbit
@@ -107,8 +107,10 @@ theorem hasDerivAt_mfderiv_flowOf_neg_mfderiv_flowOf_add_sum_smul (x : M) (w : �
   set b : E := ∑ i, w i • (show E from VectorField.mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) e.symm (Y i)
     (range 𝓘(ℝ, E)) (e z))
   have hP : HasDerivAt P (A.comp (P t)) t := hasDerivAt_mfderiv_extChartAt_comp_flowOf hv ht hz
-  have hJ : HasDerivAt J (A (J t) + b) t :=
-    hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul hX₀ hY hz w
+  have hJ : HasDerivAt J (A (J t) + b) t := by
+    simpa only [A, b, 𝓘(ℝ, E).range_eq_univ, VectorField.mpullbackWithin_univ] using
+      hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul hv (fun i ↦ (hY i).of_le (by simp)) ht
+        hz w
   -- `P t` is invertible, with inverse `de v ↦ dφ₋ₜ v`.
   have hPi : (P t).IsInvertible := isInvertible_mfderiv_extChartAt_comp_flowOf hv ht hz
   refine ((hP.clm_inverse_apply_of_completeSpace hPi hJ).congr_of_eventuallyEq ?_).congr_deriv ?_
