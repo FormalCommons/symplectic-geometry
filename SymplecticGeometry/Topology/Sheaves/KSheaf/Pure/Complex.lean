@@ -6,12 +6,21 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import TauCeti.Algebra.Homology.TotalComplex.Functor
+public import TauCeti.Topology.Sheaves.KSheaf.Cech.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import Mathlib.Algebra.Category.ModuleCat.AB
 import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
+import SymplecticGeometry.Topology.Sheaves.KSheaf.ColimitAxiom
+import TauCeti.Algebra.Homology.TotalComplex.MappingCone
+import TauCeti.Topology.Sheaves.KSheaf.Cech.GlobalSections
+import TauCeti.Topology.Sheaves.KSheaf.Cech.Stalk
+import TauCeti.Topology.Sheaves.KSheaf.Total
 import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.Functor.QuasiIso
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
+import SymplecticGeometry.Algebra.Homology.Embedding.TruncAdditive
 
 /-!
 # Canonical truncations of a pure homotopy K-sheaf
@@ -161,6 +170,113 @@ theorem exists_isColimit_quasiIso_desc_truncLE (hF : F.IsPure) (K : Compacts X) 
              uniq s m _ := (hz K).eq_of_src _ _ }⟩
 
 end IsPure
+
+noncomputable section Complex
+
+open ComplexShape HomologicalComplex₂
+
+variable {X : TopCat.{w}} {R : Type w} [Ring R]
+  (G : KPresheaf (HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) X)
+
+/-- The columns of `G` truncated to degrees `≥ 0`. -/
+private abbrev truncGECols : KPresheaf (HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) X :=
+  G ⋙ ((embeddingUpIntGE 0).truncGEFunctor (ModuleCat.{w} R)).mapHomologicalComplex (up ℤ)
+
+/-- The columns of `G` truncated to degree `0`. -/
+private abbrev truncLECols : KPresheaf (HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) X :=
+  truncGECols G ⋙ ((embeddingUpIntLE 0).truncLEFunctor (ModuleCat.{w} R)).mapHomologicalComplex
+    (up ℤ)
+
+/-- The projection of the columns of `G` onto their truncations to degrees `≥ 0`. -/
+private abbrev πCols : G ⟶ truncGECols G :=
+  Functor.whiskerLeft G
+    (NatTrans.mapHomologicalComplex ((embeddingUpIntGE 0).πTruncGENatTrans _) (up ℤ))
+
+/-- The inclusion of the columns truncated to degree `0` into those truncated to degrees `≥ 0`. -/
+private abbrev ιCols : truncLECols G ⟶ truncGECols G :=
+  Functor.whiskerLeft (truncGECols G)
+    (NatTrans.mapHomologicalComplex ((embeddingUpIntLE 0).ιTruncLENatTrans _) (up ℤ))
+
+variable {G}
+
+private lemma isZero_truncGECols_X {K : (Compacts X)ᵒᵖ} {p : ℤ} (h : IsZero ((G.obj K).X p)) :
+    IsZero (((truncGECols G).obj K).X p) :=
+  IsZero.of_epi (((G.obj K).X p).πTruncGE (embeddingUpIntGE 0)) h
+
+private lemma isZero_truncLECols_X {K : (Compacts X)ᵒᵖ} {p : ℤ} (h : IsZero ((G.obj K).X p)) :
+    IsZero (((truncLECols G).obj K).X p) :=
+  IsZero.of_mono ((((truncGECols G).obj K).X p).ιTruncLE (embeddingUpIntLE 0))
+    (isZero_truncGECols_X h)
+
+private lemma finite_antidiagonals {B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)}
+    {a b : ℤ} (hB : ∀ p, p < a ∨ b < p → IsZero (B.X p)) (m : ℤ) :
+    {p : ℤ | ¬ IsZero ((B.X p).X (m - p))}.Finite :=
+  (Set.finite_Icc a b).subset fun p hp ↦ by
+    by_contra h
+    simp only [Set.mem_Icc, not_and_or, not_le] at h
+    exact hp ((eval _ _ (m - p)).map_isZero (hB p h))
+
+private lemma quasiIso_of_isZero {A B : CochainComplex (ModuleCat.{w} R) ℤ} (f : A ⟶ B)
+    (hA : IsZero A) (hB : IsZero B) : QuasiIso f :=
+  have : IsIso f := ⟨⟨hB.to_ A, hA.eq_of_src _ _, hB.eq_of_src _ _⟩⟩
+  inferInstance
+
+/-- The total complex of a double complex whose columns vanish outside `[a, b]` and whose terms
+vanish in negative vertical degrees vanishes below degree `a`. -/
+private lemma isZero_total_X {B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)}
+    {a b : ℤ} (hB : ∀ p, p < a ∨ b < p → IsZero (B.X p))
+    (hB' : ∀ p q, q < 0 → IsZero ((B.X p).X q)) {m : ℤ} (hm : m < a) :
+    IsZero ((B.total (up ℤ)).X m) := by
+  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex₂.total.hom_ext _ fun p q h ↦ ?_)
+  simp only [ComplexShape.π_def] at h
+  refine IsZero.eq_of_src ?_ _ _
+  by_cases hp : p < a
+  · exact (HomologicalComplex.eval _ _ q).map_isZero (hB p (Or.inl hp))
+  · exact hB' p q (by omega)
+
+variable [CompactSpace X] [T2Space X] {a b : ℤ}
+  (hG : ∀ K p, p < a ∨ b < p → IsZero ((G.obj K).X p))
+  (hpure : ∀ p, a ≤ p → p ≤ b → IsPure (G ⋙ HomologicalComplex.eval _ _ p))
+include hG
+
+include hpure in
+private lemma quasiIso_totalComplex_πCols_app (K : (Compacts X)ᵒᵖ) :
+    QuasiIso ((NatTrans.totalComplex (up ℤ) (πCols G)).app K) := by
+  rw [NatTrans.totalComplex_app]
+  refine quasiIso_total_map_of_finite_antidiagonals _ (finite_antidiagonals (hG K))
+    (finite_antidiagonals fun p hp ↦ isZero_truncGECols_X (hG K p hp)) (Or.inl fun p ↦ ?_)
+  by_cases hp : p < a ∨ b < p
+  · exact quasiIso_of_isZero _ (hG K p hp) (isZero_truncGECols_X (hG K p hp))
+  · exact (hpure p (by omega) (by omega)).quasiIso_πTruncGE_app K
+
+include hpure in
+private lemma isHomotopyKSheaf_totalComplex_truncGECols :
+    IsHomotopyKSheaf ((truncGECols G).totalComplex (up ℤ)) :=
+  isHomotopyKSheaf_totalComplex _ a b (fun K p hp ↦ isZero_truncGECols_X (hG K p hp))
+    fun p hp hp' ↦ (hpure p hp hp').isHomotopyKSheaf_comp_truncGEFunctor
+
+include hpure in
+private lemma colimitAxiomProperty_totalComplex_truncLECols :
+    colimitAxiomProperty X (ModuleCat.{w} R) ((truncLECols G).totalComplex (up ℤ)) :=
+  colimitAxiomProperty_totalComplex _ a b (fun K p hp ↦ isZero_truncLECols_X (hG K p hp))
+    fun p hp hp' ↦ (colimitAxiomProperty_iff _).2 (hpure p hp hp').exists_isColimit_quasiIso_desc_truncLE
+
+omit [CompactSpace X] [T2Space X] in
+private lemma quasiIso_totalComplex_ιCols_app (K : (Compacts X)ᵒᵖ)
+    (hK : ∀ p, a ≤ p → p ≤ b → QuasiIso
+      ((((G ⋙ HomologicalComplex.eval _ _ p) ⋙
+        (embeddingUpIntGE 0).truncGEFunctor _).obj K).ιTruncLE (embeddingUpIntLE 0))) :
+    QuasiIso ((NatTrans.totalComplex (up ℤ) (ιCols G)).app K) := by
+  rw [NatTrans.totalComplex_app]
+  refine quasiIso_total_map_of_finite_antidiagonals _
+    (finite_antidiagonals fun p hp ↦ isZero_truncLECols_X (hG K p hp))
+    (finite_antidiagonals fun p hp ↦ isZero_truncGECols_X (hG K p hp)) (Or.inl fun p ↦ ?_)
+  by_cases hp : p < a ∨ b < p
+  · exact quasiIso_of_isZero _ (isZero_truncLECols_X (hG K p hp))
+      (isZero_truncGECols_X (hG K p hp))
+  · exact hK p (by omega) (by omega)
+
+end Complex
 
 end TopCat.KPresheaf
 
