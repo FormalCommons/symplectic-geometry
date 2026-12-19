@@ -321,7 +321,7 @@ private theorem IsStrongFilling.mpullback_interiorₗ_apply_of_eq_collar
       hΦt₀ ▸ c.contMDiff.comp (contMDiff_id.prodMk contMDiff_const)
     have hsc := mpullback_interiorₗ_apply_eq_symplectization_of_isMIntegralCurveOn
       h.isSymplectic.isClosed hY
-      ((𝓡∂ (n + 1)).isOpen_interior one_ne_zero |> h.isOpen.inter) inter_subset_right
+      ((𝓡∂ (n + 1)).isOpen_interior_of_finiteDimensional _ |> h.isOpen.inter) inter_subset_right
       (fun y hy ↦ h.mlieDerivForm_eq y hy.1)
       (fun t ht x ↦ ⟨hcU ⟨_, SmoothCollar.apply_normalIioRay_eq hε hc (Ioo_subset_Ioc_self ht) x⟩,
         SmoothCollar.apply_mem_interior_of_forall_eq hε hc ht x⟩)
