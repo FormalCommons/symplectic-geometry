@@ -57,11 +57,14 @@ nonnegative weights of sum one (`Floer.simplexCoordsToBary_nonneg`,
 A family of Floer data over the `n`-simplex, `Floer.JHSimplex ω n`, consists of a family `J` of
 smooth almost complex structures tamed by `ω` and a family `H` of `1`-periodic time-dependent
 Hamiltonians, both indexed by the points of `simplexCoords n`, jointly smooth and constant near
-the vertices, with `J` compatible with `ω` and `H` nondegenerate at each vertex. Joint smoothness
-of `J` is written in the charts of `M` through Tau Ceti's `TauCeti.Floer.almostComplexInChartAt`,
-in the form in which Tau Ceti's Floer theory on manifolds asks for it, so that the data can be
-handed to Tau Ceti's theorems. Tau Ceti's `TauCeti.ContMDiffAlmostComplexStructureFamily` is not
-used, since it is a family over a whole manifold of parameters. Since the families are indexed by
+the vertices, with `J` compatible with `ω` and `H` nondegenerate at each vertex: every
+`1`-periodic orbit there, contractible or not, is nondegenerate, in the form of the hypothesis of
+Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.finite_periodicSolutions_hamiltonianVectorField`.
+Joint smoothness of `J` is written in the charts of `M` through Tau Ceti's
+`TauCeti.Floer.almostComplexInChartAt`, in the form in which Tau Ceti's Floer theory on manifolds
+asks for it, so that the data can be handed to Tau Ceti's theorems. Tau Ceti's
+`TauCeti.ContMDiffAlmostComplexStructureFamily` is not used, since it is a family over a whole
+manifold of parameters. Since the families are indexed by
 the simplex alone, two families are equal exactly when their data are (`Floer.JHSimplex.ext`);
 smoothness is asked of an extension to `Fin n → ℝ`, which `ContDiffOn` sees only on the simplex.
 A family pulls back along `Floer.simplexCoordsMap f` (`Floer.JHSimplex.pullback`), functorially,
@@ -391,6 +394,14 @@ theorem simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCatego
     simplexCoordsRestrict f (simplexVertexPt m i) = simplexVertexPt n (f.toOrderHom i) :=
   Subtype.ext (simplexCoordsMap_vertex f i)
 
+/-- Near the vertex `i` of the `m`-simplex, `simplexCoordsRestrict f` tends to the vertex `f i`
+of the `n`-simplex. -/
+theorem tendsto_simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (i : Fin (m + 1)) :
+    Filter.Tendsto (simplexCoordsRestrict f) (nhds (simplexVertexPt m i))
+      (nhds (simplexVertexPt n (f.toOrderHom i))) :=
+  (continuous_simplexCoordsRestrict f).tendsto' _ _ (simplexCoordsRestrict_vertex f i)
+
 @[simp]
 theorem simplexCoordsRestrict_id (x : simplexCoords n) :
     simplexCoordsRestrict (𝟙 (SimplexCategory.mk n)) x = x :=
@@ -426,7 +437,8 @@ that
   whole of `Fin n → ℝ`, and likewise for `H`;
 * both are constant near each vertex;
 * `J` is compatible with `ω` at each vertex;
-* at each vertex, every contractible `1`-periodic orbit of `X_{H_t}` is nondegenerate. The field
+* at each vertex, every `1`-periodic orbit of `X_{H_t}`, contractible or not, is nondegenerate:
+  its starting point is a nondegenerate fixed point of the time-one map. The field
   `X_{H_t}` is Tau Ceti's `ω.hamiltonianVectorField (-H_t)`, so that `ι(X_{H_t}) ω = -dH_t`, the
   sign convention of the capped orbits `SymplecticGeometry.Floer.DiscCappedOrbit`. -/
 @[ext]
@@ -449,7 +461,7 @@ structure JHSimplex (ω : SmoothTwoForm I M) (n : ℕ) where
   eventually_J_eq : ∀ i, ∀ᶠ x in 𝓝 (simplexVertexPt n i), J x = J (simplexVertexPt n i)
   eventually_H_eq : ∀ i, ∀ᶠ x in 𝓝 (simplexVertexPt n i), H x = H (simplexVertexPt n i)
   compatible : ∀ i, ω.Compatible (J (simplexVertexPt n i))
-  nondegenerate : ∀ i, ∀ γ ∈ contractiblePeriodicSolutions
+  nondegenerate : ∀ i, ∀ γ ∈ periodicSolutions
       (fun t ↦ ω.hamiltonianVectorField (-H (simplexVertexPt n i) t)) 1,
     IsNondegenerateFixedPt I
       (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H (simplexVertexPt n i) t)) 0 1)
@@ -505,13 +517,11 @@ noncomputable def pullback (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) (
     exact hH.comp hg.contMDiffOn fun q hq ↦
       ⟨⟨mapsTo_simplexCoordsMap f hq.1.1, mem_univ _⟩, mem_univ _⟩
   eventually_J_eq i := by
-    have h := (continuous_simplexCoordsRestrict f).tendsto (simplexVertexPt m i)
-    rw [simplexCoordsRestrict_vertex] at h
-    simpa only [simplexCoordsRestrict_vertex] using h.eventually (σ.eventually_J_eq _)
+    simpa only [simplexCoordsRestrict_vertex] using
+      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_J_eq _)
   eventually_H_eq i := by
-    have h := (continuous_simplexCoordsRestrict f).tendsto (simplexVertexPt m i)
-    rw [simplexCoordsRestrict_vertex] at h
-    simpa only [simplexCoordsRestrict_vertex] using h.eventually (σ.eventually_H_eq _)
+    simpa only [simplexCoordsRestrict_vertex] using
+      (tendsto_simplexCoordsRestrict_vertex f i).eventually (σ.eventually_H_eq _)
   compatible i := by
     simpa only [simplexCoordsRestrict_vertex] using σ.compatible (f.toOrderHom i)
   nondegenerate i := by
@@ -575,16 +585,16 @@ section jh
 
 open Opposite
 
-universe u
+universe uE uH uM
 
-variable {E H M : Type u} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-  [IsManifold I (⊤ : ℕ∞) M]
+variable {E : Type uE} {H : Type uH} {M : Type uM} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M]
 
 /-- The **simplicial set of Floer data** of a two-form `ω`: its `n`-simplices are the families
 `JHSimplex ω n` of Floer data over the `n`-simplex, and a morphism `f` of `SimplexCategory` acts
 by `JHSimplex.pullback f`. -/
-@[expose] noncomputable def jh (ω : SmoothTwoForm I M) : SSet.{u} where
+@[expose] noncomputable def jh (ω : SmoothTwoForm I M) : SSet.{max uE uM} where
   obj x := JHSimplex ω x.unop.len
   map {x _} f := TypeCat.ofHom fun σ : JHSimplex ω x.unop.len ↦ σ.pullback f.unop
   map_id _ := ConcreteCategory.hom_ext _ _ fun σ ↦ JHSimplex.pullback_id σ
@@ -595,6 +605,7 @@ variable (ω : SmoothTwoForm I M)
 theorem jh_obj (n : ℕ) : (jh ω).obj (op (SimplexCategory.mk n)) = JHSimplex ω n :=
   (rfl)
 
+@[simp]
 theorem jh_map_apply {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
     (σ : JHSimplex ω n) : (jh ω).map f.op σ = σ.pullback f :=
   (rfl)
