@@ -814,7 +814,7 @@ For two atlases `𝒜'` and `𝒜` on the same `X`, with the same `A`, `Γ`, `E`
   $\partial X'_I=\iota_I^{-1}(\partial X_I)$;
 - `Shrinking.refl`, `Shrinking.trans`, and `Shrinking.restrictRegLocus`
   from Tau Ceti's `restrictRegLocus`, the examples;
-- `Shrinking.thickeningMap_mem_kuranishiZeroSet`, `Shrinking.footprint_subset`
+- `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff`, `Shrinking.footprint_subset`
   (the regular footprints of `𝒜'` lie in those of `𝒜`), and
   `IsLocallyOrientable.of_shrinking`;
 - `Shrinking.deformationEmbedding`, the embedding of deformation spaces
@@ -1001,7 +1001,7 @@ In an order in which they can be done, each with what it waits for:
    `TauCeti.ImplicitAtlas.Core.Shrinking` and
    `TauCeti.ImplicitAtlasWithBoundary.Shrinking` with their fields,
    `Shrinking.refl`, `Shrinking.trans`, `Shrinking.restrictRegLocus`,
-   `Shrinking.thickeningMap_mem_kuranishiZeroSet` and
+   `Shrinking.thickeningMap_mem_kuranishiZeroSet_iff` and
    `Shrinking.footprint_subset`. Waits for nothing.
 - **10b. Local orientability under shrinking.**
    `IsLocallyOrientable.of_shrinking`, which needs the shrinking induced

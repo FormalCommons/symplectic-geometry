@@ -20,6 +20,11 @@ Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homo
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
 shows that it carries the class of the point `x` to the class of `j x`.
 
+An embedding `g : M → N` into a `T₁` space whose image is a neighbourhood of `g x`, and which
+sends only `x` to `g x`, also induces an isomorphism of local homology at `x`: restricted to the
+preimage of the interior of its image, it is an open embedding, so this is Tau Ceti's
+`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
+
 For an open partial homeomorphism `c : M → Q` and a point `x` of its source, the local homology
 of `M` at `x` can be read in `c`: in the source of `c` first, through the inverse of
 `TauCeti.localHomologyIsoOfIsOpenEmbedding` for the inclusion of the source, and then along
@@ -34,6 +39,8 @@ homology of `M` along compact subsets of the source of `c`.
 
 ## Main results
 
+* `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
+  embedding whose image is a neighbourhood of the point.
 * `TauCeti.localHomologyPointClass_comp_localHomologyIsoOfIsOpenEmbedding_hom`: the isomorphism
   at a point carries the class of the point to the class of its image.
 * `Topology.IsOpenEmbedding.injective_localHomologyMap`: with coefficients in a module, the
@@ -85,6 +92,27 @@ lemma localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom {j : M → N} (hj : IsOpen
     (localHomologyIsoOfIsOpenEmbeddingOfPreimage R hj h hT hTj k).hom =
       localHomologyMap R ⟨j, hj.continuous⟩ h.subset k :=
   (rfl)
+
+/-- **Excision at a point along an embedding onto a neighbourhood.** An embedding `g : M → N`
+into a `T₁` space whose image is a neighbourhood of `g x` induces an isomorphism
+`Hₖ(M, M ∖ {x}) ≅ Hₖ(N, N ∖ {g x})`. The hypothesis `h : g ⁻¹' {g x} ⊆ {x}` always holds for an
+embedding; it is taken only because `TauCeti.localHomologyMap` needs it to define the map. -/
+theorem isIso_localHomologyMap_singleton_of_isEmbedding [T1Space N] {g : C(M, N)}
+    (hg : IsEmbedding g) {x : M} (hx : range g ∈ 𝓝 (g x)) (h : g ⁻¹' {g x} ⊆ {x}) (k : ℕ) :
+    IsIso (localHomologyMap R g h k) := by
+  -- restrict `g` to the preimage `U` of the interior of its image, which is open in `M` and which
+  -- `g` maps onto that interior
+  let U : Set M := g ⁻¹' interior (range g)
+  have hU : IsOpen U := isOpen_interior.preimage g.continuous
+  have hgU : IsOpenEmbedding (g ∘ ((↑) : U → M)) := by
+    refine (isOpenEmbedding_iff _).2 ⟨hg.comp IsEmbedding.subtypeVal, ?_⟩
+    rw [range_comp, Subtype.range_coe, image_preimage_eq_inter_range,
+      inter_eq_left.2 interior_subset]
+    exact isOpen_interior
+  have := hg.t1Space
+  exact isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
+    (j := ⟨((↑) : U → M), continuous_subtypeVal⟩) hU.isOpenEmbedding_subtypeVal g hgU
+    ⟨x, mem_interior_iff_mem_nhds.2 hx⟩ h k
 
 end Excision
 

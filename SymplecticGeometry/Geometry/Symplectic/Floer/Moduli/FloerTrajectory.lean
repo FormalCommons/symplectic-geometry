@@ -37,6 +37,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 * `SymplecticGeometry.Floer.Trajectory.cylinderMap` and
   `SymplecticGeometry.Floer.Trajectory.sphereMap`: the maps of a trajectory on its cylinders, in
   the coordinates `(s, t)`, and on its spheres.
+* `SymplecticGeometry.Floer.Trajectory.map`: the map `w = (u, t, ℓ(s))` of a trajectory, from its
+  punctured domain to `M × S¹ × Δⁿ`.
 
 ## Main results
 
@@ -48,6 +50,7 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   `SymplecticGeometry.Floer.Trajectory.isPseudoholomorphic_sphereMap` and
   `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
   the holomorphic spheres, and the disc classes along the chain, through these maps.
+* `SymplecticGeometry.Floer.Trajectory.continuous_map`: the map `w` is continuous.
 
 ## References
 
@@ -279,6 +282,99 @@ theorem snd_snd_orbit_succ (i : Fin (x.domain.length + 1)) : (x.orbit i.succ).2.
         (x.tendsto_cylinderMap_atBot i) (x.tendsto_cylinderMap_atTop i)
         (x.orbit i.castSucc).2.2 :=
   x.discClass_succ i
+
+/-! #### The map `w` of a trajectory -/
+
+/-- **The map `w = (u, t, ℓ(s))` of a trajectory**, from the punctured domain to
+`M × S¹ × Δⁿ`: its first component is `u`, its second the coordinate `t` of
+`TrajectoryDomain.cylinderCoord`, and its third the flow lines `ℓ i` of the trajectory, as curves
+in `orderPolytope (Fin n)`, read along the cylinders (`TrajectoryDomain.alongCylinders`). On the
+cylinder `i` it is `(u, t, ℓ i s)` in the coordinates `(s, t)` (`map_cylinderPoint`); on a tree
+of spheres, `s` and `t` are those of its point of attachment (`map_spherePoint`). It is
+continuous (`continuous_map`). -/
+def map (z : x.domain.punctured) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
+  (x.u z, (x.domain.cylinderCoord z).2,
+    x.domain.alongCylinders (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩)
+      z)
+
+theorem map_def : x.map = fun z ↦ (x.u z, (x.domain.cylinderCoord z).2,
+    x.domain.alongCylinders (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩)
+      z) :=
+  (rfl)
+
+theorem map_apply (z : x.domain.punctured) :
+    x.map z = (x.u z, (x.domain.cylinderCoord z).2,
+      x.domain.alongCylinders
+        (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩) z) := by
+  rw [map_def]
+
+/-- The first component of the map `w` is `u`. -/
+@[simp]
+theorem fst_map (z : x.domain.punctured) : (x.map z).1 = x.u z := by
+  rw [map_apply]
+
+/-- The second component of the map `w` is the coordinate `t` of the punctured domain. -/
+@[simp]
+theorem fst_snd_map (z : x.domain.punctured) :
+    (x.map z).2.1 = (x.domain.cylinderCoord z).2 := by
+  rw [map_apply]
+
+/-- The third component of the map `w` is given by the flow lines `ℓ i`, as curves in
+`orderPolytope (Fin n)`, read along the cylinders. -/
+@[simp]
+theorem snd_snd_map (z : x.domain.punctured) :
+    (x.map z).2.2 = x.domain.alongCylinders
+      (fun i s ↦ ⟨x.flowLine i s, (x.flowLine i).apply_mem_orderPolytope s⟩) z := by
+  rw [map_apply]
+
+/-- **The map `w` on a cylinder.** At the class of a point `z ≠ 0` of the cylinder `i`, the map
+`w` is `(u, t, ℓ i s)`, with `(s, t)` the cylindrical coordinates of `z`, given by
+`z = e^{2π(s + i t)}`. -/
+theorem map_mk_cylinders (i : Fin (x.domain.length + 1)) {z : ℂ} (hz : z ≠ 0) :
+    x.map ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
+        x.domain.mk_coe_mem_punctured _ hz⟩ =
+      (x.u ⟨Quotient.mk _ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩,
+          x.domain.mk_coe_mem_punctured _ hz⟩, (Complex.cylinderCoord z).2,
+        ⟨x.flowLine i (Complex.cylinderCoord z).1, (x.flowLine i).apply_mem_orderPolytope _⟩) := by
+  rw [map_apply, TrajectoryDomain.cylinderCoord_mk_cylinders,
+    TrajectoryDomain.alongCylinders_mk_cylinders _ _ _ hz]
+
+/-- **The map `w` in the coordinates of a cylinder.** At the point with coordinates `(s, t)` of
+the cylinder `i`, the map `w` is `(u, t, ℓ i s)`. -/
+@[simp]
+theorem map_cylinderPoint (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
+    x.map (x.domain.cylinderPoint i z) =
+      (x.u (x.domain.cylinderPoint i z), (z.2 : AddCircle (1 : ℝ)),
+        ⟨x.flowLine i z.1, (x.flowLine i).apply_mem_orderPolytope _⟩) := by
+  rw [map_apply, TrajectoryDomain.cylinderCoord_cylinderPoint,
+    TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.alongCylinders_mk_cylinders _ _ _
+      (Complex.cylinderExp_ne_zero _), Complex.cylinderCoord_cylinderExp]
+
+/-- **The map `w` on a tree of spheres.** At the point `z` of a component `v` that is not a
+cylinder, the map `w` is `(u, t, ℓ i s)`, where `i` is the cylinder to which `v` is attached and
+`(s, t)` are the cylindrical coordinates of its point of attachment. -/
+@[simp]
+theorem map_spherePoint {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    x.map (x.domain.spherePoint hv z) =
+      (x.u (x.domain.spherePoint hv z), (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).2,
+        ⟨x.flowLine (x.domain.attachedIndex v)
+            (OnePoint.cylinderCoord (x.domain.attachmentPoint v)).1,
+          (x.flowLine _).apply_mem_orderPolytope _⟩) := by
+  rw [map_apply, TrajectoryDomain.coe_spherePoint,
+    TrajectoryDomain.alongCylinders_mk_of_mem_punctured _ _
+      (x.domain.mk_mem_punctured_of_notMem_range hv z),
+    TrajectoryDomain.sigmaAlongCylinders_of_notMem_range _ _ hv,
+    TrajectoryDomain.cylinderCoord_mk, TrajectoryDomain.sigmaCylinderCoord_of_notMem_range _ hv]
+
+/-- The map `w` of a trajectory is continuous on the punctured domain. -/
+@[fun_prop]
+theorem continuous_map : Continuous x.map := by
+  rw [map_def]
+  refine x.continuous_u.prodMk (Continuous.prodMk ?_ ?_)
+  · exact continuous_snd.comp
+      (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
+  · exact continuousOn_iff_continuous_domRestrict.1 (x.domain.continuousOn_alongCylinders
+      fun i ↦ (x.flowLine i).continuous.subtype_mk _)
 
 end Trajectory
 

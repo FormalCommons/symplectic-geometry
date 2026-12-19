@@ -13,7 +13,8 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 For a product map with sources `t₁` and `t₂` into a triple `t` (`h : t.IsProd t₁ t₂`), the
 stratum `Stratum.prod h s₁ s₂` of `t` glues strata `s₁` of `t₁` and `s₂` of `t₂` at the vertex
 `t₁.n` [Pardon2016, §7.1]. This file shows that `s₁` and `s₂` can be read off from the product,
-so that `Stratum.prod h` is injective.
+so that `Stratum.prod h` is injective, and that the strata of `t` that are products are exactly
+those that have the cut pair of `h` among their cut pairs.
 
 ## Main definitions and results
 
@@ -28,6 +29,11 @@ so that `Stratum.prod h` is injective.
   those that are at least it. Both `s₁` and `s₂` may have several cut pairs at the vertex `t₁.n`,
   so the bound is needed.
 * `Stratum.prod_inj`, `Stratum.prod_injective2`: `Stratum.prod h` is injective in both arguments.
+* `Stratum.cut_mem_cuts_iff_exists_prod`: a stratum of `t` is a product of strata of `t₁` and
+  `t₂` exactly when the cut pair of `h` is one of its cut pairs. Such a stratum splits at that
+  cut pair into a stratum of `t₁`, which keeps its vertices up to `t₁.n` and its cut pairs up to
+  the cut pair of `h`, and one of `t₂`, which keeps the rest from that cut pair on, with its
+  vertices shifted back by `t₁.n`.
 
 ## References
 
@@ -198,6 +204,272 @@ theorem prod_inj {s₁' : Stratum t₁} {s₂' : Stratum t₂} :
 /-- `Stratum.prod h` is injective in both arguments. -/
 theorem prod_injective2 : Function.Injective2 (prod h) :=
   fun _ _ _ _ e ↦ (prod_inj h _ _).1 e
+
+end Stratum
+
+/-! ### Splitting a stratum at the cut pair of a product map -/
+
+namespace Stratum
+
+section split
+
+variable {h : t.IsProd t₁ t₂} (s : Stratum t) {i : Fin (s.m + 1)}
+
+/-- The vertex of a cut pair of `s` that is the cut pair of `h` is the vertex `t₁.n`. -/
+private lemma val_j_a_of_cut_eq (hi : s.cut i = h.cut) : (s.j (s.a i) : ℕ) = t₁.n := by
+  simpa using congrArg (fun x ↦ (x.1 : ℕ)) hi
+
+private lemma p_heq_q_of_cut_eq (hi : s.cut i = h.cut) : s.p i ≍ t₁.q := by
+  rw [cut_def] at hi
+  refine (Sigma.ext_iff.1 hi).2.trans ?_
+  rw [Triple.IsProd.cut_def, Sigma.snd_map]
+  exact Generators.cast_heq _ _
+
+private lemma ne_zero_of_cut_eq (hi : s.cut i = h.cut) : i ≠ 0 := by
+  rintro rfl
+  have := (prod h (top t₁) (top t₂)).cut_injective
+    ((cut_prod_m h _ _).trans (hi.symm.trans (s.cut_zero.trans (cut_zero _).symm)))
+  simp [Fin.ext_iff] at this
+
+private lemma ne_last_of_cut_eq (hi : s.cut i = h.cut) : i ≠ Fin.last s.m := by
+  rintro rfl
+  have := (prod h (top t₁) (top t₂)).cut_injective
+    ((cut_prod_m h _ _).trans (hi.symm.trans (s.cut_last.trans (cut_last _).symm)))
+  simp [Fin.ext_iff] at this
+
+/-- The cut points of the left factor: those of `s` up to the `i`-th. -/
+private def leftA (i : Fin (s.m + 1)) : Fin (i + 1) →o Fin (s.a i + 1) :=
+  ⟨fun x ↦ ⟨s.a ⟨x, by omega⟩, Nat.lt_succ_of_le
+    (Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (Nat.lt_succ_iff.1 x.isLt))))⟩,
+    fun x y hxy ↦ Fin.le_def.2 (Fin.le_def.1 (s.a.monotone (Fin.le_def.2 hxy)))⟩
+
+private lemma val_leftA (i : Fin (s.m + 1)) (x : Fin (i + 1)) :
+    (s.leftA i x : ℕ) = s.a ⟨x, by omega⟩ := (rfl)
+
+variable (hi : s.cut i = h.cut)
+include hi
+
+private lemma val_j_le_of_cut_eq {x : ℕ} (hx : x ≤ s.a i) :
+    (s.j ⟨x, by omega⟩ : ℕ) ≤ t₁.n :=
+  (s.val_j_a_of_cut_eq hi).symm ▸ Fin.le_def.1 (s.j.monotone (Fin.le_def.2 hx))
+
+private lemma le_val_j_of_cut_eq {x : ℕ} (hx : s.a i ≤ x) (hx' : x < s.ℓ + 1) :
+    t₁.n ≤ s.j ⟨x, hx'⟩ :=
+  (s.val_j_a_of_cut_eq hi).symm ▸ Fin.le_def.1 (s.j.monotone (Fin.le_def.2 hx))
+
+/-- The vertices of the left factor: those of `s` up to the vertex `t₁.n`. -/
+private def leftJ (x : Fin (s.a i + 1)) : Fin (t₁.n + 1) :=
+  ⟨s.j ⟨x, by omega⟩, Nat.lt_succ_of_le (s.val_j_le_of_cut_eq hi (Nat.lt_succ_iff.1 x.isLt))⟩
+
+private lemma embLeft_leftJ (x : Fin (s.a i + 1)) :
+    h.embLeft (s.leftJ hi x) = s.j ⟨x, by omega⟩ :=
+  Fin.ext (by simp [leftJ])
+
+private lemma leftJ_strictMono : StrictMono (s.leftJ hi) := fun x y hxy ↦ by
+  rw [← h.embLeft.lt_iff_lt, embLeft_leftJ, embLeft_leftJ]
+  exact s.j.strictMono (Fin.lt_def.2 hxy)
+
+private lemma embLeft_leftJ_leftA (x : Fin (i + 1)) :
+    h.embLeft (s.leftJ hi (s.leftA i x)) = s.j (s.a ⟨x, by omega⟩) :=
+  (s.embLeft_leftJ hi _).trans (congrArg s.j (Fin.ext (s.val_leftA i x)))
+
+private lemma vertex_leftJ_leftA (x : Fin (i + 1)) :
+    vertex t.σ (s.j (s.a ⟨x, by omega⟩)) = vertex t₁.σ (s.leftJ hi (s.leftA i x)) :=
+  (congrArg _ (s.embLeft_leftJ_leftA hi x).symm).trans (h.vertex_left _).symm
+
+/-- The left factor of a stratum `s` with the cut pair of `h`, a stratum of `t₁`: the vertices,
+cut points and generators of `s` up to that cut pair. -/
+private def splitLeft : Stratum t₁ where
+  ℓ := s.a i
+  j := OrderEmbedding.ofStrictMono _ (s.leftJ_strictMono hi)
+  j_zero := Fin.ext <| by
+    simp only [OrderEmbedding.coe_ofStrictMono, leftJ, Fin.val_zero]
+    exact congrArg Fin.val s.j_zero
+  j_last := Fin.ext <| by
+    simp only [OrderEmbedding.coe_ofStrictMono, leftJ, Fin.val_last, Fin.eta]
+    exact s.val_j_a_of_cut_eq hi
+  m := i
+  one_le_m := Nat.one_le_iff_ne_zero.2 (Fin.val_ne_zero_iff.2 (s.ne_zero_of_cut_eq hi))
+  a := s.leftA i
+  a_zero := Fin.ext <| by
+    rw [val_leftA]
+    exact congrArg Fin.val s.a_zero
+  a_last := Fin.ext <| by
+    simp [val_leftA]
+  p x := P.cast (s.vertex_leftJ_leftA hi x) (s.p ⟨x, by omega⟩)
+  p_zero := (Generators.cast_heq _ _).trans (s.p_zero.trans h.p_heq.symm)
+  p_last := (Generators.cast_heq _ _).trans (s.p_heq_q_of_cut_eq hi)
+  lt x hx := (Generators.a_cast _ _).trans_lt
+    ((s.lt ⟨x, by omega⟩ (Fin.ext (by simpa [val_leftA] using congrArg Fin.val hx))).trans_eq
+      (Generators.a_cast _ _).symm)
+
+/-- The vertices of the right factor: those of `s` from the vertex `t₁.n` on, shifted back by
+`t₁.n`. -/
+private def rightJ (h : t.IsProd t₁ t₂) (i : Fin (s.m + 1)) (x : Fin (s.ℓ - s.a i + 1)) :
+    Fin (t₂.n + 1) :=
+  ⟨s.j ⟨s.a i + x, by have := (s.a i).isLt; omega⟩ - t₁.n, by
+    have := (s.j ⟨s.a i + x, by have := (s.a i).isLt; omega⟩).isLt; have := h.n_eq; omega⟩
+
+private lemma embRight_rightJ (x : Fin (s.ℓ - s.a i + 1)) :
+    h.embRight (s.rightJ h i x) = s.j ⟨s.a i + x, by have := (s.a i).isLt; omega⟩ :=
+  Fin.ext <| by
+    have := s.le_val_j_of_cut_eq hi (x := s.a i + x) (Nat.le_add_right _ _)
+      (by have := (s.a i).isLt; omega)
+    simp only [Triple.IsProd.val_embRight, rightJ]
+    omega
+
+private lemma rightJ_strictMono : StrictMono (s.rightJ h i) := fun x y hxy ↦ by
+  rw [← h.embRight.lt_iff_lt, s.embRight_rightJ hi, s.embRight_rightJ hi]
+  exact s.j.strictMono (Fin.lt_def.2 (by simp only; omega))
+
+/-- The cut points of the right factor: those of `s` from the `i`-th on, shifted back by
+`s.a i`. -/
+private def rightA (i : Fin (s.m + 1)) : Fin (s.m - i + 1) →o Fin (s.ℓ - s.a i + 1) :=
+  ⟨fun x ↦ ⟨s.a ⟨i + x, by omega⟩ - s.a i, by
+      have := (s.a ⟨i + x, by omega⟩).isLt; omega⟩,
+    fun x y hxy ↦ Fin.le_def.2 (Nat.sub_le_sub_right
+      (Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (by simp only; have := Fin.le_def.1 hxy; omega))))
+      _)⟩
+
+omit hi in
+private lemma val_rightA (x : Fin (s.m - i + 1)) :
+    (s.rightA i x : ℕ) = s.a ⟨i + x, by omega⟩ - s.a i := (rfl)
+
+private lemma embRight_rightJ_rightA (x : Fin (s.m - i + 1)) :
+    h.embRight (s.rightJ h i (s.rightA i x)) = s.j (s.a ⟨i + x, by omega⟩) := by
+  refine (s.embRight_rightJ hi _).trans (congrArg s.j (Fin.ext ?_))
+  have := Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (Nat.le_add_right (i : ℕ) x) :
+    i ≤ ⟨i + x, by omega⟩))
+  simp only [val_rightA]
+  omega
+
+private lemma vertex_rightJ_rightA (x : Fin (s.m - i + 1)) :
+    vertex t.σ (s.j (s.a ⟨i + x, by omega⟩)) = vertex t₂.σ (s.rightJ h i (s.rightA i x)) :=
+  (congrArg _ (s.embRight_rightJ_rightA hi x).symm).trans (h.vertex_right _).symm
+
+/-- The right factor of a stratum `s` with the cut pair of `h`, a stratum of `t₂`: the vertices,
+cut points and generators of `s` from that cut pair on. -/
+private def splitRight : Stratum t₂ where
+  ℓ := s.ℓ - s.a i
+  j := OrderEmbedding.ofStrictMono _ (s.rightJ_strictMono hi)
+  j_zero := Fin.ext <| by
+    simp only [OrderEmbedding.coe_ofStrictMono, rightJ, Fin.val_zero, Nat.add_zero, Fin.eta]
+    rw [s.val_j_a_of_cut_eq hi, Nat.sub_self]
+  j_last := Fin.ext <| by
+    have := (s.a i).isLt
+    have e : (⟨s.a i + (s.ℓ - s.a i), by omega⟩ : Fin (s.ℓ + 1)) = Fin.last _ :=
+      Fin.ext (by simp; omega)
+    simp only [OrderEmbedding.coe_ofStrictMono, rightJ, Fin.val_last, e, s.j_last]
+    have := h.n_eq
+    omega
+  m := s.m - i
+  one_le_m := by
+    have := Fin.val_lt_last (s.ne_last_of_cut_eq hi)
+    omega
+  a := s.rightA i
+  a_zero := Fin.ext <| by
+    simp only [val_rightA, Fin.val_zero, Nat.add_zero, Fin.eta, Nat.sub_self]
+  a_last := Fin.ext <| by
+    have e : (⟨i + (s.m - i), by omega⟩ : Fin (s.m + 1)) = Fin.last _ :=
+      Fin.ext (by simp; omega)
+    simp only [val_rightA, Fin.val_last, e, s.a_last]
+  p x := P.cast (s.vertex_rightJ_rightA hi x) (s.p ⟨i + x, by omega⟩)
+  p_zero := (Generators.cast_heq _ _).trans
+    ((congr_arg_heq s.p (Fin.ext (by simp))).trans ((s.p_heq_q_of_cut_eq hi).trans h.q_heq_p))
+  p_last := (Generators.cast_heq _ _).trans
+    ((congr_arg_heq s.p (Fin.ext (by simp; omega))).trans (s.p_last.trans h.q_heq.symm))
+  lt x hx := (Generators.a_cast _ _).trans_lt
+    ((s.lt ⟨i + x, by omega⟩ (Fin.ext (by
+      have h₁ := Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (Nat.le_add_right (i : ℕ) x) :
+        i ≤ ⟨i + x, by omega⟩))
+      have h₂ := congrArg Fin.val hx
+      have h₃ := Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (Nat.le_add_right (i : ℕ) (x + 1)) :
+        i ≤ ⟨i + x + 1, by omega⟩))
+      simp only [val_rightA, Fin.val_castSucc, Fin.val_succ, ← Nat.add_assoc] at h₂
+      simp only [Fin.castSucc_mk, Fin.succ_mk]
+      omega))).trans_eq (Generators.a_cast _ _).symm)
+
+private lemma ℓ_splitLeft : (s.splitLeft hi).ℓ = s.a i := (rfl)
+
+private lemma m_splitLeft : (s.splitLeft hi).m = i := (rfl)
+
+private lemma ℓ_splitRight : (s.splitRight hi).ℓ = s.ℓ - s.a i := (rfl)
+
+private lemma m_splitRight : (s.splitRight hi).m = s.m - i := (rfl)
+
+private lemma embLeft_j_splitLeft (x : Fin ((s.splitLeft hi).ℓ + 1)) :
+    h.embLeft ((s.splitLeft hi).j x) =
+      s.j ⟨x, by have := x.isLt; have := s.ℓ_splitLeft hi; omega⟩ :=
+  s.embLeft_leftJ hi x
+
+private lemma embRight_j_splitRight (x : Fin ((s.splitRight hi).ℓ + 1)) :
+    h.embRight ((s.splitRight hi).j x) =
+      s.j ⟨s.a i + x, by have := x.isLt; have := s.ℓ_splitRight hi; omega⟩ :=
+  s.embRight_rightJ hi x
+
+private lemma map_embLeft_cut_splitLeft (x : Fin ((s.splitLeft hi).m + 1)) :
+    Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) ((s.splitLeft hi).cut x) =
+      s.cut ⟨x, by have := x.isLt; have := s.m_splitLeft hi; omega⟩ := by
+  rw [cut_def, cut_def]
+  exact Sigma.ext (s.embLeft_leftJ_leftA hi x)
+    ((Generators.cast_heq (h.vertex_left _) _).trans
+      (Generators.cast_heq (s.vertex_leftJ_leftA hi x) _))
+
+private lemma map_embRight_cut_splitRight (x : Fin ((s.splitRight hi).m + 1)) :
+    Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) ((s.splitRight hi).cut x) =
+      s.cut ⟨i + x, by have := x.isLt; have := s.m_splitRight hi; omega⟩ := by
+  rw [cut_def, cut_def]
+  exact Sigma.ext (s.embRight_rightJ_rightA hi x)
+    ((Generators.cast_heq (h.vertex_right _) _).trans
+      (Generators.cast_heq (s.vertex_rightJ_rightA hi x) _))
+
+private lemma vertices_prod_split :
+    (prod h (s.splitLeft hi) (s.splitRight hi)).vertices = s.vertices := by
+  ext v
+  simp only [vertices_prod, Set.mem_union, Set.mem_image, mem_vertices]
+  constructor
+  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
+    · exact ⟨_, (s.embLeft_j_splitLeft hi x).symm⟩
+    · exact ⟨_, (s.embRight_j_splitRight hi x).symm⟩
+  · rintro ⟨y, rfl⟩
+    have := y.isLt
+    by_cases hy : (y : ℕ) ≤ s.a i
+    · exact .inl ⟨_, ⟨⟨y, Nat.lt_succ_of_le hy⟩, rfl⟩, s.embLeft_j_splitLeft hi _⟩
+    · refine .inr ⟨_, ⟨⟨y - s.a i, by have := s.ℓ_splitRight hi; omega⟩, rfl⟩,
+        (s.embRight_j_splitRight hi _).trans (congrArg s.j (Fin.ext ?_))⟩
+      simp only
+      omega
+
+private lemma cuts_prod_split :
+    (prod h (s.splitLeft hi) (s.splitRight hi)).cuts = s.cuts := by
+  ext v
+  simp only [cuts_prod, Set.mem_union, Set.mem_image, mem_cuts]
+  constructor
+  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
+    · exact ⟨_, (s.map_embLeft_cut_splitLeft hi x).symm⟩
+    · exact ⟨_, (s.map_embRight_cut_splitRight hi x).symm⟩
+  · rintro ⟨y, rfl⟩
+    have := y.isLt
+    by_cases hy : (y : ℕ) ≤ i
+    · exact .inl ⟨_, ⟨⟨y, Nat.lt_succ_of_le hy⟩, rfl⟩, s.map_embLeft_cut_splitLeft hi _⟩
+    · refine .inr ⟨_, ⟨⟨y - i, by have := s.m_splitRight hi; omega⟩, rfl⟩,
+        (s.map_embRight_cut_splitRight hi _).trans (congrArg s.cut (Fin.ext ?_))⟩
+      simp only
+      omega
+
+end split
+
+variable (h : t.IsProd t₁ t₂) {s : Stratum t}
+
+/-- A stratum of the target of a product map is a product of strata of its two sources exactly
+when the cut pair of the product map, the vertex `t₁.n` with the generator `t₁.q`, is one of its
+cut pairs. -/
+theorem cut_mem_cuts_iff_exists_prod : h.cut ∈ s.cuts ↔ ∃ s₁ s₂, prod h s₁ s₂ = s := by
+  rw [mem_cuts]
+  refine ⟨fun ⟨i, hi⟩ ↦ ⟨_, _, ext_of_vertices_cuts (s.vertices_prod_split hi)
+    (s.cuts_prod_split hi)⟩, ?_⟩
+  rintro ⟨s₁, s₂, rfl⟩
+  exact ⟨_, cut_prod_m h s₁ s₂⟩
 
 end Stratum
 
