@@ -122,29 +122,11 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
       (by rw [inner_neg_right]; linarith [hL₁A v]) h
   have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
     eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
-  -- The two norms against the norm of `E`.
-  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_forall_mem_norm_le_mul_norm_apply
-    (V := LinearMap.range (P : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
-      subst hv
-      simpa using hL₁ v (by simpa using h0)
-  obtain ⟨C₂, hC₂, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_forall_mem_norm_le_mul_norm_apply
-    (V := LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
-      subst hv
-      simpa using hL₂ v (by simpa using h0)
-  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by
-    simpa using hC₁L _ (LinearMap.mem_range_self _ z)
-  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by
-    simpa using hC₂L _ (LinearMap.mem_range_self _ z)
-  -- The coordinate field of `-∇f` in `q` vanishes at `0` with derivative `A`.
-  obtain ⟨hV0, hVd⟩ := mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt g hf hcrit hA hq haq hqd
-  rw [hqa] at hV0 hVd
-  -- The coordinate field, as a map of `E` (its values lie in tangent spaces of `E`, which are
-  -- `E` by definition).
-  let V : E → E := mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)
-  have hV0' : V 0 = 0 := hV0
-  have hVd' : HasFDerivAt V A 0 := hVd
+  -- Read in `q`, the orbits solve `γ' = V γ` for a map `V` vanishing at `0` with derivative `A`.
+  obtain ⟨V, hV0, hVd, hγV⟩ :=
+    exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow g hf hcrit hA hq haq hqa hqd
   -- Near `0`, solutions of `γ' = V γ` that avoid `0` stay in the box of their two ends.
-  obtain ⟨R, hR, hbox⟩ := ContinuousLinearMap.exists_pos_forall_norm_le_max_norm hV0' hVd' hP
+  obtain ⟨R, hR, hbox⟩ := ContinuousLinearMap.exists_pos_forall_norm_le_max_norm hV0 hVd hP
     hAP L₁ L₂ hc hL₁A hL₂A
   -- Pieces of orbits from near `a` to near `a` stay where the cone conditions hold.
   set U := q.source ∩ q ⁻¹' ball 0 R
@@ -155,22 +137,13 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
       (eventually_eq_of_mem_criticalPoints (hf.contMDiffAt.of_le one_le_two) fun _ ↦ ha)
   obtain ⟨W, hW, hWU⟩ := Flow.exists_mem_nhds_forall_apply_mem_of_apply_mem hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf) hφa hisol hU
-  obtain ⟨ε, hε, hεW⟩ := Metric.mem_nhds_iff.1 (inter_mem (q.open_target.mem_nhds h0t)
-    ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
-  set r₀ := ε / (C₁ + C₂ + 1)
-  have hr₀ : 0 < r₀ := by positivity
-  have hr₀ε : r₀ * (C₁ + C₂ + 1) = ε := div_mul_cancel₀ _ (by positivity)
   -- The box of radius `r ≤ r₀` lies where the trapping lemmas apply.
-  have hpt (r : ℝ) (hrr : r ≤ r₀) (z : E) (h1 : ‖L₁ (P z)‖ ≤ r) (h2 : ‖L₂ ((1 - P) z)‖ ≤ r) :
-      z ∈ q.target ∧ q.symm z ∈ W := by
-    refine hεW (mem_ball_zero_iff.2 ?_)
-    have e1 : ‖P z‖ ≤ C₁ * r₀ := (hC₁P z).trans (mul_le_mul_of_nonneg_left (h1.trans hrr) hC₁.le)
-    have e2 : ‖(1 - P) z‖ ≤ C₂ * r₀ :=
-      (hC₂P z).trans (mul_le_mul_of_nonneg_left (h2.trans hrr) hC₂.le)
-    have e3 : ‖z‖ ≤ ‖P z‖ + ‖(1 - P) z‖ :=
-      calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
-        _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
-    nlinarith
+  obtain ⟨r₀, hr₀, hpt⟩ : ∃ r₀ > 0, ∀ r ≤ r₀, ∀ z, ‖L₁ (P z)‖ ≤ r →
+      ‖L₂ ((1 - P) z)‖ ≤ r → z ∈ q.target ∧ q.symm z ∈ W := by
+    simpa using (L₁ : E →ₗ[ℝ] F₁).exists_pos_forall_mem_of_norm_apply_le (L₂ : E →ₗ[ℝ] F₂)
+      (P : E →ₗ[ℝ] E) (by simpa using hL₁) (by simpa using hL₂)
+      (inter_mem (q.open_target.mem_nhds h0t)
+        ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
   refine ⟨r₀, hr₀, fun r hrr z z' t h1 h2 h1' h2' hzz' ↦ ?_⟩
   obtain ⟨hzt, hzW⟩ := hpt r hrr z h1 h2
   obtain ⟨hz't, hz'W⟩ := hpt r hrr z' h1' h2'
@@ -191,7 +164,7 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   -- The orbit read in `q`.
   set γ : ℝ → E := fun s ↦ q (φ s (q.symm z))
   have hγ (s : ℝ) (hs : s ∈ Icc 0 t) : HasDerivAt γ (V (γ s)) s :=
-    hasDerivAt_comp_negGradientFlow g hf hq (hU' s hs).1
+    hγV _ s (hU' s hs).1
   have hγR (s : ℝ) (hs : s ∈ Icc 0 t) : ‖γ s‖ < R := mem_ball_zero_iff.1 (hU' s hs).2
   have hγ0 (s : ℝ) (hs : s ∈ Icc 0 t) : γ s ≠ 0 := fun h0 ↦
     hne s (q.injOn (hU' s hs).1 haq (h0.trans hqa.symm))

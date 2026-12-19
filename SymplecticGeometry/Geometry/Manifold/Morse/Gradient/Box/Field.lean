@@ -38,6 +38,9 @@ When `q` is a chart of the maximal `C²` atlas, the coordinate field of `-∇f` 
   of `-∇f` in `q` vanishes at `q c`, with derivative `A` there.
 * `SymplecticGeometry.hasDerivAt_comp_negGradientFlow`: the orbits of the negative gradient flow,
   read through `q`, move with that coordinate field in the source of `q`.
+* `SymplecticGeometry.exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow`: the two
+  together, for a chart with `q c = 0`: read in `q`, the orbits solve `γ' = V γ` for a map
+  `V : E → E` that vanishes at `0` with derivative `A` there.
 * `SymplecticGeometry.contDiffAt_mpullback_symm_neg_mgradient`: in a chart of the maximal `C²`
   atlas, that coordinate field is `C¹`.
 -/
@@ -97,6 +100,32 @@ theorem hasDerivAt_comp_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
   have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
   exact HasMFDerivAt.hasDerivAt_comp_mpullback_symm_of_mem_maximalAtlas hq
     (isMIntegralCurve_negGradientFlow g hf x s) hs
+
+/-- **Read in a chart centred at a critical point, the orbits solve an ODE.** Let `c`
+be a critical point of `f`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, and `q`
+a chart of the maximal `C¹` atlas with `c` in its source, `q c = 0`, and derivative the identity
+at `c` when read in the extended chart at `c`. Then there is a map `V : E → E` with `V 0 = 0` and
+derivative `A` at `0` such that, whenever the negative gradient flow carries `x` into the source
+of `q` at time `s`, the orbit of `x` read through `q` has at `s` the velocity given by `V` at its
+point `q (negGradientFlow g hf s x)`. -/
+theorem exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f)
+    {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = TauCeti.vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c)) :
+    ∃ V : E → E, V 0 = 0 ∧ HasFDerivAt V A 0 ∧ ∀ x s, negGradientFlow g hf s x ∈ q.source →
+      HasDerivAt (fun s ↦ q (negGradientFlow g hf s x)) (V (q (negGradientFlow g hf s x))) s := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hV0, hVd⟩ := mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt g hf hc hA hq hcq hqd
+  rw [hqc] at hV0 hVd
+  -- The values of the coordinate field lie in the tangent spaces of `E`, which are `E` by
+  -- definition, so it is a map `E → E` as it stands.
+  exact ⟨mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f), hV0, hVd,
+    fun x s hs ↦ hasDerivAt_comp_negGradientFlow g hf hq hs⟩
 
 omit [CompactSpace M] [T2Space M] in
 /-- **The negative gradient field read in a chart is `C¹`.** For `f` of class `C²` and `q` a

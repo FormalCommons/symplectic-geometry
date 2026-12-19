@@ -104,6 +104,9 @@ and the analysis of its stable discs build on these results.
   `norm_exp_neg_apply_sub_projection_le_neg_mgradient`, in the same namespace: for the norm of the
   metric at `p`, `exp A` contracts the range of every such dichotomy `P`, and `exp (-A)` its
   kernel, by the factor `Real.exp (-α)` of its rate, with no constant.
+* `norm_exp_smul_apply_projection_le_neg_mgradient` and
+  `norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient`: the same at every time `s ≥ 0`,
+  for `exp (s • A)` and `exp (-(s • A))`, with the factor `Real.exp (-(α * s))`.
 * `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_extChartAt_symm` and
   `IsManifoldNondegenerateCriticalPoint.isSymmSndFDerivAt_comp_symm_of_mem_maximalAtlas`: at a
   nondegenerate critical point, the second derivative in the extended chart at the point, or in a
@@ -909,11 +912,69 @@ theorem exists_pos_inner_apply_le_of_neg_mgradient
     exact le_trans (by nlinarith) h.ge
 
 /-- **The flow of the negative gradient contracts its stable subspace for the metric at the
+critical point, at every time.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate
+critical point of `f`, `A` the chart derivative at `p` of the negative gradient of `f`, and `P` an
+exponential dichotomy of `A` with rate `α`, as in
+`exists_projection_exponential_bounds_neg_mgradient`. Then for the norm of `g` at `p` on the
+tangent space at `p`, and every `s ≥ 0`, `exp (s • A)` contracts the range of `P` by the factor
+`Real.exp (-(α * s))`, with no constant: `‖exp (s • A) (P v)‖ ≤ Real.exp (-(α * s)) * ‖P v‖`. -/
+theorem norm_exp_smul_apply_projection_le_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (s • A) (P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
+  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_smul_apply_projection_le
+    (F := TangentSpace 𝓘(ℝ, E) p)
+    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
+    (fun u w ↦ by
+      rw [real_inner_comm]
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hs hs₀ v
+
+/-- **The backward flow of the negative gradient contracts its unstable subspace for the metric at
+the critical point, at every time.** For a smooth Riemannian metric `g`, let `p` be a
+nondegenerate critical point of `f`, `A` the chart derivative at `p` of the negative gradient of
+`f`, and `P` an exponential dichotomy of `A` with rate `α`, as in
+`exists_projection_exponential_bounds_neg_mgradient`. Then for the norm of `g` at `p` on the
+tangent space at `p`, and every `s ≥ 0`, `exp (-(s • A))` contracts the kernel of `P` by the
+factor `Real.exp (-(α * s))`, with no constant:
+`‖exp (-(s • A)) (v - P v)‖ ≤ Real.exp (-(α * s)) * ‖v - P v‖`. -/
+theorem norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient
+    (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-(s • A)) (v - P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
+  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
+  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_smul_apply_sub_projection_le
+    (F := TangentSpace 𝓘(ℝ, E) p)
+    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
+    (fun u w ↦ by
+      rw [real_inner_comm]
+      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    hP hu hs₀ v
+
+/-- **The flow of the negative gradient contracts its stable subspace for the metric at the
 critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of
 `f`, `A` the chart derivative at `p` of the negative gradient of `f`, and `P` an exponential
 dichotomy of `A` with rate `α`, as in `exists_projection_exponential_bounds_neg_mgradient`. Then
 for the norm of `g` at `p` on the tangent space at `p`, `exp A` contracts the range of `P` by the
-factor `Real.exp (-α)`, with no constant: `‖exp A (P v)‖ ≤ Real.exp (-α) * ‖P v‖`. -/
+factor `Real.exp (-α)`, with no constant: `‖exp A (P v)‖ ≤ Real.exp (-α) * ‖P v‖`. This is the
+case `s = 1` of `norm_exp_smul_apply_projection_le_neg_mgradient`. -/
 theorem norm_exp_apply_projection_le_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -923,16 +984,8 @@ theorem norm_exp_apply_projection_le_neg_mgradient
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ‖(show TangentSpace 𝓘(ℝ, E) p from exp A (P v))‖ ≤
       Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
-  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
-  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_apply_projection_le
-    (F := TangentSpace 𝓘(ℝ, E) p)
-    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
-    (fun u w ↦ by
-      rw [real_inner_comm]
-      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
-    hP hs v
+  simpa only [one_smul, mul_one] using
+    hp.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs zero_le_one v
 
 /-- **The backward flow of the negative gradient contracts its unstable subspace for the metric at
 the critical point.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical
@@ -940,7 +993,8 @@ point of `f`, `A` the chart derivative at `p` of the negative gradient of `f`, a
 exponential dichotomy of `A` with rate `α`, as in
 `exists_projection_exponential_bounds_neg_mgradient`. Then for the norm of `g` at `p` on the
 tangent space at `p`, `exp (-A)` contracts the kernel of `P` by the factor `Real.exp (-α)`, with
-no constant: `‖exp (-A) (v - P v)‖ ≤ Real.exp (-α) * ‖v - P v‖`. -/
+no constant: `‖exp (-A) (v - P v)‖ ≤ Real.exp (-α) * ‖v - P v‖`. This is the case `s = 1` of
+`norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient`. -/
 theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -951,16 +1005,8 @@ theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-A) (v - P v))‖ ≤
       Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
-  -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
-  exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
-    (F := TangentSpace 𝓘(ℝ, E) p)
-    (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
-    (fun u w ↦ by
-      rw [real_inner_comm]
-      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
-    hP hu v
+  simpa only [one_smul, mul_one] using
+    hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu zero_le_one v
 
 end TauCeti.IsManifoldNondegenerateCriticalPoint
 
