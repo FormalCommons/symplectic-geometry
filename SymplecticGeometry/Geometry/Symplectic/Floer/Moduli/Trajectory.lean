@@ -56,7 +56,7 @@ cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_zero_iff` and
   `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_infty_iff`: the only point glued
   to the point `0` (or `∞`) of a cylinder is the point `∞` of the cylinder before (or `0` of the
-  next).
+  next), if there is one; at the ends, where the point is a mark, no other point is glued to it.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
   representatives.
 * `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
@@ -239,14 +239,8 @@ theorem exists_flagPoint_eq_cylinders (i : Fin D.length) :
     ∃ e : D.Flag × Bool,
       flagPoint D.data e = ⟨D.cylinders i.castSucc, ∞⟩ ∧
       flagPoint D.data (e.1, !e.2) = ⟨D.cylinders i.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
-  obtain ⟨⟨f, b⟩, -, hs, ht, hinf, h0⟩ := D.exists_node_cylinders i
-  rw [serreGraph_src] at hs
-  rw [serreGraph_rev] at h0
-  have ht' : (flagPoint D.data (f, !b)).1 = D.cylinders i.succ :=
-    (serreGraph_src (d := D.data) (f, !b)).symm.trans
-      ((congrArg (serreGraph D.data).src (serreGraph_rev (f, b)).symm).trans
-        ((SerreGraph.src_rev _ _).trans ht))
-  exact ⟨(f, b), Sigma.ext hs (heq_of_eq hinf), Sigma.ext ht' (heq_of_eq h0)⟩
+  obtain ⟨e, -, hs, ht, hinf, h0⟩ := D.exists_node_cylinders i
+  exact ⟨e, Sigma.ext hs (heq_of_eq hinf), Sigma.ext ht (heq_of_eq h0)⟩
 
 /-- **The points glued to the point `0` of a cylinder.** A point of the normalization has the
 same class as the point `0` of the `i`-th cylinder exactly when it is that point, or when `i` is
@@ -306,6 +300,7 @@ def punctured : TopologicalSpace.Opens (GluedCurve D.data) where
 
 /-- The punctured domain is the complement of the classes of the points `0` and `∞` of the
 cylinders. -/
+@[simp]
 theorem coe_punctured : (D.punctured : Set (GluedCurve D.data)) =
     (range (fun i ↦ Quotient.mk (gluedRelSetoid D.data)
         ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) ∪
@@ -340,26 +335,29 @@ theorem finite_compl_punctured : (D.punctured : Set (GluedCurve D.data))ᶜ.Fini
   exact (finite_range _).union (finite_range _)
 
 /-- The point `0` of a cylinder does not lie in the punctured domain. -/
+@[simp]
 theorem mk_cylinders_zero_notMem_punctured (i : Fin (D.length + 1)) :
     Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∉
       D.punctured :=
   fun h ↦ (D.mem_punctured_iff.1 h i).1 rfl
 
 /-- The point `∞` of a cylinder does not lie in the punctured domain. -/
+@[simp]
 theorem mk_cylinders_infty_notMem_punctured (i : Fin (D.length + 1)) :
     Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩ ∉ D.punctured :=
   fun h ↦ (D.mem_punctured_iff.1 h i).2 rfl
 
 /-- The marks `x⁻` and `x⁺` do not lie in the punctured domain. -/
+@[simp]
 theorem mk_marking_point_notMem_punctured (l : Fin 2) :
     Quotient.mk (gluedRelSetoid D.data) (D.marking.point l) ∉ D.punctured := by
-  revert l
-  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
-  · simpa only [marking_point_zero] using D.mk_cylinders_zero_notMem_punctured 0
-  · simpa only [marking_point_one] using D.mk_cylinders_infty_notMem_punctured (Fin.last _)
+  match l with
+  | 0 => rw [marking_point_zero]; exact D.mk_cylinders_zero_notMem_punctured 0
+  | 1 => rw [marking_point_one]; exact D.mk_cylinders_infty_notMem_punctured (Fin.last _)
 
 /-- **The trees of spheres lie in the punctured domain.** Every point of a component that is not a
 cylinder lies in the punctured domain. -/
+@[simp]
 theorem mk_mem_punctured_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders)
     (z : OnePoint ℂ) : Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured :=
   D.mk_mem_punctured_iff.2 fun i ↦
@@ -367,6 +365,7 @@ theorem mk_mem_punctured_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders
 
 /-- **The cylinders without their ends lie in the punctured domain.** On every component, and so on
 every cylinder, the class of a point `z ∈ ℂ` with `z ≠ 0` lies in the punctured domain. -/
+@[simp]
 theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
     Quotient.mk (gluedRelSetoid D.data) ⟨v, (z : OnePoint ℂ)⟩ ∈ D.punctured :=
   D.mk_mem_punctured_iff.2 fun _ ↦
