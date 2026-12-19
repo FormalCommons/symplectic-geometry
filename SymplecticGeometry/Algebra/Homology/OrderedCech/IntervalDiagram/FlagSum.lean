@@ -36,8 +36,8 @@ differential of `E[I]` (`TauCeti.IntervalDiagram.hocolimFlagSum_d`), by
 * `TauCeti.IntervalDiagram.hocolimFlagSum_single`,
   `TauCeti.IntervalDiagram.hocolimFlagSum_single_eq_zero`: its value on `Finsupp.single s k`.
 * `TauCeti.IntervalDiagram.map_f_hocolimFlagSum`: precomposition with the arrow `E[J] ⟶ E[I]` of
-  `E`, for `I ≤ J`, turns `hocolimFlagSum E I` into `hocolimFlagSum E J` on functions supported on
-  sets whose interval, if they are flags, lies in `I`.
+  `E`, for `I ≤ J`, turns `hocolimFlagSum E I` into `hocolimFlagSum E J` on functions such that
+  each flag with `p + 1` vertices in their support has its interval in `I`.
 * `TauCeti.IntervalDiagram.hocolimFlagSum_d`,
   `TauCeti.IntervalDiagram.hocolimFlagSum_d_of_card_eq_one`: the differential of the homotopy
   colimit after `hocolimFlagSum`, on functions supported on flags with `p + 2` vertices, and with
@@ -102,18 +102,19 @@ lemma hocolimFlagSum_single_eq_zero {s : Finset (LinearExtension S)} {p : ℕ}
   all_goals exact AddMonoidHom.zero_apply k
 
 /-- Precomposition with the arrow `E[J] ⟶ E[I]` of `E`, for intervals `I ≤ J`, turns
-`hocolimFlagSum E I` into `hocolimFlagSum E J`, on a function whose support consists of sets whose
-interval, if they are flags, lies in `I`. -/
+`hocolimFlagSum E I` into `hocolimFlagSum E J`, on a function such that each flag with `p + 1`
+vertices in its support has its interval in `I`. -/
+@[reassoc]
 lemma map_f_hocolimFlagSum {I J : NonemptyInterval S} (hIJ : I ≤ J) {p : ℕ} (n q : ℤ)
     (h : n + p = q) (f : Finset (LinearExtension S) →₀ ℤ)
-    (hf : ∀ s ∈ f.support, ∀ hs : IsFlag s, flagInterval hs ≤ I) :
+    (hf : ∀ s ∈ f.support, ∀ hs : IsFlag s, #s = p + 1 → flagInterval hs ≤ I) :
     (E.map (homOfLE hIJ).op).f q ≫ hocolimFlagSum E I p n q h f = hocolimFlagSum E J p n q h f := by
   rw [← f.sum_single, Finsupp.sum, map_sum, map_sum, Preadditive.comp_sum]
   refine sum_congr rfl fun s hs ↦ ?_
   by_cases hflag : IsFlag s ∧ #s = p + 1
   · obtain ⟨hs', hp⟩ := hflag
-    rw [hocolimFlagSum_single E I hs' hp (hf s hs hs'),
-      hocolimFlagSum_single E J hs' hp ((hf s hs hs').trans hIJ), Preadditive.comp_zsmul,
+    rw [hocolimFlagSum_single E I hs' hp (hf s hs hs' hp),
+      hocolimFlagSum_single E J hs' hp ((hf s hs hs' hp).trans hIJ), Preadditive.comp_zsmul,
       ← HomologicalComplex.comp_f_assoc, ← Functor.map_comp, ← op_comp, homOfLE_comp]
   · rw [hocolimFlagSum_single_eq_zero E I (fun hs' hp _ ↦ hflag ⟨hs', hp⟩),
       hocolimFlagSum_single_eq_zero E J (fun hs' hp _ ↦ hflag ⟨hs', hp⟩), comp_zero]
@@ -122,6 +123,7 @@ lemma map_f_hocolimFlagSum {I J : NonemptyInterval S} (hIJ : I ≤ J) {p : ℕ} 
 on flags with `p + 2` vertices whose interval lies in `I`: it is `hocolimFlagSum` of the faces
 `flagFaceSum f`, plus `(-1) ^ (p + 1)` times the differential of `E[I]` followed by
 `hocolimFlagSum` of `f`. -/
+@[reassoc]
 theorem hocolimFlagSum_d {p : ℕ} (n q : ℤ) (h : n + (p + 1 : ℕ) = q)
     (f : Finset (LinearExtension S) →₀ ℤ)
     (hf : ∀ s ∈ f.support, ∃ hs : IsFlag s, #s = p + 1 + 1 ∧ flagInterval hs ≤ I) :
@@ -154,6 +156,7 @@ theorem hocolimFlagSum_d {p : ℕ} (n q : ℤ) (h : n + (p + 1 : ℕ) = q)
 on one-vertex flags whose interval lies in `I`: it is the differential of `E[I]` followed by
 `hocolimFlagSum` of `f`. The faces `flagFaceSum f` vanish there
 (`flagFaceSum_single_of_card_le_one`). -/
+@[reassoc]
 theorem hocolimFlagSum_d_of_card_eq_one (n q : ℤ) (h : n + (0 : ℕ) = q)
     (f : Finset (LinearExtension S) →₀ ℤ)
     (hf : ∀ s ∈ f.support, ∃ hs : IsFlag s, #s = 0 + 1 ∧ flagInterval hs ≤ I) :
