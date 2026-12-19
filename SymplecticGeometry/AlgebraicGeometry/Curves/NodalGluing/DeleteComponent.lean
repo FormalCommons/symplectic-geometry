@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Contraction
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import TauCeti.Combinatorics.Graph.Serre.Between
 public import TauCeti.Combinatorics.Graph.Serre.Induce
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
 
@@ -33,6 +34,8 @@ remaining components cross the same branches as before
 
 ## Main results
 
+* `TauCeti.NodalGluing.crosses_flagPoint_of_tail`: the branch of a tail leads to the component
+  that the tail is attached to.
 * `TauCeti.NodalGluing.isTree_serreGraph_deleteComponent_of_tail`: deleting a tail of a tree of
   components leaves a tree.
 * `TauCeti.NodalGluing.crosses_serreGraph_deleteComponent_iff_of_tail`: deleting a tail does not
@@ -78,11 +81,13 @@ def serreGraphDeleteComponentIso :
   map_rev _ := rfl
 
 /-- The isomorphism `serreGraphDeleteComponentIso` keeps each component. -/
+@[simp]
 theorem coe_serreGraphDeleteComponentIso_equivV (i : ((serreGraph d).induce {v}ᶜ).V) :
     ((serreGraphDeleteComponentIso d v).equivV i : {i // i ≠ v}).val = i.val :=
   (rfl)
 
 /-- The isomorphism `serreGraphDeleteComponentIso` keeps each branch. -/
+@[simp]
 theorem serreGraphDeleteComponentIso_equivE (p : ((serreGraph d).induce {v}ᶜ).E) :
     (serreGraphDeleteComponentIso d v).equivE p =
       (⟨p.val.1, (mem_inducedDarts_compl_singleton_iff d v).1 p.property⟩, p.val.2) :=
@@ -95,6 +100,15 @@ theorem isConvex_compl_singleton_of_tail (htail : ∀ p, (flagPoint d p).1 = v �
     (serreGraph d).IsConvex {v}ᶜ :=
   isConvex_compl_singleton_of_subsingleton fun p hp q hq ↦
     ((htail p).1 hp).trans ((htail q).1 hq).symm
+
+/-- The branch `p₀` of a tail `v` goes from `v` to the component that the tail is attached to,
+the component of the other point of its node. -/
+theorem crosses_flagPoint_of_tail (htail : ∀ p, (flagPoint d p).1 = v ↔ p = p₀) :
+    (serreGraph d).Crosses v (flagPoint d (p₀.1, !p₀.2)).1 p₀ := by
+  have hp₀ : (flagPoint d p₀).1 = v := (htail p₀).2 rfl
+  have h := SerreGraph.crosses_src_tgt (Γ := serreGraph d) (e := p₀)
+    (by rw [serreGraph_src, serreGraph_tgt, hp₀]; exact (fst_flagPoint_ne_of_tail htail).symm)
+  rwa [serreGraph_src, serreGraph_tgt, hp₀] at h
 
 /-- **Deleting a tail of a tree leaves a tree.** If the Serre graph of `d` is a tree and `v` is a
 tail, the Serre graph of `d.deleteComponent v` is a tree. -/

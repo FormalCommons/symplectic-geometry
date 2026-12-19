@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComponent
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Connected
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -65,6 +64,9 @@ them do not change (`TreeCurve.pointToward_contractTail`), and neither do the cr
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Appendix D.
+* [F. F. Knudsen, *The projectivity of the moduli space of stable curves, II: The stacks
+  `M_{g,n}`*, Math. Scand. 52 (1983), 161–199][Knudsen1983], for the contraction of tails, as
+  cited in Tau Ceti's `NodalGluing/Contraction.lean`.
 -/
 
 public noncomputable section
@@ -178,6 +180,22 @@ theorem marking_contractTail :
     (C.contractTail htail hm).marking = C.marking.contractTail htail hm :=
   (rfl)
 
+/-- After contracting a tail, a mark that sat on the tail is at the attaching point, the other
+point of the node of the tail. -/
+@[simp]
+theorem marking_point_contractTail_of_fst_eq {l : L} (hl : (C.marking.point l).1 = v) :
+    (C.contractTail htail hm).marking.point l = attachPoint C.data htail :=
+  (congrArg (·.point l) (marking_contractTail C htail hm)).trans
+    (Marking.point_contractTail_of_fst_eq htail C.marking hm hl)
+
+/-- After contracting a tail, a mark that did not sit on the tail stays where it was. -/
+@[simp]
+theorem marking_point_contractTail_of_fst_ne {l : L} (hl : (C.marking.point l).1 ≠ v) :
+    (C.contractTail htail hm).marking.point l =
+      ⟨⟨(C.marking.point l).1, hl⟩, (C.marking.point l).2⟩ :=
+  (congrArg (·.point l) (marking_contractTail C htail hm)).trans
+    (Marking.point_contractTail_of_fst_ne htail C.marking hm hl)
+
 /-- **Contracting a tail carries marks to marks.** Tau Ceti's `contractTailMap`, the map of glued
 curves that collapses the tail onto the other point of its node, sends the mark of each label of
 `C` to the mark of the same label of `C.contractTail htail hm`. -/
@@ -199,14 +217,6 @@ theorem flagPointToward_contractTail {u w : (C.contractTail htail hm).V} (huw : 
     ((crosses_serreGraph_deleteComponent_iff_of_tail htail).1 he)]
   exact congrArg Sigma.snd hflag
 
-/-- The branch `p₀` of the tail goes from the tail to the component it is attached to. -/
-private theorem crosses_tail (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) :
-    (serreGraph C.data).Crosses v (flagPoint C.data (p₀.1, !p₀.2)).1 p₀ := by
-  have hp₀ : (flagPoint C.data p₀).1 = v := (htail p₀).2 rfl
-  have h := SerreGraph.crosses_src_tgt (Γ := serreGraph C.data) (e := p₀)
-    (by rw [serreGraph_src, serreGraph_tgt, hp₀]; exact (fst_flagPoint_ne_of_tail htail).symm)
-  rwa [serreGraph_src, serreGraph_tgt, hp₀] at h
-
 /-- Off the tail and the component `w` that it is attached to, the flag point toward the tail is
 the flag point toward `w`. -/
 private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
@@ -215,7 +225,7 @@ private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v 
   -- The component `w` lies between `u` and the tail, since the path from `u` to `w` avoids the
   -- tail.
   have hbet : (serreGraph C.data).IsBetween u (flagPoint C.data (p₀.1, !p₀.2)).1 v := by
-    refine ((C.isTree.isAcyclic.crosses_or_crosses (crosses_tail htail)
+    refine ((C.isTree.isAcyclic.crosses_or_crosses (crosses_flagPoint_of_tail htail)
       (C.isTree.nonempty_path v u)).resolve_right fun h ↦ ?_).isBetween_tgt.symm
     exact (isConvex_compl_singleton_of_tail htail).mem_of_isBetween hu
       (fst_flagPoint_ne_of_tail htail) h.isBetween_src ((htail p₀).2 rfl)
@@ -231,7 +241,7 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
   by_cases hl : (C.marking.point l).1 = v
   · -- The mark lies on the tail, and moves to the attaching point.
     have hpt : (C.contractTail htail hm).marking.point l = attachPoint C.data htail :=
-      Marking.point_contractTail_of_fst_eq htail C.marking hm hl
+      marking_point_contractTail_of_fst_eq C htail hm hl
     have huv : (C.marking.point l).1 ≠ u.val := hl ▸ u.property.symm
     by_cases huw : u.val = (flagPoint C.data (p₀.1, !p₀.2)).1
     · have hu : ((C.contractTail htail hm).marking.point l).1 = u := by
@@ -240,7 +250,7 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
       -- The reverse of `p₀` is the branch out of `u` toward the tail.
       have he : (serreGraph C.data).Crosses u.val (C.marking.point l).1 (p₀.1, !p₀.2) := by
         rw [hl, huw]
-        exact SerreGraph.crosses_rev.2 (crosses_tail htail)
+        exact SerreGraph.crosses_rev.2 (crosses_flagPoint_of_tail htail)
       rw [pointToward_of_fst_eq hu, hpt, pointToward_eq_flagPoint huw.symm he]
       exact congrArg Sigma.snd (sigmaMap_attachPoint htail)
     · have hu : ((C.contractTail htail hm).marking.point l).1 ≠ u := by
@@ -252,7 +262,7 @@ theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
   · -- The mark stays where it is.
     have hpt : (C.contractTail htail hm).marking.point l =
         ⟨⟨(C.marking.point l).1, hl⟩, (C.marking.point l).2⟩ :=
-      Marking.point_contractTail_of_fst_ne htail C.marking hm hl
+      marking_point_contractTail_of_fst_ne C htail hm hl
     by_cases hu : (C.marking.point l).1 = u.val
     · rw [pointToward_of_fst_eq hu, pointToward_of_fst_eq (by rw [hpt]; exact Subtype.ext hu), hpt]
     · have hu' : ((C.contractTail htail hm).marking.point l).1 ≠ u := by
