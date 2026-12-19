@@ -57,7 +57,8 @@ equivariant maps of pairs; the map that one induces on orbit spaces is Tau Ceti'
 The quotient map $\pi : E(Y) \to B(Y)$ is a natural map of pairs `circleBorel`, as is the
 projection $E(Y) \to Y$, which is even a natural map of circle pairs (`circleBorel.proj`).
 An equivariant map of pairs that is injective induces injective maps of the spaces $E$ and $B$
-(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`).
+(`circleBorel.totalSpaceMap_injective`, `circleBorel.baseSpaceMap_injective`), and embeddings
+to embeddings (`circleBorel.isEmbedding_totalSpaceMap`, `circleBorel.isEmbedding_baseSpaceMap`).
 
 For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the product circle pair
 `CirclePair.prodObj P Q`, reordering the factors is a homeomorphism
@@ -612,6 +613,15 @@ lemma baseSpaceMap_injective (hf : Function.Injective (TopPair.Hom.fst (forget.m
   exact (totalSpaceMulActionHom f).orbitRelQuotientMap_injective
     (by rw [coe_totalSpaceMulActionHom]; exact totalSpaceMap_injective hf) Function.surjective_id
 
+lemma isEmbedding_totalSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (totalSpaceMap f) := funext (totalSpaceMap_apply f) ▸ hf.prodMap .id
+
+/-- An equivariant embedding of ambient spaces induces an embedding of orbit spaces. -/
+lemma isEmbedding_baseSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forget.map f))) :
+    Topology.IsEmbedding (baseSpaceMap f) :=
+  funext (baseSpaceMap_apply f) ▸ (totalSpaceMulActionHom f).isEmbedding_orbitRelQuotientMap
+    (coe_totalSpaceMulActionHom f ▸ isEmbedding_totalSpaceMap hf) Function.surjective_id
+
 variable (P) in
 /-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its
 total Borel pair is all of $E(Y)$. -/
@@ -1080,6 +1090,21 @@ instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
   exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C 1).obj _)
     (L := (chainsFunctor C 1).obj _) _ 1 1 1
 
+/-- The third map of the mapping cone triangle of `circleChains.borelChainMap`, with coefficients
+in any object: the map `(CochainComplex.mappingCone.triangle _).mor₃` from the cone
+`(circleChains.bifunctor C).obj X` to the shifted relative singular chains of the total
+pair, with its source and target written through `circleChains.bifunctor` and
+`circleChains.chainsFunctor`, so that it composes with the maps typed by them. -/
+noncomputable def bifunctorTriangleMor₃ (X : C × CirclePair.{u}) :
+    (bifunctor C).obj X ⟶
+      ((chainsFunctor C 1).obj (X.1, forget.obj (circleBorel.total.obj X.2)))⟦(1 : ℤ)⟧ :=
+  (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃
+
+lemma bifunctorTriangleMor₃_def (X : C × CirclePair.{u}) :
+    bifunctorTriangleMor₃ C X =
+      (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃ :=
+  (rfl)
+
 variable {C} in
 /-- **The cone of the Borel projection vanishes on a pair whose subspace is everything.** If the
 embedding of the subspace of the circle pair `P` is surjective, then so are those of its Borel
@@ -1155,14 +1180,13 @@ lemma inr_def :
 
 /-- The third map of the mapping cone triangle of $\pi_*$, from the cone `(circleChains R).obj P`
 to the relative singular chains of $(E(Y), E(Y'))$ shifted by one: the map
-`(CochainComplex.mappingCone.triangle _).mor₃`, with its source written as
+`circleChains.bifunctorTriangleMor₃` with coefficients in `R`, with its source written as
 `(circleChains R).obj P`, so that it composes with maps typed by `circleChains R`. -/
 noncomputable def triangleMor₃ :
     (circleChains R).obj P ⟶
       ((chainsFunctor (ModuleCat.{u} R) 1).obj
         (ModuleCat.of R R, forget.obj (total.obj P)))⟦(1 : ℤ)⟧ :=
-  (CochainComplex.mappingCone.triangle
-    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃
+  bifunctorTriangleMor₃ (ModuleCat.{u} R) (ModuleCat.of R R, P)
 
 lemma triangleMor₃_def :
     triangleMor₃ R P = (CochainComplex.mappingCone.triangle
@@ -1204,6 +1228,7 @@ end circleChains
 namespace circleChains
 
 open CategoryTheory Limits CirclePair
+open scoped CategoryTheory.Prod
 
 variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
   [HasBinaryBiproducts C] {G : Type*} [Monoid G]
@@ -1228,7 +1253,7 @@ lemma diagonalAction_obj (Y : SingleObj G) :
   (rfl)
 
 lemma diagonalAction_map {Y Y' : SingleObj G} (g : Y ⟶ Y') :
-    (diagonalAction L P).map g = (bifunctor C).map ((L.map g, P.map g) : (_, _) ⟶ (_, _)) :=
+    (diagonalAction L P).map g = (bifunctor C).map (L.map g ×ₘ P.map g) :=
   (rfl)
 
 end circleChains
@@ -1345,11 +1370,11 @@ noncomputable def bifunctorTransfer :
 @[simp]
 lemma bifunctorTransfer_app (X : C × CirclePair.{u}) :
     (bifunctorTransfer C).app X =
-      (CochainComplex.mappingCone.triangle ((borelChainMap C).app X)).mor₃ ≫
+      bifunctorTriangleMor₃ C X ≫
         ((chainsFunctor C 1).map (𝟙 X.1 ×ₘ forget.map (proj.app X.2)))⟦(1 : ℤ)⟧' :=
   -- `bifunctor C` is `NatTrans.mappingConeFunctor (borelChainMap C)` by definition, so `rw` cannot
-  -- split the composite; after the first map, the components of the whiskered natural
-  -- transformations are those of `proj` by definition.
+  -- split the composite; after the first map, which is `bifunctorTriangleMor₃` by definition, the
+  -- components of the whiskered natural transformations are those of `proj` by definition.
   NatTrans.comp_app _ _ X |>.trans (by rw [NatTrans.mappingConeInrShortComplex_g_app]; rfl)
 
 end circleChains
@@ -1384,10 +1409,10 @@ lemma transfer_app_eq_triangleMor₃_comp (P : CirclePair.{u}) :
     (transfer R).app P =
       triangleMor₃ R P ≫ ((chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (proj.app P)))⟦(1 : ℤ)⟧' := by
-  rw [transfer_app, triangleMor₃_def]
-  -- `bifunctorTransfer_app` writes the middle object as the shifted source of the Borel
-  -- projection's chain map, a composite of functors applied to `(R, P)`, which is the shifted
-  -- chains of the total pair only up to definitional equality; `exact` sees through this.
+  rw [transfer_app]
+  -- `triangleMor₃ R P` is `bifunctorTriangleMor₃ _ (ModuleCat.of R R, P)` with its source written
+  -- as `(circleChains R).obj P`, and the shifted map has its objects written through `(R, P)`;
+  -- the two sides agree up to these definitional equalities, which `exact` sees through.
   exact bifunctorTransfer_app _ _
 
 /-- **Naturality of the transfer**: for an equivariant map of pairs `f`, the transfer commutes

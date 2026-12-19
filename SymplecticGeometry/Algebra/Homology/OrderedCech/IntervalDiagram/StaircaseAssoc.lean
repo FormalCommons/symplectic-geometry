@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
 import SymplecticGeometry.Order.Extension.Linear
 
 /-!
-# Associativity of staircase flags
+# Associativity of staircase flags and of the signed staircase sum
 
 Let `σ = {s₀ < ⋯ < sₚ}`, `τ = {t₀ < ⋯ < t_q}` and `υ = {u₀ < ⋯ < u_r}` be flags of `S`, `T` and
 `U`. A lattice path in the grid `σ × τ × υ` from `(s₀, t₀, u₀)` to `(sₚ, t_q, u_r)` with unit
@@ -24,6 +24,14 @@ pairs `(c, d)` and `(c', d')` describe the same splitting, which is how
 count the positions of `X`, `Y` and `Z` before `k`; for the nested counts this is
 `TauCeti.IntervalDiagram.staircaseFst_map_orderEmbOfFin`.
 
+Extending the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum` bilinearly to
+finitely supported `ℤ`-valued functions on finite sets gives a product, and on flags this
+product is associative up to `Equiv.prodAssoc`. Both iterated products expand into sums over
+pairs of shuffles; `Finset.shuffleAssocEquiv` matches the pairs, the associativity of staircase
+flags above matches the flags, and
+`Finset.sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv` matches the signs. The analogue
+for the Eilenberg–Zilber shuffle map of simplicial sets is `SSet.shuffle_assoc`.
+
 This is the combinatorial step of the associativity of Pardon's product of homotopy colimits,
 which is built on the triangulation of a product of simplices by lattice paths (Appendix A.7).
 
@@ -33,6 +41,8 @@ which is built on the triangulation of a product of simplices by lattice paths (
   iterated staircase flags agree up to `Equiv.prodAssoc`.
 * `TauCeti.IntervalDiagram.finsetCongr_staircaseFlag_shuffleAssocEquiv`: the two iterated
   staircase flags agree up to `Equiv.prodAssoc`.
+* `TauCeti.IntervalDiagram.staircaseSum_assoc`: the associativity of the bilinear extension of
+  the signed staircase sum, for flags `σ`, `τ` and `υ`.
 
 ## References
 
@@ -137,6 +147,46 @@ theorem finsetCongr_staircaseFlag_shuffleAssocEquiv (hσ' : IsFlag σ) (hτ' : I
     refine ⟨Fin.cast (by omega) k, ?_⟩
     rw [Equiv.eq_symm_apply, staircaseVertex_shuffleAssocEquiv hσ' hτ' hυ', ← hk,
       Fin.cast_cast, Fin.cast_eq_self]
+
+/-- The **associativity of the signed staircase sum**. For flags `σ`, `τ`, `υ` of
+`LinearExtension S`, `LinearExtension T` and `LinearExtension U`, the sum of
+`staircaseSum σ τ ρ • staircaseSum ρ υ` over the sets `ρ` of `S × T`, carried to `S × (T × U)`
+along `Equiv.prodAssoc`, is the sum of `staircaseSum τ υ ρ' • staircaseSum σ ρ'` over the sets
+`ρ'` of `T × U`: the bilinear extension of the signed staircase sum is associative.
+
+Both sides expand (`staircaseSum_eq`) into sums over pairs of shuffles, which
+`Finset.shuffleAssocEquiv` matches; the flags agree by
+`finsetCongr_staircaseFlag_shuffleAssocEquiv` and the signs by
+`Finset.sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv`. -/
+theorem staircaseSum_assoc (hσ' : IsFlag σ) (hτ' : IsFlag τ) (hυ' : IsFlag υ) :
+    Finsupp.domCongr (Equiv.finsetCongr
+        (linearExtensionEquiv.symm.trans ((Equiv.prodAssoc S T U).trans linearExtensionEquiv)))
+        ((staircaseSum σ τ).sum fun ρ n ↦ n • staircaseSum ρ υ) =
+      (staircaseSum τ υ).sum fun ρ n ↦ n • staircaseSum σ ρ := by
+  obtain ⟨p, hσ⟩ := Nat.exists_eq_add_one.2 hσ'.nonempty.card_pos
+  obtain ⟨q, hτ⟩ := Nat.exists_eq_add_one.2 hτ'.nonempty.card_pos
+  obtain ⟨r, hυ⟩ := Nat.exists_eq_add_one.2 hυ'.nonempty.card_pos
+  simp only [← Finsupp.linearCombination_apply ℤ]
+  rw [staircaseSum_eq hσ hτ, staircaseSum_eq hτ hυ]
+  simp only [map_sum, map_zsmul, Finsupp.linearCombination_single, one_smul]
+  -- On the right, rename the `(p, q + r)`-shuffles along `p + (q + r) = p + q + r`.
+  have hR (c' : {c' : Finset (Fin (q + r)) // #c' = q}) :
+      staircaseSum σ (staircaseFlag hτ hυ c'.property) =
+        ∑ d' : {d' : Finset (Fin (p + q + r)) // #d' = p},
+          ((Equiv.Perm.sign d'.val.shufflePerm : ℤˣ) : ℤ) •
+            Finsupp.single (staircaseFlag hσ (card_staircaseFlag hτ hυ c'.property)
+              ((card_map (finCongr (add_assoc p q r)).toEmbedding).trans d'.property)) 1 := by
+    rw [staircaseSum_eq hσ (card_staircaseFlag hτ hυ c'.property)]
+    symm
+    refine Fintype.sum_equiv
+      ((Equiv.finsetCongr (finCongr (add_assoc p q r))).subtypeEquiv (by simp)) _ _ fun d ↦ ?_
+    simp only [Equiv.subtypeEquiv_apply, Equiv.finsetCongr_apply, sign_shufflePerm_map_finCongr]
+  simp only [staircaseSum_eq (card_staircaseFlag hσ hτ _) hυ, hR, map_sum, map_zsmul,
+    Finsupp.domCongr_apply, Finsupp.equivMapDomain_single, Finset.smul_sum, smul_smul]
+  rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type', ← (shuffleAssocEquiv p q r).sum_comp]
+  refine Fintype.sum_congr _ _ fun x ↦ ?_
+  rw [finsetCongr_staircaseFlag_shuffleAssocEquiv hσ' hτ' hυ', ← Units.val_mul, ← Units.val_mul,
+    sign_shufflePerm_mul_sign_shufflePerm_shuffleAssocEquiv]
 
 end IntervalDiagram
 

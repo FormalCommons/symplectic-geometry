@@ -154,11 +154,11 @@ lemma homologyMap_transfer_app (n : ℤ) :
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ n ≫
       homologyMap (((chainsFunctor (ModuleCat.{u} R) 1).map
         (𝟙 (ModuleCat.of R R) ×ₘ forget.map (circleBorel.proj.app P)))⟦(1 : ℤ)⟧') n := by
-  rw [transfer_app]
-  -- `rw [bifunctorTransfer_app, homologyMap_comp]` fails: the composite on the right of
-  -- `bifunctorTransfer_app` has the source and target of the transfer only up to unfolding.
-  exact (congrArg (homologyMap · n) (bifunctorTransfer_app (ModuleCat.{u} R) _)).trans
-    (homologyMap_comp _ _ n)
+  rw [transfer_app_eq_triangleMor₃_comp, homologyMap_comp, triangleMor₃_def]
+  -- The two sides now differ only in how the composite of the maps on homology writes its
+  -- objects: through `circleChains R` and the functors of `circleChains.transfer` on the left,
+  -- through the mapping cone triangle on the right.
+  rfl
 
 /-- **The transfer vanishes for a trivial action.** If `Circle` acts trivially on the circle pair
 `P`, then the transfer $\pi^! : H^{S^1}_{j-1}(Y, Y') \to H_j(Y, Y')$ (`circleChains.transfer`) is

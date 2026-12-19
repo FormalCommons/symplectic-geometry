@@ -21,12 +21,11 @@ chart derivative at `a` of `-∇f`, `P` a projection giving an exponential dicho
 a chart at `a` with `q a = 0` whose derivative at `a`, read in the extended chart at `a`, is the
 identity, such as the chart of `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`.
 Measure the two components of a point `z` by `‖L₁ (P z)‖` and `‖L₂ ((1 - P) z)‖`, for continuous
-linear maps `L₁`, `L₂` into inner product spaces, injective on the range and on the kernel of `P`,
-such that `A` is negative definite on the range of `P` and positive definite on its kernel for
-the inner products `⟪L₁ u, L₁ v⟫` and `⟪L₂ u, L₂ v⟫`. This file shows that for small boxes no
-orbit of the negative gradient flow passes twice through the entrance face
-`{‖L₁ (P z)‖ = r, ‖L₂ ((1 - P) z)‖ ≤ δ * r}`, and that the norm of the metric at `a` is such a
-norm.
+linear maps `L₁`, `L₂` into inner product spaces such that `A` is negative definite on the range
+of `P` and positive definite on its kernel for the inner products `⟪L₁ u, L₁ v⟫` and
+`⟪L₂ u, L₂ v⟫`. This file shows that for small boxes no orbit of the negative gradient flow passes
+twice through the entrance face `{‖L₁ (P z)‖ = r, ‖L₂ ((1 - P) z)‖ ≤ δ * r}`, and that the norm of
+the metric at `a` is such a norm.
 
 The argument: on that face `f` is above `f a`
 (`SymplecticGeometry.exists_pos_forall_lt_comp_symm_and_comp_symm_lt`), so between two passages
@@ -87,8 +86,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 smooth Riemannian metric `g`, let `a` be a critical point of `f`, `A` the chart derivative at `a`
 of `-∇f`, `P` a projection commuting with `A`, and `q` a chart of the maximal `C¹` atlas with `a`
 in its source, `q a = 0`, and derivative the identity at `a` when read in the extended chart at
-`a`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces, `L₂` vanishing on no
-nonzero vector of the range of `1 - P`, and `c > 0` with
+`a`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces and `c > 0` with
 `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there is `R > 0`
 such that, if for `t > 0` the negative gradient flow keeps `y` in the source of `q`, in
@@ -103,8 +101,8 @@ theorem exists_pos_forall_norm_lt_of_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E
     (haq : a ∈ q.source) (hqa : q a = 0)
     (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) a).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) a a))
-    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0)
-    {c : ℝ} (hc : 0 < c) (hL₁A : ∀ v, ⟪L₁ (P v), L₁ (A (P v))⟫_ℝ ≤ -c * ‖P v‖ ^ 2)
+    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
+    (hL₁A : ∀ v, ⟪L₁ (P v), L₁ (A (P v))⟫_ℝ ≤ -c * ‖P v‖ ^ 2)
     (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫_ℝ) :
     ∃ R > 0, ∀ y t, 0 < t →
       (∀ s ∈ Icc 0 t, negGradientFlow g hf s y ∈ q.source ∧
@@ -116,7 +114,7 @@ theorem exists_pos_forall_norm_lt_of_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E
     exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow g hf hcrit hA hq haq hqa hqd
   obtain ⟨R, hR, hcone⟩ :=
     ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0 hVd hP hAP L₁ L₂
-      hL₂ hc hL₁A hL₂A
+      hc hL₁A hL₂A
   refine ⟨R, hR, fun y t ht hU hlt ↦ ?_⟩
   obtain ⟨-, hanti⟩ := hcone (fun s ↦ q (negGradientFlow g hf s y)) 0 t
     (fun s hs ↦ hγ y s (hU s hs).1) (fun s hs ↦ (hU s hs).2.1)
@@ -132,8 +130,7 @@ and `P` a projection commuting with `A` such that `exp (t • A)` contracts the 
 exponentially forward in time and the kernel of `P` exponentially backward in time. Let `q` be a
 chart of the maximal `C¹` atlas with `a` in its source, `q a = 0`, and derivative the identity at
 `a` when read in the extended chart at `a`. Let `L₁`, `L₂` be continuous linear maps into inner
-product spaces that vanish on no nonzero vector of the range of `P` and of `1 - P` respectively,
-and `c > 0` with `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
+product spaces and `c > 0` with `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there are
 `r₀ > 0` and `δ > 0` such that for every `0 < r ≤ r₀`, if `z` and `z'` both satisfy
 `‖L₁ (P ·)‖ = r` and `‖L₂ ((1 - P) ·)‖ ≤ δ * r`, and the negative gradient flow carries
@@ -153,8 +150,7 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
     (haq : a ∈ q.source) (hqa : q a = 0)
     (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) a).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) a a))
-    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
-    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
     (hL₁A : ∀ v, ⟪L₁ (P v), L₁ (A (P v))⟫_ℝ ≤ -c * ‖P v‖ ^ 2)
     (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫_ℝ) :
     ∃ r₀ > 0, ∃ δ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ z z' t,
@@ -165,9 +161,16 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   set φ := negGradientFlow g hf
   have h0t : (0 : E) ∈ q.target := hqa ▸ q.map_source haq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
+  -- By `hL₁A` and `hL₂A`, `L₁` and `L₂` vanish on no nonzero vector of the range of `P` and of
+  -- `1 - P` respectively.
+  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner (w := -L₁ (A (P v))) hc
+      (by rw [inner_neg_right]; linarith [hL₁A v]) h
+  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
+    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
   -- Near `a`, the stable component decreases along orbits that end in the cone.
   obtain ⟨R, hR, hdec⟩ := exists_pos_forall_norm_lt_of_negGradientFlow g hf hcrit hA hP hAP hq haq
-    hqa hqd L₁ L₂ hL₂ hc hL₁A hL₂A
+    hqa hqd L₁ L₂ hc hL₁A hL₂A
   -- The face inequalities.
   obtain ⟨r₁, hr₁, δ₁, hδ₁, hface⟩ :=
     exists_pos_forall_lt_comp_symm_and_comp_symm_lt g ha hA hP hAP hα hs hu haq hqa hqd L₁ L₂ hL₁
@@ -257,9 +260,8 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq_of_metric
   obtain ⟨c, hc, h₁, h₂⟩ :=
     ha.exists_pos_inner_apply_le_of_neg_mgradient g hA hP hAP hα hs hu
   exact exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq g hf ha hA hP hAP hα hs hu hq
-    haq hqa hqd (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) ι
-    (fun _ h ↦ ι.injective (h.trans (map_zero ι).symm))
-    (fun _ h ↦ ι.injective (h.trans (map_zero ι).symm)) hc h₁ h₂
+    haq hqa hqd (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a) (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) a)
+    hc h₁ h₂
 
 end SymplecticGeometry
 
