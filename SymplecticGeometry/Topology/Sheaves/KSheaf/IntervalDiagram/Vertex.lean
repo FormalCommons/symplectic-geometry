@@ -29,6 +29,12 @@ virtual complexes and its top vertex; here they are stated for any interval diag
 * `TopCat.KPresheaf.intervalDiagramTotalVertexι`: the inclusion of the value of `D` on the
   one-point interval at `m` into the flag total of `D`.
 
+## Main statements
+
+* `TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap`: the inclusion is
+  natural in the diagram, as Tau Ceti's `TauCeti.IntervalDiagram.vertexι_totalMap` is for interval
+  diagrams of chain complexes.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -78,5 +84,25 @@ theorem intervalDiagramTotalVertexι_app (K : (Compacts X)ᵒᵖ) :
         HomologicalComplex.extendMap (((intervalDiagramRestriction D N).obj K).vertexι m)
           (embeddingUpIntLE N) :=
   (rfl)
+
+/-- The inclusion of the vertex `m` into the flag total is natural in the diagram: it commutes with
+the map of flag totals `TopCat.KPresheaf.intervalDiagramTotalMap` induced by a map of diagrams
+`φ : D ⟶ D'` and with the component of `φ` at the one-point interval `[m, m]`. -/
+@[reassoc]
+theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap
+    {D D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
+    intervalDiagramTotalVertexι D N m ≫ intervalDiagramTotalMap N φ =
+      φ.app (op (NonemptyInterval.pure m)) ≫ intervalDiagramTotalVertexι D' N m := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, intervalDiagramTotalVertexι_app,
+    intervalDiagramTotalVertexι_app, intervalDiagramTotalMap_app]
+  have hm := congrArg (HomologicalComplex.extendMap · (embeddingUpIntLE N))
+    (IntervalDiagram.vertexι_totalMap ((intervalDiagramRestrictionMap N φ).app K) m)
+  simp only [HomologicalComplex.extendMap_comp] at hm
+  rw [intervalDiagramRestrictionMap_app_app] at hm
+  -- As in the proof of naturality above, the two squares agree with the goal only up to unfolding
+  -- `stupidTrunc` and `stupidTruncMap`, so they are pasted by unification.
+  exact (Category.assoc _ _ _).trans ((_ ≫= hm).trans
+    (HomologicalComplex.πStupidTrunc_naturality_assoc _ _ _))
 
 end TopCat.KPresheaf
