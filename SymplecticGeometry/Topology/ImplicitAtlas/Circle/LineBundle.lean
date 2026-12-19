@@ -237,8 +237,10 @@ theorem sphereBundleHomeomorph_symm_mk {b : MulAction.orbitRel.Quotient Circle (
     ContinuousLinearEquiv.apply_symm_apply, mul_one]
   exact zpow_one _
 
+-- Not `@[simp]`: the left side is a point of `baseSpace P`, while `.proj` is typed as a point of
+-- `MulAction.orbitRel.Quotient Circle (totalSpace P)`, so after a rewrite with this lemma `simp`
+-- leaves an equation of two `.proj` that it does not close, as for `totalSpaceMap_apply`.
 /-- The inverse of `sphereBundleHomeomorph` lies over the quotient map $E(Y) \to B(Y)$. -/
-@[simp]
 theorem quotientMap_sphereBundleHomeomorph_symm (y : sphereBundle (𝕃 1) (lineBundle P)) :
     quotientMap P ((sphereBundleHomeomorph P).symm y) =
       (y : TotalSpace (𝕃 1) (lineBundle P)).proj := by
