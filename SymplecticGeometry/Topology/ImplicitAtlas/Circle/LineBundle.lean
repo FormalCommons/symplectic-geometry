@@ -90,8 +90,9 @@ variable (P : CirclePair.{u})
 /-- The fibres of the quotient map $\pi : E(Y) \to B(Y)$ of the Borel construction of a circle
 pair `P`. They carry, as instances, the fibre bundle structure of `circleBorel.atlas P`, the right
 action of `Circle` by its action on $E(Y)$, and the structure of a principal `Circle`-bundle
-(`circleBorel.isPrincipal`). -/
-abbrev fiber : baseSpace P → Type u :=
+(`circleBorel.isPrincipal`). They are indexed by the orbit space as a type, the carrier of
+`baseSpace P`, so that Tau Ceti's instances for the fibres of a map apply to them. -/
+abbrev fiber : MulAction.orbitRel.Quotient Circle (totalSpace P) → Type u :=
   OrbitFiber Circle (totalSpace P)
 
 instance : FiberBundle Circle (fiber P) :=
@@ -103,7 +104,7 @@ instance : PrincipalBundle Circle (fiber P) :=
 /-- The **line bundle of the Borel construction** of a circle pair `P` with ambient space $Y$:
 the complex line bundle $E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$, the bundle of weight one of
 the principal `Circle`-bundle $E(Y) \to B(Y)$. -/
-abbrev lineBundle : baseSpace P → Type _ :=
+abbrev lineBundle : MulAction.orbitRel.Quotient Circle (totalSpace P) → Type _ :=
   PowerBundle (fiber P) 1
 
 /-! ### $E(Y)$ as the unit circle bundle of `lineBundle P` -/
@@ -162,17 +163,11 @@ def sphereBundleHomeomorph : totalSpace P ≃ₜ sphereBundle (𝕃 1) (lineBund
 
 variable {P}
 
-/-! The `simp` lemmas below mark with `no_index` the subterms whose types are carriers of
-`totalSpace P` or `baseSpace P`. Before rewriting, `simp` reduces such a carrier, an abbreviation
-of `TopCat.of _`, to the type it is built from, while the index of a simp lemma keeps it as a
-projection, which does not match. Without `no_index`, these lemmas would not fire. The inverse's
-lemmas write out the coercion to a function for this. -/
-
 /-- The homeomorphism `sphereBundleHomeomorph` sends `x` to the class `[x, 1]` over the orbit of
 `x`. -/
 @[simp]
 theorem coe_sphereBundleHomeomorph_apply (x : totalSpace P) :
-    (no_index (sphereBundleHomeomorph P x) : TotalSpace (𝕃 1) (lineBundle P)) =
+    (sphereBundleHomeomorph P x : TotalSpace (𝕃 1) (lineBundle P)) =
       ⟨quotientMap P x, AssociatedBundle.mk Circle
         (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x))
         ((CharacterLine.toComplex _).symm 1)⟩ := by
@@ -193,13 +188,11 @@ theorem proj_sphereBundleHomeomorph (x : totalSpace P) :
 /-- The inverse of `sphereBundleHomeomorph` sends the class `[p, z]` of a point `p` of $E(Y)$ and
 of a unit vector `z` of `𝕃 1` to `g • p`, where `g : Circle` is `z` read as a complex number. -/
 @[simp]
-theorem sphereBundleHomeomorph_symm_mk {b : baseSpace P} (p : fiber P b) (z : 𝕃 1)
+theorem sphereBundleHomeomorph_symm_mk {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
+    (p : fiber P b) (z : 𝕃 1)
     (hz : (⟨b, AssociatedBundle.mk Circle p z⟩ : TotalSpace (𝕃 1) (lineBundle P)) ∈
       sphereBundle (𝕃 1) (lineBundle P)) :
-    DFunLike.coe (F := no_index (sphereBundle (𝕃 1) (lineBundle P) ≃ₜ totalSpace P))
-      (α := no_index (sphereBundle (𝕃 1) (lineBundle P) : Type _))
-      (Homeomorph.symm (X := no_index _) (Y := no_index _) (sphereBundleHomeomorph P))
-      (no_index ⟨_, hz⟩) =
+    (sphereBundleHomeomorph P).symm ⟨_, hz⟩ =
       HSMul.hSMul (α := Circle) ⟨CharacterLine.toComplex _ z, mem_sphere_zero_iff_norm.2 (by
         rw [CharacterLine.norm_toComplex]; rwa [mem_sphereBundle, AssociatedBundle.norm_mk] at hz)⟩
         (p : totalSpace P) := by
@@ -228,10 +221,7 @@ theorem sphereBundleHomeomorph_symm_mk {b : baseSpace P} (p : fiber P b) (z : �
 /-- The inverse of `sphereBundleHomeomorph` lies over the quotient map $E(Y) \to B(Y)$. -/
 @[simp]
 theorem quotientMap_sphereBundleHomeomorph_symm (y : sphereBundle (𝕃 1) (lineBundle P)) :
-    DFunLike.coe (F := no_index C(totalSpace P, baseSpace P))
-      (α := no_index (totalSpace P : Type _))
-      (CategoryTheory.ConcreteCategory.hom (quotientMap P))
-      (no_index ((sphereBundleHomeomorph P).symm y)) =
+    quotientMap P ((sphereBundleHomeomorph P).symm y) =
       (y : TotalSpace (𝕃 1) (lineBundle P)).proj := by
   conv_rhs => rw [← (sphereBundleHomeomorph P).apply_symm_apply y, proj_sphereBundleHomeomorph]
 
@@ -245,14 +235,16 @@ example : VectorBundle ℝ (𝕃 1) (lineBundle P) := inferInstance
 
 example : VectorBundle ℂ (𝕃 1) (lineBundle P) := inferInstance
 
-example (b : baseSpace P) : InnerProductSpace ℂ (lineBundle P b) := inferInstance
+example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    InnerProductSpace ℂ (lineBundle P b) := inferInstance
 
 example : ContinuousFiberNorm (𝕃 1) (lineBundle P) := inferInstance
 
-example (b : baseSpace P) : Module.finrank ℂ (lineBundle P b) = 1 :=
+example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    Module.finrank ℂ (lineBundle P b) = 1 :=
   PowerBundle.finrank_eq_one _ 1 b
 
-example (b : baseSpace P) :
+example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
     ∃ e : Trivialization (Metric.sphere (0 : 𝕃 1) 1) (sphereBundleProj (𝕃 1) (lineBundle P)),
       b ∈ e.baseSet :=
   exists_trivialization_sphereBundleProj (𝕃 1) (lineBundle P) ContinuousFiberNorm.continuous_norm b

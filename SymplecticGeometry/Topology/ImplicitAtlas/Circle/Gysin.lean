@@ -74,6 +74,7 @@ def baseSpaceProj (h : ∀ g : Circle, act P g = 𝟙 _) : baseSpace P ⟶ (forg
       (fun g x ↦ by rw [smul_fst, h]; simp),
     TauCeti.continuous_orbitRelQuotientLift_iff.2 continuous_fst⟩
 
+@[simp]
 lemma baseSpaceProj_quotientMap (x : totalSpace P) :
     baseSpaceProj h (quotientMap P x) = x.1 := by
   rw [quotientMap_apply]
