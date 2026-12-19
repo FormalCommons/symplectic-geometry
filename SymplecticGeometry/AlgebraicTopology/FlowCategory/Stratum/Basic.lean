@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
 public import SymplecticGeometry.Data.Sigma.Basic
+import Mathlib.Order.SuccPred.Archimedean
+import Mathlib.Order.SuccPred.Fin
 import SymplecticGeometry.Data.Fin.Range
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
@@ -97,6 +99,17 @@ lemma ℓ_le : s.ℓ ≤ t.n := by simpa using Fintype.card_le_of_embedding s.j.
 
 lemma a_castSucc_le_succ (i : Fin s.m) : (s.a i.castSucc : ℕ) ≤ s.a i.succ :=
   Fin.le_def.1 (s.a.monotone (Fin.castSucc_le_succ i))
+
+/-- On a stratum, the action of the generators increases strictly between two cut points that
+are the same vertex: then every factor between them has a single vertex. -/
+lemma a_p_lt_of_a_eq {k k' : Fin (s.m + 1)} (hk : k < k') (h : s.a k = s.a k') :
+    P.a (s.p k) < P.a (s.p k') := by
+  refine strictMonoOn_of_lt_succ (f := fun k ↦ P.a (s.p k))
+    ((Set.ordConnected_singleton (a := s.a k)).preimage_mono s.a.monotone) ?_ rfl h.symm hk
+  intro x hx hxs hsx
+  obtain ⟨y, rfl⟩ := (Fin.exists_castSucc_eq (i := x)).2 (by rintro rfl; exact hx isMax_top)
+  rw [Fin.orderSucc_castSucc] at hsx ⊢
+  exact s.lt y (hxs.trans hsx.symm)
 
 /-- The embedding of the vertices of the `i`-th factor of a stratum into those of `t.σ`. -/
 def factorEmb (i : Fin s.m) :
