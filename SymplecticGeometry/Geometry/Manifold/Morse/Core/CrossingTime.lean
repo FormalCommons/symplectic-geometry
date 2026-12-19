@@ -67,8 +67,7 @@ Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.exists_isSliceChart_unstableSet`
 
 * J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press, 1963,
   Part I, §3.
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  Section 2.1.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Section 2.1.
 -/
 
 public section

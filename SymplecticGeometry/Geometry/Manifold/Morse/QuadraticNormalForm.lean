@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.QuadraticForm.Signature
 public import TauCeti.Geometry.Manifold.Morse.Basic
 public import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 public import TauCeti.Geometry.Manifold.Morse.Index
+public import TauCeti.Geometry.Manifold.Morse.Lemma
 import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Analysis.Calculus.Morse.QuadraticModel
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
@@ -20,6 +21,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.QuadraticChain
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.DefiniteSplitting
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Analysis.Calculus.FDeriv.QuadraticMap
+import TauCeti.Geometry.Manifold.Morse.Bott.Chart.StableSubspace
 
 /-!
 # Making a function a prescribed quadratic form near a nondegenerate critical point
@@ -52,6 +54,8 @@ Morse index `sigNeg Q`
   quadratic form near each point of a finite set of its critical points.
 * `TauCeti.IsMorse.exists_isMorse_forall_eventuallyEq_quadraticForm`: on a compact manifold, near
   every critical point.
+* `TauCeti.exists_morseChart_of_eventuallyEq_sum_weight_mul_sq`: a function that is a diagonal
+  quadratic form with weights `±1` in a chart near a point has a Morse chart there.
 
 ## Implementation notes
 
@@ -145,6 +149,35 @@ theorem manifoldMorseIndex_eq_sigNeg_of_eventuallyEq_quadraticForm
     morseIndex_congr_of_eventuallyEq
       (e.comp_symm_eventuallyEq_of_eventuallyEq_comp (h := fun z ↦ a + Q (z - e p)) hpe hg),
     Q.morseIndex_const_add_comp_sub]
+
+omit [FiniteDimensional ℝ E] in
+/-- **A Morse chart from a diagonal quadratic model.** Let `e` be a chart of the maximal atlas with
+`e p = 0`, `L : E ≃ (Fin n → ℝ)` linear coordinates and `w` weights in `{-1, 1}`. A function equal
+near `p` to `y ↦ g p + (1/2) Σᵢ wᵢ (L (e y))ᵢ²` has a Morse chart at `p` with the coordinates `L`
+and the weights `w`, whose chart agrees with `e` on a source contained in that of `e`. -/
+theorem exists_morseChart_of_eventuallyEq_sum_weight_mul_sq
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) ∞ M) (hpe : p ∈ e.source) (hep : e p = 0)
+    (L : E ≃ₗ[ℝ] (Fin (Module.finrank ℝ E) → ℝ)) {w : Fin (Module.finrank ℝ E) → ℝ}
+    (hw : ∀ i, w i = -1 ∨ w i = 1)
+    (hg : g =ᶠ[𝓝 p] fun y ↦ g p + (2 : ℝ)⁻¹ * ∑ i, w i * L (e y) i ^ 2) :
+    ∃ φ : MorseChart E g p, φ.toChart.source ⊆ e.source ∧ ⇑φ.toChart = e ∧ φ.coord = L ∧
+      φ.weight = w := by
+  obtain ⟨s, hgs, hs, hps⟩ := eventually_nhds_iff.1 hg
+  have hsrc : (e.restr s).source = e.source ∩ s := e.restr_source' s hs
+  let B : MorseBottChart E g p :=
+    { toChart := e.restr s
+      mem_maximalAtlas := restr_mem_maximalAtlas _ he hs
+      mem_source := hsrc ▸ ⟨hpe, hps⟩
+      apply_self := hep
+      coord := L
+      weight := w
+      weight_eq_neg_one_or_eq_zero_or_eq_one := fun i ↦ (hw i).imp_right .inr
+      eq_quadratic := fun y hy ↦ hgs y (hsrc ▸ hy).2 }
+  -- The Morse index field comes from Tau Ceti's index of a Morse–Bott chart.
+  refine ⟨{ toMorseBottChart := B
+            weight_eq_neg_one_or_eq_one := hw
+            ncard_weight_neg := B.manifoldMorseIndex_eq_ncard_weight_neg.symm },
+    hsrc ▸ inter_subset_left, e.restr_coe s, rfl, rfl⟩
 
 end Model
 

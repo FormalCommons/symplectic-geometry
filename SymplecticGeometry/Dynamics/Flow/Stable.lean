@@ -35,8 +35,7 @@ A time change `t ↦ φ (c * t)` by a factor `c > 0` has the same stable and uns
 
 ## References
 
-* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
-  §2.1.d.
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], §2.1.d.
 -/
 
 public section
