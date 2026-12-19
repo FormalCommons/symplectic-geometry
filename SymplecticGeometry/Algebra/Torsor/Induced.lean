@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Torsor.Defs
 public import Mathlib.GroupTheory.GroupAction.Quotient
-public import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 import Mathlib.Tactic.Abel
 
 /-!
@@ -18,7 +18,8 @@ additive group `G`. The induced torsor `InducedAddTorsor φ P` is the space of p
 modulo the action `a +ᵥ (p, g) = (a +ᵥ p, g - φ a)` of `A`; the group `G` acts on it by
 `h +ᵥ ⟦(p, g)⟧ = ⟦(p, g + h)⟧`, and it is a torsor under `G`. It is the extension of the
 structure group of `P` along `φ`, written as an orbit space of `A`. Maps out of it are descended
-from pairs through Tau Ceti's `TauCeti.AddAction.orbitRelQuotientLift`.
+from pairs through Tau Ceti's `TauCeti.AddAction.orbitRelQuotientLift`, and the action of `G`
+is induced from translation on pairs through `AddActionHom.orbitRelQuotientMap`.
 
 ## Main definitions
 
@@ -117,13 +118,14 @@ theorem mk_eq_mk_iff {p p' : P} {g g' : G} :
     simp [Pair.vadd_def, Pair.ext_iff]
 
 instance : VAdd G (InducedAddTorsor φ P) where
-  vadd h := TauCeti.AddAction.orbitRelQuotientLift (fun x : Pair φ P ↦ mk φ x.fst (x.snd + h))
-    fun a x ↦ by rw [Pair.fst_vadd, Pair.snd_vadd, mk_vadd_left, sub_add_eq_add_sub, sub_add_cancel]
+  vadd h := AddActionHom.orbitRelQuotientMap
+    (⟨fun x : Pair φ P ↦ ⟨x.fst, x.snd + h⟩, fun a x ↦ by
+      ext <;> simp [sub_add_eq_add_sub]⟩ : Pair φ P →ₑ[(id : A → A)] Pair φ P)
 
 /-- The action of `G` on the induced torsor adds to the second component. -/
 @[simp]
 theorem vadd_mk (h : G) (p : P) (g : G) : h +ᵥ mk φ p g = mk φ p (g + h) :=
-  TauCeti.AddAction.orbitRelQuotientLift_mk _
+  AddActionHom.orbitRelQuotientMap_mk _ _
 
 instance : AddAction G (InducedAddTorsor φ P) where
   zero_vadd q := by
