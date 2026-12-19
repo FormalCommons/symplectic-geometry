@@ -91,8 +91,8 @@ or of its total space. Tau Ceti's change of model fibre of a fibre bundle
 
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   §6.1.
-* N. Steenrod, *The Topology of Fibre Bundles*, Princeton University Press, 1951, §2 (gluing
-  local trivializations that agree on overlaps).
+* [N. Steenrod, *The Topology of Fibre Bundles*][Steenrod1951], §2 (gluing local trivializations
+  that agree on overlaps).
 -/
 
 public section

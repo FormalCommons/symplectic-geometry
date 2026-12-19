@@ -20,7 +20,8 @@ singular simplex of a subset of some `U i` is small
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Proposition 2.21.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Proposition 2.21.
 -/
 
 public section
