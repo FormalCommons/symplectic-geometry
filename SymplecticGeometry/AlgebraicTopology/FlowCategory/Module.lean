@@ -936,37 +936,24 @@ section addVertex
 variable {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
 include hv
 
-/-- A vertex that a stratum does not keep lies below some kept vertex, the last one. -/
-lemma nonempty_lt_j_of_notMem_vertices :
-    ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).Nonempty :=
-  ⟨Fin.last s.ℓ, by
-    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) fun h ↦ hv (h ▸ s.last_mem_vertices)⟩
-
 /-- For a vertex `v` of `t.σ` that a stratum does not keep, the index of the first kept vertex
 above `v`: the kept vertices below `v` are exactly those of smaller index
-(`j_lt_iff_lt_indexAbove`). -/
+(`j_lt_iff_lt_indexAbove`). Such an index exists, since `v` lies below the last kept vertex,
+which is the last vertex of `t.σ`. -/
 def indexAbove : Fin (s.ℓ + 1) :=
-  ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).min' (s.nonempty_lt_j_of_notMem_vertices hv)
-
-lemma indexAbove_def :
-    s.indexAbove hv =
-      ({k | v < s.j k} : Finset (Fin (s.ℓ + 1))).min' (s.nonempty_lt_j_of_notMem_vertices hv) :=
-  (rfl)
+  Fin.find (fun k ↦ v < s.j k) ⟨Fin.last s.ℓ, by
+    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) fun h ↦ hv (h ▸ s.last_mem_vertices)⟩
 
 /-- The kept vertices below a vertex `v` that is not kept are those of index less than
 `s.indexAbove hv`. -/
 lemma j_lt_iff_lt_indexAbove (k : Fin (s.ℓ + 1)) : s.j k < v ↔ k < s.indexAbove hv := by
-  have hmem : v < s.j (s.indexAbove hv) := by
-    simpa [indexAbove_def] using Finset.min'_mem _ (s.nonempty_lt_j_of_notMem_vertices hv)
-  refine ⟨fun h ↦ lt_of_not_ge fun hk ↦ (h.trans hmem).not_ge (s.j.monotone hk), fun h ↦ ?_⟩
-  refine lt_of_le_of_ne (le_of_not_gt fun hk ↦ ?_) fun hk ↦ hv ⟨k, hk⟩
-  exact h.not_ge (s.indexAbove_def hv ▸ Finset.min'_le _ _ (by simpa using hk))
+  rw [indexAbove, Fin.lt_find_iff]
+  exact ⟨fun h m hm ↦ not_lt.2 ((s.j.monotone hm).trans h.le),
+    fun h ↦ lt_of_le_of_ne (not_lt.1 (h k le_rfl)) fun hk ↦ hv ⟨k, hk⟩⟩
 
 /-- A vertex that is not kept lies above the first vertex, so it gets a positive index. -/
 lemma indexAbove_ne_zero : s.indexAbove hv ≠ 0 := by
-  intro h
-  have := (s.j_lt_iff_lt_indexAbove hv 0).not.2 (by simp [h])
-  exact this (lt_of_le_of_ne (s.j_zero ▸ Fin.zero_le v) fun h ↦ hv ⟨0, h⟩)
+  simp [indexAbove, s.j_zero]
 
 /-- Inserting `v` into the kept vertices at the index `s.indexAbove hv` keeps them in increasing
 order. -/
@@ -1010,6 +997,42 @@ lemma ℓ_addVertex : (s.addVertex hv).ℓ = s.ℓ + 1 := (rfl)
 @[simp]
 lemma m_addVertex : (s.addVertex hv).m = s.m := (rfl)
 
+/-- The kept vertices of `s.addVertex hv` are those of `s` with `v` inserted at the index
+`s.indexAbove hv`. -/
+lemma coe_j_addVertex :
+    ⇑(s.addVertex hv).j =
+      Fin.insertNth (α := fun _ ↦ Fin (t.n + 1)) (s.indexAbove hv).castSucc v s.j :=
+  (rfl)
+
+/-- The kept vertices of `s.addVertex hv` other than `v` are those of `s`, with their indices
+moved past `s.indexAbove hv`. -/
+@[simp]
+lemma j_addVertex_succAbove (k : Fin (s.ℓ + 1)) :
+    (s.addVertex hv).j ((s.indexAbove hv).castSucc.succAbove k) = s.j k := by
+  rw [coe_j_addVertex, Fin.insertNth_apply_succAbove]
+
+/-- The added vertex `v` has the index `s.indexAbove hv` in `s.addVertex hv`. -/
+lemma j_addVertex_indexAbove : (s.addVertex hv).j (s.indexAbove hv).castSucc = v := by
+  rw [coe_j_addVertex, Fin.insertNth_apply_same]
+
+/-- The cut points of `s.addVertex hv` are those of `s`, moved past the added vertex. -/
+@[simp]
+lemma a_addVertex (i : Fin (s.m + 1)) :
+    (s.addVertex hv).a i = (s.indexAbove hv).castSucc.succAbove (s.a i) :=
+  (rfl)
+
+/-- The generators of `s.addVertex hv` are those of `s`. -/
+lemma p_addVertex_heq (i : Fin (s.m + 1)) : (s.addVertex hv).p i ≍ s.p i :=
+  Generators.cast_heq (congrArg (vertex t.σ) (s.j_addVertex_succAbove hv (s.a i)).symm) (s.p i)
+
+/-- Adding a vertex does not change the cut pair at any cut point. -/
+@[simp]
+lemma cut_addVertex (i : Fin (s.m + 1)) : (s.addVertex hv).cut i = s.cut i := by
+  rw [cut_def]
+  -- `a_addVertex` holds by `rfl`, so `j_addVertex_succAbove` states the equality of vertices
+  exact ((s.addVertex hv).cut_def i).trans
+    (Sigma.ext (s.j_addVertex_succAbove hv (s.a i)) (s.p_addVertex_heq hv i))
+
 /-- Adding a vertex lowers the codimension by one. -/
 lemma codim_addVertex : (s.addVertex hv).codim + 1 = s.codim := by
   have := (s.addVertex hv).ℓ_le
@@ -1019,20 +1042,14 @@ lemma codim_addVertex : (s.addVertex hv).codim + 1 = s.codim := by
 /-- Adding a vertex `v` adds `v` to the kept vertices. -/
 @[simp]
 lemma vertices_addVertex : (s.addVertex hv).vertices = insert v s.vertices := by
-  rw [vertices_def, vertices_def]
-  -- `(s.addVertex hv).j` is, by its definition, `s.j` with `v` inserted
+  rw [vertices_def, vertices_def, coe_j_addVertex]
   exact Fin.range_insertNth ..
 
 /-- Adding a vertex does not change the cut pairs. -/
 @[simp]
 lemma cuts_addVertex : (s.addVertex hv).cuts = s.cuts := by
   rw [cuts_def, cuts_def]
-  -- by the definition of `s.addVertex hv`, its `i`-th cut point is that of `s` moved past the
-  -- added vertex, and its `i`-th generator is that of `s`, transported to the same vertex
-  refine congrArg Set.range (funext fun i ↦ ?_)
-  have h := Fin.insertNth_apply_succAbove (α := fun _ ↦ Fin (t.n + 1))
-    (s.indexAbove hv).castSucc v s.j (s.a i)
-  exact Sigma.ext h (Generators.cast_heq (congrArg (vertex t.σ) h.symm) (s.p i))
+  exact congrArg Set.range (funext (s.cut_addVertex hv))
 
 end addVertex
 
