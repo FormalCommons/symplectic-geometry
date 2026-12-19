@@ -182,6 +182,12 @@ lemma smallCochains_map_eval {m n : SimplexCategory} (α : m ⟶ n) (c : (smallC
       L.map (inv (vertexTransport α.op σ.val))
         (smallCochainsEval L U ((X.smallSingularSubcomplex U : SSet).map α.op σ) c) := (rfl)
 
+/-- A family of values on the small simplices, read as a small cochain, takes those values. -/
+@[simp↓]
+lemma smallCochainsEval_eqToHom_smallCochains_obj_symm {n : SimplexCategory}
+    (c : smallCochainsAt L U n) (σ : (X.smallSingularSubcomplex U : SSet).obj (Opposite.op n)) :
+    smallCochainsEval L U σ (eqToHom (smallCochains_obj L U n).symm c) = c σ := (rfl)
+
 /-- Restriction of all cochains to the cochains on `U`-small simplices, as a map of cosimplicial
 modules. -/
 def cochainsToSmall : cochains L ⟶ smallCochains L U where
@@ -256,6 +262,16 @@ simplices. -/
 lemma smallCochainComplexOfFamilyXIso_hom_apply (n : ℕ)
     (c : (smallCochainComplexOfFamily L U).X n) (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
     (smallCochainComplexOfFamilyXIso L U n).hom c σ = smallCochainComplexOfFamilyEval L U n σ c :=
+  (rfl)
+
+/-- The identification `smallCochainComplexOfFamily_eq` of the complex of small cochains with the
+alternating coface complex of the small cochains keeps the value of a small cochain on each
+`U`-small simplex. -/
+-- Not `@[simp]`: simp first rewrites the left-hand side by `HomologicalComplex.eqToHom_f`.
+lemma smallCochainsEval_eqToHom_f (n : ℕ) (c : (smallCochainComplexOfFamily L U).X n)
+    (σ : (X.smallSingularSubcomplex U : SSet) _⦋n⦌) :
+    smallCochainsEval L U σ ((eqToHom (smallCochainComplexOfFamily_eq L U)).f n c) =
+      smallCochainComplexOfFamilyEval L U n σ c :=
   (rfl)
 
 /-- The restriction of a cochain takes its values on the small simplices. -/
