@@ -18,9 +18,9 @@ import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 Let `M` and `Z` be manifolds without boundary over finite-dimensional models, `g : Z → M` a `C^n`
 map that is a topological embedding, and `V`, `Λ` finite-dimensional real normed spaces, with an
 additive Haar measure `ν` on `Λ`. Let `F : V × Λ → M` be `C^n` on an open set `W ⊆ V × Λ`, and
-transverse to `g` at the points of `W`. If `n > dim V + dim Z - dim M`, then for `ν`-almost every
-parameter `l` the slice `F (·, l)` is transverse to `g` at the points of `W`, and so its derivative
-together with the tangent space of `range g` (the span of its tangent cone
+transverse to `g` at the points of `W`. If `n > dim V + dim Z - dim M` and `n ≥ 1`, then for
+`ν`-almost every parameter `l` the slice `F (·, l)` is transverse to `g` at the points of `W`, and
+so its derivative together with the tangent space of `range g` (the span of its tangent cone
 `TauCeti.mtangentConeAt`) spans the tangent space of `M` wherever the slice meets `range g`.
 
 ## Main results
@@ -44,15 +44,16 @@ restriction is `C^n` and has the same derivatives as `F`, so Tau Ceti's
 `P`. Its image in `Λ` is null (`TauCeti.IsNullSet.image_of_mdifferentiableOn`), hence `ν`-null
 (`TauCeti.isNullSet_modelWithCornersSelf_iff`). Finally the range of the derivative of `g` lies in
 the span of the tangent cone of its range (`HasMFDerivAt.range_le_span_mtangentConeAt_range`).
-The last two moves follow the proof of Tau Ceti's
+The application of `ContMDiff.isNullSet_setOf_exists_not_transverse` and the step from the range
+of the derivative of `g` to the span of the tangent cone follow the proof of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.isNullSet_setOf_not_isMorseSmaleMap`
-(`Geometry/Manifold/Morse/Stable/Continuation/Generic.lean`), and the reduction to countably many
-pieces that of `TauCeti.ae_range_fderiv_comp_inl_sup_span_tangentConeAt_eq_top`.
+(`Geometry/Manifold/Morse/Stable/Continuation/Generic.lean`); the reduction to countably many
+pieces follows that of `TauCeti.ae_range_fderiv_comp_inl_sup_span_tangentConeAt_eq_top`.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Theorem 6.35 (the parametric transversality theorem).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Theorem 6.35 (the parametric
+  transversality theorem).
 -/
 
 public section
@@ -136,10 +137,10 @@ private theorem ae_sup_range_mfderiv_eq_top_of_prod (ν : Measure Λ) [ν.IsAddH
 manifolds without boundary over finite-dimensional models, `g : Z → M` a `C^n` map that is a
 topological embedding, `V` and `Λ` finite-dimensional real normed spaces, and `ν` an additive Haar
 measure on `Λ`. Let `F : V × Λ → M` be `C^n` on an open set `W ⊆ V × Λ`, where
-`n > dim V + dim Z - dim M`, and suppose that at each point `p ∈ W` with `F p = g z` the ranges
-of the derivatives of `F` at `p` and of `g` at `z` span the tangent space. Then for `ν`-almost
-every `l`, at each `v` with `(v, l) ∈ W` and `F (v, l) = g z`, the ranges of the derivatives of
-`F (·, l)` at `v` and of `g` at `z` span the tangent space. -/
+`n > dim V + dim Z - dim M` and `n ≥ 1`, and suppose that at each point `p ∈ W` with `F p = g z`
+the ranges of the derivatives of `F` at `p` and of `g` at `z` span the tangent space. Then for
+`ν`-almost every `l`, at each `v` with `(v, l) ∈ W` and `F (v, l) = g z`, the ranges of the
+derivatives of `F (·, l)` at `v` and of `g` at `z` span the tangent space. -/
 theorem ContMDiffOn.ae_sup_range_mfderiv_eq_top (ν : Measure Λ) [ν.IsAddHaarMeasure]
     {W : Set (V × Λ)} (hW : IsOpen W) (hF : ContMDiffOn (𝓘(ℝ, V).prod 𝓘(ℝ, Λ)) I n F W)
     (hg : ContMDiff IZ I n g) (hgi : IsEmbedding g)
@@ -169,9 +170,9 @@ theorem ContMDiffOn.ae_sup_range_mfderiv_eq_top (ν : Measure Λ) [ν.IsAddHaarM
 manifolds without boundary over finite-dimensional models, `g : Z → M` a `C^n` map that is a
 topological embedding, `V` and `Λ` finite-dimensional real normed spaces, and `ν` an additive Haar
 measure on `Λ`. Let `F : V × Λ → M` be `C^n` on an open set `W ⊆ V × Λ`, where
-`n > dim V + dim Z - dim M`, and suppose that at each point `p ∈ W` with `F p = g z` the ranges
-of the derivatives of `F` at `p` and of `g` at `z` span the tangent space. Then for `ν`-almost
-every `l`, at each `v` with `(v, l) ∈ W` and `F (v, l) ∈ range g`, the range of the
+`n > dim V + dim Z - dim M` and `n ≥ 1`, and suppose that at each point `p ∈ W` with `F p = g z`
+the ranges of the derivatives of `F` at `p` and of `g` at `z` span the tangent space. Then for
+`ν`-almost every `l`, at each `v` with `(v, l) ∈ W` and `F (v, l) ∈ range g`, the range of the
 derivative of `F (·, l)` at `v` and the span of the tangent cone of `range g` span the tangent
 space. -/
 theorem ContMDiffOn.ae_range_mfderiv_sup_span_mtangentConeAt_eq_top (ν : Measure Λ)
