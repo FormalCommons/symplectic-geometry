@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
 # Perturbation terms from inhomogeneous terms
@@ -49,43 +50,6 @@ open Bundle
 open scoped Manifold ContDiff TauCeti.ComplexManifold
 
 noncomputable section
-
-namespace TauCeti.DomainDependentHomSection
-
-variable {E H M EP HP P : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
-  [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-  [NormedAddCommGroup EP] [NormedSpace ℝ EP] [TopologicalSpace HP]
-  {IP : ModelWithCorners ℝ EP HP} [TopologicalSpace P] [ChartedSpace HP P]
-  [IsManifold IP ∞ P] {n : ℕ∞}
-
-/-- A `Cⁿ` section `A` over `P × M` of the bundle of linear maps `T_x P → T_y M`, at a fixed
-point `x` of `P` and read in the trivialization of the tangent bundle of `M` at `y₀`, is `Cⁿ` on
-the chart source at `y₀`. On that set the trivialization is the derivative of the extended chart
-at `y₀` (`TangentBundle.continuousLinearMapAt_trivializationAt`). -/
-theorem contMDiffOn_continuousLinearMapAt_comp_tangentHom
-    (A : DomainDependentHomSection I M IP P n) (x : P) (y₀ : M) :
-    ContMDiffOn (M' := EP →L[ℝ] E) I 𝓘(ℝ, EP →L[ℝ] E) n
-      (fun y : M ↦ ((trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y).comp
-        (A.tangentHom (x, y)))
-      (chartAt H y₀).source := by
-  -- The reading in the trivializations at `x` and `y₀`, followed by the trivialization at `x`
-  -- on the domain, which undoes its inverse there.
-  have h := ((A.contMDiffOn_inCoordinates x y₀).comp (contMDiffOn_const.prodMk contMDiffOn_id)
-    fun y hy ↦ ⟨mem_chart_source HP x, hy⟩).clm_comp (F₂ := EP)
-      (contMDiffOn_const (M' := EP →L[ℝ] EP)
-        (c := (trivializationAt EP (TangentSpace IP) x).continuousLinearMapAt ℝ x))
-  refine h.congr fun y _ ↦ ?_
-  ext v
-  -- Both sides are `T (A (x, y) w)`, with `w = v` on the left and `w` the image of `v` under the
-  -- trivialization at `x` and its inverse on the right.
-  exact (congrArg ((trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y)
-    (tangentHom_apply A (x, y) v)).trans
-    (congrArg ((trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y)
-      (congrArg (A (x, y)) (Trivialization.symmL_continuousLinearMapAt _
-        (FiberBundle.mem_baseSet_trivializationAt' x) v)).symm)
-
-end TauCeti.DomainDependentHomSection
 
 namespace SymplecticGeometry
 
@@ -174,16 +138,11 @@ map `u` only through its value at the point. -/
 def ofInhomogeneousTerm (hn : 1 ≤ n) (ν : ∀ i, ComponentInhomogeneousTerm C J n i) :
     Perturbation C ℝ J where
   toFun u z := (ContinuousLinearMap.id ℝ ℝ).smulRight ((ν z.1).val.tangentHom (z.2, u z))
-  isComplexAntilinear u z e := isComplexAntilinear_of_apply fun v ↦ by
-    have h := InhomogeneousTerm.tangentHom_apply_j (ν z.1) (z.2, u z) v
-    rw [SmoothAlmostComplexStructure.toContMDiff_apply,
-      ContMDiffAlmostComplexStructureFamily.tangentEndomorphism_apply] at h
-    simp only [ContMDiffAlmostComplexStructureFamily.const_toEndomorphism_apply,
-      SmoothAlmostComplexStructure.toContMDiff_toEndomorphism_apply] at h
-    simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-      ContinuousLinearMap.coe_coe, ContinuousLinearMap.smulRight_apply,
-      ContinuousLinearMap.id_apply, smul_apply, map_smul]
-    exact (congrArg (e • ·) h).trans (smul_neg e _)
+  isComplexAntilinear u z e := by
+    have h := ((ν z.1).tangentHom_isComplexAntilinear (z.2, u z)).smul e
+    simp only [SmoothAlmostComplexStructure.toContMDiff_almostComplexStructureAt,
+      ContMDiffAlmostComplexStructureFamily.freeze_const] at h
+    simpa using h
   differentiableAt_sectionInChart u e z hu he :=
     (hasDerivAt_smul_chartReading hn ν hu he z).differentiableAt.congr_of_eventuallyEq
       (sectionInChart_eventuallyEq ν e hu z)
@@ -205,13 +164,6 @@ theorem ofInhomogeneousTerm_toFun_apply (hn : 1 ≤ n) (ν : ∀ i, ComponentInh
     (u : (Σ i, C i) → M) (z : Σ i, C i) (e : ℝ) :
     (ofInhomogeneousTerm hn ν).toFun u z e = e • (ν z.1).val.tangentHom (z.2, u z) :=
   (rfl)
-
-/-- The value of a finite sum of perturbation terms is the sum of their values. -/
-theorem toFun_sum {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {κ : Type*}
-    (s : Finset κ) (η : κ → Perturbation C E J) (u : (Σ i, C i) → M) (z : Σ i, C i) :
-    (∑ a ∈ s, η a).toFun u z = ∑ a ∈ s, (η a).toFun u z :=
-  map_sum (⟨⟨fun η : Perturbation C E J ↦ η.toFun u z, rfl⟩, fun _ _ ↦ rfl⟩ :
-    Perturbation C E J →+ _) η s
 
 /-- The **perturbation term of a finite family of inhomogeneous terms** `ν a i` on the
 components `C i` of the normalization: with parameters `e : κ → ℝ`,
