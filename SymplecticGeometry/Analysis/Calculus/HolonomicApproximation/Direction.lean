@@ -13,6 +13,7 @@ import SymplecticGeometry.Analysis.Calculus.ContDiff.Prod
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.Basic
 import SymplecticGeometry.Analysis.Calculus.HolonomicApproximation.ZigZag
+import SymplecticGeometry.Topology.Compactness.Compact
 import SymplecticGeometry.Topology.MetricSpace.Thickening
 
 /-!
@@ -42,11 +43,11 @@ The proof glues three earlier results.
   and near `B` it is the identity.
 * A second smooth cutoff `χ` on `D`, `0` near the points over a neighbourhood of `B` and away
   from the cube, and `1` near the points of the cube away from `B` up to the fixed height,
-  glues: `f' := f + χ • (f₀ - f)`. Since `χ` vanishes off a compact set, a tube lemma
-  (`IsCompact.eventually_forall_of_forall_eventually`) makes it vanish on `N ×ˢ univ` for a
-  neighbourhood `N` of `B`. Its derivative is bounded before the accuracy asked of `f₀` is
-  chosen, so that the gluing error `‖D χ‖ ‖f₀ - f‖` is small where `χ` varies; there the
-  displaced cube lies in `U`, where `f` itself is holonomic.
+  glues: `f' := f + χ • (f₀ - f)`. Since `χ` vanishes on an open set over `B` and off a compact
+  set, the tube lemma `IsCompact.isOpen_setOfPred_forall_prodMk_mem` makes it vanish on
+  `N ×ˢ univ` for a neighbourhood `N` of `B`. Its derivative is bounded before the accuracy
+  asked of `f₀` is chosen, so that the gluing error `‖D χ‖ ‖f₀ - f‖` is small where `χ` varies;
+  there the displaced cube lies in `U`, where `f` itself is holonomic.
 
 Both cutoffs come from Mathlib's smooth Urysohn lemma
 `exists_contMDiffMap_zero_one_nhds_of_isClosed`.
@@ -114,14 +115,13 @@ private theorem exists_gluing_cutoff {m k : ℕ} {B : Set (Fin m → ℝ)} (hB :
   -- Over a point of `B`, `χ` vanishes near the compact set of heights at most `2 r₀`, and
   -- above them it vanishes anyway.
   have hχB : ∀ᶠ u in 𝓝ˢ B, ∀ v, χ (u, v) = 0 := by
+    obtain ⟨O, hO, hAO, hχO⟩ := eventually_nhdsSet_iff_exists.1 hχ0
     refine eventually_nhdsSet_iff_forall.2 fun u hu ↦ ?_
-    have hK := IsCompact.eventually_forall_of_forall_eventually
-      (isCompact_closedBall (0 : Fin k → ℝ) (2 * r₀)) (x₀ := u) (P := fun u' v ↦ χ (u', v) = 0)
-      fun v _ ↦
-        eventually_nhdsSet_iff_forall.1 hχ0 (u, v) (Or.inl ⟨Or.inl hu, trivial⟩)
-    filter_upwards [hK] with u' hu' v
+    filter_upwards [(IsCompact.isOpen_setOfPred_forall_prodMk_mem
+      (isCompact_closedBall (0 : Fin k → ℝ) (2 * r₀)) hO).mem_nhds
+        fun v _ ↦ hAO (Or.inl ⟨Or.inl hu, trivial⟩)] with u' hu' v
     by_cases hv : v ∈ closedBall 0 (2 * r₀)
-    · exact hu' v hv
+    · exact hχO _ (hu' v hv)
     · exact hχC _ fun h ↦ hv h.2
   exact ⟨χ, hχ, hχI, hχ0.filter_mono (nhdsSet_mono subset_union_left), hχ1, hχC, hχB, L, hL⟩
 
