@@ -86,14 +86,14 @@ theorem coe_sphericalClass (v : C(OnePoint ℂ, X)) :
       (Additive.ofMul (map v rfl (⟦riemannSphereSquare⟧ : π_ 2 (OnePoint ℂ) ∞))) := by
   rw [sphericalClass_def, coe_hurewiczSphericalHom]
 
-/-- **The spherical class of `v` is `v_*[S²]`**: read with coefficients `ℤ`, the class of the
-fundamental class of the complex orientation of the Riemann sphere under `v` is the spherical
-class of `v`. -/
+/-- **The spherical class of `v` is `v_*[S²]`**: in `H₂(X; ℤ)`, the spherical class of `v` is the
+image under `v` of the fundamental class of the complex orientation of the Riemann sphere, read
+with coefficients `ℤ`. -/
 theorem coe_sphericalClass_eq_mapFundamentalClass (v : C(OnePoint ℂ, X)) :
-    (((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app (TopCat.of X)).hom
+    (sphericalClass v : _) =
+      (((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app (TopCat.of X)).hom
         ((complexHomologicalOrientation (OnePoint ℂ)).mapFundamentalClass
-          Complex.finrank_real_complex v) =
-      sphericalClass v := by
+          Complex.finrank_real_complex v) := by
   rw [coe_sphericalClass, uliftIntIso_mapFundamentalClass_eq]
 
 /-- A constant map from the Riemann sphere has spherical class `0`. -/
