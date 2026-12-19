@@ -192,9 +192,7 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
     refine (mfderiv_comp_apply (x := (0 : ι → ℝ)) he.mdifferentiableAt hf.mdifferentiableAt
       w).symm.trans ?_
     rw [mfderiv_eq_fderiv]
-    change fderiv ℝ (Ψ ∘ fun s : ι → ℝ ↦ (s, u)) 0 w = _
-    rw [h2.fderiv]
-    rfl
+    exact DFunLike.congr_fun h2.fderiv w
   -- The second derivative of `Ψ` at `(0, t)` is symmetric.
   set p₀ : (ι → ℝ) × ℝ := (0, t)
   have hΨ₀ := hΨ p₀ hp₀
@@ -239,6 +237,8 @@ theorem hasDerivAt_mfderiv_extChartAt_flowOf_add_sum_smul
     simp only [ContinuousLinearMap.flip_apply] at hL
     rw [hL]
     simp [p₀, Ψ, B]
+    -- What is left differs only by the `show E from` ascription of the statement and the
+    -- evaluation of `smulRight` at `(w, 0)`, which `simp` does not see through the tangent spaces.
     rfl
 
 end TauCeti
