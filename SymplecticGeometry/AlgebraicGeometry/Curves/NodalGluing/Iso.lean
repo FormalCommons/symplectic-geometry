@@ -41,6 +41,9 @@ it takes identities, inverses and composites to the same, and on an automorphism
 
 * `TauCeti.NodalGluing.Iso.surfaceGenus_vertexEquiv`: an isomorphism keeps the genus of each
   component.
+* `TauCeti.NodalGluing.Iso.comp_apply_fstPoint_eq_comp_apply_sndPoint`: a map that agrees at the
+  two points of each node of the target agrees, after precomposition with an isomorphism, at the
+  two points of each node of the source.
 
 ## References
 
@@ -161,6 +164,22 @@ theorem crosses_branchEquiv_iff (e : Iso I n d d') {a b : ι} {p : Flag × Bool}
     (serreGraph d').Crosses (e.vertexEquiv a) (e.vertexEquiv b) (e.branchEquiv p) ↔
       (serreGraph d).Crosses a b p :=
   e.toSerreGraphIso.crosses_equivV_iff
+
+/-! ### Maps that agree at the nodes -/
+
+omit [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSpace (X' i)] in
+/-- If a map `g` out of the normalization of `d'` takes equal values at the two points of each
+flag pair of `d'`, then `g ∘ e` takes equal values at the two points of each flag pair of `d`:
+`e` carries the two points of a flag pair of `d` to the two points of a flag pair of `d'`, in one
+order or the other. -/
+theorem comp_apply_fstPoint_eq_comp_apply_sndPoint (e : Iso I n d d') {Y : Type*}
+    {g : (Σ i, X' i) → Y} (hg : ∀ f, g (fstPoint d' f) = g (sndPoint d' f)) (f : Flag) :
+    (g ∘ e) (fstPoint d f) = (g ∘ e) (sndPoint d f) := by
+  have h : flagRel d' (e (fstPoint d f)) (e (sndPoint d f)) :=
+    (e.flagRel_apply_iff _ _).2 ((flagRel_def d _ _).2 ⟨f, .inl ⟨rfl, rfl⟩⟩)
+  obtain ⟨f', ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩ := (flagRel_def d' _ _).1 h
+  · rw [Function.comp_apply, Function.comp_apply, h₁, h₂, hg]
+  · rw [Function.comp_apply, Function.comp_apply, h₁, h₂, hg]
 
 end Iso
 
