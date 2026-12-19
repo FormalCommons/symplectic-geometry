@@ -35,10 +35,8 @@ the recursion of the shuffle chain into cones of the shuffle maps of one dimensi
 
 The definition of the triple shuffle chain and its naturality in the coefficient object follow
 Tau Ceti's `SSet.shuffleChain` and `SSet.shuffleChain_chainComplexFunctor_map_app_f`; the lemma
-on cones adapts Tau Ceti's `SSet.stdSimplex.map_cone`, and its chain-level form and the
-naturality of `SSet.stdSimplex.tripleProdConeChain` in the coefficient object adapt
-`SSet.stdSimplex.chainComplexMap_f_prodConeChain` and
-`SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.  Tau Ceti's module does not
+on cones adapts Tau Ceti's `SSet.stdSimplex.map_cone`, and its chain-level form adapts
+`SSet.stdSimplex.chainComplexMap_f_prodConeChain`.  Tau Ceti's module does not
 expose the definition of the cone `SSet.stdSimplex.prodCone`, whose vertex `0` the key step
 reads; this file imports it with `import all` for that reason.
 
@@ -56,8 +54,10 @@ reads; this file imports it with `import all` for that reason.
 
 ## References
 
-* S. Eilenberg and S. Mac Lane, *On the groups `H(Π, n)`, I*, Ann. of Math. 58 (1953).
-* S. Eilenberg and J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953).
+* [S. Eilenberg and S. Mac Lane, *On the groups `H(Π, n)`, I*][EilenbergMacLane1953Groups],
+  Ann. of Math. 58 (1953).
+* [S. Eilenberg and J. A. Zilber, *On products of complexes*][EilenbergZilber1953],
+  Amer. J. Math. 75 (1953).
 -/
 
 public section
@@ -113,20 +113,6 @@ lemma prodConeChain_chainComplexMap_yonedaEquiv_symm_whiskerRight {p q a c : ℕ
   ext x
   rw [ιChainComplex_prodConeChain_assoc, ι_chainComplexMap_f, ι_chainComplexMap_f_assoc,
     ιChainComplex_tripleProdConeChain, yonedaEquiv_symm_whiskerRight_app_prodCone y h₁ h₂]
-
-variable {T} in
-/-- The cone on the simplicial chains of `(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` is natural in the coefficient
-object. -/
-@[reassoc]
-lemma tripleProdConeChain_chainComplexFunctor_map_app_f (a b c : ℕ) {T' : C} (u : T ⟶ T')
-    (m : ℕ) :
-    tripleProdConeChain a b c T m ≫
-        (((chainComplexFunctor C).map u).app (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c])).f (m + 1) =
-      (((chainComplexFunctor C).map u).app (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c])).f m ≫
-        tripleProdConeChain a b c T' m := by
-  ext x
-  rw [ιChainComplex_tripleProdConeChain_assoc, SSet.ιChainComplex_chainComplexFunctor_map_app_f,
-    SSet.ιChainComplex_chainComplexFunctor_map_app_f_assoc, ιChainComplex_tripleProdConeChain]
 
 end Chain
 
@@ -410,15 +396,6 @@ private lemma shuffleTop_ιChainComplex {K : SSet.{w}} {R T : C} {m : ℕ} (x : 
         (chainComplexMap (yonedaEquiv.symm x ▷ (Δ[r] : SSet.{w})) (R ⊗ T)).f n := by
   rw [shuffleTop, ιChainComplex_tensorHom_ιChainComplex_shuffle_f, Equiv.symm_apply_apply,
     tensorHom_id]
-
-omit [MonoidalPreadditive C]
-  [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorLeft X)] in
-/-- Maps out of `Cₘ(K; R) ⊗ T` are determined on the summands of the `m`-simplices of `K`. -/
-lemma chainComplexX_whiskerRight_hom_ext {K : SSet.{w}} {R T B : C} {m : ℕ}
-    {f g : (K.chainComplex R).X m ⊗ T ⟶ B}
-    (H : ∀ x : K _⦋m⦌, (K.ιChainComplex x ▷ T) ≫ f = (K.ιChainComplex x ▷ T) ≫ g) : f = g :=
-  Cofan.IsColimit.hom_ext (isColimitCofanMkObjOfIsColimit (tensorRight T) _ _
-    (K.isColimitChainComplexXCofan R m)) _ _ fun x ↦ by simpa using H x
 
 /-- The shuffle map of `K` and `Δ[r]` on a chain `c` and the top simplex of `Δ[r]` is determined by
 its value on the chain `𝟙`. -/
