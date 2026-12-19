@@ -376,7 +376,10 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   `∅`, of `{y | 0 ≤ y 0}` or of the whole space: the plan's condition on
   `N`. Examples: `isTameBoundarySubset_empty` and
   `isTameBoundarySubset_boundary`.
-- `SymplecticGeometry.relativeConeKPresheaf X N : KPresheaf (CochainComplex (ModuleCat R) ℤ) (TopCat.of (OnePoint X))`:
+- `SymplecticGeometry.relativeConeKPresheaf R X N (n + 1) : KPresheaf (CochainComplex A ℤ) (TopCat.of (OnePoint X))`,
+  defined for coefficients `R` in an abelian category `A` with coproducts,
+  as Tau Ceti's `localChainKPresheaf`, and for any degree `p : ℤ` in
+  place of `n + 1` and any space `M`:
   on `K`, Mathlib's `mappingCone` of the map
   `C_(n + 1 - •)(N, N ∖ K) ⟶ C_(n + 1 - •)(M, M ∖ K)` induced by the
   inclusion, whose term in degree `k` is
@@ -421,7 +424,7 @@ Pardon's Lemma A.6.4.
 
 - `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology
   (hN : IsTameBoundarySubset N) (k : ℕ)`: the cohomology in degree `k` of
-  the global sections of `relativeConeKPresheaf X N` (the mapping cone of
+  the global sections of `relativeConeKPresheaf R X N (n + 1)` (the mapping cone of
   the plan, on `X`) is isomorphic to
   `(compactCoverCechCohomology (OnePoint X) _ k).obj` of the K-presheaf
   of `f_! i^* j_! j^* 𝔬_M`: the plan's `Ȟ^k_c(X; i^* j_! j^* 𝔬_M)`, which
