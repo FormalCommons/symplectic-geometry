@@ -11,6 +11,7 @@ import TauCeti.Geometry.Manifold.Flow.RestPoint
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.IntegralCurve.Interval
 import TauCeti.Geometry.Manifold.IntegralCurve.Reparam
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Completeness of rescaled and perturbed vector fields
@@ -361,17 +362,15 @@ theorem eventually_forall_mem_of_eq_zero [CompleteSpace E]
     (hvd : ContMDiff I I.tangent 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {p : M}
     (hp : v p = 0) {U : Set M} (hU : U ∈ 𝓝 p) {S : Set ℝ} (hS : IsCompact S) :
     ∀ᶠ y in 𝓝 p, ∀ γ : ℝ → M, IsMIntegralCurve γ v → γ 0 = y → ∀ t ∈ S, γ t ∈ U := by
-  have hO := isOpen_setOf_mem_flowDomain_and_flowOf_mem hvd (U := interior U) isOpen_interior
-  have hP : ∀ᶠ y in 𝓝 p, ∀ t ∈ S, flowOf v t y ∈ interior U :=
-    hS.eventually_forall_of_forall_eventually (P := fun y t ↦ flowOf v t y ∈ interior U)
-      fun t _ ↦ eventually_of_mem ((hO.preimage continuous_swap).mem_nhds
-        ⟨mem_flowDomain_of_eq_zero hp t, by
-          rw [Prod.fst_swap, Prod.snd_swap, flowOf_eq_self_of_eq_zero hvd hp]
-          exact mem_interior_iff_mem_nhds.2 hU⟩)
-        fun q hq ↦ hq.2
-  filter_upwards [hP] with y hy γ hγ hγ0 t ht
+  have hO := (isOpen_setOf_mem_flowDomain_and_flowOf_mem hvd (U := interior U)
+    isOpen_interior).preimage continuous_swap
+  -- By the tube lemma, for `y` near `p` the flow lines through `y` stay in `interior U` on `S`.
+  filter_upwards [(hS.isOpen_setOfPred_forall_prodMk_mem hO).mem_nhds
+    fun t _ ↦ ⟨mem_flowDomain_of_eq_zero hp t, by
+      rw [Prod.fst_swap, Prod.snd_swap, flowOf_eq_self_of_eq_zero hvd hp]
+      exact mem_interior_iff_mem_nhds.2 hU⟩] with y hy γ hγ hγ0 t ht
   rw [← flowOf_eq_of_isMIntegralCurve hvd hγ t, hγ0]
-  exact interior_subset (hy t ht)
+  exact interior_subset (hy t ht).2
 
 end TauCeti
 

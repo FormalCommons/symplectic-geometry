@@ -1,0 +1,118 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
+public import TauCeti.Geometry.Manifold.Instances.OnePoint.FundamentalClass
+
+/-!
+# The spherical class of a map from the Riemann sphere
+
+A continuous map `v : OnePoint ℂ → X` has a class `SymplecticGeometry.sphericalClass v` in the
+group `TauCeti.sphericalClasses X 1 ⊆ H₂(X; ℤ)` of spherical classes: the Hurewicz class of the
+sphere `v_*[riemannSphereSquare] ∈ π₂(X, v ∞)`, where `TauCeti.riemannSphereSquare` is Tau Ceti's
+standard sphere `I² / ∂I² → OnePoint ℂ`.
+
+**Orientation.** The class is taken for the complex orientation of the Riemann sphere: by Tau
+Ceti's `TauCeti.uliftIntIso_mapFundamentalClass_eq` it is the class `v_*[S²]` of the fundamental
+class of `complexHomologicalOrientation (OnePoint ℂ)`
+(`SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`). This is the orientation with
+which Tau Ceti forms the classes of maps from compact Riemann surfaces (such as
+`TauCeti.normalizationClass`), and for which a sphere that is holomorphic for a tame almost
+complex structure has nonnegative symplectic area. So the class carries no sign of its own; a
+sign enters only where a sphere is glued to another surface:
+
+* In `SymplecticGeometry.Floer.DiscClass` a pair `(D, h)` stands for the disc class `D - h`, and a
+  spherical class `h'` acts by `(D, h) ↦ (D, h + h')`
+  (`SymplecticGeometry.InducedAddTorsor.vadd_mk`). So the disc obtained by gluing the sphere `v`
+  to a disc of class `q` has class `-sphericalClass v +ᵥ q`.
+* Tau Ceti's `TauCeti.Floer.insertSphere a` glues the loop of loops `-a` along a cylinder or pair
+  of pants `P`: the Floer surface is `P` with the opposite orientation, so the sphere enters that
+  surface with the class of `a`. This agrees with the sign of `sphericalClass`.
+
+## Main definitions
+
+* `SymplecticGeometry.sphericalClass v`: the spherical class of `v : C(OnePoint ℂ, X)`.
+
+## Main results
+
+* `SymplecticGeometry.sphericalClass_def`: it is the image of `v_*[riemannSphereSquare]` under the
+  Hurewicz homomorphism `SymplecticGeometry.hurewiczSphericalHom (v ∞) 1`.
+* `SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`: in `H₂(X; ℤ)` it is the class
+  `v_*[S²]` for the complex orientation.
+* `SymplecticGeometry.sphericalClass_const`: a constant map has class `0`.
+* `SymplecticGeometry.sphericalClass_comp`: naturality under continuous maps `X → Y`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3 (fundamental classes) and
+  Section 4.2 (the Hurewicz map).
+-/
+
+public section
+
+noncomputable section
+
+open AlgebraicTopology CategoryTheory HomotopyGroup OnePoint TauCeti
+open scoped Topology Topology.Homotopy
+
+namespace SymplecticGeometry
+
+variable {X Y : Type} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- The **spherical class** of a continuous map `v` from the Riemann sphere: the Hurewicz class in
+`TauCeti.sphericalClasses X 1` of the sphere `v_*[riemannSphereSquare] ∈ π₂(X, v ∞)`. It is the
+class `v_*[S²]` for the complex orientation of `OnePoint ℂ`
+(`SymplecticGeometry.coe_sphericalClass_eq_mapFundamentalClass`). -/
+def sphericalClass (v : C(OnePoint ℂ, X)) : sphericalClasses X 1 :=
+  hurewiczSphericalHom (v ∞) 1
+    (Additive.ofMul (map v rfl (⟦riemannSphereSquare⟧ : π_ 2 (OnePoint ℂ) ∞)))
+
+/-- The spherical class of `v` is the image of `v_*[riemannSphereSquare]` under the Hurewicz
+homomorphism into the spherical classes at `v ∞`. -/
+theorem sphericalClass_def (v : C(OnePoint ℂ, X)) :
+    sphericalClass v = hurewiczSphericalHom (v ∞) 1
+      (Additive.ofMul (map v rfl (⟦riemannSphereSquare⟧ : π_ 2 (OnePoint ℂ) ∞))) :=
+  (rfl)
+
+/-- In `H₂(X; ℤ)`, the spherical class of `v` is the integral Hurewicz class of
+`v_*[riemannSphereSquare]`. -/
+@[simp]
+theorem coe_sphericalClass (v : C(OnePoint ℂ, X)) :
+    (sphericalClass v : _) = hurewiczIntHom X (v ∞) 1
+      (Additive.ofMul (map v rfl (⟦riemannSphereSquare⟧ : π_ 2 (OnePoint ℂ) ∞))) := by
+  rw [sphericalClass_def, coe_hurewiczSphericalHom]
+
+/-- **The spherical class of `v` is `v_*[S²]`**: in `H₂(X; ℤ)`, the spherical class of `v` is the
+image under `v` of the fundamental class of the complex orientation of the Riemann sphere, read
+with coefficients `ℤ`. -/
+theorem coe_sphericalClass_eq_mapFundamentalClass (v : C(OnePoint ℂ, X)) :
+    (sphericalClass v : _) =
+      (((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).map uliftIntIso.hom).app (TopCat.of X)).hom
+        ((complexHomologicalOrientation (OnePoint ℂ)).mapFundamentalClass
+          Complex.finrank_real_complex v) := by
+  rw [coe_sphericalClass, uliftIntIso_mapFundamentalClass_eq]
+
+/-- A constant map from the Riemann sphere has spherical class `0`. -/
+@[simp]
+theorem sphericalClass_const (x : X) : sphericalClass (ContinuousMap.const (OnePoint ℂ) x) = 0 := by
+  ext1
+  rw [coe_sphericalClass, AddSubgroup.coe_zero]
+  exact (congrArg (fun a ↦ hurewiczIntHom X x 1 (Additive.ofMul a))
+    (map_continuousMap_const_apply_eq_one x rfl _)).trans (map_zero _)
+
+/-- **Naturality of the spherical class**: the spherical class of `f ∘ v` is the image of that of
+`v` under the map `f_*` of spherical classes. -/
+theorem sphericalClass_comp (f : C(X, Y)) (v : C(OnePoint ℂ, X)) :
+    sphericalClass (f.comp v) = sphericalClassesMap f 1 (sphericalClass v) := by
+  ext1
+  rw [coe_sphericalClass, coe_sphericalClassesMap, coe_sphericalClass]
+  exact (congrArg (fun a ↦ hurewiczIntHom Y (f (v ∞)) 1 (Additive.ofMul a))
+    (map_comp_apply f rfl v rfl _)).symm.trans (hurewiczIntHom_map f rfl _)
+
+end SymplecticGeometry
+
+end
