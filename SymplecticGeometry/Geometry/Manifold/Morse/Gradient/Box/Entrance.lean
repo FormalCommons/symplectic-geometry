@@ -171,18 +171,12 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   have h0t : (0 : E) ∈ q.target := hqa ▸ q.map_source haq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
   -- The two norms against the norm of `E`.
-  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_forall_mem_norm_le_mul_norm_apply
-    (V := LinearMap.range (P : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
-      subst hv
-      simpa using hL₁ v (by simpa using h0)
-  obtain ⟨C₂, hC₂, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_forall_mem_norm_le_mul_norm_apply
-    (V := LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
-      subst hv
-      simpa using hL₂ v (by simpa using h0)
-  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by
-    simpa using hC₁L _ (LinearMap.mem_range_self _ z)
-  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by
-    simpa using hC₂L _ (LinearMap.mem_range_self _ z)
+  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_norm_apply_le_mul_norm_apply_apply
+    (P : E →ₗ[ℝ] E) (by simpa using hL₁)
+  obtain ⟨C₂, hC₂, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
+    ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
+  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by simpa using hC₁L z
+  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by simpa using hC₂L z
   -- Near `a`, the stable component decreases along orbits that end in the cone.
   obtain ⟨R, hR, hdec⟩ := exists_pos_forall_norm_lt_of_negGradientFlow g hf hcrit hA hP hAP hq haq
     hqa hqd L₁ L₂ hL₂ hc hL₁A hL₂A
