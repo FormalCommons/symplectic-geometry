@@ -20,7 +20,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.QuadraticChain
 import SymplecticGeometry.LinearAlgebra.QuadraticForm.DefiniteSplitting
 import SymplecticGeometry.Topology.OpenPartialHomeomorph.EventuallyEq
 import TauCeti.Analysis.Calculus.FDeriv.QuadraticMap
-import TauCeti.LinearAlgebra.QuadraticForm.Signature
 
 /-!
 # Making a function a prescribed quadratic form near a nondegenerate critical point
@@ -48,12 +47,13 @@ Morse index `sigNeg Q`
 ## Implementation notes
 
 Let `P₀ z = B z z / 2`, where `B` is the second derivative of `f ∘ e.symm` at `e p`; it is
-nondegenerate with negative index the Morse index. Join `P₀` to `Q` by the chain of
-`SymplecticGeometry.exists_gradientLike_chain_of_sigNeg_eq`. A first change makes `f` equal to
-`y ↦ f p + P₀ (e y - e p)` near `p`, with the linear field of a splitting adapted to `P₀`
-(`SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair`); each link of
-the chain then moves the function from one quadratic model to the next, with the linear field of
-the link. Each step is the change of
+nondegenerate with negative index the Morse index
+(`TauCeti.IsNondegenerateCriticalPoint.exists_quadraticForm_fderiv_eq`). Join `P₀` to `Q` by the
+chain of `SymplecticGeometry.exists_gradientLike_chain_of_sigNeg_eq`. A first change makes
+`f` equal to `y ↦ f p + P₀ (e y - e p)` near `p`, with the linear field of a splitting adapted
+to `P₀` (`SymplecticGeometry.exists_pos_mul_le_fderiv_apply_projection_sub_projection_pair`);
+each link of the chain then moves the function from one quadratic model to the next, with the
+linear field of the link. Each step is the change of
 `TauCeti.IsManifoldNondegenerateCriticalPoint.exists_isCompact_eventuallyEq_of_mul_le_apply`
 (`Morse/LinearFieldChange.lean`), made inside the interior of the compact set of the steps
 before, so that all changes stay in the first one.
@@ -192,24 +192,10 @@ theorem exists_isCompact_eventuallyEq_quadraticForm {f : M → ℝ}
   have he₂ := IsManifold.maximalAtlas_subset_of_le (m := 2) (by simp) he
   have hpc := (isManifoldNondegenerateCriticalPoint_modelWithCornersSelf_iff_of_mem_maximalAtlas
     he₂ hpe).1 hp
-  -- The quadratic part `P₀` of `f` in `e`, whose derivative is the second derivative `B` of `f`.
-  set P₀ : QuadraticForm ℝ E := (2⁻¹ : ℝ) • hessianQuadraticForm (f ∘ e.symm) (e p)
-  have hB (z : E) : fderiv ℝ (fderiv ℝ (f ∘ e.symm)) (e p) z = fderiv ℝ P₀ z := by
-    ext w
-    have hsymm := hpc.contDiffAt.isSymmSndFDerivAt (by simp) w z
-    rw [P₀.fderiv_apply, QuadraticMap.polar]
-    simp [P₀, hessianQuadraticForm_apply, hsymm]
-    ring
-  have hP₀ : (QuadraticMap.associated P₀).Nondegenerate := by
-    refine QuadraticMap.nondegenerate_associated_iff.2
-      (QuadraticMap.nondegenerate_iff_radical_eq_bot.2 ?_)
-    rw [QuadraticMap.radical_eq_ker_polarBilin, LinearMap.ker_eq_bot']
-    refine fun v hv ↦ hpc.separatingLeft v fun w ↦ ?_
-    simpa [← P₀.fderiv_apply, ← hB] using LinearMap.congr_fun hv w
-  have hsig : sigNeg P₀ = sigNeg Q := by
-    rw [hQp, QuadraticForm.sigNeg_smul_of_pos _ (by norm_num), ← morseIndex_def,
-      manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas he₂ hpe
-        hp.contMDiffAt (TauCeti.mem_criticalPoints.1 hp.mem_criticalPoints)]
+  -- The quadratic part `P₀` of `f` in `e`, whose derivative is the second derivative of `f`.
+  obtain ⟨P₀, hP₀, hsig, hB⟩ := hpc.exists_quadraticForm_fderiv_eq
+  rw [← manifoldMorseIndex_modelWithCornersSelf_eq_morseIndex_of_mem_maximalAtlas he₂ hpe
+    hp.contMDiffAt (TauCeti.mem_criticalPoints.1 hp.mem_criticalPoints), ← hQp] at hsig
   obtain ⟨m, P, hP0, hPm, hPnd, hPA⟩ := exists_gradientLike_chain_of_sigNeg_eq hP₀ hQ hsig
   -- A linear field gradient-like for `P₀`, for the first step.
   obtain ⟨U₀, W₀, h₀, hU₀, hW₀, -⟩ := QuadraticForm.exists_isCompl_posDef_negDef hP₀

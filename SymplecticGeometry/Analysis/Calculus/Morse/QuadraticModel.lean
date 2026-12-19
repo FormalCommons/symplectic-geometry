@@ -26,6 +26,9 @@ negative index `sigNeg Q`.
 * `QuadraticMap.isNondegenerateCriticalPoint_const_add_comp_sub`: the nondegenerate critical
   point.
 * `QuadraticMap.morseIndex_const_add_comp_sub`: its Morse index.
+* `TauCeti.IsNondegenerateCriticalPoint.exists_quadraticForm_fderiv_eq`: conversely, at a
+  nondegenerate critical point `x` of `f`, a nondegenerate quadratic form whose derivative is the
+  second derivative of `f` at `x`, with the Morse index of `f` at `x` as negative index.
 -/
 
 public section
@@ -72,5 +75,32 @@ theorem morseIndex_const_add_comp_sub (Q : QuadraticForm ℝ E) (a : ℝ) (z₀ 
   rw [morseIndex_def, h, QuadraticForm.sigNeg_smul_of_pos _ two_pos]
 
 end QuadraticMap
+
+namespace TauCeti.IsNondegenerateCriticalPoint
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **The quadratic part at a nondegenerate critical point.** At a nondegenerate critical point
+`x` of `f`, there is a quadratic form `P` whose derivative at every `z` is `D²f(x) z`, with
+nondegenerate associated bilinear form and with negative index the Morse index of `f` at `x`. Such
+a `P` is `z ↦ D²f(x)(z, z) / 2`. -/
+theorem exists_quadraticForm_fderiv_eq {f : E → ℝ} {x : E} (h : IsNondegenerateCriticalPoint f x) :
+    ∃ P : QuadraticForm ℝ E, (QuadraticMap.associated P).Nondegenerate ∧
+      sigNeg P = morseIndex f x ∧ ∀ z, fderiv ℝ (fderiv ℝ f) x z = fderiv ℝ P z := by
+  set P : QuadraticForm ℝ E := (2⁻¹ : ℝ) • hessianQuadraticForm f x
+  have hP (z : E) : fderiv ℝ (fderiv ℝ f) x z = fderiv ℝ P z := by
+    ext w
+    have hsymm := h.contDiffAt.isSymmSndFDerivAt (by simp) w z
+    rw [P.fderiv_apply, QuadraticMap.polar]
+    simp [P, hessianQuadraticForm_apply, hsymm]
+    ring
+  refine ⟨P, QuadraticMap.nondegenerate_associated_iff.2
+    (QuadraticMap.nondegenerate_iff_radical_eq_bot.2 ?_), ?_, hP⟩
+  · rw [QuadraticMap.radical_eq_ker_polarBilin, LinearMap.ker_eq_bot']
+    refine fun v hv ↦ h.separatingLeft v fun w ↦ ?_
+    simpa [← P.fderiv_apply, ← hP] using LinearMap.congr_fun hv w
+  · rw [QuadraticForm.sigNeg_smul_of_pos _ (by norm_num), morseIndex_def]
+
+end TauCeti.IsNondegenerateCriticalPoint
 
 end
