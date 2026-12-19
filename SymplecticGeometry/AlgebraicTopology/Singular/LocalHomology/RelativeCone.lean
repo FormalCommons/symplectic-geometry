@@ -8,7 +8,10 @@ module
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.Geometry.Manifold.Boundary.Charts
-import SymplecticGeometry.Topology.OpenPartialHomeomorph.IsImage
+import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+import SymplecticGeometry.Topology.Constructions.ULift
+import TauCeti.Geometry.Manifold.Corners.RangeChart
+import TauCeti.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -71,8 +74,9 @@ a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
   `ULift (EuclideanSpace ℝ (Fin n))`, and is interior to `N` in `∂M` when its image is off the
   hyperplane `f = 0`, or it is interior to `N` in `∂M` and has an open partial homeomorphism to
   `ULift (EuclideanSpace ℝ (Fin n))`. These are charts of the form that Tau Ceti's local homology
-  lemmas take, restricted from the charts of `∂M` that the definition provides
-  (`OpenPartialHomeomorph.IsImage.exists_openPartialHomeomorph_subtype`).
+  lemmas take: Tau Ceti's `OpenPartialHomeomorph.rangeChart` restricts the charts of `∂M` that
+  the definition provides, with the model `ContinuousLinearMap.halfSpaceModelWithCorners` or the
+  whole space.
 * `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`: for `X` closed in `M`, Hausdorff
   and weakly locally compact, with filtered colimits of coefficients that exist and are exact, the
   relative cone K-presheaf is a homotopy K-sheaf.
@@ -163,25 +167,38 @@ theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySu
       ((∃ φ : OpenPartialHomeomorph N (ULift.{w} (EuclideanSpace ℝ (Fin n))), x ∈ φ.source) ∧
         inclusion hN.subset_boundary x ∈ interior ((↑) ⁻¹' N)) := by
   set ι := inclusion hN.subset_boundary
-  have hι : IsEmbedding ι := IsEmbedding.inclusion _
-  have hr : range ι = (↑) ⁻¹' N := range_inclusion _
   obtain ⟨e, hxe, he⟩ := hN.exists_isImage (ι x)
   -- The chart `e`, read in the model `ULift (EuclideanSpace ℝ (Fin n))`.
   set e' := e.transHomeomorph (Homeomorph.ulift.{w}).symm
-  -- `rfl`: Mathlib states no lemma for the values of `Homeomorph.ulift` and
-  -- `ContinuousLinearEquiv.ulift`, which are `ULift.up` and `ULift.down` by definition.
-  have he' (y) : e' y = ULift.up (e y) := rfl
-  have hxe' : ι x ∈ e'.source := by rwa [OpenPartialHomeomorph.transHomeomorph_source]
+  have he' (y) : e' y = ULift.up (e y) := by simp [e']
+  -- `N`, as a space of its own, is the subset `(↑) ⁻¹' N` of `∂M`.
+  let ψ := IsEmbedding.subtypeVal.homeomorphOfSubsetRange
+    (f := (Subtype.val : (𝓡∂ (n + 1)).boundary M → M)) (s := N)
+    (by simpa using hN.subset_boundary)
+  have hψ (y : N) : ψ.symm y = ⟨ι y, y.property⟩ :=
+    ψ.symm_apply_eq.2 (Subtype.ext (by simp [ψ, ι]))
+  have hne : Nonempty ((↑) ⁻¹' N : Set ((𝓡∂ (n + 1)).boundary M)) := ⟨ψ.symm x⟩
+  -- A model with corners whose range `e'` cuts `N` out of `∂M` gives a chart of `N` at `x`.
+  have hchart {H : Type w} [TopologicalSpace H]
+      (J : ModelWithCorners ℝ (ULift.{w} (EuclideanSpace ℝ (Fin n))) H)
+      (hJ : ∀ y ∈ e'.source, y ∈ (↑) ⁻¹' N ↔ e' y ∈ range J) :
+      ∃ φ : OpenPartialHomeomorph N H, x ∈ φ.source ∧ ∀ y ∈ φ.source, J (φ y) = e' (ι y) := by
+    refine ⟨ψ.symm.toOpenPartialHomeomorph.trans (e'.rangeChart J hJ hne), ?_, fun y hy ↦ ?_⟩
+    · simpa [hψ, e'] using hxe
+    · simp only [OpenPartialHomeomorph.trans_source, Homeomorph.toOpenPartialHomeomorph_source,
+        Homeomorph.toOpenPartialHomeomorph_apply, univ_inter, mem_preimage,
+        OpenPartialHomeomorph.rangeChart_source, hψ] at hy
+      rw [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+        Homeomorph.toOpenPartialHomeomorph_apply, hψ,
+        OpenPartialHomeomorph.rangeChart_apply hJ hne hy]
   -- If `e` carries `N` to everything, then `x` is interior and has a chart to `E`.
   have huniv (he : e.IsImage ((↑) ⁻¹' N) univ) : ((∃ φ : OpenPartialHomeomorph N
       (ULift.{w} (EuclideanSpace ℝ (Fin n))), x ∈ φ.source) ∧ ι x ∈ interior ((↑) ⁻¹' N)) := by
     refine ⟨?_, mem_interior.2 ⟨e.source, fun y hy ↦ (he hy).1 (mem_univ _), e.open_source, hxe⟩⟩
-    have hi : e'.IsImage (range ι) univ := fun y hy ↦ by
-      rw [hr]
-      exact he hy
-    obtain ⟨φ, hφ, -⟩ := hi.exists_openPartialHomeomorph_subtype hι hxe'
-    exact ⟨φ.transHomeomorph (Homeomorph.Set.univ _), by
-      rw [OpenPartialHomeomorph.transHomeomorph_source, hφ]; exact hxe'⟩
+    obtain ⟨φ, hxφ, -⟩ := hchart 𝓘(ℝ, ULift.{w} (EuclideanSpace ℝ (Fin n))) fun y hy ↦ by
+      rw [OpenPartialHomeomorph.transHomeomorph_source] at hy
+      simpa using (he hy).symm
+    exact ⟨φ, hxφ⟩
   rcases he with he | he | he
   · exact absurd ((he hxe).2 x.property) (notMem_empty _)
   swap
@@ -195,20 +212,22 @@ theorem IsTameBoundarySubset.exists_openPartialHomeomorph (hN : IsTameBoundarySu
   let f : ULift.{w} (EuclideanSpace ℝ (Fin n)) →L[ℝ] ℝ :=
     (EuclideanSpace.proj (⟨0, hn⟩ : Fin n)).comp
       (ContinuousLinearEquiv.ulift (R₁ := ℝ) (M₁ := EuclideanSpace ℝ (Fin n))).toContinuousLinearMap
-  have hf (y) : f y = y.down ⟨0, hn⟩ := rfl
-  have hi : e'.IsImage (range ι) {y | 0 ≤ f y} := fun y hy ↦ by
-    rw [hr, ← he hy]
+  have hf (y) : f y = y.down ⟨0, hn⟩ := by simp [f]
+  have hf0 : f ≠ 0 := fun h ↦ by
+    simpa [hf] using congr($h (ULift.up (EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1)))
+  obtain ⟨φ, hxφ, hφe⟩ := hchart (f.halfSpaceModelWithCorners hf0) fun y hy ↦ by
+    rw [OpenPartialHomeomorph.transHomeomorph_source] at hy
+    rw [ContinuousLinearMap.range_halfSpaceModelWithCorners, ← he hy]
     simp [hf, he', hn]
-  obtain ⟨φ, hφ, hφe⟩ := hi.exists_openPartialHomeomorph_subtype hι hxe'
-  have hxφ : x ∈ φ.source := hφ ▸ hxe'
-  refine ⟨f, φ, fun h ↦ ?_, hxφ, fun hfx ↦ ?_⟩
-  · simpa [hf] using congr($h (ULift.up (EuclideanSpace.single (⟨0, hn⟩ : Fin n) 1)))
-  · rw [hφe x hxφ, hf, he'] at hfx
-    refine mem_interior.2 ⟨e.source ∩ e ⁻¹' {y | 0 < y ⟨0, hn⟩}, fun y hy ↦ ?_,
-      e.isOpen_inter_preimage (isOpen_lt continuous_const (EuclideanSpace.proj _).continuous),
-      hxe, (lt_of_le_of_ne (?_) (Ne.symm hfx))⟩
-    · exact (he hy.1).1 fun _ ↦ hy.2.le
-    · exact (he hxe).2 (hr ▸ mem_range_self x) hn
+  refine ⟨f, φ, hf0, hxφ, fun hfx ↦ ?_⟩
+  have hφx := hφe x hxφ
+  rw [ContinuousLinearMap.coe_halfSpaceModelWithCorners] at hφx
+  rw [hφx, hf, he'] at hfx
+  refine mem_interior.2 ⟨e.source ∩ e ⁻¹' {y | 0 < y ⟨0, hn⟩}, fun y hy ↦ ?_,
+    e.isOpen_inter_preimage (isOpen_lt continuous_const (EuclideanSpace.proj _).continuous),
+    hxe, (lt_of_le_of_ne (?_) (Ne.symm hfx))⟩
+  · exact (he hy.1).1 fun _ ↦ hy.2.le
+  · exact (he hxe).2 x.property hn
 
 end LocalModel
 
