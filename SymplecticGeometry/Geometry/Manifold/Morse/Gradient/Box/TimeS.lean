@@ -230,6 +230,95 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
     exact hAL x hx y hy
   rwa [hLt]
 
+/-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
+continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
+a `C²` function `f`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, `P` a
+projection commuting with `A` that gives an exponential dichotomy of `A` with rate `α > 0`, and
+`q` a chart of the maximal `C²` atlas with `c` in its source, `q c = 0`, and derivative at `c`,
+read in the extended chart at `c`, the identity. Let `Eₛ` and `Eᵤ` be the range and the kernel of
+`P`, as subspaces of the tangent space at `c` with the norm of the metric at `c`.
+
+Then for every slope bound `S > 0` there is `r₁ > 0` such that for every `r ≤ r₁` and every
+`Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`, agree on the box of radius `r` with
+the time-`s` map `q ∘ φ s ∘ q.symm` read through `(x, y) ↦ x + y` and keep both axes of the
+box, each such `Φ s` satisfies `SymplecticGeometry.BoxEstimates` with constants `k' ≤ 1 < m'`,
+`ε'` and `B'` with `m' + ε' (1 + S) ≤ ‖B'⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S`: this is the hypothesis
+`hΦs` of `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`. The map `Φ` of
+`SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm` satisfies these
+hypotheses on every small enough box. Here `B'` is the restriction of `exp (s • A)` to `Eᵤ`. -/
+theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c))
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
+      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
+      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ,
+        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+          ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
+            (q ∘ negGradientFlow g hf s ∘ q.symm)
+              ((p.1 : TangentSpace 𝓘(ℝ, E) c) + (p.2 : TangentSpace 𝓘(ℝ, E) c))) →
+        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0) →
+        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0) →
+        ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
+          m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+          BoxEstimates (Φ s) r k' ε' B' := by
+  intro Eₛ Eᵤ hEₛ hEᵤ S hS
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
+    (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
+  obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
+    hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
+  -- `Eᵤ` is nonzero, since its dimension is the Morse index.
+  have : Nontrivial Eᵤ := by
+    obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
+      ((IsManifoldNondegenerateCriticalPoint.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
+        g hc hA hP hAP hα hs hu).symm ▸ hind)
+    let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+    refine Submodule.nontrivial_iff_ne_bot.2 ((Submodule.ne_bot_iff _).2 ⟨ι v, ?_,
+      fun h ↦ hv (Subtype.ext (ι.injective (h.trans (map_zero ι).symm) : (v : E) = 0))⟩)
+    rw [← SetLike.mem_coe, hEᵤ]
+    exact v.property
+  refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu s hs₁ ↦ ?_⟩
+  obtain ⟨Sₜ, Tₜ, hSₜ, -, -, hTₜ, happ'⟩ := happ s ⟨by linarith [hs₁.1], hs₁.2⟩
+  -- `exp (s • A)` contracts `Eₛ`, and `exp (-(s • A))` contracts `Eᵤ`.
+  have hL : ‖(Sₜ : Eₛ →L[ℝ] Eₛ)‖ ≤ Real.exp (-(α * s)) :=
+    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun x ↦ by
+      obtain ⟨v, hv⟩ : (x : TangentSpace 𝓘(ℝ, E) c) ∈ range P := by
+        rw [← hEₛ]; exact x.property
+      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hSₜ, ← hv]
+      exact hc.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs hs₁.1.le v
+  have hT : ‖(Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)‖ ≤ Real.exp (-(α * s)) :=
+    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun y ↦ by
+      have hy : P (y : TangentSpace 𝓘(ℝ, E) c) = 0 := by
+        have := y.property
+        rwa [← SetLike.mem_coe, hEᵤ] at this
+      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hTₜ]
+      obtain ⟨w, hw⟩ : ∃ w : E, w = y.val := ⟨_, rfl⟩
+      have hw0 : P w = 0 := by rw [hw]; exact hy
+      have := hc.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₁.1.le w
+      dsimp only at this
+      rwa [hw0, sub_zero, hw] at this
+  have hB : Real.exp (α * s) ≤ ‖(Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
+    rw [NNReal.coe_inv, coe_nnNorm, le_inv_comm₀ (Real.exp_pos _)
+      (by rw [← coe_nnNorm]; exact_mod_cast Tₜ.nnNorm_symm_pos), ← Real.exp_neg]
+    exact hT
+  have hF := happ' r hr (Φ s) (hΦ s hs₁)
+  rw [abs_of_pos hs₁.1] at hF
+  obtain ⟨k', m', ε', h₁, h₂, h₃, h₄, h₅⟩ :=
+    hbox η₀ le_rfl s hs₁ r (Φ s) Sₜ Tₜ hL hB hF (hΦs s hs₁) (hΦu s hs₁)
+  exact ⟨k', m', ε', Tₜ, h₁, h₂, h₃, h₄, h₅⟩
+
 end SymplecticGeometry
 
 end
