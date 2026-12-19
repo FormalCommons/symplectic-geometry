@@ -32,8 +32,9 @@ More generally, for a continuous map `f : Y ⟶ X` and subsets `A` of `X` and `B
 `B ⊆ f ⁻¹' A`, `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback` pulls the cochains of
 `A` with values in `L` back to cochains of `B` with values in the pullback of `L` along `f`,
 along the restriction `TopCat.restrictOfSubsetPreimage f h` of `f`. It commutes with the
-coefficient maps of a morphism of local systems and with the restrictions between subsets on
-both sides, is the restriction between subsets for `f = 𝟙 X`,
+coefficient maps of a morphism of local systems, with the restrictions between subsets on
+both sides and with the identifications `eqToHom` of equal subsets
+(`restrictCochainComplexPullback_comp_eqToHom`), is the restriction between subsets for `f = 𝟙 X`,
 and is compatible with composition of maps, up to Tau Ceti's identifications
 `TauCeti.LocalCoefficientSystem.pullbackIdIso` and `TauCeti.LocalCoefficientSystem.pullbackCompIso`
 of pulled back systems. Its definition follows Tau Ceti's `subsetCochainComplexPullback`, and
@@ -257,6 +258,16 @@ lemma restrictCochainComplexPullback_comp_subsetCochainComplexPullback {A : Set 
   -- `rw [← TopCat.ofHom_inclusion_comp_restrictOfSubsetPreimage]` fails here, since the type of
   -- the value of a cochain depends on the simplex; that lemma holds by `rfl`, and so does this.
   rfl
+
+/-- Pullback of cochains along `f` commutes with the identifications `eqToHom` of the cochain
+complexes of equal subsets, on both sides. -/
+lemma restrictCochainComplexPullback_comp_eqToHom {A A' : Set X} {B B' : Set Y} (hA : A = A')
+    (hB : B = B') (h : B ⊆ f ⁻¹' A) (h' : B' ⊆ f ⁻¹' A') :
+    restrictCochainComplexPullback L f h ≫
+        eqToHom (congrArg ((pullback f.hom).obj L).restrictCochainComplex hB) =
+      eqToHom (congrArg L.restrictCochainComplex hA) ≫ restrictCochainComplexPullback L f h' := by
+  subst hA hB
+  simp
 
 /-- Pullback along the identity from `A` to `B ⊆ A` is restriction from `A` to `B`, followed by
 the identification of `L` with its pullback along the identity. -/

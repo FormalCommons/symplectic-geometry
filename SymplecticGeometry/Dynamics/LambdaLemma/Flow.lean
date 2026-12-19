@@ -34,6 +34,9 @@ of every point used kept in the box, and the same for the reversed flow.
   `SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`: an orbit segment over
   `[0, t]` in the box starts with a small unstable coordinate and ends with a small stable one,
   uniformly in the segment, as `t → ∞`.
+* `SymplecticGeometry.norm_fst_flow_sub_le_and_norm_snd_sub_le`: along two orbit segments in
+  the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates, the unstable
+  cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
 * `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`: the λ-lemma in continuous time,
   uniform in the disc. For every `τ > 0` there is `T` such that, for every entrance disc that is
   the graph of an `S`-Lipschitz map `g₀` over the ball of radius `ρ₀` with values in the ball of
@@ -306,6 +309,58 @@ theorem forall_mem_box_of_iterate_mem_box
     have hun : u = n + b := by rw [hjn] at hj; linarith
     rw [hun, hit n le_rfl]
     exact h n le_rfl
+
+/-- Along two orbit segments of a semiflow in the box whose time-`s` maps, `0 < s ≤ 1`, satisfy
+the box estimates with a common slope bound `S`, the unstable cone `‖Δx‖ ≤ S ‖Δy‖` is kept, and
+the norm of the unstable part of the difference does not decrease: if the starting points `p`,
+`q` differ by a vector of that cone and both segments over `[0, t]` stay in the box, then
+`Φ t p` and `Φ t q` also differ by a vector of that cone, and
+`‖p.2 - q.2‖ ≤ ‖(Φ t p).2 - (Φ t q).2‖`. -/
+theorem norm_fst_flow_sub_le_and_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {S : ℝ≥0}
+    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), 1 ≤ m' ∧
+      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+      BoxEstimates (Φ s) r k' ε' B')
+    {p q : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hpq : ‖p.1 - q.1‖ ≤ S * ‖p.2 - q.2‖) {t : ℝ} (ht : 0 ≤ t)
+    (hpt : ∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hqt : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ‖(Φ t p).1 - (Φ t q).1‖ ≤ S * ‖(Φ t p).2 - (Φ t q).2‖ ∧
+      ‖p.2 - q.2‖ ≤ ‖(Φ t p).2 - (Φ t q).2‖ := by
+  set P : ℝ → Prop := fun u ↦ ‖(Φ u p).1 - (Φ u q).1‖ ≤ S * ‖(Φ u p).2 - (Φ u q).2‖ ∧
+    ‖p.2 - q.2‖ ≤ ‖(Φ u p).2 - (Φ u q).2‖
+  -- One step of length `v ∈ (0, 1]`, from a time `u` with `u + v ≤ t`.
+  have hstep : ∀ u ≥ (0 : ℝ), ∀ v ∈ Ioc (0 : ℝ) 1, u + v ≤ t → P u → P (v + u) := by
+    intro u hu v hv huv ⟨hcone, hmono⟩
+    have hpu := hpt u ⟨hu, by linarith [hv.1]⟩
+    have hqu := hqt u ⟨hu, by linarith [hv.1]⟩
+    obtain ⟨_, m', _, _, hm', hmS', hS', hF⟩ := hΦs v hv
+    obtain ⟨hy, hx⟩ := hF.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS' hS' hpu hqu hcone
+    have hm1 : (1 : ℝ) ≤ m' := by exact_mod_cast hm'
+    simp only [P, hadd v hv.1.le u hu p hp hpu, hadd v hv.1.le u hu q hq hqu]
+    exact ⟨hx, hmono.trans ((le_mul_of_one_le_left (norm_nonneg _) hm1).trans hy)⟩
+  -- By induction, `P u` holds at every time `u ∈ [0, t]` with `u ≤ n`.
+  have hind : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n → P u := by
+    intro n
+    induction n with
+    | zero =>
+      rintro u ⟨hu0, -⟩ hu
+      obtain rfl : u = 0 := le_antisymm (by simpa using hu) hu0
+      simp only [P, hΦ₀ p hp, hΦ₀ q hq]
+      exact ⟨hpq, le_rfl⟩
+    | succ n ih =>
+      rintro u ⟨hu0, hut⟩ hu
+      rcases le_or_gt u n with hun | hnu
+      · exact ih u ⟨hu0, hut⟩ hun
+      · have hn : P n := ih n ⟨n.cast_nonneg, by linarith⟩ le_rfl
+        have := hstep n n.cast_nonneg (u - n) ⟨by linarith, by push_cast at hu; linarith⟩
+          (by linarith) hn
+        rwa [sub_add_cancel] at this
+  exact hind ⌈t⌉₊ t ⟨ht, le_rfl⟩ (Nat.le_ceil t)
 
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
