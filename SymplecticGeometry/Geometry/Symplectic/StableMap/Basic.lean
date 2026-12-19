@@ -140,8 +140,10 @@ theorem class_mem_effectiveClasses (x : StableMap Jfam g n β) :
 
 -- Exposed so that `x.toElements.obj` is `x.curve` by definition: the arrows of the map groupoid
 -- between `x.toElements` and `y.toElements` are then isomorphisms of `x.curve` and `y.curve`.
+-- Reducible so that `simp` identifies `x.toElements.obj` with `x.curve` when it closes a goal
+-- whose two sides' types differ only there, as in `homToElements_homMkOfAuxiliaryIso_hom`.
 /-- The underlying map out of a marked nodal curve, as an object of Tau Ceti's map groupoid. -/
-@[expose] def toElements (x : StableMap Jfam g n β) :
+@[expose, reducible] def toElements (x : StableMap Jfam g n β) :
     (AuxiliaryMarkedCurve.mapFunctor.{0, 0, 0, 0} 𝓘(ℂ) ∞ (Fin n) Empty M).Elements :=
   Functor.elementsMk _ x.curve x.u
 
