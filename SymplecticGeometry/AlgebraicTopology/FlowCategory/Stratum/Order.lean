@@ -44,6 +44,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   `Stratum.prod_mono_right`): the product of strata along a product map is monotone in both
   arguments and reflects the order; `Stratum.Iic_prod`: the strata below `Stratum.prod h s₁ s₂`
   are the products of strata below `s₁` and `s₂`.
+* `Stratum.face_le_face_iff` (with `Stratum.face_le_face`, `Stratum.face_mono`): the stratum
+  given by a face map is monotone and reflects the order.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
   moves down by one if it is the factor `i` of `s` or a later one
@@ -479,6 +481,27 @@ theorem Iic_prod (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
     exact prod_le_prod h h₁ h₂
 
 end prod
+
+/-! ### The order on faces of strata -/
+
+section face
+
+variable {t' : Triple P} {k : ℕ} (h : t.IsFace k t') {s s' : Stratum t'}
+
+/-- The stratum given by a face map is monotone and reflects the order: its vertices and cut pairs
+are those of the stratum it starts from, carried into `t` injectively. -/
+@[simp]
+theorem face_le_face_iff : s.face h ≤ s'.face h ↔ s ≤ s' := by
+  simp only [le_iff, vertices_face, cuts_face, Set.image_subset_image_iff h.emb.injective,
+    Set.image_subset_image_iff h.map_emb_injective]
+
+/-- If `s ≤ s'`, the strata that they give along a face map are in the same order. -/
+theorem face_le_face (hs : s ≤ s') : s.face h ≤ s'.face h := (face_le_face_iff h).2 hs
+
+/-- The stratum given by a face map is monotone. -/
+theorem face_mono : Monotone (face h) := fun _ _ ↦ face_le_face h
+
+end face
 
 end Stratum
 

@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Power.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
-import TauCeti.Topology.VectorBundle.Orientation.Complex.Whitney
 import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.EulerClass
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 
@@ -22,15 +21,11 @@ signs, is the evaluation of the Euler class of this bundle on the fundamental cl
 computes that Euler class.
 
 Write `e = e(PowerBundle P 1)` for the Euler class (`TauCeti.complexEulerClass`) of the bundle of
-weight one, a class of degree two with values in `ULift ℤ`, and `e ⌣ e` for its cup square (the
-cup product of `TauCeti.complexEulerClass_prod`). By the Whitney formula
-`TauCeti.complexEulerClass_prod` and `e(PowerBundle P k) = k • e`
-(`SymplecticGeometry.PowerBundle.complexEulerClass_eq_zsmul`), the cup product being bilinear,
-
-  `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e ⌣ e)`
-
-over every base (`SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`).
-Evaluated on the fundamental class of a compact oriented four-manifold, this is
+weight one, a class of degree two with values in `ULift ℤ`, and `e ⌣ e` for its cup square. Over
+every base, `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e ⌣ e)`
+(`SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`, in
+`Topology/VectorBundle/Associated/Circle/EulerClass.lean`). Evaluated on the fundamental class
+of a compact oriented four-manifold, this is
 `⟨e(L^{⊗k} ⊗ ℂ²), [M]⟩ = k ^ 2 * m` with `m = ⟨e ⌣ e, [M]⟩`
 (`SymplecticGeometry.PowerBundle.evalFundamentalClass_complexEulerClass_prod_self`), for every
 homological orientation of `M`, in particular for the one of a symplectic form.
@@ -44,10 +39,9 @@ bundle, `e(V) = -a` for the integral lift `a` of `[σ]`, so `e(V) ⌣ e(V) = a �
 
 ## Main results
 
-* `SymplecticGeometry.PowerBundle.complexEulerClass_prod_self`:
-  `e(PowerBundle P k ×ᵇ PowerBundle P k) = k ^ 2 • (e(PowerBundle P 1) ⌣ e(PowerBundle P 1))`.
-* `SymplecticGeometry.PowerBundle.evalFundamentalClass_complexEulerClass_prod_self`: its
-  evaluation on the fundamental class of a compact oriented four-manifold is `k ^ 2 * m`.
+* `SymplecticGeometry.PowerBundle.evalFundamentalClass_complexEulerClass_prod_self`: the
+  evaluation of `e(PowerBundle P k ×ᵇ PowerBundle P k)` on the fundamental class of a compact
+  oriented four-manifold is `k ^ 2 * m`.
 * `SymplecticGeometry.PowerBundle.complexEulerClass_prod_self_of_metric`: the same with the Euler
   class of a smooth Hermitian line bundle `V` in place of `e(PowerBundle P 1)`.
 
@@ -55,8 +49,6 @@ bundle, `e(V) = -a` for the integral lift `a` of `[σ]`, so `e(V) ⌣ e(V) = a �
 
 * [S. K. Donaldson, *Lefschetz pencils on symplectic manifolds*][Donaldson1999]
 * [D. Auroux, *Asymptotically holomorphic families of symplectic submanifolds*][Auroux1997]
-* J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
-  Princeton University Press, 1974, §9 and §14 (the Whitney formula).
 -/
 
 public section
@@ -71,31 +63,6 @@ attribute [local instance] MonoidalPreadditive.monoidalLinearInt
 namespace SymplecticGeometry
 
 namespace PowerBundle
-
-section EulerClass
-
-variable {B : Type} [TopologicalSpace B]
-  (P : B → Type) [TopologicalSpace (TotalSpace Circle P)] [∀ b, TopologicalSpace (P b)]
-  [FiberBundle Circle P] [∀ b, MulAction Circleᵐᵒᵖ (P b)] [PrincipalBundle Circle P]
-
-/-- **The Euler class of the bundle of pairs.** The Euler class of the
-rank-two complex bundle `PowerBundle P k ×ᵇ PowerBundle P k` is `k ^ 2` times the cup square of
-the Euler class of `PowerBundle P 1`. -/
-theorem complexEulerClass_prod_self (k : ℤ) :
-    complexEulerClass (r := 1) (𝕃 k × 𝕃 k)
-        (PowerBundle P k ×ᵇ PowerBundle P k)
-        (by rw [finrank_prod, CharacterLine.finrank_eq_one]) =
-      k ^ 2 • (TopCat.of B).singularCup ℤ
-        (ModuleCat.uliftTensorSelfIso ℤ).inv (ModuleCat.uliftTensorSelfIso ℤ).hom 2 2 4 rfl
-        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
-          (CharacterLine.finrank_eq_one _))
-        (complexEulerClass (r := 0) (𝕃 1) (PowerBundle P 1)
-          (CharacterLine.finrank_eq_one _)) := by
-  rw [complexEulerClass_prod (CharacterLine.finrank_eq_one _) (CharacterLine.finrank_eq_one _),
-    complexEulerClass_eq_zsmul, map_zsmul, map_zsmul, ← LinearMap.evalAddMonoidHom_apply,
-    map_zsmul, LinearMap.evalAddMonoidHom_apply, smul_smul, ← sq]
-
-end EulerClass
 
 section EvalFundamentalClass
 

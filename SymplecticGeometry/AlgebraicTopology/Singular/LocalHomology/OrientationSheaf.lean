@@ -63,12 +63,19 @@ For Hausdorff spaces `M` and `N` charted on `E`, manifolds without boundary, and
 `f` of the sheaf of the orientation K-sheaf of `M` with the sheaf of the orientation K-sheaf of
 `N`. It combines the comparison of the pushforward of the sheaf of a K-sheaf along a proper map
 with the sheaf of the pushforward K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`)
-with `TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology
-K-presheaf along a homeomorphism is the local homology K-presheaf of the target, through the
-maps of local homology that the homeomorphism induces. Its lemma
+with `TauCeti.orientationKSheafPushforwardIso`, which reads
+`TauCeti.localHomologyKPresheafPushforwardIso` for the orientation K-sheaves: the pushforward of
+the local homology K-presheaf along a homeomorphism is the local homology K-presheaf of the
+target, through the maps of local homology that the homeomorphism induces. Its lemma
 `orientationSheafPushforwardIso_def` states the construction, and
 `orientationSheafPushforwardIso_hom_app` gives the map of germs along a compact set `K ⊆ N` that
-it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`.
+it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`. It is functorial in `f`:
+`orientationSheafPushforwardIso_hom_comp` writes the isomorphism for `g ∘ f` as the pushforward
+along `g` of the one for `f` followed by the one for `g`, and
+`orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. Both
+follow from the corresponding lemmas for `TauCeti.orientationKSheafPushforwardIso`, which come
+from the functoriality of the maps of local homology, and for
+`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`.
 
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
 and its inclusion is a homeomorphism (`ModelWithCorners.isHomeomorph_subtypeVal_interior`). Then
@@ -315,37 +322,24 @@ def orientationSheafPushforwardIso (f : C(M, N)) (hf : IsHomeomorph f) :
         (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) :=
   haveI := ChartedSpace.locallyCompactSpace E M
   haveI := ChartedSpace.locallyCompactSpace E N
-  let eN := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)
-  let oM := TauCeti.orientationKSheaf (ModuleCat.of k k) M E
-  let φ : ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj oM).obj ≅
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj :=
-    eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj
-        (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
-      TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) f hf
-        (Module.finrank ℝ E) ≪≫
-      eqToIso (TauCeti.orientationKSheaf_obj _ N E).symm
-  (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso (TopCat.ofHom f) hf.isProperMap).app oM ≪≫
-    eN.inverse.mapIso (ObjectProperty.isoMk _ φ)
+  (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso (TopCat.ofHom f) hf.isProperMap).app
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) ≪≫
+    (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.mapIso
+      (TauCeti.orientationKSheafPushforwardIso (ModuleCat.of k k) E f hf)
 
 /-- The isomorphism `orientationSheafPushforwardIso` first identifies the pushforward along `f`
 of the sheaf of the orientation K-sheaf of `M` with the sheaf of its pushforward K-sheaf
 (`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso`), and then applies the inverse of the
-equivalence of sheaves and K-sheaves on `N` to the maps of local homology that `f` induces. -/
+equivalence of sheaves and K-sheaves on `N` to the isomorphism of orientation K-sheaves that `f`
+induces (`TauCeti.orientationKSheafPushforwardIso`). -/
 theorem orientationSheafPushforwardIso_def (f : C(M, N)) (hf : IsHomeomorph f) :
     orientationSheafPushforwardIso k (E := E) f hf =
       haveI := ChartedSpace.locallyCompactSpace E M
       haveI := ChartedSpace.locallyCompactSpace E N
-      let eN := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)
-      let oM := TauCeti.orientationKSheaf (ModuleCat.of k k) M E
-      let φ : ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj oM).obj ≅
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj :=
-        eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj
-            (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
-          TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) f hf
-            (Module.finrank ℝ E) ≪≫
-          eqToIso (TauCeti.orientationKSheaf_obj _ N E).symm
-      (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso (TopCat.ofHom f) hf.isProperMap).app oM ≪≫
-        eN.inverse.mapIso (ObjectProperty.isoMk _ φ) :=
+      (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso (TopCat.ofHom f) hf.isProperMap).app
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) ≪≫
+        (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.mapIso
+          (TauCeti.orientationKSheafPushforwardIso (ModuleCat.of k k) E f hf) :=
   (rfl)
 
 /-- At a compact set `K ⊆ N`, the map of germs along `K` that `orientationSheafPushforwardIso`
@@ -382,17 +376,59 @@ theorem orientationSheafPushforwardIso_hom_app (f : C(M, N)) (hf : IsHomeomorph 
     TopCat.Sheaf.sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app,
     Functor.mapIso_hom, Equivalence.fun_inv_map]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc,
-    ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom,
-    Iso.trans_hom, TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
+    ObjectProperty.FullSubcategory.comp_hom, TauCeti.orientationKSheafPushforwardIso_hom_hom,
+    TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom]
   -- `erw`: these compositions are of the natural transformations underlying morphisms of
   -- K-sheaves, which `rw` does not see as compositions in the functor category
   erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
     TopCat.KSheaf.pushforward_map_hom_app, NatTrans.comp_app, NatTrans.comp_app]
-  simp only [eqToIso.hom, eqToHom_app]
+  simp only [eqToHom_app]
   erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
   -- the two sides differ only in how `TopCat.ofHom f` and the inverse of the counit are written,
   -- and in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- **`orientationSheafPushforwardIso` respects composition.** For homeomorphisms `f : M → N` and
+`g : N → P` of Hausdorff spaces charted on `E`, the isomorphism for `g ∘ f` is the pushforward
+along `g` of the isomorphism for `f` followed by the isomorphism for `g`. The pushforward along
+`g ∘ f` is, by definition, the pushforward along `f` followed by the one along `g`, and Mathlib's
+comparison of the two (`CategoryTheory.Functor.sheafPushforwardContinuousComp`) is the
+identity. -/
+@[reassoc]
+theorem orientationSheafPushforwardIso_hom_comp {P : Type w} [TopologicalSpace P] [T2Space P]
+    [ChartedSpace E P] (f : C(M, N)) (hf : IsHomeomorph f) (g : C(N, P))
+    (hg : IsHomeomorph g) :
+    (orientationSheafPushforwardIso k (E := E) (g.comp f) (hg.comp hf)).hom =
+      (TopCat.Sheaf.pushforward _ (TopCat.ofHom g)).map
+          (orientationSheafPushforwardIso k f hf).hom ≫
+        (orientationSheafPushforwardIso k g hg).hom := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  have := ChartedSpace.locallyCompactSpace E P
+  simp only [orientationSheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  rw [TauCeti.orientationKSheafPushforwardIso_hom_comp _ E f hf g hg, Functor.map_comp,
+    Functor.map_comp, Category.assoc]
+  -- `erw`: `TopCat.ofHom (g.comp f)` is `TopCat.ofHom f ≫ TopCat.ofHom g` by definition
+  erw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_comp_assoc (TopCat.ofHom f)
+    hf.isProperMap (TopCat.ofHom g) hg.isProperMap]
+  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  exact ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _ hg.isProperMap).hom.naturality_assoc
+    _ _).symm
+
+/-- **`orientationSheafPushforwardIso` respects the identity.** The isomorphism for the identity of
+`M` is the identity: the pushforward along the identity is, by definition, the sheaf itself, and
+Mathlib's identification of the two (`CategoryTheory.Functor.sheafPushforwardContinuousId`) is the
+identity. -/
+@[simp]
+theorem orientationSheafPushforwardIso_hom_id (hid : IsHomeomorph (ContinuousMap.id M)) :
+    (orientationSheafPushforwardIso k (E := E) (ContinuousMap.id M) hid).hom = 𝟙 _ := by
+  have := ChartedSpace.locallyCompactSpace E M
+  simp only [orientationSheafPushforwardIso_def, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom,
+    TauCeti.orientationKSheafPushforwardIso_hom_id]
+  -- `erw`: the identity is that of the pushforward of the orientation K-sheaf along the identity
+  erw [CategoryTheory.Functor.map_id]
+  exact (Category.comp_id _).trans
+    (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_id _)
 
 end Homeomorph
 
