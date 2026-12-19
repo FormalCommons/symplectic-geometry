@@ -29,6 +29,11 @@ in `L`
 (`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom_naturality`),
 by the naturality of the general comparison and that of
 `TauCeti.LocalCoefficientSystem.restrictCohomologyPresheafZeroIso`.
+The identification of the cohomology presheaf in degree `0` with the flat sections that it uses is
+`TauCeti.LocalCoefficientSystem.restrictIntCochainComplexPresheafHomologyZeroIso`, and
+`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_hom` and
+`TauCeti.LocalCoefficientSystem.cechHypercohomologyIsoCechCohomologyFlatSections_inv` unfold the
+isomorphism through it.
 
 Together with `TauCeti.LocalCoefficientSystem.cohomologyIsoCechHypercohomology`, which holds on
 every space, this compares the Čech cohomology of the sheaf of flat sections with the singular
