@@ -278,7 +278,7 @@ variable (hW : IsWeinsteinStructure ω X f)
 /-- **The crossing time of an upward level is smooth.** Let `g` be smooth with `dg(X) > 0` at
 each point of the level `g ⁻¹' {c}`. Then the time `Flow.levelCrossingTime φ g c` at which orbits
 of the flow `φ` of a Weinstein structure cross that level is smooth on the set of points whose
-orbits meet it, which is open by `TauCeti.isOpen_setOf_exists_flow_apply_eq`. -/
+orbits meet it, which is open by `TauCeti.isOpen_setOfPred_exists_flow_apply_eq`. -/
 theorem contMDiffOn_levelCrossingTime_of_mvfderiv_pos {g : M → ℝ} {c : ℝ}
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (⊤ : ℕ∞) g)
     (hgX : ∀ x, g x = c → 0 < mvfderiv 𝓘(ℝ, E) g x (X x)) :

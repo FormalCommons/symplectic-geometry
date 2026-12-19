@@ -445,8 +445,8 @@ private theorem exists_smoothSimplex_singularKronecker_relClass [SigmaCompactSpa
       (Blowup.isClosed_range_divisorRealEmbedding _)
       (Blowup.divisorNormalOrientation hN.blowupChart) Complex.finrank_real_complex
       (Projectivization.mk ℂ v hv) μ hμ
-      ((isOpen_setOf_curveLift_smul_mem_openNbhd hv r).mem_nhds
-        (zero_mem_setOf_curveLift_smul_mem_openNbhd hv hr))
+      ((isOpen_setOfPred_curveLift_smul_mem_openNbhd hv r).mem_nhds
+        (zero_mem_setOfPred_curveLift_smul_mem_openNbhd hv hr))
       (hψ.contMDiffOn_lineDisc hv).continuousOn (hψ.lineDisc_zero hv)
       (fun w hw hZ ↦ hψ.eq_zero_of_lineDisc_mem_range hv hw hZ) hA (hAμ _ hA) σ₀
       (U := ⊤) (subset_univ _) (fun x ↦ (hσ₀ x).symm) hφ

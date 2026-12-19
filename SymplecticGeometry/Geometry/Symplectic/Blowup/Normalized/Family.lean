@@ -251,7 +251,7 @@ theorem isSmoothFamily_of_eq_on_ballLift [T2Space M]
   have hsub : IsSmoothFamily (𝓡∂ 1) fun t ↦ β t - γ := by
     refine IsSmoothFamily.of_mpullback_family_of_eq_zero he
       (isLocalDiffeomorph_prodMk_ballLift_family hψ hψf hε) ?_
-      (isCompact_setOf_mem_closedNbhd_openNbhdOpens hc hcr) fun t x hx ↦ ?_
+      (isCompact_setOfPred_mem_closedNbhd_openNbhdOpens hc hcr) fun t x hx ↦ ?_
     · convert (hP.mpullback (Subtype.val : openNbhdOpens n r → BlowupModel n)
         contMDiff_subtypeVal).sub ((isSmoothFamily_const γ).mpullback_family he) using 2 with t
       rw [map_sub]

@@ -20,17 +20,17 @@ Let `v` be a `C¹` vector field on a boundaryless manifold `M`, and `g : M → �
 differentiable with `dg(v) ≥ 0` on an open set `U`. Then the relative superlevel set
 `K = U ∩ {c ≤ g}`, when it is closed, is forward invariant: the maximal integral curve of `v`
 through a point of `K` stays in `K` at every positive time of its interval of existence
-(`SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`). The set `K` need not be
+(`SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOfPred_le`). The set `K` need not be
 a level set of a regular value, and `v` may vanish on its boundary; what keeps the curves in `K`
 is that `g` cannot decrease along them while they are in `U`. This is a continuous induction on
 an interval of times, which needs neither the regularity of `v` nor maximal curves: any integral
 curve of `v` on `[a, b]` that starts in `K` stays in `K`
-(`IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`).
+(`IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOfPred_le`).
 
 If moreover `K` is compact, `dg(v) > 0` at the points of `U` where `v` does not vanish, and `v`
 vanishes nowhere in `K` except possibly at `p`, then through every point of `K` there is an
 integral curve defined for all positive time which stays in `K` and converges to `p`
-(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`). There `v`
+(`SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le`). There `v`
 need only be `C¹` at the points of `U`: the proof runs on the open submanifold `U`, with the
 restriction `VectorField.mpullback I I Subtype.val v` of `v`, where the curve is the maximal
 integral curve, and carries it back to `M` by
@@ -50,11 +50,11 @@ field along which `g` increases, with `g` only differentiable on `U`.
 
 ## Main results
 
-* `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOf_le`: an integral curve on `[a, b]` that starts
-  in a closed relative superlevel set stays in it.
-* `SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le`: forward invariance of a
+* `IsMIntegralCurveOn.mapsTo_Icc_of_eq_inter_setOfPred_le`: an integral curve on `[a, b]` that
+  starts in a closed relative superlevel set stays in it.
+* `SymplecticGeometry.mapsTo_maximalIntegralCurve_of_eq_inter_setOfPred_le`: forward invariance of a
   closed relative superlevel set.
-* `SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le`: in a compact
+* `SymplecticGeometry.exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le`: in a compact
   relative superlevel set in which `v` vanishes at most at `p`, the forward integral curves
   exist for all positive time, stay in the set and converge to `p`.
 
@@ -78,7 +78,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 /-- **An integral curve on `[a, b]` stays in a closed relative superlevel set.** Let `g` be
 differentiable with `dg(v) ≥ 0` on an open set `U`, and let `K = U ∩ {c ≤ g}` be closed. If `γ`
 is an integral curve of `v` on `[a, b]` with `γ a ∈ K`, then `γ` maps `[a, b]` into `K`. -/
-theorem mapsTo_Icc_of_eq_inter_setOf_le (hγ : IsMIntegralCurveOn γ v (Icc a b)) (hU : IsOpen U)
+theorem mapsTo_Icc_of_eq_inter_setOfPred_le (hγ : IsMIntegralCurveOn γ v (Icc a b)) (hU : IsOpen U)
     (hK : IsClosed K) (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
     (hgv : ∀ y ∈ U, 0 ≤ mvfderiv I g y (v y)) (ha : γ a ∈ K) : MapsTo γ (Icc a b) K := by
   -- Continuous induction on `[a, b]`: from a time in `K`, the curve stays in `U` for a while,
@@ -115,7 +115,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
 a boundaryless manifold and `g` a function differentiable with `dg(v) ≥ 0` on an open set `U`.
 If `K = U ∩ {c ≤ g}` is closed, the maximal integral curve of `v` through a point of `K` lies in
 `K` at every nonnegative time of its interval of existence. -/
-theorem mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le
+theorem mapsTo_maximalIntegralCurve_of_eq_inter_setOfPred_le
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hU : IsOpen U) (hK : IsClosed K)
     (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
     (hgv : ∀ y ∈ U, 0 ≤ mvfderiv I g y (v y)) (hx : x ∈ K) :
@@ -125,11 +125,11 @@ theorem mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le
     zero_mem_maximalIntegralCurveInterval hv.contMDiffAt
   have hIcc : Icc 0 b ⊆ maximalIntegralCurveInterval v x :=
     ordConnected_maximalIntegralCurveInterval.out h0 hb
-  exact ((isMIntegralCurveOn_maximalIntegralCurve hv).mono hIcc).mapsTo_Icc_of_eq_inter_setOf_le
+  exact ((isMIntegralCurveOn_maximalIntegralCurve hv).mono hIcc).mapsTo_Icc_of_eq_inter_setOfPred_le
     hU hK hKU hg hgv (by rwa [maximalIntegralCurve_zero]) ⟨hb0, le_rfl⟩
 
-/-- The case of `exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le` where `v` is `C¹` on
-all of `M`, with the conclusion that the curve tends to a zero of `v` in `K`. -/
+/-- The case of `exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le` where `v` is `C¹`
+on all of `M`, with the conclusion that the curve tends to a zero of `v` in `K`. -/
 private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     (hv : CMDiff 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M))) (hU : IsOpen U) (hK : IsCompact K)
     (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
@@ -144,9 +144,10 @@ private theorem exists_isMIntegralCurveOn_Ici_tendsto_of_contMDiff
     · exact (hgv y hy h).le
   have hI : Ici 0 ⊆ maximalIntegralCurveInterval v x :=
     Ici_subset_maximalIntegralCurveInterval_of_isCompact_of_mapsTo hv hK
-      (mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le hv hU hK.isClosed hKU hg hgv' hx)
+      (mapsTo_maximalIntegralCurve_of_eq_inter_setOfPred_le hv hU hK.isClosed hKU hg hgv' hx)
   have hmaps : MapsTo γ (Ici 0) K := fun t ht ↦
-    mapsTo_maximalIntegralCurve_of_eq_inter_setOf_le hv hU hK.isClosed hKU hg hgv' hx ⟨hI ht, ht⟩
+    mapsTo_maximalIntegralCurve_of_eq_inter_setOfPred_le hv hU hK.isClosed hKU hg hgv' hx
+      ⟨hI ht, ht⟩
   have hγ : IsMIntegralCurveOn γ v (Ici 0) := (isMIntegralCurveOn_maximalIntegralCurve hv).mono hI
   have hKsub : K ⊆ U := hKU ▸ inter_subset_left
   have hmono : MonotoneOn (g ∘ γ) (Ici 0) := hγ.monotoneOn_comp (convex_Ici 0)
@@ -186,7 +187,7 @@ be a vector field on a boundaryless manifold which is `C¹` at the points of an 
 vanish. Let `K = U ∩ {c ≤ g}` be compact, and suppose that `v` has no zero in `K` other than `p`.
 Then through every point `x` of `K` there is an integral curve of `v` on `[0, ∞)` which stays in
 `K` and tends to `p`. -/
-theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOf_le
+theorem exists_isMIntegralCurveOn_Ici_tendsto_of_eq_inter_setOfPred_le
     (hv : ∀ y ∈ U, CMDiffAt 1 (fun y ↦ (⟨y, v y⟩ : TangentBundle I M)) y) (hU : IsOpen U)
     (hK : IsCompact K) (hKU : K = U ∩ {y | c ≤ g y}) (hg : ∀ y ∈ U, MDifferentiableAt I 𝓘(ℝ) g y)
     (hgv : ∀ y ∈ U, v y ≠ 0 → 0 < mvfderiv I g y (v y)) {p : M}

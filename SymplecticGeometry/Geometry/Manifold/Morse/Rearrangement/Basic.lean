@@ -89,7 +89,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- If `g` is `f` plus a constant near `x`, then `x` lies in the interior of the set where `g` is
 `f` plus `g x - f x`. -/
-theorem mem_interior_setOf_eq_add_sub {x : M} (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c) :
+theorem mem_interior_setOfPred_eq_add_sub {x : M} (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f y + c) :
     x ∈ interior {y | g y = f y + (g x - f x)} := by
   obtain ⟨c, hc⟩ := h
   have hcx : c = g x - f x := by
@@ -152,7 +152,7 @@ variable {x : M} (φ : MorseChart E f x) (h : ∃ c, g =ᶠ[𝓝 x] fun y ↦ f 
 centre.** The chart `φ` is cut down to the interior of the set where `g` is `f` plus `g x - f x`,
 and read there as a Morse chart of `g`, with the same coordinates and weights. -/
 noncomputable def congrEventuallyAddConst : MorseChart E g x :=
-  (φ.restr isOpen_interior (mem_interior_setOf_eq_add_sub h)).congrAddConst (c := g x - f x)
+  (φ.restr isOpen_interior (mem_interior_setOfPred_eq_add_sub h)).congrAddConst (c := g x - f x)
     fun y hy ↦ by
       rw [restr_source] at hy
       exact interior_subset hy.2
@@ -160,7 +160,7 @@ noncomputable def congrEventuallyAddConst : MorseChart E g x :=
 /-- The defining formula of `φ.congrEventuallyAddConst h`. -/
 theorem congrEventuallyAddConst_def :
     φ.congrEventuallyAddConst h =
-      (φ.restr isOpen_interior (mem_interior_setOf_eq_add_sub h)).congrAddConst (c := g x - f x)
+      (φ.restr isOpen_interior (mem_interior_setOfPred_eq_add_sub h)).congrAddConst (c := g x - f x)
         fun y hy ↦ by
           rw [restr_source] at hy
           exact interior_subset hy.2 :=
