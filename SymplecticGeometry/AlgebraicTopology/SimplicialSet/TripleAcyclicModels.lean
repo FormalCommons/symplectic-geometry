@@ -273,16 +273,14 @@ lemma ιTripleTensorChainComplex_tensorHom_f {K K' L L' M M' : SSet.{w}} (f : K 
     tensorHom_comp_tensorHom, tensorHom_comp_tensorHom, ι_chainComplexMap_f, ι_chainComplexMap_f,
     ι_chainComplexMap_f, Category.assoc]
 
-/-- The top simplex of the model `Δ[p]`. -/
-private abbrev topSimplex (p : ℕ) : (Δ[p] : SSet.{w}) _⦋p⦌ := yonedaEquiv (𝟙 _)
-
 /-- The summand of a triple of simplices `(x, y, z)` is the image of the summand of the triple of
 top simplices of the models `Δ[p]`, `Δ[q]` and `Δ[r]` under the maps classifying `x`, `y`
 and `z`. -/
 private lemma ιTripleTensorChainComplex_eq_model {K L M : SSet.{w}} {p q r : ℕ} (x : K _⦋p⦌)
     (y : L _⦋q⦌) (z : M _⦋r⦌) (n : ℕ) (h : p + q + r = n) :
     ιTripleTensorChainComplex (R := R) (S := S) (T := T) x y z n h =
-      ιTripleTensorChainComplex (topSimplex p) (topSimplex q) (topSimplex r) n h ≫
+      ιTripleTensorChainComplex (yonedaEquiv (𝟙 Δ[p])) (yonedaEquiv (𝟙 Δ[q]))
+          (yonedaEquiv (𝟙 Δ[r])) n h ≫
         ((chainComplexMap (yonedaEquiv.symm x) R ⊗ₘ chainComplexMap (yonedaEquiv.symm y) S) ⊗ₘ
           chainComplexMap (yonedaEquiv.symm z) T).f n := by
   rw [ιTripleTensorChainComplex_tensorHom_f, yonedaEquiv_symm_app_id, yonedaEquiv_symm_app_id,
@@ -300,7 +298,8 @@ private lemma ιTripleTensorChainComplex_comp_eq_model {n m : ℕ}
         u K L M ≫ (chainComplexMap ((f ⊗ₘ g) ⊗ₘ h') U).f m)
     {K L M : SSet.{w}} {p q r : ℕ} (x : K _⦋p⦌) (y : L _⦋q⦌) (z : M _⦋r⦌) (h : p + q + r = n) :
     ιTripleTensorChainComplex x y z n h ≫ u K L M =
-      ιTripleTensorChainComplex (topSimplex p) (topSimplex q) (topSimplex r) n h ≫ u _ _ _ ≫
+      ιTripleTensorChainComplex (yonedaEquiv (𝟙 Δ[p])) (yonedaEquiv (𝟙 Δ[q]))
+          (yonedaEquiv (𝟙 Δ[r])) n h ≫ u _ _ _ ≫
         (chainComplexMap ((yonedaEquiv.symm x ⊗ₘ yonedaEquiv.symm y) ⊗ₘ yonedaEquiv.symm z) U).f
           m := by
   rw [ιTripleTensorChainComplex_eq_model, Category.assoc, hu]
@@ -384,7 +383,8 @@ private def tripleModelHom : (n : ℕ) → ∀ p q r : ℕ, p + q + r = n →
     ((R ⊗ S) ⊗ T ⟶ ((((Δ[p] : SSet.{w}) ⊗ Δ[q]) ⊗ Δ[r]).chainComplex U).X (n + 1))
   | 0 => fun _ _ _ _ ↦ 0
   | n + 1 => fun p q r h ↦
-      ιTripleTensorChainComplex (topSimplex p) (topSimplex q) (topSimplex r) (n + 1) h ≫
+      ιTripleTensorChainComplex (yonedaEquiv (𝟙 Δ[p])) (yonedaEquiv (𝟙 Δ[q]))
+          (yonedaEquiv (𝟙 Δ[r])) (n + 1) h ≫
         ((θ (Δ[p]) (Δ[q]) (Δ[r])).f (n + 1) -
           (((Δ[p] : SSet.{w}).chainComplex R ⊗ (Δ[q] : SSet.{w}).chainComplex S) ⊗
             (Δ[r] : SSet.{w}).chainComplex T).d (n + 1) n ≫
@@ -427,7 +427,8 @@ private lemma tripleExtend_tripleModelHom_succ_d (n : ℕ)
   -- on the models, the chain `(θ - h ∂) (ι)` is a cycle, so the cone on it bounds it
   have hmodel : ∀ p q r (h : p + q + r = n + 1), tripleModelHom θ (n + 1) p q r h ≫
       ((((Δ[p] : SSet.{w}) ⊗ Δ[q]) ⊗ Δ[r]).chainComplex U).d (n + 2) (n + 1) =
-        ιTripleTensorChainComplex (topSimplex p) (topSimplex q) (topSimplex r) (n + 1) h ≫
+        ιTripleTensorChainComplex (yonedaEquiv (𝟙 Δ[p])) (yonedaEquiv (𝟙 Δ[q]))
+            (yonedaEquiv (𝟙 Δ[r])) (n + 1) h ≫
           ((θ (Δ[p]) (Δ[q]) (Δ[r])).f (n + 1) -
             (((Δ[p] : SSet.{w}).chainComplex R ⊗ (Δ[q] : SSet.{w}).chainComplex S) ⊗
               (Δ[r] : SSet.{w}).chainComplex T).d (n + 1) n ≫
