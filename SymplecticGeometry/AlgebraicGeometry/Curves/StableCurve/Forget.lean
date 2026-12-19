@@ -64,7 +64,7 @@ stable range, applied to the dual graph of the curve, whose components all have 
 Iterating these contractions gives the stabilization. `C.stabilize` contracts a tail with at
 most one mark while there is one, and otherwise an unmarked bridge, at most as many times as `C`
 has components; since each step removes a component, the result is stable when there are at least
-three labels (`TreeCurve.isStable_stabilizeAux`). `C.stabilizeMap` is the composite of the maps of
+three labels (`TreeCurve.isStable_stabilize`). `C.stabilizeMap` is the composite of the maps of
 glued curves of the steps. Forgetting the marks outside the range of `e` is then
 `C.forget e = (C.reindex e).stabilize`, with the contraction map
 `C.contraction e : GluedCurve C.data → GluedCurve (C.forget e).data`. Properties that each step
@@ -112,6 +112,11 @@ point of `C.forget e` in the space of stable curves is the image of the point of
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
   tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
   mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_stabilize`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_stabilize`: the stabilization is stable
+  when there are at least three labels, and keeps the cross ratios; its contraction map is
+  continuous and surjective and carries marks to marks
+  (`SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap_mk_marking_point`).
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_forget`: forgetting marks gives a stable tree
   of spheres when at least three labels remain.
 * `SymplecticGeometry.StableCurve.TreeCurve.continuous_contraction`,
@@ -538,7 +543,7 @@ theorem continuous_stabilizeAux (n : ℕ) (C : TreeCurve L) : Continuous (stabil
     (fun _ _ _ _ _ _ _ h ↦ h.comp (continuous_contractBridgeMap _ _)) n C
 
 /-- The map of glued curves of the steps of the stabilization is surjective. -/
-theorem surjective_stabilizeAux (n : ℕ) (C : TreeCurve L) :
+theorem stabilizeAux_surjective (n : ℕ) (C : TreeCurve L) :
     Function.Surjective (stabilizeAux n C).2 :=
   stabilizeAux_induction (fun _ r ↦ Function.Surjective r.2) (fun _ ↦ Function.surjective_id)
     (fun _ _ _ _ _ _ h ↦ h.comp (contractTailMap_surjective _))
@@ -595,6 +600,38 @@ theorem stabilizeMap_def (C : TreeCurve L) :
     C.stabilizeMap = (stabilizeAux (Fintype.card C.V) C).2 :=
   (rfl)
 
+/-- **The stabilization is stable**, when there are at least three labels. -/
+theorem isStable_stabilize [Fintype L] (hL : 3 ≤ Fintype.card L) (C : TreeCurve L) :
+    C.stabilize.IsStable := by
+  rw [stabilize_def]
+  exact isStable_stabilizeAux hL _ C le_rfl
+
+/-- **The stabilization keeps the cross ratios.** -/
+@[simp]
+theorem crossRatios_stabilize (C : TreeCurve L) (q : Fin 4 ↪ L) :
+    C.stabilize.crossRatios q = C.crossRatios q := by
+  rw [stabilize_def]
+  exact crossRatios_stabilizeAux _ C q
+
+/-- The contraction of the stabilization is continuous. -/
+@[fun_prop]
+theorem continuous_stabilizeMap (C : TreeCurve L) : Continuous C.stabilizeMap := by
+  rw [stabilizeMap_def]
+  exact continuous_stabilizeAux _ C
+
+/-- The contraction of the stabilization is surjective. -/
+theorem stabilizeMap_surjective (C : TreeCurve L) : Function.Surjective C.stabilizeMap := by
+  rw [stabilizeMap_def]
+  exact stabilizeAux_surjective _ C
+
+/-- The contraction of the stabilization carries the mark of each label to the mark of that
+label. -/
+theorem stabilizeMap_mk_marking_point (C : TreeCurve L) (l : L) :
+    C.stabilizeMap (Quotient.mk _ (C.marking.point l)) =
+      Quotient.mk _ (C.stabilize.marking.point l) := by
+  rw [stabilizeMap_def]
+  exact stabilizeAux_mk_marking_point _ C l
+
 end Stabilize
 
 /-- **Forgetting marks and stabilizing.** For an embedding of labels `e : L' ↪ L`, the tree of
@@ -610,8 +647,9 @@ theorem forget_def : C.forget e = (C.reindex e).stabilize :=
   (rfl)
 
 /-- **Forgetting marks gives a stable tree of spheres**, when at least three labels remain. -/
-theorem isStable_forget [Fintype L'] (h : 3 ≤ Fintype.card L') : (C.forget e).IsStable :=
-  isStable_stabilizeAux h _ _ le_rfl
+theorem isStable_forget [Fintype L'] (h : 3 ≤ Fintype.card L') : (C.forget e).IsStable := by
+  rw [forget_def]
+  exact isStable_stabilize h _
 
 /-- **The contraction map of forgetting marks.** The map of glued curves from `C` to
 `C.forget e` that contracts the components that forgetting the marks outside the range of `e`
@@ -626,29 +664,29 @@ theorem contraction_def : C.contraction e = (C.reindex e).stabilizeMap :=
 
 /-- The contraction map of forgetting marks is continuous. -/
 @[fun_prop]
-theorem continuous_contraction : Continuous (C.contraction e) :=
-  continuous_stabilizeAux _ _
+theorem continuous_contraction : Continuous (C.contraction e) := by
+  rw [contraction_def]
+  exact continuous_stabilizeMap _
 
 /-- The contraction map of forgetting marks is surjective. -/
-theorem contraction_surjective : Function.Surjective (C.contraction e) :=
-  surjective_stabilizeAux _ _
+theorem contraction_surjective : Function.Surjective (C.contraction e) := by
+  rw [contraction_def]
+  exact stabilizeMap_surjective _
 
 /-- **The contraction map carries marks to marks**: the mark of `e l` of `C` goes to the mark of
 `l` of `C.forget e`. -/
 theorem contraction_mk_marking_point (l : L') :
     C.contraction e (Quotient.mk _ (C.marking.point (e l))) =
       Quotient.mk _ ((C.forget e).marking.point l) := by
-  rw [← marking_point_reindex C e l]
-  -- `C.contraction e` is `stabilizeMap` of `C.reindex e`, whose gluing data are those of `C`;
-  -- the dependent type of the map keeps `rw` from unfolding it.
-  exact stabilizeAux_mk_marking_point _ _ l
+  rw [← marking_point_reindex C e l, contraction_def]
+  exact stabilizeMap_mk_marking_point _ l
 
 /-- **Forgetting marks keeps the cross ratios.** The cross ratio of `C.forget e` of a quadruple
 `q` of remaining labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
 @[simp]
 theorem crossRatios_forget (q : Fin 4 ↪ L') :
-    (C.forget e).crossRatios q = C.crossRatios (q.trans e) :=
-  (crossRatios_stabilizeAux _ _ q).trans (crossRatios_reindex C e q)
+    (C.forget e).crossRatios q = C.crossRatios (q.trans e) := by
+  rw [forget_def, crossRatios_stabilize, crossRatios_reindex]
 
 /-- **Forgetting marks on trees covers forgetting marks on the space of stable curves.** For a
 stable tree of spheres `C`, the projection `StableCurve.forget e h` of its point is the point of
