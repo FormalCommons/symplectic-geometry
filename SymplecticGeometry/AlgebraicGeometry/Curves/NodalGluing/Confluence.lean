@@ -29,7 +29,7 @@ together the cases proved in the files of the diamond:
 
 * the same component: `AuxiliaryMarkedCurve.contractTail_eq_contractTail` and
   `AuxiliaryMarkedCurve.contractBridgeCongr`, and no component is both a tail and a bridge
-  (`TauCeti.NodalGluing.false_of_tail_of_bridge`);
+  (`TauCeti.NodalGluing.ne_of_tail_of_bridge`);
 * two tails, which in the stable range are not attached to each other
   (`TauCeti.NodalGluing.fst_flagPoint_ne_of_tail_of_tail`):
   `AuxiliaryMarkedCurve.exists_contractionStep_contractTail_iso`;
