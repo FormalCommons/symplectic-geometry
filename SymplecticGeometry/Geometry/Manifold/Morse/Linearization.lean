@@ -21,6 +21,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Analysis.InnerProductSpace.Ellipsoid
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
@@ -91,6 +92,9 @@ and the analysis of its stable discs build on these results.
 * `SymplecticGeometry.inner_apply_comm_neg_mgradient`: at a critical point of a `C²` function,
   the chart derivative of the negative gradient is symmetric for the inner product of the metric
   at `p`, on the tangent space at `p`.
+* `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: if `A` is the
+  chart derivative of `-mgradient 𝓘(ℝ, E) f` and `P` an exponential dichotomy of `A`, then `-A`
+  is that of `-mgradient 𝓘(ℝ, E) (-f)`, and `1 - P` an exponential dichotomy of `-A`.
 * `norm_exp_apply_projection_le_neg_mgradient` and
   `norm_exp_neg_apply_sub_projection_le_neg_mgradient`, in the same namespace: for the norm of the
   metric at `p`, `exp A` contracts the range of every such dichotomy `P`, and `exp (-A)` its
@@ -673,6 +677,32 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
   rw [← ContinuousLinearMap.coe_coe A, hA]
   exact inner_vectorFieldChartDerivative_mgradient_comm (mdifferentiableAt_mgradient hf.neg)
     hf.neg hcrit' u v
+
+/-- **Passing from `f` and `P` to `-f` and `1 - P`.** Let `A` be the chart derivative at `p` of
+`-∇f`, and `P` an idempotent commuting with `A` that gives an exponential dichotomy of `A`. Then
+the chart derivative at `p` of `-∇(-f)` is `-A`, and `1 - P` is an idempotent commuting with `-A`
+that gives an exponential dichotomy of `-A`, with the same constants. Since the flow of `-∇(-f)`
+is that of `-∇f` reversed (`SymplecticGeometry.negGradientFlow_neg`), this turns results on the
+stable set of `p` into results on its unstable set. -/
+theorem vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ}
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
+    (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
+      ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E) =
+        vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) (-f)) p) ∧
+    IsIdempotentElem (1 - P) ∧ Commute (-A) (1 - P) ∧
+    (∀ t : ℝ, 0 ≤ t → ∀ v : E,
+      ‖NormedSpace.exp (t • -A) ((1 - P) v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
+    (∀ t : ℝ, t ≤ 0 → ∀ v : E,
+      ‖NormedSpace.exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  refine ⟨?_, ContinuousLinearMap.exponential_bounds_neg_one_sub hP hAP hs hu⟩
+  rw [mgradient_neg', vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
 
 end SymplecticGeometry
 
