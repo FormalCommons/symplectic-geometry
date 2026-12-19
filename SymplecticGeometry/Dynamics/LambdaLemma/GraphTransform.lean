@@ -26,9 +26,9 @@ strengthens it in both directions.
 
 ## Main results
 
-* `SymplecticGeometry.graphIter_spec`: for `k ≤ 1 ≤ m` and a slope bound `S` preserved by `F`,
-  the `n`-th map is `S`-Lipschitz with sup norm at most `k ^ n r`, and each point of its graph is
-  `F^[n]` of a point of the graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, stay in the box.
+* `SymplecticGeometry.exists_forall_iterate_mem_graphIter`: for `k ≤ 1 ≤ m` and a slope bound
+  `S` preserved by `F`, each point of the graph of the `n`-th map is `F^[n]` of a point of the
+  graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, stay in the box.
 * `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith`: the λ-lemma at integer times,
   uniform in the disc. For `k < 1 < m` and every `τ > 0` there is `N`, which does not depend on
   `g₀`, such that for every `S`-Lipschitz `g₀` on the ball of radius `ρ₀` with values in the
@@ -37,8 +37,8 @@ strengthens it in both directions.
 
 ## Implementation notes
 
-`SymplecticGeometry.graphIter_spec` adds the orbits to Tau Ceti's `TauCeti.graphIter_spec`, by
-induction on `n` with `TauCeti.graphIter_succ`. The proof of
+`SymplecticGeometry.exists_forall_iterate_mem_graphIter` is proved from Tau Ceti's
+`TauCeti.graphIter_spec`, by induction on `n` with `TauCeti.graphIter_succ`. The proof of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` adapts that of
 `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, with the same
 steps: the bounds there depend on `g₀` only through `S` and `ρ₀`, so the thresholds can be chosen
@@ -60,12 +60,12 @@ namespace SymplecticGeometry
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {F : Eₛ × Eᵤ → Eₛ × Eᵤ} {B : Eᵤ ≃L[ℝ] Eᵤ} {r : ℝ} {k ε : ℝ≥0}
 
-/-- The invariants of the iterated graph transform, for `k ≤ 1 ≤ m` and a slope bound `S`
-preserved by `F`. The `n`-th map is `S`-Lipschitz on the ball of radius `min (m ^ n * ρ₀) r`, with
-sup norm at most `k ^ n * r` there, and each point `(gₙ z, z)` of its graph over that ball is
-`F^[n]` of a point `(g₀ w, w)` of the graph of `g₀` whose iterates `F^[j]`, `j ≤ n`, all lie in
-the box `closedBall 0 r ×ˢ closedBall 0 r`. -/
-theorem graphIter_spec [CompleteSpace Eᵤ]
+/-- The orbits of the iterated graph transform stay in the box, for `k ≤ 1 ≤ m` and a slope bound
+`S` preserved by `F`: each point `(gₙ z, z)` of the graph of the `n`-th map over the ball of radius
+`min (m ^ n * ρ₀) r` is `F^[n]` of a point `(g₀ w, w)` of the graph of `g₀` whose iterates
+`F^[j]`, `j ≤ n`, all lie in the box `closedBall 0 r ×ˢ closedBall 0 r`. The Lipschitz and
+sup-norm bounds of the `n`-th map are those of `TauCeti.graphIter_spec`. -/
+theorem exists_forall_iterate_mem_graphIter [CompleteSpace Eᵤ]
     (hF₁₀ : ∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0)
     (hF₂₀ : ∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0)
     (hF₁ : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
@@ -79,15 +79,11 @@ theorem graphIter_spec [CompleteSpace Eᵤ]
     {g₀ : Eᵤ → Eₛ} {ρ₀ : ℝ} (hρ₀ : 0 ≤ ρ₀) (hρ₀r : ρ₀ ≤ r)
     (hg₀ : LipschitzOnWith S g₀ (closedBall 0 ρ₀))
     (hg₀r : MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r)) (n : ℕ) :
-    (∀ z ∈ closedBall (0 : Eᵤ) (min ((m : ℝ) ^ n * ρ₀) r), ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    ∀ z ∈ closedBall (0 : Eᵤ) (min ((m : ℝ) ^ n * ρ₀) r), ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
       (∀ j ≤ n, F^[j] (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        F^[n] (g₀ w, w) = (graphIter F m ρ₀ r g₀ n z, z)) ∧
-    LipschitzOnWith S (graphIter F m ρ₀ r g₀ n) (closedBall 0 (min ((m : ℝ) ^ n * ρ₀) r)) ∧
-    ∀ z ∈ closedBall (0 : Eᵤ) (min ((m : ℝ) ^ n * ρ₀) r),
-      ‖graphIter F m ρ₀ r g₀ n z‖ ≤ (k : ℝ) ^ n * r := by
+        F^[n] (g₀ w, w) = (graphIter F m ρ₀ r g₀ n z, z) := by
   have hr : 0 ≤ r := hρ₀.trans hρ₀r
-  have hspec := TauCeti.graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀ hρ₀r hg₀ hg₀r
-  refine ⟨?_, (hspec n).2⟩
+  have hspec := graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀ hρ₀r hg₀ hg₀r
   have hbox : ∀ n, ∀ z ∈ closedBall (0 : Eᵤ) (min ((m : ℝ) ^ n * ρ₀) r),
       (graphIter F m ρ₀ r g₀ n z, z) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     fun n z hz ↦ ⟨mem_closedBall_zero_iff.2 (((hspec n).2.2 z hz).trans
@@ -104,7 +100,7 @@ theorem graphIter_spec [CompleteSpace Eᵤ]
     intro z hz
     have hkn : (k : ℝ) ^ n * r ≤ r :=
       mul_le_of_le_one_left hr (pow_le_one₀ k.coe_nonneg (by exact_mod_cast hk))
-    obtain ⟨y, hy, hFy⟩ := (TauCeti.graphIter_succ (L := S) hF₁₀ hF₂₀ hr
+    obtain ⟨y, hy, hFy⟩ := (graphIter_succ (L := S) hF₁₀ hF₂₀ hr
       (fun p hp q hq _ _ ↦ hF₁ p hp q hq) hF₂ hm hmS hρ₀ hρ₀r hkn hkn (hspec n).2.1 (hspec n).2.1
       (hspec n).2.2).1 z hz
     obtain ⟨w, hw, hwbox, hwy⟩ := ih y hy
@@ -171,13 +167,14 @@ theorem exists_forall_graphIter_lipschitzOnWith [CompleteSpace Eᵤ]
   refine ⟨max (max N₁ N₂) (N + J), fun g₀ hg₀ hg₀r n hn ↦ ?_⟩
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le (show N ≤ n by omega)
   have hfill : min ((m : ℝ) ^ (N + j) * ρ₀) r = r := min_eq_right (hN₁ _ (by omega))
-  have hspec := SymplecticGeometry.graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk.le hm.le hmS hS hρ₀.le
+  have horb := exists_forall_iterate_mem_graphIter hF₁₀ hF₂₀ hF₁ hF₂ hk.le hm.le hmS hS hρ₀.le
     hρ₀r hg₀ hg₀r (N + j)
-  have hlip := TauCeti.graphIter_lipschitzOnWith hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀.le hρ₀r hg₀
+  have hspec := graphIter_spec hF₁₀ hF₂₀ hF₁ hF₂ hk.le hm.le hmS hS hρ₀.le hρ₀r hg₀ hg₀r (N + j)
+  have hlip := graphIter_lipschitzOnWith hF₁₀ hF₂₀ hF₁ hF₂ hk hm hmS hS hρ₀.le hρ₀r hg₀
     hg₀r hδ.le hδη hN j
-  rw [hfill] at hspec hlip
+  rw [hfill] at horb hspec hlip
   rw [hη_def, mul_div_cancel_left₀ _ (tsub_pos_of_lt hkm).ne'] at hlip
-  refine ⟨hspec.1, hlip.weaken ?_, fun z hz ↦ (hspec.2.2 z hz).trans (hN₂ _ (by omega))⟩
+  refine ⟨horb, hlip.weaken ?_, fun z hz ↦ (hspec.2.2 z hz).trans (hN₂ _ (by omega))⟩
   calc S * (k / m) ^ j + τ / 2 ≤ τ / 2 + τ / 2 := by
         gcongr; exact hJ j (by omega)
     _ = τ := add_halves τ
