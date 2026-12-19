@@ -14,9 +14,10 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relati
 A map of topological pairs `f : (X, A) ⟶ (X', A')` whose ambient map is injective and with
 `A = f⁻¹(A')` induces, in every degree, a split monomorphism of relative singular chains
 (`TopPair.isSplitMono_singularChainComplexMap_f`); so the relative chain functor sends it to a
-monomorphism in every degree (`TopPair.mono_singularChainComplexFunctor_obj_map_f`). It is the case of the singular pairs of
-`SSetPair.isSplitMono_chainComplexMap_f`: a singular simplex of `X` whose image lies in `A'` lies
-in `A`, and so comes from a singular simplex of `A`, since `A` is embedded in `X`.
+monomorphism in every degree (`TopPair.mono_singularChainComplexFunctor_obj_map_f`).
+It is the case of the singular pairs of `SSetPair.isSplitMono_chainComplexMap_f`: a singular
+simplex of `X` whose image lies in `A'` lies in `A`, and so comes from a singular simplex of `A`,
+since `A` is embedded in `X`.
 -/
 
 public section
