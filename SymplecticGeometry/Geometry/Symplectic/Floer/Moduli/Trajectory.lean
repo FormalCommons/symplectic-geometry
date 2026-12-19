@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -19,7 +20,9 @@ components of the two marks in the dual tree has `x⁻` in the direction of `0 �
 `x⁺` in the direction of `∞` (through `SymplecticGeometry.StableCurve.TreeCurve.pointToward`).
 These components are the cylinders of the domain: on a cylinder, the coordinates `(s, t)` given by
 `z = e^{2π(s + i t)}` send `s → -∞` towards `x⁻` and `s → +∞` towards `x⁺`. The other components
-form trees of spheres attached to the cylinders. Stability is not asked.
+form trees of spheres attached to the cylinders. Stability is not asked. Removing the classes of
+the points `0` and `∞` of the cylinders, that is the two marks and the nodes between consecutive
+cylinders, leaves the punctured domain `C°`, an open subset of the glued curve.
 
 ## Main definitions
 
@@ -28,6 +31,7 @@ form trees of spheres attached to the cylinders. Stability is not asked.
   components of `x⁻` and `x⁺`, the number of nodes that join consecutive cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinders`: the cylinders in their order from `x⁻`
   to `x⁺`, indexed by `Fin (length + 1)`.
+* `SymplecticGeometry.Floer.TrajectoryDomain.punctured`: the punctured domain `C°`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.single`: the domain with one component, `x⁻` at `0`
   and `x⁺` at `∞`.
 
@@ -49,6 +53,15 @@ form trees of spheres attached to the cylinders. Stability is not asked.
   cylinder and `x⁺` the point `∞` of the last.
 * `SymplecticGeometry.Floer.TrajectoryDomain.card_range_cylinders`: there are `length + 1`
   cylinders.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_zero_iff` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.mk_eq_mk_cylinders_infty_iff`: the only point glued
+  to the point `0` (or `∞`) of a cylinder is the point `∞` of the cylinder before (or `0` of the
+  next).
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_iff`: the punctured domain, by
+  representatives.
+* `SymplecticGeometry.Floer.TrajectoryDomain.mk_mem_punctured_of_notMem_range` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.mk_coe_mem_punctured`: the components that are not
+  cylinders, and the points of `ℂ \ {0}` of every component, lie in the punctured domain.
 
 ## References
 
@@ -216,6 +229,149 @@ theorem marking_point_one : D.marking.point 1 = ⟨D.cylinders (Fin.last D.lengt
 theorem card_range_cylinders : Nat.card (range D.cylinders) = D.length + 1 := by
   rw [Nat.card_range_of_injective D.cylinders_injective, Nat.card_eq_fintype_card,
     Fintype.card_fin]
+
+/-! ### The punctured domain -/
+
+/-- **The node between consecutive cylinders, by its flag points.** For `i < length`, some branch
+`e` of a node has as flag point the point `∞` of the `i`-th cylinder, and the other branch
+`(e.1, !e.2)` of the same node has the point `0` of the next cylinder. -/
+theorem exists_flagPoint_eq_cylinders (i : Fin D.length) :
+    ∃ e : D.Flag × Bool,
+      flagPoint D.data e = ⟨D.cylinders i.castSucc, ∞⟩ ∧
+      flagPoint D.data (e.1, !e.2) = ⟨D.cylinders i.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  obtain ⟨⟨f, b⟩, -, hs, ht, hinf, h0⟩ := D.exists_node_cylinders i
+  rw [serreGraph_src] at hs
+  rw [serreGraph_rev] at h0
+  have ht' : (flagPoint D.data (f, !b)).1 = D.cylinders i.succ :=
+    (serreGraph_src (d := D.data) (f, !b)).symm.trans
+      ((congrArg (serreGraph D.data).src (serreGraph_rev (f, b)).symm).trans
+        ((SerreGraph.src_rev _ _).trans ht))
+  exact ⟨(f, b), Sigma.ext hs (heq_of_eq hinf), Sigma.ext ht' (heq_of_eq h0)⟩
+
+/-- **The points glued to the point `0` of a cylinder.** A point of the normalization has the
+same class as the point `0` of the `i`-th cylinder exactly when it is that point, or when `i` is
+not the first index and it is the point `∞` of the cylinder before. -/
+theorem mk_eq_mk_cylinders_zero_iff {x : Σ _ : D.V, OnePoint ℂ} {i : Fin (D.length + 1)} :
+    Quotient.mk (gluedRelSetoid D.data) x =
+        Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ↔
+      x = ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∨
+        ∃ j : Fin D.length, j.succ = i ∧ x = ⟨D.cylinders j.castSucc, ∞⟩ := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction i using Fin.cases with
+    | zero =>
+      rw [← marking_point_zero] at h ⊢
+      exact .inl ((D.marking.mk_eq_mk_point_iff _ _).1 h)
+    | succ j =>
+      obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he'] at h ⊢
+      refine (mk_eq_mk_flagPoint_iff.1 h).imp_right fun hx ↦ ⟨j, rfl, ?_⟩
+      rw [hx, ← he, Bool.not_not]
+  · rintro (rfl | ⟨j, rfl, rfl⟩)
+    · rfl
+    · obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he', ← he, mk_eq_mk_flagPoint_iff, Bool.not_not]
+      exact .inr rfl
+
+/-- **The points glued to the point `∞` of a cylinder.** A point of the normalization has the
+same class as the point `∞` of the `i`-th cylinder exactly when it is that point, or when `i` is
+not the last index and it is the point `0` of the next cylinder. -/
+theorem mk_eq_mk_cylinders_infty_iff {x : Σ _ : D.V, OnePoint ℂ} {i : Fin (D.length + 1)} :
+    Quotient.mk (gluedRelSetoid D.data) x = Quotient.mk _ ⟨D.cylinders i, ∞⟩ ↔
+      x = ⟨D.cylinders i, ∞⟩ ∨
+        ∃ j : Fin D.length, j.castSucc = i ∧ x = ⟨D.cylinders j.succ, ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · induction i using Fin.lastCases with
+    | last =>
+      rw [← marking_point_one] at h ⊢
+      exact .inl ((D.marking.mk_eq_mk_point_iff _ _).1 h)
+    | cast j =>
+      obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he] at h ⊢
+      exact (mk_eq_mk_flagPoint_iff.1 h).imp_right fun hx ↦ ⟨j, rfl, hx.trans he'⟩
+  · rintro (rfl | ⟨j, rfl, rfl⟩)
+    · rfl
+    · obtain ⟨e, he, he'⟩ := D.exists_flagPoint_eq_cylinders j
+      rw [← he, ← he', mk_eq_mk_flagPoint_iff]
+      exact .inr rfl
+
+/-- **The punctured domain** `C°`: the glued curve without the classes of the points `0` and `∞`
+of the cylinders. These are the marks `x⁻` and `x⁺` (`marking_point_zero`, `marking_point_one`)
+and the nodes between consecutive cylinders (`exists_flagPoint_eq_cylinders`). It is open, since
+finitely many points of a Hausdorff space are removed. -/
+def punctured : TopologicalSpace.Opens (GluedCurve D.data) where
+  carrier := (range (fun i ↦ Quotient.mk (gluedRelSetoid D.data)
+      ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) ∪
+    range (fun i ↦ Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩))ᶜ
+  is_open' := ((finite_range _).union (finite_range _)).isClosed.isOpen_compl
+
+/-- The punctured domain is the complement of the classes of the points `0` and `∞` of the
+cylinders. -/
+theorem coe_punctured : (D.punctured : Set (GluedCurve D.data)) =
+    (range (fun i ↦ Quotient.mk (gluedRelSetoid D.data)
+        ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) ∪
+      range (fun i ↦ Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩))ᶜ :=
+  (rfl)
+
+/-- A point lies in the punctured domain exactly when it is neither the class of the point `0`
+nor that of the point `∞` of a cylinder. -/
+theorem mem_punctured_iff {x : GluedCurve D.data} : x ∈ D.punctured ↔
+    ∀ i, x ≠ Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∧
+      x ≠ Quotient.mk _ ⟨D.cylinders i, ∞⟩ := by
+  rw [← SetLike.mem_coe, coe_punctured]
+  simp only [mem_compl_iff, mem_union, mem_range, not_or, not_exists, ← forall_and, ne_comm]
+
+/-- **The punctured domain, by representatives.** The class of a point of the normalization lies
+in the punctured domain exactly when that point is neither the point `0` nor the point `∞` of a
+cylinder. -/
+theorem mk_mem_punctured_iff {x : Σ _ : D.V, OnePoint ℂ} :
+    Quotient.mk (gluedRelSetoid D.data) x ∈ D.punctured ↔
+      ∀ i, x ≠ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∧ x ≠ ⟨D.cylinders i, ∞⟩ := by
+  rw [mem_punctured_iff]
+  refine ⟨fun h i ↦ ⟨fun hx ↦ (h i).1 (hx ▸ rfl), fun hx ↦ (h i).2 (hx ▸ rfl)⟩,
+    fun h i ↦ ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩⟩
+  · obtain hx | ⟨j, -, hx⟩ := D.mk_eq_mk_cylinders_zero_iff.1 hx
+    exacts [(h i).1 hx, (h _).2 hx]
+  · obtain hx | ⟨j, -, hx⟩ := D.mk_eq_mk_cylinders_infty_iff.1 hx
+    exacts [(h i).2 hx, (h _).1 hx]
+
+/-- Only finitely many points of the glued curve lie outside the punctured domain. -/
+theorem finite_compl_punctured : (D.punctured : Set (GluedCurve D.data))ᶜ.Finite := by
+  rw [coe_punctured, compl_compl]
+  exact (finite_range _).union (finite_range _)
+
+/-- The point `0` of a cylinder does not lie in the punctured domain. -/
+theorem mk_cylinders_zero_notMem_punctured (i : Fin (D.length + 1)) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ ∉
+      D.punctured :=
+  fun h ↦ (D.mem_punctured_iff.1 h i).1 rfl
+
+/-- The point `∞` of a cylinder does not lie in the punctured domain. -/
+theorem mk_cylinders_infty_notMem_punctured (i : Fin (D.length + 1)) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, ∞⟩ ∉ D.punctured :=
+  fun h ↦ (D.mem_punctured_iff.1 h i).2 rfl
+
+/-- The marks `x⁻` and `x⁺` do not lie in the punctured domain. -/
+theorem mk_marking_point_notMem_punctured (l : Fin 2) :
+    Quotient.mk (gluedRelSetoid D.data) (D.marking.point l) ∉ D.punctured := by
+  revert l
+  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
+  · simpa only [marking_point_zero] using D.mk_cylinders_zero_notMem_punctured 0
+  · simpa only [marking_point_one] using D.mk_cylinders_infty_notMem_punctured (Fin.last _)
+
+/-- **The trees of spheres lie in the punctured domain.** Every point of a component that is not a
+cylinder lies in the punctured domain. -/
+theorem mk_mem_punctured_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders)
+    (z : OnePoint ℂ) : Quotient.mk (gluedRelSetoid D.data) ⟨v, z⟩ ∈ D.punctured :=
+  D.mk_mem_punctured_iff.2 fun i ↦
+    ⟨fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩, fun h ↦ hv ⟨i, (congrArg Sigma.fst h).symm⟩⟩
+
+/-- **The cylinders without their ends lie in the punctured domain.** On every component, and so on
+every cylinder, the class of a point `z ∈ ℂ` with `z ≠ 0` lies in the punctured domain. -/
+theorem mk_coe_mem_punctured (v : D.V) {z : ℂ} (hz : z ≠ 0) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨v, (z : OnePoint ℂ)⟩ ∈ D.punctured :=
+  D.mk_mem_punctured_iff.2 fun _ ↦
+    ⟨fun h ↦ hz (OnePoint.coe_injective (eq_of_heq (Sigma.mk.inj h).2)),
+      fun h ↦ OnePoint.coe_ne_infty z (eq_of_heq (Sigma.mk.inj h).2)⟩
 
 /-! ### The domain with one cylinder -/
 
