@@ -12,7 +12,7 @@ public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 # Flag complexes of interval diagrams composed with a functor
 
 Let `F : C ⥤ D` be an additive functor between preadditive categories that preserves the
-coproducts over the flags of a finite partially ordered set `S`. For an interval diagram `A` on
+coproducts over the flags of a partially ordered set `S`. For an interval diagram `A` on
 `S` with values in `C`, the flag complex of `A ⋙ F` is the image under `F` of the flag complex of
 `A` (`TauCeti.IntervalDiagram.flagComplexCompIso`): in degree `p` both are the coproduct of the
 `F.obj A[s₀, sₚ]` over the flags with `p + 1` vertices, and the differentials agree since `F` is
