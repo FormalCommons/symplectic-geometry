@@ -32,6 +32,12 @@ and is compatible with composition of maps, up to Tau Ceti's identifications
 of pulled back systems. Its definition follows Tau Ceti's `subsetCochainComplexPullback`, and
 these lemmas are proved, like those above, from its evaluation lemma
 `TauCeti.LocalCoefficientSystem.restrictCochainComplexPullback_eval`.
+
+Finally, `TauCeti.LocalCoefficientSystem.restrictCochainComplexValue` evaluates a cochain of a
+subset `A` on a singular simplex of `X` whose image lies in `A`, through the unique simplex of `A`
+that it comes from (`restrictCochainComplexValue_eq`). Unlike `cochainComplexEval`, it compares
+cochains of different subsets on the same simplex of `X`: restriction to a smaller subset keeps
+these values (`restrictCochainComplexValue_subsetCochainComplexPullback`).
 -/
 
 public section

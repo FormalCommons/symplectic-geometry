@@ -81,6 +81,17 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   It is the cochain counterpart of Tau Ceti's
   `TauCeti.TopCat.openCoverSmallSingularAugmentation`
   (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains.
+* `SymplecticGeometry.quasiIso_rowCoaugmentation_cechSingularSmallCoaugmentation L U q`: for any
+  family `U`, with no covering hypothesis, the row of singular degree `q` coaugmented by the small
+  `q`-cochains is exact: Tau Ceti's `HomologicalComplex₂.rowCoaugmentation` of
+  `cechSingularSmallCoaugmentation` is a quasi-isomorphism. It is in fact a homotopy equivalence,
+  `cechSingularSmallRowHomotopyEquiv`, given by Tau Ceti's
+  `CategoryTheory.CosimplicialObject.Augmented.ExtraCodegeneracy.homotopyEquiv` for the extra
+  codegeneracy `cechSingularSmallAugmentedRowExtraCodegeneracy` of the augmented row
+  `cechSingularSmallAugmentedRow`. That extra codegeneracy chooses for every small simplex a
+  member of `U` containing it (`cechSingularSmallIndex`) and puts its index in front of each tuple;
+  its components are written through values of cochains on simplices of `Y`
+  (`TauCeti.LocalCoefficientSystem.restrictCochainComplexValue`).
 * `SymplecticGeometry.cechSingularBicomplexCoefficientMap U η` and
   `SymplecticGeometry.cechSingularTotalCoefficientMap U η`: for a morphism `η : L ⟶ K` of local
   systems, the maps of double and total complexes that apply, on the factor of each tuple `a`, Tau
@@ -137,6 +148,15 @@ also following `TauCeti.TopCat.openCoverSingularBicomplexMap` and
 `TauCeti.TopCat.openCoverSingularTotalMap`, which allow a map of spaces; their identity and
 composition lemmas mirror Tau Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexPullback_id`
 and `TauCeti.LocalCoefficientSystem.cochainComplexPullback_comp`.
+
+The exactness of the coaugmented rows dualizes Tau Ceti's argument for chains with constant
+coefficients: `TauCeti.TopCat.openCoverSmallAugmentedSingularNerveExtraDegeneracy` (an extra
+degeneracy of the singular simplices of the Čech nerve over the small simplices, which also chooses
+a member of the family for each small simplex) and
+`TauCeti.TopCat.openCoverSmallSingularAugmentationRowHomotopyEquiv` (the homotopy equivalence of a
+row that it gives), in `AlgebraicTopology/Singular/Cech/SmallChains.lean`. Here the extra
+codegeneracy is not the image of one under a functor, since its components choose an index for
+each simplex separately; it is built from values on simplices and checked on them.
 
 ## References
 
