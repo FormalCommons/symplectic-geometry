@@ -140,11 +140,11 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   set κ := centeredExtChartAt 𝓘(ℝ, E) a with hκ
   set Q : E →L[ℝ] E := 1 - P with hQ
   -- The local stable graph, and the local unstable graph as the stable graph for `-f`.
-  obtain ⟨ρs, hρs, Gs, -, hGs0, hPGs, -, hGsd, hGsn, -, Rs, hRs, hSs⟩ :=
+  obtain ⟨ρs, hρs, Gs, -, hGs0, hPGs, -, hGsd, hGsn, -, -, Rs, hRs, hSs⟩ :=
     exists_negGradientFlow_mem_iff_eq_add_localStableGraph g hf hn hfn ha hA hP hAP hα hs hu
   obtain ⟨hA', hQ', hAQ, hs', hu'⟩ :=
     vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
-  obtain ⟨ρu, hρu, Gu, -, hGu0, hQGu, -, hGud, hGun, -, Ru, hRu, hSu⟩ :=
+  obtain ⟨ρu, hρu, Gu, -, hGu0, hQGu, -, hGud, hGun, -, -, Ru, hRu, hSu⟩ :=
     exists_negGradientFlow_mem_iff_eq_add_localStableGraph g hf.neg hn hfn.neg ha.neg hA'
       hQ' hAQ hα hs' hu'
   have hPQ (v : E) : P v + Q v = v := by simp [hQ]
@@ -241,7 +241,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   have hμQ : ‖Θ z‖ < δ / (‖Q‖ + 1) :=
     hzμ.trans_le ((min_le_right _ _).trans (min_le_right _ _))
   constructor
-  · rw [(hSs _ hy (hκy ▸ hzη.trans_le (min_le_left _ _))).1, hκy]
+  · rw [hSs _ hy (hκy ▸ hzη.trans_le (min_le_left _ _)), hκy]
     exact exists_eq_add_iff_mem_range hP hPQ hPGs hGu0 hΘz hzΘ hzs.1
       (hδΘ (mem_ball_zero_iff.2 (hsmall P hμP)))
   · have hrev : (∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ S) ↔
@@ -250,7 +250,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       simp only [Flow.reverse_apply]
       exact ⟨fun h t ht ↦ h (-t) (by linarith), fun h t ht ↦ by
         simpa using h (-t) (by linarith)⟩
-    rw [hrev, (hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _))).1, hκy, ← hQ,
+    rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), hκy, ← hQ,
       exists_eq_add_iff_mem_range hQ' (fun v ↦ by rw [add_comm, hPQ]) hQGu hGs0
         (fun v ↦ by rw [hΘz, add_right_comm]) hzΘ hzs.2
         (hδΘ (mem_ball_zero_iff.2 (hsmall Q hμQ)))]

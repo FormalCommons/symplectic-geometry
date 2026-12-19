@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartComparison
 public import TauCeti.Topology.Homeomorph.SetCongr
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NeighborhoodExcision
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
 # The collar suspension through a chart
@@ -24,7 +24,7 @@ coefficient object, as the composite of four isomorphisms:
    collar at depth `1 / 2`;
 3. the map induced by the inclusion `(Y, Y ∖ {q}) ⟶ (M, M ∖ {q})`, an isomorphism by excision
    since `Y` is a neighbourhood of `q` in `M`
-   (`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`);
+   (`TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`);
 4. the comparison `TauCeti.localHomologyChartIso` of the local homology of `M` at `q` and at `p`
    through a compact set of the chart `φ`, star-convex about both points.
 
@@ -142,8 +142,10 @@ def localHomologyIso (k : ℕ) :
       simp only [mem_preimage, Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply,
         mem_singleton_iff, Subtype.ext_iff] at hx ⊢
       exact hx.trans c.coe_base.symm) k
-  have := isIso_localHomologyMap_subtypeVal_of_mem_nhds R c.mem_nhds c.subtypeVal_preimage_subset
-    (k + 1)
+  have : IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y) c.subtypeVal_preimage_subset
+      (k + 1)) :=
+    isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
+      (Subtype.range_coe ▸ c.mem_nhds) c.subtypeVal_preimage_subset (k + 1)
   asIso (localHomologyMap R _ c.preimageVal_symm_preimage_subset k) ≪≫
     IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
       c.inter_collarSegment_subset R c.isOpen_preimage k ≪≫

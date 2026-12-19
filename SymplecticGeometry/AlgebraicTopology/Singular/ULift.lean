@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Singular.Reduced
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.ULift
 
@@ -316,6 +317,23 @@ lemma map_homologyMap_comp_uliftSingularHomologyIso_hom {X Y : TopCat.{v}} (f : 
   rw [uliftSingularHomologyIso_hom, uliftSingularHomologyIso_hom, Category.assoc,
     SSet.map_homologyMap_comp_uliftHomologyIso_hom_assoc, ← SSet.homologyMap_comp,
     ← SSet.homologyMap_comp, uliftFunctor_map_toSSet_map_comp_toSSetUliftIso_inv]
+
+/-- The comparison `TopCat.uliftSingularHomologyIso` sends the universe lift of the class of a
+point `x` of `X` to the class of the corresponding point of the lift of `X`. -/
+@[reassoc]
+lemma map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom (X : TopCat.{v})
+    (M : ModuleCat.{v} k) (x : X) :
+    (ModuleCat.uliftFunctor.{u} k).map (TauCeti.singularHomology₀Section M x) ≫
+        (X.uliftSingularHomologyIso M 0).hom =
+      TauCeti.singularHomology₀Section ((ModuleCat.uliftFunctor.{u} k).obj M)
+        (X.uliftFunctorObjHomeo.{u} x) := by
+  rw [uliftSingularHomologyIso_hom, TauCeti.singularHomology₀Section_def,
+    TauCeti.singularHomology₀Section_def]
+  -- Singular homology is the homology of the singular simplicial set only up to unfolding, so the
+  -- simplicial statements are composed as terms.
+  refine (SSet.map_ιHomology₀_comp_uliftHomologyIso_hom_assoc (toSSet.obj X) M _ _).trans
+    ((SSet.ιHomology₀_homologyMap _ _ _).trans (congrArg _ (toSSetObj₀Equiv.injective ?_)))
+  simp [toSSetObj₀Equiv_apply, toSSetObj₀Equiv_symm_apply]
 
 end TopCat
 

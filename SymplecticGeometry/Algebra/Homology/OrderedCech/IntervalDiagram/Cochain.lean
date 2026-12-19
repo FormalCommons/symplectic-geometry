@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Homology.Homotopy
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.TotalComplex.Functor
 public import SymplecticGeometry.Order.Extension.Linear
+public import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagComplexComp
 import SymplecticGeometry.Algebra.Homology.Embedding.TruncLEHomology
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
@@ -266,7 +267,7 @@ lemma hocolimι_d (A : IntervalDiagram S (CochainComplex D ℤ)) {s : Finset (Li
         ((A.map (homOfLE (flagInterval_mono hs (hs.erase (by omega) i.val)
           (erase_subset _ _))).op).f q ≫
           A.hocolimι (hs.erase (by omega) i.val) (p := p)
-            (by rw [card_erase_of_mem i.property, hp, Nat.add_sub_cancel]) (n + 1) q
+            (card_erase_of_mem_of_card_eq_add_one i.property hp) (n + 1) q
             (by omega)) +
       ((-1 : ℤ) ^ (p + 1)) • ((A.obj (op (flagInterval hs))).d q (q + 1) ≫
         A.hocolimι hs hp (n + 1) (q + 1) (by omega)) := by

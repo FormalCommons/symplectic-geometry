@@ -99,12 +99,8 @@ theorem isCoherentOrientation_iff_toFinsetFinsupp {n : ℕ}
   · have := h ⟨⟨σ, (mem_addSingletons K).2 (Or.inl hσ)⟩, hσc⟩
     rwa [← OrderedSimplicialChain.toFinsetFinsupp_apply_val] at this
   · rw [← OrderedSimplicialChain.toFinsetFinsupp_apply_val]
-    refine h _ ?_ σ.property
-    rcases (mem_addSingletons K).1 σ.val.property with h | ⟨v, hv⟩
-    · exact h
-    · have := σ.property
-      rw [hv, card_singleton] at this
-      omega
+    exact h _ (mem_of_mem_addSingletons_of_one_lt_card σ.val.property
+      (by rw [σ.property]; omega)) σ.property
 
 end Finset
 

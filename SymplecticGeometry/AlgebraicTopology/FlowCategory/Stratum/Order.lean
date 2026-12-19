@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.AddVertex
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Merge
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Prod
 
 /-!
 # The order on the strata of a triple
@@ -39,6 +40,10 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   maps can be defined along it, with its concatenation `Stratum.Chain.append`; the only chain
   from `s` to itself is `Stratum.Chain.nil s` (`Stratum.Chain.eq_nil`);
   `Stratum.nonempty_chain_iff_le`: there is a chain from `s` to `s'` exactly when `s ≤ s'`.
+* `Stratum.prod_le_prod_iff` (with `Stratum.prod_le_prod`, `Stratum.prod_mono_left`,
+  `Stratum.prod_mono_right`): the product of strata along a product map is monotone in both
+  arguments and reflects the order; `Stratum.Iic_prod`: the strata below `Stratum.prod h s₁ s₂`
+  are the products of strata below `s₁` and `s₂`.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
   moves down by one if it is the factor `i` of `s` or a later one
@@ -418,6 +423,62 @@ theorem nonempty_chain_iff_le {s s' : Stratum t} : Nonempty (Chain s s') ↔ s �
     cases hstep with
     | merge i h₀ h₁ => exact ⟨.merge i h₀ h₁ c⟩
     | addVertex hv => exact ⟨.addVertex hv c⟩
+
+/-! ### The order on products of strata -/
+
+section prod
+
+variable {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) {s₁ s₁' : Stratum t₁} {s₂ s₂' : Stratum t₂}
+
+/-- The product of strata along a product map is monotone in both arguments and reflects the
+order: the vertices and cut pairs of the factors are read off from those of the product
+(`Stratum.preimage_embLeft_vertices_prod`, `Stratum.preimage_map_embLeft_cuts_prod` and their
+`embRight` versions). -/
+@[simp]
+theorem prod_le_prod_iff : prod h s₁ s₂ ≤ prod h s₁' s₂' ↔ s₁ ≤ s₁' ∧ s₂ ≤ s₂' := by
+  simp only [le_iff]
+  refine ⟨fun ⟨hv, hc⟩ ↦ ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, fun ⟨⟨hv₁, hc₁⟩, ⟨hv₂, hc₂⟩⟩ ↦ ⟨?_, ?_⟩⟩
+  · rw [← preimage_embLeft_vertices_prod h s₁ s₂, ← preimage_embLeft_vertices_prod h s₁' s₂']
+    exact Set.preimage_mono hv
+  · rw [← preimage_map_embLeft_cuts_prod h s₁ s₂, ← preimage_map_embLeft_cuts_prod h s₁' s₂']
+    exact Set.preimage_mono (Set.inter_subset_inter_left _ hc)
+  · rw [← preimage_embRight_vertices_prod h s₁ s₂, ← preimage_embRight_vertices_prod h s₁' s₂']
+    exact Set.preimage_mono hv
+  · rw [← preimage_map_embRight_cuts_prod h s₁ s₂, ← preimage_map_embRight_cuts_prod h s₁' s₂']
+    exact Set.preimage_mono (Set.inter_subset_inter_left _ hc)
+  · rw [vertices_prod, vertices_prod]
+    exact Set.union_subset_union (Set.image_mono hv₁) (Set.image_mono hv₂)
+  · rw [cuts_prod, cuts_prod]
+    exact Set.union_subset_union (Set.image_mono hc₁) (Set.image_mono hc₂)
+
+/-- The product of strata along a product map is monotone in both arguments. -/
+theorem prod_le_prod (h₁ : s₁ ≤ s₁') (h₂ : s₂ ≤ s₂') : prod h s₁ s₂ ≤ prod h s₁' s₂' :=
+  (prod_le_prod_iff h).2 ⟨h₁, h₂⟩
+
+/-- The product of strata along a product map is monotone in its first argument. -/
+theorem prod_mono_left (s₂ : Stratum t₂) : Monotone fun s₁ : Stratum t₁ ↦ prod h s₁ s₂ :=
+  fun _ _ h₁ ↦ prod_le_prod h h₁ le_rfl
+
+/-- The product of strata along a product map is monotone in its second argument. -/
+theorem prod_mono_right (s₁ : Stratum t₁) : Monotone (prod h s₁) :=
+  fun _ _ h₂ ↦ prod_le_prod h le_rfl h₂
+
+/-- The strata below a product of strata are the products of strata below its factors
+[Pardon2016, §7.1]: a stratum below `prod h s₁ s₂` keeps the cut pair of `h`, so it is a product
+(`Stratum.cut_mem_cuts_iff_exists_prod`). -/
+theorem Iic_prod (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    Set.Iic (prod h s₁ s₂) = Set.image2 (prod h) (Set.Iic s₁) (Set.Iic s₂) := by
+  ext s
+  simp only [Set.mem_Iic, Set.mem_image2]
+  refine ⟨fun hs ↦ ?_, ?_⟩
+  · obtain ⟨s₁', s₂', rfl⟩ := (cut_mem_cuts_iff_exists_prod h).1
+      (cuts_subset_of_le hs ((cut_mem_cuts_iff_exists_prod h).2 ⟨s₁, s₂, rfl⟩))
+    obtain ⟨h₁, h₂⟩ := (prod_le_prod_iff h).1 hs
+    exact ⟨s₁', h₁, s₂', h₂, rfl⟩
+  · rintro ⟨s₁', h₁, s₂', h₂, rfl⟩
+    exact prod_le_prod h h₁ h₂
+
+end prod
 
 end Stratum
 
