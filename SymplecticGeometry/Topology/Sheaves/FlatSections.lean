@@ -10,6 +10,7 @@ public import TauCeti.AlgebraicTopology.LocalCoefficient
 public import Mathlib.Topology.Subpath
 public import Mathlib.Topology.Connected.LocallyPathConnected
 public import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Module
+import SymplecticGeometry.Topology.LocallyConstant.Joined
 import SymplecticGeometry.Topology.Path
 import TauCeti.Topology.Homotopy.Path
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Corners
@@ -374,8 +375,7 @@ theorem mem_flatSubmodule_constantFunctor_iff {U : Set Y}
 over `U`: it is constant along each path in `U`. -/
 theorem coe_mem_flatSubmodule_constantFunctor {U : Set Y} (f : LocallyConstant U M) :
     ⇑f ∈ ((constantFunctor Y).obj M).flatSubmodule U :=
-  (mem_flatSubmodule_constantFunctor_iff M f).mpr fun _ _ ⟨γ⟩ ↦ by
-    simpa using (f.isLocallyConstant.comp_continuous γ.continuous).apply_eq_of_preconnectedSpace 0 1
+  (mem_flatSubmodule_constantFunctor_iff M f).mpr fun _ _ ↦ f.isLocallyConstant.apply_eq_of_joined
 
 /-- On a locally path-connected subset `U`, a flat section of the constant local system is a
 locally constant function. Without the hypothesis this fails: on the rationals every path is
@@ -385,9 +385,7 @@ theorem isLocallyConstant_of_mem_flatSubmodule_constantFunctor {U : Set Y}
     {s : ∀ x : U, ((constantFunctor Y).obj M).obj (FundamentalGroupoid.mk (x : Y))}
     (hs : s ∈ ((constantFunctor Y).obj M).flatSubmodule U) :
     IsLocallyConstant (X := U) (Y := (M : Type w)) fun x ↦ s x :=
-  (IsLocallyConstant.iff_eventually_eq _).mpr fun x ↦ by
-    filter_upwards [(IsOpen.pathComponent x).mem_nhds (mem_pathComponent_self x)] with y hy
-    exact ((mem_flatSubmodule_constantFunctor_iff M s).mp hs x y hy).symm
+  .of_forall_joined ((mem_flatSubmodule_constantFunctor_iff M s).mp hs)
 
 variable (U : Set Y)
 

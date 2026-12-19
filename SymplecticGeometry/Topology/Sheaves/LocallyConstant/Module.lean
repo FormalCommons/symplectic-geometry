@@ -5,10 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
+public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Topology.LocallyConstant.Algebra
-public import Mathlib.Topology.Sheaves.LocalPredicate
+public import Mathlib.Topology.Sheaves.Sheaf
 import Mathlib.Algebra.Category.ModuleCat.Limits
+import Mathlib.Topology.Sheaves.LocalPredicate
 import TauCeti.Topology.Sheaves.LocallyConstant.Basic
 
 /-!
