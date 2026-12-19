@@ -33,7 +33,8 @@ the orbit stays at or above the level of `a`, hence near `a`
 (`Flow.exists_mem_nhds_forall_apply_mem_of_le`, since a nondegenerate critical point is an
 isolated rest point). Read in `q`, the orbit is then a solution of `γ' = V γ` for the coordinate
 field `V` of `-∇f`, which vanishes at `0` with derivative `A`
-(`SymplecticGeometry.mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt`), and it avoids `0`.
+(`SymplecticGeometry.exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow`), and it avoids
+`0`.
 At the second passage it lies in the cone `ν₂ < ν₁`, so `ν₁ = ‖L₁ (P ·)‖ ^ 2` strictly decreases
 along it (`ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`), which is
 absurd since `ν₁` is `r ^ 2` at both passages.
@@ -108,21 +109,15 @@ theorem exists_pos_forall_norm_lt_of_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E
         ‖q (negGradientFlow g hf s y)‖ < R ∧ negGradientFlow g hf s y ≠ a) →
       ‖L₂ ((1 - P) (q (negGradientFlow g hf t y)))‖ < ‖L₁ (P (q (negGradientFlow g hf t y)))‖ →
       ‖L₁ (P (q (negGradientFlow g hf t y)))‖ < ‖L₁ (P (q y))‖ := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The coordinate field of `-∇f` in `q` vanishes at `0` with derivative `A`.
-  obtain ⟨hV0, hVd⟩ := mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt g hf hcrit hA hq haq hqd
-  rw [hqa] at hV0 hVd
-  -- The coordinate field, as a map of `E` (its values lie in tangent spaces of `E`, which are
-  -- `E` by definition).
-  let V : E → E := mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)
-  have hV0' : V 0 = 0 := hV0
-  have hVd' : HasFDerivAt V A 0 := hVd
+  -- Read in `q`, the orbits solve `γ' = V γ` for a map `V` vanishing at `0` with derivative `A`.
+  obtain ⟨V, hV0, hVd, hγ⟩ :=
+    exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow g hf hcrit hA hq haq hqa hqd
   obtain ⟨R, hR, hcone⟩ :=
-    ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0' hVd' hP hAP L₁
-      L₂ hc hL₁A hL₂A
+    ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq hV0 hVd hP hAP L₁ L₂
+      hc hL₁A hL₂A
   refine ⟨R, hR, fun y t ht hU hlt ↦ ?_⟩
   obtain ⟨-, hanti⟩ := hcone (fun s ↦ q (negGradientFlow g hf s y)) 0 t
-    (fun s hs ↦ hasDerivAt_comp_negGradientFlow g hf hq (hU s hs).1) (fun s hs ↦ (hU s hs).2.1)
+    (fun s hs ↦ hγ y s (hU s hs).1) (fun s hs ↦ (hU s hs).2.1)
     (fun s hs h0 ↦ (hU s hs).2.2 (q.injOn (hU s hs).1 haq (h0.trans hqa.symm)))
   have h := hanti (pow_lt_pow_left₀ hlt (norm_nonneg _) two_ne_zero) (left_mem_Icc.2 ht.le)
     (right_mem_Icc.2 ht.le) ht
@@ -173,13 +168,6 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
       (by rw [inner_neg_right]; linarith [hL₁A v]) h
   have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
     eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
-  -- The two norms against the norm of `E`.
-  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_norm_apply_le_mul_norm_apply_apply
-    (P : E →ₗ[ℝ] E) (by simpa using hL₁)
-  obtain ⟨C₂, hC₂, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
-    ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
-  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by simpa using hC₁L z
-  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by simpa using hC₂L z
   -- Near `a`, the stable component decreases along orbits that end in the cone.
   obtain ⟨R, hR, hdec⟩ := exists_pos_forall_norm_lt_of_negGradientFlow g hf hcrit hA hP hAP hq haq
     hqa hqd L₁ L₂ hc hL₁A hL₂A
@@ -196,29 +184,22 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
       (eventually_eq_of_mem_criticalPoints (hf.contMDiffAt.of_le one_le_two) fun _ ↦ ha)
   obtain ⟨W, hW, hWU⟩ := Flow.exists_mem_nhds_forall_apply_mem_of_le hf.continuous
     (fun _ ↦ strictAnti_negGradientFlow g hf) (negGradientFlow_eq_self g hf hcrit) hisol hU
-  obtain ⟨ε, hε, hεW⟩ := Metric.mem_nhds_iff.1 (inter_mem (q.open_target.mem_nhds h0t)
-    ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
+  -- Small boxes lie in the target of `q`, and `q.symm` maps them into `W`.
+  obtain ⟨r₂, hr₂, hbox⟩ : ∃ r₂ > 0, ∀ r ≤ r₂, ∀ z, ‖L₁ (P z)‖ ≤ r →
+      ‖L₂ ((1 - P) z)‖ ≤ r → z ∈ q.target ∧ q.symm z ∈ W := by
+    simpa using (L₁ : E →ₗ[ℝ] F₁).exists_pos_forall_mem_of_norm_apply_le (L₂ : E →ₗ[ℝ] F₂)
+      (P : E →ₗ[ℝ] E) (by simpa using hL₁) (by simpa using hL₂)
+      (inter_mem (q.open_target.mem_nhds h0t)
+        ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
   set δ := min δ₁ (1 / 2)
   have hδ : 0 < δ := lt_min hδ₁ (by norm_num)
-  set r₀ := min r₁ (ε / (C₁ + C₂ + 1))
-  have hr₀ : 0 < r₀ := lt_min hr₁ (by positivity)
+  set r₀ := min r₁ r₂
+  have hr₀ : 0 < r₀ := lt_min hr₁ hr₂
   -- A point of the entrance face of a box of radius `r ≤ r₀`.
   have hpt (r : ℝ) (hr : 0 < r) (hrr : r ≤ r₀) (z : E) (h1 : ‖L₁ (P z)‖ = r)
       (h2 : ‖L₂ ((1 - P) z)‖ ≤ δ * r) : z ∈ q.target ∧ q.symm z ∈ W ∧ f a < f (q.symm z) := by
-    have hzε : z ∈ ball (0 : E) ε := by
-      rw [mem_ball_zero_iff]
-      have hr₀ε : r * (C₁ + C₂ + 1) ≤ ε :=
-        (le_div_iff₀ (by positivity)).1 (hrr.trans (min_le_right _ _))
-      have hδr : δ * r ≤ r := mul_le_of_le_one_left hr.le ((min_le_right _ _).trans (by norm_num))
-      calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
-        _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
-        _ ≤ C₁ * r + C₂ * r := by
-          gcongr
-          · exact h1 ▸ hC₁P z
-          · exact (hC₂P z).trans (mul_le_mul_of_nonneg_left (h2.trans hδr) hC₂.le)
-        _ < r * (C₁ + C₂ + 1) := by nlinarith
-        _ ≤ ε := hr₀ε
-    obtain ⟨hzt, hzW⟩ := hεW hzε
+    have hδr : δ * r ≤ r := mul_le_of_le_one_left hr.le ((min_le_right _ _).trans (by norm_num))
+    obtain ⟨hzt, hzW⟩ := hbox r (hrr.trans (min_le_right _ _)) z h1.le (h2.trans hδr)
     exact ⟨hzt, hzW, (hface r hr (hrr.trans (min_le_left _ _)) z).1 h1
       (h2.trans (mul_le_mul_of_nonneg_right (min_le_left _ _) hr.le))⟩
   -- An orbit from the face back to the face in positive time contradicts `hdec`.
