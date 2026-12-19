@@ -350,6 +350,7 @@ theorem toCappedOrbit_mk
 /-- **The comparison turns the plan's recapping into Tau Ceti's**: translating a capped orbit by a
 spherical class `h` translates its image by minus the class of `h` in the period group
 `TauCeti.Floer.SphericalPeriodGroup area chern`. -/
+@[simp]
 theorem toCappedOrbit_vadd (h : sphericalClasses M 1) (p : DiscCappedOrbit ω H) :
     toCappedOrbit area chern (h +ᵥ p) =
       (-(h : SphericalPeriodGroup area chern)) +ᵥ toCappedOrbit area chern p := by
