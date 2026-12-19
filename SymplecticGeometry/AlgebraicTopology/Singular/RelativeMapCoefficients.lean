@@ -1,0 +1,143 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Singular.ReducedRelative
+public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.MapCoefficients
+public import SymplecticGeometry.AlgebraicTopology.Singular.ReducedMapCoefficients
+
+/-!
+# Relative singular homology along an exact functor of coefficients
+
+Let `F : C ⥤ D` be an additive functor between abelian categories with coproducts that preserves
+coproducts and homology, and let `R : C`. Tau Ceti's
+`CategoryTheory.Functor.singularHomologyFunctorObjCompIso` identifies `F (Hₙ(X; R))` with
+`Hₙ(X; F R)` for a space `X`. This file gives the same identification for the relative singular
+homology of a topological pair `P`, as the identification
+`SSetPair.homologyMapCoefficientsIso` of its singular simplicial pair, and shows that it is
+compatible with the long exact sequence of the pair.
+
+## Main declarations
+
+* `TopPair.singularHomologyMapCoefficientsIso F R P n : F (Hₙ(P; R)) ≅ Hₙ(P; F R)`, natural in
+  the pair (`TopPair.singularHomologyMapCoefficientsIso_hom_naturality`), and
+  `TopPair.singularHomologyFunctorCompIso F R n`, the same as an isomorphism of functors on
+  topological pairs.
+* `TopPair.map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom`: it is compatible
+  with the quotient map `TopPair.singularHomologyπ` from the homology of the ambient space, through
+  `singularHomologyFunctorObjCompIso`.
+* `TopPair.map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom`: it is compatible
+  with the connecting morphism `TopPair.singularHomologyδ`.
+* `TopPair.map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso_hom`: it is
+  compatible with the reduced connecting morphism `TopPair.reducedSingularHomologyδ`, through
+  `CategoryTheory.Functor.reducedSingularHomologyFunctorCompIso`, in every degree.
+
+The last proof follows that of Tau Ceti's `TopPair.reducedSingularHomologyδ_coefficient_naturality`,
+which compares two coefficient objects of one category.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.1.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits AlgebraicTopology TauCeti
+
+universe w v v' u u'
+
+namespace TopPair
+
+variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian C] [Abelian D]
+  [HasCoproducts.{w} C] [HasCoproducts.{w} D] (F : C ⥤ D) [F.Additive]
+  [∀ T : Type w, PreservesColimitsOfShape (Discrete T) F] [F.PreservesHomology] (R : C)
+  (P : TopPair.{w})
+
+/-- **Relative singular homology commutes with an exact coproduct-preserving functor of
+coefficients**: `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` for a topological pair `P`, the identification
+`SSetPair.homologyMapCoefficientsIso` for its singular simplicial pair. -/
+def singularHomologyMapCoefficientsIso (n : ℕ) :
+    F.obj (P.singularHomology R n) ≅ P.singularHomology (F.obj R) n :=
+  SSetPair.homologyMapCoefficientsIso F R (toSSetPair.obj P) n
+
+lemma singularHomologyMapCoefficientsIso_def (n : ℕ) :
+    P.singularHomologyMapCoefficientsIso F R n =
+      SSetPair.homologyMapCoefficientsIso F R (toSSetPair.obj P) n :=
+  (rfl)
+
+variable {P} in
+/-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is natural in the topological pair `P`. -/
+@[reassoc]
+lemma singularHomologyMapCoefficientsIso_hom_naturality {Q : TopPair.{w}} (f : P ⟶ Q) (n : ℕ) :
+    F.map (TopPair.singularHomologyMap f R n) ≫ (Q.singularHomologyMapCoefficientsIso F R n).hom =
+      (P.singularHomologyMapCoefficientsIso F R n).hom ≫
+        TopPair.singularHomologyMap f (F.obj R) n :=
+  SSetPair.homologyMapCoefficientsIso_hom_naturality F R (toSSetPair.map f) n
+
+/-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` as an isomorphism of functors on topological
+pairs. -/
+def singularHomologyFunctorCompIso (n : ℕ) :
+    singularHomologyFunctor R n ⋙ F ≅ singularHomologyFunctor (F.obj R) n :=
+  Functor.isoWhiskerRight (eqToIso (singularHomologyFunctor_eq_toSSetPair_comp R n)) F ≪≫
+    Functor.isoWhiskerLeft toSSetPair (SSetPair.homologyFunctorCompIso F R n) ≪≫
+    eqToIso (singularHomologyFunctor_eq_toSSetPair_comp (F.obj R) n).symm
+
+/-- The component at a pair `P` of `TopPair.singularHomologyFunctorCompIso` is
+`TopPair.singularHomologyMapCoefficientsIso`, up to the identification of the value of
+`TopPair.singularHomologyFunctor` at `P` with `P.singularHomology`. -/
+lemma singularHomologyFunctorCompIso_hom_app (n : ℕ) :
+    (singularHomologyFunctorCompIso F R n).hom.app P =
+      F.map (eqToHom (singularHomologyFunctor_obj P R n)) ≫
+        (P.singularHomologyMapCoefficientsIso F R n).hom ≫
+        eqToHom (singularHomologyFunctor_obj P (F.obj R) n).symm := by
+  simp [singularHomologyFunctorCompIso, singularHomologyMapCoefficientsIso_def, eqToHom_map]
+
+/-- The identification `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` is compatible with the quotient maps from the
+homology of the ambient space `X`, through `F (Hₙ(X; R)) ≅ Hₙ(X; F R)`. -/
+@[reassoc]
+lemma map_singularHomologyπ_comp_singularHomologyMapCoefficientsIso_hom (n : ℕ) :
+    F.map (P.singularHomologyπ R n) ≫ (P.singularHomologyMapCoefficientsIso F R n).hom =
+      (Functor.singularHomologyFunctorObjCompIso F R n).hom.app P.fst ≫
+        P.singularHomologyπ (F.obj R) n := by
+  rw [Functor.singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom,
+    singularHomologyMapCoefficientsIso_def]
+  exact SSetPair.map_homologyπ_comp_homologyMapCoefficientsIso_hom F R _ n
+
+/-- **The connecting morphism of a topological pair commutes with an exact functor of
+coefficients**: `F` applied to the connecting morphism `Hₙ(P; R) ⟶ Hₘ(A; R)` to the homology of
+the subspace `A`, followed by `F (Hₘ(A; R)) ≅ Hₘ(A; F R)`, is `F (Hₙ(P; R)) ≅ Hₙ(P; F R)` followed
+by the connecting morphism with coefficients `F R`. -/
+@[reassoc]
+lemma map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom (n m : ℕ)
+    (h : m + 1 = n) :
+    F.map (P.singularHomologyδ R n m h) ≫
+        (Functor.singularHomologyFunctorObjCompIso F R m).hom.app P.snd =
+      (P.singularHomologyMapCoefficientsIso F R n).hom ≫ P.singularHomologyδ (F.obj R) n m h := by
+  rw [Functor.singularHomologyFunctorObjCompIso_hom_app_eq_homologyMapCoefficientsIso_hom,
+    singularHomologyMapCoefficientsIso_def]
+  exact SSetPair.map_homologyδ_comp_homologyMapCoefficientsIso_hom F R _ n m h
+
+/-- **The reduced connecting morphism of a topological pair commutes with an exact functor of
+coefficients**: `F` applied to the reduced connecting morphism `Hₖ₊₁(P; R) ⟶ H̃ₖ(A; R)`, followed
+by `F (H̃ₖ(A; R)) ≅ H̃ₖ(A; F R)`, is `F (Hₖ₊₁(P; R)) ≅ Hₖ₊₁(P; F R)` followed by the reduced
+connecting morphism with coefficients `F R`, in every degree `k`, `0` included. -/
+@[reassoc]
+theorem map_reducedSingularHomologyδ_comp_reducedSingularHomologyFunctorCompIso_hom (k : ℕ) :
+    F.map (P.reducedSingularHomologyδ R k) ≫
+        (Functor.reducedSingularHomologyFunctorCompIso F R k).hom.app P.snd =
+      (P.singularHomologyMapCoefficientsIso F R (k + 1)).hom ≫
+        P.reducedSingularHomologyδ (F.obj R) k := by
+  rw [← cancel_mono ((reducedSingularHomologyι (F.obj R) k).app P.snd), Category.assoc,
+    Category.assoc, Functor.reducedSingularHomologyFunctorCompIso_hom_app_ι,
+    reducedSingularHomologyδ_comp_ι, ← F.map_comp_assoc, reducedSingularHomologyδ_comp_ι]
+  exact map_singularHomologyδ_comp_singularHomologyFunctorObjCompIso_hom F R P (k + 1) k rfl
+
+end TopPair
+
+end
