@@ -44,16 +44,11 @@ together the cases proved in the files of the diamond:
 
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.exists_reflGen_iso`: the diamond
   property up to isomorphism for contraction steps in the stable range.
-* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso`: a chain of
-  contraction steps out of a curve whose components are connected can be carried along an arrow
-  to another such curve. With the diamond, this is what Newman's argument uses.
 
 The proof of the diamond follows the case split of Tau Ceti's
 `TauCeti.DualGraph.LabelledStabilizationStep.exists_reflGen_iso` (`DualGraph/Stabilization.lean`),
 which proves the same for labelled dual graphs, with the cases on curves in place of those on
-graphs. The transport of chains adapts Tau Ceti's
-`TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_iso` (`DualGraph/Iso.lean`), by
-the same induction along the chain, from labelled dual graphs to curves.
+graphs.
 
 ## References
 
@@ -69,7 +64,7 @@ public section
 open CategoryTheory
 open scoped ContDiff Manifold
 
-universe u u₁ u₂
+universe u
 
 namespace TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
@@ -135,34 +130,6 @@ theorem ContractionStep.exists_reflGen_iso {C C₁ C₂ : AuxiliaryMarkedCurve.{
       · obtain ⟨D₁, D₂, hD₁, hD₂, e⟩ := C.exists_contractionStep_contractBridge_iso hne hbridge₁
           hp₁ hm₁ hg₁ hbridge₂ hp₂ hm₂ hg₂ fun k hk ↦ hadj ⟨k, hk⟩
         exact ⟨D₁, D₂, .single hD₁, .single hD₂, e⟩
-
-/-- **A contraction step keeps the components connected**: the components of the contracted curve
-are components of the original one. -/
-theorem ContractionStep.connectedSpace {C C' : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R}
-    [∀ i, ConnectedSpace (C.X i)] (h : ContractionStep C C') (i : C'.ι) :
-    ConnectedSpace (C'.X i) := by
-  -- The contractions are reducible, with components `C.X i.val`.
-  cases h with
-  | tail => exact inferInstanceAs (ConnectedSpace (C.X i.val))
-  | bridge => exact inferInstanceAs (ConnectedSpace (C.X i.val))
-
-/-- **Chains of contraction steps along isomorphisms.** If `C'` is reached from `C` by finitely
-many contraction steps and `e : C ⟶ D` is an arrow of curves whose components are connected, then
-some `D'` is reached from `D` by finitely many contraction steps, with an arrow `C' ⟶ D'`. -/
-theorem exists_reflTransGen_contractionStep_iso
-    {C C' D : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R} [∀ i, ConnectedSpace (C.X i)]
-    [∀ i, ConnectedSpace (D.X i)] (h : Relation.ReflTransGen ContractionStep C C') (e : C ⟶ D) :
-    ∃ D', Relation.ReflTransGen ContractionStep D D' ∧ Nonempty (C' ⟶ D') := by
-  -- The connectedness of the components goes along the chain, for `ContractionStep.exists_iso`.
-  suffices ∃ D', Relation.ReflTransGen ContractionStep D D' ∧ Nonempty (C' ⟶ D') ∧
-      (∀ i, ConnectedSpace (C'.X i)) ∧ ∀ i, ConnectedSpace (D'.X i) from
-    this.imp fun _ h ↦ ⟨h.1, h.2.1⟩
-  induction h with
-  | refl => exact ⟨D, .refl, ⟨e⟩, inferInstance, inferInstance⟩
-  | tail _ hs ih =>
-    obtain ⟨D₁, hD₁, ⟨e₁⟩, _, _⟩ := ih
-    obtain ⟨D₂, hD₂, e₂⟩ := hs.exists_iso e₁
-    exact ⟨D₂, hD₁.tail hD₂, e₂, hs.connectedSpace, hD₂.connectedSpace⟩
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 

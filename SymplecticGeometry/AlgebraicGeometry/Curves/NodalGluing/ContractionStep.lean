@@ -93,6 +93,12 @@ the case of the diamond of two steps in which both steps contract the same compo
   curves whose components are connected, then `D` has a step to a curve `D'` with an arrow
   `C' ⟶ D'`. Hence isomorphic curves admit steps together
   (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_contractionStep_congr`).
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_iso`: the same for
+  a chain of steps, which keeps the components connected
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep.connectedSpace`). The proof adapts
+  Tau Ceti's `TauCeti.DualGraph.exists_reflTransGen_labelledStabilizationStep_iso`
+  (`DualGraph/Iso.lean`), by the same induction along the chain, from labelled dual graphs to
+  curves.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractTail_eq_contractTail`: two contractions of
   the same tail are equal.
 
@@ -851,6 +857,32 @@ theorem exists_contractionStep_congr (e : C ⟶ D) :
     (∃ C', ContractionStep C C') ↔ ∃ D', ContractionStep D D' :=
   ⟨fun ⟨_, h⟩ ↦ (h.exists_iso e).imp fun _ ↦ And.left,
     fun ⟨_, h⟩ ↦ (h.exists_iso (CategoryTheory.Groupoid.inv e)).imp fun _ ↦ And.left⟩
+
+/-- **A contraction step keeps the components connected**: the components of the contracted curve
+are components of the original one. -/
+theorem ContractionStep.connectedSpace (h : ContractionStep C C') (i : C'.ι) :
+    ConnectedSpace (C'.X i) := by
+  -- The contractions are reducible, with components `C.X i.val`.
+  cases h with
+  | tail => exact inferInstanceAs (ConnectedSpace (C.X i.val))
+  | bridge => exact inferInstanceAs (ConnectedSpace (C.X i.val))
+
+/-- **Chains of contraction steps along isomorphisms.** If `C'` is reached from `C` by finitely
+many contraction steps and `e : C ⟶ D` is an arrow of curves whose components are connected, then
+some `D'` is reached from `D` by finitely many contraction steps, with an arrow `C' ⟶ D'`. -/
+theorem exists_reflTransGen_contractionStep_iso (h : Relation.ReflTransGen ContractionStep C C')
+    (e : C ⟶ D) :
+    ∃ D', Relation.ReflTransGen ContractionStep D D' ∧ Nonempty (C' ⟶ D') := by
+  -- The connectedness of the components goes along the chain, for `ContractionStep.exists_iso`.
+  suffices ∃ D', Relation.ReflTransGen ContractionStep D D' ∧ Nonempty (C' ⟶ D') ∧
+      (∀ i, ConnectedSpace (C'.X i)) ∧ ∀ i, ConnectedSpace (D'.X i) from
+    this.imp fun _ h ↦ ⟨h.1, h.2.1⟩
+  induction h with
+  | refl => exact ⟨D, .refl, ⟨e⟩, inferInstance, inferInstance⟩
+  | tail _ hs ih =>
+    obtain ⟨D₁, hD₁, ⟨e₁⟩, _, _⟩ := ih
+    obtain ⟨D₂, hD₂, e₂⟩ := hs.exists_iso e₁
+    exact ⟨D₂, hD₁.tail hD₂, e₂, hs.connectedSpace, hD₂.connectedSpace⟩
 
 end AuxiliaryMarkedCurve
 
