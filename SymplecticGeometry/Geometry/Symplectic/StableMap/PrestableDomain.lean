@@ -10,7 +10,6 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 public import TauCeti.AlgebraicTopology.Singular.SurfaceGenus
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Confluence
 import TauCeti.Geometry.Manifold.ChartedSpace
 
