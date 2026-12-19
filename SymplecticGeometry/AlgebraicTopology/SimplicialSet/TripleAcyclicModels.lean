@@ -33,8 +33,10 @@ naturality.
 The proofs adapt those of Tau Ceti's `SSet.tensorChainComplexHomotopy`,
 `SSet.tensorChainComplexHomotopy_hom_naturality` and their auxiliary lemmas, and the cone and its
 boundary formula adapt Tau Ceti's `SSet.stdSimplex.prodConeChain` and
-`SSet.stdSimplex.prodConeChain_d`.  Maps out of the triple tensor products of chain groups are
-described as in Tau Ceti's `SSet.tensorChainComplexXDesc`.
+`SSet.stdSimplex.prodConeChain_d`, and its naturality in the coefficient object
+(`SSet.stdSimplex.tripleProdConeChain_chainComplexFunctor_map_app_f`) adapts
+`SSet.stdSimplex.prodConeChain_chainComplexFunctor_map_app_f`.  Maps out of the triple tensor
+products of chain groups are described as in Tau Ceti's `SSet.tensorChainComplexXDesc`.
 
 ## Main definitions and results
 
@@ -132,6 +134,19 @@ lemma tripleProdConeChain_d (m : ℕ) :
   simp only [Fin.val_succ, pow_succ, mul_neg_one, neg_smul, Finset.sum_neg_distrib,
     sub_eq_add_neg, δ_succ_tripleProdCone]
 
+variable {T} in
+/-- The cone on the simplicial chains of `(Δ[a] ⊗ Δ[b]) ⊗ Δ[c]` is natural in the coefficient
+object. -/
+@[reassoc]
+lemma tripleProdConeChain_chainComplexFunctor_map_app_f {T' : C} (u : T ⟶ T') (m : ℕ) :
+    tripleProdConeChain a b c T m ≫
+        (((chainComplexFunctor C).map u).app (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c])).f (m + 1) =
+      (((chainComplexFunctor C).map u).app (((Δ[a] : SSet.{w}) ⊗ Δ[b]) ⊗ Δ[c])).f m ≫
+        tripleProdConeChain a b c T' m := by
+  ext x
+  rw [ιChainComplex_tripleProdConeChain_assoc, SSet.ιChainComplex_chainComplexFunctor_map_app_f,
+    SSet.ιChainComplex_chainComplexFunctor_map_app_f_assoc, ιChainComplex_tripleProdConeChain]
+
 end Chain
 
 end stdSimplex
@@ -204,6 +219,14 @@ lemma tripleTensorChainComplexX_hom_ext
     (isColimitCofanMkObjOfIsColimit (tensorLeft (R ⊗ S)) _ _
       (M.isColimitChainComplexXCofan T r)) _ _ fun z ↦ ?_
   simpa [tensorHom_def', comp_whiskerRight] using h x y z
+
+omit [∀ J : Type w, PreservesColimitsOfShape (Discrete J) (tensorLeft R)] in
+/-- Maps out of `Cₘ(K; R) ⊗ T` are determined on the summands of the `m`-simplices of `K`. -/
+lemma chainComplexX_whiskerRight_hom_ext {B : C} {m : ℕ}
+    {f g : (K.chainComplex R).X m ⊗ T ⟶ B}
+    (H : ∀ x : K _⦋m⦌, (K.ιChainComplex x ▷ T) ≫ f = (K.ιChainComplex x ▷ T) ≫ g) : f = g :=
+  Cofan.IsColimit.hom_ext (isColimitCofanMkObjOfIsColimit (tensorRight T) _ _
+    (K.isColimitChainComplexXCofan R m)) _ _ fun x ↦ by simpa using H x
 
 end TripleTensor
 
