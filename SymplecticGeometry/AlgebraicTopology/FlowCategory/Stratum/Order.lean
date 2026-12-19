@@ -28,6 +28,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.vertices_mono`, `Stratum.cuts_antitone` (unbundled: `Stratum.vertices_subset_of_le`,
   `Stratum.cuts_subset_of_le`): going up in the order, the vertices can only grow and the cut
   pairs can only shrink.
+* `Stratum.isGreatest_top` (unbundled: `Stratum.le_top'`): the top stratum is the greatest
+  stratum.
 
 ## Implementation notes
 
@@ -156,6 +158,28 @@ lemma vertices_mono : Monotone (vertices : Stratum t → Set (Fin (t.n + 1))) :=
 
 /-- The set of cut pairs is antitone in the stratum. -/
 lemma cuts_antitone : Antitone (cuts : Stratum t → Set _) := fun _ _ ↦ cuts_subset_of_le
+
+/-- Every stratum lies below the top stratum: merging the first two factors while there are at
+least two, and then adding the missing vertices one at a time, reaches `top t`. -/
+lemma le_top' (s : Stratum t) : s ≤ top t := by
+  induction hc : s.codim generalizing s with
+  | zero => exact (s.codim_eq_zero_iff.1 hc).le
+  | succ c ih =>
+    by_cases hm : 1 < s.m
+    · exact (s.le_merge 1 one_pos hm).trans
+        (ih _ (by have := s.codim_merge 1 one_pos hm; omega))
+    · have hℓ : s.ℓ < t.n := by have := s.one_le_m; rw [codim_def] at hc; omega
+      -- `s.j` misses a vertex of `t.σ`, since it has fewer vertices
+      obtain ⟨v, hv⟩ : ∃ v, v ∉ s.vertices := by
+        by_contra! h
+        have := Fintype.card_le_of_surjective s.j fun v ↦ s.mem_vertices.1 (h v)
+        simp only [Fintype.card_fin] at this
+        omega
+      exact (s.le_addVertex hv).trans (ih _ (by have := s.codim_addVertex hv; omega))
+
+/-- The top stratum is the greatest stratum of a triple. -/
+theorem isGreatest_top : IsGreatest Set.univ (top t) :=
+  ⟨Set.mem_univ _, fun s _ ↦ le_top' s⟩
 
 end Stratum
 
