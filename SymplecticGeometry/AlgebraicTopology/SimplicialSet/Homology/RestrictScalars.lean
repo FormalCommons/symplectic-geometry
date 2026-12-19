@@ -17,7 +17,8 @@ Let `f : R →+* S` be a ring homomorphism, `M` an `R`-module, `N` an `S`-module
 `g : M ⟶ f^* N` an `R`-linear map into `N` with scalars restricted along `f`. For a simplicial set
 `X`, the map `g` on coefficients induces a map of complexes of `R`-modules
 `C(X; M) ⟶ f^* C(X; N)`, `∑ mᵢ xᵢ ↦ ∑ g(mᵢ) xᵢ`. The typical case is `ℤ → ℝ`, which turns an
-integral chain into a real one.
+integral chain into a real one. The rings `R` and `S` may live in universes other than that of the
+modules and of the simplicial sets.
 
 ## Main declarations
 
@@ -54,14 +55,14 @@ public section
 
 noncomputable section
 
-universe u
+universe u v w
 
 open CategoryTheory AlgebraicTopology
 open scoped Simplicial
 
 namespace SSet
 
-variable {R S : Type u} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{u} R}
+variable {R : Type v} {S : Type w} [Ring R] [Ring S] (f : R →+* S) {M : ModuleCat.{u} R}
   {N : ModuleCat.{u} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N)
 
 /-- The change of coefficients on simplicial chains along `g : M ⟶ f^* N`,
