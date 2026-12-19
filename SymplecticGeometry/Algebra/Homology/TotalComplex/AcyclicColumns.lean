@@ -29,6 +29,11 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   `K.d (i₀ + 1) i₀ = 0`, the identity of `K.X i₀` gives the projection of `K` onto its column
   `i₀`; `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
   from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
+* `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq`: the inverse of
+  `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the projection
+  `HomologicalComplex₂.totalToExtendOfDToEqZero` of the total complex onto the column `i₀`
+  (defined in `SymplecticGeometry.Algebra.Homology.TotalComplex.DownNat`), followed by Mathlib's
+  `HomologicalComplex.extendHomologyIso`.
 * `HomologicalComplex₂.quasiIso_total_map_mkHomFromSingle`: dually, a quasi-isomorphism `φ`
   from `A` to the column `i₀` with `φ ≫ K.d i₀ k = 0` for all `k` defines a map to `K`
   (`HomologicalComplex.mkHomFromSingle`) which induces a quasi-isomorphism of total complexes.
@@ -139,6 +144,23 @@ lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
         (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).inv ≫
           homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom j := by
   simp [homologyIsoTotalOfAcyclicOfDToEqZero]
+
+/-- The inverse of `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the
+projection `totalToExtendOfDToEqZero`, followed by Mathlib's identification
+`HomologicalComplex.extendHomologyIso` of the homology of the extended column with that of
+`K.X i₀`. -/
+lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j : ℕ) :
+    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
+      homologyMap (K.totalToExtendOfDToEqZero i₀ h) (i₀ + j) ≫
+        ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).hom := by
+  rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_def, homologyMap_comp,
+    homologyMap_comp, Category.assoc, Category.assoc, extendHomologyIso_hom_naturality]
+  congr 1
+  rw [← Category.assoc]
+  congr 1
+  refine Iso.inv_ext ?_
+  rw [homologyIsoTotalOfIsZero_hom, Category.assoc, ← homologyMap_comp_assoc, Iso.hom_inv_id,
+    homologyMap_id, Category.id_comp, Iso.inv_hom_id]
 
 end ToSingle
 
