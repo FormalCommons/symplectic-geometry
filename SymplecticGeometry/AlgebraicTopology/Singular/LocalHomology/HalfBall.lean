@@ -7,7 +7,9 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Geometry.Manifold.IsManifold.HalfBall
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 
 /-!
@@ -78,6 +80,59 @@ theorem isZero_localHomology_symm_image_closedBall_halfSpace [ProperSpace E]
   rw [Subtype.image_closedBall]
   exact ((convex_closedBall _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).starConvex
     ⟨mem_closedBall_self hr, c.property⟩
+
+/-- **Local homology of the boundary trace along a closed half-ball.** Let
+`φ : M → {x | 0 ≤ f x}` be a chart of a Hausdorff space, with `f ≠ 0` and `E` finite-dimensional,
+and let `N ⊆ M` and `q ∈ N` with `φ q` on the hyperplane `f = 0`, such that `ball (φ q) r` lies in
+the target of `φ` and the points of `N` in the half-ball `φ.source ∩ φ ⁻¹' ball (φ q) r` are those
+that `φ` sends to the hyperplane. For `0 ≤ s < r`, the restriction
+`Hₖ(N, N ∖ (N ∩ B)) ⟶ Hₖ(N, N ∖ {q})`, with `B = φ.symm '' closedBall (φ q) s`, is an isomorphism
+in every degree `k`: `N ∩ B` is a closed ball of `ker f` in the chart of `N` that `φ` restricts to
+(`OpenPartialHomeomorph.exists_openPartialHomeomorph_ker_halfSpace`). -/
+theorem isIso_localHomologyRestriction_subtype_symm_image_closedBall_halfSpace
+    [FiniteDimensional ℝ E] (hf : f ≠ 0) {N : Set M} {q : N} (hq : (q : M) ∈ φ.source)
+    (hq0 : f (φ q) = 0) {r : ℝ} (hqφ : ball (φ q) r ⊆ φ.target)
+    (hN : ∀ y ∈ φ.source ∩ φ ⁻¹' ball (φ q) r, y ∈ N ↔ f (φ y) = 0) {s : ℝ} (hs : 0 ≤ s)
+    (hsr : s < r) (k : ℕ) :
+    IsIso (localHomologyRestriction R
+      (singleton_subset_iff.2 ⟨φ q, mem_closedBall_self hs, φ.left_inv hq⟩ :
+        {q} ⊆ Subtype.val ⁻¹' (φ.symm '' closedBall (φ q) s)) k) := by
+  obtain ⟨ψ, hsrc, htgt, hψ⟩ :=
+    φ.exists_openPartialHomeomorph_ker_halfSpace hf hq0 (hs.trans_lt hsr) hqφ hN
+  have hqψ : q ∈ ψ.source := hsrc ▸ ⟨hq, mem_ball_self (hs.trans_lt hsr)⟩
+  have hdist {y : N} (hy : y ∈ ψ.source) (z : LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :
+      dist (ψ y) z = dist (φ y : E) z := by
+    rw [Subtype.dist_eq, hψ y hy]
+  have hKt : closedBall (ψ q) s ⊆ ψ.target := fun z hz ↦ by
+    rw [htgt, mem_preimage, mem_ball, dist_comm, ← hdist hqψ, dist_comm]
+    exact (mem_closedBall.1 hz).trans_lt hsr
+  have hK : ψ.symm '' closedBall (ψ q) s = Subtype.val ⁻¹' (φ.symm '' closedBall (φ q) s) := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      have hy := ψ.map_target (hKt hz)
+      refine ⟨φ (ψ.symm z), ?_, φ.left_inv (hsrc ▸ hy).1⟩
+      rw [mem_closedBall, Subtype.dist_eq, ← hψ _ hy, ← hψ _ hqψ, ← Subtype.dist_eq,
+        ψ.right_inv (hKt hz)]
+      exact hz
+    · rintro ⟨x, hx, hxy⟩
+      have hxt : x ∈ φ.target := hqφ (closedBall_subset_ball hsr hx)
+      have hy : y ∈ ψ.source := by
+        rw [hsrc, mem_preimage, ← hxy]
+        refine ⟨φ.map_target hxt, ?_⟩
+        rw [mem_preimage, φ.right_inv hxt]
+        exact closedBall_subset_ball hsr hx
+      refine ⟨ψ y, ?_, ψ.left_inv hy⟩
+      rw [mem_closedBall, Subtype.dist_eq, hψ _ hy, hψ _ hqψ, ← Subtype.dist_eq, ← hxy,
+        φ.right_inv hxt]
+      exact hx
+  have key : ∀ {S T : Set N} (h : S ⊆ T), S = {q} → T = ψ.symm '' closedBall (ψ q) s →
+      IsIso (localHomologyRestriction R h k) := by
+    rintro S T h rfl rfl
+    exact isIso_localHomologyRestriction_symm_image R ψ
+      ((convex_closedBall _ _).starConvex (mem_closedBall_self hs)) (isCompact_closedBall _ _)
+      hKt hqψ (mem_closedBall_self hs) k
+  exact key _ rfl hK.symm
 
 end SymplecticGeometry
 
