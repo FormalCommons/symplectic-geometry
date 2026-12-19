@@ -36,6 +36,11 @@ If instead `f` is monotone along the orbit of `x` and `f x < c`, the crossing ti
 nonnegative (`Flow.levelCrossingTime_nonneg_of_monotone`): the orbit lies below the level at
 every negative time, and the convention gives `0` when it never meets the level.
 
+More generally than for levels, if every orbit of an invariant set `W` meets each of two sets `S`
+and `S'` at exactly one time, then following the flow from `S'` to `S` is a bijection of
+`W ∩ S'` onto `W ∩ S` (`Flow.bijOn_inter_of_existsUnique`). For two levels of one function
+along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCrossingTime`.
+
 ## Main results
 
 * `Flow.levelCrossingTime_eq_of_subsingleton`: on an orbit that meets the level at most once,
@@ -49,6 +54,8 @@ every negative time, and the convention gives `0` when it never meets the level.
 * `Flow.levelCrossingTime_congr`: orbits that lie on their levels at the same times have the
   same crossing time.
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
+* `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between two sets that every orbit
+  of an invariant set meets once.
 -/
 
 public section
@@ -131,6 +138,28 @@ theorem levelCrossingTime_nonneg_of_monotone {X : Type*} [TopologicalSpace X] {�
     simp only [map_zero_apply, apply_flow_levelCrossingTime h] at hle
     exact hle.not_gt hx
   · exact (levelCrossingTime_of_forall_ne (not_exists.1 h)).ge
+
+/-- **Moving between two sets that every orbit meets once.** Let `W` be an invariant set of the
+flow `φ`, and `S`, `S'` two sets that the orbit of every point of `W` meets at exactly one time.
+If `τ` sends each point `x` of `W ∩ S'` to a time at which its orbit lies in `S`, then
+`x ↦ φ (τ x) x` is a bijection from `W ∩ S'` onto `W ∩ S`. -/
+theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow ℝ X}
+    {W S S' : Set X} (hW : IsInvariant φ W) (hS : ∀ x ∈ W, ∃! t, φ t x ∈ S)
+    (hS' : ∀ x ∈ W, ∃! t, φ t x ∈ S') {τ : X → ℝ} (hτ : ∀ x ∈ W ∩ S', φ (τ x) x ∈ S) :
+    Set.BijOn (fun x ↦ φ (τ x) x) (W ∩ S') (W ∩ S) := by
+  refine ⟨fun x hx ↦ ⟨hW _ hx.1, hτ x hx⟩, fun x hx y hy hxy ↦ ?_, fun z hz ↦ ?_⟩
+  · -- `y` lies on the orbit of `x`, at a time when that orbit is in `S'`, as at the time `0`.
+    have hyx : y = φ (τ x - τ y) x := by
+      rw [sub_eq_neg_add, φ.map_add, show φ (τ x) x = φ (τ y) y from hxy, ← φ.map_add,
+        neg_add_cancel, map_zero_apply]
+    have h0 : τ x - τ y = 0 :=
+      (hS' x hx.1).unique (hyx ▸ hy.2) (by rw [map_zero_apply]; exact hx.2)
+    rw [hyx, h0, map_zero_apply]
+  · obtain ⟨s, hs, -⟩ := hS' z hz.1
+    have hy : φ s z ∈ W ∩ S' := ⟨hW s hz.1, hs⟩
+    have hτs : τ (φ s z) + s = 0 := (hS z hz.1).unique (by rw [φ.map_add]; exact hτ _ hy)
+      (by rw [map_zero_apply]; exact hz.2)
+    exact ⟨φ s z, hy, by dsimp only; rw [← φ.map_add, hτs, map_zero_apply]⟩
 
 end Flow
 
