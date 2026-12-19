@@ -402,7 +402,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   list of triples), `Stratum.codim`, `Stratum.top`, the order
   (`instPartialOrder`, in `Stratum/Order.lean`), `Stratum.le_iff`,
   `Stratum.codim_lt_of_lt` (in `Stratum/Order.lean`),
-  `Stratum.isGreatest_top`, `Stratum.codim_eq_zero_iff`; the strata of a
+  `Stratum.isGreatest_top` (in `Stratum/Order.lean`), `Stratum.codim_eq_zero_iff`; the strata of a
   module `FlowModule.strata W t` with `Stratum.prod` and `Stratum.face`
   into the strata of the target, and `strata.Iic_prod`: the strata below a
   product stratum are the products of strata.
