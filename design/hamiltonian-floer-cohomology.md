@@ -769,7 +769,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 1 | The rank of homology; the milestone `V8GAY` | `HomologyRank.lean` | — | 150 |
 | 2 | Morse homology and singular homology (may be split) | `Morse/SingularCohomology.lean` | — | 900 |
 | 3 | Morse–Smale negative gradients | `Morse/GradientMorseSmale.lean` | — | 200 |
-| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | 800 |
+| 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
 | 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
