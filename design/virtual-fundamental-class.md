@@ -884,9 +884,14 @@ form of Tau Ceti's `exists_openPartialHomeomorph_zeroSet`. About 300 lines.
 
 ### `Topology/ImplicitAtlas/ZeroSet/Atlas.lean`
 
-For a smooth manifold `B` with boundary over a model with boundary, a
-smooth vector bundle `V → B` of rank `r` and a smooth section `s` with
-compact zero set `X`:
+For a smooth manifold `B`, possibly with boundary, modelled on the
+half-space `𝓡∂ (m + 1)`, so that `dim B = m + 1`, a smooth vector bundle
+`V → B` of rank `r` and a smooth section `s` with compact zero set `X`. The
+thickenings, footprint maps and boundaries are defined over any model; the
+regular loci, and so the atlas, need the half-space model, since their
+boundary condition uses Tau Ceti's `TauCeti.boundaryTangentSpace`, which
+exists only for `𝓡∂ (m + 1)`. A base of dimension zero is left out
+(`ERRATA.md`). The file gives:
 
 - `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
@@ -909,7 +914,12 @@ from the boundary.
 
 ### `Topology/ImplicitAtlas/ZeroSet/EulerClass.lean`
 
-For a boundaryless `B`, with `d = dim B - r`:
+For `B` as in `ZeroSet/Atlas.lean`, modelled on `𝓡∂ (m + 1)`, with
+`[BoundarylessManifold (𝓡∂ (m + 1)) B]`, the empty boundary of the plan, and
+with `d = m + 1 - r`; the atlas is the same `sectionZeroSetAtlas`. A manifold
+charted on `EuclideanSpace ℝ (Fin (m + 1))` with `𝓡 (m + 1)` enters through
+Tau Ceti's `TauCeti.HalfSpaceModel m B`, which is such a manifold
+(`TauCeti.HalfSpaceModel.instBoundarylessManifold`):
 
 - `virtualOrientationSheafSectionZeroSetIso`: $\mathfrak o_X\cong(\mathfrak
   o_B\otimes\mathfrak o_V^\vee)|_X$, from the exact sequence of the
@@ -924,7 +934,10 @@ For a boundaryless `B`, with `d = dim B - r`:
   class of `B` along `X`.
 
 The proof follows the plan's and Pardon's: a homotopy to a transverse
-section through `sectionZeroSetAtlas` on $B\times[0,1]$,
+section through `sectionZeroSetAtlas` on $B\times[0,1]$, which gets the
+half-space model from `ModelWithCorners.prodIccBandChartedSpace` over the
+vector-space charts of `TauCeti.BoundarylessModel.interiorChartedSpace`,
+with its boundary the two ends by `prodIccBandBoundaryDiffeomorph`,
 `virtualClass_restrict`, `virtualClass_union`,
 `virtualClass_boundaryAtlas_comp_restrict`, `virtualClass_eq_fundamentalClass`,
 and for the transverse section the library's
