@@ -434,6 +434,7 @@ variable {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) {s₁ s₁' : Stratum t
 order: the vertices and cut pairs of the factors are read off from those of the product
 (`Stratum.preimage_embLeft_vertices_prod`, `Stratum.preimage_map_embLeft_cuts_prod` and their
 `embRight` versions). -/
+@[simp]
 theorem prod_le_prod_iff : prod h s₁ s₂ ≤ prod h s₁' s₂' ↔ s₁ ≤ s₁' ∧ s₂ ≤ s₂' := by
   simp only [le_iff]
   refine ⟨fun ⟨hv, hc⟩ ↦ ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, fun ⟨⟨hv₁, hc₁⟩, ⟨hv₂, hc₂⟩⟩ ↦ ⟨?_, ?_⟩⟩
