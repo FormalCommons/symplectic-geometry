@@ -104,8 +104,9 @@ loops telescopes to the large loop.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 1.2, Theorem 1.20
-  (the Seifert--van Kampen theorem), and Chapter 0, Exercise 4 (weak deformation retractions).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 1.2, Theorem 1.20 (the
+  Seifert--van Kampen theorem), and Chapter 0, Exercise 4 (weak deformation retractions).
 -/
 
 public section

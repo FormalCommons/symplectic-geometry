@@ -21,7 +21,8 @@ of coordinatewise convergence
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Appendix A, Proposition A.1.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Appendix A, Proposition A.1.
 -/
 
 public section

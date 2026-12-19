@@ -66,8 +66,9 @@ apply to it directly.
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the Poincaré
   dual of a closed submanifold through the Thom class of its normal bundle).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (cap products, local orientations and the fundamental class, Lemma 3.27).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (cap products, local
+  orientations and the fundamental class, Lemma 3.27).
 -/
 
 public section

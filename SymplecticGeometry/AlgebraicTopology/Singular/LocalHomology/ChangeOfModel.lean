@@ -47,8 +47,9 @@ which is characterized by its restrictions to the local orientations
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Section 3.3, where local orientations are compared through
-  balls in charts, without reference to an atlas.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3, where local
+  orientations are compared through balls in charts, without reference to an atlas.
 -/
 
 public section

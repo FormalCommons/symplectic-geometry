@@ -122,8 +122,9 @@ Conjugating the neck loop instead by the path that first runs around the circle 
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (the punctured torus
-  deforms onto the wedge of two circles).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)) (the punctured torus deforms onto
+  the wedge of two circles).
 -/
 
 public section

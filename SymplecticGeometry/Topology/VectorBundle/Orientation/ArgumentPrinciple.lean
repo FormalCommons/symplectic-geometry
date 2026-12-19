@@ -67,8 +67,9 @@ argument on a closed manifold, to the relative fundamental class of `(X, ∂X)`.
 * [D. McDuff, D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §2.7: the
   Maslov index and the first Chern number of bundles over surfaces, computed by degrees of
   circle-valued maps on the boundary.
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3: fundamental
-  classes along compact sets and of manifolds with boundary.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3: fundamental classes
+  along compact sets and of manifolds with boundary.
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §11: the Euler class evaluated through the zeros of a section.
 -/

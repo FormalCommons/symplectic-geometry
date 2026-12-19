@@ -60,8 +60,9 @@ This file computes its local classes at the points `0_z` of the zero section, it
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §6 (the Poincaré
   dual of a closed submanifold through the Thom class of its normal bundle).
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.3 (local orientations and fundamental classes along compact sets).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations and
+  fundamental classes along compact sets).
 -/
 
 public section
