@@ -405,7 +405,7 @@ records.
 | File | Contents |
 |---|---|
 | `Topology/ImplicitAtlas/Circle/Basic.lean` | almost free actions, equivariant implicit atlases, local $S^1$-orientability |
-| `Topology/ImplicitAtlas/Circle/Chains.lean` | the cone model of equivariant chains: transfer, product, injectivity, homology, Gysin sequence |
+| `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, product, injectivity, homology, Gysin sequence; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel.lean` |
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | equivariant retraction onto an almost free orbit, vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
@@ -458,17 +458,18 @@ namespace is named.
   `isLocallyCircleOrientable_of_section` (a nowhere vanishing global
   section of $\mathfrak o_X$ suffices, since `Circle` is connected).
 
-### `Circle/Chains.lean`
+### `Circle/Chains/Basic.lean`
 
-- `circleUniversalSpace`: `TauCeti.MilnorTotalSpace Circle` with the free
-  left action of `Circle` read off the right action of `Circleᵐᵒᵖ`, and
+- `circleUniversalSpace` (in `Circle/Chains/Borel.lean`):
+  `TauCeti.MilnorTotalSpace Circle` with the free left action of `Circle` read off the right action of `Circleᵐᵒᵖ`, and
   `ContinuousSMul`, `ContractibleSpace` and freeness for it.
 - `CirclePair`: the category of topological pairs with a continuous
   action of `Circle` preserving the subspace, and equivariant maps of
   pairs, with its forgetful functor `CirclePair.forget` to
   `TopPair`; in `Topology/Category/CirclePair.lean`, since it is not
   about atlases.
-- `circleBorel P`, for an $S^1$-pair `P`: the pairs $(E(Y),E(Y'))$ and
+- `circleBorel P` (in `Circle/Chains/Borel.lean`), for an $S^1$-pair
+  `P`: the pairs $(E(Y),E(Y'))$ and
   $(B(Y),B(Y'))$ of Decision 1 and the projection between them,
   functorial in equivariant maps of pairs; the projection
   $E(Y)\to B(Y)$ as a principal `Circle`-bundle (`circleBorel.isPrincipal`,
@@ -631,7 +632,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   occurs), `exists_saturated_embedding` (through
   `TauCeti.MilnorTotalSpace`, as in Decision 3), the standard simplicial
   $S^1$-MF-set of Decision 3, and `CircleMFSet.homologyIso` (Pardon, Lemma
-  8.7.6): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains.lean`,
+  8.7.6): the isomorphism with $H^{S^1}_\bullet$ of `Circle/Chains/Basic.lean`,
   with the transfer inducing $\pi^!$ on homology.
 
 ### `AlgebraicTopology/FlowCategory/ChainModel.lean`
@@ -672,7 +673,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 |---|---|---|
 | equivariant atlas (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas` | `Circle/Basic.lean` |
 | local $S^1$-orientability (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.IsLocallyCircleOrientable` | `Circle/Basic.lean` |
-| equivariant chains (`JD0AN`) | `SymplecticGeometry.circleChains` | `Circle/Chains.lean` |
+| equivariant chains (`JD0AN`) | `SymplecticGeometry.circleChains` | `Circle/Chains/Basic.lean` |
 | equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex.lean` |
 | calculation (`7D8SJ`, part 1) | `SymplecticGeometry.CircleEquivariantAtlas.virtualCohomologyIso` | `Circle/Localization.lean` |
 | vanishing on pulled-back classes (`7D8SJ`, part 2) | `SymplecticGeometry.CircleEquivariantAtlas.virtualClass_pullback_eq_zero` | `Circle/Localization.lean` |
@@ -751,11 +752,11 @@ by the building issues of the other parts named.
 
 1. **Almost free actions and equivariant atlases.** `Circle/Basic.lean`
    without the orientation sheaf part. No blockers.
-2. **Equivariant chains.** `Circle/Chains.lean`: the universal space,
-   the Borel constructions as principal bundles, the cone, transfer,
+2. **Equivariant chains.** `Circle/Chains/Borel.lean` and
+   `Circle/Chains/Basic.lean`: the universal space, the Borel constructions as principal bundles, the cone, transfer,
    product, injectivity. No blockers.
-3. **Equivariant chains compute equivariant homology.** `Circle/Chains.lean`:
-   `homologyIso`, the Gysin sequence and the Euler class, the trivial
+3. **Equivariant chains compute equivariant homology.**
+   `Circle/Chains/Basic.lean`: `homologyIso`, the Gysin sequence and the Euler class, the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
    part 68's `OrientationSheaf.lean`.
