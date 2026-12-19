@@ -25,7 +25,7 @@ at `x`. Which tree this is depends on the kind of point that `x` is:
   (`SymplecticGeometry.StableCurve.TreeCurve.markAt`).
 
 Every point of the glued curve is of one of these kinds
-(`SymplecticGeometry.StableCurve.TreeCurve.exists_eq_nodeOfFlag_or`), and the three equations
+(`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`), and the three equations
 `addMark_nodeOfFlag`, `addMark_mk_marking_point` and `addMark_mk_of_notMem` give `C.addMark x` in
 each case; the components, nodes and marks of `C.addMark x` are then described by the lemmas of
 the three constructions. Each of them keeps stability, so `C.addMark x` is stable when `C` is
@@ -41,8 +41,6 @@ point `x` of it standing for the class of the stable tree `C.addMark x` with one
 
 ## Main results
 
-* `SymplecticGeometry.StableCurve.TreeCurve.exists_eq_nodeOfFlag_or`: a point of the glued curve
-  is a node, a mark, or the image of a point that is not special.
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark_nodeOfFlag`,
   `SymplecticGeometry.StableCurve.TreeCurve.addMark_mk_marking_point`,
   `SymplecticGeometry.StableCurve.TreeCurve.addMark_mk_of_notMem`: the tree with the new mark at a
@@ -68,30 +66,6 @@ universe u
 
 variable {L : Type u} (C : TreeCurve L)
 
-/-- A point of the glued curve that is neither a node nor a mark lifts to a point that is not
-special on its component. -/
-private theorem out_snd_notMem_specialPoints {x : GluedCurve C.data} (hn : x ∉ nodeSet C.data)
-    (hm : ¬ ∃ i, Quotient.mk _ (C.marking.point i) = x) :
-    x.out.2 ∉ C.marking.specialPoints x.out.1 := by
-  rw [Marking.mem_specialPoints_iff]
-  rintro (h | ⟨i, hi⟩)
-  · rw [← preimage_nodeSet, mem_preimage, Quotient.out_eq] at h
-    exact hn h
-  · exact hm ⟨i, by rw [hi, Quotient.out_eq]⟩
-
-/-- **A point of the glued curve is a node, a mark, or the image of a point that is not
-special.** -/
-theorem exists_eq_nodeOfFlag_or (x : GluedCurve C.data) :
-    (∃ f, x = nodeOfFlag C.data f) ∨ (∃ i, x = Quotient.mk _ (C.marking.point i)) ∨
-      ∃ v z, z ∉ C.marking.specialPoints v ∧ x = Quotient.mk _ ⟨v, z⟩ := by
-  by_cases hn : x ∈ nodeSet C.data
-  · obtain ⟨f, hf⟩ := (mem_nodeSet _ x).1 hn
-    exact .inl ⟨f, hf.symm⟩
-  by_cases hm : ∃ i, Quotient.mk _ (C.marking.point i) = x
-  · obtain ⟨i, hi⟩ := hm
-    exact .inr (.inl ⟨i, hi.symm⟩)
-  exact .inr (.inr ⟨_, _, C.out_snd_notMem_specialPoints hn hm, (Quotient.out_eq x).symm⟩)
-
 variable [DecidableEq L]
 
 open Classical in
@@ -102,7 +76,7 @@ there. The other marks `some j` are the marks `j` of `C`. -/
 def addMark (x : GluedCurve C.data) : TreeCurve (Option L) :=
   if hn : x ∈ nodeSet C.data then C.bubbleNode ((mem_nodeSet _ x).1 hn).choose
   else if hm : ∃ i, Quotient.mk _ (C.marking.point i) = x then C.bubbleMark hm.choose
-  else C.markAt x.out.1 x.out.2 (C.out_snd_notMem_specialPoints hn hm)
+  else C.markAt x.out.1 x.out.2 (C.marking.out_snd_notMem_specialPoints hn hm)
 
 /-- **The new mark at a node.** The tree with the new mark at the node of `f` is `C` with a new
 sphere carrying the mark `none` inserted at that node. -/
@@ -140,18 +114,12 @@ theorem addMark_mk_of_notMem (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.
   have hout : (Quotient.mk (gluedRelSetoid C.data) ⟨v, z⟩).out = ⟨v, z⟩ :=
     (eq_of_mk_eq_of_notMem_flagPointSet hz.1 (Quotient.out_eq _).symm).symm
   rw [addMark, dite_eq_right hn, dite_eq_right hm]
-  -- The proof that the lifted point is not special depends on the lift, so the lift is
-  -- generalized before it is replaced by `⟨v, z⟩`.
-  generalize_proofs h
-  revert h
-  rw [hout]
-  intro h
-  rfl
+  simp only [hout]
 
 /-- **The tree with a new mark at a point of a stable tree of spheres is stable.** -/
 theorem IsStable.addMark [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
     (x : GluedCurve C.data) : (C.addMark x).IsStable := by
-  obtain ⟨f, rfl⟩ | ⟨i, rfl⟩ | ⟨v, z, hz, rfl⟩ := C.exists_eq_nodeOfFlag_or x
+  obtain ⟨f, rfl⟩ | ⟨i, rfl⟩ | ⟨v, z, hz, rfl⟩ := C.marking.exists_eq_nodeOfFlag_or x
   · rw [addMark_nodeOfFlag]
     exact hC.bubbleNode C f
   · rw [addMark_mk_marking_point]
