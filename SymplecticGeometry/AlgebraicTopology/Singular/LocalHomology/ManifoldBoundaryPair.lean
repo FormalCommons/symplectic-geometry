@@ -58,6 +58,8 @@ of `y` (`TopPair.ofSubsetComplSingletonIso`).
   `TauCeti.IsManifoldBoundaryPair.isZero_singularHomology_ofInclusion_of_notMem`,
   `TauCeti.IsManifoldBoundaryPair.nonempty_singularHomology_ofInclusion_iso_of_notMem`: the same
   for the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`.
+* `TauCeti.IsManifoldBoundaryPair.isZero_localHomology_univ_of_mem`: the local homology of the
+  space `X` itself at a point of the boundary, when `(univ, B)` is a manifold with boundary.
 
 ## References
 
@@ -162,6 +164,17 @@ theorem nonempty_singularHomology_ofInclusion_iso_of_notMem (h : IsManifoldBound
       (inter_subset_left : Y ∩ {y}ᶜ ⊆ Y)).singularHomology R k ≅ R) :=
   let ⟨i⟩ := h.nonempty_localHomology_iso_of_notMem R (y := ⟨y, hy⟩) hyB hk
   ⟨(TopPair.singularHomologyMapIso R (TopPair.ofSubsetComplSingletonIso hy) k).symm ≪≫ i⟩
+
+/-! ### A manifold with boundary filling its space -/
+
+/-- **The local homology of a space which is a manifold with boundary vanishes at the
+boundary.** If the whole space `X` is a topological manifold with boundary `B` and `x ∈ B`, then
+`Hₖ(X, X ∖ {x})` vanishes in every degree. -/
+theorem isZero_localHomology_univ_of_mem (h : IsManifoldBoundaryPair (univ : Set X) B n)
+    {x : X} (hxB : x ∈ B) (k : ℕ) : IsZero (localHomology R {x} k) :=
+  (h.isZero_localHomology_of_mem R (y := ⟨x, mem_univ x⟩) hxB k).of_iso
+    (TopPair.singularHomologyMapIso R (TopPair.ofSubsetIso (Homeomorph.Set.univ X)
+      fun _ ↦ by simp [Subtype.ext_iff]) k).symm
 
 end IsManifoldBoundaryPair
 
