@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Torsor.Defs
 public import Mathlib.GroupTheory.GroupAction.Quotient
+public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 import Mathlib.Tactic.Abel
 
 /-!
@@ -16,7 +17,9 @@ Let `P` be a torsor under an additive group `A`, and `φ : A →+ G` a homomorph
 additive group `G`. The induced torsor `InducedAddTorsor φ P` is the space of pairs `(p, g)`
 modulo the action `a +ᵥ (p, g) = (a +ᵥ p, g - φ a)` of `A`; the group `G` acts on it by
 `h +ᵥ ⟦(p, g)⟧ = ⟦(p, g + h)⟧`, and it is a torsor under `G`. It is the extension of the
-structure group of `P` along `φ`, written as an orbit space of `A`.
+structure group of `P` along `φ`, written as an orbit space of `A`. Maps out of it are descended
+from pairs through Tau Ceti's `TauCeti.AddAction.orbitRelQuotientLift`, and the action of `G`
+is induced from translation on pairs through `AddActionHom.orbitRelQuotientMap`.
 
 ## Main definitions
 
@@ -111,21 +114,18 @@ theorem mk_vadd_left (a : A) (p : P) (g : G) : mk φ (a +ᵥ p) g = mk φ p (g +
 /-- Two pairs have the same class exactly when one is the other glued with an element of `A`. -/
 theorem mk_eq_mk_iff {p p' : P} {g g' : G} :
     mk φ p g = mk φ p' g' ↔ ∃ a : A, a +ᵥ p' = p ∧ g' - φ a = g :=
-  Quotient.eq''.trans (by
-    simp [AddAction.orbitRel_apply, AddAction.mem_orbit_iff, Pair.vadd_def, Pair.ext_iff])
+  eq_comm.trans <| TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_vadd_eq.trans <| by
+    simp [Pair.vadd_def, Pair.ext_iff]
 
 instance : VAdd G (InducedAddTorsor φ P) where
-  vadd h := Quotient.map' (fun x : Pair φ P ↦ (⟨x.fst, x.snd + h⟩ : Pair φ P))
-    fun x y hxy ↦ by
-      obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hxy)
-      refine AddAction.orbitRel_apply.2 (AddAction.mem_orbit_iff.2 ⟨a, ?_⟩)
-      simp only [Pair.vadd_def, Pair.mk.injEq, true_and]
-      abel
+  vadd h := AddActionHom.orbitRelQuotientMap
+    (⟨fun x : Pair φ P ↦ ⟨x.fst, x.snd + h⟩, fun a x ↦ by
+      ext <;> simp [sub_add_eq_add_sub]⟩ : Pair φ P →ₑ[(id : A → A)] Pair φ P)
 
 /-- The action of `G` on the induced torsor adds to the second component. -/
 @[simp]
 theorem vadd_mk (h : G) (p : P) (g : G) : h +ᵥ mk φ p g = mk φ p (g + h) :=
-  (rfl)
+  AddActionHom.orbitRelQuotientMap_mk _ _
 
 instance : AddAction G (InducedAddTorsor φ P) where
   zero_vadd q := by
@@ -149,15 +149,14 @@ variable {G' Q : Type*} [AddGroup G'] [AddAction G' Q]
 to that of `G'` along `ψ ∘ φ`: it sends the class of `(p, g)` to `ψ g +ᵥ f p`. -/
 def lift (ψ : G →+ G') (f : P → Q) (hf : ∀ a p, f (a +ᵥ p) = ψ (φ a) +ᵥ f p) :
     InducedAddTorsor φ P → Q :=
-  Quotient.lift (fun x : Pair φ P ↦ ψ x.snd +ᵥ f x.fst) fun x y hxy ↦ by
-    obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hxy)
+  TauCeti.AddAction.orbitRelQuotientLift (fun x : Pair φ P ↦ ψ x.snd +ᵥ f x.fst) fun a x ↦ by
     rw [Pair.fst_vadd, Pair.snd_vadd, hf, vadd_vadd, map_sub, sub_add_cancel]
 
 variable (ψ : G →+ G') (f : P → Q) (hf : ∀ a p, f (a +ᵥ p) = ψ (φ a) +ᵥ f p)
 
 @[simp]
 theorem lift_mk (p : P) (g : G) : lift φ ψ f hf (mk φ p g) = ψ g +ᵥ f p :=
-  (rfl)
+  TauCeti.AddAction.orbitRelQuotientLift_mk _
 
 /-- The map out of the induced torsor moves the action of `G` to that of `G'` along `ψ`. -/
 theorem lift_vadd (h : G) (q : InducedAddTorsor φ P) :
@@ -172,18 +171,21 @@ section Torsor
 variable {P : Type*} [AddTorsor A P]
 
 instance : VSub G (InducedAddTorsor φ P) where
-  vsub := Quotient.lift₂
-    (fun x y : Pair φ P ↦ φ (x.fst -ᵥ y.fst) + x.snd - y.snd)
-    fun x₁ y₁ x₂ y₂ hx hy ↦ by
-      obtain ⟨a, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hx)
-      obtain ⟨b, rfl⟩ := AddAction.mem_orbit_iff.1 (AddAction.orbitRel_apply.1 hy)
-      simp only [Pair.vadd_def, vadd_vsub_assoc, vsub_vadd_eq_vsub_sub, map_add, map_sub]
-      abel
+  vsub q q' := TauCeti.AddAction.orbitRelQuotientLift
+    (fun x : Pair φ P ↦ TauCeti.AddAction.orbitRelQuotientLift
+      (fun y : Pair φ P ↦ φ (x.fst -ᵥ y.fst) + x.snd - y.snd)
+      (fun b y ↦ by
+        simp only [Pair.fst_vadd, Pair.snd_vadd, vsub_vadd_eq_vsub_sub, map_sub]; abel) q')
+    (fun a x ↦ by
+      induction q' using Quotient.inductionOn with | h y =>
+      simp only [TauCeti.AddAction.orbitRelQuotientLift_mk, Pair.fst_vadd, Pair.snd_vadd,
+        vadd_vsub_assoc, map_add]
+      abel) q
 
 /-- The difference of two classes is computed on representatives. -/
 @[simp]
 theorem mk_vsub_mk (p p' : P) (g g' : G) : mk φ p g -ᵥ mk φ p' g' = φ (p -ᵥ p') + g - g' :=
-  (rfl)
+  (TauCeti.AddAction.orbitRelQuotientLift_mk _).trans (TauCeti.AddAction.orbitRelQuotientLift_mk _)
 
 /-- **The torsor induced along `φ` from an `A`-torsor is a `G`-torsor.** -/
 instance instAddTorsor : AddTorsor G (InducedAddTorsor φ P) where
