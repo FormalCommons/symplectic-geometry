@@ -25,9 +25,6 @@ image under the map on cells and changes each coefficient only by a sign.
   cells. Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, for the
   inclusion of a subcomplex, is the case of the identity vertex map; the proof here is that of
   Tau Ceti's lemma, for an arbitrary such simplicial map.
-* `TauCeti.OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain`: for a strictly monotone
-  vertex map `f`, the chain map of `PreAbstractSimplicialComplex.addSingletonsMap K f` is
-  `Finsupp.lmapDomain` of `PreAbstractSimplicialComplex.addSingletonsCellMap`.
 * `TauCeti.OrderedSimplicialChain.exists_map_single_eq_units_smul_single`,
   `TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`: a simplicial map injective
   on a cell sends it to its image cell times a sign; for a map injective on vertices, the
@@ -136,16 +133,6 @@ theorem map_surjective
       rw [Units.smul_def, map_zsmul, hu, ← Units.smul_def, inv_smul_smul]⟩
 
 end Injective
-
-open _root_.PreAbstractSimplicialComplex in
-/-- For a strictly monotone vertex map `f`, the chain map of `addSingletonsMap K f` sends each
-cell to its image cell: it is `Finsupp.lmapDomain` of `addSingletonsCellMap`. -/
-theorem map_addSingletonsMap_eq_lmapDomain {K : PreAbstractSimplicialComplex ι} {f : ι → κ}
-    (R : Type*) [Ring R] (hf : StrictMono f) (m : ℕ) :
-    map R (addSingletonsMap K f) m = lmapDomain R R (addSingletonsCellMap hf.injective m) := by
-  rw [map_eq_lmapDomain_of_strictMonoOn R _
-    (fun σ _ ↦ by rw [coe_addSingletonsMap]; exact hf.strictMonoOn _)]
-  exact congrArg _ (funext fun c ↦ (addSingletonsCellMap_apply hf.injective m c).symm)
 
 end TauCeti.OrderedSimplicialChain
 
