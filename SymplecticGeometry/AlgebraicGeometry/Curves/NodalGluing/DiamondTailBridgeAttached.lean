@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
-public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Diamond
 
 /-!
 # The diamond of contraction steps: a tail attached to a bridge
@@ -24,7 +23,7 @@ the two curves reached are isomorphic:
   `C` that have no branch on `v₁` or `v₂`; a mark of `C` on `v₁` goes in both to the attaching point
   of the bridge on its other neighbour, and every other mark stays where it is. The arrow between
   them is the identity on the normalization, built with
-  `TauCeti.NodalGluing.AuxiliaryIso.ofMatching`.
+  `TauCeti.NodalGluing.AuxiliaryIso.ofSubtypeNeSubtypeNe`.
 
 This is the case of the diamond of two contraction steps in which a tail and a bridge are
 adjacent.
@@ -100,16 +99,13 @@ branch on it of its node that did not join it to the tail. -/
 theorem fst_flagPoint_contractTail_eq_iff_of_bridge
     (q : (C.contractTail htail hm₁).Flag × Bool) :
     (flagPoint (C.contractTail htail hm₁).data q).1 =
-        ⟨v₂, by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp⟩ ↔
+        ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩ ↔
       q = (⟨(p k.rev).1, fst_ne_and_snd_ne_rev_of_attach htail hp hk⟩, (p k.rev).2) := by
   obtain ⟨⟨f, hf⟩, b⟩ := q
   have hq : f ≠ (p k).1 := by
     rw [hk]
     exact (fst_ne_and_snd_ne_iff_of_tail htail f).mp hf
-  rw [Subtype.ext_iff]
-  -- The component of a point of the deleted normalization is that of its image in `C`.
-  change (Sigma.map Subtype.val (fun _ ↦ id) (flagPoint _ _)).1 = v₂ ↔ _
-  rw [sigmaMap_flagPoint_deleteComponent, hbridge]
+  rw [Subtype.ext_iff, coe_fst_flagPoint_deleteComponent, hbridge]
   fin_cases k <;> simp_all [Prod.ext_iff]
 
 include hm₂ in
@@ -117,9 +113,9 @@ include hm₂ in
 if it had one. -/
 theorem subsingleton_contractTail_of_bridge :
     {l | ((C.contractTail htail hm₁).marking.point l).1 =
-      ⟨v₂, by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp⟩}.Subsingleton := by
+      ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩}.Subsingleton := by
   have h (l : N ⊕ R) (hl : ((C.contractTail htail hm₁).marking.point l).1 =
-      ⟨v₂, by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp⟩) :
+      ⟨v₂, (ne_of_tail_of_bridge htail hbridge hp).symm⟩) :
       (C.marking.point l).1 = v₁ := by
     by_contra h
     rw [contractTail_marking, Marking.point_contractTail_of_fst_ne _ _ _ h] at hl
@@ -134,7 +130,7 @@ the branch on it of the node that replaces the bridge. -/
 theorem fst_flagPoint_contractBridge_eq_iff_of_tail
     (q : (C.contractBridge hbridge hp hm₂).Flag × Bool) :
     (flagPoint (C.contractBridge hbridge hp hm₂).data q).1 =
-        ⟨v₁, by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp⟩ ↔
+        ⟨v₁, ne_of_tail_of_bridge htail hbridge hp⟩ ↔
       q = (none, finTwoEquiv k) := by
   obtain ⟨_ | ⟨f, hf⟩, b⟩ := q
   · obtain ⟨j, rfl⟩ := finTwoEquiv.surjective b
@@ -150,18 +146,9 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_tail
       rw [← congrArg Prod.fst hk]
       fin_cases k
       exacts [h.1, h.2]
-    rw [contractBridge_data, flagPoint_selfClutch_some, Subtype.ext_iff]
-    -- The component of a point of the deleted normalization is that of its image in `C`.
-    change (Sigma.map Subtype.val (fun _ ↦ id) (flagPoint _ _)).1 = v₁ ↔ _
-    rw [sigmaMap_flagPoint_deleteComponent, htail]
+    rw [contractBridge_data, flagPoint_selfClutch_some, Subtype.ext_iff,
+      coe_fst_flagPoint_deleteComponent, htail]
     simp [Prod.ext_iff, hq]
-
-include hm₁ in
-/-- After the bridge is contracted, the tail still carries at most one mark. -/
-theorem subsingleton_contractBridge_of_tail (hne : v₁ ≠ v₂) :
-    {l | ((C.contractBridge hbridge hp hm₂).marking.point l).1 = ⟨v₁, hne⟩}.Subsingleton :=
-  fun l hl l' hl' ↦ hm₁ (by simpa [Marking.point_contractBridge] using hl)
-    (by simpa [Marking.point_contractBridge] using hl')
 
 /-! ### The two curves reached -/
 
@@ -176,9 +163,7 @@ theorem sigmaMap_sigmaMap_point_contractTail_contractTail_of_bridge [DecidablePr
         (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).marking.point l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data ((p k.rev).1, !(p k.rev).2)
       else C.marking.point l := by
-  have hne : v₂ ≠ v₁ := by
-    rintro rfl
-    exact false_of_tail_of_bridge htail hbridge hp
+  have hne : v₂ ≠ v₁ := (ne_of_tail_of_bridge htail hbridge hp).symm
   by_cases hl : (C.marking.point l).1 = v₁
   · have hlA : ((C.contractTail htail hm₁).marking.point l).1 = ⟨v₂, hne⟩ := by
       rw [contractTail_marking, Marking.point_contractTail_of_fst_eq _ _ _ hl, fst_attachPoint]
@@ -201,13 +186,11 @@ theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· =
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
       (((C.contractBridge hbridge hp hm₂).contractTail
         (fst_flagPoint_contractBridge_eq_iff_of_tail C htail hbridge hp hm₂ hk)
-        (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂
-          (by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp))).marking.point l)) =
+        (subsingleton_contractBridge_of_subsingleton C hm₁ hbridge hp hm₂
+          (ne_of_tail_of_bridge htail hbridge hp))).marking.point l)) =
       if (C.marking.point l).1 = v₁ then flagPoint C.data ((p k.rev).1, !(p k.rev).2)
       else C.marking.point l := by
-  have hne : v₁ ≠ v₂ := by
-    rintro rfl
-    exact false_of_tail_of_bridge htail hbridge hp
+  have hne : v₁ ≠ v₂ := ne_of_tail_of_bridge htail hbridge hp
   by_cases hl : (C.marking.point l).1 = v₁
   · have hlB : ((C.contractBridge hbridge hp hm₂).marking.point l).1 = ⟨v₁, hne⟩ :=
       Subtype.ext (by simpa [Marking.point_contractBridge] using hl)
@@ -232,8 +215,8 @@ def contractTailBridgeFlagEquiv :
         (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).Flag ≃
       ((C.contractBridge hbridge hp hm₂).contractTail
         (fst_flagPoint_contractBridge_eq_iff_of_tail C htail hbridge hp hm₂ hk)
-        (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂
-          (by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp))).Flag :=
+        (subsingleton_contractBridge_of_subsingleton C hm₁ hbridge hp hm₂
+          (ne_of_tail_of_bridge htail hbridge hp))).Flag :=
   Equiv.ofBijective
     (fun g ↦ ⟨some ⟨g.val.val, fun h ↦ g.property.1 (Subtype.ext (by simpa using h)),
       fun h ↦ g.property.2 (Subtype.ext (by simpa using h))⟩,
@@ -278,29 +261,13 @@ def contractTailBridgeIso :
         (subsingleton_contractTail_of_bridge C htail hm₁ hbridge hp hm₂)).marking
       ((C.contractBridge hbridge hp hm₂).contractTail
         (fst_flagPoint_contractBridge_eq_iff_of_tail C htail hbridge hp hm₂ hk)
-        (subsingleton_contractBridge_of_tail C hm₁ hbridge hp hm₂
-          (by rintro rfl; exact false_of_tail_of_bridge htail hbridge hp))).marking := by
+        (subsingleton_contractBridge_of_subsingleton C hm₁ hbridge hp hm₂
+          (ne_of_tail_of_bridge htail hbridge hp))).marking := by
   classical
-  -- Points of the normalizations of both curves are determined by their images in that of `C`.
-  have hinj {P : C.ι → Prop} {Q : Subtype P → Prop} :
-      Function.Injective fun x : Σ j : Subtype Q, C.X j.val.val ↦
-        Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) :=
-    fun x y h ↦ (Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id)
-      ((Subtype.val_injective.sigma_map fun _ ↦ Function.injective_id) h)
-  refine AuxiliaryIso.ofMatching
-    { toFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-        fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-      invFun i := ⟨⟨i.val.val, fun h ↦ i.property (Subtype.ext h)⟩,
-        fun h ↦ i.val.property (congrArg Subtype.val h)⟩
-      left_inv _ := rfl
-      right_inv _ := rfl }
-    (fun i ↦ Diffeomorph.refl I (C.X i.val.val) n)
+  refine AuxiliaryIso.ofSubtypeNeSubtypeNe (ne_of_tail_of_bridge htail hbridge hp)
     (C.contractTailBridgeFlagEquiv htail hm₁ hbridge hp hm₂ hk)
     (fun q ↦ ⟨q.2, ?_⟩) (Equiv.refl R) (fun a ↦ ?_) (fun j ↦ ?_)
-  · apply hinj
-    dsimp only
-    rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id]
-    -- Both points lie over the flag point `(q.1.1.1, q.2)` of `C`.
+  · -- Both points lie over the flag point `(q.1.1.1, q.2)` of `C`.
     refine Eq.trans (b := flagPoint C.data (q.1.val.val, q.2)) ?_ ?_
     · exact (congrArg (Sigma.map Subtype.val fun _ ↦ id)
         (sigmaMap_flagPoint_deleteComponent (d := C.data.deleteComponent v₁) q)).trans
@@ -311,9 +278,6 @@ def contractTailBridgeIso :
       exacts [fun h ↦ q.1.property.1 (Subtype.ext (by simpa using h)),
         fun h ↦ q.1.property.2 (Subtype.ext (by simpa using h))]
   all_goals
-    apply hinj
-    dsimp only
-    rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id]
     exact (C.sigmaMap_sigmaMap_point_contractTail_contractTail_of_bridge htail hm₁ hbridge hp hm₂
       hk _).trans
       (C.sigmaMap_sigmaMap_point_contractBridge_contractTail htail hm₁ hbridge hp hm₂ hk _).symm
@@ -322,7 +286,7 @@ def contractTailBridgeIso :
 @[simp]
 theorem perm_contractTailBridgeIso :
     (C.contractTailBridgeIso htail hm₁ hbridge hp hm₂ hk).perm = Equiv.refl R :=
-  AuxiliaryIso.perm_ofMatching ..
+  AuxiliaryIso.perm_ofSubtypeNeSubtypeNe
 
 /-- The arrow between the two curves reached is the identity on the normalization: a point and its
 image are the same point of the normalization of `C`. -/
@@ -330,9 +294,8 @@ theorem sigmaMap_sigmaMap_contractTailBridgeIso_apply (x) :
     Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id)
       (C.contractTailBridgeIso htail hm₁ hbridge hp hm₂ hk x)) =
       Sigma.map Subtype.val (fun _ ↦ id) (Sigma.map Subtype.val (fun _ ↦ id) x) := by
-  rw [contractTailBridgeIso, AuxiliaryIso.ofMatching_apply, Diffeomorph.coe_refl, id]
-  -- Both sides are `⟨x.1.1.1, x.2⟩`: the matching of components keeps the underlying component.
-  rfl
+  rw [contractTailBridgeIso]
+  exact AuxiliaryIso.sigmaMap_val_sigmaMap_val_ofSubtypeNeSubtypeNe_apply x
 
 /-! ### The diamond -/
 
