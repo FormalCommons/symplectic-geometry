@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Stalks
 import Mathlib.CategoryTheory.Filtered.Final
+import SymplecticGeometry.CategoryTheory.Limits.Final
 
 /-!
 # Stalks of a pushforward along an inducing map and of a sheaf pullback
@@ -31,8 +32,8 @@ pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes 
 through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
 
 Finally, a morphism of presheaves that is an isomorphism on a cofinal family of open
-neighbourhoods of `x` is an isomorphism on the stalks at `x`, since by Mathlib's
-`CategoryTheory.Functor.Final.colimIso` the stalk is also the colimit over such a family.
+neighbourhoods of `x` is an isomorphism on the stalks at `x`: such a family is final among the
+open neighbourhoods of `x`, so `CategoryTheory.Functor.Final.isIso_colimMap` applies.
 
 ## Main declarations
 
@@ -126,16 +127,12 @@ theorem isIso_stalkFunctor_map_of_forall_exists_isIso_app {F G : X.Presheaf C} (
     intro W
     obtain ⟨V, hVW, hxV, hV⟩ := h W.unop.val W.unop.property
     exact ⟨Opposite.op ⟨V, hxV⟩, hV, ⟨(homOfLE hVW).op⟩⟩
-  let β := Functor.whiskerLeft (OpenNhds.inclusion x).op α
-  have : ∀ V : P.FullSubcategory, IsIso ((Functor.whiskerLeft P.ι β).app V) := fun V ↦ V.property
-  have : IsIso (Functor.whiskerLeft P.ι β) := NatIso.isIso_of_isIso_app _
-  have e := (Functor.Final.colimIso P.ι (E := C)).hom.naturality β
-  simp only [Functor.comp_map, Functor.whiskeringLeft_obj_map] at e
-  have H : IsIso ((Functor.Final.colimIso P.ι).hom.app _ ≫ Limits.colim.map β) := by
-    rw [← e]; infer_instance
-  have := IsIso.of_isIso_comp_left ((Functor.Final.colimIso P.ι).hom.app _) (Limits.colim.map β)
-  simp only [stalkFunctor, Functor.comp_map, Functor.whiskeringLeft_obj_map]
-  exact this
+  have : IsIso (Functor.whiskerLeft P.ι (Functor.whiskerLeft (OpenNhds.inclusion x).op α)) :=
+    have (V : P.FullSubcategory) : IsIso ((Functor.whiskerLeft P.ι
+        (Functor.whiskerLeft (OpenNhds.inclusion x).op α)).app V) := V.property
+    NatIso.isIso_of_isIso_app _
+  rw [stalkFunctor, Functor.comp_map, Functor.whiskeringLeft_obj_map, Limits.colim_map]
+  exact Functor.Final.isIso_colimMap P.ι _
 
 end TopCat.Presheaf
 

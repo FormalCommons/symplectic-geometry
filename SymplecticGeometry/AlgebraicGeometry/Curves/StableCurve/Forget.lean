@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DeleteComponent
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBridge
@@ -17,7 +18,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractionStep
 
 Forgetting marked points of a tree of spheres and contracting the components that become
 unstable is the map of trees that covers the projection `StableCurve.forget` of the spaces of
-cross ratios. This file is meant for the single steps of that operation.
+cross ratios. This file builds that operation from single steps.
 
 The first step forgets marks and contracts nothing. For an embedding of labels `e : L' ↪ L`,
 `C.reindex e` is the tree of spheres `C` with only the marks of the labels in the range of `e`,
@@ -60,6 +61,19 @@ Ceti's criterion
 `TauCeti.DualGraph.isStable_iff_forall_not_isRationalTail_and_not_isRationalBridge` in the
 stable range, applied to the dual graph of the curve, whose components all have genus zero.
 
+Iterating these contractions gives the stabilization. `C.stabilize` contracts a tail with at
+most one mark while there is one, and otherwise an unmarked bridge, at most as many times as `C`
+has components; since each step removes a component, the result is stable when there are at least
+three labels (`TreeCurve.isStable_stabilize`). `C.stabilizeMap` is the composite of the maps of
+glued curves of the steps. Forgetting the marks outside the range of `e` is then
+`C.forget e = (C.reindex e).stabilize`, with the contraction map
+`C.contraction e : GluedCurve C.data → GluedCurve (C.forget e).data`. Properties that each step
+keeps pass to the composite by induction along the steps (`TreeCurve.stabilizeAux_induction`):
+the contraction is continuous and surjective and carries marks to marks, and the cross ratios of
+`C.forget e` are those of `C` on the remaining labels (`TreeCurve.crossRatios_forget`). So the
+point of `C.forget e` in the space of stable curves is the image of the point of `C` under
+`StableCurve.forget` (`TreeCurve.toModuli_forget`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.reindex`: a tree of spheres with the marks outside the
@@ -68,6 +82,13 @@ stable range, applied to the dual graph of the curve, whose components all have 
   contracted.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridge`: a tree of spheres with an unmarked
   bridge contracted.
+* `SymplecticGeometry.StableCurve.TreeCurve.stabilize`,
+  `SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap`: the stabilization of a tree of spheres,
+  by contracting tails and unmarked bridges, and the map of glued curves that contracts them.
+* `SymplecticGeometry.StableCurve.TreeCurve.forget`: a tree of spheres with the marks outside the
+  range of an embedding of labels forgotten, then stabilized.
+* `SymplecticGeometry.StableCurve.TreeCurve.contraction`: the map of glued curves from a tree of
+  spheres to the tree with marks forgotten that contracts the components made unstable.
 
 ## Main results
 
@@ -91,6 +112,21 @@ stable range, applied to the dual graph of the curve, whose components all have 
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
   tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
   mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_stabilize`,
+  `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_stabilize`: the stabilization is stable
+  when there are at least three labels, and keeps the cross ratios; its contraction map is
+  continuous and surjective and carries marks to marks
+  (`SymplecticGeometry.StableCurve.TreeCurve.stabilizeMap_mk_marking_point`).
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_forget`: forgetting marks gives a stable tree
+  of spheres when at least three labels remain.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuous_contraction`,
+  `SymplecticGeometry.StableCurve.TreeCurve.contraction_surjective`,
+  `SymplecticGeometry.StableCurve.TreeCurve.contraction_mk_marking_point`: the contraction map is
+  continuous and surjective, and carries the mark of `e l` to the mark of `l`.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_forget`: forgetting marks keeps the cross
+  ratios of the remaining labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_forget`: forgetting marks on stable trees
+  covers `SymplecticGeometry.StableCurve.forget` on the space of stable curves.
 
 ## References
 
@@ -439,6 +475,235 @@ theorem exists_tail_or_bridge_of_not_isStable [Fintype L] (hL : 3 ≤ Fintype.ca
   · obtain ⟨hb, hm⟩ := not_not.mp hb
     obtain ⟨-, p, hbridge, hp⟩ := (isRationalBridge_dualGraph_iff _ _).mp hb
     exact ⟨p, hbridge, hp, fun l ↦ (marking_dualGraph _ C.marking l).symm.trans_ne (hm l)⟩
+
+/-! ### Stabilization and forgetting marks -/
+
+section Stabilize
+
+variable {L : Type u}
+
+open Classical in
+/-- At most `n` steps of the **stabilization** of a tree of spheres, with the map of glued curves
+that they compose to. While `C` has a tail carrying at most one mark, contract one, and otherwise,
+while `C` has a bridge carrying no mark, contract one; stop after `n` steps or when neither is
+left. The map is the composite of Tau Ceti's `TauCeti.NodalGluing.contractTailMap` and
+`TauCeti.NodalGluing.contractBridgeMap` of the steps. Each step removes a component, so the
+number of components of `C` is enough steps (`TreeCurve.isStable_stabilizeAux`). -/
+def stabilizeAux :
+    ℕ → (C : TreeCurve L) → Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)
+  | 0, C => ⟨C, id⟩
+  | n + 1, C =>
+    if ht : ∃ v : C.V, ∃ p₀ : C.Flag × Bool, (∀ p, (flagPoint C.data p).1 = v ↔ p = p₀) ∧
+        {l | (C.marking.point l).1 = v}.Subsingleton then
+      ⟨(stabilizeAux n (C.contractTail ht.choose_spec.choose_spec.1
+          ht.choose_spec.choose_spec.2)).1,
+        (stabilizeAux n (C.contractTail ht.choose_spec.choose_spec.1
+          ht.choose_spec.choose_spec.2)).2 ∘ contractTailMap C.data ht.choose_spec.choose_spec.1⟩
+    else if hb : ∃ v : C.V, ∃ p : Fin 2 → C.Flag × Bool,
+        (∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) ∧ (p 0).1 ≠ (p 1).1 ∧
+          ∀ l, (C.marking.point l).1 ≠ v then
+      ⟨(stabilizeAux n (C.contractBridge hb.choose_spec.choose_spec.1
+          hb.choose_spec.choose_spec.2.1 hb.choose_spec.choose_spec.2.2)).1,
+        (stabilizeAux n (C.contractBridge hb.choose_spec.choose_spec.1
+          hb.choose_spec.choose_spec.2.1 hb.choose_spec.choose_spec.2.2)).2 ∘
+            contractBridgeMap C.data hb.choose_spec.choose_spec.1
+              hb.choose_spec.choose_spec.2.1⟩
+    else ⟨C, id⟩
+
+/-- **Induction along the steps of the stabilization.** A property `P C r` of a tree of spheres
+`C` and of a tree `r.1` with a map of glued curves `r.2` out of `C` holds for `C` and
+`stabilizeAux n C` if it holds for `C` with the identity, and if it passes from the contraction of
+a tail carrying at most one mark, or of a bridge carrying no mark, with `r`, to `C` with `r.1`
+and the composite of `r.2` with the contraction map. -/
+theorem stabilizeAux_induction
+    (P : (C : TreeCurve L) → (Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)) → Prop)
+    (refl : ∀ C, P C ⟨C, id⟩)
+    (tail : ∀ (C : TreeCurve L) {v : C.V} {p₀ : C.Flag × Bool}
+      (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
+      (hm : {l | (C.marking.point l).1 = v}.Subsingleton) r,
+      P (C.contractTail htail hm) r → P C ⟨r.1, r.2 ∘ contractTailMap C.data htail⟩)
+    (bridge : ∀ (C : TreeCurve L) {v : C.V} {p : Fin 2 → C.Flag × Bool}
+      (hbridge : ∀ q, (flagPoint C.data q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
+      (hm : ∀ l, (C.marking.point l).1 ≠ v) r,
+      P (C.contractBridge hbridge hp hm) r →
+        P C ⟨r.1, r.2 ∘ contractBridgeMap C.data hbridge hp⟩)
+    (n : ℕ) (C : TreeCurve L) : P C (stabilizeAux n C) := by
+  induction n generalizing C with
+  | zero => exact refl C
+  | succ n ih =>
+    rw [stabilizeAux]
+    split
+    · exact tail C _ _ _ (ih _)
+    · split
+      · exact bridge C _ _ _ _ (ih _)
+      · exact refl C
+
+/-- The steps of the stabilization keep the cross ratios. -/
+theorem crossRatios_stabilizeAux (n : ℕ) (C : TreeCurve L) (q : Fin 4 ↪ L) :
+    (stabilizeAux n C).1.crossRatios q = C.crossRatios q :=
+  stabilizeAux_induction (fun C r ↦ r.1.crossRatios q = C.crossRatios q) (fun _ ↦ rfl)
+    (fun _ _ _ _ _ _ h ↦ h.trans (crossRatios_contractTail q))
+    (fun _ _ _ _ _ _ _ h ↦ h.trans (crossRatios_contractBridge q)) n C
+
+/-- The map of glued curves of the steps of the stabilization is continuous. -/
+theorem continuous_stabilizeAux (n : ℕ) (C : TreeCurve L) : Continuous (stabilizeAux n C).2 :=
+  stabilizeAux_induction (fun _ r ↦ Continuous r.2) (fun _ ↦ continuous_id)
+    (fun _ _ _ _ _ _ h ↦ h.comp (continuous_contractTailMap _))
+    (fun _ _ _ _ _ _ _ h ↦ h.comp (continuous_contractBridgeMap _ _)) n C
+
+/-- The map of glued curves of the steps of the stabilization is surjective. -/
+theorem stabilizeAux_surjective (n : ℕ) (C : TreeCurve L) :
+    Function.Surjective (stabilizeAux n C).2 :=
+  stabilizeAux_induction (fun _ r ↦ Function.Surjective r.2) (fun _ ↦ Function.surjective_id)
+    (fun _ _ _ _ _ _ h ↦ h.comp (contractTailMap_surjective _))
+    (fun _ _ _ _ _ _ _ h ↦ h.comp (contractBridgeMap_surjective _ _)) n C
+
+/-- The map of glued curves of the steps of the stabilization carries the mark of each label to
+the mark of that label. -/
+theorem stabilizeAux_mk_marking_point (n : ℕ) (C : TreeCurve L) (l : L) :
+    (stabilizeAux n C).2 (Quotient.mk _ (C.marking.point l)) =
+      Quotient.mk _ ((stabilizeAux n C).1.marking.point l) :=
+  stabilizeAux_induction
+    (fun C r ↦ r.2 (Quotient.mk _ (C.marking.point l)) = Quotient.mk _ (r.1.marking.point l))
+    (fun _ ↦ rfl)
+    (fun C _ _ htail hm r h ↦
+      (congrArg r.2 (contractTailMap_mk_marking_point C htail hm l)).trans h)
+    (fun C _ _ hbridge hp hm r h ↦
+      (congrArg r.2 (contractBridgeMap_mk_marking_point C hbridge hp hm l)).trans h) n C
+
+/-- At least as many steps of the stabilization as there are components give a stable tree of
+spheres, when there are at least three labels. -/
+theorem isStable_stabilizeAux [Fintype L] (hL : 3 ≤ Fintype.card L) (n : ℕ) (C : TreeCurve L)
+    (hn : Fintype.card C.V ≤ n) : (stabilizeAux n C).1.IsStable := by
+  induction n generalizing C with
+  | zero => exact absurd hn (Fintype.card_pos (α := C.V)).not_ge
+  | succ n ih =>
+    rw [stabilizeAux]
+    split_ifs with ht hb
+    · refine ih _ (Nat.le_of_lt_succ (lt_of_lt_of_le ?_ hn))
+      exact Fintype.card_subtype_lt (p := (· ≠ ht.choose)) (not_not.2 rfl)
+    · refine ih _ (Nat.le_of_lt_succ (lt_of_lt_of_le ?_ hn))
+      exact Fintype.card_subtype_lt (p := (· ≠ hb.choose)) (not_not.2 rfl)
+    · by_contra hC
+      obtain ⟨v, h | h⟩ := C.exists_tail_or_bridge_of_not_isStable hL hC
+      exacts [ht ⟨v, h⟩, hb ⟨v, h⟩]
+
+/-- **The stabilization of a tree of spheres**: contract tails carrying at most one mark and
+bridges carrying no mark, one at a time, at most as many times as `C` has components
+(`TreeCurve.stabilizeAux`). -/
+@[expose] def stabilize (C : TreeCurve L) : TreeCurve L :=
+  (stabilizeAux (Fintype.card C.V) C).1
+
+/-- The definition of the stabilization of a tree of spheres. -/
+theorem stabilize_def (C : TreeCurve L) : C.stabilize = (stabilizeAux (Fintype.card C.V) C).1 :=
+  (rfl)
+
+/-- **The contraction of the stabilization**: the composite of the maps of glued curves of Tau
+Ceti's `TauCeti.NodalGluing.contractTailMap` and `TauCeti.NodalGluing.contractBridgeMap` of the
+steps of the stabilization. -/
+def stabilizeMap (C : TreeCurve L) : GluedCurve C.data → GluedCurve C.stabilize.data :=
+  (stabilizeAux (Fintype.card C.V) C).2
+
+/-- The definition of the contraction of the stabilization. -/
+theorem stabilizeMap_def (C : TreeCurve L) :
+    C.stabilizeMap = (stabilizeAux (Fintype.card C.V) C).2 :=
+  (rfl)
+
+/-- **The stabilization is stable**, when there are at least three labels. -/
+theorem isStable_stabilize [Fintype L] (hL : 3 ≤ Fintype.card L) (C : TreeCurve L) :
+    C.stabilize.IsStable := by
+  rw [stabilize_def]
+  exact isStable_stabilizeAux hL _ C le_rfl
+
+/-- **The stabilization keeps the cross ratios.** -/
+@[simp]
+theorem crossRatios_stabilize (C : TreeCurve L) (q : Fin 4 ↪ L) :
+    C.stabilize.crossRatios q = C.crossRatios q := by
+  rw [stabilize_def]
+  exact crossRatios_stabilizeAux _ C q
+
+/-- The contraction of the stabilization is continuous. -/
+@[fun_prop]
+theorem continuous_stabilizeMap (C : TreeCurve L) : Continuous C.stabilizeMap := by
+  rw [stabilizeMap_def]
+  exact continuous_stabilizeAux _ C
+
+/-- The contraction of the stabilization is surjective. -/
+theorem stabilizeMap_surjective (C : TreeCurve L) : Function.Surjective C.stabilizeMap := by
+  rw [stabilizeMap_def]
+  exact stabilizeAux_surjective _ C
+
+/-- The contraction of the stabilization carries the mark of each label to the mark of that
+label. -/
+theorem stabilizeMap_mk_marking_point (C : TreeCurve L) (l : L) :
+    C.stabilizeMap (Quotient.mk _ (C.marking.point l)) =
+      Quotient.mk _ (C.stabilize.marking.point l) := by
+  rw [stabilizeMap_def]
+  exact stabilizeAux_mk_marking_point _ C l
+
+end Stabilize
+
+/-- **Forgetting marks and stabilizing.** For an embedding of labels `e : L' ↪ L`, the tree of
+spheres obtained from `C` by forgetting the marks of the labels outside the range of `e`
+(`TreeCurve.reindex`) and then contracting tails carrying at most one mark and bridges carrying
+no mark, one at a time, until none is left (`TreeCurve.stabilize`). It is stable when `L'` has at
+least three elements (`TreeCurve.isStable_forget`). -/
+@[expose] def forget : TreeCurve L' :=
+  (C.reindex e).stabilize
+
+/-- The definition of forgetting marks on a tree of spheres. -/
+theorem forget_def : C.forget e = (C.reindex e).stabilize :=
+  (rfl)
+
+/-- **Forgetting marks gives a stable tree of spheres**, when at least three labels remain. -/
+theorem isStable_forget [Fintype L'] (h : 3 ≤ Fintype.card L') : (C.forget e).IsStable := by
+  rw [forget_def]
+  exact isStable_stabilize h _
+
+/-- **The contraction map of forgetting marks.** The map of glued curves from `C` to
+`C.forget e` that contracts the components that forgetting the marks outside the range of `e`
+makes unstable: the composite of Tau Ceti's `TauCeti.NodalGluing.contractTailMap` and
+`TauCeti.NodalGluing.contractBridgeMap` of the steps of the stabilization. -/
+def contraction : GluedCurve C.data → GluedCurve (C.forget e).data :=
+  (C.reindex e).stabilizeMap
+
+/-- The definition of the contraction map of forgetting marks. -/
+theorem contraction_def : C.contraction e = (C.reindex e).stabilizeMap :=
+  (rfl)
+
+/-- The contraction map of forgetting marks is continuous. -/
+@[fun_prop]
+theorem continuous_contraction : Continuous (C.contraction e) := by
+  rw [contraction_def]
+  exact continuous_stabilizeMap _
+
+/-- The contraction map of forgetting marks is surjective. -/
+theorem contraction_surjective : Function.Surjective (C.contraction e) := by
+  rw [contraction_def]
+  exact stabilizeMap_surjective _
+
+/-- **The contraction map carries marks to marks**: the mark of `e l` of `C` goes to the mark of
+`l` of `C.forget e`. -/
+theorem contraction_mk_marking_point (l : L') :
+    C.contraction e (Quotient.mk _ (C.marking.point (e l))) =
+      Quotient.mk _ ((C.forget e).marking.point l) := by
+  rw [← marking_point_reindex C e l, contraction_def]
+  exact stabilizeMap_mk_marking_point _ l
+
+/-- **Forgetting marks keeps the cross ratios.** The cross ratio of `C.forget e` of a quadruple
+`q` of remaining labels is the cross ratio of `C` of the quadruple `q.trans e`. -/
+@[simp]
+theorem crossRatios_forget (q : Fin 4 ↪ L') :
+    (C.forget e).crossRatios q = C.crossRatios (q.trans e) := by
+  rw [forget_def, crossRatios_stabilize, crossRatios_reindex]
+
+/-- **Forgetting marks on trees covers forgetting marks on the space of stable curves.** For a
+stable tree of spheres `C`, the projection `StableCurve.forget e h` of its point is the point of
+`C.forget e`. -/
+theorem toModuli_forget [Fintype L] [Fintype L'] (hC : C.IsStable) (h : 3 ≤ Fintype.card L') :
+    StableCurve.forget e h (C.toModuli hC) = (C.forget e).toModuli (C.isStable_forget e h) := by
+  ext q
+  simp
 
 end TreeCurve
 
