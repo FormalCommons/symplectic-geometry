@@ -47,10 +47,10 @@ two facts, `SymplecticGeometry.negGradientBrokenTrajectorySpaceComp_injective` a
 * `SymplecticGeometry.mem_criticalPoints_of_mem_brokenTrajectoryRecords_negGradientFlow`: the end
   of a broken trajectory is a critical point.
 * `SymplecticGeometry.trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords`:
-  trajectories between distinct critical points are broken trajectories with one component.
-* `SymplecticGeometry.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords`: without a
-  critical value strictly between `f r` and `f p`, broken trajectories from `p` to `r` are
-  unbroken.
+  trajectories between distinct points are broken trajectories with one component.
+* `SymplecticGeometry.brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords_of_forall_notMem`
+  says that without a critical value strictly between `f r` and `f p`, broken trajectories from
+  `p` to `r` are unbroken.
 * `SymplecticGeometry.brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem`:
   without a critical value strictly between `f y` and `f x`, the boundary of the space of broken
   trajectories from `x` to `y` is empty.
@@ -91,20 +91,21 @@ theorem mem_criticalPoints_of_mem_brokenTrajectoryRecords_negGradientFlow
   (forall_negGradientFlow_eq_self_iff g hf).1 (Flow.apply_eq_of_mem_brokenTrajectoryRecords hw)
 
 /-- **Trajectories of the negative gradient flow are broken trajectories with one component**,
-between distinct critical points `p` and `r` of `f`. -/
+between distinct points `p` and `r`. These need not be assumed critical: the ends of a trajectory
+are rest points of the flow. -/
 theorem trajectoryRecords_negGradientFlow_subset_brokenTrajectoryRecords
-    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
-    (hr : r ∈ criticalPoints 𝓘(ℝ, E) f) (hpr : p ≠ r) (c : ι → ℝ) :
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hpr : p ≠ r) (c : ι → ℝ) :
     (negGradientFlow g hf).trajectoryRecords f p r c ⊆
-      (negGradientFlow g hf).brokenTrajectoryRecords f p r c :=
-  Flow.trajectoryRecords_subset_brokenTrajectoryRecords (negGradientFlow_eq_self g hf hp)
-    (negGradientFlow_eq_self g hf hr) hpr c
+      (negGradientFlow g hf).brokenTrajectoryRecords f p r c := fun w hw ↦ by
+  obtain ⟨y, hy, -⟩ := Flow.mem_trajectoryRecords.1 hw
+  exact Flow.trajectoryRecords_subset_brokenTrajectoryRecords (Flow.fixed_of_mem_unstableSet hy.1)
+    (Flow.fixed_of_mem_stableSet hy.2) hpr c hw
 
 /-- **Without an intermediate critical value, broken trajectories of the negative gradient flow
 are unbroken.** If `p ≠ r` are critical points of `f` and no critical point of `f` takes a value
 strictly between `f r` and `f p`, the records of broken trajectories from `p` to `r` are those of
 the trajectories from `p` to `r`. -/
-theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
+theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords_of_forall_notMem
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (hp : p ∈ criticalPoints 𝓘(ℝ, E) f)
     (hr : r ∈ criticalPoints 𝓘(ℝ, E) f) (hpr : p ≠ r)
     (hcrit : ∀ y ∈ criticalPoints 𝓘(ℝ, E) f, f y ∉ Ioo (f r) (f p)) (c : ι → ℝ) :
