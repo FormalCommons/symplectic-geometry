@@ -40,9 +40,10 @@ The argument is the second-order Taylor expansion of `f ∘ q.symm` at `0`. The 
 the Hessian of `-f` is a Lyapunov form of `A`, so it is negative definite on the stable subspace
 (`ContinuousLinearMap.apply_self_neg_of_mem_stableSubspace`). Since `q` is tangent to the extended
 chart at `a`, `f (q.symm z) - f a = H z z / 2 + o(‖z‖²)`
-(`SymplecticGeometry.isLittleO_comp_sub_sub_fderiv_fderiv`, from Tau Ceti's
+(`ContDiffAt.isLittleO_comp_sub_sub_fderiv_fderiv`, from Tau Ceti's
 `ContDiffAt.isLittleO_sub_taylor_two`). On the entrance face the quadratic term is at least a
-fixed multiple of `r²` once `δ` is small (`SymplecticGeometry.exists_pos_forall_pos_of_isLittleO`).
+fixed multiple of `r²` once `δ` is small
+(`Asymptotics.IsLittleO.exists_pos_forall_pos_of_mul_norm_sq_le`).
 The exit face is the entrance face for `-f`, `-A` and `1 - P`.
 
 ## Main declarations
@@ -70,7 +71,8 @@ for a continuous bilinear form `B` with `c * ‖P z‖ ^ 2 ≤ B (P z) (P z)` fo
 map `P` and some `c > 0`. Let `ν₁`, `ν₂` measure `P z` and `(1 - P) z` up to a constant `C`:
 `ν₁ z ≤ C * ‖P z‖`, `‖P z‖ ≤ C * ν₁ z` and `‖(1 - P) z‖ ≤ C * ν₂ z`. Then there are `r₀ > 0` and
 `δ > 0` with `0 < Φ z` whenever `ν₁ z = r` and `ν₂ z ≤ δ * r` for some `0 < r ≤ r₀`. -/
-theorem exists_pos_forall_pos_of_isLittleO {Φ : E → ℝ} {B : E →L[ℝ] E →L[ℝ] ℝ}
+theorem _root_.Asymptotics.IsLittleO.exists_pos_forall_pos_of_mul_norm_sq_le {Φ : E → ℝ}
+    {B : E →L[ℝ] E →L[ℝ] ℝ}
     (hΦ : (fun z ↦ Φ z - B z z) =o[𝓝 0] fun z ↦ ‖z‖ ^ 2) {P : E →L[ℝ] E} {c : ℝ} (hc : 0 < c)
     (hB : ∀ z, c * ‖P z‖ ^ 2 ≤ B (P z) (P z)) {ν₁ ν₂ : E → ℝ} {C : ℝ} (hC : 0 < C)
     (h₁ : ∀ z, ν₁ z ≤ C * ‖P z‖) (h₁' : ∀ z, ‖P z‖ ≤ C * ν₁ z)
@@ -152,7 +154,8 @@ theorem exists_pos_forall_pos_of_isLittleO {Φ : E → ℝ} {B : E →L[ℝ] E �
 /-- **Second-order expansion through a map tangent to the identity.** Let `φ` be `C²` at `w₀`
 with vanishing derivative there, and let `ψ` send `0` to `w₀` with derivative the identity at
 `0`. Then `φ (ψ z) - φ w₀ - D²φ(w₀) z z / 2 = o(‖z‖²)` at `0`. -/
-theorem isLittleO_comp_sub_sub_fderiv_fderiv {φ : E → ℝ} {w₀ : E} (hφ : ContDiffAt ℝ 2 φ w₀)
+theorem _root_.ContDiffAt.isLittleO_comp_sub_sub_fderiv_fderiv {φ : E → ℝ} {w₀ : E}
+    (hφ : ContDiffAt ℝ 2 φ w₀)
     (hφ' : fderiv ℝ φ w₀ = 0) {ψ : E → E}
     (hψ : HasFDerivAt ψ (ContinuousLinearMap.id ℝ E) 0) (hψ0 : ψ 0 = w₀) :
     (fun z ↦ φ (ψ z) - φ w₀ - (2⁻¹ : ℝ) * fderiv ℝ (fderiv ℝ φ) w₀ z z) =o[𝓝 0]
@@ -315,7 +318,7 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
   have hψ : HasFDerivAt χ.symm (ContinuousLinearMap.id ℝ E) 0 := by
     simpa using χ.hasFDerivAt_symm h0 hχ
   -- The second-order expansion of `f ∘ q.symm` at `0`.
-  have hT := isLittleO_comp_sub_sub_fderiv_fderiv hφ.contDiffAt hφ.fderiv_eq_zero hψ hχ0
+  have hT := hφ.contDiffAt.isLittleO_comp_sub_sub_fderiv_fderiv hφ.fderiv_eq_zero hψ hχ0
   have hΦ : (fun z ↦ (f (q.symm z) - f a) - ((2⁻¹ : ℝ) • H) z z) =o[𝓝 0]
       fun z ↦ ‖z‖ ^ 2 := by
     refine hT.congr' ?_ EventuallyEq.rfl
@@ -351,7 +354,7 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
     simp only [H, e] at h ⊢
     simp at h ⊢
     linarith
-  obtain ⟨r₀, hr₀, δ, hδ, h⟩ := exists_pos_forall_pos_of_isLittleO hΦ (half_pos hc) hB hC
+  obtain ⟨r₀, hr₀, δ, hδ, h⟩ := hΦ.exists_pos_forall_pos_of_mul_norm_sq_le (half_pos hc) hB hC
     (ν₁ := fun z ↦ ‖L₁ (P z)‖) (ν₂ := fun z ↦ ‖L₂ ((1 - P) z)‖)
     (fun z ↦ (L₁.le_opNorm _).trans (by gcongr))
     (fun z ↦ hinv hm₁ hm₁C (norm_nonneg _) (hL₁m z))
