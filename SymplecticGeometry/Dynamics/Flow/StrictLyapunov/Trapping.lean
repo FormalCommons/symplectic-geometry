@@ -60,6 +60,8 @@ above.
   or above its level stays close.
 * `Flow.exists_mem_nhds_forall_apply_neg_mem_of_le`: the same backwards in time, at or below the
   level.
+* `Flow.exists_mem_nhds_forall_apply_mem_of_apply_mem`: near an isolated rest point, a piece of
+  orbit that starts and ends close stays close.
 
 ## References
 
@@ -214,6 +216,23 @@ theorem exists_mem_nhds_forall_apply_neg_mem_of_le {q : M} (hqfix : ∀ t, φ t 
   exact ⟨V, hV, fun y hy t ht hle ↦ by
     simpa only [reverse_apply] using hVU y hy t ht (by simpa only [Pi.neg_apply, reverse_apply,
       neg_le_neg_iff] using hle)⟩
+
+/-- **Near an isolated rest point, a piece of orbit with both ends close stays close.** Let `f` be
+continuous and strictly decreasing along the orbit of each point that `φ` moves, on a compact
+Hausdorff space, and let `q` be a rest point with no other rest point nearby. For a neighbourhood
+`U` of `q` there is a neighbourhood `V` of `q` such that, if `y` and `φ t y` lie in `V`, then
+`φ s y` lies in `U` for every `s ∈ [0, t]`. -/
+theorem exists_mem_nhds_forall_apply_mem_of_apply_mem {q : M} (hqfix : ∀ t, φ t q = q)
+    (hq : ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q) {U : Set M} (hU : U ∈ 𝓝 q) :
+    ∃ V ∈ 𝓝 q, ∀ y ∈ V, ∀ t, φ t y ∈ V → ∀ s ∈ Icc 0 t, φ s y ∈ U := by
+  obtain ⟨V₁, hV₁, hV₁U⟩ := exists_mem_nhds_forall_apply_mem_of_le hf hstrict hqfix hq hU
+  obtain ⟨V₂, hV₂, hV₂U⟩ := exists_mem_nhds_forall_apply_neg_mem_of_le hf hstrict hqfix hq hU
+  refine ⟨V₁ ∩ V₂, inter_mem hV₁ hV₂, fun y hy t hty s hs ↦ ?_⟩
+  rcases le_total (f q) (f (φ s y)) with hle | hle
+  · exact hV₁U y hy.1 s hs.1 hle
+  · have heq : φ (-(t - s)) (φ t y) = φ s y := by
+      rw [← map_add, neg_sub, sub_add_cancel]
+    exact heq ▸ hV₂U _ hty.2 (t - s) (sub_nonneg.2 hs.2) (heq ▸ hle)
 
 end Flow
 
