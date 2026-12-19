@@ -158,7 +158,7 @@ theorem hocolimFlagSum_d {p : ℕ} (n q : ℤ) (h : n + (p + 1 : ℕ) = q)
   have hi : flagInterval (hs'.erase (by omega) i.val) ≤ I :=
     (flagInterval_mono hs' (hs'.erase (by omega) i.val) (erase_subset _ _)).trans hsI
   rw [map_zsmul, hocolimFlagSum_single E I (hs'.erase (by omega) i.val)
-      (by rw [card_erase_of_mem i.property, hp, Nat.add_sub_cancel]) hi, one_smul,
+      (card_erase_of_mem_of_card_eq_add_one i.property hp) hi, one_smul,
     Preadditive.comp_zsmul, ← HomologicalComplex.comp_f_assoc,
     ← Functor.map_comp, ← op_comp, homOfLE_comp]
 

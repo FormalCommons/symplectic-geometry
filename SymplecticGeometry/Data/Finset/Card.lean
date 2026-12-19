@@ -9,18 +9,30 @@ public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Basic
 
 /-!
-# Fibres of a function that is injective off one point
+# Erasing a member of a finset, and fibres of a function injective off one point
 
 Supplements to `Mathlib/Data/Finset/Card.lean`.
 
 ## Main results
 
+* `Finset.card_erase_of_mem_of_card_eq_add_one`: removing a member of a finset of `m + 1`
+  elements leaves `m` elements; this is `Finset.card_erase_of_mem` with the cardinality written
+  as a successor, so that no truncated subtraction remains.
 * `Set.InjOn.card_filter_eq_le_two`: a function that is injective off one point takes each value
   at most twice on a finset. Off that point the fibre has at most one element, by
   `Finset.card_le_one`.
 -/
 
 public section
+
+namespace Finset
+
+/-- Removing a member of a finset of `m + 1` elements leaves `m` elements. -/
+theorem card_erase_of_mem_of_card_eq_add_one {α : Type*} [DecidableEq α] {s : Finset α} {a : α}
+    {m : ℕ} (ha : a ∈ s) (h : #s = m + 1) : #(s.erase a) = m := by
+  rw [card_erase_of_mem ha, h, Nat.add_sub_cancel]
+
+end Finset
 
 namespace Set
 
