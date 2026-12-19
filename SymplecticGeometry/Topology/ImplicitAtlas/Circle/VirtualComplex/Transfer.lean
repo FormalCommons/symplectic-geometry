@@ -53,9 +53,34 @@ namespace SymplecticGeometry
 
 namespace circleChains
 
-variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
-  [HasBinaryBiproducts C] {G : Type*} [Monoid G] [HasLimitsOfShape (SingleObj G) C]
-  (L : SingleObj G ⥤ C)
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [HasBinaryBiproducts C] {G : Type*} [Monoid G]
+
+/-- **Naturality of the transfer with twisted coefficients**: for an equivariant map `τ : P ⟶ Q`
+of actions of `G` on circle pairs, the transfers `circleChains.diagonalActionTransfer` of `P` and
+of `Q` commute with the map of cones and with the map of relative chains, extended and shifted,
+that `τ` induces. -/
+@[reassoc]
+lemma diagonalActionTransfer_naturality (L : SingleObj G ⥤ C)
+    {P Q : SingleObj G ⥤ CirclePair.{u}} (τ : P ⟶ Q) :
+    (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C) :
+        diagonalAction L P ⟶ diagonalAction L Q) ≫ diagonalActionTransfer L Q =
+      diagonalActionTransfer L P ≫ Functor.whiskerRight
+        (TopPair.diagonalChainActionMap L (Functor.whiskerRight τ CirclePair.forget))
+        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
+          shiftFunctor (CochainComplex C ℤ) (1 : ℤ)) := by
+  ext Y : 2
+  have := (bifunctorTransfer C).naturality
+    ((𝟙 (L.obj Y), τ.app Y) : (L.obj Y, P.obj Y) ⟶ (L.obj Y, Q.obj Y))
+  rw [Functor.comp_map, Functor.comp_map, Functor.prod_map, Functor.id_map,
+    chainsFunctor_map_id_prod, ← Functor.whiskerRight_app τ CirclePair.forget Y,
+    ← TopPair.diagonalChainActionMap_app] at this
+  -- `rw [NatTrans.comp_app]` fails on the left side, whose first map is typed by
+  -- `L.prod' P ⋙ bifunctor C` rather than by `diagonalAction L P`.
+  refine (NatTrans.comp_app _ _ Y).trans ?_
+  rwa [NatTrans.comp_app, diagonalActionTransfer_app, diagonalActionTransfer_app]
+
+variable (C) [HasLimitsOfShape (SingleObj G) C] (L : SingleObj G ⥤ C)
 
 /-- **The transfer on invariant equivariant chains.** For an action `L` of a monoid `G` on a
 coefficient object, the natural transformation, in an action `P` of `G` on a circle pair, from the
@@ -91,7 +116,6 @@ variable {C}
 induced by `circleChains.diagonalActionTransfer`, followed by the inverse of the comparison
 `preservesLimitIso` of the extended and shifted limit with the limit of the extended and shifted
 chains. -/
-@[simp]
 lemma invariantTransfer_app (P : SingleObj G ⥤ CirclePair.{u}) :
     (invariantTransfer C L).app P = lim.map (diagonalActionTransfer L P) ≫
       (preservesLimitIso ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
@@ -103,9 +127,8 @@ of the invariant chains at `Y`, is the projection of the invariant equivariant c
 followed by the transfer `circleChains.bifunctorTransfer` at `(L.obj Y, P.obj Y)`. -/
 @[reassoc]
 lemma invariantTransfer_app_comp_map_π (P : SingleObj G ⥤ CirclePair.{u}) (Y : SingleObj G) :
-    (invariantTransfer C L).app P ≫ ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
-        shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).map
-        (limit.π (TopPair.diagonalChainAction L (P ⋙ CirclePair.forget)) Y) =
+    (invariantTransfer C L).app P ≫ ((ComplexShape.embeddingUpIntLE 1).extendFunctor C).map
+        (limit.π (TopPair.diagonalChainAction L (P ⋙ CirclePair.forget)) Y)⟦(1 : ℤ)⟧' =
       limit.π (diagonalAction L P) Y ≫ (bifunctorTransfer C).app (L.obj Y, P.obj Y) :=
   -- A term rather than `rw`: the composites are typed by `invariantFunctor C L` and
   -- `diagonalAction L P`, which agree only after unfolding, so `rw` cannot rewrite in them.
