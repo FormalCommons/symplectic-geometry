@@ -115,8 +115,7 @@ theorem IsSmoothFamily.comp {u' : ℝ → (Σ j, C' j) → M} (hu : IsSmoothFami
 /-- A smooth family of maps out of the normalization of `d'` pulls back to a smooth family along
 an isomorphism `e` of nodal curves: `e` is a biholomorphism, hence smooth for the real structures
 of the components. -/
-theorem IsSmoothFamily.comp_iso [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [∀ j, IsManifold 𝓘(ℂ) ∞ (C' j)]
-    {Flag Flag' : Type*} {d : NodalGluing.FlagPairData ι Flag C}
+theorem IsSmoothFamily.comp_iso {Flag Flag' : Type*} {d : NodalGluing.FlagPairData ι Flag C}
     {d' : NodalGluing.FlagPairData ι' Flag' C'} {u' : ℝ → (Σ j, C' j) → M}
     (hu : IsSmoothFamily I u') (e : NodalGluing.Iso 𝓘(ℂ) ∞ d d') :
     IsSmoothFamily I fun t ↦ u' t ∘ e := by
