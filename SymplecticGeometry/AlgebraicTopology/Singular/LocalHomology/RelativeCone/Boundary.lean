@@ -325,13 +325,9 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
       TopPair.singularChainComplexMap (relativeConeTripleInnerMap hLK hL subset_rfl) R ≫
         TopPair.singularChainComplexMap (TopTriple.innerToTotal.app (TopTriple.ofSubset h)) R := by
     rw [localChainMap_def, ← TopPair.singularChainComplexMap_comp,
-      ← TopPair.singularChainComplexMap_comp]
-    refine congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ ?_)
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
-      TopTriple.ofSubsetTotalPairIso_hom_fst, TopTriple.innerToTotal_app_fst]
-    -- both sides send `x ∈ N` to `x ∈ M`, by `relativeConeTripleInnerMap_fst_apply`
-    ext x
-    exact (relativeConeTripleInnerMap_fst_apply hLK hL subset_rfl x).symm
+      ← TopPair.singularChainComplexMap_comp, relativeConeTripleInnerMap]
+    exact congrArg (TopPair.singularChainComplexMap · R)
+      (TopTriple.ofSubsetInnerPairMap_comp_innerToTotal _ _ _ _).symm
   have e₂ : localChainRestriction R (Z.monotone hLK) =
       TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R ≫
         TopPair.singularChainComplexMap (TopTriple.totalToOuter.app (TopTriple.ofSubset h)) R := by
