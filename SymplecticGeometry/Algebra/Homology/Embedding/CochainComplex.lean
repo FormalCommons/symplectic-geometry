@@ -32,7 +32,9 @@ extends the inclusion of the cycles along `homologyπ`
 `HomologicalComplex.isoHomologyπ_inv_naturality`. Tau Ceti's `CochainComplex.truncLEXIsoHomology`
 identifies the degree `n` term of `K.truncLE n` with `H^n(K)`; followed by the inclusion of the
 truncation, its inverse is `CochainComplex.homologyToX`
-(`CochainComplex.truncLEXIsoHomology_inv_comp_ιTruncLE_f`).
+(`CochainComplex.truncLEXIsoHomology_inv_comp_ιTruncLE_f`). For a complex indexed by `ℕ`,
+extended to `ℤ` by zero, `CochainComplex.homologyToX` in degree `0` is the inclusion of the cycles
+of the original complex (`CochainComplex.homologyToX_extend_comp_extendXIso_hom`).
 
 For a functor `F : J ⥤ A ⥤ CochainComplex C ℤ`, the instance
 `CochainComplex.isStrictlyLE_comp_evaluation_obj_obj` passes a bound `≤ N` on the terms of
@@ -125,6 +127,23 @@ lemma truncLEXIsoHomology_inv_comp_ιTruncLE_f (K : CochainComplex C ℤ) [∀ i
     iCycles_truncLEXIsoHomology_hom_assoc,
     HomologicalComplex.homologyπ_naturality_assoc, HomologicalComplex.isoHomologyπ_hom_inv_id_assoc,
     HomologicalComplex.cyclesMap_i]
+
+/-- For a complex `K` indexed by `ℕ`, the inclusion `CochainComplex.homologyToX` of `H^0` into the
+degree `0` term of its extension to `ℤ`, read in `K.X 0`, is the identification of `H^0` of the
+extension with `H^0(K)`, followed by the identification of `H^0(K)` with the cycles of `K` in
+degree `0` and by the inclusion of the cycles. -/
+@[reassoc]
+lemma homologyToX_extend_comp_extendXIso_hom (K : CochainComplex C ℕ)
+    [K.HasHomology 0] [(K.extend ComplexShape.embeddingUpNat).HasHomology (0 : ℤ)] :
+    homologyToX (K.extend ComplexShape.embeddingUpNat) 0 ≫
+        (K.extendXIso ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl).hom =
+      (K.extendHomologyIso ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).hom ≫
+        K.isoHomologyπ₀.inv ≫ K.iCycles 0 := by
+  rw [← cancel_epi (K.extendHomologyIso ComplexShape.embeddingUpNat (j := 0) (j' := 0) rfl).inv,
+    Iso.inv_hom_id_assoc, ← cancel_epi (K.homologyπ 0),
+    HomologicalComplex.homologyπ_extendHomologyIso_inv_assoc, homologyπ_comp_homologyToX_assoc,
+    HomologicalComplex.extendCyclesIso_inv_iCycles_assoc, Iso.inv_hom_id, Category.comp_id]
+  simp
 
 section Abelian
 

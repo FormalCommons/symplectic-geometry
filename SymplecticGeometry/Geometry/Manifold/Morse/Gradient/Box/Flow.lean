@@ -33,7 +33,8 @@ keep the range and the kernel of `P` near `0`, uniformly in `|t| ≤ 1`, by
 * `SymplecticGeometry.exists_semiflow_prod_comp_negGradientFlow_comp_symm`: the negative gradient
   flow in the box chart satisfies, on every small box, the hypotheses on the flow of
   `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
-  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`.
+  `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`, and its time maps keep both axes,
+  as the axis fields of their `SymplecticGeometry.BoxEstimates` ask.
 
 ## References
 
@@ -68,8 +69,10 @@ for every small enough `δ > 0`: `Φ 0` is the identity; `Φ (a + b) x = Φ a (�
 `Φ (-b) x`, in the box; `t ↦ Φ t x` and `t ↦ Φ (-t) x` are continuous on `[0, 1]`; for
 `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis; and
 `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map `q ∘ φ s ∘ q.symm`.
-These are the hypotheses on the flow, other than the box estimates, of
-`exists_forall_flow_lipschitzOnWith` and `exists_forall_flow_neg_lipschitzOnWith`. -/
+The first five are the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
+`exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
+axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
+theorems take for `Φ s`, and for `Φ (-s)` of its `Prod.swap` conjugate. -/
 theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {c : M} (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) {P : E →L[ℝ] E} (hP : IsIdempotentElem P)
     {q : OpenPartialHomeomorph M E} (hcq : c ∈ q.source) (hqc : q c = 0)
