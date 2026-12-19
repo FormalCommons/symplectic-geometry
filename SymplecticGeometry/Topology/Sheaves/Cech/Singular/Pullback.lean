@@ -7,11 +7,11 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Comparison
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Functoriality
-public import TauCeti.Topology.Sheaves.Cech.Pullback
+public import TauCeti.Topology.Sheaves.Cech.Functoriality
 import SymplecticGeometry.CategoryTheory.Sites.SheafCohomology.Cech.FunctorMap
 
 /-!
-# The Čech–singular chain map commutes with pullback
+# The Čech–singular comparison commutes with pullback
 
 Let `f : X ⟶ Y` be a continuous map, `L` a local system of `k`-modules on `Y` and `U` a family of
 opens of `Y`. This file shows that the chain map
@@ -25,6 +25,10 @@ with pullback along `f`. On the Čech side, pullback is Tau Ceti's
 of `L` over the intersection of a tuple of members of `U` to the singular `0`-cochain
 `σ ↦ s (f (σ 0))` over the intersection of their preimages, in bidegree `(p, 0)`.
 
+From this square it deduces that the isomorphism `TauCeti.LocalCoefficientSystem.cechSingularIso`
+from the Čech cohomology of flat sections to singular cohomology with local coefficients is
+natural in the space, for paracompact normal, locally contractible `X` and `Y`.
+
 ## Main results
 
 * `TauCeti.LocalCoefficientSystem.cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal`:
@@ -32,6 +36,17 @@ of `L` over the intersection of a tuple of members of `U` to the singular `0`-co
   `cechFlatSectionsToCechSingularTotal_f`, and reduces the comparison to the naturality of the
   inclusion of flat sections into `0`-cochains,
   `flatSectionsToRestrictCochainsZero_app_comp_restrictCochainComplexPullback_f`.
+* `TauCeti.LocalCoefficientSystem.cechCohomologyPullback_comp_cechSingularIso_hom`:
+  `cechSingularIso` takes Tau Ceti's pullback of Čech cohomology `TopCat.Hom.cechCohomologyPullback`
+  along `f`, for `flatSectionsPullbackMap f`, to the pullback `cohomologyPullback f L n` of
+  singular cohomology. By `cechCohomology_obj_hom_ext` it is checked after `toCechCohomology` of
+  each small open cover `U` of `Y`. There both sides are composed with the map on cohomology of
+  the augmentation `cechSingularAugmentation` of the preimage cover, an isomorphism by
+  `quasiIso_cechSingularAugmentation`; then
+  `toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation` on
+  both covers, `TopCat.Hom.toCechCohomology_app_comp_cechCohomologyPullback` and
+  `cochainComplexPullback_comp_cechSingularAugmentation` turn the two sides into the maps on
+  cohomology of the two composites of the square above.
 
 ## References
 
@@ -168,5 +183,67 @@ theorem cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal {X : TopCat
   have key := cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal_f_aux L U f p
   simp only [← Category.assoc] at key ⊢
   exact key =≫ _
+
+section Naturality
+
+variable {X : TopCat.{u}} [ParacompactSpace X] [NormalSpace X] [ParacompactSpace Y] [NormalSpace Y]
+
+/-- `cechCohomologyPullback_comp_cechSingularIso_hom` after the structure map `toCechCohomology`
+of one `u`-small open cover `U` of `Y`. Both sides are compared after the map on cohomology of the
+augmentation of the preimage cover, which is an isomorphism: there they become the maps on
+cohomology of the two composites of
+`cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal`. -/
+private lemma toCechCohomology_app_comp_cechCohomologyPullback_comp_cechSingularIso_hom
+    (f : X ⟶ Y) (hX : LocallyContractibleSpace X) (hY : LocallyContractibleSpace Y) (n : ℕ)
+    (hU : IsOpenCover U) :
+    (Topology.toCechCohomology (ModuleCat.{u} k) n U hU).app L.flatSectionsSheaf.presheaf ≫
+        f.cechCohomologyPullback n (L.flatSectionsPullbackMap f).hom ≫
+        (cechSingularIso ((pullback f.hom).obj L) hX n).hom =
+      (Topology.toCechCohomology (ModuleCat.{u} k) n U hU).app L.flatSectionsSheaf.presheaf ≫
+        (cechSingularIso L hY n).hom ≫ cohomologyPullback f L n := by
+  have := quasiIso_cechSingularAugmentation ((pullback f.hom).obj L)
+    (fun i ↦ (Opens.map f).obj (U i)) (hU.comap f.hom).iSup_set_eq_univ
+  rw [← cancel_mono (HomologicalComplex.homologyMap (cechSingularAugmentation
+      ((pullback f.hom).obj L) (fun i ↦ (Opens.map f).obj (U i))) n)]
+  simp only [Category.assoc]
+  -- The steps are composed as terms: the type of `flatSectionsPullbackMap f` is a pushforward of
+  -- sheaves, `cechComplexPullback` expects one of presheaves, and the preimage cover appears both
+  -- through `Opens.map` and through `Opens.comap`; these agree only up to unfolding, so `rw`
+  -- cannot abstract the motive.
+  refine (_root_.TopCat.Hom.toCechCohomology_app_comp_cechCohomologyPullback_assoc f n
+    (L.flatSectionsPullbackMap f).hom U hU _).trans ?_
+  refine (HomologicalComplex.homologyMap
+    (TopCat.Hom.cechComplexPullback f U (L.flatSectionsPullbackMap f).hom) n ≫=
+      toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation
+        ((pullback f.hom).obj L) _ hX (hU.comap f.hom) n).trans
+    (((HomologicalComplex.homologyMap_comp _ _ n).symm.trans (congrArg
+      (HomologicalComplex.homologyMap · n)
+        (cechComplexPullback_comp_cechFlatSectionsToCechSingularTotal L U f))).trans ?_)
+  rw [cohomologyPullback_eq, ← HomologicalComplex.homologyMap_comp]
+  refine Eq.trans ?_ (_ ≫= _ ≫= congrArg (HomologicalComplex.homologyMap · n)
+    (cochainComplexPullback_comp_cechSingularAugmentation L U _ f id (fun _ ↦ le_rfl))).symm
+  exact (HomologicalComplex.homologyMap_comp _ _ n).trans
+    ((toCechCohomology_app_comp_cechSingularIso_hom_comp_homologyMap_cechSingularAugmentation_assoc
+      L U hY hU n _).symm.trans (_ ≫= _ ≫= (HomologicalComplex.homologyMap_comp _ _ n).symm))
+
+/-- **`cechSingularIso` is natural in the space.** Let `f : X ⟶ Y` be a continuous map of
+paracompact normal (for instance paracompact Hausdorff), locally contractible spaces and `L` a
+local system of `k`-modules on `Y`. Then `cechSingularIso` takes Tau Ceti's pullback of Čech
+cohomology along `f`, for the morphism of sheaves of flat sections `flatSectionsPullbackMap f`, to
+the pullback `cohomologyPullback f L n` of singular cohomology with coefficients in `L`. -/
+@[reassoc]
+theorem cechCohomologyPullback_comp_cechSingularIso_hom (f : X ⟶ Y)
+    (hX : LocallyContractibleSpace X) (hY : LocallyContractibleSpace Y) (n : ℕ) :
+    f.cechCohomologyPullback n (L.flatSectionsPullbackMap f).hom ≫
+        (cechSingularIso ((pullback f.hom).obj L) hX n).hom =
+      (cechSingularIso L hY n).hom ≫ cohomologyPullback f L n :=
+  cechCohomology_obj_hom_ext fun V ↦ by
+    -- the structure map of a point-neighbourhood cover is `toCechCohomology` of its family of
+    -- opens only up to unfolding the colimit diagram
+    rw [← Topology.toCechCohomology_opens _ n V]
+    exact toCechCohomology_app_comp_cechCohomologyPullback_comp_cechSingularIso_hom L V.opens f hX
+      hY n V.isOpenCover
+
+end Naturality
 
 end TauCeti.LocalCoefficientSystem
