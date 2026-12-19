@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
 public import SymplecticGeometry.Data.Sigma.Basic
 import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Fin
+import SymplecticGeometry.Data.Fin.Range
 import TauCeti.Algebra.BigOperators.Fin
 import TauCeti.AlgebraicTopology.SimplexCategory.EndpointPreserving.Gluing
 
@@ -758,20 +759,12 @@ lemma factors_prod : (prod h s₁ s₂).factors = s₁.factors ++ s₂.factors :
 @[simp]
 lemma vertices_prod : (prod h s₁ s₂).vertices =
     h.embLeft '' s₁.vertices ∪ h.embRight '' s₂.vertices := by
-  rw [vertices_def, vertices_def, vertices_def]
-  have hℓ := ℓ_prod h s₁ s₂
-  ext v
-  constructor
-  · rintro ⟨i, rfl⟩
-    by_cases hi : (i : ℕ) ≤ s₁.ℓ
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩,
-        Fin.ext ((h.val_embLeft _).trans (val_j_prod_of_le h s₁ s₂ hi).symm)⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.ℓ, by omega⟩, rfl⟩,
-        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by omega)).trans (by simp)).symm⟩
-  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, Fin.ext ((val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp))⟩
-    · exact ⟨⟨s₁.ℓ + x, by omega⟩,
-        Fin.ext ((val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp))⟩
+  rw [vertices_def, vertices_def, vertices_def, ← Set.range_comp, ← Set.range_comp]
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).j).trans ?_
+  congr 1 <;> congr 1 <;> funext x <;> refine Fin.ext ?_
+  · exact (val_j_prod_of_le h s₁ s₂ (by simp; omega)).trans (by simp)
+  · exact (val_j_prod_of_ge h s₁ s₂ (by simp)).trans (by simp)
 
 /-- The cut vertices of `prod h s₁ s₂` up to the cut `t₁.n` are those of `s₁`. -/
 lemma j_a_prod_of_le {i : Fin ((prod h s₁ s₂).m + 1)} (hi : (i : ℕ) ≤ s₁.m) :
@@ -817,18 +810,12 @@ lemma cuts_prod :
     (prod h s₁ s₂).cuts =
       Sigma.map h.embLeft (fun v ↦ P.cast (h.vertex_left v)) '' s₁.cuts ∪
         Sigma.map h.embRight (fun v ↦ P.cast (h.vertex_right v)) '' s₂.cuts := by
-  have hm := m_prod h s₁ s₂
-  rw [cuts_def, cuts_def, cuts_def]
-  ext x
-  constructor
-  · rintro ⟨i, rfl⟩
-    by_cases hi : (i : ℕ) ≤ s₁.m
-    · exact Or.inl ⟨_, ⟨⟨i, by omega⟩, rfl⟩, (cut_prod_of_le h s₁ s₂ hi).symm⟩
-    · exact Or.inr ⟨_, ⟨⟨i - s₁.m, by omega⟩, rfl⟩, (cut_prod_of_ge h s₁ s₂ (by omega)).symm⟩
-  · rintro (⟨_, ⟨x, rfl⟩, rfl⟩ | ⟨_, ⟨x, rfl⟩, rfl⟩)
-    · exact ⟨⟨x, by omega⟩, cut_prod_of_le h s₁ s₂ (by simp; omega)⟩
-    · refine ⟨⟨s₁.m + x, by omega⟩, (cut_prod_of_ge h s₁ s₂ (by simp)).trans ?_⟩
-      exact congrArg _ (congrArg s₂.cut (Fin.ext (by simp)))
+  rw [cuts_def, cuts_def, cuts_def, ← Set.range_comp, ← Set.range_comp]
+  refine
+    (Fin.range_eq_range_castLEOrderEmb_union_range_intervalOrderEmb (prod h s₁ s₂).cut).trans ?_
+  congr 1 <;> congr 1 <;> funext x
+  · exact (cut_prod_of_le h s₁ s₂ (by simp; omega)).trans (congrArg _ (congrArg s₁.cut (by simp)))
+  · exact (cut_prod_of_ge h s₁ s₂ (by simp)).trans (congrArg _ (congrArg s₂.cut (by simp)))
 
 end prod
 
