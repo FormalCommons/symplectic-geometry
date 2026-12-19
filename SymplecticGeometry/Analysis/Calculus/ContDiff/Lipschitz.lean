@@ -32,6 +32,17 @@ small constant.
 * `ContDiffOn.exists_lipschitzOnWith_snd_of_apply_zero_eq_zero`: a `C¹` map that vanishes on the
   axis `{0} × F` is, for every `η > 0`, `η`-Lipschitz in `y` on `closedBall 0 r` for every
   small enough `x`.
+
+## Implementation notes
+
+The second result generalizes the slab step of Tau Ceti's private lemma `exists_slab`
+(`TauCeti/Dynamics/LambdaLemma/ContDiff.lean`), which bounds the first component of a self-map of
+a product near the second factor. The proof has the same outline: the partial derivative in `y`
+vanishes on the axis, it is continuous, compactness makes it small on a thin slab, and the mean
+value inequality concludes. It differs in the compactness step, which uses
+`IsCompact.eventually_forall_of_forall_eventually` in place of a thickening of a compact set
+(`exists_thickening_subset_open`), and in the last step, which applies
+`Convex.lipschitzOnWith_of_nnNorm_hasFDerivWithin_le` to `y ↦ f (x, y)` directly.
 -/
 
 public section
@@ -67,7 +78,7 @@ theorem ContDiffOn.exists_lipschitzOnWith_snd_of_apply_zero_eq_zero [ProperSpace
   have hslice (p : E × F) (hp : p ∈ ball 0 R) :
       HasFDerivAt (fun y ↦ f (p.1, y)) ((fderiv ℝ f p).comp (.inr ℝ E F)) p.2 :=
     (hdiff p hp).comp p.2 (hasFDerivAt_prodMk_right p.1 p.2)
-  -- On the unstable axis this partial derivative vanishes, and it is continuous on the ball, so
+  -- On the axis `{0} × F` this partial derivative vanishes, and it is continuous on the ball, so
   -- it is smaller than `η` near each point `(0, y)` with `‖y‖ ≤ r`.
   have hnear (y : F) (hy : y ∈ closedBall (0 : F) r) : ∀ᶠ p : E × F in 𝓝 (0, y),
       p ∈ ball 0 R ∧ ‖(fderiv ℝ f p).comp (.inr ℝ E F)‖₊ < η := by
