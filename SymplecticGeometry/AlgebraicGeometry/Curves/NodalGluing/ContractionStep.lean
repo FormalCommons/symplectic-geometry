@@ -400,8 +400,8 @@ variable {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [�
   [∀ i, ChartedSpace H (X' i)] [∀ i, ConnectedSpace (X' i)]
   {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
 
-/-- An isomorphism `e` carries the components other than `e.symm.vertexEquiv j` onto the
-components other than `j`. -/
+/-- The inverse of an isomorphism `e` carries a component other than `e.vertexEquiv v` to a
+component other than `v`. -/
 theorem symm_vertexEquiv_ne (e : Iso I n d d') {v : ι} (j : {j // j ≠ e.vertexEquiv v}) :
     e.symm.vertexEquiv j ≠ v := by
   rw [vertexEquiv_symm, Ne, Equiv.symm_apply_eq]
@@ -454,8 +454,8 @@ theorem sigmaMap_deleteComponent_apply (x : Σ i : {i // i ≠ v}, X i) :
       e (Sigma.map Subtype.val (fun _ ↦ id) x) :=
   e.mk_componentDiffeomorph_apply x.1 x.2
 
-/-- The restriction of an isomorphism to the components other than `v` is determined by its
-action on the points of these components. -/
+/-- The restriction of an isomorphism to the components other than `v` sends `x` to `y` exactly
+when the isomorphism sends `x` to `y`, as points of the whole normalizations. -/
 theorem deleteComponent_apply_eq_iff (x : Σ i : {i // i ≠ v}, X i)
     (y : Σ j : {j // j ≠ e.vertexEquiv v}, X' j) :
     e.deleteComponent v x = y ↔
