@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Product
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Pure
+import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Order.Prod.Chain
 
 /-!
@@ -157,7 +158,7 @@ private theorem reflTransGen_facetAdjIn {n : ℕ} {s : Finset α} {t : Finset β
     intro σ hσst hσ hσc
     have hmem : (a, b) ∈ σ := hσ.mem_of_subset_product_of_card_eq hσst ha hb
       (fun x hx => s.le_max' x hx) (fun y hy => t.le_max' y hy) (by omega)
-    exact ⟨(insert_erase hmem).symm, by rw [card_erase_of_mem hmem]; omega,
+    exact ⟨(insert_erase hmem).symm, card_erase_of_mem_of_card_eq_add_one hmem hσc,
       hσ.mono (coe_subset.mpr (erase_subset _ _)),
       hσ.erase_subset_product_erase_or (a := a) (b := b) hσst (fun x hx => s.le_max' x hx)
         (fun y hy => t.le_max' y hy)⟩

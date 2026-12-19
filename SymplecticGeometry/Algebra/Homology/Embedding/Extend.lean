@@ -23,13 +23,19 @@ and in the other degrees it is zero. The proof is that of Tau Ceti's instance fo
 `TauCeti.Algebra.Homology.Embedding.MapExtend`.
 
 For a functor `F` of two variables to complexes, the functor `Functor.uncurry.obj F` followed by
-the extension along `e` sends a map `(𝟙 M, g)` to the extension of `(F.obj M).map g`
+the extension along `e` sends a map `𝟙 M ×ₘ g` to the extension of `(F.obj M).map g`
 (`ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod`).
+
+The components of Mathlib's `ComplexShape.Embedding.extendFunctorCompEvalIso` and of its inverse
+are the isomorphisms `HomologicalComplex.extendXIso` and their inverses
+(`ComplexShape.Embedding.extendFunctorCompEvalIso_hom_app`,
+`ComplexShape.Embedding.extendFunctorCompEvalIso_inv_app`).
 -/
 
 public section
 
 open CategoryTheory Limits
+open scoped CategoryTheory.Prod
 
 namespace HomologicalComplex
 
@@ -70,10 +76,27 @@ instance : PreservesLimitsOfShape J (e.extendFunctor C) :=
 along `e` sends a map `g` in the second variable to the extension of `(F.obj M).map g`. -/
 lemma uncurry_comp_extendFunctor_map_id_prod {D₁ D₂ : Type*} [Category* D₁] [Category* D₂]
     (F : D₁ ⥤ D₂ ⥤ HomologicalComplex C c) (M : D₁) {X Y : D₂} (g : X ⟶ Y) :
-    (Functor.uncurry.obj F ⋙ e.extendFunctor C).map ((𝟙 M, g) : (M, X) ⟶ (M, Y)) =
+    (Functor.uncurry.obj F ⋙ e.extendFunctor C).map (𝟙 M ×ₘ g) =
       HomologicalComplex.extendMap ((F.obj M).map g) e := by
   simp only [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id,
     NatTrans.id_app, Category.id_comp, extendFunctor_map]
+
+/-- The component at a complex `K` of `ComplexShape.Embedding.extendFunctorCompEvalIso` is the
+isomorphism `HomologicalComplex.extendXIso` of `K`. -/
+@[simp]
+lemma extendFunctorCompEvalIso_hom_app {i : ι} {i' : ι'} (h : e.f i = i')
+    (K : HomologicalComplex C c) :
+    (e.extendFunctorCompEvalIso C h).hom.app K = (K.extendXIso e h).hom :=
+  (rfl)
+
+/-- The component at a complex `K` of the inverse of
+`ComplexShape.Embedding.extendFunctorCompEvalIso` is the inverse of
+`HomologicalComplex.extendXIso` of `K`. -/
+@[simp]
+lemma extendFunctorCompEvalIso_inv_app {i : ι} {i' : ι'} (h : e.f i = i')
+    (K : HomologicalComplex C c) :
+    (e.extendFunctorCompEvalIso C h).inv.app K = (K.extendXIso e h).inv :=
+  (rfl)
 
 end ComplexShape.Embedding
 
