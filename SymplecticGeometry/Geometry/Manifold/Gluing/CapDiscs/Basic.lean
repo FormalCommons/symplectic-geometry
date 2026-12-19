@@ -405,6 +405,7 @@ theorem ofReal_one_add_mul_toCircle_gluingCoord {i : ι} {z : ball} (hz : 1 < �
 end
 
 variable (c) in
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 /-- The point of `S` glued to a point `z` with `1 < ‖z‖` of a disc is an interior point. -/
 theorem apply_gluingCoord_mem_interiorOpens {i : ι} {z : ball} (hz : 1 < ‖(z : ℂ)‖) :
     c (gluingCoord γ i z) ∈ (𝓡∂ 2).interiorOpens S := by
@@ -420,11 +421,13 @@ private def gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ)‖) : interio
     rw [mem_interiorOverlap]
     exact ⟨_, _, rfl⟩⟩
 
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 private theorem val_gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ)‖) :
     (gluingPoint (c := c) hγ i hz).val.val = c (gluingCoord γ i z) :=
   rfl
 
 include hinj in
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 private theorem polarPoint_gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ)‖) :
     polarPoint hγ (gluingPoint (c := c) hγ i hz) = z := by
   have hcoord : collarCoord hγ (gluingPoint (c := c) hγ i hz) = gluingCoord γ i z :=
@@ -434,6 +437,7 @@ private theorem polarPoint_gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ
   exact ofReal_one_add_mul_toCircle_gluingCoord hz
 
 include hinj in
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 private theorem toAnnulus_gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ)‖) :
     toAnnulus hγ (gluingPoint (c := c) hγ i hz) =
       ⟨remodelDiffeomorph complexDiffeomorph ball z, by
@@ -444,6 +448,7 @@ private theorem toAnnulus_gluingPoint (i : ι) {z : ball} (hz : 1 < ‖(z : ℂ)
     (Subtype.ext (polarPoint_gluingPoint hγ hinj i hz))
 
 include hinj in
+omit [IsManifold (𝓡∂ 2) ∞ S] in
 private theorem surjective_toAnnulus (i : ι) :
     Function.Surjective (toAnnulus (c := c) (i := i) hγ) := fun z ↦ by
   have hz : 1 < ‖(((remodelDiffeomorph complexDiffeomorph ball).symm z.val : ball) : ℂ)‖ :=
