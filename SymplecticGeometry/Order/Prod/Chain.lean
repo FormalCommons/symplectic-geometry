@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Preorder.Chain
+import Mathlib.Order.Interval.Finset.Nat
 
 /-!
 # Long chains in a product of two finite linear orders
@@ -20,6 +21,9 @@ the step behind the purity of the staircase triangulation of a product of simpli
 
 ## Main results
 
+* `IsChain.card_le_of_subset_product`: a chain of `s ×ˢ t` has at most `#s + #t - 1` elements.
+* `IsChain.erase_subset_product_erase_or`: a chain of `s ×ˢ t` with an upper bound `(a, b)`
+  removed avoids the column of `a` or the row of `b`.
 * `IsChain.exists_superset_subset_product_card_eq`: every chain of `s ×ˢ t` lies in a chain of
   `s ×ˢ t` with `#s + #t - 1` elements.
 
@@ -50,6 +54,83 @@ private theorem isChain_coe_product_of_card_eq_one {s : Finset α} {t : Finset �
     obtain rfl := mem_singleton.mp hp.2
     obtain rfl := mem_singleton.mp hq.2
     exact (le_total x x').imp (fun h => ⟨h, le_rfl⟩) fun h => ⟨h, le_rfl⟩
+
+/-- A chain of `s ×ˢ t` for the coordinatewise order has at most `#s + #t - 1` elements: the
+number of elements of `s` below the first coordinate plus the number of elements of `t` below the
+second strictly increases along the chain, and takes values from `2` to `#s + #t`. -/
+theorem IsChain.card_le_of_subset_product {s : Finset α} {t : Finset β} {σ : Finset (α × β)}
+    (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) :
+    σ.card ≤ s.card + t.card - 1 := by
+  let f : α × β → ℕ := fun p => #{x ∈ s | x ≤ p.1} + #{y ∈ t | y ≤ p.2}
+  have hlt : ∀ q ∈ σ, ∀ p, p ≤ q → p ≠ q → f p < f q := by
+    intro q hq p hpq hne
+    have hs : {x ∈ s | x ≤ p.1} ⊆ {x ∈ s | x ≤ q.1} := fun _ hz =>
+      mem_filter.mpr ⟨(mem_filter.mp hz).1, (mem_filter.mp hz).2.trans hpq.1⟩
+    have ht : {y ∈ t | y ≤ p.2} ⊆ {y ∈ t | y ≤ q.2} := fun _ hz =>
+      mem_filter.mpr ⟨(mem_filter.mp hz).1, (mem_filter.mp hz).2.trans hpq.2⟩
+    have hq' := mem_product.mp (hσst hq)
+    have h1 : #{x ∈ s | x ≤ p.1} ≤ #{x ∈ s | x ≤ q.1} :=
+      card_le_card (hs)
+    have h2 : #{y ∈ t | y ≤ p.2} ≤ #{y ∈ t | y ≤ q.2} :=
+      card_le_card (ht)
+    rcases lt_or_eq_of_le hpq.1 with h | h
+    · have : #{x ∈ s | x ≤ p.1} < #{x ∈ s | x ≤ q.1} :=
+        card_lt_card ⟨hs, fun hsub =>
+          (mem_filter.mp (hsub (mem_filter.mpr ⟨hq'.1, le_rfl⟩))).2.not_gt h⟩
+      simp only [f]
+      omega
+    · have h' : p.2 < q.2 := lt_of_le_of_ne hpq.2 fun h' => hne (Prod.ext h h')
+      have : #{y ∈ t | y ≤ p.2} < #{y ∈ t | y ≤ q.2} :=
+        card_lt_card ⟨ht, fun hsub =>
+          (mem_filter.mp (hsub (mem_filter.mpr ⟨hq'.2, le_rfl⟩))).2.not_gt h'⟩
+      simp only [f]
+      omega
+  have hmaps : Set.MapsTo f σ (Icc 2 (s.card + t.card)) := by
+    intro p hp
+    have hp' := mem_product.mp (hσst (mem_coe.mp hp))
+    have h1 : 0 < #{x ∈ s | x ≤ p.1} := card_pos.mpr ⟨p.1, mem_filter.mpr ⟨hp'.1, le_rfl⟩⟩
+    have h2 : 0 < #{y ∈ t | y ≤ p.2} := card_pos.mpr ⟨p.2, mem_filter.mpr ⟨hp'.2, le_rfl⟩⟩
+    have h3 := card_filter_le s (· ≤ p.1)
+    have h4 := card_filter_le t (· ≤ p.2)
+    simp only [coe_Icc, Set.mem_Icc, f]
+    omega
+  have hinj : Set.InjOn f σ := by
+    intro p hp q hq hf
+    by_contra hne
+    rcases hσ hp hq hne with h | h
+    · exact (hlt q hq p h hne).ne hf
+    · exact (hlt p hp q h (Ne.symm hne)).ne hf.symm
+  have := card_le_card_of_injOn f hmaps hinj
+  rw [Nat.card_Icc] at this
+  omega
+
+/-- Removing an upper bound `(a, b)` of `s ×ˢ t` from a chain of `s ×ˢ t` leaves a chain that
+avoids the column of `a` or the row of `b`: a point `(a, y)` with `y < b` and a point `(x, b)` with
+`x < a` are not comparable. -/
+theorem IsChain.erase_subset_product_erase_or {s : Finset α} {t : Finset β}
+    {σ : Finset (α × β)} (hσ : IsChain (· ≤ ·) (σ : Set (α × β))) (hσst : σ ⊆ s ×ˢ t) {a : α}
+    {b : β} (ha : ∀ x ∈ s, x ≤ a) (hb : ∀ y ∈ t, y ≤ b) :
+    σ.erase (a, b) ⊆ s.erase a ×ˢ t ∨ σ.erase (a, b) ⊆ s ×ˢ t.erase b := by
+  by_contra hc
+  simp only [not_or, not_subset] at hc
+  obtain ⟨⟨p, hp, hpa⟩, ⟨q, hq, hqb⟩⟩ := hc
+  obtain ⟨hpab, hp⟩ := mem_erase.mp hp
+  obtain ⟨hqab, hq⟩ := mem_erase.mp hq
+  have hp' := mem_product.mp (hσst hp)
+  have hq' := mem_product.mp (hσst hq)
+  have hpa : p.1 = a := by
+    by_contra h
+    exact hpa (mem_product.mpr ⟨mem_erase.mpr ⟨h, hp'.1⟩, hp'.2⟩)
+  have hqb : q.2 = b := by
+    by_contra h
+    exact hqb (mem_product.mpr ⟨hq'.1, mem_erase.mpr ⟨h, hq'.2⟩⟩)
+  -- `p = (a, p.2)` with `p.2 < b` and `q = (q.1, b)` with `q.1 < a` are not comparable.
+  have hp2 : p.2 ≠ b := fun h => hpab (Prod.ext hpa h)
+  have hq1 : q.1 ≠ a := fun h => hqab (Prod.ext h hqb)
+  have hpq : p ≠ q := fun h => hq1 (h ▸ hpa)
+  rcases hσ (mem_coe.mpr hp) (mem_coe.mpr hq) hpq with h | h
+  · exact hq1 (le_antisymm (ha _ hq'.1) (hpa ▸ h.1))
+  · exact hp2 (le_antisymm (hb _ hp'.2) (hqb ▸ h.2))
 
 /-- Every chain of `s ×ˢ t`, for the coordinatewise order, lies in a chain of `s ×ˢ t` with
 `#s + #t - 1` elements, when `s` and `t` are nonempty: a monotone lattice path from
@@ -95,28 +176,13 @@ theorem IsChain.exists_superset_subset_product_card_eq {s : Finset α} {t : Fins
     · rw [card_insert_of_notMem hτab]
       omega
   rw [← hn]
-  by_cases hcase : ∀ p ∈ σ, p ≠ (a, b) → p.1 ≠ a
-  · refine step (s.erase a) t (erase_subset _ _) subset_rfl ?_ ht ?_ (by simp) fun p hp => ?_
+  rcases hσ.erase_subset_product_erase_or (a := a) (b := b) hσst (fun x hx => s.le_max' x hx)
+    (fun y hy => t.le_max' y hy) with h | h
+  · refine step (s.erase a) t (erase_subset _ _) subset_rfl ?_ ht ?_ (by simp) h
     · exact (s.erase_nonempty ha).mpr (one_lt_card_iff_nontrivial.mp hs2)
     · rw [card_erase_of_mem ha]
       omega
-    · obtain ⟨hpab, hp⟩ := mem_erase.mp hp
-      have := mem_product.mp (hσst hp)
-      exact mem_product.mpr ⟨mem_erase.mpr ⟨hcase p hp hpab, this.1⟩, this.2⟩
-  · push Not at hcase
-    obtain ⟨p, hp, hpab, hpa⟩ := hcase
-    refine step s (t.erase b) subset_rfl (erase_subset _ _) hs ?_ ?_ (by simp) fun q hq => ?_
+  · refine step s (t.erase b) subset_rfl (erase_subset _ _) hs ?_ ?_ (by simp) h
     · exact (t.erase_nonempty hb).mpr (one_lt_card_iff_nontrivial.mp ht2)
     · rw [card_erase_of_mem hb]
       omega
-    · obtain ⟨hqab, hq⟩ := mem_erase.mp hq
-      have hq' := mem_product.mp (hσst hq)
-      have hp' := mem_product.mp (hσst hp)
-      refine mem_product.mpr ⟨hq'.1, mem_erase.mpr ⟨fun hqb => ?_, hq'.2⟩⟩
-      -- `p = (a, p.2)` with `p.2 < b` and `q = (q.1, b)` with `q.1 < a` are not comparable.
-      have hp2 : p.2 ≠ b := fun h => hpab (Prod.ext hpa h)
-      have hq1 : q.1 ≠ a := fun h => hqab (Prod.ext h hqb)
-      have hpq : p ≠ q := fun h => hq1 (h ▸ hpa)
-      rcases hσ (mem_coe.mpr hp) (mem_coe.mpr hq) hpq with h | h
-      · exact hq1 (le_antisymm (s.le_max' _ hq'.1) (hpa ▸ h.1))
-      · exact hp2 (le_antisymm (t.le_max' _ hp'.2) (hqb ▸ h.2))
