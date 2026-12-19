@@ -11,6 +11,10 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldWithB
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
 import TauCeti.Algebra.Homology.ShortComplex.FunctorCategory
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
+import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
+import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Sequence
+import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # The connecting morphism of the relative cone
@@ -29,6 +33,13 @@ morphisms of pairs and triples. Nothing here needs a manifold. The identificatio
 cohomology of `K ↦ C_(p - •)(M, M ∖ Z K)` with local homology is
 `TauCeti.localChainKPresheafHomologyIsoOf`, from the file of the morphisms of local chains.
 
+At a compact set `L` with `Z L` disjoint from `N`, the cone is its second term, and for `L ≤ K`
+the restriction from `K` to `L` followed by the connecting morphism of the triple
+`(M, M ∖ Z L, M ∖ Z K)` is `relativeConeHomologyZeroδ` at `K` followed by the inclusion
+`(N, N ∖ Z K) ⟶ (M ∖ Z L, M ∖ Z K)`. This fixes the sign of `relativeConeHomologyZeroδ` against
+`TopTriple.singularHomologyδ`. Its case along the segment of a collar is the one used for the
+boundary map of orientation sheaves.
+
 When `M` is a Hausdorff `(n + 1)`-manifold with boundary and `p` a point of `N` in `∂M`, the local
 homology of `M` at `p` vanishes in every degree
 (`SymplecticGeometry.isZero_localHomology_singleton_of_mem_boundary`), so the component of this
@@ -39,6 +50,10 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
 
 * `SymplecticGeometry.relativeConeHomologyZeroδ R N Z k`: the connecting morphism of the relative
   cone, from its cohomology in degree `0` to `K ↦ H_k(N, N ∖ Z K)`.
+* `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`: at a compact set `L` with `Z L`
+  disjoint from `N`, the cohomology in degree `0` of the cone is `H_(k+1)(M, M ∖ Z L)`.
+* `SymplecticGeometry.relativeConeTripleInnerMap`: the inclusion of pairs
+  `(N, N ∖ S) ⟶ (M ∖ Z L, M ∖ Z K)` into the inner pair of the triple `(M, M ∖ Z L, M ∖ Z K)`.
 * `SymplecticGeometry.relativeConeHomologyZeroBoundaryIso`: for `p ∈ N` a boundary point of `M`,
   the cohomology in degree `0` of the cone at `{p}` is `H_n(N, N ∖ {p}; S)`.
 * `SymplecticGeometry.relativeConeHomologyZeroSheafStalkBoundaryIso`: for a tame boundary subset
@@ -55,12 +70,32 @@ morphism at `{p}`, for the cone on `M`, identifies the cohomology of the cone wi
   `SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app`: the component at `K` is a
   monomorphism when `H_p(M, M ∖ Z K)` vanishes, and an isomorphism when `H_k(M, M ∖ Z K)` vanishes
   too.
+* `CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom`: for a short exact
+  sequence `S` of cochain complexes, the third morphism of the triangle of the mapping cone of
+  `S.f` is, in cohomology, the connecting morphism of `S` after `descShortComplex S`.
+* `SymplecticGeometry.relativeConeHomologyZeroδ_comp_singularHomologyMap`: the comparison with the
+  connecting morphism of the triple `(M, M ∖ Z L, M ∖ Z K)`.
+* `SymplecticGeometry.relativeConeHomologyZeroδ_collarSegment`: its case `K = σ`, `L = {p}` for
+  the segment `σ = c ({z} × [0, 1 / 2])` of a collar `c` of `D ⊆ N` and `p = c (z, 1 / 2)`, with
+  `N ∩ σ ⊆ {z}`, read in `H_k(N, N ∖ z)` and through `TauCeti.IsCollar.collarSegmentTriple`.
+
+## Implementation notes
+
+`CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom` restates Mathlib's
+`CochainComplex.mappingCone.homologySequenceδ_triangleh` outside the homotopy category, by the
+steps of Tau Ceti's `CochainComplex.mappingCone.shiftMap_mappingConeCompTriangle_mor₃`. The
+comparison with the triple compares the cone of `N ⊆ M` with that of the first map of the chain
+sequence of the triple (`CochainComplex.mappingCone.triangleMap`), and the connecting morphisms
+of the extended and unextended chain sequences by Tau Ceti's
+`CategoryTheory.ShortComplex.ShortExact.extend_δ_comp_extendHomologyIso_hom`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], proof of Lemma A.6.4 (Lemma A.6.3 in
   arXiv:1309.2370v4), which uses this boundary map.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1, the long exact sequence of a
+  triple.
 -/
 
 public section
@@ -71,6 +106,30 @@ open CategoryTheory Limits Opposite Set TopologicalSpace HomologicalComplex TauC
 open scoped Manifold
 
 universe w v u
+
+namespace CochainComplex.mappingCone
+
+variable {C : Type*} [Category* C] [Abelian C] {S : ShortComplex (CochainComplex C ℤ)}
+
+/-- For a short exact sequence `S` of cochain complexes, the third morphism of the triangle of the
+mapping cone of `S.f`, in cohomology, is the connecting morphism of `S` precomposed with the
+quasi-isomorphism `descShortComplex S` from the mapping cone to `S.X₃`. -/
+lemma homologyMap_triangle_mor₃_comp_shiftIso_hom (hS : S.ShortExact) (n₀ n₁ : ℤ)
+    (h : 1 + n₀ = n₁) :
+    HomologicalComplex.homologyMap (triangle S.f).mor₃ n₀ ≫
+        ((HomologicalComplex.homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 n₀ n₁ h).hom.app
+          S.X₁ =
+      HomologicalComplex.homologyMap (descShortComplex S) n₀ ≫ hS.δ n₀ n₁ (by simp; lia) := by
+  have hb := homologySequenceδ_triangleh hS n₀ n₁ (by lia)
+  rw [homologySequenceδ_quotient_mapTriangle_obj] at hb
+  have h₁ := (Iso.cancel_iso_hom_left
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n₀).app
+      (mappingCone S.f)) _ _).1 hb
+  exact (Iso.cancel_iso_inv_right _ _
+    ((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n₁).app S.X₁)).1
+      (h₁.trans (Category.assoc _ _ _).symm)
+
+end CochainComplex.mappingCone
 
 namespace SymplecticGeometry
 
@@ -188,7 +247,280 @@ theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
   rw [relativeConeHomologyZeroδ_app]
   exact IsIso.comp_isIso' this (IsIso.comp_isIso' inferInstance (Iso.isIso_hom _))
 
+/-! ### Comparison with the connecting morphism of a triple -/
+
+variable {N Z} in
+/-- At a compact set `L` with `Z L` disjoint from `N`, the first term `C_(p - •)(N, N ∖ Z L)` of
+the relative cone vanishes, so the inclusion of the second term into the cone is an
+isomorphism. -/
+lemma isIso_inr_relativeConeInclusion_app_of_disjoint {L : Compacts Y} (hL : Disjoint N (Z L))
+    (p : ℤ) :
+    IsIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z p).app (op L))) := by
+  refine CochainComplex.mappingCone.isIso_inr_of_isZero _ ?_
+  rw [localChainKPresheaf_obj, unop_op, (relativeConeSupportOf_eq_empty_iff).2 hL]
+  exact ((ComplexShape.embeddingUpIntLE p).extendFunctor A).map_isZero
+    (isZero_localChainComplex_empty R)
+
+variable {N Z} in
+/-- For a compact set `L` with `Z L` disjoint from `N`, the cohomology in degree `0` of the
+relative cone at `L` is `H_p(M, M ∖ Z L)`, `p = k + 1`: the first term of the cone vanishes, so
+the inclusion of the second term is an isomorphism. -/
+def relativeConeHomologyZeroIsoOfDisjoint {L : Compacts Y} (hL : Disjoint N (Z L)) :
+    ((relativeConeKPresheafOf R N Z (k + 1)).obj (op L)).homology 0 ≅
+      localHomology R (Z L) (k + 1) :=
+  haveI := isIso_inr_relativeConeInclusion_app_of_disjoint R hL (k + 1)
+  (homologyFunctor A (ComplexShape.up ℤ) 0).mapIso
+      (X := (relativeConeKPresheafOf R N Z (k + 1)).obj (op L))
+      (asIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
+        (op L)))).symm ≪≫
+    (localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+      (by simp)
+
+variable {N Z} in
+lemma relativeConeHomologyZeroIsoOfDisjoint_def {L : Compacts Y} (hL : Disjoint N (Z L)) :
+    relativeConeHomologyZeroIsoOfDisjoint R k hL =
+      haveI := isIso_inr_relativeConeInclusion_app_of_disjoint R hL (k + 1)
+      (homologyFunctor A (ComplexShape.up ℤ) 0).mapIso
+          (X := (relativeConeKPresheafOf R N Z (k + 1)).obj (op L))
+          (asIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
+            (op L)))).symm ≪≫
+        (localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+          (by simp) :=
+  (rfl)
+
+variable {N Z} in
+/-- The inclusion of pairs `(N, N ∖ S) ⟶ (M ∖ Z L, M ∖ Z K)`, into the inner pair of the triple
+`(M, M ∖ Z L, M ∖ Z K)`, for `L ≤ K` with `Z L` disjoint from `N` and `S ⊆ N` containing
+`N ∩ Z K`. -/
+def relativeConeTripleInnerMap {K L : Compacts Y} (hLK : L ≤ K) (hL : Disjoint N (Z L))
+    {S : Set N} (hS : relativeConeSupportOf N Z K ⊆ S) :
+    TopPair.ofSubset (Sᶜ : Set (TopCat.of N)) ⟶
+      TopTriple.innerPair.obj
+        (TopTriple.ofSubset (X := TopCat.of M) (compl_subset_compl.2 (Z.monotone hLK))) :=
+  TopPair.ofHom
+    (TopCat.ofHom ⟨fun x : N ↦ (⟨x, hL.notMem_of_mem_left x.property⟩ : ↥(Z L)ᶜ),
+      by fun_prop⟩)
+    (TopCat.ofHom ⟨fun x : ↥(Sᶜ : Set N) ↦
+      (⟨(x : N), fun hx ↦ x.property
+        (hS (by rw [relativeConeSupportOf_apply]; exact hx))⟩ : ↥(Z K)ᶜ), by fun_prop⟩) rfl
+
+variable {N Z} in
+/-- The inclusion `relativeConeTripleInnerMap` sends `x ∈ N` to `x`. -/
+lemma relativeConeTripleInnerMap_fst_apply {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) {S : Set N} (hS : relativeConeSupportOf N Z K ⊆ S) (x : N) :
+    (TopPair.Hom.fst (relativeConeTripleInnerMap hLK hL hS) x).val = x :=
+  (rfl)
+
+variable {N Z} in
+/-- Changing the subset `S` of `relativeConeTripleInnerMap` along an equality is the identification
+of local homology along that equality. -/
+lemma eqToHom_comp_singularHomologyMap_relativeConeTripleInnerMap {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) {S T : Set N} (hST : S = T) (hS : relativeConeSupportOf N Z K ⊆ S)
+    (hT : relativeConeSupportOf N Z K ⊆ T) :
+    eqToHom (congrArg (fun s ↦ localHomology R s k) hST) ≫
+        TopPair.singularHomologyMap (relativeConeTripleInnerMap hLK hL hT) R k =
+      TopPair.singularHomologyMap (relativeConeTripleInnerMap hLK hL hS) R k := by
+  subst hST
+  exact Category.id_comp _
+
+variable {N Z} in
+/-- **The connecting morphism of the relative cone and that of a triple.** Let `L ≤ K` be compact
+sets with `Z L` disjoint from `N`, and `p = k + 1`. Restricting the cohomology in degree `0`
+of the relative cone from `K` to `L`, reading it in `H_p(M, M ∖ Z L)`
+(`relativeConeHomologyZeroIsoOfDisjoint`) and applying the connecting morphism of the triple
+`(M, M ∖ Z L, M ∖ Z K)` is `relativeConeHomologyZeroδ` at `K` followed by the map induced by the
+inclusion `(N, N ∖ Z K) ⟶ (M ∖ Z L, M ∖ Z K)` (`relativeConeTripleInnerMap`).
+
+So `relativeConeHomologyZeroδ` has the sign of the connecting morphisms of triples
+(`TopTriple.singularHomologyδ`). -/
+theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (hLK : L ≤ K)
+    (hL : Disjoint N (Z L)) :
+    homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op) 0 ≫
+        (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom ≫
+          TopTriple.singularHomologyδOfSubset R
+            (X := TopCat.of M) (compl_subset_compl.2 (Z.monotone hLK)) (k + 1) k =
+      (relativeConeHomologyZeroδ R N Z k).app (op K) ≫
+        TopPair.singularHomologyMap (relativeConeTripleInnerMap hLK hL subset_rfl) R k := by
+  set h : (Z K)ᶜ ⊆ (Z L)ᶜ := compl_subset_compl.2 (Z.monotone hLK)
+  have hS₀ := TopTriple.shortExact_singularChainComplexShortComplexOfSubset R (X := TopCat.of M) h
+  -- the extension of the chain sequence of the triple, with last term written as the value at
+  -- `L` of the second term of the cone
+  let S : ShortComplex (CochainComplex A ℤ) :=
+    ShortComplex.mk (X₃ := (localChainKPresheaf R Z (k + 1)).obj (op L))
+      (extendMap (TopTriple.singularChainComplexShortComplexOfSubset R (X := TopCat.of M) h).f
+        (ComplexShape.embeddingUpIntLE (k + 1)))
+      (extendMap (TopTriple.singularChainComplexShortComplexOfSubset R (X := TopCat.of M) h).g
+        (ComplexShape.embeddingUpIntLE (k + 1)))
+      ((TopTriple.singularChainComplexShortComplexOfSubset R (X := TopCat.of M) h).map
+        ((ComplexShape.embeddingUpIntLE (k + 1)).extendFunctor A)).zero
+  have hS : S.ShortExact := hS₀.extend (ComplexShape.embeddingUpIntLE (k + 1))
+  set φ := (relativeConeInclusion R N Z (k + 1)).app (op K)
+  set φL := (relativeConeInclusion R N Z (k + 1)).app (op L)
+  set ψ : (localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj (op K) ⟶ S.X₁ :=
+    extendMap (TopPair.singularChainComplexMap (relativeConeTripleInnerMap hLK hL subset_rfl) R)
+      (ComplexShape.embeddingUpIntLE (k + 1))
+  set b : (localChainKPresheaf R Z (k + 1)).obj (op K) ⟶ S.X₂ :=
+    extendMap (TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R)
+      (ComplexShape.embeddingUpIntLE (k + 1))
+  have e₁ : localChainMap R (ContinuousMap.subtypeVal N)
+        (subtypeVal_preimage_subset_relativeConeSupportOf N Z K) ≫
+      TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R =
+      TopPair.singularChainComplexMap (relativeConeTripleInnerMap hLK hL subset_rfl) R ≫
+        TopPair.singularChainComplexMap (TopTriple.innerToTotal.app (TopTriple.ofSubset h)) R := by
+    rw [localChainMap_def, ← TopPair.singularChainComplexMap_comp,
+      ← TopPair.singularChainComplexMap_comp]
+    refine congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ ?_)
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
+      TopTriple.ofSubsetTotalPairIso_hom_fst, TopTriple.innerToTotal_app_fst]
+    rfl
+  have e₂ : localChainRestriction R (Z.monotone hLK) =
+      TopPair.singularChainComplexMap (TopTriple.ofSubsetTotalPairIso h).hom R ≫
+        TopPair.singularChainComplexMap (TopTriple.totalToOuter.app (TopTriple.ofSubset h)) R := by
+    rw [localChainRestriction_def, ← TopPair.singularChainComplexMap_comp]
+    refine congrArg (TopPair.singularChainComplexMap · R) (TopPair.hom_ext_of_fst _ ?_)
+    rw [TopPair.Hom.fst_comp, TopTriple.ofSubsetTotalPairIso_hom_fst,
+      TopTriple.totalToOuter_app_fst]
+    exact (TopPair.ofSubsetMap_fst _ _).trans (Category.comp_id _).symm
+  have comm : φ ≫ b = ψ ≫ S.f := by
+    simp only [φ, b, ψ, S, relativeConeInclusion_app]
+    exact (extendMap_comp _ _ _).symm.trans <| (congrArg (extendMap · _) e₁).trans
+      (extendMap_comp _ _ _)
+  have hg : (localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op = b ≫ S.g := by
+    simp only [b, S, localChainKPresheaf_map]
+    exact (congrArg (extendMap · _) e₂).trans (extendMap_comp _ _ _)
+  have hZL : IsZero ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).obj (op L)) := by
+    rw [localChainKPresheaf_obj, Opposite.unop_op, (relativeConeSupportOf_eq_empty_iff).2 hL]
+    exact ((ComplexShape.embeddingUpIntLE (k + 1)).extendFunctor A).map_isZero
+      (isZero_localChainComplex_empty R)
+  let dL : CochainComplex.mappingCone φL ⟶ (localChainKPresheaf R Z (k + 1)).obj (op L) :=
+    CochainComplex.mappingCone.desc φL 0 (𝟙 _) (by rw [hZL.eq_of_src φL 0]; simp)
+  have hchain : CochainComplex.mappingCone.map φ φL
+        ((localChainKPresheaf R (relativeConeSupportOf N Z) (k + 1)).map (homOfLE hLK).op)
+        ((localChainKPresheaf R Z (k + 1)).map (homOfLE hLK).op)
+        ((relativeConeInclusion R N Z (k + 1)).naturality _).symm ≫ dL =
+      CochainComplex.mappingCone.map φ S.f ψ b comm ≫
+        CochainComplex.mappingCone.descShortComplex S := by
+    ext n
+    refine CochainComplex.mappingCone.ext_from φ (n + 1) n rfl ?_ ?_
+    · simp [CochainComplex.mappingCone.map, CochainComplex.mappingCone.descShortComplex, dL]
+    · simp only [CochainComplex.mappingCone.map, CochainComplex.mappingCone.descShortComplex, dL,
+        HomologicalComplex.comp_f, CochainComplex.mappingCone.inr_f_desc_f_assoc]
+      rw [← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f, Category.assoc,
+        CochainComplex.mappingCone.inr_desc, Category.comp_id, Category.assoc,
+        CochainComplex.mappingCone.inr_f_desc_f, ← HomologicalComplex.comp_f, hg]
+  have : IsIso (CochainComplex.mappingCone.inr φL) :=
+    isIso_inr_relativeConeInclusion_app_of_disjoint R hL (k + 1)
+  have hdL : inv (CochainComplex.mappingCone.inr φL) = dL :=
+    IsIso.inv_eq_of_hom_inv_id (CochainComplex.mappingCone.inr_desc _ _ _ _)
+  have hδS := CochainComplex.mappingCone.homologyMap_triangle_mor₃_comp_shiftIso_hom hS 0 1
+    (add_zero 1)
+  have key : hS.δ 0 1 (by simp) ≫
+      ((TopPair.singularChainComplex
+        (TopTriple.innerPair.obj (TopTriple.ofSubset (X := TopCat.of M) h)) R).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE (k + 1)) (j := k) (by simp)).hom =
+      ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+        (j := k + 1) (by simp)).hom ≫ hS₀.δ (k + 1) k (by simp) :=
+    ShortComplex.ShortExact.extend_δ_comp_extendHomologyIso_hom hS₀ _ (by simp) _ _ _
+  have hnat : homologyMap (CochainComplex.mappingCone.map φ S.f ψ b comm) 0 ≫
+      homologyMap (CochainComplex.mappingCone.triangle S.f).mor₃ 0 ≫
+        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app S.X₁ =
+      homologyMap (CochainComplex.mappingCone.triangle φ).mor₃ 0 ≫
+        ((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.app _ ≫
+          homologyMap ψ 1 := by
+    have c₃ := (CochainComplex.mappingCone.triangleMap φ S.f ψ b comm).comm₃
+    rw [CochainComplex.mappingCone.triangleMap_hom₃,
+      CochainComplex.mappingCone.triangleMap_hom₁] at c₃
+    rw [← homologyMap_comp_assoc, ← c₃, homologyMap_comp, Category.assoc]
+    exact congrArg (CategoryStruct.comp _)
+      (((homologyFunctor A (ComplexShape.up ℤ) 0).shiftIso 1 0 1 (add_zero 1)).hom.naturality ψ)
+  have hchain' : (relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op ≫ dL =
+      CochainComplex.mappingCone.map φ S.f ψ b comm ≫
+        CochainComplex.mappingCone.descShortComplex S :=
+    hchain
+  calc _ = homologyMap ((relativeConeKPresheafOf R N Z (k + 1)).map (homOfLE hLK).op ≫ dL) 0 ≫
+        ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
+          (j := k + 1) (by simp)).hom ≫ hS₀.δ (k + 1) k (by simp) := by
+        erw [homologyMap_comp]
+        rw [Category.assoc, ← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl, ← hdL]
+        exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
+    _ = _ := by
+      rw [hchain']
+      erw [← key]
+      erw [homologyMap_comp]
+      rw [Category.assoc, reassoc_of% hδS.symm]
+      erw [reassoc_of% hnat]
+      rw [relativeConeHomologyZeroδ_app]
+      refine Eq.trans ?_ (Category.assoc _ _ _).symm
+      refine Eq.trans ?_ (congrArg (CategoryStruct.comp _) (Category.assoc _ _ _).symm)
+      erw [extendHomologyIso_hom_naturality]
+      rfl
+
 end General
+
+/-! ### The segment of a collar -/
+
+section Collar
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  {M : Type w} [TopologicalSpace M] {N : Set M} (k : ℕ) {D : Set M} {c : D × Ico (0 : ℝ) 1 → M}
+
+/-- If `N` meets the segment `c ({z} × [0, 1 / 2])` of a collar of `D` at most in `z`, then
+the top `c (z, 1 / 2)` of the segment is not in `N`. -/
+lemma _root_.TauCeti.IsCollar.apply_half_notMem_of_inter_collarSegment_subset
+    (hc : IsCollar (Subtype.val : D → M) c) (z : D)
+    (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)}) :
+    c (z, CollarModel.half) ∉ N := fun hp ↦
+  hc.apply_half_notMem z
+    ((hN ⟨hp, IsCollar.apply_half_mem_collarSegment c z⟩ : c (z, CollarModel.half) = z) ▸
+      z.property)
+
+/-- If `D ⊆ N` and `N` meets the segment `σ = c ({z} × [0, 1 / 2])` of a collar of `D` at most
+in `z`, then the points of `N` on `σ` form the singleton `{z}`. -/
+lemma relativeConeSupportOf_coeOrderHom_collarSegment (hc : IsCollar (Subtype.val : D → M) c)
+    (z : D) (hDN : D ⊆ N) (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)}) :
+    relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))
+        ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩ =
+      {⟨z, hDN z.property⟩} := by
+  ext x
+  rw [relativeConeSupportOf_apply, mem_preimage, Compacts.coeOrderHom_apply, Compacts.coe_mk,
+    mem_singleton_iff, ← Subtype.coe_inj]
+  refine ⟨fun hx ↦ hN ⟨x.property, hx⟩, fun hx ↦ ?_⟩
+  rw [hx]
+  exact (IsCollar.mem_collarSegment_iff c z).2 ⟨⟨0, by norm_num⟩, by norm_num, hc.apply_zero z⟩
+
+/-- **The connecting morphism of the relative cone along the segment of a collar.** Let `c` be a
+collar of `D ⊆ N` in `M`, `z ∈ D`, `p = c (z, 1 / 2)` and `σ = c ({z} × [0, 1 / 2])` with
+`N ∩ σ ⊆ {z}`. Restricting the cohomology in degree `0` of the relative cone from `σ` to `{p}`,
+reading it in `H_(k+1)(M, M ∖ p)` and applying the connecting morphism of
+`TauCeti.IsCollar.collarSegmentTriple c z` is `relativeConeHomologyZeroδ` at `σ`, read in
+`H_k(N, N ∖ z)`, followed by the map induced by the inclusion `(N, N ∖ z) ⟶ (M ∖ p, M ∖ σ)`. -/
+theorem relativeConeHomologyZeroδ_collarSegment (hc : IsCollar (Subtype.val : D → M) c) (z : D)
+    (hDN : D ⊆ N) (hN : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)}) :
+    homologyMap ((relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) (k + 1)).map
+          (homOfLE (Compacts.singleton_le_iff.2 (IsCollar.apply_half_mem_collarSegment c z) :
+            {c (z, CollarModel.half)} ≤
+              ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩)).op) 0 ≫
+        (relativeConeHomologyZeroIsoOfDisjoint R k (disjoint_singleton_right.2
+          (hc.apply_half_notMem_of_inter_collarSegment_subset z hN))).hom ≫
+          (IsCollar.collarSegmentTriple c z).singularHomologyδ R (k + 1) k =
+      (relativeConeHomologyZeroδ R N (Compacts.coeOrderHom (TopCat.of M)) k).app
+          (op ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩) ≫
+        eqToHom (congrArg (fun s ↦ localHomology R s k)
+          (relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hN)) ≫
+        TopPair.singularHomologyMap (relativeConeTripleInnerMap
+          (Compacts.singleton_le_iff.2 (IsCollar.apply_half_mem_collarSegment c z) :
+            {c (z, CollarModel.half)} ≤
+              ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩)
+          (disjoint_singleton_right.2 (hc.apply_half_notMem_of_inter_collarSegment_subset z hN))
+          (relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hN).subset) R k := by
+  -- the triple of `relativeConeHomologyZeroδ_comp_singularHomologyMap` is `collarSegmentTriple c z`
+  -- once the coercions of the compact sets `{c (z, 1 / 2)}` and `σ` are unfolded
+  exact (relativeConeHomologyZeroδ_comp_singularHomologyMap R k _ _).trans
+    (congrArg (CategoryStruct.comp _)
+    (eqToHom_comp_singularHomologyMap_relativeConeTripleInnerMap R k _ _
+      (relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hN) subset_rfl _).symm)
+
+end Collar
 
 /-! ### The relative cone at a point of the boundary -/
 
@@ -272,6 +604,7 @@ lemma germ_relativeConeHomologyZeroSheafStalkBoundaryIso_hom (hN : IsTameBoundar
         (relativeConeHomologyZeroBoundaryIso S (hN.subset_boundary hp) hp).hom := by
   rw [relativeConeHomologyZeroSheafStalkBoundaryIso_def, Iso.trans_hom,
     germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc]
+
 
 end SymplecticGeometry
 
