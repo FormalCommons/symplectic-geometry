@@ -464,11 +464,10 @@ private lemma exists_map_insert_map_succAboveEmb
 /-- The faces of the staircase flags at their first vertex, when the first step is taken in the
 first factor: inserting a first step in `S` into a `(p, q)`-shuffle and removing the first
 vertex gives the staircase flag of the face of `σ` without `s₀`, with the same sign. -/
-private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1)
-    (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1) :
+private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1) :
     ∑ c : {c : Finset (Fin (p + q)) // #c = p},
       ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
-        Finsupp.single (staircaseFlag (hσ' 0) hτ c.property) (1 : ℤ) =
+        Finsupp.single (staircaseFlag (card_erase_orderEmbOfFin hσ 0) hτ c.property) (1 : ℤ) =
     ∑ c : {c : Finset (Fin (p + 1 + q)) // #c = p + 1} with
         ∀ l : Fin (p + 1 + q), (l.val + 1 = 0 ∨ l.val = 0) → l ∈ c.val,
       ((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
@@ -492,7 +491,8 @@ private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ 
     exact ⟨c', by simp, Subtype.ext h₁⟩
   · intro c _
     dsimp only
-    rw [staircaseFlag_insert_map_succAboveEmb_zero_erase_zero hσ hτ c.property _ (hσ' 0),
+    rw [staircaseFlag_insert_map_succAboveEmb_zero_erase_zero hσ hτ c.property _
+      (card_erase_orderEmbOfFin hσ 0),
       sign_shufflePerm_map_finCongr, sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
     simp
 
@@ -501,8 +501,7 @@ private lemma sum_erase_staircaseVertex_zero (hσ : #σ = p + 1 + 1) (hτ : #τ 
 `(-1) ^ (k - j)`, which with the sign `(-1) ^ (k + 1)` of the face leaves `(-1) ^ (j + 1)`; the
 face is the staircase flag of the face of `σ` without `s_(j + 1)`. -/
 private lemma sign_smul_erase_staircaseVertex_staircaseStep (hσ : #σ = p + 1 + 1)
-    (hτ : #τ = q + 1) (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1)
-    (c : {c : Finset (Fin (p + q)) // #c = p}) (j : Fin (p + 1))
+    (hτ : #τ = q + 1) (c : {c : Finset (Fin (p + q)) // #c = p}) (j : Fin (p + 1))
     (hc : #((insert (staircaseStep c.property j)
       (c.val.map (staircaseStep c.property j).succAboveEmb)).map
         (finCongr (Nat.add_right_comm p q 1)).toEmbedding) = p + 1) :
@@ -513,11 +512,12 @@ private lemma sign_smul_erase_staircaseVertex_staircaseStep (hσ : #σ = p + 1 +
         Finsupp.single ((staircaseFlag hσ hτ hc).erase (staircaseVertex hσ hτ hc
           (finCongr (Nat.add_right_comm p q 1) (staircaseStep c.property j)).succ)) (1 : ℤ)) =
     (-1 : ℤ) ^ ((j : ℕ) + 1) • (((Equiv.Perm.sign c.val.shufflePerm : ℤˣ) : ℤ) •
-      Finsupp.single (staircaseFlag (hσ' j.succ) hτ c.property) (1 : ℤ)) := by
+      Finsupp.single (staircaseFlag (card_erase_orderEmbOfFin hσ j.succ) hτ c.property)
+        (1 : ℤ)) := by
   rw [show (finCongr (Nat.add_right_comm p q 1) (staircaseStep c.property j)).succ =
       Fin.cast (by omega) (staircaseStep c.property j).succ from Fin.ext (by simp),
     staircaseFlag_insert_map_succAboveEmb_staircaseStep_erase_succ hσ hτ c.property j _
-      (hσ' j.succ), smul_smul, smul_smul, sign_shufflePerm_map_finCongr,
+      (card_erase_orderEmbOfFin hσ j.succ), smul_smul, smul_smul, sign_shufflePerm_map_finCongr,
     sign_shufflePerm_insert_map_succAboveEmb_eq_staircaseSnd]
   congr 1
   have hK := staircaseFst_add_staircaseSnd c.val (staircaseStep c.property j)
@@ -534,11 +534,11 @@ private lemma sign_smul_erase_staircaseVertex_staircaseStep (hσ : #σ = p + 1 +
 /-- The faces of the staircase flags at a vertex `k + 1` between two steps in the first factor
 (or after a last step in it): they correspond to the pairs of a vertex `s_(j + 1)` of `σ` and a
 `(p, q)`-shuffle, by inserting a step in `S` at the position of the `j`-th step in `S`. -/
-private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1)
-    (hσ' : ∀ i, #(σ.erase (σ.orderEmbOfFin hσ i)) = p + 1) :
+private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1 + 1) (hτ : #τ = q + 1) :
     ∑ x : Fin (p + 1) × {c : Finset (Fin (p + q)) // #c = p},
       (-1 : ℤ) ^ ((x.1 : ℕ) + 1) • (((Equiv.Perm.sign x.2.val.shufflePerm : ℤˣ) : ℤ) •
-        Finsupp.single (staircaseFlag (hσ' x.1.succ) hτ x.2.property) (1 : ℤ)) =
+        Finsupp.single (staircaseFlag (card_erase_orderEmbOfFin hσ x.1.succ) hτ x.2.property)
+          (1 : ℤ)) =
     ∑ x : {c : Finset (Fin (p + 1 + q)) // #c = p + 1} × Fin (p + 1 + q) with
         ∀ l : Fin (p + 1 + q), (l.val = x.2.val ∨ l.val = x.2.val + 1) → l ∈ x.1.val,
       ((Equiv.Perm.sign x.1.val.shufflePerm : ℤˣ) : ℤ) • ((-1 : ℤ) ^ ((x.2 : ℕ) + 1) •
@@ -579,7 +579,7 @@ private lemma sum_erase_staircaseVertex_succ (hσ : #σ = p + 1 + 1) (hτ : #τ 
     · dsimp only
       rw [hstep, hK₀, Equiv.apply_symm_apply]
   · rintro ⟨j, c⟩ -
-    exact (sign_smul_erase_staircaseVertex_staircaseStep hσ hτ hσ' c j _).symm
+    exact (sign_smul_erase_staircaseVertex_staircaseStep hσ hτ c j _).symm
 
 /-- The faces of the staircase flags of flags `σ` and `τ` with `p + 1` and `q + 1` vertices,
 `1 ≤ p + q`, at the vertices `k` whose neighbouring steps (those of the positions `k - 1` and `k`
@@ -614,10 +614,10 @@ theorem sum_erase_staircaseVertex_fst (hσ : #σ = p + 1) (hτ : #τ = q + 1) (h
   rw [sum_add_distrib, Fin.sum_univ_succ]
   refine congrArg₂ (· + ·) ?_ ?_
   · rw [← sum_filter, staircaseSum_eq (hσ' 0) hτ]
-    simpa using (sum_erase_staircaseVertex_zero hσ hτ hσ').symm
+    simpa using (sum_erase_staircaseVertex_zero hσ hτ).symm
   · conv_rhs => enter [2, j]; rw [staircaseSum_eq (hσ' j.succ) hτ, smul_sum]
     rw [← Fintype.sum_prod_type', ← Fintype.sum_prod_type', ← sum_filter]
-    simpa using (sum_erase_staircaseVertex_succ hσ hτ hσ').symm
+    simpa using (sum_erase_staircaseVertex_succ hσ hτ).symm
 
 end Fst
 

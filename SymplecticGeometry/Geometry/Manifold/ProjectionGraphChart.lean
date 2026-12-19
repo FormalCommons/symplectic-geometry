@@ -112,15 +112,8 @@ theorem exists_mem_maximalAtlas_mem_iff_mem_range {n : WithTop ℕ∞}
     rw [hR]
     exact hqP _ (hqs ▸ hyP)
   rw [OpenPartialHomeomorph.restr_apply, OpenPartialHomeomorph.coe_trans, comp_apply, hqP']
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z, hz, ?_⟩
-    rw [hκy, e.right_inv (htgt z hz), add_sub_cancel_left]
-  · rintro ⟨z, hz, hzy⟩
-    simp only at hzy
-    refine ⟨z, hz, ?_⟩
-    dsimp only
-    rw [hzy, hκy, add_sub_cancel, e.left_inv hye]
+  exact exists_congr fun z ↦ and_congr_right fun hz ↦
+    (extChartAt_symm_add_eq_iff_centeredExtChartAt_eq _ a hyκ (htgt z hz)).trans eq_comm
 
 
 end
