@@ -970,8 +970,10 @@ the staircase product of the subcomplexes of `s` in `X` and of `t` in `Y`, of di
 `X.dim s + Y.dim t`; its pseudomanifold conditions are those of staircase products
 (`PreAbstractSimplicialComplex.IsPseudomanifold.orderedProdLex`,
 `PreAbstractSimplicialComplex.mem_pseudomanifoldBoundary_orderedProdLex_iff`). The body is
-exposed so that the underlying space and the index poset are the products by definition. -/
-@[expose]
+exposed so that the underlying space and the index poset are the products by definition, and
+`implicit_reducible` so that they unfold to the products when implicit arguments are unified, as
+when `simp` rewrites points and strata of the product with Mathlib's lemmas on products. -/
+@[expose, implicit_reducible]
 protected def prod : PLCell.{u} where
   carrier := X × Y
   triangulation := X.triangulation.prod Y.triangulation
@@ -1043,26 +1045,12 @@ theorem snd_prod_stratum (p : X.prod Y) :
     ((X.prod Y).stratum p : X.Idx × Y.Idx).2 = Y.stratum p.2 :=
   (rfl)
 
-/-- `prod_stratum_le_iff` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
-`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
-@[simp]
-theorem prod_stratum_le_mk_iff {p : X.prod Y} {s : X.Idx} {t : Y.Idx} :
-    (X.prod Y).stratum p ≤ ((s, t) : (X.prod Y).Idx) ↔ X.stratum p.1 ≤ s ∧ Y.stratum p.2 ≤ t :=
-  Iff.rfl
-
 /-- A point of the product of cells lies in the open stratum of `s` exactly when its first
 coordinate lies in the open stratum of `s.1` and its second in that of `s.2`. -/
 @[simp]
 theorem prod_stratum_eq_iff {p : X.prod Y} {s : (X.prod Y).Idx} :
     (X.prod Y).stratum p = s ↔
       X.stratum p.1 = (s : X.Idx × Y.Idx).1 ∧ Y.stratum p.2 = (s : X.Idx × Y.Idx).2 :=
-  Prod.ext_iff
-
-/-- `prod_stratum_eq_iff` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
-`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
-@[simp]
-theorem prod_stratum_eq_mk_iff {p : X.prod Y} {s : X.Idx} {t : Y.Idx} :
-    (X.prod Y).stratum p = ((s, t) : (X.prod Y).Idx) ↔ X.stratum p.1 = s ∧ Y.stratum p.2 = t :=
   Prod.ext_iff
 
 /-- The greatest stratum of the product of cells is the pair of the greatest strata. -/
@@ -1100,13 +1088,6 @@ theorem prod_dim (s : (X.prod Y).Idx) :
 theorem prod_subcomplex_mk (s : X.Idx) (t : Y.Idx) :
     (X.prod Y).subcomplex ((s, t) : (X.prod Y).Idx) =
       (X.subcomplex s).orderedProdLex (Y.subcomplex t) :=
-  (rfl)
-
-/-- `prod_dim` for a stratum given as a pair `(s, t)`, whose type `X.Idx × Y.Idx` is
-`(X.prod Y).Idx` only after unfolding `PLCell.prod`. -/
-@[simp]
-theorem prod_dim_mk (s : X.Idx) (t : Y.Idx) :
-    (X.prod Y).dim ((s, t) : (X.prod Y).Idx) = X.dim s + Y.dim t :=
   (rfl)
 
 /-- The first projection from the product of cells is piecewise linear. -/
@@ -1187,13 +1168,12 @@ theorem prodComm_idxIso :
 -- `OrderedTriangulation.prodComm` and `OrderedTriangulation.prodAssoc` cannot be rewritten with
 -- and are applied as terms.
 --
--- `coe_prodComm`, `coe_prodAssoc`, `coe_prodAssoc_symm`, `prodComm_idxIso` and
--- `prodAssoc_idxIso` are not `@[simp]`: their right sides are maps of `X × Y` and of
--- `X.Idx × Y.Idx` taken at the types of `X.prod Y`, which are products only after unfolding
--- `PLCell.prod`, so Mathlib's simp lemmas on products do not apply after rewriting with them, and
--- rewriting the coercion first would keep `Iso.symm_apply_apply` from applying. The `@[simp]`
--- lemmas at the end of this section give the coordinates of the images instead.
+-- `prodComm_idxIso` and `prodAssoc_idxIso` are not `@[simp]`: their right sides are order
+-- isomorphisms of `X.Idx × Y.Idx` taken at the type `(X.prod Y).Idx`, and the simp lemmas of
+-- `OrderIso.prodComm` and `OrderIso.prodAssoc` do not apply to them there. The `@[simp]` lemmas
+-- at the end of this section give the coordinates of the images instead.
 
+@[simp]
 theorem coe_prodComm : ⇑(prodComm X Y) = (Prod.swap : X × Y → Y × X) :=
   (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodComm _ _)
 
@@ -1212,50 +1192,13 @@ theorem prodAssoc_toPLHomeomorph :
 theorem prodAssoc_idxIso : (prodAssoc X Y Z).idxIso = OrderIso.prodAssoc X.Idx Y.Idx Z.Idx :=
   (rfl)
 
+@[simp]
 theorem coe_prodAssoc : ⇑(prodAssoc X Y Z) = Equiv.prodAssoc X Y Z :=
   (Iso.coe_toPLHomeomorph _).symm.trans (OrderedTriangulation.coe_prodAssoc _ _ _)
 
+@[simp]
 theorem coe_prodAssoc_symm : ⇑(prodAssoc X Y Z).symm = (Equiv.prodAssoc X Y Z).symm :=
   (Iso.coe_toPLHomeomorph_symm _).symm.trans (OrderedTriangulation.coe_prodAssoc_symm _ _ _)
-
-@[simp]
-theorem fst_prodComm_apply (p : X.prod Y) : (prodComm X Y p).1 = p.2 := by
-  rw [coe_prodComm]
-  exact Prod.fst_swap
-
-@[simp]
-theorem snd_prodComm_apply (p : X.prod Y) : (prodComm X Y p).2 = p.1 := by
-  rw [coe_prodComm]
-  exact Prod.snd_swap
-
-/-- The symmetry `prodComm Y X` undoes the symmetry `prodComm X Y`. -/
-@[simp]
-theorem prodComm_apply_prodComm_apply (p : X.prod Y) : prodComm Y X (prodComm X Y p) = p := by
-  rw [← prodComm_symm]
-  exact (prodComm X Y).symm_apply_apply p
-
-@[simp]
-theorem fst_prodAssoc_apply (p : (X.prod Y).prod Z) : (prodAssoc X Y Z p).1 = p.1.1 := by
-  rw [coe_prodAssoc]
-  exact congrArg Prod.fst (Equiv.prodAssoc_apply X Y Z p)
-
-@[simp]
-theorem snd_prodAssoc_apply (p : (X.prod Y).prod Z) :
-    (prodAssoc X Y Z p).2 = ((p.1.2, p.2) : Y.prod Z) := by
-  rw [coe_prodAssoc]
-  exact congrArg Prod.snd (Equiv.prodAssoc_apply X Y Z p)
-
-@[simp]
-theorem fst_prodAssoc_symm_apply (p : X.prod (Y.prod Z)) :
-    ((prodAssoc X Y Z).symm p).1 = ((p.1, p.2.1) : X.prod Y) := by
-  rw [coe_prodAssoc_symm]
-  exact congrArg Prod.fst (Equiv.prodAssoc_symm_apply X Y Z p)
-
-@[simp]
-theorem snd_prodAssoc_symm_apply (p : X.prod (Y.prod Z)) :
-    ((prodAssoc X Y Z).symm p).2 = p.2.2 := by
-  rw [coe_prodAssoc_symm]
-  exact congrArg Prod.snd (Equiv.prodAssoc_symm_apply X Y Z p)
 
 @[simp]
 theorem fst_prodComm_idxIso_apply (s : (X.prod Y).Idx) :
