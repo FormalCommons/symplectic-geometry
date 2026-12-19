@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Topology
 import Mathlib.Analysis.RCLike.Lemmas
 import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Differential
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
+import TauCeti.Topology.Compactness.Compact
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
@@ -28,8 +29,10 @@ smoothing of families of diffeomorphisms uses.
 * `ContMDiffMap.isOpen_setOfPred_isLocalDiffeomorph`: for `1 ≤ n` and a compact boundaryless
   source modelled on a finite-dimensional space, the `C^n` local diffeomorphisms form an open set
   of `C^n⟮I, M; J, N⟯` for Tau Ceti's weak Whitney topology
-  `ContMDiffMap.manifoldWeakWhitneyTopology`. Compactness of the source makes the local step
-  uniform, and Tau Ceti's inverse function theorem `TauCeti.isLocalDiffeomorph_of_mfderiv_eq`
+  `ContMDiffMap.manifoldWeakWhitneyTopology`. By the local step, the pairs `(f, x)` where `f` has
+  invertible derivative at `x` form an open set, and Tau Ceti's tube lemma
+  `TauCeti.isOpen_forall_prodMk_mem` over the compact source makes this condition uniform.
+  Tau Ceti's inverse function theorem `TauCeti.isLocalDiffeomorph_of_mfderiv_eq` then
   turns invertible derivatives into a local diffeomorphism.
 
 The argument is Hirsch's.
@@ -116,13 +119,15 @@ theorem isOpen_setOfPred_isLocalDiffeomorph (hn : 1 ≤ n) :
   have : ProperSpace E := FiniteDimensional.proper_rclike 𝕂 E
   have hn0 : n ≠ 0 := by rintro rfl; exact absurd hn (by simp)
   refine isOpen_iff_mem_nhds.2 fun f₀ hf₀ ↦ ?_
-  -- Near `f₀`, every map has invertible derivatives on all of the compact `M`.
-  have h := isCompact_univ.eventually_forall_of_forall_eventually (x₀ := f₀)
-    (P := fun (f : C^n⟮I, M; J, N⟯) x ↦ (mfderiv I J f x).IsInvertible) fun x _ ↦ by
+  -- The pairs `(f, x)` where `f` has invertible derivative at `x` form an open set, so near `f₀`
+  -- every map has invertible derivatives on all of the compact `M`.
+  have hW : IsOpen {p : C^n⟮I, M; J, N⟯ × M | (mfderiv I J p.1 p.2).IsInvertible} :=
+    isOpen_iff_mem_nhds.2 fun ⟨_, _⟩ hp ↦ by
       rw [nhds_prod_eq]
-      exact eventually_isInvertible_mfderiv hn ((hf₀ x).isInvertible_mfderiv hn0)
-  filter_upwards [h] with f hf
-  exact TauCeti.isLocalDiffeomorph_of_mfderiv_eq f.contMDiff hn fun x ↦ hf x (mem_univ x)
+      exact eventually_isInvertible_mfderiv hn hp
+  filter_upwards [(TauCeti.isOpen_forall_prodMk_mem (ι := _root_.id) continuous_id hW).mem_nhds
+    fun x ↦ (hf₀ x).isInvertible_mfderiv hn0] with f hf
+  exact TauCeti.isLocalDiffeomorph_of_mfderiv_eq f.contMDiff hn hf
 
 end ContMDiffMap
 
