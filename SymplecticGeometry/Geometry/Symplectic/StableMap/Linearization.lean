@@ -1388,10 +1388,8 @@ theorem IsRegularAt.sum_comp_proj {d : NodalGluing.FlagPairData ι Flag C} {κ :
     {e₀ : F k} (h : IsRegularAt d (η k) u₀ e₀) :
     IsRegularAt d (∑ l, (η l).comp (.proj l)) u₀ (Pi.single k e₀) := by
   have hη : (∑ l, (η l).comp (.proj l)).comp (.single ℝ F k) = η k := by
-    rw [Perturbation.sum_comp, Finset.sum_eq_single k (fun l _ hl ↦ by
-        rw [Perturbation.comp_comp, ContinuousLinearMap.proj_comp_single_ne ℝ F l k hl,
-          Perturbation.comp_zero]) (by simp), Perturbation.comp_comp,
-      ContinuousLinearMap.proj_comp_single_same, Perturbation.comp_id]
+    rw [Perturbation.sum_comp, Finset.sum_eq_single k (fun l _ hl ↦ by simp [hl]) (by simp)]
+    simp
   rw [← hη] at h
   exact h.of_comp
 

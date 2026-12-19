@@ -49,11 +49,13 @@ variable (R : Type*) [Semiring R] {ι : Type*} [DecidableEq ι] (φ : ι → Typ
 
 /-- The projection onto a factor of a product, composed with the inclusion of that same factor,
 is the identity of the factor. -/
+@[simp]
 theorem proj_comp_single_same (i : ι) : (proj i).comp (single R φ i) = .id R (φ i) :=
   ext <| Pi.single_eq_same i
 
 /-- The projection onto a factor `i` of a product, composed with the inclusion of a factor
 `j ≠ i`, is `0`. -/
+@[simp]
 theorem proj_comp_single_ne (i j : ι) (h : i ≠ j) : (proj i).comp (single R φ j) = 0 :=
   ext <| Pi.single_eq_of_ne h
 
