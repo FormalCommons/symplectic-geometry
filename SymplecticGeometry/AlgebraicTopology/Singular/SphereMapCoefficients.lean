@@ -16,9 +16,9 @@ Let `F : C ⥤ D` be an additive functor between abelian categories with coprodu
 coproducts and homology, and let `R : C`. The library's
 `CategoryTheory.Functor.reducedSingularHomologyFunctorCompIso` identifies `F (H̃ₙ(X; R))` with
 `H̃ₙ(X; F R)`. Tau Ceti identifies the reduced homology of a sphere in its dimension with the
-coefficient object. This file shows that the two identifications agree: on `H̃ₙ(S; F R)`, the
-identification of the sphere with coefficients `F R` composed after the comparison is `F` applied
-to the identification with coefficients `R`. So `F` carries the generator of `H̃ₙ(S; R)` to the
+coefficient object. This file shows that the two identifications agree: on `F (H̃ₙ(S; R))`, the
+comparison followed by the identification of the sphere with coefficients `F R` is `F` applied to
+the identification with coefficients `R`. So `F` carries the generator of `H̃ₙ(S; R)` to the
 generator of `H̃ₙ(S; F R)`.
 
 The proofs check each step of the identification against the comparison, and follow those of
