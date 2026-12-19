@@ -7,7 +7,10 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Operator.Bilinear
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
+import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import TauCeti.Algebra.Group.Semiconj
@@ -38,6 +41,9 @@ from below near `0`, once with the identity as projection, and once with `P` on 
   with `c * ‖(1 - P) z‖ ^ 2 ≤ B₁ (P z) (P z)` lie in a cone around the range of `P`; so does
   `{ν₂ ≤ ν₁}`, since `ν₂` is coercive on the kernel of `P`.
 * `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn`: the cone condition.
+* `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq`: the same for
+  `ν₁ z = ‖L₁ (P z)‖ ^ 2` and `ν₂ z = ‖L₂ ((1 - P) z)‖ ^ 2`, where `L₁`, `L₂` map into inner
+  product spaces and `L₂` vanishes on no nonzero vector of the range of `1 - P`.
 -/
 
 public section
@@ -151,6 +157,56 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
     refine (norm_nonneg _).lt_of_ne fun h' ↦ h0 s hs (norm_eq_zero.1 ?_)
     simpa [← h'] using hcone s hs
   nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos hP0 2)]
+
+/-- **A cone condition near a hyperbolic zero, for norms of inner product spaces.** Let `E` be
+finite-dimensional, `V` vanish at `0` with derivative `A`, and `P` be an idempotent operator
+commuting with `A`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces, `L₂`
+vanishing on no nonzero vector of the range of `1 - P`, and `c > 0` with
+`⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
+`c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there is `R > 0`
+such that for every curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0` for `s ∈ [a, b]`,
+the function `s ↦ ν₂ (γ s) - ν₁ (γ s)` is strictly increasing on `[a, b]`, where
+`ν₁ z = ‖L₁ (P z)‖ ^ 2` and `ν₂ z = ‖L₂ ((1 - P) z)‖ ^ 2`; and if `ν₂ (γ b) < ν₁ (γ b)`, then
+`s ↦ ν₁ (γ s)` is strictly decreasing on `[a, b]`. -/
+theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional ℝ E]
+    {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
+    [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
+    (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
+    (L₂ : E →L[ℝ] F₂) (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) {c : ℝ} (hc : 0 < c)
+    (hL₁A : ∀ v, inner ℝ (L₁ (P v)) (L₁ (A (P v))) ≤ -c * ‖P v‖ ^ 2)
+    (hL₂A : ∀ v, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (L₂ ((1 - P) v)) (L₂ (A ((1 - P) v)))) :
+    ∃ R > 0, ∀ (γ : ℝ → E) (a b : ℝ), (∀ s ∈ Icc a b, HasDerivAt γ (V (γ s)) s) →
+      (∀ s ∈ Icc a b, ‖γ s‖ < R) → (∀ s ∈ Icc a b, γ s ≠ 0) →
+      StrictMonoOn (fun s ↦ ‖L₂ ((1 - P) (γ s))‖ ^ 2 - ‖L₁ (P (γ s))‖ ^ 2) (Icc a b) ∧
+      (‖L₂ ((1 - P) (γ b))‖ ^ 2 < ‖L₁ (P (γ b))‖ ^ 2 →
+        StrictAntiOn (fun s ↦ ‖L₁ (P (γ s))‖ ^ 2) (Icc a b)) := by
+  -- `L₂` is bounded below on the range of `1 - P`, so `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
+  obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_forall_mem_norm_le_mul_norm_apply
+    (V := LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) fun _ ⟨v, hv⟩ h0 ↦ by
+      subst hv
+      simpa using hL₂ v (by simpa using h0)
+  have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by
+    simpa using hCL _ (LinearMap.mem_range_self _ v)
+  set B₁ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₁ L₁
+  set B₂ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₂ L₂
+  have hB₁ (u v : E) : B₁ u v = inner ℝ (L₁ u) (L₁ v) := by simp [B₁]
+  have hB₂ (u v : E) : B₂ u v = inner ℝ (L₂ u) (L₂ v) := by simp [B₂]
+  set c' := min c (C ^ 2)⁻¹
+  have hc' : 0 < c' := lt_min hc (by positivity)
+  have hcc' : c' ≤ c := min_le_left _ _
+  obtain ⟨R, hR, h⟩ := exists_pos_strictMonoOn_sub_and_strictAntiOn (B₁ := B₁) (B₂ := B₂) hV0
+    hV hP hAP (fun u v ↦ by rw [hB₁, hB₁, real_inner_comm])
+    (fun u v ↦ by rw [hB₂, hB₂, real_inner_comm]) hc'
+    (fun v ↦ by rw [hB₁]; nlinarith [hL₁A v, sq_nonneg ‖P v‖])
+    (fun v ↦ by
+      rw [hB₂, real_inner_self_eq_norm_sq]
+      calc c' * ‖(1 - P) v‖ ^ 2 ≤ (C ^ 2)⁻¹ * (C * ‖L₂ ((1 - P) v)‖) ^ 2 := by
+            gcongr
+            exacts [min_le_right _ _, hCP v]
+        _ = ‖L₂ ((1 - P) v)‖ ^ 2 := by field_simp)
+    (fun v ↦ by rw [hB₂]; nlinarith [hL₂A v, sq_nonneg ‖(1 - P) v‖])
+  refine ⟨R, hR, fun γ a b hγ hγR hγ0 ↦ ?_⟩
+  simpa only [hB₁, hB₂, real_inner_self_eq_norm_sq] using h γ a b hγ hγR hγ0
 
 end ContinuousLinearMap
 
