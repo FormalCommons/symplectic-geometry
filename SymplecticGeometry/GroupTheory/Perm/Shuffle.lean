@@ -7,6 +7,8 @@ module
 
 public import Mathlib.GroupTheory.Perm.Sign
 public import TauCeti.GroupTheory.Perm.Shuffle
+import SymplecticGeometry.Data.Fin.Finset
+import SymplecticGeometry.Data.Finset.Sort
 
 /-!
 # Signs of shuffle permutations
@@ -30,36 +32,13 @@ two adjacent positions, one in `s` and one not, are exchanged, and when a positi
   `Finset.sign_shufflePerm_map_succAboveEmb`: inserting a position `k` into `s`, or into its
   complement, multiplies the sign by `-1` for each position of the other set on the side of `k`
   that it passes.
-* `Finset.insert_map_preimage_succAbove`, `Finset.map_preimage_succAbove`: every set of positions
-  of `Fin (n + 1)` arises in this way from its preimage along `k.succAbove`.
 -/
 
 public section
 
 open Equiv
 
-/-- The transposition of two adjacent positions `k.castSucc` and `k.succ` is increasing on every
-set that does not contain both of them. -/
-theorem Fin.strictMonoOn_swap_castSucc_succ {n : ℕ} {k : Fin n} {t : Set (Fin (n + 1))}
-    (ht : ¬(k.castSucc ∈ t ∧ k.succ ∈ t)) : StrictMonoOn (swap k.castSucc k.succ) t := by
-  intro a ha b hb hab
-  have h₁ : ¬(a = k.castSucc ∧ b = k.succ) := by rintro ⟨rfl, rfl⟩; exact ht ⟨ha, hb⟩
-  have h₂ : ¬(a = k.succ ∧ b = k.castSucc) := by rintro ⟨rfl, rfl⟩; exact ht ⟨hb, ha⟩
-  rw [swap_apply_def, swap_apply_def]
-  simp only [Fin.ext_iff, Fin.lt_def, Fin.val_castSucc, Fin.val_succ] at h₁ h₂ hab ⊢
-  split_ifs <;> (try simp only [Fin.val_castSucc, Fin.val_succ]) <;> omega
-
 namespace Finset
-
-/-- The increasing enumeration of the image of `s` along an embedding `e` that is increasing on
-`s` is the image of the increasing enumeration of `s`. -/
-theorem orderEmbOfFin_map_of_strictMonoOn {α β : Type*} [LinearOrder α] [LinearOrder β]
-    {s : Finset α} {e : α ↪ β} (he : StrictMonoOn e s) {k : ℕ} (h : #(s.map e) = k)
-    (i : Fin k) :
-    (s.map e).orderEmbOfFin h i = e (s.orderEmbOfFin (by rwa [card_map] at h) i) := by
-  refine (congrFun (orderEmbOfFin_unique h (f := fun i ↦ e (s.orderEmbOfFin _ i))
-    (fun i ↦ mem_map_of_mem _ (orderEmbOfFin_mem ..)) fun i j hij ↦ ?_) i).symm
-  exact he (orderEmbOfFin_mem ..) (orderEmbOfFin_mem ..) ((orderEmbOfFin _ _).strictMono hij)
 
 variable {n : ℕ}
 
@@ -108,30 +87,6 @@ theorem sign_shufflePerm_map_swap (s : Finset (Fin (n + 1))) {k : Fin n}
     (Fin.strictMonoOn_swap_castSucc_succ fun h ↦ by simp_all), Perm.sign_mul,
     Perm.sign_swap (Fin.castSucc_lt_succ : k.castSucc < k.succ).ne, neg_one_mul]
 
-/-- Inserting the position `k` into `s`, along `k.succAbove`, gives one more position. -/
-theorem card_insert_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1)) :
-    #(insert k (s.map k.succAboveEmb)) = #s + 1 := by
-  rw [card_insert_of_notMem (by simp [Fin.succAbove_ne]), card_map]
-
-/-- The complement of `s` with the position `k` inserted is the complement of `s`, moved along
-`k.succAbove`. -/
-theorem compl_insert_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1)) :
-    (insert k (s.map k.succAboveEmb))ᶜ = sᶜ.map k.succAboveEmb := by
-  ext x
-  rcases k.eq_self_or_eq_succAbove x with rfl | ⟨y, rfl⟩ <;> simp [Fin.succAbove_ne]
-
-/-- The complement of `s` moved along `k.succAbove` is the complement of `s`, moved along
-`k.succAbove`, with the position `k` inserted. -/
-theorem compl_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1)) :
-    (s.map k.succAboveEmb)ᶜ = insert k (sᶜ.map k.succAboveEmb) := by
-  rw [← compl_compl (insert k _), compl_insert_map_succAboveEmb, compl_compl]
-
-/-- Moving a set `t` of positions along `k.succAbove` keeps the number of its positions below
-each moved position. -/
-theorem card_filter_lt_succAboveEmb_map_succAboveEmb (t : Finset (Fin n)) (k : Fin (n + 1))
-    (a : Fin n) : #{b ∈ t.map k.succAboveEmb | b < k.succAboveEmb a} = #{b ∈ t | b < a} := by
-  simp [filter_map, Function.comp_def, (Fin.strictMono_succAbove k).lt_iff_lt]
-
 /-- Inserting the position `k` into `s` multiplies the sign of the shuffle permutation by `-1`
 for each position `b < k` of the complement of `s`. -/
 theorem sign_shufflePerm_insert_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1)) :
@@ -141,7 +96,7 @@ theorem sign_shufflePerm_insert_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (
     simp [filter_map, Function.comp_def]
   rw [sign_shufflePerm, sign_shufflePerm, compl_insert_map_succAboveEmb,
     prod_insert (by simp [Fin.succAbove_ne]), h, prod_map]
-  simp only [card_filter_lt_succAboveEmb_map_succAboveEmb]
+  simp
 
 /-- Inserting the position `k` into the complement of `s` multiplies the sign of the shuffle
 permutation by `-1` for each position `a ≥ k` of `s`. -/
@@ -151,28 +106,14 @@ theorem sign_shufflePerm_map_succAboveEmb (s : Finset (Fin n)) (k : Fin (n + 1))
   rw [sign_shufflePerm, sign_shufflePerm, compl_map_succAboveEmb, ← prod_const, prod_filter,
     ← prod_mul_distrib, prod_map]
   refine prod_congr rfl fun a _ ↦ ?_
-  rw [filter_insert]
+  rw [Fin.coe_succAboveEmb, filter_insert]
   by_cases h : k ≤ a.castSucc
-  · rw [ite_eq_left (show k < k.succAboveEmb a from (Fin.lt_succAbove_iff_le_castSucc ..).2 h),
-      ite_eq_left h, card_insert_of_notMem (by simp [Fin.succAbove_ne]),
-      card_filter_lt_succAboveEmb_map_succAboveEmb, pow_succ, mul_comm]
-  · rw [ite_eq_right (show ¬k < k.succAboveEmb a from mt (Fin.lt_succAbove_iff_le_castSucc ..).1 h),
-      ite_eq_right h, card_filter_lt_succAboveEmb_map_succAboveEmb, one_mul]
-
-/-- A set `s` of positions of `Fin (n + 1)` that contains `k` is its preimage along
-`k.succAbove` with the position `k` inserted. -/
-theorem insert_map_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1)}
-    (hk : k ∈ s) :
-    insert k ((s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)).map
-      k.succAboveEmb) = s := by
-  ext x
-  rcases k.eq_self_or_eq_succAbove x with rfl | ⟨y, rfl⟩ <;> simp [hk, Fin.succAbove_ne]
-
-/-- A set `s` of positions of `Fin (n + 1)` that does not contain `k` is its preimage along
-`k.succAbove`, moved back along `k.succAbove`. -/
-theorem map_preimage_succAbove (s : Finset (Fin (n + 1))) {k : Fin (n + 1)} (hk : k ∉ s) :
-    (s.preimage k.succAbove (Fin.succAbove_right_injective.injOn)).map k.succAboveEmb = s := by
-  ext x
-  rcases k.eq_self_or_eq_succAbove x with rfl | ⟨y, rfl⟩ <;> simp [hk]
+  · rw [ite_eq_left ((Fin.lt_succAbove_iff_le_castSucc ..).2 h), ite_eq_left h,
+      card_insert_of_notMem (by simp [Fin.succAbove_ne]),
+      card_filter_lt_succAbove_map_succAboveEmb, pow_succ, mul_comm]
+  · rw [ite_eq_right (mt (Fin.lt_succAbove_iff_le_castSucc ..).1 h), ite_eq_right h,
+      card_filter_lt_succAbove_map_succAboveEmb, one_mul]
 
 end Finset
+
+end
