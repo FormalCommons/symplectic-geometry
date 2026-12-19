@@ -1,0 +1,159 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
+public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+public import TauCeti.LinearAlgebra.Complex.LinearPart
+import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
+import TauCeti.Geometry.Manifold.Diffeomorph.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
+
+/-!
+# The real derivative of an isomorphism of nodal curves
+
+Let `e : TauCeti.NodalGluing.Iso 𝓘(ℂ) ∞ d d'` be an isomorphism of nodal curves presented by
+flag-pair data `d` on `C : ι → Type*` and `d'` on `C' : ι' → Type*`: a biholomorphism
+`Σ i, C i ≃ Σ j, C' j` of the normalizations that matches the nodes. This file studies its
+derivative when the components are read as real surfaces modelled on `𝓘(ℝ, ℂ)`, each with the
+almost complex structure `TauCeti.SmoothAlmostComplexStructure.ofComplexManifold` of a complex
+curve.
+
+## Main definitions
+
+* `TauCeti.NodalGluing.Iso.realMFDeriv e z`: the derivative of `e` at `z`, as a real-linear map
+  from the tangent space of the component of `z` to that of the component of `e z`.
+
+## Main results
+
+* `TauCeti.NodalGluing.Iso.isPseudoholomorphicAt`: `e` is pseudoholomorphic for the structures of
+  the normalizations as complex manifolds.
+* `TauCeti.NodalGluing.Iso.isComplexLinear_realMFDeriv`: its derivative is complex linear for the
+  almost complex structures of the two components;
+* `TauCeti.NodalGluing.Iso.realMFDeriv_symm_apply_realMFDeriv` and
+  `TauCeti.NodalGluing.Iso.realMFDeriv_realMFDeriv_symm_apply`: the derivative of `e.symm` at `e z`
+  is its inverse;
+* `TauCeti.NodalGluing.Iso.isComplexAntilinear_comp_realMFDeriv`: precomposition with the
+  derivative at `z` carries maps antilinear for the structure of the component of `e z` to maps
+  antilinear for that of the component of `z`.
+
+The two inverse lemmas are Tau Ceti's `Diffeomorph.mfderiv_symm_apply_mfderiv_apply` for the real
+diffeomorphism `Diffeomorph.restrictScalars'` that underlies `e`, and the commutation with `i` is
+Tau Ceti's `MDifferentiableAt.mfderiv_modelWithCornersSelf_smul`.
+
+## References
+
+* Joel W. Robbin and Dietmar A. Salamon, *A construction of the Deligne–Mumford orbifold*,
+  J. Eur. Math. Soc. 8 (2006), 611–699, §3, for isomorphisms of nodal curves.
+-/
+
+public section
+
+open scoped Manifold ContDiff TauCeti.ComplexManifold
+
+noncomputable section
+
+open TauCeti
+
+variable {ι ι' Flag Flag' : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)]
+  [∀ i, ChartedSpace ℂ (C i)] {C' : ι' → Type*} [∀ i, TopologicalSpace (C' i)]
+  [∀ i, ChartedSpace ℂ (C' i)] {d : NodalGluing.FlagPairData ι Flag C}
+  {d' : NodalGluing.FlagPairData ι' Flag' C'}
+
+namespace TauCeti.NodalGluing.Iso
+
+variable (e : Iso 𝓘(ℂ) ∞ d d')
+
+/-- The derivative of an isomorphism of nodal curves `e` at a point `z` of the normalization, as a
+real-linear map from the tangent space of the component of `z` to that of the component of `e z`,
+the components being read as real surfaces. It is the real manifold derivative of `e` on the
+normalizations, whose tangent spaces at `z` and at `z.2` are both `ℂ`. -/
+def realMFDeriv (z : Σ i, C i) :
+    TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace 𝓘(ℝ, ℂ) (e z).2 :=
+  mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z
+
+/-- The definition of the real derivative of an isomorphism of nodal curves. -/
+theorem realMFDeriv_def (z : Σ i, C i) :
+    e.realMFDeriv z = mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z :=
+  (rfl)
+
+/-- An isomorphism of nodal curves is real differentiable on the normalizations. -/
+theorem mdifferentiableAt_real (z : Σ i, C i) : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) e z := by
+  simpa using (e.toDiffeomorph.restrictScalars' ℝ).mdifferentiable (by simp) z
+
+/-- The real derivative of an isomorphism of nodal curves commutes with multiplication by `i`. -/
+theorem realMFDeriv_I_smul (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    e.realMFDeriv z (Complex.I • (show ℂ from v)) =
+      Complex.I • (show ℂ from e.realMFDeriv z v) := by
+  have h := e.toDiffeomorph.mdifferentiable (by simp) z
+  rw [coe_toDiffeomorph] at h
+  rw [realMFDeriv_def]
+  exact h.mfderiv_modelWithCornersSelf_smul ℝ _ v
+
+/-- The derivative of the inverse of an isomorphism of nodal curves at `e z` undoes the derivative
+of the isomorphism at `z`. -/
+@[simp]
+theorem realMFDeriv_symm_apply_realMFDeriv (z : Σ i, C i) (v : TangentSpace 𝓘(ℝ, ℂ) z.2) :
+    e.symm.realMFDeriv (e z) (e.realMFDeriv z v) = v := by
+  have h := (e.toDiffeomorph.restrictScalars' ℝ).mfderiv_symm_apply_mfderiv_apply (by simp) z v
+  rw [Diffeomorph.restrictScalars'_symm, Diffeomorph.coe_restrictScalars',
+    Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
+    coe_toDiffeomorph] at h
+  rwa [realMFDeriv_def, realMFDeriv_def]
+
+/-- The derivative of an isomorphism of nodal curves at `e.symm w` undoes the derivative of its
+inverse at `w`. -/
+@[simp]
+theorem realMFDeriv_realMFDeriv_symm_apply (w : Σ i, C' i) (v : TangentSpace 𝓘(ℝ, ℂ) w.2) :
+    e.realMFDeriv (e.symm w) (e.symm.realMFDeriv w v) = v := by
+  have h := (e.toDiffeomorph.restrictScalars' ℝ).symm.mfderiv_symm_apply_mfderiv_apply (by simp) w v
+  rw [Diffeomorph.symm_symm, Diffeomorph.restrictScalars'_symm, Diffeomorph.coe_restrictScalars',
+    Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
+    coe_toDiffeomorph] at h
+  rwa [realMFDeriv_def, realMFDeriv_def]
+
+variable [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (C' i)]
+
+/-- An isomorphism of nodal curves is pseudoholomorphic for the almost complex structures of the
+normalizations as complex manifolds. -/
+theorem isPseudoholomorphicAt (z : Σ i, C i) :
+    IsPseudoholomorphicAt (SmoothAlmostComplexStructure.ofComplexManifold ℂ (Σ i, C i))
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (Σ i, C' i)) e z :=
+  isPseudoholomorphicAt_ofComplexManifold_iff.2 <|
+    e.toDiffeomorph.mdifferentiable (by simp) z
+
+/-- The real derivative of an isomorphism of nodal curves is complex linear for the almost complex
+structures of the components of `z` and of `e z` as complex curves. -/
+theorem isComplexLinear_realMFDeriv (z : Σ i, C i) :
+    IsComplexLinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C' (e z).1)).almostComplexStructureAt
+        (e z).2).toLinearMap
+      (e.realMFDeriv z).toLinearMap := by
+  rw [← isComplexLinearMap_iff_isComplexLinear, isComplexLinearMap_iff_apply]
+  intro v
+  simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_apply,
+    ContinuousLinearMap.coe_coe, SmoothAlmostComplexStructure.ofComplexManifold_apply_tangentSpace]
+  exact e.realMFDeriv_I_smul z v
+
+/-- Precomposition with the derivative of an isomorphism of nodal curves at `z` carries a map
+antilinear for the structure of the component of `e z` as a complex curve to one antilinear for
+that of the component of `z`. -/
+theorem isComplexAntilinear_comp_realMFDeriv {W : Type*} [AddCommGroup W] [Module ℝ W]
+    [TopologicalSpace W] {J' : W →ₗ[ℝ] W} {z : Σ i, C i}
+    {A : TangentSpace 𝓘(ℝ, ℂ) (e z).2 →L[ℝ] W}
+    (hA : IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C' (e z).1)).almostComplexStructureAt
+        (e z).2).toLinearMap J' A.toLinearMap) :
+    IsComplexAntilinear
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
+        z.2).toLinearMap J' (A.comp (e.realMFDeriv z)).toLinearMap :=
+  hA.comp_isComplexLinear (e.isComplexLinear_realMFDeriv z)
+
+end TauCeti.NodalGluing.Iso
+
+end

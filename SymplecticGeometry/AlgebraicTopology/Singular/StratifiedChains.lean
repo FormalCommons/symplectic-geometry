@@ -44,6 +44,9 @@ the map of relative chains `C(B, B \ {p}) ⟶ C(M, M \ {p})`.
 * `SymplecticGeometry.stratumChainsToPair`: the map from the chains of a stratum to the relative
   chains of a pair `P`, given by a map of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ P` and a morphism of
   coefficients.
+* `SymplecticGeometry.stratumChainsIsoOfForallLE`: when every point lies in the closed stratum of
+  `t`, the chains of that closed stratum relative to the complement of `p` are the relative
+  chains of `(M, M \ {p})`, through Tau Ceti's `TopCat.isIso_restrictPreimagePairMap`.
 * `SymplecticGeometry.stratifiedChainsDoubleComplex p L d h`: the double complex whose column
   of index `i : ℕ` is the sum over the strata of codimension `i` (that is, `dim s = d - i`) of
   their chains, with the stratum maps as first differential. Its square vanishes
@@ -290,6 +293,36 @@ theorem stratumChainsMap_comp_stratumChainsToPair {s t : S} (hst : s < t)
   simp only [stratumChainsMap, stratumChainsToPair, Category.assoc, Functor.map_comp,
     NatTrans.comp_app]
   rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc]
+
+/-- When every point lies in the closed stratum of `t`, the relative chains of
+`(M^{≤t}, M^{≤t} \ {p})` with coefficients in `R` are those of `(M, M \ {p})`: the inclusion of
+pairs is an isomorphism. -/
+def stratumChainsIsoOfForallLE {t : S} (ht : ∀ x, σ x ≤ t) (R : C) :
+    stratumChains C σ p R t ≅
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
+  have := TopCat.isIso_restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (S := Iic t) ht
+  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
+    (asIso (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)))
+
+theorem stratumChainsIsoOfForallLE_hom {t : S} (ht : ∀ x, σ x ≤ t) (R : C) :
+    (stratumChainsIsoOfForallLE p ht R).hom =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)) :=
+  (rfl)
+
+/-- A stratum map into the chains of `t`, followed by `stratumChainsIsoOfForallLE`, is the map
+from the chains of the lower stratum along the inclusion of pairs into `(M, M \ {p})`, with the
+coboundary on the coefficients. -/
+@[reassoc]
+theorem stratumChainsMap_comp_stratumChainsIsoOfForallLE_hom {s t : S} (ht : ∀ x, σ x ≤ t)
+    (hst : s < t) (hdim : dim t = dim s + 1) :
+    stratumChainsMap p L hst hdim ≫ (stratumChainsIsoOfForallLE p ht (L.line t)).hom =
+      stratumChainsToPair p
+        (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s))
+        (L.coboundary hst hdim).hom := by
+  rw [stratumChainsMap_def, stratumChainsIsoOfForallLE_hom, stratumChainsToPair_comp_map,
+    stratumPairMap_comp_restrictPreimagePairMap]
 
 /-- The composite of two stratum maps is the map induced by the inclusion `M^{≤s} ⊆ M^{≤u}` and
 the composite of the coboundaries. -/
@@ -771,6 +804,19 @@ def stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
     rw [stratifiedChainsDoubleComplex_d, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
       stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl L d h hM hpB e he,
       comp_zero])
+
+variable (p) in
+theorem stratifiedChainsToPointCompl_def (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsToPointCompl p L d h hM hpB e he =
+      (stratifiedChainsDoubleComplex p L d h).totalAugmentation
+        ((stratifiedChainsDoubleComplexXIso p L d h 0).hom ≫
+          stratifiedChainsColumnZeroToPointCompl p L d e) (by
+        rw [stratifiedChainsDoubleComplex_d, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+          stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl L d h hM hpB e he,
+          comp_zero]) :=
+  (rfl)
 
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
   (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
