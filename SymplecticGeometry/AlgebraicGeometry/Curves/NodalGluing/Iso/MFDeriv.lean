@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.LinearAlgebra.Complex.LinearPart
+import Mathlib.Geometry.Manifold.LocalDiffeomorph
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.Diffeomorph.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.RestrictScalars
@@ -36,6 +37,9 @@ curve.
 * `TauCeti.NodalGluing.Iso.realMFDeriv_symm_apply_realMFDeriv` and
   `TauCeti.NodalGluing.Iso.realMFDeriv_realMFDeriv_symm_apply`: the derivative of `e.symm` at `e z`
   is its inverse;
+* `TauCeti.NodalGluing.Iso.isInvertible_realMFDeriv`: the derivative of `e` is invertible at each
+  point, so that precomposition with it is injective
+  (`TauCeti.NodalGluing.Iso.comp_realMFDeriv_injective`);
 * `TauCeti.NodalGluing.Iso.isComplexAntilinear_comp_realMFDeriv`: precomposition with the
   derivative at `z` carries maps antilinear for the structure of the component of `e z` to maps
   antilinear for that of the component of `z`;
@@ -45,7 +49,8 @@ curve.
 
 The two inverse lemmas are Tau Ceti's `Diffeomorph.mfderiv_symm_apply_mfderiv_apply` for the real
 diffeomorphism `Diffeomorph.restrictScalars'` that underlies `e`, and the commutation with `i` is
-Tau Ceti's `MDifferentiableAt.mfderiv_modelWithCornersSelf_smul`.
+Tau Ceti's `MDifferentiableAt.mfderiv_modelWithCornersSelf_smul`. Invertibility is Mathlib's
+`Diffeomorph.isInvertible_mfderiv` for the same real diffeomorphism.
 
 ## References
 
@@ -117,6 +122,23 @@ theorem realMFDeriv_realMFDeriv_symm_apply (w : Σ i, C' i) (v : TangentSpace �
     Diffeomorph.coe_restrictScalars', ← symm_toDiffeomorph, coe_toDiffeomorph,
     coe_toDiffeomorph] at h
   rwa [realMFDeriv_def, realMFDeriv_def]
+
+/-- The real derivative of an isomorphism of nodal curves at any point is invertible. -/
+theorem isInvertible_realMFDeriv (z : Σ i, C i) : (e.realMFDeriv z).IsInvertible := by
+  have h := (e.toDiffeomorph.restrictScalars' ℝ).isInvertible_mfderiv (by simp) (x := z)
+  rw [Diffeomorph.coe_restrictScalars', coe_toDiffeomorph] at h
+  rwa [realMFDeriv_def]
+
+/-- Precomposition with the derivative of an isomorphism of nodal curves at `z` is injective,
+since that derivative is onto. -/
+theorem comp_realMFDeriv_injective {W : Type*} [AddCommGroup W] [Module ℝ W] [TopologicalSpace W]
+    (z : Σ i, C i) :
+    Function.Injective fun A : TangentSpace 𝓘(ℝ, ℂ) (e z).2 →L[ℝ] W ↦
+      A.comp (e.realMFDeriv z) := by
+  intro A B h
+  ext v
+  obtain ⟨w, rfl⟩ := (e.isInvertible_realMFDeriv z).surjective v
+  simpa only [ContinuousLinearMap.comp_apply] using DFunLike.congr_fun h w
 
 variable [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [∀ i, IsManifold 𝓘(ℂ) ∞ (C' i)]
 
