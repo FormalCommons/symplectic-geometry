@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBa
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -83,9 +84,11 @@ The normal-slice map of `q` does not see the cells of the other critical points:
 index `m` on the level `c`, the characteristic map of the cell of `q'` takes its values in the
 source of `D.chart q'`
 (`TauCeti.MorseOrientation.bandCellCharacteristicMap_fst_apply_mem_chart_source`), which misses
-the source of `D.chart q` and so `S_q`. Its composite with the inclusion into
-`(M_{c+ε}, M_{c+ε} ∖ S_q)` then factors through `M_{c+ε} ∖ S_q` and is zero on homology, and
-`ρ_q` sends the class of the cell of `q'` to `0`
+the source of `D.chart q` and so `S_q`
+(`TauCeti.MorseOrientation.BandCellChoice.disjoint_stableDisc_chart_source_of_ne`). Its
+composite with the inclusion into `(M_{c+ε}, M_{c+ε} ∖ S_q)` then factors through
+`M_{c+ε} ∖ S_q` (`TopPair.codRestrict_comp_ofSubset_map`) and is zero on homology, and `ρ_q` sends
+the class of the cell of `q'` to `0`
 (`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_bandCellClass_of_ne`). The argument is
 that of Tau Ceti's
 `TauCeti.ι_cellularChainGroupIso_inv_comp_singularHomologyMap_skeletonPairToComplSingleton_of_ne`
@@ -263,6 +266,15 @@ theorem disjoint_stableDisc_sublevel_sub_ε : Disjoint (D.stableDisc q) {y | f y
 theorem disjoint_stableDisc_sublevel_lower : Disjoint (D.stableDisc q) {y | f y ≤ a} :=
   D.disjoint_stableDisc_sublevel q (D.le_sub_ε.trans_lt (sub_lt_self c D.ε_pos))
 
+/-- The stable disc of `q` misses the source of the chart of any other critical point `q'` of index
+`m` on the level `c`. -/
+theorem disjoint_stableDisc_chart_source_of_ne
+    {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
+      manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) :
+    Disjoint (D.stableDisc q) (D.chart q'.val).source :=
+  (D.pairwise_disjoint_chart_source fun h ↦ hq (Subtype.ext h)).symm.mono_left
+    fun _ hy ↦ ((D.mem_stableDisc_iff q).1 hy).1
+
 /-- The neighbourhood `V_q` of the stable disc in `M_{c+ε}`: the points of the source of
 `D.chart q` with `f ≤ c + ε` that the chart sends into the open ball of radius `√(2ε)`. -/
 def stableDiscNeighborhood : Set M :=
@@ -396,17 +408,12 @@ theorem singularHomologyMap_bandCellCharacteristicMap_comp_sublevelPairToComplSt
     {q' : {p : {p : criticalPoints 𝓘(ℝ, E) f // f p = c} //
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m}} (hq : q' ≠ q) (n : ℕ) :
     TopPair.singularHomologyMap
-      (bandCellCharacteristicMap D m q' ≫ D.sublevelPairToComplStableDisc q) R n = 0 := by
-  let g : (diskBoundaryPair.{u} m).fst ⟶ (D.complStableDiscPair q).snd :=
-    TopCat.ofHom ⟨fun w ↦ ⟨Hom.fst (bandCellCharacteristicMap D m q') w, fun hS ↦
-      disjoint_left.1 (D.pairwise_disjoint_chart_source fun h ↦ hq (Subtype.ext h))
-        (bandCellCharacteristicMap_fst_apply_mem_chart_source D m q' w) hS.1⟩,
-      (Hom.fst (bandCellCharacteristicMap D m q')).hom.continuous.subtype_mk _⟩
-  refine TopPair.singularHomologyMap_eq_zero_of_fac _ R g ?_ n
-  ext w
-  simp only [Hom.fst_comp, TopCat.comp_app, sublevelPairToComplStableDisc_fst_apply]
-  -- `g w` is, by construction, the point `Hom.fst (bandCellCharacteristicMap D m q') w`.
-  rfl
+      (bandCellCharacteristicMap D m q' ≫ D.sublevelPairToComplStableDisc q) R n = 0 :=
+  singularHomologyMap_eq_zero_of_fac _ R (TopCat.codRestrict _ _ fun w ↦ by
+      rw [Hom.fst_comp, ConcreteCategory.comp_apply, sublevelPairToComplStableDisc_fst_apply]
+      exact disjoint_right.1 (D.disjoint_stableDisc_chart_source_of_ne q hq)
+        (bandCellCharacteristicMap_fst_apply_mem_chart_source D m q' w))
+    (codRestrict_comp_ofSubset_map _ _ _) n
 
 variable [T2Space M]
 
