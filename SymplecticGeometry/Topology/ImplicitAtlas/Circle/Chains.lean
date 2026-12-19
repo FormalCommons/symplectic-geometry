@@ -951,10 +951,10 @@ instance isStrictlyLE_chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
 variable {C} in
 /-- The relative chains of a pair whose subspace is everything vanish, by
 `TopPair.isZero_singularChainComplex_of_surjective_map`. -/
-lemma isZero_chainsFunctor_obj_of_surjective (M : C) {Q : TopPair.{u}}
-    (hQ : Function.Surjective Q.map) : IsZero ((chainsFunctor C).obj (M, Q)) := by
+lemma isZero_chainsFunctor_obj_of_surjective (N : ℤ) (M : C) {Q : TopPair.{u}}
+    (hQ : Function.Surjective Q.map) : IsZero ((chainsFunctor C N).obj (M, Q)) := by
   rw [chainsFunctor_obj, TopPair.singularChainComplexFunctor_obj_obj]
-  exact (ComplexShape.embeddingUpIntLE 1).extendFunctor C |>.map_isZero
+  exact (ComplexShape.embeddingUpIntLE N).extendFunctor C |>.map_isZero
     (TopPair.isZero_singularChainComplex_of_surjective_map _ _ hQ)
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
@@ -1011,9 +1011,9 @@ lemma isZero_bifunctor_obj_of_surjective (M : C) {P : CirclePair.{u}}
   rw [bifunctor_obj]
   refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun n ↦ ?_)
   exact ((CochainComplex.mappingCone.isZero_X_iff _ n).2
-    ⟨(HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective M
+    ⟨(HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective 1 M
         (circleBorel.forget_obj_total_obj_map_surjective P hP)),
-      (HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective M
+      (HomologicalComplex.eval _ _ _).map_isZero (isZero_chainsFunctor_obj_of_surjective 1 M
         (circleBorel.base_obj_map_surjective P hP))⟩).eq_of_src _ _
 
 end circleChains
