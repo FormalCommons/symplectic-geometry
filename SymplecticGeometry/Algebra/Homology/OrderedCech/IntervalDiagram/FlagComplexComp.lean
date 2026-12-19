@@ -66,8 +66,10 @@ lemma flagComplexι_flagComplexCompXIso_hom (A : IntervalDiagram S C) {p : ℕ}
 lemma map_flagComplexι_flagComplexCompXIso_inv (A : IntervalDiagram S C) {p : ℕ}
     {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
     F.map (A.flagComplexι hs hp) ≫ (flagComplexCompXIso F A p).inv =
-      flagComplexι (A ⋙ F) hs hp := by
-  rw [← flagComplexι_flagComplexCompXIso_hom, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      flagComplexι (A ⋙ F) hs hp :=
+  (isColimitFlagComplexCofan (A ⋙ F) p).comp_coconePointUniqueUpToIso_inv
+    (isColimitCofanMkObjOfIsColimit F _ _ (isColimitFlagComplexCofan A p))
+    ⟨⟨s, hs, hp⟩⟩
 
 variable [F.Additive]
 
@@ -79,18 +81,30 @@ def flagComplexCompIso (A : IntervalDiagram S C) :
   HomologicalComplex.Hom.isoOfComponents (flagComplexCompXIso F A) <| by
     rintro _ p rfl
     ext s hs hp
-    rw [flagComplexι_flagComplexCompXIso_hom_assoc, Functor.mapHomologicalComplex_obj_d,
-      ← F.map_comp, flagComplexι_d, flagComplexι_d_assoc, Functor.map_sum, Preadditive.sum_comp]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [Functor.map_zsmul, Preadditive.zsmul_comp, F.map_comp, Category.assoc,
-      flagComplexι_flagComplexCompXIso_hom, Functor.comp_map]
+    simp [-Functor.map_comp, ← F.map_comp, flagComplexι_d, flagComplexι_d_assoc,
+      Preadditive.sum_comp]
+
+lemma flagComplexCompIso_hom_f (A : IntervalDiagram S C) (p : ℕ) :
+    (flagComplexCompIso F A).hom.f p = (flagComplexCompXIso F A p).hom :=
+  (rfl)
+
+lemma flagComplexCompIso_inv_f (A : IntervalDiagram S C) (p : ℕ) :
+    (flagComplexCompIso F A).inv.f p = (flagComplexCompXIso F A p).inv :=
+  (rfl)
 
 @[reassoc (attr := simp)]
 lemma flagComplexι_flagComplexCompIso_hom_f (A : IntervalDiagram S C) {p : ℕ}
     {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
     flagComplexι (A ⋙ F) hs hp ≫ (flagComplexCompIso F A).hom.f p =
-      F.map (A.flagComplexι hs hp) :=
-  flagComplexι_flagComplexCompXIso_hom F A hs hp
+      F.map (A.flagComplexι hs hp) := by
+  rw [flagComplexCompIso_hom_f, flagComplexι_flagComplexCompXIso_hom]
+
+@[reassoc (attr := simp)]
+lemma map_flagComplexι_flagComplexCompIso_inv_f (A : IntervalDiagram S C) {p : ℕ}
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
+    F.map (A.flagComplexι hs hp) ≫ (flagComplexCompIso F A).inv.f p =
+      flagComplexι (A ⋙ F) hs hp := by
+  rw [flagComplexCompIso_inv_f, map_flagComplexι_flagComplexCompXIso_inv]
 
 /-- The isomorphism `flagComplexCompIso` is natural in the interval diagram. -/
 @[reassoc]
@@ -98,10 +112,7 @@ lemma flagComplexMap_flagComplexCompIso_hom {A B : IntervalDiagram S C} (α : A 
     flagComplexMap (Functor.whiskerRight α F) ≫ (flagComplexCompIso F B).hom =
       (flagComplexCompIso F A).hom ≫ (F.mapHomologicalComplex _).map (flagComplexMap α) := by
   ext p s hs hp
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, flagComplexι_flagComplexMap_f_assoc,
-    flagComplexι_flagComplexCompIso_hom_f_assoc, Functor.mapHomologicalComplex_map_f,
-    ← F.map_comp, flagComplexι_flagComplexMap_f, F.map_comp, Functor.whiskerRight_app,
-    flagComplexι_flagComplexCompIso_hom_f]
+  simp [-Functor.map_comp, ← F.map_comp]
 
 end IntervalDiagram
 
