@@ -12,7 +12,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
-public import SymplecticGeometry.Topology.Homeomorph.Subtype
+public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Submodule
 import Mathlib.Algebra.Category.ModuleCat.Colimits
