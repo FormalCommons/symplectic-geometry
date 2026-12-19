@@ -132,7 +132,8 @@ theorem isIso_relativeConeHomologyZeroKSheaf_map_halfBall_inter_halfSpace
     exact ((convex_closedBall _ _).inter (convex_halfSpace_ge F.toLinearMap.isLinear _)).inter
       (convex_halfSpace_ge F.toLinearMap.isLinear _)
   have h₁ := isIso_relativeConeHomologyZeroKSheaf_map_halfBall_point S hN φ hp hp0 hr hint hW
-    hsr (by linarith) le_rfl hq (by rw [hφq, hxv]) (hqL.trans hLB) hB (Compacts.coe_singleton q)
+    hsr hFe (t := s / 2) (by linarith) (by rw [he]; linarith) (by rw [he]; linarith) hq
+    (by rw [hφq, hxv]) (hqL.trans hLB) hB (Compacts.coe_singleton q)
   have h₂ : IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map (homOfLE hqL).op) := by
     rw [isIso_relativeConeHomologyZeroKSheaf_obj_map_iff]
     exact isIso_homologyMap_relativeConeKPresheafOf_map_singleton_of_boundary S (𝓡∂ (n + 1))
