@@ -852,10 +852,12 @@ lemma cut_def (i : Fin (s.m + 1)) : s.cut i = ⟨s.j (s.a i), s.p i⟩ := (rfl)
 lemma cut_fst (i : Fin (s.m + 1)) : (s.cut i).1 = s.j (s.a i) := (rfl)
 
 /-- The first cut pair of a stratum is the first vertex with the generator `t.p`. -/
+@[simp]
 lemma cut_zero : s.cut 0 = ⟨0, t.p⟩ :=
   Sigma.ext ((congrArg s.j s.a_zero).trans s.j_zero) s.p_zero
 
 /-- The last cut pair of a stratum is the last vertex with the generator `t.q`. -/
+@[simp]
 lemma cut_last : s.cut (Fin.last s.m) = ⟨Fin.last t.n, t.q⟩ :=
   Sigma.ext ((congrArg s.j s.a_last).trans s.j_last) s.p_last
 
