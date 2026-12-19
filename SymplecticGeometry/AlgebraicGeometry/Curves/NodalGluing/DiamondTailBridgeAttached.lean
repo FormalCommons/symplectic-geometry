@@ -66,15 +66,6 @@ namespace TauCeti.NodalGluing
 variable {ι Flag : Type*} {X : ι → Type*} {d : FlagPairData ι Flag X} {v v₁ v₂ : ι}
   {p₀ : Flag × Bool} {p : Fin 2 → Flag × Bool}
 
-/-- The branch `finTwoEquiv k` of the node of a contracted bridge is its attaching point `k`. -/
-@[simp]
-theorem flagPoint_contractBridge_none
-    (hbridge : ∀ q, (flagPoint d q).1 = v ↔ q = p 0 ∨ q = p 1) (hp : (p 0).1 ≠ (p 1).1)
-    (k : Fin 2) :
-    flagPoint (d.contractBridge hbridge hp) (none, finTwoEquiv k) =
-      bridgeAttachPoint d hbridge hp k := by
-  fin_cases k <;> simp [finTwoEquiv]
-
 /-- **The other node of a bridge attached to a tail has no branch on the tail.** If the node `k`
 of the bridge joins it to the tail, the node `k.rev` has no branch on the tail. -/
 theorem fst_ne_and_snd_ne_rev_of_attach (htail : ∀ q, (flagPoint d q).1 = v₁ ↔ q = p₀)
@@ -147,8 +138,9 @@ theorem fst_flagPoint_contractBridge_eq_iff_of_tail
       q = (none, finTwoEquiv k) := by
   obtain ⟨_ | ⟨f, hf⟩, b⟩ := q
   · obtain ⟨j, rfl⟩ := finTwoEquiv.surjective b
-    rw [contractBridge_data, flagPoint_contractBridge_none, Subtype.ext_iff,
-      coe_fst_bridgeAttachPoint, htail]
+    rw [contractBridge_data, flagPoint_contractBridge_none,
+      show (bif finTwoEquiv j then (1 : Fin 2) else 0) = j by fin_cases j <;> rfl,
+      Subtype.ext_iff, coe_fst_bridgeAttachPoint, htail]
     simp only [Prod.mk.injEq, true_and, EmbeddingLike.apply_eq_iff_eq]
     refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, hk]; simp⟩
     have hj : p j = p k := by rw [hk, ← h]; simp
@@ -219,12 +211,12 @@ theorem sigmaMap_sigmaMap_point_contractBridge_contractTail [DecidablePred (· =
   by_cases hl : (C.marking.point l).1 = v₁
   · have hlB : ((C.contractBridge hbridge hp hm₂).marking.point l).1 = ⟨v₁, hne⟩ :=
       Subtype.ext (by simpa [Marking.point_contractBridge] using hl)
-    have hrev : (!finTwoEquiv k) = finTwoEquiv k.rev := by fin_cases k <;> rfl
+    have hrev : (bif !finTwoEquiv k then (1 : Fin 2) else 0) = k.rev := by fin_cases k <;> rfl
     rw [ite_eq_left_of_eq_true _ _ (eq_true hl), contractTail_marking,
       Marking.point_contractTail_of_fst_eq _ _ _ hlB,
       sigmaMap_attachPoint]
     dsimp only
-    rw [hrev, flagPoint_contractBridge_none, sigmaMap_bridgeAttachPoint]
+    rw [flagPoint_contractBridge_none, hrev, sigmaMap_bridgeAttachPoint]
   · have hlB : ((C.contractBridge hbridge hp hm₂).marking.point l).1 ≠ ⟨v₁, hne⟩ :=
       fun h ↦ hl (by simpa [Marking.point_contractBridge] using congrArg Subtype.val h)
     rw [ite_eq_right_of_eq_false _ _ (eq_false hl), contractTail_marking,
