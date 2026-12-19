@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
+public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.StalkwiseVanishing
 import Mathlib.Data.Fintype.Order
 import TauCeti.Topology.Sheaves.KSheaf.Total
@@ -46,6 +47,12 @@ Ceti's `KSheaf/IntervalDiagram.lean` works with.
   that the proof of Tau Ceti's
   `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_isGreatest`
   takes, there for chain complexes indexed by `ℕ`, and it is stated as that proof uses it.
+* `TopCat.KPresheaf.isPure_comp_hocolimFunctor_iff`: if the values are pure, the homotopy colimit
+  is pure exactly when the cohomology of its stalks vanishes outside degree `0`: the other two
+  conditions of purity come from `isHomotopyKSheaf_comp_hocolimFunctor` and
+  `LocallyBoundedBelow.comp_hocolimFunctor`. It plays the part of Tau Ceti's
+  `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_iff`, with the
+  condition in all nonzero degrees instead of the negative ones.
 
 ## References
 
@@ -154,6 +161,25 @@ theorem quasiIso_vertexHocolimι_singleton (U : S → Set X)
     QuasiIso ((F.obj (op {x})).vertexHocolimι m) :=
   (F.obj (op {x})).quasiIso_vertexHocolimι ⟨fun _ hs _ hu _ ht ↦ hU ht.1 ht.2 ⟨hs, hu⟩⟩ hm
     (fun I hI ↦ hA₀ I hI) fun _ _ h h' hs ht ↦ hA h h' ⟨hs, ht⟩
+
+variable [T2Space X] [HasFilteredColimitsOfSize.{w, w} C] [AB5OfSize.{w, w} C]
+  [WeaklyLocallyCompactSpace X]
+
+/-- **The homotopy colimit of pure homotopy K-sheaves is pure exactly when its stalks are
+concentrated in degree `0`.** Let `S` be a finite partially ordered set and `F` a K-presheaf of
+interval diagrams on `S` of cochain complexes whose values `K ↦ F(K)[I]` are pure homotopy
+K-sheaves. Then the homotopy colimits `K ↦ hocolim F(K)` form a pure homotopy K-sheaf if and only
+if the cohomology of every stalk `hocolim F({x})` vanishes outside degree `0`. -/
+theorem isPure_comp_hocolimFunctor_iff
+    (hF : ∀ I : NonemptyInterval S, IsPure (F ⋙ (evaluation _ _).obj (op I))) :
+    IsPure (F ⋙ hocolimFunctor S C) ↔
+      ∀ (x : X) {i : ℤ}, i ≠ 0 → ((F ⋙ hocolimFunctor S C).obj (op {x})).ExactAt i :=
+  ⟨fun h x _ hi ↦ h.exactAt_singleton x hi, fun h ↦
+    { toIsHomotopyKSheaf :=
+        isHomotopyKSheaf_comp_hocolimFunctor F fun I ↦ (hF I).toIsHomotopyKSheaf
+      exactAt_singleton := h
+      locallyBoundedBelow :=
+        LocallyBoundedBelow.comp_hocolimFunctor fun I ↦ (hF I).locallyBoundedBelow }⟩
 
 end TopCat.KPresheaf
 
