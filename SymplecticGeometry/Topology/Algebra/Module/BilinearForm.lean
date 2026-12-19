@@ -58,8 +58,11 @@ For a nondegenerate bilinear form `B` on a finite-dimensional space, the map
 `B.toDual hB`, applied to continuous linear forms.
 
 On a finite-dimensional real normed space, a positive definite form `B` controls the norm,
-`c ‖x‖² ≤ B x x` for some `c > 0`, by Tau Ceti's `IsCompact.exists_pos_forall_mul_norm_sq_le`
-applied to a single form, so its sublevel sets `{x | B x x ≤ c}` are compact.
+`c ‖x‖² ≤ B x x` for some `c > 0`, so its sublevel sets `{x | B x x ≤ c}` are compact. This holds
+for every continuous bilinear form that is positive on the nonzero vectors of a finite-dimensional
+space, or of a finite-dimensional subspace: the constant is the minimum of `B v v` on the unit
+sphere, the argument of Tau Ceti's `IsCompact.exists_pos_forall_mul_norm_sq_le` for a compact
+family of forms, here for one form.
 
 ## Main definitions
 
@@ -100,6 +103,9 @@ applied to a single form, so its sublevel sets `{x | B x x ≤ c}` are compact.
   are an adjoint pair in the sense of `LinearMap.IsAdjointPair`.
 * `ContinuousLinearMap.toLinearMap_bilinAdjoint`: in finite dimensions, its linear map is
   `(β₁.toDual)⁻¹ ∘ T.dualMap ∘ β₀`.
+* `ContinuousLinearMap.exists_pos_forall_mul_norm_sq_le`,
+  `ContinuousLinearMap.exists_pos_forall_mem_mul_norm_sq_le`: a form positive on the nonzero
+  vectors of a finite-dimensional space, or subspace, satisfies `c * ‖v‖ ^ 2 ≤ B v v` there.
 * `ContinuousAlternatingMap.isOpen_setOfPred_nondegenerate_toBilinMap`: in finite dimension, the
   continuous alternating maps of two vectors with nondegenerate bilinear form are an open set.
 * `LinearMap.BilinForm.toContinuousBilinearMap_inverse_apply`: for nondegenerate `B` in finite
@@ -402,6 +408,33 @@ theorem toLinearMap_bilinAdjoint (hβ₁ : β₁.toBilinForm.Nondegenerate) (T :
 
 end BilinAdjoint
 
+section Coercive
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- **Coercivity of a single form.** On a finite-dimensional real normed space, a continuous
+bilinear form `B` with `B v v > 0` for every `v ≠ 0` satisfies `c * ‖v‖ ^ 2 ≤ B v v` for some
+`c > 0` and every `v`. Symmetry of `B` is not needed. -/
+theorem exists_pos_forall_mul_norm_sq_le [FiniteDimensional ℝ E] (B : E →L[ℝ] E →L[ℝ] ℝ)
+    (hB : ∀ v, v ≠ 0 → 0 < B v v) : ∃ c > 0, ∀ v, c * ‖v‖ ^ 2 ≤ B v v := by
+  -- The minimum of `v ↦ B v v` on the unit sphere is the constant.
+  obtain ⟨c, hc, hle⟩ := (isCompact_sphere (0 : E) 1).exists_forall_le'
+    (B.continuous₂.comp (continuous_id.prodMk continuous_id)).continuousOn
+    fun v hv ↦ hB v (ne_zero_of_mem_sphere one_ne_zero ⟨v, hv⟩)
+  exact ⟨c, hc, TauCeti.mul_norm_sq_le_of_forall_mem_sphere hle⟩
+
+/-- **Coercivity of a form on a finite-dimensional subspace.** A continuous bilinear form `B` on a
+real normed space with `B v v > 0` for every nonzero `v` of a finite-dimensional submodule `V`
+satisfies `c * ‖v‖ ^ 2 ≤ B v v` for some `c > 0` and every `v ∈ V`. -/
+theorem exists_pos_forall_mem_mul_norm_sq_le (B : E →L[ℝ] E →L[ℝ] ℝ) {V : Submodule ℝ E}
+    [FiniteDimensional ℝ V] (hB : ∀ v ∈ V, v ≠ 0 → 0 < B v v) :
+    ∃ c > 0, ∀ v ∈ V, c * ‖v‖ ^ 2 ≤ B v v := by
+  obtain ⟨c, hc, h⟩ := (B.bilinearComp V.subtypeL V.subtypeL).exists_pos_forall_mul_norm_sq_le
+    fun v hv ↦ by simpa using hB v v.property (by simpa using hv)
+  exact ⟨c, hc, fun v hv ↦ by simpa using h ⟨v, hv⟩⟩
+
+end Coercive
+
 end ContinuousLinearMap
 
 namespace ContinuousAlternatingMap
@@ -437,16 +470,15 @@ definite bilinear form `B` are compact. -/
 theorem isCompact_setOfPred_apply_self_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {B : LinearMap.BilinForm ℝ E} (hB : B.toQuadraticMap.PosDef)
     (c : ℝ) : IsCompact {x | B x x ≤ c} := by
-  obtain ⟨a, ha, hle⟩ := (isCompact_singleton (x := ())).exists_pos_forall_mul_norm_sq_le
-    (b := fun _ ↦ B.toContinuousBilinearMap) continuousOn_const fun _ _ v hv ↦ by
-      simpa using hB v hv
+  obtain ⟨a, ha, hle⟩ := B.toContinuousBilinearMap.exists_pos_forall_mul_norm_sq_le
+    fun v hv ↦ by simpa using hB v hv
   refine (isCompact_closedBall (0 : E) √(c / a)).of_isClosed_subset
     (isClosed_le (LinearMap.continuous_apply_self B) continuous_const)
     fun x (hx : B x x ≤ c) ↦ ?_
   rw [mem_closedBall_zero_iff]
   refine Real.le_sqrt_of_sq_le ?_
   rw [le_div_iff₀ ha, mul_comm]
-  simpa using (hle () rfl x).trans hx
+  simpa using (hle x).trans hx
 
 end LinearMap.BilinForm
 
