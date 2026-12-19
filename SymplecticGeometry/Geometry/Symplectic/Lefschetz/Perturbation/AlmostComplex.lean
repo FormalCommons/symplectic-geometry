@@ -93,7 +93,7 @@ theorem exists_compatible_chartPushforward_eq [T2Space M] [SigmaCompactSpace M]
   have h₀ := hJ.smul hπ
   have hb (x : M) : ball (0 : StdSpace ι) r' ⊆ (D.chart k x).target :=
     D.ball_subset_target_of_le hk x hr'
-  -- The charts pull `2π k σ` back to `stdForm ι`, compatible with `J₀`.
+  -- The charts pull `stdForm ι` back to `2π k σ`, and `stdForm ι` is compatible with `J₀`.
   obtain ⟨J'', hJ'', hJK, hJU⟩ :=
     PartialDiffeomorph.exists_compatible_chartPushforward_apply_eq h₀ S (D.chart k)
       (fun _ ↦ stdForm ι) (fun _ ↦ stdComplexStructure ι) (fun _ _ ↦ stdForm_compatible)

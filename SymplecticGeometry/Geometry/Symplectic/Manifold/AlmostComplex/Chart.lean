@@ -423,10 +423,10 @@ a Hausdorff σ-compact manifold `M`, compatible with a smooth almost complex str
 let `χ i : M → G`, `i ∈ S`, be finitely many smooth charts into a finite-dimensional normed space
 that pull symplectic forms `form₀ i` on `G` back to `σ` on their sources. Let `J₀ i` be a linear
 complex structure on `G` compatible with `form₀ i`, and `K i ⊆ W i ⊆ (χ i).target` sets with
-`K i` compact and `W i` open, such that the images `χ i ⁻¹ '' W i` are pairwise disjoint. Then
+`K i` compact and `W i` open, such that the images `(χ i).symm '' W i` are pairwise disjoint. Then
 there is a smooth almost complex structure `J` compatible with `σ` whose pushforward along `χ i`
 is `J₀ i` at every point of `K i`, and which is `J₁` at every point outside the images
-`χ i ⁻¹ '' W i`. -/
+`(χ i).symm '' W i`. -/
 theorem exists_compatible_chartPushforward_apply_eq [T2Space M] [SigmaCompactSpace M]
     {σ : SmoothTwoForm I M} {J₁ : SmoothAlmostComplexStructure I M} (hJ₁ : σ.Compatible J₁)
     {κ : Type*} (S : Finset κ) (χ : κ → PartialDiffeomorph I 𝓘(ℝ, G) M G ∞)
