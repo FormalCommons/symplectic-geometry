@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 
@@ -36,6 +37,12 @@ that such a `K` exists.
 * `TauCeti.SmoothTwoForm.TamesSmoothFamily.comp`: reparametrizing by a smooth map of parameter
   spaces, such as the inclusion of a point or of an interval, gives a smooth family of tame
   structures again.
+* `TauCeti.SmoothTwoForm.TamesSmoothFamily.contDiffOn_almostComplexInChartAt`: over a normed
+  space of parameters, a smooth family of tame structures is smooth in the chart form of Tau
+  Ceti's Floer theory, `TauCeti.Floer.almostComplexInChartAt`, on the product of the parameter
+  space with the target of each chart. It combines Tau Ceti's
+  `TauCeti.ContMDiffAlmostComplexStructureFamily.contDiffOn_inChart_freezeSmooth` with
+  `TauCeti.Floer.almostComplexInChartAt_almostComplexStructureAt`.
 
 ## References
 
@@ -124,6 +131,19 @@ theorem TamesSmoothFamily.comp {Jfam : P → SmoothAlmostComplexStructure I M}
     σ.TamesSmoothFamily IQ (Jfam ∘ g) := by
   obtain ⟨⟨K, rfl⟩, hK⟩ := h
   exact ⟨⟨K.comp g, funext fun q ↦ K.freezeSmooth_comp g q⟩, fun q ↦ hK (g q)⟩
+
+/-- Over a normed space `F` of parameters, a smooth family of `σ`-tame structures, read in the
+chart at any point `α` of `M`, is smooth on the product of `F` with the chart target: this is the
+joint smoothness that Tau Ceti's Floer theory on manifolds asks of its families of almost complex
+structures. -/
+theorem TamesSmoothFamily.contDiffOn_almostComplexInChartAt [FiniteDimensional ℝ E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] {Jfam : F → SmoothAlmostComplexStructure I M}
+    (h : σ.TamesSmoothFamily 𝓘(ℝ, F) Jfam) (α : M) :
+    ContDiffOn ℝ ∞ (Floer.almostComplexInChartAt I α fun p ↦ (Jfam p).almostComplexStructureAt)
+      (Set.univ ×ˢ (extChartAt I α).target) := by
+  obtain ⟨⟨K, rfl⟩, -⟩ := h
+  exact (K.contDiffOn_inChart_freezeSmooth α).congr fun p _ ↦
+    Floer.almostComplexInChartAt_almostComplexStructureAt _ α p
 
 end SmoothTwoForm
 
