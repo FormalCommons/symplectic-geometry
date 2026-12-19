@@ -57,9 +57,7 @@ and a small `ε > 0`, by
 
 The Hamiltonians of families over the faces of the `(n + 1)`-simplex that agree where the faces
 meet extend to a periodic family over the simplex that is smooth there
-(`Floer.JHSimplex.exists_extension_H`): on the simplex it is the extension operator
-`simplexBoundaryExtension` applied to them, and it is smooth because it agrees there with
-`simplexBoundaryExtensionFamily` of their smooth extensions.
+(`Floer.JHSimplex.exists_extension_H`).
 
 The flow lines on the simplex that index broken Floer trajectories are those of the vector field
 `Floer.simplexFlowField n`, `x ↦ (-π sin (π x i))_i`, which vanishes on the simplex exactly at
@@ -387,8 +385,7 @@ theorem nonempty [I.Boundaryless] [T2Space M] [CompactSpace M] (hω : ω.IsNonde
 families of Floer data over the faces of the `(n + 1)`-simplex whose Hamiltonians agree where two
 faces meet. Then there is a family `H'` of time-dependent Hamiltonians indexed by
 `Fin (n + 1) → ℝ`, `1`-periodic in time, smooth on the simplex times `ℝ × M` in the form of
-`JHSimplex.exists_contMDiffOn_H`, whose value on the face `i` is the Hamiltonian of `σ i`.
-On the simplex it is `simplexBoundaryExtension` of the Hamiltonians of the faces. -/
+`JHSimplex.exists_contMDiffOn_H`, whose value on the face `i` is the Hamiltonian of `σ i`. -/
 theorem exists_extension_H (σ : Fin (n + 2) → JHSimplex ω n)
     (hσ : ∀ a b (y z : orderPolytope (Fin n)),
       simplexCoordsMap a.succAbove y = simplexCoordsMap b.succAbove z → (σ a).H y = (σ b).H z) :
