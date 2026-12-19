@@ -7,8 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Flow.Parametric
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
-import SymplecticGeometry.Geometry.Manifold.Flow.Parametric
-import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Flow
+import SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic
 
 /-!
 # Spanning by the parameter derivative of a family of perturbations of a vector field
@@ -88,7 +87,7 @@ theorem isOpen_setOf_range_mfderiv_flowOf_add_sum_smul_comp_sup_span_eq_top
   -- open near `(q₀, q₀.2.2)`, and `q ↦ (q, q.2.2)` is continuous.
   have hF : ContMDiff ((𝓘(ℝ).prod (𝓘(ℝ, E).prod 𝓘(ℝ, ι → ℝ))).prod 𝓘(ℝ, ι → ℝ)) 𝓘(ℝ, E) ∞
       (fun p : (ℝ × M × (ι → ℝ)) × (ι → ℝ) ↦ flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1) :=
-    (contMDiff_flowOf_add_sum_smul hX₀ hY).comp
+    (contMDiff_flowOf_add_sum_smul le_top hX₀ hY).comp
       (contMDiff_snd.prodMk (contMDiff_fst.fst.prodMk contMDiff_fst.snd.fst))
   have hv : Continuous fun p : (ℝ × M × (ι → ℝ)) × (ι → ℝ) ↦
       (⟨flowOf (X₀ + ∑ i, p.2 i • Y i) p.1.1 p.1.2.1,
@@ -169,7 +168,7 @@ theorem range_mfderiv_flowOf_add_sum_smul_le {κ : Type*} [Fintype κ]
   have hfun : (fun s : κ → ℝ ↦ flowOf (X₀ + ∑ k, s k • Z k) T x) =
       (fun s : ι → ℝ ↦ flowOf (X₀ + ∑ i, s i • Y i) T x) ∘ R :=
     funext fun s ↦ by simp only [Function.comp_apply, hfield]
-  rw [hfun, mfderiv_comp (0 : κ → ℝ) (mdifferentiable_flowOf_add_sum_smul hX₀ hY T x _)
+  rw [hfun, mfderiv_comp (0 : κ → ℝ) (mdifferentiable_flowOf_add_sum_smul le_top hX₀ hY T x _)
     R.mdifferentiableAt, R.mfderiv_eq, map_zero]
   exact LinearMap.range_comp_le_range _ _
 
