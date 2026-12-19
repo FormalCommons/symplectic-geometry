@@ -256,7 +256,7 @@ variable {P} {Q R : CirclePair.{u}}
 
 /-- **The map of Borel line bundles** induced by an equivariant map of circle pairs `f : P ⟶ Q`:
 the map `[x, z] ↦ [f(x), z]` from the total space of `lineBundle P` to that of `lineBundle Q`,
-where `f(x)` is `circleBorel.totalSpaceMap f x`. It lies over `baseSpaceMap f`
+where `f(x)` is `circleBorel.totalSpaceMap f x`. It lies over `orbitSpaceMap f`
 (`circleBorel.proj_lineBundleMap`) and is complex linear on fibres
 (`circleBorel.lineBundleMap_eq_lineBundleMapEquiv`). -/
 def lineBundleMap (f : P ⟶ Q) :
@@ -285,11 +285,12 @@ theorem lineBundleMap_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (
           (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z⟩ := by
   rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_mk]
 
-/-- The map of Borel line bundles lies over `baseSpaceMap f`. -/
+/-- The map of Borel line bundles lies over `orbitSpaceMap f`, the continuous map of orbit spaces
+that `baseSpaceMap f` bundles. -/
 @[simp]
 theorem proj_lineBundleMap (f : P ⟶ Q) (v : TotalSpace (𝕃 1) (lineBundle P)) :
-    (lineBundleMap f v).proj = baseSpaceMap f v.proj := by
-  rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_proj, coe_orbitSpaceMap]
+    (lineBundleMap f v).proj = orbitSpaceMap f v.proj := by
+  rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_proj]
 
 /-- The map of Borel line bundles on the fibre over `b`: the complex linear isomorphism
 `[x, z] ↦ [f(x), z]` from the fibre of `lineBundle P` over `b` to the fibre of `lineBundle Q`
@@ -381,7 +382,7 @@ is the restriction of that of `Q`. -/
 theorem isEmbedding_lineBundleMap (f : P ⟶ Q) (hf : Topology.IsEmbedding (baseSpaceMap f)) :
     Topology.IsEmbedding (lineBundleMap f) := by
   rw [lineBundleMap_def]
-  exact AssociatedBundle.isEmbedding_totalSpaceBaseMap _ ((isEmbedding_orbitSpaceMap_iff f).2 hf)
+  exact AssociatedBundle.isEmbedding_totalSpaceBaseMap _ hf
     (OrbitFiber.continuous_map _ _ (continuous_totalSpaceMulActionHom f))
 
 end Naturality

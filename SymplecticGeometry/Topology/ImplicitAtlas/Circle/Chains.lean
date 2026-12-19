@@ -359,6 +359,7 @@ lemma orbitSpaceMap_apply (f : P ⟶ Q) (y : MulAction.orbitRel.Quotient Circle 
 
 /-- The continuous map of orbit spaces sends the orbit of `x` to the orbit of its image under
 the equivariant map `totalSpaceMulActionHom f`. -/
+@[simp]
 lemma orbitSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
     orbitSpaceMap f (Quotient.mk _ x) = Quotient.mk _ (totalSpaceMulActionHom f x) :=
   (orbitSpaceMap_apply f _).trans (MulActionHom.orbitRelQuotientMap_mk _ x)
@@ -367,19 +368,14 @@ lemma orbitSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
 def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
   TopCat.ofHom (orbitSpaceMap f)
 
-@[simp]
 lemma coe_orbitSpaceMap (f : P ⟶ Q) : ⇑(orbitSpaceMap f) = baseSpaceMap f :=
   (rfl)
-
-/-- `orbitSpaceMap f` is an embedding exactly when `baseSpaceMap f` is one. -/
-lemma isEmbedding_orbitSpaceMap_iff (f : P ⟶ Q) :
-    Topology.IsEmbedding (orbitSpaceMap f) ↔ Topology.IsEmbedding (baseSpaceMap f) :=
-  Iff.rfl
 
 lemma baseSpaceMap_apply (f : P ⟶ Q) (y : baseSpace P) :
     baseSpaceMap f y = (totalSpaceMulActionHom f).orbitRelQuotientMap y :=
   (rfl)
 
+@[simp]
 lemma baseSpaceMap_quotientMap_apply (f : P ⟶ Q) (x : totalSpace P) :
     baseSpaceMap f (quotientMap P x) = quotientMap Q (totalSpaceMap f x) := by
   rw [baseSpaceMap_apply, quotientMap_apply, quotientMap_apply,
