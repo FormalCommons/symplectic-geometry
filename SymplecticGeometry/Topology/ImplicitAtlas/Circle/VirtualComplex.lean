@@ -8,17 +8,20 @@ module
 public import SymplecticGeometry.GroupTheory.GroupAction.Quotient
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
+public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
-# The equivariant partial virtual complexes of a circle-equivariant implicit atlas
+# The equivariant virtual complexes of a circle-equivariant implicit atlas
 
 Let `𝒜` be an implicit atlas with boundary of virtual dimension `d` on a space `X` with an action
 of the circle, let `𝒮` be an `S¹`-equivariant structure on it
 (`SymplecticGeometry.CircleEquivariantAtlas`), and let `B` be a finite set of
 indices. This file builds the equivariant analogue of Tau Ceti's partial virtual complexes
-(`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`), with the equivariant chains of
+(`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`) and of their total, the virtual complex
+(`TauCeti.ImplicitAtlas.Core.virtualComplex`), with the equivariant chains of
 `SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains` in place of singular chains.
 
 * **The deformation pairs with both actions.** For a subset `K ⊆ X` invariant under the circle,
@@ -50,6 +53,13 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   interval arrow `partialVirtualComplexArrow` is it multiplied by `|Γ_(J ∖ J')|⁻¹`, as in Tau
   Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`. The arrows are strictly
   functorial and form the interval diagram `partialVirtualDiagram`.
+* **The relative equivariant virtual complex.** `virtualComplex` is the flag total of
+  `partialVirtualDiagram` (`TopCat.KPresheaf.intervalDiagramTotal`), the equivariant virtual
+  cochains relative to the boundary `C_(S¹,vir)(− rel ∂; B)`, a K-presheaf on `X/S¹`. The total
+  is formed in chain degrees, from the diagram `partialVirtualChainDiagram` of the partial
+  complexes restricted along `ComplexShape.embeddingUpIntLE (d + m_B + 1)`, and extended back to
+  `ℤ`. The one-vertex flag of the top interval `(B, B)` gives the inclusion
+  `virtualComplexTopι : R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`.
 
 ## Grading
 
@@ -58,8 +68,9 @@ The cone `circleChains` has the equivariant chains `C^{S¹}_{j-1}` in cochain de
 cochain degree `d + m_B - n`, where Tau Ceti's partial complex has the singular chains `C_n`.
 Before `Γ_B`-invariants are taken, the cohomology in degree `q` is thus the equivariant homology
 `H^{S¹}_{d + m_B - q - 1}` of the deformation pair. The complexes are zero above degree
-`d + m_B + 1`, one degree higher than Tau Ceti's, which the truncation of their totals must allow
-for.
+`d + m_B + 1`, one degree higher than Tau Ceti's. So the totals are truncated at
+`N = d + m_B + 1` rather than at Tau Ceti's `d + m_B`: restricting the partial complexes to the
+cochain degrees `≤ N` then loses nothing.
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic`: the definitions and proofs of
@@ -67,7 +78,10 @@ The constructions follow those of Tau Ceti's file
 `partialVirtualComplexArrow_self` and
 `partialVirtualComplexArrow_comp_partialVirtualComplexArrow`) and `partialVirtualDiagram` are
 adapted here, with circle pairs and the equivariant chains `circleChains.diagonalAction` in place
-of topological pairs and `TopPair.diagonalChainAction`.
+of topological pairs and `TopPair.diagonalChainAction`. Those of `partialVirtualChainDiagram`,
+`virtualComplex` and `virtualComplexTopι` (with its proof of naturality) are adapted from Tau
+Ceti's file `TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic`, with the truncation degree
+`d + m_B + 1` in place of `d + m_B`.
 
 ## References
 
@@ -750,6 +764,137 @@ theorem partialVirtualDiagram_map {x y : (NonemptyInterval (Set.Iic B))ᵒᵖ} (
       𝒮.partialVirtualComplexArrow x.unop.snd.property k hΓ
         (NonemptyInterval.le_def.1 (leOfHom f.unop)).1 y.unop.fst_le_snd
         (NonemptyInterval.le_def.1 (leOfHom f.unop)).2 :=
+  (rfl)
+
+
+/-! ### The relative equivariant virtual complex -/
+
+variable (B) in
+-- Exposed so that its values and maps are definitionally the restricted partial complexes and
+-- interval arrows: the statements of `partialVirtualChainDiagram_obj_obj` and its companions
+-- typecheck only then.
+/-- **The equivariant partial virtual complexes in chain degrees.** For a finite set `B` of indices
+and a compact set `K` of `X/S¹`, the interval diagram on the subsets of `B` whose value on
+`I ⊆ J` is the equivariant partial virtual complex `R_IJ(K)` restricted along
+`ComplexShape.embeddingUpIntLE (d + m_B + 1)`, `m_B = dim E_B`, with the weighted interval arrows.
+It is a presheaf on the compact sets of `X/S¹`, through the restrictions of the partial complexes.
+This is the analogue of Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualChainDiagram`, whose
+truncation degree is `d + m_B`. -/
+@[expose]
+def partialVirtualChainDiagram :
+    (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ ⥤
+      IntervalDiagram (Set.Iic B) (ChainComplex (ModuleCat.{u} k) ℕ) :=
+  TopCat.KPresheaf.intervalDiagramRestriction (𝒮.partialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+
+/-- The value of the diagram of `K` on an interval `I ⊆ J` is the equivariant partial virtual
+complex `R_IJ(K)` in chain degrees. -/
+@[simp]
+theorem partialVirtualChainDiagram_obj_obj
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    ((𝒮.partialVirtualChainDiagram B k hΓ).obj K).obj x =
+      ((𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k).obj K).restriction
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+/-- The arrows of the diagram of `K` are the weighted interval arrows in chain degrees. -/
+theorem partialVirtualChainDiagram_obj_map
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    {x y : (NonemptyInterval (Set.Iic B))ᵒᵖ} (f : x ⟶ y) :
+    ((𝒮.partialVirtualChainDiagram B k hΓ).obj K).map f =
+      HomologicalComplex.restrictionMap (((𝒮.partialVirtualDiagram B k hΓ).map f).app K)
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+/-- For `K ⊆ L`, the map of diagrams from `L` to `K` is the restriction of the equivariant partial
+virtual complexes on every interval. -/
+theorem partialVirtualChainDiagram_map_app
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L)
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    ((𝒮.partialVirtualChainDiagram B k hΓ).map h).app x =
+      HomologicalComplex.restrictionMap
+        ((𝒮.partialVirtualComplex x.unop.fst.val x.unop.snd.property k).map h)
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+variable (B) in
+-- Exposed so that its values and restrictions are definitionally the extended totals
+-- (`virtualComplex_obj`, `virtualComplex_map`).
+/-- **The relative equivariant virtual complex** `C_(S¹,vir)(− rel ∂; B)` of a circle-equivariant
+implicit atlas with boundary of virtual dimension `d`, for a finite set `B` of indices (Pardon,
+Definition 8.4.2): the K-presheaf of cochain complexes on `X/S¹` whose value on a compact set `K`
+is the flag total of the interval diagram of equivariant partial virtual complexes `R_IJ(K)`,
+`I ⊆ J ⊆ B`, with the weighted interval arrows (`TopCat.KPresheaf.intervalDiagramTotal`), formed
+as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplex` is from singular chains. The total is
+formed in the chain degrees `d + m_B + 1 - q`, `m_B = dim E_B`, and extended back to the cochain
+degrees `q ∈ ℤ`, so that a flag of length `p` lowers the cochain degree by `p`. The truncation
+degree `d + m_B + 1` is one above Tau Ceti's `d + m_B`, because the cone `circleChains` is
+nonzero in cochain degree `1`; the partial complexes vanish above it, so restricting them to
+chain degrees loses nothing.
+
+Milestone: *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`), the equivariant virtual
+cochains relative to the boundary. -/
+@[expose]
+def virtualComplex :
+    TopCat.KPresheaf (CochainComplex (ModuleCat.{u} k) ℤ)
+      (TopCat.of (MulAction.orbitRel.Quotient Circle X)) :=
+  TopCat.KPresheaf.intervalDiagramTotal (𝒮.partialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+
+/-- The relative equivariant virtual complex of a compact set `K` of `X/S¹` is the total of the
+diagram of equivariant partial virtual complexes of `K` in chain degrees, extended to cochain
+degrees. -/
+@[simp]
+theorem virtualComplex_obj (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.virtualComplex B k hΓ).obj K =
+      ((𝒮.partialVirtualChainDiagram B k hΓ).obj K).total.extend
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+/-- The restrictions of the relative equivariant virtual complex are induced on the totals by the
+restrictions of the equivariant partial virtual complexes. -/
+theorem virtualComplex_map
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    (𝒮.virtualComplex B k hΓ).map h =
+      HomologicalComplex.extendMap
+        (IntervalDiagram.totalMap ((𝒮.partialVirtualChainDiagram B k hΓ).map h))
+        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
+  (rfl)
+
+variable (B) in
+/-- **The inclusion of the top equivariant partial complex** `R_BB ⟶ C_(S¹,vir)(− rel ∂; B)`, as
+the summand of the one-vertex flag `(B)` (`TauCeti.IntervalDiagram.vertexι`), read in cochain
+degrees through the projection of `R_BB(K)` onto the extension of its restriction to chain degrees
+(`HomologicalComplex.πStupidTrunc`), as Tau Ceti's `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`.
+-/
+def virtualComplexTopι :
+    𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ where
+  app K := ((𝒮.partialVirtualComplex B (subset_refl B) k).obj K).πStupidTrunc
+      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
+    HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
+      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
+  naturality K L h := by
+    -- As in Tau Ceti's proof: `πStupidTrunc` is natural, `vertexι` is natural in the diagram, and
+    -- the restriction of `R_BB` is, definitionally, the component of the map of diagrams at the
+    -- top interval `(⊤, ⊤) = (B, B)`.
+    have hTop := congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))
+      (IntervalDiagram.vertexι_totalMap ((𝒮.partialVirtualChainDiagram B k hΓ).map h) ⊤)
+    simp only [HomologicalComplex.extendMap_comp] at hTop
+    -- The goal typechecks only up to unfolding `stupidTrunc` and the diagram, so `rw` and `simp`
+    -- cannot rewrite in it; the two naturality squares are pasted by unification instead.
+    exact (HomologicalComplex.πStupidTrunc_naturality_assoc _ _ _).symm.trans <|
+      (_ ≫= hTop.symm).trans (Category.assoc _ _ _).symm
+
+/-- The component of the inclusion of the top equivariant partial complex at `K`. -/
+theorem virtualComplexTopι_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.virtualComplexTopι B k hΓ).app K =
+      ((𝒮.partialVirtualComplex B (subset_refl B) k).obj K).πStupidTrunc
+          (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
+        HomologicalComplex.extendMap (((𝒮.partialVirtualChainDiagram B k hΓ).obj K).vertexι ⊤)
+          (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
   (rfl)
 
 end CircleEquivariantAtlas

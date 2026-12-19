@@ -10,6 +10,7 @@ public import TauCeti.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Ries
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.Basic
 import SymplecticGeometry.Analysis.Normed.Algebra.HolomorphicFunctionalCalculus.Riesz.SpectrumBall
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # The Riesz projection of an endomorphism of a finite-rank core
@@ -169,8 +170,7 @@ theorem disjoint_ker_id_sub_smul_range_unitDiscRieszProjection (x : X) {w : ℂ}
   refine ContinuousLinearMap.eq_zero_of_rieszIdempotent_spectrumBallClopens_apply_eq_self
     (T := T.fiberMap x) (μ := 0) (r := 1) (w := w⁻¹) ?_ ?_ ((eq_inv_smul_iff₀ hw0).mpr ?_)
   · simp only [ContinuousLinearMap.coe_coe, fiberMap_unitDiscRieszProjection]
-    rw [← ContinuousLinearMap.comp_apply, ← ContinuousLinearMap.mul_def,
-      (isIdempotentElem_rieszIdempotent _ _).eq]
+    exact ContinuousLinearMap.IsIdempotentElem.apply_apply (isIdempotentElem_rieszIdempotent _ _) u
   · rw [dist_zero_right, norm_inv]
     exact (one_le_inv₀ (norm_pos_iff.mpr hw0)).mpr hw
   · simpa only [ContinuousLinearMap.coe_coe, fiberMap_unitDiscRieszProjection] using hT'
