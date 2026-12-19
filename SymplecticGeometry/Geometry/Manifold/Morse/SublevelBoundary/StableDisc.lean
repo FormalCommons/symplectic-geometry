@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
 public import TauCeti.Analysis.InnerProductSpace.PiL2
+public import TauCeti.AlgebraicTopology.Singular.Excision
+public import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -44,6 +46,33 @@ For `m = 0` the map `ν_q` goes to a point and `V_q = S_q`
 `m = dim M` the disc is the point `q`
 (`TauCeti.MorseOrientation.BandCellChoice.stableDisc_eq_singleton_of_eq_finrank`).
 
+## The normal-slice map
+
+With these pieces, a class of the band is read in the normal slice of `S_q`. Since `V_q` is open in
+`M_{c+ε}` and contains the closed set `S_q`, excision gives
+`Hₙ(V_q, V_q ∖ S_q) ≅ Hₙ(M_{c+ε}, M_{c+ε} ∖ S_q)`
+(`TauCeti.MorseOrientation.BandCellChoice.stableDiscExcisionIso`), and `ν_q` maps
+`(V_q, V_q ∖ S_q)` to `(ℝᵐ, ℝᵐ ∖ {0})`
+(`TauCeti.MorseOrientation.BandCellChoice.negativeCoordPairMap`). The normal-slice map of the
+narrow band, `ρ'_q : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`
+(`TauCeti.MorseOrientation.BandCellChoice.symmetricBandNormalSliceMap`), is the inclusion
+`(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`, the inverse of the excision, and `ν_q`. The
+normal-slice map `ρ_q : Hₘ(M_b, M_a) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})`
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap`) precomposes it with Tau Ceti's
+identification `TauCeti.singularHomologySublevelPairIsoSymmetricBand` of `Hₘ(M_b, M_a)` with
+`Hₘ(M_{c+ε}, M_{c-ε})`, for a smooth `f` whose band `f⁻¹[a, b]` is compact with its critical
+points on the level `c`.
+
+The coefficients are any object of an abelian category with coproducts indexed by the universe
+`u` of `M`, such as the `ModuleCat.of ℤ (ULift.{u} ℤ)` of
+`SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/CellBasis.lean`. Singular homology
+compares spaces of one universe, so `ℝᵐ` is taken as `EuclideanSpace ℝ (ULift.{u} (Fin m))`, a
+real inner product space in the universe `u`, as in Tau Ceti's
+`TauCeti.diskBoundaryPairToComplZero`: Tau Ceti's local homology of a normed space applies to it
+as it stands, and it is linearly isometric to `EuclideanSpace ℝ (Fin m)` by
+`LinearIsometryEquiv.piLpCongrLeft`, in the same universe when `u = 0`. For `m = 0` the subspace
+`ℝ⁰ ∖ {0}` is empty, and the target is `H₀` of a point.
+
 Milnor (§7) counts the boundary of the cellular chain complex of a Morse function by intersecting
 the left-hand (descending) sphere of one critical point with the right-hand (ascending) disc of
 another. `S_q` is the part of the right-hand disc of `q` that lies in the chart and below the level
@@ -52,6 +81,7 @@ another. `S_q` is the part of the right-hand disc of `q` that lies in the chart 
 ## References
 
 * J. Milnor, *Lectures on the h-cobordism theorem*, Princeton University Press, 1965, §7.
+* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §2.1 (excision).
 -/
 
 public section
@@ -61,9 +91,11 @@ noncomputable section
 open Set Metric Module
 open scoped Manifold
 
+universe u v w
+
 namespace TauCeti
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {M : Type u} [TopologicalSpace M]
   [ChartedSpace E M] [FiniteDimensional ℝ E] {f : M → ℝ} {X : (x : M) → TangentSpace 𝓘(ℝ, E) x}
   {𝔬 : MorseOrientation f X} {a b c : ℝ}
 
@@ -261,6 +293,146 @@ theorem stableDisc_eq_singleton_of_eq_finrank (hm : m = finrank ℝ E) :
   rw [chart_source] at hs
   rw [coe_chart] at hy0
   exact ((𝔬.chart q.val).normalizedChart_eq_zero_iff hs.1).1 hy0
+
+/-! ### The normal-slice map on the homology of the band -/
+
+section NormalSlice
+
+open CategoryTheory Limits TopPair
+open scoped ContDiff
+
+variable {A : Type v} [Category.{w} A] [HasCoproducts.{u} A] [Abelian A] (R : A)
+
+/-- The pair `(M_{c+ε}, M_{c+ε} ∖ S_q)` of the sublevel `M_{c+ε}` and the complement of the stable
+disc in it. -/
+abbrev complStableDiscPair : TopPair.{u} :=
+  ofSubset (X := TopCat.of {y | f y ≤ c + D.ε}) ((↑) ⁻¹' D.stableDisc q)ᶜ
+
+/-- The pair `(V_q, V_q ∖ S_q)` of the neighbourhood of the stable disc in `M_{c+ε}` and the
+complement of the stable disc in it. -/
+abbrev stableDiscNeighborhoodPair : TopPair.{u} :=
+  interPair (X := TopCat.of {y | f y ≤ c + D.ε}) ((↑) ⁻¹' D.stableDiscNeighborhood q)
+    ((↑) ⁻¹' D.stableDisc q)ᶜ
+
+/-- The inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`: the stable disc misses
+`M_{c-ε}`. -/
+def sublevelPairToComplStableDisc :
+    sublevelPair f D.sub_ε_le_add_ε ⟶
+      D.complStableDiscPair q :=
+  (ofSubsetPreimageValIso _).inv ≫ ofSubsetMap (𝟙 _) fun _ hy hS ↦
+    disjoint_left.1 (D.disjoint_stableDisc_sublevel_sub_ε q) hS hy
+
+@[simp]
+theorem sublevelPairToComplStableDisc_fst_apply (y : (sublevelPair f D.sub_ε_le_add_ε).fst) :
+    Hom.fst (D.sublevelPairToComplStableDisc q) y = y := by
+  rw [sublevelPairToComplStableDisc, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetPreimageValIso_inv_fst_apply]
+  exact (ofSubsetMap_fst_apply _ _ y).trans (ConcreteCategory.id_apply _)
+
+/-- The map `ν_q : (V_q, V_q ∖ S_q) ⟶ (ℝᵐ, ℝᵐ ∖ {0})` of the first `m` coordinates of the chart at
+`q`. It maps `V_q ∖ S_q` into `ℝᵐ ∖ {0}`, since `V_q` meets the zero set of `ν_q` only in `S_q`.
+The target is `EuclideanSpace ℝ (ULift (Fin m))`, the Euclidean space of the universe of `M`, as
+in Tau Ceti's `TauCeti.diskBoundaryPairToComplZero`; its coordinates are those of `ν_q`. -/
+def negativeCoordPairMap :
+    D.stableDiscNeighborhoodPair q ⟶
+      ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m))))) :=
+  ofSubsetMap
+    (TopCat.ofHom ⟨fun z ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (Equiv.ulift.{u}.symm : Fin m ≃ ULift.{u} (Fin m)) (D.negativeCoord q z.val.val),
+      (LinearIsometryEquiv.continuous _).comp ((D.continuousOn_negativeCoord q).comp_continuous
+        (f := fun z : ((↑) ⁻¹' D.stableDiscNeighborhood q : Set {y | f y ≤ c + D.ε}) ↦
+          (z.val.val : M)) (by fun_prop) fun z ↦ z.property.1)⟩)
+    fun z hz h0 ↦ hz <| by
+      rw [← D.stableDiscNeighborhood_inter_preimage_zero q]
+      refine ⟨z.property, ?_⟩
+      simpa only [TopCat.hom_ofHom, ContinuousMap.coe_mk, mem_singleton_iff, mem_preimage,
+        LinearIsometryEquiv.map_eq_zero_iff] using h0
+
+theorem negativeCoordPairMap_fst_apply_ofLp
+    (z : (D.stableDiscNeighborhoodPair q).fst) (j : ULift.{u} (Fin m)) :
+    (Hom.fst (D.negativeCoordPairMap q) z : EuclideanSpace ℝ (ULift.{u} (Fin m))).ofLp j =
+      D.negativeCoord q z.val.val j.down := by
+  rw [negativeCoordPairMap]
+  refine (congrArg (fun v : EuclideanSpace ℝ (ULift.{u} (Fin m)) ↦ v.ofLp j)
+    (ofSubsetMap_fst_apply _ _ z)).trans ?_
+  simp
+
+variable [T2Space M]
+
+/-- **Excision onto the neighbourhood of the stable disc**: the inclusion
+`(V_q, V_q ∖ S_q) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)` induces an isomorphism on relative singular
+homology, since `V_q` is open in `M_{c+ε}` and contains the closed set `S_q`. -/
+def stableDiscExcisionIso (n : ℕ) :
+    (D.stableDiscNeighborhoodPair q).singularHomology R n ≅
+      (D.complStableDiscPair q).singularHomology R n :=
+  haveI := isIso_singularHomologyMap_excisionMap_of_isClosed_subset R
+    (X := TopCat.of {y | f y ≤ c + D.ε}) (D.isOpen_stableDiscNeighborhood q)
+    ((D.isClosed_stableDisc q).preimage continuous_subtypeVal)
+    (preimage_mono (D.stableDisc_subset_stableDiscNeighborhood q)) n
+  asIso (TopPair.singularHomologyMap (excisionMap _ _) R n)
+
+theorem stableDiscExcisionIso_hom (n : ℕ) :
+    (D.stableDiscExcisionIso q R n).hom = TopPair.singularHomologyMap (excisionMap _ _) R n :=
+  (rfl)
+
+/-- The **normal-slice map of the narrow band**
+`ρ'_q : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})` of a critical point `q` of index `m` on the
+level `c`: the inclusion `(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`, the inverse of the
+excision onto `(V_q, V_q ∖ S_q)`, and `ν_q`. For `m = 0` the target is `H₀` of the pair
+`(ℝ⁰, ∅)`. -/
+def symmetricBandNormalSliceMap :
+    (sublevelPair f D.sub_ε_le_add_ε).singularHomology R m ⟶
+      (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m)))))).singularHomology
+        R m :=
+  TopPair.singularHomologyMap (D.sublevelPairToComplStableDisc q) R m ≫
+    (D.stableDiscExcisionIso q R m).inv ≫
+      TopPair.singularHomologyMap (D.negativeCoordPairMap q) R m
+
+theorem symmetricBandNormalSliceMap_def :
+    D.symmetricBandNormalSliceMap q R =
+      TopPair.singularHomologyMap (D.sublevelPairToComplStableDisc q) R m ≫
+        (D.stableDiscExcisionIso q R m).inv ≫
+          TopPair.singularHomologyMap (D.negativeCoordPairMap q) R m :=
+  (rfl)
+
+/-- `ρ'_q` through a lift to the neighbourhood: if `g : Hₘ(M_{c+ε}, M_{c-ε}) ⟶ Hₘ(V_q, V_q ∖ S_q)`
+followed by the excision is the map of the inclusion
+`(M_{c+ε}, M_{c-ε}) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)`, then `ρ'_q` is `g` followed by the map of
+`ν_q`. -/
+theorem symmetricBandNormalSliceMap_eq_comp
+    (g : (sublevelPair f D.sub_ε_le_add_ε).singularHomology R m ⟶
+      (D.stableDiscNeighborhoodPair q).singularHomology R m)
+    (hg : g ≫ TopPair.singularHomologyMap (excisionMap _ _) R m =
+      TopPair.singularHomologyMap (D.sublevelPairToComplStableDisc q) R m) :
+    D.symmetricBandNormalSliceMap q R =
+      g ≫ TopPair.singularHomologyMap (D.negativeCoordPairMap q) R m := by
+  rw [symmetricBandNormalSliceMap_def, ← hg, ← stableDiscExcisionIso_hom, Category.assoc,
+    Iso.hom_inv_id_assoc]
+
+variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
+  (hcompact : IsCompact (f ⁻¹' Icc a b))
+  (hcrit : ∀ x ∈ criticalPoints 𝓘(ℝ, E) f, f x ∈ Icc a b → f x = c) (hac : a < c) (hcb : c < b)
+
+/-- The **normal-slice map** `ρ_q : Hₘ(M_b, M_a) ⟶ Hₘ(ℝᵐ, ℝᵐ ∖ {0})` of a critical point `q` of
+index `m` on the level `c`: the identification `Hₘ(M_b, M_a) ≅ Hₘ(M_{c+ε}, M_{c-ε})` of Tau Ceti's
+`TauCeti.singularHomologySublevelPairIsoSymmetricBand`, followed by the normal-slice map `ρ'_q`
+of the narrow band (`TauCeti.MorseOrientation.BandCellChoice.symmetricBandNormalSliceMap`). -/
+def normalSliceMap :
+    (sublevelPair f (hac.trans hcb).le).singularHomology R m ⟶
+      (ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin m)))))).singularHomology
+        R m :=
+  (singularHomologySublevelPairIsoSymmetricBand hfs hac hcb hcompact hcrit D.ε_pos D.ε_le R m).hom ≫
+    D.symmetricBandNormalSliceMap q R
+
+/-- **The factorisation of the normal-slice map** through the narrow band: `ρ_q` is the
+identification `Hₘ(M_b, M_a) ≅ Hₘ(M_{c+ε}, M_{c-ε})` followed by `ρ'_q`. -/
+theorem normalSliceMap_def :
+    D.normalSliceMap q R hfs hcompact hcrit hac hcb =
+      (singularHomologySublevelPairIsoSymmetricBand hfs hac hcb hcompact hcrit D.ε_pos D.ε_le R
+        m).hom ≫ D.symmetricBandNormalSliceMap q R :=
+  (rfl)
+
+end NormalSlice
 
 end MorseOrientation.BandCellChoice
 
