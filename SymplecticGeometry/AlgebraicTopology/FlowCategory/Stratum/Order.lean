@@ -493,7 +493,8 @@ are those of the stratum it starts from, carried into `t` injectively. -/
 @[simp]
 theorem face_le_face_iff : s.face h ≤ s'.face h ↔ s ≤ s' := by
   simp only [le_iff, vertices_face, cuts_face, Set.image_subset_image_iff h.emb.injective,
-    Set.image_subset_image_iff h.map_emb_injective]
+    Set.image_subset_image_iff
+      (Generators.sigma_map_cast_injective h.emb.injective h.vertex_eq)]
 
 /-- If `s ≤ s'`, the strata that they give along a face map are in the same order. -/
 theorem face_le_face (hs : s ≤ s') : s.face h ≤ s'.face h := (face_le_face_iff h).2 hs

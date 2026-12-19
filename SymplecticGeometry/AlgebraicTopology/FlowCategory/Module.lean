@@ -134,6 +134,14 @@ lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.ca
 lemma cast_injective {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') : Function.Injective (P.cast h) := by
   subst h; exact Function.injective_id
 
+/-- Carrying vertices with generators over them along an injective map `f`, transporting each
+generator, is injective. -/
+lemma sigma_map_cast_injective {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
+    {v : β → Z.obj (op ⦋0⦌ₛ)} {f : α → β} (hf : Function.Injective f) (h : ∀ x, u x = v (f x)) :
+    Function.Injective
+      (Sigma.map f (fun a ↦ P.cast (h a)) : (Σ a, P.P (u a)) → Σ b, P.P (v b)) :=
+  hf.sigma_map fun a ↦ cast_injective (h a)
+
 /-- Generators over equal vertices that are heterogeneously equal have the same action. -/
 lemma a_eq_of_heq {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') {x : P.P z} {y : P.P z'}
     (hxy : x ≍ y) : P.a x = P.a y := by
@@ -506,14 +514,6 @@ lemma IsFace.emb_trans_emb {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.I
   refine RelEmbedding.ext fun i ↦ Fin.ext ?_
   simp only [RelEmbedding.coe_trans, Function.comp_apply, IsFace.val_emb]
   split_ifs <;> omega
-
-/-- Carrying the pairs of a vertex and a generator of `t'.σ` into `t.σ` along a face map is
-injective. -/
-lemma IsFace.map_emb_injective (h : t.IsFace k t') :
-    Function.Injective (Sigma.map h.emb (fun v ↦ P.cast (h.vertex_eq v)) :
-      (Σ v, P.P (vertex t'.σ v)) → Σ v, P.P (vertex t.σ v)) :=
-  h.emb.injective.sigma_map (β₂ := fun v ↦ P.P (vertex t.σ v))
-    fun v ↦ Generators.cast_injective (h.vertex_eq v)
 
 /-- The vertices of the first source `t₁` of a product map into `t`, as the first vertices of
 `t.σ`. -/
