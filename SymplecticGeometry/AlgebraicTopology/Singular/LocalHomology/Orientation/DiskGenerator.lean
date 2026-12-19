@@ -35,13 +35,13 @@ The proof puts together three comparisons, each with sign `+1`:
   (`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`, from Tau
   Ceti's
   `singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`);
-  in dimension `0`, it is the class of the point `0`
+  in dimension `0`, it is the class `TauCeti.localHomologyPointClass` of the point `0`
   (`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero`);
 * `TauCeti.HomologicalOrientation.coe_euclideanSpace_succ_apply_zero` and
   `TauCeti.HomologicalOrientation.coe_euclideanSpace_zero_apply_zero` identify the local
   orientation at `0` with the standard generator, relabelled, and with the class of the point `0`;
 * `TauCeti.uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv`
-  and `LinearIsometry.uliftComplZeroHomologyMap_up_singularHomology₀Section_apply` carry the
+  and `LinearIsometry.uliftComplZeroHomologyMap_up_localHomologyPointClass_apply` carry the
   standard generator and the class of the point `0` across universes; in dimension `n + 1`,
   `LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap`
   absorbs the relabelling of the coordinates into the isometry.
@@ -78,16 +78,15 @@ open HomologicalOrientation
 
 
 /-- **The disk generator of `H₀(ℝ⁰, ℝ⁰ ∖ {0})`.** The image of the fundamental class of the disk
-pair `(D⁰, S⁻¹)` in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ULift.{u} ℤ)` is the class of the point `0`. -/
+pair `(D⁰, S⁻¹)` in `H₀(ℝ⁰, ℝ⁰ ∖ {0}; ULift.{u} ℤ)` is the class `localHomologyPointClass` of
+the point `0`. -/
 theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero :
     TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} 0)
         (ModuleCat.of ℤ (ULift.{u} ℤ)) 0 (diskFundamentalClass.{u} 0) =
-      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
-          (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
-        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))
-          ).singularHomologyπ (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
-  rw [diskFundamentalClass_def, singularHomologyDiskBoundaryPairIso_zero_inv,
-    ← ConcreteCategory.comp_apply]
+      localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
+  rw [localHomologyPointClass_def, diskFundamentalClass_def,
+    singularHomologyDiskBoundaryPairIso_zero_inv, ← ConcreteCategory.comp_apply]
   -- The homology of `TopPair.ofSubset` and of the target of `diskBoundaryPairToComplZero` agree
   -- only up to unfolding, so the point-class lemma is applied with `exact` rather than rewritten
   -- with.
@@ -112,12 +111,10 @@ private theorem uliftComplZeroHomologyMap_euclideanSpace_zero :
         (Equiv.ulift.symm : Fin 0 ≃ ULift.{u} (Fin 0))).toLinearIsometry.uliftComplZeroHomologyMap 0
         (ULift.up.{u} (euclideanSpace 0 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0)) =
-      (singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ))
-          (0 : TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) ≫
-        (TopPair.ofSubset ({0}ᶜ : Set (TopCat.of (EuclideanSpace ℝ (ULift.{u} (Fin 0)))))
-          ).singularHomologyπ (ModuleCat.of ℤ (ULift.{u} ℤ)) 0) (ULift.up 1) := by
+      localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
   rw [coe_euclideanSpace_zero_apply_zero]
-  exact LinearIsometry.uliftComplZeroHomologyMap_up_singularHomology₀Section_apply _
+  exact LinearIsometry.uliftComplZeroHomologyMap_up_localHomologyPointClass_apply _
 
 /-- In dimension `n + 1`, the local orientation at `0` of `euclideanSpace (n + 1)`, carried to
 universe `u` by `LinearIsometry.uliftComplZeroHomologyMap`, is the generator of Tau Ceti's

@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
+import TauCeti.Geometry.Manifold.Boundary.Invariance
 
 /-!
 # The interior of a manifold with boundary
@@ -54,6 +55,11 @@ chart of the maximal atlas.
   Ceti's instance `ModelWithCorners.connectedSpace_interior` gives it for a finite-dimensional
   model, with no smoothness, and `ModelWithCorners.connectedSpace_interiorOpens` is that instance
   for the interior as an open subset.
+* `IsHomeomorph.mem_modelWithCorners_interior_iff`: a homeomorphism between spaces charted with
+  corners on finite-dimensional spaces of the same dimension, with any two models, sends exactly
+  the interior points to interior points. This is Tau Ceti's
+  `OpenPartialHomeomorph.isInteriorPoint_iff` for a homeomorphism.
+  `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets.
 
 ## References
 
@@ -262,5 +268,29 @@ theorem exists_isOpen_isPreconnected_inter_interior [NormedSpace ℝ E] [IsManif
     (fun _ hy ↦ I.mem_interior_iff_extChartAt_mem_interior_range hn hy) hN
 
 end ModelWithCorners
+
+namespace IsHomeomorph
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' M N : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H]
+  [TopologicalSpace H'] [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M]
+  [ChartedSpace H' N] (I : ModelWithCorners 𝕜 E H) (I' : ModelWithCorners 𝕜 E' H')
+
+/-- **Topological invariance of the interior.** A homeomorphism `f : M → N` between spaces charted
+with corners on finite-dimensional spaces of the same dimension, with models `I` and `I'`, sends a
+point to the interior of `N` exactly when the point is in the interior of `M`. -/
+theorem mem_modelWithCorners_interior_iff [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+    {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : M) :
+    f x ∈ I'.interior N ↔ x ∈ I.interior M :=
+  ((hf.homeomorph f).toOpenPartialHomeomorph.isInteriorPoint_iff I I' hEE' (mem_univ x)).symm
+
+/-- A homeomorphism `f : M → N` between spaces charted with corners on finite-dimensional spaces of
+the same dimension pulls the interior of `N` back to the interior of `M`. -/
+theorem preimage_modelWithCorners_interior [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+    {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    f ⁻¹' I'.interior N = I.interior M :=
+  Set.ext (hf.mem_modelWithCorners_interior_iff I I' hEE')
+
+end IsHomeomorph
 
 end
