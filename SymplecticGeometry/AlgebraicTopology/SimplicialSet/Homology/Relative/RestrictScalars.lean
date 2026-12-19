@@ -39,6 +39,9 @@ sets.
   relative cycle, `SSetPair.relClass_restrictScalarsHomologyMap` on the relative class
   `SSetPair.relClass` of a simplex whose faces lie in the subcomplex, and
   `SSetPair.restrictScalarsHomologyMap_naturality` says that it commutes with maps of pairs.
+  It is the map induced by `g` on relative homology, followed by the inverse of the comparison
+  `SSetPair.homologyMapCoefficientsIso` for the restriction of scalars
+  (`SSetPair.restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv`).
 * `SSetPair.restrictScalarsChainIso f e P : C(P; M) ≅ f^* C(P; N)`: for an isomorphism
   `e : M ≅ f^* N`, the isomorphism whose forward map is `SSetPair.restrictScalarsChainMap f e.hom P`
   (`SSetPair.restrictScalarsChainIso_hom`). Hence the change of coefficients along an
@@ -152,6 +155,17 @@ theorem restrictScalarsHomologyMap_def (P : SSetPair.{u}) (n : ℕ) :
         ((ModuleCat.restrictScalars f).mapHomologicalComplexCompHomologyFunctorIso _ n).hom.app
           (P.chainComplex N) :=
   (rfl)
+
+/-- The change of coefficients on relative homology along `g : M ⟶ f^* N` is the map induced on
+homology by `g` on relative chains, `Hₙ(P; M) ⟶ Hₙ(P; f^* N)`, followed by the inverse of the
+identification `SSetPair.homologyMapCoefficientsIso` of `f^* Hₙ(P; N)` with `Hₙ(P; f^* N)`. -/
+theorem restrictScalarsHomologyMap_eq_homologyMap_comp_homologyMapCoefficientsIso_inv
+    (P : SSetPair.{u}) (n : ℕ) :
+    restrictScalarsHomologyMap f g P n =
+      HomologicalComplex.homologyMap (((chainComplexFunctor _).map g).app P) n ≫
+        (P.homologyMapCoefficientsIso (ModuleCat.restrictScalars f) N n).inv := by
+  rw [restrictScalarsHomologyMap_def, restrictScalarsChainMap_def, homologyMapCoefficientsIso_inv,
+    HomologicalComplex.homologyMap_comp, Category.assoc]
 
 open HomologicalComplex in
 /-- The change of coefficients on relative homology sends the class of a relative cycle `z` to
