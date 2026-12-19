@@ -20,6 +20,9 @@ commutative squares: `HomologicalComplex₂.totalMappingConeIso_hom_naturality`
 says that it intertwines the map of mapping cones `CochainComplex.mappingCone.map` induced on the
 total maps with the total of the map induced on the horizontal mapping cones, and
 `HomologicalComplex₂.totalMappingConeIso_inv_naturality` says the same for the inverse.
+The file also describes the inverse of the comparison on the summands of the total complex
+(`HomologicalComplex₂.inl_v_f_ιTotal_totalMappingConeIso_inv_f`,
+`HomologicalComplex₂.inr_f_f_ιTotal_totalMappingConeIso_inv_f`).
 
 The proof tests both sides on the two summands of the mapping cone of the total map
 (`CochainComplex.mappingCone.ext_from`, `HomologicalComplex₂.total.hom_ext`), where Tau Ceti's
@@ -83,6 +86,49 @@ lemma totalMappingConeIso_inv_naturality :
       total.map (mappingCone.map ψ ψ' α β comm) _ ≫ (totalMappingConeIso ψ').inv := by
   rw [Iso.inv_comp_eq, ← totalMappingConeIso_hom_naturality_assoc, Iso.hom_inv_id,
     Category.comp_id]
+
+end HomologicalComplex₂
+
+namespace HomologicalComplex₂
+
+variable {C : Type*} [Category* C] [Preadditive C]
+  {K L : HomologicalComplex₂ C (ComplexShape.up ℤ) (ComplexShape.up ℤ)} (ψ : K ⟶ L)
+  [HomologicalComplex.HasHomotopyCofiber ψ] [K.HasTotal (ComplexShape.up ℤ)]
+  [L.HasTotal (ComplexShape.up ℤ)]
+  [HasTotal (mappingCone ψ) (ComplexShape.up ℤ)]
+  [HomologicalComplex.HasHomotopyCofiber (total.map ψ (ComplexShape.up ℤ))]
+
+/-- The inverse of `totalMappingConeIso` sends the total of the horizontal inclusion `inr ψ` to
+the inclusion `inr` of the total of `L` into the mapping cone of the total map. -/
+@[reassoc (attr := simp)]
+lemma total_map_inr_totalMappingConeIso_inv :
+    total.map (mappingCone.inr ψ) (ComplexShape.up ℤ) ≫ (totalMappingConeIso ψ).inv =
+      mappingCone.inr (total.map ψ (ComplexShape.up ℤ)) := by
+  rw [Iso.comp_inv_eq, totalMappingConeIso_inr]
+
+/-- On the summand `(L.X p).X q` of the total of the horizontal mapping cone, the inverse of
+`totalMappingConeIso` is the inclusion of that summand of `L.total` followed by `inr`. -/
+@[reassoc]
+lemma inr_f_f_ιTotal_totalMappingConeIso_inv_f (p q n : ℤ) (h : p + q = n) :
+    ((mappingCone.inr ψ).f p).f q ≫ ιTotal (mappingCone ψ) (ComplexShape.up ℤ) p q n h ≫
+        (totalMappingConeIso ψ).inv.f n =
+      L.ιTotal (ComplexShape.up ℤ) p q n h ≫
+        (mappingCone.inr (total.map ψ (ComplexShape.up ℤ))).f n := by
+  rw [← ιTotal_map_assoc, ← HomologicalComplex.comp_f, total_map_inr_totalMappingConeIso_inv]
+
+/-- On the summand `(K.X p).X q` of the total of the horizontal mapping cone, through the
+horizontal inclusion `inl ψ`, the inverse of `totalMappingConeIso` is the inclusion of that
+summand of `K.total` followed by `inl`, without sign. -/
+@[reassoc]
+lemma inl_v_f_ιTotal_totalMappingConeIso_inv_f (p p' q n : ℤ) (hp : p' + 1 = p)
+    (h : p + q = n + 1) :
+    ((mappingCone.inl ψ).v p p' (by omega)).f q ≫
+        ιTotal (mappingCone ψ) (ComplexShape.up ℤ) p' q n (by dsimp; omega) ≫
+          (totalMappingConeIso ψ).inv.f n =
+      K.ιTotal (ComplexShape.up ℤ) p q (n + 1) h ≫
+        (mappingCone.inl (total.map ψ (ComplexShape.up ℤ))).v (n + 1) n (by omega) := by
+  rw [← totalMappingConeIso_ι_inl_assoc ψ p p' q n hp h, ← HomologicalComplex.comp_f,
+    Iso.hom_inv_id, HomologicalComplex.id_f, Category.comp_id]
 
 end HomologicalComplex₂
 

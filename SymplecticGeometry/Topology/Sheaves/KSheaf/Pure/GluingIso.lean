@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Topology.Sets.Opens
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Hocolim
+public import SymplecticGeometry.Topology.Sheaves.IntervalDiagram
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
+import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Order.SupClosed
 
 /-!
@@ -34,9 +36,18 @@ and shows that the homotopy colimit of the glued values is pure.
   element if there are any.
 * `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup`: the same for a join-semilattice
   `S` and `U s ∩ U t ⊆ U (s ⊔ t)`, where the greatest element is the join; the `U s` need not
-  cover `X`. This is the purity in Pardon's Lemma A.8.2.
+  cover `X`. This is the form of the purity in Pardon's Lemma A.8.2 from which the next theorem
+  is derived.
+* `TopCat.KPresheaf.isPure_comp_hocolimFunctor`: the purity in Pardon's Lemma A.8.2 as he states
+  it, for cochain complexes of `R`-modules: the values are pure, `U` is a convex sup-closed cover,
+  and an isomorphism `e` of interval diagrams identifies the K-presheaves of the extensions by
+  zero `TopCat.Sheaf.extendByZeroIntervalDiagram` of a sheaf `G` with the `H⁰` of the values. The
+  stalks of `e` on the points `{x}` (`TopCat.Presheaf.stalkIsoToKPresheafObj`) give the
+  hypotheses of the previous theorem.
 
-The two theorems on purity are the `ℤ`-graded counterparts of Tau Ceti's
+The theorems `TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_isGreatest` and
+`TopCat.KPresheaf.isPure_comp_hocolimFunctor_of_inter_subset_sup` are the `ℤ`-graded counterparts
+of Tau Ceti's
 `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_isGreatest` and
 `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`
 (`TauCeti/Topology/Sheaves/KSheaf/Pure/Gluing.lean`), for chain complexes indexed by `ℕ`, and
@@ -164,6 +175,62 @@ theorem isPure_comp_hocolimFunctor_of_inter_subset_sup
     SupClosed.exists_isGreatest (fun s hs u hu ↦ hsup s u ⟨hs, hu⟩) (Set.toFinite _)) hA₀ hA
 
 end SemilatticeSup
+
+end TopCat.KPresheaf
+
+namespace TopCat.KPresheaf
+
+open SymplecticGeometry
+
+variable {X : TopCat.{w}} [T2Space X] [WeaklyLocallyCompactSpace X] {S : Type w} [Finite S]
+  [SemilatticeSup S] {R : Type w} [Ring R]
+  (F : KPresheaf (IntervalDiagram S (CochainComplex (ModuleCat.{w} R) ℤ)) X)
+
+/-- **Glued pure homotopy K-sheaves are pure** (the purity in Pardon's Lemma A.8.2). Let `S` be a
+finite join-semilattice, such as the subsets of a finite set, `U : S → Opens X` a convex sup-closed
+cover, and `G` a sheaf of `R`-modules on `X`. Let `F` be a K-presheaf of interval diagrams on `S`
+of cochain complexes of `R`-modules whose values `K ↦ F(K)[I]` are pure homotopy K-sheaves, and
+let `e` identify, compatibly with the maps of the diagrams, the K-presheaf of the extension by
+zero of `G` along `U s ⊓ U t` with the K-presheaf `K ↦ H⁰(F(K)[s, t])`, for every interval
+`[s, t]`. Then the homotopy colimits `K ↦ hocolim F(K)` form a pure homotopy K-sheaf.
+
+Pardon states the lemma for sheaves; here `G` enters through its K-presheaf. The identification
+of `G` with the `H⁰` of the homotopy colimit, the other half of the lemma, is not part of this
+statement.
+
+Milestone: *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`), the purity in the third
+statement. -/
+theorem isPure_comp_hocolimFunctor
+    (hF : ∀ I : NonemptyInterval S, IsPure (F ⋙ (evaluation _ _).obj (op I)))
+    (G : X.Sheaf (ModuleCat.{w} R)) {U : S → Opens X} (hU : IsConvexSupCover U)
+    (e : TopCat.Sheaf.extendByZeroIntervalDiagram G hU.inf_le_of_le_of_le ⋙
+        sheafToPresheaf _ _ ⋙ Presheaf.toKPresheafFunctor ≅
+      (F ⋙ (Functor.whiskeringRight _ _ _).obj
+        (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) 0)).flip) :
+    IsPure (F ⋙ hocolimFunctor S (ModuleCat.{w} R)) := by
+  refine isPure_comp_hocolimFunctor_of_inter_subset_sup F hF (fun s ↦ U s)
+    (fun _ _ _ hst htu ↦ hU.inf_le_of_le_of_le hst htu) (fun s t ↦ hU.inf_le_sup s t)
+    (fun x I hx i ↦ ?_) (fun x I J h _ hx ↦ ?_)
+  · -- Off `U s ⊓ U t`, the `H⁰` of `F({x})[s, t]` is, through the value of `e` on `{x}`, the
+    -- stalk at `x` of the extension by zero, which is zero; the other degrees vanish by purity.
+    obtain rfl | hi := eq_or_ne i 0
+    · exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
+        ((TopCat.Sheaf.isZero_stalk_extendByZeroIntervalDiagram_obj G _ (op I) hx).of_iso
+          (Presheaf.stalkIsoToKPresheafObj _ x ≪≫ (e.app (op I)).app (op {x})).symm)
+    · exact (hF I).exactAt_singleton x hi
+  · -- Both ends are concentrated in degree `0`, where the arrow is, through `e`, the arrow on
+    -- stalks of the extensions by zero, an isomorphism at the points of `U J.fst ⊓ U J.snd`.
+    refine (quasiIso_iff _).2 fun i ↦ ?_
+    obtain rfl | hi := eq_or_ne i 0
+    swap
+    · exact (quasiIsoAt_iff_exactAt _ _
+        ((hF J).exactAt_singleton x hi)).2 ((hF I).exactAt_singleton x hi)
+    rw [quasiIsoAt_iff_isIso_homologyMap]
+    exact (NatIso.isIso_map_iff (Functor.isoWhiskerRight e ((evaluation _ _).obj (op {x})))
+        (homOfLE h).op).1
+      ((Presheaf.isIso_toKPresheafFunctorMapApp_singleton_iff _ x).2
+        (TopCat.Sheaf.isIso_stalkFunctor_map_extendByZeroIntervalDiagram_map G _ (homOfLE h).op
+          hx))
 
 end TopCat.KPresheaf
 
