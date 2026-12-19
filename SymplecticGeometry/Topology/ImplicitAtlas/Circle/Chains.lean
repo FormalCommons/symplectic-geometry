@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.CategoryTheory.Products.Basic
@@ -20,6 +21,7 @@ import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.EquivariantChains
 public import TauCeti.AlgebraicTopology.Singular.Relative
@@ -885,12 +887,34 @@ noncomputable def sectRCompChainsFunctorIso (M : C) :
     Prod.sectR M TopPair.{u} ⋙ chainsFunctor C ≅
       (TopPair.singularChainComplexFunctor C).obj M ⋙
         (ComplexShape.embeddingUpIntLE 1).extendFunctor C :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun g ↦ by
-    simp only [Functor.comp_map, Prod.sectR_map, Iso.refl_hom]
-    -- The identities are typed by `chainsFunctor`'s values, which `simp` does not see as the
-    -- extended singular chains of the right side, so `Category.comp_id` is applied by hand.
-    exact (Category.comp_id _).trans ((chainsFunctor_map_id_prod C M g).trans
-      (Category.id_comp _).symm)
+  Functor.isoWhiskerRight
+    ((Functor.currying.unitIso.app (TopPair.singularChainComplexFunctor C)).app M).symm
+    ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)
+
+/-- The components of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_hom_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C M).hom.app P = 𝟙 ((chainsFunctor C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- `simp` leaves `𝟙 X = 𝟙 Y`, where `X` and `Y` are the same complex written as a value of
+  -- `chainsFunctor` and as an extended complex, in categories whose instances agree only after
+  -- unfolding; `rw [chainsFunctor_obj]` cannot reach `X` inside `𝟙`, whose type depends on it.
+  rfl
+
+/-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorIso_inv_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorIso C M).inv.app P = 𝟙 ((chainsFunctor C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
+
+/-- The complexes of `chainsFunctor`, with chain degree $n$ in cochain degree $1 - n$, are zero in
+the cochain degrees `≥ 2`. -/
+instance isStrictlyLE_chainsFunctor_obj (X : C × TopPair.{u}) :
+    CochainComplex.IsStrictlyLE ((chainsFunctor C).obj X) 1 := by
+  rw [chainsFunctor_obj]
+  infer_instance
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient
@@ -948,11 +972,25 @@ noncomputable def sectRCompChainsFunctorZeroIso (M : C) :
     Prod.sectR M TopPair.{u} ⋙ chainsFunctorZero C ≅
       (TopPair.singularChainComplexFunctor C).obj M ⋙
         (ComplexShape.embeddingUpIntLE 0).extendFunctor C :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun g ↦ by
-    simp only [Functor.comp_map, Prod.sectR_map, Iso.refl_hom]
-    -- As in `sectRCompChainsFunctorIso`.
-    exact (Category.comp_id _).trans ((chainsFunctorZero_map_id_prod C M g).trans
-      (Category.id_comp _).symm)
+  Functor.isoWhiskerRight
+    ((Functor.currying.unitIso.app (TopPair.singularChainComplexFunctor C)).app M).symm
+    ((ComplexShape.embeddingUpIntLE 0).extendFunctor C)
+
+/-- The components of `sectRCompChainsFunctorZeroIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorZeroIso_hom_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorZeroIso C M).hom.app P = 𝟙 ((chainsFunctorZero C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorZeroIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
+
+/-- The components of the inverse of `sectRCompChainsFunctorZeroIso` are identities. -/
+@[simp]
+lemma sectRCompChainsFunctorZeroIso_inv_app (M : C) (P : TopPair.{u}) :
+    (sectRCompChainsFunctorZeroIso C M).inv.app P = 𝟙 ((chainsFunctorZero C).obj (M, P)) := by
+  simp [sectRCompChainsFunctorZeroIso]
+  -- As in `sectRCompChainsFunctorIso_hom_app`.
+  rfl
 
 variable [HasBinaryBiproducts C]
 
@@ -975,6 +1013,16 @@ lemma bifunctor_map {X Y : C × CirclePair.{u}} (f : X ⟶ Y) :
       (((𝟭 C).prod circleBorel.base ⋙ chainsFunctor C).map f)
       ((borelChainMap C).naturality f).symm :=
   (rfl)
+
+/-- The cone of the Borel projection is zero in the cochain degrees `n ≥ 2`, since both of its
+complexes are (`circleChains.isStrictlyLE_chainsFunctor_obj`). -/
+instance isStrictlyLE_bifunctor_obj (X : C × CirclePair.{u}) :
+    CochainComplex.IsStrictlyLE ((bifunctor C).obj X) 1 := by
+  rw [bifunctor_obj]
+  -- `K` and `L` are given so that instance search sees `isStrictlyLE_chainsFunctor_obj` through
+  -- the composite functors of `borelChainMap`.
+  exact CochainComplex.isStrictlyLE_mappingCone (K := (chainsFunctor C).obj _)
+    (L := (chainsFunctor C).obj _) _ 1 1 1
 
 end circleChains
 

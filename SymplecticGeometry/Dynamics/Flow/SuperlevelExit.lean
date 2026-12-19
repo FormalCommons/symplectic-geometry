@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.ExitTime
 import Mathlib.Topology.Semicontinuity.Basic
+import SymplecticGeometry.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import TauCeti.Dynamics.Flow.ExitTime.Level
 
@@ -85,10 +86,8 @@ theorem apply_flow_toReal_exitTime_preimage_Ici (hx : b ≤ f x)
   have hmem := apply_mem_of_le_exitTime (isClosed_Ici.preimage hf) (mem_preimage.2 (mem_Ici.2 hx))
     ENNReal.toReal_nonneg (ENNReal.ofReal_toReal h).le
   refine le_antisymm (not_lt.1 fun hlt ↦ ?_) (mem_Ici.1 (mem_preimage.1 hmem))
-  -- `f` is antitone along the orbit of `φ T x` too, which is the orbit of `x` shifted by `T`
-  have hantiT : Antitone fun t ↦ f (φ t (φ T x)) := fun s t hst ↦ by
-    simpa only [← φ.map_add] using hanti (add_le_add_left hst T)
-  exact (exitTime_preimage_Ici_pos hantiT hf hlt).ne' (exitTime_flow_exitTime_eq_zero h)
+  exact (exitTime_preimage_Ici_pos (antitone_apply_flow_of_antitone hanti T) hf hlt).ne'
+    (exitTime_flow_exitTime_eq_zero h)
 
 end Antitone
 
@@ -100,11 +99,7 @@ theorem exitTime_preimage_Ici_eq_ofReal_iff (hf : Continuous f)
     (hstrict : (∃ t, φ t x ≠ x) → StrictAnti fun t ↦ f (φ t x)) (hx : b < f x) {t : ℝ}
     (ht : 0 ≤ t) :
     φ.exitTime (f ⁻¹' Ici b) x = ENNReal.ofReal t ↔ f (φ t x) = b := by
-  have hanti : Antitone fun t ↦ f (φ t x) := by
-    by_cases hmove : ∃ t, φ t x ≠ x
-    · exact (hstrict hmove).antitone
-    · push Not at hmove
-      exact fun s t _ ↦ by simp only [hmove, le_refl]
+  have hanti := antitone_apply_of_strictAnti hstrict
   refine ⟨fun h ↦ ?_, fun h ↦ le_antisymm ?_ (ofReal_le_exitTime_preimage_Ici hanti h.ge)⟩
   · have := apply_flow_toReal_exitTime_preimage_Ici hanti hf hx.le (h ▸ ENNReal.ofReal_ne_top)
     rwa [h, ENNReal.toReal_ofReal ht] at this
@@ -123,7 +118,7 @@ as a map to `[0, ∞]`, at each point strictly above the level `b`. -/
 theorem continuousAt_exitTime_preimage_Ici (hf : Continuous f)
     (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) (hx : b < f x) :
     ContinuousAt (φ.exitTime (f ⁻¹' Ici b)) x := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   have hopen : IsOpen (f ⁻¹' Ioi b) := isOpen_Ioi.preimage hf
   have hPx : f ⁻¹' Ici b ∈ 𝓝 x :=
     mem_of_superset (hopen.mem_nhds hx) (preimage_mono Ioi_subset_Ici_self)

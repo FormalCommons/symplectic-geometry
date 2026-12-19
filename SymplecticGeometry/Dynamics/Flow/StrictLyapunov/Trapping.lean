@@ -126,7 +126,7 @@ If `f q ≤ f u` and `φ (-t) u ∈ K` for every `t > 0`, then `u = q`: otherwis
 theorem eq_of_forall_apply_neg_mem_of_le {q u : M} {K : Set M} (hK : IsClosed K)
     (hKq : ∀ y ∈ K, (∀ t, φ t y = y) → y = q) (hu : ∀ t, 0 < t → φ (-t) u ∈ K)
     (hfu : f q ≤ f u) : u = q := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   by_cases hfix : ∀ t, φ t u = u
   · exact hKq u (hfix (-1) ▸ hu 1 one_pos) hfix
   push Not at hfix
@@ -150,7 +150,7 @@ in `U` at every time `t ≥ 0` at which `f` is still at least `f q`. -/
 theorem exists_mem_nhds_forall_apply_mem_of_le {q : M} (hqfix : ∀ t, φ t q = q)
     (hq : ∀ᶠ y in 𝓝 q, (∀ t, φ t y = y) → y = q) {U : Set M} (hU : U ∈ 𝓝 q) :
     ∃ V ∈ 𝓝 q, ∀ y ∈ V, ∀ t, 0 ≤ t → f q ≤ f (φ t y) → φ t y ∈ U := by
-  have hanti := antitone_apply_of_strictAnti hstrict
+  have hanti := fun y ↦ antitone_apply_of_strictAnti (hstrict y)
   -- A closed neighbourhood `K ⊆ U` of `q` in which `q` is the only rest point.
   obtain ⟨K, ⟨hK, hKc⟩, hKU⟩ := (closed_nhds_basis q).mem_iff.1 (inter_mem hU hq)
   have hqK : q ∈ interior K := mem_interior_iff_mem_nhds.2 hK
