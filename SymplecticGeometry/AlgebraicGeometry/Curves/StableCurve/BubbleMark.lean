@@ -147,12 +147,13 @@ theorem bubbleMarkConfig_some_true : bubbleMarkConfig (some true) = ((1 : ℂ) :
 variable (C : TreeCurve L) (i : L)
 
 /-- **Bubbling off a mark.** The tree of spheres `C` with one more component, glued by a new node
-`none` at the point `∞` to the mark of `i` of `C`, which carries the mark `some i` at `0` and the
-new mark `none` at `1`; each other mark `some j` is the mark `j` of `C`. It is the clutching of `C`,
-with its mark `i` relabelled `none`, and the curve of the configuration `0, 1, ∞`, with its marks
-relabelled by `Option L`. Its components are those of `C`, as `bubbleMarkComponent`, and the new
-component `bubbleMarkNewComponent`. It is not reducible, so that `simp` stops at its marks and
-nodes, which the simp lemmas below then give. -/
+`bubbleMarkNewNode` at the point `∞` to the mark of `i` of `C`, which carries the mark `some i`
+at `0` and the new mark `none` at `1`; each other mark `some j` is the mark `j` of `C`. It is the
+clutching of `C`, with its mark `i` relabelled `none`, and the curve of the configuration
+`0, 1, ∞`, with its marks relabelled by `Option L`. Its components are those of `C`, as
+`bubbleMarkComponent`, and the new component `bubbleMarkNewComponent`; its nodes are those of
+`C`, as `bubbleMarkNode`, and the new node `bubbleMarkNewNode`. It is not reducible, so that
+`simp` stops at its marks and nodes, which the simp lemmas below then give. -/
 @[expose] def bubbleMark : TreeCurve (Option L) :=
   ((C.reindex (Equiv.optionSubtypeNe i).toEmbedding).clutch (ofConfig bubbleMarkConfig)).reindex
     (bubbleMarkEquiv i).toEmbedding
