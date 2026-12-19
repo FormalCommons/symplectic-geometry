@@ -45,9 +45,6 @@ the Riemann sphere, the ordered automorphism group is then trivial.
   components and branches is trivial.
 * `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_combinatorialAction_eq_one`: if
   moreover that action is trivial, the ordered automorphism group is trivial.
-* `TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`: a curve with one
-  component, biholomorphic to the Riemann sphere, no node and at least three special points has no
-  ordered automorphism but the identity.
 * `TauCeti.NodalGluing.AuxiliaryAut.combinatorialAction_eq_one_of_isTree`: on a marked tree with
   at least three special points on every component, ordered automorphisms fix every component and
   every branch.
@@ -141,22 +138,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] {H : Type*} [Top
   {I : ModelWithCorners ℂ E H} {n : ℕ∞ω} {ι Flag : Type*} {X : ι → Type*}
   [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)] {d : FlagPairData ι Flag X}
   {N R : Type*} {m : Marking d (N ⊕ R)}
-
-/-- **A smooth rational curve with three special points is rigid.** If a marked curve has at most
-one component, biholomorphic to the Riemann sphere, and no node, and every component carries at
-least three special points, then the identity is its only automorphism fixing every mark. -/
-theorem subsingleton_ordered_of_forall_two_lt_encard [Subsingleton ι] [IsEmpty Flag]
-    (hn : n ≠ 0) (e : ∀ i, X i ≃ₘ^n⟮I, 𝓘(ℂ)⟯ OnePoint ℂ)
-    (h : ∀ i, 2 < (m.specialPoints i).encard) :
-    Subsingleton (ordered I n m) := by
-  have (i : ι) : ConnectedSpace (X i) :=
-    (e i).symm.surjective.connectedSpace (e i).symm.continuous
-  have (i : ι) :
-      Subsingleton (Diffeomorph.fixingSubgroup (I := I) (n := n) (m.specialPoints i)) := by
-    rw [(e i).fixingSubgroup_eq_bot_of_two_lt_encard hn (h i)]
-    infer_instance
-  exact subsingleton_ordered_of_combinatorialAction_eq_one
-    (MonoidHom.ext fun _ ↦ Subsingleton.elim _ _)
 
 /-- **A tree of smooth rational curves with three special points on each component is rigid.** If
 a marked curve has finitely many components, each biholomorphic to the Riemann sphere, a tree as
