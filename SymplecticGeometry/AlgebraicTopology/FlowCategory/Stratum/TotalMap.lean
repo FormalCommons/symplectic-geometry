@@ -40,6 +40,8 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
 * `FlowModule.stratumMap_refl`, `FlowModule.stratumMap_trans` and
   `FlowModule.stratumMap_comp_totalMap`: the maps between strata compose, and are compatible
   with the total maps.
+* `FlowModule.stratumMap_merge`, `FlowModule.stratumMap_addVertex`: along a single step, the
+  map between strata is `FlowModule.mergeMap` or `FlowModule.addVertexMap`.
 * `FlowModule.totalObjFunctor W t : Stratum t ⥤ C`: the functor `s ↦ W.totalObj s` on the
   poset of strata of `t`, with `FlowModule.stratumMap` on its morphisms.
 
@@ -166,6 +168,20 @@ theorem chainMap_eq_stratumMap {s s' : Stratum t} (c : Chain s s') :
 @[simp]
 theorem stratumMap_refl {s : Stratum t} (h : s ≤ s) : W.stratumMap h = 𝟙 _ := by
   rw [← W.chainMap_eq_stratumMap (.nil s), chainMap_nil]
+
+/-- The map of `W` from `s` to `s.merge i h₀ h₁` is `W.mergeMap`, the product map of `W` that
+merges the factors `i - 1` and `i`. -/
+@[simp]
+theorem stratumMap_merge (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    W.stratumMap (s.le_merge i h₀ h₁) = W.mergeMap s i h₀ h₁ := by
+  simpa using (W.chainMap_eq_stratumMap (.merge i h₀ h₁ (.nil _))).symm
+
+/-- The map of `W` from `s` to `s.addVertex hv` is `W.addVertexMap`, the face map of `W` that
+adds the vertex `v`. -/
+@[simp]
+theorem stratumMap_addVertex (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    W.stratumMap (s.le_addVertex hv) = W.addVertexMap s hv := by
+  simpa using (W.chainMap_eq_stratumMap (.addVertex hv (.nil _))).symm
 
 /-- The maps of `W` between strata compose: for `s ≤ s' ≤ s''`, the map from `s` to `s'`
 followed by the map from `s'` to `s''` is the map from `s` to `s''`. -/

@@ -12,9 +12,9 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.MergeAdd
 
 For a flow module `W` and a stratum `s` of a triple, two steps from `s` (merges of two adjacent
 factors or added vertices) can be completed to a square of chains whose two composite maps of
-`W` agree [Pardon2016, Definition 7.1.4]. This is the step of the induction on the codimension
-that shows that the map of `W` along a chain from `s` to the top stratum does not depend on the
-chain.
+`W` agree [Pardon2016, Definition 7.1.4], at a stratum that lies below every common upper bound
+of the two steps. This is the step of the induction on the codimension that shows that, for
+strata `s ≤ s'`, the map of `W` along a chain from `s` to `s'` does not depend on the chain.
 
 ## Main results
 
@@ -66,18 +66,6 @@ private lemma exists_of_comp_eqToHom {X : C} {s₁ s₂ a b : Stratum t} (f₁ :
   subst h
   exact ⟨_, d₁, d₂, hle, by simpa using H⟩
 
-omit [MonoidalCategory C] in
-/-- For `0 < i < i' < s.m`, a stratum above both `s.merge i` and `s.merge i'` is above the
-stratum obtained by the two merges. -/
-private lemma merge_merge_le (s : Stratum t) {i i' : ℕ} (h₀ : 0 < i) (hii' : i < i')
-    (h₁ : i' < s.m) {s' : Stratum t} (h : s.merge i h₀ (hii'.trans h₁) ≤ s')
-    (h' : s.merge i' (by omega) h₁ ≤ s') :
-    (s.merge i h₀ (hii'.trans h₁)).merge (i' - 1) (by omega) (by simp; omega) ≤ s' := by
-  rw [le_iff, vertices_merge, cuts_merge_eq_diff] at h h'
-  rw [le_iff, vertices_merge, vertices_merge, cuts_merge_eq_diff, cuts_merge_eq_diff, cut_merge]
-  refine ⟨h.1, Set.subset_sdiff_singleton h.2 fun hc ↦ (h'.2 hc).2 (congrArg s.cut ?_)⟩
-  exact Fin.ext ((Fin.val_omitOrderEmb_of_le _ (by simp; omega)).trans (by simp; omega))
-
 /-- Local confluence for two merges of a stratum. -/
 private lemma exists_mergeMap_comp_eq_mergeMap_comp (s : Stratum t) {i i' : ℕ} (h₀ : 0 < i)
     (h₁ : i < s.m) (h₀' : 0 < i') (h₁' : i' < s.m) :
@@ -87,13 +75,13 @@ private lemma exists_mergeMap_comp_eq_mergeMap_comp (s : Stratum t) {i i' : ℕ}
   rcases lt_trichotomy i i' with hii' | rfl | hii'
   · exact W.exists_of_comp_eqToHom _ _ (.merge (i' - 1) (by omega) (by simp; omega) (.nil _))
       (.merge i h₀ (by simp; omega) (.nil _)) (s.merge_merge h₀ hii' h₁')
-      (fun _ h h' ↦ merge_merge_le s h₀ hii' h₁' h h')
+      (fun _ ↦ s.merge_merge_le h₀ hii' h₁')
       (by simpa using W.mergeMap_comp_mergeMap s h₀ hii' h₁')
   · exact ⟨_, .nil _, .nil _, fun _ h _ ↦ h, rfl⟩
   · obtain ⟨s₃, d₁, d₂, hle, H⟩ := W.exists_of_comp_eqToHom _ _
       (.merge (i - 1) (by omega) (by simp; omega) (.nil _))
       (.merge i' h₀' (by simp; omega) (.nil _)) (s.merge_merge h₀' hii' h₁)
-      (fun _ h h' ↦ merge_merge_le s h₀' hii' h₁ h h')
+      (fun _ ↦ s.merge_merge_le h₀' hii' h₁)
       (by simpa using W.mergeMap_comp_mergeMap s h₀' hii' h₁)
     exact ⟨s₃, d₂, d₁, fun s' h h' ↦ hle s' h' h, H.symm⟩
 
@@ -107,11 +95,9 @@ private lemma exists_addVertexMap_comp_eq_addVertexMap_comp (s : Stratum t)
   · exact ⟨_, .nil _, .nil _, fun _ h _ ↦ h, rfl⟩
   have hw' : w ∉ (s.addVertex hv).vertices := by simp [vertices_addVertex, hvw.symm, hw]
   have hv' : v ∉ (s.addVertex hw).vertices := by simp [vertices_addVertex, hvw, hv]
-  refine W.exists_of_comp_eqToHom _ _ (.addVertex hw' (.nil _)) (.addVertex hv' (.nil _))
-    (s.addVertex_comm hv hw hw' hv') (fun _ h h' ↦ ?_)
+  exact W.exists_of_comp_eqToHom _ _ (.addVertex hw' (.nil _)) (.addVertex hv' (.nil _))
+    (s.addVertex_comm hv hw hw' hv') (fun _ ↦ s.addVertex_addVertex_le hv hw hw')
     (by simpa using W.addVertexMap_comp_addVertexMap s hv hw hw' hv')
-  simp only [le_iff, vertices_addVertex, cuts_addVertex, Set.insert_subset_iff] at h h' ⊢
-  exact ⟨⟨h'.1.1, h.1⟩, h.2⟩
 
 /-- Local confluence for a merge and an added vertex of a stratum. -/
 private lemma exists_mergeMap_comp_eq_addVertexMap_comp (s : Stratum t) {i : ℕ} (h₀ : 0 < i)
@@ -119,12 +105,10 @@ private lemma exists_mergeMap_comp_eq_addVertexMap_comp (s : Stratum t) {i : ℕ
     ∃ (s₃ : Stratum t) (d₁ : Chain (s.merge i h₀ h₁) s₃) (d₂ : Chain (s.addVertex hv) s₃),
       (∀ s' : Stratum t, s.merge i h₀ h₁ ≤ s' → s.addVertex hv ≤ s' → s₃ ≤ s') ∧
         W.mergeMap s i h₀ h₁ ≫ W.chainMap d₁ = W.addVertexMap s hv ≫ W.chainMap d₂ := by
-  refine W.exists_of_comp_eqToHom _ _ (.addVertex (v := v) (by rwa [vertices_merge]) (.nil _))
+  exact W.exists_of_comp_eqToHom _ _ (.addVertex (v := v) (by rwa [vertices_merge]) (.nil _))
     (.merge i h₀ (by rwa [m_addVertex]) (.nil _)) (s.addVertex_merge i h₀ h₁ hv)
-    (fun _ h h' ↦ ?_) (by simpa using W.mergeMap_comp_addVertexMap s i h₀ h₁ hv)
-  simp only [le_iff, vertices_addVertex, vertices_merge, cuts_addVertex,
-    Set.insert_subset_iff] at h h' ⊢
-  exact ⟨⟨h'.1.1, h.1⟩, h.2⟩
+    (fun _ ↦ s.addVertex_merge_le i h₀ h₁ hv)
+    (by simpa using W.mergeMap_comp_addVertexMap s i h₀ h₁ hv)
 
 /-- A chain from `s` that lowers the codimension by one is a single step: its map is the map of
 a merge or of an added vertex, followed by the identification of the strata. -/
