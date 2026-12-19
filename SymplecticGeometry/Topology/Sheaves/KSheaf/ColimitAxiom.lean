@@ -113,9 +113,7 @@ theorem colimitAxiomProperty_comp_shiftFunctor {F : KPresheaf (CochainComplex C 
   let hc' := isColimitOfPreserves S hc
   refine ⟨S.mapCocone c, hc', ?_⟩
   have : hc'.desc (coconeOfCompacts (F ⋙ S) K) = S.map (hc.desc (F.coconeOfCompacts K)) :=
-    hc'.hom_ext fun L ↦ by
-      rw [IsColimit.fac, Functor.mapCocone_ι_app, ← S.map_comp, IsColimit.fac,
-        coconeOfCompacts_ι_app, coconeOfCompacts_ι_app, Functor.comp_map]
+    preserves_desc_mapCocone _ _ c (F.coconeOfCompacts K) hc
   rw [this]
   infer_instance
 
