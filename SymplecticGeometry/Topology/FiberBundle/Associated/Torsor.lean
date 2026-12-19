@@ -64,9 +64,8 @@ private theorem orbitTrivialization_apply (v : F) :
 multiplication on `G`. -/
 private theorem orbitTrivialization_smul (g : G) (v : F) :
     (orbitTrivialization hv₀ (g • v)).2 = g * (orbitTrivialization hv₀ v).2 := by
-  rw [orbitTrivialization_apply, orbitTrivialization_apply, Homeomorph.symm_apply_eq]
-  change g • v = (g * _) • v₀
-  rw [mul_smul]
+  rw [orbitTrivialization_apply, orbitTrivialization_apply, Homeomorph.symm_apply_eq,
+    IsHomeomorph.homeomorph_apply, mul_smul]
   exact congrArg (g • ·) ((hv₀.homeomorph _).apply_symm_apply v).symm
 
 variable [ContinuousSMul G F] [ContinuousMul G]
@@ -110,6 +109,10 @@ def principalHomeomorph : TotalSpace G P ≃ₜ TotalSpace F (AssociatedBundle G
     rw [← liftTrivialization_source (P := P) hv₀]
     exact (liftTrivialization hv₀).toOpenPartialHomeomorph.continuousOn
 
+private theorem principalHomeomorph_symm_apply (y : TotalSpace F (AssociatedBundle G P F)) :
+    (principalHomeomorph hv₀).symm y = (liftTrivialization hv₀ y).2 :=
+  (rfl)
+
 /-- The homeomorphism `principalHomeomorph` sends `p` to `[p, v₀]`. -/
 @[simp]
 theorem principalHomeomorph_apply (z : TotalSpace G P) :
@@ -126,8 +129,7 @@ with `g • v₀ = v`. -/
 theorem principalHomeomorph_symm_mk {b : B} (p : P b) (v : F) :
     (principalHomeomorph hv₀).symm ⟨b, mk G p v⟩ =
       ⟨b, op ((hv₀.homeomorph _).symm v) • p⟩ := by
-  change (liftTrivialization hv₀ ⟨b, mk G p v⟩).2 = _
-  rw [liftTrivialization_mk, TotalSpace.smul_mk]
+  rw [principalHomeomorph_symm_apply, liftTrivialization_mk, TotalSpace.smul_mk]
 
 /-- The inverse of `principalHomeomorph` sends `[p, g • v₀]` to `p · g`. -/
 @[simp]
