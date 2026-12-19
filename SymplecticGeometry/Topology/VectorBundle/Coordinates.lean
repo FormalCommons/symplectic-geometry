@@ -39,7 +39,8 @@ and `L`, read in the trivializations at `x₀ ∈ K` and at `g x₀`, is continu
 (`ContinuousOn.continuousWithinAt_inCoordinates`). Its proof follows that of Tau Ceti's
 `TauCeti.continuousOn_continuousLinearMapAt_comp_symmL`, which asks for continuity on the whole
 total space. Finally, reading linear maps in coordinates commutes with subtraction
-(`ContinuousLinearMap.inCoordinates_sub`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
+(`ContinuousLinearMap.inCoordinates_sub`) and with finite sums
+(`ContinuousLinearMap.inCoordinates_sum`), as Tau Ceti's `ContinuousLinearMap.inCoordinates_smul`
 does with scalar multiplication.
 -/
 
@@ -191,6 +192,14 @@ theorem ContinuousLinearMap.inCoordinates_sub {x₀ x : B} {y₀ y : B'} (ϕ ψ 
     inCoordinates F V F' W x₀ x y₀ y (ϕ - ψ) =
       inCoordinates F V F' W x₀ x y₀ y ϕ - inCoordinates F V F' W x₀ x y₀ y ψ := by
   simp only [inCoordinates, comp_sub, sub_comp]
+
+/-- Reading continuous linear maps `V x →L[𝕜] W y` in the trivializations at `x₀` and `y₀`
+commutes with finite sums. -/
+theorem ContinuousLinearMap.inCoordinates_sum {ι : Type*} (s : Finset ι) {x₀ x : B} {y₀ y : B'}
+    (ϕ : ι → V x →L[𝕜] W y) :
+    inCoordinates F V F' W x₀ x y₀ y (∑ i ∈ s, ϕ i) =
+      ∑ i ∈ s, inCoordinates F V F' W x₀ x y₀ y (ϕ i) := by
+  simp only [inCoordinates, comp_finsetSum, finsetSum_comp]
 
 end Sub
 
