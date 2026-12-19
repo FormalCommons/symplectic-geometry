@@ -223,8 +223,10 @@ private lemma factor_addVertex_eq (c : Fin s.m)
     (s.addVertex hv).factor c = s.factor c := by
   have hle := s.a_castSucc_le_succ c
   have hn : ((s.addVertex hv).factor c).n = (s.factor c).n := by
-    have e₁ := s.val_a_addVertex_of_val_eq hv (x := c.castSucc) (y := Fin.castSucc (n := (s.addVertex hv).m) c) rfl
-    have e₂ := s.val_a_addVertex_of_val_eq hv (x := c.succ) (y := Fin.succ (n := (s.addVertex hv).m) c) rfl
+    have e₁ := s.val_a_addVertex_of_val_eq hv (x := c.castSucc)
+      (y := Fin.castSucc (n := (s.addVertex hv).m) c) rfl
+    have e₂ := s.val_a_addVertex_of_val_eq hv (x := c.succ)
+      (y := Fin.succ (n := (s.addVertex hv).m) c) rfl
     rw [show ((s.addVertex hv).factor c).n = _ from (s.addVertex hv).n_factor c, n_factor]
     split_ifs at e₁ e₂ <;> omega
   refine factor_eq_factor _ _ _ hn (fun x hx ↦ ?_) (s.p_addVertex_heq hv _)
@@ -283,7 +285,8 @@ lemma isFace_factor_addVertex :
         ((s.addVertex hv).factorEmb c)) hn fun x ↦ ?_).trans
           (heq_of_eq (face_face t.σ ((s.addVertex hv).factorEmb c) _).symm)
       refine (s.factorEmb_apply c x).trans
-        ((s.j_addVertex_mk hv _ _).symm.trans (Eq.trans ?_ ((s.addVertex hv).factorEmb_apply c _).symm))
+        ((s.j_addVertex_mk hv _ _).symm.trans
+          (Eq.trans ?_ ((s.addVertex hv).factorEmb_apply c _).symm))
       congr 1; ext
       have hx := x.isLt
       simp only [n_factor] at hx
