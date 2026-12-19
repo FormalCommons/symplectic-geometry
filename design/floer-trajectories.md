@@ -207,7 +207,7 @@ periodic orbits; nothing of this library but *Compatible structure space*
 - `Floer.JHSimplex ω n`, a structure: a family `J` over `orderPolytope (Fin n)` of
   smooth almost complex structures on `M` tamed by `ω`
   (`TauCeti.SmoothAlmostComplexStructure` with `TauCeti.SmoothTwoForm.Tames`),
-  and a family `H : (Fin n → ℝ) → ℝ → M → ℝ`, `1`-periodic in time, both
+  and a family `H : orderPolytope (Fin n) → ℝ → M → ℝ`, `1`-periodic in time, both
   smooth on `orderPolytope (Fin n) × M` jointly; both locally constant near each
   vertex; `J` compatible with `ω` at the vertices; and the time-one map of
   the plan's $X_H$ (Tau Ceti's field of $-H$) with only nondegenerate fixed
@@ -275,7 +275,7 @@ second action or grading of a cap: the action is read off Tau Ceti's
   for `X t` the plan's $X_{H_t}$, that is
   `ω.hamiltonianVectorField (-H t)`. The `AddAction (sphericalClasses M 1)` instance acts on the
   second component (`vadd_fst`, `vadd_snd`), and the action is free:
-  `Floer.DiscCappedOrbit.vadd_eq_self_iff : h +ᵥ p = p ↔ h = 0`. The name
+  `Sigma.vadd_eq_self_iff : h +ᵥ p = p ↔ h = 0`. The name `DiscCappedOrbit`
   differs from Tau Ceti's `CappedOrbit` in its last component, so that a
   file that opens both namespaces stays unambiguous.
 - `Floer.DiscCappedOrbit.action`: on `⟨x, ⟦(D, h)⟧⟩` it is
@@ -294,9 +294,9 @@ second action or grading of a cap: the action is read off Tau Ceti's
   $0<\varepsilon\le\varepsilon_0$ every orbit of $\varepsilon f$ is constant
   at a critical point, and with the constant disc its grading is
   $\operatorname{ind}_p(f)$. It comes from Tau Ceti's theorem for $-f$ and
-  `manifoldMorseIndex` of $-f$ being $2n-\operatorname{ind}_p(f)$; if Tau Ceti
-  lacks that last identity, the issue proves it in
-  `Geometry/Manifold/Morse/` of this library with its topic.
+  `manifoldMorseIndex` of $-f$ being $2n-\operatorname{ind}_p(f)$, which is
+  Tau Ceti's
+  `IsManifoldNondegenerateCriticalPoint.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank`.
 - `Floer.DiscCappedOrbit.finite_quotient`: for nondegenerate $H$ there are
   finitely many orbits of $\pi$ on `DiscCappedOrbit H`, from Tau Ceti's
   `finite_contractiblePeriodicSolutions_hamiltonianVectorField`.

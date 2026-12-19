@@ -14,6 +14,7 @@ public import TauCeti.Algebra.Homology.ComplexShape.Signs
 public import TauCeti.Algebra.Homology.TotalComplex.UpNat
 public import TauCeti.Topology.Category.TopCat.Cech.Nerve
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.SubsetPullback
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.Twisted.Direct.Small
 
 /-!
 # The twisted Čech–singular double complex
@@ -58,6 +59,24 @@ the complexes `TauCeti.LocalCoefficientSystem.restrictCochainComplex`.
   total complex, restriction to each `U i` in Čech degree zero. It is Tau Ceti's
   `HomologicalComplex₂.totalCoaugmentation` of the column map `cechSingularCoaugmentation`, which
   vanishes after the Čech differential (`cechSingularCoaugmentation_d`).
+* `SymplecticGeometry.cechSingularSmallCoaugmentation L U`: the same column map out of the cochains
+  on simplices small for `U` (`TauCeti.LocalCoefficientSystem.smallCochainComplexOfFamily`),
+  restricting them to every `U i`. It also vanishes after the Čech differential
+  (`cechSingularSmallCoaugmentation_d`), and `cechSingularCoaugmentation` factors through it by
+  restriction of all cochains to the small ones
+  (`cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation`).
+  It is the cochain counterpart of Tau Ceti's
+  `TauCeti.TopCat.openCoverSmallSingularAugmentation`
+  (`AlgebraicTopology/Singular/Cech/SmallChains.lean`) for small chains.
+* `SymplecticGeometry.cechSingularBicomplexCoefficientMap U η` and
+  `SymplecticGeometry.cechSingularTotalCoefficientMap U η`: for a morphism `η : L ⟶ K` of local
+  systems, the maps of double and total complexes that apply, on the factor of each tuple `a`, Tau
+  Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexCoefficientMap` of the restriction of `η`
+  to `openCoverTupleIntersection U a`. They are functorial in `η`, and the coaugmentation and the
+  augmentation are natural in `η`
+  (`cochainComplexCoefficientMap_comp_cechSingularCoaugmentation`,
+  `cochainComplexCoefficientMap_comp_cechSingularAugmentation`), through Tau Ceti's
+  `TauCeti.LocalCoefficientSystem.cochainComplexPullback_coefficient_naturality` on each factor.
 * `SymplecticGeometry.cechSingularBicomplexRefinement L U V r h` and
   `SymplecticGeometry.cechSingularTotalRefinement L U V r h`: for a family `V : κ → Opens Y` and
   `r : κ → ι` with `V j ≤ U (r j)`, the maps of double and total complexes from `U` to `V` that
@@ -110,6 +129,12 @@ open scoped Simplicial
 universe u v w
 
 namespace TauCeti.TopCat
+
+/-- The intersection of the members selected by a tuple `a` lies in each of them. -/
+lemma openCoverTupleIntersection_subset {X : TopCat.{v}} {ι : Type v}
+    (U : ι → Opens X) {J : Type} (a : J → ι) (j : J) :
+    openCoverTupleIntersection U a ⊆ (U (a j) : Set X) :=
+  fun x hx ↦ (mem_openCoverTupleIntersection U a x).1 hx j
 
 /-- If every member `V j` of a family lies in the member `U (r j)` of another, the intersection
 of the members of `V` selected by a tuple `b` lies in that of the members of `U` selected by
@@ -337,6 +362,210 @@ lemma cechSingularAugmentation_f (n : ℕ) :
     (cechSingularAugmentation L U).f n = (cechSingularCoaugmentation L U).f n ≫
       (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) 0 n n (zero_add n) := by
   rw [cechSingularAugmentation_eq, HomologicalComplex₂.totalCoaugmentation_f]
+
+/-- The coaugmentation of the Čech–singular construction by the small cochains: restriction of
+the cochains on simplices small for the family `U` to every member `U (a 0)`, into the column
+of Čech degree zero. -/
+def cechSingularSmallCoaugmentation :
+    smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y)) ⟶ (cechSingularBicomplex L U).X 0 :=
+  cechSingularBicomplexLift L U 0 fun a ↦ smallCochainComplexOfFamilyToSubset L
+    (fun i ↦ (U i : Set Y)) (openCoverTupleIntersection_subset U a 0)
+
+/-- On the factor of `a`, the coaugmentation by the small cochains is restriction to
+`openCoverTupleIntersection U a = U (a 0)`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularSmallCoaugmentation_π (a : Fin 1 → ι) :
+    cechSingularSmallCoaugmentation L U ≫ cechSingularBicomplexπ L U 0 a =
+      smallCochainComplexOfFamilyToSubset L (fun i ↦ (U i : Set Y))
+        (openCoverTupleIntersection_subset U a 0) :=
+  cechSingularBicomplexLift_π L U 0 _ a
+
+/-- The coaugmentation by the small cochains on elements: the component at `a` of the image of a
+small cochain `c` takes, on a simplex of `U (a 0)`, the value of `c` on that simplex pushed
+into `Y`. -/
+lemma cochainComplexEval_cechSingularSmallCoaugmentation (a : Fin 1 → ι) (n : ℕ)
+    (c : (smallCochainComplexOfFamily L (fun i ↦ (U i : Set Y))).X n)
+    (τ : (TopCat.toSSet.obj (TopCat.of (openCoverTupleIntersection U a))) _⦋n⦌) :
+    cochainComplexEval _ n τ
+        ((cechSingularBicomplexπ L U 0 a).f n ((cechSingularSmallCoaugmentation L U).f n c)) =
+      smallCochainComplexOfFamilyEval L (fun i ↦ (U i : Set Y)) n
+        ⟨(TopCat.toSSet.map
+            (TopCat.ofHom (ContinuousMap.subtypeVal (openCoverTupleIntersection U a)))).app _ τ,
+          TopCat.toSSet_map_subtypeVal_app_mem_smallSingularSubcomplex Y (fun i ↦ (U i : Set Y))
+            (openCoverTupleIntersection_subset U a 0) τ⟩ c := by
+  rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, cechSingularSmallCoaugmentation_π,
+    cochainComplexEval_smallCochainComplexOfFamilyToSubset]
+
+/-- Restricting the cochains of `Y` to the small simplices and then coaugmenting is the
+coaugmentation `cechSingularCoaugmentation` of all cochains. -/
+@[reassoc (attr := simp)]
+lemma cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation :
+    cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y)) ≫
+        cechSingularSmallCoaugmentation L U =
+      cechSingularCoaugmentation L U := by
+  ext a
+  simp
+
+/-- The coaugmentation by the small cochains followed by the Čech differential vanishes. -/
+@[reassoc (attr := simp)]
+lemma cechSingularSmallCoaugmentation_d :
+    cechSingularSmallCoaugmentation L U ≫ (cechSingularBicomplex L U).d 0 1 = 0 := by
+  rw [← cancel_epi (cochainComplexToSmallOfFamily L (fun i ↦ (U i : Set Y))),
+    cochainComplexToSmallOfFamily_comp_cechSingularSmallCoaugmentation_assoc,
+    cechSingularCoaugmentation_d, comp_zero]
+
+section CoefficientMap
+
+/-! ### Naturality in the local system -/
+
+variable {L} {K N : LocalCoefficientSystem.{u, v, w} R Y} (η : L ⟶ K) (θ : K ⟶ N)
+
+/-- The map of cosimplicial cochain complexes induced by a morphism `η : L ⟶ K` of local
+systems: on the factor of each tuple `a`, the coefficient map of the restriction of `η` to
+`openCoverTupleIntersection U a`. -/
+def cechSingularCosimplicialCoefficientMap :
+    cechSingularCosimplicial L U ⟶ cechSingularCosimplicial K U where
+  app n := Limits.Pi.map fun a ↦ cochainComplexCoefficientMap
+    ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+      (ContinuousMap.subtypeVal _)).map η)
+  naturality m n α := by
+    refine Pi.hom_ext _ _ fun b ↦ ?_
+    simp [subsetCochainComplexPullback_coefficient_naturality]
+
+/-- In each simplicial degree, the map of cosimplicial cochain complexes induced by `η` is the
+product, over the tuples `a`, of the coefficient maps of the restrictions of `η` to
+`openCoverTupleIntersection U a`. -/
+lemma cechSingularCosimplicialCoefficientMap_app (n : SimplexCategory) :
+    (cechSingularCosimplicialCoefficientMap U η).app n =
+      Limits.Pi.map fun a : Fin (n.len + 1) → ι ↦ cochainComplexCoefficientMap
+        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+          (ContinuousMap.subtypeVal _)).map η) := (rfl)
+
+/-- On the factor of a tuple `a`, the map of cosimplicial cochain complexes induced by `η` is the
+coefficient map of the restriction of `η` to `openCoverTupleIntersection U a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularCosimplicialCoefficientMap_app_π (n : SimplexCategory)
+    (a : Fin (n.len + 1) → ι) :
+    (cechSingularCosimplicialCoefficientMap U η).app n ≫ Pi.π _ a =
+      Pi.π (fun a : Fin (n.len + 1) → ι ↦
+          restrictCochainComplex L (openCoverTupleIntersection U a)) a ≫
+        cochainComplexCoefficientMap
+          ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+            (ContinuousMap.subtypeVal _)).map η) := by
+  rw [cechSingularCosimplicialCoefficientMap_app, Limits.Pi.map_π]
+
+/-- The map of double complexes induced by a morphism `η : L ⟶ K` of local systems: on the
+factor of each tuple `a`, the coefficient map of the restriction of `η` to
+`openCoverTupleIntersection U a` (`cechSingularBicomplexCoefficientMap_f_π`). -/
+def cechSingularBicomplexCoefficientMap :
+    cechSingularBicomplex L U ⟶ cechSingularBicomplex K U :=
+  (AlgebraicTopology.alternatingCofaceMapComplex _).map
+    (cechSingularCosimplicialCoefficientMap U η)
+
+/-- The map of double complexes induced by `η` is the image of the map of cosimplicial cochain
+complexes under `AlgebraicTopology.alternatingCofaceMapComplex`, through the identifications
+`cechSingularBicomplex_eq` of source and target with the alternating coface map complexes. -/
+lemma cechSingularBicomplexCoefficientMap_eq :
+    cechSingularBicomplexCoefficientMap U η =
+      eqToHom (cechSingularBicomplex_eq L U) ≫
+        (AlgebraicTopology.alternatingCofaceMapComplex _).map
+          (cechSingularCosimplicialCoefficientMap U η) ≫
+        eqToHom (cechSingularBicomplex_eq K U).symm := by
+  rw [cechSingularBicomplexCoefficientMap]
+  -- `cechSingularBicomplex_eq` holds by `rfl`, so both `eqToHom`s are identities by definition;
+  -- `eqToHom_refl` does not apply, as the two sides of that equation differ syntactically.
+  exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- On the factor of a tuple `a`, the map of double complexes induced by `η` is the coefficient
+map of the restriction of `η` to `openCoverTupleIntersection U a`. -/
+@[reassoc (attr := simp)]
+lemma cechSingularBicomplexCoefficientMap_f_π (p : ℕ) (a : Fin (p + 1) → ι) :
+    (cechSingularBicomplexCoefficientMap U η).f p ≫ cechSingularBicomplexπ K U p a =
+      cechSingularBicomplexπ L U p a ≫ cochainComplexCoefficientMap
+        ((LocalCoefficientSystem.pullback (X := TopCat.of ↥(openCoverTupleIntersection U a))
+          (ContinuousMap.subtypeVal _)).map η) := by
+  -- The column of Čech degree `p` is the object of `cechSingularCosimplicial` at `[p]`, and the
+  -- map is its component there; an equation between the two is well typed only where
+  -- `cechSingularBicomplex` unfolds.
+  exact cechSingularCosimplicialCoefficientMap_app_π U η ⦋p⦌ a
+
+variable (L) in
+/-- The identity of `L` induces the identity of the double complex. -/
+@[simp]
+lemma cechSingularBicomplexCoefficientMap_id :
+    cechSingularBicomplexCoefficientMap U (𝟙 L) = 𝟙 _ := by
+  ext p a : 2
+  simp
+
+/-- The map of double complexes induced by a composite is the composite of the maps. -/
+@[reassoc]
+lemma cechSingularBicomplexCoefficientMap_comp :
+    cechSingularBicomplexCoefficientMap U (η ≫ θ) =
+      cechSingularBicomplexCoefficientMap U η ≫ cechSingularBicomplexCoefficientMap U θ := by
+  ext p a : 2
+  simp [cochainComplexCoefficientMap_comp]
+
+/-- The map of total complexes induced by a morphism `η : L ⟶ K` of local systems. -/
+def cechSingularTotalCoefficientMap : cechSingularTotal L U ⟶ cechSingularTotal K U :=
+  HomologicalComplex₂.total.map (cechSingularBicomplexCoefficientMap U η) (ComplexShape.up ℕ)
+
+/-- The map of total complexes induced by `η` is the total map of the map of double
+complexes. -/
+lemma cechSingularTotalCoefficientMap_eq :
+    cechSingularTotalCoefficientMap U η =
+      HomologicalComplex₂.total.map (cechSingularBicomplexCoefficientMap U η)
+        (ComplexShape.up ℕ) := (rfl)
+
+/-- On the summand of bidegree `(p, q)`, the map of total complexes induced by `η` is the map of
+double complexes in that bidegree. -/
+@[reassoc (attr := simp)]
+lemma ιTotal_cechSingularTotalCoefficientMap (p q n : ℕ) (h : p + q = n) :
+    (cechSingularBicomplex L U).ιTotal (ComplexShape.up ℕ) p q n h ≫
+        (cechSingularTotalCoefficientMap U η).f n =
+      ((cechSingularBicomplexCoefficientMap U η).f p).f q ≫
+        (cechSingularBicomplex K U).ιTotal (ComplexShape.up ℕ) p q n h := by
+  rw [cechSingularTotalCoefficientMap_eq, HomologicalComplex₂.ιTotal_map]
+
+variable (L) in
+/-- The identity of `L` induces the identity of the total complex. -/
+@[simp]
+lemma cechSingularTotalCoefficientMap_id :
+    cechSingularTotalCoefficientMap U (𝟙 L) = 𝟙 _ := by
+  rw [cechSingularTotalCoefficientMap_eq, cechSingularBicomplexCoefficientMap_id,
+    HomologicalComplex₂.total.map_id]
+
+/-- The map of total complexes induced by a composite is the composite of the maps. -/
+@[reassoc]
+lemma cechSingularTotalCoefficientMap_comp :
+    cechSingularTotalCoefficientMap U (η ≫ θ) =
+      cechSingularTotalCoefficientMap U η ≫ cechSingularTotalCoefficientMap U θ := by
+  rw [cechSingularTotalCoefficientMap_eq, cechSingularBicomplexCoefficientMap_comp,
+    HomologicalComplex₂.total.map_comp, cechSingularTotalCoefficientMap_eq,
+    cechSingularTotalCoefficientMap_eq]
+
+/-- The coaugmentation is natural in the local system: the coefficient map of `η` on the cochains
+of `Y`, followed by the coaugmentation of `K`, is the coaugmentation of `L` followed by the map
+of double complexes in Čech degree zero. -/
+@[reassoc]
+lemma cochainComplexCoefficientMap_comp_cechSingularCoaugmentation :
+    cochainComplexCoefficientMap η ≫ cechSingularCoaugmentation K U =
+      cechSingularCoaugmentation L U ≫ (cechSingularBicomplexCoefficientMap U η).f 0 := by
+  ext a : 1
+  simp [cochainComplexPullback_coefficient_naturality]
+
+/-- The augmentation is natural in the local system: the coefficient map of `η` on the cochains
+of `Y`, followed by the augmentation of `K`, is the augmentation of `L` followed by the map of
+total complexes. -/
+@[reassoc]
+lemma cochainComplexCoefficientMap_comp_cechSingularAugmentation :
+    cochainComplexCoefficientMap η ≫ cechSingularAugmentation K U =
+      cechSingularAugmentation L U ≫ cechSingularTotalCoefficientMap U η := by
+  simp only [cechSingularAugmentation_eq, cechSingularTotalCoefficientMap_eq,
+    HomologicalComplex₂.comp_totalCoaugmentation,
+    HomologicalComplex₂.totalCoaugmentation_total_map,
+    cochainComplexCoefficientMap_comp_cechSingularCoaugmentation]
+
+end CoefficientMap
 
 section Refinement
 

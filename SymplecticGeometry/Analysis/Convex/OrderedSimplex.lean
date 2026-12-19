@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 public import Mathlib.AlgebraicTopology.SimplexCategory.Defs
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 public import Mathlib.LinearAlgebra.Finsupp.Pi
@@ -13,6 +14,7 @@ public import TauCeti.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.Data.Fin.Tuple.Spacing
 import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
 import TauCeti.LinearAlgebra.Fin.PartialSums
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
 # Ordered coordinates on the simplex
@@ -56,7 +58,7 @@ trajectories.
 
 * `simplexVertex n i`;
 * `simplexCoordsToBary n`, `baryToSimplexCoords n`;
-* `simplexCoordsMap f`.
+* `simplexCoordsMap f`, and its restriction `simplexCoordsRestrict f` to the simplices.
 
 ## References
 
@@ -272,6 +274,66 @@ theorem simplexCoordsMap_comp {m n p : ℕ} (f : SimplexCategory.mk m ⟶ Simple
     simplexCoordsToBary_baryToSimplexCoords hsum, simplexCoordsMap_apply,
     SimplexCategory.comp_toOrderHom, OrderHom.comp_coe, FunOnFinite.linearMap_comp,
     LinearMap.comp_apply]
+
+theorem continuous_simplexCoordsMap {m n : ℕ}
+    (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) : Continuous (simplexCoordsMap f) :=
+  (simplexCoordsMap f).continuous_of_finiteDimensional
+
+theorem contDiff_simplexCoordsMap {m n : ℕ} (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    {k : WithTop ℕ∞} : ContDiff ℝ k (simplexCoordsMap f) :=
+  (⟨simplexCoordsMap f, continuous_simplexCoordsMap f⟩ :
+    (Fin m → ℝ) →ᴬ[ℝ] (Fin n → ℝ)).contDiff
+
+/-- The vertex `i` of `orderPolytope (Fin n)`, as a point of the subtype. -/
+abbrev simplexVertexPt (n : ℕ) (i : Fin (n + 1)) : orderPolytope (Fin n) :=
+  ⟨simplexVertex n i, simplexVertex_mem n i⟩
+
+section Restrict
+
+variable {m n p : ℕ}
+
+/-- The map `orderPolytope (Fin m) → orderPolytope (Fin n)` that `simplexCoordsMap f` restricts
+to. -/
+noncomputable def simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+    orderPolytope (Fin m) → orderPolytope (Fin n) :=
+  (mapsTo_simplexCoordsMap f).restrict _ _ _
+
+@[simp]
+theorem coe_simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (x : orderPolytope (Fin m)) :
+    (simplexCoordsRestrict f x : Fin n → ℝ) = simplexCoordsMap f x :=
+  (rfl)
+
+theorem continuous_simplexCoordsRestrict (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n) :
+    Continuous (simplexCoordsRestrict f) :=
+  (continuous_simplexCoordsMap f).restrict (mapsTo_simplexCoordsMap f)
+
+@[simp]
+theorem simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (i : Fin (m + 1)) :
+    simplexCoordsRestrict f (simplexVertexPt m i) = simplexVertexPt n (f.toOrderHom i) :=
+  Subtype.ext (simplexCoordsMap_vertex f i)
+
+/-- Near the vertex `i` of the `m`-simplex, `simplexCoordsRestrict f` tends to the vertex `f i`
+of the `n`-simplex. -/
+theorem tendsto_simplexCoordsRestrict_vertex (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (i : Fin (m + 1)) :
+    Filter.Tendsto (simplexCoordsRestrict f) (nhds (simplexVertexPt m i))
+      (nhds (simplexVertexPt n (f.toOrderHom i))) :=
+  (continuous_simplexCoordsRestrict f).tendsto' _ _ (simplexCoordsRestrict_vertex f i)
+
+@[simp]
+theorem simplexCoordsRestrict_id (x : orderPolytope (Fin n)) :
+    simplexCoordsRestrict (𝟙 (SimplexCategory.mk n)) x = x :=
+  Subtype.ext (by rw [coe_simplexCoordsRestrict, simplexCoordsMap_id, AffineMap.id_apply])
+
+theorem simplexCoordsRestrict_comp (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
+    (g : SimplexCategory.mk n ⟶ SimplexCategory.mk p) (x : orderPolytope (Fin m)) :
+    simplexCoordsRestrict (f ≫ g) x = simplexCoordsRestrict g (simplexCoordsRestrict f x) :=
+  Subtype.ext (by rw [coe_simplexCoordsRestrict, simplexCoordsMap_comp, AffineMap.comp_apply,
+    coe_simplexCoordsRestrict, coe_simplexCoordsRestrict])
+
+end Restrict
 
 end SymplecticGeometry
 
