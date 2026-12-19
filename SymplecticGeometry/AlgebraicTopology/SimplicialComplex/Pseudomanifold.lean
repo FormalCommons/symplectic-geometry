@@ -10,7 +10,9 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
+public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Pseudomanifold conditions on simplicial complexes
@@ -63,7 +65,8 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_map_iff`: a coherent orientation moves
   along a strictly monotone relabeling by Tau Ceti's `TauCeti.OrderedSimplicialChain.map` of
   `PreAbstractSimplicialComplex.addSingletonsMap`, which commutes with the boundary and sends
-  each cell to its image cell (`PreAbstractSimplicialComplex.map_addSingletonsMap`).
+  each cell to its image cell
+  (`TauCeti.OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain`).
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
@@ -358,9 +361,10 @@ theorem isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ)
       K.IsCoherentOrientation n c := by
   have hinj := addSingletonsCellMap_injective (K := K) hf.injective
   rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
-    OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply, map_addSingletonsMap ℤ hf,
-    map_addSingletonsMap ℤ hf, Finsupp.lmapDomain_apply, Finsupp.lmapDomain_apply,
-    Finsupp.mapDomain_support_of_injective (hinj n)]
+    OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply,
+    OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf,
+    OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf, Finsupp.lmapDomain_apply,
+    Finsupp.lmapDomain_apply, Finsupp.mapDomain_support_of_injective (hinj n)]
   refine and_congr ⟨fun h σ => ?_, fun h d => ?_⟩ ?_
   · simpa only [Finsupp.mapDomain_apply_of_injective (hinj _)] using
       h (addSingletonsCellMap hf.injective _ σ)
@@ -379,7 +383,8 @@ theorem exists_isCoherentOrientation_map_iff (hf : StrictMono f) (n : ℕ) :
   refine ⟨Finsupp.comapDomain (addSingletonsCellMap hf.injective (n + 1)) c'
       (addSingletonsCellMap_injective hf.injective _).injOn,
     (isCoherentOrientation_map_iff hf n _).mp ?_⟩
-  rwa [map_addSingletonsMap ℤ hf, Finsupp.lmapDomain_apply,
+  rwa [OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain ℤ hf,
+    Finsupp.lmapDomain_apply,
     Finsupp.mapDomain_comapDomain _ (addSingletonsCellMap_injective hf.injective _) c'
       fun d _ => addSingletonsCellMap_surjective hf.injective n d]
 

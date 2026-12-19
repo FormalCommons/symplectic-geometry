@@ -23,9 +23,9 @@ is the linear extension `Finsupp.lmapDomain` of the map on cells.
   cells. Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, for the
   inclusion of a subcomplex, is the case of the identity vertex map; the proof here is that of
   Tau Ceti's lemma, for an arbitrary such simplicial map.
-* `PreAbstractSimplicialComplex.map_addSingletonsMap`: for a strictly monotone vertex map `f`,
-  the chain map of `PreAbstractSimplicialComplex.addSingletonsMap K f` is `Finsupp.lmapDomain` of
-  `PreAbstractSimplicialComplex.addSingletonsCellMap`.
+* `TauCeti.OrderedSimplicialChain.map_addSingletonsMap_eq_lmapDomain`: for a strictly monotone
+  vertex map `f`, the chain map of `PreAbstractSimplicialComplex.addSingletonsMap K f` is
+  `Finsupp.lmapDomain` of `PreAbstractSimplicialComplex.addSingletonsCellMap`.
 -/
 
 public section
@@ -51,22 +51,16 @@ theorem map_eq_lmapDomain_of_strictMonoOn (R : Type*) [Ring R]
   simp only [LinearMap.comp_apply, lsingle_apply, lmapDomain_apply, mapDomain_single]
   exact map_single_of_strictMonoOn f c (hf _ c.val.property) 1
 
-end TauCeti.OrderedSimplicialChain
-
-namespace PreAbstractSimplicialComplex
-
-variable {ι κ : Type*} [LinearOrder ι] [LinearOrder κ] {K : PreAbstractSimplicialComplex ι}
-  {f : ι → κ}
-
+open _root_.PreAbstractSimplicialComplex in
 /-- For a strictly monotone vertex map `f`, the chain map of `addSingletonsMap K f` sends each
 cell to its image cell: it is `Finsupp.lmapDomain` of `addSingletonsCellMap`. -/
-theorem map_addSingletonsMap (R : Type*) [Ring R] (hf : StrictMono f) (m : ℕ) :
-    TauCeti.OrderedSimplicialChain.map R (addSingletonsMap K f) m =
-      lmapDomain R R (addSingletonsCellMap hf.injective m) := by
-  rw [TauCeti.OrderedSimplicialChain.map_eq_lmapDomain_of_strictMonoOn R _
+theorem map_addSingletonsMap_eq_lmapDomain {K : PreAbstractSimplicialComplex ι} {f : ι → κ}
+    (R : Type*) [Ring R] (hf : StrictMono f) (m : ℕ) :
+    map R (addSingletonsMap K f) m = lmapDomain R R (addSingletonsCellMap hf.injective m) := by
+  rw [map_eq_lmapDomain_of_strictMonoOn R _
     (fun σ _ ↦ by rw [coe_addSingletonsMap]; exact hf.strictMonoOn _)]
   exact congrArg _ (funext fun c ↦ (addSingletonsCellMap_apply hf.injective m c).symm)
 
-end PreAbstractSimplicialComplex
+end TauCeti.OrderedSimplicialChain
 
 end

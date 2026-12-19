@@ -20,6 +20,11 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 * `PreAbstractSimplicialComplex.restrict_map_val`: relabeling a precomplex on a set `S` into the
   ambient type and restricting back to `S` gives it back; Tau Ceti's
   `PreAbstractSimplicialComplex.map_val_restrict` is the other composite.
+* `AbstractSimplicialComplex.RealizationCell.val_val_map`,
+  `AbstractSimplicialComplex.RealizationCell.map_injective`: the vertices of the image of a cell
+  under a simplicial map are the images of its vertices, and an injective simplicial map is
+  injective on cells. The second is the argument that Tau Ceti gives inline, for the inclusion of
+  a subcomplex, in `TauCeti.orderedSimplicialChainComplexMap_inclusion_f_injective`.
 * `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` as a simplicial map from
   `addSingletons ι K` to `addSingletons κ (K.map f)`.
 * `PreAbstractSimplicialComplex.addSingletonsCellMap`: for injective `f`, its injective map on
@@ -27,6 +32,32 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 -/
 
 public section
+
+namespace AbstractSimplicialComplex.RealizationCell
+
+variable {α β : Type*} [DecidableEq β] {K : AbstractSimplicialComplex α}
+  {L : AbstractSimplicialComplex β} {n : ℕ}
+
+/-- The vertices of the image cell are the images of the vertices of the cell. This is not a
+`simp` lemma: `simp` proves it from `map_face` and `coe_faceOrderHom_apply`. -/
+theorem val_val_map (c : RealizationCell K n)
+    (f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
+    (hf : Set.InjOn f (↑c.val.val : Set α)) :
+    (c.map f hf).val.val = c.val.val.image f := by
+  rw [map_face, TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply]
+
+/-- An injective simplicial map is injective on cells. -/
+theorem map_injective
+    {f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
+    (hf : Function.Injective f) :
+    Function.Injective fun c : RealizationCell K n ↦ c.map f hf.injOn :=
+  fun c d (h : c.map f hf.injOn = d.map f hf.injOn) ↦
+  RealizationCell.ext (Finset.image_injective hf (by
+    rw [← val_val_map c f hf.injOn, ← val_val_map d f hf.injOn, h]))
+
+end AbstractSimplicialComplex.RealizationCell
 
 namespace PreAbstractSimplicialComplex
 
@@ -92,14 +123,11 @@ theorem addSingletonsCellMap_apply (hf : Function.Injective f) (m : ℕ)
 theorem val_val_addSingletonsCellMap (hf : Function.Injective f) (m : ℕ)
     (c : RealizationCell (addSingletons ι K) m) :
     (addSingletonsCellMap hf m c).val.val = c.val.val.image f := by
-  rw [addSingletonsCellMap_apply, RealizationCell.map_face,
-    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.coe_faceOrderHom_apply,
-    coe_addSingletonsMap]
+  rw [addSingletonsCellMap_apply, RealizationCell.val_val_map, coe_addSingletonsMap]
 
 theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
-    Function.Injective (addSingletonsCellMap (K := K) hf m) := fun c d h =>
-  RealizationCell.ext (Finset.image_injective hf (by
-    rw [← val_val_addSingletonsCellMap hf, ← val_val_addSingletonsCellMap hf, h]))
+    Function.Injective (addSingletonsCellMap (K := K) hf m) :=
+  RealizationCell.map_injective (f := addSingletonsMap K f) (by rwa [coe_addSingletonsMap])
 
 /-- In positive degree, every cell of `addSingletons κ (K.map f)` is the image of a cell of
 `addSingletons ι K`: the singletons that `addSingletons` adds are `0`-cells. -/
