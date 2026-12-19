@@ -872,20 +872,36 @@ def locallyConstantToFlatSections :
         rw [TopCat.locallyConstantModuleCatSheafObjEquiv_symm_map]
         rfl }
 
-/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends the section of a locally
-constant function `f` to `f`. -/
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a section `t` to the
+locally constant function of `t`. -/
 -- A pre-simp lemma: see the implementation notes.
 @[simp↓]
+theorem coe_locallyConstantToFlatSections_hom_app (U : (Opens Y)ᵒᵖ)
+    (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
+    ((locallyConstantToFlatSections Y M).hom.app U t).val =
+      ⇑((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) := by
+  -- The component is, by definition, the inverse of the equivalence followed by
+  -- `locallyConstantToFlatSubmodule`.
+  change (locallyConstantToFlatSubmodule M (U.unop : Set Y)
+    ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t)).val = _
+  rw [coe_locallyConstantToFlatSubmodule_apply]
+
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends a section `t` to the
+flat section `locallyConstantToFlatSubmodule M U` of the locally constant function of `t`. -/
+theorem locallyConstantToFlatSections_hom_app (U : (Opens Y)ᵒᵖ)
+    (t : (TopCat.locallyConstantModuleCatSheaf Y k M).presheaf.obj U) :
+    (locallyConstantToFlatSections Y M).hom.app U t =
+      locallyConstantToFlatSubmodule M (U.unop : Set Y)
+        ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm t) :=
+  Subtype.ext (coe_locallyConstantToFlatSections_hom_app M U t)
+
+/-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends the section of a locally
+constant function `f` to `f`. -/
 theorem coe_locallyConstantToFlatSections_hom_app_objEquiv (U : (Opens Y)ᵒᵖ)
     (f : LocallyConstant U.unop M) :
     ((locallyConstantToFlatSections Y M).hom.app U
       (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U f)).val = ⇑f := by
-  -- The component is, by definition, the inverse of the equivalence followed by
-  -- `locallyConstantToFlatSubmodule`.
-  change (locallyConstantToFlatSubmodule M (U.unop : Set Y)
-    ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm
-      (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U f))).val = _
-  rw [LinearEquiv.symm_apply_apply, coe_locallyConstantToFlatSubmodule_apply]
+  rw [coe_locallyConstantToFlatSections_hom_app, LinearEquiv.symm_apply_apply]
 
 /-- Over an open `U`, the morphism `locallyConstantToFlatSections` sends the section of a locally
 constant function `f` to the flat section `locallyConstantToFlatSubmodule M U f`. -/
@@ -907,28 +923,8 @@ def flatSectionsConstantIso :
   Iso.symm <| ObjectProperty.isoMk _ <| NatIso.ofComponents
     (fun U ↦
       haveI := U.unop.isOpen.locallyPathConnectedSpace
-      { hom := (locallyConstantToFlatSections Y M).hom.app U
-        inv := ConcreteCategory.ofHom
-          ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).toLinearMap ∘ₗ
-            (locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm.toLinearMap)
-        hom_inv_id := by
-          ext t
-          obtain ⟨f, rfl⟩ := (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).surjective t
-          -- `simp` does not unfold `ConcreteCategory.ofHom` here: state the composite
-          change TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U
-            ((locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm
-              ((locallyConstantToFlatSections Y M).hom.app U
-                (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U f))) = _
-          rw [locallyConstantToFlatSections_hom_app_objEquiv]
-          exact congrArg _ (LocallyConstant.ext fun x ↦ by simp)
-        inv_hom_id := by
-          ext s
-          -- `simp` does not unfold `ConcreteCategory.ofHom` here: state the composite
-          change (locallyConstantToFlatSections Y M).hom.app U
-            (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U
-              ((locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).symm s)) = s
-          rw [locallyConstantToFlatSections_hom_app_objEquiv]
-          exact Subtype.ext (coe_locallyConstantEquivFlatSubmodule_symm_apply M _ s) })
+      ((TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).symm ≪≫ₗ
+        locallyConstantEquivFlatSubmodule M (U.unop : Set Y)).toModuleIso)
     fun i ↦ (locallyConstantToFlatSections Y M).hom.naturality i
 
 /-- Over an open `U`, the function of the image of a flat section `s` under
@@ -963,29 +959,23 @@ naturally isomorphic, as a functor of the `k`-module `M`, to taking the sheaf of
 `M`-valued functions. Its component at `M` is `flatSectionsConstantIso Y M`. -/
 def flatSectionsConstantNatIso :
     constantFunctor Y ⋙ flatSectionsFunctor k Y ≅ TopCat.locallyConstantModuleCatSheafFunctor Y k :=
-  NatIso.ofComponents (fun M ↦ flatSectionsConstantIso Y M) fun {M N} f ↦ by
+  NatIso.ofComponents' (fun M ↦ flatSectionsConstantIso Y M) fun {M N} f ↦ by
     -- The naturality of the inverses, `locallyConstantToFlatSections`: both composites apply `f`
     -- to the values of a locally constant function.
-    have h : locallyConstantToFlatSections Y M ≫ flatSectionsMap ((constantFunctor Y).map f) =
-        TopCat.locallyConstantModuleCatSheafMap Y f.hom ≫ locallyConstantToFlatSections Y N := by
-      ext U t
-      obtain ⟨g, rfl⟩ := (TopCat.locallyConstantModuleCatSheafObjEquiv Y k M U).surjective t
-      rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom]
-      simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply,
-        locallyConstantToFlatSections_hom_app_objEquiv,
-        TopCat.locallyConstantModuleCatSheafMap_hom_app_objEquiv, flatSectionsMap_hom_app_apply]
-      exact Subtype.ext (funext fun x ↦ by
-        rw [flatSubmoduleMap_apply, coe_locallyConstantToFlatSubmodule_apply,
-          coe_locallyConstantToFlatSubmodule_apply, constantFunctor_map_app,
-          LocallyConstant.map_apply, Function.comp_apply]
-        -- the fibre of the constant system at `x` is `M` only up to unfolding
-        rfl)
-    rw [← flatSectionsConstantIso_inv, ← flatSectionsConstantIso_inv, Iso.inv_comp_eq] at h
     -- The goal is stated with the composite functors, also in the implicit arguments of `≫`,
     -- where `simp` and `rw` do not rewrite them; restate it with their values.
-    change flatSectionsMap ((constantFunctor Y).map f) ≫ (flatSectionsConstantIso Y N).hom =
-      (flatSectionsConstantIso Y M).hom ≫ TopCat.locallyConstantModuleCatSheafMap Y f.hom
-    rw [h, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+    change locallyConstantToFlatSections Y N ≫ flatSectionsMap ((constantFunctor Y).map f) =
+      TopCat.locallyConstantModuleCatSheafMap Y f.hom ≫ locallyConstantToFlatSections Y M
+    ext U t
+    refine Subtype.ext (funext fun x ↦ ?_)
+    rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom]
+    simp only [NatTrans.comp_app, ModuleCat.hom_comp, LinearMap.comp_apply,
+      locallyConstantToFlatSections_hom_app, flatSectionsMap_hom_app_apply, flatSubmoduleMap_apply,
+      coe_locallyConstantToFlatSubmodule_apply,
+      TopCat.locallyConstantModuleCatSheafObjEquiv_symm_hom_app, LocallyConstant.map_apply]
+    rw [constantFunctor_map_app, Function.comp_apply]
+    -- the fibre of the constant system at `x` is `M` only up to unfolding
+    rfl
 
 @[simp]
 theorem flatSectionsConstantNatIso_app :
