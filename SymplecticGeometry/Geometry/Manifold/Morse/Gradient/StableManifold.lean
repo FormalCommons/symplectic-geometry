@@ -10,7 +10,6 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
-import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
 import SymplecticGeometry.Geometry.Manifold.Flow.SliceChart
 import SymplecticGeometry.Geometry.Manifold.Morse.EnergyBarrier
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -63,8 +62,9 @@ backwards (`SymplecticGeometry.negGradientFlow_neg`), so the unstable set of `a`
 stable set for `-f` (Tau Ceti's `Flow.stableSet_reverse`). The chart derivative at `a` of the
 negative gradient of `-f` is `-A` (`TauCeti.vectorFieldChartDerivative_neg`), and `1 - P` gives
 an exponential dichotomy of `-A` (`ContinuousLinearMap.exponential_bounds_neg_one_sub`, which
-also gives that `1 - P` is an idempotent commuting with `-A`); these
-facts together are `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`.
+also gives that `1 - P` is an idempotent commuting with `-A`); these facts together are
+`SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`, in the library's
+`SymplecticGeometry.Geometry.Manifold.Morse.Linearization`.
 This is how Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.unstableSet_eq_stableSet_neg` treats adapted
 pseudo-gradients.
 
@@ -94,8 +94,6 @@ submanifold given by a slice chart.
 * `SymplecticGeometry.exists_negGradientFlow_mem_iff_eq_add_localStableGraph`: near `a`, read in
   the centred chart, the stable set, and the set of points whose forward orbit stays in a given
   neighbourhood of `a` that is not too large, are the local stable graph over the range of `P`.
-* `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: the hypotheses
-  on `A` and `P` for `f` give those on `-A` and `1 - P` for `-f`.
 * `SymplecticGeometry.exists_mem_maximalAtlas_stableSet_negGradientFlow_iff`: a `C^n` chart at
   `a` carrying the stable set onto the range of `P`.
 * `SymplecticGeometry.exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff`: a `C^n` chart at
@@ -167,33 +165,6 @@ theorem mem_stableSet_negGradientFlow_of_isMIntegralCurveOn (hf : ContMDiff 𝓘
     isPreconnected_Ici self_mem_Ici
   exact (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
     simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1 ha
-
-omit [CompactSpace M] [T2Space M] in
-/-- **Passing from `f` and `P` to `-f` and `1 - P`.** Let `A` be the chart derivative at `a` of
-`-∇f`, and `P` an idempotent commuting with `A` that gives an exponential dichotomy of `A`. Then
-the chart derivative at `a` of `-∇(-f)` is `-A`, and `1 - P` is an idempotent commuting with `-A`
-that gives an exponential dichotomy of `-A`, with the same constants. Since the flow of `-∇(-f)`
-is that of `-∇f` reversed (`SymplecticGeometry.negGradientFlow_neg`), this turns results on the
-stable set of `a` into results on its unstable set. -/
-theorem vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub {a : M} {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) a)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ}
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
-      ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
-    (letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩;
-      ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-        vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) (-f)) a) ∧
-    IsIdempotentElem (1 - P) ∧ Commute (-A) (1 - P) ∧
-    (∀ t : ℝ, 0 ≤ t → ∀ v : E,
-      ‖NormedSpace.exp (t • -A) ((1 - P) v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) ∧
-    (∀ t : ℝ, t ≤ 0 → ∀ v : E,
-      ‖NormedSpace.exp (t • -A) (v - (1 - P) v)‖ ≤ K * Real.exp (α * t) * ‖v‖) := by
-  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  refine ⟨?_, ContinuousLinearMap.exponential_bounds_neg_one_sub hP hAP hs hu⟩
-  rw [mgradient_neg', vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
 
 /-- **Forward orbits confined near a critical point form the local stable graph.** Let `g` be a
 smooth Riemannian metric on a compact boundaryless manifold, `1 ≤ n < ∞`, `f` a `C^(n+1)`
