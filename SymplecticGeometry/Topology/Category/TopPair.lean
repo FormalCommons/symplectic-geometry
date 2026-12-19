@@ -11,13 +11,16 @@ public import TauCeti.Topology.Category.TopPair
 # Maps of topological pairs
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
-pairs, where maps of pairs send subspaces, and where isomorphisms of pairs of the form `(X, A)`
-send points.
+pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
+send points, and how the associator of `TopCat` matches the subspaces of iterated products of
+pairs.
 
 ## Main results
 
 * `TopPair.mapsTo_range_map`: a map of pairs `P ⟶ Q` sends the subspace of `P` into that of `Q`.
   Tau Ceti's `TopPair.mapsTo_range_map_of_hom` is the case of a pair `Q` of the form `(X, B)`.
+* `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
+  `TopPair.isoOfSubsetRange` in maps of pairs.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -40,6 +43,9 @@ send points.
   of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`.
 * `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
   inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
+* `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
+  subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
+  two iterated products of three pairs.
 
 ## References
 
@@ -83,6 +89,18 @@ theorem mapsTo_range_map {P Q : TopPair.{w}} (f : P ⟶ Q) :
     Set.MapsTo (Hom.fst f) (Set.range P.map) (Set.range Q.map) := by
   rintro _ ⟨a, rfl⟩
   exact ⟨Hom.snd f a, Hom.w_apply f a⟩
+
+/-- The isomorphism `TopPair.isoOfSubsetRange` of a pair with the pair of its ambient space and the
+range of its embedding is natural: it carries a map of pairs `f : P ⟶ Q` to the map of pairs that
+the map of ambient spaces of `f` induces. It is Tau Ceti's
+`TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap`, read for a target pair `Q` that need not be of the
+form `TopPair.ofSubset B`, applied to `f ≫ (isoOfSubsetRange Q).hom`. -/
+@[reassoc]
+theorem isoOfSubsetRange_hom_naturality {P Q : TopPair.{w}} (f : P ⟶ Q) :
+    f ≫ (isoOfSubsetRange Q).hom =
+      (isoOfSubsetRange P).hom ≫ ofSubsetMap (Hom.fst f) (mapsTo_range_map f) :=
+  (isoOfSubsetRange_hom_comp_ofSubsetMap (f ≫ (isoOfSubsetRange Q).hom)).symm.trans <| by
+    simp only [Hom.fst_comp, isoOfSubsetRange_hom_fst, Category.comp_id]
 
 variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
 
@@ -250,5 +268,21 @@ theorem ofSubsetComplSingletonSubtypeValMap_fst_apply (p x : A) :
 end ComplSingletonSubtypeVal
 
 end TopPair
+
+namespace TopCat
+
+open MonoidalCategory CartesianMonoidalCategory
+
+/-- The associator `(X × Y) × Z ≅ X × (Y × Z)` of `TopCat` identifies the subspaces of the two
+iterated products of three pairs: the preimage of `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` under it is
+`(A × Y ∪ X × B) × Z ∪ (X × Y) × D`. -/
+lemma preimage_associator_hom_preimage_union (X Y Z : TopCat.{w}) (A : Set X) (B : Set Y)
+    (D : Set Z) :
+    (α_ X Y Z).hom ⁻¹' (fst X (Y ⊗ Z) ⁻¹' A ∪ snd X (Y ⊗ Z) ⁻¹' (fst Y Z ⁻¹' B ∪ snd Y Z ⁻¹' D)) =
+      fst (X ⊗ Y) Z ⁻¹' (fst X Y ⁻¹' A ∪ snd X Y ⁻¹' B) ∪ snd (X ⊗ Y) Z ⁻¹' D := by
+  ext ⟨⟨x, y⟩, z⟩
+  exact or_assoc.symm
+
+end TopCat
 
 end
