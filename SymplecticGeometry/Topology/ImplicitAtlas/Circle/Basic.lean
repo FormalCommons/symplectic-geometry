@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
+public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
 
@@ -42,6 +43,12 @@ equivariance of the footprint maps
 * `SymplecticGeometry.CircleEquivariantAtlas.deformationMulAction` and
   `SymplecticGeometry.CircleEquivariantAtlas.deformationContinuousSMul`: that action as a
   continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance.
+* `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryCircleAction`: the restriction of
+  that action to Tau Ceti's physical boundary `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)`,
+  which is invariant since the boundaries of the thickenings are; it is jointly continuous and
+  commutes with the action of `Γ_B` and with Tau Ceti's `deformationBoundaryMap`. As a continuous
+  `MulAction` it is `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryMulAction`, with
+  `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryContinuousSMul`.
 * `SymplecticGeometry.CircleEquivariantAtlas.relabel` and
   `SymplecticGeometry.CircleEquivariantAtlas.subatlas`: the restriction of an equivariant
   structure on an implicit atlas without boundary to its relabellings
@@ -303,6 +310,95 @@ theorem mapsTo_smul_compl_deformationSupport {K : Set X} (hK : ∀ z : Circle, z
     Set.MapsTo (z • · : TopCat.of (𝒜.deformationSpace I hJB) → _) (𝒜.deformationSupport I hJB K)ᶜ
       (𝒜.deformationSupport I hJB K)ᶜ :=
   fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p).1 h)
+
+/-! ### The action of the circle on the physical boundary -/
+
+/-- The physical boundary `∂ₓD ⊆ D_(I,J,B)` is invariant under the circle. -/
+theorem deformationCircleAction_mem_deformationBoundary_iff {I J B : Finset A} {hJB : J ⊆ B}
+    (z : Circle) (p : 𝒜.deformationSpace I hJB) :
+    𝒮.deformationCircleAction I hJB z p ∈ 𝒜.deformationBoundary I hJB ↔
+      p ∈ 𝒜.deformationBoundary I hJB := by
+  simp only [ImplicitAtlasWithBoundary.mem_deformationBoundary, val_deformationCircleAction_apply,
+    circleAct_mem_boundary_iff]
+
+/-- **The action of the circle on the physical boundary** `∂ₓD ⊆ D_(I,J,B)`: the restriction of
+`deformationCircleAction`. -/
+def deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    Circle →* (𝒜.deformationBoundary I hJB ≃ₜ 𝒜.deformationBoundary I hJB) where
+  toFun z := (𝒮.deformationCircleAction I hJB z).subtype fun p ↦
+    (𝒮.deformationCircleAction_mem_deformationBoundary_iff z p).symm
+  map_one' := by
+    ext p : 2
+    simp
+  map_mul' z w := by
+    ext p : 2
+    simp
+
+@[simp]
+theorem coe_deformationBoundaryCircleAction_apply {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
+    (p : 𝒜.deformationBoundary I hJB) :
+    (𝒮.deformationBoundaryCircleAction I hJB z p : 𝒜.deformationSpace I hJB) =
+      𝒮.deformationCircleAction I hJB z p :=
+  (rfl)
+
+/-- The action of the circle on the physical boundary is jointly continuous. -/
+theorem continuous_deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    Continuous fun q : Circle × 𝒜.deformationBoundary I hJB ↦
+      𝒮.deformationBoundaryCircleAction I hJB q.1 q.2 :=
+  ((𝒮.continuous_deformationCircleAction I hJB).comp
+    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+
+/-- The actions of the circle and of `Γ_B` on the physical boundary commute. -/
+theorem deformationBoundaryCircleAction_smul {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
+    (g : (α : B) → Γ α) (p : 𝒜.deformationBoundary I hJB) :
+    𝒮.deformationBoundaryCircleAction I hJB z (g • p) =
+      g • 𝒮.deformationBoundaryCircleAction I hJB z p :=
+  Subtype.ext (𝒮.deformationCircleAction_deformationAction z g p.val)
+
+/-- The comparison map of physical boundary pieces commutes with the action of the circle
+(`deformationMap_deformationCircleAction`). -/
+theorem deformationBoundaryMap_deformationBoundaryCircleAction {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (z : Circle)
+    (p : 𝒜.deformationBoundary I hJB) :
+    𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB (𝒮.deformationBoundaryCircleAction I hJB z p) =
+      𝒮.deformationBoundaryCircleAction I' (hJ'J.trans hJB) z
+        (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB p) := by
+  apply Subtype.ext
+  rw [ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply,
+    coe_deformationBoundaryCircleAction_apply, coe_deformationBoundaryCircleAction_apply,
+    ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply]
+  exact 𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB z p.val
+
+/-- The action `deformationBoundaryCircleAction` of the circle on the physical boundary, as a
+`MulAction`; it is meant to be used as a local instance. -/
+noncomputable abbrev deformationBoundaryMulAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    MulAction Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
+  MulAction.compHom _ (𝒮.deformationBoundaryCircleAction I hJB)
+
+/-- Under `deformationBoundaryMulAction`, `z • p` is `deformationBoundaryCircleAction I hJB z p`. -/
+theorem deformationBoundary_smul_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle)
+    (p : TopCat.of (𝒜.deformationBoundary I hJB)) :
+    (letI := 𝒮.deformationBoundaryMulAction I hJB; z • p) =
+      𝒮.deformationBoundaryCircleAction I hJB z p :=
+  (rfl)
+
+/-- The action `deformationBoundaryMulAction` of the circle on the physical boundary is jointly
+continuous. -/
+theorem deformationBoundaryContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    letI := 𝒮.deformationBoundaryMulAction I hJB
+    ContinuousSMul Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  ⟨𝒮.continuous_deformationBoundaryCircleAction I hJB⟩
+
+/-- For a set `K` invariant under the circle, the circle preserves the complement of the support
+`Z_K ∩ ∂ₓD` of `K` on the physical boundary. -/
+theorem mapsTo_smul_compl_preimage_deformationSupport {K : Set X}
+    (hK : ∀ z : Circle, z • K = K) (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle) :
+    letI := 𝒮.deformationBoundaryMulAction I hJB
+    Set.MapsTo (z • · : TopCat.of (𝒜.deformationBoundary I hJB) → _)
+      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
+      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ :=
+  fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p.val).1 h)
 
 end CircleEquivariantAtlas
 

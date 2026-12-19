@@ -19,16 +19,18 @@ Ceti's boundary partial complexes `N'_IJ`
 partial virtual complexes, with circle pairs and the equivariant chains
 `circleChains.diagonalAction` in place of topological pairs and singular chains.
 
-* **The circle on the physical boundary.** Tau Ceti's physical boundary
-  `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)` is invariant under `deformationCircleAction`,
-  since the boundaries `∂X_J` of the thickenings are
-  (`SymplecticGeometry.CircleEquivariantAtlas.circleAct_mem_boundary_iff`); so the circle acts on
-  it, jointly continuously (`deformationBoundaryCircleAction`).
-* **The boundary circle pairs.** For a subset `K ⊆ X` invariant under the circle, the pair
-  `(∂ₓD, ∂ₓD ∖ Z_K)` is a circle pair on which `Γ_B` acts
+* **The boundary circle pairs.** The circle acts on Tau Ceti's physical boundary
+  `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)` by `deformationBoundaryCircleAction` (from
+  `Circle/Basic.lean`). For a subset `K ⊆ X` invariant under the circle, the pair
+  `(∂ₓD, ∂ₓD ∖ Z_K)` is then a circle pair on which `Γ_B` acts
   (`deformationBoundaryCirclePairFunctor`, a functor `SingleObj Γ_B ⥤ CirclePair`). Its
   restrictions, its inclusion into `deformationCirclePairFunctor` and its comparisons along Tau
   Ceti's `deformationBoundaryMap` are maps of these functors, built with `CirclePair.ofHom`.
+  As in `Circle/VirtualComplex.lean`, each pointwise `simp` lemma about them comes in two forms:
+  one for points typed as `∂ₓD`, and a primed one for points typed as the ambient space of the
+  circle pair, which goes through `deformationBoundaryCirclePairHomeomorph` and
+  `deformationBoundaryCirclePairFunctorHomeomorph`; with the primed forms, `ext; simp` proves
+  their laws.
 * **As K-presheaves on `X/S¹`.** Through the preimages `π⁻¹(K)` of compact sets of the quotient,
   these form the K-presheaf `deformationBoundaryCirclePairPresheaf`, with the inclusion
   `deformationBoundaryCirclePairPresheafInclusion` into `deformationCirclePairPresheaf` and the
@@ -41,7 +43,8 @@ partial virtual complexes, with circle pairs and the equivariant chains
 
 The constructions follow those of Tau Ceti's file
 `TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute`: the definitions and proofs of
-`boundaryPairPresheaf`, `boundaryPairInclusion`, `boundaryPairArrow` (with
+`mapsTo_deformationBoundaryMap_compl_boundarySupportHom`, `boundaryPairPresheaf`,
+`boundaryPairInclusion`, `boundaryPairArrow` (with
 `boundaryPairArrow_app_comp_boundaryPairInclusion_app`, `boundaryPairArrow_self` and
 `boundaryPairArrow_comp_boundaryPairArrow`), `boundaryPartialComplex`,
 `boundaryPartialComplexInclusion`, `boundaryPartialComplexMap` (with
@@ -105,101 +108,11 @@ variable {A : Type u} [DecidableEq A] {Γ : A → Type u} [∀ α, Group (Γ α)
   {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} [MulAction Circle X]
   [ContinuousSMul Circle X] (𝒮 : CircleEquivariantAtlas 𝒜)
 
-/-! ### The action of the circle on the physical boundary -/
-
-/-- The physical boundary `∂ₓD ⊆ D_(I,J,B)` is invariant under the circle. -/
-theorem deformationCircleAction_mem_deformationBoundary_iff {I J B : Finset A} {hJB : J ⊆ B}
-    (z : Circle) (p : 𝒜.deformationSpace I hJB) :
-    𝒮.deformationCircleAction I hJB z p ∈ 𝒜.deformationBoundary I hJB ↔
-      p ∈ 𝒜.deformationBoundary I hJB := by
-  simp only [ImplicitAtlasWithBoundary.mem_deformationBoundary, val_deformationCircleAction_apply,
-    circleAct_mem_boundary_iff]
-
-/-- **The action of the circle on the physical boundary** `∂ₓD ⊆ D_(I,J,B)`: the restriction of
-`deformationCircleAction`. -/
-def deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    Circle →* (𝒜.deformationBoundary I hJB ≃ₜ 𝒜.deformationBoundary I hJB) where
-  toFun z := (𝒮.deformationCircleAction I hJB z).subtype fun p ↦
-    (𝒮.deformationCircleAction_mem_deformationBoundary_iff z p).symm
-  map_one' := by
-    ext p : 2
-    simp
-  map_mul' z w := by
-    ext p : 2
-    simp
-
-@[simp]
-theorem coe_deformationBoundaryCircleAction_apply {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
-    (p : 𝒜.deformationBoundary I hJB) :
-    (𝒮.deformationBoundaryCircleAction I hJB z p : 𝒜.deformationSpace I hJB) =
-      𝒮.deformationCircleAction I hJB z p :=
-  (rfl)
-
-/-- The action of the circle on the physical boundary is jointly continuous. -/
-theorem continuous_deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    Continuous fun q : Circle × 𝒜.deformationBoundary I hJB ↦
-      𝒮.deformationBoundaryCircleAction I hJB q.1 q.2 :=
-  ((𝒮.continuous_deformationCircleAction I hJB).comp
-    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
-
-/-- The actions of the circle and of `Γ_B` on the physical boundary commute. -/
-theorem deformationBoundaryCircleAction_smul {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
-    (g : (α : B) → Γ α) (p : 𝒜.deformationBoundary I hJB) :
-    𝒮.deformationBoundaryCircleAction I hJB z (g • p) =
-      g • 𝒮.deformationBoundaryCircleAction I hJB z p :=
-  Subtype.ext (𝒮.deformationCircleAction_deformationAction z g p.val)
-
-/-- The comparison map of physical boundary pieces commutes with the action of the circle
-(`deformationMap_deformationCircleAction`). -/
-theorem deformationBoundaryMap_deformationBoundaryCircleAction {I I' J J' B : Finset A}
-    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) (z : Circle)
-    (p : 𝒜.deformationBoundary I hJB) :
-    𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB (𝒮.deformationBoundaryCircleAction I hJB z p) =
-      𝒮.deformationBoundaryCircleAction I' (hJ'J.trans hJB) z
-        (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB p) := by
-  apply Subtype.ext
-  rw [ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply,
-    coe_deformationBoundaryCircleAction_apply, coe_deformationBoundaryCircleAction_apply,
-    ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply]
-  exact 𝒮.deformationMap_deformationCircleAction hII' hI'J' hJ'J hJB z p.val
-
-/-- The action `deformationBoundaryCircleAction` of the circle on the physical boundary, as a
-`MulAction`; it is meant to be used as a local instance. -/
-noncomputable abbrev deformationBoundaryMulAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    MulAction Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
-  MulAction.compHom _ (𝒮.deformationBoundaryCircleAction I hJB)
-
-/-- Under `deformationBoundaryMulAction`, `z • p` is `deformationBoundaryCircleAction I hJB z p`. -/
-theorem deformationBoundary_smul_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) (z : Circle)
-    (p : TopCat.of (𝒜.deformationBoundary I hJB)) :
-    (letI := 𝒮.deformationBoundaryMulAction I hJB; z • p) =
-      𝒮.deformationBoundaryCircleAction I hJB z p :=
-  (rfl)
-
-/-- The action `deformationBoundaryMulAction` of the circle on the physical boundary is jointly
-continuous. -/
-theorem deformationBoundaryContinuousSMul (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    letI := 𝒮.deformationBoundaryMulAction I hJB
-    ContinuousSMul Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
-  letI := 𝒮.deformationBoundaryMulAction I hJB
-  ⟨𝒮.continuous_deformationBoundaryCircleAction I hJB⟩
-
 /-! ### The boundary circle pairs -/
 
 section Pairs
 
 variable {K L : Set X} (hK : ∀ z : Circle, z • K = K) (hL : ∀ z : Circle, z • L = L)
-
-include hK in
-/-- For a set `K` invariant under the circle, the circle preserves the complement of the support
-`Z_K ∩ ∂ₓD` of `K` on the physical boundary. -/
-theorem mapsTo_smul_compl_preimage_deformationSupport (I : Finset A) {J B : Finset A}
-    (hJB : J ⊆ B) (z : Circle) :
-    letI := 𝒮.deformationBoundaryMulAction I hJB
-    Set.MapsTo (z • · : TopCat.of (𝒜.deformationBoundary I hJB) → _)
-      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
-      (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ :=
-  fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p.val).1 h)
 
 /-- The physical boundary pair `(∂ₓD, ∂ₓD ∖ Z_K)` of a subset `K ⊆ X` invariant under the circle,
 as a circle pair. -/
@@ -211,6 +124,52 @@ def deformationBoundaryCirclePair (I : Finset A) {J B : Finset A} (hJB : J ⊆ B
   @CirclePair.of (TopCat.of (𝒜.deformationBoundary I hJB)) (𝒮.deformationBoundaryMulAction I hJB)
     (𝒮.deformationBoundaryContinuousSMul I hJB) (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
     (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB)
+
+/-- The ambient space of the boundary circle pair of `K` is `∂ₓD`: the identity of `∂ₓD`, read as
+a homeomorphism from the ambient space of the pair underlying `deformationBoundaryCirclePair`. As
+for `CirclePair.ofHomeomorph`, the two types agree only after unfolding, so the pointwise lemmas
+about points typed as that ambient space go through it. -/
+def deformationBoundaryCirclePairHomeomorph (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (CirclePair.forget.obj (𝒮.deformationBoundaryCirclePair hK I hJB)).fst ≃ₜ
+      𝒜.deformationBoundary I hJB :=
+  Homeomorph.refl _
+
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as for `CirclePair.ofHomeomorph_apply`.
+theorem deformationBoundaryCirclePairHomeomorph_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (p : (CirclePair.forget.obj (𝒮.deformationBoundaryCirclePair hK I hJB)).fst) :
+    𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB p = p :=
+  (rfl)
+
+theorem deformationBoundaryCirclePairHomeomorph_symm_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (p : 𝒜.deformationBoundary I hJB) :
+    (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB).symm p = p :=
+  (rfl)
+
+/-- The circle acts on the boundary circle pair of `K` by `deformationBoundaryCircleAction`. -/
+@[simp]
+theorem act_deformationBoundaryCirclePair_fst_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (z : Circle) (p : 𝒜.deformationBoundary I hJB) :
+    TopPair.Hom.fst (CirclePair.act (𝒮.deformationBoundaryCirclePair hK I hJB) z) p =
+      𝒮.deformationBoundaryCircleAction I hJB z p :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  (CirclePair.of_act_fst_apply _ _ (𝒮.mapsTo_smul_compl_preimage_deformationSupport hK I hJB) z
+    p).trans (𝒮.deformationBoundary_smul_def I hJB z p)
+
+/-- The circle acts on the boundary circle pair of `K` by `deformationBoundaryCircleAction`, read
+through `deformationBoundaryCirclePairHomeomorph`. Unlike
+`act_deformationBoundaryCirclePair_fst_apply`, this applies to `p` typed as a point of the ambient
+space of the pair underlying `deformationBoundaryCirclePair`. -/
+@[simp]
+theorem act_deformationBoundaryCirclePair_fst_apply' (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (z : Circle)
+    (p : (CirclePair.forget.obj (𝒮.deformationBoundaryCirclePair hK I hJB)).fst) :
+    TopPair.Hom.fst (CirclePair.act (𝒮.deformationBoundaryCirclePair hK I hJB) z) p =
+      (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB).symm
+        (𝒮.deformationBoundaryCircleAction I hJB z
+          (𝒮.deformationBoundaryCirclePairHomeomorph hK I hJB p)) :=
+  𝒮.act_deformationBoundaryCirclePair_fst_apply hK I hJB z p
 
 /-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by the map of circle pairs
 induced by `g • ·`. -/
@@ -285,6 +244,45 @@ theorem deformationBoundaryCirclePairFunctor_map (I : Finset A) {J B : Finset A}
       (Y := SingleObj.star _) g = 𝒮.deformationBoundaryCirclePairSMul hK I hJB g :=
   (rfl)
 
+/-- The ambient space of the values of `deformationBoundaryCirclePairFunctor` is `∂ₓD`: the
+identity of `∂ₓD`, read as a homeomorphism from the ambient space of the pair underlying the value
+at `Y`. This is `deformationBoundaryCirclePairHomeomorph` for points typed as those that `ext`
+produces on maps of these functors, which `simp` cannot retype as points of
+`deformationBoundaryCirclePair`. -/
+def deformationBoundaryCirclePairFunctorHomeomorph (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj Y)).fst ≃ₜ
+      𝒜.deformationBoundary I hJB :=
+  Homeomorph.refl _
+
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as for `CirclePair.ofHomeomorph_apply`.
+theorem deformationBoundaryCirclePairFunctorHomeomorph_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj Y)).fst) :
+    𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y p = p :=
+  (rfl)
+
+theorem deformationBoundaryCirclePairFunctorHomeomorph_symm_apply (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (p : 𝒜.deformationBoundary I hJB) :
+    (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y).symm p = p :=
+  (rfl)
+
+/-- The element `g` of `Γ_B` acts on the boundary circle pair of `K` by `g • ·`, read through
+`deformationBoundaryCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationBoundaryCirclePairSMul_fst_apply`, this applies to `p` typed as a point of
+the ambient space of the pair underlying the value of `deformationBoundaryCirclePairFunctor`. -/
+@[simp]
+theorem forget_map_deformationBoundaryCirclePairSMul_fst_apply' (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (g : (α : B) → Γ α)
+    (p : (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj
+      (SingleObj.star _))).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map (𝒮.deformationBoundaryCirclePairSMul hK I hJB g)) p =
+      (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB (SingleObj.star _)).symm
+        (g • 𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB (SingleObj.star _) p) :=
+  𝒮.forget_map_deformationBoundaryCirclePairSMul_fst_apply hK I hJB g p
+
 include hL in
 /-- **Restriction of the boundary circle pairs.** For invariant sets `K ⊆ L`, the identity of
 `∂ₓD` as a map of circle pairs from the boundary pair of `L` to that of `K`, equivariant for
@@ -329,6 +327,20 @@ theorem forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply (I : F
   exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
     (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (𝟙 _) _ _ p
 
+/-- The restriction of the boundary circle pairs is the identity on `∂ₓD`, read through
+`deformationBoundaryCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply`, this applies to `p` typed as
+a point of the ambient space of the pair underlying the boundary circle pair of `L`. -/
+@[simp]
+theorem forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply' (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hL I hJB).obj Y)).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h).app Y)) p =
+      (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y).symm
+        (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hL I hJB Y p) :=
+  𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h Y p
+
 /-- **The inclusion of the boundary circle pairs.** The inclusion `∂ₓD ⟶ D_(I,J,B)`, as an
 equivariant map of circle pairs `(∂ₓD, ∂ₓD ∖ Z_K) ⟶ (D_(I,J,B), D_(I,J,B) ∖ Z_K)`. -/
 def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
@@ -338,8 +350,8 @@ def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB 
     haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
     letI := 𝒮.deformationMulAction I hJB
     haveI := 𝒮.deformationContinuousSMul I hJB
-    CirclePair.ofHom (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) (fun _ _ ↦ rfl)
-      fun _ hp ↦ hp
+    CirclePair.ofHom (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+      (fun z p ↦ 𝒮.coe_deformationBoundaryCircleAction_apply z p) fun _ hp ↦ hp
   naturality x y g := by
     obtain rfl : x = SingleObj.star _ := rfl
     obtain rfl : y = SingleObj.star _ := rfl
@@ -380,6 +392,21 @@ theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply (I : Fin
   exact CirclePair.forget_map_ofHom_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB))
     (Y := TopCat.of (𝒜.deformationSpace I hJB))
     (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) _ _ p
+
+/-- The inclusion of the boundary circle pairs is the inclusion `∂ₓD ⟶ D_(I,J,B)`, read through
+`deformationBoundaryCirclePairFunctorHomeomorph` and `deformationCirclePairFunctorHomeomorph`.
+Unlike `forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply`, this applies to `p`
+typed as a point of the ambient space of the pair underlying the boundary circle pair. -/
+@[simp]
+theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply' (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj Y)).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairInclusion hK I hJB).app Y)) p =
+      (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y).symm
+        (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y p).val :=
+  (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I hJB Y p).trans
+    (𝒮.deformationCirclePairFunctorHomeomorph_symm_apply hK I hJB Y _).symm
 
 /-- **The comparison of the boundary circle pairs.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and an invariant
 set `K`, Tau Ceti's comparison map of physical boundary pieces `deformationBoundaryMap`, as an
@@ -439,6 +466,22 @@ theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply {I I' J J' B
     (Y := TopCat.of (𝒜.deformationBoundary I' (hJ'J.trans hJB)))
     (TopCat.ofHom (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)) _ _ p
 
+/-- The comparison of the boundary circle pairs is the comparison map of physical boundary
+pieces, read through `deformationBoundaryCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationBoundaryCirclePairArrow_app_fst_apply`, this applies to `p` typed as a
+point of the ambient space of the pair underlying the source boundary circle pair. -/
+@[simp]
+theorem forget_map_deformationBoundaryCirclePairArrow_app_fst_apply' {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationBoundaryCirclePairFunctor hK I hJB).obj Y)).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p =
+      (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I' (hJ'J.trans hJB) Y).symm
+        (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB
+          (𝒮.deformationBoundaryCirclePairFunctorHomeomorph hK I hJB Y p)) :=
+  𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y p
+
 end Pairs
 
 section PairLaws
@@ -448,23 +491,18 @@ variable {I I' I'' J J' J'' B : Finset A} {K L M : Set X} (hK : ∀ z : Circle, 
 
 @[simp]
 theorem deformationBoundaryCirclePairRestriction_refl (hJB : J ⊆ B) :
-    𝒮.deformationBoundaryCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hK I hJB subset_rfl Y p
+    𝒮.deformationBoundaryCirclePairRestriction hK hK I hJB subset_rfl = 𝟙 _ := by
+  ext Y p
+  simp
 
 @[reassoc (attr := simp)]
 theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairRestriction
     (hJB : J ⊆ B) (h₁ : K ⊆ L) (h₂ : L ⊆ M) :
     𝒮.deformationBoundaryCirclePairRestriction hL hM I hJB h₂ ≫
         𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h₁ =
-      𝒮.deformationBoundaryCirclePairRestriction hK hM I hJB (h₁.trans h₂) :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    ((𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h₁ Y
-      _).trans
-      (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hL hM I hJB h₂ Y
-        p)).trans
-      (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hM I hJB
-        (h₁.trans h₂) Y p).symm
+      𝒮.deformationBoundaryCirclePairRestriction hK hM I hJB (h₁.trans h₂) := by
+  ext Y p
+  simp
 
 @[reassoc]
 theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairArrow
@@ -472,16 +510,9 @@ theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCircleP
     𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h ≫
         𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB =
       𝒮.deformationBoundaryCirclePairArrow hL hII' hI'J' hJ'J hJB ≫
-        𝒮.deformationBoundaryCirclePairRestriction hK hL I' (hJ'J.trans hJB) h :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    ((𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
-      _).trans (congrArg (𝒜.deformationBoundaryMap hII' hI'J' hJ'J hJB)
-        (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h Y
-          p))).trans
-      ((𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I'
-        (hJ'J.trans hJB) h Y _).trans
-        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hL hII' hI'J' hJ'J hJB Y
-          p)).symm
+        𝒮.deformationBoundaryCirclePairRestriction hK hL I' (hJ'J.trans hJB) h := by
+  ext Y p
+  simp
 
 @[reassoc]
 theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCirclePairInclusion
@@ -489,24 +520,15 @@ theorem deformationBoundaryCirclePairRestriction_comp_deformationBoundaryCircleP
     𝒮.deformationBoundaryCirclePairRestriction hK hL I hJB h ≫
         𝒮.deformationBoundaryCirclePairInclusion hK I hJB =
       𝒮.deformationBoundaryCirclePairInclusion hL I hJB ≫
-        𝒮.deformationCirclePairRestriction hK hL I hJB h :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    ((𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I hJB Y _).trans
-      (congrArg Subtype.val
-        (𝒮.forget_map_deformationBoundaryCirclePairRestriction_app_fst_apply hK hL I hJB h Y
-          p))).trans
-      ((𝒮.forget_map_deformationCirclePairRestriction_app_fst_apply hK hL I hJB h Y _).trans
-        (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hL I hJB Y p)).symm
+        𝒮.deformationCirclePairRestriction hK hL I hJB h := by
+  ext Y p
+  simp
 
 @[simp]
 theorem deformationBoundaryCirclePairArrow_self (hIJ : I ⊆ J) (hJB : J ⊆ B) :
-    𝒮.deformationBoundaryCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK subset_rfl hIJ subset_rfl
-      hJB Y p).trans
-      (ContinuousMap.congr_fun
-        (ImplicitAtlasWithBoundary.deformationBoundaryMap_self (𝒜 := 𝒜) hIJ hJB)
-        p)
+    𝒮.deformationBoundaryCirclePairArrow hK subset_rfl hIJ subset_rfl hJB = 𝟙 _ := by
+  ext Y p
+  simp
 
 @[reassoc (attr := simp)]
 theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArrow
@@ -515,18 +537,14 @@ theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairArr
     𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
         𝒮.deformationBoundaryCirclePairArrow hK hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB) =
       𝒮.deformationBoundaryCirclePairArrow hK (hII'.trans hI'I'') hI''J'' (hJ''J'.trans hJ'J)
-        hJB :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    ((𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hI'I'' hI''J'' hJ''J'
-      (hJ'J.trans hJB) Y _).trans
-      ((congrArg (𝒜.deformationBoundaryMap hI'I'' hI''J'' hJ''J' (hJ'J.trans hJB))
-        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
-          p)).trans
-        (ContinuousMap.congr_fun
-          (ImplicitAtlasWithBoundary.deformationBoundaryMap_comp_deformationBoundaryMap
-            (𝒜 := 𝒜) hII' hI'J' hJ'J hI'I'' hI''J'' hJ''J' hJB) p))).trans
-      (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK (hII'.trans hI'I'')
-        hI''J'' (hJ''J'.trans hJ'J) hJB Y p).symm
+        hJB := by
+  ext Y p
+  simp only [NatTrans.comp_app, Functor.map_comp, TopPair.Hom.fst_comp, TopCat.hom_comp,
+    ContinuousMap.comp_apply, forget_map_deformationBoundaryCirclePairArrow_app_fst_apply',
+    Homeomorph.apply_symm_apply, EmbeddingLike.apply_eq_iff_eq]
+  exact ContinuousMap.congr_fun
+    (ImplicitAtlasWithBoundary.deformationBoundaryMap_comp_deformationBoundaryMap hII' hI'J' hJ'J
+      hI'I'' hI''J'' hJ''J' hJB) _
 
 /-- **The comparison of the boundary circle pairs commutes with their inclusion**: on the physical
 boundary of `D_(I,J,B)`, the comparison of deformation circle pairs is the comparison of the
@@ -537,16 +555,9 @@ theorem deformationBoundaryCirclePairArrow_comp_deformationBoundaryCirclePairInc
     𝒮.deformationBoundaryCirclePairArrow hK hII' hI'J' hJ'J hJB ≫
         𝒮.deformationBoundaryCirclePairInclusion hK I' (hJ'J.trans hJB) =
       𝒮.deformationBoundaryCirclePairInclusion hK I hJB ≫
-        𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB :=
-  NatTrans.ext <| funext fun Y ↦ CirclePair.hom_ext <| ConcreteCategory.hom_ext _ _ fun p ↦
-    ((𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I' (hJ'J.trans hJB) Y
-      _).trans ((congrArg Subtype.val
-        (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y
-          p)).trans
-        (ImplicitAtlasWithBoundary.coe_deformationBoundaryMap_apply hII' hI'J' hJ'J hJB p))).trans
-      ((𝒮.forget_map_deformationCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y _).trans
-        (congrArg (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl · 0)
-          (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply hK I hJB Y p))).symm
+        𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB := by
+  ext Y p
+  simp
 
 end PairLaws
 
