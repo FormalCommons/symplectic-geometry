@@ -134,10 +134,16 @@ def face {m n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (m + 1) ↪o Fin (n +
 lemma face_def {m n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (m + 1) ↪o Fin (n + 1)) :
     face σ e = X.map (SemiSimplexCategory.homEquiv.symm e).op σ := (rfl)
 
+/-- The face of an `n`-simplex along any order embedding of `Fin (n + 1)` into itself is the
+simplex itself, since such an embedding is the identity. -/
 @[simp]
-lemma face_id {n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) : face σ (RelEmbedding.refl _) = σ := by
-  rw [face_def, ← SemiSimplexCategory.homEquiv_id, Equiv.symm_apply_apply]
+lemma face_eq_self {n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (n + 1) ↪o Fin (n + 1)) :
+    face σ e = σ := by
+  rw [face_def, SemiSimplexCategory.hom_eq_id (SemiSimplexCategory.homEquiv.symm e)]
   simp
+
+lemma face_id {n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) : face σ (RelEmbedding.refl _) = σ :=
+  face_eq_self σ _
 
 @[simp]
 lemma face_face {k m n : ℕ} (σ : X.obj (op ⦋n⦌ₛ)) (e : Fin (m + 1) ↪o Fin (n + 1))
