@@ -7,10 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Sigma
 import TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.Sigma
 
 /-!
 # Families of maps and their sections under a map of normalizations
@@ -28,9 +27,6 @@ flag-pair data. A family `t ↦ u' t` of maps out of `Σ j, C' j` pulls back to 
   curves;
 * `SymplecticGeometry.StableMap.variation_comp`: the variation of `u' t ∘ φ` at `z` is the
   variation of `u' t` at `φ z`;
-* `TauCeti.NodalGluing.Iso.apply_fstPoint_eq_apply_sndPoint`: a map that takes equal values at the
-  two points of each node of `d'` does so, after precomposition with an isomorphism, at the two
-  points of each node of `d`;
 * `SymplecticGeometry.StableMap.sectionDeriv_comp`: for a family of sections `S t w` along `u'`
   and fixed real-linear maps `A z` from the tangent space at `z` to that at `φ z`, the derivative
   of the family `(S t (φ w)).comp (A w)` along `u' t ∘ φ` at `z` is the derivative of `S` at
@@ -52,30 +48,6 @@ open scoped Manifold ContDiff
 
 public section
 
-namespace TauCeti.NodalGluing.Iso
-
-variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
-  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-  {ι Flag : Type*} {X : ι → Type*} [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
-  {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
-  [∀ i, ChartedSpace H (X' i)]
-  {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
-
-/-- If a map `g` out of the normalization of `d'` takes equal values at the two points of each
-flag pair of `d'`, then `g ∘ e` takes equal values at the two points of each flag pair of `d`, for
-an isomorphism `e` of nodal curves: `e` carries the two points of a flag pair of `d` to the two
-points of a flag pair of `d'`, in one order or the other. -/
-theorem apply_fstPoint_eq_apply_sndPoint (e : Iso I n d d') {Y : Type*}
-    {g : (Σ i, X' i) → Y} (hg : ∀ f, g (fstPoint d' f) = g (sndPoint d' f)) (f : Flag) :
-    g (e (fstPoint d f)) = g (e (sndPoint d f)) := by
-  have h : flagRel d' (e (fstPoint d f)) (e (sndPoint d f)) :=
-    (e.flagRel_apply_iff _ _).2 ((flagRel_def d _ _).2 ⟨f, .inl ⟨rfl, rfl⟩⟩)
-  obtain ⟨f', ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩⟩ := (flagRel_def d' _ _).1 h
-  · rw [h₁, h₂, hg]
-  · rw [h₁, h₂, hg]
-
-end TauCeti.NodalGluing.Iso
-
 noncomputable section
 
 namespace SymplecticGeometry
@@ -96,12 +68,8 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
 read through the local diffeomorphism `Sigma.mk i`. -/
 theorem isSmoothFamily_iff_contMDiff {u : ℝ → (Σ i, C i) → M} :
     IsSmoothFamily I u ↔
-      ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I ∞ fun p : ℝ × (Σ i, C i) ↦ u p.1 p.2 := by
-  rw [isSmoothFamily_iff]
-  refine ⟨fun hu ⟨t, ⟨i, x⟩⟩ ↦ ?_, fun hu i ↦ ?_⟩
-  · exact ((isLocalDiffeomorph_sigmaMk (I := 𝓘(ℝ, ℂ)) (n := ∞) i x).contMDiffAt_comp_prodMap_iff
-      le_rfl).1 (hu i (t, x))
-  · exact hu.comp (contMDiff_id.prodMap (contMDiff_sigmaMk i))
+      ContMDiff (𝓘(ℝ).prod 𝓘(ℝ, ℂ)) I ∞ fun p : ℝ × (Σ i, C i) ↦ u p.1 p.2 :=
+  isSmoothFamily_iff.trans (contMDiff_prod_sigma_iff (f := fun p ↦ u p.1 p.2)).symm
 
 /-- **Smooth families pull back along smooth maps.** If `t ↦ u' t` is a smooth family of maps out
 of `Σ j, C' j` and `φ : (Σ i, C i) → (Σ j, C' j)` is smooth for the real structures of the
