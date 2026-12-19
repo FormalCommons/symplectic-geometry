@@ -59,8 +59,8 @@ and each slice `{y} × [0, 1)` is preconnected, so the sign at `(y, 0)` holds on
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, second edition, Springer GTM 218, 2013,
-  Chapter 15 (the induced orientation on the boundary, and product orientations).
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], second edition, Springer GTM 218,
+  2013, Chapter 15 (the induced orientation on the boundary, and product orientations).
 * [M. W. Hirsch, *Differential Topology*][Hirsch1976], Chapter 4, §6 (collars).
 -/
 

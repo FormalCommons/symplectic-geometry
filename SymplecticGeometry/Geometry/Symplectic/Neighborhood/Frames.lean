@@ -116,8 +116,8 @@ lemmas of the namespace `TauCeti.SmoothTwoForm.IsNondegenerate.IsIsotropicMap` s
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4,
   where these splittings along a submanifold are used in the proofs of the neighbourhood
   theorems.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Lemma 10.32,
-  the local frame criterion for subbundles.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013), Lemma
+  10.32, the local frame criterion for subbundles.
 -/
 
 public section

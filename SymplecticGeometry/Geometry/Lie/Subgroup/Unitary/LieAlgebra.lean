@@ -26,7 +26,8 @@ chain rule. For `R = Matrix n n ℂ` with the `ℓ²` operator norm, Tau Ceti's
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 8.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 8.
 -/
 
 public section

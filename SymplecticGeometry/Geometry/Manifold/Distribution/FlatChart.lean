@@ -40,8 +40,8 @@ model; here only `M` is boundaryless, and the target is open by
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Theorem 19.12
-  (the Frobenius theorem)
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Theorem 19.12 (the Frobenius theorem)
 -/
 
 public section

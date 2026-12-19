@@ -64,8 +64,8 @@ Lifting a relative cochain to the cocone is the one step that needs the definiti
 ## References
 
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], Chapter I, §6.
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 18 (Proposition 18.13 for the absolute pairing).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 18 (Proposition 18.13 for the absolute pairing).
 -/
 
 public section
