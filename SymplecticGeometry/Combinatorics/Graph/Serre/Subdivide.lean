@@ -58,7 +58,7 @@ private def subdivideProjV (c : Bool) (v : (Γ.subdivide a).V) : Γ.V :=
 
 /-- The target of the initial half of a dart: the new vertex for `a` and its reverse, and the
 target of the dart otherwise. -/
-private theorem subdivide_tgt_inl (e : Γ.E) :
+theorem subdivide_tgt_inl (e : Γ.E) :
     (Γ.subdivide a).tgt (.inl e) = if e = a ∨ e = Γ.rev a then none else some (Γ.tgt e) := by
   split_ifs with h
   · exact subdivide_tgt_inl_of_eq_or_eq a h
