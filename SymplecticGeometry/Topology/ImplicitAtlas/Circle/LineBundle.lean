@@ -381,6 +381,7 @@ an invariant subspace, the map of Borel line bundles is an embedding: the Borel 
 is the restriction of that of `Q`. -/
 theorem isEmbedding_lineBundleMap (f : P ⟶ Q) (hf : Topology.IsEmbedding (baseSpaceMap f)) :
     Topology.IsEmbedding (lineBundleMap f) := by
+  rw [← coe_orbitSpaceMap] at hf
   rw [lineBundleMap_def]
   exact AssociatedBundle.isEmbedding_totalSpaceBaseMap _ hf
     (OrbitFiber.continuous_map _ _ (continuous_totalSpaceMulActionHom f))
