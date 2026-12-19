@@ -360,13 +360,9 @@ lemma mergeMap_eq_listProdMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i
       eqToHom ((W.totalObj_def s).trans (congrArg (listTensor W.obj) hs)) ≫
         W.listProdMap pre post h ≫
         eqToHom ((congrArg (listTensor W.obj) hs'.symm).trans (W.totalObj_def _).symm) := by
-  have hlen : (s.factors.take (i - 1)).length = pre.length := by simp [hpre]; omega
-  obtain ⟨rfl, h₂⟩ := List.append_inj
-    ((s.take_append_factor_cons_factor_cons_drop i h₀ h₁).trans hs) hlen
-  simp only [List.cons.injEq] at h₂
-  obtain ⟨rfl, rfl, rfl⟩ := h₂
-  obtain ⟨-, h₃⟩ := List.append_inj ((s.factors_merge i h₀ h₁).symm.trans hs') rfl
-  obtain ⟨rfl, -⟩ := List.cons.inj h₃
+  obtain ⟨rfl, rfl, rfl, rfl⟩ := s.eq_take_factors_of_factors_eq_append i h₀ h₁ hs hpre
+  obtain rfl : u = (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) := by
+    simpa using hs'.symm.trans (s.factors_merge i h₀ h₁)
   rw [mergeMap_def]
 
 /-- The map along the addition of a vertex `v` to `s` is the face map of lists
