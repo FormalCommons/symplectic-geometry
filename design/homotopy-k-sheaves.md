@@ -403,8 +403,9 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   The bounds are Tau Ceti's `isZero_localHomology_of_isCompact_halfSpace`.
   Tau Ceti states these for charts in `↥{x : E | 0 ≤ f x}`; Mathlib's
   `EuclideanHalfSpace (n + 1)` is that half-space for `f` the first
-  coordinate, as a subtype, and the file transports the charted space
-  along this identification once (`chartedSpaceHalfSpace`, a local
+  coordinate, as a subtype, and the file uses the charted space
+  transported along this identification (`chartedSpaceHalfSpace`, in
+  `Geometry/Manifold/Instances/FunctionalHalfSpace.lean`, as a local
   instance) rather than restating Tau Ceti's lemmas.
 - `SymplecticGeometry.relativeConeHomologyZeroIso`: the `H⁰` of
   `relativeConeKPresheaf` is the K-presheaf of the sheaf
