@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Chart.Restriction
 import TauCeti.Analysis.Calculus.ContDiff.FaaDiBruno
+import SymplecticGeometry.Topology.Compactness.Compact
 
 /-!
 # Locality in the source of the weak Whitney topology for maps into a manifold
@@ -277,17 +278,23 @@ theorem continuous_of_forall_continuous_restrict_manifold {ι : Type*} (U : ι �
   refine continuous_iff_continuousAt.mpr fun p₀ ↦ ?_
   refine tendsto_manifoldWeakWhitney_iff.mpr fun x y m hm K hK V hV h₀ ↦ ?_
   simp only [mem_chartJetSet] at h₀ ⊢
-  refine hK.eventually_forall_of_forall_eventually fun w hw ↦ ?_
-  obtain ⟨i, hi⟩ := hU ((extChartAt I x).symm w)
-  have hc := (hg i).continuousAt (x := p₀)
-  have hlim := tendsto_iteratedFDerivWithin_extChartAt_of_restrict (U i) hc x y w.property hi
-    (h₀ w hw).1 m hm
-  rw [nhds_prod_eq]
-  have hmap := (tendsto_id (x := 𝓝 p₀)).prodMap (map_nhds_subtypeVal w).le
-  filter_upwards [hmap.eventually (eventually_mem_extChartAt_source_of_restrict (U i) hc x y
-      w.property hi (h₀ w hw).1),
-    hmap.eventually (hlim.eventually_mem (hV.mem_nhds (h₀ w hw).2))] with q h₁ h₂
-  exact ⟨h₁, h₂⟩
+  -- The pairs of a parameter and a chart point that meet the condition form an open set.
+  have hO : IsOpen {q : P × (extChartAt I x).target |
+      g q.1 ((extChartAt I x).symm q.2) ∈ (extChartAt J y).source ∧
+        iteratedFDerivWithin 𝕜 m (extChartAt J y ∘ g q.1 ∘ (extChartAt I x).symm)
+          (extChartAt I x).target q.2 ∈ V} := by
+    refine isOpen_iff_mem_nhds.2 fun ⟨p, w⟩ hq ↦ ?_
+    obtain ⟨i, hi⟩ := hU ((extChartAt I x).symm w)
+    have hc := (hg i).continuousAt (x := p)
+    have hlim := tendsto_iteratedFDerivWithin_extChartAt_of_restrict (U i) hc x y w.property hi
+      hq.1 m hm
+    rw [nhds_prod_eq]
+    have hmap := (tendsto_id (x := 𝓝 p)).prodMap (map_nhds_subtypeVal w).le
+    filter_upwards [hmap.eventually (eventually_mem_extChartAt_source_of_restrict (U i) hc x y
+        w.property hi hq.1),
+      hmap.eventually (hlim.eventually_mem (hV.mem_nhds hq.2))] with q h₁ h₂
+    exact ⟨h₁, h₂⟩
+  exact (hK.isOpen_setOfPred_forall_prodMk_mem hO).mem_nhds h₀
 
 /-- The weak Whitney topology on `C^n` maps into a manifold is local in the source: a family of
 such maps is continuous if and only if its restrictions to the members of an open cover are. -/
