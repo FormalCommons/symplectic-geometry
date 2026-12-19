@@ -432,6 +432,10 @@ lemma total_map_fst_apply (f : P ⟶ Q) (x : (forget.obj (total.obj P)).fst) :
 variable (P) in
 lemma base_obj : base.obj P = TopPair.ofSubset (baseSubset P) := (rfl)
 
+lemma base_map (f : P ⟶ Q) :
+    base.map f = TopPair.ofSubsetMap (baseSpaceMap f) (mapsTo_baseSpaceMap f) :=
+  (rfl)
+
 lemma base_map_fst (f : P ⟶ Q) : TopPair.Hom.fst (base.map f) = baseSpaceMap f :=
   TopPair.ofSubsetMap_fst _ _
 
@@ -834,30 +838,6 @@ abbrev chainsFunctorZero : C × TopPair.{u} ⥤ CochainComplex C ℤ :=
   Functor.uncurry.obj (TopPair.singularChainComplexFunctor C) ⋙
     (ComplexShape.embeddingUpIntLE 0).extendFunctor C
 
-variable {C}
-
-/-- With the identity on coefficients, `chainsFunctor` sends a map of pairs to the extension of
-the map of relative chains. -/
-lemma chainsFunctor_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
-    (chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) =
-      HomologicalComplex.extendMap (((TopPair.singularChainComplexFunctor C).obj M).map g) _ := by
-  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
-    Category.id_comp]
-  -- `extendFunctor` sends a map to its `extendMap` by definition.
-  rfl
-
-/-- With the identity on coefficients, `chainsFunctorZero` sends a map of pairs to the extension
-of the map of relative chains. -/
-lemma chainsFunctorZero_map_id_prod (M : C) {P P' : TopPair.{u}} (g : P ⟶ P') :
-    (chainsFunctorZero C).map ((𝟙 M, g) : (M, P) ⟶ (M, P')) =
-      HomologicalComplex.extendMap (((TopPair.singularChainComplexFunctor C).obj M).map g) _ := by
-  rw [Functor.comp_map, Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
-    Category.id_comp]
-  -- `extendFunctor` sends a map to its `extendMap` by definition.
-  rfl
-
-variable (C)
-
 variable [HasBinaryBiproducts C]
 
 /-- The cone of the Borel projection as a functor of the coefficient object and the circle pair:
@@ -962,7 +942,7 @@ private lemma mono_chainsFunctor_map_f (M : C) {P P' : TopPair.{u}} (g : P ⟶ P
     (hA : ∀ x, TopPair.Hom.fst g x ∈ Set.range P'.map → x ∈ Set.range P.map) (i : ℤ) :
     Mono (((chainsFunctor C).map ((𝟙 M, g) : (M, P) ⟶ (M, P'))).f i) := by
   have := TopPair.mono_singularChainComplexFunctor_obj_map_f g M hg hA
-  rw [chainsFunctor_map_id_prod]
+  rw [ComplexShape.Embedding.uncurry_comp_extendFunctor_map_id_prod]
   exact HomologicalComplex.mono_extendMap_f _ _ i
 
 variable {P Q : CirclePair.{u}} {f : P ⟶ Q}
