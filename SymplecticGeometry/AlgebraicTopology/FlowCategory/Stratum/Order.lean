@@ -41,8 +41,10 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
   added vertex keeps its index (`Stratum.val_indexAbove_merge`) while the factor that receives it
   moves down by one if it is the factor `i` of `s` or a later one
-  (`Stratum.val_addVertexIndex_merge`); unless it is the factor `i`, the position of the vertex in
-  that factor stays the same (`Stratum.indexAbove_sub_a_addVertexIndex_merge`).
+  (`Stratum.val_addVertexIndex_merge`); the position of the vertex in that factor stays the same,
+  unless it is the factor `i`, where it is shifted by the dimension of the factor `i - 1`
+  (`Stratum.indexAbove_sub_a_addVertexIndex_merge_of_ne`,
+  `Stratum.indexAbove_sub_a_addVertexIndex_merge_of_eq`).
 
 ## Implementation notes
 
@@ -295,7 +297,7 @@ lemma val_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices) :
 
 /-- Unless `v` falls in the factor `i` of `s`, a merge at `i` keeps the position of `v` in the
 factor that receives it. -/
-lemma indexAbove_sub_a_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).vertices)
+lemma indexAbove_sub_a_addVertexIndex_merge_of_ne (hv' : v ∉ (s.merge i h₀ h₁).vertices)
     (hc : (s.addVertexIndex hv : ℕ) ≠ i) :
     ((s.merge i h₀ h₁).indexAbove hv' : ℕ) -
         ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) =
@@ -306,6 +308,24 @@ lemma indexAbove_sub_a_addVertexIndex_merge (hv' : v ∉ (s.merge i h₀ h₁).v
   ext
   simp only [Fin.val_omitOrderEmb, Fin.val_cast, Fin.val_castSucc, hc']
   split_ifs <;> omega
+
+/-- If `v` falls in the factor `i` of `s`, a merge at `i` shifts the position of `v` in the
+factor that receives it by the dimension of the factor `i - 1` of `s`. -/
+lemma indexAbove_sub_a_addVertexIndex_merge_of_eq (hv' : v ∉ (s.merge i h₀ h₁).vertices)
+    (hc : (s.addVertexIndex hv : ℕ) = i) :
+    ((s.merge i h₀ h₁).indexAbove hv' : ℕ) -
+        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) =
+      (s.factor ⟨i - 1, by omega⟩).n +
+        (s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ)) := by
+  have hc' : (s.merge i h₀ h₁).addVertexIndex hv' = s.mergeIndex i h₀ h₁ := by
+    ext; rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_right (by omega), hc]
+  have hceq : s.addVertexIndex hv = ⟨i, h₁⟩ := Fin.ext hc
+  have hlt := Fin.lt_def.1 (s.a_addVertexIndex_lt_indexAbove hv)
+  have hle : (s.a ⟨i - 1, by omega⟩ : ℕ) ≤ s.a ⟨i, by omega⟩ :=
+    Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (by dsimp only; omega)))
+  rw [s.val_indexAbove_merge i h₀ h₁ hv hv', hc', val_a_merge_castSucc_mergeIndex, n_factor]
+  simp only [hceq, Fin.castSucc_mk, Fin.succ_mk, show i - 1 + 1 = i by omega] at hlt ⊢
+  omega
 
 end MergeAddVertex
 

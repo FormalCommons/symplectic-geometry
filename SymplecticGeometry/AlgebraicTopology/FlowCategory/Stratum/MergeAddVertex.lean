@@ -88,7 +88,7 @@ private lemma mergeMap_comp_addVertexMap_of_lt (hc : (s.addVertexIndex hv : ℕ)
   have e := congrArg Stratum.factors (s.addVertex_merge i h₀ h₁ hv)
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_left (by omega)]
-  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_ne i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_lt s i h₀ h₁ hc
   have hA := s.factors_addVertex_of_eq_append hv hF hpre
   have hF' : s.factors = (pre ++ s.factor (s.addVertexIndex hv) :: mid) ++
@@ -149,7 +149,7 @@ private lemma mergeMap_comp_addVertexMap_of_gt (hc : i < (s.addVertexIndex hv : 
   have e := congrArg Stratum.factors (s.addVertex_merge i h₀ h₁ hv)
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv' : ℕ) = s.addVertexIndex hv - 1 := by
     rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_right (by omega)]
-  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_ne i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, mid, post, hF, hpre, hlen⟩ := exists_factors_eq_of_gt s i h₀ h₁ hc
   have hF' : s.factors = (pre ++ s.factor ⟨i - 1, by omega⟩ :: s.factor ⟨i, h₁⟩ :: mid) ++
       s.factor (s.addVertexIndex hv) :: post := by simp [hF]
@@ -195,7 +195,7 @@ private lemma mergeMap_comp_addVertexMap_of_eq_sub_one (hc : (s.addVertexIndex h
   have hceq : s.addVertexIndex hv = ⟨i - 1, by omega⟩ := Fin.ext hc
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv') = s.mergeIndex i h₀ h₁ := by
     ext; rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_left (by omega), hc]
-  have hk := (s.indexAbove_sub_a_addVertexIndex_merge i h₀ h₁ hv hv' (by omega)).symm
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_ne i h₀ h₁ hv hv' (by omega)).symm
   obtain ⟨pre, post, hF, hpre⟩ : ∃ pre post, s.factors = pre ++ s.factor ⟨i - 1, by omega⟩ ::
       s.factor ⟨i, h₁⟩ :: post ∧ pre.length = i - 1 :=
     ⟨_, _, (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm, by simp; omega⟩
@@ -237,17 +237,7 @@ private lemma mergeMap_comp_addVertexMap_of_eq (hc : (s.addVertexIndex hv : ℕ)
   have hceq : s.addVertexIndex hv = ⟨i, h₁⟩ := Fin.ext hc
   have hc' : ((s.merge i h₀ h₁).addVertexIndex hv') = s.mergeIndex i h₀ h₁ := by
     ext; rw [s.val_addVertexIndex_merge i h₀ h₁ hv hv', ite_eq_right (by omega), hc]
-  -- the position of `v` in the merged factor is shifted by the dimension of the factor `i - 1`
-  have hk : (s.factor ⟨i - 1, by omega⟩).n +
-      (s.indexAbove hv - (s.a (s.addVertexIndex hv).castSucc : ℕ)) =
-      (s.merge i h₀ h₁).indexAbove hv' -
-        ((s.merge i h₀ h₁).a ((s.merge i h₀ h₁).addVertexIndex hv').castSucc : ℕ) := by
-    have hlt := Fin.lt_def.1 (s.a_addVertexIndex_lt_indexAbove hv)
-    have hle : (s.a ⟨i - 1, by omega⟩ : ℕ) ≤ s.a ⟨i, by omega⟩ :=
-      Fin.le_def.1 (s.a.monotone (Fin.le_def.2 (by dsimp only; omega)))
-    rw [s.val_indexAbove_merge i h₀ h₁ hv hv', hc', val_a_merge_castSucc_mergeIndex, n_factor]
-    simp only [hceq, Fin.castSucc_mk, Fin.succ_mk, show i - 1 + 1 = i by omega] at hlt ⊢
-    omega
+  have hk := (s.indexAbove_sub_a_addVertexIndex_merge_of_eq i h₀ h₁ hv hv' hc).symm
   obtain ⟨pre, post, hF, hpre⟩ : ∃ pre post, s.factors = pre ++ s.factor ⟨i - 1, by omega⟩ ::
       s.factor ⟨i, h₁⟩ :: post ∧ pre.length = i - 1 :=
     ⟨_, _, (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm, by simp; omega⟩
