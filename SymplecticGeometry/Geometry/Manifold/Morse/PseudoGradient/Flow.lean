@@ -19,7 +19,8 @@ as `TauCeti.stableSet_globalFlow_eq_of_eqOn`, apply to it. Tau Ceti defines `flo
 flow, but the definition is not exposed to `module` files, so the equality is proved pointwise
 from `flow_apply` and `globalFlow_apply`.
 
-It also records that the flow of an adapted pseudo-gradient is the maximal flow `flowOf X`, so
+It also records that, as functions, the time-`t` diffeomorphisms of these flows are their
+time-`t` maps, and that the flow of an adapted pseudo-gradient is the maximal flow `flowOf X`, so
 that results about `flowOf`, such as the smoothness in a parameter of
 `SymplecticGeometry.Geometry.Manifold.Flow.Parametric.Basic`, apply to it. The library's
 `SymplecticGeometry.IsWeinsteinStructure.flowOf_eq_flow` is the same rewrite for Weinstein
@@ -37,6 +38,8 @@ values, at a point that the orbit passes only once.
 * `TauCeti.IsAdaptedPseudoGradient.flow_eq_globalFlow` and
   `TauCeti.IsBottAdaptedPseudoGradient.flow_eq_globalFlow`: `hX.flow = globalFlow X _ _`.
 * `TauCeti.IsAdaptedPseudoGradient.flowOf_eq_flow`: `flowOf X = ⇑hX.flow`.
+* `TauCeti.IsBottAdaptedPseudoGradient.coe_flowDiffeomorph` and
+  `TauCeti.IsAdaptedPseudoGradient.coe_flowDiffeomorph`: `⇑(hX.flowDiffeomorph t) = hX.flow t`.
 * `TauCeti.IsAdaptedPseudoGradient.eventually_strictAnti_flow_of_mfderiv_ne_zero`: `f` strictly
   decreases along the orbits of the points near a regular point.
 * `TauCeti.IsAdaptedPseudoGradient.eventually_subsingleton_setOfPred_apply_flow_eq`: those orbits
@@ -77,6 +80,20 @@ theorem IsAdaptedPseudoGradient.flowOf_eq_flow {f : M → ℝ}
     flowOf X = ⇑hX.flow := by
   funext t x
   rw [hX.flow_apply, flowOf_apply]
+
+/-- As a function, the time-`t` diffeomorphism of the flow of a pseudo-gradient adapted to `f` in
+the Morse–Bott sense is the time-`t` map of the flow. -/
+theorem IsBottAdaptedPseudoGradient.coe_flowDiffeomorph {f : M → ℝ}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsBottAdaptedPseudoGradient f X) (t : ℝ) :
+    ⇑(hX.flowDiffeomorph t) = hX.flow t :=
+  funext (hX.flowDiffeomorph_apply t)
+
+/-- As a function, the time-`t` diffeomorphism of the flow of an adapted pseudo-gradient is the
+time-`t` map of the flow. -/
+theorem IsAdaptedPseudoGradient.coe_flowDiffeomorph {f : M → ℝ}
+    {X : (x : M) → TangentSpace 𝓘(ℝ, E) x} (hX : IsAdaptedPseudoGradient f X) (t : ℝ) :
+    ⇑(hX.flowDiffeomorph t) = hX.flow t :=
+  funext (hX.flowDiffeomorph_apply t)
 
 /-- **Orbits near a regular point are strictly descending.** If `x` is a regular point of `f`, then
 `f` strictly decreases along the orbit of every point near `x`. -/
