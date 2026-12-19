@@ -8,7 +8,7 @@ module
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.CategoryTheory.Exact.HomologicalComplex
-import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # Flag complexes of pointwise mapping cones
@@ -33,8 +33,6 @@ applied to `HomologicalComplex.dNatTrans`).
 
 ## Main definitions
 
-* `CategoryTheory.NatTrans.mappingConeFunctorMap`: the natural transformation of mapping cone
-  functors induced by a commutative square of natural transformations.
 * `TauCeti.IntervalDiagram.flagComplexMappingConeIso`: the isomorphism above.
 
 ## Main results
@@ -44,7 +42,8 @@ applied to `HomologicalComplex.dNatTrans`).
   inclusions `mappingCone.inr (φ.app I)`, which form Tau Ceti's natural transformation
   `(CategoryTheory.NatTrans.mappingConeInrShortComplex φ).f`.
 * `TauCeti.IntervalDiagram.flagComplexMappingConeIso_hom_naturality`: the isomorphism is natural
-  for commutative squares of maps of interval diagrams.
+  for commutative squares of maps of interval diagrams, which induce maps of interval diagrams
+  of mapping cones by `CategoryTheory.NatTrans.mappingConeFunctorMap`.
 
 ## References
 
@@ -59,28 +58,6 @@ noncomputable section
 open CategoryTheory Limits Opposite Finset CochainComplex
 
 universe w v u
-
-namespace CategoryTheory.NatTrans
-
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasBinaryBiproducts C]
-  {D : Type*} [Category* D] {F G : D ⥤ CochainComplex C ℤ} (τ : F ⟶ G)
-
-variable {τ} {F' G' : D ⥤ CochainComplex C ℤ} {τ' : F' ⟶ G'} (α : F ⟶ F') (β : G ⟶ G')
-  (comm : τ ≫ β = α ≫ τ')
-
-/-- The natural transformation of mapping cone functors induced by a commutative square
-`τ ≫ β = α ≫ τ'` of natural transformations: at `X`, the map of mapping cones
-`mappingCone.map` induced by the square at `X`. -/
-@[expose, simps]
-def mappingConeFunctorMap : mappingConeFunctor τ ⟶ mappingConeFunctor τ' where
-  app X := mappingCone.map (τ.app X) (τ'.app X) (α.app X) (β.app X)
-    (by simpa using congr_app comm X)
-  naturality X Y f := by
-    refine Eq.trans (mappingCone.map_comp (comm := (τ.naturality f).symm) ..).symm
-      (Eq.trans ?_ (mappingCone.map_comp (comm' := (τ'.naturality f).symm) ..))
-    congr 1 <;> simp
-
-end CategoryTheory.NatTrans
 
 namespace TauCeti.IntervalDiagram
 
@@ -136,7 +113,11 @@ lemma mappingConeFlagComplexι_flagComplexMap_f {A' B' : IntervalDiagram S (Coch
       mappingCone.map _ _ (α.app (op (flagInterval hs))) (β.app (op (flagInterval hs)))
         (by simpa using NatTrans.congr_app comm (op (flagInterval hs))) ≫
         mappingConeFlagComplexι φ' hs hp :=
-  flagComplexι_flagComplexMap_f _ hs hp
+  -- After `mappingConeFunctorMap_app`, the two sides differ only in writing the middle object
+  -- `(mappingConeFunctor φ').obj I` as `mappingCone (φ'.app I)`, which is how
+  -- `mappingConeFlagComplexι` states its source (Tau Ceti's `rfl` lemma `mappingConeFunctor_obj`);
+  -- no rewrite can change that object inside the composite, so `rfl` closes the goal.
+  (flagComplexι_flagComplexMap_f _ hs hp).trans (by rw [NatTrans.mappingConeFunctorMap_app]; rfl)
 
 end Summands
 
@@ -192,6 +173,26 @@ def flagComplexMappingConeEvalIso (p : ℕ) :
         (flagComplexMap φ))
       (HomologicalComplex.eval C (ComplexShape.down ℕ) p)).symm
 
+/-- On the summand of a flag, `flagComplexMappingConeEvalIso` is the map of mapping cones induced
+by the summand inclusions of the flag complexes of `A` and `B`, followed by the identification
+of mapping cones after evaluation in flag degree `p`. -/
+@[reassoc (attr := simp)]
+lemma mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom {p : ℕ}
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
+    mappingConeFlagComplexι φ hs hp ≫ (flagComplexMappingConeEvalIso φ p).hom =
+      mappingCone.map (φ.app (op (flagInterval hs)))
+        (((HomologicalComplex.eval C (ComplexShape.down ℕ) p).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map
+            ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+              (flagComplexMap φ)))
+        (A.flagComplexι hs hp) (B.flagComplexι hs hp)
+        (flagComplexι_flagComplexMap_f φ hs hp).symm ≫
+        (mappingCone.mapHomologicalComplexIso
+          ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
+            (flagComplexMap φ))
+          (HomologicalComplex.eval C (ComplexShape.down ℕ) p)).inv := by
+  simp [flagComplexMappingConeEvalIso]
+
 /-- The isomorphisms `flagComplexMappingConeEvalIso` commute with the flag differentials. -/
 lemma flagComplexMappingConeEvalIso_hom_comm (i j : ℕ) (h : j + 1 = i) :
     (flagComplexMappingConeEvalIso φ i).hom ≫
@@ -204,15 +205,12 @@ lemma flagComplexMappingConeEvalIso_hom_comm (i j : ℕ) (h : j + 1 = i) :
   have key := mappingCone.mapHomologicalComplexIso_hom_naturality
     ((HomologicalComplex₂.flipFunctor C (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map
       (flagComplexMap φ)) (HomologicalComplex.dNatTrans C (ComplexShape.down ℕ) (j + 1) j)
-  rw [← Iso.inv_comp_eq] at key
   refine mappingConeFlagComplex_hom_ext _ fun s hs hp ↦ ?_
-  simp only [flagComplexMappingConeEvalIso, Iso.trans_hom, Iso.symm_hom, Category.assoc]
-  simp only [← Category.assoc]
-  rw [Iso.eq_comp_inv]
-  simp only [Category.assoc, mappingConeFlagComplexι_flagComplexMappingConeXIso_hom_assoc, key]
-  rw [mappingConeFlagComplexι_d_assoc]
-  simp only [Preadditive.sum_comp, Preadditive.zsmul_comp, Category.assoc,
-    mappingConeFlagComplexι_flagComplexMappingConeXIso_hom, ← mappingCone.map_comp]
+  rw [← cancel_mono (mappingCone.mapHomologicalComplexIso _
+    (HomologicalComplex.eval C (ComplexShape.down ℕ) j)).hom]
+  simp only [Category.assoc, key, mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom_assoc,
+    Iso.inv_hom_id_assoc, mappingConeFlagComplexι_d_assoc, Preadditive.sum_comp,
+    Preadditive.zsmul_comp, Iso.inv_hom_id, Category.comp_id, ← mappingCone.map_comp]
   ext n : 1
   refine mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
   · have hA := congrArg (fun f ↦ HomologicalComplex.Hom.f f (n + 1)) (A.flagComplexι_d hs hp)
@@ -259,6 +257,27 @@ lemma flagComplexMappingConeIso_inv_f_f (n : ℤ) (p : ℕ) :
 
 section Inr
 
+/-- On the summand of a flag, the inclusion `mappingCone.inr (φ.app [s₀, sₚ])` followed by
+`flagComplexMappingConeEvalIso` is the summand inclusion of the flag complex of `B` followed by
+the evaluation in flag degree `p` of the inclusion `mappingCone.inr`. -/
+@[reassoc]
+lemma inr_mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom {p : ℕ}
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) (hp : #s = p + 1) :
+    mappingCone.inr (φ.app (op (flagInterval hs))) ≫ mappingConeFlagComplexι φ hs hp ≫
+        (flagComplexMappingConeEvalIso φ p).hom =
+      B.flagComplexι hs hp ≫
+        ((HomologicalComplex.eval C (ComplexShape.down ℕ) p).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map (mappingCone.inr ((HomologicalComplex₂.flipFunctor C
+            (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map (flagComplexMap φ))) := by
+  rw [← cancel_mono (mappingCone.mapHomologicalComplexIso _
+    (HomologicalComplex.eval C (ComplexShape.down ℕ) p)).hom]
+  simp only [Category.assoc, mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom,
+    Iso.inv_hom_id, Category.comp_id, mappingCone.map_inr]
+  simpa using (mappingCone.triangleMap _ (((HomologicalComplex.eval C (ComplexShape.down ℕ) p)
+    |>.mapHomologicalComplex (ComplexShape.up ℤ)).map ((HomologicalComplex₂.flipFunctor C
+      (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map (flagComplexMap φ))) _ _
+    (flagComplexι_flagComplexMap_f φ hs hp).symm).comm₂
+
 /-- In flag degree `p`, the map of flag complexes induced by the inclusions
 `mappingCone.inr (φ.app I)`, followed by `flagComplexMappingConeEvalIso`, is the evaluation of
 the inclusion `mappingCone.inr`. -/
@@ -268,16 +287,13 @@ lemma flagComplexMap_mappingConeInrShortComplex_f_f_comp (p : ℕ) :
       ((HomologicalComplex.eval C (ComplexShape.down ℕ) p).mapHomologicalComplex
         (ComplexShape.up ℤ)).map (mappingCone.inr ((HomologicalComplex₂.flipFunctor C
           (ComplexShape.down ℕ) (ComplexShape.up ℤ)).map (flagComplexMap φ))) := by
-  rw [flagComplexMappingConeEvalIso, Iso.trans_hom, Iso.symm_hom]
-  erw [← Category.assoc, Iso.comp_inv_eq, mappingCone.map_inr, ← Iso.eq_comp_inv]
   refine flagComplex_hom_ext _ fun s hs hp ↦ ?_
-  exact (flagComplexι_flagComplexMap_f _ hs hp).trans
-    (mappingCone.inj_inr_coproductIso_inv
-      (fun s : {s : Finset (LinearExtension S) // IsFlag s ∧ #s = p + 1} ↦
-        φ.app (op (flagInterval s.property.1)))
-      (fun s ↦ (flagComplexι_flagComplexMap_f φ s.property.1 s.property.2).symm)
-      (A.isColimitFlagComplexCofan p) (B.isColimitFlagComplexCofan p)
-      (isColimitFlagComplexCofan (NatTrans.mappingConeFunctor φ) p) ⟨s, hs, hp⟩).symm
+  -- The target of `(mappingConeInrShortComplex φ).f` is `mappingConeFunctor φ`, and its component
+  -- at `I` is `mappingCone.inr (φ.app I)`, only after unfolding `mappingConeInrShortComplex`; the
+  -- composite on the left is not even well typed without that unfolding, so no rewrite applies,
+  -- and the summand lemma is applied up to definitional unfolding.
+  exact (flagComplexι_flagComplexMap_f_assoc _ hs hp _).trans
+    (inr_mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom φ hs hp)
 
 /-- The inclusion `mappingCone.inr` of the flipped flag complex of `B` in the mapping cone,
 followed by the inverse of `flagComplexMappingConeIso`, is the flipped map of flag complexes
@@ -327,9 +343,9 @@ lemma flagComplexMap_mappingConeFunctorMap_f_comp (comm : φ ≫ β = α ≫ φ'
           (ComplexShape.up ℤ)).map
             (mappingCone.map _ _ _ _ (flipFunctor_map_flagComplexMap_comm φ α β comm)) := by
   refine mappingConeFlagComplex_hom_ext φ fun s hs hp ↦ ?_
-  simp only [flagComplexMappingConeEvalIso, Iso.trans_hom, Iso.symm_hom,
-    mappingConeFlagComplexι_flagComplexMap_f_assoc,
-    mappingConeFlagComplexι_flagComplexMappingConeXIso_hom_assoc, ← mappingCone.map_comp_assoc]
+  simp only [mappingConeFlagComplexι_flagComplexMap_f_assoc,
+    mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom_assoc,
+    mappingConeFlagComplexι_flagComplexMappingConeEvalIso_hom, ← mappingCone.map_comp_assoc]
   ext n : 1
   refine mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
   · have h₁ := congrArg (fun f ↦ HomologicalComplex.Hom.f f p)
