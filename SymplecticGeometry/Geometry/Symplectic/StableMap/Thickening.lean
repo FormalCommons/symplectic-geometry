@@ -617,7 +617,7 @@ theorem chartImage_eq_of_hom (f : x ⟶ y) : x.chartImage = y.chartImage := by
   rw [coe_chartImage, coe_chartImage, ← (EquivLike.surjective e).range_comp]
   congr 1
   funext w
-  simp only [Function.comp_apply, e, u_map_hom_apply, chartPoint_map_hom_apply]
+  simp only [Function.comp_apply, e, SmoothNodalMap.u_map_hom_apply, chartPoint_map_hom_apply]
 
 /-- **A thickened map is determined by its image in the charts.** If `A` is not empty, two
 thickened maps with the same parameter and the same vectors are isomorphic as soon as the image
