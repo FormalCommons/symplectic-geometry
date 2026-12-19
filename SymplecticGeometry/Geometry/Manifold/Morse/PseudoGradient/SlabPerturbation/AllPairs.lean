@@ -40,13 +40,10 @@ The main result is that for almost every small `s`, for all critical points `p` 
 
 ## Main results
 
-* `TauCeti.exists_pos_forall_flowOf_add_sum_smul_mem`: small parameters keep the time-`T` images
-  of a compact set in an open set that contains its unperturbed images.
-
-In the namespace `TauCeti.IsAdaptedPseudoGradient`:
-
-* `exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_stableSet_add_sum_smul_eq_top`:
-  for almost every small parameter, all pairs of critical points are transverse at the time-`T`
+* In the namespace `TauCeti.IsAdaptedPseudoGradient`, the theorem named as the single-pair theorem
+  `ae_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top`
+  with the prefix `ae_` replaced by `exists_pos_ae_forall_` (too long for one line here): for
+  almost every small parameter, all pairs of critical points are transverse at the time-`T`
   images of the points of `C`.
 
 ## Proof
@@ -71,7 +68,9 @@ propagates back along the flow
 (`IsAdaptedPseudoGradient.span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff`).
 
 The proof adapts Tau Ceti's private declarations `exists_pos_ae_transverseAtLevel`,
-`exists_pos_ae_forall_transverseAtLevel` and `transverseAtLevel_of_forall_nat`
+`exists_pos_ae_forall_transverseAtLevel`, `transverseAtLevel_of_forall_nat`,
+`exists_pos_forall_range_fderiv_perturbedFlow_add_sup_span_eq_top` and its helper
+`exists_pos_forall_range_comp_inr_sup_span_eq_top`
 (`TauCeti/Analysis/Calculus/Morse/MorseSmale/Generic/Basic.lean`), which do the same for
 perturbations of a function on a vector space. Here the critical point `p` need not have a given
 value: the statement holds for every pair whose source has points in `C`.
@@ -93,34 +92,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
   [CompactSpace M] [T2Space M] {f : M → ℝ} {X₀ : (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
-/-- **Small parameters keep the time-`T` images of a compact set in an open set.** Let `X₀` and
-every `Y i` be smooth vector fields on a compact Hausdorff manifold, `C` a compact set, `U` an
-open set and `T` a time such that `flowOf X₀ T x ∈ U` for every `x ∈ C`. Then there is `δ > 0`
-such that `flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U` for every `s` with `‖s‖ < δ` and every
-`x ∈ C`. -/
-theorem exists_pos_forall_flowOf_add_sum_smul_mem {ι : Type*} [Fintype ι]
-    {Y : ι → (x : M) → TangentSpace 𝓘(ℝ, E) x}
-    (hX₀ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-      (fun x ↦ (⟨x, X₀ x⟩ : TangentBundle 𝓘(ℝ, E) M)))
-    (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
-      (fun x ↦ (⟨x, Y i x⟩ : TangentBundle 𝓘(ℝ, E) M)))
-    {C U : Set M} (hC : IsCompact C) (hU : IsOpen U) {T : ℝ}
-    (hCU : ∀ x ∈ C, flowOf X₀ T x ∈ U) :
-    ∃ δ > 0, ∀ s : ι → ℝ, ‖s‖ < δ → ∀ x ∈ C, flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U := by
-  have hcont : Continuous fun z : (ι → ℝ) × M ↦ flowOf (X₀ + ∑ i, z.1 i • Y i) T z.2 :=
-    (contMDiff_flowOf_add_sum_smul le_top hX₀ hY).continuous.comp
-      (continuous_fst.prodMk (continuous_const.prodMk continuous_snd))
-  have h0 : X₀ + ∑ i, (0 : ι → ℝ) i • Y i = X₀ := by simp
-  have hev := hC.eventually_forall_of_forall_eventually (x₀ := (0 : ι → ℝ))
-    (P := fun s x ↦ flowOf (X₀ + ∑ i, s i • Y i) T x ∈ U) fun x hx ↦
-    hcont.continuousAt.preimage_mem_nhds (hU.mem_nhds (by simp only [h0]; exact hCU x hx))
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.1 hev
-  exact ⟨δ, hδ, fun s hs ↦ hball (by rwa [dist_zero_right])⟩
-
 namespace IsAdaptedPseudoGradient
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] {Y : ι ⊕ κ → (x : M) → TangentSpace 𝓘(ℝ, E) x}
 
+-- The theorem's name, which matches the single-pair theorem's, is longer than a line.
+set_option linter.style.longLine false in
 /-- **Transversality for all pairs of critical points, for almost every slab perturbation.** Let
 `X₀` be a pseudo-gradient adapted to a Morse function `f` on a compact boundaryless manifold, `Y` a
 finite family of smooth vector fields indexed by `ι ⊕ κ`, `Xₛ = X₀ + ∑ i, s i • Y i` and
@@ -137,7 +114,7 @@ Then there is `δ > 0` such that for `ν`-almost every `s` with `‖s‖ < δ`, 
 then, for all critical points `p` and `q` and every `x ∈ C` in the unstable set of `p` for `X₀`
 such that `φₛ(T, x)` lies in the stable set of `q` for `Xₛ`, the tangent spaces of the unstable set
 of `p` and of the stable set of `q` for `Xₛ` together span the tangent space at `φₛ(T, x)`. -/
-theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_stableSet_add_sum_smul_eq_top
+theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_span_mtangentConeAt_stableSet_add_sum_smul_eq_top
     (ν : Measure (ι ⊕ κ → ℝ)) [ν.IsAddHaarMeasure] (hX₀ : IsAdaptedPseudoGradient f X₀)
     (hf : IsMorse 𝓘(ℝ, E) f)
     (hY : ∀ i, ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent ∞
@@ -181,7 +158,7 @@ theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_stableSet_add_s
         rw [map_zero] at h
         rw [h]
         exact hspan x hx
-  obtain ⟨δ₂, hδ₂, hbelow⟩ := exists_pos_forall_flowOf_add_sum_smul_mem hX₀s hY hC
+  obtain ⟨δ₂, hδ₂, hbelow⟩ := exists_pos_forall_flowOf_add_sum_smul_mem le_top hX₀s hY hC
     (isOpen_Iio.preimage hfc) hCc₁
   set δ := min δ₀ (min δ₁ δ₂)
   have hδ : 0 < δ := lt_min hδ₀ (lt_min hδ₁ hδ₂)
@@ -244,7 +221,7 @@ theorem exists_pos_ae_forall_span_mtangentConeAt_unstableSet_sup_stableSet_add_s
   have hq' : f q - ρ < f q ∧ f q < f q + ρ := ⟨sub_lt_self _ hρ, lt_add_of_pos_right _ hρ⟩
   -- The orbit of `φ T x` tends to `q`, so at some integer time it enters the band around `f q`.
   obtain ⟨n, hn⟩ := (((Flow.mem_stableSet.1 hys).comp tendsto_natCast_atTop_atTop).eventually
-    ((isOpen_Ioo.preimage hfc).mem_nhds (show q ∈ f ⁻¹' Ioo (f q - ρ) (f q + ρ) from hq'))).exists
+    ((isOpen_Ioo.preimage hfc).mem_nhds (mem_preimage.2 hq'))).exists
   have hTn : φ (T + n) x = φ n (φ T x) := by rw [add_comm, Flow.map_add]
   have key := hs n (⟨p, (mem_criticalPoints_iff_mfderiv_eq_zero).2 hp⟩,
     ⟨q, (mem_criticalPoints_iff_mfderiv_eq_zero).2 hq⟩) hsδ hXs x ⟨hxC, hxu⟩
