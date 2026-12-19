@@ -1,0 +1,246 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+
+/-!
+# Cylindrical coordinates of the punctured plane
+
+Every `z ≠ 0` in `ℂ` is `exp (2π (s + i t))` for a unique `s : ℝ` and a unique class
+`t : AddCircle (1 : ℝ)`, namely `s = log ‖z‖ / (2π)` and `t` the class of `arg z / (2π)`.
+This identifies the punctured plane with the cylinder `ℝ × S¹`, `S¹ = ℝ / ℤ`, with `s → -∞`
+at `0` and `s → +∞` at `∞`. These are the coordinates `(s, t)` on the cylinders of the domains
+of Floer trajectories.
+
+## Main definitions
+
+* `Complex.cylinderCoord`: the map `z ↦ (log ‖z‖ / (2π), [arg z / (2π)])` from `ℂ` to
+  `ℝ × AddCircle 1`; its value at `0` is `(0, 0)`.
+* `Complex.cylinderExp`: the map `(s, t) ↦ exp (2π (s + i t))` from `ℝ × AddCircle 1` to `ℂ`.
+* `Complex.cylinderCoordHomeomorph`: the homeomorphism `{z : ℂ // z ≠ 0} ≃ₜ ℝ × AddCircle 1`
+  given by these two maps.
+* `OnePoint.cylinderCoord`: the extension of `Complex.cylinderCoord` to the Riemann sphere
+  `OnePoint ℂ`, with the value `(0, 0)` at `∞` as at `0`.
+
+## Main results
+
+* `Complex.cylinderExp_cylinderCoord`, `Complex.cylinderCoord_cylinderExp`: the two maps are
+  inverse to each other on `ℂ \ {0}`.
+* `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
+  from `0`, and away from `0` and `∞`.
+* `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
+  `OnePoint.tendsto_cylinderCoord_fst_nhdsNE_coe_zero`,
+  `OnePoint.tendsto_cylinderCoord_fst_nhdsNE_infty`: `s → -∞` at `0` and `s → +∞` at `∞`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, whose Floer trajectory domains carry cylindrical
+  coordinates on their cylinders.
+-/
+
+public section
+
+open Filter Real Topology
+
+namespace Complex
+
+/-- The cylindrical coordinates `(s, t) ∈ ℝ × ℝ/ℤ` of a complex number `z`, characterized for
+`z ≠ 0` by `z = exp (2π (s + i t))`: `s = log ‖z‖ / (2π)` and `t` is the class of
+`arg z / (2π)`. At `z = 0` the formula gives `(0, 0)`. -/
+noncomputable def cylinderCoord (z : ℂ) : ℝ × AddCircle (1 : ℝ) :=
+  (Real.log ‖z‖ / (2 * π), ((arg z / (2 * π) : ℝ) : AddCircle (1 : ℝ)))
+
+theorem cylinderCoord_def (z : ℂ) :
+    cylinderCoord z = (Real.log ‖z‖ / (2 * π), ((arg z / (2 * π) : ℝ) : AddCircle (1 : ℝ))) :=
+  (rfl)
+
+@[simp]
+theorem cylinderCoord_fst (z : ℂ) : (cylinderCoord z).1 = Real.log ‖z‖ / (2 * π) := by
+  rw [cylinderCoord_def]
+
+@[simp]
+theorem cylinderCoord_snd (z : ℂ) :
+    (cylinderCoord z).2 = ((arg z / (2 * π) : ℝ) : AddCircle (1 : ℝ)) := by
+  rw [cylinderCoord_def]
+
+@[simp]
+theorem cylinderCoord_zero : cylinderCoord 0 = (0, 0) := by
+  simp [cylinderCoord_def]
+
+/-- The angular coordinate of `z`, seen in the unit circle, is `exp (i arg z)`. -/
+theorem toCircle_cylinderCoord_snd (z : ℂ) :
+    AddCircle.toCircle (cylinderCoord z).2 = Circle.exp (arg z) := by
+  rw [cylinderCoord_snd, AddCircle.toCircle_apply_mk]
+  congr 1
+  field_simp
+
+/-- The parametrization `(s, t) ↦ exp (2π (s + i t))` of the punctured plane by the cylinder
+`ℝ × ℝ/ℤ`, written as `e^{2πs} · e^{2πit}`. -/
+noncomputable def cylinderExp (p : ℝ × AddCircle (1 : ℝ)) : ℂ :=
+  (Real.exp (2 * π * p.1) : ℂ) * AddCircle.toCircle p.2
+
+theorem cylinderExp_def (p : ℝ × AddCircle (1 : ℝ)) :
+    cylinderExp p = (Real.exp (2 * π * p.1) : ℂ) * AddCircle.toCircle p.2 :=
+  (rfl)
+
+theorem cylinderExp_mk (s t : ℝ) :
+    cylinderExp (s, (t : AddCircle (1 : ℝ))) = exp (2 * π * (s + t * I)) := by
+  rw [cylinderExp_def, AddCircle.toCircle_apply_mk, Circle.coe_exp, ofReal_exp, ← exp_add]
+  congr 1
+  push_cast
+  ring
+
+@[simp]
+theorem norm_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
+    ‖cylinderExp p‖ = Real.exp (2 * π * p.1) := by
+  simp [cylinderExp_def, norm_exp]
+
+theorem cylinderExp_ne_zero (p : ℝ × AddCircle (1 : ℝ)) : cylinderExp p ≠ 0 := by
+  rw [← norm_ne_zero_iff, norm_cylinderExp]
+  exact (Real.exp_pos _).ne'
+
+@[fun_prop]
+theorem continuous_cylinderExp : Continuous cylinderExp := by
+  rw [show cylinderExp = _ from funext cylinderExp_def]
+  fun_prop
+
+theorem cylinderExp_cylinderCoord {z : ℂ} (hz : z ≠ 0) : cylinderExp (cylinderCoord z) = z := by
+  rw [cylinderExp_def, toCircle_cylinderCoord_snd, cylinderCoord_fst,
+    mul_div_cancel₀ _ (by positivity : (2 * π : ℝ) ≠ 0), Real.exp_log (norm_pos_iff.2 hz),
+    Circle.coe_exp, norm_mul_exp_arg_mul_I]
+
+/-- For `z ≠ 0`, `z = exp (2π (s + i t))` with `s` the first cylindrical coordinate of `z` and
+`t = arg z / (2π)` a representative of the second. -/
+theorem exp_two_pi_mul_cylinderCoord {z : ℂ} (hz : z ≠ 0) :
+    exp (2 * π * ((cylinderCoord z).1 + (arg z / (2 * π) : ℝ) * I)) = z := by
+  conv_rhs => rw [← cylinderExp_cylinderCoord hz]
+  rw [← cylinderExp_mk, ← cylinderCoord_snd]
+
+@[simp]
+theorem cylinderCoord_cylinderExp (p : ℝ × AddCircle (1 : ℝ)) :
+    cylinderCoord (cylinderExp p) = p := by
+  ext
+  · rw [cylinderCoord_fst, norm_cylinderExp, Real.log_exp]
+    field_simp
+  · apply AddCircle.injective_toCircle one_ne_zero
+    rw [toCircle_cylinderCoord_snd, cylinderExp_def, arg_ofReal_mul (Real.exp_pos _),
+      Circle.exp_arg]
+
+/-- The cylindrical coordinates of `exp (2π (s + i t))` are `(s, [t])`. -/
+theorem cylinderCoord_exp (s t : ℝ) :
+    cylinderCoord (exp (2 * π * (s + t * I))) = (s, (t : AddCircle (1 : ℝ))) := by
+  rw [← cylinderExp_mk, cylinderCoord_cylinderExp]
+
+/-- The cylindrical coordinates are injective on the punctured plane. -/
+theorem cylinderCoord_injOn : Set.InjOn cylinderCoord {z | z ≠ 0} := fun z hz w hw h => by
+  rw [← cylinderExp_cylinderCoord hz, h, cylinderExp_cylinderCoord hw]
+
+/-- Every point of the cylinder is the pair of cylindrical coordinates of a point. -/
+theorem cylinderCoord_surjective : Function.Surjective cylinderCoord :=
+  fun p => ⟨cylinderExp p, cylinderCoord_cylinderExp p⟩
+
+/-- The cylindrical coordinates are continuous at every `z ≠ 0`. -/
+theorem continuousAt_cylinderCoord {z : ℂ} (hz : z ≠ 0) : ContinuousAt cylinderCoord z := by
+  refine ContinuousAt.prodMk ?_ ?_
+  · exact ((continuous_norm.continuousAt).log (norm_ne_zero_iff.2 hz)).div_const _
+  · have h := (AddCircle.homeomorphAddCircle (2 * π) 1 (by positivity) one_ne_zero).continuous
+      |>.continuousAt.comp (continuousAt_arg_coe_angle hz)
+    refine h.congr (Eventually.of_forall fun w => ?_)
+    -- `Real.Angle` is `AddCircle (2 * π)` by definition and `ℝ → Real.Angle` is the quotient
+    -- map; restating the goal in `AddCircle (2 * π)` lets `homeomorphAddCircle_apply_mk` apply.
+    change AddCircle.homeomorphAddCircle (2 * π) 1 _ _ ((arg w : ℝ) : AddCircle (2 * π)) =
+      (cylinderCoord w).2
+    rw [AddCircle.homeomorphAddCircle_apply_mk, cylinderCoord_snd]
+    congr 1
+    field_simp
+
+theorem continuousOn_cylinderCoord : ContinuousOn cylinderCoord {0}ᶜ :=
+  fun _ hz => (continuousAt_cylinderCoord hz).continuousWithinAt
+
+/-- The homeomorphism between the punctured plane and the cylinder `ℝ × ℝ/ℤ` given by the
+cylindrical coordinates; its inverse is `(s, t) ↦ exp (2π (s + i t))`. -/
+noncomputable def cylinderCoordHomeomorph : {z : ℂ // z ≠ 0} ≃ₜ ℝ × AddCircle (1 : ℝ) where
+  toFun z := cylinderCoord z
+  invFun p := ⟨cylinderExp p, cylinderExp_ne_zero p⟩
+  left_inv z := Subtype.ext (cylinderExp_cylinderCoord z.prop)
+  right_inv := cylinderCoord_cylinderExp
+  continuous_toFun := continuousOn_iff_continuous_domRestrict.1 continuousOn_cylinderCoord
+  continuous_invFun := by fun_prop
+
+@[simp]
+theorem cylinderCoordHomeomorph_apply (z : {z : ℂ // z ≠ 0}) :
+    cylinderCoordHomeomorph z = cylinderCoord z :=
+  (rfl)
+
+@[simp]
+theorem coe_cylinderCoordHomeomorph_symm_apply (p : ℝ × AddCircle (1 : ℝ)) :
+    (cylinderCoordHomeomorph.symm p : ℂ) = cylinderExp p :=
+  (rfl)
+
+/-- The first cylindrical coordinate tends to `-∞` at `0`. -/
+theorem tendsto_cylinderCoord_fst_nhdsNE_zero :
+    Tendsto (fun z => (cylinderCoord z).1) (𝓝[≠] 0) atBot := by
+  simp only [cylinderCoord_fst]
+  exact (tendsto_log_nhdsGT_zero.comp tendsto_norm_nhdsNE_zero).atBot_div_const (by positivity)
+
+/-- The first cylindrical coordinate tends to `+∞` at `∞`. -/
+theorem tendsto_cylinderCoord_fst_cocompact :
+    Tendsto (fun z => (cylinderCoord z).1) (cocompact ℂ) atTop := by
+  simp only [cylinderCoord_fst]
+  exact (tendsto_log_atTop.comp tendsto_norm_cocompact_atTop).atTop_div_const (by positivity)
+
+end Complex
+
+namespace OnePoint
+
+/-- The cylindrical coordinates `Complex.cylinderCoord` on the Riemann sphere `OnePoint ℂ`,
+with the value `(0, 0)` at `∞`, the same as at `0`. -/
+noncomputable def cylinderCoord (x : OnePoint ℂ) : ℝ × AddCircle (1 : ℝ) :=
+  x.elim (0, 0) Complex.cylinderCoord
+
+@[simp]
+theorem cylinderCoord_coe (z : ℂ) : cylinderCoord z = Complex.cylinderCoord z :=
+  (rfl)
+
+@[simp]
+theorem cylinderCoord_infty : cylinderCoord ∞ = (0, 0) :=
+  (rfl)
+
+/-- The cylindrical coordinates take the same value at `∞` as at `0`. -/
+theorem cylinderCoord_infty_eq_coe_zero :
+    cylinderCoord ∞ = cylinderCoord ((0 : ℂ) : OnePoint ℂ) := by
+  simp
+
+/-- The cylindrical coordinates on the Riemann sphere are continuous away from `0` and `∞`. -/
+theorem continuousOn_cylinderCoord :
+    ContinuousOn cylinderCoord {((0 : ℂ) : OnePoint ℂ), ∞}ᶜ := by
+  intro x hx
+  induction x using OnePoint.rec with
+  | infty => simp at hx
+  | coe z =>
+    have hz : z ≠ 0 := fun h => hx (by simp [h])
+    refine (continuousAt_coe.2 ?_).continuousWithinAt
+    exact Complex.continuousAt_cylinderCoord hz
+
+/-- On the Riemann sphere, the first cylindrical coordinate tends to `+∞` at `∞`. -/
+theorem tendsto_cylinderCoord_fst_nhdsNE_infty :
+    Tendsto (fun x => (cylinderCoord x).1) (𝓝[≠] ∞) atTop := by
+  rw [nhdsNE_infty_eq, coclosedCompact_eq_cocompact, tendsto_map'_iff]
+  exact Complex.tendsto_cylinderCoord_fst_cocompact
+
+/-- On the Riemann sphere, the first cylindrical coordinate tends to `-∞` at `0`. -/
+theorem tendsto_cylinderCoord_fst_nhdsNE_coe_zero :
+    Tendsto (fun x => (cylinderCoord x).1) (𝓝[≠] ((0 : ℂ) : OnePoint ℂ)) atBot := by
+  have h : ((↑) : ℂ → OnePoint ℂ) ⁻¹' {((0 : ℂ) : OnePoint ℂ)}ᶜ = {0}ᶜ := by ext; simp
+  rw [nhdsWithin_coe, h, tendsto_map'_iff]
+  exact Complex.tendsto_cylinderCoord_fst_nhdsNE_zero
+
+end OnePoint
+
+end
