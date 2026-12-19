@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BrokenTrajectory.Space
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
 
 /-!
 # Spaces of broken trajectories of a negative gradient flow
@@ -102,8 +101,7 @@ theorem brokenTrajectoryRecords_negGradientFlow_eq_trajectoryRecords
       (negGradientFlow g hf).trajectoryRecords f p r c :=
   Flow.brokenTrajectoryRecords_eq_trajectoryRecords_of_forall_notMem
     (hf.continuous (n := 2)) (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf))
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     (negGradientFlow_eq_self g hf hp) (negGradientFlow_eq_self g hf hr) hpr
     (fun y hy ↦ hcrit y ((forall_negGradientFlow_eq_self_iff g hf).1 hy)) c
 
@@ -121,8 +119,7 @@ theorem value_lt_of_mem_brokenTrajectorySpace_negGradientFlow (hf : ContMDiff �
     f y < f x :=
   Flow.value_lt_of_mem_brokenTrajectorySpace (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) hw
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hw
 
 /-- The space of broken trajectories of the negative gradient flow from `x` to `y` is empty when
 `f x ≤ f y`. -/
@@ -131,8 +128,7 @@ theorem brokenTrajectorySpace_negGradientFlow_eq_empty_of_value_le
     (negGradientFlow g hf).brokenTrajectorySpace f c x y = ∅ :=
   Flow.brokenTrajectorySpace_eq_empty_of_value_le (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) hxy
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) hxy
 
 /-- **Without an intermediate critical value the boundary is empty.** If no critical point of `f`
 takes a value strictly between `f y` and `f x`, the boundary of the space of broken trajectories
@@ -143,8 +139,7 @@ theorem brokenTrajectorySpaceBoundary_negGradientFlow_eq_empty_of_forall_notMem
     (negGradientFlow g hf).brokenTrajectorySpaceBoundary f c x y = ∅ :=
   Flow.brokenTrajectorySpaceBoundary_eq_empty_of_forall_notMem (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf))
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf)
     fun z hz ↦ hcrit z ((forall_negGradientFlow_eq_self_iff g hf).1 hz)
 
 end Spaces
@@ -164,8 +159,7 @@ noncomputable def negGradientBrokenTrajectorySpaceComp (x y z : criticalPoints �
       (negGradientFlow g hf).brokenTrajectorySpace f c x z) :=
   Flow.brokenTrajectorySpaceConcat (hf.continuous (n := 2))
     (antitone_negGradientFlow g hf)
-    (fun _ ↦ Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti
-      (strictAnti_negGradientFlow g hf)) fun i ↦ hc i y
+    (fun _ ↦ negGradientFlow_apply_eq_self_of_forall_apply_eq g hf) fun i ↦ hc i y
 
 /-- The record underlying a composite is the concatenation of the records. -/
 @[simp]

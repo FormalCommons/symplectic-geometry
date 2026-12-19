@@ -7,7 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import Mathlib.Geometry.Manifold.Metrizable
-import SymplecticGeometry.Dynamics.Flow.StrictLyapunov
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
+import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Breaking
 import SymplecticGeometry.Geometry.Manifold.Morse.GradientLike.Flow
 
 /-!
@@ -24,8 +25,8 @@ The function `f` is a strict Lyapunov function of the flow: it never increases a
 (`SymplecticGeometry.antitone_negGradientFlow`), and an orbit along which it is constant is a rest
 point (`SymplecticGeometry.negGradientFlow_apply_eq_self_of_forall_apply_eq`), whose rest points
 are the critical points of `f`. Each theorem here is then the case of the negative gradient flow
-of the corresponding statement in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov.lean`, which
-holds for any flow with a strict Lyapunov function on a compact metrizable space; `M` is
+of the corresponding statement in `SymplecticGeometry/Dynamics/Flow/StrictLyapunov/Breaking.lean`,
+which holds for any flow with a strict Lyapunov function on a compact metrizable space; `M` is
 metrizable by `Manifold.metrizableSpace`.
 
 ## Main declarations
@@ -80,13 +81,6 @@ theorem mem_criticalPoints_of_forall_apply_negGradientFlow_eq (hf : ContMDiff �
   rw [← criticalPoints_neg]
   exact hX.mem_criticalPoints_of_forall_flow_apply_eq (isMIntegralCurve_negGradientFlow g hf y)
     (hf.neg.mdifferentiableAt (by norm_num)) fun t ↦ by simp only [Pi.neg_apply, hy t]
-
-/-- **An orbit along which `f` is constant is a rest point** of the negative gradient flow, since
-`f` decreases strictly along the orbit of every point that the flow moves. -/
-theorem negGradientFlow_apply_eq_self_of_forall_apply_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
-    {y : M} (hy : ∀ t, f (negGradientFlow g hf t y) = f y) (t : ℝ) :
-    negGradientFlow g hf t y = y :=
-  Flow.apply_eq_self_of_forall_apply_eq_of_strictAnti (strictAnti_negGradientFlow g hf) hy t
 
 /-- The rest points of the negative gradient flow are critical points of `f`. -/
 theorem mem_criticalPoints_of_forall_negGradientFlow_apply_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
