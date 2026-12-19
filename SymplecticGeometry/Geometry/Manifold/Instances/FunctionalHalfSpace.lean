@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.OfHomeomorph
 import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 
 /-!
 # The half-space cut out by a continuous linear functional as a model with corners
@@ -27,8 +28,10 @@ When `E` is finite dimensional, the boundary of a space `M` charted on the half-
 the hyperplane `LinearMap.ker f`, one dimension lower
 (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`; the dimension count is Mathlib's
 `Module.Dual.finrank_ker_add_one_of_ne_zero`). Its charts are the charts of `M` restricted to the
-boundary and followed by the projection `ContinuousLinearMap.projKerOfRightInverse` onto `ker f`
-along a vector on which `f` is `1`; on the boundary this projection is the identity. This is Tau
+boundary and followed by Tau Ceti's projection `ContinuousLinearMap.projKerAlong` onto `ker f`
+along a vector on which `f` is `1`; on the boundary this projection is the identity. A point is on
+the boundary exactly when `f` vanishes at its image under any chart whose source contains it
+(`ContinuousLinearMap.mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source`). This is Tau
 Ceti's general construction `ModelWithCorners.boundaryChartedSpaceOfHomeomorph`, applied as Tau
 Ceti's `TauCeti.halfSpaceBoundaryChartedSpace` applies it to `TauCeti.modelWithCornersHalfSpace`;
 the structure and its chart lemmas adapt that definition and its lemmas
@@ -156,12 +159,16 @@ theorem halfSpaceModelWithCorners_mem_frontier_range_iff (x : {x : E | 0 ≤ f x
       f x = 0 := by
   rw [frontier_range_halfSpaceModelWithCorners, coe_halfSpaceModelWithCorners, mem_ofPred_eq]
 
-section Boundary
+/-- When `E` is finite dimensional, a point of a space charted on the half-space `{x | 0 ≤ f x}`
+lies in its boundary exactly when `f` vanishes at its image under any chart `e` whose source
+contains it. -/
+theorem mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source [FiniteDimensional ℝ E]
+    {e : OpenPartialHomeomorph M {x : E | 0 ≤ f x}} {x : M} (hx : x ∈ e.source) :
+    x ∈ (f.halfSpaceModelWithCorners hf).boundary M ↔ f (e x) = 0 :=
+  (ModelWithCorners.mem_boundary_iff_mem_frontier_range_of_finiteDimensional hx).trans
+    (f.halfSpaceModelWithCorners_mem_frontier_range_iff hf _)
 
-/-- The projection of `E` onto `ker f` along a vector on which `f` is `1`. -/
-private noncomputable def kerProj : E →L[ℝ] LinearMap.ker (f : E →ₗ[ℝ] ℝ) :=
-  f.projKerOfRightInverse (toSpanSingleton ℝ (exists_apply_eq_one f hf).choose) fun c => by
-    simp [(exists_apply_eq_one f hf).choose_spec]
+section Boundary
 
 variable (E) in
 /-- The points of the half-space that the half-space model sends to the frontier of its range are
@@ -178,14 +185,19 @@ private noncomputable def frontierHomeomorph :
   continuous_toFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun := (continuous_subtypeVal.subtype_mk _).subtype_mk _
 
-/-- The projection onto `ker f` extends the identification of the frontier points of the
-half-space with `ker f`. -/
-private theorem kerProj_eq_frontierHomeomorph
+/-- The identification of the frontier points of the half-space with `ker f` keeps each point. -/
+private theorem coe_frontierHomeomorph_apply
     (x : {x : {x : E | 0 ≤ f x} //
       f.halfSpaceModelWithCorners hf x ∈ frontier (range (f.halfSpaceModelWithCorners hf))}) :
-    kerProj f hf x.val.val = frontierHomeomorph E f hf x := by
-  unfold kerProj
-  exact f.projKerOfRightInverse_apply_idem _ _ (frontierHomeomorph E f hf x)
+    (frontierHomeomorph E f hf x : E) = x.val.val := (rfl)
+
+/-- The projection onto `ker f` along a vector `v` with `f v ≠ 0` extends the identification of
+the frontier points of the half-space with `ker f`. -/
+private theorem projKerAlong_eq_frontierHomeomorph {v : E} (hv : f v ≠ 0)
+    (x : {x : {x : E | 0 ≤ f x} //
+      f.halfSpaceModelWithCorners hf x ∈ frontier (range (f.halfSpaceModelWithCorners hf))}) :
+    f.projKerAlong v hv x.val.val = frontierHomeomorph E f hf x := by
+  rw [← coe_frontierHomeomorph_apply f hf x, f.projKerAlong_apply_idem v hv]
 
 /-- The inverse of the identification of the frontier points of the half-space with `ker f`,
 as a point of the half-space, is the inverse of the half-space model. -/
@@ -199,13 +211,14 @@ variable [FiniteDimensional ℝ E] (M)
 /-- The charted-space structure on the boundary of a space `M` charted on the half-space
 `{x | 0 ≤ f x}`, with `E` finite dimensional, modelled on the hyperplane `ker f`. Its charts are
 the charts of `M` restricted to the boundary and followed by the projection
-`ContinuousLinearMap.projKerOfRightInverse` of `E` onto `ker f` along a vector on which `f` is
-`1`. The implementation is opaque; use the characteristic lemmas below to reason about its
-charts. -/
+`ContinuousLinearMap.projKerAlong` of `E` onto `ker f` along a vector on which `f` is `1`. The
+implementation is opaque; use the characteristic lemmas below to reason about its charts. -/
 @[irreducible, instance] noncomputable def halfSpaceBoundaryChartedSpace :
     ChartedSpace (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) ((f.halfSpaceModelWithCorners hf).boundary M) :=
   (f.halfSpaceModelWithCorners hf).boundaryChartedSpaceOfHomeomorph M (frontierHomeomorph E f hf)
-    (fun x => kerProj f hf x.val) (kerProj_eq_frontierHomeomorph f hf)
+    (fun x => f.projKerAlong (exists_apply_eq_one f hf).choose
+      (by simp [(exists_apply_eq_one f hf).choose_spec]) x.val)
+    (f.projKerAlong_eq_frontierHomeomorph hf _)
 
 /-- The atlas of the boundary is the range of its preferred charts. -/
 theorem halfSpaceBoundaryChartedSpace_atlas :
@@ -246,8 +259,9 @@ theorem coe_halfSpaceBoundaryChartedSpace_chartAt_apply
     (chartAt (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) p q : E) = chartAt {x : E | 0 ≤ f x} (p : M) q := by
   unfold halfSpaceBoundaryChartedSpace
   rw [ModelWithCorners.boundaryChartedSpaceOfHomeomorph_chartAt_apply]
-  exact congrArg Subtype.val (kerProj_eq_frontierHomeomorph f hf ⟨_,
-    (ModelWithCorners.mem_boundary_iff_mem_frontier_range_of_finiteDimensional hq).1 q.property⟩)
+  exact congrArg Subtype.val (f.projKerAlong_eq_frontierHomeomorph hf _ ⟨_,
+    (f.halfSpaceModelWithCorners_mem_frontier_range_iff hf _).2
+      ((f.mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source hf hq).1 q.property)⟩)
 
 /-- On its target, the inverse of the preferred boundary chart at `p` is the inverse of the
 preferred chart of `M` at `p`. -/
