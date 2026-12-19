@@ -572,12 +572,9 @@ theorem sigmaMap_deleteComponentDiffeomorph_apply (e : Iso I n d d') (v : ι)
     (x : Σ i : {i // i ≠ v}, X i) :
     Sigma.map Subtype.val (fun _ ↦ id) (e.deleteComponentDiffeomorph v x) =
       e (Sigma.map Subtype.val (fun _ ↦ id) x) := by
-  -- `rw [Diffeomorph.sigmaCongr_apply]` finds no instance here: the family has the type
-  -- `X i ≃ₘ^n⟮I, I⟯ X' (e.vertexEquiv i)`, which is the type that `sigmaCongr` asks for only
-  -- after unfolding `Equiv.subtypeEquiv`. So the lemma is applied as a term.
-  rw [deleteComponentDiffeomorph_def]
-  exact (congrArg (Sigma.map Subtype.val fun _ ↦ id) (Diffeomorph.sigmaCongr_apply _ _ x)).trans
-    (e.mk_componentDiffeomorph_apply x.1 x.2)
+  obtain ⟨i, y⟩ := x
+  rw [deleteComponentDiffeomorph_def, Diffeomorph.sigmaMap_sigmaCongr_subtypeEquiv_apply,
+    mk_componentDiffeomorph_apply, Sigma.map_mk, id_eq]
 
 /-- **The restriction of an isomorphism to the other components.** An isomorphism `e` carries the
 components other than `v` onto the components other than `e.vertexEquiv v`, and restricts to an
