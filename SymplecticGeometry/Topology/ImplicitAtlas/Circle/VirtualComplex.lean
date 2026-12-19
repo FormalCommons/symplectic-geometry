@@ -30,7 +30,11 @@ indices. This file builds the equivariant analogue of Tau Ceti's partial virtual
   comparisons `deformationPairArrow` commute with the circle too, and are maps of these functors
   (`deformationCirclePairRestriction`, `deformationCirclePairArrow`). Each of these is built with
   `CirclePair.homMk` from Tau Ceti's map, which is its image under the faithful functor
-  `CirclePair.forget`, so their laws are Tau Ceti's.
+  `CirclePair.forget`, so their laws are Tau Ceti's. As in `Topology/Category/CirclePair.lean`,
+  each pointwise `simp` lemma about them comes in two forms: one for points typed as
+  `D_(I,J,B)`, and a primed one for points typed as the ambient space of the circle pair, which
+  goes through the identifications `deformationCirclePairHomeomorph` and
+  `deformationCirclePairFunctorHomeomorph`; with the primed forms, `ext; simp` proves their laws.
 * **Invariant equivariant chains.** For an action `L` of a monoid `G` on a coefficient object and
   an action `P` of `G` on a circle pair, the limit of `circleChains.diagonalAction L P` is the
   complex of `G`-invariant equivariant chains; it is a functor of `P`
@@ -145,6 +149,26 @@ def deformationCirclePair (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) : Circ
     (𝒮.deformationContinuousSMul I hJB) (𝒜.deformationSupport I hJB K)ᶜ
     (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB)
 
+/-- The ambient space of the deformation circle pair of `K` is `D_(I,J,B)`: the identity of
+`D_(I,J,B)`, read as a homeomorphism from the ambient space of the pair underlying
+`deformationCirclePair`. As for `CirclePair.ofHomeomorph`, the two types agree only after
+unfolding, so the pointwise lemmas about points typed as that ambient space, such as those that
+`ext` produces, go through it. -/
+def deformationCirclePairHomeomorph (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    (CirclePair.forget.obj (𝒮.deformationCirclePair hK I hJB)).fst ≃ₜ 𝒜.deformationSpace I hJB :=
+  Homeomorph.refl _
+
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as for `CirclePair.ofHomeomorph_apply`.
+theorem deformationCirclePairHomeomorph_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (p : (CirclePair.forget.obj (𝒮.deformationCirclePair hK I hJB)).fst) :
+    𝒮.deformationCirclePairHomeomorph hK I hJB p = p :=
+  (rfl)
+
+theorem deformationCirclePairHomeomorph_symm_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (p : 𝒜.deformationSpace I hJB) : (𝒮.deformationCirclePairHomeomorph hK I hJB).symm p = p :=
+  (rfl)
+
 /-- The circle acts on the deformation circle pair of `K` by `deformationCircleAction`. -/
 @[simp]
 theorem act_deformationCirclePair_fst_apply (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
@@ -155,6 +179,18 @@ theorem act_deformationCirclePair_fst_apply (I : Finset A) {J B : Finset A} (hJB
   haveI := 𝒮.deformationContinuousSMul I hJB
   (CirclePair.of_act_fst_apply _ _ (𝒮.mapsTo_smul_compl_deformationSupport hK I hJB) z p).trans
     (𝒮.deformation_smul_def I hJB z p)
+
+/-- The circle acts on the deformation circle pair of `K` by `deformationCircleAction`, read
+through `deformationCirclePairHomeomorph`. Unlike `act_deformationCirclePair_fst_apply`, this
+applies to `p` typed as a point of the ambient space of the pair underlying
+`deformationCirclePair`. -/
+@[simp]
+theorem act_deformationCirclePair_fst_apply' (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (z : Circle) (p : (CirclePair.forget.obj (𝒮.deformationCirclePair hK I hJB)).fst) :
+    TopPair.Hom.fst (CirclePair.act (𝒮.deformationCirclePair hK I hJB) z) p =
+      (𝒮.deformationCirclePairHomeomorph hK I hJB).symm
+        (𝒮.deformationCircleAction I hJB z (𝒮.deformationCirclePairHomeomorph hK I hJB p)) :=
+  𝒮.act_deformationCirclePair_fst_apply hK I hJB z p
 
 /-- A map of pairs between deformation circle pairs commutes with the actions of the circle once
 its map of deformation spaces does; this is the condition of `CirclePair.homMk`. -/
@@ -169,11 +205,11 @@ theorem act_comp_eq_comp_act_of_fst {K' : Set X} (hK' : ∀ z : Circle, z • K'
     CirclePair.act (𝒮.deformationCirclePair hK I hJB) z ≫ f =
       f ≫ CirclePair.act (𝒮.deformationCirclePair hK' I' hJ'B) z :=
   TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun p ↦ by
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app]
-    -- The point `p` is typed as a point of the circle pair, and `rw` with the pointwise lemmas,
-    -- which take it in `D_(I,J,B)`, cannot see through that; the terms below unify the two.
-    exact (congrArg _ (𝒮.act_deformationCirclePair_fst_apply hK I hJB z p)).trans
-      ((hf z p).trans (𝒮.act_deformationCirclePair_fst_apply hK' I' hJ'B z _).symm)
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
+      act_deformationCirclePair_fst_apply', act_deformationCirclePair_fst_apply',
+      deformationCirclePairHomeomorph_apply, deformationCirclePairHomeomorph_apply,
+      deformationCirclePairHomeomorph_symm_apply, deformationCirclePairHomeomorph_symm_apply]
+    exact hf z p
 
 /-- **The deformation pair with the actions of `Γ_B` and of the circle.** For a subset `K ⊆ X`
 invariant under the circle, the deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` with the action of
@@ -209,6 +245,29 @@ theorem deformationCirclePairFunctor_obj (I : Finset A) {J B : Finset A} (hJB : 
     (𝒮.deformationCirclePairFunctor hK I hJB).obj Y = 𝒮.deformationCirclePair hK I hJB :=
   (rfl)
 
+/-- The ambient space of the values of `deformationCirclePairFunctor` is `D_(I,J,B)`: the identity
+of `D_(I,J,B)`, read as a homeomorphism from the ambient space of the pair underlying the value at
+`Y`. This is `deformationCirclePairHomeomorph` for points typed as those that `ext` produces on
+maps of these functors, which `simp` cannot retype as points of `deformationCirclePair`. -/
+def deformationCirclePairFunctorHomeomorph (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hK I hJB).obj Y)).fst ≃ₜ
+      𝒜.deformationSpace I hJB :=
+  Homeomorph.refl _
+
+-- Not `@[simp]`: the right side puts a point typed as one space where the other is expected,
+-- which `simp` cannot see through, as for `CirclePair.ofHomeomorph_apply`.
+theorem deformationCirclePairFunctorHomeomorph_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hK I hJB).obj Y)).fst) :
+    𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y p = p :=
+  (rfl)
+
+theorem deformationCirclePairFunctorHomeomorph_symm_apply (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationSpace I hJB) :
+    (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y).symm p = p :=
+  (rfl)
+
 /-- The element `g` of `Γ_B` acts on the deformation circle pair of `K` by the map of Tau Ceti's
 deformation pair functor. -/
 -- Not `@[simp]`: the pair underlying the right side is typed as Tau Ceti's, so that Tau Ceti's
@@ -230,6 +289,22 @@ theorem forget_map_deformationCirclePairFunctor_map_fst_apply (I : Finset A) {J 
   rw [forget_map_deformationCirclePairFunctor_map]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairFunctor_map_fst_apply I hJB K g p
+
+/-- The element `g` of `Γ_B` acts on the deformation circle pair of `K` by
+`deformationAction g`, read through `deformationCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationCirclePairFunctor_map_fst_apply`, this applies to `p` typed as a point of
+the ambient space of the pair underlying the circle pair. -/
+@[simp]
+theorem forget_map_deformationCirclePairFunctor_map_fst_apply' (I : Finset A) {J B : Finset A}
+    (hJB : J ⊆ B) (g : (α : B) → Γ α)
+    (p : (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hK I hJB).obj
+      (SingleObj.star _))).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map ((𝒮.deformationCirclePairFunctor hK I hJB).map
+      (X := SingleObj.star _) (Y := SingleObj.star _) g)) p =
+      (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB (SingleObj.star _)).symm
+        (𝒜.deformationAction I hJB g
+          (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB (SingleObj.star _) p)) :=
+  𝒮.forget_map_deformationCirclePairFunctor_map_fst_apply hK I hJB g p
 
 include hL in
 /-- **Restriction of the deformation circle pairs.** For invariant sets `K ⊆ L`, Tau Ceti's
@@ -274,6 +349,20 @@ theorem forget_map_deformationCirclePairRestriction_app_fst_apply (I : Finset A)
   rw [forget_map_deformationCirclePairRestriction_app]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairRestriction_app_fst_apply I hJB h Y p
+
+/-- The restriction of the deformation circle pairs is the identity on `D_(I,J,B)`, read through
+`deformationCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationCirclePairRestriction_app_fst_apply`, this applies to `p` typed as a point
+of the ambient space of the pair underlying the circle pair of `L`. -/
+@[simp]
+theorem forget_map_deformationCirclePairRestriction_app_fst_apply' (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (h : K ⊆ L) (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hL I hJB).obj Y)).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationCirclePairRestriction hK hL I hJB h).app Y)) p =
+      (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y).symm
+        (𝒮.deformationCirclePairFunctorHomeomorph hL I hJB Y p) :=
+  𝒮.forget_map_deformationCirclePairRestriction_app_fst_apply hK hL I hJB h Y p
 
 /-- **The comparison of deformation circle pairs.** For `I ⊆ I' ⊆ J' ⊆ J ⊆ B` and an invariant set
 `K`, Tau Ceti's comparison `deformationPairArrow`, induced by the comparison map
@@ -326,6 +415,22 @@ theorem forget_map_deformationCirclePairArrow_app_fst_apply {I I' J J' B : Finse
   rw [forget_map_deformationCirclePairArrow_app]
   -- The two sides of Tau Ceti's lemma type the pair as Tau Ceti's, which is this one by definition.
   exact 𝒜.deformationPairArrow_app_fst_apply hII' hI'J' hJ'J hJB K Y p
+
+/-- The comparison of deformation circle pairs is the comparison map of deformation spaces, read
+through `deformationCirclePairFunctorHomeomorph`. Unlike
+`forget_map_deformationCirclePairArrow_app_fst_apply`, this applies to `p` typed as a point of
+the ambient space of the pair underlying the source circle pair. -/
+@[simp]
+theorem forget_map_deformationCirclePairArrow_app_fst_apply' {I I' J J' B : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B)
+    (Y : SingleObj ((α : B) → Γ α))
+    (p : (CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor hK I hJB).obj Y)).fst) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationCirclePairArrow hK hII' hI'J' hJ'J hJB).app Y)) p =
+      (𝒮.deformationCirclePairFunctorHomeomorph hK I' (hJ'J.trans hJB) Y).symm
+        (𝒜.deformationMap hII' (hII'.trans hI'J') hJ'J hJB subset_rfl
+          (𝒮.deformationCirclePairFunctorHomeomorph hK I hJB Y p) 0) :=
+  𝒮.forget_map_deformationCirclePairArrow_app_fst_apply hK hII' hI'J' hJ'J hJB Y p
 
 end Pairs
 
