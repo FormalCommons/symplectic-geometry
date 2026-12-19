@@ -9,9 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
 import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
-import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
-import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 
 /-!
 # The face inequalities of a box at a critical point
@@ -199,12 +197,10 @@ theorem exists_pos_forall_lt_comp_symm_and_comp_symm_lt {a : M}
   obtain ⟨r₁, hr₁, δ₁, hδ₁, h₁⟩ :=
     exists_pos_forall_lt_comp_symm g ha hA hP hAP hα hs hu haq hqa hq L₁ L₂ hL₁ hL₂
   -- The exit face is the entrance face for `-f`, `-A` and `1 - P`.
-  have hA' : ((-A : E →L[ℝ] E) : E →ₗ[ℝ] E) =
-      vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) (-f)) a := by
-    rw [mgradient_neg', vectorFieldChartDerivative_neg, ← hA, ContinuousLinearMap.toLinearMap_neg]
-  obtain ⟨hP', hAP', hs', hu'⟩ := ContinuousLinearMap.exponential_bounds_neg_one_sub hP hAP hs hu
-  obtain ⟨r₂, hr₂, δ₂, hδ₂, h₂⟩ :=
-    exists_pos_forall_lt_comp_symm g ha.neg hA' hP' hAP' hα hs' hu' haq hqa hq L₂ L₁ hL₂
+  obtain ⟨hA', hP', hAP', hs', hu'⟩ :=
+    vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
+  obtain ⟨r₂, hr₂, δ₂, hδ₂, h₂⟩ := exists_pos_forall_lt_comp_symm g ha.neg hA' hP' hAP' hα hs'
+    hu' haq hqa hq L₂ L₁ hL₂
     (fun v ↦ by simpa using hL₁ v)
   refine ⟨min r₁ r₂, lt_min hr₁ hr₂, min δ₁ δ₂, lt_min hδ₁ hδ₂, fun r hr hrr₀ z ↦
     ⟨fun hz1 hz2 ↦ h₁ r hr (hrr₀.trans (min_le_left _ _)) z hz1

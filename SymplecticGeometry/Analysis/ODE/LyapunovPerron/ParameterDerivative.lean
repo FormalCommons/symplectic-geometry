@@ -8,7 +8,7 @@ module
 import TauCeti.Analysis.Calculus.FDeriv.Remainder
 import TauCeti.Analysis.ODE.LyapunovPerron.Local
 import TauCeti.Analysis.ODE.LyapunovPerron.VectorField
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 public import TauCeti.Analysis.ODE.LyapunovPerron.Smooth
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
@@ -228,7 +228,7 @@ theorem exists_localStableGraph_of_contDiffAt_fderiv
       (isIntegralCurveOn_lyapunovPerronSolution hs hu hα hM hsmall (P w))
   · have h0 := lyapunovPerronSolution_zero_eq_add_lyapunovPerronGraphMap hs hu hα hM hsmall (P w)
     rw [← localStableGraphMap_def A P N r hs hu hr.le hN hsmall hα] at h0
-    simpa [ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P w, w, rfl⟩] using h0
+    simpa [ContinuousLinearMap.IsIdempotentElem.apply_apply hP w] using h0
   · exact (hasFDerivAt_lyapunovPerronSolution_apply hs hu hα hM hsmall hn hMn hδ
       (hSball _ hz) t.toNNReal).differentiableAt
   · exact norm_fderiv_lyapunovPerronSolution_apply_le hs hu hα hM hsmall hn hMn hδ
@@ -254,7 +254,7 @@ theorem localStableGraph_apply_eq_of_le {F : Type*} [NormedAddCommGroup F] [Norm
     {z : F} (hzρ : ‖P z‖ ≤ ρ) (hzρ' : ‖P z‖ ≤ ρ') :
     g z = g' z := by
   have hPP (w : F) : P (P w) = P w :=
-    ContinuousLinearMap.IsIdempotentElem.apply_coe_range hP ⟨P w, w, rfl⟩
+    ContinuousLinearMap.IsIdempotentElem.apply_apply hP w
   -- The point of the graph of `g'` over `P z` starts a curve confined to the smaller ball, hence
   -- to the larger one, so it lies on the graph of `g`.
   obtain ⟨⟨y, hy, hy0, hymaps⟩, -⟩ :=
