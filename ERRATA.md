@@ -3248,11 +3248,15 @@ Palais1960.
 - **Kind:** `difference`.
 - **Where:** `M6EWJ` *Implicit atlas with cell-like stratification*,
   statement `6DN98@1`, and `AP31C` *Stratified virtual cochain complexes*,
-  statement `QHR06@1`; [Pardon2016], Definitions 6.1.6 and 6.2.2.
+  statement `QHR06@1`; [Pardon2016], Definitions 6.1.6 and 6.2.2, and
+  Example 6.2.1.
 - **Difference:** Pardon gives each stratum $s$ a rank-one line
   $\mathfrak o_s$ with a parity, and odd coboundary maps
   $\mathfrak o_s\to\mathfrak o_t$, whose Koszul sign enters the differential
-  of the stratified complex; the plan fixes no sign for that differential.
+  of the stratified complex. The plan does the same in its paragraph on
+  atlases of `6DN98`: its lines have parities and its coboundaries are odd.
+  It writes no sign in the differential of the stratified complex, but with
+  odd coboundaries the Koszul rule gives Pardon's sign.
   The design of *Stratified virtual complexes* takes ungraded lines and
   coboundary isomorphisms
   (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification.Orientation`),
@@ -3261,10 +3265,24 @@ Palais1960.
   parities. Pardon's convention and the library's differ by a sign that
   depends only on $\dim s$ and the degree of a cochain of the piece of $s$;
   such a change of sign is an isomorphism of complexes, so the
-  quasi-isomorphism of `QHR06@1` holds for both.
+  quasi-isomorphism of `QHR06@1` holds for both. For the stratified relative
+  chains at a point of a manifold of dimension $d$ (Pardon's Example 6.2.1,
+  `SymplecticGeometry.stratifiedChains` in
+  `AlgebraicTopology/Singular/StratifiedChains.lean`), the columns are
+  indexed by the codimension $i=d-\dim s$, and the differential of the total
+  complex is, on the chains of degree $j$ of a stratum $s$, the sum of the
+  stratum maps with the sign $+1$ (`stratifiedChainsι_D₁`) and of $(-1)^i$
+  times the boundary of the chains (`stratifiedChainsι_D₂`). These are the
+  Koszul signs of $\mathfrak o_s\otimes C_*$, the line of parity $d-\dim s$
+  written to the left of the chains. The plan writes its lines to the
+  right of the complexes, as in $C_*\otimes\mathfrak o_s$; the map
+  $c\otimes o\mapsto(-1)^{ij}\,o\otimes c$ takes the complex with lines on
+  the right, with its Koszul signs, to the library's.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, in the TeX source of
-  its latest arXiv version; and the plan.
-- **Issue:** #17335.
+  its latest arXiv version (#17335); for the chains at a point, an account
+  of Pardon's Example 6.2.1 in #17402, which gives the parity $d-\dim s$;
+  and the plan.
+- **Issue:** #17335, #17402.
 
 ### Stratifications are compared with the plan's for finite posets only
 
