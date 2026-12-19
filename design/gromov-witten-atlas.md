@@ -210,10 +210,12 @@ definition is the plan's, read through that theorem.
 ### Divisors
 
 A compact codimension-two submanifold with boundary $D\subset M$ is given
-as a smooth embedding $\iota\colon N\to M$ of a compact manifold with
-boundary `N : Type`, modelled on Mathlib's half-space, of dimension
-$2m-2$, with $D=\iota(N)$ and $\partial D=\iota(\partial N)$
-(`StableMap.Divisor`). Transversality $u\pitchfork D$ is Pardon's
+by the sets $D$ and $\partial D$, for which a smooth embedding
+$\iota\colon N\to M$ exists of a compact manifold `N : Type`, modelled on
+any model with corners (Mathlib's half-space has no dimension zero), of
+dimension $2m-2$, with $D=\iota(N)$ and $\partial D=\iota(\partial N)$
+(`StableMap.Divisor`); the embedding is not part of the data.
+Transversality $u\pitchfork D$ is Pardon's
 Definition 9.2.2: $u$ misses $\partial D$, and at each $z\in u^{-1}(D)$,
 which is neither a node nor a mark, $du(T_zC)+d\iota(T N)=T_{u(z)}M$
 (`StableMap.IsTransverse`). The building issue reads Tau Ceti's
