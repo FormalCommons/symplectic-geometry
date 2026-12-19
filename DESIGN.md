@@ -4295,7 +4295,12 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   groups $\mathbb H(\mathcal X)$ with their uniqueness) and
   `Transverse.lean` (the count when every flow space is regular).
 - **Builds on:** *Homotopy K-sheaves* (the homotopy colimit and its
-  product), *Virtual fundamental class*, *Stratified virtual complexes*.
+  product), *Virtual fundamental class*, *Stratified virtual complexes*;
+  *Circle actions on implicit atlases* (only its chain models,
+  `AlgebraicTopology/ChainModel/` and
+  `AlgebraicTopology/FlowCategory/ChainModel.lean`, which the simplices of
+  the resolution carry, for `Augmented.lean`, `Resolution.lean` and
+  `Extension.lean`).
   `Novikov.lean` can start at once. Mathlib and Tau Ceti have simplicial sets,
   trivial Kan fibrations (Tau Ceti's
   `AlgebraicTopology/SimplicialSet/KanComplex/TrivialFibration.lean`) and
@@ -4320,8 +4325,9 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   `AlgebraicTopology/FlowCategory/Circle.lean` (the homology groups of a
   flow category diagram with a circle action are those of its fixed part).
 - **Builds on:** *Virtual fundamental class*; *Flow category diagrams*
-  (only for the files under `AlgebraicTopology/FlowCategory/`). Tau Ceti's
-  invariant chains of $G$-spaces
+  (only for the files under `AlgebraicTopology/FlowCategory/`:
+  `ChainModel.lean` needs only its `Basic.lean` and `ImplicitAtlas.lean`).
+  Tau Ceti's invariant chains of $G$-spaces
   (`AlgebraicTopology/Singular/EquivariantChains.lean`) and its Gysin
   sequences (`Topology/VectorBundle/Thom/Gysin.lean`) are the inputs to
   compare with. The localization in homology needs the adapted chain
@@ -4496,13 +4502,13 @@ behind.
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
 | 3 | *Coupling forms* | *Symplectic fibrations*, *Parallel transport*, *Integration over the fibre*, *Flux homomorphism* (only `Family.lean`), *Compatible symplectic forms* (only `Thurston.lean`, for `SimplyConnected.lean`); in `Curvature.lean`, the curvature identity and the local curvature formula wait only for *Symplectic fibrations* and *Parallel transport* (`Curvature.lean`), and the equivalence, in `HamiltonianHolonomy.lean`, also waits for `Holonomy.lean` and *Flux homomorphism* (`Family.lean`) |
 | 3 | *Lefschetz pencils* | *Asymptotically holomorphic sections*, *Symplectic blowup* (only `Weight/Basic.lean` and `Normalized/Weight.lean`, for the blowup at the base points), *Complex blowup* (only `Model.lean` and `ConnectedSum/Basic.lean`), *Poincaré duals of submanifolds*, *Parallel transport* (only `RadialTrivialization.lean`), *Stein and Weinstein structures* (only issues 25f, 25h and 25i of its design, for issue 6); `Basic.lean` can start at once |
-| 3 | *Flow category diagrams* | *Homotopy K-sheaves*, *Virtual fundamental class*, *Stratified virtual complexes*; `Novikov.lean` can start at once |
+| 3 | *Flow category diagrams* | *Homotopy K-sheaves*, *Virtual fundamental class*, *Stratified virtual complexes*; *Circle actions on implicit atlases* (only `Topology/PL/Triangulation.lean`, `Topology/ImplicitAtlas/Circle/Chains.lean`, `AlgebraicTopology/ChainModel/` and `AlgebraicTopology/FlowCategory/ChainModel.lean`, for `Augmented.lean`, `Resolution.lean` and `Extension.lean`; of this part these wait only for `Basic.lean` and `ImplicitAtlas.lean`, so the two parts interleave file by file and neither waits for the other as a whole); `Novikov.lean` can start at once |
 | 4 | *First Chern class of nondegenerate forms* | *First Chern number* (only `FirstChernClass.lean`, #784); merged files of *Symplectic vector bundles*; `Geometry/Manifold/DifferentialForm/Pullback/Family.lean` of *Moser isotopy*, which is merged |
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
 | 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`); `Simplex.lean` and `Orbit.lean` can start at once |
-| 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`) |
+| 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`: `Basic.lean` and `ImplicitAtlas.lean` for `ChainModel.lean`, `Homology.lean` for `Circle/Partition.lean` and `Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
 
