@@ -176,7 +176,7 @@ lemma relClass_singularHomologyMap_ofSubsetMap_id {X : TopCat.{w}} {B B' : Set X
 the class of a singular `(n + 1)`-simplex `σ` whose faces lie in the subspace, with coefficients
 in `M`, to the class of `σ` with coefficients in `N`, through `g` on coefficients. -/
 @[reassoc]
-lemma relClass_restrictScalarsHomologyMap {R S : Type w} [Ring R] [Ring S] (f : R →+* S)
+lemma relClass_restrictScalarsHomologyMap {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
     {M : ModuleCat.{w} R} {N : ModuleCat.{w} S} (g : M ⟶ (ModuleCat.restrictScalars f).obj N) :
     P.relClass M σ hσ ≫ SSetPair.restrictScalarsHomologyMap f g (toSSetPair.obj P) (n + 1) =
       g ≫ (ModuleCat.restrictScalars f).map (P.relClass N σ hσ) := by

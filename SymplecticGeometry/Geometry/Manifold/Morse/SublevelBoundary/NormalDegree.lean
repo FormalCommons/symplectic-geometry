@@ -68,10 +68,11 @@ proved here.
 The shrinking lemma is an instance of
 `TauCeti.HomologicalOrientation.localDegree_domRestrict_eq_of_le`, the form of excision for a map
 that is continuous only on an open set. The description of `W^s(q)` near `q` is
-`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`
+`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero`
 (`SymplecticGeometry/Geometry/Manifold/Morse/PseudoGradient/Local.lean`), and the formula for
-`f` where `ν_q` vanishes is `TauCeti.MorseChart.apply_eq_add_norm_sq_of_take_eq_zero`
-(`SymplecticGeometry/Geometry/Manifold/Morse/DescendingCell.lean`).
+`f` where `ν_q` vanishes is
+`TauCeti.MorseChart.apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero`
+(`SymplecticGeometry/Geometry/Manifold/Morse/NormalizedChart.lean`).
 
 ## References
 
@@ -197,10 +198,10 @@ theorem exists_forall_normalMap_eq_zero_iff_mem_stableSet
       (hX.normalMap φ φq hk ε c w = 0 ↔
         hX.pushedMorseSphereMap φ hk ε c w ∈ hX.flow.stableSet q) := by
   obtain ⟨ρ, hρ, hs⟩ :=
-    hX.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero φq hφq hmq
+    hX.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero φq hφq hmq
       ((Nat.le_succ m).trans hk)
   exact ⟨ρ, hρ, fun c w hw hwρ ↦ by
-    rw [normalMap_def, MorseChart.normalizedChartTake_def, hs _ hw hwρ]⟩
+    rw [normalMap_def, hs _ hw hwρ]⟩
 
 section Sphere
 
@@ -225,8 +226,8 @@ theorem norm_normalizedChart_pushedMorseSphereMap_eq_sqrt
     (h0 : hX.normalMap φ φq hk ε d w = 0) :
     ‖φq.normalizedChart (hX.pushedMorseSphereMap φ hk ε d w)‖ = √(d - f q) := by
   have hf := hX.apply_pushedMorseSphereMap φ hφ hk hkp hε hdisc hd hgap w
-  rw [normalMap_def, MorseChart.normalizedChartTake_def] at h0
-  have h := φq.apply_eq_add_norm_sq_of_take_eq_zero hmq _ hw h0
+  rw [normalMap_def] at h0
+  have h := φq.apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero _ hmq hw h0
   rw [show d - f q = _ ^ 2 by rw [← hf, h, add_sub_cancel_left],
     Real.sqrt_sq (norm_nonneg _)]
 
@@ -273,7 +274,7 @@ theorem isCompact_setOfPred_normalMap_eq_zero
 of index `m`, and `f q < d`. Let `ρ` be a radius such that every point `y` of the source of `φ_q`
 with `‖ψ_q y‖ < ρ` at which the first `m` normalized coordinates vanish lies in `W^s(q)`; the
 condition does not involve `d`, and
-`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_take_normalizedChart_eq_zero`
+`TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero`
 gives such a `ρ > 0` when `X` is the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in `φ_q`. Then the points `w`
 of the sphere whose push-down `σ_d w` lies in the source of `φ_q` at normalized norm less than `ρ`
 and at which the normal map vanishes are finitely many. -/
