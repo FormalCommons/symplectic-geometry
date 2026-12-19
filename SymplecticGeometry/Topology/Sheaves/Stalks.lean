@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.Stalks
+public import TauCeti.Topology.Sheaves.Stalks
 
 /-!
 # Stalks of a pushforward along an inducing map
@@ -24,10 +25,12 @@ any category with colimits, and says what it does on germs.
 * `TopCat.Presheaf.germ_stalkPushforwardIso_hom`, `TopCat.Presheaf.germ_stalkPushforwardIso_inv`:
   the isomorphism sends the germ at `f x` of a section of `f_* F` over `U` to the germ at `x` of
   the same section of `F` over `f⁻¹ U`, and back.
+* `TopCat.Presheaf.stalkPushforwardIso_hom_naturality`: the isomorphism is natural in `F`.
 
 This generalizes Tau Ceti's `TauCeti.Topology.pushforwardStalkIso`, which is the same
 isomorphism, natural in the sheaf, for sheaves of abelian groups only; its definition is the same
-`asIso` of Mathlib's comparison map.
+`asIso` of Mathlib's comparison map. The naturality here is Tau Ceti's
+`TopCat.Presheaf.stalkPushforward_naturality`.
 -/
 
 public section
@@ -61,7 +64,7 @@ theorem stalkPushforwardIso_hom {f : X ⟶ Y} (hf : IsInducing f) (F : X.Preshea
 
 /-- `stalkPushforwardIso` sends the germ at `f x` of a section of `f_* F` over an open set `U`
 of `Y` to the germ at `x` of the same section of `F` over `f⁻¹ U`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPushforwardIso_hom {f : X ⟶ Y} (hf : IsInducing f) (F : X.Presheaf C)
     (U : Opens Y) (x : X) (hx : f x ∈ U) :
     (f _* F).germ U (f x) hx ≫ (stalkPushforwardIso hf F x).hom =
@@ -70,12 +73,22 @@ theorem germ_stalkPushforwardIso_hom {f : X ⟶ Y} (hf : IsInducing f) (F : X.Pr
 
 /-- The inverse of `stalkPushforwardIso` sends the germ at `x` of a section of `F` over `f⁻¹ U`
 to the germ at `f x` of the same section of `f_* F` over `U`. -/
-@[reassoc (attr := simp)]
+@[reassoc (attr := simp), elementwise (attr := simp)]
 theorem germ_stalkPushforwardIso_inv {f : X ⟶ Y} (hf : IsInducing f) (F : X.Presheaf C)
     (U : Opens Y) (x : X) (hx : f x ∈ U) :
     F.germ ((Opens.map f).obj U) x hx ≫ (stalkPushforwardIso hf F x).inv =
       (f _* F).germ U (f x) hx := by
   rw [Iso.comp_inv_eq, germ_stalkPushforwardIso_hom]
+
+/-- `stalkPushforwardIso` is natural in the presheaf: for a morphism `α : F ⟶ G` of presheaves on
+`X`, it intertwines the map on stalks at `f x` induced by `f_* α` with the map on stalks at `x`
+induced by `α`. -/
+@[reassoc]
+theorem stalkPushforwardIso_hom_naturality {f : X ⟶ Y} (hf : IsInducing f) {F G : X.Presheaf C}
+    (α : F ⟶ G) (x : X) :
+    (stalkFunctor C (f x)).map ((pushforward C f).map α) ≫ (stalkPushforwardIso hf G x).hom =
+      (stalkPushforwardIso hf F x).hom ≫ (stalkFunctor C x).map α := by
+  rw [stalkPushforwardIso_hom, stalkPushforwardIso_hom, stalkPushforward_naturality]
 
 end TopCat.Presheaf
 

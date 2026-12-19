@@ -346,8 +346,9 @@ section Stalks
 /-! ### Stalks
 
 The stalks of the two orientation sheaves are local homology groups at a point. For the relative
-sheaf this is `TopCat.KSheaf.stalkIso`; for the pushforward from the interior it is Mathlib's
-comparison of stalks along an inducing map (`TopCat.Presheaf.stalkPushforwardIso`) followed by
+sheaf this is `TopCat.KSheaf.stalkIso`; for the pushforward from the interior it is the
+comparison isomorphism of stalks along an inducing map (`TopCat.Presheaf.stalkPushforwardIso`,
+built on Mathlib's `stalkPushforward`) followed by
 `TopCat.KSheaf.stalkIso` on the interior. At an interior point the two are related by excision,
 `TauCeti.localHomologyIsoOfIsOpenEmbedding`. -/
 
