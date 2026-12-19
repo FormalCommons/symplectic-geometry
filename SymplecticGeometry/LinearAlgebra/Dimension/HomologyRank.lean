@@ -51,8 +51,11 @@ homology `ker d ⧸ im d` of a square-zero endomorphism `d` of a finitely genera
 
 This is Pardon's Lemma 10.8.1 [Pardon2016] for `F` finitely generated, with weaker hypotheses
 than that lemma: `F` need not be free and the homology need not be free; Pardon's lemma allows
-`F` free of infinite rank, which `LinearMap.rank_homology_le` covers. That an injective linear map
-`R^a → R^b` forces `a ≤ b` (Pardon's Lemma 10.8.2) is Mathlib's `le_of_fin_injective`.
+`F` free of infinite rank, which `LinearMap.rank_homology_le` covers. Pardon's Lemma 10.8.2, that
+an injective linear map between free modules bounds the rank of its source by that of its target,
+is Mathlib's `le_of_fin_injective` for maps `R^a → R^b` (the first statement of the milestone
+below), and `LinearMap.lift_rank_le_of_injective` with `rank_finsupp_self` for index sets of any
+cardinality.
 
 Milestone: *Rank of the homology of a free module with a differential* (`V8GAY`, `T3M1K@1`),
 the second statement. -/
