@@ -1,0 +1,210 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Algebra.Homology.BifunctorShift
+public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import SymplecticGeometry.Algebra.Homology.Bifunctor
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+import TauCeti.Algebra.Homology.Bifunctor.Basic
+import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+import SymplecticGeometry.Algebra.Homology.TotalComplex.MappingCone
+
+/-!
+# Mapping cones and bifunctors of cochain complexes
+
+Let `φ : K ⟶ L` be a morphism of cochain complexes indexed by `ℤ`, `M` a cochain complex, and
+`F` a bifunctor that is additive in each variable. This file constructs the isomorphism
+`CochainComplex.mapBifunctorMappingCone₁Iso F φ M` between `mapBifunctor (mappingCone φ) M F`
+and the mapping cone of `mapBifunctorMap φ (𝟙 M) F`. For the tensor product of complexes
+(`F = curriedTensor C`, where `HomologicalComplex.tensorObj` and `HomologicalComplex.tensorHom`
+are abbreviations of `mapBifunctor` and `mapBifunctorMap`) this is an isomorphism
+`mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`; Tau Ceti's
+`HomologicalComplex.whiskerRight_eq_mapBifunctorMap` identifies `φ ▷ M` with
+`mapBifunctorMap φ (𝟙 M) (curriedTensor C)`, so that the lemmas below apply to it.
+
+The isomorphism is put together from existing comparisons. Write `G` for the functor
+`X ↦ F(X, M)` to cochain complexes, `((F.flip.mapHomologicalComplex _).obj M).asFunctor`
+built from Mathlib's `HomologicalComplex.asFunctor`, so that the bicomplex `F(K, M)` is the
+image of `K` by `G`
+(`CategoryTheory.Functor.mapBifunctorHomologicalComplexObjObjIso`). Then
+* Mathlib's `CochainComplex.mappingCone.mapHomologicalComplexIso` identifies the image of
+  `mappingCone φ` by `G` with the horizontal mapping cone of the image of `φ`;
+* Tau Ceti's `HomologicalComplex₂.totalMappingConeIso` identifies the total complex of that
+  horizontal mapping cone with the mapping cone of the total map.
+
+In degree `n`, the summand `F(K^{p+1} ⊕ L^p, M^q)` with `p + q = n` of the left side goes to
+the summands `F(K^{p+1}, M^q)` of `(mapBifunctor K M F)^{n+1}` and `F(L^p, M^q)` of
+`(mapBifunctor L M F)^n` of the right side, without signs
+(`CochainComplex.ι_mapBifunctorMappingCone₁Iso_hom_f`). No sign appears because, with
+Mathlib's conventions, the sign of the total complex falls on the second variable, so that
+`mapBifunctor (K⟦1⟧) M F ≅ (mapBifunctor K M F)⟦1⟧` (`CochainComplex.mapBifunctorShift₁Iso`)
+has no sign either.
+
+The isomorphism is compatible with
+* the inclusions of `mapBifunctor L M F` (`CochainComplex.mapBifunctorMappingCone₁Iso_inr`);
+* the third morphisms of the standard triangles, through `CochainComplex.mapBifunctorShift₁Iso`
+  (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_triangle_mor₃`);
+* the maps of mapping cones induced by commutative squares, together with morphisms in the
+  second variable (`CochainComplex.mapBifunctorMappingCone₁Iso_hom_naturality`).
+These are checked on the summands of the total complex, from the formula in each degree.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Category Preadditive HomologicalComplex
+
+namespace CochainComplex
+
+open mappingCone
+
+variable {C₁ C₂ D : Type*} [Category* C₁] [Category* C₂] [Category* D]
+  [Preadditive C₁] [HasBinaryBiproducts C₁] [Preadditive C₂] [Preadditive D]
+  [HasBinaryBiproducts D]
+  (F : C₁ ⥤ C₂ ⥤ D) [F.Additive] [∀ X₁, (F.obj X₁).Additive]
+
+variable {K L : CochainComplex C₁ ℤ} (φ : K ⟶ L) (M : CochainComplex C₂ ℤ)
+  [HasMapBifunctor K M F] [HasMapBifunctor L M F] [HasMapBifunctor (mappingCone φ) M F]
+
+instance : HomologicalComplex₂.HasTotal
+    (mappingCone
+      ((((F.flip.mapHomologicalComplex _).obj M).asFunctor.mapHomologicalComplex _).map φ))
+      (.up ℤ) :=
+  HomologicalComplex₂.hasTotal_of_iso
+    (mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor) _
+
+/-- The isomorphism `mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F)`;
+for the tensor product, `mappingCone φ ⊗ M ≅ mappingCone (φ ▷ M)`. -/
+def mapBifunctorMappingCone₁Iso :
+    mapBifunctor (mappingCone φ) M F ≅ mappingCone (mapBifunctorMap φ (𝟙 M) F (.up ℤ)) :=
+  HomologicalComplex₂.total.mapIso
+      (F.mapBifunctorHomologicalComplexObjObjIso _ _ M (mappingCone φ) ≪≫
+        mapHomologicalComplexIso φ ((F.flip.mapHomologicalComplex _).obj M).asFunctor) _ ≪≫
+    (HomologicalComplex₂.totalMappingConeIso
+      ((((F.flip.mapHomologicalComplex _).obj M).asFunctor.mapHomologicalComplex _).map
+        φ)).symm ≪≫
+    mappingCone.mapIso
+      (HomologicalComplex₂.total.mapIso (F.mapBifunctorHomologicalComplexObjObjIso _ _ M K).symm _)
+      (HomologicalComplex₂.total.mapIso (F.mapBifunctorHomologicalComplexObjObjIso _ _ M L).symm _)
+      (by
+        rw [HomologicalComplex₂.total.mapIso_hom, HomologicalComplex₂.total.mapIso_hom,
+          Iso.symm_hom, Iso.symm_hom, mapBifunctorMap, CategoryTheory.Functor.map_id, comp_id,
+          ← HomologicalComplex₂.total.map_comp, ← HomologicalComplex₂.total.map_comp]
+        congr 1
+        rw [Iso.comp_inv_eq, assoc,
+          Functor.mapBifunctorHomologicalComplexObjObjIso_hom_naturality, Iso.inv_hom_id_assoc])
+
+/-- On the summand `F((mappingCone φ)^p, M^q)` of `(mapBifunctor (mappingCone φ) M F)^n`,
+`mapBifunctorMappingCone₁Iso` is the sum of the maps induced by `fst φ` and `snd φ`, followed by
+`inl` and `inr`, without signs. -/
+@[reassoc]
+lemma ι_mapBifunctorMappingCone₁Iso_hom_f (p q n : ℤ) (h : p + q = n) :
+    ιMapBifunctor (mappingCone φ) M F p q n h ≫ (mapBifunctorMappingCone₁Iso F φ M).hom.f n =
+      (F.map ((fst φ).val.v p (p + 1) rfl)).app (M.X q) ≫
+        ιMapBifunctor K M F (p + 1) q (n + 1) (by omega) ≫
+          (inl (mapBifunctorMap φ (𝟙 M) F (.up ℤ))).v (n + 1) n (by omega) +
+      (F.map ((snd φ).v p p (add_zero p))).app (M.X q) ≫ ιMapBifunctor L M F p q n h ≫
+        (inr (mapBifunctorMap φ (𝟙 M) F (.up ℤ))).f n := by
+  simp only [mapBifunctorMappingCone₁Iso, Iso.trans_hom, Iso.symm_hom,
+    HomologicalComplex₂.total.mapIso_hom, mapIso_hom, HomologicalComplex.comp_f,
+    HomologicalComplex₂.total.map_comp, assoc]
+  rw [HomologicalComplex₂.ιTotal_map_assoc, HomologicalComplex₂.ιTotal_map_assoc]
+  simp only [mapHomologicalComplexIso, Hom.isoOfComponents_hom_f,
+    mapHomologicalComplexXIso_eq _ _ p (p + 1) rfl, mapHomologicalComplexXIso'_hom,
+    HomologicalComplex.add_f_apply, HomologicalComplex.comp_f, add_comp, assoc,
+    HomologicalComplex₂.inl_v_f_ιTotal_totalMappingConeIso_inv_f_assoc _ (p + 1) p q n rfl
+      (by omega),
+    HomologicalComplex₂.inr_f_f_ιTotal_totalMappingConeIso_inv_f_assoc, inl_v_map_f, inr_f_map_f]
+  simp only [Functor.mapBifunctorHomologicalComplexObjObjIso_hom_f_f,
+    HomologicalComplex.asFunctor_map_f, Functor.mapHomologicalComplex_obj_X,
+    ιTotal_total_map_mapBifunctorHomologicalComplexObjObjIso_inv_f_assoc]
+  -- the identity is that of the summand `F((mappingCone φ)^p, M^q)`
+  exact id_comp _
+
+/-- `mapBifunctorMappingCone₁Iso` sends `mapBifunctorMap (inr φ) (𝟙 M) F` to the inclusion
+`inr` of `mapBifunctor L M F` into the mapping cone of `mapBifunctorMap φ (𝟙 M) F`. -/
+@[reassoc (attr := simp)]
+lemma mapBifunctorMappingCone₁Iso_inr :
+    mapBifunctorMap (inr φ) (𝟙 M) F (.up ℤ) ≫ (mapBifunctorMappingCone₁Iso F φ M).hom =
+      inr (mapBifunctorMap φ (𝟙 M) F (.up ℤ)) := by
+  ext n p q h
+  dsimp at h
+  simp only [HomologicalComplex.comp_f, ι_mapBifunctorMap_assoc, HomologicalComplex.id_f,
+    CategoryTheory.Functor.map_id, ι_mapBifunctorMappingCone₁Iso_hom_f, comp_add,
+    ← NatTrans.comp_app_assoc, ← F.map_comp, inr_f_fst_v, inr_f_snd_v, F.map_zero, F.map_id,
+    NatTrans.app_zero, NatTrans.id_app, zero_comp, id_comp, zero_add]
+
+/-- The inverse of `mapBifunctorMappingCone₁Iso` restricts to `mapBifunctorMap (inr φ) (𝟙 M) F`
+on `mapBifunctor L M F`. -/
+@[reassoc (attr := simp)]
+lemma inr_mapBifunctorMappingCone₁Iso_inv :
+    inr (mapBifunctorMap φ (𝟙 M) F (.up ℤ)) ≫ (mapBifunctorMappingCone₁Iso F φ M).inv =
+      mapBifunctorMap (inr φ) (𝟙 M) F (.up ℤ) := by
+  rw [← mapBifunctorMappingCone₁Iso_inr, assoc, Iso.hom_inv_id, comp_id]
+
+/-- On the summand `F(K^p, M^q)` of `(mapBifunctor K M F)^{n+1}`, followed by `inl`, the inverse
+of `mapBifunctorMappingCone₁Iso` is induced by `inl φ`, without sign. -/
+@[reassoc]
+lemma ι_inl_mapBifunctorMappingCone₁Iso_inv_f (p p' q n : ℤ) (hp : p' + 1 = p)
+    (h : p + q = n + 1) :
+    ιMapBifunctor K M F p q (n + 1) h ≫
+      (inl (mapBifunctorMap φ (𝟙 M) F (.up ℤ))).v (n + 1) n (by omega) ≫
+        (mapBifunctorMappingCone₁Iso F φ M).inv.f n =
+      (F.map ((inl φ).v p p' (by omega))).app (M.X q) ≫
+        ιMapBifunctor (mappingCone φ) M F p' q n (by omega) := by
+  subst hp
+  rw [← cancel_mono ((mapBifunctorMappingCone₁Iso F φ M).hom.f n), assoc, assoc,
+    ← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f, comp_id, assoc,
+    ι_mapBifunctorMappingCone₁Iso_hom_f]
+  simp only [comp_add, ← NatTrans.comp_app_assoc, ← F.map_comp, inl_v_fst_v, inl_v_snd_v,
+    F.map_id, F.map_zero, NatTrans.id_app, NatTrans.app_zero, zero_comp, add_zero, id_comp]
+
+/-- `mapBifunctorMappingCone₁Iso` is compatible with the third morphisms of the standard
+triangles of `φ` and of `mapBifunctorMap φ (𝟙 M) F`, through
+`mapBifunctorShift₁Iso : mapBifunctor (K⟦1⟧) M F ≅ (mapBifunctor K M F)⟦1⟧`. -/
+@[reassoc]
+lemma mapBifunctorMappingCone₁Iso_hom_triangle_mor₃ :
+    (mapBifunctorMappingCone₁Iso F φ M).hom ≫
+        (triangle (mapBifunctorMap φ (𝟙 M) F (.up ℤ))).mor₃ =
+      mapBifunctorMap (K₁ := mappingCone φ) (L₁ := K⟦(1 : ℤ)⟧) (triangle φ).mor₃ (𝟙 M) F (.up ℤ) ≫
+        (mapBifunctorShift₁Iso K M F 1).hom := by
+  ext n p q h
+  dsimp at h
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    ι_mapBifunctorMappingCone₁Iso_hom_f_assoc,
+    ι_mapBifunctorMap_assoc,
+    ι_mapBifunctorShift₁Iso_hom_f K M F 1 p q n h (p + 1) (n + 1) rfl rfl]
+  simp only [add_comp, assoc, inl_v_triangle_mor₃_f, inr_f_triangle_mor₃_f, comp_zero, add_zero,
+    comp_neg, HomologicalComplex.id_f, CategoryTheory.Functor.map_id, id_comp,
+    ← NatTrans.comp_app_assoc, ← F.map_comp, triangle_mor₃_f_shiftFunctorObjXIso_hom,
+    F.map_neg, NatTrans.app_neg, neg_comp]
+
+variable {F} in
+/-- `mapBifunctorMappingCone₁Iso` is natural: for a commutative square `φ₁ ≫ b = a ≫ φ₂` and a
+morphism `g : M ⟶ M'`, it intertwines the morphism induced by `mappingCone.map φ₁ φ₂ a b comm`
+and `g` with the map of mapping cones induced by `mapBifunctorMap a g F` and
+`mapBifunctorMap b g F`. -/
+@[reassoc]
+lemma mapBifunctorMappingCone₁Iso_hom_naturality {K₁ L₁ K₂ L₂ : CochainComplex C₁ ℤ}
+    (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂)
+    {M M' : CochainComplex C₂ ℤ} (g : M ⟶ M')
+    [HasMapBifunctor K₁ M F] [HasMapBifunctor L₁ M F] [HasMapBifunctor (mappingCone φ₁) M F]
+    [HasMapBifunctor K₂ M' F] [HasMapBifunctor L₂ M' F] [HasMapBifunctor (mappingCone φ₂) M' F] :
+    mapBifunctorMap (map φ₁ φ₂ a b comm) g F (.up ℤ) ≫
+        (mapBifunctorMappingCone₁Iso F φ₂ M').hom =
+      (mapBifunctorMappingCone₁Iso F φ₁ M).hom ≫
+        map _ _ (mapBifunctorMap a g F (.up ℤ)) (mapBifunctorMap b g F (.up ℤ))
+          (by rw [← mapBifunctorMap_comp, ← mapBifunctorMap_comp, comm, id_comp, comp_id]) := by
+  ext n p q h
+  dsimp at h
+  simp only [HomologicalComplex.comp_f, ι_mapBifunctorMap_assoc,
+    ι_mapBifunctorMappingCone₁Iso_hom_f, ι_mapBifunctorMappingCone₁Iso_hom_f_assoc, comp_add,
+    add_comp, assoc, inl_v_map_f, inr_f_map_f, NatTrans.naturality_assoc,
+    ← NatTrans.comp_app_assoc, ← F.map_comp, map_f_fst_v, map_f_snd_v]
+
+end CochainComplex

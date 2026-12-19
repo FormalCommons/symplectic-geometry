@@ -91,18 +91,12 @@ theorem isZero_localHomology_of_mem (h : IsManifoldBoundaryPair Y B n) {y : Y}
     ⟨m, -, e, hy, heB⟩ | ⟨m, -, e, hy, heB⟩
   · exact (heB y hy hyB).elim
   -- Read the boundary chart in the half-space of the first coordinate, in the universe of `X`.
-  let ψ : EuclideanHalfSpace (m + 1) ≃ₜ {x : ULift.{w} (EuclideanSpace ℝ (Fin (m + 1))) |
-      0 ≤ SymplecticGeometry.euclideanHalfSpaceFunctional (m + 1) x} :=
-    Homeomorph.ulift.symm.subtype fun x ↦ by simp
-  let e' := e.transHomeomorph ψ
+  let e' := e.transHomeomorph (SymplecticGeometry.euclideanHalfSpaceHomeomorph.{w} (m + 1))
   have hy' : y ∈ e'.source := hy
   refine (isZero_localHomology_halfSpace_singleton R
     (SymplecticGeometry.euclideanHalfSpaceFunctional_ne_zero (m + 1)) ?_ k).of_iso
     (singularHomologyComplSingletonIsoOfChart R e' hy' k)
-  rw [OpenPartialHomeomorph.transHomeomorph_apply, Function.comp_apply,
-    Homeomorph.subtype_apply_coe, SymplecticGeometry.euclideanHalfSpaceFunctional_apply,
-    Homeomorph.coe_ulift_symm]
-  exact (heB y hy).1 hyB
+  simpa [e'] using (heB y hy).1 hyB
 
 /-- **The local homology of a manifold with boundary off the boundary vanishes outside the
 dimension.** If `(Y, B)` is an `n`-dimensional topological manifold with boundary and

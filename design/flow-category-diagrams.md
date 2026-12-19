@@ -346,7 +346,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 | File | Contents | About |
 |---|---|---|
 | `AlgebraicTopology/SemiSimplicialSet/Basic.lean` | `SemiSSet`, standard simplices and boundaries, `SSet.toSemiSSet`, `IsTrivialFibration` | 250 lines |
-| `Module.lean` | generators, triples, flow modules, support, strata | 600 lines |
+| `Module.lean` | generators, triples, flow modules, support | 600 lines |
 | `Basic.lean` | flow category diagrams, equivariance, pullback, well-founded order on triples | 400 lines |
 | `ImplicitAtlas.lean` | implicit atlases on a diagram, pullback, equivariant lifts | 500 lines |
 | `Orientation.lean` | coherent orientations | 300 lines |
@@ -395,17 +395,33 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
   the category of flow modules; `FlowModule.pullback (f : Y ⟶ Z)`, with
   `pullback_obj`.
 - `FlowModule.support W (empty : C → Prop)`, with `subset_support`,
-  `prod_mem_support`, `face_mem_support` and
-  `mem_support_iff_exists_stratum`.
+  `prod_mem_support` and `face_mem_support`.
+
+### `Stratum/Basic.lean`
+
 - `structure Stratum (t : Triple P)`: the vertices `j`, the cut points `a`,
   the generators `p` with the endpoint conditions; `Stratum.factors` (a
-  list of triples), `Stratum.codim`, `Stratum.top`, the order
-  (`instPartialOrder`, in `Stratum/Order.lean`), `Stratum.le_iff` (in `Stratum/Order.lean`),
-  `Stratum.codim_lt_of_lt` (in `Stratum/Order.lean`),
-  `Stratum.isGreatest_top` (in `Stratum/Order.lean`), `Stratum.codim_eq_zero_iff`; the strata of a
-  module `FlowModule.strata W t` with `Stratum.prod` and `Stratum.face`
-  into the strata of the target, and `strata.Iic_prod`: the strata below a
-  product stratum are the products of strata.
+  list of triples), `Stratum.codim`, `Stratum.top`,
+  `Stratum.codim_eq_zero_iff`; `Stratum.prod` and `Stratum.face`, the
+  strata of the target of a product or a face map given by strata of its
+  sources.
+
+### `Stratum/Order.lean`
+
+Imports `Stratum/AddVertex.lean` and `Stratum/Merge.lean`, whose one-step
+operations generate the order.
+
+- The order (`instPartialOrder`), `Stratum.le_iff`,
+  `Stratum.codim_lt_of_lt`, `Stratum.isGreatest_top`.
+
+### `Stratum/FlowModule.lean`
+
+Imports `Stratum/Order.lean`.
+
+- `FlowModule.mem_support_iff_exists_stratum`; the strata of a module
+  `FlowModule.strata W t`, with `Stratum.prod` and `Stratum.face` into the
+  strata of the target, and `strata.Iic_prod`: the strata below a product
+  stratum are the products of strata.
 - `FlowModule.totalObj W s` (the product of the objects of the factors) and
   `FlowModule.totalMap W s : totalObj W s ⟶ W.obj t`, with
   `FlowModule.totalMap_eq` (Decision 2) and `totalMap_top`.
@@ -679,7 +695,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 
 1. **Semisimplicial sets.** `AlgebraicTopology/SemiSimplicialSet/Basic.lean`.
    No blockers.
-2. **Flow modules and strata.** `Module.lean`. Blocked by 1.
+2. **Flow modules and strata.** `Module.lean` and the files under `Stratum/`.
+   Blocked by 1.
 3. **Flow category diagrams.** `Basic.lean`. Blocked by 2.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
    and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
