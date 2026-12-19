@@ -13,9 +13,9 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 # The vertical linearization at a zero is the linearized Cauchy–Riemann operator
 
 Let `u` be a smooth family of maps from the normalization `Σ i, C i` of a nodal curve to `M`
-(`SymplecticGeometry.StableMap.IsSmoothFamily`), and let `f : C i → M` be the restriction of
-`u 0` to the component `C i`, as a smooth map
-(`SymplecticGeometry.StableMap.IsSmoothFamily.restrictZero`). At a point `x` of `C i` where
+(`SymplecticGeometry.StableMap.IsSmoothFamily`), and let `f : C i → M` be a smooth map that
+agrees with `u 0` on the component `C i`, such as the restriction
+`SymplecticGeometry.StableMap.IsSmoothFamily.restrictZero`. At a point `x` of `C i` where
 `∂bar_J (u 0)` vanishes, the derivative at `t = 0` of `∂bar_J (u t)` at `⟨i, x⟩`
 (`SymplecticGeometry.StableMap.sectionDeriv`) is Tau Ceti's linearized operator of `f`, applied
 to the variation `∂_t u t` at `t = 0` along `C i`, read as a section `ξ` of the pullback of `TM`
@@ -31,10 +31,13 @@ along `f`:
   linearization `SymplecticGeometry.StableMap.linearization` of the thickened operator with the
   zero perturbation term.
 
-The section `ξ` is given with the hypothesis that its value at each `y` is the variation at
-`⟨i, y⟩`, which holds by `rfl` for the variation itself: the fibres of `f *ᵖ TM` are those of
-`TM` only up to unfolding `Bundle.Pullback`, so a statement about the variation itself would not
-be well typed for rewriting.
+The map `f` is any smooth map with `f y = u 0 ⟨i, y⟩` for every `y`, not the restriction
+itself, so that every smooth family through `u 0` meets the same operator `D_f`: the bundle
+`f *ᵖ TM`, and so the type of `ξ`, would otherwise depend on the family and on its proof of
+smoothness. Likewise `ξ` is given with the hypothesis that its value at each `y` is the
+variation at `⟨i, y⟩`, which holds by `rfl` for the variation itself when `f` is the
+restriction. This form is more general, and avoids terms where a fibre of `f *ᵖ TM` is a fibre
+of `TM` only after unfolding `Bundle.Pullback`, which `rw` and `simp` handle badly.
 
 The proof compares two chart readings. The library's
 `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_normalizedCauchyRiemannLinearization` reads
@@ -75,7 +78,8 @@ variable {E' H' M : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [Topolog
   {ι : Type*} {C : ι → Type*} [∀ i, TopologicalSpace (C i)] [∀ i, ChartedSpace ℂ (C i)]
   {u : ℝ → (Σ i, C i) → M}
 
-/-- The restriction of `u 0` to the component `C i` of a smooth family `u`, as a smooth map. -/
+/-- The restriction of `u 0` to the component `C i` of a smooth family `u`, as a smooth map.
+It is a map `f` as in the theorems below, with `hf` given by `restrictZero_apply`. -/
 def IsSmoothFamily.restrictZero (hu : IsSmoothFamily I u) (i : ι) :
     C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯ :=
   ⟨fun y ↦ u 0 ⟨i, y⟩, (isSmoothFamily_iff.1 hu i).comp (contMDiff_const.prodMk contMDiff_id)⟩
@@ -89,17 +93,18 @@ theorem IsSmoothFamily.restrictZero_apply (hu : IsSmoothFamily I u) (i : ι) (y 
 variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)]
 
 /-- **The derivative of `∂bar_J` at a zero is Tau Ceti's linearization.** Let `u` be a smooth
-family, `f` the restriction of `u 0` to the component `C i`, and `ξ` the section of `f *ᵖ TM`
-given by the variation `∂_t u t` at `t = 0` along `C i`. At a point `x` of `C i` where
+family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` the section of
+`f *ᵖ TM` given by the variation `∂_t u t` at `t = 0` along `C i`. At a point `x` of `C i` where
 `∂bar_J (u 0)` vanishes, the derivative at `t = 0` of `∂bar_J (u t)` at `⟨i, x⟩` is Tau Ceti's
 normalized linearization of `f` in the direction of `ξ` at `x`. -/
 theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.Boundaryless]
     (J : SmoothAlmostComplexStructure I M) (hu : IsSmoothFamily I u) {i : ι} {x : C i}
-    (h0 : delbar J (u 0) ⟨i, x⟩ = 0)
-    {ξ : ∀ y, ((hu.restrictZero i : C i → M) *ᵖ (TangentSpace I)) y}
+    (h0 : delbar J (u 0) ⟨i, x⟩ = 0) {f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯}
+    (hf : ∀ y, f y = u 0 ⟨i, y⟩) {ξ : ∀ y, ((f : C i → M) *ᵖ (TangentSpace I)) y}
     (hξ : ∀ y, ξ y = variation I u ⟨i, y⟩) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ =
-      normalizedManifoldCauchyRiemannLinearization (hu.restrictZero i) J ξ x := by
+      normalizedManifoldCauchyRiemannLinearization f J ξ x := by
+  obtain rfl : f = hu.restrictZero i := ContMDiffMap.ext hf
   set ψ := extChartAt 𝓘(ℝ, ℂ) x
   have hψ : Tendsto ψ.symm (𝓝 (ψ x)) (𝓝 x) := by
     simpa only [ψ, extChartAt_to_inv] using
@@ -108,7 +113,7 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
   -- Near `x`, the restriction stays in the chart of `M` at `u 0 ⟨i, x⟩`.
   have hsrc : ∀ᶠ y in 𝓝 x, hu.restrictZero i y ∈ (chartAt H' (hu.restrictZero i x)).source :=
     (hu.restrictZero i).contMDiff.continuous.continuousAt.preimage_mem_nhds
-      ((chartAt H' (hu.restrictZero i x)).open_source.mem_nhds (mem_chart_source H' _))
+      (chart_source_mem_nhds H' _)
   -- Near `ψ x`, the library's direction is the coordinate reading of `ξ`, since the tangent
   -- trivialization at `u 0 ⟨i, x⟩` is the derivative of the chart there.
   have hdir : (fun w ↦ deriv (fun t ↦
@@ -138,11 +143,11 @@ theorem sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization [I.B
   rfl
 
 /-- **The vertical linearization at a zero is Tau Ceti's linearized operator.** Let `u` be a
-smooth family, `f` the restriction of `u 0` to the component `C i`, and `ξ` the section of the
-complex bundle `f^*(TM, J)` given by the variation `∂_t u t` at `t = 0` along `C i`. At a point
-`x` of `C i` where `∂bar_J (u 0)` vanishes, the derivative at `t = 0` of `∂bar_J (u t)` at
-`⟨i, x⟩` is the linearized Cauchy–Riemann operator `D_f ξ` at `x`, read in `f *ᵖ TM` through
-`fiberEquiv`.
+smooth family, `f` a smooth map that agrees with `u 0` on the component `C i`, and `ξ` the
+section of the complex bundle `f^*(TM, J)` given by the variation `∂_t u t` at `t = 0` along
+`C i`. At a point `x` of `C i` where `∂bar_J (u 0)` vanishes, the derivative at `t = 0` of
+`∂bar_J (u t)` at `⟨i, x⟩` is the linearized Cauchy–Riemann operator `D_f ξ` at `x`, read in
+`f *ᵖ TM` through `fiberEquiv`.
 
 This is the operator `D_u` of McDuff–Salamon, Proposition 3.1.1, at one point, with Tau Ceti's
 chart formula for `D_f`. Where `u 0` is pseudoholomorphic on `C i`
@@ -151,33 +156,35 @@ chart formula for `D_f`. Where `u 0` is pseudoholomorphic on `C i`
 theorem sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator [I.Boundaryless]
     [FiniteDimensional ℝ E'] (J : SmoothAlmostComplexStructure I M) (hu : IsSmoothFamily I u)
     {i : ι} {x : C i} (h0 : delbar J (u 0) ⟨i, x⟩ = 0)
-    {ξ : ∀ y, (J.pullbackComplexStructure (hu.restrictZero i)).Fiber y}
-    (hξ : ∀ y, (J.pullbackComplexStructure (hu.restrictZero i)).fiberEquiv y (ξ y) =
+    {f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯} (hf : ∀ y, f y = u 0 ⟨i, y⟩)
+    {ξ : ∀ y, (J.pullbackComplexStructure f).Fiber y}
+    (hξ : ∀ y, (J.pullbackComplexStructure f).fiberEquiv y (ξ y) =
       variation I u ⟨i, y⟩) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     sectionDeriv u (fun t z ↦ delbar J (u t) z) ⟨i, x⟩ v =
-      (J.pullbackComplexStructure (hu.restrictZero i)).fiberEquiv x
-        (linearizedCauchyRiemannOperator (hu.restrictZero i) J ξ x v) := by
+      (J.pullbackComplexStructure f).fiberEquiv x
+        (linearizedCauchyRiemannOperator f J ξ x v) := by
   rw [fiberEquiv_linearizedCauchyRiemannOperator_apply]
   exact DFunLike.congr_fun
-    (sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization J hu h0 hξ) v
+    (sectionDeriv_delbar_eq_normalizedManifoldCauchyRiemannLinearization J hu h0 hf hξ) v
 
 /-- **The vertical linearization of the unperturbed operator at a zero.** With the zero
 perturbation term, and for any parameter family `e`, the vertical linearization along a smooth
 family `u` at a point `⟨i, x⟩` where `∂bar_J (u 0)` vanishes is the linearized Cauchy–Riemann
-operator `D_f ξ` at `x`, read in `f *ᵖ TM` through `fiberEquiv`, for `f` the restriction of
-`u 0` to `C i` and `ξ` the section of `f^*(TM, J)` given by the variation `∂_t u t` at `t = 0`
-along `C i`. -/
+operator `D_f ξ` at `x`, read in `f *ᵖ TM` through `fiberEquiv`, for `f` a smooth map that agrees
+with `u 0` on `C i` and `ξ` the section of `f^*(TM, J)` given by the variation `∂_t u t` at
+`t = 0` along `C i`. -/
 theorem linearization_zero_eq_fiberEquiv_linearizedCauchyRiemannOperator [I.Boundaryless]
     [FiniteDimensional ℝ E'] {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {J : SmoothAlmostComplexStructure I M} (hu : IsSmoothFamily I u) (e : ℝ → E) {i : ι}
     {x : C i} (h0 : delbar J (u 0) ⟨i, x⟩ = 0)
-    {ξ : ∀ y, (J.pullbackComplexStructure (hu.restrictZero i)).Fiber y}
-    (hξ : ∀ y, (J.pullbackComplexStructure (hu.restrictZero i)).fiberEquiv y (ξ y) =
+    {f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯} (hf : ∀ y, f y = u 0 ⟨i, y⟩)
+    {ξ : ∀ y, (J.pullbackComplexStructure f).Fiber y}
+    (hξ : ∀ y, (J.pullbackComplexStructure f).fiberEquiv y (ξ y) =
       variation I u ⟨i, y⟩) (v : TangentSpace 𝓘(ℝ, ℂ) x) :
     linearization (0 : Perturbation C E J) u e ⟨i, x⟩ v =
-      (J.pullbackComplexStructure (hu.restrictZero i)).fiberEquiv x
-        (linearizedCauchyRiemannOperator (hu.restrictZero i) J ξ x v) := by
-  rw [← sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu h0 hξ,
+      (J.pullbackComplexStructure f).fiberEquiv x
+        (linearizedCauchyRiemannOperator f J ξ x v) := by
+  rw [← sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu h0 hf hξ,
     linearization_def]
   simp only [Perturbation.toFun_zero, zero_apply, add_zero]
 
