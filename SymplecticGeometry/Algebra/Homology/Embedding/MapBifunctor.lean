@@ -40,9 +40,17 @@ in bidegree `(e₁.f i, e₂.f j)`. The signs are those of `HomologicalComplex�
   `HomologicalComplex.ιMapBifunctor_extendXIso_inv_mapBifunctorExtendIso_inv_f`: the isomorphism
   of total complexes on summands.
 * `HomologicalComplex.mapBifunctorExtendIso_hom_naturality`: its naturality.
+* `HomologicalComplex.hasMapBifunctor_extend`: `F` can be applied to the extensions with values
+  in complexes over `c₁₂'` whenever it can be applied to `K₁` and `K₂` over `c₁₂`.
 
 The constructions are those of Joël Riou's Mathlib files `Mathlib.Algebra.Homology.Bifunctor`
-and `Mathlib.Algebra.Homology.Embedding.Extend`.
+and `Mathlib.Algebra.Homology.Embedding.Extend`. The isomorphism of bicomplexes and its lemmas
+adapt Tau Ceti's `HomologicalComplex.mapExtendIso`
+(`TauCeti.Algebra.Homology.Embedding.MapExtend`), which extends a complex mapped by a functor of
+one variable, to bifunctors, with the same steps: a termwise isomorphism, its value on the images
+of the embeddings, its compatibility with the differentials, and the proof of naturality.
+`HomologicalComplex.hasMapBifunctor_extend` follows Mathlib's proof of the corresponding instance
+for shifts in `Mathlib.Algebra.Homology.BifunctorShift`.
 -/
 
 public section
@@ -124,15 +132,6 @@ lemma isZero_mapBifunctorHomologicalComplex_extend_X_X (i' : ι₁') (j' : ι₂
     exact (F.obj _).map_isZero (K₂.isZero_extend_X e₂ j' hj)
   · exact (F.map_isZero (K₁.isZero_extend_X e₁ i' (fun i h ↦ hi ⟨i, h⟩))).obj _
 
-/-- The terms of the extension of the bicomplex obtained by applying `F` to `K₁` and `K₂`
-outside the images of the embeddings are zero. -/
-lemma isZero_extendFunctor_obj_mapBifunctorHomologicalComplex_X_X (i' : ι₁') (j' : ι₂')
-    (h : ¬ ((∃ i, e₁.f i = i') ∧ ∃ j, e₂.f j = j')) :
-    IsZero ((((HomologicalComplex₂.extendFunctor D e₁ e₂).obj
-        (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂)).X i').X j') :=
-  (isZero_mapBifunctorHomologicalComplex_extend_X_X F e₁ e₂ K₁ K₂ i' j' h).of_iso
-    (mapBifunctorHomologicalComplexExtendXXIso F e₁ e₂ K₁ K₂ i' j').symm
-
 /-- `HomologicalComplex.mapBifunctorHomologicalComplexExtendXXIso` commutes with the vertical
 differentials. -/
 @[reassoc]
@@ -153,8 +152,8 @@ lemma mapBifunctorHomologicalComplexExtendXXIso_hom_X_d (i' : ι₁') (j' j₁' 
         K₂.extend_d_eq e₂ hj hj₁]
       simp only [Functor.mapBifunctorHomologicalComplex_obj_obj_X_d, NatTrans.naturality_assoc,
         ← Functor.map_comp_assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    · exact (isZero_extendFunctor_obj_mapBifunctorHomologicalComplex_X_X F e₁ e₂ K₁ K₂ i' j₁'
-        (fun h ↦ hj₁ h.2)).eq_of_tgt _ _
+    · exact (HomologicalComplex₂.isZero_extendFunctor_obj_X_X_of_snd _ _ _
+        (fun j h ↦ hj₁ ⟨j, h⟩)).eq_of_tgt _ _
   · exact (isZero_mapBifunctorHomologicalComplex_extend_X_X F e₁ e₂ K₁ K₂ i' j' h).eq_of_src _ _
 
 /-- `HomologicalComplex.mapBifunctorHomologicalComplexExtendXXIso` commutes with the horizontal
@@ -178,8 +177,8 @@ lemma mapBifunctorHomologicalComplexExtendXXIso_hom_d_f (i' i₁' : ι₁') (j' 
       simp only [Functor.mapBifunctorHomologicalComplex_obj_obj_d_f, Category.assoc,
         ← NatTrans.naturality_assoc, ← NatTrans.comp_app_assoc, ← Functor.map_comp,
         Iso.inv_hom_id, Category.comp_id]
-    · exact (isZero_extendFunctor_obj_mapBifunctorHomologicalComplex_X_X F e₁ e₂ K₁ K₂ i₁' j'
-        (fun h ↦ hi₁ h.1)).eq_of_tgt _ _
+    · exact (HomologicalComplex₂.isZero_extendFunctor_obj_X_X_of_fst _ _
+        (fun i h ↦ hi₁ ⟨i, h⟩) _).eq_of_tgt _ _
   · exact (isZero_mapBifunctorHomologicalComplex_extend_X_X F e₁ e₂ K₁ K₂ i' j' h).eq_of_src _ _
 
 /-- **Extension commutes with applying a bifunctor.** The extension along `e₁` and `e₂` of the
@@ -252,8 +251,7 @@ lemma mapBifunctorHomologicalComplexExtendIso_hom_naturality (f₁ : K₁ ⟶ L�
       Category.assoc]
     simp only [Functor.map_comp, NatTrans.comp_app, Category.assoc, NatTrans.naturality_assoc,
       Iso.map_inv_hom_id_app_assoc, Iso.inv_hom_id_map_assoc]
-  · exact (isZero_extendFunctor_obj_mapBifunctorHomologicalComplex_X_X F e₁ e₂ K₁ K₂ i' j'
-      h).eq_of_src _ _
+  · exact (isZero_mapBifunctorHomologicalComplex_extend_X_X F e₁ e₂ L₁ L₂ i' j' h).eq_of_tgt _ _
 
 end Bicomplex
 
@@ -263,7 +261,19 @@ variable {ι₁₂ ι₁₂' : Type*} {c₁₂ : ComplexShape ι₁₂} {c₁₂
   [TotalComplexShape c₁ c₂ c₁₂] [TotalComplexShape c₁' c₂' c₁₂']
   [DecidableEq ι₁₂] [DecidableEq ι₁₂']
   {e₁ e₂} {e₁₂ : c₁₂.Embedding c₁₂'} {t : ι₂ → ℤˣ} (h : e₁.AreTotalCompatible e₂ e₁₂ t)
-  [HasMapBifunctor K₁ K₂ F c₁₂] [HasMapBifunctor (K₁.extend e₁) (K₂.extend e₂) F c₁₂']
+  [HasMapBifunctor K₁ K₂ F c₁₂]
+
+include h in
+omit [DecidableEq ι₁₂] [DecidableEq ι₁₂'] in
+/-- If `F` can be applied to `K₁` and `K₂` with values in complexes over `c₁₂`, then it can be
+applied to `K₁.extend e₁` and `K₂.extend e₂` with values in complexes over `c₁₂'`. -/
+lemma hasMapBifunctor_extend : HasMapBifunctor (K₁.extend e₁) (K₂.extend e₂) F c₁₂' := by
+  have := HomologicalComplex₂.hasTotal_extendFunctor_obj h
+    (((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂)
+  exact HomologicalComplex₂.hasTotal_of_iso
+    (mapBifunctorHomologicalComplexExtendIso F e₁ e₂ K₁ K₂) _
+
+variable [HasMapBifunctor (K₁.extend e₁) (K₂.extend e₂) F c₁₂']
 
 /-- **Extension commutes with `mapBifunctor`.** For embeddings `e₁`, `e₂`, `e₁₂` that are
 compatible with the signs `t` (`ComplexShape.Embedding.AreTotalCompatible`), applying `F` to
