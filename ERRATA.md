@@ -517,7 +517,7 @@ Each entry has this form:
   `TauCeti.Manifold.Orientation.toHomologicalOrientation`, has the other
   sign in dimension two: the class of the standard simplex is minus its
   local orientation
-  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, in
+  (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`, in
   `AlgebraicTopology/Singular/LocalHomology/Orientation/StdSimplex.lean`).
   The library's own convention for fundamental classes, in *Conventions* of
   `DESIGN.md`, is Tau Ceti's. So the statements above say that $u$
@@ -1310,7 +1310,7 @@ Seidel1997Thesis, Sternberg1977, Thurston1976, Weinstein1978.
   A sign enters only when the class is compared with Tau Ceti's integral
   classes. In the plane, Tau Ceti's local orientation is minus the class of
   the positively oriented standard 2-simplex
-  (`TopPair.relClass_fullSimplex_eq_neg_toHomologicalOrientation`, which is
+  (`TopPair.relClass_fullSimplex_eq_neg_euclideanSpace`, which is
   about `fullSimplex 2` in `EuclideanSpace ℝ (Fin 2)` only). Hence Tau
   Ceti's fundamental class of an oriented surface, and its Thom and Euler
   classes of a complex line bundle, among them `TauCeti.firstChernClass`,
