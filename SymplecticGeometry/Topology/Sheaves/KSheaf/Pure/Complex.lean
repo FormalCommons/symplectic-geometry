@@ -19,7 +19,6 @@ import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.Functor.QuasiIso
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
-import SymplecticGeometry.Algebra.Homology.Embedding.TruncAdditive
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Concentrated
 
 /-!
@@ -70,9 +69,8 @@ natural in `G`. The proof applies the truncations above to every column:
    total complexes satisfy the colimit axiom
    (`TopCat.KPresheaf.isIso_compactCoverCechHypercohomology_map_of_forall_quasiIso_app_singleton`
    and `TopCat.KPresheaf.colimitAxiomProperty_totalComplex`);
-3. the total complex of the columns truncated to degree `0` is their row `0`
-   (`HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero`), which is the complex of the `H⁰F_p`
-   (`CochainComplex.truncLETruncGEXIsoHomology`).
+3. the total complex of the columns truncated to degree `0` is the complex of the `H⁰F_p`
+   (`HomologicalComplex₂.totalTruncLETruncGEColumnsIso`).
 
 This follows the proof of Tau Ceti's
 `TopCat.KPresheaf.IsPure.homologyIsoCompactCoverCechCohomology`,
@@ -237,58 +235,13 @@ private lemma isZero_truncLECols_X {K : (Compacts X)ᵒᵖ} {p : ℤ} (h : IsZer
   IsZero.of_mono ((((truncGECols G).obj K).X p).ιTruncLE (embeddingUpIntLE 0))
     (isZero_truncGECols_X h)
 
-/-- A double complex with its columns truncated to degree `0`. -/
-private abbrev truncCols (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) :
-    HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ) :=
-  (((embeddingUpIntLE 0).truncLEFunctor _).mapHomologicalComplex (up ℤ)).obj
-    ((((embeddingUpIntGE 0).truncGEFunctor _).mapHomologicalComplex (up ℤ)).obj B)
-
-/-- The terms of a double complex whose columns are truncated to degree `0` vanish outside the
-row `0`. -/
-private lemma isZero_flip_X_truncCols (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ))
-    {q : ℤ} (hq : q ≠ 0) : IsZero ((truncCols B).flip.X q) := by
-  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun p ↦ ?_)
-  exact (CochainComplex.isZero_truncLE_X_of_ne (CochainComplex.truncGE (B.X p) 0) 0 q hq).eq_of_src
-    _ _
-
-/-- The total complex of a double complex whose columns are truncated to degree `0` is the
-complex of the cohomology in degree `0` of its columns. -/
-private def totalTruncColsIso (B : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)) :
-    (truncCols B).total (up ℤ) ≅
-      ((homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)).obj B :=
-  (HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero _ 0 fun _ ↦ isZero_flip_X_truncCols B).symm ≪≫
-    (shiftFunctorZero' _ (-0 : ℤ) (by simp)).app _ ≪≫
-    HomologicalComplex.Hom.isoOfComponents
-      (fun p ↦ CochainComplex.truncLETruncGEXIsoHomology (B.X p) 0)
-      (fun p p' _ ↦ (CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (B.d p p') 0).symm)
-
-private lemma totalTruncColsIso_hom_naturality
-    {B B' : HomologicalComplex₂ (ModuleCat.{w} R) (up ℤ) (up ℤ)} (f : B ⟶ B') :
-    HomologicalComplex₂.total.map ((((embeddingUpIntLE 0).truncLEFunctor _).mapHomologicalComplex
-        (up ℤ)).map ((((embeddingUpIntGE 0).truncGEFunctor _).mapHomologicalComplex
-          (up ℤ)).map f)) (up ℤ) ≫ (totalTruncColsIso B').hom =
-      (totalTruncColsIso B).hom ≫
-        ((homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)).map f := by
-  rw [← cancel_epi (HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero _ 0
-    fun _ ↦ isZero_flip_X_truncCols B).hom]
-  simp only [totalTruncColsIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Category.assoc,
-    Iso.hom_inv_id_assoc]
-  rw [← HomologicalComplex₂.shiftFlipXIsoTotalOfIsZero_hom_naturality_assoc _ _
-    (fun _ ↦ isZero_flip_X_truncCols B'), Iso.hom_inv_id_assoc]
-  -- `erw`: the source of the shifted map is `(flipFunctor _ _ _).obj _`, which is `flip` only
-  -- up to unfolding
-  erw [NatTrans.naturality_assoc]
-  congr 1
-  ext p : 1
-  exact CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (f.f p) 0
-
 /-- The total complex of the columns of `G` truncated to degree `0` is the complex of
 K-presheaves of the cohomology in degree `0` of the columns of `G`. -/
 private def totalComplexTruncLEColsIso :
     (truncLECols G).totalComplex (up ℤ) ≅
       G ⋙ (homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ) :=
-  NatIso.ofComponents (fun K ↦ totalTruncColsIso (G.obj K))
-    fun f ↦ totalTruncColsIso_hom_naturality (G.map f)
+  NatIso.ofComponents (fun K ↦ totalTruncLETruncGEColumnsIso (G.obj K))
+    fun f ↦ totalTruncLETruncGEColumnsIso_hom_naturality (G.map f)
 
 /- In the two following proofs, `𝟭 _` mapped to double complexes acts on `α.app K` as the
 identity functor does, by definition of `Functor.mapHomologicalComplex`. -/
@@ -325,7 +278,7 @@ private lemma totalComplexTruncLEColsIso_hom_naturality
       totalComplexTruncLEColsIso.hom ≫ Functor.whiskerRight α
         ((homologyFunctor (ModuleCat.{w} R) (up ℤ) 0).mapHomologicalComplex (up ℤ)) := by
   ext K : 2
-  exact totalTruncColsIso_hom_naturality (α.app K)
+  exact totalTruncLETruncGEColumnsIso_hom_naturality (α.app K)
 
 variable [CompactSpace X] [T2Space X] {a b : ℤ}
   (hG : ∀ K p, p < a ∨ b < p → IsZero ((G.obj K).X p))

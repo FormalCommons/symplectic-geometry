@@ -5,8 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.Additive
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.TotalComplexSymmetry
+public import SymplecticGeometry.Algebra.Homology.Embedding.TruncAdditive
 public import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
+import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
+import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.TotalComplex.Basic
 
 /-!
@@ -26,6 +31,12 @@ applied to the flip of `L`, followed by Mathlib's isomorphism
 `HomologicalComplex₂.totalFlipIso` between the total complexes of `L.flip` and `L`.
 Tau Ceti composes the same two isomorphisms, for one particular double complex, in the proof of
 `TauCeti.CategoryTheory.cechTotalComplexIsoOfIsZero`.
+
+In particular, if each column `B.X p` of a double complex `B` in an abelian category is replaced
+by its double truncation `τ^{≤0} τ^{≥0} (B.X p)` (`HomologicalComplex₂.truncLETruncGEColumns`),
+the rows `q ≠ 0` vanish, and the total complex is the complex of the cohomology objects
+`H⁰(B.X p)` of the columns (`HomologicalComplex₂.totalTruncLETruncGEColumnsIso`), naturally
+in `B`.
 -/
 
 public section
@@ -79,6 +90,63 @@ lemma shiftFlipXIsoTotalOfIsZero_hom_naturality
     ← total_map_flip_totalFlipIso_hom]
   exact shiftIsoTotalOfIsZero_hom_naturality_assoc
     ((flipFunctor C _ _).obj L) c hL hK ((flipFunctor C _ _).map f) _
+
+section TruncColumns
+
+open ComplexShape
+
+variable {C : Type*} [Category* C] [Abelian C]
+
+/-- The double complex `B` with each column `B.X p` replaced by its double truncation
+`τ^{≤0} τ^{≥0} (B.X p)`, which is concentrated in degree `0`. -/
+noncomputable abbrev truncLETruncGEColumns (B : HomologicalComplex₂ C (up ℤ) (up ℤ)) :
+    HomologicalComplex₂ C (up ℤ) (up ℤ) :=
+  (((embeddingUpIntLE 0).truncLEFunctor C).mapHomologicalComplex (up ℤ)).obj
+    ((((embeddingUpIntGE 0).truncGEFunctor C).mapHomologicalComplex (up ℤ)).obj B)
+
+/-- The rows `q ≠ 0` of `truncLETruncGEColumns B` vanish. -/
+lemma isZero_flip_X_truncLETruncGEColumns (B : HomologicalComplex₂ C (up ℤ) (up ℤ))
+    {q : ℤ} (hq : q ≠ 0) : IsZero (B.truncLETruncGEColumns.flip.X q) := by
+  refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun p ↦ ?_)
+  exact (CochainComplex.isZero_truncLE_X_of_ne (CochainComplex.truncGE (B.X p) 0) 0 q hq).eq_of_src
+    _ _
+
+/-- The total complex of the double complex `B` with its columns truncated to degree `0` is the
+complex of the cohomology objects in degree `0` of the columns of `B`. -/
+noncomputable def totalTruncLETruncGEColumnsIso (B : HomologicalComplex₂ C (up ℤ) (up ℤ))
+    [B.truncLETruncGEColumns.HasTotal (up ℤ)] :
+    B.truncLETruncGEColumns.total (up ℤ) ≅
+      ((HomologicalComplex.homologyFunctor C (up ℤ) 0).mapHomologicalComplex (up ℤ)).obj B :=
+  (shiftFlipXIsoTotalOfIsZero _ 0 fun _ ↦ isZero_flip_X_truncLETruncGEColumns B).symm ≪≫
+    (shiftFunctorZero' _ (-0 : ℤ) (by simp)).app _ ≪≫
+    HomologicalComplex.Hom.isoOfComponents
+      (fun p ↦ CochainComplex.truncLETruncGEXIsoHomology (B.X p) 0)
+      (fun p p' _ ↦ (CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (B.d p p') 0).symm)
+
+/-- The isomorphism `totalTruncLETruncGEColumnsIso` is natural in `B`. -/
+@[reassoc]
+lemma totalTruncLETruncGEColumnsIso_hom_naturality {B B' : HomologicalComplex₂ C (up ℤ) (up ℤ)}
+    [B.truncLETruncGEColumns.HasTotal (up ℤ)] [B'.truncLETruncGEColumns.HasTotal (up ℤ)]
+    (f : B ⟶ B') :
+    total.map ((((embeddingUpIntLE 0).truncLEFunctor C).mapHomologicalComplex (up ℤ)).map
+        ((((embeddingUpIntGE 0).truncGEFunctor C).mapHomologicalComplex (up ℤ)).map f)) (up ℤ) ≫
+        (totalTruncLETruncGEColumnsIso B').hom =
+      (totalTruncLETruncGEColumnsIso B).hom ≫
+        ((HomologicalComplex.homologyFunctor C (up ℤ) 0).mapHomologicalComplex (up ℤ)).map f := by
+  rw [← cancel_epi (shiftFlipXIsoTotalOfIsZero _ 0
+    fun _ ↦ isZero_flip_X_truncLETruncGEColumns B).hom]
+  simp only [totalTruncLETruncGEColumnsIso, Iso.trans_hom, Iso.symm_hom, Iso.app_hom,
+    Category.assoc, Iso.hom_inv_id_assoc]
+  rw [← shiftFlipXIsoTotalOfIsZero_hom_naturality_assoc _ _
+    (fun _ ↦ isZero_flip_X_truncLETruncGEColumns B'), Iso.hom_inv_id_assoc]
+  -- `erw`: the source of the shifted map is `(flipFunctor _ _ _).obj _`, which is `flip` only
+  -- up to unfolding
+  erw [NatTrans.naturality_assoc]
+  congr 1
+  ext p : 1
+  exact CochainComplex.truncLETruncGEXIsoHomology_hom_naturality (f.f p) 0
+
+end TruncColumns
 
 end HomologicalComplex₂
 
