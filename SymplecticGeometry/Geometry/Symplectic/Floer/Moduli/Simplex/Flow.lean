@@ -143,11 +143,9 @@ theorem simplexFlowCoord_zero_left {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     simplexFlowCoord 0 y = y := by
   rcases eq_or_ne y 1 with rfl | h1
   · exact simplexFlowCoord_one_right 0
-  have hy' :=
-    pi_mul_div_two_mem_Ioo_of_mem_Ioo ⟨neg_one_lt_zero.trans_le hy.1, lt_of_le_of_ne hy.2 h1⟩
-  have := pi_pos
-  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul, arctan_tan hy'.1 hy'.2]
-  field_simp
+  rw [simplexFlowCoord_of_ne_one 0 h1, mul_zero, exp_zero, one_mul,
+    two_div_pi_mul_arctan_tan_pi_mul_div_two
+      ⟨neg_one_lt_zero.trans_le hy.1, lt_of_le_of_ne hy.2 h1⟩]
 
 /-- Following the flow for time `t` and then for time `s` is following it for time `s + t`. -/
 theorem simplexFlowCoord_simplexFlowCoord (s t : ℝ) {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
