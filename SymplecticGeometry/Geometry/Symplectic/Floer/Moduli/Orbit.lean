@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Torsor.Induced
 public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.Spherical
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
+public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 
 /-!
 # Disc classes and capped orbits with the action of spherical classes
@@ -71,6 +72,13 @@ Chern number, a quotient of these classes; this file builds the classes with the
   by `h` into Tau Ceti's translation by minus the class of `h`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.vadd_eq_self_iff`: the action of the spherical classes
   on capped orbits is free.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.orbitRel_iff`: two capped orbits lie in one orbit of
+  the spherical classes exactly when their orbits agree.
+* `SymplecticGeometry.Floer.DiscCappedOrbit.finite_quotient`: on a compact manifold, a
+  nondegenerate Hamiltonian has finitely many capped orbits up to the action of the spherical
+  classes, by Tau Ceti's
+  `SmoothTwoForm.IsNondegenerate.finite_contractiblePeriodicSolutions_hamiltonianVectorField`
+  applied to `-H`.
 * `SymplecticGeometry.Floer.DiscCappedOrbit.grading_vadd`: translating a capped orbit by a spherical
   class `h` raises its grading by `2 c₁(h)`.
 
@@ -236,6 +244,36 @@ theorem vadd_eq_self_iff {h : sphericalClasses M 1} {p : DiscCappedOrbit ω H} :
   obtain ⟨x, q⟩ := p
   rw [Sigma.vadd_mk, Sigma.mk.inj_iff, heq_iff_eq, ← vadd_right_cancel_iff q, zero_vadd]
   exact and_iff_right rfl
+
+/-- **Two capped orbits lie in one orbit of the spherical classes exactly when their orbits agree**,
+since the disc classes of an orbit form a torsor under the spherical classes. -/
+theorem orbitRel_iff {p q : DiscCappedOrbit ω H} :
+    AddAction.orbitRel (sphericalClasses M 1) (DiscCappedOrbit ω H) p q ↔ p.1 = q.1 := by
+  obtain ⟨x, a⟩ := p
+  obtain ⟨y, b⟩ := q
+  rw [AddAction.orbitRel_apply, AddAction.mem_orbit_iff]
+  refine ⟨fun ⟨h, hh⟩ ↦ by rw [← hh, vadd_fst], ?_⟩
+  rintro (rfl : x = y)
+  exact ⟨a -ᵥ b, by rw [Sigma.vadd_mk, vsub_vadd]⟩
+
+/-- **Finitely many capped orbits up to the spherical classes.** Let `M` be a compact boundaryless
+manifold modelled on a finite-dimensional space, `ω` a nondegenerate two-form on it and `H` a
+jointly `C²` time-dependent Hamiltonian. If every contractible `1`-periodic orbit `γ` of
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)` is nondegenerate, in the sense that `γ 0` is a
+nondegenerate fixed point of the time-one map, then the capped orbits of `H` fall into finitely
+many orbits of the spherical classes. -/
+theorem finite_quotient [FiniteDimensional ℝ E] [T2Space M] [BoundarylessManifold I M]
+    [CompactSpace M] (hω : ω.IsNondegenerate)
+    (hH : ContMDiff (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ) 2 (Function.uncurry H))
+    (hnd : ∀ γ ∈ contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H t)) 1,
+      IsNondegenerateFixedPt I
+        (timeDependentFlowOf (fun t ↦ ω.hamiltonianVectorField (-H t)) 0 1) (γ 0)) :
+    Finite (AddAction.orbitRel.Quotient (sphericalClasses M 1) (DiscCappedOrbit ω H)) := by
+  have := (hω.finite_contractiblePeriodicSolutions_hamiltonianVectorField
+    (H := fun t ↦ -H t) hH.neg hnd).to_subtype
+  exact Finite.of_injective
+    (Quotient.lift (s := AddAction.orbitRel _ _) Sigma.fst fun _ _ ↦ orbitRel_iff.1)
+    (Quotient.ind₂ fun _ _ h ↦ Quotient.sound (orbitRel_iff.2 h))
 
 section grading
 
