@@ -49,8 +49,11 @@ follow Tau Ceti's `TauCeti.TopCat.openCoverSingularBicomplexMap`,
 `TauCeti.TopCat.openCoverSingularTotalMap` and their `_id` and `_comp` lemmas. Tau Ceti obtains its
 map from the functoriality of the Čech nerve; here the map is assembled factor by factor with
 `cechSingularBicomplexLift`, and it commutes with the Čech differential by
-`cechSingularBicomplex_d_π`. The pullback maps along a continuous map are built in the same way,
-also following `TauCeti.TopCat.openCoverSingularBicomplexMap` and
+`cechSingularBicomplex_d_π`. The coefficient maps are assembled in the same way, and
+`cechSingularBicomplexCoefficientMap_eq` identifies them with the image of
+`cechSingularCosimplicialCoefficientMap` under the alternating coface map complex. The
+pullback maps along a continuous map are built in the same way, also following
+`TauCeti.TopCat.openCoverSingularBicomplexMap` and
 `TauCeti.TopCat.openCoverSingularTotalMap`, which allow a map of spaces; their identity and
 composition lemmas mirror Tau Ceti's `TauCeti.LocalCoefficientSystem.cochainComplexPullback_id`
 and `TauCeti.LocalCoefficientSystem.cochainComplexPullback_comp`.
