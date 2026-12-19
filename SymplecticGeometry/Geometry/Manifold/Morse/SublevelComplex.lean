@@ -310,6 +310,31 @@ def IsMorse.sublevelHomologyIso (hf : IsMorse I f) {a : ℕ → ℝ} (ha : Monot
       (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n hN ≪≫
     (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).symm
 
+/-- Under `TauCeti.filtrationCyclesIso` and `TauCeti.IsMorse.sublevelHomologyIso`, the projection
+from the cycles to the homology of the sublevel complex is the map
+`Hₙ({f ≤ a (n + 1)}, {f ≤ a 0}) ⟶ Hₙ({f ≤ a N}, {f ≤ a 0})` induced by the inclusion, followed by
+the inverse of `TauCeti.singularHomologyIsoSublevelPair`. -/
+@[reassoc (attr := simp)]
+lemma IsMorse.homologyπ_comp_sublevelHomologyIso_hom (hf : IsMorse I f) {a : ℕ → ℝ}
+    (ha : Monotone a) (hreg : ∀ n, IsRegularValue I 𝓘(ℝ) f (a n))
+    (hidx : ∀ n, ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc (a n) (a (n + 1)),
+      manifoldMorseIndex I f p = n)
+    (hbot : ∀ x, a 0 < f x) {N : ℕ} (htop : ∀ x, f x ≤ a N)
+    {A : Type v} [Category.{w} A] [Abelian A] [HasCoproducts.{u} A] (R : A) (n : ℕ)
+    (hN : n + 2 ≤ N) :
+    (sublevelChainComplex f ha R).homologyπ n ≫
+        (hf.sublevelHomologyIso ha hreg hidx hbot htop R n hN).hom =
+      (filtrationCyclesIso R (Y := TopCat.of M) (X := fun n ↦ {x | f x ≤ a n})
+          (fun _ _ h ↦ sublevel_mono f (ha h))
+          (hf.isZero_singularHomology_sublevelPair_succ ha hreg hidx R) n).hom ≫
+        TopPair.singularHomologyMap (TopTriple.innerToTotal.app
+          (TopTriple.ofInclusions (sublevel_mono f (ha (Nat.zero_le (n + 1))))
+            (sublevel_mono f (ha (by lia : n + 1 ≤ N))))) R n ≫
+        (singularHomologyIsoSublevelPair (ha (Nat.zero_le N)) hbot htop R n).inv := by
+  rw [IsMorse.sublevelHomologyIso, Iso.trans_hom, Iso.symm_hom,
+    homologyπ_comp_filtrationHomologyIsoOfLE_hom_assoc]
+  exact Category.assoc _ _ _
+
 /-- The cut values `n - 1/2` of a self-indexing function increase with `n`. -/
 theorem monotone_natCast_sub_half : Monotone fun n : ℕ ↦ (n : ℝ) - 1 / 2 :=
   fun _ _ h ↦ sub_le_sub_right (Nat.cast_le.2 h) _

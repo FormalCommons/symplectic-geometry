@@ -382,7 +382,35 @@ def filtrationHomologyIsoOfLE (n : ℕ) {m : ℕ} (hm : n + 2 ≤ m) :
     ).isIso_singularHomologyMap_innerToTotal_of_isZero R n
       (isZero_singularHomology_filtration_of_lt R hX h hm (by lia))
       (isZero_singularHomology_filtration_of_lt R hX h hm (by lia))
-  filtrationHomologyIso R hX h n ≪≫ @asIso _ _ _ _ _ this
+  -- Elaborated before the stated type, whose pairs `TopPair.ofInclusion` hide `this` from
+  -- instance search.
+  (filtrationHomologyIso R hX h n ≪≫ asIso (TopPair.singularHomologyMap
+    (TopTriple.innerToTotal.app (TopTriple.ofInclusions (hX (Nat.zero_le (n + 2))) (hX hm))) R n) :)
+
+/-- The isomorphism `TauCeti.filtrationHomologyIsoOfLE` is `TauCeti.filtrationHomologyIso`
+followed by the map `Hₙ(X (n + 2), X 0) ⟶ Hₙ(X m, X 0)` induced by the inclusion of `X (n + 2)`
+into `X m`. -/
+lemma filtrationHomologyIsoOfLE_hom (n : ℕ) {m : ℕ} (hm : n + 2 ≤ m) :
+    (filtrationHomologyIsoOfLE R hX h n hm).hom =
+      (filtrationHomologyIso R hX h n).hom ≫ TopPair.singularHomologyMap
+        (TopTriple.innerToTotal.app (TopTriple.ofInclusions (hX (Nat.zero_le (n + 2))) (hX hm)))
+        R n :=
+  (rfl)
+
+/-- Under `TauCeti.filtrationCyclesIso` and `TauCeti.filtrationHomologyIsoOfLE`, the projection
+from the cycles to the homology of the step complex is the map `Hₙ(X (n + 1), X 0) ⟶ Hₙ(X m, X 0)`
+induced by the inclusion of `X (n + 1)` into `X m`. -/
+@[reassoc (attr := simp)]
+lemma homologyπ_comp_filtrationHomologyIsoOfLE_hom (n : ℕ) {m : ℕ} (hm : n + 2 ≤ m) :
+    (filtrationChainComplex R hX).homologyπ n ≫ (filtrationHomologyIsoOfLE R hX h n hm).hom =
+      (filtrationCyclesIso R hX h n).hom ≫ TopPair.singularHomologyMap
+        (TopTriple.innerToTotal.app
+          (TopTriple.ofInclusions (hX (Nat.zero_le (n + 1))) (hX (by lia : n + 1 ≤ m)))) R n := by
+  refine (congrArg (_ ≫ ·) (filtrationHomologyIsoOfLE_hom R hX h n hm)).trans <|
+    (homologyπ_comp_filtrationHomologyIso_hom_assoc R hX h n _).trans <|
+      congrArg (_ ≫ ·) ((TopPair.singularHomologyMap_comp ..).symm.trans ?_)
+  -- Both composites of pair maps are inclusions, so they agree pointwise.
+  exact congrArg (TopPair.singularHomologyMap · R n) (by ext : 2 <;> rfl)
 
 end TauCeti
 
