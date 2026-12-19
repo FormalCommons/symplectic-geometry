@@ -22,8 +22,8 @@ trivial group, its family is the trivial family of the Riemann sphere and its cu
 with the three ordered marks `0`, `1`, `∞`, built as the one-component curve
 `SymplecticGeometry.StableCurve.TreeCurve.ofConfig` of Tau Ceti's triple
 `OnePoint.zeroOneInftyTriple`. This curve has no automorphism but the identity, by
-`TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`, since it has one
-component, no node and three special points. It is a stable curve of genus `0` as every stable
+`TauCeti.NodalGluing.AuxiliaryAut.subsingleton_ordered_of_isTree`, since it is a tree of spheres
+with three special points on its only component. It is a stable curve of genus `0` as every stable
 tree of spheres is (`SymplecticGeometry.StableCurve.TreeCurve.IsStable.isStableDomainCurve`).
 
 No auxiliary mark is used: with two or more auxiliary marks among three, the Möbius maps that
@@ -95,11 +95,12 @@ theorem isStableDomainCurve_threePointedSphere : IsStableDomainCurve 0 threePoin
   (StableCurve.TreeCurve.isStable_ofConfig _ (by simp)).isStableDomainCurve
 
 /-- **The thrice-marked Riemann sphere has no automorphism but the identity.** An automorphism
-fixes the marks, since there are no auxiliary marks, and the curve has one component, no node and
-three special points (`AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard`). -/
+fixes the marks, since there are no auxiliary marks, and the curve is a tree of spheres with three
+special points on its only component (`AuxiliaryAut.subsingleton_ordered_of_isTree`). -/
 instance : Subsingleton (AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) := by
-  have := AuxiliaryAut.subsingleton_ordered_of_forall_two_lt_encard (by simp)
-    (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) two_lt_encard_specialPoints_threePointedSphere
+  have := AuxiliaryAut.subsingleton_ordered_of_isTree (by simp)
+    (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (StableCurve.TreeCurve.isTree _)
+    two_lt_encard_specialPoints_threePointedSphere
   have hord (e : AuxiliaryAut 𝓘(ℂ) ∞ threePointedSphere.marking) :
       e ∈ AuxiliaryAut.ordered 𝓘(ℂ) ∞ threePointedSphere.marking :=
     (AuxiliaryAut.mem_ordered_iff e).2 (Subsingleton.elim _ _)

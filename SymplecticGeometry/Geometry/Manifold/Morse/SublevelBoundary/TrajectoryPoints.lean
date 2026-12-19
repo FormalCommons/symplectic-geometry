@@ -35,17 +35,17 @@ manifold of `p` there.
   a bijection from the unit sphere onto `W^u(p) ∩ {f = f p - ε}`, and
   `TauCeti.IsAdaptedPseudoGradient.morseCellMapSphereHomeomorph` is the resulting homeomorphism
   between them.
-* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level`
-  and `TauCeti.IsAdaptedPseudoGradient.continuousOn_levelPoint_morseCellMap_sphere`: pushing the
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_pushedMorseCellMap_sphere_unstableSet_inter_level`
+  and `TauCeti.IsAdaptedPseudoGradient.continuousOn_pushedMorseCellMap_sphere`: pushing the
   attaching sphere down to such a level `d ≤ f p - ε` is a continuous bijection from the unit
   sphere onto `W^u(p) ∩ {f = d}`. As a map on the sphere it is
   `TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`, continuous by
   `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`.
-* `TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice`:
+* `TauCeti.IsAdaptedPseudoGradient.bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice`:
   for a point `q` with `f q < d`, the points of the sphere that the push-down sends into
   `W^s(q)` correspond, through the point of their orbit on the level `(f p + f q) / 2`, to the
   middle-level slice `hX.morseTrajectorySlice p q` of the trajectories from `p` to `q`.
-* `TauCeti.IsAdaptedPseudoGradient.finite_sphere_levelPoint_morseCellMap_mem_stableSet`: when
+* `TauCeti.IsAdaptedPseudoGradient.finite_sphere_pushedMorseCellMap_mem_stableSet`: when
   `X` is Morse–Smale and the index of `p` is one more than that of `q`, these points are
   finitely many.
 
@@ -96,18 +96,47 @@ variable {p : M} (φ : MorseChart E f p)
     φ.normalizedChart.toOpenPartialHomeomorph.target)
 
 variable (ε) in
-/-- The attaching sphere of the cell of `p` **pushed down to the level `d`**: the map `σ_d` that
-sends `w` on the unit sphere of `ℝᵏ` to the point on the level `d` of the orbit of
-`ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`. It is meaningful under the
-hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`. -/
-noncomputable def pushedMorseSphereMap (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
-    M :=
+/-- The cell of `p` **pushed down to the level `d`**: the map that sends `w` in `ℝᵏ` to the point
+on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`.
+Its restriction to the unit sphere is `TauCeti.IsAdaptedPseudoGradient.pushedMorseSphereMap`.
+It is meaningful near the sphere under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`; this map on all of `ℝᵏ` is
+the one whose differential is taken. -/
+noncomputable def pushedMorseCellMap (d : ℝ) (w : EuclideanSpace ℝ (Fin k)) : M :=
   hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
 
 variable (ε) in
-theorem pushedMorseSphereMap_apply (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
-    hX.pushedMorseSphereMap φ hk ε d w =
+theorem pushedMorseCellMap_apply (d : ℝ) (w : EuclideanSpace ℝ (Fin k)) :
+    hX.pushedMorseCellMap φ hk ε d w =
       hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) :=
+  (rfl)
+
+variable (ε) in
+theorem pushedMorseCellMap_def (d : ℝ) :
+    hX.pushedMorseCellMap φ hk ε d =
+      hX.levelPoint d ∘ φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε :=
+  (rfl)
+
+variable (ε) in
+/-- The attaching sphere of the cell of `p` **pushed down to the level `d`**: the map `σ_d` that
+sends `w` on the unit sphere of `ℝᵏ` to the point on the level `d` of the orbit of
+`ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized chart of `φ`; that is, the restriction of
+`TauCeti.IsAdaptedPseudoGradient.pushedMorseCellMap` to the sphere. It is meaningful under the
+hypotheses of `TauCeti.IsAdaptedPseudoGradient.continuous_pushedMorseSphereMap`. -/
+noncomputable def pushedMorseSphereMap (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
+    M :=
+  hX.pushedMorseCellMap φ hk ε d w
+
+variable (ε) in
+theorem pushedMorseSphereMap_apply (d : ℝ) (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
+    hX.pushedMorseSphereMap φ hk ε d w = hX.pushedMorseCellMap φ hk ε d w :=
+  (rfl)
+
+variable (ε) in
+/-- `σ_d` is the restriction of `TauCeti.IsAdaptedPseudoGradient.pushedMorseCellMap` to the unit
+sphere. -/
+theorem pushedMorseSphereMap_eq_domRestrict (d : ℝ) :
+    hX.pushedMorseSphereMap φ hk ε d = (sphere 0 1).domRestrict (hX.pushedMorseCellMap φ hk ε d) :=
   (rfl)
 
 include hφ hkp hε hdisc
@@ -125,6 +154,16 @@ theorem mapsTo_morseCellMap_closedBall_unstableSet :
   exact φ.descendingCell_subset_unstableSet _ _
     (fun y hy ↦ φ.eq_field_of_coord_mfderiv hy (hφ y hy))
     fun c hc ↦ φ.negativeExtend_mem_target_of_negativeDisc_subset hkp hε.le hdisc hc
+
+/-- **The pushed-down cell lies in the unstable manifold.** Under the hypotheses of
+`TauCeti.IsAdaptedPseudoGradient.mapsTo_morseCellMap_closedBall_unstableSet`, for every level
+`d` the map `TauCeti.IsAdaptedPseudoGradient.pushedMorseCellMap` sends the unit disc into the
+unstable set of `p`. -/
+theorem mapsTo_pushedMorseCellMap_closedBall_unstableSet (d : ℝ) :
+    MapsTo (hX.pushedMorseCellMap φ hk ε d) (closedBall 0 1) (hX.flow.unstableSet p) :=
+  fun w hw ↦ by
+    rw [pushedMorseCellMap_apply, hX.levelPoint_mem_unstableSet_iff d]
+    exact hX.mapsTo_morseCellMap_closedBall_unstableSet φ hφ hk hkp hε hdisc hw
 
 /-- **The attaching sphere is the level slice of the unstable manifold.** Let `φ` be a Morse
 chart of `f` at a critical point `p` of index `k` in which the adapted pseudo-gradient `X` is the
@@ -192,12 +231,11 @@ theorem coe_morseCellMapSphereHomeomorph_apply (w : sphere (0 : EuclideanSpace �
 `d ≤ f p - ε` be a level such that no critical value of `f` lies in `[d, f p - ε]`. Then sending
 `w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
 chart of `φ`, is continuous on the unit sphere of `ℝᵏ`. -/
-theorem continuousOn_levelPoint_morseCellMap_sphere {d : ℝ} (hd : d ≤ f p - ε)
+theorem continuousOn_pushedMorseCellMap_sphere {d : ℝ} (hd : d ≤ f p - ε)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
-    ContinuousOn
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-      (sphere 0 1) :=
-  (hX.continuousOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    ContinuousOn (hX.pushedMorseCellMap φ hk ε d) (sphere 0 1) := by
+  rw [pushedMorseCellMap_def]
+  exact (hX.continuousOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
     ((OpenPartialHomeomorph.continuousOn_morseCellMap hdisc hk).mono sphere_subset_closedBall)
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc).mapsTo
 
@@ -208,9 +246,8 @@ theorem continuousOn_levelPoint_morseCellMap_sphere {d : ℝ} (hd : d ≤ f p - 
 theorem continuous_pushedMorseSphereMap {d : ℝ} (hd : d ≤ f p - ε)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
     Continuous (hX.pushedMorseSphereMap φ hk ε d) := by
-  simp only [funext (hX.pushedMorseSphereMap_apply φ hk ε d)]
-  exact (hX.continuousOn_levelPoint_morseCellMap_sphere φ hφ hk hkp hε hdisc hd
-    hgap).comp_continuous continuous_subtypeVal Subtype.property
+  rw [pushedMorseSphereMap_eq_domRestrict]
+  exact (hX.continuousOn_pushedMorseCellMap_sphere φ hφ hk hkp hε hdisc hd hgap).domRestrict
 
 /-- **The attaching sphere pushed down to a lower level is the slice of the unstable manifold
 there.** Under the hypotheses of
@@ -219,12 +256,12 @@ there.** Under the hypotheses of
 `w` to the point on the level `d` of the orbit of `ψ⁻¹(√ε • (w, 0))`, where `ψ` is the normalized
 chart of `φ`, is a bijection from the unit sphere of `ℝᵏ` onto the points of the unstable set of
 `p` on the level `d`. -/
-theorem bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level {d : ℝ} (hd : d ≤ f p - ε)
+theorem bijOn_pushedMorseCellMap_sphere_unstableSet_inter_level {d : ℝ} (hd : d ≤ f p - ε)
     (hgap : ∀ q ∈ criticalPoints 𝓘(ℝ, E) f, f q ∉ Icc d (f p - ε)) :
-    BijOn
-      (fun w ↦ hX.levelPoint d (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-      (sphere 0 1) (hX.flow.unstableSet p ∩ {x | f x = d}) :=
-  (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
+    BijOn (hX.pushedMorseCellMap φ hk ε d) (sphere 0 1)
+      (hX.flow.unstableSet p ∩ {x | f x = d}) := by
+  rw [pushedMorseCellMap_def]
+  exact (hX.bijOn_levelPoint_unstableSet_inter_level hd (by linarith) hgap).comp
     (hX.bijOn_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc)
 
 /-- **The pushed-down attaching sphere lies on the level `d`.** Under the hypotheses of
@@ -235,7 +272,7 @@ theorem apply_pushedMorseSphereMap {d : ℝ} (hd : d ≤ f p - ε)
     (w : sphere (0 : EuclideanSpace ℝ (Fin k)) 1) :
     f (hX.pushedMorseSphereMap φ hk ε d w) = d := by
   rw [pushedMorseSphereMap_apply]
-  exact ((hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc hd
+  exact ((hX.bijOn_pushedMorseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc hd
     hgap).mapsTo w.property).2
 
 /-- **The points of the pushed-down attaching sphere on `W^s(q)` are the trajectories from `p`
@@ -247,18 +284,17 @@ point and `d` a level with `f q < d ≤ f p - ε` such that no critical value of
 in the stable set of `q`. Sending such a `w` to the point of its orbit on the level
 `(f p + f q) / 2` is a bijection from these points onto the middle-level slice
 `hX.morseTrajectorySlice p q` of the trajectories from `p` to `q`. -/
-theorem bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice {q : M} {d : ℝ}
+theorem bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice {q : M} {d : ℝ}
     (hqd : f q < d) (hd : d ≤ f p - ε)
     (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε)) :
     BijOn
-      (fun w ↦ hX.levelPoint ((f p + f q) / 2)
-        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w))
-      {w ∈ sphere 0 1 | hX.levelPoint d
-        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈ hX.flow.stableSet q}
+      (hX.pushedMorseCellMap φ hk ε ((f p + f q) / 2))
+      {w ∈ sphere 0 1 | hX.pushedMorseCellMap φ hk ε d w ∈ hX.flow.stableSet q}
       (hX.morseTrajectorySlice p q) := by
-  set cell := φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
-  have hF := hX.bijOn_levelPoint_morseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc
+  have hF := hX.bijOn_pushedMorseCellMap_sphere_unstableSet_inter_level φ hφ hk hkp hε hdisc
     hd hgap
+  simp only [pushedMorseCellMap_def, Function.comp_def] at hF ⊢
+  set cell := φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε
   -- Restricted to the points over `W^s(q)`, pushing down is a bijection onto the slice of the
   -- trajectories from `p` to `q` on the level `d`.
   have hS : BijOn (fun w ↦ hX.levelPoint d (cell w))
@@ -281,18 +317,17 @@ theorem bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice {q : M} {d : �
 
 /-- **The pushed-down attaching sphere meets `W^s(q)` in finitely many points.** Under the
 hypotheses of
-`TauCeti.IsAdaptedPseudoGradient.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice`, if
+`TauCeti.IsAdaptedPseudoGradient.bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice`, if
 `X` is Morse–Smale, `f` is Morse and the index `k` of `p` is one more than that of `q`, then the
 points `w` of the unit sphere of `ℝᵏ` whose image `ψ⁻¹(√ε • (w, 0))`, flowed down to the level
 `d`, lies in the stable set of `q` are finitely many. -/
-theorem finite_sphere_levelPoint_morseCellMap_mem_stableSet (h : hX.IsMorseSmale)
+theorem finite_sphere_pushedMorseCellMap_mem_stableSet (h : hX.IsMorseSmale)
     (hf : IsMorse 𝓘(ℝ, E) f) {q : M} (hind : k = manifoldMorseIndex 𝓘(ℝ, E) f q + 1) {d : ℝ}
     (hqd : f q < d) (hd : d ≤ f p - ε)
     (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε)) :
-    {w ∈ sphere (0 : EuclideanSpace ℝ (Fin k)) 1 | hX.levelPoint d
-      (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w) ∈
-        hX.flow.stableSet q}.Finite :=
-  have hB := hX.bijOn_levelPoint_morseCellMap_sphere_morseTrajectorySlice φ hφ hk hkp hε hdisc
+    {w ∈ sphere (0 : EuclideanSpace ℝ (Fin k)) 1 |
+      hX.pushedMorseCellMap φ hk ε d w ∈ hX.flow.stableSet q}.Finite :=
+  have hB := hX.bijOn_pushedMorseCellMap_sphere_morseTrajectorySlice φ hφ hk hkp hε hdisc
     hqd hd hgap
   hB.finite_iff_finite.2 (h.finite_morseTrajectorySlice hf (hkp.trans hind))
 
