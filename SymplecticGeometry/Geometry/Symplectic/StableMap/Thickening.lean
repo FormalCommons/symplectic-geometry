@@ -306,10 +306,8 @@ theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
 `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
-along `φ`. Off the flag points this is the equivariance of the perturbation
-(`StableMap.Datum.perturbation_apply_eq`), with the lift of the normalization and its vertical
-differential over `γ • b` (`CurveChart.normalizationLift_fibreIso`,
-`CurveChart.coe_verticalDeriv_fibreIso`); at the flag points both sides vanish. -/
+along `φ`. -/
+@[simp]
 theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
     {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
@@ -349,12 +347,9 @@ theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
     funext hψ
   rw [pullback_apply]
   refine key _ (hψ z) _ ?_
-  rw [hcomp, mfderiv_comp z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z)]
-  -- `ContinuousLinearMap.comp_apply`, read in the tangent space at the image of `z` under the
-  -- composite, which is the tangent space at its image under `φ` and then `fibreIso γ b`.
-  -- The lemma does not match the instances at the first point.
-  rfl
+  rw [hcomp]
+  exact mfderiv_comp_apply z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
 
 end Datum
 
@@ -845,8 +840,7 @@ namespace ThickenedMap
 groups of the data of `A` moves the point `b α` of the base of the chart of `α` to
 `γ α • b α`, the isomorphism `φ α` to `φ α` followed by the isomorphism `fibreIso (γ α) (b α)`
 of fibres, and the vector `e α` to `α.ρ (γ α) (e α)`, and keeps the map, the parameter and the
-markings. The thickened equation still holds, since the pullback of the perturbation is
-invariant (`StableMap.Datum.pullback_trans_fibreIso`). The action laws hold up to the arrows
+markings. The action laws hold up to the arrows
 `ThickenedMap.oneSmulHom` and `ThickenedMap.mulSmulHom`, since `fibreIso` need not be
 multiplicative. -/
 instance : SMul ((α : A) → α.val.Γ) (ThickenedMap Jfam β A) where
@@ -895,7 +889,7 @@ theorem smul_φ (α : A) :
   (rfl)
 
 /-- The point that `γ • x` assigns to `z` in the chart of `α` is the image under `γ α` of the
-point that `x` assigns to it (`CurveChart.smul_fibreHomeomorph`). -/
+point that `x` assigns to it. -/
 @[simp]
 theorem chartPoint_smul (α : A) (z : Σ i, x.curve.X i) :
     (γ • x).chartPoint α z = γ α • x.chartPoint α z := by
