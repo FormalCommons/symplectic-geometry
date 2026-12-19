@@ -136,16 +136,8 @@ theorem mvfderiv_mfderiv_morseCellMap_eq_zero
       exact φ.eq_quadratic_normalizedChart (φ.normalizedChart_source ▸ hy)
   have hs : ψ.morseCellMap hk ε w ∈ ψ.source :=
     OpenPartialHomeomorph.morseCellMap_mem_source hdisc hk hw
-  have hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (ψ.morseCellMap hk ε w) := by
-    have hq : Differentiable ℝ fun y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ↦
-        f p + ∑ j, (if j.val < k then -1 else 1) * y j ^ 2 := by
-      have hj (j : Fin (Module.finrank ℝ E)) :
-          Differentiable ℝ fun y : EuclideanSpace ℝ (Fin (Module.finrank ℝ E)) ↦ y j := by
-        simpa using (EuclideanSpace.proj (𝕜 := ℝ) j).differentiable
-      fun_prop
-    exact (hq.differentiableAt.comp_mdifferentiableAt
-      (φ.normalizedChart.mdifferentiableAt (by simp) hs)).congr_of_eventuallyEq
-      (Filter.eventually_of_mem (ψ.open_source.mem_nhds hs) hquad)
+  have hf : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ) f (ψ.morseCellMap hk ε w) :=
+    (φ.contMDiffAt (φ.normalizedChart_source ▸ hs)).mdifferentiableAt (by simp)
   have hc : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ψ.morseCellMap hk ε) w :=
     (φ.normalizedChart.contMDiffAt_morseCellMap hk
       (OpenPartialHomeomorph.smul_piLpExtendByZero_mem_target_of_norm_le hdisc hk
