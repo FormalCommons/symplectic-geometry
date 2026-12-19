@@ -10,6 +10,7 @@ public import Mathlib.Data.Finset.Prod
 public import Mathlib.Order.Fin.Basic
 public import Mathlib.Order.Preorder.Chain
 import Mathlib.Order.Interval.Finset.Nat
+import TauCeti.Order.Chain
 
 /-!
 # Long chains in a product of two finite linear orders
@@ -116,37 +117,15 @@ theorem IsChain.exists_strictMono_val_add_val_eq {p q : ℕ}
     ∃ r : Fin (p + q + 1) → Fin (p + 1) × Fin (q + 1), StrictMono r ∧ (∀ k, r k ∈ ρ) ∧
       ∀ k, (r k).1.val + (r k).2.val = k := by
   let f : Fin (p + 1) × Fin (q + 1) → ℕ := fun r ↦ r.1.val + r.2.val
-  have hlt : ∀ r r' : Fin (p + 1) × Fin (q + 1), r < r' → f r < f r' := by
-    intro r r' h
-    have h1 := Fin.le_def.1 h.le.1
-    have h2 := Fin.le_def.1 h.le.2
-    have : r.1.val ≠ r'.1.val ∨ r.2.val ≠ r'.2.val := by
-      by_contra hn
-      push Not at hn
-      exact h.ne (Prod.ext (Fin.ext hn.1) (Fin.ext hn.2))
-    simp only [f]
-    omega
-  have hsurj : Set.SurjOn f ρ (range (p + q + 1) : Finset ℕ) := by
-    refine surjOn_of_injOn_of_card_le f (fun r _ ↦ ?_) (fun r hr r' hr' e ↦ ?_) (by simp [hρc])
-    · simp only [coe_range, Set.mem_Iio, f]
-      omega
-    · by_contra hne
-      rcases hρ hr hr' hne with h | h
-      · exact (hlt _ _ (lt_of_le_of_ne h hne)).ne e
-      · exact (hlt _ _ (lt_of_le_of_ne h (Ne.symm hne))).ne e.symm
-  have hex : ∀ k : Fin (p + q + 1), ∃ r ∈ ρ, f r = k := fun k ↦ by
-    obtain ⟨r, hr, e⟩ := hsurj (mem_coe.2 (mem_range.2 k.isLt))
-    exact ⟨r, hr, e⟩
-  choose r hrρ hrk using hex
-  refine ⟨r, fun k k' hk ↦ ?_, hrρ, hrk⟩
-  -- The sums of the coordinates of `r k` and `r k'` differ, so `r k ≠ r k'`; the two are
-  -- comparable, and `r k' < r k` would give `k' < k`.
-  have hne : r k ≠ r k' := fun e ↦
-    hk.ne (Fin.ext ((hrk k).symm.trans ((congrArg f e).trans (hrk k'))))
-  refine (hρ.total (hrρ k) (hrρ k')).elim (fun h ↦ lt_of_le_of_ne h hne) fun h ↦ ?_
-  have h' := hlt _ _ (lt_of_le_of_ne h hne.symm)
-  rw [hrk, hrk] at h'
-  exact absurd (Fin.lt_def.2 h') (lt_asymm hk)
+  have hf : StrictMono f := fun r r' h ↦ by
+    rcases Prod.lt_iff.1 h with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+    · simp only [f, Fin.lt_def, Fin.le_def] at *; omega
+  have hsurj : Set.SurjOn f ρ (range (p + q + 1) : Finset ℕ) :=
+    surjOn_of_injOn_of_card_le f (fun r _ ↦ by simp only [coe_range, Set.mem_Iio, f]; omega)
+      (hρ.injOn_of_strictMonoOn (hf.strictMonoOn _)) (by simp [hρc])
+  choose r hrρ hrk using fun k : Fin (p + q + 1) ↦ hsurj (mem_coe.2 (mem_range.2 k.isLt))
+  refine ⟨r, strictMono_of_le_iff_le fun k k' ↦ ?_, hrρ, hrk⟩
+  rw [hρ.le_iff_le_of_strictMonoOn (hf.strictMonoOn _) (hrρ k) (hrρ k'), hrk, hrk, Fin.le_def]
 
 /-- Removing an upper bound `(a, b)` of `s ×ˢ t` from a chain of `s ×ˢ t` leaves a chain that
 avoids the column of `a` or the row of `b`: a point `(a, y)` with `y < b` and a point `(x, b)` with
