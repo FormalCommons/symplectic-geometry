@@ -23,10 +23,15 @@ replaced by sublevels.
 The vanishing of relative homology outside degree `k` is Tau Ceti's
 `TauCeti.IsMorse.isZero_singularHomology_sublevelPair_of_manifoldMorseIndex_ne`. This file adds:
 
+* `TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_le_manifoldMorseIndex`: if every
+  critical point in a compact band between regular values has index at least `d`, the relative
+  cohomology of the band vanishes below degree `d`, with any projective coefficient object. It
+  follows from the vanishing of homology in all degrees below `d`, Tau Ceti's
+  `TauCeti.IsMorse.isZero_singularHomology_sublevelPair_of_le_manifoldMorseIndex`.
 * `TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_manifoldMorseIndex_eq`: if every
   critical point in a compact band between regular values has index `k`, the relative cohomology
   of the band vanishes outside degree `k`, over a hereditary ring such as `ℤ`. Below degree `k` it
-  follows from the vanishing of homology in all lower degrees; above it, from Tau Ceti's
+  is the previous result; above it, Tau Ceti's
   `TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_manifoldMorseIndex_le`.
 * `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_manifoldMorseIndex_eq`:
   if a compact band has a single critical value and all its critical points have index `k`, its
@@ -38,8 +43,8 @@ The vanishing of relative homology outside degree `k` is Tau Ceti's
   value `k` (`TauCeti.isRegularValue_natCast_add_half_of_apply_eq_manifoldMorseIndex`,
   `TauCeti.apply_eq_of_apply_eq_manifoldMorseIndex`). So `Hₙ(M_{k+1/2}, M_{k-1/2})` vanishes for
   `n ≠ k` (`TauCeti.IsMorse.isZero_singularHomology_sublevelPair_of_apply_eq_manifoldMorseIndex`)
-  and is free on the critical points of index `k` for `n = k`
-  (`IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_apply_eq_manifoldMorseIndex`);
+  and is free on the critical points of index `k` for `n = k`, by
+  `TauCeti.IsMorse.nonempty_singularHomology_sublevelPair_iso_sigma_of_apply_eq_manifoldMorseIndex`;
   the relative cohomology vanishes for `n ≠ k`
   (`TauCeti.IsMorse.isZero_singularCohomology_sublevelPair_of_apply_eq_manifoldMorseIndex`).
 
@@ -121,6 +126,22 @@ end SelfIndexingValues
 
 variable [FiniteDimensional ℝ E] [I.Boundaryless] [IsManifold I ∞ M] [T2Space M]
 
+/-- **The relative cohomology of a band vanishes below the least index of its critical points.**
+Let `f` be a Morse function, let `a ≤ b` be regular values of `f` with compact band `f⁻¹[a, b]`,
+and suppose every critical point in the band has Morse index at least `d`. Then
+`Hⁿ({f ≤ b}, {f ≤ a}; R, N) = 0` for every `n < d`, every projective object `R` of an abelian
+category with coproducts, every ring `k` over which the category is linear, and every object `N`. -/
+theorem IsMorse.isZero_singularCohomology_sublevelPair_of_le_manifoldMorseIndex (hf : IsMorse I f)
+    (hab : a ≤ b) (hcompact : IsCompact (f ⁻¹' Icc a b))
+    (ha : IsRegularValue I 𝓘(ℝ) f a) (hb : IsRegularValue I 𝓘(ℝ) f b) {d : ℕ}
+    (hd : ∀ p ∈ criticalPoints I f ∩ f ⁻¹' Icc a b, d ≤ manifoldMorseIndex I f p)
+    {C : Type v} [Category.{w} C] [HasCoproducts.{u} C] [Abelian C] (R : C) [Projective R]
+    (k : Type*) [Ring k] [Linear k C] (N : C) {n : ℕ} (hn : n < d) :
+    IsZero ((sublevelPair f hab).singularCohomology R k N n) :=
+  TopPair.isZero_singularCohomology_of_isZero_singularHomology (sublevelPair f hab) R N n
+    fun _ hj ↦ hf.isZero_singularHomology_sublevelPair_of_le_manifoldMorseIndex hab hcompact
+      ha hb hd R (hj.trans_lt hn)
+
 /-- **The relative cohomology of a band whose critical points all have index `k` is concentrated
 in degree `k`.** Let `f` be a Morse function, let `a ≤ b` be regular values of `f` with compact
 band `f⁻¹[a, b]`, and suppose every critical point in the band has Morse index `k`. Then
@@ -134,10 +155,8 @@ theorem IsMorse.isZero_singularCohomology_sublevelPair_of_manifoldMorseIndex_eq 
     (V N : ModuleCat.{u} R) [Module.Projective R V] {n : ℕ} (hn : n ≠ k) :
     IsZero ((sublevelPair f hab).singularCohomology V R N n) := by
   rcases hn.lt_or_gt with hn | hn
-  · -- Below degree `k` the relative homology vanishes in every degree `j ≤ n`.
-    exact TopPair.isZero_singularCohomology_of_isZero_singularHomology (sublevelPair f hab) V N n
-      fun j hj ↦ hf.isZero_singularHomology_sublevelPair_of_le_manifoldMorseIndex hab hcompact
-        ha hb (fun p hp ↦ (hk p hp).ge) V (hj.trans_lt hn)
+  · exact hf.isZero_singularCohomology_sublevelPair_of_le_manifoldMorseIndex hab hcompact ha hb
+      (fun p hp ↦ (hk p hp).ge) V R N hn
   · exact hf.isZero_singularCohomology_sublevelPair_of_manifoldMorseIndex_le hab hcompact ha hb
       (fun p hp ↦ (hk p hp).le) V N hn
 
