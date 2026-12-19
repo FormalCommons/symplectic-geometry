@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
+public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 
@@ -63,7 +64,7 @@ public section
 noncomputable section
 
 open Bundle Set
-open scoped Manifold ContDiff TauCeti.ComplexManifold
+open scoped Manifold ContDiff TauCeti.ComplexManifold VectorBundle.ComplexToReal
 
 namespace SymplecticGeometry
 
@@ -93,12 +94,6 @@ variable [IsManifold I ∞ M] [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [FiniteDim
   {Flag : Type*}
   (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
   [Fact (Module.finrank ℝ E' = 2 * Module.finrank ℂ G)]
-
-/-- The complex bundle `f^*(TM, J)` along a smooth map `f`, as a real vector bundle, by
-restriction of scalars. -/
-local instance {i : ι} (f : C^∞⟮𝓘(ℝ, ℂ), C i; I, M⟯) :
-    VectorBundle ℝ G (J.pullbackComplexStructure f).Fiber :=
-  VectorBundle.restrictScalars ℝ ℂ G (J.pullbackComplexStructure f).Fiber
 
 /-- A **splitting of the vertical linearization** at `(u₀, e₀)`, for the nodes `d`, the
 perturbation term `η` and `u₀` smooth on each component (`hu₀`). With `f i` the restriction of
