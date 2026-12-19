@@ -108,7 +108,9 @@ variable [Preadditive C]
 `T.restrictPreimage σ` of `σ ⁻¹' T` by `T`: the lines of the strata in `T`, with the same
 coboundaries. It is exposed so that the lines and coboundaries of the restriction are those of `L`
 by definition, as the chains of the restriction are compared with those of `M`, and reducible so
-that rewriting sees the chains of a stratum for both lines as the same complex. -/
+that rewriting sees the chains of a stratum for both lines as the same complex. As `simp` unfolds
+`(L.restrictPreimage T).line s` to `L.line ↑s`, statements about the restriction write its lines in
+that form, so that a lemma and its `@[reassoc]` form agree. -/
 @[expose, reducible]
 def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
     StratumLines (T.restrictPreimage σ) (fun t ↦ dim t) C where
@@ -119,23 +121,12 @@ def StratumLines.restrictPreimage (L : StratumLines σ dim C) (T : Set S) :
       (Subtype.coe_lt_coe.2 hst) (Subtype.coe_lt_coe.2 htu) (Subtype.coe_lt_coe.2 hst')
       (Subtype.coe_lt_coe.2 ht'u) (Subtype.coe_injective.ne hne) hs hu hs' hu'
 
-variable (L : StratumLines σ dim C) (T : Set S)
-
-@[simp]
-theorem StratumLines.restrictPreimage_line (t : T) : (L.restrictPreimage T).line t = L.line t :=
-  (rfl)
-
-@[simp]
-theorem StratumLines.restrictPreimage_coboundary {s t : T} (hst : s < t)
-    (hdim : dim t = dim s + 1) :
-    (L.restrictPreimage T).coboundary hst hdim = L.coboundary (Subtype.coe_lt_coe.2 hst) hdim :=
-  (rfl)
+variable (L : StratumLines σ dim C)
 
 /-- The coboundaries into the line of a stratum `t` from the lines of the strata `s < t` of one
-dimension less, as morphisms out of the lines of the restriction of `L` to the boundary
-`σ ⁻¹' Iio t` of the closed stratum of `t`. -/
+dimension less, indexed by the strata of the boundary `σ ⁻¹' Iio t` of the closed stratum of `t`. -/
 def StratumLines.coboundaryToTop (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
-    (L.restrictPreimage (Iio t)).line s ⟶ L.line t :=
+    L.line s ⟶ L.line t :=
   (L.coboundary (mem_Iio.1 s.property) (by omega)).hom
 
 theorem StratumLines.coboundaryToTop_def (t : S) (s : Iio t) (hs : dim s = dim t - 1) :
