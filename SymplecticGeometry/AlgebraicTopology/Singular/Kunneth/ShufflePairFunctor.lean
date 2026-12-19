@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Singular.Kunneth.Pair
+import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 import SymplecticGeometry.Algebra.Homology.Monoidal.Abelian
 import TauCeti.Algebra.Homology.Bifunctor.Basic
 import TauCeti.Algebra.Homology.Monoidal.Basic
@@ -22,14 +23,30 @@ chain functor `TopPair.singularChainComplexFunctor` only up to `eqToHom`
 that functor (`TopCat.singularChainComplexFunctorShufflePair`), so that it composes with the maps
 the functor induces, and transfers its naturality in maps of pairs
 (`TopCat.singularChainComplexFunctorShufflePair_naturality`, from Tau Ceti's
-`TopCat.shufflePair_naturality`).
+`TopCat.shufflePair_naturality`), its naturality in the coefficients
+(`TopCat.singularChainComplexFunctorShufflePair_coefficient_naturality`, from Tau Ceti's
+`TopCat.shufflePair_coefficient_naturality`) and its associativity
+(`TopCat.singularChainComplexFunctorShufflePair_assoc`, from the library's
+`TopCat.shufflePair_assoc`).
 
 It then gives the shuffle map of a pair `(X, A)` with an arbitrary topological pair `Q`, which
 Tau Ceti's `TopPair.isoOfSubsetRange` identifies with the pair `(Q.fst, Set.range Q.map)`,
 followed by a map of coefficients `R ⊗ S ⟶ T`
 (`TopCat.singularChainComplexFunctorShuffleTopPair`), with its naturality in both pairs. It has
 the shape of Tau Ceti's `TopPair.shufflePairMap`, which is stated for
-`TopPair.singularChainComplex` and has no naturality in the pairs.
+`TopPair.singularChainComplex` and has no naturality in the pairs. The shuffle map of two
+topological pairs `Q` and `Q'`, both read through `TopPair.isoOfSubsetRange`, is
+`TopPair.singularChainComplexFunctorShuffle`: the cross product of chains
+`C(Q) ⊗ C(Q') ⟶ C(Q × Q')`, with values in the pair `TopPair.prodSubspace Q Q'`.
+
+The two are associative (`TopCat.singularChainComplexFunctorShuffleTopPair_assoc`): for maps of
+coefficients that satisfy the corresponding associativity, taking the shuffle map of `(X, A)` with
+`Q` and then with `Q'` agrees, up to the associators of chain complexes and of `TopCat`, with
+taking the shuffle map of `Q` and `Q'` and then that of `(X, A)` with the product pair, with no
+sign. This is `TopCat.shufflePair_assoc` for the pairs `(X, A)`, `(Q.fst, Set.range Q.map)` and
+`(Q'.fst, Set.range Q'.map)`, moved along the naturality of the shuffle map in the pairs and in the
+coefficients. With all coefficients the monoidal unit and all maps of coefficients its left unitor
+it is `TopCat.singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit`.
 
 ## Main definitions
 
@@ -37,12 +54,24 @@ the shape of Tau Ceti's `TopPair.shufflePairMap`, which is stated for
   values of `TopPair.singularChainComplexFunctor`.
 * `TopCat.singularChainComplexFunctorShuffleTopPair`: the shuffle map of `(X, A)` with a
   topological pair, followed by a map of coefficients.
+* `TopPair.singularChainComplexFunctorShuffle`: the shuffle map of two topological pairs,
+  followed by a map of coefficients.
 
 ## Main results
 
 * `TopCat.singularChainComplexFunctorShufflePair_naturality`,
-  `TopCat.singularChainComplexFunctorShuffleTopPair_naturality`: their naturality in maps of
-  pairs.
+  `TopCat.singularChainComplexFunctorShuffleTopPair_naturality`,
+  `TopPair.singularChainComplexFunctorShuffle_naturality`: their naturality in maps of pairs.
+* `TopCat.singularChainComplexFunctorShufflePair_coefficient_naturality`: naturality in the
+  coefficients.
+* `TopCat.singularChainComplexFunctorShufflePair_assoc`,
+  `TopCat.singularChainComplexFunctorShuffleTopPair_assoc`: associativity.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B, the cross product and
+  its associativity.
 -/
 
 public noncomputable section
@@ -325,5 +354,27 @@ theorem singularChainComplexFunctorShuffleTopPair_assoc (Q Q' : TopPair.{u}) {S'
     singularChainComplexFunctorShufflePair_assoc_assoc, ← whisker_exchange_assoc,
     associator_naturality_middle_assoc, associator_naturality_right_assoc, tensorHom_def',
     whiskerLeft_comp_assoc]
+
+/-- `TopCat.singularChainComplexFunctorShuffleTopPair_assoc` with every coefficient object the
+unit `𝟙_ C` and every map of coefficients the left unitor `λ_ (𝟙_ C)`, for which the hypothesis
+of that theorem is a coherence identity of the monoidal unit. For `C = ModuleCat R` the unit is
+`ModuleCat.of R R`. -/
+theorem singularChainComplexFunctorShuffleTopPair_assoc_tensorUnit (Q Q' : TopPair.{u}) :
+    (singularChainComplexFunctorShuffleTopPair X A (𝟙_ C) (𝟙_ C) Q (λ_ (𝟙_ C)).hom ▷
+        ((TopPair.singularChainComplexFunctor C).obj (𝟙_ C)).obj Q') ≫
+      singularChainComplexFunctorShuffleTopPair (X ⊗ Q.fst)
+          (fst X Q.fst ⁻¹' A ∪ snd X Q.fst ⁻¹' Set.range Q.map) (𝟙_ C) (𝟙_ C) Q'
+          (λ_ (𝟙_ C)).hom ≫
+        ((TopPair.singularChainComplexFunctor C).obj (𝟙_ C)).map
+          (TopPair.ofSubsetMap (α_ X Q.fst Q'.fst).hom (by
+            rw [TopPair.range_ofSubset_map]
+            exact mapsTo_associator_hom_preimage_union X Q.fst Q'.fst A (Set.range Q.map)
+              (Set.range Q'.map))) =
+      (α_ _ _ _).hom ≫
+        (((TopPair.singularChainComplexFunctor C).obj (𝟙_ C)).obj (TopPair.ofSubset A) ◁
+          TopPair.singularChainComplexFunctorShuffle (𝟙_ C) (𝟙_ C) Q Q' (λ_ (𝟙_ C)).hom) ≫
+        singularChainComplexFunctorShuffleTopPair X A (𝟙_ C) (𝟙_ C)
+          (TopPair.ofSubset (Q.prodSubspace Q')) (λ_ (𝟙_ C)).hom :=
+  singularChainComplexFunctorShuffleTopPair_assoc X A (𝟙_ C) (𝟙_ C) Q Q' _ _ _ _ (by monoidal)
 
 end TopCat
