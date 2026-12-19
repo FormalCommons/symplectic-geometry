@@ -22,8 +22,8 @@ import TauCeti.MeasureTheory.Measure.Haar.Disintegration
 /-!
 # Morse–Smale pseudo-gradients exist
 
-Let `f` be a Morse function on a compact boundaryless manifold `M` modelled on a
-finite-dimensional real normed space, and `X₀` a pseudo-gradient adapted to `f`. This file proves
+Let `f` be a Morse function on a compact boundaryless manifold `M` whose model is a real normed
+space of finite dimension, and `X₀` a pseudo-gradient adapted to `f`. This file proves
 that there is a pseudo-gradient `X` adapted to `f` that agrees with `X₀` on a neighbourhood of
 the critical points of `f` and satisfies the Morse–Smale condition
 `TauCeti.IsAdaptedPseudoGradient.IsMorseSmale`
@@ -306,7 +306,7 @@ private theorem aeBelow (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMorse �
         hne ⟨f a, Finset.mem_filter.2 ⟨hmem a ha, hlt⟩⟩
 
 /-- **Morse–Smale adapted pseudo-gradients exist.** Let `f` be a Morse function on a compact
-boundaryless manifold modelled on a finite-dimensional real normed space, and `X₀` a
+boundaryless manifold modelled on a real normed space of finite dimension, and `X₀` a
 pseudo-gradient adapted to `f`. Then there is a pseudo-gradient `X` adapted to `f` that agrees
 with `X₀` on an open set containing every critical point of `f` and satisfies the Morse–Smale
 condition: for all critical points `a` and `b`, the unstable manifold of `a` and the stable
