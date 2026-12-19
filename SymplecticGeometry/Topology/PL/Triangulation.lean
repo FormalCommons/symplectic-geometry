@@ -31,6 +31,19 @@ coordinate vectors of that realization. Such maps include the identity, are clos
 composition and continuous, and a homeomorphism among them has an inverse among them. Hence
 the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a groupoid.
 
+The product of ordered triangulations of `M` and `N` triangulates `M × N` by Tau Ceti's ordered
+(staircase) product `AbstractSimplicialComplex.orderedProd` of the two complexes, whose faces are
+the coordinatewise chains of pairs. Its vertex type `ι × κ` carries only the coordinatewise
+partial order, so the vertices are relabelled through `toLex`
+(`AbstractSimplicialComplex.orderedProdLex`); on each face the lexicographic order agrees with
+the coordinatewise one. The realization is identified with the product of the realizations by
+Tau Ceti's `AbstractSimplicialComplex.orderedProdRealizationHomeomorph`, under which barycentric
+coordinates go to their two marginals. A map that, in barycentric coordinates, pushes the weights
+forward along a map of vertices is linear there, hence piecewise linear
+(`OrderedTriangulation.isPLMap_of_mapDomain`): this gives the projections, and the symmetry and
+the associator of products, which are realized by maps of vertices that keep the order of the
+vertices of each simplex.
+
 ## Main definitions
 
 * `OrderedTriangulation M`: a triangulation of `M` by a complex on a finite, linearly ordered
@@ -43,6 +56,15 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
 * `OrderedTriangulation.IsPLMap`: piecewise-linear maps between triangulated spaces.
 * `OrderedTriangulation.PLHomeomorph`: piecewise-linear homeomorphisms, with `refl`, `symm` and
   `trans`.
+* `AbstractSimplicialComplex.orderedProdLex`: the ordered product of two complexes on linearly
+  ordered vertex types, on the lexicographically ordered vertex type, with
+  `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph` onto the product of the
+  realizations.
+* `AbstractSimplicialComplex.orderedProdLexComm`, `AbstractSimplicialComplex.orderedProdLexAssoc`:
+  the symmetry and the associator of ordered products, as simplicial maps.
+* `OrderedTriangulation.prod`: the product of two ordered triangulations.
+* `OrderedTriangulation.prodComm`, `OrderedTriangulation.prodAssoc`: the symmetry and the
+  associator of products, as piecewise-linear homeomorphisms.
 
 ## Main results
 
@@ -53,6 +75,11 @@ the piecewise-linear homeomorphisms (`OrderedTriangulation.PLHomeomorph`) form a
   `OrderedTriangulation.IsPLMap.continuous`, `OrderedTriangulation.IsPLMap.symm`.
 * `OrderedTriangulation.isPLMap_map_left_iff`, `OrderedTriangulation.isPLMap_map_right_iff`,
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
+* `OrderedTriangulation.isPLMap_fst`, `OrderedTriangulation.isPLMap_snd`: the projections of a
+  product are piecewise linear.
+* `AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`,
+  `AbstractSimplicialComplex.monotoneOn_orderedProdLexAssoc`: the symmetry and the associator
+  keep the order of the vertices of each face.
 
 ## Implementation notes
 
@@ -68,7 +95,7 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
-from Tau Ceti.
+from Tau Ceti, nor are the products.
 
 ## References
 
@@ -794,9 +821,9 @@ variable {M' N' P' : Type u} [TopologicalSpace M'] [TopologicalSpace N'] [Topolo
   (s : OrderedTriangulation M') (t : OrderedTriangulation N') (r : OrderedTriangulation P')
 
 /-- The symmetry `M' × N' ≃ₜ N' × M'` as a piecewise-linear homeomorphism of products of ordered
-triangulations. It is realized by the isomorphism of complexes
-`AbstractSimplicialComplex.orderedProdLexComm`, which keeps the order of the vertices of each
-simplex. -/
+triangulations. In barycentric coordinates it is the map of vertices
+`AbstractSimplicialComplex.orderedProdLexComm`, an involution that keeps the order of the
+vertices of each simplex (`AbstractSimplicialComplex.monotoneOn_orderedProdLexComm`). -/
 def prodComm : PLHomeomorph (s.prod t) (t.prod s) where
   toHomeomorph := Homeomorph.prodComm M' N'
   isPLMap := isPLMap_of_realizationMap (orderedProdLexComm s.K t.K) fun y => by
@@ -812,9 +839,9 @@ theorem prodComm_toHomeomorph :
   (rfl)
 
 /-- The associator `(M' × N') × P' ≃ₜ M' × (N' × P')` as a piecewise-linear homeomorphism of
-products of ordered triangulations. It is realized by the isomorphism of complexes
-`AbstractSimplicialComplex.orderedProdLexAssoc`, which keeps the order of the vertices of each
-simplex. -/
+products of ordered triangulations. In barycentric coordinates it is the map of vertices
+`AbstractSimplicialComplex.orderedProdLexAssoc`, a bijection that keeps the order of the
+vertices of each simplex (`AbstractSimplicialComplex.monotoneOn_orderedProdLexAssoc`). -/
 def prodAssoc : PLHomeomorph ((s.prod t).prod r) (s.prod (t.prod r)) where
   toHomeomorph := Homeomorph.prodAssoc M' N' P'
   isPLMap := isPLMap_of_realizationMap (orderedProdLexAssoc s.K t.K r.K) fun y => by
