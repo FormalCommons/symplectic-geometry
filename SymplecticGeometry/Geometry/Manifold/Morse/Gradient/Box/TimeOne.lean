@@ -135,12 +135,11 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   set Φ := q ∘ negGradientFlow g hf 1 ∘ q.symm
   -- `exp A` as a linear equivalence, with inverse `exp (-A)`.
   let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
-  have h₁ : exp A * exp (-A) = 1 := by
-    rw [← exp_add_of_commute (Commute.neg_right (Commute.refl A)), add_neg_cancel, exp_zero]
-  have h₂ : exp (-A) * exp A = 1 := by
-    rw [← exp_add_of_commute (Commute.neg_left (Commute.refl A)), neg_add_cancel, exp_zero]
-  let Lₑ : E ≃L[ℝ] E := ContinuousLinearEquiv.ofContinuousLinearMap (exp A) (exp (-A))
-    h₁ h₂
+  let := invertibleExp A
+  let Lₑ : E ≃L[ℝ] E := ContinuousLinearEquiv.unitsEquiv ℝ E (unitOfInvertible (exp A))
+  have hLₑ (v : E) : Lₑ.symm v = exp (-A) v := Lₑ.symm_apply_eq.2 <| by
+    rw [ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible, ← invOf_exp,
+      ← mul_apply_eq_comp, mul_invOf_self, one_apply_eq_self]
   let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans Lₑ).trans ι
   let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
     (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp (P.comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E))
@@ -170,8 +169,9 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     (ContinuousLinearMap.ext fun v ↦ congr($(hAP.exp_left.eq) v))
     (hι.eventually hax.1) (hι.eventually hax.2) (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
     (IsManifoldNondegenerateCriticalPoint.norm_exp_apply_projection_le_neg_mgradient g hc hA hP hs)
-    (IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
-      g hc hA hP hu) hEₛ hEᵤ hEᵤ0
+    (fun v ↦ (congrArg (fun w : TangentSpace 𝓘(ℝ, E) c ↦ ‖w‖) (hLₑ _)).trans_le
+      (IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
+        g hc hA hP hu v)) hEₛ hEᵤ hEᵤ0
 
 /-- **The λ-lemma for the time-one map of the negative gradient flow in the box chart.** With
 the hypotheses and notation of

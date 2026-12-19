@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Projection
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 
 /-!
 # A map at a hyperbolic fixed point, read on the factors of a projection
@@ -67,95 +68,74 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
         HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0 ∧
         (∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) ∧ (∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0) ∧
         ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
-  have hmₛ (v : V) : v ∈ Eₛ ↔ v ∈ range P := Iff.of_eq (congrArg (v ∈ ·) hEₛ)
-  have hmᵤ (v : V) : v ∈ Eᵤ ↔ P v = 0 := Iff.of_eq (congrArg (v ∈ ·) hEᵤ)
+  -- Pass from `Eₛ` and `Eᵤ` to the range and the kernel of `P`.
+  obtain rfl : Eₛ = P.range := SetLike.coe_injective (by
+    rw [hEₛ, LinearMap.coe_range, ContinuousLinearMap.coe_coe])
+  obtain rfl : Eᵤ = P.ker := SetLike.coe_injective (by rw [hEᵤ]; ext; simp)
+  have hP' : IsIdempotentElem (P : V →ₗ[ℝ] V) :=
+    ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP
+  have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
+  have hPᵤ (y : P.ker) : P y = 0 := y.property
   have hPP (v : V) : P (P v) = P v := congr($(hP.eq) v)
-  have hPₛ (x : Eₛ) : P x = x := by
-    obtain ⟨w, hw⟩ := (hmₛ x).1 x.property
-    rw [← hw, hPP]
-  have hPᵤ (y : Eᵤ) : P y = 0 := (hmᵤ y).1 y.property
-  have hLP' (v : V) : P (L v) = L (P v) := congr($(hLP.eq) v).symm
-  have hLP'' (v : V) : P (L.symm v) = L.symm (P v) := by
-    apply L.injective
-    rw [← hLP', L.apply_symm_apply, L.apply_symm_apply]
   -- The splitting of `V` into the range and the kernel of `P`.
-  have hc : IsCompl Eₛ Eᵤ := by
-    have h := LinearMap.IsIdempotentElem.isCompl
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
-    convert h using 1 <;> refine SetLike.coe_injective ?_
-    · rw [hEₛ, LinearMap.coe_range, ContinuousLinearMap.coe_coe]
-    · rw [hEᵤ]
-      ext
-      simp
-  let j := (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hc).toContinuousLinearEquiv
-  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := rfl
-  have hjs (w : V) : j.symm w = (⟨P w, (hmₛ _).2 ⟨w, rfl⟩⟩, ⟨w - P w, (hmᵤ _).2 (by simp [hPP])⟩) :=
+  let j :=
+    (Submodule.prodEquivOfIsCompl _ _
+      (LinearMap.IsIdempotentElem.isCompl hP')).toContinuousLinearEquiv
+  have hj (p : P.range × P.ker) : j p = (p.1 : V) + p.2 := rfl
+  have hjs (w : V) : j.symm w = (⟨P w, ⟨w, rfl⟩⟩, ⟨w - P w, by simp [hPP]⟩) :=
     j.symm_apply_eq.2 (by rw [hj, add_sub_cancel])
   have hjs₁ (w : V) : ((j.symm w).1 : V) = P w := by rw [hjs]
   have hjs₂ (w : V) : ((j.symm w).2 : V) = w - P w := by rw [hjs]
   -- The restrictions of `L` to the two factors.
-  have hLₛ : ∀ x ∈ Eₛ, L x ∈ Eₛ := fun x hx ↦ (hmₛ _).2 ⟨L x, by rw [hLP', hPₛ ⟨x, hx⟩]⟩
-  have hLᵤ : ∀ y ∈ Eᵤ, L y ∈ Eᵤ := fun y hy ↦ (hmᵤ _).2 (by rw [hLP', (hmᵤ y).1 hy, map_zero])
-  have hLᵤ' : ∀ y ∈ Eᵤ, L.symm y ∈ Eᵤ := fun y hy ↦
-    (hmᵤ _).2 (by rw [hLP'', (hmᵤ y).1 hy, map_zero])
-  let S : Eₛ →L[ℝ] Eₛ := ((L : V →ₗ[ℝ] V).restrict hLₛ).toContinuousLinearMap
-  let T : Eᵤ ≃L[ℝ] Eᵤ := (LinearEquiv.ofLinearMap ((L : V →ₗ[ℝ] V).restrict hLᵤ)
-    ((L.symm : V →ₗ[ℝ] V).restrict hLᵤ') (LinearMap.ext fun y ↦ by ext; simp)
-    (LinearMap.ext fun y ↦ by ext; simp)).toContinuousLinearEquiv
-  have hS (x : Eₛ) : (S x : V) = L x := rfl
-  have hT (y : Eᵤ) : (T y : V) = L y := rfl
+  obtain ⟨hLr, hLk⟩ := (ContinuousLinearMap.IsIdempotentElem.commute_iff_of_isUnit
+    ((ContinuousLinearEquiv.unitsEquiv ℝ V).symm L).isUnit hP).1 hLP.symm
+  let S : P.range →L[ℝ] P.range :=
+    (L : V →L[ℝ] V).restrict fun x hx ↦ hLr ▸ Submodule.mem_map_of_mem hx
+  let T : P.ker ≃L[ℝ] P.ker := ContinuousLinearEquiv.ofSubmodules L _ _ hLk
+  have hS (x : P.range) : (S x : V) = L x := ContinuousLinearMap.coe_restrict_apply _ x
+  have hT (y : P.ker) : (T y : V) = L y := ContinuousLinearEquiv.ofSubmodules_apply _ _ y
+  have hT' (y : P.ker) : (T.symm y : V) = L.symm y :=
+    ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ y
+  -- An operator of a subspace that `k`-contracts each vector has norm less than `1`.
+  have hlt {W : Submodule ℝ V} (A : W →L[ℝ] W) (hA : ∀ w, ‖(A w : V)‖ ≤ k * ‖(w : V)‖) :
+      ‖A‖₊ < 1 := by
+    rw [← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one]
+    refine (A.opNorm_le_bound (le_max_right k 0) fun w ↦ (hA w).trans ?_).trans_lt
+      (max_lt hk one_pos)
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)
   refine ⟨fun p ↦ j.symm (Φ (j p)), fun x y ↦ ?_, ?_, S, T, hS, hT, ?_, ?_, ?_, ?_, ?_⟩
   · rw [← hj, j.apply_symm_apply, hj]
   · rw [← map_zero j] at hΦ
     exact j.symm.contDiff.contDiffAt.comp _ (hΦ.comp _ j.contDiff.contDiffAt)
-  · have hD : (j.symm : V →L[ℝ] Eₛ × Eᵤ).comp ((L : V →L[ℝ] V).comp (j : Eₛ × Eᵤ →L[ℝ] V)) =
-        S.prodMap (T : Eᵤ →L[ℝ] Eᵤ) := by
+  · have hLP' (v : V) : P (L v) = L (P v) := congr($(hLP.eq) v).symm
+    have hD : (j.symm : V →L[ℝ] P.range × P.ker).comp
+        ((L : V →L[ℝ] V).comp (j : P.range × P.ker →L[ℝ] V)) =
+          S.prodMap (T : P.ker →L[ℝ] P.ker) := by
       refine ContinuousLinearMap.ext fun p ↦ Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
       · simp [hjs₁, hj, hS, hLP', hPₛ, hPᵤ]
       · simp [hjs₂, hj, hT, hLP', hPₛ, hPᵤ]
     rw [← hD]
     rw [← map_zero j] at hΦ'
-    exact (j.symm : V →L[ℝ] Eₛ × Eᵤ).hasFDerivAt.comp _ (hΦ'.comp _ j.hasFDerivAt)
-  · have : Tendsto (fun y : Eᵤ ↦ j (0, y)) (𝓝 0) (𝓝 0) := by
+    exact (j.symm : V →L[ℝ] P.range × P.ker).hasFDerivAt.comp _ (hΦ'.comp _ j.hasFDerivAt)
+  · have : Tendsto (fun y : P.ker ↦ j (0, y)) (𝓝 0) (𝓝 0) := by
       have := (j.continuous.comp (continuous_const.prodMk continuous_id :
-        Continuous fun y : Eᵤ ↦ ((0 : Eₛ), y))).tendsto 0
+        Continuous fun y : P.ker ↦ ((0 : P.range), y))).tendsto 0
       rwa [comp_apply, Prod.mk_zero_zero, map_zero] at this
     filter_upwards [this.eventually hΦu] with y hy
     ext
     rw [hjs₁, Submodule.coe_zero]
     exact hy (by rw [hj, Submodule.coe_zero, zero_add, hPᵤ])
-  · have : Tendsto (fun x : Eₛ ↦ j (x, 0)) (𝓝 0) (𝓝 0) := by
+  · have : Tendsto (fun x : P.range ↦ j (x, 0)) (𝓝 0) (𝓝 0) := by
       have := (j.continuous.comp (continuous_id.prodMk continuous_const :
-        Continuous fun x : Eₛ ↦ (x, (0 : Eᵤ)))).tendsto 0
+        Continuous fun x : P.range ↦ (x, (0 : P.ker)))).tendsto 0
       rwa [comp_apply, id, Prod.mk_zero_zero, map_zero] at this
     filter_upwards [this.eventually hΦs] with x hx
     ext
     obtain ⟨w, hw⟩ := hx ⟨x, by rw [hj, Submodule.coe_zero, add_zero, hPₛ]⟩
     rw [hjs₂, Submodule.coe_zero, ← hw, hPP, sub_self]
-  · have h : ‖S‖ ≤ max k 0 := S.opNorm_le_bound (le_max_right _ _) fun x ↦ by
-      -- The norm of `S x` is that of `L x` in `V`.
-      have := hLs x
-      rw [hPₛ] at this
-      exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
-    rw [← NNReal.coe_lt_coe, coe_nnNorm, NNReal.coe_one]
-    exact h.trans_lt (max_lt hk one_pos)
-  · obtain ⟨y₀, hy₀, hy₀0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hEᵤ0
-    have h : ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖ ≤ max k 0 :=
-      ContinuousLinearMap.opNorm_le_bound _ (le_max_right _ _) fun y ↦ by
-        -- The norm of `T⁻¹ y` is that of `L⁻¹ y` in `V`.
-        have := hLu y
-        rw [hPᵤ, sub_zero] at this
-        exact this.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
-    have hpos : 0 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖ := by
-      have h₁ : 0 < ‖T.symm ⟨y₀, hy₀⟩‖ := by
-        refine norm_pos_iff.2 fun h0 ↦ hy₀0 ?_
-        simpa using congrArg Subtype.val (T.symm.injective (h0.trans (map_zero _).symm))
-      have h₂ := (T.symm : Eᵤ →L[ℝ] Eᵤ).le_opNorm ⟨y₀, hy₀⟩
-      rw [ContinuousLinearEquiv.coe_coe] at h₂
-      by_contra! h₃
-      nlinarith [norm_nonneg (⟨y₀, hy₀⟩ : Eᵤ)]
-    rw [one_lt_inv₀ (by rwa [← NNReal.coe_pos, coe_nnNorm]), ← NNReal.coe_lt_coe, coe_nnNorm,
-      NNReal.coe_one]
-    exact h.trans_lt (max_lt hk one_pos)
+  · exact hlt S fun x ↦ by simpa [hS, hPₛ] using hLs x
+  · have : Nontrivial P.ker := Submodule.nontrivial_iff_ne_bot.2 hEᵤ0
+    rw [one_lt_inv₀ T.nnNorm_symm_pos]
+    exact hlt (T.symm : P.ker →L[ℝ] P.ker) fun y ↦ by simpa [hT', hPᵤ] using hLu y
 
 end
