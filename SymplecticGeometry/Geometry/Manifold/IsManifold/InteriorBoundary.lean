@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
+public import TauCeti.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.Boundary.Basic
 
@@ -29,6 +30,9 @@ chart of the maximal atlas.
 * `ModelWithCorners.isHomeomorph_subtypeVal_interior`: in a manifold without boundary, the
   inclusion of the interior is a homeomorphism.
 * `ModelWithCorners.interiorOpens`: the interior of `M` as an open subset.
+* `ModelWithCorners.interiorOpensOfFiniteDimensional`: the interior of `M` as an open subset, for
+  a finite-dimensional model, with no smoothness. It is locally compact, and it is
+  `ModelWithCorners.interiorOpens` when both are defined.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M` is a manifold without
   boundary.
 * `ModelWithCorners.exists_isOpen_isPreconnected_inter_interior_of_chart`: a point whose extended
@@ -108,6 +112,49 @@ of `M`, as a set. -/
 theorem mem_interiorOpens_iff_mem_interior [IsManifold I 1 M] {x : M} :
     x ∈ I.interiorOpens M ↔ x ∈ I.interior M :=
   (Iff.rfl)
+
+section FiniteDimensional
+
+variable [FiniteDimensional 𝕜 E]
+
+variable (I M) in
+/-- The interior of `M`, as an open subset, for a model on a finite-dimensional space. No
+smoothness is needed: Tau Ceti shows that the interior is open
+(`ModelWithCorners.isOpen_interior_of_finiteDimensional`). Its body is exposed so that, as a type,
+it is `I.interior M`. -/
+@[expose] def interiorOpensOfFiniteDimensional : Opens M :=
+  ⟨I.interior M, I.isOpen_interior_of_finiteDimensional M⟩
+
+@[simp]
+theorem coe_interiorOpensOfFiniteDimensional :
+    (I.interiorOpensOfFiniteDimensional M : Set M) = I.interior M :=
+  (rfl)
+
+@[simp]
+theorem mem_interiorOpensOfFiniteDimensional {x : M} :
+    x ∈ I.interiorOpensOfFiniteDimensional M ↔ I.IsInteriorPoint x :=
+  (Iff.rfl)
+
+/-- A point lies in the interior of `M`, as an open subset, if and only if it lies in the interior
+of `M`, as a set. -/
+theorem mem_interiorOpensOfFiniteDimensional_iff_mem_interior {x : M} :
+    x ∈ I.interiorOpensOfFiniteDimensional M ↔ x ∈ I.interior M :=
+  (Iff.rfl)
+
+/-- For a `C¹` manifold, `ModelWithCorners.interiorOpensOfFiniteDimensional` is
+`ModelWithCorners.interiorOpens`. -/
+theorem interiorOpensOfFiniteDimensional_eq_interiorOpens [IsManifold I 1 M] :
+    I.interiorOpensOfFiniteDimensional M = I.interiorOpens M :=
+  (rfl)
+
+/-- The interior of `M`, as an open subset, is locally compact over a proper field such as `ℝ`:
+it is charted on the finite-dimensional space `E` (`ModelWithCorners.instChartedSpaceInterior`). -/
+instance locallyCompactSpace_interiorOpensOfFiniteDimensional [ProperSpace 𝕜] :
+    LocallyCompactSpace (I.interiorOpensOfFiniteDimensional M) :=
+  haveI := FiniteDimensional.proper 𝕜 E
+  ChartedSpace.locallyCompactSpace E (I.interior M)
+
+end FiniteDimensional
 
 /-- The interior of a `C¹` manifold, as an open submanifold, has no boundary. -/
 instance BoundarylessManifold.interior [IsManifold I 1 M] :
