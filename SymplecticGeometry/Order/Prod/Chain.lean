@@ -211,10 +211,7 @@ theorem IsChain.image_snd_eq_of_card_add_one_eq [DecidableEq β] {s : Finset α}
     rw [coe_image]
     exact Monotone.isChain_image (fun _ _ h => Prod.swap_le_swap.mpr h) hσ
   have h := hswap.image_fst_eq_of_card_add_one_eq (s := t) (t := s)
-    (fun p hp => by
-      obtain ⟨q, hq, rfl⟩ := mem_image.mp hp
-      have := mem_product.mp (hσst hq)
-      exact mem_product.mpr ⟨this.2, this.1⟩)
+    ((image_subset_image hσst).trans (image_swap_product t s).subset)
     hs (by rw [card_image_of_injective _ Prod.swap_injective]; omega)
   rwa [image_image] at h
 

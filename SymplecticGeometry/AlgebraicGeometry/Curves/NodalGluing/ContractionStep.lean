@@ -51,10 +51,16 @@ the case of the diamond of two steps in which both steps contract the same compo
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.contractBridge`: the curve with a bridge contracted,
   on the gluing data `FlagPairData.contractBridge` and the marks `Marking.contractBridge`.
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.forgetAuxiliary`: the curve with its auxiliary marks
-  forgotten, with labels `N ⊕ Empty`.
+  forgotten, with labels `N ⊕ R'` for an empty type `R'`. An arrow of curves gives an arrow of
+  the curves with the auxiliary marks forgotten
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.forgetAuxiliaryHom`).
 * `TauCeti.NodalGluing.AuxiliaryMarkedCurve.ContractionStep C C'`: the curve `C'` is obtained from
   `C` by contracting a genus-zero tail carrying at most one mark, or a genus-zero bridge carrying
   no mark.
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.stabilize`: a chosen curve reached from a curve, with
+  its auxiliary marks forgotten, by contraction steps, and admitting no further step
+  (`TauCeti.NodalGluing.AuxiliaryMarkedCurve.reflTransGen_contractionStep_stabilize`,
+  `TauCeti.NodalGluing.AuxiliaryMarkedCurve.not_contractionStep_stabilize`).
 * `TauCeti.NodalGluing.Iso.deleteComponent`: the restriction of an isomorphism to the components
   other than `v`, between the data `FlagPairData.deleteComponent`, whose diffeomorphism is
   `Iso.deleteComponentDiffeomorph`, the `Diffeomorph.sigmaCongr` of the restricted component map
@@ -278,18 +284,61 @@ end SameComponent
 
 section Forget
 
-variable (C : AuxiliaryMarkedCurve I n N R)
+variable (C : AuxiliaryMarkedCurve I n N R) (R' : Type*) [IsEmpty R']
 
 /-- **Forgetting the auxiliary marks.** The same curve with the distinguished marks of `C` only,
-as a curve with no auxiliary label. It is reducible, so that `simp` applies Tau Ceti's lemmas
-about `Marking.reindex` to its marks. -/
+as a curve whose type `R'` of auxiliary labels is empty. It is reducible, so that `simp` applies
+Tau Ceti's lemmas about `Marking.reindex` to its marks. -/
 @[expose, reducible, simps -isSimp X data marking]
-def forgetAuxiliary : AuxiliaryMarkedCurve I n N Empty where
+def forgetAuxiliary : AuxiliaryMarkedCurve I n N R' where
   ι := C.ι
   Flag := C.Flag
   X := C.X
   data := C.data
   marking := C.marking.reindex ((Function.Embedding.refl N).sumMap Function.Embedding.ofIsEmpty)
+
+variable {C C' : AuxiliaryMarkedCurve I n N R} {R'}
+
+/-- **An arrow of curves after forgetting the auxiliary marks.** An arrow `C ⟶ C'` of the groupoid
+`unorderedAuxiliaryIsomorphismGroupoid` fixes the distinguished marks, so its isomorphism of nodal
+curves is an arrow between the curves with the auxiliary marks forgotten. -/
+def forgetAuxiliaryHom (e : C ⟶ C') : C.forgetAuxiliary R' ⟶ C'.forgetAuxiliary R' where
+  toIso := e.toIso
+  perm := Equiv.refl R'
+  apply_inl' a := by simp [Marking.point_reindex, e.apply_inl a]
+  apply_inr' j := isEmptyElim j
+
+/-- The arrow after forgetting the auxiliary marks has the same isomorphism of nodal curves. -/
+@[simp]
+theorem toIso_forgetAuxiliaryHom (e : C ⟶ C') :
+    (forgetAuxiliaryHom (R' := R') e).toIso = e.toIso :=
+  (rfl)
+
+/-- The arrow after forgetting the auxiliary marks acts on the normalization as the arrow does. -/
+-- The arrows `C ⟶ C'` have no coercion to functions of their own, so the statement names the type
+-- `AuxiliaryIso` of the coercion. Its marks are written as `Marking.reindex`, which is what the
+-- reducible `forgetAuxiliary` unfolds to: written as `(C.forgetAuxiliary R').marking`, the key of
+-- the lemma for `simp` holds the unfolded structure and matches no goal.
+@[simp]
+theorem forgetAuxiliaryHom_apply (e : C ⟶ C') (x : Σ i, C.X i) :
+    DFunLike.coe (F := AuxiliaryIso I n
+        (C.marking.reindex ((Function.Embedding.refl N).sumMap (.ofIsEmpty (α := R'))))
+        (C'.marking.reindex ((Function.Embedding.refl N).sumMap (.ofIsEmpty (α := R')))))
+        (forgetAuxiliaryHom e) x =
+      DFunLike.coe (F := AuxiliaryIso I n C.marking C'.marking) e x :=
+  (rfl)
+
+example (e : C ⟶ C') (x : Σ i, C.X i) :
+    DFunLike.coe (F := AuxiliaryIso I n (C.forgetAuxiliary R').marking
+        (C'.forgetAuxiliary R').marking) (forgetAuxiliaryHom e) x =
+      DFunLike.coe (F := AuxiliaryIso I n C.marking C'.marking) e x := by
+  simp
+
+/-- The arrow after forgetting the auxiliary marks does not permute the auxiliary labels. -/
+@[simp]
+theorem perm_forgetAuxiliaryHom (e : C ⟶ C') :
+    (forgetAuxiliaryHom (R' := R') e).perm = Equiv.refl R' :=
+  (rfl)
 
 end Forget
 
@@ -366,6 +415,33 @@ theorem exists_reflTransGen_contractionStep_forall_not
       obtain ⟨D, hD, hDs⟩ := ih C' ⟨h, hC⟩
       exact ⟨D, .head h hD, hDs⟩
     · exact ⟨C, .refl, fun C' h ↦ hs ⟨C', h⟩⟩
+
+/-! ### Stabilization -/
+
+section Stabilize
+
+variable (R' : Type*) [IsEmpty R'] (C : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R) [Finite C.ι]
+
+/-- **The stabilization of a curve.** Forget the auxiliary marks of `C`, with the empty type `R'`
+of auxiliary labels (`AuxiliaryMarkedCurve.forgetAuxiliary`), and contract genus-zero tails
+carrying at most one mark and genus-zero bridges carrying no mark until no contraction step
+applies (`AuxiliaryMarkedCurve.exists_reflTransGen_contractionStep_forall_not`). The result is a
+chosen such curve. -/
+def stabilize : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R' :=
+  (C.forgetAuxiliary R').exists_reflTransGen_contractionStep_forall_not.choose
+
+/-- The stabilization of `C` is reached from `C`, with its auxiliary marks forgotten, by finitely
+many contraction steps. -/
+theorem reflTransGen_contractionStep_stabilize :
+    Relation.ReflTransGen ContractionStep (C.forgetAuxiliary R') (C.stabilize R') :=
+  (C.forgetAuxiliary R').exists_reflTransGen_contractionStep_forall_not.choose_spec.1
+
+/-- The stabilization of `C` admits no contraction step. -/
+theorem not_contractionStep_stabilize (D : AuxiliaryMarkedCurve.{u₁, u₂, 0} I n N R') :
+    ¬ ContractionStep (C.stabilize R') D :=
+  (C.forgetAuxiliary R').exists_reflTransGen_contractionStep_forall_not.choose_spec.2 D
+
+end Stabilize
 
 end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
