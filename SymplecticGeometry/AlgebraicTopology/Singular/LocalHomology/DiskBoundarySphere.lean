@@ -8,8 +8,8 @@ module
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.PointClass
 import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Sphere
 
 /-!
@@ -26,13 +26,14 @@ and orients `S` by it.
   the sphere (`TauCeti.singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyδ`), and its
   image in the local homology at a point `x` is Tau Ceti's sphere class
   `TauCeti.diskBoundaryFundamentalClass` for `S ∖ {x}`, an isomorphism
-  (`TauCeti.isIso_diskBoundaryFundamentalClass_compl_singleton`). This adapts Tau Ceti's proof of
-  `TauCeti.isFundamentalClass_singularHomologyTopCatSphereGenerator` to the coefficients
-  `ULift ℤ` of `TauCeti.diskFundamentalClass`.
+  (`TauCeti.isIso_diskBoundaryFundamentalClass_compl_singleton`). This adapts Tau Ceti's proofs of
+  `TauCeti.isFundamentalClass_singularHomologyTopCatSphereGenerator` and of its local step
+  `TauCeti.singularHomologyToLocalHomology_singularHomologyTopCatSphereGenerator` to the
+  coefficients `ULift ℤ` of `TauCeti.diskFundamentalClass`.
 * For `m = 0` the sphere is the two poles and the class is `[-e₀] - [e₀]`
   (`TauCeti.reducedSingularHomologyTopCatSphereIso_zero_inv_ι`); its local image at either pole is
-  the class of that pole up to sign, as in Tau Ceti's computation of the local images of
-  `TauCeti.coordinateSphereZeroClass`.
+  the class of that pole up to sign
+  (`TauCeti.span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top`).
 
 The orientation is then Tau Ceti's `TauCeti.HomologicalOrientation.ofIsFundamentalClass`, whose
 fundamental class is the class itself
@@ -65,33 +66,6 @@ universe u
 
 namespace TauCeti
 
-/-- **Local images of a difference of two points.** In a space `M` where the point `x` is open and
-closed, and `x` is one of two distinct points `y` and `z`, the image of `[y] - [z]` in the local
-homology `H₀(M, M ∖ {x}; ℤ)` generates it: it is the class of `x`, up to sign. -/
-theorem span_singularHomologyToLocalHomology_sub_singularHomology₀Section {M : Type u}
-    [TopologicalSpace M] {x y z : M} (hx : IsClopen ({x} : Set M)) (hyz : y ≠ z)
-    (hxyz : x = y ∨ x = z) :
-    ℤ ∙ singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) x 0
-      ((singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ)) (X := TopCat.of M) y -
-        singularHomology₀Section (ModuleCat.of ℤ (ULift.{u} ℤ)) (X := TopCat.of M) z).hom
-          (ULift.up 1)) = ⊤ := by
-  have : IsIso (localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ)) {x} x) :=
-    isIso_localHomologyPointClass_of_isClopen _ hx
-  have hP : ℤ ∙ ConcreteCategory.hom
-      (localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ)) {x} x) (ULift.up 1) = ⊤ :=
-    (isLocalOrientation_iff_span_eq_top _ _ _).1 (isLocalOrientation_inv_one (asIso _).symm)
-  rw [ModuleCat.hom_sub, LinearMap.sub_apply]
-  -- `map_sub` does not see the argument as an element of the domain, as the two presentations of
-  -- the homology of `M` agree only up to unfolding, so it is applied explicitly.
-  refine (congrArg (ℤ ∙ · = ⊤) ((singularHomologyToLocalHomology _ x 0).map_sub _ _)).mpr ?_
-  rw [singularHomologyToLocalHomology_singularHomology₀Section,
-    singularHomologyToLocalHomology_singularHomology₀Section]
-  rcases hxyz with rfl | rfl
-  · rw [localHomologyPointClass_eq_zero_of_notMem _ (y := z) hyz.symm]
-    simpa using hP
-  · rw [localHomologyPointClass_eq_zero_of_notMem _ (y := y) hyz]
-    simpa [← Set.neg_singleton, Submodule.span_neg] using hP
-
 /-- **The boundary of the disc generator is a fundamental class.** The connecting map
 `Hₘ₊₁(Dᵐ⁺¹, ∂Dᵐ⁺¹; ℤ) ⟶ Hₘ(∂Dᵐ⁺¹; ℤ)` of the disc pair sends the fixed generator
 `TauCeti.diskFundamentalClass (m + 1)` to a fundamental class of the sphere `∂Dᵐ⁺¹`, for every `m`,
@@ -115,8 +89,7 @@ theorem isFundamentalClass_singularHomologyδ_diskFundamentalClass (m : ℕ) :
       (reducedSingularHomologyTopCatSphereIso_zero_inv_ι.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)))
     -- `h0` is stated over `TopCat.sphere 0`, which unfolds to the boundary of the `1`-disc.
     erw [h0]
-    exact span_singularHomologyToLocalHomology_sub_singularHomology₀Section
-      (@isClopen_discrete _ _ TopCat.discreteTopology_diskBoundary_one _)
+    exact span_singularHomologyToLocalHomology_sub_singularHomology₀Section_eq_top
       sphereMinus_ne_spherePlus (eq_sphereMinus_or_eq_spherePlus x)
   | succ k =>
     have hx : singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{u} ℤ)) x (k + 1)
@@ -168,7 +141,6 @@ theorem isFundamentalClass_diskBoundarySphereClass (m : ℕ) :
   exact (isFundamentalClass_singularHomologyδ_diskFundamentalClass m).map_homeomorph
     Homeomorph.ulift
 
-open EuclideanSpace in
 /-- **The orientation of the boundary sphere of a disc from the disc pair**: the homological
 orientation of `S = sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, as a manifold modelled on
 `EuclideanSpace ℝ (Fin m)`, whose local orientation at each point is the local image of
@@ -179,7 +151,6 @@ def diskBoundarySphereOrientation (m : ℕ) :
       (EuclideanSpace ℝ (Fin m)) m :=
   HomologicalOrientation.ofIsFundamentalClass (isFundamentalClass_diskBoundarySphereClass m)
 
-open EuclideanSpace in
 /-- The local orientation of `TauCeti.diskBoundarySphereOrientation m` at `x` is the image of
 `TauCeti.diskBoundarySphereClass m` in the local homology of the sphere at `x`. -/
 @[simp]
@@ -190,7 +161,6 @@ theorem coe_diskBoundarySphereOrientation_apply (m : ℕ)
         (diskBoundarySphereClass m) :=
   HomologicalOrientation.coe_ofIsFundamentalClass_apply _ x
 
-open EuclideanSpace in
 /-- **The fundamental class of the disc-pair orientation of the sphere** is the boundary of the
 disc generator: the fundamental class of `TauCeti.diskBoundarySphereOrientation m` is the image of
 `TauCeti.diskFundamentalClass (m + 1)` under the connecting map of the disc pair, carried to the
