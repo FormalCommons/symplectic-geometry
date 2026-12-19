@@ -9,8 +9,8 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Geometry.Manifold.IntegralCurve.Basic
 public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
-import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
+import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 import TauCeti.Dynamics.Flow.Variational
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Geometry.Manifold.VectorField.Regularity
@@ -35,14 +35,14 @@ maps are differentiable at `e c` for small times, and hence, by the group law, f
 The derivative carries over from the extended chart at `c` to any partial homeomorphism `q`
 whose derivative at `c`, read in that chart, is the identity: near `q c`, the map `q ∘ φ ∘ q.symm`
 of a self-map `φ` fixing `c` is `(q ∘ e.symm) ∘ (e ∘ φ ∘ e.symm) ∘ (e ∘ q.symm)`, and the change of
-charts `e ∘ q.symm` is a local inverse of `q ∘ e.symm`.
+charts `e ∘ q.symm` is a local inverse of `q ∘ e.symm`, tangent to the identity at `q c`
+(`OpenPartialHomeomorph.hasFDerivAt_extChartAt_comp_symm`, in
+`SymplecticGeometry.Geometry.Manifold.VectorField.Chart`).
 
 ## Main results
 
 * `Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero`: the derivative of the time-`t` map of a
   flow at a zero `c` of its vector field, read in the extended chart at `c`, is `exp (t • A)`.
-* `OpenPartialHomeomorph.hasFDerivAt_extChartAt_comp_symm`: the change of charts from such a
-  partial homeomorphism to the extended chart has derivative the identity.
 * `OpenPartialHomeomorph.hasFDerivAt_comp_comp_symm_of_extChartAt`: the derivative at a fixed
   point of a self-map, read in the extended chart there, is also its derivative read through any
   partial homeomorphism whose derivative at that point, read in the same chart, is the identity.
@@ -181,33 +181,6 @@ section ChangeOfChart
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace M]
   [ChartedSpace E M]
-
-/-- **The change of charts to the extended chart is tangent to the identity.** Let `q` be a
-partial homeomorphism with `c` in its source whose derivative at `c`, read in the extended chart
-`e` at `c`, is the identity. Then the change of charts `e ∘ q.symm` has derivative the identity at
-`q c`: near `q c` it is a local inverse of `q ∘ e.symm`. -/
-theorem OpenPartialHomeomorph.hasFDerivAt_extChartAt_comp_symm {q : OpenPartialHomeomorph M E}
-    {c : M} (hcq : c ∈ q.source)
-    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
-      (extChartAt 𝓘(ℝ, E) c c)) :
-    HasFDerivAt (extChartAt 𝓘(ℝ, E) c ∘ q.symm) (ContinuousLinearMap.id ℝ E) (q c) := by
-  set e := extChartAt 𝓘(ℝ, E) c
-  have hcs : q.symm (q c) = c := q.left_inv hcq
-  have hqs : ContinuousAt q.symm (q c) := q.continuousAt_symm (q.map_source hcq)
-  have hes : e.source ∈ 𝓝 c := extChartAt_source_mem_nhds c
-  have hecont : ContinuousAt e (q.symm (q c)) := by
-    rw [hcs]
-    exact continuousAt_extChartAt c
-  have hqd' : HasFDerivAt (q ∘ e.symm)
-      ((ContinuousLinearEquiv.refl ℝ E : E ≃L[ℝ] E) : E →L[ℝ] E) ((e ∘ q.symm) (q c)) := by
-    rw [Function.comp_apply, hcs, ContinuousLinearEquiv.coe_refl]
-    exact hqd
-  have := HasFDerivAt.of_local_left_inverse (hecont.comp hqs) hqd'
-    (by
-      filter_upwards [q.open_target.mem_nhds (q.map_source hcq),
-        hqs.preimage_mem_nhds (hcs.symm ▸ hes)] with y hy hy'
-      simp [e.left_inv hy', q.right_inv hy])
-  simpa using this
 
 /-- **The derivative at a fixed point under a change of chart.** Let `φ : M → M` fix `c` and be
 continuous at `c`, with derivative `L` at the image of `c` when read in the extended chart at `c`.
