@@ -3095,6 +3095,28 @@ Palais1960.
   and the plan's statement.
 - **Issue:** #17656.
 
+### Cube coordinates of broken flow lines on a simplex
+
+- **Kind:** `difference`.
+- **Where:** `4CBV7` *Thickened moduli spaces of Floer trajectories*,
+  statement `D7YBY@4`, the broken flow lines on a simplex and the cube;
+  [Pardon2016], Definition 10.1.4.
+- **Difference:** Pardon describes the homeomorphism of the space of broken
+  flow lines on $\Delta^n$ with $[0,1]^{n-1}$ by its coordinates, one for
+  each middle vertex, the coordinate being $1$ exactly when the line breaks
+  at that vertex. The library's homeomorphism
+  `SymplecticGeometry.Floer.brokenSimplexFlowLineHomeomorphCube`, whose map
+  is `SymplecticGeometry.Floer.brokenSimplexFlowLineEquivCube`, takes the
+  ratio of a level as the coordinate, so a coordinate is $0$ exactly when the
+  line breaks at its vertex: the coordinate at the place `j` belongs to the
+  vertex `n - 1 - j`. Composing with $t\mapsto1-t$ in each coordinate turns
+  one description into the other. The plan only says that the space is a
+  cube, and the library also proves this for `n = 0`, where both sides are
+  points.
+- **Compared with:** [Pardon2016], the LaTeX source of the arXiv e-print
+  1309.2370, Definition 10.1.4, and the plan's statement.
+- **Issue:** #18425.
+
 ### Domains of stable maps are connected
 
 - **Kind:** `difference`.
