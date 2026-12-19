@@ -9,7 +9,7 @@ public import TauCeti.AlgebraicTopology.ExtraCodegeneracy
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Basic
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import TauCeti.CategoryTheory.ConcreteCategory.Basic
-import SymplecticGeometry.AlgebraicTopology.SimplexCategory.Cons
+import SymplecticGeometry.AlgebraicTopology.SimplexCategory.Basic
 
 /-!
 # Exactness of the small-coaugmented rows of the twisted Čech–singular double complex
