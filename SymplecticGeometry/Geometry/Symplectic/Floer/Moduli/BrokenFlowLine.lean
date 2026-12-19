@@ -10,8 +10,8 @@ public import Mathlib.Topology.Sets.VietorisTopology
 public import Mathlib.Topology.UnitInterval
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
-import SymplecticGeometry.Topology.Order.ClosureRange
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
+import TauCeti.Topology.Path.Extend.Real
 
 /-!
 # Broken flow lines on a simplex
@@ -49,7 +49,8 @@ other coordinates give the ratios of the levels between them, which any values i
 `Floer.brokenSimplexFlowLineEquivCube n`.
 
 The closure of the range of a non-constant flow line adds its two end vertices to it
-(`Floer.SimplexFlowLine.closure_range`) and is compact, since it lies in the simplex; it does not
+(`Floer.SimplexFlowLine.closure_range`) and is compact, since it is the range of a path
+(Tau Ceti's `Path.range_ofTendstoAtBotAtTop`); it does not
 change under translation, so it is defined on classes (`Floer.SimplexFlowLineClass.closedRange`).
 The image of a broken flow line, `Floer.BrokenSimplexFlowLine.toNonemptyCompacts`, is the union
 of these sets over its levels, with the vertices `n` and `0` added so that it is nonempty also
@@ -634,7 +635,14 @@ end vertex. -/
 theorem closure_range (ℓ : SimplexFlowLine n) :
     closure (range ℓ) =
       insert (simplexVertex n ℓ.startVertex) (insert (simplexVertex n ℓ.endVertex) (range ℓ)) :=
-  ℓ.continuous.closure_range_eq_of_tendsto_atBot_atTop ℓ.tendsto_atBot ℓ.tendsto_atTop
+  -- the right side is the range of a path, so it is compact and hence closed
+  have h := Path.range_ofTendstoAtBotAtTop ℓ.continuous ℓ.tendsto_atBot ℓ.tendsto_atTop
+  Subset.antisymm
+    (closure_minimal ((subset_insert _ _).trans (subset_insert _ _))
+      (h ▸ isCompact_range (map_continuous _)).isClosed)
+    (insert_subset (mem_closure_of_tendsto ℓ.tendsto_atBot (.of_forall mem_range_self))
+      (insert_subset (mem_closure_of_tendsto ℓ.tendsto_atTop (.of_forall mem_range_self))
+        subset_closure))
 
 /-- The closure of the range of a flow line lies in the simplex. -/
 theorem closure_range_subset_orderPolytope (ℓ : SimplexFlowLine n) :
@@ -642,9 +650,10 @@ theorem closure_range_subset_orderPolytope (ℓ : SimplexFlowLine n) :
   closure_minimal (range_subset_iff.2 ℓ.apply_mem_orderPolytope) TauCeti.isClosed_orderPolytope
 
 /-- The closure of the range of a flow line is compact. -/
-theorem isCompact_closure_range (ℓ : SimplexFlowLine n) : IsCompact (closure (range ℓ)) :=
-  TauCeti.isCompact_orderPolytope.of_isClosed_subset isClosed_closure
-    ℓ.closure_range_subset_orderPolytope
+theorem isCompact_closure_range (ℓ : SimplexFlowLine n) : IsCompact (closure (range ℓ)) := by
+  rw [ℓ.closure_range,
+    ← Path.range_ofTendstoAtBotAtTop ℓ.continuous ℓ.tendsto_atBot ℓ.tendsto_atTop]
+  exact isCompact_range (map_continuous _)
 
 /-- No point of a non-constant flow line is a vertex of the simplex. -/
 theorem apply_ne_simplexVertex {ℓ : SimplexFlowLine n} (h : ℓ.startVertex ≠ ℓ.endVertex)
@@ -747,6 +756,7 @@ theorem coe_toNonemptyCompacts (γ : BrokenSimplexFlowLine n) :
       (insert (simplexVertex n 0) (⋃ c ∈ γ.levels, c.closedRange)) :=
   (rfl)
 
+@[simp]
 theorem mem_toNonemptyCompacts_iff (γ : BrokenSimplexFlowLine n) (x : Fin n → ℝ) :
     x ∈ γ.toNonemptyCompacts ↔ x = simplexVertex n (Fin.last n) ∨ x = simplexVertex n 0 ∨
       ∃ c ∈ γ.levels, x ∈ c.closedRange := by
