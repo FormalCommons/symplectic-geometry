@@ -71,7 +71,8 @@ private lemma exists_restrictIntCochainComplexPresheaf_homology_map_eq_zero
     (e.hom.app (op W) s) x hx
   refine ⟨V, hVW, hxV, ?_⟩
   rw [← ModuleCat.comp_apply, ← e.hom.naturality, ModuleCat.comp_apply] at h
-  exact (ModuleCat.mono_iff_injective (e.hom.app (op V))).1 inferInstance (h.trans (map_zero _).symm)
+  exact (ModuleCat.mono_iff_injective (e.hom.app (op V))).1 inferInstance
+    (h.trans (map_zero _).symm)
 
 variable [ParacompactSpace Y] [NormalSpace Y]
 
