@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ULift
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Cube
 
@@ -35,11 +36,12 @@ The proof in dimension `m = 0` follows the class of the centre of the disc, whic
 `TopPair.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom` carries
 across universes. In dimension `m = n + 1` it maps both sides into `Hₙ₊₁(ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` by
 Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`, which induces an isomorphism there
-(`TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`), since it sends the generator of
-the disc pair to Tau Ceti's standard local generator
-(`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`);
-the standard local generators correspond across universes
-(`TauCeti.uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply`).
+(`TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`, from Tau Ceti's
+`singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero`).
+There the generator of the disc pair becomes Tau Ceti's standard local generator
+(`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`), and the
+standard local generators correspond across universes
+(`TauCeti.uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv`).
 This follows the proof of
 `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`.
 
@@ -166,21 +168,16 @@ private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_succ (n : �
       TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom_assoc]
   apply (ModuleCat.mono_iff_injective (TopPair.singularHomologyMap
     (diskBoundaryPairToComplZero.{max v u} (n + 1)) _ (n + 1))).1 inferInstance
-  rw [diskFundamentalClass_def, diskFundamentalClass_def]
-  refine ((ConcreteCategory.comp_apply _ _ _).symm.trans (ConcreteCategory.congr_hom
-    (singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero
-      (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n) (ULift.up 1))).trans ?_
+  rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ]
   refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _)
   refine Eq.trans ?_ (ConcreteCategory.congr_hom (key _).symm _)
-  refine
-    (uliftSingularHomologyIso_hom_singularHomologyMap_singularHomologyCoefficientMap_apply.{v, u}
-      n).symm.trans ?_
+  have hstd := uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv.{v, u} n
+  rw [LinearIsometry.uliftComplZeroHomologyMap_def] at hstd
+  refine hstd.symm.trans ?_
   refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ _).symm
   -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, by definition.
-  exact congrArg _ (congrArg ULift.up ((ConcreteCategory.comp_apply _ _ _).symm.trans
-    (ConcreteCategory.congr_hom
-      (singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyMap_diskBoundaryPairToComplZero
-        (ModuleCat.of ℤ (ULift.{v} ℤ)) n) (ULift.up 1)))).symm
+  exact congrArg _ (congrArg ULift.up
+    (singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ.{v} n)).symm
 
 private theorem diskFundamentalClass_eq_uliftSingularHomologyIso_hom_zero :
     diskFundamentalClass.{max v u} 0 =
