@@ -31,7 +31,8 @@ the hyperplane `LinearMap.ker f`, one dimension lower
 boundary and followed by Tau Ceti's projection `ContinuousLinearMap.projKerAlong` onto `ker f`
 along a vector on which `f` is `1`; on the boundary this projection is the identity. A point is on
 the boundary exactly when `f` vanishes at its image under any chart whose source contains it
-(`ContinuousLinearMap.mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source`). This is Tau
+(`ContinuousLinearMap.mem_boundary_halfSpaceModelWithCorners_iff_of_mem_source`, adapting Tau
+Ceti's `TauCeti.mem_boundary_modelWithCornersHalfSpace_iff`). This is Tau
 Ceti's general construction `ModelWithCorners.boundaryChartedSpaceOfHomeomorph`, applied as Tau
 Ceti's `TauCeti.halfSpaceBoundaryChartedSpace` applies it to `TauCeti.modelWithCornersHalfSpace`;
 the structure and its chart lemmas adapt that definition and its lemmas
