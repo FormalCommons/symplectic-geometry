@@ -220,6 +220,15 @@ theorem branchEquiv_ofBranchEquiv : (ofBranchEquiv σ e ψ hψ h).branchEquiv = 
   Equiv.ext fun p ↦ ((ofBranchEquiv σ e ψ hψ h).branchEquiv_apply_eq_iff _ _).mpr <| by
     rw [← h, ← toDiffeomorph_ofBranchEquiv hψ h, coe_toDiffeomorph]
 
+/-- When the components are connected, the isomorphism from a matching of components and branches
+acts on the components by `σ`. -/
+@[simp]
+theorem vertexEquiv_ofBranchEquiv [∀ i, ConnectedSpace (X i)] [∀ i, ConnectedSpace (X' i)] :
+    (ofBranchEquiv σ e ψ hψ h).vertexEquiv = σ :=
+  Equiv.ext fun i ↦ by
+    obtain ⟨x⟩ := ConnectedSpace.toNonempty (α := X i)
+    rw [← fst_apply (ofBranchEquiv σ e ψ hψ h) ⟨i, x⟩, ofBranchEquiv_apply]
+
 end OfBranchEquiv
 
 end Iso

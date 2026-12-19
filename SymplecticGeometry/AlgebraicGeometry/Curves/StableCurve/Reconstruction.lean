@@ -724,12 +724,7 @@ theorem exists_diffeomorph_pointToward_componentEquiv (v : C.V) :
     crossRatioWith_eq_crossRatio hq']
 
 /-- **Stable trees with the same cross ratios are isomorphic.** Two stable trees of spheres with
-the same labels are isomorphic exactly when they have the same cross ratios. An isomorphism has
-the same cross ratios on both sides (`crossRatios_eq_of_iso`). Conversely, the bijection of
-components `componentEquiv` and the isomorphism of Serre graphs `serreGraphIso`, with the Möbius
-maps of `exists_diffeomorph_pointToward_componentEquiv` on the components, form an isomorphism:
-every special point of a component is a projection of a mark (`exists_pointToward_eq`), and the
-Möbius maps match these projections. -/
+the same labels are isomorphic exactly when they have the same cross ratios. -/
 theorem nonempty_iso_iff_crossRatios_eq (hC : C.IsStable) (hC' : C'.IsStable) :
     Nonempty (C.Iso C') ↔ C.crossRatios = C'.crossRatios := by
   refine ⟨fun ⟨e⟩ ↦ crossRatios_eq_of_iso e, fun h ↦ ?_⟩
@@ -748,10 +743,11 @@ theorem nonempty_iso_iff_crossRatios_eq (hC : C.IsStable) (hC' : C'.IsStable) :
     have hi' := (crosses_serreGraphIso_iff (hC := hC) (hC' := hC') (h := h)).2 hi
     rw [componentEquiv_fst_marking_point] at hi'
     rw [Diffeomorph.sigmaCongr_apply]
-    -- The first components agree since the source of a branch is the component of its flag point
-    -- (`serreGraph_src`, which holds by definition).
-    exact Sigma.ext hsrc.symm <| heq_of_eq <|
-      (congrArg (g _) (pointToward_eq_flagPoint rfl hi).symm).trans
+    have hsrc' : (flagPoint C'.data ((serreGraphIso hC hC' h).equivE p)).1 =
+        componentEquiv hC hC' h (flagPoint C.data p).1 :=
+      (serreGraph_src _).symm.trans (hsrc.trans (congrArg _ (serreGraph_src p)))
+    exact Sigma.ext hsrc'.symm <| heq_of_eq <|
+      (congrArg (g _) (pointToward_eq_flagPoint (serreGraph_src p) hi).symm).trans
         ((hg _ i).trans (pointToward_eq_flagPoint hsrc hi'))
   · refine (NodalGluing.Iso.ofBranchEquiv_apply _ _ _).trans <|
       Sigma.ext (componentEquiv_fst_marking_point l) (heq_of_eq ?_)
