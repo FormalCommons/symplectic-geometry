@@ -6,8 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.IsManifold.Interior.Connected
-import TauCeti.Geometry.Manifold.Boundary.Basic
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+import TauCeti.Geometry.Manifold.Boundary.Basic
 
 /-!
 # The interior of a manifold with boundary
