@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import all TauCeti.Dynamics.Flow.LevelCrossing
+import TauCeti.Dynamics.Flow.Lyapunov
 
 /-!
 # The crossing time on an orbit that meets a level once
@@ -41,6 +42,20 @@ one time and a set `S` at most once, then following the flow from `S'` to `S` is
 `W ∩ S'` onto `W ∩ S` (`Flow.bijOn_inter_of_existsUnique`). For two levels of one function
 along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCrossingTime`.
 
+Let `f` strictly decrease along every orbit that is not a rest point, as a function does along
+the flow of its negative gradient. In a `T₁` space an orbit from `a` to `b ≠ a` is not a rest
+point, since a rest point is the limit of its own orbit. So `f` strictly decreases along every
+orbit of `Wᵘ(a) ∩ Wˢ(b)` (`Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`), and,
+if `f` is continuous at `a` and `b`, takes on it only values strictly between `f b` and `f a`
+(`Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`). Tau Ceti's
+`Flow.existsUnique_apply_flow_eq_of_mem_unstableSet_inter_stableSet` then gives one crossing of
+each level in between. These follow the proofs of Tau Ceti's
+`strictAnti_flow_of_mem_biUnion_unstableSet_inter_biUnion_stableSet` and
+`mem_Ioo_of_mem_biUnion_unstableSet_inter_biUnion_stableSet`, in the namespace
+`TauCeti.IsBottAdaptedPseudoGradient` (`TauCeti/Geometry/Manifold/Morse/Bott/LevelCrossing.lean`),
+for an arbitrary flow and a function that strictly decreases off the rest points in place of an
+adapted pseudo-gradient.
+
 ## Main results
 
 * `Flow.levelCrossingTime_eq_of_subsingleton`: on an orbit that meets the level at most once,
@@ -56,6 +71,15 @@ along which it strictly decreases, this is Tau Ceti's `Flow.bijOn_flow_levelCros
 * `Flow.levelCrossingTime_nonneg_of_monotone`: a level above a point is crossed in the future.
 * `Flow.bijOn_inter_of_existsUnique`: the flow moves bijectively between a set that every orbit
   of an invariant set meets once and a set that it meets at most once.
+* `Flow.strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet`,
+  `Flow.mem_Ioo_of_mem_unstableSet_inter_stableSet`: a function that strictly decreases off the
+  rest points strictly decreases along an orbit between two distinct points, strictly between its
+  values there.
+
+## References
+
+* M. Audin and M. Damian, *Morse Theory and Floer Homology*, Springer Universitext, 2014,
+  Chapter 2 (connecting trajectories and the values of the function at their ends).
 -/
 
 public section
@@ -161,6 +185,42 @@ theorem bijOn_inter_of_existsUnique {X : Type*} [TopologicalSpace X] {φ : Flow 
       (by rw [Set.mem_ofPred_eq, φ.map_add]; exact hτ _ hy)
       (by rw [Set.mem_ofPred_eq, map_zero_apply]; exact hz.2)
     exact ⟨φ s z, hy, by dsimp only; rw [← φ.map_add, hτs, map_zero_apply]⟩
+
+section StrictLyapunov
+
+variable {X : Type*} [TopologicalSpace X] [T1Space X] {φ : Flow ℝ X} {f : X → ℝ} {a b x : X}
+
+/-- **A function strictly decreasing off the rest points decreases strictly along a connecting
+orbit.** Let `f` strictly decrease along the orbit of every point that the flow `φ` moves. Then
+`f` strictly decreases along the orbit of a point of `Wᵘ(a) ∩ Wˢ(b)` with `a ≠ b`. -/
+theorem strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) (hab : a ≠ b)
+    (hx : x ∈ unstableSet φ a ∩ stableSet φ b) : StrictAnti fun t ↦ f (φ t x) := by
+  refine hstrict x (not_forall.1 fun hfix ↦ hab ?_)
+  -- A rest point is the limit of its own orbit in both directions of time.
+  exact (eq_of_mem_unstableSet hfix hx.1).symm.trans (eq_of_mem_stableSet hfix hx.2)
+
+/-- **A connecting orbit lies strictly between the values at its ends.** Let `f` strictly decrease
+along the orbit of every point that the flow `φ` moves, and be continuous at `a` and `b`. Then a
+point `x` of `Wᵘ(a) ∩ Wˢ(b)` with `a ≠ b` satisfies `f b < f x < f a`. -/
+theorem mem_Ioo_of_mem_unstableSet_inter_stableSet
+    (hstrict : ∀ y, (∃ t, φ t y ≠ y) → StrictAnti fun t ↦ f (φ t y)) (hfa : ContinuousAt f a)
+    (hfb : ContinuousAt f b) (hab : a ≠ b) (hx : x ∈ unstableSet φ a ∩ stableSet φ b) :
+    f x ∈ Set.Ioo (f b) (f a) := by
+  have hanti (s : ℝ) : StrictAnti fun t ↦ f (φ t (φ s x)) :=
+    strictAnti_apply_flow_of_mem_unstableSet_inter_stableSet hstrict hab
+      (isInvariant_unstableSet_inter_stableSet φ a b s hx)
+  -- Compare `x` with the points of its orbit at the times `1` and `-1`.
+  have h₁ : f (φ 1 x) < f x := by
+    simpa only [map_zero_apply] using (hanti 0) zero_lt_one
+  have h₂ : f x < f (φ (-1) x) := by
+    simpa only [map_zero_apply] using (hanti 0) (neg_lt_zero.2 zero_lt_one)
+  exact ⟨(le_of_mem_stableSet_of_antitone ((apply_mem_stableSet_iff φ 1).2 hx.2) hfb
+      (hanti 1).antitone).trans_lt h₁,
+    h₂.trans_le (le_of_mem_unstableSet_of_antitone ((apply_mem_unstableSet_iff φ (-1)).2 hx.1)
+      hfa (hanti (-1)).antitone)⟩
+
+end StrictLyapunov
 
 end Flow
 
