@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 
 /-!
@@ -44,8 +45,16 @@ subset of a space in place of an implicit atlas. In the same way,
 `SymplecticGeometry.isHomotopyKSheaf_localChainKPresheaf_relativeConeSupportOf` follows
 `TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_boundaryPartialComplex`.
 
+The subsets `N` for which the cone is pure are the *tame boundary subsets*
+(`SymplecticGeometry.IsTameBoundarySubset`): closed subsets of the boundary `∂M` that, in suitable
+charts of `∂M` (Tau Ceti's `TauCeti.boundaryChartedSpace` makes `∂M` an `n`-manifold), are empty,
+a half-space or everything, the condition on `N` in [Pardon2016, Lemma A.6.4].
+
 ## Main definitions
 
+* `SymplecticGeometry.IsTameBoundarySubset n N`: `N` is a closed subset of the boundary of an
+  `(n + 1)`-manifold with boundary which, read in a suitable chart of the boundary near any
+  boundary point, is empty, a closed half-space or the whole chart.
 * `SymplecticGeometry.relativeConeSupport X`: the monotone map `K ↦ K ∩ X` from the compact
   subsets of `OnePoint X` to the subsets of `M`.
 * `SymplecticGeometry.relativeConeInclusion R X N p`: the morphism
@@ -75,6 +84,49 @@ open CategoryTheory Limits Opposite Set TopologicalSpace HomologicalComplex TauC
 universe w v u
 
 namespace SymplecticGeometry
+
+/-! ### Tame boundary subsets -/
+
+section Tame
+
+open scoped Manifold
+
+variable (n : ℕ) {M : Type*} [TopologicalSpace M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
+
+/-- A subset `N` of an `(n + 1)`-manifold `M` with boundary is a *tame boundary subset* if it is a
+closed subset of the boundary `∂M` and every point of `∂M` lies in the source of an open partial
+homeomorphism `e` from `∂M` to `ℝⁿ` that carries `N` to the trace on its target of the empty set,
+of the half-space `{y | 0 ≤ y 0}` or of the whole space (`e.IsImage`): near each boundary point,
+`N` is empty, a closed half-space of `∂M` or all of `∂M`. In dimension `n = 0`, where `ℝ⁰` has no
+coordinate, the half-space `{y | ∀ h : 0 < n, 0 ≤ y ⟨0, h⟩}` is the whole space. -/
+structure IsTameBoundarySubset (N : Set M) : Prop where
+  /-- A tame boundary subset is closed. -/
+  isClosed : IsClosed N
+  /-- A tame boundary subset lies in the boundary. -/
+  subset_boundary : N ⊆ (𝓡∂ (n + 1)).boundary M
+  /-- Near each boundary point, a tame boundary subset is empty, a half-space or everything in
+  some chart of the boundary. -/
+  exists_isImage (x : (𝓡∂ (n + 1)).boundary M) :
+    ∃ e : OpenPartialHomeomorph ((𝓡∂ (n + 1)).boundary M) (EuclideanSpace ℝ (Fin n)),
+      x ∈ e.source ∧ (e.IsImage ((↑) ⁻¹' N) ∅ ∨
+        e.IsImage ((↑) ⁻¹' N) {y | ∀ h : 0 < n, 0 ≤ y ⟨0, h⟩} ∨ e.IsImage ((↑) ⁻¹' N) univ)
+
+variable (M) in
+/-- The empty set is a tame boundary subset. -/
+theorem isTameBoundarySubset_empty : IsTameBoundarySubset n (∅ : Set M) where
+  isClosed := isClosed_empty
+  subset_boundary := empty_subset _
+  exists_isImage x := ⟨chartAt _ x, mem_chart_source _ x, Or.inl fun _ _ ↦ by simp⟩
+
+variable (M) in
+/-- The boundary of a manifold with boundary is a tame boundary subset of it. -/
+theorem isTameBoundarySubset_boundary : IsTameBoundarySubset n ((𝓡∂ (n + 1)).boundary M) where
+  isClosed := (𝓡∂ (n + 1)).isClosed_boundary_of_finiteDimensional M
+  subset_boundary := subset_rfl
+  exists_isImage x := ⟨chartAt _ x, mem_chart_source _ x,
+    Or.inr <| Or.inr fun y _ ↦ iff_of_true (mem_univ _) y.property⟩
+
+end Tame
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {M : Type w} [TopologicalSpace M] (X : Set M) (N : Set M) (p : ℤ)
