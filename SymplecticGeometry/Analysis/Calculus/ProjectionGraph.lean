@@ -19,7 +19,9 @@ Let `P` be an idempotent continuous linear endomorphism of a finite-dimensional 
 graph `w ↦ w + G w` gains the regularity of a straightening map: if a `C^n` map `φ`, with
 invertible derivative at a point `x₀ = v₀ + G v₀` of the graph, sends the graph near `v₀` into the
 range of `P`, and `G` is differentiable at `v₀`, then `G` is `C^n` at `v₀`
-(`ContDiffAt.of_comp_graph_mem_range`).
+(`ContDiffAt.of_comp_graph_mem_range`). A map with `G ∘ P = G` that is `C^n` for every finite `n`
+at the points of the range of `P` in a set `s` is smooth at every point that `P` sends into `s`
+(`ContinuousLinearMap.contDiffAt_infty_of_forall_nat_mem_range`).
 
 ## Proof
 
@@ -33,6 +35,7 @@ is `C^n` at `φ x₀` by `ContDiffAt.to_localInverse`. The maps
 public section
 
 open Filter Topology
+open scoped ContDiff
 
 namespace ContDiffAt
 
@@ -103,5 +106,23 @@ theorem of_comp_graph_mem_range [FiniteDimensional 𝕜 E] {P : E →L[𝕜] E}
   simp [hPK x hm, hl]
 
 end ContDiffAt
+
+namespace ContinuousLinearMap
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E F : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+
+/-- **A map that factors through a projection is smooth where it is `C^n` on the range for every
+finite `n`.** Let `P` be a continuous linear endomorphism of `E` and `G : E → F` with
+`G (P x) = G x` for all `x`. If `G` is `C^n` at every point of `Set.range P ∩ s` for every finite
+`n`, then `G` is `C^∞` at every `x` with `P x ∈ s`. -/
+theorem contDiffAt_infty_of_forall_nat_mem_range (P : E →L[𝕜] E) {G : E → F}
+    (hGP : ∀ x, G (P x) = G x) {s : Set E}
+    (hG : ∀ n : ℕ, ∀ v ∈ Set.range P ∩ s, ContDiffAt 𝕜 n G v) {x : E} (hx : P x ∈ s) :
+    ContDiffAt 𝕜 ∞ G x :=
+  contDiffAt_infty.2 fun n ↦ ((hG n (P x) ⟨⟨x, rfl⟩, hx⟩).comp x P.contDiff.contDiffAt)
+    |>.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ (hGP y).symm)
+
+end ContinuousLinearMap
 
 end
