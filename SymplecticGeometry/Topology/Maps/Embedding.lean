@@ -20,9 +20,8 @@ submanifold along a parametrization is shrunk until the submanifold is a slice o
 The file also shows that the corestriction of an open embedding to a set containing its range is
 an open embedding (`Topology.IsOpenEmbedding.codRestrict`), that an open embedding restricts to
 one from the preimage of a set into that set (`Topology.IsOpenEmbedding.restrict_of_mem_iff`), and
-that an inducing map whose image
-of a set `t` is closed maps each closed subset of `t` onto a closed set
-(`Topology.IsInducing.isClosed_image_of_subset`).
+that an inducing map whose image of a set `t` is closed maps each closed subset of `t` onto a
+closed set (`Topology.IsInducing.isClosed_image_of_subset`).
 It also shows that a continuous map with a left inverse that is continuous on its range is an
 embedding (`Function.LeftInverse.isEmbedding_of_continuousOn`).
 -/
