@@ -8,12 +8,16 @@ module
 public import Mathlib.Topology.Sheaves.Functors
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.KSheaf
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.KSheaf
-public import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
+public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import TauCeti.Geometry.Manifold.Boundary.Interior
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pushforward
+public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import Mathlib.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
+public import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 
@@ -38,23 +42,29 @@ finite-dimensional real normed space `E`, for a nonzero continuous linear functi
 
 Each comes with the lemma `_def` that states its construction.
 
+For Hausdorff spaces `M` and `N` charted on `E`, manifolds without boundary, and a homeomorphism
+`f : M → N`, `SymplecticGeometry.orientationSheafPushforwardIso` identifies the pushforward along
+`f` of the sheaf of the orientation K-sheaf of `M` with the sheaf of the orientation K-sheaf of
+`N`. It combines Tau Ceti's comparison of the pushforwards of sheaves and of K-sheaves along a
+proper map (`TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso`) with
+`TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology K-presheaf
+along a homeomorphism is the local homology K-presheaf of the target, through the maps of local
+homology that the homeomorphism induces. Its lemma `orientationSheafPushforwardIso_def` states
+the construction, and `orientationSheafPushforwardIso_hom_app` gives the map of germs along a
+compact set `K ⊆ N` that it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`.
+
 When `M` has no boundary, charted on `E` with the model `𝓘(ℝ, E)`, the interior is all of `M`
-and its inclusion is a homeomorphism (`Homeomorph.subtypeUnivEquiv`). Then
+and its inclusion is a homeomorphism (`ModelWithCorners.isHomeomorph_subtypeVal_interior`). Then
 `SymplecticGeometry.orientationSheafIso` identifies `orientationSheaf k M 𝓘(ℝ, E)` with the sheaf
-of the orientation K-sheaf of `M` itself. It combines Tau Ceti's comparison of the pushforwards
-of sheaves and of K-sheaves along a proper map
-(`TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso`)
-with `TauCeti.localHomologyKPresheafPushforwardIso`: the pushforward of the local homology
-K-presheaf along a homeomorphism is the local homology K-presheaf of the target, through the maps
-of local homology that the homeomorphism induces. Its lemma `orientationSheafIso_def` states
-the construction, and `orientationSheafIso_hom_app` gives the map of germs along a compact set
-`K` that it induces: the map `Hₙ(M°, M° ∖ K) → Hₙ(M, M ∖ K)` of the inclusion.
+of the orientation K-sheaf of `M` itself: it is `orientationSheafPushforwardIso` for that
+inclusion (`orientationSheafIso_def`), and `orientationSheafIso_hom_app` reduces its maps of germs
+to those of `orientationSheafPushforwardIso`.
 
 Tau Ceti's orientation local
 system `ModelWithCorners.orientationLocalSystem` is built from the same local homology groups of
 the interior, with integer coefficients; this file does not compare it with the sheaves.
 
-The last section computes stalks. `SymplecticGeometry.orientationRelBoundarySheafStalkIso`
+The section `Stalks` computes stalks. `SymplecticGeometry.orientationRelBoundarySheafStalkIso`
 identifies the stalk of the relative sheaf at `x` with `Hₙ(M, M ∖ {x}; k)`, and
 `SymplecticGeometry.isZero_stalk_orientationRelBoundarySheaf` shows that it vanishes at the
 boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifies the stalk of
@@ -62,6 +72,18 @@ boundary points. `SymplecticGeometry.orientationSheafInteriorStalkIso` identifie
 such a point `SymplecticGeometry.orientationSheafRelBoundaryStalkIso` compares the stalks of the
 two sheaves through the excision map `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`. Each comes with
 a lemma that computes it on germs.
+
+The last section shows that the relative orientation sheaf is an extension by zero. On the
+interior `M°` the two sheaves agree: excision along the open inclusion `j : M° → M`
+(`TauCeti.localHomologyKPresheafPullbackIso`) identifies the restriction of the first, the sheaf of
+the pullback of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), with the
+restriction of the second (`TopologicalSpace.Opens.sheafRestrictPushforwardIso`); this is
+`SymplecticGeometry.orientationRelBoundarySheafRestrictIso`. Since the stalks of the relative
+sheaf vanish at the boundary points, it is the extension by zero of its restriction to `M°`
+(`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app`), and
+`SymplecticGeometry.orientationRelBoundarySheafIso` identifies it with `j_! j^* 𝔬_M`, `𝔬_M` the
+orientation sheaf, as Pardon does in Definition A.6.2. Tau Ceti states this comparison in the
+docstring of `TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace` without proving it.
 
 ## References
 
@@ -154,6 +176,120 @@ theorem orientationSheaf_presheaf :
 
 end Interior
 
+section Homeomorph
+
+variable {M} {N : Type w} [TopologicalSpace N] [T2Space N] [ChartedSpace E M] [ChartedSpace E N]
+
+/-- For Hausdorff spaces `M` and `N` charted on a finite-dimensional real normed space `E`,
+manifolds without boundary, and a homeomorphism `f : M → N`, the pushforward along `f` of the
+sheaf of the orientation K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of `M`, `n = dim E`, is isomorphic to the
+sheaf of the orientation K-sheaf of `N`, through the maps of local homology that `f` induces
+(`orientationSheafPushforwardIso_hom_app`). -/
+def orientationSheafPushforwardIso (f : C(M, N)) (hf : IsHomeomorph f) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (TopCat.Sheaf.pushforward (ModuleCat.{w} k) (TopCat.ofHom f)).obj
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)) ≅
+      (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E) :=
+  haveI := ChartedSpace.locallyCompactSpace E M
+  haveI := ChartedSpace.locallyCompactSpace E N
+  let eM := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)
+  let eN := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)
+  let oM := TauCeti.orientationKSheaf (ModuleCat.of k k) M E
+  let φ : ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj oM).obj ≅
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj :=
+    eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj
+        (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
+      TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) f hf
+        (Module.finrank ℝ E) ≪≫
+      eqToIso (TauCeti.orientationKSheaf_obj _ N E).symm
+  eN.unitIso.app _ ≪≫ eN.inverse.mapIso
+    ((TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso (TopCat.ofHom f)
+        hf.isProperMap).app (eM.inverse.obj oM) ≪≫
+      (TopCat.KSheaf.pushforward _ hf.isProperMap).mapIso (eM.counitIso.app oM) ≪≫
+      ObjectProperty.isoMk _ φ)
+
+/-- The isomorphism `orientationSheafPushforwardIso` applies the unit of the equivalence of
+sheaves and K-sheaves on `N`, and then the inverse of that equivalence applied to a comparison of
+K-sheaves: Tau Ceti's comparison of the pushforwards along `f`, the counit on `M`, and the maps of
+local homology that `f` induces. -/
+theorem orientationSheafPushforwardIso_def (f : C(M, N)) (hf : IsHomeomorph f) :
+    orientationSheafPushforwardIso k (E := E) f hf =
+      haveI := ChartedSpace.locallyCompactSpace E M
+      haveI := ChartedSpace.locallyCompactSpace E N
+      let eM := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)
+      let eN := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)
+      let oM := TauCeti.orientationKSheaf (ModuleCat.of k k) M E
+      let φ : ((TopCat.KSheaf.pushforward (TopCat.ofHom f) hf.isProperMap).obj oM).obj ≅
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj :=
+        eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hf.isProperMap).obj
+            (TauCeti.orientationKSheaf_obj _ M E)) ≪≫
+          TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) f hf
+            (Module.finrank ℝ E) ≪≫
+          eqToIso (TauCeti.orientationKSheaf_obj _ N E).symm
+      eN.unitIso.app _ ≪≫ eN.inverse.mapIso
+        ((TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso (TopCat.ofHom f)
+            hf.isProperMap).app (eM.inverse.obj oM) ≪≫
+          (TopCat.KSheaf.pushforward _ hf.isProperMap).mapIso (eM.counitIso.app oM) ≪≫
+          ObjectProperty.isoMk _ φ) :=
+  (rfl)
+
+/-- At a compact set `K ⊆ N`, the map of germs along `K` that `orientationSheafPushforwardIso`
+induces is the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` that the homeomorphism `f` induces,
+`n = dim E`, read through Tau Ceti's comparison of germs of a pushforward
+(`TopCat.Presheaf.toKPresheafPushforwardIso`) and through the counits of the equivalences of
+sheaves and K-sheaves on `M` and on `N`. -/
+@[simp]
+theorem orientationSheafPushforwardIso_hom_app (f : C(M, N)) (hf : IsHomeomorph f)
+    (K : Compacts (TopCat.of N)) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    TopCat.Presheaf.toKPresheafFunctorMapApp
+        (orientationSheafPushforwardIso k (E := E) f hf).hom.hom K =
+      (TopCat.Presheaf.toKPresheafPushforwardIso _ hf.isProperMap
+          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)).obj).hom.app
+          (Opposite.op K) ≫
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).counitIso.hom.app
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)).hom.app
+          (Opposite.op (Compacts.properPreimage hf.isProperMap K)) ≫
+        eqToHom (by simp) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := f ⁻¹' (K : Set N)) subset_rfl
+          (Module.finrank ℝ E) ≫
+        eqToHom (by simp) ≫
+        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of N)).counitIso.inv.app
+            (TauCeti.orientationKSheaf (ModuleCat.of k k) N E)).hom.app (Opposite.op K) := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  rw [← TopCat.Presheaf.toKPresheafFunctorMap_app _ (Opposite.op K),
+    ← TopCat.sheafEquivKSheaf_functor_map_hom, orientationSheafPushforwardIso_def]
+  dsimp only
+  have key {C D : Type (w + 1)} [Category.{w} C] [Category.{w} D] (e : C ≌ D) (X : C)
+      (Y : D) (ψ : e.functor.obj X ≅ Y) :
+      e.functor.map (e.unitIso.app X ≪≫ e.inverse.mapIso ψ).hom =
+        ψ.hom ≫ e.counitIso.inv.app Y := by
+    simp [Equivalence.fun_inv_map]
+  erw [key]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  erw [Iso.trans_hom, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom]
+  simp only [NatTrans.comp_app, Category.assoc]
+  erw [Iso.app_hom, TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom,
+    Functor.mapIso_hom, TopCat.KSheaf.pushforward_map_hom_app]
+  congr 2
+  simp only [← Category.assoc]
+  congr 1
+  erw [ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom, Iso.trans_hom, Iso.trans_hom]
+  simp only [NatTrans.comp_app, eqToIso.hom, eqToHom_app]
+  erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
+  simp only [Category.assoc]
+  -- the two sides differ only in the proofs of the equalities in `eqToHom`
+  congr 1
+
+end Homeomorph
+
 section Boundaryless
 
 variable [ChartedSpace E M]
@@ -167,128 +303,40 @@ def orientationSheafIso :
       haveI := ChartedSpace.locallyCompactSpace E M
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.obj
         (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) :=
-  haveI := ChartedSpace.locallyCompactSpace E M
-  haveI := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
-  let U : Opens (TopCat.of M) :=
-    ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩
-  haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
-    inferInstanceAs (LocallyCompactSpace (𝓘(ℝ, E).interior M))
-  -- the interior is all of `M`, so its inclusion is a homeomorphism
-  let hj : IsHomeomorph (Opens.inclusion' U) := (Homeomorph.subtypeUnivEquiv
-    (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph
-  let eM := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)
-  let eU := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (𝓘(ℝ, E).interior M))
-  let oU := TauCeti.orientationKSheaf (ModuleCat.of k k) (𝓘(ℝ, E).interior M) E
-  let φ : ((TopCat.KSheaf.pushforward (Opens.inclusion' U) hj.isProperMap).obj oU).obj ≅
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj :=
-    eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hj.isProperMap).obj
-        (TauCeti.orientationKSheaf_obj _ _ E)) ≪≫
-      TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) _ hj (Module.finrank ℝ E) ≪≫
-      eqToIso (TauCeti.orientationKSheaf_obj _ M E).symm
-  eqToIso (orientationSheaf_def k M _) ≪≫ eM.unitIso.app _ ≪≫ eM.inverse.mapIso
-    ((TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso (Opens.inclusion' U)
-        hj.isProperMap).app (eU.inverse.obj oU) ≪≫
-      (TopCat.KSheaf.pushforward _ hj.isProperMap).mapIso (eU.counitIso.app oU) ≪≫
-      ObjectProperty.isoMk _ φ)
+  eqToIso (by exact orientationSheaf_def k M _) ≪≫
+    orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
+      (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M))
 
-/-- The isomorphism `orientationSheafIso` unfolds `orientationSheaf`, then applies the unit of the
-equivalence of sheaves and K-sheaves on `M`, and then the inverse of that equivalence applied to a
-comparison of K-sheaves: Tau Ceti's comparison of the pushforwards along the inclusion of the
-interior, the counit on the interior, and the maps of local homology that the inclusion induces. -/
+/-- The isomorphism `orientationSheafIso` unfolds `orientationSheaf` into the pushforward along
+the inclusion of the interior, which is a homeomorphism since the interior is all of `M`, and
+then applies `orientationSheafPushforwardIso` to that inclusion. -/
 theorem orientationSheafIso_def :
     orientationSheafIso k M (E := E) =
-      haveI := ChartedSpace.locallyCompactSpace E M
-      haveI := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
-      let U : Opens (TopCat.of M) :=
-        ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩
-      haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
-        inferInstanceAs (LocallyCompactSpace (𝓘(ℝ, E).interior M))
-      let hj : IsHomeomorph (Opens.inclusion' U) := (Homeomorph.subtypeUnivEquiv
-        (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph
-      let eM := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)
-      let eU := TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (𝓘(ℝ, E).interior M))
-      let oU := TauCeti.orientationKSheaf (ModuleCat.of k k) (𝓘(ℝ, E).interior M) E
-      let φ : ((TopCat.KSheaf.pushforward (Opens.inclusion' U) hj.isProperMap).obj oU).obj ≅
-          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj :=
-        eqToIso (congrArg (TopCat.KPresheaf.pushforward _ hj.isProperMap).obj
-            (TauCeti.orientationKSheaf_obj _ _ E)) ≪≫
-          TauCeti.localHomologyKPresheafPushforwardIso (ModuleCat.of k k) _ hj
-              (Module.finrank ℝ E) ≪≫
-          eqToIso (TauCeti.orientationKSheaf_obj _ M E).symm
-      eqToIso (orientationSheaf_def k M _) ≪≫ eM.unitIso.app _ ≪≫ eM.inverse.mapIso
-        ((TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso (Opens.inclusion' U)
-            hj.isProperMap).app (eU.inverse.obj oU) ≪≫
-          (TopCat.KSheaf.pushforward _ hj.isProperMap).mapIso (eU.counitIso.app oU) ≪≫
-          ObjectProperty.isoMk _ φ) :=
+      eqToIso (by exact orientationSheaf_def k M _) ≪≫
+        orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
+          (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M)) :=
   (rfl)
 
 /-- At a compact set `K ⊆ M`, the map of germs along `K` that `orientationSheafIso` induces is
-the map `Hₙ(M°, M° ∖ K) → Hₙ(M, M ∖ K)` that the inclusion of the interior `M°` induces,
-`n = dim E`, read through Tau Ceti's comparison of germs of a pushforward
-(`TopCat.Presheaf.toKPresheafPushforwardIso`) and through the counits of the equivalences of
-sheaves and K-sheaves on `M°` and on `M`. -/
+the one that `orientationSheafPushforwardIso` induces for the inclusion of the interior `M°`,
+which `orientationSheafPushforwardIso_hom_app` gives as the map `Hₙ(M°, M° ∖ K) → Hₙ(M, M ∖ K)`
+of the inclusion, `n = dim E`. -/
 @[simp]
 theorem orientationSheafIso_hom_app (K : Compacts (TopCat.of M)) :
-    haveI := ChartedSpace.locallyCompactSpace E M
-    haveI := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
-    haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj
-        ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩) :=
-      inferInstanceAs (LocallyCompactSpace (𝓘(ℝ, E).interior M))
-    have hj : IsHomeomorph (Opens.inclusion' (X := TopCat.of M)
-        ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩) :=
-      (Homeomorph.subtypeUnivEquiv
-        (Set.eq_univ_iff_forall.1 (𝓘(ℝ, E).interior_eq_univ (M := M)))).isHomeomorph
     TopCat.Presheaf.toKPresheafFunctorMapApp (orientationSheafIso k M (E := E)).hom.hom K =
       eqToHom (by rw [orientationSheaf_def]; rfl) ≫
-      (TopCat.Presheaf.toKPresheafPushforwardIso _ hj.isProperMap
-          ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-            (TopCat.of (𝓘(ℝ, E).interior M))).inverse.obj
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) (𝓘(ℝ, E).interior M) E)).obj).hom.app
-          (Opposite.op K) ≫
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
-            (TopCat.of (𝓘(ℝ, E).interior M))).counitIso.hom.app
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) (𝓘(ℝ, E).interior M) E)).hom.app
-          (Opposite.op (Compacts.properPreimage hj.isProperMap K)) ≫
-        eqToHom (by simp; congr) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k)
-          (ConcreteCategory.hom (C := TopCat) (Opens.inclusion'
-            (X := TopCat.of M)
-            ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩))
-          (S := _ ⁻¹' (K : Set M)) subset_rfl (Module.finrank ℝ E) ≫
-        eqToHom (by simp) ≫
-        ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).counitIso.inv.app
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) M E)).hom.app (Opposite.op K) := by
-  intro hj
+        TopCat.Presheaf.toKPresheafFunctorMapApp
+          (orientationSheafPushforwardIso k (ContinuousMap.subtypeVal (𝓘(ℝ, E).interior M))
+            (𝓘(ℝ, E).isHomeomorph_subtypeVal_interior (M := M))).hom.hom K := by
   have := ChartedSpace.locallyCompactSpace E M
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
-  have : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj
-      ⟨𝓘(ℝ, E).interior M, 𝓘(ℝ, E).isOpen_interior_of_finiteDimensional M⟩) :=
-    inferInstanceAs (LocallyCompactSpace (𝓘(ℝ, E).interior M))
-  rw [← TopCat.Presheaf.toKPresheafFunctorMap_app _ (Opposite.op K),
-    ← TopCat.sheafEquivKSheaf_functor_map_hom, orientationSheafIso_def]
-  dsimp only
-  have key {C D : Type (w + 1)} [Category.{w} C] [Category.{w} D] (e : C ≌ D) (X X' : C)
-      (Y : D) (h : X' = X) (ψ : e.functor.obj X ≅ Y) :
-      e.functor.map (eqToIso h ≪≫ e.unitIso.app X ≪≫ e.inverse.mapIso ψ).hom =
-        e.functor.map (eqToHom h) ≫ ψ.hom ≫ e.counitIso.inv.app Y := by
-    simp [Equivalence.fun_inv_map]
-  erw [key, eqToHom_map]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
-  erw [Iso.trans_hom, Iso.trans_hom, ObjectProperty.FullSubcategory.comp_hom,
-    ObjectProperty.FullSubcategory.comp_hom]
-  simp only [NatTrans.comp_app, Category.assoc]
-  erw [Iso.app_hom, TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_hom,
-    Functor.mapIso_hom, TopCat.KSheaf.pushforward_map_hom_app, ObjectProperty.eqToHom_hom]
-  simp only [eqToHom_app]
-  congr 3
-  simp only [← Category.assoc]
-  congr 1
-  erw [ObjectProperty.isoMk_hom, ObjectProperty.homMk_hom, Iso.trans_hom, Iso.trans_hom]
-  simp only [NatTrans.comp_app, eqToIso.hom, eqToHom_app]
-  erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
-  simp only [Category.assoc]
-  -- the two sides differ only in the proofs of the equalities in `eqToHom`
-  congr 1
+  rw [← TopCat.Presheaf.toKPresheafFunctorMap_app, ← TopCat.Presheaf.toKPresheafFunctorMap_app,
+    ← TopCat.sheafEquivKSheaf_functor_map_hom, ← TopCat.sheafEquivKSheaf_functor_map_hom,
+    orientationSheafIso_def, Iso.trans_hom, Functor.map_comp, eqToIso.hom, eqToHom_map]
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ObjectProperty.eqToHom_hom,
+    eqToHom_app]
+  -- the two `eqToHom`s differ only in how their source and target are written
+  rfl
 
 end Boundaryless
 
@@ -456,6 +504,130 @@ theorem germ_orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.
 end Comparison
 
 end Stalks
+
+section ExtensionByZero
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M] (hf : f ≠ 0)
+
+/-- For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the restrictions of the two
+orientation sheaves to the interior `M°` of `M` are isomorphic. The restriction of the relative
+orientation sheaf is the sheaf of the K-sheaf `K ↦ Hₙ(M, M ∖ K; k)` of compact subsets `K ⊆ M°`,
+`n = dim E`; excision along the open inclusion of `M°` identifies it with the orientation K-sheaf
+`K ↦ Hₙ(M°, M° ∖ K; k)` of `M°`, whose sheaf is the restriction of the orientation sheaf. -/
+def orientationRelBoundarySheafRestrictIso :
+    (⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+        Opens (TopCat.of M)).sheafRestrict.obj (orientationRelBoundarySheaf k M hf) ≅
+      (⟨(f.halfSpaceModelWithCorners hf).interior M,
+          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+          Opens (TopCat.of M)).sheafRestrict.obj
+        (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) :=
+  haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+  haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+  let U : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
+    (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
+  haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
+    inferInstanceAs (LocallyCompactSpace ((f.halfSpaceModelWithCorners hf).interior M))
+  -- excision: the pullback to `M°` of the local homology K-sheaf of `M` is that of `M°`
+  let φ : (TopCat.KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj
+        ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+          TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ ≅
+      TauCeti.orientationKSheaf (ModuleCat.of k k)
+        ((f.halfSpaceModelWithCorners hf).interior M) E :=
+    ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+      (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding (Module.finrank ℝ E) ≪≫
+      eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+        ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
+  U.sheafRestrict.mapIso (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
+    (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+    (TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+      (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M))).inverse.mapIso φ ≪≫
+    (U.sheafRestrictPushforwardIso _).symm ≪≫
+    U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M _)).symm
+
+/-- The isomorphism `orientationRelBoundarySheafRestrictIso` unfolds the relative orientation sheaf,
+compares its restriction with the sheaf of the pullback of its K-sheaf, applies excision to that
+pullback, and identifies the restriction of the orientation sheaf, unfolded by
+`orientationSheaf_def`, with the sheaf of the orientation K-sheaf of the interior. -/
+theorem orientationRelBoundarySheafRestrictIso_def :
+    orientationRelBoundarySheafRestrictIso k M hf =
+      haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
+      haveI := ChartedSpace.locallyCompactSpace E ((f.halfSpaceModelWithCorners hf).interior M)
+      let U : Opens (TopCat.of M) := ⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩
+      haveI : LocallyCompactSpace ((Opens.toTopCat (TopCat.of M)).obj U) :=
+        inferInstanceAs (LocallyCompactSpace ((f.halfSpaceModelWithCorners hf).interior M))
+      let φ : (TopCat.KSheaf.pullback (Opens.inclusion' U) Subtype.val_injective).obj
+            ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+              TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ ≅
+          TauCeti.orientationKSheaf (ModuleCat.of k k)
+            ((f.halfSpaceModelWithCorners hf).interior M) E :=
+        ObjectProperty.isoMk _ (TauCeti.localHomologyKPresheafPullbackIso (ModuleCat.of k k)
+          (j := ⟨Subtype.val, continuous_subtypeVal⟩) U.isOpenEmbedding
+            (Module.finrank ℝ E) ≪≫
+          eqToIso (TauCeti.orientationKSheaf_obj (ModuleCat.of k k)
+            ((f.halfSpaceModelWithCorners hf).interior M) E).symm)
+      U.sheafRestrict.mapIso (eqToIso (orientationRelBoundarySheaf_def k M hf)) ≪≫
+        (TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso U).app _ ≪≫
+        (TopCat.sheafEquivKSheaf (ModuleCat.{w} k)
+          (TopCat.of ((f.halfSpaceModelWithCorners hf).interior M))).inverse.mapIso φ ≪≫
+        (U.sheafRestrictPushforwardIso _).symm ≪≫
+        U.sheafRestrict.mapIso (eqToIso (orientationSheaf_def k M _)).symm :=
+  (rfl)
+
+/-- The counit `j_! j^* 𝔬_rel → 𝔬_rel` of extension by zero along the inclusion `j` of the
+interior of `M` is an isomorphism at the relative orientation sheaf `𝔬_rel`, since its stalks
+vanish at the boundary points. -/
+instance isIso_extendByZeroAdjunction_counit_app_orientationRelBoundarySheaf :
+    IsIso (((⟨(f.halfSpaceModelWithCorners hf).interior M,
+        (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+        Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+      (orientationRelBoundarySheaf k M hf)) :=
+  Opens.isIso_extendByZeroAdjunction_counit_app _ fun _ hx ↦
+    isZero_stalk_orientationRelBoundarySheaf k hf
+      (by rw [← ModelWithCorners.compl_interior]; exact hx)
+
+/-- For `M` charted on the half-space `{x | 0 ≤ f x}`, `f ≠ 0`, the orientation sheaf of `M`
+relative to its boundary is the extension by zero `j_! j^* 𝔬_M` of the restriction of the
+orientation sheaf `𝔬_M` to the interior, `j` being the inclusion of the interior. -/
+def orientationRelBoundarySheafIso :
+    orientationRelBoundarySheaf k M hf ≅
+      ((⟨(f.halfSpaceModelWithCorners hf).interior M,
+          (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+          Opens (TopCat.of M)).extendByZero (ModuleCat.{w} k)).obj
+        ((⟨(f.halfSpaceModelWithCorners hf).interior M,
+            (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+            Opens (TopCat.of M)).sheafRestrict.obj
+          (orientationSheaf k M (f.halfSpaceModelWithCorners hf))) :=
+  (@asIso _ _ _ _ ((Opens.extendByZeroAdjunction _ _).counit.app
+      (orientationRelBoundarySheaf k M hf))
+      (isIso_extendByZeroAdjunction_counit_app_orientationRelBoundarySheaf k M hf)).symm ≪≫
+    (Opens.extendByZero _ _).mapIso (orientationRelBoundarySheafRestrictIso k M hf)
+
+/-- The isomorphism `orientationRelBoundarySheafIso` is the inverse of the counit of the
+adjunction between extension by zero and restriction, followed by the extension by zero of
+`orientationRelBoundarySheafRestrictIso`. -/
+theorem orientationRelBoundarySheafIso_def :
+    orientationRelBoundarySheafIso k M hf =
+      (@asIso _ _ _ _ ((Opens.extendByZeroAdjunction _ _).counit.app
+          (orientationRelBoundarySheaf k M hf))
+          (isIso_extendByZeroAdjunction_counit_app_orientationRelBoundarySheaf k M hf)).symm ≪≫
+        (Opens.extendByZero _ _).mapIso (orientationRelBoundarySheafRestrictIso k M hf) :=
+  (rfl)
+
+/-- The inverse of `orientationRelBoundarySheafIso` is the extension by zero of the inverse of
+`orientationRelBoundarySheafRestrictIso`, followed by the counit of the adjunction between
+extension by zero and restriction. -/
+theorem orientationRelBoundarySheafIso_inv :
+    (orientationRelBoundarySheafIso k M hf).inv =
+      (Opens.extendByZero _ _).map (orientationRelBoundarySheafRestrictIso k M hf).inv ≫
+        ((⟨(f.halfSpaceModelWithCorners hf).interior M,
+            (f.halfSpaceModelWithCorners hf).isOpen_interior_of_finiteDimensional M⟩ :
+            Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+          (orientationRelBoundarySheaf k M hf) :=
+  (rfl)
+
+end ExtensionByZero
 
 end SymplecticGeometry
 
