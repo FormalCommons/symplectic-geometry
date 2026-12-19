@@ -37,8 +37,8 @@ distribution again.
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Springer GTM 218 (2013), Chapter 10,
-  for orthogonal complements of subbundles.
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Springer GTM 218 (2013),
+  Chapter 10, for orthogonal complements of subbundles.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*][McDuffSalamon2017], §3.4,
   where symplectic orthogonal complements of subbundles are used.
 -/

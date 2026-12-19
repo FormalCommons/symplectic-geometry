@@ -66,8 +66,8 @@ additivity, since the loop concatenation agrees on `[0, 1]` with `Path.collaredT
 
 ## References
 
-* J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., GTM 218, Springer, 2013, Theorem 6.26
-  (the relative Whitney approximation theorem, behind the smoothing of paths of loops).
+* [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., GTM 218, Springer, 2013,
+  Theorem 6.26 (the relative Whitney approximation theorem, behind the smoothing of paths of loops).
 -/
 
 public section

@@ -40,8 +40,8 @@ of `ContinuousAlternatingMap.pairedWedge_curryLeftTopological_wedgePow_eq_zero`.
 
 ## References
 
-* John M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218,
-  Springer, 2013, Chapter 14.
+* [John M. Lee, *Introduction to Smooth Manifolds*][Lee2013], 2nd ed., Graduate Texts in Mathematics
+  218, Springer, 2013, Chapter 14.
 * [D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed.][McDuffSalamon2017],
   proof of Theorem 5.1.6.
 -/
