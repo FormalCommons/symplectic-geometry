@@ -29,7 +29,9 @@ parameter direction.
 * `SymplecticGeometry.StableMap.linearizationMap d η u₀ e₀ V hV`: for a submodule `V` of pairs
   each of which is realized (`hV`), the linear map from `V` to sections along `u₀` that sends a
   pair to the vertical linearization along any family that realizes it
-  (`SymplecticGeometry.StableMap.linearizationMap_apply`).
+  (`SymplecticGeometry.StableMap.linearizationMap_apply`). For nested submodules `V ≤ W`,
+  the map on `V` is the map on `W` restricted along the inclusion
+  (`SymplecticGeometry.StableMap.linearizationMap_eq_comp_inclusion`).
 * `SymplecticGeometry.StableMap.isRegularAt_of_forall_mem_range`: a zero of the thickened
   operator, smooth on each component, at which every smooth antilinear section is in the range
   of such a map, is a regular point;
@@ -199,6 +201,21 @@ theorem linearizationMap_apply {d : NodalGluing.FlagPairData ι Flag C} (η : Pe
   obtain ⟨hu0', he0', hu', he', -, hξ', hė'⟩ := (hV _ p.property).choose_spec.choose_spec
   exact linearization_eq_of_eq η hu' hu he' he (hu0'.trans hu0.symm) (he0'.trans he0.symm)
     (fun w ↦ (hξ' w).trans (hξ w).symm) (hė'.trans hė.symm) z
+
+/-- **Nested submodules.** For submodules `V ≤ W` of realized pairs, the bundled vertical
+linearization on `V` is that on `W` composed with the inclusion of `V` into `W`. -/
+theorem linearizationMap_eq_comp_inclusion {d : NodalGluing.FlagPairData ι Flag C}
+    (η : Perturbation C E J) {u₀ : (Σ i, C i) → M} {e₀ : E}
+    {V W : Submodule ℝ ((∀ w, TangentSpace I (u₀ w)) × E)}
+    (hV : ∀ p ∈ V, IsRealizedAt I d u₀ e₀ p) (hW : ∀ p ∈ W, IsRealizedAt I d u₀ e₀ p)
+    (h : V ≤ W) :
+    linearizationMap d η u₀ e₀ V hV =
+      (linearizationMap d η u₀ e₀ W hW).comp (Submodule.inclusion h) := by
+  ext p z : 2
+  obtain ⟨u, e, hu0, he0, hu, he, -, hξ, hė⟩ := isRealizedAt_iff.1 (hV _ p.property)
+  rw [LinearMap.comp_apply, linearizationMap_apply η hV p hu0 he0 hu he hξ hė z,
+    linearizationMap_apply η hW _ hu0 he0 hu he (by rwa [Submodule.coe_inclusion])
+      (by rwa [Submodule.coe_inclusion]) z]
 
 /-- **Regularity through the bundled linearization.** A point `(u₀, e₀)` is regular exactly when
 `u₀` is smooth on each component, `(u₀, e₀)` is a zero of the thickened operator, and every smooth
