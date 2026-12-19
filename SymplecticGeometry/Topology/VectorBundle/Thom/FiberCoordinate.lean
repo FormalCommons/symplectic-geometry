@@ -71,8 +71,9 @@ linearization argument of Tau Ceti's
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §10 (the Thom pair of a vector bundle and its restriction to the fibres).
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press (2002), §2.2 (local degree) and
-  §3.1 (homotopy invariance and excision in relative cohomology).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.2 (local degree) and §3.1
+  (homotopy invariance and excision in relative cohomology).
 -/
 
 public section

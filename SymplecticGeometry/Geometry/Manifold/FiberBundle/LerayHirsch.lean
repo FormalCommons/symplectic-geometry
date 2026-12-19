@@ -57,8 +57,9 @@ classes.
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Theorem 4D.1 (Leray–Hirsch), for the singular theorem.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Theorem 4D.1 (Leray–Hirsch), for
+  the singular theorem.
 * [R. Bott, L. W. Tu, *Differential Forms in Algebraic Topology*][BottTu1982], §14, which proves
   the de Rham form by a different argument, through the Čech–de Rham complex.
 -/

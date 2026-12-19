@@ -67,8 +67,9 @@ product orientation with the positive one is the image under the inclusion of th
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Section 3.B (the cross product) and Section 3.3 (local orientations).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.B (the cross product) and
+  Section 3.3 (local orientations).
 -/
 
 public section

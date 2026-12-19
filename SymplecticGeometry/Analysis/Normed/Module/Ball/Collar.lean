@@ -37,8 +37,9 @@ the boundary circle of a disc removed from a surface.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.3 (collar
-  neighbourhoods of the boundary of a manifold).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (collar neighbourhoods
+  of the boundary of a manifold).
 -/
 
 public section

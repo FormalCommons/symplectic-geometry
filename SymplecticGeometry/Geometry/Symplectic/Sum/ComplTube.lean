@@ -86,9 +86,9 @@ of `Q` with a simply connected disc (`FundamentalGroup.map_prodMk_const_surjecti
 
 ## References
 
-* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-  Cambridge University Press, 2002, §1.1 (change of base point), Proposition 1.12 and
-  Theorem 1.20.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §1.1 (change of base point),
+  Proposition 1.12 and Theorem 1.20.
 * [R. E. Gompf, *A new construction of symplectic manifolds*][Gompf1995]
 -/
 
