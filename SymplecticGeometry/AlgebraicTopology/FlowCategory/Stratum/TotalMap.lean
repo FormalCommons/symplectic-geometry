@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Confluence
 
 /-!
-# The total map of a flow module along a stratum
+# The total map of a flow module along a stratum, and the maps between strata
 
 For a flow module `W` in a monoidal category and a stratum `s` of a triple `t`, every chain of
 merges and added vertices from `s` to the top stratum of `t` gives a map from `W.totalObj s`, the
@@ -19,6 +19,9 @@ of `t.σ`. This file shows that the map does not depend on the chain:
 this is the full coherence of a flow module, which [Pardon2016, Definition 7.1.4] states as a
 consequence of the basic commutation identities `FlowModule.prod_assoc`,
 `FlowModule.face_face`, `FlowModule.prod_face_left` and `FlowModule.prod_face_right`.
+More generally, for strata `s ≤ s'` the map along a chain from `s` to `s'` does not depend on
+the chain either, so that the objects `W.totalObj s` form a functor on the poset of strata of
+`t`, as the colimit over the boundary strata of `t` needs.
 
 ## Main definitions and results
 
@@ -32,13 +35,21 @@ consequence of the basic commutation identities `FlowModule.prod_assoc`,
   the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
   `FlowModule.chainMap_addVertex` have unfolded a chain.
 * `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
+* `FlowModule.stratumMap W (h : s ≤ s')`: the map along a chosen chain from `s` to `s'`, and
+  `FlowModule.chainMap_eq_stratumMap`: the map along every such chain is `stratumMap W h`.
+* `FlowModule.stratumMap_refl`, `FlowModule.stratumMap_trans` and
+  `FlowModule.stratumMap_comp_totalMap`: the maps between strata compose, and are compatible
+  with the total maps.
+* `FlowModule.totalObjFunctor W t : Stratum t ⥤ C`: the functor `s ↦ W.totalObj s` on the
+  poset of strata of `t`, with `FlowModule.stratumMap` on its morphisms.
 
 ## Implementation notes
 
 The independence of the chain is proved by strong induction on `Stratum.codim`, from the local
 confluence `FlowModule.exists_chainMap_comp_eq`, as in the proof of Newman's lemma
-[Newman1942]: the top stratum is the only stratum that no step leaves, and every stratum has a
-chain to it.
+[Newman1942], applied to the strata below the target `s'`: the square that
+`FlowModule.exists_chainMap_comp_eq` gives stays below every common upper bound of its two
+sides, so both sides of it continue by chains to `s'`.
 
 ## References
 
@@ -77,17 +88,17 @@ private lemma exists_chainMap_eq_comp_of_ne {s s' : Stratum t} (c : Chain s s') 
   | merge i h₀ h₁ c => exact ⟨_, .merge i h₀ h₁ (.nil _), c, s.codim_merge i h₀ h₁, by simp⟩
   | addVertex hv c => exact ⟨_, .addVertex hv (.nil _), c, s.codim_addVertex hv, by simp⟩
 
-/-- Any two chains from a stratum to the top stratum have the same map. -/
-private lemma chainMap_eq_chainMap_of_top {s : Stratum t} (c d : Chain s (top t)) :
+/-- Any two chains between the same two strata have the same map. -/
+private lemma chainMap_eq_chainMap {s s' : Stratum t} (c d : Chain s s') :
     W.chainMap c = W.chainMap d := by
   induction hn : s.codim using Nat.strong_induction_on generalizing s with
   | _ n ih =>
-  rcases eq_or_ne s (top t) with rfl | hs
-  · simp
+  rcases eq_or_ne s s' with rfl | hs
+  · rw [c.eq_nil, d.eq_nil]
   obtain ⟨s₁, c₁, c', hc₁, hc⟩ := W.exists_chainMap_eq_comp_of_ne c hs
   obtain ⟨s₂, d₁, d', hd₁, hd⟩ := W.exists_chainMap_eq_comp_of_ne d hs
-  obtain ⟨s₃, e₁, e₂, H⟩ := W.exists_chainMap_comp_eq c₁ d₁ hc₁ hd₁
-  obtain ⟨f⟩ := nonempty_chain_iff_le.2 s₃.le_top
+  obtain ⟨s₃, e₁, e₂, hle, H⟩ := W.exists_chainMap_comp_eq c₁ d₁ hc₁ hd₁
+  obtain ⟨f⟩ := nonempty_chain_iff_le.2 (hle s' c'.le d'.le)
   rw [hc, hd, ih _ (by omega) c' (e₁.append f) rfl, ih _ (by omega) d' (e₂.append f) rfl,
     chainMap_append, chainMap_append, reassoc_of% H]
 
@@ -106,7 +117,7 @@ so all these composites agree [Pardon2016, Definition 7.1.4]. -/
 @[reassoc (attr := simp)]
 theorem totalMap_eq {s : Stratum t} (c : Chain s (top t)) :
     W.chainMap c ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
-  rw [totalMap, W.chainMap_eq_chainMap_of_top c]
+  rw [totalMap, W.chainMap_eq_chainMap c]
 
 /-- The map of `W` along a chain from `s` to `s'`, followed by the total map along `s'`, is the
 total map along `s`. -/
@@ -137,6 +148,59 @@ object along the top stratum with `W.obj t`. -/
 @[simp]
 theorem totalMap_top : W.totalMap (top t) = (W.totalObjTopIso t).hom := by
   rw [← W.totalMap_eq (.nil _), chainMap_nil, Category.id_comp]
+
+/-! ### The maps between strata -/
+
+/-- The map of a flow module `W` between two strata `s ≤ s'` of `t`: the map of `W` along a
+chain of merges and added vertices from `s` to `s'`. It does not depend on the chain
+(`FlowModule.chainMap_eq_stratumMap`). -/
+noncomputable def stratumMap {s s' : Stratum t} (h : s ≤ s') : W.totalObj s ⟶ W.totalObj s' :=
+  W.chainMap (Classical.choice (nonempty_chain_iff_le.2 h))
+
+/-- The map of `W` along every chain from `s` to `s'` is `W.stratumMap`. -/
+theorem chainMap_eq_stratumMap {s s' : Stratum t} (c : Chain s s') :
+    W.chainMap c = W.stratumMap c.le :=
+  W.chainMap_eq_chainMap _ _
+
+/-- The map of `W` from a stratum to itself is the identity. -/
+@[simp]
+theorem stratumMap_refl {s : Stratum t} (h : s ≤ s) : W.stratumMap h = 𝟙 _ := by
+  rw [← W.chainMap_eq_stratumMap (.nil s), chainMap_nil]
+
+/-- The maps of `W` between strata compose: for `s ≤ s' ≤ s''`, the map from `s` to `s'`
+followed by the map from `s'` to `s''` is the map from `s` to `s''`. -/
+@[reassoc (attr := simp)]
+theorem stratumMap_trans {s s' s'' : Stratum t} (h : s ≤ s') (h' : s' ≤ s'') :
+    W.stratumMap h ≫ W.stratumMap h' = W.stratumMap (h.trans h') := by
+  obtain ⟨c⟩ := nonempty_chain_iff_le.2 h
+  obtain ⟨c'⟩ := nonempty_chain_iff_le.2 h'
+  rw [← W.chainMap_eq_stratumMap c, ← W.chainMap_eq_stratumMap c',
+    ← W.chainMap_eq_stratumMap (c.append c'), chainMap_append]
+
+/-- The map of `W` from `s` to `s'`, followed by the total map along `s'`, is the total map
+along `s`. -/
+@[reassoc (attr := simp)]
+theorem stratumMap_comp_totalMap {s s' : Stratum t} (h : s ≤ s') :
+    W.stratumMap h ≫ W.totalMap s' = W.totalMap s := by
+  obtain ⟨c⟩ := nonempty_chain_iff_le.2 h
+  rw [← W.chainMap_eq_stratumMap c, chainMap_comp_totalMap]
+
+/-- The map of `W` from `s` to the top stratum, followed by `FlowModule.totalObjTopIso`, is the
+total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem stratumMap_comp_totalObjTopIso_hom {s : Stratum t} (h : s ≤ top t) :
+    W.stratumMap h ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
+  obtain ⟨c⟩ := nonempty_chain_iff_le.2 h
+  rw [← W.chainMap_eq_stratumMap c, totalMap_eq]
+
+variable (t) in
+/-- The objects of a flow module `W` along the strata of a triple `t`, as a functor on the
+poset of strata: it sends a stratum `s` to `W.totalObj s`, and `s ≤ s'` to
+`W.stratumMap`. -/
+@[expose, simps]
+noncomputable def totalObjFunctor : Stratum t ⥤ C where
+  obj s := W.totalObj s
+  map f := W.stratumMap (leOfHom f)
 
 end FlowModule
 
