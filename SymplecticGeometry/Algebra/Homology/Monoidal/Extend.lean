@@ -33,9 +33,13 @@ compatibilities `ComplexShape.areTotalCompatible_embeddingUpIntLE_zero_right` an
 summands (`HomologicalComplex.ιTensorObj`) and their naturality are those of
 `HomologicalComplex.mapBifunctorExtendIso`.
 
+`ChainComplex.extendCross N s` reads a map `s : A ⊗ B ⟶ K` of chain complexes over `ℕ` in cochain
+degrees: it is `ChainComplex.extendTensorObjExtendZeroIso` followed by the extension of `s`.
+
 ## Main definitions
 
 * `ChainComplex.extendTensorObjExtendZeroIso`, `ChainComplex.extendZeroTensorObjExtendIso`.
+* `ChainComplex.extendCross`: a map out of `A ⊗ B` read in cochain degrees.
 
 ## Main results
 
@@ -46,6 +50,8 @@ summands (`HomologicalComplex.ιTensorObj`) and their naturality are those of
   on summands.
 * `ChainComplex.extendTensorObjExtendZeroIso_hom_naturality`,
   `ChainComplex.extendZeroTensorObjExtendIso_hom_naturality`: their naturality.
+* `ChainComplex.extendCross_naturality`: a square of maps out of tensor products gives the square
+  of their extensions.
 * `ChainComplex.extendTensorObjExtendZeroIso_associativity`: their compatibility with the
   associators, from `(ext N K₁ ⊗ ext 0 K₂) ⊗ ext 0 K₃` to `ext N (K₁ ⊗ (K₂ ⊗ K₃))`. It is checked
   on each summand `K₁_p ⊗ K₂_q ⊗ K₃_r`, where both sides are the associator times
@@ -125,6 +131,36 @@ lemma extendTensorObjExtendZeroIso_hom_naturality (f : A ⟶ A') (g : B ⟶ B') 
       (extendTensorObjExtendZeroIso N A B).hom ≫
         extendMap (tensorHom f g) (ComplexShape.embeddingUpIntLE N) :=
   mapBifunctorExtendIso_hom_naturality _ _ f g
+
+variable {K K' : ChainComplex C ℕ}
+
+/-- A map `s : A ⊗ B ⟶ K` of chain complexes over `ℕ`, read in cochain degrees: the map from the
+tensor product of the extensions of `A` along `ComplexShape.embeddingUpIntLE N` and of `B` along
+`ComplexShape.embeddingUpIntLE 0` to the extension of `K` along `ComplexShape.embeddingUpIntLE N`,
+that is `ChainComplex.extendTensorObjExtendZeroIso` followed by the extension of `s`. On the
+summand `A_p ⊗ B_q` it is `(N * q).negOnePow` times `s`, up to the identifications of the terms
+(`ChainComplex.ιTensorObj_extendTensorObjExtendZeroIso_hom_f`). -/
+def extendCross (s : tensorObj A B ⟶ K) :
+    tensorObj (A.extend (ComplexShape.embeddingUpIntLE N))
+        (B.extend (ComplexShape.embeddingUpIntLE 0)) ⟶
+      K.extend (ComplexShape.embeddingUpIntLE N) :=
+  (extendTensorObjExtendZeroIso N A B).hom ≫ extendMap s (ComplexShape.embeddingUpIntLE N)
+
+lemma extendCross_def (s : tensorObj A B ⟶ K) :
+    extendCross N s =
+      (extendTensorObjExtendZeroIso N A B).hom ≫ extendMap s (ComplexShape.embeddingUpIntLE N) :=
+  (rfl)
+
+/-- `ChainComplex.extendCross` is natural: a square `(f ⊗ g) ≫ s' = s ≫ h` of chain complexes over
+`ℕ` gives the square of their extensions. -/
+@[reassoc]
+lemma extendCross_naturality {f : A ⟶ A'} {g : B ⟶ B'} {h : K ⟶ K'}
+    {s : tensorObj A B ⟶ K} {s' : tensorObj A' B' ⟶ K'} (w : tensorHom f g ≫ s' = s ≫ h) :
+    tensorHom (extendMap f (ComplexShape.embeddingUpIntLE N))
+        (extendMap g (ComplexShape.embeddingUpIntLE 0)) ≫ extendCross N s' =
+      extendCross N s ≫ extendMap h (ComplexShape.embeddingUpIntLE N) := by
+  rw [extendCross_def, extendCross_def, extendTensorObjExtendZeroIso_hom_naturality_assoc,
+    ← extendMap_comp, w, extendMap_comp, Category.assoc]
 
 end ExtendTensorObjExtendZero
 
