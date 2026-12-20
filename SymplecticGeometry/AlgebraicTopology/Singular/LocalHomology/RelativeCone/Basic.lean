@@ -705,10 +705,12 @@ in a module, the stalk of `relativeConeHomologyZeroSheaf S hN` is zero at every 
 neither in the interior of `M` nor in the image of the interior of `N` in `∂M`. -/
 theorem isZero_stalk_relativeConeHomologyZeroSheaf (hN : IsTameBoundarySubset n N) {x : M}
     (hx : x ∉ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
-    IsZero ((relativeConeHomologyZeroSheaf S hN).presheaf.stalk x) :=
-  have h := exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
-    (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0
-  h.isZero_homology.of_iso (relativeConeHomologyZeroSheafStalkIso S hN x)
+    IsZero ((relativeConeHomologyZeroSheaf S hN).presheaf.stalk x) := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  rw [relativeConeHomologyZeroSheaf_def]
+  exact (isPure_relativeConeKPresheafOf_coeOrderHom S hN).isZero_stalk_homologyZeroSheaf_of_exactAt
+    (exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
+      (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0)
 
 end Sheaf
 
