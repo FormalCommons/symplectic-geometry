@@ -60,8 +60,8 @@ injective linear map, with projective cokernel.
   `FlowModule.boundaryProd_comp_boundaryInclusion` and
   `FlowModule.boundaryFace_comp_boundaryInclusion`: followed by the boundary inclusion, they give
   the product map and the face map of `W` whose sources lie in the support.
-  `FlowModule.boundaryProd_assoc`: the maps `FlowModule.boundaryProd` are associative, through
-  the colimit injection at the boundary stratum with three factors.
+  `FlowModule.boundaryProd_assoc`: the maps `FlowModule.boundaryProd` are associative, on
+  triples in the support.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
@@ -270,22 +270,10 @@ private lemma mergeMap_comp_ι {s s' : Stratum t} (hs : s ∈ W.boundaryStrata e
   rw [eqToHom_refl, Category.id_comp, ← stratumMap_merge]
   exact colimit.w (W.boundaryDiagram empty t) f
 
-omit [HasZeroMorphisms C] in
-/-- Colimit injections at equal boundary strata agree, up to the identification of their
-objects. -/
-private lemma eqToHom_comp_ι {X : C} {s s' : Stratum t} (e : s = s')
-    (hs : s ∈ W.boundaryStrata empty t) (hs' : s' ∈ W.boundaryStrata empty t)
-    (p : X = W.totalObj s) (p' : X = W.totalObj s') :
-    eqToHom p ≫ colimit.ι (W.boundaryDiagram empty t) ⟨s, hs⟩ =
-      eqToHom p' ≫ colimit.ι (W.boundaryDiagram empty t) ⟨s', hs'⟩ := by
-  subst e
-  rfl
-
 /-- Associativity of the maps into the boundary colimit: for the two ways of writing `t` as a
 product of `t₁`, `t₂` and `t₃`, all in the support of `W`, the product map `W.prod h₁₂` followed
 by `W.boundaryProd empty h` agrees, up to the associator, with the product map `W.prod h₂₃`
-followed by `W.boundaryProd empty h'`. Both factor through the colimit injection at the boundary
-stratum of codimension two whose factors are `t₁`, `t₂` and `t₃`. -/
+followed by `W.boundaryProd empty h'`. -/
 @[reassoc]
 theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : t₁₂.IsProd t₁ t₂)
     (h : t.IsProd t₁₂ t₃) (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃)
@@ -332,7 +320,9 @@ theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
         rw [reassoc_of% hnat]
     _ = (α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ _).inv) ≫ eqToHom p₀' ≫
         colimit.ι (W.boundaryDiagram empty t) ⟨s₀', hs₀'⟩ := by
-      rw [eqToHom_comp_ι hs hs₀ hs₀' p₀ p₀']
+      rw [← colimit.eqToHom_comp_ι _
+          (Subtype.ext hs : (⟨s₀, hs₀⟩ : W.boundaryStrata empty t) = ⟨s₀', hs₀'⟩),
+        eqToHom_trans_assoc]
     _ = _ := by
         rw [boundaryProd_of_mem h' hm₁ hm₂₃,
           ← mergeMap_comp_ι hs₀' (prod_top_mem_boundaryStrata h' hm₁ hm₂₃) _ _ _ e₂,
