@@ -43,6 +43,11 @@ and the preimage of the collar segment family gives those of
   pairs (`SymplecticGeometry.closedStratumAlongColumnZeroIso_hom`). When `K` is `{p}` away from
   `t` and `p ∈ K t`, it is related to `SymplecticGeometry.closedStratumColumnZeroIso` by
   `SymplecticGeometry.closedStratumAlongColumnZeroIso_hom_comp_map_ofSubsetMap`.
+* `SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq`: the same isomorphism with its target
+  written for a set `A` with `K t = A`, as for the collar segment family, whose set at `t` is
+  `c.segment` only by a lemma. It has the same two descriptions
+  (`SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq_hom` and
+  `SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq_hom_comp_map_ofSubsetMap`).
 
 ## References
 
@@ -278,6 +283,70 @@ theorem closedStratumAlongColumnZeroIso_hom_comp_map_ofSubsetMap (p : σ ⁻¹' 
   rw [TopPair.inclusionToCompl_comp_ofSubsetMap,
     ← TopPair.inclusionToCompl_eq_restrictPreimagePairMap ((Iic t).restrictPreimage σ),
     stratumPairAlongMap_comp_inclusionToCompl]
+
+variable {K} in
+/-- The isomorphism `closedStratumAlongColumnZeroIso`, with its target written for a set `A` equal
+to the set `K t` of the family: for a cell-like stratification, the column of index `0` of the
+double complex of stratified chains of `M^{≤t}` along `K`, of dimension `dim t`, is isomorphic to
+the relative chains of `(M^{≤t}, M^{≤t} \ A)` with coefficients in the line of `t`. -/
+def closedStratumAlongColumnZeroIsoOfEq (h : TauCeti.IsCellLike σ dim) {A : Set (σ ⁻¹' Iic t)}
+    (hKA : K ⟨t, le_rfl⟩ = A) :
+    stratifiedChainsAlongColumn K (L.restrictPreimage (Iic t)) (dim t) 0 ≅
+      ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
+        (TopPair.ofSubset (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
+  closedStratumAlongColumnZeroIso K L h ≪≫
+    ((TopPair.singularChainComplexFunctor C).obj (L.line t)).mapIso
+      (TopPair.ofSubsetIso (Homeomorph.refl _) fun x ↦ by rw [hKA]; exact Iff.rfl)
+
+variable {K} in
+/-- The isomorphism `closedStratumAlongColumnZeroIsoOfEq` is the projection to the summand of
+`t`, followed by the map of relative chains of the inclusion of pairs `TopPair.inclusionToCompl`,
+from the pair of the closed stratum of `t` of `M^{≤t}` along `K` to `(M^{≤t}, M^{≤t} \ A)`. -/
+theorem closedStratumAlongColumnZeroIsoOfEq_hom (h : TauCeti.IsCellLike σ dim)
+    {A : Set (σ ⁻¹' Iic t)} (hKA : K ⟨t, le_rfl⟩ = A) :
+    (closedStratumAlongColumnZeroIsoOfEq L h hKA).hom =
+      biproduct.π (fun s : {s : Iic t // dim s = dim t - ↑(0 : ℕ)} ↦
+          stratumChainsAlong C ((Iic t).restrictPreimage σ) K (L.line s.val.val) s.val)
+          ⟨⟨t, le_rfl⟩, by simp⟩ ≫
+        ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
+          (TopPair.inclusionToCompl (inter_subset_right.trans hKA.symm.subset :
+            (Iic t).restrictPreimage σ ⁻¹' Iic ⟨t, le_rfl⟩ ∩ A ⊆ K ⟨t, le_rfl⟩)) := by
+  rw [closedStratumAlongColumnZeroIsoOfEq, Iso.trans_hom, closedStratumAlongColumnZeroIso_hom,
+    Functor.mapIso_hom, Category.assoc, ← Functor.map_comp]
+  congr 2
+  refine TopPair.eq_inclusionToCompl _ _ ?_
+  rw [TopPair.Hom.fst_comp, TopPair.inclusionToCompl_fst, TopPair.ofSubsetIso_hom_fst]
+  exact TopCat.ext fun _ ↦ rfl
+
+variable {K} in
+/-- If `K` is `{p}` at every stratum other than `t` and `K t = A` contains `p`, the isomorphism
+`closedStratumAlongColumnZeroIsoOfEq`, followed by the map of relative chains of
+`(M^{≤t}, M^{≤t} \ A) ⟶ (M^{≤t}, M^{≤t} \ {p})`, is the map of the column `0` along `K` to the
+column `0` at `p`, followed by `SymplecticGeometry.closedStratumColumnZeroIso` and
+`SymplecticGeometry.stratumChainsIsoOfForallLE`. -/
+theorem closedStratumAlongColumnZeroIsoOfEq_hom_comp_map_ofSubsetMap (p : σ ⁻¹' Iio t)
+    (hK : ∀ s : Iic t, s.val ≠ t → K s = {closedStratumPoint p}) {A : Set (σ ⁻¹' Iic t)}
+    (hKA : K ⟨t, le_rfl⟩ = A) (hpA : closedStratumPoint p ∈ A) (h : TauCeti.IsCellLike σ dim) :
+    (closedStratumAlongColumnZeroIsoOfEq L h hKA).hom ≫
+        ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
+            (compl_subset_compl.2 (singleton_subset_iff.2 hpA))) =
+      stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
+          (fun _ ↦ {closedStratumPoint p})
+          (preimage_Iic_inter_singleton_closedStratumPoint_subset
+            (closedStratumPoint_mem_of_eq_singleton hK (hKA ▸ hpA))) 0 ≫
+        (closedStratumColumnZeroIso p L h).hom ≫
+          (stratumChainsIsoOfForallLE (σ := (Iic t).restrictPreimage σ) (t := ⟨t, le_rfl⟩)
+            (closedStratumPoint p) (fun x ↦ x.property) (L.line t)).hom := by
+  rw [closedStratumAlongColumnZeroIsoOfEq, Iso.trans_hom, Functor.mapIso_hom, Category.assoc,
+    ← Functor.map_comp,
+    ← closedStratumAlongColumnZeroIso_hom_comp_map_ofSubsetMap L p hK (hKA ▸ hpA) h]
+  congr 3
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun x ↦ ?_)
+  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, TopPair.ofSubsetIso_hom_fst_apply,
+    Homeomorph.refl_apply, id_eq]
+  -- Not a `rw`: the inclusions of complements are typed as `⊆`, not as `MapsTo` of the identity.
+  exact (TopPair.ofSubsetMap_fst_apply _ _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ _).symm
 
 end ColumnZero
 

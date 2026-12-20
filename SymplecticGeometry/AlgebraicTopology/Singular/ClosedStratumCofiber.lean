@@ -14,11 +14,13 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Clo
 Let `σ : M → S` be a cell-like stratification by a finite poset with a dimension function `dim`,
 let `L : StratumLines σ dim C`, `t : S` and `p` a point of the boundary `M^{<t} = σ ⁻¹' Iio t` of
 the closed stratum `M^{≤t} = σ ⁻¹' Iic t`. Suppose that `M^{<t}` is a manifold without boundary
-of dimension `dim t - 1`. This file identifies the stratified chains of `M^{≤t}` at `p`, of
-dimension `dim t`, with the homotopy cofiber of a chain map from the stratified chains of
-`M^{<t}` at `p`, of dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ {p})`
-with coefficients in the line of `t`, as in Pardon's Example 6.2.1 and proof of
-Proposition 6.2.3.
+of dimension `dim t - 1`. Let `K` be a family of sets on the strata of `M^{≤t}` that is `{p}`
+at every stratum other than `t` and whose set `A = K t` contains `p` and meets `M^{<t}` at most
+in `p`. This file identifies the stratified chains of `M^{≤t}` along `K`, of dimension `dim t`,
+with the homotopy cofiber of a chain map from the stratified chains of `M^{<t}` at `p`, of
+dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ A)` with coefficients in the
+line of `t`, as in Pardon's Example 6.2.1 and proof of Proposition 6.2.3. The stratified chains
+of `M^{≤t}` at `p` are the instance `K = fun _ ↦ {p}`, with `A = {p}`.
 
 * `SymplecticGeometry.closedStratumBoundaryToCompl`: for a set `A` of `M^{≤t}` that meets
   `M^{<t}` at most in `p`, the chain map from the stratified chains of `M^{<t}` at `p`, of
@@ -47,7 +49,7 @@ Proposition 6.2.3.
   are the homotopy cofiber of `SymplecticGeometry.closedStratumBoundaryToCompl` for `A`. It is
   the instance of `HomologicalComplex₂.totalIsoHomotopyCofiber` for the comparisons of columns
   `SymplecticGeometry.closedStratumAlongColumnSuccIso` and
-  `SymplecticGeometry.closedStratumAlongColumnZeroIso`. The chains along `K` of a stratum
+  `SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq`. The chains along `K` of a stratum
   `s < t` of codimension `i + 1` in `M^{≤t}` go, with the sign `(-1) ^ i` and one degree down,
   to the chains of `s` in `M^{<t}`, of codimension `i`, in the summand of the source
   (`stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_succ`);
@@ -274,9 +276,7 @@ the relative chains of `(M^{≤t}, M^{≤t} \ A)`. -/
 private def closedStratumAlongDoubleComplexXZeroIso :
     (KAlong).X 0 ≅ ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
         (TopPair.ofSubset (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
-  stratifiedChainsAlongDoubleComplexXIso _ _ _ _ 0 ≪≫ closedStratumAlongColumnZeroIso K L h ≪≫
-    ((TopPair.singularChainComplexFunctor C).obj (L.line t)).mapIso
-      (TopPair.ofSubsetIso (Homeomorph.refl _) fun x ↦ by rw [hKA]; exact Iff.rfl)
+  stratifiedChainsAlongDoubleComplexXIso _ _ _ _ 0 ≪≫ closedStratumAlongColumnZeroIsoOfEq L h hKA
 
 private lemma closedStratumAlongDoubleComplexXZeroIso_hom :
     (closedStratumAlongDoubleComplexXZeroIso p L h hK hKA hA).hom =
@@ -289,13 +289,8 @@ private lemma closedStratumAlongDoubleComplexXZeroIso_hom :
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.inclusionToCompl (inter_subset_right.trans hKA.symm.subset :
             (Iic t).restrictPreimage σ ⁻¹' Iic ⟨t, le_rfl⟩ ∩ A ⊆ K ⟨t, le_rfl⟩)) := by
-  rw [closedStratumAlongDoubleComplexXZeroIso, Iso.trans_hom, Iso.trans_hom,
-    closedStratumAlongColumnZeroIso_hom, Functor.mapIso_hom, Category.assoc,
-    ← Functor.map_comp]
-  congr 3
-  refine TopPair.eq_inclusionToCompl _ _ ?_
-  rw [TopPair.Hom.fst_comp, TopPair.inclusionToCompl_fst, TopPair.ofSubsetIso_hom_fst]
-  exact TopCat.ext fun _ ↦ rfl
+  rw [closedStratumAlongDoubleComplexXZeroIso, Iso.trans_hom,
+    closedStratumAlongColumnZeroIsoOfEq_hom]
 
 private lemma closedStratumAlongDoubleComplex_d_comm (i : ℕ) :
     (KAlong).d (i + 2) (i + 1) ≫
