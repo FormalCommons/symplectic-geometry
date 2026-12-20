@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
-import SymplecticGeometry.Dynamics.Flow.Chart
+import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
@@ -26,11 +26,11 @@ stable factor. These are the hypotheses on the semiflow of
 
 The proof does not integrate the field. On every small box, the time-`h` map is close to the
 product of the restrictions of `exp (h • A)` to the two factors, up to an error `h` times the
-distance (`SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm`),
+distance (`SymplecticGeometry.NegGradientBoxChart.exists_approximatesLinearOn_prodMap`),
 and `‖exp (h • A) - 1‖ ≤ |h| * (Real.exp ‖A‖ - 1)` for `|h| ≤ 1` (`norm_exp_smul_sub_one_le`).
 For the unstable factor, compare `p` with `0`, which the time maps fix. For the stable factor,
 compare `(x, y)` with `(0, y)`, whose images stay on the unstable axis
-(`Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`).
+(`SymplecticGeometry.NegGradientBoxChart.exists_forall_fst_apply_zero_left`).
 
 ## Main results
 
@@ -89,16 +89,10 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   have hE := B.isCompl_stable_unstable
   set φ := negGradientFlow g hf
   -- The time maps approximate their linear part with error `h`, on the box of radius `r₁`.
-  obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
-    hf hc B.coe_A B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas B.mem_source B.apply_self
-    B.hasFDerivAt _ _ B.stable_def B.unstable_def 1 one_pos
-  -- The time maps keep the unstable axis near `0`.
-  obtain ⟨ρ, hρ, R, hR, hPq⟩ := B.exists_negGradientFlow_mem_iff
-  have hax := φ.eventually_forall_comp_comp_symm_mem_of_nonpos (B := {z | B.P z = 0})
-    (negGradientFlow_eq_self g hf hc) B.mem_source B.apply_self hρ hR (fun z hz ↦ (hPq z hz).2)
-    isCompact_Icc (K := Icc 0 1)
-  obtain ⟨ε, hε, hεax⟩ := Metric.eventually_nhds_iff.1
-    ((κ.continuous.tendsto' 0 0 (map_zero _)).eventually hax)
+  obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc 1 one_pos
+  -- A map agreeing with the time maps on a small box keeps the unstable axis.
+  obtain ⟨r₂, hr₂, hax⟩ := B.exists_forall_fst_apply_zero_left hc
+    (isCompact_Icc (a := (0 : ℝ)) (b := 1))
   -- The bound on `exp (h • A) - 1`, read in `V`.
   set a := ‖(κ.symm : E →L[ℝ] V)‖ * ‖(κ : V →L[ℝ] E)‖ * (Real.exp ‖B.A‖ - 1) with ha
   have ha0 : 0 ≤ a := mul_nonneg (by positivity)
@@ -119,11 +113,10 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
           simpa [abs_of_nonneg hh.1] using
             norm_exp_smul_sub_one_le B.A (abs_le.2 ⟨by linarith [hh.1], hh.2⟩)
       _ = a * h * ‖v‖ := by rw [ha]; ring
-  refine ⟨⟨2 + a, by positivity⟩, min (min r₁ (ε / 2)) 1,
-    lt_min (lt_min hr₁ (half_pos hε)) one_pos, fun r hr Φ hΦ ↦ ?_⟩
+  refine ⟨⟨2 + a, by positivity⟩, min (min r₁ r₂) 1,
+    lt_min (lt_min hr₁ hr₂) one_pos, fun r hr Φ hΦ ↦ ?_⟩
   have hr₁' : r ≤ r₁ := hr.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have hrε : r < ε := hr.trans_lt ((min_le_left _ _).trans_lt
-    ((min_le_right _ _).trans_lt (half_lt_self hε)))
+  have hr₂' : r ≤ r₂ := hr.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hr1 : r ≤ 1 := hr.trans (min_le_right _ _)
   -- Two points of `Eₛ × Eᵤ` with the same sum are equal.
   have hinj {u v : B.stable × B.unstable} (huv : (u.1 : V) + u.2 = (v.1 : V) + v.2) : u = v :=
@@ -136,7 +129,6 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     rw [← Submodule.norm_coe, Submodule.coe_sub, hL, ← Submodule.norm_coe]
     exact hexp hh w
   have hq0 : B.q.symm 0 = c := by rw [← B.apply_self, B.q.left_inv B.mem_source]
-  have hmemᵤ (v : V) : v ∈ B.unstable ↔ B.P (κ v) = 0 := by simp [B.unstable_def, κ]
   suffices H : ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
       ∀ h ∈ Icc (0 : ℝ) 1,
         ‖(Φ h p).2 - p.2‖ ≤ (2 + a) * h ∧ ‖(Φ h p).1 - p.1‖ ≤ (2 + a) * h * ‖p.1‖ from
@@ -157,17 +149,7 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     rw [hΦ h hh 0 h0box]
     simp [hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
   -- The time maps keep the unstable axis.
-  have hΦax : (Φ h (0, p.2)).1 = 0 := by
-    have hw := hεax (y := (p.2 : V)) (by
-      rw [dist_zero_right, Submodule.norm_coe]
-      exact (mem_closedBall_zero_iff.1 hp.2).trans_lt hrε) h hh ((hmemᵤ _).1 p.2.property)
-    have hmem : ((Φ h (0, p.2)).1 : V) ∈ B.unstable := by
-      have hsum := hΦ h hh (0, p.2) ⟨mem_closedBall_self hr0, hp.2⟩
-      rw [← eq_sub_iff_add_eq] at hsum
-      rw [hsum]
-      refine B.unstable.sub_mem ((hmemᵤ _).2 ?_) (Φ h (0, p.2)).2.property
-      simpa [κ] using hw
-    exact Subtype.ext (Submodule.disjoint_def.1 hE.disjoint _ (Φ h (0, p.2)).1.property hmem)
+  have hΦax : (Φ h (0, p.2)).1 = 0 := hax r hr₂' h hh (Φ h) (hΦ h hh) p.2 hp.2
   refine ⟨?_, ?_⟩
   · -- Compare `p` with `0`, and the linear part with the identity.
     have h1 := ApproximatesLinearOn.norm_snd_sub_sub_le hF hp h0box

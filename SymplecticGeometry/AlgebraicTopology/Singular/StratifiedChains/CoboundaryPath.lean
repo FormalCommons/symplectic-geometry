@@ -27,7 +27,7 @@ such a chain from the stratum of a point to a stratum of top dimension.
   that `rw` and `simp` see the lines of the ends of a chain and of its image as those of `S`. A
   strictly monotone map `f : S → S'` that preserves the dimensions gives a prefunctor
   `SymplecticGeometry.DimStep.map`, which carries the chains of `S` to chains of `S'` by
-  `Prefunctor.mapPath`.
+  `Prefunctor.mapPath`. The strata increase along a path (`SymplecticGeometry.DimStep.le_of_path`).
 * `SymplecticGeometry.StratumLines.coboundaryPath L p`: the composite of the coboundaries of `L`
   along a path `p`, an isomorphism from the line of its source to the line of its target. It is
   the identity on the empty path (`SymplecticGeometry.StratumLines.coboundaryPath_nil`), adding an
@@ -99,6 +99,12 @@ instance (a b : DimStep dim) : Subsingleton (a ⟶ b) :=
 end LT
 
 variable {S : Type*} [Preorder S] {dim : S → ℤ} {S' : Type*} [Preorder S'] {dim' : S' → ℤ}
+
+/-- The strata along a path of `DimStep dim` increase: the stratum of its source lies below that of
+its target. -/
+theorem le_of_path {a b : DimStep dim} : Quiver.Path a b → a.stratum ≤ b.stratum
+  | .nil => le_rfl
+  | .cons p e => (le_of_path p).trans (lt_of_hom e).le
 
 /-- The prefunctor `DimStep dim ⥤q DimStep dim'` of a strictly monotone map `f : S → S'` that
 preserves the dimensions. -/
