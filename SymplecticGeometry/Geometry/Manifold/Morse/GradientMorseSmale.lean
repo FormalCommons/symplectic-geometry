@@ -21,7 +21,7 @@ import TauCeti.Topology.VectorBundle.Riemannian.Basic
 
 Let `M` be a compact boundaryless manifold modelled on a finite-dimensional space `E`, `g` a smooth
 Riemannian metric on `M` and `f` a `C²` function. The negative gradient `-∇f` of `f` for `g` is
-a `C¹` vector field (`Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`), complete since
+a `C¹` vector field (`TauCeti.Manifold.contMDiff_neg_mgradient_one`), complete since
 `M` is compact (`TauCeti.isCompleteVectorField_of_compactSpace`), so it has a global flow
 (`TauCeti.globalFlow`). This file states the Morse–Smale condition for that flow, for any metric.
 
@@ -134,8 +134,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 boundaryless manifold: the global flow of the complete vector field `-∇f`. -/
 noncomputable def negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) : Flow ℝ M :=
   letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  globalFlow (-mgradient 𝓘(ℝ, E) f) (g.contMDiff_neg_mgradient hf)
-    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf))
+  globalFlow (-mgradient 𝓘(ℝ, E) f) (contMDiff_neg_mgradient_one hf)
+    (isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf))
 
 /-- The negative gradient flow at time `t` is the maximal integral curve of `-∇f` at time `t`. -/
 theorem negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : ℝ) (y : M) :
@@ -162,8 +162,6 @@ theorem negGradientFlow_eq_self (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {p :
     (hp : p ∈ criticalPoints 𝓘(ℝ, E) f) (t : ℝ) :
     negGradientFlow g hf t p = p := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   rw [negGradientFlow_apply, maximalIntegralCurve_neg_mgradient_eq_self hf hp]
 
 /-- **`f` strictly decreases along an orbit of its negative gradient flow that is not a rest
@@ -393,8 +391,8 @@ theorem negGradientFlow_smul (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : �
     rw [mgradient_smul, ← smul_neg]
     simpa only [Flow.timeChange_apply, Function.comp_def, mul_comm _ c] using
       (isMIntegralCurve_negGradientFlow g hf y).comp_mul c
-  have h := globalFlow_eq_of_isMIntegralCurve (g.contMDiff_neg_mgradient hcf)
-    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hcf)) hγ t
+  have h := globalFlow_eq_of_isMIntegralCurve (contMDiff_neg_mgradient_one hcf)
+    (isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hcf)) hγ t
   rw [Flow.map_zero_apply] at h
   rw [← h, negGradientFlow]
 
@@ -446,7 +444,7 @@ theorem negGradientStableSet_eq_biUnion_stableSet (hf : ContMDiff 𝓘(ℝ, E) �
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     negGradientStableSet 𝓘(ℝ, E) f C = ⋃ p ∈ C, (negGradientFlow g hf).stableSet p := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hc := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  have hc := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   ext x
   simp [Flow.mem_stableSet, negGradientFlow_apply, hc.maximalIntegralCurveInterval_eq_univ x]
 

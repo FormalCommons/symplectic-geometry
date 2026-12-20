@@ -77,7 +77,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (hx : ∃ t, f (negGradientFlow g hf t x) = a) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n (Flow.levelCrossingTime (negGradientFlow g hf) f a) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   -- The crossing point is on the orbit of `x`, so it is not critical either: a critical point
   -- is a rest point, and flowing back from it would give `x` itself.
   set T := Flow.levelCrossingTime (negGradientFlow g hf) f a x
