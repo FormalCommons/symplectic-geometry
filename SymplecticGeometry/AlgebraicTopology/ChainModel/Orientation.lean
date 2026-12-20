@@ -29,9 +29,18 @@ For the standard simplex, the orientation module of the face `V` is spanned by t
 itself; for the model circle, it is the module of `1`-cycles of the boundary of the standard
 `2`-simplex.
 
+For strata `s` of `X` and `t` of `Y`, the subcomplex of the stratum `(s, t)` of the product cell
+`X.prod Y` is the staircase product of those of `s` and `t`, so its orientation module is the
+tensor product of theirs (`SymplecticGeometry.PLCell.orientationProd`): `z ⊗ w` goes to the
+Eilenberg–Zilber shuffle product of `z` and `w`. This is
+`PreAbstractSimplicialComplex.IsPseudomanifold.relativeTopCyclesTensorEquiv` for those
+subcomplexes.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.orientation`: the orientation module of a stratum of a cell.
+* `SymplecticGeometry.PLCell.orientationProd`: the orientation module of a product stratum as
+  the tensor product of those of its factors.
 
 ## Main results
 
@@ -40,11 +49,16 @@ itself; for the model circle, it is the module of `1`-cycles of the boundary of 
 * `SymplecticGeometry.PLCell.finrank_orientation`: the orientation module is free of rank one.
 * `SymplecticGeometry.PLCell.simplex_orientation`, `SymplecticGeometry.PLCell.circle_orientation`:
   the orientation modules of the standard simplex and of the model circle.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
+  `SymplecticGeometry.PLCell.orientationProd` on pure tensors, as a function on finite sets of
+  vertices.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1, §8.7.2
+* [S. Eilenberg, J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953),
+  200–204][EilenbergZilber1953]
 -/
 
 public section
@@ -108,6 +122,37 @@ theorem finrank_orientation (s : X.Idx) : Module.finrank ℤ (X.orientation s) =
 /-- The orientation module of a stratum is a finitely generated `ℤ`-module. -/
 instance finite_orientation (s : X.Idx) : Module.Finite ℤ (X.orientation s) :=
   Module.finite_of_finrank_eq_succ (finrank_orientation s)
+
+/-! ### Product strata -/
+
+section Prod
+
+open TensorProduct OrderedSimplicialChain
+
+variable {X Y : PLCell.{u}}
+
+variable (X Y) in
+/-- The orientation module of the stratum `(s, t)` of the product cell `X.prod Y` is the tensor
+product of the orientation modules of `s` and `t`: the `ℤ`-linear isomorphism that sends `z ⊗ w`
+to the Eilenberg–Zilber shuffle product of the relative top cycles `z` and `w`
+(`PLCell.toFinsetFinsupp_orientationProd_tmul`). It is
+`PreAbstractSimplicialComplex.IsPseudomanifold.relativeTopCyclesTensorEquiv` for the subcomplexes
+of `s` and `t`, whose staircase product is the subcomplex of `(s, t)`. -/
+def orientationProd (s : X.Idx) (t : Y.Idx) :
+    X.orientation s ⊗[ℤ] Y.orientation t ≃ₗ[ℤ]
+      (X.prod Y).orientation ((s, t) : (X.prod Y).Idx) :=
+  (X.isPseudomanifold s).relativeTopCyclesTensorEquiv (Y.isPseudomanifold t)
+
+/-- As a function on finite sets of vertices, the image of `z ⊗ w` under `PLCell.orientationProd`
+is the signed staircase product of the functions of `z` and `w`. -/
+theorem toFinsetFinsupp_orientationProd_tmul {s : X.Idx} {t : Y.Idx} (z : X.orientation s)
+    (w : Y.orientation t) :
+    toFinsetFinsupp ℤ (X.dim s + Y.dim t) (X.orientationProd Y s t (z ⊗ₜ w)).val =
+      SymplecticGeometry.staircaseProd (toFinsetFinsupp ℤ (X.dim s) z.val)
+        (toFinsetFinsupp ℤ (Y.dim t) w.val) :=
+  IsPseudomanifold.toFinsetFinsupp_relativeTopCyclesTensorEquiv_tmul _ _ z w
+
+end Prod
 
 /-! ### Examples -/
 
