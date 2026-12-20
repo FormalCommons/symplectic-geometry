@@ -24,7 +24,10 @@ import TauCeti.Analysis.Fredholm.SemiFredholm
   finite-dimensional `S`.
 * `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`: an operator on a closed subspace of
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
-  Fredholm operators on the first factor plus an operator of finite rank, is Fredholm.
+  Fredholm operators on the first factor plus an operator of finite rank, is Fredholm, for
+  topological vector spaces;
+  `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add_of_normedSpace` is its form for normed
+  spaces.
 
 ## References
 
@@ -80,14 +83,18 @@ theorem isFredholm_fst {𝕜 E S : Type*} [NontriviallyNormedField 𝕜]
   exact isQuotientMap_fst.isFredholm
     (closedComplemented_ker_of_rightInverse _ (inl 𝕜 E S) fun _ ↦ rfl) this
 
-/-- Let `D i : X i → Y i` be finitely many Fredholm operators, `E` a finite-dimensional space, `P`
-a closed subspace of finite codimension of `(∀ i, X i) × E`, and `K : (∀ i, X i) × E → ∀ i, Y i`
-of finite rank. An operator `L` on `P` that sends `x` to `(D i (x.1 i) + K x i)_i` is Fredholm. -/
+/-- Let `D i : X i → Y i` be finitely many Fredholm operators between Hausdorff topological vector
+spaces, `E` a finite-dimensional such space, `P` a closed subspace of finite codimension of
+`(∀ i, X i) × E`, and `K : (∀ i, X i) × E → ∀ i, Y i` of finite rank. An operator `L` on `P`
+that sends `x` to `(D i (x.1 i) + K x i)_i` is Fredholm. -/
 theorem isFredholm_of_apply_eq_piMap_fst_add {𝕜 ι E : Type*} {X Y : ι → Type*}
     [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [Finite ι]
-    [∀ i, NormedAddCommGroup (X i)] [∀ i, NormedSpace 𝕜 (X i)]
-    [∀ i, NormedAddCommGroup (Y i)] [∀ i, NormedSpace 𝕜 (Y i)]
-    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
+    [∀ i, AddCommGroup (X i)] [∀ i, Module 𝕜 (X i)] [∀ i, TopologicalSpace (X i)]
+    [∀ i, IsTopologicalAddGroup (X i)] [∀ i, ContinuousSMul 𝕜 (X i)] [∀ i, T2Space (X i)]
+    [∀ i, AddCommGroup (Y i)] [∀ i, Module 𝕜 (Y i)] [∀ i, TopologicalSpace (Y i)]
+    [∀ i, IsTopologicalAddGroup (Y i)] [∀ i, ContinuousSMul 𝕜 (Y i)] [∀ i, T2Space (Y i)]
+    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+    [ContinuousSMul 𝕜 E] [T2Space E] [FiniteDimensional 𝕜 E]
     {P : Submodule 𝕜 ((∀ i, X i) × E)} (hP : IsClosed (P : Set ((∀ i, X i) × E))) [P.CoFG]
     {D : ∀ i, X i →L[𝕜] Y i} (hD : ∀ i, (D i).IsFredholm)
     {K : (∀ i, X i) × E →L[𝕜] ∀ i, Y i} (hK : K.toLinearMap.HasFiniteRange)
@@ -98,5 +105,20 @@ theorem isFredholm_of_apply_eq_piMap_fst_add {𝕜 ι E : Type*} {X Y : ι → T
     (hK.comp_right P.subtype) using 1
   ext x i
   simp [hL]
+
+/-- `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add` for normed spaces. Its instance
+arguments are the normed structures of the factors only, which keeps instance search short where
+the factors are spaces with many instance paths, such as Sobolev spaces of sections. -/
+theorem isFredholm_of_apply_eq_piMap_fst_add_of_normedSpace {𝕜 ι E : Type*} {X Y : ι → Type*}
+    [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜] [Finite ι]
+    [∀ i, NormedAddCommGroup (X i)] [∀ i, NormedSpace 𝕜 (X i)]
+    [∀ i, NormedAddCommGroup (Y i)] [∀ i, NormedSpace 𝕜 (Y i)]
+    [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
+    {P : Submodule 𝕜 ((∀ i, X i) × E)} (hP : IsClosed (P : Set ((∀ i, X i) × E))) [P.CoFG]
+    {D : ∀ i, X i →L[𝕜] Y i} (hD : ∀ i, (D i).IsFredholm)
+    {K : (∀ i, X i) × E →L[𝕜] ∀ i, Y i} (hK : K.toLinearMap.HasFiniteRange)
+    {L : P →L[𝕜] ∀ i, Y i} (hL : ∀ x i, L x i = D i ((x : (∀ i, X i) × E).1 i) + K x i) :
+    L.IsFredholm :=
+  isFredholm_of_apply_eq_piMap_fst_add hP hD hK hL
 
 end ContinuousLinearMap

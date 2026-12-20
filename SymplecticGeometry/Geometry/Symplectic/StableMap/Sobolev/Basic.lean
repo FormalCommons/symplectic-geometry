@@ -637,7 +637,7 @@ theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplittin
       (S.contMDiffCovariantDerivativeOn i) volume p k).IsFredholm :=
     IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
     (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
-  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
+  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add_of_normedSpace
     (isClosed_sobolevDomain E A p k d hkp) hD
     (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
     (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
