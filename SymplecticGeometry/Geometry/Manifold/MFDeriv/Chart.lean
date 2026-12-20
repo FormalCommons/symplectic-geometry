@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
@@ -87,6 +88,11 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero`: between manifolds modelled on the
   same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
   derivative of nonzero determinant has injective differential at `x`.
+* `MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas`: a map between manifolds
+  without boundary, read from a chart of the maximal `C¹` atlas of its source to one of its
+  target, has as derivative the composite of the differentials of the inverse of the first chart,
+  of the map and of the second chart: the chain rule for `mfderiv`, turned into a Fréchet
+  derivative by Mathlib's `HasMFDerivAt.hasFDerivAt`.
 * `SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`: on a
   manifold modelled on `E` itself, the differential of a map into a normed space vanishes at a
   point exactly when the derivative of its expression in a chart `e`, on `e` itself, vanishes.
@@ -189,12 +195,13 @@ theorem MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt {g : F → M} {x
 
 /-- Let `g : M × E' → F` be differentiable at `x`, for a normed space `E'`. In the chart
 `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, the derivative of `g`
-within the range of the model at the image of `x` is `mvfderiv` of `g` at `x`. -/
+within the range `range I ×ˢ univ` of the product model at the image of `x` is `mvfderiv` of
+`g` at `x`. -/
 theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap {E' : Type*}
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {g : M × E' → F} {x : M × E'}
     (hg : MDifferentiableAt (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) g x) :
     HasFDerivWithinAt (fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2))
-      (mvfderiv (I.prod 𝓘(𝕜, E')) g x : E × E' →L[𝕜] F) (Set.range (I.prod 𝓘(𝕜, E')))
+      (mvfderiv (I.prod 𝓘(𝕜, E')) g x : E × E' →L[𝕜] F) (Set.range I ×ˢ Set.univ)
       (extChartAt I x.1 x.1, x.2) := by
   have h := hg.differentiableWithinAt_writtenInExtChartAt.hasFDerivWithinAt
   rw [← hg.mvfderiv] at h
@@ -203,7 +210,8 @@ theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap {E' : T
     funext fun p ↦ by
       simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
         Function.comp_apply, id_eq, TauCeti.extChartAt_prod_modelSpace_symm_apply]
-  rwa [hw, TauCeti.extChartAt_prod_modelSpace_apply] at h
+  rwa [hw, TauCeti.extChartAt_prod_modelSpace_apply,
+    ModelWithCorners.range_prod_of_boundaryless] at h
 
 section TangentMap
 
@@ -334,6 +342,35 @@ theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} 
     ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
 
 end Determinant
+
+section CompSymm
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {N : Type*} [TopologicalSpace N] [ChartedSpace E N]
+  {N' : Type*} [TopologicalSpace N'] [ChartedSpace E' N']
+
+/-- Let `g : N → N'` be differentiable at `x`, and let `q`, `q'` be charts of the maximal `C¹`
+atlases of `N` and `N'` with `x` in the source of `q` and `g x` in the source of `q'`. Then `g`
+read from `q` to `q'` has, at `q x`, the derivative obtained by composing the differentials of
+`q.symm` at `q x`, of `g` at `x` and of `q'` at `g x`. -/
+theorem MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas {g : N → N'} {x : N}
+    (hg : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E') g x) {q : OpenPartialHomeomorph N E}
+    {q' : OpenPartialHomeomorph N' E'} (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 N)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(𝕜, E') 1 N') (hx : x ∈ q.source)
+    (hgx : g x ∈ q'.source) :
+    HasFDerivAt (q' ∘ g ∘ q.symm)
+      ((mfderiv 𝓘(𝕜, E') 𝓘(𝕜, E') q' (g x)).comp
+        ((mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E') g x).comp
+          (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm (q x))) : E →L[𝕜] E') (q x) := by
+  have h : HasMFDerivAt 𝓘(𝕜, E) 𝓘(𝕜, E') (q' ∘ g) (q.symm (q x))
+      ((mfderiv 𝓘(𝕜, E') 𝓘(𝕜, E') q' (g x)).comp
+        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E') g x) : E →L[𝕜] E') := by
+    rw [q.left_inv hx]
+    exact (mdifferentiableAt_of_mem_maximalAtlas hq' hgx).hasMFDerivAt.comp x hg.hasMFDerivAt
+  exact (h.comp (q x)
+    (mdifferentiableAt_symm_of_mem_maximalAtlas hq (q.map_source hx)).hasMFDerivAt).hasFDerivAt
+
+end CompSymm
 
 section ModelSelf
 

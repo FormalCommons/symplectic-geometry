@@ -28,6 +28,8 @@ In the other direction, an embedding `q : ι ↪ β` that takes at most one valu
   position of `none`.
 * `Function.Embedding.exists_apply_eq_some_of_ne_none`: an embedding into `Option α` that avoids
   `none` along an injective map gives an embedding into `α` along it.
+* `Function.Embedding.exists_eq_trans_some_of_ne_none`: an embedding into `Option α` that avoids
+  `none` factors through `some`.
 * `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
   gives an embedding into `Option {b // p b}`.
 -/
@@ -72,6 +74,13 @@ theorem exists_apply_eq_some_of_ne_none {κ : Type*} {s : κ → ι} (hs : Injec
   ⟨⟨fun j ↦ (q (s j)).get (Option.isSome_iff_ne_none.2 (h j)), fun a b hab ↦
     hs <| q.injective (by simpa only [Option.some_get] using congrArg some hab)⟩,
     fun j ↦ (Option.some_get _).symm⟩
+
+/-- An embedding `q : ι ↪ Option α` that never takes the value `none` is `q'.trans Embedding.some`
+for an embedding `q' : ι ↪ α`. -/
+theorem exists_eq_trans_some_of_ne_none (h : ∀ k, q k ≠ none) :
+    ∃ q' : ι ↪ α, q = q'.trans Function.Embedding.some := by
+  obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Function.injective_id h
+  exact ⟨q', Function.Embedding.ext fun j ↦ by simpa using hq' j⟩
 
 /-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
 to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding

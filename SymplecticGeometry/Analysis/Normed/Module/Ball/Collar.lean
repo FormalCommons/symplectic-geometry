@@ -18,10 +18,9 @@ with `-1 ≤ c` (`homeomorphUnitSphereProdIco`). It is Mathlib's polar coordinat
 `homeomorphUnitSphereProd` restricted to a range of radii, written out directly.
 
 For `c = -1` the shell is the closed unit ball minus its centre, so the inclusion of the unit
-sphere into the closed unit ball is collared in the sense of Tau Ceti (`TauCeti.IsCollared`). In
-any pseudometric space, the open ball is the complement of the sphere in the closed ball, as
-ranges of inclusions (`Metric.range_inclusion_ball_eq_compl`). Together these put the closed unit
-ball in the setting of Tau Ceti's relative fundamental class.
+sphere into the closed unit ball is collared in the sense of Tau Ceti (`TauCeti.IsCollared`).
+With `Metric.range_inclusion_ball_eq_compl`, from `SymplecticGeometry.Topology.MetricSpace.Ball`,
+this puts the closed unit ball in the setting of Tau Ceti's relative fundamental class.
 
 For `c = δ > 0` the shell is the annulus `1 ≤ ‖w‖ < 1 + δ` outside the unit sphere. This collars
 the boundary circle of a disc removed from a surface.
@@ -32,8 +31,6 @@ the boundary circle of a disc removed from a surface.
   `(‖w‖ - 1) / c ∈ [0, 1)` around the unit sphere.
 * `Metric.isCollared_inclusion_sphere_closedBall`: the unit sphere is collared in
   the closed unit ball.
-* `Metric.range_inclusion_ball_eq_compl`: the open ball is the complement of the sphere in the
-  closed ball.
 
 ## References
 
@@ -47,19 +44,6 @@ public section
 noncomputable section
 
 open Set Topology Metric
-
-namespace Metric
-
-/-- In a pseudometric space, the open ball is the complement of the sphere in the closed ball. -/
-theorem range_inclusion_ball_eq_compl {α : Type*} [PseudoMetricSpace α] (x : α) (r : ℝ) :
-    range (inclusion (ball_subset_closedBall : ball x r ⊆ closedBall x r)) =
-      (range (inclusion (sphere_subset_closedBall : sphere x r ⊆ closedBall x r)))ᶜ := by
-  ext w
-  have hw := mem_closedBall.1 w.property
-  simp only [range_inclusion, mem_ofPred_eq, mem_compl_iff, mem_ball, mem_sphere]
-  exact ⟨ne_of_lt, fun h ↦ lt_of_le_of_ne hw h⟩
-
-end Metric
 
 namespace SymplecticGeometry
 

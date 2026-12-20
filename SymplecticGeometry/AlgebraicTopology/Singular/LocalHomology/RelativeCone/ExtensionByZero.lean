@@ -45,6 +45,12 @@ extended by zero, written on `OnePoint X` with coefficients extended by zero fro
 * `SymplecticGeometry.relativeConeHomologyZeroIso`: the cohomology in degree `0` of
   `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` is isomorphic to the K-presheaf of
   `f_! i^* j_! j^* 𝔬`.
+* `SymplecticGeometry.onePointOrientationRelBoundarySheaf`: for `M` charted on the half-space
+  where a nonzero functional is nonnegative, the sheaf `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`,
+  with `𝔬_(M rel ∂)` the orientation sheaf of `M` relative to its boundary, and
+  `SymplecticGeometry.relativeConeOrientationSheafEmptyIso`: for `N = ∅`, it is
+  `relativeConeOrientationSheaf`, since `W` is then the interior of `M` and
+  `j_! j^* 𝔬 ≅ 𝔬_(M rel ∂)` (`SymplecticGeometry.orientationRelBoundarySheafIso`).
 
 ## References
 
@@ -162,6 +168,66 @@ lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
                 relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
         eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _) :=
   (rfl)
+
+/-! ### The case `N = ∅`
+
+For `N = ∅`, the open set `W = M° ∪ int N` is the interior of `M`, so for `M` charted on a
+half-space `{x | 0 ≤ f x}` the sheaf `j_! j^* 𝔬` is the orientation sheaf of `M` relative to its
+boundary (`orientationRelBoundarySheafIso`). -/
+
+section Empty
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
+
+variable (X) in
+/-- The sheaf `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`, for `X ⊆ M` and `M` charted on the
+half-space `{x | 0 ≤ f x}` with `f ≠ 0`: the orientation sheaf `𝔬_(M rel ∂)` of `M` relative to
+its boundary (`orientationRelBoundarySheaf`), pulled back along the inclusion `i : X → M` and
+extended by zero along the open embedding `ι = OnePoint.coeHom X : X → OnePoint X`. -/
+def onePointOrientationRelBoundarySheaf (hf : f ≠ 0) :
+    TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
+  (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
+    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+      (orientationRelBoundarySheaf k M hf))
+
+variable (X) in
+lemma onePointOrientationRelBoundarySheaf_def (hf : f ≠ 0) :
+    onePointOrientationRelBoundarySheaf X k hf =
+      (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+          (orientationRelBoundarySheaf k M hf)) :=
+  (rfl)
+
+variable (X) in
+/-- For `N = ∅` and `M` charted on a half-space `{x | 0 ≤ f x}`, `f ≠ 0`, whose model gives `M`
+the interior of `𝓡∂ (n + 1)`, the sheaf `relativeConeOrientationSheaf n X ∅ _ k = ι_! i^* j_! j^* 𝔬`
+is `ι_! i^* 𝔬_(M rel ∂)`: here `j` is the inclusion of the interior of `M`, and
+`j_! j^* 𝔬 ≅ 𝔬_(M rel ∂)` by `orientationRelBoundarySheafIso`. -/
+def relativeConeOrientationSheafEmptyIso (hf : f ≠ 0)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
+    relativeConeOrientationSheaf n X ∅ (f.halfSpaceModelWithCorners hf) k ≅
+      onePointOrientationRelBoundarySheaf X k hf :=
+  eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
+    (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
+      ((TopCat.Sheaf.pullback _ _).mapIso
+        (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+          (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
+    eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm
+
+variable (X) in
+lemma relativeConeOrientationSheafEmptyIso_def (hf : f ≠ 0)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
+    relativeConeOrientationSheafEmptyIso X k hf hI =
+      eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
+        (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
+          ((TopCat.Sheaf.pullback _ _).mapIso
+            (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+              (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
+        eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm :=
+  (rfl)
+
+end Empty
 
 end SymplecticGeometry
 

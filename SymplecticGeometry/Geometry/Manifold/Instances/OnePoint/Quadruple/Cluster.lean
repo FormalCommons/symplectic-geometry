@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
+import TauCeti.Logic.Function.Update
 
 /-!
 # Limits of cross ratios of quadruples with a cluster of points
@@ -31,6 +32,9 @@ cluster at a node (McDuff–Salamon, Appendix D):
   together (`OnePoint.tendsto_crossRatio_crossRatioOfPair_of_tendsto`). For the filter of
   neighbourhoods of the limit within the injective quadruples, this is
   `OnePoint.tendsto_crossRatio_crossRatioOfPair`.
+
+As a consequence, `OnePoint.crossRatioExtend` is continuous in one point of a quadruple whose
+three other points are distinct (`OnePoint.continuous_crossRatioExtend_update`).
 
 In none of them are the limits of the other points required to be distinct.
 
@@ -57,6 +61,8 @@ factor of these two points is in the denominator, the cross ratio tends to `∞`
   points.
 * `OnePoint.tendsto_crossRatio_crossRatioOfPair`: the limit of the cross ratio of injective
   quadruples at a quadruple with one coincidence.
+* `OnePoint.continuous_crossRatioExtend_update`: `crossRatioExtend` is continuous in one point
+  while the three others are distinct.
 
 ## References
 
@@ -341,6 +347,48 @@ theorem tendsto_crossRatio_crossRatioOfPair {p : Fin 4 → OnePoint 𝕜} {i j :
       (𝓝[{x | Injective x}] p) (𝓝 (crossRatioOfPair 𝕜 i j)) :=
   tendsto_crossRatio_crossRatioOfPair_of_tendsto hij self_mem_nhdsWithin
     (fun m ↦ (continuous_apply m).continuousAt.tendsto.mono_left nhdsWithin_le_nhds) hp hne
+
+variable [IsAlgClosed 𝕜] in
+/-- **`crossRatioExtend` is continuous in one point while the three others stay apart.** For a
+quadruple `x` that is injective away from the position `k`, the value of `crossRatioExtend` at
+the quadruple with `w` at the position `k` depends continuously on `w`. This holds also at the
+points `w` that meet one of the three others: there the value `crossRatioOfPair` is the limit of
+the cross ratios of the nearby injective quadruples. -/
+theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fin 4}
+    (hx : Set.InjOn x {k}ᶜ) : Continuous fun w ↦ crossRatioExtend (update x k w) := by
+  have hc : Continuous fun w ↦ update x k w := continuous_const.update k continuous_id
+  -- Away from the three other points, the quadruple is injective.
+  have hinj {w : OnePoint 𝕜} (hw : ∀ j, j ≠ k → x j ≠ w) : Injective (update x k w) :=
+    Set.injOn_univ.1 <| Set.injOn_update_of_injOn_diff
+      (by simpa [Set.compl_eq_univ_sdiff] using hx) fun j _ hj ↦ hw j hj
+  refine continuous_iff_continuousAt.2 fun w₀ ↦ ?_
+  have hev : ∀ᶠ w in 𝓝[≠] w₀, Injective (update x k w) := by
+    filter_upwards [nhdsNE_le_codiscrete w₀ (Set.finite_range x).compl_mem_codiscrete]
+      with w hw using hinj fun j _ h ↦ hw ⟨j, h⟩
+  have heq : (fun w ↦ crossRatio (update x k w 0) (update x k w 1) (update x k w 2)
+      (update x k w 3)) =ᶠ[𝓝[≠] w₀] fun w ↦ crossRatioExtend (update x k w) :=
+    hev.mono fun w hw ↦ (crossRatioExtend_of_pairwise_ne (hw.ne (by decide))
+      (hw.ne (by decide)) (hw.ne (by decide))).symm
+  have hp (m : Fin 4) : Tendsto (fun w ↦ update x k w m) (𝓝[≠] w₀) (𝓝 (update x k w₀ m)) :=
+    ((continuous_apply m).comp hc).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  rw [← continuousWithinAt_compl_self, ContinuousWithinAt]
+  refine Tendsto.congr' heq ?_
+  by_cases hw₀ : ∃ j, j ≠ k ∧ x j = w₀
+  · -- `w₀` meets the point at the position `j`: the limit is `crossRatioOfPair k j`.
+    obtain ⟨j, hjk, hj⟩ := hw₀
+    have hpkj : update x k w₀ k = update x k w₀ j := by rw [update_self, update_of_ne hjk, hj]
+    have hinjOn : Set.InjOn (update x k w₀) {k}ᶜ :=
+      hx.congr (Set.eqOn_update_of_notMem (Set.notMem_compl_iff.2 rfl) w₀)
+    rw [crossRatioExtend_eq_crossRatioOfPair hjk.symm hpkj hinjOn]
+    refine tendsto_crossRatio_crossRatioOfPair_of_tendsto hjk.symm hev hp hpkj fun m hmk hmj ↦ ?_
+    rw [update_of_ne hmk, update_self, ← hj]
+    exact fun h ↦ hmj (hx hmk hjk h)
+  · -- `w₀` meets none of them: the cross ratio is continuous there.
+    push Not at hw₀
+    have h := hinj hw₀
+    rw [crossRatioExtend_of_pairwise_ne (h.ne (by decide)) (h.ne (by decide)) (h.ne (by decide))]
+    exact (continuousAt_crossRatio_of_pairwise_ne (h.ne (by decide)) (h.ne (by decide))
+      (h.ne (by decide))).tendsto.comp (tendsto_pi_nhds.2 hp)
 
 end ProperField
 
