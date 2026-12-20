@@ -9,7 +9,7 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import Mathlib.Tactic.Abel
 
 /-!
-# Gluing continuous linear maps along an endomorphism, maps that vanish together, idempotents
+# Continuous linear maps: gluing, vanishing together, ranges and kernels, idempotents
 
 For continuous linear maps `A B : M →L[R] M₂` and an endomorphism `P : M →L[R] M`, the map
 `A ∘L P + B ∘L (id - P)` is `A` on the vectors that `P` fixes, and it differs from `B` by
@@ -23,11 +23,18 @@ The file also has a criterion for two continuous linear maps to vanish together:
 when `L (d v)` is, `A` is zero exactly when `L` is. A typical `d` is the derivative of a chart, `A`
 a form on a tangent space and `L` its reading in the chart.
 
+A subspace is often given by its underlying set, as the range or the zeros of a continuous linear
+map `f`, for instance in a tangent space that is the model space only by definition. The file
+turns such a description into an equality with `LinearMap.range f` or `LinearMap.ker f`.
+
 ## Main results
 
 * `ContinuousLinearMap.comp_add_comp_id_sub_sub`: the difference with `B` is `(A - B) ∘L P`.
 * `ContinuousLinearMap.eq_zero_iff_of_apply_eq_zero_iff_of_surjective`: `A = 0 ↔ L = 0` when `d`
   is surjective and `A v = 0 ↔ L (d v) = 0` for every `v`.
+* `ContinuousLinearMap.eq_range_of_coe_eq`, `ContinuousLinearMap.eq_ker_of_coe_eq`: a subspace whose
+  underlying set is the range, or the set of zeros, of `f` is `LinearMap.range f`, or
+  `LinearMap.ker f`.
 * `ContinuousLinearMap.IsIdempotentElem.apply_apply`: an idempotent continuous linear map `p`
   satisfies `p (p x) = p x` for every vector `x`.-/
 
@@ -59,6 +66,24 @@ theorem eq_zero_iff_of_apply_eq_zero_iff_of_surjective {A : V →L[S] F} {L : W 
   simp only [ContinuousLinearMap.ext_iff, zero_apply, hsurj.forall, h]
 
 end EqZero
+
+section RangeKer
+
+variable {R R₂ M M₂ : Type*} [Semiring R] [Semiring R₂] {σ : R →+* R₂} [AddCommMonoid M]
+  [Module R M] [TopologicalSpace M] [AddCommMonoid M₂] [Module R₂ M₂] [TopologicalSpace M₂]
+  {f : M →SL[σ] M₂}
+
+/-- A subspace whose underlying set is the range of `f` is the range of `f`. -/
+theorem eq_range_of_coe_eq [RingHomSurjective σ] {E : Submodule R₂ M₂}
+    (h : (E : Set M₂) = Set.range f) : E = LinearMap.range (f : M →ₛₗ[σ] M₂) :=
+  SetLike.coe_injective (by rw [h, LinearMap.coe_range, coe_coe])
+
+/-- A subspace whose underlying set is the set of zeros of `f` is the kernel of `f`. -/
+theorem eq_ker_of_coe_eq {E : Submodule R M} (h : (E : Set M) = {v | f v = 0}) :
+    E = LinearMap.ker (f : M →ₛₗ[σ] M₂) :=
+  SetLike.coe_injective (by rw [h]; ext; simp)
+
+end RangeKer
 
 namespace IsIdempotentElem
 
