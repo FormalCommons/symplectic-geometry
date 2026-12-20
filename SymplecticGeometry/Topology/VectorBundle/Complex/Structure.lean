@@ -13,6 +13,11 @@ import TauCeti.Topology.FiberBundle.Pullback
 /-!
 # Maps of real bundles that intertwine complex structures
 
+Given `J : ContinuousComplexStructure F V`, Tau Ceti's identification
+`J.Fiber b ≃ V b` is complex linear in the sense of `TauCeti.IsComplexLinear`, from
+multiplication by `i` to `J b`
+(`TauCeti.Bundle.ContinuousComplexStructure.isComplexLinear_fiberEquiv`).
+
 Let `K₁` and `K₂` be continuous complex structures on real vector bundles `U₁` over `B₁` and
 `U₂` over `B₂`. A real-linear equivalence `U₁ b₁ ≃ U₂ b₂` of two fibres that intertwines `K₁ b₁`
 with `K₂ b₂` is complex linear
@@ -76,6 +81,15 @@ variable {B : Type*} [TopologicalSpace B]
   [FiberBundle F₂ V₂] [VectorBundle ℝ F₂ V₂]
   (J₁ : ContinuousComplexStructure F₁ V₁) (J₂ : ContinuousComplexStructure F₂ V₂)
   (Φ : ∀ b, V₁ b ≃L[ℝ] V₂ b)
+
+/-! ### The identification of fibres -/
+
+/-- Tau Ceti's identification `J₁.Fiber b ≃ V₁ b` is complex linear: it carries multiplication
+by `i` on `J₁.Fiber b` to `J₁ b`. -/
+theorem isComplexLinear_fiberEquiv (b : B) :
+    IsComplexLinear (DistribSMul.toLinearMap ℝ (J₁.Fiber b) Complex.I) (J₁ b).toLinearMap
+      (J₁.fiberEquiv b : J₁.Fiber b →ₗ[ℝ] V₁ b) :=
+  isComplexLinear_of_apply (J₁.fiberEquiv_I_smul b)
 
 /-! ### Complex-linear maps over a map of bases -/
 

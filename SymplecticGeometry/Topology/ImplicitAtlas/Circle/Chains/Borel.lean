@@ -312,6 +312,9 @@ lemma orbitSpaceMap_mk (f : P ⟶ Q) (x : totalSpace P) :
 def baseSpaceMap (f : P ⟶ Q) : baseSpace P ⟶ baseSpace Q :=
   TopCat.ofHom (orbitSpaceMap f)
 
+lemma baseSpaceMap_def (f : P ⟶ Q) : baseSpaceMap f = TopCat.ofHom (orbitSpaceMap f) :=
+  (rfl)
+
 lemma coe_orbitSpaceMap (f : P ⟶ Q) : ⇑(orbitSpaceMap f) = baseSpaceMap f :=
   (rfl)
 

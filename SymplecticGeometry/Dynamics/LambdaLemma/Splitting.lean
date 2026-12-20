@@ -110,7 +110,7 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
   obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
   obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   have hP' : IsIdempotentElem (P : V →ₗ[ℝ] V) :=
-    ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP
+    ContinuousLinearMap.IsIdempotentElem.toLinearMap hP
   have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
   have hPᵤ (y : P.ker) : P y = 0 := y.property
   have hPP (v : V) : P (P v) = P v := congr($(hP.eq) v)
