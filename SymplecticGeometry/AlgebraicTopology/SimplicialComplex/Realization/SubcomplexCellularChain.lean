@@ -35,6 +35,8 @@ this square forces the identification to commute with the differentials.
   the polyhedron of `M` in degree `n` is the module of `n`-chains of `K` supported on `M`; on the
   cellular basis it is given by
   `TauCeti.coe_cellularChainRealizationSubcomplexLinearEquiv_cellularChainBasis`.
+* `TauCeti.cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv`: the
+  coefficient of a cell in the image of a cellular chain is its cellular coordinate times `sₙ`.
 * `TauCeti.coe_cellularChainRealizationSubcomplexLinearEquiv`: as a chain of `K`, the image of a
   cellular chain of the polyhedron of `M` is the image under Tau Ceti's
   `TauCeti.cellularChainRealizationLinearEquiv` of its pushforward to `|K|`.
@@ -104,6 +106,36 @@ theorem coe_cellularChainRealizationSubcomplexLinearEquiv_cellularChainBasis {n 
     LinearEquiv.symm_trans_apply, LinearEquiv.ofEq_symm, LinearEquiv.coe_ofEq_apply,
     supportedEquivFinsupp_symm_single, smul_single, smul_eq_mul, mul_one]
   rw [Equiv.subtypeEquiv_apply]
+
+/-- The coefficient of the cell of `|K|` given by an `n`-cell `j` of the polyhedron of `M`, in the
+image of a cellular chain `x` under `TauCeti.cellularChainRealizationSubcomplexLinearEquiv`, is
+the coordinate of `x` at `j` times `sₙ = TauCeti.realizationChainScale R n`. -/
+theorem cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv {n : ℕ}
+    (x : letI := realizationCWComplex K
+      (cellularChainGroup (realizationSubcomplex K M : Set (Realization K)) (ModuleCat.of R R) n :
+        ModuleCat R))
+    (j : letI := realizationCWComplex K; (realizationSubcomplex K M).I n) :
+    letI := realizationCWComplex K
+    (cellularChainRealizationSubcomplexLinearEquiv K R M n x : OrderedSimplicialChain K R n)
+        (realizationCellEquiv K n j.val) =
+      (cellularChainBasis (realizationSubcomplex K M : Set (Realization K)) R n).repr x j *
+        realizationChainScale R n := by
+  let := realizationCWComplex K
+  refine LinearMap.congr_fun ((cellularChainBasis _ R n).ext
+    (f₁ := FunLike.evalLinearMap R (OrderedSimplicialChain K R n)
+        (realizationCellEquiv K n j.val) ∘ₗ
+      (supportedOn K R M n).subtype ∘ₗ
+      (cellularChainRealizationSubcomplexLinearEquiv K R M n).toLinearMap)
+    (f₂ := LinearMap.smulRight (FunLike.evalLinearMap R (_ →₀ R) j ∘ₗ
+      (cellularChainBasis (realizationSubcomplex K M : Set (Realization K)) R n).repr.toLinearMap)
+      (realizationChainScale R n : R)) fun i ↦ ?_) x
+  simp only [LinearMap.comp_apply, LinearMap.smulRight_apply, LinearEquiv.coe_toLinearMap,
+    Submodule.subtype_apply, FunLike.evalLinearMap_apply,
+    coe_cellularChainRealizationSubcomplexLinearEquiv_cellularChainBasis, Module.Basis.repr_self,
+    smul_eq_mul]
+  classical
+  simp only [Finsupp.single_apply, (realizationCellEquiv K n).injective.eq_iff, Subtype.ext_iff]
+  split_ifs <;> simp
 
 /-- As a chain of `K`, the image of a cellular chain of the polyhedron of `M` is the image under
 `TauCeti.cellularChainRealizationLinearEquiv` of its pushforward along the inclusion of the
