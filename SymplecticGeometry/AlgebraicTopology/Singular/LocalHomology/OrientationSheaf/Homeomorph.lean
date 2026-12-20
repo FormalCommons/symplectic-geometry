@@ -8,7 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Functors
+public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
 # Transport of orientation sheaves along homeomorphisms
@@ -58,6 +60,14 @@ them. Read further in `Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})` through th
 interiors, the transport sends the germ at `x` of a section to that of its image at `f x` by the
 map of local homology of `f`
 (`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`).
+
+For a homeomorphism `f : M → M` fixing a point `x` of `M°`, the stalk isomorphism followed by the
+identification of the stalks at `f x = x` is an endomorphism of the stalk at `x`, which
+`orientationSheafInteriorStalkIso` carries to the map of `Hₙ(M°, M° ∖ {x})` induced by the
+restriction of `f`
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_interiorStalkIso_hom`); so one is
+multiplication by an integer exactly when the other is
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff`).
 
 For manifolds without boundary, charted on `E` with the model `𝓘(ℝ, E)`, both orientation sheaves
 are read through `orientationSheafIso` as sheaves of local homology `K ↦ Hₙ(M, M ∖ K; k)`,
@@ -338,6 +348,59 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
     eqToHom_refl, Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the endomorphism of
+the stalk at `x` of the orientation sheaf given by the stalk isomorphism of `f`, followed by the
+identification of the stalks at `f x = x`, is read through `orientationSheafInteriorStalkIso` at
+`x` as the endomorphism of `Hₙ(M°, M° ∖ {x})` that the restriction `M° → M°` of `f` induces,
+`n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_interiorStalkIso_hom
+    (f : C(M, M)) (hf : IsHomeomorph f) (x : I.interior M) (hfx : f x = x) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫
+        eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hfx) ≫
+        (orientationSheafInteriorStalkIso k M I x).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I rfl).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (Subtype.ext hfx))
+          (Module.finrank ℝ E) := by
+  set r := (hf.homeomorph f).restrictModelWithCornersInterior I I rfl
+  have hr : r x = x := Subtype.ext hfx
+  -- moving the target point `r x` of the map of local homology to `x`
+  have hT : ∀ (T : Set (I.interior M)) (hT : T = {x}) (hS : r.toContinuousMap ⁻¹' T ⊆ {x}),
+      TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap hS (Module.finrank ℝ E) ≫
+          eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (Module.finrank ℝ E))
+            hT) =
+        TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq hr) (Module.finrank ℝ E) := by
+    rintro _ rfl _
+    rw [eqToHom_refl, Category.comp_id]
+  have hnat := eqToHom_naturality
+    (fun y : I.interior M ↦ (orientationSheafInteriorStalkIso k M I y).hom) hr
+  have key := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    k I I f hf x
+  rw [← hT _ (congrArg ({·}) hr) (fun _ h ↦ r.injective h), ← reassoc_of% key]
+  -- `exact`: the stalk at `f x` is the stalk at the point `r x` of `M°` only by unfolding `r`
+  exact (congrArg ((orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫ ·)
+    hnat.symm).trans (Category.assoc _ _ _).symm
+
+/-- At a point `x` of the interior `M°` fixed by a homeomorphism `f : M → M`, the endomorphism of
+the stalk at `x` of the orientation sheaf given by the stalk isomorphism of `f`, followed by the
+identification of the stalks at `f x = x`, is multiplication by an integer `c` exactly when the
+restriction `M° → M°` of `f` acts on `Hₙ(M°, M° ∖ {x})` as multiplication by `c`, `n = dim E`. -/
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff (f : C(M, M))
+    (hf : IsHomeomorph f) (x : I.interior M) (hfx : f x = x) (c : ℤ) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫
+        eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hfx) = c • 𝟙 _ ↔
+      TauCeti.localHomologyMap (ModuleCat.of k k)
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I rfl).toContinuousMap
+          (Homeomorph.preimage_singleton_subset_of_apply_eq (Subtype.ext hfx))
+          (Module.finrank ℝ E) = c • 𝟙 _ :=
+  (orientationSheafInteriorStalkIso k M I x).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
+    (by rw [Category.assoc,
+      orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_interiorStalkIso_hom k I f hf x
+        hfx]) c
 
 /-- At a point `p` of the interior `M°` with `f p = q` in the interior `N°` and in an open set `V`
 of `N`, the germ at `q` of the image under `orientationSheafPushforwardIsoOfIsHomeomorph` of a
