@@ -52,6 +52,11 @@ the same cut pairs [Pardon2016, §7.1].
   a stratum `s` misses is carried to one that `s.face h` misses, with the same index and in the
   factor of the same index, and adding it to `s.face h` gives the face of `s` with the vertex
   added.
+* `Stratum.embLeft_notMem_vertices_prod`, `Stratum.val_indexAbove_prod_left`,
+  `Stratum.val_addVertexIndex_prod_left`, `Stratum.addVertex_prod_left`, and the same with
+  `right`: a vertex that one of the strata `s₁`, `s₂` misses is missed by `Stratum.prod h s₁ s₂`,
+  with the index above it and the factor around it shifted as the product shifts those of `s₁`
+  and `s₂`, and adding it to the product gives the product with the vertex added to that stratum.
 
 ## References
 
@@ -718,6 +723,138 @@ lemma addVertexIndex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
     have := h₂.lt_n
     simp
     omega
+
+end Stratum
+
+namespace Stratum
+
+/-! ### Adding a vertex to one stratum of a product -/
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t₁ t₂ : Triple P}
+  (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂)
+
+section left
+
+variable {s₁} {v : Fin (t₁.n + 1)} (hv : v ∉ s₁.vertices)
+include hv
+
+/-- A vertex of `t₁` that `s₁` does not keep is carried by `h.embLeft` to a vertex that
+`Stratum.prod h s₁ s₂` does not keep. -/
+lemma embLeft_notMem_vertices_prod : h.embLeft v ∉ (prod h s₁ s₂).vertices := by
+  rw [vertices_prod]
+  rintro (⟨x, hx, hxv⟩ | ⟨x, -, hxv⟩)
+  · exact hv (h.embLeft.injective hxv ▸ hx)
+  · obtain ⟨rfl, -⟩ := h.embLeft_eq_embRight_iff.1 hxv.symm
+    exact hv s₁.last_mem_vertices
+
+/-- The first kept vertex of `Stratum.prod h s₁ s₂` above `h.embLeft v` has the index of the
+first kept vertex of `s₁` above `v`. -/
+lemma val_indexAbove_prod_left :
+    ((prod h s₁ s₂).indexAbove (embLeft_notMem_vertices_prod h s₂ hv) : ℕ) =
+      s₁.indexAbove hv := by
+  have hI := (s₁.indexAbove hv).isLt
+  refine congrArg Fin.val (((prod h s₁ s₂).indexAbove_eq_iff _
+    ⟨s₁.indexAbove hv, by simp only [ℓ_prod]; omega⟩).2 fun k ↦ ?_)
+  rw [Fin.lt_def, Fin.lt_def]
+  by_cases hk : (k : ℕ) ≤ s₁.ℓ
+  · rw [val_j_prod_of_le h _ _ hk, h.val_embLeft, ← Fin.lt_def,
+      s₁.j_lt_iff_lt_indexAbove hv, Fin.lt_def]
+  · rw [val_j_prod_of_ge h _ _ (by omega), h.val_embLeft]
+    have := v.isLt
+    simp only
+    omega
+
+/-- The vertex `h.embLeft v` lies in the factor of `Stratum.prod h s₁ s₂` of the same index as
+the factor of `s₁` around `v`. -/
+lemma val_addVertexIndex_prod_left :
+    ((prod h s₁ s₂).addVertexIndex (embLeft_notMem_vertices_prod h s₂ hv) : ℕ) =
+      s₁.addVertexIndex hv := by
+  have hc := (s₁.addVertexIndex hv).isLt
+  refine congrArg Fin.val (((prod h s₁ s₂).addVertexIndex_eq_iff _
+    ⟨s₁.addVertexIndex hv, by simp only [m_prod]; omega⟩).2 ⟨?_, ?_⟩)
+  · rw [Fin.lt_def, val_indexAbove_prod_left h s₂ hv,
+      val_a_prod_of_le h _ _ (by simp only [Fin.val_castSucc]; omega)]
+    exact Fin.lt_def.1 (s₁.a_addVertexIndex_lt_indexAbove hv)
+  · rw [Fin.le_def, val_indexAbove_prod_left h s₂ hv,
+      val_a_prod_of_le h _ _ (by simp only [Fin.val_succ]; omega)]
+    exact Fin.le_def.1 (s₁.indexAbove_le_a_addVertexIndex hv)
+
+/-- Adding `h.embLeft v` to `Stratum.prod h s₁ s₂` gives the product of `s₁.addVertex hv` and
+`s₂`. -/
+theorem addVertex_prod_left :
+    (prod h s₁ s₂).addVertex (embLeft_notMem_vertices_prod h s₂ hv) =
+      prod h (s₁.addVertex hv) s₂ :=
+  ext_of_vertices_cuts (by simp [vertices_addVertex, Set.image_insert_eq, Set.insert_union])
+    (by simp [cuts_addVertex])
+
+end left
+
+section right
+
+variable {s₂} {v : Fin (t₂.n + 1)} (hv : v ∉ s₂.vertices)
+include hv
+
+/-- A vertex of `t₂` that `s₂` does not keep is carried by `h.embRight` to a vertex that
+`Stratum.prod h s₁ s₂` does not keep. -/
+lemma embRight_notMem_vertices_prod : h.embRight v ∉ (prod h s₁ s₂).vertices := by
+  rw [vertices_prod]
+  rintro (⟨x, -, hxv⟩ | ⟨x, hx, hxv⟩)
+  · obtain ⟨-, rfl⟩ := h.embLeft_eq_embRight_iff.1 hxv
+    exact hv s₂.zero_mem_vertices
+  · exact hv (h.embRight.injective hxv ▸ hx)
+
+/-- The first kept vertex of `Stratum.prod h s₁ s₂` above `h.embRight v` has the index of the
+first kept vertex of `s₂` above `v`, shifted by `s₁.ℓ`. -/
+lemma val_indexAbove_prod_right :
+    ((prod h s₁ s₂).indexAbove (embRight_notMem_vertices_prod h s₁ hv) : ℕ) =
+      s₁.ℓ + s₂.indexAbove hv := by
+  have hI := (s₂.indexAbove hv).isLt
+  have hI0 := Fin.pos_iff_ne_zero.2 (s₂.indexAbove_ne_zero hv)
+  have hv0 : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s₂.ne_zero_of_notMem_vertices hv)
+  refine congrArg Fin.val (((prod h s₁ s₂).indexAbove_eq_iff _
+    ⟨s₁.ℓ + s₂.indexAbove hv, by simp only [ℓ_prod]; omega⟩).2 fun k ↦ ?_)
+  rw [Fin.lt_def, Fin.lt_def]
+  by_cases hk : (k : ℕ) ≤ s₁.ℓ
+  · rw [val_j_prod_of_le h _ _ hk, h.val_embRight]
+    have := (s₁.j ⟨k, by omega⟩).isLt
+    simp only
+    omega
+  · rw [val_j_prod_of_ge h _ _ (by omega), h.val_embRight, Nat.add_lt_add_iff_left,
+      ← Fin.lt_def, s₂.j_lt_iff_lt_indexAbove hv, Fin.lt_def]
+    simp only
+    omega
+
+/-- The vertex `h.embRight v` lies in the factor of `Stratum.prod h s₁ s₂` whose index is that of
+the factor of `s₂` around `v`, shifted by `s₁.m`. -/
+lemma val_addVertexIndex_prod_right :
+    ((prod h s₁ s₂).addVertexIndex (embRight_notMem_vertices_prod h s₁ hv) : ℕ) =
+      s₁.m + s₂.addVertexIndex hv := by
+  have hlt := Fin.lt_def.1 (s₂.a_addVertexIndex_lt_indexAbove hv)
+  have hle := Fin.le_def.1 (s₂.indexAbove_le_a_addVertexIndex hv)
+  set c := s₂.addVertexIndex hv
+  have hc := c.isLt
+  set c' : Fin (prod h s₁ s₂).m := ⟨s₁.m + c, by simp only [m_prod]; omega⟩
+  have e₀ : (⟨c'.castSucc - s₁.m, by simp only [c', Fin.val_castSucc]; omega⟩ :
+      Fin (s₂.m + 1)) = c.castSucc := Fin.ext (by simp [c'])
+  have e₁ : (⟨c'.succ - s₁.m, by simp only [c', Fin.val_succ]; omega⟩ :
+      Fin (s₂.m + 1)) = c.succ := Fin.ext (by simp only [c', Fin.val_succ]; omega)
+  refine congrArg Fin.val (((prod h s₁ s₂).addVertexIndex_eq_iff _ c').2 ⟨?_, ?_⟩)
+  · rw [Fin.lt_def, val_indexAbove_prod_right h s₁ hv,
+      val_a_prod_of_ge h _ _ (by simp only [c', Fin.val_castSucc]; omega), e₀]
+    omega
+  · rw [Fin.le_def, val_indexAbove_prod_right h s₁ hv,
+      val_a_prod_of_ge h _ _ (by simp only [c', Fin.val_succ]; omega), e₁]
+    omega
+
+/-- Adding `h.embRight v` to `Stratum.prod h s₁ s₂` gives the product of `s₁` and
+`s₂.addVertex hv`. -/
+theorem addVertex_prod_right :
+    (prod h s₁ s₂).addVertex (embRight_notMem_vertices_prod h s₁ hv) =
+      prod h s₁ (s₂.addVertex hv) :=
+  ext_of_vertices_cuts (by simp [vertices_addVertex, Set.image_insert_eq, Set.union_insert])
+    (by simp [cuts_addVertex])
+
+end right
 
 end Stratum
 
