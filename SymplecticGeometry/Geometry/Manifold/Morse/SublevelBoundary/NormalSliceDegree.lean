@@ -144,14 +144,17 @@ private theorem preimageStableDiscNeighborhoodOpensPairMap_fst_apply
   rw [preimageStableDiscNeighborhoodOpensPairMap]
   exact congrArg Subtype.val (ofSubsetMap_fst_apply (TopCat.ofHom _) _ x)
 
-variable [T2Space M]
+/-- Followed by the excision map into `(∂Dᵐ⁺¹, ∂Dᵐ⁺¹ ∖ g⁻¹(S_q))`, the map of pairs
+`(ULift W, ULift W ∖ K) ⟶ (g⁻¹(V_q), g⁻¹(V_q) ∖ g⁻¹(S_q))` is the inclusion of `ULift W`. -/
+private theorem preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_apply
+    (x : ULift.{u} (D.preimageStableDiscNeighborhoodOpens q g)) :
+    Hom.fst (D.preimageStableDiscNeighborhoodOpensPairMap q g ≫
+        excisionMap (g ⁻¹' ((↑) ⁻¹' D.stableDiscNeighborhood q))
+          (g ⁻¹' ((↑) ⁻¹' D.stableDisc q))ᶜ) x = ULift.up x.down.val := by
+  rw [Hom.fst_comp, ConcreteCategory.comp_apply, excisionMap_fst_apply,
+    preimageStableDiscNeighborhoodOpensPairMap_fst_apply]
 
-/-- The zeros of `ν_q ∘ g` on `g⁻¹(V_q)` form a compact set. -/
-theorem isCompact_preimageNormalMap_preimage_zero :
-    IsCompact (D.preimageNormalMap q g ⁻¹' {0}) := by
-  rw [Subtype.isCompact_iff, image_preimageNormalMap_preimage_zero]
-  exact (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
-    (g.hom.continuous.comp continuous_uliftUp)).isCompact
+variable [T2Space M]
 
 variable {A : Type v} [Category.{w} A] [HasCoproducts.{u} A] [Abelian A] (R : A)
 
@@ -182,8 +185,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
           (S := ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0})) (T := {0})
           (fun x hx ↦ by simpa using hx) m := by
   refine (Iso.eq_inv_comp _).2 ?_
-  -- The two pairs of the excisions agree only up to unfolding `TopCat.diskBoundary`, so the
-  -- composites are compared as terms rather than by rewriting.
+  -- The excised set of the open embedding is `(g.hom ∘ ULift.up) ⁻¹' …`, which is well typed
+  -- only once `TopCat.diskBoundary` is unfolded to `ULift S`, so the goal is not type correct at
+  -- the transparency that `rw` uses and the composites are compared as terms.
   refine Eq.trans (eq_whisker ((localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom _ _ _ _ _ _).trans
     ((localHomologyMap_def _ _ _ _).trans (congrArg (TopPair.singularHomologyMap · R m)
       (hom_ext_of_fst (g := D.preimageStableDiscNeighborhoodOpensPairMap q g ≫
@@ -191,11 +195,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
             (g ⁻¹' ((↑) ⁻¹' D.stableDiscNeighborhood q)) (g ⁻¹' ((↑) ⁻¹' D.stableDisc q))ᶜ) _
         (by
           ext x
-          refine (ofSubsetMap_fst_apply _ _ x).trans ?_
-          refine Eq.trans ?_ (ConcreteCategory.congr_hom (Hom.fst_comp _ _) x).symm
-          refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ x).symm
-          refine Eq.trans ?_ (excisionMap_fst_apply _ _ _).symm
-          exact (D.preimageStableDiscNeighborhoodOpensPairMap_fst_apply q g x).symm))))) _) ?_
+          exact (ofSubsetMap_fst_apply _ _ x).trans <|
+            (D.preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_apply q g x).symm
+        ))))) _) ?_
   refine (eq_whisker (TopPair.singularHomologyMap_comp _ _ _ _) _).trans <|
     (Category.assoc _ _ _).trans <| (whisker_eq _ ((eq_whisker
       (D.preimageStableDiscExcisionIso_hom q R g m).symm _).trans
@@ -205,11 +207,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
   refine congrArg (TopPair.singularHomologyMap · R m) (hom_ext_of_fst _ ?_)
   ext x
   refine PiLp.ext fun j ↦ ?_
-  -- The spaces of these pairs agree with those of the lemmas only up to unfolding
-  -- `TopCat.diskBoundary` and `TopCat.of`, so they are rewritten up to that unfolding.
-  erw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    negativeCoordPairMap_fst_apply_ofLp, ofSubsetMap_fst_apply, ofSubsetMap_fst_apply,
-    preimageStableDiscPairMap_def, interPairMap_fst_apply]
+  rw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    negativeCoordPairMap_fst_apply_ofLp, preimageStableDiscPairMap_fst_apply,
+    preimageStableDiscNeighborhoodOpensPairMap_fst_apply]
   simp
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
@@ -243,46 +243,16 @@ theorem normalSliceMap_diskBoundary_eq_localDegree_smul :
           m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
             localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
               ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
-  set W := D.preimageStableDiscNeighborhoodOpens q g
-  set R := ModuleCat.of ℤ (ULift.{u} ℤ)
-  -- The local-degree formula, with the zero set of `ν_q ∘ g` in `∂Dᵐ⁺¹` written as any set `T`
-  -- equal to it: the excision in it depends on proofs about that set.
-  have h : ∀ (T : Set (TopCat.diskBoundary.{u} (m + 1)))
-      (_ : ULift.down ⁻¹' (Subtype.val '' (D.preimageNormalMap q g ⁻¹' {0})) = T)
-      (h₁ : ULift.map Subtype.val ⁻¹' T = ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0}))
-      (h₂ : IsClosed T) (h₃ : T ⊆ range (ULift.map ((↑) : W → _))),
-      localHomologyMap R
-          (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (D.preimageNormalMap q g x.down),
-              by fun_prop⟩ : C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
-          (S := ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0})) (T := {0})
-          (fun x hx ↦ by simpa using hx) m
-        ((localHomologyIsoOfIsOpenEmbeddingOfPreimage R W.isOpenEmbedding'.uliftMap h₁ h₂ h₃
-            m).inv
-          ((TopPair.ofSubset Tᶜ).singularHomologyπ R m
-            (((diskBoundaryPair.{u} (m + 1)).singularHomologyδ R (m + 1) m)
-              (diskFundamentalClass.{u} (m + 1))))) =
-        ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree
-            (HomologicalOrientation.euclideanSpace m) finrank_euclideanSpace_fin
-            (D.preimageNormalMap q g) 0 •
-          TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom
-            m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
-              localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
-                ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
-    rintro T rfl _ _ _
-    exact localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul _ _
-      (D.isCompact_preimageNormalMap_preimage_zero q g)
   rw [normalSliceMap_singularHomologyπ_diskBoundary]
-  refine Eq.trans ?_ (h _
-    (congrArg (ULift.down ⁻¹' ·) (D.image_preimageNormalMap_preimage_zero q g))
-    (D.preimage_uliftMap_preimage_stableDisc q g)
+  refine Eq.trans ?_ (localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
+    _ _ (D.preimage_uliftMap_preimage_stableDisc q g)
     ((((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
       (g.hom.continuous.comp continuous_uliftUp)).preimage continuous_uliftDown)
     (fun x hx ↦ ⟨ULift.up ⟨x.down, (D.mem_preimageStableDiscNeighborhoodOpens_iff q g).2
       (D.stableDisc_subset_stableDiscNeighborhood q hx)⟩, rfl⟩))
   exact ConcreteCategory.congr_hom
-    (D.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq q g R) _
+    (D.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq q g
+      (ModuleCat.of ℤ (ULift.{u} ℤ))) _
 
 variable [CompactSpace M] (hX : IsAdaptedPseudoGradient f X) {p : criticalPoints 𝓘(ℝ, E) f}
   (hk : m + 1 ≤ Module.finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {δ : ℝ}

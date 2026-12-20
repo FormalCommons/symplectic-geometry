@@ -48,6 +48,8 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.cofacets K k τ`: the `k`-simplices of `K` containing `τ`.
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary K k`: the boundary subcomplex.
 * `PreAbstractSimplicialComplex.FacetAdj K k`: two `k`-simplices sharing a `(k - 1)`-simplex.
+* `PreAbstractSimplicialComplex.simplexTopCell`: the top cell of a simplex, as a cell of the
+  complex that carries its ordered chains.
 * `PreAbstractSimplicialComplex.IsCoherentOrientation K n c`: the `(n + 1)`-chain `c` has
   coefficients `±1` and boundary supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.IsPseudomanifold K k`: the conditions above.
@@ -99,6 +101,12 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.IsPseudomanifold.free_relativeTopCycles`,
   `PreAbstractSimplicialComplex.IsPseudomanifold.finrank_relativeTopCycles`: the integral relative
   top cycles of a pseudomanifold form a free `ℤ`-module of rank one.
+* `PreAbstractSimplicialComplex.IsPseudomanifold.span_singleton_eq_relativeTopCycles_iff`: an
+  integral relative top cycle of a pseudomanifold spans the relative top cycles exactly when its
+  coefficient on some top simplex is `±1`.
+* `PreAbstractSimplicialComplex.span_single_simplexTopCell_eq_relativeTopCycles`: on a simplex,
+  the simplex itself spans the integral relative top cycles
+  (`isCoherentOrientation_single_simplexTopCell` in positive dimension).
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
   `[a, b]` with `a < b` is `[b] - [a]`.
 
@@ -379,6 +387,42 @@ theorem pseudomanifoldBoundary_simplex (hV : V.card = k + 1) :
     refine ⟨hne, τ, mem_simplex.mpr ⟨hne.mono hστ, hτV⟩, hτ, ?_, hστ⟩
     rw [cofacets_simplex hV hτV, Set.ncard_singleton]
 
+omit [LinearOrder ι] in
+/-- The `k`-cell of a simplex `V` on `k + 1` vertices given by `V` itself, as a cell of the
+complex `addSingletons ι (simplex V)` that carries the ordered chains. -/
+def simplexTopCell (hV : V.card = k + 1) :
+    AbstractSimplicialComplex.RealizationCell (addSingletons ι (simplex V)) k :=
+  addSingletonsCell (self_mem_simplex.mpr (Finset.card_pos.mp (by omega))) hV
+
+omit [LinearOrder ι] in
+@[simp]
+theorem simplexTopCell_val_val (hV : V.card = k + 1) : (simplexTopCell hV).val.val = V :=
+  addSingletonsCell_val_val _ hV
+
+omit [LinearOrder ι] in
+/-- The only `k`-cell of a simplex `V` on `k + 1` vertices whose vertices lie in `V` is
+`simplexTopCell`. -/
+theorem eq_simplexTopCell (hV : V.card = k + 1)
+    {σ : AbstractSimplicialComplex.RealizationCell (addSingletons ι (simplex V)) k}
+    (hσ : σ.val.val ∈ simplex V) : σ = simplexTopCell hV :=
+  AbstractSimplicialComplex.RealizationCell.ext <| by
+    rw [simplexTopCell_val_val]
+    exact Finset.eq_of_subset_of_card_le (mem_simplex.mp hσ).2 (by rw [σ.property, hV])
+
+/-- On a simplex `V` on `n + 2` vertices, the cell of `V` with coefficient `1` is a coherent
+orientation. -/
+theorem isCoherentOrientation_single_simplexTopCell {n : ℕ} (hV : V.card = n + 1 + 1) :
+    (simplex V).IsCoherentOrientation n (single (simplexTopCell hV) 1) := by
+  refine ⟨fun σ => ?_, fun τ hτ => ?_⟩
+  · simp [eq_simplexTopCell hV (val_val_mem_of_realizationCell_addSingletons σ)]
+  · rw [OrderedSimplicialChain.boundary_single_one, OrderedSimplicialChain.support_boundaryCell,
+      Finset.mem_image] at hτ
+    obtain ⟨j, -, rfl⟩ := hτ
+    rw [pseudomanifoldBoundary_simplex hV, mem_simplexBoundary]
+    exact ⟨Finset.card_pos.mp (by rw [((simplexTopCell hV).face j).property]; omega),
+      Finset.ssubset_of_ssubset_of_subset ((simplexTopCell hV).face_val_ssubset j)
+        (simplexTopCell_val_val hV).subset⟩
+
 /-- A simplex on `k + 1` vertices is a pseudomanifold of dimension `k`. Its boundary is
 `simplexBoundary V` (`pseudomanifoldBoundary_simplex`). -/
 theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudomanifold k where
@@ -391,22 +435,7 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
       Finset.eq_of_subset_of_card_le (mem_simplex.mp hσ').2 (by omega)]
   exists_isCoherentOrientation n hn := by
     subst hn
-    have hVmem : V ∈ addSingletons ι (simplex V) :=
-      (mem_addSingletons _).mpr (Or.inl (self_mem_simplex.mpr (Finset.card_pos.mp (by omega))))
-    let e : AbstractSimplicialComplex.RealizationCell (addSingletons ι (simplex V)) (n + 1) :=
-      ⟨⟨V, hVmem⟩, hV⟩
-    refine ⟨single e 1, fun σ => ?_, fun τ hτ => ?_⟩
-    · have hσ : σ = e := by
-        refine AbstractSimplicialComplex.RealizationCell.ext ?_
-        have h := val_val_mem_of_realizationCell_addSingletons σ
-        exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
-          rw [σ.property]; exact hV.le)
-      simp [hσ]
-    · rw [OrderedSimplicialChain.boundary_single_one, OrderedSimplicialChain.support_boundaryCell,
-        Finset.mem_image] at hτ
-      obtain ⟨j, -, rfl⟩ := hτ
-      rw [pseudomanifoldBoundary_simplex hV, mem_simplexBoundary]
-      exact ⟨Finset.card_pos.mp (by rw [(e.face j).property]; omega), e.face_val_ssubset j⟩
+    exact ⟨_, isCoherentOrientation_single_simplexTopCell hV⟩
 
 variable {K} in
 /-- A pseudomanifold of dimension `0` is a single vertex: no two `0`-simplices share a
@@ -661,18 +690,21 @@ theorem eq_or_eq_neg_of_mem_relativeTopCycles {n : ℕ}
   | @tail b c _ hbc ih =>
     intro ρ hρ
     obtain ⟨τ, hτ, hτc, hb, hc⟩ := hbc
-    let β : RealizationCell (addSingletons ι K) (n + 1) := ⟨⟨b, Or.inl hb.1⟩, hb.2.1⟩
-    let t : RealizationCell (addSingletons ι K) n := ⟨⟨τ, Or.inl hτ⟩, hτc⟩
+    let β : RealizationCell (addSingletons ι K) (n + 1) := addSingletonsCell hb.1 hb.2.1
+    let t : RealizationCell (addSingletons ι K) n := addSingletonsCell hτ hτc
     have hβρ : z β = z ρ ∨ z β = -z ρ := by
       refine (hcof τ hτ hτc).elim (fun h1 => .inl (congrArg z ?_)) fun h2 =>
-        eq_or_eq_neg_of_mem_relativeTopCycles_of_subset hz (τ := t) hb.2.2 (hρ ▸ hc.2.2) h2
+        eq_or_eq_neg_of_mem_relativeTopCycles_of_subset hz (τ := t)
+          (by simpa [t, β] using hb.2.2) (by simpa [t, hρ] using hc.2.2)
+          (by simpa [t] using h2)
       -- `τ` lies in a single `(n + 1)`-simplex, so `b` and `c` are both that simplex.
       obtain ⟨a, ha⟩ := Set.ncard_eq_one.mp h1
       have hb' : b ∈ K.cofacets (n + 1) τ := hb
       have hc' : c ∈ K.cofacets (n + 1) τ := hc
       rw [ha] at hb' hc'
       exact RealizationCell.ext (by simp_all [β])
-    rcases ih β rfl with h | h <;> rcases hβρ with h' | h' <;> rw [h, h'] <;> simp
+    rcases ih β (addSingletonsCell_val_val _ _) with h | h <;> rcases hβρ with h' | h' <;>
+      rw [h, h'] <;> simp
 
 /-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
 `(n + 1)`-simplices are joined by a chain of adjacent ones, then a relative top cycle that
@@ -747,7 +779,7 @@ theorem IsCoherentOrientation.span_singleton_eq_relativeTopCycles {n : ℕ}
     (Set.singleton_subset_iff.mpr hc.mem_relativeTopCycles)) fun z hz => ?_
   obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
   exact Submodule.mem_span_singleton.mpr ⟨_, (hc.eq_smul_of_mem_relativeTopCycles
-    hK.ncard_cofacets hK.facets_connected hz ⟨⟨σ, Or.inl hσ⟩, hσc⟩).symm⟩
+    hK.ncard_cofacets hK.facets_connected hz (addSingletonsCell hσ hσc)).symm⟩
 
 /-- When `K` is the single vertex `v`, the `0`-cell of `v` spans the relative top cycles in
 dimension `0`. -/
@@ -765,22 +797,33 @@ theorem span_singleton_vertex_eq_relativeTopCycles_zero {v : ι} (hK : K = simpl
       exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
   rw [relativeTopCycles_zero, Finsupp.supported_eq_span_single, hcells, Set.image_singleton]
 
+/-- On a pseudomanifold of dimension `k`, some relative top cycle spans the integral relative top
+cycles and has unit coefficients on all `k`-simplices of `K`. -/
+theorem IsPseudomanifold.exists_isUnit_span_singleton_eq_relativeTopCycles {k : ℕ}
+    (hK : K.IsPseudomanifold k) :
+    ∃ e : OrderedSimplicialChain (addSingletons ι K) ℤ k,
+      (∀ σ : RealizationCell (addSingletons ι K) k, σ.val.val ∈ K → IsUnit (e σ)) ∧
+        Submodule.span ℤ {e} = K.relativeTopCycles ℤ k := by
+  cases k with
+  | zero =>
+    obtain ⟨v, rfl⟩ := isPseudomanifold_zero_iff.mp hK
+    refine ⟨_, fun σ hσ => ?_, span_singleton_vertex_eq_relativeTopCycles_zero rfl⟩
+    have hv : simplexTopCell (Finset.card_singleton v) = RealizationCell.vertex _ v :=
+      RealizationCell.ext (by simp)
+    simp [eq_simplexTopCell (Finset.card_singleton v) hσ, hv]
+  | succ n =>
+    obtain ⟨c, hc⟩ := hK.exists_isCoherentOrientation n rfl
+    exact ⟨c, fun σ _ => hc.1 σ, hc.span_singleton_eq_relativeTopCycles hK⟩
+
 /-- The integral relative top cycles of a pseudomanifold are spanned by one nonzero chain: a
 coherent orientation in positive dimension, and the vertex in dimension `0`. -/
 theorem IsPseudomanifold.exists_span_singleton_eq_relativeTopCycles {k : ℕ}
     (hK : K.IsPseudomanifold k) :
     ∃ e ≠ 0, Submodule.span ℤ {e} = K.relativeTopCycles ℤ k := by
-  cases k with
-  | zero =>
-    obtain ⟨v, hv⟩ := isPseudomanifold_zero_iff.mp hK
-    exact ⟨_, Finsupp.single_ne_zero.mpr one_ne_zero,
-      span_singleton_vertex_eq_relativeTopCycles_zero hv⟩
-  | succ n =>
-    obtain ⟨c, hc⟩ := hK.exists_isCoherentOrientation n rfl
-    obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
-    refine ⟨c, fun h => ?_, hc.span_singleton_eq_relativeTopCycles hK⟩
-    have := hc.1 ⟨⟨σ, Or.inl hσ⟩, hσc⟩
-    simp [h] at this
+  obtain ⟨e, he, hspan⟩ := hK.exists_isUnit_span_singleton_eq_relativeTopCycles
+  obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
+  refine ⟨e, fun h => ?_, hspan⟩
+  simpa [h] using he (addSingletonsCell hσ hσc) (by rwa [addSingletonsCell_val_val])
 
 /-- The integral relative top cycles of a pseudomanifold form a free `ℤ`-module. -/
 theorem IsPseudomanifold.free_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
@@ -793,6 +836,44 @@ theorem IsPseudomanifold.finrank_relativeTopCycles {k : ℕ} (hK : K.IsPseudoman
     Module.finrank ℤ (K.relativeTopCycles ℤ k) = 1 := by
   obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
   rw [← he, ← (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0).finrank_eq, Module.finrank_self]
+
+/-- On a pseudomanifold `K` of dimension `k`, an integral relative top cycle `z` spans the
+relative top cycles exactly when its coefficient on some `k`-simplex of `K` is a unit, that is
+`±1`. -/
+theorem IsPseudomanifold.span_singleton_eq_relativeTopCycles_iff {k : ℕ}
+    (hK : K.IsPseudomanifold k) {z : OrderedSimplicialChain (addSingletons ι K) ℤ k}
+    (hz : z ∈ K.relativeTopCycles ℤ k) :
+    Submodule.span ℤ {z} = K.relativeTopCycles ℤ k ↔
+      ∃ σ : RealizationCell (addSingletons ι K) k, σ.val.val ∈ K ∧ IsUnit (z σ) := by
+  obtain ⟨e, he, hspan⟩ := hK.exists_isUnit_span_singleton_eq_relativeTopCycles
+  obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hspan ▸ hz)
+  rw [← hspan, eq_comm, Submodule.span_singleton_eq_span_singleton]
+  constructor
+  · rintro ⟨u, hu⟩
+    obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
+    have hσ' : (addSingletonsCell hσ hσc).val.val ∈ K := by rwa [addSingletonsCell_val_val]
+    refine ⟨addSingletonsCell hσ hσc, hσ', ?_⟩
+    rw [← hu]
+    exact u.isUnit.mul (he _ hσ')
+  · rintro ⟨σ, -, hb⟩
+    rw [smul_apply, smul_eq_mul] at hb
+    exact ⟨(isUnit_of_mul_isUnit_left hb).unit, rfl⟩
+
+/-- On a simplex `V` on `k + 1` vertices, the cell of `V` spans the integral relative top cycles
+of dimension `k`. -/
+theorem span_single_simplexTopCell_eq_relativeTopCycles {V : Finset ι} {k : ℕ}
+    (hV : V.card = k + 1) :
+    Submodule.span ℤ {single (simplexTopCell hV) 1} = (simplex V).relativeTopCycles ℤ k := by
+  have hVmem : (simplexTopCell hV).val.val ∈ simplex V := by
+    rw [simplexTopCell_val_val]
+    exact self_mem_simplex.mpr (Finset.card_pos.mp (by omega))
+  refine (isPseudomanifold_simplex hV).span_singleton_eq_relativeTopCycles_iff ?_ |>.mpr
+    ⟨_, hVmem, by simp⟩
+  cases k with
+  | zero =>
+    refine mem_relativeTopCycles_zero_iff.mpr fun τ hτ => ?_
+    rwa [Finset.mem_singleton.mp (Finsupp.support_single_subset hτ)]
+  | succ n => exact (isCoherentOrientation_single_simplexTopCell hV).mem_relativeTopCycles
 
 end RelativeTopCycles
 
@@ -809,7 +890,7 @@ private abbrev circle : PreAbstractSimplicialComplex (Fin 3) :=
 /-- An edge of `circle`, as a `1`-cell of the complex that carries its ordered chains. -/
 private abbrev circleEdge (s : Finset (Fin 3)) (hs : s ∈ circle) (h : s.card = 2) :
     RealizationCell (addSingletons (Fin 3) circle) 1 :=
-  ⟨⟨s, Or.inl hs⟩, h⟩
+  addSingletonsCell hs h
 
 private theorem circle_cofacets (τ : Finset (Fin 3)) :
     circle.cofacets 1 τ =
@@ -850,21 +931,24 @@ private theorem isPseudomanifold_circle : circle.IsPseudomanifold 1 where
     · have key : ∀ s : Finset (Fin 3), s.card = 2 → s = {0, 1} ∨ s = {1, 2} ∨ s = {0, 2} := by
         decide
       rcases key σ.val.val σ.property with h | h | h
-      · obtain rfl : σ = e01 := RealizationCell.ext h
+      · obtain rfl : σ = e01 :=
+          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
-      · obtain rfl : σ = e12 := RealizationCell.ext h
+      · obtain rfl : σ = e12 :=
+          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
-      · obtain rfl : σ = e02 := RealizationCell.ext h
+      · obtain rfl : σ = e02 :=
+          RealizationCell.ext (h.trans (addSingletonsCell_val_val _ _).symm)
         simp +decide [e01, e12, e02, Subtype.ext_iff]
     · have hzero : OrderedSimplicialChain.boundary ℤ 0
           (single e01 1 + single e12 1 - single e02 1) = 0 := by
         rw [map_sub, map_add,
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 1) rfl
-            (by decide),
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 1) (b := 2) rfl
-            (by decide),
-          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 2) rfl
-            (by decide)]
+          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 1)
+            (addSingletonsCell_val_val _ _) (by decide),
+          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 1) (b := 2)
+            (addSingletonsCell_val_val _ _) (by decide),
+          OrderedSimplicialChain.boundary_single_of_val_eq_pair ℤ (a := 0) (b := 2)
+            (addSingletonsCell_val_val _ _) (by decide)]
         abel
       simp [hzero] at hτ
 

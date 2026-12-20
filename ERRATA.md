@@ -3187,10 +3187,25 @@ Palais1960.
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
   exist around every curve, that every chart is an open embedding of its
   quotient, that the space of curves is compact and Hausdorff, and that
-  forgetting extra marks and stabilizing is continuous. The smooth
+  forgetting extra marks and stabilizing is continuous, and that the
+  charts around every curve can be taken universal for moving the
+  auxiliary marks of their fibres: moving them a little gives a curve
+  isomorphic to a nearby fibre, by an isomorphism that depends smoothly
+  on the marks (`SymplecticGeometry.CurveChart.Unfolding`) and that is
+  unique near the identity on every chart. This is only the part of the
+  universality of the Deligne–Mumford family that moves marks on a fixed
+  curve, not deformations of the complex structure. The source has it
+  from the universal curve and the étaleness of its orbifold charts, and
+  uses it to let the isomorphisms $\phi_\alpha$ follow the extra marks in
+  the definition of the regular locus. Since a chart in this sense need
+  not have such unfoldings, the atlas is indexed only by the thickening
+  data whose chart has an unfolding at every point of its base
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`), not by all of them as
+  in the source; the covering argument uses only such data. The smooth
   structure of the orbifold enters only through the smoothness of each
-  chart's family. A curve counts as stable when each of its components
-  satisfies $2g_i-2+n_i>0$ (`SymplecticGeometry.IsStableDomainCurve`),
+  chart's family and of these unfoldings. A curve counts as stable when
+  each of its components satisfies $2g_i-2+n_i>0$
+  (`SymplecticGeometry.IsStableDomainCurve`),
   the combinatorial stability of Deligne and Mumford, and not by the
   finiteness of its automorphism group: the classical equivalence of the
   two needs analytic input in every genus, uniformization in genus 0
@@ -3202,8 +3217,9 @@ Palais1960.
   `DeligneMumfordHypothesis`.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
-  takes the Deligne–Mumford space of stable curves from the literature.
-- **Issue:** #17340, #18420.
+  takes the Deligne–Mumford space of stable curves from the literature;
+  the unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
+- **Issue:** #17340, #18420, #20034.
 
 ### The gluing proposition for stable maps is a hypothesis
 
@@ -4430,6 +4446,33 @@ Palais1960.
 - **Compared with:** the account of the source in #17543 and #17559; the
   source itself was not read.
 - **Issue:** #17559.
+
+### Pardon's Lemma 7.4.7 only in the top degree, for complexes bounded above
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §7.4, Lemma 7.4.7 (homology of the colimit of a
+  cofibrant module complex over a finite downward closed set of strata),
+  which the lifting lemmas of `design/flow-category-diagrams.md` for
+  `Cofibrant.lean` take from §7.4.
+- **Difference:** Pardon's lemma is over $\mathbb Z$ and takes a cofibrant
+  module complex whose homology vanishes below degree $0$. For every finite
+  downward closed set of strata at a triple, it shows that the direct sum
+  of the $H_i$ of the strata maps onto $H_i$ of their colimit for each
+  $i\le 0$, and that both vanish for $i<0$; §7.5 uses the vanishing. The
+  library's `SymplecticGeometry.FlowModule.iSup_range_homologyMap_ι_boundaryColimit`
+  (`AlgebraicTopology/FlowCategory/Cofibrant.lean`), over any commutative
+  ring and in cochain degrees where Pardon's $H_0$ is degree `n`, assumes
+  instead that the complexes along the boundary strata are zero above `n`
+  (`IsStrictlyLE n`), with no cofibrancy, and concludes only that their
+  homology in degree `n` spans that of the colimit over all the boundary
+  strata. The hypotheses are not comparable: Pardon bounds the homology, the
+  library the complexes. The library has neither the other downward closed
+  sets of strata, nor the degrees below Pardon's $H_0$, nor the vanishing.
+  The bound on the complexes makes homology in degree `n` the cokernel of
+  the last differential, which commutes with colimits, so no induction over
+  the strata is needed.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, Lemma 7.4.7.
+- **Issue:** #19982.
 
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 

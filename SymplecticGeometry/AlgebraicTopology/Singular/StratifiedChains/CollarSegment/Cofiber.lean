@@ -327,13 +327,9 @@ theorem segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom :
     · -- A stratum `s < t` of the dimension of `t` is empty, as `σ` is cell-like, so its chains
       -- vanish.
       have hlt : s < t := lt_of_le_of_ne hsle hst
-      have hempty : σ ⁻¹' Iic s = ∅ := by
-        rw [h.preimage_Iic_eq_empty_iff]
-        refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-        have := h.dim_lt_of_lt (x := x) ((mem_singleton_iff.1 hx).symm ▸ hlt)
-        rw [mem_singleton_iff.1 hx] at this
+      have hempty : σ ⁻¹' Iic s = ∅ := h.preimage_Iic_eq_empty_of_lt_of_dim_le hlt (by
         simp only [CharP.cast_eq_zero, sub_zero] at hs
-        omega
+        omega)
       refine ((HomologicalComplex.eval C _ j).map_isZero
         (isZero_stratumChainsAlong ?_ _)).eq_of_src _ _
       refine eq_empty_of_forall_notMem fun x hx ↦ ?_

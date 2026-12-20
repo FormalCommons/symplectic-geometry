@@ -59,6 +59,8 @@ variable {d : ℕ} {B : Type*} [TopologicalSpace B] [T2Space B]
   [DecidableEq (SectionThickeningIndex (𝓡∂ (d + 1)) F V)]
   {s : (b : B) → V b}
 
+-- Exposed so that `sectionZeroSetAtlas` (`ZeroSet/SectionAtlas.lean`) can pass the fields of this
+-- structure to the chart theorems, which are stated for the definitions of `ZeroSet/Atlas.lean`.
 variable (s) in
 /-- **The data and axioms of the atlas of a section** `s` of `V`, other than its local product
 model (Pardon, Definition 5.3.1): the `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`
@@ -67,7 +69,7 @@ spaces `ℝ^{n_α}`, thickenings `X_I` (`SectionThickeningIndex.thickening`), Ku
 coordinates `e_α`, footprint maps forgetting the coordinates outside `I`, and regular loci
 `SectionThickeningIndex.regLocus`. Unlike Pardon's, these regular loci also ask, over the boundary
 of `B`, for transversality along the boundary. -/
-noncomputable def sectionZeroSetAtlasCore
+@[expose] noncomputable def sectionZeroSetAtlasCore
     (hs : ContMDiff (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
       (fun b ↦ Bundle.TotalSpace.mk' F b (s b))) :
     TauCeti.ImplicitAtlas.Core (fun _ : SectionThickeningIndex (𝓡∂ (d + 1)) F V ↦ Unit)

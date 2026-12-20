@@ -199,6 +199,12 @@ lemma collar_half_notMem : ((c.collar (c.base, CollarModel.half) : Y) : M) ∉ B
 lemma collar_half_ne : ((c.collar (c.base, CollarModel.half) : Y) : M) ≠ p :=
   fun h ↦ c.collar_half_notMem (h.symm ▸ c.mem)
 
+/-- In `Y`, the complement of the preimage of the collar segment lies in the complement of the
+point of the collar at depth `1 / 2`. -/
+lemma compl_preimage_val_segment_subset :
+    (Subtype.val ⁻¹' c.segment : Set Y)ᶜ ⊆ {c.collar (c.base, CollarModel.half)}ᶜ :=
+  compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)
+
 variable [T2Space M]
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
