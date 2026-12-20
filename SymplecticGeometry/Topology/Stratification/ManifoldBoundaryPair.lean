@@ -35,7 +35,8 @@ at the point, through `OpenPartialHomeomorph.exists_isCollar_of_mem_nhds` in
 `SymplecticGeometry/Geometry/Manifold/Boundary/Collar/Chart.lean`.
 
 In a cell-like stratification this applies to the closed strata: the boundary `X^<u` of the
-closed stratum of `u` is a manifold of dimension `dim u - 1` without boundary.
+closed stratum of `u`, as a space of its own, is a manifold of dimension `dim u - 1` without
+boundary (`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`).
 
 ## References
 
@@ -140,6 +141,19 @@ theorem isLocallyCollared_subtypeVal (h : IsManifoldBoundaryPair (univ : Set X) 
   simp
 
 end IsManifoldBoundaryPair
+
+namespace IsCellLike
+
+variable {X S : Type*} [TopologicalSpace X] [Preorder S] {σ : X → S} {dim : S → ℤ}
+
+/-- **The boundary of a closed stratum as a manifold without boundary.** In a cell-like
+stratification, the boundary `X^<s` of the closed stratum of `s`, as a space of its own, is a
+topological manifold of dimension `dim s - 1` with empty boundary. -/
+theorem isManifoldBoundaryPair_univ_preimage_Iio (h : IsCellLike σ dim) (s : S) :
+    IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio s)) ∅ (dim s - 1) := by
+  simpa using (h.isManifoldBoundaryPair s).boundary.preimage_subtypeVal subset_rfl
+
+end IsCellLike
 
 end TauCeti
 
