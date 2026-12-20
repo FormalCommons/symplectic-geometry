@@ -270,10 +270,8 @@ theorem contMDiffAt_normalizationLift_iso (w : c.Unfolding b) {z : Σ i, (c.fibr
     ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
       (fun p : w.U × (Σ i, (c.fibre b).X i) ↦
-        c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) := by
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
-  exact w.contMDiffOn_normalizationLift_iso.contMDiffAt
+        c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) :=
+  w.contMDiffOn_normalizationLift_iso.contMDiffAt
     (prod_mem_nhds Filter.univ_mem
       ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz))
 

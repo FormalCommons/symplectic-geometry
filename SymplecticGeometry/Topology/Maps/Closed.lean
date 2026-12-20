@@ -1,0 +1,49 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Topology.Maps.Basic
+
+/-!
+# Closed maps that are open at a point
+
+Let `f : X → Y` be a closed map and `S` a closed subset of `X` that meets every fibre of `f`, and
+meets the fibre of `f` through a point `x₀` only at `x₀`. Then `f` sends every neighbourhood of
+`x₀` to a neighbourhood of `f x₀` (`IsClosedMap.image_mem_nhds_of_isClosed`).
+
+The proof applies Mathlib's `IsClosedMap.eventually_nhds_fiber` to the property of lying in the
+neighbourhood or outside `S`: it holds near `x₀`, and near every other point of the fibre since
+the complement of `S` is an open set that contains that point.
+
+This is how one shows that the projection of a universal curve is open away from the nodes: the
+set where a coordinate fixing the position of a point on a component of the fibre takes a given
+value plays the role of `S`.
+-/
+
+public section
+
+open Set Filter Topology
+
+variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+
+/-- **A closed map is open at a point cut out of its fibre by a closed set.** Let `f` be a closed
+map and `S` a closed set. If `S` meets every fibre of `f`, and meets the fibre through `x₀` at no
+point other than `x₀`, then the image under `f` of every neighbourhood of `x₀` is a neighbourhood
+of `f x₀`. -/
+theorem IsClosedMap.image_mem_nhds_of_isClosed {f : X → Y} (hf : IsClosedMap f)
+    {S : Set X} (hS : IsClosed S) (hsurj : SurjOn f S univ) {x₀ : X}
+    (hfib : ∀ x ∈ S, f x = f x₀ → x = x₀) {U : Set X} (hU : U ∈ 𝓝 x₀) :
+    f '' U ∈ 𝓝 (f x₀) := by
+  have h : ∀ᶠ y in 𝓝 (f x₀), ∀ x ∈ f ⁻¹' {y}, x ∈ S → x ∈ U := by
+    refine hf.eventually_nhds_fiber _ fun x hx ↦ ?_
+    by_cases hxx : x = x₀
+    · subst hxx
+      filter_upwards [hU] with x' hx' _ using hx'
+    · have hxS : x ∉ S := fun h ↦ hxx (hfib x h hx)
+      filter_upwards [hS.isOpen_compl.mem_nhds hxS] with x' hx' h' using absurd h' hx'
+  filter_upwards [h] with y hy
+  obtain ⟨x, hx, rfl⟩ := hsurj (mem_univ y)
+  exact ⟨x, hy x rfl hx, rfl⟩
