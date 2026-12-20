@@ -289,7 +289,7 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
     (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app
         (op ({x} : Compacts (TopCat.of (I.interiorOpens M)))) ≫
       localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩ (S := {x}) (T := {x.val})
-        (ContinuousMap.preimage_subtypeVal_singleton_subset x) (n + 1) =
+        (Subtype.preimage_val_singleton x).subset (n + 1) =
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x.val})) (relativeConeHomologyZeroKSheaf_obj S hN)) ≫
@@ -617,7 +617,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
         (orientationSheafInteriorStalkIso k M I x).hom ≫
         eqToHom (by rw [hE]) ≫
         localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
-          (S := {x}) (T := {x.val}) (ContinuousMap.preimage_subtypeVal_singleton_subset x)
+          (S := {x}) (T := {x.val}) (Subtype.preimage_val_singleton x).subset
           (n + 1) =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U x.val hx ≫
         (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN x.val).hom ≫
@@ -634,7 +634,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
     U {x} hL =≫ (eqToHom (congrArg (fun P ↦ P.obj (op ({x} : Compacts (TopCat.of (I.interior M)))))
       (orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫ eqToHom (by rw [hE]; rfl) ≫
       localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩ (S := {x})
-        (T := {x.val}) (ContinuousMap.preimage_subtypeVal_singleton_subset x) (n + 1))).trans ?_)
+        (T := {x.val}) (Subtype.preimage_val_singleton x).subset (n + 1))).trans ?_)
   · rfl
   rw [relativeConeHomologyZeroKSheafPullbackIso_hom_hom, NatTrans.comp_app, eqToHom_app,
     ← (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict_map_assoc U

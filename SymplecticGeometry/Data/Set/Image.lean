@@ -18,6 +18,7 @@ Supplements to `Mathlib/Data/Set/Image.lean`.
   `range (f ∘ c) = range f ∩ t`.
 * `Set.image_inter_image_eq_prod_singleton`: if `e (f s) = (g s, b)` whenever `f s ∈ S`, then
   `e` maps `S ∩ f '' J` onto `(g '' (J ∩ f ⁻¹' S)) ×ˢ {b}`.
+* `Subtype.preimage_val_singleton`: the preimage of `{x.val}` under `Subtype.val` is `{x}`.
 -/
 
 public section
@@ -39,5 +40,14 @@ theorem image_inter_image_eq_prod_singleton {X N A B : Type*} {e : X → A × B}
   exact image_congr fun s hs => hg s hs.2
 
 end Set
+
+namespace Subtype
+
+/-- The preimage of `{x.val}` under the inclusion `Subtype.val` of a subtype is `{x}`. -/
+theorem preimage_val_singleton {X : Type*} {p : X → Prop} (x : Subtype p) :
+    (Subtype.val : Subtype p → X) ⁻¹' {x.val} = {x} :=
+  Set.ext fun _ ↦ Subtype.ext_iff.symm
+
+end Subtype
 
 end
