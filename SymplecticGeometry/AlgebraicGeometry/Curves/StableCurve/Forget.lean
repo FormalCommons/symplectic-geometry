@@ -131,7 +131,9 @@ of the stabilization of a stable tree, applied after its contraction, therefore 
 isomorphism out of the tree (`TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`). This is
 a case of `TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq`: when the steps of
 the stabilization are known and end at a stable tree, the contraction followed by an isomorphism
-acts as the map of the steps followed by any isomorphism out of that tree. When `C` is stable
+acts as the map of the steps followed by any isomorphism out of that tree. So `C.forget e` is
+`C.reindex e` whenever `C.reindex e` is stable
+(`TreeCurve.forget_eq_reindex_of_isStable_reindex`). When `C` is stable
 and `e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reindex e`
 (`TreeCurve.forget_eq_reindex_of_surjective`), its contraction is injective, and no component
 of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
@@ -220,6 +222,8 @@ of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq`:
   more generally, when known steps of the stabilization of a tree end at a stable tree, the
   contraction acts as the map of those steps, up to isomorphism.
+* `SymplecticGeometry.StableCurve.TreeCurve.forget_eq_reindex_of_isStable_reindex`: forgetting
+  marks contracts nothing when the remaining marks keep the tree stable.
 * `SymplecticGeometry.StableCurve.TreeCurve.forget_eq_reindex_of_surjective`,
   `SymplecticGeometry.StableCurve.TreeCurve.not_isContractedBy_of_surjective`: forgetting no mark
   of a stable tree only relabels its marks, and contracts no component.
@@ -984,6 +988,13 @@ theorem crossRatios_forget (q : Fin 4 ↪ L') :
     (C.forget e).crossRatios q = C.crossRatios (q.trans e) := by
   rw [forget_def, crossRatios_stabilize, crossRatios_reindex]
 
+/-- **Forgetting marks contracts nothing when the remaining marks keep the tree stable.** If
+the tree `C.reindex e`, with only the marks of the labels in the range of `e`, is stable, then
+`C.forget e` is `C.reindex e`. -/
+theorem forget_eq_reindex_of_isStable_reindex [Fintype L'] (h : (C.reindex e).IsStable) :
+    C.forget e = C.reindex e := by
+  rw [forget_def, stabilize_of_isStable h]
+
 /-- **Forgetting marks on trees covers forgetting marks on the space of stable curves.** For a
 stable tree of spheres `C`, the projection `StableCurve.forget e h` of its point is the point of
 `C.forget e`. -/
@@ -991,6 +1002,17 @@ theorem toModuli_forget [Fintype L] [Fintype L'] (hC : C.IsStable) (h : 3 ≤ Fi
     StableCurve.forget e h (C.toModuli hC) = (C.forget e).toModuli (C.isStable_forget e h) := by
   ext q
   simp
+
+/-- **The point of a tree with fewer marks.** For a stable tree `C` that stays stable with only the
+marks of the labels of `L'`, the projection `StableCurve.forget e _` of the point of `C` is the
+point of `C.reindex e`. -/
+theorem toModuli_reindex [Fintype L] [Fintype L'] (hC : C.IsStable)
+    (h : (C.reindex e).IsStable) :
+    StableCurve.forget e ((C.reindex e).three_le_card_of_isStable h) (C.toModuli hC) =
+      (C.reindex e).toModuli h := by
+  rw [toModuli_forget]
+  congr 1
+  exact C.forget_eq_reindex_of_isStable_reindex e h
 
 /-! ### The components that the contraction collapses -/
 
@@ -1263,7 +1285,7 @@ embedding of labels `e : L' ↪ L` is surjective, then `C.forget e` is `C.reinde
 theorem forget_eq_reindex_of_surjective (hC : C.IsStable) (he : Function.Surjective e) :
     C.forget e = C.reindex e := by
   have := Fintype.ofInjective e e.injective
-  rw [forget_def, stabilize_of_isStable ((isStable_reindex_iff_of_surjective C e he).2 hC)]
+  exact C.forget_eq_reindex_of_isStable_reindex e ((isStable_reindex_iff_of_surjective C e he).2 hC)
 
 /-- **Forgetting no mark of a stable tree contracts no component.** If `C` is stable and the
 embedding of labels `e : L' ↪ L` is surjective, then no component of `C` is contracted by

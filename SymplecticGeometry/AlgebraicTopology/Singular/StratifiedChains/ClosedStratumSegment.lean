@@ -29,7 +29,9 @@ chains along the collar segment see the point `q` of the segment at depth `1 / 2
   `(Y, Y \ c.segment)` with coefficients in the line of `t`. It is the case `A = c.segment` of
   `SymplecticGeometry.closedStratumBoundaryToCompl`, which applies because `M^{<t}` meets the
   segment only in `p`
-  (`SymplecticGeometry.CollarChartData.preimage_val_inter_preimage_val_segment_subset`).
+  (`SymplecticGeometry.CollarChartData.preimage_val_inter_preimage_val_segment_subset`). Read in
+  Tau Ceti's relative singular chains `TopPair.singularChainComplex`, it is
+  `SymplecticGeometry.closedStratumBoundaryToSegmentComplSingularChains`.
 * `SymplecticGeometry.closedStratumBoundaryToSegmentCompl_comp_map_singleton`: followed by the
   map to the relative chains of `(Y, Y \ {p})`, it is `closedStratumBoundaryToPointCompl`.
 * `SymplecticGeometry.closedStratumBoundaryToSegmentCompl_comp_map_collar_half`: followed by the
@@ -96,6 +98,25 @@ theorem closedStratumBoundaryToSegmentCompl_def :
           (TopPair.inclusionToCompl c.preimage_val_inter_preimage_val_segment_subset) := by
   rw [closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl,
     closedStratumBoundaryToCompl_def]
+
+/-- The chain map `closedStratumBoundaryToSegmentCompl`, read in Tau Ceti's relative singular
+chains `TopPair.singularChainComplex` of `(Y, Y \ c.segment)` with coefficients in the line of
+`t`, which agree with the values of `TopPair.singularChainComplexFunctor` only up to
+`TopPair.singularChainComplexFunctor_obj_obj`. -/
+def closedStratumBoundaryToSegmentComplSingularChains :
+    stratifiedChains p (L.restrictPreimage (Iio t)) (dim t - 1)
+        (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
+      (TopPair.ofSubset
+        ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))).singularChainComplex
+        (L.line t) :=
+  closedStratumBoundaryToSegmentCompl p L h c ≫
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)
+
+theorem closedStratumBoundaryToSegmentComplSingularChains_def :
+    closedStratumBoundaryToSegmentComplSingularChains p L h c =
+      closedStratumBoundaryToSegmentCompl p L h c ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
+  (rfl)
 
 /-- On the chains of a stratum `s < t` of dimension `dim t - 1` of `M^{<t}`, the map
 `closedStratumBoundaryToSegmentCompl` is the inverse of `closedStratumPieceIso` followed by the
