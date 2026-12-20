@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import TauCeti.Algebra.Homology.ModuleCat.Basic
 
 /-!
@@ -40,6 +41,8 @@ each simplex and moves its vertex set by `f`; the case `f = Subtype.val` is
 
 * `PreAbstractSimplicialComplex.map_addSingletonsMap_mem_relativeTopCycles`: the chain map sends
   relative top cycles to relative top cycles.
+* `PreAbstractSimplicialComplex.relativeTopCyclesMap_injective`: for an injective vertex map the
+  map is injective.
 * `PreAbstractSimplicialComplex.relativeTopCyclesMap_id`,
   `PreAbstractSimplicialComplex.relativeTopCyclesMap_comp`: the functor laws.
 * `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesMap_apply`: for `f` strictly
@@ -113,6 +116,13 @@ theorem coe_relativeTopCyclesMap_apply (hK : K.map f ≤ K')
     (relativeTopCyclesMap R hK hB z : OrderedSimplicialChain (addSingletons κ K') R k) =
       OrderedSimplicialChain.map R (addSingletonsMap f hK) k z :=
   (rfl)
+
+/-- For an injective vertex map `f`, `relativeTopCyclesMap` is injective. -/
+theorem relativeTopCyclesMap_injective (hf : Function.Injective f) (hK : K.map f ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k) :
+    Function.Injective (relativeTopCyclesMap R hK hB) :=
+  fun _ _ h ↦ Subtype.ext <| map_injective_of_injective R k (addSingletonsMap_injective hf hK) <| by
+    simpa only [coe_relativeTopCyclesMap_apply] using congrArg Subtype.val h
 
 /-- For a vertex map `f` that is strictly increasing on each face of `K`, on functions on finite
 sets of vertices, `relativeTopCyclesMap` keeps the coefficient of each simplex and moves its
