@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Fundamen
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.HalfLine
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Geometry.Manifold.Boundary.Interior
@@ -193,8 +194,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   -- Read in `[0, 1)`, the local orientation of the depth interval at `t` is minus the path class.
   have hI := coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom t τ h₀ h₁
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv,
-    localHomologyIsoOfIsOpenEmbedding_hom,
-    localHomologyMap_congr _ (ContinuousMap.mk_val_eq_subtypeVal _)] at hI
+    localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal] at hI
   rw [neg_eq_iff_eq_neg.mp hI.symm, TensorProduct.tmul_neg, _root_.map_neg, _root_.map_neg]
   set j := ContinuousMap.subtypeVal ((𝓡∂ 1).interior (normalIioOpens 1))
   have hj : j ⁻¹' {(t : normalIioOpens 1)} ⊆ {t} := fun s hs ↦ Subtype.ext hs
@@ -423,8 +423,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
     rintro _ rfl hp'
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
-      localHomologyIsoOfIsOpenEmbedding_hom,
-      localHomologyMap_congr _ (ContinuousMap.mk_val_eq_subtypeVal _)]
+      localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
   rw [hL _ ((c.coe_interiorMap_apply (y, t)).trans hp), ← hC' _ hp]
   rw [c.collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross (m + 1) z τ
     h₀ h₁]
