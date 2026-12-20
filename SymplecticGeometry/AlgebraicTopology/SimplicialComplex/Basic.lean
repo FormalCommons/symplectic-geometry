@@ -22,6 +22,10 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.coe_faceUnion`: for a precomplex with finitely many faces, Tau
+  Ceti's finite vertex set `faceUnion` is `vertices`.
+* `PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset`: Tau Ceti's
+  `map_val_restrict`, for a set that contains the vertices.
 * `PreAbstractSimplicialComplex.mem_addSingletons`: the faces of
   `PreAbstractSimplicialComplex.addSingletons ι K` are the faces of `K` and the singletons.
 * `PreAbstractSimplicialComplex.mem_of_mem_addSingletons_of_one_lt_card`: a face of
@@ -123,6 +127,20 @@ theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
 theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
     (σ : Set ι) ⊆ P.vertices :=
   fun _ hv ↦ singleton_mem_of_mem hσ hv
+
+/-- For a precomplex with finitely many faces, Tau Ceti's finite vertex set `faceUnion` is the
+set of its vertices. -/
+@[simp]
+theorem coe_faceUnion [DecidableEq ι] {P : PreAbstractSimplicialComplex ι}
+    (hP : P.faces.Finite) : (faceUnion hP : Set ι) = P.vertices :=
+  Set.ext fun _ ↦ by simp
+
+/-- If `s` contains every vertex of `K`, relabeling `K.restrict s` into the ambient type gives
+back `K`. This is Tau Ceti's `map_val_restrict` with its hypothesis on the faces of `K` replaced
+by one on its vertices. -/
+theorem map_val_restrict_of_vertices_subset [DecidableEq ι] {K : PreAbstractSimplicialComplex ι}
+    {s : Set ι} (hs : K.vertices ⊆ s) : (K.restrict s).map (Subtype.val : s → ι) = K :=
+  map_val_restrict fun _ hτ ↦ (coe_subset_vertices hτ).trans hs
 
 /-- A finite set is a face of `addSingletons ι K` exactly when it is a face of `K` or a
 singleton. -/
