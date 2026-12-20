@@ -15,7 +15,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
-import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Slice
+import TauCeti.Analysis.Calculus.FDeriv.Prod
 
 /-!
 # A corrected chart interpolation between a far loop and the limit loop on one strip
@@ -205,7 +205,7 @@ private theorem norm_fderiv_corrInterp_fst_le (hab : a < b) {z : ℝ × ℝ}
     ‖fderiv ℝ (corrInterp A X τ A' X' a b) z (1, 0)‖ ≤
       ‖A z.2 - X z.2‖ + (L * ‖X' - A'‖ + ‖A b - X b‖) := by
   obtain ⟨hw₀, hw₁⟩ := weight_mem_Icc hab hz.2
-  rw [fderiv_apply_one_zero_eq_deriv hd, (hasDerivAt_corrInterp_fst hτ).deriv]
+  rw [TauCeti.fderiv_apply_mk_one_zero hd, (hasDerivAt_corrInterp_fst hτ).deriv]
   refine (norm_add_le _ _).trans (add_le_add (norm_sub_rev _ _).le ?_)
   rw [norm_smul, Real.norm_of_nonneg hw₀]
   refine (mul_le_of_le_one_left (norm_nonneg _) hw₁).trans ((norm_sub_le _ _).trans
@@ -218,7 +218,7 @@ private theorem norm_fderiv_corrInterp_snd_le (hab : a < b) {z : ℝ × ℝ}
     ‖fderiv ℝ (corrInterp A X τ A' X' a b) z (0, 1)‖ ≤ ‖dX‖ + ‖dA - dX‖ +
       (‖τ ((1 - z.1) • A' + z.1 • X') - X b‖ + ‖A b - X b‖) / (b - a) := by
   obtain ⟨hr, -⟩ := hz
-  rw [fderiv_apply_zero_one_eq_deriv hd, (hasDerivAt_corrInterp_snd hA hX).deriv]
+  rw [(TauCeti.hasDerivAt_slice_right hd).deriv.symm, (hasDerivAt_corrInterp_snd hA hX).deriv]
   have h : (1 - z.1) • dA + z.1 • dX + (1 / (b - a)) •
       (τ ((1 - z.1) • A' + z.1 • X') - ((1 - z.1) • A b + z.1 • X b)) =
       dX + (1 - z.1) • (dA - dX) + (1 / (b - a)) •
@@ -377,8 +377,7 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
     refine ⟨contDiffAt_corrInterp hcA hcX hcτ, ?_, (hcX.differentiableAt (by simp)).hasDerivAt,
       hcτ.differentiableAt (by simp),
       (hTn z.1 hz.1).2⟩
-    exact (hcu.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt z.2
-      ((hasDerivAt_const z.2 T).prodMk (hasDerivAt_id z.2))
+    exact TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp))
   -- The smallness.
   have hsmall : ∀ η > 0, ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
       ‖e (u (T, z.2)) - e (x z.2)‖ ≤ η ∧
