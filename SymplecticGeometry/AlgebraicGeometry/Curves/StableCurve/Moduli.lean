@@ -66,6 +66,8 @@ of a configuration `p`, it is the image of `p` under the Möbius map that sends 
   of stable genus-zero curves with marks labelled by `L`.
 * `SymplecticGeometry.StableCurve.smoothLocus`: the points given by configurations.
 * `SymplecticGeometry.StableCurve.forget`: the map that forgets marked points.
+* `SymplecticGeometry.StableCurve.forgetHomeomorph`: forgetting along a bijection of labels, as a
+  homeomorphism.
 * `SymplecticGeometry.StableCurve.proj`, `SymplecticGeometry.StableCurve.markSection`: the
   projection of the universal curve and the sections given by the marks.
 
@@ -311,6 +313,31 @@ theorem forget_trans (e' : L'' ↪ L') (e : L' ↪ L) (h' : 3 ≤ Fintype.card L
     (h'' : 3 ≤ Fintype.card L'') : forget (e'.trans e) h'' = forget e' h'' ∘ forget e h' := by
   ext w q
   simp [Function.Embedding.trans_assoc]
+
+/-- Forgetting along a bijection of labels `σ : L' ≃ L` relabels the marks: it is a homeomorphism
+`Moduli L ≃ₜ Moduli L'`, whose inverse forgets along `σ.symm`. -/
+def forgetHomeomorph (σ : L' ≃ L) (h : 3 ≤ Fintype.card L') : Moduli L ≃ₜ Moduli L' where
+  toFun := forget σ.toEmbedding h
+  invFun := forget σ.symm.toEmbedding (h.trans_eq (Fintype.card_congr σ))
+  left_inv w := by
+    rw [← Function.comp_apply (f := forget _ _), ← forget_trans]
+    simp
+  right_inv w := by
+    rw [← Function.comp_apply (f := forget _ _), ← forget_trans]
+    simp
+  continuous_toFun := continuous_forget _ _
+  continuous_invFun := continuous_forget _ _
+
+@[simp]
+theorem forgetHomeomorph_apply (σ : L' ≃ L) (h : 3 ≤ Fintype.card L') (w : Moduli L) :
+    forgetHomeomorph σ h w = forget σ.toEmbedding h w :=
+  (rfl)
+
+@[simp]
+theorem forgetHomeomorph_symm_apply (σ : L' ≃ L) (h : 3 ≤ Fintype.card L') (w : Moduli L') :
+    (forgetHomeomorph σ h).symm w =
+      forget σ.symm.toEmbedding (h.trans_eq (Fintype.card_congr σ)) w :=
+  (rfl)
 
 /-- Forgetting marked points of the curve given by a configuration `p` gives the curve of the
 configuration restricted to the remaining labels. -/
