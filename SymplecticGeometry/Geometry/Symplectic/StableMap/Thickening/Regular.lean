@@ -361,7 +361,7 @@ theorem pullbackIsoDeriv_eq_zero_of_eventually {z : Σ i, (α.chart.fibre b).X i
 
 /-- The derivative of the pullback along an unfolding vanishes at the flag points, where the
 pullback vanishes for every position of the marks. -/
-theorem pullbackIsoDeriv_of_mem {z : Σ i, (α.chart.fibre b).X i}
+theorem pullbackIsoDeriv_eq_zero_of_mem {z : Σ i, (α.chart.fibre b).X i}
     (hz : z ∈ flagPointSet (α.chart.fibre b).data) (q : M) : α.pullbackIsoDeriv e w z q = 0 :=
   α.pullbackIsoDeriv_eq_zero_of_eventually e w <| .of_forall fun y ↦
     α.pullback_eq_zero_of_mem e (w.iso y) _ (by
@@ -378,7 +378,7 @@ theorem pullbackIsoDeriv_eq_zero {z : Σ i, (α.chart.fibre b).X i}
       α.chart.family.incl p.1 = x → (α.perturbation e : α.chart.family.RelativeForms I M) p = 0)
     (q : M) : α.pullbackIsoDeriv e w z q = 0 := by
   by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
-  · exact α.pullbackIsoDeriv_of_mem e w hz q
+  · exact α.pullbackIsoDeriv_eq_zero_of_mem e w hz q
   refine α.pullbackIsoDeriv_eq_zero_of_eventually e w ?_
   have hc := (w.continuous_fibreHomeomorph_iso hz).continuousAt (x := ⟨_, w.center_mem⟩)
   rw [ContinuousAt, w.fibreHomeomorph_iso_center z] at hc
@@ -445,7 +445,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
       (chartAt H q₀).source := by
   by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
   · refine contMDiffOn_const (c := 0).congr fun q _ ↦ ?_
-    rw [α.pullbackIsoDeriv_of_mem e w hz, ContinuousLinearMap.comp_zero]
+    rw [α.pullbackIsoDeriv_eq_zero_of_mem e w hz, ContinuousLinearMap.comp_zero]
   intro q₁ hq₁
   set T := trivializationAt F (TangentSpace I) q₀
   set c : w.U := ⟨_, w.center_mem⟩
