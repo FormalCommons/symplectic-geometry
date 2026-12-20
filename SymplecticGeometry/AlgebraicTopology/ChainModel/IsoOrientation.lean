@@ -35,7 +35,7 @@ compatibility with `Iso.refl`, `Iso.trans` and `Iso.symm` holds without casts, a
 `(Iso.refl X).idxIso s` and `(e.trans f).idxIso s` are `s` and `f.idxIso (e.idxIso s)` only after
 unfolding.
 
-The last section treats an isomorphism of cells that a map of vertices
+The section on maps of vertices treats an isomorphism of cells that a map of vertices
 `φ : X.triangulation.ι ↪ Y.triangulation.ι` realizes through the triangulations: the barycentric
 coordinates of `e x` are those of `x` pushed forward along `φ`. Then `φ` is a simplicial map
 (`SymplecticGeometry.PLCell.Iso.vertexSimplicialMap`) that maps the subcomplex of each stratum
