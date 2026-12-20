@@ -72,6 +72,8 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   constraints on `w` at quadruples that meet a cluster.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
   is the vector of cross ratios of a stable tree of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
+  `Moduli L` and `TreeCurve.toModuli`.
 
 ## References
 
@@ -351,6 +353,13 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
     crossRatios_reindex_clutch hw rfl hj₁ C₁ C₂ (fun q ↦ by rw [hw₁, forget_apply])
       fun q ↦ by rw [hw₂, forget_apply]⟩
 
+/-- **Every point of `Moduli L` is the point of a stable tree.** Every point `w` of `Moduli L` is
+`C.toModuli hC` for a stable tree of spheres `C` with marks labelled by `L`. -/
+theorem exists_toModuli_eq (w : Moduli L) :
+    ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w := by
+  obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
+  exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
+
 /-! ### Isomorphism classes of stable trees -/
 
 variable (L) in
@@ -365,8 +374,8 @@ noncomputable def isoClassEquiv : Quotient (isoSetoid L) ≃ Moduli L :=
     ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound <| isoSetoid_apply.2
       ((nonempty_iso_iff_crossRatios_eq C.property C'.property).2
         (by simpa using congrArg Subtype.val h)),
-    fun w ↦ let ⟨C, hC, h⟩ := exists_crossRatios_eq w.property
-      ⟨⟦⟨C, hC⟩⟧, Subtype.ext (by simpa using h)⟩⟩
+    fun w ↦ let ⟨C, hC, h⟩ := exists_toModuli_eq w
+      ⟨⟦⟨C, hC⟩⟧, h⟩⟩
 
 /-- The class of a stable tree of spheres goes to its point of `Moduli L`. -/
 @[simp]

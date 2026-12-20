@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -176,6 +177,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.toFiber_bijective`: the new mark at the point that
   comes from the contraction of a tree `D` gives back the cross ratios of `D`, so `toFiber` is
   surjective, and bijective.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_addMark_eq`: every point of the fibre
+  of `proj` over a stable tree is the point of the tree with a new mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
   at a point `x` that is not special, the contraction that forgets the new mark sends it to the
   point that `forgetAddMarkIso` carries to `x`.
@@ -423,9 +426,7 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   refine C.eq_of_forall_pointTowardPoint_eq fun v ↦ ?_
   -- Three labels whose marks project onto `v` at pairwise distinct points.
   obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
-  have h01 : C.pointToward v (q 0) ≠ C.pointToward v (q 1) := hq.ne (by decide)
-  have h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2) := hq.ne (by decide)
-  have h12 : C.pointToward v (q 1) ≠ C.pointToward v (q 2) := hq.ne (by decide)
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hq
   -- The quadruple of these three labels followed by the new mark.
   let p : Fin 4 ↪ Option L := ⟨![some (q 0), some (q 1), some (q 2), none], by
     intro a b hab
@@ -568,6 +569,15 @@ theorem toFiber_surjective (hC : C.IsStable) : Function.Surjective (toFiber hC) 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is bijective.** -/
 theorem toFiber_bijective (hC : C.IsStable) : Function.Bijective (toFiber hC) :=
   ⟨toFiber_injective hC, toFiber_surjective hC⟩
+
+/-- **Every point of the fibre of `proj` over a stable tree is given by a new mark.** If `w` lies
+over the point of a stable tree of spheres `C`, then `w` is the point of `C.addMark x` for some
+point `x` of the glued curve of `C`. -/
+theorem exists_toModuli_addMark_eq (hC : C.IsStable) {h : 3 ≤ Fintype.card L}
+    {w : Moduli (Option L)} (hw : proj h w = C.toModuli hC) :
+    ∃ x : GluedCurve C.data, (C.addMark x).toModuli (hC.addMark x) = w :=
+  let ⟨x, hx⟩ := toFiber_surjective hC ⟨w, hw⟩
+  ⟨x, (coe_toFiber hC x).symm.trans (congrArg Subtype.val hx)⟩
 
 /-! ### The image of the new mark under the contraction -/
 

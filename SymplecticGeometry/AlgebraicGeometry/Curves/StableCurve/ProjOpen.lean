@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 public import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Topology.Maps.Closed
@@ -22,11 +23,11 @@ that is not a node can be followed into all nearby fibres.
 
 Let `w` be a point of `Moduli (Option L)` off the node locus. It is the point of `C.addMark x`
 for a stable tree `C` and a point `x` of its glued curve that is not a node
-(`TreeCurve.toFiber_surjective`, `TreeCurve.toModuli_addMark_mem_nodeLocus_iff`), so `x` is the
-image of a point `z` of a component `v` that is not a flag point. Choose three labels `t` whose
-marks project onto `v` at distinct points. The coordinate of `Moduli (Option L)` at the quadruple
-`t 0, t 1, t 2, none` is continuous, and on the tree with the new mark at a point `y` it is the
-cross ratio of the three projections onto `v` with that of `y`
+(`TreeCurve.exists_toModuli_addMark_eq`, `TreeCurve.toModuli_addMark_mem_nodeLocus_iff`), so
+`x` is the image of a point `z` of a component `v` that is not a flag point. Choose three labels
+`t` whose marks project onto `v` at distinct points. The coordinate of `Moduli (Option L)` at
+the quadruple `t 0, t 1, t 2, none` is continuous, and on the tree with the new mark at a point
+`y` it is the cross ratio of the three projections onto `v` with that of `y`
 (`TreeCurve.crossRatios_addMark_snoc`). So:
 
 * every fibre of `proj` has a point where this coordinate takes its value at `w`: on a stable
@@ -81,19 +82,13 @@ theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 �
     fin_cases m
     exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
       Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
-  have h01 : C.pointToward v (t 0) ≠ C.pointToward v (t 1) := ht.ne (by decide)
-  have h02 : C.pointToward v (t 0) ≠ C.pointToward v (t 2) := ht.ne (by decide)
-  have h12 : C.pointToward v (t 1) ≠ C.pointToward v (t 2) := ht.ne (by decide)
+  have ht' := Fin.injective_three_iff.1 ht
   have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
       t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
-      {3}ᶜ := by
-    intro m hm n hn hmn
-    simp only [mem_compl_iff, mem_singleton_iff] at hm hn
-    simp only [hq] at hmn
-    clear hq
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+      {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 (by simpa [hq] using ht')
   rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
-    simp [hq, h01, h02, h12]
+    simp [hq, ht']
 
 /-- **The position of the new mark on a component determines it, away from the flag points.**
 Let the marks of three labels `t` project onto a component `v` of `C` at pairwise distinct
@@ -111,8 +106,7 @@ theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
   rw [crossRatios_addMark_snoc _ ht, crossRatios_addMark_snoc _ ht, pointTowardPoint_mk_self]
     at hy
   exact eq_mk_of_pointTowardPoint_eq hz
-    ((OnePoint.crossRatio_bijective
-      ⟨ht.ne (by decide), ht.ne (by decide), ht.ne (by decide)⟩).1 hy)
+    ((OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 ht)).1 hy)
 
 end TreeCurve
 
@@ -128,14 +122,11 @@ theorem exists_proj_eq_apply_snoc_eq (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L
       (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
         c := by
   classical
-  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_crossRatios_eq w.property
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   obtain ⟨v, hv⟩ := C.exists_injective_pointToward t
-  have h01 : C.pointToward v (t 0) ≠ C.pointToward v (t 1) := hv.ne (by decide)
-  have h02 : C.pointToward v (t 0) ≠ C.pointToward v (t 2) := hv.ne (by decide)
-  have h12 : C.pointToward v (t 1) ≠ C.pointToward v (t 2) := hv.ne (by decide)
-  obtain ⟨z, hz⟩ := (OnePoint.crossRatio_bijective ⟨h01, h02, h12⟩).2 c
+  obtain ⟨z, hz⟩ := (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hv)).2 c
   refine ⟨(C.addMark (Quotient.mk _ ⟨v, z⟩)).toModuli (hC.addMark _),
-    (TreeCurve.proj_toModuli_addMark hC _).trans (Subtype.ext ((C.coe_toModuli hC).trans hCw)), ?_⟩
+    TreeCurve.proj_toModuli_addMark hC _, ?_⟩
   rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_addMark_snoc _ hv,
     TreeCurve.pointTowardPoint_mk_self, hz]
 
@@ -147,11 +138,8 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
     proj h '' U ∈ 𝓝 (proj h w) := by
   classical
   -- A stable tree `C` for the base point, and the point `x` of its glued curve that gives `w`.
-  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_crossRatios_eq (proj h w).property
-  have hCw' : C.toModuli hC = proj h w := Subtype.ext ((C.coe_toModuli hC).trans hCw)
-  obtain ⟨x, hx⟩ := TreeCurve.toFiber_surjective hC ⟨w, hCw'.symm⟩
-  replace hx : (C.addMark x).toModuli (hC.addMark x) = w :=
-    (TreeCurve.coe_toFiber hC x).symm.trans (congrArg Subtype.val hx)
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq (proj h w)
+  obtain ⟨x, hx⟩ := TreeCurve.exists_toModuli_addMark_eq hC hCw.symm
   -- `x` is not a node, so it is the image of a point `z` of a component `v` that is not a flag
   -- point.
   have hxn : x ∉ nodeSet C.data := by
@@ -171,9 +159,7 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
     exact ⟨w'', hc, hw''⟩
   · intro w' hq' hw'
     rw [mem_preimage, mem_singleton_iff] at hq'
-    obtain ⟨y, hy⟩ := TreeCurve.toFiber_surjective hC ⟨w', hw'.trans hCw'.symm⟩
-    replace hy : (C.addMark y).toModuli (hC.addMark y) = w' :=
-      (TreeCurve.coe_toFiber hC y).symm.trans (congrArg Subtype.val hy)
+    obtain ⟨y, hy⟩ := TreeCurve.exists_toModuli_addMark_eq hC (hw'.trans hCw.symm)
     rw [← hx, ← hy, TreeCurve.coe_toModuli, TreeCurve.coe_toModuli] at hq'
     rw [← hy, ← hx, TreeCurve.eq_mk_of_crossRatios_addMark_snoc_eq hz ht hq']
 

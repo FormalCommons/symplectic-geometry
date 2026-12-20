@@ -18,6 +18,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
@@ -1022,9 +1023,7 @@ theorem exists_pairwise_ne_pointToward (q : Fin 4 ↪ L) :
       C.pointToward v (q 0) ≠ C.pointToward v (q 2) ∧
       C.pointToward v (q 1) ≠ C.pointToward v (q 2) := by
   obtain ⟨v, hv⟩ := exists_injective_pointToward (C := C) (Fin.castSuccEmb.trans q)
-  have h01 := hv.ne (show (0 : Fin 3) ≠ 1 by decide)
-  have h02 := hv.ne (show (0 : Fin 3) ≠ 2 by decide)
-  have h12 := hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hv
   simp only [Function.Embedding.trans_apply, Fin.castSuccEmb_apply] at h01 h02 h12
   exact ⟨v, h01, h02, h12⟩
 
@@ -1120,10 +1119,8 @@ theorem crossRatios_eq_crossRatio {q : Fin 4 ↪ L} {v : C.V}
     (h12 : C.pointToward v (q 1) ≠ C.pointToward v (q 2)) :
     C.crossRatios q = OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
       (C.pointToward v (q 2)) (C.pointToward v (q 3)) := by
-  have hv : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ := by
-    intro m hm n hn hmn
-    simp only [mem_compl_iff, mem_singleton_iff] at hm hn
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+  have hv : InjOn (fun m ↦ C.pointToward v (q m)) {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 ⟨h01, h02, h12⟩
   rw [crossRatios_eq_crossRatioExtend hv, OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
 
 /-- The projection of a mark onto the component of the curve of a configuration is its point. -/
