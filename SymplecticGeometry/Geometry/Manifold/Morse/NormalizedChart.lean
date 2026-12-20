@@ -8,6 +8,7 @@ module
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
@@ -42,7 +43,9 @@ negative weight of `φ`.
   coordinates of negative weight of `φ y`, read in `EuclideanSpace ℝ (Fin λ)`.
 * `TauCeti.MorseChart.normalizedChartTake_eq_zero_iff`: it vanishes at `y` exactly when the
   first `m` coordinates of `ψ y` do.
-* `TauCeti.MorseChart.continuousOn_normalizedChartTake`: it is continuous on the chart source.
+* `TauCeti.MorseChart.continuousOn_normalizedChartTake` and
+  `TauCeti.MorseChart.mdifferentiableAt_normalizedChartTake`: it is continuous on the chart source,
+  and differentiable at each of its points.
 * `TauCeti.MorseChart.apply_eq_add_norm_sq_of_normalizedChartTake_eq_zero`: when `m` is the Morse
   index, `f y = f x + ‖ψ y‖²` where the map vanishes on the chart source.
 
@@ -176,6 +179,22 @@ theorem continuousOn_normalizedChartTake :
     ← normalizedChart_source]
   exact (EuclideanSpace.continuous_take hm).comp_continuousOn
     φ.normalizedChart.toOpenPartialHomeomorph.continuousOn
+
+/-- The first `m` normalized coordinates are differentiable at every point of the source of the
+chart. -/
+theorem mdifferentiableAt_normalizedChartTake {y : M} (hy : y ∈ φ.toChart.source) :
+    MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (φ.normalizedChartTake hm) y := by
+  have htake : ContDiff ℝ 1 (EuclideanSpace.take (𝕜 := ℝ) hm) := by
+    rw [contDiff_piLp]
+    intro i
+    simp only [EuclideanSpace.take_apply]
+    fun_prop
+  have hν : φ.normalizedChartTake hm = (EuclideanSpace.take hm ∘ φ.normalizedCoord) ∘ φ.toChart :=
+    funext fun z ↦ by
+      rw [normalizedChartTake_def, normalizedChart_apply, Function.comp_apply, Function.comp_apply]
+  rw [hν]
+  exact ((htake.differentiable one_ne_zero).comp φ.normalizedCoord.differentiable _
+    ).mdifferentiableAt.comp y (φ.mdifferentiableAt_toChart hy)
 
 /-- **`f` on the stable coordinate plane of a normalized chart.** When the Morse index of `x` is
 `m` and the first `m` normalized coordinates vanish at a point `y` of the chart source, `f y` is

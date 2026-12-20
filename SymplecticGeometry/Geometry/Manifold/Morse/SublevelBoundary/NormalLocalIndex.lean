@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalDegree
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskSphereLocalIndex
-import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableNormal
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TangentSpace
@@ -30,7 +29,8 @@ the flow is linear). Then, with `D = dν_q(F w) ∘ dF(w)`:
 * `ν_q ∘ F` has derivative `D` at `w`
   (`TauCeti.IsAdaptedPseudoGradient.hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap`);
 * `D` kills no nonzero vector orthogonal to `w`
-  (`IsAdaptedPseudoGradient.eq_zero_of_inner_eq_zero_of_mfderiv_normalizedChartTake_comp_eq_zero`),
+  (`eq_zero_of_inner_eq_zero_of_mfderiv_normalizedChartTake_comp_eq_zero`, in the namespace
+  `TauCeti.IsAdaptedPseudoGradient`),
   so the linear map `v ↦ (⟪w, v⟫, D v)` from `ℝᵐ⁺¹` to `ℝ × ℝᵐ` is bijective
   (`TauCeti.IsAdaptedPseudoGradient.bijective_innerSL_prod_mfderiv_normalizedChartTake_comp`);
 * `w` is an isolated zero of the normal map
@@ -51,8 +51,9 @@ component `⟪w, ·⟫` then accounts for the normal direction `w`. The local in
 
 The time of linear forward flow is assumed rather than derived: only there is `dν_q(F w)` the
 stable normal coordinates of `W^s(q)` at `F w`
-(`TauCeti.IsAdaptedPseudoGradient.mfderiv_normalizedChartTake`), and only there does `ν_q` vanish
-at `F w` (`TauCeti.IsAdaptedPseudoGradient.negativeCoord_toChart_flow_eq_zero_of_mem_stableSet`).
+(`TauCeti.IsAdaptedPseudoGradient.mfderiv_normalizedChartTake`), and only there is `ν_q` known
+to vanish at `F w`
+(`TauCeti.IsAdaptedPseudoGradient.negativeCoord_toChart_flow_eq_zero_of_mem_stableSet`).
 
 ## References
 
@@ -90,15 +91,14 @@ variable (hX : IsAdaptedPseudoGradient f X) {p q : M} (φ : MorseChart E f p)
   {d : ℝ} (hd : d ≤ f p - ε)
   (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - ε))
 
-include hφ hkp hε hdisc hd hgap hmq in
+include hφ hkp hε hdisc hd hgap in
 /-- **The derivative of `ν_q ∘ F`.** Let `F` send `w ∈ ℝᵐ⁺¹` to the point on the level `d` of the
 orbit of `ψ⁻¹(√ε • (w, 0))`, `ψ` the normalized chart of `φ`, and `ν_q` be the first `m`
-normalized coordinates of `φ_q`, `m` the Morse index of `q`. At a point `w` of the unit sphere such
-that `0` is a time of linear forward flow of `F w` in `φ_q`, the map `ν_q ∘ F` has derivative
-`dν_q(F w) ∘ dF(w)`. -/
+normalized coordinates of `φ_q`. At a point `w` of the unit sphere such that `F w` lies in the
+source of the chart `φ_q`, the map `ν_q ∘ F` has derivative `dν_q(F w) ∘ dF(w)`. -/
 theorem hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap (hf : IsMorse 𝓘(ℝ, E) f)
     {w : EuclideanSpace ℝ (Fin (m + 1))} (hw : ‖w‖ = 1)
-    (h0 : 0 ∈ hX.linearForwardTimes φq (hX.pushedMorseCellMap φ hk ε d w)) :
+    (hFq : hX.pushedMorseCellMap φ hk ε d w ∈ φq.toChart.source) :
     HasFDerivAt
       (φq.normalizedChartTake ((Nat.le_succ m).trans hk) ∘ hX.pushedMorseCellMap φ hk ε d)
       ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin m))
@@ -106,7 +106,7 @@ theorem hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap (hf : IsMorse �
           (hX.pushedMorseCellMap φ hk ε d w)).comp
         (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (m + 1))) 𝓘(ℝ, E)
           (hX.pushedMorseCellMap φ hk ε d) w)) w := by
-  have hν := mdifferentiableAt_normalizedChartTake ((Nat.le_succ m).trans hk) hmq h0
+  have hν := φq.mdifferentiableAt_normalizedChartTake ((Nat.le_succ m).trans hk) hFq
   have hF : MDifferentiableAt 𝓘(ℝ, EuclideanSpace ℝ (Fin (m + 1))) 𝓘(ℝ, E)
       (hX.pushedMorseCellMap φ hk ε d) w :=
     (hX.contMDiffAt_pushedMorseCellMap φ hφ hk hkp hε hdisc hd hgap hf hw).mdifferentiableAt
@@ -189,22 +189,21 @@ theorem exists_mem_opens_normalMap_eq_zero_iff (h : hX.IsMorseSmale) (hf : IsMor
     ∃ W : Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1), w ∈ W ∧
       ∀ z ∈ W, hX.normalMap φ φq hk ε d z = 0 ↔ z = w := by
   have hw : ‖(w : EuclideanSpace ℝ (Fin (m + 1)))‖ = 1 := norm_eq_of_mem_sphere w
-  have hG := hX.hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap φ hφ φq hk hkp hmq hε
-    hdisc hd hgap hf hw h0
+  have hFq : hX.pushedMorseCellMap φ hk ε d w ∈ φq.toChart.source := by
+    simpa only [Flow.map_zero_apply] using ((hX.mem_linearForwardTimes φq).1 h0).1
+  have hG := hX.hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap φ hφ φq hk hkp hε
+    hdisc hd hgap hf hw hFq
   have hinj := hX.eq_zero_of_inner_eq_zero_of_mfderiv_normalizedChartTake_comp_eq_zero φ hφ φq hφq
     hk hkp hmq hε hdisc hd hgap h hf hw hq h0
   have hw0 : hX.normalMap φ φq hk ε d w = 0 := by
     rw [normalMap_def, pushedMorseSphereMap_apply]
     exact normalizedChartTake_eq_zero_of_mem_stableSet hφq ((Nat.le_succ m).trans hk) hmq hq h0
-  have hev := ((tendsto_subtype_val_nhdsNE w).eventually
-    (hG.eventually_nhdsNE_norm_eq_imp_ne hinj))
-  obtain ⟨U, hU, hUo, hwU⟩ := _root_.mem_nhds_iff.1 (eventually_nhdsWithin_iff.1 hev)
-  refine ⟨⟨U, hUo⟩, hwU, fun z hz ↦ ⟨fun hz0 ↦ ?_, fun hzw ↦ hzw ▸ hw0⟩⟩
-  by_contra hzw
-  refine hU hz hzw (by simp [norm_eq_of_mem_sphere]) ?_
-  rw [normalMap_def, pushedMorseSphereMap_apply] at hz0 hw0
-  simp only [comp_apply]
-  rw [hz0, hw0]
+  have hev : ∀ᶠ z in 𝓝[≠] w, hX.normalMap φ φq hk ε d z ≠ 0 := by
+    filter_upwards [hG.eventually_nhdsNE_sphere_ne_zero (w := w)
+      (by rwa [normalMap_def, pushedMorseSphereMap_apply] at hw0) hinj] with z hz
+    rwa [normalMap_def, pushedMorseSphereMap_apply]
+  obtain ⟨U, hUo, hwU, hU⟩ := eventually_nhdsNE_ne_iff_exists_isOpen.1 hev
+  exact ⟨⟨U, hUo⟩, hwU, fun z hz ↦ ⟨hU z hz, fun hzw ↦ hzw ▸ hw0⟩⟩
 
 include hφ hφq hkp hε hdisc hd hgap hmq in
 /-- **The local index of the normal map at a zero on `W^s(q)`.** Under the hypotheses of
@@ -233,8 +232,10 @@ theorem localIndex_normalMap_eq_neg_one_pow_mul_sign_det (h : hX.IsMorseSmale)
               (hX.pushedMorseCellMap φ hk ε d) w) (EuclideanSpace.single j 1)) k) i :
           Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det : ℤ) := by
   have hw : ‖(w : EuclideanSpace ℝ (Fin (m + 1)))‖ = 1 := norm_eq_of_mem_sphere w
-  have hG := hX.hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap φ hφ φq hk hkp hmq hε
-    hdisc hd hgap hf hw h0
+  have hFq : hX.pushedMorseCellMap φ hk ε d w ∈ φq.toChart.source := by
+    simpa only [Flow.map_zero_apply] using ((hX.mem_linearForwardTimes φq).1 h0).1
+  have hG := hX.hasFDerivAt_normalizedChartTake_comp_pushedMorseCellMap φ hφ φq hk hkp hε
+    hdisc hd hgap hf hw hFq
   have hinj := hX.eq_zero_of_inner_eq_zero_of_mfderiv_normalizedChartTake_comp_eq_zero φ hφ φq hφq
     hk hkp hmq hε hdisc hd hgap h hf hw hq h0
   refine localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det W ⟨w, hwW⟩ hG _

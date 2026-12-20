@@ -29,7 +29,7 @@ the fixed sign `(-1) ^ (m + 1)`, the local index says whether the outward normal
 basis of the tangent space at `w` that `G'` sends to a positive basis is a positive basis of `E`.
 The zero need not be assumed isolated: since `det M ≠ 0`, `G'` is injective on the tangent space
 `wᗮ` (`SymplecticGeometry.det_finCases_inner_ne_zero_iff`), so `G` has no other zero on the
-sphere near `w` (`HasFDerivAt.eventually_nhdsNE_norm_eq_imp_ne`).
+sphere near `w` (`HasFDerivAt.eventually_nhdsNE_sphere_ne_zero`).
 
 For `m = 0` the sphere has two points, `M` is the `1 × 1` matrix `(w 0)`, and the formula is
 `TauCeti.localIndex_diskBoundarySphereOrientation_zero`, which holds for every map. For
@@ -51,6 +51,8 @@ then `M * P` has first row `(1, 0, …, 0)`, since `w` is a unit vector orthogon
 
 ## Main results
 
+* `HasFDerivAt.eventually_nhdsNE_sphere_ne_zero`: a zero `w` on a sphere of a map whose
+  derivative at `w` is injective on `wᗮ` has no other zero on the sphere near it.
 * `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`: the local index
   of a map on an open subset of the sphere `S ⊆ ℝᵐ⁺¹` at a regular zero is
   `(-1) ^ (m + 1) * sign (det M)`.
@@ -171,6 +173,20 @@ private theorem localIndex_diskBoundarySphereOrientation_add_one
     Manifold.Orientation.toHomologicalOrientation_model_apply,
     ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl]
 
+/-- **A regular zero on a sphere is isolated.** Let `G` have derivative `G'` at a point `w` of the
+sphere of radius `r` about `0` in a finite-dimensional real inner product space, with `G w = 0`,
+and assume that `G'` kills no nonzero vector orthogonal to `w`. Then `G` has no zero on the
+sphere near `w` other than `w`. -/
+theorem _root_.HasFDerivAt.eventually_nhdsNE_sphere_ne_zero {E F : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {G : E → F} {G' : E →L[ℝ] F} {r : ℝ} {w : sphere (0 : E) r} (hG : HasFDerivAt G G' w)
+    (hw : G w = 0) (hG' : ∀ v, ⟪(w : E), v⟫_ℝ = 0 → G' v = 0 → v = 0) :
+    ∀ᶠ z : sphere (0 : E) r in 𝓝[≠] w, G z ≠ 0 := by
+  filter_upwards [(tendsto_subtype_val_nhdsNE w).eventually
+    (hG.eventually_nhdsNE_norm_eq_imp_ne hG')] with z hz
+  rw [← hw]
+  exact hz (by simp [norm_eq_of_mem_sphere])
+
 /-- **The local index on the disc-boundary sphere at a regular zero.** Let
 `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`, `W`
 an open subset of `S`, and `g : W → ℝᵐ` a continuous map with `g w = 0`, which is the restriction
@@ -201,11 +217,10 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m 
     simp
   -- The zero `w` is isolated: `G` has no other zero on the sphere near `w`.
   have hg : ∀ᶠ z in 𝓝[≠] w, g z ≠ 0 := by
-    filter_upwards [((tendsto_subtype_val_nhdsNE _).comp (tendsto_subtype_val_nhdsNE w)).eventually
-      (hG.eventually_nhdsNE_norm_eq_imp_ne ((det_finCases_inner_ne_zero_iff _ G').1 hdet))]
-      with z hz h0
-    refine hz (by simp [norm_eq_of_mem_sphere]) ?_
-    rw [← hgG w, hgw, ← h0, hgG z, Function.comp_apply]
+    filter_upwards [(tendsto_subtype_val_nhdsNE w).eventually
+      (hG.eventually_nhdsNE_sphere_ne_zero (w := w.val) (by rw [← hgG w, hgw])
+        ((det_finCases_inner_ne_zero_iff _ G').1 hdet))] with z hz
+    rwa [hgG z]
   rw [localIndex_diskBoundarySphereOrientation_add_one W w hG g hgG hgw hg hdet]
   ring
 
