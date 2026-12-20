@@ -540,7 +540,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   Hausdorff clause, and the same change makes the range of a chart
   through the new curve fail to be open (#20120, worked out for
   $g\ge2$, $n\ge3$). With the local model, the hypothesis holds of the
-  Deligne–Mumford spaces (#20246). Each `classify` is continuous for the
+  Deligne–Mumford spaces, by an argument checked in #20246 and given in
+  the entry of `ERRATA.md`, though not published in this form. Each `classify` is continuous for the
   classical topology: away from the node charts the family is smoothly
   trivial near a point, and cutting each neck $zw=t$ along
   $|z|=|w|=\sqrt{|t|}$ gives the deformations of [RobbinSalamon2006],
@@ -562,8 +563,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   orbifold charts, which have unfoldings by the universality of the
   Deligne–Mumford family ([RobbinSalamon2006], §§5–6, [Pardon2016],
   §§9.1–9.2); compactness and the Hausdorff property are
-  [RobbinSalamon2006], Theorem 6.6 and Corollary 2.13; and forgetting a mark and
-  stabilizing is the projection of the universal curve
+  [RobbinSalamon2006], Theorem 6.6 and Corollary 2.13; and forgetting a
+  mark and stabilizing is the projection of the universal curve
   ([Pardon2016], §9.1), so `forgetStabilize` is continuous.
 
 ### `Linearization.lean`
