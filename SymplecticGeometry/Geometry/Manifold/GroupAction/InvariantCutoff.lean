@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import Mathlib.Geometry.Manifold.LocalDiffeomorph
+import TauCeti.Algebra.Group.Action.Pointwise.Set
 import TauCeti.Geometry.Manifold.ContMDiff.ChartCutoff
 import TauCeti.Geometry.Manifold.GroupAction.InvariantCutoff
 import TauCeti.Topology.Algebra.Support
@@ -146,19 +147,15 @@ theorem exists_invariant_contMDiff_eq_one {K U : Set M} (hK : IsCompact K)
   have hCU : (univ : Set G) • K ⊆ U := by
     rintro _ ⟨a, -, y, hy, rfl⟩
     exact hKU a y hy
-  have hCinv (g : G) (x : M) (hx : x ∈ (univ : Set G) • K) : g • x ∈ (univ : Set G) • K := by
-    obtain ⟨a, -, y, hy, rfl⟩ := hx
-    exact ⟨g * a, mem_univ _, y, hy, mul_smul g a y⟩
+  have hCinv (g : G) (x : M) (hx : x ∈ (univ : Set G) • K) : g • x ∈ (univ : Set G) • K :=
+    (smul_mem_univ_smul_iff g).2 hx
   obtain ⟨ρ, hρ, hρ1, hρc, hρU, hρ01, hρinv⟩ :=
     hC.exists_contMDiff_one_nhds_tsupport_subset_of_smul_mem I J hU hCU hCinv
   -- `W` is the interior of the level set `ρ = 1`, which is invariant since `ρ` is.
   have hWinv (g : G) (x : M) (hx : x ∈ interior {x | ρ x = 1}) :
-      g • x ∈ interior {x | ρ x = 1} := by
-    have hsub : g • interior {x | ρ x = 1} ⊆ interior {x | ρ x = 1} := by
-      refine interior_maximal ?_ (isOpen_interior.smul g)
-      rintro _ ⟨y, hy, rfl⟩
-      simpa [hρinv] using interior_subset hy
-    exact hsub (smul_mem_smul_set hx)
+      g • x ∈ interior {x | ρ x = 1} :=
+    (isOpenMap_smul g).mapsTo_interior (s := {x | ρ x = 1}) (t := {x | ρ x = 1})
+      (fun y hy ↦ (hρinv g y).trans hy) hx
   exact ⟨ρ, interior {x | ρ x = 1}, hρ, hρ01, hρinv, isOpen_interior,
     hKC.trans (subset_interior_iff_mem_nhdsSet.2 hρ1), hWinv, fun x hx ↦ interior_subset hx,
     hρc, hρU⟩
