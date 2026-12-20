@@ -532,6 +532,14 @@ lemma IsFace.val_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
     (h.emb i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
   simp [IsFace.emb, Fin.val_omitOrderEmb]
 
+/-- The face map at `k` hits every vertex of `t.σ` except `k`. -/
+lemma IsFace.range_emb (h : t.IsFace k t') :
+    Set.range h.emb = {v : Fin (t.n + 1) | (v : ℕ) ≠ k} := by
+  rw [IsFace.emb, RelEmbedding.coe_trans, Set.range_comp, OrderIso.coe_toOrderEmbedding,
+    (Fin.castOrderIso _).surjective.range_eq, Set.image_univ, Fin.range_omitOrderEmb]
+  ext v
+  simp [Fin.ext_iff]
+
 /-- The face map at an interior vertex keeps the first vertex. -/
 @[simp]
 lemma IsFace.emb_zero (h : t.IsFace k t') : h.emb 0 = 0 := by simp [IsFace.emb, h.pos]
