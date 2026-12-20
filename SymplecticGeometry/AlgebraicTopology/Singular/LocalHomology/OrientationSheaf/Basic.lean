@@ -22,7 +22,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Trivialization
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationClass
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
-public import SymplecticGeometry.Data.Set.Image
+public import TauCeti.Data.Set.Image
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Restrict
 import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
@@ -918,7 +918,7 @@ theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M
       (orientationSheafInteriorStalkIso k M I x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
           (S := {x}) (T := {x.val})
-          (Subtype.preimage_val_singleton x).subset
+          (Subtype.val_injective.preimage_singleton x).subset
           (Module.finrank ℝ E) ≫
         (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
   rw [orientationSheafRelBoundaryStalkIso, Iso.trans_hom, Iso.trans_hom,
@@ -942,7 +942,7 @@ theorem germ_orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.
         (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
           (S := {x}) (T := {x.val})
-        (Subtype.preimage_val_singleton x).subset
+        (Subtype.val_injective.preimage_singleton x).subset
         (Module.finrank ℝ E) := by
   rw [orientationSheafRelBoundaryStalkIso_hom, Category.assoc, Category.assoc, Iso.inv_hom_id,
     Category.comp_id, germ_orientationSheafInteriorStalkIso_hom_assoc]

@@ -201,7 +201,7 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
         eqToHom (by rw [hE]) ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
           (S := {x}) (T := {x.val})
-          (Subtype.preimage_val_singleton x).subset (n + 1) := by
+          (Subtype.val_injective.preimage_singleton x).subset (n + 1) := by
   have h : (orientationSheafRelativeConeIso k hE hI).hom.hom.app (op U) ≫
       (orientationSheafRelativeConeIso k hE hI).inv.hom.app (op U) = 𝟙 _ := by
     rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id,
