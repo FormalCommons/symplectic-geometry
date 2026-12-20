@@ -1030,6 +1030,10 @@ lemma mem_support_iff {t : Triple P} : t ∈ W.support empty ↔ W.MemSupport em
 lemma subset_support : {t | ¬ empty (W.obj t)} ⊆ W.support empty :=
   fun _ ht ↦ MemSupport.of_not_empty ht
 
+/-- The object of a triple outside the support satisfies `empty`. -/
+lemma empty_obj_of_notMem_support {t : Triple P} (ht : t ∉ W.support empty) : empty (W.obj t) :=
+  not_not.1 fun h ↦ ht (W.subset_support empty h)
+
 lemma prod_mem_support {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
     (h₂ : t₂ ∈ W.support empty) : t ∈ W.support empty :=
   MemSupport.prod h h₁ h₂
