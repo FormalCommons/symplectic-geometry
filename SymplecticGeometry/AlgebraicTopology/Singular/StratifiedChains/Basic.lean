@@ -803,7 +803,7 @@ theorem map_boundaryPointPairToCompl_eq_zero [HasCoproducts.{w} C] [Preadditive 
   rw [TopPair.singularChainComplexFunctor_obj_map,
     TopPair.singularChainComplexMap_eq_zero_of_fac (boundaryPointPairToCompl p hA) R
       (TopCat.ofHom ⟨fun x ↦ ⟨x.val, fun hx ↦ hBA.subset ⟨x.property, hx⟩⟩, by fun_prop⟩)
-      (by rw [boundaryPointPairToCompl_fst]; rfl),
+      (by rw [boundaryPointPairToCompl_fst]; exact TopCat.ext fun _ ↦ rfl),
     zero_comp, comp_zero]
 
 end PairToCompl
