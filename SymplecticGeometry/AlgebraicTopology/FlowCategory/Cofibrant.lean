@@ -48,8 +48,6 @@ injective linear map, with projective cokernel.
   a product map or a face map of `W` whose sources lie in the support factors through the
   boundary inclusion, by the colimit injection at the boundary stratum
   `FlowModule.prod_top_mem_boundaryStrata` or `FlowModule.face_top_mem_boundaryStrata` gives.
-* `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
-  fewer boundary strata.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
@@ -141,24 +139,6 @@ section ProdFace
 
 variable {W empty t} {t₁ t₂ t' : Triple P} {k : ℕ}
 
-/-- For a product map `h : t.IsProd t₁ t₂` with `t₁` and `t₂` in the support of `W`, the
-product of the top strata of `t₁` and `t₂` is a boundary stratum of `W` at `t`. -/
-theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
-    (h₂ : t₂ ∈ W.support empty) :
-    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t := by
-  refine mem_boundaryStrata_iff.2
-    ⟨W.prod_mem_strata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂), fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp [Stratum.codim_prod] at this
-
-/-- For a face map `h : t.IsFace k t'` with `t'` in the support of `W`, the face of the top
-stratum of `t'` is a boundary stratum of `W` at `t`. -/
-theorem face_top_mem_boundaryStrata (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
-    (Stratum.top t').face h ∈ W.boundaryStrata empty t := by
-  refine mem_boundaryStrata_iff.2 ⟨W.face_mem_strata h (top_mem_strata_iff.2 h'), fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp at this
-
 /-- The product map of `h : t.IsProd t₁ t₂`, for `t₁` and `t₂` in the support of `W`, factors
 through the boundary inclusion at `t`: it is the colimit injection at the boundary stratum
 `Stratum.prod h (top t₁) (top t₂)`, followed by the boundary inclusion, after the
@@ -190,13 +170,6 @@ end ProdFace
 section Map
 
 variable {W W' W'' : FlowModule P C} {empty t}
-
-/-- A flow module whose support lies in the support of another has fewer boundary strata. -/
-theorem boundaryStrata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
-    W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t :=
-  fun _ hs ↦ mem_boundaryStrata_iff.2
-    ⟨strata_subset_of_support_subset h (mem_boundaryStrata_iff.1 hs).1,
-      (mem_boundaryStrata_iff.1 hs).2⟩
 
 variable (f : W ⟶ W') (g : W' ⟶ W'') (hf : W.support empty ⊆ W'.support empty)
   (hg : W'.support empty ⊆ W''.support empty)

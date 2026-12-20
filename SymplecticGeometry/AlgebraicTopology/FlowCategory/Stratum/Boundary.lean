@@ -23,6 +23,11 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
 
 * `FlowModule.boundaryStrata W empty t`: the strata of `W` at `t` other than the top stratum;
   `FlowModule.boundaryStrata_eq_empty_of_notMem`: there are none at a triple outside the support.
+* `FlowModule.prod_top_mem_boundaryStrata`, `FlowModule.face_top_mem_boundaryStrata`: the
+  product of the top strata of the two sides of a product map, and the face of the top stratum
+  along a face map, are boundary strata when their factors lie in the support.
+* `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
+  fewer boundary strata.
 * `FlowModule.factorLT W empty t' t`: `t'` is a factor of a boundary stratum of `W` at `t`.
   `FlowModule.factorLT_of_mem_factors` and `FlowModule.factorLT_factor` give it for the factors
   of a boundary stratum.
@@ -72,6 +77,32 @@ theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
     W.boundaryStrata empty t = ∅ :=
   Set.eq_empty_of_forall_notMem fun _ hs ↦ by
     simpa [strata_eq_empty_iff.2 ht] using (mem_boundaryStrata_iff.1 hs).1
+
+variable {W empty t} {t₁ t₂ : Triple P} in
+/-- For a product map `h : t.IsProd t₁ t₂` with `t₁` and `t₂` in the support of `W`, the
+product of the top strata of `t₁` and `t₂` is a boundary stratum of `W` at `t`. -/
+theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
+    (h₂ : t₂ ∈ W.support empty) :
+    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t := by
+  refine ⟨W.prod_mem_strata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂),
+    fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp [Stratum.codim_prod] at this
+
+variable {W empty t} {t' : Triple P} {k : ℕ} in
+/-- For a face map `h : t.IsFace k t'` with `t'` in the support of `W`, the face of the top
+stratum of `t'` is a boundary stratum of `W` at `t`. -/
+theorem face_top_mem_boundaryStrata (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
+    (Stratum.top t').face h ∈ W.boundaryStrata empty t := by
+  refine ⟨W.face_mem_strata h (top_mem_strata_iff.2 h'), fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp at this
+
+variable {W empty t} {W' : FlowModule P C} in
+/-- A flow module whose support lies in the support of another has fewer boundary strata. -/
+theorem boundaryStrata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
+    W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t :=
+  fun _ hs ↦ ⟨strata_subset_of_support_subset h hs.1, hs.2⟩
 
 /-! ### The order of factors -/
 
