@@ -486,15 +486,15 @@ cell, by the permutation that sorts its image vertices; coherence does not see t
 theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
     (c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)) :
     (K.map f).IsCoherentOrientation n
-        (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c) ↔
+        (OrderedSimplicialChain.map ℤ (addSingletonsMap f le_rfl) (n + 1) c) ↔
       K.IsCoherentOrientation n c := by
-  have hg := addSingletonsMap_injective (K := K) hf
+  have hg := addSingletonsMap_injective hf (le_refl (K.map f))
   have hF (m : ℕ) (σ : RealizationCell (addSingletons ι K) m) :
-      σ.map (addSingletonsMap K f) hg.injOn = addSingletonsCellMap hf m σ :=
-    (addSingletonsCellMap_apply hf m σ).symm
+      σ.map (addSingletonsMap f le_rfl) hg.injOn = addSingletonsCellMap hf le_rfl m σ :=
+    (addSingletonsCellMap_apply hf le_rfl m σ).symm
   have hunit (σ : RealizationCell (addSingletons ι K) (n + 1)) :
-      IsUnit (OrderedSimplicialChain.map ℤ (addSingletonsMap K f) (n + 1) c
-        (addSingletonsCellMap hf (n + 1) σ)) ↔ IsUnit (c σ) := by
+      IsUnit (OrderedSimplicialChain.map ℤ (addSingletonsMap f le_rfl) (n + 1) c
+        (addSingletonsCellMap hf le_rfl (n + 1) σ)) ↔ IsUnit (c σ) := by
     obtain ⟨u, hu⟩ := OrderedSimplicialChain.exists_map_apply_map_eq_units_smul ℤ hg σ
     rw [← hF, hu, Units.smul_def, smul_eq_mul, Units.isUnit_units_mul]
   rw [isCoherentOrientation_iff, isCoherentOrientation_iff, ← LinearMap.comp_apply,
@@ -511,10 +511,10 @@ theorem isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ)
 theorem exists_isCoherentOrientation_map_iff (hf : Function.Injective f) (n : ℕ) :
     (∃ c, (K.map f).IsCoherentOrientation n c) ↔ ∃ c, K.IsCoherentOrientation n c := by
   refine ⟨fun ⟨c', h⟩ => ?_, fun ⟨c, h⟩ => ⟨_, (isCoherentOrientation_map_iff hf n c).mpr h⟩⟩
-  obtain ⟨c, rfl⟩ := OrderedSimplicialChain.map_surjective (R := ℤ) (f := addSingletonsMap K f)
+  obtain ⟨c, rfl⟩ := OrderedSimplicialChain.map_surjective (R := ℤ) (f := addSingletonsMap f le_rfl)
     (fun d => by
       obtain ⟨σ, rfl⟩ := addSingletonsCellMap_surjective hf n d
-      exact ⟨σ, _, (addSingletonsCellMap_apply hf (n + 1) σ).symm⟩) c'
+      exact ⟨σ, _, (addSingletonsCellMap_apply hf le_rfl (n + 1) σ).symm⟩) c'
   exact ⟨c, (isCoherentOrientation_map_iff hf n c).mp h⟩
 
 /-- An injective relabeling of `K` is a pseudomanifold of dimension `k` exactly when `K`

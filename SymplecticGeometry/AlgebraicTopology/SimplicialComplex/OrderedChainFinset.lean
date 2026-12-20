@@ -44,6 +44,8 @@ finite sets, where no complex and no dimension is fixed.
   with `n + 2` elements.
 * `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_of_mem_relativeTopCycles`: the
   function of a relative top cycle of dimension `k` is supported on faces with `k + 1` elements.
+* `PreAbstractSimplicialComplex.filter_toFinsetFinsupp_of_mem_relativeTopCycles`: restricting
+  the function of a relative top cycle to the faces of `K` changes nothing.
 
 ## References
 
@@ -238,6 +240,17 @@ theorem mem_and_card_of_mem_support_of_mem_relativeTopCycles [LinearOrder ι]
     σ ∈ K ∧ #σ = k + 1 :=
   ⟨(mem_relativeTopCycles_iff_toFinsetFinsupp.1 hz).1 σ hσ,
     (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ z) σ hσ).2⟩
+
+open TauCeti.OrderedSimplicialChain in
+/-- The function on finite sets of a relative top cycle `z` of `K` is supported on the faces of
+`K`: restricting it to them changes nothing. -/
+theorem filter_toFinsetFinsupp_of_mem_relativeTopCycles [LinearOrder ι]
+    {K : PreAbstractSimplicialComplex ι} [DecidablePred (· ∈ K)] {k : ℕ}
+    {z : TauCeti.OrderedSimplicialChain (addSingletons ι K) ℤ k}
+    (hz : z ∈ K.relativeTopCycles ℤ k) :
+    (toFinsetFinsupp ℤ k z).filter (· ∈ K) = toFinsetFinsupp ℤ k z :=
+  (Finsupp.filter_eq_self_iff _ _).mpr fun _ hσ ↦
+    (mem_and_card_of_mem_support_of_mem_relativeTopCycles hz (Finsupp.mem_support_iff.mpr hσ)).1
 
 end PreAbstractSimplicialComplex
 

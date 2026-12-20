@@ -110,7 +110,7 @@ theorem sphereBundleHomotopy_fst_apply
     (sphereBundleHomotopy P).fst p =
       TotalSpace.mk' (ULift.{u} ℂ) (sphereBundleHomeomorph P p.2 : TotalSpace _ _).proj
         ((p.1 : ℝ) • (sphereBundleHomeomorph P p.2 : TotalSpace (ULift.{u} ℂ) _).snd) :=
-  (DFunLike.congr_fun (TopPair.Homotopy.ofHomotopyFst_fst _ _) p).trans <|
+  (TopPair.Homotopy.ofHomotopyFst_fst_apply _ _ p).trans <|
     (ContinuousMap.Homotopy.cast_apply _ _ _ p).trans <|
       (VectorBundle.scaleHomotopy_apply _ p).trans <|
         congrArg (fun w : TotalSpace (ULift.{u} ℂ) (lineBundle P) ↦
@@ -176,7 +176,7 @@ theorem lineBundleHomotopy_fst_apply (p : unitInterval × (lineBundlePair.obj P)
     (lineBundleHomotopy P).fst p =
       TotalSpace.mk' (ULift.{u} ℂ) (p.2 : TotalSpace (ULift.{u} ℂ) (lineBundle P)).proj
         ((p.1 : ℝ) • (p.2 : TotalSpace (ULift.{u} ℂ) (lineBundle P)).snd) :=
-  (DFunLike.congr_fun (TopPair.Homotopy.ofHomotopyFst_fst _ _) p).trans <|
+  (TopPair.Homotopy.ofHomotopyFst_fst_apply _ _ p).trans <|
     (ContinuousMap.Homotopy.cast_apply _ _ _ p).trans (VectorBundle.scaleHomotopy_apply _ p)
 
 /-- **Naturality of the fibrewise contraction**: it commutes, on ambient spaces, with the map

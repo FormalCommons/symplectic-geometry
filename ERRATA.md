@@ -3345,7 +3345,8 @@ Palais1960.
   all triples of an open set of the base, a finite-dimensional real vector
   space $E_\alpha$ and a bundle map, which do not form a type. The design
   (`design/virtual-fundamental-class.md`, `ZeroSet/Atlas.lean`) indexes
-  `sectionZeroSetAtlas` by `SectionThickeningIndex`, the triples with
+  `sectionZeroSetAtlas` and `sectionZeroSetAtlasOfBoundaryless` by
+  `SectionThickeningIndex`, the triples with
   $E_\alpha$ = `EuclideanSpace ℝ (Fin n)` for some `n`. Every
   finite-dimensional space is isomorphic to one of these, so the library's
   atlas contains a copy of each of the plan's indices, and the virtual
