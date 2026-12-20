@@ -10,6 +10,7 @@ public import SymplecticGeometry.Data.Set.Restrict
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Data.Set.Image
 public import TauCeti.Data.Set.Restrict
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Stratified chains on the preimage of a lower set of strata
@@ -583,7 +584,7 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom
       ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
       TopCat.restrictPreimagePairMap_fst_apply, stratumPairToBoundary_fst, TopCat.ofHom_apply]
     refine Subtype.ext (Subtype.ext ?_)
-    rw [ContinuousMap.inclusion_apply_coe,
+    rw [ContinuousMap.inclusion_apply,
       TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply,
       stratumPairAlongRestrictPreimageIso_inv_fst_apply,
       stratumPairAlongRestrictPreimageIso_hom_fst_apply])

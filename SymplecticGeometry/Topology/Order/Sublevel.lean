@@ -11,6 +11,7 @@ public import Mathlib.Topology.Separation.Regular
 public import Mathlib.Topology.Sets.Opens
 public import TauCeti.Topology.Order.Sublevel
 import Mathlib.Tactic.Linarith
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 /-!
 # Sublevel sets of continuous functions
 
@@ -227,23 +228,14 @@ open CategoryTheory
 variable {X : Type*} [TopologicalSpace X] {β : Type*} [Preorder β] (f : X → β) {a b a' b' : β}
   (hab : a ≤ b) (ha'b' : a' ≤ b') (haa' : a ≤ a') (hbb' : b ≤ b')
 
-/- The two lemmas below are `simp ↓`, so that `simp` uses them before it rewrites the map of
-ambient spaces by `TopPair.Hom.fst_comp` and `TauCeti.sublevelPairInclusion_fst`: the inclusion
-that the latter gives is typed by the ambient spaces of the pairs, and `simp` cannot then use
-`ContinuousMap.inclusion_apply_coe` on it. -/
-
 /-- On ambient spaces, the inclusion of sublevel pairs `({f ≤ b}, {f ≤ a}) ⟶ ({f ≤ b'}, {f ≤ a'})`
 sends a point of `{f ≤ b}` to the same point of `X`. -/
-@[simp↓]
 theorem coe_sublevelPairInclusion_fst_apply (x : (sublevelPair f hab).fst) :
     (TopPair.Hom.fst (sublevelPairInclusion f hab ha'b' haa' hbb') x).val = x.val := by
-  rw [sublevelPairInclusion_fst]
-  -- `exact`, not `rw` or `simp`: see the comment above on the type of the inclusion.
-  exact ContinuousMap.inclusion_apply_coe _ x
+  simp [sublevelPairInclusion_fst]
 
 /-- On ambient spaces, a map of pairs `φ` into `({f ≤ b}, {f ≤ a})` followed by the inclusion into
 `({f ≤ b'}, {f ≤ a'})` sends each point to the point of `X` that `φ` sends it to. -/
-@[simp↓]
 theorem coe_comp_sublevelPairInclusion_fst_apply {P : TopPair} (φ : P ⟶ sublevelPair f hab)
     (x : P.fst) :
     (TopPair.Hom.fst (φ ≫ sublevelPairInclusion f hab ha'b' haa' hbb') x).val =
@@ -260,7 +252,7 @@ theorem sublevelPairInclusion_snd :
   ext y
   refine Subtype.ext ((TopPair.ofInclusionMap_snd_apply _ _ y).trans ?_)
   rw [TopCat.ofHom_apply, coe_sublevelInclusion_apply]
-  exact ContinuousMap.inclusion_apply_coe _ _
+  simp
 
 end TauCeti
 
