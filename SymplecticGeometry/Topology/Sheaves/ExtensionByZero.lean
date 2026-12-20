@@ -68,9 +68,10 @@ range (Mathlib's `Topology.IsOpenEmbedding.sheafPullbackIso`, then
 `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
 `SymplecticGeometry/Topology/Sheaves/Restrict.lean`). The counit of extension by zero from
 the range then gives a morphism `f_! f^* G ⟶ G`, natural in `G`
-(`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`), which is an isomorphism when the
-stalks of `G` vanish off the range of `f`
-(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`).
+(`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the stalks of `G` vanish off
+the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the range, applied to the
+identification of `f^* G` with the restriction of `G`, gives an isomorphism `f_! f^* G ≅ G`
+(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this one.
 
 ## References
 
@@ -450,32 +451,32 @@ noncomputable def pullbackCompExtendByZeroCounit :
       ((hf.isOpenMap.functor.obj ⊤).extendByZero C) ≫
       ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).counit
 
-/-- For an open embedding `f`, the morphism `f_! f^* G ⟶ G` is an isomorphism when the stalks of
-`G` vanish at the points outside the range of `f`. -/
-theorem isIso_pullbackCompExtendByZeroCounit_app {G : Y.Sheaf C}
-    (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
-    IsIso ((hf.pullbackCompExtendByZeroCounit C).app G) :=
-  have := (hf.isOpenMap.functor.obj ⊤).isIso_extendByZeroAdjunction_counit_app
-    fun y hy ↦ hG y fun ⟨x, hx⟩ ↦ hy ⟨x, trivial, hx⟩
-  IsIso.comp_isIso' (inferInstance : IsIso ((hf.extendByZero C).map
-      ((sheafPullbackIso C hf).hom.app G)))
-    (IsIso.comp_isIso' (inferInstance : IsIso (((hf.isOpenMap.functor.obj ⊤).extendByZero C).map
-      ((hf.sheafPullbackCompPushforwardIso C).hom.app G))) this)
-
 /-- **A sheaf supported on the range of an open embedding is the extension by zero of its
 pullback.** For an open embedding `f : X ⟶ Y` and a sheaf `G` on `Y` whose stalks vanish at the
 points outside the range of `f`, the extension by zero `f_! f^* G` of its sheaf pullback is
-isomorphic to `G`, by `Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`. -/
+isomorphic to `G`. It is the inverse of `TopologicalSpace.Opens.isoExtendByZeroObj` for the range
+`f(X)`, applied to the identification of the restriction of `G` to `f(X)` with the pushforward of
+`f^* G` along `X ≅ f(X)`; its morphism is `Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`
+(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso_hom`). -/
 noncomputable def extendByZeroObjPullbackObjIso {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
     (hf.extendByZero C).obj ((TopCat.Sheaf.pullback C f).obj G) ≅ G :=
-  have := hf.isIso_pullbackCompExtendByZeroCounit_app hG
-  asIso ((hf.pullbackCompExtendByZeroCounit C).app G)
+  ((hf.isOpenMap.functor.obj ⊤).isoExtendByZeroObj
+    (fun y hy ↦ hG y fun ⟨x, hx⟩ ↦ hy ⟨x, trivial, hx⟩)
+    (((hf.sheafPullbackCompPushforwardIso C).app G).symm ≪≫
+      (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).mapIso
+        ((sheafPullbackIso C hf).app G).symm)).symm
 
 theorem extendByZeroObjPullbackObjIso_hom {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
-    (hf.extendByZeroObjPullbackObjIso hG).hom = (hf.pullbackCompExtendByZeroCounit C).app G :=
-  (rfl)
+    (hf.extendByZeroObjPullbackObjIso hG).hom = (hf.pullbackCompExtendByZeroCounit C).app G := by
+  rw [extendByZeroObjPullbackObjIso, Iso.symm_hom, Opens.isoExtendByZeroObj_inv]
+  simp only [pullbackCompExtendByZeroCounit, NatTrans.comp_app, Functor.whiskerRight_app,
+    Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv, Iso.app_hom, Functor.map_comp,
+    Category.assoc]
+  -- `(hf.extendByZero C).map` is `(f(X)).extendByZero C` of the pushforward map by definition
+  -- (`extendByZero_def`); rewriting with it fails, as the goal's type mentions both functors
+  rfl
 
 end Pullback
 
