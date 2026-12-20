@@ -24,9 +24,10 @@ Let `ω` be a symplectic form on `M` and `ψ : M → M` a `C²` map with a fixed
 (`TauCeti.SmoothTwoForm.IsSymplectic.integrableOn_eval₂_mfderiv_Ici_prod_Icc`).
 
 This is the form a Floer half-cylinder takes after it is untwisted by the Hamiltonian flow (Tau
-Ceti's `Floer/Untwisting/`): `ψ` is then the time-one map of the flow, `p` the starting point of
-the limit orbit, and the area density of `v` the Floer energy density of the original map
-(`TauCeti.SmoothTwoForm.IsSymplectic.floerEnergyDensity_timeDependentFlowOf`).
+Ceti's `Floer/Untwisting/`): `ψ` is then the inverse `φ_{1,0}` of the time-one map `φ_{0,1}` of
+the flow (`TauCeti.SmoothTwoForm.forall_timeDependentFlowOf_add_one_eq_iff`), `p` the starting
+point of the limit orbit, and the area density of `v` the Floer energy density of the original
+map (`TauCeti.SmoothTwoForm.IsSymplectic.floerEnergyDensity_timeDependentFlowOf`).
 
 **The proof.** Near `p`, `ω = dα` for a one-form `α`, and `ψ^* α - α = df` for a function `f`
 (`TauCeti.exists_mextDeriv_eq_and_mextDeriv_ofFunction_eq_mpullback_sub`). Fix a compact ball `B`
