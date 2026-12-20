@@ -27,8 +27,8 @@ chains along the collar segment see the point `q` of the segment at depth `1 / 2
   chains of `M^{<t}` at `p`, of dimension `dim t - 1`, to the relative chains of
   `(Y, Y \ c.segment)` with coefficients in the line of `t`. It is built as
   `SymplecticGeometry.closedStratumBoundaryToPointCompl`, with the inclusion of pairs
-  `TopPair.inclusionToCompl` into `(Y, Y \ c.segment)` in place of
-  `SymplecticGeometry.boundaryPointPairMap`; this is a map of pairs because `M^{<t}`
+  `TopPair.inclusionToCompl` into `(Y, Y \ c.segment)` in place of the one into
+  `(Y, Y \ {p})`; this is a map of pairs because `M^{<t}`
   meets the segment only in `p`
   (`SymplecticGeometry.CollarChartData.preimage_val_inter_preimage_val_segment_subset`).
 * `SymplecticGeometry.closedStratumBoundaryToSegmentCompl_comp_map_singleton`: followed by the
@@ -109,7 +109,7 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
   rw [closedStratumBoundaryToSegmentCompl_def, closedStratumBoundaryToPointCompl_def,
     boundaryPointChainsMap_def, Category.assoc, Category.assoc, ← Functor.map_comp]
   congr 3
-  rw [TopPair.inclusionToCompl_comp_ofSubsetMap, boundaryPointPairMap_def]
+  rw [TopPair.inclusionToCompl_comp_ofSubsetMap]
 
 /-- The map `closedStratumBoundaryToSegmentCompl`, to the relative chains of
 `(Y, Y \ c.segment)`, followed by the map to the relative chains of `(Y, Y \ {q})`, for the point

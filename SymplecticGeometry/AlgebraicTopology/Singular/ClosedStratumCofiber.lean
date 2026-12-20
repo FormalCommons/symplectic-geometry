@@ -111,7 +111,7 @@ theorem stratifiedChainsι_closedStratumBoundaryToPointCompl_f_zero {s : S} (hst
     stratifiedChainsι_stratifiedChainsToPointCompl_f_zero_assoc, ← comp_f, ← comp_f,
     stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom_assoc (IsLowerSet.Iio t)
       p Iio_subset_Iic_self (IsLowerSet.Iic t), stratumChainsToPair_comp_boundaryPointChainsMap,
-    stratumPairToBoundary_comp_boundaryPointPairMap, closedStratumPieceIso_inv, Category.assoc,
+    stratumPairToBoundary_comp_inclusionToCompl, closedStratumPieceIso_inv, Category.assoc,
     StratumLines.coboundaryToTop_def]
 
 /-- On the chains of a stratum of codimension at least one of `M^{<t}`, the map
@@ -190,7 +190,7 @@ private lemma ιTotal_closedStratumBoundaryToPointCompl_f_zero (q : ℕ) :
   rw [ι_stratifiedChainsColumnZeroToPointCompl_assoc,
     stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom_assoc (IsLowerSet.Iio t)
       p Iio_subset_Iic_self (IsLowerSet.Iic t), stratumChainsToPair_comp_boundaryPointChainsMap,
-    stratumPairToBoundary_comp_boundaryPointPairMap, StratumLines.coboundaryToTop_def,
+    stratumPairToBoundary_comp_inclusionToCompl, StratumLines.coboundaryToTop_def,
     ← (Iso.inv_comp_eq _).2 (ι_closedStratumColumnSuccIso_hom p L 0 hst
       (by push_cast at hs ⊢; omega)), Category.assoc, Category.assoc, Iso.hom_inv_id_assoc,
     closedStratumColumnZeroIso_hom,
