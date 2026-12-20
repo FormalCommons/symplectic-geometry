@@ -6,10 +6,12 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndStrip
+public import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Integration.RectangleBound
 import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PeriodicGlue
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndSubdivision
+import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
 /-!
 # Thin smooth cylinders from the far loops of an end to the limit loop
@@ -39,6 +41,16 @@ The construction puts together three steps:
   depend on `r`, and lets the estimates on `[0, 1]` hold for every `r`. Near each cut the pieces
   agree, read on `M`, so `periodicPiecewise` glues them to a smooth map
   (`contMDiff_periodicPiecewise`).
+
+`SymplecticGeometry.Floer.exists_endCylinder_tendsto_rectangleIntegral` deduces that the integral
+of a continuous two-form `φ` over `f T` on `[0, 1] × [0, 1]` tends to `0`. By periodicity in `t`
+(`TauCeti.rectangleIntegral_comp_add_snd_of_periodic`) this integral is the sum of the integrals
+over the strips, and on each strip it is bounded through the strip's chart
+(`TauCeti.norm_rectangleIntegral_le_of_eqOn_extChartAt_symm_comp`) by a bound on `φ` in that chart
+times the bounded `t`-derivative times the `r`-derivative, which tends to `0`. This replaces, for
+ends that converge only in local charts, the estimate that Tau Ceti makes for its blend of a
+cylinder into a loop inside one partial diffeomorphism (the private
+`norm_rectangleIntegral_blend_le` of `TauCeti.Geometry.Symplectic.Floer.Cap.Asymptotic.Area`).
 
 ## References
 
@@ -324,6 +336,93 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
     have hxt : x t = x (t - k) := by simpa using hxk (t - k) k
     rw [hfeq T i k hk, hxt]
     exact hT i (σ r, t - k) (hbox i (z := (r, t - k)) ⟨hk.1, hk.2.le⟩)
+
+/-- **Thin smooth cylinders of small area from the far loops of an end.** Let `x : ℝ → M` be a
+smooth loop and `u : ℝ × ℝ → M` a smooth cylinder, both of period one in `t`, whose loops
+`u (s, ·)` converge to `x` in `C¹` in the charts `extChartAt I (x t₀)` as `s → ∞`, as in
+`exists_endCylinder`, and let `φ` be a continuous two-form on `M`.
+
+Then there are maps `f T : ℝ × ℝ → M` such that, for `T` large, `f T` is smooth, has period one
+in `t`, is `u (T, t)` for `r ≤ 1 / 4` and `x t` for `r ≥ 3 / 4`; the integral of `φ` over `f T` on
+`[0, 1] × [0, 1]` tends to `0` as `T → ∞`; and `f T` converges to `x` uniformly on `ℝ × ℝ`. -/
+theorem exists_endCylinder_tendsto_rectangleIntegral {F : Type*} [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {φ : TauCeti.RoughForm I M F 2} (hφ : TauCeti.IsSmoothForm I 0 φ) {x : ℝ → M}
+    (hx : ContMDiff 𝓘(ℝ) I ∞ x) (hxper : ∀ t, x (t + 1) = x t)
+    {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
+    (huper : ∀ s t, u (s, t + 1) = u (s, t))
+    (hconv : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
+        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
+    ∃ f : ℝ → ℝ × ℝ → M,
+      (∀ᶠ T in atTop, ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ (f T) ∧
+        (∀ r t, f T (r, t + 1) = f T (r, t)) ∧
+        (∀ r ≤ 1 / 4, ∀ t, f T (r, t) = u (T, t)) ∧
+        (∀ r, 3 / 4 ≤ r → ∀ t, f T (r, t) = x t)) ∧
+      Tendsto (fun T ↦ TauCeti.rectangleIntegral φ (f T) (0, 0) (1, 1)) atTop (𝓝 0) ∧
+      ∀ W ∈ 𝓝ˢ (diagonal M), ∀ᶠ T in atTop, ∀ r t, (f T (r, t), x t) ∈ W := by
+  obtain ⟨n, -, τ, hτ, hl, p, K, hK, f, g, hf, ⟨C, hC⟩, hsmall, hW⟩ :=
+    exists_endCylinder hx hxper hu huper hconv
+  refine ⟨f, hf.mono fun T hT ↦ ⟨hT.1, hT.2.1, hT.2.2.1, hT.2.2.2.1⟩, ?_, hW⟩
+  have hlen (i : Fin n) : τ i.castSucc ≤ τ i.succ := (hτ Fin.castSucc_lt_succ).le
+  -- A bound for `φ` in the chart of each strip, on the compact set where `g T i` takes values.
+  have hB (i : Fin n) : ∃ B, ∀ q ∈ K i, ‖φ.inChartAt (x (p i)) q‖ ≤ B :=
+    (hK i).1.exists_bound_of_continuousOn ((hφ.continuousOn_inChartAt _).mono (hK i).2)
+  choose B hB using hB
+  -- The integral over each strip is at most a constant times the bound on the `r`-derivative.
+  have hstrip : ∀ ε > 0, ∀ᶠ T in atTop, ∀ i : Fin n,
+      ‖TauCeti.rectangleIntegral φ (f T) (0, τ i.castSucc) (1, τ i.succ)‖ ≤
+        B i * C * (τ i.succ - τ i.castSucc) * ε := by
+    intro ε hε
+    filter_upwards [hf, hC, hsmall ε hε] with T hT hTC hTε i
+    have hsub : uIoo (0 : ℝ) 1 ×ˢ uIoo (τ i.castSucc) (τ i.succ) ⊆
+        (univ : Set ℝ) ×ˢ Icc (τ i.castSucc) (τ i.succ) := fun z hz ↦
+      ⟨trivial, Ioo_subset_Icc_self (by simpa [uIoo_of_le (hlen i)] using hz.2)⟩
+    have hle := TauCeti.norm_rectangleIntegral_le_of_eqOn_extChartAt_symm_comp (φ := φ)
+      (a := (0, τ i.castSucc)) (b := (1, τ i.succ)) (A₁ := ε) (A₂ := C)
+      (fun z hz ↦ (hT.2.2.2.2 i z ⟨trivial, by simpa [uIcc_of_le (hlen i)] using hz.2⟩).1)
+      ((hK i).2.trans_eq (isOpen_extChartAt_target _).interior_eq.symm)
+      (fun z hz ↦ (hT.2.2.2.2 i z (hsub hz)).2.1.differentiableAt (by simp))
+      (fun z hz ↦ (hT.2.2.2.2 i z (hsub hz)).2.2) (hB i) (fun z hz ↦ hTε i z (hsub hz))
+      (fun z hz ↦ hTC i z (hsub hz))
+    refine hle.trans_eq ?_
+    simp only [sub_zero, abs_one, abs_of_nonneg (sub_nonneg.2 (hlen i))]
+    ring
+  -- The integral over `[0, 1] × [0, 1]` is the sum of the integrals over the strips.
+  set τ' : ℕ → ℝ := fun k ↦ τ ⟨min k n, by omega⟩
+  have hτ'0 : τ' 0 = τ 0 := by simp [τ']
+  have hτ'n : τ' n = τ 0 + 1 := by rw [← hl]; simp [τ', Fin.last]
+  have hτ'i (i : Fin n) : τ' i = τ i.castSucc :=
+    congrArg τ (Fin.ext (by simp))
+  have hτ'i1 (i : Fin n) : τ' (i + 1) = τ i.succ :=
+    congrArg τ (Fin.ext (by simp))
+  have hsum : ∀ᶠ T in atTop, TauCeti.rectangleIntegral φ (f T) (0, 0) (1, 1) =
+      ∑ i : Fin n, TauCeti.rectangleIntegral φ (f T) (0, τ i.castSucc) (1, τ i.succ) := by
+    filter_upwards [hf] with T hT
+    have hmd : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I (f T) := hT.1.mdifferentiable (by simp)
+    -- By periodicity, the integral over `[0, 1] × [0, 1]` is that over `[0, 1] × [τ 0, τ 0 + 1]`.
+    have hrot := TauCeti.rectangleIntegral_comp_add_snd_of_periodic φ hmd (T := 1)
+      (fun z ↦ hT.2.1 z.1 z.2) (τ 0) 0 1 0
+    rw [TauCeti.rectangleIntegral_comp_add_right φ hmd] at hrot
+    have hadd := TauCeti.sum_rectangleIntegral_adjacent_snd hφ (hT.1.of_le (by simp)) 0 1 τ' n
+    rw [hτ'0, hτ'n, ← Fin.sum_univ_eq_sum_range] at hadd
+    simp only [hτ'i, hτ'i1] at hadd
+    rw [hadd]
+    simpa [add_comm] using hrot.symm
+  -- Hence the integral is at most a fixed constant times any bound on the `r`-derivatives.
+  set D := ∑ i : Fin n, B i * C * (τ i.succ - τ i.castSucc)
+  refine NormedAddGroup.tendsto_nhds_zero.2 fun δ hδ ↦ ?_
+  have hε : 0 < δ / (|D| + 1) := by positivity
+  filter_upwards [hsum, hstrip _ hε] with T hT hT'
+  rw [hT]
+  calc _ ≤ ∑ i : Fin n, ‖TauCeti.rectangleIntegral φ (f T) (0, τ i.castSucc) (1, τ i.succ)‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ i : Fin n, B i * C * (τ i.succ - τ i.castSucc) * (δ / (|D| + 1)) :=
+        Finset.sum_le_sum fun i _ ↦ hT' i
+    _ = D * (δ / (|D| + 1)) := (Finset.sum_mul _ _ _).symm
+    _ ≤ |D| * (δ / (|D| + 1)) := by gcongr; exact le_abs_self D
+    _ < δ := by
+        rw [mul_div_assoc', div_lt_iff₀ (by positivity)]
+        nlinarith [abs_nonneg D]
 
 end SymplecticGeometry.Floer
 
