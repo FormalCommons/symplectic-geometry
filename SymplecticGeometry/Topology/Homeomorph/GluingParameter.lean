@@ -13,7 +13,7 @@ import SymplecticGeometry.Topology.Homeomorph.FiberwiseStrictMono
 # Changing a gluing parameter by a bounded correction of its logarithm
 
 A gluing parameter `τ ∈ [0, b]` usually stands for the time `t = -log τ`, with `τ = 0` for
-`t = ∞`. Let `k` be a function on `[0, b] × Q`, with `Q` a compact set of a Hausdorff space, that
+`t = ∞`. Let `k` be a function on `[0, b] × Q`, with `Q` a compact Hausdorff subspace of `X`, that
 is continuous and bounded below where `τ > 0`, and such that, in each fibre `{p}`, the corrected
 time `-log τ + k (τ, p)` is strictly decreasing in `τ`. Then the corrected parameter
 `τ * e ^ (-k (τ, p)) = e ^ (-(-log τ + k (τ, p)))` is again a gluing parameter: the map
@@ -35,10 +35,10 @@ open Set Filter Topology
 
 namespace SymplecticGeometry
 
-variable {X : Type*} [TopologicalSpace X] [T2Space X] {Q : Set X} {b R : ℝ}
+variable {X : Type*} [TopologicalSpace X] {Q : Set X} [T2Space Q] {b R : ℝ}
 
 /-- **Changing a gluing parameter by a bounded correction of its logarithm.** Let `Q` be a
-compact set of a Hausdorff space, `b > 0`, and `k` a function on `[0, b] × Q` that is continuous
+compact Hausdorff subspace of `X`, `b > 0`, and `k` a function on `[0, b] × Q` that is continuous
 and bounded below by `-R` on the points with `τ > 0`, and such that for every two
 points `(σ, p)` and `(τ, p)` with `0 < σ < τ` the corrected times satisfy
 `-log τ + k (τ, p) < -log σ + k (σ, p)`. Then there is a continuous function `r > 0` on `Q` such
