@@ -29,6 +29,9 @@ Three of them keep the constant `c`:
 So conjugating by linear isometry equivalences, such as `LinearIsometryEquiv.prodComm` for
 `Prod.swap`, keeps the estimate.
 
+A fourth, `ApproximatesLinearOn.comp`, composes two maps that both approximate linear maps, with
+a constant made of the two constants and the norms of the linear maps.
+
 The last one reads a map on a product. Let `j : X × Y ≃L[ℝ] W` be a continuous linear
 equivalence and `L` an operator of `W` that `j` turns into a product `S × T` on the two axes. A
 map of `W` whose derivative stays within `δ` of `L` on the image of a convex set `s`, read on
@@ -43,6 +46,8 @@ and applies Tau Ceti's `Convex.approximatesLinearOn_of_nnnorm_fderiv_sub_le`.
 * `ApproximatesLinearOn.congr`, `ApproximatesLinearOn.linearIsometry_comp`,
   `ApproximatesLinearOn.comp_linearIsometry`: the estimate for a map that agrees on `s`, and for
   compositions with linear isometries, with the same constant.
+* `ApproximatesLinearOn.comp`: the estimate for `f ∘ g`, when `f` and `g` both approximate
+  linear maps.
 * `Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`: on a convex set of `X × Y`, a map
   of `W` whose derivative is within `δ` of an operator `L`, read through an equivalence
   `j : X × Y ≃L[ℝ] W`, approximates the product of the restrictions of `L` with constant
@@ -85,6 +90,31 @@ theorem comp_linearIsometry (hf : ApproximatesLinearOn f f' s c) (e : G →ₗ�
     rw [← map_sub, e.norm_map] at h
     simpa only [Function.comp_apply, ContinuousLinearMap.comp_apply,
       LinearIsometry.coe_toContinuousLinearMap, map_sub] using h
+
+/-- **Composition.** If `f` approximates `f'` on `s` with constant `c`, and `g` approximates `g'`
+on `t` with constant `d` and maps `t` into `s`, then `f ∘ g` approximates `f' ∘ g'` on `t`, with
+constant `c * (‖g'‖₊ + d) + ‖f'‖₊ * d`. -/
+theorem comp {g : G → E} {g' : G →L[𝕜] E} {t : Set G} {d : NNReal}
+    (hf : ApproximatesLinearOn f f' s c) (hg : ApproximatesLinearOn g g' t d)
+    (hgt : MapsTo g t s) :
+    ApproximatesLinearOn (f ∘ g) (f'.comp g') t (c * (‖g'‖₊ + d) + ‖f'‖₊ * d) :=
+  fun x hx y hy ↦ by
+    have h₁ := hf _ (hgt hx) _ (hgt hy)
+    have h₂ := hg _ hx _ hy
+    have h₃ : ‖g x - g y‖ ≤ (‖g'‖ + d) * ‖x - y‖ :=
+      calc ‖g x - g y‖ = ‖(g x - g y - g' (x - y)) + g' (x - y)‖ := by rw [sub_add_cancel]
+        _ ≤ d * ‖x - y‖ + ‖g'‖ * ‖x - y‖ := norm_add_le_of_le h₂ (g'.le_opNorm _)
+        _ = (‖g'‖ + d) * ‖x - y‖ := by ring
+    calc ‖(f ∘ g) x - (f ∘ g) y - f'.comp g' (x - y)‖
+        = ‖(f (g x) - f (g y) - f' (g x - g y)) + f' (g x - g y - g' (x - y))‖ := by
+          rw [map_sub f' (g x - g y), Function.comp_apply, Function.comp_apply,
+            ContinuousLinearMap.comp_apply]
+          congr 1
+          abel
+      _ ≤ c * ‖g x - g y‖ + ‖f'‖ * (d * ‖x - y‖) :=
+          norm_add_le_of_le h₁ ((f'.le_opNorm _).trans (by gcongr))
+      _ ≤ c * ((‖g'‖ + d) * ‖x - y‖) + ‖f'‖ * (d * ‖x - y‖) := by gcongr
+      _ = (c * (‖g'‖₊ + d) + ‖f'‖₊ * d : NNReal) * ‖x - y‖ := by push_cast; ring
 
 end ApproximatesLinearOn
 
