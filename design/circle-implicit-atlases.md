@@ -405,7 +405,7 @@ records.
 | File | Contents |
 |---|---|
 | `Topology/ImplicitAtlas/Circle/Basic.lean` | almost free actions, equivariant implicit atlases, local $S^1$-orientability |
-| `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in a file of its own under `Topology/ImplicitAtlas/Circle/` |
+| `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in `Topology/ImplicitAtlas/Circle/Chains/Homology.lean` |
 | `Topology/ImplicitAtlas/Circle/Orbit.lean` | equivariant retraction onto an almost free orbit, vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
@@ -487,7 +487,7 @@ namespace is named.
   `crossProduct_assoc` (against Tau Ceti's cross product) and
   `transfer_crossProduct`.
 - `circleChains.mono_map_of_subset`: injectivity for invariant subpairs.
-- `circleChains.homologyIso` (in a file of its own under `Circle/`): the
+- `circleChains.homologyIso` (in `Circle/Chains/Homology.lean`): the
   isomorphism of its homology in chain
   degree $j$ with the singular homology of the pair of Borel constructions
   $(B(Y),B(Y'))$ in degree $j$, through the Thom isomorphism of the line
@@ -760,8 +760,8 @@ by the building issues of the other parts named.
    `Circle/Chains/Basic.lean`: the universal space, the Borel constructions as principal bundles, the cone, transfer,
    injectivity; the product in `Circle/CrossProduct.lean`. No blockers.
 3. **Equivariant chains compute equivariant homology.**
-   The line bundle in `Circle/LineBundle/Basic.lean`; then `homologyIso`, in a
-   file of its own under `Circle/`; in `Circle/Gysin.lean` and
+   The line bundle in `Circle/LineBundle/Basic.lean`; then `homologyIso`, in
+   `Circle/Chains/Homology.lean`; in `Circle/Gysin.lean` and
    `Circle/LocalChains.lean` respectively, the Gysin sequence with its
    identification with the Euler class (which comes after `homologyIso`) and the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
