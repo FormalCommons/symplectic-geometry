@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Cech.Singular.Pullback
+public import SymplecticGeometry.Topology.Homotopy.LocallyContractible
 import TauCeti.Topology.Sheaves.Cech.ClosedEmbedding
 
 /-!
@@ -35,6 +36,8 @@ the definition nor its naturality needs a hypothesis on `K`.
 * `TauCeti.LocalCoefficientSystem.singularToCech_eq_cohomologyPullback_comp`: when `K` is itself
   paracompact normal and locally contractible, the map is the pullback of singular cohomology
   along the inclusion of `K` followed by the inverse of `cechSingularIso` for `K`.
+* `TauCeti.LocalCoefficientSystem.singularToCech_univ_eq`: the case `K = Set.univ` of the above,
+  where the hypotheses on the subspace follow from those on `Y` through `Homeomorph.Set.univ`.
 * `TauCeti.LocalCoefficientSystem.isIso_singularToCech_univ`: for `K = Set.univ` the map is an
   isomorphism, by Tau Ceti's
   `TopCat.Hom.isIso_cechCohomologyPullback_of_isInducing_of_isClosed_range` when `Y` is nonempty;
@@ -95,6 +98,23 @@ theorem singularToCech_eq_cohomologyPullback_comp (hY : LocallyContractibleSpace
         n).inv := by
   rw [singularToCech_def, Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   exact cechCohomologyPullback_comp_cechSingularIso_hom L _ hK hY n
+
+/-- **`singularToCech` on the whole space.** For `K = Set.univ`, `singularToCech L hY Set.univ n`
+is the pullback of singular cohomology along the inclusion of `Set.univ`, followed by the inverse
+of `cechSingularIso` for the restriction of `L` to `Set.univ`. The subspace `Set.univ` is
+paracompact, normal and locally contractible because it is homeomorphic to `Y`
+(`Homeomorph.Set.univ`), so no hypothesis beyond those on `Y` is needed. -/
+theorem singularToCech_univ_eq (hY : LocallyContractibleSpace Y) (n : ℕ) :
+    haveI : ParacompactSpace (Set.univ : Set Y) :=
+      (Homeomorph.Set.univ Y).paracompactSpace_iff.2 inferInstance
+    haveI : NormalSpace (Set.univ : Set Y) := (Homeomorph.Set.univ Y).isClosedEmbedding.normalSpace
+    singularToCech L hY Set.univ n =
+      cohomologyPullback (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ)) L n ≫
+        (cechSingularIso ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ)).hom).obj L)
+          ((Homeomorph.Set.univ Y).locallyContractibleSpace_iff.2 hY) n).inv := by
+  have := (Homeomorph.Set.univ Y).paracompactSpace_iff.2 ‹ParacompactSpace Y›
+  have := (Homeomorph.Set.univ Y).isClosedEmbedding.normalSpace
+  exact singularToCech_eq_cohomologyPullback_comp L hY _ n
 
 /-- **`singularToCech` on the whole space is an isomorphism.** For `K = Set.univ`, the map
 `singularToCech` is an isomorphism: it is the inverse of `cechSingularIso` followed by the
