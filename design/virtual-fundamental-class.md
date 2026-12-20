@@ -897,8 +897,8 @@ transverse points alone. The file gives:
 
 - `SectionThickeningIndex IB F V`: triples of an open set, a natural number
   `n` and a smooth bundle map `U × EuclideanSpace ℝ (Fin n) → V|_U`;
-- for `B` modelled on `𝓡∂ (m + 1)`, `sectionZeroSetAtlas s hX :
-  TauCeti.ImplicitAtlasWithBoundary`, of virtual
+- for `B` modelled on `𝓡∂ (m + 1)`, in `ZeroSet/SectionAtlas.lean`,
+  `sectionZeroSetAtlas s hs : TauCeti.ImplicitAtlasWithBoundary`, of virtual
   dimension `dim B - r`, with trivial groups, thickenings the zero sets of
   $s+\sum_{\alpha\in I}\lambda_\alpha$, Kuranishi maps the coordinates
   $e_\alpha$, footprint maps forgetting coordinates, regular loci the points at which
@@ -912,7 +912,7 @@ transverse points alone. The file gives:
   boundaryless model, with the same data, these regular loci and no
   boundary; it enters the theory through
   `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary`;
-- `isLocallyOrientable_sectionZeroSetAtlas` and
+- `isLocallyOrientable_sectionZeroSetAtlas` (`ZeroSet/SectionAtlas.lean`) and
   `isLocallyOrientable_sectionZeroSetAtlasOfBoundaryless`, from
   `isLocallyOrientable_of_subsingleton`.
 
