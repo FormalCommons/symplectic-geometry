@@ -61,6 +61,10 @@ transfer to $E(Y)$ followed by $\pi_*$, which is zero on homology
   homology of the equivariant chains.
 * `SymplecticGeometry.circleChains.gysin_eq_capEulerClass`: the Gysin map is the cap product with
   the Euler class of the Borel line bundle, for the Thom class fixed by `circleBorel.thomCocycle`.
+* `SymplecticGeometry.circleChains.homologyMap_inr_eq_zero_of_eulerClass_eq_zero` and
+  `SymplecticGeometry.circleChains.mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero`: when
+  that Euler class vanishes, the Gysin map is zero and the transfer to $E(Y)$ is injective on
+  homology.
 * `SymplecticGeometry.circleChains.transfer_homology_eq_zero_of_trivial`: the transfer vanishes
   on homology for a trivial action.
 
@@ -263,6 +267,39 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
   -- The last `eqToHom` goes from the homology of `(base.obj P).singularChainComplex` to
   -- `(base.obj P).singularHomology`, which is that homology by definition, so it is the identity.
   exact congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) (eqToHom_refl _ _)).trans (Category.comp_id _))
+
+/-- **The Gysin map vanishes with the Euler class.** For a commutative ring `R`, a circle pair `P`
+and `j : ℕ`, if the Euler class `TauCeti.eulerClass` of the Borel line bundle of `P`, taken of the
+class of the Thom cocycle `circleBorel.thomCocycle R P`, is zero, then the map `inr` of the exact
+sequence of the equivariant chains is zero on homology in cochain degree $-(j+1)$: through
+`homologyIso` it is the cap product with that class (`gysin_eq_capEulerClass`). -/
+theorem homologyMap_inr_eq_zero_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : ℕ)
+    (he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
+    homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 := by
+  have hg := gysin_eq_capEulerClass R P j
+  rw [he] at hg
+  -- The zero class lies in the cohomology of the Borel base written as `TopCat.of` of the orbit
+  -- space, the cap product takes it in that of `(base.obj P).fst`; the two agree only after
+  -- unfolding `base`, so `rw` cannot match the cap product of zero.
+  erw [LinearMap.map_zero] at hg
+  simpa using hg
+
+/-- **The transfer to $E(Y)$ is injective when the Euler class vanishes.** Under the hypotheses of
+`homologyMap_inr_eq_zero_of_eulerClass_eq_zero`, the transfer to $E(Y)$ (the third map of the
+mapping cone triangle of the Borel chain map), from the homology of `(circleChains R).obj P` in
+cochain degree $-(j+1)$ to $H_{j+1}(E(Y), E(Y'); R)$, is a monomorphism: the map before it in the
+exact sequence (`exact_transfer`) is zero. -/
+theorem mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero (P : CirclePair.{u}) (j : ℕ)
+    (he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0) :
+    Mono (homologyMap (CochainComplex.mappingCone.triangle
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) := by
+  have h0 := homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j he
+  rw [inr_def] at h0
+  exact (exact_transfer R P _).mono_g h0
 
 end circleChains
 

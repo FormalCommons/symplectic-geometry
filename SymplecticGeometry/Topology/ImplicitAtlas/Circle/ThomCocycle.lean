@@ -58,6 +58,9 @@ the Euler class of this class.
 * `SymplecticGeometry.circleBorel.cyclesMap_thomCocycle`: it is natural in equivariant maps, and
   `SymplecticGeometry.circleBorel.singularCochainComplexMap_f_iCycles_thomCocycle` says the same
   of the underlying cochains.
+* `SymplecticGeometry.circleBorel.singularCohomologyMap_eulerClass_thomCocycle`: the Euler class
+  of the Borel line bundle, taken of the class of the Thom cocycle, is natural in equivariant maps,
+  by Tau Ceti's `TauCeti.eulerClass_thomPairMapOfFiberwise`.
 
 ## References
 
@@ -242,6 +245,28 @@ theorem singularCochainComplexMap_f_iCycles_thomCocycle (f : P ⟶ Q) :
         (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles _ (thomCocycle K P) := by
   rw [← ConcreteCategory.comp_apply, ← HomologicalComplex.cyclesMap_i, ConcreteCategory.comp_apply,
     cyclesMap_thomCocycle]
+
+/-- **Naturality of the Euler class of the Thom cocycle.** For an equivariant map of circle pairs
+`f : P ⟶ Q`, the pull-back along the map of Borel constructions `orbitSpaceMap f` of the Euler
+class of the Borel line bundle of `Q`, taken of the class of `thomCocycle K Q`, is that of `P`,
+taken of the class of `thomCocycle K P`. -/
+theorem singularCohomologyMap_eulerClass_thomCocycle (f : P ⟶ Q) :
+    TopCat.singularCohomologyMap (TopCat.ofHom (orbitSpaceMap f)) (finrank ℝ (ULift.{u} ℂ))
+        (eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle Q) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle Q)).singularCochainComplex
+            (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ _ (thomCocycle K Q))) =
+      eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) _
+        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ _ (thomCocycle K P)) := by
+  have h := eulerClass_thomPairMapOfFiberwise (R := ModuleCat.of K K) (k := K)
+    (M := ModuleCat.of K K) (E := lineBundle Q) (E' := lineBundle P) (F := ULift.{u} ℂ)
+    (F' := ULift.{u} ℂ) (g := orbitSpaceMap f)
+    (φ := fun b ↦ (lineBundleMapEquiv f b).restrictScalars ℝ) (continuous_lineBundleMapEquiv f)
+    (finrank ℝ (ULift.{u} ℂ))
+  rw [← thomPairMap_def] at h
+  rw [← ConcreteCategory.comp_apply, ← h, ConcreteCategory.comp_apply, ← cyclesMap_thomCocycle K f,
+    ← ConcreteCategory.comp_apply _ (HomologicalComplex.homologyπ _ _),
+    ← HomologicalComplex.homologyπ_naturality, ConcreteCategory.comp_apply]
 
 /-- The degree `finrank ℝ (ULift ℂ)` of the Thom cocycle is `2`. -/
 example : finrank ℝ (ULift.{u} ℂ) = 2 := by simp
