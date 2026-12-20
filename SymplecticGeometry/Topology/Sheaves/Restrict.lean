@@ -11,8 +11,8 @@ public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import Mathlib.Topology.Sheaves.Over
-import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
@@ -37,6 +37,9 @@ At a point `x` that need not lie in `U`, the unit `F ⟶ ι_* ι^* F` of the adj
 restriction and pushforward is still an isomorphism on the stalks at `x` when the restriction maps
 of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open neighbourhoods `V` of `x`:
 on such a `V` the unit is that restriction map.
+At a point `x` of `U`, the stalk at `x` of the restriction of a sheaf `F` to `U` is the stalk of
+`F` at `x`, naturally in `F`: the images in `X` of the open neighbourhoods of `x` in `U` are
+cofinal among those of `x` in `X`.
 
 ## Main declarations
 
@@ -80,6 +83,10 @@ on such a `V` the unit is that restriction map.
 * `TopologicalSpace.Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map`: for sheaves valued
   in a concrete category with the usual conditions, a morphism that is an isomorphism on the stalks
   at the points of `U` restricts to an isomorphism on `U`.
+* `TopologicalSpace.Opens.sheafRestrictStalkIso`: for a point `x` of `U`, the stalk at `x` of the
+  restriction of a sheaf to `U` is isomorphic to its stalk at `x`, compatibly with germs
+  (`germ_sheafRestrictStalkIso_hom`, `germ_sheafRestrictStalkIso_inv`) and naturally in the sheaf
+  (`sheafRestrictStalkIso_hom_naturality`).
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -110,6 +117,12 @@ taking sections over `U`.
 
 The proof of `isIso_sheafRestrict_map_of_isIso_stalkFunctor_map` follows that of Mathlib's
 `TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`, with its steps taken on the opens of `U`.
+
+`sheafRestrictStalkIso` is built as Mathlib's `AlgebraicGeometry.PresheafedSpace.restrictStalkIso`
+and `AlgebraicGeometry.Scheme.Modules.restrictStalkNatIso` are, by
+`CategoryTheory.Functor.Final.colimitIso` along the left adjoint
+`IsOpenMap.functorNhds` of `IsOpenMap.adjunctionNhds`; it is stated for `Opens.sheafRestrict`
+rather than for the restriction of a presheafed space.
 -/
 
 public section
@@ -530,6 +543,54 @@ theorem isIso_sheafRestrict_map_of_isIso_stalkFunctor_map {FC : C → C → Type
   have : IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)) :=
     NatIso.isIso_of_isIso_app (U.sheafRestrict.map φ).hom
   exact isIso_of_fully_faithful (sheafToPresheaf _ _) _
+
+/-- For a sheaf `F` on `X` and a point `x` of the open subset `U`, the stalk at `x` of the
+restriction of `F` to `U` is isomorphic to the stalk of `F` at `x`, seen as a point of `X`. The
+images in `X` of the open neighbourhoods of `x` in `U` are cofinal among the open neighbourhoods
+of `x` in `X`, so the colimits that define the two stalks agree. -/
+noncomputable def sheafRestrictStalkIso (F : X.Sheaf C) (x : U) :
+    TopCat.Presheaf.stalk (X := TopCat.of U) (U.sheafRestrict.obj F).obj x ≅
+      F.presheaf.stalk (x : X) :=
+  -- `functorNhds x` is a left adjoint, hence initial, so its opposite is final
+  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHom_val.adjunctionNhds x)
+  Functor.Final.colimitIso (U.isOpenEmbedding_ofHom_val.functorNhds x).op
+    ((OpenNhds.inclusion (x : X)).op ⋙ F.presheaf)
+
+/-- `sheafRestrictStalkIso` sends the germ at `x` of a section of the restriction of `F` over an
+open `W` of `U` to the germ at `x` of the same section of `F` over the image of `W` in `X`. -/
+@[reassoc (attr := simp)]
+theorem germ_sheafRestrictStalkIso_hom (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W) :
+    TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx ≫
+        (U.sheafRestrictStalkIso F x).hom =
+      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x ⟨x, hx, rfl⟩ :=
+  haveI := Functor.initial_of_adjunction (U.isOpenEmbedding_ofHom_val.adjunctionNhds x)
+  Functor.Final.ι_colimitIso_hom (U.isOpenEmbedding_ofHom_val.functorNhds x).op
+    ((OpenNhds.inclusion (x : X)).op ⋙ F.presheaf) (op ⟨W, hx⟩)
+
+/-- The inverse of `sheafRestrictStalkIso` sends the germ at `x` of a section of `F` over the image
+in `X` of an open `W` of `U` to the germ at `x` of the same section of the restriction of `F` over
+`W`. -/
+@[reassoc (attr := simp)]
+theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W) :
+    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x ⟨x, hx, rfl⟩ ≫
+        (U.sheafRestrictStalkIso F x).inv =
+      TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx :=
+  (Iso.comp_inv_eq _).2 (germ_sheafRestrictStalkIso_hom U F W x hx).symm
+
+/-- `sheafRestrictStalkIso` is natural in the sheaf: for a morphism `φ : F ⟶ G` of sheaves on `X`
+and a point `x` of `U`, the map on stalks at `x` induced by the restriction of `φ` to `U`, followed
+by the isomorphism for `G`, is the isomorphism for `F` followed by the map on stalks at `x`
+induced by `φ`. -/
+@[reassoc]
+theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x : U) :
+    (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map (U.sheafRestrict.map φ).hom ≫
+        (U.sheafRestrictStalkIso G x).hom =
+      (U.sheafRestrictStalkIso F x).hom ≫ (TopCat.Presheaf.stalkFunctor C (x : X)).map φ.hom := by
+  refine TopCat.Presheaf.stalk_hom_ext _ fun W hx ↦ ?_
+  rw [TopCat.Presheaf.stalkFunctor_map_germ_assoc, germ_sheafRestrictStalkIso_hom,
+    reassoc_of% germ_sheafRestrictStalkIso_hom U F W x hx, Opens.sheafRestrict_map_hom_app]
+  exact (TopCat.Presheaf.stalkFunctor_map_germ (U.isOpenEmbedding_ofHom_val.functor.obj W) (x : X)
+    ⟨x, hx, rfl⟩ φ.hom).symm
 
 end Stalks
 
