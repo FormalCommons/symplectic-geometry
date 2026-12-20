@@ -209,27 +209,19 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
   have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
     IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
-  have hΦ : flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) := by
-    funext t y
-    rw [flowOf_apply, negGradientFlow_apply]
   -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
   have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
       (negGradientFlow g hf).stableSet b) :
       mvfderiv 𝓘(ℝ, E) f y ((-mgradient 𝓘(ℝ, E) f) y) ≠ 0 :=
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
       (mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hy))).ne
-  -- Near `z` there is no critical point, and `f` strictly decreases along the orbits of the
-  -- other points, so each of their orbits meets the level at most once.
+  -- `z` is not critical, so the orbits near `z` meet the level at most once.
   have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
     mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
       (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
-  have huniq : ∀ᶠ y in 𝓝 z, {t | f (negGradientFlow g hf t y) = c'}.Subsingleton := by
-    filter_upwards [(isClosed_criticalPoints (hf.of_le one_le_two)).isOpen_compl.mem_nhds hzc]
-      with y hy
-    have hanti := strictAnti_negGradientFlow g hf
-      (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hy))
-    exact fun s hs t ht ↦ hanti.injective (hs.trans ht.symm)
-  exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete hΦ huniq
+  exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists
     ((hfn.of_le le_self_add) _)
     (hgv ((negGradientFlow g hf).isInvariant_unstableSet_inter_stableSet a b _ hz))
