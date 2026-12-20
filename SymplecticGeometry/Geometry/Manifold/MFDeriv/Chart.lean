@@ -88,6 +88,11 @@ and `TangentBundle.mem_chart_source_iff`.
 * `MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero`: between manifolds modelled on the
   same finite-dimensional space, a map whose reading in the charts at `x` and at its image has a
   derivative of nonzero determinant has injective differential at `x`.
+* `MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas`: a map between manifolds
+  without boundary, read from a chart of the maximal `C¹` atlas of its source to one of its
+  target, has as derivative the composite of the differentials of the inverse of the first chart,
+  of the map and of the second chart: the chain rule for `mfderiv`, turned into a Fréchet
+  derivative by Mathlib's `HasMFDerivAt.hasFDerivAt`.
 * `SymplecticGeometry.mvfderiv_modelWithCornersSelf_eq_zero_iff_fderiv_comp_symm_eq_zero`: on a
   manifold modelled on `E` itself, the differential of a map into a normed space vanishes at a
   point exactly when the derivative of its expression in a chart `e`, on `e` itself, vanishes.
@@ -337,6 +342,35 @@ theorem MDifferentiableAt.injective_mfderiv_of_det_fderiv_ne_zero {g : X → Y} 
     ((LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdet))).1
 
 end Determinant
+
+section CompSymm
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {N : Type*} [TopologicalSpace N] [ChartedSpace E N]
+  {N' : Type*} [TopologicalSpace N'] [ChartedSpace E' N']
+
+/-- Let `g : N → N'` be differentiable at `x`, and let `q`, `q'` be charts of the maximal `C¹`
+atlases of `N` and `N'` with `x` in the source of `q` and `g x` in the source of `q'`. Then `g`
+read from `q` to `q'` has, at `q x`, the derivative obtained by composing the differentials of
+`q.symm` at `q x`, of `g` at `x` and of `q'` at `g x`. -/
+theorem MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas {g : N → N'} {x : N}
+    (hg : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, E') g x) {q : OpenPartialHomeomorph N E}
+    {q' : OpenPartialHomeomorph N' E'} (hq : q ∈ IsManifold.maximalAtlas 𝓘(𝕜, E) 1 N)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(𝕜, E') 1 N') (hx : x ∈ q.source)
+    (hgx : g x ∈ q'.source) :
+    HasFDerivAt (q' ∘ g ∘ q.symm)
+      ((mfderiv 𝓘(𝕜, E') 𝓘(𝕜, E') q' (g x)).comp
+        ((mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E') g x).comp
+          (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E) q.symm (q x))) : E →L[𝕜] E') (q x) := by
+  have h : HasMFDerivAt 𝓘(𝕜, E) 𝓘(𝕜, E') (q' ∘ g) (q.symm (q x))
+      ((mfderiv 𝓘(𝕜, E') 𝓘(𝕜, E') q' (g x)).comp
+        (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E') g x) : E →L[𝕜] E') := by
+    rw [q.left_inv hx]
+    exact (mdifferentiableAt_of_mem_maximalAtlas hq' hgx).hasMFDerivAt.comp x hg.hasMFDerivAt
+  exact (h.comp (q x)
+    (mdifferentiableAt_symm_of_mem_maximalAtlas hq (q.map_source hx)).hasMFDerivAt).hasFDerivAt
+
+end CompSymm
 
 section ModelSelf
 

@@ -1128,9 +1128,10 @@ issues, in an order where each issue's blockers come before it.
      `DiscBoundaryClass.lean` and `DiscComplement/Basic.lean`: in a real
      normed space the unit sphere is
      collared in the closed unit ball
-     (`Metric.isCollared_inclusion_sphere_closedBall`), and the
+     (`Metric.isCollared_inclusion_sphere_closedBall`); the
      open ball is the complement of the sphere in the closed ball
-     (`Metric.range_inclusion_ball_eq_compl`).
+     (`Metric.range_inclusion_ball_eq_compl`, in
+     `Topology/MetricSpace/Ball.lean`).
    - Tau Ceti's `TauCeti/Topology/MetricSpace/SeparatedBalls.lean`, used
      by `DiscComplement/Basic.lean`: an open set containing a closed ball
      contains a larger closed ball (`IsOpen.exists_gt_closedBall_subset`).
