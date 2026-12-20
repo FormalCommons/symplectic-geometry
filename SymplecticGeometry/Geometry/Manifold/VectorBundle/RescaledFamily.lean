@@ -12,6 +12,7 @@ public import TauCeti.Topology.VectorBundle.Radial
 import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.FiberRescale
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -544,7 +545,6 @@ private theorem contMDiffAt_fiberRescale_chartFiber [IsManifold IB ∞ B]
     exact extChartAt_mk_zero_mem_chartDomain (IB := IB) (z₀ := z₀) hstar hψ0 hψψ' hz₀ hb₀ hs₀
   obtain ⟨hWt, hWU, hWe⟩ := hW
   have hn1 : ((⊤ : ℕ∞) : WithTop ℕ∞) + 1 ≤ ∞ := by exact_mod_cast (le_top : (⊤ : ℕ∞) + 1 ≤ ⊤)
-  have : ContMDiffVectorBundle ((⊤ : ℕ∞) + 1) F V IB := ContMDiffVectorBundle.of_le hn1
   -- the fibre coordinate of `ψ'` vanishes along the slice `F = 0` of the chart, which is the
   -- zero section
   have hs0 : ∀ y, (y, (0 : F)) ∈ (extChartAt (IB.prod 𝓘(ℝ, F)) z₀).target →

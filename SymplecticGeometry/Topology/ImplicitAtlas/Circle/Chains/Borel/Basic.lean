@@ -54,9 +54,9 @@ For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the pr
 $E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`), equivariant for the
 action on the factor $E(Y)$. It descends to a homeomorphism $B(Y \times Z) \cong B(Y) \times Z$
 (`circleBorel.baseSpaceProdHomeomorph`), by Tau Ceti's
-`Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map of a group action is open
-(`MulAction.isOpenQuotientMap_quotientMk`), so that its product with the identity of $Z$ is a
-quotient map (`IsOpenQuotientMap.prodMap`), the argument of Tau Ceti's
+`Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map $E(Y) \to B(Y)$ is
+open (`circleBorel.isOpenQuotientMap_quotientMap`), so that its product with the identity of
+$Z$ is a quotient map (`IsOpenQuotientMap.prodMap`), the argument of Tau Ceti's
 `TauCeti.MulAction.orbitRelQuotientProdHomeomorph`. Both carry the subspaces onto the unions of
 preimages of Tau Ceti's `TopCat.shufflePair`, which gives the isomorphisms of pairs
 `circleBorel.totalProdIso` and `circleBorel.baseProdIso`. Under them, `circleBorel` and
@@ -438,6 +438,11 @@ lemma forget_obj_total (P : CirclePair.{u}) :
     forget.obj (total.obj P) = TopPair.ofSubset (totalSubset P) :=
   (rfl)
 
+/-- The subspace of the total Borel pair of `P`, as a subset of $E(Y)$, is $E(Y')$. -/
+lemma range_forget_obj_total_map (P : CirclePair.{u}) :
+    Set.range (forget.obj (total.obj P)).map = totalSubset P :=
+  TopPair.range_ofSubset_map (B := totalSubset P)
+
 /-- When the subspace $Y'$ of `P` is empty, so is the subspace $E(Y')$ of its Borel total pair. -/
 instance isEmpty_forget_obj_total_snd (P : CirclePair.{u}) [IsEmpty (forget.obj P).snd] :
     IsEmpty (forget.obj (total.obj P)).snd := by
@@ -503,6 +508,11 @@ lemma total_map_fst_apply (f : P ⟶ Q) (x : (forget.obj (total.obj P)).fst) :
 
 variable (P) in
 lemma base_obj : base.obj P = TopPair.ofSubset (baseSubset P) := (rfl)
+
+variable (P) in
+/-- The subspace of the Borel pair of `P`, as a subset of $B(Y)$, is $B(Y')$. -/
+lemma range_base_obj_map : Set.range (base.obj P).map = baseSubset P :=
+  TopPair.range_ofSubset_map (B := baseSubset P)
 
 variable (P) in
 /-- The ambient space of the Borel pair `base.obj P` is the orbit space $B(Y) = E(Y)/S^1$
@@ -668,7 +678,7 @@ variable (P) in
 total Borel pair is all of $E(Y)$. -/
 lemma forget_obj_total_obj_map_surjective (hP : Function.Surjective (forget.obj P).map) :
     Function.Surjective (forget.obj (total.obj P)).map := by
-  rw [← Set.range_eq_univ, forget_obj_total, TopPair.range_ofSubset_map, Set.eq_univ_iff_forall]
+  refine Set.range_eq_univ.1 ((range_forget_obj_total_map P).trans (Set.eq_univ_of_forall ?_))
   exact fun x ↦ (mem_totalSubset_iff x).2 (hP x.1)
 
 variable (P) in
@@ -676,8 +686,7 @@ variable (P) in
 base Borel pair is all of $B(Y)$. -/
 lemma base_obj_map_surjective (hP : Function.Surjective (forget.obj P).map) :
     Function.Surjective (base.obj P).map := by
-  rw [← Set.range_eq_univ, base_obj, TopPair.range_ofSubset_map, Set.eq_univ_iff_forall]
-  intro y
+  refine Set.range_eq_univ.1 ((range_base_obj_map P).trans (Set.eq_univ_of_forall fun y ↦ ?_))
   obtain ⟨x, rfl⟩ := quotientMap_surjective P y
   exact Set.mem_image_of_mem _ ((mem_totalSubset_iff x).2 (hP x.1))
 
@@ -782,7 +791,7 @@ on orbit spaces, given by Tau Ceti's `Topology.IsQuotientMap.orbitRelQuotientHom
 noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseSpace P × Q.fst :=
   Topology.IsQuotientMap.orbitRelQuotientHomeomorph
     (q := Prod.map (quotientMap P) id ∘ totalSpaceProdHomeomorph P Q)
-    ((MulAction.isOpenQuotientMap_quotientMk.prodMap IsOpenQuotientMap.id).isQuotientMap.comp
+    (((isOpenQuotientMap_quotientMap P).prodMap IsOpenQuotientMap.id).isQuotientMap.comp
       (totalSpaceProdHomeomorph P Q).isQuotientMap)
     (prodMap_quotientMap_comp_totalSpaceProdHomeomorph_eq_iff P Q)
 

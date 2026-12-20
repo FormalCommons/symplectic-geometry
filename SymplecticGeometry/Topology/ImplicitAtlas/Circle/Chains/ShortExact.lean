@@ -117,8 +117,7 @@ private lemma range_fst_forget_map_total_map :
   rw [← Functor.map_comp, ← Functor.map_comp, total_map_fst]
   refine range_totalSpaceMap.trans ?_
   rw [fst_forget_map_sndPairHom_comp_fstPairHom]
-  exact (Set.ext fun z ↦ (mem_totalSubset_iff z).symm).trans
-    (TopPair.range_ofSubset_map (B := totalSubset P)).symm
+  exact (Set.ext fun z ↦ (mem_totalSubset_iff z).symm).trans (range_forget_obj_total_map P).symm
 
 /-- The image of $B(Y') \to B(Y)$ is $B(Y')$. -/
 private lemma range_fst_base_map :
@@ -128,7 +127,7 @@ private lemma range_fst_base_map :
   refine range_baseSpaceMap.trans ?_
   rw [range_totalSpaceMap, fst_forget_map_sndPairHom_comp_fstPairHom]
   exact (congrArg (quotientMap P '' ·) (Set.ext fun z ↦ (mem_totalSubset_iff z).symm)).trans
-    ((baseSubset_def P).symm.trans (TopPair.range_ofSubset_map (B := baseSubset P)).symm)
+    ((baseSubset_def P).symm.trans (range_base_obj_map P).symm)
 
 variable (C) (M : C)
 
