@@ -62,9 +62,8 @@ jointly continuous. -/
 @[expose]
 def trivial : TopPair.{u} ⥤ CirclePair.{u} :=
   isContinuousAction.lift (Action.trivialFunctor TopPair.{u} Circle) fun Q ↦
-    (isContinuousAction_iff _).2 <| continuous_snd.congr fun g ↦
-      -- `g.1` acts by the identity of `Q`.
-      congrArg (fun h : Q ⟶ Q ↦ TopPair.Hom.fst h g.2) (End.one_asHom Q).symm
+    -- Every `g` acts by the identity of `Q`, so the action is the projection `Circle × Q → Q`.
+    (isContinuousAction_iff _).2 <| by simpa using continuous_id.comp continuous_snd
 
 /-- The pair underlying the circle pair `trivial.obj Q` is `Q`. -/
 @[simp]
@@ -75,7 +74,8 @@ lemma forget_obj_trivial_obj (Q : TopPair.{u}) : forget.obj (trivial.obj Q) = Q 
 lemma act_trivial_obj (Q : TopPair.{u}) (g : Circle) :
     act (trivial.obj Q) g = 𝟙 (forget.obj (trivial.obj Q)) := by
   rw [act_def]
-  exact End.one_asHom _
+  exact (congrArg End.asHom (Action.trivialFunctor_obj_ρ_apply TopPair Circle Q g)).trans
+    (End.one_asHom _)
 
 /-- The map of pairs underlying `trivial.map f` is `f`. -/
 @[simp]

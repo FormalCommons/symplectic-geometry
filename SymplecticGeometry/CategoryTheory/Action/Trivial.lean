@@ -48,6 +48,14 @@ def trivialFunctor : V ⥤ Action V G where
 @[simp]
 lemma trivialFunctor_obj (X : V) : (trivialFunctor V G).obj X = trivial G X := (rfl)
 
+/-- The object underlying `(trivialFunctor V G).obj X` is `X`. -/
+-- Not `@[simp]`: `simp` proves it by `trivialFunctor_obj` and `Action.trivial_V`.
+lemma trivialFunctor_obj_V (X : V) : ((trivialFunctor V G).obj X).V = X := (rfl)
+
+/-- Every element of `G` acts on `(trivialFunctor V G).obj X` as the identity. -/
+@[simp]
+lemma trivialFunctor_obj_ρ_apply (X : V) (g : G) : ((trivialFunctor V G).obj X).ρ g = 1 := (rfl)
+
 @[simp]
 lemma trivialFunctor_map_hom {X Y : V} (f : X ⟶ Y) : ((trivialFunctor V G).map f).hom = f :=
   (rfl)
