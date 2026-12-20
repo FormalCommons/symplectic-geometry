@@ -7,13 +7,16 @@ module
 
 public import Mathlib.Topology.Algebra.Monoid.FunOnFinite
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
 
 /-!
 # Pushing functions on finite types forward, as a continuous linear map
 
 For `f : X → Y` between finite types, Mathlib's `FunOnFinite.linearMap R M f : (X → M) →ₗ[R]
 (Y → M)` sums a function over the fibres of `f`, and `FunOnFinite.continuous_linearMap` says that
-it is continuous. This file bundles the two as `FunOnFinite.continuousLinearMap R M f`.
+it is continuous. This file bundles the two as `FunOnFinite.continuousLinearMap R M f`, and adds
+that on finitely supported functions it is `Finsupp.mapDomain f`
+(`FunOnFinite.continuousLinearMap_coe`).
 -/
 
 public section
@@ -34,6 +37,12 @@ noncomputable def continuousLinearMap (f : X → Y) : (X → M) →L[R] (Y → M
 theorem coe_continuousLinearMap (f : X → Y) :
     ⇑(continuousLinearMap R M f) = FunOnFinite.linearMap R M f :=
   (rfl)
+
+/-- On finitely supported functions, `FunOnFinite.continuousLinearMap R M f` is
+`Finsupp.mapDomain f`. -/
+theorem continuousLinearMap_coe (f : X → Y) (x : X →₀ M) :
+    continuousLinearMap R M f ⇑x = ⇑(Finsupp.mapDomain f x) := by
+  rw [coe_continuousLinearMap, linearMap_coe]
 
 end FunOnFinite
 
