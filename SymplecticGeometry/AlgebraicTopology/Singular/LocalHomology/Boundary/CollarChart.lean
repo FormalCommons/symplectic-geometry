@@ -229,27 +229,23 @@ lemma mem_compactSet_collar :
     c.chart ((c.collar (c.base, CollarModel.half) : Y) : M) ∈ c.compactSet :=
   (c.segment_subset_source_inter_preimage c.collar_half_mem_segment).2
 
-/-- The path along the collar segment from the point at depth `1 / 2` down to `p`: at time `s` it
-is the point of the collar over `p` at depth `(1 - s) / 2`. -/
-def segmentPath : Path ((c.collar (c.base, CollarModel.half) : Y) : M) p where
-  toFun s := c.collar (c.base,
-    ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩)
-  continuous_toFun := continuous_subtypeVal.comp <| c.isCollar.isOpenEmbedding.continuous.comp <|
-    continuous_const.prodMk <| by fun_prop
-  source' := congrArg (fun t ↦ ((c.collar (c.base, t) : Y) : M)) (Subtype.ext (by simp))
-  target' := by
-    simp only [Icc.coe_one, sub_self, zero_div]
-    exact (congrArg Subtype.val (c.isCollar.apply_zero c.base)).trans c.coe_base
+/-- The path along the collar segment from the point at depth `1 / 2` down to `p`: the path
+`TauCeti.IsCollar.collarSegmentPath` of the collar in `Y`, mapped into `M`. -/
+def segmentPath : Path ((c.collar (c.base, CollarModel.half) : Y) : M) p :=
+  ((IsCollar.collarSegmentPath c.isCollar c.base).map continuous_subtypeVal).cast rfl
+    c.coe_base.symm
 
+/-- At time `s`, the path `SymplecticGeometry.CollarChartData.segmentPath` is at the image in `M`
+of the point `TauCeti.IsCollar.collarSegmentPath c.isCollar c.base s` of `Y`. -/
+@[simp]
 lemma segmentPath_apply (s : unitInterval) :
-    c.segmentPath s = c.collar (c.base,
-      ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩) :=
-  (rfl)
+    c.segmentPath s = (IsCollar.collarSegmentPath c.isCollar c.base s : M) :=
+  congrFun ((Path.cast_coe _ _ _).trans (Path.map_coe _ _)) s
 
 /-- The path along the collar segment runs in the collar segment. -/
 lemma segmentPath_mem_segment (s : unitInterval) : c.segmentPath s ∈ c.segment := by
-  rw [segmentPath_apply, mem_segment_iff]
-  exact ⟨_, by linarith [unitInterval.nonneg s], rfl⟩
+  rw [segmentPath_apply, segment_def]
+  exact mem_image_of_mem _ (IsCollar.collarSegmentPath_mem_collarSegment c.isCollar c.base s)
 
 /-- The collar segment meets the boundary `B` only in `p`. -/
 lemma inter_segment_subset : B ∩ c.segment ⊆ {p} := by
