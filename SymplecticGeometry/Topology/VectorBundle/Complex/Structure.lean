@@ -13,7 +13,7 @@ import TauCeti.Topology.FiberBundle.Pullback
 /-!
 # Maps of real bundles that intertwine complex structures
 
-For a continuous complex structure `J` on a real vector bundle `V`, Tau Ceti's identification
+Given `J : ContinuousComplexStructure F V`, Tau Ceti's identification
 `J.Fiber b ≃ V b` is complex linear in the sense of `TauCeti.IsComplexLinear`, from
 multiplication by `i` to `J b`
 (`TauCeti.Bundle.ContinuousComplexStructure.isComplexLinear_fiberEquiv`).
