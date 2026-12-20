@@ -47,10 +47,10 @@ triple.
   (`SymplecticGeometry.CollarChartData.closedStratumBoundaryToCollarTriple_comp_f`). The chains
   of `S` are Tau Ceti's `TopPair.singularChainComplex`, which agree with the values of the functor
   `TopPair.singularChainComplexFunctor` in which `f'` is written only up to
-  `TopPair.singularChainComplexFunctor_obj_obj`, so the equation is read through `eqToHom`.
-* `SymplecticGeometry.CollarChartData.eqToHom_comp_singularChainComplexShortComplexOfSubset_g`:
-  read in the same way, the second map of that chain sequence is the map of relative chains of
-  the inclusion `(Y, Y \ seg) ⟶ (Y, Y \ {q})` that defines `segmentCofiberDesc`.
+  `TopPair.singularChainComplexFunctor_obj_obj`, so the equation is read through `eqToHom`. Read
+  in the same way, the second map of `S` is the map of relative chains of the inclusion
+  `(Y, Y \ seg) ⟶ (Y, Y \ {q})` that defines `segmentCofiberDesc`, for any triple of nested
+  subsets (`TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g`).
 
 ## References
 
@@ -94,7 +94,7 @@ def segmentCofiberDesc :
   homotopyCofiber.desc _
     (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
       (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
-        (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))))
+        c.compl_preimage_val_segment_subset))
     (Homotopy.ofEq (closedStratumBoundaryToSegmentCompl_comp_map_collar_half p L h hM c))
 
 theorem segmentCofiberDesc_def :
@@ -102,7 +102,7 @@ theorem segmentCofiberDesc_def :
       homotopyCofiber.desc _
         (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
-            (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))))
+            c.compl_preimage_val_segment_subset))
         (Homotopy.ofEq (closedStratumBoundaryToSegmentCompl_comp_map_collar_half p L h hM c)) :=
   (rfl)
 
@@ -112,9 +112,7 @@ theorem segmentCofiberDesc_def :
 theorem inlX_segmentCofiberDesc_f (i j : ℕ) (hij : (ComplexShape.down ℕ).Rel j i) :
     homotopyCofiber.inlX (closedStratumBoundaryToSegmentCompl p L h hM c) i j hij ≫
       (c.segmentCofiberDesc p L h hM).f j = 0 := by
-  rw [segmentCofiberDesc_def, homotopyCofiber.inlX_desc_f]
-  -- the homotopy `Homotopy.ofEq` is zero by its definition, for which Mathlib states no lemma
-  rfl
+  simp [segmentCofiberDesc_def]
 
 /-- On the relative chains of `(M^{≤t}, M^{≤t} \ c.segment)` in the homotopy cofiber, the map
 `segmentCofiberDesc` is the map of relative chains of the inclusion
@@ -125,8 +123,8 @@ theorem inrX_segmentCofiberDesc_f (n : ℕ) :
         (c.segmentCofiberDesc p L h hM).f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
         (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
-          (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n := by
-  rw [segmentCofiberDesc_def, homotopyCofiber.inrX_desc_f]
+          c.compl_preimage_val_segment_subset)).f n := by
+  simp [segmentCofiberDesc_def]
 
 /-! ### Its composite with `segmentChainsIsoHomotopyCofiber`, piece by piece -/
 
@@ -169,11 +167,10 @@ theorem
       0 := by
   have hempty : σ ⁻¹' Iic s = ∅ := by
     rw [h.preimage_Iic_eq_empty_iff]
-    refine eq_empty_of_forall_notMem fun x hx ↦ ?_
-    have := h.dim_lt_of_lt (x := x) ((mem_singleton_iff.1 hx).symm ▸ lt_of_le_of_ne hst hs)
-    rw [mem_singleton_iff.1 hx] at this
-    simp only [CharP.cast_eq_zero, sub_zero] at hsd
-    omega
+    refine eq_empty_of_forall_notMem fun x hx ↦ hs ?_
+    rw [← mem_singleton_iff.1 hx]
+    exact h.eq_of_le_of_dim_le (mem_singleton_iff.1 hx ▸ hst)
+      (by rw [mem_singleton_iff.1 hx]; simp [hsd])
   rw [stratifiedChainsAlongι_def]
   refine ((HomologicalComplex.eval C _ n).map_isZero
     (isZero_stratumChainsAlong ?_ _)).eq_of_src _ _
@@ -277,23 +274,6 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
   refine (congrArg Subtype.val (c.closedStratumBoundaryPairToCollarTriple_fst_apply p x)).trans ?_
   exact (TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply
     (X := TopCat.of M) (preimage_mono Iio_subset_Iic_self) p.property x).symm
-
-omit [Finite S] in
-/-- The second map of the chain sequence of the triple
-`(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`, read in the relative chains that the functor
-`TopPair.singularChainComplexFunctor` gives, is the map of relative chains of the inclusion
-`(M^{≤t}, M^{≤t} \ c.segment) ⟶ (M^{≤t}, M^{≤t} \ {q})` that defines `segmentCofiberDesc`. -/
-theorem eqToHom_comp_singularChainComplexShortComplexOfSubset_g :
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
-        (TauCeti.TopTriple.singularChainComplexShortComplexOfSubset (L.line t)
-          (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).g =
-      ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
-            (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))) ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) := by
-  rw [TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom]
-  exact congrArg (_ ≫ TopPair.singularChainComplexMap · (L.line t))
-    (TauCeti.TopTriple.totalToOuter_app_ofSubset _)
 
 end CollarChartData
 

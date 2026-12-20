@@ -21,7 +21,11 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
 
 * `TauCeti.TopTriple.singularChainComplexShortComplexOfSubset`: the chain sequence of the triple,
   with last term the relative chains of `TopPair.ofSubset A`, and its exactness
-  `TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset`.
+  `TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset`. Its second map is the
+  map of relative chains of `TopPair.ofSubsetMap (𝟙 X) h : (X, B) ⟶ (X, A)`, up to the
+  identification `TopPair.singularChainComplexFunctor_obj_obj` of the values of
+  `TopPair.singularChainComplexFunctor` with Tau Ceti's relative chains
+  (`TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g`).
 * `TauCeti.TopTriple.singularHomologyδOfSubset`: the connecting morphism of the triple, with source
   the relative homology of `TopPair.ofSubset A`; it is the connecting morphism of the chain
   sequence (`TauCeti.TopTriple.singularHomologyδOfSubset_def`), and the connecting morphism of the
@@ -65,6 +69,17 @@ noncomputable abbrev singularChainComplexShortComplexOfSubset : ShortComplex (Ch
 lemma shortExact_singularChainComplexShortComplexOfSubset :
     (singularChainComplexShortComplexOfSubset R h).ShortExact :=
   (ofSubset h).shortExact_singularChainComplexShortComplex R
+
+/-- The second map of the singular chain sequence of the triple of nested subsets `B ⊆ A ⊆ X`,
+read in the relative chains that `TopPair.singularChainComplexFunctor` gives, is the map of
+relative chains of the inclusion of pairs `(X, B) ⟶ (X, A)`. -/
+lemma eqToHom_comp_singularChainComplexShortComplexOfSubset_g :
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+        (singularChainComplexShortComplexOfSubset R h).g =
+      ((TopPair.singularChainComplexFunctor C).obj R).map (TopPair.ofSubsetMap (𝟙 X) h) ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) := by
+  rw [TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom]
+  exact congrArg (_ ≫ TopPair.singularChainComplexMap · R) (totalToOuter_app_ofSubset _)
 
 /-- The connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` of the triple of nested subsets `B ⊆ A ⊆ X`, for
 `m + 1 = n`: `TauCeti.TopTriple.singularHomologyδ` of `TopTriple.ofSubset h`, with its source
