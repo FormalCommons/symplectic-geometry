@@ -656,22 +656,9 @@ theorem stratumPairToBoundary_fst {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
 
 variable {σ B} in
 /-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
-of `(B, B \ {p})` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum into
-`(M, M \ {p})`. -/
-@[reassoc (attr := simp)]
-theorem stratumPairToBoundary_comp_boundaryPointPairMap {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
-    stratumPairToBoundary p hs ≫ boundaryPointPairMap p B =
-      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) :=
-  TopPair.hom_ext_of_fst _ (by
-    simp only [TopPair.Hom.fst_comp, boundaryPointPairMap_fst, stratumPairToBoundary_fst,
-      TopCat.restrictPreimagePairMap_fst]
-    rfl)
-
-variable {σ B} in
-/-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
 of pairs `(B, B \ {p}) ⟶ (M, M \ A)` for a set `A` that meets `B` at most in `p`, is the inclusion
 of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ A)`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem stratumPairToBoundary_comp_inclusionToCompl {s : S} (hs : σ ⁻¹' Iic s ⊆ B) {A : Set M}
     (hA : B ∩ A ⊆ {p}) :
     stratumPairToBoundary p hs ≫ TopPair.inclusionToCompl hA =
@@ -679,6 +666,17 @@ theorem stratumPairToBoundary_comp_inclusionToCompl {s : S} (hs : σ ⁻¹' Iic 
   TopPair.eq_inclusionToCompl _ _ (by
     rw [TopPair.Hom.fst_comp, TopPair.inclusionToCompl_fst, stratumPairToBoundary_fst]
     exact TopCat.ext fun _ ↦ rfl)
+
+variable {σ B} in
+/-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
+of `(B, B \ {p})` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum into
+`(M, M \ {p})`. -/
+@[reassoc (attr := simp)]
+theorem stratumPairToBoundary_comp_boundaryPointPairMap {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
+    stratumPairToBoundary p hs ≫ boundaryPointPairMap p B =
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) := by
+  rw [boundaryPointPairMap_def, stratumPairToBoundary_comp_inclusionToCompl,
+    TopPair.inclusionToCompl_eq_restrictPreimagePairMap]
 
 variable {σ B} in
 /-- The inclusions of pairs of closed strata into `(B, B \ {p})` are compatible with the

@@ -129,10 +129,9 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
           (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
             (compl_subset_compl.2 (singleton_subset_iff.2 c.mem_segment))) =
       closedStratumBoundaryToPointCompl p L h hM := by
-  rw [closedStratumBoundaryToSegmentCompl_def, closedStratumBoundaryToPointCompl_def,
-    boundaryPointChainsMap_def, Category.assoc, Category.assoc, ← Functor.map_comp]
-  congr 3
-  rw [TopPair.inclusionToCompl_comp_ofSubsetMap, boundaryPointPairMap_def]
+  rw [closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl,
+    closedStratumBoundaryToCompl_comp_map_ofSubsetMap,
+    closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl]
 
 /-- The map `closedStratumBoundaryToSegmentCompl`, to the relative chains of
 `(Y, Y \ c.segment)`, followed by the map to the relative chains of `(Y, Y \ {q})`, for the point
@@ -147,9 +146,9 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_collar_half :
   have hq : (Subtype.val ⁻¹' (σ ⁻¹' Iio t) : Set (σ ⁻¹' Iic t)) ∩
       {c.collar (c.base, TauCeti.CollarModel.half)} = ∅ :=
     eq_empty_of_forall_notMem fun x hx ↦ c.collar_half_notMem ((mem_singleton_iff.1 hx.2) ▸ hx.1)
-  rw [closedStratumBoundaryToSegmentCompl_def, Category.assoc, Category.assoc, ← Functor.map_comp,
-    TopPair.inclusionToCompl_comp_ofSubsetMap, TopPair.map_inclusionToCompl_eq_zero _ hq, comp_zero,
-    comp_zero]
+  rw [closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl,
+    closedStratumBoundaryToCompl_comp_map_ofSubsetMap, closedStratumBoundaryToCompl_def,
+    TopPair.map_inclusionToCompl_eq_zero _ hq, comp_zero, comp_zero]
 
 /-- On the chains of a stratum of codimension at least one of `M^{<t}`, the map
 `closedStratumBoundaryToSegmentCompl` vanishes. -/

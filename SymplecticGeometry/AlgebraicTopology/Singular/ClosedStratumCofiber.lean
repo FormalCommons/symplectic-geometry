@@ -105,6 +105,21 @@ theorem closedStratumBoundaryToCompl_def {A : Set (σ ⁻¹' Iic t)}
           (TopPair.inclusionToCompl hA) :=
   (rfl)
 
+/-- For `A' ⊆ A`, the map `closedStratumBoundaryToCompl` for `A`, followed by the map from the
+relative chains of `(M^{≤t}, M^{≤t} \ A)` to those of `(M^{≤t}, M^{≤t} \ A')`, is
+`closedStratumBoundaryToCompl` for `A'`. -/
+@[reassoc]
+theorem closedStratumBoundaryToCompl_comp_map_ofSubsetMap {A A' : Set (σ ⁻¹' Iic t)}
+    (hA : (Subtype.val ⁻¹' (σ ⁻¹' Iio t) : Set (σ ⁻¹' Iic t)) ∩ A ⊆ {closedStratumPoint p})
+    (hAA : (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t))) ⊆ A'ᶜ) :
+    closedStratumBoundaryToCompl p L h hM hA ≫
+        ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
+          (TopPair.ofSubsetMap (𝟙 _) hAA) =
+      closedStratumBoundaryToCompl p L h hM
+        ((inter_subset_inter_right _ (compl_subset_compl.1 hAA)).trans hA) := by
+  rw [closedStratumBoundaryToCompl_def, closedStratumBoundaryToCompl_def, Category.assoc,
+    Category.assoc, ← Functor.map_comp, TopPair.inclusionToCompl_comp_ofSubsetMap]
+
 /-- On the chains of a stratum `s < t` of dimension `dim t - 1` of `M^{<t}`, the map
 `closedStratumBoundaryToCompl` is the inverse of `closedStratumPieceIso` followed by the map
 from the chains of the closed stratum of `s` in `M^{≤t}` along the inclusion of pairs into
