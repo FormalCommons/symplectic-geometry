@@ -12,6 +12,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
@@ -32,8 +33,8 @@ carries no smooth structure. For `ι` one may take a `TauCeti.SmoothEmbedding` o
 `TauCeti.SmoothEmbedding.contMDiff`.
 
 When `P` is a manifold and `f` is jointly `C^n` at `(p₀, z₀)`, with `1 ≤ n`, the hypotheses on
-the continuity of `f` and on its slices and their differentials hold, the last by
-`ContMDiffAt.continuousAt_inTangentCoordinates_mfderiv_slice`; this gives
+the continuity of `f` and on its slices and their differentials hold, the last by Tau Ceti's
+`ContMDiffAt.mfderiv_right`; this gives
 `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`.
 
 The proof reads everything in the extended charts of `X` at `z₀`, of `N` at `y₀` and of `M` at
@@ -322,10 +323,10 @@ theorem exists_continuousOn_mem_range_continuation_of_contMDiffAt {n : WithTop �
   have hf₁ := (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 (hf.of_le hn)
   refine exists_continuousOn_mem_range_continuation hιi hι hfy hf.continuousAt
     (hf₁.mono fun q hq ↦ hq.continuousAt.comp (continuousAt_id.prodMk continuousAt_const))
-    (hf₁.mono fun q hq ↦ ?_) (hf.continuousAt_inTangentCoordinates_mfderiv_slice hn) hz₀ hy₀
-    htr hdim
-  exact (hq.comp (x := q.2) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt
-    one_ne_zero
+    (hf₁.mono fun q hq ↦
+      (ContMDiffAt.curry_right (f := fun p z ↦ f (p, z)) hq).mdifferentiableAt one_ne_zero)
+    (ContMDiffAt.mfderiv_right (f := fun p z ↦ f (p, z)) (m := 0) hf
+      (by simpa using hn)).continuousAt hz₀ hy₀ htr hdim
 
 end ContMDiff
 
