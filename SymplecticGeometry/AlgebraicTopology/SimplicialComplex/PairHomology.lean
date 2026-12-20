@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
+import TauCeti.AlgebraicTopology.Cellular.Naturality
 
 /-!
 # Relative ordered simplicial homology of a pair is singular homology of the pair of polyhedra
@@ -33,11 +35,32 @@ the absolute one by the five lemma, for the map induced by the chain map from si
 singular chains. This file goes through cellular homology instead, and does not show that its
 isomorphism is the one induced by that chain map.
 
+The identification is natural in simplicial maps `f : K → K'` of pairs, that is with
+`M.map f ≤ M'` and `L.map f ≤ L'`. This follows from the naturality of the identification of
+relative cellular chains with relative ordered chains
+(`TauCeti.cellularChainComplexRealizationPairIso_hom_naturality`) and from Tau Ceti's naturality
+of the cellular–singular comparison, `TauCeti.cellularSingularHomologyIso_hom_naturality`; Tau
+Ceti's `TopPair.singularHomologyMap_comp_eqToHom_of_eq` passes from the pair of the relative CW
+structure to the pair of polyhedra. The proof adapts the proof of naturality of Tau Ceti's
+absolute comparison `TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology`, with the
+relative cellular chains and the map of pairs of polyhedra in place of the absolute ones.
+
 ## Main definitions
 
 * `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology K R h n`: the degree-`n` homology
   of the relative ordered chains of `(M, L)` is the degree-`n` singular homology of the pair of
   polyhedra of `M` and `L` in `|K|`.
+* `AbstractSimplicialComplex.realizationPolyhedronPairMap f h h' hM hL`: the map of pairs of
+  polyhedra `(|M|, |L|) ⟶ (|M'|, |L'|)` that the realization of `f` restricts to.
+
+## Main results
+
+* `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`: the
+  identification carries the homology map of the relative chain map of `f` to the map of relative
+  singular homology induced by `realizationPolyhedronPairMap f h h' hM hL`.
+* `AbstractSimplicialComplex.realizationPolyhedronPairMap_id`,
+  `AbstractSimplicialComplex.realizationPolyhedronPairMap_comp`: the maps of pairs of polyhedra
+  respect identities and composites of simplicial maps.
 
 ## References
 
@@ -119,6 +142,139 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom (n : ℕ) :
         eqToHom (congrArg (fun P : TopPair ↦ P.singularHomology (ModuleCat.of R R) n)
           (K.complexBasePair_realizationSubcomplexRelCWComplex h)) :=
   (rfl)
+
+end TauCeti
+
+namespace AbstractSimplicialComplex
+
+variable {ι κ : Type u} [LinearOrder κ] {K : AbstractSimplicialComplex ι}
+  {K' : AbstractSimplicialComplex κ}
+  (f : PreAbstractSimplicialComplex.SimplicialMap
+    K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+  {L M : PreAbstractSimplicialComplex ι} {L' M' : PreAbstractSimplicialComplex κ}
+  (h : L ≤ M) (h' : L' ≤ M')
+
+/-- For `M.map f ≤ M'` and `L.map f ≤ L'`, the realization of the simplicial map `f` restricts to
+a map of pairs of polyhedra `(|M|, |L|) ⟶ (|M'|, |L'|)`. -/
+def realizationPolyhedronPairMap (hM : M.map f ≤ M') (hL : L.map f ≤ L') :
+    realizationPolyhedronPair K h ⟶ realizationPolyhedronPair K' h' :=
+  TopPair.ofInclusionMap _ _ (f.polyhedronMap hM) fun x hx ↦ by
+    rw [Set.mem_ofPred_eq, PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply,
+      ← PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply f hL ⟨x, hx⟩]
+    exact (f.polyhedronMap hL ⟨x, hx⟩).property
+
+/-- The map of ambient spaces of `realizationPolyhedronPairMap f h h' hM hL` is the map of
+polyhedra of `f`. -/
+theorem realizationPolyhedronPairMap_fst (hM : M.map f ≤ M') (hL : L.map f ≤ L') :
+    TopPair.Hom.fst (realizationPolyhedronPairMap f h h' hM hL) =
+      TopCat.ofHom (f.polyhedronMap hM) :=
+  TopPair.ofInclusionMap_fst _ _
+
+/-- The map `realizationPolyhedronPairMap f h h' hM hL` sends a point of the polyhedron of `M` to
+its image under the realization of `f`. -/
+@[simp]
+theorem coe_realizationPolyhedronPairMap_fst_apply (hM : M.map f ≤ M') (hL : L.map f ≤ L')
+    (x : {x : Realization K // x.val.support ∈ M}) :
+    Subtype.val (TopPair.Hom.fst (realizationPolyhedronPairMap f h h' hM hL) x) =
+      f.realizationMap x := by
+  rw [realizationPolyhedronPairMap_fst]
+  exact PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply f hM x
+
+/-- The map `realizationPolyhedronPairMap f h h' hM hL` sends a point of the polyhedron of `L` to
+its image under the realization of `f`. -/
+@[simp]
+theorem coe_realizationPolyhedronPairMap_snd_apply (hM : M.map f ≤ M') (hL : L.map f ≤ L')
+    (x : {x : Realization K // x.val.support ∈ L}) :
+    Subtype.val (TopPair.Hom.snd (realizationPolyhedronPairMap f h h' hM hL) x) =
+      f.realizationMap x := by
+  unfold realizationPolyhedronPairMap
+  exact (TopPair.ofInclusionMap_snd_apply _ _ _).trans
+    (PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply f hM _)
+
+/-- The map of pairs of polyhedra of the identity of `K` is the identity. -/
+@[simp]
+theorem realizationPolyhedronPairMap_id [LinearOrder ι]
+    (hM : M.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
+      M)
+    (hL : L.map (PreAbstractSimplicialComplex.SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤
+      L) :
+    realizationPolyhedronPairMap _ h h hM hL = 𝟙 _ := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  apply Subtype.ext
+  simp
+
+/-- The map of pairs of polyhedra of a composite of simplicial maps is the composite of the maps
+of pairs of polyhedra. -/
+theorem realizationPolyhedronPairMap_comp {ν : Type u} [LinearOrder ν]
+    {K'' : AbstractSimplicialComplex ν}
+    {L'' M'' : PreAbstractSimplicialComplex ν} (h'' : L'' ≤ M'')
+    (g : PreAbstractSimplicialComplex.SimplicialMap
+      K'.toPreAbstractSimplicialComplex K''.toPreAbstractSimplicialComplex)
+    (hM : M.map f ≤ M') (hL : L.map f ≤ L') (hM' : M'.map g ≤ M'') (hL' : L'.map g ≤ L'')
+    (hM'' : M.map (g.comp f) ≤ M'') (hL'' : L.map (g.comp f) ≤ L'') :
+    realizationPolyhedronPairMap (g.comp f) h h'' hM'' hL'' =
+      realizationPolyhedronPairMap f h h' hM hL ≫
+        realizationPolyhedronPairMap g h' h'' hM' hL' := by
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  apply Subtype.ext
+  simp [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_comp]
+
+end AbstractSimplicialComplex
+
+namespace TauCeti
+
+open _root_.AbstractSimplicialComplex
+
+variable {ι κ : Type u} [LinearOrder ι] [LinearOrder κ] {K : _root_.AbstractSimplicialComplex ι}
+  {K' : _root_.AbstractSimplicialComplex κ} (R : Type u) [Ring R]
+  (f : PreAbstractSimplicialComplex.SimplicialMap
+    K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+  {L M : PreAbstractSimplicialComplex ι} {L' M' : PreAbstractSimplicialComplex κ}
+  (h : L ≤ M) (h' : L' ≤ M')
+
+/-- **Naturality in simplicial maps of pairs.** For a simplicial map `f : K → K'` with
+`M.map f ≤ M'` and `L.map f ≤ L'`, the identifications
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` of `(M, L)` and of `(M', L')` carry
+the homology map of the relative chain map of `f` to the map of relative singular homology induced
+by the realization of `f`, as a map of pairs of polyhedra `(|M|, |L|) ⟶ (|M'|, |L'|)`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (hM : M.map f ≤ M')
+    (hL : L.map f ≤ L') (n : ℕ) :
+    HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexSimplicialMap R f hM hL)
+          n ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K' R h' n).hom =
+      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h n).hom ≫
+        TopPair.singularHomologyMap (realizationPolyhedronPairMap f h h' hM hL)
+          (ModuleCat.of R R) n := by
+  let := realizationCWComplex K
+  let := realizationCWComplex K'
+  let := realizationSubcomplexRelCWComplex K h
+  let := realizationSubcomplexRelCWComplex K' h'
+  have hchain := cellularChainComplexRealizationPairIso_hom_naturality (R := R) h f h' hM hL
+  rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq] at hchain
+  have hpair := TopPair.singularHomologyMap_comp_eqToHom_of_eq (R := ModuleCat.of R R)
+    ((RelCWComplex.skeletonLT_zero_eq_base
+        (C := (realizationSubcomplex K M : Set (Realization K)))).trans
+      (coe_realizationSubcomplex (K := K) L))
+    (coe_realizationSubcomplex (K := K) M)
+    ((RelCWComplex.skeletonLT_zero_eq_base
+        (C := (realizationSubcomplex K' M' : Set (Realization K')))).trans
+      (coe_realizationSubcomplex (K := K') L'))
+    (coe_realizationSubcomplex (K := K') M')
+    (complexBasePairMap _ _ (isCellular_realizationSubcomplexMap_relCWComplex f h h' hM hL))
+    (realizationPolyhedronPairMap f h h' hM hL)
+    (fun x ↦ by
+      rw [complexBasePairMap_fst, coe_realizationSubcomplexMap_apply,
+        coe_realizationPolyhedronPairMap_fst_apply]) n
+  rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
+    relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
+    ← HomologicalComplex.homologyMap_comp_assoc, ← hchain,
+    HomologicalComplex.homologyMap_comp_assoc, cellularSingularHomologyIso_hom_naturality_assoc,
+    Category.assoc, Category.assoc]
+  -- `hpair` is stated with other proofs of the equalities of pairs inside its `eqToHom`s.
+  exact _ ≫= _ ≫= hpair
 
 end TauCeti
 
