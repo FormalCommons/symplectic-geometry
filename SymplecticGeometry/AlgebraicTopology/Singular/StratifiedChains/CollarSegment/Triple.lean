@@ -333,27 +333,13 @@ theorem segmentCofiberDesc_comp_eqToHom :
           (c.segmentTripleArrowHom p L h hM) ≫
         homotopyCofiber.desc _ (Sq).g
           (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero])) := by
-  -- on the summand of the relative chains of `(M^{≤t}, M^{≤t} \ c.segment)`, both sides are the
-  -- map of relative chains of the inclusion into `(M^{≤t}, M^{≤t} \ {q})`
-  have hr (n : ℕ) : homotopyCofiber.inrX (closedStratumBoundaryToSegmentCompl p L h hM c) n ≫
-      (c.segmentCofiberDesc p L h hM ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)).f n =
-      homotopyCofiber.inrX (closedStratumBoundaryToSegmentCompl p L h hM c) n ≫
-        (homotopyCofiber.mapArrowHom _ _ (fun j ↦ ⟨j + 1, by simp⟩)
-          (c.segmentTripleArrowHom p L h hM) ≫
-        homotopyCofiber.desc _ (Sq).g
-          (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero]))).f n := by
-    rw [comp_f, comp_f, inrX_segmentCofiberDesc_f_assoc,
-      homotopyCofiber.inrX_mapArrowHom_f_assoc, homotopyCofiber.inrX_desc_f, ← comp_f, ← comp_f,
-      segmentTripleArrowHom_right]
-    exact HomologicalComplex.congr_hom
-      (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
-        (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm n
   ext n
-  rcases n with _ | n
-  · exact homotopyCofiber.ext_from_X' _ 0 (by rw [ComplexShape.down_Rel]; omega) (hr 0)
-  · refine homotopyCofiber.ext_from_X _ n (n + 1) (by simp) ?_ (hr (n + 1))
-    simp
+  rw [comp_f, comp_f, segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_f_assoc,
+    homotopyCofiber.desc_ofEq_f, homotopyCofiber.mapArrowHom_f_sndX_assoc,
+    segmentTripleArrowHom_right]
+  exact congrArg (_ ≫ ·) (HomologicalComplex.congr_hom
+      (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
+        (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm n)
 
 /-- **The map at the collar point against the connecting map of the triple.** In a Hausdorff
 space, let `χ` be `segmentCofiberDesc`, from the homotopy cofiber of
