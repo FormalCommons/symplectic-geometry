@@ -17,8 +17,8 @@ public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCylinder
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.PartialModule
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Boundary
-public import TauCeti.Algebra.Homology.Monoidal.Preadditive
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
+public import TauCeti.Algebra.Homology.Monoidal.Preadditive
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
