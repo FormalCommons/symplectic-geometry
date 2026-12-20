@@ -34,9 +34,8 @@ The chart is the implicit function theorem on a half-space,
 `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`. It gives a chart of
 the zero set of `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
 `{(y, v) | 0 ≤ y₀}`, which `SectionThickeningIndex.liftZeroSetChart` carries back to `X_J`.
-The computation of the dimension follows
-Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`, the
-interior case for a map on an open subset of a vector space.
+The dimension count is `Module.natCast_eq_finrank_sub_add_sum_of_add_finrank_pi_sdiff`, and the
+second component of the lift is `SectionThickeningIndex.snd_liftZeroSetChart_eq_kuranishiSdiff`.
 
 ## References
 
@@ -104,12 +103,10 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
       (euclideanHalfSpaceProdFunctional_ne_zero d _) hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   refine ⟨n, ?_, liftZeroSetChart s J b hsub hH.symm.subset e₀, ?_, ?_, ?_⟩
-  · -- The dimension count: `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
-    have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
-    rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
-      Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
-    rw [← Nat.cast_sum]
-    omega
+  · -- `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
+    have hn := natCast_eq_finrank_sub_add_sum_of_add_finrank_pi_sdiff h hdim
+    rw [finrank_euclideanSpace_fin] at hn
+    exact_mod_cast hn
   · exact mem_liftZeroSetChart_source b hsub hH.symm.subset e₀ hxsrc hx₀
   · rw [liftZeroSetChart_source]
     rintro _ ⟨q, -, rfl⟩
@@ -118,12 +115,7 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
       coe_coe_thickeningChart_symm_apply, euclideanHalfSpaceProdFunctional_apply,
       coe_inclusion hsub]
     exact TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1
-  · rw [liftZeroSetChart_source]
-    rintro _ ⟨q, hq, rfl⟩
-    dsimp only
-    rw [liftZeroSetChart_thickeningChart_symm, hPe _ hq, coe_inclusion]
-    funext α
-    simp [P, TauCeti.kuranishiSdiff_apply, kuranishi_apply]
+  · exact fun y hy ↦ snd_liftZeroSetChart_eq_kuranishiSdiff b hsub hH.symm.subset e₀ hPe hy
 
 end SectionThickeningIndex
 
