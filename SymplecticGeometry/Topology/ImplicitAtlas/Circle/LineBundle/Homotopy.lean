@@ -16,7 +16,8 @@ For a circle pair `P` with pair $(Y, Y')$, the pair $(L_Y, L_Y|_{B(Y')})$ of the
 (`SymplecticGeometry.circleBorel.lineBundlePair`) is related to the Borel pairs by the zero
 section, the projection and the inclusion of $E(Y)$ as the unit circle bundle
 (`Circle/LineBundle/Pair.lean`). This file gives two homotopies of maps of pairs between them,
-both the fibrewise straight line `TauCeti.VectorBundle.scaleHomotopy`:
+both the fibrewise straight line `TauCeti.VectorBundle.scaleHomotopy`, built as homotopies of
+maps of pairs by `SymplecticGeometry.circleBorel.lineBundlePairScaleHomotopy`:
 
 * `SymplecticGeometry.circleBorel.sphereBundleHomotopy P`, from the Borel projection
   $\pi : (E(Y), E(Y')) \to (B(Y), B(Y'))$ followed by the zero section to the inclusion of the
@@ -76,13 +77,11 @@ theorem lineBundleMap_smul (f : P ⟶ Q) (t : ℝ) (v : TotalSpace (ULift.{u} �
   rw [← ContinuousLinearEquiv.coe_coe, ContinuousLinearMap.map_smul_of_tower,
     ContinuousLinearEquiv.coe_coe]
 
-/-! ### The homotopy from the zero section under the Borel projection to the circle bundle -/
-
 variable (P) in
 /-- The fibrewise straight line `(t, x) ↦ t • φ x` as a homotopy of maps of pairs into the pair
 of the Borel line bundle, from a map of pairs `f₀` that is `x ↦ 0_{π (φ x)}` on ambient spaces to
 one `f₁` that is `φ`, when `φ` sends the subspace of `T` over $B(Y')$. -/
-private def scalePairHomotopy {T : TopPair.{u}}
+def lineBundlePairScaleHomotopy {T : TopPair.{u}}
     (φ : T.fst ⟶ TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)))
     (hφ : ∀ s, (φ (T.map s)).proj ∈ baseSubset P) {f₀ f₁ : T ⟶ lineBundlePair.obj P}
     (h₀ : ∀ x, TopPair.Hom.fst f₀ x = zeroSection (ULift.{u} ℂ) (lineBundle P) (φ x).proj)
@@ -99,21 +98,26 @@ private def scalePairHomotopy {T : TopPair.{u}}
         ((h₀ _).symm.trans (TopPair.Hom.w_apply f₀ s).symm)
       map_one_left s := Subtype.ext <| ((VectorBundle.scaleHomotopy φ.hom).apply_one _).trans
         ((h₁ _).symm.trans (TopPair.Hom.w_apply f₁ s).symm) }
+  -- Both sides send `(s, t)` to the vector `t • φ s`: the second homotopy is the first on the
+  -- subspace, by its definition.
   w := by
     ext p
     rfl
 
 variable (P) in
-private theorem scalePairHomotopy_fst_apply {T : TopPair.{u}}
+/-- On ambient spaces, `lineBundlePairScaleHomotopy` sends `(t, x)` to `t • φ x`. -/
+theorem lineBundlePairScaleHomotopy_fst_apply {T : TopPair.{u}}
     (φ : T.fst ⟶ TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)))
     (hφ : ∀ s, (φ (T.map s)).proj ∈ baseSubset P) {f₀ f₁ : T ⟶ lineBundlePair.obj P}
     (h₀ : ∀ x, TopPair.Hom.fst f₀ x = zeroSection (ULift.{u} ℂ) (lineBundle P) (φ x).proj)
     (h₁ : ∀ x, TopPair.Hom.fst f₁ x = φ x) (p : unitInterval × T.fst) :
-    (scalePairHomotopy P φ hφ h₀ h₁).fst p =
+    (lineBundlePairScaleHomotopy P φ hφ h₀ h₁).fst p =
       TotalSpace.mk' (ULift.{u} ℂ) (φ p.2).proj ((p.1 : ℝ) • (φ p.2).snd) :=
   (ContinuousMap.Homotopy.cast_apply (VectorBundle.scaleHomotopy φ.hom)
     (ContinuousMap.ext fun x ↦ (h₀ x).symm) (ContinuousMap.ext fun x ↦ (h₁ x).symm) p).trans
     (VectorBundle.scaleHomotopy_apply φ.hom p)
+
+/-! ### The homotopy from the zero section under the Borel projection to the circle bundle -/
 
 variable (P) in
 /-- **The homotopy from the zero section under the Borel projection to the unit circle bundle**,
@@ -123,8 +127,8 @@ fibrewise straight line `(t, x) ↦ t • [x, 1]` (`TauCeti.VectorBundle.scaleHo
 `sphereBundleIncl.app P`, `x ↦ [x, 1]`. -/
 def sphereBundleHomotopy :
     TopPair.Homotopy (circleBorel.app P ≫ lineBundleZeroSection.app P) (sphereBundleIncl.app P) :=
-  scalePairHomotopy P (sphereBundleInclHom P) (fun (s : totalSubset P) ↦
-    mem_lineBundleSubset_iff.1 (mapsTo_sphereBundleInclHom P s.2))
+  lineBundlePairScaleHomotopy P (sphereBundleInclHom P) (fun (s : totalSubset P) ↦
+    mem_lineBundleSubset_iff.1 (mapsTo_sphereBundleInclHom P s.property))
     (fun x ↦ by
       rw [TopPair.Hom.fst_comp, TopCat.comp_app, app_fst_apply]
       exact (lineBundleZeroSection_app_fst_apply (quotientMap P x)).trans (congrArg _
@@ -138,8 +142,9 @@ theorem sphereBundleHomotopy_fst_apply (p : unitInterval × totalSpace P) :
     (sphereBundleHomotopy P).fst p =
       TotalSpace.mk' (ULift.{u} ℂ) (sphereBundleHomeomorph P p.2 : TotalSpace _ _).proj
         ((p.1 : ℝ) • (sphereBundleHomeomorph P p.2 : TotalSpace (ULift.{u} ℂ) _).snd) :=
-  (scalePairHomotopy_fst_apply P (sphereBundleInclHom P) _ _ _ p).trans <| by
-    rw [sphereBundleInclHom_apply]
+  by
+    rw [sphereBundleHomotopy]
+    erw [lineBundlePairScaleHomotopy_fst_apply, sphereBundleInclHom_apply]
 
 /-- **Naturality of the homotopy to the circle bundle**: it commutes, on ambient spaces, with the
 maps $E(Y) \to E(Z)$ and $L_Y \to L_Z$ induced by an equivariant map of circle pairs `f`. This is
@@ -149,11 +154,15 @@ theorem sphereBundleHomotopy_naturality (f : P ⟶ Q) :
         (sphereBundleHomotopy Q).fst.h =
       (sphereBundleHomotopy P).fst.h ≫ TopPair.Hom.fst (lineBundlePair.map f) := by
   ext p
-  rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply,
-    TopCat.Homotopy.h_hom_apply, TopCat.whiskerRight_apply, sphereBundleHomotopy_fst_apply, sphereBundleHomotopy_fst_apply]
-  refine Eq.trans ?_ (lineBundlePair_map_fst_apply f _).symm
-  rw [lineBundleMap_smul, lineBundleMap_sphereBundleHomeomorph]
-  rfl
+  rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply, TopCat.Homotopy.h_hom_apply,
+    TopCat.whiskerRight_apply]
+  erw [sphereBundleHomotopy_fst_apply, sphereBundleHomotopy_fst_apply, lineBundlePair_map_fst_apply,
+    Functor.comp_map, total_map_fst]
+  dsimp only
+  rw [lineBundleMap_smul]
+  exact congrArg (fun w : TotalSpace (ULift.{u} ℂ) (lineBundle Q) ↦
+    TotalSpace.mk' (ULift.{u} ℂ) w.proj ((TopCat.I.homeomorph p.2 : ℝ) • w.snd))
+    (lineBundleMap_sphereBundleHomeomorph f p.1).symm
 
 /-- **The chain homotopies of the homotopies to the circle bundle are natural** in equivariant
 maps of circle pairs `f : P ⟶ Q`: they commute with the relative singular chain maps of
@@ -178,18 +187,19 @@ the pair of the line bundle to itself: the fibrewise straight line `(t, v) ↦ t
 def lineBundleHomotopy :
     TopPair.Homotopy (lineBundleProj.app P ≫ lineBundleZeroSection.app P)
       (𝟙 (lineBundlePair.obj P)) :=
-  scalePairHomotopy P (𝟙 _) (fun (s : lineBundleSubset P) ↦ mem_lineBundleSubset_iff.1 s.2)
+  lineBundlePairScaleHomotopy P (𝟙 _)
+    (fun (s : lineBundleSubset P) ↦ mem_lineBundleSubset_iff.1 s.property)
     (fun v ↦ by
-      rw [TopPair.Hom.fst_comp, TopCat.comp_app, lineBundleProj_app_fst_apply,
-        lineBundleZeroSection_app_fst_apply, TopCat.id_app])
-    (fun v ↦ by rw [TopPair.Hom.fst_id, TopCat.id_app])
+      rw [TopPair.Hom.fst_comp, TopCat.comp_app, lineBundleProj_app_fst_apply]
+      exact lineBundleZeroSection_app_fst_apply _)
+    (fun v ↦ by rw [TopPair.Hom.fst_id, TopCat.id_app]; exact (TopCat.id_app _ v).symm)
 
 /-- On ambient spaces, the fibrewise contraction sends `(t, v)` to `t • v`. -/
 theorem lineBundleHomotopy_fst_apply (p : unitInterval × (lineBundlePair.obj P).fst) :
     (lineBundleHomotopy P).fst p =
       TotalSpace.mk' (ULift.{u} ℂ) (p.2 : TotalSpace (ULift.{u} ℂ) (lineBundle P)).proj
         ((p.1 : ℝ) • (p.2 : TotalSpace (ULift.{u} ℂ) (lineBundle P)).snd) :=
-  scalePairHomotopy_fst_apply _ _ _ _ _ p
+  lineBundlePairScaleHomotopy_fst_apply _ _ _ _ _ p
 
 /-- **Naturality of the fibrewise contraction**: it commutes, on ambient spaces, with the map
 $L_Y \to L_Z$ induced by an equivariant map of circle pairs `f`. This is the hypothesis of
@@ -198,11 +208,12 @@ theorem lineBundleHomotopy_naturality (f : P ⟶ Q) :
     TopPair.Hom.fst (lineBundlePair.map f) ▷ TopCat.I ≫ (lineBundleHomotopy Q).fst.h =
       (lineBundleHomotopy P).fst.h ≫ TopPair.Hom.fst (lineBundlePair.map f) := by
   ext p
-  rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply,
-    TopCat.Homotopy.h_hom_apply, TopCat.whiskerRight_apply, lineBundleHomotopy_fst_apply, lineBundleHomotopy_fst_apply]
-  refine Eq.trans ?_ (lineBundlePair_map_fst_apply f _).symm
-  rw [lineBundleMap_smul]
-  rfl
+  rw [TopCat.comp_app, TopCat.comp_app, TopCat.Homotopy.h_hom_apply, TopCat.Homotopy.h_hom_apply,
+    TopCat.whiskerRight_apply]
+  erw [lineBundleHomotopy_fst_apply, lineBundleHomotopy_fst_apply, lineBundlePair_map_fst_apply,
+    lineBundlePair_map_fst_apply]
+  dsimp only
+  exact (lineBundleMap_smul f _ _).symm
 
 /-- **The chain homotopies of the fibrewise contractions are natural** in equivariant maps of
 circle pairs `f : P ⟶ Q`: they commute with the relative singular chain maps of the map of

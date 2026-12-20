@@ -57,7 +57,6 @@ theorem scaleHomotopy_apply (φ : C(X, TotalSpace F E)) (p : unitInterval × X) 
   (rfl)
 
 /-- The fibrewise contraction stays in the fibre of `π (φ x)`. -/
-@[simp]
 theorem proj_scaleHomotopy (φ : C(X, TotalSpace F E)) (p : unitInterval × X) :
     (scaleHomotopy φ p).proj = (φ p.2).proj :=
   (rfl)
