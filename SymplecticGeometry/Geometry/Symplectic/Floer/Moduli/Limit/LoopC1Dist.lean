@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Topology.UniformSpace.UniformConvergence
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Calculus.FDeriv.Add
 import TauCeti.Geometry.Symplectic.JHolomorphic.Line
 
 /-!
@@ -31,6 +33,9 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   makes both of these distances eventually small, uniformly in `t`.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
   the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`.
+* `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
+  one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
+  to `0` from `[a, b]` over to `[a + 1, b + 1]`.
 
 ## References
 
@@ -123,6 +128,35 @@ theorem tendstoUniformlyOn_loopC1Dist_iff {l : Filter ℝ} {S : Set ℝ} :
     rw [dist_comm, dist_eq_norm] at hd
     rw [loopC1Dist_def]
     linarith
+
+/-- If the cylinder `u` and the loop `x` have period one in `t`, then so has the `C¹` distance
+between them, read through any `φ`. -/
+theorem loopC1Dist_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t)) (hx : ∀ t, x (t + 1) = x t)
+    (s t : ℝ) : loopC1Dist φ u x s (t + 1) = loopC1Dist φ u x s t := by
+  have hu' : (fun z : ℝ × ℝ ↦ (φ ∘ u) (z + (0, 1))) = φ ∘ u := by
+    funext ⟨r, t⟩
+    simp [Prod.mk_add_mk, hu]
+  have hx' : (fun t ↦ (φ ∘ x) (t + 1)) = φ ∘ x := by
+    funext t
+    simp [hx]
+  have hd : fderiv ℝ (φ ∘ u) ((s, t) + (0, 1)) = fderiv ℝ (φ ∘ u) (s, t) := by
+    rw [← fderiv_comp_add_right, hu']
+  have hd' : deriv (φ ∘ x) (t + 1) = deriv (φ ∘ x) t := by
+    rw [← deriv_comp_add_const, hx']
+  rw [loopC1Dist_def, loopC1Dist_def, hu, hx, hd', ← hd]
+  simp
+
+/-- If the cylinder `u` and the loop `x` have period one in `t`, then the `C¹` distance between
+them tends to `0` uniformly on `[a + 1, b + 1]` as soon as it does on `[a, b]`. -/
+theorem tendstoUniformlyOn_loopC1Dist_Icc_add_one (hu : ∀ s t, u (s, t + 1) = u (s, t))
+    (hx : ∀ t, x (t + 1) = x t) {l : Filter ℝ} {a b : ℝ}
+    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l (Set.Icc a b)) :
+    TendstoUniformlyOn (loopC1Dist φ u x) 0 l (Set.Icc (a + 1) (b + 1)) := by
+  have hF : (fun s ↦ loopC1Dist φ u x s ∘ (· - 1)) = loopC1Dist φ u x := by
+    funext s t
+    simpa using (loopC1Dist_add_one (φ := φ) hu hx s (t - 1)).symm
+  have := h.comp (· - 1)
+  rwa [hF, Pi.zero_comp, Set.preimage_sub_const_Icc] at this
 
 end SymplecticGeometry.Floer
 
