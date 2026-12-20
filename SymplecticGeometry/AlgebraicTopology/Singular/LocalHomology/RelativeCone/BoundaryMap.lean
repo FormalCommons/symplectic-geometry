@@ -36,7 +36,10 @@ At a point of `N` the map is an isomorphism on stalks
 (`SymplecticGeometry.isIso_stalkFunctor_map_relativeConeHomologyZeroSheafBoundaryMap`): the
 stalks of a sheaf of a K-sheaf are its values on points (`TopCat.KSheaf.stalkIso`), and the
 connecting morphism is an isomorphism on a boundary point, where the local homology of `M`
-vanishes (`SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app_singleton`). On germs at
+vanishes (`SymplecticGeometry.isIso_relativeConeHomologyZeroδ_app_singleton`). On a section over
+an open set `U`, read through `orientationSheafIso`, the component of its image on `K ∩ N`, for a
+compact `K ⊆ U`, is the boundary map of K-sheaves applied to its component on `K`
+(`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict`). On germs at
 `p ∈ N`, read in `H_n(N, N ∖ {p})` through `orientationSheafIso`, the map is the connecting
 morphism on `{p}` applied to the germ read through
 `SymplecticGeometry.relativeConeHomologyZeroSheafStalkBoundaryIso`
@@ -191,6 +194,52 @@ lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n 
         (TopCat.Sheaf.pushforward (ModuleCat.{w} k) _).map (orientationSheafIso k N).inv :=
   (rfl)
 
+/-- **The boundary map of the relative cone on components.** Let `U` be an open subset of `M` and
+`K ⊆ U` compact. Take a section of `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U`
+and its image under `relativeConeHomologyZeroSheafBoundaryMap`, a section of the orientation
+sheaf of `N` over `U ∩ N`. Read through `orientationSheafIso` as a section of the sheaf of the
+orientation K-sheaf of `N`, its component on `K ∩ N` is the image under the boundary map of
+K-sheaves `relativeConeHomologyZeroKSheafBoundaryMap` of the component of the given section
+on `K`. -/
+theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict
+    (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) (U : Opens M) (K : Compacts M)
+    (hKU : (K : Set M) ⊆ U) :
+    haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
+        (orientationSheafIso k N).hom.hom.app
+          (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
+        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _
+          (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K) (Set.preimage_mono hKU) =
+      eqToHom (congrArg (fun P ↦ P.obj (op U))
+          (relativeConeHomologyZeroSheaf_presheaf (ModuleCat.of k k) hN)) ≫
+        (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict U K hKU ≫
+        (relativeConeHomologyZeroKSheafBoundaryMap k hN hE).hom.app (op K) := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := ChartedSpace.locallyCompactSpace E N
+  set i := TopCat.ofHom (ContinuousMap.subtypeVal N)
+  rw [relativeConeHomologyZeroSheafBoundaryMap_def]
+  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
+  rw [Iso.app_inv]
+  -- the composites below are well typed only up to unfolding the pushforward and the sheaf of a
+  -- K-sheaf, which `rw` and `simp` do not do, so each step is chained by hand: first `ι⁻¹ ≫ ι`
+  -- cancels, `ι` the isomorphism `orientationSheafIso`
+  have hι : ((TopCat.Sheaf.pushforward (ModuleCat k) i).map
+      (orientationSheafIso k N (E := E)).inv).hom.app (op U) ≫
+        (orientationSheafIso k N (E := E)).hom.hom.app (op ((Opens.map i).obj U)) = 𝟙 _ :=
+    ((ObjectProperty.ι _).mapIso (orientationSheafIso k N (E := E))).inv_hom_id_app _
+  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+    ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
+  -- the comparison of the two pushforwards matches the components on `K` and on `i⁻¹ K`
+  refine (whisker_eq _ (whisker_eq _
+    (TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
+      (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
+      (orientationKSheaf (ModuleCat.of k k) N E) U K hKU))).trans ?_
+  -- the sheaf of a morphism of K-sheaves acts on components by that morphism
+  rw [TopCat.sheafEquivKSheaf_inverse_map_hom, ObjectProperty.eqToHom_hom, eqToHom_app]
+  exact whisker_eq _ (TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict
+    (relativeConeHomologyZeroKSheafBoundaryMap k hN hE).hom U K hKU)
+
 /-- **The boundary map of the relative cone on germs at a point of `N`.** Let `p ∈ N` and let `U`
 be an open neighbourhood of `p` in `M`. Take a section of
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U` and its image under
@@ -212,57 +261,36 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton
         eqToHom (by rw [orientationKSheaf_obj, hE]; rfl) =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U p hpU ≫
         (relativeConeHomologyZeroSheafStalkBoundaryIso (ModuleCat.of k k) hN hp).hom := by
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := ChartedSpace.locallyCompactSpace E N
-  set i := TopCat.ofHom (ContinuousMap.subtypeVal N)
   have hpU' : (({p} : Compacts M) : Set M) ⊆ U := by
     rw [Compacts.coe_singleton]
     exact singleton_subset_iff.2 hpU
-  -- the preimage of `{p}` under `i` is `{⟨p, hp⟩}`
+  -- the preimage of `{p}` under the inclusion is `{⟨p, hp⟩}`
   have hK : Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal ({p} : Compacts M) =
       {(⟨p, hp⟩ : N)} := by
     ext x
     simp [Compacts.properPreimage, Subtype.ext_iff]
-  have hKp : ∀ (L : Compacts N) (hL : L = {⟨p, hp⟩}) (h : (L : Set N) ⊆ (Opens.map i).obj U),
+  have hKp : ∀ (L : Compacts N) (hL : L = {⟨p, hp⟩})
+      (h : (L : Set N) ⊆ (Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U),
       (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨p, hp⟩}
           (singleton_subset_iff.2 hpU) =
         (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ L h ≫ eqToHom (by rw [hL]) := by
     rintro L rfl h
     simp
-  have hι : ((TopCat.Sheaf.pushforward (ModuleCat k) i).map
-      (orientationSheafIso k N (E := E)).inv).hom.app (op U) ≫
-        (orientationSheafIso k N (E := E)).hom.hom.app (op ((Opens.map i).obj U)) = 𝟙 _ := by
-    have h := congrArg (fun φ ↦ φ.hom.app (op ((Opens.map i).obj U)))
-      (orientationSheafIso k N (E := E)).inv_hom_id
-    simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at h
-    exact h
-  have hπ := TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict
-    (C := ModuleCat.{w} k) i hN.isClosed.isProperMap_subtypeVal
-    (orientationKSheaf (ModuleCat.of k k) N E) U ({p} : Compacts M) hpU'
-  have hΦ := TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict
-    (relativeConeHomologyZeroKSheafBoundaryMap k hN hE).hom U ({p} : Compacts M) hpU'
-  have a := @Category.assoc (ModuleCat.{w} k) _
+  rw [hKp _ hK (Set.preimage_mono hpU')]
+  -- the composites are well typed only up to unfolding the pushforward, which `rw` and `simp` do
+  -- not do, so they are reassociated by hand
+  refine ((whisker_eq _ ((whisker_eq _ (Category.assoc _ _ _)).trans
+    (Category.assoc _ _ _).symm)).trans (Category.assoc _ _ _).symm).trans ?_
+  refine (eq_whisker (relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict k hN hE U _ hpU')
+    _).trans ?_
   rw [germ_relativeConeHomologyZeroSheafStalkBoundaryIso_hom,
-    relativeConeHomologyZeroSheafBoundaryMap_def]
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc]
-  rw [hKp _ hK (Set.preimage_mono hpU'), Iso.app_inv]
-  -- the composites below are well typed only up to unfolding the pushforward and the sheaf of a
-  -- K-sheaf, which `rw` and `simp` do not do, so each step is chained by hand: first `ι⁻¹ ≫ ι`
-  -- cancels, `ι` the isomorphism `orientationSheafIso`
-  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ ((a _ _ _).symm.trans
-    ((eq_whisker hι _).trans (Category.id_comp _)))))).trans ?_
-  -- the comparison of the two pushforwards matches the components on `{p}` and on `i⁻¹{p}`
-  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ (a _ _ _)))).trans ?_
-  refine (whisker_eq _ (whisker_eq _ ((a _ _ _).symm.trans (eq_whisker hπ _)))).trans ?_
-  -- the sheaf of a morphism of K-sheaves acts on components by that morphism
-  refine (whisker_eq _ ((a _ _ _).symm.trans (eq_whisker
-    ((congrArg (fun ψ ↦ CategoryStruct.comp (NatTrans.app ψ (op U)) _)
-      (TopCat.sheafEquivKSheaf_inverse_map_hom _ _ _)).trans hΦ) _))).trans ?_
-  rw [relativeConeHomologyZeroKSheafBoundaryMap_hom, NatTrans.comp_app, NatTrans.comp_app,
-    eqToHom_app, eqToHom_app, relativeConeHomologyZeroBoundaryIso_def, Iso.trans_hom, asIso_hom,
-    ObjectProperty.eqToHom_hom, eqToHom_app]
-  refine whisker_eq _ ((a _ _ _).trans (whisker_eq _ ((a _ _ _).trans
-    (whisker_eq _ ((a _ _ _).trans (whisker_eq _ ?_))))))
+    relativeConeHomologyZeroKSheafBoundaryMap_hom,
+    NatTrans.comp_app, NatTrans.comp_app, eqToHom_app, eqToHom_app,
+    relativeConeHomologyZeroBoundaryIso_def, Iso.trans_hom, asIso_hom]
+  have a := @Category.assoc (ModuleCat.{w} k) _
+  refine (a _ _ _).trans (whisker_eq _ ((a _ _ _).trans (whisker_eq _ ((a _ _ _).trans
+    (whisker_eq _ ((a _ _ _).trans (whisker_eq _ ?_)))))))
   rw [eqToHom_trans]
   -- `erw`: the middle object is written through the pushforward of the orientation K-sheaf
   erw [eqToHom_trans, eqToIso.hom]
@@ -296,38 +324,56 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
           (show {(⟨p, hp⟩ : N)} ⊆ relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K
             by rw [singleton_subset_iff, relativeConeSupportOf_apply, mem_preimage,
               Compacts.coeOrderHom_apply]; exact hpK) n := by
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  rw [relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton k hN hE hp U (hKU hpK),
-    germ_relativeConeHomologyZeroSheafStalkBoundaryIso_hom,
-    relativeConeHomologyZeroBoundaryIso_def, Iso.trans_hom, asIso_hom]
-  have hpK' : ({p} : Compacts M) ≤ K := by
-    rw [← SetLike.coe_subset_coe, Compacts.coe_singleton]
-    exact singleton_subset_iff.2 hpK
-  -- the component on `{p}` is the component on `K` followed by the restriction to `{p}`
-  rw [← (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict_map U
-    (homOfLE hpK').op hKU,
-    Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj (ModuleCat.of k k) hN) (homOfLE hpK').op]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- the naturality of the connecting morphism
-  have hn := (relativeConeHomologyZeroδ (ModuleCat.of k k) N
-    (Compacts.coeOrderHom (TopCat.of M)) n).naturality (homOfLE hpK').op
-  have hn' {Z : ModuleCat.{w} k} (g : _ ⟶ Z) := (Category.assoc _ _ g).symm.trans
-    ((eq_whisker hn g).trans (Category.assoc _ _ g))
-  rw [hn']
-  refine whisker_eq _ (whisker_eq _ (whisker_eq _ (whisker_eq _ ?_)))
-  rw [Functor.comp_map, localHomologyFunctor_map]
-  -- the restriction to the support of `{p}`, which is `{⟨p, hp⟩}`
-  have key : ∀ (S : Set N) (hS : S = {⟨p, hp⟩})
-      (h₁ : S ⊆ relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K),
-      localHomologyRestriction (ModuleCat.of k k) h₁ n ≫
-          eqToHom (congrArg (fun s ↦ localHomology (ModuleCat.of k k) s n) hS) =
-        localHomologyRestriction (ModuleCat.of k k) (hS ▸ h₁) n := by
-    rintro _ rfl _
+  have := ChartedSpace.locallyCompactSpace E N
+  have hpK' : ({(⟨p, hp⟩ : N)} : Compacts N) ≤
+      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+    rw [← SetLike.coe_subset_coe, Compacts.coe_singleton, singleton_subset_iff]
+    exact hpK
+  -- the component on `{⟨p, hp⟩}` is the component on `K ∩ N` followed by the restriction
+  rw [← (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict_map _ (homOfLE hpK').op
+    (Set.preimage_mono hKU)]
+  have a := @Category.assoc (ModuleCat.{w} k) _
+  -- the composites are well typed only up to unfolding the pushforward, which `rw` and `simp` do
+  -- not do, so they are reassociated by hand
+  refine ((whisker_eq _ ((whisker_eq _ (a _ _ _)).trans (a _ _ _).symm)).trans
+    (a _ _ _).symm).trans ?_
+  refine (eq_whisker (relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict k hN hE U K hKU)
+    _).trans ?_
+  rw [relativeConeHomologyZeroKSheafBoundaryMap_hom, NatTrans.comp_app, NatTrans.comp_app,
+    eqToHom_app, eqToHom_app]
+  refine (a _ _ _).trans (whisker_eq _ ((a _ _ _).trans (whisker_eq _ ((a _ _ _).trans
+    (whisker_eq _ ((a _ _ _).trans (whisker_eq _ ?_)))))))
+  subst hE
+  -- the restriction map of the orientation K-sheaf of `N` is that of local homology, read on
+  -- `K ∩ N`, which is the support of `K`, and on `{⟨p, hp⟩}`
+  have hS : relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K =
+      Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K := by
+    ext x
+    rw [relativeConeSupportOf_apply, mem_preimage, Compacts.coeOrderHom_apply]
+    simp [Compacts.properPreimage]
+  have key : ∀ (S S' T T' : Set N) (_ : S = S') (_ : T' = T) (h : T' ⊆ S') (h' : T ⊆ S)
+      (e : localHomology (ModuleCat.of k k) S (Module.finrank ℝ E) =
+        localHomology (ModuleCat.of k k) S' (Module.finrank ℝ E))
+      (e' : localHomology (ModuleCat.of k k) T' (Module.finrank ℝ E) =
+        localHomology (ModuleCat.of k k) T (Module.finrank ℝ E)),
+      eqToHom e ≫ localHomologyRestriction (ModuleCat.of k k) h (Module.finrank ℝ E) ≫
+        eqToHom e' = localHomologyRestriction (ModuleCat.of k k) h' (Module.finrank ℝ E) := by
+    rintro S _ T _ rfl rfl _ _ _ _
     simp
-  -- `exact`: the goal has `(eqToIso _).hom`, which is `eqToHom _`, but `rw [eqToIso.hom]` fails
-  -- since the goal is well typed only up to unfolding `localHomologyFunctor`
-  exact key _ (relativeConeSupportOf_coeOrderHom_singleton_of_mem hp)
-    ((relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M))).monotone hpK')
+  have hG : ∀ (G : TopCat.KPresheaf (ModuleCat.{w} k) (TopCat.of N))
+      (_ : G = localHomologyKPresheaf (ModuleCat.of k k) N (Module.finrank ℝ E))
+      (e : localHomology (ModuleCat.of k k)
+          (relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K) (Module.finrank ℝ E) =
+        G.obj (op (Compacts.properPreimage hN.isClosed.isProperMap_subtypeVal K)))
+      (e' : G.obj (op ({⟨p, hp⟩} : Compacts N)) =
+        localHomology (ModuleCat.of k k) {(⟨p, hp⟩ : N)} (Module.finrank ℝ E))
+      (h : {(⟨p, hp⟩ : N)} ⊆ relativeConeSupportOf N (Compacts.coeOrderHom (TopCat.of M)) K),
+      eqToHom e ≫ G.map (homOfLE hpK').op ≫ eqToHom e' =
+        localHomologyRestriction (ModuleCat.of k k) h (Module.finrank ℝ E) := by
+    rintro G rfl e e' h
+    rw [localHomologyKPresheaf_map]
+    exact key _ _ _ _ hS (Compacts.coe_singleton _) _ h e e'
+  exact hG _ (orientationKSheaf_obj _ N E) _ _ _
 
 /-- **The boundary map of the relative cone is an isomorphism on stalks at the points of `N`.**
 At `p ∈ N`, the stalk of the cohomology sheaf of the relative cone is its value on `{p}`, where

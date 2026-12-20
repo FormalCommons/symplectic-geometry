@@ -139,11 +139,9 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf 
   rw [sheafEquivKSheafInversePushforwardIso_hom_app]
   have h₁ : ((sheafEquivKSheaf C Y).counitIso.inv.app ((KSheaf.pushforward f hf).obj F)).hom.app
       (op K) ≫ ((KSheaf.pushforward f hf).obj F).obj.toPresheafCounit.app (op K) = 𝟙 _ := by
-    have h₂ := congrArg (fun φ ↦ φ.hom.app (op K))
-      ((sheafEquivKSheaf C Y).counitIso.inv_hom_id_app ((KSheaf.pushforward f hf).obj F))
-    simp only [ObjectProperty.FullSubcategory.comp_hom,
-      sheafEquivKSheaf_counitIso_hom_app_hom] at h₂
-    exact h₂
+    exact ((ObjectProperty.ι _).mapIso
+      ((sheafEquivKSheaf C Y).counitIso.app ((KSheaf.pushforward f hf).obj F))).inv_hom_id_app
+        (op K)
   -- the composites are well typed only up to unfolding the pushforwards, which `rw` and `simp` do
   -- not do, so they are reassociated by hand
   refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
@@ -166,10 +164,8 @@ theorem sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict (F : KSheaf 
       ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h := by
   refine (whisker_eq _ (sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict f hf F U K
     h).symm).trans ?_
-  have h₁ := congrArg (fun φ ↦ φ.hom.app (op U))
-    ((sheafEquivKSheafInversePushforwardIso f hf).inv_hom_id_app F)
-  simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app] at h₁
-  exact (Category.assoc _ _ _).symm.trans ((eq_whisker h₁ _).trans (Category.id_comp _))
+  exact ((ObjectProperty.ι _).mapIso
+    ((sheafEquivKSheafInversePushforwardIso f hf).app F)).inv_hom_id_app_assoc (op U) _
 
 section Comp
 
