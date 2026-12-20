@@ -21,14 +21,16 @@ charts of the atlas of `s` over the interior and over the boundary of `B` are bo
 
 ## Main declarations
 
+* `SectionThickeningIndex.zeroSetHalfSpaceInChart`: the zero set of `f_J` in the half-space.
 * `SectionThickeningIndex.thickeningInChart_subset_zeroSet_halfSpace`: the thickening in a chart
-  lies in the zero set of `f_J` in the half-space.
+  lies in it.
 * `SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`: it is an open subset of
   that zero set.
 * `SectionThickeningIndex.liftHalfSpaceChart`: a chart of the zero set of `f_J` in the half-space,
   restricted to the thickening in a chart and carried to `X_J` by
   `OpenPartialHomeomorph.liftOpenEmbedding` along the inverse of
-  `SectionThickeningIndex.thickeningChart`.
+  `SectionThickeningIndex.thickeningChart`; `SectionThickeningIndex.mem_liftHalfSpaceChart_source`
+  puts a point in its source.
 
 ## References
 
@@ -51,16 +53,33 @@ variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalf
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] {s : (b : B) → V b}
   {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)}
 
+variable (s J) in
+/-- The zero set of `f_J = SectionThickeningIndex.thickenedSectionInChart s J b₀` in the
+half-space `{(y, v) | 0 ≤ y₀}` of `ℝ^(d + 1) × E_J`. It is reducible, so that a chart of this
+set in the unfolded form that `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace` gives
+can be passed to `SectionThickeningIndex.liftHalfSpaceChart` and its lemmas as it is, also
+under `rw`. -/
+abbrev zeroSetHalfSpaceInChart (b₀ : B) :
+    Set (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) :=
+  {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
+      (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
+    thickenedSectionInChart s J b₀ p = 0}
+
+/-- A point `(y, v)` lies in the zero set of `f_J` in the half-space when `0 ≤ y₀` and
+`f_J (y, v) = 0`. -/
+theorem mem_zeroSetHalfSpaceInChart {b₀ : B}
+    {p : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)} :
+    p ∈ zeroSetHalfSpaceInChart s J b₀ ↔ 0 ≤ p.1 0 ∧ thickenedSectionInChart s J b₀ p = 0 :=
+  Iff.rfl
+
 /-- The thickening in a chart lies in the zero set of `f_J` in the half-space `{(y, v) | 0 ≤ y₀}`,
 since the target of an extended chart of `B` lies in the range `{y | 0 ≤ y₀}` of `𝓡∂ (d + 1)`. -/
 theorem thickeningInChart_subset_zeroSet_halfSpace (b₀ : B) :
-    thickeningInChart s J b₀ ⊆
-      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-          (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
-        thickenedSectionInChart s J b₀ p = 0} := by
+    thickeningInChart s J b₀ ⊆ zeroSetHalfSpaceInChart s J b₀ := by
   intro p hp
   obtain ⟨hp1, -, -, hp0⟩ := mem_thickeningInChart.1 hp
-  exact ⟨by simpa using TauCeti.extChartAt_target_subset_halfSpace b₀ hp1, hp0⟩
+  exact mem_zeroSetHalfSpaceInChart.2
+    ⟨by simpa using TauCeti.extChartAt_target_subset_halfSpace b₀ hp1, hp0⟩
 
 variable (s J) in
 /-- The thickening in a chart is an open subset of the zero set of `f_J` in the half-space
@@ -97,19 +116,13 @@ points of `X_J` over `φ.source ∩ e.baseSet` whose image in the chart lies in 
 (`SectionThickeningIndex.liftHalfSpaceChart_source`), and on it the lift reads `e₀` through
 `thickeningChart` (`SectionThickeningIndex.liftHalfSpaceChart_thickeningChart_symm`). -/
 noncomputable def liftHalfSpaceChart (b₀ : B) [Nonempty (thickeningInChart s J b₀)]
-    (e₀ : OpenPartialHomeomorph
-      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-          (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
-        thickenedSectionInChart s J b₀ p = 0} M) :
+    (e₀ : OpenPartialHomeomorph (zeroSetHalfSpaceInChart s J b₀) M) :
     OpenPartialHomeomorph (thickening s J) M :=
   (((isOpenEmbedding_inclusion_thickeningInChart s J b₀).toOpenPartialHomeomorph _).trans
     e₀).liftOpenEmbedding (isOpenEmbedding_thickeningChart_symm s J b₀)
 
 variable (b₀ : B) [Nonempty (thickeningInChart s J b₀)]
-  (e₀ : OpenPartialHomeomorph
-    {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-        (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
-      thickenedSectionInChart s J b₀ p = 0} M)
+  (e₀ : OpenPartialHomeomorph (zeroSetHalfSpaceInChart s J b₀) M)
 
 /-- The source of `liftHalfSpaceChart s J b₀ e₀` is the image, under the inverse of
 `thickeningChart`, of the points of the thickening in a chart that lie in the source of `e₀`. -/
@@ -120,6 +133,21 @@ theorem liftHalfSpaceChart_source :
   rw [liftHalfSpaceChart, OpenPartialHomeomorph.liftOpenEmbedding_source,
     OpenPartialHomeomorph.trans_source, IsOpenEmbedding.toOpenPartialHomeomorph_source,
     IsOpenEmbedding.toOpenPartialHomeomorph_apply, univ_inter]
+
+/-- A point `x` of `X_J` over `φ.source ∩ e.baseSet` lies in the source of
+`liftHalfSpaceChart s J b₀ e₀` when its coordinates `(φ x.1, x.2)` lie in the source of `e₀`. -/
+theorem mem_liftHalfSpaceChart_source {x : thickening s J}
+    (hx : x ∈ thickeningChartSource s J b₀)
+    (he : (⟨(extChartAt (𝓡∂ (d + 1)) b₀ x.val.1, x.val.2),
+      thickeningInChart_subset_zeroSet_halfSpace b₀ (mapsTo_thickeningChartSource b₀ hx)⟩ :
+        zeroSetHalfSpaceInChart s J b₀) ∈ e₀.source) :
+    x ∈ (liftHalfSpaceChart s J b₀ e₀).source := by
+  rw [liftHalfSpaceChart_source]
+  refine ⟨thickeningChart s J b₀ ⟨x, hx⟩, ?_, ?_⟩
+  · rw [mem_preimage]
+    convert he using 1
+    exact Subtype.ext ((coe_inclusion _ _).trans (coe_thickeningChart_apply b₀ _))
+  · exact congrArg Subtype.val (Homeomorph.symm_apply_apply _ _)
 
 /-- At the point of `X_J` with coordinates `q`, the lift `liftHalfSpaceChart s J b₀ e₀` takes the
 value of `e₀` at `q`. -/

@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
 
 import TauCeti.Geometry.Manifold.Projectivization.MFDeriv
+import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.KerInf
 import SymplecticGeometry.LinearAlgebra.Projectivization.Basic
 import TauCeti.LinearAlgebra.Dimension.Submodule
@@ -558,11 +559,10 @@ private theorem range_fderiv_chartLift (z : X) :
     exact ContinuousLinearMap.coe_injective h)
   -- The kernel of `g` is a hyperplane, which `ker f` cuts in codimension one since `v` lies in
   -- the first only.
-  have hker := Module.Dual.finrank_ker_add_one_of_ne_zero hg
+  have hker := Module.Dual.finrank_ker_eq_of_ne_zero hg (Module.finrank_fin_fun ℂ)
   have hfg :=
     f.finrank_inf_ker_add_one_of_apply_ne_zero (LinearMap.mem_ker.2 hgv) (by simp [hfv])
   rw [inf_comm] at hfg
-  rw [Module.finrank_fin_fun] at hker
   refine Submodule.eq_of_le_of_finrank_eq ?_ ?_
   · rintro _ ⟨u, rfl⟩
     exact ⟨congrArg (fun L : _ →L[ℂ] ℂ ↦ L u) (X.proj_comp_fderiv_chartLift z),

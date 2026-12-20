@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.ClosedStratumCofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber
+import TauCeti.Algebra.Homology.Linear
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -241,8 +242,10 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
     exact congrArg (iCycles _ _ ≫ ·)
       (closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp p L h hM hi j (i + j) (i + 1 + j)
         (by omega) rfl)
-  · -- As above, the steps are applied as terms; `homologyMap` is `(homologyFunctor C _ j).map`.
-    exact congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) ((homologyFunctor C _ j).map_zsmul)).trans
+  · -- As above, the steps are applied as terms. A `ℤ`-multiple of a chain map is its scalar
+    -- multiple for the `ℤ`-linear structure of the preadditive category `C`, so Tau Ceti's
+    -- `homologyMap_smul` moves the sign out of `homologyMap`.
+    exact congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) (homologyMap_smul _ _ _)).trans
       (Preadditive.comp_zsmul _ _ _))
 
 /-- **The homology of a closed stratum against `stratifiedChainsHomologyIso`** (Pardon,
