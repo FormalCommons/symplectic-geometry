@@ -31,8 +31,10 @@ This file bundles it as a K-sheaf and as the sheaf on `X` that corresponds to it
 
 ## Main results
 
-* `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero hF hx`: the stalk at `x`
-  vanishes where `F {x}` is zero.
+* `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_iff hF x`: the stalk at `x` vanishes
+  if and only if the cohomology in degree `0` of `F {x}` does. So it vanishes where `F {x}` is
+  exact in degree `0` (`TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_exactAt`) and
+  where `F {x}` is zero (`TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero`).
 
 ## References
 
@@ -96,10 +98,21 @@ lemma germ_homologyZeroSheafStalkIso_hom (x : X) (U : Opens X) (hx : x ∈ U) :
   (KSheaf.germ_stalkIso_hom hF.homologyZeroKSheaf x U hx).trans
     ((Category.id_comp _).trans (Category.comp_id _)).symm
 
+/-- The stalk at `x` of `hF.homologyZeroSheaf` is zero if and only if the cohomology in degree
+`0` of `F {x}` is zero. -/
+lemma isZero_stalk_homologyZeroSheaf_iff (x : X) :
+    IsZero (hF.homologyZeroSheaf.presheaf.stalk x) ↔ IsZero ((F.obj (op {x})).homology 0) :=
+  (hF.homologyZeroSheafStalkIso x).isZero_iff
+
+/-- If `F {x}` is exact in degree `0`, then the stalk at `x` of `hF.homologyZeroSheaf` is zero. -/
+lemma isZero_stalk_homologyZeroSheaf_of_exactAt {x : X} (hx : (F.obj (op {x})).ExactAt 0) :
+    IsZero (hF.homologyZeroSheaf.presheaf.stalk x) :=
+  (hF.isZero_stalk_homologyZeroSheaf_iff x).2 hx.isZero_homology
+
 /-- If `F {x}` is zero, then so is the stalk at `x` of `hF.homologyZeroSheaf`. -/
 lemma isZero_stalk_homologyZeroSheaf_of_isZero {x : X} (hx : IsZero (F.obj (op {x}))) :
     IsZero (hF.homologyZeroSheaf.presheaf.stalk x) :=
-  ((homologyFunctor _ _ 0).map_isZero hx).of_iso (hF.homologyZeroSheafStalkIso x)
+  (hF.isZero_stalk_homologyZeroSheaf_iff x).2 ((homologyFunctor _ _ 0).map_isZero hx)
 
 /-- An isomorphism of sheaves `e : hF.homologyZeroSheaf ≅ 𝒮` gives an isomorphism of K-presheaves
 from the cohomology in degree `0` of `F`, `K ↦ H⁰(F K)`, to the K-presheaf of `𝒮`: the image of
