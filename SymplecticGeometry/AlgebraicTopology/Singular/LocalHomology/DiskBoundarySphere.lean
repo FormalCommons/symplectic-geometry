@@ -266,7 +266,7 @@ it forward to `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ℤ)`, with `ℝᵐ` written `Euclid
 `g` followed by the relabelling of the coordinates. The result is the local degree of `g` at `0`,
 for the orientation `TauCeti.diskBoundarySphereOrientation m` restricted to `W` and the standard
 orientation of `ℝᵐ`, times the standard local orientation at `0` carried to universe `u` by
-`LinearIsometry.uliftComplZeroHomologyMap`, as in
+`TopPair.uliftSingularHomologyMap` of `LinearIsometry.uliftComplZeroPairHom`, as in
 `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. This is
 `TauCeti.localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul`, which is stated in
 universe `0`, carried to universe `u`; it holds for every `m`, including `m = 0`. -/
@@ -293,9 +293,9 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
             (m + 1) m) (diskFundamentalClass.{u} (m + 1))))) =
       ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree
           (euclideanSpace m) finrank_euclideanSpace_fin g 0 •
-        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
             (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
-            ).toLinearIsometry.uliftComplZeroHomologyMap
+            ).toLinearIsometry.uliftComplZeroPairHom
           m (ULift.up.{u} (euclideanSpace m 0 : localHomology (A := ModuleCat.{0} ℤ)
             (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
   have key :
@@ -307,9 +307,9 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
             W.isOpenEmbedding' (Subtype.val_injective.preimage_image _)
             (hK.image continuous_subtypeVal).isClosed (image_subset_range _ _) m).inv ≫
           localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g (subset_refl _) m) ≫
-        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
             (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
-            ).toLinearIsometry.uliftComplZeroHomologyMap
+            ).toLinearIsometry.uliftComplZeroPairHom
           m =
       (TopCat.uliftSingularHomologyIso.{0, 0, u}
           (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
@@ -333,7 +333,7 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
             C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
           (S := ULift.down ⁻¹' (g ⁻¹' {0})) (T := {0})
           (fun x hx ↦ by simpa using hx) m := by
-    rw [LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap_comp,
+    rw [LinearIsometry.uliftSingularHomologyMap_uliftComplZeroPairHom_eq_uliftLocalHomologyMap_comp,
       Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
       map_localHomologyMap_comp_uliftLocalHomologyMap_assoc,
       map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap_assoc,
@@ -344,14 +344,16 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
     rfl
   rw [singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass]
   refine (ConcreteCategory.congr_hom key (ULift.up (diskBoundarySphereClass m))).symm.trans ?_
-  refine Eq.trans (congrArg (fun x ↦ (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-      (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroHomologyMap m
+  refine Eq.trans (congrArg (fun x ↦ TopPair.uliftSingularHomologyMap
+      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom m
         (ULift.up.{u} x))
     (localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul (euclideanSpace m) W g hK)) ?_
   -- `ULift.up (d • x)` is `d • ULift.up x` by definition.
   refine Eq.symm ?_
-  exact (map_zsmul (ConcreteCategory.hom ((LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-    (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroHomologyMap
+  exact (map_zsmul (ConcreteCategory.hom (TopPair.uliftSingularHomologyMap
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+      (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom
       m)) _ _).symm
 
 end ULift

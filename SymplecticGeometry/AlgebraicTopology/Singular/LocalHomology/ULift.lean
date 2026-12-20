@@ -46,16 +46,17 @@ the coefficients from `ULift (ULift ℤ)` to `ULift ℤ`, sends the generator at
 `f`, this map sends the class of the point `0` to the class of the point `0`
 (`LinearIsometry.uliftSingularHomologyMap_up_localHomologyPointClass_apply`).
 
-For any space `X : Type v` and `S ⊆ X`, the comparison, a map of pairs and the same change of
-coefficients give `TauCeti.uliftLocalHomologyMap`, from the universe lift of
+For any space `X : Type v` and `S ⊆ X`, `TopPair.uliftSingularHomologyMap` of a map of pairs
+gives `TauCeti.uliftLocalHomologyMap`, from the universe lift of
 `Hₙ(X, X ∖ S; ULift.{v} ℤ)` to `Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S; ULift.{max v u} ℤ)`. It
 commutes with the maps of local homology of continuous maps
 (`TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`), with the inverses of the excision
 isomorphisms along open embeddings
 (`TauCeti.map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap`) and with
 the maps from the homology of `X` (`TauCeti.map_singularHomologyπ_comp_uliftLocalHomologyMap`), and
-`LinearIsometry.uliftComplZeroHomologyMap` factors through it
-(`LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap_comp`).
+for a linear isometry `f`, `TopPair.uliftSingularHomologyMap f.uliftComplZeroPairHom` factors
+through it
+(`LinearIsometry.uliftSingularHomologyMap_uliftComplZeroPairHom_eq_uliftLocalHomologyMap_comp`).
 
 The proof in positive dimension follows the definition of the generators: the generator selected
 by an orientation is read off, through the connecting morphism of the pair and radial projection
@@ -456,6 +457,12 @@ def uliftLocalHomologyPairHom (S : Set X) :
       TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X))) :=
   (TopPair.uliftFunctorObjOfSubsetIso (Sᶜ : Set (TopCat.of X))).hom
 
+/-- The definition of `TauCeti.uliftLocalHomologyPairHom`. -/
+lemma uliftLocalHomologyPairHom_def (S : Set X) :
+    uliftLocalHomologyPairHom.{v, u} S =
+      (TopPair.uliftFunctorObjOfSubsetIso (Sᶜ : Set (TopCat.of X))).hom :=
+  (rfl)
+
 /-- The ambient map of `TauCeti.uliftLocalHomologyPairHom` is the identity. -/
 @[simp]
 lemma uliftLocalHomologyPairHom_fst (S : Set X) :
@@ -470,28 +477,19 @@ lemma uliftLocalHomologyPairHom_fst_apply (S : Set X)
 
 /-- **Local homology across universes.** For a space `X : Type v` and `S ⊆ X`, the map from the
 universe lift of `Hₙ(X, X ∖ S; ULift.{v} ℤ)` to
-`Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S; ULift.{max v u} ℤ)`: the comparison
-`TopPair.uliftSingularHomologyIso`, the map of pairs `TauCeti.uliftLocalHomologyPairHom`, and the
-change of coefficients `ModuleCat.uliftFunctorObjULiftIso` from `ULift.{u} (ULift.{v} ℤ)` to
-`ULift.{max v u} ℤ`. -/
+`Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S; ULift.{max v u} ℤ)` that
+`TopPair.uliftSingularHomologyMap` gives for the map of pairs
+`TauCeti.uliftLocalHomologyPairHom`. -/
 def uliftLocalHomologyMap (S : Set X) (n : ℕ) :
     (ModuleCat.uliftFunctor.{u} ℤ).obj (localHomology (ModuleCat.of ℤ (ULift.{v} ℤ)) S n) ⟶
       localHomology (ModuleCat.of ℤ (ULift.{max v u} ℤ)) (ULift.down ⁻¹' S : Set (ULift.{u} X))
         n :=
-  ((TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).uliftSingularHomologyIso
-      (ModuleCat.of ℤ (ULift.{v} ℤ)) n).hom ≫
-    TopPair.singularHomologyMap (uliftLocalHomologyPairHom.{v, u} S) _ n ≫
-    TopPair.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom
-      (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))) n
+  TopPair.uliftSingularHomologyMap (uliftLocalHomologyPairHom.{v, u} S) n
 
 /-- The definition of `TauCeti.uliftLocalHomologyMap`. -/
 lemma uliftLocalHomologyMap_def (S : Set X) (n : ℕ) :
     uliftLocalHomologyMap.{v, u} S n =
-      ((TopPair.ofSubset (Sᶜ : Set (TopCat.of X))).uliftSingularHomologyIso
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) n).hom ≫
-        TopPair.singularHomologyMap (uliftLocalHomologyPairHom.{v, u} S) _ n ≫
-        TopPair.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom
-          (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))) n :=
+      TopPair.uliftSingularHomologyMap (uliftLocalHomologyPairHom.{v, u} S) n :=
   (rfl)
 
 /-- `TauCeti.uliftLocalHomologyMap` is natural: for a continuous map `j : X → Y` with
@@ -505,19 +503,12 @@ theorem map_localHomologyMap_comp_uliftLocalHomologyMap (j : C(X, Y)) {S : Set X
       uliftLocalHomologyMap.{v, u} S n ≫
         localHomologyMap (ModuleCat.of ℤ (ULift.{max v u} ℤ))
           (⟨ULift.map j, by fun_prop⟩ : C(ULift.{u} X, ULift.{u} Y)) (fun _ hx ↦ h hx) n := by
-  rw [uliftLocalHomologyMap_def, uliftLocalHomologyMap_def]
-  simp only [localHomologyMap_def, Category.assoc]
-  rw [TopPair.map_singularHomologyMap_comp_uliftSingularHomologyIso_hom_assoc,
-    ← TopPair.singularHomologyMap_comp_assoc,
-    TopPair.singularHomologyMap_singularHomologyCoefficientMap]
+  rw [uliftLocalHomologyMap_def, uliftLocalHomologyMap_def, localHomologyMap_def,
+    TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap]
   -- The pairs of `ULift.down ⁻¹' S` are those of `localHomology` only up to unfolding, so `rw`
   -- does not see the map of local homology of `ULift.map j`.
-  erw [localHomologyMap_def]
+  erw [localHomologyMap_def, TopPair.uliftSingularHomologyMap_comp_singularHomologyMap]
   congr 1
-  rw [← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
-    ← TopPair.singularHomologyMap_comp_assoc]
-  congr 2
   refine TopPair.hom_ext_of_fst _ ?_
   ext x
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
@@ -567,7 +558,7 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap (S : Set X) (n : ℕ) 
           (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app (TopCat.of (ULift.{u} X)) ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n := by
-  rw [uliftLocalHomologyMap_def,
+  rw [uliftLocalHomologyMap_def, TopPair.uliftSingularHomologyMap_def,
     TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc]
   have h₁ := TopPair.singularHomologyπ_naturality (uliftLocalHomologyPairHom.{v, u} S)
     ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) n
@@ -588,31 +579,37 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap (S : Set X) (n : ℕ) 
   exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ _) h₁.symm).trans h₂.symm))
 
-/-- `LinearIsometry.uliftComplZeroHomologyMap` of a linear isometry `f : E →ₗᵢ[ℝ] F` is
-`TauCeti.uliftLocalHomologyMap` at `{0}` followed by the map of local homology of
-`x ↦ f x.down`. -/
-theorem _root_.LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap_comp
-    (f : E →ₗᵢ[ℝ] F) (n : ℕ) :
-    f.uliftComplZeroHomologyMap n = uliftLocalHomologyMap.{v, u} ({0} : Set E) n ≫
-      localHomologyMap (ModuleCat.of ℤ (ULift.{max v u} ℤ))
-        (⟨fun x ↦ f x.down, by fun_prop⟩ : C(ULift.{u} E, F))
-        (S := ULift.down ⁻¹' ({0} : Set E)) (T := ({0} : Set F))
-        (fun _ hx ↦ f.injective ((Set.mem_singleton_iff.1 hx).trans (map_zero f).symm)) n := by
-  rw [LinearIsometry.uliftComplZeroHomologyMap_def, uliftLocalHomologyMap_def, Category.assoc,
-    Category.assoc]
-  -- As in `TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`.
-  erw [localHomologyMap_def]
-  congr 1
-  refine Eq.trans ?_ (congrArg (_ ≫ ·)
-    (TopPair.singularHomologyMap_singularHomologyCoefficientMap _ _ _))
-  refine Eq.trans ?_ (TopPair.singularHomologyMap_comp_assoc _ _ _ _ _)
-  -- Both maps of pairs are `(TopPair.uliftFunctorObjOfSubsetIso {0}ᶜ).hom` followed by the map of
-  -- pairs of `x ↦ f x.down`, by the definitions of `LinearIsometry.uliftComplZeroPairHom` and
-  -- `TauCeti.uliftLocalHomologyPairHom`, so `congr` closes the goal.
-  congr 2
-
 end LocalHomology
 
 end TauCeti
+
+namespace LinearIsometry
+
+open TauCeti
+
+variable {E : Type v} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {F : Type (max v u)}
+  [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+
+/-- `TopPair.uliftSingularHomologyMap` of the map of pairs `LinearIsometry.uliftComplZeroPairHom`
+of a linear isometry `f : E →ₗᵢ[ℝ] F` is `TauCeti.uliftLocalHomologyMap` at `{0}` followed by the
+map of local homology of `x ↦ f x.down`. -/
+theorem uliftSingularHomologyMap_uliftComplZeroPairHom_eq_uliftLocalHomologyMap_comp
+    (f : E →ₗᵢ[ℝ] F) (n : ℕ) :
+    TopPair.uliftSingularHomologyMap (k := ℤ) f.uliftComplZeroPairHom n =
+      TauCeti.uliftLocalHomologyMap.{v, u} ({0} : Set E) n ≫
+        localHomologyMap (ModuleCat.of ℤ (ULift.{max v u} ℤ))
+          (⟨fun x ↦ f x.down, by fun_prop⟩ : C(ULift.{u} E, F))
+          (S := ULift.down ⁻¹' ({0} : Set E)) (T := ({0} : Set F))
+          (fun _ hx ↦ f.injective ((Set.mem_singleton_iff.1 hx).trans (map_zero f).symm)) n := by
+  rw [TauCeti.uliftLocalHomologyMap_def]
+  -- As in `TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`.
+  erw [localHomologyMap_def, TopPair.uliftSingularHomologyMap_comp_singularHomologyMap]
+  rw [LinearIsometry.uliftComplZeroPairHom_def, TauCeti.uliftLocalHomologyPairHom_def]
+  -- Both maps of pairs are `(TopPair.uliftFunctorObjOfSubsetIso {0}ᶜ).hom` followed by the map of
+  -- pairs of `x ↦ f x.down`; the two maps of pairs of `x ↦ f x.down` differ only in how their
+  -- spaces and maps are written, so they agree by definition.
+  rfl
+
+end LinearIsometry
 
 end
