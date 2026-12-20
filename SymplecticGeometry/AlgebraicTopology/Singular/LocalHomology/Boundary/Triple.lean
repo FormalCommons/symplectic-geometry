@@ -138,6 +138,11 @@ namespace TauCeti
 
 namespace CollarModel
 
+/-- The depth `TauCeti.CollarModel.half` of the collar coordinate is positive. -/
+lemma coe_half_pos : 0 < (half : ℝ) := by
+  rw [coe_half]
+  norm_num
+
 variable {B : Type w} [TopologicalSpace B] (b : B)
 
 /-- The inclusion `m ↦ (m, t)` of `(B, B ∖ {b})` into `TauCeti.CollarModel.lowerPair b`, at a
