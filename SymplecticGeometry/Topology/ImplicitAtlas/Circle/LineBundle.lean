@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
 public import TauCeti.Topology.FiberBundle.Associated.BaseMap
 import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial

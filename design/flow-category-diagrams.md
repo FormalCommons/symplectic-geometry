@@ -448,8 +448,9 @@ Imports `Stratum/Order.lean`.
   `bddBelow_action` (item 4). Milestone `21FF4`.
 - `FlowCategoryDiagram.IsEquivariant X H`, a structure: `[AddGroup H]`,
   homomorphisms `gr : H →+ ℤ` and `a : H →+ ℝ`, a free action of `H` on
-  each `P z` with `gr_vadd`, `a_vadd`, and compatible homeomorphisms
-  `X(σ,p,q) ≃ₜ X(σ,h+ᵥp,h+ᵥq)` commuting with `prod`, `face` and the
+  each `P z` (instance parameters `[∀ z, AddAction H (P.P z)]` and
+  `[∀ z, IsCancelVAdd H (P.P z)]`) with `gr_vadd`, `a_vadd`, and compatible isomorphisms
+  `X(σ,p,q) ≅ X(σ,h+ᵥp,h+ᵥq)` in `CompHaus` commuting with `prod`, `face` and the
   stratification. Milestone `21FF4`, the symmetries.
 - `FlowCategoryDiagram.pullback (f : Y ⟶ Z)`, with `pullback_obj` and the
   equivariant version.
@@ -710,7 +711,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
    and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
-   `OrientationSheaf.lean` of *Virtual fundamental class*, and by the issue
+   `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual fundamental
+   class*, and by the issue
    of *Stratified virtual complexes* that adds `Orientation.boundary` to
    `CellLike/Boundary.lean`.
 6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by

@@ -11,6 +11,7 @@ public import TauCeti.Topology.OpenPartialHomeomorph.Ball
 import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
+import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Charts
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import TauCeti.Topology.OpenPartialHomeomorph.Constructions
@@ -101,30 +102,22 @@ half-space that lies in the target of `φ` is connected; in particular it is non
 theorem isConnected_source_inter_preimage_ball_inter_halfSpace (hf : f ≠ 0) (hr : 0 < r)
     (hc : ball c r ⊆ φ.target) {S : Set M} (hS : ∀ y ∈ φ.source, y ∈ S ↔ 0 < f (φ y)) :
     IsConnected (φ.source ∩ φ ⁻¹' ball c r ∩ S) := by
-  set T : Set {x : E | 0 ≤ f x} := ball c r ∩ {x | 0 < f x}
+  set T : Set {x : E | 0 ≤ f x} := ball c r ∩ f.openHalfSpace
   have hT : φ.source ∩ φ ⁻¹' ball c r ∩ S = φ.symm '' T := by
     rw [φ.symm_image_eq_source_inter_preimage (inter_subset_left.trans hc)]
     ext y
-    simp only [mem_inter_iff, mem_preimage, mem_ofPred_eq]
+    simp only [mem_inter_iff, mem_preimage, SetLike.mem_coe, ContinuousLinearMap.mem_openHalfSpace]
     exact ⟨fun ⟨⟨hy, hyb⟩, hyS⟩ ↦ ⟨hy, hyb, (hS y hy).1 hyS⟩,
       fun ⟨hy, hyb, hyf⟩ ↦ ⟨⟨hy, hyb⟩, (hS y hy).2 hyf⟩⟩
-  have hTE : Subtype.val '' T = ball (c : E) r ∩ {x | 0 < f x} := by
-    ext y
-    simp only [mem_image, mem_inter_iff, mem_ball, mem_ofPred_eq, T]
-    constructor
-    · rintro ⟨y, ⟨hyb, hyf⟩, rfl⟩
-      exact ⟨hyb, hyf⟩
-    · intro ⟨hyb, hyf⟩
-      exact ⟨⟨y, hyf.le⟩, ⟨hyb, hyf⟩, rfl⟩
   rw [hT]
   refine IsConnected.image ?_ _ (φ.continuousOn_symm.mono (inter_subset_left.trans hc))
   have hcl : (c : E) ∈ closure {x : E | 0 < f x} := by
     rw [f.closure_setOfPred_pos hf]
     exact c.property
   obtain ⟨y, hy, hyc⟩ := Metric.mem_closure_iff.1 hcl r hr
-  refine ⟨⟨⟨y, (show 0 < f y from hy).le⟩, by rwa [mem_ball, Subtype.dist_eq, dist_comm], hy⟩, ?_⟩
-  rw [← IsInducing.subtypeVal.isPreconnected_image, hTE]
-  exact ((convex_ball _ _).inter (convex_halfSpace_gt f.toLinearMap.isLinear 0)).isPreconnected
+  refine ⟨⟨⟨y, (show 0 < f y from hy).le⟩, by rwa [mem_ball, Subtype.dist_eq, dist_comm],
+    f.mem_openHalfSpace.2 hy⟩, ?_⟩
+  exact f.isPreconnected_ball_inter_openHalfSpace c r
 
 /-- For a chart `φ : M → {x | 0 ≤ f x}`, with `E` proper, such as a finite-dimensional space, the
 preimage under `φ` of a closed ball of the half-space that lies in the target of `φ` is compact. -/
