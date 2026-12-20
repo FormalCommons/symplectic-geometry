@@ -364,7 +364,7 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
     rw [negGradientFlow_neg hf hf.neg, Flow.forall_nonneg_reverse_apply_mem_iff,
       Flow.forall_nonpos_reverse_apply_mem_iff, h₁, h₂]
     exact ⟨(hPq z hz).2, (hPq z hz).1⟩
-  -- The time-one map of the flow of `-f`, read on `B.unstable × B.stable`.
+  -- Apply the unbundled time-one lemma to `-f` and `1 - P`, on `B.unstable × B.stable`.
   have hf₁ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((1 : ℕ) + 1) f := hf.of_le (by norm_num)
   obtain ⟨F, hF, hFc, T, S, -, hSA, hFd, hFs, hFu, hT, hS⟩ :=
     exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm g hf.neg le_rfl hf₁.neg hc.neg
