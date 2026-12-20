@@ -196,20 +196,21 @@ theorem inrX_segmentCofiberDesc_f (n : ℕ) :
 isomorphism `segmentChainsIsoHomotopyCofiber` followed by `segmentCofiberDesc` is
 the map of relative chains of the inclusion of pairs into `(M^{≤t}, M^{≤t} \ {q})`, for the
 point `q` of the collar segment at depth `1 / 2`. -/
+@[reassoc]
 theorem
     stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_self
     (n : ℕ) :
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨t, le_rfl⟩ 0 n n (by simp) (zero_add n) ≫
-        ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
-          c.segmentCofiberDesc p L h hM).f n =
+        (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n ≫
+          (c.segmentCofiberDesc p L h hM).f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.inclusionToCompl
             ((inter_subset_inter_right _
                 (compl_subset_compl.1 c.compl_preimage_val_segment_subset)).trans
               c.preimage_Iic_inter_preimage_val_segment_subset))).f n := by
-  rw [comp_f, stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_zero_assoc,
+  rw [stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_zero_assoc,
     inrX_segmentCofiberDesc_f, ← comp_f, ← Functor.map_comp,
     TopPair.inclusionToCompl_comp_ofSubsetMap]
 
@@ -217,14 +218,15 @@ theorem
 `t`, the isomorphism `segmentChainsIsoHomotopyCofiber` followed by
 `segmentCofiberDesc` vanishes: such a stratum of `M^{≤t}` lies below `t`, so it is
 empty, as `σ` is cell-like. -/
+@[reassoc]
 theorem
     stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_of_ne
     {s : S} (hst : s ≤ t) (hs : s ≠ t) (n : ℕ) (hsd : dim s = dim t - ↑(0 : ℕ)) :
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst⟩ 0 n n hsd (zero_add n) ≫
-        ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
-          c.segmentCofiberDesc p L h hM).f n =
+        (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n ≫
+          (c.segmentCofiberDesc p L h hM).f n =
       0 := by
   have hempty : σ ⁻¹' Iic s = ∅ :=
     h.preimage_Iic_eq_empty_of_lt_of_dim_le (lt_of_le_of_ne hst hs) (by simp [hsd])
@@ -237,20 +239,20 @@ theorem
 one of `M^{≤t}`, the isomorphism `segmentChainsIsoHomotopyCofiber` followed by
 `segmentCofiberDesc` vanishes: the isomorphism sends these chains into the shifted
 stratified chains of `M^{<t}`. -/
+@[reassoc]
 theorem
     stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_succ
     (s : Iic t) (i j n : ℕ) (hs : dim s = dim t - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) s (i + 1) j n hs hn ≫
-        ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
-          c.segmentCofiberDesc p L h hM).f n =
+        (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n ≫
+          (c.segmentCofiberDesc p L h hM).f n =
       0 := by
   obtain ⟨s, hsle⟩ := s
   have hst : s < t := lt_of_le_of_ne hsle fun e ↦ by
     subst e; push_cast at hs; omega
-  rw [comp_f, stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h hM c
-    hst]
+  rw [stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h hM c hst]
   simp only [Units.smul_def, Preadditive.zsmul_comp, Category.assoc,
     inlX_segmentCofiberDesc_f, comp_zero, zsmul_zero]
 
