@@ -41,12 +41,11 @@ is the same for `X` at `s` and for `Y` at `e.idxIso s`.
 
 ## Main results
 
-* `SymplecticGeometry.PLCell.isZero_singularHomology_closedStratumPair`: the singular homology of
-  the pair of a stratum `s` vanishes in degrees above `X.dim s`.
-* `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`: it is nonzero in
-  degree `X.dim s`.
 * `SymplecticGeometry.PLCell.Iso.dim_idxIso`: an isomorphism of cells keeps the dimensions of
-  strata.
+  strata. The two facts on the singular homology of the pair that it uses,
+  `SymplecticGeometry.PLCell.isZero_singularHomology_closedStratumPair` and
+  `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`, are in
+  `ChainModel/OrientationHomology.lean`.
 
 ## References
 
@@ -58,7 +57,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits Set
+open CategoryTheory Set
 
 universe u
 
@@ -68,31 +67,7 @@ namespace PLCell
 
 open TauCeti
 
-variable (X : PLCell.{u})
-
-/-- The singular homology of the pair of a closed stratum `s` and the union of the closed strata
-below it vanishes in every degree above `X.dim s`, with coefficients in any ring. -/
-theorem isZero_singularHomology_closedStratumPair (R : Type u) [Ring R] (s : X.Idx) {n : ℕ}
-    (hn : X.dim s < n) :
-    IsZero ((X.closedStratumPair s).singularHomology (ModuleCat.of R R) n) :=
-  (ShortComplex.isZero_homology_of_isZero_X₂ _ <|
-    isZero_relativeOrderedSimplicialChainComplex_X R _ _ fun _ hσ ↦ by
-      have := (X.isPseudomanifold s).isPure.card_le hσ
-      omega).of_iso
-    (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K R
-        ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) n ≪≫
-      TopPair.singularHomologyMapIso _ (X.realizationPolyhedronPairIso s) _).symm
-
-/-- The singular homology, with coefficients in `ULift ℤ`, of the pair of a closed stratum `s`
-and the union of the closed strata below it is nonzero in degree `X.dim s`: it is the orientation
-module of `s`, which is free of rank one. -/
-theorem nontrivial_singularHomology_closedStratumPair (s : X.Idx) :
-    Nontrivial ↥((X.closedStratumPair s).singularHomology
-      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) : ModuleCat.{u} (ULift.{u} ℤ)) :=
-  have := Module.nontrivial_of_finrank_eq_succ (X.finrank_orientation s)
-  (X.orientationEquivSingularHomology s).symm.nontrivial
-
-variable {X} {Y Z : PLCell.{u}}
+variable {X Y Z : PLCell.{u}}
 
 namespace Iso
 
@@ -116,31 +91,27 @@ theorem closedStratumPairHom_fst_apply (e : X.Iso Y) {s : X.Idx} {t : Y.Idx}
     (TopPair.Hom.fst (e.closedStratumPairHom h) x).val = e x.val :=
   congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply _ _ x)
 
-/-- The map of pairs induced by an isomorphism of a cell with itself that fixes every point is the
-identity. -/
-theorem closedStratumPairHom_eq_id (e : X.Iso X) {s : X.Idx} (h : e.idxIso s = s)
-    (he : ∀ x, e x = x) : e.closedStratumPairHom h = 𝟙 _ :=
-  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext <| by
-    rw [closedStratumPairHom_fst_apply, he, TopPair.Hom.fst_id, TopCat.id_app]
-
 /-- The map of pairs induced by the identity of a cell is the identity. -/
+@[simp]
 theorem closedStratumPairHom_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
-    (Iso.refl X).closedStratumPairHom h = 𝟙 _ :=
-  closedStratumPairHom_eq_id _ h fun x ↦ by rw [coe_refl, id]
+    (Iso.refl X).closedStratumPairHom h = 𝟙 _ := by
+  rw [closedStratumPairHom, ← TopPair.ofInclusionMap_id]
+  congr 1
+  ext
+  simp
 
-/-- The map of pairs induced by a composite of isomorphisms of cells is the composite of the maps
-of pairs. -/
+/-- The composite of the maps of pairs induced by two isomorphisms of cells is the map of pairs
+induced by their composite. -/
+@[reassoc (attr := simp)]
 theorem closedStratumPairHom_comp (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
-    {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) (h'' : (e.trans f).idxIso s = r) :
-    e.closedStratumPairHom h ≫ f.closedStratumPairHom h' = (e.trans f).closedStratumPairHom h'' :=
-  TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext <| by
-    rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, closedStratumPairHom_fst_apply,
-      closedStratumPairHom_fst_apply, closedStratumPairHom_fst_apply, trans_apply]
-
-/-- If an isomorphism of cells `e` sends the stratum `s` to `t`, then `e.symm` sends `t` to `s`. -/
-theorem symm_idxIso_apply_eq (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
-    e.symm.idxIso t = s := by
-  rw [symm_idxIso, OrderIso.symm_apply_eq, h]
+    {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) :
+    e.closedStratumPairHom h ≫ f.closedStratumPairHom h' =
+      (e.trans f).closedStratumPairHom (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) := by
+  rw [closedStratumPairHom, closedStratumPairHom, closedStratumPairHom,
+    ← TopPair.ofInclusionMap_comp]
+  congr 1
+  ext
+  simp
 
 /-- An isomorphism of cells `e` with `e.idxIso s = t` induces an isomorphism of the pair of the
 closed stratum of `s` and the union of the closed strata below `s` with the same pair for `t`. On
@@ -148,15 +119,9 @@ ambient spaces it is the homeomorphism of `e`, and its inverse is that of `e.sym
 def closedStratumPairIso (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
     X.closedStratumPair s ≅ Y.closedStratumPair t where
   hom := e.closedStratumPairHom h
-  inv := e.symm.closedStratumPairHom (e.symm_idxIso_apply_eq h)
-  hom_inv_id := by
-    rw [closedStratumPairHom_comp _ _ _ _ (by rw [trans_idxIso, OrderIso.trans_apply, h,
-      e.symm_idxIso_apply_eq h])]
-    exact closedStratumPairHom_eq_id _ _ fun x ↦ by rw [trans_apply, symm_apply_apply]
-  inv_hom_id := by
-    rw [closedStratumPairHom_comp _ _ _ _ (by rw [trans_idxIso, OrderIso.trans_apply,
-      e.symm_idxIso_apply_eq h, h])]
-    exact closedStratumPairHom_eq_id _ _ fun x ↦ by rw [trans_apply, apply_symm_apply]
+  inv := e.symm.closedStratumPairHom (by rw [symm_idxIso, OrderIso.symm_apply_eq, h])
+  hom_inv_id := by simp only [closedStratumPairHom_comp, self_trans_symm, closedStratumPairHom_refl]
+  inv_hom_id := by simp only [closedStratumPairHom_comp, symm_trans_self, closedStratumPairHom_refl]
 
 @[simp]
 theorem closedStratumPairIso_hom (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
@@ -165,7 +130,8 @@ theorem closedStratumPairIso_hom (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.id
 
 @[simp]
 theorem closedStratumPairIso_inv (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
-    (e.closedStratumPairIso h).inv = e.symm.closedStratumPairHom (e.symm_idxIso_apply_eq h) :=
+    (e.closedStratumPairIso h).inv =
+      e.symm.closedStratumPairHom (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
   (rfl)
 
 /-- The isomorphism of pairs induced by the identity of a cell is the identity. -/
@@ -177,15 +143,17 @@ theorem closedStratumPairIso_refl (s : X.Idx) (h : (Iso.refl X).idxIso s = s) :
 /-- The isomorphism of pairs induced by a composite of isomorphisms of cells is the composite of
 the isomorphisms of pairs. -/
 theorem closedStratumPairIso_trans (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
-    {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) (h'' : (e.trans f).idxIso s = r) :
-    (e.trans f).closedStratumPairIso h'' = e.closedStratumPairIso h ≪≫ f.closedStratumPairIso h' :=
-  CategoryTheory.Iso.ext (closedStratumPairHom_comp e f h h' h'').symm
+    {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) :
+    (e.trans f).closedStratumPairIso (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) =
+      e.closedStratumPairIso h ≪≫ f.closedStratumPairIso h' :=
+  CategoryTheory.Iso.ext (closedStratumPairHom_comp e f h h').symm
 
-/-- The isomorphism of pairs induced by the inverse of an isomorphism of cells is the inverse of
-the isomorphism of pairs. -/
-theorem closedStratumPairIso_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t)
-    (h' : e.symm.idxIso t = s) :
-    e.symm.closedStratumPairIso h' = (e.closedStratumPairIso h).symm :=
+/-- The inverse of the isomorphism of pairs induced by an isomorphism of cells is the isomorphism
+of pairs induced by its inverse. -/
+@[simp]
+theorem closedStratumPairIso_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+    (e.closedStratumPairIso h).symm =
+      e.symm.closedStratumPairIso (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
   CategoryTheory.Iso.ext (rfl)
 
 /-- The dimension of the image of a stratum under an isomorphism of cells is at most that of the
