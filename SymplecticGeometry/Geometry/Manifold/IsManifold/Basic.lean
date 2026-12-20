@@ -74,13 +74,24 @@ theorem tangentSpaceCast_apply (x y : M) (v : TangentSpace I x) : tangentSpaceCa
   (rfl)
 
 /-- The identification `tangentSpaceCastModel I x` of the tangent space at `x` with the model space
-sends each tangent vector to itself, read as a vector of the model space. -/
+sends each tangent vector to itself, read as a vector of the model space.
+
+This is not a `simp` lemma: its right-hand side is a vector of `TangentSpace I x` in a place
+that expects one of `E`, where the operations around it, such as a norm, keep the instances of
+`E`. These can differ from those of the tangent space, such as the norm of a Riemannian metric at
+`x`, and rewriting with it gives terms whose type and instances disagree, which other lemmas,
+such as `map_smul`, then fail to match. Use it explicitly, with `rw` or `simp only`. -/
 theorem tangentSpaceCastModel_apply (x : M) (v : TangentSpace I x) :
     tangentSpaceCastModel I x v = v :=
   (rfl)
 
 /-- The inverse of `tangentSpaceCastModel I x` sends each vector of the model space to itself,
-read as a tangent vector at `x`. -/
+read as a tangent vector at `x`.
+
+This is not a `simp` lemma, for the reason given at `tangentSpaceCastModel_apply` with the roles
+of `E` and `TangentSpace I x` exchanged: its right-hand side is a vector of `E` in a place that
+expects one of the tangent space, whose instances the operations around it keep. Use it
+explicitly, with `rw` or `simp only`. -/
 theorem tangentSpaceCastModel_symm_apply (x : M) (v : E) :
     (tangentSpaceCastModel I x).symm v = v :=
   (rfl)
