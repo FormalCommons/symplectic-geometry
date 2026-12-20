@@ -16,7 +16,6 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.FiberBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Basic
-import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The zero section of a vector bundle

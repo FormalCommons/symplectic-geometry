@@ -33,7 +33,7 @@ points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mg
 public section
 
 open Bundle
-open scoped ContDiff Manifold
+open scoped Manifold
 
 open TauCeti.Manifold
 
