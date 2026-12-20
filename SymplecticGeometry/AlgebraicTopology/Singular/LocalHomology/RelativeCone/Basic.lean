@@ -755,10 +755,7 @@ theorem coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe :
         ⟨Compacts.map (OnePoint.coeHom X) (OnePoint.coeHom X).hom.continuous,
           Compacts.map_mono _ _⟩ := by
   ext K : 2
-  have : Compacts.map (OnePoint.coeHom X) (OnePoint.coeHom X).hom.continuous K =
-      K.map ((↑) : X → OnePoint X) OnePoint.continuous_coe :=
-    Compacts.ext (by rw [Compacts.coe_map, Compacts.coe_map, OnePoint.coe_coeHom])
-  simp [this]
+  simp
 
 /-- The relative cone K-presheaf on `M` (along `Compacts.coeOrderHom`), pulled back along the
 inclusion `X → M`, equals the relative cone K-presheaf `relativeConeKPresheaf R X N p` on

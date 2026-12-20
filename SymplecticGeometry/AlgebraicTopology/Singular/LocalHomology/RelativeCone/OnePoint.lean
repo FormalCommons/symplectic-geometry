@@ -189,7 +189,7 @@ theorem pullback_obj_relativeConeHomologyZeroKSheaf_obj (hX : IsClosed X)
     ((TopCat.KSheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))
         Subtype.val_injective).obj (relativeConeHomologyZeroKSheaf S hN)).obj =
       ((TopCat.KSheaf.pullback (OnePoint.coeHom X)
-        OnePoint.injective_coeHom).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN)).obj := by
+        OnePoint.coeHom_injective).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN)).obj := by
   intro _ _
   rw [TopCat.KSheaf.pullback_obj_obj, relativeConeOnePointHomologyZeroKSheaf_obj]
   -- `TopCat.KSheaf.pullback` has the K-presheaf pullback as underlying K-presheaf by definition
@@ -214,7 +214,7 @@ def relativeConeOnePointHomologyZeroKSheafPullbackIso (hX : IsClosed X)
     (TopCat.KSheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))
         Subtype.val_injective).obj (relativeConeHomologyZeroKSheaf S hN) ≅
       (TopCat.KSheaf.pullback (OnePoint.coeHom X)
-        OnePoint.injective_coeHom).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
+        OnePoint.coeHom_injective).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
   ObjectProperty.isoMk _ (eqToIso (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN))
@@ -283,7 +283,7 @@ def relativeConeOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X)
   have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
       (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
-    (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.injective_coeHom).app _ ≪≫
+    (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
       (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).symm ≪≫
     ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso Subtype.val_injective).app _).symm ≪≫
@@ -296,7 +296,7 @@ lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
       have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
           (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
-        (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.injective_coeHom).app _ ≪≫
+        (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).symm ≪≫
         ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso Subtype.val_injective).app _).symm ≪≫

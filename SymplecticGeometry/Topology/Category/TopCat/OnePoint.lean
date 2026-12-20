@@ -14,7 +14,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 The coercion `X → OnePoint X` of a topological space into its one-point compactification, as a
 morphism `OnePoint.coeHom X : TopCat.of X ⟶ TopCat.of (OnePoint X)` of `TopCat`, whose underlying
 function is that coercion (`OnePoint.coe_coeHom`). It is an open embedding
-(`OnePoint.isOpenEmbedding_coeHom`), so it is injective (`OnePoint.injective_coeHom`). These are
+(`OnePoint.isOpenEmbedding_coeHom`), so it is injective (`OnePoint.coeHom_injective`). These are
 Mathlib's `OnePoint.continuous_coe`, `OnePoint.isOpenEmbedding_coe` and `OnePoint.coe_injective`,
 read in `TopCat`.
 -/
@@ -37,11 +37,15 @@ def coeHom : TopCat.of X ⟶ TopCat.of (OnePoint X) :=
 lemma coeHom_def : coeHom X = TopCat.ofHom ⟨((↑) : X → OnePoint X), continuous_coe⟩ :=
   (rfl)
 
+/-- The continuous map underlying `OnePoint.coeHom X` is the coercion `X → OnePoint X`. -/
+@[simp]
+lemma hom_coeHom : (coeHom X).hom = ⟨((↑) : X → OnePoint X), continuous_coe⟩ :=
+  (rfl)
+
 variable {X}
 
-@[simp]
 lemma coeHom_apply (x : X) : coeHom X x = (x : OnePoint X) := by
-  rw [coeHom_def, TopCat.ofHom_apply, ContinuousMap.coe_mk]
+  simp
 
 /-- As a function, the inclusion of `X` in `OnePoint X` is the coercion `X → OnePoint X`. -/
 lemma coe_coeHom : ⇑(coeHom X) = ((↑) : X → OnePoint X) :=
@@ -52,7 +56,7 @@ lemma isOpenEmbedding_coeHom : IsOpenEmbedding (coeHom X) :=
   coe_coeHom (X := X) ▸ isOpenEmbedding_coe
 
 /-- The inclusion of `X` in `OnePoint X` is injective. -/
-lemma injective_coeHom : Function.Injective (coeHom X) :=
+lemma coeHom_injective : Function.Injective (coeHom X) :=
   isOpenEmbedding_coeHom.injective
 
 end OnePoint
