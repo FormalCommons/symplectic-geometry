@@ -26,14 +26,15 @@ critical point of `f` of positive Morse index. Let `A` be the chart derivative a
 and unstable sets of `c` are the range and the kernel of `P`.
 
 This file reads the time-one map `Φ = q ∘ φ 1 ∘ q.symm` of the negative gradient flow `φ` on the
-product `Eₛ × Eᵤ` of the range and the kernel of `P`, as the map `F` with
-`(F (x, y)).1 + (F (x, y)).2 = Φ (x + y)`, and puts on both factors the norm of the inner product
-`g_c` of the metric at `c`. It shows that `F` satisfies every hypothesis of Tau Ceti's `C¹`
-λ-lemma `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`:
+product `Eₛ × Eᵤ` of the range and the kernel of `P`, carried into the tangent space at `c` by
+the inverse `ι` of Mathlib's `tangentSpaceCastModel`, as the map `F` with
+`(F (x, y)).1 + (F (x, y)).2 = ι (Φ (ι⁻¹ (x + y)))`, and puts on both factors the norm of the
+inner product `g_c` of the metric at `c`. It shows that `F` satisfies every hypothesis of Tau
+Ceti's `C¹` λ-lemma `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`:
 
 * `F` is `C¹` at `0` (`SymplecticGeometry.contDiffAt_comp_negGradientFlow_comp_symm`);
-* its derivative at `0` is the product of the restrictions `S` and `T` of `exp A` to the two
-  factors (`SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`);
+* its derivative at `0` is the product of the restrictions `S` and `T` of `ι ∘ exp A ∘ ι⁻¹` to
+  the two factors (`SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`);
 * it keeps both axes near `0`
   (`Flow.eventually_forall_comp_comp_symm_mem` and
   `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`, `SymplecticGeometry.Dynamics.Flow.Chart`);
@@ -44,8 +45,8 @@ product `Eₛ × Eᵤ` of the range and the kernel of `P`, as the map `F` with
   `TauCeti.IsManifoldNondegenerateCriticalPoint`).
 
 The tangent space at `c` with the inner product `g_c` is `E` with another norm. The time-one map,
-read there, is a map of a finite-dimensional normed space with derivative `exp A` at `0`, to which
-`ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`
+read there through `ι`, is a map of a finite-dimensional normed space with derivative
+`ι ∘ exp A ∘ ι⁻¹` at `0`, to which `ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`
 (`SymplecticGeometry.Dynamics.LambdaLemma.Splitting`) applies.
 
 The last bound needs the kernel of `P` to be nonzero, that is, the Morse index of `c` to be
@@ -92,12 +93,13 @@ in the extended chart at `c` is the identity, and for `‖z‖ ≤ ρ` the forwa
 stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and the backward
 one exactly when `P z = 0`.
 
-Let `Eₛ` and `Eᵤ` be the range and the kernel of `P`, as subspaces of the tangent space at `c`
-with the norm of the metric at `c`. Then the time-one map `Φ = q ∘ φ 1 ∘ q.symm` of the negative
-gradient flow, read on `Eₛ × Eᵤ` as the map `F` with `(F (x, y)).1 + (F (x, y)).2 = Φ (x + y)`,
-is `C¹` at `0` and has derivative `S × T` at `0`, where `S` and `T` are the restrictions of
-`exp A` to `Eₛ` and `Eᵤ`; it maps both axes to themselves near `0`; and `‖S‖₊ < 1` and
-`1 < ‖T⁻¹‖₊⁻¹`. These are the hypotheses of
+Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm` read a vector of `E` in the tangent space at
+`c`, which has the norm of the metric at `c`, and let `Eₛ` and `Eᵤ` be the images under `ι` of
+the range and the kernel of `P`. Then the time-one map `Φ = q ∘ φ 1 ∘ q.symm` of the negative
+gradient flow, read on `Eₛ × Eᵤ` as the map `F` with
+`(F (x, y)).1 + (F (x, y)).2 = ι (Φ (ι⁻¹ (x + y)))`, is `C¹` at `0` and has derivative `S × T` at
+`0`, where `S` and `T` are the restrictions of `ι ∘ exp A ∘ ι⁻¹` to `Eₛ` and `Eᵤ`; it maps both
+axes to themselves near `0`; and `‖S‖₊ < 1` and `1 < ‖T⁻¹‖₊⁻¹`. These are the hypotheses of
 `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`. -/
 theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
@@ -121,16 +123,18 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
         P z = 0)) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
-      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
-      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
       ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
         (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
-          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
-            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
         ContDiffAt ℝ 1 F 0 ∧
         ∃ (S : Eₛ →L[ℝ] Eₛ) (T : Eᵤ ≃L[ℝ] Eᵤ),
-          (∀ x : Eₛ, (S x : TangentSpace 𝓘(ℝ, E) c) = exp A (x : TangentSpace 𝓘(ℝ, E) c)) ∧
-          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) = exp A (y : TangentSpace 𝓘(ℝ, E) c)) ∧
+          (∀ x : Eₛ, (S x : TangentSpace 𝓘(ℝ, E) c) =
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp A (tangentSpaceCastModel 𝓘(ℝ, E) c x))) ∧
+          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) =
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
           HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0 ∧
           (∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) ∧ (∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0) ∧
           ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
@@ -169,16 +173,12 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
         g hc hA hP hAP hα hs hu).symm ▸ hind)
     refine (Submodule.ne_bot_iff _).2 ⟨ι v, ?_, fun h ↦ hv (Subtype.ext (ι.injective (h.trans
       (map_zero ι).symm) : (v : E) = 0))⟩
-    rw [← SetLike.mem_coe, hEᵤ]
-    exact v.property
-  -- `L`, `Pᵥ` and `ι ∘ Φ ∘ ι.symm` are `exp A`, `P` and `Φ` read in the tangent space at `c`.
-  have hιs (v : TangentSpace 𝓘(ℝ, E) c) : ι.symm v = v := by
-    rw [ContinuousLinearEquiv.symm_symm, tangentSpaceCastModel_apply]
+    rw [hEᵤ]
+    exact Submodule.mem_map_of_mem v.property
+  -- `L` and `Pᵥ` are `exp A` and `P` read in the tangent space at `c` through `ι`.
   have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
       ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible]
-  have hL' (v : TangentSpace 𝓘(ℝ, E) c) : L v = exp A v := by
-    rw [hL, tangentSpaceCastModel_symm_apply, hιs]
   have hLsymm (v : TangentSpace 𝓘(ℝ, E) c) : L.symm v = ι (exp (-A) (ι.symm v)) := by
     rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
       ContinuousLinearEquiv.symm_symm, hLₑ]
@@ -188,10 +188,20 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
       ι.conjContinuousAlgEquiv (exp A) :=
     ContinuousLinearMap.ext fun v ↦ by
       rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
-  have hΦι (v : TangentSpace 𝓘(ℝ, E) c) : (ι ∘ Φ ∘ ι.symm) v = Φ v := by
-    rw [Function.comp_apply, Function.comp_apply, tangentSpaceCastModel_symm_apply, hιs]
-  -- The general statement, for `ι ∘ Φ ∘ ι.symm`. The hypotheses on the invariance of the range
-  -- and the kernel are passed for `Pᵥ` as they are stated for `P`, the two agreeing by definition.
+  -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
+  have hPᵥι : (Pᵥ : TangentSpace 𝓘(ℝ, E) c → TangentSpace 𝓘(ℝ, E) c) = ι ∘ P ∘ ι.symm :=
+    funext hPᵥ
+  have hEₛP : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range Pᵥ := by
+    rw [hEₛ, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
+      ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.coe_range, ContinuousLinearMap.coe_coe,
+      hPᵥι, range_comp, ι.symm.surjective.range_comp]
+  have hEᵤP : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | Pᵥ v = 0} := by
+    ext v
+    rw [hEᵤ, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
+      ContinuousLinearEquiv.coe_toLinearEquiv, ι.image_eq_preimage_symm, mem_preimage,
+      SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, mem_ofPred_eq, hPᵥ,
+      ι.map_eq_zero_iff]
+  -- The general statement, for `ι ∘ Φ ∘ ι.symm`.
   obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
     (P := Pᵥ) (ι.contDiff.contDiffAt.comp _ (hΦc.comp _ ι.symm.contDiff.contDiffAt))
@@ -210,21 +220,18 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
         hLsymm, ι.symm_apply_apply]
       exact IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
         g hc hA hP hu (ι.symm v))
-    hEₛ hEᵤ hEᵤ0
-  refine ⟨F, fun x y ↦ ?_, hFc, S, T, fun x ↦ ?_, fun y ↦ ?_, hFST⟩
-  · rw [hF, hΦι]
-  · rw [hS, hL']
-  · rw [hT, hL']
+    hEₛP hEᵤP hEᵤ0
+  exact ⟨F, hF, hFc, S, T, fun x ↦ (hS x).trans (hL x), fun y ↦ (hT y).trans (hL y), hFST⟩
 
 /-- **The λ-lemma for the time-one map of the negative gradient flow in the box chart.** With
 the hypotheses and notation of
 `exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, let `F : Eₛ × Eᵤ → Eₛ × Eᵤ` be
-the time-one map read on the range `Eₛ` and the kernel `Eᵤ` of `P`, with the norm of the metric
-at `c`. For every slope bound `σ` there is `r₀ > 0` such that on every box of radius `r ≤ r₀`,
-if `g₀` is `σ`-Lipschitz on a ball of radius `ρ₀ ≤ r` of `Eᵤ` with values in the ball of
-radius `r` of `Eₛ`, then for every large `k` the `k`-th image under `F` of the graph of `g₀`
-contains the graph of a map `G k` on the ball of radius `r`, the maps `G k` tend to zero
-uniformly, and their Lipschitz constants tend to zero. -/
+the time-one map read on the images `Eₛ` and `Eᵤ` of the range and the kernel of `P` in the
+tangent space at `c`, with the norm of the metric at `c`. For every slope bound `σ` there is
+`r₀ > 0` such that on every box of radius `r ≤ r₀`, if `g₀` is `σ`-Lipschitz on a ball of radius
+`ρ₀ ≤ r` of `Eᵤ` with values in the ball of radius `r` of `Eₛ`, then for every large `k` the
+`k`-th image under `F` of the graph of `g₀` contains the graph of a map `G k` on the ball of
+radius `r`, the maps `G k` tend to zero uniformly, and their Lipschitz constants tend to zero. -/
 theorem exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
     (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
@@ -247,12 +254,12 @@ theorem exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm
         P z = 0)) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
-      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
-      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
       ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
         (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
-          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
-            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
         ∀ σ : ℝ≥0, ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, ∀ {g₀ : Eᵤ → Eₛ} {ρ₀ : ℝ}, 0 < ρ₀ → ρ₀ ≤ r →
           LipschitzOnWith σ g₀ (closedBall 0 ρ₀) → MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) →
           ∃ G : ℕ → Eᵤ → Eₛ,
@@ -271,10 +278,11 @@ theorem exists_graph_mem_image_iterate_comp_negGradientFlow_one_comp_symm
 /-- **The box estimates of the λ-lemma for the time-one map of the negative gradient flow in the
 box chart.** With the hypotheses and notation of
 `exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, let `F : Eₛ × Eᵤ → Eₛ × Eᵤ` be
-the time-one map read on the range `Eₛ` and the kernel `Eᵤ` of `P`, with the norm of the metric
-at `c`, and `T` the restriction of `exp A` to `Eᵤ`. For every slope bound `σ` there are constants
-`k < 1 < m`, `ε` and `L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`,
-such that on every box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
+the time-one map read on the images `Eₛ` and `Eᵤ` of the range and the kernel of `P` in the
+tangent space at `c`, with the norm of the metric at `c`, and `T` the restriction of
+`ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`. For every slope bound `σ` there are constants `k < 1 < m`, `ε` and
+`L ≥ σ` with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every
+box of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
 `SymplecticGeometry.SlabBoxEstimates F r k ε T`, the hypotheses on `F` of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` with `B = T` and slope bound `L`. -/
 theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
@@ -299,14 +307,15 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
         P z = 0)) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
-      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P →
-      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} →
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
       ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
         (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (x, y)).2 =
-          (q ∘ negGradientFlow g hf 1 ∘ q.symm)
-            ((x : TangentSpace 𝓘(ℝ, E) c) + (y : TangentSpace 𝓘(ℝ, E) c))) ∧
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf 1 ∘ q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
         ∃ T : Eᵤ ≃L[ℝ] Eᵤ,
-          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) = exp A (y : TangentSpace 𝓘(ℝ, E) c)) ∧
+          (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) =
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
           ∀ σ : ℝ≥0, ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧
             m + ε * (1 + L) ≤ ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
             ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SlabBoxEstimates F r k ε T := by
