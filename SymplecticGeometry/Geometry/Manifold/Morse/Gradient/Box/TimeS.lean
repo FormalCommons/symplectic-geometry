@@ -9,7 +9,11 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
-import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import TauCeti.Analysis.Normed.Operator.Exponential
+import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
+import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 
@@ -33,8 +37,12 @@ The derivative of the time-`t` map is within `η * |t|` of `exp (t • A)` near 
 `|t| ≤ 1` (`SymplecticGeometry.exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le`).
 Read on `Eₛ × Eᵤ`, this makes the time-`t` map approximate the product of the restrictions of
 `exp (t • A)` to `Eₛ` and `Eᵤ` on every small box, with error a fixed multiple of `η * |t|`
-(`Convex.approximatesLinearOn_of_nnnorm_fderiv_sub_le`). For `t = s > 0`, `exp (s • A)` contracts
-`Eₛ` and `exp (-(s • A))` contracts `Eᵤ` by `Real.exp (-(α * s))` for the metric at `c`, and
+(`Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`). The restrictions are those of
+Tau Ceti's `ContinuousLinearMap.expEquiv`, by `ContinuousLinearEquiv.ofSubmodules`. For
+`t = s > 0`, `exp (s • A)` contracts `Eₛ` and `exp (-(s • A))` contracts `Eᵤ` by
+`Real.exp (-(α * s))` for the metric at `c`
+(`TauCeti.IsManifoldNondegenerateCriticalPoint.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient`
+and its unstable counterpart), and
 `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`, whose threshold on `η`
 does not depend on `s`, gives the box estimates. For the reversed flow, the same holds with
 `t = -s` and the two factors exchanged.
@@ -127,69 +135,52 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   have hιs (v : V) : ι.symm v = v := by
     rw [ContinuousLinearEquiv.symm_symm]; exact tangentSpaceCastModel_apply c v
   -- The splitting of the tangent space into `Eₛ` and `Eᵤ`.
-  have hmemₛ (v : V) : v ∈ Eₛ ↔ ∃ w, P w = v := by rw [← SetLike.mem_coe, hEₛ]; rfl
-  have hmemᵤ (v : V) : v ∈ Eᵤ ↔ P v = 0 := by rw [← SetLike.mem_coe, hEᵤ]; rfl
-  have hE : IsCompl Eₛ Eᵤ := by
+  have hE : IsCompl Eₛ Eᵤ := ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq hP hEₛ hEᵤ
+  set j := (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv
+  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := by
+    rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
+  -- `exp (t • A)` on the tangent space at `c`, which keeps `Eₛ` and `Eᵤ` since it commutes
+  -- with `P`.
+  let e (t : ℝ) : V ≃L[ℝ] V := (ι.symm.trans (t • A).expEquiv).trans ι
+  have he (t : ℝ) (v : V) : e t v = exp (t • A) v := by
+    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
+      ContinuousLinearMap.expEquiv_apply, hι, hιs]
+  have hes (t : ℝ) (v : V) : (e t).symm v = exp (-(t • A)) v := by
+    rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
+      ContinuousLinearEquiv.symm_symm, ContinuousLinearMap.expEquiv_symm_apply, hι, hιs]
+  have hmap (t : ℝ) :
+      Eₛ.map (e t : V →ₗ[ℝ] V) = Eₛ ∧ Eᵤ.map (e t : V →ₗ[ℝ] V) = Eᵤ := by
     have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
       SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
     have h₂ : Eᵤ = (P : E →ₗ[ℝ] E).ker := SetLike.coe_injective hEᵤ
-    rw [h₁, h₂]
-    exact LinearMap.IsIdempotentElem.isCompl
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
-  let j := (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv
-  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := rfl
-  -- The restrictions of `exp (t • A)` to `Eₛ` and `Eᵤ`.
-  let X (t : ℝ) : V →L[ℝ] V :=
-    (ι : E →L[ℝ] V).comp ((exp (t • A)).comp (ι.symm : V →L[ℝ] E))
-  have hX (t : ℝ) (v : V) : X t v = exp (t • A) v := by
-    simp only [X, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe, hι, hιs]
-    -- The two sides differ only in reading `v` in `E` or in the tangent space at `c`.
-    rfl
-  have hXP (t : ℝ) (v : E) : exp (t • A) (P v) = P (exp (t • A) v) :=
-    congr($(((hAP.smul_left t).exp_left).eq) v)
-  have hXₛ (t : ℝ) : ∀ v ∈ Eₛ, X t v ∈ Eₛ := fun v hv ↦ by
-    obtain ⟨w, rfl⟩ := (hmemₛ v).1 hv
-    exact (hmemₛ _).2 ⟨exp (t • A) w, (hXP t w).symm⟩
-  have hXᵤ (t : ℝ) : ∀ v ∈ Eᵤ, X t v ∈ Eᵤ := fun v hv ↦ by
-    rw [hmemᵤ] at hv ⊢
-    exact (hXP t v).symm.trans (by rw [hv]; exact map_zero _)
-  let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
-  have hEE (t : ℝ) : exp ((-t) • A) * exp (t • A) = 1 := by
-    rw [← exp_add_of_commute (((Commute.refl A).smul_left (-t)).smul_right t), ← add_smul,
-      neg_add_cancel, zero_smul, exp_zero]
-  have hXX (t : ℝ) (v : V) : X (-t) (X t v) = v := congr($(hEE t) v)
-  -- The restriction of `exp (t • A)` to an invariant subspace, with inverse `exp (-(t • A))`.
-  let R (W : Submodule ℝ V) (hW : ∀ t, ∀ v ∈ W, X t v ∈ W) (t : ℝ) : W ≃L[ℝ] W :=
-    .ofContinuousLinearMap ((X t).restrict (hW t)) ((X (-t)).restrict (hW (-t)))
-      (ContinuousLinearMap.ext fun v ↦ Subtype.ext (by
-        have := hXX (-t) v
-        rwa [neg_neg] at this))
-      (ContinuousLinearMap.ext fun v ↦ Subtype.ext (hXX t v))
-  have hR (W : Submodule ℝ V) (hW : ∀ t, ∀ v ∈ W, X t v ∈ W) (t : ℝ) (v : W) :
-      (R W hW t v : V) = exp (t • A) (v : V) := by
-    rw [ContinuousLinearEquiv.coe_ofContinuousLinearMap, ContinuousLinearMap.coe_restrict_apply,
-      hX]
-  have hRs (W : Submodule ℝ V) (hW : ∀ t, ∀ v ∈ W, X t v ∈ W) (t : ℝ) (v : W) :
-      ((R W hW t).symm v : V) = exp (-(t • A)) (v : V) := by
-    rw [ContinuousLinearEquiv.symm_ofContinuousLinearMap,
-      ContinuousLinearEquiv.coe_ofContinuousLinearMap, ContinuousLinearMap.coe_restrict_apply, hX,
-      neg_smul]
+    have hel : ((e t : V ≃L[ℝ] V) : V →ₗ[ℝ] V) =
+        ((exp (t • A) : E →L[ℝ] E) : E →ₗ[ℝ] E) := LinearMap.ext (he t)
+    rw [h₁, h₂, hel]
+    let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
+    exact (ContinuousLinearMap.IsIdempotentElem.commute_iff_of_isUnit
+      (isUnit_exp (t • A)) hP).1 ((hAP.smul_left t).exp_left).symm
   -- The radius: the derivative bound of the time maps, with the constants of `ι` and `j`.
-  set Cj := ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖ * ‖(ι : E →L[ℝ] V)‖ * ‖(ι.symm : V →L[ℝ] E)‖ *
-    ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖ + 1 with hCj
-  have hCj0 : 0 < Cj := by positivity
+  set C : ℝ≥0 := ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖₊ *
+    (‖(ι : E →L[ℝ] V)‖₊ * ‖(ι.symm : V →L[ℝ] E)‖₊) + 1
+  have hC0 : 0 < C := by positivity
   obtain ⟨rd, hrd, hd⟩ := exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le g hf
-    hc hA hq hcq hqd (η := η / Cj) (by positivity)
+    hc hA hq hcq hqd (η := ((η / C : ℝ≥0) : ℝ)) (NNReal.coe_pos.2 (div_pos hη hC0))
   set a := ‖(ι.symm : V →L[ℝ] E)‖ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖ with ha
   have ha0 : 0 ≤ a := by positivity
-  refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ⟨R Eₛ hXₛ t, R Eᵤ hXᵤ t, hR Eₛ hXₛ t,
-    hRs Eₛ hXₛ t, hR Eᵤ hXᵤ t, hRs Eᵤ hXᵤ t, fun r hr F hF ↦ ?_⟩⟩
-  set G := q ∘ negGradientFlow g hf t ∘ q.symm
-  set F' : Eₛ × Eᵤ → Eₛ × Eᵤ := fun p ↦ j.symm (ι (G (ι.symm (j p))))
+  refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ⟨(e t).ofSubmodules Eₛ Eₛ (hmap t).1,
+    (e t).ofSubmodules Eᵤ Eᵤ (hmap t).2, fun x ↦ ?_, fun x ↦ ?_, fun y ↦ ?_, fun y ↦ ?_,
+    fun r hr F hF ↦ ?_⟩⟩
+  · rw [ContinuousLinearEquiv.ofSubmodules_apply, he]
+  · rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, hes]
+  · rw [ContinuousLinearEquiv.ofSubmodules_apply, he]
+  · rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, hes]
+  set G₀ := q ∘ negGradientFlow g hf t ∘ q.symm
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
-  have hFF : ∀ p ∈ box, F p = F' p := fun p hp ↦ by
-    simp only [F']
-    rw [j.eq_symm_apply, hj, hF p hp, hι, hj, hιs]
+  -- The time-`t` map, read on the tangent space at `c`.
+  let G : V → V := fun z ↦ ι (G₀ (ι.symm z))
+  have hG (z : V) : G z = G₀ z := by
+    simp only [G]
+    rw [hι, hιs]
   have hball : ∀ p ∈ box, ι.symm (j p) ∈ closedBall (q c) rd := fun p hp ↦ by
     have hp' : ‖p‖ ≤ r :=
       norm_prod_le_iff.2 ⟨mem_closedBall_zero_iff.1 hp.1, mem_closedBall_zero_iff.1 hp.2⟩
@@ -203,46 +194,51 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
       _ ≤ (a + 1) * r := by rw [← mul_assoc, ← ha]; nlinarith
       _ ≤ (a + 1) * (rd / (a + 1)) := mul_le_mul_of_nonneg_left hr (by positivity)
       _ = rd := mul_div_cancel₀ _ (by positivity)
-  -- The derivative of `F'`, and its distance to the restrictions of `exp (t • A)`.
-  have hFd : ∀ p ∈ box, HasFDerivAt F' ((j.symm : V →L[ℝ] Eₛ × Eᵤ).comp ((ι : E →L[ℝ] V).comp
-      ((fderiv ℝ G (ι.symm (j p))).comp ((ι.symm : V →L[ℝ] E).comp
-        (j : Eₛ × Eᵤ →L[ℝ] V))))) p := fun p hp ↦
-    j.symm.hasFDerivAt.comp p (ι.hasFDerivAt.comp p
-      ((hd t ht _ (hball p hp)).1.hasFDerivAt.comp p (ι.symm.hasFDerivAt.comp p j.hasFDerivAt)))
-  set Lt : Eₛ × Eᵤ →L[ℝ] Eₛ × Eᵤ := (j.symm : V →L[ℝ] Eₛ × Eᵤ).comp ((ι : E →L[ℝ] V).comp
-    ((exp (t • A)).comp ((ι.symm : V →L[ℝ] E).comp (j : Eₛ × Eᵤ →L[ℝ] V))))
-  have hLt : ((R Eₛ hXₛ t : Eₛ →L[ℝ] Eₛ).prodMap (R Eᵤ hXᵤ t : Eᵤ →L[ℝ] Eᵤ)) = Lt :=
-    ContinuousLinearMap.ext fun p ↦ by
-      simp only [Lt, ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-        ContinuousLinearMap.coe_prodMap']
-      rw [j.eq_symm_apply, hj, hj, hι, hιs, Prod.map_fst, Prod.map_snd, hR, hR, ← hX, ← hX, ← hX,
-        map_add]
-  have hb : ∀ p ∈ box, ‖fderiv ℝ F' p - Lt‖₊ ≤ η * Real.toNNReal |t| := fun p hp ↦ by
-    rw [(hFd p hp).fderiv, ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.comp_sub,
-      ← ContinuousLinearMap.sub_comp, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_mul,
-      Real.coe_toNNReal _ (abs_nonneg t)]
-    have hD := (hd t ht _ (hball p hp)).2
-    set D := fderiv ℝ G (ι.symm (j p)) - exp (t • A)
-    calc _ ≤ ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖ * (‖(ι : E →L[ℝ] V)‖ * (‖D‖ *
-          (‖(ι.symm : V →L[ℝ] E)‖ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖))) := by
-          refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+  have hL : ((e t : V ≃L[ℝ] V) : V →L[ℝ] V) =
+      (ι : E →L[ℝ] V).comp ((exp (t • A)).comp (ι.symm : V →L[ℝ] E)) :=
+    ContinuousLinearMap.ext fun v ↦ by
+      rw [ContinuousLinearEquiv.coe_coe, he, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearEquiv.coe_coe, hι, hιs]
+  -- On the box, the derivative of `G` is within `‖ι‖₊ ‖ι⁻¹‖₊ (η / C) |t|` of `exp (t • A)`.
+  have hGd : ∀ p ∈ box, DifferentiableAt ℝ G ((p.1 : V) + p.2) ∧
+      ‖fderiv ℝ G ((p.1 : V) + p.2) - ((e t : V ≃L[ℝ] V) : V →L[ℝ] V)‖₊ ≤
+        ‖(ι : E →L[ℝ] V)‖₊ * ‖(ι.symm : V →L[ℝ] E)‖₊ * (η / C * Real.toNNReal |t|) := by
+    intro p hp
+    rw [← hj]
+    obtain ⟨hdiff, hnorm⟩ := hd t ht _ (hball p hp)
+    have hder : HasFDerivAt G ((ι : E →L[ℝ] V).comp
+        ((fderiv ℝ G₀ (ι.symm (j p))).comp (ι.symm : V →L[ℝ] E))) (j p) :=
+      ι.hasFDerivAt.comp _ (hdiff.hasFDerivAt.comp _ ι.symm.hasFDerivAt)
+    refine ⟨hder.differentiableAt, ?_⟩
+    rw [hder.fderiv, hL, ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.sub_comp]
+    calc _ ≤ ‖(ι : E →L[ℝ] V)‖₊ *
+          (‖fderiv ℝ G₀ (ι.symm (j p)) - exp (t • A)‖₊ * ‖(ι.symm : V →L[ℝ] E)‖₊) :=
+          (ContinuousLinearMap.opNNNorm_comp_le _ _).trans
+            (mul_le_mul_right (ContinuousLinearMap.opNNNorm_comp_le _ _) _)
+      _ ≤ ‖(ι : E →L[ℝ] V)‖₊ * (η / C * Real.toNNReal |t| * ‖(ι.symm : V →L[ℝ] E)‖₊) := by
           gcongr
-          refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-          gcongr
-          refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
-          gcongr
-          exact ContinuousLinearMap.opNorm_comp_le _ _
-      _ = (Cj - 1) * ‖D‖ := by rw [hCj]; ring
-      _ ≤ Cj * (η / Cj * |t|) := mul_le_mul (by linarith) hD (norm_nonneg D) hCj0.le
-      _ = η * |t| := by field_simp
-  have hbox : Convex ℝ box := (convex_closedBall (0 : Eₛ) r).prod (convex_closedBall (0 : Eᵤ) r)
-  have hdiff : ∀ p ∈ box, DifferentiableAt ℝ F' p := fun p hp ↦ (hFd p hp).differentiableAt
-  have hAL : ApproximatesLinearOn F' Lt box (η * Real.toNNReal |t|) :=
-    Convex.approximatesLinearOn_of_nnnorm_fderiv_sub_le hbox hdiff hb
-  have key : ApproximatesLinearOn F Lt box (η * Real.toNNReal |t|) := fun x hx y hy ↦ by
-    rw [hFF x hx, hFF y hy]
-    exact hAL x hx y hy
-  rwa [hLt]
+          rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_mul,
+            Real.coe_toNNReal _ (abs_nonneg t)]
+          exact hnorm
+      _ = _ := by ring
+  have happ := ((convex_closedBall (0 : Eₛ) r).prod
+    (convex_closedBall (0 : Eᵤ) r)).approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le hE
+      (S := ((e t).ofSubmodules Eₛ Eₛ (hmap t).1 : Eₛ →L[ℝ] Eₛ))
+      (T := ((e t).ofSubmodules Eᵤ Eᵤ (hmap t).2 : Eᵤ →L[ℝ] Eᵤ))
+      (fun x ↦ by rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.ofSubmodules_apply,
+        ContinuousLinearEquiv.coe_coe])
+      (fun y ↦ by rw [ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.ofSubmodules_apply,
+        ContinuousLinearEquiv.coe_coe])
+      hGd (fun p hp ↦ by rw [hF p hp, hG])
+  refine happ.mono_num ?_
+  calc _ = ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖₊ *
+        (‖(ι : E →L[ℝ] V)‖₊ * ‖(ι.symm : V →L[ℝ] E)‖₊) * (η / C) * Real.toNNReal |t| := by
+        ring
+    _ ≤ C * (η / C) * Real.toNNReal |t| := by
+        gcongr
+        exact le_self_add
+    _ = η * Real.toNNReal |t| := by rw [mul_div_cancel₀ _ hC0.ne']
 
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
@@ -293,57 +289,23 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  -- `Eᵤ` is nonzero, since its dimension is the Morse index.
-  have : Nontrivial Eᵤ := by
-    obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
-      ((IsManifoldNondegenerateCriticalPoint.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
-        g hc hA hP hAP hα hs hu).symm ▸ hind)
-    let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-    refine Submodule.nontrivial_iff_ne_bot.2 ((Submodule.ne_bot_iff _).2 ⟨ι v, ?_,
-      fun h ↦ hv (Subtype.ext (ι.injective (h.trans (map_zero ι).symm) : (v : E) = 0))⟩)
-    rw [← SetLike.mem_coe, hEᵤ]
-    exact v.property
+  have : Nontrivial Eᵤ := Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu s hs₁ ↦ ?_⟩
   obtain ⟨Sₜ, Tₜ, hSₜ, -, -, hTₜ, happ'⟩ := happ s ⟨by linarith [hs₁.1], hs₁.2⟩
   -- `exp (s • A)` contracts `Eₛ`, and `exp (-(s • A))` contracts `Eᵤ`.
-  have hL : ‖(Sₜ : Eₛ →L[ℝ] Eₛ)‖ ≤ Real.exp (-(α * s)) :=
-    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun x ↦ by
-      obtain ⟨v, hv⟩ : (x : TangentSpace 𝓘(ℝ, E) c) ∈ range P := by
-        rw [← hEₛ]; exact x.property
-      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hSₜ, ← hv]
-      exact hc.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs hs₁.1.le v
-  have hT : ‖(Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)‖ ≤ Real.exp (-(α * s)) :=
-    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun y ↦ by
-      have hy : P (y : TangentSpace 𝓘(ℝ, E) c) = 0 := by
-        have := y.property
-        rwa [← SetLike.mem_coe, hEᵤ] at this
-      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hTₜ]
-      obtain ⟨w, hw⟩ : ∃ w : E, w = y.val := ⟨_, rfl⟩
-      have hw0 : P w = 0 := by rw [hw]; exact hy
-      have := hc.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₁.1.le w
-      dsimp only at this
-      rwa [hw0, sub_zero, hw] at this
-  have hB : Real.exp (α * s) ≤ ‖(Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
-    rw [NNReal.coe_inv, coe_nnNorm, le_inv_comm₀ (Real.exp_pos _)
-      (by rw [← coe_nnNorm]; exact_mod_cast Tₜ.nnNorm_symm_pos), ← Real.exp_neg]
-    exact hT
+  have hL := hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
+    (L := (Sₜ : Eₛ →L[ℝ] Eₛ)) fun x ↦ by rw [ContinuousLinearEquiv.coe_coe, hSₜ]
+  have hB := Tₜ.inv_le_nnNorm_symm_inv
+    (hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
+      (L := (Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by rw [ContinuousLinearEquiv.coe_coe, hTₜ])
+  rw [← Real.exp_neg, neg_neg] at hB
   have hF := happ' r hr (Φ s) (hΦ s hs₁)
   rw [abs_of_pos hs₁.1] at hF
   obtain ⟨k', m', ε', h₁, h₂, h₃, h₄, h₅⟩ :=
     hbox η₀ le_rfl s hs₁ r (Φ s) Sₜ Tₜ hL hB hF (hΦs s hs₁) (hΦu s hs₁)
   exact ⟨k', m', ε', Tₜ, h₁, h₂, h₃, h₄, h₅⟩
 
-/-- **The time-`(-s)` maps of the negative gradient flow satisfy the box estimates of the
-continuous-time λ-lemma for the reversed flow.** This is
-`SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm` for the reversed flow,
-with the roles of `Eₛ` and `Eᵤ` exchanged; it needs `Eₛ` to be nonzero, that is, the Morse index
-of `c` to be less than the dimension. For every slope bound `S > 0` there is `r₁ > 0` such that
-for every `r ≤ r₁` and every `Φ` whose time-`(-s)` maps, `0 < s ≤ 1`, agree on the box of radius
-`r` with the time-`(-s)` map read through `(x, y) ↦ x + y` and keep both axes of the box, the
-conjugate `p ↦ (Φ (-s) p.swap).swap` of each `Φ (-s)` by `Prod.swap` satisfies
-`SymplecticGeometry.BoxEstimates` with constants `k' ≤ 1 < m'`, `ε'` and `B'` with
-`m' + ε' (1 + S) ≤ ‖B'⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S`: this is the hypothesis `hΦs` of
-`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
 theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
@@ -377,42 +339,18 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (Eₛ := Eᵤ) (Eᵤ := Eₛ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  -- `Eₛ` is nonzero, since its dimension is that of `E` minus the Morse index.
-  have : Nontrivial Eₛ := by
-    obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
-      ((hc.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs
-        hu).symm ▸ Nat.sub_pos_of_lt hind)
-    let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-    refine Submodule.nontrivial_iff_ne_bot.2 ((Submodule.ne_bot_iff _).2 ⟨ι v, ?_,
-      fun h ↦ hv (Subtype.ext (ι.injective (h.trans (map_zero ι).symm) : (v : E) = 0))⟩)
-    rw [← SetLike.mem_coe, hEₛ]
-    exact v.property
+  have : Nontrivial Eₛ := Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_coe_eq_range_of_neg_mgradient g hA hP hAP hα hs hu hind hEₛ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu s hs₁ ↦ ?_⟩
   obtain ⟨Sₜ, Tₜ, -, hSₜ, hTₜ, -, happ'⟩ := happ (-s) ⟨by linarith [hs₁.2], by linarith [hs₁.1]⟩
   -- `exp (-(s • A))` contracts `Eᵤ`, and `exp (s • A)` contracts `Eₛ`.
-  have hL : ‖(Tₜ : Eᵤ →L[ℝ] Eᵤ)‖ ≤ Real.exp (-(α * s)) :=
-    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun y ↦ by
-      have hy : P (y : TangentSpace 𝓘(ℝ, E) c) = 0 := by
-        have := y.property
-        rwa [← SetLike.mem_coe, hEᵤ] at this
-      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hTₜ,
-        neg_smul]
-      obtain ⟨w, hw⟩ : ∃ w : E, w = y.val := ⟨_, rfl⟩
-      have hw0 : P w = 0 := by rw [hw]; exact hy
-      have := hc.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₁.1.le w
-      dsimp only at this
-      rwa [hw0, sub_zero, hw] at this
-  have hT : ‖(Sₜ.symm : Eₛ →L[ℝ] Eₛ)‖ ≤ Real.exp (-(α * s)) :=
-    ContinuousLinearMap.opNorm_le_bound _ (Real.exp_pos _).le fun x ↦ by
-      obtain ⟨v, hv⟩ : (x : TangentSpace 𝓘(ℝ, E) c) ∈ range P := by
-        rw [← hEₛ]; exact x.property
-      rw [← Submodule.norm_coe, ← Submodule.norm_coe, ContinuousLinearEquiv.coe_coe, hSₜ,
-        neg_smul, neg_neg, ← hv]
-      exact hc.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs hs₁.1.le v
-  have hB : Real.exp (α * s) ≤ ‖(Sₜ.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ := by
-    rw [NNReal.coe_inv, coe_nnNorm, le_inv_comm₀ (Real.exp_pos _)
-      (by rw [← coe_nnNorm]; exact_mod_cast Sₜ.nnNorm_symm_pos), ← Real.exp_neg]
-    exact hT
+  have hL := hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
+    (L := (Tₜ : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by rw [ContinuousLinearEquiv.coe_coe, hTₜ, neg_smul]
+  have hB := Sₜ.inv_le_nnNorm_symm_inv
+    (hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
+      (L := (Sₜ.symm : Eₛ →L[ℝ] Eₛ)) fun x ↦ by
+        rw [ContinuousLinearEquiv.coe_coe, hSₜ, neg_smul, neg_neg])
+  rw [← Real.exp_neg, neg_neg] at hB
   -- The conjugate by `Prod.swap` approximates `Tₜ × Sₜ`.
   have hF := happ' r hr (Φ (-s)) (hΦ s hs₁)
   rw [abs_neg, abs_of_pos hs₁.1] at hF

@@ -7,7 +7,9 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import Mathlib.LinearAlgebra.Projection
+import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 
@@ -24,10 +26,19 @@ range and kernel `Φ` keeps near `0`, with `L` contracting the range of `P` and 
 The product is that of the range and the kernel of `P`, with the norm of `V` on each, through the
 splitting `Submodule.prodEquivOfIsCompl`.
 
+Read on two complementary subspaces in the same way, a map of `V` whose derivative stays close to
+an operator that keeps both subspaces approximates the product of its restrictions, as the box
+estimates of `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap` ask for.
+
 ## Main results
 
 * `ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`: the map `Φ`, read on the range and
   the kernel of `P`, satisfies the hypotheses of the `C¹` λ-lemma.
+* `ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq`: subspaces whose underlying sets are
+  the range and the zeros of an idempotent are complements.
+* `Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`: on a convex set of `Eₛ × Eᵤ`, a
+  map of `V` whose derivative is within `δ` of an operator `L`, read through the splitting `j`,
+  approximates the product of the restrictions of `L` with constant `‖j⁻¹‖₊ * ‖j‖₊ * δ`.
 
 ## References
 
@@ -40,7 +51,72 @@ public section
 open Filter Function Set Topology
 open scoped NNReal
 
+/-- **The range and the kernel of an idempotent are complements**, for subspaces given by their
+underlying sets: if `P` is idempotent, and `Eₛ` and `Eᵤ` have as underlying sets the range of `P`
+and the zeros of `P`, then `Eₛ` and `Eᵤ` are complements. -/
+theorem ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq {R M : Type*} [Ring R]
+    [AddCommGroup M] [Module R M] [TopologicalSpace M] {P : M →L[R] M} (hP : IsIdempotentElem P)
+    {Eₛ Eᵤ : Submodule R M} (hEₛ : (Eₛ : Set M) = range P) (hEᵤ : (Eᵤ : Set M) = {v | P v = 0}) :
+    IsCompl Eₛ Eᵤ := by
+  obtain rfl : Eₛ = P.range := SetLike.coe_injective (by
+    rw [hEₛ, LinearMap.coe_range, ContinuousLinearMap.coe_coe])
+  obtain rfl : Eᵤ = P.ker := SetLike.coe_injective (by rw [hEᵤ]; ext; simp)
+  exact LinearMap.IsIdempotentElem.isCompl
+    (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
+
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+
+/-- **A map close to an operator, read on two complementary subspaces.** Let `Eₛ` and `Eᵤ` be
+complementary subspaces of a finite-dimensional real normed space `V`, with the norm of `V`, and
+`j : Eₛ × Eᵤ ≃L[ℝ] V` the splitting `(x, y) ↦ x + y`. Let `L` be an operator of `V`, and `S` and
+`T` operators of `Eₛ` and `Eᵤ` that agree with `L`. Let `s` be a convex set of `Eₛ × Eᵤ` and
+`G : V → V` a map that is differentiable at `x + y`, with `‖fderiv ℝ G (x + y) - L‖₊ ≤ δ`, for
+every `(x, y) ∈ s`. Then every `F : Eₛ × Eᵤ → Eₛ × Eᵤ` with `(F p).1 + (F p).2 = G (p.1 + p.2)`
+on `s` approximates `S × T` on `s` with constant `‖j⁻¹‖₊ * ‖j‖₊ * δ`. -/
+theorem Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le {Eₛ Eᵤ : Submodule ℝ V}
+    (hE : IsCompl Eₛ Eᵤ) {L : V →L[ℝ] V} {S : Eₛ →L[ℝ] Eₛ} {T : Eᵤ →L[ℝ] Eᵤ}
+    (hS : ∀ x : Eₛ, (S x : V) = L x) (hT : ∀ y : Eᵤ, (T y : V) = L y) {s : Set (Eₛ × Eᵤ)}
+    (hs : Convex ℝ s) {G : V → V} {δ : ℝ≥0}
+    (hG : ∀ p ∈ s, DifferentiableAt ℝ G ((p.1 : V) + p.2) ∧
+      ‖fderiv ℝ G ((p.1 : V) + p.2) - L‖₊ ≤ δ)
+    {F : Eₛ × Eᵤ → Eₛ × Eᵤ} (hF : ∀ p ∈ s, ((F p).1 : V) + (F p).2 = G ((p.1 : V) + p.2)) :
+    ApproximatesLinearOn F (S.prodMap T) s
+      (‖((Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv.symm :
+          V →L[ℝ] Eₛ × Eᵤ)‖₊ *
+        ‖((Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv :
+          Eₛ × Eᵤ →L[ℝ] V)‖₊ * δ) := by
+  set j := (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv
+  have hj (p : Eₛ × Eᵤ) : j p = (p.1 : V) + p.2 := by
+    rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
+  -- On `s`, `F` is `j⁻¹ ∘ G ∘ j`, and `S × T` is `j⁻¹ ∘ L ∘ j`.
+  have hFj : ∀ p ∈ s, F p = j.symm (G (j p)) := fun p hp ↦ by
+    rw [j.eq_symm_apply, hj, hj, hF p hp]
+  have hL : S.prodMap T = (j.symm : V →L[ℝ] Eₛ × Eᵤ).comp (L.comp (j : Eₛ × Eᵤ →L[ℝ] V)) :=
+    ContinuousLinearMap.ext fun p ↦ by
+      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
+        ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, j.eq_symm_apply, hj, hj,
+        ContinuousLinearMap.coe_prodMap', Prod.map_fst, Prod.map_snd, hS, hT, map_add]
+  have hd : ∀ p ∈ s, HasFDerivAt (fun p ↦ j.symm (G (j p)))
+      ((j.symm : V →L[ℝ] Eₛ × Eᵤ).comp ((fderiv ℝ G (j p)).comp (j : Eₛ × Eᵤ →L[ℝ] V))) p :=
+    fun p hp ↦ j.symm.hasFDerivAt.comp p
+      (((hj p).symm ▸ (hG p hp).1).hasFDerivAt.comp p j.hasFDerivAt)
+  have hb : ∀ p ∈ s, ‖fderiv ℝ (fun p ↦ j.symm (G (j p))) p - S.prodMap T‖₊ ≤
+      ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖₊ * δ := fun p hp ↦ by
+    rw [(hd p hp).fderiv, hL, ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.sub_comp]
+    calc _ ≤ ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖₊ *
+          (‖fderiv ℝ G (j p) - L‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖₊) :=
+          (ContinuousLinearMap.opNNNorm_comp_le _ _).trans
+            (mul_le_mul_right (ContinuousLinearMap.opNNNorm_comp_le _ _) _)
+      _ ≤ ‖(j.symm : V →L[ℝ] Eₛ × Eᵤ)‖₊ * (δ * ‖(j : Eₛ × Eᵤ →L[ℝ] V)‖₊) := by
+          rw [hj]
+          gcongr
+          exact (hG p hp).2
+      _ = _ := by ring
+  have happ := hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
+    (fun p hp ↦ (hd p hp).differentiableAt) hb
+  exact fun x hx y hy ↦ by
+    rw [hFj x hx, hFj y hy]
+    exact happ x hx y hy
 
 /-- **A map at a hyperbolic fixed point, read on the factors of a projection.** Let `V` be a real
 normed space of finite dimension, `Φ : V → V` a map that is `C¹` at `0` with derivative `L` there,
