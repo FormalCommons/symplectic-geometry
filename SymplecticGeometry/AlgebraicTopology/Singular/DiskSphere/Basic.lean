@@ -8,7 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.DiskSphere
 public import TauCeti.AlgebraicTopology.Singular.Cubical.Triangulation.CoordinateClass
 public import TauCeti.Algebra.Category.ModuleCat.ULift
-public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.RestrictScalars
+public import SymplecticGeometry.AlgebraicTopology.Singular.RelativeULiftCoefficients
 import SymplecticGeometry.Algebra.Ring.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.DiskMapCoefficients
 
@@ -25,10 +25,10 @@ class `TauCeti.coordinateDiskClass k m` is defined for a ring `k` taken as coeff
 and `TauCeti.singularHomologyDiskBoundaryPairIso_inv_apply_one` shows that the preimage of `1` is
 `(-1) ^ (m (m + 1) / 2)` times it. The coefficients `ULift.{u} ℤ` of this file are a module over
 `ℤ`, not over themselves, so the coordinate class is carried over along the change of rings
-`ℤ →+* ULift.{u} ℤ`: `TauCeti.uliftIntCoordinateDiskClass m` is the class that the change of
-coefficients `SSetPair.restrictScalarsHomologyMap`, an isomorphism here, sends to
-`TauCeti.coordinateDiskClass (ULift.{u} ℤ) m`. Since the identification of the disc pair commutes
-with the change of rings
+`ℤ →+* ULift.{u} ℤ`: `TauCeti.uliftIntCoordinateDiskClass m` is the class that the isomorphism
+`TopPair.singularHomologyUliftIso`, whose forward map is the change of coefficients
+`SSetPair.restrictScalarsHomologyMap`, sends to `TauCeti.coordinateDiskClass (ULift.{u} ℤ) m`.
+Since the identification of the disc pair commutes with the change of rings
 (`TauCeti.singularHomologyDiskBoundaryPairIso_hom_restrictScalars_naturality`), the coordinate of
 that class is `(-1) ^ (m (m + 1) / 2)` as in Tau Ceti
 (`TauCeti.singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass`), and so
@@ -47,7 +47,7 @@ The last two proofs follow those of Tau Ceti's
   `TauCeti.diskFundamentalClass_def` and
   `TauCeti.singularHomologyDiskBoundaryPairIso_hom_diskFundamentalClass`.
 * `TauCeti.uliftIntCoordinateDiskClass`: the coordinate disc class with the coefficients
-  `ULift.{u} ℤ` over `ℤ`, with `TauCeti.restrictScalarsHomologyMap_uliftIntCoordinateDiskClass`.
+  `ULift.{u} ℤ` over `ℤ`, with `TauCeti.singularHomologyUliftIso_hom_uliftIntCoordinateDiskClass`.
 * `TauCeti.diskFundamentalClass_eq_smul_uliftIntCoordinateDiskClass`: the comparison of the two
   classes.
 * `TauCeti.singularHomologyDiskBoundaryPairIso_hom_add` and its neighbours: the linearity of
@@ -267,40 +267,33 @@ theorem singularHomologyDiskBoundaryPairIso_hom_apply_diskFundamentalClass (m : 
   simp only [diskFundamentalClass_def, Iso.inv_hom_id_apply]
 
 /-- The **coordinate disc class** `[Dᵐ, ∂Dᵐ]` with the coefficients `ULift.{u} ℤ` taken as a
-`ℤ`-module: the class that the change of coefficients along `ℤ →+* ULift.{u} ℤ`, an isomorphism,
-sends to Tau Ceti's coordinate disc class `TauCeti.coordinateDiskClass (ULift.{u} ℤ) m` over the
-ring `ULift.{u} ℤ`. -/
+`ℤ`-module: the class that the comparison `TopPair.singularHomologyUliftIso` of these coefficients
+with the ring `ULift.{u} ℤ` sends to Tau Ceti's coordinate disc class
+`TauCeti.coordinateDiskClass (ULift.{u} ℤ) m` over that ring. -/
 def uliftIntCoordinateDiskClass (m : ℕ) :
     (diskBoundaryPair.{u} m).singularHomology (C := ModuleCat.{u} ℤ)
       (ModuleCat.of ℤ (ULift.{u} ℤ)) m :=
-  inv (SSetPair.restrictScalarsHomologyMap
-    ((ULift.ringEquiv : ULift.{u} ℤ ≃+* ℤ).symm : ℤ →+* ULift.{u} ℤ)
-    (ModuleCat.restrictScalarsUliftIso.{u} (R := ℤ) (ULift.{u} ℤ)).inv
-    (TopPair.toSSetPair.obj (diskBoundaryPair.{u} m)) m)
+  (TopPair.singularHomologyUliftIso.{u} ℤ (diskBoundaryPair.{u} m) m).inv
     (coordinateDiskClass (ULift.{u} ℤ) m)
 
 theorem uliftIntCoordinateDiskClass_def (m : ℕ) :
     uliftIntCoordinateDiskClass.{u} m =
-      inv (SSetPair.restrictScalarsHomologyMap
-        ((ULift.ringEquiv : ULift.{u} ℤ ≃+* ℤ).symm : ℤ →+* ULift.{u} ℤ)
-        (ModuleCat.restrictScalarsUliftIso.{u} (R := ℤ) (ULift.{u} ℤ)).inv
-        (TopPair.toSSetPair.obj (diskBoundaryPair.{u} m)) m)
+      (TopPair.singularHomologyUliftIso.{u} ℤ (diskBoundaryPair.{u} m) m).inv
         (coordinateDiskClass (ULift.{u} ℤ) m) :=
   (rfl)
 
-/-- The change of coefficients along `ℤ →+* ULift.{u} ℤ` sends
-`TauCeti.uliftIntCoordinateDiskClass m` to the coordinate disc class over the ring `ULift.{u} ℤ`. -/
+/-- The comparison `TopPair.singularHomologyUliftIso` of the coefficients `ULift.{u} ℤ` over `ℤ`
+with the ring `ULift.{u} ℤ` sends `TauCeti.uliftIntCoordinateDiskClass m` to the coordinate disc
+class over that ring. -/
 @[simp]
-theorem restrictScalarsHomologyMap_uliftIntCoordinateDiskClass (m : ℕ) :
-    SSetPair.restrictScalarsHomologyMap
-        ((ULift.ringEquiv : ULift.{u} ℤ ≃+* ℤ).symm : ℤ →+* ULift.{u} ℤ)
-        (ModuleCat.restrictScalarsUliftIso.{u} (R := ℤ) (ULift.{u} ℤ)).inv
-        (TopPair.toSSetPair.obj (diskBoundaryPair.{u} m)) m (uliftIntCoordinateDiskClass m) =
+theorem singularHomologyUliftIso_hom_uliftIntCoordinateDiskClass (m : ℕ) :
+    (TopPair.singularHomologyUliftIso.{u} ℤ (diskBoundaryPair.{u} m) m).hom
+        (uliftIntCoordinateDiskClass m) =
       coordinateDiskClass (ULift.{u} ℤ) m := by
   rw [uliftIntCoordinateDiskClass_def]
-  -- The target of the change of coefficients is the restriction of scalars of the relative
-  -- homology of the disc pair, whose carrier is that homology only up to unfolding.
-  exact IsIso.inv_hom_id_apply _ _
+  -- The target of the comparison is the restriction of scalars of the relative homology of the
+  -- disc pair, whose carrier is that homology only up to unfolding.
+  exact Iso.inv_hom_id_apply _ _
 
 /-- **The coordinate of the coordinate disc class with the coefficients `ULift.{u} ℤ`**: under
 `TauCeti.singularHomologyDiskBoundaryPairIso`, `TauCeti.uliftIntCoordinateDiskClass m` is
@@ -316,7 +309,8 @@ theorem singularHomologyDiskBoundaryPairIso_hom_uliftIntCoordinateDiskClass (m :
   rw [← ModuleCat.restrictScalarsUliftIso_inv_apply.{u} (R := ℤ) (ULift.{u} ℤ)
       ((singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{u} ℤ)) m).hom _),
     ← ModuleCat.comp_apply, ← singularHomologyDiskBoundaryPairIso_hom_restrictScalars_naturality,
-    ModuleCat.comp_apply, restrictScalarsHomologyMap_uliftIntCoordinateDiskClass]
+    ModuleCat.comp_apply, ← TopPair.singularHomologyUliftIso_hom_eq_restrictScalarsHomologyMap,
+    singularHomologyUliftIso_hom_uliftIntCoordinateDiskClass]
   -- The coordinate disc class lies in the relative homology over `ULift.{u} ℤ`, which is the
   -- carrier of its restriction of scalars only up to unfolding, so the two steps are composed as
   -- terms.

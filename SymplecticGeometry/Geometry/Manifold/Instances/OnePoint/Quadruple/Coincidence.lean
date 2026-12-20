@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.DistinctTriples
 public import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Data.Finset.Card
 import SymplecticGeometry.Data.Set.Function
 
@@ -264,9 +265,7 @@ theorem continuousOn_crossRatio_of_pairwise_ne :
   set S := {p : Fin 4 → OnePoint 𝕜 | p 0 ≠ p 1 ∧ p 0 ≠ p 2 ∧ p 1 ≠ p 2}
   -- The first three points of a quadruple in `S`, as a triple of distinct points.
   let T : S → distinctTriples 𝕜 := fun p ↦ ⟨(p : Fin 4 → OnePoint 𝕜) ∘ Fin.castSucc,
-    mem_distinctTriples.2 fun k l hkl ↦ by
-      obtain ⟨h01, h02, h12⟩ := p.property
-      fin_cases k <;> fin_cases l <;> simp_all [eq_comm]⟩
+    mem_distinctTriples.2 (Fin.injective_three_iff.2 p.property)⟩
   have hT : Continuous T :=
     continuous_induced_rng.2 (continuous_pi fun k ↦
       (continuous_apply (Fin.castSucc k)).comp continuous_subtypeVal)
