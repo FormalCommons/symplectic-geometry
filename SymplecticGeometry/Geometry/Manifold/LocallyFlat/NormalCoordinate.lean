@@ -1,0 +1,203 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
+public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
+
+/-!
+# Slices cut out by a normal coordinate
+
+Let `𝕜` be a nontrivially normed field, `T` a space charted on `H` with a model with corners
+`I : ModelWithCorners 𝕜 E H`, `F` a topological space with a zero, such as a normed space over
+`𝕜`, `ν : T → F` a map and `C ⊆ T` a set. A *normal slice chart* of `(ν, C)`
+(`SymplecticGeometry.IsNormalSliceChart`) is an open partial homeomorphism `e : T → F × H'`, for
+a model with corners `I' : ModelWithCorners 𝕜 E' H'`, such that on the source of `e`
+
+* the first coordinate of `e` is `ν`, the *normal coordinate*;
+* `e` flattens `C` onto `{0} × H'` (Tau Ceti's `TauCeti.IsSliceChart`): a point lies in `C`
+  exactly when `ν` vanishes at it;
+* a point lies in the manifold interior of `T` exactly when the model `I'` sends the second
+  coordinate of `e` into the interior of its range: the boundary of `T` is cut out by the second
+  factor alone.
+
+The normal coordinate is the *first* factor, as in Tau Ceti's
+`TauCeti.localHomologyMap_uliftInt_eq_sign_det_mul_smul_of_slice`, so that its results apply to
+these charts without reordering the factors. `ν` is a normal coordinate of `C`
+(`SymplecticGeometry.IsNormalCoordinate`) when normal slice charts cover `C`. `C` is then locally
+the zero set of `ν`; it need not be all of it, so that `C` can be an open part of `ν⁻¹(0)`.
+
+Followed by the swap of the factors, a normal slice chart is a slice chart onto `H' × {0}`
+(`SymplecticGeometry.IsNormalSliceChart.isSliceChart_trans_prodComm`), the form that Tau Ceti's
+`TauCeti.linearSliceChartedSpace` takes. With one chart chosen at each point of `C` this gives
+`SymplecticGeometry.IsNormalCoordinate.chartedSpace`, a `ChartedSpace H'` structure on `C` whose
+chart at `x` reads `y ↦ (e y).2` (`SymplecticGeometry.IsNormalCoordinate.chartAt_apply`). For it,
+the manifold interior and boundary of `C` are the traces on `C` of those of `T`
+(`SymplecticGeometry.IsNormalCoordinate.interior_eq` and `boundary_eq`).
+
+The product `F × H'`, with its product charts, with normal coordinate `Prod.fst` and slice
+`{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
+`H' = EuclideanHalfSpace n` it is the local form of a slice that meets the boundary.
+
+With `𝕜 = ℝ`, as `SymplecticGeometry.orientationSheaf` takes it, this is the setting of the
+slice `Z_IJ = s_(J ∖ I)⁻¹(0)` of the thickening `X_J` of an implicit atlas over the regular locus
+of `X_I` (Pardon, Definition 4.1.3). The local product charts of the atlas
+(`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`) have the normal coordinate
+`s_(J ∖ I)` as their second factor and the boundary `∂X_J` cut out by their first factor, so
+composed with the swap of the factors they are meant to give normal slice charts of the regular
+locus of `X_J`; this file does not prove that, and gives the example above.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition 4.1.3.
+-/
+
+public section
+
+open Set Topology Manifold
+
+namespace SymplecticGeometry
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  (I : ModelWithCorners 𝕜 E H) {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  (I' : ModelWithCorners 𝕜 E' H') {F : Type*} [TopologicalSpace F] [Zero F]
+
+/-- An open partial homeomorphism `e : T → F × H'` is a **normal slice chart** of the slice
+`C ⊆ T` cut out by the normal coordinate `ν : T → F` when, on the source of `e`, the first
+coordinate of `e` is `ν`, `e` flattens `C` onto `{0} × H'`, and a point lies in the manifold
+interior of `T` (for the model `I`) exactly when `I'` sends the second coordinate of `e` into the
+interior of its range. The normal coordinate is the first factor. -/
+structure IsNormalSliceChart (ν : T → F) (C : Set T) (e : OpenPartialHomeomorph T (F × H')) :
+    Prop where
+  /-- On the source, the first coordinate of the chart is the normal coordinate. -/
+  fst_eq : ∀ y ∈ e.source, (e y).1 = ν y
+  /-- The chart flattens the slice onto `{0} × H'`. -/
+  isSliceChart : TauCeti.IsSliceChart e ({0} ×ˢ univ) C
+  /-- On the source, the interior of `T` is cut out by the second coordinate alone. -/
+  mem_interior_iff : ∀ y ∈ e.source, y ∈ I.interior T ↔ I' (e y).2 ∈ interior (range I')
+
+/-- `ν : T → F` is a **normal coordinate** of `C ⊆ T` when every point of `C` lies in the source
+of a normal slice chart of `(ν, C)` with values in `F × H'`. -/
+def IsNormalCoordinate (ν : T → F) (C : Set T) : Prop :=
+  ∀ x ∈ C, ∃ e : OpenPartialHomeomorph T (F × H'), x ∈ e.source ∧ IsNormalSliceChart I I' ν C e
+
+variable {I I'} {ν : T → F} {C : Set T}
+
+theorem isNormalCoordinate_iff :
+    IsNormalCoordinate I I' ν C ↔
+      ∀ x ∈ C, ∃ e : OpenPartialHomeomorph T (F × H'), x ∈ e.source ∧
+        IsNormalSliceChart I I' ν C e :=
+  Iff.rfl
+
+namespace IsNormalSliceChart
+
+variable {e : OpenPartialHomeomorph T (F × H')} (he : IsNormalSliceChart I I' ν C e)
+include he
+
+/-- On the source of a normal slice chart, the slice is the zero set of the normal coordinate. -/
+theorem mem_iff {y : T} (hy : y ∈ e.source) : y ∈ C ↔ ν y = 0 := by
+  rw [he.isSliceChart.mem_iff hy, ← he.fst_eq y hy]
+  simp
+
+/-- On the source of a normal slice chart, a point lies in the manifold boundary of `T` exactly
+when `I'` does not send the second coordinate of the chart into the interior of its range. -/
+theorem mem_boundary_iff {y : T} (hy : y ∈ e.source) :
+    y ∈ I.boundary T ↔ I' (e y).2 ∉ interior (range I') := by
+  rw [← ModelWithCorners.compl_interior, mem_compl_iff, he.mem_interior_iff y hy]
+
+/-- Followed by the swap of the factors, a normal slice chart flattens the slice onto `H' × {0}`,
+the form of the slice charts of `TauCeti.linearSliceChartedSpace`. -/
+theorem isSliceChart_trans_prodComm :
+    TauCeti.IsSliceChart (e.trans (Homeomorph.prodComm F H').toOpenPartialHomeomorph)
+      (univ ×ˢ {0}) C := by
+  simpa [Homeomorph.coe_prodComm, image_swap_prod] using
+    he.isSliceChart.transHomeomorph (Homeomorph.prodComm F H')
+
+end IsNormalSliceChart
+
+namespace IsNormalCoordinate
+
+variable (h : IsNormalCoordinate I I' ν C)
+
+/-- The normal slice chart that a normal coordinate gives at a point of the slice. -/
+noncomputable def chart (x : C) : OpenPartialHomeomorph T (F × H') :=
+  (h x x.property).choose
+
+theorem mem_chart_source (x : C) : (x : T) ∈ (h.chart x).source :=
+  (h x x.property).choose_spec.1
+
+theorem isNormalSliceChart_chart (x : C) : IsNormalSliceChart I I' ν C (h.chart x) :=
+  (h x x.property).choose_spec.2
+
+/-- **The charts of a slice** `C` cut out by a normal coordinate `ν`: at each point `x` of `C`,
+the chart `y ↦ (e y).2` of `C` for the normal slice chart `e` that `ν` gives at `x`. It is Tau
+Ceti's `TauCeti.linearSliceChartedSpace` for these charts followed by the swap of the factors. -/
+@[instance_reducible]
+noncomputable def chartedSpace : ChartedSpace H' C :=
+  TauCeti.linearSliceChartedSpace
+    (fun x ↦ (h.chart x).trans (Homeomorph.prodComm F H').toOpenPartialHomeomorph)
+    (fun x ↦ (h.isNormalSliceChart_chart x).isSliceChart_trans_prodComm)
+    (fun x ↦ by simpa using h.mem_chart_source x)
+
+/-- The chart of the slice at `x` reads the second coordinate of the normal slice chart at `x`. -/
+theorem chartAt_apply (x y : C) :
+    @chartAt H' _ C _ h.chartedSpace x y = (h.chart x y).2 := by
+  rw [chartedSpace, TauCeti.linearSliceChartedSpace_chartAt, TauCeti.linearSliceChart_apply]
+  simp
+
+/-- The source of the chart of the slice at `x` is the part of the slice in the source of the
+normal slice chart at `x`. -/
+theorem chartAt_source (x : C) :
+    (@chartAt H' _ C _ h.chartedSpace x).source = Subtype.val ⁻¹' (h.chart x).source := by
+  rw [chartedSpace, TauCeti.linearSliceChartedSpace_chartAt, TauCeti.linearSliceChart_source]
+  simp
+
+/-- A point of the slice lies in its manifold interior, for the charts `chartedSpace`, exactly
+when it lies in the manifold interior of `T`. -/
+theorem mem_interior_iff (x : C) :
+    x ∈ @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace ↔
+      (x : T) ∈ I.interior T := by
+  let := h.chartedSpace
+  rw [(h.isNormalSliceChart_chart x).mem_interior_iff _ (h.mem_chart_source x),
+    ModelWithCorners.interior, mem_ofPred_eq, ModelWithCorners.IsInteriorPoint, extChartAt_coe,
+    Function.comp_apply, h.chartAt_apply]
+
+/-- **The manifold interior of the slice**, for the charts `chartedSpace`, is its trace on the
+manifold interior of `T`. -/
+theorem interior_eq :
+    @ModelWithCorners.interior _ _ _ _ _ _ _ I' C _ h.chartedSpace =
+      Subtype.val ⁻¹' I.interior T :=
+  Set.ext h.mem_interior_iff
+
+/-- **The manifold boundary of the slice**, for the charts `chartedSpace`, is its trace on the
+manifold boundary of `T`. -/
+theorem boundary_eq :
+    @ModelWithCorners.boundary _ _ _ _ _ _ _ I' C _ h.chartedSpace =
+      Subtype.val ⁻¹' I.boundary T := by
+  let := h.chartedSpace
+  rw [← ModelWithCorners.compl_interior, ← ModelWithCorners.compl_interior, h.interior_eq,
+    preimage_compl]
+
+end IsNormalCoordinate
+
+/-- **A product is sliced by its first coordinate.** In `F × H'`, with its product charts for the
+model `𝓘(𝕜, F).prod I'`, the first projection is a normal coordinate of the slice `{0} × H'`,
+with the identity as normal slice chart: the boundary of `F × H'` is `F` times the boundary of
+`H'`. -/
+theorem isNormalCoordinate_fst {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] :
+    IsNormalCoordinate (𝓘(𝕜, F).prod I') I' (Prod.fst : F × H' → F) {p | p.1 = 0} := by
+  refine fun x _ ↦ ⟨OpenPartialHomeomorph.refl _, mem_univ x,
+    ⟨fun _ _ ↦ rfl, TauCeti.isSliceChart_iff.2 fun y _ ↦ ?_, fun y _ ↦ ?_⟩⟩
+  · simp
+  · rw [ModelWithCorners.interior_prod, ModelWithCorners.interior_eq_univ, univ_prod, mem_preimage]
+    simp [ModelWithCorners.interior, ModelWithCorners.IsInteriorPoint]
+
+end SymplecticGeometry
+
+end

@@ -367,10 +367,7 @@ variable {κ : Type*} [Fintype κ]
 real manifold. -/
 instance (k : κ → ℤ) :
     ContMDiffVectorBundle ∞ (κ → ℂ) (twistSumCore (𝕜 := ℂ) (n := n) k).Fiber 𝓘(ℝ, Fin n → ℂ) :=
-  have : ContMDiffVectorBundle ∞ (κ → ℂ) (twistSumCore (𝕜 := ℂ) (n := n) k).Fiber
-      𝓘(ℂ, Fin n → ℂ) :=
-    ContMDiffVectorBundle.of_le le_top
-  ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf ℝ this
+  ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf (𝕜' := ℂ) ℝ inferInstance
 
 variable (k : ℤ)
 
@@ -378,9 +375,7 @@ variable (k : ℤ)
 manifold. -/
 instance :
     ContMDiffVectorBundle ∞ ℂ (twistCore (𝕜 := ℂ) (n := n) k).Fiber 𝓘(ℝ, Fin n → ℂ) :=
-  have : ContMDiffVectorBundle ∞ ℂ (twistCore (𝕜 := ℂ) (n := n) k).Fiber 𝓘(ℂ, Fin n → ℂ) :=
-    ContMDiffVectorBundle.of_le le_top
-  ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf ℝ this
+  ContMDiffVectorBundle.restrictScalars_modelWithCornersSelf (𝕜' := ℂ) ℝ inferInstance
 
 end RestrictScalars
 

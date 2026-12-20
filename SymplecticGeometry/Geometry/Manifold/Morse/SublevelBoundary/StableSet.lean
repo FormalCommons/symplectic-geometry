@@ -35,6 +35,10 @@ of index `m` on the level `c`. In `M_{c+ε} = {f ≤ c + ε}`, the stable set `W
   for the attaching sphere `σ_d` of a point `p` pushed down to a level `d ≤ c + ε`, the zeros of
   the normal map `ν_q ∘ σ_d` among the points that `σ_d` sends into `V_q` are exactly the points
   that `σ_d` sends into `W^s(q)`.
+* `TauCeti.MorseOrientation.BandCellChoice.zero_mem_linearForwardTimes_of_mem_stableDisc`:
+  every point of `S_q` has `0` as a time of linear forward flow in the Morse chart of `𝔬` at
+  `q`, and so has every point of `W^s(q) ∩ M_{c+ε}`
+  (`TauCeti.MorseOrientation.BandCellChoice.zero_mem_linearForwardTimes_of_mem_stableSet`).
 
 ## The argument
 
@@ -197,7 +201,6 @@ theorem stableSet_inter_sublevel_eq_stableDisc :
   (D.stableSet_inter_sublevel_subset_stableDisc q hX).antisymm
     (subset_inter (D.stableDisc_subset_stableSet q hX) (D.stableDisc_subset_sublevel q))
 
-
 /-- **In `M_{c+ε}`, the stable disc is the stable set.** A point `y` with `f y ≤ c + ε` lies on the
 stable disc `S_q` exactly when its orbit under the flow of `X` converges to `q`. -/
 theorem mem_stableDisc_iff_mem_stableSet {y : M} (hy : f y ≤ c + D.ε) :
@@ -226,6 +229,29 @@ theorem mem_stableDiscNeighborhood_and_normalMap_eq_zero_iff {p : M} (φ : Morse
       hX.pushedMorseSphereMap φ hk ε d w ∈ hX.flow.stableSet q := by
   rw [← D.mem_stableDiscNeighborhood_and_negativeCoord_eq_zero_iff q hX hd,
     IsAdaptedPseudoGradient.normalMap_def, negativeCoord_def]
+
+/-- **Points of the stable disc have linear forward flow.** For every point `y` of the stable
+disc `S_q`, `0` is a time of linear forward flow of `y` in the Morse chart of `𝔬` at `q`: the
+linear forward orbit of the chart coordinates of `y` stays in the chart. -/
+theorem zero_mem_linearForwardTimes_of_mem_stableDisc {y : M} (hy : y ∈ D.stableDisc q) :
+    0 ∈ hX.linearForwardTimes (𝔬.chart q.val) y := by
+  obtain ⟨hys, h0, hr⟩ := (D.mem_stableDisc_iff q).1 hy
+  rw [negativeCoord_def] at h0
+  refine hX.zero_mem_linearForwardTimes_of_normalizedChartTake_eq_zero (𝔬.chart q.val) q.property
+    _ (D.chart_source q.val ▸ hys).1 h0 fun t ht ↦
+      (D.closedBall_subset q.val (mem_closedBall_zero_iff.2 ?_)).1
+  rw [coe_chart] at hr
+  rw [norm_smul_of_nonneg (Real.exp_pos _).le]
+  exact (mul_le_of_le_one_left (norm_nonneg _) (Real.exp_le_one_iff.2 (by linarith))).trans
+    (hr.trans (Real.sqrt_le_sqrt (by linarith [D.ε_pos])))
+
+/-- **Points of the stable set below `c + ε` have linear forward flow.** For every point `y` of
+`W^s(q)` with `f y ≤ c + ε`, `0` is a time of linear forward flow of `y` in the Morse chart of `𝔬`
+at `q`. -/
+theorem zero_mem_linearForwardTimes_of_mem_stableSet {y : M} (hys : y ∈ hX.flow.stableSet q)
+    (hy : f y ≤ c + D.ε) : 0 ∈ hX.linearForwardTimes (𝔬.chart q.val) y :=
+  D.zero_mem_linearForwardTimes_of_mem_stableDisc q hX
+    (D.stableSet_inter_sublevel_subset_stableDisc q hX ⟨hys, hy⟩)
 
 end MorseOrientation.BandCellChoice
 
