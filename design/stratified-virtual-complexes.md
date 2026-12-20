@@ -120,7 +120,7 @@ part adds these.
 - **Condition 3 is stated on orientation K-sheaves.** The orientation sheaves
   of a manifold with boundary and the virtual orientation sheaf are those of
   *Virtual fundamental class*
-  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean` and
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and
   `Topology/ImplicitAtlas/OrientationSheaf.lean`),
   read as K-sheaves on the closed strata of the regular loci. The boundary
   map of condition 3, from the orientation sheaf of $(X_I^{\rm reg})^{\le t}$
@@ -350,7 +350,7 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
 ## What the part uses
 
 - *Virtual fundamental class*: from
-  `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean`, the
+  `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`, the
   orientation sheaves of manifolds with boundary; from
   `Topology/ImplicitAtlas/OrientationSheaf.lean`, the virtual orientation
   sheaf, with local orientability for atlases with boundary over `k`; from

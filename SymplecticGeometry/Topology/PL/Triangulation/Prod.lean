@@ -148,6 +148,30 @@ theorem symm_prod_e_snd_val (y : Realization (s.prod t).K) :
   rw [prod_e_apply, Homeomorph.symm_apply_apply]
   exact orderedProdLexRealizationHomeomorph_snd_val _ _ _ y
 
+/-- A point `p` of `M' × N'` has its barycentric coordinates for the product triangulation
+`s.prod t` supported on a face of the staircase product of `A` and `B` exactly when the
+barycentric coordinates of `p.1` for `s` are supported on a face of `A` and those of `p.2` for `t`
+on a face of `B`. -/
+theorem support_symm_prod_e_mem_orderedProdLex_iff (p : M' × N')
+    {A : PreAbstractSimplicialComplex s.ι} {B : PreAbstractSimplicialComplex t.ι} :
+    ((s.prod t).e.symm p).val.support ∈ A.orderedProdLex B ↔
+      (s.e.symm p.1).val.support ∈ A ∧ (t.e.symm p.2).val.support ∈ B := by
+  set y := (s.prod t).e.symm p
+  have hy : y.val.support ∈
+      s.K.toPreAbstractSimplicialComplex.orderedProdLex t.K.toPreAbstractSimplicialComplex := by
+    rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
+    exact AbstractSimplicialComplex.support_mem _ y
+  have hnn := AbstractSimplicialComplex.Realization.nonneg _ y
+  have hp : (s.prod t).e y = p := Homeomorph.apply_symm_apply _ p
+  have h1 : (s.e.symm p.1).val.support = (y.val.support.image ofLex).image Prod.fst := by
+    rw [← hp, symm_prod_e_fst_val s t y]
+    exact (Finsupp.support_mapDomain_of_nonneg hnn _).trans Finset.image_image.symm
+  have h2 : (t.e.symm p.2).val.support = (y.val.support.image ofLex).image Prod.snd := by
+    rw [← hp, symm_prod_e_snd_val s t y]
+    exact (Finsupp.support_mapDomain_of_nonneg hnn _).trans Finset.image_image.symm
+  exact (PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hy).trans
+    (by rw [h1, h2]; exact Iff.rfl)
+
 /-- The coordinates of the two factors of a point of the product, read in the triangulations of
 `M'` and `N'`, are the image of the coordinates of the point under the continuous linear map of
 coordinate spaces that takes the two marginals. -/
