@@ -78,10 +78,23 @@ theorem globalTrace_eq_intervalDiagramTotalDesc [CompactSpace X] (B : Finset A) 
       TopCat.KPresheaf.intervalDiagramTotalDesc (𝒜.partialVirtualDiagram k hΓ d B)
         (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (op ⊤)
         (fun x ↦ 𝒜.partialVirtualTrace k hΓ d x.unop.fst.val x.unop.snd.property)
-        fun _ _ _ ↦ partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _ :=
-  -- Tau Ceti's cocone of traces is, by definition, the library's cocone of the family of traces,
-  -- and the cocones occur in the types of the two maps out of the total, so `rw` cannot change one
-  -- into the other; the two definitions are matched by unification instead.
-  (globalTrace_def hΓ B).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_def _ _ _ _ _).symm
+        fun _ _ _ ↦ partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _ := by
+  -- Tau Ceti's cocone of traces and the library's cocone of the family of traces have the same
+  -- point, the target in chain degrees, and the same legs, the traces in chain degrees.
+  have hc : 𝒜.partialVirtualTraceCocone k hΓ d B =
+      ((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).restrictionFunctor
+        (ModuleCat k)).mapCocone
+        (TopCat.KPresheaf.intervalDiagramCocone (D := 𝒜.partialVirtualDiagram k hΓ d B) (op ⊤)
+          (fun x ↦ 𝒜.partialVirtualTrace k hΓ d x.unop.fst.val x.unop.snd.property)
+          fun _ _ _ ↦ partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _) :=
+    congrArg (Limits.Cocone.mk _) (NatTrans.ext (funext fun _ ↦
+      (ComplexShape.Embedding.restrictionFunctor_map ..).symm))
+  -- The cocones occur in the types of the two maps out of the total, so `rw` cannot replace one by
+  -- the other; `(asIso f).inv` and `inv f` are matched by unification.
+  refine (globalTrace_def hΓ B).trans (Eq.trans ?_ (TopCat.KPresheaf.intervalDiagramTotalDesc_def
+    (𝒜.partialVirtualDiagram k hΓ d B) (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (op ⊤) _ _).symm)
+  exact congrArg (· ≫ _) (congrArg (fun g ↦ HomologicalComplex.extendMap g
+      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))))
+    (eq_of_heq (congr_arg_heq IntervalDiagram.totalDesc hc)))
 
 end TauCeti.ImplicitAtlas.Core
