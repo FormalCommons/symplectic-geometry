@@ -116,13 +116,9 @@ For the linear flow of a split box, the corresponding result is Tau Ceti's
 face rather than a fixed transit time: it describes all such orbits as one family indexed by the
 gluing parameter. -/
 theorem eq_of_flow_eq_of_flow_eq
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     {S S' : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), 1 ≤ m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
+    (hΦs : FlowConeEstimates Φ r S)
     (hSS' : S * S' < 1) {D : Set Eᵤ} (hDr : D ⊆ closedBall 0 r) {g₀ : Eᵤ → Eₛ}
     (hg₀ : LipschitzOnWith S g₀ D) (hg₀r : MapsTo g₀ D (closedBall 0 r))
     {D' : Set Eₛ} {h₀ : Eₛ → Eᵤ} (hh₀ : LipschitzOnWith S' h₀ D') {t : ℝ} (ht : 0 ≤ t)
@@ -134,7 +130,7 @@ theorem eq_of_flow_eq_of_flow_eq
     w = w' := by
   have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := ⟨hg₀r hw, hDr hw⟩
   have hq : (g₀ w', w') ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := ⟨hg₀r hw', hDr hw'⟩
-  obtain ⟨hcone, hmono⟩ := norm_fst_flow_sub_le_and_norm_snd_sub_le hΦ₀ hadd hΦs hp hq
+  obtain ⟨hcone, hmono⟩ := norm_fst_flow_sub_le_and_norm_snd_sub_le hΦ hΦs hp hq
     (lipschitzOnWith_iff_norm_sub_le.1 hg₀ hw hw') ht hwt hwt'
   rw [hwz, hwz'] at hcone hmono
   -- The difference of the two exit points lies in both cones, so it is zero.
@@ -160,15 +156,11 @@ This is the existence part of Tau Ceti's
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` for a flow that is not linear; the
 transit time `t` stands for the gluing parameter `e ^ (-t)`. -/
 theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
     {S : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
+    (hΦs : FlowBoxEstimates Φ r S)
     {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
@@ -189,7 +181,7 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     calc S' * τ ≤ S' * (S' + 1)⁻¹ := by gcongr; exact min_le_right _ _
       _ < (S' + 1) * (S' + 1)⁻¹ := by gcongr; exact lt_add_one _
       _ = 1 := mul_inv_cancel₀ (by positivity)
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ₀ hadd hcont hΦs hΦ₁ hk hm hmS hS hρ₀
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀
     hρ₀r hτ
   refine ⟨T, fun g₀ hg₀ hg₀r h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
@@ -217,9 +209,7 @@ radius `r`, and every exit disc, the graph
 point `(z, h₀ z)` of the exit disc lies within `δ` of `(g₀ 0, 0)`, and that end point lies within
 `δ` of `(0, h₀ 0)`. These are the two ends of the broken trajectory through the box. -/
 theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
     (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (S S' : ℝ≥0) {ρ₀ : ℝ}
     (hρ₀r : ρ₀ ≤ r) (ρ₀' : ℝ) {δ : ℝ} (hδ : 0 < δ) :
@@ -233,8 +223,8 @@ theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
   -- Both distances are at most `(S + S' + 1)` times `‖w‖` or `‖z‖`.
   set C : ℝ := S + S' + 1
   have hC : 0 < C := by positivity
-  filter_upwards [eventually_norm_snd_le_of_forall_flow_mem hΦ₀ hadd hΦ₁ hm hmε (div_pos hδ hC),
-    eventually_norm_fst_flow_le_of_forall_flow_mem hadd hΦ₁ hk (div_pos hδ hC)]
+  filter_upwards [eventually_norm_snd_le_of_forall_flow_mem hΦ hΦ₁ hm hmε (div_pos hδ hC),
+    eventually_norm_fst_flow_le_of_forall_flow_mem hΦ hΦ₁ hk (div_pos hδ hC)]
     with t hst hun g₀ hg₀ hg₀r h₀ hh₀ w hw z hz hseg heq
   have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
@@ -336,17 +326,11 @@ the ball of radius `ρ₀'` of `Eₛ`, continuous in `p` on `A` at each point. I
 `[0, t]` lies in the box and whose image by `Φ t` lies on the exit disc of `p`, then `W` is
 continuous on `C`. -/
 theorem continuousOn_of_forall_flow_mem_box_and_flow_mem_graph [ProperSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S S' : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), 1 ≤ m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
-    (hSS' : S * S' < 1) {ρ₀ ρ₀' : ℝ} (hρ₀r : ρ₀ ≤ r) {P : Type*} [TopologicalSpace P]
-    {A : Set P} {g : P → Eᵤ → Eₛ} {h : P → Eₛ → Eᵤ}
+    {S S' : ℝ≥0} (hΦs : FlowConeEstimates Φ r S) (hSS' : S * S' < 1) {ρ₀ ρ₀' : ℝ} (hρ₀r : ρ₀ ≤ r)
+    {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ} {h : P → Eₛ → Eᵤ}
     (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
     (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
     (hh : ∀ p ∈ A, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
@@ -368,7 +352,7 @@ theorem continuousOn_of_forall_flow_mem_box_and_flow_mem_graph [ProperSpace Eᵤ
     hgc hhc (hC hq₀).1 (hC hq₀).2 hw hUq.fst_nhds hUq.snd_nhds hWU
     (eventually_of_mem (hU self_mem_nhdsWithin) fun q hq ↦ ⟨(hC hq).1, (hC hq).2, hW q hq⟩)
   obtain ⟨hw₀, hseg₀, z₀, hz₀, heq₀⟩ := hW q₀ hq₀
-  exact eq_of_flow_eq_of_flow_eq hΦ₀ hadd hΦs hSS' (closedBall_subset_closedBall hρ₀r)
+  exact eq_of_flow_eq_of_flow_eq hΦ hΦs hSS' (closedBall_subset_closedBall hρ₀r)
     (hg _ (hC hq₀).2) (hgr _ (hC hq₀).2) (hh _ (hC hq₀).2) (hC hq₀).1 hw hw₀ hseg hseg₀ hz hz₀
     heq heq₀
 
@@ -381,9 +365,7 @@ continuous on `A`. If `W (t, p)`, for `t ≥ T` and `p ∈ A`, is a point of the
 disc of `p`, then the pair `((g p w, w), Φ t (g p w, w))`, with `w = W (t, p)`, tends to the
 broken pair `((g p₀ 0, 0), (0, h p₀ 0))` as `t → ∞` and `p → p₀` in `A`. -/
 theorem tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
     (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) {S S' : ℝ≥0} {ρ₀ ρ₀' : ℝ}
     (hρ₀r : ρ₀ ≤ r) {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
@@ -401,7 +383,7 @@ theorem tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace E
       (atTop ×ˢ 𝓝[A] p₀) (𝓝 ((g p₀ 0, 0), (0, h p₀ 0))) := by
   rw [Metric.tendsto_nhds]
   intro δ hδ
-  obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ₀ hadd hΦ₁ hk
+  obtain ⟨T₁, hT₁⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ hΦ₁ hk
     hm hmε S S' hρ₀r ρ₀' (half_pos (half_pos hδ)))
   have hbk : ContinuousWithinAt (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A p₀ :=
     ((hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)) p₀ hp₀
@@ -481,15 +463,11 @@ This is the analogue, for a flow that is not linear, of the gluing parametrizati
 Tau Ceti's `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs`, with `e ^ (-t)` in
 place of its gluing parameter; unlike that one, it does not recover the parameter from a norm. -/
 theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional ℝ Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
       (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
     {S : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
+    (hΦs : FlowBoxEstimates Φ r S)
     {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
@@ -510,7 +488,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
           F (τ, p) = ((g p w, w), (z, h p z))) ∧
       ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
-  obtain ⟨T₀, hT₀⟩ := exists_forall_flow_mem_box_and_flow_mem_graph hΦ₀ hadd
+  obtain ⟨T₀, hT₀⟩ := exists_forall_flow_mem_box_and_flow_mem_graph hΦ
     (fun x hx ↦ hΦc.comp (continuous_id.prodMk continuous_const :
       Continuous fun t : ℝ ↦ (t, x)).continuousOn fun u (hu : u ∈ Icc (0 : ℝ) 1) ↦ ⟨hu.1, hx⟩)
     hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' hρ₀'
@@ -528,9 +506,8 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     simpa only [V, hq', ↓reduceDIte] using hq'.choose_spec
   have hTA : Ici T ×ˢ A ⊆ Ici 0 ×ˢ A := prod_mono (Ici_subset_Ici.2 (le_max_right _ _)) le_rfl
   have hVc : ContinuousOn V (Ici T ×ˢ A) :=
-    continuousOn_of_forall_flow_mem_box_and_flow_mem_graph hΦ₀ hadd hΦc (fun s hs ↦ by
-        obtain ⟨k', m', ε', B', -, hm', h₁, h₂, h₃⟩ := hΦs s hs
-        exact ⟨k', m', ε', B', hm'.le, h₁, h₂, h₃⟩) hSS' hρ₀r hg hgr hh hgc hhc hTA hV
+    continuousOn_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦc
+      hΦs.flowConeEstimates hSS' hρ₀r hg hgr hh hgc hhc hTA hV
   let G : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ) := fun q ↦
     ((g q.2 (V q), V q), Φ q.1 (g q.2 (V q), V q))
   have hGc : ContinuousOn G (Ici T ×ˢ A) := by
@@ -545,7 +522,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hbk : ContinuousOn (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A :=
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
   refine ⟨T, _, continuousOn_ite_neg_log hGc hbk fun p hp ↦
-    tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ₀ hadd hΦ₁.toBoxEstimates hk hm
+    tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦ₁.toBoxEstimates hk hm
       (hmS.trans' (add_le_add_right
         (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _)) hρ₀r hg hgr hh
       hg0 hh0 hV hp,

@@ -7,8 +7,14 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarChart
+public import Mathlib.Algebra.Homology.QuasiIso
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import SymplecticGeometry.Algebra.Homology.QuasiIso
+import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
+import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
+import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
+import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 
 /-!
 # Stratified relative chains along a family of sets
@@ -61,6 +67,16 @@ of `p`, and on the other summands the map to the stratified chains at `p` is an 
   `t`, which is the relative chains of `(Y, Y \ c.segment)` (`CollarChartData.segmentFamily_self`);
   on the summands of the other strata the morphism to `stratifiedChainsDoubleComplex` is an
   isomorphism (`CollarChartData.isIso_stratumChainsAlongToStratumChains_segmentFamily`).
+* `SymplecticGeometry.quasiIso_stratifiedChainsAlongToStratifiedChains`: the chain map to the
+  stratified chains at `p` is a quasi-isomorphism when it is one on the chains of each stratum, by
+  the column-wise criterion `HomologicalComplex₂.quasiIso_total_map_of_columns`.
+* `CollarChartData.quasiIso_stratifiedChainsAlongToStratifiedChains_segmentFamily`:
+  for `M` Hausdorff, the chain map along the family of the collar segment is a quasi-isomorphism.
+  Away from `t` the map on a stratum is an isomorphism; at `t` both ends are
+  acyclic, the chains of `(Y, Y \ c.segment)` because the local homology of `Y` along the collar
+  segment vanishes (`CollarChartData.acyclic_stratumChainsAlong_segmentFamily_self`, from
+  `TauCeti.IsCollar.isZero_localHomology_collarSegment`), and those of `(Y, Y \ {p})` by
+  `SymplecticGeometry.acyclic_stratumChains_of_lt`.
 
 ## References
 
@@ -644,6 +660,18 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongToStratifiedChains_f (s : S
   simp only [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsAlongColumnToColumn_assoc]
 
+/-- The chain map from the stratified chains along `K` to the stratified chains at `p` is a
+quasi-isomorphism when its map on the chains of each stratum is one. -/
+theorem quasiIso_stratifiedChainsAlongToStratifiedChains
+    (hq : ∀ s, QuasiIso (stratumChainsAlongToStratumChains σ p hp (L.line s) s)) :
+    QuasiIso (stratifiedChainsAlongToStratifiedChains L d hK p hp h) := by
+  rw [stratifiedChainsAlongToStratifiedChains_def]
+  refine HomologicalComplex₂.quasiIso_total_map_of_columns _ fun i ↦ ?_
+  rw [stratifiedChainsAlongDoubleComplexHom_f, stratifiedChainsAlongColumnToColumn]
+  have (s : {s : S // dim s = d - i}) :
+      QuasiIso (stratumChainsAlongToStratumChains σ p hp (L.line s.val) s.val) := hq s.val
+  infer_instance
+
 end ToStratifiedChains
 
 end Abelian
@@ -698,6 +726,59 @@ theorem isIso_stratumChainsAlongToStratumChains_segmentFamily [HasCoproducts.{w}
     (R : C) {s : S} (hs : s ≠ t) :
     IsIso (stratumChainsAlongToStratumChains σ p c.mem_segmentFamily R s) :=
   isIso_stratumChainsAlongToStratumChains p c.mem_segmentFamily R (c.segmentFamily_of_ne hs)
+
+
+section QuasiIso
+
+variable [HasCoproducts.{w} C] [Abelian C] [T2Space M]
+
+/-- In a Hausdorff space, the chains along the family of the collar segment of the stratum `t`
+are acyclic: they are the relative chains of `(Y, Y \ c.segment)` for `Y = M^{≤t}`, whose
+homology is the local homology of `Y` along the collar segment, which vanishes
+(`TauCeti.IsCollar.isZero_localHomology_collarSegment`). -/
+theorem acyclic_stratumChainsAlong_segmentFamily_self (R : C) :
+    (stratumChainsAlong C σ c.segmentFamily R t).Acyclic := fun j ↦ by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  let A : Set (TopCat.of M) := σ ⁻¹' Iic t
+  let e₂ : TopPair.ofSubset (X := TopCat.of A) (Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ)) ≅
+      stratumPairAlong σ c.segmentFamily t :=
+    TopPair.ofSubsetPreimageValIso _
+  let e₁ : TopPair.ofSubset ((TauCeti.IsCollar.collarSegment c.collar c.base)ᶜ :
+      Set (TopCat.of A)) ≅ TopPair.ofSubset (X := TopCat.of A)
+        (Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ)) :=
+    TopPair.ofSubsetIso (Homeomorph.refl _) fun x ↦ by
+      rw [mem_compl_iff, ← c.preimage_val_segment]
+      simp [A, segmentFamily_self]
+  exact (TauCeti.IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R j).of_iso
+    ((HomologicalComplex.homologyMapIso
+        (((TopPair.singularChainComplexFunctor C).obj R).mapIso (e₁ ≪≫ e₂)) j).symm ≪≫
+      TopPair.singularChainComplexFunctorHomologyIso _ R j)
+
+/-- In a Hausdorff space, the map of the chains along the family of the collar segment to the
+chains at `p` is a quasi-isomorphism on every stratum: an isomorphism away from `t`
+(`CollarChartData.isIso_stratumChainsAlongToStratumChains_segmentFamily`), and a map between
+acyclic complexes at `t`. -/
+theorem quasiIso_stratumChainsAlongToStratumChains_segmentFamily
+    (h : TauCeti.IsCellLike σ dim) (R : C) (s : S) :
+    QuasiIso (stratumChainsAlongToStratumChains σ p c.mem_segmentFamily R s) := by
+  by_cases hs : s = t
+  · subst hs
+    exact HomologicalComplex.quasiIso_of_acyclic _
+      (c.acyclic_stratumChainsAlong_segmentFamily_self R)
+      (acyclic_stratumChains_of_lt h (mem_Iio.1 c.mem) R)
+  · have := c.isIso_stratumChainsAlongToStratumChains_segmentFamily R hs
+    infer_instance
+
+/-- In a Hausdorff space, the chain map from the stratified chains along the family of the collar
+segment to the stratified chains at `p` is a quasi-isomorphism. -/
+theorem quasiIso_stratifiedChainsAlongToStratifiedChains_segmentFamily [Finite S]
+    (L : StratumLines σ dim C) (d : ℤ) (h : TauCeti.IsCellLike σ dim) :
+    QuasiIso (stratifiedChainsAlongToStratifiedChains L d c.inter_segmentFamily_subset p
+      c.mem_segmentFamily h) :=
+  quasiIso_stratifiedChainsAlongToStratifiedChains L d _ p _ h fun s ↦
+    c.quasiIso_stratumChainsAlongToStratumChains_segmentFamily h _ s
+
+end QuasiIso
 
 end CollarChartData
 
