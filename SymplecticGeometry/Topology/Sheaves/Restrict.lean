@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+public import TauCeti.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import Mathlib.Topology.Sheaves.Over
@@ -569,13 +570,17 @@ theorem germ_sheafRestrictStalkIso_hom (F : X.Sheaf C) (W : Opens U) (x : U) (hx
 
 /-- The inverse of `sheafRestrictStalkIso` sends the germ at `x` of a section of `F` over the image
 in `X` of an open `W` of `U` to the germ at `x` of the same section of the restriction of `F` over
-`W`. -/
+`W`. The hypothesis is the one that the germ on the left uses, so that `simp` can read it off that
+germ. -/
 @[reassoc (attr := simp)]
-theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U) (hx : x ∈ W) :
-    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x ⟨x, hx, rfl⟩ ≫
+theorem germ_sheafRestrictStalkIso_inv (F : X.Sheaf C) (W : Opens U) (x : U)
+    (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj W) :
+    F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj W) x hx ≫
         (U.sheafRestrictStalkIso F x).inv =
-      TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x hx :=
-  (Iso.comp_inv_eq _).2 (germ_sheafRestrictStalkIso_hom U F W x hx).symm
+      TopCat.Presheaf.germ (X := TopCat.of U) (U.sheafRestrict.obj F).obj W x
+        ((IsOpenMap.apply_mem_functor_obj_iff U.isOpenEmbedding_ofHom_val.isOpenMap
+          U.isOpenEmbedding_ofHom_val.injective).1 hx) :=
+  (Iso.comp_inv_eq _).2 (germ_sheafRestrictStalkIso_hom U F W x _).symm
 
 /-- `sheafRestrictStalkIso` is natural in the sheaf: for a morphism `φ : F ⟶ G` of sheaves on `X`
 and a point `x` of `U`, the map on stalks at `x` induced by the restriction of `φ` to `U`, followed
