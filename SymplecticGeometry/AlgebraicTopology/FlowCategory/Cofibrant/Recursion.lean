@@ -66,6 +66,10 @@ the glued map, and zero off the support.
   `t` of the support, the object of `Q W` is the mapping cylinder of the step at `t`, and
   `FlowModule.cofibrantReplacement.π_app`: `π` is there its projection onto `W.obj t`;
   `FlowModule.isZero_cofibrantReplacement_obj`: off the support, the object of `Q W` is zero.
+* `FlowModule.support_cofibrantReplacement`: `Q W` has the support of `W`.
+* `FlowModule.cofibrantReplacement.isSplitEpi_π_app` and
+  `FlowModule.cofibrantReplacement.quasiIso_π_app`: at every triple, `π` is a split epimorphism,
+  hence surjective in each degree, and a quasi-isomorphism.
 * `FlowModule.toPartial_cofibrantReplacement_insert_factorIio` and
   `FlowModule.toPartial_cofibrantReplacement_factorIio`: at a triple `t` of the support, `Q W`
   is the value of the recursion at `t` on the triples at or below `t`, and agrees with the
@@ -499,6 +503,43 @@ theorem cofibrantReplacement.π_app {t : Triple P} (ht : t ∈ W.support IsZero)
   -- Both sides are now one identification followed by the projection, the sources being
   -- `(W.cofibrantReplacement hwf).obj t` and its value `objOr 0 t` by `cofibrantReplacement_def`.
   rfl
+
+namespace cofibrantReplacement
+
+/-- At every triple, the map `π : Q W ⟶ W` is a split epimorphism: on the support it is the
+projection of a mapping cylinder onto its target, which `CochainComplex.mappingCylinder.ι₁`
+splits, and off the support both objects are zero. In particular it is an epimorphism of
+complexes, and a split epimorphism in each degree. -/
+instance isSplitEpi_π_app (t : Triple P) : IsSplitEpi ((π W hwf).app t) := by
+  by_cases ht : t ∈ W.support IsZero
+  · rw [π_app ht]
+    infer_instance
+  · have := (isZero_cofibrantReplacement_obj (hwf := hwf) ht).isIso
+      (W.empty_obj_of_notMem_support IsZero ht) ((π W hwf).app t)
+    infer_instance
+
+/-- At every triple, the map `π : Q W ⟶ W` is a quasi-isomorphism: on the support it is the
+projection of a mapping cylinder onto its target, a homotopy equivalence
+(`CochainComplex.mappingCylinder.homotopyEquiv`), and off the support both objects are zero. -/
+instance quasiIso_π_app (t : Triple P) : QuasiIso ((π W hwf).app t) := by
+  by_cases ht : t ∈ W.support IsZero
+  · rw [π_app ht, ← CochainComplex.mappingCylinder.homotopyEquiv_hom]
+    infer_instance
+  · have := (isZero_cofibrantReplacement_obj (hwf := hwf) ht).isIso
+      (W.empty_obj_of_notMem_support IsZero ht) ((π W hwf).app t)
+    infer_instance
+
+end cofibrantReplacement
+
+/-- The cofibrant replacement has the same support as `W`. Off the support of `W` its objects are
+zero, and at a triple where `W` is not zero it is not zero either, since `π` maps it onto that
+of `W` (`FlowModule.cofibrantReplacement.isSplitEpi_π_app`). -/
+theorem support_cofibrantReplacement :
+    (W.cofibrantReplacement hwf).support IsZero = W.support IsZero := by
+  refine (PartialFlowModule.support_extend_subset _ subset_rfl).antisymm
+    (W.support_subset IsZero (fun t ht ↦ ?_) (prod_mem_support _ IsZero)
+      (face_mem_support _ IsZero))
+  exact subset_support _ IsZero fun h ↦ ht (h.of_epi ((cofibrantReplacement.π W hwf).app t))
 
 /-! ### The boundary inclusion of the cofibrant replacement -/
 

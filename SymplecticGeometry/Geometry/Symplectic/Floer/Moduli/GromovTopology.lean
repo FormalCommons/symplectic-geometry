@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pun
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
 /-!
@@ -74,8 +75,10 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   compact subset of the product of the universal curve with `M × S¹ × Δⁿ`, for compact `M`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso`: the isomorphisms of marked trajectories,
   isomorphisms of trajectories that carry each extra mark to the extra mark of the same label,
-  with the isomorphism of marked domains `Iso.markedDomainIso`. They are the arrows of a
-  groupoid structure on marked trajectories, as for `SymplecticGeometry.Floer.Trajectory`.
+  with the isomorphism of marked domains `Iso.markedDomainIso`, and conversely the isomorphism
+  `Iso.ofMarkedDomainIso` of an isomorphism of marked domains that intertwines the maps `w`.
+  They are the arrows of a groupoid structure on marked trajectories, as for
+  `SymplecticGeometry.Floer.Trajectory`.
 * `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, the
   quotient by `CategoryTheory.isIsomorphicSetoid`, with `markedModuli.mk`, `markedModuli.ind`
   and `markedModuli.lift`.
@@ -108,7 +111,9 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   class exactly when they are isomorphic.
 * `SymplecticGeometry.Floer.markedModuli.graph_injective`: for compact Hausdorff `M`, a class is
   determined by its graph, so that `graph` is an embedding (`markedModuli.isEmbedding_graph`)
-  and the moduli space is Hausdorff.
+  and the moduli space is Hausdorff. For compact `M` it is also second countable
+  (`markedModuli.instSecondCountableTopology`), as a subspace of the nonempty compact subsets of
+  a second countable space.
 * `SymplecticGeometry.Floer.markedModuli.nhds_eq_hausdorff`: the topology does not depend on the
   metrics; for any of them, it is that of the Hausdorff distance of graphs.
 * `SymplecticGeometry.Floer.isOpen_trajectoryModuli_iff`,
@@ -431,6 +436,31 @@ structure Iso (x y : MarkedTrajectory σ p q r) : Type where
   apply_marking_point_inr : ∀ i : Fin r,
     Trajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
 
+/-- **Forgetting the extra marks** of an isomorphism of marked domains: the isomorphism
+`f.reindex .inl` of `StableCurve.TreeCurve.Iso.reindex`, with the same isomorphism of nodal
+curves, as an isomorphism of the domains of the trajectories, which carries `x⁻` and `x⁺` to
+themselves. Its source and target are those of `f.reindex .inl` only up to the equality
+`reindex_inl_markedDomain`, so it is built from the same isomorphism of nodal curves. -/
+def domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
+    (f : x.markedDomain.Iso y.markedDomain) : x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
+  TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
+    have h := (f.reindex .inl).apply_point l
+    rwa [TreeCurve.marking_reindex, TreeCurve.marking_reindex, marking_markedDomain,
+      marking_markedDomain, marking_reindex_inl, marking_reindex_inl, ← AuxiliaryIso.coe_toIso]
+      at h
+
+/-- Forgetting the extra marks keeps the isomorphism of nodal curves. -/
+@[simp]
+theorem toIso_domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
+    (f : x.markedDomain.Iso y.markedDomain) : (x.domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
+  (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)
+
+/-- Forgetting the extra marks, the isomorphism acts on points as before. -/
+@[simp]
+theorem coe_domainIsoOfMarkedDomainIso {y : MarkedTrajectory σ p q r}
+    (f : x.markedDomain.Iso y.markedDomain) : ⇑(x.domainIsoOfMarkedDomainIso f) = ⇑f := by
+  rw [← AuxiliaryIso.coe_toIso, toIso_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
+
 namespace Iso
 
 variable {x} {y z : MarkedTrajectory σ p q r}
@@ -458,6 +488,38 @@ domains. -/
 theorem toIso_markedDomainIso (e : x.Iso y) :
     e.markedDomainIso.toIso = (Trajectory.Iso.domainIso e.toHom).toIso :=
   TreeCurve.Iso.toIso_mk' ..
+
+/-- **An isomorphism of marked trajectories from one of marked domains.** An isomorphism `f` of
+the marked domains such that `w_y ∘ f = w_x` on the punctured domain of `x`, for the maps
+`w = Trajectory.map`, is an isomorphism of marked trajectories. It carries the extra marks of `x`
+to those of `y`, since `f` carries every mark to the mark of the same label. This is the converse
+of `markedDomainIso` (`markedDomainIso_ofMarkedDomainIso`). -/
+def ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
+    (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z) =
+      x.map z) : x.Iso y where
+  toHom := ⟨x.domainIsoOfMarkedDomainIso f, hf⟩
+  apply_marking_point_inr i := by
+    rw [coe_domainIsoOfMarkedDomainIso]
+    exact f.apply_point (.inr i)
+
+/-- The isomorphism of trajectories of `ofMarkedDomainIso f hf` has the isomorphism of domains
+that forgets the extra marks of `f`. -/
+@[simp]
+theorem domainIso_toHom_ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
+    (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z) =
+      x.map z) :
+    Trajectory.Iso.domainIso (ofMarkedDomainIso f hf).toHom = x.domainIsoOfMarkedDomainIso f :=
+  (rfl)
+
+/-- The isomorphism of marked domains of `ofMarkedDomainIso f hf` is `f`. -/
+@[simp]
+theorem markedDomainIso_ofMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
+    (hf : ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z) =
+      x.map z) :
+    (ofMarkedDomainIso f hf).markedDomainIso = f :=
+  AuxiliaryIso.toIso_injective (by
+    rw [toIso_markedDomainIso, domainIso_toHom_ofMarkedDomainIso,
+      toIso_domainIsoOfMarkedDomainIso])
 
 /-- **Isomorphisms of marked trajectories are unique.** There is at most one isomorphism between
 two marked trajectories, since their isomorphisms of marked domains are isomorphisms of stable
@@ -671,29 +733,15 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
   -- which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value `w z` there.
   obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_toModuli_eq x.isStable_markedDomain
     y.isStable_markedDomain).2 (toModuli_markedDomain_eq_of_graph_eq h)
-  -- Forgetting the extra marks, `f` is an isomorphism of the domains of the trajectories, which
-  -- `reindex_inl_markedDomain` gives only up to an equality of trees of spheres: build it from
-  -- the same isomorphism of nodal curves, with the marks condition of `f.reindex .inl`.
-  obtain ⟨ι, hι⟩ : ∃ ι : x.domain.toTreeCurve.Iso y.domain.toTreeCurve, ι.toIso = f.toIso :=
-    ⟨TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
-      have h := (f.reindex .inl).apply_point l
-      simp only [TreeCurve.marking_reindex, marking_reindex_inl, TreeCurve.Iso.toIso_reindex,
-        AuxiliaryIso.coe_toIso, TreeCurve.Iso.coe_reindex] at h ⊢
-      exact h,
-    (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)⟩
-  have hmap (z : x.domain.punctured) :
-      y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
-    have hc := toCurve_gluedCurveHomeomorph_of_iso f z
-    rw [← hι, ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
-    have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
-    rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
-    · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
-    · rw [← hc] at hj
-      exact (y.domain.puncture_notMem_punctured j
-        (y.toCurve_injective hj ▸ (TrajectoryDomain.puncturedHomeomorph ι z).property)).elim
-  refine ⟨⟨⟨ι, hmap⟩, fun i ↦ ?_⟩⟩
-  rw [← AuxiliaryIso.coe_toIso, hι, AuxiliaryIso.coe_toIso]
-  exact TreeCurve.Iso.apply_point f (.inr i)
+  refine ⟨Iso.ofMarkedDomainIso f fun z ↦ ?_⟩
+  have hc := toCurve_gluedCurveHomeomorph_of_iso f z
+  rw [← toIso_domainIsoOfMarkedDomainIso, ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
+  have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
+  rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
+  · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
+  · rw [← hc] at hj
+    exact (y.domain.puncture_notMem_punctured j (y.toCurve_injective hj ▸
+      (TrajectoryDomain.puncturedHomeomorph (x.domainIsoOfMarkedDomainIso f) z).property)).elim
 
 end MarkedTrajectory
 
@@ -749,6 +797,14 @@ theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModu
 /-- For compact Hausdorff `M`, the moduli space of marked trajectories is Hausdorff. -/
 instance [T2Space M] : T2Space (markedModuli σ p q r) :=
   isEmbedding_graph.t2Space
+
+/-- For compact `M`, the moduli space of marked trajectories is second countable. The compact
+manifold `M`, the universal curve, the circle and the simplex are second countable, hence so is
+the space of nonempty compact subsets of their product in the Vietoris topology (Mathlib's
+`TopologicalSpace.NonemptyCompacts` instance), and the topology is induced by `graph`. -/
+instance instSecondCountableTopology : SecondCountableTopology (markedModuli σ p q r) :=
+  haveI := I.secondCountableTopology_of_sigmaCompact M
+  isInducing_graph.secondCountableTopology
 
 /-- **The Gromov topology does not depend on the metrics.** For any pseudo-emetrics on the
 universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` and on `M × S¹ × Δⁿ` that induce
