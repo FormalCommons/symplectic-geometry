@@ -47,7 +47,9 @@ mapping cone of the first map of a short complex split by chain maps is homotopy
 its third object. Two lemmas at the head of the file, in the namespace
 `CochainComplex.mappingCone`, relate Mathlib's `mappingCone.inr` and `mappingCone.desc` with
 zero first component to `homotopyCofiber.inr` and `homotopyCofiber.desc`, through which Tau
-Ceti's result is stated.
+Ceti's result is stated. A third lemma there, `CochainComplex.mappingCone.projective_X`, gives
+the projectivity of `(mappingCone φ).X n` from that of `F.X (n + 1)` and `G.X n`, through
+Mathlib's `homotopyCofiber.XIsoBiprod`; that of `(mappingCylinder f).X n` follows from it.
 
 The degreewise splitting of `ι₀ f` adapts Mathlib's
 `CochainComplex.mappingCone.triangleRotateShortComplexSplitting`, the degreewise splitting of
@@ -88,6 +90,13 @@ lemma desc_zero_eq_homotopyCofiber_desc (β : G ⟶ K) (h : φ ≫ β = 0) :
   simp only [snd, HomComplex.Cochain.ofHoms, HomComplex.Cochain.mk_v, HomComplex.Cochain.zero_v,
     Homotopy.ofEq_hom, Pi.zero_apply, Limits.comp_zero, zero_add, eqToHom_refl]
   exact congrArg (· ≫ _) (Category.comp_id _)
+
+/-- In degree `n`, the mapping cone of `φ : F ⟶ G` is projective when `F.X (n + 1)` and `G.X n`
+are. -/
+lemma projective_X (n : ℤ) [Projective (F.X (n + 1))] [Projective (G.X n)] :
+    Projective ((mappingCone φ).X n) :=
+  have := HasHomotopyCofiber.hasBinaryBiproduct φ n (n + 1) rfl
+  Projective.of_iso (homotopyCofiber.XIsoBiprod φ n (n + 1) rfl).symm inferInstance
 
 end mappingCone
 
@@ -220,17 +229,12 @@ noncomputable def ι₀ShortComplexSplitting (n : ℤ) : (ι₀ShortComplex f n)
     (biprod.fst : K ⊞ L ⟶ K).f n
   s := biprod.desc ((mappingCone.inl (biprod.lift (𝟙 K) (-f))).v (n + 1) n (by lia))
     ((biprod.inr : L ⟶ K ⊞ L).f n ≫ (mappingCone.inr (biprod.lift (𝟙 K) (-f))).f n)
-  f_r := by dsimp; rw [ι₀_f_snd_v_assoc, biprod_inl_fst_f]
+  f_r := by simp
   s_g := by dsimp; apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp
   id := by
     refine mappingCone.ext_from (biprod.lift (𝟙 K) (-f)) (n + 1) n rfl ?_ ?_
     · simp [ι₀_f]
-    · simp only [ι₀ShortComplex_f, ι₀ShortComplex_g, ι₀_f, Category.assoc, biprod.lift_desc,
-        Preadditive.comp_add, mappingCone.inr_f_snd_v_assoc, mappingCone.inr_f_fst_v_assoc,
-        zero_comp, zero_add]
-      rw [← Category.assoc, ← Category.assoc ((biprod.snd : K ⊞ L ⟶ L).f n),
-        ← Preadditive.add_comp, biprod_total_f, Category.id_comp]
-      simp only [ι₀ShortComplex_X₂, Category.comp_id]
+    · simp [ι₀_f, ← comp_f, ← Category.assoc, ← add_f_apply, ← Preadditive.add_comp]
 
 instance (n : ℤ) : IsSplitMono ((ι₀ f).f n) := (ι₀ShortComplexSplitting f n).isSplitMono_f
 
@@ -268,8 +272,8 @@ end HasZeroObject
 are. -/
 lemma projective_X (n : ℤ) [Projective (K.X (n + 1))] [Projective (K.X n)] [Projective (L.X n)] :
     Projective ((mappingCylinder f).X n) :=
-  Projective.of_iso (ι₀ShortComplexSplitting f n).isoBinaryBiproduct.symm
-    (inferInstanceAs (Projective (K.X n ⊞ (K.X (n + 1) ⊞ L.X n))))
+  have : Projective ((K ⊞ L).X n) := Projective.of_iso (biprodXIso K L n).symm inferInstance
+  mappingCone.projective_X _ n
 
 /-! ### The homotopy equivalence with the target -/
 
