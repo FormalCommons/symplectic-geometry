@@ -1056,6 +1056,11 @@ theorem homEquivOfEmpty_apply (h : x.p = y.p) (f : x ⟶ y) :
     homEquivOfEmpty h f = homToElements f :=
   (rfl)
 
+@[simp]
+theorem homEquivOfEmpty_symm_apply (h : x.p = y.p) (f : x.toElements ⟶ y.toElements) :
+    (homEquivOfEmpty h).symm f = homMk f h (Subsingleton.elim _ _) fun α ↦ isEmptyElim α :=
+  (rfl)
+
 /-- Two thickened maps for no data are isomorphic exactly when they have the same parameter and
 isomorphic underlying maps in the map groupoid, as for stable maps
 (`SymplecticGeometry.StableMap.isIsomorphic_iff`). -/
@@ -1130,9 +1135,8 @@ def toThickenedMap (x : StableMap Jfam g n β) :
   b α := isEmptyElim α
   φ α := isEmptyElim α
   delbar_add_sum_eq_zero z := by
-    rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero,
-      (forall_delbar_eq_zero_iff fun i ↦ (x.contMDiff i).mdifferentiable (by simp)).mpr
-        x.isPseudoholomorphic z, ContinuousLinearMap.toLinearMap_zero]
+    rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero, x.isPrestableMap.delbar_eq_zero z,
+      ContinuousLinearMap.toLinearMap_zero]
 
 @[simp]
 theorem toThickenedMap_toSmoothNodalMap (x : StableMap Jfam g n β) :
@@ -1147,6 +1151,24 @@ theorem toThickenedMap_p (x : StableMap Jfam g n β) : x.toThickenedMap.p = x.p 
 group being finite. -/
 theorem finite_aut_toThickenedMap (x : StableMap Jfam g n β) : Finite (Aut x.toThickenedMap) :=
   ThickenedMap.finite_aut_iff_of_empty (x := x.toThickenedMap) |>.mpr x.finite_isotropy
+
+/-- A stable map is the stable map of its thickened map for no data. -/
+@[simp]
+theorem toThickenedMap_toStableMap (x : StableMap Jfam g n β) :
+    x.toThickenedMap.toStableMap x.finite_aut_toThickenedMap = x :=
+  (rfl)
+
+/-- A thickened map for no data is the thickened map of its stable map. -/
+@[simp]
+theorem ThickenedMap.toStableMap_toThickenedMap
+    (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n))) (hx : Finite (Aut x)) :
+    (x.toStableMap hx).toThickenedMap = x := by
+  cases x
+  simp only [toThickenedMap, ThickenedMap.toStableMap]
+  congr
+  all_goals first
+    | funext α; exact isEmptyElim α
+    | exact Function.hfunext rfl fun α ↦ isEmptyElim α
 
 /-- **The thickened space of no data is the moduli set of stable maps**: a thickened map for the
 empty set of data with finite automorphism group and a stable map are the same map with the same
@@ -1163,17 +1185,9 @@ def thickenedEmptyEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n : �
       rw [thickened.mk_eq_mk_iff, ThickenedMap.isIsomorphic_iff_of_empty]
       exact StableMap.isIsomorphic_iff.mp h
   left_inv c := by
-    induction c with | h x hx => ?_
-    rw [thickened.lift_mk, moduli.lift_mk, thickened.mk_eq_mk_iff,
-      ThickenedMap.isIsomorphic_iff_of_empty, toThickenedMap_p, ThickenedMap.toStableMap_p,
-      toThickenedMap_toSmoothNodalMap, ThickenedMap.toStableMap_toSmoothNodalMap]
-    exact ⟨rfl, ⟨Iso.refl _⟩⟩
+    induction c with | h x hx => simp [ThickenedMap.toStableMap_toThickenedMap]
   right_inv c := by
-    induction c with | h x => ?_
-    rw [moduli.lift_mk, thickened.lift_mk, moduli.mk_eq_mk_iff, StableMap.isIsomorphic_iff,
-      ThickenedMap.toStableMap_p, toThickenedMap_p, ThickenedMap.toStableMap_toSmoothNodalMap,
-      toThickenedMap_toSmoothNodalMap]
-    exact ⟨rfl, ⟨Iso.refl _⟩⟩
+    induction c with | h x => simp [toThickenedMap_toStableMap]
 
 @[simp]
 theorem thickenedEmptyEquiv_mk (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n)))
