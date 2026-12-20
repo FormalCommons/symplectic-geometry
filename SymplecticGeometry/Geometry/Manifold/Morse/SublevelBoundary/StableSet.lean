@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableDisc
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalDegree
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Local
 
 /-!
@@ -135,10 +136,7 @@ private theorem flow_neg_mem_source_and_negativeCoord_eq_zero {z : M}
   rw [hflow]
   refine D.chart_symm_mem_source_and_negativeCoord_eq_zero q
     (mem_closedBall_zero_iff.2 (by rwa [norm_smul_of_nonneg (Real.exp_pos _).le])) ?_
-  ext j
-  simp only [EuclideanSpace.take_apply, PiLp.zero_apply, PiLp.smul_apply] at hv ⊢
-  rw [← EuclideanSpace.take_apply (q.property ▸ manifoldMorseIndex_le_finrank), hv,
-    PiLp.zero_apply, smul_zero]
+  rw [EuclideanSpace.take_smul, hv, smul_zero]
 
 /-- **The stable set below `c + ε` lies in the stable disc.** Every point of `M_{c+ε}` whose orbit
 under the flow of `X` converges to `q` lies on the stable disc `S_q`. -/

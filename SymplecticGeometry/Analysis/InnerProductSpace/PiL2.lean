@@ -46,10 +46,10 @@ linear functional
 at the standard basis vectors has the operator norm of the functional, by the Fréchet–Riesz
 theorem. A nonzero vector, divided by a coordinate of largest norm, has all coordinates of norm
 at most one. The first `m` coordinates of a point vanish exactly when its coordinates of index
-below `m` do. Last, a vector is nonzero exactly when one of its coordinates in an orthonormal
-basis is nonzero. A nonzero continuous linear functional on a space of dimension `n + 1` is
-the first coordinate of some continuous linear isomorphism of the space with
-`EuclideanSpace 𝕜 (Fin (n + 1))`.
+below `m` do, and taking them commutes with scalar multiplication. Last, a vector is nonzero
+exactly when one of its coordinates in an orthonormal basis is nonzero. A nonzero continuous
+linear functional on a space of dimension `n + 1` is the first coordinate of some continuous linear
+isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`.
 
 ## Main results
 
@@ -91,9 +91,9 @@ the first coordinate of some continuous linear isomorphism of the space with
   coordinate `k` of largest norm is `v k • u` with `u k = 1` and `‖u j‖ ≤ 1` for every `j`, one
   chart of the nonzero vectors for each `k`; such a `k` exists, and `‖v‖ ≤ √(card ι) * ‖v k‖`, by
   the library's `PiLp.norm_le_sqrt_card_mul_of_norm_apply_le`.
-* `EuclideanSpace.take_eq_zero_iff`, `EuclideanSpace.take_zero`: Tau Ceti's
-  `EuclideanSpace.take hm x` vanishes exactly when `x j = 0` for every `j < m`, and
-  `take hm 0 = 0`.
+* `EuclideanSpace.take_eq_zero_iff`, `EuclideanSpace.take_zero`, `EuclideanSpace.take_smul`:
+  Tau Ceti's `EuclideanSpace.take hm x` vanishes exactly when `x j = 0` for every `j < m`,
+  `take hm 0 = 0`, and `take hm (c • x) = c • take hm x`.
 * `OrthonormalBasis.toFinset_setOfPred_repr_ne_zero_nonempty_iff`: some coordinate of `x` in an
   orthonormal basis is nonzero iff `x ≠ 0`.
 * `ContinuousLinearMap.opNorm_le_sum_norm_apply_single`: a semilinear map on `EuclideanSpace 𝕜 ι`,
@@ -395,6 +395,14 @@ theorem take_eq_zero_iff (hm : m ≤ n) {x : EuclideanSpace 𝕜 (Fin n)} :
 @[simp]
 theorem take_zero (hm : m ≤ n) : take hm (0 : EuclideanSpace 𝕜 (Fin n)) = 0 :=
   (take_eq_zero_iff hm).2 fun _ _ ↦ PiLp.zero_apply _ _
+
+/-- Taking the first `m` coordinates commutes with scalar multiplication. -/
+@[simp]
+theorem take_smul {R : Type*} [Semiring R] [Module R 𝕜] (hm : m ≤ n) (c : R)
+    (x : EuclideanSpace 𝕜 (Fin n)) :
+    take hm (c • x) = c • take hm x := by
+  ext j
+  simp only [take_apply, PiLp.smul_apply]
 
 end take
 
