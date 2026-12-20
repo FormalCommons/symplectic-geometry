@@ -64,7 +64,10 @@ continuous linear map `L : ℝⁿ⁺² → ℝⁿ⁺¹`, the determinant of `L �
 of `u ↦ (⟪w, u⟫, L u)`
 (`sign_det_comp_fderiv_coe_comp_orientedStereographic_symm`), by a bordered determinant identity
 (`det_finCases_inner_mul_det_finCons`) derived from Tau Ceti's
-`TauCeti.det_cons_of_apply_eq_zero`.
+`TauCeti.det_cons_of_apply_eq_zero`. That matrix sends `u` to `(⟪w, u⟫, L u)`
+(`mulVec_finCases_inner`), so its determinant is nonzero exactly when no nonzero `u` orthogonal
+to `w` has `L u = 0` (`det_finCases_inner_ne_zero_iff`, by Mathlib's
+`Matrix.exists_mulVec_eq_zero_iff`).
 
 In these coordinates, the radial map `(u, s) ↦ (1 - s) • ψ u` of the sphere times a depth `s`,
 with `ψ` the inverse of the chart read in `E`, has at `(0, t)` the derivative
@@ -439,6 +442,42 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
   rw [← Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl]
   exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w
 
+/-- Let `w ∈ ℝⁿ⁺¹`, `L : ℝⁿ⁺¹ → ℝⁿ` be continuous linear, and `M` the matrix with first row `w`
+and further rows those of `L` in the standard bases. Then `M` sends `u` to `(⟪w, u⟫, L u)`,
+read in `ℝⁿ⁺¹` by `Fin.cons`: `M` is the matrix of `u ↦ (⟪w, u⟫, L u)`. -/
+theorem mulVec_finCases_inner {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
+    (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n))
+    (u : EuclideanSpace ℝ (Fin (n + 1))) :
+    (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
+        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).mulVec u.ofLp = Fin.cons ⟪w, u⟫ (L u).ofLp := by
+  ext i
+  refine Fin.cases ?_ (fun k ↦ ?_) i
+  · simp [Matrix.mulVec, dotProduct, PiLp.inner_apply, mul_comm]
+  · conv_rhs => rw [← (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.sum_repr u]
+    simp [Matrix.mulVec, dotProduct, map_sum, map_smul, mul_comm]
+
+/-- Let `w ∈ ℝⁿ⁺¹` and `L : ℝⁿ⁺¹ → ℝⁿ` be continuous linear, and let `M` be the matrix of
+`v ↦ (⟪w, v⟫, L v)` in the standard bases, `ℝ × ℝⁿ` being read as `ℝⁿ⁺¹` by `Fin.cons`. Then
+`det M ≠ 0` exactly when that map is injective: every `v` orthogonal to `w` with `L v = 0`
+vanishes. -/
+theorem det_finCases_inner_ne_zero_iff {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
+    (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
+    (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
+        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).det ≠ 0 ↔
+      ∀ v : EuclideanSpace ℝ (Fin (n + 1)), ⟪w, v⟫ = 0 → L v = 0 → v = 0 := by
+  have hM : ∀ u : EuclideanSpace ℝ (Fin (n + 1)),
+      (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
+        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).mulVec u.ofLp = 0 ↔ ⟪w, u⟫ = 0 ∧ L u = 0 := by
+    intro u
+    rw [mulVec_finCases_inner, funext_iff, Fin.forall_fin_succ, WithLp.ext_iff, funext_iff]
+    simp
+  rw [Ne, ← Matrix.exists_mulVec_eq_zero_iff, not_exists]
+  refine ⟨fun h v hw hv ↦ ?_, fun h v ⟨hv, hMv⟩ ↦ ?_⟩
+  · by_contra hv0
+    exact h v.ofLp ⟨by simpa using hv0, (hM v).2 ⟨hw, hv⟩⟩
+  · obtain ⟨hw, hLv⟩ := (hM (WithLp.toLp 2 v)).1 hMv
+    exact hv (by simpa using congrArg WithLp.ofLp (h _ hw hLv))
+
 /-- Let `w` be a unit vector of `ℝⁿ⁺²`, `v₀, …, vₙ` vectors orthogonal to `w`, and
 `L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Let `M` be the matrix of `u ↦ (⟪w, u⟫, L u)` in the
 standard bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. Then `det M` times the determinant
@@ -457,18 +496,19 @@ theorem det_finCases_inner_mul_det_finCons {n : ℕ}
       L.toLinearMap) (by simpa using hv)
   rw [Dual.eval_apply, innerₛₗ_apply_apply, real_inner_self_eq_norm_sq, hw, one_pow,
     one_mul] at h
-  have hL : ∀ (k : Fin (n + 1)) (u : EuclideanSpace ℝ (Fin (n + 1 + 1))),
-      ∑ l, u l * L (EuclideanSpace.single l 1) k = L u k := by
-    intro k u
-    conv_rhs => rw [← (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.sum_repr u]
-    simp [map_sum, map_smul]
-  have hin : ∀ u : EuclideanSpace ℝ (Fin (n + 1 + 1)), ∑ l, w l * u l = ⟪w, u⟫ := by
-    simp [PiLp.inner_apply, mul_comm]
+  set M : Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ :=
+    Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i
+  -- The entries of the product below are those of `M *ᵥ u` for the columns `u` of the basis.
+  have hMu : ∀ (i : Fin (n + 1 + 1)) (u : EuclideanSpace ℝ (Fin (n + 1 + 1))),
+      ∑ l, M i l * u l = (Fin.cons ⟪w, u⟫ (L u).ofLp : Fin (n + 1 + 1) → ℝ) i := fun i u ↦ by
+    simpa [M, Matrix.mulVec, dotProduct] using congrFun (mulVec_finCases_inner w L u) i
   rw [Basis.det_apply, ← Matrix.det_mul]
   convert h using 2
   · ext i j
-    refine Fin.cases ?_ (fun k ↦ ?_) i <;> refine Fin.cases ?_ (fun l ↦ ?_) j <;>
-      simp [Matrix.mul_apply, Basis.toMatrix_apply, mul_comm, hin, hL]
+    rw [Matrix.mul_apply]
+    simp only [Basis.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
+      EuclideanSpace.basisFun_repr, hMu]
+    refine Fin.cases ?_ (fun k ↦ ?_) i <;> refine Fin.cases ?_ (fun l ↦ ?_) j <;> simp
   · ext k l
     simp
 
