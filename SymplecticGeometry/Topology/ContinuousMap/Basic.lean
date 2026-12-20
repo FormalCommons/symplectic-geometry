@@ -36,7 +36,9 @@ open sets `V U : Opens X`. It first rewrites the types `↥(↑V : Set X)` in th
 function into `↥V`, by `SetLike.coe_sort_coe`, and leaves the `FunLike` instance as it was; and an
 inclusion given by `V ≤ U` does not match the hypothesis `↑V ⊆ ↑U` up to reducible unfolding.
 `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le` therefore leave
-the types of the coercion out of the simp index, and the latter takes `V ≤ U`.
+the types of the coercion out of the simp index, and the latter takes `V ≤ U`. For the same
+reason, `ContinuousMap.mk_val_eq_subtypeVal` leaves its source type `↥s` out of the simp index:
+when `s` is the coercion of an open set `U`, `simp` rewrites that type to `↥U` first.
 -/
 
 public section
@@ -77,7 +79,7 @@ theorem inclusion_apply {s t : Set α} (h : s ⊆ t) (x : s) :
 `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom` produce the former, from an open embedding. -/
 @[simp]
 theorem mk_val_eq_subtypeVal {s : Set α} (h : Continuous (Subtype.val : s → α)) :
-    (⟨Subtype.val, h⟩ : C(s, α)) = subtypeVal s :=
+    @ContinuousMap.mk (no_index _) α _ _ Subtype.val h = subtypeVal s :=
   (rfl)
 
 section Opens
