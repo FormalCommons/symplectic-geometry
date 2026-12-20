@@ -105,6 +105,13 @@ theorem orbitPow_toOrbit (p : X) (z : Circle) :
   rw [← ContinuousMap.coe_mk (toOrbit Circle p) (continuous_toOrbit p), ← ContinuousMap.comp_apply,
     orbitPow, IsQuotientMap.lift_comp, ContinuousMap.coe_mk]
 
+/-- `orbitPow` is equivariant of weight `n = Nat.card (stabilizer Circle p)`:
+`orbitPow p (g • x) = g ^ n * orbitPow p x`. -/
+theorem orbitPow_smul (p : X) (g : Circle) (x : orbit Circle p) :
+    orbitPow p (g • x) = g ^ Nat.card (stabilizer Circle p) * orbitPow p x := by
+  obtain ⟨a, rfl⟩ := toOrbit_surjective p x
+  rw [← toOrbit_mul, orbitPow_toOrbit, orbitPow_toOrbit, mul_pow]
+
 /-- If the stabilizer of `p` is finite, then `z • p ↦ z ^ n` is a bijection from the orbit of `p`
 onto `Circle`. -/
 theorem orbitPow_bijective (p : X) [Finite (stabilizer Circle p)] :
@@ -132,9 +139,26 @@ theorem orbitHomeomorph_symm_apply (p : X) [Finite (stabilizer Circle p)] (x : o
     (orbitHomeomorph p).symm x = orbitPow p x :=
   (rfl)
 
+@[simp]
+theorem orbitPow_orbitHomeomorph (p : X) [Finite (stabilizer Circle p)] (w : Circle) :
+    orbitPow p (orbitHomeomorph p w) = w := by
+  rw [← orbitHomeomorph_symm_apply, Homeomorph.symm_apply_apply]
+
+@[simp]
+theorem orbitHomeomorph_orbitPow (p : X) [Finite (stabilizer Circle p)] (x : orbit Circle p) :
+    orbitHomeomorph p (orbitPow p x) = x := by
+  rw [← orbitHomeomorph_symm_apply, Homeomorph.apply_symm_apply]
+
 theorem orbitHomeomorph_pow (p : X) [Finite (stabilizer Circle p)] (z : Circle) :
     orbitHomeomorph p (z ^ Nat.card (stabilizer Circle p)) = toOrbit Circle p z := by
   rw [← Homeomorph.eq_symm_apply, orbitHomeomorph_symm_apply, orbitPow_toOrbit]
+
+/-- `orbitHomeomorph` is equivariant of weight `n = Nat.card (stabilizer Circle p)`: it sends
+`g ^ n * w` to `g • orbitHomeomorph p w`. -/
+theorem orbitHomeomorph_pow_mul (p : X) [Finite (stabilizer Circle p)] (g w : Circle) :
+    orbitHomeomorph p (g ^ Nat.card (stabilizer Circle p) * w) = g • orbitHomeomorph p w := by
+  rw [← Homeomorph.eq_symm_apply, orbitHomeomorph_symm_apply, orbitPow_smul,
+    orbitPow_orbitHomeomorph]
 
 end Circle
 
@@ -243,13 +267,10 @@ theorem exists_equivariant_retraction_orbit [LocallyCompactSpace X] [T2Space X] 
         ∀ x : K, (x : X) ∈ orbit Circle p → (r x : X) = x := by
   have : NeZero (Nat.card (stabilizer Circle p)) := ⟨Nat.card_pos.ne'⟩
   obtain ⟨K, hK, hOK, f, hf, hfp⟩ := exists_continuousMap_circle_pow_equivariant_orbit p
-  have hsurj := (Circle.isQuotientCoveringMap_npow (Nat.card (stabilizer Circle p)))
-    |>.toIsQuotientMap.surjective
   refine ⟨K, hK, hOK, (Circle.orbitHomeomorph p).toContinuousMap.comp f, fun g x ↦ ?_,
     fun x hx ↦ ?_⟩
-  · obtain ⟨w, hw⟩ := hsurj (f x)
-    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hf,
-      ← hw, ← mul_pow, Circle.orbitHomeomorph_pow, Circle.orbitHomeomorph_pow, toOrbit_mul]
+  · rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hf,
+      Circle.orbitHomeomorph_pow_mul]
   · obtain ⟨z, hz⟩ := hx
     have hpK : p ∈ K := subset_of_mem_nhdsSet hOK (mem_orbit_self p)
     have hzp : z • p = ((z • (⟨p, hpK⟩ : K) : K) : X) :=
