@@ -37,15 +37,16 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
 * `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
   `r` extra marks.
 * `SymplecticGeometry.Floer.MarkedTrajectory.markedDomain`: the domain with all its marks, a
-  stable tree of spheres (`MarkedTrajectory.isStable_markedDomain`).
+  stable tree of spheres (the field `MarkedTrajectory.isStable_markedDomain`).
 * `SymplecticGeometry.Floer.MarkedTrajectory.toCurve`: the glued curve of the domain, sent onto
   the fibre of the universal curve over the point of the marked domain.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso`: the isomorphisms of marked trajectories,
   isomorphisms of trajectories that carry each extra mark to the extra mark of the same label,
-  with `Iso.refl`, `Iso.symm`, `Iso.trans` and the isomorphism of marked domains
-  `Iso.markedDomainIso`.
-* `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, with
-  `markedModuli.mk`, `markedModuli.ind` and `markedModuli.lift`.
+  with the isomorphism of marked domains `Iso.markedDomainIso`. They are the arrows of a
+  groupoid structure on marked trajectories, as for `SymplecticGeometry.Floer.Trajectory`.
+* `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, the
+  quotient by `CategoryTheory.isIsomorphicSetoid`, with `markedModuli.mk`, `markedModuli.ind`
+  and `markedModuli.lift`.
 
 ## Main results
 
@@ -60,7 +61,8 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
   `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso.instSubsingleton`: there is at most one
   isomorphism between two marked trajectories, since a stable tree of spheres has no
-  automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`).
+  automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`); hence
+  also `MarkedTrajectory.instSubsingletonHom` for the arrows of the groupoid.
 * `SymplecticGeometry.Floer.markedModuli.mk_eq_mk_iff`: two marked trajectories have the same
   class exactly when they are isomorphic.
 
@@ -102,7 +104,7 @@ structure MarkedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.ver
   /-- The marks of the labels `inl l` are those of the trajectory. -/
   marking_point_inl : ∀ l, marking.point (.inl l) = domain.marking.point l
   /-- The domain with all the marks is stable. -/
-  isStable_withMarking : (domain.toTreeCurve.withMarking marking).IsStable
+  isStable_markedDomain : (domain.toTreeCurve.withMarking marking).IsStable
 
 namespace MarkedTrajectory
 
@@ -116,10 +118,6 @@ and gluing data, and with all `2 + r` marks. It is reducible so that its compone
 curve are seen to be those of the domain. -/
 abbrev markedDomain : TreeCurve (Fin 2 ⊕ Fin r) :=
   x.domain.toTreeCurve.withMarking x.marking
-
-/-- The marked domain is a stable tree of spheres. -/
-theorem isStable_markedDomain : x.markedDomain.IsStable :=
-  x.isStable_withMarking
 
 /-- The marks of the marked domain are the marks of the marked trajectory. -/
 theorem marking_markedDomain : x.markedDomain.marking = x.marking :=
@@ -244,7 +242,7 @@ theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
 
 /-! ### Isomorphisms of marked trajectories -/
 
-/-- **An isomorphism of marked trajectories** `x ≅ y`: an isomorphism of the underlying
+/-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism of the underlying
 trajectories whose isomorphism of domains carries the `i`-th extra mark of `x` to the `i`-th
 extra mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves already, as
 an isomorphism of trajectories. -/
@@ -262,6 +260,7 @@ variable {x} {y z : MarkedTrajectory σ p q r}
 
 /-- An isomorphism of marked trajectories carries the mark of each label to the mark of the same
 label. -/
+@[simp]
 theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
     Trajectory.Iso.domainIso e.toHom (x.marking.point l) = y.marking.point l := by
   rcases l with l | i
@@ -283,38 +282,6 @@ theorem toIso_markedDomainIso (e : x.Iso y) :
     e.markedDomainIso.toIso = (Trajectory.Iso.domainIso e.toHom).toIso :=
   TreeCurve.Iso.toIso_mk' ..
 
-variable (x) in
-/-- The identity isomorphism of a marked trajectory. -/
-def refl : x.Iso x where
-  toHom := 𝟙 x.toTrajectory
-  apply_marking_point_inr i := by simp
-
-variable (x) in
-@[simp]
-theorem refl_toHom : (refl x).toHom = 𝟙 x.toTrajectory :=
-  (rfl)
-
-/-- The inverse of an isomorphism of marked trajectories. -/
-def symm (e : x.Iso y) : y.Iso x where
-  toHom := inv e.toHom
-  apply_marking_point_inr i := by
-    rw [Trajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]
-
-@[simp]
-theorem symm_toHom (e : x.Iso y) : e.symm.toHom = inv e.toHom :=
-  (rfl)
-
-/-- The composite of two isomorphisms of marked trajectories. -/
-def trans (e : x.Iso y) (e' : y.Iso z) : x.Iso z where
-  toHom := e.toHom ≫ e'.toHom
-  apply_marking_point_inr i := by
-    rw [Trajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
-      e'.apply_marking_point_inr]
-
-@[simp]
-theorem trans_toHom (e : x.Iso y) (e' : y.Iso z) : (e.trans e').toHom = e.toHom ≫ e'.toHom :=
-  (rfl)
-
 /-- **Isomorphisms of marked trajectories are unique.** There is at most one isomorphism between
 two marked trajectories, since their isomorphisms of marked domains are isomorphisms of stable
 trees of spheres (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`). -/
@@ -325,50 +292,96 @@ instance instSubsingleton : Subsingleton (x.Iso y) where
     rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
     exact Iso.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
 
-/-- **`toCurve` is compatible with isomorphisms.** For an isomorphism `e : x ≅ y` of marked
+end Iso
+
+section Groupoid
+
+variable {x} {y z : MarkedTrajectory σ p q r}
+
+/-- **The groupoid of marked trajectories** of type `(σ, p, q)` with `r` extra marks: its arrows
+`x ⟶ y` are the isomorphisms of marked trajectories `MarkedTrajectory.Iso x y`, with the
+identities, composites and inverses of the groupoid of trajectories (`toHom_id`, `toHom_comp`,
+`toHom_inv`). There is at most one arrow between two marked trajectories
+(`instSubsingletonHom`). -/
+instance : Groupoid.{0} (MarkedTrajectory σ p q r) where
+  Hom := Iso
+  id x := ⟨𝟙 x.toTrajectory, fun i ↦ by simp⟩
+  comp e e' := ⟨e.toHom ≫ e'.toHom, fun i ↦ by
+    rw [Trajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
+      e'.apply_marking_point_inr]⟩
+  inv e := ⟨inv e.toHom, fun i ↦ by
+    rw [Trajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+  id_comp _ := Subsingleton.elim _ _
+  comp_id _ := Subsingleton.elim _ _
+  assoc _ _ _ := Subsingleton.elim _ _
+  inv_comp _ := Subsingleton.elim _ _
+  comp_inv _ := Subsingleton.elim _ _
+
+/-- There is at most one arrow between two marked trajectories. -/
+instance instSubsingletonHom : Subsingleton (x ⟶ y) :=
+  inferInstanceAs (Subsingleton (x.Iso y))
+
+variable (x) in
+/-- The identity of a marked trajectory is the identity of its trajectory. -/
+@[simp]
+theorem toHom_id : Iso.toHom (𝟙 x) = 𝟙 x.toTrajectory :=
+  (rfl)
+
+/-- A composite of arrows of marked trajectories is the composite of the arrows of
+trajectories. -/
+@[simp]
+theorem toHom_comp (e : x ⟶ y) (e' : y ⟶ z) :
+    Iso.toHom (e ≫ e') = Iso.toHom e ≫ Iso.toHom e' :=
+  (rfl)
+
+/-- The inverse of an arrow of marked trajectories is the inverse of the arrow of
+trajectories. -/
+@[simp]
+theorem toHom_inv (e : x ⟶ y) : Iso.toHom (inv e) = inv (Iso.toHom e) := by
+  rw [← Groupoid.inv_eq_inv]
+  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `toHom` is the inverse.
+  rfl
+
+end Groupoid
+
+namespace Iso
+
+variable {x} {y z : MarkedTrajectory σ p q r}
+
+/-- **`toCurve` is compatible with isomorphisms.** For an isomorphism `e : x ⟶ y` of marked
 trajectories, `toCurve` of `y` at the image of a point `z` of the glued curve of `x` under the
 isomorphism of domains is `toCurve` of `x` at `z`. -/
 @[simp]
-theorem toCurve_gluedCurveHomeomorph (e : x.Iso y) (w : GluedCurve x.domain.data) :
+theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
     y.toCurve ((Trajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
   rw [toCurve_def, toCurve_def, ← toIso_markedDomainIso]
   exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph e.markedDomainIso _ _ w
 
 /-- Isomorphic marked trajectories have marked domains with the same point in the space of
 stable curves. -/
-theorem toModuli_markedDomain_eq (e : x.Iso y) :
+theorem toModuli_markedDomain_eq (e : x ⟶ y) :
     x.markedDomain.toModuli x.isStable_markedDomain =
       y.markedDomain.toModuli y.isStable_markedDomain :=
   TreeCurve.toModuli_eq_of_iso _ e.markedDomainIso _ _
 
 /-- Isomorphic marked trajectories have the same range of `toCurve`, the fibre of the universal
 curve over the common point of their marked domains. -/
-theorem range_toCurve_eq (e : x.Iso y) : range x.toCurve = range y.toCurve := by
+theorem range_toCurve_eq (e : x ⟶ y) : range x.toCurve = range y.toCurve := by
   rw [range_toCurve, range_toCurve, e.toModuli_markedDomain_eq]
 
 end Iso
-
-variable (σ p q r) in
-/-- **Isomorphism of marked trajectories**, as a setoid: two marked trajectories are related when
-there is an isomorphism between them. -/
-def isoSetoid : Setoid (MarkedTrajectory σ p q r) where
-  r x y := Nonempty (x.Iso y)
-  iseqv := ⟨fun x ↦ ⟨Iso.refl x⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ ↦ ⟨e.trans e'⟩⟩
-
-theorem isoSetoid_apply {x y : MarkedTrajectory σ p q r} :
-    isoSetoid σ p q r x y ↔ Nonempty (x.Iso y) :=
-  Iff.rfl
 
 end MarkedTrajectory
 
 /-! ### The moduli set of marked trajectories -/
 
 /-- **The moduli set of marked Floer trajectories** of type `(σ, p, q)` with `r` extra marks: the
-isomorphism classes of marked trajectories, whose underlying trajectories are stable. It lives in
-`Type 1`, as `trajectoryModuli` does. -/
+isomorphism classes of marked trajectories, whose underlying trajectories are stable: the quotient
+by isomorphism in their groupoid (`CategoryTheory.isIsomorphicSetoid`). It lives in `Type 1`, as
+`trajectoryModuli` does. -/
 def markedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1 :=
-  Quotient (MarkedTrajectory.isoSetoid σ p q r)
+  Quotient (isIsomorphicSetoid (MarkedTrajectory σ p q r))
 
 namespace markedModuli
 
@@ -381,11 +394,11 @@ def mk (x : MarkedTrajectory σ p q r) : markedModuli σ p q r :=
 
 /-- **Equality of classes.** Two marked trajectories have the same class exactly when they are
 isomorphic. -/
-theorem mk_eq_mk_iff {x y : MarkedTrajectory σ p q r} : mk x = mk y ↔ Nonempty (x.Iso y) :=
-  Quotient.eq
+theorem mk_eq_mk_iff {x y : MarkedTrajectory σ p q r} : mk x = mk y ↔ Nonempty (x ⟶ y) :=
+  Quotient.eq.trans Groupoid.isIsomorphic_iff_nonempty_hom
 
 /-- Isomorphic marked trajectories have the same class. -/
-theorem mk_eq_mk_of_iso {x y : MarkedTrajectory σ p q r} (e : x.Iso y) : mk x = mk y :=
+theorem mk_eq_mk_of_iso {x y : MarkedTrajectory σ p q r} (e : x ⟶ y) : mk x = mk y :=
   mk_eq_mk_iff.2 ⟨e⟩
 
 /-- **Induction on classes**: a property of all classes holds once it holds for the class of each
@@ -402,13 +415,13 @@ theorem exists_mk_eq (c : markedModuli σ p q r) : ∃ x, mk x = c :=
 /-- **Functions on the moduli set**, from functions on marked trajectories that take the same
 value at isomorphic ones. -/
 def lift {β : Sort*} (f : MarkedTrajectory σ p q r → β)
-    (hf : ∀ x y, x.Iso y → f x = f y) : markedModuli σ p q r → β :=
-  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e
+    (hf : ∀ x y, (x ⟶ y) → f x = f y) : markedModuli σ p q r → β :=
+  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e.hom
 
 /-- The function `lift f hf` takes the value `f x` at the class of `x`. -/
 @[simp]
 theorem lift_mk {β : Sort*} (f : MarkedTrajectory σ p q r → β)
-    (hf : ∀ x y, x.Iso y → f x = f y) (x : MarkedTrajectory σ p q r) :
+    (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : MarkedTrajectory σ p q r) :
     lift f hf (mk x) = f x :=
   (rfl)
 
