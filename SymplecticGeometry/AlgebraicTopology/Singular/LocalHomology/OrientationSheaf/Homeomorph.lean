@@ -50,6 +50,12 @@ transport there. Its germ lemma `germ_orientationSheafStalkIsoOfIsHomeomorph_hom
 `TopCat.Presheaf.stalkIsoOfPushforwardIso` and from the identity and composition laws of the
 transport.
 
+For a homeomorphism `f : M → M` fixing `x`, the stalk isomorphism followed by the identification
+of the stalks at `f x = x` is an endomorphism of the stalk at `x`,
+`SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph`. It is the identity for the identity
+of `M` (`orientationSheafStalkEndOfIsHomeomorph_id`), and for `f` and `g` fixing `x`, that of
+`g ∘ f` is that of `f` followed by that of `g` (`orientationSheafStalkEndOfIsHomeomorph_comp`).
+
 At a point `x` of the interior `M°`,
 `orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom` reads the
 stalk isomorphism through `orientationSheafInteriorStalkIso` at `x` and at the image of `x` in
@@ -303,6 +309,46 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
   -- `exact`: the presheaf of the sheaf pushforward of a morphism is the presheaf pushforward of
   -- its presheaf only by unfolding
   exact (TopCat.Sheaf.forget _ _).map_comp _ _
+
+/-- For a homeomorphism `f : M → M` fixing a point `x`, the endomorphism of the stalk at `x` of
+the orientation sheaf of `M`: the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of
+`f` at `x`, followed by the identification of the stalks at `f x = x`. -/
+def orientationSheafStalkEndOfIsHomeomorph (f : C(M, M)) (hf : IsHomeomorph f) (x : M)
+    (hfx : f x = x) :
+    (orientationSheaf k M I).presheaf.stalk x ⟶ (orientationSheaf k M I).presheaf.stalk x :=
+  (orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫
+    eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hfx)
+
+theorem orientationSheafStalkEndOfIsHomeomorph_def (f : C(M, M)) (hf : IsHomeomorph f) (x : M)
+    (hfx : f x = x) :
+    orientationSheafStalkEndOfIsHomeomorph k I f hf x hfx =
+      (orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫
+        eqToHom (congrArg (orientationSheaf k M I).presheaf.stalk hfx) :=
+  (rfl)
+
+/-- The stalk endomorphism of the identity of `M` is the identity. -/
+@[simp]
+theorem orientationSheafStalkEndOfIsHomeomorph_id (hid : IsHomeomorph (ContinuousMap.id M))
+    (x : M) (hx : ContinuousMap.id M x = x) :
+    orientationSheafStalkEndOfIsHomeomorph k I (ContinuousMap.id M) hid x hx = 𝟙 _ := by
+  simp [orientationSheafStalkEndOfIsHomeomorph_def]
+
+/-- For homeomorphisms `f, g : M → M` fixing `x`, the stalk endomorphism of `g ∘ f` at `x` is
+that of `f` followed by that of `g`. -/
+@[reassoc]
+theorem orientationSheafStalkEndOfIsHomeomorph_comp (f : C(M, M)) (hf : IsHomeomorph f)
+    (g : C(M, M)) (hg : IsHomeomorph g) (x : M) (hfx : f x = x) (hgx : g x = x)
+    (hgfx : g.comp f x = x) :
+    orientationSheafStalkEndOfIsHomeomorph k I (g.comp f) (hg.comp hf) x hgfx =
+      orientationSheafStalkEndOfIsHomeomorph k I f hf x hfx ≫
+        orientationSheafStalkEndOfIsHomeomorph k I g hg x hgx := by
+  rw [orientationSheafStalkEndOfIsHomeomorph_def, orientationSheafStalkEndOfIsHomeomorph_def,
+    orientationSheafStalkEndOfIsHomeomorph_def,
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp k I I I f hf g hg x, Category.assoc,
+    Category.assoc]
+  -- move the base point of the stalk isomorphism of `g` from `f x` to `x`
+  rw [← eqToHom_naturality_assoc
+    (fun y ↦ (orientationSheafStalkIsoOfIsHomeomorph k I I g hg y).hom) hfx, eqToHom_trans]
 
 /-- At a point `x` of the interior `M°`, the stalk isomorphism
 `orientationSheafStalkIsoOfIsHomeomorph` of a homeomorphism `f : M → N`, read through
