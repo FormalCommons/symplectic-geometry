@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 
 /-!
@@ -62,6 +63,11 @@ of `C.addMark x` to the class of `C`.
   node, at a mark, and at a point that is not special.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.addMark`: the tree with the new mark is
   stable when the tree is.
+* `SymplecticGeometry.StableCurve.TreeCurve.not_isContractibleTail_reindex_bubbleNode`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eq_none_of_isUnmarkedBridge_reindex_bubbleNode`,
+  `SymplecticGeometry.StableCurve.TreeCurve.stabilizeAux_succ_reindex_bubbleNode`: once the new
+  mark of a sphere inserted at a node of a stable tree is forgotten, the new sphere is the only
+  component to contract, and the stabilization contracts it and stops.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_addMark`: the projections of the
   marks of the tree with the new mark onto the components of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
@@ -238,6 +244,67 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
 
 end AddMark
+
+/-! ### Forgetting the new mark of a sphere inserted at a node -/
+
+section ForgetBubbleNode
+
+variable [Fintype L] {C} (f : C.Flag)
+
+/-- **Forgetting the new mark of a sphere inserted at a node of a stable tree leaves no tail to
+contract.** Each component `some v` has the special points of the component `v` of the stable
+tree `C`, at least three of them, and the component `none` carries two flag points. -/
+theorem not_isContractibleTail_reindex_bubbleNode (hC : C.IsStable) (v : Option C.V) :
+    ¬ ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsContractibleTail v := by
+  intro h
+  -- The marks of `(C.bubbleNode f).reindex some` are those of `C.bubbleNode f` relabelled, by
+  -- definition; in this form the components are seen to be `Option C.V`.
+  replace h : ((C.bubbleNodeMarking f).reindex Function.Embedding.some).IsContractibleTail v := h
+  cases v with
+  | none =>
+    have h0 := (h.flagPoint_fst_eq_iff (some f, true)).1 (by
+      rw [flagPoint_true, sndPoint_bubbleNodeData_some_self])
+    have h1 := (h.flagPoint_fst_eq_iff (none, false)).1 (by
+      rw [flagPoint_false, fstPoint_bubbleNodeData_none])
+    exact absurd (congrArg Prod.fst (h0.trans h1.symm)) (Option.some_ne_none f)
+  | some w =>
+    have h2 := h.encard_specialPoints_le_two
+    rw [specialPoints_reindex_bubbleNodeMarking_some] at h2
+    exact ((isStable_iff_forall_two_lt_encard C).1 hC w).not_ge h2
+
+/-- **Forgetting the new mark of a sphere inserted at a node of a stable tree leaves the new
+sphere as the only possible unmarked bridge.** Each component `some v` has the special points of
+the component `v` of the stable tree `C`, at least three of them. -/
+theorem eq_none_of_isUnmarkedBridge_reindex_bubbleNode (hC : C.IsStable) {v : Option C.V}
+    (hv : ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsUnmarkedBridge v) :
+    v = none := by
+  -- As in `not_isContractibleTail_reindex_bubbleNode`, the components are seen to be
+  -- `Option C.V` in this form.
+  replace hv : ((C.bubbleNodeMarking f).reindex Function.Embedding.some).IsUnmarkedBridge v := hv
+  cases v with
+  | none => rfl
+  | some w =>
+    have h2 := hv.encard_specialPoints_le_two
+    rw [specialPoints_reindex_bubbleNodeMarking_some] at h2
+    exact absurd h2 ((isStable_iff_forall_two_lt_encard C).1 hC w).not_ge
+
+/-- **The stabilization contracts exactly the new bridge.** For a stable tree `C`, once the mark
+`none` of `C.bubbleNode f` is forgotten, the only component to contract is the unmarked bridge
+`none`. If the tree with that bridge contracted is stable, the stabilization stops there: any
+number `n + 1` of its steps give that tree, with the map of glued curves of the contraction. -/
+theorem stabilizeAux_succ_reindex_bubbleNode (hC : C.IsStable)
+    (hb : ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsUnmarkedBridge none)
+    (hs : (((C.bubbleNode f).reindex Function.Embedding.some).contractBridgeOf hb).IsStable)
+    (n : ℕ) :
+    stabilizeAux (n + 1) ((C.bubbleNode f).reindex Function.Embedding.some) =
+      ⟨((C.bubbleNode f).reindex Function.Embedding.some).contractBridgeOf hb,
+        contractBridgeMap ((C.bubbleNode f).reindex Function.Embedding.some).data
+          hb.flagPoint_fst_eq_iff hb.fst_flags_zero_ne_fst_flags_one⟩ :=
+  stabilizeAux_succ_of_forall_isUnmarkedBridge_eq
+    (not_isContractibleTail_reindex_bubbleNode f hC)
+    (fun _ hv ↦ eq_none_of_isUnmarkedBridge_reindex_bubbleNode f hC hv) hb hs n
+
+end ForgetBubbleNode
 
 end TreeCurve
 
