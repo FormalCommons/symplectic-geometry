@@ -27,11 +27,12 @@ The isomorphism is assembled from three pieces. The stalk of the sheaf
 `𝒢_X = relativeConeOnePointHomologyZeroSheaf` at the point at infinity vanishes
 (`SymplecticGeometry.isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf`), so `𝒢_X` is the
 extension by zero `f_! f^* 𝒢_X` of its pullback to `X`
-(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf
+(`OnePoint.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf
 `𝒢` of the cohomology of the relative cone on `M`
 (`SymplecticGeometry.relativeConeOnePointHomologyZeroSheafPullbackIso`), and `𝒢 ≅ j_! j^* 𝔬`
 (`SymplecticGeometry.relativeConeHomologyZeroSheafIso`). Finally, the equivalence of sheaves and
-K-sheaves (`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves.
+K-sheaves (`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves
+(`TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso`).
 
 This is Pardon's identification, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in
 arXiv:1309.2370v4)], of the cohomology in degree `0` of the cone with the orientation sheaf
@@ -107,9 +108,8 @@ def relativeConeOnePointHomologyZeroSheafIso (hE : Module.finrank ℝ E = n + 1)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf (ModuleCat.of k k) hX hN ≅
       relativeConeOrientationSheaf n X N I k :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZeroObjPullbackObjIso fun _ hy ↦
-      OnePoint.notMem_range_coe_iff.1 (OnePoint.coe_coeHom (X := X) ▸ hy) ▸
-        isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN).symm ≪≫
+  (OnePoint.extendByZeroObjPullbackObjIso
+      (isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN)).symm ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
       (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
         (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN)) ≪≫
@@ -119,9 +119,8 @@ lemma relativeConeOnePointHomologyZeroSheafIso_def (hE : Module.finrank ℝ E = 
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZeroObjPullbackObjIso fun _ hy ↦
-          OnePoint.notMem_range_coe_iff.1 (OnePoint.coe_coeHom (X := X) ▸ hy) ▸
-            isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN).symm ≪≫
+      (OnePoint.extendByZeroObjPullbackObjIso
+          (isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN)).symm ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
           (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
             (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN)) ≪≫
@@ -146,13 +145,9 @@ def relativeConeHomologyZeroIso (hE : Module.finrank ℝ E = n + 1)
       (relativeConeOrientationSheaf n X N I k).presheaf.toKPresheaf :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
-  eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
-    (ObjectProperty.ι _).mapIso
-      (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
-        (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-          (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
-            relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
-    eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _)
+  (isPure_relativeConeKPresheaf _ hX hN).homologyZeroIsoOfSheafIso
+    (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+      relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)
 
 lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
@@ -160,13 +155,9 @@ lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
     relativeConeHomologyZeroIso k hE hI hX hN =
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       have := hX.weaklyLocallyCompactSpace
-      eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
-        (ObjectProperty.ι _).mapIso
-          (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
-            (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-              (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
-                relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
-        eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _) :=
+      (isPure_relativeConeKPresheaf _ hX hN).homologyZeroIsoOfSheafIso
+        (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+          relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN) :=
   (rfl)
 
 /-! ### The case `N = ∅`
