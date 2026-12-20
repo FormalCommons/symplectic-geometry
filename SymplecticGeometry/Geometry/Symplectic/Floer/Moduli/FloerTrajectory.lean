@@ -17,6 +17,7 @@ public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 import SymplecticGeometry.Dynamics.Flow.Translation
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
+import SymplecticGeometry.Topology.MapClusterPt
 import TauCeti.Algebra.Order.Floor.Ring
 import TauCeti.Geometry.Symplectic.JHolomorphic.RiemannSurface
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
@@ -538,27 +539,24 @@ theorem mapClusterPt_map_cylinderPoint_iff [T2Space M] {l : Filter ℝ} [l.NeBot
     (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
     MapClusterPt y (l ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
       y ∈ range (x.punctureLoop j) := by
-  refine ⟨fun hy ↦ ?_, ?_⟩
-  · -- reduce `t` to `[0, 1]` by periodicity, then take a cluster value of `t` by compactness
-    have hfract : (fun z ↦ x.map (x.domain.cylinderPoint i z)) ∘
-        (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) = fun z ↦ x.map (x.domain.cylinderPoint i z) := by
-      ext1 z
-      have hp : Function.Periodic (fun t ↦ x.domain.cylinderPoint i (z.1, t)) 1 :=
-        x.domain.cylinderPoint_add_one i z.1
-      rw [Function.comp_apply, ← Int.self_sub_floor, ← mul_one (⌊z.2⌋ : ℝ),
-        hp.sub_int_mul_eq]
-    have hφ : Tendsto (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) (l ×ˢ ⊤) (l ×ˢ 𝓟 (Icc 0 1)) :=
-      tendsto_fst.prodMk (tendsto_principal.2 (Eventually.of_forall fun z ↦
-        ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩))
-    rw [← hfract] at hy
-    obtain ⟨U, hU, hUy⟩ := mapClusterPt_iff_ultrafilter.1 (hy.of_comp hφ)
-    obtain ⟨t, ht, hUt⟩ := isCompact_Icc.exists_tendsto_of_eventually_mem (u := Prod.snd)
-      (tendsto_principal.1 (le_prod.1 hU).2)
-    exact ⟨⟨t, ht⟩, tendsto_nhds_unique
-      ((h ⟨t, ht⟩).mono_left (le_prod.2 ⟨(le_prod.1 hU).1, hUt⟩)) hUy⟩
-  · rintro ⟨t, rfl⟩
-    exact (((h t).comp (tendsto_id.prodMk tendsto_const_nhds)).mapClusterPt).of_comp
-      (tendsto_id.prodMk tendsto_top)
+  -- `w` is periodic in `t`, so its values along `l ×ˢ ⊤` are those along `l ×ˢ 𝓟 [0, 1]`
+  have hfract : (fun z ↦ x.map (x.domain.cylinderPoint i z)) ∘
+      (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) = fun z ↦ x.map (x.domain.cylinderPoint i z) := by
+    ext1 z
+    exact congrArg x.map (Function.Periodic.apply_fract
+      (f := fun t ↦ x.domain.cylinderPoint i (z.1, t)) (x.domain.cylinderPoint_add_one i z.1) z.2)
+  have hφ : Tendsto (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) (l ×ˢ ⊤) (l ×ˢ 𝓟 (Icc 0 1)) :=
+    tendsto_fst.prodMk (tendsto_principal.2 (Eventually.of_forall fun z ↦
+      ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩))
+  have himage : x.punctureLoop j ∘ projIcc 0 1 zero_le_one '' Icc 0 1 =
+      range (x.punctureLoop j) := by
+    rw [image_comp, (projIcc_surjOn (h := zero_le_one)).image_eq_of_mapsTo (mapsTo_univ _ _),
+      image_univ]
+  rw [← himage, ← mapClusterPt_prod_principal_iff (l := l) isCompact_Icc
+    (fun t ht ↦ by simpa only [Function.comp_apply, projIcc_of_mem _ ht] using h ⟨t, ht⟩)]
+  refine ⟨fun hy ↦ ?_, fun hy ↦ hy.mono (map_mono (prod_mono le_rfl le_top))⟩
+  rw [← hfract] at hy
+  exact hy.of_comp hφ
 
 /-- **Cluster points of `w` at the negative end of a cylinder.** If `M` is Hausdorff, the cluster
 points of the map `w` on the cylinder `i` as `s → -∞`, with `t` arbitrary, are exactly the points
