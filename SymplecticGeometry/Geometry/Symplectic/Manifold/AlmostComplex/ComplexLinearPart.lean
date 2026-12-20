@@ -7,11 +7,13 @@ module
 
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Topology.Algebra.Module.ComplexSmulI
+public import TauCeti.LinearAlgebra.Complex.LinearPart
 
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import TauCeti.LinearAlgebra.Complex.Module
 import SymplecticGeometry.Topology.VectorBundle.Coordinates
 import TauCeti.Topology.VectorBundle.Coordinates
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Trivialization
 
 /-!
 # The `J`-linear part of a family of maps into the tangent spaces
@@ -29,6 +31,14 @@ coordinates where `C` is (`ContMDiffAt.inTangentCoordinates_inv_two_smul_sub_com
 The last holds since `J` is smooth, so that composing with it keeps a family `Cⁿ` in tangent
 coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
 
+The same holds for the `J`-antilinear part `½ (L + J ∘ L ∘ j)` of Tau Ceti's
+`TauCeti.complexAntilinearPart`, for a family `L y : V → T_y M` and any endomorphism `j` of a
+finite-dimensional space `V`, read in the trivialization of the tangent bundle at a fixed point
+`y₀` on the chart source there
+(`SmoothAlmostComplexStructure.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart`):
+there `J` is read through Tau Ceti's `Bundle.Trivialization.almostComplexCoordinates`, which is
+smooth on the base set of the trivialization.
+
 ## References
 
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
@@ -39,7 +49,7 @@ public section
 
 noncomputable section
 
-open Manifold
+open Bundle Manifold
 open scoped ContDiff
 
 namespace TauCeti.SmoothAlmostComplexStructure
@@ -72,6 +82,35 @@ theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {x : M} {C : G →L[ℝ] Tangen
     Complex.smulIEquiv_apply, hC, J.apply_apply, sub_neg_eq_add]
   module
 
+
+/-- Let `j` be an endomorphism of a finite-dimensional real normed space `V` and
+`L y : V → T_y M` a family of real-linear maps. If the reading
+`y ↦ T_{y₀}(y) ∘ L y` of `L` in the trivialization of the tangent bundle of `M` at `y₀` is `Cⁿ`
+on a subset `s` of the chart source at `y₀`, then so is the reading of the complex-antilinear
+part `½ (L y + J y ∘ L y ∘ j)` of `L y` for `j` and `J` at `y`
+(`TauCeti.complexAntilinearPart`). -/
+theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (j : V →ₗ[ℝ] V)
+    {L : ∀ y : M, V →ₗ[ℝ] TangentSpace I y} {n : ℕ∞} {y₀ : M} {s : Set M}
+    (hs : s ⊆ (chartAt H y₀).source)
+    (hL : ContMDiffOn I 𝓘(ℝ, V →L[ℝ] E) n
+      (fun y ↦ (trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
+        LinearMap.toContinuousLinearMap (L y)) s) :
+    ContMDiffOn I 𝓘(ℝ, V →L[ℝ] E) n
+      (fun y ↦ (trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
+        LinearMap.toContinuousLinearMap
+          (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s := by
+  -- On `s`, the reading is `½ (R y + J' y ∘ R y ∘ j)`, with `R` the reading of `L` and `J'` the
+  -- reading of `J` in the same trivialization, which is smooth on its base set.
+  have hJ := ((trivializationAt E (TangentSpace I) y₀).contMDiffOn_almostComplexCoordinates
+    (J.toContMDiff n)).mono (hs.trans_eq (by simp))
+  refine ((contMDiffOn_const (I' := 𝓘(ℝ)) (c := (2⁻¹ : ℝ))).smul (hL.add
+    ((hJ.clm_comp hL).clm_comp (contMDiffOn_const (c := LinearMap.toContinuousLinearMap j))))).congr
+    fun y hy ↦ ?_
+  have hy' : y ∈ (trivializationAt E (TangentSpace I) y₀).baseSet := by simpa using hs hy
+  ext v
+  simp [Trivialization.almostComplexCoordinates_apply, -Trivialization.continuousLinearMapAt_apply,
+    Trivialization.symmL_continuousLinearMapAt _ hy']
 end TauCeti.SmoothAlmostComplexStructure
 
 open TauCeti ContinuousLinearMap
