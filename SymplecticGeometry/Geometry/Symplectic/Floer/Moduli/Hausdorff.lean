@@ -41,7 +41,7 @@ to the single point of its marked domain, `SymplecticGeometry.Floer.markedModuli
 lies in its preimage, and the map is continuous (`markedModuli.continuous_markedDomain`). The
 condition that the kept marks are stable depends only on this point
 (`StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`), and it is an open condition on it
-(`StableCurve.isOpen_setOfPred_isStable_reindex`), so it is open on classes.
+(`StableCurve.isOpen_reindexStableLocus`), so it is open on classes.
 
 Conversely, on `restrictMarksSet e` the Gromov topology is induced by the map that
 sends a class to the class with fewer marks and to the point of its marked domain
@@ -408,18 +408,17 @@ theorem graph_restrictMarks (h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)))
 /-- **The classes whose kept marks are stable form an open set.** Whether the kept marks are
 stable depends only on the point of the marked domain
 (`StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`), so the set is the preimage under
-the continuous map `markedDomain` (`continuous_markedDomain`) of an open set of stable curves
-(`StableCurve.isOpen_setOfPred_isStable_reindex`). -/
+the continuous map `markedDomain` (`continuous_markedDomain`) of the open set
+`StableCurve.reindexStableLocus`
+(`StableCurve.isOpen_reindexStableLocus`). -/
 theorem isOpen_restrictMarksSet :
     IsOpen (restrictMarksSet (σ := σ) (p := p) (q := q) e) := by
-  convert (isOpen_setOfPred_isStable_reindex (markLabelEmbedding e)).preimage
+  convert (isOpen_reindexStableLocus (markLabelEmbedding e)).preimage
     (continuous_markedDomain (σ := σ) (p := p) (q := q) (r := r)) using 1
   ext c
   induction c with | h x => ?_
-  rw [mk_mem_restrictMarksSet_iff, mem_preimage, markedDomain_mk]
-  exact ⟨fun hx C hC hCx ↦
-    (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx).2 hx,
-    fun hx ↦ hx _ _ rfl⟩
+  rw [mk_mem_restrictMarksSet_iff, mem_preimage, markedDomain_mk,
+    TreeCurve.toModuli_mem_reindexStableLocus_iff]
 
 /-- **Keeping only some of the extra marks is continuous** on the open set of classes whose kept
 marks are stable, for the Gromov topologies: on graphs, it is the image under a continuous map
