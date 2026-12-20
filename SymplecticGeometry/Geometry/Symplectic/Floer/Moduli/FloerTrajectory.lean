@@ -56,7 +56,7 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   are that isotropy group.
 * `SymplecticGeometry.Floer.Trajectory.IsTrivialComponent`: the components of the domain on which
   the data of a trajectory do not move: spheres on which `u` is constant, and cylinders whose flow
-  line is constant and whose map does not depend on `s`.
+  line is constant and whose map is invariant under the translations in `s`.
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   with `SymplecticGeometry.Floer.trajectoryModuli.mk`,
   `SymplecticGeometry.Floer.trajectoryModuli.ind` and
@@ -823,7 +823,7 @@ theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x.Iso y) 
 
 /-- **A trivial component** of the domain of a trajectory: a component `v` on which the data of
 the trajectory do not move. On a cylinder `v = x.domain.cylinders i`, the flow line `ℓ i` is
-constant and the map `u (s, t)` of the cylinder does not depend on `s`
+constant and the map of the cylinder takes the same value at `(s, t)` and `(s', t)`
 (`isTrivialComponent_cylinders_iff`); on a component that is not a cylinder, the map `u` is
 constant (`isTrivialComponent_iff_of_notMem_range`). -/
 def IsTrivialComponent (v : x.domain.V) : Prop :=
@@ -838,7 +838,7 @@ theorem isTrivialComponent_def (v : x.domain.V) : x.IsTrivialComponent v ↔
   .rfl
 
 /-- **A trivial cylinder**: the cylinder `i` is trivial exactly when its flow line is constant and
-its map `u (s, t)` does not depend on `s`. -/
+its map is invariant under every change of `s` with `t` fixed. -/
 theorem isTrivialComponent_cylinders_iff (i : Fin (x.domain.length + 1)) :
     x.IsTrivialComponent (x.domain.cylinders i) ↔
       (∀ s s', x.flowLine i s = x.flowLine i s') ∧
