@@ -444,8 +444,8 @@ omit [NormedSpace ℝ Eᵤ] in
 space, `T` a real number, and `e` a continuous map on `[0, e ^ (-T)] × Q` that sends each
 `(τ, p)` with `τ > 0` to a glued pair of `p` of transit time `-log τ`
 (`SymplecticGeometry.boxGluingPairs`). Let `ℓ` and `ℓ'` be real maps on `Eₛ × Eᵤ` such that the
-correction `κ x = ℓ' x.2 - ℓ x.1` is continuous and bounded on the glued pairs of transit time at
-least `T₃ ≤ T` of all `p ∈ Q`, and such that, for some `θ < 1`, the time
+correction `κ x = ℓ' x.2 - ℓ x.1` is continuous on the glued pairs of transit time at least
+`T₃ ≤ T` of all `p ∈ Q` and bounded below by `-R` there, and such that, for some `θ < 1`, the time
 `t + ℓ' y_t - ℓ x_t` along a glued pair `(x_t, y_t)` of transit time `t` satisfies
 `|(t + ℓ' y_t - ℓ x_t) - (s + ℓ' y_s - ℓ x_s) - (t - s)| ≤ θ * |t - s|` for all transit times
 `s, t ≥ T`. Then the map sending `(τ, p)`, `τ > 0`, to `(e ^ (-(-log τ + κ (e (τ, p)))), p)`, and
@@ -462,7 +462,7 @@ theorem exists_homeomorph_exp_neg_of_mem_boxGluingPairs {X : Type*} [Topological
     (hT₃ : T₃ ≤ T)
     (hκc : ContinuousOn (fun x : (Eₛ × Eᵤ) × (Eₛ × Eᵤ) ↦ ℓ' x.2 - ℓ x.1)
       (⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p)))
-    (hκR : ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p), |ℓ' x.2 - ℓ x.1| ≤ R)
+    (hκR : ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p), -R ≤ ℓ' x.2 - ℓ x.1)
     (hθ : θ < 1)
     (hslope : ∀ p ∈ Q, ∀ s ≥ T, ∀ t ≥ T, ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} (γ p) (η p),
       ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} (γ p) (η p),

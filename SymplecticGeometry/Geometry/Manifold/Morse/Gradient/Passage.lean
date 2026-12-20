@@ -136,8 +136,9 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   `[0, e ^ (-T)] × Q`, by a homeomorphism sending `(τ, p)`, `τ > 0`, to a glued pair of `p` of
   transit time `-log τ` and `(0, p)` to the broken pair `((γ p 0, 0), (0, η p 0))`. If moreover
   `X` is Hausdorff and `a`, `a'` are levels as in the previous point, there is also `T₁` such
-  that for every `T ≥ T₁` there are such a homeomorphism `e`, a continuous function `r > 0` on
-  `Q` and a homeomorphism `G` of `[0, e ^ (-T)] × Q` onto the region
+  that for every `T ≥ T₁` and every homeomorphism `e` of `[0, e ^ (-T)] × Q` onto that closure
+  sending each `(τ, p)`, `τ > 0`, to a glued pair of `p` of transit time `-log τ`, there are a
+  continuous function `r > 0` on `Q` and a homeomorphism `G` of `[0, e ^ (-T)] × Q` onto the region
   `{(s, p) | p ∈ Q, 0 ≤ s ≤ r p}`, which is compact and a neighbourhood of each `(0, p)` within
   `[0, ∞) × Q`, such that `G` fixes each `(0, p)` and sends `(τ, p)`, `τ > 0`, to
   `(e ^ (-(t + κ (e (τ, p)))), p)` with `t = -log τ`: the time between the two levels along the
@@ -255,13 +256,11 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
               (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
                 ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
-              ∃ T₁ : ℝ, ∀ T ≥ T₁, ∃ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
+              ∃ T₁ : ℝ, ∀ T ≥ T₁, ∀ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
                   closure (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T) (γ p) (η p)),
                 (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
                   (e x).val ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {-Real.log (x : ℝ × X).1}
-                    (γ (x : ℝ × X).2) (η (x : ℝ × X).2)) ∧
-                (∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
-                  ((γ p 0, 0), (0, η p 0))) ∧
+                    (γ (x : ℝ × X).2) (η (x : ℝ × X).2)) →
                 ∃ r : X → ℝ, ContinuousOn r Q ∧ (∀ p ∈ Q, 0 < r p) ∧
                   IsCompact {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)} ∧
                   (∀ p ∈ Q,
@@ -305,16 +304,18 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   obtain ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue⟩ :=
     exists_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
   have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
+  -- The two estimates of the time between the levels, for `Φ` and this box.
+  have hδlev' := hδlev Φ (fun s hs x hx ↦ by
+      simpa only [NegGradientBoxChart.addL_apply] using
+        hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
+    hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ
+  have hδcorr' := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀
+    hρ₀ hρ₀δ
   refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue, fun p hp τ hτ z hz ↦ ?_,
     fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
-      ⟨hδlev Φ (fun s hs x hx ↦ by
-          simpa only [NegGradientBoxChart.addL_apply] using
-            hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
-        hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀'
-        hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
-      hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀ hρ₀ hρ₀δ S'
-        ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr (hηc 0 (mem_closedBall_self hρ₀'.le)) a a'
-        hin hout⟩,
+      ⟨hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
+      hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
+        (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
       ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
         hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun _ a a' hin hout ↦ ?_⟩⟩
@@ -329,27 +330,19 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
   · -- The level transit time as gluing coordinate: the corrected gluing parameter of
     -- `exists_homeomorph_mul_exp_neg`, corrected by the difference of the crossing times.
-    obtain ⟨T₁, hT₁⟩ := exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm
-      hmL hL hρ₀ hρ₀δ hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0
-    obtain ⟨T₂, hT₂⟩ := hδlev Φ (fun s hs x hx ↦ by
-        simpa only [NegGradientBoxChart.addL_apply] using
-          hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
-      hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀'
-      hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout (1 / 2) (by norm_num)
-    obtain ⟨T₃, R, hκc, hκR⟩ := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm
-      (add_le_of_add_mul_one_add_le hmL) L ρ₀ hρ₀ hρ₀δ S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀)
-      hη hηr (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
-    refine ⟨max T₁ (max T₂ T₃), fun T hT ↦ ?_⟩
-    obtain ⟨e, he, he0⟩ := hT₁ T (le_of_max_le_left hT)
-    have hT₂T : T₂ ≤ T := (le_max_left _ _).trans ((le_max_right _ _).trans hT)
+    obtain ⟨T₂, hT₂⟩ := hδlev' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout (1 / 2)
+      (by norm_num)
+    obtain ⟨T₃, R, hκc, hκR⟩ := hδcorr' S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr
+      (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
+    refine ⟨max T₂ T₃, fun T hT e he ↦ ?_⟩
+    have hT₂T : T₂ ≤ T := (le_max_left _ _).trans hT
     obtain ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩ := exists_homeomorph_exp_neg_of_mem_boxGluingPairs
       (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
       (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
-      hQ (continuous_subtypeVal.comp e.continuous) he
-      ((le_max_right _ _).trans ((le_max_right _ _).trans hT)) hκc hκR
-      (by norm_num : (1 / 2 : ℝ) < 1)
+      hQ (continuous_subtypeVal.comp e.continuous) he ((le_max_right _ _).trans hT) hκc
+      (fun x hx ↦ (abs_le.1 (hκR x hx)).1) (by norm_num : (1 / 2 : ℝ) < 1)
       fun p hp s hs t ht ↦ hT₂ p hp s (hT₂T.trans hs) t (hT₂T.trans ht)
-    exact ⟨e, he, he0, r, hr, hr0, hrc, hrn, G, hG, hG0⟩
+    exact ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩
 
 end SymplecticGeometry
 

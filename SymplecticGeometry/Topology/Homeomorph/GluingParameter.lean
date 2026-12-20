@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Topology.Homeomorph.Defs
-import Mathlib.Topology.Algebra.Order.Field
 import SymplecticGeometry.Topology.Homeomorph.FiberwiseStrictMono
 
 /-!
@@ -15,8 +14,8 @@ import SymplecticGeometry.Topology.Homeomorph.FiberwiseStrictMono
 
 A gluing parameter `τ ∈ [0, b]` usually stands for the time `t = -log τ`, with `τ = 0` for
 `t = ∞`. Let `k` be a function on `[0, b] × Q`, with `Q` a compact set of a Hausdorff space, that
-is continuous and bounded where `τ > 0`, and such that, in each fibre `{p}`, the corrected time
-`-log τ + k (τ, p)` is strictly decreasing in `τ`. Then the corrected parameter
+is continuous and bounded below where `τ > 0`, and such that, in each fibre `{p}`, the corrected
+time `-log τ + k (τ, p)` is strictly decreasing in `τ`. Then the corrected parameter
 `τ * e ^ (-k (τ, p)) = e ^ (-(-log τ + k (τ, p)))` is again a gluing parameter: the map
 `(τ, p) ↦ (τ * e ^ (-k (τ, p)), p)` is a homeomorphism of `[0, b] × Q` onto the region under the
 graph of a positive continuous function `r` on `Q`, a compact neighbourhood of `{0} × Q` in
@@ -40,7 +39,7 @@ variable {X : Type*} [TopologicalSpace X] [T2Space X] {Q : Set X} {b R : ℝ}
 
 /-- **Changing a gluing parameter by a bounded correction of its logarithm.** Let `Q` be a
 compact set of a Hausdorff space, `b > 0`, and `k` a function on `[0, b] × Q` that is continuous
-and bounded by `R` in absolute value on the points with `τ > 0`, and such that for every two
+and bounded below by `-R` on the points with `τ > 0`, and such that for every two
 points `(σ, p)` and `(τ, p)` with `0 < σ < τ` the corrected times satisfy
 `-log τ + k (τ, p) < -log σ + k (σ, p)`. Then there is a continuous function `r > 0` on `Q` such
 that the region `{(s, p) | p ∈ Q, 0 ≤ s ≤ r p}` is compact and a neighbourhood of each `(0, p)`,
@@ -49,7 +48,7 @@ that the region `{(s, p) | p ∈ Q, 0 ≤ s ≤ r p}` is compact and a neighbour
 theorem exists_homeomorph_mul_exp_neg (hQ : IsCompact Q) (hb : 0 < b)
     {k : (Icc 0 b ×ˢ Q : Set (ℝ × X)) → ℝ}
     (hk : ContinuousOn k {x | 0 < (x : ℝ × X).1})
-    (hR : ∀ x : (Icc 0 b ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 → |k x| ≤ R)
+    (hR : ∀ x : (Icc 0 b ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 → -R ≤ k x)
     (hmono : ∀ x y : (Icc 0 b ×ˢ Q : Set (ℝ × X)), (x : ℝ × X).2 = (y : ℝ × X).2 →
       0 < (x : ℝ × X).1 → (x : ℝ × X).1 < (y : ℝ × X).1 →
       -Real.log (y : ℝ × X).1 + k y < -Real.log (x : ℝ × X).1 + k x) :
@@ -85,7 +84,7 @@ theorem exists_homeomorph_mul_exp_neg (hQ : IsCompact Q) (hb : 0 < b)
         rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hy, Real.abs_exp]
         rcases hy.lt_or_eq with hy | hy
         · exact mul_le_mul_of_nonneg_left
-            (Real.exp_le_exp.2 ((neg_le_abs _).trans (hR y hy))) hy.le
+            (Real.exp_le_exp.2 (neg_le.1 (hR y hy))) hy.le
         · rw [← hy, zero_mul, zero_mul]
       · have := (hfst.continuousAt (x := x)).mul_const (Real.exp R)
         rwa [ContinuousAt, ← hx, zero_mul] at this
@@ -106,7 +105,6 @@ theorem exists_homeomorph_mul_exp_neg (hQ : IsCompact Q) (hb : 0 < b)
         _ < Real.exp (Real.log τ + -k ⟨(τ, p), hτ, hp⟩) := Real.exp_lt_exp.2 (by linarith)
         _ = τ * Real.exp (-k ⟨(τ, p), hτ, hp⟩) := by rw [Real.exp_add, Real.exp_log hτ0]
     · have h0 : σ * Real.exp (-k ⟨(σ, p), hσ, hp⟩) = 0 := by simp [← hσ0]
-      change σ * _ < τ * _
       rw [h0]
       positivity
   have hbmem : b ∈ Icc (0 : ℝ) b := right_mem_Icc.2 hb.le
