@@ -171,6 +171,17 @@ namespace MarkedTrajectory
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} (x : MarkedTrajectory σ p q r)
 
+/-- **Extensionality of marked trajectories.** Two marked trajectories with the same trajectory
+and the same marks are equal. The marks lie on the domains of the trajectories, so their equality
+is heterogeneous. -/
+theorem ext {x y : MarkedTrajectory σ p q r} (h : x.toTrajectory = y.toTrajectory)
+    (hm : HEq x.marking y.marking) : x = y := by
+  obtain ⟨x, _, P, _, _⟩ := x
+  obtain ⟨y, _, Q, _, _⟩ := y
+  cases h
+  cases hm
+  rfl
+
 /-! ### The marked domain -/
 
 /-- **The marked domain** of a marked trajectory: its domain, with the same components, nodes
