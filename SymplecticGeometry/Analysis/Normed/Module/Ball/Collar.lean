@@ -18,11 +18,9 @@ with `-1 ≤ c` (`homeomorphUnitSphereProdIco`). It is Mathlib's polar coordinat
 `homeomorphUnitSphereProd` restricted to a range of radii, written out directly.
 
 For `c = -1` the shell is the closed unit ball minus its centre, so the inclusion of the unit
-sphere into the closed unit ball is collared in the sense of Tau Ceti (`TauCeti.IsCollared`). In
-any pseudometric space, the open ball is the complement of the sphere in the closed ball, as
-ranges of inclusions (`Metric.range_inclusion_ball_eq_compl`), and the sphere is homeomorphic to
-that complement (`Metric.sphereHomeomorphComplRangeInclusionBall`). Together these put the
-closed unit ball in the setting of Tau Ceti's relative fundamental class.
+sphere into the closed unit ball is collared in the sense of Tau Ceti (`TauCeti.IsCollared`).
+With `Metric.range_inclusion_ball_eq_compl`, from `SymplecticGeometry.Topology.MetricSpace.Ball`,
+this puts the closed unit ball in the setting of Tau Ceti's relative fundamental class.
 
 For `c = δ > 0` the shell is the annulus `1 ≤ ‖w‖ < 1 + δ` outside the unit sphere. This collars
 the boundary circle of a disc removed from a surface.
@@ -33,10 +31,6 @@ the boundary circle of a disc removed from a surface.
   `(‖w‖ - 1) / c ∈ [0, 1)` around the unit sphere.
 * `Metric.isCollared_inclusion_sphere_closedBall`: the unit sphere is collared in
   the closed unit ball.
-* `Metric.range_inclusion_ball_eq_compl`: the open ball is the complement of the sphere in the
-  closed ball.
-* `Metric.sphereHomeomorphComplRangeInclusionBall`: the sphere is homeomorphic to that
-  complement.
 
 ## References
 
@@ -50,47 +44,6 @@ public section
 noncomputable section
 
 open Set Topology Metric
-
-namespace Metric
-
-/-- In a pseudometric space, the open ball is the complement of the sphere in the closed ball. -/
-theorem range_inclusion_ball_eq_compl {α : Type*} [PseudoMetricSpace α] (x : α) (r : ℝ) :
-    range (inclusion (ball_subset_closedBall : ball x r ⊆ closedBall x r)) =
-      (range (inclusion (sphere_subset_closedBall : sphere x r ⊆ closedBall x r)))ᶜ := by
-  ext w
-  have hw := mem_closedBall.1 w.property
-  simp only [range_inclusion, mem_ofPred_eq, mem_compl_iff, mem_ball, mem_sphere]
-  exact ⟨ne_of_lt, fun h ↦ lt_of_le_of_ne hw h⟩
-
-/-- In a pseudometric space, the sphere is homeomorphic to the complement of the open ball in the
-closed ball, by the inclusion of the sphere in the closed ball, whose range is that complement
-(`Metric.range_inclusion_ball_eq_compl`). -/
-def sphereHomeomorphComplRangeInclusionBall {α : Type*} [PseudoMetricSpace α] (x : α) (r : ℝ) :
-    sphere x r ≃ₜ ((range (inclusion (ball_subset_closedBall : ball x r ⊆ closedBall x r)))ᶜ :
-      Set (closedBall x r)) :=
-  (IsEmbedding.inclusion sphere_subset_closedBall).toHomeomorph.trans
-    (Homeomorph.setCongr (by rw [range_inclusion_ball_eq_compl, compl_compl]))
-
-/-- `Metric.sphereHomeomorphComplRangeInclusionBall` sends a point of the sphere to itself. -/
-@[simp]
-theorem coe_coe_sphereHomeomorphComplRangeInclusionBall_apply {α : Type*} [PseudoMetricSpace α]
-    (x : α) (r : ℝ) (z : sphere x r) :
-    ((sphereHomeomorphComplRangeInclusionBall x r z : closedBall x r) : α) = z :=
-  (rfl)
-
-/-- The inverse of `Metric.sphereHomeomorphComplRangeInclusionBall` sends a point of the closed
-ball off the open ball to itself, as a point of the sphere. -/
-@[simp]
-theorem coe_coe_sphereHomeomorphComplRangeInclusionBall_symm_apply {α : Type*}
-    [PseudoMetricSpace α] (x : α) (r : ℝ)
-    (w : ((range (inclusion (ball_subset_closedBall : ball x r ⊆ closedBall x r)))ᶜ :
-      Set (closedBall x r))) :
-    (((sphereHomeomorphComplRangeInclusionBall x r).symm w : sphere x r) : α) =
-      ((w : closedBall x r) : α) := by
-  conv_rhs => rw [← (sphereHomeomorphComplRangeInclusionBall x r).apply_symm_apply w]
-  rw [coe_coe_sphereHomeomorphComplRangeInclusionBall_apply]
-
-end Metric
 
 namespace SymplecticGeometry
 
