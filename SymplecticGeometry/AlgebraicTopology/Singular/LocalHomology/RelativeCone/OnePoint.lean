@@ -90,6 +90,14 @@ def relativeConeOnePointHomologyZeroKSheaf (hX : IsClosed X) (hN : IsTameBoundar
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf
 
+lemma relativeConeOnePointHomologyZeroKSheaf_def (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroKSheaf S hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf :=
+  (rfl)
+
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheaf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
@@ -110,8 +118,8 @@ def relativeConeOnePointHomologyZeroSheaf (hX : IsClosed X) (hN : IsTameBoundary
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf
 
-/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf
-`TopCat.KPresheaf.IsPure.homologyZeroSheaf` of the pure relative cone on `OnePoint X`. -/
+/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf of the cohomology in degree `0`
+of the pure K-presheaf of the relative cone on `OnePoint X`. -/
 lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf S hX hN =
@@ -119,21 +127,6 @@ lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
       have := hX.weaklyLocallyCompactSpace
       (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf :=
   (rfl)
-
-/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf that corresponds, under the
-equivalence of sheaves and K-sheaves, to the K-sheaf
-`relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
-lemma relativeConeOnePointHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj (hX : IsClosed X)
-    (hN : IsTameBoundarySubset n N) :
-    relativeConeOnePointHomologyZeroSheaf S hX hN =
-      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      have := hX.weaklyLocallyCompactSpace
-      (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
-        (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  have := hX.weaklyLocallyCompactSpace
-  (relativeConeOnePointHomologyZeroSheaf_def S hX hN).trans
-    (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
 
 /-- The presheaf underlying `relativeConeOnePointHomologyZeroSheaf S hX hN` is the presheaf of
 the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Orientation
 import SymplecticGeometry.Data.Finset.Card
 
 /-!
@@ -47,6 +48,18 @@ face of `∂z` lies on exactly one stratum of codimension one in `s`, and at a f
 (`SymplecticGeometry.PLCell.le_of_card_eq_of_mem_subcomplex`). So the sum agrees there with
 `∂∂z = 0`.
 
+For strata of a product cell `X.prod Y`, the incidence maps are read through the isomorphisms
+`SymplecticGeometry.PLCell.orientationProd` of orientation modules, which send `z ⊗ w` to the
+shuffle product `f ⊠ g` of the functions of `z` and `w`. Its boundary is
+`∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` (`SymplecticGeometry.flagFaceSum_staircaseProd`),
+and restricting a shuffle product to the faces of the stratum `(u, t)` restricts its factors to
+the faces of `u` and of `t`
+(`PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`). A relative top cycle of
+`s` has no face on a stratum of smaller dimension, so towards `(u, t)` with `u < s` only the first
+term remains, and towards `(s, v)` with `v < t` only the second, with its sign. This is the Koszul
+sign convention for the boundary of a product; [Pardon2016], §8.7.1, uses the product of cells
+and of their chains without fixing a sign.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.incidence`: the incidence isomorphism between the orientation
@@ -65,11 +78,21 @@ face of `∂z` lies on exactly one stratum of codimension one in `s`, and at a f
 * `SymplecticGeometry.PLCell.simplex_mem_Ioo_iff`: in the standard simplex, the faces strictly
   between `V` and `insert a (insert b V)` are `insert a V` and `insert b V`; an example then
   derives the relation between the signs of `simplex_incidence` for these faces.
+* `SymplecticGeometry.PLCell.incidence_orientationProd_left`,
+  `SymplecticGeometry.PLCell.incidence_orientationProd_right`: through the product isomorphisms,
+  the incidence map of `X.prod Y` from `(s, t)` to `(u, t)` is `X.incidence ⊗ id`, and from
+  `(s, t)` to `(s, v)` it is `(-1) ^ X.dim s • (id ⊗ Y.incidence)`; on pure tensors these are
+  `SymplecticGeometry.PLCell.incidence_orientationProd_tmul_left` and
+  `SymplecticGeometry.PLCell.incidence_orientationProd_tmul_right`, both derived from
+  `SymplecticGeometry.PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`, the restricted
+  boundary formula of the shuffle product.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1, §8.7.2
+* [S. Eilenberg, J. A. Zilber, *On products of complexes*, Amer. J. Math. 75 (1953),
+  200–204][EilenbergZilber1953]
 -/
 
 public section
@@ -360,6 +383,113 @@ theorem incidence_comp_incidence_eq_neg {r s t₁ t₂ : X.Idx} (hdim : X.dim s 
     exact hS t t.prop
   rw [finsum_eq_sum_of_fintype, hu, sum_pair (by simpa [Subtype.ext_iff] using hne)] at h
   exact eq_neg_of_add_eq_zero_left h
+
+/-! ### Product strata -/
+
+section Prod
+
+open TensorProduct
+
+variable {Y : PLCell.{u}}
+
+open Classical in
+/-- As a function on finite sets of vertices, the image of `z ⊗ w` (`PLCell.orientationProd`)
+under the incidence map of `X.prod Y` from `(s, t)` to a stratum `(u, v)` below it is the
+restriction to the faces of `(u, v)` of the boundary formula
+`∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of the shuffle product
+(`SymplecticGeometry.flagFaceSum_staircaseProd`), with `f` and `g` the functions of `z` and `w`.
+Restricting a shuffle product to the faces of `(u, v)` is restricting its factors to the faces of
+`u` and of `v` (`PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`). -/
+theorem toFinsetFinsupp_incidence_orientationProd_tmul {s u : X.Idx} {t v : Y.Idx}
+    (h : ((u, v) : (X.prod Y).Idx) < (s, t))
+    (hdim : (X.prod Y).dim (s, t) = (X.prod Y).dim (u, v) + 1) (z : X.orientation s)
+    (w : Y.orientation t) :
+    toFinsetFinsupp ℤ ((X.prod Y).dim (u, v))
+        ((X.prod Y).incidence h hdim (X.orientationProd Y s t (z ⊗ₜ w))).val =
+      staircaseProd
+          ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
+            (· ∈ X.subcomplex u))
+          ((toFinsetFinsupp ℤ (Y.dim t) w.val).filter (· ∈ Y.subcomplex v)) +
+        (-1 : ℤ) ^ X.dim s • staircaseProd
+          ((toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex u))
+          ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (Y.dim t) w.val)).filter
+            (· ∈ Y.subcomplex v)) := by
+  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationProd_tmul,
+    flagFaceSum_staircaseProd fun σ hσ ↦
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
+    Finsupp.filter_add, Finsupp.filter_smul, prod_subcomplex_mk]
+  -- The vertex type of `X.prod Y` is `X.triangulation.ι ×ₗ Y.triangulation.ι` by definition
+  -- (`PLCell.prod` is exposed), but not syntactically.
+  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
+
+/-- The incidence map of the product cell `X.prod Y` from `(s, t)` to `(u, t)`, for strata
+`u < s` of `X` with `X.dim s = X.dim u + 1`, sends the product `z ⊗ w` of orientations
+(`PLCell.orientationProd`) to the product of the image of `z` under the incidence map of `X` and
+of `w`. With `f` and `g` the functions of `z` and `w`, this is the first term of the boundary
+formula `∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of the shuffle product
+(`SymplecticGeometry.flagFaceSum_staircaseProd`), restricted to the faces of `(u, t)`
+(`PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`): `f` has no face on `u`. -/
+theorem incidence_orientationProd_tmul_left {s u : X.Idx} (hus : u < s)
+    (hdim : X.dim s = X.dim u + 1) (t : Y.Idx) (z : X.orientation s) (w : Y.orientation t) :
+    (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((u, t) : (X.prod Y).Idx))
+        (Prod.mk_lt_mk_iff_left.mpr hus) (by simp only [prod_dim]; omega)
+        (X.orientationProd Y s t (z ⊗ₜ w)) =
+      X.orientationProd Y u t (X.incidence hus hdim z ⊗ₜ w) := by
+  classical
+  refine Subtype.ext (toFinsetFinsupp_injective ?_)
+  rw [toFinsetFinsupp_incidence_orientationProd_tmul, toFinsetFinsupp_orientationProd_tmul,
+    filter_toFinsetFinsupp_orientation_eq_zero (t := u) (by omega) z,
+    filter_toFinsetFinsupp_orientation w, map_zero, LinearMap.zero_apply, smul_zero, add_zero,
+    toFinsetFinsupp_incidence]
+
+/-- The incidence map of the product cell `X.prod Y` from `(s, t)` to `(s, v)`, for strata
+`v < t` of `Y` with `Y.dim t = Y.dim v + 1`, sends the product `z ⊗ w` of orientations
+(`PLCell.orientationProd`) to `(-1) ^ X.dim s` times the product of `z` and of the image of `w`
+under the incidence map of `Y`. With `f` and `g` the functions of `z` and `w`, this is
+the second term of the boundary formula `∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of
+the shuffle product (`SymplecticGeometry.flagFaceSum_staircaseProd`), with the Koszul sign of
+moving the boundary past the first factor, restricted to the faces of `(s, v)`
+(`PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`): `g` has no face on `v`. -/
+theorem incidence_orientationProd_tmul_right (s : X.Idx) {t v : Y.Idx} (hvt : v < t)
+    (hdim : Y.dim t = Y.dim v + 1) (z : X.orientation s) (w : Y.orientation t) :
+    (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((s, v) : (X.prod Y).Idx))
+        (Prod.mk_lt_mk_iff_right.mpr hvt) (by simp only [prod_dim]; omega)
+        (X.orientationProd Y s t (z ⊗ₜ w)) =
+      (-1 : ℤ) ^ X.dim s • X.orientationProd Y s v (z ⊗ₜ Y.incidence hvt hdim w) := by
+  classical
+  refine Subtype.ext (toFinsetFinsupp_injective ?_)
+  rw [Submodule.coe_smul, map_zsmul, toFinsetFinsupp_incidence_orientationProd_tmul,
+    toFinsetFinsupp_orientationProd_tmul,
+    filter_toFinsetFinsupp_orientation_eq_zero (t := v) (by omega) w,
+    filter_toFinsetFinsupp_orientation z, map_zero, zero_add, toFinsetFinsupp_incidence]
+
+/-- Read through the product isomorphisms `PLCell.orientationProd`, the incidence map of
+`X.prod Y` from `(s, t)` to `(u, t)` is the incidence map of `X` from `s` to `u` tensored with
+the identity of the orientation module of `t`. -/
+theorem incidence_orientationProd_left {s u : X.Idx} (hus : u < s)
+    (hdim : X.dim s = X.dim u + 1) (t : Y.Idx) (x : X.orientation s ⊗[ℤ] Y.orientation t) :
+    (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((u, t) : (X.prod Y).Idx))
+        (Prod.mk_lt_mk_iff_left.mpr hus) (by simp only [prod_dim]; omega)
+        (X.orientationProd Y s t x) =
+      X.orientationProd Y u t ((X.incidence hus hdim).rTensor (Y.orientation t) x) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul z w => rw [LinearEquiv.rTensor_tmul, incidence_orientationProd_tmul_left]
+  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
+
+/-- Read through the product isomorphisms `PLCell.orientationProd`, the incidence map of
+`X.prod Y` from `(s, t)` to `(s, v)` is `(-1) ^ X.dim s` times the identity of the orientation
+module of `s` tensored with the incidence map of `Y` from `t` to `v`. -/
+theorem incidence_orientationProd_right (s : X.Idx) {t v : Y.Idx} (hvt : v < t)
+    (hdim : Y.dim t = Y.dim v + 1) (x : X.orientation s ⊗[ℤ] Y.orientation t) :
+    (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((s, v) : (X.prod Y).Idx))
+        (Prod.mk_lt_mk_iff_right.mpr hvt) (by simp only [prod_dim]; omega)
+        (X.orientationProd Y s t x) =
+      (-1 : ℤ) ^ X.dim s • X.orientationProd Y s v ((Y.incidence hvt hdim).lTensor _ x) := by
+  induction x using TensorProduct.inductionOn with
+  | tmul z w => rw [LinearEquiv.lTensor_tmul, incidence_orientationProd_tmul_right]
+  | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add, smul_add]
+
+end Prod
 
 /-! ### Example: the standard simplex -/
 
