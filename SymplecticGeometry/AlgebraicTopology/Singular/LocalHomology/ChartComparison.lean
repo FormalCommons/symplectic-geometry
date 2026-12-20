@@ -9,9 +9,9 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.LocallyConstant.Basic
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Neighborhood
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import TauCeti.Topology.Stratification.Dimension
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NhdsSetColimit
 
 /-!
 # Comparing local homology at two points of a chart ball
@@ -52,12 +52,13 @@ star-convex: restricting from `S` to `x` and applying the isomorphism gives the 
 (`TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected`). Exactness
 makes `Hₖ(M, M ∖ S)` the colimit of the groups `Hₖ(M, M ∖ U)` over the neighbourhoods `U` of `S`
 (`TauCeti.isColimitComplPairCocone`), so that maps out of it are determined on these
-(`TauCeti.localHomology_hom_ext_of_mem_nhdsSet`), and the proof works with morphisms only. For a
-fixed `U`, near each point of `S` the restrictions from `U` to points factor through a small ball
-of the chart, as in Hatcher's proof of Lemma 3.27; carried back to `x` by the isomorphism, they
-form a locally constant function on `S`. The open-and-closed argument is that of
-`TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected`, for a class along an open set of a
-`ChartedSpace`, adapted to restrictions along any subset of a chart of a Hausdorff space.
+(`TauCeti.localHomology_hom_ext_of_forall_mem_nhdsSet`, in its own file), and the proof works
+with morphisms only. For a fixed `U`, near each point of `S` the restrictions from `U` to
+points factor through a small ball of the chart, as in Hatcher's proof of Lemma 3.27; carried
+back to `x` by the isomorphism, they form a locally constant function on `S`. The
+open-and-closed argument is that of `TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected`,
+for a class along an open set of a `ChartedSpace`, adapted to restrictions along any subset of a
+chart of a Hausdorff space.
 
 ## Main definitions and results
 
@@ -65,8 +66,6 @@ form a locally constant function on `S`. The open-and-closed argument is that of
   compact set of a chart, star-convex about both points.
 * `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom`: its characterization.
 * `TauCeti.localHomologyChartIso_hom_coefficient_naturality`: its naturality in the coefficients.
-* `TauCeti.localHomology_hom_ext_of_mem_nhdsSet`: maps out of local homology along a set are
-  determined on its neighbourhoods, for coefficients with exact filtered colimits.
 * `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected`: its
   compatibility with restriction along a preconnected set in the chart.
 * `TauCeti.IsManifoldBoundaryPair.exists_closedBall_mem_nhds_of_notMem`: such data near an
@@ -270,36 +269,6 @@ theorem localHomologyChartIso_hom_eq_localHomologyTransport [FiniteDimensional �
 
 end Chart
 
-section Neighborhood
-
-variable [HasFilteredColimitsOfSize.{w, w} A] [AB5OfSize.{w, w} A] {M : Type w}
-  [TopologicalSpace M] [T2Space M]
-
-/-- **Maps out of local homology are determined on neighbourhoods.** In a Hausdorff space, for
-coefficients with exact filtered colimits, two maps out of `Hₖ(M, M ∖ S)` agree once they agree
-after the restriction from `Hₖ(M, M ∖ U)` for every neighbourhood `U` of `S`: by
-`TauCeti.isColimitComplPairCocone`, these restrictions are the legs of a colimit. -/
-theorem localHomology_hom_ext_of_mem_nhdsSet {S : Set M} {k : ℕ} {X : A}
-    {f g : localHomology R S k ⟶ X}
-    (h : ∀ U (hU : U ∈ 𝓝ˢ S), localHomologyRestriction R (subset_of_mem_nhdsSet hU) k ≫ f =
-      localHomologyRestriction R (subset_of_mem_nhdsSet hU) k ≫ g) :
-    f = g := by
-  have hc := isColimitComplPairCocone
-    (K := fun U : {U : Set M // U ∈ 𝓝ˢ S}ᵒᵈ ↦ (OrderDual.ofDual U).val)
-    (fun _ _ h ↦ leOfHom h) (fun U ↦ subset_of_mem_nhdsSet (OrderDual.ofDual U).property) R k
-    (fun T hT hTS ↦ ⟨OrderDual.toDual ⟨Tᶜ,
-      hT.isClosed.isOpen_compl.mem_nhdsSet.2 hTS.subset_compl_left⟩, disjoint_compl_right⟩)
-  rw [TopPair.singularHomologyFunctor_eq_toSSetPair_comp] at hc
-  refine hc.hom_ext fun U ↦ ?_
-  have := h _ (OrderDual.ofDual U).property
-  rw [localHomologyRestriction_def] at this
-  -- The legs of the colimit are the maps `TopPair.singularHomologyMap` of the restrictions, and
-  -- its point is `Hₖ(M, M ∖ S)`, by unfolding the composite functor; Tau Ceti states no lemma
-  -- for this, and `TopPair.singularHomologyFunctor_map` does not apply to the diagram as given.
-  exact this
-
-end Neighborhood
-
 section Preconnected
 
 variable {M : Type w} [TopologicalSpace M] [T2Space M] {E : Type w} [NormedAddCommGroup E]
@@ -362,7 +331,7 @@ theorem localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnecte
       localHomologyRestriction R (singleton_subset_iff.2 hyS) k := by
   have hSφ : S ⊆ φ.source ∩ φ ⁻¹' L :=
     hSL.trans (φ.symm_image_eq_source_inter_preimage hLφ).subset
-  refine localHomology_hom_ext_of_mem_nhdsSet R fun U hU ↦ ?_
+  refine localHomology_hom_ext_of_forall_mem_nhdsSet R fun U hU ↦ ?_
   have hSU := subset_of_mem_nhdsSet hU
   rw [localHomologyRestriction_comp_assoc, localHomologyRestriction_comp]
   -- Carry the restriction from `U` to each point `w` of `S` back to `x`; this is locally
