@@ -11,7 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBo
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.DiskBoundarySphere
-import TauCeti.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Local indices in dimension zero
@@ -110,11 +110,9 @@ theorem localIndex_diskBoundarySphereOrientation_zero
     HomologicalOrientation.localIndex_ofUnits, Pi.one_apply, Units.val_one, one_mul,
     Function.comp_apply]
   -- The coordinate of `w` is `1` or `-1`.
-  obtain hw | hw : ((w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) : EuclideanSpace ℝ (Fin 1)) 0 =
-      -1 ∨ ((w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by
-    simpa only [PiLp.zero_apply, zero_sub, zero_add] using
-      (EuclideanSpace.mem_sphere_fin_one zero_le_one).1
-        (w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1).property
+  obtain hw | hw :=
+    (EuclideanSpace.mem_sphere_zero_fin_one zero_le_one).1
+      (w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1).property
   · norm_num [hw]
   · norm_num [hw]
 
