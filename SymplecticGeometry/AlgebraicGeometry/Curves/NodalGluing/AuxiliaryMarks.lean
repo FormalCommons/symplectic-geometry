@@ -27,8 +27,6 @@ arrow. The file has the name of Tau Ceti's file on the same subject, so that the
 * `TauCeti.NodalGluing.AuxiliaryIso.ofImageRangeEq`: the arrow given by an isomorphism of nodal
   curves that fixes every distinguished label and carries the set of auxiliary marks onto the set
   of auxiliary marks; the permutation of the labels is read off from it.
-* `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: the isomorphism of automorphism groups given by
-  conjugation by an arrow.
 -/
 
 public section
@@ -141,22 +139,6 @@ theorem toIso_ofImageRangeEq : (ofImageRangeEq f hinl hinr).toIso = f :=
 @[simp]
 theorem coe_ofImageRangeEq : ⇑(ofImageRangeEq f hinl hinr) = f :=
   (rfl)
-
-/-- **Conjugation by an arrow.** An arrow `e` from `m` to `m'` identifies the automorphism
-groups of `m` and `m'`: it sends `g` to `e ∘ g ∘ e⁻¹`. -/
-noncomputable def autCongr (e : AuxiliaryIso I n m m') :
-    AuxiliaryAut I n m ≃* AuxiliaryAut I n m' where
-  toFun g := e.symm.trans (g.trans e)
-  invFun g := e.trans (g.trans e.symm)
-  left_inv g := ext fun x ↦ by simp
-  right_inv g := ext fun x ↦ by simp
-  map_mul' g g' := ext fun x ↦ by simp [AuxiliaryAut.mul_apply]
-
-/-- Conjugation by `e` sends `g` to `e ∘ g ∘ e⁻¹`. -/
-@[simp]
-theorem autCongr_apply (e : AuxiliaryIso I n m m') (g : AuxiliaryAut I n m) (x : Σ i, X' i) :
-    e.autCongr g x = e (g (e.symm x)) :=
-  (trans_apply _ _ x).trans (trans_apply _ _ _)
 
 end AuxiliaryIso
 
