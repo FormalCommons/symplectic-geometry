@@ -704,7 +704,6 @@ theorem mono_homologyMap_relativeOrderedSimplicialChainComplexMap
     (ModuleCat.mono_iff_injective _).mpr
       (relativeOrderedSimplicialChainComplexMap_f_injective R hM hL h)
   HomologicalComplex.mono_homologyMap_of_mono_of_d_eq_zero _ (n + 1) n (by simp)
-    (relativeOrderedSimplicialChainComplex_d_succ_eq_zero R M L fun σ hσ ↦ hM' σ (hM hσ))
     (relativeOrderedSimplicialChainComplex_d_succ_eq_zero R M' L' hM')
 
 variable {M L} in

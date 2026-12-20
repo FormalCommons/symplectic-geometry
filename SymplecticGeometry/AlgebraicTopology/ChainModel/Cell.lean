@@ -223,6 +223,12 @@ theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.sub
   obtain ⟨x, -, hx⟩ := X.exists_support_eq (X.subcomplex_le s hσ)
   exact (hx t).mp (((hx s).mpr hσ).trans hst)
 
+/-- The subcomplex of `t` lies in the boundary subcomplex of the subcomplex of `s`, for
+`t < s`. -/
+theorem subcomplex_le_pseudomanifoldBoundary {t s : X.Idx} (hts : t < s) :
+    X.subcomplex t ≤ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) :=
+  fun σ hσ ↦ (X.mem_pseudomanifoldBoundary_iff s σ).mpr ⟨t, hts, hσ⟩
+
 /-- The subcomplex of the greatest stratum of a cell is the whole triangulating complex. -/
 theorem subcomplex_top :
     X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex := by
