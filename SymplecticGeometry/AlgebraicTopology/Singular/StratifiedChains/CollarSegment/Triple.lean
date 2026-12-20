@@ -165,12 +165,8 @@ theorem
         ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
           c.segmentCofiberDesc p L h hM).f n =
       0 := by
-  have hempty : σ ⁻¹' Iic s = ∅ := by
-    rw [h.preimage_Iic_eq_empty_iff]
-    refine eq_empty_of_forall_notMem fun x hx ↦ hs ?_
-    rw [← mem_singleton_iff.1 hx]
-    exact h.eq_of_le_of_dim_le (mem_singleton_iff.1 hx ▸ hst)
-      (by rw [mem_singleton_iff.1 hx]; simp [hsd])
+  have hempty : σ ⁻¹' Iic s = ∅ :=
+    h.preimage_Iic_eq_empty_of_lt_of_dim_le (lt_of_le_of_ne hst hs) (by simp [hsd])
   rw [stratifiedChainsAlongι_def]
   refine ((HomologicalComplex.eval C _ n).map_isZero
     (isZero_stratumChainsAlong ?_ _)).eq_of_src _ _
