@@ -303,8 +303,8 @@ theorem singularKronecker_normalSlice_realRelDualClass_relClass
     TopPair.singularKronecker_singularCohomologyIntCast,
     Orientation.modelThomGenerator_eq_localCohomologyClass, ModuleCat.hom_comp,
     LinearMap.comp_apply,
-    SmoothSimplex.singularKronecker_localCohomologyClass_relClass σ hU hgσ hg ho h0, map_neg,
-    ModuleCat.uliftIntCastHom_apply, ULift.one_down, Int.cast_one]
+    SmoothSimplex.singularKronecker_localCohomologyClass_relClass σ hU hgσ hg ho h0, map_neg]
+  simp
 
 /-- **The value of the real dual class of a codimension-two submanifold on a transverse disc.**
 Let the normal bundle have rank two, `x : Z`, and `m : ℝ² ≃ ν_x` a linear isomorphism carrying

@@ -105,7 +105,7 @@ theorem span_singularCohomologyIntCast_modelThomGenerator {r : ℕ}
       (TopPair.singularKronecker_singularCohomologyIntCast ℝ _ r (ω.modelThomGenerator hP))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hz] at hk
     rw [h, map_zero, map_zero] at hk
-    exact zero_ne_one (hk.trans ((ModuleCat.uliftIntCastHom_apply 1).trans (by simp)))
+    exact zero_ne_one (hk.trans (by simp))
   -- `Hʳ(P, P ∖ {0}; ℝ)` is a copy of `ℝ`, where a nonzero vector generates.
   subst hP
   let e := singularCohomologyComplSingletonFinrankEquivSelf (ModuleCat.of ℝ ℝ)

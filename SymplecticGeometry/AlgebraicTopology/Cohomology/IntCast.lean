@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.ChangeOfValues
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 public import TauCeti.AlgebraicTopology.Cohomology.FundamentalClass
@@ -29,7 +30,6 @@ class.
 
 ## Main definitions
 
-* `ModuleCat.uliftIntCastHom K`: the cast `ULift ℤ → K`, as a morphism of abelian groups.
 * `TopCat.singularCohomologyIntCast K`: the map `Hⁿ(X; ULift ℤ) → Hⁿ(X; K)`.
 * `TopCat.singularCohomologyIntCastAddMonoidHom K`: the same map as an additive map into
   `Hⁿ(X; K)`.
@@ -38,6 +38,8 @@ class.
 
 * `TopCat.singularCohomologyIntCast_comp_singularCohomologyIntChainsIso_hom`: computed from
   integral chains, the map is the change of values along `ℤ → K`.
+* `TopCat.singularKronecker_singularCohomologyIntCast`: read through integral chains, the image
+  of `x` pairs with integral homology as `x` does, followed by the cast `ℤ → K`.
 * `TopCat.singularCohomologyIntCast_naturality`: the map commutes with the maps induced
   by continuous maps; `TopCat.singularCohomologyIntCastAddMonoidHom_naturality` is its
   additive form.
@@ -62,22 +64,6 @@ noncomputable section
 open CategoryTheory Module TauCeti
 
 universe w
-
-namespace ModuleCat
-
-variable (K : Type w) [Ring K]
-
-/-- The cast `ULift ℤ → K` of integers into a ring, as a morphism of abelian groups. -/
-def uliftIntCastHom : ModuleCat.of ℤ (ULift.{w} ℤ) ⟶ ModuleCat.of ℤ K :=
-  ModuleCat.ofHom ((Int.castAddHom K).toIntLinearMap ∘ₗ ULift.moduleEquiv.toLinearMap)
-
-variable {K} in
-/-- The morphism `ModuleCat.uliftIntCastHom K` is the cast of integers into `K`. -/
-@[simp]
-theorem uliftIntCastHom_apply (m : ULift.{w} ℤ) : uliftIntCastHom K m = (m.down : K) :=
-  (rfl)
-
-end ModuleCat
 
 namespace TopCat
 
@@ -111,6 +97,16 @@ theorem singularCohomologyIntCast_comp_singularCohomologyIntChainsIso_hom :
       X.singularCohomologyValueMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ
         (ModuleCat.uliftIntCastHom K) n := by
   rw [singularCohomologyIntCast_def, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- **The image over `K` under the Kronecker pairing.** Read through integral chains, the image
+over `K` of an integral class `x` evaluates on integral homology as `x` does, followed by the cast
+`ℤ → K`. -/
+theorem singularKronecker_singularCohomologyIntCast
+    (x : X.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n) :
+    X.singularKronecker ℤ n ((X.singularCohomologyIntChainsIso K n).hom
+        (X.singularCohomologyIntCast K n x)) =
+      X.singularKronecker ℤ n x ≫ ModuleCat.uliftIntCastHom K := by
+  simp [singularKronecker_coefficient_naturality]
 
 variable {X} in
 /-- **Naturality of the image over `K`**: for a continuous map `f : X ⟶ Y`, the image of the
