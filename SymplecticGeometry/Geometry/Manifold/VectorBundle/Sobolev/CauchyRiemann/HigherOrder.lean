@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.LowerOrder
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothRange
 
 /-!
 # Higher-order Sobolev realizations of real Cauchy–Riemann operators on smooth sections
@@ -14,13 +16,19 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.Highe
 Let `D` be a smooth real Cauchy–Riemann operator on a complex vector bundle `V` over a Riemann
 surface, and `TauCeti.IsRealCauchyRiemannOperator.sobolevSuccL` its realization from Sobolev
 sections of order `k + 1` to Sobolev one-forms of order `k`. This file shows that on smooth
-sections the realization is `D` itself.
+sections the realization is `D` itself, and that a Sobolev section that it sends to the Sobolev
+one-form of a smooth form is the Sobolev section of a smooth preimage.
 
 ## Main results
 
-* `TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`: if `D s` is the
-  `Cᵏ` one-form `η` for a `C^{k+1}` section `s`, then the realization of order `k + 1` sends the
-  Sobolev section of `s` to the Sobolev one-form of `η`.
+In the namespace `TauCeti.IsRealCauchyRiemannOperator`:
+
+* `coe_sobolevSuccL_ofContMDiffSection`: if `D s` is the `Cᵏ` one-form `η` for a `C^{k+1}`
+  section `s`, then the realization of order `k + 1` sends the Sobolev section of `s` to the
+  Sobolev one-form of `η`.
+* `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection` (smooth range regularity): for
+  `1 < p`, a Sobolev section of order `k + 1` that the realization sends to the Sobolev one-form
+  of a smooth form `η` is the Sobolev section of a smooth section `s` with `D s = η`.
 
 ## Implementation notes
 
@@ -31,6 +39,16 @@ carried to order `k + 1`: it rewrites the realization by
 `TauCeti.FiniteBundleAtlas.firstOrderSobolevSuccL_ofContMDiffSection`, whose hypothesis on the
 chart form of `D` is given by
 `TauCeti.FiniteBundleAtlas.coord_tangentHom_eq_complexAntilinearPartL_fderiv_add_chartZeroOrder`.
+
+The smooth range regularity at order `k + 1` reduces to Tau Ceti's case of order one,
+`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection`.
+Let `w` be a Sobolev section of order `k + 1` that the realization sends to the Sobolev one-form
+of a smooth form `η`. Regarded as a section of order one (`TauCeti.SectionChartData.toOrderOne`),
+`w` keeps its chart data, so by
+`TauCeti.IsRealCauchyRiemannOperator.chartValuesL_sobolevSuccL_eq_of_chartValuesL_eq` the
+order-one realization also sends it to the Sobolev one-form of `η`. A Sobolev section is
+determined by its chart data (`TauCeti.SobolevSection.eq_of_ae_eq_coord`), so `w` is the Sobolev
+section of the smooth preimage that the case of order one gives.
 
 The real vector bundle structure of `V` is the restriction of scalars of its complex one, the
 library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
@@ -81,5 +99,38 @@ theorem coe_sobolevSuccL_ofContMDiffSection {s : Cₛ^((k + 1 : ℕ) : WithTop �
     (k := k) (hD := fun s _ _ hz ↦
       A.coord_tangentHom_eq_complexAntilinearPartL_fderiv_add_chartZeroOrder hD hz
         ((s.contMDiff _).mdifferentiableAt one_ne_zero)) (h := h)
+
+include hD hDs in
+/-- **Smooth range regularity at order `k + 1`.** For `1 < p`, if the realization of `D` at order
+`k + 1` sends a Sobolev section `w` to the Sobolev one-form of a smooth form `η`, then `w` is the
+Sobolev section of a smooth section `s` with `D s = η`. -/
+theorem exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection (hp : 1 < p)
+    {η : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] F, fun x : M ↦ TangentSpace 𝓘(ℝ, ℂ) x →L[ℝ] V x⟯}
+    {w : SobolevSection A volume p (k + 1)}
+    (hw : (hD.sobolevSuccL A hDs volume p k w : SobolevSection A.tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection A.tangentHom volume p k ⟨η, η.contMDiff.of_le (by simp)⟩) :
+    ∃ s : Cₛ^∞⟮𝓘(ℝ, ℂ); F, V⟯,
+      w = SobolevSection.ofContMDiffSection A volume p (k + 1)
+          ⟨s, s.contMDiff.of_le (by simp)⟩ ∧
+        D s = η := by
+  -- regarded as a section of order one, `w` has the same chart data
+  have hval (i : Fin A.n) := A.sectionChartData.chartValueL_toOrderOne volume p k w i
+  have hD₁ := chartValuesL_sobolevSuccL_eq_of_chartValuesL_eq A hD hDs volume p k
+    (SectionChartData.chartValuesL_eq_iff.2 fun i ↦ (hval i).symm)
+  rw [hw] at hD₁
+  have hw₁ : (hD.sobolevL A hDs volume p (A.sectionChartData.toOrderOne volume p k w) :
+      SobolevSection A.tangentHom volume p 0) =
+      SobolevSection.ofContMDiffSection A.tangentHom volume p 0
+        ⟨η, η.contMDiff.of_le (by simp)⟩ := by
+    refine SobolevSection.eq_of_ae_eq_coord (s := η) (fun i ↦ ?_) fun i ↦
+      SobolevSection.chartValueL_ofContMDiffSection_ae A.tangentHom volume p 0 _ i
+    rw [← SectionChartData.chartValuesL_eq_iff.1 hD₁ i]
+    exact SobolevSection.chartValueL_ofContMDiffSection_ae A.tangentHom volume p k _ i
+  obtain ⟨s, hs, hsη⟩ :=
+    exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection A hD hDs hp hw₁
+  refine ⟨s, SobolevSection.eq_of_ae_eq_coord (s := s) (fun i ↦ ?_) fun i ↦
+    SobolevSection.chartValueL_ofContMDiffSection_ae A volume p (k + 1) _ i, hsη⟩
+  rw [← hval i, hs]
+  exact SobolevSection.chartValueL_ofContMDiffSection_ae A volume p 1 _ i
 
 end TauCeti.IsRealCauchyRiemannOperator
