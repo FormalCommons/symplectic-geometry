@@ -163,10 +163,15 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     (fun z hz ↦ (hPq z hz).2) isCompact_singleton (K := {1})
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
   have hEᵤ0 : Eᵤ ≠ ⊥ := by
-    rw [hEᵤ, ne_eq, ← Submodule.map_bot ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _),
-      (Submodule.map_injective_of_injective ι.injective).eq_iff]
-    exact Submodule.one_le_finrank_iff.1
-      ((hc.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu).symm ▸ hind)
+    refine hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind ?_
+    subst hEᵤ; ext v
+    simp only [ContinuousLinearEquiv.toLinearEquiv_symm, Submodule.map_coe,
+      LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_symm_toLinearEquiv, mem_image,
+      SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
+      ContinuousLinearEquiv.symm_apply_eq, exists_eq_right]
+    -- The two sides differ only in typing `v` as a tangent vector or as a vector of `E`, which
+    -- `TangentSpace 𝓘(ℝ, E) c` is by definition.
+    rw [tangentSpaceCastModel_apply]; exact Iff.rfl
   -- `L` and `Pᵥ` are `exp A` and `P` read in the tangent space at `c` through `ι`.
   have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
@@ -183,10 +188,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   have hLd : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
       (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp
         ((exp A).comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E)) :=
-    ContinuousLinearMap.ext fun v ↦ by
-      rw [ContinuousLinearEquiv.coe_coe, hL, ContinuousLinearMap.comp_apply,
-        ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-        ContinuousLinearEquiv.coe_coe]
+    ContinuousLinearMap.ext hL
   -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
   have hEₛP : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range Pᵥ := by
     subst hEₛ; ext v

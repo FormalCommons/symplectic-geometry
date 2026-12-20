@@ -10,6 +10,7 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic

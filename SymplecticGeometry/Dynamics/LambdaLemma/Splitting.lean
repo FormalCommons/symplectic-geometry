@@ -7,15 +7,12 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.LinearAlgebra.Projection
-import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
-import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
-import TauCeti.Analysis.Normed.Operator.Basic
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # A map at a hyperbolic fixed point, read on the factors of a projection
@@ -30,9 +27,6 @@ range and kernel `Φ` keeps near `0`, with `L` contracting the range of `P` and 
 The product is that of the range and the kernel of `P`, with the norm of `V` on each, through the
 splitting `Submodule.prodEquivOfIsCompl`.
 
-Read on a product through a continuous linear equivalence, a map whose derivative stays close to
-an operator that keeps both factors approximates the product of its restrictions, as the box
-estimates of `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap` ask for.
 The exponentials of an operator commuting with `P` restrict to the range and the kernel of `P`,
 by the same invariance that gives the restrictions of `L` here.
 
@@ -42,10 +36,6 @@ by the same invariance that gives the restrictions of `L` here.
   the kernel of `P`, satisfies the hypotheses of the `C¹` λ-lemma.
 * `ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul`: for `A` commuting
   with `P`, `exp (t • A)` restricts to automorphisms of the range and the kernel of `P`.
-* `Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`: on a convex set of `X × Y`, a map
-  of `W` whose derivative is within `δ` of an operator `L`, read through an equivalence
-  `j : X × Y ≃L[ℝ] W`, approximates the product of the restrictions of `L` with constant
-  `‖j⁻¹‖₊ * ‖j‖₊ * δ`.
 
 ## References
 
@@ -72,9 +62,8 @@ theorem ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul {
       (∀ x : Eₛ, (Sₜ.symm x : V) = NormedSpace.exp (-(t • A)) x) ∧
       (∀ y : Eᵤ, (Tₜ y : V) = NormedSpace.exp (t • A) y) ∧
       (∀ y : Eᵤ, (Tₜ.symm y : V) = NormedSpace.exp (-(t • A)) y) := by
-  obtain rfl : Eₛ = (P : V →ₗ[ℝ] V).range :=
-    SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
-  obtain rfl : Eᵤ = (P : V →ₗ[ℝ] V).ker := SetLike.coe_injective hEᵤ
+  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
+  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   let : NormedAlgebra ℚ (V →L[ℝ] V) := NormedAlgebra.restrictScalars ℚ ℝ _
   -- `exp (t • A)` keeps the range and the kernel of `P`, since it commutes with `P`.
   obtain ⟨hr, hk⟩ := (ContinuousLinearMap.IsIdempotentElem.commute_iff_of_isUnit
@@ -88,47 +77,6 @@ theorem ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul {
   · rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearMap.expEquiv_symm_apply]
   · rw [ContinuousLinearEquiv.ofSubmodules_apply, ContinuousLinearMap.expEquiv_apply]
   · rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearMap.expEquiv_symm_apply]
-
-/-- **A map close to an operator, read on a product.** Let `j : X × Y ≃L[ℝ] W` be a continuous
-linear equivalence, `L` an operator of `W`, and `S` and `T` operators of `X` and `Y` that `j`
-intertwines with `L` on the two axes. Let `s` be a convex set of `X × Y` and `G : W → W` a map
-that is differentiable at `j p`, with `‖fderiv ℝ G (j p) - L‖₊ ≤ δ`, for every `p ∈ s`. Then
-every `F : X × Y → X × Y` with `j (F p) = G (j p)` on `s` approximates `S × T` on `s` with
-constant `‖j⁻¹‖₊ * ‖j‖₊ * δ`. For complementary subspaces `X` and `Y` of `W`, `j` is the splitting
-`(x, y) ↦ x + y`. -/
-theorem Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le {X Y W : Type*}
-    [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
-    [NormedAddCommGroup W] [NormedSpace ℝ W] (j : (X × Y) ≃L[ℝ] W) {L : W →L[ℝ] W}
-    {S : X →L[ℝ] X} {T : Y →L[ℝ] Y} (hS : ∀ x, j (S x, 0) = L (j (x, 0)))
-    (hT : ∀ y, j (0, T y) = L (j (0, y))) {s : Set (X × Y)} (hs : Convex ℝ s) {G : W → W}
-    {δ : ℝ≥0} (hG : ∀ p ∈ s, DifferentiableAt ℝ G (j p) ∧ ‖fderiv ℝ G (j p) - L‖₊ ≤ δ)
-    {F : X × Y → X × Y} (hF : ∀ p ∈ s, j (F p) = G (j p)) :
-    ApproximatesLinearOn F (S.prodMap T) s
-      (‖(j.symm : W →L[ℝ] X × Y)‖₊ * ‖(j : X × Y →L[ℝ] W)‖₊ * δ) := by
-  -- On `s`, `F` is `j⁻¹ ∘ G ∘ j`, and `S × T` is `j⁻¹ ∘ L ∘ j`.
-  have hFj : ∀ p ∈ s, F p = j.symm (G (j p)) := fun p hp ↦ by rw [j.eq_symm_apply, hF p hp]
-  have hL : S.prodMap T = (j.symm : W →L[ℝ] X × Y).comp (L.comp (j : X × Y →L[ℝ] W)) :=
-    ContinuousLinearMap.ext fun ⟨a, b⟩ ↦ by
-      have hp (a : X) (b : Y) : ((a, b) : X × Y) = (a, 0) + (0, b) := by simp
-      rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-        ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, j.eq_symm_apply,
-        ContinuousLinearMap.coe_prodMap', Prod.map_apply, hp, hp a, map_add, map_add, map_add,
-        hS, hT]
-  have hd : ∀ p ∈ s, HasFDerivAt (fun p ↦ j.symm (G (j p)))
-      ((j.symm : W →L[ℝ] X × Y).comp ((fderiv ℝ G (j p)).comp (j : X × Y →L[ℝ] W))) p :=
-    fun p hp ↦ j.symm.hasFDerivAt.comp p ((hG p hp).1.hasFDerivAt.comp p j.hasFDerivAt)
-  have hb : ∀ p ∈ s, ‖fderiv ℝ (fun p ↦ j.symm (G (j p))) p - S.prodMap T‖₊ ≤
-      ‖(j.symm : W →L[ℝ] X × Y)‖₊ * ‖(j : X × Y →L[ℝ] W)‖₊ * δ := fun p hp ↦ by
-    rw [(hd p hp).fderiv, hL, ← ContinuousLinearMap.comp_sub, ← ContinuousLinearMap.sub_comp,
-      ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_mul, NNReal.coe_mul, coe_nnNorm, coe_nnNorm]
-    calc _ ≤ ‖(j.symm : W →L[ℝ] X × Y)‖ * ‖fderiv ℝ G (j p) - L‖ * ‖(j : X × Y →L[ℝ] W)‖ :=
-          ContinuousLinearMap.opNorm_comp_comp_le _ _ _
-      _ ≤ ‖(j.symm : W →L[ℝ] X × Y)‖ * δ * ‖(j : X × Y →L[ℝ] W)‖ := by
-          gcongr
-          exact NNReal.coe_le_coe.2 (hG p hp).2
-      _ = _ := by ring
-  exact (hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
-    (fun p hp ↦ (hd p hp).differentiableAt) hb).congr fun p hp ↦ (hFj p hp).symm
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
@@ -159,9 +107,8 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
         (∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) ∧ (∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0) ∧
         ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
   -- Pass from `Eₛ` and `Eᵤ` to the range and the kernel of `P`.
-  obtain rfl : Eₛ = P.range := SetLike.coe_injective (by
-    rw [hEₛ, LinearMap.coe_range, ContinuousLinearMap.coe_coe])
-  obtain rfl : Eᵤ = P.ker := SetLike.coe_injective (by rw [hEᵤ]; ext; simp)
+  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
+  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   have hP' : IsIdempotentElem (P : V →ₗ[ℝ] V) :=
     ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP
   have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
