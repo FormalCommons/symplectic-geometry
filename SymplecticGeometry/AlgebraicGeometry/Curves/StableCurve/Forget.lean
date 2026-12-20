@@ -750,6 +750,25 @@ theorem stabilizeAux_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
     · exact absurd hb.choose_spec (hC.not_isUnmarkedBridge _)
     · rfl
 
+/-- **The stabilization contracts a single bridge.** If a tree of spheres `C` has no tail
+carrying at most one mark, and `v` is its only bridge carrying no mark, then a step of the
+stabilization contracts `v`. If the tree with `v` contracted is stable, the stabilization stops
+there: any number `n + 1` of its steps give that tree, with the map of glued curves of the
+contraction. -/
+theorem stabilizeAux_succ_of_forall_isUnmarkedBridge_eq [Fintype L] {C : TreeCurve L} {v : C.V}
+    (ht : ∀ u, ¬ C.marking.IsContractibleTail u)
+    (hu : ∀ u, C.marking.IsUnmarkedBridge u → u = v) (hv : C.marking.IsUnmarkedBridge v)
+    (hs : (C.contractBridgeOf hv).IsStable) (n : ℕ) :
+    stabilizeAux (n + 1) C = ⟨C.contractBridgeOf hv,
+      contractBridgeMap C.data hv.flagPoint_fst_eq_iff hv.fst_flags_zero_ne_fst_flags_one⟩ := by
+  rw [stabilizeAux, dite_eq_right fun ⟨u, h⟩ ↦ ht u h, dite_eq_left ⟨v, hv⟩]
+  generalize_proofs hb
+  -- The bridge that the stabilization chooses is `v`, the only one.
+  obtain rfl := hu _ hb.choose_spec
+  rw [stabilizeAux_of_isStable hs]
+  -- The two sides differ by the projections of a pair and by `id ∘ g = g`.
+  rfl
+
 /-- **The stabilization of a stable tree is the tree itself.** -/
 theorem stabilize_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable) :
     C.stabilize = C := by
