@@ -13,6 +13,7 @@ public import TauCeti.AlgebraicTopology.Singular.Relative
 import SymplecticGeometry.Algebra.Homology.QuasiIso
 import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -76,7 +77,16 @@ is taken relative to the complement of a collar segment in place of the compleme
   by `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongHom_f`. It is a
   quasi-isomorphism when it is one on the chains of each stratum
   (`SymplecticGeometry.quasiIso_stratifiedChainsAlongHom`), by the column-wise criterion
-  `HomologicalComplex₂.quasiIso_total_map_of_columns`.
+  `HomologicalComplex₂.quasiIso_total_map_of_columns`. Its map of columns
+  (`SymplecticGeometry.stratifiedChainsAlongColumnHom`) is an isomorphism when it is one on
+  each summand (`SymplecticGeometry.isIso_stratifiedChainsAlongColumnHom`).
+* For a greatest stratum `t` of a cell-like stratification, the column of index `0` along `K`,
+  of dimension `dim t`, is the chains of `t` along `K`
+  (`SymplecticGeometry.stratifiedChainsAlongColumnZeroIsoOfIsTop`), and when every point lies in
+  `M^{≤t}` these are the relative chains of `(M, M \ K t)`
+  (`SymplecticGeometry.stratumChainsAlongIsoOfForallLE`). The preimage of a family satisfying
+  the hypothesis of the stratum maps in `σ ⁻¹' T`, for the restricted stratification, satisfies
+  it too (`SymplecticGeometry.preimage_Iic_inter_preimage_val_subset_of_lt`).
 
 ## References
 
@@ -171,6 +181,14 @@ theorem isIso_stratumPairAlongMap (K K' : S → Set M) {s : S} (hK : σ ⁻¹' I
   refine TopPair.isIso_of_isIso_fst_of_surjective_snd _ fun y ↦
     ⟨⟨y.val, y.property.1, fun hy ↦ y.property.2 (hK' ⟨y.property.1, hy⟩)⟩, Subtype.ext ?_⟩
   simp [stratumPairAlongMap_def]
+
+omit [TopologicalSpace M] in
+/-- If a family `K` shrinks along the strata (`M^{≤s} ∩ K s' ⊆ K s` for `s < s'`), then so does
+its preimage in `σ ⁻¹' T`, for the restricted stratification by `T`. -/
+theorem preimage_Iic_inter_preimage_val_subset_of_lt {T : Set S} {K : S → Set M}
+    (hK : ∀ ⦃s s' : S⦄, s < s' → σ ⁻¹' Iic s ∩ K s' ⊆ K s) ⦃s s' : T⦄ (hss' : s < s') :
+    T.restrictPreimage σ ⁻¹' Iic s ∩ Subtype.val ⁻¹' K s' ⊆ Subtype.val ⁻¹' K s :=
+  fun _ hx ↦ hK hss' ⟨hx.1, hx.2⟩
 
 section Preadditive
 
@@ -284,6 +302,24 @@ theorem isZero_stratumChainsAlong {s : S} (hs : σ ⁻¹' Iic s ∩ K s = ∅) (
   rw [TopPair.singularChainComplexFunctor_obj_obj]
   refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
   exact ⟨x.property, fun hx ↦ (hs.subset ⟨x.property, hx⟩ : x.val ∈ (∅ : Set M))⟩
+
+/-- When every point lies in the closed stratum of `t`, the relative chains of
+`(M^{≤t}, M^{≤t} \ K t)` with coefficients in `R` are those of `(M, M \ K t)`: the inclusion of
+pairs is an isomorphism. -/
+def stratumChainsAlongIsoOfForallLE (K : S → Set M) {t : S} (ht : ∀ x, σ x ≤ t) (R : C) :
+    stratumChainsAlong C σ K R t ≅
+      ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ((K t)ᶜ : Set (TopCat.of M))) :=
+  have := TopCat.isIso_restrictPreimagePairMap (X := TopCat.of M) σ (K t)ᶜ (S := Iic t) ht
+  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
+    (asIso (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (K t)ᶜ (Iic t)))
+
+theorem stratumChainsAlongIsoOfForallLE_hom (K : S → Set M) {t : S} (ht : ∀ x, σ x ≤ t)
+    (R : C) :
+    (stratumChainsAlongIsoOfForallLE K ht R).hom =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (K t)ᶜ (Iic t)) :=
+  (rfl)
 
 /-! ### Maps between families of stratum chains -/
 
@@ -461,6 +497,52 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD [Finite S
     · exact absurd ⟨h₁, h₂⟩ htIoo
     all_goals simp
 
+variable (K) in
+/-- For a cell-like stratification with a greatest stratum `t`, the column of index `0` of the
+double complex along `K`, of dimension `dim t`, is isomorphic to the relative chains of
+`(M^{≤t}, M^{≤t} \ K t)`, with coefficients in the line of `t`: the other strata of dimension
+`dim t` are below `t`, so they are empty, and contribute zero. The isomorphism is the projection
+to the summand of `t` (`SymplecticGeometry.stratifiedChainsAlongColumnZeroIsoOfIsTop_hom`). -/
+def stratifiedChainsAlongColumnZeroIsoOfIsTop [Finite S] (h : TauCeti.IsCellLike σ dim) {t : S}
+    (ht : IsTop t) :
+    stratifiedChainsAlongColumn K L (dim t) 0 ≅ stratumChainsAlong C σ K (L.line t) t :=
+  let s : {s : S // dim s = dim t - ↑(0 : ℕ)} := ⟨t, by simp⟩
+  (TauCeti.biproductSubtypeIsoOfIsZero _ (· = s) fun r hr ↦ by
+      by_cases h0 : σ ⁻¹' {r.val} = ∅
+      · refine isZero_stratumChainsAlong ?_ _
+        rw [h.preimage_Iic_eq_empty_iff.2 h0, empty_inter]
+      obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
+      rw [mem_preimage, mem_singleton_iff] at hx
+      have hlt := h.dim_lt_of_lt (hx ▸ lt_of_le_of_ne (ht r.val) fun e ↦ hr (Subtype.ext e))
+      have := r.property
+      rw [hx] at hlt
+      push_cast at this
+      omega).symm ≪≫
+    biproductUniqueIso (Subtype.restrict (· = s)
+      fun r : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦ stratumChainsAlong C σ K (L.line r.val) r.val)
+
+variable (K) in
+/-- The isomorphism `stratifiedChainsAlongColumnZeroIsoOfIsTop` is the projection to the summand
+of the greatest stratum. -/
+@[simp]
+theorem stratifiedChainsAlongColumnZeroIsoOfIsTop_hom [Finite S] (h : TauCeti.IsCellLike σ dim)
+    {t : S} (ht : IsTop t) :
+    (stratifiedChainsAlongColumnZeroIsoOfIsTop K L h ht).hom =
+      biproduct.π (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
+        stratumChainsAlong C σ K (L.line s.val) s.val) ⟨t, by simp⟩ := by
+  simp [stratifiedChainsAlongColumnZeroIsoOfIsTop]
+
+variable (K) in
+/-- The inverse of `stratifiedChainsAlongColumnZeroIsoOfIsTop` is the inclusion of the summand of
+the greatest stratum. -/
+@[simp]
+theorem stratifiedChainsAlongColumnZeroIsoOfIsTop_inv [Finite S] (h : TauCeti.IsCellLike σ dim)
+    {t : S} (ht : IsTop t) :
+    (stratifiedChainsAlongColumnZeroIsoOfIsTop K L h ht).inv =
+      biproduct.ι (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
+        stratumChainsAlong C σ K (L.line s.val) s.val) ⟨t, by simp⟩ := by
+  simp [stratifiedChainsAlongColumnZeroIsoOfIsTop]
+
 section FiniteStrata
 
 variable [Finite S]
@@ -626,6 +708,17 @@ theorem ι_stratifiedChainsAlongColumnHom [Finite S] (i : ℕ) (s : {s : S // di
           (fun s : {s : S // dim s = d - i} ↦ stratumChainsAlong C σ K' (L.line s.val) s.val)
           s := by
   rw [stratifiedChainsAlongColumnHom_def, biproduct.ι_map]
+
+/-- The map of columns from the double complex along `K` to the double complex along `K'` is an
+isomorphism when its map on the chains of each stratum of the column is one. -/
+theorem isIso_stratifiedChainsAlongColumnHom [Finite S] (i : ℕ)
+    (hi : ∀ s : {s : S // dim s = d - i},
+      IsIso (stratumChainsAlongHom σ K K' hKK' (L.line s.val) s.val)) :
+    IsIso (stratifiedChainsAlongColumnHom L d K' hKK' i) := by
+  rw [stratifiedChainsAlongColumnHom_def]
+  exact (biproduct.mapIso fun s : {s : S // dim s = d - i} ↦
+    have := hi s
+    asIso (stratumChainsAlongHom σ K K' hKK' (L.line s.val) s.val)).isIso_hom
 
 /-- The maps of columns commute with the first differentials. -/
 @[reassoc]
