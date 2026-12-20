@@ -663,6 +663,7 @@ theorem normalizationMap_def (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (
 
 /-- At a point whose class lies in the punctured domain, `normalizationMap y₀` is the map `w` at
 that class. -/
+@[simp]
 theorem normalizationMap_of_mem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     {z : Σ _ : x.domain.V, OnePoint ℂ}
     (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
@@ -670,6 +671,7 @@ theorem normalizationMap_of_mem (y₀ : M × AddCircle (1 : ℝ) × orderPolytop
   simp [normalizationMap_def, hz]
 
 /-- At a point whose class is not in the punctured domain, `normalizationMap y₀` is `y₀`. -/
+@[simp]
 theorem normalizationMap_of_notMem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     {z : Σ _ : x.domain.V, OnePoint ℂ}
     (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∉ x.domain.punctured) :
@@ -842,7 +844,7 @@ theorem mk_eq_mk_of_iso {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsSt
 
 /-- **Induction on classes**: a property of all classes of stable trajectories holds once it
 holds for the class of each stable trajectory. -/
-@[elab_as_elim]
+@[elab_as_elim, induction_eliminator]
 theorem ind {motive : trajectoryModuli σ p q → Prop} (h : ∀ x hx, motive (mk x hx))
     (c : trajectoryModuli σ p q) : motive c :=
   Quotient.ind (fun x ↦ h x.val x.property) c
