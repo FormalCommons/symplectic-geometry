@@ -78,8 +78,8 @@ pushforward to the range followed by extension by zero from it
 followed by the pushforward to the range is restriction to the range
 (`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
 `SymplecticGeometry/Topology/Sheaves/Restrict.lean`), and the pushforward along the homeomorphism
-`X ≅ f(X)` is an equivalence (`TopCat.Sheaf.sheafEquivOfIso`), so Mathlib's
-`CategoryTheory.Adjunction.restrictFullyFaithful` applies. The counit is that
+`X ≅ f(X)` is an equivalence (the instance `TopCat.Sheaf.isEquivalence_pushforward_of_isIso`),
+so Mathlib's `CategoryTheory.Adjunction.restrictFullyFaithful` applies. The counit is that
 of the range after these identifications (`Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`).
 Extension by zero along `f` is fully faithful
 (`Topology.IsOpenEmbedding.fullyFaithfulExtendByZero`), so the unit is an isomorphism and
@@ -404,10 +404,6 @@ noncomputable def extendByZeroIsoPushforwardCompExtendByZero :
 /-- Extension by zero along an open embedding preserves finite limits. -/
 instance preservesFiniteLimits_extendByZero [HasFiniteLimits C] :
     PreservesFiniteLimits (hf.extendByZero C) :=
-  -- the pushforward along `X ≅ f(X)` is an equivalence; instance search does not find
-  -- `TopCat.Sheaf.isEquivalence_pushforward_of_isIso` here, so it is applied by hand
-  have : (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).IsEquivalence :=
-    TopCat.Sheaf.isEquivalence_pushforward_of_isIso hf.isoFunctorObjTop.hom C
   comp_preservesFiniteLimits _ _
 
 end Topology.IsOpenEmbedding
@@ -447,8 +443,7 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [
 
 /-- Extension by zero along an open embedding is fully faithful. -/
 noncomputable def fullyFaithfulExtendByZero : (hf.extendByZero C).FullyFaithful :=
-  ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
-      (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C))).comp
+  (Functor.FullyFaithful.ofFullyFaithful (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom)).comp
     ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).fullyFaithfulLOfIsIsoUnit
 
 /-- **Extension by zero along an open embedding is left adjoint to pullback.** For an open
@@ -457,8 +452,7 @@ sheaves `IsOpenEmbedding.sheafPullback` along `f`. Its counit is described by
 `Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`. -/
 noncomputable def extendByZeroAdjunction : hf.extendByZero C ⊣ hf.sheafPullback C :=
   ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).restrictFullyFaithful
-    ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
-        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+    (Functor.FullyFaithful.ofFullyFaithful (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom))
     (Functor.FullyFaithful.id _)
     ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
     (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm)
@@ -476,8 +470,7 @@ theorem extendByZeroAdjunction_counit :
   ext G : 2
   simpa [extendByZeroAdjunction] using
     ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).map_restrictFullyFaithful_counit_app
-      ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
-        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+      (Functor.FullyFaithful.ofFullyFaithful (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom))
       (Functor.FullyFaithful.id _)
       ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
       (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm) G
