@@ -24,7 +24,8 @@ generator. This is one of the one-step operations that generate the order on str
   `Stratum.cut_notMem_cuts_merge`: it keeps the vertices and removes exactly the cut pair at `i`.
 * `Stratum.merge_prod_top`: merging the two factors of `Stratum.prod h (top t₁) (top t₂)` gives
   the top stratum.
-* `Stratum.merge_merge`: two merges, at cut points `i < i'`, commute.
+* `Stratum.merge_merge`: two merges, at cut points `i < i'`, commute; `Stratum.merge_face`: a
+  merge commutes with a face map.
 * `Stratum.factors_merge` (through a given split: `Stratum.factors_merge_of_eq_append`),
   `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
   of the merged stratum are those of `s`, except that the merged factor (of index
@@ -398,6 +399,24 @@ theorem merge_merge {i i' : ℕ} (h₀ : 0 < i) (hii' : i < i') (h₁ : i' < s.m
   congr 4
   · exact Fin.ext ((Fin.val_omitOrderEmb_of_le _ (by simp; omega)).trans (by simp; omega))
   · exact (Fin.val_omitOrderEmb_of_lt h₁ (i := Fin.cast (by simp) ⟨i, by simp; omega⟩) hii').symm
+
+/-! ### A merge of a face -/
+
+/-- A merge and a face map commute: merging two factors of the face `s.face h` of a stratum `s`
+of `t'` gives the face of the stratum that the same merge gives from `s`. -/
+theorem merge_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') (i : ℕ)
+    (h₀ : 0 < i) (h₁ : i < s.m) :
+    (s.face h).merge i h₀ (by rwa [m_face]) = (s.merge i h₀ h₁).face h := by
+  refine ext_of_vertices_cuts
+    (by rw [vertices_merge, vertices_face, vertices_face, vertices_merge]) ?_
+  rw [cuts_merge, cuts_face, cuts_merge, Set.image_image]
+  ext x
+  simp only [Set.mem_image, cut_face]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨Fin.cast (by simp) y, by simpa [Fin.ext_iff] using hy, rfl⟩
+  · rintro ⟨y, hy, rfl⟩
+    exact ⟨Fin.cast (by simp) y, by simpa [Fin.ext_iff] using hy, rfl⟩
 
 end Stratum
 
