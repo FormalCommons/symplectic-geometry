@@ -23,6 +23,12 @@ over the discs that are graphs of `S`-Lipschitz maps over a ball of `Eᵤ`, with
 of every point used kept in the box, and the same for the reversed flow. That `Φ` is a semiflow
 on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.Flow.BoxSemiflow`).
 
+## Main definitions
+
+* `SymplecticGeometry.boxExits Φ r ρ₀ t g`: the exits of the entrance disc `{(g w, w)}` after the
+  transit time `t`, that is, the points `Φ t (g w, w)` whose orbit segment over `[0, t]` stays in
+  the box.
+
 ## Main results
 
 * `SymplecticGeometry.FlowConeEstimates`, `SymplecticGeometry.FlowBoxEstimates`: the time-`s` maps,
@@ -511,6 +517,32 @@ theorem norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
       _ ≤ m * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by gcongr
       _ ≤ _ := hy
 
+/-- The exits of an entrance disc through the box after the transit time `t`: the points
+`Φ t (g w, w)`, `w` in the ball of radius `ρ₀` of `Eᵤ`, whose orbit segment over `[0, t]` lies in
+the box `‖x‖, ‖y‖ ≤ r`.
+
+For `t < 0` the condition on the orbit segment is empty; the results about these sets take
+`t ≥ 0`. -/
+def boxExits (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ t : ℝ) (g : Eᵤ → Eₛ) : Set (Eₛ × Eᵤ) :=
+  {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (g w, w) = x}
+
+/-- The conditions defining the exits of an entrance disc through the box. -/
+@[simp]
+theorem mem_boxExits {ρ₀ t : ℝ} {g : Eᵤ → Eₛ} {x : Eₛ × Eᵤ} :
+    x ∈ boxExits Φ r ρ₀ t g ↔ ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        Φ t (g w, w) = x :=
+  Iff.rfl
+
+/-- For a nonnegative transit time, the exits of an entrance disc lie in the box. -/
+theorem boxExits_subset {ρ₀ t : ℝ} (ht : 0 ≤ t) (g : Eᵤ → Eₛ) :
+    boxExits Φ r ρ₀ t g ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  intro x hx
+  obtain ⟨w, -, hseg, rfl⟩ := mem_boxExits.1 hx
+  exact hseg t ⟨ht, le_rfl⟩
+
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
 `SymplecticGeometry.exists_forall_graphIter_lipschitzOnWith` (with `k < 1 < m` and a slope bound
@@ -519,8 +551,9 @@ theorem norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
 `s`, for the same `S`. Then for every `τ > 0`
 there is `T` such that, for every `S`-Lipschitz map `g₀` on the ball of radius `ρ₀` with values in
 the ball of radius `r` and every real `t ≥ T`, there is a `τ`-Lipschitz map `g` on the ball of
-radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph is `Φ t` of a point of
-the graph of `g₀` whose orbit segment over `[0, t]` stays in the box.
+radius `r`, with sup norm at most `τ`, each point `(g z, z)` of whose graph lies in
+`SymplecticGeometry.boxExits Φ r ρ₀ t g₀`: it is `Φ t` of a point of the graph of `g₀` whose
+orbit segment over `[0, t]` stays in the box.
 
 Compared with Tau Ceti's λ-lemma
 `TauCeti.exists_graph_mem_image_iterate_lipschitzOnWith_tendstoUniformlyOn`, which is about one
@@ -538,9 +571,7 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {τ : ℝ≥0} (hτ : 0 < τ) :
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∃ g : Eᵤ → Eₛ,
-        (∀ z ∈ closedBall (0 : Eᵤ) r, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-          (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-            Φ t (g₀ w, w) = (g z, z)) ∧
+        (∀ z ∈ closedBall (0 : Eᵤ) r, (g z, z) ∈ boxExits Φ r ρ₀ t g₀) ∧
         LipschitzOnWith τ g (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖g z‖ ≤ τ := by
   have hr : 0 ≤ r := hρ₀.le.trans hρ₀r
   -- The time-`v` maps, `0 < v ≤ 1`, keep orbit segments with both ends in the box in the box.
@@ -594,7 +625,7 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
     ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
   have hbox' : ∀ j ≤ n, (Φ 1)^[j] (Φ s (g₀ w, w)) ∈
       closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by rwa [hws]
-  refine ⟨w, hw, ?_, ?_⟩
+  refine mem_boxExits.2 ⟨w, hw, ?_, ?_⟩
   · rw [hts]
     exact forall_mem_box_of_iterate_mem_box hΦ hcont hstab
       hΦs.flowConeEstimates.snd_apply_eq_zero hexp hp
@@ -641,7 +672,7 @@ theorem exists_forall_flow_neg_lipschitzOnWith [NormedSpace ℝ Eₛ] [CompleteS
   refine ⟨T, fun h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, hg, hlip, hsup⟩ := hT h₀ hh₀ hh₀r t ht
   refine ⟨g, fun z hz ↦ ?_, hlip, hsup⟩
-  obtain ⟨w, hw, hseg, heq⟩ := hg z hz
+  obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 (hg z hz)
   refine ⟨w, hw, fun u hu ↦ ⟨(hseg u hu).2, (hseg u hu).1⟩, ?_⟩
   simpa using congrArg Prod.swap heq
 
