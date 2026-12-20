@@ -3195,8 +3195,13 @@ Palais1960.
   unique near the identity on every chart. This is only the part of the
   universality of the Deligne–Mumford family that moves marks on a fixed
   curve, not deformations of the complex structure. The source has it
-  from the universal curve and the étaleness of its orbifold charts, and uses it to let the isomorphisms $\phi_\alpha$ follow the
-  extra marks in the definition of the regular locus. The smooth
+  from the universal curve and the étaleness of its orbifold charts, and
+  uses it to let the isomorphisms $\phi_\alpha$ follow the extra marks in
+  the definition of the regular locus. Since a chart in this sense need
+  not have such unfoldings, the atlas is indexed only by the thickening
+  data whose chart has an unfolding at every point of its base
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`), not by all of them as
+  in the source; the covering argument uses only such data. The smooth
   structure of the orbifold enters only through the smoothness of each
   chart's family and of these unfoldings. A curve counts as stable when
   each of its components satisfies $2g_i-2+n_i>0$
