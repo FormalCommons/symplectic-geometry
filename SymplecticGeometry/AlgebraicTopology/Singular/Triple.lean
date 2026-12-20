@@ -19,6 +19,10 @@ connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` with the outer pair written as `
 `TopPair.singularChainComplexπOfSubset` does for the quotient map of a pair. Composites with maps
 into the relative chains or the relative homology of `(X, A)` then reassociate by `rw`.
 
+For triples `TauCeti.TopTriple.ofInclusions` of nested subsets of one space, whose pairs are of
+the form `TopPair.ofInclusion`, the file also writes the naturality of the connecting morphism
+along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
+
 ## Main definitions and results
 
 * `TauCeti.TopTriple.singularChainComplexShortComplexOfSubset`: the chain sequence of the triple,
@@ -47,6 +51,10 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
   `(A, ∅) ⟶ (X, ∅) ⟶ (X, A)`. `TopPair.singularChainComplexFunctor_obj_map_eq_zero` and
   `TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero` give the
   vanishing of the composite.
+* `TauCeti.TopTriple.singularHomologyδ_ofInclusions_naturality`: the connecting morphism of
+  triples `TauCeti.TopTriple.ofInclusions` of nested subsets `s ⊆ t ⊆ x` of one space is natural
+  along the inclusions `(x, t, s) ⟶ (x', t', s')`, with the maps of pairs written as
+  `TopPair.ofInclusionInclusion`.
 
 ## References
 
