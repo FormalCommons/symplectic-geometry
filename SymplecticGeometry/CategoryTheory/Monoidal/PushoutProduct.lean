@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Pushout-products of split short exact sequences
@@ -166,11 +167,12 @@ def pushoutProductCokernelSplitting :
     (ShortComplex.pushoutProduct (S₁ := .mk f (cokernel.π f) (cokernel.condition f))
       (S₂ := .mk g (cokernel.π g) (cokernel.condition g))
       (Functor.PushoutObjObj.ofHasPushout _ f g)).Splitting :=
-  .pushoutProduct (ShortComplex.ShortExact.splittingOfProjective
-      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel f) })
-    (ShortComplex.ShortExact.splittingOfProjective
-      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel g) })
-    _
+  haveI : Projective (ShortComplex.cokernelSequence f).X₃ := by
+    rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  haveI : Projective (ShortComplex.cokernelSequence g).X₃ := by
+    rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  .pushoutProduct (TauCeti.cokernelSequence_shortExact f).splittingOfProjective
+    (TauCeti.cokernelSequence_shortExact g).splittingOfProjective _
 
 /-- The pushout-product of two monomorphisms with projective cokernels is a monomorphism. -/
 theorem mono_pushoutProduct_hom : Mono (Arrow.mk f □ Arrow.mk g).hom := by

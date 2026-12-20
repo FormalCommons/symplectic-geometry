@@ -18,7 +18,8 @@ source (`LinearMap.finrank_range_of_sup_range_eq_top`), both maps are injective
 the dimensions of the two ranges add up to at least `dim V`, while they are at most `dim A` and
 `dim B`, so all these inequalities are equalities; in particular `dim A + dim B = dim V`, and
 only the inequality needs to be assumed. No finiteness of `V` is assumed. The two
-ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`).
+ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`),
+and `(a, b) ↦ f a + g b` is injective (`LinearMap.injective_coprod_of_sup_range_eq_top`).
 
 A subspace `P` with `range f ⊔ P = ⊤`, such as a complement of the range, is the case where `g`
 is the inclusion of `P`: if `A` is finite-dimensional and `dim A + dim P ≤ dim V`, then `f` is
@@ -77,6 +78,15 @@ are complements of each other. -/
 theorem isCompl_range_of_sup_range_eq_top (h : range f ⊔ range g = ⊤)
     (hd : finrank K A + finrank K B ≤ finrank K V) : IsCompl (range f) (range g) :=
   ⟨disjoint_range_of_sup_range_eq_top h hd, codisjoint_iff.mpr h⟩
+
+/-- If the ranges of `f : A → V` and `g : B → V` span `V` and `dim A + dim B ≤ dim V`, then
+`(a, b) ↦ f a + g b` is injective. -/
+theorem injective_coprod_of_sup_range_eq_top (h : range f ⊔ range g = ⊤)
+    (hd : finrank K A + finrank K B ≤ finrank K V) : Function.Injective (f.coprod g) := by
+  rw [← ker_eq_bot, ker_coprod_of_disjoint_range f g (disjoint_range_of_sup_range_eq_top h hd),
+    ker_eq_bot.2 (injective_of_sup_range_eq_top h hd),
+    ker_eq_bot.2 (injective_of_sup_range_eq_top (sup_comm (range f) _ ▸ h)
+      ((add_comm (finrank K B) _).trans_le hd)), Submodule.prod_bot]
 
 /-- A linear map `f : A → V` out of a finite-dimensional space is injective if there is a
 subspace `P` with `range f ⊔ P = ⊤` and `dim A + dim P ≤ dim V`. -/
