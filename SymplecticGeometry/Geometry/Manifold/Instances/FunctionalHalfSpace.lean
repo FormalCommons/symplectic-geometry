@@ -37,8 +37,7 @@ positive (`ContinuousLinearMap.isInteriorPoint_halfSpaceModelWithCorners_iff`).
 When `E` is finite dimensional, the boundary of a space `M` charted on the half-space is charted on
 the hyperplane `LinearMap.ker f`, one dimension lower
 (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`; the dimension count is
-`ContinuousLinearMap.finrank_ker_eq_of_ne_zero`, from Mathlib's
-`Module.Dual.finrank_ker_add_one_of_ne_zero`). Its charts are the charts of `M` restricted to the
+`Module.Dual.finrank_ker_eq_of_ne_zero`). Its charts are the charts of `M` restricted to the
 boundary and followed by Tau Ceti's projection `ContinuousLinearMap.projKerAlong` onto `ker f`
 along a vector on which `f` is `1`; on the boundary this projection is the identity. A point is on
 the boundary exactly when `f` vanishes at its image under any chart whose source contains it
@@ -248,16 +247,6 @@ private theorem coe_frontierHomeomorph_symm (y : LinearMap.ker (f : E →ₗ[ℝ
     ((frontierHomeomorph E f hf).symm y : {x : E | 0 ≤ f x}) =
       (f.halfSpaceModelWithCorners hf).symm (y : E) :=
   (f.halfSpaceModelWithCorners_symm_apply hf (LinearMap.mem_ker.1 y.property).ge).symm
-
-include hf in
-/-- The hyperplane `ker f` of a nonzero functional `f` on a space of dimension `n + 1` has
-dimension `n`. -/
-theorem finrank_ker_eq_of_ne_zero {n : ℕ} (hn : Module.finrank ℝ E = n + 1) :
-    Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) = n := by
-  have := Module.finite_of_finrank_eq_succ hn
-  have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[ℝ] ℝ))
-    (fun h ↦ hf (coe_injective h))
-  omega
 
 variable [FiniteDimensional ℝ E] (M)
 
