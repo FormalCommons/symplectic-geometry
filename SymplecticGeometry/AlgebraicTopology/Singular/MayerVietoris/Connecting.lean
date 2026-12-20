@@ -16,7 +16,7 @@ Let `U` and `V` be open subsets of a space `X` with `U ∪ V = X`. The Mayer–V
 morphism `TopCat.mayerVietorisδ : Hₙ(X) ⟶ Hₘ(U ∩ V)`, `m + 1 = n`, is the composite of the map
 `Hₙ(X) ⟶ Hₙ(X, V)`, of the inverse of the excision isomorphism `Hₙ(U, U ∩ V) ≅ Hₙ(X, V)`, of the
 connecting morphism of the pair `(U, U ∩ V)` and of the map induced by the homeomorphism
-`TopPair.interPairSndHomeomorph U V` from the preimage of `V` in `U` onto `U ∩ V`
+`Homeomorph.Set.preimageValInter U V` from the preimage of `V` in `U` onto `U ∩ V`
 (`TopCat.mayerVietorisδ_eq_singularHomologyδ_left`). The same composite with the
 roles of `U` and `V` exchanged is its negative
 (`TopCat.mayerVietorisδ_eq_neg_singularHomologyδ_right`). The signs come from Tau Ceti's
@@ -41,7 +41,7 @@ both sides in `Hₙ(X, U)` and in `Hₙ(X, V)`. There one summand gives back the
 cancels against its inverse (`TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`),
 and the other vanishes, as `(U, U ∩ V) ⟶ (X, U)` factors through `(U, U)`
 (`TopPair.singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset`). These lemmas on maps of
-pairs, and `TopPair.interPairSndHomeomorph`, are in `Singular/PairMap.lean`.
+pairs, and `TopPair.interPairSndIso`, are in `Singular/PairMap.lean`.
 
 ## Main results
 
@@ -195,7 +195,7 @@ variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
 `X` by `U` and `V`, the connecting morphism `Hₙ(X) ⟶ Hₘ(U ∩ V)` is the map `Hₙ(X) ⟶ Hₙ(X, V)`,
 followed by the inverse of the excision isomorphism `Hₙ(U, U ∩ V) ≅ Hₙ(X, V)`, by the connecting
 morphism of the pair `(U, U ∩ V)`, and by the map induced by the homeomorphism
-`TopPair.interPairSndHomeomorph U V` from the preimage of `V` in `U` onto `U ∩ V`. -/
+`Homeomorph.Set.preimageValInter U V` from the preimage of `V` in `U` onto `U ∩ V`. -/
 theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n := by lia) :
     mayerVietorisδ R hU hV hUV n m h =
       (TopPair.ofSubset V).singularHomologyπ R n ≫
@@ -257,7 +257,7 @@ theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n :=
 `X` by `U` and `V`, the connecting morphism `Hₙ(X) ⟶ Hₘ(U ∩ V)` is the negative of the map
 `Hₙ(X) ⟶ Hₙ(X, U)`, followed by the inverse of the excision isomorphism
 `Hₙ(V, U ∩ V) ≅ Hₙ(X, U)`, by the connecting morphism of the pair `(V, U ∩ V)`, and by the map
-induced by the homeomorphism `TopPair.interPairSndHomeomorph V U` from the preimage of `U` in `V`
+induced by the homeomorphism `Homeomorph.Set.preimageValInter V U` from the preimage of `U` in `V`
 onto `V ∩ U`, followed by the identification of `V ∩ U` with `U ∩ V`. -/
 theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 = n := by lia) :
     mayerVietorisδ R hU hV hUV n m h =
