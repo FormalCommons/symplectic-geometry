@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
+public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import Mathlib.Topology.Sheaves.Stalks
 
 /-!
@@ -283,7 +284,8 @@ def orientationSheafBoundaryMap (hn : Module.finrank ℝ E = n + 1) :
       exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
     relativeConeHomologyZeroSheafBoundaryMap k
       (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
-      (f.finrank_ker_eq_of_ne_zero hf hn)
+      (Module.Dual.finrank_ker_eq_of_ne_zero
+        (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn)
 
 /-- `orientationSheafBoundaryMap` is `orientationSheafRelativeConeIso` followed by the boundary
 map `relativeConeHomologyZeroSheafBoundaryMap` of the relative cone at `N = ∂M`. -/
@@ -297,7 +299,8 @@ theorem orientationSheafBoundaryMap_def (hn : Module.finrank ℝ E = n + 1) :
           exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
         relativeConeHomologyZeroSheafBoundaryMap k
           (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
-          (f.finrank_ker_eq_of_ne_zero hf hn) :=
+          (Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn) :=
   (rfl)
 
 /-- **The boundary map of the orientation sheaf is an isomorphism on stalks at boundary

@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Dual
 public import Mathlib.Topology.Algebra.Projectivization
+import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 
 /-!
 # The quarter turn `(s, t) ↦ (t, -s)` of a plane and the line map it induces
@@ -108,7 +109,7 @@ theorem mem_span_singleton_perpLinearEquiv_iff {w : Fin 2 → K} (hw : w ≠ 0) 
   have hf : f ≠ 0 := by simpa [f] using hw
   have hk : LinearMap.ker f = K ∙ perpLinearEquiv K w :=
     eq_span_singleton_of_mem_of_finrank_eq_one
-      (by have := f.finrank_ker_add_one_of_ne_zero hf; simp at this; omega)
+      (f.finrank_ker_eq_of_ne_zero hf (by simp))
       (by simpa [f] using dotProduct_perpLinearEquiv_self w) (by simpa using hw)
   simp [← hk, f]
 
