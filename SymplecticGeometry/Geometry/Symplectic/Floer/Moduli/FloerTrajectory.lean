@@ -14,6 +14,9 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
+import SymplecticGeometry.Dynamics.Flow.Translation
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
+import TauCeti.Algebra.Order.Floor.Ring
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import Mathlib.CategoryTheory.IsomorphismClasses
 import SymplecticGeometry.CategoryTheory.Conj
@@ -58,6 +61,9 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
 * `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`: the automorphism group of a
   trajectory in the groupoid is that isotropy group.
+* `SymplecticGeometry.Floer.Trajectory.IsTrivialComponent`: the components of the domain on which
+  the data of a trajectory do not move: spheres on which `u` is constant, and cylinders whose flow
+  line is constant and whose map is invariant under the translations in `s`.
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   with `SymplecticGeometry.Floer.trajectoryModuli.mk`,
   `SymplecticGeometry.Floer.trajectoryModuli.ind` and
@@ -94,6 +100,14 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   isomorphism.
 * `SymplecticGeometry.Floer.trajectoryModuli.mk_eq_mk_iff`: two stable trajectories have the same
   class exactly when they are isomorphic.
+* `SymplecticGeometry.Floer.Trajectory.isTrivialComponent_cylinders_of_cylinderMap_add`: a
+  cylinder whose map and flow line are preserved by a nonzero translation in `s` is trivial; on a
+  trivial cylinder `w` is invariant under every such translation
+  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.map_cylinderPoint_add`).
+* `SymplecticGeometry.Floer.Trajectory.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq` and
+  `SymplecticGeometry.Floer.Trajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
+  cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
+  identity unless the cylinder is trivial.
 
 ## Implementation notes
 
@@ -548,13 +562,8 @@ theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.lengt
       Complex.cylinderExp (e.cylinderShift i, 0) := by
     rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
   ext1
-  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, TrajectoryDomain.coe_cylinderPoint,
-    TrajectoryDomain.coe_cylinderPoint, NodalGluing.Iso.gluedCurveHomeomorph_mk,
-    ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-    TrajectoryDomain.componentDiffeomorph_cylinders_coe, TrajectoryDomain.vertexEquiv_cylinders,
-    ha, ← Complex.cylinderExp_add]
-  congr 4
-  ext <;> simp [add_comm]
+  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint, ha,
+    ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
 
 /-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
 the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
@@ -568,8 +577,7 @@ variable (x) in
 /-- The identity of a trajectory translates each cylinder by `0`. -/
 @[simp]
 theorem cylinderShift_id (i : Fin (x.domain.length + 1)) : cylinderShift (𝟙 x) i = 0 := by
-  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_id, TrajectoryDomain.puncturedHomeomorph_refl,
-    Homeomorph.refl_apply, id_eq, TrajectoryDomain.cylinderCoord_cylinderPoint]
+  simp [cylinderShift_def, Complex.cylinderCoord_fst]
 
 /-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
@@ -578,8 +586,7 @@ theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.lengt
     cylinderShift (e ≫ e') i = e.cylinderShift i +
       e'.cylinderShift
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
-  rw [cylinderShift_eq_fst_cylinderCoord]
-  simp [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.puncturedHomeomorph_trans]
+  simp [cylinderShift_def, Complex.cylinderCoord_mul]
 
 /-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
 negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
@@ -777,6 +784,158 @@ end Iso
 /-- A trajectory isomorphic to a stable one is stable. -/
 theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) : y.IsStable :=
   (Iso.isStable_iff e).1 hx
+
+/-! #### Trivial components -/
+
+/-- **A trivial component** of the domain of a trajectory: a component `v` on which the data of
+the trajectory do not move. On a cylinder `v = x.domain.cylinders i`, the flow line `ℓ i` is
+constant and the map of the cylinder takes the same value at `(s, t)` and `(s', t)`
+(`isTrivialComponent_cylinders_iff`); on a component that is not a cylinder, the map `u` is
+constant (`isTrivialComponent_iff_of_notMem_range`). -/
+def IsTrivialComponent (v : x.domain.V) : Prop :=
+  (∀ i, x.domain.cylinders i = v → (∀ s s', x.flowLine i s = x.flowLine i s') ∧
+    ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) ∧
+  ∀ hv : v ∉ range x.domain.cylinders, ∀ z z', x.sphereMap hv z = x.sphereMap hv z'
+
+theorem isTrivialComponent_def (v : x.domain.V) : x.IsTrivialComponent v ↔
+    (∀ i, x.domain.cylinders i = v → (∀ s s', x.flowLine i s = x.flowLine i s') ∧
+      ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t)) ∧
+    ∀ hv : v ∉ range x.domain.cylinders, ∀ z z', x.sphereMap hv z = x.sphereMap hv z' :=
+  .rfl
+
+/-- **A trivial cylinder**: the cylinder `i` is trivial exactly when its flow line is constant and
+its map is invariant under every change of `s` with `t` fixed. -/
+theorem isTrivialComponent_cylinders_iff (i : Fin (x.domain.length + 1)) :
+    x.IsTrivialComponent (x.domain.cylinders i) ↔
+      (∀ s s', x.flowLine i s = x.flowLine i s') ∧
+        ∀ s s' t, x.cylinderMap i (s, t) = x.cylinderMap i (s', t) := by
+  rw [isTrivialComponent_def]
+  refine ⟨fun h ↦ h.1 i rfl, fun h ↦ ⟨fun j hj ↦ ?_, fun hv ↦ (hv (mem_range_self i)).elim⟩⟩
+  rwa [x.domain.cylinders_injective hj]
+
+/-- **A trivial sphere**: a component that is not a cylinder is trivial exactly when the map `u` is
+constant on it. -/
+theorem isTrivialComponent_iff_of_notMem_range {v : x.domain.V}
+    (hv : v ∉ range x.domain.cylinders) :
+    x.IsTrivialComponent v ↔ ∀ z z', x.sphereMap hv z = x.sphereMap hv z' := by
+  rw [isTrivialComponent_def]
+  exact ⟨fun h ↦ h.2 hv, fun h ↦ ⟨fun i hi ↦ (hv ⟨i, hi⟩).elim, fun _ ↦ h⟩⟩
+
+/-- **On a trivial cylinder, `w` is invariant under the translations in `s`**: if the cylinder
+`i` is trivial, the map `w` takes the same value at the points with coordinates `(s + c, t)` and
+`(s, t)` of that cylinder, for every `c`. -/
+theorem IsTrivialComponent.map_cylinderPoint_add {i : Fin (x.domain.length + 1)}
+    (h : x.IsTrivialComponent (x.domain.cylinders i)) (c s t : ℝ) :
+    x.map (x.domain.cylinderPoint i (s + c, t)) = x.map (x.domain.cylinderPoint i (s, t)) := by
+  obtain ⟨hℓ, hu⟩ := (x.isTrivialComponent_cylinders_iff i).1 h
+  simp only [map_cylinderPoint, ← cylinderMap_apply, hu (s + c) s t, Prod.mk.injEq, true_and]
+  exact Subtype.ext (by rw [SimplexFlowLine.coe_curve_apply, SimplexFlowLine.coe_curve_apply, hℓ])
+
+/-- **The cylinder lemma.** If a translation by `c ≠ 0` in `s` preserves the map of the cylinder
+`i` and its flow line, then the cylinder is trivial. A function of `s` with a nonzero period that
+converges as `s → ±∞` is constant, and a flow line fixed by a nonzero translation is constant
+(`SimplexFlowLine.vadd_left_injective`). -/
+theorem isTrivialComponent_cylinders_of_cylinderMap_add {i : Fin (x.domain.length + 1)} {c : ℝ}
+    (hc : c ≠ 0) (hu : ∀ s t, x.cylinderMap i (s + c, t) = x.cylinderMap i (s, t))
+    (hℓ : c +ᵥ x.flowLine i = x.flowLine i) : x.IsTrivialComponent (x.domain.cylinders i) := by
+  rw [isTrivialComponent_cylinders_iff]
+  refine ⟨fun s s' ↦ ?_, fun s s' t ↦ ?_⟩
+  · -- A flow line that is not constant has no nonzero period.
+    have hconst : (x.flowLine i).startVertex = (x.flowLine i).endVertex := by
+      by_contra hne
+      exact hc (SimplexFlowLine.vadd_left_injective hne (hℓ.trans (zero_vadd ℝ _).symm))
+    have := (x.flowLine i).startVertex_eq_endVertex_iff_forall_apply_eq.1 hconst
+    rw [this s, this s']
+  · -- `M` is `T1` as a charted space over a Hausdorff model.
+    have := I.t1Space M
+    -- Reduce `t` to `Int.fract t ∈ [0, 1]`, where the limits at the ends are given.
+    have hfract (s : ℝ) := (Function.Periodic.apply_fract
+      (f := fun t ↦ x.cylinderMap i (s, t)) (x.cylinderMap_add_one i s) t).symm
+    rw [hfract s, hfract s']
+    set t₀ : unitInterval := ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
+    -- The map at height `t₀` has the period `c` and converges at both ends.
+    have hper : Function.Periodic (fun s ↦ x.cylinderMap i (s, t₀)) c := (hu · t₀)
+    have hlim {l : Filter ℝ} {y : M} (h : Tendsto (x.cylinderMap i) (l ×ˢ 𝓝 (t₀ : ℝ)) (𝓝 y)) :
+        Tendsto (fun s ↦ x.cylinderMap i (s, t₀)) l (𝓝 y) :=
+      h.comp (tendsto_id.prodMk tendsto_const_nhds)
+    rcases hc.lt_or_gt with hc | hc
+    · rw [hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s,
+        hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s']
+    · rw [hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s,
+        hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s']
+
+/-- **The automorphisms of a cylinder that preserve `w` are translations in `s`.** Let `φ` be a
+diffeomorphism of the component of the cylinder `i` that fixes the special points of that
+component and preserves the map `w` there, extended to the normalization by any value `y₀`
+(`normalizationMap`). Then `φ` is the dilation `z ↦ e^{2πc} z` for some real `c`, the translation
+by `c` in `s`, and this translation preserves the map and the flow line of the cylinder. A
+rotation in `t` is ruled out by the second component of `w`, the coordinate `t`. -/
+theorem exists_apply_coe_eq_exp_mul_of_normalizationMap_eq
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (i : Fin (x.domain.length + 1))
+    (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+      (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)))
+    (hφ : ∀ z, x.normalizationMap y₀
+        ⟨x.domain.cylinders i, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+      x.normalizationMap y₀ ⟨x.domain.cylinders i, z⟩) :
+    ∃ c : ℝ, (∀ z : ℂ, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z =
+        ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ)) ∧
+      (∀ s t, x.cylinderMap i (s + c, t) = x.cylinderMap i (s, t)) ∧
+      c +ᵥ x.flowLine i = x.flowLine i := by
+  have hfix {z} (hz : z ∈ x.domain.marking.specialPoints (x.domain.cylinders i)) :=
+    Diffeomorph.apply_eq_of_mem_fixingSubgroup φ.property
+      ((StableCurve.TreeCurve.specialPoints_markingSumEmpty _ _).symm ▸ hz)
+  obtain ⟨a, ha⟩ := (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ).exists_apply_coe_eq_mul
+    (by simp) (hfix (x.domain.zero_mem_specialPoints_cylinders i))
+    (hfix (x.domain.infty_mem_specialPoints_cylinders i))
+  set c := (Complex.cylinderCoord (a : ℂ)).1
+  -- The equation `w ∘ φ = w` at the point with coordinates `(s, t)` of the cylinder.
+  have hw (s t : ℝ) := hφ ((Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)
+  have hmul (s t : ℝ) : (a : ℂ) * Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) =
+      Complex.cylinderExp ((s, (t : AddCircle (1 : ℝ))) + Complex.cylinderCoord (a : ℂ)) := by
+    rw [Complex.cylinderExp_add, Complex.cylinderExp_cylinderCoord a.ne_zero, mul_comm]
+  simp only [ha, hmul, x.normalizationMap_of_mem y₀ (x.domain.mk_coe_mem_punctured _
+      (Complex.cylinderExp_ne_zero _)), x.map_mk_cylinders i (Complex.cylinderExp_ne_zero _),
+    Complex.cylinderCoord_cylinderExp, Prod.mk.injEq] at hw
+  -- No rotation: the coordinate `t` is preserved.
+  have hθ : (Complex.cylinderCoord (a : ℂ)).2 = 0 := by simpa using (hw 0 0).2.1
+  have hsum (s t : ℝ) : (s, (t : AddCircle (1 : ℝ))) + Complex.cylinderCoord (a : ℂ) =
+      (s + c, (t : AddCircle (1 : ℝ))) := Prod.ext rfl (by rw [Prod.snd_add, hθ, add_zero])
+  simp only [hsum] at hw
+  refine ⟨c, fun z ↦ ?_, fun s t ↦ ?_, SimplexFlowLine.ext fun s ↦ ?_⟩
+  · rw [ha, ← Complex.cylinderExp_cylinderCoord a.ne_zero, Complex.cylinderExp_def, hθ,
+      AddCircle.toCircle_zero, Circle.coe_one, mul_one]
+  · have hpt (s : ℝ) : x.domain.cylinderPoint i (s, t) = ⟨_, x.domain.mk_coe_mem_punctured _
+        (Complex.cylinderExp_ne_zero (s, (t : AddCircle (1 : ℝ))))⟩ :=
+      Subtype.ext (x.domain.coe_cylinderPoint i _)
+    rw [cylinderMap_apply, cylinderMap_apply, hpt, hpt]
+    exact (hw s t).1
+  · rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
+      ← SimplexFlowLine.coe_curve_apply, (hw s 0).2.2]
+
+/-- **On a cylinder that is not trivial, only the identity preserves `w`.** A diffeomorphism of
+the component of a cylinder that is not trivial, fixing the special points of that component and
+preserving the map `w` there (extended to the normalization by any value `y₀`), is the identity.
+-/
+theorem eq_one_of_normalizationMap_eq (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {i : Fin (x.domain.length + 1)} (hi : ¬x.IsTrivialComponent (x.domain.cylinders i))
+    (φ : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞)
+      (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)))
+    (hφ : ∀ z, x.normalizationMap y₀
+        ⟨x.domain.cylinders i, (φ : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z⟩ =
+      x.normalizationMap y₀ ⟨x.domain.cylinders i, z⟩) :
+    φ = 1 := by
+  obtain ⟨c, hc, hu, hℓ⟩ := x.exists_apply_coe_eq_exp_mul_of_normalizationMap_eq y₀ i φ hφ
+  obtain rfl : c = 0 := by
+    by_contra hc0
+    exact hi (x.isTrivialComponent_cylinders_of_cylinderMap_add hc0 hu hℓ)
+  refine Subtype.ext (Diffeomorph.ext fun z ↦ ?_)
+  induction z using OnePoint.rec with
+  | infty =>
+    rw [OneMemClass.coe_one, Diffeomorph.one_apply]
+    refine Diffeomorph.apply_eq_of_mem_fixingSubgroup φ.property ?_
+    rw [StableCurve.TreeCurve.specialPoints_markingSumEmpty]
+    exact x.domain.infty_mem_specialPoints_cylinders i
+  | coe z => simp [hc]
 
 end Trajectory
 

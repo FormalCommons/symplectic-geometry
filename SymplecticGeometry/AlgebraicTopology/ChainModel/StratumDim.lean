@@ -79,13 +79,17 @@ subcomplex of a stratum `t'` only if `t ≤ t'`. -/
 theorem le_of_card_eq_of_mem_subcomplex {σ : Finset X.triangulation.ι} {t t' : X.Idx}
     (ht : σ ∈ X.subcomplex t) (hcard : σ.card = X.dim t + 1) (ht' : σ ∈ X.subcomplex t') :
     t ≤ t' := by
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq (X.subcomplex_le t ht)
-  have hsupp : (X.triangulation.e.symm (X.triangulation.e y)).val.support = σ := by
-    rw [Homeomorph.symm_apply_apply, hy]
-  have hx : X.stratum (X.triangulation.e y) = t :=
+  obtain ⟨x, hsupp, hx⟩ := X.exists_support_eq (X.subcomplex_le t ht)
+  have hxt : X.stratum x = t :=
     X.stratum_eq_of_card_eq (by rwa [hsupp]) (by rw [hsupp, hcard])
-  rw [← hx, X.stratum_le_iff, hsupp]
-  exact ht'
+  exact hxt ▸ (hx t').mpr ht'
+
+/-- A face with `X.dim t + 1` vertices of the subcomplex of a stratum `t` of a cell lies in the
+subcomplex of a stratum `t'` exactly when `t ≤ t'`. -/
+theorem mem_subcomplex_iff_le_of_card_eq {σ : Finset X.triangulation.ι} {t t' : X.Idx}
+    (ht : σ ∈ X.subcomplex t) (hcard : σ.card = X.dim t + 1) :
+    σ ∈ X.subcomplex t' ↔ t ≤ t' :=
+  ⟨X.le_of_card_eq_of_mem_subcomplex ht hcard, fun h => X.subcomplex_mono h ht⟩
 
 /-- If a face with `X.dim s` vertices lies in the subcomplex of a stratum `t < s` of a cell,
 then `t` has dimension `X.dim s - 1`. -/

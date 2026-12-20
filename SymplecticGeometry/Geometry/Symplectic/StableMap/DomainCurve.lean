@@ -18,6 +18,7 @@ public import TauCeti.Geometry.Symplectic.AlmostComplex
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Submersion.Basic
@@ -1074,14 +1075,11 @@ instance finite_auxiliaryAut_fibre (b : c.B) :
 
 /-- A marked curve isomorphic to the curve over a point of the base of a chart has finitely many
 automorphisms. -/
-theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type} {X : ι → Type}
+theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type*} {X : ι → Type*}
     [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
     {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ m) :=
-  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
-  let C : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r) := ⟨ι, Flag, X, d, m⟩
-  let e : C ≅ c.fibre b := (Groupoid.isoEquivHom _ _).symm φ
-  Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) (e.homCongr e).symm
+  Finite.of_equiv _ φ.autCongr.symm.toEquiv
 
 /-- The value of a mark at `b` lies over `b`. -/
 @[simp]

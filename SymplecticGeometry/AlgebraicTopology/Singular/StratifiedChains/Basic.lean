@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.HomotopyCofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongToCompl
-import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -270,15 +269,13 @@ def stratumChainsIsoOfForallLE {t : S} (ht : ∀ x, σ x ≤ t) (R : C) :
     stratumChains C σ p R t ≅
       ((TopPair.singularChainComplexFunctor C).obj R).obj
         (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
-  have := TopCat.isIso_restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (S := Iic t) ht
-  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
-    (asIso (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)))
+  stratumChainsAlongIsoOfForallLE (fun _ ↦ {p}) ht R
 
 theorem stratumChainsIsoOfForallLE_hom {t : S} (ht : ∀ x, σ x ≤ t) (R : C) :
     (stratumChainsIsoOfForallLE p ht R).hom =
       ((TopPair.singularChainComplexFunctor C).obj R).map
-        (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)) :=
-  (rfl)
+        (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t)) := by
+  rw [stratumChainsIsoOfForallLE, stratumChainsAlongIsoOfForallLE_hom]
 
 /-- A stratum map into the chains of `t`, followed by `stratumChainsIsoOfForallLE`, is the map
 from the chains of the lower stratum along the inclusion of pairs into `(M, M \ {p})`, with the
@@ -382,19 +379,7 @@ isomorphism is the projection to the summand of `t`
 def stratifiedChainsColumnZeroIsoOfIsTop [Finite S] (h : TauCeti.IsCellLike σ dim) {t : S}
     (ht : IsTop t) :
     stratifiedChainsColumn p L (dim t) 0 ≅ stratumChains C σ p (L.line t) t :=
-  let s : {s : S // dim s = dim t - ↑(0 : ℕ)} := ⟨t, by simp⟩
-  (TauCeti.biproductSubtypeIsoOfIsZero _ (· = s) fun r hr ↦ by
-      by_cases h0 : σ ⁻¹' {r.val} = ∅
-      · exact isZero_stratumChains h h0 _
-      obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
-      rw [mem_preimage, mem_singleton_iff] at hx
-      have hlt := h.dim_lt_of_lt (hx ▸ lt_of_le_of_ne (ht r.val) fun e ↦ hr (Subtype.ext e))
-      have := r.property
-      rw [hx] at hlt
-      push_cast at this
-      omega).symm ≪≫
-    biproductUniqueIso (Subtype.restrict (· = s)
-      fun r : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦ stratumChains C σ p (L.line r.val) r.val)
+  stratifiedChainsAlongColumnZeroIsoOfIsTop _ L h ht
 
 /-- The isomorphism `stratifiedChainsColumnZeroIsoOfIsTop` is the projection to the summand of
 the greatest stratum. -/
@@ -404,7 +389,7 @@ theorem stratifiedChainsColumnZeroIsoOfIsTop_hom [Finite S] (h : TauCeti.IsCellL
     (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).hom =
       biproduct.π (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
         stratumChains C σ p (L.line s.val) s.val) ⟨t, by simp⟩ := by
-  simp [stratifiedChainsColumnZeroIsoOfIsTop]
+  rw [stratifiedChainsColumnZeroIsoOfIsTop, stratifiedChainsAlongColumnZeroIsoOfIsTop_hom]
 
 /-- The inverse of `stratifiedChainsColumnZeroIsoOfIsTop` is the inclusion of the summand of the
 greatest stratum. -/
@@ -414,7 +399,7 @@ theorem stratifiedChainsColumnZeroIsoOfIsTop_inv [Finite S] (h : TauCeti.IsCellL
     (stratifiedChainsColumnZeroIsoOfIsTop p L h ht).inv =
       biproduct.ι (fun s : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦
         stratumChains C σ p (L.line s.val) s.val) ⟨t, by simp⟩ := by
-  simp [stratifiedChainsColumnZeroIsoOfIsTop]
+  rw [stratifiedChainsColumnZeroIsoOfIsTop, stratifiedChainsAlongColumnZeroIsoOfIsTop_inv]
 
 section FiniteStrata
 

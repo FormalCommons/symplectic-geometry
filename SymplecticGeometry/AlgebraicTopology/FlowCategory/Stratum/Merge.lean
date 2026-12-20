@@ -22,6 +22,8 @@ generator. This is one of the one-step operations that generate the order on str
 * `Stratum.codim_merge`: merging lowers the codimension by one; `Stratum.vertices_merge`,
   `Stratum.cuts_merge`, `Stratum.cuts_merge_eq_diff`, `Stratum.insert_cut_cuts_merge` and
   `Stratum.cut_notMem_cuts_merge`: it keeps the vertices and removes exactly the cut pair at `i`.
+* `Stratum.merge_prod_top`: merging the two factors of `Stratum.prod h (top t₁) (top t₂)` gives
+  the top stratum.
 * `Stratum.merge_merge`: two merges, at cut points `i < i'`, commute.
 * `Stratum.factors_merge` (through a given split: `Stratum.factors_merge_of_eq_append`),
   `Stratum.factor_merge_of_lt`, `Stratum.factor_merge_of_le`: the factors
@@ -372,6 +374,15 @@ lemma factors_merge_of_eq_append {pre post : List (Triple P)} {u₁ u₂ : Tripl
   exact s.factors_merge i h₀ h₁
 
 end
+
+/-- Merging the two factors of the stratum `prod h (top t₁) (top t₂)`, for a product map
+`h : t.IsProd t₁ t₂`, gives the top stratum of `t`. -/
+lemma merge_prod_top {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    (prod h (top t₁) (top t₂)).merge 1 one_pos (by simp) = top t := by
+  refine (codim_eq_zero_iff _).1 ?_
+  have := (prod h (top t₁) (top t₂)).codim_merge 1 one_pos (by simp)
+  simp only [codim_prod, codim_top] at this
+  omega
 
 /-! ### Two merges -/
 
