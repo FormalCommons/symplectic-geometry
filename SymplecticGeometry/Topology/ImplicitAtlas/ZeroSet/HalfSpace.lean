@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
+public import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 
 /-!
@@ -61,16 +62,14 @@ can be passed to `SectionThickeningIndex.liftHalfSpaceChart` and its lemmas as i
 under `rw`. -/
 abbrev zeroSetHalfSpaceInChart (b₀ : B) :
     Set (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) :=
-  {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-      (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
-    thickenedSectionInChart s J b₀ p = 0}
+  {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p ∧ thickenedSectionInChart s J b₀ p = 0}
 
 /-- A point `(y, v)` lies in the zero set of `f_J` in the half-space when `0 ≤ y₀` and
 `f_J (y, v) = 0`. -/
 theorem mem_zeroSetHalfSpaceInChart {b₀ : B}
     {p : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)} :
-    p ∈ zeroSetHalfSpaceInChart s J b₀ ↔ 0 ≤ p.1 0 ∧ thickenedSectionInChart s J b₀ p = 0 :=
-  Iff.rfl
+    p ∈ zeroSetHalfSpaceInChart s J b₀ ↔ 0 ≤ p.1 0 ∧ thickenedSectionInChart s J b₀ p = 0 := by
+  rw [mem_ofPred_eq, euclideanHalfSpaceProdFunctional_apply]
 
 /-- The thickening in a chart lies in the zero set of `f_J` in the half-space `{(y, v) | 0 ≤ y₀}`,
 since the target of an extended chart of `B` lies in the range `{y | 0 ≤ y₀}` of `𝓡∂ (d + 1)`. -/
