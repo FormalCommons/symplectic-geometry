@@ -757,9 +757,10 @@ by the building issues of the other parts named.
    `Circle/Chains/Basic.lean`: the universal space, the Borel constructions as principal bundles, the cone, transfer,
    injectivity; the product in `Circle/CrossProduct.lean`. No blockers.
 3. **Equivariant chains compute equivariant homology.**
-   `homologyIso`, in a file of its own under `Circle/`; then, in
-   `Circle/LineBundle.lean`, `Circle/Gysin.lean` and `Circle/LocalChains.lean`
-   respectively, the line bundle, the Gysin sequence with the Euler class and the trivial
+   The line bundle in `Circle/LineBundle.lean`; then `homologyIso`, in a
+   file of its own under `Circle/`; in `Circle/Gysin.lean` and
+   `Circle/LocalChains.lean` respectively, the Gysin sequence with its
+   identification with the Euler class (which comes after `homologyIso`) and the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
    part 68's `OrientationSheaf.lean`.
