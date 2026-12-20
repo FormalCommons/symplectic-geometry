@@ -6,12 +6,11 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
-import Mathlib.Analysis.Calculus.Implicit
+import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.ZeroSet
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.BoundaryChart
-import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
-import TauCeti.Topology.OpenPartialHomeomorph.Constructions
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The charts of the atlas of a section in the interior
@@ -36,15 +35,13 @@ near `x` is an open subset of the zero set of
 open half-space `{y | 0 < y₀}` (`TauCeti.extChartAt_self_apply_pos`), the map `f_J` is `C¹`
 near `(φ b, v)` (`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`), and its
 derivative together with the projection `(y, v) ↦ v_(J \ I)` is onto
-(`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`). The implicit
-function theorem `HasStrictFDerivAt.implicitToOpenPartialHomeomorph`, restricted to the zero set
-by `OpenPartialHomeomorph.subtypeCoord`, then gives a chart of that zero set, which
-`OpenPartialHomeomorph.liftOpenEmbedding` carries back to `X_J` along the inverse of
-`SectionThickeningIndex.thickeningChart`. The construction of the chart adapts the proof of Tau
-Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`, the same
-statement for a map on an open subset of a vector space, and the count of dimensions is that
-theorem's step `TauCeti.ImplicitAtlas.ThickeningData.finrank_ker_eq`, private in Tau Ceti and
-copied in `SymplecticGeometry/Topology/ImplicitAtlas/ZeroSet.lean`.
+(`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`). Inside the open
+half-space, the zero set of `f_J` in the half-space is the whole zero set of `f_J`, so the
+implicit function chart `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq`
+gives a chart of it near `(φ b, v)`, which `OpenPartialHomeomorph.liftOpenEmbedding` carries back
+to `X_J` along the inverse of `SectionThickeningIndex.thickeningChart`. That chart adapts the
+proof of Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`,
+the same statement for a map on an open subset of a vector space.
 
 ## References
 
@@ -113,39 +110,22 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
   have hfD : HasStrictFDerivAt (thickenedSectionInChart s J b) D p₀ :=
     (hfU.contDiffAt (Filter.inter_mem hU hH)).hasStrictFDerivAt (hD.hasFDerivAt hH)
       one_ne_zero
-  have hG : HasStrictFDerivAt (fun q ↦ (thickenedSectionInChart s J b q, P q)) (D.prod P) p₀ :=
-    hfD.prodMk P.hasStrictFDerivAt
-  have hr : (D.prod P).range = ⊤ := LinearMap.range_eq_top.2 hsurj
   have hsub := thickeningInChart_subset_zeroSet_halfSpace (s := s) (J := J) b
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ : p₀ ∈ thickeningInChart s J b := mapsTo_thickeningChartSource b hxsrc
-  -- The straightening of `q ↦ (f_J q, P q)` near `p₀`, restricted to `W`.
-  set ψ := (hG.implicitToOpenPartialHomeomorph _ (D.prod P) hr).restrOpen W hW
-  have hψ : ∀ q, (ψ q).1 = (thickenedSectionInChart s J b q, P q) := fun q ↦
-    hG.implicitToOpenPartialHomeomorph_fst hr q
-  have hψW : ∀ {q}, q ∈ ψ.source → q ∈ W := fun hq ↦ by
-    rw [OpenPartialHomeomorph.restrOpen_source] at hq
-    exact hq.2
-  set n := finrank ℝ (D.prod P).ker
-  let κ : (D.prod P).ker ≃L[ℝ] EuclideanSpace ℝ (Fin n) :=
-    ContinuousLinearEquiv.ofFinrankEq finrank_euclideanSpace_fin.symm
-  have hleft : LeftInvOn
-      (fun q : (F × ((α : ↥(J \ I)) → Obstruction α.val)) × (D.prod P).ker ↦ (κ q.2, q.1.2))
-      (fun z ↦ ((0, z.2), κ.symm z.1)) ((fun z ↦ ((0, z.2), κ.symm z.1)) ⁻¹' ψ.target) :=
-    fun z _ ↦ Prod.ext (κ.apply_symm_apply _) rfl
+  -- Inside `W`, the zero set of `f_J` in the half-space is the whole zero set of `f_J`.
+  have hHW : {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
+      (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
+        thickenedSectionInChart s J b p = 0} ∩ W =
+      {p | thickenedSectionInChart s J b p = 0} ∩ W := by
+    ext p
+    simp only [mem_inter_iff, mem_ofPred_eq]
+    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨by simpa using le_of_lt h.2, h.1⟩, h.2⟩⟩
   -- `e₀` is the chart of the zero set of `f_J` in the half-space near `p₀`.
-  set e₀ := ψ.subtypeCoord _ ⟨⟨p₀, hsub hp₀⟩⟩
-    (fun z ↦ ((0, z.2), κ.symm z.1)) (fun q ↦ (κ q.2, q.1.2)) (fun {z} hz ↦ by
-      have hm : _ ∈ W := hψW (ψ.map_target hz)
-      have := hψ (ψ.symm ((0, z.2), κ.symm z.1))
-      rw [ψ.right_inv hz] at this
-      exact ⟨by simpa using le_of_lt hm, (congrArg Prod.fst this).symm⟩)
-      (fun {q} _ hqs ↦ by
-        refine Prod.ext (Prod.ext ?_ rfl) (κ.symm_apply_apply _)
-        rw [hψ]
-        exact hqs.2.symm)
-      hleft (by fun_prop) (Continuous.continuousOn (by fun_prop))
+  obtain ⟨n, hdim, e₀, hx₀, he₀W, hPe⟩ :=
+    HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
+      hpos hfD P.hasStrictFDerivAt hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   -- `j` is the inclusion of the thickening in a chart into the zero set of `f_J` in the
   -- half-space; the chart `j ≫ e₀` lifts to `X_J` by the inverse of `thickeningChart`.
@@ -158,32 +138,29 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
   have he : ∀ q, e ((thickeningChart s J b).symm q : thickening s J) = e₀ (j q) := fun q ↦ by
     rw [OpenPartialHomeomorph.liftOpenEmbedding_apply, OpenPartialHomeomorph.coe_trans,
       comp_apply]
-  have hsrc : ∀ {q}, q ∈ (j.trans e₀).source → (q : EuclideanSpace ℝ (Fin (d + 1)) ×
-      ((α : J) → Obstruction α.val)) ∈ ψ.source := fun {q} hq ↦ by
-    have h2 := hq.2
-    rw [mem_preimage, OpenPartialHomeomorph.subtypeCoord_source, mem_preimage,
-      OpenPartialHomeomorph.symm_symm, hj] at h2
-    exact h2
-  have hn := TauCeti.ImplicitAtlas.ThickeningData.finrank_ker_eq h _ hsurj
-  rw [finrank_euclideanSpace_fin] at hn
-  refine ⟨n, hn, e, ?_, ?_, ?_⟩
+  refine ⟨n, ?_, e, ?_, ?_, ?_⟩
+  · -- The dimension count: `hdim` says that `n + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
+    have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
+    rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
+      Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
+    rw [← Nat.cast_sum]
+    omega
   · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
     refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ⟨mem_univ _, ?_⟩, ?_⟩
-    · rw [mem_preimage, OpenPartialHomeomorph.symm_symm, OpenPartialHomeomorph.subtypeCoord_source,
-        mem_preimage, hj,
-        coe_thickeningChart_apply, OpenPartialHomeomorph.restrOpen_source]
-      exact ⟨hG.mem_implicitToOpenPartialHomeomorph_source hr, hpos⟩
+    · rw [mem_preimage, OpenPartialHomeomorph.symm_symm]
+      convert hx₀ using 1
+      exact Subtype.ext ((hj _).trans (coe_thickeningChart_apply b _))
     · exact congrArg Subtype.val (Homeomorph.symm_apply_apply _ _)
   · rw [disjoint_left]
     rintro _ ⟨q, hq, rfl⟩ hbd
     have hq0 : (q : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) ∈ W :=
-      hψW (hsrc hq)
+      hj q ▸ he₀W _ hq.2
     rw [mem_boundary, coe_coe_thickeningChart_symm_apply,
       TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1] at hbd
     exact (ne_of_gt hq0) hbd
   · rintro _ ⟨q, -, rfl⟩
     dsimp only
-    rw [he, OpenPartialHomeomorph.subtypeCoord_apply, hψ, hj]
+    rw [he, hPe, hj]
     funext α
     simp [P, TauCeti.kuranishiSdiff_apply, kuranishi_apply]
 

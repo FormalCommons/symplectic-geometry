@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomotopyCofiber
 import Mathlib.Algebra.Homology.QuasiIso
+import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
 
 /-!
@@ -38,6 +39,10 @@ first component `z ≫ fstX φ i j hij`, without a sign
 component is a cycle of `F` (`HomologicalComplex.homotopyCofiber.comp_fstX_comp_d_eq_zero`).
 It follows from Mathlib's description of the connecting morphism on cycles
 (`CategoryTheory.ShortComplex.ShortExact.δ_eq`), applied to the lift of `z` through `inlX`.
+Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
+morphism of arrows `α` keeps first components up to `α.left` (Tau Ceti's
+`HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
+arrow (`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom`).
 
 Finally, let `S` be a short exact sequence of complexes with acyclic middle term and
 `g : F ⟶ S.X₁`. The map from the cone of `g ≫ S.f` to `S.X₃` induced by `S.g`, followed by the
@@ -159,6 +164,39 @@ theorem liftCycles_homologyπ_homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel
   congr 2
   simp
 
+/-- If `G` is acyclic, the isomorphism `homologyIsoOfAcyclic` sends the class of a cycle of the
+cone of `φ : F ⟶ G` in degree `i` to the class of its first component in `F.homology j`: the
+case of `liftCycles_homologyπ_homologyIsoOfAcyclic_hom` for the universal cycle `iCycles i`. -/
+@[reassoc]
+theorem homologyπ_homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic)
+    {i j : ι} (hij : c.Rel i j) (k : ι) (hk : c.next j = k) :
+    (homotopyCofiber φ).homologyπ i ≫ (homologyIsoOfAcyclic φ hc hG i j hij).hom =
+      F.liftCycles ((homotopyCofiber φ).iCycles i ≫ fstX φ i j hij) k hk
+          (comp_fstX_comp_d_eq_zero φ hij _ ((homotopyCofiber φ).iCycles_d i j) k) ≫
+        F.homologyπ j := by
+  let K := homotopyCofiber φ
+  have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
+  rw [← liftCycles_homologyπ_homologyIsoOfAcyclic_hom φ hc hG hij _ hz k hk,
+    liftCycles_iCycles, Category.id_comp]
+
+/-- The isomorphism `homologyIsoOfAcyclic` is natural in the arrow: for a morphism of arrows
+`α` from `φ : F ⟶ G` to `φ' : F' ⟶ G'` with `G` and `G'` acyclic, the map induced in homology
+by the map of cones `mapArrowHom φ φ' hc α`, followed by `homologyIsoOfAcyclic φ'`, is
+`homologyIsoOfAcyclic φ` followed by the map induced by `α.left`. -/
+@[reassoc]
+theorem homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom {F' G' : HomologicalComplex C c}
+    (φ' : F' ⟶ G') (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (hG' : G'.Acyclic)
+    (α : Arrow.mk φ ⟶ Arrow.mk φ') (i j : ι) (hij : c.Rel i j) :
+    homologyMap (mapArrowHom φ φ' hc α) i ≫ (homologyIsoOfAcyclic φ' hc hG' i j hij).hom =
+      (homologyIsoOfAcyclic φ hc hG i j hij).hom ≫ homologyMap α.left j := by
+  rw [← cancel_epi ((homotopyCofiber φ).homologyπ i), homologyπ_naturality_assoc,
+    homologyπ_homologyIsoOfAcyclic_hom _ hc hG' hij _ rfl,
+    homologyπ_homologyIsoOfAcyclic_hom_assoc _ hc hG hij _ rfl, homologyπ_naturality,
+    liftCycles_comp_cyclesMap_assoc, ← Category.assoc]
+  congr 1
+  rw [← cancel_mono (F'.iCycles j)]
+  simp
+
 /-- If `G` is acyclic, the homology of the cone of `φ : F ⟶ G` vanishes in a degree which is the
 source of no relation. -/
 theorem isZero_homology_of_acyclic_of_not_rel (hc : ∀ j, ∃ i, c.Rel i j) (hG : G.Acyclic) (i : ι)
@@ -184,8 +222,7 @@ theorem homologyMap_desc_comp_δ {F : HomologicalComplex C c}
   let K := homotopyCofiber (g ≫ S.f)
   have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
   have e : K.homologyπ i = K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz ≫ K.homologyπ i := by
-    rw [show K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz = 𝟙 _ by
-      rw [← cancel_mono (K.iCycles i)]; simp, Category.id_comp]
+    rw [liftCycles_iCycles, Category.id_comp]
   -- the component of the boundary of a cycle in `S.X₂` vanishes
   have hx₁ : (-(K.iCycles i ≫ fstX (g ≫ S.f) i j hij ≫ g.f j)) ≫ S.f.f j =
       (K.iCycles i ≫ sndX (g ≫ S.f) i) ≫ S.X₂.d i j := by
