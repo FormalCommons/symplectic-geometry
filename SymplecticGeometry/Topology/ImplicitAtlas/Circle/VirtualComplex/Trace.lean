@@ -581,7 +581,7 @@ theorem comparison_globalTrace :
       inv (c.pt.πStupidTrunc (ComplexShape.embeddingUpIntLE
         (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) := by
     exact (𝒮.globalTrace_def B k hΓ).trans
-      (TopCat.KPresheaf.intervalDiagramTotalDesc_eq_mapCocone ..)
+      (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..)
   refine (congrArg (· ≫ _) hG).trans ((Category.assoc _ _ _).trans (key.trans ?_))
   refine Eq.trans ?_ (congrArg (· ≫ _) (𝒮.comparison_app B k hΓ (op ⊤))).symm
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
