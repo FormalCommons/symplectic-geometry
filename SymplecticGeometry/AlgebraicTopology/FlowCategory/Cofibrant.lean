@@ -299,9 +299,8 @@ theorem face_whiskerRight_boundaryProd (h₁ : t₁.IsFace j t₁') (h : t.IsPro
   have ht₁ := W.face_mem_support empty h₁ ht₁'
   have ht' := W.prod_mem_support empty h' ht₁' ht₂
   have hle := prod_le_prod h (Stratum.le_top ((top t₁').face h₁)) (le_refl (top t₂))
-  have hs₀ := mem_boundaryStrata_of_le (W.prod_mem_strata h (W.face_mem_strata h₁
-    (top_mem_strata_iff.2 ht₁')) (top_mem_strata_iff.2 ht₂)) hle
-    (prod_top_mem_boundaryStrata h ht₁ ht₂)
+  have hs₀ := prod_mem_boundaryStrata h (W.face_mem_strata h₁ (top_mem_strata_iff.2 ht₁'))
+    (top_mem_strata_iff.2 ht₂)
   have e := Stratum.prod_face_left h₁ h h' hf (top t₁') (top t₂)
   have hL := (stratumMap_comp_colimit_ι hs₀ (prod_top_mem_boundaryStrata h ht₁ ht₂) hle).symm
   have hR := (stratumMap_comp_colimit_ι hs₀ (face_top_mem_boundaryStrata hf ht')
@@ -331,9 +330,8 @@ theorem whiskerLeft_face_boundaryProd {t₂' : Triple P} (h₂ : t₂.IsFace j t
   have ht₂ := W.face_mem_support empty h₂ ht₂'
   have ht' := W.prod_mem_support empty h' ht₁ ht₂'
   have hle := prod_le_prod h (le_refl (top t₁)) (Stratum.le_top ((top t₂').face h₂))
-  have hs₀ := mem_boundaryStrata_of_le (W.prod_mem_strata h (top_mem_strata_iff.2 ht₁)
-    (W.face_mem_strata h₂ (top_mem_strata_iff.2 ht₂'))) hle
-    (prod_top_mem_boundaryStrata h ht₁ ht₂)
+  have hs₀ := prod_mem_boundaryStrata h (top_mem_strata_iff.2 ht₁)
+    (W.face_mem_strata h₂ (top_mem_strata_iff.2 ht₂'))
   have e := Stratum.prod_face_right h₂ h h' hf (top t₁) (top t₂')
   have hL := (stratumMap_comp_colimit_ι hs₀ (prod_top_mem_boundaryStrata h ht₁ ht₂) hle).symm
   have hR := (stratumMap_comp_colimit_ι hs₀ (face_top_mem_boundaryStrata hf ht')
@@ -351,19 +349,6 @@ theorem whiskerLeft_face_boundaryProd {t₂' : Triple P} (h₂ : t₂.IsFace j t
   · rw [hR]
     simp [totalObjTopIso_def]
 
-omit [HasZeroMorphisms C] in
-/-- The colimit injection at a boundary stratum `s` is the map along the merge `s.merge i`, a
-boundary stratum `s'`, followed by the colimit injection at `s'`. -/
-private lemma mergeMap_comp_ι {s s' : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
-    (hs' : s' ∈ W.boundaryStrata empty t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
-    (e : s.merge i h₀ h₁ = s') :
-    W.mergeMap s i h₀ h₁ ≫ eqToHom (congrArg W.totalObj e) ≫
-        colimit.ι (W.boundaryDiagram empty t) ⟨s', hs'⟩ =
-      colimit.ι (W.boundaryDiagram empty t) ⟨s, hs⟩ := by
-  subst e
-  rw [eqToHom_refl, Category.id_comp, ← stratumMap_merge]
-  exact stratumMap_comp_colimit_ι hs hs' _
-
 /-- Associativity of the maps into the boundary colimit: for the two ways of writing `t` as a
 product of `t₁`, `t₂` and `t₃`, all in the support of `W`, the product map `W.prod h₁₂` followed
 by `W.boundaryProd empty h` agrees, up to the associator, with the product map `W.prod h₂₃`
@@ -380,10 +365,9 @@ theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
   let s₀ := Stratum.prod h (Stratum.prod h₁₂ (Stratum.top t₁) (Stratum.top t₂)) (Stratum.top t₃)
   let s₀' := Stratum.prod h' (Stratum.top t₁) (Stratum.prod h₂₃ (Stratum.top t₂) (Stratum.top t₃))
   have hs : s₀ = s₀' := Stratum.prod_assoc h₁₂ h h₂₃ h' _ _ _
-  have hs₀ : s₀ ∈ W.boundaryStrata empty t := mem_boundaryStrata_iff.2
-    ⟨W.prod_mem_strata h (W.prod_mem_strata h₁₂ (top_mem_strata_iff.2 hm₁)
-      (top_mem_strata_iff.2 hm₂)) (top_mem_strata_iff.2 hm₃), fun e ↦ by
-      simpa [s₀, Stratum.codim_prod] using congrArg Stratum.codim e⟩
+  have hs₀ : s₀ ∈ W.boundaryStrata empty t := prod_mem_boundaryStrata h
+    (W.prod_mem_strata h₁₂ (top_mem_strata_iff.2 hm₁) (top_mem_strata_iff.2 hm₂))
+    (top_mem_strata_iff.2 hm₃)
   have hs₀' : s₀' ∈ W.boundaryStrata empty t := hs ▸ hs₀
   have e₁ : s₀.merge 1 one_pos (by simp [s₀]) =
       Stratum.prod h (Stratum.top t₁₂) (Stratum.top t₃) := by
@@ -399,7 +383,9 @@ theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
   calc _ = (α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ _).inv) ≫ eqToHom p₀ ≫
         colimit.ι (W.boundaryDiagram empty t) ⟨s₀, hs₀⟩ := by
         rw [boundaryProd_of_mem h hm₁₂ hm₃,
-          ← mergeMap_comp_ι hs₀ (prod_top_mem_boundaryStrata h hm₁₂ hm₃) 1 one_pos _ e₁,
+          ← stratumMap_comp_colimit_ι hs₀ (prod_top_mem_boundaryStrata h hm₁₂ hm₃)
+            (e₁ ▸ s₀.le_merge 1 one_pos _),
+          W.stratumMap_eq_comp_eqToHom (s₀.le_merge 1 one_pos _) e₁, stratumMap_merge,
           W.mergeMap_eq_listProdMap _ 1 one_pos _ h₁₂ (pre := []) (post := [t₃]) rfl
             (by simp [s₀, Stratum.factors_prod, Stratum.factors_top])
             (by rw [e₁]; simp [Stratum.factors_prod, Stratum.factors_top])]
@@ -419,7 +405,9 @@ theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
         eqToHom_trans_assoc]
     _ = _ := by
         rw [boundaryProd_of_mem h' hm₁ hm₂₃,
-          ← mergeMap_comp_ι hs₀' (prod_top_mem_boundaryStrata h' hm₁ hm₂₃) _ _ _ e₂,
+          ← stratumMap_comp_colimit_ι hs₀' (prod_top_mem_boundaryStrata h' hm₁ hm₂₃)
+            (e₂ ▸ s₀'.le_merge _ _ _),
+          W.stratumMap_eq_comp_eqToHom (s₀'.le_merge _ _ _) e₂, stratumMap_merge,
           W.mergeMap_eq_listProdMap _ _ _ _ h₂₃ (pre := [t₁]) (post := []) (by simp)
             (by simp [s₀', Stratum.factors_prod, Stratum.factors_top])
             (by rw [e₂]; simp [Stratum.factors_prod, Stratum.factors_top])]
@@ -444,11 +432,10 @@ theorem face_comp_boundaryFace {j : ℕ} (h₁ : t.IsFace k t₁) (h₂ : t₁.I
         colimit.ι (W.boundaryDiagram empty t)
           ⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ := by
   rw [boundaryFace_of_mem h₁ (W.face_mem_support empty h₂ h'),
-    ← colimit.w (W.boundaryDiagram empty t)
-      (homOfLE (Stratum.face_le_face h₁ ((Stratum.top t₂).face h₂).le_top) :
-        (⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ :
-          W.boundaryStrata empty t) ⟶
-          ⟨_, face_top_mem_boundaryStrata h₁ (W.face_mem_support empty h₂ h')⟩)]
+    ← stratumMap_comp_colimit_ι
+      (face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h')))
+      (face_top_mem_boundaryStrata h₁ (W.face_mem_support empty h₂ h'))
+      (Stratum.face_le_face h₁ ((Stratum.top t₂).face h₂).le_top)]
   simp [stratumMap_face_face_top]
 
 /-- The face–face identity of `FlowModule.boundaryFace`: for interior vertices `j < k` of `t.σ`
@@ -784,9 +771,9 @@ noncomputable def boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t
           naturality s s' g := by
             have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
                 ∀ x ∈ r.factors, x ∈ S :=
-              hT r (FlowModule.mem_boundaryStrata_iff.2
-                ⟨FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1,
-                  ne_top_of_le_ne_top (FlowModule.mem_boundaryStrata_iff.1 s'.property).2 hr'⟩)
+              hT r (FlowModule.mem_boundaryStrata_of_le
+                (FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1)
+                hr' s'.property)
             simp only [Functor.const_obj_map]
             rw [← FlowModule.totalObjFamilyMap_stratumMap_assoc (f.isHomOn_extendApp hS)
               (leOfHom g) hS', FlowModule.stratumMap_comp_totalMap]
@@ -923,15 +910,14 @@ theorem cylinderProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
       t₃ ∈ (M.extend hS).support IsZero
   · rw [cylinderProd_def, cylinderProd_def,
       FlowModule.boundaryProd_assoc_assoc h₁₂ h h₂₃ h' hm.1 hm.2.1 hm.2.2]
-  · have hz {u : Triple P} (hu : u ∉ (M.extend hS).support IsZero) :
-        IsZero ((M.extend hS).obj u) :=
-      not_not.1 fun hu' ↦ hu ((M.extend hS).subset_support IsZero hu')
-    have : IsZero (((M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂) ⊗ (M.extend hS).obj t₃) := by
+  · have : IsZero (((M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂) ⊗ (M.extend hS).obj t₃) := by
       rcases not_and_or.1 hm with h₁ | hm
-      · exact (tensorRight _).map_isZero ((tensorRight _).map_isZero (hz h₁))
+      · exact (tensorRight _).map_isZero
+          ((tensorRight _).map_isZero ((M.extend hS).empty_obj_of_notMem_support IsZero h₁))
       rcases not_and_or.1 hm with h₂ | h₃
-      · exact (tensorRight _).map_isZero ((tensorLeft _).map_isZero (hz h₂))
-      · exact (tensorLeft _).map_isZero (hz h₃)
+      · exact (tensorRight _).map_isZero
+          ((tensorLeft _).map_isZero ((M.extend hS).empty_obj_of_notMem_support IsZero h₂))
+      · exact (tensorLeft _).map_isZero ((M.extend hS).empty_obj_of_notMem_support IsZero h₃)
     exact this.eq_of_src _ _
 
 /-- The face–face identity of `PartialFlowModule.Hom.cylinderFace`: for interior vertices `j < k`

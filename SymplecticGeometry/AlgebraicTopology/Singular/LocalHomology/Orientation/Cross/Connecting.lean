@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Data.Set.Prod
+public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Connecting
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePoint
-import SymplecticGeometry.Topology.Category.TopTriple
 
 /-!
 # The connecting morphism on a local cross product with a path class
@@ -43,7 +43,8 @@ cross product with the class of a point is the slice at that point
 * `SymplecticGeometry.slicePairHom`: the slice `m ↦ (m, t)`, as a map of pairs
   `(M, M ∖ {x}) ⟶ (M × N ∖ {(x, y)}, (M ∖ {x}) × N)`.
 * `SymplecticGeometry.prodUnionTripleFstHom`: the map of triples from `TopPair.prodUnionTripleFst`
-  to `(M × N, M × N ∖ {(x, y)}, (M ∖ {x}) × N)` given by the identity of `M × N`.
+  to `(M × N, M × N ∖ {(x, y)}, (M ∖ {x}) × N)` given by the identity of `M × N`, the map
+  `TauCeti.TopTriple.ofSubsetMap` of `TopCat.tensorObjIsoProd`.
 
 ## Main results
 
@@ -99,27 +100,17 @@ def prodUnionTripleFstHom (x : M) (y : N) :
       TopTriple.ofSubset (X := TopCat.of (M × N))
         (A := {(x, y)}ᶜ) (B := Prod.fst ⁻¹' {x}ᶜ)
         (preimage_fst_compl_singleton_subset_compl_singleton x y) :=
-  TopTriple.homMk
-    (TopCat.ofHom ⟨fun p ↦ ⟨(TopCat.tensorObjIsoProd M N).hom p.val, by
-      rw [mem_preimage, TopCat.tensorObjIsoProd_hom_apply]; exact p.property⟩, by fun_prop⟩)
-    (TopCat.ofHom ⟨fun p ↦ ⟨(TopCat.tensorObjIsoProd M N).hom p.val,
-      mapsTo_preimage_fst_compl_union_preimage_snd_compl x y p.property⟩, by fun_prop⟩)
-    (TopCat.tensorObjIsoProd M N).hom (by ext; rfl) (by ext; rfl)
+  TopTriple.ofSubsetMap _ _ (TopCat.tensorObjIsoProd M N).hom
+    (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)
+    (by intro _ hp; rw [mem_preimage, TopCat.tensorObjIsoProd_hom_apply]; exact hp)
 
-/-- On the ambient spaces, `SymplecticGeometry.prodUnionTripleFstHom` is the identification
+/-- `SymplecticGeometry.prodUnionTripleFstHom` is `TopTriple.ofSubsetMap` of the identification
 `TopCat.tensorObjIsoProd` of `M ⊗ N` with `M × N`. -/
-@[simp]
-theorem homFst_prodUnionTripleFstHom (x : M) (y : N) :
-    TopTriple.homFst (prodUnionTripleFstHom x y) = (TopCat.tensorObjIsoProd M N).hom :=
-  (rfl)
-
-/-- On the middle spaces, `SymplecticGeometry.prodUnionTripleFstHom` sends a point to itself,
-read in `M × N`. -/
-theorem homSnd_prodUnionTripleFstHom_apply_coe (x : M) (y : N)
-    (p : (TopPair.prodUnionTripleFst ({x}ᶜ : Set (TopCat.of M))
-      ({y}ᶜ : Set (TopCat.of N))).snd) :
-    (TopTriple.homSnd (prodUnionTripleFstHom x y) p).val =
-      (TopCat.tensorObjIsoProd M N).hom p.val :=
+theorem prodUnionTripleFstHom_def (x : M) (y : N) :
+    prodUnionTripleFstHom x y =
+      TopTriple.ofSubsetMap _ _ (TopCat.tensorObjIsoProd M N).hom
+        (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)
+        (by intro _ hp; rw [mem_preimage, TopCat.tensorObjIsoProd_hom_apply]; exact hp) :=
   (rfl)
 
 /-- The slice `m ↦ (m, t)` of `M` into `M × (N ∖ {y})`, followed by the inclusion of pairs
@@ -136,7 +127,9 @@ theorem ofSubsetMap_comp_prodExcisionFst_comp_map_prodUnionTripleFstHom (x : M) 
   refine TopPair.hom_ext_of_fst _ ?_
   simp only [TopPair.Hom.fst_comp]
   ext m
-  rw [← Subtype.coe_inj, slicePairHom_fst_apply]
+  rw [← Subtype.coe_inj, slicePairHom_fst_apply, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, prodUnionTripleFstHom_def,
+    TopTriple.innerPair_map_ofSubsetMap_fst_apply]
   refine (TopCat.tensorObjIsoProd_hom_apply M N _).trans (Prod.ext ?_ ?_)
   all_goals
     have hl := TopCat.lift_apply (f := 𝟙 (TopCat.of M))
@@ -216,9 +209,8 @@ theorem singularHomologyδOfSubset_localHomologyCrossAt_pathPairHom (x : M) (y :
   -- by the map of triples `prodUnionTripleFstHom`, and move the connecting morphism past the
   -- change of coefficients and past that map.
   have hι : TopPair.ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) =
-      TopTriple.outerPair.map (prodUnionTripleFstHom x y) :=
-    TopPair.hom_ext_of_fst _ ((TopPair.ofSubsetMap_fst _ _).trans
-      (homFst_prodUnionTripleFstHom x y).symm)
+      TopTriple.outerPair.map (prodUnionTripleFstHom x y) := by
+    rw [prodUnionTripleFstHom_def, TopTriple.outerPair_map_ofSubsetMap]
   have hcross := ConcreteCategory.congr_hom (localHomologyCrossAt_eq x y k 1 (k + 1) rfl)
     (a ⊗ₜ TopPair.singularHomologyMap (pathPairHom (X := TopCat.of N) (B := {y}ᶜ) τ
       (mem_compl_singleton_iff.2 h₀) (mem_compl_singleton_iff.2 h₁))
