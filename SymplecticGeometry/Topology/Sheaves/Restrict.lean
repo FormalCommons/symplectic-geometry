@@ -603,6 +603,7 @@ theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x
 component of `φ` at `V` followed by the germ of `G` at a point `x` of the image of `V` in `X` is
 the germ of `F` at `x` followed by the map on stalks at `x` induced by `φ`, read through
 `sheafRestrictStalkIso`. -/
+@[reassoc]
 theorem app_comp_germ_eq_germ_comp_stalkFunctor_map {F G : X.Sheaf C}
     (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
     (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj V) :

@@ -208,6 +208,7 @@ variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} {
 /-- The map on the stalks at a point `x` of `U i` induced by the glued morphism is the one induced
 by `φ i` at `x`, read through the isomorphisms `TopologicalSpace.Opens.sheafRestrictStalkIso`
 between the stalks of the restrictions of `F` and `G` to `U i` and those of `F` and `G`. -/
+@[reassoc]
 theorem stalkFunctor_map_glueHom (hU : IsOpenCover U)
     (hφ : ∀ i j (V : Opens (U i)) (W : Opens (U j))
       (h : (U i).isOpenEmbedding_ofHom_val.functor.obj V =
@@ -251,20 +252,22 @@ theorem map_eqToHom_comp_app_eq_of_stalkFunctor_map
       (φ j).hom.app (op W) ≫ G.obj.map (eqToHom e).op := by
   refine ConcreteCategory.hom_ext _ _ fun s ↦ Presheaf.section_ext G _ _ _ fun y hy ↦ ?_
   have hyW : y ∈ (U j).isOpenEmbedding_ofHom_val.functor.obj W := e ▸ hy
-  have hyi : y ∈ U i := by obtain ⟨a, -, rfl⟩ := hy; exact a.property
-  have hyj : y ∈ U j := by obtain ⟨a, -, rfl⟩ := hyW; exact a.property
+  have mem {k : ι} {V' : Opens (U k)} (hy' : y ∈ (U k).isOpenEmbedding_ofHom_val.functor.obj V') :
+      y ∈ U k := by
+    obtain ⟨a, -, rfl⟩ := hy'
+    exact a.property
   have key : (F.obj.map (eqToHom e).op ≫ (φ i).hom.app (op V)) ≫
         G.presheaf.germ ((U i).isOpenEmbedding_ofHom_val.functor.obj V) y hy =
       ((φ j).hom.app (op W) ≫ G.obj.map (eqToHom e).op) ≫
         G.presheaf.germ ((U i).isOpenEmbedding_ofHom_val.functor.obj V) y hy := by
-    refine (Category.assoc _ _ _).trans <|
-      (congr_arg (_ ≫ ·)
-        (Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ i) V ⟨y, hyi⟩ hy)).trans <|
-      (Presheaf.germ_res_assoc F.presheaf (eqToHom e) y hy _).trans ?_
-    rw [h i j y hyi hyj]
-    exact (Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ j) W ⟨y, hyj⟩ hyW).symm.trans
-      ((congr_arg _ (Presheaf.germ_res G.presheaf (eqToHom e) y hy).symm).trans
-        (Category.assoc _ _ _).symm)
+    -- `erw`: the sections of the restriction of `F` to `U i` over `V` are those of `F` over the
+    -- image of `V` only up to unfolding `sheafRestrict`, so the composites here are not
+    -- well-typed after a syntactic rewrite; `rw [Category.assoc]` fails on the motive
+    erw [Category.assoc, Category.assoc,
+      Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ i) V ⟨y, mem hy⟩ hy,
+      Presheaf.germ_res_assoc, h i j y (mem hy) (mem hyW), Presheaf.germ_res,
+      Opens.app_comp_germ_eq_germ_comp_stalkFunctor_map _ (φ j) W ⟨y, mem hyW⟩ hyW]
+  -- `exact` rather than `simp only [ConcreteCategory.comp_apply]`, for the same reason
   exact (ConcreteCategory.comp_apply _ _ s).symm.trans
     ((ConcreteCategory.congr_hom key s).trans (ConcreteCategory.comp_apply _ _ s))
 
