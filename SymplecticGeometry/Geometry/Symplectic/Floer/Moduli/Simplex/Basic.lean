@@ -182,6 +182,17 @@ theorem compatible_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     ω.Compatible (σ.vertexJ i) :=
   σ.compatible i
 
+/-- The Hamiltonian of a family at a vertex is smooth jointly in the time and the point of `M`. -/
+theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
+    ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry (σ.vertexH i)) := by
+  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
+  have hg : ContMDiff (𝓘(ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
+      (fun p : ℝ × M ↦ (((simplexVertexPt n i : Fin n → ℝ), p.1), p.2)) :=
+    (contDiff_const.prodMk contDiff_id).contMDiff.prodMap contMDiff_id
+  refine (hH.comp_contMDiff hg fun p ↦
+    ⟨⟨(simplexVertexPt n i).property, mem_univ _⟩, mem_univ _⟩).congr fun ⟨t, y⟩ ↦ ?_
+  rw [Function.uncurry_apply_pair, Function.comp_apply, vertexH_def, ← hH']
+
 /-- The **pullback** of a family of Floer data over the `n`-simplex along the affine map
 `simplexCoordsMap f.toOrderHom` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family
 over the `m`-simplex whose data at `x` are those of `σ` at `simplexCoordsMap f.toOrderHom x`. Its
