@@ -575,6 +575,18 @@ namespace ThickenedMap
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
 
+/-- The `k`-th extra mark of a datum `α` is a point that the map of a thickened map sends into the
+divisor of `α`. -/
+theorem marking_point_inr_mem_transversePoints (x : ThickenedMap Jfam β A) (α : A)
+    (k : Fin α.val.r) : (x.marking α).point (.inr k) ∈ transversePoints x.u α.val.divisor :=
+  x.range_marking_point_inr α ▸ ⟨k, rfl⟩
+
+/-- The image under the map of a thickened map `x` of the `k`-th extra mark of a datum `α` lies in
+the divisor of `α`. -/
+theorem u_marking_inr_mem_carrier (x : ThickenedMap Jfam β A) (α : A) (k : Fin α.val.r) :
+    x.u ((x.marking α).point (.inr k)) ∈ α.val.divisor.carrier :=
+  mem_transversePoints.mp (x.marking_point_inr_mem_transversePoints α k)
+
 /-- **A thickened map for no data is pseudoholomorphic**: for `A = ∅` the thickened equation
 says that the map is `J_p`-holomorphic on every component. -/
 theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = ∅)
