@@ -170,7 +170,7 @@ theorem specialPoints_reindex_of_forall_notMem_range {L' : Type*} (m : Marking d
 theorem specialPoints_reindex {L' : Type*} (m : Marking d L) (e : L' ≃ L) (i : ι) :
     (m.reindex e.toEmbedding).specialPoints i = m.specialPoints i :=
   m.specialPoints_reindex_of_forall_notMem_range _ fun _ hl ↦
-    (hl (by rw [Equiv.coe_toEmbedding, EquivLike.range_eq_univ]; trivial)).elim
+    (hl (by rw [Equiv.coe_toEmbedding, EquivLike.range_eq_univ]; exact mem_univ _)).elim
 
 /-- A point of the glued curve that is neither a node nor a mark lifts, under the chosen
 representative `Quotient.out`, to a point that is not special on its component. -/
