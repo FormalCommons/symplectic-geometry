@@ -202,48 +202,53 @@ relative cone, since the stalks of `𝒢` vanish off `W`. -/
 instance isIso_extendByZeroAdjunction_counit_app_relativeConeHomologyZeroSheaf
     (hN : IsTameBoundarySubset n N) :
     IsIso ((((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-        Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{0} k)).counit.app
+        Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN)) :=
   Opens.isIso_extendByZeroAdjunction_counit_app _ fun _ hx ↦
     isZero_stalk_relativeConeHomologyZeroSheaf _ hN hx
 
 /-- **The cohomology sheaf of the relative cone is `j_! j^* 𝔬`.** For a Hausdorff
-`(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and a ring `k`, the sheaf
+`(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a ring `k` and a model `I` on a
+space of dimension `n + 1` that gives `M` the interior of `𝓡∂ (n + 1)`, the sheaf
 `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` is isomorphic to the extension by zero
-`j_! j^* 𝔬` of the restriction of the orientation sheaf `𝔬 = orientationSheaf k M (𝓡∂ (n + 1))`
-to the open set `W = M° ∪ int N`, `j` being the inclusion of `W`. The isomorphism is the inverse
-of the counit of the adjunction between extension by zero and restriction, followed by the
-extension by zero of `relativeConeHomologyZeroSheafInteriorUnionRestrictIso`. -/
-def relativeConeHomologyZeroSheafIso (hN : IsTameBoundarySubset n N) :
+`j_! j^* 𝔬` of the restriction of the orientation sheaf `𝔬 = orientationSheaf k M I` to the open
+set `W = M° ∪ int N`, `j` being the inclusion of `W`. The isomorphism is the inverse of the counit
+of the adjunction between extension by zero and restriction, followed by the extension by zero of
+`relativeConeHomologyZeroSheafInteriorUnionRestrictIso`. -/
+def relativeConeHomologyZeroSheafIso (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hN : IsTameBoundarySubset n N) :
     relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN ≅
       (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-        Opens (TopCat.of M)).extendByZero (ModuleCat.{0} k)).obj
+        Opens (TopCat.of M)).extendByZero (ModuleCat.{w} k)).obj
         (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.obj
-          (orientationSheaf k M (𝓡∂ (n + 1)))) :=
+          (orientationSheaf k M I)) :=
   (asIso ((Opens.extendByZeroAdjunction _ _).counit.app
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))).symm ≪≫
-    (Opens.extendByZero _ _).mapIso (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hN)
+    (Opens.extendByZero _ _).mapIso
+      (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN)
 
 /-- The isomorphism `relativeConeHomologyZeroSheafIso` is the inverse of the counit of the
 adjunction between extension by zero and restriction along the inclusion of `M° ∪ int N`,
 followed by the extension by zero of `relativeConeHomologyZeroSheafInteriorUnionRestrictIso`. -/
-theorem relativeConeHomologyZeroSheafIso_def (hN : IsTameBoundarySubset n N) :
-    relativeConeHomologyZeroSheafIso k hN =
+theorem relativeConeHomologyZeroSheafIso_def (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheafIso k hE hI hN =
       (asIso ((Opens.extendByZeroAdjunction _ _).counit.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN))).symm ≪≫
         (Opens.extendByZero _ _).mapIso
-          (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hN) :=
+          (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN) :=
   (rfl)
 
 /-- The inverse of `relativeConeHomologyZeroSheafIso` is the extension by zero of the inverse of
 `relativeConeHomologyZeroSheafInteriorUnionRestrictIso`, followed by the counit of the adjunction
 between extension by zero and restriction along the inclusion of `M° ∪ int N`. -/
-theorem relativeConeHomologyZeroSheafIso_inv (hN : IsTameBoundarySubset n N) :
-    (relativeConeHomologyZeroSheafIso k hN).inv =
+theorem relativeConeHomologyZeroSheafIso_inv (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hN : IsTameBoundarySubset n N) :
+    (relativeConeHomologyZeroSheafIso k hE hI hN).inv =
       (Opens.extendByZero _ _).map
-          (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hN).inv ≫
+          (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN).inv ≫
         (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-          Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{0} k)).counit.app
+          Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) :=
   (rfl)
 
@@ -251,15 +256,17 @@ theorem relativeConeHomologyZeroSheafIso_inv (hN : IsTameBoundarySubset n N) :
 of `𝒢 ≅ j_! j^* 𝔬`, followed by the comparison map, is the counit `j_! j^* 𝔬 ⟶ 𝔬` of the
 adjunction between extension by zero and restriction along the inclusion `j` of `M° ∪ int N`. -/
 theorem relativeConeHomologyZeroSheafIso_inv_comp_relativeConeHomologyZeroSheafToOrientationSheaf
+    (hE : Module.finrank ℝ E = n + 1) (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
     (hN : IsTameBoundarySubset n N) :
-    (relativeConeHomologyZeroSheafIso k hN).inv ≫
-        relativeConeHomologyZeroSheafToOrientationSheaf k hN =
+    (relativeConeHomologyZeroSheafIso k hE hI hN).inv ≫
+        relativeConeHomologyZeroSheafToOrientationSheaf k hE
+          (hN.subset_boundary_of_interiorOpens_eq hI) hN =
       (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-          Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{0} k)).counit.app
-        (orientationSheaf k M (𝓡∂ (n + 1))) := by
+          Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{w} k)).counit.app
+        (orientationSheaf k M I) := by
   rw [relativeConeHomologyZeroSheafIso_inv, Category.assoc, ← Adjunction.counit_naturality,
     ← Category.assoc, ← Functor.map_comp,
-    ← relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom,
+    ← relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom k hE hI hN,
     Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end SymplecticGeometry
