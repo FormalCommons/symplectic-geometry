@@ -265,8 +265,7 @@ theorem isOpen_setOfPred_nondegenerate_pullbackProd (hf : ContMDiff I IB 1 f)
   have hβc : ContinuousAt βc x₀ := Manifold.continuousAt_tangentBilinFormInCoordinates
     (β.contMDiff_flat.continuous.comp hf.continuous).continuousAt
   have hLc : ContinuousAt Lc x₀ :=
-    (ContMDiffAt.mfderiv (fun _ ↦ f) id (hf.comp contMDiff_snd).contMDiffAt
-      contMDiffAt_id (m := 0) (by norm_num)).continuousAt
+    (hf.contMDiffAt.mfderiv_const (m := 0) (by norm_num)).continuousAt
   have hx₀ := FiberBundle.mem_baseSet_trivializationAt' (F := E) (E := TangentSpace I) x₀
   have hfx₀ := FiberBundle.mem_baseSet_trivializationAt' (F := EB) (E := TangentSpace IB) (f x₀)
   -- The form `pullbackProd` of the coordinate expressions, on `E × EB`, is nondegenerate near
