@@ -904,37 +904,6 @@ section Prod
 
 variable (X Y : PLCell.{u})
 
-/-- A point `y` of the realization of the staircase product of the complexes of `X` and `Y` has
-its barycentric coordinates supported on a face of the staircase product of the subcomplexes of
-`s.1` in `X` and of `s.2` in `Y` exactly when the point of `X × Y` that it gives has its first
-coordinate in the closed stratum of `s.1` and its second in that of `s.2`. -/
-theorem prod_map_stratum_le_iff_support_mem
-    (y : AbstractSimplicialComplex.Realization
-      (X.triangulation.K.orderedProdLex Y.triangulation.K)) (s : X.Idx × Y.Idx) :
-    Prod.map X.stratum Y.stratum ((X.triangulation.prod Y.triangulation).e y) ≤ s ↔
-      y.val.support ∈ (X.subcomplex s.1).orderedProdLex (Y.subcomplex s.2) := by
-  have hy : y.val.support ∈
-      X.triangulation.K.toPreAbstractSimplicialComplex.orderedProdLex
-        Y.triangulation.K.toPreAbstractSimplicialComplex := by
-    rw [← AbstractSimplicialComplex.orderedProdLex_toPreAbstractSimplicialComplex]
-    exact AbstractSimplicialComplex.support_mem _ y
-  have hnn := AbstractSimplicialComplex.Realization.nonneg _ y
-  -- The marginals are pushed forward along maps on the vertex type of the product
-  -- triangulation, which is `X.triangulation.ι ×ₗ Y.triangulation.ι` only after unfolding
-  -- `OrderedTriangulation.prod`; so the supports are computed by `exact`, not by `rw`.
-  have h1 : (X.triangulation.e.symm ((X.triangulation.prod Y.triangulation).e y).1).val.support =
-      (y.val.support.image ofLex).image Prod.fst := by
-    rw [OrderedTriangulation.symm_prod_e_fst_val X.triangulation Y.triangulation y,
-      Finset.image_image]
-    exact Finsupp.support_mapDomain_of_nonneg hnn _
-  have h2 : (Y.triangulation.e.symm ((X.triangulation.prod Y.triangulation).e y).2).val.support =
-      (y.val.support.image ofLex).image Prod.snd := by
-    rw [OrderedTriangulation.symm_prod_e_snd_val X.triangulation Y.triangulation y,
-      Finset.image_image]
-    exact Finsupp.support_mapDomain_of_nonneg hnn _
-  rw [PreAbstractSimplicialComplex.mem_orderedProdLex_iff_of_mem hy, Prod.le_def,
-    Prod.map_fst, Prod.map_snd, X.stratum_le_iff, Y.stratum_le_iff, h1, h2]
-
 /-- The boundary subcomplex of the staircase product of the subcomplexes of the strata `s` of `X`
 and `t` of `Y` is the union of the staircase products of the subcomplexes of the pairs of strata
 below `(s, t)`. -/
@@ -986,9 +955,8 @@ protected def prod : PLCell.{u} where
     exact PreAbstractSimplicialComplex.orderedProdLex_mono (X.subcomplex_le s.1)
       (Y.subcomplex_le s.2)
   stratum_le_iff p s := by
-    have h := X.prod_map_stratum_le_iff_support_mem Y
-      ((X.triangulation.prod Y.triangulation).e.symm p) s
-    rwa [Homeomorph.apply_symm_apply] at h
+    rw [Prod.le_def, Prod.map_fst, Prod.map_snd, X.stratum_le_iff, Y.stratum_le_iff]
+    exact (OrderedTriangulation.support_symm_prod_e_mem_orderedProdLex_iff _ _ p).symm
   closure_preimage_singleton := fun ⟨s, t⟩ => by
     rw [← singleton_prod_singleton, preimage_prod_map_prod, closure_prod_eq,
       X.closure_preimage_singleton, Y.closure_preimage_singleton, Iic_prod_eq,
