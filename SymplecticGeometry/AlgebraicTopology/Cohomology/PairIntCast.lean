@@ -121,17 +121,11 @@ theorem singularKronecker_singularCohomologyIntCast_intCastHomologyMap
     (P.singularKronecker K n (P.singularCohomologyIntCast K n x)).hom
         ((SSetPair.intCastHomologyMap K (toSSetPair.obj P) n).hom z) =
       (((P.singularKronecker ℤ n x).hom z).down : K) := by
-  have hk := congrArg (fun f ↦ f.hom z) (singularKronecker_singularCohomologyIntCast K P n x)
-  have hk' := congrArg (fun f ↦ f.hom z)
-    (P.singularKronecker_singularCohomologyIntChainsIso_hom K n (P.singularCohomologyIntCast K n x))
-  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hk hk'
-  refine Eq.trans ?_ ((hk'.symm.trans hk).trans ?_)
-  · -- The identification of `K` with the restricted `K`-module `K`, and the restriction of
-    -- scalars of a morphism, are the identity on elements, but their evaluation lemmas are stated
-    -- for the underlying types, which `rw` does not identify with the carriers here.
-    erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply,
-      ModuleCat.restrictScalars.map_apply (algebraMap ℤ K)]
-  · simp
+  -- The image over `K` lies in the restriction of scalars of cohomology over `K`, whose carrier
+  -- is that of cohomology over `K` only up to unfolding, so the pairing lemma is applied as a term.
+  refine (P.singularKronecker_singularCohomologyIntChainsIso_hom_apply K n _ z).symm.trans ?_
+  rw [singularKronecker_singularCohomologyIntCast]
+  simp
 
 variable {P} in
 /-- **Naturality of the image over `K` of a pair**: for a map of pairs `f : P ⟶ P'`, the image of
