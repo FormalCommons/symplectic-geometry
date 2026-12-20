@@ -79,7 +79,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Manifold Set Topology unitInterval
+open CategoryTheory Manifold Set Topology
 open scoped ContDiff
 
 namespace TauCeti.SmoothCollar
@@ -114,20 +114,12 @@ theorem singularHomologyToLocalHomology_boundaryClass (hk : k ≠ 0)
         (fun _ hw ↦ Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hw) :)) (m + 1)
         ((boundaryOrientation o).toHomologicalOrientation finrank_euclideanSpace_fin
           (Set.inclusion (𝓡∂ (m + 1 + 1)).compl_range_subtypeVal_interior.subset z)).val := by
-  -- A path of depths through `1 / 2`, increasing from `1 / 4` to `3 / 4`.
-  have hτ (t : I) : 1 / 4 + (t : ℝ) / 2 ∈ Ico (0 : ℝ) 1 := by
-    constructor <;> linarith [unitInterval.nonneg t, unitInterval.le_one t]
-  let τ : C(I, Ico (0 : ℝ) 1) :=
-    { toFun t := ⟨1 / 4 + (t : ℝ) / 2, hτ t⟩
-      continuous_toFun := by fun_prop }
-  have h₀ : (τ 0 : ℝ) < 1 / 2 := by
-    norm_num [τ]
-  have h₁ : 1 / 2 < (τ 1 : ℝ) := by
-    norm_num [τ]
   rw [HomologicalOrientation.boundaryClass_def,
     IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass
-      c.isCollar_complCollar z (m + 1) τ h₀ h₁ _ _
-      (c.localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass o hk z τ h₀ h₁)]
+      c.isCollar_complCollar z (m + 1) IsCollar.depthPath IsCollar.coe_depthPath_zero_lt
+      IsCollar.lt_coe_depthPath_one _ _
+      (c.localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass o hk z
+        IsCollar.depthPath IsCollar.coe_depthPath_zero_lt IsCollar.lt_coe_depthPath_one)]
   simp [pow_succ]
 
 include c in

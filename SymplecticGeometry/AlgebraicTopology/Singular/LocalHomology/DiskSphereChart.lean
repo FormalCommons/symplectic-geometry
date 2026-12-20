@@ -68,7 +68,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Set Topology Metric unitInterval SymplecticGeometry
+open CategoryTheory Set Topology Metric SymplecticGeometry
 
 namespace TauCeti
 
@@ -96,22 +96,13 @@ theorem coe_diskBoundarySphereOrientation_apply_eq_neg_one_pow_smul
         ball (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 ⊆ closedBall 0 1)))ᶜ :
           Set (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1)) :=
     e.chartedSpace
-  -- A path of depths through `1 / 2`, increasing from `1 / 4` to `3 / 4`.
-  have hτ (t : I) : 1 / 4 + (t : ℝ) / 2 ∈ Ico (0 : ℝ) 1 := by
-    constructor <;> linarith [unitInterval.nonneg t, unitInterval.le_one t]
-  let τ : C(I, Ico (0 : ℝ) 1) :=
-    { toFun t := ⟨1 / 4 + (t : ℝ) / 2, hτ t⟩
-      continuous_toFun := by fun_prop }
-  have h₀ : (τ 0 : ℝ) < 1 / 2 := by
-    norm_num [τ]
-  have h₁ : 1 / 2 < (τ 1 : ℝ) := by
-    norm_num [τ]
   rw [diskBoundarySphereOrientation_eq_comap_boundary, HomologicalOrientation.comap_apply,
     IsOpenEmbedding.coe_localOrientationEquiv_symm, HomologicalOrientation.coe_boundary_apply,
     IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass
-      isCollar_closedBallComplCollar (e w) (n + 1) τ h₀ h₁ _ _
-      (localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDepthClass w τ h₀
-        h₁),
+      isCollar_closedBallComplCollar (e w) (n + 1) IsCollar.depthPath
+      IsCollar.coe_depthPath_zero_lt IsCollar.lt_coe_depthPath_one _ _
+      (localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDepthClass w
+        IsCollar.depthPath IsCollar.coe_depthPath_zero_lt IsCollar.lt_coe_depthPath_one),
     map_zsmul, pow_succ, pow_succ, mul_neg_one, mul_neg_one, neg_neg]
   congr 1
   -- The map of local homology induced by `e` is the isomorphism of the open embedding `e`.
