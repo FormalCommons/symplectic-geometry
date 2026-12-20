@@ -565,19 +565,33 @@ theorem relativeOrderedSimplicialChainComplex_X (n : ℕ) :
       ModuleCat.of R (RelativeOrderedSimplicialChain K R M L n) :=
   (rfl)
 
-/-- The differential is the relative boundary. -/
-@[simp]
+/-- The differential is the relative boundary. Not a `simp` lemma: `simp` evaluates the
+differential on elements by `relativeOrderedSimplicialChainComplex_d_hom_apply`, which also lets
+`relativeBoundary_mk` evaluate it on classes. -/
 theorem relativeOrderedSimplicialChainComplex_d (n : ℕ) :
     (relativeOrderedSimplicialChainComplex K R M L).d (n + 1) n =
       ModuleCat.ofHom (relativeBoundary M L n) := by
   simp [relativeOrderedSimplicialChainComplex]
 
 /-- The differential applied to a relative chain is its relative boundary. -/
+@[simp]
 theorem relativeOrderedSimplicialChainComplex_d_hom_apply (n : ℕ)
     (y : RelativeOrderedSimplicialChain K R M L (n + 1)) :
     ((relativeOrderedSimplicialChainComplex K R M L).d (n + 1) n).hom y =
       relativeBoundary M L n y :=
   congrArg (fun f ↦ ModuleCat.Hom.hom f y) (relativeOrderedSimplicialChainComplex_d R M L n)
+
+/-- The class of a chain supported on `M` vanishes in the relative chains of `(M, L)` exactly when
+the chain is supported on `L`.
+
+The equation is stated in the object of the relative chain complex in degree `n`, whose zero
+`simp` does not identify with the zero of the quotient module; `Submodule.Quotient.mk_eq_zero`
+covers the equation stated in the quotient module. -/
+@[simp]
+theorem relativeOrderedSimplicialChainComplex_mk_eq_zero_iff {n : ℕ} (x : supportedOn K R M n) :
+    @Eq ((relativeOrderedSimplicialChainComplex K R M L).X n) (Submodule.Quotient.mk x) 0 ↔
+      (x : OrderedSimplicialChain K R n) ∈ supportedOn K R L n :=
+  Submodule.Quotient.mk_eq_zero _
 
 /-- The differential of the relative chain complex of `(M, L)` into degree `n` vanishes when `M`
 has no face of `n + 2` vertices, since then no nonzero `(n + 1)`-chain is supported on `M`. -/
@@ -674,29 +688,26 @@ theorem orderedSimplicialChainComplexOnInclusion_comp_π
 
 variable {M L}
 
+/-- For `L ≤ M`, the inclusion `C(L) ⟶ C(M)` followed by the quotient map `C(M) ⟶ C(M, L)` is
+zero. -/
+@[reassoc (attr := simp)]
+theorem orderedSimplicialChainComplexOnInclusion_comp_π_eq_zero (h : L ≤ M) :
+    orderedSimplicialChainComplexOnInclusion (K := K) R h ≫
+        relativeOrderedSimplicialChainComplexπ R M L = 0 := by
+  ext n : 1
+  exact ModuleCat.hom_ext (LinearMap.ext fun x ↦
+    (Submodule.Quotient.mk_eq_zero _).mpr x.property)
+
 /-- The short complex `C(L) ⟶ C(M) ⟶ C(M, L)` of ordered simplicial chain complexes, for
-`L ≤ M`. -/
-@[expose] def relativeOrderedSimplicialChainComplexShortComplex (h : L ≤ M) :
+`L ≤ M`.
+
+It is reducible so that the objects of its maps are seen to be the chain complexes of supported
+and relative chains; otherwise `simp` cannot evaluate its maps on elements. -/
+abbrev relativeOrderedSimplicialChainComplexShortComplex (h : L ≤ M) :
     ShortComplex (ChainComplex (ModuleCat.{max u v} R) ℕ) :=
   ShortComplex.mk (orderedSimplicialChainComplexOnInclusion (K := K) R h)
-    (relativeOrderedSimplicialChainComplexπ R M L) (by
-      ext n : 1
-      exact ModuleCat.hom_ext (LinearMap.ext fun x ↦
-        (Submodule.Quotient.mk_eq_zero _).mpr x.property))
-
-/-- The first map of the short complex is the inclusion `C(L) ⟶ C(M)`. -/
-@[simp]
-theorem relativeOrderedSimplicialChainComplexShortComplex_f (h : L ≤ M) :
-    (relativeOrderedSimplicialChainComplexShortComplex (K := K) R h).f =
-      orderedSimplicialChainComplexOnInclusion R h :=
-  (rfl)
-
-/-- The second map of the short complex is the quotient map `C(M) ⟶ C(M, L)`. -/
-@[simp]
-theorem relativeOrderedSimplicialChainComplexShortComplex_g (h : L ≤ M) :
-    (relativeOrderedSimplicialChainComplexShortComplex (K := K) R h).g =
-      relativeOrderedSimplicialChainComplexπ R M L :=
-  (rfl)
+    (relativeOrderedSimplicialChainComplexπ R M L)
+    (orderedSimplicialChainComplexOnInclusion_comp_π_eq_zero R h)
 
 /-- For `L ≤ M`, the sequence `0 → C(L) → C(M) → C(M, L) → 0` of ordered simplicial chain
 complexes is short exact. -/

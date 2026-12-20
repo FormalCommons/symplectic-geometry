@@ -75,6 +75,8 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   is the vector of cross ratios of a stable tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
   `Moduli L` and `TreeCurve.toModuli`.
+* `SymplecticGeometry.StableCurve.TreeCurve.nonempty_iso_iff_toModuli_eq`: two stable trees of
+  spheres are isomorphic exactly when they have the same point of `Moduli L`.
 
 ## References
 
@@ -362,6 +364,12 @@ theorem exists_toModuli_eq (w : Moduli L) :
 
 /-! ### Isomorphism classes of stable trees -/
 
+/-- **Stable trees are isomorphic exactly when they have the same point of `Moduli L`.** -/
+theorem nonempty_iso_iff_toModuli_eq {C C' : TreeCurve L} (hC : C.IsStable) (hC' : C'.IsStable) :
+    Nonempty (C.Iso C') ↔ C.toModuli hC = C'.toModuli hC' := by
+  rw [nonempty_iso_iff_crossRatios_eq hC hC', ← coe_toModuli C hC, ← coe_toModuli C' hC',
+    Subtype.coe_inj]
+
 variable (L) in
 /-- **The space of stable curves is the set of isomorphism classes of stable trees of spheres.**
 The bijection from the isomorphism classes of stable trees of spheres with marks labelled by `L`
@@ -372,8 +380,7 @@ noncomputable def isoClassEquiv : Quotient (isoSetoid L) ≃ Moduli L :=
       let ⟨e⟩ := isoSetoid_apply.1 h
       toModuli_eq_of_iso _ e _ _)
     ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound <| isoSetoid_apply.2
-      ((nonempty_iso_iff_crossRatios_eq C.property C'.property).2
-        (by simpa using congrArg Subtype.val h)),
+      ((nonempty_iso_iff_toModuli_eq C.property C'.property).2 h),
     fun w ↦ let ⟨C, hC, h⟩ := exists_toModuli_eq w
       ⟨⟦⟨C, hC⟩⟧, h⟩⟩
 
