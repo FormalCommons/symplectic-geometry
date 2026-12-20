@@ -62,7 +62,7 @@ noncomputable section
 
 open CategoryTheory TauCeti TauCeti.OrderedSimplicialChain
 
-universe u v w
+universe u v
 
 namespace PreAbstractSimplicialComplex
 
