@@ -17,11 +17,12 @@ import TauCeti.Topology.Stratification.Dimension
 
 Let `σ : M → S` be a cell-like stratification by a finite poset with a dimension function `dim`,
 let `L : StratumLines σ dim C`, `t : S` and `p` a point of the boundary `M^{<t} = σ ⁻¹' Iio t` of
-the closed stratum `M^{≤t} = σ ⁻¹' Iic t`, and suppose that `M^{<t}` is a manifold without
-boundary of dimension `dim t - 1`. This file shows that the homology of the stratified chains of
-`M^{≤t}` at `p`, of dimension `dim t`, is that of the stratified chains of `M^{<t}` at `p`, of
-dimension `dim t - 1`, shifted up by one, and computes this isomorphism on the classes that
-`SymplecticGeometry.stratifiedChainsHomologyIso` produces from the chains of the stratum of `p`.
+the closed stratum `M^{≤t} = σ ⁻¹' Iic t`. Since `σ` is cell-like, `M^{<t}` is a manifold without
+boundary of dimension `dim t - 1` (`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`).
+This file shows that the homology of the stratified chains of `M^{≤t}` at `p`, of dimension `dim t`,
+is that of the stratified chains of `M^{<t}` at `p`, of dimension `dim t - 1`, shifted up by one,
+and computes this isomorphism on the classes that `SymplecticGeometry.stratifiedChainsHomologyIso`
+produces from the chains of the stratum of `p`.
 
 * `SymplecticGeometry.closedStratumHomologyIso`: the isomorphism, from degree `k + 1` to degree
   `k`. The stratified chains of `M^{≤t}` are the homotopy cofiber of
@@ -75,7 +76,6 @@ namespace SymplecticGeometry
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] {σ : M → S}
   {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
 
 attribute [local instance] Abelian.hasFiniteBiproducts
 
@@ -93,8 +93,8 @@ theorem acyclic_closedStratumBoundaryToPointCompl_target (R : C) :
       (closedStratumPoint p) (fun x ↦ x.property) R)
 
 /-- **The homology of a closed stratum from that of its boundary.** Let `p` be a point of the
-boundary `M^{<t}` of the closed stratum `M^{≤t}`, and suppose that `M^{<t}` is a manifold without
-boundary of dimension `dim t - 1`. Then for `k + 1 = n` the homology in degree `n` of the
+boundary `M^{<t}` of the closed stratum `M^{≤t}`, a manifold without boundary of dimension
+`dim t - 1` since `σ` is cell-like. Then for `k + 1 = n` the homology in degree `n` of the
 stratified chains of `M^{≤t}` at `p`, of dimension `dim t`, is isomorphic to the homology in
 degree `k` of the stratified chains of `M^{<t}` at `p`, of dimension `dim t - 1`. It is the map
 induced by `closedStratumChainsIsoHomotopyCofiber`, followed by the identification
@@ -105,13 +105,13 @@ def closedStratumHomologyIso (n k : ℕ) (hk : k + 1 = n) :
         (h.restrictPreimage (IsLowerSet.Iic t))).homology n ≅
       (stratifiedChains p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t))).homology k :=
-  homologyMapIso (closedStratumChainsIsoHomotopyCofiber p L h hM) n ≪≫
+  homologyMapIso (closedStratumChainsIsoHomotopyCofiber p L h) n ≪≫
     homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
       (acyclic_closedStratumBoundaryToPointCompl_target p h (L.line t)) n k hk
 
 theorem closedStratumHomologyIso_hom (n k : ℕ) (hk : k + 1 = n) :
-    (closedStratumHomologyIso p L h hM n k hk).hom =
-      homologyMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom n ≫
+    (closedStratumHomologyIso p L h n k hk).hom =
+      homologyMap (closedStratumChainsIsoHomotopyCofiber p L h).hom n ≫
         (homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
           (acyclic_closedStratumBoundaryToPointCompl_target p h (L.line t)) n k hk).hom :=
   (rfl)
@@ -136,8 +136,8 @@ in column `i`, is the projection of the stratified chains of `M^{≤t}` onto the
 stratum of `p` in column `i + 1`, followed by `(-1) ^ (i + j)` times `closedStratumPieceIso`. -/
 private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j k n : ℕ) (hk : k + 1 = n) (hj : i + j = k) :
-    (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f n ≫
-        homotopyCofiber.fstX (closedStratumBoundaryToPointCompl p L h hM) n k hk ≫
+    (closedStratumChainsIsoHomotopyCofiber p L h).hom.f n ≫
+        homotopyCofiber.fstX (closedStratumBoundaryToPointCompl p L h) n k hk ≫
         ((Klt).totalToExtendOfDToEqZero i
           (stratifiedChainsDoubleComplex_d_eq_zero p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) (by simp; omega))).f k ≫
@@ -182,7 +182,7 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
       subst e
       simp at hs
       omega
-    rw [stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h hM hst i₁
+    rw [stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h hst i₁
       j₁ n hs hn]
     obtain rfl : k = i₁ + j₁ := by omega
     rw [Units.smul_def, Preadditive.zsmul_comp, Category.assoc, Category.assoc,
@@ -221,7 +221,7 @@ about `(stratifiedChainsHomologyIso …).inv`. -/
 @[reassoc]
 theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : ℕ}
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
-    (closedStratumHomologyIso p L h hM (i + 1 + j) (i + j) (by omega)).hom ≫
+    (closedStratumHomologyIso p L h (i + 1 + j) (i + j) (by omega)).hom ≫
       (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
         (by rw [Set.restrictPreimage_coe]; omega) rfl).inv =
@@ -230,9 +230,9 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
           (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j (i + 1 + j)
           (by rw [Set.restrictPreimage_coe]; push_cast; omega) rfl).inv ≫
           homologyMap (closedStratumPieceIso p L p.property).hom j) := by
-  have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom (i + 1 + j) =
-      (homotopyCofiber (closedStratumBoundaryToPointCompl p L h hM)).liftCycles
-        (iCycles _ _ ≫ (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f (i + 1 + j))
+  have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h).hom (i + 1 + j) =
+      (homotopyCofiber (closedStratumBoundaryToPointCompl p L h)).liftCycles
+        (iCycles _ _ ≫ (closedStratumChainsIsoHomotopyCofiber p L h).hom.f (i + 1 + j))
         (i + j) (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ (by omega)))
         (by rw [Category.assoc, Hom.comm, iCycles_d_assoc, zero_comp]) := by
     rw [← cancel_mono (iCycles _ _), cyclesMap_i, liftCycles_i]
@@ -250,7 +250,7 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
     -- `(Iio t).restrictPreimage σ p` of the goal are `⟨σ p, _⟩` only by definition, inside the
     -- types of the complexes.
     exact congrArg (iCycles _ _ ≫ ·)
-      (closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp p L h hM hi j (i + j) (i + 1 + j)
+      (closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp p L h hi j (i + j) (i + 1 + j)
         (by omega) rfl)
   · -- As above, the steps are applied as terms. A `ℤ`-multiple of a chain map is its scalar
     -- multiple for the `ℤ`-linear structure of the preadditive category `C`, so Tau Ceti's
@@ -273,14 +273,14 @@ theorem stratifiedChainsHomologyIso_hom_comp_closedStratumHomologyIso_hom {i : �
     (stratifiedChainsHomologyIso (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j (i + 1 + j)
         (by rw [Set.restrictPreimage_coe]; push_cast; omega) rfl).hom ≫
-        (closedStratumHomologyIso p L h hM (i + 1 + j) (i + j) (by omega)).hom =
+        (closedStratumHomologyIso p L h (i + 1 + j) (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
         (homologyMap (closedStratumPieceIso p L p.property).hom j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
   rw [(Iso.comp_inv_eq _).1
-    (closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hM hi j)]
+    (closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hi j)]
   -- `simp` cannot rewrite here: the composites of the goal are well typed only up to unfolding
   -- `Set.restrictPreimage` in the stratum of `p`, so the steps are applied as terms.
   exact (congrArg (_ ≫ ·) (Preadditive.zsmul_comp _ _ _)).trans
@@ -307,7 +307,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
           (ComplexShape.embeddingDownNatAdd 0)
           (ComplexShape.embeddingDownNatAdd_f 0 _)).hom ≫
-        (closedStratumHomologyIso p L h hM n (i + j) (by omega)).hom =
+        (closedStratumHomologyIso p L h n (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
         (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
             ⟨σ p, p.property⟩).inv j ≫
@@ -319,7 +319,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
     (closedStratumPoint p) (k := 0) (by simp [htd]) (i' := i + 1)
     (by push_cast; omega) j
   simp only [Nat.add_zero] at hR
-  have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hM hi j
+  have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hi j
   -- The strata `⟨σ p, _⟩` and `(Iio t).restrictPreimage σ p` of the composites agree only by
   -- definition, so `rw` cannot reach the composites once `hC` is used: the steps are applied as
   -- terms.
