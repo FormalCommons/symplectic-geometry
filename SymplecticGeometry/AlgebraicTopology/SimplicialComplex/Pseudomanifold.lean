@@ -599,7 +599,7 @@ theorem relativeTopCycles_succ_eq_comap (n : ℕ) :
     K.relativeTopCycles R (n + 1) =
       (OrderedSimplicialChain.supportedOn (addSingletons ι K) R
         (K.pseudomanifoldBoundary (n + 1)) n).comap (OrderedSimplicialChain.boundary R n) := by
-  rw [relativeTopCycles_succ, OrderedSimplicialChain.supportedOn_addSingletons_eq_top, top_inf_eq]
+  simp [relativeTopCycles_succ]
 
 variable {K} in
 /-- The relative top cycles of `K` are chains of `addSingletons ι K` supported on `K`. -/

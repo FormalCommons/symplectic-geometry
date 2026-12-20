@@ -131,8 +131,7 @@ theorem circle_orientation (s : circle.Idx) :
   refine (orientation_def s).trans ((relativeTopCycles_succ_eq_comap _ _ 0).trans ?_)
   have h : (circle.subcomplex s).pseudomanifoldBoundary (0 + 1) = ⊥ :=
     pseudomanifoldBoundary_standardSuccSimplexBoundary_one
-  rw [h, OrderedSimplicialChain.supportedOn_eq_bot fun _ hσ ↦ absurd hσ notMem_bot,
-    Submodule.comap_bot]
+  rw [h, OrderedSimplicialChain.supportedOn_bot, Submodule.comap_bot]
 
 end PLCell
 

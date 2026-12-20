@@ -145,8 +145,15 @@ theorem supportedOn_eq_bot {M : PreAbstractSimplicialComplex ι} {n : ℕ}
     Finset.eq_empty_of_forall_notMem fun c hc ↦ h _ (mem_supportedOn_iff.mp hx c hc) c.property
 
 omit [LinearOrder ι] in
+/-- Only the zero chain is supported on the empty family. -/
+@[simp]
+theorem supportedOn_bot (n : ℕ) : supportedOn K R ⊥ n = ⊥ :=
+  supportedOn_eq_bot fun _ hσ ↦ absurd hσ PreAbstractSimplicialComplex.notMem_bot
+
+omit [LinearOrder ι] in
 /-- In positive degree every chain of `addSingletons ι M` is supported on `M`: the singletons
 that `addSingletons` adds carry only cells of degree `0`. -/
+@[simp]
 theorem supportedOn_addSingletons_eq_top (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
     supportedOn (PreAbstractSimplicialComplex.addSingletons ι M) R M (n + 1) = ⊤ :=
   eq_top_iff.mpr fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦
