@@ -1,0 +1,134 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Incidence
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesRestrict
+import SymplecticGeometry.Data.Finsupp.Basic
+
+/-!
+# The orientation modules of the strata of a face of a cell
+
+Let `X` be a cell (`SymplecticGeometry.PLCell`) and `s` a stratum of `X`. A stratum `t` of the
+face `X.face s` is a stratum `t.val ≤ s` of `X`; its subcomplex in the face is the subcomplex of
+`t.val` in `X`, restricted to the vertices of the subcomplex of `s`, and its dimension is that of
+`t.val` (`SymplecticGeometry.PLCell.face_subcomplex`, `SymplecticGeometry.PLCell.face_dim`).
+Since those vertices contain every vertex of the subcomplex of `t.val`, the orientation module of
+`t` in the face and that of `t.val` in `X` are isomorphic
+(`SymplecticGeometry.PLCell.faceOrientationEquiv`), by
+`PreAbstractSimplicialComplex.relativeTopCyclesRestrictEquiv`. On functions on finite sets of
+vertices (`TauCeti.OrderedSimplicialChain.toFinsetFinsupp`), the isomorphism keeps the coefficient
+of each simplex and maps its vertex set into the vertices of `X` along
+`SymplecticGeometry.PLCell.faceVertexEmb`.
+
+The isomorphism commutes with the incidence maps (`SymplecticGeometry.PLCell.incidence`) of the
+face and of `X`. On functions on finite sets of vertices, the incidence map is the face operator
+`TauCeti.IntervalDiagram.flagFaceSum` followed by `Finsupp.filter`; the face operator commutes
+with the pushforward along the order embedding of the vertices
+(`TauCeti.IntervalDiagram.flagFaceSum_mapDomain_map`), and filtering commutes with the pushforward
+(`Finsupp.filter_mapDomain`) since a simplex of the face lies in the subcomplex of a stratum of
+the face exactly when its image lies in the subcomplex of that stratum in `X`
+(`SymplecticGeometry.PLCell.mem_face_subcomplex_iff`).
+
+This is general chain-model infrastructure: it lets orientation data and incidence signs of a
+cell be computed on any face that contains the strata involved.
+
+## Main definitions
+
+* `SymplecticGeometry.PLCell.faceOrientationEquiv`: the isomorphism between the orientation module
+  of a stratum of a face of `X` and the orientation module of the same stratum of `X`.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv`: the isomorphism, on functions
+  on finite sets of vertices.
+* `SymplecticGeometry.PLCell.faceOrientationEquiv_incidence`: the isomorphism commutes with the
+  incidence maps of the face and of `X`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1, §8.7.2
+-/
+
+public section
+
+noncomputable section
+
+open PreAbstractSimplicialComplex TauCeti TauCeti.OrderedSimplicialChain
+
+namespace SymplecticGeometry
+
+namespace PLCell
+
+universe u
+
+variable (X : PLCell.{u}) (s : X.Idx)
+
+/-- The orientation module of a stratum `t` of the face of a cell `X` at `s` is isomorphic to the
+orientation module of `t` as a stratum of `X`. Both are relative top cycles of dimension
+`X.dim t.val`, of the subcomplex of `t.val` restricted to the vertices of the subcomplex of `s`
+and of the subcomplex of `t.val`; the isomorphism is the chain map of the inclusion of vertices
+(`PreAbstractSimplicialComplex.relativeTopCyclesRestrictEquiv`), and keeps the coefficient of each
+simplex (`PLCell.toFinsetFinsupp_faceOrientationEquiv`). -/
+def faceOrientationEquiv (t : (X.face s).Idx) :
+    (X.face s).orientation t ≃ₗ[ℤ] X.orientation t.val :=
+  -- The subcomplex and the dimension of `t` in the face are those of `face_subcomplex` and
+  -- `face_dim` by definition; they are matched by unification, since a rewrite would change the
+  -- type of the chains.
+  (LinearEquiv.ofEq _ _ (orientation_def t)).trans <|
+    (relativeTopCyclesRestrictEquiv (X.subcomplex t.val) (X.subcomplex s).vertices ℤ
+      (vertices_mono (X.subcomplex_mono t.property)) (X.dim t.val)).trans
+      (LinearEquiv.ofEq _ _ (orientation_def t.val).symm)
+
+variable {X s}
+
+/-- The pushforward of finite sets of vertices of the face of `X` at `s` into those of `X`. -/
+private theorem map_faceVertexEmb :
+    Finset.map (X.faceVertexEmb s) =
+      Finset.map (Function.Embedding.subtype (· ∈ (X.subcomplex s).vertices)) :=
+  congrArg Finset.map <| Function.Embedding.ext fun v =>
+    (faceVertexEmb_apply v).trans (Function.Embedding.subtype_apply v).symm
+
+/-- On functions on finite sets of vertices, `PLCell.faceOrientationEquiv` keeps the coefficient of
+each simplex and maps its vertex set into the vertices of `X`. -/
+theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
+    (z : (X.face s).orientation t) :
+    toFinsetFinsupp ℤ (X.dim t.val) (X.faceOrientationEquiv s t z).val =
+      Finsupp.mapDomain (Finset.map (X.faceVertexEmb s))
+        (toFinsetFinsupp ℤ ((X.face s).dim t) z.val) := by
+  rw [map_faceVertexEmb]
+  -- `faceOrientationEquiv` is `relativeTopCyclesRestrictEquiv` between two `LinearEquiv.ofEq`,
+  -- which keep the underlying chain; the chains of `z` have the types of the restricted complex
+  -- by definition (`face_subcomplex`, `face_dim`), so a rewrite does not apply.
+  exact toFinsetFinsupp_relativeTopCyclesRestrictEquiv_apply _
+    (LinearEquiv.ofEq _ _ (orientation_def t) z)
+
+/-- The isomorphism `PLCell.faceOrientationEquiv` commutes with the incidence maps: for strata
+`t' < t` of the face of `X` at `s` with `(X.face s).dim t = (X.face s).dim t' + 1`, the incidence
+map of the face from `t` to `t'` followed by the isomorphism at `t'` is the isomorphism at `t`
+followed by the incidence map of `X` from `t.val` to `t'.val`. -/
+theorem faceOrientationEquiv_incidence {t t' : (X.face s).Idx} (hts : t' < t)
+    (hdim : (X.face s).dim t = (X.face s).dim t' + 1) (z : (X.face s).orientation t) :
+    X.faceOrientationEquiv s t' ((X.face s).incidence hts hdim z) =
+      X.incidence (Subtype.coe_lt_coe.mpr hts) (by rwa [face_dim, face_dim] at hdim)
+        (X.faceOrientationEquiv s t z) := by
+  classical
+  have hmono : StrictMono (X.faceVertexEmb s) := fun _ _ hab => by
+    rw [faceVertexEmb_apply, faceVertexEmb_apply]
+    exact Subtype.coe_lt_coe.mpr hab
+  refine Subtype.ext (toFinsetFinsupp_injective ?_)
+  rw [toFinsetFinsupp_faceOrientationEquiv, toFinsetFinsupp_incidence, toFinsetFinsupp_incidence,
+    toFinsetFinsupp_faceOrientationEquiv,
+    IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ => hmono.strictMonoOn σ,
+    Finsupp.filter_mapDomain]
+  simp_rw [mem_face_subcomplex_iff]
+
+end PLCell
+
+end SymplecticGeometry
+
+end
