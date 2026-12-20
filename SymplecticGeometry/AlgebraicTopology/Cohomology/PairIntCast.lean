@@ -33,7 +33,9 @@ image of an integral class of a pair.
 * `TopPair.singularCohomologyIntCast_neg`: the map commutes with negation.
 * `TopPair.singularKronecker_singularCohomologyIntCast`: read through integral chains, the image
   of a class pairs with integral homology as the integral class does, followed by the cast
-  `ℤ → K`.
+  `ℤ → K`, and `TopPair.singularKronecker_singularCohomologyIntCast_intCastHomologyMap`: the
+  image of a class evaluates on the image of an integral homology class over `K` to the cast of
+  the integral value.
 * `TopPair.singularCohomologyIntCast_naturality`: the map commutes with the maps induced by maps
   of pairs.
 * `TopPair.singularCohomologyπ_singularCohomologyIntCast`: the map commutes with the map
@@ -109,6 +111,27 @@ theorem singularKronecker_singularCohomologyIntCast
         (P.singularCohomologyIntCast K n x)) =
       P.singularKronecker ℤ n x ≫ ModuleCat.uliftIntCastHom K := by
   simp [singularKronecker_coefficient_naturality]
+
+/-- **The image over `K` pairs as the integral class does.** For an integral class `x` of a pair
+and an integral relative homology class `z`, the image over `K` of `x` evaluates on the image of
+`z` in homology with coefficients in `K` to the cast to `K` of the value of `x` on `z`. -/
+theorem singularKronecker_singularCohomologyIntCast_intCastHomologyMap
+    (x : P.singularCohomology (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{w} ℤ)) n)
+    (z : P.singularHomology (C := ModuleCat.{w} ℤ) (ModuleCat.of ℤ (ULift.{w} ℤ)) n) :
+    (P.singularKronecker K n (P.singularCohomologyIntCast K n x)).hom
+        ((SSetPair.intCastHomologyMap K (toSSetPair.obj P) n).hom z) =
+      (((P.singularKronecker ℤ n x).hom z).down : K) := by
+  have hk := congrArg (fun f ↦ f.hom z) (singularKronecker_singularCohomologyIntCast K P n x)
+  have hk' := congrArg (fun f ↦ f.hom z)
+    (P.singularKronecker_singularCohomologyIntChainsIso_hom K n (P.singularCohomologyIntCast K n x))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hk hk'
+  refine Eq.trans ?_ ((hk'.symm.trans hk).trans ?_)
+  · -- The identification of `K` with the restricted `K`-module `K`, and the restriction of
+    -- scalars of a morphism, are the identity on elements, but their evaluation lemmas are stated
+    -- for the underlying types, which `rw` does not identify with the carriers here.
+    erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply,
+      ModuleCat.restrictScalars.map_apply (algebraMap ℤ K)]
+  · simp
 
 variable {P} in
 /-- **Naturality of the image over `K` of a pair**: for a map of pairs `f : P ⟶ P'`, the image of
