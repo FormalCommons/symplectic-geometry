@@ -626,9 +626,10 @@ points.** Let `e : M → M'` be a homeomorphism of Hausdorff spaces charted on t
 Let `V` be an open set of `M'`, `s` a section of the orientation sheaf of `M` over `e⁻¹ V`, and
 `z ∈ ∂M` with `e z ∈ V`. Then two elements of the stalk at `e z` of the orientation sheaf of `∂M'`
 agree: the germ at `z` of the image of `s` under `orientationSheafBoundaryMap`, sent by the stalk
-isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of the restriction `∂M ≃ₜ ∂M'` of `e`; and
-the germ at `e z` of the image under `orientationSheafBoundaryMap` of the transport of `s` to `V`
-by `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of the restriction `∂M ≃ₜ ∂M'` of `e`
+(`Homeomorph.restrictModelWithCornersBoundary`); and the germ at `e z` of the image under
+`orientationSheafBoundaryMap` of the transport of `s` to `V` by
+`orientationSheafPushforwardIsoOfIsHomeomorph`. -/
 @[reassoc]
 theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E = n + 1)
     (e : C(M, M')) (he : IsHomeomorph e) (V : Opens M')
@@ -641,9 +642,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           ((Opens.map (TopCat.ofHom e)).obj V)) z hz ≫
       (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-          ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
-            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf)
-              rfl).symm).toContinuousMap
+          ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+            (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
           (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _) z).hom =
     (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
           (f.halfSpaceModelWithCorners hf) e he).hom.hom.app (op V) ≫
@@ -651,8 +651,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
       (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M')
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
         ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V)
-        ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
-            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm z) hz := by
+        ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+          (f.halfSpaceModelWithCorners hf) rfl z) hz := by
   have hK : Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ)) = n :=
     Module.Dual.finrank_ker_eq_of_ne_zero (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn
   subst hK
@@ -696,8 +696,8 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((f.halfSpaceModelWithCorners hf).boundary M')
   have := ChartedSpace.locallyCompactSpace (LinearMap.ker (f : E →ₗ[ℝ] ℝ))
     ((f.halfSpaceModelWithCorners hf).boundary M)
-  set eB := e'.sets (e'.isHomeomorph.preimage_modelWithCorners_boundary
-    (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm
+  set eB := e'.restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+    (f.halfSpaceModelWithCorners hf) rfl
   have hst : (TauCeti.orientationKSheaf (ModuleCat.of k k)
       ((f.halfSpaceModelWithCorners hf).boundary M')
       (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.obj
