@@ -660,6 +660,25 @@ theorem cylinder_dim_atOne (σ : Face X.triangulation.K) :
     X.cylinder.dim (atOne σ : X.CylinderIdx) = σ.val.card - 1 :=
   (rfl)
 
+/-! `simp` computes the subcomplexes of the strata of the cylinder by the lemmas
+`cylinderSubcomplex_*`, since it sees the vertex type of `X.cylinder.triangulation` as
+`X.triangulation.ι ×ₗ Fin 2`. -/
+
+example (s : X.Idx) :
+    X.cylinder.subcomplex (interval s : X.CylinderIdx) =
+      (X.subcomplex s).orderedProdLex (⊤ : PreAbstractSimplicialComplex (Fin 2)) := by
+  simp
+
+example (s : X.Idx) :
+    X.cylinder.subcomplex (atZero s : X.CylinderIdx) =
+      (X.subcomplex s).map fun a => toLex (a, (0 : Fin 2)) := by
+  simp
+
+example (σ : Face X.triangulation.K) :
+    X.cylinder.subcomplex (atOne σ : X.CylinderIdx) =
+      (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) := by
+  simp
+
 /-! ### The inclusions of the two ends -/
 
 variable (X)
