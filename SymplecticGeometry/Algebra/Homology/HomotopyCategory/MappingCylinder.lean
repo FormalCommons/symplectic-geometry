@@ -212,8 +212,9 @@ noncomputable def homotopyEquiv : HomotopyEquiv (mappingCylinder f) L where
       rw [ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_hom,
         ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_inv, splitting_s,
         homotopyCofiber_desc_eq_π, ι₁_def, mappingCone.inr_eq_homotopyCofiber_inr]
-      -- The two sides differ only in the projections of `ShortComplex.mk` in the arguments of
-      -- `homotopyCofiber.inr`, which `dsimp` does not reduce there.
+      -- The two sides differ only in the implicit middle object of the composite: it is
+      -- `mappingCone` on the left, from `ι₁_def`, and `homotopyCofiber` on the right. Mathlib
+      -- defines the first as the second but states no lemma equating them, hence `rfl`.
       rfl)).trans
       ((splitting f).homotopyCofiberHomotopyEquiv fun j => ⟨j - 1, by simp⟩).homotopyHomInvId
   homotopyInvHomId := Homotopy.ofEq (ι₁_π f)
