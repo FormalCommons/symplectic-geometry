@@ -119,8 +119,7 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0) :
     ∃ t : ∀ x, L x, Continuous (fun x ↦ TotalSpace.mk' F x (t x)) ∧
       (∀ x : g ⁻¹' Ici 0, t x = s x) ∧ {x | t x = 0}.Finite ∧ ∀ x, t x = 0 → g x < 0 := by
-  -- The bundled `Subtype.val`: `Pullback.lift_mk` does not apply along `subtypeVal`.
-  let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  let i₁ : C({x | g x ≤ 0}, M) := ContinuousMap.subtypeVal _
   -- `s` read in the frame `τ` on the level set `g⁻¹(0)`.
   have hc₀ : Continuous fun y : g ⁻¹' {0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L)
       (⟨y, (y.property : g y = 0).le⟩ : {x | g x ≤ 0}) (s ⟨y, (y.property : g y = 0).ge⟩) :=
@@ -172,8 +171,8 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
     (isClosed_Ici.preimage hg) <;> rw [continuousOn_iff_continuous_domRestrict]
   · convert (Pullback.continuous_lift F L i₁).comp hτs using 1
     funext x
-    simp only [domRestrict_apply, Function.comp_apply, ht₁ x, Pullback.lift_mk, i₁,
-      ContinuousMap.coe_mk]
+    simp only [domRestrict_apply, Function.comp_apply, ht₁ x, i₁]
+    exact (Pullback.lift_mk (F := F) _ _ _).symm
   · convert hs using 1
     funext x
     simp only [domRestrict_apply, ht₂ x]

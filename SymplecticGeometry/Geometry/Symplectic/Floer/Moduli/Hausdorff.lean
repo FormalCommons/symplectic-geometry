@@ -13,7 +13,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContract
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 
 /-!
-# Forgetting some of the extra marks of marked Floer trajectories
+# Forgetting the extra marks of marked Floer trajectories
 
 For an embedding `e : Fin m ↪ Fin r`, a marked trajectory with `r` extra marks can keep only the
 extra marks `e i`, as long as its domain with these marks is still a stable tree of spheres:
@@ -81,6 +81,14 @@ away from the nodes and the marks `x⁻`, `x⁺`, make the domain stable
 stable trajectories is in the range of `forgetMarks r` for some `r` (`exists_forgetMarks_eq`),
 without any compactness of `M`.
 
+These give the openness of `forgetMarks r` (`isOpenMap_forgetMarks`). Let `U` be open and let a
+class `c'` with `s` extra marks have the same trajectory as some `c ∈ U`. Merge `c` and `c'` into
+one class `d`. The classes near `d` that give a class in `U` when their marks are kept as in `c`
+form an open set, since keeping marks is continuous; keeping the marks of `c'` on it is open and
+lands in the preimage of the image of `U`. Forgetting the marks on the disjoint union over `r` of
+the spaces of marked trajectories is then continuous, open and onto, so the countable bases of
+these spaces give one of the space of trajectories (`trajectoryModuli.secondCountableTopology`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -122,6 +130,9 @@ without any compactness of `M`.
   the trajectory of a marked trajectory.
 * `SymplecticGeometry.Floer.exists_forgetMarks_eq`: every class of stable trajectories is the
   image of a class of marked trajectories under forgetting the marks.
+* `SymplecticGeometry.Floer.isOpenMap_forgetMarks`: forgetting the marks is an open map.
+* `SymplecticGeometry.Floer.trajectoryModuli.secondCountableTopology`: the moduli space of
+  trajectories has a countable base.
 
 ## References
 
@@ -129,7 +140,9 @@ without any compactness of `M`.
   of its proof where forgetting some of the added marks is continuous on the open set where the
   remaining ones keep the domain stable, the convergence of the domains that the proof starts
   from, the step where the graphs with all the added marks converge, and the conclusion that the
-  added marks can be followed into nearby trajectories.
+  added marks can be followed into nearby trajectories; and the idea of its proof of putting the
+  added marks of two markings of one domain together, which gives here the openness of forgetting
+  all the extra marks.
 -/
 
 public noncomputable section
@@ -704,6 +717,60 @@ theorem exists_forgetMarks_eq (c : trajectoryModuli σ p q) :
   induction c using trajectoryModuli.ind with | h x hx => ?_
   obtain ⟨r, y, rfl⟩ := MarkedTrajectory.exists_toTrajectory_eq hx
   exact ⟨r, markedModuli.mk y, forgetMarks_mk y⟩
+
+/-! ### Forgetting the marks is open, and a countable base -/
+
+variable [CompactSpace M] [T2Space M]
+
+/-- **Forgetting the marks is an open map** from the moduli space of marked trajectories with `r`
+extra marks to the moduli space of trajectories, for compact Hausdorff `M`. If `c'` with `s`
+extra marks has the same trajectory as `c ∈ U`, both come from one class `d` by keeping some of
+its marks (`markedModuli.exists_restrictMarks_eq_and_eq`); keeping the marks of `c` is continuous
+near `d` and keeping those of `c'` is open (`markedModuli.continuous_restrictMarks`,
+`markedModuli.isOpenMap_restrictMarks`), so the image of `U` contains a neighbourhood of `c'`.
+
+Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
+the maps forgetting the marks are open. -/
+theorem isOpenMap_forgetMarks (r : ℕ) :
+    IsOpenMap (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) := by
+  intro U hU
+  refine isOpen_trajectoryModuli_iff.2 fun s ↦ isOpen_iff_mem_nhds.2 ?_
+  rintro c' ⟨c, hcU, hcc'⟩
+  obtain ⟨k, e, e', d, hd, hd', hdc, hdc', -⟩ :=
+    markedModuli.exists_restrictMarks_eq_and_eq c c' hcc'
+  -- The classes with `k` extra marks whose kept marks along `e` are stable and give a class in
+  -- `U` form an open set, since `restrictMarksSet e` is open.
+  have hT : IsOpen (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
+      Set (markedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) e))) :=
+    markedModuli.isOpen_restrictMarksSet.isOpenMap_subtypeVal _
+      (markedModuli.continuous_restrictMarks.isOpen_preimage U hU)
+  have hdT : (⟨d, hd'⟩ : markedModuli.restrictMarksSet e') ∈ Subtype.val ⁻¹'
+      (Subtype.val '' (markedModuli.restrictMarks ⁻¹' U :
+        Set (markedModuli.restrictMarksSet (σ := σ) (p := p) (q := q) e))) :=
+    ⟨⟨d, hd⟩, by rwa [mem_preimage, hdc], rfl⟩
+  have h := markedModuli.isOpenMap_restrictMarks.image_mem_nhds
+    ((hT.preimage continuous_subtypeVal).mem_nhds hdT)
+  rw [hdc'] at h
+  refine Filter.mem_of_superset h ?_
+  rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
+  refine ⟨_, hd''U, ?_⟩
+  rw [markedModuli.forgetMarks_restrictMarks, markedModuli.forgetMarks_restrictMarks, hd'']
+
+/-- **The moduli space of trajectories has a countable base**, for compact Hausdorff `M`. Forgetting
+the marks, on the disjoint union over `r` of the moduli spaces of marked trajectories, is
+continuous (`continuous_forgetMarks`), open (`isOpenMap_forgetMarks`) and onto
+(`exists_forgetMarks_eq`), and this disjoint union has a countable base
+(`markedModuli.instSecondCountableTopology`).
+
+Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
+the topology has a countable base. -/
+instance trajectoryModuli.secondCountableTopology :
+    SecondCountableTopology (trajectoryModuli σ p q) :=
+  Topology.IsOpenQuotientMap.secondCountableTopology
+    (π := fun c : Σ r, markedModuli σ p q r ↦ forgetMarks c.1 c.2)
+    ⟨fun c ↦ by obtain ⟨r, d, h⟩ := exists_forgetMarks_eq c; exact ⟨⟨r, d⟩, h⟩,
+      continuous_sigma fun r ↦ continuous_forgetMarks r,
+      isOpenMap_sigma.2 fun r ↦ isOpenMap_forgetMarks r⟩
 
 end Floer
 
