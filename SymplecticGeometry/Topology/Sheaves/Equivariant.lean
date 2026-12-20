@@ -62,7 +62,8 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
 * `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
   components of its conditions (`EquivariantStructure.iso_one_hom_app`,
   `EquivariantStructure.iso_mul_hom_app`), and the structure `EquivariantStructure.trivial` of any
-  sheaf for the trivial action.
+  sheaf for the trivial action. Along a monoid hom `π : H →* G`, a `G`-equivariant structure
+  restricts to an `H`-equivariant one for the action `ρ ∘ π` (`EquivariantStructure.comap`).
 * `SymplecticGeometry.EquivariantStructure.pushforwardAction`: the endomorphism of `p_* F` by
   which `g` acts. It is an action (`EquivariantStructure.pushforwardAction_one`,
   `EquivariantStructure.pushforwardAction_mul`), a monoid hom
@@ -337,6 +338,33 @@ theorem trivial_iso_inv_app (hρ : ∀ g, ρ g = 1) (g : G) (V : Opens Y) :
     trivial_iso_hom_app, ← Functor.map_comp, eqToHom_trans, eqToHom_refl]
   exact (F.obj.map_id _).symm
 
+variable {H : Type*} [Monoid H]
+
+/-- The restriction of a `G`-equivariant structure along a monoid hom `π : H →* G`: the
+`H`-equivariant structure for the action `ρ ∘ π`, whose isomorphism of `h` is that of `π h`. -/
+def comap (π : H →* G) : EquivariantStructure (ρ.comp π) F :=
+  mk' (ρ.comp π) (fun h ↦ e.iso (π h))
+    (fun V ↦ by
+      have key : ∀ g (hg : g = 1), (e.iso g).hom.app (op V) =
+          F.obj.map (eqToHom (congrArg op (by subst hg; exact map_actionHom_one_obj ρ V))) := by
+        rintro _ rfl
+        exact e.iso_one_hom_app V
+      exact key _ (map_one π))
+    (fun g h V ↦ by
+      have key : ∀ x (hx : x = π g * π h), (e.iso x).hom.app (op V) =
+          F.obj.map (eqToHom (congrArg op
+            (by subst hx; exact map_actionHom_mul_obj ρ (π g) (π h) V))) ≫
+            (e.iso (π h)).hom.app (op ((Opens.map (actionHom ρ (π g))).obj V)) ≫
+              (e.iso (π g)).hom.app (op V) := by
+        rintro _ rfl
+        exact e.iso_mul_hom_app _ _ V
+      exact key _ (map_mul π g h))
+
+/-- The isomorphism of `h` of the restriction along `π` is that of `π h`. -/
+@[simp]
+theorem comap_iso (π : H →* G) (h : H) : (e.comap π).iso h = e.iso (π h) :=
+  mk'_iso _ _ _ h
+
 end General
 
 section Invariants
@@ -524,6 +552,20 @@ theorem mem_invariantSubmodule_iff (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X
   rw [pushforwardAction_app, ModuleCat.comp_apply, ModuleCat.comp_apply, ModuleCat.comp_apply,
     Iso.inv_hom_id_apply]
   exact (ConcreteCategory.bijective_of_isIso _).injective.eq_iff
+
+/-- A section `s` of `F` over `p⁻¹ U` is invariant if and only if, for every `g`, the inverse of
+the isomorphism of `g` maps it to its restriction to `ρ(g)⁻¹ (p⁻¹ U) = p⁻¹ U`. -/
+theorem mem_invariantSubmodule_iff_iso_inv (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X)
+    (s : F.obj.obj (op ((Opens.map p).obj U))) :
+    s ∈ e.invariantSubmodule p hp U ↔
+      ∀ g, (e.iso g).inv.app (op ((Opens.map p).obj U)) s =
+        F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) s := by
+  rw [mem_invariantSubmodule_iff]
+  refine forall_congr' fun g ↦ ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · conv_lhs => rw [← h]
+    exact ((e.iso g).app _).hom_inv_id_apply _
+  · rw [← h]
+    exact ((e.iso g).app _).inv_hom_id_apply _
 
 /-- The sections of the sheaf of invariant sections over `U` are the elements of
 `invariantSubmodule`: the sections of `F` over `p⁻¹ U` that every `g` fixes. A section goes to
