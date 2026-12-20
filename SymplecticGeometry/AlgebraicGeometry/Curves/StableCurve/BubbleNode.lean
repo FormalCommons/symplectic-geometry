@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
 public import TauCeti.Combinatorics.Graph.Serre.Subdivide
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Subdivide
 
@@ -528,10 +529,11 @@ theorem specialPoints_reindex_bubbleNodeMarking_some (v : C.V) :
     ((C.bubbleNodeMarking f).reindex Function.Embedding.some).specialPoints (some v) =
       C.marking.specialPoints v := by
   rw [← specialPoints_bubbleNodeMarking_some C f]
-  ext z
-  simp only [Marking.mem_specialPoints_iff, Marking.point_reindex, Function.Embedding.some_apply,
-    Option.exists, bubbleNodeMarking_point_none, Sigma.mk.injEq, reduceCtorEq, false_and,
-    false_or]
+  refine Marking.specialPoints_reindex_of_forall_notMem_range _ _ fun l hl ↦ ?_
+  obtain _ | l := l
+  · rw [bubbleNodeMarking_point_none]
+    exact (Option.some_ne_none v).symm
+  · exact (hl ⟨l, congrFun Function.Embedding.some_apply l⟩).elim
 
 /-- **Inserting a new sphere at a node keeps stability**, and `C` is stable exactly when
 `C.bubbleNode f` is: the components of `C` keep their special points, and the new sphere has
