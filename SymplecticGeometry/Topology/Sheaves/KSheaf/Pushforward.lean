@@ -25,7 +25,10 @@ that Tau Ceti's comparison makes commute. Applying the functor of the equivalenc
 components gives Tau Ceti's comparison followed by the counits of the two equivalences
 (`TopCat.Sheaf.sheafEquivKSheaf_functor_map_sheafEquivKSheafInversePushforwardIso_hom_app`), and
 `TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app` states this on germs along a compact
-set `K ⊆ Y`.
+set `K ⊆ Y`. On sections, the comparison and its inverse match the component on `K` of a section
+of the sheaf of `f_* F` with the component on `f⁻¹(K)` of a section of the sheaf of `F`
+(`TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict` and its `_inv_`
+form).
 
 Both comparisons are compatible with composition and identities:
 `TopCat.Sheaf.pushforwardSheafEquivKSheafFunctorIso_hom_app_comp` and
@@ -118,6 +121,51 @@ theorem sheafEquivKSheafInversePushforwardIso_hom_app (F : KSheaf C X) (K : Comp
   erw [NatTrans.comp_app, NatTrans.comp_app, KSheaf.pushforward_map_hom_app]
   -- the two sides differ only in writing `K` as `unop (op K)`
   rfl
+
+/-- A component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F` on `X`, sends a
+section of `f_*` of the sheaf of `F` over an open `U ⊆ Y`, that is a section of the sheaf of `F`
+over `f⁻¹(U)`, to the section of the sheaf of `f_* F` over `U` whose component on a compact
+`K ⊆ U` is the component of the given section on `f⁻¹(K)`. -/
+theorem sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict (F : KSheaf C X)
+    (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) :
+    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom.app (op U) ≫
+        ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h =
+      F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
+        (Set.preimage_mono h) := by
+  -- the component on `K` is the germ along `K` followed by the counit on `Y`
+  refine (whisker_eq _ (KPresheaf.kGerm_toPresheafCounit_app _ K U h).symm).trans ?_
+  refine (Presheaf.kGerm_toKPresheafFunctorMapApp_assoc
+    ((sheafEquivKSheafInversePushforwardIso f hf).hom.app F).hom K U h _).symm.trans ?_
+  rw [sheafEquivKSheafInversePushforwardIso_hom_app]
+  have h₁ : ((sheafEquivKSheaf C Y).counitIso.inv.app ((KSheaf.pushforward f hf).obj F)).hom.app
+      (op K) ≫ ((KSheaf.pushforward f hf).obj F).obj.toPresheafCounit.app (op K) = 𝟙 _ := by
+    exact ((ObjectProperty.ι _).mapIso
+      ((sheafEquivKSheaf C Y).counitIso.app ((KSheaf.pushforward f hf).obj F))).inv_hom_id_app
+        (op K)
+  -- the composites are well typed only up to unfolding the pushforwards, which `rw` and `simp` do
+  -- not do, so they are reassociated by hand
+  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (Category.assoc _ _ _))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (whisker_eq _ h₁))).trans ?_
+  refine (whisker_eq _ (whisker_eq _ (Category.comp_id _))).trans ?_
+  refine (Presheaf.kGerm_toKPresheafPushforwardIso_hom_app_assoc f hf _ K U h _).trans ?_
+  rw [sheafEquivKSheaf_counitIso_hom_app_hom]
+  exact KPresheaf.kGerm_toPresheafCounit_app _ _ _ _
+
+/-- The inverse of a component of `sheafEquivKSheafInversePushforwardIso`, at a K-sheaf `F` on
+`X`, sends a section of the sheaf of `f_* F` over an open `U ⊆ Y` to a section of the sheaf of
+`F` over `f⁻¹(U)` whose component on `f⁻¹(K)`, for a compact `K ⊆ U`, is the component of the
+given section on `K`. -/
+theorem sheafEquivKSheafInversePushforwardIso_inv_app_app_kRestrict (F : KSheaf C X)
+    (U : Opens Y) (K : Compacts Y) (h : (K : Set Y) ⊆ U) :
+    ((sheafEquivKSheafInversePushforwardIso f hf).inv.app F).hom.app (op U) ≫
+        F.obj.kRestrict ((Opens.map f).obj U) (Compacts.properPreimage hf K)
+          (Set.preimage_mono h) =
+      ((KSheaf.pushforward f hf).obj F).obj.kRestrict U K h := by
+  refine (whisker_eq _ (sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict f hf F U K
+    h).symm).trans ?_
+  exact ((ObjectProperty.ι _).mapIso
+    ((sheafEquivKSheafInversePushforwardIso f hf).app F)).inv_hom_id_app_assoc (op U) _
 
 section Comp
 

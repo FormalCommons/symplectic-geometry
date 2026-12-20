@@ -92,6 +92,12 @@ theorem preimageStableDiscPairMap_def :
         D.preimageStableDiscPair q g ⟶ D.stableDiscNeighborhoodPair q) :=
   (rfl)
 
+/-- The map of pairs `(W, W ∖ K) ⟶ (V_q, V_q ∖ S_q)` is `g` on each point. -/
+@[simp]
+theorem preimageStableDiscPairMap_fst_apply (x : (D.preimageStableDiscPair q g).fst) :
+    (Hom.fst (D.preimageStableDiscPairMap q g) x).val = g x.val :=
+  interPairMap_fst_apply _ _ _ x
+
 /-- The map of pairs `(Y, Y ∖ K) ⟶ (M_{c+ε}, M_{c+ε} ∖ S_q)` of `g : Y ⟶ M_{c+ε}`, for
 `K = g⁻¹(S_q)`. -/
 abbrev preimageComplStableDiscPairMap :

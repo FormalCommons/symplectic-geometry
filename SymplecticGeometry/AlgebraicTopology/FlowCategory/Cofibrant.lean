@@ -5,13 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
+import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
+import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
 
 /-!
@@ -59,6 +63,10 @@ injective linear map, with projective cokernel.
   transitive, by refining a boundary stratum at one of its factors
   (`FlowModule.exists_le_factors_eq_mem_strata`). The cofibrant replacement is built by
   well-founded recursion along this relation.
+* `FlowModule.iSup_range_homologyMap_ι_boundaryColimit`: for flow modules of cochain complexes of
+  modules whose objects along the boundary strata are strictly bounded above by `n`, the homology
+  of the boundary colimit in degree `n` is spanned by the images of the homology of these
+  objects.
 * `FlowModule.IsCofibrant W`: the cofibrant flow modules of cochain complexes of modules, and
   `FlowModule.isCofibrant_of_isZero`: a flow module whose objects are all zero is cofibrant.
 
@@ -314,6 +322,35 @@ instance : IsTrans (Triple P) (W.factorLT empty) :=
   ⟨fun _ _ _ ↦ factorLT_trans⟩
 
 end FactorLT
+
+/-! ### Homology of the boundary colimit in the top degree -/
+
+section TopDegree
+
+variable {R : Type w} [CommRing R] (W : FlowModule P (CochainComplex (ModuleCat.{w} R) ℤ))
+  (t : Triple P) (n : ℤ)
+
+/-- In a degree `n` above which the objects along the boundary strata of `W` at `t` vanish, the
+homology in degree `n` of the boundary colimit is spanned by the images of the homology in
+degree `n` of these objects under the colimit injections. This is a variant of
+[Pardon2016, Lemma 7.4.7] in the library's cochain degrees, where Pardon's `H₀` is degree `n`.
+It differs from that lemma: it assumes that the complexes vanish above `n` in place of Pardon's
+cofibrancy and his vanishing of `Hᵢ` for `i < 0`, and it covers only the full set of boundary
+strata and only degree `n`, where Pardon takes any finite downward closed set of strata, every
+`Hᵢ` with `i ≤ 0`, and also shows that both sides vanish for `i < 0`. -/
+theorem iSup_range_homologyMap_ι_boundaryColimit
+    [∀ i, HasColimit (W.boundaryDiagram IsZero t ⋙ HomologicalComplex.eval _ _ i)]
+    [∀ s : W.boundaryStrata IsZero t, (W.totalObj s.val).IsStrictlyLE n] :
+    ⨆ s, LinearMap.range
+      (HomologicalComplex.homologyMap (colimit.ι (W.boundaryDiagram IsZero t) s) n).hom = ⊤ :=
+  have := CochainComplex.preservesColimit_homologyFunctor_of_isStrictlyLE
+    (W.boundaryDiagram IsZero t) n
+  ModuleCat.iSup_range_ι_eq_top
+    (isColimitOfPreserves
+      (HomologicalComplex.homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) n)
+      (colimit.isColimit (W.boundaryDiagram IsZero t)))
+
+end TopDegree
 
 /-! ### Cofibrant flow modules -/
 
