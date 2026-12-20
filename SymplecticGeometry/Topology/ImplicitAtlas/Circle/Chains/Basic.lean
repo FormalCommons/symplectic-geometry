@@ -420,6 +420,20 @@ lemma diagonalAction_map {Y Y' : SingleObj G} (g : Y ⟶ Y') :
     (diagonalAction L P).map g = (bifunctor C).map (L.map g ×ₘ P.map g) :=
   (rfl)
 
+/-- The third map of the mapping cone triangle of the Borel projection on the cone with twisted
+coefficients: the map `circleChains.bifunctorTriangleMor₃` at `(L.obj Y, P.obj Y)`, with its
+source written as `(circleChains.diagonalAction L P).obj Y`, so that it composes with maps typed by
+`circleChains.diagonalAction`. -/
+noncomputable def diagonalActionTriangleMor₃ (Y : SingleObj G) :
+    (diagonalAction L P).obj Y ⟶
+      ((chainsFunctor C 1).obj
+        (L.obj Y, forget.obj (circleBorel.total.obj (P.obj Y))))⟦(1 : ℤ)⟧ :=
+  bifunctorTriangleMor₃ C (L.obj Y, P.obj Y)
+
+lemma diagonalActionTriangleMor₃_def (Y : SingleObj G) :
+    diagonalActionTriangleMor₃ L P Y = bifunctorTriangleMor₃ C (L.obj Y, P.obj Y) :=
+  (rfl)
+
 end circleChains
 
 namespace circleChains
@@ -590,6 +604,7 @@ end circleChains
 namespace circleChains
 
 open CategoryTheory Limits CirclePair
+open scoped CategoryTheory.Prod
 
 variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
   [HasBinaryBiproducts C] {G : Type*} [Monoid G]
@@ -610,11 +625,42 @@ noncomputable def diagonalActionTransfer (L : SingleObj G ⥤ C)
         shiftFunctor (CochainComplex C ℤ) (1 : ℤ) :=
   Functor.whiskerLeft (L.prod' P) (bifunctorTransfer C)
 
+omit [HasBinaryBiproducts C] in
+/-- The map that the projection $E(Y) \to Y$ (`circleBorel.proj`) induces on the relative
+singular chains with coefficients in `L.obj Y`, shifted by one, with its target written as the
+value at `Y` of the target of `circleChains.diagonalActionTransfer L P`, so that it composes with
+maps typed by `TopPair.diagonalChainAction`. -/
+noncomputable def diagonalActionProjMap (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
+    (Y : SingleObj G) :
+    ((chainsFunctor C 1).obj
+        (L.obj Y, forget.obj (circleBorel.total.obj (P.obj Y))))⟦(1 : ℤ)⟧ ⟶
+      (TopPair.diagonalChainAction L (P ⋙ forget) ⋙
+        (ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
+          shiftFunctor (CochainComplex C ℤ) (1 : ℤ)).obj Y :=
+  ((chainsFunctor C 1).map (𝟙 (L.obj Y) ×ₘ forget.map (circleBorel.proj.app (P.obj Y))))⟦(1 : ℤ)⟧'
+
+omit [HasBinaryBiproducts C] in
+lemma diagonalActionProjMap_def (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
+    (Y : SingleObj G) :
+    diagonalActionProjMap L P Y =
+      ((chainsFunctor C 1).map
+        (𝟙 (L.obj Y) ×ₘ forget.map (circleBorel.proj.app (P.obj Y))))⟦(1 : ℤ)⟧' :=
+  (rfl)
+
+/-- The transfer with twisted coefficients is the third map
+`circleChains.diagonalActionTriangleMor₃` of the mapping cone triangle, followed by the map
+`circleChains.diagonalActionProjMap` that the projection $E(Y) \to Y$ induces on chains, shifted
+by one. -/
 @[simp]
 lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u})
     (Y : SingleObj G) :
-    (diagonalActionTransfer L P).app Y = (bifunctorTransfer C).app (L.obj Y, P.obj Y) :=
-  (rfl)
+    (diagonalActionTransfer L P).app Y =
+      diagonalActionTriangleMor₃ L P Y ≫ diagonalActionProjMap L P Y :=
+  -- `(diagonalActionTransfer L P).app Y` is `(bifunctorTransfer C).app (L.obj Y, P.obj Y)` by
+  -- definition, and the two factors are those of `bifunctorTransfer_app` there, with the source
+  -- written through `diagonalAction` and the target through `TopPair.diagonalChainAction`, so
+  -- `bifunctorTransfer_app` states this up to the way the two sides write their objects.
+  bifunctorTransfer_app _ _
 
 end circleChains
 

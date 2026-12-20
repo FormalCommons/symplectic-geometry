@@ -32,7 +32,8 @@ endpoints of a nonempty interval `I` is antitone in `I`.
   pushforward.
 * `NonemptyInterval.prodEquiv_map_prodAssoc`: `NonemptyInterval.prodEquiv` is compatible with
   `OrderIso.prodAssoc`; `prodEquiv_map_prodAssoc_fst`, `prodEquiv_map_prodAssoc_snd_fst` and
-  `prodEquiv_map_prodAssoc_snd_snd` state this factor by factor.
+  `prodEquiv_map_prodAssoc_snd_snd` state this factor by factor, and
+  `NonemptyInterval.map_prodAssoc_prodEquiv_symm` on the interval with three given factors.
 * `NonemptyInterval.inf_le_inf_of_le`: the antitonicity of `U I.fst ⊓ U I.snd` above.
 -/
 
@@ -156,6 +157,14 @@ theorem prodEquiv_map_prodAssoc_snd_snd (I : NonemptyInterval ((α × β) × γ)
     (prodEquiv (prodEquiv (I.map (OrderIso.prodAssoc α β γ).toOrderHom)).2).2 =
       (prodEquiv I).2 :=
   rfl
+
+/-- The interval of `(α × β) × γ` with factors `I₁`, `I₂` and `I₃`, reindexed along
+`OrderIso.prodAssoc`, is the interval of `α × (β × γ)` with the same factors. -/
+theorem map_prodAssoc_prodEquiv_symm (I₁ : NonemptyInterval α) (I₂ : NonemptyInterval β)
+    (I₃ : NonemptyInterval γ) :
+    (prodEquiv.symm (prodEquiv.symm (I₁, I₂), I₃)).map (OrderIso.prodAssoc α β γ).toOrderHom =
+      prodEquiv.symm (I₁, prodEquiv.symm (I₂, I₃)) :=
+  prodEquiv.injective (by simp [prodEquiv_map_prodAssoc])
 
 end Preorder
 

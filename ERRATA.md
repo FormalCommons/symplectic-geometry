@@ -3501,7 +3501,7 @@ Palais1960.
   product and face maps, one for each $h$, with no relation between the
   maps of different elements of $H$. Pardon asks for an action of $H$ on
   the flow module. The library takes Pardon's reading:
-  `SymplecticGeometry.FlowCategoryDiagram.IsEquivariant` asks that the
+  `SymplecticGeometry.FlowCategoryDiagram.EquivariantStructure` asks that the
   neutral element act as the identity and a sum as the composite
   (`iso_zero`, `iso_add`), so that each map is an isomorphism of
   `CompHaus`, besides the commutation with the product and face maps
