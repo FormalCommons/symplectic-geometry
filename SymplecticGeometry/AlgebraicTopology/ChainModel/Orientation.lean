@@ -134,7 +134,7 @@ theorem circle_orientation (s : circle.Idx) :
   have he : {τ : RealizationCell (addSingletons _ (circle.subcomplex s)) 0 |
       τ.val.val ∈ (⊥ : PreAbstractSimplicialComplex circle.triangulation.ι)} = ∅ :=
     Set.eq_empty_of_forall_notMem fun τ => notMem_bot (σ := τ.val.val)
-  rw [h, he, Finsupp.supported_empty, LinearMap.ker]
+  rw [h, he, Finsupp.supported_empty, Submodule.comap_bot]
 
 end PLCell
 

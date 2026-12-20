@@ -794,38 +794,9 @@ theorem span_singleton_vertex_eq_relativeTopCycles_zero {v : ι} (hK : K = simpl
       exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
   rw [relativeTopCycles_zero, Finsupp.supported_eq_span_single, hcells, Set.image_singleton]
 
-/-- The integral relative top cycles of a pseudomanifold are spanned by one nonzero chain: a
-coherent orientation in positive dimension, and the vertex in dimension `0`. -/
-theorem IsPseudomanifold.exists_span_singleton_eq_relativeTopCycles {k : ℕ}
-    (hK : K.IsPseudomanifold k) :
-    ∃ e ≠ 0, Submodule.span ℤ {e} = K.relativeTopCycles ℤ k := by
-  cases k with
-  | zero =>
-    obtain ⟨v, hv⟩ := isPseudomanifold_zero_iff.mp hK
-    exact ⟨_, Finsupp.single_ne_zero.mpr one_ne_zero,
-      span_singleton_vertex_eq_relativeTopCycles_zero hv⟩
-  | succ n =>
-    obtain ⟨c, hc⟩ := hK.exists_isCoherentOrientation n rfl
-    obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
-    refine ⟨c, fun h => ?_, hc.span_singleton_eq_relativeTopCycles hK⟩
-    have := hc.1 ⟨⟨σ, Or.inl hσ⟩, hσc⟩
-    simp [h] at this
-
-/-- The integral relative top cycles of a pseudomanifold form a free `ℤ`-module. -/
-theorem IsPseudomanifold.free_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
-    Module.Free ℤ (K.relativeTopCycles ℤ k) := by
-  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
-  exact he ▸ Module.Free.of_equiv (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0)
-
-/-- The integral relative top cycles of a pseudomanifold form a `ℤ`-module of rank one. -/
-theorem IsPseudomanifold.finrank_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
-    Module.finrank ℤ (K.relativeTopCycles ℤ k) = 1 := by
-  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
-  rw [← he, ← (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0).finrank_eq, Module.finrank_self]
-
 /-- On a pseudomanifold of dimension `k`, some relative top cycle spans the integral relative top
 cycles and has unit coefficients on all `k`-simplices of `K`. -/
-private theorem IsPseudomanifold.exists_isUnit_span_singleton_eq_relativeTopCycles {k : ℕ}
+theorem IsPseudomanifold.exists_isUnit_span_singleton_eq_relativeTopCycles {k : ℕ}
     (hK : K.IsPseudomanifold k) :
     ∃ e : OrderedSimplicialChain (addSingletons ι K) ℤ k,
       (∀ σ : RealizationCell (addSingletons ι K) k, σ.val.val ∈ K → IsUnit (e σ)) ∧
@@ -841,6 +812,28 @@ private theorem IsPseudomanifold.exists_isUnit_span_singleton_eq_relativeTopCycl
     obtain ⟨c, hc⟩ := hK.exists_isCoherentOrientation n rfl
     exact ⟨c, fun σ _ => hc.1 σ, hc.span_singleton_eq_relativeTopCycles hK⟩
 
+/-- The integral relative top cycles of a pseudomanifold are spanned by one nonzero chain: a
+coherent orientation in positive dimension, and the vertex in dimension `0`. -/
+theorem IsPseudomanifold.exists_span_singleton_eq_relativeTopCycles {k : ℕ}
+    (hK : K.IsPseudomanifold k) :
+    ∃ e ≠ 0, Submodule.span ℤ {e} = K.relativeTopCycles ℤ k := by
+  obtain ⟨e, he, hspan⟩ := hK.exists_isUnit_span_singleton_eq_relativeTopCycles
+  obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
+  refine ⟨e, fun h => ?_, hspan⟩
+  simpa [h] using he ⟨⟨σ, Or.inl hσ⟩, hσc⟩ hσ
+
+/-- The integral relative top cycles of a pseudomanifold form a free `ℤ`-module. -/
+theorem IsPseudomanifold.free_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
+    Module.Free ℤ (K.relativeTopCycles ℤ k) := by
+  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
+  exact he ▸ Module.Free.of_equiv (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0)
+
+/-- The integral relative top cycles of a pseudomanifold form a `ℤ`-module of rank one. -/
+theorem IsPseudomanifold.finrank_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
+    Module.finrank ℤ (K.relativeTopCycles ℤ k) = 1 := by
+  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
+  rw [← he, ← (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0).finrank_eq, Module.finrank_self]
+
 /-- On a pseudomanifold `K` of dimension `k`, an integral relative top cycle `z` spans the
 relative top cycles exactly when its coefficient on some `k`-simplex of `K` is a unit, that is
 `±1`. -/
@@ -851,21 +844,16 @@ theorem IsPseudomanifold.span_singleton_eq_relativeTopCycles_iff {k : ℕ}
       ∃ σ : RealizationCell (addSingletons ι K) k, σ.val.val ∈ K ∧ IsUnit (z σ) := by
   obtain ⟨e, he, hspan⟩ := hK.exists_isUnit_span_singleton_eq_relativeTopCycles
   obtain ⟨b, rfl⟩ := Submodule.mem_span_singleton.mp (hspan ▸ hz)
-  rw [← hspan]
+  rw [← hspan, eq_comm, Submodule.span_singleton_eq_span_singleton]
   constructor
-  · intro h
+  · rintro ⟨u, hu⟩
     obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
-    let σ' : RealizationCell (addSingletons ι K) k := ⟨⟨σ, Or.inl hσ⟩, hσc⟩
-    obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp
-      (h.symm ▸ Submodule.mem_span_singleton_self e : e ∈ Submodule.span ℤ {b • e})
-    have hab : a * b * e σ' = 1 * e σ' := by
-      simpa [mul_assoc] using congrArg (· σ') ha
-    have hb : IsUnit b :=
-      IsUnit.of_mul_eq_one_right a ((he σ' hσ).mul_left_injective hab)
-    exact ⟨σ', hσ, by simpa using hb.mul (he σ' hσ)⟩
+    refine ⟨⟨⟨σ, Or.inl hσ⟩, hσc⟩, hσ, ?_⟩
+    rw [← hu]
+    exact u.isUnit.mul (he _ hσ)
   · rintro ⟨σ, -, hb⟩
     rw [smul_apply, smul_eq_mul] at hb
-    exact Submodule.span_singleton_smul_eq (isUnit_of_mul_isUnit_left hb) e
+    exact ⟨(isUnit_of_mul_isUnit_left hb).unit, rfl⟩
 
 /-- On a simplex `V` on `k + 1` vertices, the cell of `V` spans the integral relative top cycles
 of dimension `k`. -/
