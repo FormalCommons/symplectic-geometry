@@ -215,11 +215,12 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
     (closedStratumHomologyIso p L h hM (i + 1 + j) (i + j) (by omega)).hom ≫
       (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
-        (h.restrictPreimage (IsLowerSet.Iio t)) i j (by rw [Set.restrictPreimage_coe]; omega)).inv =
+        (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
+        (by rw [Set.restrictPreimage_coe]; omega) rfl).inv =
       ((-1 : ℤ) ^ (i + j)) •
         ((stratifiedChainsHomologyIso (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
-          (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j
-          (by rw [Set.restrictPreimage_coe]; push_cast; omega)).inv ≫
+          (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j (i + 1 + j)
+          (by rw [Set.restrictPreimage_coe]; push_cast; omega) rfl).inv ≫
           homologyMap (closedStratumPieceIso p L p.property).hom j) := by
   have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom (i + 1 + j) =
       (homotopyCofiber (closedStratumBoundaryToPointCompl p L h hM)).liftCycles
@@ -232,8 +233,9 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
     homotopyCofiber.liftCycles_homologyπ_homologyIsoOfAcyclic_hom_assoc _ _ _ _ _ _ _ rfl]
   refine (comp_homologyπ_stratifiedChainsHomologyIso_inv (closedStratumPoint p)
     (L.restrictPreimage (Iic t)) (dim t) p (L.restrictPreimage (Iio t)) (dim t - 1)
-    (h.restrictPreimage (IsLowerSet.Iic t)) (h.restrictPreimage (IsLowerSet.Iio t)) j
-    (by rw [Set.restrictPreimage_coe]; push_cast; omega) (by rw [Set.restrictPreimage_coe]; omega) _
+    (h.restrictPreimage (IsLowerSet.Iic t)) (h.restrictPreimage (IsLowerSet.Iio t)) j (i + 1 + j)
+    (i + j) (by rw [Set.restrictPreimage_coe]; push_cast; omega)
+    (by rw [Set.restrictPreimage_coe]; omega) rfl rfl _
     (((-1 : ℤ) ^ (i + j)) • (closedStratumPieceIso p L p.property).hom) ?_).trans ?_
   · simp only [Category.assoc, liftCycles_i_assoc]
     -- `exact` rather than `rw`: the strata `(Iic t).restrictPreimage σ (closedStratumPoint p)` and
@@ -261,14 +263,14 @@ relative chains at a single point. -/
 theorem stratifiedChainsHomologyIso_hom_comp_closedStratumHomologyIso_hom {i : ℕ}
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
     (stratifiedChainsHomologyIso (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
-        (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j
-        (by rw [Set.restrictPreimage_coe]; push_cast; omega)).hom ≫
+        (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j (i + 1 + j)
+        (by rw [Set.restrictPreimage_coe]; push_cast; omega) rfl).hom ≫
         (closedStratumHomologyIso p L h hM (i + 1 + j) (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
         (homologyMap (closedStratumPieceIso p L p.property).hom j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
-            (h.restrictPreimage (IsLowerSet.Iio t)) i j
-            (by rw [Set.restrictPreimage_coe]; omega)).hom) := by
+            (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
+            (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
   rw [(Iso.comp_inv_eq _).1
     (closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hM hi j)]
   -- `simp` cannot rewrite here: the composites of the goal are well typed only up to unfolding
