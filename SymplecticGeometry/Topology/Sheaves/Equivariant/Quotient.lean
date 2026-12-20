@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
+import SymplecticGeometry.CategoryTheory.Sites.Sheaf
 
 /-!
 # Invariant pushforward of a pullback along a quotient map
@@ -304,15 +305,10 @@ noncomputable def invariantPushforwardPullbackCompIso (hπ : Function.Surjective
     (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) :
     e'.invariantPushforward q hq ≅ ((e'.comap π).pullback p hp).invariantPushforward (p ≫ q)
       (comp_apply_eq_comp_apply π p q hp hq) :=
-  have (V : (Opens X)ᵒᵖ) :
-      IsIso ((toInvariantPushforwardPullbackComp e' π p hp q hq).hom.app V) :=
-    (ConcreteCategory.isIso_iff_bijective _).2
-      (toInvariantPushforwardPullbackComp_hom_app_bijective e' π p hp q hq hπ hopen hsurj horb
-        V.unop)
-  have : IsIso ((sheafToPresheaf _ _).map (toInvariantPushforwardPullbackComp e' π p hp q hq)) :=
-    NatIso.isIso_of_isIso_app (toInvariantPushforwardPullbackComp e' π p hp q hq).hom
   have : IsIso (toInvariantPushforwardPullbackComp e' π p hp q hq) :=
-    isIso_of_fully_faithful (sheafToPresheaf _ _) _
+    Sheaf.isIso_of_bijective_app _ fun V ↦
+      toInvariantPushforwardPullbackComp_hom_app_bijective e' π p hp q hq hπ hopen hsurj horb
+        V.unop
   asIso (toInvariantPushforwardPullbackComp e' π p hp q hq)
 
 /-- The forward map of `invariantPushforwardPullbackCompIso` is
