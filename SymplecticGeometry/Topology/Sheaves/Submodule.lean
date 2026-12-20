@@ -24,8 +24,7 @@ through it of a morphism into `F` that takes its values in the submodules.
 * `TopCat.Sheaf.Submodule F`: a family of submodules of the sections of `F` that is stable under
   restriction and local.
 * `TopCat.Sheaf.Submodule.toSheaf`: the sheaf of modules that it defines, with its sections
-  `TopCat.Sheaf.Submodule.toSheaf_obj_obj`, identified with the submodules by
-  `TopCat.Sheaf.Submodule.objEquiv`, and its restriction maps
+  identified with the submodules by `TopCat.Sheaf.Submodule.objEquiv`, and its restriction maps
   `TopCat.Sheaf.Submodule.toSheaf_map_objEquiv_symm_apply`.
 * `TopCat.Sheaf.Submodule.ι`: its inclusion into `F`, a monomorphism, whose image on the
   sections over `U` is `N U` (`TopCat.Sheaf.Submodule.range_ι_hom_app`).
@@ -105,13 +104,10 @@ theorem isSheaf_toPresheaf : N.toPresheaf.IsSheaf := by
   exact congr_arg Subtype.val (ht j)
 
 /-- The subsheaf of `F` cut out by `N`: its sections over `U` are the elements of `N.obj U`
-(`toSheaf_obj_obj`, `objEquiv`), and its restriction maps are those of `F`
+(`objEquiv`), and its restriction maps are those of `F`
 (`toSheaf_map_objEquiv_symm_apply`). -/
 @[expose] def toSheaf : X.Sheaf (ModuleCat.{u} k) :=
   ⟨N.toPresheaf, N.isSheaf_toPresheaf⟩
-
-theorem toSheaf_obj_obj (U : Opens X) :
-    N.toSheaf.obj.obj (op U) = ModuleCat.of k (N.obj U) := (rfl)
 
 /-- The sections of the subsheaf cut out by `N` over `U` are the elements of `N.obj U`. The two
 modules are equal by definition; the linear equivalence names the identification, so that
