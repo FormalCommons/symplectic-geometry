@@ -94,9 +94,9 @@ this pullback in the marks:
   (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`,
   `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`), by
   Tau Ceti's `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at
-  a fixed point of a jointly smooth family, applied to the joint smoothness above. It vanishes where the
-  perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), hence near the
-  nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
+  a fixed point of a jointly smooth family, applied to the joint smoothness above. It vanishes
+  where the perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), hence
+  near the nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
 
 ## References
 
@@ -476,6 +476,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
   refine ((TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
     (by simp)).congr_of_eventuallyEq (.of_forall fun q ↦ ?_)).contMDiffWithinAt
   -- The differential of `G q` is that of the pullback followed by the trivialization at `q`.
+  -- The goal's right side is `mvfderiv`, which is `mfderiv` followed by the identity
+  -- `NormedSpace.fromTangentSpace`; no lemma states this, so `exact` sees through it.
   exact ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).hasMFDerivAt.comp c
     ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv.symm
 
