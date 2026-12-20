@@ -125,6 +125,16 @@ lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
 
+/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf of the cohomology in degree `0`
+of the pure K-presheaf of the relative cone on `OnePoint X`. -/
+lemma relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroSheaf S hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf :=
+  (rfl)
+
 /-- The presheaf underlying `relativeConeOnePointHomologyZeroSheaf S hX hN` is the presheaf of
 the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
 lemma relativeConeOnePointHomologyZeroSheaf_presheaf (hX : IsClosed X)

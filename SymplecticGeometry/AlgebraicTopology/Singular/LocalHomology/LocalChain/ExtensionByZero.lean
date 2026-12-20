@@ -27,11 +27,12 @@ the orientation sheaf of a manifold without boundary in place of `j_! j^* 𝔬`.
 sheaf `𝒢_X = localChainOnePointHomologyZeroSheaf` at the point at infinity vanishes
 (`SymplecticGeometry.isZero_stalk_infty_localChainOnePointHomologyZeroSheaf`), so `𝒢_X` is the
 extension by zero `f_! f^* 𝒢_X` of its pullback to `X`
-(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf of
+(`OnePoint.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf of
 Tau Ceti's orientation K-sheaf `TauCeti.orientationKSheaf` on `M`
 (`SymplecticGeometry.localChainOnePointHomologyZeroSheafPullbackIso`), which is isomorphic to `𝔬`
 (`SymplecticGeometry.orientationSheafIso`). Finally, the equivalence of sheaves and K-sheaves
-(`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves.
+(`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves
+(`TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso`).
 
 This is Pardon's identification, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in
 arXiv:1309.2370v4)], of the cohomology in degree `0` of local chains with the orientation sheaf,
@@ -97,9 +98,8 @@ pullback along the inclusion `i : X → M` of the orientation sheaf `orientation
 def localChainOnePointHomologyZeroSheafIso (hX : IsClosed X) (hn : finrank ℝ E = n) :
     localChainOnePointHomologyZeroSheaf (ModuleCat.of k k) hX hn ≅
       onePointOrientationSheaf E X k :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZeroObjPullbackObjIso fun _ hy ↦
-      OnePoint.notMem_range_coe_iff.1 (OnePoint.coe_coeHom (X := X) ▸ hy) ▸
-        isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn).symm ≪≫
+  (OnePoint.extendByZeroObjPullbackObjIso
+      (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
       (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
         (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
@@ -107,9 +107,8 @@ def localChainOnePointHomologyZeroSheafIso (hX : IsClosed X) (hn : finrank ℝ E
 
 lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
     localChainOnePointHomologyZeroSheafIso k hX hn =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZeroObjPullbackObjIso fun _ hy ↦
-          OnePoint.notMem_range_coe_iff.1 (OnePoint.coe_coeHom (X := X) ▸ hy) ▸
-            isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn).symm ≪≫
+      (OnePoint.extendByZeroObjPullbackObjIso
+          (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
           (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
             (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
@@ -132,25 +131,17 @@ def localChainOnePointHomologyZeroIso (hX : IsClosed X) (hn : finrank ℝ E = n)
       (onePointOrientationSheaf E X k).presheaf.toKPresheaf :=
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
-  eqToIso (localChainOnePointHomologyZeroKSheaf_obj _ hX hn).symm ≪≫
-    (ObjectProperty.ι _).mapIso
-      (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
-        (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-          (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
-            localChainOnePointHomologyZeroSheafIso k hX hn)) ≪≫
-    eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _)
+  (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
+    (eqToIso (localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hn).symm ≪≫
+      localChainOnePointHomologyZeroSheafIso k hX hn)
 
 lemma localChainOnePointHomologyZeroIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
     localChainOnePointHomologyZeroIso k hX hn =
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
-      eqToIso (localChainOnePointHomologyZeroKSheaf_obj _ hX hn).symm ≪≫
-        (ObjectProperty.ι _).mapIso
-          (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
-            (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-              (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
-                localChainOnePointHomologyZeroSheafIso k hX hn)) ≪≫
-        eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _) :=
+      (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
+        (eqToIso (localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hn).symm ≪≫
+          localChainOnePointHomologyZeroSheafIso k hX hn) :=
   (rfl)
 
 end SymplecticGeometry

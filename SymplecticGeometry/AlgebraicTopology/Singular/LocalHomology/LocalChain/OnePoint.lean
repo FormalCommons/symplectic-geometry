@@ -186,6 +186,16 @@ lemma localChainOnePointHomologyZeroSheaf_def (hX : IsClosed X) (hn : finrank �
   have := hX.weaklyLocallyCompactSpace
   (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf_def
 
+/-- `localChainOnePointHomologyZeroSheaf S hX hn` is the sheaf of the cohomology in degree `0` of
+the pure K-presheaf of local chains along `X`. -/
+lemma localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf (hX : IsClosed X)
+    (hn : finrank ℝ E = n) :
+    localChainOnePointHomologyZeroSheaf S hX hn =
+      have := ChartedSpace.locallyCompactSpace E M
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf :=
+  (rfl)
+
 /-- The presheaf underlying `localChainOnePointHomologyZeroSheaf S hX hn` is the presheaf of the
 K-sheaf `localChainOnePointHomologyZeroKSheaf S hX hn`. -/
 lemma localChainOnePointHomologyZeroSheaf_presheaf (hX : IsClosed X) (hn : finrank ℝ E = n) :
