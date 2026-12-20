@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.TubularNeighborhood.Existence
 public import TauCeti.Geometry.Manifold.ContMDiffMap.Radius
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.Diffeomorph
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Real
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Tubes around proper rays
@@ -150,8 +151,6 @@ theorem exists_rayTube (γ : SmoothEmbedding 𝓘(ℝ) I ∞ ℝ M)
   have : LocallyCompactSpace M := ChartedSpace.locallyCompactSpace H M
   let := γ.normalSpaceFiberBundle hn hdim
   let := γ.normalSpaceVectorBundle hn hdim
-  have : IsManifold 𝓘(ℝ) ((∞ : ℕ∞ω) + 1) ℝ := IsManifold.of_le (n := ∞) (by simp)
-  have : IsManifold I ((∞ : ℕ∞ω) + 1) M := IsManifold.of_le (n := ∞) (by simp)
   have := γ.normalSpaceContMDiffVectorBundle (m := ∞) hn (by simp) hdim
   obtain ⟨W, hWO, Φ₀, hΦ₀⟩ := γ.exists_diffeomorph_normalBundle_subset hdim hO hγO
   obtain ⟨h, L, hL⟩ :=
