@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import SymplecticGeometry.Topology.Category.CirclePair
+public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
@@ -191,13 +192,17 @@ lemma baseSpace_def :
     baseSpace P = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
 
-/-- The quotient map $\pi : E(Y) \to B(Y)$. -/
+/-- The quotient map $\pi : E(Y) \to B(Y)$, the quotient map `TopCat.orbitRelQuotientMk` of the
+action of `Circle` on $E(Y)$. -/
 def quotientMap : totalSpace P ⟶ baseSpace P :=
-  TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩
+  TopCat.orbitRelQuotientMk Circle (totalSpace P)
+
+lemma quotientMap_def : quotientMap P = TopCat.orbitRelQuotientMk Circle (totalSpace P) :=
+  (rfl)
 
 lemma quotientMap_apply (x : totalSpace P) :
     quotientMap P x = (Quotient.mk _ x : MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
-  (rfl)
+  TopCat.orbitRelQuotientMk_apply Circle x
 
 @[simp]
 lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
