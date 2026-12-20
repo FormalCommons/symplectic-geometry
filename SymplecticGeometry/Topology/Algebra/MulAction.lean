@@ -9,6 +9,7 @@ public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Algebra.MulAction
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
 import Mathlib.Topology.Compactness.LocallyCompact
+import TauCeti.Algebra.Group.Action.Pointwise.Set
 
 /-!
 # Continuous actions: right actions, invariant subsets, compact groups
@@ -63,8 +64,7 @@ theorem exists_isCompact_subMulAction_mem_nhdsSet {G X : Type*} [Group G] [Topol
     ∃ K : SubMulAction G X, IsCompact (K : Set X) ∧ (K : Set X) ∈ 𝓝ˢ s ∧ (K : Set X) ⊆ U := by
   obtain ⟨L, hL, hsL, hLU⟩ := exists_compact_between hs hU hsU
   refine ⟨⟨(univ : Set G) • L, ?_⟩, isCompact_univ.smul_set hL, ?_, ?_⟩
-  · rintro g _ ⟨a, -, x, hx, rfl⟩
-    exact ⟨g * a, mem_univ _, x, hx, mul_smul g a x⟩
+  · exact fun g _ ↦ (smul_mem_univ_smul_iff g).2
   · refine subset_interior_iff_mem_nhdsSet.1 (hsL.trans (interior_mono fun x hx ↦ ?_))
     exact ⟨1, mem_univ _, x, hx, one_smul G x⟩
   · rintro _ ⟨a, -, x, hx, rfl⟩
