@@ -4553,15 +4553,22 @@ Palais1960.
   manifold whose model space is complete,
   `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation` (same file)
   gives a solution of class $C^n$ on the open neighbourhood, with the same
-  uniqueness, as Lee's theorem does. The formula for the derivative of the
-  solution is not proved yet (#20946).
+  uniqueness, as Lee's theorem does. The derivative formula is proved in the
+  same file, `SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range`
+  and `SymplecticGeometry.mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm`,
+  for a solution that is assumed differentiable at the base point, which the
+  smooth form above gives; the first form also asks the submanifold's map to
+  be an immersion at the base point in the sense of differentials
+  (`IsDiffImmersionAt`: its differential there has a continuous linear left
+  inverse), which transversality and the dimension count give in the second
+  form.
 - **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
   says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
 - **Issue:** #20741; the form for smooth families, #20730; the smooth
-  solution, #20945.
+  solution, #20945; the derivative formula, #20946.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
 

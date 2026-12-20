@@ -367,7 +367,6 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
         y ∈ Flow.stableSet (negGradientFlow g hf) a ↔ q y ∈ range P := by
     obtain ⟨U, hU, haU, ρ, hρ, G, hGc, -, hPG, -, hGd, hGn, htgt, hS⟩ :=
       exists_isOpen_mem_stableSet_negGradientFlow_iff_mem_image g hf hm hfm ha hA hP hAP hα hs hu
-    have : IsManifold 𝓘(ℝ, E) m M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
     exact exists_mem_maximalAtlas_mem_iff_mem_range a hU haU hP hGc hPG hGd hρ hGn htgt
       fun y hy _ _ ↦ hS y hy
   induction n using ENat.recTopCoe with
@@ -404,8 +403,6 @@ theorem exists_mem_maximalAtlas_stableSet_negGradientFlow_iff (hf : ContMDiff �
   have hGn (m : ℕ) (v : E) (hv : v ∈ range P ∩ ball 0 ρ₁) : ContDiffAt ℝ m G v := by
     suffices h : ContDiffAt ℝ (max m 1 : ℕ) G v from h.of_le (by exact_mod_cast le_max_left m 1)
     have hm : 1 ≤ max m 1 := le_max_right m 1
-    have : IsManifold 𝓘(ℝ, E) (max m 1 : ℕ) M :=
-      IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
     have hfm : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((max m 1 : ℕ) + 1) f := hf'.of_le (by exact_mod_cast le_top)
     obtain ⟨q₀, hq₀, haq₀, hq₀S⟩ := hfin _ hm hfm
     obtain ⟨T, hT⟩ :=
@@ -601,7 +598,6 @@ theorem exists_submodule_forall_span_mtangentConeAt_stableSet_negGradientFlow_eq
         Submodule.span ℝ
             (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) a) y) =
           L.comap (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q y).toLinearMap := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow g hf ha
   refine ⟨L, hL, fun y hy ↦ ?_⟩
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
@@ -620,7 +616,6 @@ theorem finrank_span_mtangentConeAt_stableSet_negGradientFlow
     finrank ℝ (Submodule.span ℝ
         (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) a) y)) =
       finrank ℝ E - manifoldMorseIndex 𝓘(ℝ, E) f a := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_stableSet_negGradientFlow g hf ha
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
   rw [hslice.finrank_span_mtangentConeAt one_ne_zero hq L.isClosed_of_finiteDimensional hyq hy,
@@ -644,7 +639,6 @@ theorem exists_submodule_forall_span_mtangentConeAt_unstableSet_negGradientFlow_
         Submodule.span ℝ
             (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) a) y) =
           L.comap (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q y).toLinearMap := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow g hf ha
   refine ⟨L, hL, fun y hy ↦ ?_⟩
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
@@ -663,7 +657,6 @@ theorem finrank_span_mtangentConeAt_unstableSet_negGradientFlow
     finrank ℝ (Submodule.span ℝ
         (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) a) y)) =
       manifoldMorseIndex 𝓘(ℝ, E) f a := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   obtain ⟨L, hL, hS⟩ := exists_submodule_forall_isSliceChart_unstableSet_negGradientFlow g hf ha
   obtain ⟨q, hyq, hq, hslice⟩ := hS 1 hf y hy
   rw [hslice.finrank_span_mtangentConeAt one_ne_zero hq L.isClosed_of_finiteDimensional hyq hy,

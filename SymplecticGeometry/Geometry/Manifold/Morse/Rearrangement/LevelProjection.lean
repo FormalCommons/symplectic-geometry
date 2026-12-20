@@ -119,7 +119,6 @@ regular level is `C^n` on the open set of points whose orbits meet that level. -
 theorem contMDiffOn_levelPoint {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) n f)
     (ha : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) f a) :
     ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) n (hX.levelPoint a) {x | ∃ t, f (hX.flow t x) = a} := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   rw [show hX.levelPoint a = fun y ↦ hX.flow (Flow.levelCrossingTime hX.flow f a y) y from
     funext (hX.levelPoint_def a)]
   exact contMDiffOn_flow_levelCrossingTime hn (hX.contMDiff.of_le (by exact_mod_cast le_top))
