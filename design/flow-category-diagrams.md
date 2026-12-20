@@ -7,7 +7,7 @@ milestones are:
 
 | Item | Declaration | File |
 |---|---|---|
-| *Flow category diagram* (`21FF4`, `C7JTZ@1`) | `FlowCategoryDiagram`, `FlowCategoryDiagram.IsEquivariant` | `Basic.lean` |
+| *Flow category diagram* (`21FF4`, `C7JTZ@1`) | `FlowCategoryDiagram`, `FlowCategoryDiagram.EquivariantStructure` | `Basic.lean` |
 | *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | `FlowCategoryDiagram.ImplicitAtlas`, `FlowCategoryDiagram.ImplicitAtlas.CoherentOrientation` | `ImplicitAtlas.lean`, `Orientation.lean` |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | `FlowCategoryDiagram.resolution`, `FlowCategoryDiagram.resolutionπ` | `Resolution.lean` |
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | `FlowCategoryDiagram.resolutionπ_isTrivialFibration` | `Extension.lean` |
@@ -446,7 +446,7 @@ Imports `Stratum/Order.lean`.
   `isClosedEmbedding_totalMap` and `range_totalMap` (onto
   `stratum ⁻¹' Set.Iic s`), `finite_lt_action` (item 3 of the plan) and
   `bddBelow_action` (item 4). Milestone `21FF4`.
-- `FlowCategoryDiagram.IsEquivariant X H`, a structure: `[AddGroup H]`,
+- `FlowCategoryDiagram.EquivariantStructure X H`, a structure: `[AddGroup H]`,
   homomorphisms `gr : H →+ ℤ` and `a : H →+ ℝ`, a free action of `H` on
   each `P z` (instance parameters `[∀ z, AddAction H (P.P z)]` and
   `[∀ z, IsCancelVAdd H (P.P z)]`) with `gr_vadd`, `a_vadd`, and compatible isomorphisms
