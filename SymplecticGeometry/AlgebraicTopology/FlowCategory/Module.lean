@@ -141,6 +141,12 @@ lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.ca
 lemma cast_injective {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') : Function.Injective (P.cast h) := by
   subst h; exact Function.injective_id
 
+/-- Transport of generators along an equality of vertices commutes with maps `h +ᵥ ·` given over
+every vertex. -/
+lemma cast_vadd {H : Type*} [∀ z, VAdd H (P.P z)] {z z' : Z.obj (op ⦋0⦌ₛ)} (e : z = z') (h : H)
+    (x : P.P z) : P.cast e (h +ᵥ x) = h +ᵥ P.cast e x := by
+  subst e; rfl
+
 /-- Carrying vertices with generators over them along an injective map `f`, transporting each
 generator, is injective. -/
 lemma sigma_map_cast_injective {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
@@ -173,6 +179,28 @@ lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 @[simp]
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
+
+section Action
+
+variable {H : Type*} {Y : SemiSSet.{u}} (f : Y ⟶ Z)
+
+/-- An action of `H` on the generators over each vertex of `Z` gives one on the pulled-back
+generators: over a vertex `y`, that on the generators over `f y`. -/
+instance [AddMonoid H] [∀ z, AddAction H (P.P z)] (y : Y.obj (op ⦋0⦌ₛ)) :
+    AddAction H ((P.pullback f).P y) :=
+  inferInstanceAs (AddAction H (P.P (f.app _ y)))
+
+/-- The action of `H` on the pulled-back generators is cancellative when that on the generators
+of `P` is. -/
+instance [AddMonoid H] [∀ z, AddAction H (P.P z)] [∀ z, IsCancelVAdd H (P.P z)]
+    (y : Y.obj (op ⦋0⦌ₛ)) : IsCancelVAdd H ((P.pullback f).P y) :=
+  inferInstanceAs (IsCancelVAdd H (P.P (f.app _ y)))
+
+lemma pullback_vadd [AddMonoid H] [∀ z, AddAction H (P.P z)] (h : H) {y : Y.obj (op ⦋0⦌ₛ)}
+    (p : (P.pullback f).P y) : h +ᵥ p = (h +ᵥ (p : P.P (f.app _ y)) : P.P (f.app _ y)) :=
+  (rfl)
+
+end Action
 
 /-- Transport in the pulled-back generators `P.pullback f` along `h : y = y'` is transport in `P`
 along `f y = f y'`. -/
