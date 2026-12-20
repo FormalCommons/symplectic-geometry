@@ -610,15 +610,17 @@ theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso
           (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso (embeddingDownNatAdd k)
             (by rw [embeddingDownNatAdd_f]; omega)).hom ≫
         (stratifiedChainsHomologyIso p (L.restrictPreimage (Iic t)) (dim t)
-          (h.restrictPreimage (IsLowerSet.Iic t)) i' j (by rwa [Set.restrictPreimage_coe])).inv =
-      (stratifiedChainsHomologyIso p.val L d h (i' + k) j (by push_cast; omega)).inv ≫
+          (h.restrictPreimage (IsLowerSet.Iic t)) i' j (i' + j) (by rwa [Set.restrictPreimage_coe])
+          rfl).inv =
+      (stratifiedChainsHomologyIso p.val L d h (i' + k) j (i' + k + j) (by push_cast; omega)
+        rfl).inv ≫
         homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
           ⟨σ p, p.property⟩).inv j := by
   refine (cancel_epi (homologyπ _ _)).1 ?_
   rw [homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc]
   refine (Category.assoc _ _ _).symm.trans ?_
   refine comp_homologyπ_stratifiedChainsHomologyIso_inv p.val L d p (L.restrictPreimage (Iic t))
-    (dim t) h (h.restrictPreimage (IsLowerSet.Iic t)) j _ _ _ _ ?_
+    (dim t) h (h.restrictPreimage (IsLowerSet.Iic t)) j _ _ _ _ _ _ _ _ ?_
   simp only [Category.assoc, cyclesMap_i_assoc, extendCyclesIso_hom_iCycles_assoc]
   -- `exact` rather than `rw`: the stratum `(Iic t).restrictPreimage σ p` of the goal is
   -- `⟨σ p, p.property⟩` only by definition (`Set.restrictPreimage_mk`), and it occurs in the

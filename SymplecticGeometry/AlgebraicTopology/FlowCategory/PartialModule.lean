@@ -53,6 +53,10 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
   and `PartialFlowModule.InsertData.toPartialFlowModule_obj_self`,
   `PartialFlowModule.InsertData.toPartialFlowModule_prod_self` and
   `PartialFlowModule.InsertData.toPartialFlowModule_face_self` give it at `t` for `t ∉ S`.
+  `PartialFlowModule.InsertData.toPartialFlowModuleHom`: a map from it to a flow module `W` on
+  `insert t S`, from a map to `W` on `S` and a map to `W.obj t` that commutes with the product
+  and face maps into `t`; `PartialFlowModule.InsertData.homApp_of_mem` and
+  `PartialFlowModule.InsertData.homApp_self` give its components.
 * `PartialFlowModule.extend M hS`: the extension by zero of `M`, a flow module in a category with
   a zero object whose tensor products preserve zero morphisms in each variable, such as cochain
   complexes of modules (by Tau Ceti's `HomologicalComplex.monoidalPreadditive`). Its objects
@@ -628,6 +632,113 @@ theorem toPartial_restrict (W : FlowModule P C) {S T : Set (Triple P)} (hTS : T 
     (W.toPartial S).restrict hTS = W.toPartial T := (rfl)
 
 end FlowModule
+
+/-! ### Maps out of a partial flow module extended across one triple -/
+
+namespace PartialFlowModule.InsertData
+
+variable {C : Type*} [Category C] [MonoidalCategory C] {S : Set (Triple P)}
+  {M : PartialFlowModule P C S} {t : Triple P} (D : M.InsertData t)
+
+section HomApp
+
+variable {W : FlowModule P C} (g : M.Hom (W.toPartial S)) (x : D.X ⟶ W.obj t)
+
+open Classical in
+/-- The maps from the objects of the extension of `M` across `t` to those of a flow module `W`,
+given by a map `g` from `M` to `W` on `S` and a map `x` from `D.X` to `W.obj t`: those of `g` on
+`S`, and `x` at `t ∉ S`. -/
+noncomputable def homApp (u : Triple P) (hu : u ∈ insert t S) : M.objOr D.X u ⟶ W.obj u :=
+  if hS : u ∈ S then (M.objOrIso D.X hS).hom ≫ g.app u hS
+  else (M.objOrIsoOfNotMem D.X hS).hom ≫ x ≫
+    eqToHom (congrArg W.obj ((Set.mem_insert_iff.1 hu).resolve_right hS).symm)
+
+variable {g x}
+
+/-- On `S`, the maps `InsertData.homApp g x` are those of `g`. -/
+theorem homApp_of_mem {u : Triple P} (hu : u ∈ S) :
+    D.homApp g x u (Set.mem_insert_of_mem t hu) = (M.objOrIso D.X hu).hom ≫ g.app u hu :=
+  dite_eq_left hu
+
+/-- At `t ∉ S`, the map `InsertData.homApp g x` is `x`. -/
+theorem homApp_self (ht : t ∉ S) :
+    D.homApp g x t (Set.mem_insert t S) = (M.objOrIsoOfNotMem D.X ht).hom ≫ x := by
+  rw [homApp, dite_eq_right ht, eqToHom_refl, Category.comp_id]
+
+end HomApp
+
+variable (hprod : ∀ {u u₁ u₂ : Triple P}, u.IsProd u₁ u₂ → u ∈ insert t S → u₁ ∈ insert t S →
+    u₂ ∈ insert t S → u₁ ≠ t ∧ u₂ ≠ t)
+  (hface : ∀ {u u' : Triple P} {k : ℕ}, u.IsFace k u' → u ∈ insert t S → u' ∈ insert t S →
+    u' ≠ t)
+
+section Hom
+
+variable {W : FlowModule P C} {g : M.Hom (W.toPartial S)} {x : D.X ⟶ W.obj t}
+
+/-- The maps `InsertData.homApp g x` commute with the product maps whose sources lie in `S`, when
+`x` commutes with those into `t`. -/
+private theorem homApp_insertProd
+    (hxprod : ∀ {u₁ u₂ : Triple P} (h : t.IsProd u₁ u₂) (h₁ : u₁ ∈ S) (h₂ : u₂ ∈ S),
+      (g.app u₁ h₁ ⊗ₘ g.app u₂ h₂) ≫ W.prod h = D.prod h h₁ h₂ ≫ x)
+    {u u₁ u₂ : Triple P} (h : u.IsProd u₁ u₂) (hu : u ∈ insert t S) (h₁ : u₁ ∈ S) (h₂ : u₂ ∈ S) :
+    (D.homApp g x u₁ (Set.mem_insert_of_mem t h₁) ⊗ₘ D.homApp g x u₂ (Set.mem_insert_of_mem t h₂)) ≫
+        W.prod h =
+      D.insertProd h hu h₁ h₂ ≫ D.homApp g x u hu := by
+  rw [D.homApp_of_mem h₁, D.homApp_of_mem h₂]
+  by_cases hS : u ∈ S
+  · have := g.prod h hS h₁ h₂
+    rw [D.insertProd_of_mem h hS h₁ h₂, D.homApp_of_mem hS]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, ← tensorHom_comp_tensorHom_assoc]
+    exact congrArg (_ ≫ ·) this
+  · obtain rfl := (Set.mem_insert_iff.1 hu).resolve_right hS
+    rw [D.insertProd_of_notMem hS h h₁ h₂, D.homApp_self hS]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, ← tensorHom_comp_tensorHom_assoc]
+    exact congrArg (_ ≫ ·) (hxprod h h₁ h₂)
+
+/-- The maps `InsertData.homApp g x` commute with the face maps whose source lies in `S`, when `x`
+commutes with those into `t`. -/
+private theorem homApp_insertFace
+    (hxface : ∀ {u' : Triple P} {k : ℕ} (h : t.IsFace k u') (h' : u' ∈ S),
+      g.app u' h' ≫ W.face h = D.face h h' ≫ x)
+    {u u' : Triple P} {k : ℕ} (h : u.IsFace k u') (hu : u ∈ insert t S) (h' : u' ∈ S) :
+    D.homApp g x u' (Set.mem_insert_of_mem t h') ≫ W.face h =
+      D.insertFace h hu h' ≫ D.homApp g x u hu := by
+  rw [D.homApp_of_mem h']
+  by_cases hS : u ∈ S
+  · have := g.face h hS h'
+    rw [D.insertFace_of_mem h hS h', D.homApp_of_mem hS]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    exact congrArg (_ ≫ ·) this
+  · obtain rfl := (Set.mem_insert_iff.1 hu).resolve_right hS
+    rw [D.insertFace_of_notMem hS h h', D.homApp_self hS]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    exact congrArg (_ ≫ ·) (hxface h h')
+
+variable (g x)
+
+/-- A map from the extension of `M` across `t` (`InsertData.toPartialFlowModule`) to a flow
+module `W` on `insert t S`: a map `g` from `M` to `W` on `S`, and a map `x` from `D.X` to `W.obj t`
+that commutes with the product maps (`hxprod`) and the face maps (`hxface`) into `t`, with `g` on
+their sources. Its components are `InsertData.homApp`
+(`InsertData.toPartialFlowModuleHom_app`). -/
+noncomputable def toPartialFlowModuleHom
+    (hxprod : ∀ {u₁ u₂ : Triple P} (h : t.IsProd u₁ u₂) (h₁ : u₁ ∈ S) (h₂ : u₂ ∈ S),
+      (g.app u₁ h₁ ⊗ₘ g.app u₂ h₂) ≫ W.prod h = D.prod h h₁ h₂ ≫ x)
+    (hxface : ∀ {u' : Triple P} {k : ℕ} (h : t.IsFace k u') (h' : u' ∈ S),
+      g.app u' h' ≫ W.face h = D.face h h' ≫ x) :
+    (D.toPartialFlowModule hprod hface).Hom (W.toPartial (insert t S)) where
+  app := D.homApp g x
+  prod h hu _ _ := D.homApp_insertProd hxprod h hu _ _
+  face h hu _ := D.homApp_insertFace hxface h hu _
+
+theorem toPartialFlowModuleHom_app {hxprod hxface} :
+    (D.toPartialFlowModuleHom hprod hface g x hxprod hxface).app = D.homApp g x :=
+  (rfl)
+
+end Hom
+
+end PartialFlowModule.InsertData
 
 /-! ### The extension by zero -/
 

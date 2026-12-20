@@ -90,45 +90,24 @@ variable {p}
 `(univ, B)` of dimension `d` with a cell-like stratification by a finite poset, let `p ∉ B` lie in
 a stratum of dimension `d`, and let `e t : L.line t ⟶ R` satisfy the sign condition at `p`. Under
 the identification `stratifiedChainsHomologyIso` of the homology of the chains of `σ p` in degree
-`j` with that of the stratified chains in degree `0 + j`, the map that
-`stratifiedChainsToPointCompl` induces in homology is the map induced by the inclusion of pairs
-`(M^{≤σ p}, M^{≤σ p} \ {p}) ⟶ (M, M \ {p})` with `e (σ p)` on the coefficients, followed by the
-identification of the degrees `j` and `0 + j` (`eqToHom`, as `0 + j` is not `j` by definition). This
-is a step of Pardon's proof of Proposition 6.2.3. -/
+`j` with that of the stratified chains in degree `j`, the map that `stratifiedChainsToPointCompl`
+induces in homology is the map induced by the inclusion of pairs
+`(M^{≤σ p}, M^{≤σ p} \ {p}) ⟶ (M, M \ {p})` with `e (σ p)` on the coefficients. This is a step of
+Pardon's proof of Proposition 6.2.3. -/
 theorem stratifiedChainsHomologyIso_hom_homologyMap_stratifiedChainsToPointCompl
     (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
     (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
     (hp : dim (σ p) = d) (j : ℕ) :
-    (stratifiedChainsHomologyIso p L d h 0 j (by omega)).hom ≫
-        HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he)
-          (0 + j) =
+    (stratifiedChainsHomologyIso p L d h 0 j j (by omega) (zero_add j)).hom ≫
+        HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he) j =
       HomologicalComplex.homologyMap (stratumChainsToPair p
           (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic (σ p)))
-          (e (σ p) hp)) j ≫
-        eqToHom (by rw [zero_add]) := by
+          (e (σ p) hp)) j := by
   have hd := stratifiedChainsDoubleComplex_d_eq_zero p L d h (i := 0) (by omega)
-  -- The same identity for any degree `n` equal to `j`: once `n` is replaced by `j`, the
-  -- identification of the degrees is the identity.
-  have key (n : ℕ) (hn : (ComplexShape.embeddingDownNatAdd 0).f j = n) :
-      HomologicalComplex.homologyMap
-          ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero 0 hd) n ≫
-        (((stratifiedChainsDoubleComplex p L d h).X 0).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd 0) hn).hom ≫
-        HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h 0).hom ≫
-          biproduct.π (fun t : {t : S // dim t = d - ↑(0 : ℕ)} ↦
-            stratumChains C σ p (L.line t.val) t.val) ⟨σ p, by simpa using hp⟩ ≫
-          stratumChainsToPair p
-            (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic (σ p)))
-            (e (σ p) hp)) j =
-        HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he) n ≫
-          eqToHom (by rw [← hn, ComplexShape.embeddingDownNatAdd_f, add_zero]) := by
-    obtain rfl : j = n := by simpa using hn
-    rw [eqToHom_refl, Category.comp_id, stratifiedChainsToPointCompl_def,
-      HomologicalComplex₂.homologyMap_totalAugmentation _ hd,
-      stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq p L d h e hp]
-  rw [← Iso.eq_inv_comp, stratifiedChainsHomologyIso_inv_eq]
-  rw [Category.assoc, Category.assoc, ← HomologicalComplex.homologyMap_comp_assoc, Category.assoc,
-    reassoc_of% (key (0 + j) (by simp)), eqToHom_trans, eqToHom_refl, Category.comp_id]
+  rw [← Iso.eq_inv_comp, stratifiedChainsHomologyIso_inv_eq, Category.assoc, Category.assoc,
+    ← HomologicalComplex.homologyMap_comp, Category.assoc, stratifiedChainsToPointCompl_def,
+    HomologicalComplex₂.homologyMap_totalAugmentation _ hd,
+    stratifiedChainsColumnZeroToPointCompl_eq_of_dim_eq p L d h e hp]
 
 /-- **The map to the relative chains is a quasi-isomorphism at a point of a top stratum.** Let
 `M` be a manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification by a
@@ -146,16 +125,12 @@ theorem quasiIso_stratifiedChainsToPointCompl_of_dim_eq (h : TauCeti.IsCellLike 
   intro n
   rw [quasiIsoAt_iff_isIso_homologyMap]
   have := isIso_homologyMap_stratumChainsToPair_of_dim_eq h hM hp (e (σ p) hp) n
-  -- The identification `stratifiedChainsHomologyIso` lands in degree `0 + n`.
-  have : IsIso ((stratifiedChainsHomologyIso p L d h 0 n (by omega)).hom ≫
-      HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he)
-        (0 + n)) := by
+  have : IsIso ((stratifiedChainsHomologyIso p L d h 0 n n (by omega) (zero_add n)).hom ≫
+      HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he) n) := by
     rw [stratifiedChainsHomologyIso_hom_homologyMap_stratifiedChainsToPointCompl L d h hM hpB e
       he hp n]
     infer_instance
-  have := IsIso.of_isIso_comp_left (stratifiedChainsHomologyIso p L d h 0 n _).hom
-    (HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he) (0 + n))
-  rwa [zero_add] at this
+  exact IsIso.of_isIso_comp_left (stratifiedChainsHomologyIso p L d h 0 n n _ _).hom _
 
 end SymplecticGeometry
 
