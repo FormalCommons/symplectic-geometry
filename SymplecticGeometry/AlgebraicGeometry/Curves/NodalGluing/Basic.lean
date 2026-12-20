@@ -262,12 +262,8 @@ point nor a mark of `m`. -/
 def optionElim (m : Marking d L) (i : ι) (x : X i) (hx : x ∉ m.specialPoints i) :
     Marking d (Option L) where
   point o := o.elim ⟨i, x⟩ m.point
-  point_injective := by
-    rintro (_ | a) (_ | b) h
-    · rfl
-    · exact (hx (mem_specialPoints_iff.2 (.inr ⟨b, h.symm⟩))).elim
-    · exact (hx (mem_specialPoints_iff.2 (.inr ⟨a, h⟩))).elim
-    · exact congrArg some (m.point_injective h)
+  point_injective := Option.injective_iff.2
+    ⟨m.point_injective, fun ⟨l, h⟩ ↦ hx (mem_specialPoints_iff.2 (.inr ⟨l, h⟩))⟩
   point_notMem_flagPointSet
     | none => fun h ↦ hx (mem_specialPoints_iff.2 (.inl h))
     | some l => m.point_notMem_flagPointSet l
