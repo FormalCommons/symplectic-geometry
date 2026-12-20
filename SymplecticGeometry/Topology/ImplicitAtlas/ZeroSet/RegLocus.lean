@@ -51,6 +51,8 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
   coordinate of `s_I` in the trivialization of `V` at `b` is `Cⁿ` at every point `(b, v)`.
 * `SectionThickeningIndex.contMDiffAt_trivialization_thickenedSection`: the same in any
   trivialization `e` of the atlas of the `Cⁿ` vector bundle `V` whose base set contains `b`.
+* `SectionThickeningIndex.mdifferentiableAt_trivialization_thickenedSection`: for a `C¹` vector
+  bundle `V`, the same for differentiability at `(b, v)` when `s` is differentiable at `b`.
 * `SectionThickeningIndex.regLocus`, with `SectionThickeningIndex.mem_regLocus`.
 * `SectionThickeningIndex.mem_regLocus_iff_of_mem_baseSet`: in a trivialization of `V` in which
   the fibre coordinate of `s_I` is differentiable at `x`, regularity is the same condition for the
@@ -241,6 +243,22 @@ theorem contMDiffAt_trivialization_thickenedSection {n : WithTop ℕ∞} (hn : n
     contMDiffAt_totalSpace_iff.2
       ⟨contMDiffAt_fst, contMDiffAt_trivializationAt_thickenedSection hn hb hs⟩
   exact ((e.contMDiffAt_iff (e.mem_source.2 he)).1 h).2
+
+/-- If `V` is a `C¹` vector bundle, `s` is differentiable at `b` and `b ∈ U_α` for every `α ∈ I`,
+then in every trivialization `e` of the atlas of `V` whose base set contains `b`, the fibre
+coordinate of the thickened section is differentiable at every point `(b, v)`. -/
+theorem mdifferentiableAt_trivialization_thickenedSection [ContMDiffVectorBundle 1 F V IB]
+    (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    {p : B × ((α : I) → Obstruction α.val)} (he : p.1 ∈ e.baseSet)
+    (hb : ∀ α : I, p.1 ∈ α.val.domain)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
+    MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
+      (fun q ↦ (e ⟨q.1, thickenedSection s I q⟩).2) p :=
+  (Trivialization.mdifferentiableAt_snd_comp_iff₂ IB
+    (f := fun q : B × ((α : I) → Obstruction α.val) ↦
+      TotalSpace.mk' F q.1 (thickenedSection s I q))
+    FiberBundle.mem_trivializationAt_proj_source (e.mem_source.2 he) mdifferentiableAt_fst).1
+    (mdifferentiableAt_trivializationAt_thickenedSection hb hs)
 
 /-- If `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the thickened section in the
 trivialization of `V` at `b` is differentiable at a point `(b, v)` exactly when `s` is
