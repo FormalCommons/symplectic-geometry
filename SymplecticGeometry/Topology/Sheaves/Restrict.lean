@@ -118,27 +118,6 @@ universe u v w
 
 open CategoryTheory Opposite TopologicalSpace Topology
 
-namespace TopologicalSpace.Opens
-
-variable {X : TopCat.{u}} (U : Opens X)
-
-/-- The inclusion of an open subset `U` is an open embedding, with the inclusion written as
-`TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
-theorem isOpenEmbedding_ofHom_val :
-    IsOpenEmbedding (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
-  U.isOpenEmbedding
-
-/-- The image functor of the inclusion of an open subset `U`, in the form that
-`Opens.sheafRestrict` uses, is continuous for the Grothendieck topologies of opens. Instance search
-does not see through `U.inclusion'`, so `U.isOpenEmbedding.functor_isContinuous` does not apply
-there. -/
-instance isContinuous_functor_isOpenEmbedding_ofHom_val :
-    U.isOpenEmbedding_ofHom_val.functor.IsContinuous (Opens.grothendieckTopology U)
-      (Opens.grothendieckTopology X) :=
-  U.isOpenEmbedding_ofHom_val.functor_isContinuous
-
-end TopologicalSpace.Opens
-
 namespace Topology.IsOpenEmbedding
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
