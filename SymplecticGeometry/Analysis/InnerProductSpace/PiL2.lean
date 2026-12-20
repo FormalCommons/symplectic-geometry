@@ -396,13 +396,14 @@ theorem take_eq_zero_iff (hm : m ≤ n) {x : EuclideanSpace 𝕜 (Fin n)} :
 theorem take_zero (hm : m ≤ n) : take hm (0 : EuclideanSpace 𝕜 (Fin n)) = 0 :=
   (take_eq_zero_iff hm).2 fun _ _ ↦ PiLp.zero_apply _ _
 
+omit [RCLike 𝕜] in
 /-- Taking the first `m` coordinates commutes with scalar multiplication. -/
 @[simp]
-theorem take_smul {R : Type*} [Semiring R] [Module R 𝕜] (hm : m ≤ n) (c : R)
+theorem take_smul {R : Type*} [SMul R 𝕜] (hm : m ≤ n) (c : R)
     (x : EuclideanSpace 𝕜 (Fin n)) :
     take hm (c • x) = c • take hm x := by
   ext j
-  simp only [take_apply, PiLp.smul_apply]
+  simp
 
 end take
 
