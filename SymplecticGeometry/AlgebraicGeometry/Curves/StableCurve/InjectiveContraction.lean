@@ -149,12 +149,11 @@ theorem isOpen_setOfPred_injective_contraction (e : L' ↪ L) (hL : 3 ≤ Fintyp
   convert hopen using 1
   ext w
   simp only [mem_ofPred_eq]
-  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_crossRatios_eq w.property
-  have hw : C.toModuli hC = w := Subtype.ext (by rw [TreeCurve.coe_toModuli, hCw])
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   refine ⟨fun h ↦ ?_, fun h C' hC' hC'w ↦ ?_⟩
-  · rw [← hCw, ← TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC
-      hL]
-    exact h C hC hw
+  · rw [TreeCurve.coe_toModuli,
+      ← TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC hL]
+    exact h C hC rfl
   · rwa [TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL,
       ← TreeCurve.coe_toModuli C' hC', hC'w]
 
