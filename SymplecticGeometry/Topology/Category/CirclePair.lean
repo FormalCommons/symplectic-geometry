@@ -50,6 +50,8 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
   `ofSpace X ⟶ ofSpace Y` given by an equivariant continuous map `X → Y`. Its ambient space is
   read as `X` through `SymplecticGeometry.CirclePair.ofSpaceHomeomorph`, the case of
   `ofHomeomorph` below.
+* `SymplecticGeometry.CirclePair.ofSpaceLift`: the morphism `ofSpace X ⟶ P` to any circle pair
+  given by an equivariant continuous map from `X` to the ambient space of `P`.
 * `SymplecticGeometry.CirclePair.point`: the one-point circle pair, a terminal object
   (`SymplecticGeometry.CirclePair.isTerminalPoint`), with the morphisms
   `SymplecticGeometry.CirclePair.toPoint P` to it.
@@ -450,6 +452,76 @@ lemma ofSpaceHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) 
     (f' : Y ⟶ Z) (hf' : ∀ (g : Circle) (y : Y), f' (g • y) = g • f' y) :
     ofSpaceHom f hf ≫ ofSpaceHom f' hf' =
       ofSpaceHom (f ≫ f') (fun g x ↦ by simp [hf, hf']) := by
+  ext x
+  simp
+
+variable {P : CirclePair.{u}}
+
+/-- The morphism of circle pairs `(X, ∅) ⟶ P` given by a continuous map `f` from `X` to the
+ambient space of `P` that commutes with the actions of `Circle`. -/
+def ofSpaceLift (f : X ⟶ (forget.obj P).fst)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x)) :
+    ofSpace X ⟶ P :=
+  homMk (TopPair.ofSubsetMap f (Set.mapsTo_empty _ _) ≫
+      (TopPair.isoOfSubsetRange (forget.obj P)).inv) fun g ↦
+    TopPair.hom_ext_of_fst _ <| by
+      have hF (y : (forget.obj (ofSpace X)).fst) :
+          TopPair.Hom.fst (TopPair.ofSubsetMap f (Set.mapsTo_empty _ _) ≫
+            (TopPair.isoOfSubsetRange (forget.obj P)).inv) y = f (ofSpaceHomeomorph X y) :=
+        (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ y)
+      ext x
+      rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopCat.comp_app, TopCat.comp_app,
+        ofSpace_act_fst_apply']
+      -- `rw [hF]` fails: the source of the composite is `forget.obj (ofSpace X)` in `hF` and
+      -- `TopPair.ofSubset ∅` in the goal, which agree only after unfolding.
+      exact (hF _).trans (((congrArg f (Homeomorph.apply_symm_apply _ _)).trans (hf g _)).trans
+        (congrArg _ (hF x).symm))
+
+/-- On ambient spaces, `ofSpaceLift f hf` is `f`. -/
+@[simp]
+lemma forget_map_ofSpaceLift_fst_apply (f : X ⟶ (forget.obj P).fst)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x)) (x : X) :
+    TopPair.Hom.fst (forget.map (ofSpaceLift f hf)) x = f x :=
+  (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ x)
+
+/-- On ambient spaces, `ofSpaceLift f hf` is `f`, read through `ofSpaceHomeomorph`. Unlike
+`forget_map_ofSpaceLift_fst_apply`, this applies to `x` typed as a point of the ambient space of
+`forget.obj (ofSpace X)`. -/
+@[simp]
+lemma forget_map_ofSpaceLift_fst_apply' (f : X ⟶ (forget.obj P).fst)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x))
+    (x : (forget.obj (ofSpace X)).fst) :
+    TopPair.Hom.fst (forget.map (ofSpaceLift f hf)) x = f (ofSpaceHomeomorph X x) :=
+  forget_map_ofSpaceLift_fst_apply f hf x
+
+/-- A morphism of circle pairs `(X, ∅) ⟶ P` is `ofSpaceLift f hf` as soon as its map of
+ambient spaces is `f`: the morphism that `ofSpaceLift` gives is unique. -/
+lemma eq_ofSpaceLift (f : X ⟶ (forget.obj P).fst)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x))
+    (φ : ofSpace X ⟶ P) (h : ∀ x : X, TopPair.Hom.fst (forget.map φ) x = f x) :
+    φ = ofSpaceLift f hf := by
+  ext x
+  rw [forget_map_ofSpaceLift_fst_apply', ofSpaceHomeomorph_apply]
+  -- `x` is a point of `X`: the ambient space of `forget.obj (ofSpace X)` is `X` by definition.
+  exact h x
+
+/-- Precomposing `ofSpaceLift f' hf'` with `ofSpaceHom f hf` lifts the composite `f ≫ f'`. -/
+@[reassoc]
+lemma ofSpaceHom_comp_ofSpaceLift (f : X ⟶ Y)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) (f' : Y ⟶ (forget.obj P).fst)
+    (hf' : ∀ (g : Circle) (y : Y), f' (g • y) = TopPair.Hom.fst (act P g) (f' y)) :
+    ofSpaceHom f hf ≫ ofSpaceLift f' hf' =
+      ofSpaceLift (f ≫ f') (fun g x ↦ by simp [hf, hf']) := by
+  ext x
+  simp
+
+/-- Postcomposing `ofSpaceLift f hf` with a morphism `φ : P ⟶ Q` lifts the composite of `f`
+with the map of ambient spaces of `φ`. -/
+@[reassoc]
+lemma ofSpaceLift_comp {Q : CirclePair.{u}} (f : X ⟶ (forget.obj P).fst)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = TopPair.Hom.fst (act P g) (f x)) (φ : P ⟶ Q) :
+    ofSpaceLift f hf ≫ φ =
+      ofSpaceLift (f ≫ TopPair.Hom.fst (forget.map φ)) (fun g x ↦ by simp [hf]) := by
   ext x
   simp
 

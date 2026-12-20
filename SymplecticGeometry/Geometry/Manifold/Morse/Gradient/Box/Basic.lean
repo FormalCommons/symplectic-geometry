@@ -152,7 +152,6 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
         (q.symm z ∈ Flow.stableSet (negGradientFlow g hf) a ↔ z ∈ range P) ∧
         (q.symm z ∈ Flow.unstableSet (negGradientFlow g hf) a ↔ P z = 0) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   set e := extChartAt 𝓘(ℝ, E) a
   set κ := centeredExtChartAt 𝓘(ℝ, E) a with hκ
   set Q : E →L[ℝ] E := 1 - P with hQ

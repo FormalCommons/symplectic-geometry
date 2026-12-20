@@ -115,34 +115,32 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
   set U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (n + 1))) := ⟨ball 0 1, isOpen_ball⟩
   have hι : IsOpenEmbedding (inclusion ball_subset_closedBall : U → closedBall _ 1) :=
     .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
-  -- The bundled `Subtype.val`: with `ContinuousMap.subtypeVal`, the rewrite with
-  -- `localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply` below fails.
-  set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, EuclideanSpace ℝ (Fin (n + 1))) :=
-    ⟨Subtype.val, continuous_subtypeVal⟩
+  set j := ContinuousMap.subtypeVal (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)
   -- Stated for a point `x` of `U` as an open set, whose orientation is the pulled-back one.
-  have key : ∀ (x : U) (q : closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)
-      (_ : inclusion ball_subset_closedBall x = q)
-      (hq : ({q} : Set (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1)) ⊆
-        range (inclusion ball_subset_closedBall)) (hpre : j ⁻¹' {j q} ⊆ {q}),
+  have key : ∀ (x : U)
+      (hq : ({inclusion ball_subset_closedBall x} : Set (closedBall (0 : EuclideanSpace ℝ
+        (Fin (n + 1))) 1)) ⊆ range (inclusion ball_subset_closedBall))
+      (hpre : j ⁻¹' {(x : EuclideanSpace ℝ (Fin (n + 1)))} ⊆ {inclusion ball_subset_closedBall x}),
       localHomologyMap R j hpre (n + 1) (localHomologyRestriction R hq (n + 1)
         (((HomologicalOrientation.euclideanSpace (n + 1)).comap
           U.isOpenEmbedding').fundamentalClassRel finrank_euclideanSpace_fin hι
           (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall)) =
         ((OpenPartialHomeomorph.refl _).localOrientationOfOrientedChart
-          (OpenPartialHomeomorph.mem_refl_source (j q))
+          (OpenPartialHomeomorph.mem_refl_source (x : EuclideanSpace ℝ (Fin (n + 1))))
           (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
           finrank_euclideanSpace_fin).val := by
-    rintro x _ rfl hq hpre
+    intro x hq hpre
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
       HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,
-      localHomologyIsoOfIsOpenEmbedding_hom,
-      localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply R
-        U.isOpenEmbedding' x j _ (fun _ ↦ rfl)]
-    -- The rewrite closes the goal: `x` and `j (ι x)` are the same point of `ℝⁿ⁺¹`.
+      localHomologyIsoOfIsOpenEmbedding_hom]
+    refine (localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply R
+      U.isOpenEmbedding' x j _ (fun _ ↦ rfl) _ hpre _ _).trans ?_
+    -- What is left is the local orientation of `ℝⁿ⁺¹` at `x` in the identity chart.
     rw [HomologicalOrientation.euclideanSpace_succ, Manifold.Orientation.euclideanSpace_eq_model,
       Manifold.Orientation.toHomologicalOrientation_model_apply]
-  obtain ⟨x, hx⟩ := hq rfl
-  exact key x q hx hq _
+  obtain ⟨x, rfl⟩ := hq rfl
+  -- `key` is stated at `↑x`, which is `↑(inclusion _ x)` by `Set.val_inclusion`.
+  exact key x hq _
 
 end ClosedBall
 

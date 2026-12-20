@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
 public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
-public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
 import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Frame
 
 /-!
@@ -28,8 +27,6 @@ and at any time `T` of linear forward flow of `y` the same holds for `ν ∘ Φ_
 
 ## Main declarations
 
-* `TauCeti.MorseChart.normalizedChartTake_manifoldMorseIndex`: the first `k` normalized
-  coordinates are the coordinates of negative weight of the chart, read in `ℝᵏ`.
 * `TauCeti.IsAdaptedPseudoGradient.negativeNormalizedCoord_comp_stableNormal`: at a time `T` of
   linear forward flow of `y`, the stable normal coordinates at `y`, read in `ℝᵏ`, are `e^{-T}`
   times the differential of `ν ∘ Φ_T` at `y`.
@@ -65,22 +62,6 @@ namespace TauCeti
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
-
-namespace MorseChart
-
-variable {f : M → ℝ} {x : M} (φ : MorseChart E f x)
-
-/-- **The first normalized coordinates are those of negative weight.** When `m` is the Morse
-index `k` of `x`, the first `m` normalized coordinates of a point `y` are its coordinates of
-negative weight in the chart `φ`, read in `ℝᵏ` by `φ.negativeNormalizedCoord`. -/
-theorem normalizedChartTake_manifoldMorseIndex (y : M) :
-    φ.normalizedChartTake manifoldMorseIndex_le_finrank y =
-      φ.negativeNormalizedCoord (φ.negativeCoord (φ.toChart y)) := by
-  ext j
-  rw [normalizedChartTake_apply, normalizedChart_apply, normalizedCoord_apply,
-    negativeNormalizedCoord_apply, φ.negativeCoord_apply, coe_negativeWeightEquiv]
-
-end MorseChart
 
 namespace IsAdaptedPseudoGradient
 
