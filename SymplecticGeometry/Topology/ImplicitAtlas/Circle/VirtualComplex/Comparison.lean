@@ -370,6 +370,7 @@ def partialComparisonDiagram :
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
+@[simp]
 theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
     (𝒮.partialComparisonDiagram B k hΓ).app x =
       𝒮.partialComparison x.unop.fst.val x.unop.snd.property k :=

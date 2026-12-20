@@ -58,12 +58,6 @@ section Truncation
 variable [Finite S] (D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)) (N N' : ℤ)
   [∀ I K, ((D.obj I).obj K).IsStrictlyLE N]
 
-/-- The values of the diagram `D ⋙ ev_K` of the values of `D` on a compact set `K` are strictly
-supported in degrees `≤ N` when those of `D` are. -/
-instance isStrictlyLE_comp_evaluation_obj (K : (Compacts X)ᵒᵖ) (I : (NonemptyInterval S)ᵒᵖ) :
-    ((D ⋙ (evaluation _ _).obj K).obj I).IsStrictlyLE N :=
-  inferInstanceAs (((D.obj I).obj K).IsStrictlyLE N)
-
 variable [∀ I K, ((D.obj I).obj K).IsStrictlyLE N']
 
 /-- **The flag total does not depend on the truncation degree.** When every value of `D` is
@@ -76,11 +70,13 @@ def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramT
     (fun {K _} h ↦ IntervalDiagram.totalExtendTruncIso_hom_naturality
       (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerLeft D ((evaluation _ _).map h)))
 
+@[simp]
 theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
     (intervalDiagramTotalTruncIso D N N').hom.app K =
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
   (rfl)
 
+@[simp]
 theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
     (intervalDiagramTotalTruncIso D N N').inv.app K =
       (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').inv :=
