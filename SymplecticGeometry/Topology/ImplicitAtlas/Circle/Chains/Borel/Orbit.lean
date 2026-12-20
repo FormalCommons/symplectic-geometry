@@ -16,6 +16,7 @@ import SymplecticGeometry.Topology.Covering.Quotient
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Shear
 import TauCeti.Topology.Covering.Quotient
+import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # The Borel construction of an orbit
@@ -199,11 +200,9 @@ theorem subsingleton_singularCohomology_succ_orbit (R : Type u) [CommRing R] (M 
       fun _ ↦ mapsTo_empty _ _)).singularCohomology (ModuleCat.of R R) R (ModuleCat.of R M)
         (n + 1)) := by
   cases finite_or_infinite (stabilizer Circle x)
-  · have : ContractibleSpace (TopCat.of (ULift.{u} circleUniversalSpace)) :=
-      Homeomorph.ulift.contractibleSpace
-    have hp := isQuotientCoveringMap_orbit_ulift x
+  · have hp := isQuotientCoveringMap_orbit_ulift x
     exact IsQuotientCoveringMap.subsingleton_singularCohomology_succ_of_isUnit_natCard
-      (p := TopCat.ofHom ⟨_, hp.continuous⟩) (by simpa using hp) R M (by rwa [Nat.card_ulift]) n
+      (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R M (by rwa [Nat.card_ulift]) n
   · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
     have := subsingleton_of_zero_eq_one h
     exact Module.subsingleton R _
@@ -219,11 +218,9 @@ theorem subsingleton_singularHomology_succ_orbit (R : Type u) [CommRing R]
       (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _))).homology
         (n + 1)) := by
   cases finite_or_infinite (stabilizer Circle x)
-  · have : ContractibleSpace (TopCat.of (ULift.{u} circleUniversalSpace)) :=
-      Homeomorph.ulift.contractibleSpace
-    have hp := isQuotientCoveringMap_orbit_ulift x
+  · have hp := isQuotientCoveringMap_orbit_ulift x
     exact IsQuotientCoveringMap.subsingleton_singularHomology_succ_of_isUnit_natCard
-      (p := TopCat.ofHom ⟨_, hp.continuous⟩) (by simpa using hp) R (by rwa [Nat.card_ulift]) n
+      (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R (by rwa [Nat.card_ulift]) n
   · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
     have := subsingleton_of_zero_eq_one h
     exact Module.subsingleton R _
