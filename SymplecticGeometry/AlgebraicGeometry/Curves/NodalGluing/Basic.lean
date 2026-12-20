@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Perfect
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Basic
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Iso
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Set.Finite.Range
 import SymplecticGeometry.Topology.Perfect
@@ -26,9 +27,11 @@ A point of the glued curve is a node, a mark, or the image of a point that is no
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
 A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
-`TauCeti.NodalGluing.Marking.reindex_reindex`). Two markings labelled by `L ⊕ Fin r` and
+`TauCeti.NodalGluing.Marking.reindex_reindex`). An isomorphism of nodal curves carries a marking
+to a marking of its target (`TauCeti.NodalGluing.Marking.map`), compatibly with relabelling
+(`TauCeti.NodalGluing.Marking.reindex_map`). Two markings labelled by `L ⊕ Fin r` and
 `L ⊕ Fin s` with the same marks of the labels in `L` are both relabellings of one marking labelled
-by `L ⊕ Fin k`, whose marks outside `L` are the points carrying a mark outside `L` of either
+by `L ⊕ Fin k`, along embeddings `Fin r ↪ Fin k` and `Fin s ↪ Fin k` whose ranges cover `Fin k`
 (`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`).
 A point of a component that is neither a flag point nor a mark carries a new mark labelled `none`
 (`TauCeti.NodalGluing.Marking.optionElim`), which adds it to the special points of its component
@@ -143,15 +146,16 @@ open Classical in
 /-- **Two markings with common marks merge into one.** Let `m` and `m'` be markings labelled by
 `L ⊕ Fin r` and `L ⊕ Fin s` with the same marks of the labels `inl l`. Then there are a marking
 `m''` labelled by `L ⊕ Fin k`, for some `k`, and embeddings `e : Fin r ↪ Fin k` and
-`e' : Fin s ↪ Fin k` such that relabelling `m''` along `e` and `e'` (and the identity of `L`)
-gives `m` and `m'`. The proof takes as marks `inr t` of `m''` the points carrying a mark `inr i`
-of `m` or a mark `inr j` of `m'`; a point can carry both, so `k` can be less than `r + s`. -/
+`e' : Fin s ↪ Fin k` whose ranges cover `Fin k`, such that relabelling `m''` along `e` and `e'`
+(and the identity of `L`) gives `m` and `m'`. -/
 theorem exists_reindex_sumMap_eq_and_eq {r s : ℕ} (m : Marking d (L ⊕ Fin r))
     (m' : Marking d (L ⊕ Fin s)) (h : ∀ l, m.point (.inl l) = m'.point (.inl l)) :
     ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (m'' : Marking d (L ⊕ Fin k)),
       m''.reindex (Function.Embedding.sumMap (.refl L) e) = m ∧
-        m''.reindex (Function.Embedding.sumMap (.refl L) e') = m' := by
-  -- The points carrying a mark `inr i` of `m` or `inr j` of `m'`, enumerated.
+        m''.reindex (Function.Embedding.sumMap (.refl L) e') = m' ∧
+          ∀ t, (∃ i, e i = t) ∨ ∃ j, e' j = t := by
+  -- The marks `inr t` of `m''` are the points carrying a mark `inr i` of `m` or `inr j` of `m'`,
+  -- enumerated; a point can carry both, so `k` can be less than `r + s`.
   let g : Fin r ⊕ Fin s → Σ i, X i :=
     Sum.elim (fun i ↦ m.point (.inr i)) fun j ↦ m'.point (.inr j)
   let eqv := Fintype.equivFin (range g)
@@ -193,13 +197,66 @@ theorem exists_reindex_sumMap_eq_and_eq {r s : ℕ} (m : Marking d (L ⊕ Fin r)
         · exact m.point_notMem_flagPointSet _
         · obtain ⟨a, ha⟩ := (eqv.symm t).property
           simpa only [Sum.elim_inr, pt, ← ha] using hgflag a }
-  refine ⟨_, e, e', m'', ext fun l ↦ ?_, ext fun l ↦ ?_⟩ <;>
+  -- Every new label `t` is `idx a` for some `a`, as the point of `t` is in the range of `g`.
+  have hidx (t) : ∃ a, idx a = t := by
+    obtain ⟨a, ha⟩ := (eqv.symm t).property
+    exact ⟨a, by simp only [idx, ha, Subtype.coe_eta, Equiv.apply_symm_apply]⟩
+  refine ⟨_, e, e', m'', ext fun l ↦ ?_, ext fun l ↦ ?_, fun t ↦ ?_⟩
+  rotate_left 2
+  · obtain ⟨i | j, rfl⟩ := hidx t
+    exacts [.inl ⟨i, rfl⟩, .inr ⟨j, rfl⟩]
+  all_goals
     rcases l with l | i <;>
     simp only [point_reindex, Function.Embedding.coe_sumMap, Sum.map_inl, Sum.map_inr,
       Function.Embedding.refl_apply, m'', Sum.elim_inl, Sum.elim_inr]
   · exact hpt (.inl i)
   · exact h l
   · exact hpt (.inr i)
+
+section Map
+
+open scoped ContDiff
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+  [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace H (X i)]
+  {ι' Flag' : Type*} {X' : ι' → Type*} [∀ i, TopologicalSpace (X' i)]
+  [∀ i, ChartedSpace H (X' i)]
+  {ι'' Flag'' : Type*} {X'' : ι'' → Type*} [∀ i, TopologicalSpace (X'' i)]
+  [∀ i, ChartedSpace H (X'' i)]
+  {d' : FlagPairData ι' Flag' X'} {d'' : FlagPairData ι'' Flag'' X''}
+
+/-- **The marks carried along an isomorphism.** The marking of `d'` whose mark of each label is
+the image under the isomorphism `f` of the mark of that label of `m`. -/
+noncomputable def map (f : Iso I n d d') (m : Marking d L) : Marking d' L where
+  point l := f (m.point l)
+  point_injective := (EquivLike.injective f).comp m.point_injective
+  point_notMem_flagPointSet l :=
+    (f.apply_mem_flagPointSet_iff _).not.2 (m.point_notMem_flagPointSet l)
+
+/-- The mark of a label of the marking carried along `f` is the image under `f` of its mark. -/
+@[simp]
+theorem point_map (f : Iso I n d d') (m : Marking d L) (l : L) :
+    (m.map f).point l = f (m.point l) :=
+  (rfl)
+
+/-- Carrying a marking along the identity does not change it. -/
+@[simp]
+theorem map_refl (m : Marking d L) : m.map (Iso.refl I n d) = m :=
+  ext fun _ ↦ by rw [point_map, Iso.refl_apply]
+
+/-- Carrying a marking along two isomorphisms in turn is carrying it along their composite. -/
+@[simp]
+theorem map_map (f : Iso I n d d') (f' : Iso I n d' d'') (m : Marking d L) :
+    (m.map f).map f' = m.map (f.trans f') :=
+  ext fun _ ↦ by rw [point_map, point_map, point_map, Iso.trans_apply]
+
+/-- Carrying a marking along an isomorphism commutes with relabelling. -/
+theorem reindex_map {L' : Type*} (f : Iso I n d d') (m : Marking d L) (e : L' ↪ L) :
+    (m.map f).reindex e = (m.reindex e).map f :=
+  ext fun l ↦ by simp only [point_reindex, point_map]
+
+end Map
 
 /-- A mark is never a flag point. -/
 theorem point_ne_flagPoint (m : Marking d L) (l : L) (p : Flag × Bool) :
