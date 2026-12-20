@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
 public import SymplecticGeometry.Topology.Homeomorph.SubtypeInter
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.Reduced
+public import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # Maps of topological pairs: excision maps and maps into a subspace
@@ -103,6 +104,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   isomorphism.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
+* `TopPair.map_inclusionToCompl_eq_zero`: when `B` misses `A`, the inclusion of pairs
+  `TopPair.inclusionToCompl : (B, B ∖ K) ⟶ (M, M ∖ A)` vanishes on relative chains.
 
 ## References
 
@@ -505,6 +508,23 @@ lemma singularHomology₀Section_singularHomologyπ_coefficient_naturality (φ :
 end CoefficientNaturality
 
 end Abelian
+
+section InclusionToCompl
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Preadditive C]
+  {M : Type w} [TopologicalSpace M] {B K A : Set M}
+
+/-- When `B` misses `A`, the map of relative chains along the inclusion of pairs
+`(B, B ∖ K) ⟶ (M, M ∖ A)` vanishes: its map of ambient spaces lands in `M ∖ A`. -/
+theorem map_inclusionToCompl_eq_zero (hA : B ∩ A ⊆ K) (hBA : B ∩ A = ∅) (R : C) :
+    ((singularChainComplexFunctor C).obj R).map (inclusionToCompl hA) = 0 := by
+  rw [singularChainComplexFunctor_obj_map,
+    singularChainComplexMap_eq_zero_of_fac (inclusionToCompl hA) R
+      (TopCat.ofHom ⟨fun x ↦ ⟨x.val, fun hx ↦ hBA.subset ⟨x.property, hx⟩⟩, by fun_prop⟩)
+      (by rw [inclusionToCompl_fst]; exact TopCat.ext fun _ ↦ rfl),
+    zero_comp, comp_zero]
+
+end InclusionToCompl
 
 end TopPair
 
