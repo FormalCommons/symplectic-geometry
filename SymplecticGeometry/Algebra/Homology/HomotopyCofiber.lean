@@ -56,7 +56,13 @@ of cones of a morphism of arrows `α`, which turns the map induced by `ψ` into 
 `α.right ≫ ψ` (`HomologicalComplex.homotopyCofiber.mapArrowHom_desc_ofEq`). Both follow from
 Tau Ceti's description of such maps by components,
 `HomologicalComplex.homotopyCofiber.desc_ofEq_f` and
-`HomologicalComplex.homotopyCofiber.mapArrowHom_f_sndX`.
+`HomologicalComplex.homotopyCofiber.mapArrowHom_f_sndX`. The same holds for `desc` with any
+homotopy `H : φ ≫ ψ ∼ 0`, which is carried along by composition
+(`HomologicalComplex.homotopyCofiber.desc_comp`,
+`HomologicalComplex.homotopyCofiber.mapArrowHom_desc`); these follow from Mathlib's components
+`HomologicalComplex.homotopyCofiber.desc_f` and `HomologicalComplex.homotopyCofiber.desc_f'`.
+With `Homotopy.ofEq`, the map `desc` depends only on `ψ`
+(`HomologicalComplex.homotopyCofiber.desc_ofEq_congr`), so that `ψ` can be rewritten inside it.
 -/
 
 public section
@@ -94,6 +100,47 @@ theorem mapArrowHom_desc_ofEq {F' G' K : HomologicalComplex C c} (φ' : F' ⟶ G
         rw [← Category.assoc, ← Arrow.w_mk α, Category.assoc, h, comp_zero])) := by
   ext i
   simp
+
+/-- The map out of the mapping cone of `φ : F ⟶ G` induced by `ψ` and a homotopy
+`H : φ ≫ ψ ∼ 0`, followed by `k`, is the map induced by `ψ ≫ k` and the homotopy `H` composed
+with `k`. -/
+@[reassoc]
+theorem desc_comp {K K' : HomologicalComplex C c} (ψ : G ⟶ K) (H : Homotopy (φ ≫ ψ) 0)
+    (k : K ⟶ K') :
+    desc φ ψ H ≫ k =
+      desc φ (ψ ≫ k) (((Homotopy.ofEq (Category.assoc _ _ _).symm).trans (H.compRight k)).trans
+        (Homotopy.ofEq zero_comp)) := by
+  ext i
+  by_cases hi : c.Rel i (c.next i)
+  · simp [desc_f _ _ _ _ _ hi]
+  · simp [desc_f' _ _ _ _ hi]
+
+/-- Let `α` be a morphism of arrows from `φ : F ⟶ G` to `φ' : F' ⟶ G'`, and let `ψ : G' ⟶ K`
+come with a homotopy `H : φ' ≫ ψ ∼ 0`. The map of cones `mapArrowHom φ φ' hc α`, followed by the
+map out of the cone of `φ'` induced by `ψ` and `H`, is the map out of the cone of `φ` induced by
+`α.right ≫ ψ` and the homotopy `H` composed on the left with `α.left`. -/
+@[reassoc]
+theorem mapArrowHom_desc {F' G' K : HomologicalComplex C c} (φ' : F' ⟶ G')
+    [HasHomotopyCofiber φ'] (hc : ∀ j, ∃ i, c.Rel i j) (α : Arrow.mk φ ⟶ Arrow.mk φ')
+    (ψ : G' ⟶ K) (H : Homotopy (φ' ≫ ψ) 0) :
+    mapArrowHom φ φ' hc α ≫ desc φ' ψ H =
+      desc φ (α.right ≫ ψ) ((Homotopy.ofEq (by
+          rw [← Category.assoc, ← Arrow.w_mk α, Category.assoc])).trans
+        ((H.compLeft α.left).trans (Homotopy.ofEq comp_zero))) := by
+  ext i
+  by_cases hi : c.Rel i (c.next i)
+  · refine ext_from_X φ _ i hi ?_ ?_
+    · simp [desc_f _ _ _ _ _ hi]
+    · simp [desc_f _ _ _ _ _ hi]
+  · refine ext_from_X' φ i hi ?_
+    simp [desc_f' _ _ _ _ hi]
+
+/-- The map out of the mapping cone of `φ` induced by `ψ` with `φ ≫ ψ = 0` depends only on `ψ`:
+an equality `ψ = ψ'` gives the same map for `ψ'`. This lets `ψ` be rewritten inside `desc`. -/
+theorem desc_ofEq_congr {K : HomologicalComplex C c} {ψ ψ' : G ⟶ K} (h : φ ≫ ψ = 0)
+    (hψ : ψ = ψ') : desc φ ψ (Homotopy.ofEq h) = desc φ ψ' (Homotopy.ofEq (hψ ▸ h)) := by
+  subst hψ
+  rfl
 
 end Desc
 
