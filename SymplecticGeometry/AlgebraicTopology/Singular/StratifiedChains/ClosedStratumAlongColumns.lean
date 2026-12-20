@@ -33,7 +33,10 @@ and the preimage of the collar segment family gives those of
   differential along `K` to that of `M^{<t}`
   (`SymplecticGeometry.stratifiedChainsAlongColumnD_comp_closedStratumAlongColumnSuccIso_hom`).
   For `K = fun _ ↦ {p}` it is `SymplecticGeometry.closedStratumColumnSuccIso`
-  (`SymplecticGeometry.closedStratumAlongColumnSuccIso_singleton`).
+  (`SymplecticGeometry.closedStratumAlongColumnSuccIso_singleton`). When moreover `K t` meets
+  `M^{<t}` at most in `p`, the family shrinks along the strata
+  (`SymplecticGeometry.preimage_Iic_inter_subset_of_eq_singleton`), as the first differential
+  along `K` requires.
 * `SymplecticGeometry.closedStratumAlongColumnZeroIso`: for `σ` cell-like and any family `K`, the
   column of index `0` along `K` is isomorphic to the relative chains of `(Y, Y \ K t)` with
   coefficients in the line of `t`, by the projection to the summand of `t` and the inclusion of
@@ -88,6 +91,26 @@ theorem closedStratumPoint_mem_of_eq_singleton
     exact hp
   · rw [hK s hs]
     exact mem_singleton _
+
+omit [TopologicalSpace M] in
+variable {p} in
+/-- A family `K` on the strata of `M^{≤t}` that is `{p}` away from `t`, and whose set
+`A = K t` meets `M^{<t}` at most in `p`, shrinks along the strata: `M^{≤s} ∩ K s' ⊆ K s` for
+`s < s'`. -/
+theorem preimage_Iic_inter_subset_of_eq_singleton {A : Set (σ ⁻¹' Iic t)}
+    (hK : ∀ s : Iic t, s.val ≠ t → K s = {closedStratumPoint p})
+    (hKA : K ⟨t, le_rfl⟩ = A)
+    (hA : (Subtype.val ⁻¹' (σ ⁻¹' Iio t) : Set (σ ⁻¹' Iic t)) ∩ A ⊆ {closedStratumPoint p})
+    ⦃s s' : Iic t⦄ (hss' : s < s') :
+    (Iic t).restrictPreimage σ ⁻¹' Iic s ∩ K s' ⊆ K s := by
+  subst hKA
+  have hst : s.val < t := lt_of_lt_of_le hss' s'.property
+  rw [hK s hst.ne]
+  by_cases hs' : s'.val = t
+  · obtain rfl : s' = ⟨t, le_rfl⟩ := Subtype.ext hs'
+    exact fun x hx ↦ hA ⟨lt_of_le_of_lt (show σ x.val ≤ s from hx.1) hst, hx.2⟩
+  · rw [hK s' hs']
+    exact inter_subset_right
 
 section Columns
 
