@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Cohomology.GroupCohomology
+import SymplecticGeometry.SetTheory.Cardinal.NatCard
 import TauCeti.RepresentationTheory.Homological.GroupCohomology.Corestriction
 import TauCeti.RepresentationTheory.Homological.GroupHomology.Transfer.Basic
 
@@ -60,8 +61,7 @@ theorem subsingleton_singularHomology_succ_of_isUnit_natCard
   cases finite_or_infinite G
   · have := groupHomology.subsingleton_of_isUnit_natCard (Rep.trivial k G k) h n
     exact (hG.singularHomologyIsoGroupHomology k (n + 1)).toLinearEquiv.toEquiv.subsingleton
-  · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
-    have := subsingleton_of_zero_eq_one h
+  · have := Nat.subsingleton_of_isUnit_card h
     exact Module.subsingleton k _
 
 /-- **The quotient of a contractible space by a group of invertible order has no positive-degree

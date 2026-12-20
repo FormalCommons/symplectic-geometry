@@ -146,7 +146,7 @@ for every coefficient ring `R`. -/
 theorem surjective_singularHomologyMap_image_range_realizationMap_skeleton {B : Type u}
     [TopologicalSpace B] (R : Type u) [Ring R] {m n : ℕ} (hm : m ≤ n) (f : Realization K ≃ₜ B) :
     Function.Surjective (ContinuousMap.singularHomologyMap R m
-      ⟨((↑) : f '' range (realizationMap (K.skeleton_le n)) → B), continuous_subtypeVal⟩) :=
+      (ContinuousMap.subtypeVal (f '' range (realizationMap (K.skeleton_le n))))) :=
   (ModuleCat.epi_iff_surjective _).1
     ((isNConnected_subtypeVal_image_range_realizationMap_skeleton n f).epi_singularHomologyMap R hm)
 
