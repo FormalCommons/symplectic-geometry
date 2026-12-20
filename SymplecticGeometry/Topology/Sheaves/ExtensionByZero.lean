@@ -63,7 +63,11 @@ subset, Mathlib's `hf.isOpenMap.functor.obj ⊤`, and `f` is a homeomorphism ont
 extends it by zero from the range. For the inclusion of an open subset `U` this is Tau Ceti's
 extension by zero from `U` (`TopologicalSpace.Opens.isOpenEmbeddingExtendByZeroIso`). Its stalk
 at `f x` is the stalk at `x` (`Topology.IsOpenEmbedding.extendByZeroStalkIso`), and its stalks
-outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`).
+outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`). Like
+extension by zero from an open subset (Tau Ceti's
+`TopologicalSpace.Opens.preservesFiniteLimits_extendByZero`), it preserves finite limits
+(`Topology.IsOpenEmbedding.preservesFiniteLimits_extendByZero`), since the pushforward along a
+homeomorphism is an equivalence.
 
 Extension by zero along `f` is left adjoint to Mathlib's naive pullback of sheaves
 `IsOpenEmbedding.sheafPullback` (`Topology.IsOpenEmbedding.extendByZeroAdjunction`); stated with
@@ -394,6 +398,15 @@ noncomputable def extendByZeroIsoPushforwardCompExtendByZero :
     hf.extendByZero C ≅ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
       (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
   Iso.refl _
+
+/-- Extension by zero along an open embedding preserves finite limits. -/
+instance preservesFiniteLimits_extendByZero [HasFiniteLimits C] :
+    PreservesFiniteLimits (hf.extendByZero C) :=
+  -- the pushforward along `X ≅ f(X)` is an equivalence; instance search does not find
+  -- `TopCat.Sheaf.isEquivalence_pushforward_of_isIso` here, so it is applied by hand
+  have : (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).IsEquivalence :=
+    TopCat.Sheaf.isEquivalence_pushforward_of_isIso hf.isoFunctorObjTop.hom C
+  comp_preservesFiniteLimits _ _
 
 end Topology.IsOpenEmbedding
 

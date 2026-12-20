@@ -23,7 +23,9 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.mapEquiv f`: the bijection `Stratum t ≃ Stratum (t.map f)`, with inverse
   `Stratum.comap f`.
 * `Stratum.vertices_map`, `Stratum.cuts_map`: the vertices of `s.map f` are those of `s`, and its
-  cut pairs are those of `s` with their generators transported.
+  cut pairs are those of `s` with their generators transported, a vertex of `t.σ` read as one of
+  `(t.map f).σ` through `Fin.cast` along `Triple.n_map`, so that both sides are well typed
+  without unfolding `(t.map f).n` to `t.n`.
 * `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
@@ -171,32 +173,54 @@ lemma map_surjective : Function.Surjective (map f : Stratum t → Stratum (t.map
 
 /-! ### Vertices, cut pairs and the order -/
 
-@[simp]
-lemma vertices_map : (s.map f).vertices = s.vertices := by
-  rw [vertices_def, vertices_def]
+/-- The vertices of `s.map f` are those of `s`, read as vertices of `(t.map f).σ` through
+`Fin.cast` along `Triple.n_map`. -/
+lemma vertices_map :
+    (s.map f).vertices = Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) '' s.vertices := by
+  rw [vertices_def, vertices_def, ← Set.range_comp,
+    ← (finCongr (congrArg (· + 1) (ℓ_map s).symm)).surjective.range_comp]
+  -- `(s.map f).j` is `s.j` by the definition of `Stratum.map`; the casts change no value
   rfl
 
-lemma cut_map (i : Fin ((s.map f).m + 1)) :
-    (s.map f).cut i = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
-      (fun v ↦ P.cast (map_vertex f t.σ v)) (s.cut i) :=
-  ((s.map f).cut_def i).trans (congrArg (Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
-    fun v ↦ P.cast (map_vertex f t.σ v)) (s.cut_def i)).symm
+/-- A vertex of `t.σ`, read as one of `(t.map f).σ`, is a vertex of `s.map f` exactly when it is
+one of `s`. -/
+lemma cast_mem_vertices_map_iff {v : Fin (t.n + 1)} :
+    Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) v ∈ (s.map f).vertices ↔
+      v ∈ s.vertices := by
+  rw [vertices_map]
+  exact (Fin.cast_injective _).mem_set_image
 
-/-- The cut pairs of `s.map f` are those of `s`, with their generators transported along
-`SemiSSet.map_vertex`. -/
+/-- The cut pair of `s.map f` at a cut point of `s` is that of `s`, its vertex read as one of
+`(t.map f).σ` and its generator transported along `Triple.vertex_map`. -/
+lemma cut_map (i : Fin (s.m + 1)) :
+    (s.map f).cut (Fin.cast (congrArg (· + 1) (m_map s).symm) i) =
+      Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v))
+        (Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm))
+        (fun v ↦ P.cast (Triple.vertex_map f t v).symm) (s.cut i) :=
+  -- both sides are `⟨s.j (s.a i), P.cast _ (s.p i)⟩` by the definition of `Stratum.map`, up to
+  -- casts that change no value
+  ((s.map f).cut_def _).trans (congrArg (Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v))
+    (Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm))
+    fun v ↦ P.cast (Triple.vertex_map f t v).symm) (s.cut_def i)).symm
+
+/-- The cut pairs of `s.map f` are those of `s`, their vertices read as vertices of
+`(t.map f).σ` and their generators transported along `Triple.vertex_map`. -/
 lemma cuts_map :
-    (s.map f).cuts = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
-      (fun v ↦ P.cast (map_vertex f t.σ v)) '' s.cuts := by
-  rw [cuts_def, cuts_def]
+    (s.map f).cuts = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v))
+      (Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm))
+      (fun v ↦ P.cast (Triple.vertex_map f t v).symm) '' s.cuts := by
+  rw [cuts_def, cuts_def, ← (finCongr (congrArg (· + 1) (m_map s).symm)).surjective.range_comp]
   exact (congrArg Set.range (funext s.cut_map)).trans (Set.range_comp
-    (Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
-      (fun v ↦ P.cast (map_vertex f t.σ v))) s.cut)
+    (Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v))
+      (Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm))
+      (fun v ↦ P.cast (Triple.vertex_map f t v).symm)) s.cut)
 
 @[simp]
 lemma map_le_map_iff {s s' : Stratum t} : s.map f ≤ s'.map f ↔ s ≤ s' := by
-  rw [le_iff, le_iff, vertices_map, vertices_map, cuts_map, cuts_map]
+  rw [le_iff, le_iff, vertices_map, vertices_map, cuts_map, cuts_map,
+    Set.image_subset_image_iff (Fin.cast_injective _)]
   exact and_congr_right' (Set.image_subset_image_iff
-    (Generators.sigma_map_cast_injective Function.injective_id _))
+    (Generators.sigma_map_cast_injective (Fin.cast_injective _) _))
 
 variable (f t) in
 /-- `Stratum.map f` as an order isomorphism between the strata of `t` and those of `t.map f`. -/
@@ -255,25 +279,27 @@ lemma comap_top : (top (t.map f)).comap f = top t := by
 lemma map_merge (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
     (s.merge i h₀ h₁).map f = (s.map f).merge i h₀ h₁ := (rfl)
 
-/-- `Stratum.map f` commutes with adding a vertex. -/
+/-- `Stratum.map f` commutes with adding a vertex `v`, read as a vertex of `(t.map f).σ` through
+`Fin.cast`. -/
 lemma map_addVertex {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
-    (s.addVertex hv).map f = (s.map f).addVertex (v := v) (by rwa [vertices_map]) := by
-  refine ext_of_vertices_cuts ?_ ?_
-  · exact (vertices_map _).trans ((vertices_addVertex s hv).trans
-      (((s.map f).vertices_addVertex _).trans (congrArg (insert v) s.vertices_map)).symm)
-  · exact ((cuts_map _).trans (congrArg _ (cuts_addVertex s hv))).trans
-      (((s.map f).cuts_addVertex _).trans s.cuts_map).symm
+    (s.addVertex hv).map f = (s.map f).addVertex (s.cast_mem_vertices_map_iff.not.2 hv) :=
+  ext_of_vertices_cuts
+    (by rw [vertices_map, vertices_addVertex, vertices_addVertex, vertices_map,
+      Set.image_insert_eq])
+    (by rw [cuts_map, cuts_addVertex, cuts_addVertex, cuts_map])
 
 /-- For a vertex `v` that `s` does not keep, the index of the first kept vertex above `v` is the
 same for `s.map f` as for `s`. -/
 lemma indexAbove_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
-    (s.map f).indexAbove (v := v) (by rwa [vertices_map]) = s.indexAbove hv :=
+    (s.map f).indexAbove (s.cast_mem_vertices_map_iff.not.2 hv) = s.indexAbove hv :=
+  -- `(s.map f).j k < Fin.cast _ v` is `s.j k < v`: the definition of `Stratum.map` keeps `j`,
+  -- and `Fin.cast` keeps the value
   ((s.map f).indexAbove_eq_iff _ _).2 (s.j_lt_iff_lt_indexAbove hv)
 
 /-- The factor of `s.map f` that receives an added vertex `v` has the same index as the factor of
 `s` that receives it. -/
 lemma addVertexIndex_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
-    (s.map f).addVertexIndex (v := v) (by rwa [vertices_map]) = s.addVertexIndex hv :=
+    (s.map f).addVertexIndex (s.cast_mem_vertices_map_iff.not.2 hv) = s.addVertexIndex hv :=
   ((s.map f).addVertexIndex_eq_iff _ _).2 (by
     rw [indexAbove_map _ hv]
     exact ⟨s.a_addVertexIndex_lt_indexAbove hv, s.indexAbove_le_a_addVertexIndex hv⟩)
@@ -288,7 +314,7 @@ def map : {s s' : Stratum t} → Chain s s' → Chain (s.map f) (s'.map f)
   -- `(s.merge i h₀ h₁).map f` and `(s.map f).merge i h₀ h₁` agree by `rfl` (`map_merge`)
   | _, _, merge i h₀ h₁ c => .merge i h₀ h₁ c.map
   | s, s', addVertex hv c =>
-    .addVertex (by rwa [vertices_map])
+    .addVertex (s.cast_mem_vertices_map_iff.not.2 hv)
       (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) c.map)
 
 @[simp]
@@ -302,7 +328,7 @@ lemma map_merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
 @[simp]
 lemma map_addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
     (c : Chain (s.addVertex hv) s') :
-    (Chain.addVertex hv c).map f = .addVertex (by rwa [vertices_map])
+    (Chain.addVertex hv c).map f = .addVertex (s.cast_mem_vertices_map_iff.not.2 hv)
       (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) (c.map f)) :=
   (rfl)
 
@@ -331,8 +357,7 @@ stratum given by the image `h.map f` of the face map and the image of `s`. -/
 lemma map_face {t' : Triple (P.pullback f)} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
     (s.face h).map f = (s.map f).face (h.map f) := by
   refine ext_of_vertices_cuts ?_ ?_
-  · rw [vertices_map, vertices_face, vertices_face, vertices_map]
-    exact Set.image_congr fun i _ ↦ (Triple.IsFace.emb_map f h i).symm
+  · simp only [vertices_map, vertices_face, Set.image_image, Triple.IsFace.emb_map f h]
   · rw [cuts_map, cuts_face, cuts_face, cuts_map]
     exact Set.image_comm (Generators.sigma_map_cast_sigma_map_pullback_cast f _ _ _ _
       fun i ↦ (Triple.IsFace.emb_map f h i).symm)
@@ -343,10 +368,8 @@ images of `s₁` and `s₂`. -/
 lemma map_prod {t₁ t₂ : Triple (P.pullback f)} (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁)
     (s₂ : Stratum t₂) : (prod h s₁ s₂).map f = prod (h.map f) (s₁.map f) (s₂.map f) := by
   refine ext_of_vertices_cuts ?_ ?_
-  · rw [vertices_map, vertices_prod, vertices_prod, vertices_map, vertices_map]
-    exact congrArg₂ (· ∪ ·)
-      (Set.image_congr fun i _ ↦ (Triple.IsProd.embLeft_map f h i).symm)
-      (Set.image_congr fun i _ ↦ (Triple.IsProd.embRight_map f h i).symm)
+  · simp only [vertices_map, vertices_prod, Set.image_union, Set.image_image,
+      Triple.IsProd.embLeft_map f h, Triple.IsProd.embRight_map f h]
   · rw [cuts_map, cuts_prod, cuts_prod, cuts_map, cuts_map]
     exact (Set.image_union _ _ _).trans (congrArg₂ (α := Set _) (β := Set _) (· ∪ ·)
       (Set.image_comm (Generators.sigma_map_cast_sigma_map_pullback_cast f _ _ _ _
