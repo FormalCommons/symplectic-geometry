@@ -4514,6 +4514,44 @@ Palais1960.
   item `in.ernet.dli.2015.160723`, page 270.
 - **Issue:** #20670.
 
+### Lee's implicit function theorem for a transverse intersection point, over a topological parameter
+
+- **Kind:** `difference`.
+- **Where:** [Lee2013], Theorem C.40, the implicit function theorem, as
+  [Pardon2016], §9.2, uses it to follow the intersection points of a map
+  with a submanifold.
+- **Difference:** Lee's theorem is for a smooth map on an open subset of
+  $\mathbb{R}^n\times\mathbb{R}^k$ whose derivative in the second factor is
+  invertible at a point: near that point, the level set through it is the
+  graph of a smooth function of the first variable. Applied to a smooth
+  family of maps meeting a submanifold transversely, with complementary
+  dimensions, it makes the intersection point a smooth function of the
+  parameter, and near the base point the intersection points are exactly
+  those of this function. `SymplecticGeometry.exists_continuousOn_mem_range_continuation`
+  (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`) lets
+  the parameter range over any topological space, asks of the family only
+  continuity at the base point and in the parameter nearby, differentiable
+  slices near the base point, and slice differentials continuous at it in
+  tangent coordinates, and asks of the submanifold only an inducing map that
+  is $C^1$ at the base point. It gives an intersection point that is
+  continuous in the parameter on an open neighbourhood inside any given one,
+  and unique in a fixed neighbourhood of the base point. It says nothing of
+  smoothness of the solution, which has no meaning when the parameter has
+  no smooth structure. Inside the neighbourhood $V\times W$ of the base
+  point, the intersection points are still exactly the graph of the
+  solution over $V$, as in Lee's theorem, but $W$ is only a neighbourhood
+  of the base point and need not be open. So neither statement contains
+  the other: Lee's gives a smooth solution over a smooth parameter, this
+  one a continuous solution over a topological parameter. The
+  later uses of the theorem (#20197, #17598) need only continuity and
+  uniqueness, over parameter spaces that are not manifolds.
+- **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
+  says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
+  [Pardon2016], §9.2, without describing them; the description of Lee's
+  theorem and of its use by Pardon above is from general knowledge. No copy
+  of [Lee2013] or of [Pardon2016] was read for this entry.
+- **Issue:** #20741.
+
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
 - **Kind:** `difference`.
