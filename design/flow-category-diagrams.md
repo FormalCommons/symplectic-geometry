@@ -107,7 +107,7 @@ nothing). What exists:
   `TauCeti.IntervalDiagram.total`, for $\mathbb N$-graded chain complexes;
   its $\mathbb Z$-graded version and its product come from *Homotopy
   K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Cochain.lean`,
-  `Product.lean`). Mapping cones and cylinders are Mathlib's
+  `Product/Basic.lean`). Mapping cones and cylinders are Mathlib's
   `CochainComplex.mappingCone` and `HomologicalComplex.cylinder`.
 - **Differential graded nerves.** `TauCeti.dgNerve R C` of a
   `TauCeti.DGCategory` (`AlgebraicTopology/DGNerve/Basic.lean`), its
@@ -677,7 +677,7 @@ Proposition 7.8.4 calls it a diagram of simplicial sets.
 ## What it uses
 
 - From other parts: the $\mathbb Z$-graded flag total and its product
-  (*Homotopy K-sheaves*, `IntervalDiagram/Cochain.lean` and `Product.lean`)
+  (*Homotopy K-sheaves*, `IntervalDiagram/Cochain.lean` and `Product/Basic.lean`)
   for `Augmented.lean`; the virtual orientation sheaf, the cohomology of the
   virtual complexes and the virtual class of a regular atlas (*Virtual
   fundamental class*) for `Orientation.lean`, `Extension.lean` and
@@ -720,7 +720,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    *Stratified virtual complexes*, by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
    implicit atlases*, and by `IntervalDiagram/Cochain.lean` and
-   `Product.lean` of *Homotopy K-sheaves*.
+   `Product/Basic.lean` of *Homotopy K-sheaves*.
 7. **Cofibrant replacement.** `Cofibrant.lean`. Blocked by 2.
 8. **The resolution.** `Resolution.lean`. Blocked by 5, 6 and 7, and by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on

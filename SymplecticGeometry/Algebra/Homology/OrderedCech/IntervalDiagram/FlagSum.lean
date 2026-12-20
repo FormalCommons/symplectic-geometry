@@ -37,8 +37,8 @@ differential of `E[I]` (`TauCeti.IntervalDiagram.hocolimFlagSum_d`), by
   `TauCeti.IntervalDiagram.hocolimFlagSum_single_eq_zero`: its value on `Finsupp.single s k`;
   in particular `TauCeti.IntervalDiagram.hocolimι_eq_hocolimFlagSum_single`, the inclusion of a
   summand.
-* `TauCeti.IntervalDiagram.hocolimFlagSum_congr`: `hocolimFlagSum` on equal intervals, with equal
-  numbers of vertices and in equal degrees.
+* `TauCeti.IntervalDiagram.hocolimFlagSum_congr`: `hocolimFlagSum` on equal intervals and with
+  equal numbers of vertices.
 * `TauCeti.IntervalDiagram.map_f_hocolimFlagSum`: precomposition with the arrow `E[J] ⟶ E[I]` of
   `E`, for `I ≤ J`, turns `hocolimFlagSum E I` into `hocolimFlagSum E J` on functions such that
   each flag with `p + 1` vertices in their support has its interval in `I`.
@@ -155,15 +155,15 @@ lemma hocolimFlagSum_hocolimMap_f {E' : IntervalDiagram S (CochainComplex D ℤ)
         hocolimFlagSum_single_eq_zero E' I (fun hs hp hsI ↦ hflag ⟨hs, hp, hsI⟩), zero_comp,
         comp_zero]
 
-/-- `hocolimFlagSum` on equal intervals, with equal numbers of vertices and in equal degrees, agree
-up to the identification of the values of the diagram. -/
+/-- `hocolimFlagSum` on equal intervals and with equal numbers of vertices, from the same degree
+`n`, agree up to the identification of the values of the diagram. -/
 lemma hocolimFlagSum_congr {J J' : NonemptyInterval S} (hJ : J = J') {p p' : ℕ} (hp : p = p')
-    (n : ℤ) {q q' : ℤ} (hq : q = q') (h : n + p = q) (h' : n + p' = q')
+    (n : ℤ) {q q' : ℤ} (h : n + p = q) (h' : n + p' = q')
     (f : Finset (LinearExtension S) →₀ ℤ) :
     hocolimFlagSum E J p n q h f =
-      (eqToHom (congrArg (fun K ↦ E.obj (op K)) hJ)).f q ≫ ((E.obj (op J')).XIsoOfEq hq).hom ≫
-        hocolimFlagSum E J' p' n q' h' f := by
-  subst hJ hp hq
+      (eqToHom (congrArg (fun K ↦ E.obj (op K)) hJ)).f q ≫
+        ((E.obj (op J')).XIsoOfEq (by omega)).hom ≫ hocolimFlagSum E J' p' n q' h' f := by
+  subst hJ hp h h'
   simp
 
 /-- The differential of the homotopy colimit after `hocolimFlagSum`, on a function `f` supported

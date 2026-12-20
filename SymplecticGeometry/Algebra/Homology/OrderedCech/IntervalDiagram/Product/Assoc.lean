@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Product
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Product.Basic
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Reindex
 import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseAssoc
 import TauCeti.Algebra.Homology.Monoidal.Summand
@@ -32,7 +32,9 @@ bilinear extension of the signed staircase sum, by
 `TauCeti.IntervalDiagram.hocolimι_tensorHom_hocolimFlagSum_hocolimTensor`; the maps of homotopy
 colimits move these flag sums along (`TauCeti.IntervalDiagram.hocolimFlagSum_hocolimMap_f`,
 `TauCeti.IntervalDiagram.hocolimFlagSum_hocolimReindex_f`). The two functions on flags agree by
-the associativity of the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum_assoc`, the
+the associativity of the signed staircase sum `TauCeti.IntervalDiagram.staircaseSum_assoc`,
+restated for the reindexing as
+`TauCeti.IntervalDiagram.mapDomain_map_flagEmbedding_staircaseSum_assoc`, the
 Koszul signs `(-1) ^ (q * a + r * (a + b))` and `(-1) ^ (r * b + (q + r) * a)` agree, and the
 inclusions of the summands agree by Tau Ceti's `HomologicalComplex.ι_ι_associator_hom`.
 
@@ -59,6 +61,20 @@ namespace TauCeti
 namespace IntervalDiagram
 
 section Assoc
+
+/-- The associativity of the signed staircase sum, `staircaseSum_assoc`, with the renaming of
+flags along `OrderIso.prodAssoc` written as the push-forward along the image under
+`flagEmbedding`, the form in which `hocolimFlagSum_hocolimReindex_f` gives it. -/
+theorem mapDomain_map_flagEmbedding_staircaseSum_assoc {S T U : Type*} [PartialOrder S]
+    [PartialOrder T] [PartialOrder U] {σ : Finset (LinearExtension S)}
+    {τ : Finset (LinearExtension T)} {υ : Finset (LinearExtension U)} (hσ' : IsFlag σ)
+    (hτ' : IsFlag τ) (hυ' : IsFlag υ) :
+    Finsupp.mapDomain (Finset.map (flagEmbedding (OrderIso.prodAssoc S T U).toOrderHom
+        fun _ _ ↦ (OrderIso.prodAssoc S T U).le_iff_le.1))
+        ((staircaseSum σ τ).sum fun ρ k ↦ k • staircaseSum ρ υ) =
+      (staircaseSum τ υ).sum fun ρ k ↦ k • staircaseSum σ ρ := by
+  rw [← staircaseSum_assoc hσ' hτ' hυ', ← OrderIso.prodAssoc_toEquiv,
+    domCongr_finsetCongr_eq_mapDomain_map_flagEmbedding]
 
 variable {R : Type v} [CommRing R] {S T U : Type v} [PartialOrder S] [PartialOrder T]
   [PartialOrder U] [Finite S] [Finite T] [Finite U]
@@ -150,19 +166,9 @@ theorem hocolimTensor_assoc :
     ring
   rw [hs, hocolimFlagSum_hocolimMap_f_assoc, hocolimReindexIso_hom, hocolimFlagSum_hocolimReindex_f]
   congr 1
-  have hg : Finsupp.mapDomain (Finset.map (flagEmbedding (OrderIso.prodAssoc S T U).toOrderHom
-      fun _ _ h ↦ (OrderIso.prodAssoc S T U).le_iff_le.1 h))
-        ((staircaseSum σ τ).sum fun ρ k ↦ k • staircaseSum ρ υ) =
-      (staircaseSum τ υ).sum fun ρ k ↦ k • staircaseSum σ ρ := by
-    rw [← staircaseSum_assoc hσ' hτ' hυ', Finsupp.domCongr_apply,
-      Finsupp.equivMapDomain_eq_mapDomain]
-    congr 1
-    ext s : 1
-    rw [Equiv.finsetCongr_apply]
-    refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
-    simp [flagEmbedding_apply]
-  rw [hg, hocolimFlagSum_congr _ (map_prodAssoc_prodEquiv_symm _ _ _) (add_assoc p q r) n
-    (add_assoc a b c) _ (by push_cast; omega)]
+  rw [mapDomain_map_flagEmbedding_staircaseSum_assoc hσ' hτ' hυ',
+    hocolimFlagSum_congr _ (map_prodAssoc_prodEquiv_symm _ _ _) (add_assoc p q r) n
+      (q' := a + (b + c)) _ (by push_cast; omega)]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
