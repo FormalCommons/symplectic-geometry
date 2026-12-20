@@ -174,6 +174,22 @@ lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
 
+/-- Transporting a vertex of `Y` with a generator of `P.pullback f` over it along `e`, and then
+carrying it to the generators `P` along `k`, is carrying it to `P` along `k'` and then
+transporting it along `e'`, when `k ∘ e` agrees with `e' ∘ k'`. -/
+lemma sigma_map_cast_sigma_map_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {α β γ δ : Type*}
+    {u : α → Y.obj (op ⦋0⦌ₛ)} {v : β → Y.obj (op ⦋0⦌ₛ)} {u' : γ → Z.obj (op ⦋0⦌ₛ)}
+    {v' : δ → Z.obj (op ⦋0⦌ₛ)} {e : α → β} {k : β → δ} {k' : α → γ} {e' : γ → δ}
+    (he : ∀ a, u a = v (e a)) (hk : ∀ b, f.app _ (v b) = v' (k b))
+    (hk' : ∀ a, f.app _ (u a) = u' (k' a)) (he' : ∀ c, u' c = v' (e' c))
+    (h : ∀ a, k (e a) = e' (k' a)) (x : Σ a, (P.pullback f).P (u a)) :
+    Sigma.map (β₂ := fun d ↦ P.P (v' d)) k (fun b ↦ P.cast (hk b))
+        (Sigma.map e (fun a ↦ (P.pullback f).cast (he a)) x) =
+      Sigma.map e' (fun c ↦ P.cast (he' c))
+        (Sigma.map (β₂ := fun c ↦ P.P (u' c)) k' (fun a ↦ P.cast (hk' a)) x) :=
+  Sigma.ext (h x.1) (((cast_heq (hk _) _).trans (cast_heq (P := P.pullback f) (he _) x.2)).trans
+    ((cast_heq (he' _) _).trans (cast_heq (hk' _) x.2)).symm)
+
 /-- The generators with no generator over any vertex. -/
 @[expose, simps]
 def empty (Z : SemiSSet.{u}) : Generators.{v, u} Z where
