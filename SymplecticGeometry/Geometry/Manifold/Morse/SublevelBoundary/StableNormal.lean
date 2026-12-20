@@ -35,17 +35,13 @@ and at any time `T` of linear forward flow of `y` the same holds for `ν ∘ Φ_
   times the differential of `ν ∘ Φ_T` at `y`.
 * `TauCeti.IsAdaptedPseudoGradient.mfderiv_normalizedChartTake`: when `0` is such a time, the
   differential of `ν` at `y` is `φ.negativeNormalizedCoord ∘ hX.stableNormal φ y`.
-* `TauCeti.IsAdaptedPseudoGradient.map_ker_mvfderiv_stableNormal`: at a point `y` of `W^s(x)`,
-  the stable normal coordinates map the kernel of `df_y` onto all coordinates of negative weight.
-* `span_mtangentConeAt_inf_ker_mvfderiv_le_ker_mfderiv_normalizedChartTake` and
-  `TauCeti.IsAdaptedPseudoGradient.map_ker_mvfderiv_mfderiv_normalizedChartTake`: at a point `y`
-  of `W^s(x)` of which `0` is a time of linear forward flow, `dν_y` vanishes on the span of the
-  tangent cone of `W^s(x)` at `y` and maps `ker df_y` onto `ℝᵏ`. These are the two conditions that
+* `TauCeti.IsAdaptedPseudoGradient.span_mtangentConeAt_le_ker_mfderiv_normalizedChartTake` and
+  `TauCeti.IsAdaptedPseudoGradient.map_ker_mvfderiv_mfderiv_normalizedChartTake_eq_top`: at a
+  point `y` of `W^s(x)` of which `0` is a time of linear forward flow, `dν_y` vanishes on the span
+  of the tangent cone of `W^s(x)` at `y` and maps `ker df_y` onto `ℝᵏ`. These give the two
+  conditions that
   `TauCeti.IsAdaptedPseudoGradient.bijective_comp_mfderiv_pushedMorseCellMap_subtype` asks of a
   linear map.
-
-The proof of `map_ker_mvfderiv_stableNormal` corrects a vector along the velocity `X y`, as the
-proof of Tau Ceti's `TauCeti.IsAdaptedPseudoGradient.surjective_trajectoryComparison` does.
 
 Hutchings (§2.3) orients the spaces of flow lines by comparing the tangent space of an unstable
 manifold with the normal space of a stable manifold. This file expresses that normal space, in the
@@ -150,44 +146,20 @@ theorem mfderiv_normalizedChartTake_apply {y : M} (hy : 0 ∈ hX.linearForwardTi
   -- while the differential takes values in a tangent space that is only definitionally `ℝᵏ`.
   rfl
 
-/-- **The stable normal coordinates map the level onto the normal space.** At a point `y` of
-`W^s(x)`, the stable normal coordinates at `y` send the kernel of `df_y` onto all of the
-coordinates of negative weight. They kill `X y`; where `df_y ≠ 0`, `f` strictly decreases along
-`X y`, so `ker df_y` and `X y` span `T_y M`, and where `df_y = 0`, `ker df_y` is all of
-`T_y M`. -/
-theorem map_ker_mvfderiv_stableNormal {y : M} (hy : y ∈ hX.flow.stableSet x) :
-    ((mvfderiv 𝓘(ℝ, E) f y).ker : Submodule ℝ (TangentSpace 𝓘(ℝ, E) y)).map
-      (hX.stableNormal φ y : TangentSpace 𝓘(ℝ, E) y →ₗ[ℝ] ({i // φ.weight i < 0} → ℝ)) = ⊤ := by
-  rw [eq_top_iff]
-  rintro w -
-  obtain ⟨v, rfl⟩ := surjective_stableNormal_of_mem hφ hy w
-  simp only [Submodule.mem_map, LinearMap.mem_ker, ContinuousLinearMap.coe_coe]
-  by_cases hd : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f y = 0
-  · refine ⟨v, ?_, rfl⟩
-    simp [mvfderiv_eq_zero_iff.2 hd]
-  · have hd₀ : mvfderiv 𝓘(ℝ, E) f y (X y) ≠ 0 := (hX.mvfderiv_apply_lt_zero y hd).ne
-    -- Correct `v` along the velocity, which the stable normal coordinates kill.
-    refine ⟨v - (mvfderiv 𝓘(ℝ, E) f y v / mvfderiv 𝓘(ℝ, E) f y (X y)) • X y, ?_, ?_⟩
-    · rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hd₀, sub_self]
-    · rw [map_sub, map_smul, hX.stableNormal_apply_eq_zero_of_mem_stableSet hφ hy, smul_zero,
-        sub_zero]
-
 /-- **The normalized negative coordinates kill the tangent space of the stable manifold.** Let `ν`
 be the first `k` normalized coordinates of `φ`, `k` the Morse index of `x`. At a point `y` of
 `W^s(x)` of which `0` is a time of linear forward flow in `φ`, the differential of `ν` at `y`
-vanishes on the span of the tangent cone of `W^s(x)` at `y`, so in particular on its intersection
-with the kernel of `df_y`. -/
-theorem span_mtangentConeAt_inf_ker_mvfderiv_le_ker_mfderiv_normalizedChartTake {y : M}
+vanishes on the span of the tangent cone of `W^s(x)` at `y`. -/
+theorem span_mtangentConeAt_le_ker_mfderiv_normalizedChartTake {y : M}
     (hys : y ∈ hX.flow.stableSet x) (hy : 0 ∈ hX.linearForwardTimes φ y) :
-    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet x) y) ⊓
-        (mvfderiv 𝓘(ℝ, E) f y).ker ≤
+    Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (hX.flow.stableSet x) y) ≤
       LinearMap.ker ((mfderiv 𝓘(ℝ, E)
         𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x)))
         (φ.normalizedChartTake (manifoldMorseIndex_le_finrank (I := 𝓘(ℝ, E)) (f := f) (x := x)))
         y).toLinearMap : E →ₗ[ℝ] EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x))) := by
   intro v hv
   have h := mfderiv_normalizedChartTake_apply hφ hy v
-  rw [(stableNormal_eq_zero_iff hφ hys v).2 (Submodule.mem_inf.1 hv).1, map_zero] at h
+  rw [(stableNormal_eq_zero_iff hφ hys v).2 hv, map_zero] at h
   -- The kernel in the statement is that of the differential seen as a map `E →ₗ[ℝ] ℝᵏ`, whose
   -- source and target are only definitionally the tangent spaces, so neither `rw` nor
   -- `LinearMap.mem_ker` can be applied to it; membership in it is `h` by definition.
@@ -197,7 +169,7 @@ theorem span_mtangentConeAt_inf_ker_mvfderiv_le_ker_mfderiv_normalizedChartTake 
 normalized coordinates of `φ`, `k` the Morse index of `x`. At a point `y` of `W^s(x)` of which `0`
 is a time of linear forward flow in `φ`, the differential of `ν` at `y` maps the kernel of `df_y`
 onto `ℝᵏ`. -/
-theorem map_ker_mvfderiv_mfderiv_normalizedChartTake {y : M}
+theorem map_ker_mvfderiv_mfderiv_normalizedChartTake_eq_top {y : M}
     (hys : y ∈ hX.flow.stableSet x) (hy : 0 ∈ hX.linearForwardTimes φ y) :
     ((mvfderiv 𝓘(ℝ, E) f y).ker : Submodule ℝ E).map ((mfderiv 𝓘(ℝ, E)
         𝓘(ℝ, EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x)))
@@ -207,7 +179,8 @@ theorem map_ker_mvfderiv_mfderiv_normalizedChartTake {y : M}
   rw [eq_top_iff]
   rintro w -
   obtain ⟨u, rfl⟩ := φ.negativeNormalizedCoord.surjective w
-  obtain ⟨v, hv, rfl⟩ := (map_ker_mvfderiv_stableNormal hφ hys).ge (Submodule.mem_top (x := u))
+  obtain ⟨v, hv, rfl⟩ := (hX.map_ker_mvfderiv_stableNormal_eq_top hφ hys).ge
+    (Submodule.mem_top (x := u))
   refine ⟨v, hv, ?_⟩
   rw [ContinuousLinearMap.coe_coe, mfderiv_normalizedChartTake_apply hφ hy,
     ContinuousLinearMap.coe_coe]
