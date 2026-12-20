@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
+import SymplecticGeometry.Topology.VectorBundle.EulerClass
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 
 /-!
@@ -535,17 +536,6 @@ theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomolog
     -- as `TopCat.of` of the orbit space on one side and as `(base.obj P).fst` on the other, so
     -- these lemmas do not rewrite here.
     rfl
-  have he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
-      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
-        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) =
-      ((base.obj P).fst.singularCochainComplex (ModuleCat.of R R) R
-        (ModuleCat.of R R)).homologyπ _ ψ := by
-    rw [eulerClass_def, ← ConcreteCategory.comp_apply, ← homologyMap_comp]
-    exact ConcreteCategory.congr_hom (homologyπ_naturality (((thomPair (ULift.{u} ℂ)
-      (lineBundle P)).singularCochainComplexShortComplex (ModuleCat.of R R) R
-        (ModuleCat.of R R)).f ≫
-      TopCat.singularCochainComplexMap (zeroSectionHom (ULift.{u} ℂ) (lineBundle P))) _)
-        (thomCocycle R P)
   have hcap : ∀ (φ₁ φ₂ : ((TopCat.toSSet.obj (base.obj P).fst).chainComplex
       (ModuleCat.of R R)).X (finrank ℝ (ULift.{u} ℂ)) ⟶ ModuleCat.of R R)
       h₁ h₂, φ₁ = φ₂ →
@@ -564,28 +554,18 @@ theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomolog
       hcap _ _ _ (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) hψ]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
       reassoc_of% hnat]
-  -- Conjugating by the identification of the two forms of the chain complex.
-  have hgen : ∀ (K : ChainComplex (ModuleCat.{u} R) ℕ)
-      (e : K = (base.obj P).singularChainComplex (ModuleCat.of R R))
-      (X : (base.obj P).singularChainComplex (ModuleCat.of R R) ⟶
-        ((base.obj P).singularChainComplex (ModuleCat.of R R)).extend
-          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))),
-      homologyMap (eqToHom e ≫ X ≫ extendMap (eqToHom e.symm) _) m ≫
-        (K.extendHomologyIso (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
-          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom =
-      homologyMap (eqToHom e) m ≫ (homologyMap X m ≫
-        (((base.obj P).singularChainComplex (ModuleCat.of R R)).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
-          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom) ≫
-        homologyMap (eqToHom e.symm) j := by
-    intro K e X
-    subst e
-    simp
   have hsign : ((-1 : ℤ) ^ (finrank ℝ (ULift.{u} ℂ) * j)) = 1 := by
     rw [show finrank ℝ (ULift.{u} ℂ) = 2 by simp]
     exact (even_two_mul j).neg_one_pow
-  rw [h1, hgen, TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom,
-    hsign, one_smul, TopPair.singularHomologyMap_id, Category.comp_id, he]
+  rw [h1, homologyMap_comp, homologyMap_comp, Category.assoc, Category.assoc,
+    extendHomologyIso_hom_naturality, reassoc_of%
+      TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom (h := h),
+    hsign, one_smul, TopPair.singularHomologyMap_id, Category.comp_id]
+  -- The base is `TopCat.of` of the orbit space in `eulerClass_homologyπ` and `(base.obj P).fst`
+  -- here, so `rw` with the lemma would give a goal that is not type-correct; `congrArg` lets
+  -- the two forms be unified up to definitional equality.
+  exact congrArg (fun x ↦ _ ≫ (base.obj P).absoluteSingularCap R _ _ _ j m h x ≫ _)
+    (eulerClass_homologyπ _ (thomCocycle R P)).symm
 
 
 end circleChains
