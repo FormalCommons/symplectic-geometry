@@ -24,9 +24,12 @@ product exists and is the pushout-product of the latching maps of `F` and `G`
 The elements strictly below `(⊤, ⊤)` are those `(i, j)` with `i < ⊤` or `j < ⊤`. The colimit
 over those with `i < ⊤` is `latchingObj F ⊗ G.obj ⊤`, over those with `j < ⊤` it is
 `F.obj ⊤ ⊗ latchingObj G`, and over those with both it is `latchingObj F ⊗ latchingObj G`; the
-colimit over all of them is the pushout of the first two over the third. We show directly that
-this pushout, with the evident maps, is a colimit cocone
-(`SymplecticGeometry.isColimitExternalTensorLatchingPushoutCocone`).
+colimit over all of them is the pushout of the first two over the third. Rather than proving a
+general statement about colimits over a union of two lower sets, we build the cocone on this
+pushout and show directly that it is a colimit cocone
+(`SymplecticGeometry.isColimitExternalTensorLatchingPushoutCocone`). To compare maps out of
+`latchingObj F ⊗ latchingObj G` we use `CategoryTheory.Limits.colimit.tensor_hom_ext`.
+The pushout-product is Mathlib's `CategoryTheory.MonoidalCategory.Arrow.pushoutProduct`.
 
 ## Main definitions
 
@@ -39,12 +42,17 @@ this pushout, with the evident maps, is a colimit cocone
 
 * `SymplecticGeometry.externalTensorLatchingMapIso`: the latching map of the external tensor
   product is isomorphic, as an arrow and by the identity on the target, to the pushout-product
-  `latchingMap F □ latchingMap G`.
+  `latchingMap F □ latchingMap G`, whenever tensoring on either side preserves the colimits that
+  define `latchingObj F` and `latchingObj G`.
+* `CategoryTheory.Limits.colimit.tensor_hom_ext`: maps out of the tensor product of two colimits
+  are determined by their restrictions to the tensor products of the colimit injections.
 
 ## References
 
-* [E. Riehl, D. Verity, *The theory and practice of Reedy categories*][RiehlVerity2014], §4
-* [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2016], §7.4
+* [E. Riehl, D. Verity, *The theory and practice of Reedy categories*, Theory Appl. Categ. 29
+  (2014), 256–301][RiehlVerity2014]
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
 -/
 
 public section
@@ -61,15 +69,31 @@ variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 /-- Two maps out of the tensor product of two colimits agree when they agree on each tensor
 product of colimit injections, if tensoring on either side preserves these colimits. -/
 theorem colimit.tensor_hom_ext [HasColimit K] [HasColimit L]
-    [PreservesColimit K (tensorRight (colimit L))] [∀ a, PreservesColimit L (tensorLeft (K.obj a))]
-    {Z : C} {φ ψ : colimit K ⊗ colimit L ⟶ Z}
-    (h : ∀ a b, (colimit.ι K a ⊗ₘ colimit.ι L b) ≫ φ = (colimit.ι K a ⊗ₘ colimit.ι L b) ≫ ψ) :
+    [PreservesColimit K (tensorRight (colimit L))]
+    [∀ a, PreservesColimit L (tensorLeft (K.obj a))] {Z : C} {φ ψ : colimit K ⊗ colimit L ⟶ Z}
+    (h : ∀ a b, (colimit.ι K a ⊗ₘ colimit.ι L b) ≫ φ =
+      (colimit.ι K a ⊗ₘ colimit.ι L b) ≫ ψ) :
     φ = ψ :=
   (isColimitOfPreserves (tensorRight (colimit L)) (colimit.isColimit K)).hom_ext fun a =>
     (isColimitOfPreserves (tensorLeft (K.obj a)) (colimit.isColimit L)).hom_ext fun b => by
       simpa [tensorHom_def'] using h a b
 
 end CategoryTheory.Limits
+
+namespace Prod
+
+variable {I J : Type*} [Preorder I] [OrderTop I] [Preorder J] [OrderTop J]
+
+theorem mk_lt_top_of_fst_lt_top {i : I} (hi : i < ⊤) (j : J) : (i, j) < ⊤ :=
+  mk_lt_mk.2 (Or.inl ⟨hi, le_top⟩)
+
+theorem mk_lt_top_of_snd_lt_top (i : I) {j : J} (hj : j < ⊤) : (i, j) < ⊤ :=
+  mk_lt_mk.2 (Or.inr ⟨le_top, hj⟩)
+
+theorem snd_lt_top_of_not_fst_lt_top {x : I × J} (hx : x < ⊤) (h : ¬ x.1 < ⊤) : x.2 < ⊤ :=
+  ((Prod.lt_iff.1 hx).resolve_left fun h' => h h'.1).2
+
+end Prod
 
 namespace SymplecticGeometry
 
@@ -86,7 +110,8 @@ abbrev latchingDiagram (F : I ⥤ C) : {i : I // i < ⊤} ⥤ C where
   map f := F.map (homOfLE (leOfHom f))
   map_comp _ _ := by rw [← F.map_comp]; rfl
 
-/-- The cocone over `latchingDiagram F` with vertex `F.obj ⊤`, by the maps `F.obj i ⟶ F.obj ⊤`. -/
+/-- The cocone over `latchingDiagram F` with vertex `F.obj ⊤`, by the maps
+`F.obj i ⟶ F.obj ⊤`. -/
 @[expose, simps]
 def latchingCocone (F : I ⥤ C) : Cocone (latchingDiagram F) where
   pt := F.obj ⊤
@@ -94,7 +119,8 @@ def latchingCocone (F : I ⥤ C) : Cocone (latchingDiagram F) where
     { app _ := F.map (homOfLE le_top)
       naturality _ _ _ := (F.map_comp _ _).symm.trans (Category.comp_id _).symm }
 
-/-- The latching object of `F` at `⊤`: the colimit of `F` over the elements strictly below `⊤`. -/
+/-- The latching object of `F` at `⊤`: the colimit of `F` over the elements strictly below
+`⊤`. -/
 noncomputable abbrev latchingObj (F : I ⥤ C) [HasColimit (latchingDiagram F)] : C :=
   colimit (latchingDiagram F)
 
@@ -127,7 +153,8 @@ variable [MonoidalCategory C] {I J : Type*} [Preorder I] [OrderTop I] [Preorder 
 /-- The external tensor product `(i, j) ↦ F.obj i ⊗ G.obj j`, restricted to the pairs strictly
 below `⊤ = (⊤, ⊤)`. -/
 @[simps]
-abbrev externalTensorLatchingDiagram (F : I ⥤ C) (G : J ⥤ C) : {x : I × J // x < ⊤} ⥤ C where
+abbrev externalTensorLatchingDiagram (F : I ⥤ C) (G : J ⥤ C) :
+    {x : I × J // x < ⊤} ⥤ C where
   obj x := F.obj x.1.1 ⊗ G.obj x.1.2
   map f := F.map (homOfLE (Prod.le_def.1 (leOfHom f)).1) ⊗ₘ
     G.map (homOfLE (Prod.le_def.1 (leOfHom f)).2)
@@ -151,17 +178,8 @@ theorem map_tensorHom_map_comp_ι_externalTensorLatchingDiagram {F : I ⥤ C} {G
     (hj : j ≤ j') (h' : (i', j') < ⊤) :
     (F.map (homOfLE hi) ⊗ₘ G.map (homOfLE hj)) ≫ c.ι.app ⟨(i', j'), h'⟩ =
       c.ι.app ⟨(i, j), (Prod.mk_le_mk.2 ⟨hi, hj⟩).trans_lt h'⟩ :=
-  c.w (homOfLE (show (⟨(i, j), (Prod.mk_le_mk.2 ⟨hi, hj⟩).trans_lt h'⟩ : {x : I × J // x < ⊤}) ≤
-    ⟨(i', j'), h'⟩ from Prod.mk_le_mk.2 ⟨hi, hj⟩))
-
-theorem mk_lt_top_of_fst_lt_top {i : I} (hi : i < ⊤) (j : J) : (i, j) < ⊤ :=
-  Prod.mk_lt_mk.2 (Or.inl ⟨hi, le_top⟩)
-
-theorem mk_lt_top_of_snd_lt_top (i : I) {j : J} (hj : j < ⊤) : (i, j) < ⊤ :=
-  Prod.mk_lt_mk.2 (Or.inr ⟨le_top, hj⟩)
-
-theorem snd_lt_top_of_not_fst_lt_top {x : I × J} (hx : x < ⊤) (h : ¬ x.1 < ⊤) : x.2 < ⊤ :=
-  ((Prod.lt_iff.1 hx).resolve_left fun h' => h h'.1).2
+  c.w (homOfLE (show (⟨(i, j), (Prod.mk_le_mk.2 ⟨hi, hj⟩).trans_lt h'⟩ :
+    {x : I × J // x < ⊤}) ≤ ⟨(i', j'), h'⟩ from Prod.mk_le_mk.2 ⟨hi, hj⟩))
 
 variable (F : I ⥤ C) (G : J ⥤ C) [HasColimit (latchingDiagram F)]
   [HasColimit (latchingDiagram G)] [HasPushouts C]
@@ -177,13 +195,13 @@ noncomputable def externalTensorLatchingPushoutι (x : {x : I × J // x < ⊤}) 
     (colimit.ι (latchingDiagram F) ⟨x.1.1, h⟩ ⊗ₘ G.map (homOfLE le_top)) ≫ pushout.inr _ _
   else
     (F.map (homOfLE le_top) ⊗ₘ colimit.ι (latchingDiagram G)
-      ⟨x.1.2, snd_lt_top_of_not_fst_lt_top x.2 h⟩) ≫ pushout.inl _ _
+      ⟨x.1.2, Prod.snd_lt_top_of_not_fst_lt_top x.2 h⟩) ≫ pushout.inl _ _
 
 theorem externalTensorLatchingPushoutι_of_fst {x : {x : I × J // x < ⊤}} (h : x.1.1 < ⊤) :
     externalTensorLatchingPushoutι F G x =
       (colimit.ι (latchingDiagram F) ⟨x.1.1, h⟩ ⊗ₘ G.map (homOfLE le_top)) ≫
-        pushout.inr _ _ :=
-  by simp [externalTensorLatchingPushoutι, h]
+        pushout.inr _ _ := by
+  simp [externalTensorLatchingPushoutι, h]
 
 theorem externalTensorLatchingPushoutι_of_snd {x : {x : I × J // x < ⊤}} (h : x.1.2 < ⊤) :
     externalTensorLatchingPushoutι F G x =
@@ -191,17 +209,20 @@ theorem externalTensorLatchingPushoutι_of_snd {x : {x : I × J // x < ⊤}} (h 
         pushout.inl _ _ := by
   by_cases h₁ : x.1.1 < ⊤
   · rw [externalTensorLatchingPushoutι_of_fst F G h₁]
-    calc _ = ((colimit.ι (latchingDiagram F) ⟨x.1.1, h₁⟩ ⊗ₘ colimit.ι (latchingDiagram G)
-          ⟨x.1.2, h⟩) ≫ (𝟙 _ ⊗ₘ latchingMap G)) ≫ pushout.inr _ _ := by
+    calc _ = ((colimit.ι (latchingDiagram F) ⟨x.1.1, h₁⟩ ⊗ₘ
+          colimit.ι (latchingDiagram G) ⟨x.1.2, h⟩) ≫ (𝟙 _ ⊗ₘ latchingMap G)) ≫
+          pushout.inr _ _ := by
           rw [tensorHom_comp_tensorHom, Category.comp_id, ι_latchingMap]
-      _ = ((colimit.ι (latchingDiagram F) ⟨x.1.1, h₁⟩ ⊗ₘ colimit.ι (latchingDiagram G)
-          ⟨x.1.2, h⟩) ≫ (latchingMap F ⊗ₘ 𝟙 _)) ≫ pushout.inl _ _ := by
+      _ = ((colimit.ι (latchingDiagram F) ⟨x.1.1, h₁⟩ ⊗ₘ
+          colimit.ι (latchingDiagram G) ⟨x.1.2, h⟩) ≫ (latchingMap F ⊗ₘ 𝟙 _)) ≫
+          pushout.inl _ _ := by
           rw [id_tensorHom, tensorHom_id, Category.assoc, Category.assoc, pushout.condition]
       _ = _ := by rw [tensorHom_comp_tensorHom, Category.comp_id, ι_latchingMap]
   · simp [externalTensorLatchingPushoutι, h₁]
 
 /-- The cocone over `externalTensorLatchingDiagram F G` whose vertex is the pushout of
-`F.obj ⊤ ⊗ latchingObj G` and `latchingObj F ⊗ G.obj ⊤` over `latchingObj F ⊗ latchingObj G`. -/
+`F.obj ⊤ ⊗ latchingObj G` and `latchingObj F ⊗ G.obj ⊤` over
+`latchingObj F ⊗ latchingObj G`. -/
 @[expose, simps]
 noncomputable def externalTensorLatchingPushoutCocone :
     Cocone (externalTensorLatchingDiagram F G) where
@@ -214,14 +235,14 @@ noncomputable def externalTensorLatchingPushoutCocone :
         · dsimp
           rw [externalTensorLatchingPushoutι_of_fst F G hy,
             externalTensorLatchingPushoutι_of_fst F G (h.1.trans_lt hy), Category.comp_id,
-            tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← G.map_comp, homOfLE_comp]
-        · have hy' := snd_lt_top_of_not_fst_lt_top y.2 hy
+            tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← G.map_comp,
+            homOfLE_comp]
+        · have hy' := Prod.snd_lt_top_of_not_fst_lt_top y.2 hy
           dsimp
           rw [externalTensorLatchingPushoutι_of_snd F G hy',
             externalTensorLatchingPushoutι_of_snd F G (h.2.trans_lt hy'), Category.comp_id,
-            tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← F.map_comp, homOfLE_comp]
-
-          }
+            tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← F.map_comp,
+            homOfLE_comp] }
 
 variable [∀ X, PreservesColimit (latchingDiagram F) (tensorRight X)]
   [∀ X, PreservesColimit (latchingDiagram G) (tensorLeft X)]
@@ -235,15 +256,17 @@ private noncomputable def descInr (s : Cocone (externalTensorLatchingDiagram F G
   (isColimitOfPreserves (tensorRight (G.obj ⊤)) (colimit.isColimit (latchingDiagram F))).desc
     { pt := s.pt
       ι :=
-        { app i := s.ι.app ⟨(i.1, ⊤), mk_lt_top_of_fst_lt_top i.2 _⟩
+        { app i := s.ι.app ⟨(i.1, ⊤), Prod.mk_lt_top_of_fst_lt_top i.2 _⟩
           naturality i i' f := by
             simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (leOfHom f)
-              (le_refl (⊤ : J)) (mk_lt_top_of_fst_lt_top i'.2 _) } }
+              (le_refl (⊤ : J)) (Prod.mk_lt_top_of_fst_lt_top i'.2 _) } }
 
+omit [HasColimit (latchingDiagram G)] [HasPushouts C]
+  [∀ X, PreservesColimit (latchingDiagram G) (tensorLeft X)] in
 private theorem whiskerRight_comp_descInr (s : Cocone (externalTensorLatchingDiagram F G))
     (i : {i : I // i < ⊤}) :
     colimit.ι (latchingDiagram F) i ▷ G.obj ⊤ ≫ descInr s =
-      s.ι.app ⟨(i.1, ⊤), mk_lt_top_of_fst_lt_top i.2 _⟩ :=
+      s.ι.app ⟨(i.1, ⊤), Prod.mk_lt_top_of_fst_lt_top i.2 _⟩ :=
   (isColimitOfPreserves (tensorRight (G.obj ⊤)) (colimit.isColimit (latchingDiagram F))).fac _ i
 
 /-- The map `F.obj ⊤ ⊗ latchingObj G ⟶ s.pt` induced by the components of `s` at the
@@ -253,49 +276,53 @@ private noncomputable def descInl (s : Cocone (externalTensorLatchingDiagram F G
   (isColimitOfPreserves (tensorLeft (F.obj ⊤)) (colimit.isColimit (latchingDiagram G))).desc
     { pt := s.pt
       ι :=
-        { app j := s.ι.app ⟨(⊤, j.1), mk_lt_top_of_snd_lt_top _ j.2⟩
+        { app j := s.ι.app ⟨(⊤, j.1), Prod.mk_lt_top_of_snd_lt_top _ j.2⟩
           naturality j j' f := by
             simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s
-              (le_refl (⊤ : I)) (leOfHom f) (mk_lt_top_of_snd_lt_top _ j'.2) } }
+              (le_refl (⊤ : I)) (leOfHom f) (Prod.mk_lt_top_of_snd_lt_top _ j'.2) } }
 
+omit [HasColimit (latchingDiagram F)] [HasPushouts C]
+  [∀ X, PreservesColimit (latchingDiagram F) (tensorRight X)] in
 private theorem whiskerLeft_comp_descInl (s : Cocone (externalTensorLatchingDiagram F G))
     (j : {j : J // j < ⊤}) :
     F.obj ⊤ ◁ colimit.ι (latchingDiagram G) j ≫ descInl s =
-      s.ι.app ⟨(⊤, j.1), mk_lt_top_of_snd_lt_top _ j.2⟩ :=
+      s.ι.app ⟨(⊤, j.1), Prod.mk_lt_top_of_snd_lt_top _ j.2⟩ :=
   (isColimitOfPreserves (tensorLeft (F.obj ⊤)) (colimit.isColimit (latchingDiagram G))).fac _ j
 
+omit [HasPushouts C] in
 private theorem descInl_condition (s : Cocone (externalTensorLatchingDiagram F G)) :
-    latchingMap F ▷ latchingObj G ≫ descInl s = latchingObj F ◁ latchingMap G ≫ descInr s := by
+    latchingMap F ▷ latchingObj G ≫ descInl s =
+      latchingObj F ◁ latchingMap G ≫ descInr s := by
   refine colimit.tensor_hom_ext fun i j => ?_
-  calc _ = (F.map (homOfLE le_top) ▷ G.obj j.1) ≫ F.obj ⊤ ◁ colimit.ι (latchingDiagram G) j ≫
-        descInl s := by
+  calc _ = (F.map (homOfLE le_top) ▷ G.obj j.1) ≫
+        F.obj ⊤ ◁ colimit.ι (latchingDiagram G) j ≫ descInl s := by
         simp only [← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
           Category.comp_id, Category.id_comp, ι_latchingMap]
-    _ = (F.obj i.1 ◁ G.map (homOfLE le_top)) ≫ colimit.ι (latchingDiagram F) i ▷ G.obj ⊤ ≫
-        descInr s := by
+    _ = (F.obj i.1 ◁ G.map (homOfLE le_top)) ≫
+        colimit.ι (latchingDiagram F) i ▷ G.obj ⊤ ≫ descInr s := by
         rw [whiskerLeft_comp_descInl, whiskerRight_comp_descInr]
-        simpa using (map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_top : i.1 ≤ ⊤)
-            (le_refl j.1) (mk_lt_top_of_snd_lt_top _ j.2)).trans
+        simpa using (map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s
+            (le_top : i.1 ≤ ⊤) (le_refl j.1) (Prod.mk_lt_top_of_snd_lt_top _ j.2)).trans
           (map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_refl i.1)
-            (le_top : j.1 ≤ ⊤) (mk_lt_top_of_fst_lt_top i.2 _)).symm
+            (le_top : j.1 ≤ ⊤) (Prod.mk_lt_top_of_fst_lt_top i.2 _)).symm
     _ = _ := by
         simp only [← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
           Category.comp_id, Category.id_comp, ι_latchingMap]
 
 private theorem externalTensorLatchingPushoutι_comp_desc
     (s : Cocone (externalTensorLatchingDiagram F G)) (x : {x : I × J // x < ⊤}) :
-    externalTensorLatchingPushoutι F G x ≫ pushout.desc (descInl s) (descInr s) (descInl_condition s) =
-      s.ι.app x := by
-    by_cases h : x.1.1 < ⊤
-    · rw [externalTensorLatchingPushoutι_of_fst F G h, Category.assoc, pushout.inr_desc,
-        tensorHom_def', Category.assoc, whiskerRight_comp_descInr]
-      simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_refl x.1.1)
-        (le_top : x.1.2 ≤ ⊤) (mk_lt_top_of_fst_lt_top h _)
-    · have h' := snd_lt_top_of_not_fst_lt_top x.2 h
-      rw [externalTensorLatchingPushoutι_of_snd F G h', Category.assoc, pushout.inl_desc,
-        tensorHom_def, Category.assoc, whiskerLeft_comp_descInl]
-      simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_top : x.1.1 ≤ ⊤)
-        (le_refl x.1.2) (mk_lt_top_of_snd_lt_top _ h')
+    externalTensorLatchingPushoutι F G x ≫
+        pushout.desc (descInl s) (descInr s) (descInl_condition s) = s.ι.app x := by
+  by_cases h : x.1.1 < ⊤
+  · rw [externalTensorLatchingPushoutι_of_fst F G h, Category.assoc, pushout.inr_desc,
+      tensorHom_def', Category.assoc, whiskerRight_comp_descInr]
+    simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_refl x.1.1)
+      (le_top : x.1.2 ≤ ⊤) (Prod.mk_lt_top_of_fst_lt_top h _)
+  · have h' := Prod.snd_lt_top_of_not_fst_lt_top x.2 h
+    rw [externalTensorLatchingPushoutι_of_snd F G h', Category.assoc, pushout.inl_desc,
+      tensorHom_def, Category.assoc, whiskerLeft_comp_descInl]
+    simpa using map_tensorHom_map_comp_ι_externalTensorLatchingDiagram s (le_top : x.1.1 ≤ ⊤)
+      (le_refl x.1.2) (Prod.mk_lt_top_of_snd_lt_top _ h')
 
 variable (F G)
 
@@ -310,22 +337,24 @@ noncomputable def isColimitExternalTensorLatchingPushoutCocone :
     refine pushout.hom_ext ?_ ?_
     · refine (isColimitOfPreserves (tensorLeft (F.obj ⊤))
         (colimit.isColimit (latchingDiagram G))).hom_ext fun ⟨j, hj⟩ => ?_
-      have := hm ⟨(⊤, j), mk_lt_top_of_snd_lt_top _ hj⟩
+      have := hm ⟨(⊤, j), Prod.mk_lt_top_of_snd_lt_top _ hj⟩
       rw [externalTensorLatchingPushoutCocone_ι_app,
         externalTensorLatchingPushoutι_of_snd F G hj] at this
       rw [show ∀ h : (⊤ : I) ≤ ⊤, homOfLE h = 𝟙 _ from homOfLE_refl, F.map_id,
         id_tensorHom] at this
-      exact ((Category.assoc _ _ _).symm.trans this).trans ((whiskerLeft_comp_descInl s ⟨j, hj⟩).symm.trans
-        (congrArg (_ ≫ ·) (pushout.inl_desc (descInl s) (descInr s) (descInl_condition s)).symm))
+      exact ((Category.assoc _ _ _).symm.trans this).trans
+        ((whiskerLeft_comp_descInl s ⟨j, hj⟩).symm.trans (congrArg (_ ≫ ·)
+          (pushout.inl_desc (descInl s) (descInr s) (descInl_condition s)).symm))
     · refine (isColimitOfPreserves (tensorRight (G.obj ⊤))
         (colimit.isColimit (latchingDiagram F))).hom_ext fun ⟨i, hi⟩ => ?_
-      have := hm ⟨(i, ⊤), mk_lt_top_of_fst_lt_top hi _⟩
+      have := hm ⟨(i, ⊤), Prod.mk_lt_top_of_fst_lt_top hi _⟩
       rw [externalTensorLatchingPushoutCocone_ι_app,
         externalTensorLatchingPushoutι_of_fst F G hi] at this
       rw [show ∀ h : (⊤ : J) ≤ ⊤, homOfLE h = 𝟙 _ from homOfLE_refl, G.map_id,
         tensorHom_id] at this
-      exact ((Category.assoc _ _ _).symm.trans this).trans ((whiskerRight_comp_descInr s ⟨i, hi⟩).symm.trans
-        (congrArg (_ ≫ ·) (pushout.inr_desc (descInl s) (descInr s) (descInl_condition s)).symm))
+      exact ((Category.assoc _ _ _).symm.trans this).trans
+        ((whiskerRight_comp_descInr s ⟨i, hi⟩).symm.trans (congrArg (_ ≫ ·)
+          (pushout.inr_desc (descInl s) (descInr s) (descInl_condition s)).symm))
 
 instance hasColimit_externalTensorLatchingDiagram :
     HasColimit (externalTensorLatchingDiagram F G) :=
@@ -344,43 +373,35 @@ theorem ι_externalTensorLatchingMap (x : {x : I × J // x < ⊤}) :
       F.map (homOfLE le_top) ⊗ₘ G.map (homOfLE le_top) :=
   colimit.ι_desc _ _
 
-private theorem inl_comp_pushoutProduct_hom :
-    pushout.inl (latchingMap F ▷ latchingObj G) (latchingObj F ◁ latchingMap G) ≫
-        (Arrow.mk (latchingMap F) □ Arrow.mk (latchingMap G)).hom =
-      F.obj ⊤ ◁ latchingMap G :=
-  pushout.inl_desc _ _ _
-
-private theorem inr_comp_pushoutProduct_hom :
-    pushout.inr (latchingMap F ▷ latchingObj G) (latchingObj F ◁ latchingMap G) ≫
-        (Arrow.mk (latchingMap F) □ Arrow.mk (latchingMap G)).hom =
-      latchingMap F ▷ G.obj ⊤ :=
-  pushout.inr_desc _ _ _
-
+omit [∀ X, PreservesColimit (latchingDiagram F) (tensorRight X)]
+  [∀ X, PreservesColimit (latchingDiagram G) (tensorLeft X)] in
 private theorem externalTensorLatchingPushoutι_comp_ι (x : {x : I × J // x < ⊤}) :
     externalTensorLatchingPushoutι F G x ≫
         (Arrow.mk (latchingMap F) □ Arrow.mk (latchingMap G)).hom =
       F.map (homOfLE le_top) ⊗ₘ G.map (homOfLE le_top) := by
   by_cases h : x.1.1 < ⊤
   · rw [externalTensorLatchingPushoutι_of_fst F G h]
-    have e : (colimit.ι (latchingDiagram F) ⟨x.1.1, h⟩ ⊗ₘ G.map (homOfLE (le_top (a := x.1.2)))) ≫
-        latchingMap F ▷ G.obj ⊤ =
+    have e : (colimit.ι (latchingDiagram F) ⟨x.1.1, h⟩ ⊗ₘ
+        G.map (homOfLE (le_top (a := x.1.2)))) ≫ latchingMap F ▷ G.obj ⊤ =
           F.map (homOfLE (le_top (a := x.1.1))) ⊗ₘ G.map (homOfLE (le_top (a := x.1.2))) := by
       rw [← tensorHom_id, tensorHom_comp_tensorHom, ι_latchingMap, Category.comp_id]
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) (inr_comp_pushoutProduct_hom F G)).trans e)
-  · rw [externalTensorLatchingPushoutι_of_snd F G (snd_lt_top_of_not_fst_lt_top x.2 h)]
+    exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+      (Functor.PushoutObjObj.ofHasPushout (curriedTensor C) (latchingMap F)
+        (latchingMap G)).inr_ι).trans e)
+  · rw [externalTensorLatchingPushoutι_of_snd F G (Prod.snd_lt_top_of_not_fst_lt_top x.2 h)]
     have e : (F.map (homOfLE (le_top (a := x.1.1))) ⊗ₘ colimit.ι (latchingDiagram G)
-        ⟨x.1.2, snd_lt_top_of_not_fst_lt_top x.2 h⟩) ≫ F.obj ⊤ ◁ latchingMap G =
+        ⟨x.1.2, Prod.snd_lt_top_of_not_fst_lt_top x.2 h⟩) ≫ F.obj ⊤ ◁ latchingMap G =
           F.map (homOfLE (le_top (a := x.1.1))) ⊗ₘ G.map (homOfLE (le_top (a := x.1.2))) := by
       rw [← id_tensorHom, tensorHom_comp_tensorHom, ι_latchingMap, Category.comp_id]
-    exact (Category.assoc _ _ _).trans
-      ((congrArg (_ ≫ ·) (inl_comp_pushoutProduct_hom F G)).trans e)
+    exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
+      (Functor.PushoutObjObj.ofHasPushout (curriedTensor C) (latchingMap F)
+        (latchingMap G)).inl_ι).trans e)
 
 /-- The latching map of the external tensor product of `F` and `G` at `(⊤, ⊤)` is isomorphic,
 as an arrow, to the pushout-product of the latching maps of `F` and `G`, by an isomorphism that
 is the identity of `F.obj ⊤ ⊗ G.obj ⊤` on the targets (`externalTensorLatchingMapIso_hom_right`).
-This is the Leibniz formula for latching maps of Riehl–Verity, here for posets with a greatest
-element and at that element only. -/
+This is the standard description of latching maps of external products as Leibniz products
+(see Riehl–Verity), in the case of preorders with a greatest element and at that element only. -/
 noncomputable def externalTensorLatchingMapIso :
     Arrow.mk (externalTensorLatchingMap F G) ≅
       (Arrow.mk (latchingMap F) □ Arrow.mk (latchingMap G)) :=
@@ -405,8 +426,8 @@ theorem externalTensorLatchingMapIso_inv_right :
 
 @[reassoc (attr := simp)]
 theorem ι_externalTensorLatchingMapIso_hom_left (x : {x : I × J // x < ⊤}) :
-    colimit.ι (externalTensorLatchingDiagram F G) x ≫ (externalTensorLatchingMapIso F G).hom.left =
-      externalTensorLatchingPushoutι F G x :=
+    colimit.ι (externalTensorLatchingDiagram F G) x ≫
+        (externalTensorLatchingMapIso F G).hom.left = externalTensorLatchingPushoutι F G x :=
   (colimit.isColimit _).comp_coconePointUniqueUpToIso_hom
     (isColimitExternalTensorLatchingPushoutCocone F G) x
 
