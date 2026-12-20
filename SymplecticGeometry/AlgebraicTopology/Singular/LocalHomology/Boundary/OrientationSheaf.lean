@@ -12,7 +12,9 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import SymplecticGeometry.Topology.Sheaves.Abelian
+public import SymplecticGeometry.Topology.Category.TopTriple
 import Mathlib.Topology.Sheaves.Stalks
+import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 
 /-!
 # The orientation sheaf as the cohomology sheaf of the relative cone at `N = ∂M`
@@ -94,6 +96,20 @@ with `SymplecticGeometry.orientationSheafRelativeConeIso_hom_app_comp_germ` at `
 stated through Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso`, whose
 construction Tau Ceti does not expose.
 
+Pardon [Pardon2016, Definition A.6.2] defines the boundary map through the connecting map of the
+pair `(M, ∂M)`, on a compact `K` the connecting map of the triple `(M, (M ∖ K) ∪ ∂M, M ∖ K)`.
+The two agree on germs
+(`SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`): for a
+triple `(M, P, Q)` that meets a neighbourhood of `z ∈ ∂M` only in `∂M`, and `Q` there only in
+`∂M ∖ {z}`, a section whose germs at the interior points outside `P` come from a class
+`α ∈ H_(n+1)(M, P)` is sent to a section whose germ at `z` is the image of any class of
+`H_n(∂M, B')` that the inclusion sends to the connecting image of `α` in `H_n(P, Q)`. The proof
+takes a local collar of `∂M` at `z` inside that neighbourhood
+(`OpenPartialHomeomorph.exists_isCollar_of_mem_nhds`), and compares the connecting map of
+`(M, P, Q)` with that of the segment triple of the collar
+(`TauCeti.TopTriple.singularHomologyδOfSubset_naturality`),
+through which `orientationSheafBoundaryMap_germ` computes the germ.
+
 ## Main results
 
 * `SymplecticGeometry.isIso_relativeConeHomologyZeroSheafToOrientationSheaf_boundary`: at
@@ -106,6 +122,8 @@ construction Tau Ceti does not expose.
   of `M` to the pushforward of that of `∂M`.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ`: its germs at boundary points, through
   a collar.
+* `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`: its germs
+  at boundary points through the connecting map of a triple, as Pardon defines the map.
 * `SymplecticGeometry.orientationSheafBoundaryIso`: the inverse image of the orientation sheaf
   of `M` on `∂M` is the orientation sheaf of `∂M`.
 * `SymplecticGeometry.orientationSheafStalkIso`: the stalk of the orientation sheaf of `M` at a
@@ -298,7 +316,8 @@ being the same set (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace
 
 Pardon [Pardon2016, Definition A.6.2] defines this map by the connecting map of the pair
 `(M, ∂M)` in homology; here it is defined through the mapping cone of the chains of `∂M` into
-those of `M`, the chain-level form of that pair, whose K-presheaf needs no collar. -/
+those of `M`, the chain-level form of that pair, whose K-presheaf needs no collar. The two agree
+on germs (`orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`). -/
 def orientationSheafBoundaryMap (hn : Module.finrank ℝ E = n + 1) :
     orientationSheaf k M (f.halfSpaceModelWithCorners hf) ⟶
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -389,17 +408,14 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
             (⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩ :
               (f.halfSpaceModelWithCorners hf).interior M)).subset (n + 1) ≫
         (IsCollar.localHomologyCollarSuspensionIso hc z hDB
-          (hc.inter_collarSegment_subset z fun x hx ↦ le_antisymm (not_lt.1 fun h ↦
-            disjoint_left.1 (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary
-              (hcI x h) hx) x.2.property.1)
+          (hc.inter_collarSegment_subset_of_disjoint z
+            (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
           (ModuleCat.of k k) hD n).inv := by
   set I := f.halfSpaceModelWithCorners hf
   set B := I.boundary M
   let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
   have hBσ : B ∩ IsCollar.collarSegment c z ⊆ {(z : M)} :=
-    hc.inter_collarSegment_subset z fun x hx ↦ le_antisymm
-      (not_lt.1 fun h ↦ disjoint_left.1 I.disjoint_interior_boundary (hcI x h) hx)
-      x.2.property.1
+    hc.inter_collarSegment_subset_of_disjoint z I.disjoint_interior_boundary hcI
   have := IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hBσ
     (ModuleCat.of k k) hD n
   rw [← cancel_mono (TopPair.singularHomologyMap (IsCollar.boundaryCollarSegmentMap hc z hDB hBσ)
@@ -429,6 +445,147 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
     (hσU (IsCollar.apply_half_mem_collarSegment c z))
   exact (reassoc_of% hG) _
+
+/-- **The boundary map of the orientation sheaf is induced by the connecting map of a triple.**
+Let `Q ⊆ P` be subsets of `M`, `α ∈ H_(n+1)(M, P; k)`, and `β ∈ H_n(∂M, B'; k)` for a subset
+`B'` of `∂M` with `∂M ⊆ P` and `B' ⊆ Q`, whose image in `H_n(P, Q; k)` is the image of `α` under
+the connecting morphism of the triple `(M, P, Q)`. Let `s` be a section of `orientationSheaf k M I`
+over an open `U` whose germ at every interior point `x ∈ U ∖ P`, read in `H_(n+1)(M, M ∖ x; k)`
+through `orientationSheafInteriorStalkIso` and the inclusion `M° → M`, is the image of `α`. Let
+`z ∈ U ∩ ∂M`, `z ∉ B'`, be a point near which every point of `P` lies on `∂M` and every point of
+`Q` lies on `∂M ∖ {z}`. Then the germ at `z` of the image of `s` under
+`orientationSheafBoundaryMap`, read in `H_n(∂M, ∂M ∖ z; k)` as in
+`orientationSheafBoundaryMap_germ`, is the image of `β`. No sign enters, for these readings of
+the germs.
+
+For a compact `K ⊆ M` and `z` in the interior of `K`, take `P = (M ∖ K) ∪ ∂M`, `Q = M ∖ K` and
+`B'` the points of `∂M` outside `K`: this reads the boundary map through the connecting map
+`H_(n+1)(M, (M ∖ K) ∪ ∂M) ⟶ H_n((M ∖ K) ∪ ∂M, M ∖ K)` of the triple. For `P = ∂M`,
+`Q = ∂M ∖ {z}`, `B'` the points of `∂M` other than `z`, and `β` the image of `α` under the
+connecting map of the pair `(M, ∂M)`, it reads it through that connecting map. -/
+theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
+    (hn : Module.finrank ℝ E = n + 1) {U : Opens M}
+    (s : (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.obj (op U))
+    {P Q : Set M} (hQP : Q ⊆ P)
+    (α : ↑((TopPair.ofSubset (X := TopCat.of M) P).singularHomology (ModuleCat.of k k) (n + 1)))
+    {B' : Set ((f.halfSpaceModelWithCorners hf).boundary M)}
+    (β : ↑((TopPair.ofSubset (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M))
+      B').singularHomology (ModuleCat.of k k) n))
+    (hBP : (f.halfSpaceModelWithCorners hf).boundary M ⊆ P) (hB'Q : MapsTo Subtype.val B' Q)
+    (hβ : TopPair.singularHomologyMap (TopTriple.ofSubsetInnerPairMap hQP
+        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y ↦ hBP y.property) hB'Q)
+        (ModuleCat.of k k) n β =
+      (TopTriple.singularHomologyδOfSubset (ModuleCat.of k k) (X := TopCat.of M) hQP (n + 1) n) α)
+    (hs : ∀ (x : (f.halfSpaceModelWithCorners hf).interior M) (hxU : x.val ∈ U) (hxP : x.val ∉ P),
+      ((orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U x.val hxU ≫
+        (orientationSheafInteriorStalkIso k M _ x).hom ≫
+        eqToHom (by rw [hn]) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset (n + 1))
+          s =
+        TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hxP))
+          (ModuleCat.of k k) (n + 1) α)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) (hzU : z.val ∈ U) (hzB' : z ∉ B')
+    (hP : ∀ᶠ x in 𝓝 z.val, x ∈ P → x ∈ (f.halfSpaceModelWithCorners hf).boundary M)
+    (hQ : ∀ᶠ x in 𝓝 z.val, x ∈ Q → x ∈ (f.halfSpaceModelWithCorners hf).boundary M ∧ x ≠ z) :
+    ((orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
+        (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
+          (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom.app
+          (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj U)) ≫
+        (orientationKSheaf (ModuleCat.of k k) _ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.kRestrict _
+          {z} (singleton_subset_iff.2 hzU) ≫
+        eqToHom (by
+          rw [orientationKSheaf_obj, Module.Dual.finrank_ker_eq_of_ne_zero
+            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
+          rfl)) s =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
+        (subset_compl_singleton_iff.2 hzB')) (ModuleCat.of k k) n β := by
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+  have hb := ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M
+  -- A local collar of `∂M` at `z` with values in a neighbourhood `V` of `z` on which `P` and `Q`
+  -- meet only `∂M`, and `Q` misses `z`.
+  set V := {x : M | x ∈ U ∧ (x ∈ P → x ∈ (f.halfSpaceModelWithCorners hf).boundary M) ∧
+    (x ∈ Q → x ∈ (f.halfSpaceModelWithCorners hf).boundary M ∧ x ≠ z)}
+  have hV : V ∈ 𝓝 z.val := Filter.Eventually.and (U.isOpen.mem_nhds hzU) (hP.and hQ)
+  obtain ⟨D, c, hDB, hzD, hDo, hc, hcV, hcB⟩ :=
+    (chartAt (EuclideanHalfSpace (n + 1)) z.val).exists_isCollar_of_mem_nhds
+      (B := (f.halfSpaceModelWithCorners hf).boundary M)
+      (fun w hw ↦ (Set.ext_iff.1 hb w).symm.trans
+        (ModelWithCorners.mem_boundary_euclideanHalfSpace_iff hw))
+      (mem_chart_source _ _) z.property hV
+  set z' : D := ⟨z.val, hzD⟩
+  have hD : D ∈ 𝓝[(f.halfSpaceModelWithCorners hf).boundary M] (z' : M) :=
+    preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (show z ∈ Subtype.val ⁻¹' D from hzD))
+  have hcI : ∀ x, 0 < (x.2 : ℝ) → c x ∈ (f.halfSpaceModelWithCorners hf).interior M :=
+    fun x hx ↦ by
+      by_contra h
+      rw [← mem_compl_iff, ModelWithCorners.compl_interior] at h
+      exact hx.ne' (hcB x h)
+  have hσV : IsCollar.collarSegment c z' ⊆ V := by
+    rw [IsCollar.collarSegment_def]
+    exact (image_subset_range _ _).trans hcV
+  have hσU : IsCollar.collarSegment c z' ⊆ U := fun x hx ↦ (hσV hx).1
+  have hBσ : (f.halfSpaceModelWithCorners hf).boundary M ∩ IsCollar.collarSegment c z' ⊆
+      {(z' : M)} :=
+    hc.inter_collarSegment_subset_of_disjoint z'
+      (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI
+  set p : (f.halfSpaceModelWithCorners hf).interior M :=
+    ⟨c (z', CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
+  have hpP : p.val ∉ P := fun h ↦ disjoint_left.1
+    (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary p.property
+    ((hσV (IsCollar.apply_half_mem_collarSegment c z')).2.1 h)
+  have hQσ : Disjoint Q (IsCollar.collarSegment c z') := disjoint_left.2 fun y hyQ hyσ ↦
+    ((hσV hyσ).2.2 hyQ).2 (hBσ ⟨((hσV hyσ).2.2 hyQ).1, hyσ⟩)
+  -- The germ at `z` is the inverse collar suspension of the germ of `s` at `p`, which is the image
+  -- of `α`; it remains to see that the collar suspension sends the image of `β` to that of `α`.
+  have hG := ConcreteCategory.congr_hom
+    (orientationSheafBoundaryMap_germ k M hf hn hc hDB hcI z' hD U hσU) s
+  refine hG.trans ?_
+  simp only [ConcreteCategory.comp_apply] at hs ⊢
+  rw [hs p (hσU (IsCollar.apply_half_mem_collarSegment c z')) hpP]
+  have hpair : TopPair.ofSubsetMap (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
+        (subset_compl_singleton_iff.2 hzB') ≫
+        IsCollar.boundaryCollarSegmentMap hc z' hDB hBσ =
+      TopTriple.ofSubsetInnerPairMap hQP (TopCat.ofHom (ContinuousMap.subtypeVal _))
+          (fun y ↦ hBP y.property) hB'Q ≫
+        TopTriple.innerPair.map (TopTriple.ofSubsetMap hQP
+          (IsCollar.compl_collarSegment_subset c z')
+          (𝟙 _) (fun _ hx ↦ subset_compl_singleton_iff.2 hpP hx)
+          (fun _ hx ↦ hQσ.subset_compl_right hx)) := by
+    refine TopPair.hom_ext_of_fst _ ?_
+    ext x
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply, IsCollar.boundaryCollarSegmentMap_fst_apply]
+    -- `erw`: the map `𝟙 _` of `TopTriple.ofSubsetMap` is a morphism of `TopCat.of M`, so its sets
+    -- of points live in `↥(TopCat.of M)` rather than `M`, and agree only up to unfolding.
+    erw [TopTriple.innerPair_map_ofSubsetMap_fst_apply, ConcreteCategory.id_apply]
+    exact (congrArg Subtype.val ((TopPair.ofSubsetMap_fst_apply
+      (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
+      (subset_compl_singleton_iff.2 hzB') x).trans
+      (ConcreteCategory.id_apply x))).trans (TopTriple.ofSubsetInnerPairMap_fst_apply hQP
+        (TopCat.ofHom (ContinuousMap.subtypeVal _)) (fun y ↦ hBP y.property) hB'Q x).symm
+  have key : (IsCollar.localHomologyCollarSuspensionIso hc z' hDB hBσ (ModuleCat.of k k) hD n).hom
+      (TopPair.singularHomologyMap (TopPair.ofSubsetMap (𝟙 _)
+        (subset_compl_singleton_iff.2 hzB')) (ModuleCat.of k k) n β) =
+      TopPair.singularHomologyMap
+        (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (subset_compl_singleton_iff.2 hpP))
+        (ModuleCat.of k k) (n + 1) α := by
+    have := IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z' (ModuleCat.of k k) n
+    apply (ConcreteCategory.bijective_of_isIso (TopTriple.singularHomologyδOfSubset
+      (ModuleCat.of k k) (IsCollar.compl_collarSegment_subset c z') (n + 1) n rfl)).1
+    rw [← ConcreteCategory.comp_apply,
+      IsCollar.localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset,
+      ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hpair,
+      TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply, hβ,
+      ← ConcreteCategory.comp_apply,
+      TopTriple.singularHomologyδOfSubset_naturality (ModuleCat.of k k) hQP
+        (IsCollar.compl_collarSegment_subset c z') (𝟙 _)
+        (fun _ hx ↦ subset_compl_singleton_iff.2 hpP hx) (fun _ hx ↦ hQσ.subset_compl_right hx),
+      ConcreteCategory.comp_apply]
+  rw [← key, Iso.hom_inv_id_apply]
 
 /-- **The inverse image of the orientation sheaf on the boundary.** For a Hausdorff space `M`
 charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension
@@ -579,7 +736,8 @@ Equivalently, its stalks at every point are short exact
 (`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`), which is how
 [Pardon2016, Definition A.6.2] states it. Pardon takes for the second map the one induced by the
 connecting map of the pair `(M, ∂M)`; `orientationSheafBoundaryMap` is defined through the
-relative cone instead. -/
+relative cone instead, and agrees with Pardon's map on germs
+(`orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`). -/
 theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
     (ShortComplex.mk _ _
       (orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap
