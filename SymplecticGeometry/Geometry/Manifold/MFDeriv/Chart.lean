@@ -82,6 +82,13 @@ and `TangentBundle.mem_chart_source_iff`.
 * `TangentBundle.extChartAt_target`, `tangentMap_extChartAt_symm_mem_extChartAt_source_iff`: the
   target of a tangent-bundle chart is the product of the base chart target with the fibre, and
   the tangent map of `f` meets the source of a tangent-bundle chart where `f` meets the base one.
+* `MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm`: a map differentiable at
+  `x`, read in the extended charts at `x₀` and `y`, has a Fréchet derivative at the chart image
+  of `x` when that image is an interior point of `range I`: the differential at `x` between
+  two tangent coordinate changes. It turns Tau Ceti's
+  `ContinuousAt.fderivWithin_extChartAt_comp_extChartAt_symm`, a derivative within `range I`,
+  into a derivative on a neighbourhood. On a boundaryless source Tau Ceti's
+  `MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates` covers every point.
 * `MDifferentiableAt.isInvertible_fderivWithin_extChartAt_iff`: on a boundaryless source, the
   derivative of a map read in any pair of extended charts is invertible at a point exactly when
   its manifold derivative is invertible there.
@@ -281,6 +288,23 @@ theorem tangentMap_extChartAt_symm_mem_extChartAt_source_iff (f : M → M')
     extChartAt_coe_symm, extChartAt_coe_symm, Function.comp_apply, Function.comp_apply,
     TangentBundle.coe_chartAt_symm_fst, ModelWithCorners.tangent, modelWithCorners_prod_coe_symm,
     Prod.map_fst]
+
+/-- Let `g : M → M'` be differentiable at `x`, a point of the source of the extended chart at
+`x₀` whose chart image is an interior point of `range I`, and let `g x` lie in the source of the
+extended chart at `y`. Then `g` read in these charts has at the chart image of `x` the Fréchet
+derivative `T₂ ∘ dg_x ∘ T₁`, where `T₁` and `T₂` are the tangent coordinate changes at `x` from the
+chart at `x₀` to the chart at `x`, and at `g x` from the chart at `g x` to the chart at `y`. -/
+theorem MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm {g : M → M'}
+    {x x₀ : M} {y : M'} (hg : MDifferentiableAt I I' g x) (hx : x ∈ (extChartAt I x₀).source)
+    (hgx : g x ∈ (extChartAt I' y).source)
+    (hint : extChartAt I x₀ x ∈ interior (Set.range I)) :
+    HasFDerivAt (extChartAt I' y ∘ g ∘ (extChartAt I x₀).symm)
+      (tangentCoordChange I' (g x) y (g x) ∘L mfderiv I I' g x ∘L tangentCoordChange I x₀ x x :
+        E →L[𝕜] E') (extChartAt I x₀ x) := by
+  have hd := ((mdifferentiableAt_iff_of_mem_source (by rwa [← extChartAt_source I])
+    (by rwa [← extChartAt_source I'])).1 hg).2
+  have h := hd.hasFDerivWithinAt.hasFDerivAt (mem_interior_iff_mem_nhds.1 hint)
+  rwa [hg.continuousAt.fderivWithin_extChartAt_comp_extChartAt_symm hx hgx] at h
 
 end TangentMap
 
