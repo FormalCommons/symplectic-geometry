@@ -17,10 +17,13 @@ The relative cone K-presheaf `relativeConeKPresheaf S X N (n + 1)` on the one-po
 compactification `OnePoint X` is pure
 (`SymplecticGeometry.isPure_relativeConeKPresheaf`), so its cohomology in degree `0` is a K-sheaf
 (Tau Ceti's `TopCat.KPresheaf.IsPure.isKSheaf_homology_zero`), and hence a sheaf on `OnePoint X`
-through `TopCat.sheafEquivKSheaf`. This file defines both, in the same way as
-`SymplecticGeometry.relativeConeHomologyZeroKSheaf` and
-`SymplecticGeometry.relativeConeHomologyZeroSheaf` on `M`, and compares their pullbacks to `X`
-with those of the latter two.
+through `TopCat.sheafEquivKSheaf`. This file defines both as cases of
+`SymplecticGeometry.relativeConeHomologyZeroKSheafOf` and
+`SymplecticGeometry.relativeConeHomologyZeroSheafOf`, along the support map
+`SymplecticGeometry.relativeConeSupport X`, as `SymplecticGeometry.relativeConeHomologyZeroKSheaf`
+and `SymplecticGeometry.relativeConeHomologyZeroSheaf` on `M` are along
+`TopologicalSpace.Compacts.coeOrderHom`, and compares their pullbacks to `X` with those of the
+latter two.
 
 At the point at infinity the support `K ∩ X` of `{∞}` is empty, so both complexes of relative
 chains in the cone are those of a space modulo itself, and the stalk vanishes. Over `X`, the cone
@@ -85,17 +88,18 @@ cone, for a tame boundary subset `N` and coefficients in a module `S`: on a comp
 K-sheaf because the cone is pure. -/
 def relativeConeOnePointHomologyZeroKSheaf (hX : IsClosed X) (hN : IsTameBoundarySubset n N) :
     TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X)) :=
-  ⟨relativeConeKPresheaf S X N (n + 1) ⋙
-      homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0,
-    (isPure_relativeConeKPresheaf S hX hN).isKSheaf_homology_zero⟩
+  relativeConeHomologyZeroKSheafOf S hN
+    (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX)
+    subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX)
 
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheaf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj =
       relativeConeKPresheaf S X N (n + 1) ⋙
-        homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0 :=
-  (rfl)
+        homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0 := by
+  rw [relativeConeKPresheaf_def]
+  exact relativeConeHomologyZeroKSheafOf_obj S hN _ _ _
 
 /-- The sheaf on the one-point compactification `OnePoint X` of a closed subset `X` of a Hausdorff
 `(n + 1)`-manifold with boundary that corresponds, under the equivalence of sheaves and K-sheaves,
@@ -103,15 +107,16 @@ to the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN` of the cohomolog
 of the relative cone on `OnePoint X`. -/
 def relativeConeOnePointHomologyZeroSheaf (hX : IsClosed X) (hN : IsTameBoundarySubset n N) :
     TopCat.Sheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X)) :=
-  (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
-    (relativeConeOnePointHomologyZeroKSheaf S hX hN)
+  relativeConeHomologyZeroSheafOf S hN
+    (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX)
+    subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX)
 
 lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf S hX hN =
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
         (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
-  (rfl)
+  relativeConeHomologyZeroSheafOf_def S hN _ _ _
 
 /-- The presheaf underlying `relativeConeOnePointHomologyZeroSheaf S hX hN` is the presheaf of
 the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
@@ -119,7 +124,7 @@ lemma relativeConeOnePointHomologyZeroSheaf_presheaf (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf =
       (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.toPresheaf :=
-  (rfl)
+  relativeConeHomologyZeroSheafOf_presheaf S hN _ _ _
 
 /-- The stalk at `x` of `relativeConeOnePointHomologyZeroSheaf S hX hN` is the cohomology in
 degree `0` of the relative cone `relativeConeKPresheaf S X N (n + 1)` on `{x}`. -/
@@ -127,7 +132,13 @@ def relativeConeOnePointHomologyZeroSheafStalkIso (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) (x : OnePoint X) :
     (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf.stalk x ≅
       ((relativeConeKPresheaf S X N (n + 1)).obj (op {x})).homology 0 :=
-  TopCat.KSheaf.stalkIso (relativeConeOnePointHomologyZeroKSheaf S hX hN) x
+  relativeConeHomologyZeroSheafOfStalkIso S hN
+      (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX :
+        (relativeConeKPresheafOf S N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X)
+          (n + 1)).IsHomotopyKSheaf)
+      subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX) x ≪≫
+    eqToIso (congrArg (fun P ↦ (P.obj (op {x})).homology 0)
+      (relativeConeKPresheaf_def S X N (n + 1)).symm)
 
 /-- `relativeConeOnePointHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U`
 to its component on `{x}`, in the cohomology in degree `0` of the cone on `{x}`. -/
@@ -141,10 +152,11 @@ lemma germ_relativeConeOnePointHomologyZeroSheafStalkIso_hom (hX : IsClosed X)
         (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.kRestrict U {x}
           (singleton_subset_iff.2 hx) ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x}))
-          (relativeConeOnePointHomologyZeroKSheaf_obj S hX hN)) :=
-  -- the presheaves agree by definition, so the `eqToHom` is an identity
-  (TopCat.KSheaf.germ_stalkIso_hom (relativeConeOnePointHomologyZeroKSheaf S hX hN) x U hx).trans
-    ((Category.id_comp _).trans (Category.comp_id _)).symm
+          (relativeConeOnePointHomologyZeroKSheaf_obj S hX hN)) := by
+  unfold relativeConeOnePointHomologyZeroSheafStalkIso relativeConeOnePointHomologyZeroSheaf
+    relativeConeOnePointHomologyZeroKSheaf
+  rw [Iso.trans_hom, eqToIso.hom, germ_relativeConeHomologyZeroSheafOfStalkIso_hom_assoc,
+    eqToHom_trans]
 
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` vanishes at infinity.** The stalk
 of `relativeConeOnePointHomologyZeroSheaf S hX hN` at the point at infinity is zero: the support
@@ -154,15 +166,9 @@ theorem isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf (hX : IsClosed 
     (hN : IsTameBoundarySubset n N) :
     IsZero ((relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf.stalk OnePoint.infty) := by
   have h : IsZero ((relativeConeKPresheaf S X N (n + 1)).obj (op {OnePoint.infty})) := by
-    have hZ : relativeConeSupport X {OnePoint.infty} = ∅ := relativeConeSupport_singleton_infty
-    have := isIso_inr_relativeConeInclusion_app_of_disjoint S (n + 1)
-      (N := N) (Y := TopCat.of (OnePoint X)) (Z := relativeConeSupport X) (L := {OnePoint.infty})
-      (by simp)
-    rw [relativeConeKPresheaf_def, relativeConeKPresheafOf_obj]
-    refine IsZero.of_iso ?_ (asIso (CochainComplex.mappingCone.inr _)).symm
-    rw [localChainKPresheaf_obj, unop_op, hZ]
-    exact ((ComplexShape.embeddingUpIntLE (n + 1 : ℤ)).extendFunctor _).map_isZero
-      (isZero_localChainComplex_empty S)
+    rw [relativeConeKPresheaf_def]
+    exact isZero_relativeConeKPresheafOf_obj_of_eq_empty S (n + 1)
+      relativeConeSupport_singleton_infty
   exact ((homologyFunctor _ _ 0).map_isZero h).of_iso
     (relativeConeOnePointHomologyZeroSheafStalkIso S hX hN OnePoint.infty)
 
