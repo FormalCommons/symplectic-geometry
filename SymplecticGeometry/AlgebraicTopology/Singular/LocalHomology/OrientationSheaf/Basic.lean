@@ -30,6 +30,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Invariance
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
 
@@ -1104,9 +1105,7 @@ theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M
         (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
   rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom, Iso.trans_hom,
     TauCeti.localHomologyIsoOfIsOpenEmbedding_hom, Iso.symm_hom]
-  -- Tau Ceti states the map of the open embedding as `⟨Subtype.val, _⟩`, which is
-  -- `ContinuousMap.subtypeVal` by definition.
-  rfl
+  simp only [ContinuousMap.mk_val_eq_subtypeVal]
 
 /-- On germs, `orientationSheafRelBoundaryStalkIso` followed by
 `orientationRelBoundarySheafStalkIso` takes the component on `{x}` of a section over `U ∩ M°`

@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Sets.Opens
 public import TauCeti.Topology.ContinuousMap.CodRestrict
 
 /-!
@@ -23,6 +24,19 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   corestriction of `f.comp g`.
 * `ContinuousMap.coe_inclusion`: the bundled inclusion `C(s, t)` of `s ⊆ t` is
   `Set.inclusion` as a function.
+* `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le`: the bundled
+  inclusion of `s ⊆ t`, or of open sets `V ≤ U`, at a point.
+* `ContinuousMap.mk_val_eq_subtypeVal`: the continuous map built from `Subtype.val` is
+  `ContinuousMap.subtypeVal`.
+
+## Implementation notes
+
+`simp` does not apply `ContinuousMap.coe_inclusion` to the inclusion between the coercions of two
+open sets `V U : Opens X`. It first rewrites the types `↥(↑V : Set X)` in the coercion to a
+function into `↥V`, by `SetLike.coe_sort_coe`, and leaves the `FunLike` instance as it was; and an
+inclusion given by `V ≤ U` does not match the hypothesis `↑V ⊆ ↑U` up to reducible unfolding.
+`ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le` therefore leave
+the types of the coercion out of the simp index, and the latter takes `V ≤ U`.
 -/
 
 public section
@@ -48,6 +62,36 @@ theorem comp_codRestrict {γ : Type*} [TopologicalSpace γ] (g : C(γ, α)) :
 @[simp]
 theorem coe_inclusion {s t : Set α} (h : s ⊆ t) : ⇑(inclusion h) = Set.inclusion h :=
   (rfl)
+
+/-- The bundled inclusion of `s ⊆ t` sends `x` to `x`, seen as a point of `t`. Unlike
+`ContinuousMap.coe_inclusion`, `simp` also applies it when `s` or `t` is the coercion of an
+open set. -/
+@[simp]
+theorem inclusion_apply {s t : Set α} (h : s ⊆ t) (x : s) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (β := no_index _) (inclusion h) x =
+      ⟨x, h x.property⟩ :=
+  (rfl)
+
+/-- A continuous map built from `Subtype.val` and any proof of its continuity is
+`ContinuousMap.subtypeVal`. Results such as Tau Ceti's
+`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom` produce the former, from an open embedding. -/
+@[simp]
+theorem mk_val_eq_subtypeVal {s : Set α} (h : Continuous (Subtype.val : s → α)) :
+    (⟨Subtype.val, h⟩ : C(s, α)) = subtypeVal s :=
+  (rfl)
+
+section Opens
+
+open TopologicalSpace
+
+/-- The bundled inclusion of open sets `V ≤ U` sends `x` to `x`, seen as a point of `U`. -/
+@[simp]
+theorem inclusion_apply_of_opens_le {U V : Opens α} (h : V ≤ U) (x : V) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (β := no_index _) (inclusion h) x =
+      ⟨x, h x.property⟩ :=
+  (rfl)
+
+end Opens
 
 end ContinuousMap
 
