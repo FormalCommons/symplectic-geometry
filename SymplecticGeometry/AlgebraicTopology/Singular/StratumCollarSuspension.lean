@@ -74,7 +74,7 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     ∃ m : ℕ, (m : ℤ) = d ∧
       Nonempty (CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) p
         (ULift.{w} (EuclideanSpace ℝ (Fin m)))) := by
-  obtain ⟨m, hm, φ, hpφ, -, r, hr, hrφ, -, hrn, hball⟩ :=
+  obtain ⟨m, hm, φ, -, -, r, hr, hrφ, -, hrn, hball⟩ :=
     hM.exists_closedBall_mem_nhds_of_notMem hpB Filter.univ_mem
   -- The closed stratum `Y = M^{≤t}` is a manifold with boundary `M^{<t}` filling the subspace `Y`.
   set Y := σ ⁻¹' Iic t
@@ -95,7 +95,7 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
       (IsCollar.apply_half_notMem_of_inter_collarSegment_subset hc z hKB)
   have hqY : Y ∈ 𝓝 (q : M) := by
     simpa only [hqt] using h.preimage_Iic_mem_nhds_of_dim_eq hM (x := (q : M)) (by rw [hqt, ht])
-  obtain ⟨hqφ, hqb⟩ := hball _ (hcV (mem_range_self _))
+  obtain ⟨-, hqb⟩ := hball _ (hcV (mem_range_self _))
   have hconv : Convex ℝ (closedBall (φ p) r) := convex_closedBall _ _
   exact ⟨m, hm, ⟨{
     subset := fun x hx ↦ mem_preimage.2 (le_of_lt hx)
@@ -114,11 +114,10 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     compactSet := closedBall (φ p) r
     isCompact_compactSet := isCompact_closedBall _ _
     compactSet_subset_target := hrφ
-    mem_source := hpφ
-    mem_compactSet := mem_closedBall_self hr.le
+    image_collarSegment_subset := by
+      rw [image_subset_iff, IsCollar.collarSegment_def]
+      exact (image_subset_range _ _).trans hcV
     starConvex := hconv.starConvex (mem_closedBall_self hr.le)
-    mem_source_collar := hqφ
-    mem_compactSet_collar := hqb
     starConvex_collar := hconv.starConvex hqb }⟩⟩
 
 end TauCeti.IsCellLike

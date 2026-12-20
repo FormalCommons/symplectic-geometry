@@ -249,11 +249,8 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
     simp [Φ, G, coe_depthChart_symm_apply h2]
   have hL (k : Fin (n + 1)) :
       L (EuclideanSpace.single k 1, 0) = EuclideanSpace.single k.castSucc 1 := by
-    have h := congr($(OrthonormalBasis.map_prodEquivOfBasis
-      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ)
-      (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis) (finSumFinEquiv (Sum.inl k)))
-    rw [show k.castSucc = Fin.castAdd 1 k from rfl]
-    simpa [L, Basis.prod_apply] using h
+    simpa [L] using (EuclideanSpace.basisFun _ ℝ).prodEquivOfBasis_apply_basis
+      (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis k
   have hpos : 0 < (-1) ^ n * (D ∘L (L.symm : E →L[ℝ] _)).det :=
     neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos w (t := 1 / 2)
       (by norm_num) L hL (by simp [L])
