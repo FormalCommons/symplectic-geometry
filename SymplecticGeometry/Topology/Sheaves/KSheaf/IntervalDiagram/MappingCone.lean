@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.MappingCone
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
+import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 
 /-!
 # Flag totals of interval diagrams of K-presheaves commute with mapping cones
@@ -45,10 +46,9 @@ isomorphism for commutative squares
   the map of flag totals induced by the inclusion of the target diagram into the cone diagram,
   followed by the isomorphism, is the inclusion `mappingCone.inr` of the map of flag totals.
 
-On the way, `TopCat.KPresheaf.intervalDiagramRestrictionMap_app` and
-`TopCat.KPresheaf.intervalDiagramTotalMap_app_eq_extendMap` describe the maps of Tau Ceti's
-`intervalDiagramRestrictionMap` and `intervalDiagramTotalMap` on a compact set through the maps of
-interval diagrams of cochain complexes `I ↦ (f.app I).app K`. The instance
+The component of the map of flag totals on a compact set is described by
+`TopCat.KPresheaf.intervalDiagramTotalMap_app_eq_extendMap`, from
+`SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex`. The instance
 `CochainComplex.isStrictlyLE_comp_evaluation_obj_obj`, from
 `SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex`, carries the bound `≤ N` on the
 values to the diagrams on each compact set.
@@ -125,20 +125,6 @@ end Diagram
 
 section Total
 
-omit [HasBinaryBiproducts C] in
-/-- On a compact set `K`, a map of interval diagrams of K-presheaves read in the chain degrees
-`N - •` is the map `I ↦ (f.app I).app K` of interval diagrams of cochain complexes, followed by
-the restriction to these degrees. -/
-lemma intervalDiagramRestrictionMap_app
-    {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (N : ℤ) (f : D₁ ⟶ D₂)
-    (K : (Compacts X)ᵒᵖ) :
-    (intervalDiagramRestrictionMap N f).app K =
-      Functor.whiskerRight (Functor.whiskerRight f ((evaluation _ _).obj K))
-        ((embeddingUpIntLE N).restrictionFunctor C) := by
-  refine NatTrans.ext <| funext fun I ↦ ?_
-  -- Both sides are by definition the restriction of `(f.app I).app K` to the chain degrees.
-  exact intervalDiagramRestrictionMap_app_app N f K I
-
 variable [HasCoproducts.{w'} C] [Finite S] (N : ℤ) [∀ I K, ((D.obj I).obj K).IsStrictlyLE N]
   [∀ I K, ((D'.obj I).obj K).IsStrictlyLE N]
 
@@ -171,22 +157,6 @@ theorem intervalDiagramTotalMapIso_inv
     {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (e : D₁ ≅ D₂) :
     (intervalDiagramTotalMapIso N e).inv = intervalDiagramTotalMap N e.inv :=
   (rfl)
-
-omit [HasBinaryBiproducts C] [Finite S] in
-/-- On a compact set `K`, the map of flag totals induced by `f` is the extended map of flag totals
-of the map `I ↦ (f.app I).app K` of interval diagrams of cochain complexes. -/
-lemma intervalDiagramTotalMap_app_eq_extendMap
-    {D₁ D₂ : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (f : D₁ ⟶ D₂)
-    (K : (Compacts X)ᵒᵖ) :
-    (intervalDiagramTotalMap N f).app K =
-      HomologicalComplex.extendMap (IntervalDiagram.totalMap (Functor.whiskerRight
-        (Functor.whiskerRight f ((evaluation _ _).obj K))
-          ((embeddingUpIntLE N).restrictionFunctor C))) (embeddingUpIntLE N) := by
-  rw [intervalDiagramTotalMap_app, intervalDiagramRestrictionMap_app]
-  -- The two sides differ only in the source and target of the map of interval diagrams, written
-  -- as `(intervalDiagramRestriction D₁ N).obj K` on the left and as
-  -- `(D₁ ⋙ (evaluation _ _).obj K) ⋙ restrictionFunctor` on the right, which it is by definition.
-  rfl
 
 /-- The isomorphism `intervalDiagramTotalMappingConeIso` on a compact set `K`:
 `TauCeti.IntervalDiagram.extendTotalMappingConeIso` for the map `I ↦ (φ.app I).app K` of interval

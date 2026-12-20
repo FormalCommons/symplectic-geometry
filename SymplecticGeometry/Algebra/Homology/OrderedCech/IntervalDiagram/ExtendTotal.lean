@@ -12,6 +12,7 @@ public import SymplecticGeometry.Algebra.Homology.Embedding.Restriction
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.Extend
 public import TauCeti.Algebra.Homology.TotalComplex.AcyclicAssembly
 import Mathlib.Tactic.Ring
+import SymplecticGeometry.Algebra.Homology.Embedding.StupidTrunc
 
 /-!
 # The flipped flag bicomplex of an interval diagram of cochain complexes
@@ -732,13 +733,10 @@ theorem extendMap_totalDesc_comp_inv_πStupidTrunc_naturality
           (totalDesc (((embeddingUpIntLE N).restrictionFunctor C).mapCocone c'))
           (embeddingUpIntLE N) ≫
         inv (c'.pt.πStupidTrunc (embeddingUpIntLE N)) := by
-  -- `φ` passes through the projection onto the stupid truncation by its naturality.
-  have hφ : inv (c.pt.πStupidTrunc (embeddingUpIntLE N)) ≫ φ =
-      HomologicalComplex.extendMap (HomologicalComplex.restrictionMap φ (embeddingUpIntLE N))
-        (embeddingUpIntLE N) ≫ inv (c'.pt.πStupidTrunc (embeddingUpIntLE N)) := by
-    rw [IsIso.inv_comp_eq, ← Category.assoc, IsIso.eq_comp_inv]
-    exact (HomologicalComplex.πStupidTrunc_naturality φ (embeddingUpIntLE N)).symm
-  rw [hφ, ← HomologicalComplex.extendMap_comp_assoc, ← HomologicalComplex.extendMap_comp_assoc,
+  -- `φ` passes through the projection onto the stupid truncation by its naturality, as the induced
+  -- map of stupid truncations, which is by definition the extension of the restricted map.
+  rw [HomologicalComplex.inv_πStupidTrunc_naturality, HomologicalComplex.stupidTruncMap,
+    ← HomologicalComplex.extendMap_comp_assoc, ← HomologicalComplex.extendMap_comp_assoc,
     totalMap_totalDesc, totalDesc_comp]
   congr 3
   refine congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ ?_))

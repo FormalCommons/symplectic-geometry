@@ -295,7 +295,8 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
       (orderedSimplicialHomologyOnIsoSingularHomology hP R n).hom ≫
         ((AlgebraicTopology.singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj
           (ModuleCat.of R R)).map
-          (TopCat.ofHom ⟨Subtype.map id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩) := by
+          (TopCat.ofHom (ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
+            (t := {x | x.val.support ∈ Q}) fun _ hx ↦ h hx)) := by
   have hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q := by
     rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
     exact h
