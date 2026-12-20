@@ -13,7 +13,9 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.AffineMap
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import SymplecticGeometry.Analysis.Normed.Module.Convex
 
 /-!
 # A corrected chart interpolation between a far loop and the limit loop on one strip
@@ -147,22 +149,19 @@ private theorem contDiffAt_corrInterp {n : WithTop ℕ∞} {z : ℝ × ℝ} (hA 
   unfold corrInterp
   fun_prop
 
-private theorem hasDerivAt_smul_add_smul (P Q : E) (r : ℝ) :
-    HasDerivAt (fun r : ℝ ↦ (1 - r) • P + r • Q) (Q - P) r := by
-  have := ((hasDerivAt_id r).smul_const (Q - P)).const_add P
-  convert this using 1
-  · funext s; simp only [id]; module
-  · simp
-
 private theorem hasDerivAt_corrInterp_fst {r t : ℝ}
     (hτ : DifferentiableAt ℝ τ ((1 - r) • A' + r • X')) :
     HasDerivAt (fun r ↦ corrInterp A X τ A' X' a b (r, t))
       (X t - A t + ((t - a) / (b - a)) •
         (fderiv ℝ τ ((1 - r) • A' + r • X') (X' - A') - (X b - A b))) r := by
+  have hℓ (P Q : E) : HasDerivAt (fun r : ℝ ↦ (1 - r) • P + r • Q) (Q - P) r := by
+    have h := AffineMap.hasDerivAt_lineMap (a := P) (b := Q) (x := r)
+    simp only [funext (AffineMap.lineMap_apply_module P Q)] at h
+    exact h
   simp only [corrInterp]
-  exact (hasDerivAt_smul_add_smul (A t) (X t) r).add
-    (((hτ.hasFDerivAt.comp_hasDerivAt r (hasDerivAt_smul_add_smul A' X' r)).sub
-      (hasDerivAt_smul_add_smul (A b) (X b) r)).const_smul ((t - a) / (b - a)))
+  exact (hℓ (A t) (X t)).add
+    (((hτ.hasFDerivAt.comp_hasDerivAt r (hℓ A' X')).sub
+      (hℓ (A b) (X b))).const_smul ((t - a) / (b - a)))
 
 private theorem hasDerivAt_corrInterp_snd {r t : ℝ} {dA dX : E} (hA : HasDerivAt A dA t)
     (hX : HasDerivAt X dX t) :
@@ -190,14 +189,7 @@ private theorem fderiv_apply_zero_one {f : ℝ × ℝ → E} {z : ℝ × ℝ} {v
   rw [hv.hasFDerivAt.fderiv] at h
   simpa using (congrArg (fun L ↦ L 1) h).symm
 
-private theorem norm_sub_smul_add_smul_le {P Q Y : E} {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) :
-    ‖Y - ((1 - r) • P + r • Q)‖ ≤ ‖Y - Q‖ + ‖P - Q‖ := by
-  have h : Y - ((1 - r) • P + r • Q) = (Y - Q) - (1 - r) • (P - Q) := by module
-  rw [h]
-  refine (norm_sub_le _ _).trans (add_le_add le_rfl ?_)
-  rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
-  exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
-
+/-- The weight `(t - a) / (b - a)` of the correction lies in `[0, 1]` on `[a, b]`. -/
 private theorem weight_mem_Icc (hab : a < b) {t : ℝ} (ht : t ∈ Icc a b) :
     (t - a) / (b - a) ∈ Icc (0 : ℝ) 1 :=
   ⟨div_nonneg (by linarith [ht.1]) (by linarith), (div_le_one (by linarith)).2 (by linarith [ht.2])⟩
