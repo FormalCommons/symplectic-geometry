@@ -222,7 +222,7 @@ def segmentColumnZeroIso (h : TauCeti.IsCellLike σ dim) :
         simp only [mem_compl_iff, mem_preimage, segmentFamily_self, Homeomorph.refl_apply, id_eq])
 
 /-- The isomorphism `segmentColumnZeroIso` is the projection to the summand of `t`, followed by
-the map of relative chains of the inclusion of pairs `stratumPairAlongToCompl`, from the pair of
+the map of relative chains of the inclusion of pairs `TopPair.inclusionToCompl`, from the pair of
 the closed stratum of `t` of `M^{≤t}` along the family to `(M^{≤t}, M^{≤t} \ c.segment)`. -/
 theorem segmentColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim) :
     (c.segmentColumnZeroIso p L h).hom =
@@ -231,16 +231,13 @@ theorem segmentColumnZeroIso_hom (h : TauCeti.IsCellLike σ dim) :
             (fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val) (L.line s.val.val) s.val)
           ⟨⟨t, le_rfl⟩, by simp⟩ ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (stratumPairAlongToCompl (σ := (Iic t).restrictPreimage σ)
-            (fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val) (Subtype.val ⁻¹' c.segment)
-            c.preimage_Iic_inter_preimage_val_segment_subset) := by
+          (TopPair.inclusionToCompl c.preimage_Iic_inter_preimage_val_segment_subset) := by
   rw [segmentColumnZeroIso, Iso.trans_hom, Iso.trans_hom, Functor.mapIso_hom,
     stratifiedChainsAlongColumnZeroIsoOfIsTop_hom,
     stratumChainsAlongIsoOfForallLE_hom (σ := (Iic t).restrictPreimage σ) _ (t := ⟨t, le_rfl⟩)
       (fun x ↦ x.property), ← Functor.map_comp]
   congr 2
-  refine eq_stratumPairAlongToCompl (K := fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val)
-    c.preimage_Iic_inter_preimage_val_segment_subset _ ?_
+  refine TopPair.eq_inclusionToCompl c.preimage_Iic_inter_preimage_val_segment_subset _ ?_
   rw [TopPair.Hom.fst_comp, TopCat.restrictPreimagePairMap_fst, TopPair.ofSubsetIso_hom]
   exact TopCat.ext fun _ ↦ TopPair.ofSubsetMap_fst_apply _ _ _
 
@@ -266,9 +263,10 @@ theorem segmentColumnZeroIso_hom_comp_map_ofSubsetMap (h : TauCeti.IsCellLike σ
     closedStratumColumnZeroIso_hom, stratifiedChainsAlongColumnHom_def, biproduct.map_π_assoc,
     stratumChainsAlongHom_def, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
-  rw [stratumPairAlongToCompl_comp_ofSubsetMap (singleton_subset_iff.2
+  rw [TopPair.inclusionToCompl_comp_ofSubsetMap (singleton_subset_iff.2
     (c.closedStratumPoint_mem_preimage_val_segment p)),
-    stratumPairAlongToCompl_def]
+    ← TopPair.inclusionToCompl_eq_restrictPreimagePairMap ((Iic t).restrictPreimage σ),
+    stratumPairAlongMap_comp_inclusionToCompl]
 
 end Columns
 
