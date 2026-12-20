@@ -30,7 +30,8 @@ injective linear map, with projective cokernel.
 
 ## Main definitions and results
 
-* `FlowModule.boundaryStrata W empty t`: the strata of `W` at `t` other than the top stratum.
+* `FlowModule.boundaryStrata W empty t`: the strata of `W` at `t` other than the top stratum;
+  `FlowModule.boundaryStrata_eq_empty_of_notMem`: there are none at a triple outside the support.
 * `FlowModule.boundaryDiagram W empty t`: the functor `s ↦ W.totalObj s` on the boundary strata,
   the restriction of `FlowModule.totalObjFunctor W t`.
 * `FlowModule.boundaryColimit W empty t`: its colimit, with the extensionality lemma
@@ -80,6 +81,13 @@ variable {W empty t} in
 /-- A stratum is a boundary stratum of `W` when it is a stratum of `W` other than the top one. -/
 lemma mem_boundaryStrata_iff {s : Stratum t} :
     s ∈ W.boundaryStrata empty t ↔ s ∈ W.strata empty t ∧ s ≠ Stratum.top t := Iff.rfl
+
+variable {W empty t} in
+/-- A flow module has no boundary strata at a triple outside its support. -/
+theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
+    W.boundaryStrata empty t = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ hs ↦ by
+    simpa [strata_eq_empty_iff.2 ht] using (mem_boundaryStrata_iff.1 hs).1
 
 /-- The objects of a flow module `W` along its boundary strata at `t`: the restriction of
 `FlowModule.totalObjFunctor W t` to the poset `FlowModule.boundaryStrata W empty t`. -/
@@ -144,17 +152,6 @@ structure IsCofibrant [∀ t : Triple P, HasColimit (W.boundaryDiagram IsZero t)
 
 variable {W}
 
-/-- A flow module whose objects are all zero has no boundary strata: its support for `IsZero`
-is empty, and every stratum has a factor. -/
-private lemma boundaryStrata_eq_empty_of_isZero (h : ∀ t, IsZero (W.obj t)) (t : Triple P) :
-    W.boundaryStrata IsZero t = ∅ := by
-  have hsupp : W.support IsZero = ∅ :=
-    Set.subset_empty_iff.1 <| W.support_subset IsZero (fun t ht ↦ (ht (h t)).elim)
-      (fun _ h₁ _ ↦ h₁) (fun _ h' ↦ h')
-  refine Set.eq_empty_of_forall_notMem fun s hs ↦ ?_
-  have := mem_strata_iff.1 hs.1 (s.factor ⟨0, s.one_le_m⟩) (s.mem_factors.2 ⟨_, rfl⟩)
-  simp [hsupp] at this
-
 /-- A flow module of cochain complexes of modules whose objects are all zero is cofibrant. -/
 theorem isCofibrant_of_isZero [∀ t : Triple P, HasColimit (W.boundaryDiagram IsZero t)]
     (h : ∀ t, IsZero (W.obj t)) : W.IsCofibrant := by
@@ -162,11 +159,12 @@ theorem isCofibrant_of_isZero [∀ t : Triple P, HasColimit (W.boundaryDiagram I
     (HomologicalComplex.eval _ _ n).map_isZero (h t)
   have hB (t : Triple P) (n : ℤ) : IsZero ((W.boundaryColimit IsZero t).X n) := by
     refine (HomologicalComplex.eval _ _ n).map_isZero ((IsZero.iff_id_eq_zero _).2 ?_)
+    have ht : t ∉ W.support IsZero := by simp [(W.support_eq_empty_iff IsZero).2 h]
     refine boundaryColimit.hom_ext fun s ↦ ?_
-    exact absurd s.property (by simp [boundaryStrata_eq_empty_of_isZero h])
+    exact absurd s.property (by simp [boundaryStrata_eq_empty_of_notMem ht])
   exact
     { projective_obj t n := (hX t n).projective
-      mono_boundaryInclusion t n := ⟨fun _ _ _ ↦ (hB t n).eq_of_tgt _ _⟩
+      mono_boundaryInclusion t n := (hB t n).mono _
       projective_cokernel t n := ((hX t n).of_epi (cokernel.π _)).projective }
 
 /-- The flow module of complexes of modules whose objects are all zero is cofibrant. -/
