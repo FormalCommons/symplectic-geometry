@@ -54,12 +54,12 @@ open CategoryTheory Topology
 
 universe u
 
-namespace TauCeti
+namespace AbstractSimplicialComplex
 
-open _root_.AbstractSimplicialComplex
+open TauCeti
 
-variable {ι : Type u} [LinearOrder ι] (K : _root_.AbstractSimplicialComplex ι)
-  (R : Type u) [Ring R] {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
+variable {ι : Type u} [LinearOrder ι] (K : AbstractSimplicialComplex ι)
+  {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
 
 /-- The pair of polyhedra `(|M|, |L|)` in the realization of `K`, for `L ≤ M`: the points of
 `|K|` whose barycentric support lies in `M`, with the subspace of those whose support lies in
@@ -81,12 +81,21 @@ theorem complexBasePair_realizationSubcomplexRelCWComplex :
     (TopPair.ofInclusion_congr _ _ (coe_realizationSubcomplex (K := K) L)
       (coe_realizationSubcomplex (K := K) M))
 
+end AbstractSimplicialComplex
+
+namespace TauCeti
+
+open _root_.AbstractSimplicialComplex
+
+variable {ι : Type u} [LinearOrder ι] (K : _root_.AbstractSimplicialComplex ι)
+  (R : Type u) [Ring R] {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
+
 /-- **Relative simplicial homology is relative singular homology.** For `L ≤ M`, the homology of
 the relative ordered chain complex of the pair `(M, L)` is, in each degree, the relative singular
 homology of the pair of polyhedra `(|M|, |L|)` in the realization of `K`. -/
 def relativeOrderedSimplicialHomologyIsoSingularHomology (n : ℕ) :
     (relativeOrderedSimplicialChainComplex K R M L).homology n ≅
-      (realizationPolyhedronPair K h).singularHomology (ModuleCat.of R R) n :=
+      (K.realizationPolyhedronPair h).singularHomology (ModuleCat.of R R) n :=
   letI := realizationCWComplex K
   letI := realizationSubcomplexRelCWComplex K h
   (HomologicalComplex.homologyFunctor _ _ n).mapIso
@@ -94,7 +103,7 @@ def relativeOrderedSimplicialHomologyIsoSingularHomology (n : ℕ) :
     cellularSingularHomologyIso (realizationSubcomplex K M : Set (Realization K))
       (ModuleCat.of R R) n ≪≫
     eqToIso (congrArg (fun P : TopPair ↦ P.singularHomology (ModuleCat.of R R) n)
-      (complexBasePair_realizationSubcomplexRelCWComplex K h))
+      (K.complexBasePair_realizationSubcomplexRelCWComplex h))
 
 /-- The isomorphism `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` is the
 homology map of the inverse of the identification of relative cellular chains with relative
@@ -108,7 +117,7 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom (n : ℕ) :
         (cellularSingularHomologyIso (realizationSubcomplex K M : Set (Realization K))
           (ModuleCat.of R R) n).hom ≫
         eqToHom (congrArg (fun P : TopPair ↦ P.singularHomology (ModuleCat.of R R) n)
-          (complexBasePair_realizationSubcomplexRelCWComplex K h)) :=
+          (K.complexBasePair_realizationSubcomplexRelCWComplex h)) :=
   (rfl)
 
 end TauCeti
