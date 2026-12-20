@@ -212,8 +212,9 @@ of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
   `TreeCurve.exists_not_isContractedBy_and_not_exists_injective_pointToward`:
   with fewer labels the criterion fails.
 * `SymplecticGeometry.StableCurve.TreeCurve.stabilizeAux_of_isStable`,
-  `SymplecticGeometry.StableCurve.TreeCurve.stabilize_of_isStable`: the stabilization of a stable
-  tree is the tree itself, with the identity map;
+  `SymplecticGeometry.StableCurve.TreeCurve.stabilize_of_isStable`,
+  `SymplecticGeometry.StableCurve.TreeCurve.stabilize_stabilizeMap_of_isStable`: the
+  stabilization of a stable tree is the tree itself, with the identity map;
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`: so
   its contraction acts on glued curves as an isomorphism;
   `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq`:
@@ -819,17 +820,27 @@ theorem stabilizeAux_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
     · exact absurd hb.choose_spec (hC.not_isUnmarkedBridge _)
     · rfl
 
+/-- **The stabilization of a stable tree is the tree itself, with the identity map.** For a stable
+tree of spheres `C`, any property of a tree of spheres `C'` and a map from the glued curve of `C`
+to that of `C'` that holds for `C` and the identity holds for the stabilization of `C` and its map
+of glued curves. -/
+theorem stabilize_stabilizeMap_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable)
+    {motive : (C' : TreeCurve L) → (GluedCurve C.data → GluedCurve C'.data) → Prop}
+    (h : motive C id) : motive C.stabilize C.stabilizeMap := by
+  -- `stabilizeAux_of_isStable` is an equality in a Σ-type: generalize it to substitute it.
+  have key : ∀ r : Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data),
+      r = ⟨C, id⟩ → motive r.1 r.2 := by
+    rintro _ rfl
+    exact h
+  rw [stabilizeMap_def]
+  exact key _ (stabilizeAux_of_isStable hC _)
+
 /-- **The stabilization map of a stable tree is injective**: the stabilization of a stable tree
 of spheres takes no step, so its map of glued curves is the identity. -/
 theorem injective_stabilizeMap_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable) :
-    Function.Injective C.stabilizeMap := by
-  -- `stabilizeAux_of_isStable` is an equality in a Σ-type: generalize it to substitute it.
-  have key : ∀ r : Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data),
-      r = ⟨C, id⟩ → Function.Injective r.2 := by
-    rintro _ rfl
-    exact Function.injective_id
-  rw [stabilizeMap_def]
-  exact key _ (stabilizeAux_of_isStable hC _)
+    Function.Injective C.stabilizeMap :=
+  stabilize_stabilizeMap_of_isStable hC (motive := fun _ f ↦ Function.Injective f)
+    Function.injective_id
 
 /-- **The stabilization contracts a single bridge.** If a tree of spheres `C` has no tail
 carrying at most one mark, and `v` is its only bridge carrying no mark, then a step of the

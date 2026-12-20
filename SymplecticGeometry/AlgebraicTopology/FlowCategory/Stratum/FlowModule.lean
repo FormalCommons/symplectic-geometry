@@ -49,6 +49,10 @@ These are the maps that the coherence of a flow module composes.
 * `FlowModule.listProdMap_face_left` and `FlowModule.listProdMap_face_right`: the identities
   `FlowModule.prod_face_left` and `FlowModule.prod_face_right` of a flow module, on two adjacent
   entries of a list of triples.
+* `FlowModule.listTensorAppendIso_hom_listProdMap_whiskerRight`,
+  `FlowModule.listTensorAppendIso_hom_listFaceMap_whiskerRight` and their `whiskerLeft`
+  versions: on a concatenation of two lists, a one-step map on entries of one of them is that
+  map tensored with the identity of the other, through `TauCeti.listTensorAppendIso`.
 * `FlowModule.totalObj W s`: the product of the objects of the factors of `s`, with
   `FlowModule.totalObjTopIso`, its identification with `W.obj t` for the top stratum;
   `FlowModule.totalObj_face` and `FlowModule.totalObj_prod_top` give it on the face of a stratum
@@ -477,6 +481,92 @@ lemma listProdMap_face_right (pre post : List (Triple P)) {t t₁ t₂ t' t₂' 
   | cons a pre ih =>
     simp only [List.cons_append, listFaceMap_cons, listProdMap_cons]
     simpa [whiskerLeft_eqToHom] using congrArg (W.obj a ◁ ·) ih
+
+/-! ### One-step maps on a concatenation of lists
+
+On a concatenation of two lists of triples, a product map or a face map on entries of the first
+list is that map on the first list tensored with the identity of the second, and one on entries of
+the second list is the identity of the first tensored with that map, through Tau Ceti's
+`listTensorAppendIso`. -/
+
+/-- A product map on two adjacent entries of a list of triples `l₁`, tensored on the right with
+the identity of the product along a list `l`, is the product map on those entries of `l₁ ++ l`,
+through `listTensorAppendIso`. -/
+@[reassoc]
+lemma listTensorAppendIso_hom_listProdMap_whiskerRight (pre post l : List (Triple P))
+    {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    (listTensorAppendIso W.obj (pre ++ t₁ :: t₂ :: post) l).hom ≫
+        (W.listProdMap pre post h ▷ listTensor W.obj l) =
+      eqToHom (by simp) ≫ W.listProdMap pre (post ++ l) h ≫ eqToHom (by simp) ≫
+        (listTensorAppendIso W.obj (pre ++ t :: post) l).hom := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listTensorAppendIso_cons, listProdMap_nil, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, eqToHom_refl, Category.id_comp, Category.assoc]
+    rw [← whisker_exchange_assoc]
+    monoidal
+  | cons a pre ih =>
+    simp only [List.cons_append, listProdMap_cons, listTensorAppendIso_cons, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, Category.assoc]
+    rw [← associator_inv_naturality_middle, ← whiskerLeft_comp_assoc, ih]
+    simp [whiskerLeft_eqToHom]
+
+/-- A face map on one entry of a list of triples `l₁`, tensored on the right with the identity of
+the product along a list `l`, is the face map on that entry of `l₁ ++ l`, through
+`listTensorAppendIso`. -/
+@[reassoc]
+lemma listTensorAppendIso_hom_listFaceMap_whiskerRight (pre post l : List (Triple P))
+    {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    (listTensorAppendIso W.obj (pre ++ t' :: post) l).hom ≫
+        (W.listFaceMap pre post h ▷ listTensor W.obj l) =
+      eqToHom (by simp) ≫ W.listFaceMap pre (post ++ l) h ≫ eqToHom (by simp) ≫
+        (listTensorAppendIso W.obj (pre ++ t :: post) l).hom := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listTensorAppendIso_cons, listFaceMap_nil, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, eqToHom_refl, Category.id_comp, Category.assoc]
+    rw [← whisker_exchange_assoc, associator_inv_naturality_left]
+  | cons a pre ih =>
+    simp only [List.cons_append, listFaceMap_cons, listTensorAppendIso_cons, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, Category.assoc]
+    rw [← associator_inv_naturality_middle, ← whiskerLeft_comp_assoc, ih]
+    simp [whiskerLeft_eqToHom]
+
+/-- A product map on two adjacent entries of a list of triples `l₂`, tensored on the left with
+the identity of the product along a list `l`, is the product map on those entries of `l ++ l₂`,
+through `listTensorAppendIso`. -/
+@[reassoc]
+lemma listTensorAppendIso_hom_whiskerLeft_listProdMap (l pre post : List (Triple P))
+    {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    (listTensorAppendIso W.obj l (pre ++ t₁ :: t₂ :: post)).hom ≫
+        (listTensor W.obj l ◁ W.listProdMap pre post h) =
+      eqToHom (by simp) ≫ W.listProdMap (l ++ pre) post h ≫ eqToHom (by simp) ≫
+        (listTensorAppendIso W.obj l (pre ++ t :: post)).hom := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.cons_append, listProdMap_cons, listTensorAppendIso_cons, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, Category.assoc, listTensor_cons]
+    rw [← associator_inv_naturality_right, ← whiskerLeft_comp_assoc, ih]
+    simp [whiskerLeft_eqToHom]
+
+/-- A face map on one entry of a list of triples `l₂`, tensored on the left with the identity of
+the product along a list `l`, is the face map on that entry of `l ++ l₂`, through
+`listTensorAppendIso`. -/
+@[reassoc]
+lemma listTensorAppendIso_hom_whiskerLeft_listFaceMap (l pre post : List (Triple P))
+    {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    (listTensorAppendIso W.obj l (pre ++ t' :: post)).hom ≫
+        (listTensor W.obj l ◁ W.listFaceMap pre post h) =
+      eqToHom (by simp) ≫ W.listFaceMap (l ++ pre) post h ≫ eqToHom (by simp) ≫
+        (listTensorAppendIso W.obj l (pre ++ t :: post)).hom := by
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.cons_append, listFaceMap_cons, listTensorAppendIso_cons, Iso.trans_hom,
+      whiskerLeftIso_hom, Iso.symm_hom, Category.assoc, listTensor_cons]
+    rw [← associator_inv_naturality_right, ← whiskerLeft_comp_assoc, ih]
+    simp [whiskerLeft_eqToHom]
 
 /-! ### Products along a stratum -/
 
