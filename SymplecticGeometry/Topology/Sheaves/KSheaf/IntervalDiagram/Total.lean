@@ -27,12 +27,16 @@ proper map.
   bicomplex. It is natural in the diagram
   (`intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom`) and commutes with the
   inclusions of the vertices `TopCat.KPresheaf.intervalDiagramTotalVertexι`
-  (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom`).
+  (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom`). The maps out of the flag
+  total induced by a compatible family of maps, formed at `N` and at `N'`, agree through it
+  (`intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc`).
 * **The pushforward.** For a proper map `f : X ⟶ Y`, the flag total of the diagram pushed forward
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
+  The map out of the flag total of the pushed-forward diagram induced by a compatible family of
+  maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`).
 
 ## References
 
@@ -116,6 +120,21 @@ theorem intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom
   exact IntervalDiagram.totalExtendTruncIso_hom_naturality
     (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerRight φ ((evaluation _ _).obj K))
 
+/-- The map out of the flag total induced by a compatible family of maps does not depend on the
+truncation degree: for a cochain complex `T` strictly supported in degrees `≤ N` and `≤ N'`, the
+identification of the flag totals formed at `N` and at `N'`, followed by the map formed at `N'`,
+is the map formed at `N`. -/
+@[reassoc]
+theorem intervalDiagramTotalTruncIso_hom_app_intervalDiagramTotalDesc (K : (Compacts X)ᵒᵖ)
+    {T : CochainComplex C ℤ} [T.IsStrictlyLE N] [T.IsStrictlyLE N']
+    (f : ∀ x, (D.obj x).obj K ⟶ T) (hf : ∀ ⦃x y⦄ (g : x ⟶ y), (D.map g).app K ≫ f y = f x) :
+    (intervalDiagramTotalTruncIso D N N').hom.app K ≫ intervalDiagramTotalDesc D N' K f hf =
+      intervalDiagramTotalDesc D N K f hf := by
+  rw [intervalDiagramTotalTruncIso_hom_app, intervalDiagramTotalDesc_def,
+    intervalDiagramTotalDesc_def]
+  exact IntervalDiagram.totalExtendTruncIso_hom_extendMap_totalDesc (N := N) (N' := N')
+    (intervalDiagramCocone K f hf)
+
 end Truncation
 
 /-! ### The pushforward -/
@@ -189,6 +208,20 @@ theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwar
   -- The two sides are now the same map, typed through the totals of `D ⋙ pushforward f pf` at `K`
   -- and of `D` at `f⁻¹(K)`, which agree by definition.
   rfl
+
+/-- The map out of the flag total of the diagram `D` pushed forward along `f`, induced on a compact
+set `K` of `Y` by a compatible family of maps, is the map out of the flag total of `D` induced on
+`f⁻¹(K)` by the same family: the values of `D ⋙ pushforward f pf` on `K` are those of `D` on
+`f⁻¹(K)`. -/
+theorem intervalDiagramTotalDesc_pushforward (K : (Compacts Y)ᵒᵖ) {T : CochainComplex C ℤ}
+    [T.IsStrictlyLE N] (g : ∀ x, ((D ⋙ pushforward f pf).obj x).obj K ⟶ T)
+    (hg : ∀ ⦃x y⦄ (u : x ⟶ y), ((D ⋙ pushforward f pf).map u).app K ≫ g y = g x) :
+    intervalDiagramTotalDesc (D ⋙ pushforward f pf) N K g hg =
+      intervalDiagramTotalDesc D N (op (Compacts.properPreimage pf K.unop)) g hg := by
+  -- Unfolded, the two sides are the same map out of the same total, typed through the values of
+  -- `D ⋙ pushforward f pf` on `K` and of `D` on `f⁻¹(K)`, which agree by definition, so the
+  -- rewrite closes the goal by `rfl`.
+  rw [intervalDiagramTotalDesc_def, intervalDiagramTotalDesc_def]
 
 end Pushforward
 

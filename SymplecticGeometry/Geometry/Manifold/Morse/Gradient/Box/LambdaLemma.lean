@@ -140,32 +140,22 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
           SlabBoxEstimates (fun p : B.unstable × B.stable ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hE := B.isCompl_stable_unstable
-  obtain ⟨K, α, hα, hKs, hKu⟩ := B.exists_dichotomy
-  obtain ⟨ρ, hρ, r, hr, hPq⟩ := B.exists_negGradientFlow_mem_iff
-  obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints
-    B.isIdempotentElem_P B.mem_source B.apply_self hρ hr hPq _ _ B.stable_def B.unstable_def
+  obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints B
   have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `(x, y) ↦ x + y` is injective on `B.stable × B.unstable`.
-  have hq₁ : B.q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
-    IsManifold.maximalAtlas_subset_of_le (by norm_num) B.mem_maximalAtlas
-  have hf₁ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ((1 : ℕ) + 1) f := hf.of_le (by norm_num)
-  obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf
-    le_rfl hf₁ hc hind B.coe_A B.isIdempotentElem_P B.commute_A_P hα hKs hKu hq₁ B.mem_source
-    B.apply_self B.hasFDerivAt hρ hr hPq _ _ B.stable_def B.unstable_def
+  obtain ⟨F, hF, T, hTA, hest⟩ := exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf hc
+    hind B
   obtain ⟨F', hF', S, hSA, hest'⟩ := exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm g
-    hf le_rfl hf₁ hc hind' B.coe_A B.isIdempotentElem_P B.commute_A_P hα hKs hKu hq₁ B.mem_source
-    B.apply_self B.hasFDerivAt hρ hr hPq _ _ B.stable_def B.unstable_def
+    hf hc hind' B
   have hneg : ∀ s ∈ Ioc (0 : ℝ) 1, -s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
   refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
-    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc
-      B.coe_A B.isIdempotentElem_P B.commute_A_P hα hKs hKu B.mem_maximalAtlas B.mem_source
-      B.apply_self B.hasFDerivAt
-      hind _ _ B.stable_def B.unstable_def L (hσ.trans_le hσL)
+    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hind B L
+      (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
       ⟨hfwd, _, hcont, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
@@ -176,10 +166,8 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl']
     exact (hF p.1 p.2).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
-    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc
-      B.coe_A B.isIdempotentElem_P B.commute_A_P hα hKs hKu B.mem_maximalAtlas B.mem_source
-      B.apply_self B.hasFDerivAt
-      hind' _ _ B.stable_def B.unstable_def L (hσ.trans_le hσL)
+    obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind'
+      B L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
       ⟨_, hbwd, _, hcont, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
@@ -202,9 +190,9 @@ that:
   for every `0 < ρ₀ ≤ δ` and `τ > 0`, there is a time `t₀` such that for every entrance disc that
   is the graph of an `L`-Lipschitz map `g₀ : Eᵤ → Eₛ` over the ball of radius `ρ₀`, with values in
   the ball of radius `δ`, and every `t ≥ t₀`, the image under `Φ t` of the points of the disc whose
-  orbit segment over `[0, t]` stays in the box contains the graph of a `τ`-Lipschitz map over the
-  ball of radius `δ` of `Eᵤ` with sup norm at most `τ`
-  (`SymplecticGeometry.exists_forall_flow_lipschitzOnWith`);
+  orbit segment over `[0, t]` stays in the box, the set `SymplecticGeometry.boxExits Φ δ ρ₀ t g₀`,
+  contains the graph of a `τ`-Lipschitz map over the ball of radius `δ` of `Eᵤ` with sup norm at
+  most `τ` (`SymplecticGeometry.exists_forall_flow_lipschitzOnWith`);
 * the same for the reversed flow `t ↦ Φ (-t)` and exit discs that are graphs over the ball of
   radius `ρ₀` of `Eₛ` (`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`). -/
 theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
@@ -224,10 +212,7 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
         ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ g₀ : B.unstable → B.stable,
           LipschitzOnWith L g₀ (closedBall 0 ρ₀) →
           MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ t₀, ∃ g' : B.unstable → B.stable,
-            (∀ z ∈ closedBall (0 : B.unstable) δ, ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
-              (∀ u ∈ Icc 0 t,
-                Φ u (g₀ w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) ∧
-              Φ t (g₀ w, w) = (g' z, z)) ∧
+            (∀ z ∈ closedBall (0 : B.unstable) δ, (g' z, z) ∈ boxExits Φ δ ρ₀ t g₀) ∧
             LipschitzOnWith τ g' (closedBall 0 δ) ∧
               ∀ z ∈ closedBall (0 : B.unstable) δ, ‖g' z‖ ≤ τ) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
