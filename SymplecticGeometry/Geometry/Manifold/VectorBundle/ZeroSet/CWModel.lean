@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.MorseBott
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSet.Tube
 import SymplecticGeometry.Topology.Category.TopCat.Pushout
 import SymplecticGeometry.Topology.CWComplex.Gluing
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Homeomorph.SubtypeUniv
 import TauCeti.Geometry.Manifold.ContMDiff.Log
 import TauCeti.Geometry.Manifold.Morse.Deformation.Cofibration
@@ -204,10 +205,9 @@ theorem exists_relCWComplex_homotopyEquiv_nonzeroOpens_of_isComplexNegativeAt
   have heW (y : {x : U | g x ≤ b}) : (eW y : M) = (y : U) := rfl
   refine ⟨fun hAW ↦ ?_, ?_⟩
   · have hA := hasHomotopyExtensionProperty_sublevel_of_isRegularValue g.contMDiff hεb (hgK b) hreg
-    -- Mathlib states no coercion lemma for `ContinuousMap.inclusion`, whose underlying map is
-    -- `Set.inclusion` by definition.
-    have hr : Set.range (ContinuousMap.inclusion hAW) = {x : U | g x ≤ Real.log ε} :=
-      (Set.range_inclusion hAW).trans hset.symm
+    have hr : Set.range (ContinuousMap.inclusion hAW) = {x : U | g x ≤ Real.log ε} := by
+      rw [ContinuousMap.coe_inclusion]
+      exact (Set.range_inclusion hAW).trans hset.symm
     -- The subtype of `U` as a set of `M` is the subtype of `U` itself.
     rw [hr]
     exact hA

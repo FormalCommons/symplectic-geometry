@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 import all TauCeti.AlgebraicTopology.Singular.LocalHomology.Basic
 import TauCeti.AlgebraicTopology.Singular.Coefficients.Disk
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
@@ -26,6 +27,8 @@ abelian category induces on local homology the map that corresponds to `ψ`.
   inverse form `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq_inv_coefficient_naturality`.
 * `TauCeti.singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality` and its inverse
   form `TauCeti.singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality`.
+* `TauCeti.nontrivial_localHomology_singleton`: with nontrivial coefficients, the local homology
+  `H_d(M, M ∖ {x})` in degree `d = finrank ℝ E` is nontrivial.
 
 Each step of `TauCeti.singularHomologyComplSingletonIsoOfFinrankEq` is natural in the coefficients:
 the identification with the reduced homology of the unit sphere of `E`
@@ -37,6 +40,10 @@ The proofs follow Tau Ceti's proofs of
 `TauCeti.singularHomologyComplSingletonIsoOfOrientation_inv_coefficient_naturality`, which treat
 the identification selected by an orientation in place of the standard generator of
 `TopCat.sphere n`.
+
+The nontriviality of the local homology transports that of the coefficients along
+`TauCeti.singularHomologyComplSingletonFinrankIso`, as in a step of the proof of Tau Ceti's
+`TauCeti.IsFundamentalClass.singularHomologyToLocalHomology_ne_zero`, here for any chart.
 
 Tau Ceti neither exposes the definition of `TauCeti.singularHomologyComplSingletonFinrankIso`, a
 case split on the dimension, nor states its two cases as lemmas, so this file imports its module
@@ -144,5 +151,13 @@ theorem singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality
       ψ ≫ (singularHomologyComplSingletonFinrankIso R' φ hx).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
     singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality]
+
+/-- **The local homology at a point with a chart is nontrivial** in the top degree `n`, with
+nontrivial coefficients: through the chart, `Hₙ(M, M ∖ {x}; N)` is a copy of `N`. -/
+theorem nontrivial_localHomology_singleton {R : Type*} [Ring R] (N : ModuleCat.{w} R)
+    [Nontrivial N] (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
+    (hn : finrank ℝ E = n) : Nontrivial (localHomology N ({x} : Set M) n : ModuleCat.{w} R) := by
+  subst hn
+  exact (singularHomologyComplSingletonFinrankIso N φ hx).toLinearEquiv.toEquiv.nontrivial
 
 end TauCeti
