@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
+import TauCeti.Topology.ContinuousOn.JointLimit
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
 
 /-!
@@ -29,8 +30,10 @@ converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder 
 * `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`
   and `..._atBot`: the statement at the two ends of a finite-energy Floer half-cylinder in a closed
   manifold, under the hypotheses of
-  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of_floer`, where the
-  bound on the derivative is that of `SymplecticGeometry.Floer.Moduli.Limit.EndGradient`.
+  `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of_floer`, with `M`
+  Hausdorff, where the bound on the derivative is
+  `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop`
+  and its counterpart at `atBot`.
 
 The proof goes through sequences. For `sₙ` tending to the end, the translates
 `(s, t) ↦ e (u (s + sₙ, t))` on a box around `(0, t₀)` solve the Floer equation read in the chart,
@@ -39,7 +42,9 @@ Tau Ceti's `C¹` convergence theorem for solutions of the coordinate Floer equat
 `TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub`, their derivatives
 converge locally uniformly to that of the limit; the values then converge uniformly as well
 (Mathlib's `uniformCauchySeqOn_ball_of_fderiv`). Convergence along every sequence gives
-convergence along the filter. Nondegeneracy of `x` is not used, nor is `x` assumed to be an orbit:
+convergence along the filter. The limit `x` is continuous, as a joint limit in a regular space
+(Tau Ceti's `TauCeti.continuousOn_of_tendsto_prod`), so `x t` lies in the chart source for `t`
+close to `t₀`. Nondegeneracy of `x` is not used, nor is `x` assumed to be an orbit:
 the limit of the derivatives is computed from the limit itself.
 
 ## References
@@ -63,32 +68,6 @@ variable {E HM M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDi
   {ω : SmoothTwoForm I M} {H : ℝ → M → ℝ} {e : M → F}
   {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {u : ℝ × ℝ → M} {a : ℝ}
   {x : ℝ → M} {t₀ : ℝ}
-
-omit [IsManifold I (⊤ : ℕ∞) M] in
-/-- If `u (s, t') → x t` as `s` tends along `l` and `t' → t`, for every `t`, then `x t` lies in
-the source of the chart `extChartAt I (x t₀)` for `t` close to `t₀`. -/
-private theorem eventually_mem_extChartAt_source [T2Space M] {l : Filter ℝ} [l.NeBot]
-    (hlim : ∀ t, Tendsto u (l ×ˢ 𝓝 t) (𝓝 (x t))) :
-    ∀ᶠ t in 𝓝 t₀, x t ∈ (extChartAt I (x t₀)).source := by
-  set e := extChartAt I (x t₀)
-  -- A compact, hence closed, neighbourhood `K` of `x t₀` inside the chart source.
-  obtain ⟨ε, hε, hεK⟩ : ∃ ε > 0, closedBall (e (x t₀)) ε ⊆ e.target :=
-    nhds_basis_closedBall.mem_iff.1 (extChartAt_target_mem_nhds (x t₀))
-  set K := e.symm '' closedBall (e (x t₀)) ε
-  have hKc : IsClosed K := ((isCompact_closedBall _ _).image_of_continuousOn
-    ((continuousOn_extChartAt_symm (x t₀)).mono hεK)).isClosed
-  have hKs : K ⊆ e.source := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact e.map_target (hεK hy)
-  have hV : e.source ∩ e ⁻¹' closedBall (e (x t₀)) ε ⊆ K := fun y hy ↦
-    ⟨e y, hy.2, e.left_inv hy.1⟩
-  have hKn : K ∈ 𝓝 (x t₀) := mem_of_superset (inter_mem (extChartAt_source_mem_nhds (x t₀))
-    ((continuousAt_extChartAt (x t₀)).preimage_mem_nhds (closedBall_mem_nhds _ hε))) hV
-  obtain ⟨S₁, hS₁, S₂, hS₂, hsub⟩ := mem_prod_iff.1 (hlim t₀ hKn)
-  filter_upwards [hS₂] with t ht
-  refine hKs (hKc.mem_of_tendsto ((hlim t).comp (tendsto_id.prodMk tendsto_const_nhds)) ?_)
-  filter_upwards [hS₁] with s hs
-  exact hsub (mk_mem_prod hs ht)
 
 /-- The sequence step: for a sequence of translations `σ n`, the translates
 `z ↦ extChartAt I (x t₀) (u (z + (σ n, 0)))` on the box `ball (0, t₀) r` converge in `C¹` to the
@@ -180,18 +159,18 @@ private theorem tendstoUniformlyOn_seq_of_floer
   rw [hvx, fderiv_comp _ hxd differentiableAt_snd, fderiv_snd]
   ext <;> simp [g]
 
-/-- **`C¹` convergence in a local chart along a filter.** Let `u` be a smooth solution, on an open
-set `U`, of the Floer equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` (with Tau Ceti's sign,
-`ι(X_{H_t}) ω = dH_t`), and let `J_t` and `X_{H_t}`, read in the chart `e = extChartAt I (x t₀)`,
-be `C¹` on its target. Let `l` be a countably generated filter on `ℝ`, invariant under
-translations, such as `atTop` or `atBot`. Suppose that `u (s, t') → x t` as `s` tends along `l`
-and `t' → t`, for every `t`, and that for `s` far out along `l` the box
+/-- **`C¹` convergence in a local chart along a filter.** Let `M` be regular, and `u` a smooth
+solution, on a set `U`, of the Floer equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` (with Tau
+Ceti's sign, `ι(X_{H_t}) ω = dH_t`), and let `J_t` and `X_{H_t}`, read in the chart
+`e = extChartAt I (x t₀)`, be `C¹` on its target. Let `l` be a countably generated filter on
+`ℝ`, invariant under translations, such as `atTop` or `atBot`. Suppose that `u (s, t') → x t` as
+`s` tends along `l` and `t' → t`, for every `t`, and that for `s` far out along `l` the box
 `(s - r, s + r) × (t₀ - r, t₀ + r)` lies in `U`, `u` maps it into the source of `e`, and the
 derivative of `e ∘ u` is at most `B` on it. Then there is `ρ > 0` such that, for `s` far out along
 `l` and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of `e`, and
 `‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` along `l`, uniformly in
 `t ∈ [t₀ - ρ, t₀ + ρ]`. -/
-theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [T2Space M]
+theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
     (hJ : ContDiffOn ℝ 1 (Floer.almostComplexInChartAt I (x t₀) fun z : ℝ × ℝ ↦ J z.2)
       (univ ×ˢ (extChartAt I (x t₀)).target))
     (hX : ContDiffOn ℝ 1 (ω.hamiltonianVectorFieldInChartAt (x t₀) fun z : ℝ × ℝ ↦ H z.2)
@@ -211,9 +190,12 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [T2Space M]
           (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
         0 l (Icc (t₀ - ρ) (t₀ + ρ)) := by
   set e := extChartAt I (x t₀)
-  -- Shrink the box so that `x t` lies in the chart source along it.
+  -- The joint limit `x` is continuous; shrink the box so that `x t` lies in the chart source.
+  have hxc : Continuous x := continuousOn_univ.1
+    (continuousOn_of_tendsto_prod (G := fun s t ↦ u (s, t)) fun t _ ↦ by
+      simpa only [nhdsWithin_univ, Prod.mk.eta] using hlim t)
   obtain ⟨r₁, hr₁, hx₁⟩ := Metric.eventually_nhds_iff.1
-    (eventually_mem_extChartAt_source (I := I) (t₀ := t₀) hlim)
+    (hxc.continuousAt.preimage_mem_nhds (extChartAt_source_mem_nhds (I := I) (x t₀)))
   set r₂ := min r r₁
   have hr₂ : 0 < r₂ := lt_min hr hr₁
   have hball : ball ((0 : ℝ), t₀) r₂ ⊆ ball ((0 : ℝ), t₀) r := ball_subset_ball (min_le_left _ _)
