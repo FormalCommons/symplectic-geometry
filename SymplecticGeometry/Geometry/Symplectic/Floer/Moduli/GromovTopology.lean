@@ -264,8 +264,8 @@ theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
 `(toCurve z, w z)`, for `z` in the punctured domain, is a closed subset of the product of the
 universal curve with `M × S¹ × Δⁿ`, which is compact once `M` is. -/
 theorem isCompact_graph [CompactSpace M] :
-    IsCompact (closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))) := by
-  exact isClosed_closure.isCompact
+    IsCompact (closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))) :=
+  isClosed_closure.isCompact
 
 /-- **The graph of a marked trajectory**, for compact `M`: the closure in the product of the
 universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` with `M × S¹ × Δⁿ` of the points
