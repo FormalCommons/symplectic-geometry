@@ -114,11 +114,32 @@ theorem toInvariantPushforwardPullback_comp_invariantPushforwardι :
   simp only [invariantPushforwardι_def]
   exact Sheaf.fixedPointsLift_comp_fixedPointsι _ _
 
+/-- On sections, read through `invariantPushforwardObjEquiv`, `toInvariantPushforwardPullback`
+sends a section of `F'` over `V` to its image under the unit `F' ⟶ p_* p^* F'`, a section of
+`p^* F'` over `p⁻¹ V`. -/
+@[simp]
+theorem coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply
+    (V : Opens Y') (s : F'.obj.obj (op V)) :
+    ((((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv
+        p hp V) ((toInvariantPushforwardPullback F' p hp).hom.app (op V) s) :
+        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) =
+      (Sheaf.pullbackPushforwardUnit p F').app (op V) s := by
+  rw [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
+    ← ObjectProperty.FullSubcategory.comp_hom,
+    toInvariantPushforwardPullback_comp_invariantPushforwardι,
+    Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pullbackPushforwardUnit_def]
+  exact ConcreteCategory.id_apply _
+
 /-- For a surjective `p`, the unit `F' ⟶ p_* p^* F'` is injective on sections: the germ at `y` of
 the image of a section `s` is the germ of `s` at `p y`, and every point of `Y'` is some `p y`. -/
 theorem pullbackPushforwardUnit_app_injective (hsurj : Function.Surjective p) (V : Opens Y') :
     Function.Injective ((Sheaf.pullbackPushforwardUnit p F').app (op V)) := by
-  sorry
+  intro s t h
+  refine Presheaf.section_ext F' V s t fun x hx ↦ ?_
+  obtain ⟨y, rfl⟩ := hsurj x
+  have e := Sheaf.germ_stalkPullbackIso_hom p F' y V hx
+  rw [← ConcreteCategory.congr_hom e s, ← ConcreteCategory.congr_hom e t]
+  simp only [ConcreteCategory.comp_apply, h]
 
 /-- For a local homeomorphism `p` whose fibres are the `K`-orbits, the invariant sections of
 `p_* p^* F'` are locally images of sections of `F'` under the unit. -/
@@ -137,7 +158,19 @@ theorem exists_pullbackPushforwardUnit_app_eq (hlh : IsLocalHomeomorph p)
 theorem toInvariantPushforwardPullback_hom_app_bijective (hlh : IsLocalHomeomorph p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y') :
     Function.Bijective ((toInvariantPushforwardPullback F' p hp).hom.app (op V)) := by
-  sorry
+  have hinj (W : Opens Y') :
+      Function.Injective ((toInvariantPushforwardPullback F' p hp).hom.app (op W)) := by
+    intro s t h
+    apply pullbackPushforwardUnit_app_injective F' p hsurj W
+    rw [← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply F' p hp,
+      ← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply F' p hp, h]
+  refine ⟨hinj V, Presheaf.app_surjective_of_injective_of_locally_surjective _ V
+    (fun x _ ↦ Presheaf.stalkFunctor_map_injective_of_app_injective hinj x) fun t x hx ↦ ?_⟩
+  obtain ⟨W, hxW, i, s, hs⟩ := exists_pullbackPushforwardUnit_app_eq F' p hp hlh horb V
+    (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv p hp V t) x hx
+  refine ⟨W, hxW, i, s, (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv p hp W).injective (Subtype.ext ?_)⟩
+  rw [coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply, hs,
+    coe_invariantPushforwardObjEquiv_map_apply]
 
 /-- For a surjective local homeomorphism `p` whose fibres are the `K`-orbits, a sheaf `F'` on `Y'`
 is the sheaf of `K`-invariant sections of `p_* p^* F'`: the unit `F' ⟶ p_* p^* F'` is an
