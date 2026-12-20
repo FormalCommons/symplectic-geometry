@@ -43,7 +43,8 @@ is taken relative to the complement of a collar segment in place of the compleme
 * `SymplecticGeometry.stratumChainsAlong`: the relative singular chains of that pair with
   coefficients in an object of `C`, Tau Ceti's `TopPair.singularChainComplexFunctor`;
   `SymplecticGeometry.stratumChainsAlongToPair`: their map to the relative chains of a pair `P`
-  given by a map of pairs and a morphism of coefficients; and
+  given by a map of pairs and a morphism of coefficients, natural in that morphism
+  (`SymplecticGeometry.stratumChainsAlongToPair_comp`); and
   `SymplecticGeometry.stratumChainsAlongMap`: for `s < t` with `dim t = dim s + 1` and
   `M^{≤s} ∩ K t ⊆ K s`, the map of the inclusion of pairs with the coboundary on the
   coefficients. The composite of two of them depends only on the two ends and the composite of
@@ -230,6 +231,16 @@ theorem stratumChainsAlongToPair_add {s : S} {P : TopPair.{w}} (g : stratumPairA
     stratumChainsAlongToPair K g (f + f') =
       stratumChainsAlongToPair K g f + stratumChainsAlongToPair K g f' := by
   simp [stratumChainsAlongToPair, Preadditive.add_comp]
+
+/-- The map from the chains of a stratum along `K` for the morphism of coefficients `f ≫ φ` is the
+map for `f` followed by the change of coefficients along `φ`. -/
+@[reassoc]
+theorem stratumChainsAlongToPair_comp {s : S} {P : TopPair.{w}} (g : stratumPairAlong σ K s ⟶ P)
+    {X R R' : C} (f : X ⟶ R) (φ : R ⟶ R') :
+    stratumChainsAlongToPair K g (f ≫ φ) =
+      stratumChainsAlongToPair K g f ≫ ((TopPair.singularChainComplexFunctor C).map φ).app P := by
+  rw [stratumChainsAlongToPair_def, stratumChainsAlongToPair_def, Functor.map_comp,
+    NatTrans.comp_app, Category.assoc, Category.assoc, NatTrans.naturality]
 
 /-- The map from the chains of a stratum along `K` and `g`, followed by the map of relative chains
 of a map of pairs `g'`, is the map along `g ≫ g'`. -/

@@ -104,8 +104,7 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
   have hpos : p₀ ∈ W := TauCeti.extChartAt_self_apply_pos hb
   have hW : IsOpen W :=
     isOpen_lt continuous_const ((PiLp.continuous_apply 2 _ 0).comp continuous_fst)
-  have hH : {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-      (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p} ∈ 𝓝 p₀ :=
+  have hH : {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p} ∈ 𝓝 p₀ :=
     Filter.mem_of_superset (hW.mem_nhds hpos) fun p hp ↦ by simpa using le_of_lt hp
   have hfD : HasStrictFDerivAt (thickenedSectionInChart s J b) D p₀ :=
     (hfU.contDiffAt (Filter.inter_mem hU hH)).hasStrictFDerivAt (hD.hasFDerivAt hH)

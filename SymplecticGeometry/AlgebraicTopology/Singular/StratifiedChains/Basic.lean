@@ -59,7 +59,8 @@ strata with coboundaries, `SymplecticGeometry.StratumLines σ dim C`, as there.
   Tau Ceti's `TopCat.restrictPreimagePairMap` (`SymplecticGeometry.stratumChainsToPair`;
   `SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
   chains of the other strata it is zero
-  (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is the case
+  (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is natural
+  in the coefficients (`SymplecticGeometry.stratifiedChainsToPointCompl_comp`). It is the case
   `K = {p}`, `A = {p}` of `SymplecticGeometry.stratifiedChainsAlongToCompl`, Tau Ceti's
   `HomologicalComplex₂.totalAugmentation` of the map from the column `0`. The morphisms
   `e t` are asked to satisfy a sign condition like `StratumLines.coboundary_comp_coboundary`
@@ -601,6 +602,16 @@ theorem stratifiedChainsι_stratifiedChainsToPointCompl_f_succ (s : S) (i j n : 
         (stratifiedChainsToPointCompl p L d h hM hpB e he).f n = 0 :=
   stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ L d _ h hM hpB _ e he {p} _ s i j n
     hs hn
+
+/-- **Naturality in the coefficients.** For a morphism `φ : R ⟶ R'`, the map to the relative
+chains of `(M, M \ {p})` with coefficients in `R'` for the morphisms `e t ≫ φ` is the map for
+the morphisms `e t`, followed by the change of coefficients along `φ`: the case `K = {p}`,
+`A = {p}` of `stratifiedChainsAlongToCompl_comp`. -/
+theorem stratifiedChainsToPointCompl_comp {R' : C} (φ : R ⟶ R') :
+    stratifiedChainsToPointCompl p L d h hM hpB (fun t ht ↦ e t ht ≫ φ) (he.comp φ) =
+      stratifiedChainsToPointCompl p L d h hM hpB e he ≫
+        ((TopPair.singularChainComplexFunctor C).map φ).app _ :=
+  stratifiedChainsAlongToCompl_comp L d _ h hM hpB _ e he φ {p} _
 
 end Abelian
 

@@ -3237,24 +3237,58 @@ Palais1960.
   the original one are both continuous and agree off $b_0$, which the
   Hausdorff clause rules out; the same change makes the range of an
   orbifold chart fail to be open. With the local model, the hypothesis
-  is expected to hold of the Deligne–Mumford spaces, but this is not
-  proved. The continuity of each `classify` follows from the local
-  model, since the fibres then converge smoothly off the nodes, with
-  standard necks at the nodes. The openness of `classify` needs one
-  further step: that every chart is near each point the pullback of the
-  universal family of an orbifold chart $V/G$ of
-  $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous map into $V$,
-  after which invariance of domain applies. No cited result gives this
-  local universality for families of this kind, with a real base, a
-  smooth $t$, a node chart that is only a homeomorphism and coordinates
-  holomorphic only on the fibres: that of [RobbinSalamon2006], §§5–6, is
-  for holomorphic unfoldings, and a continuous map into $V/G$ need not
-  lift to $V$ where the stabilizer is not trivial. The covering clause
-  with `HasUnfoldings` is expected to hold with the orbifold charts, by
-  the universality of the Deligne–Mumford family ([RobbinSalamon2006],
-  §§5–6, [Pardon2016], §§9.1–9.2).
+  holds of the Deligne–Mumford spaces by the following argument, checked
+  in #20246 against the fields of `SymplecticGeometry.CurveChart` but not
+  published in this form nor proved in the library. Each `classify` is
+  continuous into $\overline{\mathcal M}_{g,n+r}/S_r$ with its classical
+  topology: for $b_k\to b$, a smooth trivialization of the family away
+  from the node charts, followed in each node chart by the map that cuts
+  the neck $zw=t(b_k)$ along $|z|=|w|=\sqrt{|t(b_k)|}$, gives
+  deformations in the sense of [RobbinSalamon2006], Definition 16.2,
+  along which the fibres converge as in Definition 16.3, so the curves
+  converge by Theorem 16.6 there; the rank of $dt$ plays no role. Each
+  `classify` is open, by invariance of domain on the coarse space and
+  without lifting the chart to an orbifold chart. Near the image of a
+  point take a linear orbifold chart $V/G$, let $K$ be the kernel of the
+  action, which may be nontrivial, and let $R$ be the image of the points
+  of $V$ with stabilizer $K$: the fixed spaces of the other elements are
+  proper complex subspaces, so $R$ is a connected dense open set and a
+  manifold of the dimension $d$ of the base. By `bijective_fibreIso`, a
+  point of the base and its image have stabilizers of the same order. A
+  point whose stabilizer has least order in a given open set has a
+  neighbourhood on which the stabilizers are all equal and `classify` is
+  injective (`isIsomorphic_fibre_iff`, the finite group, and the base,
+  which is Hausdorff since the projection from the Hausdorff total space
+  is proper and onto). If its image had a stabilizer $H$ larger than $K$,
+  `classify` would map an open set of $\mathbb R^d$ injectively and
+  continuously into the image of the fixed space of $H$, of smaller
+  dimension, against invariance of domain. So every open set of the
+  preimage of $V/G$ meets the preimage of $R$, and over $R$ the map is
+  open, by invariance of domain between manifolds of dimension $d$. At
+  any point $b$, take a compact coordinate ball $D$ about $b$ whose
+  boundary misses the orbit of $b$, and shrink $V/G$ so that it misses
+  the image of the boundary: the image of $D$ then meets $R$ in a
+  nonempty set that is open and closed in $R$, hence contains $R$, and,
+  being closed, contains $V/G$. Since the orbifold charts with their
+  universal families are charts in this sense and cover, the topology
+  given by all charts is the classical one, and every `classify` is open
+  for it. The other clauses are properties of the Deligne–Mumford spaces:
+  compactness and the Hausdorff property by [RobbinSalamon2006],
+  Theorem 6.6 and Corollary 2.13; the covering clause with
+  `HasUnfoldings`, since the universal families cover
+  ([RobbinSalamon2006], Definition 6.2 and Proposition 6.3) and have
+  unfoldings by their universality ([RobbinSalamon2006], §§5–6,
+  [Pardon2016], §§9.1–9.2); and the continuity of forgetting marks and
+  stabilizing, since forgetting one mark and stabilizing is the
+  projection of the universal curve, a holomorphic map
+  ([Pardon2016], §9.1), and composites of these pass to the quotients by
+  the permutations of the auxiliary marks.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
-  arXiv:1309.2370; the definition of stability with the plan alone, which
+  arXiv:1309.2370, also for its §9.1 on the forgetful maps; the topology,
+  compactness and Hausdorff property of the Deligne–Mumford space with
+  [RobbinSalamon2006], §§2, 6, 16 and 17, read in the source files of
+  the arXiv e-print math/0407090; the definition of stability with the
+  plan alone, which
   takes the Deligne–Mumford space of stable curves from the literature;
   the local model at the nodes with the nodal families of
   [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090; the
