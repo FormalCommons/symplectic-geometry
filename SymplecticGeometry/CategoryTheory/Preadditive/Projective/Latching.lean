@@ -20,12 +20,13 @@ Let `F : B ⥤ C` be a diagram indexed by a finite partial order `B`. For `b : B
 object of `F` at `b` is the colimit of `F` restricted to `Set.Iio b`, and the latching map is the
 morphism from it to `F.obj b` induced by Mathlib's cocone `(Set.principalSegIio b).cocone F`.
 
-This file shows that a colimit of `F` is projective when each latching map has the left lifting
-property with respect to every epimorphism. In an abelian category, this holds when each latching
-map is a monomorphism with projective cokernel.
+This file shows that a morphism from a colimit of `F` lifts along any morphism `p` against
+which every latching map has the left lifting property. Hence a colimit of `F` is projective
+when each latching map has the left lifting property with respect to every epimorphism. In an
+abelian category, this holds when each latching map is a monomorphism with projective cokernel.
 
 The proof is the usual Reedy argument, with lifts in place of pushouts: a morphism from the
-colimit to the target of an epimorphism `e` is a cocone on `F`, and it is lifted along `e` one
+colimit to the target of `p` is a cocone on `F`, and it is lifted along `p` one
 element of `B` at a time, by induction over the finite lower sets of `B`. At a maximal element
 `m` of a lower set, the lifts already chosen below `m` form a cocone on the restriction of `F` to
 `Set.Iio m`, hence a morphism out of the latching object, and the lifting property of the
@@ -33,6 +34,9 @@ latching map at `m` extends it to `F.obj m`.
 
 ## Main results
 
+* `CategoryTheory.Limits.IsColimit.exists_lift_of_hasLiftingProperty`: a morphism from a colimit
+  of `F` to `X` lifts along `p : E ⟶ X` when every latching map has the left lifting property
+  with respect to `p`.
 * `CategoryTheory.projective_of_isColimit_of_hasLiftingProperty`: the colimit of `F` is
   projective when every latching map has the left lifting property with respect to every
   epimorphism.
@@ -53,16 +57,15 @@ open Limits
 
 variable {C : Type*} [Category* C] {B : Type*} [PartialOrder B] {F : B ⥤ C}
 
-/-- One step of the proof of `projective_of_isColimit_of_hasLiftingProperty`: over every finite
-lower set `S` of `B`, a cocone `c` on `F` followed by `f : c.pt ⟶ X` lifts along the epimorphism
-`e` to a compatible family of morphisms `F.obj b ⟶ E`, `b ∈ S`. -/
+/-- The induction step of `Limits.IsColimit.exists_lift_of_hasLiftingProperty`: over every finite
+lower set `S` of `B`, a cocone `c` on `F` followed by `f : c.pt ⟶ X` lifts along `p` to a
+compatible family of morphisms `F.obj b ⟶ E`, `b ∈ S`. -/
 private theorem exists_lift_of_isLowerSet
     [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
-    (h : ∀ (b : B) {X Y : C} (p : X ⟶ Y) [Epi p],
-      HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
-    (c : Cocone F) {E X : C} (f : c.pt ⟶ X) (e : E ⟶ X) [Epi e] (S : Finset B)
-    (hS : IsLowerSet (S : Set B)) :
-    ∃ l : ∀ b, b ∈ S → (F.obj b ⟶ E), (∀ b hb, l b hb ≫ e = c.ι.app b ≫ f) ∧
+    {E X : C} (p : E ⟶ X)
+    (h : ∀ b : B, HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
+    (c : Cocone F) (f : c.pt ⟶ X) (S : Finset B) (hS : IsLowerSet (S : Set B)) :
+    ∃ l : ∀ b, b ∈ S → (F.obj b ⟶ E), (∀ b hb, l b hb ≫ p = c.ι.app b ≫ f) ∧
       ∀ b₁ b₂ (h₁₂ : b₁ ≤ b₂) hb₁ hb₂, F.map (homOfLE h₁₂) ≫ l b₂ hb₂ = l b₁ hb₁ := by
   classical
   induction S using Finset.strongInduction with
@@ -92,9 +95,9 @@ private theorem exists_lift_of_isLowerSet
           naturality b₁ b₂ g := by
             dsimp; rw [Category.comp_id]
             exact hlc b₁.val b₂.val (leOfHom g) (hmem b₁.property) (hmem b₂.property) } }
-  have sq : CommSq (colimit.desc _ s) (colimit.desc _ ((Set.principalSegIio m).cocone F)) e
+  have sq : CommSq (colimit.desc _ s) (colimit.desc _ ((Set.principalSegIio m).cocone F)) p
       (c.ι.app m ≫ f) := ⟨colimit.hom_ext fun b ↦ by simp [s, hl]⟩
-  have := h m e
+  have := h m
   have heq {b : B} (hb : b ∈ S) (hb' : b ∉ S.erase m) : m = b := by
     by_contra hne
     exact hb' (Finset.mem_erase.2 ⟨Ne.symm hne, hb⟩)
@@ -121,6 +124,27 @@ private theorem exists_lift_of_isLowerSet
     · obtain rfl := heq hb₁ hb₁'
       simp
 
+/-- Let `F : B ⥤ C` be a diagram over a finite partial order, and let `p : E ⟶ X` be a morphism
+such that, for each `b : B`, the latching map of `F` at `b`, from the colimit of `F` over
+`Set.Iio b` to `F.obj b`, has the left lifting property with respect to `p`. Then every morphism
+from a colimit of `F` to `X` factors through `p`. -/
+theorem Limits.IsColimit.exists_lift_of_hasLiftingProperty [Finite B]
+    [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
+    {E X : C} (p : E ⟶ X)
+    (h : ∀ b : B, HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
+    {c : Cocone F} (hc : IsColimit c) (f : c.pt ⟶ X) : ∃ g : c.pt ⟶ E, g ≫ p = f := by
+  have := Fintype.ofFinite B
+  obtain ⟨l, hl, hlc⟩ := exists_lift_of_isLowerSet p h c f Finset.univ
+    (by simpa using isLowerSet_univ)
+  let s : Cocone F :=
+    { pt := E
+      ι :=
+        { app b := l b (Finset.mem_univ b)
+          naturality b₁ b₂ g := by
+            dsimp; rw [Category.comp_id]
+            exact hlc b₁ b₂ (leOfHom g) (Finset.mem_univ _) (Finset.mem_univ _) } }
+  exact ⟨hc.desc s, hc.hom_ext fun b ↦ by simp [s, hl]⟩
+
 /-- Let `F : B ⥤ C` be a diagram over a finite partial order, and suppose that for each `b : B`
 the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to `F.obj b`, has the
 left lifting property with respect to every epimorphism. Then every colimit of `F` is
@@ -130,18 +154,7 @@ theorem projective_of_isColimit_of_hasLiftingProperty [Finite B]
     (h : ∀ (b : B) {X Y : C} (p : X ⟶ Y) [Epi p],
       HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
     {c : Cocone F} (hc : IsColimit c) : Projective c.pt where
-  factors {E X} f e _ := by
-    have := Fintype.ofFinite B
-    obtain ⟨l, hl, hlc⟩ := exists_lift_of_isLowerSet h c f e Finset.univ
-      (by simpa using isLowerSet_univ)
-    let s : Cocone F :=
-      { pt := E
-        ι :=
-          { app b := l b (Finset.mem_univ b)
-            naturality b₁ b₂ g := by
-              dsimp; rw [Category.comp_id]
-              exact hlc b₁ b₂ (leOfHom g) (Finset.mem_univ _) (Finset.mem_univ _) } }
-    exact ⟨hc.desc s, hc.hom_ext fun b ↦ by simp [s, hl]⟩
+  factors f e _ := hc.exists_lift_of_hasLiftingProperty e (fun b ↦ h b e) f
 
 /-- In an abelian category, let `F : B ⥤ C` be a diagram over a finite partial order such that,
 for each `b : B`, the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to
@@ -155,11 +168,12 @@ theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
     [∀ b : B, Projective (cokernel (colimit.desc _ ((Set.principalSegIio b).cocone F)))] :
     Projective (colimit F) := by
   refine projective_of_isColimit_of_hasLiftingProperty (fun b _ _ p _ ↦ ?_) (colimit.isColimit F)
-  let S := ShortComplex.mk _ _ (cokernel.condition
-    (colimit.desc _ ((Set.principalSegIio b).cocone F)))
-  have hS : S.ShortExact :=
-    .mk' (S.exact_of_g_is_cokernel (cokernelIsCokernel _)) inferInstance inferInstance
-  have : Projective S.X₃ := inferInstanceAs (Projective (cokernel _))
+  let f := colimit.desc _ ((Set.principalSegIio b).cocone F)
+  have hf : Mono f := ‹∀ b' : B, Mono (colimit.desc _ ((Set.principalSegIio b').cocone F))› b
+  let S := ShortComplex.cokernelSequence f
+  have : Projective S.X₃ := by rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  have hS : S.ShortExact := .mk' (ShortComplex.cokernelSequence_exact f)
+    (by rw [ShortComplex.cokernelSequence_f]; exact hf) inferInstance
   exact hS.hasLiftingProperty_f p
 
 end CategoryTheory
