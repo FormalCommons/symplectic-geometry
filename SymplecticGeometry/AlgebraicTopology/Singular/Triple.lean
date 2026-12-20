@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.Triple
 
@@ -17,6 +18,10 @@ This file restates the singular chain sequence `C(A, B) ⟶ C(X, B) ⟶ C(X, A)`
 connecting morphism `Hₙ(X, A) ⟶ Hₘ(A, B)` with the outer pair written as `TopPair.ofSubset A`, as
 `TopPair.singularChainComplexπOfSubset` does for the quotient map of a pair. Composites with maps
 into the relative chains or the relative homology of `(X, A)` then reassociate by `rw`.
+
+For triples `TauCeti.TopTriple.ofInclusions` of nested subsets of one space, whose pairs are of
+the form `TopPair.ofInclusion`, the file also writes the naturality of the connecting morphism
+along inclusions with the maps of pairs given by `TopPair.ofInclusionInclusion`.
 
 ## Main definitions and results
 
@@ -46,6 +51,10 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
   `(A, ∅) ⟶ (X, ∅) ⟶ (X, A)`. `TopPair.singularChainComplexFunctor_obj_map_eq_zero` and
   `TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero` give the
   vanishing of the composite.
+* `TauCeti.TopTriple.singularHomologyδ_ofInclusions_naturality`: the connecting morphism of
+  triples `TauCeti.TopTriple.ofInclusions` of nested subsets `s ⊆ t ⊆ x` of one space is natural
+  along the inclusions `(x, t, s) ⟶ (x', t', s')`, with the maps of pairs written as
+  `TopPair.ofInclusionInclusion`.
 
 ## References
 
@@ -176,6 +185,31 @@ lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A
   outerPair_map_ofSubsetMap h h' f hA hB ▸ singularHomologyδ_naturality _ R n m hm
 
 end Naturality
+
+section Inclusion
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
+
+/-- The connecting morphism of triples `(x, t, s)` of nested subsets of a space is natural along
+inclusions `(x, t, s) ⟶ (x', t', s')`. -/
+@[reassoc]
+lemma singularHomologyδ_ofInclusions_naturality {Y : TopCat.{w}} {s t x s' t' x' : Set Y}
+    (hst : s ⊆ t) (htx : t ⊆ x) (hst' : s' ⊆ t') (htx' : t' ⊆ x') (hs : s ⊆ s') (ht : t ⊆ t')
+    (hx : x ⊆ x') (n : ℕ) :
+    (ofInclusions hst htx).singularHomologyδ R (n + 1) n ≫
+        TopPair.singularHomologyMap (TopPair.ofInclusionInclusion hst hst' hs ht) R n =
+      TopPair.singularHomologyMap (TopPair.ofInclusionInclusion htx htx' ht hx) R (n + 1) ≫
+        (ofInclusions hst' htx').singularHomologyδ R (n + 1) n := by
+  let φ : ofInclusions hst htx ⟶ ofInclusions hst' htx' :=
+    homMk (TopCat.ofHom (ContinuousMap.inclusion hs)) (TopCat.ofHom (ContinuousMap.inclusion ht))
+      (TopCat.ofHom (ContinuousMap.inclusion hx)) rfl rfl
+  have h := singularHomologyδ_naturality φ R (n + 1) n
+  rwa [TopPair.eq_ofInclusionInclusion hs ht (innerPair.map φ)
+      (fun _ ↦ rfl),
+    TopPair.eq_ofInclusionInclusion ht hx (outerPair.map φ)
+      (fun _ ↦ rfl)] at h
+
+end Inclusion
 
 end TopTriple
 

@@ -107,8 +107,6 @@ algebra. A curve `g : ℝ → G` with left-trivialized derivative `ξ` at every 
 theorem contMDiff [ContMDiffMul I ∞ G] {ξ : ℝ → E} (hξ : ContDiff ℝ ∞ ξ) {g : ℝ → G}
     (hg : HasLeftTrivializedDerivOn (I := I) g ξ univ) : ContMDiff 𝓘(ℝ, ℝ) I ∞ g := by
   refine contMDiff_infty.2 fun n ↦ ?_
-  have : ContMDiffMul I (n + 1 : ℕ) G :=
-    ContMDiffMul.of_le (n := ∞) (by exact_mod_cast le_top)
   exact (hg.contMDiff_succ n (hξ.of_le (by exact_mod_cast le_top))).of_le
     (by exact_mod_cast Nat.le_succ n)
 

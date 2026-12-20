@@ -47,6 +47,11 @@ pairs.
   and `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given
   by nested subsets `s ⊆ t`, following Tau Ceti's `TopPair.ofInclusionHomotopy` for any source
   pair.
+* `TopPair.ofInclusionInclusion`: for nested subsets `s ⊆ t` and `s' ⊆ t'` with `s ⊆ s'` and
+  `t ⊆ t'`, the inclusion of pairs `(t, s) ⟶ (t', s')`, with its identity and composition lemmas
+  `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`.
+  `TopPair.eq_ofInclusionInclusion` says that a map of such pairs that fixes every point is this
+  inclusion.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
   `X ∖ A` into `Y ∖ B`.
 * `TopPair.iso_ofSubset_compl_singleton_hom_fst_apply`: in particular, an isomorphism of pairs
@@ -329,6 +334,48 @@ theorem homotopic_of_homotopy_fst_ofInclusion {φ ψ : P ⟶ ofInclusion hst}
   ⟨Homotopy.ofHomotopyFstOfInclusion F fun τ p ↦ hF τ _ ⟨p, rfl⟩⟩
 
 end ofInclusion
+
+section ofInclusionInclusion
+
+variable {s t s' t' : Set X}
+
+/-- The inclusion `(t, s) ⟶ (t', s')` of pairs of nested subsets of `X`, for `s ⊆ s'` and
+`t ⊆ t'`. -/
+def ofInclusionInclusion (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t') :
+    ofInclusion h ⟶ ofInclusion h' :=
+  ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx
+
+/-- The inclusion of pairs `TopPair.ofInclusionInclusion` fixes every point of the ambient
+space. -/
+@[simp]
+theorem ofInclusionInclusion_fst_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
+    (x : t) : (Hom.fst (ofInclusionInclusion h h' hs ht) x).val = x.val := by
+  rw [ofInclusionInclusion, ofInclusionMap_fst_apply]; rfl
+
+/-- The inclusion of a pair `(t, s)` of nested subsets into itself is the identity. -/
+@[simp]
+theorem ofInclusionInclusion_id (h : s ⊆ t) :
+    ofInclusionInclusion h h subset_rfl subset_rfl = 𝟙 (ofInclusion h) :=
+  ofInclusionMap_id
+
+/-- The composite of two inclusions of pairs of nested subsets is the inclusion. -/
+@[reassoc (attr := simp)]
+theorem ofInclusionInclusion_comp {s'' t'' : Set X} (h : s ⊆ t) (h' : s' ⊆ t')
+    (h'' : s'' ⊆ t'') (hs : s ⊆ s') (ht : t ⊆ t') (hs' : s' ⊆ s'') (ht' : t' ⊆ t'') :
+    ofInclusionInclusion h h' hs ht ≫ ofInclusionInclusion h' h'' hs' ht' =
+      ofInclusionInclusion h h'' (hs.trans hs') (ht.trans ht') :=
+  (ofInclusionMap_comp ..).symm
+
+/-- A map of pairs `(t, s) ⟶ (t', s')` of nested subsets of `X` that fixes every point is the
+inclusion `TopPair.ofInclusionInclusion`. -/
+theorem eq_ofInclusionInclusion {h : s ⊆ t} {h' : s' ⊆ t'} (hs : s ⊆ s') (ht : t ⊆ t')
+    (f : ofInclusion h ⟶ ofInclusion h') (hf : ∀ x, (Hom.fst f x).val = x.val) :
+    f = ofInclusionInclusion h h' hs ht :=
+  hom_ext_of_fst _ <| by
+    ext x
+    exact Subtype.ext ((hf x).trans (ofInclusionInclusion_fst_apply ..).symm)
+
+end ofInclusionInclusion
 
 /-- An isomorphism of pairs `e : (X, A) ≅ (Y, B)` maps the complement of `A` into the
 complement of `B`, since its inverse maps `B` into `A`. -/
