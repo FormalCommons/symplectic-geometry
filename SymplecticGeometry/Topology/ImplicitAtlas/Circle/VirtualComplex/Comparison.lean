@@ -101,6 +101,20 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   `boundaryPartialComplexMap` (`boundaryPartialComplexMap_comp_boundaryPartialComparison`), and
   with the interval arrows `boundaryPartialComplexArrow`, which carry the same weight
   `|Γ_(J ∖ J')|⁻¹` on both sides (`boundaryPartialComplexArrow_comp_boundaryPartialComparison`).
+* **The comparison maps of the absolute complexes.** The square of the inclusions of the boundary
+  chains gives a map of mapping cones `absolutePartialComparison`, from the absolute equivariant
+  partial complex `absolutePartialVirtualComplex` to the pushforward of Tau Ceti's
+  `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex`. The pushforward is
+  precomposition with the preimage functor, so it carries the mapping cone functor of Tau Ceti's
+  inclusion to that of the pushed-forward inclusion by definition
+  (`CategoryTheory.NatTrans.comp_mappingConeFunctor`). Its component is
+  `absolutePartialComparison_app`. It commutes with the restrictions from the relative complexes
+  (`partialVirtualComplexToAbsolute_comp_absolutePartialComparison`) and with the interval arrows
+  (`absolutePartialVirtualComplexArrow_comp_absolutePartialComparison`), so it forms a map of
+  interval diagrams `absolutePartialComparisonDiagram` from `absolutePartialVirtualDiagram` to the
+  pushforward of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagram`,
+  compatible with the restrictions of the diagrams
+  (`partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram`).
 
 In cochain degree `d + m_B - n` the partial comparison map sends the invariant equivariant chains
 `C^{S¹}_{n-1}` to the invariant chains `C_n`, which Tau Ceti's partial complex has in that degree,
@@ -818,6 +832,178 @@ theorem boundaryPartialComplexArrow_comp_boundaryPartialComparison
     Linear.comp_smul]
 
 end Boundary
+
+/-! ### The comparison maps of the absolute equivariant partial complexes -/
+
+section Absolute
+
+variable (I)
+
+/-- **The comparison map of the absolute equivariant partial complexes**, for `I ⊆ J ⊆ B`
+(Pardon, Definition 8.4.2): the map of K-presheaves on `X/S¹` from the absolute equivariant
+partial virtual complex `cone (i_*)` (`absolutePartialVirtualComplex`) to the pushforward along the
+proper quotient map `π : X → X/S¹` of Tau Ceti's absolute partial virtual complex
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex`. It is the map of mapping cones
+(`CategoryTheory.NatTrans.mappingConeFunctorMap`) of the square
+`boundaryPartialComplexInclusion_comp_partialComparison`, formed by the comparison maps of the
+boundary and of the partial virtual complexes. -/
+def absolutePartialComparison :
+    𝒮.absolutePartialVirtualComplex I hJB k ⟶
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
+        (𝒜.absolutePartialVirtualComplex k I hJB) :=
+  -- The target of the map of mapping cones is the mapping cone functor of the pushed-forward
+  -- inclusion of the boundary chains. The pushforward is precomposition with the preimage functor,
+  -- and Tau Ceti's absolute partial complex is the mapping cone functor of that inclusion, so the
+  -- two are the same K-presheaf by definition (`NatTrans.comp_mappingConeFunctor`).
+  NatTrans.mappingConeFunctorMap _ _
+    (𝒮.boundaryPartialComplexInclusion_comp_partialComparison I hJB k)
+
+/-- The component of the comparison map of the absolute equivariant partial complexes at a compact
+set `K` of `X/S¹` is the map of mapping cones induced by the comparison maps of the boundary and of
+the partial virtual complexes at `K`. -/
+theorem absolutePartialComparison_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.absolutePartialComparison I hJB k).app K =
+      CochainComplex.mappingCone.map _ _ ((𝒮.boundaryPartialComparison I hJB k).app K)
+        ((𝒮.partialComparison I hJB k).app K)
+        (NatTrans.congr_app (𝒮.boundaryPartialComplexInclusion_comp_partialComparison I hJB k)
+          K) :=
+  (rfl)
+
+/-- **The comparison maps commute with the restrictions from the relative to the absolute
+complexes**: the restriction `partialVirtualComplexToAbsolute` of the equivariant complexes
+followed by the comparison map of the absolute complexes is the partial comparison map followed by
+the pushforward along `π : X → X/S¹` of Tau Ceti's restriction
+`TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute`. -/
+@[reassoc]
+theorem partialVirtualComplexToAbsolute_comp_absolutePartialComparison :
+    𝒮.partialVirtualComplexToAbsolute I hJB k ≫ 𝒮.absolutePartialComparison I hJB k =
+      𝒮.partialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.partialVirtualComplexToAbsolute k I hJB) := by
+  ext K : 2
+  -- Tau Ceti's restriction is not exposed: its component at `π⁻¹(K)` is `mappingCone.inr` by
+  -- `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute_app`.
+  have h : ((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+      (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+        (𝒜.partialVirtualComplexToAbsolute k I hJB)).app K =
+      CochainComplex.mappingCone.inr (((TopCat.KPresheaf.pushforward
+        (TopCat.orbitRelQuotientMk Circle X) (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.boundaryPartialComplexInclusion k I hJB)).app K) :=
+    𝒜.partialVirtualComplexToAbsolute_app k I hJB _
+  rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexToAbsolute_app,
+    absolutePartialComparison_app, h]
+  exact CochainComplex.mappingCone.inr_desc _ _ _ _
+
+variable {I}
+
+/-- **The comparison maps of the absolute complexes commute with the interval arrows**, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the interval arrow `absolutePartialVirtualComplexArrow` of the absolute
+equivariant partial complexes followed by the comparison map of `(I', J')` is the comparison map of
+`(I, J)` followed by the pushforward along `π : X → X/S¹` of Tau Ceti's interval arrow
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow`. On each compact set both
+sides are maps of mapping cones, and their squares are
+`boundaryPartialComplexArrow_comp_boundaryPartialComparison` and
+`partialVirtualComplexArrow_comp_partialComparison`. -/
+@[reassoc]
+theorem absolutePartialVirtualComplexArrow_comp_absolutePartialComparison
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.absolutePartialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
+        𝒮.absolutePartialComparison I' (hJ'J.trans hJB) k =
+      𝒮.absolutePartialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB) := by
+  ext K : 2
+  -- Tau Ceti's interval arrow is not exposed: its component at `π⁻¹(K)` is the map of mapping
+  -- cones of `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app`.
+  have hsq :=
+    ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow
+      (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J hJB
+  have h : ((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+      (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+        (𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB)).app K =
+      CochainComplex.mappingCone.map
+        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+            (𝒜.boundaryPartialComplexInclusion k I hJB)).app K)
+        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+            (𝒜.boundaryPartialComplexInclusion k I' (hJ'J.trans hJB))).app K)
+        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+            (𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB)).app K)
+        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+            (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB)).app K)
+        (by rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp,
+          ← Functor.map_comp, hsq])
+      :=
+    ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J
+      hJB _
+  rw [NatTrans.comp_app, NatTrans.comp_app, h]
+  -- The components of the equivariant maps are maps of mapping cones too. They are replaced through
+  -- `congrArg₂`: `rw` with `absolutePartialVirtualComplexArrow_app` gives a motive that is not type
+  -- correct, since the composites are typed through the values of the absolute complexes.
+  refine (congrArg₂ (· ≫ ·) (𝒮.absolutePartialVirtualComplexArrow_app hJB k hΓ hII' hI'J' hJ'J K)
+      (𝒮.absolutePartialComparison_app I' (hJ'J.trans hJB) k K)).trans
+    ((CochainComplex.mappingCone.map_comp ..).symm.trans
+      ((Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..)).trans
+        (congrArg (· ≫ _) (𝒮.absolutePartialComparison_app I hJB k K).symm)))
+  congr 1
+  · exact NatTrans.congr_app
+      (𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComparison hJB k hΓ hII' hI'J' hJ'J) K
+  · exact NatTrans.congr_app
+      (𝒮.partialVirtualComplexArrow_comp_partialComparison hJB k hΓ hII' hI'J' hJ'J) K
+
+variable (B) (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+
+/-- **The comparison maps of the absolute complexes as a map of interval diagrams**, for a finite
+set `B` of indices: on each interval `I ⊆ J` of subsets of `B`, the comparison map
+`absolutePartialComparison` from the absolute equivariant partial complex `cone (i_*)_IJ` to the
+pushforward along `π : X → X/S¹` of Tau Ceti's absolute partial complex. Its target is the
+pushforward of Tau Ceti's interval diagram
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagram`, which is a cone diagram through
+`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualDiagramIsoMappingCone`. It is natural in
+the interval by `absolutePartialVirtualComplexArrow_comp_absolutePartialComparison`. -/
+def absolutePartialComparisonDiagram :
+    𝒮.absolutePartialVirtualDiagram B k hΓ ⟶
+      𝒜.absolutePartialVirtualDiagram k hΓ B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X) where
+  app x := 𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k
+  naturality x y f := by
+    rw [absolutePartialVirtualDiagram_map]
+    exact 𝒮.absolutePartialVirtualComplexArrow_comp_absolutePartialComparison _ k hΓ _ _ _
+
+@[simp]
+theorem absolutePartialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒮.absolutePartialComparisonDiagram B k hΓ).app x =
+      𝒮.absolutePartialComparison x.unop.fst.val x.unop.snd.property k :=
+  (rfl)
+
+/-- **The comparison maps commute with the restrictions, as maps of interval diagrams**: the
+restriction `partialVirtualDiagramToAbsolute` of the equivariant diagrams followed by the map of
+interval diagrams of the absolute comparison maps is the map of interval diagrams of the partial
+comparison maps followed by the pushforward along `π : X → X/S¹` of Tau Ceti's restriction
+`TauCeti.ImplicitAtlasWithBoundary.partialVirtualDiagramToAbsolute`. -/
+@[reassoc]
+theorem partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram :
+    𝒮.partialVirtualDiagramToAbsolute B k hΓ ≫ 𝒮.absolutePartialComparisonDiagram B k hΓ =
+      𝒮.partialComparisonDiagram B k hΓ ≫
+        Functor.whiskerRight (𝒜.partialVirtualDiagramToAbsolute k hΓ B)
+          (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+            (TopCat.isProperMap_orbitRelQuotientMk Circle X)) := by
+  ext x : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualDiagramToAbsolute_app,
+    absolutePartialComparisonDiagram_app, partialComparisonDiagram_app, Functor.whiskerRight_app,
+    ImplicitAtlasWithBoundary.partialVirtualDiagramToAbsolute_app]
+  exact 𝒮.partialVirtualComplexToAbsolute_comp_absolutePartialComparison _ _ k
+
+end Absolute
 
 end CircleEquivariantAtlas
 
