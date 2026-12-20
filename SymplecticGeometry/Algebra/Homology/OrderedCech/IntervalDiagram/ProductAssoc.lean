@@ -161,8 +161,8 @@ theorem hocolimTensor_assoc :
     rw [Equiv.finsetCongr_apply]
     refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
     simp [flagEmbedding_apply]
-  rw [hg, hocolimFlagSum_congr _ (map_prodAssoc_prodEquiv_symm _ _ _) (add_assoc p q r) n (add_assoc a b c) _
-    (by push_cast; omega)]
+  rw [hg, hocolimFlagSum_congr _ (map_prodAssoc_prodEquiv_symm _ _ _) (add_assoc p q r) n
+    (add_assoc a b c) _ (by push_cast; omega)]
   simp only [← Category.assoc]
   congr 1
   simp only [Category.assoc]
