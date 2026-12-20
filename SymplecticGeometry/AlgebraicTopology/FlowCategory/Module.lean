@@ -26,7 +26,7 @@ come from the faces of `σ` omitting an interior vertex.
 ## Main definitions
 
 * `Generators Z`: a type `P z` of generators over each vertex `z`, with a grading `gr` and an
-  action `a`.
+  action `a`; `Generators.empty Z` has no generators.
 * `Triple P`: a simplex `σ` with generators `p` over its first and `q` over its last vertex,
   with `a p < a q` when `σ` is a vertex. `Triple.prodLeft`, `Triple.prodRight` and
   `Triple.face` are the triples that the product and face maps start from, and
@@ -167,6 +167,13 @@ lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 @[simp]
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
+
+/-- The generators with no generator over any vertex. -/
+@[expose, simps]
+def empty (Z : SemiSSet.{u}) : Generators.{v, u} Z where
+  P _ := PEmpty
+  gr p := p.elim
+  a p := p.elim
 
 end Generators
 
