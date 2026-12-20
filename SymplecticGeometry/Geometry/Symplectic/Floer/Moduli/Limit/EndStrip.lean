@@ -20,6 +20,8 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
 import SymplecticGeometry.Analysis.Normed.Operator.TendstoUniformlyOn
 import SymplecticGeometry.Geometry.Manifold.TendstoInChart
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
@@ -507,25 +509,6 @@ private theorem stripBlend_eq_lineMap (w : ℝ → ℝ) :
 
 variable [I.Boundaryless]
 
-/-- The curve `x` over `[c, b]`, read in `e' = extChartAt I p'`, has a closed thickening inside
-the source of the transition map `e ∘ e'.symm`, `e = extChartAt I p`, which is open. -/
-private theorem exists_cthickening_subset_trans_source {c : ℝ} (hx : Continuous x)
-    (hxs : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p).source)
-    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source) :
-    IsOpen ((extChartAt I p').symm ≫ extChartAt I p).source ∧ ∃ ρ > 0,
-      cthickening ρ ((extChartAt I p' ∘ x) '' Icc c b) ⊆
-        ((extChartAt I p').symm ≫ extChartAt I p).source := by
-  have hO : IsOpen ((extChartAt I p').symm ≫ extChartAt I p).source := by
-    rw [PartialEquiv.trans_source]
-    exact (continuousOn_extChartAt_symm p').isOpen_inter_preimage (isOpen_extChartAt_target p')
-      (isOpen_extChartAt_source p)
-  refine ⟨hO, (isCompact_Icc.image_of_continuousOn ((continuousOn_extChartAt p').comp
-    hx.continuousOn fun t ht ↦ hxs' t ht)).exists_cthickening_subset_open hO ?_⟩
-  rintro _ ⟨t, ht, rfl⟩
-  rw [PartialEquiv.trans_source]
-  exact ⟨(extChartAt I p').map_source (hxs' t ht), by
-    simp only [mem_preimage, comp_apply, (extChartAt I p').left_inv (hxs' t ht)]; exact hxs t ht⟩
-
 /-- Let `x` be continuous, with `x t` in the sources of `e = extChartAt I p` and
 `e' = extChartAt I p'` for `t ∈ [c, b]`, and let `e' (u (T, t)) → e' (x t)` uniformly on
 `[c, b]` along `l`. Then for `T` far out, `e'.symm` sends each point
@@ -538,7 +521,8 @@ theorem eventually_extChartAt_symm_segment_mem_source {c : ℝ} {l : Filter ℝ}
     ∀ᶠ T in l, ∀ t ∈ Icc c b, ∀ r ∈ Icc (0 : ℝ) 1,
       (extChartAt I p').symm ((1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t)) ∈
         (extChartAt I p).source := by
-  obtain ⟨-, ρ, hρ, hρO⟩ := exists_cthickening_subset_trans_source hx hxs hxs'
+  obtain ⟨ρ, hρ, hρO⟩ :=
+    exists_cthickening_image_subset_trans_source isCompact_Icc hx.continuousOn hxs hxs'
   filter_upwards [Metric.tendstoUniformlyOn_iff.1 hconv ρ hρ] with T hT t ht r hr
   have hball : (1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t) ∈
       closedBall ((extChartAt I p' ∘ x) t) ρ := by
@@ -582,20 +566,6 @@ theorem eventually_stripBlend_sides {c c' : ℝ} (hcc' : c ≤ c') {l : Filter �
 
 variable [IsManifold I ∞ M]
 
-omit [I.Boundaryless] in
-/-- If `u` is smooth at `(s, t)` with `u (s, t)` in the source of `e = extChartAt I q`, then
-`t ↦ e (u (s, t))` is smooth at `t`, with derivative the partial derivative of `e ∘ u` along
-`t`. -/
-private theorem contDiffAt_extChartAt_comp_slice {q : M} {s t : ℝ}
-    (hu : ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t)) (hs : u (s, t) ∈ (extChartAt I q).source) :
-    ContDiffAt ℝ ∞ (fun t ↦ extChartAt I q (u (s, t))) t ∧
-      HasDerivAt (fun t ↦ extChartAt I q (u (s, t)))
-        (fderiv ℝ (extChartAt I q ∘ u) (s, t) (0, 1)) t := by
-  have hcu : ContDiffAt ℝ ∞ (extChartAt I q ∘ u) (s, t) := contMDiffAt_iff_contDiffAt.1
-    ((contMDiffAt_extChartAt' (by rw [← extChartAt_source I]; exact hs)).comp _ hu)
-  exact ⟨hcu.comp t (contDiffAt_const.prodMk contDiffAt_id),
-    TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp))⟩
-
 /-- The transition map `τ = e ∘ e'.symm`, `e = extChartAt I p`, `e' = extChartAt I p'`, is
 smooth with derivative of norm at most a constant `L ≥ 0` on the closed balls of some radius
 `ρ > 0` around the points `e' (x t)`, `t ∈ [c, b]`. -/
@@ -606,7 +576,11 @@ private theorem exists_closedBall_transition_bound [FiniteDimensional ℝ E] {c 
     ∃ ρ > 0, ∃ L ≥ 0, ∀ t ∈ Icc c b, ∀ y ∈ closedBall (extChartAt I p' (x t)) ρ,
       ContDiffAt ℝ ∞ (extChartAt I p ∘ (extChartAt I p').symm) y ∧
         ‖fderiv ℝ (extChartAt I p ∘ (extChartAt I p').symm) y‖ ≤ L := by
-  obtain ⟨hO, ρ, hρ, hρO⟩ := exists_cthickening_subset_trans_source hx hxs hxs'
+  obtain ⟨ρ, hρ, hρO⟩ :=
+    exists_cthickening_image_subset_trans_source isCompact_Icc hx.continuousOn hxs hxs'
+  have hO : IsOpen ((extChartAt I p').symm ≫ extChartAt I p).source := by
+    rw [PartialEquiv.trans_source]
+    exact isOpen_extChartAt_target_inter_preimage (isOpen_extChartAt_source p) p'
   have hτO : ContDiffOn ℝ ∞ (extChartAt I p ∘ (extChartAt I p').symm)
       ((extChartAt I p').symm ≫ extChartAt I p).source := contDiffOn_ext_coord_change p p'
   obtain ⟨L, hL⟩ := (isCompact_Icc.image_of_continuousOn ((continuousOn_extChartAt p').comp
@@ -697,11 +671,15 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
       DifferentiableAt ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X') ∧
       ‖fderiv ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X')‖ ≤ L := by
     filter_upwards [hu, hsrc, eventually_segment_of_tendsto hA'b hnear] with T hTu hTs hTn z hz
-    obtain ⟨hcA, hdA⟩ := contDiffAt_extChartAt_comp_slice (hTu _ hz.2) (hTs _ hz.2)
+    have hcu := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs _ hz.2)
+    have hcA : ContDiffAt ℝ ∞ (fun t ↦ e (u (T, t))) z.2 :=
+      hcu.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
     have hcX : ContDiffAt ℝ ∞ (e ∘ x) z.2 := hex.contDiffAt (hxO.mem_nhds (hxs _ hz.2))
     have hcτ : ContDiffAt ℝ ∞ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X') :=
       hτO.contDiffAt (hO.mem_nhds (hTn z.1 hz.1).1)
-    exact ⟨contDiffAt_corrInterp hcA hcX hcτ, hdA, (hcX.differentiableAt (by simp)).hasDerivAt,
+    exact ⟨contDiffAt_corrInterp hcA hcX hcτ,
+      TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp)),
+      (hcX.differentiableAt (by simp)).hasDerivAt,
       hcτ.differentiableAt (by simp), (hTn z.1 hz.1).2⟩
   -- The smallness.
   have hsmall : ∀ η > 0, ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
@@ -823,14 +801,20 @@ private theorem stripBlend_estimates [FiniteDimensional ℝ E] {c : ℝ} (hac : 
   have hηρ : η ≤ ρ := hη.2.trans (min_le_right _ _)
   filter_upwards [hu, hsrc, hsrc', hconv.eventually_norm_sub_le_and_norm_apply_sub_le hη.1,
     hconv'.eventually_norm_sub_le_and_norm_apply_sub_le hη.1] with T hTu hTs hTs' hT hT' z hz
-  obtain ⟨hcA, hdA⟩ := contDiffAt_extChartAt_comp_slice (hTu _ hz.2) (hTs _ hz.2)
+  have hcu := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs _ hz.2)
+  have hcA : ContDiffAt ℝ ∞ (fun t ↦ e (u (T, t))) z.2 :=
+    hcu.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
+  have hdA := TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp))
   have hcX : ContDiffAt ℝ ∞ (e ∘ x) z.2 := hex.contDiffAt (hxO.mem_nhds (hxs _ hz.2))
   -- Where the weight is not locally zero, the map blended into is controlled by `hτ`.
   set G := e ∘ e'.symm ∘ linInterp (fun t ↦ e' (u (T, t))) (e' ∘ x)
   have hG (hts : z.2 ∈ tsupport w) : ContDiffAt ℝ ∞ G z ∧ ‖G z - (e ∘ x) z.2‖ ≤ L * η ∧
       ‖fderiv ℝ G z (1, 0)‖ ≤ L * η ∧ ‖fderiv ℝ G z (0, 1)‖ ≤ L * (max B' 0 + 1) := by
     have ht : z.2 ∈ Icc c b := ⟨hsupp hts, hz.2.2⟩
-    obtain ⟨hcA', hdA'⟩ := contDiffAt_extChartAt_comp_slice (hTu _ hz.2) (hTs' _ ht)
+    have hcu' := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs' _ ht)
+    have hcA' : ContDiffAt ℝ ∞ (fun t ↦ e' (u (T, t))) z.2 :=
+      hcu'.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
+    have hdA' := TauCeti.hasDerivAt_slice_right (hcu'.differentiableAt (by simp))
     have hcX' : ContDiffAt ℝ ∞ (e' ∘ x) z.2 := hex'.contDiffAt (hxO'.mem_nhds (hxs' _ ht))
     have h := comp_linInterp_estimates (τ := e ∘ e'.symm) hz.1 hL (fun y hy ↦ (hτ _ ht y hy).1)
       (fun y hy ↦ (hτ _ ht y hy).2) (hT' _ ht).1 hηρ hcA' hcX' hdA'
