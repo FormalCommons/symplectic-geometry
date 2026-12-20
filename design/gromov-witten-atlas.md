@@ -422,9 +422,10 @@ the comparison of #19138 and Tau Ceti's
   `linearization η u e ⟨i, y⟩` is `fiberEquiv` of `D i` applied to the
   variation on `C i`, at `y`, plus `K i` of the values of the variation at
   the points and of `deriv e 0`, at `y`.
-- `LinearizationSplitting.ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
-  (hη : ∀ e, η.toFun u₀ · e smooth on each component) :
-  LinearizationSplitting G d η u₀ 0 hu₀`.
+- `LinearizationSplitting.ofDelbarEqZero G (h : ∀ z, delbar J u₀ z = 0)
+  (hη : ∀ i e, ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v ↦
+    (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
+  LinearizationSplitting G d η u₀ 0 hu₀`, for `[I.Boundaryless]`.
 - `sobolevDomain E A p k d hkp`, for
   `hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p`: the submodule of
   `(∀ i, SobolevSection (A i) volume p (k + 1)) × E` of the pairs whose
@@ -539,7 +540,8 @@ The properties of the Gromov topology, and the hypotheses. Imports
 - `CompactnessHypothesis Jfam g n β` and `GluingHypothesis Jfam g n β`
   (*Decisions*), with the boundary version of the product model when `P`
   is `unitInterval`, and the orientation part stated with the orientation
-  sheaves of *Virtual fundamental class* (`OrientationSheaf.lean`).
+  sheaves of *Virtual fundamental class*
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`).
 
 ### `Stabilization.lean`
 
@@ -647,7 +649,9 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
   nodal curves, and does not use the genus-zero trees.
 - ***Virtual fundamental class* (part 68).** The orientation sheaves of
   manifolds and the virtual orientation sheaf with its characterizing
-  isomorphisms on charts (`OrientationSheaf.lean`); the virtual
+  isomorphisms on charts
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`); the virtual
   fundamental class, the union of two atlases with one index set, and the
   class's disjoint-union and cobordism properties (`VirtualClass/Basic.lean`,
   `Topology/ImplicitAtlas/Union.lean`, `VirtualClass/Properties.lean`).
@@ -675,7 +679,8 @@ In order; each names what it waits for.
    `delbar`, and 4, for the charts.
 7. `Thickening.lean`: the regular locus. Waits for 2 and 6.
 8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
-   hypothesis, and for `OrientationSheaf.lean` of
+   hypothesis, and for
+   `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` of
    *Virtual fundamental class* for the orientation part of the gluing
    hypothesis.
 9. `Stabilization.lean`. Waits for 3 and 7.
