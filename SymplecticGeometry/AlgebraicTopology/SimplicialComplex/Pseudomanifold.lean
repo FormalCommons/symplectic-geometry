@@ -318,7 +318,7 @@ theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : K.vertices ⊆ S) :
   classical
   rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
     ← pseudomanifoldBoundary_map Subtype.val_injective,
-    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
+    map_val_restrict_of_vertices_subset hS]
 
 end Map
 
@@ -561,7 +561,7 @@ variable {K k} {S : Set ι}
 theorem isPseudomanifold_restrict_iff (hS : K.vertices ⊆ S) :
     (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
   rw [← isPseudomanifold_map_iff Subtype.val_injective,
-    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
+    map_val_restrict_of_vertices_subset hS]
 
 end Restrict
 

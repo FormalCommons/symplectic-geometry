@@ -17,6 +17,8 @@ the value `none` by `i`. It can fail to be injective only where `q` takes both v
 Where `q` avoids `none` on the image of an injective map `s : κ → ι`, it restricts along `s` to an
 embedding `κ ↪ α`.
 
+Along `some`, the map `e.optionMap` of an embedding `e : α ↪ β` is `e` followed by `some`.
+
 In the other direction, an embedding `q : ι ↪ β` that takes at most one value outside a predicate
 `p` gives an embedding `ι ↪ Option {b // p b}`, which sends the position of that value to `none`.
 
@@ -30,6 +32,8 @@ In the other direction, an embedding `q : ι ↪ β` that takes at most one valu
   `none` along an injective map gives an embedding into `α` along it.
 * `Function.Embedding.exists_eq_trans_some_of_ne_none`: an embedding into `Option α` that avoids
   `none` factors through `some`.
+* `Function.Embedding.some_trans_optionMap`: `some` followed by `e.optionMap` is `e` followed by
+  `some`.
 * `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
   gives an embedding into `Option {b // p b}`.
 -/
@@ -81,6 +85,12 @@ theorem exists_eq_trans_some_of_ne_none (h : ∀ k, q k ≠ none) :
     ∃ q' : ι ↪ α, q = q'.trans Function.Embedding.some := by
   obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Function.injective_id h
   exact ⟨q', Function.Embedding.ext fun j ↦ by simpa using hq' j⟩
+
+/-- The embedding `some` followed by `e.optionMap` is `e` followed by `some`. -/
+@[simp]
+theorem some_trans_optionMap {β : Type*} (e : α ↪ β) :
+    Function.Embedding.some.trans e.optionMap = e.trans Function.Embedding.some :=
+  ext fun _ ↦ rfl
 
 /-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
 to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding
