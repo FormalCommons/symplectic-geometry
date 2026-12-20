@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedProd.Orientation

@@ -52,7 +52,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
 * `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` with `K.map f ≤ L` as a
-  simplicial map from `addSingletons ι K` to `addSingletons κ L`.
+  simplicial map from `addSingletons ι K` to `addSingletons κ L`; it sends the identity to the
+  identity and composites to composites (`PreAbstractSimplicialComplex.addSingletonsMap_id`,
+  `PreAbstractSimplicialComplex.addSingletonsMap_comp`).
 * `PreAbstractSimplicialComplex.addSingletonsCellMap`: for injective `f`, its injective map on
   cells. A cell of `addSingletons κ L` with vertices in the range of `f` is an image cell when
   the faces of `L` with such vertices come from `K`
@@ -258,6 +260,18 @@ variable (f) in
 @[simp]
 theorem coe_addSingletonsMap (h : K.map f ≤ L) : ⇑(addSingletonsMap f h) = f :=
   SimplicialMap.coe_ofMapLE f _
+
+/-- `addSingletonsMap` of the identity vertex map is the identity simplicial map. -/
+@[simp]
+theorem addSingletonsMap_id [DecidableEq ι] (h : K.map id ≤ K) :
+    addSingletonsMap id h = SimplicialMap.id _ :=
+  DFunLike.ext _ _ fun _ ↦ by simp
+
+/-- `addSingletonsMap` of a composite of vertex maps is the composite of the simplicial maps. -/
+theorem addSingletonsMap_comp {τ : Type*} [DecidableEq τ] {P : PreAbstractSimplicialComplex τ}
+    {f' : κ → τ} (h : K.map f ≤ L) (h' : L.map f' ≤ P) (h'' : K.map (f' ∘ f) ≤ P) :
+    addSingletonsMap (f' ∘ f) h'' = (addSingletonsMap f' h').comp (addSingletonsMap f h) :=
+  DFunLike.ext _ _ fun _ ↦ by simp
 
 /-- For an injective vertex map `f`, the simplicial map `addSingletonsMap f h` is injective. -/
 theorem addSingletonsMap_injective (hf : Function.Injective f) (h : K.map f ≤ L) :

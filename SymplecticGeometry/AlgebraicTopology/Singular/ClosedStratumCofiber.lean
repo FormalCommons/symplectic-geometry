@@ -29,7 +29,8 @@ proof of Proposition 6.2.3. The stratified chains of `M^{≤t}` at `p` are the i
   `SymplecticGeometry.stratifiedChainsToPointCompl` for `M^{<t}`, with the coboundaries into the
   line of `t` (`SymplecticGeometry.StratumLines.coboundaryToTop`). Read in Tau Ceti's relative
   singular chains `TopPair.singularChainComplex`, it is
-  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains`.
+  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains`, the map
+  `SymplecticGeometry.stratifiedChainsToPointComplSingularChains` for `M^{<t}`.
 * `SymplecticGeometry.closedStratumBoundaryToCompl`: for a set `A` of `M^{≤t}` that meets
   `M^{<t}` at most in `p`, the chain map from the stratified chains of `M^{<t}` at `p`, of
   dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ A)` with coefficients in the
@@ -121,19 +122,22 @@ theorem closedStratumBoundaryToBoundaryPointChains_def :
 /-- The chain map `closedStratumBoundaryToBoundaryPointChains`, read in Tau Ceti's relative
 singular chains `TopPair.singularChainComplex` of `(M^{<t}, M^{<t} \ {p})` with coefficients in the
 line of `t`, which agree with the values of `TopPair.singularChainComplexFunctor` only up to
-`TopPair.singularChainComplexFunctor_obj_obj`. -/
+`TopPair.singularChainComplexFunctor_obj_obj`: the map `stratifiedChainsToPointComplSingularChains`
+of `M^{<t}` for the coboundaries into the line of `t`. -/
 def closedStratumBoundaryToBoundaryPointSingularChains :
     stratifiedChains p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
       (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of (σ ⁻¹' Iio t)))).singularChainComplex
         (L.line t) :=
-  closedStratumBoundaryToBoundaryPointChains p L h ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)
+  stratifiedChainsToPointComplSingularChains p (L.restrictPreimage (Iio t)) (dim t - 1)
+    (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+    (notMem_empty p) (L.coboundaryToTop t) (L.isTopSignCompatible_coboundaryToTop t p)
 
 theorem closedStratumBoundaryToBoundaryPointSingularChains_def :
     closedStratumBoundaryToBoundaryPointSingularChains p L h =
-      closedStratumBoundaryToBoundaryPointChains p L h ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
+      stratifiedChainsToPointComplSingularChains p (L.restrictPreimage (Iio t)) (dim t - 1)
+        (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+        (notMem_empty p) (L.coboundaryToTop t) (L.isTopSignCompatible_coboundaryToTop t p) :=
   (rfl)
 
 /-- The chain map from the stratified chains of the boundary `M^{<t}` of the closed stratum

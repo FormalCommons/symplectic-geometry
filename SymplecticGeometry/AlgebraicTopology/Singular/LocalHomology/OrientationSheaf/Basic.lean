@@ -33,6 +33,7 @@ import TauCeti.Geometry.Manifold.Boundary.Invariance
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
 
 /-!
 # The orientation sheaves of a manifold with boundary
@@ -156,7 +157,12 @@ such a point `SymplecticGeometry.orientationSheafRelBoundaryStalkIso` compares t
 two sheaves through the excision map `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)`. For a manifold
 without boundary, `SymplecticGeometry.orientationSheafStalkLocalHomologyIso` identifies the stalk
 at `x` with `Hₙ(M, M ∖ {x}; k)` through `orientationSheafIso`. Each comes with a lemma that
-computes it on germs.
+computes it on germs. Over a nontrivial ring `k`, a chart identifies these local homology groups
+with `k` (`TauCeti.nontrivial_localHomology_singleton`), so the stalks of the orientation sheaf
+are nontrivial at the points of `M°`
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_of_mem_interior`) and at every point of a
+manifold without boundary
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_modelWithCornersSelf`).
 
 `SymplecticGeometry.orientationSheafInteriorRestrictIsoOf` compares, on the interior `M°`, the
 sheaf of any K-sheaf `F` on `M` with the orientation sheaf, given an isomorphism of the pullback
@@ -190,7 +196,8 @@ sheaf to the orientation sheaf, an isomorphism on the stalks at the points of `M
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Geom. Topol. 20 (2016), 779–1034, Definition A.6.2.
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 3.3: orientations of `ℝⁿ` and of its
-  open subsets.
+  open subsets, and local homology of a manifold with coefficients in a ring, for the
+  nontriviality of the stalks.
 -/
 
 public section
@@ -1007,6 +1014,15 @@ theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens 
         (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x
         ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U) hx _)))
 
+variable [Nontrivial k] {M} in
+/-- Over a nontrivial ring `k`, the stalk of the orientation sheaf of `M` at a point of the
+interior `M°` is nontrivial. -/
+theorem nontrivial_stalk_orientationSheaf_of_mem_interior (x : I.interior M) :
+    Nontrivial ((orientationSheaf k M I).presheaf.stalk x.val) :=
+  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
+    (mem_chart_source E x) rfl
+  (orientationSheafInteriorStalkIso k M I x).toLinearEquiv.toEquiv.nontrivial
+
 end Interior
 
 section Boundaryless
@@ -1063,6 +1079,15 @@ theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx
   -- `rfl`: the image of a morphism of sheaves under `TopCat.Sheaf.forget` is its underlying
   -- morphism of presheaves by definition
   rfl
+
+variable [Nontrivial k] {M} in
+/-- Over a nontrivial ring `k`, every stalk of the orientation sheaf of a manifold `M` without
+boundary, charted on `E`, is nontrivial. -/
+theorem nontrivial_stalk_orientationSheaf_modelWithCornersSelf (x : M) :
+    Nontrivial ((orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x) :=
+  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
+    (mem_chart_source E x) rfl
+  (orientationSheafStalkLocalHomologyIso k M x).toLinearEquiv.toEquiv.nontrivial
 
 end Boundaryless
 
