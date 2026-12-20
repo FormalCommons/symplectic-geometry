@@ -475,8 +475,8 @@ Imports `Stratum/Order.lean`.
   those of $[0,\infty)^G\times\mathbb R^N$ through the local charts), and
   the three compatibilities as isomorphisms with subatlases and products.
   Milestone `3CR0Y`, the atlases.
-- `ImplicitAtlas.IsEquivariant`: a lift of the action of `H` to the index
-  sets and atlases, compatible with the identifications.
+- `ImplicitAtlas.EquivariantStructure`, a structure: a lift of the action of
+  `H` to the index sets and atlases, compatible with the identifications.
 - `ImplicitAtlas.pullback`, and `ImplicitAtlas.restrict` to a family of
   sub-index-sets, which is again an atlas when it satisfies the covering
   axiom on every triple (`ImplicitAtlas.restrict_of_covers`), for the
@@ -522,7 +522,7 @@ Imports `Stratum/Order.lean`.
 
 ### `Cofibrant.lean`
 
-- `FlowModule.boundaryColimit W t`: the colimit over the boundary strata,
+- `FlowModule.boundaryColimit W empty t`: the colimit over the boundary strata,
   with its map `boundaryInclusion` to `W.obj t`.
 - `FlowModule.IsCofibrant W`: every object projective in each degree, and
   `boundaryInclusion` injective with projective cokernel in each degree.

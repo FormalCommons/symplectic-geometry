@@ -23,7 +23,8 @@ the support exactly when one of its strata has factors whose objects are all not
 * `FlowModule.isUpperSet_strata`: a stratum above a stratum of `W` is a stratum of `W`, since a
   merge applies a product map and an added vertex a face map to factors in the support
   (`Stratum.Step.mem_strata`); hence `FlowModule.top_mem_strata_iff` and
-  `FlowModule.nonempty_strata_iff`: `W` has a stratum at `t` exactly when `t` is in the support.
+  `FlowModule.nonempty_strata_iff`: `W` has a stratum at `t` exactly when `t` is in the support,
+  and `FlowModule.strata_eq_empty_iff`: it has none exactly when `t` is not.
 * `FlowModule.prod_mem_strata`, `FlowModule.face_mem_strata`: the product of strata of `W` along
   a product of triples, and the face of a stratum of `W`, are strata of `W`;
   `FlowModule.prod_mem_strata_iff`: such a product is a stratum of `W` exactly when both factors
@@ -99,6 +100,10 @@ theorem top_mem_strata_iff : Stratum.top t ∈ W.strata empty t ↔ t ∈ W.supp
 theorem nonempty_strata_iff : (W.strata empty t).Nonempty ↔ t ∈ W.support empty :=
   ⟨fun ⟨s, hs⟩ ↦ top_mem_strata_iff.1 (isUpperSet_strata (Stratum.le_top s) hs),
     fun h ↦ ⟨_, top_mem_strata_iff.2 h⟩⟩
+
+/-- A flow module has no stratum at `t` exactly when `t` is not in its support. -/
+theorem strata_eq_empty_iff : W.strata empty t = ∅ ↔ t ∉ W.support empty := by
+  rw [← nonempty_strata_iff, Set.not_nonempty_iff_eq_empty]
 
 variable {t₁ t₂ t' : Triple P} {k : ℕ}
 
