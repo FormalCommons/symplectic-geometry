@@ -620,7 +620,8 @@ theorem gluedCurveHomeomorph_contraction_addMark_nodeOfFlag (hC : C.IsStable) (f
   intro e
   -- The new mark is the point `1` of the new sphere `none`.
   rw [bubbleNode_marking, bubbleNodeMarking_point_none, contraction_def]
-  -- The stabilization contracts the new sphere and stops.
+  -- The stabilization contracts the new sphere and stops. The type of `e` is that of the lemma by
+  -- `forget_def`, which cannot be rewritten in it while the goal depends on `e`.
   refine (gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq
     (by rw [hn]; exact stabilizeAux_succ_reindex_bubbleNode f hC hb hs n) hs
     (contractBridgeBubbleNodeIso C _ _ _) e _).trans ?_
