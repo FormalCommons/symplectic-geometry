@@ -153,7 +153,10 @@ private theorem thomShortComplex_shortExact : (thomShortComplex R P).ShortExact 
   refine ShortComplex.shortExact_of_iso ?_
     ((thomPair (ULift.{u} ℂ) (lineBundle P)).shortExact_singularChainComplexShortComplex
       (ModuleCat.of R R))
-  refine ShortComplex.isoMk (Iso.refl _) (asIso _) (Iso.refl _) ?_ ?_
+  -- The ascription elaborates `asIso` before unifying with the middle object of the sequence,
+  -- so that instance search sees the quotient map itself.
+  refine ShortComplex.isoMk (Iso.refl _)
+    (asIso ((lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R)) :) (Iso.refl _) ?_ ?_
   · exact Category.id_comp _
   · exact (singularChainComplexπ_comp_lineBundlePairToThomPair R P).trans
       (Category.comp_id _).symm
@@ -294,8 +297,11 @@ private theorem thomComparison_app_eq :
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
   · rw [thomComparison_app, inl_v_thomComparisonApp_f]
-    simp [CochainComplex.mappingCone.mapOfHomotopy, inl_v_complConeDesc_f, inr_f_complConeDesc_f,
-      CochainComplex.HomComplex.Cochain.ofHomotopy, squareHomotopy]
+    -- `simp only` rather than `rw`: the left side depends on the morphisms being rewritten.
+    simp only [HomologicalComplex.comp_f, CochainComplex.mappingCone.inl_v_mapOfHomotopy_f_assoc,
+      Preadditive.add_comp, Category.assoc, inl_v_complConeDesc_f, inr_f_complConeDesc_f,
+      comp_zero, zero_add, squareHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply,
+      add_zero]
     have h := Homotopy.extend_hom_comm
       (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).compLeft
         (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)))
