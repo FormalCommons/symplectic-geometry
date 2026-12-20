@@ -1,0 +1,150 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.CollarPoint
+
+/-!
+# The map at an interior point against the boundary of a top closed stratum
+
+Let `σ : M → S` be a cell-like stratification by a finite poset of a Hausdorff manifold `M` of
+dimension `d` with boundary `B`, `p ∉ B` a point, `t` a stratum with `σ p < t` and `dim t = d`, and
+`c` collar data of the boundary `M^{<t}` in `Y = M^{≤t}` at `p`. This file shows that, in each
+degree `j + 1`, the map induced by `SymplecticGeometry.stratifiedChainsToPointCompl` for `M`, from
+the homology of the stratified chains at `p` to the local homology `Hⱼ₊₁(M, M \ {p})`, is `-1`
+times the composite of
+
+* the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` to `M^{≤t}`, with `k = 0`,
+  read through `HomologicalComplex.extendHomologyIso`;
+* `SymplecticGeometry.closedStratumHomologyIso`, from degree `j + 1` of the stratified chains of
+  `M^{≤t}` at `p` to degree `j` of those of `M^{<t}`;
+* the map induced by `stratifiedChainsToPointCompl` for `M^{<t}`, with the coboundaries into the
+  line of `t` followed by `e t` as coefficients
+  (`StratumLines.isTopSignCompatible_coboundaryToTop`);
+* the isomorphism `SymplecticGeometry.CollarChartData.localHomologyIso`, from
+  `Hⱼ(M^{<t}, M^{<t} \ {p})` to `Hⱼ₊₁(M, M \ {p})`.
+
+This is `SymplecticGeometry.CollarChartData.homologyMap_stratifiedChainsToPointCompl_eq_neg`.
+
+## How the proof goes
+
+Both sides are composed on the left with the map from the stratified chains along the collar
+segment to those at `p`, a quasi-isomorphism
+(`SymplecticGeometry.CollarChartData.quasiIso_stratifiedChainsAlongHom_segmentFamily`). By
+`SymplecticGeometry.stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl`, the left side
+becomes the map to `(M, M \ c.segment)` followed by the restriction to `p`. That restriction is
+the restriction to the collar point `q` followed by the chart comparison from `q` to `p`
+(`CollarChartData.localHomologyRestriction_segment_comp_localHomologyChartIso_hom`).
+So the pieces of the top strata other than `t` are shown to vanish through the pair
+`(M, M \ c.segment)`, which each of their closed strata meets only inside the family of the
+collar segment. Read at `q`, the map to `(M, M \ c.segment)` is the summand of `t`, read in
+`(Y, Y \ {q})` and included into `(M, M \ {q})`
+(`CollarChartData.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map`).
+For `k = 0` and the coefficients `e t`, the identity
+`homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap` compares that
+reading with the collar suspension of the boundary and brings in the sign `-1`, which comes from
+comparing the connecting map of the triple `(Y, Y \ {q}, Y \ c.segment)` with the one behind
+`closedStratumHomologyIso`. Last, the inclusion `(Y, Y \ {q}) ⟶ (M, M \ {q})` is the middle step
+of `localHomologyIso`. The proof does not use that `q` lies in the stratum `t`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), proof of Proposition 6.2.3][Pardon2016]
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Set HomologicalComplex TauCeti
+
+universe w v u
+
+namespace SymplecticGeometry
+
+namespace CollarChartData
+
+variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
+  [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] [T2Space M]
+  {σ : M → S} {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
+  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) (p : M) E)
+  {d : ℤ} {R : C} {B : Set M} (hMd : TauCeti.IsManifoldBoundaryPair univ B d)
+  (hpB : (p : M) ∉ B) (htd : dim t = d) (e : ∀ t, dim t = d → (L.line t ⟶ R))
+  (he : L.IsTopSignCompatible (p : M) d e)
+
+attribute [local instance] Abelian.hasFiniteBiproducts
+
+/-- **The map at an interior point through the boundary of a top closed stratum.** Let `M` be a
+Hausdorff manifold of dimension `d` with boundary `B` and a cell-like stratification `σ` by a
+finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and `dim t = d`. Let `c` be collar data of
+`M^{<t}`, a manifold without boundary of dimension `dim t - 1`, in `M^{≤t}` at `p`. In each degree
+`j + 1`, the map induced by `stratifiedChainsToPointCompl` for `M` to `Hⱼ₊₁(M, M \ {p}; R)` is
+`-1` times: the restriction `stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
+`HomologicalComplex.extendHomologyIso`), then `closedStratumHomologyIso` to degree `j` of the
+stratified chains of `M^{<t}` at `p`, then the map induced by `stratifiedChainsToPointCompl` for
+`M^{<t}` with the coboundaries into the line of `t` followed by `e t` as coefficients, then the
+isomorphism `CollarChartData.localHomologyIso` from `Hⱼ(M^{<t}, M^{<t} \ {p}; R)`.
+
+This is a step of Pardon's proof of Proposition 6.2.3. The sign `-1` comes from the sign
+conventions of the library's homotopy cofibers. -/
+theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
+    homologyMap (stratifiedChainsToPointCompl (p : M) L d h hMd hpB e he ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (j + 1) =
+      -(homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
+            (by simp [htd])) (j + 1) ≫
+          ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
+              (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
+            (ComplexShape.embeddingDownNatAdd 0)
+            (ComplexShape.embeddingDownNatAdd_f 0 (j + 1))).hom ≫
+          (closedStratumHomologyIso p L h hM (j + 1) j rfl).hom ≫
+          homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
+              (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p)
+              (fun s hs ↦ L.coboundaryToTop t s hs ≫ e t htd)
+              ((L.isTopSignCompatible_coboundaryToTop t p).comp (e t htd)) ≫
+            eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+          (c.localHomologyIso R j).hom) := by
+  set α := stratifiedChainsAlongHom L d c.inter_segmentFamily_subset (fun _ ↦ {(p : M)})
+    (fun _ _ _ ↦ inter_subset_right) c.inter_singleton_subset_segmentFamily h
+  have : QuasiIso α := c.quasiIso_stratifiedChainsAlongHom_segmentFamily L d h
+  have hval : TopPair.singularHomologyMap
+      (TopPair.ofSubsetComplSingletonSubtypeValMap (c.collar (c.base, CollarModel.half))) R
+        (j + 1) = localHomologyMap R _ c.subtypeVal_preimage_subset (j + 1) := by
+    rw [localHomologyMap_def]
+    congr 1
+    exact TopPair.hom_ext_of_fst _ (by
+      rw [TopPair.ofSubsetComplSingletonSubtypeValMap_fst, TopPair.ofSubsetMap_fst])
+  have T := c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
+    p L h hM (d := d) (k := 0) (by simp [htd]) j (e t htd)
+  have P := c.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map p L h hM hMd hpB htd e he
+    (j + 1)
+  have N := stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl L d
+    c.inter_segmentFamily_subset h hMd hpB c.segmentFamily_subset_preimage_Ici e he
+    (fun _ _ _ ↦ inter_subset_right) c.inter_singleton_subset_segmentFamily
+    (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) (singleton_subset_iff.2 c.mem_segment)
+    (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
+    (fun _ _ ↦ inter_subset_right)
+  rw [← cancel_epi (homologyMap α (j + 1)), ← homologyMap_comp, ← Category.assoc, N,
+    Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom, ← Category.assoc,
+    homologyMap_comp, c.localHomologyIso_hom, ← hval, Preadditive.comp_neg]
+  rw [show homologyMap (TopPair.singularChainComplexMap _ R) (j + 1) =
+      localHomologyRestriction R (singleton_subset_iff.2 c.mem_segment) (j + 1) by
+        rw [localHomologyRestriction_def],
+    ← c.localHomologyRestriction_segment_comp_localHomologyChartIso_hom R,
+    localHomologyRestriction_def, reassoc_of% P]
+  -- `T` is stated in degree `j + 1 + 0`, which is `j + 1` only by unfolding `Nat.add`, so it is
+  -- applied with `erw` and the two sides are then closed by `rfl`
+  erw [reassoc_of% T]
+  simp only [Preadditive.neg_comp, Category.assoc]
+  rfl
+
+end CollarChartData
+
+end SymplecticGeometry
+
+end
