@@ -144,7 +144,7 @@ private theorem uliftSingularHomologyMap_euclideanSpace_succ (n : ℕ) :
           (n + 1))) =
       (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
   rw [coe_euclideanSpace_succ_apply_zero n]
-  have h := TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap
+  have h := TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap (k := ℤ)
     (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.ulift : ULift.{0} (Fin (n + 1)) ≃ Fin (n + 1))
       ).toContinuousLinearEquiv.complZeroPairIso.hom
     (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
