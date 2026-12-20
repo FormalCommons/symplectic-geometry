@@ -38,9 +38,6 @@ this square forces the identification to commute with the differentials.
 * `TauCeti.coe_cellularChainRealizationSubcomplexLinearEquiv`: as a chain of `K`, the image of a
   cellular chain of the polyhedron of `M` is the image under Tau Ceti's
   `TauCeti.cellularChainRealizationLinearEquiv` of its pushforward to `|K|`.
-* `TauCeti.cellularChainRealizationSubcomplexLinearEquiv_comp_ι_f`: the same, in each degree, as
-  morphisms of modules: followed by the inclusion of the chains supported on `M`, the linear
-  equivalence is the cellular chain map of the inclusion followed by the absolute isomorphism.
 * `TauCeti.cellularChainComplexRealizationSubcomplexIso K R M`: the isomorphism of chain
   complexes between the cellular chains of the polyhedron of `M` and
   `TauCeti.orderedSimplicialChainComplexOn K R M`.
@@ -143,7 +140,7 @@ inclusion of the chains supported on `M` into all chains is the cellular chain m
 inclusion of the polyhedron of `M` into `|K|` followed by
 `TauCeti.cellularChainComplexRealizationIso`. -/
 @[reassoc]
-theorem cellularChainRealizationSubcomplexLinearEquiv_comp_ι_f (n : ℕ) :
+private theorem cellularChainRealizationSubcomplexLinearEquiv_comp_ι_f (n : ℕ) :
     letI := realizationCWComplex K
     eqToHom (cellularChainComplex_X _ _ n) ≫
         (cellularChainRealizationSubcomplexLinearEquiv K R M n).toModuleIso.hom ≫
