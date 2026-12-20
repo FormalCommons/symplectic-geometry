@@ -763,7 +763,7 @@ theorem normalSliceMap_bandCellClass_self_zero
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
         (bandCellClass D 0 hfs hcompact hcrit q) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
-        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 1 := by
   rw [normalSliceMap_bandCellClass_self,
     singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero]
 
@@ -780,7 +780,7 @@ theorem normalSliceMap_bandCellClass_self_succ {n : ℕ}
       manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = n + 1}) :
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
         (bandCellClass D (n + 1) hfs hcompact hcrit q) =
-      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
+      (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv 1 := by
   rw [normalSliceMap_bandCellClass_self,
     singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ]
 
@@ -861,7 +861,7 @@ theorem normalSliceMap_eq_bandCellEquiv_smul_zero
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
       (bandCellEquiv D 0 hcompact hcrit hf x q * ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
         localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
-          ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
+          ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 1 := by
   rw [normalSliceMap_eq_bandCellEquiv_smul, ← normalSliceMap_bandCellClass_self D q hf.contMDiff
       hcompact hcrit,
     normalSliceMap_bandCellClass_self_zero]
@@ -879,7 +879,7 @@ theorem normalSliceMap_eq_bandCellEquiv_smul_succ {n : ℕ}
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hf.contMDiff hcompact hcrit x =
       (bandCellEquiv D (n + 1) hcompact hcrit hf x q *
           ((𝔬.normalizedSign q.val.val : ℤˣ) : ℤ)) •
-        (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
+        (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv 1 := by
   rw [normalSliceMap_eq_bandCellEquiv_smul, ← normalSliceMap_bandCellClass_self D q hf.contMDiff
       hcompact hcrit,
     normalSliceMap_bandCellClass_self_succ]

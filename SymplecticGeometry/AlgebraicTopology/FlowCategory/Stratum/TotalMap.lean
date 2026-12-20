@@ -393,14 +393,10 @@ theorem stratumMap_face_prod_top {k : ℕ} (h : t'.IsProd t₁ t₂) (hf : t.IsF
       eqToHom (by rw [totalObj_def, factors_face, factors_prod, factors_top, factors_top]; rfl) ≫
         (α_ _ _ _).inv ≫ (W.prod h ▷ 𝟙_ C) ≫
         eqToHom (by rw [totalObj_def, factors_face, factors_top]; rfl) := by
-  have hm : 1 < ((Stratum.prod h (top t₁) (top t₂)).face hf).m := by simp
-  have he : ((Stratum.prod h (top t₁) (top t₂)).face hf).merge 1 one_pos hm = (top t').face hf := by
-    rw [merge_face hf _ 1 one_pos (by simp), merge_prod_top]
-  rw [W.stratumMap_eq_comp_eqToHom (Stratum.le_merge _ 1 one_pos hm) he, stratumMap_merge,
-    W.mergeMap_eq_listProdMap _ 1 one_pos hm h (pre := []) (post := []) rfl
-      (by rw [factors_face, factors_prod, factors_top, factors_top]; rfl)
-      (by rw [he, factors_face, factors_top]; rfl)]
-  simp [listProdMap_nil]
+  have e := W.totalMap_prod_top h
+  rw [totalMap_def, ← Iso.eq_comp_inv] at e
+  rw [W.stratumMap_face hf (Stratum.prod h (top t₁) (top t₂)).le_top, e]
+  simp [totalObjTopIso_def]
 
 end FlowModule
 
