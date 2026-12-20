@@ -21,7 +21,8 @@ With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` on `X_J
 `X_I^reg`, the map `s_(J ∖ I) : X_J^reg → E_(J ∖ I)` is a normal coordinate of this slice in the
 sense of `SymplecticGeometry.IsNormalCoordinate`
 (`TauCeti.ImplicitAtlasWithBoundary.isNormalCoordinate_regLocusSlice`). Its normal slice charts
-(`TauCeti.ImplicitAtlasWithBoundary.exists_isNormalSliceChart_regLocusSlice`) are the local
+(`TauCeti.ImplicitAtlasWithBoundary.exists_isNormalSliceChart_regLocusSlice`, from
+`TauCeti.ImplicitAtlasWithBoundary.isNormalSliceChart_of_product`) are the local
 product charts of the atlas (`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`),
 cut down to an open part of `X_J^reg` over which the footprints of `Z_IJ` are regular
 (`TauCeti.ImplicitAtlas.Core.exists_isOpen_forall_footprintMap_mem_regLocus`), with their two
@@ -68,6 +69,8 @@ def regLocusSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regLocus J) :=
   {y | ∃ hy : (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
     𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I}
 
+/-- A point of `X_J^reg` lies in the slice over `X_I^reg` when it lies in `Z_IJ` and its footprint
+lies in `X_I^reg`. -/
 theorem mem_regLocusSlice {I J : Finset A} {h : I ⊆ J} {y : 𝒜.regLocus J} :
     y ∈ 𝒜.regLocusSlice h ↔ ∃ hy : (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
       𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I :=
@@ -79,7 +82,7 @@ with its factors swapped and its first factor read in the model of `X_I^reg` thr
 embedding `Φ`, is a normal slice chart of the slice `Z_IJ` over `X_I^reg`, provided that on the
 source of `e` a point lies off the boundary `∂X_J` exactly when `Φ` sends its first coordinate
 into the interior of the range of the model. -/
-private theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {M : Type*}
+theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {M : Type*}
     [TopologicalSpace M] [Nonempty M] {n : ℕ} {Φ : M → HalfSpaceOrSelf.{w} n}
     (hΦ : IsOpenEmbedding Φ)
     (e : OpenPartialHomeomorph (T J) (M × ((α : ↥(J \ I)) → E α))) {W : Set (T J)}
@@ -117,9 +120,7 @@ private theorem isNormalSliceChart_of_product {I J : Finset A} (h : I ⊆ J) {M 
 /-- **Normal slice charts of `Z_IJ`.** For `I ⊆ J`, each point `x` of the slice `Z_IJ` of
 `X_J^reg` over `X_I^reg` lies in the source of a normal slice chart of the slice for the normal
 coordinate `s_(J ∖ I)`, with values in `E_(J ∖ I) × HalfSpaceOrSelf (regLocusDim I)`, for the
-charts `regLocusChartedSpace` of `X_J^reg`. It is the local product chart of the atlas at `x`
-(`exists_openPartialHomeomorph`), restricted to an open part of `X_J^reg`, with its factors
-swapped and its first factor read in the model of `X_I^reg`. -/
+charts `regLocusChartedSpace` of `X_J^reg`. -/
 theorem exists_isNormalSliceChart_regLocusSlice {I J : Finset A} (h : I ⊆ J) (x : 𝒜.regLocus J)
     (hx : x ∈ 𝒜.regLocusSlice h) :
     letI := 𝒜.regLocusChartedSpace J
