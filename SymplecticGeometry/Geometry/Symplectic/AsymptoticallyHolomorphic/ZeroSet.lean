@@ -750,7 +750,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt [CompactS
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
           (n := 2 * j + 1) (by omega)).mapFundamentalClass (by omega)
-        ⟨Subtype.val, continuous_subtypeVal⟩ := by
+        (ContinuousMap.subtypeVal _) := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
@@ -818,7 +818,9 @@ theorem exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [CompactSp
     inferInstance, Subtype.val, hi, Subtype.range_coe, ?_⟩
   convert singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc hF D hs hdom hE hk
     using 4
-  simp
+  -- `convert` leaves the two pull-backs of `σ` and `Subtype.val = (subtypeVal _).toFun`.
+  · simp
+  rfl
 
 /-- **The fundamental class of a symplectic set of points.** In the setting of
 `dualClass_zeroSet_of_norm_dbar_lt`, let `M` be a compact surface, so that the zero set `Z` of `s`
@@ -853,7 +855,7 @@ theorem singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt_of_finran
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
-        ⟨Subtype.val, continuous_subtypeVal⟩ := by
+        (ContinuousMap.subtypeVal _) := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   have hL := VectorBundle.finrank_eq_one ℂ F L hF
   have hm : (∞ : ℕ∞ω) ≠ 0 := by simp
@@ -957,7 +959,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
             (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
               hE).isNondegenerate_mpullback.volumeOrientation hk).toHomologicalOrientation
             (n := 2 * j + 1) (by omega)).mapFundamentalClass (by omega)
-          ⟨Subtype.val, continuous_subtypeVal⟩) ∧
+          (ContinuousMap.subtypeVal _)) ∧
     ∀ hk : finrank ℝ E' = 0,
     letI := zeroSetChartedSpaceOfNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom hE
     haveI := isManifold_zeroSetOfNormDbarLt hc (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom hE
@@ -974,7 +976,7 @@ theorem dualClass_zeroSet_eq_complexEulerClass_of_norm_dbar_lt [CompactSpace M]
           (VectorBundle.finrank_eq_one ℂ F L hF) D hs hdom
             hE).isNondegenerate_mpullback.volumeOrientation (n := 0)
           hk).toHomologicalOrientationOfZeroDim.mapFundamentalClass hk
-        ⟨Subtype.val, continuous_subtypeVal⟩ := by
+        (ContinuousMap.subtypeVal _) := by
   have := ChartedSpace.secondCountable_of_sigmaCompact E M
   exact ⟨isTransverse_of_norm_dbar_lt (g := hc.riemannianBundle)
     (VectorBundle.finrank_eq_one ℂ F L hF) D

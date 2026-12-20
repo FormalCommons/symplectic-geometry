@@ -260,6 +260,8 @@ theorem coe_sourceComplRangeDiffeomorph_apply (hΨ : Ψ.target = openNbhd n ε)
 /-- The overlap on the side of `M`: `Ψ.source ∖ Z`, as an open subset of the outer piece. -/
 def outerOverlap (hf : ∀ q, f q ∈ Ψ.source ∧ Ψ (f q) = zeroSection q) :
     Opens (outerPiece hf) :=
+  -- Not `Opens.subtypeVal _`: this is the form of the domain of `Diffeomorph.nestedOpen`, from
+  -- which `gluingDiffeomorph` is built, and the two agree only after unfolding.
   Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ (sourceComplRange hf)
 
 /-- A point of the outer piece lies in the overlap exactly when it is in the source of `Ψ`. -/
@@ -280,6 +282,8 @@ variable (n l ε) in
 /-- The overlap on the side of the ball: the open shell `l < |w| < √(l² + ε²)`, as an open
 subset of the ball piece. -/
 def ballOverlap : Opens (ballPiece n l ε) :=
+  -- Not `Opens.subtypeVal _`: this is the form of the domain of `Diffeomorph.nestedOpen`, from
+  -- which `gluingDiffeomorph` is built, and the two agree only after unfolding.
   Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ (openShell n l ε)
 
 /-- A point of the ball piece lies in the overlap exactly when its Euclidean norm exceeds `l`. -/

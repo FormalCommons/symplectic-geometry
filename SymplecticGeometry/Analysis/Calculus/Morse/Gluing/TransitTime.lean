@@ -11,7 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
-# The one-box glued pair is Lipschitz in the transit time
+# The one-box glued pair and its level transit time are Lipschitz in the transit time
 
 Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` with the hypotheses of the
 continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, whose time-`h`
@@ -23,11 +23,24 @@ consists of an entrance point `x_t` and an exit point `y_t = Φ t x_t`. This fil
 every `η > 0` there is `T₀` such that `‖x_t - x_s‖ ≤ η * |t - s|` and `‖y_t - y_s‖ ≤ η * |t - s|`
 for all `s, t ≥ T₀`, uniformly over the discs.
 
+It follows that the time between two levels along the glued orbit grows with slope near `1` in
+the transit time. Let `ℓ` and `ℓ'` be real maps on `Eₛ × Eᵤ` that are Lipschitz near the two ends
+of the broken pair, such as the times at which an orbit crosses a level before the box and a
+level after it, so that `t + ℓ' y_t - ℓ x_t` is the time from the first level to the second along
+the glued orbit of transit time `t`. Then for every `θ > 0` there is `T₀` such that this time
+differs from `t` by a correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`, uniformly over the
+discs whose broken pairs have balls of one radius on which `ℓ` and `ℓ'` are `C`-Lipschitz.
+
 ## Main results
 
 * `SymplecticGeometry.exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`: the entrance
   and exit points of the one-box glued pairs are `η`-Lipschitz functions of the transit time on
   `[T₀, ∞)`, uniformly over the discs.
+* `SymplecticGeometry.exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`: so, for
+  maps `ℓ`, `ℓ'` that are Lipschitz near the two ends of the broken pair, standing for the times
+  at which an orbit crosses a level before and a level after the box, the time
+  `t + ℓ' y_t - ℓ x_t` between the two levels along the glued orbit differs from `t` by a
+  correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`.
 
 ## Implementation notes
 
@@ -265,6 +278,76 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     simp only [← dist_eq_norm]
     exact ⟨(dist_triangle_right _ _ _).trans (by linarith),
       (dist_triangle_right _ _ _).trans (by linarith)⟩
+
+/-- **The level transit time of the one-box glued pairs grows with slope near `1`.** Let `Φ`
+satisfy the hypotheses of
+`SymplecticGeometry.exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`, and let `ℓ` and
+`ℓ'` be real functions on `Eₛ × Eᵤ`, which stand for the times at which the orbit of a point
+crosses a level before and a level after the box. Then for every `θ > 0` there is
+`T₀` such that for every entrance disc `g₀` and exit disc `h₀` as there, around whose broken pair
+`((g₀ 0, 0), (0, h₀ 0))` the maps `ℓ` and `ℓ'` are `C`-Lipschitz on the closed balls of radius
+`ρ`, and for all transit times `s, t ≥ T₀`, a glued pair `x` of transit time `s` and a glued pair
+`y` of transit time `t` satisfy
+`|(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)| ≤ θ * |t - s|`.
+
+So the time `t + ℓ' y.2 - ℓ y.1` from the first level to the second along the glued orbit of
+transit time `t` through the box differs from `t` by a correction that is `θ`-Lipschitz in `t`
+on `[T₀, ∞)`. -/
+theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
+    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) (S' : ℝ≥0) (ρ₀' : ℝ) {K : ℝ≥0}
+    (hKu : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
+      ‖(Φ h p).2 - p.2‖ ≤ K * h)
+    (hKs : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
+      ‖(Φ h p).1 - p.1‖ ≤ K * h * ‖p.1‖)
+    (ℓ ℓ' : Eₛ × Eᵤ → ℝ) (C : ℝ≥0) {ρ : ℝ} (hρ : 0 < ρ) {θ : ℝ} (hθ : 0 < θ) :
+    ∃ T₀ : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
+      MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ h₀ : Eₛ → Eᵤ,
+        LipschitzOnWith S' h₀ (closedBall 0 ρ₀') →
+        LipschitzOnWith C ℓ (closedBall (g₀ 0, 0) ρ) →
+        LipschitzOnWith C ℓ' (closedBall (0, h₀ 0) ρ) → ∀ s ≥ T₀, ∀ t ≥ T₀,
+          ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀, ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g₀ h₀,
+            |(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)| ≤ θ * |t - s| := by
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
+  -- The glued pairs move by at most `η * |t - s|`, with `2 * C * η ≤ θ`, and stay within `ρ` of
+  -- the broken pair.
+  set η : ℝ := θ / (2 * C + 1) with hη_def
+  have hη : 0 < η := by positivity
+  have hCη : 2 * C * η ≤ θ := by
+    rw [hη_def, mul_div_assoc', div_le_iff₀ (by positivity)]
+    nlinarith
+  obtain ⟨T₁, hT₁⟩ := exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦs
+    hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' ρ₀' hKu hKs hη
+  obtain ⟨T₂, hT₂⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ
+    hΦ₁.toBoxEstimates hk hm hmε S S' hρ₀r ρ₀' hρ)
+  refine ⟨max T₁ T₂, fun g₀ hg₀ hg₀r h₀ hh₀ hℓ hℓ' s hs t ht x hx y hy ↦ ?_⟩
+  have hnear : ∀ u ≥ T₂, ∀ z ∈ boxGluingPairs Φ r ρ₀ ρ₀' {u} g₀ h₀,
+      z.1 ∈ closedBall (g₀ 0, 0) ρ ∧ z.2 ∈ closedBall (0, h₀ 0) ρ := by
+    intro u hu z hz
+    obtain ⟨u₁, hu₁, w, hw, hseg, z', hz', heq, rfl⟩ := mem_boxGluingPairs.1 hz
+    rw [mem_singleton_iff.1 hu₁] at hseg heq
+    exact hT₂ u hu g₀ hg₀ hg₀r h₀ hh₀ w hw z' hz' hseg heq
+  obtain ⟨hx₁, hx₂⟩ := hnear s (le_of_max_le_right hs) x hx
+  obtain ⟨hy₁, hy₂⟩ := hnear t (le_of_max_le_right ht) y hy
+  obtain ⟨h₁, h₂⟩ := hT₁ g₀ hg₀ hg₀r h₀ hh₀ s (le_of_max_le_left hs) t (le_of_max_le_left ht) x
+    hx y hy
+  have e₁ : |ℓ y.1 - ℓ x.1| ≤ C * (η * |t - s|) := by
+    rw [← Real.dist_eq]
+    exact (hℓ.dist_le_mul _ hy₁ _ hx₁).trans (by rw [dist_eq_norm]; gcongr)
+  have e₂ : |ℓ' y.2 - ℓ' x.2| ≤ C * (η * |t - s|) := by
+    rw [← Real.dist_eq]
+    exact (hℓ'.dist_le_mul _ hy₂ _ hx₂).trans (by rw [dist_eq_norm]; gcongr)
+  calc |(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)|
+      = |(ℓ' y.2 - ℓ' x.2) - (ℓ y.1 - ℓ x.1)| := by ring_nf
+    _ ≤ |ℓ' y.2 - ℓ' x.2| + |ℓ y.1 - ℓ x.1| := abs_sub _ _
+    _ ≤ 2 * C * η * |t - s| := by linarith
+    _ ≤ θ * |t - s| := by gcongr
 
 end SymplecticGeometry
 

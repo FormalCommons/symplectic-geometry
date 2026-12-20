@@ -4544,13 +4544,18 @@ Palais1960.
   the other: Lee's gives a smooth solution over a smooth parameter, this
   one a continuous solution over a topological parameter. The
   later uses of the theorem (#20197, #17598) need only continuity and
-  uniqueness, over parameter spaces that are not manifolds.
+  uniqueness, over parameter spaces that are not manifolds. Its form for a
+  manifold of parameters and a family that is jointly $C^n$, $n\ge1$, at the
+  base point, `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`
+  (same file), also gives only a continuous solution, and so still says
+  less than Lee's theorem there: the smoothness of the solution and its
+  derivative are not proved yet (#20659).
 - **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
   says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
-- **Issue:** #20741.
+- **Issue:** #20741; the form for smooth families, #20730.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
