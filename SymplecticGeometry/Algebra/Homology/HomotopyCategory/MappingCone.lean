@@ -522,7 +522,7 @@ lemma mappingConeInr_comp_mappingConeFunctorMap :
   -- In each degree the statement is Tau Ceti's `mappingCone.inr_f_map_f`. It is applied by
   -- `exact`: the components `mappingConeInr_app` and `mappingConeFunctorMap_app` have the target
   -- `(mappingConeFunctor τ).obj X`, which is `mappingCone (τ.app X)` only after unfolding, so
-  -- rewriting with them leaves composites that are not type-correct at reducible transparency.
+  -- rewriting with them leaves composites that are type-correct only up to that unfolding.
   ext X p
   exact mappingCone.inr_f_map_f (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X) p
