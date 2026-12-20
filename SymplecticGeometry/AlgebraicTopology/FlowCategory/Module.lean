@@ -172,20 +172,30 @@ lemma a_eq_of_heq {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') {x : P.P z} {y : P
 lemma pullback_P {Y : SemiSSet.{u}} (f : Y ⟶ Z) (y : Y.obj (op ⦋0⦌ₛ)) :
     (P.pullback f).P y = P.P (f.app _ y) := (rfl)
 
-/-- The grading of `P.pullback f` is that of `P`.
-
-It has low priority, so that `gr_cast` for `P.pullback f` rewrites the grading of a transported
-generator first: rewritten by this lemma instead, it becomes `P.gr` of a transport in
-`P.pullback f`, which `gr_cast` for `P` does not match. -/
-@[simp low]
+@[simp]
 lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).gr x = P.gr (z := f.app _ y) x := (rfl)
 
-/-- The action of `P.pullback f` is that of `P`. It has low priority for the reason given at
-`pullback_gr`, so that `a_cast` rewrites first. -/
-@[simp low]
+@[simp]
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
+
+/-- The grading of `P` on a generator transported in `P.pullback f` is that of the generator.
+This is `gr_cast` read through `pullback_gr`; `gr_cast` for `P` does not match it, since the
+transported generator is typed through `P.pullback f`. -/
+@[simp]
+lemma gr_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.gr (z := f.app _ y') ((P.pullback f).cast h x) = P.gr (z := f.app _ y) x := by
+  subst h; rfl
+
+/-- The action of `P` on a generator transported in `P.pullback f` is that on the generator:
+`a_cast` read through `pullback_a`, as `gr_pullback_cast` is for the grading. -/
+@[simp]
+lemma a_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.a (z := f.app _ y') ((P.pullback f).cast h x) = P.a (z := f.app _ y) x := by
+  subst h; rfl
 
 section Action
 
@@ -212,14 +222,14 @@ end Action
 /-- Transport in the pulled-back generators `P.pullback f` along `h : y = y'` is transport in `P`
 along `f y = f y'`.
 
-It is not `@[simp]`: `simp` rewrites the inner transport of a nested one first, and the result,
-`P.cast` applied to a term typed through `P.pullback f`, is matched neither by `cast_cast` for
-`P` nor by that for `P.pullback f`. -/
+It is not `@[simp]`: `simp` rewrites the inner transport of a nested one first, which leaves
+`(P.pullback f).cast h' (P.cast _ x)`, a transport in `P.pullback f` of a transport in `P`. Neither
+this lemma nor `cast_cast` for `P` or for `P.pullback f` matches that term. -/
 lemma pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
     (x : (P.pullback f).P y) : (P.pullback f).cast h x = P.cast (congrArg (f.app _) h) x :=
   (rfl)
 
--- `simp` combines the lemmas on `P.pullback f` with `gr_cast`, `a_cast` and `cast_cast`.
+-- `simp` combines the lemmas on `P.pullback f` with the cast lemmas.
 example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
     (x : (P.pullback f).P y) :
     (P.pullback f).gr ((P.pullback f).cast h x) = (P.pullback f).gr x := by
@@ -235,6 +245,18 @@ example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h :
     (P.pullback f).gr ((P.pullback f).cast h' ((P.pullback f).cast h x)) =
       P.gr (z := f.app _ y) x := by
   simp
+
+-- The same with `simp only`, which does not depend on how the default simp set orders lemmas.
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (h' : y' = y'') (x : (P.pullback f).P y) :
+    (P.pullback f).gr ((P.pullback f).cast h' ((P.pullback f).cast h x)) =
+      P.gr (z := f.app _ y) x := by
+  simp only [pullback_gr, cast_cast, gr_pullback_cast]
+
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.a (z := f.app _ y') ((P.pullback f).cast h x) = (P.pullback f).a x := by
+  simp only [pullback_a, a_pullback_cast]
 
 example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
     (h' : y' = y'') (x : (P.pullback f).P y) :
