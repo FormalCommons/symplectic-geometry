@@ -115,13 +115,11 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ : p₀ ∈ thickeningInChart s J b := mapsTo_thickeningChartSource b hxsrc
   -- Inside `W`, the zero set of `f_J` in the half-space is the whole zero set of `f_J`.
-  have hHW : {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-      (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))) p ∧
-        thickenedSectionInChart s J b p = 0} ∩ W =
+  have hHW : zeroSetHalfSpaceInChart s J b ∩ W =
       {p | thickenedSectionInChart s J b p = 0} ∩ W := by
     ext p
     simp only [mem_inter_iff, mem_ofPred_eq]
-    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨by simpa using le_of_lt h.2, h.1⟩, h.2⟩⟩
+    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨le_of_lt h.2, h.1⟩, h.2⟩⟩
   -- `e₀` is the chart of the zero set of `f_J` in the half-space near `p₀`.
   obtain ⟨n, hdim, e₀, hx₀, he₀W, hPe⟩ :=
     HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
@@ -134,12 +132,7 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
       Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
     rw [← Nat.cast_sum]
     omega
-  · rw [liftHalfSpaceChart_source]
-    refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ?_, ?_⟩
-    · rw [mem_preimage]
-      convert hx₀ using 1
-      exact Subtype.ext ((coe_inclusion _ _).trans (coe_thickeningChart_apply b _))
-    · exact congrArg Subtype.val (Homeomorph.symm_apply_apply _ _)
+  · exact mem_liftHalfSpaceChart_source b e₀ hxsrc hx₀
   · rw [liftHalfSpaceChart_source, disjoint_left]
     rintro _ ⟨q, hq, rfl⟩ hbd
     have hq0 : (q : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) ∈ W :=
