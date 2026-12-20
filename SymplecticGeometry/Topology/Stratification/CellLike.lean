@@ -300,6 +300,21 @@ theorem preimage_Iic_eq_empty_iff (h : IsCellLike σ dim) {s : S} :
   simpa [not_nonempty_iff_eq_empty] using
     (h.isCellLikeOn_univ.inter_preimage_singleton_nonempty_iff (s := s)).not.symm
 
+/-- In a cell-like stratification, a stratum `s` strictly below a stratum `t` with
+`dim t ≤ dim s` is empty: the dimension increases strictly along the strata above a point. -/
+theorem preimage_singleton_eq_empty_of_lt_of_dim_le (h : IsCellLike σ dim) {s : S} (hst : s < t)
+    (hd : dim t ≤ dim s) : σ ⁻¹' {s} = ∅ :=
+  eq_empty_of_forall_notMem fun x hx ↦ by
+    rw [mem_preimage, mem_singleton_iff] at hx
+    subst hx
+    exact (h.dim_lt_of_lt hst).not_ge hd
+
+/-- In a cell-like stratification, the closed stratum `X^≤s` of a stratum `s` strictly below a
+stratum `t` with `dim t ≤ dim s` is empty. -/
+theorem preimage_Iic_eq_empty_of_lt_of_dim_le (h : IsCellLike σ dim) {s : S} (hst : s < t)
+    (hd : dim t ≤ dim s) : σ ⁻¹' Iic s = ∅ :=
+  h.preimage_Iic_eq_empty_iff.2 (h.preimage_singleton_eq_empty_of_lt_of_dim_le hst hd)
+
 /-- **Dimensions in a diamond.** In a cell-like stratification, if `σ x < t < u` and
 `dim u = dim (σ x) + 2`, then `dim t = dim (σ x) + 1`. -/
 theorem dim_eq_add_one_of_mem_Ioo (h : IsCellLike σ dim) {x : X} (ht : t ∈ Ioo (σ x) u)
