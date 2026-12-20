@@ -135,6 +135,11 @@ theorem finite_ι (h : IsPrestableDomain g C) : Finite C.ι := by
   obtain ⟨_, -⟩ := h
   infer_instance
 
+/-- A prestable domain has finitely many flag pairs. -/
+theorem finite_flag (h : IsPrestableDomain g C) : Finite C.Flag := by
+  obtain ⟨_, _, _, -⟩ := h
+  infer_instance
+
 /-- The components of a prestable domain are Hausdorff. -/
 theorem t2Space (h : IsPrestableDomain g C) (i : C.ι) : T2Space (C.X i) := by
   obtain ⟨_, _, _, _, h, -⟩ := h
