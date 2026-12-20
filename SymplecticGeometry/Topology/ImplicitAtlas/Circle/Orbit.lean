@@ -5,11 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.Circle.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Topology.Circle.Orbit
 
 /-!
 # The Euler class of the Borel line bundle near an orbit
@@ -124,14 +124,9 @@ $H_{j+2}(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$, the cap product with the Eule
 (`gysin_eq_capEulerClass`), which vanishes (`eulerClass_thomCocycle_eq_zero_of_hom_orbit`). -/
 theorem homologyMap_inr_eq_zero_of_hom_orbit
     (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
-    homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 := by
-  have hg := gysin_eq_capEulerClass R P j
-  rw [eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f] at hg
-  -- The zero class lies in the cohomology of the Borel base written as `TopCat.of` of the orbit
-  -- space, the cap product takes it in that of `(base.obj P).fst`; the two agree only after
-  -- unfolding `base`, so `rw` cannot match the cap product of zero.
-  erw [LinearMap.map_zero] at hg
-  simpa using hg
+    homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 :=
+  homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j
+    (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
 
 include h in
 /-- **The transfer to $E(Y)$ is injective over an orbit.** Under the hypotheses of
@@ -142,10 +137,9 @@ it in the exact sequence (`exact_transfer`) is zero. -/
 theorem mono_homologyMap_triangle_mor₃_of_hom_orbit
     (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
     Mono (homologyMap (mappingCone.triangle
-      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) := by
-  have h0 := homologyMap_inr_eq_zero_of_hom_orbit x R h f j
-  rw [inr_def] at h0
-  exact (exact_transfer R P _).mono_g h0
+      ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) :=
+  mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero R P j
+    (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
 
 end circleChains
 
