@@ -6,16 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
-public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
-public import Mathlib.Topology.MetricSpace.Thickening
+import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
-import TauCeti.Analysis.Calculus.FDeriv.Prod
-import SymplecticGeometry.Analysis.Normed.Module.Convex
+import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Slice
 
 /-!
 # A corrected chart interpolation between a far loop and the limit loop on one strip
@@ -41,8 +41,8 @@ moves the value to the point given by the interpolation in `e'`.
   `r = 0` and `r = 1` the map is the far loop and the limit loop read in `e`; at `t = a` it is the
   interpolation in `e`; at `t = b`, read back on `M`, it is the interpolation in `e'`, read back
   on `M`.
-* `eventually_extChartAt_symm_stripInterpolation_right`: for `T` large, the hypotheses of the
-  first and the last of these hold.
+* `eventually_extChartAt_symm_stripInterpolation_right`: if `u (T, b) → x b`, then for `T` large
+  the hypotheses of the first and the last of these hold.
 * `exists_isCompact_eventually_stripInterpolation`: for `T` large the map is smooth near each
   point of the strip and takes values in a fixed compact subset of the target of `e`; its
   derivative along `t` is bounded uniformly in `T`, and its derivative along `r` and its distance
@@ -72,7 +72,7 @@ transition map.
 
 public section
 
-open Filter Function Metric Set Topology TauCeti
+open Filter Function Metric Set Topology
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Floer
@@ -173,22 +173,6 @@ private theorem hasDerivAt_corrInterp_snd {r t : ℝ} {dA dX : E} (hA : HasDeriv
   simp only [corrInterp]
   exact ((hA.const_smul (1 - r)).add (hX.const_smul r)).add (hw.smul_const _)
 
-/-- The derivative along `r` of a map of `(r, t)` differentiable at `z`. -/
-private theorem fderiv_apply_one_zero {f : ℝ × ℝ → E} {z : ℝ × ℝ} {v : E}
-    (hf : DifferentiableAt ℝ f z) (hv : HasDerivAt (fun r ↦ f (r, z.2)) v z.1) :
-    fderiv ℝ f z (1, 0) = v := by
-  have h := fderiv_slice_left (f := f) (a := z.1) (b := z.2) hf
-  rw [hv.hasFDerivAt.fderiv] at h
-  simpa using (congrArg (fun L ↦ L 1) h).symm
-
-/-- The derivative along `t` of a map of `(r, t)` differentiable at `z`. -/
-private theorem fderiv_apply_zero_one {f : ℝ × ℝ → E} {z : ℝ × ℝ} {v : E}
-    (hf : DifferentiableAt ℝ f z) (hv : HasDerivAt (fun t ↦ f (z.1, t)) v z.2) :
-    fderiv ℝ f z (0, 1) = v := by
-  have h := fderiv_slice_right (f := f) (a := z.1) (b := z.2) hf
-  rw [hv.hasFDerivAt.fderiv] at h
-  simpa using (congrArg (fun L ↦ L 1) h).symm
-
 /-- The weight `(t - a) / (b - a)` of the correction lies in `[0, 1]` on `[a, b]`. -/
 private theorem weight_mem_Icc (hab : a < b) {t : ℝ} (ht : t ∈ Icc a b) :
     (t - a) / (b - a) ∈ Icc (0 : ℝ) 1 :=
@@ -209,7 +193,10 @@ private theorem norm_corrInterp_sub_le (hab : a < b) {z : ℝ × ℝ}
   · rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
     exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
   · rw [norm_smul, Real.norm_of_nonneg hw₀]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hw₁).trans (norm_sub_smul_add_smul_le hr)
+    refine (mul_le_of_le_one_left (norm_nonneg _) hw₁).trans
+      ((norm_sub_le_norm_sub_add_norm_sub _ (X b) _).trans (add_le_add le_rfl ?_))
+    rw [norm_sub_rev, ← AffineMap.lineMap_apply_module]
+    simpa using norm_lineMap_sub_le_max (A b) (X b) (X b) hr.1 hr.2
 
 private theorem norm_fderiv_corrInterp_fst_le (hab : a < b) {z : ℝ × ℝ}
     (hz : z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b) (hd : DifferentiableAt ℝ (corrInterp A X τ A' X' a b) z)
@@ -218,7 +205,7 @@ private theorem norm_fderiv_corrInterp_fst_le (hab : a < b) {z : ℝ × ℝ}
     ‖fderiv ℝ (corrInterp A X τ A' X' a b) z (1, 0)‖ ≤
       ‖A z.2 - X z.2‖ + (L * ‖X' - A'‖ + ‖A b - X b‖) := by
   obtain ⟨hw₀, hw₁⟩ := weight_mem_Icc hab hz.2
-  rw [fderiv_apply_one_zero hd (hasDerivAt_corrInterp_fst hτ)]
+  rw [fderiv_apply_one_zero_eq_deriv hd, (hasDerivAt_corrInterp_fst hτ).deriv]
   refine (norm_add_le _ _).trans (add_le_add (norm_sub_rev _ _).le ?_)
   rw [norm_smul, Real.norm_of_nonneg hw₀]
   refine (mul_le_of_le_one_left (norm_nonneg _) hw₁).trans ((norm_sub_le _ _).trans
@@ -231,7 +218,7 @@ private theorem norm_fderiv_corrInterp_snd_le (hab : a < b) {z : ℝ × ℝ}
     ‖fderiv ℝ (corrInterp A X τ A' X' a b) z (0, 1)‖ ≤ ‖dX‖ + ‖dA - dX‖ +
       (‖τ ((1 - z.1) • A' + z.1 • X') - X b‖ + ‖A b - X b‖) / (b - a) := by
   obtain ⟨hr, -⟩ := hz
-  rw [fderiv_apply_zero_one hd (hasDerivAt_corrInterp_snd hA hX)]
+  rw [fderiv_apply_zero_one_eq_deriv hd, (hasDerivAt_corrInterp_snd hA hX).deriv]
   have h : (1 - z.1) • dA + z.1 • dX + (1 / (b - a)) •
       (τ ((1 - z.1) • A' + z.1 • X') - ((1 - z.1) • A b + z.1 • X b)) =
       dX + (1 - z.1) • (dA - dX) + (1 / (b - a)) •
@@ -242,7 +229,18 @@ private theorem norm_fderiv_corrInterp_snd_le (hab : a < b) {z : ℝ × ℝ}
     exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
   · rw [norm_smul, Real.norm_of_nonneg (by have := sub_pos.2 hab; positivity), one_div,
       inv_mul_eq_div]
-    exact div_le_div_of_nonneg_right (norm_sub_smul_add_smul_le hr) (by linarith)
+    refine div_le_div_of_nonneg_right
+      ((norm_sub_le_norm_sub_add_norm_sub _ (X b) _).trans (add_le_add le_rfl ?_)) (by linarith)
+    rw [norm_sub_rev, ← AffineMap.lineMap_apply_module]
+    simpa using norm_lineMap_sub_le_max (A b) (X b) (X b) hr.1 hr.2
+
+/-- If `f T → y` along `l` and `P` holds near `y`, then for `T` far out `P` holds at each point
+`(1 - r) • f T + r • y`, `r ∈ [0, 1]`, of the segment from `f T` to `y`. -/
+private theorem eventually_segment_of_tendsto {l : Filter ℝ} {f : ℝ → E} {y : E}
+    (hf : Tendsto f l (𝓝 y)) {P : E → Prop} (hP : ∀ᶠ w in 𝓝 y, P w) :
+    ∀ᶠ T in l, ∀ r ∈ Icc (0 : ℝ) 1, P ((1 - r) • f T + r • y) :=
+  (Filter.Eventually.segment_of_prod_nhds (r := fun _ w ↦ P w) hf tendsto_const_nhds
+    (hP.prod_inr l)).mono fun _ hT r hr ↦ hT _ ⟨1 - r, r, sub_nonneg.2 hr.2, hr.1, by ring, rfl⟩
 
 /-! ### The estimates on the strip -/
 
@@ -251,50 +249,23 @@ private theorem stripInterpolation_eq_corrInterp :
       (extChartAt I p ∘ x) (extChartAt I p ∘ (extChartAt I p').symm)
       (extChartAt I p' (u (T, b))) (extChartAt I p' (x b)) a b := (rfl)
 
-/-- Under `C⁰` convergence in the chart `extChartAt I p` at a point `t` where `x t` and,
-eventually, `u (T, t)` lie in its source, the points `u (T, t)` tend to `x t`. -/
-private theorem tendsto_apply_of_tendstoUniformlyOn {l : Filter ℝ} {s : Set ℝ} {t : ℝ}
-    (ht : t ∈ s) (hxs : x t ∈ (extChartAt I p).source)
-    (hsrc : ∀ᶠ T in l, u (T, t) ∈ (extChartAt I p).source)
-    (hconv : TendstoUniformlyOn (fun s t ↦ ‖extChartAt I p (u (s, t)) - extChartAt I p (x t)‖ +
-        ‖fderiv ℝ (extChartAt I p ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I p ∘ x) t)‖) 0 l s) :
-    Tendsto (fun T ↦ u (T, t)) l (𝓝 (x t)) := by
-  have hA : Tendsto (fun T ↦ extChartAt I p (u (T, t))) l (𝓝 (extChartAt I p (x t))) :=
-    tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-      (fun _ ↦ le_add_of_nonneg_right (norm_nonneg _)) (hconv.tendsto_at ht))
-  have h₁ := (continuousAt_extChartAt_symm'' ((extChartAt I p).map_source hxs)).tendsto.comp hA
-  rw [(extChartAt I p).left_inv hxs] at h₁
-  refine h₁.congr' ?_
-  filter_upwards [hsrc] with T hT
-  exact (extChartAt I p).left_inv hT
-
-/-- For `T` far out, `u (T, b)` lies in the source of the second chart, so that the strip map at
-`r = 0` is `u (T, ·)` read in the first chart (`stripInterpolation_zero`), and at the cut `t = b`
-the strip map, read back on `M`, is the interpolation in the second chart, read back on `M`. -/
-theorem eventually_extChartAt_symm_stripInterpolation_right (hab : a < b) {l : Filter ℝ}
+/-- If `u (T, b) → x b` along `l`, then for `T` far out `u (T, b)` lies in the source of the
+second chart, so that the strip map at `r = 0` is `u (T, ·)` read in the first chart
+(`stripInterpolation_zero`), and at the cut `t = b` the strip map, read back on `M`, is the
+interpolation in the second chart, read back on `M`. -/
+theorem eventually_extChartAt_symm_stripInterpolation_right (hab : a ≠ b) {l : Filter ℝ}
     (hxs : x b ∈ (extChartAt I p).source) (hxb : x b ∈ (extChartAt I p').source)
-    (hsrc : ∀ᶠ s in l, u (s, b) ∈ (extChartAt I p).source)
-    (hconv : TendstoUniformlyOn (fun s t ↦ ‖extChartAt I p (u (s, t)) - extChartAt I p (x t)‖ +
-        ‖fderiv ℝ (extChartAt I p ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I p ∘ x) t)‖)
-        0 l (Icc a b)) :
+    (hub : Tendsto (fun T ↦ u (T, b)) l (𝓝 (x b))) :
     ∀ᶠ T in l, u (T, b) ∈ (extChartAt I p').source ∧ ∀ r ∈ Icc (0 : ℝ) 1,
       (extChartAt I p).symm (stripInterpolation I p p' u x a b T (r, b)) =
         (extChartAt I p').symm
           ((1 - r) • extChartAt I p' (u (T, b)) + r • extChartAt I p' (x b)) := by
-  have hub := tendsto_apply_of_tendstoUniformlyOn (s := Icc a b) ⟨hab.le, le_rfl⟩ hxs hsrc hconv
-  have hP : ∀ᶠ w in 𝓝 (extChartAt I p' (x b)),
-      (extChartAt I p').symm w ∈ (extChartAt I p).source :=
-    (continuousAt_extChartAt_symm'' ((extChartAt I p').map_source hxb)).preimage_mem_nhds
-      (by rw [(extChartAt I p').left_inv hxb]; exact (isOpen_extChartAt_source p).mem_nhds hxs)
   filter_upwards [hub ((isOpen_extChartAt_source p').mem_nhds hxb),
-    Filter.Eventually.segment_of_prod_nhds
-      (r := fun _ w ↦ (extChartAt I p').symm w ∈ (extChartAt I p).source)
-      ((continuousAt_extChartAt' hxb).tendsto.comp hub) tendsto_const_nhds (hP.prod_inr l)]
+    eventually_segment_of_tendsto ((continuousAt_extChartAt' hxb).tendsto.comp hub)
+      (P := fun w ↦ (extChartAt I p').symm w ∈ (extChartAt I p).source)
+      (extChartAt_preimage_mem_nhds' hxb ((isOpen_extChartAt_source p).mem_nhds hxs))]
     with T hT hT'
-  exact ⟨hT, fun r hr ↦ extChartAt_symm_stripInterpolation_right hab.ne
-    (hT' _ ⟨1 - r, r, sub_nonneg.2 hr.2, hr.1, by ring, rfl⟩)⟩
+  exact ⟨hT, fun r hr ↦ extChartAt_symm_stripInterpolation_right hab (hT' r hr)⟩
 
 variable [IsManifold I ∞ M] [I.Boundaryless]
 
@@ -361,7 +332,11 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
       rw [hD]; linarith [norm_nonneg (e (u (T, t)) - e (x t))]⟩
   -- The points `u (T, b)` tend to `x b`, so their images in `e'` tend to `X'`.
   have hub : Tendsto (fun T ↦ u (T, b)) l (𝓝 (x b)) :=
-    tendsto_apply_of_tendstoUniformlyOn hbI (hxs b hbI) (hsrc.mono fun _ h ↦ h b hbI) hconv
+    ((chartAt HM p).tendsto_extend_comp_iff (I := I)
+      (hsrc.mono fun _ h ↦ by rw [← extChartAt_source I]; exact h b hbI)
+      (by rw [← extChartAt_source I]; exact hxs b hbI)).1
+      (tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
+        (fun _ ↦ le_add_of_nonneg_right (norm_nonneg _)) (hconv.tendsto_at hbI)))
   have hA'b : Tendsto (fun T ↦ e' (u (T, b))) l (𝓝 X') :=
     (continuousAt_extChartAt' hxb).tendsto.comp hub
   -- Near `X'`, the transition map is defined and smooth, with bounded derivative.
@@ -370,11 +345,6 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
     (hO.eventually_mem hX'O).and (((hτO.continuousOn_fderiv_of_isOpen hO (by simp)).continuousAt
       (hO.mem_nhds hX'O)).norm.eventually (eventually_le_nhds (lt_add_one _)))
   have hτc : ContinuousAt τ X' := hτO.continuousOn.continuousAt (hO.mem_nhds hX'O)
-  have hseg : ∀ {P : E → Prop}, (∀ᶠ w in 𝓝 X', P w) → ∀ᶠ T in l, ∀ r ∈ Icc (0 : ℝ) 1,
-      P ((1 - r) • e' (u (T, b)) + r • X') := fun {P} hP ↦
-    (Filter.Eventually.segment_of_prod_nhds (r := fun _ w ↦ P w) hA'b tendsto_const_nhds
-      (hP.prod_inr l)).mono fun T hT r hr ↦
-        hT _ ⟨1 - r, r, sub_nonneg.2 hr.2, hr.1, by ring, rfl⟩
   -- The loop `x` read in `e` is smooth near `[a, b]`.
   have hxO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source p).preimage hx.continuous
   have hex : ContDiffOn ℝ ∞ (e ∘ x) (x ⁻¹' e.source) := contMDiffOn_iff_contDiffOn.1
@@ -395,7 +365,7 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
       HasDerivAt (e ∘ x) (deriv (e ∘ x) z.2) z.2 ∧
       DifferentiableAt ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X') ∧
       ‖fderiv ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X')‖ ≤ L := by
-    filter_upwards [hu, hsrc, hseg hnear] with T hTu hTs hTn z hz
+    filter_upwards [hu, hsrc, eventually_segment_of_tendsto hA'b hnear] with T hTu hTs hTn z hz
     have hcu : ContDiffAt ℝ ∞ (e ∘ u) (T, z.2) := contMDiffAt_iff_contDiffAt.1
       ((contMDiffAt_extChartAt' (by rw [← extChartAt_source I]; exact hTs _ hz.2)).comp _
         (hTu _ hz.2))
@@ -423,7 +393,7 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
     have h₂ : ∀ᶠ T in l, ‖X' - e' (u (T, b))‖ ≤ η :=
       (hA'b.eventually (Metric.closedBall_mem_nhds _ hη)).mono fun T hT ↦ by
         simpa [dist_comm, dist_eq_norm] using hT
-    filter_upwards [hconv' η hη, hseg h₁, h₂] with T hT hTτ hT₂ z hz
+    filter_upwards [hconv' η hη, eventually_segment_of_tendsto hA'b h₁, h₂] with T hT hTτ hT₂ z hz
     exact ⟨(hT _ hz.2).1, (hT _ hz.2).2, hTτ z.1 hz.1, (hT b hbI).1, hT₂⟩
   have hδ₃ : 0 < δ / 3 := by positivity
   refine ⟨cthickening δ ((e ∘ x) '' Icc a b), hS.cthickening, hK,
