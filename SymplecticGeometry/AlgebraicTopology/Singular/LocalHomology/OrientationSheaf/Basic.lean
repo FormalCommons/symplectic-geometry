@@ -1163,6 +1163,7 @@ theorem sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit :
 whose restriction to the interior is `orientationRelBoundarySheafRestrictIso` is, after the
 inverse of `orientationRelBoundarySheafIso`, the counit `j_! j^* 𝔬_M → 𝔬_M` of extension by zero
 along the inclusion `j` of the interior. -/
+@[reassoc]
 theorem orientationRelBoundarySheafIso_inv_comp_eq_counit
     (φ : orientationRelBoundarySheaf k M hf ⟶
       orientationSheaf k M (f.halfSpaceModelWithCorners hf))

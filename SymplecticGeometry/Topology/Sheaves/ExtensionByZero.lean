@@ -276,15 +276,12 @@ theorem sheafRestrict_map_isoExtendByZeroObj_hom_comp
         (U.extendByZeroAdjunction C).counit.app F') =
       e.hom ≫ ψ := by
   have := U.isIso_extendByZeroAdjunction_counit_app hF
-  rw [isoExtendByZeroObj_hom, Functor.map_comp, Functor.map_comp, Functor.map_comp,
-    Functor.map_inv, Adjunction.inv_counit_map, Category.assoc,
-    (U.extendByZeroAdjunction C).unit_naturality_assoc,
-    (U.extendByZeroAdjunction C).unit_naturality_assoc,
-    Adjunction.right_triangle_components, Category.comp_id]
+  simp [isoExtendByZeroObj_hom]
 
 /-- A morphism `φ : F → F'` whose restriction to `U` is the isomorphism `j^* F ≅ G` followed by
 `ψ : G → j^* F'` is, after the inverse of the isomorphism `F ≅ j_! G`, the morphism `j_! ψ`
 followed by the counit `j_! j^* F' → F'`. -/
+@[reassoc]
 theorem isoExtendByZeroObj_inv_comp (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
     (e : U.sheafRestrict.obj F ≅ G) {F' : X.Sheaf C} (φ : F ⟶ F')
     (ψ : G ⟶ U.sheafRestrict.obj F') (h : U.sheafRestrict.map φ = e.hom ≫ ψ) :
@@ -304,6 +301,7 @@ theorem sheafRestrict_map_isoExtendByZeroObj_hom_comp_counit
 
 /-- For an isomorphism `e : j^* F ≅ j^* F'`, a morphism `φ : F → F'` whose restriction to `U` is
 `e` is, after the inverse of the isomorphism `F ≅ j_! j^* F'`, the counit `j_! j^* F' → F'`. -/
+@[reassoc]
 theorem isoExtendByZeroObj_inv_comp_eq_counit (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
     {F' : X.Sheaf C} (e : U.sheafRestrict.obj F ≅ U.sheafRestrict.obj F') (φ : F ⟶ F')
     (h : U.sheafRestrict.map φ = e.hom) :
