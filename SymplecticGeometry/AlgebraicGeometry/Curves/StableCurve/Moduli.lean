@@ -354,6 +354,16 @@ theorem proj_apply (h : 3 ≤ Fintype.card L) (w : Moduli (Option L)) (q : Fin 4
 theorem continuous_proj (h : 3 ≤ Fintype.card L) : Continuous (proj h) :=
   continuous_forget _ h
 
+/-- **Forgetting marks on universal curves covers forgetting marks.** Forgetting along
+`e.optionMap`, which keeps the moving point `none`, and then forgetting the moving point is
+forgetting the moving point and then forgetting along `e`. -/
+theorem proj_forget_optionMap (e : L' ↪ L) (h : 3 ≤ Fintype.card L')
+    (h' : 3 ≤ Fintype.card (Option L')) (hL : 3 ≤ Fintype.card L) (w : Moduli (Option L)) :
+    proj h (forget e.optionMap h' w) = forget e h (proj hL w) := by
+  ext q
+  rw [proj_apply, forget_apply, forget_apply, proj_apply]
+  congr 1
+
 open Classical in
 /-- The vector of cross ratios of the section of the mark `i` at `w`: on a quadruple `q` of labels
 in `Option L` in which replacing `none` by `i` gives distinct labels, the value of `w` there; on a
