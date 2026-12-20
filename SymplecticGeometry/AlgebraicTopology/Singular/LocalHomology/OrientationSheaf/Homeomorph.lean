@@ -55,7 +55,10 @@ stalk isomorphism through `orientationSheafInteriorStalkIso` at `x` and at the i
 `N°`: it is the map `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f`
 induces, `n = dim E`. On a germ over `f⁻¹ V` both sides are components on `{x}` of sections,
 and `orientationSheafPushforwardIso_hom_app_kRestrict` for the restriction `M° → N°` compares
-them.
+them. Read further in `Hₙ(M, M ∖ {x})` and `Hₙ(N, N ∖ {f x})` through the inclusions of the
+interiors, the transport sends the germ at `x` of a section to that of its image at `f x` by the
+map of local homology of `f`
+(`orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap`).
 
 For manifolds without boundary, charted on `E` with the model `𝓘(ℝ, E)`, both orientation sheaves
 are read through `orientationSheafIso` as sheaves of local homology `K ↦ Hₙ(M, M ∖ K; k)`,
@@ -337,6 +340,56 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInterior
     eqToHom_refl, Category.comp_id]
   -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
+
+/-- At a point `p` of the interior `M°` with `f p = q` in the interior `N°` and in an open set `V`
+of `N`, the germ at `q` of the image under `orientationSheafPushforwardIsoOfIsHomeomorph` of a
+section over `f⁻¹ V`, read in `Hₙ(N, N ∖ {q})` through `orientationSheafInteriorStalkIso` and the
+inclusion `N° → N`, is the germ of the section at `p`, read in `Hₙ(M, M ∖ {p})` in the same way,
+followed by the map of local homology that `f` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomologyMap
+    (f : C(M, N)) (hf : IsHomeomorph f) (V : Opens N) (p : I.interior M)
+    (hpV : p.val ∈ (Opens.map (TopCat.ofHom f)).obj V) (q : N) (hq : f p = q) (hqV : q ∈ V)
+    (hqI : q ∈ I'.interior N) :
+    (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op V) ≫
+        (orientationSheaf k N I').presheaf.germ V q hqV ≫
+        (orientationSheafInteriorStalkIso k N I' ⟨q, hqI⟩).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (Subtype.val_injective.preimage_singleton (⟨q, hqI⟩ : I'.interior N)).subset
+          (Module.finrank ℝ E) =
+      (orientationSheaf k M I).presheaf.germ _ _ hpV ≫
+        (orientationSheafInteriorStalkIso k M I p).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (Subtype.val_injective.preimage_singleton p).subset (Module.finrank ℝ E) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
+          (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
+          (Module.finrank ℝ E) := by
+  subst hq
+  -- the restriction `M° ≃ₜ N°` of `f`
+  set fI := (hf.homeomorph f).sets
+    ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
+  have hcomp : (ContinuousMap.mk Subtype.val continuous_subtypeVal : C(I'.interior N, N)).comp
+      fI.toContinuousMap =
+      f.comp (ContinuousMap.mk Subtype.val continuous_subtypeVal : C(I.interior M, M)) :=
+    ContinuousMap.ext fun _ ↦ rfl
+  have hloc : TauCeti.localHomologyMap (ModuleCat.of k k) fI.toContinuousMap
+        (S := {p}) (T := {fI p}) (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+        (Module.finrank ℝ E) ≫
+      TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        (Subtype.val_injective.preimage_singleton (fI p)).subset (Module.finrank ℝ E) =
+      TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (Subtype.val_injective.preimage_singleton p).subset (Module.finrank ℝ E) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {f p})
+          (fun _ hx ↦ hf.injective (Set.mem_singleton_iff.1 hx)) (Module.finrank ℝ E) :=
+    (TauCeti.localHomologyMap_comp _ _ _ _ _ _).trans
+      ((TauCeti.localHomologyMap_congr _ hcomp _ _).trans
+        (TauCeti.localHomologyMap_comp _ _ _ _ _ _).symm)
+  have g1 := germ_orientationSheafStalkIsoOfIsHomeomorph_hom k I I' f hf V _ hpV
+  have g2 := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    k I I' f hf p
+  exact (Category.assoc _ _ _).symm.trans ((eq_whisker g1.symm _).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
+      ((eq_whisker g2 _).trans ((Category.assoc _ _ _).trans (whisker_eq _ hloc)))))))
 
 section Boundaryless
 
