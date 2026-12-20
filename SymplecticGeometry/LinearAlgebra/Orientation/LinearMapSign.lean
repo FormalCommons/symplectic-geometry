@@ -76,8 +76,7 @@ theorem linearMapSign_orientation_eq_sign_det (b : Basis ι K V) (b' : Basis ι 
       · simp
       · rw [← Basis.orientation_map, (Basis.orientation_eq_neg_iff_det_neg b' _).2
           (hdet ▸ hneg), intCast_units_smul_eq_ite, ite_eq_right (by decide)]
-        -- An orientation is a `Module.Ray`, whose `InvolutiveNeg` instance `neg_neg` needs.
-        exact (@neg_neg (Module.Ray K (W [⋀^ι]→ₗ[K] K)) _ _).symm
+        exact (neg_neg (b.map e).orientation).symm
     · rw [linearMapSign_eq_of_map_eq e he (u := 1), sign_pos hpos]
       · simp
       · rw [← Basis.orientation_map, (Basis.orientation_eq_iff_det_pos b' _).2 (hdet ▸ hpos)]
