@@ -312,65 +312,65 @@ theorem objOrIso_face_heq {u' : Triple P} {k : ℕ} (h : u.IsFace k u') (hu : u 
   exact (eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)
 
 /-! The four lemmas below say that the identities of a flow module, for maps `p`, `p'`, `f`, …
-into an object `Z` together with the maps of `M` between triples of `S`, carry over to the maps
-conjugated by the identifications `objOrIso` and an isomorphism `e : Y ≅ Z`. Both the extension
+into an object `W` together with the maps of `M` between triples of `S`, carry over to the maps
+conjugated by the identifications `objOrIso` and composed with `g : W ⟶ Y`. Both the extension
 of `M` across one triple and its extension by zero are built from such conjugated maps. -/
 
-/-- The identity `FlowModule.prod_assoc` for maps `p`, `p'` into `Z` carries over to their
-conjugates by `objOrIso` and `e : Y ≅ Z`. -/
-theorem objOrIso_prod_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} {Y Z : C} (e : Y ≅ Z)
+/-- The identity `FlowModule.prod_assoc` for maps `p`, `p'` into `W` carries over to their
+conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
+theorem objOrIso_prod_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} {Y W : C} (g : W ⟶ Y)
     (h₁₂ : t₁₂.IsProd t₁ t₂) (h₂₃ : t₂₃.IsProd t₂ t₃) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S)
-    (ht₃ : t₃ ∈ S) (ht₁₂ : t₁₂ ∈ S) (ht₂₃ : t₂₃ ∈ S) (p : M.obj t₁₂ ht₁₂ ⊗ M.obj t₃ ht₃ ⟶ Z)
-    (p' : M.obj t₁ ht₁ ⊗ M.obj t₂₃ ht₂₃ ⟶ Z)
+    (ht₃ : t₃ ∈ S) (ht₁₂ : t₁₂ ∈ S) (ht₂₃ : t₂₃ ∈ S) (p : M.obj t₁₂ ht₁₂ ⊗ M.obj t₃ ht₃ ⟶ W)
+    (p' : M.obj t₁ ht₁ ⊗ M.obj t₂₃ ht₂₃ ⟶ W)
     (hp : (M.prod h₁₂ ht₁₂ ht₁ ht₂ ▷ M.obj t₃ ht₃) ≫ p =
       (α_ _ _ _).hom ≫ (M.obj t₁ ht₁ ◁ M.prod h₂₃ ht₂₃ ht₂ ht₃) ≫ p') :
     ((((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ M.prod h₁₂ ht₁₂ ht₁ ht₂ ≫
         (M.objOrIso X ht₁₂).inv) ▷ M.objOr X t₃) ≫
-        ((M.objOrIso X ht₁₂).hom ⊗ₘ (M.objOrIso X ht₃).hom) ≫ p ≫ e.inv =
+        ((M.objOrIso X ht₁₂).hom ⊗ₘ (M.objOrIso X ht₃).hom) ≫ p ≫ g =
       (α_ _ _ _).hom ≫ (M.objOr X t₁ ◁ (((M.objOrIso X ht₂).hom ⊗ₘ (M.objOrIso X ht₃).hom) ≫
         M.prod h₂₃ ht₂₃ ht₂ ht₃ ≫ (M.objOrIso X ht₂₃).inv)) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂₃).hom) ≫ p' ≫ e.inv := by
+        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂₃).hom) ≫ p' ≫ g := by
   rw [whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [← tensorHom_comp_whiskerRight_assoc, reassoc_of% hp, associator_naturality_assoc,
     tensorHom_comp_whiskerLeft_assoc]
 
-/-- The identity `FlowModule.face_face` for maps `f₁`, `f₃` into `Z` carries over to their
-conjugates by `objOrIso` and `e : Y ≅ Z`. -/
-theorem objOrIso_face_face {t₁ t₂ t₃ : Triple P} {j k : ℕ} {Y Z : C} (e : Y ≅ Z)
+/-- The identity `FlowModule.face_face` for maps `f₁`, `f₃` into `W` carries over to their
+conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
+theorem objOrIso_face_face {t₁ t₂ t₃ : Triple P} {j k : ℕ} {Y W : C} (g : W ⟶ Y)
     (h₂ : t₁.IsFace j t₂) (h₄ : t₃.IsFace k t₂) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht₃ : t₃ ∈ S)
-    (f₁ : M.obj t₁ ht₁ ⟶ Z) (f₃ : M.obj t₃ ht₃ ⟶ Z)
+    (f₁ : M.obj t₁ ht₁ ⟶ W) (f₃ : M.obj t₃ ht₃ ⟶ W)
     (hf : M.face h₂ ht₁ ht₂ ≫ f₁ = M.face h₄ ht₃ ht₂ ≫ f₃) :
     ((M.objOrIso X ht₂).hom ≫ M.face h₂ ht₁ ht₂ ≫ (M.objOrIso X ht₁).inv) ≫
-        (M.objOrIso X ht₁).hom ≫ f₁ ≫ e.inv =
+        (M.objOrIso X ht₁).hom ≫ f₁ ≫ g =
       ((M.objOrIso X ht₂).hom ≫ M.face h₄ ht₃ ht₂ ≫ (M.objOrIso X ht₃).inv) ≫
-        (M.objOrIso X ht₃).hom ≫ f₃ ≫ e.inv := by
+        (M.objOrIso X ht₃).hom ≫ f₃ ≫ g := by
   simp [reassoc_of% hf]
 
-/-- The identity `FlowModule.prod_face_left` for maps `p`, `f` into `Z` carries over to their
-conjugates by `objOrIso` and `e : Y ≅ Z`. -/
-theorem objOrIso_prod_face_left {t₁ t₂ t' t₁' : Triple P} {j : ℕ} {Y Z : C} (e : Y ≅ Z)
+/-- The identity `FlowModule.prod_face_left` for maps `p`, `f` into `W` carries over to their
+conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
+theorem objOrIso_prod_face_left {t₁ t₂ t' t₁' : Triple P} {j : ℕ} {Y W : C} (g : W ⟶ Y)
     (h₁ : t₁.IsFace j t₁') (h' : t'.IsProd t₁' t₂) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht' : t' ∈ S)
-    (ht₁' : t₁' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ Z) (f : M.obj t' ht' ⟶ Z)
+    (ht₁' : t₁' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ W) (f : M.obj t' ht' ⟶ W)
     (hp : (M.face h₁ ht₁ ht₁' ▷ M.obj t₂ ht₂) ≫ p = M.prod h' ht' ht₁' ht₂ ≫ f) :
     (((M.objOrIso X ht₁').hom ≫ M.face h₁ ht₁ ht₁' ≫ (M.objOrIso X ht₁).inv) ▷ M.objOr X t₂) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ e.inv =
+        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ g =
       (((M.objOrIso X ht₁').hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ M.prod h' ht' ht₁' ht₂ ≫
-        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ e.inv := by
+        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ g := by
   rw [whiskerRight_comp_tensorHom_assoc]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
   rw [← tensorHom_comp_whiskerRight_assoc, reassoc_of% hp]
 
-/-- The identity `FlowModule.prod_face_right` for maps `p`, `f` into `Z` carries over to their
-conjugates by `objOrIso` and `e : Y ≅ Z`. -/
-theorem objOrIso_prod_face_right {t₁ t₂ t' t₂' : Triple P} {j : ℕ} {Y Z : C} (e : Y ≅ Z)
+/-- The identity `FlowModule.prod_face_right` for maps `p`, `f` into `W` carries over to their
+conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
+theorem objOrIso_prod_face_right {t₁ t₂ t' t₂' : Triple P} {j : ℕ} {Y W : C} (g : W ⟶ Y)
     (h₂ : t₂.IsFace j t₂') (h' : t'.IsProd t₁ t₂') (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht' : t' ∈ S)
-    (ht₂' : t₂' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ Z) (f : M.obj t' ht' ⟶ Z)
+    (ht₂' : t₂' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ W) (f : M.obj t' ht' ⟶ W)
     (hp : (M.obj t₁ ht₁ ◁ M.face h₂ ht₂ ht₂') ≫ p = M.prod h' ht' ht₁ ht₂' ≫ f) :
     (M.objOr X t₁ ◁ ((M.objOrIso X ht₂').hom ≫ M.face h₂ ht₂ ht₂' ≫ (M.objOrIso X ht₂).inv)) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ e.inv =
+        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ g =
       (((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂').hom) ≫ M.prod h' ht' ht₁ ht₂' ≫
-        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ e.inv := by
+        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ g := by
   rw [whiskerLeft_comp_tensorHom_assoc]
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
   rw [← tensorHom_comp_whiskerLeft_assoc, reassoc_of% hp]
