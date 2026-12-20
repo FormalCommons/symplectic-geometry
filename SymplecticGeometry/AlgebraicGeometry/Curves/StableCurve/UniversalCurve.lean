@@ -69,10 +69,9 @@ of `C.addMark x` to the class of `C`.
   the new mark, on the old marks and on any quadruple of marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
-* `TreeCurve.gluedCurveHomeomorph_forgetAddMarkIso_contraction_some`,
-  `TreeCurve.gluedCurveHomeomorph_forgetAddMarkIso_contraction_none_mk_marking_point`:
-  the contraction forgetting the new mark, followed by `forgetAddMarkIso`, sends each old mark
-  to the mark of `C` with its label, and the new mark at a mark of `C` to that mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_marking_point`:
+  when the new mark is put at a mark of `C`, the contraction forgetting it, followed by
+  `forgetAddMarkIso`, sends it to that mark.
 
 ## References
 
@@ -233,61 +232,11 @@ theorem eq_forgetAddMarkIso (hC : C.IsStable) (x : GluedCurve C.data)
   (Iso.subsingleton_of_isStable
     ((C.addMark x).isStable_forget _ (C.three_le_card_of_isStable hC))).elim _ _
 
-/-- **The isomorphism of forgetting the new mark carries the old marks to the marks of `C`.** The
-map of glued curves of `forgetAddMarkIso hC x` sends the image under the contraction of the mark
-`some j` of `C.addMark x` to the mark of `j` of `C`. -/
-theorem gluedCurveHomeomorph_forgetAddMarkIso_contraction_some (hC : C.IsStable)
-    (x : GluedCurve C.data) (j : L) :
-    (forgetAddMarkIso hC x).toIso.gluedCurveHomeomorph
-        ((C.addMark x).contraction Function.Embedding.some
-          (Quotient.mk _ ((C.addMark x).marking.point (some j)))) =
-      Quotient.mk _ (C.marking.point j) := by
-  have h := (C.addMark x).contraction_mk_marking_point Function.Embedding.some j
-  rw [Function.Embedding.some_apply] at h
-  rw [h, NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, Iso.apply_point]
-
-variable (C) in
-/-- **Forgetting the new mark of a bubbled mark joins it to the old mark.** When there are at
-least three labels, the contraction that forgets the mark `none` of `C.bubbleMark i` sends the
-mark `none` where it sends the mark `some i`: both lie on the new component, which it collapses
-to a point, since the marks `some j` project onto that component at two points only, `0` for
-`j = i` and `∞` otherwise. -/
-theorem contraction_bubbleMark_mk_marking_point_none (h : 3 ≤ Fintype.card L) (i : L) :
-    (C.bubbleMark i).contraction Function.Embedding.some
-        (Quotient.mk _ ((C.bubbleMark i).marking.point none)) =
-      (C.bubbleMark i).contraction Function.Embedding.some
-        (Quotient.mk _ ((C.bubbleMark i).marking.point (some i))) := by
-  have hc : (C.bubbleMark i).IsContractedBy Function.Embedding.some
-      (C.bubbleMarkNewComponent i) := by
-    rw [isContractedBy_iff_not_exists_injective_pointToward _ h]
-    rintro ⟨q, hq⟩
-    -- Two of the three labels differ from `i`, so their marks both project to `∞`.
-    have hne {a b : Fin 3} (hab : a ≠ b) (ha : q a ≠ i) (hb : q b ≠ i) : False :=
-      hab <| hq <| by
-        simp only [Function.Embedding.some_apply,
-          pointToward_bubbleMarkNewComponent_some_of_ne C i ha,
-          pointToward_bubbleMarkNewComponent_some_of_ne C i hb]
-    by_cases h0 : q 0 = i
-    · exact hne (a := 1) (b := 2) (by decide) (fun h1 ↦ by simp [← h0] at h1)
-        (fun h2 ↦ by simp [← h0] at h2)
-    · by_cases h1 : q 1 = i
-      · exact hne (a := 0) (b := 2) (by decide) h0 (fun h2 ↦ by simp [← h1] at h2)
-      · exact hne (a := 0) (b := 1) (by decide) h0 h1
-  obtain ⟨y, hy⟩ := (isContractedBy_iff _).1 hc
-  have hmk (l : Option L)
-      (hl : ((C.bubbleMark i).marking.point l).1 = C.bubbleMarkNewComponent i) :
-      (C.bubbleMark i).contraction Function.Embedding.some
-        (Quotient.mk _ ((C.bubbleMark i).marking.point l)) = y := by
-    -- The mark is `⟨(…).1, (…).2⟩` by eta for the sigma type.
-    rw [← hy ((C.bubbleMark i).marking.point l).2, ← hl]
-  rw [hmk none (fst_marking_point_bubbleMark_none C i),
-    hmk (some i) (fst_marking_point_bubbleMark_some_self C i)]
-
 /-- **Forgetting the new mark at a mark gives the mark back.** For a stable tree `C` and the mark
 `x` of a label `i`, the contraction that forgets the mark `none` of `C.addMark x`, followed by
 the map of glued curves of the isomorphism `forgetAddMarkIso hC x` to `C`, sends the mark `none`
 to `x`. -/
-theorem gluedCurveHomeomorph_forgetAddMarkIso_contraction_none_mk_marking_point
+theorem gluedCurveHomeomorph_contraction_addMark_marking_point
     (hC : C.IsStable) (i : L) :
     (forgetAddMarkIso hC (Quotient.mk _ (C.marking.point i))).toIso.gluedCurveHomeomorph
         ((C.addMark (Quotient.mk _ (C.marking.point i))).contraction Function.Embedding.some
@@ -301,8 +250,11 @@ theorem gluedCurveHomeomorph_forgetAddMarkIso_contraction_none_mk_marking_point
         (Quotient.mk _ ((C.addMark (Quotient.mk _ (C.marking.point i))).marking.point
           (some i))) := by
     rw [addMark_mk_marking_point]
-    exact contraction_bubbleMark_mk_marking_point_none C (C.three_le_card_of_isStable hC) i
-  rw [h, gluedCurveHomeomorph_forgetAddMarkIso_contraction_some]
+    exact contraction_bubbleMark_mk_marking_point_none C i (C.three_le_card_of_isStable hC)
+  have h' := (C.addMark (Quotient.mk _ (C.marking.point i))).contraction_mk_marking_point
+    Function.Embedding.some i
+  rw [Function.Embedding.some_apply] at h'
+  rw [h, h', Iso.gluedCurveHomeomorph_mk_marking_point]
 
 /-- **Forgetting the new mark on the space of stable curves.** The projection `proj h` that
 forgets the label `none` sends the point of `C.addMark x` to the point of `C`. -/
