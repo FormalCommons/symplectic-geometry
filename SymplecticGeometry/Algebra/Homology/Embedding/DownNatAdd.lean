@@ -174,7 +174,8 @@ lemma epi_liftExtendDownNatAdd_f_iff {n m : ℕ} (h : n + k = m) :
 
 section Homology
 
-variable {C : Type*} [Category* C] [Abelian C] {K L Z : ChainComplex C ℕ}
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
+  [CategoryWithHomology C] {K L Z : ChainComplex C ℕ}
 
 /-- Let `f : K ⟶ L.extend (embeddingDownNatAdd 0)`, `ψ : L ⟶ Z` and `φ : K ⟶ Z` be chain maps
 such that, in degree `n`, `φ` is `f` read in `L.X n` through `HomologicalComplex.extendXIso`,
@@ -188,12 +189,7 @@ lemma homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap
       HomologicalComplex.homologyMap f n ≫
         (L.extendHomologyIso (embeddingDownNatAdd 0) (embeddingDownNatAdd_f 0 n)).hom ≫
         HomologicalComplex.homologyMap ψ n := by
-  rw [← cancel_epi (K.homologyπ n), HomologicalComplex.homologyπ_naturality,
-    HomologicalComplex.homologyπ_naturality_assoc,
-    HomologicalComplex.homologyπ_extendHomologyIso_hom_assoc,
-    HomologicalComplex.homologyπ_naturality, ← Category.assoc, ← Category.assoc]
-  congr 1
-  rw [← cancel_mono (Z.iCycles n)]
+  rw [← cancel_epi (K.homologyπ n), ← cancel_mono (Z.homologyι n)]
   simp [hφ]
 
 end Homology

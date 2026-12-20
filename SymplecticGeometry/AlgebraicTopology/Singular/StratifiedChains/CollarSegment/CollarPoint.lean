@@ -173,6 +173,7 @@ change of coefficients along `e t`, and the map of the inclusion
 `(M^{≤t}, M^{≤t} \ {q}) ⟶ (M, M \ {q})`. No sign appears.
 
 This is a step of Pardon's proof of Proposition 6.2.3. -/
+@[reassoc]
 theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
     homologyMap (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset (p : M) h hMd hpB
           c.segmentFamily_subset_preimage_Ici c.segment
