@@ -16,7 +16,8 @@ barycentric coordinates have support exactly `σ` form the open simplex of `σ`,
 support lies in `σ` form its closed simplex, the range of the face inclusion of `σ`. This file
 shows that the closed simplex is the closure of the open one, and says when Tau Ceti's
 `AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
-a given face.
+a given face. It also shows that, for precomplexes `P ≤ Q`, the polyhedron of `P` in the
+realization lies in the polyhedron of `Q`.
 
 ## Main results
 
@@ -25,9 +26,10 @@ a given face.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
-The two sets are the open and the closed cell of `σ` in Tau Ceti's CW structure
+In `closure_setOf_support_eq`, the set of points with support `σ` and the set of points with
+support in `σ` are the open and the closed cell of `σ` in Tau Ceti's CW structure
 `realizationCWComplex` on the realization (`openCell_realizationCellEquiv_symm`,
-`closedCell_realizationCellEquiv_symm`), so the result is Mathlib's
+`closedCell_realizationCellEquiv_symm`), so `closure_setOf_support_eq` is Mathlib's
 `Topology.RelCWComplex.closure_openCell_eq_closedCell` for that cell.
 -/
 
