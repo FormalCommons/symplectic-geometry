@@ -185,33 +185,25 @@ theorem serreGraph_tgt_clutch_some_inr (p : Flag₂ × Bool) :
 glued mark. -/
 theorem serreGraph_src_clutch_none_false :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).src (none, false) = .inl (m₁.point none).1 := by
-  rw [serreGraph_src, flagPoint_clutch_none_false]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+  rw [serreGraph_src_false, FlagPairData.fst_clutch_none]
 
 /-- The second branch of the new node of an external clutching starts on the component of the
 second glued mark. -/
 theorem serreGraph_src_clutch_none_true :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).src (none, true) = .inr (m₂.point none).1 := by
-  rw [serreGraph_src, flagPoint_clutch_none_true]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+  rw [serreGraph_src_true, FlagPairData.snd_clutch_none]
 
 /-- The first branch of the new node of an external clutching ends on the component of the second
 glued mark. -/
 theorem serreGraph_tgt_clutch_none_false :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (none, false) = .inr (m₂.point none).1 := by
-  rw [serreGraph_tgt, Bool.not_false, flagPoint_clutch_none_true]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+  rw [serreGraph_tgt_false, FlagPairData.snd_clutch_none]
 
 /-- The second branch of the new node of an external clutching ends on the component of the first
 glued mark. -/
 theorem serreGraph_tgt_clutch_none_true :
     (serreGraph (d₁.clutch d₂ m₁ m₂)).tgt (none, true) = .inl (m₁.point none).1 := by
-  rw [serreGraph_tgt, Bool.not_true, flagPoint_clutch_none_false]
-  -- The two sides agree once `Sigma.map` is unfolded.
-  rfl
+  rw [serreGraph_tgt_true, FlagPairData.fst_clutch_none]
 
 variable {m₁ m₂} in
 /-- The first branch of the new node, from the first glued mark to the second. -/

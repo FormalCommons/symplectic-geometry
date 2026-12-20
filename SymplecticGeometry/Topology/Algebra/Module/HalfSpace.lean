@@ -34,6 +34,8 @@ uniquely to the closed one (`LocallyConstant.comap_bijective_of_isPreconnected_i
 ## Main results
 
 * `ContinuousLinearMap.dense_openHalfSpace`: the open half-space is dense in the closed one.
+* `ContinuousLinearMap.isPreconnected_ball_inter_openHalfSpace`: the trace on the open
+  half-space of a ball of the closed one is preconnected.
 * `ContinuousLinearMap.exists_isPreconnected_inter_openHalfSpace`: every point of the closed
   half-space has arbitrarily small neighbourhoods whose traces on the open half-space are
   preconnected.
@@ -71,6 +73,16 @@ in the closed half-space `{x | 0 ≤ f x}`. -/
 theorem dense_openHalfSpace (hf : f ≠ 0) : Dense (f.openHalfSpace : Set {x : E | 0 ≤ f x}) := by
   rw [Subtype.dense_iff, image_coe_openHalfSpace, closure_setOfPred_pos f hf]
 
+/-- The trace on the open half-space of a ball of the closed half-space `{x | 0 ≤ f x}` is
+preconnected: its image in `E` is the intersection of a ball with the half-spaces `f ≥ 0` and
+`f > 0`, which is convex. -/
+theorem isPreconnected_ball_inter_openHalfSpace (x : {x : E | 0 ≤ f x}) (r : ℝ) :
+    IsPreconnected (Metric.ball x r ∩ f.openHalfSpace) := by
+  rw [← IsInducing.subtypeVal.isPreconnected_image, image_inter Subtype.val_injective,
+    Subtype.image_ball, image_coe_openHalfSpace]
+  exact (((convex_ball _ _).inter (convex_halfSpace_ge f.isLinear 0)).inter
+    (convex_halfSpace_gt f.isLinear 0)).isPreconnected
+
 /-- Every point of the closed half-space `{x | 0 ≤ f x}` has arbitrarily small neighbourhoods
 whose traces on the open half-space are preconnected: the traces of open balls, which are
 convex. -/
@@ -78,11 +90,8 @@ theorem exists_isPreconnected_inter_openHalfSpace (x : {x : E | 0 ≤ f x})
     (s : Set {x : E | 0 ≤ f x}) (hs : s ∈ 𝓝 x) :
     ∃ V ∈ 𝓝 x, V ⊆ s ∧ IsPreconnected (V ∩ f.openHalfSpace) := by
   obtain ⟨r, hr, hrs⟩ := Metric.mem_nhds_iff.mp hs
-  refine ⟨Metric.ball x r, Metric.ball_mem_nhds x hr, hrs, ?_⟩
-  rw [← IsInducing.subtypeVal.isPreconnected_image, image_inter Subtype.val_injective,
-    Subtype.image_ball, image_coe_openHalfSpace]
-  exact (((convex_ball _ _).inter (convex_halfSpace_ge f.isLinear 0)).inter
-    (convex_halfSpace_gt f.isLinear 0)).isPreconnected
+  exact ⟨Metric.ball x r, Metric.ball_mem_nhds x hr, hrs,
+    f.isPreconnected_ball_inter_openHalfSpace x r⟩
 
 end ContinuousLinearMap
 
