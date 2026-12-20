@@ -3187,14 +3187,15 @@ Palais1960.
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
   exist around every curve, that every chart is an open embedding of its
   quotient, that the space of curves is compact and Hausdorff, and that
-  forgetting extra marks and stabilizing is continuous, and that every
-  chart is a universal unfolding of each of its fibres, in the sense of
-  [RobbinSalamon2006]: moving the auxiliary marks of a fibre a little
-  gives a curve isomorphic to a nearby fibre, by an isomorphism that
-  depends smoothly on the marks and is unique near the identity
-  (`SymplecticGeometry.CurveChart.Unfolding`). The source has this last
-  property from the universal curve and the étaleness of its orbifold
-  charts, and uses it to let the isomorphisms $\phi_\alpha$ follow the
+  forgetting extra marks and stabilizing is continuous, and that the
+  charts around every curve can be taken universal for moving the
+  auxiliary marks of their fibres: moving them a little gives a curve
+  isomorphic to a nearby fibre, by an isomorphism that depends smoothly
+  on the marks (`SymplecticGeometry.CurveChart.Unfolding`) and that is
+  unique near the identity on every chart. This is only the part of the
+  universality of the Deligne–Mumford family that moves marks on a fixed
+  curve, not deformations of the complex structure. The source has it
+  from the universal curve and the étaleness of its orbifold charts, and uses it to let the isomorphisms $\phi_\alpha$ follow the
   extra marks in the definition of the regular locus. The smooth
   structure of the orbifold enters only through the smoothness of each
   chart's family and of these unfoldings. A curve counts as stable when
@@ -3212,9 +3213,7 @@ Palais1960.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
   takes the Deligne–Mumford space of stable curves from the literature;
-  the unfoldings with [Pardon2016], Definition 9.2.5 and §9.1, and with
-  the definition of universal unfoldings as the design of *Gromov–Witten
-  atlas* states it, not with [RobbinSalamon2006] itself.
+  the unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
 - **Issue:** #17340, #18420, #20034.
 
 ### The gluing proposition for stable maps is a hypothesis
