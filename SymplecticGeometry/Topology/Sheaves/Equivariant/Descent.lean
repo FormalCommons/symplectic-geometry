@@ -78,8 +78,7 @@ theorem unit_hom_comp_pushforwardAction_pullbackTrivial (g : K) :
       ((pullbackTrivial F' p hp).iso g).inv.app (op ((Opens.map p).obj U)) =
       (Sheaf.pullbackPushforwardUnit p F').app (op U) ≫ ((Sheaf.pullback _ p).obj F').obj.map
         (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) := by
-    rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app,
-      pullbackPushforwardUnit_app_comp_pullbackAction_app, trivial_iso_inv_app,
+    rw [pullbackPushforwardUnit_app_comp_pullback_iso_inv_app, trivial_iso_inv_app,
       (Sheaf.pullbackPushforwardUnit p F').naturality_assoc, Presheaf.pushforward_obj_map,
       ← Functor.map_comp]
     exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
