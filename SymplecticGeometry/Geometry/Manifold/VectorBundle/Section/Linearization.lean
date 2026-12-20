@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Topology.VectorBundle.Trivialization
+import SymplecticGeometry.Geometry.Manifold.Submersion.Family
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -72,6 +73,14 @@ each zero also suffices (`TauCeti.finite_setOfPred_eq_zero_of_surjective_section
 Tau Ceti's
 `TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
 `𝓘(𝕜, X)`.
+
+For a family of sections along a continuous map with finite-dimensional fibre whose fibre
+coordinate is jointly `C¹` at a zero, surjectivity of the linearization at that zero persists to
+the nearby zeros (`TauCeti.eventually_surjective_sectionLinearization_uncurry`): at a zero, in the
+trivialization at it, the linearization is onto exactly when the differential of the fibre
+coordinate is (Tau Ceti's `TauCeti.surjective_sectionLinearization_iff`), and surjective
+differentials persist in `C¹` families (`ContMDiffAt.eventually_surjective_mfderiv`). For a single
+section this is `TauCeti.eventually_surjective_sectionLinearization`.
 
 Any section of a pull-back `g *ᵖ E` along a continuous map `g`, not only the pull-back of a
 section of `E`, has the linearization of the same vectors read as a section of `E` along `g`
@@ -331,6 +340,58 @@ theorem finite_setOfPred_eq_zero_of_surjective_sectionLinearization [CompactSpac
     {x | s x = 0}.Finite :=
   finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization hs hsd fun z hz ↦
     exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective hfin (hreg z hz)
+
+omit [I.Boundaryless] in
+/-- **Surjective linearizations persist near a zero, in a family.** Let `s` be a family of
+sections along a continuous map `b : M → B` of a vector bundle with finite-dimensional fibre, over
+a complete field, parametrized by a manifold `N`, whose fibre coordinate in the trivialization at
+`b x` is jointly `C¹` at `(a, x)`. If `s a x = 0` and the linearization of `s a` at `x` is onto,
+then for `(a', y)` near `(a, x)` with `s a' y = 0`, the linearization of `s a'` at `y` is onto. -/
+theorem eventually_surjective_sectionLinearization_uncurry [CompleteSpace 𝕜] [IsManifold I 1 M]
+    [FiniteDimensional 𝕜 F] {EN HN N : Type*} [NormedAddCommGroup EN] [NormedSpace 𝕜 EN]
+    [TopologicalSpace HN] {IN : ModelWithCorners 𝕜 EN HN} [TopologicalSpace N]
+    [ChartedSpace HN N] [IsManifold IN 1 N] {b : M → B} {s : N → ∀ y, E (b y)} {a : N} {x : M}
+    (hb : Continuous b)
+    (hs : ContMDiffAt (IN.prod I) 𝓘(𝕜, F) 1
+      (fun q : N × M ↦ (trivializationAt F E (b x) ⟨b q.2, s q.1 q.2⟩).2) (a, x))
+    (hx : s a x = 0) (hsurj : Surjective (sectionLinearization (F := F) I b (s a) x)) :
+    ∀ᶠ q : N × M in 𝓝 (a, x), s q.1 q.2 = 0 →
+      Surjective (sectionLinearization (F := F) I b (s q.1) q.2) := by
+  set e := trivializationAt F E (b x)
+  -- The fibre coordinate of each section of the family is differentiable near `(a, x)`.
+  have hdiff : ∀ᶠ q : N × M in 𝓝 (a, x),
+      MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s q.1 y⟩).2) q.2 := by
+    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hs] with q hq
+    exact (hq.comp q.2 (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero
+  -- At a zero over the base set of `e`, the linearization is onto exactly when the differential
+  -- of the fibre coordinate is.
+  have hiff (q : N × M) (hq : b q.2 ∈ e.baseSet)
+      (hqd : MDifferentiableAt I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s q.1 y⟩).2) q.2)
+      (hq0 : s q.1 q.2 = 0) :
+      Surjective (sectionLinearization (F := F) I b (s q.1) q.2) ↔
+        Surjective (mfderiv I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s q.1 y⟩).2) q.2) := by
+    rw [surjective_sectionLinearization_iff (e := e) hb.continuousAt hq hqd hq0, mvfderiv,
+      ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe, EquivLike.comp_surjective]
+  filter_upwards [ContMDiffAt.eventually_surjective_mfderiv
+      (F := fun a' y ↦ (e ⟨b y, s a' y⟩).2) hs le_rfl
+      ((hiff (a, x) (mem_baseSet_trivializationAt F E (b x)) hdiff.self_of_nhds hx).1 hsurj),
+    (hb.comp continuous_snd).continuousAt.eventually_mem_baseSet_trivializationAt F E, hdiff]
+    with q hq hqb hqd hq0
+  exact (hiff q hqb hqd hq0).2 hq
+
+omit [I.Boundaryless] in
+/-- **Surjective linearizations persist near a zero.** Let `s` be a section along a continuous map
+`b : M → B` of a vector bundle with finite-dimensional fibre, over a complete field, whose fibre
+coordinate in the trivialization at `b x` is `C¹` at `x`. If `s x = 0` and the linearization of
+`s` at `x` is onto, then so is the linearization of `s` at every zero of `s` near `x`. -/
+theorem eventually_surjective_sectionLinearization [CompleteSpace 𝕜] [IsManifold I 1 M]
+    [FiniteDimensional 𝕜 F] {b : M → B} {s : ∀ y, E (b y)} {x : M} (hb : Continuous b)
+    (hs : ContMDiffAt I 𝓘(𝕜, F) 1 (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y⟩).2) x)
+    (hx : s x = 0) (hsurj : Surjective (sectionLinearization (F := F) I b s x)) :
+    ∀ᶠ y in 𝓝 x, s y = 0 → Surjective (sectionLinearization (F := F) I b s y) :=
+  ((continuous_const.prodMk continuous_id).tendsto x).eventually
+    (eventually_surjective_sectionLinearization_uncurry (IN := 𝓘(𝕜, 𝕜)) (s := fun (_ : 𝕜) ↦ s)
+      (a := 0) hb (hs.comp (f := Prod.snd) (0, x) contMDiffAt_snd) hx hsurj)
 
 end Derivative
 

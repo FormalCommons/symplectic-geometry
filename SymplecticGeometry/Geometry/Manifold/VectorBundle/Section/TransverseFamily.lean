@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
-import SymplecticGeometry.Geometry.Manifold.Submersion.Family
-import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import SymplecticGeometry.Topology.Order.NhdsSet
 import SymplecticGeometry.Topology.VectorBundle.ZeroSet
 import TauCeti.Topology.Compactness.Compact
@@ -22,10 +21,8 @@ zero section at `x`, that is, `s a x = 0` implies that the linearization
 `TauCeti.sectionLinearization J id (s a) x` is onto, form an open subset of `N × X`
 (`SymplecticGeometry.isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization`).
 
-Near a point `(a₀, x₀)`, read the family in the trivialization `e` of `E'` at `x₀`: this gives a
-jointly `C¹` family of maps `X → F'`. At a zero, the linearization is onto exactly when the
-differential of that reading is (Tau Ceti's `TauCeti.surjective_sectionLinearization_iff`), and
-surjective differentials persist in `C¹` families (`ContMDiffAt.eventually_surjective_mfderiv`).
+At a zero, surjective linearizations persist in a `C¹` family of sections
+(`TauCeti.eventually_surjective_sectionLinearization_uncurry`).
 Away from the zero set there is nothing to prove, and a continuous section that does not vanish
 at a point does not vanish nearby (`SymplecticGeometry.VectorBundle.eventually_ne_zero`).
 
@@ -70,32 +67,9 @@ theorem isOpen_setOfPred_eq_zero_imp_surjective_sectionLinearization {s : N → 
     IsOpen {p : N × X | s p.1 p.2 = 0 →
       Surjective (sectionLinearization (F := F') J id (s p.1) p.2)} := by
   refine isOpen_iff_mem_nhds.2 fun p hp ↦ ?_
-  -- The fibre coordinates of the family in the trivialization at `p.2`.
-  set e := trivializationAt F' E' p.2
-  have hf : ContMDiffAt (IN.prod J) 𝓘(𝕜, F') 1
-      (uncurry fun a y ↦ (e ⟨id y, s a y⟩).2) p :=
-    (contMDiffAt_totalSpace_iff.1 (hsm p)).2
-  have hbase : ∀ᶠ q : N × X in 𝓝 p, q.2 ∈ e.baseSet :=
-    continuousAt_snd.eventually_mem_baseSet_trivializationAt F' E'
-  have hdiff : ∀ᶠ q : N × X in 𝓝 p,
-      MDifferentiableAt J 𝓘(𝕜, F') (fun y ↦ (e ⟨id y, s q.1 y⟩).2) q.2 := by
-    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf] with q hq
-    exact (hq.comp q.2 (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt one_ne_zero
-  -- At a zero in the base set of `e`, transversality is the surjectivity of the differential of
-  -- the fibre coordinates.
-  have hiff (q : N × X) (hq : q.2 ∈ e.baseSet)
-      (hqd : MDifferentiableAt J 𝓘(𝕜, F') (fun y ↦ (e ⟨id y, s q.1 y⟩).2) q.2)
-      (hq0 : s q.1 q.2 = 0) :
-      Surjective (sectionLinearization (F := F') J id (s q.1) q.2) ↔
-        Surjective (mfderiv J 𝓘(𝕜, F') (fun y ↦ (e ⟨id y, s q.1 y⟩).2) q.2) := by
-    rw [surjective_sectionLinearization_iff (e := e) continuousAt_id hq hqd hq0, mvfderiv,
-      ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe, EquivLike.comp_surjective]
   by_cases h0 : s p.1 p.2 = 0
-  · have hsurj := (hiff p (FiberBundle.mem_baseSet_trivializationAt F' E' p.2)
-      hdiff.self_of_nhds h0).1 (hp h0)
-    filter_upwards [hf.eventually_surjective_mfderiv le_rfl hsurj, hbase, hdiff]
-      with q hq hqb hqd hq0
-    exact (hiff q hqb hqd hq0).2 hq
+  · exact eventually_surjective_sectionLinearization_uncurry (b := id) continuous_id
+      (contMDiffAt_totalSpace_iff.1 (hsm p)).2 h0 (hp h0)
   · -- Off the zero set, the family does not vanish nearby.
     filter_upwards [VectorBundle.eventually_ne_zero 𝕜 (b := Prod.snd)
       (s := fun q : N × X ↦ s q.1 q.2) (hsm p).continuousAt h0] with q hq hq0

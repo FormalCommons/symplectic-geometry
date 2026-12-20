@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import TauCeti.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
@@ -127,9 +128,13 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     simp [hEₛ, ι]
   have hmemᵤ (z : TangentSpace 𝓘(ℝ, E) c) : z ∈ Eᵤ ↔ ι.symm z ∈ {z | P z = 0} := by
     simp [hEᵤ, ι]
-  -- `Eₛ` and `Eᵤ` are the images under `ι` of the complements `P.range` and `P.ker`.
-  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
-    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP ι.toLinearEquiv
+  -- `Eₛ` and `Eᵤ` are the range and the kernel of `P` read in the tangent space through `ι`,
+  -- which are complements.
+  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
+  obtain rfl : Eₛ = Pᵥ.range := hEₛ.trans (LinearEquiv.range_conj ι.toLinearEquiv P).symm
+  obtain rfl : Eᵤ = Pᵥ.ker := hEᵤ.trans (LinearEquiv.ker_conj ι.toLinearEquiv P).symm
+  have hE : IsCompl Pᵥ.range Pᵥ.ker :=
+    ContinuousLinearMap.IsIdempotentElem.isCompl (hP.map ι.conjContinuousAlgEquiv)
   have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := range P)
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr (fun z hz ↦ (hPq z hz).1) isCompact_Icc
     (K := Icc (-1) 1)
