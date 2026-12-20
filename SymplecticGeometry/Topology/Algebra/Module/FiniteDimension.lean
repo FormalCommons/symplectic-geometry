@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.OneSidedInverse
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
+import TauCeti.LinearAlgebra.Submodule.Quotient
+import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Continuous linear maps on finite-dimensional spaces
@@ -25,12 +27,18 @@ and extends Tau Ceti's `ContinuousLinearMap.comp_eq_one_comm`, the case `N = M`.
 In a finite-dimensional Hausdorff space, every pair of complementary subspaces is a pair of
 topological complements.
 
+A closed subspace of finite codimension, together with some finitely many points of any dense set,
+spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` and
+`Submodule.exists_finset_subset_sup_span_eq_top`.
+
 ## Main results
 
 * `Submodule.exists_continuousLinearMap_injective_isCompl_range`: an injective continuous linear
   map `F →L[𝕜] E` whose range is a complement of `S`, when `dim F + dim S = dim E`.
 * `Submodule.IsCompl.isTopCompl_of_finiteDimensional`: in a finite-dimensional Hausdorff space,
   complements are topological complements.
+* `Submodule.exists_finset_subset_codisjoint_span_of_dense`: a closed subspace of finite
+  codimension and the span of some finitely many points of a dense set are codisjoint.
 * `ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`: between finite free modules of the same
   rank, a one-sided inverse of a continuous linear map is a two-sided inverse.
 -/
@@ -66,6 +74,24 @@ the projection onto `p` along `q`, being linear, is continuous. -/
 theorem IsCompl.isTopCompl_of_finiteDimensional [T2Space E] {p q : Submodule 𝕜 E}
     (h : IsCompl p q) : IsTopCompl p q :=
   ⟨h, LinearMap.continuous_of_finiteDimensional _⟩
+
+end Submodule
+
+namespace Submodule
+
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+  [ContinuousSMul 𝕜 E]
+
+/-- **Finitely many points of a dense set complete a closed subspace of finite codimension.**
+For a closed subspace `S` of finite codimension and a dense set `s`, there are finitely many
+points of `s` whose span and `S` together span the whole space. -/
+theorem exists_finset_subset_codisjoint_span_of_dense {S : Submodule 𝕜 E}
+    (hS : IsClosed (S : Set E)) [FiniteDimensional 𝕜 (E ⧸ S)] {s : Set E} (hs : Dense s) :
+    ∃ t : Finset E, ↑t ⊆ s ∧ Codisjoint S (span 𝕜 (t : Set E)) := by
+  obtain ⟨t, hts, ht⟩ := exists_finset_subset_sup_span_eq_top
+    (sup_eq_top_of_dense hS (hs.mono subset_span))
+  exact ⟨t, hts, codisjoint_iff.2 ht⟩
 
 end Submodule
 
