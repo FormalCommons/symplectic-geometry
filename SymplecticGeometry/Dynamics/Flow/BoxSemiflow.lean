@@ -14,8 +14,8 @@ Let `Eₛ` and `Eᵤ` be normed additive groups and `Φ : ℝ → Eₛ × Eᵤ �
 when `Φ` is a semiflow on the box `closedBall 0 r ×ˢ closedBall 0 r`: `Φ 0` is the identity there,
 and the semigroup law `Φ (a + b) = Φ a ∘ Φ b` holds for nonnegative times at the points of the box
 that `Φ b` keeps in the box. The law is asked only there because `Φ` is typically a flow read
-through a chart, which means nothing outside the chart. This is the hypothesis on the flow of the
-continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
+through a chart, which means nothing outside the chart. It is one of the hypotheses on the flow of
+the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 
 ## Main definitions
 
