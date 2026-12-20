@@ -16,8 +16,10 @@ atlas of `s` (`SymplecticGeometry.SectionThickeningIndex`), together with a fami
 loci, into a `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`, indexed by
 `SectionThickeningIndex IB F V`, with trivial isotropy groups
 (`SymplecticGeometry.sectionZeroSetAtlasCore`). With the regular loci that
-`ZeroSet/SectionAtlas.lean` passes in, it is Pardon's implicit atlas on the zero set of a section
-(Definition 5.3.1) apart from its local product model; for other loci it is only these data and
+`ZeroSet/SectionAtlas.lean` passes in, it holds the data and axioms of Pardon's implicit atlas on
+the zero set of a section (Definition 5.3.1) other than its local product model, up to the changes
+listed in the docstrings of `SymplecticGeometry.sectionZeroSetAtlas` and
+`SymplecticGeometry.sectionZeroSetAtlasOfBoundaryless`; for other loci it is only these data and
 axioms.
 
 The regular loci are a parameter, subject to the axioms of `TauCeti.ImplicitAtlas.Core` that
@@ -33,7 +35,9 @@ The equivariance and freeness axioms hold because the groups are trivial. The le
 `regLocus_sectionZeroSetAtlasCore` and `coe_footprintMap_sectionZeroSetAtlasCore` read each
 datum back as the definitions of `ZeroSet/Atlas.lean` and the given loci. Both atlases of
 `ZeroSet/SectionAtlas.lean` have a `@[simp]` lemma `toCore_…` that rewrites their core to this one,
-so that these lemmas read back their data too.
+so that the `baseHomeomorph`, `kuranishi` and `regLocus` lemmas read back their data too. The
+footprint maps of the atlases have their own lemmas in `ZeroSet/SectionAtlas.lean`, since the type
+of a footprint map's argument depends on the atlas and `toCore_…` cannot rewrite under it.
 
 The assembly adapts Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.toCore`, the same
 construction for a map on an open subset of a vector space.
