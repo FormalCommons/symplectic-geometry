@@ -15,7 +15,7 @@ import SymplecticGeometry.Analysis.Calculus.IteratedDeriv.Support
 import TauCeti.Analysis.Calculus.IteratedDeriv.Basic
 
 /-!
-# Improper integrals of iterated derivatives on a half-line
+# Improper integrals of derivatives
 
 For `F : ℝ → ℝ` of class `C^(k+1)` with compact support,
 `∫₀^∞ s ^ k / k! * F⁽ᵏ⁺¹⁾ (-s) ds = F 0`
@@ -31,6 +31,12 @@ A real function `f` whose derivative `f'` on `[a, ∞)` is integrable on `(a, �
 on `[a, ∞)`, by `f a - ∫ t in Ioi a, ‖f' t‖`
 (`MeasureTheory.bddBelow_image_Ici_of_hasDerivAt_of_integrableOn_Ioi`). This is the fundamental
 theorem of calculus on `[a, t]`, Mathlib's `intervalIntegral.integral_eq_sub_of_hasDerivAt`.
+
+A real function with a nonpositive derivative everywhere and a limit at both `-∞` and `+∞` has an
+integrable derivative on `ℝ` (`MeasureTheory.integrable_deriv_of_nonpos`). Mathlib has this only on
+half-lines (`MeasureTheory.integrableOn_Ioi_deriv_of_nonneg`); on `ℝ` it follows from Mathlib's
+`MeasureTheory.integrable_of_intervalIntegral_norm_tendsto`, since the integral of `|g'|` over
+`[a, b]` is `g a - g b`.
 -/
 
 public section
@@ -110,6 +116,23 @@ theorem bddBelow_image_Ici_of_hasDerivAt_of_integrableOn_Ioi {f f' : ℝ → ℝ
     (intervalIntegral.integral_of_le ht) |>.trans (setIntegral_mono_set hf'.norm
       (Eventually.of_forall fun _ ↦ norm_nonneg _) Ioc_subset_Ioi_self.eventuallySubset)
   linarith [neg_abs_le (∫ s in a..t, f' s), (Real.norm_eq_abs _).symm.trans_le hle]
+
+/-- A function `g : ℝ → ℝ` with a nonpositive derivative everywhere and a limit at both `-∞` and
+`+∞` has an integrable derivative on `ℝ`. -/
+theorem integrable_deriv_of_nonpos {g g' : ℝ → ℝ} {l l' : ℝ}
+    (hderiv : ∀ x, HasDerivAt g (g' x) x) (g'neg : ∀ x, g' x ≤ 0)
+    (hbot : Tendsto g atBot (𝓝 l)) (htop : Tendsto g atTop (𝓝 l')) : Integrable g' := by
+  have hint (a b : ℝ) : IntervalIntegrable g' volume a b := by
+    simpa only [neg_neg] using (intervalIntegral.intervalIntegrable_deriv_of_nonneg
+      (a := a) (b := b) (g := -g) (g' := -g')
+      (fun x _ ↦ (hderiv x).continuousAt.neg.continuousWithinAt)
+      (fun x _ ↦ (hderiv x).neg) (fun x _ ↦ neg_nonneg.2 (g'neg x))).neg
+  have hnorm (a b : ℝ) : ∫ x in a..b, ‖g' x‖ = g a - g b := by
+    simp only [Real.norm_eq_abs, abs_of_nonpos (g'neg _), intervalIntegral.integral_neg]
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ ↦ hderiv x) (hint a b), neg_sub]
+  refine integrable_of_intervalIntegral_norm_tendsto (l - l') (fun i ↦ (hint _ _).1)
+    tendsto_neg_atTop_atBot tendsto_id ?_
+  simpa only [hnorm, id, Function.comp_apply] using (hbot.comp tendsto_neg_atTop_atBot).sub htop
 
 end MeasureTheory
 

@@ -202,29 +202,36 @@ theorem support_mem_subcomplex_top (x : X) :
     (X.triangulation.e.symm x).val.support ∈ X.subcomplex ⊤ :=
   (X.stratum_le_iff x ⊤).mp le_top
 
+/-- Every face `σ` of the triangulating complex of a cell is the support of the barycentric
+coordinates of some point `x`, and the stratum of such a point lies below `s` exactly when `σ`
+is a face of the subcomplex of `s`. -/
+theorem exists_support_eq {σ : Finset X.triangulation.ι}
+    (hσ : σ ∈ X.triangulation.K.toPreAbstractSimplicialComplex) :
+    ∃ x : X, (X.triangulation.e.symm x).val.support = σ ∧
+      ∀ s, X.stratum x ≤ s ↔ σ ∈ X.subcomplex s := by
+  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
+  have hx : (X.triangulation.e.symm (X.triangulation.e y)).val.support = σ := by
+    rw [Homeomorph.symm_apply_apply, hy]
+  exact ⟨X.triangulation.e y, hx, fun s => hx ▸ X.stratum_le_iff _ s⟩
+
 /-- The subcomplexes of the strata of a cell are monotone in the stratum. -/
 theorem subcomplex_mono {s t : X.Idx} (hst : s ≤ t) : X.subcomplex s ≤ X.subcomplex t := by
   intro σ hσ
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq (X.subcomplex_le s hσ)
-  have hs := (X.stratum_le_iff (X.triangulation.e y) s).mpr
-    (by rwa [Homeomorph.symm_apply_apply, hy])
-  have ht := (X.stratum_le_iff (X.triangulation.e y) t).mp (hs.trans hst)
-  rwa [Homeomorph.symm_apply_apply, hy] at ht
+  obtain ⟨x, -, hx⟩ := X.exists_support_eq (X.subcomplex_le s hσ)
+  exact (hx t).mp (((hx s).mpr hσ).trans hst)
 
 /-- The subcomplex of the greatest stratum of a cell is the whole triangulating complex. -/
 theorem subcomplex_top :
     X.subcomplex ⊤ = X.triangulation.K.toPreAbstractSimplicialComplex := by
   refine le_antisymm (X.subcomplex_le ⊤) fun σ hσ => ?_
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq hσ
-  have h := X.support_mem_subcomplex_top (X.triangulation.e y)
-  rwa [Homeomorph.symm_apply_apply, hy] at h
+  obtain ⟨x, -, hx⟩ := X.exists_support_eq hσ
+  exact (hx ⊤).mp le_top
 
 /-- Every closed stratum of a cell is nonempty. -/
 theorem nonempty_preimage_Iic (s : X.Idx) : (X.stratum ⁻¹' Iic s).Nonempty := by
   obtain ⟨σ, hσ, -⟩ := (X.isPseudomanifold s).exists_facet
-  obtain ⟨y, hy⟩ := AbstractSimplicialComplex.exists_support_eq (X.subcomplex_le s hσ)
-  refine ⟨X.triangulation.e y, (X.stratum_le_iff _ s).mpr ?_⟩
-  rwa [Homeomorph.symm_apply_apply, hy]
+  obtain ⟨x, -, hx⟩ := X.exists_support_eq (X.subcomplex_le s hσ)
+  exact ⟨x, (hx s).mpr hσ⟩
 
 /-- Every stratum of a cell is nonempty. -/
 theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
