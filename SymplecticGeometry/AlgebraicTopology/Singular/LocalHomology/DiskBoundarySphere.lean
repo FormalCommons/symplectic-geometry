@@ -9,7 +9,10 @@ public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ExcisionDegree
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.IsFundamentalClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ULift
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.SphereGenerator
+import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.ULift
 
 /-!
 # The orientation of the boundary sphere of a disc from the disc pair
@@ -206,6 +209,120 @@ theorem localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul
     o' finrank_euclideanSpace_fin W.isOpenEmbedding' hF g hK
 
 end LocalDegree
+section ULift
+
+open Set Topology HomologicalOrientation
+
+variable {m : ℕ} (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+  (g : C(W, EuclideanSpace ℝ (Fin m)))
+
+theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
+    (hK : IsCompact (g ⁻¹' {0})) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
+        (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (g x.down), by fun_prop⟩ :
+          C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
+        (S := ULift.down ⁻¹' (g ⁻¹' {0})) (T := {0})
+        (fun x hx ↦ by simpa using hx) m
+      ((localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{u} ℤ))
+          W.isOpenEmbedding'.uliftMap (S := ULift.down ⁻¹' (g ⁻¹' {0}))
+          (T := ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))
+          (congrArg (ULift.down ⁻¹' ·) (Subtype.val_injective.preimage_image (g ⁻¹' {0})) :
+            ULift.map Subtype.val ⁻¹' (ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0}))) =
+              ULift.down ⁻¹' (g ⁻¹' {0}))
+          ((hK.image continuous_subtypeVal).isClosed.preimage continuous_uliftDown)
+          (fun _ hx ↦ by obtain ⟨y, -, hy⟩ := hx; exact ⟨ULift.up y, ULift.ext hy⟩) m).inv
+        ((TopPair.ofSubset ((ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))ᶜ :
+            Set (TopCat.diskBoundary.{u} (m + 1)))).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+          (((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+            (m + 1) m) (diskFundamentalClass.{u} (m + 1))))) =
+      ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree
+          (euclideanSpace m) finrank_euclideanSpace_fin g 0 •
+        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
+            ).toLinearIsometry.uliftComplZeroHomologyMap
+          m (ULift.up.{u} (euclideanSpace m 0 : localHomology (A := ModuleCat.{0} ℤ)
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
+  have key :
+      (ModuleCat.uliftFunctor.{u} ℤ).map
+          ((TopPair.ofSubset ((Subtype.val '' (g ⁻¹' {0}))ᶜ :
+              Set (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))).singularHomologyπ
+            (C := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) m ≫
+          (localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{0} ℤ))
+            W.isOpenEmbedding' (Subtype.val_injective.preimage_image _)
+            (hK.image continuous_subtypeVal).isClosed (image_subset_range _ _) m).inv ≫
+          localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) g (subset_refl _) m) ≫
+        (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
+            ).toLinearIsometry.uliftComplZeroHomologyMap
+          m =
+      (TopCat.uliftSingularHomologyIso.{0, 0, u}
+          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom ≫
+        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
+          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
+          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))) ≫
+        (TopPair.ofSubset ((ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))ᶜ :
+            Set (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))))
+          ).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m ≫
+        (localHomologyIsoOfIsOpenEmbeddingOfPreimage (ModuleCat.of ℤ (ULift.{u} ℤ))
+          W.isOpenEmbedding'.uliftMap (S := ULift.down ⁻¹' (g ⁻¹' {0}))
+          (T := ULift.down ⁻¹' (Subtype.val '' (g ⁻¹' {0})))
+          (congrArg (ULift.down ⁻¹' ·) (Subtype.val_injective.preimage_image (g ⁻¹' {0})))
+          ((hK.image continuous_subtypeVal).isClosed.preimage continuous_uliftDown)
+          (fun _ hx ↦ by obtain ⟨y, -, hy⟩ := hx; exact ⟨ULift.up y, ULift.ext hy⟩) m).inv ≫
+        localHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
+          (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (g x.down), by fun_prop⟩ :
+            C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
+          (S := ULift.down ⁻¹' (g ⁻¹' {0})) (T := {0})
+          (fun x hx ↦ by simpa using hx) m := by
+    rw [LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap_comp,
+      Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
+      map_localHomologyMap_comp_uliftLocalHomologyMap_assoc,
+      map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap_assoc,
+      map_singularHomologyπ_comp_uliftLocalHomologyMap_assoc]
+    erw [localHomologyMap_comp]
+    rfl
+  have hδ : ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+        (m + 1) m) (diskFundamentalClass.{u} (m + 1)) =
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
+          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
+          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))
+        ((TopCat.uliftSingularHomologyIso.{0, 0, u}
+          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom (ULift.up (diskBoundarySphereClass m))) := by
+    have hT : TopPair.Hom.snd (diskBoundaryPairULiftHom.{0, u} (m + 1)) =
+        TopCat.uliftFunctor.{u}.map (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+          (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap) := by
+      ext x
+      rw [diskBoundaryPairULiftHom_snd_apply]
+      rfl
+    have hc := ConcreteCategory.congr_hom
+      (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
+        (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+          (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) m)
+      (ULift.up (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (m + 1) m) (diskFundamentalClass.{0} (m + 1))))
+    rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom.{0, u} m, hT,
+      diskBoundarySphereClass_def]
+    exact congrArg _ hc.symm
+  rw [hδ]
+  refine (ConcreteCategory.congr_hom key (ULift.up (diskBoundarySphereClass m))).symm.trans ?_
+  refine Eq.trans (congrArg (fun x ↦ (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+      (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroHomologyMap m
+        (ULift.up.{u} x))
+    (localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul (euclideanSpace m) W g hK)) ?_
+  -- `ULift.up (d • x)` is `d • ULift.up x` by definition.
+  refine Eq.symm ?_
+  exact (map_zsmul (ConcreteCategory.hom ((LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+    (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroHomologyMap
+      m)) _ _).symm
+
+end ULift
 
 end TauCeti
 
