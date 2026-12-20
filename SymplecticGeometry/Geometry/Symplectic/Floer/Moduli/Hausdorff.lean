@@ -38,6 +38,11 @@ is an open condition on that point (`StableCurve.isOpen_setOfPred_isStable_reind
 is the projection of the graph to the base of the universal curve, so the condition is open on
 graphs.
 
+The same projection gives the point of the marked domain of a class in the space of stable
+curves, `SymplecticGeometry.Floer.markedModuli.markedDomain`: the graph lies over this single
+point, so the point lies in an open set exactly when the graph lies in its preimage, and the map
+is continuous.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -45,6 +50,8 @@ graphs.
 * `SymplecticGeometry.Floer.markedModuli.restrictMarksSet`: the classes of marked trajectories
   whose kept marks are stable.
 * `SymplecticGeometry.Floer.markedModuli.restrictMarks`: the class with only the kept marks.
+* `SymplecticGeometry.Floer.markedModuli.markedDomain`: the point of the marked domain of a class
+  in the space of stable curves.
 
 ## Main results
 
@@ -57,12 +64,15 @@ graphs.
   is continuous on it.
 * `SymplecticGeometry.Floer.markedModuli.forgetMarks_restrictMarks`: it commutes with forgetting
   all extra marks.
+* `SymplecticGeometry.Floer.markedModuli.continuous_markedDomain`: the point of the marked domain
+  depends continuously on the class.
 
 ## References
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the step
   of its proof where forgetting some of the added marks is continuous on the open set where the
-  remaining ones keep the domain stable.
+  remaining ones keep the domain stable, and the convergence of the domains that the proof starts
+  from.
 -/
 
 public noncomputable section
@@ -289,6 +299,62 @@ theorem continuous_restrictMarks :
   rw [this]
   exact ((continuous_forget _ h').prodMap continuous_id).nonemptyCompacts_map.comp
     (continuous_graph.comp continuous_subtypeVal)
+
+end markedModuli
+
+/-! ### The point of the marked domain -/
+
+namespace markedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
+
+/-- **The point of the marked domain** of a class of marked trajectories with `r` extra marks: the
+point in the space of stable curves of the marked domain of any of its marked trajectories
+(`markedDomain_mk`), which does not depend on the choice
+(`MarkedTrajectory.Iso.toModuli_markedDomain_eq`). -/
+def markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r) :=
+  lift (fun x ↦ x.markedDomain.toModuli x.isStable_markedDomain) fun _ _ f ↦
+    MarkedTrajectory.Iso.toModuli_markedDomain_eq f
+
+/-- The point of the marked domain of the class of a marked trajectory is the point of its
+marked domain in the space of stable curves. -/
+@[simp]
+theorem markedDomain_mk (x : MarkedTrajectory σ p q r) :
+    markedDomain (mk x) = x.markedDomain.toModuli x.isStable_markedDomain :=
+  lift_mk ..
+
+variable [CompactSpace M] [T2Space M]
+
+/-- **The point of the marked domain is continuous** for the Gromov topology, for compact
+Hausdorff `M`. The projection of the graph of a class to the base of the universal curve is the
+single point of its marked domain (`MarkedTrajectory.image_fst_graph`,
+`MarkedTrajectory.proj_toCurve`), so this point lies in an open set `U` exactly when the graph
+lies in the preimage of `U`, an open condition for the Vietoris topology. -/
+@[fun_prop]
+theorem continuous_markedDomain :
+    Continuous (markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r)) := by
+  refine continuous_def.2 fun U hU ↦ ?_
+  rcases Nat.lt_or_ge r 1 with hr | hr
+  · -- Without extra marks there are no marked trajectories.
+    convert isOpen_empty
+    refine eq_empty_of_forall_notMem fun c _ ↦ ?_
+    induction c with | h x => ?_
+    have := x.one_le
+    omega
+  have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
+    simp only [Fintype.card_sum, Fintype.card_fin]; omega
+  have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
+      Set (Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
+    (hU.preimage (continuous_proj h₃)).preimage continuous_fst
+  convert (TopologicalSpace.NonemptyCompacts.isOpen_subsets_of_isOpen hV).preimage
+    continuous_graph using 1
+  ext c
+  induction c with | h x => ?_
+  rw [mem_preimage, markedDomain_mk, mem_preimage, graph_mk, mem_ofPred_eq (x := x.graph),
+    ← image_subset_iff, x.image_fst_graph, range_subset_iff]
+  simp only [mem_preimage, x.proj_toCurve]
+  exact ⟨fun hx _ ↦ hx, fun hx ↦ hx (x.markPoint ⟨0, x.one_le⟩)⟩
 
 end markedModuli
 
