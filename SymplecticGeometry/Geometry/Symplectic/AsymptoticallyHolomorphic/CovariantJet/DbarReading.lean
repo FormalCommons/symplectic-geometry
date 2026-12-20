@@ -116,8 +116,6 @@ theorem fibreEquiv_iteratedCovariantDerivative_zeroOnePart_chart_symm_apply [T2S
         (homConnectionField (christoffelSecondKind (D.associatedBilinFormInChart k x))
           modelConnectionField) j
         (D.dbarReading k x s) z u v := by
-  have : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
   have : ContMDiffCovariantDerivative (powerConnection α k) ∞ :=
     contMDiffCovariantDerivative_powerConnection α k hα
   set ψ := D.chart k x

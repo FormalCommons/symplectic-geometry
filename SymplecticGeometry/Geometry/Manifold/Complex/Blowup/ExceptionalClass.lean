@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Complex.Blowup.Tautological
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Basic
 public import SymplecticGeometry.LinearAlgebra.Complex.Finrank
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.ThomPairMap
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.Projectivization.HyperplaneClass
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -61,11 +61,11 @@ can use it with no conversion.
   restriction of `e` to the exceptional divisor is the Euler class of the tautological line, and
   `SymplecticGeometry.Blowup.exceptionalClass_restrict_divisor`: in integral cohomology it is
   `-h`, minus the hyperplane class `Projectivization.hyperplaneClass`.
-* `SymplecticGeometry.Blowup.singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero`:
+* `SymplecticGeometry.Blowup.singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero`:
   for `1 ≤ n` the real image of `e` in `H²(Blowup c; ℝ)` is not zero: its restriction to the
   divisor is minus the hyperplane class (`exceptionalClass_restrict_divisor`), whose real image is
   nonzero
-  (`Projectivization.singularCohomologyRealImageAddMonoidHom_hyperplaneClass_ne_zero`).
+  (`Projectivization.singularCohomologyIntCastAddMonoidHom_hyperplaneClass_ne_zero`).
 
 ## References
 
@@ -351,8 +351,8 @@ theorem exceptionalClass_restrict_divisor :
 /-- **The real exceptional class is nonzero when `1 ≤ n`**: for the blowup of a manifold of
 complex dimension `n + 1 ≥ 2`, the real image of the exceptional class `e` in `H²(Blowup c; ℝ)`
 is not zero. -/
-theorem singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero (hn : 1 ≤ n) :
-    (TopCat.of (Blowup c)).singularCohomologyRealImageAddMonoidHom 2 (exceptionalClass c) ≠ 0 := by
+theorem singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero (hn : 1 ≤ n) :
+    (TopCat.of (Blowup c)).singularCohomologyIntCastAddMonoidHom ℝ 2 (exceptionalClass c) ≠ 0 := by
   intro h
   -- An injective linear map `ℂ² → ℂⁿ⁺¹`, which exists as `1 ≤ n`.
   set f : Fin (n + 1) → Fin 2 := fun i ↦ if (i : ℕ) = 0 then 0 else 1
@@ -364,11 +364,11 @@ theorem singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero (hn : 1
   set ι := LinearMap.funLeft ℂ ℂ f
   have hι : Function.Injective ι := LinearMap.funLeft_injective_of_surjective _ _ _ hf
   -- On the divisor, `e` restricts to minus the hyperplane class, read in `ULift ℤ`.
-  refine Projectivization.singularCohomologyRealImageAddMonoidHom_hyperplaneClass_ne_zero ι hι ?_
-  rw [← neg_eq_zero, ← map_neg (TopCat.singularCohomologyRealImageAddMonoidHom _ 2),
+  refine Projectivization.singularCohomologyIntCastAddMonoidHom_hyperplaneClass_ne_zero ι hι ?_
+  rw [← neg_eq_zero, ← map_neg (TopCat.singularCohomologyIntCastAddMonoidHom ℝ _ 2),
     ← map_neg (ModuleCat.Hom.hom _), ← exceptionalClass_restrict_divisor c,
     Iso.hom_inv_id_apply,
-    TopCat.singularCohomologyRealImageAddMonoidHom_naturality, h, map_zero]
+    TopCat.singularCohomologyIntCastAddMonoidHom_naturality, h, map_zero]
 
 end Blowup
 

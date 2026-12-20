@@ -585,7 +585,7 @@ and `hψ₂`.
   (`isSmoothFamily_normalizedBlowupForm`).
 - `deRhamHom_normalizedBlowupForm_eq_iff`: the classes agree if $\lambda_1=\lambda_2$, and only
   then when `1 ≤ n` (the real image of the exceptional class is nonzero,
-  `Blowup.singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero`)
+  `Blowup.singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero`)
   or, in `deRhamHom_normalizedBlowupForm_eq_iff_of_compactSpace`, when `n = 0`
   and `M` is compact (total area, from
   `liouvilleMeasure_form_add` through `Normalized/Weight.lean`).
