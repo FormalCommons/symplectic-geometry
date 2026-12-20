@@ -1004,13 +1004,31 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- The curve of a chart over a point has finitely many components: it is a prestable domain
+(`CurveChart.isStableDomainCurve_fibre`). -/
+instance finite_ι_fibre (b : c.B) : Finite (c.fibre b).ι :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.finite_ι
+
+/-- The curve of a chart over a point has finitely many flag pairs: it is a prestable domain
+(`CurveChart.isStableDomainCurve_fibre`). -/
+instance finite_flag_fibre (b : c.B) : Finite (c.fibre b).Flag :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.finite_flag
+
+/-- The components of the normalization of a curve of a chart are Hausdorff: the curve is a
+prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
+instance t2Space_fibre (b : c.B) (i : (c.fibre b).ι) : T2Space ((c.fibre b).X i) :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.t2Space i
+
+/-- The components of the normalization of a curve of a chart are compact: the curve is a
+prestable domain (`CurveChart.isStableDomainCurve_fibre`). -/
+instance compactSpace_fibre (b : c.B) (i : (c.fibre b).ι) : CompactSpace ((c.fibre b).X i) :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.compactSpace i
+
 /-- **The components of the normalization of a curve of a chart are smooth complex
 manifolds**: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`). -/
 instance isManifold_fibre (b : c.B) (i : (c.fibre b).ι) :
-    IsManifold 𝓘(ℂ) ∞ ((c.fibre b).X i) := by
-  obtain ⟨_, _, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
-  infer_instance
+    IsManifold 𝓘(ℂ) ∞ ((c.fibre b).X i) :=
+  (c.isStableDomainCurve_fibre b).isPrestableDomain.isManifold i
 
 /-- **The components of the normalization of a curve of a chart are real manifolds**, of every
 class `m`: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`), hence a smooth real
@@ -1073,11 +1091,10 @@ private theorem smul_fibreHomeomorph_of_mem_stabilizer' (b : c.B)
 its action on the fibre of the family over `b`. -/
 theorem iso_ext {b : c.B} {e e' : Iso 𝓘(ℂ) ∞ (c.fibre b).data (c.fibre b).data}
     (h : ∀ z, (c.fibreHomeomorph b (e.gluedCurveHomeomorph z) : c.X) =
-      c.fibreHomeomorph b (e'.gluedCurveHomeomorph z)) : e = e' := by
-  have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
-  have := hC.t2Space
-  exact Iso.gluedCurveHomeomorph_injective hC.dense_compl_flagPointSet <| Homeomorph.ext fun z ↦
-    (c.fibreHomeomorph b).injective (Subtype.ext (h z))
+      c.fibreHomeomorph b (e'.gluedCurveHomeomorph z)) : e = e' :=
+  Iso.gluedCurveHomeomorph_injective
+    (c.isStableDomainCurve_fibre b).isPrestableDomain.dense_compl_flagPointSet <|
+      Homeomorph.ext fun z ↦ (c.fibreHomeomorph b).injective (Subtype.ext (h z))
 
 /-- An automorphism of the curve over `b` is determined by its action on the fibre of the
 family over `b`. -/
@@ -1266,8 +1283,6 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
     (hz : z ∉ flagPointSet (c.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v ∈
       c.family.verticalSpace (c.normalizationLift b z) := by
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
   have hev : (c.family.proj ∘ c.family.incl) ∘ c.normalizationLift b =ᶠ[𝓝 z] fun _ ↦ b :=
     Filter.eventually_of_mem
       ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz)
@@ -1367,8 +1382,6 @@ theorem coe_verticalDeriv_fibreIso (γ : c.Γ) (b : c.B) {f : c.Y → c.Y}
         (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f (c.normalizationLift b z)
         (c.verticalDeriv b z v) := by
   set ψ := (c.fibreIso γ b).toIso
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
   have hz' : ψ z ∉ flagPointSet (c.fibre (γ • b)).data :=
     (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
   have hev : c.normalizationLift (γ • b) ∘ ψ =ᶠ[𝓝 z] f ∘ c.normalizationLift b :=
