@@ -174,4 +174,103 @@ end TopTriple
 
 end TauCeti
 
+namespace TopPair
+
+open TauCeti TopTriple
+
+/-- A map of pairs `h : (X, A) ⟶ (Y, B)` whose ambient map takes values in `B` induces the zero
+map of relative singular chains: `TopPair.singularChainComplexMap_eq_zero_of_fac`, read through
+`TopPair.singularChainComplexFunctor`. -/
+lemma singularChainComplexFunctor_obj_map_eq_zero {C : Type u} [Category.{v} C]
+    [HasCoproducts.{w} C] [Preadditive C] (R : C) {P Q : TopPair.{w}} (h : P ⟶ Q)
+    (hh : Set.range (Hom.fst h) ⊆ Set.range Q.map) :
+    ((singularChainComplexFunctor C).obj R).map h = 0 := by
+  rw [singularChainComplexFunctor_obj_map, singularChainComplexMap_eq_zero_of_fac h R
+    (TopCat.ofHom (Q.liftSnd (Hom.fst h).hom fun x ↦ hh ⟨x, rfl⟩))
+    (by ext x; exact Q.map_liftSnd _ _ x), zero_comp, comp_zero]
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
+  {P₁ P₂ P₃ : TopPair.{w}} {f : P₁ ⟶ P₂} {g : P₂ ⟶ P₃}
+
+/-- **Three pairs that form a triple up to isomorphism.** Let `f : (X₁, A₁) ⟶ (X₂, A₂)` and
+`g : (X₂, A₂) ⟶ (X₃, A₃)` be maps of pairs such that the ambient map of `f` is an embedding, its
+map of subspaces is surjective, the ambient map of `g` is a homeomorphism and the ambient map of
+`f ≫ g` has image the subspace `A₃`. Then the relative singular chains
+`C(X₁, A₁) ⟶ C(X₂, A₂) ⟶ C(X₃, A₃)` form a short exact sequence. Up to isomorphism, the three
+pairs are those of the triple `(X₃, X₁, A₁)`, whose sequence is short exact by Tau Ceti's
+`TauCeti.TopTriple.shortExact_singularChainComplexShortComplex`. -/
+lemma shortExact_singularChainComplexMap [IsIso (Hom.fst g)]
+    (hf : Topology.IsEmbedding (Hom.fst f)) (hf' : Function.Surjective (Hom.snd f))
+    (hfg : Set.range (Hom.fst (f ≫ g)) = Set.range P₃.map)
+    (w : singularChainComplexMap f R ≫ singularChainComplexMap g R = 0) :
+    (ShortComplex.mk _ _ w).ShortExact := by
+  let T := TopTriple.of P₁.map (Hom.fst f ≫ Hom.fst g) P₁.isEmbedding_map
+    (((TopCat.isIso_iff_isHomeomorph (Hom.fst g)).1 ‹_›).isEmbedding.comp hf)
+  have hrange (x : P₁.fst) : (Hom.fst f ≫ Hom.fst g) x ∈ Set.range P₃.map :=
+    hfg ▸ ⟨x, rfl⟩
+  -- The maps of pairs from the pairs `(X₃, A₁)` and `(X₃, X₁)` of `T` to `P₂` and `P₃`; its pair
+  -- `(X₁, A₁)` is `P₁`.
+  let e : P₃.fst ⟶ P₂.fst := inv (Hom.fst g)
+  let s : P₁.snd ⟶ P₂.snd := Hom.snd f
+  let k₂ : totalPair.obj T ⟶ P₂ := TopPair.ofHom e s (by
+    change Hom.snd f ≫ P₂.map = (P₁.map ≫ Hom.fst f ≫ Hom.fst g) ≫ inv (Hom.fst g)
+    simp [Hom.w])
+  let k₃ : outerPair.obj T ⟶ P₃ := TopPair.ofHom (𝟙 P₃.fst)
+    (TopCat.ofHom (P₃.liftSnd (Hom.fst f ≫ Hom.fst g).hom hrange)) (by
+      ext x
+      exact P₃.map_liftSnd _ hrange x)
+  have : IsIso k₂ := by
+    have : IsIso (Hom.fst k₂) := inferInstanceAs (IsIso (inv (Hom.fst g)))
+    exact isIso_of_isIso_fst_of_surjective_snd _ hf'
+  have : IsIso k₃ := by
+    have : IsIso (Hom.fst k₃) := inferInstanceAs (IsIso (𝟙 P₃.fst))
+    refine isIso_of_isIso_fst_of_surjective_snd _ fun a ↦ ?_
+    obtain ⟨x, hx⟩ : P₃.map a ∈ Set.range (Hom.fst (f ≫ g)) := hfg ▸ ⟨a, rfl⟩
+    exact ⟨x, (P₃.liftSnd_apply_eq_iff _ hrange x a).2 hx⟩
+  let φ : T.singularChainComplexShortComplex R ⟶ ShortComplex.mk _ _ w :=
+    { τ₁ := 𝟙 _
+      τ₂ := singularChainComplexMap k₂ R
+      τ₃ := singularChainComplexMap k₃ R
+      comm₁₂ := by
+        dsimp
+        rw [Category.id_comp, ← singularChainComplexMap_comp]
+        congr 1
+        refine hom_ext_of_fst _ ?_
+        change Hom.fst f = (Hom.fst f ≫ Hom.fst g) ≫ inv (Hom.fst g)
+        simp
+      comm₂₃ := by
+        dsimp
+        rw [← singularChainComplexMap_comp, ← singularChainComplexMap_comp]
+        congr 1
+        refine hom_ext_of_fst _ ?_
+        change inv (Hom.fst g) ≫ Hom.fst g = 𝟙 _ ≫ 𝟙 _
+        simp }
+  have : IsIso φ := by
+    have : IsIso φ.τ₂ := inferInstanceAs
+      (IsIso ((toSSetPair ⋙ (SSetPair.chainComplexFunctor C).obj R).map k₂))
+    have : IsIso φ.τ₃ := inferInstanceAs
+      (IsIso ((toSSetPair ⋙ (SSetPair.chainComplexFunctor C).obj R).map k₃))
+    exact ShortComplex.isIso_of_isIso φ
+  exact ShortComplex.shortExact_of_iso (asIso φ) (T.shortExact_singularChainComplexShortComplex R)
+
+/-- `TopPair.shortExact_singularChainComplexMap`, for the maps of relative singular chains read
+through `TopPair.singularChainComplexFunctor`. -/
+lemma shortExact_singularChainComplexFunctor_obj_map [IsIso (Hom.fst g)]
+    (hf : Topology.IsEmbedding (Hom.fst f)) (hf' : Function.Surjective (Hom.snd f))
+    (hfg : Set.range (Hom.fst (f ≫ g)) = Set.range P₃.map)
+    (w : ((singularChainComplexFunctor C).obj R).map f ≫
+      ((singularChainComplexFunctor C).obj R).map g = 0) :
+    (ShortComplex.mk _ _ w).ShortExact := by
+  have w' : singularChainComplexMap f R ≫ singularChainComplexMap g R = 0 := by
+    simpa [singularChainComplexFunctor_obj_map] using
+      w =≫ eqToHom (singularChainComplexFunctor_obj_obj P₃ R)
+  refine ShortComplex.shortExact_of_iso (ShortComplex.isoMk
+    (eqToIso (singularChainComplexFunctor_obj_obj P₁ R).symm)
+    (eqToIso (singularChainComplexFunctor_obj_obj P₂ R).symm)
+    (eqToIso (singularChainComplexFunctor_obj_obj P₃ R).symm) ?_ ?_)
+    (shortExact_singularChainComplexMap R hf hf' hfg w') <;>
+  simp [singularChainComplexFunctor_obj_map]
+
+end TopPair
+
 end

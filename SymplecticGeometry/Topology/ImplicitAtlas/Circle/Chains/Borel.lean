@@ -586,6 +586,46 @@ lemma isEmbedding_baseSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forg
   funext (baseSpaceMap_apply f) ▸ (totalSpaceMulActionHom f).isEmbedding_orbitRelQuotientMap
     (coe_totalSpaceMulActionHom f ▸ isEmbedding_totalSpaceMap hf) Function.surjective_id
 
+/-- The image of $E(Y) \to E(Z)$ is the product of the image of the map of ambient spaces with
+$ES^1$. -/
+lemma range_totalSpaceMap :
+    Set.range (totalSpaceMap f) = Prod.fst ⁻¹' Set.range (TopPair.Hom.fst (forget.map f)) := by
+  ext z
+  refine ⟨?_, fun ⟨y, hy⟩ ↦ ⟨(y, z.2), totalSpace.ext hy rfl⟩⟩
+  rintro ⟨x, rfl⟩
+  exact ⟨x.1, rfl⟩
+
+/-- The image of $B(Y) \to B(Z)$ is the image in $B(Z)$ of that of $E(Y) \to E(Z)$. -/
+lemma range_baseSpaceMap :
+    Set.range (baseSpaceMap f) = quotientMap Q '' Set.range (totalSpaceMap f) := by
+  ext b
+  constructor
+  · rintro ⟨b, rfl⟩
+    obtain ⟨x, rfl⟩ := quotientMap_surjective P b
+    exact ⟨totalSpaceMap f x, ⟨x, rfl⟩, (baseSpaceMap_quotientMap_apply f x).symm⟩
+  · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+    exact ⟨quotientMap P x, baseSpaceMap_quotientMap_apply f x⟩
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+$E(Y) \cong E(Z)$. -/
+lemma isIso_totalSpaceMap [IsIso (TopPair.Hom.fst (forget.map f))] : IsIso (totalSpaceMap f) := by
+  have h := (TopCat.isIso_iff_isHomeomorph (TopPair.Hom.fst (forget.map f))).1 inferInstance
+  refine (TopCat.isIso_iff_isHomeomorph _).2 (isHomeomorph_iff_isEmbedding_surjective.2
+    ⟨isEmbedding_totalSpaceMap h.isEmbedding, fun z ↦ ?_⟩)
+  obtain ⟨y, hy⟩ := h.surjective z.1
+  exact ⟨(y, z.2), totalSpace.ext hy rfl⟩
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+$B(Y) \cong B(Z)$. -/
+lemma isIso_baseSpaceMap [IsIso (TopPair.Hom.fst (forget.map f))] : IsIso (baseSpaceMap f) := by
+  have h := (TopCat.isIso_iff_isHomeomorph (TopPair.Hom.fst (forget.map f))).1 inferInstance
+  have h' := (TopCat.isIso_iff_isHomeomorph (totalSpaceMap f)).1 (isIso_totalSpaceMap (f := f))
+  refine (TopCat.isIso_iff_isHomeomorph _).2 (isHomeomorph_iff_isEmbedding_surjective.2
+    ⟨isEmbedding_baseSpaceMap h.isEmbedding, fun b ↦ ?_⟩)
+  obtain ⟨z, rfl⟩ := quotientMap_surjective Q b
+  obtain ⟨x, rfl⟩ := h'.surjective z
+  exact ⟨quotientMap P x, baseSpaceMap_quotientMap_apply f x⟩
+
 variable (P) in
 /-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its
 total Borel pair is all of $E(Y)$. -/
