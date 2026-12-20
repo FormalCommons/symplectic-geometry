@@ -387,9 +387,9 @@ theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
   rw [pullback_apply]
   congr 1
   ext
-  rw [hw, α.chart.coe_verticalDeriv_apply b hz]
-  exact (mfderiv_comp_apply z (α.chart.normalizationLift_spec b hz).2.1
-    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) v).symm
+  rw [hw]
+  exact α.chart.coe_verticalDeriv_mfderiv_apply b
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) hz v
 
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism

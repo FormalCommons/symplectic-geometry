@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.TangentCone.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
 # The tangent spaces of the stable and unstable sets in a box chart
@@ -24,7 +25,7 @@ is the preimage of `range P` when `z` lies in the range of `P`. So in that chart
 the two factors of `E = range P ⊕ ker P` as tangent spaces at each of their points in the ball.
 The chart's properties are taken as hypotheses, so that any chart with them can be used.
 
-Both results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`
+The first two results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`
 (`SymplecticGeometry.Geometry.Manifold.TangentCone.Basic`), which rests on Tau Ceti's
 `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`.
 
@@ -35,6 +36,10 @@ Both results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`
 * `SymplecticGeometry.span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range`: the tangent
   space of the stable set at `q.symm z`, for `z` in the range of `P`, is the preimage of
   `range P`.
+* `SymplecticGeometry.map_span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker`,
+  `SymplecticGeometry.map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range`: the same, read
+  in the chart: the differential of `q` carries these tangent spaces onto `ker P` and onto the
+  range of `P`.
 
 ## References
 
@@ -108,6 +113,48 @@ theorem span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range
     (Filter.mem_of_superset (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)) fun w hw ↦
       (hS w (ball_subset_closedBall hw)).trans LinearMap.mem_range.symm)
     (LinearMap.mem_range.2 hPz)
+
+/-- **The tangent spaces of the unstable set in a box chart, read in the chart.** Under the
+hypotheses of `span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker`, for `‖z‖ < ρ` with
+`P z = 0`, the differential of `q` at `q.symm z` carries the span of the tangent cone of the
+unstable set at `q.symm z` onto `ker P`. -/
+theorem map_span_mtangentConeAt_unstableSet_negGradientFlow_eq_ker
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} {P : E →L[ℝ] E}
+    {n : ℕ} (hn : 1 ≤ n) {q : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M) {ρ : ℝ}
+    (hρq : closedBall (0 : E) ρ ⊆ q.target)
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ P w = 0))
+    {z : E} (hz : ‖z‖ < ρ) (hPz : P z = 0) :
+    (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) c) (q.symm z))).map
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap : E →ₗ[ℝ] E) =
+      LinearMap.ker (P : E →ₗ[ℝ] E) := by
+  rw [span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker g hf hn hq hρq hU hz hPz]
+  exact Submodule.map_comap_eq_of_surjective (isInvertible_mfderiv_chart
+    (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq)
+    (q.map_target (hρq (mem_closedBall_zero_iff.2 hz.le)))).surjective _
+
+/-- **The tangent spaces of the stable set in a box chart, read in the chart.** Under the
+hypotheses of `span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range`, for `‖z‖ < ρ` in
+the range of `P`, the differential of `q` at `q.symm z` carries the span of the tangent cone of
+the stable set at `q.symm z` onto the range of `P`. -/
+theorem map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M} {P : E →L[ℝ] E}
+    {n : ℕ} (hn : 1 ≤ n) {q : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M) {ρ : ℝ}
+    (hρq : closedBall (0 : E) ρ ⊆ q.target)
+    (hS : ∀ w ∈ closedBall (0 : E) ρ,
+      (q.symm w ∈ Flow.stableSet (negGradientFlow g hf) c ↔ w ∈ range P))
+    {z : E} (hz : ‖z‖ < ρ) (hPz : z ∈ range P) :
+    (Submodule.span ℝ
+        (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) (q.symm z))).map
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap : E →ₗ[ℝ] E) =
+      LinearMap.range (P : E →ₗ[ℝ] E) := by
+  rw [span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range g hf hn hq hρq hS hz hPz]
+  exact Submodule.map_comap_eq_of_surjective (isInvertible_mfderiv_chart
+    (IsManifold.maximalAtlas_subset_of_le (by exact_mod_cast hn) hq)
+    (q.map_target (hρq (mem_closedBall_zero_iff.2 hz.le)))).surjective _
 
 end SymplecticGeometry
 

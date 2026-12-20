@@ -40,6 +40,8 @@ This is the analogue, for injective maps, of the comparison for open embeddings
 * `TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`: for an injective continuous map `f` of
   locally compact Hausdorff spaces, the sheaf pullback along `f` of the sheaf of a K-sheaf `G` on
   `Y` is, naturally in `G`, the sheaf of `f^* G`.
+* `TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso`: an isomorphism `f^* G ≅ g^* H` of
+  pulled-back K-sheaves gives one between the sheaf pullbacks of the sheaves of `G` and `H`.
 
 ## Main results
 
@@ -254,6 +256,27 @@ theorem sheafEquivKSheafInversePullbackIso_hom_app_kRestrict (U : Opens Y) (L : 
         (by rw [Compacts.coe_map]; exact Set.image_subset_iff.2 hL) :=
   ((reassoc_of% pullbackPushforwardUnit_app_comp_pullbackToSheafPullback_app hf G U)
     _).trans (KPresheaf.toPresheafPushforwardPullback_app_kRestrict f G.obj U L hL)
+
+variable {Z : TopCat.{w}} [T2Space Z] [LocallyCompactSpace Z] {g : X ⟶ Z}
+  (hg : Function.Injective g) {G} {H : KSheaf C Z}
+
+/-- Let `f : X ⟶ Y` and `g : X ⟶ Z` be injective continuous maps of locally compact Hausdorff
+spaces. An isomorphism `f^* G ≅ g^* H` between the pullbacks of K-sheaves `G` on `Y` and `H` on
+`Z` gives an isomorphism between the sheaf pullbacks along `f` and `g` of the sheaves of `G` and
+`H`, since these are the sheaves of `f^* G` and `g^* H` (`sheafEquivKSheafInversePullbackIso`). -/
+noncomputable def pullbackObjIsoOfKSheafPullbackIso
+    (e : (KSheaf.pullback f hf).obj G ≅ (KSheaf.pullback g hg).obj H) :
+    (pullback C f).obj ((sheafEquivKSheaf C Y).inverse.obj G) ≅
+      (pullback C g).obj ((sheafEquivKSheaf C Z).inverse.obj H) :=
+  (sheafEquivKSheafInversePullbackIso hf).app G ≪≫ (sheafEquivKSheaf C X).inverse.mapIso e ≪≫
+    ((sheafEquivKSheafInversePullbackIso hg).app H).symm
+
+lemma pullbackObjIsoOfKSheafPullbackIso_def
+    (e : (KSheaf.pullback f hf).obj G ≅ (KSheaf.pullback g hg).obj H) :
+    pullbackObjIsoOfKSheafPullbackIso hf hg e =
+      (sheafEquivKSheafInversePullbackIso hf).app G ≪≫ (sheafEquivKSheaf C X).inverse.mapIso e ≪≫
+        ((sheafEquivKSheafInversePullbackIso hg).app H).symm :=
+  (rfl)
 
 end Sheaf
 
