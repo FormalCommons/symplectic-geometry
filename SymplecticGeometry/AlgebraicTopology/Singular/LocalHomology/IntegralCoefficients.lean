@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
+import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
 # Integral and ring coefficients of the local homology at a point
@@ -22,21 +23,23 @@ commutative ring `k`. This file compares the action of `f` on the local homology
 
 * if `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer `u`, it acts as
   multiplication by `u` on `Hₙ(M, M ∖ {x}; N)` for every abelian group `N`
-  (`TauCeti.localHomologyMap_eq_zsmul_of_uliftInt`), and as multiplication by the image of `u`
-  on `Hₙ(M, M ∖ {x}; k)` for every commutative ring `k`
+  (`TauCeti.localHomologyMap_eq_zsmul_of_uliftInt`), and on `Hₙ(M, M ∖ {x}; N)` for every
+  module `N` over a ring `k` (`TauCeti.localHomologyMap_eq_zsmul_of_uliftInt_of_ring`); with
+  coefficients a commutative ring `k`, it acts as multiplication by the image of `u` in `k`
   (`TauCeti.localHomologyMap_eq_intCast_smul_of_uliftInt`);
 * for a homeomorphism `f` fixing `x`, such an integer is `1` or `-1`
   (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
 
-The first statement holds because the identification `Hₙ(M, M ∖ {x}; N) ≅ N` given by the chart
-is natural in the coefficients `N` (`TauCeti.exists_localHomologyIso_coefficient_naturality`, from
-Tau Ceti's
+The statement for abelian groups holds because the identification `Hₙ(M, M ∖ {x}; N) ≅ N`
+given by the chart is natural in the coefficients `N`
+(`TauCeti.exists_localHomologyIso_coefficient_naturality`, from Tau Ceti's
 `TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality` and
 `TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_hom_coefficient_naturality`), so the
 action of `f` on it is determined by its value on the generator with coefficients `ULift ℤ`.
-The second follows by restricting scalars from `k` to `ℤ`, which commutes with relative singular
-homology (`TopPair.singularHomologyMapCoefficientsIso`). No flatness of `k` over `ℤ` is needed,
-unlike for the flat base change `TauCeti.singularHomologyTensorIso`.
+The statement for modules over a ring `k` follows from it by restricting scalars from `k` to
+`ℤ`, which commutes with relative singular homology
+(`TopPair.singularHomologyMapCoefficientsIso`). No flatness of `k` over `ℤ` is needed, unlike
+for the flat base change `TauCeti.singularHomologyTensorIso`.
 
 ## References
 
@@ -106,9 +109,10 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
     rw [← Category.assoc, hinv, Category.assoc, Category.assoc, Category.assoc,
       localHomologyMap_def, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
       hθ, localHomologyMap_def]
-  rw [← cancel_epi (θ N).inv, ← cancel_mono (θ N).hom]
-  simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.comp_id,
-    Iso.inv_hom_id]
+  -- `f` acts as `u • 𝟙` exactly when its conjugate by `θ` does.
+  have hc (N : ModuleCat.{w} ℤ) := (θ N).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
+    (g := (θ N).inv ≫ localHomologyMap N f hf n ≫ (θ N).hom) (by rw [Iso.hom_inv_id_assoc]) u
+  rw [hc] at h ⊢
   ext r
   -- The coefficient map `ULift ℤ → N` sending `1` to `r`.
   let ψ : ModuleCat.of ℤ (ULift.{w} ℤ) ⟶ N :=
@@ -117,12 +121,8 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
     simp only [ψ, ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
       ULift.moduleEquiv_apply, LinearMap.toSpanSingleton_apply]
     exact @one_smul ℤ N _ Module.toDistribMulAction.toMulAction r
-  have hU : (θ (ModuleCat.of ℤ (ULift.{w} ℤ))).inv ≫
-      localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n ≫
-        (θ (ModuleCat.of ℤ (ULift.{w} ℤ))).hom = u • 𝟙 _ := by
-    simp [h]
   have key := congrArg (fun g ↦ g.hom (ULift.up 1)) (hnat _ N ψ)
-  rw [hU] at key
+  rw [h] at key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hψ] at key
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [key]
@@ -130,27 +130,38 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
     map_zsmul, hψ]
   simp
 
+/-- **Integral coefficients determine module coefficients.** Let `x` be a point with a chart to a
+real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the only
+preimage of itself. If `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by `u`, it acts on
+`Hₙ(M, M ∖ {x}; N)` as multiplication by `u` for every module `N` over a ring `k`. -/
+theorem localHomologyMap_eq_zsmul_of_uliftInt_of_ring (k : Type w) [Ring k]
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n)
+    {f : C(M, M)} (hf : f ⁻¹' {x} ⊆ {x}) {u : ℤ}
+    (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _)
+    (N : ModuleCat.{w} k) : localHomologyMap N f hf n = u • 𝟙 _ := by
+  let G := ModuleCat.restrictScalars.{w} (Int.castRingHom k)
+  refine G.map_injective ?_
+  have hG := TopPair.singularHomologyMapCoefficientsIso_hom_naturality G N
+    (P := TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))
+    (TopPair.ofSubsetMap (X := TopCat.of M) (Y := TopCat.of M) (B := {x}ᶜ) (B' := {x}ᶜ)
+      (TopCat.ofHom f) (fun _ hy hfy ↦ hy (hf hfy))) n
+  rw [← localHomologyMap_def (G.obj N) f hf n, ← localHomologyMap_def N f hf n,
+    localHomologyMap_eq_zsmul_of_uliftInt φ hx hn hf h, ← Iso.eq_comp_inv] at hG
+  rw [hG, Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  simp
+
 /-- **Integral coefficients determine ring coefficients.** Let `x` be a point with a chart to a
 real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the only
 preimage of itself. If `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by `u`, it acts on
-`Hₙ(M, M ∖ {x}; k)` as multiplication by the image of `u`, for every commutative ring `k`. -/
+`Hₙ(M, M ∖ {x}; k)` as multiplication by the image of `u` in `k`, for every commutative ring
+`k`. -/
 theorem localHomologyMap_eq_intCast_smul_of_uliftInt (k : Type w) [CommRing k]
     (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n)
     {f : C(M, M)} (hf : f ⁻¹' {x} ⊆ {x}) {u : ℤ}
     (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _) :
     localHomologyMap (ModuleCat.of k k) f hf n = (u : k) • 𝟙 _ := by
-  let G := ModuleCat.restrictScalars.{w} (Int.castRingHom k)
-  refine G.map_injective ?_
-  have hG := TopPair.singularHomologyMapCoefficientsIso_hom_naturality G (ModuleCat.of k k)
-    (P := TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))
-    (TopPair.ofSubsetMap (X := TopCat.of M) (Y := TopCat.of M) (B := {x}ᶜ) (B' := {x}ᶜ)
-      (TopCat.ofHom f) (fun _ hy hfy ↦ hy (hf hfy))) n
-  rw [← localHomologyMap_def (G.obj (ModuleCat.of k k)) f hf n,
-    ← localHomologyMap_def (ModuleCat.of k k) f hf n,
-    localHomologyMap_eq_zsmul_of_uliftInt φ hx hn hf h,
-    ← Iso.eq_comp_inv] at hG
-  rw [hG, Int.cast_smul_eq_zsmul, Functor.map_zsmul, CategoryTheory.Functor.map_id]
-  simp
+  rw [Int.cast_smul_eq_zsmul]
+  exact localHomologyMap_eq_zsmul_of_uliftInt_of_ring k φ hx hn hf h _
 
 /-- **The integral action of a homeomorphism at a fixed point is `±1`.** Let `x` be a point with a
 chart to a real normed space of dimension `n`, and let `f` be a homeomorphism fixing `x`. If `f`
