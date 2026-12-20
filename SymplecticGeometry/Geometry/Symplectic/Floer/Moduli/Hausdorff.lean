@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ForgetOpen
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Topology.Maps.Open
 
 /-!
 # Forgetting the extra marks of marked Floer trajectories
@@ -89,6 +90,11 @@ lands in the preimage of the image of `U`. Forgetting the marks on the disjoint 
 the spaces of marked trajectories is then continuous, open and onto, so the countable bases of
 these spaces give one of the space of trajectories (`trajectoryModuli.secondCountableTopology`).
 
+Since `forgetMarks r` is continuous and open, and `markedModuli` has a countable base, a sequence
+of classes of trajectories that tends to `forgetMarks r c` lifts, for large `ν`, to a sequence of
+marked classes that tends to `c` (`tendsto_nhds_iff_exists_marks`). This is the lifting of
+convergent sequences along open maps, `IsOpenMap.tendsto_nhds_iff_exists_lift`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -131,6 +137,9 @@ these spaces give one of the space of trajectories (`trajectoryModuli.secondCoun
 * `SymplecticGeometry.Floer.exists_forgetMarks_eq`: every class of stable trajectories is the
   image of a class of marked trajectories under forgetting the marks.
 * `SymplecticGeometry.Floer.isOpenMap_forgetMarks`: forgetting the marks is an open map.
+* `SymplecticGeometry.Floer.tendsto_nhds_iff_exists_marks`: a sequence of classes of trajectories
+  tends to `forgetMarks r c` exactly when it comes, for large `ν`, from marked classes that tend
+  to `c`.
 * `SymplecticGeometry.Floer.trajectoryModuli.secondCountableTopology`: the moduli space of
   trajectories has a countable base.
 
@@ -755,6 +764,21 @@ theorem isOpenMap_forgetMarks (r : ℕ) :
   rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
   refine ⟨_, hd''U, ?_⟩
   rw [markedModuli.forgetMarks_restrictMarks, markedModuli.forgetMarks_restrictMarks, hd'']
+
+open Filter in
+/-- **The sequential criterion for convergence of trajectories**, for compact Hausdorff `M`. Let
+`c` be a class of marked trajectories with `r` extra marks. A sequence `x ν` of classes of
+trajectories tends to the class `forgetMarks r c` exactly when there are classes `d ν` of marked
+trajectories with `r` extra marks, with `forgetMarks r (d ν) = x ν` for large `ν`, that tend to
+`c`.
+
+Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
+characterizes the convergent sequences. -/
+theorem tendsto_nhds_iff_exists_marks {r : ℕ} {c : markedModuli σ p q r}
+    {x : ℕ → trajectoryModuli σ p q} :
+    Tendsto x atTop (𝓝 (forgetMarks r c)) ↔ ∃ d : ℕ → markedModuli σ p q r,
+      (∀ᶠ ν in atTop, forgetMarks r (d ν) = x ν) ∧ Tendsto d atTop (𝓝 c) :=
+  (isOpenMap_forgetMarks r).tendsto_nhds_iff_exists_lift (continuous_forgetMarks r).continuousAt
 
 /-- **The moduli space of trajectories has a countable base**, for compact Hausdorff `M`. Forgetting
 the marks, on the disjoint union over `r` of the moduli spaces of marked trajectories, is
