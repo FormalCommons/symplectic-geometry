@@ -50,7 +50,9 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
   by `TauCeti.IsCollar.isIso_singularHomologyδ_collarSegmentTriple` and `preimage_val_segment`.
 * `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso`: the first two steps, an
   isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(Y, Y ∖ {q})`, with `localHomologyCollarSuspensionIso_hom`
-  stating them and `localHomologyCollarSuspensionIso_hom_coefficient_naturality`.
+  stating them, and `localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
+  `localHomologyCollarSuspensionIso_inv_coefficient_naturality`: its naturality in the
+  coefficients.
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` writing it as
   `localHomologyCollarSuspensionIso` followed by the last two steps.
@@ -280,6 +282,18 @@ theorem localHomologyCollarSuspensionIso_hom_coefficient_naturality {R R' : A} (
   rw [localHomologyCollarSuspensionIso_hom, localHomologyCollarSuspensionIso_hom,
     Category.assoc, IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality,
     localHomologyMap_coefficient_naturality_assoc]
+
+/-- The collar suspension of the boundary in `Y` is natural in the coefficients, for its
+inverse. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R R' : A} (ψ : R ⟶ R')
+    (k : ℕ) :
+    (c.localHomologyCollarSuspensionIso R k).inv ≫
+        TopPair.singularHomologyCoefficientMap ψ _ k =
+      TopPair.singularHomologyCoefficientMap ψ _ (k + 1) ≫
+        (c.localHomologyCollarSuspensionIso R' k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyCollarSuspensionIso_hom_coefficient_naturality]
 
 /-- **The collar suspension through a chart.** The isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`
 given by data `c`: the collar suspension
