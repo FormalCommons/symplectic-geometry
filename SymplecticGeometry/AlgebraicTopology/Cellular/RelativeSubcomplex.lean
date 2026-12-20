@@ -7,7 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Cellular.Incidence
 public import TauCeti.AlgebraicTopology.Cellular.Map
-public import TauCeti.Topology.CWComplex.Classical.Subcomplex
+public import SymplecticGeometry.Topology.CWComplex.Subcomplex
 import TauCeti.AlgebraicTopology.Cellular.LocalDegree
 import TauCeti.AlgebraicTopology.Cellular.Permutation
 
@@ -19,8 +19,9 @@ relative to `E` (`Topology.RelCWComplex.Subcomplex.relCWComplex`), whose `n`-cel
 `n`-cells of `C` outside `E`, with the characteristic maps of `C`. This file compares the cellular
 chains of `(C, D)` with those of `(C, E)`.
 
-The identity of `C` is cellular from the first structure to the second: each skeleton of `C`
-relative to `D` lies in the skeleton of the same index relative to `E`. On cellular chains with
+The identity of `C` is cellular from the first structure to the second
+(`Topology.RelCWComplex.Subcomplex.isCellular_id_relCWComplex`, in
+`SymplecticGeometry.Topology.CWComplex.Subcomplex`). On cellular chains with
 coefficients in a ring `R`, the induced map sends the basis vector of a cell outside `E` to the
 basis vector of the same cell in the relative structure, and the basis vector of a cell of `E` to
 zero. In coordinates, the coordinate of the image at a relative cell is the coordinate at the same
@@ -37,8 +38,6 @@ lies in `E`, hence in every relative skeleton).
 
 ## Main results
 
-* `Topology.RelCWComplex.Subcomplex.isCellular_id_relCWComplex`: the identity of `C` is cellular
-  from `(C, D)` to `(C, E)`.
 * `Topology.RelCWComplex.Subcomplex.cellularChainGroupMap_cellularChainBasis_of_notMem` and
   `Topology.RelCWComplex.Subcomplex.cellularChainGroupMap_cellularChainBasis_of_mem`: the induced
   map on cellular chains on the basis vectors.
@@ -72,26 +71,6 @@ namespace Topology.RelCWComplex.Subcomplex
 variable {X : Type w} [TopologicalSpace X] [T2Space X] {C D : Set X} [RelCWComplex C D]
   (E : Subcomplex C)
 
-/-- Each skeleton of `C` relative to `D` lies in the skeleton of the same index of `C` relative to
-a subcomplex `E`. -/
-theorem skeletonLT_subset_skeletonLT_relCWComplex (n : ℕ∞) :
-    (skeletonLT C n : Set X) ⊆ @skeletonLT X _ _ C E E.relCWComplex n := by
-  intro x hx
-  rw [SetLike.mem_coe, mem_skeletonLT_iff] at hx
-  rw [SetLike.mem_coe, @mem_skeletonLT_iff X _ C E _ E.relCWComplex]
-  obtain hxD | ⟨m, hm, j, hxj⟩ := hx
-  · exact Or.inl (E.base_subset hxD)
-  · by_cases hj : j ∈ E.I m
-    · exact Or.inl (E.openCell_subset_of_mem hj hxj)
-    · refine Or.inr ⟨m, hm, (E.relCWComplexCellEquiv m).symm ⟨j, hj⟩, ?_⟩
-      rwa [openCell_relCWComplex, Equiv.apply_symm_apply]
-
-/-- The identity of `C` is cellular from the CW structure relative to `D` to the CW structure
-relative to a subcomplex `E`. -/
-theorem isCellular_id_relCWComplex :
-    @IsCellular X X _ _ _ _ D E C _ C E.relCWComplex (𝟙 (TopCat.of C)) :=
-  fun n _ hx ↦ skeletonLT_subset_skeletonLT_relCWComplex E n hx
-
 variable (R : Type w) [Ring R]
 
 /-- The map from the cellular chains of `C` relative to `D` to those relative to a subcomplex
@@ -119,6 +98,7 @@ theorem cellularChainGroupMap_cellularChainBasis_of_mem {n : ℕ} {i : cell C n}
 
 /-- In coordinates, the map from the cellular chains of `C` relative to `D` to those relative to a
 subcomplex `E`, induced by the identity, keeps the coordinate of each cell outside `E`. -/
+@[simp]
 theorem cellularChainBasis_repr_cellularChainGroupMap {n : ℕ}
     (x : (cellularChainGroup C (ModuleCat.of R R) n : ModuleCat R))
     (i : @cell X _ C E E.relCWComplex n) :
@@ -187,6 +167,7 @@ theorem ker_cellularChainGroupMap (n : ℕ) :
 
 /-- The incidence coefficients of the CW structure on `C` relative to a subcomplex `E` between two
 cells outside `E` are their incidence coefficients in `C`. -/
+@[simp]
 theorem cellularIncidence_relCWComplex {n : ℕ} (i : @cell X _ C E E.relCWComplex n)
     (j : @cell X _ C E E.relCWComplex (n + 1)) :
     @cellularIncidence X _ _ E C E.relCWComplex R _ n i j =
