@@ -1271,8 +1271,7 @@ theorem cylinderCoord_componentDiffeomorph_cylinders (e : D.toTreeCurve.Iso D'.t
     OnePoint.cylinderCoord (e.toIso.componentDiffeomorph (D.cylinders i) z) =
       OnePoint.cylinderCoord (z : OnePoint ℂ) +
         Complex.cylinderCoord (cylinderScaling e i : ℂ) := by
-  rw [componentDiffeomorph_cylinders_coe, OnePoint.cylinderCoord_coe_mul (Units.ne_zero _) hz,
-    Complex.cylinderCoord_def]
+  rw [componentDiffeomorph_cylinders_coe, OnePoint.cylinderCoord_coe_mul (Units.ne_zero _) hz]
 
 /-! ### Isomorphisms carry the punctured domain and its coordinates along -/
 
