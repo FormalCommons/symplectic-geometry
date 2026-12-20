@@ -125,7 +125,7 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
   -- `e₀` is the chart of the zero set of `f_J` in the half-space near `p₀`.
   obtain ⟨n, hdim, e₀, hx₀, he₀W, hPe⟩ :=
     HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
-      hpos hfD hsurj
+      hpos hfD P.hasStrictFDerivAt hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   -- `j` is the inclusion of the thickening in a chart into the zero set of `f_J` in the
   -- half-space; the chart `j ≫ e₀` lifts to `X_J` by the inverse of `thickeningChart`.
