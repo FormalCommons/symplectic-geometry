@@ -98,7 +98,9 @@ theorem preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily (s : Iic 
     (Iic t).restrictPreimage σ ⁻¹' Iic s ∩
         (fun _ : Iic t ↦ ({closedStratumPoint p} : Set (σ ⁻¹' Iic t))) s ⊆
       Subtype.val ⁻¹' c.segmentFamily s :=
-  preimage_Iic_inter_singleton_closedStratumPoint_subset (fun s ↦ c.mem_segmentFamily s.val) s
+  preimage_Iic_inter_singleton_closedStratumPoint_subset
+    (K := fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val)
+    (fun s ↦ c.mem_segmentFamily s.val) s
 
 /-- Away from `t`, the preimage of the family of the collar segment in `M^{≤t}` is `{p}`. -/
 theorem preimage_val_segmentFamily_of_ne (s : Iic t) (hs : s.val ≠ t) :
