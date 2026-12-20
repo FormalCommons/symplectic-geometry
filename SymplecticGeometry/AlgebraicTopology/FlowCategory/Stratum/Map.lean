@@ -28,7 +28,8 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
 * `Stratum.map_merge`, `Stratum.map_addVertex`: `Stratum.map f` commutes with merging two
-  adjacent factors and with adding a vertex.
+  adjacent factors and with adding a vertex; `Stratum.indexAbove_map`,
+  `Stratum.addVertexIndex_map`: the index of an added vertex and of the factor that receives it.
 * `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
   strata of `t.map f` with the same steps; `Stratum.Chain.map_append`: it takes a concatenation
   of chains to the concatenation of their images.
@@ -261,6 +262,20 @@ lemma map_addVertex {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
       (((s.map f).vertices_addVertex _).trans (congrArg (insert v) s.vertices_map)).symm)
   · exact ((cuts_map _).trans (congrArg _ (cuts_addVertex s hv))).trans
       (((s.map f).cuts_addVertex _).trans s.cuts_map).symm
+
+/-- For a vertex `v` that `s` does not keep, the index of the first kept vertex above `v` is the
+same for `s.map f` as for `s`. -/
+lemma indexAbove_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    (s.map f).indexAbove (v := v) (by rwa [vertices_map]) = s.indexAbove hv :=
+  ((s.map f).indexAbove_eq_iff _ _).2 (s.j_lt_iff_lt_indexAbove hv)
+
+/-- The factor of `s.map f` that receives an added vertex `v` has the same index as the factor of
+`s` that receives it. -/
+lemma addVertexIndex_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    (s.map f).addVertexIndex (v := v) (by rwa [vertices_map]) = s.addVertexIndex hv :=
+  ((s.map f).addVertexIndex_eq_iff _ _).2 (by
+    rw [indexAbove_map _ hv]
+    exact ⟨s.a_addVertexIndex_lt_indexAbove hv, s.indexAbove_le_a_addVertexIndex hv⟩)
 
 namespace Chain
 
