@@ -123,8 +123,12 @@ section Subsets
 variable {X : TopCat.{w}} (A B : Set X)
 
 /-- The subspace of the pair `TopPair.interPair A B = (A, A ∩ B)`, which is the preimage of `B` in
-the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`. -/
-def interPairSndHomeomorph : (interPair A B).snd ≃ₜ ↥(A ∩ B) where
+the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`.
+
+The domain is written as `Subtype.val ⁻¹' B` in `A`, the carrier of `(interPair A B).snd`:
+`simp` rewrites `(interPair A B).snd` by `MorphismProperty.Arrow.mk_left` inside the types of the
+coercions, so lemmas stated with it would not be in simp normal form. -/
+def interPairSndHomeomorph : ↥(Subtype.val ⁻¹' B : Set A) ≃ₜ ↥(A ∩ B) where
   toFun x := ⟨x.val.val, x.val.property, x.property⟩
   invFun y := ⟨⟨y.val, y.property.1⟩, y.property.2⟩
   left_inv _ := rfl
@@ -133,7 +137,7 @@ def interPairSndHomeomorph : (interPair A B).snd ≃ₜ ↥(A ∩ B) where
   continuous_invFun := by fun_prop
 
 @[simp]
-lemma coe_interPairSndHomeomorph_apply (x : (interPair A B).snd) :
+lemma coe_interPairSndHomeomorph_apply (x : ↥(Subtype.val ⁻¹' B : Set A)) :
     (interPairSndHomeomorph A B x : X) = x.val.val :=
   (rfl)
 

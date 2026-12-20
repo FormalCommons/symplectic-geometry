@@ -373,8 +373,9 @@ file states its own data in the same shape.
   constant.
   `IsPrestableMap.finite_isotropy_iff` itself does not apply, since the
   cylinders are not holomorphic for a fixed structure on $M$.
-- `Floer.trajectoryModuli σ p q : Type`, the isomorphism classes of stable
-  trajectories (a `Quotient` of `{x // x.IsStable}` by `Iso`). Its topology
+- `Floer.trajectoryModuli σ p q : Type 1` (in `FloerTrajectory.lean`), the
+  isomorphism classes of stable trajectories (a `Quotient` of
+  `{x // x.IsStable}` by `Iso`). Its topology
   is the Gromov topology of `GromovTopology.lean`; the docstring of
   `trajectoryModuli` carries the milestone line of `4CBV7` for the part
   that it is.
