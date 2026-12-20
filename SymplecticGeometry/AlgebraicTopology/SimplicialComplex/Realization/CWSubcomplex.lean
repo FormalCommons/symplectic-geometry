@@ -30,7 +30,7 @@ of polyhedra, such as relative cellular homology, are computed from the simplici
   `AbstractSimplicialComplex.coe_realizationSubcomplex` and
   `AbstractSimplicialComplex.mem_realizationSubcomplex_I_iff`, and it is monotone in `M`
   (`AbstractSimplicialComplex.realizationSubcomplex_mono`).
-* `AbstractSimplicialComplex.realizationSubcomplexHomeomorph M`: the carrier of
+* `AbstractSimplicialComplex.realizationSubcomplexHomeomorph K M`: the carrier of
   `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the subtype of points
   of `|K|` whose barycentric support lies in `M`.
 * `AbstractSimplicialComplex.realizationSubcomplexOfLE K h`: for `h : L ≤ M`, the polyhedron of
@@ -122,6 +122,7 @@ theorem mem_realizationSubcomplex {M : PreAbstractSimplicialComplex ι} {x : Rea
     x ∈ realizationSubcomplex K M ↔ x.val.support ∈ M :=
   Iff.rfl
 
+variable (K) in
 /-- The carrier of `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the
 subtype of points of `|K|` whose barycentric support lies in `M`. -/
 def realizationSubcomplexHomeomorph (M : PreAbstractSimplicialComplex ι) :
@@ -130,21 +131,21 @@ def realizationSubcomplexHomeomorph (M : PreAbstractSimplicialComplex ι) :
   letI := realizationCWComplex K
   (Homeomorph.refl (Realization K)).subtype fun _ ↦ mem_realizationSubcomplex
 
-/-- The homeomorphism `realizationSubcomplexHomeomorph M` is the identity on points. -/
+/-- The homeomorphism `realizationSubcomplexHomeomorph K M` is the identity on points. -/
 @[simp]
 theorem coe_realizationSubcomplexHomeomorph_apply {M : PreAbstractSimplicialComplex ι}
     (x : letI := realizationCWComplex K; realizationSubcomplex K M) :
     letI := realizationCWComplex K
-    (realizationSubcomplexHomeomorph M x : Realization K) = x :=
+    (realizationSubcomplexHomeomorph K M x : Realization K) = x :=
   Homeomorph.subtype_apply_coe _ _ x
 
-/-- The inverse of the homeomorphism `realizationSubcomplexHomeomorph M` is the identity on
+/-- The inverse of the homeomorphism `realizationSubcomplexHomeomorph K M` is the identity on
 points. -/
 @[simp]
 theorem coe_realizationSubcomplexHomeomorph_symm_apply {M : PreAbstractSimplicialComplex ι}
     (x : {x : Realization K // x.val.support ∈ M}) :
     letI := realizationCWComplex K
-    ((realizationSubcomplexHomeomorph M).symm x : Realization K) = x :=
+    ((realizationSubcomplexHomeomorph K M).symm x : Realization K) = x :=
   Homeomorph.subtype_symm_apply_coe _ _ x
 
 /-- An `n`-cell of `|K|` is a cell of `realizationSubcomplex K M` exactly when its vertex set

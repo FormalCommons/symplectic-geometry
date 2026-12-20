@@ -85,8 +85,8 @@ def realizationSubcomplexMap (hM : M.map f ≤ M') :
   letI := realizationCWComplex K
   letI := realizationCWComplex K'
   TopCat.ofHom <|
-    (realizationSubcomplexHomeomorph (K := K') M').symm.toContinuousMap.comp <|
-      (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph (K := K) M).toContinuousMap
+    (realizationSubcomplexHomeomorph K' M').symm.toContinuousMap.comp <|
+      (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph K M).toContinuousMap
 
 /-- The restricted map `realizationSubcomplexMap f hM` is the map of polyhedra
 `f.polyhedronMap hM`, conjugated by the homeomorphisms `realizationSubcomplexHomeomorph` of the
@@ -96,8 +96,8 @@ theorem realizationSubcomplexMap_def (hM : M.map f ≤ M') :
     letI := realizationCWComplex K
     letI := realizationCWComplex K'
     realizationSubcomplexMap f hM = TopCat.ofHom
-      ((realizationSubcomplexHomeomorph (K := K') M').symm.toContinuousMap.comp <|
-        (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph (K := K) M).toContinuousMap) :=
+      ((realizationSubcomplexHomeomorph K' M').symm.toContinuousMap.comp <|
+        (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph K M).toContinuousMap) :=
   (rfl)
 
 /-- The restricted map `realizationSubcomplexMap f hM` sends a point of the polyhedron of `M` to
