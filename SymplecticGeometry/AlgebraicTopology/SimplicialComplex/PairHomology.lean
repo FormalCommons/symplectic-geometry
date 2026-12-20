@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairCellularChain
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
-import TauCeti.AlgebraicTopology.Cellular.Naturality
+import SymplecticGeometry.AlgebraicTopology.Cellular.Naturality
 
 /-!
 # Relative ordered simplicial homology of a pair is singular homology of the pair of polyhedra
@@ -39,11 +39,11 @@ The identification is natural in simplicial maps `f : K → K'` of pairs, that i
 `M.map f ≤ M'` and `L.map f ≤ L'`. This follows from the naturality of the identification of
 relative cellular chains with relative ordered chains
 (`TauCeti.cellularChainComplexRealizationPairIso_hom_naturality`) and from Tau Ceti's naturality
-of the cellular–singular comparison, `TauCeti.cellularSingularHomologyIso_hom_naturality`; Tau
-Ceti's `TopPair.singularHomologyMap_comp_eqToHom_of_eq` passes from the pair of the relative CW
-structure to the pair of polyhedra. The proof adapts the proof of naturality of Tau Ceti's
-absolute comparison `TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology`, with the
-relative cellular chains and the map of pairs of polyhedra in place of the absolute ones.
+of the cellular–singular comparison, `TauCeti.cellularSingularHomologyIso_hom_naturality`, in the
+form `TauCeti.cellularSingularHomologyIso_hom_naturality_ofInclusion`, which passes from the pair
+of the relative CW structure to the pair of polyhedra. The proof adapts the proof of naturality of
+Tau Ceti's absolute comparison `TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology`,
+with the relative cellular chains and the map of pairs of polyhedra in place of the absolute ones.
 
 ## Main definitions
 
@@ -195,19 +195,19 @@ theorem homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomo
     (@RelCWComplex.skeletonLT_zero_eq_base _ _ _ _ _
       (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L))).trans
       (coe_realizationSubcomplex (K := K) ⊥)
-  have hpair := TopPair.singularHomologyMap_comp_eqToHom_of_eq (R := ModuleCat.of R R)
-    hs (coe_realizationSubcomplex (K := K) L) hs' (coe_realizationSubcomplex (K := K) L)
-    (@complexBasePairMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K bot_le) _
-      (isCellular_id_realizationSubcomplexRelCWComplex K bot_le))
-    (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L))) (fun _ ↦ by
-      rw [complexBasePairMap_fst, TopPair.Hom.fst_id, ConcreteCategory.id_apply]
-      exact congrArg Subtype.val (ConcreteCategory.id_apply _)) n
+  -- The identity of `|L|` is cellular from the absolute structure to the one relative to `|⊥|`.
+  have hpair := @cellularSingularHomologyIso_hom_naturality_ofInclusion _ _ _ _ _ _ _ _ _ _ _
+    (realizationSubcomplexRelCWComplex K bot_le) _
+    (isCellular_id_realizationSubcomplexRelCWComplex K bot_le) _ _ _ _ (ModuleCat.of R R) _ _ n
+    _ _ _ _ _ _ _ _ hs (coe_realizationSubcomplex (K := K) L) hs'
+    (coe_realizationSubcomplex (K := K) L) (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L)))
+    (fun _ ↦ by rw [TopPair.Hom.fst_id, ConcreteCategory.id_apply, ConcreteCategory.id_apply])
   rw [TopPair.singularHomologyMap_id, Category.comp_id] at hpair
   rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
     ← HomologicalComplex.homologyMap_comp_assoc, ← hchain,
-    HomologicalComplex.homologyMap_comp_assoc, cellularSingularHomologyIso_hom_naturality_assoc]
+    HomologicalComplex.homologyMap_comp_assoc]
   -- `hpair` is stated with other proofs of the equalities of pairs inside its `eqToHom`s.
-  exact _ ≫= _ ≫= hpair
+  exact _ ≫= hpair
 
 end TauCeti
 
@@ -320,7 +320,8 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (hM 
   let := realizationSubcomplexRelCWComplex K' h'
   have hchain := cellularChainComplexRealizationPairIso_hom_naturality (R := R) h f h' hM hL
   rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq] at hchain
-  have hpair := TopPair.singularHomologyMap_comp_eqToHom_of_eq (R := ModuleCat.of R R)
+  have hpair := cellularSingularHomologyIso_hom_naturality_ofInclusion _ _
+    (isCellular_realizationSubcomplexMap_relCWComplex f h h' hM hL) (ModuleCat.of R R) n
     ((RelCWComplex.skeletonLT_zero_eq_base
         (C := (realizationSubcomplex K M : Set (Realization K)))).trans
       (coe_realizationSubcomplex (K := K) L))
@@ -329,18 +330,15 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality (hM 
         (C := (realizationSubcomplex K' M' : Set (Realization K')))).trans
       (coe_realizationSubcomplex (K := K') L'))
     (coe_realizationSubcomplex (K := K') M')
-    (complexBasePairMap _ _ (isCellular_realizationSubcomplexMap_relCWComplex f h h' hM hL))
     (realizationPolyhedronPairMap f h h' hM hL)
     (fun x ↦ by
-      rw [complexBasePairMap_fst, coe_realizationSubcomplexMap_apply,
-        coe_realizationPolyhedronPairMap_fst_apply]) n
+      rw [coe_realizationSubcomplexMap_apply, coe_realizationPolyhedronPairMap_fst_apply])
   rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
     relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
     ← HomologicalComplex.homologyMap_comp_assoc, ← hchain,
-    HomologicalComplex.homologyMap_comp_assoc, cellularSingularHomologyIso_hom_naturality_assoc,
-    Category.assoc, Category.assoc]
+    HomologicalComplex.homologyMap_comp_assoc, Category.assoc]
   -- `hpair` is stated with other proofs of the equalities of pairs inside its `eqToHom`s.
-  exact _ ≫= _ ≫= hpair
+  exact _ ≫= hpair
 
 end TauCeti
 
