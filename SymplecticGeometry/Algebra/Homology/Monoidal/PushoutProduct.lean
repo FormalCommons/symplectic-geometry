@@ -123,6 +123,9 @@ private lemma pushoutProductEvalS_comp :
     id_tensorHom_id]
   exact (Category.id_comp _).trans (Category.comp_id _).symm
 
+-- `sq.ι.f n` has codomain `(((curriedTensor _).obj S₁.X₂).obj S₂.X₂).X n`, on which `+` finds
+-- no `HAdd` instance; the `show` restates the first summand as an endomorphism of
+-- `(S₁.X₂ ⊗ S₂.X₂).X n`.
 omit [HasPushouts C] in
 private lemma pushoutProductEvalR_comp_add :
     (show (S₁.X₂ ⊗ S₂.X₂).X n ⟶ (S₁.X₂ ⊗ S₂.X₂).X n from
@@ -189,8 +192,7 @@ lemma ι_pushoutProductEvalSplitting_r (p q : I) (h : p + q = n) :
 @[simp, reassoc]
 lemma ι_pushoutProductEvalSplitting_s (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₃ S₂.X₃ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).s =
-      (show S₁.X₃.X p ⊗ S₂.X₃.X q ⟶ S₁.X₂.X p ⊗ S₂.X₂.X q from (s₁ p).s ⊗ₘ (s₂ q).s) ≫
-        ιTensorObj S₁.X₂ S₂.X₂ p q n h :=
+      ((s₁ p).s ⊗ₘ (s₂ q).s) ≫ ιTensorObj S₁.X₂ S₂.X₂ p q n h :=
   ι_pushoutProductEvalS s₁ s₂ n p q h
 
 end Splitting
