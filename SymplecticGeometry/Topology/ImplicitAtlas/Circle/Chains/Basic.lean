@@ -64,8 +64,9 @@ degree $-j$ its target, the chains shifted by one, is $C_j(Y, Y')$.
 * `SymplecticGeometry.circleChains.bifunctor`: the cone of $\pi_*$, as a functor of the coefficient
   object and the circle pair.
 * `SymplecticGeometry.circleChains R`: the cone of $\pi_*$ with coefficients in `R`;
-  `circleChains.inr` and `circleChains.triangleMor₃` are the inclusion of the chains of the
-  orbit pair into it and the third map of its triangle, typed by `circleChains R`.
+  `circleChains.inl`, `circleChains.inr` and `circleChains.triangleMor₃` are the cochain of degree
+  `-1` from the chains of the total pair into it, the inclusion of the chains of the orbit pair
+  into it and the third map of its triangle, typed by `circleChains R`.
 * `SymplecticGeometry.circleChains.diagonalAction`: the cone with coefficients carrying a
   commuting action of a monoid.
 * `SymplecticGeometry.circleChains.transfer`: the transfer $\pi^!$ from `circleChains R` to the
@@ -340,6 +341,31 @@ lemma inr_def :
     inr R P =
       CochainComplex.mappingCone.inr
         ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) :=
+  (rfl)
+
+/-- The relative singular chains of the total pair $(E(Y), E(Y'))$ as a cochain of degree `-1`
+into the cone `(circleChains R).obj P`: the cochain `CochainComplex.mappingCone.inl` of the cone
+of $\pi_*$, with its target written as `(circleChains R).obj P`, so that its components compose
+with maps typed by `circleChains R`. -/
+noncomputable def inl :
+    CochainComplex.HomComplex.Cochain
+      ((chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, forget.obj (total.obj P)))
+      ((circleChains R).obj P) (-1) :=
+  CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))
+
+lemma inl_def :
+    inl R P =
+      CochainComplex.mappingCone.inl
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) :=
+  (rfl)
+
+/-- The components of `circleChains.inl` are those of `CochainComplex.mappingCone.inl`. Unlike
+`circleChains.inl_def`, this rewrites inside a composition, whose objects stay those of
+`circleChains R`. -/
+lemma inl_v (p q : ℤ) (hpq : p + -1 = q) :
+    (inl R P).v p q hpq =
+      (CochainComplex.mappingCone.inl
+        ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).v p q hpq :=
   (rfl)
 
 /-- The third map of the mapping cone triangle of $\pi_*$, from the cone `(circleChains R).obj P`
