@@ -41,7 +41,8 @@ modules and of the simplicial sets.
   restriction of scalars along `ℤ → k`, the chain map that casts the coefficients of the
   integral chains of `S` to `k`, the change of coefficients along the cast of integers
   `ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`. Integral chains have coefficients
-  `ModuleCat.of ℤ (ULift ℤ)`, and `S` and `k` may live in any universe. On simplices it is
+  `ModuleCat.of ℤ (ULift.{w} ℤ)`, where `S : SSet.{w}` and `k : Type w` live in one
+  universe `w`, which may be any universe. On simplices it is
   `SSet.ιChainComplex_intCastChainMap_f`, on an element `SSet.intCastChainMap_f_ιChainComplex`,
   and followed by a cochain `SSet.intCastChainMap_f_comp_apply`.
 * `SSet.intCastCyclesMap k S n : Z_n(S; ℤ) ⟶ F (Z_n(S; k))`: the induced map on cycles, which
