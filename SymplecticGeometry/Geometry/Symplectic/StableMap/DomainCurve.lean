@@ -169,7 +169,8 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.CurveChart.classify_eq_iff`: two points of the base of a chart have the same
   class exactly when they lie in one orbit.
 * `SymplecticGeometry.CurveChart.bijective_stabilizerToAut`: the stabilizer of a point of the base
-  is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it.
+  is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it, which is
+  therefore finite (`CurveChart.finite_auxiliaryAut_fibre`).
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
 * `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
@@ -1064,6 +1065,12 @@ theorem card_stabilizer (b : c.B) :
     Nat.card (MulAction.stabilizer c.Γ b) = Nat.card (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
   Nat.card_congr (c.stabilizerEquiv b).toEquiv
 
+/-- The curve over a point of the base of a chart has finitely many automorphisms: they form the
+stabilizer of the point in the finite group of the chart. -/
+instance finite_auxiliaryAut_fibre (b : c.B) :
+    Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
+  Finite.of_equiv _ (c.stabilizerEquiv b).toEquiv
+
 /-- The value of a mark at `b` lies over `b`. -/
 @[simp]
 theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
@@ -1361,11 +1368,9 @@ theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (F
   obtain ⟨c, b, hb⟩ := h.exists_classify_eq r (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
-  have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
-    Finite.of_equiv _ (c.stabilizerEquiv b).toEquiv
   -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
   have e : (c.fibre b ⟶ c.fibre b) ≃ (C ⟶ C) := α.homCongr α
-  exact Finite.of_equiv _ e
+  exact Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) e
 
 /-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
 fixing every mark. -/
