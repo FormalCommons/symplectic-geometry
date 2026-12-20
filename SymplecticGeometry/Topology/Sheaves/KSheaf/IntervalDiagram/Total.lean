@@ -35,6 +35,8 @@ proper map.
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
   natural in the diagram
   (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
+  The map out of the flag total of the pushed-forward diagram induced by a compatible family of
+  maps on `K` is that of `D` on `f⁻¹(K)` (`intervalDiagramTotalDesc_pushforward`).
 
 ## References
 
