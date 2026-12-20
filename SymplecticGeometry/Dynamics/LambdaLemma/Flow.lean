@@ -40,6 +40,10 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   `SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`: an orbit segment over
   `[0, t]` in the box starts with a small unstable coordinate and ends with a small stable one,
   uniformly in the segment, as `t → ∞`.
+* `SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`: an orbit segment in the box that
+  starts on the stable axis ends on it.
+* `SymplecticGeometry.eq_zero_of_flow_eq_self`: the only periodic orbit in the box is the fixed
+  point, since a periodic orbit in the box is an orbit segment in the box of every length.
 * `SymplecticGeometry.norm_fst_flow_sub_le_and_norm_snd_sub_le`: along two orbit segments in
   the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates, the unstable
   cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
@@ -290,6 +294,82 @@ theorem eventually_norm_fst_flow_le_of_forall_flow_mem [NormedSpace ℝ Eᵤ]
   calc ‖(Φ t p).1‖ ≤ k ^ n * ‖(Φ (t - n) p).1‖ := h₁
     _ ≤ k ^ n * r := by gcongr
     _ ≤ δ := hkt.le
+
+/-- **Orbit segments in the box keep the stable axis.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the stable axis `y = 0` on the box. If a
+point of the stable axis has its orbit segment over `[0, t]` in the box, then `Φ t` of it lies on
+the stable axis. -/
+theorem snd_flow_eq_zero_of_forall_flow_mem
+    (hΦ : IsBoxSemiflow Φ r)
+    (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0)
+    {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0)
+    {t : ℝ} (ht : 0 ≤ t)
+    (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (Φ t q).2 = 0 := by
+  -- By induction on `n`, for the times `t ≤ n`, one unit of time at a step.
+  suffices h : ∀ n : ℕ, ∀ t ∈ Icc (0 : ℝ) n,
+      (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        (Φ t q).2 = 0 from
+    h ⌈t⌉₊ t ⟨ht, Nat.le_ceil t⟩ hseg
+  intro n
+  induction n with
+  | zero =>
+    intro t ht _
+    rw [le_antisymm (by simpa using ht.2) ht.1, hΦ.map_zero q hq, hq0]
+  | succ n ih =>
+    intro t ht hseg
+    rcases eq_or_lt_of_le ht.1 with rfl | ht0
+    · rw [hΦ.map_zero q hq, hq0]
+    rcases le_or_gt t 1 with ht1 | ht1
+    · exact hax t ⟨ht0, ht1⟩ q hq hq0
+    have ht1' : 0 ≤ t - 1 := by linarith
+    have hK := hseg (t - 1) ⟨ht1', by linarith⟩
+    rw [← sub_add_cancel t 1, add_comm, hΦ.map_add 1 zero_le_one _ ht1' q hq hK]
+    exact hax 1 ⟨zero_lt_one, le_rfl⟩ _ hK (ih _ ⟨ht1', by push_cast at ht; linarith [ht.2]⟩
+      fun u hu ↦ hseg u ⟨hu.1, by linarith [hu.2]⟩)
+
+/-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates
+(`SymplecticGeometry.BoxEstimates`) with `k < 1 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`. If `Φ s q = q` for
+some `s > 0` and the orbit segment of `q` over `[0, s]` lies in the box, then `q = 0`. -/
+theorem eq_zero_of_flow_eq_self [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
+    (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    {q : Eₛ × Eᵤ} {s : ℝ} (hs : 0 < s)
+    (hseg : ∀ u ∈ Icc 0 s, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hq : Φ s q = q) : q = 0 := by
+  set K := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hqK : q ∈ K := by simpa [hq] using hseg s ⟨hs.le, le_rfl⟩
+  -- The orbit of `q` stays in the box for all times `n * s`, and returns to `q` at each of them.
+  have hper : ∀ n : ℕ, Φ (n * s) q = q ∧ ∀ u ∈ Icc 0 (n * s), Φ u q ∈ K := by
+    intro n
+    induction n with
+    | zero => simp only [Nat.cast_zero, zero_mul]; exact ⟨hΦ.map_zero q hqK, fun u hu ↦
+        by rw [le_antisymm hu.2 hu.1, hΦ.map_zero q hqK]; exact hqK⟩
+    | succ n ih =>
+      have hshift : ∀ a ≥ (0 : ℝ), Φ (a + s) q = Φ a q := fun a ha ↦ by
+        rw [hΦ.map_add a ha s hs.le q hqK (by rw [hq]; exact hqK), hq]
+      refine ⟨by rw [Nat.cast_succ, add_mul, one_mul, hshift _ (by positivity), ih.1],
+        fun u hu ↦ ?_⟩
+      rcases le_or_gt u s with hus | hsu
+      · exact hseg u ⟨hu.1, hus⟩
+      · rw [← sub_add_cancel u s, hshift _ (by linarith)]
+        exact ih.2 _ ⟨by linarith, by rw [Nat.cast_succ, add_mul, one_mul] at hu; linarith [hu.2]⟩
+  have hns : Tendsto (fun n : ℕ ↦ (n : ℝ) * s) atTop atTop :=
+    tendsto_natCast_atTop_atTop.atTop_mul_const hs
+  -- Both coordinates of `q` are arbitrarily small.
+  have hsmall : ∀ δ > 0, ‖q.1‖ ≤ δ ∧ ‖q.2‖ ≤ δ := fun δ hδ ↦ by
+    obtain ⟨n, h₁, h₂⟩ := (hns.eventually
+      ((eventually_norm_fst_flow_le_of_forall_flow_mem hΦ hΦ₁ hk hδ).and
+        (eventually_norm_snd_le_of_forall_flow_mem hΦ hΦ₁ hm hmε hδ))).exists
+    have h₁ := h₁ q hqK (hper n).2
+    rw [(hper n).1] at h₁
+    exact ⟨h₁, h₂ q hqK (hper n).2⟩
+  exact Prod.ext
+    (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun δ hδ ↦ by simpa using (hsmall δ hδ).1))
+    (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun δ hδ ↦ by simpa using (hsmall δ hδ).2))
 
 /-- An orbit segment over `[0, n + b]`, `0 ≤ b ≤ 1`, lies in the box when it starts in the box and
 its points at the times `j + b`, `j ≤ n`, lie in the box, under the hypotheses of
