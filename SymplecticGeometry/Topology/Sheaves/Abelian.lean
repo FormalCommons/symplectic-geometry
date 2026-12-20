@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Stalks
+import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 
 /-!
 # Short exact sequences of sheaves on stalks

@@ -365,6 +365,7 @@ theorem isIso_homEquiv_symm_of_isIso_stalkFunctor_map {f : X ⟶ Y} (hf : IsIndu
       (IsIso.comp_isIso' (hg x) (Iso.isIso_hom (Presheaf.stalkPushforwardIso hf G.presheaf x)))
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
 
+include FA CA in
 /-- Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves
 limits and filtered colimits and reflects isomorphisms, are equal if their maps on the stalks at
 every point are. -/
