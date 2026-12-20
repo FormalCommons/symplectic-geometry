@@ -12,6 +12,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.PrestableDomain
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.Geometry.Manifold.Diffeomorph.RestrictScalars
 import TauCeti.Geometry.Manifold.LocalDiffeomorph.Composition
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
@@ -669,7 +670,7 @@ theorem IsTransverse.comp {u' : (Σ i, X' i) → M} (h : IsTransverse m' u' D)
   notMem_flagPointSet_union_range z hz := by
     rintro (hf | ⟨l, rfl⟩)
     · exact h.notMem_flagPointSet_union_range (e z) hz
-        (Or.inl ((e.toIso.apply_mem_flagPointSet_iff z).2 hf))
+        (Or.inl ((e.apply_mem_flagPointSet_iff z).2 hf))
     · exact h.notMem_flagPointSet_union_range _ hz (Or.inr ⟨_, (e.apply_point l).symm⟩)
   range_mfderiv_sup_range_mfderiv z p hp y hy := by
     have he := ((e.toIso.toDiffeomorph.restrictScalars' ℝ).isLocalDiffeomorph z).range_mfderiv_comp
