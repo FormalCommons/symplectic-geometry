@@ -189,6 +189,7 @@ lemma toLex_lt_of_factorLT {t' t : Triple D.P} (h : D.factorLT t' t) :
   obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
   exact s.toLex_factor_lt hs i
 
+/-- No triple precedes itself in the order by factors. -/
 lemma factorLT_irrefl (t : Triple D.P) : ¬D.factorLT t t :=
   fun h ↦ lt_irrefl _ (D.toLex_lt_of_factorLT h)
 
