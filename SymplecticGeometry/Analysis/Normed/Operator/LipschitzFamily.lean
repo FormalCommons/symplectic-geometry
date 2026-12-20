@@ -23,8 +23,8 @@ linear map `e' : G →L[𝕜] G'` and a map `φ : F' → F` that is Lipschitz on
 into `s`, the maps `e' ∘ h τ p ∘ φ` have the same property on `s'`
 (`ContinuousLinearMap.eventually_forall_lipschitzOnWith_comp_and_norm_le`). The constants change
 by the factors `‖e'‖` and the Lipschitz constant of `φ`, which the choice of `δ` absorbs. Joint
-continuity of `(τ, p, z) ↦ h τ p z` gives continuity in `(τ, p)` of the transported maps at each
-point of `s'` (`ContinuousOn.comp_apply_const_of_mapsTo`).
+continuity carries over by Mathlib's `ContinuousOn.uncurry_right` followed by
+`Continuous.comp_continuousOn`, so it needs no lemma here.
 
 Typically `e'` and `φ` are continuous linear equivalences, or the inverse of one, between two
 decompositions of a space into a pair of complementary subspaces.
@@ -33,7 +33,6 @@ decompositions of a space into a pair of complementary subspaces.
 
 * `ContinuousLinearMap.eventually_forall_lipschitzOnWith_comp_and_norm_le`: the transport of
   families of small Lipschitz maps.
-* `ContinuousOn.comp_apply_const_of_mapsTo`: the transport of their joint continuity.
 -/
 
 public section
@@ -78,16 +77,5 @@ theorem eventually_forall_lipschitzOnWith_comp_and_norm_le {l : Filter ι} {Q : 
     _ ≤ δ := hle 1 le_add_self
 
 end ContinuousLinearMap
-
-/-- If `(τ, p, z) ↦ h τ p z` is continuous on `S ×ˢ s`, then for a continuous map `e` and a map `φ`
-sending `s'` into `s`, the map `(τ, p) ↦ e (h τ p (φ u))` is continuous on `S` for each `u ∈ s'`. -/
-theorem ContinuousOn.comp_apply_const_of_mapsTo [TopologicalSpace ι] [TopologicalSpace X]
-    {α β γ δ : Type*} [TopologicalSpace α] [TopologicalSpace γ] [TopologicalSpace δ]
-    {h : ι → X → α → γ} {S : Set (ι × X)} {s : Set α}
-    (hh : ContinuousOn (fun x : (ι × X) × α ↦ h x.1.1 x.1.2 x.2) (S ×ˢ s)) {e : γ → δ}
-    (he : Continuous e) {φ : β → α} {s' : Set β} (hφs : MapsTo φ s' s) {u : β} (hu : u ∈ s') :
-    ContinuousOn (fun x : ι × X ↦ e (h x.1 x.2 (φ u))) S :=
-  he.comp_continuousOn <| hh.comp (continuousOn_id.prodMk continuousOn_const)
-    fun _ hx ↦ ⟨hx, hφs hu⟩
 
 end
