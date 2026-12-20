@@ -38,6 +38,8 @@ finite sets, where no complex and no dimension is fixed.
 * `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_toFinsetFinsupp`: for a pre-complex
   `K`, the function of an `(n + 1)`-chain of `addSingletons ι K` is supported on the faces of `K`
   with `n + 2` elements.
+* `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_of_mem_relativeTopCycles`: the
+  function of a relative top cycle of dimension `k` is supported on faces with `k + 1` elements.
 
 ## References
 
@@ -204,6 +206,18 @@ theorem mem_relativeTopCycles_iff_toFinsetFinsupp [LinearOrder ι]
       exact h τ hτ
     · rw [← toFinsetFinsupp_boundary, Finsupp.mem_support_iff, toFinsetFinsupp_apply_val]
       exact Finsupp.mem_support_iff.mp hτ
+
+open TauCeti.OrderedSimplicialChain in
+/-- Each set in the support of the function on finite sets of a relative top cycle `z` of `K`, as
+a pseudomanifold of dimension `k`, is a face of `K` with `k + 1` elements. Unlike
+`mem_and_card_of_mem_support_toFinsetFinsupp`, this covers degree `0`. -/
+theorem mem_and_card_of_mem_support_of_mem_relativeTopCycles [LinearOrder ι]
+    {K : PreAbstractSimplicialComplex ι} {k : ℕ}
+    {z : TauCeti.OrderedSimplicialChain (addSingletons ι K) ℤ k}
+    (hz : z ∈ K.relativeTopCycles ℤ k) {σ : Finset ι} (hσ : σ ∈ (toFinsetFinsupp ℤ k z).support) :
+    σ ∈ K ∧ #σ = k + 1 :=
+  ⟨(mem_relativeTopCycles_iff_toFinsetFinsupp.1 hz).1 σ hσ,
+    (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ z) σ hσ).2⟩
 
 end PreAbstractSimplicialComplex
 
