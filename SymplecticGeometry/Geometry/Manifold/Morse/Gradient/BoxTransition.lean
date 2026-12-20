@@ -6,14 +6,15 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import SymplecticGeometry.LinearAlgebra.Projection
 import TauCeti.Dynamics.Flow.Stable
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.MFDeriv
 import TauCeti.Geometry.Manifold.MFDeriv.ModelChart
 
 /-!
@@ -55,11 +56,9 @@ stable factor.
 
 The proof of `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm` carries the
 tangent space of `W^u(c)` along the time-`T` map with `Flow.span_mtangentConeAt_apply`
-(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`). One of its steps, that the
-differential of `q.symm` carries `ker P` onto the preimage of `ker P` under the differential of
-`q`, adapts the proof of Tau Ceti's `PartialDiffeomorph.map_mfderiv_eq_comap_mfderivWithin_symm`
-(`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`) from partial diffeomorphisms to charts of
-the maximal atlas.
+(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), and moves it between the two charts with
+`OpenPartialHomeomorph.map_mfderiv_symm_eq_comap_mfderiv`
+(`SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas`).
 
 ## Main results
 
@@ -120,30 +119,57 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, 
   have hqa : q (q.symm z) = z := q.right_inv hzt
   have hD := fderiv_comp_negGradientFlow_comp_symm g hf hq hq' T ha hTz
   rw [hqa] at hD
-  -- The differential of `q.symm` at `z` and that of `q` at `q.symm z` are inverse to each other.
-  have hmd := mdifferentiableAt_of_mem_maximalAtlas hq ha
-  have hmds := mdifferentiableAt_symm_of_mem_maximalAtlas hq hzt
-  have hKs : (LinearMap.ker (P : E →ₗ[ℝ] E)).map
-      ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm z).toLinearMap : E →ₗ[ℝ] E) =
-      (LinearMap.ker (P : E →ₗ[ℝ] E)).comap
-        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap : E →ₗ[ℝ] E) := by
-    refine le_antisymm ?_ fun w hw ↦ ⟨mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z) w, hw, ?_⟩
-    · rintro _ ⟨v, hv, rfl⟩
-      refine Submodule.mem_comap.2 ?_
-      rw [ContinuousLinearMap.coe_coe, ContinuousLinearMap.coe_coe,
-        q.mfderiv_apply_mfderiv_symm_apply hzt hmd hmds v]
-      exact hv
-    · have := q.mfderiv_symm_apply_mfderiv_apply ha hmd (by rwa [hqa]) w
-      rw [hqa] at this
-      exact this
   have hTu := span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker g hf le_rfl hq hρq hU
     hz hPz
   have hφ := Flow.span_mtangentConeAt_apply (I := 𝓘(ℝ, E))
     (contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf) (by simp)
     (Flow.isInvariant_unstableSet (negGradientFlow g hf) c) T (q.symm z)
-  rw [hD, hφ, hTu, ← hKs]
+  rw [hD, hφ, hTu, ← q.map_mfderiv_symm_eq_comap_mfderiv hq hzt]
   rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp]
   exact (Submodule.map_comp _ _ _).trans (congrArg _ (Submodule.map_comp _ _ _))
+
+/-- **Both factors at the end point of the transition.** Let `q`, `ρ`, `P` be as in
+`map_ker_fderiv_comp_negGradientFlow_comp_symm` for the unstable set of `c`, and `q'` a chart of
+the maximal `C¹` atlas with a linear map `P'` and a radius `ρ'` such that the closed ball of
+radius `ρ'` lies in the target of `q'` and, for `w` in that ball, `q'.symm w` lies in the stable
+set of `c'` if and only if `w` lies in the range of `P'`. Let `‖z‖ < ρ` with `P z = 0`,
+`‖z'‖ < ρ'` in the range of `P'`, and `T` a time with `φ T (q.symm z) = q'.symm z'`. Then
+`q'.symm z'` lies in `W^u(c) ∩ W^s(c')`, the derivative at `z` of the transition
+`q' ∘ φ T ∘ q.symm` carries `ker P` onto the image under the differential of `q'` at `q'.symm z'`
+of the tangent space of `W^u(c)` there, and the range of `P'` is the image of the tangent space of
+`W^s(c')` there. -/
+theorem mem_inter_and_map_ker_fderiv_comp_negGradientFlow_comp_symm_and_range_eq
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
+    {P P' : E →L[ℝ] E} {q q' : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {ρ ρ' : ℝ}
+    (hρq : closedBall (0 : E) ρ ⊆ q.target)
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ P w = 0))
+    (hρq' : closedBall (0 : E) ρ' ⊆ q'.target)
+    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
+      (q'.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range P'))
+    {z z' : E} (hz : ‖z‖ < ρ) (hPz : P z = 0) (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range P') {T : ℝ}
+    (hT : negGradientFlow g hf T (q.symm z) = q'.symm z') :
+    q'.symm z' ∈ Flow.unstableSet (negGradientFlow g hf) c ∩
+        Flow.stableSet (negGradientFlow g hf) c' ∧
+      (LinearMap.ker (P : E →ₗ[ℝ] E)).map
+          (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E) =
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) c)
+            (q'.symm z'))).map
+          ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (q'.symm z')).toLinearMap : E →ₗ[ℝ] E) ∧
+      LinearMap.range (P' : E →ₗ[ℝ] E) =
+        (Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c')
+            (q'.symm z'))).map
+          ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (q'.symm z')).toLinearMap : E →ₗ[ℝ] E) := by
+  have ha' : q'.symm z' ∈ q'.source := q'.map_target (hρq' (mem_closedBall_zero_iff.2 hz'.le))
+  have hK := map_ker_fderiv_comp_negGradientFlow_comp_symm g hf hq hq' hρq hU hz hPz
+    (hT ▸ ha')
+  rw [hT] at hK
+  exact ⟨⟨hT ▸ Flow.isInvariant_unstableSet _ c T ((hU z (mem_closedBall_zero_iff.2 hz.le)).2 hPz),
+    (hS' z' (mem_closedBall_zero_iff.2 hz'.le)).2 hPz'⟩, hK,
+    (map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range g hf le_rfl hq' hρq' hS' hz'
+      hPz').symm⟩
 
 /-- **The transition is transverse to the stable factor.** Let the negative gradient of `f` be
 Morse–Smale, and `c`, `c'` critical points of `f`. Let `q`, `ρ`, `P` be as in
@@ -172,17 +198,11 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top
         (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E) ⊔
       LinearMap.range (P' : E →ₗ[ℝ] E) = ⊤ := by
   have ha' : q'.symm z' ∈ q'.source := q'.map_target (hρq' (mem_closedBall_zero_iff.2 hz'.le))
-  have hK := map_ker_fderiv_comp_negGradientFlow_comp_symm g hf hq hq' hρq hU hz hPz
-    (hT ▸ ha')
-  rw [hT] at hK
-  have hu : q'.symm z' ∈ Flow.unstableSet (negGradientFlow g hf) c :=
-    hT ▸ Flow.isInvariant_unstableSet _ c T ((hU z (mem_closedBall_zero_iff.2 hz.le)).2 hPz)
-  have hs : q'.symm z' ∈ Flow.stableSet (negGradientFlow g hf) c' :=
-    (hS' z' (mem_closedBall_zero_iff.2 hz'.le)).2 hPz'
-  rw [hK, ← map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range g hf le_rfl hq' hρq' hS'
-    hz' hPz']
+  obtain ⟨hus, hK, hR⟩ := mem_inter_and_map_ker_fderiv_comp_negGradientFlow_comp_symm_and_range_eq
+    g hf hq hq' hρq hU hρq' hS' hz hPz hz' hPz' hT
+  rw [hK, hR]
   exact (Submodule.map_sup _ _ _).symm.trans <|
-    (congrArg (Submodule.map _) (h.span_mtangentConeAt_sup_eq_top hf hc hc' ⟨hu, hs⟩)).trans <|
+    (congrArg (Submodule.map _) (h.span_mtangentConeAt_sup_eq_top hf hc hc' hus)).trans <|
       (Submodule.map_top _).trans
         (LinearMap.range_eq_top.2 (isInvertible_mfderiv_chart hq' ha').surjective)
 
@@ -216,18 +236,12 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_inf_range
           (q'.symm z'))).map
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (q'.symm z')).toLinearMap : E →ₗ[ℝ] E) := by
   have ha' : q'.symm z' ∈ q'.source := q'.map_target (hρq' (mem_closedBall_zero_iff.2 hz'.le))
-  have hK := map_ker_fderiv_comp_negGradientFlow_comp_symm g hf hq hq' hρq hU hz hPz
-    (hT ▸ ha')
-  rw [hT] at hK
-  have hu : q'.symm z' ∈ Flow.unstableSet (negGradientFlow g hf) c :=
-    hT ▸ Flow.isInvariant_unstableSet _ c T ((hU z (mem_closedBall_zero_iff.2 hz.le)).2 hPz)
-  have hs : q'.symm z' ∈ Flow.stableSet (negGradientFlow g hf) c' :=
-    (hS' z' (mem_closedBall_zero_iff.2 hz'.le)).2 hPz'
-  rw [hK, ← map_span_mtangentConeAt_stableSet_negGradientFlow_eq_range g hf le_rfl hq' hρq' hS'
-    hz' hPz']
+  obtain ⟨hus, hK, hR⟩ := mem_inter_and_map_ker_fderiv_comp_negGradientFlow_comp_symm_and_range_eq
+    g hf hq hq' hρq hU hρq' hS' hz hPz hz' hPz' hT
+  rw [hK, hR]
   exact (Submodule.map_inf _ (isInvertible_mfderiv_chart hq' ha').injective).symm.trans <|
     congrArg (Submodule.map _)
-      (h.span_mtangentConeAt_unstableSet_inter_stableSet hf hc hc' ⟨hu, hs⟩).symm
+      (h.span_mtangentConeAt_unstableSet_inter_stableSet hf hc hc' hus).symm
 
 /-- **The transition is transverse to the stable factor, in the product form.** Under the
 hypotheses of `map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_eq_top`, with `P'`
@@ -251,8 +265,7 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
     ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
         (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
         ((Submodule.prodEquivOfIsCompl _ _
-          (LinearMap.IsIdempotentElem.isCompl
-            (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP'))).symm :
+          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
           E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)) ⊔
       LinearMap.range (LinearMap.inl ℝ (LinearMap.range (P' : E →ₗ[ℝ] E))
         (LinearMap.ker (P' : E →ₗ[ℝ] E))) = ⊤ :=
