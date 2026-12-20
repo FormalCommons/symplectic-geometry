@@ -10,7 +10,6 @@ public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Preorder.PrincipalSeg
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import Mathlib.Order.Interval.Set.InitialSeg
-import Mathlib.Data.Fintype.Card
 import Mathlib.Order.Preorder.Finite
 import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
 
@@ -146,7 +145,10 @@ theorem projective_of_isColimit_of_hasLiftingProperty [Finite B]
 
 /-- In an abelian category, let `F : B ⥤ C` be a diagram over a finite partial order such that,
 for each `b : B`, the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to
-`F.obj b`, is a monomorphism with projective cokernel. Then the colimit of `F` is projective. -/
+`F.obj b`, is a monomorphism with projective cokernel. Then the colimit of `F` is projective.
+
+The colimits involved exist, since `C` has finite colimits; they are taken as instance arguments
+so that the statement can name them. -/
 theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
     [HasColimit F] [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
     [∀ b : B, Mono (colimit.desc _ ((Set.principalSegIio b).cocone F))]
