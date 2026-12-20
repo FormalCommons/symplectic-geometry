@@ -212,6 +212,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   fibre of a stable tree into the fibre of the forgotten tree, and there it is the contraction.
 * `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph_of_isStable_reindex`: when the
   remaining marks keep the tree stable, forgetting the others on the fibre does not move a point.
+* `SymplecticGeometry.StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`: so forgetting them
+  is injective on that fibre.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
@@ -1115,6 +1117,27 @@ theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L']
   rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h) h', contraction_def]
   exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
     (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
+
+omit [DecidableEq L] in
+/-- **Forgetting marks that stability does not need is injective on the fibre.** For a stable
+tree of spheres `C` and an embedding of labels `e : L' ↪ L` such that `C` with only the marks of
+the labels of `L'` is still stable, forgetting along `e.optionMap` is injective on the fibre of
+`proj` over the point of `C`: read through `fiberHomeomorph` on both sides, it is the identity of
+the glued curve (`forget_fiberHomeomorph_of_isStable_reindex`). -/
+theorem injOn_forget_of_isStable_reindex {L' : Type*} [Fintype L']
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (h₃ : 3 ≤ Fintype.card L)
+    (h' : 3 ≤ Fintype.card (Option L')) :
+    Set.InjOn (StableCurve.forget e.optionMap h') (proj h₃ ⁻¹' {C.toModuli hC}) := by
+  classical
+  intro w hw w' hw' hww'
+  obtain ⟨x, hx⟩ := (fiberHomeomorph hC).surjective ⟨w, hw⟩
+  obtain ⟨x', hx'⟩ := (fiberHomeomorph hC).surjective ⟨w', hw'⟩
+  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x
+  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x'
+  rw [hx] at hw₁
+  rw [hx'] at hw₂
+  have : x = x' := (fiberHomeomorph h).injective (Subtype.ext (hw₁.symm.trans (hww'.trans hw₂)))
+  rw [← Subtype.mk.injEq (p := (· ∈ proj h₃ ⁻¹' {C.toModuli hC})) w hw w' hw', ← hx, ← hx', this]
 
 /-- **`fiberHomeomorph` commutes with isomorphisms.** For an isomorphism `f` between stable trees
 of spheres `C` and `C'`, which have the same point (`toModuli_eq_of_iso`) and hence the same
