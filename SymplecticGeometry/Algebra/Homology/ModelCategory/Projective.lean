@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.ModelCategory.Lifting
+import SymplecticGeometry.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.KProjective
 import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
 import TauCeti.Algebra.Homology.Embedding.CochainComplex
@@ -114,10 +115,7 @@ theorem hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f
     [QuasiIso p] [∀ n, Projective (cokernel (i.f n))] (d : ℤ) [B.IsStrictlyLE d] :
     HasLiftingProperty i p := by
   have : Mono i := HomologicalComplex.mono_of_mono_f _ inferInstance
-  -- in each degree, the cokernel of `i` is the cokernel of `i.f n`
-  have (n : ℤ) : Projective ((cokernel i).X n) :=
-    .of_iso (PreservesCokernel.iso (HomologicalComplex.eval _ _ n) i).symm
-      (inferInstanceAs (Projective (cokernel (i.f n))))
+  have (n : ℤ) : Projective ((cokernel i).X n) := HomologicalComplex.projective_cokernel_X i n
   have (n : ℤ) : Epi ((cokernel.π i).f n) :=
     inferInstanceAs (Epi ((HomologicalComplex.eval _ _ n).map _))
   have := isStrictlyLE_of_epi (cokernel.π i) d

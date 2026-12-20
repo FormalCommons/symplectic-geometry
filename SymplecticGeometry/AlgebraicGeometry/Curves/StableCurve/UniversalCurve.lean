@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -223,7 +224,7 @@ whose four projections are distinct, or distinct away from the last two, with cr
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
   locus meets the fibre in the image of the nodes.
 * `SymplecticGeometry.StableCurve.TreeCurve.not_isStable_reindex_some_addMark`,
-  `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_isStable_reindex_some`: forgetting the new
+  `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_mem_reindexStableLocus`: forgetting the new
   mark at a node leaves an unmarked bridge, so a point of the universal curve whose stable trees
   stay stable with the new mark forgotten is off the node locus.
 
@@ -1387,11 +1388,11 @@ variable {L : Type*} [Fintype L]
 /-- **Where forgetting the moving point keeps the tree stable, the point is not a node.** A point
 `w` of the universal curve `Moduli (Option L)` whose stable trees stay stable with the mark `none`
 forgotten is not in the node locus. -/
-theorem notMem_nodeLocus_of_isStable_reindex_some {w : Moduli (Option L)}
-    (hw : ∀ (C : TreeCurve (Option L)) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex Function.Embedding.some).IsStable) :
+theorem notMem_nodeLocus_of_mem_reindexStableLocus {w : Moduli (Option L)}
+    (hw : w ∈ reindexStableLocus (Function.Embedding.some : L ↪ Option L)) :
     w ∉ nodeLocus L := by
   classical
+  rw [mem_reindexStableLocus_iff] at hw
   intro hwn
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq w
   have hL : 3 ≤ Fintype.card L := by
