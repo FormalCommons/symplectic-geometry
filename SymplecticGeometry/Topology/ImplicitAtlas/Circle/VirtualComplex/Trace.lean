@@ -553,7 +553,7 @@ theorem comparison_globalTrace :
     -- complexes, and it occurs in the type of the composite, so `rw` cannot unfold it; the
     -- naturality in the compact set is matched with the goal by unification instead.
     exact (TopCat.KPresheaf.intervalDiagramTotal_map_intervalDiagramTotalDesc _ _ _ _ _
-      h.op).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_eq_mapCocone ..)
+      h.op).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..)
   -- The equivariant global trace is the map induced by `c` in chain degrees.
   have hG : 𝒮.globalTrace B k hΓ =
       HomologicalComplex.extendMap (IntervalDiagram.totalDesc
@@ -564,7 +564,7 @@ theorem comparison_globalTrace :
       inv (c.pt.πStupidTrunc (ComplexShape.embeddingUpIntLE
         (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) := by
     exact (𝒮.globalTrace_def B k hΓ).trans
-      (TopCat.KPresheaf.intervalDiagramTotalDesc_eq_mapCocone ..)
+      (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..)
   refine (congrArg (· ≫ _) hG).trans ((Category.assoc _ _ _).trans (key.trans ?_))
   refine Eq.trans ?_ (congrArg (· ≫ _) (𝒮.comparison_app B k hΓ (op ⊤))).symm
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
