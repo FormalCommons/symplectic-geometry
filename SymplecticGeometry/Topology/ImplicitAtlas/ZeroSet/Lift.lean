@@ -15,8 +15,9 @@ model fibre `F`, `s` a section of `V` and `J` a finite set of indices of the atl
 extended chart `φ` of `B` at `b₀` and the trivialization of `V` at `b₀`, this file shows that the
 thickening in a chart is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b₀` in `range IB ×ˢ univ`, and lifts a
-chart of that zero set to a chart of the thickening `X_J`. For a boundaryless model that zero set
-is the whole zero set of `f_J`; for the half-space `𝓡∂ (d + 1)` it is the zero set of `f_J` in the
+chart of that zero set to a chart of the thickening `X_J`. Inside an open subset `W` of
+`range IB ×ˢ univ`, such as all of it for a boundaryless model, that zero set agrees with the whole
+zero set of `f_J`; for the half-space `𝓡∂ (d + 1)` it is the zero set of `f_J` in the
 half-space `{(y, v) | 0 ≤ y₀}` (`SectionThickeningIndex.zeroSetInChart_eq_halfSpace`, in
 `SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality`). The charts of the atlas of
 `s` over the interior and over the boundary of `B` are built this way.
@@ -24,8 +25,8 @@ half-space `{(y, v) | 0 ≤ y₀}` (`SectionThickeningIndex.zeroSetInChart_eq_ha
 ## Main declarations
 
 * `SectionThickeningIndex.zeroSetInChart`: the zero set of `f_J` in `range IB ×ˢ univ`.
-* `SectionThickeningIndex.zeroSetInChart_eq_of_boundaryless`: for a boundaryless model, it is the
-  whole zero set of `f_J`.
+* `SectionThickeningIndex.zeroSetInChart_inter_eq_of_subset_range`: inside a subset `W` of
+  `range IB ×ˢ univ`, it agrees with the whole zero set of `f_J`.
 * `SectionThickeningIndex.thickeningInChart_subset_zeroSetInChart`: the thickening in a chart
   lies in it.
 * `SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`: it is an open subset of
@@ -75,12 +76,14 @@ theorem mem_zeroSetInChart {b₀ : B} {p : EB × ((α : J) → Obstruction α.va
   Iff.rfl
 
 variable (s J) in
-/-- For a boundaryless model, the zero set of `f_J` in `range IB ×ˢ univ` is the whole zero set of
-`f_J`. -/
-theorem zeroSetInChart_eq_of_boundaryless [IB.Boundaryless] (b₀ : B) :
-    zeroSetInChart s J b₀ = {p | thickenedSectionInChart s J b₀ p = 0} := by
+/-- Inside a subset `W` of `range IB ×ˢ univ`, the zero set of `f_J` in `range IB ×ˢ univ` agrees
+with the whole zero set of `f_J`. For a boundaryless model, `W` may be everything. -/
+theorem zeroSetInChart_inter_eq_of_subset_range (b₀ : B)
+    {W : Set (EB × ((α : J) → Obstruction α.val))} (hW : W ⊆ range IB ×ˢ univ) :
+    zeroSetInChart s J b₀ ∩ W = {p | thickenedSectionInChart s J b₀ p = 0} ∩ W := by
   ext p
-  simp [IB.range_eq_univ]
+  simp only [mem_inter_iff, mem_zeroSetInChart, mem_ofPred_eq]
+  exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨(hW h.2).1, h.1⟩, h.2⟩⟩
 
 /-- The thickening in a chart lies in the zero set of `f_J` in `range IB ×ˢ univ`, since the target
 of an extended chart of `B` lies in the range of `IB`. -/
@@ -123,10 +126,10 @@ thickening in a chart, composed with `thickeningChart`, that is, lifted along th
 in the chart lies in the source of `e₀` (`SectionThickeningIndex.liftZeroSetChart_source`), and on
 it the lift reads `e₀` through `thickeningChart`
 (`SectionThickeningIndex.liftZeroSetChart_thickeningChart_symm`). The set `Z` may be the zero set
-of `f_J` in `range IB ×ˢ univ` itself, or the same set written otherwise, such as the half-space
-form `SectionThickeningIndex.zeroSetInChart_eq_halfSpace` or the boundaryless form
-`SectionThickeningIndex.zeroSetInChart_eq_of_boundaryless`, on which the implicit function
-theorems give charts. -/
+of `f_J` in `range IB ×ˢ univ` itself, on which the implicit function theorems give charts:
+through its half-space form `SectionThickeningIndex.zeroSetInChart_eq_halfSpace`, or through its
+agreement with the whole zero set of `f_J` inside an open subset of `range IB ×ˢ univ`
+(`SectionThickeningIndex.zeroSetInChart_inter_eq_of_subset_range`). -/
 noncomputable def liftZeroSetChart (b₀ : B) [Nonempty (thickeningInChart s J b₀)]
     {Z : Set (EB × ((α : J) → Obstruction α.val))} (hT : thickeningInChart s J b₀ ⊆ Z)
     (hZ : Z ⊆ zeroSetInChart s J b₀) (e₀ : OpenPartialHomeomorph Z M) :
