@@ -111,15 +111,20 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   and the moduli space is Hausdorff.
 * `SymplecticGeometry.Floer.markedModuli.nhds_eq_hausdorff`: the topology does not depend on the
   metrics; for any of them, it is that of the Hausdorff distance of graphs.
-* `SymplecticGeometry.Floer.isOpen_trajectoryModuli_iff` and
+* `SymplecticGeometry.Floer.isOpen_trajectoryModuli_iff`,
+  `SymplecticGeometry.Floer.continuous_trajectoryModuli_iff` and
   `SymplecticGeometry.Floer.continuous_forgetMarks`: a set of classes of trajectories is open
-  exactly when its preimage under every `forgetMarks r` is, and these maps are continuous.
+  exactly when its preimage under every `forgetMarks r` is, a map out of these classes is
+  continuous exactly when its composite with every `forgetMarks r` is, and these maps are
+  continuous.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §10, for the Gromov topology on spaces of Floer
-  trajectories.
+  pseudo-holomorphic curves*][Pardon2016], Definition 10.2.3 and the description after
+  Definition 9.1.3, for the Gromov topology on spaces of Floer trajectories.
+* [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Definition 2.23,
+  for the analogous Gromov topology in that setting.
 -/
 
 public noncomputable section
@@ -813,21 +818,35 @@ since a marked trajectory has at least one extra mark (`MarkedTrajectory.one_le`
 
 Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
 topology on the moduli space of trajectories. -/
-instance : TopologicalSpace (trajectoryModuli σ p q) :=
+instance trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q) :=
   ⨆ r, .coinduced (forgetMarks r) inferInstance
+
+theorem trajectoryModuli.topologicalSpace_def :
+    (trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q)) =
+      ⨆ r, .coinduced (forgetMarks r) inferInstance :=
+  (rfl)
 
 /-- **Open sets of the Gromov topology.** A set of classes of trajectories is open exactly when,
 for every `r`, its preimage under forgetting the marks is open in the moduli space of marked
 trajectories with `r` extra marks. -/
 theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ p q)} :
-    IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) :=
-  isOpen_iSup_iff
+    IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) := by
+  rw [trajectoryModuli.topologicalSpace_def, isOpen_iSup_iff]
+  exact forall_congr' fun _ ↦ isOpen_coinduced
+
+/-- **Continuous maps out of the Gromov topology.** A map out of the moduli space of
+trajectories is continuous exactly when, for every `r`, its composite with forgetting the marks
+is continuous on the moduli space of marked trajectories with `r` extra marks. -/
+theorem continuous_trajectoryModuli_iff {Y : Type*} [TopologicalSpace Y]
+    {g : trajectoryModuli σ p q → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) := by
+  rw [trajectoryModuli.topologicalSpace_def, continuous_iSup_dom]
+  exact forall_congr' fun _ ↦ continuous_coinduced_dom
 
 /-- Forgetting the marks is continuous for the Gromov topologies. -/
 @[fun_prop]
 theorem continuous_forgetMarks (r : ℕ) :
     Continuous (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) :=
-  continuous_def.2 fun _ hs ↦ isOpen_trajectoryModuli_iff.1 hs r
+  continuous_trajectoryModuli_iff.1 continuous_id r
 
 end SymplecticGeometry.Floer
 
