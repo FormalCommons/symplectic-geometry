@@ -124,18 +124,6 @@ private theorem zeroSectionMap_comp_thomCapChains :
 
 variable [IsEmpty (CirclePair.forget.obj P).snd]
 
-/-- With $Y'$ empty, the subspace of the Borel line bundle pair is empty. -/
-private theorem isEmpty_lineBundlePair_snd : IsEmpty (lineBundlePair.obj P).snd := by
-  rw [lineBundlePair_obj]
-  exact Set.isEmpty_coe_sort.2 (lineBundleSubset_eq_empty P)
-
-/-- So the quotient map onto the relative chains of the Borel line bundle pair is an
-isomorphism. -/
-private theorem isIso_lineBundlePair_singularChainComplexπ :
-    IsIso ((lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R)) :=
-  have := isEmpty_lineBundlePair_snd P
-  SSetPair.isIso_chainComplexπ _ _
-
 /-- On relative chains, the map of pairs from $(L, L|_{B(Y')})$ to the Thom pair turns the quotient
 map of the Borel line bundle pair into that of the Thom pair. -/
 private theorem singularChainComplexπ_comp_lineBundlePairToThomPair :
@@ -162,11 +150,10 @@ private def thomShortComplex : ShortComplex (ChainComplex (ModuleCat.{u} R) ℕ)
 /-- It is short exact: up to the quotient map of the Borel line bundle pair, an isomorphism, it is
 the short exact sequence of the Thom pair. -/
 private theorem thomShortComplex_shortExact : (thomShortComplex R P).ShortExact := by
-  have h := isIso_lineBundlePair_singularChainComplexπ R P
   refine ShortComplex.shortExact_of_iso ?_
     ((thomPair (ULift.{u} ℂ) (lineBundle P)).shortExact_singularChainComplexShortComplex
       (ModuleCat.of R R))
-  refine ShortComplex.isoMk (Iso.refl _) (@asIso _ _ _ _ _ h) (Iso.refl _) ?_ ?_
+  refine ShortComplex.isoMk (Iso.refl _) (asIso _) (Iso.refl _) ?_ ?_
   · exact Category.id_comp _
   · exact (singularChainComplexπ_comp_lineBundlePairToThomPair R P).trans
       (Category.comp_id _).symm
@@ -189,11 +176,6 @@ private def thomPairCapMap :
 private theorem quasiIso_thomPairCapMap : QuasiIso (thomPairCapMap R P) := by
   have h₁ := quasiIso_pushforwardCapChainMap_thomPair (thomCocycle R P)
     (isThomClass_thomCocycle R P)
-  have : IsEmpty (base.obj P).snd := by
-    rw [base_obj]
-    exact Set.isEmpty_coe_sort.2 (baseSubset_eq_empty P)
-  have : IsIso ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) :=
-    SSetPair.isIso_chainComplexπ _ _
   have h₂ := (quasiIso_extendMap_iff ((base.obj P).singularChainComplexπ (ModuleCat.of R R))
     (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).2 inferInstance
   have h₃ := (quasiIso_extendMap_iff
@@ -257,15 +239,6 @@ private theorem inr_complConeDesc :
   CochainComplex.mappingCone.inr_desc _ _ _ _
 
 
-/-- With $Y'$ empty, the quotient map onto the relative chains of $(E(Y), E(Y'))$ is an
-isomorphism. -/
-private theorem isIso_total_singularChainComplexπ :
-    IsIso ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)) :=
-  have : IsEmpty (forget.obj (total.obj P)).snd := by
-    rw [forget_obj_total]
-    exact Set.isEmpty_coe_sort.2 (totalSubset_eq_empty P)
-  SSetPair.isIso_chainComplexπ _ _
-
 /-- The chains of $(E(Y), \emptyset)$, mapped into the chains of the complement of the zero section
 by the inclusion of $E(Y)$ as the unit circle bundle. -/
 private def totalComplMap :
@@ -274,13 +247,11 @@ private def totalComplMap :
       (TopCat.toSSet.obj (thomPair (ULift.{u} ℂ) (lineBundle P)).snd).chainComplex
         (ModuleCat.of R R) :=
   eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
-    @inv _ _ _ _ ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R))
-      (isIso_total_singularChainComplexπ R P) ≫
+    inv ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)) ≫
     SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) (ModuleCat.of R R)
 
-private theorem quasiIso_totalComplMap : QuasiIso (totalComplMap R P) := by
-  have := isIso_total_singularChainComplexπ R P
-  exact quasiIso_comp _ _ (hφ := quasiIso_of_isIso _) (hφ' := quasiIso_comp _ _
+private theorem quasiIso_totalComplMap : QuasiIso (totalComplMap R P) :=
+  quasiIso_comp _ _ (hφ := quasiIso_of_isIso _) (hφ' := quasiIso_comp _ _
     (hφ := quasiIso_of_isIso _)
     (hφ' := quasiIso_chainComplexMap_sphereBundleComplIncl P (ModuleCat.of R R)))
 
@@ -288,7 +259,6 @@ private theorem totalComplMap_comp_complChainMap :
     totalComplMap R P ≫ complChainMap R P =
       eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
         TopPair.singularChainComplexMap (sphereBundleIncl.app P) (ModuleCat.of R R) := by
-  have := isIso_total_singularChainComplexπ R P
   have h : SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) (ModuleCat.of R R) ≫
       SSet.chainComplexMap (TopCat.toSSet.map (thomPair (ULift.{u} ℂ) (lineBundle P)).map)
         (ModuleCat.of R R) =
@@ -324,16 +294,8 @@ private theorem thomComparison_app_eq :
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
   · rw [thomComparison_app, inl_v_thomComparisonApp_f]
-    conv_rhs => rw [HomologicalComplex.comp_f, CochainComplex.mappingCone.mapOfHomotopy,
-      CochainComplex.mappingCone.inl_v_desc_f_assoc, CochainComplex.HomComplex.Cochain.add_v,
-      CochainComplex.HomComplex.Cochain.zero_cochain_comp_v,
-      CochainComplex.HomComplex.Cochain.comp_zero_cochain_v,
-      CochainComplex.HomComplex.Cochain.ofHom_v, CochainComplex.HomComplex.Cochain.ofHom_v,
-      Preadditive.add_comp, Category.assoc, Category.assoc, inl_v_complConeDesc_f,
-      inr_f_complConeDesc_f, comp_zero, zero_add,
-      CochainComplex.HomComplex.Cochain.equivHomotopy_apply_coe]
-    simp only [CochainComplex.HomComplex.Cochain.ofHomotopy, CochainComplex.HomComplex.Cochain.mk_v,
-      squareHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add, add_zero]
+    simp [CochainComplex.mappingCone.mapOfHomotopy, inl_v_complConeDesc_f, inr_f_complConeDesc_f,
+      CochainComplex.HomComplex.Cochain.ofHomotopy, squareHomotopy]
     have h := Homotopy.extend_hom_comm
       (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).compLeft
         (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)))
