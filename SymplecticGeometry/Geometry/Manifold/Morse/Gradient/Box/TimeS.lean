@@ -8,14 +8,14 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
-import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
+import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # The box estimates of the time-`s` maps of the negative gradient flow
@@ -41,9 +41,13 @@ The derivative of the time-`t` map is within `η * |t|` of `exp (t • A)` near 
 `|t| ≤ 1` (`SymplecticGeometry.exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le`).
 Read on `Eₛ × Eᵤ`, this makes the time-`t` map approximate the product of the restrictions of
 `ι ∘ exp (t • A) ∘ ι⁻¹` to `Eₛ` and `Eᵤ` on every small box, with error a fixed multiple of
-`η * |t|` (`Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`). The restrictions are
-those of Tau Ceti's `ContinuousLinearMap.expEquiv`
-(`ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul`). For
+`η * |t|` (`Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`). As for the
+time-one map (`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne`), `P` and
+`exp (t • A)` are carried to the tangent space by conjugation with `ι`
+(`ContinuousLinearEquiv.conjContinuousAlgEquiv`,
+`ContinuousLinearEquiv.exp_conjContinuousAlgEquiv_apply`): `Eₛ` and `Eᵤ` are the range and the
+kernel of the conjugate of `P`, and the restrictions to them of the conjugate of `exp (t • A)`
+are given by `ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul`. For
 `t = s > 0`, `exp (s • A)` contracts `Eₛ` and `exp (-(s • A))` contracts `Eᵤ` by
 `Real.exp (-(α * s))` for the metric at `c`
 (`TauCeti.IsManifoldNondegenerateCriticalPoint.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient`
@@ -136,58 +140,55 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The tangent space `V` at `c` is `E` with the norm of `g` at `c`.
   let V := TangentSpace 𝓘(ℝ, E) c
   let κ : V ≃L[ℝ] E := tangentSpaceCastModel 𝓘(ℝ, E) c
-  -- `κ.symm` restricts to isomorphisms from the range and the kernel of `P` onto `Eₛ` and `Eᵤ`.
-  let eₛ : P.range ≃L[ℝ] Eₛ := κ.symm.ofSubmodules _ _ hEₛ.symm
-  let eᵤ : P.ker ≃L[ℝ] Eᵤ := κ.symm.ofSubmodules _ _ hEᵤ.symm
-  have heₛ (x : Eₛ) : (eₛ.symm x : E) = κ x := by
-    rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
-  have heᵤ (y : Eᵤ) : (eᵤ.symm y : E) = κ y := by
-    rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
-  -- The splitting of `V` into `Eₛ` and `Eᵤ`, read in `E`.
-  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
-    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP κ.symm.toLinearEquiv
-  set j : (Eₛ × Eᵤ) ≃L[ℝ] E :=
-    (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv.trans κ
-  have hj (p : Eₛ × Eᵤ) : j p = κ ((p.1 : V) + (p.2 : V)) := by
+  -- `P` read in `V` through `κ.symm`; `A` and its exponentials are read the same way below.
+  let Pᵥ : V →L[ℝ] V := κ.symm.conjContinuousAlgEquiv P
+  -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
+  obtain rfl : Eₛ = Pᵥ.range := hEₛ.trans (LinearEquiv.range_conj κ.symm.toLinearEquiv P).symm
+  obtain rfl : Eᵤ = Pᵥ.ker := hEᵤ.trans (LinearEquiv.ker_conj κ.symm.toLinearEquiv P).symm
+  have hPᵥi : IsIdempotentElem Pᵥ := hP.map κ.symm.conjContinuousAlgEquiv
+  -- The splitting of `V` into the range and the kernel of `Pᵥ`, read in `E`.
+  set j : (Pᵥ.range × Pᵥ.ker) ≃L[ℝ] E :=
+    (Submodule.prodEquivOfIsCompl _ _ (LinearMap.IsIdempotentElem.isCompl
+      (ContinuousLinearMap.IsIdempotentElem.toLinearMap hPᵥi))).toContinuousLinearEquiv.trans κ
+  have hj (p : Pᵥ.range × Pᵥ.ker) : j p = κ ((p.1 : V) + (p.2 : V)) := by
     rw [ContinuousLinearEquiv.trans_apply, LinearEquiv.coe_toContinuousLinearEquiv',
       Submodule.coe_prodEquivOfIsCompl']
   -- The radius: the derivative bound of the time maps, with the constants of `j`.
-  set C : ℝ≥0 := ‖(j.symm : E →L[ℝ] Eₛ × Eᵤ)‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] E)‖₊ + 1
+  set C : ℝ≥0 :=
+    ‖(j.symm : E →L[ℝ] Pᵥ.range × Pᵥ.ker)‖₊ * ‖(j : Pᵥ.range × Pᵥ.ker →L[ℝ] E)‖₊ + 1
   have hC0 : 0 < C := by positivity
   obtain ⟨rd, hrd, hd⟩ := exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le g hf
     hc hA hq hcq hqd (η := η / C) (NNReal.coe_pos.2 (div_pos hη hC0))
-  set a := ‖(j : Eₛ × Eᵤ →L[ℝ] E)‖
+  set a := ‖(j : Pᵥ.range × Pᵥ.ker →L[ℝ] E)‖
   have ha0 : 0 ≤ a := by positivity
   refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ?_⟩
-  -- The restrictions of `exp (t • A)` to the range and the kernel of `P`, carried to `Eₛ` and
-  -- `Eᵤ` by `κ.symm`.
-  obtain ⟨S₀, T₀, hS₀, hS₀s, hT₀, hT₀s⟩ :=
-    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hP hAP t
-  set Sₜ : Eₛ ≃L[ℝ] Eₛ := (eₛ.symm.trans S₀).trans eₛ
-  set Tₜ : Eᵤ ≃L[ℝ] Eᵤ := (eᵤ.symm.trans T₀).trans eᵤ
-  have hS (x : Eₛ) : (Sₜ x : V) = κ.symm (exp (t • A) (κ x)) := by
-    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.ofSubmodules_apply,
-      ContinuousLinearEquiv.trans_apply, hS₀, heₛ]
-  have hT (y : Eᵤ) : (Tₜ y : V) = κ.symm (exp (t • A) (κ y)) := by
-    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.ofSubmodules_apply,
-      ContinuousLinearEquiv.trans_apply, hT₀, heᵤ]
+  -- The restrictions to the range and the kernel of `Pᵥ` of `exp (t • A)` read in `V`.
+  obtain ⟨Sₜ, Tₜ, hS₀, hS₀s, hT₀, hT₀s⟩ :=
+    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hPᵥi
+      (hAP.map κ.symm.conjContinuousAlgEquiv) t
+  have hS (x : Pᵥ.range) : (Sₜ x : V) = κ.symm (exp (t • A) (κ x)) := by
+    rw [hS₀, ← map_smul κ.symm.conjContinuousAlgEquiv, κ.symm.exp_conjContinuousAlgEquiv_apply,
+      ContinuousLinearEquiv.symm_symm]
+  have hT (y : Pᵥ.ker) : (Tₜ y : V) = κ.symm (exp (t • A) (κ y)) := by
+    rw [hT₀, ← map_smul κ.symm.conjContinuousAlgEquiv, κ.symm.exp_conjContinuousAlgEquiv_apply,
+      ContinuousLinearEquiv.symm_symm]
   refine ⟨Sₜ, Tₜ, hS, fun x ↦ ?_, hT, fun y ↦ ?_, fun r hr F hF ↦ ?_⟩
-  · rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
-      ContinuousLinearEquiv.symm_symm, ContinuousLinearEquiv.ofSubmodules_apply, hS₀s, heₛ]
-  · rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
-      ContinuousLinearEquiv.symm_symm, ContinuousLinearEquiv.ofSubmodules_apply, hT₀s, heᵤ]
-  have hball : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+  · rw [hS₀s, ← map_smul κ.symm.conjContinuousAlgEquiv, ← map_neg κ.symm.conjContinuousAlgEquiv,
+      κ.symm.exp_conjContinuousAlgEquiv_apply, ContinuousLinearEquiv.symm_symm]
+  · rw [hT₀s, ← map_smul κ.symm.conjContinuousAlgEquiv, ← map_neg κ.symm.conjContinuousAlgEquiv,
+      κ.symm.exp_conjContinuousAlgEquiv_apply, ContinuousLinearEquiv.symm_symm]
+  have hball : ∀ p ∈ closedBall (0 : Pᵥ.range) r ×ˢ closedBall (0 : Pᵥ.ker) r,
       j p ∈ closedBall (q c) rd := fun p hp ↦ by
     have hp' : ‖p‖ ≤ r :=
       norm_prod_le_iff.2 ⟨mem_closedBall_zero_iff.1 hp.1, mem_closedBall_zero_iff.1 hp.2⟩
     rw [hqc, mem_closedBall_zero_iff]
-    calc ‖j p‖ ≤ a * ‖p‖ := (j : Eₛ × Eᵤ →L[ℝ] E).le_opNorm p
+    calc ‖j p‖ ≤ a * ‖p‖ := (j : Pᵥ.range × Pᵥ.ker →L[ℝ] E).le_opNorm p
       _ ≤ (a + 1) * r := by nlinarith [norm_nonneg p]
       _ ≤ (a + 1) * (rd / (a + 1)) := mul_le_mul_of_nonneg_left hr (by positivity)
       _ = rd := mul_div_cancel₀ _ (by positivity)
   -- Read through `j`, the time-`t` map approximates the restrictions of `exp (t • A)`.
-  refine ApproximatesLinearOn.mono_num ?_ (((convex_closedBall (0 : Eₛ) r).prod
-    (convex_closedBall (0 : Eᵤ) r)).approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le j
+  refine ApproximatesLinearOn.mono_num ?_ (((convex_closedBall (0 : Pᵥ.range) r).prod
+    (convex_closedBall (0 : Pᵥ.ker) r)).approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le j
       (L := exp (t • A)) (G := q ∘ negGradientFlow g hf t ∘ q.symm)
       (δ := η / C * Real.toNNReal |t|)
       (fun x ↦ by
@@ -201,7 +202,7 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
         rw [← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_mul, Real.coe_toNNReal _ (abs_nonneg t)]
         exact (hd t ht _ (hball p hp)).2)
       (fun p hp ↦ by rw [hj, hF p hp, ContinuousLinearEquiv.apply_symm_apply, hj]))
-  calc _ = ‖(j.symm : E →L[ℝ] Eₛ × Eᵤ)‖₊ * ‖(j : Eₛ × Eᵤ →L[ℝ] E)‖₊ * (η / C) *
+  calc _ = ‖(j.symm : E →L[ℝ] Pᵥ.range × Pᵥ.ker)‖₊ * ‖(j : Pᵥ.range × Pᵥ.ker →L[ℝ] E)‖₊ * (η / C) *
         Real.toNNReal |t| := by
         ring
     _ ≤ C * (η / C) * Real.toNNReal |t| := by
