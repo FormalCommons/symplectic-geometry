@@ -158,6 +158,20 @@ def fstPairHom : fstPair P ⟶ P :=
   letI := continuousSMul P
   ofSpaceLift (𝟙 (forget.obj P).fst) (smul_def P)
 
+lemma sndPairHom_def :
+    letI := sndMulAction P
+    letI := sndContinuousSMul P
+    letI := mulAction P
+    letI := continuousSMul P
+    sndPairHom P = ofSpaceHom (forget.obj P).map (map_sndSmul P) :=
+  (rfl)
+
+lemma fstPairHom_def :
+    letI := mulAction P
+    letI := continuousSMul P
+    fstPairHom P = ofSpaceLift (𝟙 (forget.obj P).fst) (smul_def P) :=
+  (rfl)
+
 /-- On ambient spaces, `sndPairHom P` is the embedding of the subspace of `P`. -/
 lemma fst_forget_map_sndPairHom :
     TopPair.Hom.fst (forget.map (sndPairHom P)) = (forget.obj P).map := by
