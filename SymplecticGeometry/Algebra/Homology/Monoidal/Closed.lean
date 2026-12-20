@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import TauCeti.Algebra.Homology.InternalHomComplex.Adjunction
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 import TauCeti.Algebra.Homology.Monoidal.Braiding
 
 /-!
@@ -18,18 +18,30 @@ Let `C` be a closed monoidal preadditive category with countable products, and c
 `HomologicalComplex.monoidalCategory`. Tau Ceti's tensor–Hom adjunction
 `TauCeti.tensorLeftInternalHomComplexAdjunction K`, for each complex `K`, makes
 `CochainComplex C ℤ` a closed monoidal category (`CochainComplex.monoidalClosed`), with the
-internal Hom complex as internal Hom.
+internal Hom complex as internal Hom. The lemmas `CochainComplex.ihom_obj`,
+`CochainComplex.ihom_map`, `CochainComplex.ihom_adjunction`, `CochainComplex.monoidalClosed_curry`
+and `CochainComplex.monoidalClosed_uncurry` identify Mathlib's `ihom`, `curry` and `uncurry` with
+Tau Ceti's internal Hom complex and its currying equivalence
+`TauCeti.tensorObjInternalHomComplexHomEquiv`.
 
 As a consequence, Mathlib's generic instances show that tensoring on the left with a fixed complex
-`K` preserves all colimits, since `tensorLeft K` is a left adjoint. When `C` is moreover braided,
-Tau Ceti's Koszul braiding `TauCeti.koszulBraidedCategory` braids `CochainComplex C ℤ`, and
-Mathlib's instance for braided closed categories (`Mathlib/CategoryTheory/Monoidal/Closed/Braided`)
-makes `tensorRight K` a left adjoint too, so it also preserves all colimits. The `example` at the
-end checks both for complexes of modules over a commutative ring, `CochainComplex (ModuleCat R) ℤ`.
+`K` preserves all colimits, since `tensorLeft K` is a left adjoint.
+
+Tensoring on the right needs more. Tau Ceti's Koszul braiding `TauCeti.koszulBraidedCategory`
+braids `CochainComplex C ℤ` when `C` is braided and, in addition,
+`∀ X, PreservesColimit (Functor.empty C) ((curriedTensor C).obj X)` and
+`GradedObject.HasTensor₄ObjExt` hold. Under these extra hypotheses, Mathlib's instance for braided
+closed categories makes `tensorRight K` a left adjoint too, so it also preserves all colimits. This
+file passes on neither instance: a user who needs `tensorRight K` must import both
+`Mathlib.CategoryTheory.Monoidal.Closed.Braided` and `TauCeti.Algebra.Homology.Monoidal.Braiding`.
+The `example` at the end checks both preservations for complexes of modules over a commutative
+ring, `CochainComplex (ModuleCat R) ℤ`.
 
 ## Main results
 
 * `CochainComplex.monoidalClosed`: `CochainComplex C ℤ` is closed monoidal.
+* `CochainComplex.ihom_obj`, `CochainComplex.monoidalClosed_curry`: its internal Hom is the
+  internal Hom complex, and currying is Tau Ceti's `tensorObjInternalHomComplexHomEquiv`.
 -/
 
 public section
@@ -56,6 +68,41 @@ instance monoidalClosed : MonoidalClosed (CochainComplex C ℤ) where
   -- `tensorLeft K` is definitionally `((curriedTensor C).map₂HomologicalComplex _ _ _).obj K`,
   -- the left adjoint of Tau Ceti's adjunction (see `TauCeti/Algebra/Homology/Monoidal/Basic.lean`).
   closed K := ⟨_, TauCeti.tensorLeftInternalHomComplexAdjunction K⟩
+
+variable (K L : CochainComplex C ℤ)
+
+/-- The internal Hom `(ihom K).obj L` of cochain complexes is the internal Hom complex
+`K.internalHomComplex L`. -/
+@[simp]
+lemma ihom_obj : (ihom K).obj L = K.internalHomComplex L := (rfl)
+
+/-- On morphisms, `ihom K` is postcomposition on the internal Hom complex. -/
+@[simp]
+lemma ihom_map {L₁ L₂ : CochainComplex C ℤ} (g : L₁ ⟶ L₂) :
+    (ihom K).map g = TauCeti.internalHomComplexPostcomp K g := (rfl)
+
+/-- The adjunction between `tensorLeft K` and `ihom K` is Tau Ceti's tensor–Hom adjunction. -/
+lemma ihom_adjunction :
+    ihom.adjunction K = TauCeti.tensorLeftInternalHomComplexAdjunction K := (rfl)
+
+variable {K L} {M : CochainComplex C ℤ}
+
+/-- Currying a morphism `K ⊗ L ⟶ M` of cochain complexes is Tau Ceti's currying equivalence. -/
+@[simp]
+lemma monoidalClosed_curry (f : K ⊗ L ⟶ M) :
+    MonoidalClosed.curry f = TauCeti.tensorObjInternalHomComplexHomEquiv K L M f := by
+  -- `rw [ihom_adjunction]` fails: the two adjunctions have types that agree only up to unfolding
+  -- `tensorLeft K` and `ihom K`, so `exact` matches them instead.
+  rw [← MonoidalClosed.homEquiv_apply_eq]
+  exact congrArg (· f) (TauCeti.tensorLeftInternalHomComplexAdjunction_homEquiv K L M)
+
+/-- Uncurrying a morphism `L ⟶ (ihom K).obj M` of cochain complexes is the inverse of Tau Ceti's
+currying equivalence. -/
+@[simp]
+lemma monoidalClosed_uncurry (g : L ⟶ (ihom K).obj M) :
+    MonoidalClosed.uncurry g = (TauCeti.tensorObjInternalHomComplexHomEquiv K L M).symm g := by
+  rw [← MonoidalClosed.eq_curry_iff, monoidalClosed_curry]
+  exact (Equiv.apply_symm_apply _ g).symm
 
 end CochainComplex
 
