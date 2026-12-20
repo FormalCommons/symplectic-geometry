@@ -29,7 +29,8 @@ that differ only by a transport along `SemiSSet.map_vertex`.
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
 * `Stratum.map_merge`, `Stratum.map_addVertex`: `Stratum.map f` commutes with merging two
   adjacent factors and with adding a vertex; `Stratum.indexAbove_map`,
-  `Stratum.addVertexIndex_map`: the index of an added vertex and of the factor that receives it.
+  `Stratum.addVertexIndex_map`: for an added vertex, the index of the first kept vertex above it
+  and that of the factor that receives it are unchanged.
 * `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
   strata of `t.map f` with the same steps; `Stratum.Chain.map_append`: it takes a concatenation
   of chains to the concatenation of their images.

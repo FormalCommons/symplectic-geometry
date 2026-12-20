@@ -40,7 +40,8 @@ and so are its product and face maps along strata, its maps between strata and i
 The sources and targets of the maps of `W.pullback f` and of `W` agree only up to
 `FlowModule.totalObj_pullback`, `Stratum.map_addVertex` and `Stratum.map_top`, so the maps are
 first compared as heterogeneous equalities, by induction on lists of triples and on chains, and
-the statements with `eqToHom` follow by `CategoryTheory.conj_eqToHom_iff_heq`.
+the statements with `eqToHom` follow by `CategoryTheory.conj_eqToHom_iff_heq'` and
+`CategoryTheory.conj_eqToHom_iff_heq`.
 
 ## References
 
@@ -168,8 +169,10 @@ theorem addVertexMap_pullback_heq (s : Stratum t) {v : Fin (t.n + 1)} (hv : v �
       (pre := (s.factors.take (s.addVertexIndex hv)).map (Triple.map f))
       (post := (s.factors.drop (s.addVertexIndex hv + 1)).map (Triple.map f))
       (by simp [addVertexIndex_map s hv])
-      -- `rfl` after the rewrites: the cut points of `s.map f` are those of `s` (`a_map`)
-      (by rw [indexAbove_map s hv, addVertexIndex_map s hv]; rfl)
+      -- `rfl` after the rewrites: the sides then differ only in the implicit bounds of `Fin`,
+      -- `(s.map f).ℓ` and `(s.map f).m` for `s.ℓ` and `s.m` (`ℓ_map`, `m_map`), which the motive
+      -- of `rw` does not accept
+      (by rw [indexAbove_map s hv, addVertexIndex_map s hv, a_map]; rfl)
       (by rw [factors_map, ← List.map_cons, ← List.map_append, s.take_append_factor_cons_drop])
       (by rw [← map_addVertex, factors_map, s.factors_addVertex, List.map_append,
         List.map_cons]))).symm)
