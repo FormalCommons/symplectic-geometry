@@ -8,6 +8,9 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Reduced
 public import TauCeti.AlgebraicTopology.Singular.Relative
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.Relative.ULift
+public import SymplecticGeometry.Algebra.Category.ModuleCat.ULift
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import TauCeti.AlgebraicTopology.Singular.ReducedRelative
 
 /-!
 # Singular homology across universes
@@ -26,6 +29,15 @@ homology of the ambient space to relative homology
 (`TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom`), so that it carries the
 relative class of a point to that of the corresponding point
 (`TopPair.map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom`).
+
+For a ring `k : Type`, a map of pairs `f` from the universe lift of `P : TopPair.{v}` to
+`Q : TopPair.{max v u}` induces `TopPair.uliftSingularHomologyMap f`, from the universe lift of
+`Hₙ(P; ULift.{v} k)` to `Hₙ(Q; ULift.{max v u} k)`: the comparison
+`TopPair.uliftSingularHomologyIso`, the map of `f`, and the change of coefficients
+`ModuleCat.uliftFunctorObjULiftIso` from `ULift.{u} (ULift.{v} k)` to `ULift.{max v u} k`. It
+composes with maps of pairs on both sides, and carries the class of a point `x` of `P` to the class
+of the image of `x` under `f`
+(`TopPair.uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply`).
 
 The comparison is built in two steps.
 
@@ -55,6 +67,8 @@ of `(X, S)` can be written as this isomorphism followed by `TopPair.ofSubsetMap`
   a subspace, and from the lift of its singular simplicial set, to a subspace of the lift.
 * `TopCat.uliftSingularHomologyIso`, `TopPair.uliftSingularHomologyIso`: the comparison for
   singular homology and for relative singular homology.
+* `TopPair.uliftSingularHomologyMap`: the map on relative singular homology with coefficients
+  `ULift k` of a map of pairs out of a universe lift.
 
 ## References
 
@@ -479,6 +493,99 @@ lemma map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomolo
       (map_singularHomologyπ_comp_uliftSingularHomologyIso_hom P M 0)).trans ?_))
   exact (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _)
     (TopCat.map_singularHomology₀Section_comp_uliftSingularHomologyIso_hom.{w, v, u} P.fst M x))
+
+section ULiftCoefficients
+
+variable {k : Type} [Ring k] {P P' : TopPair.{v}} {Q Q' : TopPair.{max v u}}
+
+/-- The map on relative singular homology with coefficients `ULift k` of a map of pairs
+`f : TopPair.uliftFunctor.obj P ⟶ Q` out of the universe lift of `P : TopPair.{v}`: from the
+universe lift of `Hₙ(P; ULift.{v} k)` to `Hₙ(Q; ULift.{max v u} k)`, it is the comparison
+`TopPair.uliftSingularHomologyIso`, the map of `f`, and the change of coefficients
+`ModuleCat.uliftFunctorObjULiftIso` from `ULift.{u} (ULift.{v} k)` to `ULift.{max v u} k`. -/
+def uliftSingularHomologyMap (f : uliftFunctor.{v, u}.obj P ⟶ Q) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).obj (P.singularHomology (ModuleCat.of k (ULift.{v} k)) n) ⟶
+      Q.singularHomology (ModuleCat.of k (ULift.{max v u} k)) n :=
+  (P.uliftSingularHomologyIso (ModuleCat.of k (ULift.{v} k)) n).hom ≫
+    TopPair.singularHomologyMap f _ n ≫
+      Q.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom n
+
+/-- The definition of `TopPair.uliftSingularHomologyMap`. -/
+lemma uliftSingularHomologyMap_def (f : uliftFunctor.{v, u}.obj P ⟶ Q) (n : ℕ) :
+    uliftSingularHomologyMap f n =
+      (P.uliftSingularHomologyIso (ModuleCat.of k (ULift.{v} k)) n).hom ≫
+        TopPair.singularHomologyMap f _ n ≫
+          Q.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom n :=
+  (rfl)
+
+/-- `TopPair.uliftSingularHomologyMap` after the universe lift of the map in homology of a map of
+pairs `g : P ⟶ P'` is the map of the universe lift of `g` followed by `f`. -/
+@[reassoc]
+lemma map_singularHomologyMap_comp_uliftSingularHomologyMap (g : P ⟶ P')
+    (f : uliftFunctor.{v, u}.obj P' ⟶ Q) (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map
+        (TopPair.singularHomologyMap g (ModuleCat.of k (ULift.{v} k)) n) ≫
+      uliftSingularHomologyMap f n =
+        uliftSingularHomologyMap (uliftFunctor.{v, u}.map g ≫ f) n := by
+  rw [uliftSingularHomologyMap_def, uliftSingularHomologyMap_def,
+    map_singularHomologyMap_comp_uliftSingularHomologyIso_hom_assoc,
+    TopPair.singularHomologyMap_comp_assoc]
+
+/-- `TopPair.uliftSingularHomologyMap` followed by the map in homology of a map of pairs
+`h : Q ⟶ Q'` is the map of `f` followed by `h`. -/
+@[reassoc]
+lemma uliftSingularHomologyMap_comp_singularHomologyMap (f : uliftFunctor.{v, u}.obj P ⟶ Q)
+    (h : Q ⟶ Q') (n : ℕ) :
+    uliftSingularHomologyMap f n ≫
+        TopPair.singularHomologyMap h (ModuleCat.of k (ULift.{max v u} k)) n =
+      uliftSingularHomologyMap (f ≫ h) n := by
+  rw [uliftSingularHomologyMap_def, uliftSingularHomologyMap_def, Category.assoc, Category.assoc,
+    ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
+    TopPair.singularHomologyMap_comp_assoc]
+
+/-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in
+`H₀(P; ULift.{v} k)` of a point `x` of the ambient space of `P` to the class in
+`H₀(Q; ULift.{max v u} k)` of the image under `f` of the point of the lifted space that
+corresponds to `x`, after the change of coefficients `ModuleCat.uliftFunctorObjULiftIso`. -/
+@[reassoc]
+lemma map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyMap
+    (f : uliftFunctor.{v, u}.obj P ⟶ Q) (x : P.fst) :
+    (ModuleCat.uliftFunctor.{u} k).map
+        (TauCeti.singularHomology₀Section (ModuleCat.of k (ULift.{v} k)) x ≫
+          P.singularHomologyπ _ 0) ≫ uliftSingularHomologyMap f 0 =
+      (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom ≫
+        TauCeti.singularHomology₀Section _ (Hom.fst f (P.fst.uliftFunctorObjHomeo.{u} x)) ≫
+          Q.singularHomologyπ _ 0 := by
+  rw [uliftSingularHomologyMap_def]
+  -- The section and the quotient maps are typed on objects that agree only up to unfolding, so
+  -- the composites are reassociated by unification rather than by `rw`.
+  refine (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc
+    P (ModuleCat.of k (ULift.{v} k)) x _).trans ?_
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+    (TopPair.singularHomology₀Section_singularHomologyMap _ _ f _ _ rfl)).trans ?_)
+  exact singularHomology₀Section_singularHomologyπ_coefficient_naturality _ Q _
+
+/-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in
+`H₀(P; ULift.{v} k)` of a point `x` with coefficient `r` to the class in
+`H₀(Q; ULift.{max v u} k)`, with coefficient `r`, of the image under `f` of the point of the
+lifted space that corresponds to `x`. -/
+lemma uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply
+    (f : uliftFunctor.{v, u}.obj P ⟶ Q) (x : P.fst) (r : k) :
+    uliftSingularHomologyMap f 0 (ULift.up.{u}
+        ((TauCeti.singularHomology₀Section (ModuleCat.of k (ULift.{v} k)) x ≫
+          P.singularHomologyπ _ 0) (ULift.up r))) =
+      (TauCeti.singularHomology₀Section (ModuleCat.of k (ULift.{max v u} k))
+          (Hom.fst f (P.fst.uliftFunctorObjHomeo.{u} x)) ≫ Q.singularHomologyπ _ 0)
+        (ULift.up r) := by
+  -- The universe lift of a linear map acts on `ULift.up y` as the map on `y`, by definition, and
+  -- the two sides meet the lifted module in two definitionally equal forms, which `rw` does not
+  -- identify, so the steps are composed as terms.
+  exact (ConcreteCategory.comp_apply _ _ _).symm.trans ((ConcreteCategory.congr_hom
+    (map_singularHomology₀Section_singularHomologyπ_comp_uliftSingularHomologyMap f x)
+    (ULift.up (ULift.up r))).trans ((ConcreteCategory.comp_apply _ _ _).trans
+      (congrArg _ (ModuleCat.uliftFunctorObjULiftIso_hom_apply k r))))
+
+end ULiftCoefficients
 
 end TopPair
 
