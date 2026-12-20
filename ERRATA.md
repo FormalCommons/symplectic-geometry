@@ -3190,10 +3190,25 @@ Palais1960.
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
   exist around every curve, that every chart is an open embedding of its
   quotient, that the space of curves is compact and Hausdorff, and that
-  forgetting extra marks and stabilizing is continuous. The smooth
+  forgetting extra marks and stabilizing is continuous, and that the
+  charts around every curve can be taken universal for moving the
+  auxiliary marks of their fibres: moving them a little gives a curve
+  isomorphic to a nearby fibre, by an isomorphism that depends smoothly
+  on the marks (`SymplecticGeometry.CurveChart.Unfolding`) and that is
+  unique near the identity on every chart. This is only the part of the
+  universality of the Deligne–Mumford family that moves marks on a fixed
+  curve, not deformations of the complex structure. The source has it
+  from the universal curve and the étaleness of its orbifold charts, and
+  uses it to let the isomorphisms $\phi_\alpha$ follow the extra marks in
+  the definition of the regular locus. Since a chart in this sense need
+  not have such unfoldings, the atlas is indexed only by the thickening
+  data whose chart has an unfolding at every point of its base
+  (`SymplecticGeometry.CurveChart.HasUnfoldings`), not by all of them as
+  in the source; the covering argument uses only such data. The smooth
   structure of the orbifold enters only through the smoothness of each
-  chart's family. A curve counts as stable when each of its components
-  satisfies $2g_i-2+n_i>0$ (`SymplecticGeometry.IsStableDomainCurve`),
+  chart's family and of these unfoldings. A curve counts as stable when
+  each of its components satisfies $2g_i-2+n_i>0$
+  (`SymplecticGeometry.IsStableDomainCurve`),
   the combinatorial stability of Deligne and Mumford, and not by the
   finiteness of its automorphism group: the classical equivalence of the
   two needs analytic input in every genus, uniformization in genus 0
@@ -3212,19 +3227,31 @@ Palais1960.
   other fibres, and the result was still a chart. Its classifying map and
   the original one are both continuous and agree off $b_0$, which the
   Hausdorff clause rules out; the same change makes the range of an
-  orbifold chart fail to be open. With the local model, every chart is
-  locally pulled back from the universal family of an orbifold chart of
-  $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous map that is
-  injective modulo the groups between spaces of one dimension, so its
-  `classify` is continuous and open, the topology is the
-  Deligne–Mumford one, and the hypothesis holds of the
-  Deligne–Mumford spaces.
+  orbifold chart fail to be open. With the local model, the hypothesis
+  is expected to hold of the Deligne–Mumford spaces, but this is not
+  proved. The continuity of each `classify` follows from the local
+  model, since the fibres then converge smoothly off the nodes, with
+  standard necks at the nodes. The openness of `classify` needs one
+  further step: that every chart is near each point the pullback of the
+  universal family of an orbifold chart $V/G$ of
+  $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous map into $V$,
+  after which invariance of domain applies. No cited result gives this
+  local universality for families of this kind, with a real base, a
+  smooth $t$, a node chart that is only a homeomorphism and coordinates
+  holomorphic only on the fibres: that of [RobbinSalamon2006], §§5–6, is
+  for holomorphic unfoldings, and a continuous map into $V/G$ need not
+  lift to $V$ where the stabilizer is not trivial. The same step is
+  expected to give the two clauses on unfoldings, the covering clause
+  with `HasUnfoldings` and `unfolding_eventuallyEq` on every chart, from
+  the universality of the Deligne–Mumford family ([RobbinSalamon2006],
+  §§5–6, [Pardon2016], §§9.1–9.2).
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
   takes the Deligne–Mumford space of stable curves from the literature;
   the local model at the nodes with the nodal families of
-  [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090.
-- **Issue:** #17340, #18420, #20120.
+  [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090; the
+  unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
+- **Issue:** #17340, #18420, #20034, #20120.
 
 ### The gluing proposition for stable maps is a hypothesis
 

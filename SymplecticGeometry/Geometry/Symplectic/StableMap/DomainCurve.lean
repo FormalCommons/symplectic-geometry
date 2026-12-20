@@ -465,6 +465,27 @@ end curveModuli
 
 end Stabilization
 
+section NodeModel
+
+variable {B : Type*}
+
+/-- **The local model of a smoothed node** over a set `V` of a base `B`, with smoothing
+parameter `t : B → ℂ`: the points `(b, z, w)` of `B × ℂ × ℂ` with `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
+and `z w = t b`. For `b ∈ V`, its fibre over `b` is the annulus `‖t b‖ < ‖z‖ < 1` (with
+`w = t b / z`) when `0 < ‖t b‖ < 1`, two discs meeting in the node `(b, 0, 0)` when `t b = 0`,
+and empty when `‖t b‖ ≥ 1`. -/
+def nodeModel (V : Set B) (t : B → ℂ) : Set (B × ℂ × ℂ) :=
+  {p | p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1}
+
+/-- A point `(b, z, w)` lies in `nodeModel V t` if and only if `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
+and `z w = t b`. -/
+@[simp]
+theorem mem_nodeModel_iff {V : Set B} {t : B → ℂ} {p : B × ℂ × ℂ} :
+    p ∈ nodeModel V t ↔ p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1 :=
+  Iff.rfl
+
+end NodeModel
+
 section NodalCurveFamily
 
 open Bundle Manifold
@@ -472,19 +493,6 @@ open scoped TauCeti.ComplexManifold
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {B : Type*} [TopologicalSpace B] [ChartedSpace H B]
-
-omit [TopologicalSpace B] [ChartedSpace H B] in
-/-- **The local model of a smoothed node** over an open set `V` of a base `B`, with smoothing
-parameter `t : B → ℂ`: the points `(b, z, w)` of `B × ℂ × ℂ` with `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
-and `z w = t b`. Its fibre over `b` is an annulus when `t b ≠ 0`, and two discs meeting in the
-node `(b, 0, 0)` when `t b = 0`. -/
-def nodeModel (V : Set B) (t : B → ℂ) : Set (B × ℂ × ℂ) :=
-  {p | p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1}
-
-omit [TopologicalSpace B] [ChartedSpace H B] in
-theorem mem_nodeModel_iff {V : Set B} {t : B → ℂ} {p : B × ℂ × ℂ} :
-    p ∈ nodeModel V t ↔ p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1 :=
-  Iff.rfl
 
 variable (I B) in
 /-- **A family of nodal curves over a manifold `B`**, with total space `X` and smooth locus `Y`.
@@ -555,10 +563,10 @@ structure NodalCurveFamily (X : Type*) [TopologicalSpace X] (Y : Type*) [Topolog
       (∀ x' ∈ U, (φ x').1 = proj x') ∧ φ x = (proj x, 0, 0) ∧
       (∀ x' ∈ U, x' ∉ Set.range incl ↔ (φ x').2 = 0) ∧
       ContMDiffOn (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) ∞ (fun y ↦ (φ (incl y)).2) (incl ⁻¹' U) ∧
-      ∀ y ∈ incl ⁻¹' U, ∀ v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker,
-        mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y (verticalStructure y v) =
-          Complex.I • id (α := ℂ × ℂ)
-            (mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y v)
+      ∀ y ∈ incl ⁻¹' U, TauCeti.IsComplexLinear (verticalStructure y).toLinearMap
+        (DistribSMul.toLinearMap ℝ (ℂ × ℂ) Complex.I)
+        ((mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y).toLinearMap ∘ₗ
+          (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker.subtype)
 
 namespace NodalCurveFamily
 
