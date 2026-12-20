@@ -100,7 +100,7 @@ theorem boundaryClass_neg : (-o).boundaryClass hn hι hιf hf = -o.boundaryClass
 @[simp]
 theorem map_subtypeVal_boundaryClass :
     (((singularHomologyFunctor (ModuleCat.{0} ℤ) n).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+      (TopCat.ofHom (ContinuousMap.subtypeVal _) :
         TopCat.of ↥((range ι)ᶜ : Set X) ⟶ TopCat.of X)).hom
         (o.boundaryClass hn hι hιf hf) = 0 := by
   have h := (TopPair.ofSubset (X := TopCat.of X) (range ι)ᶜ).singularHomologyδ_comp

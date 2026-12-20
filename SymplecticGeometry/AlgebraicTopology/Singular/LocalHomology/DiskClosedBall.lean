@@ -152,7 +152,7 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   set U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1))) := ⟨ball 0 1, isOpen_ball⟩
   set c : U := ⟨0, mem_ball_self one_pos⟩
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, EuclideanSpace ℝ (Fin (m + 1))) :=
-    ⟨Subtype.val, continuous_subtypeVal⟩
+    ContinuousMap.subtypeVal _
   have hpre : j ⁻¹' {0} ⊆ {inclusion ball_subset_closedBall c} := fun _ hw ↦ Subtype.ext hw
   have hpair : (diskBoundaryPairIsoClosedBall (m + 1)).hom ≫
       TopPair.ofSubsetMap (TopCat.ofHom j) (B' := ({0} : Set (EuclideanSpace ℝ (Fin (m + 1))))ᶜ)
@@ -166,7 +166,7 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
     refine PiLp.ext fun i ↦ ?_
     simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, TopPair.ofSubsetMap_fst_apply,
       ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply, TopCat.hom_ofHom, j,
-      ContinuousMap.coe_mk, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      ContinuousMap.subtypeVal_apply, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
     rw [diskBoundaryPairIsoClosedBall_hom_fst_apply, diskBoundaryPairToComplZero_fst_apply_ofLp,
       Equiv.ulift_symm_down]
