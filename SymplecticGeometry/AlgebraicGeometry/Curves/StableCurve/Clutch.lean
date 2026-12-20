@@ -237,7 +237,7 @@ theorem pointToward_clutch_inl_inr (v : C₁.V) (l : L₂) :
     (C₁.clutch C₂).pointToward (.inl v) (.inr l) = C₁.pointToward v none := by
   by_cases hv : (C₁.marking.point none).1 = v
   · have hs : (serreGraph (C₁.clutch C₂).data).src (none, false) = .inl v := by
-      rw [serreGraph_src, flagPoint_clutch_none_false, hv]
+      rw [serreGraph_src_clutch_none_false, hv]
     have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inl v)
         ((C₁.clutch C₂).marking.point (.inr l)).1 (none, false) := by
       rw [fst_marking_point_clutch_inr]
@@ -264,7 +264,7 @@ theorem pointToward_clutch_inr_inl (v : C₂.V) (l : L₁) :
     (C₁.clutch C₂).pointToward (.inr v) (.inl l) = C₂.pointToward v none := by
   by_cases hv : (C₂.marking.point none).1 = v
   · have hs : (serreGraph (C₁.clutch C₂).data).src (none, true) = .inr v := by
-      rw [serreGraph_src, flagPoint_clutch_none_true, hv]
+      rw [serreGraph_src_clutch_none_true, hv]
     have hc : (serreGraph (C₁.clutch C₂).data).Crosses (.inr v)
         ((C₁.clutch C₂).marking.point (.inl l)).1 (none, true) := by
       rw [fst_marking_point_clutch_inl]
