@@ -28,11 +28,12 @@ At a point of the boundary, the library's local orientability of an atlas with b
 (`TauCeti.ImplicitAtlas.IsLocallyOrientable`) for the boundary atlas
 `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`: a condition on the action of `g` on the
 integral local homology `Hₙ(∂X_I, ∂X_I ∖ {x}; ULift ℤ)`, `n = d - 1 + dim E_I`, while Pardon's is
-a condition on the stalks of the orientation sheaf of `X_I^reg`. This file compares the two: the
-theorem `orientationSheafStalkIsoOfIsHomeomorph_restrictAct_eq_intCast_smul_of_mem_boundary`,
-in the namespace `TauCeti.ImplicitAtlasWithBoundary`, says that if `g` acts on that integral
-local homology as multiplication by an integer `u`, it acts on the stalk as multiplication by the
-image of `u` in `k`. Such a `u` is `1` or `-1`
+a condition on the stalks of the orientation sheaf of `X_I^reg`. This file compares the two. Its
+main theorem, whose name is too long to quote on one line here, ends in
+`_restrictAct_hom_comp_eqToHom_eq_intCast_smul_of_mem_boundary` and lives in the namespace
+`TauCeti.ImplicitAtlasWithBoundary`. It says that if `g` acts on that integral local homology as
+multiplication by an integer `u`, it acts on the stalk as multiplication by the image of `u` in
+`k`. Such a `u` is `1` or `-1`
 (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
 
 The proof reads the stalk map, through the boundary isomorphism
@@ -79,7 +80,8 @@ boundary.** Let `x` be a point of the regular locus `X_I^reg` on the boundary `�
 `x` of the orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`) given by the
 homeomorphism by which `g` acts on `X_I^reg`, followed by the identification of the stalks at
 `g x = x`, is multiplication by the image of `u` in the commutative ring `k`. -/
-theorem orientationSheafStalkIsoOfIsHomeomorph_restrictAct_eq_intCast_smul_of_mem_boundary
+theorem
+ orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul_of_mem_boundary
     (k : Type w) [CommRing k] {I : Finset A} (x : 𝒜.regLocus I) (hxb : (x : T I) ∈ 𝒜.boundary I)
     (g : (α : I) → Γ α) (hg : act I g x = x) {n : ℕ}
     (hn : (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) {u : ℤ}

@@ -1108,8 +1108,9 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_
             (modelWithCornersHalfSpaceOrSelf N) rfl).toContinuousMap (S := {z}) (T := {z})
           (fun _ hy ↦ Subtype.ext (he.injective (congrArg Subtype.val hy |>.trans hez.symm)))
           (N - 1) = c • 𝟙 _ := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
-    (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf z)
+  -- the model of dimension `0` is boundaryless, so `N ≠ 0`
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := N) (by
+    rintro rfl; simpa [ModelWithCorners.Boundaryless.boundary_eq_empty] using z.property)
   revert z hez
   rw [modelWithCornersHalfSpaceOrSelf_succ]
   intro z hez

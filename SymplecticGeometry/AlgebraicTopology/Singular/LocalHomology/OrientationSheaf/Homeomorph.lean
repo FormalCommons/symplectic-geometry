@@ -370,20 +370,13 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_interiorSta
           (Module.finrank ℝ E) := by
   set r := (hf.homeomorph f).restrictModelWithCornersInterior I I rfl
   have hr : r x = x := Subtype.ext hfx
-  -- moving the target point `r x` of the map of local homology to `x`
-  have hT : ∀ (T : Set (I.interior M)) (hT : T = {x}) (hS : r.toContinuousMap ⁻¹' T ⊆ {x}),
-      TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap hS (Module.finrank ℝ E) ≫
-          eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (Module.finrank ℝ E))
-            hT) =
-        TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap
-          (Homeomorph.preimage_singleton_subset_of_apply_eq hr) (Module.finrank ℝ E) := by
-    rintro _ rfl _
-    rw [eqToHom_refl, Category.comp_id]
   have hnat := eqToHom_naturality
     (fun y : I.interior M ↦ (orientationSheafInteriorStalkIso k M I y).hom) hr
   have key := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     k I I f hf x
-  rw [← hT _ (congrArg ({·}) hr) (fun _ h ↦ r.injective h), ← reassoc_of% key]
+  -- moving the target point `r x` of the map of local homology to `x`
+  rw [← TauCeti.localHomologyMap_comp_eqToHom _ (f := r.toContinuousMap) (T := {r x})
+    (fun _ h ↦ r.injective h) (congrArg ({·}) hr), ← reassoc_of% key]
   -- `exact`: the stalk at `f x` is the stalk at the point `r x` of `M°` only by unfolding `r`
   exact (congrArg ((orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫ ·)
     hnat.symm).trans (Category.assoc _ _ _).symm
@@ -583,21 +576,14 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_stalkLocalH
       (orientationSheafStalkLocalHomologyIso k M x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {x})
           (fun _ hy ↦ hf.injective (hy.trans hfx.symm)) (Module.finrank ℝ E) := by
-  -- moving the target point `f x` of the map of local homology to `x`
-  have hT : ∀ (T : Set M) (hT : T = {x}) (hS : f ⁻¹' T ⊆ {x}),
-      TauCeti.localHomologyMap (ModuleCat.of k k) f hS (Module.finrank ℝ E) ≫
-          eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (Module.finrank ℝ E))
-            hT) =
-        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {x})
-          (fun _ hy ↦ hf.injective (hy.trans hfx.symm)) (Module.finrank ℝ E) := by
-    rintro _ rfl _
-    rw [eqToHom_refl, Category.comp_id]
   have hnat := eqToHom_naturality
     (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hfx
   have key :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
       (E := E) k f hf x
-  rw [← hT _ (congrArg ({·}) hfx) (fun _ hy ↦ hf.injective hy), ← reassoc_of% key, hnat]
+  -- moving the target point `f x` of the map of local homology to `x`
+  rw [← TauCeti.localHomologyMap_comp_eqToHom _ (f := f) (T := {f x})
+    (fun _ hy ↦ hf.injective hy) (congrArg ({·}) hfx), ← reassoc_of% key, hnat]
 
 end Boundaryless
 
