@@ -22,6 +22,8 @@ complexes in `C`, indexed by `ℤ`. The mapping cylinder of `f` is the mapping c
 * `CochainComplex.mappingCylinder.ι₁ f : L ⟶ mappingCylinder f`: the inclusion of the target;
 * `CochainComplex.mappingCylinder.π f : mappingCylinder f ⟶ L`: the projection to the target,
   with `ι₀ f ≫ π f = f` and `ι₁ f ≫ π f = 𝟙 L`, so that `π f` is a split epimorphism;
+* `CochainComplex.mappingCylinder.splitting f`: the short complex `K ⟶ K ⊞ L ⟶ L`, whose
+  first map is the one above and whose second is `biprod.desc f (𝟙 L)`, is split by chain maps;
 * `CochainComplex.mappingCylinder.homotopyEquiv f`: `π f` is a homotopy equivalence, with
   inverse `ι₁ f`;
 * `CochainComplex.mappingCylinder.map`: the map of mapping cylinders induced by a commutative
@@ -29,12 +31,14 @@ complexes in `C`, indexed by `ℤ`. The mapping cylinder of `f` is the mapping c
 
 The components in each degree of these maps are stated with Mathlib's
 `CochainComplex.mappingCone.inl`, `inr`, `fst` and `snd` and the components of the biproduct
-`K ⊞ L`; those of `map` come from Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f` and
-`inr_f_map_f`.
+`K ⊞ L`; those of `map` come from Tau Ceti's `CochainComplex.mappingCone.inl_v_map_f`,
+`inr_f_map_f`, `map_f_fst_v` and `map_f_snd_v`, and `map_id` and `map_comp` from Mathlib's
+`CochainComplex.mappingCone.map_id` and `map_comp`.
 
-The homotopy between `π f ≫ ι₁ f` and the identity is built with Mathlib's
-`CochainComplex.mappingCone.descHomotopy`; it plays the role of Mathlib's
-`HomologicalComplex.cylinder.πCompι₀Homotopy`.
+The homotopy equivalence is Tau Ceti's
+`CategoryTheory.ShortComplex.Splitting.homotopyCofiberHomotopyEquiv` for `splitting f`: the
+mapping cone of the first map of a short complex split by chain maps is homotopy equivalent to
+its third object.
 
 ## References
 
@@ -154,31 +158,43 @@ instance (n : ℤ) : IsSplitEpi ((π f).f n) := ⟨⟨⟨(ι₁ f).f n, ι₁_f_
 
 /-! ### The homotopy equivalence with the target -/
 
-open HomComplex in
-/-- The composite of the projection of a mapping cylinder to the target with the inclusion of
-the target is homotopic to the identity. -/
-noncomputable def πCompι₁Homotopy : Homotopy (π f ≫ ι₁ f) (𝟙 (mappingCylinder f)) :=
-  mappingCone.descHomotopy _ _ _ 0
-    (-(Cochain.ofHom (biprod.fst : K ⊞ L ⟶ K)).comp
-      (mappingCone.inl (biprod.lift (𝟙 K) (-f))) (zero_add _))
-    (by
-      ext p q hpq
-      simp [Cochain.comp_v _ _ (add_zero (-1)) p q q hpq (add_zero q),
-        Cochain.comp_v _ _ (zero_add (-1)) p p q (add_zero p) hpq])
-    (by
-      rw [δ_neg, δ_ofHom_comp, mappingCone.δ_inl, ← Cochain.ofHom_comp, ← Cochain.ofHom_neg,
-        ← Cochain.ofHom_add]
-      congr 1
-      refine biprod.hom_ext' _ _ ?_ ?_
-      · simp [ι₁_def, π_def, biprod.lift_eq]
-      · simp [ι₁_def, π_def])
+/-- The short complex `K ⟶ K ⊞ L ⟶ L` of the maps `biprod.lift (𝟙 K) (-f)` and
+`biprod.desc f (𝟙 L)` is split by the chain maps `biprod.fst : K ⊞ L ⟶ K` and
+`biprod.inr : L ⟶ K ⊞ L`. The mapping cylinder of `f` is the mapping cone of its first map. -/
+@[expose, simps]
+noncomputable def splitting :
+    (ShortComplex.mk (biprod.lift (𝟙 K) (-f)) (biprod.desc f (𝟙 L)) (by simp)).Splitting where
+  r := biprod.fst
+  s := biprod.inr
+  id := by ext1; simp [biprod.lift_eq, biprod.desc_eq]
+
+/-- The map from the mapping cylinder to the target that is induced, as a map out of
+`homotopyCofiber`, by `biprod.desc f (𝟙 L)` is the projection `π f`. -/
+lemma homotopyCofiber_desc_eq_π :
+    homotopyCofiber.desc (biprod.lift (𝟙 K) (-f)) (biprod.desc f (𝟙 L)) (Homotopy.ofEq (by simp))
+      = π f := by
+  ext n
+  -- Mathlib defines `mappingCone` as `homotopyCofiber` and `mappingCone.snd` from `sndX`, and
+  -- states no lemma that relates the two, so `snd` is unfolded. The two sides then give `sndX`
+  -- types that differ by that definition, which `simp` does not see through but `exact` does.
+  rw [π_f, homotopyCofiber.desc_f _ _ _ n (n + 1) rfl]
+  simp only [mappingCone.snd, HomComplex.Cochain.ofHoms, HomComplex.Cochain.mk_v,
+    Homotopy.ofEq_hom, Pi.zero_apply, Limits.comp_zero, zero_add, eqToHom_refl]
+  exact congrArg (· ≫ _) (Category.comp_id _).symm
 
 /-- The projection of a mapping cylinder to the target is a homotopy equivalence, with inverse
-the inclusion of the target. -/
+the inclusion of the target. It is Tau Ceti's homotopy equivalence for `splitting f`. -/
 noncomputable def homotopyEquiv : HomotopyEquiv (mappingCylinder f) L where
   hom := π f
   inv := ι₁ f
-  homotopyHomInvId := πCompι₁Homotopy f
+  homotopyHomInvId :=
+    (Homotopy.ofEq (by
+      -- `mappingCone.inr` is defined as `homotopyCofiber.inr`.
+      rw [ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_hom,
+        ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_inv, splitting_s,
+        homotopyCofiber_desc_eq_π, ι₁_def]
+      rfl)).trans
+      ((splitting f).homotopyCofiberHomotopyEquiv fun j => ⟨j - 1, by simp⟩).homotopyHomInvId
   homotopyInvHomId := Homotopy.ofEq (ι₁_π f)
 
 @[simp]
@@ -216,6 +232,18 @@ lemma inr_f_map_f (p : ℤ) :
   simp [map_def]
 
 @[reassoc (attr := simp)]
+lemma map_f_fst_v (p q : ℤ) (hpq : p + 1 = q) :
+    (map a b comm).f p ≫ (mappingCone.fst (biprod.lift (𝟙 K') (-f'))).val.v p q hpq =
+      (mappingCone.fst (biprod.lift (𝟙 K) (-f))).val.v p q hpq ≫ a.f q := by
+  simp [map_def]
+
+@[reassoc (attr := simp)]
+lemma map_f_snd_v (p : ℤ) :
+    (map a b comm).f p ≫ (mappingCone.snd (biprod.lift (𝟙 K') (-f'))).v p p (add_zero p) =
+      (mappingCone.snd (biprod.lift (𝟙 K) (-f))).v p p (add_zero p) ≫ (biprod.map a b).f p := by
+  simp [map_def]
+
+@[reassoc (attr := simp)]
 lemma ι₀_map : ι₀ f ≫ map a b comm = a ≫ ι₀ f' := by
   ext n
   have hn := HomologicalComplex.congr_hom (biprod.inl_map a b) n
@@ -240,28 +268,21 @@ lemma map_π : map a b comm ≫ π f' = π f ≫ b := by
   · simp
   · simpa using hn
 
+@[reassoc]
 lemma map_comp (a' : K' ⟶ K'') (b' : L' ⟶ L'') (comm' : f' ≫ b' = a' ≫ f'') :
     map (a ≫ a') (b ≫ b') (by rw [reassoc_of% comm, comm', Category.assoc]) =
       map a b comm ≫ map a' b' comm' := by
-  have h : biprod.map (a ≫ a') (b ≫ b') = biprod.map a b ≫ biprod.map a' b' := by
-    apply biprod.hom_ext <;> simp
-  ext n
-  have hn := HomologicalComplex.congr_hom h n
-  simp only [comp_f] at hn
-  refine mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
-  · simp
-  · simp [reassoc_of% hn]
+  simp only [map_def, ← mappingCone.map_comp]
+  congr 1
+  apply biprod.hom_ext <;> simp
 
 end map
 
 @[simp]
 lemma map_id : map (𝟙 K) (𝟙 L) (by simp) = 𝟙 (mappingCylinder f) := by
-  have h : biprod.map (𝟙 K) (𝟙 L) = 𝟙 _ := by
-    apply biprod.hom_ext <;> simp
-  ext n
-  refine mappingCone.ext_from _ (n + 1) n rfl ?_ ?_
-  · simp
-  · simp [h]
+  rw [map_def, ← mappingCone.map_id]
+  congr 1
+  apply biprod.hom_ext <;> simp
 
 end mappingCylinder
 

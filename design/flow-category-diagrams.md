@@ -107,8 +107,11 @@ nothing). What exists:
   `TauCeti.IntervalDiagram.total`, for $\mathbb N$-graded chain complexes;
   its $\mathbb Z$-graded version and its product come from *Homotopy
   K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Cochain.lean`,
-  `Product/Basic.lean`). Mapping cones and cylinders are Mathlib's
-  `CochainComplex.mappingCone` and `HomologicalComplex.cylinder`.
+  `Product/Basic.lean`). Mapping cones are Mathlib's
+  `CochainComplex.mappingCone`. The mapping cylinder of a map is the
+  library's `CochainComplex.mappingCylinder`, built from
+  `CochainComplex.mappingCone`; Mathlib's `HomologicalComplex.cylinder`
+  is its case `f = 𝟙 K`.
 - **Differential graded nerves.** `TauCeti.dgNerve R C` of a
   `TauCeti.DGCategory` (`AlgebraicTopology/DGNerve/Basic.lean`), its
   functoriality `TauCeti.mapDGNerve`, and its homotopy category,
