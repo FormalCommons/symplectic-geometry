@@ -9,18 +9,19 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalC
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
 /-!
-# Marked Floer trajectories
+# Marked Floer trajectories and the Gromov topology
 
 The Gromov topology on the moduli space of Floer trajectories is defined through trajectories
 with extra marked points: once the domain carries enough marks to be a stable curve, it is a
 fibre of the universal curve over the space of stable genus-zero curves, and trajectories can be
 compared through their graphs in the product of the universal curve with the target. This file
-introduces these marked trajectories, their graphs, their moduli space and its topology.
+introduces these marked trajectories, their graphs, their moduli space and its topology, and
+through them the Gromov topology on the moduli space of trajectories.
 
 A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
 trajectory together with `r` further marks on its domain, pairwise distinct, distinct from the
@@ -56,6 +57,11 @@ so it is defined without a metric. For any metrics on the universal curve and on
 induce their topologies, it is the topology of the Hausdorff distance of graphs
 (`markedModuli.nhds_eq_hausdorff`), by Mathlib's `IsCompact.nhds_hausdorff_eq_nhds_vietoris`.
 
+Forgetting the extra marks, `forgetMarks r`, sends the class of a marked trajectory to the class
+of its trajectory in `trajectoryModuli σ p q`. The Gromov topology on `trajectoryModuli σ p q`
+is the finest topology that makes all these maps continuous, the supremum over `r` of the
+topologies that they coinduce: a set is open when its preimage under each `forgetMarks r` is.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
@@ -75,6 +81,9 @@ induce their topologies, it is the topology of the Hausdorff distance of graphs
   and `markedModuli.lift`.
 * `SymplecticGeometry.Floer.markedModuli.graph`: the graph of a class, for compact `M`, and the
   instance `TopologicalSpace (markedModuli σ p q r)` that it induces.
+* `SymplecticGeometry.Floer.forgetMarks`: the map from classes of marked trajectories to classes
+  of trajectories that forgets the extra marks, and the instance
+  `TopologicalSpace (trajectoryModuli σ p q)`, the Gromov topology, for compact `M`.
 
 ## Main results
 
@@ -102,12 +111,20 @@ induce their topologies, it is the topology of the Hausdorff distance of graphs
   and the moduli space is Hausdorff.
 * `SymplecticGeometry.Floer.markedModuli.nhds_eq_hausdorff`: the topology does not depend on the
   metrics; for any of them, it is that of the Hausdorff distance of graphs.
+* `SymplecticGeometry.Floer.isOpen_trajectoryModuli_iff`,
+  `SymplecticGeometry.Floer.continuous_trajectoryModuli_iff` and
+  `SymplecticGeometry.Floer.continuous_forgetMarks`: a set of classes of trajectories is open
+  exactly when its preimage under every `forgetMarks r` is, a map out of these classes is
+  continuous exactly when its composite with every `forgetMarks r` is, and these maps are
+  continuous.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], §10, for the Gromov topology on spaces of Floer
-  trajectories.
+  pseudo-holomorphic curves*][Pardon2016], Definition 10.2.3 and the description after
+  Definition 9.1.3, for the Gromov topology on spaces of Floer trajectories.
+* [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Definition 2.23,
+  for the analogous Gromov topology in that setting.
 -/
 
 public noncomputable section
@@ -645,21 +662,6 @@ private theorem toModuli_markedDomain_eq_of_graph_eq [CompactSpace M] [T2Space M
     hr ▸ mem_range_self _
   rw [← proj_toCurve x (x.markPoint ⟨0, x.one_le⟩), ← hg, proj_toCurve]
 
-/-- The isomorphism of domains of trajectories underlying an isomorphism of marked domains. -/
-private def domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
-  TreeCurve.Iso.mk' f.toIso fun l ↦ by
-    rw [AuxiliaryIso.coe_toIso, ← x.marking_point_inl, ← y.marking_point_inl]
-    exact TreeCurve.Iso.apply_point f (.inl l)
-
-private theorem toIso_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    (domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
-  TreeCurve.Iso.toIso_mk' ..
-
-private theorem coe_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    ⇑(domainIsoOfMarkedDomainIso f) = f.toIso :=
-  TreeCurve.Iso.coe_mk' ..
-
 /-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`. -/
 theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.graph) :
     Nonempty (x ⟶ y) := by
@@ -667,16 +669,22 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
   -- isomorphic, by an isomorphism `f` compatible with `toCurve`. At a point `z` of the punctured
   -- domain of `x`, the point `(toCurve z, w z)` of the graph of `y` lies over the image of `z`,
   -- which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value `w z` there.
-  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_crossRatios_eq x.isStable_markedDomain
-    y.isStable_markedDomain).2 (by
-      simpa only [TreeCurve.coe_toModuli] using
-        congrArg Subtype.val (toModuli_markedDomain_eq_of_graph_eq h))
-  set ι := domainIsoOfMarkedDomainIso f
+  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_toModuli_eq x.isStable_markedDomain
+    y.isStable_markedDomain).2 (toModuli_markedDomain_eq_of_graph_eq h)
+  -- Forgetting the extra marks, `f` is an isomorphism of the domains of the trajectories, which
+  -- `reindex_inl_markedDomain` gives only up to an equality of trees of spheres: build it from
+  -- the same isomorphism of nodal curves, with the marks condition of `f.reindex .inl`.
+  obtain ⟨ι, hι⟩ : ∃ ι : x.domain.toTreeCurve.Iso y.domain.toTreeCurve, ι.toIso = f.toIso :=
+    ⟨TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
+      have h := (f.reindex .inl).apply_point l
+      simp only [TreeCurve.marking_reindex, marking_reindex_inl, TreeCurve.Iso.toIso_reindex,
+        AuxiliaryIso.coe_toIso, TreeCurve.Iso.coe_reindex] at h ⊢
+      exact h,
+    (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)⟩
   have hmap (z : x.domain.punctured) :
       y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
     have hc := toCurve_gluedCurveHomeomorph_of_iso f z
-    rw [← toIso_domainIsoOfMarkedDomainIso f,
-      ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
+    rw [← hι, ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
     have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
     rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
     · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
@@ -684,7 +692,7 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
       exact (y.domain.puncture_notMem_punctured j
         (y.toCurve_injective hj ▸ (TrajectoryDomain.puncturedHomeomorph ι z).property)).elim
   refine ⟨⟨⟨ι, hmap⟩, fun i ↦ ?_⟩⟩
-  rw [coe_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
+  rw [← AuxiliaryIso.coe_toIso, hι, AuxiliaryIso.coe_toIso]
   exact TreeCurve.Iso.apply_point f (.inr i)
 
 end MarkedTrajectory
@@ -769,6 +777,67 @@ theorem nhds_eq_hausdorff (d₁ : PseudoEMetricSpace (StableCurve.Moduli (Option
   rfl
 
 end markedModuli
+
+/-! ### Forgetting the marks and the Gromov topology on trajectories -/
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- **Forgetting the marks**: the map from the moduli set of marked trajectories with `r` extra
+marks to the moduli space of trajectories that sends the class of a marked trajectory to the
+class of its trajectory, which is stable. It is well defined since an isomorphism of marked
+trajectories is an isomorphism of their trajectories. -/
+def forgetMarks (r : ℕ) : markedModuli σ p q r → trajectoryModuli σ p q :=
+  markedModuli.lift (fun x ↦ trajectoryModuli.mk x.toTrajectory x.isStable)
+    fun _ _ e ↦ trajectoryModuli.mk_eq_mk_of_iso _ _ (MarkedTrajectory.Iso.toHom e)
+
+/-- Forgetting the marks of the class of a marked trajectory gives the class of its
+trajectory. -/
+@[simp]
+theorem forgetMarks_mk {r : ℕ} (x : MarkedTrajectory σ p q r) :
+    forgetMarks r (markedModuli.mk x) = trajectoryModuli.mk x.toTrajectory x.isStable :=
+  markedModuli.lift_mk ..
+
+variable [CompactSpace M]
+
+/-- **The Gromov topology on the moduli space of Floer trajectories**, for compact `M`: the
+finest topology for which forgetting the marks is continuous on the moduli space of marked
+trajectories with `r` extra marks, for every `r`. A set is open exactly when its preimage in
+each of these spaces is open (`isOpen_trajectoryModuli_iff`). The space with `r = 0` is empty,
+since a marked trajectory has at least one extra mark (`MarkedTrajectory.one_le`), so only
+`1 ≤ r` counts.
+
+Milestone: *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`), the
+topology on the moduli space of trajectories. -/
+instance trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q) :=
+  ⨆ r, .coinduced (forgetMarks r) inferInstance
+
+theorem trajectoryModuli.topologicalSpace_def :
+    (trajectoryModuli.instTopologicalSpace : TopologicalSpace (trajectoryModuli σ p q)) =
+      ⨆ r, .coinduced (forgetMarks r) inferInstance :=
+  (rfl)
+
+/-- **Open sets of the Gromov topology.** A set of classes of trajectories is open exactly when,
+for every `r`, its preimage under forgetting the marks is open in the moduli space of marked
+trajectories with `r` extra marks. -/
+theorem isOpen_trajectoryModuli_iff {s : Set (trajectoryModuli σ p q)} :
+    IsOpen s ↔ ∀ r, IsOpen (forgetMarks r ⁻¹' s) := by
+  rw [trajectoryModuli.topologicalSpace_def, isOpen_iSup_iff]
+  exact forall_congr' fun _ ↦ isOpen_coinduced
+
+/-- **Continuous maps out of the Gromov topology.** A map out of the moduli space of
+trajectories is continuous exactly when, for every `r`, its composite with forgetting the marks
+is continuous on the moduli space of marked trajectories with `r` extra marks. -/
+theorem continuous_trajectoryModuli_iff {Y : Type*} [TopologicalSpace Y]
+    {g : trajectoryModuli σ p q → Y} : Continuous g ↔ ∀ r, Continuous (g ∘ forgetMarks r) := by
+  rw [trajectoryModuli.topologicalSpace_def, continuous_iSup_dom]
+  exact forall_congr' fun _ ↦ continuous_coinduced_dom
+
+/-- Forgetting the marks is continuous for the Gromov topologies. -/
+@[fun_prop]
+theorem continuous_forgetMarks (r : ℕ) :
+    Continuous (forgetMarks r : markedModuli σ p q r → trajectoryModuli σ p q) :=
+  continuous_trajectoryModuli_iff.1 continuous_id r
 
 end SymplecticGeometry.Floer
 

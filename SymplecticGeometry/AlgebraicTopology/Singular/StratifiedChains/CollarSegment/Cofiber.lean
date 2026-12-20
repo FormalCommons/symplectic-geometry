@@ -14,14 +14,16 @@ import TauCeti.Topology.Stratification.Dimension
 # The stratified chains of a closed stratum along the collar segment family as a homotopy cofiber
 
 Let `σ : M → S` be a cell-like stratification by a finite poset, `t : S`, and `p` a point of the
-boundary `M^{<t}` of the closed stratum `Y = M^{≤t}`, with `M^{<t}` a manifold without boundary
-of dimension `dim t - 1`. For collar data `c` of `M^{<t}` in `Y` at `p`, this file identifies the
-stratified chains of `Y` along the preimage `s ↦ Subtype.val ⁻¹' c.segmentFamily s` of the family
-of the collar segment, of dimension `dim t`, with the homotopy cofiber of the chain map
-`SymplecticGeometry.closedStratumBoundaryToSegmentCompl`, from the stratified chains of `M^{<t}`
-at `p` to the relative chains of `(Y, Y \ c.segment)`. This is the variant along the collar
-segment of `SymplecticGeometry.closedStratumChainsIsoHomotopyCofiber`, a step of Pardon's
-Example 6.2.1 and proof of Proposition 6.2.3. Both are cases of
+boundary `M^{<t}` of the closed stratum `Y = M^{≤t}`, which is a manifold without boundary of
+dimension `dim t - 1` since `σ` is cell-like
+(`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`). For collar data `c` of `M^{<t}` in
+`Y` at `p`, this file identifies the stratified chains of `Y` along the preimage
+`s ↦ Subtype.val ⁻¹' c.segmentFamily s` of the family of the collar segment, of dimension `dim t`,
+with the homotopy cofiber of the chain map `SymplecticGeometry.closedStratumBoundaryToSegmentCompl`,
+from the stratified chains of `M^{<t}` at `p` to the relative chains of `(Y, Y \ c.segment)`. This
+is the variant along the collar segment of
+`SymplecticGeometry.closedStratumChainsIsoHomotopyCofiber`, a step of Pardon's Example 6.2.1 and
+proof of Proposition 6.2.3. Both are cases of
 `SymplecticGeometry.closedStratumAlongChainsIsoHomotopyCofiber`, for a family that is `{p}` away
 from `t`.
 
@@ -67,7 +69,6 @@ namespace CollarChartData
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] {σ : M → S}
   {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) (p : M) E)
 
@@ -75,10 +76,10 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 
 /-- **The stratified chains of a closed stratum along the collar segment family as a homotopy
 cofiber** (Pardon, Example 6.2.1 and the proof of Proposition 6.2.3). Let `σ` be a cell-like
-stratification by a finite poset, `t` a stratum, `p` a point of the boundary `M^{<t}` of the
-closed stratum `M^{≤t}`, with `M^{<t}` a manifold without boundary of dimension `dim t - 1`, and
-`c` collar data of `M^{<t}` in `M^{≤t}` at `p`. Then the stratified chains of `M^{≤t}` along the
-preimage of the family of the collar segment, of dimension `dim t`, are isomorphic to the
+stratification by a finite poset, `t` a stratum, `p` a point of the boundary `M^{<t}` of the closed
+stratum `M^{≤t}`, and `c` collar data of `M^{<t}` in `M^{≤t}` at `p`. Then the stratified chains of
+`M^{≤t}` along the preimage of the family of the collar segment, of dimension `dim t`, are
+isomorphic to the
 homotopy cofiber of `closedStratumBoundaryToSegmentCompl`, from the stratified chains of `M^{<t}`
 at `p`, of dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ c.segment)` with
 coefficients in the line of `t`. It is `closedStratumAlongChainsIsoHomotopyCofiber` for this
@@ -88,18 +89,18 @@ def segmentChainsIsoHomotopyCofiber :
     stratifiedChainsAlong (K := fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val)
         (L.restrictPreimage (Iic t)) (dim t) c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) ≅
-      homotopyCofiber (closedStratumBoundaryToSegmentCompl p L h hM c) :=
-  closedStratumAlongChainsIsoHomotopyCofiber p L h hM (c.preimage_val_segmentFamily_of_ne p)
+      homotopyCofiber (closedStratumBoundaryToSegmentCompl p L h c) :=
+  closedStratumAlongChainsIsoHomotopyCofiber p L h (c.preimage_val_segmentFamily_of_ne p)
     (c.mem_segmentFamily t) (by rw [segmentFamily_self])
     c.preimage_val_inter_preimage_val_segment_subset
-    (closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl p L h hM c)
+    (closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl p L h c)
 
 theorem segmentChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber :
-    c.segmentChainsIsoHomotopyCofiber p L h hM =
-      closedStratumAlongChainsIsoHomotopyCofiber p L h hM (c.preimage_val_segmentFamily_of_ne p)
+    c.segmentChainsIsoHomotopyCofiber p L h =
+      closedStratumAlongChainsIsoHomotopyCofiber p L h (c.preimage_val_segmentFamily_of_ne p)
         (c.mem_segmentFamily t) (by rw [segmentFamily_self])
         c.preimage_val_inter_preimage_val_segment_subset
-        (closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl p L h hM c) :=
+        (closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl p L h c) :=
   (rfl)
 
 /-- On the chains of `t` along the family, the stratum of codimension `0` of `M^{≤t}`, the
@@ -111,10 +112,10 @@ theorem stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_zero (n : 
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨t, le_rfl⟩ 0 n n (by simp) (zero_add n) ≫
-        (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n =
+        (c.segmentChainsIsoHomotopyCofiber p L h).hom.f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.inclusionToCompl c.preimage_Iic_inter_preimage_val_segment_subset)).f n ≫
-        homotopyCofiber.inrX (closedStratumBoundaryToSegmentCompl p L h hM c) n := by
+        homotopyCofiber.inrX (closedStratumBoundaryToSegmentCompl p L h c) n := by
   rw [segmentChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber,
     stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_zero]
 
@@ -129,7 +130,7 @@ theorem stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ {s : 
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         c.preimage_Iic_inter_preimage_val_segmentFamily_subset
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst.le⟩ (i + 1) j n hs hn ≫
-        (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n =
+        (c.segmentChainsIsoHomotopyCofiber p L h).hom.f n =
       ((-1 : ℤˣ) ^ i) • ((stratumChainsAlongHom ((Iic t).restrictPreimage σ)
           (fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val) (fun _ ↦ {closedStratumPoint p})
           (c.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily p) (L.line s)
@@ -137,7 +138,7 @@ theorem stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ {s : 
         stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
           (h.restrictPreimage (IsLowerSet.Iio t)) ⟨s, hst⟩ i j (i + j)
           (by push_cast at hs ⊢; omega) rfl ≫
-        homotopyCofiber.inlX (closedStratumBoundaryToSegmentCompl p L h hM c) (i + j) n
+        homotopyCofiber.inlX (closedStratumBoundaryToSegmentCompl p L h c) (i + j) n
           (ComplexShape.down_mk _ _ (by omega))) := by
   rw [segmentChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber,
     stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_succ]
@@ -146,8 +147,8 @@ theorem stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ {s : 
 `closedStratumBoundaryToPointCompl`, given by the identity of the stratified chains of `M^{<t}`
 and the map of relative chains of `(M^{≤t}, M^{≤t} \ c.segment) ⟶ (M^{≤t}, M^{≤t} \ {p})`. -/
 def segmentArrowHom :
-    Arrow.mk (closedStratumBoundaryToSegmentCompl p L h hM c) ⟶
-      Arrow.mk (closedStratumBoundaryToPointCompl p L h hM) :=
+    Arrow.mk (closedStratumBoundaryToSegmentCompl p L h c) ⟶
+      Arrow.mk (closedStratumBoundaryToPointCompl p L h) :=
   Arrow.homMk' (𝟙 _)
     (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
       (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
@@ -157,14 +158,14 @@ def segmentArrowHom :
 /-- The map of sources of `segmentArrowHom` is the identity of the stratified chains of
 `M^{<t}`. -/
 @[simp]
-theorem segmentArrowHom_left : (c.segmentArrowHom p L h hM).left = 𝟙 _ :=
+theorem segmentArrowHom_left : (c.segmentArrowHom p L h).left = 𝟙 _ :=
   (rfl)
 
 /-- The map of targets of `segmentArrowHom` is the map of relative chains of
 `(M^{≤t}, M^{≤t} \ c.segment) ⟶ (M^{≤t}, M^{≤t} \ {p})`. -/
 @[simp]
 theorem segmentArrowHom_right :
-    (c.segmentArrowHom p L h hM).right =
+    (c.segmentArrowHom p L h).right =
       ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
         (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
           (compl_subset_compl.2 (singleton_subset_iff.2 c.mem_segment))) :=
@@ -175,14 +176,14 @@ theorem segmentArrowHom_right :
 family of the collar segment to those at `p`, followed by
 `closedStratumChainsIsoHomotopyCofiber`. -/
 theorem segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom :
-    (c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
-        homotopyCofiber.mapArrowHom _ _ (fun j ↦ ⟨j + 1, by simp⟩) (c.segmentArrowHom p L h hM) =
+    (c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
+        homotopyCofiber.mapArrowHom _ _ (fun j ↦ ⟨j + 1, by simp⟩) (c.segmentArrowHom p L h) =
       stratifiedChainsAlongHom (L.restrictPreimage (Iic t)) (dim t)
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset (fun _ ↦ {closedStratumPoint p})
           (fun _ _ _ ↦ inter_subset_right)
           (c.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily p)
           (h.restrictPreimage (IsLowerSet.Iic t)) ≫
-        (closedStratumChainsIsoHomotopyCofiber p L h hM).hom := by
+        (closedStratumChainsIsoHomotopyCofiber p L h).hom := by
   refine HomologicalComplex.hom_ext _ _ fun n ↦ ?_
   refine stratifiedChainsAlong_hom_ext (L.restrictPreimage (Iic t)) (dim t)
     c.preimage_Iic_inter_preimage_val_segmentFamily_subset (h.restrictPreimage (IsLowerSet.Iic t))
@@ -220,8 +221,8 @@ theorem segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom :
       exact hempty.subset (show σ x.val ∈ Iic s from hx.1)
   · have hst : s < t := lt_of_le_of_ne hsle fun e ↦ by
       subst e; push_cast at hs; omega
-    rw [stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h hM c hst,
-      stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_succ p L h hM hst]
+    rw [stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_succ_assoc p L h c hst,
+      stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_succ p L h hst]
     simp only [Units.smul_def, Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc,
       homotopyCofiber.inlX_mapArrowHom_f, segmentArrowHom_left, id_f, Category.id_comp]
 
