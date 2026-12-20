@@ -121,22 +121,7 @@ private theorem zeroSectionMap_comp_thomCapChains :
   rw [TopPair.singularChainComplexFunctor_obj_map]
   simp only [Category.assoc]
 
-
 variable [IsEmpty (CirclePair.forget.obj P).snd]
-
-/-- On relative chains, the map of pairs from $(L, L|_{B(Y')})$ to the Thom pair turns the quotient
-map of the Borel line bundle pair into that of the Thom pair. -/
-private theorem singularChainComplexπ_comp_lineBundlePairToThomPair :
-    (lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R) ≫
-        TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) =
-      (thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplexπ (ModuleCat.of R R) := by
-  have hid : SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst
-      (lineBundlePairToThomPair P))) (ModuleCat.of R R) = 𝟙 _ := by
-    rw [lineBundlePairToThomPair_fst]
-    exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
-      (SSet.chainComplexMap_id _ _)
-  exact (TopPair.singularChainComplexπ_pair_naturality _ _).symm.trans
-    ((congrArg (· ≫ _) hid).trans (Category.id_comp _))
 
 /-- The sequence $C_\bullet(L_0) \to C_\bullet(L, L|_{B(Y')}) \to C_\bullet(L, L_0)$ of the
 inclusion of the complement of the zero section and of the map into the Thom pair. -/
@@ -144,7 +129,8 @@ private def thomShortComplex : ShortComplex (ChainComplex (ModuleCat.{u} R) ℕ)
   ShortComplex.mk (complChainMap R P)
     (TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R))
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-      (singularChainComplexπ_comp_lineBundlePairToThomPair R P)).trans
+      (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id (ModuleCat.of R R)
+        (lineBundlePairToThomPair P) (lineBundlePairToThomPair_fst P))).trans
       (TopPair.chainComplexMap_comp_singularChainComplexπ _ _)))
 
 /-- It is short exact: up to the quotient map of the Borel line bundle pair, an isomorphism, it is
@@ -158,7 +144,8 @@ private theorem thomShortComplex_shortExact : (thomShortComplex R P).ShortExact 
   refine ShortComplex.isoMk (Iso.refl _)
     (asIso ((lineBundlePair.obj P).singularChainComplexπ (ModuleCat.of R R)) :) (Iso.refl _) ?_ ?_
   · exact Category.id_comp _
-  · exact (singularChainComplexπ_comp_lineBundlePairToThomPair R P).trans
+  · exact (TopPair.singularChainComplexπ_comp_singularChainComplexMap_of_fst_eq_id
+      (ModuleCat.of R R) (lineBundlePairToThomPair P) (lineBundlePairToThomPair_fst P)).trans
       (Category.comp_id _).symm
 
 /-- Tau Ceti's cap with the relative Thom cocycle, pushed forward to the base and read in the
