@@ -33,15 +33,19 @@ pairs.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
-* `TopPair.homotopic_of_homotopy_fst`: two maps of pairs `P ⟶ (X, A)` are homotopic once their
-  maps of ambient spaces are homotopic through maps sending the subspace of `P` into `A`. It
-  combines `TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap` with `TopPair.ofSubsetHomotopy`, so
-  that the source may be any pair and not only one of the form `(X, A)`.
-  `TopPair.Homotopy.ofHomotopyFst` is the homotopy of maps of pairs itself, built from the
-  homotopy of ambient spaces, with `TopPair.Homotopy.ofHomotopyFst_fst`.
-* `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given by
-  nested subsets `s ⊆ t`, which `TopPair.ofSubsetPreimageValIso` identifies with a pair of the
-  form `(t, A)`.
+* `TopPair.Homotopy.ofHomotopyFstOfLift`: a homotopy of the maps of ambient spaces of two maps
+  of pairs `P ⟶ Q`, with a lift of its restriction to the subspace of `P` through the embedding
+  of `Q`, is a homotopy of maps of pairs, which is that homotopy on ambient spaces
+  (`TopPair.Homotopy.ofHomotopyFstOfLift_fst`). The two constructors below are its cases.
+* `TopPair.Homotopy.ofHomotopyFst`: a homotopy of the maps of ambient spaces of two maps of pairs
+  `P ⟶ (X, A)` that keeps the subspace of `P` inside `A` is a homotopy of maps of pairs, which is
+  that homotopy on ambient spaces (`TopPair.Homotopy.ofHomotopyFst_fst`). It follows Tau Ceti's
+  `TopPair.ofSubsetHomotopy`, but the source may be any pair and not only one of the form `(X, B)`.
+  `TopPair.homotopic_of_homotopy_fst` is the resulting relation of homotopy.
+* `TopPair.Homotopy.ofHomotopyFstOfInclusion`, with `TopPair.Homotopy.ofHomotopyFstOfInclusion_fst`,
+  and `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given
+  by nested subsets `s ⊆ t`, following Tau Ceti's `TopPair.ofInclusionHomotopy` for any source
+  pair.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
   `X ∖ A` into `Y ∖ B`.
 * `TopPair.iso_ofSubset_compl_singleton_hom_fst_apply`: in particular, an isomorphism of pairs
@@ -58,7 +62,9 @@ pairs.
   inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)`, determined by its map of ambient spaces, the
   inclusion `B ⊆ M` (`TopPair.eq_inclusionToCompl`). For `K = A` and `B` a preimage it is Tau
   Ceti's `TopCat.restrictPreimagePairMap`
-  (`TopPair.inclusionToCompl_eq_restrictPreimagePairMap`).
+  (`TopPair.inclusionToCompl_eq_restrictPreimagePairMap`). For `B = A'` and `K = A = {p}` it is
+  `TopPair.ofSubsetComplSingletonSubtypeValMap` up to `TopPair.ofSubsetComplSingletonIso`
+  (`TopPair.ofSubsetComplSingletonSubtypeValMap_eq_inclusionToCompl`).
 * `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
   subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
   two iterated products of three pairs.
@@ -181,35 +187,46 @@ theorem isoOfSubsetRange_hom_ofSubset {X : TopCat.{w}} {A : Set X}
     (isoOfSubsetRange (ofSubset A)).hom = ofSubsetMap (𝟙 X) h :=
   hom_ext_of_fst _ ((isoOfSubsetRange_hom_fst _).trans (ofSubsetMap_fst (𝟙 X) h).symm)
 
-variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
+variable {P : TopPair.{w}}
 
-/-- Two maps of pairs `φ ψ : P ⟶ (X, A)` are homotopic as maps of pairs as soon as their maps of
-ambient spaces are homotopic through maps which send the subspace of `P` into `A`. -/
-theorem homotopic_of_homotopy_fst {φ ψ : P ⟶ ofSubset A}
-    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
-    (hF : ∀ (t : unitInterval) (x : P.fst), x ∈ Set.range P.map → F (t, x) ∈ A) :
-    Homotopic φ ψ := by
-  rw [← isoOfSubsetRange_hom_comp_ofSubsetMap φ, ← isoOfSubsetRange_hom_comp_ofSubsetMap ψ]
-  exact ⟨(ofSubsetHomotopy F hF).comp (Homotopy.refl _)⟩
+/-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ Q`, together with
+a lift `G` of its restriction to the subspace of `P` through the embedding of `Q`, is a homotopy of
+maps of pairs, which is `F` on ambient spaces and `G` on subspaces. -/
+def Homotopy.ofHomotopyFstOfLift {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) : Homotopy φ ψ where
+  fst := F
+  snd :=
+    { toFun := G
+      continuous_toFun := by
+        rw [Q.isEmbedding_map.isInducing.continuous_iff, Function.comp_def, funext hG]
+        fun_prop
+      map_zero_left p := Q.isEmbedding_map.injective <| (hG _).trans
+        ((F.apply_zero _).trans (Hom.w_apply φ p).symm)
+      map_one_left p := Q.isEmbedding_map.injective <| (hG _).trans
+        ((F.apply_one _).trans (Hom.w_apply ψ p).symm) }
+  w := by
+    ext ⟨x, τ⟩
+    exact (hG (τ.down, x)).symm
+
+/-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFstOfLift F G hG` is `F`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFstOfLift_fst {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) :
+    (Homotopy.ofHomotopyFstOfLift F G hG).fst = F :=
+  (rfl)
+
+variable {X : TopCat.{w}} {A : Set X}
 
 /-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (X, A)` that
 keeps the subspace of `P` inside `A` at every time is a homotopy of maps of pairs; on the
-subspace of `P` it is `F` restricted. This is the data behind `TopPair.homotopic_of_homotopy_fst`.
--/
+subspace of `P` it is `F` restricted. -/
 def Homotopy.ofHomotopyFst {φ ψ : P ⟶ ofSubset A}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
-    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ where
-  fst := F
-  snd :=
-    { toFun p := ⟨F (p.1, P.map p.2), hF p.1 p.2⟩
-      continuous_toFun := (F.continuous.comp
-        (continuous_fst.prodMk (P.map.hom.continuous.comp continuous_snd))).subtype_mk _
-      map_zero_left s := Subtype.ext <| (F.apply_zero _).trans (Hom.w_apply φ s).symm
-      map_one_left s := Subtype.ext <| (F.apply_one _).trans (Hom.w_apply ψ s).symm }
-  -- Both sides send `(s, t)` to `F (t, s)`: the second homotopy is `F` on the subspace.
-  w := by
-    ext p
-    rfl
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ :=
+  -- The embedding of `(X, A)` is `Subtype.val`, so the lift is `F` with its value in `A`.
+  ofHomotopyFstOfLift F (fun p ↦ ⟨_, hF p.1 p.2⟩) fun _ ↦ rfl
 
 /-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFst F hF` is `F`. -/
 @[simp]
@@ -219,18 +236,45 @@ theorem Homotopy.ofHomotopyFst_fst {φ ψ : P ⟶ ofSubset A}
     (Homotopy.ofHomotopyFst F hF).fst = F :=
   (rfl)
 
+/-- Two maps of pairs `φ ψ : P ⟶ (X, A)` are homotopic as maps of pairs as soon as their maps of
+ambient spaces are homotopic through maps which send the subspace of `P` into `A`. -/
+theorem homotopic_of_homotopy_fst {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (x : P.fst), x ∈ Set.range P.map → F (t, x) ∈ A) :
+    Homotopic φ ψ :=
+  ⟨Homotopy.ofHomotopyFst F fun t s ↦ hF t _ ⟨s, rfl⟩⟩
+
+section ofInclusion
+
+variable {s t : Set X} {hst : s ⊆ t}
+
+/-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (t, s)`, for
+nested subsets `s ⊆ t` of `X`, that keeps the subspace of `P` inside `s` at every time is a
+homotopy of maps of pairs; on the subspace of `P` it is `F` restricted. -/
+def Homotopy.ofHomotopyFstOfInclusion {φ ψ : P ⟶ ofInclusion hst}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s) : Homotopy φ ψ :=
+  -- The embedding of `(t, s)` is `Set.inclusion`, so the lift is `F` with its value in `s`.
+  ofHomotopyFstOfLift F (fun p ↦ ⟨_, hF p.1 p.2⟩) fun _ ↦ rfl
+
+/-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFstOfInclusion F hF` is `F`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFstOfInclusion_fst {φ ψ : P ⟶ ofInclusion hst}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s) :
+    (Homotopy.ofHomotopyFstOfInclusion F hF).fst = F :=
+  (rfl)
+
 /-- Two maps of pairs `φ ψ : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are homotopic as maps
 of pairs as soon as their maps of ambient spaces are homotopic through maps which send the
 subspace of `P` into `s`. -/
-theorem homotopic_of_homotopy_fst_ofInclusion {s t : Set X} {hst : s ⊆ t}
-    {φ ψ : P ⟶ ofInclusion hst} (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+theorem homotopic_of_homotopy_fst_ofInclusion {φ ψ : P ⟶ ofInclusion hst}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
     (hF : ∀ (τ : unitInterval) (x : P.fst), x ∈ Set.range P.map → (F (τ, x)).val ∈ s) :
-    Homotopic φ ψ := by
-  let e := ofSubsetPreimageValIso hst
-  have h : Homotopic (φ ≫ e.inv) (ψ ≫ e.inv) := by
-    refine homotopic_of_homotopy_fst (F.cast ?_ ?_) hF <;>
-      rw [Hom.fst_comp, ofSubsetPreimageValIso_inv_fst, Category.comp_id]
-  simpa only [Category.assoc, e.inv_hom_id, Category.comp_id] using h.comp_right e.hom
+    Homotopic φ ψ :=
+  ⟨Homotopy.ofHomotopyFstOfInclusion F fun τ p ↦ hF τ _ ⟨p, rfl⟩⟩
+
+end ofInclusion
 
 /-- An isomorphism of pairs `e : (X, A) ≅ (Y, B)` maps the complement of `A` into the
 complement of `B`, since its inverse maps `B` into `A`. -/
@@ -451,6 +495,17 @@ theorem inclusionToCompl_comp_ofSubsetMap {A' : Set M} (hA : B ∩ A ⊆ K)
   eq_inclusionToCompl _ _ (by
     rw [Hom.fst_comp, inclusionToCompl_fst]
     exact (congrArg (_ ≫ ·) (ofSubsetMap_fst _ _)).trans (Category.comp_id _))
+
+/-- For a point `p` of a subset `A'` of `M`, the inclusion of pairs
+`ofSubsetComplSingletonSubtypeValMap p : (A', A' ∖ {p}) ⟶ (M, M ∖ {p})` is `inclusionToCompl` for
+`B = A'` and `K = A = {p}`, up to `TopPair.ofSubsetComplSingletonIso`. -/
+theorem ofSubsetComplSingletonSubtypeValMap_eq_inclusionToCompl {A' : Set M} (p : A') :
+    ofSubsetComplSingletonSubtypeValMap p =
+      (ofSubsetComplSingletonIso p.property).hom ≫
+        inclusionToCompl (inter_subset_right : A' ∩ {p.val} ⊆ {p.val}) :=
+  hom_ext_of_fst _ (by
+    rw [ofSubsetComplSingletonSubtypeValMap_fst, Hom.fst_comp, ofSubsetComplSingletonIso_hom_fst,
+      inclusionToCompl_fst, Category.id_comp])
 
 end InclusionToCompl
 
