@@ -122,8 +122,9 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
 * **The comparison map of the absolute totals.** As for the relative complexes, the map of flag
   totals of `absolutePartialComparisonDiagram` is formed at the truncation degree `d + m_B + 1` of
   the absolute equivariant virtual complex `absoluteVirtualComplex`. The pushforward of Tau Ceti's
-  absolute partial complexes vanishes above `d + m_B`, since they are mapping cones of complexes
-  that do (`isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj`), so
+  absolute partial complexes vanishes above `d + m_B`, since these complexes do
+  (`TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`,
+  `isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj`), so
   `TopCat.KPresheaf.intervalDiagramTotalTruncIso` and
   `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso` carry it to the pushforward of Tau Ceti's
   `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex`. The composite is
@@ -1026,26 +1027,16 @@ theorem partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram :
   exact 𝒮.partialVirtualComplexToAbsolute_comp_absolutePartialComparison _ _ k
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of absolute partial
-virtual complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`: they are
-mapping cones of the inclusions of the boundary chains, whose source and target are concentrated in
-these degrees (`isStrictlyLE_boundaryPartialComplexDiagram_obj_obj`,
-`isStrictlyLE_partialVirtualDiagram_obj_obj`), as in Tau Ceti's proof of
-`TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_absoluteVirtualComplex`. -/
+virtual complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`, since the
+values of that diagram are (`isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`). -/
 instance isStrictlyLE_absolutePartialVirtualDiagram_pushforward_obj_obj
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (((𝒜.absolutePartialVirtualDiagram k hΓ B ⋙
         TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
           (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
-        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) := by
-  have : ∀ L, ((𝒜.boundaryPartialComplex k x.unop.fst.val x.unop.snd.property).obj L).IsStrictlyLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-    𝒜.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj k hΓ B x
-  have : ∀ L, ((𝒜.partialVirtualComplex k d x.unop.fst.val x.unop.snd.property).obj L).IsStrictlyLE
-      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
-    Core.isStrictlyLE_partialVirtualDiagram_obj_obj _ k hΓ d B x
-  exact CochainComplex.isStrictlyLE_mappingCone _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) _
+        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
+  inferInstanceAs ((((𝒜.absolutePartialVirtualDiagram k hΓ B).obj x).obj _).IsStrictlyLE _)
 
 /-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of absolute partial
 virtual complexes are concentrated in the cochain degrees `≤ d + m_B + 1`, the truncation degree of

@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Absolute
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # The absolute partial diagram as the cone diagram of the boundary chains
@@ -44,7 +45,10 @@ library, `TopCat.KPresheaf.intervalDiagramMappingCone`, of the resulting map of 
 The instances `TauCeti.ImplicitAtlas.Core.isStrictlyLE_partialVirtualDiagram_obj_obj` and
 `TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_boundaryPartialComplexDiagram_obj_obj` bound the
 cochain degrees of the values of the partial virtual diagram and of the boundary diagram by
-`d + m_B`, where `m_B = dim E_B`, so that their flag totals can be formed at `d + m_B`.
+`d + m_B`, where `m_B = dim E_B`, so that their flag totals can be formed at `d + m_B`. The
+instance `TauCeti.ImplicitAtlasWithBoundary.isStrictlyLE_absolutePartialVirtualDiagram_obj_obj`
+gives the same bound for the values of Tau Ceti's absolute partial diagram, the mapping cones of
+the inclusions of the boundary complexes into the partial virtual complexes.
 
 The components of the isomorphism are identities, since the values of the two diagrams agree by
 definition and their arrows are the maps of mapping cones `CochainComplex.mappingCone.map` of the
@@ -137,6 +141,17 @@ instance isStrictlyLE_boundaryPartialComplexDiagram_obj_obj
       (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) := by
   rw [boundaryPartialComplexDiagram_obj, boundaryPartialComplex_def, Functor.comp_obj]
   exact isStrictlySupported_invariantChainsFunctor_obj k B _ _
+
+/-- The absolute partial complexes of `B` are concentrated in the cochain degrees `≤ d + m_B`:
+they are the mapping cones of the inclusions of the boundary partial complexes into the partial
+virtual complexes, and both of these are concentrated in those degrees. -/
+instance isStrictlyLE_absolutePartialVirtualDiagram_obj_obj
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) (K : (TopologicalSpace.Compacts (TopCat.of X))ᵒᵖ) :
+    (((𝒜.absolutePartialVirtualDiagram k hΓ B).obj x).obj K).IsStrictlyLE
+      (d + ∑ α ∈ B, (Module.finrank ℝ (E α) : ℤ)) :=
+  NatTrans.isStrictlyLE_mappingConeFunctor_obj
+    (F := (𝒜.boundaryPartialComplexDiagram k hΓ B).obj x)
+    (G := (𝒜.partialVirtualDiagram k hΓ d B).obj x) _ _
 
 /-- The arrows of the interval diagram of boundary partial complexes are the weighted interval
 arrows `boundaryPartialComplexArrow`. -/
