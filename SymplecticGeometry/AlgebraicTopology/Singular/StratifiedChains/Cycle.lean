@@ -44,8 +44,9 @@ collar data of `M^{<t}` in `M^{≤t}` at `p` (`TauCeti.IsCellLike.exists_collarC
 `CollarChartData.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl`
 reduces the statement for `M` to the one for the boundary `M^{<t}`, a manifold without boundary
 of dimension `d - 1` stratified by `Iio t`, with the coboundaries into the line of `t` followed by
-`e t` as coefficients: the map `SymplecticGeometry.closedStratumBoundaryToBoundaryPointChains`
-followed by the change of coefficients along `e t` is the map of `M^{<t}` for these coefficients
+`e t` as coefficients: the map
+`SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains` followed by the change of
+coefficients along `e t` is the map of `M^{<t}` for these coefficients
 (`SymplecticGeometry.homologyMap_stratifiedChainsToPointCompl_comp`). So the induction runs over
 all spaces, posets, lines and points at once. The chain for `M^{<t}`, read in `S`
 (`SymplecticGeometry.StratumLines.restrictPreimage_coboundaryPath`), followed by the arrow into
@@ -162,7 +163,8 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
       ((L.isTopSignCompatible_coboundaryToTop t p').comp (e t htd)) j (n + j) rfl
     rw [homologyMap_stratifiedChainsToPointCompl_comp
         (he := L.isTopSignCompatible_coboundaryToTop t p'),
-      ← closedStratumBoundaryToBoundaryPointChains_def p' L h, hcoef] at H
+      ← closedStratumBoundaryToBoundaryPointChains_def p' L h,
+      ← closedStratumBoundaryToBoundaryPointSingularChains_def p' L h, hcoef] at H
     have hρ : homologyMap (((TopPair.singularChainComplexFunctor C).map
           ((L.coboundaryPath P).hom ≫ e t htd)).app _) j ≫ homologyMap ρ.inv j =
         homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p' (L.line (σ p))
