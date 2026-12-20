@@ -22,8 +22,8 @@ along `f` of `orientationSheaf k M I` with `orientationSheaf k N I'`, with its d
 
 A homeomorphism between spaces charted with corners on spaces of the same finite dimension maps
 the interior onto the interior, even for two different models
-(`IsHomeomorph.preimage_modelWithCorners_interior`). So `f` restricts to a homeomorphism
-`M° → N°`, Mathlib's `Homeomorph.sets`; for a single model this is Tau Ceti's
+(`IsHomeomorph.mem_modelWithCorners_interior_iff`). So `f` restricts to a homeomorphism
+`M° → N°`, `Homeomorph.restrictModelWithCornersInterior`; for a single model this is Tau Ceti's
 `Homeomorph.restrictInterior`. Both orientation sheaves are pushforwards from the interiors
 (`SymplecticGeometry.orientationSheaf_eq_pushforward_subtypeVal`, a form of
 `orientationSheaf_def`), and the restriction commutes with the inclusions of the interiors. So the
@@ -123,13 +123,12 @@ def orientationSheafPushforwardIsoOfIsHomeomorph (f : C(M, N)) (hf : IsHomeomorp
       (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
     eqToIso ((TopCat.Sheaf.pushforward_obj_of_eq_comp rfl _).symm.trans
       (TopCat.Sheaf.pushforward_obj_of_eq_comp (by ext; simp) _
-        (f := TopCat.ofHom ((hf.homeomorph f).sets ((hf.homeomorph f).isHomeomorph
-          |>.preimage_modelWithCorners_interior I I' rfl).symm).toContinuousMap)
+        (f := TopCat.ofHom
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap)
         (g := TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N))))) ≪≫
     (TopCat.Sheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).mapIso
       (orientationSheafPushforwardIso k (E := E)
-        ((hf.homeomorph f).sets ((hf.homeomorph f).isHomeomorph
-          |>.preimage_modelWithCorners_interior I I' rfl).symm).toContinuousMap
+        ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
         (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _)) ≪≫
     eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm
 
@@ -144,14 +143,13 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsH
           (eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I)) ≪≫
         eqToIso ((TopCat.Sheaf.pushforward_obj_of_eq_comp rfl _).symm.trans
           (TopCat.Sheaf.pushforward_obj_of_eq_comp (by ext; simp) _
-            (f := TopCat.ofHom ((hf.homeomorph f).sets ((hf.homeomorph f).isHomeomorph
-              |>.preimage_modelWithCorners_interior I I' rfl).symm).toContinuousMap)
+            (f := TopCat.ofHom
+              ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap)
             (g := TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N))))) ≪≫
         (TopCat.Sheaf.pushforward _
             (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).mapIso
           (orientationSheafPushforwardIso k (E := E)
-            ((hf.homeomorph f).sets ((hf.homeomorph f).isHomeomorph
-              |>.preimage_modelWithCorners_interior I I' rfl).symm).toContinuousMap
+            ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
             (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _)) ≪≫
         eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm :=
   (rfl)
@@ -172,10 +170,10 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
   have := ChartedSpace.locallyCompactSpace E (I'.interior N)
   have := ChartedSpace.locallyCompactSpace E (I''.interior P)
   -- the restrictions of `f` and `g` to the interiors
-  let f' : I.interior M ≃ₜ I'.interior N := (hf.homeomorph f).sets
-    ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
-  let g' : I'.interior N ≃ₜ I''.interior P := (hg.homeomorph g).sets
-    ((hg.homeomorph g).isHomeomorph.preimage_modelWithCorners_interior I' I'' rfl).symm
+  let f' : I.interior M ≃ₜ I'.interior N :=
+    (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
+  let g' : I'.interior N ≃ₜ I''.interior P :=
+    (hg.homeomorph g).restrictModelWithCornersInterior I' I'' rfl
   have hf' : IsHomeomorph f'.toContinuousMap := by
     rw [Homeomorph.coe_toContinuousMap]; exact f'.isHomeomorph
   have hg' : IsHomeomorph g'.toContinuousMap := by
@@ -303,18 +301,19 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     (f : C(M, N)) (hf : IsHomeomorph f) (x : I.interior M) :
     (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
-        (orientationSheafInteriorStalkIso k N I' ((hf.homeomorph f).sets
-          ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
-            x)).hom =
+        (orientationSheafInteriorStalkIso k N I'
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl x)).hom =
       (orientationSheafInteriorStalkIso k M I x).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ((hf.homeomorph f).sets
-            ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
-              ).toContinuousMap
-          (S := {x}) (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+        TauCeti.localHomologyMap (ModuleCat.of k k)
+          ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
+          (S := {x}) (T := {(hf.homeomorph f).restrictModelWithCornersInterior I I' rfl x})
+          (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
           (Module.finrank ℝ E) := by
   refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom f) hf.isInducing _
     fun V hx ↦ ?_
-  -- the image of `x` in `N°` is the point `f x` of `N` only by unfolding `Homeomorph.sets`, so
+  -- the image of `x` in `N°` is the point `f x` of `N` only by unfolding
+  -- `Homeomorph.restrictModelWithCornersInterior`, and the sections of the pushforward along `f`
+  -- over `V` are those over `f⁻¹ V` only by unfolding, so
   -- the composites below are well typed only up to unfolding, which `rw` does not do: they are
   -- reassociated by hand and rewritten with `erw`
   refine (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k I I' f hf V x hx _).trans ?_
@@ -416,8 +415,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior M)
   have := ChartedSpace.locallyCompactSpace E (𝓘(ℝ, E).interior N)
   -- the restriction of `f` to the interiors
-  let f' : 𝓘(ℝ, E).interior M ≃ₜ 𝓘(ℝ, E).interior N := (hf.homeomorph f).sets
-    ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl).symm
+  let f' : 𝓘(ℝ, E).interior M ≃ₜ 𝓘(ℝ, E).interior N :=
+    (hf.homeomorph f).restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
   have hf' : IsHomeomorph f'.toContinuousMap := by
     rw [Homeomorph.coe_toContinuousMap]; exact f'.isHomeomorph
   rw [orientationSheafPushforwardIsoOfIsHomeomorph_def, orientationSheafIso_def,

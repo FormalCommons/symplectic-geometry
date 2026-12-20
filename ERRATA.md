@@ -4580,14 +4580,14 @@ Palais1960.
 - **Where:** [Pardon2016], §7.4, Lemma 7.4.7 (homology of the colimit of a
   cofibrant module complex over a finite downward closed set of strata),
   which the lifting lemmas of `design/flow-category-diagrams.md` for
-  `Cofibrant.lean` take from §7.4.
+  `Cofibrant/Basic.lean` take from §7.4.
 - **Difference:** Pardon's lemma is over $\mathbb Z$ and takes a cofibrant
   module complex whose homology vanishes below degree $0$. For every finite
   downward closed set of strata at a triple, it shows that the direct sum
   of the $H_i$ of the strata maps onto $H_i$ of their colimit for each
   $i\le 0$, and that both vanish for $i<0$; §7.5 uses the vanishing. The
   library's `SymplecticGeometry.FlowModule.iSup_range_homologyMap_ι_boundaryColimit`
-  (`AlgebraicTopology/FlowCategory/Cofibrant.lean`), over any commutative
+  (`AlgebraicTopology/FlowCategory/Cofibrant/Basic.lean`), over any commutative
   ring and in cochain degrees where Pardon's $H_0$ is degree `n`, assumes
   instead that the complexes along the boundary strata are zero above `n`
   (`IsStrictlyLE n`), with no cofibrancy, and concludes only that their

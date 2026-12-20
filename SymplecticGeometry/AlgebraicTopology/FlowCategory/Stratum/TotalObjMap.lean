@@ -28,7 +28,9 @@ maps, so that they form a natural transformation between the functors on strata.
   `FlowModule.totalObjFamilyMap_chainMap` and `FlowModule.totalObjFamilyMap_stratumMap` say
   that it commutes with the maps between strata `s ≤ s'` when every stratum between them has
   its factors in `S`, and `FlowModule.totalObjFamilyMap_totalObjTopIso_hom` that it is `φ t` on
-  the top stratum.
+  the top stratum. `FlowModule.totalObjFamilyMap_face` and
+  `FlowModule.totalObjFamilyMap_prod_top` give it on the face of a stratum and on the product of
+  two top strata.
 * `FlowModule.totalObjMap f s : W.totalObj s ⟶ W'.totalObj s`: the map `totalObjFamilyMap` of
   the family `f.app`, with `FlowModule.totalObjMap_id` and `FlowModule.totalObjMap_comp`.
 * `FlowModule.totalObjMap_mergeMap`, `FlowModule.totalObjMap_addVertexMap`,
@@ -252,6 +254,29 @@ lemma totalObjFamilyMap_totalObjTopIso_hom (t : Triple P) :
   rw [totalObjFamilyMap_eq_listTensorMap φ _ Stratum.factors_top, totalObjTopIso_def,
     totalObjTopIso_def]
   simp
+
+variable (φ) in
+/-- On the face `s.face h` of a stratum `s`, the map along the stratum is the map along `s`, up to
+the identifications `FlowModule.totalObj_face`: the two strata have the same factors. -/
+lemma totalObjFamilyMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
+    totalObjFamilyMap φ (s.face h) =
+      eqToHom (W.totalObj_face h s) ≫ totalObjFamilyMap φ s ≫
+        eqToHom (W'.totalObj_face h s).symm := by
+  rw [totalObjFamilyMap_eq_listTensorMap φ _ (Stratum.factors_face h s), totalObjFamilyMap_def]
+  simp
+
+variable (φ) in
+/-- On the stratum `Stratum.prod h (top t₁) (top t₂)` of a product map `h : t.IsProd t₁ t₂`, the
+map along the stratum is `φ t₁ ⊗ (φ t₂ ⊗ 𝟙)`, up to the identifications
+`FlowModule.totalObj_prod_top`. -/
+@[reassoc]
+lemma totalObjFamilyMap_prod_top {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    totalObjFamilyMap φ (Stratum.prod h (Stratum.top t₁) (Stratum.top t₂)) ≫
+        eqToHom (W'.totalObj_prod_top h) =
+      eqToHom (W.totalObj_prod_top h) ≫ (φ t₁ ⊗ₘ (φ t₂ ⊗ₘ 𝟙 (𝟙_ C))) := by
+  rw [totalObjFamilyMap_eq_listTensorMap φ _
+    (by simp [Stratum.factors_prod, Stratum.factors_top] : _ = [t₁, t₂])]
+  simp [listTensorMap_cons, listTensorMap_nil]
 
 end Family
 

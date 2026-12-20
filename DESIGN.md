@@ -4291,7 +4291,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   supports), `Basic.lean` (flow category diagrams and their equivariance),
   `ImplicitAtlas.lean` (implicit atlases on a flow category diagram),
   `Orientation.lean` (coherent orientations), `Augmented.lean` (augmented
-  virtual complexes), `Cofibrant.lean` (cofibrant replacement),
+  virtual complexes), `Cofibrant/` (cofibrant replacement),
   `Resolution.lean` (the resolution $\tilde Z\to Z$ by coherent choices),
   `Extension.lean` (the resolution is a trivial Kan fibration),
   `Novikov.lean` (the Novikov completion), `Homology.lean` (the homology

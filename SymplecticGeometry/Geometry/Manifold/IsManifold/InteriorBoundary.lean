@@ -65,6 +65,10 @@ chart of the maximal atlas.
   `OpenPartialHomeomorph.isInteriorPoint_iff` for a homeomorphism.
   `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets, and
   `IsHomeomorph.preimage_modelWithCorners_boundary` its form for the boundary.
+* `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
+  of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
+  two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
+  `Homeomorph.restrictInterior_symm` and `Homeomorph.restrictInterior_trans`.
 
 ## References
 
@@ -339,5 +343,84 @@ theorem preimage_modelWithCorners_boundary [FiniteDimensional 𝕜 E] [FiniteDim
     I.compl_interior]
 
 end IsHomeomorph
+
+namespace Homeomorph
+
+section
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E E' H H' M N : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E]
+  [FiniteDimensional 𝕜 E'] [TopologicalSpace H] [TopologicalSpace H'] [TopologicalSpace M]
+  [TopologicalSpace N] [ChartedSpace H M] [ChartedSpace H' N] (e : M ≃ₜ N)
+  (I : ModelWithCorners 𝕜 E H) (I' : ModelWithCorners 𝕜 E' H')
+
+/-- The restriction `I.interior M ≃ₜ I'.interior N` of a homeomorphism `e : M ≃ₜ N` between
+spaces charted with corners on finite-dimensional spaces of the same dimension, with models `I`
+and `I'`: by `IsHomeomorph.mem_modelWithCorners_interior_iff`, `e` maps the interior of `M`
+onto the interior of `N`. For a single model this is Tau Ceti's `Homeomorph.restrictInterior`
+(`Homeomorph.restrictModelWithCornersInterior_self`). Its body is exposed so that the image of a
+point `x` is `e x` by definition, for statements that need it to be well typed. -/
+@[expose] def restrictModelWithCornersInterior (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    I.interior M ≃ₜ I'.interior N :=
+  e.subtype fun x ↦ (e.isHomeomorph.mem_modelWithCorners_interior_iff I I' hEE' x).symm
+
+/-- The restriction to the interiors has the same values as the homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersInterior_apply
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : I.interior M) :
+    (e.restrictModelWithCornersInterior I I' hEE' x : N) = e x :=
+  (rfl)
+
+/-- The inverse of the restriction to the interiors has the same values as the inverse of the
+homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersInterior_symm_apply
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (y : I'.interior N) :
+    ((e.restrictModelWithCornersInterior I I' hEE').symm y : M) = e.symm y :=
+  (rfl)
+
+/-- The restriction of the identity to the interiors is the identity. -/
+@[simp]
+theorem restrictModelWithCornersInterior_refl :
+    (Homeomorph.refl M).restrictModelWithCornersInterior I I rfl = Homeomorph.refl _ := by
+  ext x
+  simp
+
+/-- The restriction of the inverse to the interiors is the inverse of the restriction. -/
+@[simp]
+theorem restrictModelWithCornersInterior_symm
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    e.symm.restrictModelWithCornersInterior I' I hEE'.symm =
+      (e.restrictModelWithCornersInterior I I' hEE').symm := by
+  ext x : 1
+  rw [Homeomorph.eq_symm_apply]
+  ext
+  simp
+
+/-- The restriction of a composite to the interiors is the composite of the restrictions. -/
+theorem restrictModelWithCornersInterior_trans {E'' H'' P : Type*} [NormedAddCommGroup E'']
+    [NormedSpace 𝕜 E''] [FiniteDimensional 𝕜 E''] [TopologicalSpace H''] [TopologicalSpace P]
+    [ChartedSpace H'' P] (I'' : ModelWithCorners 𝕜 E'' H'') (e' : N ≃ₜ P)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E')
+    (hE'E'' : Module.finrank 𝕜 E' = Module.finrank 𝕜 E'') :
+    (e.trans e').restrictModelWithCornersInterior I I'' (hEE'.trans hE'E'') =
+      (e.restrictModelWithCornersInterior I I' hEE').trans
+        (e'.restrictModelWithCornersInterior I' I'' hE'E'') := by
+  ext x
+  simp
+
+end
+
+/-- For a single model, the restriction to the interiors is Tau Ceti's
+`Homeomorph.restrictInterior`. -/
+theorem restrictModelWithCornersInterior_self {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    {E H M N : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [FiniteDimensional 𝕜 E]
+    [TopologicalSpace H] [TopologicalSpace M] [TopologicalSpace N] [ChartedSpace H M]
+    [ChartedSpace H N] (e : M ≃ₜ N) (I : ModelWithCorners 𝕜 E H) :
+    e.restrictModelWithCornersInterior I I rfl = e.restrictInterior I := by
+  ext x
+  simp
+
+end Homeomorph
 
 end
