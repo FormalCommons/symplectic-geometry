@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.Ultrafilter
@@ -81,7 +82,7 @@ for `τ > 0` comes from compactness of the ball of `Eᵤ` and uniqueness: every 
 the solutions near `(τ₀, p₀)` is again a solution for `(τ₀, p₀)`, by continuity of the flow and
 of the discs (`IsCompact.tendsto_nhds_of_unique_mapClusterPt`). At `τ = 0`, continuity comes
 from the uniform limit `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`, through the
-change of variables `SymplecticGeometry.continuousOn_ite_neg_log` from `[T, ∞)` to
+change of variables `ContinuousOn.ite_neg_log` from `[T, ∞)` to
 `(0, e ^ (-T)]`.
 
 ## References
@@ -400,51 +401,6 @@ theorem tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace E
     exact max_le h₁ h₂
   linarith [show dist _ _ < δ / 2 from hq₃]
 
-/-- **Compactifying a half-line of times by `τ = e ^ (-t)`.** Let `G` be continuous on
-`[T, ∞) × A`, and for every `p ∈ A` let `G (t, p')` tend to `b p` as `t → ∞` and `p' → p` in `A`,
-with `b` continuous on `A`. Then the map equal to `b p` at `(0, p)` and to `G (-log τ, p)` at
-`(τ, p)` for `τ ≠ 0` is continuous on `[0, e ^ (-T)] × A`. -/
-theorem continuousOn_ite_neg_log {P X : Type*} [TopologicalSpace P] [TopologicalSpace X]
-    {A : Set P} {T : ℝ} {G : ℝ × P → X} {b : P → X} (hG : ContinuousOn G (Ici T ×ˢ A))
-    (hb : ContinuousOn b A) (hGb : ∀ p ∈ A, Tendsto G (atTop ×ˢ 𝓝[A] p) (𝓝 (b p))) :
-    ContinuousOn (fun q : ℝ × P ↦ if q.1 = 0 then b q.2 else G (-Real.log q.1, q.2))
-      (Icc 0 (Real.exp (-T)) ×ˢ A) := by
-  set F := fun q : ℝ × P ↦ if q.1 = 0 then b q.2 else G (-Real.log q.1, q.2)
-  set D := Ioc 0 (Real.exp (-T)) ×ˢ A
-  have hFD : ∀ q ∈ D, F q = G (-Real.log q.1, q.2) := fun q hq ↦ by
-    simp only [F, hq.1.1.ne', ↓reduceIte]
-  have he : MapsTo (fun q : ℝ × P ↦ (-Real.log q.1, q.2)) D (Ici T ×ˢ A) := fun q hq ↦
-    ⟨le_neg.2 ((Real.log_le_iff_le_exp hq.1.1).2 hq.1.2), hq.2⟩
-  have hFc : ContinuousOn F D := (hG.comp
-    ((Real.continuousOn_log.comp continuousOn_fst fun q (hq : q ∈ D) ↦ hq.1.1.ne').neg.prodMk
-      continuousOn_snd) he).congr hFD
-  rintro ⟨τ₀, p₀⟩ ⟨hτ₀, hp₀⟩
-  rcases hτ₀.1.eq_or_lt with rfl | hτ₀pos
-  · -- Near `(0, p₀)`, the domain is the union of `{0} × A`, where `F` is `b`, and of `D`.
-    have hF0 : F (0, p₀) = b p₀ := by simp [F]
-    refine ContinuousWithinAt.mono (ContinuousWithinAt.union (s := {0} ×ˢ A) (t := D) ?_ ?_)
-      fun q (hq : q ∈ Icc 0 (Real.exp (-T)) ×ˢ A) ↦
-        (hq.1.1.eq_or_lt).imp (fun h0 ↦ ⟨h0.symm, hq.2⟩) fun hpos ↦ ⟨⟨hpos, hq.1.2⟩, hq.2⟩
-    · exact ((hb.comp continuousOn_snd fun q (hq : q ∈ ({0} : Set ℝ) ×ˢ A) ↦ hq.2) _
-        ⟨mem_singleton 0, hp₀⟩).congr (fun q hq ↦ by simp [F, mem_singleton_iff.1 hq.1]) hF0
-    · -- As `τ → 0`, `-log τ` tends to infinity.
-      have hfst : Tendsto (fun q : ℝ × P ↦ q.1) (𝓝[D] (0, p₀)) (𝓝[>] 0) :=
-        tendsto_nhdsWithin_iff.2 ⟨(continuous_fst.tendsto _).mono_left nhdsWithin_le_nhds,
-          eventually_nhdsWithin_of_forall fun q hq ↦ hq.1.1⟩
-      have hsnd : Tendsto (fun q : ℝ × P ↦ q.2) (𝓝[D] (0, p₀)) (𝓝[A] p₀) :=
-        tendsto_nhdsWithin_iff.2 ⟨(continuous_snd.tendsto _).mono_left nhdsWithin_le_nhds,
-          eventually_nhdsWithin_of_forall fun q hq ↦ hq.2⟩
-      rw [ContinuousWithinAt, hF0]
-      exact ((hGb p₀ hp₀).comp ((tendsto_neg_atBot_atTop.comp
-        (Real.tendsto_log_nhdsGT_zero.comp hfst)).prodMk hsnd)).congr'
-          (eventually_nhdsWithin_of_forall fun q hq ↦ (hFD q hq).symm)
-  · -- For `τ₀ > 0`, `D` is a neighbourhood of `(τ₀, p₀)` in the domain.
-    refine (hFc _ ⟨⟨hτ₀pos, hτ₀.2⟩, hp₀⟩).mono_of_mem_nhdsWithin ?_
-    filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds
-      ((continuous_fst.tendsto ((τ₀, p₀) : ℝ × P)).eventually (Ioi_mem_nhds hτ₀pos))]
-      with q hq hq'
-    exact ⟨⟨hq', hq.1.2⟩, hq.2⟩
-
 /-- **Continuity of the one-box gluing in the transit time and the discs.** Under the hypotheses
 of the existence and uniqueness of orbit segments through the box
 (`SymplecticGeometry.exists_forall_flow_mem_box_and_flow_mem_graph` and
@@ -521,7 +477,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   have hh0 := hhc 0 (mem_closedBall_self hρ₀'.le)
   have hbk : ContinuousOn (fun p ↦ ((g p 0, (0 : Eᵤ)), ((0 : Eₛ), h p 0))) A :=
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
-  refine ⟨T, _, continuousOn_ite_neg_log hGc hbk fun p hp ↦
+  refine ⟨T, _, hGc.ite_neg_log hbk fun p hp ↦
     tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦ₁.toBoxEstimates hk hm
       (hmS.trans' (add_le_add_right
         (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _)) hρ₀r hg hgr hh
