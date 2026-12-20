@@ -201,16 +201,11 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m 
     simp
   -- The zero `w` is isolated: `G` has no other zero on the sphere near `w`.
   have hg : ∀ᶠ z in 𝓝[≠] w, g z ≠ 0 := by
-    set ι : W → EuclideanSpace ℝ (Fin (n + 1 + 1)) := fun z ↦
-      ((z : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1) : EuclideanSpace ℝ (Fin (n + 1 + 1)))
-    have hι : Function.Injective ι := Subtype.val_injective.comp Subtype.val_injective
-    have hlim : Tendsto ι (𝓝[≠] w) (𝓝[≠] (ι w)) :=
-      (continuous_subtypeVal.comp continuous_subtypeVal).continuousWithinAt.tendsto_nhdsWithin
-        fun z hz ↦ hι.ne hz
-    filter_upwards [hlim.eventually (hG.eventually_nhdsNE_norm_eq_imp_ne
-      ((det_finCases_inner_ne_zero_iff _ G').1 hdet))] with z hz h0
-    refine hz (by simp [ι, norm_eq_of_mem_sphere]) ?_
-    rw [← hgG w, hgw, ← h0, hgG z]
+    filter_upwards [((tendsto_subtype_val_nhdsNE _).comp (tendsto_subtype_val_nhdsNE w)).eventually
+      (hG.eventually_nhdsNE_norm_eq_imp_ne ((det_finCases_inner_ne_zero_iff _ G').1 hdet))]
+      with z hz h0
+    refine hz (by simp [norm_eq_of_mem_sphere]) ?_
+    rw [← hgG w, hgw, ← h0, hgG z, Function.comp_apply]
   rw [localIndex_diskBoundarySphereOrientation_add_one W w hG g hgG hgw hg hdet]
   ring
 
