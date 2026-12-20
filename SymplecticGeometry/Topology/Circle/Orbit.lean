@@ -8,9 +8,9 @@ module
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
+public import Mathlib.Topology.Algebra.MulAction
 import Mathlib.Analysis.Complex.Tietze
 import Mathlib.MeasureTheory.Group.Circle
-import Mathlib.Topology.Algebra.MulAction
 import TauCeti.Topology.Algebra.GroupAction.CharacterAverage
 import SymplecticGeometry.Topology.Algebra.MulAction
 
@@ -28,11 +28,14 @@ an invariant map.
 The proof follows Pardon's proof of [Pardon2016, Lemma 8.1.3], which cites Tietze and averaging.
 The function on the orbit is continuous since the orbit map of a compact group into a Hausdorff
 space is a quotient map onto the orbit. It extends to an invariant compact neighbourhood by
-Tietze's theorem (`ContinuousMap.exists_restrict_eq`). Its orbit average twisted by the character
-`z ↦ z ^ n` (`SymplecticGeometry.twistedOrbitAverage`) is equivariant of weight `n` and still
-agrees with it on the orbit, so it does not vanish on a smaller invariant compact neighbourhood
+Tietze's theorem (`ContinuousMap.exists_restrict_eq`). Its average against the character
+`z ↦ z ^ n` (Tau Ceti's `TauCeti.characterAverage`) is equivariant of weight `n` and equal to `1`
+at `p`, so it does not vanish on a smaller invariant compact neighbourhood
 (`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`), where dividing by its norm gives the
-map.
+map. These steps adapt the proof of Tau Ceti's
+`TauCeti.exists_continuousOn_smul_eq_mul_of_stabilizer_eq_bot`, which does the same for a torus
+acting with trivial stabilizer on a normal space; here the stabilizer is arbitrary, and local
+compactness gives the compact neighbourhood on which Tietze's theorem applies.
 
 ## References
 
