@@ -28,6 +28,9 @@ pushout it is the arrow `(Arrow.mk S₁.f □ Arrow.mk S₂.f).hom` of
 * `CategoryTheory.ShortComplex.pushoutProduct sq`: the short complex
   `P ⟶ B ⊗ Y ⟶ Q ⊗ Q'`, whose first map is the pushout-product and whose second map is
   `S₁.g ⊗ₘ S₂.g`.
+* `CategoryTheory.ShortComplex.Splitting.pushoutProductRetraction`: for splittings of `S₁` and
+  `S₂` and maps `jl : B ⊗ X ⟶ P`, `jr : A ⊗ Y ⟶ P`, the map `B ⊗ Y ⟶ P` given by the formula below;
+  for the inclusions of a pushout it is a retraction of the pushout-product.
 * `CategoryTheory.ShortComplex.Splitting.pushoutProduct`: if `S₁` and `S₂` split, so does
   `ShortComplex.pushoutProduct sq`. In particular the pushout-product of the first maps of two
   split short complexes has a retraction, and its cokernel is the tensor product of their third
@@ -92,43 +95,53 @@ section Retraction
 
 variable {P : C} (jl : S₁.X₂ ⊗ S₂.X₁ ⟶ P) (jr : S₁.X₁ ⊗ S₂.X₂ ⟶ P)
 
-/-- For maps `jl` and `jr` that agree on `S₁.X₁ ⊗ S₂.X₁`, the map
-`(s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl` restricts along `S₁.X₂ ◁ S₂.f` to `jl`. For
-the inclusions of a pushout, that map is the retraction of `Splitting.pushoutProduct`. -/
+/-- For maps `jl : S₁.X₂ ⊗ S₂.X₁ ⟶ P` and `jr : S₁.X₁ ⊗ S₂.X₂ ⟶ P`, the map
+`(s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl`. For the inclusions of a pushout of
+`S₁.f ▷ S₂.X₁` and `S₁.X₁ ◁ S₂.f`, it is the retraction of `Splitting.pushoutProduct`. -/
+def pushoutProductRetraction : S₁.X₂ ⊗ S₂.X₂ ⟶ P :=
+  (s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl
+
+omit [MonoidalPreadditive C] in
+lemma pushoutProductRetraction_def :
+    s₁.pushoutProductRetraction s₂ jl jr = (s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl :=
+  (rfl)
+
+/-- If `jl` and `jr` agree on `S₁.X₁ ⊗ S₂.X₁`, then `s₁.pushoutProductRetraction s₂ jl jr`
+restricts along `S₁.X₂ ◁ S₂.f` to `jl`. -/
 lemma whiskerLeft_comp_pushoutProductRetraction
     (hw : (S₁.f ▷ S₂.X₁) ≫ jl = (S₁.X₁ ◁ S₂.f) ≫ jr) :
-    (S₁.X₂ ◁ S₂.f) ≫ ((s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl) = jl := by
+    (S₁.X₂ ◁ S₂.f) ≫ s₁.pushoutProductRetraction s₂ jl jr = jl := by
   have h₁ : (S₁.X₂ ◁ S₂.f) ≫ (s₁.r ▷ S₂.X₂) ≫ jr = ((s₁.r ≫ S₁.f) ▷ S₂.X₁) ≫ jl := by
     rw [whisker_exchange_assoc, ← hw, comp_whiskerRight_assoc]
   have h₂ : (S₁.X₂ ◁ S₂.f) ≫ ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl =
       ((S₁.g ≫ s₁.s) ▷ S₂.X₁) ≫ jl := by
     rw [← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc]
     simp
-  rw [Preadditive.comp_add, h₁, h₂, ← Preadditive.add_comp,
+  rw [pushoutProductRetraction_def, Preadditive.comp_add, h₁, h₂, ← Preadditive.add_comp,
     ← MonoidalPreadditive.add_whiskerRight, s₁.id, id_whiskerRight, Category.id_comp]
 
-/-- For any maps `jl` and `jr`, the map `(s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl`
-restricts along `S₁.f ▷ S₂.X₂` to `jr`. -/
+/-- For any maps `jl` and `jr`, `s₁.pushoutProductRetraction s₂ jl jr` restricts along
+`S₁.f ▷ S₂.X₂` to `jr`. -/
 lemma whiskerRight_comp_pushoutProductRetraction :
-    (S₁.f ▷ S₂.X₂) ≫ ((s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl) = jr := by
+    (S₁.f ▷ S₂.X₂) ≫ s₁.pushoutProductRetraction s₂ jl jr = jr := by
   have h : (S₁.f ▷ S₂.X₂) ≫ ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) = 0 := by
     rw [← tensorHom_id, tensorHom_comp_tensorHom, S₁.zero_assoc, zero_comp,
       MonoidalPreadditive.zero_tensor]
-  simp [Preadditive.comp_add, reassoc_of% h, ← comp_whiskerRight_assoc]
+  simp [pushoutProductRetraction_def, Preadditive.comp_add, reassoc_of% h,
+    ← comp_whiskerRight_assoc]
 
 /-- If `ι : P ⟶ Z` restricts along `jl` and `jr` to `(S₁.X₂ ◁ S₂.f) ≫ k` and
-`(S₁.f ▷ S₂.X₂) ≫ k`, then `(s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl` followed by `ι`,
-plus `(S₁.g ⊗ₘ S₂.g) ≫ (s₁.s ⊗ₘ s₂.s) ≫ k`, is `k`. -/
+`(S₁.f ▷ S₂.X₂) ≫ k`, then `s₁.pushoutProductRetraction s₂ jl jr ≫ ι`, plus
+`(S₁.g ⊗ₘ S₂.g) ≫ (s₁.s ⊗ₘ s₂.s) ≫ k`, is `k`. -/
 lemma pushoutProductRetraction_comp_add {Z : C} (ι : P ⟶ Z) (k : S₁.X₂ ⊗ S₂.X₂ ⟶ Z)
     (hl : jl ≫ ι = (S₁.X₂ ◁ S₂.f) ≫ k) (hr : jr ≫ ι = (S₁.f ▷ S₂.X₂) ≫ k) :
-    ((s₁.r ▷ S₂.X₂) ≫ jr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ jl) ≫ ι +
-      (S₁.g ⊗ₘ S₂.g) ≫ (s₁.s ⊗ₘ s₂.s) ≫ k = k := by
+    s₁.pushoutProductRetraction s₂ jl jr ≫ ι + (S₁.g ⊗ₘ S₂.g) ≫ (s₁.s ⊗ₘ s₂.s) ≫ k = k := by
   have h₁ : (s₁.r ▷ S₂.X₂) ≫ (S₁.f ▷ S₂.X₂) = (s₁.r ≫ S₁.f) ⊗ₘ 𝟙 _ := by
     rw [← comp_whiskerRight, tensorHom_id]
   have h₂ : ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ (S₁.X₂ ◁ S₂.f) = (S₁.g ≫ s₁.s) ⊗ₘ (s₂.r ≫ S₂.f) := by
     rw [← id_tensorHom, tensorHom_comp_tensorHom, Category.comp_id]
-  simp only [Preadditive.add_comp, Category.assoc, hl, hr, reassoc_of% h₁, reassoc_of% h₂,
-    tensorHom_comp_tensorHom_assoc]
+  simp only [pushoutProductRetraction_def, Preadditive.add_comp, Category.assoc, hl, hr,
+    reassoc_of% h₁, reassoc_of% h₂, tensorHom_comp_tensorHom_assoc]
   rw [← Preadditive.add_comp, ← Preadditive.add_comp, add_assoc,
     ← MonoidalPreadditive.tensor_add, s₂.id, ← MonoidalPreadditive.add_tensor, s₁.id,
     id_tensorHom_id, Category.id_comp]
@@ -140,15 +153,13 @@ variable (sq : (curriedTensor C).PushoutObjObj S₁.f S₂.f)
 /-- If `S₁` and `S₂` split, so does `ShortComplex.pushoutProduct sq`: the pushout-product of
 `S₁.f` and `S₂.f` has a retraction, and `S₁.g ⊗ₘ S₂.g` has the section `s₁.s ⊗ₘ s₂.s`. -/
 def pushoutProduct : (ShortComplex.pushoutProduct sq).Splitting where
-  r := (s₁.r ▷ S₂.X₂) ≫ sq.inr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ sq.inl
+  r := s₁.pushoutProductRetraction s₂ sq.inl sq.inr
   s := s₁.s ⊗ₘ s₂.s
   f_r := by
-    have hl : sq.inl ≫ sq.ι ≫ ((s₁.r ▷ S₂.X₂) ≫ sq.inr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ sq.inl) =
-        sq.inl := by
+    have hl : sq.inl ≫ sq.ι ≫ s₁.pushoutProductRetraction s₂ sq.inl sq.inr = sq.inl := by
       rw [Functor.PushoutObjObj.inl_ι_assoc, curriedTensor_obj_map]
       exact whiskerLeft_comp_pushoutProductRetraction s₁ s₂ _ _ (by simpa using sq.isPushout.w)
-    have hr : sq.inr ≫ sq.ι ≫ ((s₁.r ▷ S₂.X₂) ≫ sq.inr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ sq.inl) =
-        sq.inr := by
+    have hr : sq.inr ≫ sq.ι ≫ s₁.pushoutProductRetraction s₂ sq.inl sq.inr = sq.inr := by
       rw [Functor.PushoutObjObj.inr_ι_assoc, curriedTensor_map_app]
       exact whiskerRight_comp_pushoutProductRetraction s₁ s₂ _ _
     exact sq.hom_ext (hl.trans (Category.comp_id _).symm) (hr.trans (Category.comp_id _).symm)
@@ -166,8 +177,7 @@ def pushoutProduct : (ShortComplex.pushoutProduct sq).Splitting where
 
 @[simp]
 lemma pushoutProduct_r :
-    (pushoutProduct s₁ s₂ sq).r =
-      (s₁.r ▷ S₂.X₂) ≫ sq.inr + ((S₁.g ≫ s₁.s) ⊗ₘ s₂.r) ≫ sq.inl :=
+    (pushoutProduct s₁ s₂ sq).r = s₁.pushoutProductRetraction s₂ sq.inl sq.inr :=
   (rfl)
 
 @[simp]

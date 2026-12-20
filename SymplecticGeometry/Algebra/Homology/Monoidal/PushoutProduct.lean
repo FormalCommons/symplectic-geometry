@@ -78,36 +78,31 @@ variable [HasZeroObject C] [∀ (X₁ X₂ : GradedObject I C), GradedObject.Has
   (s₁ : ∀ p, (S₁.map (eval C c p)).Splitting) (s₂ : ∀ q, (S₂.map (eval C c q)).Splitting)
   (sq : (curriedTensor (HomologicalComplex C c)).PushoutObjObj S₁.f S₂.f) (n : I)
 
--- The splittings `s₁ p` and `s₂ q` have the objects of `S₁.map (eval C c p)` and
--- `S₂.map (eval C c q)`, such as `(S₁.map (eval C c p)).X₂`, which are `S₁.X₂.X p` only up to
--- unfolding; the `show`s below state the type of each summand so that `+` can add them.
 /-- In degree `n`, the retraction of the pushout-product: on the summand `B.X p ⊗ Y.X q` it is
-`(r₁ ▷ Y.X q) ≫ inr + ((g₁ ≫ s₁) ⊗ₘ r₂) ≫ inl`, for the splittings `(r₁, s₁)` of `S₁` in degree
-`p` and `(r₂, s₂)` of `S₂` in degree `q`. -/
+`(s₁ p).pushoutProductRetraction (s₂ q)` applied to the restrictions of the pushout inclusions
+to the summands `B.X p ⊗ X.X q` and `A.X p ⊗ Y.X q`. -/
 private def pushoutProductEvalR : (S₁.X₂ ⊗ S₂.X₂).X n ⟶ sq.pt.X n :=
   mapBifunctorDesc fun p q h ↦
-    (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-      ((s₁ p).r ▷ S₂.X₂.X q) ≫ ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) +
-    (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-      ((S₁.g.f p ≫ (s₁ p).s) ⊗ₘ (s₂ q).r) ≫ ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
+    (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
+      (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n)
 
 /-- In degree `n`, the section of `S₁.g ⊗ₘ S₂.g`: on the summand `Q.X p ⊗ Q'.X q` it is
 `s₁ ⊗ₘ s₂`. -/
 private def pushoutProductEvalS : (S₁.X₃ ⊗ S₂.X₃).X n ⟶ (S₁.X₂ ⊗ S₂.X₂).X n :=
   mapBifunctorDesc fun p q h ↦
-    (show S₁.X₃.X p ⊗ S₂.X₃.X q ⟶ S₁.X₂.X p ⊗ S₂.X₂.X q from (s₁ p).s ⊗ₘ (s₂ q).s) ≫
-      ιTensorObj S₁.X₂ S₂.X₂ p q n h
+    ((s₁ p).s ⊗ₘ (s₂ q).s) ≫ ιTensorObj S₁.X₂ S₂.X₂ p q n h
 
 omit [HasPushouts C] in
 @[reassoc]
 private lemma ι_pushoutProductEvalR (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ pushoutProductEvalR s₁ s₂ sq n =
-      (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-        ((s₁ p).r ▷ S₂.X₂.X q) ≫ ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) +
-      (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-        ((S₁.g.f p ≫ (s₁ p).s) ⊗ₘ (s₂ q).r) ≫ ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n) :=
+      (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
+        (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) :=
   ι_mapBifunctorDesc _ _ _ _
 
+-- The objects of `S₁.map (eval C c p)` are those of `S₁` in degree `p` only up to unfolding. The
+-- `show` states the type of `(s₁ p).s ⊗ₘ (s₂ q).s` in terms of `S₁.X₃.X p` and the like, so that
+-- lemmas such as `id_tensorHom_id` can rewrite it after `(s₁ p).s_g`.
 omit [HasPushouts C] [∀ (X₁ X₂ X₃ X₄ : GradedObject I C), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
   in
 @[reassoc]
@@ -187,10 +182,8 @@ def pushoutProductEvalSplitting :
 @[simp, reassoc]
 lemma ι_pushoutProductEvalSplitting_r (p q : I) (h : p + q = n) :
     ιTensorObj S₁.X₂ S₂.X₂ p q n h ≫ (pushoutProductEvalSplitting s₁ s₂ sq n).r =
-      (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-        ((s₁ p).r ▷ S₂.X₂.X q) ≫ ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) +
-      (show S₁.X₂.X p ⊗ S₂.X₂.X q ⟶ sq.pt.X n from
-        ((S₁.g.f p ≫ (s₁ p).s) ⊗ₘ (s₂ q).r) ≫ ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n) :=
+      (s₁ p).pushoutProductRetraction (s₂ q) (ιTensorObj S₁.X₂ S₂.X₁ p q n h ≫ sq.inl.f n)
+        (ιTensorObj S₁.X₁ S₂.X₂ p q n h ≫ sq.inr.f n) :=
   ι_pushoutProductEvalR s₁ s₂ sq n p q h
 
 @[simp, reassoc]

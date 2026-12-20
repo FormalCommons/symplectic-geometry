@@ -36,7 +36,8 @@ live in the universe of the ring, as that lemma asks.
 
 ## References
 
-* [J. Pardon, *Contact homology and virtual fundamental cycles*, §7.4][Pardon2016]
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §7.4
 * [M. Hovey, *Model categories*][Hovey1999], §4.2, for the pushout-product.
 -/
 
