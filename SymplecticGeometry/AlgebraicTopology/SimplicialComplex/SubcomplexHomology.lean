@@ -187,22 +187,6 @@ theorem orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι :
   ext n : 1
   exact toComplexOnVerticesXIso_hom_comp_ι_f hP R n
 
-/-- For subcomplexes `P ≤ Q ≤ K`, the chain isomorphisms carry the chain map of the inclusion of
-vertices of `P` into those of `Q` to the inclusion of the chains supported on `P` into those
-supported on `Q`. -/
-theorem orderedSimplicialChainComplexMap_comp_toComplexOnVerticesIso_hom
-    {Q : PreAbstractSimplicialComplex ι} (hQ : Q ≤ K.toPreAbstractSimplicialComplex) (h : P ≤ Q) :
-    orderedSimplicialChainComplexMap R (toComplexOnVerticesInclusion h) ≫
-        (orderedSimplicialChainComplexToComplexOnVerticesIso hQ R).hom =
-      (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).hom ≫
-        orderedSimplicialChainComplexOnInclusion R h := by
-  rw [← cancel_mono (orderedSimplicialChainComplexOnι R Q), Category.assoc, Category.assoc,
-    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
-    orderedSimplicialChainComplexOnInclusion_comp_ι,
-    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
-    ← orderedSimplicialChainComplexMap_comp,
-    verticesInclusion_comp_toComplexOnVerticesInclusion]
-
 /-- **Ordered simplicial homology of a subcomplex is singular homology of its polyhedron.** For a
 subcomplex `P ≤ K`, the homology of the ordered chains of `K` supported on `P` is, in each degree,
 the singular homology of the subspace of the realization of `K` of the points supported on a face
@@ -316,10 +300,9 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
     rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
     exact h
   rw [← orderedSimplicialChainComplexOnMap_id_eq_inclusion R hid h,
-    orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _ hid]
-  congr 3
-  ext x : 2
-  simp
+    orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _ hid,
+    SimplicialMap.polyhedronMap_id hid h]
+
 end TauCeti
 
 end

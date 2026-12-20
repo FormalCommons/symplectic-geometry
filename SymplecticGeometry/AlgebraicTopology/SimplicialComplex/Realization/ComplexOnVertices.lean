@@ -32,8 +32,6 @@ the other.
 
 * `PreAbstractSimplicialComplex.toComplexOnVertices`: a precomplex as an abstract simplicial
   complex on its own vertices.
-* `PreAbstractSimplicialComplex.toComplexOnVerticesInclusion`: for `P ≤ Q`, the inclusion of
-  vertices, as a simplicial map.
 * `PreAbstractSimplicialComplex.toComplexOnVerticesMap`: for `f : ι → κ` with `P.map f ≤ P'`, the
   restriction of `f` to the vertices, as a simplicial map.
 * `PreAbstractSimplicialComplex.verticesInclusion`: for `P ≤ K`, the inclusion of vertices, as a
@@ -96,28 +94,6 @@ theorem exists_mem_toComplexOnVertices_map_eq {σ : Finset ι} (hσ : σ ∈ P) 
   have h := Finset.subtype_map_of_mem fun _ hv ↦ coe_subset_vertices hσ hv
   exact ⟨σ.subtype (· ∈ P.vertices), mem_toComplexOnVertices_iff.mpr (h.symm ▸ hσ), h⟩
 
-variable {Q : PreAbstractSimplicialComplex ι} [DecidableEq Q.vertices]
-
-/-- For precomplexes `P ≤ Q`, the inclusion of the vertices of `P` into those of `Q`, as a
-simplicial map from `P.toComplexOnVertices` to `Q.toComplexOnVertices`. -/
-def toComplexOnVerticesInclusion (h : P ≤ Q) :
-    SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
-      Q.toComplexOnVertices.toPreAbstractSimplicialComplex where
-  toFun := Set.inclusion (vertices_mono h)
-  map_face' σ hσ := by
-    classical
-    rw [AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-      mem_toComplexOnVertices_iff, Finset.map_eq_image, Finset.image_image,
-      Function.Embedding.coe_subtype, Set.val_comp_inclusion, ← Function.Embedding.coe_subtype,
-      ← Finset.map_eq_image]
-    exact h (mem_toComplexOnVertices_iff.mp hσ)
-
-/-- The inclusion of vertices of `P ≤ Q` is `Set.inclusion`. -/
-@[simp]
-theorem coe_toComplexOnVerticesInclusion (h : P ≤ Q) :
-    ⇑(toComplexOnVerticesInclusion h) = Set.inclusion (vertices_mono h) :=
-  (rfl)
-
 section Map
 
 variable {κ : Type*} [DecidableEq κ] {P' : PreAbstractSimplicialComplex κ}
@@ -164,13 +140,6 @@ def verticesInclusion :
 @[simp]
 theorem coe_verticesInclusion : ⇑(verticesInclusion hP) = Subtype.val :=
   (rfl)
-
-/-- Including `P` into `Q` and then `Q` into `K` is including `P` into `K`. -/
-@[simp]
-theorem verticesInclusion_comp_toComplexOnVerticesInclusion
-    (hQ : Q ≤ K.toPreAbstractSimplicialComplex) (h : P ≤ Q) :
-    (verticesInclusion hQ).comp (toComplexOnVerticesInclusion h) = verticesInclusion (h.trans hQ) :=
-  DFunLike.ext _ _ fun x ↦ SimplicialMap.comp_apply _ _ x
 
 /-- The **polyhedron of a subcomplex**. For `P ≤ K`, the realization of `P.toComplexOnVertices`
 is homeomorphic to the subspace of the realization of `K` of the points whose barycentric
@@ -244,6 +213,15 @@ theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h
     SimplicialMap.realizationMap_comp, ContinuousMap.comp_apply]
 
 end Map
+
+/-- For `P ≤ Q`, the map of polyhedra of the identity of `K` is the inclusion of the polyhedron of
+`P` into that of `Q`. -/
+theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
+    (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
+    (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
+      ⟨Subtype.map _root_.id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩ := by
+  ext x : 2
+  simp
 
 end PreAbstractSimplicialComplex
 
