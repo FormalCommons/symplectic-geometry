@@ -437,15 +437,15 @@ the comparison of #19138 and Tau Ceti's
   (`TauCeti.SobolevSection.ofContMDiffSection`); `sobolevL_apply`, and
   agreement with the linearization on realized pairs
   (`sobolevL_ofContMDiffSection`).
-- `isFredholm_sobolevL (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp) :
+- `isFredholm_sobolevL [Finite ι] [Finite Flag] (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp) :
   (S.sobolevL A p k hkp).IsFredholm` (Mathlib's
   `ContinuousLinearMap.IsFredholm`); the plan's $W^{1,p}\to L^p$, $p>2$, is
   `k = 0`. It is the product of Tau Ceti's `isFredholm_sobolevSuccL`
   (`TauCeti.Analysis.Fredholm.Pi`) on the sections, zero on `E`, composed
   with the inclusion of the node subspace, which is Fredholm as a closed
   subspace of finite codimension (`Submodule.isFredholm_subtypeL`,
-  `ContinuousLinearMap.IsFredholm.comp`), plus the finite-rank part `K`,
-  which is compact (`ContinuousLinearMap.IsFredholm.add_of_isCompactOperator`).
+  `ContinuousLinearMap.IsFredholm.comp`), plus the finite-rank part `K`
+  (`ContinuousLinearMap.IsFredholm.add_hasFiniteRange`).
 - `exists_finite_span_cokernel (hp : 2 < p) (hp_top : p ≠ ⊤)
   (Z : Set (Σ i, C i)) (hZ : Z.Finite)`: a `Finset` of families
   `∀ i, smoothZeroOneSections G (V i)` whose supports (`tsupport`) on each

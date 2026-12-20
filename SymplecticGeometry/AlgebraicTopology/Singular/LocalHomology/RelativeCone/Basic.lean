@@ -532,6 +532,16 @@ lemma relativeConeHomologyZeroKSheaf_obj (hN : IsTameBoundarySubset n N) :
         homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0 :=
   (rfl)
 
+/-- A restriction map of `relativeConeHomologyZeroKSheaf S hN` is an isomorphism exactly when the
+map in cohomology in degree `0` of the corresponding restriction map of the relative cone is. -/
+lemma isIso_relativeConeHomologyZeroKSheaf_obj_map_iff (hN : IsTameBoundarySubset n N)
+    {K L : (Compacts M)ᵒᵖ} (f : K ⟶ L) :
+    IsIso ((relativeConeHomologyZeroKSheaf S hN).obj.map f) ↔
+      IsIso (homologyMap ((relativeConeKPresheafOf S N (Compacts.coeOrderHom (TopCat.of M))
+        (n + 1)).map f) 0) := by
+  rw [Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj S hN) f, Functor.comp_map,
+    HomologicalComplex.homologyFunctor_map, isIso_comp_left_iff, isIso_comp_right_iff]
+
 /-- The sheaf on a Hausdorff `(n + 1)`-manifold with boundary `M` that corresponds, under the
 equivalence of sheaves and K-sheaves, to the K-sheaf `relativeConeHomologyZeroKSheaf S hN` of the
 cohomology in degree `0` of the relative cone on `M`. -/

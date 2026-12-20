@@ -26,6 +26,8 @@ faces are empty.
 * `Convexity.StdSimplex.isClosed_setOfPred_support_subset`: closed faces are closed.
 * `Convexity.StdSimplex.closure_setOfPred_support_eq`: the closure of the open face of `V` is the
   closed face of `V`.
+* `Convexity.StdSimplex.support_weights_subset_singleton_zero_iff` and its companions: the faces
+  of the standard `1`-simplex in terms of its two weights.
 -/
 
 public section
@@ -97,5 +99,60 @@ theorem closure_setOfPred_support_eq (V : Finset ι) :
   rw [← h0]
   exact map_mem_closure hγ
     ((dense_compl_singleton (0 : unitInterval)).closure_eq.symm ▸ mem_univ _) hmaps
+
+/-! ### The standard `1`-simplex
+
+The faces of `Convexity.StdSimplex R (Fin 2)` in terms of its two weights. Nothing here uses a
+topology on `R`. -/
+
+section FinTwo
+
+variable {R : Type*} [PartialOrder R] [Semiring R]
+
+/-- A point of the standard `1`-simplex has its weights supported in `{0}` exactly when its
+weight at `1` vanishes. -/
+theorem support_weights_subset_singleton_zero_iff
+    (t : StdSimplex R (Fin 2)) : t.weights.support ⊆ {0} ↔ t.weights 1 = 0 := by
+  simp only [Finset.subset_iff, Finsupp.mem_support_iff, Finset.mem_singleton, Fin.forall_fin_two]
+  simp
+
+/-- A point of the standard `1`-simplex has its weights supported in `{1}` exactly when its
+weight at `0` vanishes. -/
+theorem support_weights_subset_singleton_one_iff
+    (t : StdSimplex R (Fin 2)) : t.weights.support ⊆ {1} ↔ t.weights 0 = 0 := by
+  simp only [Finset.subset_iff, Finsupp.mem_support_iff, Finset.mem_singleton, Fin.forall_fin_two]
+  simp
+
+/-- A point of the standard `1`-simplex has all its weights nonzero exactly when its weights at
+`0` and at `1` are nonzero. -/
+theorem support_weights_eq_univ_iff
+    (t : StdSimplex R (Fin 2)) :
+    t.weights.support = Finset.univ ↔ t.weights 0 ≠ 0 ∧ t.weights 1 ≠ 0 := by
+  simp [Finset.eq_univ_iff_forall, Fin.forall_fin_two]
+
+variable [Nontrivial R]
+
+/-- The two weights of a point of the standard `1`-simplex do not both vanish. -/
+theorem weights_zero_ne_zero_or_weights_one_ne_zero
+    (t : StdSimplex R (Fin 2)) : t.weights 0 ≠ 0 ∨ t.weights 1 ≠ 0 := by
+  obtain ⟨i, hi⟩ := t.support_weights_nonempty
+  exact (Fin.forall_fin_two (p := fun i => t.weights i ≠ 0 → _)).mpr ⟨Or.inl, Or.inr⟩ i
+    (Finsupp.mem_support_iff.mp hi)
+
+/-- A point of the standard `1`-simplex has its weights supported exactly in `{0}` if and only
+if its weight at `1` vanishes. -/
+theorem support_weights_eq_singleton_zero_iff
+    (t : StdSimplex R (Fin 2)) : t.weights.support = {0} ↔ t.weights 1 = 0 :=
+  t.support_weights_nonempty.subset_singleton_iff.symm.trans
+    t.support_weights_subset_singleton_zero_iff
+
+/-- A point of the standard `1`-simplex has its weights supported exactly in `{1}` if and only
+if its weight at `0` vanishes. -/
+theorem support_weights_eq_singleton_one_iff
+    (t : StdSimplex R (Fin 2)) : t.weights.support = {1} ↔ t.weights 0 = 0 :=
+  t.support_weights_nonempty.subset_singleton_iff.symm.trans
+    t.support_weights_subset_singleton_one_iff
+
+end FinTwo
 
 end Convexity.StdSimplex

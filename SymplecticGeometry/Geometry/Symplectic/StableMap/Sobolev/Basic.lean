@@ -12,9 +12,12 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
+public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
+import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
+import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
 
 /-!
 # Splittings of the vertical linearization and the node subspace of Sobolev sections
@@ -625,6 +628,27 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
   rw [sobolevL_apply, Submodule.coe_add, coe_sobolevK, hval,
     IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
     ← hκ, ← map_add, hsum]
+
+-- The search for the group structures of the products of Sobolev spaces runs out of time; they are
+-- given directly.
+local instance : AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
+local instance : AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
+
+/-- **The Sobolev realization is Fredholm.** For finitely many components and nodes and
+`1 < p < ∞`, the Sobolev realization `sobolevL` of a splitting, from the node subspace of
+Sobolev sections of order `k + 1` to the Sobolev `(0,1)`-forms of order `k`, is a Fredholm
+operator. -/
+theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplitting G d η u₀ e₀ hu₀)
+    (hp : 1 < p) (hp_top : p ≠ ⊤) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
+    (S.sobolevL A p k hkp).IsFredholm := by
+  have hD (i : ι) : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
+      (S.contMDiffCovariantDerivativeOn i) volume p k).IsFredholm :=
+    IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
+    (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
+  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
+    (isClosed_sobolevDomain E A p k d hkp) hD
+    (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
+    (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
 
 end LinearizationSplitting
 

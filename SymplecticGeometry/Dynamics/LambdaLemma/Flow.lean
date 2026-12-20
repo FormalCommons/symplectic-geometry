@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -26,6 +27,13 @@ of every point used kept in the box, and the same for the reversed flow.
   semiflow on the box, and the time-`s` maps, `0 < s ≤ 1`, send points of the box into the slab
   `‖x‖ ≤ r`, keep the stable axis `y = 0` and strictly increase the norm of a nonzero unstable
   coordinate.
+* `SymplecticGeometry.norm_fst_flow_natCast_add_le`, `SymplecticGeometry.pow_mul_norm_snd_flow_le`:
+  along an orbit segment in the box, `n` steps of the time-one map multiply the stable coordinate
+  by at most `k ^ n` and the unstable one by at least `m ^ n`.
+* `SymplecticGeometry.eventually_norm_snd_le_of_forall_flow_mem`,
+  `SymplecticGeometry.eventually_norm_fst_flow_le_of_forall_flow_mem`: an orbit segment over
+  `[0, t]` in the box starts with a small unstable coordinate and ends with a small stable one,
+  uniformly in the segment, as `t → ∞`.
 * `SymplecticGeometry.norm_fst_flow_sub_le_and_norm_snd_sub_le`: along two orbit segments in
   the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates, the unstable
   cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
@@ -131,6 +139,17 @@ theorem forall_mem_box_of_mem_box {q : Eₛ × Eᵤ}
     rw [← hTeq] at this
     exact absurd (mem_closedBall_zero_iff.1 hqT.2) (not_le.2 (hge.trans_lt this))
 
+/-- Along a semiflow on the box, one more unit of time after the time `j + b` is one step of the
+time-one map, as long as the point at the time `j + b` lies in the box. -/
+theorem flow_natCast_succ_add_eq
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b)
+    {j : ℕ} (hj : Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    Φ ((j + 1 : ℕ) + b) p = Φ 1 (Φ (j + b) p) := by
+  rw [Nat.cast_succ, add_comm (j : ℝ) 1, add_assoc,
+    hadd 1 zero_le_one _ (add_nonneg j.cast_nonneg hb) p hp hj]
+
 /-- Along a semiflow on the box, the time-`(j + b)` map is the `j`-th iterate of the time-one map
 after the time-`b` map, as long as the intermediate points `(Φ 1)^[j] (Φ b p)` stay in the box. -/
 theorem flow_natCast_add_eq_iterate
@@ -146,9 +165,102 @@ theorem flow_natCast_add_eq_iterate
     intro hj
     have hjb : Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
       rw [ih (by omega)]; exact h j (by omega)
-    rw [Nat.cast_succ, add_comm (j : ℝ) 1, add_assoc,
-      hadd 1 zero_le_one _ (add_nonneg j.cast_nonneg hb) p hp hjb,
-      ih (by omega), iterate_succ_apply']
+    rw [flow_natCast_succ_add_eq hadd hp hb hjb, ih (by omega), iterate_succ_apply']
+
+/-- Along an orbit segment of a semiflow on the box `‖x‖, ‖y‖ ≤ r` whose points at the times
+`j + b`, `j ≤ n`, lie in the box, `n` steps of a time-one map that satisfies the box estimates
+(`SymplecticGeometry.BoxEstimates`) multiply the norm of the stable coordinate by at most
+`k ^ n`. -/
+theorem norm_fst_flow_natCast_add_le [NormedSpace ℝ Eᵤ]
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b)
+    {n : ℕ} (h : ∀ j ≤ n, Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ‖(Φ (n + b) p).1‖ ≤ k ^ n * ‖(Φ b p).1‖ := by
+  simpa using le_geom (u := fun j : ℕ ↦ ‖(Φ (j + b) p).1‖) k.coe_nonneg n fun j hj ↦ by
+    simpa only [flow_natCast_succ_add_eq hadd hp hb (h j hj.le)] using
+      norm_fst_apply_le_mul_norm_fst hΦ₁.fst_apply_zero_left hΦ₁.norm_fst_sub_le (h j hj.le)
+
+/-- Along an orbit segment of a semiflow on the box `‖x‖, ‖y‖ ≤ r` whose points at the times
+`j + b`, `j ≤ n`, lie in the box, `n` steps of a time-one map that satisfies the box estimates
+(`SymplecticGeometry.BoxEstimates`) with `m + ε ≤ ‖B⁻¹‖⁻¹` multiply the norm of the unstable
+coordinate by at least `m ^ n`. -/
+theorem pow_mul_norm_snd_flow_le [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hm : 0 < m)
+    (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    {p : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {b : ℝ} (hb : 0 ≤ b)
+    {n : ℕ} (h : ∀ j ≤ n, Φ (j + b) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    m ^ n * ‖(Φ b p).2‖ ≤ ‖(Φ (n + b) p).2‖ := by
+  simpa using geom_le (u := fun j : ℕ ↦ ‖(Φ (j + b) p).2‖) m.coe_nonneg n fun j hj ↦ by
+    simpa only [flow_natCast_succ_add_eq hadd hp hb (h j hj.le)] using
+      mul_norm_snd_le_norm_snd_apply hΦ₁.snd_apply_zero_right hΦ₁.norm_snd_sub_sub_le hm hmε
+        (h j hj.le)
+
+/-- **Orbit segments through the box start near the stable axis.** Let `Φ` be a semiflow on the
+box `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates
+(`SymplecticGeometry.BoxEstimates`) with `1 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`. Then for every `δ > 0`, for
+all large enough `t`, every orbit segment over `[0, t]` that starts at a point of the box and lies
+in the box starts at a point whose unstable coordinate has norm at most `δ`. -/
+theorem eventually_norm_snd_le_of_forall_flow_mem [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+    (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ t in atTop, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) → ‖p.2‖ ≤ δ := by
+  -- For all large `n`, `r ≤ m ^ n * δ`.
+  have hmn : ∀ᶠ n : ℕ in atTop, r / δ ≤ (m : ℝ) ^ n :=
+    (tendsto_pow_atTop_atTop_of_one_lt (by exact_mod_cast hm)).eventually_ge_atTop _
+  filter_upwards [tendsto_nat_floor_atTop.eventually hmn, eventually_ge_atTop 0]
+    with t hmt ht p hp hseg
+  set n := ⌊t⌋₊
+  have hnt : (n : ℝ) ≤ t := Nat.floor_le ht
+  have hmpos : (0 : ℝ) < (m : ℝ) ^ n := pow_pos (zero_lt_one.trans (by exact_mod_cast hm)) n
+  -- The unstable coordinate grows by `m` at each of the `n` integer times of the segment.
+  have hseg₀ : ∀ j ≤ n, Φ (j + 0) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    fun j hj ↦ hseg _ ⟨by positivity, by rw [add_zero]; exact (Nat.cast_le.2 hj).trans hnt⟩
+  have h₂ := pow_mul_norm_snd_flow_le hadd hΦ₁ (zero_lt_one.trans hm) hmε hp le_rfl hseg₀
+  rw [hΦ₀ p hp, add_zero] at h₂
+  have hr : ‖(Φ n p).2‖ ≤ r := mem_closedBall_zero_iff.1 (hseg _ ⟨by positivity, hnt⟩).2
+  rw [div_le_iff₀ hδ] at hmt
+  exact le_of_mul_le_mul_left (by linarith) hmpos
+
+/-- **Orbit segments through the box end near the unstable axis.** Let `Φ` be a semiflow on the
+box `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates
+(`SymplecticGeometry.BoxEstimates`) with `k < 1`. Then for every `δ > 0`, for all large enough
+`t`, every orbit segment over `[0, t]` that starts at a point of the box and lies in the box ends
+at a point whose stable coordinate has norm at most `δ`. -/
+theorem eventually_norm_fst_flow_le_of_forall_flow_mem [NormedSpace ℝ Eᵤ]
+    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∀ᶠ t in atTop, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      (∀ u ∈ Icc 0 t, Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
+        ‖(Φ t p).1‖ ≤ δ := by
+  -- For all large `n`, `k ^ n * r < δ`.
+  have hkn : ∀ᶠ n : ℕ in atTop, (k : ℝ) ^ n * r < δ :=
+    ((tendsto_pow_atTop_nhds_zero_of_lt_one k.coe_nonneg (by exact_mod_cast hk)).mul_const
+      r).eventually (gt_mem_nhds (by simpa using hδ))
+  filter_upwards [tendsto_nat_floor_atTop.eventually hkn, eventually_ge_atTop 0]
+    with t hkt ht p hp hseg
+  set n := ⌊t⌋₊
+  have hnt : (n : ℝ) ≤ t := Nat.floor_le ht
+  -- The stable coordinate shrinks by `k` at each of the last `n` integer times.
+  have hb : 0 ≤ t - n := sub_nonneg.2 hnt
+  have hsegb : ∀ j ≤ n, Φ (j + (t - n)) p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
+    fun j hj ↦ hseg _ ⟨by positivity, by linarith [(Nat.cast_le (α := ℝ)).2 hj]⟩
+  have h₁ := norm_fst_flow_natCast_add_le hadd hΦ₁ hp hb hsegb
+  rw [add_sub_cancel] at h₁
+  have hr : ‖(Φ (t - n) p).1‖ ≤ r :=
+    mem_closedBall_zero_iff.1 (hseg _ ⟨hb, by linarith [n.cast_nonneg (α := ℝ)]⟩).1
+  calc ‖(Φ t p).1‖ ≤ k ^ n * ‖(Φ (t - n) p).1‖ := h₁
+    _ ≤ k ^ n * r := by gcongr
+    _ ≤ δ := hkt.le
 
 /-- An orbit segment over `[0, n + b]`, `0 ≤ b ≤ 1`, lies in the box when it starts in the box and
 its points at the times `j + b`, `j ≤ n`, lie in the box, under the hypotheses of
