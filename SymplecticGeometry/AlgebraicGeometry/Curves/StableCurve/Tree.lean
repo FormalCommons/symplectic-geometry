@@ -121,6 +121,8 @@ the previous paragraph.
   condition that the identity is the only automorphism fixing every label.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.subsingleton_of_isStable`: there is at most one
   isomorphism from a stable tree of spheres to another tree of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.gluedCurveHomeomorph_mk_marking_point`: the map
+  of glued curves of an isomorphism carries each mark to the mark with the same label.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.isStable_iff`: isomorphic trees of spheres are
   stable together.
 * `SymplecticGeometry.StableCurve.TreeCurve.arithmeticGenus_dualGraph`: a tree of spheres has
@@ -381,6 +383,13 @@ of the same label. -/
 theorem Iso.vertexEquiv_fst_point (e : C.Iso C') (l : L) :
     e.toIso.vertexEquiv (C.marking.point l).1 = (C'.marking.point l).1 := by
   rw [← NodalGluing.Iso.fst_apply, AuxiliaryIso.coe_toIso, Iso.apply_point]
+
+/-- The map of glued curves of an isomorphism sends the point of the mark of each label to the
+point of the mark of the same label. -/
+theorem Iso.gluedCurveHomeomorph_mk_marking_point (e : C.Iso C') (l : L) :
+    e.toIso.gluedCurveHomeomorph (Quotient.mk _ (C.marking.point l)) =
+      Quotient.mk _ (C'.marking.point l) := by
+  rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, AuxiliaryIso.coe_toIso, Iso.apply_point]
 
 /-- **Isomorphisms of stable trees of spheres are unique.** If `C` is stable, there is at most one
 isomorphism `C ≅ C'`: two of them differ by an automorphism of `C` that fixes every mark, which

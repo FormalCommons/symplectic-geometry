@@ -89,8 +89,6 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   maps, one of which has range in its subset, vanishes on the chains relative to `A × Y ∪ X × B`.
 * `TopPair.singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset`: maps into the subspace vanish
   on relative homology.
-* `TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`: the inverses of the excision
-  maps are natural in maps of excision data.
 * `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
   isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
@@ -403,22 +401,6 @@ lemma singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset {X Y : TopCat.{w}}
   singularHomologyMap_eq_zero_of_fac _ R (TopCat.codRestrict f S fun y ↦ hf ⟨y, rfl⟩)
     (by rw [ofSubsetMap_fst]; exact codRestrict_comp_ofSubset_map S f _) n
 
-/-- The inverses of the excision maps are natural in the excision data: for a map `g : X ⟶ Y`
-carrying `A` into `A'` and `B` into `B'`, the inverse of the excision map of `(A, B)` followed by
-the map `(A, A ∩ B) ⟶ (A', A' ∩ B')` of `g` is the map `(X, B) ⟶ (Y, B')` of `g` followed by the
-inverse of the excision map of `(A', B')`. -/
-@[reassoc]
-lemma inv_singularHomologyMap_excisionMap_comp_interPairMap {X Y : TopCat.{w}} {A B : Set X}
-    {A' B' : Set Y} (g : X ⟶ Y) (hA : Set.MapsTo g A A') (hB : Set.MapsTo g B B') (n : ℕ)
-    [IsIso (TopPair.singularHomologyMap (excisionMap A B) R n)]
-    [IsIso (TopPair.singularHomologyMap (excisionMap A' B') R n)] :
-    inv (TopPair.singularHomologyMap (excisionMap A B) R n) ≫
-        TopPair.singularHomologyMap (interPairMap g hA hB) R n =
-      TopPair.singularHomologyMap (ofSubsetMap g hB) R n ≫
-        inv (TopPair.singularHomologyMap (excisionMap A' B') R n) := by
-  rw [IsIso.inv_comp_eq, ← Category.assoc, IsIso.eq_comp_inv, ← TopPair.singularHomologyMap_comp,
-    ← TopPair.singularHomologyMap_comp, interPairMap_comp_excisionMap]
-
 /-- Following the quotient map `Hₙ(t) ⟶ Hₙ(t, s)` by the transport along an equality `s = s'`
 gives the quotient map `Hₙ(t) ⟶ Hₙ(t, s')`. -/
 @[reassoc (attr := simp)]
@@ -492,10 +474,9 @@ lemma singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap {X Y
         TopPair.singularHomologyMap (interPairMap g hA hB) R n =
       TopPair.singularHomologyMap (ofSubsetMap g hB) R n ≫
         (singularHomologyExcisionIso R h' n).inv := by
-  have := isIso_singularHomologyMap_excisionMap R A B h n
-  have := isIso_singularHomologyMap_excisionMap R A' B' h' n
-  simp only [← IsIso.Iso.inv_hom, singularHomologyExcisionIso_hom]
-  exact inv_singularHomologyMap_excisionMap_comp_interPairMap R g hA hB n
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv, singularHomologyExcisionIso_hom,
+    singularHomologyExcisionIso_hom, ← TopPair.singularHomologyMap_comp,
+    ← TopPair.singularHomologyMap_comp, interPairMap_comp_excisionMap]
 
 section CoefficientNaturality
 

@@ -474,7 +474,8 @@ Imports `Sobolev/Basic.lean`.
   (`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection`
   and its version of order `k + 1` under `HigherOrder/`) gives one
   direction, since `K` has smooth values; the closed range and the density
-  of smooth forms (`cokerSmoothLEquivSobolevL`) give the other.
+  of smooth forms
+  (`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`) give the other.
 
 ### `Thickening.lean`
 

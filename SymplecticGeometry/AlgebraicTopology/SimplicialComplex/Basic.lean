@@ -109,6 +109,12 @@ theorem mem_of_mem_addSingletons_of_one_lt_card {K : PreAbstractSimplicialComple
   · rw [Finset.card_singleton] at h
     exact (lt_irrefl 1 h).elim
 
+/-- The vertex set of a positive-dimensional cell of `addSingletons ι K` is a face of `K`. -/
+theorem val_val_mem_of_realizationCell_addSingletons {K : PreAbstractSimplicialComplex ι}
+    {n : ℕ} (c : AbstractSimplicialComplex.RealizationCell (addSingletons ι K) (n + 1)) :
+    c.val.val ∈ K :=
+  mem_of_mem_addSingletons_of_one_lt_card c.val.property (by rw [c.property]; omega)
+
 /-- Relabeling a precomplex on `S` into `ι` and restricting back to `S` gives it back. -/
 @[simp]
 theorem restrict_map_val [DecidableEq ι] {S : Set ι} (L : PreAbstractSimplicialComplex S) :
@@ -178,8 +184,7 @@ theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
 theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
     Function.Surjective (addSingletonsCellMap (K := K) hf (n + 1)) := by
   intro d
-  obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp
-    (mem_of_mem_addSingletons_of_one_lt_card d.val.property (by rw [d.property]; omega))
+  obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp (val_val_mem_of_realizationCell_addSingletons d)
   refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
   · rw [← Finset.card_image_of_injective σ hf, he, d.property]
   · rw [val_val_addSingletonsCellMap, he]
