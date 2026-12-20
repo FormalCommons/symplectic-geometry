@@ -748,6 +748,11 @@ def boundaryPointPairMap :
     boundaryPointPair p B ⟶ TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)) :=
   TopCat.restrictPreimagePairMap (X := TopCat.of M) (id : M → M) ({p}ᶜ : Set M) B
 
+/-- The map of ambient spaces of `boundaryPointPairMap` is the inclusion `B ⊆ M`. -/
+theorem boundaryPointPairMap_fst :
+    TopPair.Hom.fst (boundaryPointPairMap p B) = TopCat.ofHom (ContinuousMap.subtypeVal B) :=
+  TopCat.restrictPreimagePairMap_fst (X := TopCat.of M) id _ B
+
 variable {σ B} in
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (B, B \ {p})` when the closed stratum of `s`
 lies in `B`. -/
