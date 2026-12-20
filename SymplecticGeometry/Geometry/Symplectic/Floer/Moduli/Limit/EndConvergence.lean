@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
-import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
 import TauCeti.Topology.ContinuousOn.JointLimit
@@ -18,14 +17,14 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
 Let `u` be a smooth solution of the Floer equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` on a
 half-cylinder, with Tau Ceti's sign `ι(X_{H_t}) ω = dH_t`, whose loops `u (s, ·)` converge to a loop
 `x` as `s` runs to the end, in the sense that `u (s, t') → x t` as `s` runs to the end and
-`t' → t`. Fix `t₀` and the chart `e = extChartAt I (x t₀)`. This file shows that, for `t` close to
-`t₀`, the points `u (s, t)` eventually lie in the source of `e`, and
-`‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` uniformly in `t`: the loops
+`t' → t`. Fix `t₀` and the chart `φ = extChartAt I (x t₀)`. This file shows that, for `t` close to
+`t₀`, the points `u (s, t)` eventually lie in the source of `φ`, and
+`‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` uniformly in `t`: the loops
 converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder `(s, t) ↦ x t`.
 
 * `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer`: the statement
   along any countably generated filter `l` on `s` that is invariant under translations, such as
-  `atTop` and `atBot`, given a bound on the derivative of `e ∘ u` on the boxes
+  `atTop` and `atBot`, given a bound on the derivative of `φ ∘ u` on the boxes
   `(s - r, s + r) × (t₀ - r, t₀ + r)` for `s` far out along `l`.
 * `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`
   and `..._atBot`: the statement at the two ends of a finite-energy Floer half-cylinder in a closed
@@ -35,16 +34,17 @@ converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder 
   `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop`
   and its counterpart at `atBot`.
 
-The proof goes through sequences. For `sₙ` tending to the end, the translates
-`(s, t) ↦ e (u (s + sₙ, t))` on a box around `(0, t₀)` solve the Floer equation read in the chart,
-have bounded derivatives, and converge pointwise to the stationary cylinder `(s, t) ↦ e (x t)`. By
+The limit `x` is continuous, as a joint limit in a regular space (Tau Ceti's
+`TauCeti.continuousOn_of_tendsto_prod`), so `x t` lies in the chart source for `t` close to `t₀`.
+The values then converge uniformly on a compact interval of `t`, since there the joint limit is a
+local uniform limit (Mathlib's `tendstoLocallyUniformlyOn_iff_forall_tendsto`). The derivatives
+are treated through sequences. For `sₙ` tending to the end, the translates
+`(s, t) ↦ φ (u (s + sₙ, t))` on a box around `(0, t₀)` solve the Floer equation read in the chart,
+have bounded derivatives, and converge pointwise to the stationary cylinder `(s, t) ↦ φ (x t)`. By
 Tau Ceti's `C¹` convergence theorem for solutions of the coordinate Floer equation,
 `TauCeti.Floer.tendstoLocallyUniformlyOn_fderiv_of_stdComplexLineImag_sub`, their derivatives
-converge locally uniformly to that of the limit; the values then converge uniformly as well
-(Mathlib's `uniformCauchySeqOn_ball_of_fderiv`). Convergence along every sequence gives
-convergence along the filter. The limit `x` is continuous, as a joint limit in a regular space
-(Tau Ceti's `TauCeti.continuousOn_of_tendsto_prod`), so `x t` lies in the chart source for `t`
-close to `t₀`. Nondegeneracy of `x` is not used, nor is `x` assumed to be an orbit:
+converge locally uniformly to that of the limit, and convergence along every sequence gives
+convergence along the filter. Nondegeneracy of `x` is not used, nor is `x` assumed to be an orbit:
 the limit of the derivatives is computed from the limit itself.
 
 ## References
@@ -69,8 +69,8 @@ variable {E HM M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDi
   {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {u : ℝ × ℝ → M} {a : ℝ}
   {x : ℝ → M} {t₀ : ℝ}
 
-/-- The sequence step: for a sequence of translations `σ n`, the translates
-`z ↦ extChartAt I (x t₀) (u (z + (σ n, 0)))` on the box `ball (0, t₀) r` converge in `C¹` to the
+/-- The sequence step: for a sequence of translations `σ n`, the derivatives of the translates
+`z ↦ extChartAt I (x t₀) (u (z + (σ n, 0)))` on the box `ball (0, t₀) r` converge to that of the
 stationary cylinder of `x`, uniformly on `[t₀ - r / 4, t₀ + r / 4]` at `s = 0`. -/
 private theorem tendstoUniformlyOn_seq_of_floer
     (hJ : ContDiffOn ℝ 1 (Floer.almostComplexInChartAt I (x t₀) fun z : ℝ × ℝ ↦ J z.2)
@@ -86,11 +86,9 @@ private theorem tendstoUniformlyOn_seq_of_floer
       ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (z + (σ n, 0))‖ ≤ B)
     (hx : ∀ z ∈ ball ((0 : ℝ), t₀) r, x z.2 ∈ (extChartAt I (x t₀)).source)
     (hlim : ∀ z ∈ ball ((0 : ℝ), t₀) r, Tendsto (fun n ↦ u (z + (σ n, 0))) atTop (𝓝 (x z.2))) :
-    TendstoUniformlyOn (fun n t ↦ extChartAt I (x t₀) (u (σ n, t))) (extChartAt I (x t₀) ∘ x)
-        atTop (Icc (t₀ - r / 4) (t₀ + r / 4)) ∧
-      TendstoUniformlyOn (fun n t ↦ fderiv ℝ (extChartAt I (x t₀) ∘ u) (σ n, t))
-        (fun t ↦ (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t))
-        atTop (Icc (t₀ - r / 4) (t₀ + r / 4)) := by
+    TendstoUniformlyOn (fun n t ↦ fderiv ℝ (extChartAt I (x t₀) ∘ u) (σ n, t))
+      (fun t ↦ (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t))
+      atTop (Icc (t₀ - r / 4) (t₀ + r / 4)) := by
   set e := extChartAt I (x t₀)
   set Ω := ball ((0 : ℝ), t₀) r
   set w : ℕ → ℝ × ℝ → M := fun n z ↦ u (z + (σ n, 0))
@@ -121,19 +119,12 @@ private theorem tendstoUniformlyOn_seq_of_floer
     (fun n ↦ (hchart n).2)
     (fun C _ hC ↦ ⟨B, fun n z hz ↦ (hfd n z).symm ▸ (hbox n z (hC hz)).2.2⟩)
     (fun z hz ↦ ((continuousAt_extChartAt' (hx z hz)).tendsto.comp (hlim z hz)))
-  -- Uniform convergence of the derivatives on a compact ball, and then of the values.
+  -- Uniform convergence of the derivatives on a compact ball.
   have hK : TendstoUniformlyOn (fun n ↦ fderiv ℝ (e ∘ w n)) (fderiv ℝ v) atTop
       (closedBall ((0 : ℝ), t₀) (r / 2)) :=
     (tendstoLocallyUniformlyOn_iff_forall_isCompact isOpen_ball).1 hconv _
       (closedBall_subset_ball (half_lt_self hr)) (isCompact_closedBall _ _)
   have hΩ2 : ball ((0 : ℝ), t₀) (r / 2) ⊆ Ω := ball_subset_ball (half_le_self hr.le)
-  have hval : TendstoUniformlyOn (fun n ↦ e ∘ w n) v atTop (ball ((0 : ℝ), t₀) (r / 2)) :=
-    (uniformCauchySeqOn_ball_of_fderiv (hK.mono ball_subset_closedBall).uniformCauchySeqOn
-      (fun n y hy ↦ (((hchart n).1.differentiableOn (by simp) y (hΩ2 hy)).differentiableAt
-        (isOpen_ball.mem_nhds (hΩ2 hy))).hasFDerivAt)
-      ((((continuousAt_extChartAt' (hx _ (mem_ball_self hr))).tendsto.comp
-        (hlim _ (mem_ball_self hr)))).cauchy_map)).tendstoUniformlyOn_of_tendsto
-      fun y hy ↦ (continuousAt_extChartAt' (hx y (hΩ2 hy))).tendsto.comp (hlim y (hΩ2 hy))
   -- Restrict to the segment `s = 0`.
   set g : ℝ → ℝ × ℝ := fun t ↦ ((0 : ℝ), t)
   have hg : Icc (t₀ - r / 4) (t₀ + r / 4) ⊆ g ⁻¹' ball ((0 : ℝ), t₀) (r / 2) := by
@@ -144,8 +135,6 @@ private theorem tendstoUniformlyOn_seq_of_floer
     constructor <;> linarith [ht.1, ht.2]
   have hgt (n : ℕ) (t : ℝ) : g t + (σ n, 0) = (σ n, t) := by simp [g]
   have hgΩ {t : ℝ} (ht : t ∈ Icc (t₀ - r / 4) (t₀ + r / 4)) : g t ∈ Ω := hΩ2 (hg ht)
-  refine ⟨(hval.comp g).mono hg |>.congr (Eventually.of_forall fun n t _ ↦ ?_), ?_⟩
-  · simp only [comp_apply, w, hgt]
   refine (((hK.mono ball_subset_closedBall).comp g).mono hg).congr
     (Eventually.of_forall fun n t _ ↦ ?_) |>.congr_right fun t ht ↦ ?_
   · simp only [comp_apply, hfd, hgt]
@@ -162,13 +151,13 @@ private theorem tendstoUniformlyOn_seq_of_floer
 /-- **`C¹` convergence in a local chart along a filter.** Let `M` be regular, and `u` a smooth
 solution, on a set `U`, of the Floer equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` (with Tau
 Ceti's sign, `ι(X_{H_t}) ω = dH_t`), and let `J_t` and `X_{H_t}`, read in the chart
-`e = extChartAt I (x t₀)`, be `C¹` on its target. Let `l` be a countably generated filter on
+`φ = extChartAt I (x t₀)`, be `C¹` on its target. Let `l` be a countably generated filter on
 `ℝ`, invariant under translations, such as `atTop` or `atBot`. Suppose that `u (s, t') → x t` as
 `s` tends along `l` and `t' → t`, for every `t`, and that for `s` far out along `l` the box
-`(s - r, s + r) × (t₀ - r, t₀ + r)` lies in `U`, `u` maps it into the source of `e`, and the
-derivative of `e ∘ u` is at most `B` on it. Then there is `ρ > 0` such that, for `s` far out along
-`l` and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of `e`, and
-`‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` along `l`, uniformly in
+`(s - r, s + r) × (t₀ - r, t₀ + r)` lies in `U`, `u` maps it into the source of `φ`, and the
+derivative of `φ ∘ u` is at most `B` on it. Then there is `ρ > 0` such that, for `s` far out along
+`l` and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of `φ`, and
+`‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` along `l`, uniformly in
 `t ∈ [t₀ - ρ, t₀ + ρ]`. -/
 theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
     (hJ : ContDiffOn ℝ 1 (Floer.almostComplexInChartAt I (x t₀) fun z : ℝ × ℝ ↦ J z.2)
@@ -207,16 +196,14 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
     hbox.mono fun s hs z hz ↦ hs z (hball hz)
   -- Convergence along every sequence tending along `l`.
   have hseq (σ : ℕ → ℝ) (hσ : Tendsto σ atTop l) :
-      TendstoUniformlyOn (fun n t ↦ e (u (σ n, t))) (e ∘ x) atTop
-          (Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)) ∧
-        TendstoUniformlyOn (fun n t ↦ fderiv ℝ (e ∘ u) (σ n, t))
-          (fun t ↦ (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t)) atTop
-          (Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)) := by
+      TendstoUniformlyOn (fun n t ↦ fderiv ℝ (e ∘ u) (σ n, t))
+        (fun t ↦ (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t)) atTop
+        (Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)) := by
     obtain ⟨N, hN⟩ := eventually_atTop.1 (hσ.eventually hbox₂)
     -- Replace `σ n` by `σ (max n N)`, which agrees with it for `n ≥ N`.
     have hσN : Tendsto (fun n ↦ σ (max n N)) atTop l :=
       hσ.comp (tendsto_atTop_mono (fun n ↦ le_max_left n N) tendsto_id)
-    obtain ⟨h₁, h₂⟩ := tendstoUniformlyOn_seq_of_floer (σ := fun n ↦ σ (max n N)) hJ hX hu hfl
+    have h := tendstoUniformlyOn_seq_of_floer (σ := fun n ↦ σ (max n N)) hJ hX hu hfl
       hr₂ (fun n ↦ hN _ (le_max_right n N)) hx fun z _ ↦ by
         have hz : Tendsto (fun n ↦ (σ (max n N) + z.1, z.2)) atTop (l ×ˢ 𝓝 z.2) :=
           ((hl z.1).comp hσN).prodMk tendsto_const_nhds
@@ -226,19 +213,28 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
         ext <;> simp [add_comm]
     have hmax : ∀ᶠ n in atTop, σ (max n N) = σ n :=
       eventually_atTop.2 ⟨N, fun n hn ↦ by rw [max_eq_left hn]⟩
-    exact ⟨h₁.congr (hmax.mono fun n hn t _ ↦ by simp only [hn]; rfl),
-      h₂.congr (hmax.mono fun n hn t _ ↦ by simp only [hn]; rfl)⟩
-  have hv := tendstoUniformlyOn_of_seq_tendstoUniformlyOn (F := fun s t ↦ e (u (s, t)))
-    fun σ hσ ↦ (hseq σ hσ).1
+    exact h.congr (hmax.mono fun n hn t _ ↦ by simp only [hn]; rfl)
   have hd := tendstoUniformlyOn_of_seq_tendstoUniformlyOn
-    (F := fun s t ↦ fderiv ℝ (e ∘ u) (s, t)) fun σ hσ ↦ (hseq σ hσ).2
-  have hsub : Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4) ⊆ Ioo (t₀ - r₂) (t₀ + r₂) := fun t ht ↦
-    ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  refine ⟨r₂ / 4, by positivity, hbox₂.mono fun s hs t ht ↦ ?_, ?_⟩
-  · have hz : ((0 : ℝ), t) ∈ ball ((0 : ℝ), t₀) r₂ := by
+    (F := fun s t ↦ fderiv ℝ (e ∘ u) (s, t)) hseq
+  have hz : ∀ t ∈ Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4), ((0 : ℝ), t) ∈ ball ((0 : ℝ), t₀) r₂ :=
+    fun t ht ↦ by
       simp only [mem_ball, Prod.dist_eq, dist_self, Real.dist_eq]
-      exact max_lt hr₂ (abs_sub_lt_iff.2 ⟨by linarith [(hsub ht).2], by linarith [(hsub ht).1]⟩)
-    simpa using (hs _ hz).2.1
+      exact max_lt hr₂ (abs_sub_lt_iff.2 ⟨by linarith [ht.2], by linarith [ht.1]⟩)
+  -- The values: the joint limit, with a continuous limit, is uniform on the compact interval.
+  have hv : TendstoUniformlyOn (fun s t ↦ e (u (s, t))) (e ∘ x) l
+      (Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)) := by
+    rw [← tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc,
+      tendstoLocallyUniformlyOn_iff_forall_tendsto]
+    intro t ht
+    have hec := continuousAt_extChartAt' (I := I) (hx _ (hz t ht))
+    have hle : l ×ˢ 𝓝[Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)] t ≤ l ×ˢ 𝓝 t :=
+      prod_mono le_rfl nhdsWithin_le_nhds
+    have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2)
+        (l ×ˢ 𝓝[Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)] t) (𝓝 t) := tendsto_snd.mono_left hle
+    exact (((hec.comp hxc.continuousAt).tendsto.comp hsnd).prodMk_nhds
+      (hec.tendsto.comp ((hlim t).mono_left hle))).mono_right (nhds_le_uniformity _)
+  refine ⟨r₂ / 4, by positivity, hbox₂.mono fun s hs t ht ↦ ?_, ?_⟩
+  · simpa using (hs _ (hz t ht)).2.1
   rw [Metric.tendstoUniformlyOn_iff] at hv hd ⊢
   intro ε hε
   filter_upwards [hv (ε / 2) (half_pos hε), hd (ε / 2) (half_pos hε)] with s hvs hds t ht
