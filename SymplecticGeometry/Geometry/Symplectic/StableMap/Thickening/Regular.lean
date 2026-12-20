@@ -202,8 +202,6 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
           (α.pullback e (w.iso p.1) (fun _ ↦ p.2) z : ℂ →ₗ[ℝ] TangentSpace I p.2))
       (Set.univ ×ˢ (chartAt H q₀).source) := by
   rintro ⟨y₀, q₁⟩ ⟨-, hq₁⟩
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (α.chart.isStableDomainCurve_fibre b).isPrestableDomain
   -- The lift of the image of `z` to the smooth locus, as a function of the marks.
   set L : w.U → α.chart.Y := fun y ↦ α.chart.normalizationLift (w.base y) ((w.iso y).toIso z)
   have hL : ContMDiffAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
