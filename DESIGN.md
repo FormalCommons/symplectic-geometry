@@ -4363,7 +4363,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   structures and Hamiltonians, and the broken flow lines on a simplex),
   `Orbit.lean` (capped periodic orbits $\mathcal P_H$ with their action
   and grading, and the free action of the spherical classes $\pi$),
-  `Trajectory.lean` (stable trajectories over a simplex, their thickenings
+  `Trajectory/` (stable trajectories over a simplex, their thickenings
   and thickening data), `GromovTopology.lean` (the topology through marked
   trajectories and Hausdorff distance of graphs), `Hausdorff.lean` (the
   topology is Hausdorff with a countable base, also for thickenings) and
@@ -4373,7 +4373,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   category diagrams* (only `Module.lean`, the files under `Stratum/` and
   `Basic.lean`, for the strata in
   `Compactness.lean`, and `ImplicitAtlas.lean`, for the index sets of the
-  thickenings in `Trajectory.lean`). Tau Ceti has
+  thickenings in `Trajectory/`). Tau Ceti has
   a large part of the analysis of Floer solutions
   (`Geometry/Symplectic/Floer/`: action, energy, the compactness of Floer
   solutions off bubbling points in `Floer/Compactness/`, breaking in
@@ -4512,7 +4512,7 @@ behind.
 | 4 | *Adjunction* | *First Chern number* (only `FirstChernClass.lean`, `ChernNumber/Basic.lean` and `ChernNumber/Axioms.lean`); `NormalSpace/ComplexStructure.lean` and `NormalSplitting.lean` can start at once |
 | 4 | *Chern classes* | *First Chern number* (only `FirstChernClass.lean`, for the comparison of $c_1$); the other issues of its design file can start at once |
 | 4 | *Hamiltonian fibrations* | *Coupling forms*, *Flux homomorphism*, *Symplectic fibrations*, *Parallel transport*, *Compatible symplectic forms* (only `Thurston.lean`) |
-| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory.lean` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory.lean`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
+| 4 | *Floer trajectories* | *Stable curves* (only the genus-zero spaces, for `Trajectory/` and the files after it), *Flow category diagrams* (only `Module.lean`, the files under `Stratum/` and `Basic.lean`, for `Compactness.lean`, and `ImplicitAtlas.lean`, for `Trajectory/`); `Simplex/Basic.lean` and `Orbit.lean` can start at once |
 | 4 | *Circle actions on implicit atlases* | *Virtual fundamental class* (for `Topology/ImplicitAtlas/Circle/`, which waits for no other part), *Flow category diagrams* (only for the files under `AlgebraicTopology/FlowCategory/`: `Basic.lean` and `ImplicitAtlas.lean` for `ChainModel.lean`, `Homology.lean` for `Circle/Partition.lean` and `Circle.lean`) |
 | 5 | *Projective hypersurfaces* | *Chern classes*, *First Chern number* (only Poincaré duality, #810); the bundle isomorphisms on $\mathbb CP^{n+1}$, the normal bundle and the Lefschetz theorems can start at once |
 | 5 | *Hamiltonian Floer cohomology* | *Flow category diagrams*, *Circle actions on implicit atlases*, *Floer trajectories*; `HomologyRank.lean` can start at once |
@@ -4829,7 +4829,7 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 | *Circle-equivariant implicit atlas* (`JD0AN`, `C5AZ4@1`) | *Circle actions on implicit atlases* (`Circle/Basic.lean`, `Circle/Chains/Basic.lean`, `Circle/VirtualComplex.lean`). |
 | *Circle actions and the virtual fundamental class* (`3AW8M`, `7D8SJ@1`) | *Circle actions on implicit atlases* (`Circle/Localization.lean`). |
 | *Circle actions and homology groups* (`320JQ`, `649FC@1`) | *Circle actions on implicit atlases* (`FlowCategory/Circle.lean`). |
-| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex/`, `Orbit.lean`, `Trajectory.lean`). |
+| *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`) | *Floer trajectories* (`Simplex/`, `Orbit.lean`, `Trajectory/`). |
 | *Gromov topology on the space of Floer trajectories* (`96N76`, `4YYDM@2`) | *Floer trajectories* (`GromovTopology.lean`). |
 | *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`) | *Floer trajectories* (`Hausdorff.lean`). |
 | *Compactness of the space of Floer trajectories* (`P9E7N`, `C2S2Q@1`) | *Floer trajectories* (`Compactness.lean`). Existing inputs: Tau Ceti's `Geometry/Symplectic/Floer/Compactness/` and `Floer/Breaking/`. |

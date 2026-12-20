@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphe
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
-public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization

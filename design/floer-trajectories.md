@@ -320,7 +320,7 @@ generators over the vertex `(J_i, H_i)` of a simplex are `DiscCappedOrbit H_i`.
 Issues: one for `DiscClass` and `DiscCappedOrbit` with the action of $\pi$; one
 for the action, the grading and the normalization.
 
-### `Trajectory.lean`: trajectories and their thickenings
+### `Trajectory/`: trajectories and their thickenings
 
 Imports `Simplex/Basic.lean`, `Orbit.lean`, the genus-zero universal curves of
 *Stable curves* and `ImplicitAtlas.lean` of *Flow category diagrams* (for
@@ -345,7 +345,7 @@ file states its own data in the same shape.
   domain $C^\circ$ as an open subset of Tau Ceti's `GluedCurve`, and the
   coordinates $(s,t)$ on each cylinder, extended to the trees by their
   value at the root, as in `4YYDM`.
-- `Floer.Trajectory σ p q` (in `FloerTrajectory.lean`, which imports this file),
+- `Floer.Trajectory σ p q` (in `FloerTrajectory.lean`, which imports these files),
   for `σ : JHSimplex ω n`, `p : DiscCappedOrbit (σ.vertexH 0)`
   and `q : DiscCappedOrbit (σ.vertexH n)`: a domain, a broken flow line `ℓ` on
   the simplex with one level per cylinder, a smooth map `u` on the domain
@@ -437,7 +437,7 @@ design.
 
 ### `GromovTopology.lean`: the Gromov topology
 
-Imports `Trajectory.lean` and the genus-zero spaces of *Stable curves*. It
+Imports `Trajectory/` and the genus-zero spaces of *Stable curves*. It
 uses nothing of holomorphic curves.
 
 - `Floer.MarkedTrajectory σ p q r`: a stable trajectory with `r ≥ 1` extra
@@ -577,10 +577,10 @@ compactness, one for the two finiteness statements.
 
 ## Build order and dependencies
 
-`Simplex/Basic.lean` and `Orbit.lean` can start at once. `Trajectory.lean` waits
+`Simplex/Basic.lean` and `Orbit.lean` can start at once. `Trajectory/` waits
 for the genus-zero curves of *Stable curves* and for `ImplicitAtlas.lean` of
 *Flow category diagrams*; `GromovTopology.lean` and `Hausdorff.lean` follow
-it; `Limit/Energy.lean` needs only `Trajectory.lean`, and `Limit/Bubbling.lean`
+it; `Limit/Energy.lean` needs only `Trajectory/`, and `Limit/Bubbling.lean`
 and `Limit/Breaking.lean` follow it; `Compactness.lean` comes last and also
 needs `Module.lean`, the files under `Stratum/` and `Basic.lean` of *Flow
 category diagrams*. The part
