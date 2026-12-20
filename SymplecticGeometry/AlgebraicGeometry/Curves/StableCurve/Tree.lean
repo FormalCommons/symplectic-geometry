@@ -57,9 +57,12 @@ then the identity is its only automorphism fixing every mark.
 
 For components `u ≠ w`, `TreeCurve.flagPointToward u w` is the flag point on `u` of the branch
 out of `u` that starts the path in the tree from `u` to `w`, that is, the branch crossed from `u`
-to `w` in the sense of Tau Ceti's `TauCeti.SerreGraph.Crosses`. For a component `v` and a label
-`i`, `TreeCurve.pointToward v i` is the projection of the mark of `i` onto `v`: the mark itself
-when it lies on `v`, and otherwise the flag point on `v` toward the component of the mark. Onto a
+to `w` in the sense of Tau Ceti's `TauCeti.SerreGraph.Crosses`. A point `x` of the glued curve
+projects onto a component `v`, `TreeCurve.pointTowardPoint v x`: to its position on `v` when it
+lies on `v`, and otherwise to the flag point on `v` toward a component that it lies on. At a node
+both ends give the same value, since the flag point on either end toward the other is the point of
+the node on it. For a label `i`, `TreeCurve.pointToward v i` is the projection of the mark of `i`
+onto `v`. Onto a
 component that lies between the components of two marks, the projections of these marks are
 distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
@@ -101,6 +104,8 @@ the previous paragraph.
 * `SymplecticGeometry.StableCurve.TreeCurve.ofConfig`: the curve of a configuration of points.
 * `SymplecticGeometry.StableCurve.TreeCurve.withMarking`: a tree of spheres with another marking
   of the same gluing data.
+* `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`: the projection of a point of the
+  glued curve onto a component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward`: the projection of a mark onto a
   component.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios`: the cross ratios of a tree of spheres.
@@ -493,20 +498,6 @@ theorem flagPointToward_def (u w : C.V) : C.flagPointToward u w =
     else OnePoint.infty :=
   (rfl)
 
-/-- **The projection of a mark onto a component.** For a component `v` and a label `i`,
-`C.pointToward v i` is the position of the mark of `i` when that mark lies on `v`; otherwise it is
-the flag point on `v` of the branch out of `v` through which the path in the tree leads from `v`
-to the component of the mark of `i` (`pointToward_eq_flagPoint_iff`). -/
-def pointToward (v : C.V) (i : L) : OnePoint ℂ :=
-  if (C.marking.point i).1 = v then (C.marking.point i).2
-  else C.flagPointToward v (C.marking.point i).1
-
-/-- The definition of the projection of a mark onto a component. -/
-theorem pointToward_def (v : C.V) (i : L) : C.pointToward v i =
-    if (C.marking.point i).1 = v then (C.marking.point i).2
-    else C.flagPointToward v (C.marking.point i).1 :=
-  (rfl)
-
 variable {C}
 
 /-- If the branch `e` out of `u` lies on the path in the tree from `u` to `w`, the flag point on
@@ -548,6 +539,148 @@ theorem flagPointToward_self (u : C.V) : C.flagPointToward u u = OnePoint.infty 
   rw [flagPointToward_def, dite_eq_right_iff]
   rintro ⟨e, -, he⟩
   exact absurd he (SerreGraph.not_crosses_self _ e)
+
+/-- **Betweenness read off from flag points.** A component `x`, other than `a` and `b`, lies
+between `a` and `b` in the tree exactly when the flag points on `x` toward `a` and toward `b`
+differ. -/
+theorem isBetween_iff_flagPointToward_ne {a x b : C.V} (hxa : x ≠ a) (hxb : x ≠ b) :
+    (serreGraph C.data).IsBetween a x b ↔ C.flagPointToward x a ≠ C.flagPointToward x b := by
+  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
+  rw [flagPointToward_eq_flagPoint hs he, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
+  exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs he (C.isTree.nonempty_path x b)
+
+/-- **A component away from a node sees both of its ends in the same direction.** For a component
+`v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
+`C.data.snd f` is the flag point toward `C.data.fst f`. -/
+theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.data.fst f)
+    (hsnd : v ≠ C.data.snd f) :
+    C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
+  by_contra h
+  have hd := (serreGraph C.data).dist_src_tgt_le_one (f, false)
+  rw [serreGraph_src_false, serreGraph_tgt_false] at hd
+  exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
+    hd).elim hfst hsnd
+
+variable (C) in
+/-- **The flag point toward the other end of a branch.** The flag point on the source of a branch
+`e` toward its target is the flag point of `e`. -/
+theorem flagPointToward_src_tgt (e : (serreGraph C.data).E) :
+    C.flagPointToward ((serreGraph C.data).src e) ((serreGraph C.data).tgt e) =
+      (flagPoint C.data e).2 :=
+  flagPointToward_eq_flagPoint rfl (SerreGraph.crosses_src_tgt (C.isTree.isAcyclic.src_ne_tgt e))
+
+/-- The flag point on the first end of a node toward its second end is the point of the node on
+the first end. -/
+@[simp]
+theorem flagPointToward_data_fst_data_snd (f : C.Flag) :
+    C.flagPointToward (C.data.fst f) (C.data.snd f) = (fstPoint C.data f).2 := by
+  simpa only [serreGraph_src_false, serreGraph_tgt_false, flagPoint_false] using
+    C.flagPointToward_src_tgt (f, false)
+
+/-- The flag point on the second end of a node toward its first end is the point of the node on
+the second end. -/
+@[simp]
+theorem flagPointToward_data_snd_data_fst (f : C.Flag) :
+    C.flagPointToward (C.data.snd f) (C.data.fst f) = (sndPoint C.data f).2 := by
+  simpa only [serreGraph_src_true, serreGraph_tgt_true, flagPoint_true] using
+    C.flagPointToward_src_tgt (f, true)
+
+/-- The two points of a node give the same value of the projection onto a component: the position
+on the end that is that component, the point of the node on that end seen from the other one, and
+the same flag point toward both ends from any other component. -/
+private theorem ite_fstPoint_eq_ite_sndPoint (v : C.V) (f : C.Flag) :
+    (if (fstPoint C.data f).1 = v then (fstPoint C.data f).2
+      else C.flagPointToward v (fstPoint C.data f).1) =
+    if (sndPoint C.data f).1 = v then (sndPoint C.data f).2
+      else C.flagPointToward v (sndPoint C.data f).1 := by
+  have h1 : (fstPoint C.data f).1 = C.data.fst f := by rw [fstPoint_def]
+  have h2 : (sndPoint C.data f).1 = C.data.snd f := by rw [sndPoint_def]
+  rw [h1, h2]
+  by_cases hf : C.data.fst f = v
+  · subst hf
+    simp only [↓reduceIte, (data_fst_ne_data_snd f).symm, flagPointToward_data_fst_data_snd]
+  by_cases hs : C.data.snd f = v
+  · subst hs
+    simp only [hf, ↓reduceIte, flagPointToward_data_snd_data_fst]
+  simp only [hf, hs, ↓reduceIte, flagPointToward_data_snd_of_ne (Ne.symm hf) (Ne.symm hs)]
+
+variable (C)
+
+/-- **The projection of a point of the glued curve onto a component.** For a component `v` and a
+point `x` of the glued curve, `C.pointTowardPoint v x` is the position of `x` on `v` when `x` is
+the image of a point of `v`, and otherwise the flag point on `v` toward the component of a point
+over `x`. At a node both points over it give the same value, so this is well defined. At the mark
+of a label `i` it is the projection `C.pointToward v i` of that mark
+(`pointTowardPoint_mk_marking_point`). -/
+def pointTowardPoint (v : C.V) : GluedCurve C.data → OnePoint ℂ :=
+  GluedCurve.lift C.data (fun p ↦ if p.1 = v then p.2 else C.flagPointToward v p.1)
+    (ite_fstPoint_eq_ite_sndPoint v)
+
+/-- The projection of the image of a point `p` of the normalization onto a component `v`: the
+position `p.2` when `p` lies on `v`, and otherwise the flag point on `v` toward the component of
+`p`. -/
+theorem pointTowardPoint_mk (v : C.V) (p : Σ _ : C.V, OnePoint ℂ) :
+    C.pointTowardPoint v (Quotient.mk _ p) =
+      if p.1 = v then p.2 else C.flagPointToward v p.1 :=
+  GluedCurve.lift_mk _ _ _ p
+
+/-- The projection onto `v` of the image of a point `z` of `v` is `z`. -/
+@[simp]
+theorem pointTowardPoint_mk_self (v : C.V) (z : OnePoint ℂ) :
+    C.pointTowardPoint v (Quotient.mk _ ⟨v, z⟩) = z := by
+  simp only [pointTowardPoint_mk, ↓reduceIte]
+
+/-- The projection onto `v` of the image of a point of a component `w ≠ v` is the flag point on
+`v` toward `w`. -/
+theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
+    C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩) = C.flagPointToward v w := by
+  simp only [pointTowardPoint_mk, h, ↓reduceIte]
+
+/-- **The projection of a mark onto a component.** For a component `v` and a label `i`,
+`C.pointToward v i` is the position of the mark of `i` when that mark lies on `v`; otherwise it is
+the flag point on `v` of the branch out of `v` through which the path in the tree leads from `v`
+to the component of the mark of `i` (`pointToward_eq_flagPoint_iff`). It is the projection
+`pointTowardPoint` of the image of the mark in the glued curve. -/
+def pointToward (v : C.V) (i : L) : OnePoint ℂ :=
+  C.pointTowardPoint v (Quotient.mk _ (C.marking.point i))
+
+/-- **At a mark, the projection of the point is the projection of the mark.** -/
+@[simp]
+theorem pointTowardPoint_mk_marking_point (v : C.V) (i : L) :
+    C.pointTowardPoint v (Quotient.mk _ (C.marking.point i)) = C.pointToward v i :=
+  (rfl)
+
+/-- The definition of the projection of a mark onto a component. -/
+theorem pointToward_def (v : C.V) (i : L) : C.pointToward v i =
+    if (C.marking.point i).1 = v then (C.marking.point i).2
+    else C.flagPointToward v (C.marking.point i).1 :=
+  C.pointTowardPoint_mk v _
+
+/-- The projection of the node of `f` onto its first end is the point of `f` on it. -/
+@[simp]
+theorem pointTowardPoint_nodeOfFlag_fst (f : C.Flag) :
+    C.pointTowardPoint (C.data.fst f) (nodeOfFlag C.data f) = (fstPoint C.data f).2 := by
+  rw [← mk_fstPoint, fstPoint_def, pointTowardPoint_mk_self]
+
+/-- The projection of the node of `f` onto its second end is the point of `f` on it. -/
+@[simp]
+theorem pointTowardPoint_nodeOfFlag_snd (f : C.Flag) :
+    C.pointTowardPoint (C.data.snd f) (nodeOfFlag C.data f) = (sndPoint C.data f).2 := by
+  rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_self]
+
+/-- The projection of the node of `f` onto a component other than its first end is the flag point
+on it toward the first end. -/
+theorem pointTowardPoint_nodeOfFlag_of_ne_fst {v : C.V} {f : C.Flag} (h : v ≠ C.data.fst f) :
+    C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.fst f) := by
+  rw [← mk_fstPoint, fstPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
+
+/-- The projection of the node of `f` onto a component other than its second end is the flag point
+on it toward the second end. -/
+theorem pointTowardPoint_nodeOfFlag_of_ne_snd {v : C.V} {f : C.Flag} (h : v ≠ C.data.snd f) :
+    C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.snd f) := by
+  rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
+
+variable {C}
 
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :
@@ -624,53 +757,6 @@ theorem pointToward_eq_flagPoint_iff {v : C.V} {i : L} {e : (serreGraph C.data).
     rw [pointToward_of_fst_eq hi] at h
     exact Sigma.ext (hi.trans (hv.symm.trans (serreGraph_src e))) (heq_of_eq h)
   rw [pointToward_of_fst_ne hi, flagPointToward_eq_flagPoint_iff (Ne.symm hi) hv]
-
-/-- **Betweenness read off from flag points.** A component `x`, other than `a` and `b`, lies
-between `a` and `b` in the tree exactly when the flag points on `x` toward `a` and toward `b`
-differ. -/
-theorem isBetween_iff_flagPointToward_ne {a x b : C.V} (hxa : x ≠ a) (hxb : x ≠ b) :
-    (serreGraph C.data).IsBetween a x b ↔ C.flagPointToward x a ≠ C.flagPointToward x b := by
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne hxa
-  rw [flagPointToward_eq_flagPoint hs he, ne_comm, Ne, flagPointToward_eq_flagPoint_iff hxb hs]
-  exact C.isTree.isAcyclic.isBetween_iff_not_crosses hs he (C.isTree.nonempty_path x b)
-
-/-- **A component away from a node sees both of its ends in the same direction.** For a component
-`v` that is neither of the two components joined by the node `f`, the flag point on `v` toward
-`C.data.snd f` is the flag point toward `C.data.fst f`. -/
-theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.data.fst f)
-    (hsnd : v ≠ C.data.snd f) :
-    C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
-  by_contra h
-  have hd := (serreGraph C.data).dist_src_tgt_le_one (f, false)
-  rw [serreGraph_src_false, serreGraph_tgt_false] at hd
-  exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
-    hd).elim hfst hsnd
-
-/-- The flag point on the first end of a node toward its second end is the point of the node on
-the first end. -/
-@[simp]
-theorem flagPointToward_data_fst_data_snd (f : C.Flag) :
-    C.flagPointToward (C.data.fst f) (C.data.snd f) = (fstPoint C.data f).2 := by
-  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
-    rw [serreGraph_src, flagPoint_false, fstPoint_def]
-  have ht : (serreGraph C.data).tgt (f, false) = C.data.snd f := by
-    rw [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
-      Bool.not_false, flagPoint_true, sndPoint_def]
-  rw [flagPointToward_eq_flagPoint hs (hs ▸ ht ▸ SerreGraph.crosses_src_tgt
-    (by rw [hs, ht]; exact data_fst_ne_data_snd f)), flagPoint_false]
-
-/-- The flag point on the second end of a node toward its first end is the point of the node on
-the second end. -/
-@[simp]
-theorem flagPointToward_data_snd_data_fst (f : C.Flag) :
-    C.flagPointToward (C.data.snd f) (C.data.fst f) = (sndPoint C.data f).2 := by
-  have hs : (serreGraph C.data).src (f, true) = C.data.snd f := by
-    rw [serreGraph_src, flagPoint_true, sndPoint_def]
-  have ht : (serreGraph C.data).tgt (f, true) = C.data.fst f := by
-    rw [SerreGraph.tgt_def (serreGraph C.data) (f, true), serreGraph_rev, serreGraph_src,
-      Bool.not_true, flagPoint_false, fstPoint_def]
-  rw [flagPointToward_eq_flagPoint hs (hs ▸ ht ▸ SerreGraph.crosses_src_tgt
-    (by rw [hs, ht]; exact (data_fst_ne_data_snd f).symm)), flagPoint_true]
 
 /-- The projection of a mark onto a component is a special point of that component. -/
 theorem pointToward_mem_specialPoints (v : C.V) (i : L) :
@@ -749,6 +835,30 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
     (C.marking.point (q 0)).1 (C.marking.point (q 1)).1 (C.marking.point (q 2)).1
   exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
 
+variable (C) in
+/-- **A component on which a point and three marks project injectively.** Let `x` be a point of
+the glued curve and `q` a quadruple of distinct labels in `Option L` with `none` at the position
+`k`. Send `none` to the projection of `x` onto a component `v` and each `some i` to the
+projection of the mark of `i`. There is a component `v` on which these points are injective away
+from `k`: one onto which the marks of the three other labels project to pairwise distinct points
+(`exists_injective_pointToward`). -/
+theorem exists_injOn_compl_pointTowardPoint (x : GluedCurve C.data) {q : Fin 4 ↪ Option L}
+    {k : Fin 4} (hk : q k = none) :
+    ∃ v, InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ := by
+  have hs (j : Fin 3) : (q (k.succAbove j)).isSome :=
+    Option.isSome_iff_ne_none.2 fun h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))
+  -- The labels at the three other positions.
+  let q' : Fin 3 ↪ L := ⟨fun j ↦ (q (k.succAbove j)).get (hs j), fun a b h ↦
+    Fin.succAbove_right_injective <|
+      q.injective (by simpa only [Option.some_get] using congrArg some h)⟩
+  have hq' (j : Fin 3) : q (k.succAbove j) = some (q' j) := (Option.some_get (hs j)).symm
+  obtain ⟨v, hv⟩ := C.exists_injective_pointToward q'
+  refine ⟨v, fun m hm n hn hmn ↦ ?_⟩
+  obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hm)
+  obtain ⟨b, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hn)
+  simp only [hq', Option.elim_some] at hmn
+  rw [hv hmn]
+
 /-- **A component on which three of four projections are distinct.** For four distinct labels,
 there is a component onto which the projections of the marks are injective away from the last
 position, that is, the projections of the first three marks are pairwise distinct; the median of
@@ -761,7 +871,7 @@ theorem exists_injOn_compl_pointToward (q : Fin 4 ↪ L) :
   have : ({3}ᶜ : Set (Fin 4)) = range Fin.castSucc := by
     ext k
     fin_cases k <;> simp [Fin.ext_iff]
-  exact this ▸ hv.injOn_range
+  exact this ▸ hv.injOn_range (g := fun k ↦ C.pointToward v (q k))
 
 /-- For four distinct labels, there is a component onto which the projections of the first three
 marks are pairwise distinct: `exists_injective_pointToward` as three inequalities. -/
