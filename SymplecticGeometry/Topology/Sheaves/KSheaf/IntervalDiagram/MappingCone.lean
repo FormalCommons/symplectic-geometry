@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.MappingCone
-public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
 
 /-!
