@@ -497,12 +497,12 @@ theorem exists_prod_eq_of_lt (c : Fin (s.m + 1)) (h₀ : 0 < (c : ℕ))
   have hl : (s.j (s.a c) : ℕ) = 0 → P.a t.p < P.a (s.p c) := fun h0 ↦ by
     have ha : s.a 0 = s.a c :=
       s.j.injective (by rw [s.a_zero, s.j_zero]; exact (Fin.ext h0).symm)
-    rw [← Generators.a_eq_of_heq (by rw [s.a_zero, s.j_zero]) s.p_zero]
+    rw [← s.a_p_zero]
     exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simpa using h₀)) ha
   have hr : (s.j (s.a c) : ℕ) = t.n → P.a (s.p c) < P.a t.q := fun hn ↦ by
     have ha : s.a c = s.a (Fin.last s.m) :=
       s.j.injective (by rw [s.a_last, s.j_last]; exact Fin.ext hn)
-    rw [← Generators.a_eq_of_heq (by rw [s.a_last, s.j_last]) s.p_last]
+    rw [← s.a_p_last]
     exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simpa using h₁)) ha
   obtain ⟨s₁, s₂, hm₁, hs⟩ := exists_prod_eq_of_cut_eq _
     ((Triple.IsProd.cut_isProd_prodLeft_prodRight t _ hk (s.p c) hl hr).trans (s.cut_def c).symm)

@@ -27,6 +27,7 @@ import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import TauCeti.Analysis.Calculus.TangentCone.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Basic
 public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
@@ -438,10 +439,8 @@ theorem exists_localStableDisc {p : M} (hp : IsManifoldNondegenerateCriticalPoin
   have hPS : (P : E →ₗ[ℝ] E).range = A.stableSubspace :=
     ContinuousLinearMap.range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu
   have hPU : (P : E →ₗ[ℝ] E).ker = A.unstableSubspace := by
-    rw [LinearMap.IsIdempotentElem.ker_eq_range
-        (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP),
-      ← ContinuousLinearMap.range_id_sub_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu,
-      ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.coe_id]
+    rw [ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub hP, ContinuousLinearMap.one_def,
+      ContinuousLinearMap.range_id_sub_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu]
   obtain ⟨r₀, hr₀, hr₀t, hconf⟩ :=
     hW.exists_forall_flow_mem_source_and_norm_centeredExtChartAt_le hp
   -- The local stable graph of the coordinate field, with confinement radius at most `r₀`; the

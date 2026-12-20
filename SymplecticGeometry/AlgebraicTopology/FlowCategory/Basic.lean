@@ -10,6 +10,8 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
 public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.CompHaus
 public import SymplecticGeometry.Logic.Basic
 public import TauCeti.Topology.Stratification.CellLike
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import SymplecticGeometry.Order.WellFoundedSet
 import SymplecticGeometry.Topology.Stratification.CellLike
 
 /-!
@@ -31,6 +33,12 @@ hold for the action of the generators.
   `bddBelow_action`.
 * `FlowCategoryDiagram.strata D t`: the strata of the flow module of `D` at `t`, ordered as
   strata are.
+* `FlowCategoryDiagram.factorLT`, `FlowCategoryDiagram.wellFounded_factorLT`: the order on triples
+  in which `t'` precedes `t` when it is a factor of a stratum of `D` at `t` other than the top
+  one, and its well-foundedness: it is a strict order (transitive by
+  `FlowModule.exists_le_factors_eq_mem_strata`, irreflexive since a factor is smaller in the
+  lexicographic order of dimension and `a q - a p`), and every triple has finitely many
+  predecessors, as it has finitely many strata (`finite_strata`).
 * `FlowCategoryDiagram.totalHomeomorph`: the product of the flow spaces of the factors of a
   stratum `s` is homeomorphic to the closed stratum `X t ^≤ s`.
 * `Triple.translate`, `Stratum.translate`: the triple `(σ, h +ᵥ p, h +ᵥ q)`, and the stratum with
@@ -174,6 +182,61 @@ noncomputable def totalHomeomorph {t : Triple D.P} (s : D.strata t) :
 @[simp]
 lemma coe_totalHomeomorph_apply {t : Triple D.P} (s : D.strata t) (x : D.X.totalObj s.val) :
     (D.totalHomeomorph s x : D.X.obj t) = D.X.totalMap s.val x := (rfl)
+
+/-! ### The order of factors -/
+
+/-- The order on triples by factors: `t'` precedes `t` when `t'` is a factor of a stratum of `D`
+at `t` other than the top stratum. -/
+def factorLT (t' t : Triple D.P) : Prop :=
+  ∃ s ∈ D.strata t, s ≠ Stratum.top t ∧ t' ∈ s.factors
+
+lemma factorLT_def (t' t : Triple D.P) :
+    D.factorLT t' t ↔ ∃ s ∈ D.strata t, s ≠ Stratum.top t ∧ t' ∈ s.factors := Iff.rfl
+
+/-- Each factor of a stratum of `D` at `t` other than the top stratum precedes `t`. -/
+lemma factorLT_factor {t : Triple D.P} {s : Stratum t} (hs : s ∈ D.strata t)
+    (hst : s ≠ Stratum.top t) (i : Fin s.m) : D.factorLT (s.factor i) t :=
+  ⟨s, hs, hst, s.mem_factors.2 ⟨i, rfl⟩⟩
+
+/-- A triple that precedes `t` is smaller in the lexicographic order on the dimension of the
+simplex and then the difference `a q - a p` of the actions. -/
+lemma toLex_lt_of_factorLT {t' t : Triple D.P} (h : D.factorLT t' t) :
+    toLex (t'.n, D.P.a t'.q - D.P.a t'.p) < toLex (t.n, D.P.a t.q - D.P.a t.p) := by
+  obtain ⟨s, -, hs, ht'⟩ := h
+  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
+  exact s.toLex_factor_lt hs i
+
+/-- No triple precedes itself in the order by factors. -/
+lemma factorLT_irrefl (t : Triple D.P) : ¬D.factorLT t t :=
+  fun h ↦ lt_irrefl _ (D.toLex_lt_of_factorLT h)
+
+/-- The order by factors is transitive: refining a stratum of `t` at a factor `t'` by a stratum
+of `t'` gives a stratum of `t` that has the factors of both. -/
+lemma factorLT_trans {t'' t' t : Triple D.P} (h₁ : D.factorLT t'' t') (h₂ : D.factorLT t' t) :
+    D.factorLT t'' t := by
+  obtain ⟨s', hs', -, ht''⟩ := h₁
+  obtain ⟨s, hs, hst, ht'⟩ := h₂
+  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
+  obtain ⟨r, hr, hr', hrD⟩ := FlowModule.exists_le_factors_eq_mem_strata hs i hs'
+  refine ⟨r, hrD, fun h ↦ hst (top_le_iff.1 (h.symm.trans_le hr)), ?_⟩
+  rw [hr']
+  exact List.mem_append_left _ (List.mem_append_right _ ht'')
+
+instance : IsStrictOrder (Triple D.P) D.factorLT where
+  irrefl := D.factorLT_irrefl
+  trans _ _ _ := D.factorLT_trans
+
+/-- A triple has finitely many predecessors in the order by factors: it has finitely many strata,
+each with finitely many factors. -/
+lemma finite_setOf_factorLT (t : Triple D.P) : {t' | D.factorLT t' t}.Finite := by
+  refine ((D.finite_strata t).biUnion fun s _ ↦ s.factors.finite_toSet).subset ?_
+  rintro t' ⟨s, hs, -, ht'⟩
+  exact Set.mem_biUnion hs ht'
+
+/-- The order on triples by factors is well-founded: it is a strict order in which every triple
+has finitely many predecessors. -/
+theorem wellFounded_factorLT : WellFounded D.factorLT :=
+  .of_finite_setOf_rel D.finite_setOf_factorLT
 
 end FlowCategoryDiagram
 

@@ -8,6 +8,7 @@ module
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
+import SymplecticGeometry.Topology.VectorBundle.Complex.Structure
 
 /-!
 # The fibres of a pulled-back almost complex structure, read in the model space
@@ -121,19 +122,13 @@ theorem isComplexAntilinear_pullback_fiberEquiv_comp
       ((((J.pullbackComplexStructure f).fiberEquiv x :
           _ →L[ℝ] ((f : X → M) *ᵖ (TangentSpace I)) x).comp σ :
         TangentSpace IX x →L[ℝ] TangentSpace I (f x))).toLinearMap := by
-  refine isComplexAntilinear_of_apply fun v ↦ ?_
-  have hz := isZeroOneForm_iff.1 hσ v
-  beta_reduce at hz
+  have h := ((J.pullbackComplexStructure f).isComplexLinear_fiberEquiv x).comp_isComplexAntilinear
+    ((isZeroOneForm_iff_isComplexAntilinear σ).1 hσ)
+  rw [pullbackComplexStructure_apply] at h
   rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap]
-  -- The composite is typed into `TangentSpace I (f x)`, so `ContinuousLinearMap.comp_apply`
-  -- does not match it syntactically.
-  change (J.pullbackComplexStructure f).fiberEquiv x (σ (j.toEndomorphism x v)) =
-    -(J.toEndomorphism (f x)) ((J.pullbackComplexStructure f).fiberEquiv x (σ v))
-  rw [hz, map_neg, Bundle.ContinuousComplexStructure.fiberEquiv_I_smul,
-    pullbackComplexStructure_apply]
-  -- The two sides differ only in the type of the vector: the fibre of the pull-back of `TM` at
-  -- `x` on one side, the tangent space at `f x` on the other; both are `E'`.
-  rfl
+  -- `h` and the goal differ by `ContinuousLinearMap.coe_comp` only, which cannot be rewritten
+  -- here: the goal types the composite into `TangentSpace I (f x)`, not the pullback fibre.
+  exact h
 
 end Translations
 
