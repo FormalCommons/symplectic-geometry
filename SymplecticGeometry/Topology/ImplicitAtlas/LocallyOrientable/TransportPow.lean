@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Topology.ImplicitAtlas.LocallyOrientable.Transport
 import TauCeti.Algebra.Category.ModuleCat.End
+import TauCeti.CategoryTheory.Linear.Endomorphism
 import TauCeti.Topology.Homeomorph.Semiconj
 
 /-!
@@ -52,17 +53,13 @@ theorem orientationTransport_pow {g : (α : I) → Γ α} {x : T I} (hg : act I 
     End.of (orientationTransport ρ (g ^ j) hj n) = End.of (orientationTransport ρ g hg n) ^ j := by
   induction j with
   | zero =>
-    rw [orientationTransport_congr ρ (pow_zero g), orientationTransport_one, pow_zero]
-    ext1
-    rw [End.one_asHom]
+    rw [orientationTransport_congr ρ (pow_zero g), orientationTransport_one, pow_zero, End.of_id]
   | succ j ih =>
     have hj' : act I (g ^ j) x = x := by
       rw [map_pow, Homeomorph.coe_pow]
       exact Function.iterate_fixed hg j
     rw [orientationTransport_congr ρ (pow_succ g j), ← orientationTransport_comp ρ hg hj',
-      pow_succ, ← ih hj']
-    ext1
-    rw [End.mul_asHom]
+      pow_succ, ← ih hj', End.of_comp]
 
 /-- **An orientation transport that is trivial over `k` is trivial.** Let `g ∈ Γ_I` fix a point
 `x` of `X_I` at which the integral local homology in degree `n` is a copy of `ULift ℤ`, so that
@@ -72,7 +69,7 @@ then the orientation transport of `g` is the identity.
 
 Indeed `t ^ orderOf g = 1`, so `t = ±1`; if `t = -1`, the order of `g` is even, so `2` is a unit
 in `k`, which rules out `-v = v` for `v ≠ 0`. -/
-theorem orientationTransport_eq_id_of_isUnit_orderOf [∀ α, Finite (Γ α)]
+theorem orientationTransport_eq_id_of_isUnit_orderOf
     {k : Type*} [CommRing k] {M : Type*} [AddCommGroup M] [Module k M] [Nontrivial M]
     {g : (α : I) → Γ α} {x : T I} (hg : act I g x = x) {n : ℕ}
     (i : localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n ≅ ModuleCat.of ℤ (ULift.{w} ℤ))
@@ -80,25 +77,24 @@ theorem orientationTransport_eq_id_of_isUnit_orderOf [∀ α, Finite (Γ α)]
     (h : ∀ t : ℤ, orientationTransport ρ g hg n = t • 𝟙 _ → ∀ v : M, (t : k) • v = v) :
     orientationTransport ρ g hg n = 𝟙 _ := by
   obtain ⟨t, ht, -⟩ := i.existsUnique_eq_zsmul_id_of_uliftInt (orientationTransport ρ g hg n)
-  -- the transport along `g ^ j` is multiplication by `t ^ j`
-  have hpow : ∀ j : ℕ, End.of (orientationTransport ρ g hg n) ^ j = End.of (t ^ j • 𝟙 _) := by
-    intro j
-    induction j with
-    | zero =>
-      ext1
-      rw [pow_zero, pow_zero, one_smul, End.one_asHom]
-    | succ j ih =>
-      rw [pow_succ, ih, ht]
-      ext1
-      rw [End.mul_asHom, Preadditive.zsmul_comp, Category.id_comp, smul_smul, pow_succ, mul_comm]
+  -- the order of `g` is positive, since otherwise `0` is a unit of `k` and `M` is trivial
+  have hord : orderOf g ≠ 0 := by
+    intro h0
+    rw [h0, Nat.cast_zero, isUnit_zero_iff] at hk
+    have : Subsingleton k := subsingleton_of_zero_eq_one hk
+    exact not_subsingleton M (Module.subsingleton k M)
+  -- the transport along `g ^ orderOf g = 1` is multiplication by `t ^ orderOf g`
   have hm := orientationTransport_pow ρ hg (orderOf g)
     (by rw [pow_orderOf_eq_one, map_one, Homeomorph.one_apply]) n
-  rw [hpow, orientationTransport_congr ρ (pow_orderOf_eq_one g), orientationTransport_one] at hm
+  rw [ht, End.of_smul, End.of_id, smul_pow, one_pow,
+    orientationTransport_congr ρ (pow_orderOf_eq_one g), orientationTransport_one, End.of_id] at hm
+  have hm' := congrArg End.asHom hm
+  rw [End.smul_asHom, End.one_asHom] at hm'
   obtain ⟨c, -, hc⟩ := i.existsUnique_eq_zsmul_id_of_uliftInt
     (𝟙 (localHomology (ModuleCat.of ℤ (ULift.{w} ℤ)) {x} n))
   have htm : t ^ orderOf g = 1 := by
-    rw [hc _ (congrArg End.asHom hm), hc 1 (one_smul ℤ _).symm]
-  rcases (pow_eq_one_iff_of_ne_zero (orderOf_pos g).ne').1 htm with rfl | ⟨rfl, he⟩
+    rw [hc _ hm', hc 1 (one_smul ℤ _).symm]
+  rcases (pow_eq_one_iff_of_ne_zero hord).1 htm with rfl | ⟨rfl, he⟩
   · rw [ht, one_smul]
   · -- `t = -1` makes the order of `g` even, so `2` is a unit of `k`
     exfalso
