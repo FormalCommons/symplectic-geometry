@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Category.TopCat.CodRestrict
+public import SymplecticGeometry.Topology.Homeomorph.SubtypeInter
 public import TauCeti.AlgebraicTopology.Singular.Excision
 public import TauCeti.AlgebraicTopology.Singular.Reduced
 
@@ -16,9 +17,9 @@ General facts about Tau Ceti's maps of topological pairs and the relative singul
 homology they induce.
 
 For subsets `A` and `B` of a space `X`, the subspace of the pair `TopPair.interPair A B`, the
-preimage of `B` in `A`, is homeomorphic to `A ∩ B` (`TopPair.interPairSndHomeomorph`,
-`TopPair.interPairSndIso`), and the ambient map of the excision map `(A, A ∩ B) ⟶ (X, B)` is the
-inclusion of `A` (`TopPair.excisionMap_fst`).
+preimage of `B` in `A`, is homeomorphic to `A ∩ B` (`TopPair.interPairSndIso`, built from
+`Homeomorph.Set.preimageValInter`), and the ambient map of the excision map
+`(A, A ∩ B) ⟶ (X, B)` is the inclusion of `A` (`TopPair.excisionMap_fst`).
 
 A map into the ambient space of a pair that factors through the subspace vanishes on relative
 chains (`TopPair.chainComplexMap_comp_singularChainComplexπ_of_fac`); so does a map into `X` with
@@ -50,9 +51,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 * `TopPair.singularChainComplexπOfSubset`: the map from the singular chains of `X` to the
   relative ones of `(X, A)`.
 * `TopPair.ιOfSubset`: the embedding of a subset `B` into `X`.
-* `TopPair.interPairSndHomeomorph A B`: the homeomorphism from the subspace of
-  `TopPair.interPair A B` onto `A ∩ B`, and `TopPair.interPairSndIso`, the same as an isomorphism
-  of `TopCat`.
+* `TopPair.interPairSndIso A B`: the isomorphism of `TopCat` from the subspace of
+  `TopPair.interPair A B` onto `A ∩ B` given by `Homeomorph.Set.preimageValInter A B`.
 * `TopPair.singularHomologyExcisionIso`: for subsets `A` and `B` whose interiors cover `X`, the
   excision isomorphism `Hₙ(A, A ∩ B) ≅ Hₙ(X, B)` of Tau Ceti's
   `TopPair.isIso_singularHomologyMap_excisionMap`.
@@ -123,42 +123,21 @@ section Subsets
 variable {X : TopCat.{w}} (A B : Set X)
 
 /-- The subspace of the pair `TopPair.interPair A B = (A, A ∩ B)`, which is the preimage of `B` in
-the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`.
-
-The domain is written as `Subtype.val ⁻¹' B` in `A`, the carrier of `(interPair A B).snd`:
-`simp` rewrites `(interPair A B).snd` by `MorphismProperty.Arrow.mk_left` inside the types of the
-coercions, so lemmas stated with it would not be in simp normal form. -/
-def interPairSndHomeomorph : ↥(Subtype.val ⁻¹' B : Set A) ≃ₜ ↥(A ∩ B) where
-  toFun x := ⟨x.val.val, x.val.property, x.property⟩
-  invFun y := ⟨⟨y.val, y.property.1⟩, y.property.2⟩
-  left_inv _ := rfl
-  right_inv _ := rfl
-  continuous_toFun := by fun_prop
-  continuous_invFun := by fun_prop
-
-@[simp]
-lemma coe_interPairSndHomeomorph_apply (x : ↥(Subtype.val ⁻¹' B : Set A)) :
-    (interPairSndHomeomorph A B x : X) = x.val.val :=
-  (rfl)
-
-@[simp]
-lemma interPairSndHomeomorph_symm_apply_coe (y : ↥(A ∩ B)) :
-    ((interPairSndHomeomorph A B).symm y).val = ⟨y.val, y.property.1⟩ :=
-  (rfl)
-
-/-- `TopPair.interPairSndHomeomorph A B` as an isomorphism in `TopCat`. -/
+the subspace `A`, is isomorphic in `TopCat` to the subspace `A ∩ B` of `X`, by
+`Homeomorph.Set.preimageValInter A B`. -/
 def interPairSndIso : (interPair A B).snd ≅ TopCat.of ↥(A ∩ B) :=
   TopCat.isoOfHomeo (X := (interPair A B).snd) (Y := TopCat.of ↥(A ∩ B))
-    (interPairSndHomeomorph A B)
+    (Homeomorph.Set.preimageValInter A B)
 
 @[simp]
 lemma interPairSndIso_hom_hom :
-    (interPairSndIso A B).hom.hom = (interPairSndHomeomorph A B).toContinuousMap :=
+    (interPairSndIso A B).hom.hom = (Homeomorph.Set.preimageValInter A B).toContinuousMap :=
   (rfl)
 
 @[simp]
 lemma interPairSndIso_inv_hom :
-    (interPairSndIso A B).inv.hom = (interPairSndHomeomorph A B).symm.toContinuousMap :=
+    (interPairSndIso A B).inv.hom =
+      (Homeomorph.Set.preimageValInter A B).symm.toContinuousMap :=
   (rfl)
 
 /-- The inverse of `TopPair.interPairSndIso A B` followed by the embedding of the subspace of
@@ -168,7 +147,7 @@ lemma interPairSndIso_inv_comp_map :
     (interPairSndIso A B).inv ≫ (interPair A B).map =
       TopCat.ofHom (ContinuousMap.inclusion Set.inter_subset_left) := by
   ext y
-  exact interPairSndHomeomorph_symm_apply_coe A B y
+  exact Homeomorph.Set.preimageValInter_symm_apply_coe A B y
 
 /-- The ambient map of the excision map `(A, A ∩ B) ⟶ (X, B)` is the inclusion of `A`. -/
 lemma excisionMap_fst : Hom.fst (excisionMap A B) = TopCat.ofHom (ContinuousMap.subtypeVal A) := by
