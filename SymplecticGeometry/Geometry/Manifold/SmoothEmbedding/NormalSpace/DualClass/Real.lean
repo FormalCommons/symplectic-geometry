@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Slice
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Simplex
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.RealThomClass
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClassIntCast
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Multiple
 
 /-!
@@ -17,8 +17,8 @@ Let `f : Z → X` be a smooth embedding of boundaryless manifolds with closed ra
 and second countable, and `o` an orientation of its normal bundle `ν`, of rank `r`. The *real
 relative dual class* `TauCeti.SmoothEmbedding.realRelDualClass f hn hdim hf o hr` is the class
 `relDualClassOf f hn hdim hf u ∈ Hʳ(X, X ∖ f(Z); ℝ)` of the real canonical Thom class
-`u = o.realCanonicalThomClass hr` (`Orientation/RealThomClass.lean`), with real chains and real
-values.
+`u = o.canonicalThomClassIntCast ℝ hr` (`Orientation/ThomClassIntCast.lean`), with real chains and
+real values.
 
 In the degree of the rank, `relDualClassOf` commutes with the real image of a pair
 (`TopPair.singularCohomologyIntCast`):
@@ -63,7 +63,7 @@ through integral chains, and the naturality of that comparison and of the pairin
 back to the pairing on `B`.
 
 When `Z` is connected, the real canonical Thom class is a Thom class with coefficients `ℝ`
-(`TauCeti.VectorBundleOrientation.isThomClass_realCanonicalThomClass`). So, by
+(`TauCeti.VectorBundleOrientation.isThomClass_canonicalThomClassIntCast`). So, by
 `TauCeti.SmoothEmbedding.exists_eq_smul_relDualClassOf` (`DualClass/Multiple.lean`), every class
 of `Hʳ(X, X ∖ f(Z); ℝ)` is a real multiple of the real relative dual class, and, by the exact
 sequence of the pair, every class of `Hʳ(X; ℝ)` that vanishes on `X ∖ f(Z)` is a real multiple
@@ -153,7 +153,7 @@ theorem relDualClassOf_singularCohomologyIntCast (f : SmoothEmbedding I J ∞ Z 
 /-- **The real relative dual class of a normally oriented submanifold.** For a smooth embedding
 `f : Z → X` with closed range and an orientation `o` of its normal bundle, of rank `r`, the class
 `relDualClassOf f hn hdim hf u ∈ Hʳ(X, X ∖ f(Z); ℝ)` of the real canonical Thom class
-`u = o.realCanonicalThomClass hr`, with real chains and real values. -/
+`u = o.canonicalThomClassIntCast ℝ hr`, with real chains and real values. -/
 noncomputable def realRelDualClass (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f))
     (o : letI := f.normalSpaceFiberBundle hn hdim
@@ -164,7 +164,7 @@ noncomputable def realRelDualClass (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ 
       (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r :=
   letI := f.normalSpaceFiberBundle hn hdim
   letI := f.normalSpaceVectorBundle hn hdim
-  f.relDualClassOf hn hdim hf (o.realCanonicalThomClass hr)
+  f.relDualClassOf hn hdim hf (o.canonicalThomClassIntCast ℝ hr)
 
 /-- The real relative dual class, unfolded. -/
 theorem realRelDualClass_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
@@ -176,7 +176,7 @@ theorem realRelDualClass_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ�
     letI := f.normalSpaceFiberBundle hn hdim
     letI := f.normalSpaceVectorBundle hn hdim
     f.realRelDualClass hn hdim hf o hr =
-      f.relDualClassOf hn hdim hf (o.realCanonicalThomClass hr) :=
+      f.relDualClassOf hn hdim hf (o.canonicalThomClassIntCast ℝ hr) :=
   (rfl)
 
 /-- **The real relative dual class is the real image of the relative dual class**
@@ -194,7 +194,7 @@ theorem realRelDualClass_eq_singularCohomologyIntCast (f : SmoothEmbedding I J �
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   subst hr
-  rw [realRelDualClass_def, o.realCanonicalThomClass_def,
+  rw [realRelDualClass_def, o.canonicalThomClassIntCast_def ℝ,
     relDualClassOf_singularCohomologyIntCast, relDualClass_def]
 
 /-- **The image of the real relative dual class in `Hʳ(X; ℝ)`** is the real image of the dual
@@ -226,7 +226,7 @@ theorem realRelDualClass_neg (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ�
     f.realRelDualClass hn hdim hf (-o) hr = -f.realRelDualClass hn hdim hf o hr := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
-  rw [realRelDualClass_def, realRelDualClass_def, o.realCanonicalThomClass_neg,
+  rw [realRelDualClass_def, realRelDualClass_def, o.canonicalThomClassIntCast_neg ℝ,
     relDualClassOf_neg]
 
 /-- **The normal slices of the real relative dual class.** Let `Φ` be a normalized tube of `f`,
@@ -494,7 +494,8 @@ theorem exists_eq_smul_realRelDualClass (f : SmoothEmbedding I J ∞ Z X) (hn : 
   let := f.normalSpaceVectorBundle hn hdim
   subst hr
   rw [realRelDualClass_def]
-  exact exists_eq_smul_relDualClassOf f hn hdim hf (o.isThomClass_realCanonicalThomClass rfl) c
+  exact exists_eq_smul_relDualClassOf f hn hdim hf
+    (o.isThomClass_canonicalThomClassIntCast ℝ rfl) c
 
 /-- **A real class vanishing off a connected submanifold is a multiple of its dual class.** For a
 smooth embedding `f : Z → X` with closed range and connected (so nonempty) source, and an
