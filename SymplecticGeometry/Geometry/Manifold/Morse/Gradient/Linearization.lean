@@ -52,7 +52,7 @@ theorem hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm (hf : ContMDiff �
       (exp (t • A)) (extChartAt 𝓘(ℝ, E) c c) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   exact (negGradientFlow g hf).hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero
-    ((g.contMDiff_neg_mgradient hf) c) (isMIntegralCurve_negGradientFlow g hf)
+    ((contMDiff_neg_mgradient_one hf) c) (isMIntegralCurve_negGradientFlow g hf)
     (neg_mgradient_eq_zero_of_mem_criticalPoints hc) hA t
 
 end SymplecticGeometry
