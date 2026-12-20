@@ -54,6 +54,25 @@ triple.
   in the same way, the second map of `S` is the map of relative chains of the inclusion
   `(Y, Y \ seg) ⟶ (Y, Y \ {q})` that defines `segmentCofiberDesc`, for any triple of nested
   subsets (`TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g`).
+* `SymplecticGeometry.CollarChartData.singularHomologyMap_closedStratumBoundaryPairToCollarTriple`:
+  in a Hausdorff space, the inclusion `closedStratumBoundaryPairToCollarTriple` induces in homology
+  the first two steps of `SymplecticGeometry.CollarChartData.localHomologyIso` (the homeomorphism
+  of `M^{<t}` with its preimage in `Y`, then the collar suspension
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso`) followed by the connecting map of the
+  triple `(Y, Y \ {q}, Y \ seg)`. The triple of the collar suspension is that of the segment
+  `TauCeti.IsCollar.collarSegment` in `Y`, which is the preimage of `seg` only up to
+  `SymplecticGeometry.CollarChartData.preimage_val_segment`; the proof generalizes the segment to
+  pass from one to the other, and compares the two inclusions of pairs on points.
+* In `SymplecticGeometry.CollarChartData`, the theorems
+  `homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap` and
+  `…_eq_δ`: for a morphism `φ : L.line t ⟶ R`, the map induced by `g`
+  followed by the change of coefficients along `φ` is the map induced by
+  `stratifiedChainsToPointCompl` of `M^{<t}` for the coboundaries into the line of `t` followed
+  by `φ`, then by the inclusion `closedStratumBoundaryPairToCollarTriple` with coefficients in `R`,
+  or equivalently, in a Hausdorff space, then by the two steps of `localHomologyIso` and the
+  connecting map of the triple with coefficients in `R`. The change of coefficients passes
+  through `stratifiedChainsToPointCompl` by `SymplecticGeometry.stratifiedChainsToPointCompl_comp`
+  and through maps of pairs by `TopPair.singularHomologyMap_singularHomologyCoefficientMap`.
 * `SymplecticGeometry.CollarChartData.segmentTripleArrowHom` and
   `SymplecticGeometry.CollarChartData.segmentCofiberDesc_comp_eqToHom`: the square from `f'` to
   `g ≫ S.f` given by the identity and `eqToHom`, and the factorization of `segmentCofiberDesc`,
@@ -284,6 +303,107 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
   refine (congrArg Subtype.val (c.closedStratumBoundaryPairToCollarTriple_fst_apply p x)).trans ?_
   exact (TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply
     (X := TopCat.of M) (preimage_mono Iio_subset_Iic_self) p.property x).symm
+
+/-! ### The map `g` with other coefficients, against the collar suspension -/
+
+omit [Finite S] in
+/-- In a Hausdorff space, the map in homology of the inclusion of pairs
+`closedStratumBoundaryPairToCollarTriple`, from `(M^{<t}, M^{<t} \ {p})` to
+`(M^{≤t} \ {q}, M^{≤t} \ c.segment)` for the point `q` of the collar segment at depth `1 / 2`, is
+the map of the homeomorphism of `M^{<t}` with its preimage in `M^{≤t}`, followed by the collar
+suspension `TauCeti.IsCollar.localHomologyCollarSuspensionIso` onto `Hₖ₊₁(M^{≤t}, M^{≤t} \ {q})`
+and by the connecting map of the triple `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`: the first
+two steps of `SymplecticGeometry.CollarChartData.localHomologyIso`, then that connecting map. -/
+theorem singularHomologyMap_closedStratumBoundaryPairToCollarTriple [T2Space M] (R : C)
+    (k : ℕ) :
+    TopPair.singularHomologyMap (c.closedStratumBoundaryPairToCollarTriple p) R k =
+      TauCeti.localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
+        (TauCeti.IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
+          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom ≫
+        TauCeti.TopTriple.singularHomologyδOfSubset R (X := TopCat.of (σ ⁻¹' Iic t))
+          c.compl_preimage_val_segment_subset (k + 1) k := by
+  -- The preimage of `c.segment` in `M^{≤t}` is `TauCeti.IsCollar.collarSegment` only up to
+  -- `c.preimage_val_segment`, so the segment is generalized to rewrite along that equality.
+  suffices key : ∀ K : Set (σ ⁻¹' Iic t),
+      K = TauCeti.IsCollar.collarSegment c.collar c.base →
+      ∀ (hKq : Kᶜ ⊆ {c.collar (c.base, TauCeti.CollarModel.half)}ᶜ)
+      (f : TopPair.ofSubset ({p}ᶜ : Set (TopCat.of (σ ⁻¹' Iio t))) ⟶
+        TauCeti.TopTriple.innerPair.obj
+          (TauCeti.TopTriple.ofSubset (X := TopCat.of (σ ⁻¹' Iic t)) hKq)),
+      (∀ x : σ ⁻¹' Iio t, ((TopPair.Hom.fst f x).val : M) = x) →
+      TopPair.singularHomologyMap f R k =
+        TauCeti.localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
+          (TauCeti.IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
+            c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom ≫
+          TauCeti.TopTriple.singularHomologyδOfSubset R (X := TopCat.of (σ ⁻¹' Iic t)) hKq
+            (k + 1) k from
+    key _ c.preimage_val_segment _ _ fun x ↦
+      congrArg Subtype.val (c.closedStratumBoundaryPairToCollarTriple_fst_apply p x)
+  rintro K rfl hKq f hf
+  rw [TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset,
+    TauCeti.localHomologyMap_def, ← TopPair.singularHomologyMap_comp]
+  congr 1
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  refine Subtype.ext (Subtype.ext ?_)
+  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    TauCeti.IsCollar.boundaryCollarSegmentMap_fst_apply, TopPair.ofSubsetMap_fst_apply, hf]
+  simp
+
+/-- **The map `g` with coefficients `φ`.** For a morphism `φ : L.line t ⟶ R`, the map induced in
+degree `j` by `g = closedStratumBoundaryToCollarTriple`, followed by the change of coefficients
+along `φ`, is the map induced by `stratifiedChainsToPointCompl` of `M^{<t}` for the coboundaries
+into the line of `t` followed by `φ`, read in Tau Ceti's relative chains of
+`(M^{<t}, M^{<t} \ {p})`, followed by the map of the inclusion of pairs
+`closedStratumBoundaryPairToCollarTriple` with coefficients in `R`. -/
+@[reassoc]
+theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap
+    {R : C} (φ : L.line t ⟶ R) (j : ℕ) :
+    homologyMap (c.closedStratumBoundaryToCollarTriple p L h hM) j ≫
+        TopPair.singularHomologyCoefficientMap φ _ j =
+      homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
+          (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p)
+          (fun s hs ↦ L.coboundaryToTop t s hs ≫ φ)
+          ((L.isTopSignCompatible_coboundaryToTop t p).comp φ) ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+        TopPair.singularHomologyMap (c.closedStratumBoundaryPairToCollarTriple p) R j := by
+  rw [closedStratumBoundaryToCollarTriple_def, ← Category.assoc, homologyMap_comp,
+    Category.assoc]
+  -- the homology map of `TopPair.singularChainComplexMap` is `TopPair.singularHomologyMap` only
+  -- after unfolding both, so the naturality is applied as a term
+  refine (congrArg (_ ≫ ·) (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
+    (c.closedStratumBoundaryPairToCollarTriple p) j)).trans ?_
+  rw [← Category.assoc,
+    stratifiedChainsToPointCompl_comp (he := L.isTopSignCompatible_coboundaryToTop t p),
+    TopPair.singularHomologyCoefficientMap_def, ← homologyMap_comp,
+    TopPair.singularChainComplexFunctor_map_app]
+  simp
+
+/-- **The map `g` with coefficients `φ`, against the collar suspension.** In a Hausdorff space,
+for a morphism `φ : L.line t ⟶ R`, the map induced in degree `j` by
+`g = closedStratumBoundaryToCollarTriple`, followed by the change of coefficients along `φ`, is
+the map induced by `stratifiedChainsToPointCompl` of `M^{<t}` for the coboundaries into the line of
+`t` followed by `φ`, to the local homology `Hⱼ(M^{<t}, M^{<t} \ {p}; R)`, followed by the first two
+steps of `SymplecticGeometry.CollarChartData.localHomologyIso` (the homeomorphism of `M^{<t}` with
+its preimage in `M^{≤t}`, and the collar suspension onto `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)` for the
+point `q` of the collar segment at depth `1 / 2`) and by the connecting map of the triple
+`(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)` with coefficients in `R`. -/
+theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap_eq_δ
+    [T2Space M] {R : C} (φ : L.line t ⟶ R) (j : ℕ) :
+    homologyMap (c.closedStratumBoundaryToCollarTriple p L h hM) j ≫
+        TopPair.singularHomologyCoefficientMap φ _ j =
+      homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
+          (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p)
+          (fun s hs ↦ L.coboundaryToTop t s hs ≫ φ)
+          ((L.isTopSignCompatible_coboundaryToTop t p).comp φ) ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+        TauCeti.localHomologyMap R _ c.preimageVal_symm_preimage_subset j ≫
+        (TauCeti.IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
+          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin j).hom ≫
+        TauCeti.TopTriple.singularHomologyδOfSubset R (X := TopCat.of (σ ⁻¹' Iic t))
+          c.compl_preimage_val_segment_subset (j + 1) j := by
+  rw [homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap,
+    singularHomologyMap_closedStratumBoundaryPairToCollarTriple]
 
 /-! ### The map at the collar point against the connecting map of the triple -/
 
