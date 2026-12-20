@@ -134,8 +134,7 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
       HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,
       localHomologyIsoOfIsOpenEmbedding_hom]
     refine (localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply R
-      U.isOpenEmbedding' x j ⟨_, hι.continuous⟩ (fun _ ↦ rfl) (T := {_})
-      (fun _ h ↦ hι.injective h) hpre _ _).trans ?_
+      U.isOpenEmbedding' x j _ (fun _ ↦ rfl) _ hpre _ _).trans ?_
     -- What is left is the local orientation of `ℝⁿ⁺¹` at `x` in the identity chart.
     rw [HomologicalOrientation.euclideanSpace_succ, Manifold.Orientation.euclideanSpace_eq_model,
       Manifold.Orientation.toHomologicalOrientation_model_apply]
