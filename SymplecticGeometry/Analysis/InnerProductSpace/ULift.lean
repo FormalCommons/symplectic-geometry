@@ -27,7 +27,9 @@ namespace ULift
 
 universe u
 
-variable {𝕜 E : Type*} [RCLike 𝕜] [SeminormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+section Inner
+
+variable {𝕜 E : Type*} [Inner 𝕜 E]
 
 instance : Inner 𝕜 (ULift.{u} E) :=
   ⟨fun x y ↦ ⟪x.down, y.down⟫_𝕜⟩
@@ -39,11 +41,19 @@ theorem inner_def (x y : ULift.{u} E) : ⟪x, y⟫_𝕜 = ⟪x.down, y.down⟫_�
 theorem inner_up (x y : E) : ⟪(up x : ULift.{u} E), up y⟫_𝕜 = ⟪x, y⟫_𝕜 :=
   (rfl)
 
+@[simp]
+theorem inner_down (x y : ULift.{u} E) : ⟪x.down, y.down⟫_𝕜 = ⟪x, y⟫_𝕜 :=
+  (rfl)
+
+end Inner
+
+variable {𝕜 E : Type*} [RCLike 𝕜] [SeminormedAddCommGroup E] [InnerProductSpace 𝕜 E]
+
 instance : InnerProductSpace 𝕜 (ULift.{u} E) where
-  norm_sq_eq_re_inner x := by simp [inner_def]
-  conj_inner_symm x y := by simp [inner_def]
-  add_left x y z := by simp [inner_def, inner_add_left]
-  smul_left x y r := by simp [inner_def, inner_smul_left]
+  norm_sq_eq_re_inner x := by simp [inner_def, -inner_down]
+  conj_inner_symm x y := by simp [inner_def, -inner_down]
+  add_left x y z := by simp [inner_def, -inner_down, inner_add_left]
+  smul_left x y r := by simp [inner_def, -inner_down, inner_smul_left]
 
 end ULift
 
