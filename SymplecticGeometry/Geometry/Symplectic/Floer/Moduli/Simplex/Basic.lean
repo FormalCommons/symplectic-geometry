@@ -14,6 +14,8 @@ public import TauCeti.Geometry.Symplectic.Hamiltonian.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
+import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed
+import TauCeti.Topology.Instances.Real.Periodic
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -82,8 +84,8 @@ simplex that index broken trajectories do not involve Floer data, and are in
   whose suprema `Floer.JHSimplex.variation` sums are bounded above, so that each supremum is their
   least upper bound (`Floer.JHSimplex.abs_fderivWithin_extend_H_le_iSup`). The partial
   derivative is continuous on the simplex times `ℝ × M`
-  (`ContMDiffOn.continuousOn_fderivWithin_fst`), and by periodicity the
-  time may be taken in `[0, 1]`, so that a compact set carries all the values.
+  (`ContMDiffOn.continuousOn_fderivWithin_fst`) and periodic in time, so it is bounded
+  (`Function.Periodic.exists_bound_of_continuous_uncurry`).
 
 ## References
 
@@ -296,30 +298,32 @@ theorem bddAbove_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimple
       |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
         (orderPolytope (Fin n)) p.1 (Pi.single j 1)|) := by
   obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-  have hc := (ContMDiffOn.continuousOn_fderivWithin_fst
-    (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty)
-    (hH.of_le (by simp))).clm_apply (continuousOn_const (c := (Pi.single j 1 : Fin n → ℝ)))
-  have hK : IsCompact (orderPolytope (Fin n) ×ˢ (Icc (0 : ℝ) 1 ×ˢ (univ : Set M))) :=
-    isCompact_orderPolytope.prod (isCompact_Icc.prod isCompact_univ)
-  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn
-    (hc.mono (prod_mono subset_rfl (subset_univ _)))
-  refine ⟨C, ?_⟩
-  rintro _ ⟨⟨x, t, y⟩, rfl⟩
-  -- By periodicity the time may be taken in `[0, 1)`.
-  have hper : (fun z ↦ σ.H z t y) = fun z ↦ σ.H z (Int.fract t) y := by
-    funext z
-    have h := congrFun ((show Function.Periodic (σ.H z) 1 from σ.periodic z).sub_int_mul_eq
-      (x := t) ⌊t⌋) y
-    rw [mul_one, Int.self_sub_floor] at h
-    exact h.symm
-  have hx := hC (x, Int.fract t, y)
-    ⟨x.property, ⟨Int.fract_nonneg t, (Int.fract_lt_one t).le⟩, mem_univ _⟩
-  rw [Real.norm_eq_abs] at hx
-  dsimp only
-  rwa [hper, fderivWithin_congr (f := fun z ↦ H' z (Int.fract t) y) ?_ ?_]
-  · intro z hz
-    exact (Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩).trans (by rw [← hH'])
-  · exact (Subtype.val_injective.extend_apply _ _ x).trans (by rw [← hH'])
+  -- `H'` as a function of a point of `Fin n → ℝ` and a point of the manifold `ℝ × M`.
+  have hH₂ : ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod (𝓘(ℝ).prod I)) 𝓘(ℝ) (⊤ : ℕ∞)
+      (Function.uncurry fun (z : Fin n → ℝ) (q : ℝ × M) ↦ H' z q.1 q.2)
+      (orderPolytope (Fin n) ×ˢ univ) := by
+    exact hH.comp (contMDiff_fst.prodMk_space (contMDiff_fst.comp contMDiff_snd) |>.prodMk
+      (contMDiff_snd.comp contMDiff_snd)).contMDiffOn fun p hp ↦ ⟨⟨hp.1, mem_univ _⟩, mem_univ _⟩
+  have hc := (hH₂.continuousOn_fderivWithin_fst
+    (uniqueDiffOn_convex convex_orderPolytope interior_orderPolytope_nonempty) (by simp)).clm_apply
+    (continuousOn_const (c := (Pi.single j 1 : Fin n → ℝ)))
+  -- On the simplex, the function extended by `0` agrees with `H'`.
+  have heq (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
+      fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
+        (orderPolytope (Fin n)) x = fderivWithin ℝ (H' · t y) (orderPolytope (Fin n)) x :=
+    fderivWithin_congr (fun z hz ↦ (Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩).trans
+      (by rw [← hH'])) ((Subtype.val_injective.extend_apply _ _ x).trans (by rw [← hH']))
+  have : CompactSpace (orderPolytope (Fin n)) :=
+    isCompact_iff_compactSpace.1 isCompact_orderPolytope
+  obtain ⟨C, hC⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
+    (X := orderPolytope (Fin n) × M) (c := 1)
+    (f := fun t q ↦ fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t q.2) 0)
+      (orderPolytope (Fin n)) q.1 (Pi.single j 1))
+    (fun t ↦ funext fun q ↦ by simp only [σ.periodic]) one_ne_zero (by
+      simp only [Function.uncurry_def, heq]
+      exact hc.comp_continuous (continuous_subtypeVal.comp continuous_snd.fst |>.prodMk
+        (continuous_fst.prodMk continuous_snd.snd)) fun p ↦ ⟨p.2.1.property, mem_univ _⟩)
+  exact ⟨C, by rintro _ ⟨⟨x, t, y⟩, rfl⟩; exact hC t (x, y)⟩
 
 /-- On a compact manifold, each value `|∂_j H (x, t, y)|` is at most the supremum of these values
 in `Floer.JHSimplex.variation`. -/
@@ -329,24 +333,10 @@ theorem abs_fderivWithin_extend_H_le_iSup [CompactSpace M] (σ : JHSimplex ω n)
         x (Pi.single j 1)| ≤
       ⨆ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
         |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-          (orderPolytope (Fin n)) x (Pi.single j 1)| := by
-  obtain ⟨C, hC⟩ := σ.bddAbove_range_abs_fderivWithin_extend_H j
-  have hle (x : orderPolytope (Fin n)) (t : ℝ) (y : M) :
-      |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-        (orderPolytope (Fin n)) x (Pi.single j 1)| ≤ C :=
-    hC ⟨(x, t, y), rfl⟩
-  have hC₀ : 0 ≤ C := (abs_nonneg _).trans (hle x t y)
-  have hle' (x : orderPolytope (Fin n)) (t : ℝ) :
-      ⨆ y : M, |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-        (orderPolytope (Fin n)) x (Pi.single j 1)| ≤ C :=
-    Real.iSup_le (hle x t) hC₀
-  calc _ ≤ ⨆ y : M, |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-        (orderPolytope (Fin n)) x (Pi.single j 1)| :=
-        le_ciSup ⟨C, by rintro _ ⟨y, rfl⟩; exact hle x t y⟩ y
-    _ ≤ ⨆ (t : ℝ) (y : M), |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
-        (orderPolytope (Fin n)) x (Pi.single j 1)| :=
-        le_ciSup ⟨C, by rintro _ ⟨t, rfl⟩; exact hle' x t⟩ t
-    _ ≤ _ := le_ciSup ⟨C, by rintro _ ⟨x, rfl⟩; exact Real.iSup_le (hle' x) hC₀⟩ x
+          (orderPolytope (Fin n)) x (Pi.single j 1)| :=
+  le_ciSup₃_of_bddAbove (f := fun (x : orderPolytope (Fin n)) (t : ℝ) (y : M) ↦
+    |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0) (orderPolytope (Fin n)) x
+      (Pi.single j 1)|) (σ.bddAbove_range_abs_fderivWithin_extend_H j) x t y
 
 /-- The **constant family** of Floer data over the `n`-simplex: the structure `J` and the
 time-dependent Hamiltonian `H` at every point. It asks of `J` that it be compatible with `ω`, and
