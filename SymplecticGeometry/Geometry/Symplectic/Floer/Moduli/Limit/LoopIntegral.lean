@@ -13,8 +13,8 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.CauchySchwarz
 /-!
 # Line integrals along the loops of a pseudoholomorphic cylinder
 
-Let `ω` be a nondegenerate two-form on a manifold `M`, and `J_t` a family of almost complex
-structures, `t ∈ [0, 1]`, tamed by `ω` and continuous in a chart at `p` over a compact set `K` of
+Fix almost complex structures `J_t` on `M`, for `t ∈ [0, 1]`, and a nondegenerate `ω`; let the
+structures be tamed by `ω` and continuous in a chart at `p` over a compact set `K` of
 chart coordinates. For a one-form `α`, continuous in the same chart over `K`, this file bounds the
 line integral of `α` along a loop `t ↦ v (b, t)` of a `C¹` map `v : ℝ × ℝ → M` that solves
 `∂ₛ v + J_t(v) ∂ₜ v = 0` on `{b} × [0, 1]` with values in `K`:
