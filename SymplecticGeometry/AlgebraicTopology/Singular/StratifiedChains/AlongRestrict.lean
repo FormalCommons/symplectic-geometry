@@ -9,7 +9,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Alo
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedRestrict
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
-public import TauCeti.Data.Set.Image
 import SymplecticGeometry.Algebra.Homology.Embedding.DownNatAdd
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 

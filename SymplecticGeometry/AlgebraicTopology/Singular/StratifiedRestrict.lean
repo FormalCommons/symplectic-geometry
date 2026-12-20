@@ -60,8 +60,9 @@ chains to a closed stratum built from these data,
   `SymplecticGeometry.stratumChainsRestrictPreimageIso`: for a point `p` of `σ ⁻¹' T`, the same
   isomorphisms for the constant families `{p}` of `M` and of `σ ⁻¹' T`, between the pairs
   `SymplecticGeometry.stratumPair` and the chains `SymplecticGeometry.stratumChains`, and their
-  lemmas as cases of those along families. Besides, the isomorphism of pairs commutes with the
-  inclusions into `(M, M \ {p})`
+  lemmas as cases of those along families. The isomorphism of pairs commutes with the inclusions
+  of closed strata (`SymplecticGeometry.stratumPairRestrictPreimageIso_hom_comp_stratumPairMap`),
+  a `simp` lemma at a point. Besides, it commutes with the inclusions into `(M, M \ {p})`
   (`SymplecticGeometry.stratumPairRestrictPreimageIso_hom_comp_restrictPreimagePairMap`); so the
   isomorphism of chains, followed by the map into the relative chains of `(M, M \ {p})`, is the
   map of the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by
@@ -380,6 +381,15 @@ abbrev stratumPairRestrictPreimageIso (s : T) :
   stratumPairAlongRestrictPreimageIso σ hT (fun _ ↦ {p.val}) (fun _ ↦ {p}) s
     (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).subset)
     (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).superset)
+
+/-- The isomorphism of pairs of closed strata commutes with the inclusions of closed strata. -/
+@[reassoc (attr := simp)]
+theorem stratumPairRestrictPreimageIso_hom_comp_stratumPairMap {s t : T} (hst : s ≤ t) :
+    (stratumPairRestrictPreimageIso hT p s).hom ≫
+        stratumPairMap σ p.val (Subtype.coe_le_coe.2 hst) =
+      stratumPairMap (T.restrictPreimage σ) p hst ≫
+        (stratumPairRestrictPreimageIso hT p t).hom :=
+  stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap σ hT _ _ _ _ hst _ _
 
 /-- The isomorphism of pairs of closed strata, followed by the inclusion of the pair of the closed
 stratum of `s` in `M` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum of
