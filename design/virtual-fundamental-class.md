@@ -392,10 +392,12 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
 - `orientationSheaf_isLocallyConstant`, for any model with corners `I`, and
   the same for the interior: the sheaves are locally isomorphic to the
   constant sheaf `k`;
-- `orientationSheaf_shortExact`: the sequence
+- `orientationSheaf_shortExact`, in
+  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
+  the sequence
   $0\to\mathfrak o_{M\,\mathrm{rel}\,\partial}\to\mathfrak o_M\to
-  i_*\mathfrak o_{\partial M}\to 0$ of Pardon's (A.6.3), the last map from
-  the connecting map of the pair $(M,\partial M)$, exact on stalks;
+  i_*\mathfrak o_{\partial M}\to 0$ of Pardon's (A.6.3), the last map
+  `orientationSheafBoundaryMap` (below), short exact;
 - `orientationSheafStalkIso`, in
   `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`
   with `orientationSheafBoundaryIso`: at a boundary point the stalk of

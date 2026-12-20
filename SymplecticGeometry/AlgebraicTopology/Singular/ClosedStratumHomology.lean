@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.ClosedStratumCofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
-public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber
+public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Basic
 import TauCeti.Algebra.Homology.Linear
 import TauCeti.Topology.Stratification.Dimension
 

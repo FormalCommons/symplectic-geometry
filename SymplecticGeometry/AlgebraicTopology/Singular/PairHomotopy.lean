@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
-# Naturality of the chain homotopies of homotopies of pairs
+# Chain homotopies of homotopies of pairs
 
 A homotopy `H` between maps of topological pairs induces a chain homotopy
 `TopPair.Homotopy.singularChainComplexMap` between the induced maps of relative singular chain
@@ -28,6 +28,13 @@ homotopies of pairs and the relative chain maps are the absolute ones on the quo
 with the quotient maps written as `TopPair.singularChainComplexπFst`).
 
 This is the naturality of the prism operator, in its relative form.
+
+The file also shows that a homotopy equivalence of pairs, that is, maps of pairs `f : P ⟶ P'` and
+`g : P' ⟶ P` with homotopies of maps of pairs `f ≫ g ≃ 𝟙 P` and `g ≫ f ≃ 𝟙 P'`, induces a chain
+homotopy equivalence of relative singular chains (`TopPair.singularChainComplexHomotopyEquiv`),
+so that the chain maps of `f` and `g` are quasi-isomorphisms
+(`TopPair.quasiIso_singularChainComplexMap`). This is the chain-level form of Tau Ceti's
+`TopPair.isIso_singularHomologyMap`, which gives the isomorphisms on relative homology.
 
 ## References
 
@@ -86,5 +93,49 @@ lemma singularChainComplexMap_hom_comm (H : Homotopy f g) (H' : Homotopy f' g') 
   exact h
 
 end TopPair.Homotopy
+
+namespace TopPair
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C] {P P' : TopPair.{w}}
+
+/-- **A homotopy equivalence of pairs induces a chain homotopy equivalence of relative singular
+chains**: maps of pairs `f : P ⟶ P'` and `g : P' ⟶ P` with homotopies of maps of pairs
+`f ≫ g ≃ 𝟙 P` and `g ≫ f ≃ 𝟙 P'` give a chain homotopy equivalence from the relative singular
+chains of `P` to those of `P'`, with coefficients in `R`, whose maps are the chain maps of `f` and
+`g` and whose homotopies come from the chain homotopies of the two homotopies of pairs. -/
+noncomputable def singularChainComplexHomotopyEquiv (f : P ⟶ P') (g : P' ⟶ P)
+    (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
+    HomotopyEquiv (P.singularChainComplex R) (P'.singularChainComplex R) where
+  hom := singularChainComplexMap f R
+  inv := singularChainComplexMap g R
+  homotopyHomInvId :=
+    (_root_.Homotopy.ofEq (singularChainComplexMap_comp f R g).symm).trans <|
+      (H.singularChainComplexMap R).trans (.ofEq (singularChainComplexMap_id P R))
+  homotopyInvHomId :=
+    (_root_.Homotopy.ofEq (singularChainComplexMap_comp g R f).symm).trans <|
+      (H'.singularChainComplexMap R).trans (.ofEq (singularChainComplexMap_id P' R))
+
+@[simp]
+theorem singularChainComplexHomotopyEquiv_hom (f : P ⟶ P') (g : P' ⟶ P)
+    (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
+    (singularChainComplexHomotopyEquiv f g H H' R).hom = singularChainComplexMap f R :=
+  (rfl)
+
+@[simp]
+theorem singularChainComplexHomotopyEquiv_inv (f : P ⟶ P') (g : P' ⟶ P)
+    (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
+    (singularChainComplexHomotopyEquiv f g H H' R).inv = singularChainComplexMap g R :=
+  (rfl)
+
+/-- **A homotopy equivalence of pairs induces a quasi-isomorphism of relative singular chains**:
+if `g : P' ⟶ P` is inverse to the map of pairs `f : P ⟶ P'` up to homotopies of maps of pairs,
+then the chain map of `f` on relative singular chains is a quasi-isomorphism. Applied to `g`, with
+the two homotopies exchanged, it says the same of the chain map of `g`. -/
+theorem quasiIso_singularChainComplexMap [CategoryWithHomology C] (f : P ⟶ P') (g : P' ⟶ P)
+    (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
+    QuasiIso (singularChainComplexMap f R) :=
+  (singularChainComplexHomotopyEquiv f g H H' R).quasiIso_hom
+
+end TopPair
 
 end
