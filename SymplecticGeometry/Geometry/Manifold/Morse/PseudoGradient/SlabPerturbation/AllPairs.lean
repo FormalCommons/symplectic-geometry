@@ -15,7 +15,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.InvariantSets
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Transversality
-import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
+import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
 
 /-!
@@ -65,7 +65,7 @@ exceptional null sets, over `n : ℕ` and the finitely many pairs of critical po
 together. Finally, the orbit of a point of the stable set of `q`
 enters the band around `f q` at some integer time, and transversality of the two invariant sets
 propagates back along the flow
-(`IsAdaptedPseudoGradient.span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff`).
+(`Flow.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff`).
 
 The proof adapts Tau Ceti's private declarations `exists_pos_ae_transverseAtLevel`,
 `exists_pos_ae_forall_transverseAtLevel`, `transverseAtLevel_of_forall_nat`,
@@ -227,8 +227,9 @@ theorem exists_pos_ae_forall_span_unstableSet_sup_span_stableSet_add_sum_smul_eq
     (by rw [hφ, hTn]; exact hn)
     (by rw [hφ, hTn]; exact Flow.isInvariant_stableSet φ q n hys)
   rw [hφ, hTn] at key
-  exact (hXs.span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff
-    (Flow.isInvariant_unstableSet φ p) (Flow.isInvariant_stableSet φ q) n (φ T x)).1 key
+  exact (Flow.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff
+    hXs.contMDiff_flow_apply (by simp) (Flow.isInvariant_unstableSet φ p)
+    (Flow.isInvariant_stableSet φ q) n (φ T x)).1 key
 
 end IsAdaptedPseudoGradient
 
