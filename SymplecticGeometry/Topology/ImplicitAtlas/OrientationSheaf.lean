@@ -47,6 +47,8 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`);
 * `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto and
   invariant under `Γ_I`;
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
+  `X_I^reg` pulled back to `Z_I`;
 * `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the
   `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I`, the restriction
   (`SymplecticGeometry.EquivariantStructure.restrict`) of the orientation sheaf of `X_I^reg` to
@@ -206,22 +208,38 @@ variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)]
 
 variable (k : Type w) [CommRing k]
 
+/-- **The orientation sheaf of `X_I^reg` restricted to the regular zero set** `Z_I`: the
+pullback (`CategoryTheory.Sheaf.pullback`) of the orientation sheaf of `X_I^reg` along the
+inclusion `Z_I → X_I^reg`. -/
+-- Exposed: the equivariant structures below have the pullback in their types, and their
+-- statements and those of later files see this sheaf as that pullback.
+@[expose] def regZeroSetOrientationSheaf (I : Finset A) :
+    (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
+  letI := 𝒜.regLocusChartedSpace I
+  (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+
+theorem regZeroSetOrientationSheaf_def (I : Finset A) :
+    𝒜.regZeroSetOrientationSheaf k I =
+      letI := 𝒜.regLocusChartedSpace I
+      (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
+        (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
+  (rfl)
+
 /-- **The `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set** `Z_I`: the
 restriction `SymplecticGeometry.EquivariantStructure.restrict` to `Z_I` of the orientation sheaf
 of `X_I^reg` with its equivariant structure `regLocusOrientationSheafEquivariantStructure`,
 twisted (`SymplecticGeometry.EquivariantStructure.twist`) by the orientation line
 `k ⊗ o_(E_I)` of `E_I = ∏_(α ∈ I) E_α` with the action of `Γ_I` by the signs of the
 determinants. Its sections over `W` are the linear maps from `k ⊗ o_(E_I)` to the sections over
-`W` of the restricted orientation sheaf. -/
+`W` of the restricted orientation sheaf `regZeroSetOrientationSheaf`. -/
 def regZeroSetOrientationEquivariantStructure (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     EquivariantStructure
       (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
         (𝒜.mapsTo_regLocusAct_regZeroSet I))
       ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-        ((Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
-          (orientationSheaf k (𝒜.regLocus I)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))) :=
+        (𝒜.regZeroSetOrientationSheaf k I)) :=
   ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
     (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
       ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
@@ -283,27 +301,18 @@ restricted orientation sheaf gives back `φ`. -/
 theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I : Finset A)
     (U : Opens (TopCat.of (𝒜.footprint I)))
     (φ : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
-      (letI := 𝒜.regLocusChartedSpace I;
-        (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
-          (orientationSheaf k (𝒜.regLocus I)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).obj.obj
+      (𝒜.regZeroSetOrientationSheaf k I).obj.obj
         (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))) :
     (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetFootprint I))
         ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (letI := 𝒜.regLocusChartedSpace I;
-            (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
-              (orientationSheaf k (𝒜.regLocus I)
-                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))))) U).inv φ ∈
+          (𝒜.regZeroSetOrientationSheaf k I)) U).inv φ ∈
         (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
           (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U ↔
       ∀ g : (α : I) → Γ α,
         ((((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
             (𝒜.mapsTo_regLocusAct_regZeroSet I)).iso g).hom.app
               (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))).hom ∘ₗ
-          ((letI := 𝒜.regLocusChartedSpace I;
-            (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
-              (orientationSheaf k (𝒜.regLocus I)
-                (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))).obj.map
+          ((𝒜.regZeroSetOrientationSheaf k I).obj.map
             (eqToHom (congrArg op (map_actionHom_obj_map_obj _
               (𝒜.regZeroSetFootprint_restrictAction I) g U).symm))).hom ∘ₗ φ.hom ∘ₗ
           (Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k g⁻¹ = φ.hom := by
