@@ -17,7 +17,8 @@ the value `none` by `i`. It can fail to be injective only where `q` takes both v
 Where `q` avoids `none` on the image of an injective map `s : κ → ι`, it restricts along `s` to an
 embedding `κ ↪ α`.
 
-Along `some`, the map `e.optionMap` of an embedding `e : α ↪ β` is `e` followed by `some`.
+Along `some`, the map `e.optionMap` of an embedding `e : α ↪ β` is `e` followed by `some`, and an
+embedding followed by `some` never takes the value `none`.
 
 In the other direction, an embedding `q : ι ↪ β` that takes at most one value outside a predicate
 `p` gives an embedding `ι ↪ Option {b // p b}`, which sends the position of that value to `none`.
@@ -34,6 +35,8 @@ In the other direction, an embedding `q : ι ↪ β` that takes at most one valu
   `none` factors through `some`.
 * `Function.Embedding.some_trans_optionMap`: `some` followed by `e.optionMap` is `e` followed by
   `some`.
+* `Function.Embedding.none_notMem_range_trans_some`: an embedding followed by `some` misses
+  `none`.
 * `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
   gives an embedding into `Option {b // p b}`.
 -/
@@ -91,6 +94,11 @@ theorem exists_eq_trans_some_of_ne_none (h : ∀ k, q k ≠ none) :
 theorem some_trans_optionMap {β : Type*} (e : α ↪ β) :
     Function.Embedding.some.trans e.optionMap = e.trans Function.Embedding.some :=
   ext fun _ ↦ rfl
+
+/-- The value `none` is not taken by an embedding followed by `some`. -/
+theorem none_notMem_range_trans_some (e : ι ↪ α) :
+    none ∉ Set.range (e.trans Function.Embedding.some) :=
+  fun ⟨_, h⟩ ↦ Option.some_ne_none _ h
 
 /-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
 to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding

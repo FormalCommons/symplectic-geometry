@@ -312,28 +312,28 @@ theorem surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionIn
     Surjective.of_comp_iff _ (NormedSpace.fromTangentSpace _).surjective]
 
 /-- **Regularity in a chart at an interior point.** Let `B` be a `C¹` manifold modelled on the
-half-space `𝓡∂ (d + 1)` and `V` a `C¹` vector bundle, and let `x = (b, v)` be a point of `X_I` with
-`b` an interior point of `B` in the source of `φ = extChartAt (𝓡∂ (d + 1)) b₀` and in the base set
+half-space `𝓡∂ (m + 1)` and `V` a `C¹` vector bundle, and let `x = (b, v)` be a point of `X_I` with
+`b` an interior point of `B` in the source of `φ = extChartAt (𝓡∂ (m + 1)) b₀` and in the base set
 of `e = trivializationAt F V b₀`, at which `s` is differentiable. Then `x` is a regular point of
 `X_I` exactly when the derivative of `f_I` at `(φ b, v)` is onto `F`; the condition of
 `regLocus` over the boundary of `B` does not apply, since `b` is not a boundary point. -/
-theorem mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart {d : ℕ}
-    {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
-    [IsManifold (𝓡∂ (d + 1)) 1 B] {V : B → Type*} [TopologicalSpace (TotalSpace F V)]
+theorem mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart {m : ℕ}
+    {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (m + 1)) B]
+    [IsManifold (𝓡∂ (m + 1)) 1 B] {V : B → Type*} [TopologicalSpace (TotalSpace F V)]
     [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)] [∀ b, TopologicalSpace (V b)]
-    [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V (𝓡∂ (d + 1))]
-    {s : (b : B) → V b} {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b₀ : B}
-    (x : thickening s I) (hφ : x.val.1 ∈ (extChartAt (𝓡∂ (d + 1)) b₀).source)
+    [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V (𝓡∂ (m + 1))]
+    {s : (b : B) → V b} {I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} {b₀ : B}
+    (x : thickening s I) (hφ : x.val.1 ∈ (extChartAt (𝓡∂ (m + 1)) b₀).source)
     (he : x.val.1 ∈ (trivializationAt F V b₀).baseSet)
-    (hint : (𝓡∂ (d + 1)).IsInteriorPoint x.val.1)
-    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+    (hint : (𝓡∂ (m + 1)).IsInteriorPoint x.val.1)
+    (hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.1) :
     x ∈ regLocus s I ↔ Surjective (fderiv ℝ (thickenedSectionInChart s I b₀)
-      (extChartAt (𝓡∂ (d + 1)) b₀ x.val.1, x.val.2)) := by
+      (extChartAt (𝓡∂ (m + 1)) b₀ x.val.1, x.val.2)) := by
   rw [mem_regLocus, mem_transverseLocus,
     ← surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
       x hφ he hint hs]
-  -- `h` says that `b` lies in `(𝓡∂ (d + 1)).boundary B`, which is the set of boundary points.
+  -- `h` says that `b` lies in `(𝓡∂ (m + 1)).boundary B`, which is the set of boundary points.
   exact and_iff_left fun h ↦
     ((ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint _).1 hint h).elim
 
