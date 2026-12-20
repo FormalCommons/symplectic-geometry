@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cellular.RelativeSubcomplex
 public import TauCeti.AlgebraicTopology.Cellular.Comparison
 import SymplecticGeometry.AlgebraicTopology.Singular.Triple
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.AlgebraicTopology.Cellular.Naturality
 
 /-!
@@ -184,8 +185,8 @@ private theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ_aux (n :
       ((hEEXD (n + 1)).trans (hXDXE (n + 1))) _ fun _ ↦ by
         simp only [ofInclusionInclusion_comp, Hom.fst_comp, skeletonBasePairToComplex_fst,
           SetLike.coe_sort_coe, TopCat.hom_comp, ConcreteCategory.hom_ofHom,
-          ContinuousMap.comp_apply, ofInclusionInclusion_fst_apply]
-        exact ContinuousMap.inclusion_apply_coe _ _).trans
+          ContinuousMap.comp_apply, ofInclusionInclusion_fst_apply,
+          ContinuousMap.inclusion_apply]).trans
     (eq_ofInclusionInclusion (X := TopCat.of X) subset_rfl
       ((hEEXD (n + 1)).trans (hXDXE (n + 1))) _ fun x ↦ by
         simp only [SetLike.coe_sort_coe, Hom.fst_comp, skeletonBasePairMap_fst, TopCat.hom_comp,
@@ -203,8 +204,7 @@ private theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ_aux (n :
           ofInclusionInclusion hXC h₂ hX00 subset_rfl) fun _ ↦ by
         simp only [Hom.fst_comp, skeletonBasePairToComplex_fst, SetLike.coe_sort_coe,
           TopCat.hom_comp, ConcreteCategory.hom_ofHom, ContinuousMap.comp_apply,
-          ofInclusionInclusion_fst_apply]
-        exact ContinuousMap.inclusion_apply_coe _ _).symm,
+          ofInclusionInclusion_fst_apply, ContinuousMap.inclusion_apply]).symm,
     TopPair.singularHomologyMap_comp] at e1
   simp only [Category.assoc] at e1 ⊢
   rw [← reassoc_of% e1, ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp, eL,
