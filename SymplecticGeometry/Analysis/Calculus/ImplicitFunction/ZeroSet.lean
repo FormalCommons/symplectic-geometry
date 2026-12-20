@@ -33,9 +33,7 @@ a linear functional whose sign cuts out the half-space, is
 ## Main results
 
 * `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq`: the chart above, on a set
-  `S` with `S ∩ V = {y | f y = 0} ∩ V`.
-* `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet`: the chart above, on the zero set of
-  `f`.
+  `S` with `S ∩ V = {y | f y = 0} ∩ V`, such as the zero set of `f` itself.
 
 ## References
 
@@ -106,23 +104,6 @@ theorem exists_openPartialHomeomorph_zeroSet_of_inter_eq {f : E → F} {D : E �
     exact hψV hy
   · rw [OpenPartialHomeomorph.subtypeCoord_apply]
     exact congrArg Prod.snd (hψ y)
-
-/-- **The implicit function chart of a zero set with an extra coordinate.** Let `V` be an
-open subset of a finite-dimensional real space `E`, and let `x ∈ V` be a zero of `f : E → F` at
-which `f` has strict derivative `D`, and let `g : E → G` have strict derivative `g'` at `x`, with
-`D.prod g'` onto. Then, with `n + dim F + dim G = dim E`, there is an open partial homeomorphism
-from the zero set of `f` to `EuclideanSpace ℝ (Fin n) × G` whose source contains `x` and lies in
-`V`, and whose `G`-component is `g`. Tau Ceti's
-`TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet` builds the same chart
-for the thickened sections of an implicit atlas. -/
-theorem exists_openPartialHomeomorph_zeroSet {f : E → F} {D : E →L[ℝ] F} {g : E → G}
-    {g' : E →L[ℝ] G} {V : Set E} (hV : IsOpen V) (x : {y : E | f y = 0}) (hxV : (x : E) ∈ V)
-    (hf : HasStrictFDerivAt f D x) (hg : HasStrictFDerivAt g g' x)
-    (hsurj : Surjective (D.prod g')) :
-    ∃ n : ℕ, n + finrank ℝ F + finrank ℝ G = finrank ℝ E ∧
-      ∃ e : OpenPartialHomeomorph {y : E | f y = 0} (EuclideanSpace ℝ (Fin n) × G),
-        x ∈ e.source ∧ (∀ y ∈ e.source, (y : E) ∈ V) ∧ ∀ y, (e y).2 = g y :=
-  exists_openPartialHomeomorph_zeroSet_of_inter_eq hV rfl x hxV hf hg hsurj
 
 end HasStrictFDerivAt
 
