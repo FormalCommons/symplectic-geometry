@@ -25,6 +25,9 @@ putting the factors of `s'` in place of `s.factor i` gives the factors of a stra
   factors of `s'` in place of the factor `i`.
 * `FlowModule.exists_le_factors_eq_mem_strata`: if `s` and `s'` are strata of a flow module
   `W`, that stratum is a stratum of `W`.
+* `Stratum.exists_le_prod_top_or_le_face_top`: a stratum other than the top one lies below the
+  product of the top strata of the sources of a product map, or below the face of the top
+  stratum of the source of a face map.
 
 ## Implementation notes
 
@@ -116,6 +119,27 @@ stratum of `t` below `s` whose factors are those of `s` before the factor `i`, t
 theorem exists_le_factors_eq (s : Stratum t) (i : Fin s.m) (s' : Stratum (s.factor i)) :
     ∃ r ≤ s, r.factors = s.factors.take i ++ s'.factors ++ s.factors.drop (i + 1) :=
   s.exists_le_factors_eq_aux i rfl s'
+
+/-- A stratum of `t` other than the top one lies below the product of the top strata of the two
+sources of a product map into `t`, or below the face of the top stratum of the source of a face
+map into `t`: split off its first factor if it has several, and otherwise remove a vertex that it
+misses. -/
+theorem exists_le_prod_top_or_le_face_top {s : Stratum t} (hs : s ≠ top t) :
+    (∃ (t₁ t₂ : Triple P) (h : t.IsProd t₁ t₂), s ≤ prod h (top t₁) (top t₂)) ∨
+      ∃ (t' : Triple P) (k : ℕ) (h : t.IsFace k t'), s ≤ (top t').face h := by
+  rcases Nat.lt_or_ge 1 s.m with hm | hm
+  · obtain ⟨t₁, t₂, h, s₁, s₂, -, rfl⟩ := s.exists_prod_eq_of_lt ⟨1, by omega⟩ Nat.one_pos hm
+    exact Or.inl ⟨t₁, t₂, h, prod_le_prod h (Stratum.le_top s₁) (Stratum.le_top s₂)⟩
+  · have hm₁ : s.m = 1 := by have := s.one_le_m; omega
+    have hℓ : s.ℓ < t.n :=
+      lt_of_le_of_ne s.ℓ_le fun e ↦ hs (s.eq_top_of_m_eq_one_of_ℓ_eq hm₁ e)
+    obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
+    have h₀ : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv)
+    have h₁ : (v : ℕ) < t.n := Fin.val_lt_last (s.ne_last_of_notMem_vertices hv)
+    have hf := Triple.isFace_face t v h₀ h₁
+    obtain ⟨s₀, rfl⟩ := (exists_face_eq_iff hf s).2 fun x hx ↦
+      hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)
+    exact Or.inr ⟨_, _, hf, face_le_face hf (Stratum.le_top s₀)⟩
 
 end Stratum
 

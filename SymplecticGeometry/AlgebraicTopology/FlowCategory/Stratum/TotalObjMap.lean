@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
+import SymplecticGeometry.CategoryTheory.Monoidal.ListTensor
 
 /-!
 # Maps of flow modules along strata
@@ -31,7 +32,8 @@ maps, so that they form a natural transformation between the functors on strata.
   its factors in `S`, and `FlowModule.totalObjFamilyMap_totalObjTopIso_hom` that it is `φ t` on
   the top stratum. `FlowModule.totalObjFamilyMap_face` and
   `FlowModule.totalObjFamilyMap_prod_top` give it on the face of a stratum and on the product of
-  two top strata.
+  two top strata. `FlowModule.totalObjFamilyMap_comp_totalObjFamilyMap_eq_id`: families inverse
+  to each other on the factors of `s` give maps along `s` inverse to each other.
 * `FlowModule.totalObjMap f s : W.totalObj s ⟶ W'.totalObj s`: the map `totalObjFamilyMap` of
   the family `f.app`, with `FlowModule.totalObjMap_id` and `FlowModule.totalObjMap_comp`.
 * `FlowModule.totalObjMap_mergeMap`, `FlowModule.totalObjMap_addVertexMap`,
@@ -185,6 +187,16 @@ lemma totalObjFamilyMap_eq_listTensorMap (s : Stratum t) {l : List (Triple P)}
         eqToHom ((congrArg (listTensor W'.obj) hs.symm).trans (W'.totalObj_def s).symm) := by
   subst hs
   rfl
+
+/-- For families `φ` and `ψ` of maps in opposite directions with `φ x ≫ ψ x = 𝟙` at each factor
+`x` of a stratum `s`, the map along `s` of `φ` followed by that of `ψ` is the identity. -/
+@[reassoc]
+lemma totalObjFamilyMap_comp_totalObjFamilyMap_eq_id (ψ : ∀ t, W'.obj t ⟶ W.obj t)
+    (s : Stratum t) (h : ∀ x ∈ s.factors, φ x ≫ ψ x = 𝟙 _) :
+    totalObjFamilyMap φ s ≫ totalObjFamilyMap ψ s = 𝟙 _ := by
+  simp only [totalObjFamilyMap_def, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, listTensorMap_comp_assoc, listTensorMap_congr h, listTensorMap_id,
+    eqToHom_trans]
 
 variable {φ}
 
