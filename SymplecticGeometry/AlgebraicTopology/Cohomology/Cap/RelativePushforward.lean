@@ -22,8 +22,9 @@ with an absolute cochain sends chains of `Z` to chains of `Z`, so it acts on rel
 values in relative chains: the cap product is taken along Tau Ceti's right relative
 Alexander–Whitney diagonal `TopPair.rightAlexanderWhitneyDiagonal`, with the coefficients acting
 through the pairing on relative chains `SSetPair.chainComplexPairing`, and is followed by the chain
-map of `p` on relative chains. On homology this is the cap product `TopPair.absoluteSingularCap`
-of `Cohomology/Cap/AbsoluteRelative.lean`, followed by `p_*`.
+map of `p` on relative chains. On homology it is, up to the sign `(-1)^(n j)`, the cap product
+`TopPair.absoluteSingularCap` of `Cohomology/Cap/AbsoluteRelative.lean` followed by `p_*`; this file
+does not prove that identification.
 
 It is the counterpart of Tau Ceti's `TopPair.pushforwardCapChainMap`, which caps relative chains
 with a *relative* cocycle and lands in the absolute chains of the target, and it uses the same sign
@@ -100,7 +101,7 @@ theorem absolutePushforwardCapChainMap_def
 
 /-- In degree `m = n + j`, the chain map `TopPair.absolutePushforwardCapChainMap`, read in the
 relative chains of `Q` of degree `j`, is `(-1)^(n j)` times `x ↦ p_*(x ⌢ φ)`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem absolutePushforwardCapChainMap_f_comp_extendXIso_hom
     (φ : ((TopCat.toSSet.obj P.fst).chainComplex (ModuleCat.of K K)).X n ⟶ ModuleCat.of K K)
     (hφ : ((TopCat.toSSet.obj P.fst).chainComplex (ModuleCat.of K K)).d (n + 1) n ≫ φ = 0)
@@ -131,6 +132,8 @@ theorem absolutePushforwardCapChainMap_naturality {P' Q' : TopPair.{w}} (f : P' 
   have hg : singularChainComplexMap p' A ≫ singularChainComplexMap g A =
       singularChainComplexMap f A ≫ singularChainComplexMap p A := by
     rw [← singularChainComplexMap_comp, ← singularChainComplexMap_comp, hf]
+  -- The two sides of the action square differ only in writing the unit `𝟙_ (ModuleCat K)` of the
+  -- monoidal structure as `ModuleCat.of K K`; the two are definitionally equal, so `rfl` closes it.
   exact TauCeti.ChainComplex.capChainMap_naturality _ _ _ _ _ _ _ _
     (rightAlexanderWhitneyDiagonal_naturality f (λ_ A).inv)
     (by rw [Category.assoc, hg, ← SSetPair.chainComplexPairing_naturality_assoc]; rfl) hφ
