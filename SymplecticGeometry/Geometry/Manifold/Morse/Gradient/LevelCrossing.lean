@@ -33,6 +33,8 @@ for an unbroken trajectory it is the transit time of
 * `SymplecticGeometry.contMDiffAt_levelCrossingTime_negGradientFlow`: the crossing time is `C^n`
   for a `C^(n+1)` function, `1 ≤ n`, at a point that is not critical and whose orbit meets the
   level.
+* `SymplecticGeometry.NegGradientBoxChart.eventually_addL_mem_target`: small boxes of
+  `B.stable × B.unstable` lie, through `(x, y) ↦ x + y`, in the target of the chart of `B`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
   normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
@@ -47,7 +49,8 @@ critical each orbit meets the level at most once
 (`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`), and
 `df (-∇f) = -‖∇f‖² ≠ 0` on the level where the orbit crosses it. The Lipschitz bound is
 `ContMDiffAt.exists_lipschitzOnWith_comp_symm`, by Mathlib's `ContDiffAt.exists_lipschitzOnWith`,
-composed with the continuous linear map `(x, y) ↦ x + y`.
+composed with the continuous linear map `(x, y) ↦ x + y`
+(`SymplecticGeometry.NegGradientBoxChart.addL`).
 
 ## References
 
@@ -95,6 +98,37 @@ namespace NegGradientBoxChart
 
 variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
 
+/-- The continuous linear map `(x, y) ↦ x + y` from `B.stable × B.unstable` to the model space
+`E`, through which the chart `B.q` reads a pair of a stable and an unstable vector at `c`. -/
+noncomputable def addL [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    B.stable × B.unstable →L[ℝ] E :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
+    (B.stable.subtypeL.coprod B.unstable.subtypeL)
+
+@[simp]
+theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : B.stable × B.unstable) :
+    B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
+  simp [addL]
+
+/-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the point
+`x.1 + x.2` of every `x` in the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` lies in the
+target of the chart `B.q`. -/
+theorem eventually_addL_mem_target :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ x ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ,
+      B.addL x ∈ B.q.target := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have h0 : B.addL 0 ∈ B.q.target := by
+    rw [map_zero, ← B.apply_self]
+    exact B.q.map_source B.mem_source
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
+    (B.addL.continuous.continuousAt.preimage_mem_nhds (B.q.open_target.mem_nhds h0))
+  filter_upwards [Ioo_mem_nhdsGT hr] with δ hδ x hx
+  refine hrt (mem_ball_zero_iff.2 ?_)
+  rw [Prod.norm_def]
+  exact (max_le (mem_closedBall_zero_iff.1 hx.1) (mem_closedBall_zero_iff.1 hx.2)).trans_lt hδ.2
+
 /-- **A `C¹` map read in a box chart is locally Lipschitz.** Let `B` be a box chart at `c` and
 `x₀ ∈ B.stable × B.unstable` a point whose sum lies in the target of the chart `B.q`. If
 `h : M → F` is `C¹` at the point `B.q.symm (x₀.1 + x₀.2)` of `M`, then
@@ -111,20 +145,15 @@ theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [Nor
         (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))))
       (closedBall x₀ r) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  -- The point of `E` is a continuous linear function of `x`.
-  let L : B.stable × B.unstable →L[ℝ] E :=
-    (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
-      (B.stable.subtypeL.coprod B.unstable.subtypeL)
-  have hL (x : B.stable × B.unstable) :
-      L x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
-    simp [L]
-  rw [← hL] at hx₀ hh
-  simp_rw [← hL]
-  -- `h ∘ B.q.symm` is Lipschitz near `L x₀`, and `L` is Lipschitz.
+  -- The point of `E` is the continuous linear function `B.addL` of `x`.
+  rw [← addL_apply] at hx₀ hh
+  simp_rw [← addL_apply]
+  -- `h ∘ B.q.symm` is Lipschitz near `B.addL x₀`, and `B.addL` is Lipschitz.
   obtain ⟨K, t, ht, hK⟩ := hh.exists_lipschitzOnWith_comp_symm
     (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas) hx₀
-  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1 (L.continuous.continuousAt.preimage_mem_nhds ht)
-  exact ⟨K * ‖L‖₊, r / 2, half_pos hr, hK.comp L.lipschitzWith.lipschitzOnWith
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1
+    (B.addL.continuous.continuousAt.preimage_mem_nhds ht)
+  exact ⟨K * ‖B.addL‖₊, r / 2, half_pos hr, hK.comp B.addL.lipschitzWith.lipschitzOnWith
     fun _ hx ↦ hrt (closedBall_subset_ball (half_lt_self hr) hx)⟩
 
 /-- **The crossing time of a level, read in a box chart, is locally Lipschitz.** Let `B` be a box

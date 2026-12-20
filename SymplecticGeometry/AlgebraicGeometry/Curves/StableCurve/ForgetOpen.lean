@@ -5,9 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ProjOpen
 import TauCeti.Topology.Maps.DomRestrict
 
@@ -16,7 +16,8 @@ import TauCeti.Topology.Maps.DomRestrict
 
 For an embedding of labels `e : L' ↪ L` with at least three labels in `L'`, let `S` be the set of
 points of `Moduli L` whose stable trees stay stable with only the marks of the labels of `L'`
-(`StableCurve.isOpen_setOfPred_isStable_reindex`). Forgetting along `e` is an open map on `S`
+(`StableCurve.reindexStableLocus`, open by `StableCurve.isOpen_reindexStableLocus`). Forgetting
+along `e` is an open map on `S`
 (`SymplecticGeometry.StableCurve.isOpenMap_forget_restrict`): if forgetting some marks of a curve
 contracts no component, the forgotten marks can be followed into every nearby curve with the
 remaining marks.
@@ -28,11 +29,11 @@ curves (`StableCurve.forgetHomeomorph`), followed by the projection `proj` of
 the universal curve. If forgetting `a` keeps a stable tree stable, the mark `a` is not on a
 component with two nodes and no other mark: the new sphere of `TreeCurve.bubbleNode` becomes an
 unmarked bridge once its mark is forgotten (`TreeCurve.isUnmarkedBridge_reindex_bubbleNode_none`).
-So the point lies off the node locus (`StableCurve.notMem_nodeLocus_of_isStable_reindex_some`),
+So the point lies off the node locus (`StableCurve.notMem_nodeLocus_of_mem_reindexStableLocus`),
 where `proj` sends neighbourhoods to neighbourhoods (`StableCurve.image_proj_mem_nhds`). The
 stability of the remaining marks passes to every intermediate set of labels
 (`TreeCurve.IsStable.of_reindex`), and to the image under forgetting
-(`StableCurve.forget_mem_setOfPred_isStable_reindex`), so the induction goes on.
+(`StableCurve.forget_mem_reindexStableLocus`), so the induction goes on.
 
 ## Main results
 
@@ -61,28 +62,22 @@ variable {L L' L'' : Type*} [Fintype L] [Fintype L'] [Fintype L'']
 `Moduli L` stay stable with only the marks of the labels of `L''`, embedded through
 `e' : L'' ↪ L'` and `e : L' ↪ L`, then the stable trees of its image under forgetting along `e`
 stay stable with only the marks of the labels of `L''`. -/
-theorem forget_mem_setOfPred_isStable_reindex (e' : L'' ↪ L') (e : L' ↪ L)
-    (h : 3 ≤ Fintype.card L') {w : Moduli L}
-    (hw : ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex (e'.trans e)).IsStable) :
-    ∀ (C : TreeCurve L') (hC : C.IsStable), C.toModuli hC = forget e h w →
-      (C.reindex e').IsStable := by
-  intro C' hC' hC'w
+theorem forget_mem_reindexStableLocus (e' : L'' ↪ L') (e : L' ↪ L)
+    (h : 3 ≤ Fintype.card L') {w : Moduli L} (hw : w ∈ reindexStableLocus (e'.trans e)) :
+    forget e h w ∈ reindexStableLocus e' := by
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  have he : (C.reindex e).IsStable :=
-    TreeCurve.IsStable.of_reindex (e := e')
-      (by simpa only [TreeCurve.reindex_reindex] using hw C hC rfl)
-  rw [C.toModuli_reindex e hC he] at hC'w
-  rw [TreeCurve.isStable_reindex_iff_of_toModuli_eq e' hC' he hC'w, TreeCurve.reindex_reindex]
-  exact hw C hC rfl
+  have he := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1
+    (reindexStableLocus_trans_subset e' e hw)
+  rw [C.toModuli_reindex e hC he, TreeCurve.toModuli_mem_reindexStableLocus_iff,
+    TreeCurve.reindex_reindex]
+  exact (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hw
 
 /-- **Forgetting marks sends neighbourhoods to neighbourhoods where nothing is contracted.** Let
 `e : L' ↪ L` be an embedding of labels with at least three labels in `L'`, and `w` a point of
 `Moduli L` whose stable trees stay stable with only the marks of the labels of `L'`. Then the
 image under `forget e h` of every neighbourhood of `w` is a neighbourhood of `forget e h w`. -/
 theorem image_forget_mem_nhds (e : L' ↪ L) (h : 3 ≤ Fintype.card L') {w : Moduli L}
-    (hw : ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w → (C.reindex e).IsStable)
-    {U : Set (Moduli L)} (hU : U ∈ 𝓝 w) :
+    (hw : w ∈ reindexStableLocus e) {U : Set (Moduli L)} (hU : U ∈ 𝓝 w) :
     forget e h '' U ∈ 𝓝 (forget e h w) := by
   classical
   -- Induction on the number `n` of labels of `L` outside the range of `e`.
@@ -115,30 +110,26 @@ theorem image_forget_mem_nhds (e : L' ↪ L) (h : 3 ≤ Fintype.card L') {w : Mo
     -- Forgetting along `j` is forgetting along `σ`, then `proj`.
     have hforget : forget j h'' = proj h'' ∘ forget σ.toEmbedding h₁ := by
       rw [proj_def, ← forget_trans, ← hj]
-    have hwj : ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
-        (C.reindex (Function.Embedding.some.trans σ.toEmbedding)).IsStable := fun C hC hCw ↦ by
-      rw [← hj]
-      exact TreeCurve.IsStable.of_reindex (e := e')
-        (by simpa only [TreeCurve.reindex_reindex, ← hee] using hw C hC hCw)
+    have hwj : w ∈ reindexStableLocus (Function.Embedding.some.trans σ.toEmbedding) :=
+      hj ▸ reindexStableLocus_trans_subset e' j (hee ▸ hw)
     have hU₁ : forget σ.toEmbedding h₁ '' U ∈ 𝓝 (forget σ.toEmbedding h₁ w) := by
       simpa using (forgetHomeomorph σ h₁).isOpenMap.image_mem_nhds hU
     have hU₂ : forget j h'' '' U ∈ 𝓝 (forget j h'' w) := by
       rw [hforget, image_comp, comp_apply]
-      exact image_proj_mem_nhds h'' (notMem_nodeLocus_of_isStable_reindex_some
-        (forget_mem_setOfPred_isStable_reindex _ _ h₁ hwj)) hU₁
-    have hw' := forget_mem_setOfPred_isStable_reindex e' j h'' (hee ▸ hw)
+      exact image_proj_mem_nhds h'' (notMem_nodeLocus_of_mem_reindexStableLocus
+        (forget_mem_reindexStableLocus _ _ h₁ hwj)) hU₁
+    have hw' := forget_mem_reindexStableLocus e' j h'' (hee ▸ hw)
     have := ih e' hw' hU₂ (by omega)
     rwa [← image_comp, ← comp_apply (f := forget e' h), ← forget_trans, ← hee] at this
 
 /-- **Forgetting marks is open where nothing is contracted.** For an embedding of labels
 `e : L' ↪ L` with at least three labels in `L'`, the restriction of `forget e h` to the open set
-of points whose stable trees stay stable with only the marks of the labels of `L'`
-(`isOpen_setOfPred_isStable_reindex`) is an open map. -/
+`reindexStableLocus e` of points whose stable trees stay stable with only the marks of the labels
+of `L'` (`isOpen_reindexStableLocus`) is an open map. -/
 theorem isOpenMap_forget_restrict (e : L' ↪ L) (h : 3 ≤ Fintype.card L') :
-    IsOpenMap ({w : Moduli L | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex e).IsStable}.domRestrict (forget e h)) :=
+    IsOpenMap ((reindexStableLocus e).domRestrict (forget e h)) :=
   TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ ht ↦ image_forget_mem_nhds e h hw
-    (inter_mem ht ((isOpen_setOfPred_isStable_reindex e).mem_nhds hw))
+    (inter_mem ht ((isOpen_reindexStableLocus e).mem_nhds hw))
 
 end SymplecticGeometry.StableCurve
 
