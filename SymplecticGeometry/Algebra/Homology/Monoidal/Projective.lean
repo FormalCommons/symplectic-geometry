@@ -85,8 +85,6 @@ theorem projective_cokernel_pushoutProduct_hom_f {A B X Y : HomologicalComplex (
     (f : A ⟶ B) (g : X ⟶ Y) [∀ n, Mono (f.f n)] [∀ n, Mono (g.f n)]
     [∀ n, Projective (cokernel (f.f n))] [∀ n, Projective (cokernel (g.f n))] (n : I) :
     Projective (cokernel ((Arrow.mk f □ Arrow.mk g).hom.f n)) :=
-  have (p : I) : Projective ((cokernel f).X p) := projective_cokernel_X f p
-  have (p : I) : Projective ((cokernel g).X p) := projective_cokernel_X g p
   have : Module.Projective R ((cokernel f ⊗ cokernel g).X n) :=
     projective_tensorObj_X (cokernel f) (cokernel g) n
   Projective.of_iso (cokernelPushoutProductHomFIso f g n).symm inferInstance
