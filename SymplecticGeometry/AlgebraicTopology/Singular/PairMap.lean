@@ -52,6 +52,9 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
 * `TopPair.interPairSndHomeomorph A B`: the homeomorphism from the subspace of
   `TopPair.interPair A B` onto `A ∩ B`, and `TopPair.interPairSndIso`, the same as an isomorphism
   of `TopCat`.
+* `TopPair.singularHomologyExcisionIso`: for subsets `A` and `B` whose interiors cover `X`, the
+  excision isomorphism `Hₙ(A, A ∩ B) ≅ Hₙ(X, B)` of Tau Ceti's
+  `TopPair.isIso_singularHomologyMap_excisionMap`.
 
 ## Main results
 
@@ -87,6 +90,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`: the inverses of the excision
   maps are natural in maps of excision data.
+* `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
+  isomorphisms are natural in maps of excision data.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
 
@@ -443,6 +448,44 @@ lemma singularHomologyπ_comp_eqToHom_ofInclusion {X : TopCat.{w}} {s s' t : Set
   exact Category.comp_id _
 
 end Preadditive
+
+section Abelian
+
+variable [Abelian C]
+
+/-- **Excision.** If the interiors of `A` and `B` cover `X`, the isomorphism
+`Hₙ(A, A ∩ B) ≅ Hₙ(X, B)` induced by the inclusion of pairs. -/
+def singularHomologyExcisionIso {X : TopCat.{w}} {A B : Set X}
+    (h : interior A ∪ interior B = Set.univ) (n : ℕ) :
+    (interPair A B).singularHomology R n ≅ (ofSubset B).singularHomology R n :=
+  haveI := isIso_singularHomologyMap_excisionMap R A B h n
+  asIso (TopPair.singularHomologyMap (excisionMap A B) R n)
+
+@[simp]
+lemma singularHomologyExcisionIso_hom {X : TopCat.{w}} {A B : Set X}
+    (h : interior A ∪ interior B = Set.univ) (n : ℕ) :
+    (singularHomologyExcisionIso R h n).hom = TopPair.singularHomologyMap (excisionMap A B) R n :=
+  (rfl)
+
+/-- The excision isomorphisms are natural in the excision data: for a map `g : X ⟶ Y` carrying `A`
+into `A'` and `B` into `B'`, the inverse of the excision of `(A, B)` followed by the map
+`(A, A ∩ B) ⟶ (A', A' ∩ B')` of `g` is the map `(X, B) ⟶ (Y, B')` of `g` followed by the inverse
+of the excision of `(A', B')`. -/
+@[reassoc]
+lemma singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap {X Y : TopCat.{w}}
+    {A B : Set X} {A' B' : Set Y} (h : interior A ∪ interior B = Set.univ)
+    (h' : interior A' ∪ interior B' = Set.univ) (g : X ⟶ Y) (hA : Set.MapsTo g A A')
+    (hB : Set.MapsTo g B B') (n : ℕ) :
+    (singularHomologyExcisionIso R h n).inv ≫
+        TopPair.singularHomologyMap (interPairMap g hA hB) R n =
+      TopPair.singularHomologyMap (ofSubsetMap g hB) R n ≫
+        (singularHomologyExcisionIso R h' n).inv := by
+  have := isIso_singularHomologyMap_excisionMap R A B h n
+  have := isIso_singularHomologyMap_excisionMap R A' B' h' n
+  simp only [← IsIso.Iso.inv_hom, singularHomologyExcisionIso_hom]
+  exact inv_singularHomologyMap_excisionMap_comp_interPairMap R g hA hB n
+
+end Abelian
 
 end TopPair
 
