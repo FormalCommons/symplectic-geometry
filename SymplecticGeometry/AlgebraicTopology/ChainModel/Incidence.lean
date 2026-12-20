@@ -149,7 +149,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
   have h1 := congrArg (· ρ) (congrArg IntervalDiagram.flagFaceSum
     (Finsupp.filter_add_filter_not F (· ∈ X.subcomplex t)))
   simp only [map_add, add_apply, h0, add_zero, F,
-    flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply] at h1
+    IntervalDiagram.flagFaceSum_flagFaceSum, zero_apply] at h1
   exact Finsupp.mem_support_iff.mp hρ h1
 
 /-- The incidence map, as a linear map between the orientation modules. -/
