@@ -6,9 +6,10 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Maps.Basic
+import Mathlib.Topology.NhdsWithin
 
 /-!
-# Closed maps that are open at a point
+# Closed maps that are open at a point, and punctured neighbourhoods under closed maps
 
 Let `f : X → Y` be a closed map and `S` a closed subset of `X` that meets every fibre of `f`, and
 meets the fibre of `f` through a point `x₀` only at `x₀`. Then `f` sends every neighbourhood of
@@ -21,6 +22,12 @@ the complement of `S` is an open set that contains that point.
 This is how one shows that the projection of a universal curve is open away from the nodes: the
 set where a coordinate fixing the position of a point on a component of the fibre takes a given
 value plays the role of `S`.
+
+A closed surjection `f` also carries punctured neighbourhoods down: a set whose preimage is a
+punctured neighbourhood of every point of the fibre over `f x` is a punctured neighbourhood of
+`f x` (`IsClosedMap.nhdsNE_le_iSup`), again by `IsClosedMap.eventually_nhds_fiber`. This
+describes the punctured neighbourhoods of a point of a space glued from finitely many pieces by
+those of its representatives.
 -/
 
 public section
@@ -47,3 +54,19 @@ theorem IsClosedMap.image_mem_nhds_of_isClosed {f : X → Y} (hf : IsClosedMap f
   filter_upwards [h] with y hy
   obtain ⟨x, hx, rfl⟩ := hsurj (mem_univ y)
   exact ⟨x, hy x rfl hx, rfl⟩
+
+/-- **Punctured neighbourhoods under a closed surjection.** If `f` is a closed surjective map, a
+set whose preimage is a punctured neighbourhood of every point of the fibre of `f` over `f x` is a
+punctured neighbourhood of `f x`. -/
+theorem IsClosedMap.nhdsNE_le_iSup {f : X → Y} (hf : IsClosedMap f) (hs : Function.Surjective f)
+    (x : X) : 𝓝[≠] (f x) ≤ ⨆ (x' : X) (_ : f x' = f x), map f (𝓝[≠] x') := by
+  intro U hU
+  simp only [mem_iSup, mem_map] at hU
+  rw [← eventually_mem_set, eventually_nhdsWithin_iff]
+  have h := hf.eventually_nhds_fiber (p := fun x' ↦ f x' ≠ f x → f x' ∈ U) (f x)
+    fun x' hx' ↦ by
+      filter_upwards [eventually_nhdsWithin_iff.1 (hU x' hx')] with y hy hfy
+      exact hy fun hyx ↦ hfy (hyx ▸ hx')
+  filter_upwards [h] with y hy hyx
+  obtain ⟨x'', rfl⟩ := hs y
+  exact hy x'' rfl hyx
