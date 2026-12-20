@@ -42,8 +42,8 @@ come from the faces of `σ` omitting an interior vertex.
   (`FlowModule.prod_face_left`, `FlowModule.prod_face_right`).
 * `FlowModule.Hom` and the category of flow modules; `FlowModule.pullback f` along a map
   `f : Y ⟶ Z` of semisimplicial sets. The image `Triple.map f t` of a triple over the pulled-back
-  generators has the same dimension, and `Triple.mapVertexIso f t` reads a vertex of `t.σ` as one
-  of `(t.map f).σ`.
+  generators has the same dimension, and `Triple.mapVertexOrderIso f t` reads a vertex of `t.σ`
+  as one of `(t.map f).σ`.
 * `FlowModule.support W empty`: the least set of triples that contains those whose object is
   not `empty` and is closed under the product and face maps; `FlowModule.support_eq_empty_iff`
   says that it is empty exactly when every object is `empty`.
@@ -528,23 +528,24 @@ lemma σ_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
 
 /-- The vertices of `t.σ` read as those of `(t.map f).σ`, which has the same dimension: the
 order isomorphism `Fin.cast` along `n_map`. -/
-@[expose] def mapVertexIso {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+@[expose] def mapVertexOrderIso {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
     Fin (t.n + 1) ≃o Fin ((t.map f).n + 1) :=
   Fin.castOrderIso (congrArg (· + 1) (n_map f t).symm)
 
-lemma mapVertexIso_apply {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f))
-    (v : Fin (t.n + 1)) : mapVertexIso f t v = Fin.cast (congrArg (· + 1) (n_map f t).symm) v :=
+lemma mapVertexOrderIso_apply {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f))
+    (v : Fin (t.n + 1)) :
+    mapVertexOrderIso f t v = Fin.cast (congrArg (· + 1) (n_map f t).symm) v :=
   (rfl)
 
-lemma mapVertexIso_symm_apply {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f))
+lemma mapVertexOrderIso_symm_apply {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f))
     (v : Fin ((t.map f).n + 1)) :
-    (mapVertexIso f t).symm v = Fin.cast (congrArg (· + 1) (n_map f t)) v :=
+    (mapVertexOrderIso f t).symm v = Fin.cast (congrArg (· + 1) (n_map f t)) v :=
   (rfl)
 
 /-- The vertices of `(t.map f).σ` are the images under `f` of those of `t.σ`, a vertex of `t.σ`
-read as one of `(t.map f).σ` through `mapVertexIso`. -/
+read as one of `(t.map f).σ` through `mapVertexOrderIso`. -/
 lemma vertex_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (v : Fin (t.n + 1)) :
-    vertex (t.map f).σ (mapVertexIso f t v) = f.app _ (vertex t.σ v) :=
+    vertex (t.map f).σ (mapVertexOrderIso f t v) = f.app _ (vertex t.σ v) :=
   -- `(t.map f).σ` is `f.app _ t.σ`, a simplex of dimension `t.n`, by the definition of `map`
   (map_vertex f t.σ v).symm
 
@@ -852,24 +853,24 @@ end Identities
 /-! #### The embeddings along a map of semisimplicial sets -/
 
 /-- The image under `f` of a face map embeds the vertices as the face map does, the vertices of
-`s'.map f` and `s.map f` read as those of `s'` and `s` through `mapVertexIso`. -/
+`s'.map f` and `s.map f` read as those of `s'` and `s` through `mapVertexOrderIso`. -/
 lemma IsFace.emb_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s' : Triple (P.pullback f)}
     (h : s.IsFace k s') (i : Fin (s'.n + 1)) :
-    (h.map f).emb (mapVertexIso f s' i) = mapVertexIso f s (h.emb i) :=
+    (h.map f).emb (mapVertexOrderIso f s' i) = mapVertexOrderIso f s (h.emb i) :=
   Fin.ext (by simp only [IsFace.val_emb, Fin.coe_orderIso_apply])
 
 /-- The image under `f` of a product map embeds the first source as the product map does, the
-vertices of `s₁.map f` and `s.map f` read as those of `s₁` and `s` through `mapVertexIso`. -/
+vertices of `s₁.map f` and `s.map f` read as those of `s₁` and `s` through `mapVertexOrderIso`. -/
 lemma IsProd.embLeft_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
     (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) :
-    (h.map f).embLeft (mapVertexIso f s₁ i) = mapVertexIso f s (h.embLeft i) :=
+    (h.map f).embLeft (mapVertexOrderIso f s₁ i) = mapVertexOrderIso f s (h.embLeft i) :=
   Fin.ext (by simp only [IsProd.val_embLeft, Fin.coe_orderIso_apply])
 
 /-- The image under `f` of a product map embeds the second source as the product map does, the
-vertices of `s₂.map f` and `s.map f` read as those of `s₂` and `s` through `mapVertexIso`. -/
+vertices of `s₂.map f` and `s.map f` read as those of `s₂` and `s` through `mapVertexOrderIso`. -/
 lemma IsProd.embRight_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
     (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) :
-    (h.map f).embRight (mapVertexIso f s₂ i) = mapVertexIso f s (h.embRight i) :=
+    (h.map f).embRight (mapVertexOrderIso f s₂ i) = mapVertexOrderIso f s (h.embRight i) :=
   Fin.ext (by simp only [IsProd.val_embRight, Fin.coe_orderIso_apply, n_map])
 
 end Embeddings
