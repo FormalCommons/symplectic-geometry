@@ -27,7 +27,10 @@ in the sense of `SymplecticGeometry.EquivariantStructure`, on the orientation sh
 `TauCeti.ImplicitAtlasWithBoundary.regLocusOrientationSheafEquivariantStructure`, the case of
 `SymplecticGeometry.orientationSheafEquivariantStructure` for this action. The fields `iso_one`
 and `iso_mul` of the structure are its conditions on the identity and on products. Neither local
-orientability nor the invertibility of the orders of the groups `Γ_α` is assumed.
+orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. At a point `x`
+of `X_I^reg` fixed by `g`, the transport along `g` is an endomorphism `σ_g` of the stalk at `x`:
+`TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap`, which respects the identity and products
+(`regLocusStalkMap_one`, `regLocusStalkMap_mul`).
 
 The other action of `Γ_I` that the orientation sheaf of the atlas is built from, on the
 orientation line `k ⊗ o_(E_I)` of the obstruction space `E_I = ∏_(α ∈ I) E_α`, is Tau Ceti's:
@@ -162,6 +165,8 @@ theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
 
 end TauCeti.ImplicitAtlas.Core
 
+open CategoryTheory Opposite TopCat TopologicalSpace TensorProduct
+
 namespace TauCeti.ImplicitAtlasWithBoundary
 
 variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
@@ -192,9 +197,104 @@ theorem regLocusOrientationSheafEquivariantStructure_def (I : Finset A) :
       orientationSheafEquivariantStructure k _ (𝒜.regLocusAct I) :=
   (rfl)
 
-end TauCeti.ImplicitAtlasWithBoundary
+/-- **The stalk map of a stabilizer.** For a point `x` of the regular locus `X_I^reg` and an
+element `g ∈ Γ_I` fixing `x`, the endomorphism `σ_g` of the stalk at `x` of the orientation sheaf
+of `X_I^reg` (for the charts `regLocusChartedSpace I`): the isomorphism of stalks
+`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` of the homeomorphism
+`regLocusAct I g` at `x`, followed by the identification of the stalks at `g x = x`. -/
+def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
+    (hg : act I g x = x) :
+    letI := 𝒜.regLocusChartedSpace I
+    (orientationSheaf k (𝒜.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x ⟶
+      (orientationSheaf k (𝒜.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x :=
+  letI := 𝒜.regLocusChartedSpace I
+  (orientationSheafStalkIsoOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I g).toContinuousMap
+      (Homeomorph.isHomeomorph _) x).hom ≫
+    eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
+        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
+      (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)))
 
-open CategoryTheory Opposite TopCat TopologicalSpace TensorProduct
+theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
+    (hg : act I g x = x) :
+    𝒜.regLocusStalkMap k x g hg =
+      letI := 𝒜.regLocusChartedSpace I
+      (orientationSheafStalkIsoOfIsHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I g).toContinuousMap
+          (Homeomorph.isHomeomorph _) x).hom ≫
+        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
+            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
+          (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))) :=
+  (rfl)
+
+/-- The identity of `Γ_I` acts on every stalk of the orientation sheaf of `X_I^reg` as the
+identity. -/
+@[simp]
+theorem regLocusStalkMap_one {I : Finset A} (x : 𝒜.regLocus I) (h1 : act I 1 x = x) :
+    𝒜.regLocusStalkMap k x 1 h1 = 𝟙 _ := by
+  let := 𝒜.regLocusChartedSpace I
+  rw [regLocusStalkMap_def]
+  -- generalize the homeomorphism, so that it can be replaced by the identity
+  have key : ∀ (f : C(𝒜.regLocus I, 𝒜.regLocus I)) (hf : IsHomeomorph f)
+      (_ : f = ContinuousMap.id _) (hx : f x = x),
+      (orientationSheafStalkIsoOfIsHomeomorph k
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) f hf x).hom ≫
+        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
+          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk hx) = 𝟙 _ := by
+    rintro f hf rfl hx
+    simp
+  exact key _ _ (ContinuousMap.ext fun y ↦ Subtype.ext (by simp))
+    (Subtype.ext ((𝒜.coe_regLocusAct_apply I 1 x).trans h1))
+
+/-- If `g` and `h` fix `x`, the stalk map of `g * h` at `x` is that of `h` followed by that
+of `g`. -/
+theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I) → Γ α)
+    (hg : act I g x = x) (hh : act I h x = x) (hgh : act I (g * h) x = x) :
+    𝒜.regLocusStalkMap k x (g * h) hgh =
+      𝒜.regLocusStalkMap k x h hh ≫ 𝒜.regLocusStalkMap k x g hg := by
+  let := 𝒜.regLocusChartedSpace I
+  set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
+  rw [regLocusStalkMap_def, regLocusStalkMap_def, regLocusStalkMap_def]
+  -- moving the base point of the stalk isomorphism of a homeomorphism along an equality
+  have hpt : ∀ (f : C(𝒜.regLocus I, 𝒜.regLocus I)) (hf : IsHomeomorph f) (y : 𝒜.regLocus I)
+      (hy : y = x) (hfy : f y = x) (hfx : f x = x),
+      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 f hf y).hom ≫
+          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hfy) =
+        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hy) ≫
+          (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 f hf x).hom ≫
+            eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hfx) := by
+    rintro f hf y rfl hfy hfx
+    simp
+  -- generalize the homeomorphism of `g * h`, so that it can be replaced by the composite
+  have key : ∀ (F : C(𝒜.regLocus I, 𝒜.regLocus I)) (hF : IsHomeomorph F)
+      (_ : F = (𝒜.regLocusAct I g).toContinuousMap.comp (𝒜.regLocusAct I h).toContinuousMap)
+      (hx : F x = x),
+      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 F hF x).hom ≫
+          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hx) =
+        ((orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 (𝒜.regLocusAct I h).toContinuousMap
+            (Homeomorph.isHomeomorph _) x).hom ≫
+          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk
+            (Subtype.ext ((𝒜.coe_regLocusAct_apply I h x).trans hh)))) ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 (𝒜.regLocusAct I g).toContinuousMap
+            (Homeomorph.isHomeomorph _) x).hom ≫
+          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk
+            (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))) := by
+    rintro F hF rfl hx
+    rw [orientationSheafStalkIsoOfIsHomeomorph_hom_comp k 𝓘 𝓘 𝓘 _ (Homeomorph.isHomeomorph _) _
+        (Homeomorph.isHomeomorph _),
+      Category.assoc, Category.assoc,
+      hpt (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _)
+        ((𝒜.regLocusAct I h).toContinuousMap x)
+        (Subtype.ext ((𝒜.coe_regLocusAct_apply I h x).trans hh)) hx
+        (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))]
+  exact key _ _ (ContinuousMap.ext fun y ↦ Subtype.ext (by simp))
+    (Subtype.ext ((𝒜.coe_regLocusAct_apply I (g * h) x).trans hgh))
+
+end TauCeti.ImplicitAtlasWithBoundary
 
 namespace TauCeti.ImplicitAtlasWithBoundary
 
