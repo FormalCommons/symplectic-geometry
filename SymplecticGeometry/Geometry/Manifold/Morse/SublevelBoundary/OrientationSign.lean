@@ -32,7 +32,8 @@ data `𝔬 : TauCeti.MorseOrientation f X`, the sign `±1` by which it compares 
 * `TauCeti.MorseChart.negativeNormalizedCoord`: the linear equivalence from the coordinates of
   negative weight onto `EuclideanSpace ℝ (Fin k)`, with
   `TauCeti.MorseChart.normalizedCoord_negativeExtend`: it is the restriction of the normalized
-  coordinates.
+  coordinates, and `TauCeti.MorseChart.normalizedCoord_symm_piLpExtendByZero`: the same, solved
+  for the inverse of the normalized coordinates.
 * `TauCeti.MorseOrientation.normalizedSign`: the sign in `ℤˣ` at a critical point `p`, with
   `TauCeti.MorseOrientation.map_orientation_eq_normalizedSign_smul` (its defining property),
   `TauCeti.MorseOrientation.normalizedSign_eq_of_map_eq` (it is the only such sign),
@@ -120,6 +121,17 @@ theorem normalizedCoord_negativeExtend [FiniteDimensional ℝ E] (c : {i // φ.w
     exact φ.coord_negativeExtend_of_weight_neg c (φ.negativeWeightEquiv ⟨i, h⟩)
   · rw [φ.coord_negativeExtend_of_not_weight_neg c (by rw [weight_sort_apply]; simp [h]),
       mul_zero]
+
+/-- The inverse of the normalized coordinates of a Morse chart of index `k`, on the vector `v`
+of `ℝᵏ` extended by zero, is the vector whose coordinates of negative weight are those of the
+inverse of the negative normalized coordinates on `v`, and whose other coordinates vanish. -/
+theorem normalizedCoord_symm_piLpExtendByZero [FiniteDimensional ℝ E]
+    (v : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x))) :
+    φ.normalizedCoord.symm
+        (LinearIsometry.piLpExtendByZero 2 ℝ ℝ (Fin.castLEEmb manifoldMorseIndex_le_finrank) v) =
+      φ.negativeExtend (φ.negativeNormalizedCoord.symm v) := by
+  rw [ContinuousLinearEquiv.symm_apply_eq, normalizedCoord_negativeExtend,
+    LinearEquiv.apply_symm_apply]
 
 end MorseChart
 
