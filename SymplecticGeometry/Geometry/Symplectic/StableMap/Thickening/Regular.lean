@@ -11,7 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
@@ -93,8 +93,8 @@ this pullback in the marks:
   it is smooth in `q`, and so is its antilinear part
   (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`,
   `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`), by
-  `ContMDiffAt.mfderiv_const_point`, a form of Mathlib's `ContMDiffAt.mfderiv` at a fixed point,
-  applied to the joint smoothness above. It vanishes where the
+  Tau Ceti's `TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`, the derivative at
+  a fixed point of a jointly smooth family, applied to the joint smoothness above. It vanishes where the
   perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), hence near the
   nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
 
@@ -449,8 +449,8 @@ point `z` of the normalization of the curve over `b`, the derivative in the mark
 of the perturbation of `e` at `z` along `w.iso y`, for the constant map with value `q`, read in
 the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `q` on the chart source at
 `q₀`. This follows from the joint smoothness
-`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` by `ContMDiffAt.mfderiv_const_point`.
--/
+`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` by Tau Ceti's
+`TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     (z : Σ i, (α.chart.fibre b).X i) (q₀ : M) :
     ContMDiffOn I 𝓘(ℝ, (Fin α.r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
@@ -473,8 +473,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     ((α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q₀).contMDiffAt
       (prod_mem_nhds Filter.univ_mem ((chartAt H q₀).open_source.mem_nhds hq₁))).comp (q₁, c)
       (contMDiffAt_snd.prodMk contMDiffAt_fst)
-  refine ((hG.mfderiv_const_point (by simp)).congr_of_eventuallyEq
-    (.of_forall fun q ↦ ?_)).contMDiffWithinAt
+  refine ((TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
+    (by simp)).congr_of_eventuallyEq (.of_forall fun q ↦ ?_)).contMDiffWithinAt
   -- The differential of `G q` is that of the pullback followed by the trivialization at `q`.
   exact ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).hasMFDerivAt.comp c
     ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv.symm
