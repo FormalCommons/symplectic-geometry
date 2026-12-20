@@ -371,15 +371,13 @@ the flag point toward `w`. -/
 private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
     {u : C.V} (hu : u ≠ v) (huw : u ≠ (flagPoint C.data (p₀.1, !p₀.2)).1) :
     C.flagPointToward u v = C.flagPointToward u (flagPoint C.data (p₀.1, !p₀.2)).1 := by
-  -- The component `w` lies between `u` and the tail, since the path from `u` to `w` avoids the
-  -- tail.
-  have hbet : (serreGraph C.data).IsBetween u (flagPoint C.data (p₀.1, !p₀.2)).1 v := by
-    refine ((C.isTree.isAcyclic.crosses_or_crosses (crosses_flagPoint_of_tail htail)
-      (C.isTree.nonempty_path v u)).resolve_right fun h ↦ ?_).isBetween_tgt.symm
-    exact (isConvex_compl_singleton_of_tail htail).mem_of_isBetween hu
-      (fst_flagPoint_ne_of_tail htail) h.isBetween_src ((htail p₀).2 rfl)
-  exact flagPointToward_eq_apply_flagPointToward huw id id (fun _ h _ ↦ h)
-    (fun _ _ he ↦ hbet.crosses_of_crosses_left he) fun _ _ _ ↦ rfl
+  -- The tail and `w` are the two ends of the node `p₀.1`, and `u` is neither of them.
+  obtain rfl := (htail p₀).2 rfl
+  obtain ⟨f, _ | _⟩ := p₀ <;>
+    simp only [Bool.not_false, Bool.not_true, flagPoint_false, flagPoint_true, fstPoint_def,
+      sndPoint_def] at hu huw ⊢
+  · exact (flagPointToward_data_snd_of_ne hu huw).symm
+  · exact flagPointToward_data_snd_of_ne huw hu
 
 /-- **Contracting a tail keeps the projections.** The projection of the mark of `l` onto a
 component `u` of `C.contractTail htail hm` is its projection onto `u` in `C`. -/
