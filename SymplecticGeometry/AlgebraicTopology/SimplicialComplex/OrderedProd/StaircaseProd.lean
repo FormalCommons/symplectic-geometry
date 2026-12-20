@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseSum
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
 import SymplecticGeometry.Order.Prod.Chain
