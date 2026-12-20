@@ -42,6 +42,8 @@ staircase product.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`: restricting `f ⊠ g` to
+  the faces of the product is restricting `f` and `g` to the faces of `K` and `L`.
 * `PreAbstractSimplicialComplex.mem_relativeTopCycles_orderedProdLex`: a chain of the product
   whose function on finite sets is the signed staircase product of those of relative top cycles
   of `K` and `L` is a relative top cycle of the product; in dimension `0` this needs no special
@@ -141,6 +143,56 @@ theorem mem_orderedProdLex_of_mem_support_staircaseProd (hf : ∀ s ∈ f.suppor
   exact mem_orderedProdLex_iff.2 (mem_orderedProd_of_subset_product (hf s hs) (hg t ht) hst
     ((nonempty_of_mem_support_staircaseProd hρ).image _)
     (isChain_image_ofLex_of_mem_support_staircaseProd hρ))
+
+/-- If `f` vanishes on the faces of `K`, the signed staircase product `f ⊠ g` vanishes on the
+faces of `K.orderedProdLex L`: the first projection of a set in its support lies in the support
+of `f`. -/
+private theorem staircaseProd_apply_eq_zero_of_notMem_left
+    (hf : ∀ s ∈ f.support, s ∉ K) {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ K.orderedProdLex L) :
+    staircaseProd f g ρ = 0 :=
+  Finsupp.notMem_support_iff.mp fun h ↦ hf _
+    (image_fst_snd_mem_support_of_mem_support_staircaseProd h).1
+    (mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp hρ)).1
+
+/-- If `g` vanishes on the faces of `L`, the signed staircase product `f ⊠ g` vanishes on the
+faces of `K.orderedProdLex L`. -/
+private theorem staircaseProd_apply_eq_zero_of_notMem_right
+    (hg : ∀ t ∈ g.support, t ∉ L) {ρ : Finset (α ×ₗ β)} (hρ : ρ ∈ K.orderedProdLex L) :
+    staircaseProd f g ρ = 0 :=
+  Finsupp.notMem_support_iff.mp fun h ↦ hg _
+    (image_fst_snd_mem_support_of_mem_support_staircaseProd h).2
+    (mem_orderedProd_iff.mp (mem_orderedProdLex_iff.mp hρ)).2.1
+
+/-- Restricting the signed staircase product `f ⊠ g` to the faces of `K.orderedProdLex L` is the
+same as restricting `f` to the faces of `K` and `g` to the faces of `L` first: the projections of
+a set in the support of `f ⊠ g` lie in the supports of `f` and `g`, and the set is a face of the
+product exactly when they are faces of `K` and `L`. -/
+theorem filter_mem_orderedProdLex_staircaseProd [DecidablePred (· ∈ K.orderedProdLex L)]
+    [DecidablePred (· ∈ K)] [DecidablePred (· ∈ L)] :
+    (staircaseProd f g).filter (· ∈ K.orderedProdLex L) =
+      staircaseProd (f.filter (· ∈ K)) (g.filter (· ∈ L)) := by
+  conv_lhs => rw [← Finsupp.filter_add_filter_not f (· ∈ K),
+    ← Finsupp.filter_add_filter_not g (· ∈ L)]
+  have h0 {f' : Finset α →₀ ℤ} {g' : Finset β →₀ ℤ}
+      (h : (∀ s ∈ f'.support, s ∉ K) ∨ ∀ t ∈ g'.support, t ∉ L) :
+      (staircaseProd f' g').filter (· ∈ K.orderedProdLex L) = 0 :=
+    (Finsupp.filter_eq_zero_iff _ _).mpr fun ρ hρ ↦ h.elim
+      (staircaseProd_apply_eq_zero_of_notMem_left · hρ)
+      (staircaseProd_apply_eq_zero_of_notMem_right · hρ)
+  have hpos : ∀ s ∈ (f.filter (· ∈ K)).support, s ∈ K := fun s hs ↦ by
+    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
+  have hneg : ∀ s ∈ (f.filter (· ∉ K)).support, s ∉ K := fun s hs ↦ by
+    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
+  have hpos' : ∀ t ∈ (g.filter (· ∈ L)).support, t ∈ L := fun t hs ↦ by
+    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
+  have hneg' : ∀ t ∈ (g.filter (· ∉ L)).support, t ∉ L := fun t hs ↦ by
+    rw [Finsupp.support_filter, mem_filter] at hs; exact hs.2
+  simp only [map_add, LinearMap.add_apply, Finsupp.filter_add,
+    h0 (f' := f.filter (· ∈ K)) (.inr hneg'),
+    h0 (f' := f.filter (· ∉ K)) (g' := g.filter (· ∈ L)) (.inl hneg),
+    h0 (f' := f.filter (· ∉ K)) (g' := g.filter (· ∉ L)) (.inl hneg), add_zero]
+  exact (Finsupp.filter_eq_self_iff _ _).mpr fun ρ hρ ↦
+    mem_orderedProdLex_of_mem_support_staircaseProd hpos hpos' (Finsupp.mem_support_iff.mpr hρ)
 
 /-- If the faces of `K` and `L` have at most `k + 1` and `l + 1` vertices, and `f` and `g` are
 units at the faces of `K` and `L` with `k + 1` and `l + 1` vertices, then the signed staircase

@@ -36,7 +36,8 @@ pairs.
 * `TopPair.Homotopy.ofHomotopyFstOfLift`: a homotopy of the maps of ambient spaces of two maps
   of pairs `P ⟶ Q`, with a lift of its restriction to the subspace of `P` through the embedding
   of `Q`, is a homotopy of maps of pairs, which is that homotopy on ambient spaces
-  (`TopPair.Homotopy.ofHomotopyFstOfLift_fst`). The two constructors below are its cases.
+  (`TopPair.Homotopy.ofHomotopyFstOfLift_fst`). The two constructors below are its cases. Each of
+  the three has pointwise lemmas `…_fst_apply` and `…_snd_apply` for its two components.
 * `TopPair.Homotopy.ofHomotopyFst`: a homotopy of the maps of ambient spaces of two maps of pairs
   `P ⟶ (X, A)` that keeps the subspace of `P` inside `A` is a homotopy of maps of pairs, which is
   that homotopy on ambient spaces (`TopPair.Homotopy.ofHomotopyFst_fst`). It follows Tau Ceti's
@@ -217,6 +218,21 @@ theorem Homotopy.ofHomotopyFstOfLift_fst {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
     (Homotopy.ofHomotopyFstOfLift F G hG).fst = F :=
   (rfl)
 
+/-- At a point, `TopPair.Homotopy.ofHomotopyFstOfLift F G hG` is `F` on ambient spaces. -/
+theorem Homotopy.ofHomotopyFstOfLift_fst_apply {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) (p : unitInterval × P.fst) :
+    (Homotopy.ofHomotopyFstOfLift F G hG).fst p = F p :=
+  (rfl)
+
+/-- At a point, `TopPair.Homotopy.ofHomotopyFstOfLift F G hG` is `G` on subspaces. -/
+@[simp]
+theorem Homotopy.ofHomotopyFstOfLift_snd_apply {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) (p : unitInterval × P.snd) :
+    (Homotopy.ofHomotopyFstOfLift F G hG).snd p = G p :=
+  (rfl)
+
 variable {X : TopCat.{w}} {A : Set X}
 
 /-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (X, A)` that
@@ -234,6 +250,25 @@ theorem Homotopy.ofHomotopyFst_fst {φ ψ : P ⟶ ofSubset A}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
     (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) :
     (Homotopy.ofHomotopyFst F hF).fst = F :=
+  (rfl)
+
+/-- At a point, `TopPair.Homotopy.ofHomotopyFst F hF` is `F` on ambient spaces. -/
+theorem Homotopy.ofHomotopyFst_fst_apply {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) (p : unitInterval × P.fst) :
+    (Homotopy.ofHomotopyFst F hF).fst p = F p :=
+  (rfl)
+
+/-- On the subspace of `P`, `TopPair.Homotopy.ofHomotopyFst F hF` sends `(τ, p)` to the point
+of `A` that is `F (τ, P.map p)` in `X`. -/
+-- The codomain of the coercion is spelled `TopCat.of A`, the form to which `simp` rewrites
+-- `(ofSubset A).snd`; with the latter, `simp` could never use the lemma.
+@[simp]
+theorem Homotopy.ofHomotopyFst_snd_apply {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) (p : unitInterval × P.snd) :
+    (DFunLike.coe (F := @TopCat.Homotopy P.snd (TopCat.of A) (Hom.snd φ) (Hom.snd ψ))
+      (Homotopy.ofHomotopyFst F hF).snd p).val = F (p.1, P.map p.2) :=
   (rfl)
 
 /-- Two maps of pairs `φ ψ : P ⟶ (X, A)` are homotopic as maps of pairs as soon as their maps of
@@ -263,6 +298,24 @@ theorem Homotopy.ofHomotopyFstOfInclusion_fst {φ ψ : P ⟶ ofInclusion hst}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
     (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s) :
     (Homotopy.ofHomotopyFstOfInclusion F hF).fst = F :=
+  (rfl)
+
+/-- At a point, `TopPair.Homotopy.ofHomotopyFstOfInclusion F hF` is `F` on ambient spaces. -/
+theorem Homotopy.ofHomotopyFstOfInclusion_fst_apply {φ ψ : P ⟶ ofInclusion hst}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s)
+    (p : unitInterval × P.fst) :
+    (Homotopy.ofHomotopyFstOfInclusion F hF).fst p = F p :=
+  (rfl)
+
+/-- On the subspace of `P`, `TopPair.Homotopy.ofHomotopyFstOfInclusion F hF` sends `(τ, p)` to
+the point of `s` that is `F (τ, P.map p)` in `X`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFstOfInclusion_snd_apply {φ ψ : P ⟶ ofInclusion hst}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s)
+    (p : unitInterval × P.snd) :
+    ((Homotopy.ofHomotopyFstOfInclusion F hF).snd p).val = (F (p.1, P.map p.2)).val :=
   (rfl)
 
 /-- Two maps of pairs `φ ψ : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are homotopic as maps
