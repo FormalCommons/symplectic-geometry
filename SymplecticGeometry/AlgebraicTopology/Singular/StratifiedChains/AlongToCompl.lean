@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
 import TauCeti.Topology.Stratification.Dimension
 

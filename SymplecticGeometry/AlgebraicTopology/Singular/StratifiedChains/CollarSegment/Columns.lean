@@ -85,6 +85,12 @@ theorem preimage_Iic_inter_preimage_val_segmentFamily_subset ⦃s s' : Iic t⦄ 
       Subtype.val ⁻¹' c.segmentFamily s :=
   preimage_Iic_inter_preimage_val_subset_of_lt c.inter_segmentFamily_subset hss'
 
+/-- The point `p`, as a point of the closed stratum `M^{≤t}`, lies in the preimage of the collar
+segment. -/
+theorem closedStratumPoint_mem_preimage_val_segment :
+    closedStratumPoint p ∈ Subtype.val ⁻¹' c.segment :=
+  mem_preimage.2 c.mem_segment
+
 /-- The point `p` lies in every set of the preimage of the family of the collar segment in
 `M^{≤t}`, so the stratified chains of `M^{≤t}` along it map to those at `p`. -/
 theorem preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily (s : Iic t) :
@@ -106,14 +112,6 @@ theorem isIso_stratumChainsAlongHom_preimage_val_segmentFamily [HasCoproducts.{w
     rw [c.segmentFamily_of_ne hs] at hx'
     exact Subtype.ext hx'
 
-/-- A stratum `s ≤ t` of codimension `i + 1` in `M^{≤t}`, of dimension `dim t`, is not `t`. -/
-private lemma val_ne_of_dim_eq {i : ℕ} (s : {s : Iic t // dim s = dim t - ↑(i + 1)}) :
-    s.val.val ≠ t := fun h ↦ by
-  have := s.property
-  rw [h] at this
-  push_cast at this
-  omega
-
 section Columns
 
 variable [HasCoproducts.{w} C] [Abelian C] [Finite S] (L : StratumLines σ dim C)
@@ -127,7 +125,8 @@ theorem isIso_stratifiedChainsAlongColumnHom_preimage_val_segmentFamily (i : ℕ
       (fun _ ↦ {closedStratumPoint p})
       (c.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily p) (i + 1)) :=
   isIso_stratifiedChainsAlongColumnHom _ _ _ _ _ fun s ↦
-    c.isIso_stratumChainsAlongHom_preimage_val_segmentFamily p _ (val_ne_of_dim_eq s)
+    c.isIso_stratumChainsAlongHom_preimage_val_segmentFamily p _ <| by
+      simpa using (closedStratumColumnSuccEquiv i s).val.property.ne
 
 /-- The column of index `i + 1` of the double complex of stratified chains of `M^{≤t}` along the
 preimage of the family of the collar segment, of dimension `dim t`, is isomorphic to the column of
@@ -213,6 +212,8 @@ def segmentColumnZeroIso (h : TauCeti.IsCellLike σ dim) :
         (TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
   stratifiedChainsAlongColumnZeroIsoOfIsTop _ (L.restrictPreimage (Iic t))
       (h.restrictPreimage (IsLowerSet.Iic t)) (t := ⟨t, le_rfl⟩)
+      -- Typed as `IsTop`, so that `stratifiedChainsAlongColumnZeroIsoOfIsTop_hom`/`_inv` rewrite
+      -- this.
       (show IsTop _ from fun s ↦ s.property) ≪≫
     stratumChainsAlongIsoOfForallLE (σ := (Iic t).restrictPreimage σ) _ (t := ⟨t, le_rfl⟩)
       (fun x ↦ x.property) (L.line t) ≪≫
@@ -253,7 +254,7 @@ theorem segmentColumnZeroIso_hom_comp_map_ofSubsetMap (h : TauCeti.IsCellLike σ
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
             (compl_subset_compl.2 (singleton_subset_iff.2
-              (show closedStratumPoint p ∈ Subtype.val ⁻¹' c.segment from c.mem_segment)))) =
+              (c.closedStratumPoint_mem_preimage_val_segment p)))) =
       stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
           (fun _ ↦ {closedStratumPoint p})
           (c.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily p) 0 ≫
@@ -266,7 +267,7 @@ theorem segmentColumnZeroIso_hom_comp_map_ofSubsetMap (h : TauCeti.IsCellLike σ
     stratumChainsAlongHom_def, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
   rw [stratumPairAlongToCompl_comp_ofSubsetMap (singleton_subset_iff.2
-    (show closedStratumPoint p ∈ Subtype.val ⁻¹' c.segment from c.mem_segment)),
+    (c.closedStratumPoint_mem_preimage_val_segment p)),
     stratumPairAlongToCompl_def]
 
 end Columns
