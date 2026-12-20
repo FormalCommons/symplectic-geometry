@@ -61,6 +61,9 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
   `PartialFlowModule.isZero_objOr_zero`, `PartialFlowModule.extendProd_of_mem`,
   `PartialFlowModule.extendProd_of_notMem`, `PartialFlowModule.extendFace_of_mem` and
   `PartialFlowModule.extendFace_of_notMem` give them on and off `S`.
+  `PartialFlowModule.extendObjIso` identifies its objects on `S` with those of `M`, and
+  `PartialFlowModule.extend_prod_of_mem` and `PartialFlowModule.extend_face_of_mem` give its
+  product and face maps on `S` through it.
 * `PartialFlowModule.toPartial_extend`: restricting the extension to a subset `T` of `S` gives
   the restriction of `M` to `T`; hence `PartialFlowModule.toPartial_extend_restrict`: extending
   the restriction to `T` and extending `M` agree on `T`.
@@ -782,6 +785,35 @@ noncomputable def extend (hS : Triple.IsFactorConvex S) : FlowModule P C where
   face_face := extendFace_extendFace hS
   prod_face_left := extendFace_whiskerRight_extendProd hS
   prod_face_right := whiskerLeft_extendFace_extendProd hS
+
+variable (M) in
+/-- On `S`, the object of the extension by zero of `M` is that of `M`. -/
+noncomputable def extendObjIso (hS : Triple.IsFactorConvex S) {t : Triple P} (ht : t ∈ S) :
+    (M.extend hS).obj t ≅ M.obj t ht :=
+  M.objOrIso 0 ht
+
+theorem extendObjIso_def (hS : Triple.IsFactorConvex S) {t : Triple P} (ht : t ∈ S) :
+    M.extendObjIso hS ht = M.objOrIso 0 ht :=
+  (rfl)
+
+/-- When its three triples lie in `S`, a product map of the extension by zero of `M` is that of
+`M`, up to the identifications `PartialFlowModule.extendObjIso`. -/
+theorem extend_prod_of_mem (hS : Triple.IsFactorConvex S) {t t₁ t₂ : Triple P}
+    (h : t.IsProd t₁ t₂) (ht : t ∈ S) (h₁ : t₁ ∈ S) (h₂ : t₂ ∈ S) :
+    (M.extend hS).prod h = ((M.extendObjIso hS h₁).hom ⊗ₘ (M.extendObjIso hS h₂).hom) ≫
+      M.prod h ht h₁ h₂ ≫ (M.extendObjIso hS ht).inv :=
+  -- The two sides are those of `extendProd_of_mem`, read through `extend_obj` and
+  -- `extendObjIso_def`, which hold by definition.
+  extendProd_of_mem h ht h₁ h₂
+
+/-- When both its triples lie in `S`, a face map of the extension by zero of `M` is that of `M`,
+up to the identifications `PartialFlowModule.extendObjIso`. -/
+theorem extend_face_of_mem (hS : Triple.IsFactorConvex S) {t t' : Triple P} {k : ℕ}
+    (h : t.IsFace k t') (ht : t ∈ S) (h' : t' ∈ S) :
+    (M.extend hS).face h =
+      (M.extendObjIso hS h').hom ≫ M.face h ht h' ≫ (M.extendObjIso hS ht).inv :=
+  -- As above, through `extend_obj` and `extendObjIso_def`.
+  extendFace_of_mem h ht h'
 
 /-- Restricting the extension by zero of `M` to a subset `T` of `S` gives the restriction of `M`
 to `T`. -/
