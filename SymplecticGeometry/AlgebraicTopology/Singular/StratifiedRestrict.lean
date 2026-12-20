@@ -71,6 +71,10 @@ chains to a closed stratum built from these data,
   map of the closed stratum of `σ ⁻¹' T` into those of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` followed by
   the inclusion into `(M, M \ {p})`
   (`stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair_restrictPreimagePairMap`).
+* `SymplecticGeometry.pointStratumChainsRestrictPreimageIso`: the isomorphism of chains at the
+  stratum of `p` itself, typed with that stratum written as `T.restrictPreimage σ p` on the side of
+  `σ ⁻¹' T` and as `σ p` on the side of `M`, in the coefficients and in the closed stratum, which
+  are the forms that `SymplecticGeometry.stratifiedChainsHomologyIso` uses for the two spaces.
 * `SymplecticGeometry.boundaryPointChainsRestrictPreimageIso`: for `T ⊆ T'` and a point `p` of
   `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
   the pair `SymplecticGeometry.boundaryPointPair` of the preimage of `σ ⁻¹' T` in the space
@@ -465,6 +469,29 @@ theorem stratumChainsRestrictPreimageIso_inv (R : C) (s : T) :
       ((TopPair.singularChainComplexFunctor C).obj R).map
         (stratumPairRestrictPreimageIso hT p s).inv :=
   stratumChainsAlongRestrictPreimageIso_inv ..
+
+/-- For a lower set `T` and a point `p` of `σ ⁻¹' T`, the isomorphism of the chains of the stratum
+of `p` in `σ ⁻¹' T`, with coefficients in its line for `L.restrictPreimage T`, with the chains of
+the stratum of `p` in `M`, with coefficients in its line for `L`, both relative to the complement
+of `p`. It is `SymplecticGeometry.stratumChainsRestrictPreimageIso` at `T.restrictPreimage σ p`,
+whose image in `S` is `σ p` only once `Set.restrictPreimage` is unfolded; here each side writes
+the stratum of `p` as `SymplecticGeometry.stratifiedChainsHomologyIso` does for its space, so that
+it composes with those isomorphisms for `σ ⁻¹' T` and for `M` without unfolding. -/
+def pointStratumChainsRestrictPreimageIso (L : StratumLines σ dim C) :
+    stratumChains C (T.restrictPreimage σ) p
+        ((L.restrictPreimage T).line (T.restrictPreimage σ p)) (T.restrictPreimage σ p) ≅
+      stratumChains C σ p.val (L.line (σ p.val)) (σ p.val) :=
+  stratumChainsRestrictPreimageIso hT p _ _
+
+/-- `SymplecticGeometry.pointStratumChainsRestrictPreimageIso` is
+`SymplecticGeometry.stratumChainsRestrictPreimageIso` at the stratum of `p` in `σ ⁻¹' T`. Its two
+sides have the same type only once `Set.restrictPreimage` is unfolded: proofs rewrite with it
+before they unfold the stratum of `p`. -/
+theorem pointStratumChainsRestrictPreimageIso_def (L : StratumLines σ dim C) :
+    pointStratumChainsRestrictPreimageIso hT p L =
+      stratumChainsRestrictPreimageIso hT p (L.line (T.restrictPreimage σ p))
+        (T.restrictPreimage σ p) :=
+  (rfl)
 
 /-- The isomorphisms of chains of closed strata commute with the changes of coefficients along a
 morphism `f : X ⟶ Y`. -/

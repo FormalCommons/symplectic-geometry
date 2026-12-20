@@ -192,13 +192,12 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
     have hρ : homologyMap (((TopPair.singularChainComplexFunctor C).map
           ((L.coboundaryPath P).hom ≫ e t htd)).app (stratumPairAlong σ (fun _ ↦ {p}) (σ p))) j ≫
           homologyMap ρ.inv j =
-        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p'
-          (L.line ((Iio t).restrictPreimage σ p')) ((Iio t).restrictPreimage σ p')).inv j ≫
+        homologyMap (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p' L).inv j ≫
           homologyMap (((TopPair.singularChainComplexFunctor C).map
             (X := (L.restrictPreimage (Iio t)).line
               (DimStep.of (fun s : Iio t ↦ dim s) ((Iio t).restrictPreimage σ p')).stratum)
             ((L.coboundaryPath P).hom ≫ e t htd)).app _) j := by
-      rw [← homologyMap_comp, ← homologyMap_comp]
+      rw [← homologyMap_comp, ← homologyMap_comp, pointStratumChainsRestrictPreimageIso_def]
       exact congrArg (homologyMap · j)
         (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
           (IsLowerSet.Iio t) p' ((Iio t).restrictPreimage σ p')
@@ -209,11 +208,10 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
       reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul]
     beta_reduce
     rw [Iso.trans_hom, homologyMapIso_hom, Iso.symm_hom, reassoc_of% hρ, Iso.trans_hom,
-      Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
-    -- The coefficients of `H` are typed only up to unfolding `Set.restrictPreimage`, so `rw` and
-    -- `simp` cannot reassociate the composites that contain them: this is done as a term.
-    exact congrArg (_ • ·) ((congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans
-      (Category.assoc _ _ _).symm)
+      Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id, Category.assoc]
+    -- The two sides differ only in implicit arguments that agree once definitions are unfolded,
+    -- which `rw` does not do when it closes the goal.
+    exact rfl
 
 variable {p R}
 
