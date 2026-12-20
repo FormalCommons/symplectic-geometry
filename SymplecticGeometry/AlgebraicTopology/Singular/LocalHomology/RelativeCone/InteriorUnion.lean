@@ -50,8 +50,9 @@ the comparison map.
   over `W` gives the rest, as `SymplecticGeometry.orientationRelBoundarySheafIso` does for the
   orientation sheaf relative to the boundary.
 * `relativeConeHomologyZeroSheafIso_inv_comp_relativeConeHomologyZeroSheafToOrientationSheaf`:
-  the comparison map is the inverse of `SymplecticGeometry.relativeConeHomologyZeroSheafIso`
-  followed by the counit `j_! j^* 𝔬 ⟶ 𝔬`.
+  the inverse of `SymplecticGeometry.relativeConeHomologyZeroSheafIso`, followed by the
+  comparison map, is the counit `j_! j^* 𝔬 ⟶ 𝔬`; so the comparison map is the isomorphism
+  followed by that counit.
 
 ## References
 
