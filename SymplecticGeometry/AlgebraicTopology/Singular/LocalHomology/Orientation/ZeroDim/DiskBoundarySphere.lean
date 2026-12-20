@@ -23,7 +23,11 @@ generator as `[-e₀] - [e₀]` (`TauCeti.reducedSingularHomologyTopCatSphereIso
 of the point with coordinate `1` (`TauCeti.diskBoundarySphereClass_zero`). In the local homology
 at `w`, the class of the other point vanishes, so the local orientation at `w` is
 `-sign (w 0)` times the class of the point `w`
-(`TauCeti.coe_diskBoundarySphereOrientation_zero_apply`): the sign `s 0` is `-1`.
+(`TauCeti.coe_diskBoundarySphereOrientation_zero_apply`): the sign `s 0` is `-1`. As an
+orientation, `TauCeti.diskBoundarySphereOrientation 0` is therefore Tau Ceti's zero-dimensional
+orientation `TauCeti.HomologicalOrientation.ofUnits` of these signs
+(`TauCeti.diskBoundarySphereOrientation_zero_eq_ofUnits`), so that the fundamental-class API of
+`ZeroDim/FundamentalClass.lean` applies to it.
 
 The proof adapts Tau Ceti's computation for the coordinate sphere `S⁰` in
 `TauCeti/AlgebraicTopology/Singular/CoordinateSphere.lean` to this sphere, with the same steps: the
@@ -40,6 +44,9 @@ that Tau Ceti records for the interval (`TauCeti.singularHomologyCubeBoundaryPai
   in `H₀(S; ℤ)`.
 * `TauCeti.coe_diskBoundarySphereOrientation_zero_apply`: the local orientation of
   `TauCeti.diskBoundarySphereOrientation 0` at `w` is `-sign (w 0)` times the class of `w`.
+* `TauCeti.diskBoundarySphereOrientation_zero_eq_ofUnits`: the orientation
+  `TauCeti.diskBoundarySphereOrientation 0` is `TauCeti.HomologicalOrientation.ofUnits` of the
+  sign `-1` at `w 0 = 1` and `1` at `w 0 = -1`.
 
 ## References
 
@@ -134,6 +141,29 @@ theorem coe_diskBoundarySphereOrientation_zero_apply
   · obtain rfl : w = wplus := congrArg ULift.down h
     rw [localHomologyPointClass_eq_zero_of_notMem _ (Set.mem_singleton_iff.not.2 hne),
       hplus]
+    simp
+
+/-- **The orientation of the boundary sphere of the interval, by signs.** For `m = 0`,
+`TauCeti.diskBoundarySphereOrientation 0` is the zero-dimensional orientation
+`TauCeti.HomologicalOrientation.ofUnits` with the sign `-1` at the point `w` with `w 0 = 1` and the
+sign `1` at the point with `w 0 = -1`. -/
+theorem diskBoundarySphereOrientation_zero_eq_ofUnits :
+    diskBoundarySphereOrientation 0 = HomologicalOrientation.ofUnits finrank_euclideanSpace_fin
+      fun w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ↦
+        if (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 then -1 else 1 := by
+  refine HomologicalOrientation.ext fun w ↦ Subtype.ext ?_
+  -- The pointwise lemma evaluates the point class at `ULift.up 1`, and `coe_ofUnits_apply` at the
+  -- unit `1` of `ULift ℤ`.
+  rw [coe_diskBoundarySphereOrientation_zero_apply, HomologicalOrientation.coe_ofUnits_apply,
+    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext ULift.one_down.{0, 0}.symm]
+  rcases eq_sphereMinus_or_eq_spherePlus (ULift.up.{0} w) with h | h
+  · rw [show (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 from
+      (congrArg (fun q ↦ (q.down : EuclideanSpace ℝ (Fin 1)) 0) h).trans
+        sphereMinus_down_apply_zero.{0}]
+    norm_num
+  · rw [show (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 from
+      (congrArg (fun q ↦ (q.down : EuclideanSpace ℝ (Fin 1)) 0) h).trans
+        spherePlus_down_apply_zero.{0}]
     simp
 
 end TauCeti

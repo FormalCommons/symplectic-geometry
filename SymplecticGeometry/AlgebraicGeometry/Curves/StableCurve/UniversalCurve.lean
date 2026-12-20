@@ -117,6 +117,19 @@ isomorphism `f` of stable trees from `C` to `C'`, the two trees have the same po
 (`coe_fiberHomeomorph_gluedCurveHomeomorph`), since `f` moves the projections onto each
 component by a Möbius transformation (`crossRatios_addMark_gluedCurveHomeomorph`).
 
+The node locus `nodeLocus L` of the universal curve is described by cross ratios: a point lies in
+it when the labels split into two sets, of at least two labels each, such that the cross ratio of
+`(none, some b, some a, some a')` is `∞` whenever `a` and `a'` lie in one set and `b` in the
+other. This is a closed condition (`isClosed_nodeLocus`). On the fibre over a stable tree `C` it
+picks out the nodes (`fiberHomeomorph_symm_mem_nodeSet_iff`). At the node of a flag `f`, split the
+labels by the two sides of `f`: on the new sphere the new mark sits at `1`, the labels of one side
+at `0` and those of the other at `∞`, so each such cross ratio is `cr 1 p q q = ∞`. At the mark of
+a label `i`, the new component carries `none`, `i` and the rest at `1`, `0` and `∞`, so the
+quadruple `(none, some j, some i, some k)` with `k` on the side of `i` and `j` on the other has
+cross ratio `1`. At a point that is not special, take a component on which three marks project to
+distinct points; two of them lie in the same set, and a mark of the other set gives a quadruple
+whose four projections are distinct, or distinct away from the last two, with cross ratio not `∞`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -131,6 +144,8 @@ component by a Möbius transformation (`crossRatios_addMark_gluedCurveHomeomorph
   of `C.bubbleNode f` and contracting the new sphere gives a tree isomorphic to `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph`: the homeomorphism from the glued
   curve of a stable tree to its fibre of `proj`.
+* `SymplecticGeometry.StableCurve.nodeLocus`: the points of the universal curve where the new
+  mark sits on a sphere with two nodes and no other mark, described by cross ratios.
 
 ## Main results
 
@@ -192,6 +207,11 @@ component by a Möbius transformation (`crossRatios_addMark_gluedCurveHomeomorph
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
+* `SymplecticGeometry.StableCurve.isClosed_nodeLocus`: the node locus is closed.
+* `SymplecticGeometry.StableCurve.TreeCurve.toModuli_addMark_mem_nodeLocus_iff`,
+  `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
+  point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
+  locus meets the fibre in the image of the nodes.
 
 ## References
 
@@ -1074,6 +1094,218 @@ theorem coe_fiberHomeomorph_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C
     coe_toModuli, crossRatios_addMark_gluedCurveHomeomorph]
 
 end ForgetFiber
+
+end TreeCurve
+
+/-! ### The node locus of the universal curve -/
+
+section NodeLocus
+
+variable {L : Type*} [Fintype L]
+
+variable (L) in
+/-- **The node locus of the universal curve.** The set of points `w` of `Moduli (Option L)` for
+which the labels split into a set `A` and its complement, each with at least two elements, such
+that the cross ratio of `w` at every quadruple `(none, some b, some a, some a')` with `a`, `a'` on
+one side and `b` on the other is `∞`. In terms of stable trees, these are the points whose tree
+carries the mark `none` on a component with no other mark and two nodes: the fibre over the point
+of a stable tree `C` meets it in the image of the nodes of `C`
+(`TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`). -/
+def nodeLocus : Set (Moduli (Option L)) :=
+  {w : Moduli (Option L) | ∃ A : Set L, (∃ a ∈ A, ∃ a' ∈ A, a ≠ a') ∧ (∃ b ∉ A, ∃ b' ∉ A, b ≠ b') ∧
+    ∀ (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a'), (a' ∈ A ↔ a ∈ A) →
+      (b ∈ A ↔ a ∉ A) →
+        (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (optionQuad b a a' hba hba' haa') = OnePoint.infty}
+
+theorem nodeLocus_def : nodeLocus L =
+    {w : Moduli (Option L) | ∃ A : Set L, (∃ a ∈ A, ∃ a' ∈ A, a ≠ a') ∧
+      (∃ b ∉ A, ∃ b' ∉ A, b ≠ b') ∧
+      ∀ (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a'), (a' ∈ A ↔ a ∈ A) →
+        (b ∈ A ↔ a ∉ A) →
+          (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (optionQuad b a a' hba hba' haa') =
+            OnePoint.infty} :=
+  (rfl)
+
+theorem mem_nodeLocus_iff {w : Moduli (Option L)} :
+    w ∈ nodeLocus L ↔ ∃ A : Set L, (∃ a ∈ A, ∃ a' ∈ A, a ≠ a') ∧ (∃ b ∉ A, ∃ b' ∉ A, b ≠ b') ∧
+      ∀ (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a'), (a' ∈ A ↔ a ∈ A) →
+        (b ∈ A ↔ a ∉ A) →
+          (w : (Fin 4 ↪ Option L) → OnePoint ℂ) (optionQuad b a a' hba hba' haa') =
+            OnePoint.infty :=
+  Iff.rfl
+
+/-- **The node locus of the universal curve is closed**: it is a finite union, over the sets of
+labels, of sets cut out by conditions `w q = OnePoint.infty` on coordinates. -/
+theorem isClosed_nodeLocus : IsClosed (nodeLocus L) := by
+  rw [nodeLocus_def, ofPred_exists]
+  refine isClosed_iUnion_of_finite fun A ↦ ?_
+  simp only [ofPred_and, ofPred_forall]
+  refine isClosed_const.inter (isClosed_const.inter ?_)
+  repeat refine isClosed_iInter fun _ ↦ ?_
+  exact isClosed_eq ((continuous_apply _).comp continuous_subtypeVal) continuous_const
+
+end NodeLocus
+
+namespace TreeCurve
+
+section NodeLocus
+
+variable {L : Type*} {C : TreeCurve L} [Fintype L]
+
+open Classical in
+/-- **The new mark at a node lies in the node locus**, with the labels split by the two sides of
+the node. -/
+private theorem toModuli_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag) :
+    (C.bubbleNode f).toModuli (IsStable.bubbleNode C f hC) ∈ nodeLocus L := by
+  set A : Set L := {j | C.pointToward (C.data.snd f) j = (sndPoint C.data f).2}
+  have hp (j : L) : (C.bubbleNode f).pointToward none (some j) =
+      if j ∈ A then ((0 : ℂ) : OnePoint ℂ) else OnePoint.infty :=
+    pointToward_bubbleNode_none_some f j
+  rw [mem_nodeLocus_iff, coe_toModuli]
+  refine ⟨A, ?_, ?_, ?_⟩
+  · -- Two marks lie beyond the branch `(f, true)`, on the side of `C.data.fst f`.
+    obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, true)
+    rw [serreGraph_src_true] at hi hj
+    have hmem {k : L} (hk : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point k).1
+        (f, true)) : k ∈ A := by
+      have h := (pointToward_eq_flagPoint_iff (serreGraph_src_true f)).2 hk
+      rwa [flagPoint_true] at h
+    exact ⟨i, hmem hi, j, hmem hj, hij⟩
+  · -- Two marks lie beyond the branch `(f, false)`, on the side of `C.data.snd f`.
+    obtain ⟨i, j, hij, hi, hj⟩ := exists_ne_crosses hC (f, false)
+    rw [serreGraph_src_false] at hi hj
+    have hnmem {k : L} (hk : (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point k).1
+        (f, false)) : k ∉ A := by
+      intro hkA
+      have h := pointToward_bubbleNode_none_some_of_crosses_false hk
+      rw [hp, ite_eq_left hkA] at h
+      exact OnePoint.coe_ne_infty _ h
+    exact ⟨i, hnmem hi, j, hnmem hj, hij⟩
+  · intro b a a' hba hba' haa' ha' hb
+    have e0 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 0) =
+        ((1 : ℂ) : OnePoint ℂ) := by
+      rw [coe_optionQuad, Matrix.cons_val_zero]
+      exact pointToward_bubbleNode_none_none f
+    by_cases ha : a ∈ A
+    · have e1 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 1) =
+          OnePoint.infty := by
+        simp [hp, show b ∉ A from fun h ↦ hb.1 h ha]
+      have e2 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 2) =
+          ((0 : ℂ) : OnePoint ℂ) := by
+        simp [hp, ha]
+      have e3 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 3) =
+          ((0 : ℂ) : OnePoint ℂ) := by
+        simp [hp, ha'.2 ha]
+      exact (crossRatios_eq_infty_iff_of_pairwise_ne (v := none) (by rw [e0, e1]; simp)
+        (by rw [e0, e2]; simp) (by rw [e1, e2]; simp)).2 (e3.trans e2.symm)
+    · have e1 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 1) =
+          ((0 : ℂ) : OnePoint ℂ) := by
+        simp [hp, hb.2 ha]
+      have e2 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 2) =
+          OnePoint.infty := by
+        simp [hp, ha]
+      have e3 : (C.bubbleNode f).pointToward none (optionQuad b a a' hba hba' haa' 3) =
+          OnePoint.infty := by
+        simp [hp, show a' ∉ A from fun h ↦ ha (ha'.1 h)]
+      exact (crossRatios_eq_infty_iff_of_pairwise_ne (v := none) (by rw [e0, e1]; simp)
+        (by rw [e0, e2]; simp) (by rw [e1, e2]; simp)).2 (e3.trans e2.symm)
+
+variable [DecidableEq L]
+
+omit [Fintype L] in
+/-- **The new mark at a mark does not satisfy the condition of the node locus.** For labels `j`
+and `k` other than `i`, the cross ratio of `(none, some j, some i, some k)` in `C.bubbleMark i` is
+`1`: on the new component the four marks sit at `1`, `∞`, `0`, `∞`. -/
+private theorem crossRatios_bubbleMark_optionQuad {i j k : L} (hji : j ≠ i) (hjk : j ≠ k)
+    (hik : i ≠ k) :
+    (C.bubbleMark i).crossRatios (optionQuad j i k hji hjk hik) = ((1 : ℂ) : OnePoint ℂ) := by
+  have e0 : (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i)
+      (optionQuad j i k hji hjk hik 0) = ((1 : ℂ) : OnePoint ℂ) := by
+    simp
+  have e1 : (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i)
+      (optionQuad j i k hji hjk hik 1) = OnePoint.infty := by
+    simp [hji]
+  have e2 : (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i)
+      (optionQuad j i k hji hjk hik 2) = ((0 : ℂ) : OnePoint ℂ) := by
+    simp
+  have e3 : (C.bubbleMark i).pointToward (C.bubbleMarkNewComponent i)
+      (optionQuad j i k hji hjk hik 3) = OnePoint.infty := by
+    simp [hik.symm]
+  exact (crossRatios_eq_one_iff_of_pairwise_ne (by rw [e0, e1]; simp) (by rw [e0, e2]; simp)
+    (by rw [e1, e2]; simp)).2 (e3.trans e1.symm)
+
+/-- **The new mark at a point of the glued curve is in the node locus exactly at a node.** For a
+stable tree `C` and a point `x` of its glued curve, the point of `C.addMark x` lies in
+`nodeLocus L` exactly when `x` is a node. -/
+theorem toModuli_addMark_mem_nodeLocus_iff (hC : C.IsStable) (x : GluedCurve C.data) :
+    (C.addMark x).toModuli (hC.addMark x) ∈ nodeLocus L ↔ x ∈ nodeSet C.data := by
+  rw [mem_nodeLocus_iff, coe_toModuli]
+  refine ⟨fun ⟨A, ⟨a₁, ha₁, a₂, ha₂, ha⟩, ⟨b₁, hb₁, b₂, hb₂, hb⟩, H⟩ ↦ ?_, fun hx ↦ ?_⟩
+  · by_contra hx
+    obtain ⟨f, rfl⟩ | ⟨i, rfl⟩ | ⟨v, z, hz, rfl⟩ := C.marking.exists_eq_nodeOfFlag_or x
+    · exact hx ((mem_nodeSet _ _).2 ⟨f, rfl⟩)
+    · -- At the mark of `i`: a label `k ≠ i` on the side of `i` and a label `j` on the other side.
+      obtain ⟨j, k, hji, hki, hjk, hk, hj⟩ : ∃ j k, j ≠ i ∧ k ≠ i ∧ j ≠ k ∧ (k ∈ A ↔ i ∈ A) ∧
+          (j ∈ A ↔ i ∉ A) := by
+        by_cases hi : i ∈ A
+        · obtain ⟨k, hk, hki⟩ : ∃ k ∈ A, k ≠ i := by
+            by_cases h : a₁ = i
+            · exact ⟨a₂, ha₂, fun h' ↦ ha (h.trans h'.symm)⟩
+            · exact ⟨a₁, ha₁, h⟩
+          exact ⟨b₁, k, fun h ↦ hb₁ (h ▸ hi), hki, fun h ↦ hb₁ (h ▸ hk), by tauto, by tauto⟩
+        · obtain ⟨k, hk, hki⟩ : ∃ k ∉ A, k ≠ i := by
+            by_cases h : b₁ = i
+            · exact ⟨b₂, hb₂, fun h' ↦ hb (h.trans h'.symm)⟩
+            · exact ⟨b₁, hb₁, h⟩
+          exact ⟨a₁, k, fun h ↦ hi (h ▸ ha₁), hki, fun h ↦ hk (h ▸ ha₁), by tauto, by tauto⟩
+      have h := H j i k hji hjk hki.symm hk hj
+      rw [addMark_mk_marking_point, crossRatios_bubbleMark_optionQuad] at h
+      exact OnePoint.coe_ne_infty _ h
+    · -- At a point that is not special: the new mark projects onto `v` away from all marks.
+      rw [addMark_mk_of_notMem C v z hz] at H
+      have hzp (j : L) : z ≠ C.pointToward v j :=
+        fun h ↦ hz (h ▸ C.pointToward_mem_specialPoints v j)
+      -- A cross ratio `(none, some b, some c, some c')` read on `v`, with the projections of `b`
+      -- and `c`, and of `c` and `c'`, distinct, is not `∞`.
+      have key (b c c' : L) (hcc' : c ≠ c') (hc' : c' ∈ A ↔ c ∈ A) (hb : b ∈ A ↔ c ∉ A)
+          (hbc : C.pointToward v b ≠ C.pointToward v c)
+          (hcp : C.pointToward v c ≠ C.pointToward v c') : False := by
+        have h := H b c c' (by rintro rfl; tauto) (by rintro rfl; tauto) hcc' hc' hb
+        have h' := (crossRatios_eq_infty_iff_of_pairwise_ne (C := C.markAt v z hz) (v := v)
+          (by simpa [pointToward_markAt_none_self, pointToward_markAt_some] using hzp b)
+          (by simpa [pointToward_markAt_none_self, pointToward_markAt_some] using hzp c)
+          (by simpa [pointToward_markAt_some] using hbc)).1 h
+        simp only [coe_optionQuad, Matrix.cons_val, pointToward_markAt_some] at h'
+        exact hcp h'.symm
+      -- Two of three labels with distinct projections onto `v` lie on the same side of `A`.
+      obtain ⟨t, ht⟩ := exists_embedding_injective_pointToward hC v
+      obtain ⟨k, l, hkl, hkl'⟩ := Fintype.exists_ne_map_eq_of_card_lt (fun m ↦ t m ∈ A) (by simp)
+      replace hkl' : t l ∈ A ↔ t k ∈ A := iff_of_eq hkl'.symm
+      have hp : C.pointToward v (t k) ≠ C.pointToward v (t l) := ht.ne hkl
+      obtain ⟨b, hb⟩ : ∃ b, b ∈ A ↔ t k ∉ A := by
+        by_cases h : t k ∈ A
+        · exact ⟨b₁, by tauto⟩
+        · exact ⟨a₁, by tauto⟩
+      by_cases hbk : C.pointToward v b = C.pointToward v (t k)
+      · exact key b (t l) (t k) (t.injective.ne hkl.symm) hkl'.symm (by tauto)
+          (fun h ↦ hp (hbk.symm.trans h))
+          hp.symm
+      · exact key b (t k) (t l) (t.injective.ne hkl) hkl' hb hbk hp
+  · obtain ⟨f, rfl⟩ := (mem_nodeSet _ _).1 hx
+    have h := toModuli_bubbleNode_mem_nodeLocus hC f
+    rw [mem_nodeLocus_iff, coe_toModuli] at h
+    rwa [addMark_nodeOfFlag]
+
+/-- **The node locus meets each fibre in the nodes.** For a stable tree of spheres `C`, a point of
+the fibre of `proj` over the point of `C` lies in `nodeLocus L` exactly when its preimage under
+`fiberHomeomorph` is a node of the glued curve of `C`. -/
+theorem fiberHomeomorph_symm_mem_nodeSet_iff (hC : C.IsStable)
+    (w : proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC}) :
+    (fiberHomeomorph hC).symm w ∈ nodeSet C.data ↔ (w : Moduli (Option L)) ∈ nodeLocus L := by
+  conv_rhs => rw [← (fiberHomeomorph hC).apply_symm_apply w]
+  rw [fiberHomeomorph_apply, coe_toFiber, toModuli_addMark_mem_nodeLocus_iff hC]
+
+end NodeLocus
 
 end TreeCurve
 
