@@ -24,8 +24,9 @@ through it of a morphism into `F` that takes its values in the submodules.
 * `TopCat.Sheaf.Submodule F`: a family of submodules of the sections of `F` that is stable under
   restriction and local.
 * `TopCat.Sheaf.Submodule.toSheaf`: the sheaf of modules that it defines, with its sections
-  `TopCat.Sheaf.Submodule.toSheaf_obj_obj` and its restriction maps
-  `TopCat.Sheaf.Submodule.toSheaf_map_apply_coe`.
+  `TopCat.Sheaf.Submodule.toSheaf_obj_obj`, identified with the submodules by
+  `TopCat.Sheaf.Submodule.objEquiv`, and its restriction maps
+  `TopCat.Sheaf.Submodule.toSheaf_map_objEquiv_symm_apply`.
 * `TopCat.Sheaf.Submodule.ι`: its inclusion into `F`, a monomorphism, whose image on the
   sections over `U` is `N U` (`TopCat.Sheaf.Submodule.range_ι_hom_app`).
 * `TopCat.Sheaf.Submodule.lift`: the factorization through it of a morphism into `F` whose
@@ -104,16 +105,25 @@ theorem isSheaf_toPresheaf : N.toPresheaf.IsSheaf := by
   exact congr_arg Subtype.val (ht j)
 
 /-- The subsheaf of `F` cut out by `N`: its sections over `U` are the elements of `N.obj U`
-(`toSheaf_obj_obj`), and its restriction maps are those of `F` (`toSheaf_map_apply_coe`). -/
+(`toSheaf_obj_obj`, `objEquiv`), and its restriction maps are those of `F`
+(`toSheaf_map_objEquiv_symm_apply`). -/
 @[expose] def toSheaf : X.Sheaf (ModuleCat.{u} k) :=
   ⟨N.toPresheaf, N.isSheaf_toPresheaf⟩
 
 theorem toSheaf_obj_obj (U : Opens X) :
     N.toSheaf.obj.obj (op U) = ModuleCat.of k (N.obj U) := (rfl)
 
+/-- The sections of the subsheaf cut out by `N` over `U` are the elements of `N.obj U`. The two
+modules are equal by definition; the linear equivalence names the identification, so that
+statements about the elements of sections typecheck without unfolding `toSheaf`. -/
+def objEquiv (U : Opens X) : N.toSheaf.obj.obj (op U) ≃ₗ[k] N.obj U :=
+  LinearEquiv.refl k _
+
+/-- The restriction maps of the subsheaf cut out by `N` are those of `F`. -/
 @[simp]
-theorem toSheaf_map_apply_coe {U V : Opens X} (f : op U ⟶ op V) (s : N.toSheaf.obj.obj (op U)) :
-    Subtype.val (N.toSheaf.obj.map f s) = F.obj.map f (Subtype.val s) :=
+theorem toSheaf_map_objEquiv_symm_apply {U V : Opens X} (f : op U ⟶ op V) (s : N.obj U) :
+    N.toSheaf.obj.map f ((N.objEquiv U).symm s) =
+      (N.objEquiv V).symm ⟨F.obj.map f s, N.map_mem f s.property⟩ :=
   (rfl)
 
 /-- The inclusion into `F` of the subsheaf cut out by `N`. -/
@@ -122,9 +132,32 @@ def ι : N.toSheaf ⟶ F :=
     { app U := ModuleCat.ofHom (N.obj U.unop).subtype
       naturality _ _ _ := rfl }
 
+/-- Read in `N.obj U`, a section of the subsheaf cut out by `N` is its image under the inclusion
+into `F`. -/
 @[simp]
-theorem ι_hom_app_apply (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
-    N.ι.hom.app (op U) s = Subtype.val s := (rfl)
+theorem coe_objEquiv_apply (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
+    ((N.objEquiv U s : N.obj U) : F.obj.obj (op U)) = N.ι.hom.app (op U) s :=
+  (rfl)
+
+/-- The inclusion into `F` maps the section of the subsheaf that an element of `N.obj U` defines
+to that element. -/
+@[simp]
+theorem ι_hom_app_objEquiv_symm_apply (U : Opens X) (s : N.obj U) :
+    N.ι.hom.app (op U) ((N.objEquiv U).symm s) = s := by
+  rw [← coe_objEquiv_apply, LinearEquiv.apply_symm_apply]
+
+/-- Read in `N.obj`, the restriction maps of the subsheaf cut out by `N` are those of `F`. -/
+theorem coe_objEquiv_map_apply {U V : Opens X} (f : op U ⟶ op V)
+    (s : N.toSheaf.obj.obj (op U)) :
+    ((N.objEquiv V (N.toSheaf.obj.map f s) : N.obj V) : F.obj.obj (op V)) =
+      F.obj.map f (N.objEquiv U s) := by
+  rw [coe_objEquiv_apply, coe_objEquiv_apply, NatTrans.naturality_apply]
+
+/-- A section of the subsheaf cut out by `N` is determined by its image in `F`. -/
+theorem ι_hom_app_injective (U : Opens X) : Function.Injective (N.ι.hom.app (op U)) := by
+  intro s t h
+  rw [← coe_objEquiv_apply, ← coe_objEquiv_apply] at h
+  exact (N.objEquiv U).injective (Subtype.val_injective h)
 
 /-- The image of the inclusion on the sections over `U` is the submodule `N.obj U`. -/
 @[simp]
@@ -156,11 +189,22 @@ def lift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
         exact Subtype.ext (NatTrans.naturality_apply f.hom g s) }
 
 variable {N} in
+/-- Read in `N.obj U`, the lift of `f` maps a section `s` to `f s`. -/
 @[simp]
-theorem lift_hom_app_apply_coe {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
+theorem objEquiv_lift_hom_app_apply {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) (U : Opens X)
     (s : H.obj.obj (op U)) :
-    Subtype.val ((lift f hf).hom.app (op U) s) = f.hom.app (op U) s := (rfl)
+    N.objEquiv U ((lift f hf).hom.app (op U) s) = ⟨f.hom.app (op U) s, hf U s⟩ :=
+  (rfl)
+
+variable {N} in
+/-- The lift of `f`, followed by the inclusion into `F`, maps a section `s` to `f s`. -/
+@[simp]
+theorem ι_hom_app_lift_hom_app {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
+    (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) (U : Opens X)
+    (s : H.obj.obj (op U)) :
+    N.ι.hom.app (op U) ((lift f hf).hom.app (op U) s) = f.hom.app (op U) s := by
+  rw [← coe_objEquiv_apply, objEquiv_lift_hom_app_apply]
 
 variable {N} in
 @[reassoc (attr := simp)]
@@ -168,7 +212,7 @@ theorem lift_ι {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
     (hf : ∀ (U : Opens X) (s : H.obj.obj (op U)), f.hom.app (op U) s ∈ N.obj U) :
     lift f hf ≫ N.ι = f := by
   ext U s
-  exact lift_hom_app_apply_coe f hf U.unop s
+  exact ι_hom_app_lift_hom_app f hf U.unop s
 
 variable {N} in
 /-- The factorization through the subsheaf cut out by `N` is unique. -/
