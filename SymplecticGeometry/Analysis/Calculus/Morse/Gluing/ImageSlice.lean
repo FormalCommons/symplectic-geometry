@@ -33,7 +33,9 @@ entrance discs of that box.
 
 * `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph`: the slicing of the images of the
   graphs, with a uniform Lipschitz constant, the description of each image as the union of the
-  slices, the continuity in `(p, s, z)`, and the slices of the image of the unstable factor itself.
+  slices, the continuity in `(p, s, z)`, the slices of the image of the unstable factor itself,
+  and the homeomorphism that indexes, by a ball of `W`, the points of that image on the stable
+  factor.
 
 ## Implementation notes
 
@@ -130,9 +132,9 @@ private theorem mapsTo_and_lipschitzOnWith_image_graph_sub {Ψ : Eₛ × Eᵤ �
 stable factor `Eₛ' × {0}` span `Eₛ' × Eᵤ'`; let `W = {x | (x, 0) ∈ V}` and `C` be a complement of
 `W` in `Eₛ'`. Let `h p : Eᵤ → Eₛ`, for `p ∈ A`, be continuous in `p` at each point of the closed
 ball of radius `R` around `u₀`, and, for every `δ > 0`, `δ`-Lipschitz with sup norm at most `δ`
-on that ball for all `p ∈ A` near `p₀`. Then there are a constant `L`, radii `ρ`, `δ > 0`, a
-neighbourhood `U` of `p₀` and maps `γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for `p ∈ U ∩ A`
-and `‖s‖ ≤ δ`:
+on that ball for all `p ∈ A` near `p₀`. Then there are a constant `L`, radii `ρ`, `δ > 0` with
+`ρ ≤ R`, a neighbourhood `U` of `p₀` and maps `γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for
+`p ∈ U ∩ A` and `‖s‖ ≤ δ`:
 * `γ p s` is `L`-Lipschitz on the closed ball of radius `δ` of `Eᵤ'`;
 * its graph `{(γ p s z, z)}` over that ball lies in the image under `Ψ` of the graph
   `{(h p u, u)}` over the closed ball of radius `ρ` around `u₀`, and in the affine subspace
@@ -141,7 +143,11 @@ and `‖s‖ ≤ δ`:
   second component in the ball of radius `δ`, is on that graph;
 * `γ p s z` is continuous in `(p, s, z)` on `U ∩ A` times these balls;
 * if `p₀ ∈ A`, the graphs of the `γ p₀ s` lie in the image under `Ψ` of the unstable factor over
-  the ball of radius `ρ` around `u₀`.
+  the ball of radius `ρ` around `u₀`;
+* if `p₀ ∈ A`, `s ↦ γ p₀ s 0` is a homeomorphism from the ball of radius `δ` of `W` onto the set
+  of `x ∈ Eₛ'` such that `(x, 0)` lies in the image under `Ψ` of the unstable factor over the
+  ball of radius `ρ` around `u₀` and the component of `x - s₀` in `W` along `C` has norm at
+  most `δ`; its inverse is that component.
 
 So a point `Ψ (h p u, u)`, `‖u - u₀‖ ≤ ρ`, with second component in the ball of radius `δ`, whose
 first component minus `s₀` has a component `s` in `W` along `C` with `‖s‖ ≤ δ`, lies on the graph
@@ -157,7 +163,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     {h : P → Eᵤ → Eₛ} (hhc : ∀ u ∈ closedBall u₀ R, ContinuousOn (fun p ↦ h p u) A)
     (hh : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ p in 𝓝[A] p₀,
       LipschitzOnWith δ (h p) (closedBall u₀ R) ∧ ∀ u ∈ closedBall u₀ R, ‖h p u‖ ≤ δ) :
-    ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
+    ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ρ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ' Eᵤ') → Eᵤ' → Eₛ',
       (∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ,
         LipschitzOnWith L (γ p s) (closedBall 0 δ)) ∧
@@ -172,7 +178,11 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
         ((U ∩ A) ×ˢ closedBall 0 δ ×ˢ closedBall 0 δ) ∧
       (p₀ ∈ A → ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ,
         ∀ z ∈ closedBall (0 : Eᵤ') δ,
-        (γ p₀ s z, z) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ)) := by
+        (γ p₀ s z, z) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ)) ∧
+      (p₀ ∈ A → ∃ Φ : closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ ≃ₜ
+          {x : Eₛ' | (x, 0) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ) ∧
+            ‖Submodule.projectionOnto _ C hC (x - s₀)‖ ≤ δ},
+        ∀ s, (Φ s : Eₛ') = γ p₀ s 0) := by
   obtain ⟨σ, -, H⟩ := exists_lipschitzOnWith_slice hV hC
   obtain ⟨ε, hε, δ₁, hδ₁, H⟩ := H (‖σ‖₊ + 1) (lt_add_one _)
   -- The inverse `Kf` of `u ↦ D (0, u)` on `V`, of norm `K`, whose inverse has norm `K'`.
@@ -280,13 +290,18 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     · exact hKb hKρ₁ hv
     · rw [hΨg, hfv]
       ext <;> simp [add_comm]
-  refine ⟨‖σ‖₊ + 1, ρ, hρ, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
-    fun p hp s hs ↦ ?_, hgraph, fun p hp s hs u hu h1 h2 ↦ ?_, continuousOn_const.add hγc,
-    fun hp₀ s hs z hz ↦ ?_⟩
-  · exact lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ by
-      simpa only [add_sub_add_left_eq_sub] using
-        lipschitzOnWith_iff_norm_sub_le.1 (hγL p hp s hs) hx hy
-  · -- The point `v` of `V` that reads `u`.
+  have hρR : ρ ≤ R := (div_le_self hρV.le (by simp)).trans
+    ((div_le_self (by positivity) (by simp)).trans (min_le_right _ _))
+  -- At `p₀` the maps `h p₀` vanish on the ball of radius `R`.
+  have hh0 : p₀ ∈ A → ∀ u ∈ closedBall u₀ R, h p₀ u = 0 := fun hp₀ u hu ↦ by
+    refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun η hη ↦ ?_)
+    rw [zero_add]
+    exact ((hh ⟨η, hη.le⟩ (by exact_mod_cast hη)).self_of_nhdsWithin hp₀).2 u hu
+  have hγu' : ∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
+      ∀ u ∈ closedBall u₀ ρ, (Ψ (h p u, u)).1 - s₀ - s ∈ C →
+        (Ψ (h p u, u)).2 ∈ closedBall 0 (ρ₁ * δ₁) →
+        s₀ + γ p s (Ψ (h p u, u)).2 = (Ψ (h p u, u)).1 := fun p hp s hs u hu h1 h2 ↦ by
+    -- The point `v` of `V` that reads `u`.
     set v : V := Kf.symm (u - u₀)
     have hgv : g p v = (h p u, u) := by simp [g, v]
     have hv : v ∈ closedBall (0 : V) ρV := by
@@ -298,16 +313,47 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     have := hγu p hp s hs v hv (by simpa [hfv, sub_sub] using h1) (by simpa [hfv] using h2)
     simp only [hfv, Prod.fst_sub, Prod.snd_sub, sub_zero] at this
     simp [this]
-  · obtain ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, -⟩ := hgraph p₀ ⟨mem_of_mem_nhds hU, hp₀⟩ s hs z hz
-    have hu0 : h p₀ u = 0 := by
-      have huR : u ∈ closedBall u₀ R := closedBall_subset_closedBall
-        ((div_le_self hρV.le (by simp)).trans ((div_le_self (by positivity) (by simp)).trans
-          (min_le_right _ _))) hu
-      refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun η hη ↦ ?_)
-      have := ((hh ⟨η, hη.le⟩ (by exact_mod_cast hη)).self_of_nhdsWithin hp₀).2 u huR
-      rw [zero_add]
-      exact this
-    exact ⟨_, ⟨u, hu, by simp [hu0]⟩, hΨu⟩
+  have hγ₀ : p₀ ∈ A → ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
+      ∀ z ∈ closedBall (0 : Eᵤ') (ρ₁ * δ₁),
+      (s₀ + γ p₀ s z, z) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ) :=
+    fun hp₀ s hs z hz ↦ by
+      obtain ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, -⟩ := hgraph p₀ ⟨mem_of_mem_nhds hU, hp₀⟩ s hs z hz
+      exact ⟨_, ⟨u, hu, by simp [hh0 hp₀ u (closedBall_subset_closedBall hρR hu)]⟩, hΨu⟩
+  refine ⟨‖σ‖₊ + 1, ρ, hρ, hρR, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
+    fun p hp s hs ↦ ?_, hgraph, hγu', continuousOn_const.add hγc, hγ₀, fun hp₀ ↦ ?_⟩
+  · exact lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ by
+      simpa only [add_sub_add_left_eq_sub] using
+        lipschitzOnWith_iff_norm_sub_le.1 (hγL p hp s hs) hx hy
+  -- At `p₀`, the disc of index `s` meets the stable factor at a point whose component in `W`
+  -- along `C` is `s`, and every point of the image of the unstable factor on the stable factor,
+  -- with that component in the ball, is of this form.
+  set pr := Submodule.projectionOnto _ C hC
+  have hp₀U : p₀ ∈ U ∩ A := ⟨mem_of_mem_nhds hU, hp₀⟩
+  have h0 : (0 : Eᵤ') ∈ closedBall 0 (ρ₁ * δ₁) := mem_closedBall_self (by positivity)
+  have hpr : ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
+      pr (s₀ + γ p₀ s 0 - s₀) = s := fun s hs ↦ by
+    have hC' := (Submodule.projectionOnto_apply_eq_zero_iff hC).2 (hgraph p₀ hp₀U s hs 0 h0).2
+    rwa [map_sub, Submodule.projectionOnto_apply_left, sub_eq_zero] at hC'
+  have hright : ∀ x : Eₛ', (x, 0) ∈ Ψ '' ((fun u ↦ ((0 : Eₛ), u)) '' closedBall u₀ ρ) →
+      ‖pr (x - s₀)‖ ≤ ρ₁ * δ₁ → s₀ + γ p₀ (pr (x - s₀)) 0 = x := by
+    rintro x ⟨_, ⟨u, hu, rfl⟩, hΨu⟩ hxδ
+    have hsC : x - s₀ - pr (x - s₀) ∈ C := by
+      rw [← Submodule.projectionOnto_apply_eq_zero_iff hC, map_sub,
+        Submodule.projectionOnto_apply_left, sub_self]
+    have := hγu' p₀ hp₀U _ (mem_closedBall_zero_iff.2 hxδ) u hu
+    simp only [hh0 hp₀ u (closedBall_subset_closedBall hρR hu), hΨu] at this
+    exact this hsC h0
+  refine ⟨{
+    toFun := fun s ↦ ⟨s₀ + γ p₀ s 0, hγ₀ hp₀ s s.property 0 h0, by
+      rw [hpr s s.property]; exact mem_closedBall_zero_iff.1 s.property⟩
+    invFun := fun x ↦ ⟨pr (x - s₀), mem_closedBall_zero_iff.2 x.property.2⟩
+    left_inv := fun s ↦ Subtype.ext (hpr s s.property)
+    right_inv := fun x ↦ Subtype.ext (hright x x.property.1 x.property.2)
+    continuous_toFun := (continuous_const.add (hγc.comp_continuous
+      (continuous_const.prodMk (continuous_subtypeVal.prodMk continuous_const))
+      fun s ↦ ⟨hp₀U, s.property, h0⟩)).subtype_mk _
+    continuous_invFun := (pr.continuous_of_finiteDimensional.comp
+      (continuous_subtypeVal.sub continuous_const)).subtype_mk _ }, fun s ↦ rfl⟩
 
 end SymplecticGeometry
 
