@@ -56,9 +56,9 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   map that merges the two factors of the face of that stratum is the product map.
 * `FlowModule.stratumMap_eq_comp_eqToHom`, `FlowModule.stratumMap_eq_eqToHom_comp`: the maps
   between strata, transported along an equality of strata.
-* `FlowModule.mergeMap_face`, `FlowModule.addVertexMap_face`, `FlowModule.stratumMap_face`: for
-  a face map `h`, the maps of `W` between the faces of strata along `h` are those between the
-  strata, up to the identifications `FlowModule.totalObj_face` of the objects.
+* `FlowModule.stratumMap_face`: for a face map `h` and strata `s ≤ s'`, the map of `W` from
+  `s.face h` to `s'.face h` is the one from `s` to `s'`, up to the identifications
+  `FlowModule.totalObj_face` of the objects.
 * `FlowModule.stratumMap_face_face_top`: for face maps `h₁ : t.IsFace k t₁` and
   `h₂ : t₁.IsFace j t₂`, the map between strata from `((top t₂).face h₂).face h₁` to
   `(top t₁).face h₁` is the face map of `h₂`, up to the identifications of the objects along
@@ -292,40 +292,6 @@ theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
   simp [listFaceMap_nil, totalObjTopIso_def]
 
 /-! ### The maps between faces of strata -/
-
-/-- For a face map `h : t.IsFace k t'`, the product map of `W` that merges the factors `i - 1`
-and `i` of the face `s.face h` is the one that merges them in `s`, after the identifications of
-the objects along `s.face h` and its merge with those along `s` and `s.merge i h₀ h₁`. -/
-theorem mergeMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') (i : ℕ)
-    (h₀ : 0 < i) (h₁ : i < s.m) :
-    W.mergeMap (s.face h) i h₀ (by rwa [m_face]) =
-      eqToHom (W.totalObj_face h s) ≫ W.mergeMap s i h₀ h₁ ≫
-        eqToHom ((congrArg W.totalObj (merge_face h s i h₀ h₁)).trans
-          (W.totalObj_face h _)).symm := by
-  rw [W.mergeMap_eq_listProdMap _ i h₀ _ (s.isProd_factor_merge i h₀ h₁)
-      (by simp only [List.length_take, length_factors]; omega)
-      ((factors_face h s).trans (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm)
-      (by rw [merge_face h s i h₀ h₁, factors_face, s.factors_merge]),
-    mergeMap_def]
-  simp
-
-/-- For a face map `h : t.IsFace k t'` and a vertex `w` that a stratum `s` of `t'` does not keep,
-the face map of `W` that adds `h.emb w` to `s.face h` is the one that adds `w` to `s`, after the
-identifications of the objects along `s.face h` and `(s.face h).addVertex _` with those along `s`
-and `s.addVertex hw`. -/
-theorem addVertexMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') {s : Stratum t'}
-    {w : Fin (t'.n + 1)} (hw : w ∉ s.vertices) :
-    W.addVertexMap (s.face h) (emb_notMem_vertices_face hw) =
-      eqToHom (W.totalObj_face h s) ≫ W.addVertexMap s hw ≫
-        eqToHom ((congrArg W.totalObj (addVertex_face hw)).trans
-          (W.totalObj_face h _)).symm := by
-  rw [W.addVertexMap_eq_listFaceMap _ _ (s.isFace_factor_addVertex hw)
-      (by simp only [List.length_take, length_factors, val_addVertexIndex_face hw]; omega)
-      (by rw [val_indexAbove_face hw, val_a_face]; congr 3; ext; simp [val_addVertexIndex_face hw])
-      ((factors_face h s).trans (s.take_append_factor_cons_drop _).symm)
-      (by rw [addVertex_face, factors_face, s.factors_addVertex]),
-    addVertexMap_def]
-  simp
 
 /-- For a face map `h : t.IsFace k t'` and strata `s ≤ s'` of `t'`, the map of `W` from
 `s.face h` to `s'.face h` is the map from `s` to `s'`, after the identifications of the objects
