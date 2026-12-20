@@ -130,6 +130,9 @@ the previous paragraph.
   configuration of at least three points has no automorphism fixing every mark but the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_eq_apply_flagPointToward`: a map of
+  branches into another tree that keeps sources, paths and flag points (up to a map of positions)
+  carries flag points toward a component to flag points toward its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
   between two others exactly when its flag points toward them differ.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`:
@@ -541,6 +544,25 @@ theorem flagPointToward_eq_flagPoint_iff {u w : C.V} {e : (serreGraph C.data).E}
       (heq_of_eq h)
   exact he'
 
+/-- **Carrying the flag point toward a component to another tree.** Let `u ≠ w` be components of
+`C` and `u'`, `w'` components of a tree `C'`. Suppose that a map `g` of branches sends each branch
+out of `u` on the path from `u` to `w` to a branch out of `u'` on the path from `u'` to `w'`, whose
+flag point is the image under `h` of the flag point of the original branch. Then the flag point on
+`u'` toward `w'` is the image under `h` of the flag point on `u` toward `w`. -/
+theorem flagPointToward_eq_apply_flagPointToward {L' : Type*} {C' : TreeCurve L'} {u w : C.V}
+    {u' w' : C'.V} (huw : u ≠ w) (g : (serreGraph C.data).E → (serreGraph C'.data).E)
+    (h : OnePoint ℂ → OnePoint ℂ)
+    (hsrc : ∀ e, (serreGraph C.data).src e = u → (serreGraph C.data).Crosses u w e →
+      (serreGraph C'.data).src (g e) = u')
+    (hcr : ∀ e, (serreGraph C.data).src e = u → (serreGraph C.data).Crosses u w e →
+      (serreGraph C'.data).Crosses u' w' (g e))
+    (hfp : ∀ e, (serreGraph C.data).src e = u → (serreGraph C.data).Crosses u w e →
+      (flagPoint C'.data (g e)).2 = h (flagPoint C.data e).2) :
+    C'.flagPointToward u' w' = h (C.flagPointToward u w) := by
+  obtain ⟨e, hs, hc⟩ := exists_crosses_of_ne (C := C) huw
+  rw [flagPointToward_eq_flagPoint hs hc,
+    flagPointToward_eq_flagPoint (hsrc e hs hc) (hcr e hs hc), hfp e hs hc]
+
 open Classical in
 /-- The flag point of a component toward itself is the junk value `∞`. -/
 @[simp]
@@ -948,14 +970,14 @@ toward `e.toIso.vertexEquiv w` is the image of the flag point on `u` toward `w` 
 biholomorphism `e.toIso.componentDiffeomorph u` by which `e` acts on `u`. -/
 theorem Iso.flagPointToward_vertexEquiv (e : C.Iso C') {u w : C.V} (h : u ≠ w) :
     C'.flagPointToward (e.toIso.vertexEquiv u) (e.toIso.vertexEquiv w) =
-      e.toIso.componentDiffeomorph u (C.flagPointToward u w) := by
-  obtain ⟨b, rfl, hc⟩ : ∃ b : C.Flag × Bool, (serreGraph C.data).src b = u ∧
-      (serreGraph C.data).Crosses u w b := exists_crosses_of_ne h
-  have hc' := e.toIso.crosses_branchEquiv_iff.2 hc
-  rw [flagPointToward_eq_flagPoint rfl hc]
-  exact (flagPointToward_eq_flagPoint (e.toIso.fst_flagPoint_branchEquiv b) hc').trans
-    (congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
-      (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
+      e.toIso.componentDiffeomorph u (C.flagPointToward u w) :=
+  flagPointToward_eq_apply_flagPointToward h e.toIso.branchEquiv _
+    (fun b hb _ ↦ by subst hb; exact e.toIso.fst_flagPoint_branchEquiv b)
+    (fun _ hb hc ↦ by subst hb; exact e.toIso.crosses_branchEquiv_iff.2 hc)
+    (fun b hb _ ↦ by
+      subst hb
+      exact congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
+        (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
 
 /-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
 projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the
