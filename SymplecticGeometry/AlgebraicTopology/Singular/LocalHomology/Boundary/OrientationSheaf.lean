@@ -959,19 +959,8 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph
         ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
             (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm
           z)).hom := by
-  refine TopCat.Presheaf.stalk_hom_ext _ fun U hzU ↦ ?_
-  -- a germ at `z` over `U` is the germ over `e⁻¹ (e '' U) ⊆ U` of the restriction
-  let V : Opens M' := ⟨e '' U, he.isOpenMap _ U.isOpen⟩
-  have hzV : (z : M) ∈ (Opens.map (TopCat.ofHom e)).obj V := mem_image_of_mem e hzU
-  have hVU : (Opens.map (TopCat.ofHom e)).obj V ≤ U := fun x hx ↦ by
-    obtain ⟨y, hy, hxy⟩ := hx
-    exact he.injective hxy ▸ hy
-  -- term steps: the stalks at `z` and `e z` and the membership proofs are those of `∂M` read in
-  -- `M` and `M'` only through the coercions, so `rw` produces ill-typed motives
-  have hres := (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ_res
-    (homOfLE hVU) _ hzV
-  refine (eq_whisker hres.symm _).trans ((Category.assoc _ _ _).trans ((whisker_eq _ ?_).trans
-    ((Category.assoc _ _ _).symm.trans (eq_whisker hres _))))
+  refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom e) he.isInducing _
+    fun V hzV ↦ ?_
   refine ((germ_orientationSheafStalkIso_hom_assoc k M hf hn _ z hzV _).trans
     ((orientationSheafBoundaryMap_germ_homeomorph k hf hn e he V z hzV).trans ?_))
   exact (whisker_eq _ (germ_orientationSheafStalkIso_hom k M' hf hn V
