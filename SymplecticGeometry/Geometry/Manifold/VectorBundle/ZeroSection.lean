@@ -354,7 +354,6 @@ theorem contMDiff_mfderiv_smul_curve {Φ : TotalSpace F V → N} {f : C^∞⟮IB
       (fun p : TotalSpace F V ↦
         (⟨p.proj, mfderiv 𝓘(𝕜) J (fun t : 𝕜 ↦ Φ ⟨p.proj, t • p.snd⟩) 0 (1 : 𝕜)⟩ :
           TotalSpace EN ((f : B → N) *ᵖ (TangentSpace J)))) := by
-  have : IsManifold J (∞ + 1) N := by simpa using (inferInstance : IsManifold J ∞ N)
   have h0 (q : TotalSpace F V) : Φ ⟨q.proj, (0 : 𝕜) • q.snd⟩ = f q.proj := by
     rw [zero_smul]
     exact congrFun hfΦ q.proj
