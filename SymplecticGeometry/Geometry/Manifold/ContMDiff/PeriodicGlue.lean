@@ -35,6 +35,12 @@ pieces.
 ## Main results
 
 * `SymplecticGeometry.periodicPiecewise_add_intCast`: the glued map has period one in `t`.
+* `SymplecticGeometry.exists_sub_intCast_mem_Ico_castSucc_succ`: every `t` is congruent modulo
+  one to a point of a half-open strip.
+* `SymplecticGeometry.periodicPiecewise_eq_of_sub_intCast_mem_Ico`: on each translate of a
+  half-open strip the glued map is the piece of that strip, translated.
+* `SymplecticGeometry.eq_on_cuts_of_eq_on_bands`: pieces that agree on a band around each cut
+  agree on the cuts.
 * `SymplecticGeometry.periodicPiecewise_eq_of_mem_Icc`: on each translate of a closed strip the
   glued map is the piece of that strip, translated, when the pieces agree on the cuts.
 * `SymplecticGeometry.contMDiff_periodicPiecewise`: the glued map is `C^k` where the pieces are,
@@ -104,6 +110,43 @@ theorem periodicPiecewise_eq_of_mem_Ico (hτ : Monotone τ) (hl : τ (Fin.last n
     rw [hi]
   · exact absurd ⟨i, ht⟩ hex
 
+/-- On a half-open strip `[τ i, τ (i + 1))` of a monotone subdivision of `[τ 0, τ 0 + 1]`,
+translated by an integer `k`, the glued map is `(r, t) ↦ h i (r, t - k)`. -/
+theorem periodicPiecewise_eq_of_sub_intCast_mem_Ico (hτ : Monotone τ)
+    (hl : τ (Fin.last n) = τ 0 + 1) {i : Fin n} (k : ℤ) {r t : ℝ}
+    (ht : t - k ∈ Ico (τ i.castSucc) (τ i.succ)) :
+    periodicPiecewise τ h (r, t) = h i (r, t - k) := by
+  have e := periodicPiecewise_add_intCast (τ := τ) (h := h) r (t - k) k
+  rw [sub_add_cancel] at e
+  rw [e]
+  exact periodicPiecewise_eq_of_mem_Ico hτ hl ht
+
+/-- If, for some `c > 0`, each piece agrees with the next one on the band
+`(τ (i + 1) - c, τ (i + 1) + c)` around the cut where they meet, and `h (n - 1) (r, t)` with
+`h 0 (r, t - 1)` on the band around the last cut, then they agree on the cuts: `h i` with
+`h (i + 1)` at `t = τ (i + 1)`, and `h (n - 1)` at `t = τ n` with `h 0` at `t = τ 0`. -/
+theorem eq_on_cuts_of_eq_on_bands (hl : τ (Fin.last n) = τ 0 + 1) {c : ℝ} (hc : 0 < c)
+    (hnear : ∀ i j : Fin n, i.succ = j.castSucc → ∀ r, ∀ t ∈ Ioo (τ i.succ - c) (τ i.succ + c),
+      h i (r, t) = h j (r, t))
+    (hnwrap : ∀ i : Fin n, i.succ = Fin.last n → ∀ r,
+      ∀ t ∈ Ioo (τ (Fin.last n) - c) (τ (Fin.last n) + c), h i (r, t) = h 0 (r, t - 1)) :
+    (∀ i j : Fin n, i.succ = j.castSucc → ∀ r, h i (r, τ i.succ) = h j (r, τ j.castSucc)) ∧
+      ∀ i : Fin n, i.succ = Fin.last n → ∀ r, h i (r, τ (Fin.last n)) = h 0 (r, τ 0) :=
+  ⟨fun i j hij r ↦ by rw [hnear i j hij r _ ⟨by linarith, by linarith⟩, hij],
+    fun i hi r ↦ by rw [hnwrap i hi r _ ⟨by linarith, by linarith⟩, hl, add_sub_cancel_right]⟩
+
+omit [NeZero n] in
+/-- Every real `t` is congruent modulo one to a point of one of the half-open strips
+`[τ i, τ (i + 1))` of a subdivision `τ` of `[τ 0, τ 0 + 1]`. -/
+theorem exists_sub_intCast_mem_Ico_castSucc_succ (hl : τ (Fin.last n) = τ 0 + 1) (t : ℝ) :
+    ∃ i : Fin n, ∃ k : ℤ, t - k ∈ Ico (τ i.castSucc) (τ i.succ) := by
+  have hm := toIcoMod_mem_Ico one_pos (τ 0) t
+  obtain ⟨i, hi⟩ := Fin.exists_mem_Ico_castSucc_succ (τ := τ) hm.1 (hl ▸ hm.2)
+  refine ⟨i, toIcoDiv one_pos (τ 0) t, ?_⟩
+  have : t - toIcoDiv one_pos (τ 0) t = toIcoMod one_pos (τ 0) t := by
+    simpa using self_sub_toIcoDiv_zsmul one_pos (τ 0) t
+  rwa [this]
+
 /-- On each translate by an integer `k` of a closed strip `[τ i, τ (i + 1)]`, the glued map is
 `(r, t) ↦ h i (r, t - k)`, provided that each piece agrees with the next one on the cut where
 they meet, and `h (n - 1)` on `t = τ n` with `h 0` on `t = τ 0`. -/
@@ -169,12 +212,7 @@ theorem contMDiff_periodicPiecewise (hτ : StrictMono τ) (hl : τ (Fin.last n) 
     {k : WithTop ℕ∞} (hh : ∀ i r, ∀ t ∈ Icc (τ i.castSucc) (τ i.succ),
       ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I k (h i) (r, t)) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I k (periodicPiecewise τ h) := by
-  have hcut : ∀ i j : Fin n, i.succ = j.castSucc → ∀ r, h i (r, τ i.succ) = h j (r, τ j.castSucc) :=
-    fun i j hij r ↦ by
-      rw [hnear i j hij r _ ⟨by linarith, by linarith⟩, hij]
-  have hwrap : ∀ i : Fin n, i.succ = Fin.last n → ∀ r, h i (r, τ (Fin.last n)) = h 0 (r, τ 0) :=
-    fun i hi r ↦ by
-      rw [hnwrap i hi r _ ⟨by linarith, by linarith⟩, hl, add_sub_cancel_right]
+  obtain ⟨hcut, hwrap⟩ := eq_on_cuts_of_eq_on_bands hl hc hnear hnwrap
   -- Smoothness at the points of `[τ 0, τ 0 + 1)` suffices, by periodicity.
   suffices hs : ∀ r s, s ∈ Ico (τ 0) (τ 0 + 1) →
       ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I k (periodicPiecewise τ h) (r, s) by

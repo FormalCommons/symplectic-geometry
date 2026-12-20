@@ -650,7 +650,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
           ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
             (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
-          (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _) z).hom =
+          (Homeomorph.isHomeomorph _) z).hom =
     (orientationSheafPushforwardIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
           (f.halfSpaceModelWithCorners hf) e he).hom.hom.app (op V) ≫
       (orientationSheafBoundaryMap k M' hf hn).hom.app (op V) ≫
@@ -713,8 +713,7 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   -- The left side: the stalk map of the restriction `∂M ≃ₜ ∂M'` of `e` is its map of local
   -- homology, and the germ at `z` is computed by the collar `c`, whose suspension is natural.
-  have heBh : IsHomeomorph eB.toContinuousMap := by
-    rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _
+  have heBh : IsHomeomorph eB.toContinuousMap := eB.isHomeomorph
   have e1 :=
     orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
       k (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) eB.toContinuousMap heBh z
@@ -929,7 +928,7 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph
           𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
           ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
             (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
-          (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _) z).hom =
+          (Homeomorph.isHomeomorph _) z).hom =
     (orientationSheafStalkIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
         (f.halfSpaceModelWithCorners hf) e he z).hom ≫
       (orientationSheafStalkIso k M' hf hn

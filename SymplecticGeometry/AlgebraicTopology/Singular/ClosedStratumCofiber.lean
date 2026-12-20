@@ -13,14 +13,15 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Clo
 
 Let `σ : M → S` be a cell-like stratification by a finite poset with a dimension function `dim`,
 let `L : StratumLines σ dim C`, `t : S` and `p` a point of the boundary `M^{<t} = σ ⁻¹' Iio t` of
-the closed stratum `M^{≤t} = σ ⁻¹' Iic t`. Suppose that `M^{<t}` is a manifold without boundary
-of dimension `dim t - 1`. Let `K` be a family of sets on the strata of `M^{≤t}` that is `{p}`
-at every stratum other than `t` and whose set `A = K t` contains `p` and meets `M^{<t}` at most
-in `p`. This file identifies the stratified chains of `M^{≤t}` along `K`, of dimension `dim t`,
-with the homotopy cofiber of a chain map from the stratified chains of `M^{<t}` at `p`, of
-dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ A)` with coefficients in the
-line of `t`, as in Pardon's Example 6.2.1 and proof of Proposition 6.2.3. The stratified chains
-of `M^{≤t}` at `p` are the instance `K = fun _ ↦ {p}`, with `A = {p}`.
+the closed stratum `M^{≤t} = σ ⁻¹' Iic t`. Since `σ` is cell-like, `M^{<t}` is a manifold without
+boundary of dimension `dim t - 1` (`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`).
+Let `K` be a family of sets on the strata of `M^{≤t}` that is `{p}` at every stratum other than `t`
+and whose set `A = K t` contains `p` and meets `M^{<t}` at most in `p`. This file identifies the
+stratified chains of `M^{≤t}` along `K`, of dimension `dim t`, with the homotopy cofiber of a chain
+map from the stratified chains of `M^{<t}` at `p`, of dimension `dim t - 1`, to the relative chains
+of `(M^{≤t}, M^{≤t} \ A)` with coefficients in the line of `t`, as in Pardon's Example 6.2.1 and
+proof of Proposition 6.2.3. The stratified chains of `M^{≤t}` at `p` are the instance
+`K = fun _ ↦ {p}`, with `A = {p}`.
 
 * `SymplecticGeometry.closedStratumBoundaryToCompl`: for a set `A` of `M^{≤t}` that meets
   `M^{<t}` at most in `p`, the chain map from the stratified chains of `M^{<t}` at `p`, of
@@ -87,14 +88,13 @@ namespace SymplecticGeometry
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] {σ : M → S}
   {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
 
 attribute [local instance] Abelian.hasFiniteBiproducts
 
 /-- The chain map from the stratified chains of the boundary `M^{<t}` of the closed stratum
 `M^{≤t}` at `p`, of dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ A)` with
-coefficients in the line of `t`, for a set `A` of `M^{≤t}` that meets `M^{<t}` at most in `p`,
-when `M^{<t}` is a manifold without boundary of dimension `dim t - 1`: the map
+coefficients in the line of `t`, for a set `A` of `M^{≤t}` that meets `M^{<t}` at most in `p`: the
+map
 `stratifiedChainsToPointCompl` of `M^{<t}` for the coboundaries into the line of `t`, followed by
 the identification of the relative chains of `M^{<t}` with those of `M^{<t}` as a subset of
 `M^{≤t}`, and by the map induced by the inclusion of pairs `TopPair.inclusionToCompl` into
@@ -106,16 +106,18 @@ def closedStratumBoundaryToCompl {A : Set (σ ⁻¹' Iic t)}
       ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
         (TopPair.ofSubset (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
   stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
-      (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p) (L.coboundaryToTop t)
+      (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+      (notMem_empty p) (L.coboundaryToTop t)
       (L.isTopSignCompatible_coboundaryToTop t p) ≫
     (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
     ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map (TopPair.inclusionToCompl hA)
 
 theorem closedStratumBoundaryToCompl_def {A : Set (σ ⁻¹' Iic t)}
     (hA : (Subtype.val ⁻¹' (σ ⁻¹' Iio t) : Set (σ ⁻¹' Iic t)) ∩ A ⊆ {closedStratumPoint p}) :
-    closedStratumBoundaryToCompl p L h hM hA =
+    closedStratumBoundaryToCompl p L h hA =
       stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
-          (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p) (L.coboundaryToTop t)
+          (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+          (notMem_empty p) (L.coboundaryToTop t)
           (L.isTopSignCompatible_coboundaryToTop t p) ≫
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
@@ -129,10 +131,10 @@ relative chains of `(M^{≤t}, M^{≤t} \ A)` to those of `(M^{≤t}, M^{≤t} \
 theorem closedStratumBoundaryToCompl_comp_map_ofSubsetMap {A A' : Set (σ ⁻¹' Iic t)}
     (hA : (Subtype.val ⁻¹' (σ ⁻¹' Iio t) : Set (σ ⁻¹' Iic t)) ∩ A ⊆ {closedStratumPoint p})
     (hAA : (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t))) ⊆ A'ᶜ) :
-    closedStratumBoundaryToCompl p L h hM hA ≫
+    closedStratumBoundaryToCompl p L h hA ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.ofSubsetMap (𝟙 _) hAA) =
-      closedStratumBoundaryToCompl p L h hM
+      closedStratumBoundaryToCompl p L h
         ((inter_subset_inter_right _ (compl_subset_compl.1 hAA)).trans hA) := by
   rw [closedStratumBoundaryToCompl_def, closedStratumBoundaryToCompl_def, Category.assoc,
     Category.assoc, ← Functor.map_comp, TopPair.inclusionToCompl_comp_ofSubsetMap]
@@ -147,7 +149,7 @@ theorem stratifiedChainsι_closedStratumBoundaryToCompl_f_zero {A : Set (σ ⁻�
     {s : S} (hst : s < t) (n : ℕ) (hs : dim s = dim t - 1 - ↑(0 : ℕ)) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟨s, hst⟩ 0 n n hs (zero_add n) ≫
-        (closedStratumBoundaryToCompl p L h hM hA).f n =
+        (closedStratumBoundaryToCompl p L h hA).f n =
       ((closedStratumPieceIso p L hst).inv ≫
         stratumChainsToPair (closedStratumPoint p)
           (TopPair.inclusionToCompl (B := (Iic t).restrictPreimage σ ⁻¹' Iic ⟨s, hst.le⟩)
@@ -168,14 +170,13 @@ theorem stratifiedChainsι_closedStratumBoundaryToCompl_f_succ {A : Set (σ ⁻�
     (s : Iio t) (i j n : ℕ) (hs : dim s = dim t - 1 - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) s (i + 1) j n hs hn ≫
-        (closedStratumBoundaryToCompl p L h hM hA).f n = 0 := by
+        (closedStratumBoundaryToCompl p L h hA).f n = 0 := by
   rw [closedStratumBoundaryToCompl_def, comp_f,
     stratifiedChainsι_stratifiedChainsToPointCompl_f_succ_assoc, zero_comp]
 
 /-- The chain map from the stratified chains of the boundary `M^{<t}` of the closed stratum
 `M^{≤t}` at `p`, of dimension `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ {p})` with
-coefficients in the line of `t`, when `M^{<t}` is a manifold without boundary of dimension
-`dim t - 1`: the case `A = {p}` of `closedStratumBoundaryToCompl`. It is the map
+coefficients in the line of `t`: the case `A = {p}` of `closedStratumBoundaryToCompl`. It is the map
 `stratifiedChainsToPointCompl` of `M^{<t}` for the coboundaries into the line of `t`, followed by
 the identification of the relative chains of `M^{<t}` with those of `M^{<t}` as a subset of
 `M^{≤t}`, and by the map induced by the inclusion of pairs into `(M^{≤t}, M^{≤t} \ {p})`
@@ -185,17 +186,18 @@ def closedStratumBoundaryToPointCompl :
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
       ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
         (TopPair.ofSubset ({closedStratumPoint p}ᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
-  closedStratumBoundaryToCompl p L h hM inter_subset_right
+  closedStratumBoundaryToCompl p L h inter_subset_right
 
 theorem closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl :
-    closedStratumBoundaryToPointCompl p L h hM =
-      closedStratumBoundaryToCompl p L h hM inter_subset_right :=
+    closedStratumBoundaryToPointCompl p L h =
+      closedStratumBoundaryToCompl p L h inter_subset_right :=
   (rfl)
 
 theorem closedStratumBoundaryToPointCompl_def :
-    closedStratumBoundaryToPointCompl p L h hM =
+    closedStratumBoundaryToPointCompl p L h =
       stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
-          (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p) (L.coboundaryToTop t)
+          (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+          (notMem_empty p) (L.coboundaryToTop t)
           (L.isTopSignCompatible_coboundaryToTop t p) ≫
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         boundaryPointChainsMap (closedStratumPoint p) _ (L.line t) := by
@@ -211,7 +213,7 @@ theorem stratifiedChainsι_closedStratumBoundaryToPointCompl_f_zero {s : S} (hst
     (n : ℕ) (hs : dim s = dim t - 1 - ↑(0 : ℕ)) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟨s, hst⟩ 0 n n hs (zero_add n) ≫
-        (closedStratumBoundaryToPointCompl p L h hM).f n =
+        (closedStratumBoundaryToPointCompl p L h).f n =
       ((closedStratumPieceIso p L hst).inv ≫
         stratumChainsToPair (closedStratumPoint p)
           (TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' Iic t))
@@ -229,8 +231,8 @@ theorem stratifiedChainsι_closedStratumBoundaryToPointCompl_f_succ (s : Iio t) 
     (hs : dim s = dim t - 1 - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) s (i + 1) j n hs hn ≫
-        (closedStratumBoundaryToPointCompl p L h hM).f n = 0 :=
-  stratifiedChainsι_closedStratumBoundaryToCompl_f_succ p L h hM _ s i j n hs hn
+        (closedStratumBoundaryToPointCompl p L h).f n = 0 :=
+  stratifiedChainsι_closedStratumBoundaryToCompl_f_succ p L h _ s i j n hs hn
 
 section Along
 
@@ -250,7 +252,7 @@ variable {K : Iic t → Set (σ ⁻¹' Iic t)} {A : Set (σ ⁻¹' Iic t)}
       (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
     ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
       (TopPair.ofSubset (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t))))}
-  (hφ : φ = closedStratumBoundaryToCompl p L h hM hA)
+  (hφ : φ = closedStratumBoundaryToCompl p L h hA)
 
 /-- The double complex of stratified chains of the closed stratum `M^{≤t}` along `K`, of
 dimension `dim t`. -/
@@ -373,7 +375,7 @@ private lemma ιTotal_closedStratumAlong_f_zero (q : ℕ) :
   subst hφ
   have key : (closedStratumAlongDoubleComplexXSuccIso p L h hK hp hKA hA 0).hom.f q ≫
       (Klt).ιTotal (ComplexShape.down ℕ) 0 q q (zero_add q) ≫
-        (closedStratumBoundaryToCompl p L h hM hA).f q =
+        (closedStratumBoundaryToCompl p L h hA).f q =
       ((KAlong).d 1 0).f q ≫
         (closedStratumAlongDoubleComplexXZeroIso p L h hK hKA hA).hom.f q := by
     rw [closedStratumBoundaryToCompl_def, comp_f, comp_f, stratifiedChainsToPointCompl_def,
@@ -387,7 +389,7 @@ private lemma ιTotal_closedStratumAlong_f_zero (q : ℕ) :
 /-- **The stratified chains of a closed stratum along a family as a homotopy cofiber** (Pardon,
 Example 6.2.1 and the proof of Proposition 6.2.3). Let `σ` be a cell-like stratification by a
 finite poset, `t` a stratum and `p` a point of the boundary `M^{<t}` of the closed stratum
-`M^{≤t}`, and suppose that `M^{<t}` is a manifold without boundary of dimension `dim t - 1`. Let
+`M^{≤t}`. Let
 `K` be a family of sets on the strata of `M^{≤t}` with `K s = {p}` for `s ≠ t` and `p ∈ K t`,
 and suppose that `A = K t` meets `M^{<t}` at most in `p`. Then the stratified chains of `M^{≤t}`
 along `K`, of dimension `dim t`, are isomorphic to the homotopy cofiber of
@@ -404,8 +406,8 @@ def closedStratumAlongChainsIsoHomotopyCofiber :
     (closedStratumAlongDoubleComplexXSuccIso p L h hK hp hKA hA)
     (closedStratumAlongDoubleComplexXZeroIso p L h hK hKA hA)
     φ (closedStratumAlongDoubleComplex_d_comm p L h hK hp hKA hA)
-    (ιTotal_closedStratumAlong_f_zero p L h hM hK hp hKA hA hφ)
-    (ιTotal_closedStratumAlong_f_succ p L h hM hA hφ)
+    (ιTotal_closedStratumAlong_f_zero p L h hK hp hKA hA hφ)
+    (ιTotal_closedStratumAlong_f_succ p L h hA hφ)
 
 /-- On the chains of `t` along `K`, the stratum of codimension `0` of `M^{≤t}`, the isomorphism
 `closedStratumAlongChainsIsoHomotopyCofiber` is the map of relative chains of the inclusion of
@@ -415,7 +417,7 @@ theorem stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         (preimage_Iic_inter_subset_of_eq_singleton hK hKA hA)
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨t, le_rfl⟩ 0 n n (by simp) (zero_add n) ≫
-        (closedStratumAlongChainsIsoHomotopyCofiber p L h hM hK hp hKA hA hφ).hom.f n =
+        (closedStratumAlongChainsIsoHomotopyCofiber p L h hK hp hKA hA hφ).hom.f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.inclusionToCompl (inter_subset_right.trans hKA.symm.subset :
             (Iic t).restrictPreimage σ ⁻¹' Iic ⟨t, le_rfl⟩ ∩ A ⊆ K ⟨t, le_rfl⟩))).f n ≫
@@ -437,7 +439,7 @@ theorem stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f
     stratifiedChainsAlongι (L.restrictPreimage (Iic t)) (dim t)
         (preimage_Iic_inter_subset_of_eq_singleton hK hKA hA)
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst.le⟩ (i + 1) j n hs hn ≫
-        (closedStratumAlongChainsIsoHomotopyCofiber p L h hM hK hp hKA hA hφ).hom.f n =
+        (closedStratumAlongChainsIsoHomotopyCofiber p L h hK hp hKA hA hφ).hom.f n =
       ((-1 : ℤˣ) ^ i) • ((stratumChainsAlongHom ((Iic t).restrictPreimage σ) K
           (fun _ ↦ {closedStratumPoint p})
           (preimage_Iic_inter_singleton_closedStratumPoint_subset
@@ -461,10 +463,9 @@ theorem stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f
 end Along
 
 /-- **The stratified chains of a closed stratum as a homotopy cofiber** (Pardon, Example 6.2.1
-and the proof of Proposition 6.2.3). Let `σ` be a cell-like stratification by a finite poset, `t`
-a stratum and `p` a point of the boundary `M^{<t}` of the closed stratum `M^{≤t}`, and suppose
-that `M^{<t}` is a manifold without boundary of dimension `dim t - 1`. Then the stratified chains
-of `M^{≤t}` at `p`, of dimension `dim t`, are isomorphic to the homotopy cofiber of
+and the proof of Proposition 6.2.3). Let `σ` be a cell-like stratification by a finite poset, `t` a
+stratum and `p` a point of the boundary `M^{<t}` of the closed stratum `M^{≤t}`. Then the stratified
+chains of `M^{≤t}` at `p`, of dimension `dim t`, are isomorphic to the homotopy cofiber of
 `closedStratumBoundaryToPointCompl`, from the stratified chains of `M^{<t}` at `p`, of dimension
 `dim t - 1`, to the relative chains of `(M^{≤t}, M^{≤t} \ {p})` with coefficients in the line of
 `t`. It is `closedStratumAlongChainsIsoHomotopyCofiber` for the family `fun _ ↦ {p}`. Pardon uses
@@ -473,16 +474,16 @@ here it is stated for the relative chains at a single point. -/
 def closedStratumChainsIsoHomotopyCofiber :
     stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t)) ≅
-      homotopyCofiber (closedStratumBoundaryToPointCompl p L h hM) :=
-  closedStratumAlongChainsIsoHomotopyCofiber p L h hM (K := fun _ ↦ {closedStratumPoint p})
+      homotopyCofiber (closedStratumBoundaryToPointCompl p L h) :=
+  closedStratumAlongChainsIsoHomotopyCofiber p L h (K := fun _ ↦ {closedStratumPoint p})
     (fun _ _ ↦ rfl) (mem_singleton _) rfl inter_subset_right
-    (closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl p L h hM)
+    (closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl p L h)
 
 theorem closedStratumChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber :
-    closedStratumChainsIsoHomotopyCofiber p L h hM =
-      closedStratumAlongChainsIsoHomotopyCofiber p L h hM (K := fun _ ↦ {closedStratumPoint p})
+    closedStratumChainsIsoHomotopyCofiber p L h =
+      closedStratumAlongChainsIsoHomotopyCofiber p L h (K := fun _ ↦ {closedStratumPoint p})
         (fun _ _ ↦ rfl) (mem_singleton _) rfl inter_subset_right
-        (closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl p L h hM) :=
+        (closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl p L h) :=
   (rfl)
 
 /-- On the chains of `t`, the stratum of codimension `0` of `M^{≤t}`, the isomorphism
@@ -492,10 +493,10 @@ of `(M^{≤t}, M^{≤t} \ {p})`, followed by the inclusion of these in the homot
 theorem stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_zero (n : ℕ) :
     stratifiedChainsι (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨t, le_rfl⟩ 0 n n (by simp) (zero_add n) ≫
-        (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f n =
+        (closedStratumChainsIsoHomotopyCofiber p L h).hom.f n =
       (stratumChainsIsoOfForallLE (σ := (Iic t).restrictPreimage σ) (t := ⟨t, le_rfl⟩)
           (closedStratumPoint p) (fun x ↦ x.property) (L.line t)).hom.f n ≫
-        homotopyCofiber.inrX (closedStratumBoundaryToPointCompl p L h hM) n := by
+        homotopyCofiber.inrX (closedStratumBoundaryToPointCompl p L h) n := by
   rw [closedStratumChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber,
     stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_zero,
     stratumChainsIsoOfForallLE_hom (σ := (Iic t).restrictPreimage σ) (t := ⟨t, le_rfl⟩)
@@ -512,12 +513,12 @@ theorem stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_succ {s :
     (i j n : ℕ) (hs : dim s = dim t - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsι (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨s, hst.le⟩ (i + 1) j n hs hn ≫
-        (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f n =
+        (closedStratumChainsIsoHomotopyCofiber p L h).hom.f n =
       ((-1 : ℤˣ) ^ i) • ((closedStratumPieceIso p L hst).hom.f j ≫
         stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
           (h.restrictPreimage (IsLowerSet.Iio t)) ⟨s, hst⟩ i j (i + j)
           (by push_cast at hs ⊢; omega) rfl ≫
-        homotopyCofiber.inlX (closedStratumBoundaryToPointCompl p L h hM) (i + j) n
+        homotopyCofiber.inlX (closedStratumBoundaryToPointCompl p L h) (i + j) n
           (ComplexShape.down_mk _ _ (by omega))) := by
   rw [closedStratumChainsIsoHomotopyCofiber_eq_closedStratumAlongChainsIsoHomotopyCofiber,
     stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_succ,
