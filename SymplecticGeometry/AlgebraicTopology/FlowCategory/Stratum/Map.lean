@@ -27,6 +27,11 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
+* `Stratum.map_merge`, `Stratum.map_addVertex`: `Stratum.map f` commutes with merging two
+  adjacent factors and with adding a vertex.
+* `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
+  strata of `t.map f` with the same steps; `Stratum.Chain.map_append`: it takes a concatenation
+  of chains to the concatenation of their images.
 * `Stratum.map_face`, `Stratum.map_prod`: `Stratum.map f` commutes with the strata given by a
   face map and by a product map, taken along `Triple.IsFace.map` and `Triple.IsProd.map`.
 
@@ -241,6 +246,67 @@ lemma map_top : (top t).map f = top (t.map f) :=
 @[simp]
 lemma comap_top : (top (t.map f)).comap f = top t := by
   rw [← map_top f t, comap_map]
+
+/-! ### Merges, added vertices and chains -/
+
+/-- `Stratum.map f` commutes with merging two adjacent factors. -/
+lemma map_merge (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    (s.merge i h₀ h₁).map f = (s.map f).merge i h₀ h₁ := (rfl)
+
+/-- `Stratum.map f` commutes with adding a vertex. -/
+lemma map_addVertex {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    (s.addVertex hv).map f = (s.map f).addVertex (v := v) (by rwa [vertices_map]) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · exact (vertices_map _).trans ((vertices_addVertex s hv).trans
+      (((s.map f).vertices_addVertex _).trans (congrArg (insert v) s.vertices_map)).symm)
+  · exact ((cuts_map _).trans (congrArg _ (cuts_addVertex s hv))).trans
+      (((s.map f).cuts_addVertex _).trans s.cuts_map).symm
+
+namespace Chain
+
+variable (f) in
+/-- The image of a chain of strata of `t` under `Stratum.map f`: the chain of strata of
+`t.map f` with the same merges and added vertices. -/
+def map : {s s' : Stratum t} → Chain s s' → Chain (s.map f) (s'.map f)
+  | _, _, nil s => nil (s.map f)
+  -- `(s.merge i h₀ h₁).map f` and `(s.map f).merge i h₀ h₁` agree by `rfl` (`map_merge`)
+  | _, _, merge i h₀ h₁ c => .merge i h₀ h₁ c.map
+  | s, s', addVertex hv c =>
+    .addVertex (by rwa [vertices_map])
+      (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) c.map)
+
+@[simp]
+lemma map_nil (s : Stratum t) : (Chain.nil s).map f = .nil (s.map f) := (rfl)
+
+@[simp]
+lemma map_merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    (c : Chain (s.merge i h₀ h₁) s') :
+    (Chain.merge i h₀ h₁ c).map f = .merge i h₀ h₁ (c.map f) := (rfl)
+
+@[simp]
+lemma map_addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+    (c : Chain (s.addVertex hv) s') :
+    (Chain.addVertex hv c).map f = .addVertex (by rwa [vertices_map])
+      (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) (c.map f)) :=
+  (rfl)
+
+/-- `Stratum.Chain.map f` takes the concatenation of two chains to the concatenation of their
+images. -/
+@[simp]
+lemma map_append {s s' s'' : Stratum t} (c : Chain s s') (c' : Chain s' s'') :
+    (c.append c').map f = (c.map f).append (c'.map f) := by
+  induction c with
+  | nil => rw [nil_append, map_nil, nil_append]
+  | merge i h₀ h₁ c ih =>
+    rw [merge_append, map_merge, map_merge, ih]
+    -- not `rw`: the bound `h₁` is stated for `s.m`, which is `(s.map f).m` only by `m_map`
+    exact (merge_append _ _ _ _ _).symm
+  | addVertex hv c ih =>
+    rw [addVertex_append, map_addVertex, map_addVertex]
+    exact (congrArg (Chain.addVertex _) ((congrArg (cast _) (ih c')).trans
+      (Chain.cast_append (Stratum.map_addVertex _ hv) _ _))).trans (addVertex_append _ _ _).symm
+
+end Chain
 
 /-! ### Face maps and product maps -/
 

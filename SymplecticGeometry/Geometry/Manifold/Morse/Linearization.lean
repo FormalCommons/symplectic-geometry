@@ -29,6 +29,7 @@ import SymplecticGeometry.Analysis.Calculus.FDeriv.Bilinear
 import SymplecticGeometry.Analysis.InnerProductSpace.Symmetric.Contraction
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChartDerivative
 import TauCeti.Geometry.Manifold.Riemannian.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -1053,7 +1054,7 @@ theorem ne_bot_of_coe_eq_ker_of_neg_mgradient
     ∀ {Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
       (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) p)) = {v | P v = 0} → Eᵤ ≠ ⊥ := by
   intro Eᵤ hEᵤ
-  obtain rfl : Eᵤ = (P : E →ₗ[ℝ] E).ker := SetLike.coe_injective hEᵤ
+  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   exact Submodule.one_le_finrank_iff.1
     ((hp.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu).symm ▸ hind)
 
@@ -1075,8 +1076,7 @@ theorem ne_bot_of_coe_eq_range_of_neg_mgradient
     ∀ {Eₛ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
       (Eₛ : Set (TangentSpace 𝓘(ℝ, E) p)) = range P → Eₛ ≠ ⊥ := by
   intro Eₛ hEₛ
-  obtain rfl : Eₛ = (P : E →ₗ[ℝ] E).range :=
-    SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
+  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
   exact Submodule.one_le_finrank_iff.1
     ((hp.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs
       hu).symm ▸ Nat.sub_pos_of_lt hind)
