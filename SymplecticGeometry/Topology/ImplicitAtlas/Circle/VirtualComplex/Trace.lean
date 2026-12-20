@@ -206,7 +206,7 @@ restriction of Tau Ceti's deformation pairs from the preimage of the greatest co
 to the greatest compact set of `X`, followed by Tau Ceti's projection
 `TauCeti.ImplicitAtlas.Core.deformationPairToObstructionPair`. -/
 -- Not `@[simp]`: the pair underlying the right side is typed as Tau Ceti's, so that Tau Ceti's
--- pointwise lemmas no longer match after it; the pointwise lemma below is the simp lemma.
+-- pointwise lemmas no longer match after it. Rewrite with it, or use the pointwise lemma below.
 theorem forget_map_deformationCirclePairToObstructionCirclePair_app (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) :
     CirclePair.forget.map ((𝒮.deformationCirclePairToObstructionCirclePair I hJB).app Y) =
@@ -218,7 +218,9 @@ theorem forget_map_deformationCirclePairToObstructionCirclePair_app (I : Finset 
 
 /-- The projection of the deformation circle pairs to the obstruction circle pair is
 `(e, t, x) ↦ e` on `D_(I,J,B)`. -/
-@[simp]
+-- Not `@[simp]`: at the preimage of the greatest compact set of `X/S¹`, the type of a point of
+-- `deformationCirclePairFunctor` matches `deformationSpace` only after unfolding, so `simp` does
+-- not unify it with the left side. Use it with `rw` or `exact`.
 theorem forget_map_deformationCirclePairToObstructionCirclePair_app_fst_apply (I : Finset A)
     {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
     (p : 𝒜.deformationSpace I hJB) :
