@@ -580,17 +580,8 @@ theorem comparison_globalTrace :
         (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
       inv (c.pt.πStupidTrunc (ComplexShape.embeddingUpIntLE
         (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) := by
-    refine (𝒮.globalTrace_def B k hΓ).trans
-      ((TopCat.KPresheaf.intervalDiagramTotalDesc_def ..).trans ?_)
-    -- The two maps out of the total have the same target `T` in chain degrees, the point of `c`.
-    rw [asIso_inv]
-    exact congrArg (· ≫ _) (congrArg (fun g ↦ HomologicalComplex.extendMap g
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))
-      (eq_of_heq (congr_arg_heq IntervalDiagram.totalDesc
-        (TopCat.KPresheaf.intervalDiagramRestrictionCocone_eq_mapCocone
-          (D := 𝒮.partialVirtualDiagram B k hΓ) _ (op ⊤)
-          (fun x ↦ 𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
-          fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _))))
+    exact (𝒮.globalTrace_def B k hΓ).trans
+      (TopCat.KPresheaf.intervalDiagramTotalDesc_eq_mapCocone ..)
   refine (congrArg (· ≫ _) hG).trans ((Category.assoc _ _ _).trans (key.trans ?_))
   refine Eq.trans ?_ (congrArg (· ≫ _) (𝒮.comparison_app B k hΓ (op ⊤))).symm
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
