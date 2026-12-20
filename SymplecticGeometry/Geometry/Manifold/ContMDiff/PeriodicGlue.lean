@@ -73,6 +73,7 @@ theorem periodicPiecewise_def (z : ℝ × ℝ) :
       else h 0 (z.1, toIcoMod one_pos (τ 0) z.2) := (rfl)
 
 /-- The glued map has period one in `t`. -/
+@[simp]
 theorem periodicPiecewise_add_intCast (r t : ℝ) (k : ℤ) :
     periodicPiecewise τ h (r, t + k) = periodicPiecewise τ h (r, t) := by
   have : toIcoMod one_pos (τ 0) (t + k) = toIcoMod one_pos (τ 0) t := by
@@ -80,6 +81,7 @@ theorem periodicPiecewise_add_intCast (r t : ℝ) (k : ℤ) :
   simp only [periodicPiecewise_def, this]
 
 /-- The glued map has period one in `t`. -/
+@[simp]
 theorem periodicPiecewise_add_one (r t : ℝ) :
     periodicPiecewise τ h (r, t + 1) = periodicPiecewise τ h (r, t) := by
   simpa using periodicPiecewise_add_intCast (τ := τ) (h := h) r t 1
@@ -242,11 +244,13 @@ theorem periodicGlue_def {X : Type*} (h : Fin n → ℝ × ℝ → X) :
   (rfl)
 
 /-- The glued map has period one in `t`. -/
+@[simp]
 theorem periodicGlue_add_intCast {X : Type*} {h : Fin n → ℝ × ℝ → X} (r t : ℝ) (k : ℤ) :
     periodicGlue τ h (r, t + k) = periodicGlue τ h (r, t) := by
   rw [periodicGlue_def, periodicPiecewise_add_intCast]
 
 /-- The glued map has period one in `t`. -/
+@[simp]
 theorem periodicGlue_add_one {X : Type*} {h : Fin n → ℝ × ℝ → X} (r t : ℝ) :
     periodicGlue τ h (r, t + 1) = periodicGlue τ h (r, t) := by
   rw [periodicGlue_def, periodicPiecewise_add_one]
