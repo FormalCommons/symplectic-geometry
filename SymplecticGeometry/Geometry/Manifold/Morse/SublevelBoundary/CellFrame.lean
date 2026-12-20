@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
 public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.CellMap
 import TauCeti.LinearAlgebra.Orientation.Basic
 
@@ -40,9 +41,6 @@ coordinates of negative weight.
 
 ## Main results
 
-* `TauCeti.MorseChart.normalizedCoord_symm_piLpExtendByZero`: the inverse of the normalized
-  coordinates on `(v, 0)` is the vector whose coordinates of negative weight are those of the
-  inverse of the negative normalized coordinates on `v`, and whose other coordinates vanish.
 * `TauCeti.MorseChart.cellFrameEquiv`: the linear equivalence `c ↦ N⁻¹(√ε • c)`, `N` being the
   negative normalized coordinates, with `TauCeti.MorseChart.map_cellFrameEquiv_orientation`: it
   maps every orientation as `N⁻¹` does.
@@ -72,17 +70,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 namespace MorseChart
 
 variable {f : M → ℝ} {p : M} (φ : MorseChart E f p)
-
-/-- The inverse of the normalized coordinates of a Morse chart of index `k`, on the vector `v`
-of `ℝᵏ` extended by zero, is the vector whose coordinates of negative weight are those of the
-inverse of the negative normalized coordinates on `v`, and whose other coordinates vanish. -/
-theorem normalizedCoord_symm_piLpExtendByZero
-    (v : EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f p))) :
-    φ.normalizedCoord.symm
-        (piLpExtendByZero 2 ℝ ℝ (Fin.castLEEmb manifoldMorseIndex_le_finrank) v) =
-      φ.negativeExtend (φ.negativeNormalizedCoord.symm v) := by
-  rw [ContinuousLinearEquiv.symm_apply_eq, normalizedCoord_negativeExtend,
-    LinearEquiv.apply_symm_apply]
 
 /-- The linear equivalence `c ↦ N⁻¹(√ε • c)` from `ℝᵏ` onto the coordinates of negative weight
 of a Morse chart of index `k`, `N` being the negative normalized coordinates
@@ -201,8 +188,8 @@ theorem mfderiv_morseCellMap_eq_unstableFrame
   refine (mfderiv_comp_apply w hchartD hcellD c).symm.trans ?_
   rw [heq.mfderiv_eq, ContinuousLinearMap.mfderiv_eq, MorseChart.cellFrameEquiv_apply, ← hL]
   -- `Filter.EventuallyEq.mfderiv_eq` inserts `tangentSpaceCast`, the identity of `E` between two
-  -- tangent spaces at equal points, for which Mathlib states no lemma; it is closed by unfolding.
-  rfl
+  -- tangent spaces at equal points, which `tangentSpaceCast_apply` removes.
+  exact tangentSpaceCast_apply _ _ _
 
 end IsAdaptedPseudoGradient
 
