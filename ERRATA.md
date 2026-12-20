@@ -3180,8 +3180,11 @@ Palais1960.
   set of stable marked nodal curves up to isomorphism, the charts as
   structures (a manifold of dimension $6g-6+2(n+r)$ with a finite group
   action and a family of such curves over it, with the marks as smooth
-  sections that avoid the nodes, whose stabilizers are the
-  automorphism groups of the fibres), the topology on curves induced by
+  sections that avoid the nodes, the local model $zw=t$ of a smoothed
+  node at each node of the family
+  (`SymplecticGeometry.NodalCurveFamily.exists_nodeChart`), and
+  stabilizers equal to the automorphism groups of the fibres), the
+  topology on curves induced by
   all charts, and the stabilization of a domain. The milestone theorems
   take as the hypothesis
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
@@ -3200,10 +3203,26 @@ Palais1960.
   given as biholomorphic to the Riemann sphere,
   and the finiteness of the automorphisms of every stable curve under
   `DeligneMumfordHypothesis`.
+  The local model at the nodes was added because, without it, the
+  hypothesis was false, at least for $g\ge2$ and $n\ge3$ (#20120).
+  Since its clauses concern every chart, and every chart enters the
+  topology, a chart could be changed over a single point $b_0$ of its
+  base: collapsing two disjoint compact sets of the fibre over $b_0$
+  turns it into another stable curve of the same type while keeping all
+  other fibres, and the result was still a chart. Its classifying map and
+  the original one are both continuous and agree off $b_0$, which the
+  Hausdorff clause rules out; the same change makes the range of an
+  orbifold chart fail to be open. With the local model, every chart is
+  locally pulled back from the universal family of an orbifold chart of
+  $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous map that is
+  injective modulo the groups between spaces of one dimension, so its
+  `classify` is continuous and open, the topology is the
+  Deligne–Mumford one, and the hypothesis holds of the
+  Deligne–Mumford spaces.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
   takes the Deligne–Mumford space of stable curves from the literature.
-- **Issue:** #17340, #18420.
+- **Issue:** #17340, #18420, #20120.
 
 ### The gluing proposition for stable maps is a hypothesis
 

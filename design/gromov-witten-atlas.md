@@ -350,6 +350,13 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   given by a Hausdorff total space that is a smooth manifold off the
   nodes, mapping properly onto `B`, whose fibre over `b` is the glued curve of a curve
   `fibre b`, with the complex structures of the fibres smooth in `b`.
+  At each node the family has the local model of a smoothed node
+  (`NodalCurveFamily.exists_nodeChart`, with `nodeModel`): over an open
+  set $V$ of `B`, a neighbourhood of the node is homeomorphic to
+  $\{(b,z,w) : b\in V,\ |z|<1,\ |w|<1,\ zw=t(b)\}$ for a smooth
+  $t\colon V\to\mathbb C$, with the node at $z=w=0$, by a map whose
+  coordinates $z,w$ are smooth off the nodes and holomorphic on the
+  fibres, as for the universal curve over $\overline{\mathcal M}_{g,n}$.
   The identification of the glued curve of `fibre b` with the fibre
   over `b` is a homeomorphism that is holomorphic off the nodes for the
   complex structure that the fibre gets from the total space, so that
@@ -364,7 +371,13 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   forms on the smooth locus. API: `classify : B → curveModuli g n r`,
   `classify_eq_iff`, `bijective_stabilizerToAut`.
 - The topology on `curveModuli g n r`: the final topology of the maps
-  `classify` of all charts.
+  `classify` of all charts. Because of the local model at the nodes, the
+  fibres of a chart near a point converge to the fibre there as curves
+  converge in $\overline{\mathcal M}_{g,n+r}$: smoothly away from the
+  nodes, with each node smoothed by a neck $zw=t$. So every `classify` is
+  continuous for the Deligne–Mumford topology, and since the orbifold
+  charts of $\overline{\mathcal M}_{g,n+r}/S_r$ with their universal
+  families are charts here, the final topology is that topology.
 - `AuxiliaryMarkedCurve.stabilize` (in `NodalGluing/ContractionStep.lean`): forget the
   auxiliary marks, if any (`TauCeti.NodalGluing.Marking.reindex`)
   and contract the unstable components one by one with Tau Ceti's
@@ -383,13 +396,32 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   chart; for every chart, `classify` is an open map, and hence induces a
   homeomorphism from the quotient of `B` onto its range; and
   `curveModuli g n 0` is compact and Hausdorff, and `forgetStabilize`
-  is continuous. The open-map clause can hold for every chart only
-  because each chart has all of these: the dimension of `B`, a total
-  space whose fibres carry the curves `fibre b` holomorphically, marks
-  that are smooth sections, and an action that lifts to the total
-  space. If the marks were only required pointwise, a trivial family
-  with one mark moved by an arbitrary bijection of `B` would be a chart,
-  and the topology would not be Hausdorff.
+  is continuous. The topology and the open-map clause concern every
+  chart, and they hold for the Deligne–Mumford spaces only because each
+  chart has all of these: the dimension of `B`, a total space whose
+  fibres carry the curves `fibre b` holomorphically, the local model at
+  the nodes, marks that are smooth sections, and an action that lifts to
+  the total space. If the marks were only required pointwise, a trivial
+  family with one mark moved by an arbitrary bijection of `B` would be a
+  chart, and the topology would not be Hausdorff. Without the local
+  model, one fibre of a chart could be changed by collapsing two disjoint
+  compact sets in it (a subcurve with one further point, and a pair of
+  points), leaving a chart whose fibre there is another stable curve of
+  the same type and whose other fibres are unchanged; the two classifying
+  maps would then agree off one point and differ at it, against the
+  Hausdorff clause, and the same change makes the range of a chart
+  through the new curve fail to be open (#20120, worked out for
+  $g\ge2$, $n\ge3$). With the local model, every chart is near each point
+  of its base the pullback of the universal family over an orbifold
+  chart $V/G$ of $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous
+  map into $V$ that intertwines the stabilizer of the point with $G$.
+  That map is injective near the point, since the orbits of the chart are
+  its isomorphism classes and its stabilizers are the automorphism
+  groups; as `B` and $V$ have one dimension, invariance of domain makes
+  it open, and with it `classify`. The covering clause
+  then holds with the orbifold charts, and the remaining clauses are
+  properties of $\overline{\mathcal M}_{g,n}$ and of its stabilization
+  maps.
 
 ### `Linearization.lean`
 

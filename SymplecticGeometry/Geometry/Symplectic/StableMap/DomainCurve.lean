@@ -86,8 +86,9 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * `SymplecticGeometry.curveModuli g n r`: the stable curves of genus `g` with `n` ordered and `r`
   auxiliary marks, up to isomorphism.
 * `SymplecticGeometry.curveModuli.mk`: the class of a stable curve.
+* `SymplecticGeometry.nodeModel V t`: the local model `zw = t b` of a smoothed node over `V`.
 * `SymplecticGeometry.NodalCurveFamily I B X Y`: a family of nodal curves over a manifold `B`, with
-  total space `X` and smooth locus `Y`.
+  total space `X` and smooth locus `Y`, with this local model at its nodes.
 * `SymplecticGeometry.NodalCurveFamily.fibre`, `SymplecticGeometry.NodalCurveFamily.nodes`,
   `SymplecticGeometry.NodalCurveFamily.smoothLocus`: the fibre over a point, the nodes and the
   smooth locus.
@@ -461,6 +462,19 @@ open scoped TauCeti.ComplexManifold
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} {B : Type*} [TopologicalSpace B] [ChartedSpace H B]
 
+omit [TopologicalSpace B] [ChartedSpace H B] in
+/-- **The local model of a smoothed node** over an open set `V` of a base `B`, with smoothing
+parameter `t : B → ℂ`: the points `(b, z, w)` of `B × ℂ × ℂ` with `b ∈ V`, `‖z‖ < 1`, `‖w‖ < 1`
+and `z w = t b`. Its fibre over `b` is an annulus when `t b ≠ 0`, and two discs meeting in the
+node `(b, 0, 0)` when `t b = 0`. -/
+def nodeModel (V : Set B) (t : B → ℂ) : Set (B × ℂ × ℂ) :=
+  {p | p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1}
+
+omit [TopologicalSpace B] [ChartedSpace H B] in
+theorem mem_nodeModel_iff {V : Set B} {t : B → ℂ} {p : B × ℂ × ℂ} :
+    p ∈ nodeModel V t ↔ p.1 ∈ V ∧ ‖p.2.1‖ < 1 ∧ ‖p.2.2‖ < 1 ∧ p.2.1 * p.2.2 = t p.1 :=
+  Iff.rfl
+
 variable (I B) in
 /-- **A family of nodal curves over a manifold `B`**, with total space `X` and smooth locus `Y`.
 
@@ -480,9 +494,14 @@ projection, its inclusion and its fibre structures. In the product `B × V`, Tau
 structures (`TauCeti.ComplexStructureFamily.fiberBlock`) restrict in this way to their vertical
 block.
 
+At each node the family has the local model of a smoothed node (`exists_nodeChart`): a
+neighbourhood of the node is homeomorphic over an open set `V` of `B` to `nodeModel V t`,
+`zw = t b`, for a smooth `t`, by a map whose coordinates `z` and `w` are smooth on the smooth locus
+and holomorphic on the fibres. This ties each fibre near its nodes to the nearby fibres, as in the
+universal curve over the Deligne–Mumford space.
+
 Hausdorffness and compactness of `X` are not fields; statements that need them take instance
-arguments. The structure does not ask for the local model `zw = t` of Pardon's §9.1 at the
-nodes. -/
+arguments. -/
 structure NodalCurveFamily (X : Type*) [TopologicalSpace X] (Y : Type*) [TopologicalSpace Y]
     [ChartedSpace (ModelProd H ℂ) Y] [IsManifold (I.prod 𝓘(ℝ, ℂ)) ∞ Y] where
   /-- The projection of the total space onto the base. -/
@@ -514,6 +533,21 @@ structure NodalCurveFamily (X : Type*) [TopologicalSpace X] (Y : Type*) [Topolog
           y (J y)) U ∧
       ∀ y ∈ U, ∀ v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker,
         J y v = verticalStructure y v
+  /-- Each node `x` has the local model of a smoothed node: a map `φ` over the base, from an open
+  neighbourhood `U` of `x` onto `nodeModel V t` for an open set `V` and a smooth `t`, which is
+  a homeomorphism there, sends `x` to `(proj x, 0, 0)` and exactly the nodes in `U` to points
+  with `z = w = 0`, and whose coordinates `(z, w)` are smooth on the smooth locus and
+  holomorphic on its fibres. -/
+  exists_nodeChart : ∀ x, x ∉ Set.range incl → ∃ (U : Set X) (V : Set B) (t : B → ℂ)
+      (φ : X → B × ℂ × ℂ), IsOpen U ∧ x ∈ U ∧ IsOpen V ∧ ContMDiffOn I 𝓘(ℝ, ℂ) ∞ t V ∧
+      Topology.IsEmbedding (U.domRestrict φ) ∧ φ '' U = nodeModel V t ∧
+      (∀ x' ∈ U, (φ x').1 = proj x') ∧ φ x = (proj x, 0, 0) ∧
+      (∀ x' ∈ U, x' ∉ Set.range incl ↔ (φ x').2 = 0) ∧
+      ContMDiffOn (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) ∞ (fun y ↦ (φ (incl y)).2) (incl ⁻¹' U) ∧
+      ∀ y ∈ incl ⁻¹' U, ∀ v : (mfderiv (I.prod 𝓘(ℝ, ℂ)) I (proj ∘ incl) y).ker,
+        mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y (verticalStructure y v) =
+          Complex.I • id (α := ℂ × ℂ)
+            (mfderiv (I.prod 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ × ℂ) (fun y ↦ (φ (incl y)).2) y v)
 
 namespace NodalCurveFamily
 
@@ -773,6 +807,7 @@ def NodalCurveFamily.trivial [CompactSpace S] [Nonempty S] :
   exists_contMDiffOn_restrict _ := ⟨Set.univ, Filter.univ_mem, trivialEndomorphism,
     (trivialEndomorphism (I := I) (B := B) (S := S)).contMDiff.contMDiffOn,
     fun p _ v ↦ (trivialVerticalStructure_apply p v).symm⟩
+  exists_nodeChart x hx := (hx ⟨x, rfl⟩).elim
 
 variable [CompactSpace S] [Nonempty S]
 
@@ -1330,7 +1365,13 @@ them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.
   (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
 * The stable curves without auxiliary marks form a compact Hausdorff space.
 * For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing,
-  `curveModuli.forgetStabilize : curveModuli g n r → curveModuli g n 0`, is continuous. -/
+  `curveModuli.forgetStabilize : curveModuli g n r → curveModuli g n 0`, is continuous.
+
+The topology and the second clause concern all charts. They can hold because a chart's family
+has the local model of a smoothed node at each node (`NodalCurveFamily.exists_nodeChart`):
+without it, collapsing two disjoint compact sets of one fibre of a chart would give a second chart
+whose classifying map differs from the first at one point only, which the Hausdorff clause
+forbids. -/
 structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
   /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
   some chart. -/
