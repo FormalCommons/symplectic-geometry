@@ -38,7 +38,7 @@ the images of the excision preimages `a ∈ Hₙ(U, U ∩ V)` of the image of `c
 `a' ∈ Hₙ(V, V ∩ U)` of its image in `Hₙ(X, U)` (`TopCat.singularHomologyπ_ofSubset_inter_eq_add`).
 By Tau Ceti's `TopPair.singularHomology_inter_hom_ext`, it is enough to compare the images of
 both sides in `Hₙ(X, U)` and in `Hₙ(X, V)`. There one summand gives back the excision map, which
-cancels against its inverse (`TopPair.inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id`),
+cancels against its inverse (`TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`),
 and the other vanishes, as `(U, U ∩ V) ⟶ (X, U)` factors through `(U, U)`
 (`TopPair.singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset`). These lemmas on maps of
 pairs, and `TopPair.interPairSndHomeomorph`, are in `Singular/PairMap.lean`.
@@ -199,13 +199,13 @@ morphism of the pair `(U, U ∩ V)`, and by the map induced by the homeomorphism
 theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n := by lia) :
     mayerVietorisδ R hU hV hUV n m h =
       (TopPair.ofSubset V).singularHomologyπ R n ≫
-        (haveI := TopPair.isIso_singularHomologyMap_excisionMap R U V
-          (by rw [hU.interior_eq, hV.interior_eq, hUV]) n
-        inv (TopPair.singularHomologyMap (TopPair.excisionMap U V) R n)) ≫
+        (TopPair.singularHomologyExcisionIso R
+          (by rw [hU.interior_eq, hV.interior_eq, hUV]) n).inv ≫
         (TopPair.interPair U V).singularHomologyδ R n m h ≫
         SSet.homologyMap (toSSet.map (TopPair.interPairSndIso U V).hom) R m := by
-  have := TopPair.isIso_singularHomologyMap_excisionMap R U V
-    (by rw [hU.interior_eq, hV.interior_eq, hUV]) n
+  have hE : interior U ∪ interior V = Set.univ := by rw [hU.interior_eq, hV.interior_eq, hUV]
+  have := (TopPair.singularHomologyExcisionIso R hE n).isIso_hom
+  rw [TopPair.singularHomologyExcisionIso_hom] at this
   have hc := (isPushout_toSSet_inter_smallSingularSubcomplex U V).map
     ((SSet.chainComplexFunctor C).obj R)
   have := TauCeti.isIso_homologyMap_smallSingularChainι R ![U, V] (hU.vecCons hV)
@@ -247,6 +247,7 @@ theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n :=
       (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm))) hgb n m h
   rw [TopPair.homologyMap_eq_singularHomologyπ_comp_inv R _ _ g hg,
     TopPair.singularHomologyπFst_eq] at key
+  simp only [← TopPair.singularHomologyExcisionIso_hom R hE n, IsIso.Iso.inv_hom] at key
   refine (cancel_epi (SSet.homologyMap (X.smallSingularSubcomplex ![U, V]).ι R n)).1 ?_
   rw [homologyMap_ι_comp_mayerVietorisδ R hU hV hUV n m h]
   have he : SSet.homologyMap (toSSet.map (TopPair.interPairSndIso U V).inv) R m ≫
@@ -264,14 +265,15 @@ onto `V ∩ U`, followed by the identification of `V ∩ U` with `U ∩ V`. -/
 theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 = n := by lia) :
     mayerVietorisδ R hU hV hUV n m h =
       -((TopPair.ofSubset U).singularHomologyπ R n ≫
-        (haveI := TopPair.isIso_singularHomologyMap_excisionMap R V U
-          (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n
-        inv (TopPair.singularHomologyMap (TopPair.excisionMap V U) R n)) ≫
+        (TopPair.singularHomologyExcisionIso R
+          (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n).inv ≫
         (TopPair.interPair V U).singularHomologyδ R n m h ≫
         SSet.homologyMap (toSSet.map ((TopPair.interPairSndIso V U).hom ≫
           ofHom (Homeomorph.setCongr (Set.inter_comm V U)).toContinuousMap)) R m) := by
-  have := TopPair.isIso_singularHomologyMap_excisionMap R V U
-    (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n
+  have hE : interior V ∪ interior U = Set.univ := by
+    rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]
+  have := (TopPair.singularHomologyExcisionIso R hE n).isIso_hom
+  rw [TopPair.singularHomologyExcisionIso_hom] at this
   have := TauCeti.isIso_homologyMap_smallSingularChainι R ![U, V] (hU.vecCons hV)
     ((U.iUnion_vecCons_pair V).trans hUV) n
   have hc := (isPushout_toSSet_inter_smallSingularSubcomplex U V).map
@@ -319,6 +321,7 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
       (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm))) n m h
   rw [TopPair.homologyMap_eq_singularHomologyπ_comp_inv R _ _ g hg,
     TopPair.singularHomologyπFst_eq] at key
+  simp only [← TopPair.singularHomologyExcisionIso_hom R hE n, IsIso.Iso.inv_hom] at key
   refine (cancel_epi (SSet.homologyMap (X.smallSingularSubcomplex ![U, V]).ι R n)).1 ?_
   rw [homologyMap_ι_comp_mayerVietorisδ R hU hV hUV n m h]
   have he : SSet.homologyMap (toSSet.map E.inv) R m ≫ SSet.homologyMap (toSSet.map E.hom) R m =
@@ -336,9 +339,8 @@ form of `TopCat.mayerVietorisδ_eq_singularHomologyδ_left` for `TopCat.reducedM
 theorem reducedMayerVietorisδ_succ_eq_singularHomologyδ_left (k : ℕ) :
     reducedMayerVietorisδ R hU hV hUV (k + 1) =
       (TopPair.ofSubset V).singularHomologyπ R (k + 2) ≫
-        (haveI := TopPair.isIso_singularHomologyMap_excisionMap R U V
-          (by rw [hU.interior_eq, hV.interior_eq, hUV]) (k + 2)
-        inv (TopPair.singularHomologyMap (TopPair.excisionMap U V) R (k + 2))) ≫
+        (TopPair.singularHomologyExcisionIso R
+          (by rw [hU.interior_eq, hV.interior_eq, hUV]) (k + 2)).inv ≫
         (TopPair.interPair U V).singularHomologyδ R (k + 2) (k + 1) ≫
         SSet.homologyMap (toSSet.map (TopPair.interPairSndIso U V).hom) R (k + 1) ≫
         (TauCeti.reducedSingularHomologySuccIso R k).inv.app (of ↥(U ∩ V)) := by
@@ -366,23 +368,17 @@ inverse of the excision isomorphism `Hₙ(V, V ∩ U) ≅ Hₙ(X, U)` and by the
 theorem singularHomologyπ_ofSubset_inter_eq_add (n : ℕ) :
     (TopPair.ofSubset (U ∩ V)).singularHomologyπ R n =
       ((TopPair.ofSubset V).singularHomologyπ R n ≫
-        (haveI := TopPair.isIso_singularHomologyMap_excisionMap R U V
-          (by rw [hU.interior_eq, hV.interior_eq, hUV]) n
-        inv (TopPair.singularHomologyMap (TopPair.excisionMap U V) R n)) ≫
+        (TopPair.singularHomologyExcisionIso R
+          (by rw [hU.interior_eq, hV.interior_eq, hUV]) n).inv ≫
         TopPair.singularHomologyMap
           (TopPair.interPairMapOfSubset (subset_refl (U ∩ V))) R n :
         (toSSet.obj X).homology R n ⟶ _) +
       ((TopPair.ofSubset U).singularHomologyπ R n ≫
-        (haveI := TopPair.isIso_singularHomologyMap_excisionMap R V U
-          (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n
-        inv (TopPair.singularHomologyMap (TopPair.excisionMap V U) R n)) ≫
+        (TopPair.singularHomologyExcisionIso R
+          (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n).inv ≫
         TopPair.singularHomologyMap
           (TopPair.interPairMapOfSubset (Set.inter_comm V U).subset) R n :
         (toSSet.obj X).homology R n ⟶ _) := by
-  have := TopPair.isIso_singularHomologyMap_excisionMap R U V
-    (by rw [hU.interior_eq, hV.interior_eq, hUV]) n
-  have := TopPair.isIso_singularHomologyMap_excisionMap R V U
-    (by rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]) n
   have hU₁ : Set.MapsTo (𝟙 X) (U ∩ V) U := (Set.mapsTo_id _).mono_right Set.inter_subset_left
   have hV₁ : Set.MapsTo (𝟙 X) (U ∩ V) V := (Set.mapsTo_id _).mono_right Set.inter_subset_right
   -- An inclusion `(A, A ∩ B) ⟶ (X, U ∩ V)` followed by `(X, U ∩ V) ⟶ (X, A)` induces zero.
@@ -407,14 +403,14 @@ theorem singularHomologyπ_ofSubset_inter_eq_add (n : ℕ) :
     · refine Eq.symm ((Category.assoc _ _ _).trans
         ((congrArg (_ ≫ ·) ?_).trans (Category.comp_id _)))
       exact (Category.assoc _ _ _).trans
-        (TopPair.inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id R _ _ n)
+        (TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id R _ _ _ n)
   · refine (TopPair.singularHomologyπ_comp_singularHomologyMap_ofSubsetMap_id R hV₁ n).trans ?_
     refine ((add_zero _).symm.trans (congrArg₂ (· + ·) ?_ ?_)).trans
       (Preadditive.add_comp _ _ _ _ _ _).symm
     · refine Eq.symm ((Category.assoc _ _ _).trans
         ((congrArg (_ ≫ ·) ?_).trans (Category.comp_id _)))
       exact (Category.assoc _ _ _).trans
-        (TopPair.inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id R _ _ n)
+        (TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id R _ _ _ n)
     · refine Eq.symm ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) ?_).trans comp_zero))
       exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (h₀ _ _)).trans comp_zero)
 

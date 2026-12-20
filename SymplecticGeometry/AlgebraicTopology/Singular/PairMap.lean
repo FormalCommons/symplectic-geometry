@@ -90,6 +90,8 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`: the inverses of the excision
   maps are natural in maps of excision data.
+* `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
+  isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
   isomorphisms are natural in maps of excision data.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
@@ -466,6 +468,19 @@ lemma singularHomologyExcisionIso_hom {X : TopCat.{w}} {A B : Set X}
     (h : interior A ∪ interior B = Set.univ) (n : ℕ) :
     (singularHomologyExcisionIso R h n).hom = TopPair.singularHomologyMap (excisionMap A B) R n :=
   (rfl)
+
+/-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
+`Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs
+`(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity of `Hₙ(X, B)`. -/
+lemma singularHomologyExcisionIso_inv_comp_ofSubsetMap_id {X : TopCat.{w}} {A B S : Set X}
+    (h : interior A ∪ interior B = Set.univ) (h₁ : A ∩ B ⊆ S) (h₂ : Set.MapsTo (𝟙 X) S B)
+    (n : ℕ) :
+    (singularHomologyExcisionIso R h n).inv ≫
+      TopPair.singularHomologyMap (interPairMapOfSubset h₁) R n ≫
+        TopPair.singularHomologyMap (ofSubsetMap (𝟙 X) h₂) R n = 𝟙 _ := by
+  have := isIso_singularHomologyMap_excisionMap R A B h n
+  simp only [← IsIso.Iso.inv_hom, singularHomologyExcisionIso_hom]
+  exact inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id R h₁ h₂ n
 
 /-- The excision isomorphisms are natural in the excision data: for a map `g : X ⟶ Y` carrying `A`
 into `A'` and `B` into `B'`, the inverse of the excision of `(A, B)` followed by the map
