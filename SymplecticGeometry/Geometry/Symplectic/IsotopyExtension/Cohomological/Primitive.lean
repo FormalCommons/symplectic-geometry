@@ -108,7 +108,7 @@ theorem exists_closedForms_periods_eq [I.Boundaryless] [CompactSpace M] {Q : Set
     (hsurj : ∀ f : ((singularChains ℤ).obj (.of Q)).homology 1 →+ ℝ,
       ∃ c : deRhamCohomology I M 1, (deRhamCohomology.homologyPeriod c).comp
         (ContinuousMap.singularHomologyMap ℤ 1
-          (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))).toAddMonoidHom = f)
+          (ContinuousMap.subtypeVal _ : C(Q, M))).toAddMonoidHom = f)
     {EN HN : Type*} [NormedAddCommGroup EN] [NormedSpace ℝ EN] [TopologicalSpace HN]
     {K : ModelWithCorners ℝ EN HN} {N : Type*} [TopologicalSpace N] [ChartedSpace HN N]
     [IsManifold K ∞ N] {α : N → SmoothForm I U ℝ 1} (hα : IsSmoothFamily K α)
@@ -118,10 +118,10 @@ theorem exists_closedForms_periods_eq [I.Boundaryless] [CompactSpace M] {Q : Set
           (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hQU)).toAddMonoidHom =
         (homologyPeriodHom (β t : RoughForm I M ℝ 1)).comp
           (ContinuousMap.singularHomologyMap ℤ 1
-            (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))).toAddMonoidHom := by
+            (ContinuousMap.subtypeVal _ : C(Q, M))).toAddMonoidHom := by
   set W := ((singularChains ℤ).obj (.of Q)).homology 1 →+ ℝ
   set ιM := ContinuousMap.singularHomologyMap ℤ 1
-    (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))
+    (ContinuousMap.subtypeVal _ : C(Q, M))
   -- Restriction of de Rham classes to `Q`, through their periods.
   let R : deRhamCohomology I M 1 →ₗ[ℝ] W :=
     { toFun c := (deRhamCohomology.homologyPeriod c).comp ιM.toAddMonoidHom
@@ -174,7 +174,7 @@ theorem exists_contMDiff_primitive_of_periods {Q : Set M} (hN : NDRPair Q) {U : 
         (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hQU)).toAddMonoidHom =
       (homologyPeriodHom (β t : RoughForm I M ℝ 1)).comp
         (ContinuousMap.singularHomologyMap ℤ 1
-          (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))).toAddMonoidHom) :
+          (ContinuousMap.subtypeVal _ : C(Q, M))).toAddMonoidHom) :
     ∃ V : Opens M, Q ⊆ V ∧ ∃ hVU : V ≤ U, ∃ h : unitInterval × V → ℝ,
       ContMDiff ((𝓡∂ 1).prod I) 𝓘(ℝ) ∞ h ∧ ∀ t : unitInterval,
         mextDeriv (RoughForm.ofFunction I fun x ↦ h (t, x)) =

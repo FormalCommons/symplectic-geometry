@@ -189,14 +189,14 @@ lemma relClass_restrictScalarsHomologyMap {R S : Type*} [Ring R] [Ring S] (f : R
 class of a singular `(n + 1)`-simplex `σ` whose faces lie in the subspace to the class of `σ`
 over `k`, through the cast of integers to `k` on coefficients. -/
 @[reassoc]
-lemma relClass_intCastHomologyMap {k : Type} [Ring k] {Q : TopPair.{0}} {m : ℕ}
+lemma relClass_intCastHomologyMap {k : Type w} [Ring k] {Q : TopPair.{w}} {m : ℕ}
     (s : (TopCat.toSSet.obj Q.fst) _⦋m + 1⦌)
     (hs : ∀ i, Set.range (Q.fst.toSSetObjEquiv _ ((TopCat.toSSet.obj Q.fst).δ i s)) ⊆
       Set.range Q.map) :
-    Q.relClass (ModuleCat.of ℤ (ULift.{0} ℤ)) s hs ≫
+    Q.relClass (ModuleCat.of ℤ (ULift.{w} ℤ)) s hs ≫
         SSetPair.intCastHomologyMap k (toSSetPair.obj Q) (m + 1) =
-      ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k) ≫
-        (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+      ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k) ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           (Q.relClass (ModuleCat.of k k) s hs) := by
   rw [SSetPair.intCastHomologyMap_def, relClass_restrictScalarsHomologyMap]
 
