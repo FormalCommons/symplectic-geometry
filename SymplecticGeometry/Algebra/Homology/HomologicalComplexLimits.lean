@@ -72,7 +72,7 @@ end Colimit
 
 /-- In an abelian category, the cokernel of a morphism of complexes `f` is projective in degree
 `p` if the cokernel of `f.f p` is, since evaluation in degree `p` preserves cokernels. -/
-lemma projective_cokernel_X {C : Type*} [Category* C] [Abelian C] {ι : Type*}
+instance projective_cokernel_X {C : Type*} [Category* C] [Abelian C] {ι : Type*}
     {c : ComplexShape ι} {K L : HomologicalComplex C c} (f : K ⟶ L) (p : ι)
     [Projective (cokernel (f.f p))] : Projective ((cokernel f).X p) :=
   Projective.of_iso (PreservesCokernel.iso (eval C c p) f).symm
