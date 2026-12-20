@@ -1,0 +1,165 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.CategoryTheory.Abelian.Basic
+public import Mathlib.CategoryTheory.LiftingProperties.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Preorder.PrincipalSeg
+public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import Mathlib.Order.Interval.Set.InitialSeg
+import Mathlib.Data.Fintype.Card
+import Mathlib.Order.Preorder.Finite
+import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
+
+/-!
+# Colimits over finite posets with cofibrant latching maps are projective
+
+Let `F : B ⥤ C` be a diagram indexed by a finite partial order `B`. For `b : B`, the latching
+object of `F` at `b` is the colimit of `F` restricted to `Set.Iio b`, and the latching map is the
+morphism from it to `F.obj b` induced by Mathlib's cocone `(Set.principalSegIio b).cocone F`.
+
+This file shows that a colimit of `F` is projective when each latching map has the left lifting
+property with respect to every epimorphism. In an abelian category, this holds when each latching
+map is a monomorphism with projective cokernel.
+
+The proof is the usual Reedy argument, with lifts in place of pushouts: a morphism from the
+colimit to the target of an epimorphism `e` is a cocone on `F`, and it is lifted along `e` one
+element of `B` at a time, by induction over the finite lower sets of `B`. At a maximal element
+`m` of a lower set, the lifts already chosen below `m` form a cocone on the restriction of `F` to
+`Set.Iio m`, hence a morphism out of the latching object, and the lifting property of the
+latching map at `m` extends it to `F.obj m`.
+
+## Main results
+
+* `CategoryTheory.projective_of_isColimit_of_hasLiftingProperty`: the colimit of `F` is
+  projective when every latching map has the left lifting property with respect to every
+  epimorphism.
+* `CategoryTheory.projective_colimit_of_mono_of_projective_cokernel`: in an abelian category,
+  the colimit of `F` is projective when every latching map is a monomorphism with projective
+  cokernel.
+
+## References
+
+* [M. Hovey, *Model categories*, §5.1][Hovey1999]
+-/
+
+public section
+
+namespace CategoryTheory
+
+open Limits
+
+variable {C : Type*} [Category* C] {B : Type*} [PartialOrder B] {F : B ⥤ C}
+
+/-- One step of the proof of `projective_of_isColimit_of_hasLiftingProperty`: over every finite
+lower set `S` of `B`, a cocone `c` on `F` followed by `f : c.pt ⟶ X` lifts along the epimorphism
+`e` to a compatible family of morphisms `F.obj b ⟶ E`, `b ∈ S`. -/
+private theorem exists_lift_of_isLowerSet
+    [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
+    (h : ∀ (b : B) {X Y : C} (p : X ⟶ Y) [Epi p],
+      HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
+    (c : Cocone F) {E X : C} (f : c.pt ⟶ X) (e : E ⟶ X) [Epi e] (S : Finset B)
+    (hS : IsLowerSet (S : Set B)) :
+    ∃ l : ∀ b, b ∈ S → (F.obj b ⟶ E), (∀ b hb, l b hb ≫ e = c.ι.app b ≫ f) ∧
+      ∀ b₁ b₂ (h₁₂ : b₁ ≤ b₂) hb₁ hb₂, F.map (homOfLE h₁₂) ≫ l b₂ hb₂ = l b₁ hb₁ := by
+  classical
+  induction S using Finset.strongInduction with
+  | H S ih =>
+  rcases S.eq_empty_or_nonempty with rfl | hne
+  · exact ⟨fun b hb ↦ absurd hb (Finset.notMem_empty b), fun _ hb ↦ absurd hb (by simp),
+      fun _ _ _ hb ↦ absurd hb (by simp)⟩
+  obtain ⟨m, hmax⟩ := S.exists_maximal hne
+  have hmS : m ∈ S := hmax.prop
+  -- the elements of `S` below `m` form the lower set `S.erase m`
+  have hlt {b : B} (hb : b ∈ S.erase m) : ¬m ≤ b := fun hmb ↦
+    (Finset.ne_of_mem_erase hb) (hmax.eq_of_ge (Finset.mem_of_mem_erase hb) hmb)
+  have hS' : IsLowerSet (S.erase m : Set B) := by
+    intro x y hyx hx
+    have hxS := Finset.mem_of_mem_erase hx
+    refine Finset.mem_erase.2 ⟨?_, hS hyx hxS⟩
+    rintro rfl
+    exact hlt hx hyx
+  have hmem {b : B} (hb : b < m) : b ∈ S.erase m :=
+    Finset.mem_erase.2 ⟨hb.ne, hS hb.le hmS⟩
+  obtain ⟨l, hl, hlc⟩ := ih _ (Finset.erase_ssubset hmS) hS'
+  -- the lifts below `m` form a cocone on the restriction of `F` to `Set.Iio m`
+  let s : Cocone ((Set.principalSegIio m).monotone.functor ⋙ F) :=
+    { pt := E
+      ι :=
+        { app b := l b.val (hmem b.property)
+          naturality b₁ b₂ g := by
+            dsimp; rw [Category.comp_id]
+            exact hlc b₁.val b₂.val (leOfHom g) (hmem b₁.property) (hmem b₂.property) } }
+  have sq : CommSq (colimit.desc _ s) (colimit.desc _ ((Set.principalSegIio m).cocone F)) e
+      (c.ι.app m ≫ f) := ⟨colimit.hom_ext fun b ↦ by simp [s, hl]⟩
+  have := h m e
+  have heq {b : B} (hb : b ∈ S) (hb' : b ∉ S.erase m) : m = b := by
+    by_contra hne
+    exact hb' (Finset.mem_erase.2 ⟨Ne.symm hne, hb⟩)
+  refine ⟨fun b hb ↦ if hb' : b ∈ S.erase m then l b hb' else
+    eqToHom (congrArg F.obj (heq hb hb').symm) ≫ sq.lift, fun b hb ↦ ?_,
+    fun b₁ b₂ h₁₂ hb₁ hb₂ ↦ ?_⟩
+  · dsimp only
+    split_ifs with hb'
+    · exact hl b hb'
+    · obtain rfl := heq hb hb'
+      simp
+  · dsimp only
+    by_cases hb₂' : b₂ ∈ S.erase m
+    · simp only [hb₂', show b₁ ∈ S.erase m from hS' h₁₂ hb₂', ↓reduceDIte]
+      exact hlc b₁ b₂ h₁₂ _ hb₂'
+    obtain rfl := heq hb₂ hb₂'
+    by_cases hb₁' : b₁ ∈ S.erase m
+    · have hb : b₁ < m := lt_of_le_of_ne h₁₂ (Finset.ne_of_mem_erase hb₁')
+      have hι := colimit.ι_desc ((Set.principalSegIio m).cocone F) ⟨b₁, hb⟩
+      simp only [PrincipalSeg.cocone_ι_app] at hι
+      simp only [hb₂', hb₁', ↓reduceDIte, eqToHom_refl, Category.id_comp]
+      rw [← hι, Category.assoc, sq.fac_left]
+      exact colimit.ι_desc s ⟨b₁, hb⟩
+    · obtain rfl := heq hb₁ hb₁'
+      simp
+
+/-- Let `F : B ⥤ C` be a diagram over a finite partial order, and suppose that for each `b : B`
+the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to `F.obj b`, has the
+left lifting property with respect to every epimorphism. Then every colimit of `F` is
+projective. -/
+theorem projective_of_isColimit_of_hasLiftingProperty [Finite B]
+    [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
+    (h : ∀ (b : B) {X Y : C} (p : X ⟶ Y) [Epi p],
+      HasLiftingProperty (colimit.desc _ ((Set.principalSegIio b).cocone F)) p)
+    {c : Cocone F} (hc : IsColimit c) : Projective c.pt where
+  factors {E X} f e _ := by
+    have := Fintype.ofFinite B
+    obtain ⟨l, hl, hlc⟩ := exists_lift_of_isLowerSet h c f e Finset.univ
+      (by simpa using isLowerSet_univ)
+    let s : Cocone F :=
+      { pt := E
+        ι :=
+          { app b := l b (Finset.mem_univ b)
+            naturality b₁ b₂ g := by
+              dsimp; rw [Category.comp_id]
+              exact hlc b₁ b₂ (leOfHom g) (Finset.mem_univ _) (Finset.mem_univ _) } }
+    exact ⟨hc.desc s, hc.hom_ext fun b ↦ by simp [s, hl]⟩
+
+/-- In an abelian category, let `F : B ⥤ C` be a diagram over a finite partial order such that,
+for each `b : B`, the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to
+`F.obj b`, is a monomorphism with projective cokernel. Then the colimit of `F` is projective. -/
+theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
+    [HasColimit F] [∀ b : B, HasColimit ((Set.principalSegIio b).monotone.functor ⋙ F)]
+    [∀ b : B, Mono (colimit.desc _ ((Set.principalSegIio b).cocone F))]
+    [∀ b : B, Projective (cokernel (colimit.desc _ ((Set.principalSegIio b).cocone F)))] :
+    Projective (colimit F) := by
+  refine projective_of_isColimit_of_hasLiftingProperty (fun b _ _ p _ ↦ ?_) (colimit.isColimit F)
+  let S := ShortComplex.mk _ _ (cokernel.condition
+    (colimit.desc _ ((Set.principalSegIio b).cocone F)))
+  have hS : S.ShortExact :=
+    .mk' (S.exact_of_g_is_cokernel (cokernelIsCokernel _)) inferInstance inferInstance
+  have : Projective S.X₃ := inferInstanceAs (Projective (cokernel _))
+  exact hS.hasLiftingProperty_f p
+
+end CategoryTheory
+
+end
