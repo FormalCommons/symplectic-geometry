@@ -81,15 +81,13 @@ variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. -/
 def stratumPairAlongToCompl (K : S → Set M) (A : Set M) {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
     stratumPairAlong σ K s ⟶ TopPair.ofSubset (Aᶜ : Set (TopCat.of M)) :=
-  TopPair.ofInclusionMap _ _ (ContinuousMap.id _)
-      (fun _ hx ↦ by exact ⟨hx.1, fun hxA ↦ hx.2 (hA ⟨hx.1, hxA⟩)⟩) ≫
+  stratumPairAlongMap K (fun _ ↦ A) le_rfl hA ≫
     TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s)
 
 theorem stratumPairAlongToCompl_def (K : S → Set M) (A : Set M) {s : S}
     (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
     stratumPairAlongToCompl K A hA =
-      TopPair.ofInclusionMap _ _ (ContinuousMap.id _)
-          (fun _ hx ↦ by exact ⟨hx.1, fun hxA ↦ hx.2 (hA ⟨hx.1, hxA⟩)⟩) ≫
+      stratumPairAlongMap K (fun _ ↦ A) le_rfl hA ≫
         TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s) :=
   (rfl)
 
@@ -98,7 +96,7 @@ theorem stratumPairAlongToCompl_fst (K : S → Set M) (A : Set M) {s : S}
     (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
     TopPair.Hom.fst (stratumPairAlongToCompl K A hA) =
       TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' Iic s)) := by
-  rw [stratumPairAlongToCompl_def, TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst,
+  rw [stratumPairAlongToCompl_def, TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
     TopCat.restrictPreimagePairMap_fst]
   exact TopCat.ext fun _ ↦ rfl
 
@@ -134,19 +132,6 @@ theorem stratumPairAlongToCompl_comp_ofSubsetMap {K : S → Set M} {A A' : Set M
   eq_stratumPairAlongToCompl _ _ (by
     rw [TopPair.Hom.fst_comp, stratumPairAlongToCompl_fst]
     exact (congrArg (_ ≫ ·) (TopPair.ofSubsetMap_fst _ _)).trans (Category.comp_id _))
-
-/-- When `M^{≤s} ∩ {p} ⊆ K s`, the inclusion `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`
-followed by the inclusion into `(M, M \ {p})` is the inclusion into `(M, M \ {p})`. -/
-@[reassoc]
-theorem stratumPairAlongMap_comp_restrictPreimagePairMap (K : S → Set M) (p : M)
-    {s : S} (hp : σ ⁻¹' Iic s ∩ (fun _ : S ↦ ({p} : Set M)) s ⊆ K s) :
-    stratumPairAlongMap K (fun _ ↦ {p}) le_rfl hp ≫
-        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) =
-      stratumPairAlongToCompl K {p} hp :=
-  eq_stratumPairAlongToCompl _ _ (by
-    rw [TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
-      TopCat.restrictPreimagePairMap_fst]
-    exact TopCat.ext fun _ ↦ rfl)
 
 section Preadditive
 
@@ -382,7 +367,7 @@ theorem stratifiedChainsAlongHom_comp_stratifiedChainsToPointCompl
       stratifiedChainsι_stratifiedChainsToPointCompl_f_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
       stratumChainsAlongHom_def, map_comp_stratumChainsAlongToPair,
-      stratumPairAlongMap_comp_restrictPreimagePairMap]
+      ← stratumPairAlongToCompl_def]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
       stratifiedChainsι_stratifiedChainsToPointCompl_f_succ, comp_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ]
