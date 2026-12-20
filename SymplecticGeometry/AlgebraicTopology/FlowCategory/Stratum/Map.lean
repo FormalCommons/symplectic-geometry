@@ -167,7 +167,6 @@ lemma vertices_map : (s.map f).vertices = s.vertices := by
   rw [vertices_def, vertices_def]
   rfl
 
-@[simp]
 lemma cut_map (i : Fin ((s.map f).m + 1)) :
     (s.map f).cut i = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
       (fun v ↦ P.cast (map_vertex f t.σ v)) (s.cut i) :=
@@ -176,7 +175,6 @@ lemma cut_map (i : Fin ((s.map f).m + 1)) :
 
 /-- The cut pairs of `s.map f` are those of `s`, with their generators transported along
 `SemiSSet.map_vertex`. -/
-@[simp]
 lemma cuts_map :
     (s.map f).cuts = Sigma.map (β₂ := fun v ↦ P.P (vertex (t.map f).σ v)) id
       (fun v ↦ P.cast (map_vertex f t.σ v)) '' s.cuts := by
