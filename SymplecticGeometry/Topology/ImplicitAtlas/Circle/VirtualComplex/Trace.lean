@@ -385,6 +385,7 @@ the partial comparison map `partialComparison` at that compact set, whose target
 and Tau Ceti's trace `TauCeti.ImplicitAtlas.Core.partialVirtualTrace`. Both traces carry the
 weight `|Γ_J|⁻¹`, and the projections agree by
 `deformationCirclePairToObstructionCirclePair_forgetIso`. -/
+@[reassoc]
 theorem partialVirtualTrace_comp_partialVirtualChainsComparison_app (I : Finset A)
     {J : Finset A} (hJB : J ⊆ B) :
     𝒮.partialVirtualTrace k hΓ I hJB ≫
@@ -422,7 +423,6 @@ theorem partialVirtualTrace_comp_partialVirtualChainsComparison_app (I : Finset 
     ((congrArg (_ ≫ ·) hπ).trans ?_)
   rw [partialComparison_app, deformationCirclePairPresheafForgetIso_hom_app]
   exact (congrArg (_ ≫ _ ≫ · ≫ _) hr.symm).trans (Category.assoc _ _ _).symm
-
 
 /-! ### The equivariant global trace -/
 
