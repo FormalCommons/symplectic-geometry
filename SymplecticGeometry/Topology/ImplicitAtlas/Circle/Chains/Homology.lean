@@ -10,6 +10,7 @@ import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.QuasiIso
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.ShortExact
+import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Basic
 
 /-!
@@ -19,7 +20,7 @@ For a commutative ring `R` and a circle pair `P` with pair $(Y, Y')$, the cohomo
 `(circleChains R).obj P` in cochain degree $-(j+1)$ is the singular homology
 $H_j(B(Y), B(Y'); R)$ of the pair of Borel constructions, naturally in equivariant maps of circle
 pairs (`SymplecticGeometry.circleChains.homologyIso`), and it vanishes in cochain degrees
-$\ge 0$ (`SymplecticGeometry.circleChains.isZero_homology_circleChains_obj`).
+$\ge 0$ (`SymplecticGeometry.circleChains.isZero_homology_obj`).
 
 The comparison map `circleChains.thomComparison R` of `Circle/Chains/Comparison.lean` is a
 quasi-isomorphism at every circle pair (`SymplecticGeometry.circleChains.quasiIso_thomComparison`).
@@ -33,7 +34,7 @@ the first two, which have empty subspaces.
 
 The target `circleChains.baseChains R` places $C_j(B(Y), B(Y'); R)$ in cochain degree $-(j+1)$
 by two extensions by zero, so its homology there is $H_j(B(Y), B(Y'); R)$ (Tau Ceti's
-`HomologicalComplex.Embedding.extendFunctorCompHomologyFunctorIso`, twice), and it has no
+`ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso`, twice), and it has no
 nonzero object in cochain degrees $\ge 0$.
 
 ## Main results
@@ -42,7 +43,7 @@ nonzero object in cochain degrees $\ge 0$.
   quasi-isomorphism at every circle pair.
 * `SymplecticGeometry.circleChains.homologyIso`: the natural isomorphism between the cohomology
   of `circleChains R` in degree $-(j+1)$ and $H_j(B(Y), B(Y'); R)$.
-* `SymplecticGeometry.circleChains.isZero_homology_circleChains_obj`: the vanishing in degrees
+* `SymplecticGeometry.circleChains.isZero_homology_obj`: the vanishing in degrees
   $\ge 0$.
 
 ## References
@@ -107,6 +108,34 @@ def baseChainsHomologyIso (j : ℕ) :
     Functor.isoWhiskerLeft base
       (eqToIso (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm)
 
+/-- The component of `baseChainsHomologyIso` at a circle pair: the homology isomorphism of the
+extension along `embeddingUpIntLE 1`, then that of the extension along `embeddingDownNatAdd`, then
+the identification of the homology of the singular chain complex with singular homology. -/
+@[simp]
+theorem baseChainsHomologyIso_hom_app (j : ℕ) (P : CirclePair.{u}) :
+    (baseChainsHomologyIso R j).hom.app P =
+      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extend
+            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE 1) (j := j + finrank ℝ (ULift.{u} ℂ)) (by
+            simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
+            ring)).hom ≫
+        ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extendHomologyIso
+            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
+            (ComplexShape.embeddingDownNatAdd_f _ j)).hom ≫
+        eqToHom (Functor.congr_obj
+          (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm
+          (base.obj P)) := by
+  -- `erw` and the closing `rfl`: the terms here reach `IsRightCancelAdd ℤ` for `ComplexShape.up ℤ`
+  -- by different instance paths, which agree only after unfolding instances, so `rw` and `simp`
+  -- do not match `Iso.trans_hom` or the two sides of the final equation.
+  erw [baseChainsHomologyIso, Iso.trans_hom, Iso.trans_hom, NatTrans.comp_app, NatTrans.comp_app]
+  simp only [Functor.isoWhiskerLeft_hom, Functor.whiskerLeft_app, eqToIso.hom, eqToHom_app,
+    ComplexShape.Embedding.extendFunctorCompHomologyFunctorIso_hom_app, Functor.comp_obj,
+    ComplexShape.Embedding.extendFunctor_obj]
+  rfl
+
 /-- **The homology of the equivariant chains of a circle pair.** For a commutative ring `R` and a
 circle pair with pair $(Y, Y')$, the cohomology of the cone `(circleChains R).obj P` in cochain
 degree $-(j+1)$ is the singular homology $H_j(B(Y), B(Y'); R)$ of the pair of Borel
@@ -143,20 +172,19 @@ private theorem isZero_baseChains_obj_X (P : CirclePair.{u}) {n : ℤ} (hn : 0 �
   rw [baseChains_obj]
   by_cases h : ∃ k, (ComplexShape.embeddingUpIntLE 1).f k = n
   · obtain ⟨k, rfl⟩ := h
-    refine (extendXIso _ _ rfl).isZero_iff.2 (isZero_extend_X _ _ _ fun i hi ↦ ?_)
-    simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'] at hn hi
+    refine (extendXIso _ _ rfl).isZero_iff.2 (isZero_extend_embeddingDownNatAdd_X _ ?_)
+    simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk'] at hn ⊢
     omega
   · exact isZero_extend_X _ _ _ fun k hk ↦ h ⟨k, hk⟩
 
 /-- **The equivariant chains have no homology in nonnegative cochain degrees**: for a circle pair
 `P`, the cohomology of `(circleChains R).obj P` vanishes in every cochain degree $n \ge 0$, that
 is, in negative equivariant chain degrees. -/
-theorem isZero_homology_circleChains_obj (P : CirclePair.{u}) {n : ℤ} (hn : 0 ≤ n) :
+theorem isZero_homology_obj (P : CirclePair.{u}) {n : ℤ} (hn : 0 ≤ n) :
     IsZero (((circleChains R).obj P).homology n) := by
   have := quasiIso_thomComparison R P
   refine (asIso (homologyMap ((thomComparison R).app P) n)).isZero_iff.2 ?_
-  exact ((exactAt_iff ((baseChains R).obj P) n).2
-    (ShortComplex.exact_of_isZero_X₂ _ (isZero_baseChains_obj_X R P hn))).isZero_homology
+  exact ShortComplex.isZero_homology_of_isZero_X₂ _ (isZero_baseChains_obj_X R P hn)
 
 end circleChains
 
