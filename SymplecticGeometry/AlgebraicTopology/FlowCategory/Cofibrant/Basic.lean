@@ -23,6 +23,7 @@ import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
 /-!
@@ -446,6 +447,36 @@ theorem face_comp_boundaryFace_eq {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h�
       (Subtype.ext (Stratum.face_face hjk h₁ h₂ h₃ h₄ _).symm)]
   simp
 
+/-- Two maps out of the boundary colimit of `W` at `t` are equal when they agree after
+`FlowModule.boundaryProd` for every product map into `t` whose sources lie in the support, and
+after `FlowModule.boundaryFace` for every face map into `t` whose source lies in the support:
+every boundary stratum lies below the stratum of one of these maps
+(`Stratum.exists_le_prod_top_or_le_face_top`). -/
+theorem boundaryColimit.hom_ext_of_prod_face {X : C} {f g : W.boundaryColimit empty t ⟶ X}
+    (hprod : ∀ ⦃t₁ t₂ : Triple P⦄ (h : t.IsProd t₁ t₂), t₁ ∈ W.support empty →
+      t₂ ∈ W.support empty → W.boundaryProd empty h ≫ f = W.boundaryProd empty h ≫ g)
+    (hface : ∀ ⦃t' : Triple P⦄ ⦃k : ℕ⦄ (h : t.IsFace k t'), t' ∈ W.support empty →
+      W.boundaryFace empty h ≫ f = W.boundaryFace empty h ≫ g) : f = g := by
+  ext ⟨s, hs⟩
+  rcases Stratum.exists_le_prod_top_or_le_face_top (mem_boundaryStrata_iff.1 hs).2 with
+    ⟨t₁, t₂, h, hle⟩ | ⟨t', k, h, hle⟩
+  · have hs' := isUpperSet_strata hle (mem_boundaryStrata_iff.1 hs).1
+    have h₁ : t₁ ∈ W.support empty := mem_strata_iff.1 hs' t₁ (by simp [factors_prod, factors_top])
+    have h₂ : t₂ ∈ W.support empty := mem_strata_iff.1 hs' t₂ (by simp [factors_prod, factors_top])
+    have e := hprod h h₁ h₂
+    rw [boundaryProd_of_mem h h₁ h₂, Category.assoc, Category.assoc, Category.assoc,
+      Category.assoc, cancel_epi, cancel_epi] at e
+    rw [← stratumMap_comp_colimit_ι hs (prod_top_mem_boundaryStrata h h₁ h₂) hle,
+      Category.assoc, Category.assoc, e]
+  · have h' : t' ∈ W.support empty :=
+      mem_strata_iff.1 (isUpperSet_strata hle (mem_boundaryStrata_iff.1 hs).1) t'
+        (by simp [factors_face, factors_top])
+    have e := hface h h'
+    rw [boundaryFace_of_mem h h', Category.assoc, Category.assoc, Category.assoc,
+      Category.assoc, cancel_epi, cancel_epi] at e
+    rw [← stratumMap_comp_colimit_ι hs (face_top_mem_boundaryStrata h h') hle,
+      Category.assoc, Category.assoc, e]
+
 end ProdFace
 
 /-! ### Naturality of the boundary colimit -/
@@ -515,6 +546,131 @@ theorem boundaryColimitMap_comp [HasColimit (W.boundaryDiagram empty t)]
   simp
 
 end Map
+
+/-! ### Comparison of boundary colimits -/
+
+section Compare
+
+variable {W W' : FlowModule P C} {empty t} {S : Set (Triple P)}
+
+/-- Let `W` and `W'` agree on a set `S` of triples that contains the triples preceding `t` in
+the order of factors of `W`. Then each triple that precedes `t` in that order lies in the support
+of `W'`. -/
+theorem mem_support_of_toPartial_eq (h : W.toPartial S = W'.toPartial S)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S) {x : Triple P} (hx : W.factorLT empty x t) :
+    x ∈ W'.support empty := by
+  have hmem : W.MemSupport empty x := (W.mem_support_iff empty).1 (mem_support_of_factorLT hx)
+  induction hmem with
+  | of_not_empty hne =>
+    refine (W'.mem_support_iff empty).2 (MemSupport.of_not_empty ?_)
+    rwa [← show W.obj _ = W'.obj _ from congrArg (fun M ↦ M.obj _ (hS _ hx)) h]
+  | prod hp h₁ h₂ ih₁ ih₂ =>
+    have h₁ := (W.mem_support_iff empty).2 h₁
+    have h₂ := (W.mem_support_iff empty).2 h₂
+    exact (W'.mem_support_iff empty).2 (MemSupport.prod hp
+      ((W'.mem_support_iff empty).1 (ih₁ (factorLT_trans (factorLT_of_isProd_left hp h₁ h₂) hx)))
+      ((W'.mem_support_iff empty).1
+        (ih₂ (factorLT_trans (factorLT_of_isProd_right hp h₁ h₂) hx))))
+  | face hf h' ih =>
+    have h' := (W.mem_support_iff empty).2 h'
+    exact (W'.mem_support_iff empty).2 (MemSupport.face hf
+      ((W'.mem_support_iff empty).1 (ih (factorLT_trans (factorLT_of_isFace hf h') hx))))
+
+/-- Two flow modules that agree on a set `S` of triples have the same boundary strata at `t` when
+`S` contains the triples preceding `t` in the order of factors of each of them. -/
+theorem boundaryStrata_eq_of_toPartial_eq (h : W.toPartial S = W'.toPartial S)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S) (hS' : ∀ x, W'.factorLT empty x t → x ∈ S) :
+    W.boundaryStrata empty t = W'.boundaryStrata empty t := by
+  ext s
+  refine ⟨fun hs ↦ mem_boundaryStrata_iff.2 ⟨mem_strata_iff.2 fun x hx ↦ ?_,
+      (mem_boundaryStrata_iff.1 hs).2⟩,
+    fun hs ↦ mem_boundaryStrata_iff.2 ⟨mem_strata_iff.2 fun x hx ↦ ?_,
+      (mem_boundaryStrata_iff.1 hs).2⟩⟩
+  · exact mem_support_of_toPartial_eq h hS (factorLT_of_mem_factors hs hx)
+  · exact mem_support_of_toPartial_eq h.symm hS' (factorLT_of_mem_factors hs hx)
+
+variable {φ : ∀ u, W.obj u ⟶ W'.obj u} {ψ : ∀ u, W'.obj u ⟶ W.obj u}
+
+/-- The map between boundary colimits at `t` given by a family of maps `φ u : W.obj u ⟶ W'.obj u`
+that commutes with the product and face maps on a set `S` containing the triples preceding `t`
+in the order of factors of `W`, when the boundary strata of `W` at `t` are boundary strata of
+`W'`: on a boundary stratum `s`, the map `FlowModule.totalObjFamilyMap φ s` followed by the
+colimit injection of `W'` at `s`. For a map of flow modules this is
+`FlowModule.boundaryColimitMap`. -/
+noncomputable def boundaryColimitFamilyMap (hφ : IsHomOn φ S)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S)
+    (hW : W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t)
+    [HasColimit (W.boundaryDiagram empty t)] [HasColimit (W'.boundaryDiagram empty t)] :
+    W.boundaryColimit empty t ⟶ W'.boundaryColimit empty t :=
+  colimit.desc _
+    { pt := W'.boundaryColimit empty t
+      ι :=
+        { app s := totalObjFamilyMap φ s.val ≫
+            colimit.ι (W'.boundaryDiagram empty t) ⟨s.val, hW s.property⟩
+          naturality s s' g := by
+            have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
+                ∀ x ∈ r.factors, x ∈ S := fun x hx ↦
+              hS x (factorLT_of_mem_factors (mem_boundaryStrata_of_le
+                (isUpperSet_strata hr (mem_boundaryStrata_iff.1 s.property).1) hr' s'.property) hx)
+            simp only [Functor.const_obj_map]
+            refine Eq.trans ?_ (Category.comp_id _).symm
+            rw [← totalObjFamilyMap_stratumMap_assoc hφ (leOfHom g) hS']
+            exact congrArg (totalObjFamilyMap φ s.val ≫ ·)
+              (stratumMap_comp_colimit_ι (hW s.property) (hW s'.property) (leOfHom g)) } }
+
+/-- The map between boundary colimits given by a family of maps restricts, on a boundary stratum
+`s` of `W`, to `FlowModule.totalObjFamilyMap φ s` followed by the colimit injection of `W'` at
+`s`. -/
+@[reassoc (attr := simp)]
+theorem ι_boundaryColimitFamilyMap (hφ : IsHomOn φ S)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S)
+    (hW : W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t)
+    [HasColimit (W.boundaryDiagram empty t)] [HasColimit (W'.boundaryDiagram empty t)]
+    (s : W.boundaryStrata empty t) :
+    colimit.ι (W.boundaryDiagram empty t) s ≫ boundaryColimitFamilyMap hφ hS hW =
+      totalObjFamilyMap φ s.val ≫
+        colimit.ι (W'.boundaryDiagram empty t) ⟨s.val, hW s.property⟩ :=
+  colimit.ι_desc _ _
+
+/-- Families of maps `φ` and `ψ` between the objects of two flow modules with the same boundary
+strata at `t`, inverse to each other and commuting with the product and face maps on a set `S`
+that contains the triples preceding `t` in the order of factors, give inverse isomorphisms of the
+boundary colimits at `t` (`FlowModule.boundaryColimitFamilyMap`). -/
+noncomputable def boundaryColimitFamilyIso (hφ : IsHomOn φ S) (hψ : IsHomOn ψ S)
+    (hφψ : ∀ u ∈ S, φ u ≫ ψ u = 𝟙 _) (hψφ : ∀ u ∈ S, ψ u ≫ φ u = 𝟙 _)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S)
+    (hW : W.boundaryStrata empty t = W'.boundaryStrata empty t)
+    [HasColimit (W.boundaryDiagram empty t)] [HasColimit (W'.boundaryDiagram empty t)] :
+    W.boundaryColimit empty t ≅ W'.boundaryColimit empty t where
+  hom := boundaryColimitFamilyMap hφ hS hW.subset
+  inv := boundaryColimitFamilyMap hψ (fun x hx ↦ by
+      obtain ⟨s, hs, hx⟩ := (factorLT_def _ _ _ _).1 hx
+      exact hS x (factorLT_of_mem_factors (by rwa [hW]) hx)) hW.superset
+  hom_inv_id := by
+    ext s
+    simp [totalObjFamilyMap_comp_totalObjFamilyMap_eq_id_assoc φ ψ s.val
+      fun x hx ↦ hφψ x (hS x (factorLT_of_mem_factors s.property hx))]
+  inv_hom_id := by
+    ext s
+    have hs : s.val ∈ W.boundaryStrata empty t := by rw [hW]; exact s.property
+    simp [totalObjFamilyMap_comp_totalObjFamilyMap_eq_id_assoc ψ φ s.val
+      fun x hx ↦ hψφ x (hS x (factorLT_of_mem_factors hs hx))]
+
+/-- The isomorphism `FlowModule.boundaryColimitFamilyIso` restricts, on a boundary stratum `s` of
+`W`, to `FlowModule.totalObjFamilyMap φ s` followed by the colimit injection of `W'` at `s`. -/
+@[reassoc]
+theorem ι_boundaryColimitFamilyIso_hom (hφ : IsHomOn φ S) (hψ : IsHomOn ψ S)
+    (hφψ : ∀ u ∈ S, φ u ≫ ψ u = 𝟙 _) (hψφ : ∀ u ∈ S, ψ u ≫ φ u = 𝟙 _)
+    (hS : ∀ x, W.factorLT empty x t → x ∈ S)
+    (hW : W.boundaryStrata empty t = W'.boundaryStrata empty t)
+    [HasColimit (W.boundaryDiagram empty t)] [HasColimit (W'.boundaryDiagram empty t)]
+    (s : W.boundaryStrata empty t) :
+    colimit.ι (W.boundaryDiagram empty t) s ≫ (boundaryColimitFamilyIso hφ hψ hφψ hψφ hS hW).hom =
+      totalObjFamilyMap φ s.val ≫
+        colimit.ι (W'.boundaryDiagram empty t) ⟨s.val, hW ▸ s.property⟩ :=
+  ι_boundaryColimitFamilyMap hφ hS hW.subset s
+
+end Compare
 
 /-! ### Homology of the boundary colimit in the top degree -/
 
