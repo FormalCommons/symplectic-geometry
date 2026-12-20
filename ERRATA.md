@@ -4537,15 +4537,19 @@ Palais1960.
   continuous in the parameter on an open neighbourhood inside any given one,
   and unique in a fixed neighbourhood of the base point. It says nothing of
   smoothness of the solution, which has no meaning when the parameter has
-  no smooth structure, and it does not describe the whole zero set near the
-  base point as a graph over a neighbourhood of the parameter, only its
-  slices over that open set. So neither statement contains the other. The
+  no smooth structure. Inside the neighbourhood $V\times W$ of the base
+  point, the intersection points are still exactly the graph of the
+  solution over $V$, as in Lee's theorem, but $W$ is only a neighbourhood
+  of the base point and need not be open. So neither statement contains
+  the other: Lee's gives a smooth solution over a smooth parameter, this
+  one a continuous solution over a topological parameter. The
   later uses of the theorem (#20197, #17598) need only continuity and
   uniqueness, over parameter spaces that are not manifolds.
-- **Compared with:** the account of [Lee2013], Theorem C.40, and of its use
-  in [Pardon2016], §9.2, in #20729 and #20741, and with [Dieudonne1960],
-  (10.2.1), read as the entry above says. No copy of [Lee2013] or of
-  [Pardon2016] was read for this entry.
+- **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
+  says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
+  [Pardon2016], §9.2, without describing them; the description of Lee's
+  theorem and of its use by Pardon above is from general knowledge. No copy
+  of [Lee2013] or of [Pardon2016] was read for this entry.
 - **Issue:** #20741.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
