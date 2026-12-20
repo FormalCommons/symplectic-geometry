@@ -634,7 +634,7 @@ theorem flagPointToward_bubbleNode_some_some (u w : C.V) :
   · rw [flagPointToward_self, flagPointToward_self]
   refine (flagPointToward_eq_apply_flagPointToward (C' := C.bubbleNode f) huw
     (fun e ↦ (C.bubbleNodeDartEquiv f).symm (.inl e)) id (fun e hs _ ↦ ?_)
-    (fun _ _ he ↦ crosses_bubbleNodeData_some_some_iff.2 he) (fun e _ _ ↦ ?_)).trans (id_eq _)
+    (fun _ _ he ↦ crosses_bubbleNodeData_some_some_iff.2 he) (fun e _ _ ↦ ?_))
   · rw [bubbleNode_data, src_bubbleNodeDartEquiv_symm_inl]
     exact congrArg some ((serreGraph_src e).symm.trans hs)
   · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd, id_eq]

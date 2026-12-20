@@ -130,9 +130,10 @@ the previous paragraph.
   configuration of at least three points has no automorphism fixing every mark but the identity.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_flagPoint_iff`: the projection of a mark
   onto a component is the flag point of a branch exactly when the path towards the mark uses it.
-* `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_eq_apply_flagPointToward`: a map of
-  branches into another tree that keeps sources, paths and flag points (up to a map of positions)
-  carries flag points toward a component to flag points toward its image.
+* `SymplecticGeometry.StableCurve.TreeCurve.flagPointToward_eq_apply_flagPointToward`: if a
+  map of branches into another tree sends each branch out of `u` toward `w` to a branch out of `u'`
+  toward `w'`, and its flag point to the new one's up to a map `h` of positions, then `h` carries
+  the flag point on `u` toward `w` to the flag point on `u'` toward `w'`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
   between two others exactly when its flag points toward them differ.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`:

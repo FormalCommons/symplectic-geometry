@@ -200,7 +200,7 @@ theorem pointToward_clutch_inl_inl (v : C₁.V) (l : L₁) :
   refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
     (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
     (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inl_iff C₁.isTree C₂.isTree.isAcyclic).2 hec)
-    (fun e _ _ ↦ ?_)).trans (id_eq _)
+    (fun e _ _ ↦ ?_))
   · rw [← hes]
     exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
       (d₂ := C₂.data) C₁.marking C₂.marking e
@@ -222,7 +222,7 @@ theorem pointToward_clutch_inr_inr (v : C₂.V) (l : L₂) :
   refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
     (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
     (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inr_iff C₁.isTree.isAcyclic C₂.isTree).2 hec)
-    (fun e _ _ ↦ ?_)).trans (id_eq _)
+    (fun e _ _ ↦ ?_))
   · rw [← hes]
     exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
       (d₁ := C₁.data) C₁.marking C₂.marking e
@@ -249,7 +249,7 @@ theorem pointToward_clutch_inl_inr (v : C₁.V) (l : L₂) :
   refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
     (fun e ↦ (some (.inl e.1), e.2)) id (fun e hes _ ↦ ?_)
     (fun _ _ hec ↦ (crosses_serreGraph_clutch_inl_inr_iff C₁.isTree C₂.isTree).2 hec)
-    (fun e _ _ ↦ ?_)).trans (id_eq _)
+    (fun e _ _ ↦ ?_))
   · rw [← hes]
     exact serreGraph_src_clutch_some_inl (X := fun _ ↦ OnePoint ℂ)
       (d₂ := C₂.data) C₁.marking C₂.marking e
@@ -276,7 +276,7 @@ theorem pointToward_clutch_inr_inl (v : C₂.V) (l : L₁) :
   refine (flagPointToward_eq_apply_flagPointToward (Ne.symm hv)
     (fun e ↦ (some (.inr e.1), e.2)) id (fun e hes _ ↦ ?_)
     (fun _ _ hec ↦ (crosses_serreGraph_clutch_inr_inl_iff C₁.isTree C₂.isTree).2 hec)
-    (fun e _ _ ↦ ?_)).trans (id_eq _)
+    (fun e _ _ ↦ ?_))
   · rw [← hes]
     exact serreGraph_src_clutch_some_inr (X := fun _ ↦ OnePoint ℂ)
       (d₁ := C₁.data) C₁.marking C₂.marking e
