@@ -120,8 +120,8 @@ variable {X : TopCat.{w}} (A B : Set X)
 the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`.
 
 The domain is written as `Subtype.val ⁻¹' B` in `A`, the carrier of `(interPair A B).snd`:
-`simp` rewrites `(interPair A B).snd` by `Arrow.mk_left` inside the types of the coercions, so
-lemmas stated with it would not be in simp normal form. -/
+`simp` rewrites `(interPair A B).snd` by `MorphismProperty.Arrow.mk_left` inside the types of the
+coercions, so lemmas stated with it would not be in simp normal form. -/
 def interPairSndHomeomorph : ↥(Subtype.val ⁻¹' B : Set A) ≃ₜ ↥(A ∩ B) where
   toFun x := ⟨x.val.val, x.val.property, x.property⟩
   invFun y := ⟨⟨y.val, y.property.1⟩, y.property.2⟩
