@@ -1241,14 +1241,6 @@ lemma orientationRelBoundarySheafToOrientationSheaf_def :
         interiorOrientationSheafToOrientationSheaf k M (f.halfSpaceModelWithCorners hf) :=
   (rfl)
 
-/-- On the interior, `orientationRelBoundarySheafToOrientationSheaf` restricts to the
-isomorphism `orientationRelBoundarySheafRestrictIso` of the restrictions of the two sheaves. -/
-theorem sheafRestrict_map_orientationRelBoundarySheafToOrientationSheaf :
-    ((f.halfSpaceModelWithCorners hf).interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
-        (orientationRelBoundarySheafToOrientationSheaf k M hf) =
-      (orientationRelBoundarySheafRestrictIso k M hf).hom :=
-  sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit k M hf
-
 /-- At a point of the interior, `orientationRelBoundarySheafToOrientationSheaf` is an
 isomorphism on stalks. -/
 theorem isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf {x : M}
@@ -1258,7 +1250,8 @@ theorem isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf {x 
   have : IsIso (((f.halfSpaceModelWithCorners hf).interiorOpens M :
       Opens (TopCat.of M)).sheafRestrict.map
         (orientationRelBoundarySheafToOrientationSheaf k M hf)) := by
-    rw [sheafRestrict_map_orientationRelBoundarySheafToOrientationSheaf]
+    rw [orientationRelBoundarySheafToOrientationSheaf_def,
+      sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit]
     infer_instance
   exact Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ _ hx
 
