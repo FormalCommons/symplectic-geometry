@@ -3447,36 +3447,6 @@ Palais1960.
   e-print arXiv:1309.2370, Definition 9.2.1; and the plan's statement.
 - **Issue:** #19131.
 
-### Regular loci of the atlas of a section over the boundary
-
-- **Kind:** `error`.
-- **Where:** [Pardon2016], Definition 5.3.1; `Z9RRD` *The zero set of a
-  section as a space with an implicit atlas*, statement `TDZSB@1`.
-- **Error:** the source builds an atlas on the zeros of a section $s$
-  over a manifold with boundary, with boundary the part over $\partial B$,
-  and takes as regular locus of $X_I$ the points where
-  $\bigl(ds+\sum_{\alpha\in I}d\lambda_\alpha(\cdot,e_\alpha)\bigr)\oplus
-  \bigoplus_{\alpha\in I}\lambda_\alpha(x,\cdot)$ is onto $E_x$, with no
-  condition at the boundary. Over $\partial B$ these loci are too large
-  for the axioms of an atlas with boundary. Counterexample: $B=[0,\infty)$,
-  $E$ the trivial line bundle, $s(x)=x$. Then $X=\{0\}$ lies in
-  $\partial X$, the dimension is $0$, and $0$ is regular in $X_\varnothing$
-  since $ds$ is onto; but a regular point of an atlas of dimension $0$
-  with no obstruction has a chart onto $\mathbb R^0$ missing the boundary
-  or onto a half-space of dimension $0$, and neither exists
-  (`TauCeti.ImplicitAtlasWithBoundary.one_le_of_mem_boundary`). The
-  plan's statement asks, at points over $\partial B$, for the restriction
-  of the equation to $\partial B$ to be transverse as well.
-- **Fix:** the library follows the plan: `SectionThickeningIndex.regLocus`
-  asks over $\partial B$ also for transversality along the boundary, and
-  with these loci `SymplecticGeometry.sectionZeroSetAtlas` is an implicit
-  atlas with boundary; the charts at the boundary come from
-  `SectionThickeningIndex.exists_openPartialHomeomorph_halfSpace_of_mem_boundary`.
-- **Compared with:** [Pardon2016], read in the TeX source of the arXiv
-  e-print arXiv:1309.2370, Definition 5.3.1 and Proposition 5.3.4; and the
-  plan's statement.
-- **Issue:** #19228.
-
 ### Regularity over a path of structures is taken at a fixed parameter
 
 - **Kind:** `difference`.

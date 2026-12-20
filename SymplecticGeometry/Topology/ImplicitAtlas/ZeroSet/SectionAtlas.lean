@@ -33,6 +33,11 @@ interior of `B` is `SectionThickeningIndex.exists_openPartialHomeomorph_of_mem_i
 point over the boundary it is
 `SectionThickeningIndex.exists_openPartialHomeomorph_halfSpace_of_mem_boundary`.
 
+The assembly of the atlas and the lemmas reading back its data adapt Tau Ceti's
+`TauCeti.ImplicitAtlas.ThickeningData.zeroSetAtlas`, `regLocus_zeroSetAtlas`,
+`kuranishi_zeroSetAtlas` and `coe_footprintMap_zeroSetAtlas`, the same construction for a map on
+an open subset of a vector space.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
