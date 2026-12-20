@@ -39,6 +39,8 @@ and at any time `T` of linear forward flow of `y` the same holds for `ν ∘ Φ_
   conditions that
   `TauCeti.IsAdaptedPseudoGradient.bijective_comp_mfderiv_pushedMorseCellMap_subtype` asks of a
   linear map.
+* `TauCeti.IsAdaptedPseudoGradient.normalizedChartTake_eq_zero_of_mem_stableSet`: at such a
+  point `y` of `W^s(x)`, `ν` vanishes.
 
 Hutchings (§2.3) orients the spaces of flow lines by comparing the tangent space of an unstable
 manifold with the normal space of a stable manifold. This file expresses that normal space, in the
@@ -165,6 +167,18 @@ theorem map_ker_mvfderiv_mfderiv_normalizedChartTake_eq_top {y : M}
   refine ⟨v, hv, ?_⟩
   rw [ContinuousLinearMap.coe_coe, mfderiv_normalizedChartTake_apply hφ hy,
     ContinuousLinearMap.coe_coe]
+
+/-- **The normalized negative coordinates vanish on the stable manifold along linear forward
+orbits.** At a point `y` of `W^s(x)` of which `0` is a time of linear forward flow in `φ`, the
+first `m` normalized coordinates of `φ`, `m` the Morse index of `x`, vanish. -/
+theorem normalizedChartTake_eq_zero_of_mem_stableSet {m : ℕ} (hm : m ≤ Module.finrank ℝ E)
+    (hmx : manifoldMorseIndex 𝓘(ℝ, E) f x = m) {y : M} (hys : y ∈ hX.flow.stableSet x)
+    (hy : 0 ∈ hX.linearForwardTimes φ y) :
+    φ.normalizedChartTake hm y = 0 := by
+  subst hmx
+  have h := negativeCoord_toChart_flow_eq_zero_of_mem_stableSet hφ hys hy
+  rw [Flow.map_zero, id_eq] at h
+  rw [φ.normalizedChartTake_manifoldMorseIndex, h, map_zero]
 
 end IsAdaptedPseudoGradient
 
