@@ -79,7 +79,8 @@ private theorem map_locallyConstantModuleCatSheafEvalAt (x : X) {U V : Opens X} 
   refine ConcreteCategory.hom_ext _ _ fun t ↦ ?_
   rw [ConcreteCategory.comp_apply, locallyConstantModuleCatSheafEvalAt_apply,
     locallyConstantModuleCatSheafEvalAt_apply, locallyConstantModuleCatSheafObjEquiv_symm_map]
-  simp
+  exact congrArg ((locallyConstantModuleCatSheafObjEquiv X k M (op U)).symm t)
+    (Subtype.ext (ContinuousMap.inclusion_apply_coe _ _))
 
 /-- Evaluation at `x` of the germs of the sheaf of locally constant `M`-valued functions. -/
 private def locallyConstantModuleCatSheafStalkEval (x : X) :

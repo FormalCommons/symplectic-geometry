@@ -9,7 +9,12 @@ public import TauCeti.Topology.VectorBundle.EulerClass
 public import TauCeti.AlgebraicTopology.Cohomology.DegreeZero
 
 /-!
-# Values of degree-zero Euler classes
+# Euler classes of cocycles, and values of degree-zero Euler classes
+
+`TauCeti.eulerClass_homologyπ` computes the Euler class of the class of a relative cocycle `u` of
+the Thom pair `(E, E₀)` of a real vector bundle over `B`: it is the class of the cocycle of `B`
+obtained by restricting `u` to the total space and pulling it back along the zero section. This
+unfolds `TauCeti.eulerClass_def` at the level of cocycles.
 
 For a class `u` of `H⁰(E, E₀; K)` of the Thom pair of a real vector bundle `E` over `B`, with
 coefficients in a commutative ring `K`, the Euler class `TauCeti.eulerClass … 0 u` lies in
@@ -25,6 +30,8 @@ rank zero.
 
 ## Main results
 
+* `TauCeti.eulerClass_homologyπ`: the Euler class of the class of a cocycle is the class of its
+  pull-back along the zero section.
 * `TauCeti.singularCohomologyZeroEval_eulerClass`: the value of a degree-zero Euler class at a
   point is the value at the zero vector of the restriction to the fibre over it.
 
@@ -36,11 +43,28 @@ rank zero.
 
 public section
 
-open Bundle CategoryTheory MonoidalCategory
+open Bundle CategoryTheory Limits MonoidalCategory HomologicalComplex
 
-universe w
+universe w v u
 
 namespace TauCeti
+
+/-- **The Euler class of a cocycle.** For a cocycle `u` of degree `n` of the Thom pair `(E, E₀)`
+of a real vector bundle over `B`, the Euler class of its class is the class of the cocycle of `B`
+obtained from `u` by restriction to the total space `E` followed by pull-back along the zero
+section. -/
+theorem eulerClass_homologyπ {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C]
+    {R : C} {k : Type*} [Ring k] [Linear k C] {M : C} {B : Type w} [TopologicalSpace B]
+    {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {E : B → Type w}
+    [TopologicalSpace (TotalSpace F E)] [∀ b, AddCommMonoid (E b)] [∀ b, Module ℝ (E b)]
+    [∀ b, TopologicalSpace (E b)] [FiberBundle F E] [VectorBundle ℝ F E] (n : ℕ)
+    (u : ((thomPair F E).singularCochainComplex R k M).cycles n) :
+    eulerClass R k M F E n (((thomPair F E).singularCochainComplex R k M).homologyπ n u) =
+      ((TopCat.of B).singularCochainComplex R k M).homologyπ n
+        (cyclesMap (((thomPair F E).singularCochainComplexShortComplex R k M).f ≫
+          TopCat.singularCochainComplexMap (zeroSectionHom F E)) n u) := by
+  rw [eulerClass_def, ← ConcreteCategory.comp_apply, ← homologyMap_comp]
+  exact ConcreteCategory.congr_hom (homologyπ_naturality _ n) u
 
 /-- **The value of a degree-zero Euler class at a point** `b` of the base is the value at the
 zero vector of the restriction of the class to the fibre pair `(E_b, E_b ∖ {0})`, read in
