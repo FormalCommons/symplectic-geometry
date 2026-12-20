@@ -629,9 +629,11 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
     IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
     ← hκ, ← map_add, hsum]
 
--- The search for the group structures of the products of Sobolev spaces runs out of time; they are
--- given directly.
+-- The search for the group structures of the products of Sobolev spaces, and of the spaces of
+-- Sobolev `(0,1)`-forms themselves, runs out of time; they are given directly.
 local instance : AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
+local instance (i : ι) : AddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
+  Submodule.addCommGroup _
 local instance : AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
 
 /-- **The Sobolev realization is Fredholm.** For finitely many components and nodes and
