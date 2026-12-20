@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
@@ -143,8 +144,8 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   have heᵤ (y : Eᵤ) : (eᵤ.symm y : E) = κ y := by
     rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
   -- The splitting of `V` into `Eₛ` and `Eᵤ`, read in `E`.
-  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map κ.symm.toLinearEquiv
-    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
+  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
+    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP κ.symm.toLinearEquiv
   set j : (Eₛ × Eᵤ) ≃L[ℝ] E :=
     (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv.trans κ
   have hj (p : Eₛ × Eᵤ) : j p = κ ((p.1 : V) + (p.2 : V)) := by
