@@ -7,8 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cellular.Subcomplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CWSubcomplex
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.SubcomplexMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.OrderedChainComplex
+import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Naturality
 
 /-!
 # Cellular chains of the polyhedron of a subcomplex
@@ -46,10 +48,18 @@ this square forces the identification to commute with the differentials.
 * `TauCeti.cellularChainComplexRealizationSubcomplexIso_hom_comp_ι`: composed with
   `TauCeti.orderedSimplicialChainComplexOnι`, it is the cellular chain map of the inclusion of the
   subcomplex followed by `TauCeti.cellularChainComplexRealizationIso K R`.
+* `TauCeti.cellularChainComplexRealizationSubcomplexIso_hom_naturality`: the identification is
+  natural in simplicial maps `f : K → K'` with `M.map f ≤ M'`: it carries the cellular chain map
+  of the restriction of `|f|` to the polyhedra
+  (`AbstractSimplicialComplex.realizationSubcomplexMap`) to
+  `TauCeti.orderedSimplicialChainComplexOnMap`.
 
 The construction of the chain isomorphism from its components follows Tau Ceti's
 `TauCeti.cellularChainComplexRealizationIso`; its compatibility with the differentials is deduced
-from the absolute one rather than recomputed from incidence numbers.
+from the absolute one rather than recomputed from incidence numbers. Its naturality is deduced
+in the same way from Tau Ceti's
+`PreAbstractSimplicialComplex.SimplicialMap.cellularChainComplexRealizationIso_hom_naturality`,
+since both composites of the restricted map with the inclusions into `|K'|` agree.
 
 ## References
 
@@ -256,5 +266,52 @@ theorem cellularChainComplexRealizationSubcomplexIso_hom_comp_ι :
   simp only [HomologicalComplex.comp_f, cellularChainComplexRealizationSubcomplexIso_hom_f,
     Category.assoc]
   exact cellularChainRealizationSubcomplexLinearEquiv_comp_ι_f K R M n
+section Naturality
+
+variable {K R M} {κ : Type u} [LinearOrder κ] {K' : _root_.AbstractSimplicialComplex κ}
+  (f : PreAbstractSimplicialComplex.SimplicialMap
+    K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+  {M' : PreAbstractSimplicialComplex κ}
+
+/-- **The identification of the cellular chains of the polyhedron of a subcomplex is natural.**
+For a simplicial map `f : K → K'` with `M.map f ≤ M'`, the cellular chain map of the restriction
+of `|f|` to the polyhedra of `M` and `M'` (`AbstractSimplicialComplex.realizationSubcomplexMap`)
+corresponds, under `TauCeti.cellularChainComplexRealizationSubcomplexIso`, to the chain map
+`TauCeti.orderedSimplicialChainComplexOnMap` of `f` on chains supported on `M`. -/
+@[reassoc]
+theorem cellularChainComplexRealizationSubcomplexIso_hom_naturality (hM : M.map f ≤ M') :
+    letI := realizationCWComplex K
+    letI := realizationCWComplex K'
+    cellularChainComplexMap (realizationSubcomplex K M : Set (Realization K))
+        (realizationSubcomplex K' M' : Set (Realization K'))
+        (isCellular_realizationSubcomplexMap f hM) (ModuleCat.of R R) ≫
+        (cellularChainComplexRealizationSubcomplexIso K' R M').hom =
+      (cellularChainComplexRealizationSubcomplexIso K R M).hom ≫
+        orderedSimplicialChainComplexOnMap R f hM := by
+  let := realizationCWComplex K
+  let := realizationCWComplex K'
+  -- Both composites of the restriction of `|f|` with the inclusions into `|K'|` are the
+  -- restriction of `|f|` to the polyhedron of `M`.
+  have hmap : realizationSubcomplexMap f hM ≫
+        TopCat.ofHom (ContinuousMap.inclusion (realizationSubcomplex K' M').subset_complex) =
+      TopCat.ofHom (ContinuousMap.inclusion (realizationSubcomplex K M).subset_complex) ≫
+        TopCat.ofHom (f.realizationMap.restrictPreimage univ) := by
+    refine TopCat.hom_ext (ContinuousMap.ext fun x ↦ Subtype.ext ?_)
+    exact coe_realizationSubcomplexMap_apply f hM x
+  have hcongr : ∀ {g₁ g₂ : TopCat.of (realizationSubcomplex K M : Set (Realization K)) ⟶
+      TopCat.of (univ : Set (Realization K'))} (h₁ : IsCellular _ _ g₁) (h₂ : IsCellular _ _ g₂),
+      g₁ = g₂ → cellularChainComplexMap _ _ h₁ (ModuleCat.of R R) =
+        cellularChainComplexMap _ _ h₂ (ModuleCat.of R R) := by
+    rintro _ _ _ _ rfl
+    rfl
+  rw [← cancel_mono (orderedSimplicialChainComplexOnι R M'), Category.assoc,
+    cellularChainComplexRealizationSubcomplexIso_hom_comp_ι, Category.assoc,
+    orderedSimplicialChainComplexOnMap_comp_ι,
+    cellularChainComplexRealizationSubcomplexIso_hom_comp_ι_assoc,
+    ← cellularChainComplexMap_comp_assoc,
+    ← f.cellularChainComplexRealizationIso_hom_naturality R,
+    ← cellularChainComplexMap_comp_assoc, hcongr _ _ hmap]
+
+end Naturality
 
 end TauCeti

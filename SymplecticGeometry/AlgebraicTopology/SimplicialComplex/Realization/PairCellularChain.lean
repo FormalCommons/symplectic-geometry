@@ -41,6 +41,11 @@ differentials because the absolute one does and the cellular quotient map is an 
   `TauCeti.relativeOrderedSimplicialChainComplex K R M L`.
 * `TauCeti.cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom`: it agrees
   with the absolute identification through the two quotient maps.
+* `TauCeti.cellularChainComplexRealizationPairIso_hom_naturality`: the identification is natural
+  in simplicial maps `f : K → K'` with `M.map f ≤ M'` and `L.map f ≤ L'`: it carries the
+  relative cellular chain map of the restriction of `|f|` to the polyhedra to
+  `TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap`. It follows from the naturality of
+  the absolute identification, since the cellular quotient map is an epimorphism.
 
 The construction of the chain isomorphism from its components follows Tau Ceti's
 `TauCeti.cellularChainComplexRealizationIso`.
@@ -322,5 +327,73 @@ theorem cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom 
   ext n : 1
   simp only [HomologicalComplex.comp_f, cellularChainComplexRealizationPairIso_hom_f]
   exact cellularChainComplexMap_comp_cellularChainRealizationPairLinearEquiv_f h n
+section Naturality
+
+variable {K R} {κ : Type u} [LinearOrder κ] {K' : _root_.AbstractSimplicialComplex κ}
+  (f : PreAbstractSimplicialComplex.SimplicialMap
+    K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+  {L' M' : PreAbstractSimplicialComplex κ}
+
+/-- **The identification of the relative cellular chains of a pair of polyhedra is natural.**
+For a simplicial map `f : K → K'`, `L ≤ M` and `L' ≤ M'` with `M.map f ≤ M'` and `L.map f ≤ L'`,
+the relative cellular chain map of the restriction of `|f|` to the polyhedra of `M` and `M'`
+(`AbstractSimplicialComplex.realizationSubcomplexMap`) corresponds, under
+`TauCeti.cellularChainComplexRealizationPairIso`, to the chain map
+`TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap` of `f` from the relative chains of
+`(M, L)` to those of `(M', L')`. -/
+@[reassoc]
+theorem cellularChainComplexRealizationPairIso_hom_naturality (h' : L' ≤ M') (hM : M.map f ≤ M')
+    (hL : L.map f ≤ L') :
+    letI := realizationCWComplex K
+    letI := realizationCWComplex K'
+    @cellularChainComplexMap _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) _
+        (realizationSubcomplexRelCWComplex K' h') _
+        (isCellular_realizationSubcomplexMap_relCWComplex f h h' hM hL) _ _ _ _
+          (ModuleCat.of R R) ≫ (cellularChainComplexRealizationPairIso K' R h').hom =
+      (cellularChainComplexRealizationPairIso K R h).hom ≫
+        relativeOrderedSimplicialChainComplexSimplicialMap R f hM hL := by
+  let := realizationCWComplex K
+  let := realizationCWComplex K'
+  have : Epi (@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
+      (realizationSubcomplexRelCWComplex K h) _
+      (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R)) :=
+    (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap R
+  -- The cellular chain maps from the absolute structure on the polyhedron of `M` to the relative
+  -- structure on the polyhedron of `M'` depend only on the underlying map.
+  have hcongr : ∀ {g₁ g₂ : TopCat.of (realizationSubcomplex K M : Set (Realization K)) ⟶
+      TopCat.of (realizationSubcomplex K' M' : Set (Realization K'))}
+      (h₁ : @IsCellular _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') g₁)
+      (h₂ : @IsCellular _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') g₂),
+      g₁ = g₂ →
+        @cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') _
+            h₁ _ _ _ _ (ModuleCat.of R R) =
+          @cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
+            (realizationSubcomplexRelCWComplex K' h') _ h₂ _ _ _ _ (ModuleCat.of R R) := by
+    rintro _ _ _ _ rfl
+    rfl
+  have e₁ := @cellularChainComplexMap_comp _ _ _ _ _ _ _ _ _ _ _
+    (realizationSubcomplexRelCWComplex K h) _
+    (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ _
+    (realizationSubcomplexRelCWComplex K' h') _
+    (isCellular_realizationSubcomplexMap_relCWComplex f h h' hM hL) _ _ _ _ (ModuleCat.of R R)
+  have e₂ := @cellularChainComplexMap_comp _ _ _ _ _ _ _ _ _ _ _ _ _
+    (isCellular_realizationSubcomplexMap f hM) _ _ _ _ _
+    (realizationSubcomplexRelCWComplex K' h') _
+    (isCellular_id_realizationSubcomplexRelCWComplex K' h') _ _ _ _ (ModuleCat.of R R)
+  rw [← cancel_epi (@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
+      (realizationSubcomplexRelCWComplex K h) _
+      (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R)),
+    ← Category.assoc, ← e₁,
+    hcongr _ _ ((Category.id_comp _).trans (Category.comp_id _).symm), e₂,
+    Category.assoc, cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom,
+    cellularChainComplexRealizationSubcomplexIso_hom_naturality_assoc,
+    orderedSimplicialChainComplexOnMap_comp_π,
+    cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom_assoc]
+  -- The second cellularity proof that `hcongr` leaves open: the composite of the cellular maps
+  -- of `e₂` is cellular.
+  exact fun n _ hx ↦ isCellular_id_realizationSubcomplexRelCWComplex K' h' n
+    (isCellular_realizationSubcomplexMap f hM n hx)
+
+end Naturality
 
 end TauCeti
