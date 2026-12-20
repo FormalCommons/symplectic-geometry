@@ -33,9 +33,10 @@ In the extended chart `φ` of `B` at `b` and the trivialization of `V` at `b`, t
 near `x` is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in `range IB ×ˢ univ`
 (`SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`), which agrees on `W` with
-the whole zero set of `f_J`. Since `W` is a neighbourhood of `(φ b, v)` inside `range IB ×ˢ univ`,
-`f_J` is `C¹` near `(φ b, v)` (`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`),
-and its derivative together with the projection `(y, v) ↦ v_(J \ I)` is onto
+the whole zero set of `f_J` (`SectionThickeningIndex.zeroSetInChart_inter_eq_of_subset_range`).
+Since `W` is a neighbourhood of `(φ b, v)` inside `range IB ×ˢ univ`, `f_J` is `C¹` near `(φ b, v)`
+(`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`), and its derivative
+together with the projection `(y, v) ↦ v_(J \ I)` is onto
 (`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_transverseLocus`). The
 implicit function chart `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq` then
 gives a chart of that zero set near `(φ b, v)` with source in `W`, which
@@ -107,16 +108,12 @@ theorem exists_openPartialHomeomorph_of_isOpen_subset_range [FiniteDimensional �
   have hfD := (hfU.contDiffAt (Filter.inter_mem hU hR₀)).hasStrictFDerivAt (hD.hasFDerivAt hR₀)
     one_ne_zero
   have hsub := thickeningInChart_subset_zeroSetInChart (s := s) (J := J) b
-  -- Inside `W`, the zero set of `f_J` in `range IB ×ˢ univ` is the whole zero set of `f_J`.
-  have hZW : zeroSetInChart s J b ∩ W = {p | thickenedSectionInChart s J b p = 0} ∩ W := by
-    ext p
-    simp only [mem_inter_iff, mem_zeroSetInChart, mem_ofPred_eq]
-    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨(hWR h.2).1, h.1⟩, h.2⟩⟩
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ : p₀ ∈ thickeningInChart s J b := mapsTo_thickeningChartSource b hxsrc
   obtain ⟨n, hdim, e₀, hx₀, he₀W, hPe⟩ :=
-    HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hZW ⟨p₀, hsub hp₀⟩
+    HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW
+      (zeroSetInChart_inter_eq_of_subset_range s J b hWR) ⟨p₀, hsub hp₀⟩
       hxW hfD P.hasStrictFDerivAt hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   refine ⟨n, ?_,
