@@ -27,7 +27,10 @@ there is one, with a threshold uniform over the discs (existence), there is at m
 (uniqueness), and as the transit time tends to infinity they tend to the broken pair
 `(g₀ 0, 0)`, `(0, h₀ 0)`, uniformly over the discs. For a family of pairs of discs depending
 continuously on a parameter, these orbit segments then depend continuously on the transit time and
-the parameter, and extend continuously by the broken pairs at infinite transit time.
+the parameter, and extend continuously by the broken pairs at infinite transit time. For a compact
+family, the closure of the glued pairs adds exactly the broken pairs; when moreover distinct members
+have disjoint entrance discs or disjoint exit discs, and no exit disc contains the fixed point, that
+closure is homeomorphic to `[0, e ^ (-T)] × A`.
 
 ## Main results
 
@@ -48,6 +51,13 @@ the parameter, and extend continuously by the broken pairs at infinite transit t
   of discs continuous in a parameter `p`, the entrance and exit points of the orbit segments,
   written in terms of `τ = e ^ (-t)`, form a map continuous on `[0, e ^ (-T)] × A` whose value at
   `τ = 0` is the broken pair.
+* `SymplecticGeometry.boxGluingPairs`: the pairs of an entrance and an exit point joined by an
+  orbit segment in the box with transit time in a given set.
+* `SymplecticGeometry.closure_biUnion_boxGluingPairs`: for a compact family, the closure of the
+  glued pairs of transit time at least `T` adds exactly the broken pairs.
+* `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs`: if moreover distinct
+  members have disjoint entrance or exit discs and the exit discs miss the fixed point, that
+  closure is homeomorphic to `[0, e ^ (-T)] × A`, with the broken pairs at `τ = 0`.
 
 ## Implementation notes
 
@@ -84,6 +94,18 @@ of the discs (`IsCompact.tendsto_nhds_of_unique_mapClusterPt`). At `τ = 0`, con
 from the uniform limit `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`, through the
 change of variables `ContinuousOn.ite_neg_log` from `[T, ∞)` to
 `(0, e ^ (-T)]`.
+
+The closure and the homeomorphism follow the proofs of Tau Ceti's
+`TauCeti.closure_biUnion_splitGluingPairs` and
+`TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs`: the parametrization maps the compact
+set `[0, e ^ (-T)] × A` onto the closure, and is a homeomorphism onto it once it is injective
+(`Continuous.homeoOfEquivCompactToT2`). Tau Ceti reads the gluing parameter off a norm; here two
+orbit segments of different lengths from the same point to the same point would put that point on
+a periodic orbit in the box, which is the fixed point
+(`SymplecticGeometry.eq_zero_of_flow_eq_self`),
+and a glued pair is not a broken pair because orbit segments keep the stable axis
+(`SymplecticGeometry.snd_flow_eq_zero_of_forall_flow_mem`). Both need an exit disc that misses
+the fixed point.
 
 ## References
 
@@ -486,6 +508,301 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
   obtain ⟨hw, hseg, z, hz, heq⟩ := hV (-Real.log τ, p)
     ⟨le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2), hp⟩
   exact ⟨_, hw, hseg, z, hz, heq, by simp only [hτ.1.ne', ↓reduceIte, G, heq]⟩
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The one-box glued pairs with transit time in `I`: the pairs of a point `(g w, w)` of the
+entrance disc, `w` in the ball of radius `ρ₀` of `Eᵤ`, and a point `(z, h z)` of the exit disc,
+`z` in the ball of radius `ρ₀'` of `Eₛ`, such that for some `t ∈ I` the orbit segment of
+`(g w, w)` over `[0, t]` lies in the box `‖x‖, ‖y‖ ≤ r` and `Φ t (g w, w) = (z, h z)`.
+
+For `t < 0` the condition on the orbit segment is empty and puts no condition on `Φ t`; the results
+about these pairs take `I ⊆ Ici 0`. -/
+def boxGluingPairs (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ ρ₀' : ℝ) (I : Set ℝ) (g : Eᵤ → Eₛ)
+    (h : Eₛ → Eᵤ) : Set ((Eₛ × Eᵤ) × (Eₛ × Eᵤ)) :=
+  {q | ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z))}
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The conditions defining the one-box glued pairs. -/
+@[simp]
+theorem mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ} {h : Eₛ → Eᵤ}
+    {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} :
+    q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h ↔ ∃ t ∈ I, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z)) :=
+  Iff.rfl
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The glued pairs with transit time in `I` are among those with transit time in `J ⊇ I`. -/
+theorem boxGluingPairs_mono {ρ₀ ρ₀' : ℝ} {I J : Set ℝ} (hIJ : I ⊆ J) (g : Eᵤ → Eₛ)
+    (h : Eₛ → Eᵤ) : boxGluingPairs Φ r ρ₀ ρ₀' I g h ⊆ boxGluingPairs Φ r ρ₀ ρ₀' J g h :=
+  fun _ ⟨t, ht, hrest⟩ ↦ ⟨t, hIJ ht, hrest⟩
+
+/-- **A glued pair is not a broken pair.** Let `Φ` be a semiflow on the box whose time-`v` maps,
+`0 < v ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates`, and suppose that the exit disc misses
+the fixed point: `h 0 ≠ 0`. Then no glued pair of transit time `t ≥ 0` enters on the stable axis
+and exits on the unstable axis. -/
+theorem ne_of_mem_boxGluingPairs (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0}
+    (hΦs : FlowConeEstimates Φ r S) {ρ₀ ρ₀' : ℝ} (hρ₀r : ρ₀ ≤ r) {I : Set ℝ} (hI : I ⊆ Ici 0)
+    {g : Eᵤ → Eₛ} {h : Eₛ → Eᵤ} (hgr : MapsTo g (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh0 : h 0 ≠ 0) {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h)
+    (x : Eₛ) (y : Eᵤ) : q ≠ ((x, 0), (0, y)) := by
+  rintro rfl
+  obtain ⟨t, ht, w, hw, hseg, z, hz, heq, hq⟩ := hq
+  simp only [Prod.mk.injEq] at hq
+  obtain ⟨⟨-, rfl⟩, rfl, -⟩ := hq
+  -- The entrance point `(g 0, 0)` lies on the stable axis, so the exit point `(0, h 0)` does.
+  have hax := snd_flow_eq_zero_of_forall_flow_mem hΦ hΦs.snd_apply_eq_zero
+    ⟨hgr hw, closedBall_subset_closedBall hρ₀r hw⟩ rfl (hI ht) hseg
+  rw [heq] at hax
+  exact hh0 hax
+
+/-- **A glued pair has one transit time.** Let `Φ` be a semiflow on the box whose time-one map
+satisfies the box estimates with `k < 1 < m` and `m + ε ≤ ‖B⁻¹‖⁻¹`, and suppose that the exit disc
+misses the fixed point: `h 0 ≠ 0`. If a pair is glued both with transit time `t ≥ 0` and with
+transit time `t' ≥ 0`, then `t = t'`. -/
+theorem eq_of_mem_boxGluingPairs_singleton [CompleteSpace Eᵤ] (hΦ : IsBoxSemiflow Φ r)
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
+    (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) {ρ₀ ρ₀' : ℝ} (hρ₀r : ρ₀ ≤ r)
+    {g : Eᵤ → Eₛ} {h : Eₛ → Eᵤ} (hgr : MapsTo g (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh0 : h 0 ≠ 0) {t t' : ℝ} (ht : 0 ≤ t) (ht' : 0 ≤ t') {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)}
+    (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} g h) (hq' : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t'} g h) :
+    t = t' := by
+  obtain ⟨t₀, ht₀, w, hw, hseg, z, hz, heq, rfl⟩ := hq
+  obtain ⟨t₀', ht₀', w', -, hseg', z', -, heq', hq'⟩ := hq'
+  rw [mem_singleton_iff.1 ht₀] at hseg heq
+  rw [mem_singleton_iff.1 ht₀'] at hseg' heq'
+  simp only [Prod.mk.injEq] at hq'
+  obtain ⟨⟨-, rfl⟩, rfl, -⟩ := hq'
+  have hx := (⟨hgr hw, closedBall_subset_closedBall hρ₀r hw⟩ :
+    (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+  -- Otherwise the common exit point `(z, h z)` would be the fixed point, so `h 0 = 0`.
+  have hne : Φ t (g w, w) ≠ 0 := by
+    rw [heq]
+    intro h0
+    obtain ⟨rfl, h0⟩ := Prod.mk.injEq _ _ _ _ ▸ h0
+    exact hh0 h0
+  rcases lt_trichotomy t t' with hlt | rfl | hlt
+  · exact absurd (flow_eq_zero_of_flow_eq_flow hΦ hΦ₁ hk hm hmε hx ht hlt hseg'
+      (heq.trans heq'.symm)) hne
+  · rfl
+  · exact absurd ((heq.trans heq'.symm) ▸ flow_eq_zero_of_flow_eq_flow hΦ hΦ₁ hk hm hmε hx ht'
+      hlt hseg (heq'.trans heq.symm)) hne
+
+/-- The continuous parametrization of the one-box gluing
+(`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`), for every threshold
+`T ≥ T₀`: its image of `[0, e ^ (-T)] × A` is the
+closure of the glued pairs of transit time at least `T`, which consists of these pairs and the
+broken pairs. -/
+private theorem exists_image_eq_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {S : ℝ≥0}
+    (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
+    (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
+    {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
+    (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh : ∀ p ∈ A, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
+    (hhr : ∀ p ∈ A, MapsTo (h p) (closedBall 0 ρ₀') (closedBall 0 r))
+    (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A)
+    (hhc : ∀ z ∈ closedBall (0 : Eₛ) ρ₀', ContinuousOn (fun p ↦ h p z) A) (hA : IsCompact A) :
+    ∃ T₀ : ℝ, ∀ T ≥ T₀, 0 ≤ T ∧ ∃ F : ℝ × P → (Eₛ × Eᵤ) × (Eₛ × Eᵤ),
+      ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) ∧
+      F '' (Icc 0 (Real.exp (-T)) ×ˢ A) =
+        closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) ∧
+      F '' (Icc 0 (Real.exp (-T)) ×ˢ A) =
+        (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) ∪
+          (fun p ↦ ((g p 0, 0), (0, h p 0))) '' A ∧
+      (∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
+        F (τ, p) ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log τ} (g p) (h p)) ∧
+      ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
+  obtain ⟨T₀, F, hFc, hFs, hF0⟩ := exists_continuousOn_flow_mem_box_and_flow_mem_graph hΦ hΦc
+    hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc
+  refine ⟨max T₀ 0, fun T hT ↦ ⟨le_of_max_le_right hT, F, ?_⟩⟩
+  have hTT : Real.exp (-T) ≤ Real.exp (-T₀) :=
+    Real.exp_le_exp.2 (neg_le_neg (le_of_max_le_left hT))
+  have hc : ContinuousOn F (Icc 0 (Real.exp (-T)) ×ˢ A) :=
+    hFc.mono (prod_mono (Icc_subset_Icc_right hTT) le_rfl)
+  have hs : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A,
+      F (τ, p) ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log τ} (g p) (h p) := fun τ hτ p hp ↦ by
+    obtain ⟨w, hw, hseg, z, hz, heq, hF⟩ := hFs τ ⟨hτ.1, hτ.2.trans hTT⟩ p hp
+    exact ⟨_, rfl, w, hw, hseg, z, hz, heq, hF⟩
+  -- The image of `(0, e ^ (-T)] × A` is the set of glued pairs, by uniqueness of the gluing.
+  have himage : F '' (Ioc 0 (Real.exp (-T)) ×ˢ A) =
+      ⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p) := by
+    ext q
+    constructor
+    · rintro ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩
+      exact mem_biUnion hp (boxGluingPairs_mono (singleton_subset_iff.2
+        (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))) _ _ (hs τ hτ p hp))
+    · intro hq
+      obtain ⟨p, hp, t, ht, w, hw, hseg, z, hz, heq, rfl⟩ := mem_iUnion₂.1 hq
+      have hτ : Real.exp (-t) ∈ Ioc 0 (Real.exp (-T)) :=
+        ⟨Real.exp_pos _, Real.exp_le_exp.2 (neg_le_neg ht)⟩
+      obtain ⟨_, rfl, w', hw', hseg', z', hz', heq', hF⟩ := hs _ hτ p hp
+      rw [Real.log_exp, neg_neg] at hseg' heq'
+      obtain rfl := eq_of_flow_eq_of_flow_eq hΦ hΦs.flowConeEstimates hSS'
+        (closedBall_subset_closedBall hρ₀r) (hg p hp) (hgr p hp) (hh p hp)
+        ((le_of_max_le_right hT).trans ht) hw' hw hseg' hseg hz' hz heq' heq
+      obtain rfl : z' = z := congrArg Prod.fst (heq'.symm.trans heq)
+      exact ⟨(Real.exp (-t), p), ⟨hτ, hp⟩, hF⟩
+  have hsub : Ioc 0 (Real.exp (-T)) ×ˢ A ⊆ Icc 0 (Real.exp (-T)) ×ˢ A :=
+    prod_mono Ioc_subset_Icc_self le_rfl
+  have hcl : F '' (Icc 0 (Real.exp (-T)) ×ˢ A) =
+      closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) := by
+    rw [← himage]
+    refine subset_antisymm ?_ (closure_minimal (image_mono hsub)
+      ((isCompact_Icc.prod hA).image_of_continuousOn hc).isClosed)
+    -- Every point of `[0, e ^ (-T)] × A` is a limit of points of `(0, e ^ (-T)] × A`.
+    rintro _ ⟨x, hx, rfl⟩
+    refine ((hc x hx).mono hsub).mem_closure_image ?_
+    rw [closure_prod_eq, closure_Ioc (Real.exp_pos _).ne]
+    exact ⟨hx.1, subset_closure hx.2⟩
+  refine ⟨hc, hcl, ?_, hs, hF0⟩
+  rw [← insert_left_Ioc (Real.exp_pos _).le, insert_prod, image_union, image_image,
+    union_comm, ← himage]
+  exact congrArg _ (image_congr fun p hp ↦ hF0 p hp)
+
+/-- **The closure of the one-box glued pairs of a family of discs.** Under the hypotheses of
+`SymplecticGeometry.exists_continuousOn_flow_mem_box_and_flow_mem_graph`, for a compact set `A`
+of parameters, there is `T₀` such that for every `T ≥ T₀`, the closure of the glued pairs of
+transit time at least `T` of all members `p ∈ A` of the family consists of these pairs and the
+broken pairs `((g p 0, 0), (0, h p 0))`, `p ∈ A`.
+
+This is the form of Tau Ceti's `TauCeti.closure_biUnion_splitGluingPairs` for a flow that is not
+linear, with the transit time `t ≥ T` in place of the gluing parameter `e ^ (-t)`. -/
+theorem closure_biUnion_boxGluingPairs [FiniteDimensional ℝ Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {S : ℝ≥0}
+    (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
+    (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
+    {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
+    (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh : ∀ p ∈ A, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
+    (hhr : ∀ p ∈ A, MapsTo (h p) (closedBall 0 ρ₀') (closedBall 0 r))
+    (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A)
+    (hhc : ∀ z ∈ closedBall (0 : Eₛ) ρ₀', ContinuousOn (fun p ↦ h p z) A) (hA : IsCompact A) :
+    ∃ T₀ : ℝ, ∀ T ≥ T₀,
+      closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) =
+        (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)) ∪
+          (fun p ↦ ((g p 0, 0), (0, h p 0))) '' A := by
+  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦs hΦ₁ hk hm hmS hS
+    hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc hA
+  refine ⟨T₀, fun T hT ↦ ?_⟩
+  obtain ⟨-, F, -, hcl, hun, -⟩ := hT₀ T hT
+  rw [← hcl, hun]
+
+/-- **The chart of the one-box gluing of a family of discs by `[0, e ^ (-T)] × A`.** Under the
+hypotheses of `SymplecticGeometry.closure_biUnion_boxGluingPairs`, suppose that any two distinct
+members of the family have disjoint entrance discs or disjoint exit discs, and that no exit disc
+passes through the fixed point: `h p 0 ≠ 0`. Then there is `T₀` such that for every `T ≥ T₀`, the
+closure of the glued pairs of transit time at least `T` of all members `p ∈ A` is homeomorphic to
+`[0, e ^ (-T)] × A`, by a homeomorphism that sends `(τ, p)`, `τ > 0`, to a glued pair of `p` of
+transit time `-log τ`, and `(0, p)` to the broken pair `((g p 0, 0), (0, h p 0))`.
+
+This is the form of Tau Ceti's `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` for a
+flow that is not linear, with `e ^ (-t)` in place of its gluing parameter, and its proof follows
+that one. Unlike Tau Ceti's theorem, it does not give the inverse by a formula, and it needs the
+exit discs to miss the fixed point: if `g p 0 = 0 = h p 0`, the pair `(0, 0)` is glued for every
+transit time. -/
+theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Ici 0 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {S : ℝ≥0}
+    (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {S' : ℝ≥0} (hSS' : S * S' < 1) {ρ₀' : ℝ}
+    (hρ₀' : 0 < ρ₀') {P : Type*} [TopologicalSpace P] {A : Set P} {g : P → Eᵤ → Eₛ}
+    {h : P → Eₛ → Eᵤ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
+    (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh : ∀ p ∈ A, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
+    (hhr : ∀ p ∈ A, MapsTo (h p) (closedBall 0 ρ₀') (closedBall 0 r))
+    (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A)
+    (hhc : ∀ z ∈ closedBall (0 : Eₛ) ρ₀', ContinuousOn (fun p ↦ h p z) A) (hA : IsCompact A)
+    (hinj : ∀ p ∈ A, ∀ p' ∈ A, ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ∀ z ∈ closedBall (0 : Eₛ) ρ₀',
+      g p w = g p' w → h p z = h p' z → p = p')
+    (hh0 : ∀ p ∈ A, h p 0 ≠ 0) :
+    ∃ T₀ : ℝ, ∀ T ≥ T₀, ∃ e : (Icc 0 (Real.exp (-T)) ×ˢ A : Set (ℝ × P)) ≃ₜ
+        closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p)),
+      (∀ q : (Icc 0 (Real.exp (-T)) ×ˢ A : Set (ℝ × P)), 0 < (q : ℝ × P).1 →
+        (e q).val ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log (q : ℝ × P).1} (g (q : ℝ × P).2)
+          (h (q : ℝ × P).2)) ∧
+      ∀ p (hp : p ∈ A), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
+        ((g p 0, 0), (0, h p 0)) := by
+  obtain ⟨T₀, hT₀⟩ := exists_image_eq_closure_biUnion_boxGluingPairs hΦ hΦc hΦs hΦ₁ hk hm hmS hS
+    hρ₀ hρ₀r hSS' hρ₀' hg hgr hh hhr hgc hhc hA
+  refine ⟨T₀, fun T hT ↦ ?_⟩
+  obtain ⟨hT0, F, hF, hcl, -, hs, hF0⟩ := hT₀ T hT
+  set K := closure (⋃ p ∈ A, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T) (g p) (h p))
+  set D := (Icc 0 (Real.exp (-T)) ×ˢ A : Set (ℝ × P))
+  have hw0 : (0 : Eᵤ) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
+  have hz0 : (0 : Eₛ) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
+  have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
+    hT0.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := hmS.trans' (add_le_add_right
+    (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _)
+  -- Two glued pairs that are equal come from the same parameter, by `hinj`, and then from the
+  -- same transit time.
+  have hgg : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ τ' ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ p' ∈ A,
+      F (τ, p) = F (τ', p') → (τ, p) = (τ', p') := by
+    intro τ hτ τ' hτ' p hp p' hp' hFq
+    obtain ⟨_, rfl, w, hw, -, z, hz, -, hFτ⟩ := hs τ hτ p hp
+    obtain ⟨_, rfl, w', -, -, z', -, -, hFτ'⟩ := hs τ' hτ' p' hp'
+    have hFq' := hFq
+    rw [hFτ, hFτ'] at hFq'
+    simp only [Prod.mk.injEq] at hFq'
+    obtain ⟨⟨hgw, rfl⟩, rfl, hhz⟩ := hFq'
+    have hpp := hinj p hp p' hp' w hw z hz hgw hhz
+    subst hpp
+    have ht := eq_of_mem_boxGluingPairs_singleton hΦ hΦ₁.toBoxEstimates hk hm hmε hρ₀r (hgr p hp)
+      (hh0 p hp) (hlog τ hτ) (hlog τ' hτ') (hs τ hτ p hp) (hFq ▸ hs τ' hτ' p hp)
+    rw [Real.log_injOn_pos hτ.1 hτ'.1 (neg_inj.1 ht)]
+  let f : D → K := fun q ↦ ⟨F q, hcl ▸ mem_image_of_mem F q.property⟩
+  have hf : Continuous f := hF.domRestrict.codRestrict _
+  have hfinj : Injective f := by
+    rintro ⟨⟨τ, p⟩, hτ, hp⟩ ⟨⟨τ', p'⟩, hτ', hp'⟩ hqq'
+    have hFq : F (τ, p) = F (τ', p') := congrArg Subtype.val hqq'
+    refine Subtype.ext ?_
+    rcases eq_or_lt_of_le hτ.1 with rfl | hτ0 <;> rcases eq_or_lt_of_le hτ'.1 with rfl | hτ0'
+    · rw [hF0 p hp, hF0 p' hp'] at hFq
+      simp only [Prod.mk.injEq] at hFq
+      obtain rfl := hinj p hp p' hp' 0 hw0 0 hz0 hFq.1.1 hFq.2.2
+      rfl
+    · exact absurd (hFq.symm.trans (hF0 p hp)) (ne_of_mem_boxGluingPairs hΦ
+        hΦs.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ' ⟨hτ0', hτ'.2⟩)) (hgr p' hp')
+        (hh0 p' hp') (hs τ' ⟨hτ0', hτ'.2⟩ p' hp') _ _)
+    · exact absurd (hFq.trans (hF0 p' hp')) (ne_of_mem_boxGluingPairs hΦ
+        hΦs.flowConeEstimates hρ₀r (singleton_subset_iff.2 (hlog τ ⟨hτ0, hτ.2⟩)) (hgr p hp)
+        (hh0 p hp) (hs τ ⟨hτ0, hτ.2⟩ p hp) _ _)
+    · exact hgg τ ⟨hτ0, hτ.2⟩ τ' ⟨hτ0', hτ'.2⟩ p hp p' hp' hFq
+  have hfsurj : Surjective f := by
+    rintro ⟨x, hx⟩
+    rw [← hcl] at hx
+    obtain ⟨q, hq, rfl⟩ := hx
+    exact ⟨⟨q, hq⟩, rfl⟩
+  have : CompactSpace D := isCompact_iff_compactSpace.1 (isCompact_Icc.prod hA)
+  -- `f` is a continuous bijection, its domain is compact and its target is Hausdorff.
+  let e := hf.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ⟨hfinj, hfsurj⟩)
+  -- Both `homeoOfEquivCompactToT2` and `Equiv.ofBijective` keep `f` as the forward map.
+  have he (q : D) : (e q).val = F q := rfl
+  refine ⟨e, fun q hq ↦ ?_, fun p hp ↦ (he _).trans (hF0 p hp)⟩
+  rw [he]
+  exact hs _ ⟨hq, q.property.1.2⟩ _ q.property.2
 
 end SymplecticGeometry
 

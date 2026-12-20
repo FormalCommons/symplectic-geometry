@@ -331,11 +331,9 @@ theorem pushforwardAction_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Open
     (e.pushforwardAction p hp g).app (op U) =
       (Sheaf.pushforwardObjObjIso p F U).hom ≫
         F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
-        (e.iso g).hom.app (op ((Opens.map p).obj U)) ≫ (Sheaf.pushforwardObjObjIso p F U).inv :=
-  -- `pushforwardObjObjIso` and `Pushforward.comp` are identities, and the sides differ by
-  -- `unop (op _)`; a term, since `pushforwardAction` unfolds only to a morphism of presheaves,
-  -- whose sources and targets are those of the sheaf `p_* F` only after unfolding
-  (congrArg (· ≫ _) (Presheaf.pushforwardEq_hom_app _ _ _)).trans rfl
+        (e.iso g).hom.app (op ((Opens.map p).obj U)) ≫ (Sheaf.pushforwardObjObjIso p F U).inv := by
+  rw [Sheaf.pushforwardObjObjIso_hom_def, Sheaf.pushforwardObjObjIso_inv_def]
+  simp [pushforwardAction]
 
 /-- The unit of `G` acts on `p_* F` as the identity. -/
 @[simp]
@@ -407,7 +405,8 @@ instance (hp : ∀ g y, p (ρ g y) = p y) : Mono (e.invariantPushforwardι p hp)
   Sheaf.instMonoModuleCatFixedPointsι ((Sheaf.pushforward _ p).obj F) (e.pushforwardAction p hp)
 
 /-- The cone over the action of `G` on `p_* F` whose point is the sheaf of invariant sections
-and whose legs are its inclusion into `p_* F`. It is `implicit_reducible`, as
+and whose legs are its inclusion into `p_* F`: the cone `TopCat.Sheaf.fixedPointsCone` of the
+action, with its point written as `invariantPushforward`. It is `implicit_reducible`, as
 `CategoryTheory.SingleObj.functor` is, so that its point and its legs unify with
 `invariantPushforward` and `invariantPushforwardι` in the lemmas of Mathlib about limit cones. -/
 @[expose, simps, implicit_reducible]
@@ -427,9 +426,9 @@ def invariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
 `G` on `p_* F`. -/
 def isLimitInvariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
     Limits.IsLimit (e.invariantPushforwardCone p hp) :=
-  -- the two cones have the same point and the same legs, by definition
-  (Sheaf.isLimitFixedPointsCone _).ofIsoLimit
-    (Limits.Cone.ext (Iso.refl _) fun _ ↦ (Category.id_comp _).symm)
+  -- `invariantPushforwardCone` is `TopCat.Sheaf.fixedPointsCone` of the action, with its point
+  -- and its legs unfolded
+  Sheaf.isLimitFixedPointsCone _
 
 /-- The lift of a cone `s` to the sheaf of invariant sections, followed by the inclusion into
 `p_* F`, is the leg of `s`. -/
