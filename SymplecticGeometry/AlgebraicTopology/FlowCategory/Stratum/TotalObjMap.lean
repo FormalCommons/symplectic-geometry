@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
+import SymplecticGeometry.CategoryTheory.Monoidal.ListTensor
 
 /-!
 # Maps of flow modules along strata
@@ -31,7 +32,8 @@ maps, so that they form a natural transformation between the functors on strata.
   its factors in `S`, and `FlowModule.totalObjFamilyMap_totalObjTopIso_hom` that it is `φ t` on
   the top stratum. `FlowModule.totalObjFamilyMap_face` and
   `FlowModule.totalObjFamilyMap_prod_top` give it on the face of a stratum and on the product of
-  two top strata.
+  two top strata. `FlowModule.totalObjFamilyMap_comp_totalObjFamilyMap_eq_id`: families inverse
+  to each other on the factors of `s` give maps along `s` inverse to each other.
 * `FlowModule.totalObjMap f s : W.totalObj s ⟶ W'.totalObj s`: the map `totalObjFamilyMap` of
   the family `f.app`, with `FlowModule.totalObjMap_id` and `FlowModule.totalObjMap_comp`.
 * `FlowModule.totalObjMap_mergeMap`, `FlowModule.totalObjMap_addVertexMap`,
@@ -89,6 +91,28 @@ structure IsHomOn (S : Set (Triple P)) : Prop where
 triples. -/
 lemma Hom.isHomOn (S : Set (Triple P)) : IsHomOn f.app S :=
   ⟨fun _ _ _ h _ _ _ ↦ f.prod h, fun _ _ _ h _ _ ↦ f.face h⟩
+
+variable {φ} in
+/-- A family of maps `ψ` inverse on `S` to a family `φ` that commutes with the product and face
+maps on `S` commutes with them on `S` too. -/
+lemma IsHomOn.of_comp_eq_id {ψ : ∀ t, W'.obj t ⟶ W.obj t} {S : Set (Triple P)}
+    (hφ : IsHomOn φ S) (hφψ : ∀ u ∈ S, φ u ≫ ψ u = 𝟙 _) (hψφ : ∀ u ∈ S, ψ u ≫ φ u = 𝟙 _) :
+    IsHomOn ψ S where
+  prod t t₁ t₂ h ht h₁ h₂ :=
+    calc (ψ t₁ ⊗ₘ ψ t₂) ≫ W.prod h = (ψ t₁ ⊗ₘ ψ t₂) ≫ W.prod h ≫ φ t ≫ ψ t := by
+          rw [hφψ t ht, Category.comp_id]
+      _ = (ψ t₁ ⊗ₘ ψ t₂) ≫ (φ t₁ ⊗ₘ φ t₂) ≫ W'.prod h ≫ ψ t := by
+          rw [reassoc_of% (hφ.prod h ht h₁ h₂)]
+      _ = W'.prod h ≫ ψ t := by
+          rw [tensorHom_comp_tensorHom_assoc, hψφ t₁ h₁, hψφ t₂ h₂, id_tensorHom_id,
+            Category.id_comp]
+  face t t' k h ht ht' :=
+    calc ψ t' ≫ W.face h = ψ t' ≫ W.face h ≫ φ t ≫ ψ t := by
+          rw [hφψ t ht, Category.comp_id]
+      _ = ψ t' ≫ φ t' ≫ W'.face h ≫ ψ t := by
+          rw [reassoc_of% (hφ.face h ht ht')]
+      _ = W'.face h ≫ ψ t := by
+          rw [← Category.assoc, hψφ t' ht', Category.id_comp]
 
 variable {φ} in
 /-- A family of maps that commutes with all the product and face maps is a map of flow modules,
@@ -185,6 +209,16 @@ lemma totalObjFamilyMap_eq_listTensorMap (s : Stratum t) {l : List (Triple P)}
         eqToHom ((congrArg (listTensor W'.obj) hs.symm).trans (W'.totalObj_def s).symm) := by
   subst hs
   rfl
+
+/-- For families `φ` and `ψ` of maps in opposite directions with `φ x ≫ ψ x = 𝟙` at each factor
+`x` of a stratum `s`, the map along `s` of `φ` followed by that of `ψ` is the identity. -/
+@[reassoc]
+lemma totalObjFamilyMap_comp_totalObjFamilyMap_eq_id (ψ : ∀ t, W'.obj t ⟶ W.obj t)
+    (s : Stratum t) (h : ∀ x ∈ s.factors, φ x ≫ ψ x = 𝟙 _) :
+    totalObjFamilyMap φ s ≫ totalObjFamilyMap ψ s = 𝟙 _ := by
+  simp only [totalObjFamilyMap_def, Category.assoc, eqToHom_trans_assoc, eqToHom_refl,
+    Category.id_comp, listTensorMap_comp_assoc, listTensorMap_congr h, listTensorMap_id,
+    eqToHom_trans]
 
 variable {φ}
 
