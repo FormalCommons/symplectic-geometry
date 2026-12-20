@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Topology.ContinuousMap.Basic
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.Algebra.MulAction
+public import Mathlib.Topology.Homeomorph.Defs
+public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
 import Mathlib.Analysis.Complex.Tietze
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Group.Circle
@@ -16,6 +18,7 @@ import TauCeti.Analysis.Normed.Module.Normalize
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.GroupAction.CharacterAverage
 import SymplecticGeometry.Topology.Algebra.MulAction
+import Mathlib.Topology.Homeomorph.Lemmas
 import TauCeti.Analysis.Complex.Circle.Basic
 
 /-!
@@ -30,11 +33,12 @@ neighbourhood of the orbit as a map to `Circle` that is equivariant of weight `n
 invariant.
 
 The proof follows Pardon's proof of [Pardon2016, Lemma 8.1.3], which cites Tietze and averaging.
-The function on the orbit is continuous since the orbit map of a compact group into a Hausdorff
-space is a quotient map onto the orbit. It extends to an invariant compact neighbourhood by
-Tietze's theorem (`ContinuousMap.exists_restrict_eq`). Its average against the character
-`z ↦ z ^ n` (Tau Ceti's `TauCeti.characterAverage`) is equivariant of weight `n` and equal to `1`
-at `p`, so it does not vanish on a smaller invariant compact neighbourhood
+The function on the orbit is `Circle.orbitPow`. It is continuous since the orbit map of a compact
+group into a Hausdorff space is a quotient map onto the orbit (`MulAction.isQuotientMap_toOrbit`).
+It extends to an invariant compact neighbourhood by Tietze's theorem
+(`ContinuousMap.exists_restrict_eq`). Its average against the character `z ↦ z ^ n` (Tau Ceti's
+`TauCeti.characterAverage`) is equivariant of weight `n` and equal to `1` at `p`, so it does not
+vanish on a smaller invariant compact neighbourhood
 (`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`), where dividing by its norm gives the
 map. These steps adapt the proof of Tau Ceti's
 `TauCeti.exists_continuousOn_smul_eq_mul_of_stabilizer_eq_bot`, which does the same for a torus
@@ -43,12 +47,11 @@ compactness gives the compact neighbourhood on which Tietze's theorem applies.
 
 When the stabilizer is finite, it is the group of `n`-th roots of unity of `Circle` (Tau Ceti's
 `Circle.mem_iff_pow_natCard_eq_one`), so `a • p = b • p` exactly when `a ^ n = b ^ n`
-(`Circle.smul_eq_smul_iff_pow_eq_pow`). Hence `z ^ n ↦ z • p` is a well defined map from `Circle`
-onto the orbit, continuous since `z ↦ z ^ n` is a quotient map (`Circle.isQuotientCoveringMap_npow`,
-`Circle.exists_continuousMap_orbit_pow_eq_smul`).
-Composed with the map of weight `n`, it is a continuous equivariant retraction of the
-neighbourhood onto the orbit (`exists_equivariant_retraction_orbit`), as in the same proof of
-Pardon.
+(`Circle.smul_eq_smul_iff_pow_eq_pow`). Then `Circle.orbitPow` is a continuous bijection from the
+compact orbit onto `Circle`, hence a homeomorphism, whose inverse `Circle.orbitHomeomorph` sends
+`z ^ n` to `z • p`. Composed with the map of weight `n`, the inverse is a continuous
+equivariant retraction of the neighbourhood onto the orbit (`exists_equivariant_retraction_orbit`),
+as in the same proof of Pardon.
 
 ## References
 
@@ -73,63 +76,95 @@ theorem smul_eq_smul_iff_pow_eq_pow (p : X) [Finite (stabilizer Circle p)] (a b 
   rw [← inv_smul_eq_iff, smul_smul, ← mem_stabilizer_iff, Circle.mem_iff_pow_natCard_eq_one,
     mul_pow, inv_pow, inv_mul_eq_one, eq_comm]
 
-/-- For `n` the order of a finite stabilizer of `p`, the continuous map `Circle → orbit Circle p`
-that sends `z ^ n` to `z • p`: it is well defined by `smul_eq_smul_iff_pow_eq_pow`, and
-continuous since `z ↦ z ^ n` is a quotient map. -/
-theorem exists_continuousMap_orbit_pow_eq_smul [TopologicalSpace X] [ContinuousSMul Circle X]
-    (p : X) [Finite (stabilizer Circle p)] :
-    ∃ φ : C(Circle, orbit Circle p), ∀ z : Circle,
-      φ (z ^ Nat.card (stabilizer Circle p)) = ⟨z • p, mem_orbit p z⟩ := by
-  set n := Nat.card (stabilizer Circle p)
-  have : NeZero n := ⟨Nat.card_pos.ne'⟩
-  let q : C(Circle, orbit Circle p) :=
-    ⟨fun z ↦ ⟨z • p, mem_orbit p z⟩, (continuous_id.smul continuous_const).subtype_mk _⟩
-  let P : C(Circle, Circle) := ⟨(· ^ n), continuous_pow n⟩
-  have hq : Function.FactorsThrough q P := fun a b hab ↦
-    Subtype.ext ((smul_eq_smul_iff_pow_eq_pow p a b).2 hab)
-  have hP : IsQuotientMap P := (Circle.isQuotientCoveringMap_npow n).toIsQuotientMap
-  exact ⟨hP.lift q hq, fun z ↦ DFunLike.congr_fun (hP.lift_comp q hq) z⟩
+/-- If `a • p = b • p`, then `a ^ n = b ^ n` for `n = Nat.card (stabilizer Circle p)`, which is
+the order of the stabilizer if it is finite and `0` if it is infinite. -/
+theorem pow_eq_pow_of_smul_eq_smul {p : X} {a b : Circle} (h : a • p = b • p) :
+    a ^ Nat.card (stabilizer Circle p) = b ^ Nat.card (stabilizer Circle p) := by
+  cases finite_or_infinite (stabilizer Circle p)
+  · exact (smul_eq_smul_iff_pow_eq_pow p a b).1 h
+  · rw [Nat.card_eq_zero_of_infinite, pow_zero, pow_zero]
+
+variable [TopologicalSpace X] [ContinuousSMul Circle X] [T2Space X]
+
+/-- For a continuous action of `Circle` on a Hausdorff space, the continuous map
+`orbit Circle p → Circle` that sends `z • p` to `z ^ n`, for `n = Nat.card (stabilizer Circle p)`.
+It is well defined by `pow_eq_pow_of_smul_eq_smul`, and continuous since the orbit map is a
+quotient map. -/
+def orbitPow (p : X) : C(orbit Circle p, Circle) :=
+  (isQuotientMap_toOrbit p).lift (f := ⟨toOrbit Circle p, continuous_toOrbit p⟩)
+    ⟨(· ^ Nat.card (stabilizer Circle p)), continuous_pow _⟩
+    -- The `show` keeps the hypothesis in the form `IsQuotientMap.lift` takes; without it the
+    -- function is elaborated against the unfolded statement and `IsQuotientMap.lift_comp` no
+    -- longer rewrites `orbitPow` in `orbitPow_toOrbit`.
+    (show Function.FactorsThrough _ _ from fun _ _ h ↦
+      pow_eq_pow_of_smul_eq_smul (by simpa using congrArg Subtype.val h))
+
+@[simp]
+theorem orbitPow_toOrbit (p : X) (z : Circle) :
+    orbitPow p (toOrbit Circle p z) = z ^ Nat.card (stabilizer Circle p) := by
+  rw [← ContinuousMap.coe_mk (toOrbit Circle p) (continuous_toOrbit p), ← ContinuousMap.comp_apply,
+    orbitPow, IsQuotientMap.lift_comp, ContinuousMap.coe_mk]
+
+/-- `orbitPow` is equivariant of weight `n = Nat.card (stabilizer Circle p)`:
+`orbitPow p (g • x) = g ^ n * orbitPow p x`. -/
+theorem orbitPow_smul (p : X) (g : Circle) (x : orbit Circle p) :
+    orbitPow p (g • x) = g ^ Nat.card (stabilizer Circle p) * orbitPow p x := by
+  obtain ⟨a, rfl⟩ := toOrbit_surjective p x
+  rw [← toOrbit_mul, orbitPow_toOrbit, orbitPow_toOrbit, mul_pow]
+
+/-- If the stabilizer of `p` is finite, then `z • p ↦ z ^ n` is a bijection from the orbit of `p`
+onto `Circle`. -/
+theorem orbitPow_bijective (p : X) [Finite (stabilizer Circle p)] :
+    Function.Bijective (orbitPow p) := by
+  have : NeZero (Nat.card (stabilizer Circle p)) := ⟨Nat.card_pos.ne'⟩
+  refine ⟨fun x y hxy ↦ ?_, fun w ↦ ?_⟩
+  · obtain ⟨a, rfl⟩ := toOrbit_surjective p x
+    obtain ⟨b, rfl⟩ := toOrbit_surjective p y
+    rw [orbitPow_toOrbit, orbitPow_toOrbit] at hxy
+    exact Subtype.ext (by simpa using (smul_eq_smul_iff_pow_eq_pow p a b).2 hxy)
+  · obtain ⟨z, hz⟩ := (Circle.isQuotientCoveringMap_npow (Nat.card (stabilizer Circle p)))
+      |>.toIsQuotientMap.surjective w
+    exact ⟨toOrbit Circle p z, (orbitPow_toOrbit p z).trans hz⟩
+
+/-- For a continuous action of `Circle` on a Hausdorff space and a point `p` whose stabilizer is
+finite, of order `n`, the homeomorphism from `Circle` onto the orbit of `p` that sends `z ^ n` to
+`z • p`. -/
+def orbitHomeomorph (p : X) [Finite (stabilizer Circle p)] : Circle ≃ₜ orbit Circle p :=
+  have : CompactSpace (orbit Circle p) := isCompact_iff_compactSpace.1 (TauCeti.isCompact_orbit p)
+  (Continuous.homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ (orbitPow_bijective p))
+    (orbitPow p).continuous).symm
+
+@[simp]
+theorem orbitHomeomorph_symm_apply (p : X) [Finite (stabilizer Circle p)] (x : orbit Circle p) :
+    (orbitHomeomorph p).symm x = orbitPow p x :=
+  (rfl)
+
+@[simp]
+theorem orbitPow_orbitHomeomorph (p : X) [Finite (stabilizer Circle p)] (w : Circle) :
+    orbitPow p (orbitHomeomorph p w) = w := by
+  rw [← orbitHomeomorph_symm_apply, Homeomorph.symm_apply_apply]
+
+@[simp]
+theorem orbitHomeomorph_orbitPow (p : X) [Finite (stabilizer Circle p)] (x : orbit Circle p) :
+    orbitHomeomorph p (orbitPow p x) = x := by
+  rw [← orbitHomeomorph_symm_apply, Homeomorph.apply_symm_apply]
+
+theorem orbitHomeomorph_pow (p : X) [Finite (stabilizer Circle p)] (z : Circle) :
+    orbitHomeomorph p (z ^ Nat.card (stabilizer Circle p)) = toOrbit Circle p z := by
+  rw [← Homeomorph.eq_symm_apply, orbitHomeomorph_symm_apply, orbitPow_toOrbit]
+
+/-- `orbitHomeomorph` is equivariant of weight `n = Nat.card (stabilizer Circle p)`: it sends
+`g ^ n * w` to `g • orbitHomeomorph p w`. -/
+theorem orbitHomeomorph_pow_mul (p : X) [Finite (stabilizer Circle p)] (g w : Circle) :
+    orbitHomeomorph p (g ^ Nat.card (stabilizer Circle p) * w) = g • orbitHomeomorph p w := by
+  rw [← Homeomorph.eq_symm_apply, orbitHomeomorph_symm_apply, orbitPow_smul,
+    orbitPow_orbitHomeomorph]
 
 end Circle
 
 namespace SymplecticGeometry
 
-variable {X : Type*} [MulAction Circle X]
-
-/-- The function `z • p ↦ z ^ n` on the orbit of `p`, extended by zero, for `n` the order of the
-stabilizer of `p`. -/
-private def orbitPow (p : X) (x : X) : ℂ :=
-  open Classical in
-  if h : x ∈ orbit Circle p then (h.choose : ℂ) ^ Nat.card (stabilizer Circle p) else 0
-
-private theorem orbitPow_smul (p : X) (z : Circle) :
-    orbitPow p (z • p) = (z : ℂ) ^ Nat.card (stabilizer Circle p) := by
-  have h : z • p ∈ orbit Circle p := mem_orbit p z
-  have hc : h.choose • p = z • p := h.choose_spec
-  rw [orbitPow, dite_eq_left_of_eq_true (eq_true h), ← Circle.coe_pow, ← Circle.coe_pow,
-    Circle.coe_inj]
-  -- `z⁻¹ * h.choose` fixes `p`, so its power to the order of the stabilizer is `1`.
-  have hs : z⁻¹ * h.choose ∈ stabilizer Circle p := by
-    rw [mem_stabilizer_iff, mul_smul, hc, inv_smul_smul]
-  have := congrArg Subtype.val (pow_card_eq_one' (x := (⟨_, hs⟩ : stabilizer Circle p)))
-  rw [SubgroupClass.coe_pow, OneMemClass.coe_one, mul_pow, inv_pow, inv_mul_eq_one] at this
-  exact this.symm
-
-variable [TopologicalSpace X] [ContinuousSMul Circle X]
-
-private theorem continuousOn_orbitPow [T2Space X] (p : X) :
-    ContinuousOn (orbitPow p) (orbit Circle p) := by
-  rw [continuousOn_iff_continuous_domRestrict]
-  let q : Circle → orbit Circle p := fun z ↦ ⟨z • p, mem_orbit p z⟩
-  have hq : Topology.IsQuotientMap q :=
-    .of_surjective_continuous (fun ⟨_, z, hz⟩ ↦ ⟨z, Subtype.ext hz⟩)
-      ((continuous_id.smul continuous_const).subtype_mk _)
-  refine hq.continuous_iff.2 ?_
-  have : (orbit Circle p).domRestrict (orbitPow p) ∘ q =
-      fun z : Circle ↦ (z : ℂ) ^ Nat.card (stabilizer Circle p) :=
-    funext fun z ↦ orbitPow_smul p z
-  rw [this]
-  exact continuous_subtypeVal.pow _
+variable {X : Type*} [MulAction Circle X] [TopologicalSpace X] [ContinuousSMul Circle X]
 
 /-- The first two steps: a Tietze extension of `z • p ↦ z ^ n` to an invariant compact
 neighbourhood `K₀` of the orbit, averaged against the character `z ↦ z ^ n`, is a continuous
@@ -148,9 +183,10 @@ private theorem exists_continuousMap_complex_pow_equivariant_orbit [LocallyCompa
   have hOcl : IsClosed (Subtype.val ⁻¹' orbit Circle p : Set K₀) :=
     hO.isClosed.preimage continuous_subtypeVal
   obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq hOcl
-    ⟨fun y ↦ orbitPow p y.val.val, ((continuousOn_orbitPow p).comp_continuous
-      (continuous_subtypeVal.comp continuous_subtypeVal) fun y ↦ y.property)⟩
-  have hFO (y : K₀) (hy : (y : X) ∈ orbit Circle p) : F y = orbitPow p y :=
+    ⟨fun y ↦ (Circle.orbitPow p ⟨y.val.val, y.property⟩ : ℂ), continuous_subtypeVal.comp
+      ((Circle.orbitPow p).continuous.comp
+        ((continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _))⟩
+  have hFO (y : K₀) (hy : (y : X) ∈ orbit Circle p) : F y = Circle.orbitPow p ⟨y, hy⟩ :=
     DFunLike.congr_fun hF ⟨y, hy⟩
   let χ : Circle →* Circle := powMonoidHom n
   have hpK₀ : p ∈ K₀ := subset_of_mem_nhdsSet hOK₀ (mem_orbit_self p)
@@ -159,8 +195,10 @@ private theorem exists_continuousMap_complex_pow_equivariant_orbit [LocallyCompa
       F.continuous⟩, fun g y ↦ ?_, TauCeti.characterAverage_eq_one χ fun t ↦ ?_⟩
   · simp only [ContinuousMap.coe_mk, TauCeti.characterAverage_smul, χ, powMonoidHom_apply,
       Circle.coe_pow]
-  · rw [hFO _ (mem_orbit p t), SubMulAction.val_smul, orbitPow_smul, powMonoidHom_apply,
-      Circle.coe_pow]
+  · rw [hFO _ (mem_orbit p t)]
+    have : (⟨((t • ⟨p, hpK₀⟩ : K₀) : X), mem_orbit p t⟩ : orbit Circle p) = toOrbit Circle p t :=
+      Subtype.ext ((SubMulAction.val_smul t _).trans (coe_toOrbit p t).symm)
+    rw [this, Circle.orbitPow_toOrbit, powMonoidHom_apply]
 
 /-- **An equivariant circle-valued map of weight `n` near an orbit.** Let `Circle` act
 continuously on a locally compact Hausdorff space `X`, let `p : X`, and let
@@ -227,21 +265,19 @@ theorem exists_equivariant_retraction_orbit [LocallyCompactSpace X] [T2Space X] 
     ∃ K : SubMulAction Circle X, IsCompact (K : Set X) ∧ (K : Set X) ∈ 𝓝ˢ (orbit Circle p) ∧
       ∃ r : C(K, orbit Circle p), (∀ (g : Circle) (x : K), r (g • x) = g • r x) ∧
         ∀ x : K, (x : X) ∈ orbit Circle p → (r x : X) = x := by
-  set n := Nat.card (stabilizer Circle p)
-  have : NeZero n := ⟨Nat.card_pos.ne'⟩
+  have : NeZero (Nat.card (stabilizer Circle p)) := ⟨Nat.card_pos.ne'⟩
   obtain ⟨K, hK, hOK, f, hf, hfp⟩ := exists_continuousMap_circle_pow_equivariant_orbit p
-  obtain ⟨φ, hφ⟩ := Circle.exists_continuousMap_orbit_pow_eq_smul p
-  have hsurj := (Circle.isQuotientCoveringMap_npow n).toIsQuotientMap.surjective
-  refine ⟨K, hK, hOK, φ.comp f, fun g x ↦ ?_, fun x hx ↦ ?_⟩
-  · obtain ⟨w, hw⟩ := hsurj (f x)
-    rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, hf, ← hw, ← mul_pow, hφ, hφ]
-    exact Subtype.ext (by simp [mul_smul])
+  refine ⟨K, hK, hOK, (Circle.orbitHomeomorph p).toContinuousMap.comp f, fun g x ↦ ?_,
+    fun x hx ↦ ?_⟩
+  · rw [ContinuousMap.comp_apply, ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hf,
+      Circle.orbitHomeomorph_pow_mul]
   · obtain ⟨z, hz⟩ := hx
     have hpK : p ∈ K := subset_of_mem_nhdsSet hOK (mem_orbit_self p)
     have hzp : z • p = ((z • (⟨p, hpK⟩ : K) : K) : X) :=
       (SubMulAction.val_smul (p := K) z ⟨p, hpK⟩).symm
     have hx : x = z • (⟨p, hpK⟩ : K) := Subtype.ext (hz.symm.trans hzp)
-    rw [ContinuousMap.comp_apply, hx, hf, hfp _ rfl, mul_one, hφ]
+    rw [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap, hx, hf, hfp _ rfl, mul_one,
+      Circle.orbitHomeomorph_pow, coe_toOrbit]
     exact hzp
 
 end SymplecticGeometry
