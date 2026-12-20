@@ -181,7 +181,7 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
       ((L.isTopSignCompatible_coboundaryToTop t p').comp (e t htd)) j (n + j) rfl
     rw [homologyMap_stratifiedChainsToPointCompl_comp
         (he := L.isTopSignCompatible_coboundaryToTop t p'),
-      ← closedStratumBoundaryToBoundaryPointChains_def p' L h,
+      ← stratifiedChainsToPointComplSingularChains_def,
       ← closedStratumBoundaryToBoundaryPointSingularChains_def p' L h, hcoef] at H
     have hρ : homologyMap (((TopPair.singularChainComplexFunctor C).map
           ((L.coboundaryPath P).hom ≫ e t htd)).app _) j ≫ homologyMap ρ.inv j =
