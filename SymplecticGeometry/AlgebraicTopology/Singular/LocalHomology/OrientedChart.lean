@@ -25,6 +25,10 @@ orientation at `z`. The preferred chart at `z` followed by `D` is such a chart; 
 identity, the result is the local orientation of `E` selected by the orientation of the fibre at
 `z`, read in the trivialization of the tangent bundle at `z`.
 
+It also states, for a continuous map `f : M → N` defined on all of `M` and a point `a` alone in
+its fibre, how the map that `f` induces on local homology acts on the local orientations that
+oriented charts select: by the sign of the Jacobian determinant of `f` read in the charts.
+
 ## Main results
 
 * `TauCeti.Manifold.Orientation.localHomologyMap_sub_toHomologicalOrientation_of_hasFDerivAt`: a
@@ -43,6 +47,10 @@ identity, the result is the local orientation of `E` selected by the orientation
   of `E` at the origin selected by `o.orientationAt z`. The chart is read on its source, through
   `TauCeti.localHomologyIsoOfIsOpenEmbedding`, as in the local cap computation of
   `SymplecticGeometry.Topology.VectorBundle.Thom.LocalCap`.
+* `OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul`: a map
+  `f`, alone at `a` in its fibre, whose expression in charts `φ` at `a` and `χ` at `f a` has a
+  derivative `f'` of nonzero determinant, carries the local orientation selected by `φ` to
+  `sign (det f')` times the one selected by `χ`.
 
 ## Implementation notes
 
@@ -54,6 +62,13 @@ and `OpenPartialHomeomorph.localHomologyMap_chart_localOrientationOfOrientedChar
 `TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Linear/Basic.lean`, applied to
 that chart and `L⁻¹`, carries it to `F`. The case of the preferred chart followed by `D` follows,
 since there the derivative is `D`.
+
+`OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul` is the
+case `U = univ` of Tau Ceti's
+`OpenPartialHomeomorph.localHomologyMap_restrict_localOrientationOfOrientedChart`; its proof
+adapts that of Tau Ceti's `OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart`,
+the case of a map that reads as the identity in the two charts, from
+`TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Smooth.lean`.
 
 ## References
 
@@ -213,3 +228,37 @@ theorem localHomologyMap_centeredExtChartAt_toHomologicalOrientation (z : M) :
     rfl
 
 end TauCeti.Manifold.Orientation
+
+namespace OpenPartialHomeomorph
+
+open CategoryTheory
+
+universe w
+
+variable {M N : Type w} [TopologicalSpace M] [T1Space M] [TopologicalSpace N] [T1Space N]
+  {E : Type w} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {n : ℕ}
+  (ω : _root_.Orientation ℝ E (Fin (n + 1))) (hE : finrank ℝ E = n + 1)
+
+/-- Let `f : M → N` be continuous with `f ⁻¹' {f a} ⊆ {a}`, so that `a` is the only point of `M`
+sent to `f a`, and let `φ` and `χ` be charts of `M` at `a` and of `N` at `f a` such that `f` read
+in them, `χ ∘ f ∘ φ.symm`, has at `φ a` a derivative `f'` of nonzero determinant. Then the map of
+local homology induced by `f` carries the local orientation of `M` at `a` selected by an
+orientation `ω` of the model in `φ` to `sign (det f')` times the local orientation of `N` at `f a`
+selected by `ω` in `χ`. -/
+theorem localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul
+    (φ : OpenPartialHomeomorph M E) (χ : OpenPartialHomeomorph N E) (f : C(M, N)) {a : M}
+    (haφ : a ∈ φ.source) (haχ : f a ∈ χ.source) (h : f ⁻¹' {f a} ⊆ {a}) {f' : E →L[ℝ] E}
+    (hf : HasFDerivAt (χ ∘ f ∘ φ.symm) f' (φ a)) (hdet : f'.det ≠ 0) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f h (n + 1)
+        (φ.localOrientationOfOrientedChart haφ ω hE).val =
+      (SignType.sign f'.det : ℤ) • (χ.localOrientationOfOrientedChart haχ ω hE).val := by
+  -- This is `OpenPartialHomeomorph.localHomologyMap_restrict_localOrientationOfOrientedChart`
+  -- on `U = univ`, where the restriction of `f` is `f` after the inclusion of `univ`.
+  have key := φ.localHomologyMap_restrict_localOrientationOfOrientedChart ω hE χ f haφ haχ
+    isOpen_univ (Set.mem_univ a) (fun _ _ hz ↦ h hz) hf hdet
+  have h' := isOpen_univ.isOpenEmbedding_subtypeVal.localHomologyMap_localOrientationEquiv_symm
+    ⟨a, Set.mem_univ a⟩ (φ.localOrientationOfOrientedChart haφ ω hE) fun _ hz ↦ Subtype.ext hz
+  rw [← h', ← ConcreteCategory.comp_apply]
+  exact (ConcreteCategory.congr_hom (localHomologyMap_comp _ _ f _ h (n + 1)) _).trans key
+
+end OpenPartialHomeomorph
