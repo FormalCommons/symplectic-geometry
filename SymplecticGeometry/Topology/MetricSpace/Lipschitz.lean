@@ -16,7 +16,7 @@ import Mathlib.Topology.Compactness.Compact
 If a map is Lipschitz on a closed ball of positive radius around each point of a compact set `K`,
 then one constant and one radius serve for every point of `K`
 (`IsCompact.exists_forall_lipschitzOnWith_closedBall`). The proof covers `K` by finitely many of
-the balls of half the radii.
+the open balls of the same radii, and takes half a Lebesgue number of that cover as the radius.
 -/
 
 public section
@@ -34,26 +34,16 @@ positive radius around every point of a compact set `K`, there are a constant `C
 theorem IsCompact.exists_forall_lipschitzOnWith_closedBall {K : Set α} (hK : IsCompact K)
     {f : α → β} (h : ∀ x ∈ K, ∃ C : ℝ≥0, ∃ r > 0, LipschitzOnWith C f (closedBall x r)) :
     ∃ C : ℝ≥0, ∃ r > 0, ∀ x ∈ K, LipschitzOnWith C f (closedBall x r) := by
-  classical
   choose! C r hr hC using h
-  obtain ⟨t, htK, hKt⟩ := hK.elim_nhds_subcover (fun x ↦ ball x (r x / 2))
-    fun x hx ↦ ball_mem_nhds x (half_pos (hr x hx))
-  -- A radius below each `r x / 2`, `x ∈ t`.
-  obtain ⟨ρ, hρ, hρt⟩ : ∃ ρ > 0, ∀ x ∈ t, ρ ≤ r x / 2 := by
-    clear hKt
-    induction t using Finset.induction_on with
-    | empty => exact ⟨1, one_pos, by simp⟩
-    | insert a s _ ih =>
-      obtain ⟨ρ, hρ, hρs⟩ := ih fun x hx ↦ htK x (Finset.mem_insert_of_mem hx)
-      refine ⟨min ρ (r a / 2), lt_min hρ (half_pos (hr a (htK a (Finset.mem_insert_self a s)))),
-        fun x hx ↦ ?_⟩
-      rcases Finset.mem_insert.1 hx with rfl | hx
-      · exact min_le_right _ _
-      · exact (min_le_left _ _).trans (hρs x hx)
-  refine ⟨t.sup C, ρ, hρ, fun y hy ↦ ?_⟩
-  obtain ⟨x, hx, hyx⟩ := mem_iUnion₂.1 (hKt hy)
-  refine ((hC x (htK x hx)).mono fun z hz ↦ ?_).weaken (Finset.le_sup hx)
-  rw [mem_closedBall] at hz ⊢
-  linarith [dist_triangle z y x, mem_ball.1 hyx, hρt x hx]
+  obtain ⟨t, htK, hKt⟩ := hK.elim_nhds_subcover (fun x ↦ ball x (r x))
+    fun x hx ↦ ball_mem_nhds x (hr x hx)
+  -- A Lebesgue number `δ` of the finite cover: every ball of radius `δ` around a point of `K`
+  -- lies in one of the balls `ball x (r x)`, `x ∈ t`.
+  obtain ⟨δ, hδ, hδt⟩ := lebesgue_number_lemma_of_metric (c := fun x : t ↦ ball (x : α) (r x)) hK
+    (fun _ ↦ isOpen_ball) (by simpa [iUnion_subtype] using hKt)
+  refine ⟨t.sup C, δ / 2, half_pos hδ, fun y hy ↦ ?_⟩
+  obtain ⟨⟨x, hx⟩, hyx⟩ := hδt y hy
+  exact ((hC x (htK x hx)).mono ((closedBall_subset_ball (half_lt_self hδ)).trans
+    (hyx.trans ball_subset_closedBall))).weaken (Finset.le_sup hx)
 
 end

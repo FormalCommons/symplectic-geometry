@@ -11,7 +11,7 @@ import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
-# The one-box glued pair is Lipschitz in the transit time
+# The one-box glued pair and its level transit time are Lipschitz in the transit time
 
 Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` with the hypotheses of the
 continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`, whose time-`h`
@@ -22,6 +22,14 @@ over a ball of `Eₛ`, the glued pair of transit time `t` (`SymplecticGeometry.b
 consists of an entrance point `x_t` and an exit point `y_t = Φ t x_t`. This file shows that for
 every `η > 0` there is `T₀` such that `‖x_t - x_s‖ ≤ η * |t - s|` and `‖y_t - y_s‖ ≤ η * |t - s|`
 for all `s, t ≥ T₀`, uniformly over the discs.
+
+It follows that the time between two levels along the glued orbit grows with slope near `1` in
+the transit time. Let `ℓ` and `ℓ'` be real maps on `Eₛ × Eᵤ` that are Lipschitz near the two ends
+of the broken pair, such as the times at which an orbit crosses a level before the box and a
+level after it, so that `t + ℓ' y_t - ℓ x_t` is the time from the first level to the second along
+the glued orbit of transit time `t`. Then for every `θ > 0` there is `T₀` such that this time
+differs from `t` by a correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`, uniformly over the
+discs whose broken pairs have balls of one radius on which `ℓ` and `ℓ'` are `C`-Lipschitz.
 
 ## Main results
 
