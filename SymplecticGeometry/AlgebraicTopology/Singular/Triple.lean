@@ -39,6 +39,12 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
 * `TauCeti.TopTriple.singularHomologyδOfSubset_naturality`: the connecting morphism of triples of
   nested subsets is natural along the map of triples `TauCeti.TopTriple.ofSubsetMap` given by a
   continuous map.
+* `TopPair.shortExact_singularChainComplexMap` and
+  `TopPair.shortExact_singularChainComplexFunctor_obj_map`: maps of pairs
+  `(X₁, A₁) ⟶ (X₂, A₂) ⟶ (X₃, A₃)` that are, up to isomorphism, the pairs of the triple
+  `(X₃, X₁, A₁)` give a short exact sequence of relative chains; for instance the pairs
+  `(A, ∅) ⟶ (X, ∅) ⟶ (X, A)`. `TopPair.singularChainComplexFunctor_obj_map_eq_zero` gives the
+  vanishing of the composite.
 
 ## References
 
@@ -213,6 +219,7 @@ lemma shortExact_singularChainComplexMap [IsIso (Hom.fst g)]
   let e : P₃.fst ⟶ P₂.fst := inv (Hom.fst g)
   let s : P₁.snd ⟶ P₂.snd := Hom.snd f
   let k₂ : totalPair.obj T ⟶ P₂ := TopPair.ofHom e s (by
+    -- The maps of the pair `(X₃, A₁)` of `T`, which are those of `T` only up to unfolding.
     change Hom.snd f ≫ P₂.map = (P₁.map ≫ Hom.fst f ≫ Hom.fst g) ≫ inv (Hom.fst g)
     simp [Hom.w])
   let k₃ : outerPair.obj T ⟶ P₃ := TopPair.ofHom (𝟙 P₃.fst)
@@ -236,6 +243,7 @@ lemma shortExact_singularChainComplexMap [IsIso (Hom.fst g)]
         rw [Category.id_comp, ← singularChainComplexMap_comp]
         congr 1
         refine hom_ext_of_fst _ ?_
+        -- `Hom.fst_comp` and the ambient maps of `innerToTotal.app T` and `k₂`, all by definition.
         change Hom.fst f = (Hom.fst f ≫ Hom.fst g) ≫ inv (Hom.fst g)
         simp
       comm₂₃ := by
@@ -243,6 +251,8 @@ lemma shortExact_singularChainComplexMap [IsIso (Hom.fst g)]
         rw [← singularChainComplexMap_comp, ← singularChainComplexMap_comp]
         congr 1
         refine hom_ext_of_fst _ ?_
+        -- `Hom.fst_comp` and the ambient maps of `totalToOuter.app T`, `k₂` and `k₃`, all by
+        -- definition.
         change inv (Hom.fst g) ≫ Hom.fst g = 𝟙 _ ≫ 𝟙 _
         simp }
   have : IsIso φ := by

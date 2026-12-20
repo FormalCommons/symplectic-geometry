@@ -71,7 +71,7 @@ variable (P : CirclePair.{u})
 private instance isIso_fst_forget_map_fstPairHom :
     IsIso (TopPair.Hom.fst (forget.map (fstPairHom P))) := by
   rw [fst_forget_map_fstPairHom]
-  infer_instance
+  exact inferInstanceAs (IsIso (𝟙 (forget.obj P).fst))
 
 private lemma isEmbedding_fst_forget_map_sndPairHom :
     Topology.IsEmbedding (TopPair.Hom.fst (forget.map (sndPairHom P))) := by
@@ -92,18 +92,21 @@ private instance isIso_fst_base_map_fstPairHom :
 private lemma range_fst_forget_map_total_map :
     Set.range (TopPair.Hom.fst (forget.map (total.map (sndPairHom P)) ≫
       forget.map (total.map (fstPairHom P)))) = Set.range (forget.obj (total.obj P)).map := by
-  rw [← Functor.map_comp, ← Functor.map_comp, total_map_fst, range_totalSpaceMap,
-    fst_forget_map_sndPairHom_comp_fstPairHom, forget_obj_total, TopPair.range_ofSubset_map]
-  rfl
+  rw [← Functor.map_comp, ← Functor.map_comp, total_map_fst]
+  refine range_totalSpaceMap.trans ?_
+  rw [fst_forget_map_sndPairHom_comp_fstPairHom]
+  exact (Set.ext fun z ↦ (mem_totalSubset_iff z).symm).trans
+    (TopPair.range_ofSubset_map (B := totalSubset P)).symm
 
 /-- The image of $B(Y') \to B(Y)$ is $B(Y')$. -/
 private lemma range_fst_base_map :
     Set.range (TopPair.Hom.fst (base.map (sndPairHom P) ≫ base.map (fstPairHom P))) =
       Set.range (base.obj P).map := by
-  rw [← Functor.map_comp, base_map_fst, range_baseSpaceMap, range_totalSpaceMap,
-    fst_forget_map_sndPairHom_comp_fstPairHom, base_obj, TopPair.range_ofSubset_map,
-    baseSubset_def]
-  rfl
+  rw [← Functor.map_comp, base_map_fst]
+  refine range_baseSpaceMap.trans ?_
+  rw [range_totalSpaceMap, fst_forget_map_sndPairHom_comp_fstPairHom]
+  exact (congrArg (quotientMap P '' ·) (Set.ext fun z ↦ (mem_totalSubset_iff z).symm)).trans
+    ((baseSubset_def P).symm.trans (TopPair.range_ofSubset_map (B := baseSubset P)).symm)
 
 variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Abelian C] (M : C)
 
@@ -155,20 +158,24 @@ private def baseShortComplex : ShortComplex (CochainComplex C ℤ) :=
 
 private lemma shortExact_totalShortComplex : (totalShortComplex P C M).ShortExact :=
   ShortComplex.shortExact_of_iso
-    (ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      ((Category.comp_id _).trans ((chainsFunctor_map_id_prod C 1 M _).symm.trans
-        (Category.id_comp _).symm))
-      ((Category.comp_id _).trans ((chainsFunctor_map_id_prod C 1 M _).symm.trans
-        (Category.id_comp _).symm)))
+    (ShortComplex.isoMk (S₁ := (ShortComplex.mk _ _ (total_zero P C M)).map
+        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)) (S₂ := totalShortComplex P C M)
+      (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
+        (Category.comp_id _).symm))
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
+        (Category.comp_id _).symm)))
     ((shortExact_total P C M).extend (ComplexShape.embeddingUpIntLE 1))
 
 private lemma shortExact_baseShortComplex : (baseShortComplex P C M).ShortExact :=
   ShortComplex.shortExact_of_iso
-    (ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      ((Category.comp_id _).trans ((chainsFunctor_map_id_prod C 1 M _).symm.trans
-        (Category.id_comp _).symm))
-      ((Category.comp_id _).trans ((chainsFunctor_map_id_prod C 1 M _).symm.trans
-        (Category.id_comp _).symm)))
+    (ShortComplex.isoMk (S₁ := (ShortComplex.mk _ _ (base_zero P C M)).map
+        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)) (S₂ := baseShortComplex P C M)
+      (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
+        (Category.comp_id _).symm))
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
+        (Category.comp_id _).symm)))
     ((shortExact_base P C M).extend (ComplexShape.embeddingUpIntLE 1))
 
 /-- The Borel projection, as a map from the sequence of the total pairs to that of the orbit
@@ -177,8 +184,8 @@ private def borelShortComplexMap : totalShortComplex P C M ⟶ baseShortComplex 
   τ₁ := (borelChainMap C).app (M, sndPair P)
   τ₂ := (borelChainMap C).app (M, fstPair P)
   τ₃ := (borelChainMap C).app (M, P)
-  comm₁₂ := (borelChainMap C).naturality (𝟙 M ×ₘ sndPairHom P)
-  comm₂₃ := (borelChainMap C).naturality (𝟙 M ×ₘ fstPairHom P)
+  comm₁₂ := ((borelChainMap C).naturality (𝟙 M ×ₘ sndPairHom P)).symm
+  comm₂₃ := ((borelChainMap C).naturality (𝟙 M ×ₘ fstPairHom P)).symm
 
 end circleChains
 
@@ -213,7 +220,7 @@ variable (R : Type u) [CommRing R] (P : CirclePair.{u})
 theorem baseChains_map_sndPairHom_comp_map_fstPairHom :
     (baseChains R).map (sndPairHom P) ≫ (baseChains R).map (fstPairHom P) = 0 :=
   (((ShortComplex.mk _ _ (base_zero P (ModuleCat.{u} R) (ModuleCat.of R R))).map
-    ((ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ))).extendFunctor _)).map
+    ((ComplexShape.embeddingDownNatAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)).map
       ((ComplexShape.embeddingUpIntLE 1).extendFunctor _)).zero
 
 /-- **Short exact sequence of the chains of the orbit pairs.** For a circle pair `P` with pair

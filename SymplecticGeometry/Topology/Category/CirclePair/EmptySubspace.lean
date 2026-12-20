@@ -44,8 +44,8 @@ namespace CirclePair
 
 variable (P : CirclePair.{u})
 
-/-- On the subspace, the action of `g * h` is that of `h` followed by that of `g`. -/
-private lemma snd_act_mul_apply (g h : Circle) (y : (forget.obj P).snd) :
+/-- On the subspace of a circle pair, `g * h` acts by acting with `h` and then with `g`. -/
+lemma snd_act_mul_apply (g h : Circle) (y : (forget.obj P).snd) :
     TopPair.Hom.snd (act P (g * h)) y =
       TopPair.Hom.snd (act P g) (TopPair.Hom.snd (act P h) y) :=
   (forget.obj P).isEmbedding_map.injective (by simp only [TopPair.Hom.w_apply, act_mul_apply])
