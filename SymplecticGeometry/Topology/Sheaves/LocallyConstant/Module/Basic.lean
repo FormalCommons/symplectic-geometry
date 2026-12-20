@@ -76,7 +76,7 @@ an open `U` are `LocallyConstant U M`, and its maps restrict functions. -/
 @[expose] def locallyConstantModuleCatPresheaf : X.Presheaf (ModuleCat.{max v w} k) where
   obj U := ModuleCat.of k (LocallyConstant U.unop M)
   map i := ModuleCat.ofHom
-    (LocallyConstant.comapₗ k ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩)
+    (LocallyConstant.comapₗ k (ContinuousMap.inclusion i.unop.le))
 
 /-- The sections of `locallyConstantModuleCatPresheaf X k M` over `U` are the locally constant
 `M`-valued functions on `U`, as a `k`-linear equivalence. -/
@@ -94,7 +94,7 @@ theorem locallyConstantModuleCatPresheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i
     (locallyConstantModuleCatPresheaf X k M).map i
         (no_index (locallyConstantModuleCatPresheafObjEquiv X k M U f)) =
       locallyConstantModuleCatPresheafObjEquiv X k M V
-        (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
+        (f.comap (ContinuousMap.inclusion i.unop.le)) :=
   (rfl)
 
 /-- The function of the restriction of a section `t` is the restriction of the function of `t`. -/
@@ -105,7 +105,7 @@ theorem locallyConstantModuleCatPresheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ
         (no_index (locallyConstantModuleCatPresheafObjEquiv X k M V).symm)
         ((locallyConstantModuleCatPresheaf X k M).map i t) =
       ((locallyConstantModuleCatPresheafObjEquiv X k M U).symm t).comap
-        ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
+        (ContinuousMap.inclusion i.unop.le) :=
   (rfl)
 
 variable (X k M)
@@ -162,7 +162,7 @@ theorem locallyConstantModuleCatSheaf_map_objEquiv {U V : (Opens X)ᵒᵖ} (i : 
     (locallyConstantModuleCatSheaf X k M).presheaf.map i
         (no_index (locallyConstantModuleCatSheafObjEquiv X k M U f)) =
       locallyConstantModuleCatSheafObjEquiv X k M V
-        (f.comap ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩) :=
+        (f.comap (ContinuousMap.inclusion i.unop.le)) :=
   (rfl)
 
 variable {X k M} in
@@ -174,7 +174,7 @@ theorem locallyConstantModuleCatSheafObjEquiv_symm_map {U V : (Opens X)ᵒᵖ} (
         (no_index (locallyConstantModuleCatSheafObjEquiv X k M V).symm)
         ((locallyConstantModuleCatSheaf X k M).presheaf.map i t) =
       ((locallyConstantModuleCatSheafObjEquiv X k M U).symm t).comap
-        ⟨Set.inclusion i.unop.le, continuous_inclusion i.unop.le⟩ :=
+        (ContinuousMap.inclusion i.unop.le) :=
   (rfl)
 
 variable {k M} {N P : Type w} [AddCommGroup N] [Module k N] [AddCommGroup P] [Module k P]

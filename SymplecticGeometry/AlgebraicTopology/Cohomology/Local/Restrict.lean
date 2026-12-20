@@ -64,13 +64,13 @@ theorem isIso_singularCohomologyMap_ofSubsetMap_inclusion {Y : Type w} [Topologi
     [T1Space Y] {O B : Set Y} (hO : IsOpen O) (hOB : O ⊆ B) {y : Y} (hy : y ∈ O) (n : ℕ) :
     IsIso (TopPair.singularCohomologyMap (R := R) (k := k) (M := M)
       (ofSubsetMap (X := TopCat.of O) (Y := TopCat.of B)
-        (TopCat.ofHom ⟨Set.inclusion hOB, continuous_inclusion hOB⟩)
+        (TopCat.ofHom (ContinuousMap.inclusion hOB))
         (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
         fun _ hw h ↦ hw (Set.inclusion_injective hOB h)) n) := by
   -- `(B, B ∖ {y})` is excised to `(O, O ∖ {y})` along the open embedding `O ↪ B`. The instance is
   -- built first and then matched with the goal: elaborating it against the goal times out.
   have hf : Topology.IsOpenEmbedding (TopCat.ofHom (X := O) (Y := B)
-      ⟨Set.inclusion hOB, continuous_inclusion hOB⟩) :=
+      (ContinuousMap.inclusion hOB)) :=
     Topology.IsOpenEmbedding.inclusion hOB (hO.preimage continuous_subtypeVal)
   have h := isIso_singularCohomologyMap_ofSubsetMap_of_isOpenEmbedding (R := R) (k := k) (M := M)
     hf (S := {⟨y, hy⟩}ᶜ) (T := {⟨y, hOB hy⟩}ᶜ)
@@ -86,7 +86,7 @@ theorem injective_singularCohomologyMap_ofSubsetMap_inclusion {Y : Type w} [Topo
     [T1Space Y] {O B : Set Y} (hO : IsOpen O) (hOB : O ⊆ B) {y : Y} (hy : y ∈ O) (n : ℕ) :
     Function.Injective (ConcreteCategory.hom (TopPair.singularCohomologyMap (R := R) (k := k)
       (M := M) (ofSubsetMap (X := TopCat.of O) (Y := TopCat.of B)
-        (TopCat.ofHom ⟨Set.inclusion hOB, continuous_inclusion hOB⟩)
+        (TopCat.ofHom (ContinuousMap.inclusion hOB))
         (B := {⟨y, hy⟩}ᶜ) (B' := {⟨y, hOB hy⟩}ᶜ)
         fun _ hw h ↦ hw (Set.inclusion_injective hOB h)) n)) :=
   have := isIso_singularCohomologyMap_ofSubsetMap_inclusion R k M hO hOB hy n

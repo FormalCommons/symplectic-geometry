@@ -472,11 +472,14 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
   -- The inclusion of `(D, D ∖ {z})` into `(B, B ∖ {z})` is an excision, since `D` is a
   -- neighbourhood of `z` in `B`.
   have hjp :
-      (⟨inclusion hDB, continuous_inclusion hDB⟩ : C(D, B)) ⁻¹' {⟨z, hDB z.property⟩} ⊆ {z} :=
-    fun w (hw : inclusion hDB w = inclusion hDB z) ↦ inclusion_injective hDB hw
+      (ContinuousMap.inclusion hDB : C(D, B)) ⁻¹' {⟨z, hDB z.property⟩} ⊆ {z} :=
+    fun w hw ↦ Subtype.ext (by simpa [Subtype.ext_iff] using hw)
   have : IsIso (localHomologyMap R _ hjp k) :=
     isIso_localHomologyMap_singleton_of_isEmbedding R (IsEmbedding.inclusion hDB) (x := z)
-      (by rw [ContinuousMap.coe_mk, range_inclusion]; exact preimage_coe_mem_nhds_subtype.2 hD)
+      (by
+        refine Filter.mem_of_superset (preimage_coe_mem_nhds_subtype.2 hD) ?_
+        rintro ⟨x, hxB⟩ (hx : x ∈ D)
+        exact ⟨⟨x, hx⟩, Subtype.ext (ContinuousMap.inclusion_apply_coe hDB _)⟩)
       hjp k
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
   refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_

@@ -416,19 +416,19 @@ variable {U} {V : Opens X} (h : U ≤ V)
 inclusion `U → X` gives the pushforward of `G` along the inclusion `U → V`. -/
 noncomputable def sheafRestrictPushforwardIsoPushforwardInclusion (G : (TopCat.of U).Sheaf A) :
     V.sheafRestrict.obj ((TopCat.Sheaf.pushforward A U.inclusion').obj G) ≅
-      (TopCat.Sheaf.pushforward A (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+      (TopCat.Sheaf.pushforward A (TopCat.ofHom (ContinuousMap.inclusion h) :
         TopCat.of U ⟶ TopCat.of V)).obj G :=
   -- the pushforward along `U → X` is the pushforward along `U → V` followed by that along
   -- `V → X`, by definition, since preimages under a composite are preimages of preimages
   V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
-    (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ : TopCat.of U ⟶ TopCat.of V)).obj G)
+    (TopCat.ofHom (ContinuousMap.inclusion h) : TopCat.of U ⟶ TopCat.of V)).obj G)
 
 /-- The isomorphism `sheafRestrictPushforwardIsoPushforwardInclusion` is the isomorphism
 `sheafRestrictPushforwardIso` of `V`, at the pushforward of `G` along `U → V`. -/
 lemma sheafRestrictPushforwardIsoPushforwardInclusion_def (G : (TopCat.of U).Sheaf A) :
     sheafRestrictPushforwardIsoPushforwardInclusion h G =
       V.sheafRestrictPushforwardIso ((TopCat.Sheaf.pushforward A
-        (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+        (TopCat.ofHom (ContinuousMap.inclusion h) :
           TopCat.of U ⟶ TopCat.of V)).obj G) :=
   (rfl)
 
@@ -441,11 +441,11 @@ lemma sheafRestrictPushforwardIsoPushforwardInclusion_hom_naturality
         (sheafRestrictPushforwardIsoPushforwardInclusion h G').hom =
       (sheafRestrictPushforwardIsoPushforwardInclusion h G).hom ≫
         (TopCat.Sheaf.pushforward A
-          (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+          (TopCat.ofHom (ContinuousMap.inclusion h) :
             TopCat.of U ⟶ TopCat.of V)).map g :=
   (V.pushforwardCompSheafRestrictIso A).hom.naturality
     ((TopCat.Sheaf.pushforward A
-      (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+      (TopCat.ofHom (ContinuousMap.inclusion h) :
         TopCat.of U ⟶ TopCat.of V)).map g)
 
 /-- For opens `U ≤ V` of `X`, the restriction to `V` of the morphism `F ⟶ ι_* G` that
@@ -460,7 +460,7 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardIncl
       V.sheafRestrict.map ((U.sheafRestrictPushforwardAdjunction A).unit.app F) ≫
         (sheafRestrictPushforwardIsoPushforwardInclusion h (U.sheafRestrict.obj F)).hom ≫
         (TopCat.Sheaf.pushforward A
-          (TopCat.ofHom ⟨Set.inclusion h, continuous_inclusion h⟩ :
+          (TopCat.ofHom (ContinuousMap.inclusion h) :
             TopCat.of U ⟶ TopCat.of V)).map g := by
   refine (congrArg (fun f ↦ V.sheafRestrict.map f ≫ _)
     ((U.sheafRestrictPushforwardAdjunction A).homEquiv_unit F G g)).trans ?_

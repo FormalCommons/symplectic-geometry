@@ -483,7 +483,7 @@ def MapsTorsionToFluxGroup
     ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
         AddCommGroup.torsion _ →
       Φ.transgressionHom hΦ hU a b₀
-          (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hS, continuous_inclusion hS⟩ z) ∈
+          (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hS) z) ∈
         fluxGroup σ
 
 theorem mapsTorsionToFluxGroup_def
@@ -495,7 +495,7 @@ theorem mapsTorsionToFluxGroup_def
         ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
             AddCommGroup.torsion _ →
           Φ.transgressionHom hΦ hU a b₀
-              (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hS, continuous_inclusion hS⟩ z) ∈
+              (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hS) z) ∈
             fluxGroup σ :=
   (Iff.rfl)
 
@@ -619,7 +619,7 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton
   rw [forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker (hD := hD) hA hG hσ hL hτ hr b₀,
     Bundle.Trivialization.mapsTorsionToFluxGroup_def]
   have hj (z) : ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩
-      (ContinuousMap.singularHomologyMap ℤ 1 ⟨inclusion hK, continuous_inclusion hK⟩ z) =
+      (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hK) z) =
       ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z :=
     (ContinuousMap.singularHomologyMap_comp _ _ z).symm
   refine ⟨fun h z hz ↦ (transgressionHom_mem_fluxGroup_iff (hD := hD) hA hG hσ hL hτ hr b₀ hΦ hU

@@ -109,9 +109,9 @@ private theorem exists_meridian_eq_one {ε : ℝ} (hε : 0 < ε)
   set z₀ : ↥(ball (0 : ℂ) δ \ {0}) := ⟨_, hz₀⟩
   set ℓ := Complex.loopAround 0 z₀
   set i : C(↥(ball (0 : ℂ) δ \ {0}), ball (0 : ℂ) δ) :=
-    ⟨inclusion sdiff_subset, continuous_inclusion _⟩
+    (ContinuousMap.inclusion sdiff_subset)
   set j : C(↥(ball (0 : ℂ) δ \ {0}), ↥(ball (0 : ℂ) ε \ {0})) :=
-    ⟨inclusion (sdiff_subset_sdiff_left hδε), continuous_inclusion _⟩
+    (ContinuousMap.inclusion (sdiff_subset_sdiff_left hδε))
   refine ⟨(k (i z₀)).1, j z₀, ?_⟩
   -- The meridian is the loop `t ↦ f (q, ℓ t)`.
   have hA : Complex.loopAround 0 (j z₀) = ℓ.map j.continuous :=
