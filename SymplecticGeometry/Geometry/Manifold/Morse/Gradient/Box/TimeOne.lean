@@ -166,16 +166,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     (B := {z | P z = 0}) (negGradientFlow_eq_self g hf hcrit) hcq hqc hρ hr
     (fun z hz ↦ (hPq z hz).2) isCompact_singleton (K := {1})
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
-  have hEᵤ0 : Eᵤ ≠ ⊥ := by
-    refine hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind ?_
-    subst hEᵤ; ext v
-    simp only [ContinuousLinearEquiv.toLinearEquiv_symm, Submodule.map_coe,
-      LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_symm_toLinearEquiv, mem_image,
-      SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe,
-      ContinuousLinearEquiv.symm_apply_eq, exists_eq_right]
-    -- The two sides differ only in typing `v` as a tangent vector or as a vector of `E`, which
-    -- `TangentSpace 𝓘(ℝ, E) c` is by definition.
-    rw [tangentSpaceCastModel_apply]; exact Iff.rfl
+  have hEᵤ0 : Eᵤ ≠ ⊥ := hc.ne_bot_of_eq_map_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ
   -- `L` and `Pᵥ` are `exp A` and `P` read in the tangent space at `c` through `ι`.
   have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
