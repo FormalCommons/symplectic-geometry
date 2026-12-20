@@ -69,15 +69,6 @@ namespace TreeCurve
 
 variable {L : Type*} {L' : Type*} (C : TreeCurve L) (e : L' ↪ L)
 
-/-- **An injective contraction collapses no component.** If the contraction map of forgetting the
-marks outside the range of `e` is injective, then no component of `C` is contracted by it. -/
-theorem not_isContractedBy_of_injective_contraction (h : Injective (C.contraction e)) (v : C.V) :
-    ¬ C.IsContractedBy e v := by
-  intro hv
-  obtain ⟨x, hx⟩ := (isContractedBy_iff e).1 hv
-  exact zero_ne_one (OnePoint.coe_injective <| (C.isClosedEmbedding_mk_sigmaMk v).injective <|
-    h ((hx ((0 : ℂ) : OnePoint ℂ)).trans (hx ((1 : ℂ) : OnePoint ℂ)).symm))
-
 /-- **The marks of `L'` keep a tree stable exactly when each component sees three of them.** The
 tree `C` with only the marks of the labels in the range of `e` is stable exactly when, onto every
 component, three labels of `L'` have marks with pairwise distinct projections. -/
@@ -86,14 +77,6 @@ theorem isStable_reindex_iff_forall_exists_injective_pointToward [Fintype L'] :
       ∀ v : C.V, ∃ q : Fin 3 ↪ L', Injective fun k ↦ C.pointToward v (e (q k)) :=
   (C.reindex e).isStable_iff_forall_exists_injective_pointToward.trans <| forall_congr' fun v ↦ by
     simp only [pointToward_reindex C e v]
-
-/-- **If no component needs to be contracted, the contraction is injective.** When the tree
-`C` with only the marks of the labels in the range of `e` is stable, the contraction map of
-forgetting the other marks is injective. -/
-theorem injective_contraction_of_isStable_reindex [Fintype L'] (h : (C.reindex e).IsStable) :
-    Injective (C.contraction e) := by
-  rw [contraction_def]
-  exact injective_stabilizeMap_of_isStable h
 
 /-- **The contraction is injective exactly when nothing needs to be contracted.** When at least
 three labels remain, the contraction map of forgetting the marks outside the range of `e` is

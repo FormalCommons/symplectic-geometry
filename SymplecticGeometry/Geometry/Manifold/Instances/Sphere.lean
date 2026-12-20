@@ -333,8 +333,8 @@ theorem hasFDerivAt_coe_comp_orientedStereographic_symm :
       ((ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ.subtypeL ∘L
         ((orientedStereographicBasis o w).repr.symm.toContinuousLinearEquiv :
           EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] (ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ))
-      (orientedStereographic o w w) := by
-  rw [orientedStereographic_apply_self, coe_comp_orientedStereographic_symm]
+      0 := by
+  rw [coe_comp_orientedStereographic_symm]
   have h : HasFDerivAt (stereoInvFunAux ((-w : sphere (0 : E) 1) : E) ∘ (↑))
       (ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ.subtypeL
       ((orientedStereographicBasis o w).repr.symm 0) := by
@@ -347,7 +347,7 @@ sends the `k`-th standard basis vector of `ℝⁿ⁺¹` to the `k`-th vector of
 `orientedStereographicBasis o w`. -/
 theorem fderiv_coe_comp_orientedStereographic_symm_single (k : Fin (n + 1)) :
     fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm)
-        (orientedStereographic o w w) (EuclideanSpace.single k 1) =
+        0 (EuclideanSpace.single k 1) =
       (orientedStereographicBasis o w k : E) := by
   rw [(hasFDerivAt_coe_comp_orientedStereographic_symm o w).fderiv,
     ContinuousLinearMap.comp_apply, LinearIsometryEquiv.coe_coe'',
@@ -359,7 +359,7 @@ inverse read in `E`, the outward normal `w` followed by `T e₀, …, T eₙ` is
 theorem volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos :
     0 < o.volumeForm (Fin.cons (w : E) fun k ↦
       fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm)
-        (orientedStereographic o w w) (EuclideanSpace.single k 1)) := by
+        0 (EuclideanSpace.single k 1)) := by
   simp_rw [fderiv_coe_comp_orientedStereographic_symm_single]
   exact volumeForm_finCons_orientedStereographicBasis_pos o w
 
@@ -375,7 +375,6 @@ theorem hasFDerivAt_one_sub_smul_coe_orientedStereographic_symm (t : ℝ) :
         (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin (n + 1))) ℝ).smulRight (w : E))
       (0, t) := by
   have hψ := hasFDerivAt_coe_comp_orientedStereographic_symm o w
-  rw [orientedStereographic_apply_self] at hψ
   have h₁ : HasFDerivAt (fun p : EuclideanSpace ℝ (Fin (n + 1)) × ℝ ↦ 1 - p.2)
       (-ContinuousLinearMap.snd ℝ _ ℝ) ((0 : EuclideanSpace ℝ (Fin (n + 1))), t) :=
     hasFDerivAt_snd.const_sub 1
@@ -394,7 +393,6 @@ theorem neg_one_pow_mul_volumeForm_snoc_smul_fderiv_coe_comp_orientedStereograph
       fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) 0
         (EuclideanSpace.single k 1)) (-(w : E))) := by
   have h := volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos o w
-  rw [orientedStereographic_apply_self] at h
   set T := fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) 0
   have hv : (Matrix.vecCons (-(w : E)) fun k ↦ c • T (EuclideanSpace.single k 1) :
       Fin (n + 1 + 1) → E) = fun i ↦ (Fin.cons (-1 : ℝ) (fun _ ↦ c) : Fin (n + 1 + 1) → ℝ) i •
@@ -430,9 +428,7 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
     0 < (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.det (Fin.cons (w : _) fun k ↦
       fderiv ℝ (((↑) : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 → _) ∘
           (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
-            w).symm)
-        (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
-          w w)
+            w).symm) 0
         (EuclideanSpace.single k 1)) := by
   rw [← Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl]
   exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w

@@ -66,7 +66,7 @@ theorem eq_sum_zsmul_singularHomologyFunctor_map_prodFiberInclusion [Fintype ι]
           (TopCat.prodFiberRetraction (TopCat.of ι) (1 : Circle) i)).hom y)).down •
       (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
         (TopCat.prodFiberInclusion (TopCat.of ι) (TopCat.of Circle) i)).hom
-        ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) := by
+        ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1) := by
   have h := congrArg (fun f ↦ f.hom y)
     (TopCat.sum_singularHomologyFunctor_map_prodFiberRetraction_comp
       (ModuleCat.of ℤ (ULift.{0} ℤ)) (TopCat.of ι) (1 : Circle) one_ne_zero)

@@ -178,7 +178,7 @@ theorem isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf (hX : IsClosed 
   (isPure_relativeConeKPresheaf S hX hN).isZero_stalk_homologyZeroSheaf_of_isZero (by
     rw [relativeConeKPresheaf_def]
     exact isZero_relativeConeKPresheafOf_obj_of_eq_empty S (n + 1)
-      relativeConeSupport_singleton_infty)
+      onePointSupport_singleton_infty)
 
 /-- **The cohomology sheaves of the relative cones on `M` and on `OnePoint X` agree on `X`.** For a
 closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`
