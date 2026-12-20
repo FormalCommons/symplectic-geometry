@@ -17,9 +17,10 @@ covers: Mathlib's instance `instIsContinuousOpensCarrierMapGrothendieckTopology`
 the source or the target of `f` is written `TopCat.of T`: the carrier of `TopCat.of T` reduces to
 `T`, and the instance is keyed on `TopCat.carrier _`.
 
-This file restates the instance for these three shapes of `f`, so that instance search finds it
-for maps into, out of, and between spaces `TopCat.of T`, such as the inclusion of an open subset.
-Each is Mathlib's instance itself.
+This file restates the instance once, for `f : TopCat.of S ⟶ TopCat.of T` over bare types `S` and
+`T`. Since `TopCat.of S` unifies with every `X : TopCat`, instance search finds this one statement
+for maps between any two spaces, whether each is written `TopCat.of T` or not, such as the
+inclusion of an open subset. It is Mathlib's instance itself.
 
 In the other direction, for an open subset `U` of `X`, Mathlib's `Opens.sheafRestrict` writes the
 inclusion of `U` as `TopCat.ofHom` of `Subtype.val`, and instance search does not identify it with
@@ -29,9 +30,8 @@ inclusion of `U` as `TopCat.ofHom` of `Subtype.val`, and instance search does no
 
 ## Main declarations
 
-* `TopologicalSpace.Opens.isContinuous_map_of_source`: for `f : TopCat.of S ⟶ Y`.
-* `TopologicalSpace.Opens.isContinuous_map_of_target`: for `f : X ⟶ TopCat.of T`.
-* `TopologicalSpace.Opens.isContinuous_map_of_source_target`: for `f : TopCat.of S ⟶ TopCat.of T`.
+* `TopologicalSpace.Opens.isContinuous_map_of_source_target`: for `f : TopCat.of S ⟶ TopCat.of T`,
+  and so for every continuous map of spaces.
 * `TopologicalSpace.Opens.isOpenEmbedding_ofHom_val`: the inclusion of an open `U`, in the form
   that `Opens.sheafRestrict` uses, is an open embedding.
 * `TopologicalSpace.Opens.isContinuous_functor_isOpenEmbedding_ofHom_val`: its image functor is
@@ -46,24 +46,13 @@ universe u
 
 namespace TopologicalSpace.Opens
 
-variable {S T : Type u} [TopologicalSpace S] [TopologicalSpace T] {X Y : TopCat.{u}}
-
-/-- Taking preimages of opens along a continuous map out of `TopCat.of S` is continuous for the
-Grothendieck topologies of open covers. -/
-instance isContinuous_map_of_source (f : TopCat.of S ⟶ Y) :
-    (Opens.map f).IsContinuous (Opens.grothendieckTopology Y)
-      (Opens.grothendieckTopology (TopCat.of S)) :=
-  instIsContinuousOpensCarrierMapGrothendieckTopology f
-
-/-- Taking preimages of opens along a continuous map into `TopCat.of T` is continuous for the
-Grothendieck topologies of open covers. -/
-instance isContinuous_map_of_target (f : X ⟶ TopCat.of T) :
-    (Opens.map f).IsContinuous (Opens.grothendieckTopology (TopCat.of T))
-      (Opens.grothendieckTopology X) :=
-  instIsContinuousOpensCarrierMapGrothendieckTopology f
+variable {S T : Type u} [TopologicalSpace S] [TopologicalSpace T] {X : TopCat.{u}}
 
 /-- Taking preimages of opens along a continuous map from `TopCat.of S` to `TopCat.of T` is
-continuous for the Grothendieck topologies of open covers. -/
+continuous for the Grothendieck topologies of open covers.
+
+The spaces are written `TopCat.of S` and `TopCat.of T` so that instance search finds this for
+maps between any two spaces, written `TopCat.of _` or not. -/
 instance isContinuous_map_of_source_target (f : TopCat.of S ⟶ TopCat.of T) :
     (Opens.map f).IsContinuous (Opens.grothendieckTopology (TopCat.of T))
       (Opens.grothendieckTopology (TopCat.of S)) :=

@@ -112,12 +112,7 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
       Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
     rw [← Nat.cast_sum]
     omega
-  · rw [liftHalfSpaceChart_source]
-    refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ?_, ?_⟩
-    · have hq : inclusion hsub (thickeningChart s J b ⟨x.val, hxsrc⟩) = ⟨_, hsub hp₀⟩ :=
-        Subtype.ext ((coe_inclusion _ _).trans (coe_thickeningChart_apply b _))
-      rwa [mem_preimage, hq]
-    · exact congrArg Subtype.val (Homeomorph.symm_apply_apply _ _)
+  · exact mem_liftHalfSpaceChart_source b e₀ hxsrc hx₀
   · rw [liftHalfSpaceChart_source]
     rintro _ ⟨q, -, rfl⟩
     dsimp only
