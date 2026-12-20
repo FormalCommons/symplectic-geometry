@@ -13,8 +13,11 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 Basic API for Tau Ceti's Serre graph `TauCeti.NodalGluing.serreGraph d` of flag-pair data `d`
 that Tau Ceti's file `TauCeti/AlgebraicGeometry/Curves/NodalGluing/SerreGraph.lean` does not
 have yet: the target of a half-edge (`TauCeti.NodalGluing.serreGraph_tgt`), beside Tau Ceti's
-`TauCeti.NodalGluing.serreGraph_src`, and the decidability of equality of half-edges when it is
-decidable for nodes.
+`TauCeti.NodalGluing.serreGraph_src`; the two ends of a half-edge `(f, b)` as the components
+`d.fst f` and `d.snd f` of its node (`TauCeti.NodalGluing.serreGraph_src_false` and its three
+siblings), stated as Tau Ceti's `TauCeti.SerreGraph.ofParent_src_true` states the ends of a
+half-edge of `TauCeti.SerreGraph.ofParent`; and the decidability of equality of half-edges when
+it is decidable for nodes.
 -/
 
 public section
@@ -28,6 +31,22 @@ node. -/
 @[simp]
 theorem serreGraph_tgt (p : Flag × Bool) : (serreGraph d).tgt p = (flagPoint d (p.1, !p.2)).1 :=
   (rfl)
+
+/-- The half-edge `(f, false)` of the Serre graph starts at the first component of the node `f`. -/
+theorem serreGraph_src_false (f : Flag) : (serreGraph d).src (f, false) = d.fst f := by
+  rw [serreGraph_src, flagPoint_false, fstPoint_def]
+
+/-- The half-edge `(f, true)` of the Serre graph starts at the second component of the node `f`. -/
+theorem serreGraph_src_true (f : Flag) : (serreGraph d).src (f, true) = d.snd f := by
+  rw [serreGraph_src, flagPoint_true, sndPoint_def]
+
+/-- The half-edge `(f, false)` of the Serre graph ends at the second component of the node `f`. -/
+theorem serreGraph_tgt_false (f : Flag) : (serreGraph d).tgt (f, false) = d.snd f := by
+  rw [serreGraph_tgt, Bool.not_false, flagPoint_true, sndPoint_def]
+
+/-- The half-edge `(f, true)` of the Serre graph ends at the first component of the node `f`. -/
+theorem serreGraph_tgt_true (f : Flag) : (serreGraph d).tgt (f, true) = d.fst f := by
+  rw [serreGraph_tgt, Bool.not_true, flagPoint_false, fstPoint_def]
 
 /-- Equality of the half-edges of the Serre graph is decidable when equality of nodes is. -/
 instance [DecidableEq Flag] : DecidableEq (serreGraph d).E :=

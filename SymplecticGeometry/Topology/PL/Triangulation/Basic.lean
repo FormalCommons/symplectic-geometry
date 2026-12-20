@@ -14,7 +14,6 @@ public import TauCeti.Topology.Triangulable.Basic
 public import Mathlib.Topology.Instances.AddCircle.Defs
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ImageComplex
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Basic
-import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
 import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import SymplecticGeometry.Analysis.Convex.SimplicialComplex.Glue
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Finite
@@ -553,7 +552,7 @@ theorem isPLMap_of_mapDomain {s : OrderedTriangulation M} {t : OrderedTriangulat
   refine ⟨FunOnFinite.continuousLinearMap ℝ ℝ φ, ?_, fun y => ?_⟩
   · exact TauCeti.isPLOn_continuousAffineMap
       (FunOnFinite.continuousLinearMap ℝ ℝ φ).toContinuousAffineMap _
-  · rw [hf, FunOnFinite.coe_continuousLinearMap, FunOnFinite.linearMap_coe]
+  · rw [hf, FunOnFinite.continuousLinearMap_coe]
 
 /-- A map that, read through the triangulations, is the realization of a simplicial map is
 piecewise linear. -/
