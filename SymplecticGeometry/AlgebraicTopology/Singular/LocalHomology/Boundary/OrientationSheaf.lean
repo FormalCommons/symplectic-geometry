@@ -180,6 +180,9 @@ transport by `e` at interior points in local homology
 
 ## References
 
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local homology of
+  a manifold with coefficients in a ring, for the nontriviality of the stalks).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Appendix A.6: Definition A.6.2 and Lemma A.6.4
   (Lemma A.6.3 in arXiv:1309.2370v4).
