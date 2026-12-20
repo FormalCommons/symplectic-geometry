@@ -138,10 +138,9 @@ theorem toFinsetFinsupp_relativeTopCyclesMap_apply (hf : ∀ σ ∈ K, StrictMon
 theorem relativeTopCyclesMap_id (hK : K.map id ≤ K)
     (hB : (K.pseudomanifoldBoundary k).map id ≤ K.pseudomanifoldBoundary k) :
     relativeTopCyclesMap R hK hB = LinearMap.id := by
-  have h : addSingletonsMap id hK = SimplicialMap.id _ := DFunLike.ext _ _ fun _ ↦ by simp
   ext z : 2
-  rw [coe_relativeTopCyclesMap_apply, h, OrderedSimplicialChain.map_id, LinearMap.id_apply,
-    LinearMap.id_apply]
+  rw [coe_relativeTopCyclesMap_apply, addSingletonsMap_id, OrderedSimplicialChain.map_id,
+    LinearMap.id_apply, LinearMap.id_apply]
 
 /-- `relativeTopCyclesMap` of a composite of vertex maps is the composite of the maps. -/
 theorem relativeTopCyclesMap_comp {τ : Type*} [LinearOrder τ]
@@ -155,9 +154,8 @@ theorem relativeTopCyclesMap_comp {τ : Type*} [LinearOrder τ]
       relativeTopCyclesMap R hK' hB' ∘ₗ relativeTopCyclesMap R hK hB := by
   ext z : 2
   simp only [LinearMap.comp_apply, coe_relativeTopCyclesMap_apply]
-  rw [← LinearMap.comp_apply, ← OrderedSimplicialChain.map_comp]
-  congr 2
-  exact DFunLike.ext _ _ fun v ↦ by simp
+  rw [← LinearMap.comp_apply, ← OrderedSimplicialChain.map_comp,
+    addSingletonsMap_comp hK hK' hKc]
 
 /-- `relativeTopCyclesMap` commutes with the change of coefficients along a ring isomorphism
 `e : R ≃+* S`. -/
@@ -197,7 +195,7 @@ theorem relativeMap_relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstrac
   rw [← LinearMap.comp_apply, ← OrderedSimplicialChain.map_comp, ← LinearMap.comp_apply,
     ← OrderedSimplicialChain.map_comp]
   congr 2
-  exact DFunLike.ext _ _ fun v ↦ by simp
+  exact DFunLike.coe_injective (by simp)
 
 /-- The identification of relative top cycles with top-degree relative homology is natural: for
 a simplicial map `g : A → A'` of ambient complexes sending the faces of `K` to faces of `K'` and
