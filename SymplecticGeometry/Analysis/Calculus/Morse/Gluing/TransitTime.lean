@@ -440,8 +440,8 @@ theorem exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs [CompleteSpace 
     exact (abs_sub _ _).trans (by linarith)
 
 omit [NormedSpace ℝ Eᵤ] in
-/-- **The level transit time as gluing coordinate.** Let `Q` be a compact set of a Hausdorff
-space, `T` a real number, and `e` a continuous map on `[0, e ^ (-T)] × Q` that sends each
+/-- **The level transit time as gluing coordinate.** Let `Q` be a compact Hausdorff subspace
+of `X`, `T` a real number, and `e` a continuous map on `[0, e ^ (-T)] × Q` that sends each
 `(τ, p)` with `τ > 0` to a glued pair of `p` of transit time `-log τ`
 (`SymplecticGeometry.boxGluingPairs`). Let `ℓ` and `ℓ'` be real maps on `Eₛ × Eᵤ` such that the
 correction `κ x = ℓ' x.2 - ℓ x.1` is continuous on the glued pairs of transit time at least
@@ -453,7 +453,7 @@ correction `κ x = ℓ' x.2 - ℓ x.1` is continuous on the glued pairs of trans
 positive continuous function on `Q`, which is compact and a neighbourhood of each `(0, p)`,
 `p ∈ Q`, within `[0, ∞) × Q`. -/
 theorem exists_homeomorph_exp_neg_of_mem_boxGluingPairs {X : Type*} [TopologicalSpace X]
-    [T2Space X] {Q : Set X} (hQ : IsCompact Q) {ρ₀ ρ₀' T T₃ R θ : ℝ} {γ : X → Eᵤ → Eₛ}
+    {Q : Set X} [T2Space Q] (hQ : IsCompact Q) {ρ₀ ρ₀' T T₃ R θ : ℝ} {γ : X → Eᵤ → Eₛ}
     {η : X → Eₛ → Eᵤ} {ℓ ℓ' : Eₛ × Eᵤ → ℝ}
     {e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hec : Continuous e)
     (he : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
