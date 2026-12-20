@@ -61,7 +61,9 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   `CategoryTheory.Functor.orderedCechD_comp_orderedCechD`, which pairs the same terms for the
   ordered Čech differential.
 * `TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr`: the face operator commutes with a
-  relabelling of the vertices that is strictly monotone on each set in the support.
+  relabelling of the vertices that is strictly monotone on each set in the support, and
+  `TauCeti.IntervalDiagram.flagFaceSum_mapDomain_map`: likewise with the pushforward along an
+  embedding of the vertices.
 * `TauCeti.IntervalDiagram.flagFaceSum_single_eq_sum_fin`: the faces of a set, indexed by the
   position of the removed vertex.
 * `TauCeti.IntervalDiagram.staircaseSum_eq`: the signed staircase sum of sets with `p + 1` and
@@ -285,6 +287,32 @@ theorem flagFaceSum_domCongr_finsetCongr (e : α ≃ β) {x : Finset α →₀ �
   refine sum_congr rfl fun s hs ↦ ?_
   rw [← Finsupp.smul_single_one, map_zsmul, map_zsmul, Finsupp.domCongr_apply,
     Finsupp.equivMapDomain_single, map_zsmul, map_zsmul, Equiv.finsetCongr_apply, key s hs]
+
+/-- The face operator commutes with the pushforward along an embedding `e` of the vertices, on
+functions `x` such that `e` is strictly monotone on each set in the support of `x`. -/
+theorem flagFaceSum_mapDomain_map (e : α ↪ β) {x : Finset α →₀ ℤ}
+    (hx : ∀ s ∈ x.support, StrictMonoOn e s) :
+    flagFaceSum (Finsupp.mapDomain (Finset.map e) x) =
+      Finsupp.mapDomain (Finset.map e) (flagFaceSum x) := by
+  classical
+  have key : ∀ s ∈ x.support, flagFaceSum (Finsupp.single (s.map e) (1 : ℤ)) =
+      Finsupp.mapDomain (Finset.map e) (flagFaceSum (Finsupp.single s 1)) := by
+    intro s hs
+    rcases le_or_gt 2 #s with h2 | h2
+    · rw [flagFaceSum_single_of_two_le (by rwa [card_map]), flagFaceSum_single_of_two_le h2,
+        one_smul, one_smul, Finsupp.mapDomain_finsetSum, sum_map]
+      refine sum_congr rfl fun v hv ↦ ?_
+      rw [Finsupp.mapDomain_smul, Finsupp.mapDomain_single, map_erase, filter_map, card_map]
+      congr 3
+      exact filter_congr fun w hw ↦ (hx s hs).lt_iff_lt hw hv
+    · rw [flagFaceSum_single_of_card_le_one (by rw [card_map]; omega),
+        flagFaceSum_single_of_card_le_one (by omega), Finsupp.mapDomain_zero]
+  conv_lhs => rw [← x.sum_single]
+  conv_rhs => rw [← x.sum_single]
+  simp only [Finsupp.sum, Finsupp.mapDomain_finsetSum, map_sum]
+  refine sum_congr rfl fun s hs ↦ ?_
+  rw [← Finsupp.smul_single_one, Finsupp.mapDomain_smul, Finsupp.mapDomain_single, map_zsmul,
+    map_zsmul, Finsupp.mapDomain_smul, key s hs]
 
 /-- The face operator commutes with the relabelling `toLex ∘ ofLinearExtension` of the vertices
 from `LinearExtension (S × T)` to `S ×ₗ T` on functions supported on flags: on a flag the order of
