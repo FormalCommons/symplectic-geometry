@@ -74,7 +74,6 @@ theorem _root_.Flow.hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas {ϕ : F
     HasDerivAt (fun u ↦ fderiv ℝ (q ∘ ϕ u ∘ q.symm) z)
       ((fderiv ℝ (mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm V) ((q ∘ ϕ s ∘ q.symm) z)).comp
         (fderiv ℝ (q ∘ ϕ s ∘ q.symm) z)) s := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := 2) (by norm_num)
   let ψ : ℝ → E → E := fun u ↦ q ∘ ϕ u ∘ q.symm
   set W := mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm V
   set w := ψ s z

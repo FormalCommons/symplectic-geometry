@@ -98,19 +98,17 @@ theorem isIso_singularHomologyMap_base_map_of_excision {C : Type*} [Category C] 
     (hcov : interior (Set.range (TopPair.Hom.fst (forget.map f))) ∪
       interior (Set.range (forget.obj Q).map) = Set.univ) (n : ℕ) :
     IsIso (TopPair.singularHomologyMap (base.map f) M n) := by
-  have hr (R : CirclePair.{u}) : Set.range (base.obj R).map = baseSubset R :=
-    TopPair.range_ofSubset_map (B := baseSubset R)
   refine TopPair.isIso_singularHomologyMap_of_open_cover M (base.map f)
     (base_map_fst f ▸ isEmbedding_baseSpaceMap hf) (fun x hx ↦ ?_)
     (fun b : Bool ↦ bif b then interior (Set.range (baseSpaceMap f)) else interior (baseSubset Q))
     (fun b ↦ by cases b <;> exact isOpen_interior)
     (Set.union_eq_iUnion.symm.trans (interior_range_baseSpaceMap_union_interior_baseSubset f hcov))
     (fun b ↦ ?_) n
-  · rw [hr, base_map_fst_apply] at hx
-    rw [hr]
+  · rw [range_base_obj_map, base_map_fst_apply] at hx
+    rw [range_base_obj_map]
     exact (mem_baseSubset_iff_baseSpaceMap_mem f hsub x).2 hx
   · cases b
-    · exact Or.inl (interior_subset.trans (hr Q).ge)
+    · exact Or.inl (interior_subset.trans (range_base_obj_map Q).ge)
     · exact Or.inr (interior_subset.trans (by rw [base_map_fst]; exact le_rfl))
 
 end circleBorel
