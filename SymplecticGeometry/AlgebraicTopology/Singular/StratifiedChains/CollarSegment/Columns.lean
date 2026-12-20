@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.ClosedStratumColumns
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongToCompl
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.Basic
 
 /-!
 # The columns of the stratified chains of a closed stratum along the collar segment family
