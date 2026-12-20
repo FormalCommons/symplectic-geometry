@@ -18,6 +18,7 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
+import TauCeti.LinearAlgebra.Determinant.Cons
 
 /-!
 # Maps into a unit sphere that are smooth within a set, on a set or at a point
@@ -58,7 +59,12 @@ the standard basis to that orthonormal basis
 (`fderiv_coe_comp_orientedStereographic_symm_single`), so that `w, T e₀, …, T eₙ` is a positive
 basis of `E` (`volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`); for
 `E = ℝⁿ⁺²` with its standard orientation, the matrix with these columns has positive
-determinant (`det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`).
+determinant (`det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`). Hence, for a
+continuous linear map `L : ℝⁿ⁺² → ℝⁿ⁺¹`, the determinant of `L ∘ T` has the sign of the matrix
+of `u ↦ (⟪w, u⟫, L u)`
+(`sign_det_comp_fderiv_coe_comp_orientedStereographic_symm`), by a bordered determinant identity
+(`det_finCases_inner_mul_det_finCons`) derived from Tau Ceti's
+`TauCeti.det_cons_of_apply_eq_zero`.
 
 In these coordinates, the radial map `(u, s) ↦ (1 - s) • ψ u` of the sphere times a depth `s`,
 with `ψ` the inverse of the chart read in `E`, has at `(0, t)` the derivative
@@ -432,6 +438,78 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
         (EuclideanSpace.single k 1)) := by
   rw [← Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl]
   exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w
+
+/-- Let `w` be a unit vector of `ℝⁿ⁺²`, `v₀, …, vₙ` vectors orthogonal to `w`, and
+`L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Let `M` be the matrix of `u ↦ (⟪w, u⟫, L u)` in the
+standard bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. Then `det M` times the determinant
+of the vectors `w, v₀, …, vₙ` in the standard basis is the determinant of the matrix with columns
+`L v₀, …, L vₙ`. The proof applies Tau Ceti's `TauCeti.det_cons_of_apply_eq_zero` in the dual of
+`ℝⁿ⁺²`, the vectors being read in the double dual. -/
+theorem det_finCases_inner_mul_det_finCons {n : ℕ}
+    {w : EuclideanSpace ℝ (Fin (n + 1 + 1))} (hw : ‖w‖ = 1)
+    (L : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
+    {v : Fin (n + 1) → EuclideanSpace ℝ (Fin (n + 1 + 1))} (hv : ∀ k, ⟪w, v k⟫ = 0) :
+    (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
+        Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det *
+      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.det (Fin.cons w v) =
+    (Matrix.of fun k l ↦ L (v l) k : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).det := by
+  have h := TauCeti.det_cons_of_apply_eq_zero (Dual.eval ℝ _ w) (Dual.eval ℝ _ ∘ v) (innerₛₗ ℝ w)
+    (fun k ↦ (EuclideanSpace.proj k : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] ℝ).toLinearMap ∘ₗ
+      L.toLinearMap) (by simpa using hv)
+  rw [Dual.eval_apply, innerₛₗ_apply_apply, real_inner_self_eq_norm_sq, hw, one_pow,
+    one_mul] at h
+  have hL : ∀ (k : Fin (n + 1)) (u : EuclideanSpace ℝ (Fin (n + 1 + 1))),
+      ∑ l, u l * L (EuclideanSpace.single l 1) k = L u k := by
+    intro k u
+    conv_rhs => rw [← (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.sum_repr u]
+    simp [map_sum, map_smul]
+  have hin : ∀ u : EuclideanSpace ℝ (Fin (n + 1 + 1)), ∑ l, w l * u l = ⟪w, u⟫ := by
+    simp [PiLp.inner_apply, mul_comm]
+  rw [Basis.det_apply, ← Matrix.det_mul]
+  convert h using 2
+  · ext i j
+    refine Fin.cases ?_ (fun k ↦ ?_) i <;> refine Fin.cases ?_ (fun l ↦ ?_) j <;>
+      simp [Matrix.mul_apply, Basis.toMatrix_apply, mul_comm, hin, hL]
+  · ext k l
+    simp
+
+/-- Let `T` be the derivative at `0` of the inverse of the oriented stereographic chart of the unit
+sphere of `ℝⁿ⁺²` at `w`, read in `ℝⁿ⁺²`, and `L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Then
+`L ∘ T` has determinant of the same sign as the matrix of `u ↦ (⟪w, u⟫, L u)` in the standard
+bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. -/
+theorem sign_det_comp_fderiv_coe_comp_orientedStereographic_symm {n : ℕ}
+    (w : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1)
+    (L : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1))) :
+    SignType.sign (L ∘L fderiv ℝ ((Subtype.val : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
+        EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘
+          (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+            w).symm) 0).det =
+      SignType.sign (Matrix.of fun i j ↦
+        Fin.cases ((w : EuclideanSpace ℝ (Fin (n + 1 + 1))) j)
+          (fun k ↦ L (EuclideanSpace.single j 1) k) i :
+            Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det := by
+  set T := fderiv ℝ ((Subtype.val : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
+    EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘
+      (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+        w).symm) 0
+  -- The vectors `T eₖ` are tangent to the sphere at `w`.
+  have hv : ∀ k, ⟪(w : EuclideanSpace ℝ (Fin (n + 1 + 1))),
+      T (EuclideanSpace.single k 1)⟫ = 0 := by
+    intro k
+    rw [fderiv_coe_comp_orientedStereographic_symm_single]
+    have := (orientedStereographicBasis
+      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation w k).property
+    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at this
+    simpa [inner_neg_left] using this
+  have hLT : (L ∘L T).det =
+      (Matrix.of fun k l ↦ L (T (EuclideanSpace.single l 1)) k :
+        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).det := by
+    rw [ContinuousLinearMap.det,
+      ← LinearMap.det_toMatrix (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis]
+    refine congrArg Matrix.det (Matrix.ext fun k l ↦ ?_)
+    simp [LinearMap.toMatrix_apply]
+  rw [hLT, ← det_finCases_inner_mul_det_finCons (norm_eq_of_mem_sphere w) L hv, sign_mul,
+    sign_pos (det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos w), mul_one]
 
 /-- For the unit sphere of `ℝⁿ⁺²` with its standard orientation and a depth `t < 1`, the
 derivative `D (v, r) = (1 - t) • T v - r • w` at `(0, t)` of the radial map

@@ -36,23 +36,15 @@ the standard one
 `TauCeti.localHomologyMap_localOrientationEquiv_symm_eq_sign_det_smul` gives the local index as
 `(-1) ^ n` times the sign of the determinant of `G' ∘ T`, where `T` is the derivative at `0` of
 the inverse of `φ`, read in `E`. Finally `sign (det (G' ∘ T)) = sign (det M)`
-(`TauCeti.sign_det_comp_fderiv_coe_comp_orientedStereographic_symm`,
-from `TauCeti.det_finCases_inner_mul_det_finCons`): if `P` is the matrix with columns
-`w, T e₀, …, T eₙ`, which has positive determinant, then `M * P` has first row `(1, 0, …, 0)`,
-since `w` is a unit vector orthogonal to the image of `T`, and the minor left after deleting its
-first row and column is the matrix of `G' ∘ T`.
+(`SymplecticGeometry.sign_det_comp_fderiv_coe_comp_orientedStereographic_symm`, in the file of
+the chart): if `P` is the matrix with columns `w, T e₀, …, T eₙ`, which has positive determinant,
+then `M * P` has first row `(1, 0, …, 0)`, since `w` is a unit vector orthogonal to the image of
+`T`, and the minor left after deleting its first row and column is the matrix of `G' ∘ T`.
 
 ## Main results
 
 * `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`: the local index
   of a map on an open subset of the sphere at a regular zero is `(-1) ^ n * sign (det M)`.
-* `TauCeti.sign_det_comp_fderiv_coe_comp_orientedStereographic_symm`: the sign of the determinant
-  of `L ∘ T`, for `T` the derivative of the inverse stereographic chart, is that of the matrix of
-  `u ↦ (⟪w, u⟫, L u)`.
-* `TauCeti.det_finCases_inner_mul_det_finCons`: for a unit vector `w` of `ℝⁿ⁺²`, vectors
-  `v₀, …, vₙ` orthogonal to it and a linear map `L : ℝⁿ⁺² → ℝⁿ⁺¹`, the determinant of the matrix
-  of `u ↦ (⟪w, u⟫, L u)` times that of the matrix with columns `w, v₀, …, vₙ` is the determinant
-  of the matrix with columns `L v₀, …, L vₙ`.
 
 ## References
 
@@ -73,84 +65,6 @@ namespace TauCeti
 variable {n : ℕ}
 
 attribute [local instance] finrank_euclideanSpace_fin_succ_fact
-
-/-- Let `w` be a unit vector of `ℝⁿ⁺²`, `v₀, …, vₙ` vectors orthogonal to `w`, and
-`L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Let `M` be the matrix of `u ↦ (⟪w, u⟫, L u)` in the
-standard bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. Then `det M` times the determinant
-of the vectors `w, v₀, …, vₙ` in the standard basis is the determinant of the matrix with columns
-`L v₀, …, L vₙ`. -/
-theorem det_finCases_inner_mul_det_finCons
-    {w : EuclideanSpace ℝ (Fin (n + 1 + 1))} (hw : ‖w‖ = 1)
-    (L : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
-    {v : Fin (n + 1) → EuclideanSpace ℝ (Fin (n + 1 + 1))} (hv : ∀ k, ⟪w, v k⟫_ℝ = 0) :
-    (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
-        Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det *
-      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.det (Fin.cons w v) =
-    (Matrix.of fun k l ↦ L (v l) k : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).det := by
-  set b := (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis
-  have hL : ∀ (k : Fin (n + 1)) (u : EuclideanSpace ℝ (Fin (n + 1 + 1))),
-      ∑ l, L (EuclideanSpace.single l 1) k * u l = L u k := by
-    intro k u
-    conv_rhs => rw [← b.sum_repr u]
-    simp [b, map_sum, map_smul, mul_comm]
-  have hin : ∀ u : EuclideanSpace ℝ (Fin (n + 1 + 1)), ∑ l, w l * u l = ⟪w, u⟫_ℝ := by
-    intro u
-    simp [PiLp.inner_apply, mul_comm]
-  rw [Module.Basis.det_apply, ← Matrix.det_mul, Matrix.det_succ_row_zero, Fin.sum_univ_succ]
-  have h0 : ∀ j : Fin (n + 1), ((Matrix.of fun i j ↦ Fin.cases (w j)
-      (fun k ↦ L (EuclideanSpace.single j 1) k) i :
-        Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ) *
-          b.toMatrix (Fin.cons w v)) 0 j.succ = 0 := by
-    intro j
-    simp [Matrix.mul_apply, Module.Basis.toMatrix_apply, b, hin, hv]
-  simp only [h0, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
-  have h00 : ((Matrix.of fun i j ↦ Fin.cases (w j)
-      (fun k ↦ L (EuclideanSpace.single j 1) k) i :
-        Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ) * b.toMatrix (Fin.cons w v)) 0 0 = 1 := by
-    simp [Matrix.mul_apply, Module.Basis.toMatrix_apply, b, hin, hw]
-  rw [h00]
-  simp only [Fin.val_zero, pow_zero, one_mul, Fin.succAbove_zero]
-  congr 1
-  ext k l
-  simp [Matrix.mul_apply, Module.Basis.toMatrix_apply, b, hL]
-
-/-- Let `T` be the derivative at `0` of the inverse of the oriented stereographic chart of the unit
-sphere of `ℝⁿ⁺²` at `w`, read in `ℝⁿ⁺²`, and `L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Then
-`L ∘ T` has determinant of the same sign as the matrix of `u ↦ (⟪w, u⟫, L u)` in the standard
-bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. -/
-theorem sign_det_comp_fderiv_coe_comp_orientedStereographic_symm
-    (w : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1)
-    (L : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1))) :
-    SignType.sign (L ∘L fderiv ℝ ((Subtype.val : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
-        EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘
-          (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
-            w).symm) 0).det =
-      SignType.sign (Matrix.of fun i j ↦
-        Fin.cases ((w : EuclideanSpace ℝ (Fin (n + 1 + 1))) j)
-          (fun k ↦ L (EuclideanSpace.single j 1) k) i :
-            Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det := by
-  set T := fderiv ℝ ((Subtype.val : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
-    EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘
-      (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
-        w).symm) 0
-  -- The vectors `T eₖ` are tangent to the sphere at `w`.
-  have hv : ∀ k, ⟪(w : EuclideanSpace ℝ (Fin (n + 1 + 1))),
-      T (EuclideanSpace.single k 1)⟫_ℝ = 0 := by
-    intro k
-    rw [fderiv_coe_comp_orientedStereographic_symm_single]
-    have := (orientedStereographicBasis
-      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation w k).property
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at this
-    simpa [inner_neg_left] using this
-  have hLT : (L ∘L T).det =
-      (Matrix.of fun k l ↦ L (T (EuclideanSpace.single l 1)) k :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ).det := by
-    rw [ContinuousLinearMap.det,
-      ← LinearMap.det_toMatrix (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis]
-    refine congrArg Matrix.det (Matrix.ext fun k l ↦ ?_)
-    simp [LinearMap.toMatrix_apply]
-  rw [hLT, ← det_finCases_inner_mul_det_finCons (norm_eq_of_mem_sphere w) L hv, sign_mul,
-    sign_pos (det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos w), mul_one]
 
 /-- **The local index on the disc-boundary sphere at a regular zero.** Let `S` be the unit sphere
 of `E = ℝⁿ⁺²`, oriented by `TauCeti.diskBoundarySphereOrientation (n + 1)`, `W` an open subset
