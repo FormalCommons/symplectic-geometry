@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.CategoryTheory.Action.Trivial
 public import SymplecticGeometry.Topology.Category.CirclePair
 
 /-!
@@ -12,9 +13,10 @@ public import SymplecticGeometry.Topology.Category.CirclePair
 
 Every topological pair `(X, A)` is a circle pair for the trivial action of `Circle`, by which each
 `g` acts as the identity of the pair; it is jointly continuous, being the projection
-`Circle × X → X`. Every map of pairs is equivariant for these actions. This gives the functor
-`SymplecticGeometry.CirclePair.trivial : TopPair ⥤ CirclePair`, whose objects are Mathlib's
-trivial actions `Action.trivial Circle`, and which is a section of the forgetful functor:
+`Circle × X → X`. So the functor `Action.trivialFunctor TopPair Circle` of trivial
+actions lifts to the functor `SymplecticGeometry.CirclePair.trivial : TopPair ⥤ CirclePair`,
+whose objects are Mathlib's trivial actions `Action.trivial Circle`, and which is a section of the
+forgetful functor:
 `SymplecticGeometry.CirclePair.trivialCompForgetIso : trivial ⋙ forget ≅ 𝟭 TopPair`, by
 identities.
 
@@ -53,15 +55,16 @@ namespace CirclePair
 
 /-- **The trivial action of the circle**, as the functor `TopPair ⥤ CirclePair` that gives every
 pair the trivial action of `Circle` (Mathlib's `Action.trivial`), and every map of pairs, which is
-then equivariant, as a morphism of circle pairs. -/
+then equivariant, as a morphism of circle pairs. It is the lift of
+`Action.trivialFunctor TopPair Circle` to circle pairs, since these actions are
+jointly continuous. -/
 -- Exposed so that the pairs and maps underlying it are definitionally those it starts from.
 @[expose]
-def trivial : TopPair.{u} ⥤ CirclePair.{u} where
-  obj Q := ⟨Action.trivial Circle Q, (isContinuousAction_iff _).2 <| continuous_snd.congr fun g ↦
-    -- `g.1` acts by the identity of `Q`.
-    congrArg (fun h : Q ⟶ Q ↦ TopPair.Hom.fst h g.2) (End.one_asHom Q).symm⟩
-  map f := ObjectProperty.homMk
-    { hom := f, comm := fun _ ↦ (Category.id_comp f).trans (Category.comp_id f).symm }
+def trivial : TopPair.{u} ⥤ CirclePair.{u} :=
+  isContinuousAction.lift (Action.trivialFunctor TopPair.{u} Circle) fun Q ↦
+    (isContinuousAction_iff _).2 <| continuous_snd.congr fun g ↦
+      -- `g.1` acts by the identity of `Q`.
+      congrArg (fun h : Q ⟶ Q ↦ TopPair.Hom.fst h g.2) (End.one_asHom Q).symm
 
 /-- The pair underlying the circle pair `trivial.obj Q` is `Q`. -/
 @[simp]
