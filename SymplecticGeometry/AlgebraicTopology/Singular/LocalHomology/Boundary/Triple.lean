@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Homeomorph
 import all SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
 import SymplecticGeometry.Topology.Category.TopTriple
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # The triple of a point of a collar and the segment below it
@@ -479,7 +480,7 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
       (by
         refine Filter.mem_of_superset (preimage_coe_mem_nhds_subtype.2 hD) ?_
         rintro ⟨x, hxB⟩ (hx : x ∈ D)
-        exact ⟨⟨x, hx⟩, Subtype.ext (ContinuousMap.inclusion_apply_coe hDB _)⟩)
+        exact ⟨⟨x, hx⟩, by simp⟩)
       hjp k
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
   refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_

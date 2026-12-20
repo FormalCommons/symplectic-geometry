@@ -12,6 +12,7 @@ public import TauCeti.Topology.ConnectedComponents
 import SymplecticGeometry.Geometry.Symplectic.Manifold.Opens
 import TauCeti.Geometry.Manifold.ContMDiff.Subtype
 import TauCeti.Topology.Homeomorph.Pi
+import TauCeti.Topology.Sets.Opens.SubtypeVal
 
 /-!
 # The spaces of nondegenerate and of symplectic forms over the components
@@ -163,7 +164,7 @@ theorem continuous_tangentEquiv_symm_ofDisjointCover_opens :
     -- On `D x`, the frame coordinates of the glued form are those of its `c`-th form, composed
     -- with the inclusion `j` of `D x` into its preimage in `c.opens`.
     let j : C^((⊤ : ℕ∞) : WithTop ℕ∞)⟮I, D x; I,
-        (D x).comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(c.opens, M))⟯ :=
+        (D x).comap c.opens.subtypeVal⟯ :=
       ⟨fun z ↦ ⟨Opens.inclusion (hDU x) z, z.property⟩,
         (TauCeti.ContMDiff.subtypeVal_comp_iff _ _).mp (contMDiff_inclusion (hDU x))⟩
     refine ((ContMDiffMap.continuous_comp_manifoldWeakWhitney.comp
