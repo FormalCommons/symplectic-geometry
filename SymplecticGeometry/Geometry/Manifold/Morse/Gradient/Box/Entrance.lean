@@ -167,17 +167,13 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
     L₁.norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq A hc (hL₁A v)
   have hC₂ (v : E) : ‖(1 - P) v‖ ≤ ‖L₂‖ * ‖A‖ / c * ‖L₂ ((1 - P) v)‖ :=
     L₂.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner A hc (hL₂A v)
-  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
-    norm_le_zero_iff.1 ((hC₁ v).trans_eq (by rw [h, norm_zero, mul_zero]))
-  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
-    norm_le_zero_iff.1 ((hC₂ v).trans_eq (by rw [h, norm_zero, mul_zero]))
   -- Near `a`, the stable component decreases along orbits that end in the cone.
   obtain ⟨R, hR, hdec⟩ := exists_pos_forall_norm_lt_of_negGradientFlow g hf hcrit hA hP hAP hq haq
     hqa hqd L₁ L₂ hc hL₁A hL₂A
   -- The face inequalities.
   obtain ⟨r₁, hr₁, δ₁, hδ₁, hface⟩ :=
-    exists_pos_forall_lt_comp_symm_and_comp_symm_lt g ha hA hP hAP hα hs hu haq hqa hqd L₁ L₂ hL₁
-      hL₂
+    exists_pos_forall_lt_comp_symm_and_comp_symm_lt g ha hA hP hAP hα hs hu haq hqa hqd L₁ L₂ hC₁
+      hC₂
   -- Orbits starting near `a` and staying at or above the level of `a` stay where `hdec` holds.
   set U := q.source ∩ q ⁻¹' ball 0 R
   have hU : U ∈ 𝓝 a := inter_mem (q.open_source.mem_nhds haq)

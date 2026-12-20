@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
 public import TauCeti.Topology.OpenPartialHomeomorph.Ball
-import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.HalfSpace
 import SymplecticGeometry.Topology.Algebra.Module.HalfSpace
@@ -91,9 +90,8 @@ the target of `φ` is connected: it is the image under `φ.symm` of the ball, wh
 theorem isConnected_source_inter_preimage_ball_halfSpace (hr : 0 < r)
     (hc : ball c r ⊆ φ.target) : IsConnected (φ.source ∩ φ ⁻¹' ball c r) := by
   rw [← φ.symm_image_eq_source_inter_preimage hc]
-  refine IsConnected.image ⟨⟨c, mem_ball_self hr⟩, ?_⟩ _ (φ.continuousOn_symm.mono hc)
-  rw [← IsInducing.subtypeVal.isPreconnected_image, Subtype.image_ball]
-  exact ((convex_ball _ _).inter (convex_halfSpace_ge f.toLinearMap.isLinear 0)).isPreconnected
+  exact .image ⟨⟨c, mem_ball_self hr⟩, f.isPreconnected_ball_halfSpace c r⟩ _
+    (φ.continuousOn_symm.mono hc)
 
 /-- Let `φ : M → {x | 0 ≤ f x}` be a chart, with `f ≠ 0`, and let `S` be a set of points of `M`
 which, on the source of `φ`, are those that `φ` sends to the open half-space `f > 0`, such as the
@@ -110,14 +108,9 @@ theorem isConnected_source_inter_preimage_ball_inter_halfSpace (hf : f ≠ 0) (h
     exact ⟨fun ⟨⟨hy, hyb⟩, hyS⟩ ↦ ⟨hy, hyb, (hS y hy).1 hyS⟩,
       fun ⟨hy, hyb, hyf⟩ ↦ ⟨⟨hy, hyb⟩, (hS y hy).2 hyf⟩⟩
   rw [hT]
-  refine IsConnected.image ?_ _ (φ.continuousOn_symm.mono (inter_subset_left.trans hc))
-  have hcl : (c : E) ∈ closure {x : E | 0 < f x} := by
-    rw [f.closure_setOfPred_pos hf]
-    exact c.property
-  obtain ⟨y, hy, hyc⟩ := Metric.mem_closure_iff.1 hcl r hr
-  refine ⟨⟨⟨y, (show 0 < f y from hy).le⟩, by rwa [mem_ball, Subtype.dist_eq, dist_comm],
-    f.mem_openHalfSpace.2 hy⟩, ?_⟩
-  exact f.isPreconnected_ball_inter_openHalfSpace c r
+  refine .image ⟨?_, f.isPreconnected_ball_inter_openHalfSpace c r⟩ _
+    (φ.continuousOn_symm.mono (inter_subset_left.trans hc))
+  exact (f.dense_openHalfSpace hf).inter_open_nonempty _ isOpen_ball ⟨c, mem_ball_self hr⟩
 
 /-- For a chart `φ : M → {x | 0 ≤ f x}`, with `E` proper, such as a finite-dimensional space, the
 preimage under `φ` of a closed ball of the half-space that lies in the target of `φ` is compact. -/

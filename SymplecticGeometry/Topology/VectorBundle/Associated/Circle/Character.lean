@@ -49,7 +49,10 @@ weight `k` is read as an integer, so that `𝕃 k` for `k : ℕ` is the line of 
 The circle acts simply transitively on the unit circle of its line of weight one: for every unit
 vector `v`, the orbit map `g ↦ g • v` is a homeomorphism from `Circle` onto the unit sphere, for the
 action by isometries `TauCeti.Sphere.instMulActionOfIsIsometricSMul`
-(`TauCeti.CharacterLine.isHomeomorph_smul_sphere`).
+(`TauCeti.CharacterLine.isHomeomorph_smul_sphere`). The same holds for its action by
+multiplication on the unit circle of `ℂ` lifted to any universe, `ULift ℂ`
+(`Circle.isHomeomorph_smul_sphere_ulift`), the model fibre of a line bundle associated with a
+principal `Circle`-bundle over a base in that universe.
 
 The inner products built from those of `ℂ` and the linear isometry `toComplexLIE` follow Tau
 Ceti's model of the determinant line of a `Spinᶜ` structure,
@@ -252,6 +255,43 @@ theorem isHomeomorph_smul_sphere (v : Metric.sphere (0 : 𝕃₁) 1) :
 end CharacterLine
 
 end TauCeti
+
+namespace Circle
+
+universe u
+
+-- The action of `Circle` on the unit sphere of `ULift ℂ` is the one that Tau Ceti's
+-- `TauCeti.AssociatedBundle.sphereBundleHomeomorph` uses: the action by isometries
+-- `TauCeti.Sphere.instMulActionOfIsIsometricSMul` of `Circle.instDistribMulAction`. With
+-- `TauCeti.Sphere.instSMulOfIsIsometricSMul`, `g • v` would elaborate to the action on the sphere
+-- of the lift `ULift.smulZeroClass'` of the action on `ℂ`, which the elaborator does not unify
+-- with it.
+attribute [local instance high] TauCeti.Sphere.instMulActionOfIsIsometricSMul
+attribute [-instance] TauCeti.Sphere.instSMulOfIsIsometricSMul
+
+/-- **The circle acts simply transitively on the unit circle of `ℂ` lifted to any universe.** For
+every unit vector `v` of `ULift ℂ`, the orbit map `g ↦ g • v` is a homeomorphism from `Circle`
+onto the unit sphere. The action on the sphere is the one by isometries
+`TauCeti.Sphere.instMulActionOfIsIsometricSMul`, of Mathlib's action `g • up w = up (g * w)`. -/
+theorem isHomeomorph_smul_sphere_ulift (v : Metric.sphere (0 : ULift.{u} ℂ) 1) :
+    IsHomeomorph fun g : Circle ↦ g • v := by
+  have hv : (v : ULift.{u} ℂ).down ≠ 0 := by
+    rw [← norm_ne_zero_iff, ← ULift.norm_def, norm_eq_of_mem_sphere]
+    exact one_ne_zero
+  have hsmul (g : Circle) :
+      ((g • v : Metric.sphere _ 1) : ULift.{u} ℂ).down = g * (v : ULift.{u} ℂ).down := by
+    rw [TauCeti.Sphere.coe_smul_of_isIsometricSMul, Circle.smul_def, ULift.smul_down, smul_eq_mul]
+  refine isHomeomorph_iff_continuous_bijective.2 ⟨continuous_id.smul continuous_const,
+    fun g h hgh ↦ Circle.ext (mul_right_cancel₀ hv ?_), fun w ↦ ?_⟩
+  · rw [← hsmul, ← hsmul]
+    exact congrArg (fun u : Metric.sphere _ 1 ↦ (u : ULift.{u} ℂ).down) hgh
+  · have hw : ‖(w : ULift.{u} ℂ).down‖ = 1 := by
+      rw [← ULift.norm_def, norm_eq_of_mem_sphere]
+    refine ⟨⟨(w : ULift.{u} ℂ).down / (v : ULift.{u} ℂ).down, mem_sphere_zero_iff_norm.2 ?_⟩, ?_⟩
+    · rw [norm_div, hw, ← ULift.norm_def, norm_eq_of_mem_sphere, div_one]
+    · exact Subtype.ext (ULift.ext ((hsmul _).trans (div_mul_cancel₀ _ hv)))
+
+end Circle
 
 namespace SymplecticGeometry
 

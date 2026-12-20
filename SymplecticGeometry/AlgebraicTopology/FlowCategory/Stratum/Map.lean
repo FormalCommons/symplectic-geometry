@@ -32,6 +32,8 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
   strata of `t.map f` with the same steps; `Stratum.Chain.map_append`: it takes a concatenation
   of chains to the concatenation of their images.
+* `Stratum.map_face`, `Stratum.map_prod`: `Stratum.map f` commutes with the strata given by a
+  face map and by a product map, taken along `Triple.IsFace.map` and `Triple.IsProd.map`.
 
 ## References
 
@@ -305,6 +307,39 @@ lemma map_append {s s' s'' : Stratum t} (c : Chain s s') (c' : Chain s' s'') :
       (Chain.cast_append (Stratum.map_addVertex _ hv) _ _))).trans (addVertex_append _ _ _).symm
 
 end Chain
+
+/-! ### Face maps and product maps -/
+
+/-- `Stratum.map f` commutes with the stratum given by a face map: the image of `s.face h` is the
+stratum given by the image `h.map f` of the face map and the image of `s`. -/
+lemma map_face {t' : Triple (P.pullback f)} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
+    (s.face h).map f = (s.map f).face (h.map f) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · rw [vertices_map, vertices_face, vertices_face, vertices_map]
+    exact Set.image_congr fun i _ ↦ (Triple.IsFace.emb_map f h i).symm
+  · rw [cuts_map, cuts_face, cuts_face, cuts_map]
+    refine Set.image_comm fun x ↦ Sigma.ext (Triple.IsFace.emb_map f h x.1).symm ?_
+    exact ((Generators.cast_heq (P := P) _ _).trans
+      (Generators.cast_heq (P := P.pullback f) _ _)).trans
+      ((Generators.cast_heq _ _).trans (Generators.cast_heq (P := P) _ x.2)).symm
+
+/-- `Stratum.map f` commutes with the stratum given by a product map: the image of
+`Stratum.prod h s₁ s₂` is the stratum given by the image `h.map f` of the product map and the
+images of `s₁` and `s₂`. -/
+lemma map_prod {t₁ t₂ : Triple (P.pullback f)} (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁)
+    (s₂ : Stratum t₂) : (prod h s₁ s₂).map f = prod (h.map f) (s₁.map f) (s₂.map f) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · rw [vertices_map, vertices_prod, vertices_prod, vertices_map, vertices_map]
+    exact congrArg₂ (· ∪ ·)
+      (Set.image_congr fun i _ ↦ (Triple.IsProd.embLeft_map f h i).symm)
+      (Set.image_congr fun i _ ↦ (Triple.IsProd.embRight_map f h i).symm)
+  · rw [cuts_map, cuts_prod, cuts_prod, cuts_map, cuts_map]
+    refine (Set.image_union _ _ _).trans (congrArg₂ (α := Set _) (β := Set _) (· ∪ ·)
+      (Set.image_comm fun x ↦ Sigma.ext (Triple.IsProd.embLeft_map f h x.1).symm ?_)
+      (Set.image_comm fun x ↦ Sigma.ext (Triple.IsProd.embRight_map f h x.1).symm ?_)) <;>
+    exact ((Generators.cast_heq (P := P) _ _).trans
+      (Generators.cast_heq (P := P.pullback f) _ _)).trans
+      ((Generators.cast_heq _ _).trans (Generators.cast_heq (P := P) _ x.2)).symm
 
 end Stratum
 
