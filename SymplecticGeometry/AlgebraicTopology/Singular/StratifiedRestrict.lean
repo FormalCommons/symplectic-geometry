@@ -298,8 +298,8 @@ theorem stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap {K₁ K
         stratumPairAlongMap K₁ K₂ (Subtype.coe_le_coe.2 hst) hK =
       stratumPairAlongMap K₁' K₂' hst hK' ≫
         (stratumPairAlongRestrictPreimageIso σ hT K₂ K₂' t hKK'₂ hK'K₂).hom := by
-  rw [stratumPairAlongMap_def, stratumPairAlongMap_def]
-  exact TopPair.ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun x ↦ Subtype.ext ?_)
+  simp [TopPair.Hom.fst_comp, stratumPairAlongMap_fst]
 
 end Pairs
 
