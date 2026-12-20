@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryM
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
 # The regular locus of the thickened spaces
@@ -69,11 +70,12 @@ marks and in `q`, read in a trivialization of `TM`; so is its antilinear part fo
 complex structure of `M`
 (`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso`,
 `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_iso`). Near each
-point the perturbation is the restriction of a smooth section of `Hom(TY, TM)` over `Y × M`, read
-here with Tau Ceti's `TauCeti.DomainDependentHomSection.contMDiffOn_inCoordinates`, and the
-pullback is that section composed with the differential of the lift along `w.iso y`, which is
-smooth in `y` in tangent coordinates
-(`CurveChart.Unfolding.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso`).
+point the perturbation is the restriction of a smooth section of `Hom(TY, TM)` over `Y × M`, and
+the pullback is that section, along a moving point of `Y × M`, composed with the differential of
+the lift along `w.iso y`, which is smooth in `y` in tangent coordinates
+(`CurveChart.Unfolding.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso`); such a
+composite is smooth by
+`TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`.
 The proof follows the one in the target point alone,
 `SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback`.
 
@@ -209,10 +211,10 @@ in the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `(y, 
 Near a point `(y₀, q₁)`, the perturbation is a smooth section `A` of `Hom(TY, TM)` over
 `Y × M`, and the pullback is `A` at `(L y, q)`, `L y` the lift of `w.iso y z` to the smooth locus,
 applied to the differential at `z` of the lift along `w.iso y`
-(`Datum.pullback_apply_eq_of_coe_eq`). So it is the reading of `A` in the coordinates at
-`(L y₀, q₀)` (`TauCeti.DomainDependentHomSection.contMDiffOn_inCoordinates`) composed with that
-differential in tangent coordinates
-(`CurveChart.Unfolding.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso`). -/
+(`Datum.pullback_apply_eq_of_coe_eq`). That differential is smooth in `y` in tangent coordinates
+(`CurveChart.Unfolding.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso`), so the
+composite is smooth by
+`TauCeti.DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
     (hz : z ∉ flagPointSet (α.chart.fibre b).data) (q₀ : M) :
     ContMDiffOn (M' := ℂ →L[ℝ] F) ((ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)).prod I)
@@ -222,8 +224,6 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
           (α.pullback e (w.iso p.1) (fun _ ↦ p.2) z : ℂ →ₗ[ℝ] TangentSpace I p.2))
       (Set.univ ×ˢ (chartAt H q₀).source) := by
   rintro ⟨y₀, q₁⟩ ⟨-, hq₁⟩
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (α.chart.isStableDomainCurve_fibre b).isPrestableDomain
   -- The lift of the image of `z` to the smooth locus, as a function of the marks.
   set L : w.U → α.chart.Y := fun y ↦ α.chart.normalizationLift (w.base y) ((w.iso y).toIso z)
   have hL : ContMDiffAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
@@ -235,23 +235,15 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
   obtain ⟨A, hA⟩ :=
     NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
       (L y₀, q₁)
-  -- The trivializations of the tangent bundles of the smooth locus at `L y₀` and of the
-  -- normalization at `z`.
-  set TY := trivializationAt (CurveChartModel g n α.r × ℂ)
-    (TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))) (L y₀)
-  set Tz := trivializationAt ℂ (TangentSpace 𝓘(ℝ, ℂ) : (Σ i, (α.chart.fibre b).X i) → Type) z
-  -- The reading of `A` at `(L y, q)` in the coordinates at `(L y₀, q₀)`, after the reading of
-  -- the differential of the lift in the tangent coordinates at `z` and `L y₀`, after `Tz` at `z`.
-  have hR := ((A.contMDiffOn_inCoordinates (L y₀) q₀).contMDiffAt
-    (prod_mem_nhds (chart_source_mem_nhds _ _) ((chartAt H q₀).open_source.mem_nhds hq₁))).comp
-      (y₀, q₁) (hL'.prodMk contMDiffAt_snd) |>.clm_comp
-    (((w.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp (y₀, q₁)
-      contMDiffAt_fst).clm_comp
-        (contMDiffAt_const (M' := ℂ →L[ℝ] ℂ) (c := Tz.continuousLinearMapAt ℝ z)))
+  -- `A` at `(L y, q)`, after the differential at `z` of the lift along `w.iso y` (smooth in
+  -- `y` in tangent coordinates), read at `q₀`.
+  have hR := DomainDependentHomSection.contMDiffAt_continuousLinearMapAt_comp_tangentHom_comp A
+    (IQ := 𝓘(ℝ, ℂ)) (b := fun p : w.U × M ↦ (L p.1, p.2)) (hL'.prodMk contMDiffAt_snd)
+    ((w.contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso hz y₀).comp (y₀, q₁)
+      contMDiffAt_fst) hq₁
   refine (hR.congr_of_eventuallyEq ?_).contMDiffWithinAt
-  filter_upwards [(hL'.continuousAt.prodMk continuousAt_snd).preimage_mem_nhds hA,
-    hL'.continuousAt.preimage_mem_nhds
-      (chart_source_mem_nhds (ModelProd (CurveChartModel g n α.r) ℂ) (L y₀))] with ⟨y, q⟩ hy hyL
+  filter_upwards [(hL'.continuousAt.prodMk continuousAt_snd).preimage_mem_nhds hA]
+    with ⟨y, q⟩ hy
   ext v
   have hzy : (w.iso y).toIso z ∉ flagPointSet (α.chart.fibre (w.base y)).data :=
     (Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz
@@ -263,20 +255,14 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
         TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (L y)) = D v :=
     α.chart.coe_verticalDeriv_mfderiv_apply _ ((w.iso y).toIso.mdifferentiableAt_real z) hzy v
   have hP : LinearMap.toContinuousLinearMap (α.pullback e (w.iso y) (fun _ ↦ q) z) v =
-      A (L y, q) (D v) := by
+      A.tangentHom (L y, q) (D v) := by
     rw [LinearMap.coe_toContinuousLinearMap']
     refine (pullback_apply ..).trans ?_
     rw [← AuxiliaryIso.coe_toIso (w.iso y)]
-    exact (hy _).trans ((A.tangentHom_apply _ _).trans (congrArg (A (L y, q)) hV))
-  have e1 := Tz.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' z) v
-  have e2 := TY.symmL_continuousLinearMapAt (R := ℝ)
-    (by rw [TangentBundle.trivializationAt_baseSet]; exact hyL) (D v)
-  have hT : TY.symmL ℝ (L y) (TY.continuousLinearMapAt ℝ (L y)
-      (D (Tz.symmL ℝ z (Tz.continuousLinearMapAt ℝ z v)))) = D v := by
-    rw [e1, e2]
-  -- Both sides are the trivialization at `q₀` applied to `A (L y, q) (D v)`; the right side is
-  -- that by the definitions of `inCoordinates` and `inTangentCoordinates`.
-  exact congrArg _ (hP.trans (congrArg (A (L y, q)) hT.symm))
+    exact (hy _).trans (congrArg (A.tangentHom (L y, q)) hV)
+  -- Both sides are the trivialization at `q₀` applied to `hP`'s two sides, through the
+  -- compositions of continuous linear maps.
+  exact congrArg _ hP
 
 /-- **The antilinear part of the pullback along an unfolding is smooth in the marks and the
 target point.** For a point `z` of the normalization of the curve over `b`, not a flag point, the
