@@ -21,7 +21,8 @@ products and faces of strata that the flow module of strata needs.
 
 * `Triple.IsProd.cut`: the cut pair of a product map, the vertex `t₁.n` of `t.σ` with the
   generator at which `t₁` ends and `t₂` starts; it is the cut pair `s₁.m` of `Stratum.prod h s₁ s₂`
-  (`Stratum.cut_prod_m`).
+  (`Stratum.cut_prod_m`). For the product map at a vertex `k` with a generator `q`, it is the
+  vertex `k` with `q` (`Triple.IsProd.cut_isProd_prodLeft_prodRight`).
 * `Stratum.preimage_embLeft_vertices_prod`, `Stratum.preimage_embRight_vertices_prod`: the
   vertices of `s₁` and `s₂` are the preimages of those of the product.
 * `Stratum.preimage_map_embLeft_cuts_prod`, `Stratum.preimage_map_embRight_cuts_prod`: the cut
@@ -35,6 +36,10 @@ products and faces of strata that the flow module of strata needs.
   cut pair into a stratum of `t₁`, which keeps its vertices up to `t₁.n` and its cut pairs up to
   the cut pair of `h`, and one of `t₂`, which keeps the rest from that cut pair on, with its
   vertices shifted back by `t₁.n`.
+* `Stratum.exists_prod_eq_of_cut_eq`: if the cut pair `c` of a stratum is that of `h`, the
+  stratum of `t₁` in that splitting has `c` factors; `Stratum.exists_prod_eq_of_lt`: so every
+  stratum splits, at each of its interior cut pairs `c`, into a product of a stratum with `c`
+  factors and a stratum of the rest.
 * `Stratum.prod_assoc`, `Stratum.prod_face_left`, `Stratum.prod_face_right`: the products and
   faces of strata satisfy the identities `FlowModule.prod_assoc`, `FlowModule.prod_face_left`
   and `FlowModule.prod_face_right` of a flow module, with the same hypotheses; these are the
@@ -86,6 +91,17 @@ lemma cut_eq_map_embRight :
   refine Sigma.ext (Fin.ext (by simp)) ?_
   rw [Sigma.snd_map, Sigma.snd_map]
   exact (Generators.cast_heq _ _).trans (h.q_heq_p.trans (Generators.cast_heq _ _).symm)
+
+/-- The cut pair of the product map that breaks `t` at the vertex `k` with the generator `q` is
+the vertex `k` with `q`. -/
+lemma cut_isProd_prodLeft_prodRight (t : Triple P) (k : ℕ) (hk : k ≤ t.n)
+    (q : P.P (vertex t.σ ⟨k, by omega⟩)) (hl : k = 0 → P.a t.p < P.a q)
+    (hr : k = t.n → P.a q < P.a t.q) :
+    (t.isProd_prodLeft_prodRight k hk q hl hr).cut = ⟨⟨k, by omega⟩, q⟩ := by
+  rw [cut_def]
+  refine Sigma.ext (Fin.ext ?_) ?_
+  · simp
+  · exact (Generators.cast_heq _ _).trans (t.q_prodLeft_heq k hk q hl)
 
 end Triple.IsProd
 
@@ -461,6 +477,36 @@ theorem cut_mem_cuts_iff_exists_prod : h.cut ∈ s.cuts ↔ ∃ s₁ s₂, prod 
     (s.cuts_prod_split hi)⟩, ?_⟩
   rintro ⟨s₁, s₂, rfl⟩
   exact ⟨_, cut_prod_m h s₁ s₂⟩
+
+/-- A stratum `s` of `t` whose cut pair `c` is the cut pair of a product map into `t` is the
+product of a stratum of the first source with `c` factors and a stratum of the second. -/
+theorem exists_prod_eq_of_cut_eq {c : Fin (s.m + 1)} (hc : h.cut = s.cut c) :
+    ∃ (s₁ : Stratum t₁) (s₂ : Stratum t₂), s₁.m = c ∧ prod h s₁ s₂ = s := by
+  obtain ⟨s₁, s₂, rfl⟩ := (cut_mem_cuts_iff_exists_prod h).1 ((mem_cuts _).2 ⟨c, hc.symm⟩)
+  exact ⟨s₁, s₂, congrArg Fin.val ((prod h s₁ s₂).cut_injective ((cut_prod_m h s₁ s₂).trans hc)),
+    rfl⟩
+
+variable (s) in
+/-- A stratum is the product of a stratum with `c` factors and a stratum of the rest, along the
+product map at its cut pair `c`, for each `0 < c < s.m`. -/
+theorem exists_prod_eq_of_lt (c : Fin (s.m + 1)) (h₀ : 0 < (c : ℕ))
+    (h₁ : (c : ℕ) < s.m) :
+    ∃ (t₁ t₂ : Triple P) (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂),
+      s₁.m = c ∧ prod h s₁ s₂ = s := by
+  have hk : (s.j (s.a c) : ℕ) ≤ t.n := Nat.lt_succ_iff.1 (s.j (s.a c)).isLt
+  have hl : (s.j (s.a c) : ℕ) = 0 → P.a t.p < P.a (s.p c) := fun h0 ↦ by
+    have ha : s.a 0 = s.a c :=
+      s.j.injective (by rw [s.a_zero, s.j_zero]; exact (Fin.ext h0).symm)
+    rw [← Generators.a_eq_of_heq (by rw [s.a_zero, s.j_zero]) s.p_zero]
+    exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simpa using h₀)) ha
+  have hr : (s.j (s.a c) : ℕ) = t.n → P.a (s.p c) < P.a t.q := fun hn ↦ by
+    have ha : s.a c = s.a (Fin.last s.m) :=
+      s.j.injective (by rw [s.a_last, s.j_last]; exact Fin.ext hn)
+    rw [← Generators.a_eq_of_heq (by rw [s.a_last, s.j_last]) s.p_last]
+    exact s.a_p_lt_of_a_eq (Fin.lt_def.2 (by simpa using h₁)) ha
+  obtain ⟨s₁, s₂, hm₁, hs⟩ := exists_prod_eq_of_cut_eq _
+    ((Triple.IsProd.cut_isProd_prodLeft_prodRight t _ hk (s.p c) hl hr).trans (s.cut_def c).symm)
+  exact ⟨_, _, _, s₁, s₂, hm₁, hs⟩
 
 /-! ### The identities of products and faces of strata -/
 

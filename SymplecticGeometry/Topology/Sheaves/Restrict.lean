@@ -10,6 +10,7 @@ public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import Mathlib.Topology.Sheaves.Stalks
 public import TauCeti.CategoryTheory.Sites.LocallyConstant.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 import Mathlib.Topology.Sheaves.Over
 import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -44,6 +45,9 @@ on such a `V` the unit is that restriction map.
 * `Topology.IsOpenEmbedding.pushforwardCompSheafPushforwardIso`: for an open embedding `f`, the
   pushforward of sheaves along `f` followed by the pushforward along the image functor of `f` is
   isomorphic to the identity functor, with its components on opens.
+* `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`: for an open embedding `f`, Mathlib's
+  naive pullback `IsOpenEmbedding.sheafPullback` followed by the pushforward along the
+  homeomorphism `X ≅ f(X)` is isomorphic to restriction to `f(X)`, with its components on opens.
 * `TopologicalSpace.Opens.pushforwardCompSheafRestrictIso`: its case `f = U.inclusion'`, the
   composite of the pushforward of sheaves along `U.inclusion'` with `U.sheafRestrict`.
 * `TopologicalSpace.Opens.sheafRestrictPushforwardIso`: its component at a sheaf `G` on `U`, with
@@ -156,6 +160,60 @@ lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Op
   have := hf.functor_isContinuous
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
+
+end Topology.IsOpenEmbedding
+
+namespace Topology.IsOpenEmbedding
+
+variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type v) [Category.{u} C]
+
+/-- For an open embedding `f : X ⟶ Y`, the naive pullback `IsOpenEmbedding.sheafPullback` along
+`f`, followed by the pushforward along the homeomorphism `X ≅ f(X)`, is the restriction of sheaves
+to the open subset `f(X)` of `Y`, naturally in the sheaf. -/
+noncomputable def sheafPullbackCompPushforwardIso :
+    hf.sheafPullback C ⋙ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ≅
+      (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
+  haveI := hf.functor_isContinuous
+  -- the inclusion of `f(X)`, written as in the definition of `Opens.sheafRestrict`
+  haveI H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
+    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
+  haveI := H.functor_isContinuous
+  Functor.sheafPushforwardContinuousComp' (F := Opens.map hf.isoFunctorObjTop.hom)
+    (G := hf.isOpenMap.functor) (FG := H.isOpenMap.functor)
+    (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
+
+variable {C}
+
+/-- On an open `V` of `f(X)`, the isomorphism `sheafPullbackCompPushforwardIso` at a sheaf `G` on
+`Y` is the restriction map of `G` along the equality of the image of `V` in `Y` with the image
+under `f` of its preimage in `X`. -/
+@[simp]
+lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
+    (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
+    ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
+      G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
+  have := hf.functor_isContinuous
+  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
+    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
+  have := H.functor_isContinuous
+  exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
+
+/-- On an open `V` of `f(X)`, the inverse of `sheafPullbackCompPushforwardIso` at a sheaf `G` on
+`Y` is the restriction map of `G` along the equality of the image under `f` of the preimage of `V`
+in `X` with the image of `V` in `Y`. -/
+@[simp]
+lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
+    (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
+    ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
+      G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
+  have := hf.functor_isContinuous
+  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
+      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
+    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
+  have := H.functor_isContinuous
+  exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
 
 end Topology.IsOpenEmbedding
 
