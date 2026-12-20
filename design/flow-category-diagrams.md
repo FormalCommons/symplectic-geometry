@@ -522,7 +522,7 @@ Imports `Stratum/Order.lean`.
 
 ### `Cofibrant.lean`
 
-- `FlowModule.boundaryColimit W t`: the colimit over the boundary strata,
+- `FlowModule.boundaryColimit W empty t`: the colimit over the boundary strata,
   with its map `boundaryInclusion` to `W.obj t`.
 - `FlowModule.IsCofibrant W`: every object projective in each degree, and
   `boundaryInclusion` injective with projective cokernel in each degree.
