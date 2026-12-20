@@ -137,11 +137,20 @@ of invariant equivariant chains, and an equivariant map of circle pairs to the i
 is the analogue for equivariant chains of the invariant chains of Tau Ceti's
 `TauCeti.ImplicitAtlas.invariantChainsFunctor`. -/
 -- Exposed so that its values are definitionally the limits of `diagonalAction`: the statement of
--- `invariantFunctor_obj` typechecks only then.
-@[expose]
-def invariantFunctor : (SingleObj G ⥤ CirclePair.{u}) ⥤ CochainComplex C ℤ :=
-  Functor.prod' ((Functor.const _).obj L) (𝟭 _) ⋙ prodFunctorToFunctorProd _ _ _ ⋙
-    (Functor.whiskeringRight _ _ _).obj (bifunctor C) ⋙ lim
+-- `invariantFunctor_obj` typechecks only then. Its values are given as those limits, and it is
+-- implicitly reducible, so that they match the sources of the projections `limit.π` reducibly: a
+-- map out of a value composes with a projection and reassociates, as in
+-- `circleChains.invariantTransfer_app_comp_map_π_assoc`.
+@[expose, implicit_reducible]
+def invariantFunctor : (SingleObj G ⥤ CirclePair.{u}) ⥤ CochainComplex C ℤ where
+  obj P := limit (diagonalAction L P)
+  map τ := lim.map (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C))
+  map_id P := (congrArg lim.map (Functor.whiskerRight_id' (bifunctor C))).trans
+    (lim.map_id (diagonalAction L P))
+  map_comp τ τ' := (congrArg lim.map ((congrArg (Functor.whiskerRight · (bifunctor C))
+      (by ext <;> simp : NatTrans.prod' (𝟙 L) (τ ≫ τ') =
+        NatTrans.prod' (𝟙 L) τ ≫ NatTrans.prod' (𝟙 L) τ')).trans
+      (Functor.whiskerRight_comp _ _ _))).trans (lim.map_comp _ _)
 
 variable {C}
 

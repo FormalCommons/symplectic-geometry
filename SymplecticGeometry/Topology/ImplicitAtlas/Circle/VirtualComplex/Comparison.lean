@@ -8,14 +8,16 @@ module
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Transfer
 public import TauCeti.Algebra.Homology.Embedding.Restriction.Shift
-public import TauCeti.Topology.Algebra.ProperAction.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
 
 /-!
 # The partial comparison maps of the equivariant partial virtual complexes
 
 Let `𝒮` be an `S¹`-equivariant structure on an implicit atlas with boundary `𝒜` of virtual
-dimension `d` on a space `X`, and let `π : X → X/S¹` be the quotient map, which is proper since
-the circle is compact (Tau Ceti's `MulAction.isProperMap_quotientMk_of_compactSpace`). This file
+dimension `d` on a space `X`, and let `π : X → X/S¹` be the quotient map
+`TopCat.orbitRelQuotientMk Circle X`, which is proper since the circle is compact
+(`TopCat.isProperMap_orbitRelQuotientMk`, from Tau Ceti's
+`MulAction.isProperMap_quotientMk_of_compactSpace`). This file
 builds, for `I ⊆ J ⊆ B`, the map of K-presheaves on `X/S¹`
 `SymplecticGeometry.CircleEquivariantAtlas.partialComparison` from the equivariant partial virtual
 complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib's
@@ -163,8 +165,8 @@ components are `deformationCirclePairForgetIso`. -/
 def deformationCirclePairPresheafForgetIso :
     𝒮.deformationCirclePairPresheaf I hJB ⋙
         (Functor.whiskeringRight _ _ _).obj CirclePair.forget.{u} ≅
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.deformationPairPresheaf I hJB) :=
   NatIso.ofComponents
     (fun K ↦ by
@@ -257,8 +259,8 @@ to `C_n`, with no global sign: only the degreewise signs of
 `CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift`. -/
 def partialComparison :
     𝒮.partialVirtualComplex I hJB k ⟶
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.partialVirtualComplex k d I hJB) :=
   Functor.whiskerLeft (𝒮.deformationCirclePairPresheaf I hJB)
       (partialVirtualChainsComparison ρ k d B) ≫
@@ -297,8 +299,8 @@ theorem partialVirtualComplexMap_comp_partialComparison {I' J' : Finset A} (hII'
     𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J ≫
         𝒮.partialComparison I' (hJ'J.trans hJB) k =
       𝒮.partialComparison I hJB k ≫
-        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB) := by
   ext K : 2
   rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexMap_app, partialComparison_app,
@@ -323,8 +325,8 @@ theorem partialVirtualComplexArrow_comp_partialComparison
     𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
         𝒮.partialComparison I' (hJ'J.trans hJB) k =
       𝒮.partialComparison I hJB k ≫
-        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB) := by
   rw [partialVirtualComplexArrow_def, Core.partialVirtualComplexArrow_def, Linear.smul_comp,
     partialVirtualComplexMap_comp_partialComparison]

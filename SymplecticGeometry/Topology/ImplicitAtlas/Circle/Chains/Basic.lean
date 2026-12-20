@@ -659,6 +659,10 @@ lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ Ci
   -- `bifunctorTransfer_app` states this up to the way the two sides write their objects.
   bifunctorTransfer_app _ _
 
+lemma diagonalActionTransfer_def (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u}) :
+    diagonalActionTransfer L P = Functor.whiskerLeft (L.prod' P) (bifunctorTransfer C) :=
+  (rfl)
+
 end circleChains
 
 end SymplecticGeometry
