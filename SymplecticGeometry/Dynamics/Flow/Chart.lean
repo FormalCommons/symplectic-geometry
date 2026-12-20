@@ -9,6 +9,7 @@ public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Dynamics.Flow.Tube
 
 /-!
@@ -136,10 +137,8 @@ theorem eventually_forall_comp_comp_symm_mem_of_nonpos (φ : Flow ℝ M)
     {K : Set ℝ} (hK : IsCompact K) :
     ∀ᶠ z in 𝓝 0, ∀ t ∈ K, z ∈ B → (q ∘ φ t ∘ q.symm) z ∈ B := by
   have h := φ.reverse.eventually_forall_comp_comp_symm_mem (fun s ↦ by rw [reverse_apply, hφc])
-    hcq hqc hρ hr (A := B) (fun z hz ↦ by
-      rw [← hB z hz]
-      exact ⟨fun h t ht ↦ by simpa [reverse_apply] using h (-t) (by linarith),
-        fun h t ht ↦ by rw [reverse_apply]; exact h (-t) (by linarith)⟩) hK.neg
+    hcq hqc hρ hr (A := B)
+      (fun z hz ↦ by rw [← hB z hz, forall_nonneg_reverse_apply_mem_iff]) hK.neg
   filter_upwards [h] with z hz t ht hzB
   simpa [reverse_apply] using hz (-t) (by simpa using ht) hzB
 

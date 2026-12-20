@@ -16,6 +16,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObj
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
 
 /-!
 # The boundary colimit of a flow module, and cofibrant flow modules
@@ -55,6 +56,13 @@ injective linear map, with projective cokernel.
   injections, `FlowModule.boundaryColimitMap_boundaryInclusion` says that it commutes with the
   boundary inclusions, and `FlowModule.boundaryColimitMap_id` and
   `FlowModule.boundaryColimitMap_comp` that it is functorial.
+* `FlowModule.factorLT W empty t' t`: the relation on triples in which `t'` precedes `t` when it
+  is a factor of a boundary stratum of `W` at `t`, the triples whose objects make up the boundary
+  colimit at `t`. `FlowModule.factorLT_of_mem_factors` and `FlowModule.factorLT_factor` give it
+  for the factors of a boundary stratum, and `FlowModule.factorLT_trans` says that it is
+  transitive, by refining a boundary stratum at one of its factors
+  (`FlowModule.exists_le_factors_eq_mem_strata`). The cofibrant replacement is built by
+  well-founded recursion along this relation.
 * `FlowModule.iSup_range_homologyMap_ι_boundaryColimit`: for flow modules of cochain complexes of
   modules whose objects along the boundary strata are strictly bounded above by `n`, the homology
   of the boundary colimit in degree `n` is spanned by the images of the homology of these
@@ -273,6 +281,47 @@ theorem boundaryColimitMap_comp [HasColimit (W.boundaryDiagram empty t)]
   simp
 
 end Map
+
+/-! ### The order of factors -/
+
+section FactorLT
+
+variable {W empty t} {t' t'' : Triple P}
+
+variable (W empty) in
+/-- The order on triples by factors of boundary strata: `t'` precedes `t` when `t'` is a factor
+of a boundary stratum of `W` at `t`, a stratum of `W` at `t` other than the top stratum. These
+are the triples whose objects make up the boundary colimit of `W` at `t` [Pardon2016, §7.4]. -/
+def factorLT (t' t : Triple P) : Prop :=
+  ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors
+
+variable (W empty) in
+lemma factorLT_def (t' t : Triple P) :
+    W.factorLT empty t' t ↔ ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors := Iff.rfl
+
+/-- Every factor of a boundary stratum of `W` at `t` precedes `t`. -/
+lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
+    (ht' : t' ∈ s.factors) : W.factorLT empty t' t :=
+  ⟨s, hs, ht'⟩
+
+/-- The `i`-th factor of a boundary stratum of `W` at `t` precedes `t`. -/
+lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :
+    W.factorLT empty (s.factor i) t :=
+  factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
+
+/-- The relation `FlowModule.factorLT W empty` is transitive. -/
+lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t' t) :
+    W.factorLT empty t'' t := by
+  obtain ⟨s', hs', ht''⟩ := h₁
+  obtain ⟨s, hs, ht'⟩ := h₂
+  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
+  obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
+  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
+
+instance : IsTrans (Triple P) (W.factorLT empty) :=
+  ⟨fun _ _ _ ↦ factorLT_trans⟩
+
+end FactorLT
 
 /-! ### Homology of the boundary colimit in the top degree -/
 

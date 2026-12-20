@@ -35,6 +35,9 @@ strengthens it in both directions.
 
 ## Main results
 
+* `SymplecticGeometry.BoxEstimates.congr`, `SymplecticGeometry.SlabBoxEstimates.congr`: the box
+  estimates depend only on the values of the map on the box.
+
 * `SymplecticGeometry.norm_fst_apply_le_mul_norm_fst` and
   `SymplecticGeometry.mul_norm_snd_le_norm_snd_apply`: on the box, `F` multiplies the norm of the
   stable coordinate by at most `k`, and that of the unstable coordinate by at least `m` when
@@ -107,6 +110,36 @@ structure SlabBoxEstimates (F : Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) (k ε :
     ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ∀ q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ‖p.1‖ ≤ δ → ‖q.1‖ ≤ δ →
         ‖(F p).1 - (F q).1‖ ≤ k * ‖p.1 - q.1‖ + η * ‖p.2 - q.2‖
+
+/-- The box estimates depend only on the values of the map on the box. -/
+theorem BoxEstimates.congr {F G : Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ} {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ}
+    (hF : BoxEstimates F r k ε B)
+    (h : EqOn F G (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    BoxEstimates G r k ε B where
+  fst_apply_zero_left y hy := by
+    rw [← h ⟨mem_closedBall_self ((norm_nonneg y).trans (mem_closedBall_zero_iff.1 hy)), hy⟩]
+    exact hF.fst_apply_zero_left y hy
+  snd_apply_zero_right x hx := by
+    rw [← h ⟨hx, mem_closedBall_self ((norm_nonneg x).trans (mem_closedBall_zero_iff.1 hx))⟩]
+    exact hF.snd_apply_zero_right x hx
+  norm_fst_sub_le p hp q hq := by
+    rw [← h hp, ← h hq]
+    exact hF.norm_fst_sub_le p hp q hq
+  norm_snd_sub_sub_le p hp q hq := by
+    rw [← h hp, ← h hq]
+    exact hF.norm_snd_sub_sub_le p hp q hq
+
+/-- The box estimates with the slab estimate depend only on the values of the map on the box. -/
+theorem SlabBoxEstimates.congr {F G : Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ} {k ε : ℝ≥0}
+    {B : Eᵤ ≃L[ℝ] Eᵤ} (hF : SlabBoxEstimates F r k ε B)
+    (h : EqOn F G (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) :
+    SlabBoxEstimates G r k ε B where
+  toBoxEstimates := hF.toBoxEstimates.congr h
+  exists_norm_fst_sub_le η hη := by
+    obtain ⟨δ, hδ, hF'⟩ := hF.exists_norm_fst_sub_le η hη
+    refine ⟨δ, hδ, fun p hp q hq hpδ hqδ ↦ ?_⟩
+    rw [← h hp, ← h hq]
+    exact hF' p hp q hq hpδ hqδ
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- A map of `Eₛ × Eᵤ` that keeps the unstable axis `x = 0` of the box and whose stable component
