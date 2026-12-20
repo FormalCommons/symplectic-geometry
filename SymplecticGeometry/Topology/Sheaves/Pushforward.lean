@@ -35,7 +35,8 @@ identifications of pushforwards along equal maps, along the identity, and along 
   lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`.
 * `TopCat.Sheaf.sheafEquivOfIso`: the equivalence of sheaf categories given by an isomorphism of
   spaces, the sheaf version of Mathlib's `TopCat.Presheaf.presheafEquivOfIso`. Its functor is the
-  pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence. It is
+  pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence, and
+  its inverse the pushforward along the inverse (`TopCat.Sheaf.sheafEquivOfIso_inverse`). It is
   Mathlib's `CategoryTheory.Equivalence.sheafCongr` for the equivalence of the categories of open
   subsets given by the homeomorphism, which Tau Ceti's instance
   `Homeomorph.opensCongr_isDenseSubsite` makes available.
@@ -241,8 +242,15 @@ noncomputable def sheafEquivOfIso (H : X ≅ Y) (C : Type*) [Category* C] :
     (Opens.grothendieckTopology Y) C
 
 /-- The functor of `TopCat.Sheaf.sheafEquivOfIso H C` is the pushforward along `H.hom`. -/
+@[simp]
 theorem sheafEquivOfIso_functor (H : X ≅ Y) (C : Type*) [Category* C] :
     (sheafEquivOfIso H C).functor = pushforward C H.hom :=
+  (rfl)
+
+/-- The inverse of `TopCat.Sheaf.sheafEquivOfIso H C` is the pushforward along `H.inv`. -/
+@[simp]
+theorem sheafEquivOfIso_inverse (H : X ≅ Y) (C : Type*) [Category* C] :
+    (sheafEquivOfIso H C).inverse = pushforward C H.inv :=
   (rfl)
 
 /-- The pushforward of sheaves along an isomorphism of topological spaces is an equivalence. -/
