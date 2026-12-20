@@ -25,7 +25,7 @@ public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
 public import TauCeti.Data.Set.Image
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.ConstantSheaf
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Restrict
-import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Invariance
@@ -967,6 +967,17 @@ def orientationSheafStalkLocalHomologyIso (x : M) :
     eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
       (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E))
 
+theorem orientationSheafStalkLocalHomologyIso_def (x : M) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    orientationSheafStalkLocalHomologyIso k M (E := E) x =
+      (TopCat.Presheaf.stalkFunctor _ (X := TopCat.of M) x).mapIso
+          ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafIso k M (E := E))) ≪≫
+        TopCat.KSheaf.stalkIso (X := TopCat.of M)
+          (TauCeti.orientationKSheaf (ModuleCat.of k k) M E) x ≪≫
+        eqToIso (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) :=
+  (rfl)
+
 /-- `orientationSheafStalkLocalHomologyIso` sends the germ at `x` of a section over an open set
 `U` of `M` to the component on `{x}`, in `Hₙ(M, M ∖ {x}; k)`, of its image under
 `orientationSheafIso`. -/
@@ -981,7 +992,8 @@ theorem germ_orientationSheafStalkLocalHomologyIso_hom (x : M) (U : Opens M) (hx
         eqToHom (congrArg (fun P ↦ P.obj (Opposite.op ({x} : Compacts (TopCat.of M))))
           (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) := by
   have := ChartedSpace.locallyCompactSpace E M
-  simp only [orientationSheafStalkLocalHomologyIso, Iso.trans_hom]
+  rw [orientationSheafStalkLocalHomologyIso_def]
+  simp only [Iso.trans_hom]
   -- `erw`: the presheaf of the sheaf of a K-sheaf is the presheaf of the K-sheaf only by
   -- unfolding
   erw [TopCat.Presheaf.stalkFunctor_map_germ_assoc,
