@@ -147,37 +147,10 @@ theorem pullback_trans_eq_of_fibreHomeomorph (e : α.E) {m m' : Marking d (Fin n
     (hf : ∀ z, (α.chart.fibreHomeomorph b' (Quotient.mk _ (f z)) : α.chart.X) =
       α.chart.fibreHomeomorph b (Quotient.mk _ z))
     (u : (Σ i, X i) → M) : α.pullback e (ψ.trans f) u = α.pullback e φ u := by
-  obtain ⟨y, hy⟩ := α.chart.family.nonempty_fibre b
-  obtain ⟨q, -⟩ := (α.chart.fibreHomeomorph b).surjective ⟨y, hy⟩
-  obtain ⟨z₀, -⟩ := Quotient.exists_rep q
-  obtain rfl : b' = b := by
-    have := congrArg α.chart.family.proj (hf z₀)
-    rwa [α.chart.family.mem_fibre_iff.mp (α.chart.fibreHomeomorph b' _).property,
-      α.chart.family.mem_fibre_iff.mp (α.chart.fibreHomeomorph b _).property] at this
-  have hC := (α.chart.isStableDomainCurve_fibre b').isPrestableDomain
-  have := hC.t2Space
-  have hf' : f.toIso = Iso.refl _ _ _ := by
-    refine Iso.gluedCurveHomeomorph_injective hC.dense_compl_flagPointSet
-      (Homeomorph.ext fun q ↦ ?_)
-    obtain ⟨z, rfl⟩ := Quotient.exists_rep q
-    rw [Iso.gluedCurveHomeomorph_mk, Iso.gluedCurveHomeomorph_mk, Iso.refl_apply,
-      AuxiliaryIso.coe_toIso]
-    exact (α.chart.fibreHomeomorph b').injective (Subtype.ext (hf z))
-  have hfun : ⇑(ψ.trans f) = ⇑φ := funext fun z ↦ by
-    rw [AuxiliaryIso.trans_apply, ← AuxiliaryIso.coe_toIso f, hf', Iso.refl_apply, hψ]
-  have key : ∀ g₁ g₂ : (Σ i, X i) → Σ i, (α.chart.fibre b').X i, g₁ = g₂ → ∀ z v,
-      (α.perturbation e : α.chart.family.RelativeForms I M)
-          (α.chart.normalizationLift b' (g₁ z), u z)
-        (α.chart.verticalDeriv b' (g₁ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g₁ z v)) =
-      (α.perturbation e : α.chart.family.RelativeForms I M)
-          (α.chart.normalizationLift b' (g₂ z), u z)
-        (α.chart.verticalDeriv b' (g₂ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g₂ z v)) := by
-    rintro _ _ rfl _ _
-    rfl
-  funext z
-  ext v
-  rw [pullback_apply, pullback_apply]
-  exact key _ _ hfun z v
+  obtain rfl : b' = b := α.chart.eq_of_fibreHomeomorph _ hf
+  have hf' := α.chart.toIso_eq_refl_of_fibreHomeomorph f hf
+  refine α.pullback_congr e (funext fun z ↦ ?_) u
+  rw [AuxiliaryIso.trans_apply, ← AuxiliaryIso.coe_toIso f, hf', Iso.refl_apply, hψ]
 
 end Datum
 
@@ -281,6 +254,12 @@ theorem mapPosition_mem_of_forall_mem_markNbhd {t : Fin α.val.r → Σ i, x.cur
 `k`-th neighbourhood `x.markNbhd w α k` is sent into the divisor of `α`. -/
 def FollowsMarks (u : (Σ i, x.curve.X i) → M) : Prop :=
   ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ transversePoints u α.val.divisor
+
+/-- A map follows the extra marks of `α` if and only if, for each `k`, exactly one point of the
+`k`-th neighbourhood is sent into the divisor of `α`. -/
+theorem followsMarks_iff (u : (Σ i, x.curve.X i) → M) : x.FollowsMarks w α u ↔
+    ∀ k, ∃! z, z ∈ x.markNbhd w α k ∧ z ∈ transversePoints u α.val.divisor :=
+  Iff.rfl
 
 variable {x w α} {u : (Σ i, x.curve.X i) → M}
 
