@@ -56,9 +56,9 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   unless it is the factor `i`, where it is shifted by the dimension of the factor `i - 1`
   (`Stratum.indexAbove_sub_a_addVertexIndex_merge_of_ne`,
   `Stratum.indexAbove_sub_a_addVertexIndex_merge_of_eq`).
-* `Stratum.addVertex_eq_of_le`: adding to `s` a vertex of a stratum `s' ≥ s` of codimension one
-  less gives `s'`; so `Stratum.addVertex_prod_face_top_left` and
-  `Stratum.addVertex_prod_face_top_right`: adding the missing vertex to
+* `Stratum.addVertex_eq_of_le`: adding to `s` a vertex that it misses and that a stratum
+  `s' ≥ s` of codimension one less keeps gives `s'`; so `Stratum.addVertex_prod_face_top_left`
+  and `Stratum.addVertex_prod_face_top_right`: adding the missing vertex to
   `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives `Stratum.prod h (top t₁) (top t₂)`.
 
 ## Implementation notes
