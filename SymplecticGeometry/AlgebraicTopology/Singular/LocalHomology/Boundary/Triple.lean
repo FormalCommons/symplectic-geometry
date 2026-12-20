@@ -551,8 +551,7 @@ the connecting morphism `Hₖ₊₁(X, P) ⟶ Hₖ(P, Q)` followed by the inclus
 `Hₖ(X ∖ {c (z, 1 / 2)}, X ∖ σ)` is the restriction to `Hₖ₊₁(X, X ∖ {c (z, 1 / 2)})` followed by the
 connecting morphism of `TauCeti.IsCollar.collarSegmentTriple`. -/
 @[reassoc]
-theorem singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset
-    (k : ℕ) :
+theorem singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset (k : ℕ) :
     TopTriple.singularHomologyδOfSubset R hQP (k + 1) k ≫
         TopPair.singularHomologyMap
           (TopTriple.innerPair.map (collarSegmentTripleHomOfSubset c z hQP hP hQ)) R k =
