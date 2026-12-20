@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Basic
 public import TauCeti.Geometry.Manifold.Boundary.Collar.Global
+public import SymplecticGeometry.Topology.MetricSpace.Ball
 import TauCeti.Analysis.Normed.MulAction
 
 /-!
@@ -17,10 +18,15 @@ homeomorphism of `S × [0, 1)` onto the shell `{w | (‖w‖ - 1) / c ∈ [0, 1)
 with `-1 ≤ c` (`homeomorphUnitSphereProdIco`). It is Mathlib's polar coordinates
 `homeomorphUnitSphereProd` restricted to a range of radii, written out directly.
 
-For `c = -1` the shell is the closed unit ball minus its centre, so the inclusion of the unit
-sphere into the closed unit ball is collared in the sense of Tau Ceti (`TauCeti.IsCollared`).
-With `Metric.range_inclusion_ball_eq_compl`, from `SymplecticGeometry.Topology.MetricSpace.Ball`,
-this puts the closed unit ball in the setting of Tau Ceti's relative fundamental class.
+For `c = -1` the shell is the closed unit ball minus its centre, so `(z, t) ↦ (1 - t) • z` is a
+collar of the unit sphere in the closed unit ball in the sense of Tau Ceti (`TauCeti.IsCollar`),
+`Metric.closedBallSphereCollar`. Read on the complement of the open unit ball in the closed unit
+ball, through `Metric.sphereHomeomorphComplRangeInclusionBall` from
+`SymplecticGeometry.Topology.MetricSpace.Ball`, it becomes `Metric.closedBallComplCollar`, a collar
+of the inclusion of that complement. This is the form of collar, with
+`Metric.range_inclusion_ball_eq_compl`, that Tau Ceti's relative fundamental class takes. The
+transport along the homeomorphism follows `TauCeti.SmoothCollar.isCollar_complCollar`, which does
+the same for a smooth collar of a manifold with boundary.
 
 For `c = δ > 0` the shell is the annulus `1 ≤ ‖w‖ < 1 + δ` outside the unit sphere. This collars
 the boundary circle of a disc removed from a surface.
@@ -29,8 +35,10 @@ the boundary circle of a disc removed from a surface.
 
 * `homeomorphUnitSphereProdIco`: the homeomorphism from `S × [0, 1)` onto the shell
   `(‖w‖ - 1) / c ∈ [0, 1)` around the unit sphere.
-* `Metric.isCollared_inclusion_sphere_closedBall`: the unit sphere is collared in
-  the closed unit ball.
+* `Metric.isCollar_closedBallSphereCollar`: `(z, t) ↦ (1 - t) • z` collars the unit sphere in the
+  closed unit ball; so it is collared (`Metric.isCollared_inclusion_sphere_closedBall`).
+* `Metric.isCollar_closedBallComplCollar`: `(z, t) ↦ (1 - t) • z` collars the complement of the
+  open unit ball in the closed unit ball.
 
 ## References
 
@@ -132,10 +140,26 @@ open SymplecticGeometry
 
 namespace Metric
 
-/-- **The unit sphere is collared in the closed unit ball**, by `(z, t) ↦ (1 - t) • z`. -/
-theorem isCollared_inclusion_sphere_closedBall :
-    TauCeti.IsCollared
-      (inclusion (sphere_subset_closedBall : sphere (0 : E) 1 ⊆ closedBall 0 1)) := by
+/-- The radial collar of the unit sphere in the closed unit ball: it sends `(z, t)` to
+`(1 - t) • z`, the point at distance `t` from the sphere on the radius through `z`. -/
+def closedBallSphereCollar (p : sphere (0 : E) 1 × Ico (0 : ℝ) 1) : closedBall (0 : E) 1 :=
+  ⟨(1 - (p.2 : ℝ)) • (p.1 : E), by
+    rw [mem_closedBall_zero_iff, TauCeti.norm_smul_of_mem_sphere (by linarith [p.2.property.2])]
+    linarith [p.2.property.1]⟩
+
+/-- As a point of `E`, the value of `Metric.closedBallSphereCollar` at `(z, t)` is
+`(1 - t) • z`. -/
+@[simp]
+theorem coe_closedBallSphereCollar_apply (p : sphere (0 : E) 1 × Ico (0 : ℝ) 1) :
+    (closedBallSphereCollar p : E) = (1 - (p.2 : ℝ)) • (p.1 : E) :=
+  (rfl)
+
+/-- **The unit sphere is collared in the closed unit ball**, by `(z, t) ↦ (1 - t) • z`
+(`Metric.closedBallSphereCollar`). -/
+theorem isCollar_closedBallSphereCollar :
+    TauCeti.IsCollar
+      (inclusion (sphere_subset_closedBall : sphere (0 : E) 1 ⊆ closedBall 0 1))
+      closedBallSphereCollar := by
   have hc₀ : (-1 : ℝ) ≠ 0 := by norm_num
   have hsub : {w : E | (‖w‖ - 1) / -1 ∈ Ico (0 : ℝ) 1} ⊆ closedBall 0 1 := fun w hw ↦
     mem_closedBall_zero_iff.2 ((sub_div_mem_Ico_iff_of_neg neg_one_lt_zero).1 hw).2
@@ -146,10 +170,51 @@ theorem isCollared_inclusion_sphere_closedBall :
     rw [mem_preimage, mem_ofPred_eq, sub_div_mem_Ico_iff_of_neg neg_one_lt_zero, mem_preimage,
       mem_compl_singleton_iff, ← norm_pos_iff, add_neg_cancel]
     exact and_iff_left (mem_closedBall_zero_iff.1 w.property)
-  refine TauCeti.isCollared_iff.2 ⟨inclusion hsub ∘ homeomorphUnitSphereProdIco le_rfl hc₀,
-    (IsOpenEmbedding.inclusion hsub hopen).comp (homeomorphUnitSphereProdIco _ _).isOpenEmbedding,
-    fun z ↦ ?_⟩
+  have heq : inclusion hsub ∘ homeomorphUnitSphereProdIco le_rfl hc₀ =
+      (closedBallSphereCollar : sphere (0 : E) 1 × Ico (0 : ℝ) 1 → closedBall (0 : E) 1) := by
+    ext p
+    simp [sub_eq_add_neg]
+  refine ⟨heq ▸ (IsOpenEmbedding.inclusion hsub hopen).comp
+    (homeomorphUnitSphereProdIco _ _).isOpenEmbedding, fun z ↦ ?_⟩
   ext
   simp
+
+/-- **The unit sphere is collared in the closed unit ball**, by `(z, t) ↦ (1 - t) • z`. -/
+theorem isCollared_inclusion_sphere_closedBall :
+    TauCeti.IsCollared
+      (inclusion (sphere_subset_closedBall : sphere (0 : E) 1 ⊆ closedBall 0 1)) :=
+  isCollar_closedBallSphereCollar.isCollared
+
+/-- The radial collar of the complement of the open unit ball in the closed unit ball: it sends
+`(z, t)` to `(1 - t) • z` (`Metric.coe_closedBallComplCollar_apply`). It is
+`Metric.closedBallSphereCollar`, with `z` read as a point of the unit sphere through
+`Metric.sphereHomeomorphComplRangeInclusionBall`. -/
+def closedBallComplCollar :
+    ↥((range (inclusion (ball_subset_closedBall : ball (0 : E) 1 ⊆ closedBall 0 1)))ᶜ) ×
+      Ico (0 : ℝ) 1 → closedBall (0 : E) 1 :=
+  closedBallSphereCollar ∘ Prod.map (sphereHomeomorphComplRangeInclusionBall 0 1).symm id
+
+/-- As a point of `E`, the value of `Metric.closedBallComplCollar` at `(z, t)` is
+`(1 - t) • z`. -/
+@[simp]
+theorem coe_closedBallComplCollar_apply
+    (p : ↥((range (inclusion (ball_subset_closedBall : ball (0 : E) 1 ⊆ closedBall 0 1)))ᶜ) ×
+      Ico (0 : ℝ) 1) :
+    (closedBallComplCollar p : E) = (1 - (p.2 : ℝ)) • ((p.1 : closedBall (0 : E) 1) : E) := by
+  simp [closedBallComplCollar]
+
+/-- **The complement of the open unit ball is collared in the closed unit ball**, by
+`(z, t) ↦ (1 - t) • z` (`Metric.closedBallComplCollar`). This is the form of collar that Tau
+Ceti's results on the relative fundamental class of the closed ball take. -/
+theorem isCollar_closedBallComplCollar :
+    TauCeti.IsCollar
+      (Subtype.val :
+        ↥((range (inclusion (ball_subset_closedBall : ball (0 : E) 1 ⊆ closedBall 0 1)))ᶜ) →
+          closedBall (0 : E) 1)
+      closedBallComplCollar := by
+  have hf : inclusion sphere_subset_closedBall ∘
+      (sphereHomeomorphComplRangeInclusionBall (0 : E) 1).symm = Subtype.val :=
+    funext fun w ↦ Subtype.ext (coe_coe_sphereHomeomorphComplRangeInclusionBall_symm_apply 0 1 w)
+  exact hf ▸ isCollar_closedBallSphereCollar.comp_homeomorph _
 
 end Metric
