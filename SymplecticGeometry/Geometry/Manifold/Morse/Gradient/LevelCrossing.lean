@@ -76,12 +76,6 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (hx : ∃ t, f (negGradientFlow g hf t x) = a) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n (Flow.levelCrossingTime (negGradientFlow g hf) f a) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
-    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
   -- The crossing point is on the orbit of `x`, so it is not critical either: a critical point
   -- is a rest point, and flowing back from it would give `x` itself.
@@ -90,7 +84,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     have hback := negGradientFlow_eq_self g hf h (-T)
     rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at hback
     rwa [hback]
-  exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
+  exact contMDiffAt_levelCrossingTime hn (g.contMDiff_neg_mgradient_add_one hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦ hyc (mem_criticalPoints.2

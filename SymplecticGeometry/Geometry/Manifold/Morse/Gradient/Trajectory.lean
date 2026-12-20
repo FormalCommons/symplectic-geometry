@@ -202,12 +202,6 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
       (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
       z := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
-    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
   -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
   have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
@@ -219,7 +213,7 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
   have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
     mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
       (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
-  exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
+  exact contMDiffAt_flow_levelCrossingTime hn (g.contMDiff_neg_mgradient_add_one hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists

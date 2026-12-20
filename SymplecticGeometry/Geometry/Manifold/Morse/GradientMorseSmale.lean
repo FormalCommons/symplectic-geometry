@@ -271,14 +271,8 @@ theorem contMDiff_negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
     (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) (t : ℝ) :
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (negGradientFlow g hf t) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
-    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   rw [negGradientFlow]
-  exact contMDiff_globalFlow_apply _ hn (contMDiff_neg_mgradient hfn) t
+  exact contMDiff_globalFlow_apply _ hn (g.contMDiff_neg_mgradient_add_one hfn) t
 
 /-- **The negative gradient flow of `f` is Morse–Smale** for the metric `g`: `f` is smooth, and
 for all critical points `a` and `b` of `f` and each point `y` of the unstable set of `a` and of

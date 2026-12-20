@@ -22,7 +22,9 @@ It shows that `f` decreases strictly in the direction of `-grad f` exactly away 
 points, the form for `-grad f` of Tau Ceti's `TauCeti.Manifold.mvfderiv_apply_mgradient_pos_iff`.
 
 It also states Tau Ceti's `TauCeti.Manifold.contMDiff_neg_mgradient_one` for a metric given as an
-explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
+explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance, and Tau Ceti's
+`TauCeti.Manifold.contMDiff_neg_mgradient` at every order `n : ℕ∞` for such a metric on a smooth
+manifold.
 
 ## Main results
 
@@ -33,6 +35,8 @@ explicit smooth `Bundle.ContMDiffRiemannianMetric` rather than as an instance.
   where `df_x ≠ 0`.
 * `Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient`: for a smooth metric `g`, the
   negative gradient of a `C²` function is a `C¹` vector field.
+* `Bundle.ContMDiffRiemannianMetric.contMDiff_neg_mgradient_add_one`: on a smooth manifold, for a
+  smooth metric `g`, the negative gradient of a `C^(n+1)` function is a `C^n` vector field.
 -/
 
 public section
@@ -102,6 +106,19 @@ theorem contMDiff_neg_mgradient
   have : IsContMDiffRiemannianBundle I 1 E (fun x : M ↦ TangentSpace I x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   exact contMDiff_neg_mgradient_one hf
+
+/-- For a smooth Riemannian metric `g` on a smooth manifold, the negative gradient `-∇f` of a
+`C^(n+1)` function `f` for `g` is a `C^n` vector field. -/
+theorem contMDiff_neg_mgradient_add_one [IsManifold I ∞ M]
+    (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x)) {f : M → ℝ} {n : ℕ∞}
+    (hf : ContMDiff I 𝓘(ℝ) (n + 1) f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
+    ContMDiff I I.tangent n (fun y ↦ (⟨y, (-mgradient I f) y⟩ : TangentBundle I M)) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace I x) := ⟨g.toRiemannianMetric⟩
+  have : IsContMDiffRiemannianBundle I n E (fun x : M ↦ TangentSpace I x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
+  have : IsManifold I (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
+  exact TauCeti.Manifold.contMDiff_neg_mgradient hf
 
 end Bundle.ContMDiffRiemannianMetric
 
