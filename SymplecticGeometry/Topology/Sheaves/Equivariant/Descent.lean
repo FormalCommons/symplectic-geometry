@@ -48,6 +48,35 @@ namespace SymplecticGeometry
 
 namespace EquivariantStructure
 
+section Vanishing
+
+variable {G : Type*} [Monoid G] {Y X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
+  {F : Y.Sheaf (ModuleCat.{u} k)} (e : EquivariantStructure ρ F) (p : Y ⟶ X)
+  (hp : ∀ g y, p (ρ g y) = p y)
+
+/-- An invariant section of `p_* F` over `U`, read as a section `d` of `F` over `p⁻¹ U`, that
+vanishes on an open `N` also vanishes on every open `M` with `ρ(g)⁻¹ M ⊆ N` for some `g`:
+`d` is its own image under the isomorphism of `g`, which maps the restriction of `d` to
+`ρ(g)⁻¹ M` to that to `M`. -/
+theorem map_eq_zero_of_mem_invariantSubmodule {U : Opens X}
+    {d : F.obj.obj (op ((Opens.map p).obj U))} (hd : d ∈ e.invariantSubmodule p hp U)
+    {N M : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
+    (hM : M ≤ (Opens.map p).obj U) (g : G) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
+    F.obj.map (homOfLE hM).op d = 0 := by
+  have hd' := (e.mem_invariantSubmodule_iff p hp U d).1 hd g
+  have key : F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+      F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op =
+      F.obj.map (homOfLE hN).op ≫ F.obj.map (homOfLE hMN).op := by
+    simp only [← Functor.map_comp]
+    exact congrArg _ (Subsingleton.elim _ _)
+  have h1 : F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op
+      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) d) = 0 := by
+    rw [← ConcreteCategory.comp_apply, key, ConcreteCategory.comp_apply, h0, map_zero]
+  rw [← hd', ← NatTrans.naturality_apply, Presheaf.pushforward_obj_map]
+  simp only [h1, map_zero]
+
+end Vanishing
+
 variable {K : Type*} [Group K] {Y Y' : TopCat.{u}} {ρ : K →* (Y ≃ₜ Y)} {k : Type u} [Ring k]
   (F' : Y'.Sheaf (ModuleCat.{u} k)) (p : Y ⟶ Y') (hp : ∀ g y, p (ρ g y) = p y)
 
