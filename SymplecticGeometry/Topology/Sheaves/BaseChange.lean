@@ -48,9 +48,9 @@ On the stalks at the image `i' x'` of a point `x'` of `X'`, the base change morp
 germ of a section of `G` to the germ of the same section, read through the isomorphisms
 `TopCat.Sheaf.stalkPullbackIso` of the stalks of a sheaf pullback and Mathlib's comparison maps
 `TopCat.Presheaf.stalkPushforward`.
-In the main case, where both inclusions are open embeddings, these comparison maps are the
-isomorphisms `TopCat.Presheaf.stalkPushforwardIso`, so the morphism is an isomorphism on the
-stalks at the points of `U`.
+When `i` and `i'` are inducing, as the two inclusions of the main case are, these comparison maps
+are the isomorphisms `TopCat.Presheaf.stalkPushforwardIso`, so the morphism is an isomorphism on
+the stalks at the points `i' x'`; in the main case, at the points of `U`.
 
 ## Main declarations
 
@@ -66,9 +66,12 @@ stalks at the points of `U`.
 * `TopCat.Sheaf.stalkFunctor_map_pullbackPushforwardBaseChange_app`: the base change morphism of
   a commutative square on the stalks at the images `i' x'` of the points of `X'`.
 * `TopologicalSpace.Opens.stalkFunctor_map_pullbackPushforwardBaseChange_app`: at a point `x` of
-  `U = f⁻¹ V`, the base change morphism is the identity of the stalk of `G` at `f x`, up to the
-  isomorphisms of stalks of pullbacks and pushforwards; hence it is an isomorphism on that stalk
-  (`TopologicalSpace.Opens.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app`).
+  `U = f⁻¹ V`, the base change morphism is the identity of the stalk of `G` at `f|_U x`, up to
+  the isomorphisms of stalks of pullbacks and pushforwards.
+* `TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app`: when `i` and `i'` are
+  inducing, the base change morphism is an isomorphism on the stalks at the points `i' x'`;
+  `TopologicalSpace.Opens.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app` is the case
+  of the points of `U = f⁻¹ V`.
 
 ## References
 
@@ -165,37 +168,64 @@ theorem stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' �
           (specializes_of_eq (by rw [← ConcreteCategory.comp_apply, h,
             ConcreteCategory.comp_apply])) ≫
         G.presheaf.stalkPushforward A i (f' x') := by
-  rw [← cancel_epi (stalkPullbackIso f ((pushforward A i).obj G) (i' x')).inv,
-    Iso.inv_hom_id_assoc]
+  have e := homEquiv_pullbackPushforwardBaseChange_app A h G
+  rw [← Equiv.eq_symm_apply] at e
+  rw [e, stalkFunctor_map_homEquiv_symm_eq_stalkPushforward_assoc]
+  congr 1
   refine Presheaf.stalk_hom_ext _ fun W hW ↦ ?_
-  have e := congrArg (fun φ ↦ φ.app (op W))
-    (pullbackPushforwardUnit_comp_pullbackPushforwardBaseChange_app A h G)
-  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at e
   have hx : i' x' ∈ (Opens.map f).obj W := Opens.mem_map.2 hW
-  -- the target of the base change morphism is `(pullback A f' ⋙ pushforward A i').obj G`, whose
-  -- stalks are those of the presheaf pushforward along `i'` only by unfolding: the goal is not
-  -- type correct at reducible transparency, so the steps below are applied by `refine`
+  -- the stalks of the pushforward sheaves are those of the presheaf pushforwards only by
+  -- unfolding: the goal is not type correct at reducible transparency, so the steps below are
+  -- applied by `refine`
   refine Eq.trans ?_ (Presheaf.germ_stalkSpecializes_assoc _ _ _ _).symm
   refine Eq.trans ?_ (Presheaf.stalkPushforward_germ A i G.presheaf W (f' x') _).symm
-  refine (germ_stalkPullbackIso_inv_assoc f _ (i' x') W hW _).trans ?_
-  refine (whisker_eq _ (Presheaf.stalkFunctor_map_germ_assoc _ _ hx _ _)).trans ?_
-  refine (whisker_eq _ (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc A i'
-    ((pullback A f').obj G).presheaf ((Opens.map f).obj W) x' hx _))).trans ?_
-  refine ((Category.assoc _ _ _).symm.trans (eq_whisker e _)).trans ?_
+  refine (whisker_eq _ (Category.assoc _ _ _)).trans ?_
+  refine (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans ?_
+  refine (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc A f _ W (i' x') hx _)).trans ?_
+  refine (whisker_eq _ (Presheaf.stalkPushforward_germ_assoc A i' _ _ x' hx _)).trans ?_
   have r := pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom h
     ((pullback A f').obj G) W
+  have q := pushforward_map_hom_app_comp_pushforwardObjObjIso_hom i
+    ((pullbackPushforwardAdjunction A f').unit.app G) W
   rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def,
     pushforwardObjObjIso_hom_def] at r
-  rw [pushforwardObjIso_hom_def, pushforwardObjIso_inv_def, pushforwardObjIso_inv_def,
-    pushforwardObjIso_hom_def]
+  rw [pushforwardObjObjIso_hom_def, pushforwardObjObjIso_hom_def] at q
   -- the identities are those of objects that agree only after unfolding the pushforward
-  erw [Category.id_comp, Category.id_comp, Category.id_comp, Category.comp_id] at r
-  erw [NatTrans.id_app, NatTrans.id_app, NatTrans.id_app, Category.id_comp, Category.comp_id,
-    Category.id_comp, Category.comp_id]
-  refine (Category.assoc _ _ _).trans ((whisker_eq _ (eq_whisker r _)).trans ?_)
+  erw [Category.id_comp, Category.id_comp, Category.comp_id, Category.id_comp] at r
+  erw [Category.id_comp, Category.comp_id] at q
+  have c : ((pushforward A i).map ((pullbackPushforwardAdjunction A f').unit.app G) ≫
+      (pushforwardCompPushforwardIso A h).hom.app ((pullback A f').obj G)).hom.app (op W) =
+      (pullbackPushforwardUnit f' G).app (op ((Opens.map i).obj W)) ≫
+        ((pullback A f').obj G).presheaf.map
+          (eqToHom (X := op ((Opens.map f').obj ((Opens.map i).obj W)))
+            (Y := op ((Opens.map i').obj ((Opens.map f).obj W)))
+            (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) := by
+    rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, pullbackPushforwardUnit_def]
+    -- `q` and `r` are the two components, with their objects written as unfolded pushforwards
+    exact congrArg₂ (· ≫ ·) q r
+  refine ((eq_whisker c _).trans (Category.assoc _ _ _)).trans ?_
   refine (whisker_eq _
     (Presheaf.germ_res'_assoc ((pullback A f').obj G).presheaf _ x' hx _)).trans ?_
   exact germ_stalkPullbackIso_hom f' G x' _ _
+
+/-- For a commutative square `f' ≫ i = i' ≫ f` in which `i` and `i'` are inducing, the base
+change morphism `f^* i_* G ⟶ i'_* f'^* G` induces isomorphisms on the stalks at the points
+`i' x'` of the range of `i'`. -/
+theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (h : f' ≫ i = i' ≫ f)
+    (hi : Topology.IsInducing i) (hi' : Topology.IsInducing i') (G : Y'.Sheaf A) (x' : X') :
+    IsIso ((Presheaf.stalkFunctor A (i' x')).map
+      ((pullbackPushforwardBaseChange A h).app G).hom) := by
+  have hxy : f (i' x') = i (f' x') := by
+    rw [← ConcreteCategory.comp_apply, ← h, ConcreteCategory.comp_apply]
+  have e := stalkFunctor_map_pullbackPushforwardBaseChange_app A h G x'
+  rw [← Presheaf.stalkPushforwardIso_hom hi', ← Presheaf.stalkPushforwardIso_hom hi,
+    ← Presheaf.stalkCongr_hom _ (Inseparable.of_eq hxy)] at e
+  -- the isomorphisms of stalks are composed through `IsIso.comp_isIso'`: instance search does not
+  -- see their composites as isomorphisms
+  exact @IsIso.of_isIso_fac_right _ _ _ _ _ _ _ _
+    (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))
+    (IsIso.comp_isIso' (Iso.isIso_hom _) (IsIso.comp_isIso'
+      (Iso.isIso_hom _) (Iso.isIso_hom _))) e
 
 end TopCat.Sheaf
 
@@ -235,7 +265,7 @@ theorem pullbackPushforwardBaseChange_def (f : X ⟶ Y) (V : Opens Y) :
 
 /-- For a continuous map `f : X ⟶ Y`, an open `V` of `Y` with preimage `U = f⁻¹ V`, a sheaf `G`
 on `V` and a point `x` of `U`, the base change morphism `f^* (j_V)_* G ⟶ (j_U)_* (f|_U)^* G`
-acts on the stalks at `x` as the identity of the stalk of `G` at `f x`: through
+acts on the stalks at `x` as the identity of the stalk of `G` at `f|_U x`: through
 `TopCat.Sheaf.stalkPullbackIso` for `f` and `TopCat.Presheaf.stalkPushforwardIso` for `j_V` on
 the source, and `TopCat.Presheaf.stalkPushforwardIso` for `j_U` and
 `TopCat.Sheaf.stalkPullbackIso` for `f|_U` on the target. -/
@@ -273,11 +303,8 @@ theorem isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app (f : X ⟶ Y) (
     (G : (TopCat.of V).Sheaf A) (x : (Opens.map f).obj V) :
     IsIso ((TopCat.Presheaf.stalkFunctor A x.val).map
       ((pullbackPushforwardBaseChange A f V).app G).hom) :=
-  -- the isomorphisms of stalks are composed through `IsIso.comp_isIso'`: instance search does not
-  -- see their composite as one
-  @IsIso.of_isIso_fac_right _ _ _ _ _ _ _ _ (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))
-    (IsIso.comp_isIso' (Iso.isIso_hom _) (Iso.isIso_hom _))
-    (stalkFunctor_map_pullbackPushforwardBaseChange_app A f V G x)
+  TopCat.Sheaf.isIso_stalkFunctor_map_pullbackPushforwardBaseChange_app A _
+    V.isOpenEmbedding.isInducing ((Opens.map f).obj V).isOpenEmbedding.isInducing G x
 
 end TopologicalSpace.Opens
 
