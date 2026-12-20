@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.TwistCore
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
@@ -77,7 +77,7 @@ of `L` is `-a` and `-2π σ` is the curvature of a connection form on the circle
 theorem exists_prequantumLineBundle (σ : SmoothForm I M ℝ 2) (hσ : σ ∈ closedForms I M 2)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
-    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+    (ha : (TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2 a =
       deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ⟩)) :
     ∃ (N : ℕ) (f : C(M, ℙ ℂ (Fin (N + 1) → ℂ))) (hf : ContMDiff I 𝓘(ℝ, Fin N → ℂ) ∞ f)
       (g : ContMDiffRiemannianMetric I ∞ ℂ ((⇑f) *ᵖ (twistCore (𝕜 := ℂ) (n := N) 1).Fiber))
@@ -119,7 +119,7 @@ proof does not depend on how many there are. -/
 theorem exists_prequantumLineBundle_elim (σ : SmoothForm I M ℝ 2) (hσ : σ ∈ closedForms I M 2)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
-    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+    (ha : (TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2 a =
       deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ⟩))
     {p : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2 → Prop}

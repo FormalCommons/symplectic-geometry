@@ -10,7 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Lefschetz.NormalizedBaseDat
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.FiberConnectivity
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Perturbation.Existence
 import SymplecticGeometry.Geometry.Symplectic.Lefschetz.Transversality.Pair.ZeroSet
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.LineBundle
@@ -425,7 +425,7 @@ theorem eventually_exists_isLefschetzPencil_of_integral (hE : finrank ℝ E = 4)
     (hE' : finrank ℝ E' = 2) {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
-    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+    (ha : (TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2 a =
       deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) :
     ∀ᶠ k : ℕ in Filter.atTop, ∃ (J : SmoothAlmostComplexStructure I M) (B : Finset M)
       (p : B.complOpens → ℙ ℂ (Fin 2 → ℂ)),

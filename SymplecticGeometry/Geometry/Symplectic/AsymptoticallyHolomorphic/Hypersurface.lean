@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.Connectivity
 public import SymplecticGeometry.Geometry.Symplectic.AsymptoticallyHolomorphic.ZeroSet
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
@@ -390,7 +390,7 @@ theorem exists_symplecticHypersurface {n : ℕ} (hn : finrank ℝ E = 2 * (n + 2
     (hE' : finrank ℝ E' = 2 * (n + 1)) {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
-    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+    (ha : (TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2 a =
       deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) :
     ∀ᶠ k : ℕ in Filter.atTop, ∃ (Z : Type) (_ : TopologicalSpace Z) (_ : ChartedSpace E' Z)
       (_ : IsManifold 𝓘(ℝ, E') ∞ Z) (_ : CompactSpace Z) (_ : T2Space Z) (_ : ConnectedSpace Z)
