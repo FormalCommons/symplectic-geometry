@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairRealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairIntCast
 public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
@@ -14,7 +14,7 @@ import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
 For an orientation `o` of a real vector bundle `E` of rank `r` over a base in `Type`, the
 *real canonical Thom class* `TauCeti.VectorBundleOrientation.realCanonicalThomClass o hr` is the
-real image (`TopPair.singularCohomologyRealImage`) of the canonical Thom class
+real image (`TopPair.singularCohomologyIntCast`) of the canonical Thom class
 `o.canonicalThomClass hr`: a class of `Hʳ(E, E₀; ℝ)`, with real chains and real values. It is a
 Thom class with coefficients `ℝ`
 (`TauCeti.VectorBundleOrientation.isThomClass_realCanonicalThomClass`),
@@ -23,15 +23,15 @@ so that Tau Ceti's Thom isomorphism and `TauCeti.IsThomClass.exists_eq_smul` app
 
 The key fact is about the model pair `(P, P ∖ {0})` of a real normed space `P` of dimension `r`:
 the real image of the integral generator `Orientation.modelThomGenerator ω hP` generates
-`Hʳ(P, P ∖ {0}; ℝ)` (`Orientation.span_singularCohomologyRealImage_modelThomGenerator`), in
+`Hʳ(P, P ∖ {0}; ℝ)` (`Orientation.span_singularCohomologyIntCast_modelThomGenerator`), in
 every rank, `r = 0` included. The integral generator pairs to `1` with a local orientation, a
 class of `Hᵣ(P, P ∖ {0}; ℤ)`; read through integral chains, the real image pairs as the integral
 class does, followed by the cast `ℤ → ℝ`
-(`TopPair.singularKronecker_singularCohomologyRealImage`), so it pairs to `1` as well and is not
+(`TopPair.singularKronecker_singularCohomologyIntCast`), so it pairs to `1` as well and is not
 zero. Since Tau Ceti's `TauCeti.singularCohomologyComplSingletonFinrankEquivSelf` identifies
 `Hʳ(P, P ∖ {0}; ℝ)` with `ℝ`, a nonzero class generates it. The bundle statement then follows on
 each fibre from the naturality of the real image
-(`TopPair.singularCohomologyRealImage_naturality`) and the fibre restrictions of the canonical
+(`TopPair.singularCohomologyIntCast_naturality`) and the fibre restrictions of the canonical
 class (`TauCeti.VectorBundleOrientation.singularCohomologyMap_fiberThomPairMap_canonicalThomClass`),
 by `TauCeti.isThomClass_of_forall_span_fiber`, as for the integral class.
 
@@ -42,7 +42,7 @@ by `TauCeti.isThomClass_of_forall_span_fiber`, as for the integral class.
 
 ## Main results
 
-* `Orientation.span_singularCohomologyRealImage_modelThomGenerator`: the real image of the
+* `Orientation.span_singularCohomologyIntCast_modelThomGenerator`: the real image of the
   generator of the model pair selected by an orientation generates its real local cohomology.
 * `TauCeti.VectorBundleOrientation.singularCohomologyMap_fiberThomPairMap_realCanonicalThomClass`:
   its restriction to each fibre pair is the real image of the generator selected there.
@@ -87,25 +87,25 @@ private theorem exists_singularKronecker_modelThomGenerator_eq_one {r : ℕ}
 /-- **The real image of the model generator generates.** For an orientation `ω` of a real normed
 space `P` of dimension `r`, the real image of the integral generator `ω.modelThomGenerator hP`
 generates the real local cohomology `Hʳ(P, P ∖ {0}; ℝ)`, in every rank, `r = 0` included. -/
-theorem span_singularCohomologyRealImage_modelThomGenerator {r : ℕ}
+theorem span_singularCohomologyIntCast_modelThomGenerator {r : ℕ}
     (ω : Orientation ℝ P (Fin r))
     (hP : finrank ℝ P = r) :
     Submodule.span ℝ
-      {((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularCohomologyRealImage
-      r (ω.modelThomGenerator hP) : (TopPair.ofSubset (X := TopCat.of P)
+      {((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularCohomologyIntCast
+      ℝ r (ω.modelThomGenerator hP) : (TopPair.ofSubset (X := TopCat.of P)
         ({0}ᶜ : Set P)).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r)} = ⊤ := by
   obtain ⟨z, hz⟩ := exists_singularKronecker_modelThomGenerator_eq_one ω hP
   -- Computed from integral chains, the real image is the class with real values that pairs to
   -- `1` with `z`, so it is not zero.
-  have hne : ((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularCohomologyRealImage r
+  have hne : ((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularCohomologyIntCast ℝ r
       (ω.modelThomGenerator hP) : (TopPair.ofSubset (X := TopCat.of P)
         ({0}ᶜ : Set P)).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r) ≠ 0 := by
     intro h
     have hk := congrArg (fun f ↦ f.hom z)
-      (TopPair.singularKronecker_singularCohomologyRealImage _ r (ω.modelThomGenerator hP))
+      (TopPair.singularKronecker_singularCohomologyIntCast ℝ _ r (ω.modelThomGenerator hP))
     simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hz] at hk
     rw [h, map_zero, map_zero] at hk
-    exact zero_ne_one (hk.trans ((intToRealCoeff_apply 1).trans (by simp)))
+    exact zero_ne_one (hk.trans ((ModuleCat.uliftIntCastHom_apply 1).trans (by simp)))
   -- `Hʳ(P, P ∖ {0}; ℝ)` is a copy of `ℝ`, where a nonzero vector generates.
   subst hP
   let e := singularCohomologyComplSingletonFinrankEquivSelf (ModuleCat.of ℝ ℝ)
@@ -128,12 +128,12 @@ with real chains and real values, that is the real image of the canonical Thom c
 `o.canonicalThomClass hr`. -/
 def realCanonicalThomClass :
     (thomPair F E).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r :=
-  (thomPair F E).singularCohomologyRealImage r (o.canonicalThomClass hr)
+  (thomPair F E).singularCohomologyIntCast ℝ r (o.canonicalThomClass hr)
 
 /-- The real canonical Thom class is the real image of the canonical Thom class. -/
 theorem realCanonicalThomClass_def :
     o.realCanonicalThomClass hr =
-      (thomPair F E).singularCohomologyRealImage r (o.canonicalThomClass hr) :=
+      (thomPair F E).singularCohomologyIntCast ℝ r (o.canonicalThomClass hr) :=
   (rfl)
 
 /-- The real canonical Thom class restricts on the fibre pair over every point `b` to the real
@@ -144,14 +144,14 @@ theorem singularCohomologyMap_fiberThomPairMap_realCanonicalThomClass
     TopPair.singularCohomologyMap (fiberThomPairMap F E b) r (o.realCanonicalThomClass hr) =
       TopPair.singularCohomologyMap (R := ModuleCat.of ℝ ℝ) (k := ℝ) (M := ModuleCat.of ℝ ℝ)
         (e.continuousLinearEquivAt ℝ b hb).complZeroPairIso.hom r
-        (((TopPair.ofSubset (X := TopCat.of F) ({0}ᶜ : Set F)).singularCohomologyRealImage r
+        (((TopPair.ofSubset (X := TopCat.of F) ({0}ᶜ : Set F)).singularCohomologyIntCast ℝ r
           ((e.mapOrientation (Fin r) hb (o b)).modelThomGenerator hr)) :
             (TopPair.ofSubset (X := TopCat.of F) ({0}ᶜ : Set F)).singularCohomology
               (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r) := by
   rw [realCanonicalThomClass_def,
-    ← TopPair.singularCohomologyRealImage_naturality_apply,
+    ← TopPair.singularCohomologyIntCast_naturality_apply,
     o.singularCohomologyMap_fiberThomPairMap_canonicalThomClass hr e hb,
-    TopPair.singularCohomologyRealImage_naturality_apply]
+    TopPair.singularCohomologyIntCast_naturality_apply]
 
 /-- **The real canonical Thom class is a Thom class** with coefficients `ℝ`: transported to the
 degree `finrank ℝ F = r`, it restricts to a generator of the real cohomology of every fibre
@@ -160,7 +160,7 @@ theorem isThomClass_realCanonicalThomClass :
     IsThomClass F E (hr ▸ o.realCanonicalThomClass hr :
       (thomPair F E).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) (finrank ℝ F)) :=
   isThomClass_of_forall_span_fiber hr _ fun _ ↦
-    ⟨_, Orientation.span_singularCohomologyRealImage_modelThomGenerator _ hr,
+    ⟨_, Orientation.span_singularCohomologyIntCast_modelThomGenerator _ hr,
       o.singularCohomologyMap_fiberThomPairMap_realCanonicalThomClass hr _ _⟩
 
 /-- Reversing the orientation negates the real canonical Thom class. -/
@@ -168,7 +168,7 @@ theorem isThomClass_realCanonicalThomClass :
 theorem realCanonicalThomClass_neg :
     (-o).realCanonicalThomClass hr = -o.realCanonicalThomClass hr := by
   rw [realCanonicalThomClass_def, realCanonicalThomClass_def, canonicalThomClass_neg,
-    TopPair.singularCohomologyRealImage_neg]
+    TopPair.singularCohomologyIntCast_neg]
 
 section BaseMap
 
@@ -190,7 +190,7 @@ theorem singularCohomologyMap_thomPairMapOfFiberwise_realCanonicalThomClass
       o'.realCanonicalThomClass hr' := by
   rw [realCanonicalThomClass_def, realCanonicalThomClass_def,
     ← o.singularCohomologyMap_thomPairMapOfFiberwise_canonicalThomClass hr o' hr' hφ ho,
-    TopPair.singularCohomologyRealImage_naturality_apply]
+    TopPair.singularCohomologyIntCast_naturality_apply]
 
 end BaseMap
 

@@ -64,7 +64,7 @@ family (`IsSmoothFamily.glue_collaredHalves`).
 
 For the converse, by `IsNormalizedBallEmbedding.deRhamHom_normalizedBlowupForm` the two images
 differ by `π (l₁² - l₂²)` times the real image of `Blowup.exceptionalClass`, which is not zero for
-`1 ≤ n` (`Blowup.singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero`); the weights
+`1 ≤ n` (`Blowup.singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero`); the weights
 are positive, so `l₁ = l₂`.
 
 For `n = 0` this argument does not apply, and the total area decides instead. The images agree
@@ -208,7 +208,7 @@ theorem deRhamHom_normalizedBlowupForm_eq_iff [SecondCountableTopology M]
   rw [hψ₁.deRhamHom_normalizedBlowupForm hh₁ hσ, hψ₂.deRhamHom_normalizedBlowupForm hh₂ hσ,
     add_right_inj] at h
   have h' := smul_left_injective ℝ
-    (Blowup.singularCohomologyRealImageAddMonoidHom_exceptionalClass_ne_zero _ hn) h
+    (Blowup.singularCohomologyIntCastAddMonoidHom_exceptionalClass_ne_zero _ hn) h
   rw [mul_right_inj' Real.pi_ne_zero] at h'
   exact (pow_left_inj₀ hψ₁.weight_pos.le hψ₂.weight_pos.le two_ne_zero).1 h'
 
