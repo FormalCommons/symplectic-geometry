@@ -726,6 +726,7 @@ theorem flatSectionsPullbackMap_hom_app (f : X ⟶ Y) (U : (Opens Y)ᵒᵖ) :
 sections back along `g` and then along `f` is pulling them back along `f ≫ g`, followed by the
 identification `pullbackCompIso` of the pullback of `L` along `f ≫ g` with its pullback along
 `g` and then `f`. -/
+@[reassoc]
 theorem flatSectionsPullbackMap_comp {W : TopCat.{v}} (f : X ⟶ W) (g : W ⟶ Y) :
     (L.flatSectionsPullbackMap g).hom ≫
         (TopCat.Presheaf.pushforward _ g).map
@@ -829,6 +830,7 @@ theorem flatSectionsRestrictMap_hom_app_apply_coe (V : (Opens (TopCat.of K'))ᵒ
 of `K'` and then by `flatSectionsRestrictMap L f hf` is pulling them back along the inclusion of
 `K` followed by `f`, and then identifying the pullback of `L` along that composite with its
 pullback along `f` and then the inclusion of `K` by `pullbackCompIso`. -/
+@[reassoc]
 theorem flatSectionsPullbackMap_comp_flatSectionsRestrictMap :
     (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal K'))).hom ≫
         (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K'))).map
@@ -855,7 +857,7 @@ theorem flatSectionsPullbackMap_comp_flatSectionsRestrictMap :
     TopCat.Sheaf.pushforward_map]
   -- the morphisms of sheaves are composed as morphisms of presheaves, whose objects are those of
   -- the composites only up to unfolding the pushforward of sheaves
-  erw [Category.assoc, hnat, reassoc_of% (flatSectionsPullbackMap_comp L r _), hid,
+  erw [Category.assoc, hnat, flatSectionsPullbackMap_comp_assoc L r _, hid,
     Category.id_comp, Category.assoc, ← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom,
     ← flatSectionsMap_comp, Iso.hom_inv_id_app_assoc]
   -- the two maps `K ⟶ Y`, `r ≫ (↑)` and `(↑) ≫ f`, are `x ↦ f x` by definition
@@ -869,8 +871,7 @@ by, and determines, its pullback to `f ⁻¹' U`. -/
 theorem isIso_flatSectionsPullbackMap {f : X ⟶ Y} (hf : IsEmbedding f)
     (hs : Function.Surjective f) : IsIso (L.flatSectionsPullbackMap f).hom := by
   have (U : (Opens Y)ᵒᵖ) : IsIso ((L.flatSectionsPullbackMap f).hom.app U) := by
-    -- the component is `flatSubmodulePullback` (`flatSectionsPullbackMap_hom_app`), between
-    -- modules that are those of the sheaves only up to unfolding, so it is not reached by `rw`
+    rw [flatSectionsPullbackMap_hom_app]
     exact (ConcreteCategory.isIso_iff_bijective _).2
       (bijective_flatSubmodulePullback hf (Set.image_preimage_eq _ hs) (Set.mapsTo_preimage _ _))
   exact NatIso.isIso_of_isIso_app _
