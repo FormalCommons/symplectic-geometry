@@ -149,7 +149,7 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
     rw [hΦ h hh 0 h0box]
     simp [hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
   -- The time maps keep the unstable axis.
-  have hΦax : (Φ h (0, p.2)).1 = 0 := hax r hr₂' Φ h hh (hΦ h hh) p.2 hp.2
+  have hΦax : (Φ h (0, p.2)).1 = 0 := hax r hr₂' h hh (Φ h) (hΦ h hh) p.2 hp.2
   refine ⟨?_, ?_⟩
   · -- Compare `p` with `0`, and the linear part with the identity.
     have h1 := ApproximatesLinearOn.norm_snd_sub_sub_le hF hp h0box

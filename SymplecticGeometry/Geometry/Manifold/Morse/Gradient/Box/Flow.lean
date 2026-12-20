@@ -113,33 +113,32 @@ theorem eventually_forall_mem_unstable (hc : c ∈ criticalPoints 𝓘(ℝ, E) f
 
 /-- **A map that agrees with the flow in a box chart keeps the unstable axis.** Let `B` be a box
 chart at a critical point `c`, `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`, and `K` a compact
-set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every
-`Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable` and every `s ∈ K` such that `Φ s` agrees
-on the box of radius `r` with the time-`s` map `ι ∘ B.q ∘ φ s ∘ B.q.symm ∘ ι⁻¹` read through
-`(x, y) ↦ x + y`, the map `Φ s` sends the points `(0, y)` of that box into the unstable axis:
-`(Φ s (0, y)).1 = 0`. -/
+set of times. There is `r₀ > 0` such that for every `r ≤ r₀`, every `s ∈ K` and every
+`F : B.stable × B.unstable → B.stable × B.unstable` that agrees on the box of radius `r` with the
+time-`s` map `ι ∘ B.q ∘ φ s ∘ B.q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`, the map `F` sends
+the points `(0, y)` of that box into the unstable axis: `(F (0, y)).1 = 0`. -/
 theorem exists_forall_fst_apply_zero_left (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) {K : Set ℝ}
     (hK : IsCompact K) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ r₀ > 0, ∀ r ≤ r₀, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable, ∀ s ∈ K,
+    ∃ r₀ > 0, ∀ r ≤ r₀, ∀ s ∈ K, ∀ F : B.stable × B.unstable → B.stable × B.unstable,
       (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
-        ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
+        ((F p).1 : TangentSpace 𝓘(ℝ, E) c) + (F p).2 =
           (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
             (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
-      ∀ y ∈ closedBall (0 : B.unstable) r, (Φ s (0, y)).1 = 0 := by
+      ∀ y ∈ closedBall (0 : B.unstable) r, (F (0, y)).1 = 0 := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨ε, hε, hεu⟩ := Metric.eventually_nhds_iff.1 (B.eventually_forall_mem_unstable hc hK)
-  refine ⟨ε / 2, half_pos hε, fun r hr Φ s hs hΦ y hy ↦ ?_⟩
+  refine ⟨ε / 2, half_pos hε, fun r hr s hs F hF y hy ↦ ?_⟩
   have hr0 : 0 ≤ r := (norm_nonneg _).trans (mem_closedBall_zero_iff.1 hy)
-  have hsum := hΦ (0, y) ⟨mem_closedBall_self hr0, hy⟩
+  have hsum := hF (0, y) ⟨mem_closedBall_self hr0, hy⟩
   rw [← eq_sub_iff_add_eq, ZeroMemClass.coe_zero, zero_add] at hsum
-  have hmem : ((Φ s (0, y)).1 : TangentSpace 𝓘(ℝ, E) c) ∈ B.unstable := by
+  have hmem : ((F (0, y)).1 : TangentSpace 𝓘(ℝ, E) c) ∈ B.unstable := by
     rw [hsum]
-    refine B.unstable.sub_mem (hεu ?_ s hs y.property) (Φ s (0, y)).2.property
+    refine B.unstable.sub_mem (hεu ?_ s hs y.property) (F (0, y)).2.property
     rw [dist_zero_right, Submodule.norm_coe]
     exact (mem_closedBall_zero_iff.1 hy).trans_lt (hr.trans_lt (half_lt_self hε))
   exact Subtype.ext (Submodule.disjoint_def.1 B.isCompl_stable_unstable.disjoint _
-    (Φ s (0, y)).1.property hmem)
+    (F (0, y)).1.property hmem)
 
 end NegGradientBoxChart
 
