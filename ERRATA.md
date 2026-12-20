@@ -3208,9 +3208,15 @@ Palais1960.
   indexed only by the thickening data whose chart has an unfolding at
   every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`),
   not by all of them as in the source; the covering argument uses only
-  such data. The smooth structure of the orbifold enters only through the
-  smoothness of each chart's family and of these unfoldings. A curve
-  counts as stable when each of its components satisfies $2g_i-2+n_i>0$
+  such data. This does not weaken `ACZV4@1` (`3Q19D`): every thickening
+  datum of the source is built on an orbifold chart of the Deligne–Mumford
+  space with the pullback of the universal curve, an étale chart, and
+  such a chart has an unfolding at each point of its base by the
+  universality of that family, so the restriction leaves out only charts
+  that the source does not allow. The smooth structure of the orbifold
+  enters only through the smoothness of each chart's family and of these
+  unfoldings. A curve counts as stable when each of its components
+  satisfies $2g_i-2+n_i>0$
   (`SymplecticGeometry.IsStableDomainCurve`),
   the combinatorial stability of Deligne and Mumford, and not by the
   finiteness of its automorphism group: the classical equivalence of the
@@ -3286,7 +3292,10 @@ Palais1960.
   takes the Deligne–Mumford space of stable curves from the literature;
   the local model at the nodes with the nodal families of
   [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090; the
-  unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
+  unfoldings with [Pardon2016], Definition 9.2.5 and §9.1, and with the
+  accounts in the design of [Pardon2016], Definition 9.2.1, and of the
+  universal unfoldings of [RobbinSalamon2006], §§5–6, which were not read
+  for this comparison.
 - **Issue:** #17340, #18420, #20034, #20120, #20158.
 
 ### The gluing proposition for stable maps is a hypothesis
