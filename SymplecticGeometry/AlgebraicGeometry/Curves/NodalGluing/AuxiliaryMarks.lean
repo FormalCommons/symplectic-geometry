@@ -60,6 +60,24 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCom
   [∀ i, ChartedSpace H (X' i)]
   {d : FlagPairData ι Flag X} {d' : FlagPairData ι' Flag' X'}
 
+/-! ### Flag points under an arrow -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+-- High priority, as for `Iso.apply_mem_flagPointSet_iff`: `simp` removes the arrow before
+-- `mem_flagPointSet` unfolds the membership.
+/-- **An arrow carries flag points exactly to flag points**: the image of `x` under `e` is a flag
+point of the target if and only if `x` is a flag point of the source. This is
+`Iso.apply_mem_flagPointSet_iff` for the underlying isomorphism of nodal curves. -/
+@[simp high]
+theorem apply_mem_flagPointSet_iff (e : AuxiliaryIso I n m m') (x : Σ i, X i) :
+    e x ∈ flagPointSet d' ↔ x ∈ flagPointSet d := by
+  rw [← coe_toIso, Iso.apply_mem_flagPointSet_iff]
+
+end AuxiliaryIso
+
 /-! ### Arrows from the sets of auxiliary marks, and conjugation -/
 
 namespace AuxiliaryIso
@@ -347,14 +365,14 @@ theorem mapPosition_mem_auxiliaryPositions_iff {x : R → Σ i, X i} :
     e.mapPosition x ∈ m'.auxiliaryPositions ↔ x ∈ m.auxiliaryPositions := by
   rw [Marking.mem_auxiliaryPositions_iff, Marking.mem_auxiliaryPositions_iff]
   refine and_congr ((EquivLike.comp_injective _ e).trans (Equiv.injective_comp _ _)) ?_
-  simp only [mapPosition_apply, ← coe_toIso, Iso.apply_mem_flagPointSet_iff]
+  simp only [mapPosition_apply, apply_mem_flagPointSet_iff]
   refine ⟨fun h j ↦ ?_, fun h j ↦ ?_⟩
   · have := h (e.perm j)
     rw [Equiv.symm_apply_apply] at this
     refine ⟨this.1, fun a ha ↦ this.2 a ?_⟩
-    rw [ha, coe_toIso, apply_inl]
+    rw [ha, apply_inl]
   · refine ⟨(h (e.perm.symm j)).1, fun a ha ↦ (h (e.perm.symm j)).2 a ?_⟩
-    rw [coe_toIso, ← apply_inl e a] at ha
+    rw [← apply_inl e a] at ha
     exact EquivLike.injective e ha
 
 /-- **An arrow between the curves with their auxiliary marks moved**: the arrow `e` from `m` to
