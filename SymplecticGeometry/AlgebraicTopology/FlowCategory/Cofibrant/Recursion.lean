@@ -66,6 +66,20 @@ the glued map, and zero off the support.
   `t` of the support, the object of `Q W` is the mapping cylinder of the step at `t`, and
   `FlowModule.cofibrantReplacement.π_app`: `π` is there its projection onto `W.obj t`;
   `FlowModule.isZero_cofibrantReplacement_obj`: off the support, the object of `Q W` is zero.
+* `FlowModule.toPartial_cofibrantReplacement_insert_factorIio` and
+  `FlowModule.toPartial_cofibrantReplacement_factorIio`: at a triple `t` of the support, `Q W`
+  is the value of the recursion at `t` on the triples at or below `t`, and agrees with the
+  extension by zero of `FlowModule.replacementBelow W hwf t` on the triples below `t`.
+* `FlowModule.cofibrantReplacementBoundaryColimitIso`: so the boundary colimit of `Q W` at `t` is
+  that of this extension by zero, the source of the map whose mapping cylinder is the object of
+  `Q W` at `t` (`FlowModule.ι_cofibrantReplacementBoundaryColimitIso_hom` gives it on the colimit
+  injections); and `FlowModule.boundaryInclusion_cofibrantReplacement`: through this isomorphism
+  and `FlowModule.cofibrantReplacement_obj`, the boundary inclusion of `Q W` at `t` is the
+  inclusion `CochainComplex.mappingCylinder.ι₀` of the source into the cylinder. It is checked on
+  the product and face maps into `t` (`FlowModule.boundaryColimit.hom_ext_of_prod_face`), which
+  are `FlowModule.boundaryProd` and `FlowModule.boundaryFace` followed by `ι₀`
+  (`PartialFlowModule.Hom.extendCylinder_prod_self`,
+  `PartialFlowModule.Hom.extendCylinder_face_self`).
 
 ## Implementation notes
 

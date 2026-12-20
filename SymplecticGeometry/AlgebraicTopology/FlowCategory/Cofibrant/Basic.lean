@@ -72,12 +72,33 @@ injective linear map, with projective cokernel.
   colimit injection at the face of a face of a top stratum, by
   `FlowModule.stratumMap_face_face_top`; so `FlowModule.face_comp_boundaryFace_eq`, the
   face–face identity of `FlowModule.boundaryFace`, follows from `Stratum.face_face`.
+* `FlowModule.boundaryColimit.hom_ext_of_prod_face`: maps out of the boundary colimit are equal
+  when they agree after every `FlowModule.boundaryProd` and `FlowModule.boundaryFace` whose
+  sources lie in the support, since every boundary stratum lies below the stratum of one of them.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
   injections, `FlowModule.boundaryColimitMap_boundaryInclusion` says that it commutes with the
   boundary inclusions, and `FlowModule.boundaryColimitMap_id` and
   `FlowModule.boundaryColimitMap_comp` that it is functorial.
+* `FlowModule.boundaryColimitFamilyMap hφ hS hW`: more generally, the map between boundary
+  colimits given by a family of maps `φ` between the objects that commutes with the product and
+  face maps on a set `S` containing the triples that precede `t`;
+  `FlowModule.ι_boundaryColimitFamilyMap` gives it on the colimit injections, and
+  `FlowModule.boundaryProd_comp_boundaryColimitFamilyMap` and
+  `FlowModule.boundaryFace_comp_boundaryColimitFamilyMap` on `FlowModule.boundaryProd` and
+  `FlowModule.boundaryFace`. Families inverse to each other on `S` give an isomorphism,
+  `FlowModule.boundaryColimitFamilyIso`.
+* Flow modules `W` and `W'` that agree on a set `S` of triples (`W.toPartial S = W'.toPartial S`)
+  containing the triples that precede `t` in the order of factors of each:
+  `FlowModule.mem_support_of_toPartial_eq` and `FlowModule.boundaryStrata_eq_of_toPartial_eq`,
+  they have the same boundary strata at `t`; `FlowModule.objMapOfToPartialEq`, the
+  identifications of their objects on `S`, which commute with the product and face maps on `S`
+  (`FlowModule.isHomOn_objMapOfToPartialEq`); and `FlowModule.boundaryColimitIsoOfToPartialEq`,
+  the isomorphism of their boundary colimits at `t` that these give, with
+  `FlowModule.ι_boundaryColimitIsoOfToPartialEq_hom`,
+  `FlowModule.boundaryProd_comp_boundaryColimitIsoOfToPartialEq_hom` and
+  `FlowModule.boundaryFace_comp_boundaryColimitIsoOfToPartialEq_hom`.
 * `FlowModule.iSup_range_homologyMap_ι_boundaryColimit`: for flow modules of cochain complexes of
   modules whose objects along the boundary strata are strictly bounded above by `n`, the homology
   of the boundary colimit in degree `n` is spanned by the images of the homology of these
@@ -743,6 +764,10 @@ theorem objMapOfToPartialEq_of_mem (h : W.toPartial S = W'.toPartial S) {u : Tri
     (hu : u ∈ S) :
     objMapOfToPartialEq h u = eqToHom (congrArg (fun M ↦ M.obj u hu) h) :=
   dite_eq_left hu
+
+theorem objMapOfToPartialEq_of_notMem (h : W.toPartial S = W'.toPartial S) {u : Triple P}
+    (hu : u ∉ S) : objMapOfToPartialEq h u = 0 :=
+  dite_eq_right hu
 
 theorem objMapOfToPartialEq_comp (h : W.toPartial S = W'.toPartial S) {u : Triple P}
     (hu : u ∈ S) : objMapOfToPartialEq h u ≫ objMapOfToPartialEq h.symm u = 𝟙 _ := by
