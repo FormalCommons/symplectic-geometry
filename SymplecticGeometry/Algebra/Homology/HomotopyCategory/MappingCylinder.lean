@@ -38,7 +38,10 @@ The components in each degree of these maps are stated with Mathlib's
 The homotopy equivalence is Tau Ceti's
 `CategoryTheory.ShortComplex.Splitting.homotopyCofiberHomotopyEquiv` for `splitting f`: the
 mapping cone of the first map of a short complex split by chain maps is homotopy equivalent to
-its third object.
+its third object. Two lemmas at the head of the file, in the namespace
+`CochainComplex.mappingCone`, relate Mathlib's `mappingCone.inr` and `mappingCone.desc` with
+zero first component to `homotopyCofiber.inr` and `homotopyCofiber.desc`, through which Tau
+Ceti's result is stated.
 
 ## References
 
@@ -52,6 +55,30 @@ public section
 open CategoryTheory Limits HomologicalComplex
 
 namespace CochainComplex
+
+namespace mappingCone
+
+variable {C : Type*} [Category* C] [Preadditive C] {F G K : CochainComplex C ℤ} (φ : F ⟶ G)
+  [HasHomotopyCofiber φ]
+
+/-- Mathlib's `mappingCone.inr` is `homotopyCofiber.inr`. -/
+lemma inr_eq_homotopyCofiber_inr : inr φ = homotopyCofiber.inr φ := (rfl)
+
+/-- For `β : G ⟶ K` with `φ ≫ β = 0`, the map out of the mapping cone of `φ` that is zero on
+`F` and `β` on `G` is the map out of `homotopyCofiber φ` induced by `β` and the homotopy
+`φ ≫ β = 0`. -/
+lemma desc_zero_eq_homotopyCofiber_desc (β : G ⟶ K) (h : φ ≫ β = 0) :
+    desc φ 0 β (by simp [h]) = homotopyCofiber.desc φ β (Homotopy.ofEq (by simpa using h)) := by
+  ext n
+  -- Mathlib defines `mappingCone` as `homotopyCofiber` and `mappingCone.snd` from `sndX`, and
+  -- states no lemma that relates the two, so `snd` is unfolded. The two sides then give `sndX`
+  -- types that differ by that definition, which `simp` does not see through but `exact` does.
+  rw [desc_f _ _ _ _ n (n + 1) rfl, homotopyCofiber.desc_f _ _ _ n (n + 1) rfl]
+  simp only [snd, HomComplex.Cochain.ofHoms, HomComplex.Cochain.mk_v, HomComplex.Cochain.zero_v,
+    Homotopy.ofEq_hom, Pi.zero_apply, Limits.comp_zero, zero_add, eqToHom_refl]
+  exact congrArg (· ≫ _) (Category.comp_id _)
+
+end mappingCone
 
 variable {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
   {K L : CochainComplex C ℤ} (f : K ⟶ L)
@@ -172,15 +199,8 @@ noncomputable def splitting :
 `homotopyCofiber`, by `biprod.desc f (𝟙 L)` is the projection `π f`. -/
 lemma homotopyCofiber_desc_eq_π :
     homotopyCofiber.desc (biprod.lift (𝟙 K) (-f)) (biprod.desc f (𝟙 L)) (Homotopy.ofEq (by simp))
-      = π f := by
-  ext n
-  -- Mathlib defines `mappingCone` as `homotopyCofiber` and `mappingCone.snd` from `sndX`, and
-  -- states no lemma that relates the two, so `snd` is unfolded. The two sides then give `sndX`
-  -- types that differ by that definition, which `simp` does not see through but `exact` does.
-  rw [π_f, homotopyCofiber.desc_f _ _ _ n (n + 1) rfl]
-  simp only [mappingCone.snd, HomComplex.Cochain.ofHoms, HomComplex.Cochain.mk_v,
-    Homotopy.ofEq_hom, Pi.zero_apply, Limits.comp_zero, zero_add, eqToHom_refl]
-  exact congrArg (· ≫ _) (Category.comp_id _).symm
+      = π f :=
+  (mappingCone.desc_zero_eq_homotopyCofiber_desc _ _ (by simp)).symm
 
 /-- The projection of a mapping cylinder to the target is a homotopy equivalence, with inverse
 the inclusion of the target. It is Tau Ceti's homotopy equivalence for `splitting f`. -/
@@ -189,10 +209,11 @@ noncomputable def homotopyEquiv : HomotopyEquiv (mappingCylinder f) L where
   inv := ι₁ f
   homotopyHomInvId :=
     (Homotopy.ofEq (by
-      -- `mappingCone.inr` is defined as `homotopyCofiber.inr`.
       rw [ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_hom,
         ShortComplex.Splitting.homotopyCofiberHomotopyEquiv_inv, splitting_s,
-        homotopyCofiber_desc_eq_π, ι₁_def]
+        homotopyCofiber_desc_eq_π, ι₁_def, mappingCone.inr_eq_homotopyCofiber_inr]
+      -- The two sides differ only in the projections of `ShortComplex.mk` in the arguments of
+      -- `homotopyCofiber.inr`, which `dsimp` does not reduce there.
       rfl)).trans
       ((splitting f).homotopyCofiberHomotopyEquiv fun j => ⟨j - 1, by simp⟩).homotopyHomInvId
   homotopyInvHomId := Homotopy.ofEq (ι₁_π f)
