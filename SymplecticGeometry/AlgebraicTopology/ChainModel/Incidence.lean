@@ -175,7 +175,7 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
   refine ⟨⟨⟨τ, Or.inl hτ⟩, hτc⟩, hτ, ?_⟩
   rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_incidenceChain, boundaryRestrict_apply,
     Finsupp.filter_apply_pos _ _ hτ]
-  -- `τ` lies in the boundary subcomplex of `s`, so in exactly one top simplex `σ` of `s`.
+  -- `τ` lies in the boundary subcomplex of `s`, so in exactly one top simplex `ρ` of `s`.
   obtain ⟨-, σ, hσ, hσc, h1, hτσ⟩ := mem_pseudomanifoldBoundary.mp
     ((X.mem_pseudomanifoldBoundary_iff s τ).mpr ⟨t, hts, hτ⟩)
   obtain rfl : τ = σ := eq_of_subset_of_card_le hτσ (by omega)
