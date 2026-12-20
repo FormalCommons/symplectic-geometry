@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Ordered simplicial chains as functions on finite sets
@@ -35,6 +36,9 @@ finite sets, where no complex and no dimension is fixed.
   `TauCeti.OrderedSimplicialChain.boundary` to `TauCeti.IntervalDiagram.flagFaceSum`. The `j`-th
   face of a cell removes the vertex with exactly `j` smaller vertices in the cell
   (`AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`).
+* `TauCeti.OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn`: for a simplicial map that
+  is strictly increasing on every face, it carries the chain map to `Finsupp.mapDomain` of the
+  image of finite sets under the vertex map.
 * `PreAbstractSimplicialComplex.mem_and_card_of_mem_support_toFinsetFinsupp`: for a pre-complex
   `K`, the function of an `(n + 1)`-chain of `addSingletons ι K` is supported on the faces of `K`
   with `n + 2` elements.
@@ -159,6 +163,22 @@ theorem mem_and_card_of_mem_support_flagFaceSum {k : ℕ} (x : OrderedSimplicial
   | succ n =>
     rw [← toFinsetFinsupp_boundary] at hρ
     exact mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ _) ρ hρ
+
+/-- For a simplicial map `f` that is strictly increasing on every face, the function on finite
+sets of the image of a chain is that of the chain pushed forward along `Finset.image f`: each
+coefficient moves to the image of its vertex set. -/
+theorem toFinsetFinsupp_map_of_strictMonoOn {κ : Type*} [LinearOrder κ]
+    {L : AbstractSimplicialComplex κ} (R : Type*) [Ring R]
+    (f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
+    (hf : ∀ σ ∈ K, StrictMonoOn f (↑σ : Set ι)) {n : ℕ} (z : OrderedSimplicialChain K R n) :
+    toFinsetFinsupp R n (map R f n z) =
+      Finsupp.mapDomain (Finset.image f) (toFinsetFinsupp R n z) := by
+  simp only [map_eq_lmapDomain_of_strictMonoOn R f hf, toFinsetFinsupp_def,
+    Finsupp.lmapDomain_apply, ← Finsupp.mapDomain_comp]
+  congr 1
+  funext c
+  exact RealizationCell.val_val_map c f _
 
 end OrderedSimplicialChain
 

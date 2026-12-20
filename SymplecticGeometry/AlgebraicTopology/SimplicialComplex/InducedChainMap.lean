@@ -25,6 +25,8 @@ image under the map on cells and changes each coefficient only by a sign.
   cells. Tau Ceti's `TauCeti.OrderedSimplicialChain.map_inclusion_eq_lmapDomain`, for the
   inclusion of a subcomplex, is the case of the identity vertex map; the proof here is that of
   Tau Ceti's lemma, for an arbitrary such simplicial map.
+* `TauCeti.OrderedSimplicialChain.map_injective_of_strictMonoOn`: such a chain map is injective
+  when the simplicial map is injective on vertices.
 * `TauCeti.OrderedSimplicialChain.exists_map_single_eq_units_smul_single`,
   `TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`: a simplicial map injective
   on a cell sends it to its image cell times a sign; for a map injective on vertices, the
@@ -57,6 +59,16 @@ theorem map_eq_lmapDomain_of_strictMonoOn (R : Type*) [Ring R]
   refine lhom_ext' fun c ↦ LinearMap.ext_ring ?_
   simp only [LinearMap.comp_apply, lsingle_apply, lmapDomain_apply, mapDomain_single]
   exact map_single_of_strictMonoOn f c (hf _ c.val.property) 1
+
+/-- The chain map of an injective simplicial map that is strictly increasing on every face is
+injective. -/
+theorem map_injective_of_strictMonoOn (R : Type*) [Ring R]
+    {f : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex}
+    (hf : ∀ σ ∈ K, StrictMonoOn f (↑σ : Set ι)) (hinj : Function.Injective f) (n : ℕ) :
+    Function.Injective (map R f n) := by
+  rw [map_eq_lmapDomain_of_strictMonoOn R f hf]
+  exact mapDomain_injective (RealizationCell.map_injective hinj)
 
 section Injective
 

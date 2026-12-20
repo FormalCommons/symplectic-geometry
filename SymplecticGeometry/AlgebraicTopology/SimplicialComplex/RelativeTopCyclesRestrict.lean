@@ -55,22 +55,14 @@ namespace PreAbstractSimplicialComplex
 
 variable {ι : Type*} [LinearOrder ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι)
 
-/-- The image of `addSingletons S (K.restrict S)` under `Subtype.val` lies in
-`addSingletons ι K`. -/
-theorem map_addSingletons_restrict_le :
-    (addSingletons S (K.restrict S)).toPreAbstractSimplicialComplex.map Subtype.val ≤
-      (addSingletons ι K).toPreAbstractSimplicialComplex := by
-  rintro _ ⟨σ, hσ, rfl⟩
-  rcases (mem_addSingletons _).mp hσ with h | ⟨v, rfl⟩
-  · exact (mem_addSingletons K).mpr (Or.inl ((mem_restrict_iff K S σ).mp h))
-  · exact (mem_addSingletons K).mpr (Or.inr ⟨v, Finset.image_singleton _ _⟩)
-
 /-- The inclusion `Subtype.val : S → ι`, as a simplicial map from `addSingletons S (K.restrict S)`
 to `addSingletons ι K`. -/
 def addSingletonsRestrictInclusion :
     SimplicialMap (addSingletons S (K.restrict S)).toPreAbstractSimplicialComplex
       (addSingletons ι K).toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE Subtype.val (map_addSingletons_restrict_le K S)
+  SimplicialMap.ofMapLE Subtype.val <| (map_addSingletons_le _ _).trans <|
+    addSingletons_le_iff.mpr fun σ h ↦
+      (mem_addSingletons K).mpr (Or.inl ((mem_map_restrict_iff K S σ).mp h).1)
 
 @[simp]
 theorem coe_addSingletonsRestrictInclusion :
@@ -135,9 +127,10 @@ theorem map_addSingletonsRestrictInclusion (n : ℕ) :
 /-- The chain map of the inclusion is injective. -/
 theorem map_addSingletonsRestrictInclusion_injective (n : ℕ) :
     Function.Injective
-      (OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) n) := by
-  rw [map_addSingletonsRestrictInclusion]
-  exact mapDomain_injective (RealizationCell.map_injective addSingletonsRestrictInclusion_injective)
+      (OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) n) :=
+  OrderedSimplicialChain.map_injective_of_strictMonoOn R
+    (fun _ _ ↦ strictMono_addSingletonsRestrictInclusion.strictMonoOn _)
+    addSingletonsRestrictInclusion_injective n
 
 variable {R}
 
@@ -149,11 +142,12 @@ theorem toFinsetFinsupp_map_addSingletonsRestrictInclusion {n : ℕ}
         (OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) n z) =
       mapDomain (Finset.map (Function.Embedding.subtype (· ∈ S)))
         (OrderedSimplicialChain.toFinsetFinsupp R n z) := by
-  simp only [map_addSingletonsRestrictInclusion, OrderedSimplicialChain.toFinsetFinsupp_def,
-    lmapDomain_apply, ← mapDomain_comp]
+  rw [OrderedSimplicialChain.toFinsetFinsupp_map_of_strictMonoOn R _
+    (fun _ _ ↦ strictMono_addSingletonsRestrictInclusion.strictMonoOn _),
+    coe_addSingletonsRestrictInclusion]
   congr 1
-  funext c
-  exact val_val_map_addSingletonsRestrictInclusion c
+  funext s
+  rw [Finset.map_eq_image, Function.Embedding.coe_subtype]
 
 /-- If `S` contains every vertex of `K`, a chain of `addSingletons S (K.restrict S)` is a relative
 top cycle of `K.restrict S` exactly when its image under the inclusion is a relative top cycle of
