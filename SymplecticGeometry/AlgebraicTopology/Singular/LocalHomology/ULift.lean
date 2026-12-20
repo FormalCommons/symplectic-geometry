@@ -50,6 +50,17 @@ universe lift of the map in homology of a continuous linear equivalence `e` it i
 composite of `f` with `e`
 (`LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap`).
 
+For any space `X : Type v` and `S ⊆ X`, the comparison, a map of pairs and the same change of
+coefficients give `TauCeti.uliftLocalHomologyMap`, from the universe lift of
+`Hₙ(X, X ∖ S; ULift.{v} ℤ)` to `Hₙ(ULift X, ULift X ∖ ULift.down ⁻¹' S; ULift.{max v u} ℤ)`. It
+commutes with the maps of local homology of continuous maps
+(`TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`), with the inverses of the excision
+isomorphisms along open embeddings
+(`TauCeti.map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap`) and with
+the maps from the homology of `X` (`TauCeti.map_singularHomologyπ_comp_uliftLocalHomologyMap`), and
+`LinearIsometry.uliftComplZeroHomologyMap` factors through it
+(`LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap_comp`).
+
 The proof in positive dimension follows the definition of the generators: the generator selected
 by an orientation is read off, through the connecting morphism of the pair and radial projection
 onto the unit sphere (`TauCeti.singularHomologyComplSingletonIsoOfOrientation_refl_hom`), from the
@@ -508,11 +519,13 @@ lemma uliftLocalHomologyPairHom_fst (S : Set X) :
     (Category.id_comp _))
 
 /-- `TauCeti.uliftLocalHomologyPairHom` is the identity on the lifted space. -/
-@[simp]
 lemma uliftLocalHomologyPairHom_fst_apply (S : Set X)
     (x : (TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset (Sᶜ : Set (TopCat.of X)))).fst) :
     TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S) x = x :=
-  by rw [uliftLocalHomologyPairHom_fst]; rfl
+  by
+  rw [uliftLocalHomologyPairHom_fst]
+  -- The two ends of the identity agree only up to unfolding `TopCat.uliftFunctor.obj`.
+  exact ConcreteCategory.id_apply x
 
 /-- **Local homology across universes.** For a space `X : Type v` and `S ⊆ X`, the map from the
 universe lift of `Hₙ(X, X ∖ S; ULift.{v} ℤ)` to
@@ -567,6 +580,9 @@ theorem map_localHomologyMap_comp_uliftLocalHomologyMap (j : C(X, Y)) {S : Set X
   refine TopPair.hom_ext_of_fst _ ?_
   ext x
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  -- The lifted space is `ULift X` only up to unfolding `TopCat.uliftFunctor.obj`, so `rw` does not
+  -- see `uliftLocalHomologyPairHom_fst_apply`; the last step is the definition of
+  -- `TopCat.uliftFunctor.map`, which Mathlib states by no lemma.
   erw [uliftLocalHomologyPairHom_fst_apply, uliftLocalHomologyPairHom_fst_apply]
   simp only [TopPair.ofSubsetMap_fst]
   rfl
@@ -582,7 +598,8 @@ theorem map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomol
         (ModuleCat.of ℤ (ULift.{v} ℤ)) hj h hT hTj n).inv ≫ uliftLocalHomologyMap.{v, u} S n =
       uliftLocalHomologyMap.{v, u} T n ≫ (localHomologyIsoOfIsOpenEmbeddingOfPreimage
         (ModuleCat.of ℤ (ULift.{max v u} ℤ)) hj.uliftMap
-        (by rw [← h]; rfl : ULift.map j ⁻¹' (ULift.down ⁻¹' T) = ULift.down ⁻¹' S)
+        (by rw [← h, Set.preimage_preimage]; rfl :
+          ULift.map j ⁻¹' (ULift.down ⁻¹' T) = ULift.down ⁻¹' S)
         (hT.preimage continuous_uliftDown)
         (fun _ hx ↦ by obtain ⟨y, hy⟩ := hTj hx; exact ⟨ULift.up y, ULift.ext hy⟩) n).inv := by
   rw [Iso.eq_comp_inv]
@@ -623,6 +640,7 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap (S : Set X) (n : ℕ) 
     exact (congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
       (SSet.homologyMap_id _ _ n)
   rw [hid] at h₁
+  -- As above, the two homology groups of `h₁` agree only up to unfolding.
   erw [Category.id_comp] at h₁
   -- The singular homology of the lifted ambient space is the source of `singularHomologyπ` only up
   -- to unfolding, so the steps are composed as terms.
@@ -652,6 +670,7 @@ theorem _root_.LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap
   ext x
   rw [LinearIsometry.uliftComplZeroPairHom_fst_apply]
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
+  -- As in `TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`.
   erw [uliftLocalHomologyPairHom_fst_apply]
   simp only [TopPair.ofSubsetMap_fst]
   rfl

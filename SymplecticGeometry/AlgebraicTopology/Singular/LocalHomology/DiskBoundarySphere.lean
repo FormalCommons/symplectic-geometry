@@ -43,6 +43,15 @@ at its zeros. These are the case of `S` of
 `TauCeti.HomologicalOrientation.localHomologyMap_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv`
 and of its finite form.
 
+The first of these is stated in universe `0`. It holds in every universe `u`, starting from the
+boundary of `TauCeti.diskFundamentalClass.{u} (m + 1)` and ending in `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ULift.{u} ℤ)`
+with the local orientation carried across universes as in
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. The proof applies
+the universe-`0` statement and moves each map across universes: the boundary of the disc generator
+by `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`, and the
+quotient map, the excision and the push-forward by the comparison
+`TauCeti.uliftLocalHomologyMap` and its naturality.
+
 ## Main declarations
 
 * `TauCeti.isFundamentalClass_singularHomologyδ_diskFundamentalClass`: the boundary of the disc
@@ -56,6 +65,9 @@ and of its finite form.
   local homology through an open subset is a local degree, and
   `TauCeti.localHomologyMap_diskBoundarySphereClass_eq_sum_localIndex_smul`: its form as a sum of
   local indices.
+* `TauCeti.localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul`: the
+  same local degree in any universe `u`, read from the boundary of
+  `TauCeti.diskFundamentalClass.{u} (m + 1)`.
 
 ## References
 
@@ -216,6 +228,19 @@ open Set Topology HomologicalOrientation
 variable {m : ℕ} (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
   (g : C(W, EuclideanSpace ℝ (Fin m)))
 
+/-- **The sphere class in local homology is a local degree, in any universe.** Let
+`S = sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `W ⊆ S` be open, and let
+`g : W → ℝᵐ` have compact zero set `K`. In universe `u`, the boundary of the disc generator
+`TauCeti.diskFundamentalClass.{u} (m + 1)` lies in the homology of `∂Dᵐ⁺¹ = ULift S`. Send it to
+`Hₘ(∂Dᵐ⁺¹, ∂Dᵐ⁺¹ ∖ K; ℤ)`, carry it back by excision to `Hₘ(ULift W, ULift W ∖ K; ℤ)`, and push
+it forward to `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ℤ)`, with `ℝᵐ` written `EuclideanSpace ℝ (ULift.{u} (Fin m))`, by
+`g` followed by the relabelling of the coordinates. The result is the local degree of `g` at `0`,
+for the orientation `TauCeti.diskBoundarySphereOrientation m` restricted to `W` and the standard
+orientation of `ℝᵐ`, times the standard local orientation at `0` carried to universe `u` by
+`LinearIsometry.uliftComplZeroHomologyMap`, as in
+`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. This is
+`TauCeti.localHomologyMap_diskBoundarySphereClass_eq_localDegree_smul`, which is stated in
+universe `0`, carried to universe `u`; it holds for every `m`, including `m = 0`. -/
 theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
     (hK : IsCompact (g ⁻¹' {0})) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{u} ℤ))
@@ -284,6 +309,8 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
       map_localHomologyMap_comp_uliftLocalHomologyMap_assoc,
       map_localHomologyIsoOfIsOpenEmbeddingOfPreimage_inv_comp_uliftLocalHomologyMap_assoc,
       map_singularHomologyπ_comp_uliftLocalHomologyMap_assoc]
+    -- The spaces of the two maps of local homology agree with those of `localHomologyMap_comp` only
+    -- up to unfolding `TopCat.of`; the composite is the map of the statement by definition.
     erw [localHomologyMap_comp]
     rfl
   have hδ : ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
@@ -299,6 +326,8 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
           (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap) := by
       ext x
       rw [diskBoundaryPairULiftHom_snd_apply]
+      -- Both sides unwrap the two layers of `ULift`, by the definitions of
+      -- `TopCat.uliftFunctor` and `Homeomorph.ulift`.
       rfl
     have hc := ConcreteCategory.congr_hom
       (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
