@@ -18,8 +18,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTop
 For a cell `X` (`SymplecticGeometry.PLCell`) and a stratum `s`, this file identifies the
 orientation module `X.orientation s` with the singular homology, in degree `X.dim s` and with
 integral coefficients, of the pair formed by the closed stratum `X.stratum ⁻¹' Iic s` and the
-union of the closed strata below `s`, which is `X.stratum ⁻¹' Iio s`
-(`SymplecticGeometry.PLCell.preimage_Iio_eq_iUnion`). Singular homology depends only on the
+union of the closed strata below `s`, which is `X.stratum ⁻¹' Iio s` (the preimage of
+`Set.biUnion_Iic_eq_Iio`). Singular homology depends only on the
 topology of the pair, not on the triangulation.
 
 The identification is the composite of three steps:
@@ -81,15 +81,9 @@ theorem stratum_lt_iff (x : X) (s : X.Idx) :
   exact ⟨fun h ↦ ⟨_, h, (X.stratum_le_iff x _).mp le_rfl⟩,
     fun ⟨t, ht, hx⟩ ↦ ((X.stratum_le_iff x t).mpr hx).trans_lt ht⟩
 
-/-- The points of the strata below `s` form the union of the closed strata below `s`. -/
-theorem preimage_Iio_eq_iUnion (s : X.Idx) :
-    X.stratum ⁻¹' Iio s = ⋃ t < s, X.stratum ⁻¹' Iic t := by
-  ext x
-  simp only [mem_preimage, mem_Iio, mem_iUnion, mem_Iic, exists_prop]
-  exact ⟨fun h ↦ ⟨_, h, le_rfl⟩, fun ⟨_, ht, hx⟩ ↦ hx.trans_lt ht⟩
-
 /-- The pair formed by the closed stratum `X.stratum ⁻¹' Iic s` and the union
-`X.stratum ⁻¹' Iio s` of the closed strata below `s` (`PLCell.preimage_Iio_eq_iUnion`). -/
+`X.stratum ⁻¹' Iio s` of the closed strata below `s` (the preimage of
+`Set.biUnion_Iic_eq_Iio`). -/
 abbrev closedStratumPair (s : X.Idx) : TopPair.{u} :=
   TopPair.ofInclusion (X := TopCat.of X) (s := X.stratum ⁻¹' Iio s) (t := X.stratum ⁻¹' Iic s)
     (preimage_mono Iio_subset_Iic_self)
@@ -100,16 +94,58 @@ closed stratum of `s` and the union of the closed strata below `s`. -/
 def realizationPolyhedronPairIso (s : X.Idx) :
     X.triangulation.K.realizationPolyhedronPair
         ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) ≅
-      X.closedStratumPair s :=
-  (TopPair.ofSubsetPreimageValIso _).symm ≪≫
-    TopPair.ofSubsetIso
-      (X.triangulation.e.subtype fun y ↦ by
-        simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
-          Homeomorph.symm_apply_apply])
-      (fun y ↦ by
-        simp only [mem_preimage, mem_ofPred_eq, Homeomorph.subtype_apply_coe, mem_Iio,
-          X.stratum_lt_iff, Homeomorph.symm_apply_apply]) ≪≫
-    TopPair.ofSubsetPreimageValIso _
+      X.closedStratumPair s where
+  -- The inclusion of polyhedra is stated with `show` so that its type is the inclusion of sets
+  -- itself, as in `realizationPolyhedronPair`: rewriting with `TopPair.ofInclusionMap_fst`
+  -- below needs that form.
+  hom := TopPair.ofInclusionMap
+    (show {x : X.triangulation.K.Realization |
+        x.val.support ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s)} ⊆
+        {x | x.val.support ∈ X.subcomplex s} from
+      fun _ hx ↦ (X.subcomplex s).pseudomanifoldBoundary_le (X.dim s) hx) _
+    (X.triangulation.e.subtype fun y ↦ by
+      simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
+        Homeomorph.symm_apply_apply]).toContinuousMap
+    fun y hy ↦ by
+      simpa [X.stratum_lt_iff] using hy
+  inv := TopPair.ofInclusionMap _
+    (show {x : X.triangulation.K.Realization |
+        x.val.support ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s)} ⊆
+        {x | x.val.support ∈ X.subcomplex s} from
+      fun _ hx ↦ (X.subcomplex s).pseudomanifoldBoundary_le (X.dim s) hx)
+    (X.triangulation.e.subtype fun y ↦ by
+      simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
+        Homeomorph.symm_apply_apply]).symm.toContinuousMap
+    fun y hy ↦ by
+      simpa [X.stratum_lt_iff] using hy
+  hom_inv_id := TopPair.hom_ext_of_fst _ <| by
+    rw [TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst, TopPair.ofInclusionMap_fst,
+      TopPair.Hom.fst_id]
+    ext y : 2
+    simp
+  inv_hom_id := TopPair.hom_ext_of_fst _ <| by
+    rw [TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst, TopPair.ofInclusionMap_fst,
+      TopPair.Hom.fst_id]
+    ext y : 2
+    simp
+
+/-- On ambient spaces, `PLCell.realizationPolyhedronPairIso` is the triangulation homeomorphism. -/
+@[simp]
+theorem realizationPolyhedronPairIso_hom_fst_apply (s : X.Idx)
+    (x : (X.triangulation.K.realizationPolyhedronPair
+      ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))).fst) :
+    (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom x).val = X.triangulation.e x.val := by
+  rw [realizationPolyhedronPairIso, TopPair.ofInclusionMap_fst_apply]
+  simp
+
+/-- On ambient spaces, the inverse of `PLCell.realizationPolyhedronPairIso` is the inverse of the
+triangulation homeomorphism. -/
+@[simp]
+theorem realizationPolyhedronPairIso_inv_fst_apply (s : X.Idx) (x : (X.closedStratumPair s).fst) :
+    (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).inv x).val =
+      X.triangulation.e.symm x.val := by
+  rw [realizationPolyhedronPairIso, TopPair.ofInclusionMap_fst_apply]
+  simp
 
 /-- **The orientation module of a stratum is relative singular homology.** The orientation module
 of the stratum `s` of a cell `X` is the singular homology, in degree `X.dim s`, of the pair formed
@@ -130,10 +166,8 @@ def orientationEquivSingularHomology (s : X.Idx) :
             fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ).toAddEquiv.trans <|
           (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K (ULift.{u} ℤ)
               ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) (X.dim s) ≪≫
-            eqToIso (TopPair.singularHomologyFunctor_obj _ _ _).symm ≪≫
-            (TopPair.singularHomologyFunctor (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ))
-              (X.dim s)).mapIso (X.realizationPolyhedronPairIso s) ≪≫
-            eqToIso (TopPair.singularHomologyFunctor_obj _ _ _)).toLinearEquiv.toAddEquiv
+            TopPair.singularHomologyMapIso _
+              (X.realizationPolyhedronPairIso s) _).toLinearEquiv.toAddEquiv
 
 /-- `PLCell.orientationEquivSingularHomology` sends `z` to the image, under the map of singular
 homology induced by `PLCell.realizationPolyhedronPairIso`, of the relative singular class that
@@ -148,8 +182,8 @@ theorem orientationEquivSingularHomology_apply (s : X.Idx) (z : X.orientation s)
           (relativeTopCyclesEquivHomology (X.subcomplex_le s)
             (fun _ hσ ↦ (X.isPseudomanifold s).isPure.card_le hσ)
             ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
-              (LinearEquiv.ofEq _ _ (orientation_def s) z)))) := by
-  simp [orientationEquivSingularHomology]
+              (LinearEquiv.ofEq _ _ (orientation_def s) z)))) :=
+  (rfl)
 
 end PLCell
 
