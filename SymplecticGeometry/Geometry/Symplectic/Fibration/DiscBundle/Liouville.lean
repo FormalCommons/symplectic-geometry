@@ -190,10 +190,11 @@ theorem ne_zero_of_nondegenerate_bilinFormAt_mextDerivₗ_spherePrimitive (hk : 
     {φ : ManifoldTotalSpace Circle (Fiber ℂ (𝕃 k) (PowerBundle Q k) ℂ)} {r : ℝ}
     (h : ((mextDerivₗ _ 1 (spherePrimitive k hα)).bilinFormAt (φ, r)).Nondegenerate) : r ≠ 0 := by
   rintro rfl
-  -- `show` types the pair `(0, 1)` as a tangent vector, so that `bilinFormAt_apply` rewrites.
-  refine one_ne_zero (congrArg Prod.snd (h.1
-    (show TangentSpace ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, (0 : ℝ)) from (0, 1)) fun w ↦ ?_))
-  rw [SmoothForm.bilinFormAt_apply, eval₂_mextDerivₗ_spherePrimitive hk hα hcurv]
+  -- The pair `(0, 1)` of the model space, read as a tangent vector at `(φ, 0)`.
+  let ι := (tangentSpaceCastModel ((IB.prod (𝓡 1)).prod 𝓘(ℝ)) (φ, (0 : ℝ))).symm
+  refine one_ne_zero (congrArg Prod.snd (ι.map_eq_zero_iff.1 (h.1 (ι (0, 1)) fun w ↦ ?_)))
+  rw [SmoothForm.bilinFormAt_apply, eval₂_mextDerivₗ_spherePrimitive hk hα hcurv,
+    tangentSpaceCastModel_symm_apply]
   dsimp only
   rw [zero_mul, zero_add]
   refine mul_eq_zero_of_right _ ((congrArg (τ.eval₂ _ · _) ?_).trans (τ.eval₂_zero_left _ _))

@@ -8,17 +8,22 @@ module
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 
 /-!
-# Coercive functions along continuous linear equivalences
+# Norm bounds along continuous linear equivalences
 
 If a real function `q` on a seminormed space `F` satisfies `c * ‖v‖ ^ 2 ≤ q v` for all `v`, and
 `e : E ≃SL[σ₁₂] F` is a continuous (semi)linear equivalence, then `q ∘ e` satisfies a bound of
 the same kind, with `c` replaced by `c / (‖e.symm‖ + 1) ^ 2`. This moves a coercive Lyapunov
 form, `c * ‖v‖ ^ 2 ≤ B v (A v)`, along a choice of coordinates.
 
+It also turns an upper bound `a` on the norm of the inverse of an equivalence into the lower
+bound `a⁻¹` on `‖e⁻¹‖₊⁻¹`, the form in which box estimates bound expansion.
+
 ## Main results
 
 * `ContinuousLinearEquiv.mul_norm_sq_le_comp`: if `0 ≤ c` and `c * ‖v‖ ^ 2 ≤ q v` for all `v`,
   then `c / (‖e.symm‖ + 1) ^ 2 * ‖u‖ ^ 2 ≤ q (e u)` for all `u`.
+* `ContinuousLinearEquiv.inv_le_nnNorm_symm_inv`: on a nontrivial space, `‖e⁻¹‖ ≤ a` gives
+  `a⁻¹ ≤ ‖e⁻¹‖₊⁻¹`.
 
 ## Implementation notes
 
@@ -29,6 +34,8 @@ repeated here in the setting of an arbitrary function, not derived from that lem
 -/
 
 public section
+
+open scoped NNReal
 
 namespace ContinuousLinearEquiv
 
@@ -51,6 +58,23 @@ theorem mul_norm_sq_le_comp (e : E ≃SL[σ₁₂] F) {q : F → ℝ} {c : ℝ} 
       _ ≤ K * ‖e u‖ := ContinuousLinearMap.le_of_opNorm_le _ (by linarith) _
   calc c / K ^ 2 * ‖u‖ ^ 2 ≤ c / K ^ 2 * (K * ‖e u‖) ^ 2 := by gcongr
     _ = c * ‖e u‖ ^ 2 := by field_simp
+
+end ContinuousLinearEquiv
+
+namespace ContinuousLinearEquiv
+
+variable {𝕜 𝕜₂ E F : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕜₂]
+  [NormedAddCommGroup E] [NormedAddCommGroup F] [NormedSpace 𝕜 E] [NormedSpace 𝕜₂ F]
+  {σ₁₂ : 𝕜 →+* 𝕜₂} {σ₂₁ : 𝕜₂ →+* 𝕜} [RingHomInvPair σ₁₂ σ₂₁] [RingHomInvPair σ₂₁ σ₁₂]
+  [RingHomIsometric σ₁₂] [RingHomIsometric σ₂₁]
+
+/-- **A bound on the inverse of an equivalence bounds its conorm from below.** If `e` is a
+continuous (semi)linear equivalence of a nontrivial space and `‖e⁻¹‖ ≤ a`, then
+`a⁻¹ ≤ ‖e⁻¹‖₊⁻¹`. -/
+theorem inv_le_nnNorm_symm_inv [Nontrivial E] (e : E ≃SL[σ₁₂] F) {a : ℝ}
+    (h : ‖(e.symm : F →SL[σ₂₁] E)‖ ≤ a) : a⁻¹ ≤ ((‖(e.symm : F →SL[σ₂₁] E)‖₊⁻¹ : ℝ≥0) : ℝ) := by
+  rw [NNReal.coe_inv, coe_nnNorm]
+  exact inv_anti₀ e.norm_symm_pos h
 
 end ContinuousLinearEquiv
 

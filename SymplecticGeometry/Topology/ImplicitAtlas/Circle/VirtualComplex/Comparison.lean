@@ -9,7 +9,7 @@ public import Mathlib.Data.Finset.Interval
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Transfer
 public import TauCeti.Algebra.Homology.Embedding.Restriction.Shift
-public import TauCeti.Topology.Algebra.ProperAction.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
@@ -18,8 +18,10 @@ import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 # The comparison maps of the equivariant virtual complexes
 
 Let `𝒮` be an `S¹`-equivariant structure on an implicit atlas with boundary `𝒜` of virtual
-dimension `d` on a space `X`, and let `π : X → X/S¹` be the quotient map, which is proper since
-the circle is compact (Tau Ceti's `MulAction.isProperMap_quotientMk_of_compactSpace`). This file
+dimension `d` on a space `X`, and let `π : X → X/S¹` be the quotient map
+`TopCat.orbitRelQuotientMk Circle X`, which is proper since the circle is compact
+(`TopCat.isProperMap_orbitRelQuotientMk`, from Tau Ceti's
+`MulAction.isProperMap_quotientMk_of_compactSpace`). This file
 builds, for `I ⊆ J ⊆ B`, the map of K-presheaves on `X/S¹`
 `SymplecticGeometry.CircleEquivariantAtlas.partialComparison` from the equivariant partial virtual
 complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib's
@@ -181,8 +183,8 @@ components are `deformationCirclePairForgetIso`. -/
 def deformationCirclePairPresheafForgetIso :
     𝒮.deformationCirclePairPresheaf I hJB ⋙
         (Functor.whiskeringRight _ _ _).obj CirclePair.forget.{u} ≅
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.deformationPairPresheaf I hJB) :=
   NatIso.ofComponents
     (fun K ↦ by
@@ -275,8 +277,8 @@ to `C_n`, with no global sign: only the degreewise signs of
 `CochainComplex.extendFunctorEmbeddingUpIntLEIsoShift`. -/
 def partialComparison :
     𝒮.partialVirtualComplex I hJB k ⟶
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.partialVirtualComplex k d I hJB) :=
   Functor.whiskerLeft (𝒮.deformationCirclePairPresheaf I hJB)
       (partialVirtualChainsComparison ρ k d B) ≫
@@ -315,8 +317,8 @@ theorem partialVirtualComplexMap_comp_partialComparison {I' J' : Finset A} (hII'
     𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J ≫
         𝒮.partialComparison I' (hJ'J.trans hJB) k =
       𝒮.partialComparison I hJB k ≫
-        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB) := by
   ext K : 2
   rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexMap_app, partialComparison_app,
@@ -341,8 +343,8 @@ theorem partialVirtualComplexArrow_comp_partialComparison
     𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
         𝒮.partialComparison I' (hJ'J.trans hJB) k =
       𝒮.partialComparison I hJB k ≫
-        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB) := by
   rw [partialVirtualComplexArrow_def, Core.partialVirtualComplexArrow_def, Linear.smul_comp,
     partialVirtualComplexMap_comp_partialComparison]
@@ -365,8 +367,8 @@ Ceti's `R_IJ`. It is natural in the interval by
 def partialComparisonDiagram :
     𝒮.partialVirtualDiagram B k hΓ ⟶
       𝒜.partialVirtualDiagram k hΓ d B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X)) where
+        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X) where
   app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
   naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
 
@@ -383,8 +385,8 @@ instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (((𝒜.partialVirtualDiagram k hΓ d B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj x).obj
+        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
         K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
   inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
     _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
@@ -396,8 +398,8 @@ instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj_add_one
     (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (((𝒜.partialVirtualDiagram k hΓ d B ⋙
-        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj x).obj
+        TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj x).obj
         K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
   CochainComplex.isStrictlyLE_of_le _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) _ (by lia)
 
@@ -414,8 +416,8 @@ Tau Ceti's degree `d + m_B`, which bounds Tau Ceti's partial complexes, and by t
 with the pushforward of the total. -/
 def comparison :
     𝒮.virtualComplex B k hΓ ⟶
-      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+      (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.virtualComplex k hΓ d B) :=
   TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialComparisonDiagram B k hΓ) ≫
     (TopCat.KPresheaf.intervalDiagramTotalTruncIso _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
@@ -454,8 +456,8 @@ comparison map, is the partial comparison map of `(B, B)` followed by the pushfo
 theorem virtualComplexTopι_comp_comparison :
     𝒮.virtualComplexTopι B k hΓ ≫ 𝒮.comparison B k hΓ =
       𝒮.partialComparison B (subset_refl B) k ≫
-        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
-          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.virtualComplexTopι k hΓ d B) := by
   rw [virtualComplexTopι_def, comparison_def,
     Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι]
