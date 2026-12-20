@@ -26,7 +26,7 @@ the thickening `X_I` at which the linearization `TauCeti.sectionLinearization` o
 section `s_I`, a section of `V` along `Prod.fst : B × ∏_(α ∈ I) ℝ^{n_α} → B`, is onto `V b`. This
 is the transversality of `s_I` in Pardon, Definition 5.3.1.
 
-When `B` is modelled on the half-space `𝓡∂ (d + 1)`, the regular locus
+When `B` is modelled on the half-space `𝓡∂ (m + 1)`, the regular locus
 `SectionThickeningIndex.regLocus s I` is the set of transverse points `x = (b, e)` such that, when
 `b` lies in the boundary of `B`, the restriction of the linearization to
 `T_b∂B × ∏_(α ∈ I) ℝ^{n_α}` is onto as well. Pardon asks nothing more at boundary points; this
@@ -35,7 +35,7 @@ lies over `∂B`. Without it, for `B = [0, 1]` and `s(t) = t`, the point `0` of 
 be regular, although it lies over `∂B` and a manifold of dimension `0` has no boundary.
 
 The tangent space of the boundary is Tau Ceti's `TauCeti.boundaryTangentSpace`, which is defined
-for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlike the thickenings of
+for manifolds modelled on `𝓡∂ (m + 1)`; this is why the regular loci, unlike the thickenings of
 `SymplecticGeometry/Topology/ImplicitAtlas/ZeroSet/Atlas.lean` and the transverse loci, are stated
 for that model only.
 
@@ -87,7 +87,7 @@ for that model only.
   regular point of `X_I`, also over the boundary of `B`.
 * `SectionThickeningIndex.exists_mk_zero_mem_regLocus_singleton`, the covering lemma: if `F` is
   finite-dimensional, `s b = 0` and `s` is differentiable at `b`, then `(b, 0)` is a regular point
-  of `X_{α}` for some index `α` with `b ∈ U_α`, also over the boundary of `B`.
+  of `X_{α}` for some index `α`, also over the boundary of `B`.
 * `SectionThickeningIndex.sectionLinearization_thickenedSection_restrict₂_apply`: for `I ⊆ J`,
   the linearization of `s_I` at `(b, v|_I)` is that of `s_J` at `(b, v)` along the extension by
   zero, when `v` vanishes off `I`; by Tau Ceti's chain rule `TauCeti.sectionLinearization_comp`.
@@ -524,28 +524,28 @@ theorem mk_zero_mem_transverseLocus (hb : ∀ α : I, b ∈ α.val.domain) (hs0 
 
 /-- **The covering step.** Let the model fibre `F` be finite-dimensional and `s b = 0`, and let
 `P α` be a set of points of the thickening `X_{α}` for each index `α`. If `(b, 0) ∈ P α` for every
-`α` with `b ∈ U_α` and `λ_α(b)` onto `V b`, then there is an index `α` with `b ∈ U_α` such that
-`(b, 0) ∈ P α`. -/
+`α` with `b ∈ U_α` and `λ_α(b)` onto `V b`, then there is an index `α` such that `(b, 0)` is a
+point of `X_{α}` in `P α`. -/
 theorem exists_mk_zero_mem_singleton_of_surjective [FiniteDimensional ℝ F]
     [ContMDiffVectorBundle ∞ F V IB] (hs0 : s b = 0)
     {P : (α : SectionThickeningIndex IB F V) → Set (thickening s {α})}
     (hP : ∀ α (hb : ∀ β : ({α} : Finset _), b ∈ β.val.domain), Surjective (α.map b) →
       (⟨(b, 0), mk_zero_mem_thickening hb hs0⟩ : thickening s {α}) ∈ P α) :
-    ∃ α : SectionThickeningIndex IB F V, b ∈ α.domain ∧
+    ∃ α : SectionThickeningIndex IB F V,
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
         (⟨(b, 0), hx⟩ : thickening s {α}) ∈ P α := by
   obtain ⟨α, hb, hα⟩ := exists_mem_domain_surjective_map (IB := IB) (F := F) (V := V) b
   have hb' : ∀ β : ({α} : Finset _), b ∈ β.val.domain := fun β ↦ by
     rwa [Finset.mem_singleton.1 β.property]
-  exact ⟨α, hb, mk_zero_mem_thickening hb' hs0, hP α hb' hα⟩
+  exact ⟨α, mk_zero_mem_thickening hb' hs0, hP α hb' hα⟩
 
 /-- **The covering lemma for the transverse loci.** If the model fibre `F` is finite-dimensional,
-`s b = 0` and `s` is differentiable at `b`, there is an index `α` with `b ∈ U_α` such that
-`(b, 0)` is a transverse point of the thickening `X_{α}`. -/
+`s b = 0` and `s` is differentiable at `b`, there is an index `α` such that `(b, 0)` is a
+transverse point of the thickening `X_{α}`. -/
 theorem exists_mk_zero_mem_transverseLocus_singleton [FiniteDimensional ℝ F]
     [ContMDiffVectorBundle ∞ F V IB] (hs0 : s b = 0)
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
-    ∃ α : SectionThickeningIndex IB F V, b ∈ α.domain ∧
+    ∃ α : SectionThickeningIndex IB F V,
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
         (⟨(b, 0), hx⟩ : thickening s {α}) ∈ transverseLocus s {α} :=
   exists_mk_zero_mem_singleton_of_surjective hs0 fun α hb hα ↦
@@ -615,7 +615,7 @@ end AnyModel
 
 /-! ### The regular loci -/
 
-variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
+variable {m : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (m + 1)) B]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {V : B → Type*}
   [TopologicalSpace (TotalSpace F V)] [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] [VectorBundle ℝ F V] (s : (b : B) → V b)
@@ -628,13 +628,13 @@ to `T_b∂B × ∏_(α ∈ I) ℝ^{n_α}` is onto as well.
 The first condition is Pardon's transversality of `s_I` (Definition 5.3.1). Pardon does not impose
 the second one; without it, for `B = [0, 1]` and `s(t) = t`, the point `0` of `X_∅ = {0}` would
 be regular, although it lies over `∂B` and a manifold of dimension `0` has no boundary. -/
-def regLocus (I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) : Set (thickening s I) :=
+def regLocus (I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)) : Set (thickening s I) :=
   {x | x ∈ transverseLocus s I ∧
-    ∀ h : x.val.1 ∈ (𝓡∂ (d + 1)).boundary B,
+    ∀ h : x.val.1 ∈ (𝓡∂ (m + 1)).boundary B,
       Surjective ((TauCeti.sectionLinearization (F := F)
-        ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst (thickenedSection s I)
+        ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst (thickenedSection s I)
         x.val).comp
-        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (d + 1)).boundary B)).prod
+        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (m + 1)).boundary B)).prod
           (⊤ : Submodule ℝ ((α : I) → Obstruction α.val))).subtypeL)}
 
 variable {s}
@@ -642,19 +642,19 @@ variable {s}
 /-- A point of `X_I` is regular when it is transverse, and, over the boundary of `B`, the
 restriction of the linearization of the thickened section to `T_b∂B × ∏_(α ∈ I) ℝ^{n_α}` is
 onto. -/
-theorem mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)}
+theorem mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)}
     {x : thickening s I} :
     x ∈ regLocus s I ↔ x ∈ transverseLocus s I ∧
-    ∀ h : x.val.1 ∈ (𝓡∂ (d + 1)).boundary B,
+    ∀ h : x.val.1 ∈ (𝓡∂ (m + 1)).boundary B,
       Surjective ((TauCeti.sectionLinearization (F := F)
-        ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst (thickenedSection s I)
+        ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst (thickenedSection s I)
         x.val).comp
-        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (d + 1)).boundary B)).prod
+        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (m + 1)).boundary B)).prod
           (⊤ : Submodule ℝ ((α : I) → Obstruction α.val))).subtypeL) :=
   Iff.rfl
 
 /-- The regular locus lies in the transverse locus. -/
-theorem regLocus_subset_transverseLocus (I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) :
+theorem regLocus_subset_transverseLocus (I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)) :
     regLocus s I ⊆ transverseLocus s I :=
   fun _ hx ↦ (mem_regLocus.1 hx).1
 
@@ -664,16 +664,16 @@ the point `x = (b, v)` of `X_I`, then `x` is regular exactly when the derivative
 coordinate at `x` is onto `F`, and, when `b` lies in the boundary of `B`, its restriction to
 `T_b∂B × ∏_(α ∈ I) ℝ^{n_α}` is onto as well. -/
 theorem mem_regLocus_iff_of_mem_baseSet (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
-    {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {x : thickening s I}
+    {I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} {x : thickening s I}
     (he : x.val.1 ∈ e.baseSet)
-    (hs : MDifferentiableAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
+    (hs : MDifferentiableAt ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
       (fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2) x.val) :
-    x ∈ regLocus s I ↔ Surjective (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+    x ∈ regLocus s I ↔ Surjective (mvfderiv ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
       (fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2) x.val) ∧
-    ∀ h : x.val.1 ∈ (𝓡∂ (d + 1)).boundary B,
-      Surjective ((mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+    ∀ h : x.val.1 ∈ (𝓡∂ (m + 1)).boundary B,
+      Surjective ((mvfderiv ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
         (fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2) x.val).comp
-        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (d + 1)).boundary B)).prod
+        ((TauCeti.boundaryTangentSpace (⟨x.val.1, h⟩ : (𝓡∂ (m + 1)).boundary B)).prod
           (⊤ : Submodule ℝ ((α : I) → Obstruction α.val))).subtypeL) := by
   have hx0 := (mem_thickening.1 x.property).2
   rw [mem_regLocus, mem_transverseLocus_iff_of_mem_baseSet e he hs,
@@ -689,9 +689,9 @@ differentiable at `b`, `b ∈ U_β` for every `β ∈ I`, and `λ_α(b)` is onto
 then `(b, 0)` is a regular point of `X_I`, also when `b` lies in the boundary of `B`: the
 linearization of `s_I` in the direction of `ℝ^{n_α}` is `λ_α(b)`, and that direction is tangent to
 the boundary. -/
-theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
+theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} {b : B}
     (hb : ∀ α : I, b ∈ α.val.domain) (hs0 : s b = 0)
-    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+    (hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (α : I) (hα : Surjective (α.val.map b)) :
     (⟨(b, 0), mk_zero_mem_thickening hb hs0⟩ : thickening s I) ∈ regLocus s I := by
   refine mem_regLocus.2 ⟨mk_zero_mem_transverseLocus hb hs0 hs α hα, fun h w ↦ ?_⟩
@@ -699,14 +699,14 @@ theorem mk_zero_mem_regLocus {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1
   exact ⟨⟨(0, v), Submodule.zero_mem _, Submodule.mem_top⟩, hv⟩
 
 /-- **The covering lemma.** If the model fibre `F` is finite-dimensional, `s b = 0` and `s` is
-differentiable at `b`, there is an index `α` with `b ∈ U_α` such that `(b, 0)` is a regular point
-of the thickening `X_{α}`, also when `b` lies in the boundary of `B`. The index can be taken to be
+differentiable at `b`, there is an index `α` such that `(b, 0)` is a regular point of the
+thickening `X_{α}`, also when `b` lies in the boundary of `B`. The index can be taken to be
 `ofTrivialization` of the trivialization of `V` at `b`, whose bundle map at `b` is onto `V b`. -/
 theorem exists_mk_zero_mem_regLocus_singleton [FiniteDimensional ℝ F]
-    [ContMDiffVectorBundle ∞ F V (𝓡∂ (d + 1))] {b : B} (hs0 : s b = 0)
-    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+    [ContMDiffVectorBundle ∞ F V (𝓡∂ (m + 1))] {b : B} (hs0 : s b = 0)
+    (hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
-    ∃ α : SectionThickeningIndex (𝓡∂ (d + 1)) F V, b ∈ α.domain ∧
+    ∃ α : SectionThickeningIndex (𝓡∂ (m + 1)) F V,
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
         (⟨(b, 0), hx⟩ : thickening s {α}) ∈ regLocus s {α} :=
   exists_mk_zero_mem_singleton_of_surjective hs0 fun α hb hα ↦
@@ -721,7 +721,7 @@ point of `x`, the linearization of `s_J` at `x` restricts, along the extension b
 `∏_(α ∈ I) ℝ^{n_α}`, to that of `s_I` at `ψ_IJ(x)`, and this restriction keeps the directions
 tangent to the boundary of `B`; otherwise the fibre of `V` there is zero. -/
 theorem mem_regLocus_of_footprintMap_mem
-    {I J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} (h : I ⊆ J)
+    {I J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} (h : I ⊆ J)
     (x : TauCeti.kuranishiZeroSet (kuranishi s) I J)
     (hx : footprintMap s h x ∈ regLocus s I) : x.val ∈ regLocus s J := by
   classical
@@ -734,7 +734,7 @@ theorem mem_regLocus_of_footprintMap_mem
   obtain ⟨⟨b', v'⟩, hy'⟩ := y
   obtain ⟨rfl, rfl⟩ := Prod.mk.inj hy
   obtain ⟨htr, hbd⟩ := mem_regLocus.1 hx
-  by_cases hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+  by_cases hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b ↦ TotalSpace.mk' F b (s b)) x.val.val.1
   · have hL := sectionLinearization_thickenedSection_restrict₂_apply h hbJ
       (fun α hα ↦ by simpa using TauCeti.mem_kuranishiZeroSet.1 x.property α hα) hs
@@ -753,10 +753,10 @@ regular locus of `X_I` is open in `X_I`, also near points over the boundary of `
 In the trivialization of `V` at the base point of a regular point, the fibre coordinate of `s_I`
 is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), and both conditions of regularity
 persist for it (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). -/
-theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
-    (hs : ContMDiff (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
+theorem isOpen_regLocus [IsManifold (𝓡∂ (m + 1)) 1 B]
+    (hs : ContMDiff (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F)) 1
       (fun b ↦ TotalSpace.mk' F b (s b)))
-    (I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) :
+    (I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)) :
     IsOpen (regLocus s I) := by
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
   have := finiteDimensional_of_mem_transverseLocus (regLocus_subset_transverseLocus I hx)

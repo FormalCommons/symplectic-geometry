@@ -75,9 +75,9 @@ theorem diskBoundarySphereClass_zero (wplus wminus : sphere (0 : EuclideanSpace 
     (hminus : (wminus : EuclideanSpace ℝ (Fin 1)) 0 = -1) :
     diskBoundarySphereClass 0 =
       singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (X := TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)) wminus (ULift.up 1) -
+          (X := TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)) wminus 1 -
         singularHomology₀Section (ModuleCat.of ℤ (ULift.{0} ℤ))
-          (X := TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)) wplus (ULift.up 1) := by
+          (X := TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)) wplus 1 := by
   -- Carried to `S`, the poles are the points with coordinates `1` and `-1`.
   have hp : (Homeomorph.ulift.{0, 0} (X := sphere (0 : EuclideanSpace ℝ (Fin 1)) 1))
       spherePlus = wplus :=
@@ -108,7 +108,7 @@ theorem diskBoundarySphereClass_zero (wplus wminus : sphere (0 : EuclideanSpace 
     rw [← hp, ← hm]
     rfl
   rw [diskBoundarySphereClass_def, diskFundamentalClass_def]
-  exact ConcreteCategory.congr_hom key (ULift.up 1)
+  exact ConcreteCategory.congr_hom key 1
 
 /-- **The orientation of the boundary sphere of the interval.** For `m = 0`, the local orientation
 of `TauCeti.diskBoundarySphereOrientation 0` at a point `w` of
@@ -118,15 +118,15 @@ theorem coe_diskBoundarySphereOrientation_zero_apply
     (w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) :
     (diskBoundarySphereOrientation 0 w).val =
       (-(SignType.sign ((w : EuclideanSpace ℝ (Fin 1)) 0) : ℤ)) •
-        localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} w (ULift.up 1) := by
+        localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} w 1 := by
   -- For any two points with coordinates `1` and `-1`, the local orientation at `w` is the
   -- difference of their point classes.
   have key (wplus wminus : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)
       (hplus : (wplus : EuclideanSpace ℝ (Fin 1)) 0 = 1)
       (hminus : (wminus : EuclideanSpace ℝ (Fin 1)) 0 = -1) :
       (diskBoundarySphereOrientation 0 w).val =
-        localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wminus (ULift.up 1) -
-          localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wplus (ULift.up 1) := by
+        localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wminus 1 -
+          localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wplus 1 := by
     rw [coe_diskBoundarySphereOrientation_apply, diskBoundarySphereClass_zero wplus wminus hplus
       hminus]
     -- As in `TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`, the source of
@@ -163,10 +163,7 @@ theorem diskBoundarySphereOrientation_zero_eq_ofUnits :
       fun w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ↦
         if (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 then -1 else 1 := by
   refine HomologicalOrientation.ext fun w ↦ Subtype.ext ?_
-  -- The pointwise lemma evaluates the point class at `ULift.up 1`, and `coe_ofUnits_apply` at the
-  -- unit `1` of `ULift ℤ`.
-  rw [coe_diskBoundarySphereOrientation_zero_apply, HomologicalOrientation.coe_ofUnits_apply,
-    ULift.up_one]
+  rw [coe_diskBoundarySphereOrientation_zero_apply, HomologicalOrientation.coe_ofUnits_apply]
   -- The coordinate of `w` is `1` or `-1`.
   obtain hw | hw :
       (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 ∨ (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by

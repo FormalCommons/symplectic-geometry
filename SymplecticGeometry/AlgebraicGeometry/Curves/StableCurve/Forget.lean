@@ -120,15 +120,20 @@ so this characterizes stability when there are at least three labels
 (`TreeCurve.isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge`).
 
 So the stabilization takes no step on a stable tree and returns it with the identity map
-(`TreeCurve.stabilizeAux_of_isStable`, `TreeCurve.stabilize_of_isStable`). An isomorphism out
+(`TreeCurve.stabilizeAux_of_isStable`, `TreeCurve.stabilize_of_isStable`); in particular its
+map of glued curves is injective (`TreeCurve.injective_stabilizeMap_of_isStable`), and so is the
+contraction when `C.reindex e` is stable
+(`TreeCurve.injective_contraction_of_isStable_reindex`). An injective contraction collapses no
+component, since the sphere of a component embeds in the glued curve
+(`TreeCurve.not_isContractedBy_of_injective_contraction`). An isomorphism out
 of the stabilization of a stable tree, applied after its contraction, therefore acts as any
 isomorphism out of the tree (`TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`). This is
 a case of `TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq`: when the steps of
 the stabilization are known and end at a stable tree, the contraction followed by an isomorphism
 acts as the map of the steps followed by any isomorphism out of that tree. When `C` is stable
 and `e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reindex e`
-(`TreeCurve.forget_eq_reindex_of_surjective`) and no component of `C` is contracted
-(`TreeCurve.not_isContractedBy_of_surjective`).
+(`TreeCurve.forget_eq_reindex_of_surjective`), its contraction is injective, and no component
+of `C` is contracted (`TreeCurve.not_isContractedBy_of_surjective`).
 
 ## Main definitions
 
@@ -922,6 +927,14 @@ theorem contraction_surjective : Function.Surjective (C.contraction e) := by
   rw [contraction_def]
   exact stabilizeMap_surjective _
 
+/-- **If no component needs to be contracted, the contraction is injective.** When the tree
+`C` with only the marks of the labels in the range of `e` is stable, the contraction map of
+forgetting the other marks is injective. -/
+theorem injective_contraction_of_isStable_reindex [Fintype L'] (h : (C.reindex e).IsStable) :
+    Function.Injective (C.contraction e) := by
+  rw [contraction_def]
+  exact injective_stabilizeMap_of_isStable h
+
 /-- **The contraction map carries marks to marks**: the mark of `e l` of `C` goes to the mark of
 `l` of `C.forget e`. -/
 theorem contraction_mk_marking_point (l : L') :
@@ -1191,6 +1204,16 @@ although no three labels have marks with pairwise distinct projections onto it. 
 example := exists_not_isContractedBy_and_not_exists_injective_pointToward
   (ofConfig (.refl (OnePoint ℂ))) (Function.Embedding.ofIsEmpty (α := Empty)) (by simp)
 
+variable (C) in
+/-- **An injective contraction collapses no component.** If the contraction map of forgetting the
+marks outside the range of `e` is injective, then no component of `C` is contracted by it. -/
+theorem not_isContractedBy_of_injective_contraction (h : Function.Injective (C.contraction e))
+    (v : C.V) :
+    ¬ C.IsContractedBy e v := by
+  intro hv
+  obtain ⟨_, hx⟩ := (isContractedBy_iff e).1 hv
+  exact C.not_forall_mk_sigmaMk_eq v _ fun z ↦ h ((hx z).trans (hx OnePoint.infty).symm)
+
 end Components
 
 /-! ### Forgetting no mark of a stable tree -/
@@ -1198,14 +1221,6 @@ end Components
 section Stable
 
 variable {C}
-
-/-- A map of glued curves out of `C` that is the identity of `C` keeps every component in
-coordinates, as itself. -/
-private theorem exists_mk_sigmaMk_of_eq_id
-    {r : Σ C' : TreeCurve L, (GluedCurve C.data → GluedCurve C'.data)} (h : r = ⟨C, id⟩)
-    (v : C.V) : ∃ w : r.1.V, ∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩ := by
-  subst h
-  exact ⟨v, fun _ ↦ rfl⟩
 
 variable [Fintype L]
 
@@ -1222,11 +1237,9 @@ embedding of labels `e : L' ↪ L` is surjective, then no component of `C` is co
 theorem not_isContractedBy_of_surjective (hC : C.IsStable) (he : Function.Surjective e)
     (v : C.V) : ¬ C.IsContractedBy e v := by
   have := Fintype.ofInjective e e.injective
-  rw [not_isContractedBy_iff, contraction_def, stabilizeMap_def]
-  -- As in `not_isContractedBy_iff`, `C.forget e` is the first component of the steps of the
-  -- stabilization of `C.reindex e` by `forget_def` and `stabilize_def`.
-  exact exists_mk_sigmaMk_of_eq_id
-    (stabilizeAux_of_isStable ((isStable_reindex_iff_of_surjective C e he).2 hC) _) v
+  exact C.not_isContractedBy_of_injective_contraction e
+    (C.injective_contraction_of_isStable_reindex e
+      ((isStable_reindex_iff_of_surjective C e he).2 hC)) v
 
 end Stable
 
