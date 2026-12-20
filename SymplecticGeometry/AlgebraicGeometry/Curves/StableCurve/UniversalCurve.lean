@@ -31,13 +31,12 @@ each case; the components, nodes and marks of `C.addMark x` are then described b
 the three constructions. Each of them keeps stability, so `C.addMark x` is stable when `C` is
 (`SymplecticGeometry.StableCurve.TreeCurve.IsStable.addMark`).
 
-A point `x` of the glued curve projects onto a component `v` of `C`
-(`SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`): to its position on `v` when it lies
-on `v`, and otherwise to the flag point on `v` toward a component that it lies on; at a node both
-ends give the same value. In each of the three cases the components of `C` sit in `C.addMark x`
-with their coordinates, so the new mark projects onto them as `x` does, and the old marks as in
-`C`. Hence the new mark keeps the cross ratios of the old marks, and a cross ratio that involves
-the new mark is read on a component of `C` from these projections.
+A point `x` of the glued curve projects onto each component `v` of `C`
+(`SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`). In each of the three cases the
+components of `C` sit in `C.addMark x` with their coordinates, so the new mark projects onto them
+as `x` does, and the old marks as in `C`. Hence the new mark keeps the cross ratios of the old
+marks, and a cross ratio that involves the new mark is read on a component of `C` from these
+projections.
 
 The fibre of the universal curve over the class of a stable tree `C` is to be its glued curve, a
 point `x` of it standing for the class of the stable tree `C.addMark x` with one more mark.
@@ -46,8 +45,6 @@ point `x` of it standing for the class of the stable tree `C.addMark x` with one
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
   point of its glued curve.
-* `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`: the projection of a point of the
-  glued curve onto a component.
 
 ## Main results
 
@@ -80,116 +77,6 @@ namespace TreeCurve
 universe u
 
 variable {L : Type u} (C : TreeCurve L)
-
-/-! ### Projections of a point onto the components -/
-
-section PointTowardPoint
-
-variable {C}
-
-/-- The two points of a node give the same value of the projection onto a component: the position
-on the end that is that component, the point of the node on that end seen from the other one, and
-the same flag point toward both ends from any other component. -/
-private theorem ite_fstPoint_eq_ite_sndPoint (v : C.V) (f : C.Flag) :
-    (if (fstPoint C.data f).1 = v then (fstPoint C.data f).2
-      else C.flagPointToward v (fstPoint C.data f).1) =
-    if (sndPoint C.data f).1 = v then (sndPoint C.data f).2
-      else C.flagPointToward v (sndPoint C.data f).1 := by
-  have h1 : (fstPoint C.data f).1 = C.data.fst f := by rw [fstPoint_def]
-  have h2 : (sndPoint C.data f).1 = C.data.snd f := by rw [sndPoint_def]
-  rw [h1, h2]
-  by_cases hf : C.data.fst f = v
-  · subst hf
-    simp only [↓reduceIte, (data_fst_ne_data_snd f).symm, flagPointToward_data_fst_data_snd]
-  by_cases hs : C.data.snd f = v
-  · subst hs
-    simp only [hf, ↓reduceIte, flagPointToward_data_snd_data_fst]
-  simp only [hf, hs, ↓reduceIte, flagPointToward_data_snd_of_ne (Ne.symm hf) (Ne.symm hs)]
-
-variable (C)
-
-/-- **The projection of a point of the glued curve onto a component.** For a component `v` and a
-point `x` of the glued curve, `C.pointTowardPoint v x` is the position of `x` on `v` when `x` is
-the image of a point of `v`, and otherwise the flag point on `v` toward the component of a point
-over `x`. At a node both points over it give the same value, so this is well defined. At the mark
-of a label `i` it is the projection `C.pointToward v i` of that mark
-(`pointTowardPoint_mk_marking_point`). -/
-def pointTowardPoint (v : C.V) : GluedCurve C.data → OnePoint ℂ :=
-  GluedCurve.lift C.data (fun p ↦ if p.1 = v then p.2 else C.flagPointToward v p.1)
-    (ite_fstPoint_eq_ite_sndPoint v)
-
-/-- The projection of the image of a point `p` of the normalization onto a component `v`: the
-position `p.2` when `p` lies on `v`, and otherwise the flag point on `v` toward the component of
-`p`. -/
-theorem pointTowardPoint_mk (v : C.V) (p : Σ _ : C.V, OnePoint ℂ) :
-    C.pointTowardPoint v (Quotient.mk _ p) =
-      if p.1 = v then p.2 else C.flagPointToward v p.1 :=
-  GluedCurve.lift_mk _ _ _ p
-
-/-- The projection onto `v` of the image of a point `z` of `v` is `z`. -/
-@[simp]
-theorem pointTowardPoint_mk_self (v : C.V) (z : OnePoint ℂ) :
-    C.pointTowardPoint v (Quotient.mk _ ⟨v, z⟩) = z := by
-  simp only [pointTowardPoint_mk, ↓reduceIte]
-
-/-- The projection onto `v` of the image of a point of a component `w ≠ v` is the flag point on
-`v` toward `w`. -/
-theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
-    C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩) = C.flagPointToward v w := by
-  simp only [pointTowardPoint_mk, h, ↓reduceIte]
-
-/-- **At a mark, the projection of the point is the projection of the mark.** -/
-@[simp]
-theorem pointTowardPoint_mk_marking_point (v : C.V) (i : L) :
-    C.pointTowardPoint v (Quotient.mk _ (C.marking.point i)) = C.pointToward v i := by
-  rw [pointTowardPoint_mk, pointToward_def]
-
-/-- The projection of the node of `f` onto its first end is the point of `f` on it. -/
-@[simp]
-theorem pointTowardPoint_nodeOfFlag_fst (f : C.Flag) :
-    C.pointTowardPoint (C.data.fst f) (nodeOfFlag C.data f) = (fstPoint C.data f).2 := by
-  rw [← mk_fstPoint, fstPoint_def, pointTowardPoint_mk_self]
-
-/-- The projection of the node of `f` onto its second end is the point of `f` on it. -/
-@[simp]
-theorem pointTowardPoint_nodeOfFlag_snd (f : C.Flag) :
-    C.pointTowardPoint (C.data.snd f) (nodeOfFlag C.data f) = (sndPoint C.data f).2 := by
-  rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_self]
-
-/-- The projection of the node of `f` onto a component other than its first end is the flag point
-on it toward the first end. -/
-theorem pointTowardPoint_nodeOfFlag_of_ne_fst {v : C.V} {f : C.Flag} (h : v ≠ C.data.fst f) :
-    C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.fst f) := by
-  rw [← mk_fstPoint, fstPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
-
-/-- The projection of the node of `f` onto a component other than its second end is the flag point
-on it toward the second end. -/
-theorem pointTowardPoint_nodeOfFlag_of_ne_snd {v : C.V} {f : C.Flag} (h : v ≠ C.data.snd f) :
-    C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.snd f) := by
-  rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
-
-/-- **A component on which to read the cross ratios with the new mark.** For a quadruple `q` of
-labels of `C.addMark x` that has `none` at the position `k`, there is a component `v` of `C` on
-which the points of `crossRatios_addMark` are injective away from `k`: one onto which the marks of
-the three other labels project to pairwise distinct points (`exists_injective_pointToward`). -/
-theorem exists_injOn_compl_pointTowardPoint (x : GluedCurve C.data) {q : Fin 4 ↪ Option L}
-    {k : Fin 4} (hk : q k = none) :
-    ∃ v, InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ := by
-  have hs (j : Fin 3) : (q (k.succAbove j)).isSome :=
-    Option.isSome_iff_ne_none.2 fun h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))
-  -- The labels at the three other positions.
-  let q' : Fin 3 ↪ L := ⟨fun j ↦ (q (k.succAbove j)).get (hs j), fun a b h ↦
-    Fin.succAbove_right_injective <|
-      q.injective (by simpa only [Option.some_get] using congrArg some h)⟩
-  have hq' (j : Fin 3) : q (k.succAbove j) = some (q' j) := (Option.some_get (hs j)).symm
-  obtain ⟨v, hv⟩ := C.exists_injective_pointToward q'
-  refine ⟨v, fun m hm n hn hmn ↦ ?_⟩
-  obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hm)
-  obtain ⟨b, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hn)
-  simp only [hq', Option.elim_some] at hmn
-  rw [hv hmn]
-
-end PointTowardPoint
 
 section AddMark
 

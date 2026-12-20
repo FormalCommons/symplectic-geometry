@@ -14,7 +14,7 @@ public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 public import SymplecticGeometry.Order.Interval.Basic
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Data.Finset.Sort
@@ -85,7 +85,8 @@ through the braiding (`TauCeti.IntervalDiagram.hocolimWhiskerRightDesc`).
   and `(hocolim A).X i ⊗ Y` given on the summands.
 * `TauCeti.IntervalDiagram.hocolimTensorDesc`: the morphism out of
   `(hocolim A).X i ⊗ (hocolim B).X j` given on the summands, with the extensionality lemma
-  `TauCeti.IntervalDiagram.hocolim_tensor_hom_ext`.
+  `TauCeti.IntervalDiagram.hocolim_tensor_hom_ext`, and for three factors
+  `TauCeti.IntervalDiagram.hocolim_tensor_tensor_hom_ext`.
 * `TauCeti.IntervalDiagram.hocolimTensorCochain`: the shuffle map as a cochain of degree `0`,
   with its value on a summand `TauCeti.IntervalDiagram.ι_hocolimTensorCochain`.
 * `TauCeti.IntervalDiagram.hocolimTensor`: the shuffle map as a map of complexes, with its value
@@ -243,6 +244,20 @@ lemma tensorAssocIso_inv_app (A : IntervalDiagram S D) (B : IntervalDiagram T D)
         (B.obj (op (prodEquiv (prodEquiv I.unop).1).2)) (C.obj (op (prodEquiv I.unop).2))).inv :=
   (rfl)
 
+/-- On the interval of `(S × T) × U` with factors `I₁`, `I₂` and `I₃`, the component of
+`tensorAssocIso A B C` is the associator of `A[I₁]`, `B[I₂]` and `C[I₃]`, under the identifications
+of the values of the products with `(A[I₁] ⊗ B[I₂]) ⊗ C[I₃]` and `A[I₁] ⊗ (B[I₂] ⊗ C[I₃])`. -/
+lemma tensorAssocIso_hom_app_prodEquiv_symm (A : IntervalDiagram S D) (B : IntervalDiagram T D)
+    (C : IntervalDiagram U D) (I₁ : NonemptyInterval S) (I₂ : NonemptyInterval T)
+    (I₃ : NonemptyInterval U) :
+    (tensorAssocIso A B C).hom.app (op (prodEquiv.symm (prodEquiv.symm (I₁, I₂), I₃))) =
+      eqToHom (by simp) ≫ (α_ (A.obj (op I₁)) (B.obj (op I₂)) (C.obj (op I₃))).hom ≫
+        eqToHom (by simp [map_prodAssoc_prodEquiv_symm]) := by
+  rw [tensorAssocIso_hom_app]
+  -- The three factors of the interval are `I₁`, `I₂` and `I₃` up to unfolding `prodEquiv`, so
+  -- both identifications are identities by definition.
+  exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+
 /-- On the interval of `S × T` whose factors are `I` and `J`, the product of interval diagrams
 takes the value `A[I] ⊗ B[J]`. -/
 lemma tensor_obj_prodEquiv_symm (A : IntervalDiagram S D) (B : IntervalDiagram T D)
@@ -356,6 +371,25 @@ lemma hocolim_tensor_hom_ext {i j : ℤ} {Z : D} {f g : (hocolim A).X i ⊗ (hoc
     fun τ hτ' q hτ b hb ↦ by
       rw [← Category.assoc, ← Category.assoc, whisker_exchange, ← tensorHom_def,
         h σ hσ' p hσ a ha τ hτ' q hτ b hb]
+
+/-- Morphisms out of `((hocolim A).X i ⊗ (hocolim B).X j) ⊗ (hocolim C).X k` agree when they agree
+on the tensor product of the summands of every flag `σ` of `S`, `τ` of `T` and `υ` of `U`. -/
+lemma hocolim_tensor_tensor_hom_ext {U : Type w₁} [PartialOrder U] [Finite U]
+    {C : IntervalDiagram U (CochainComplex D ℤ)} {i j k : ℤ} {Z : D}
+    {f g : ((hocolim A).X i ⊗ (hocolim B).X j) ⊗ (hocolim C).X k ⟶ Z}
+    (h : ∀ (σ : Finset (LinearExtension S)) (hσ' : IsFlag σ) (p : ℕ) (hσ : #σ = p + 1) (a : ℤ)
+      (ha : i + p = a) (τ : Finset (LinearExtension T)) (hτ' : IsFlag τ) (q : ℕ)
+      (hτ : #τ = q + 1) (b : ℤ) (hb : j + q = b) (υ : Finset (LinearExtension U))
+      (hυ' : IsFlag υ) (r : ℕ) (hυ : #υ = r + 1) (c : ℤ) (hc : k + r = c),
+      ((A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ⊗ₘ C.hocolimι hυ' hυ k c hc) ≫ f =
+        ((A.hocolimι hσ' hσ i a ha ⊗ₘ B.hocolimι hτ' hτ j b hb) ⊗ₘ
+          C.hocolimι hυ' hυ k c hc) ≫ g) :
+    f = g := by
+  refine hocolim_whiskerLeft_hom_ext fun υ hυ' r hυ c hc ↦ ?_
+  rw [← cancel_epi (β_ _ _).hom]
+  refine curry_injective (hocolim_tensor_hom_ext fun σ hσ' p hσ a ha τ hτ' q hτ b hb ↦ ?_)
+  simp only [← curry_natural_left, BraidedCategory.braiding_naturality_right_assoc,
+    ← tensorHom_def_assoc, h σ hσ' p hσ a ha τ hτ' q hτ b hb υ hυ' r hυ c hc]
 
 /-- The morphism out of `(hocolim A).X i ⊗ Y` given on `M ⊗ Y` for the summand `M` of every
 flag: the braiding, followed by `hocolimWhiskerLeftDesc`. -/
@@ -782,8 +816,8 @@ over the `(p, q)`-shuffles `c` of `(-1) ^ (q * a) * sign c.shufflePerm` times th
 (`ι_hocolimTensor`).
 
 Milestone: *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`), the
-chain map of the products, without its associativity; its naturality is
-`hocolimTensor_naturality`. -/
+chain map of the products; its naturality is `hocolimTensor_naturality` and its associativity
+`hocolimTensor_assoc`. -/
 def hocolimTensor : hocolim A ⊗ hocolim B ⟶ hocolim (tensor A B) :=
   Cocycle.homOf (Cocycle.mk (hocolimTensorCochain A B) 1 (zero_add 1) δ_hocolimTensorCochain)
 
