@@ -19,12 +19,24 @@ chart `φ` at a critical point `x` of index `n`. Tau Ceti's
 coordinates. This file reads that description in the normalized chart
 `TauCeti.MorseChart.normalizedChart`, which sorts the coordinates by weight and divides them by
 `√2`: on a small Euclidean ball, `W^s(x)` is the set where the first `n` normalized coordinates
-vanish.
+vanish. On the zero set of those coordinates, the flow is the dilation by `e^{-t}` in the
+normalized chart.
 
 ## Main declarations
 
 * `TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero`:
   the stable set near a critical point, in normalized coordinates.
+* `TauCeti.IsAdaptedPseudoGradient.flow_normalizedChart_symm_smul`: where the first `n`
+  normalized coordinates vanish, the flow at time `t` is the dilation by `e^{-t}` in the
+  normalized chart, as long as the dilated points stay in its target.
+
+## The argument
+
+The dilation lemma is Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_mem_uIcc`, where the linear flow
+is the dilation by `e^{-t}` on the coordinates of positive weight, as in the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_coord_eq_zero`; it is read here in
+the normalized chart and for times of either sign.
 
 ## References
 
@@ -72,6 +84,40 @@ theorem exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero
       = √2 * ((√2)⁻¹ * ‖φ.coord (φ.toChart y) i‖) := by field_simp
     _ ≤ √2 * ‖φ.normalizedCoord (φ.toChart y)‖ := by gcongr
     _ < δ := by linarith
+
+/-- **The flow on the zero set of the first `n` normalized coordinates is a dilation.** Let `X`
+be the linear field `z ↦ (-wᵢ zᵢ)ᵢ` in the Morse chart `φ` at a critical point `x` of index `n`,
+and `v` a vector whose first `n` coordinates vanish. If `e^{-s} v` lies in the target of the
+normalized chart `ψ` for every `s` between `0` and `t`, then the flow at time `t` sends `ψ⁻¹ v` to
+`ψ⁻¹ (e^{-t} v)`. -/
+theorem flow_normalizedChart_symm_smul (hX : IsAdaptedPseudoGradient f X) {x : M}
+    (φ : MorseChart E f x)
+    (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
+      fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
+    {n : ℕ} (hn : manifoldMorseIndex 𝓘(ℝ, E) f x = n) (hnE : n ≤ finrank ℝ E)
+    {v : EuclideanSpace ℝ (Fin (finrank ℝ E))} (hv : EuclideanSpace.take hnE v = 0) {t : ℝ}
+    (ht : ∀ s ∈ Set.uIcc 0 t, Real.exp (-s) • v ∈ φ.normalizedChart.target) :
+    hX.flow t (φ.normalizedChart.toPartialEquiv.symm v) =
+      φ.normalizedChart.toPartialEquiv.symm (Real.exp (-t) • v) := by
+  set u := φ.coord (φ.normalizedCoord.symm v)
+  have hu : ∀ i, φ.weight i < 0 → u i = 0 :=
+    (φ.take_normalizedCoord_eq_zero_iff hn hnE _).1 (by
+      rwa [ContinuousLinearEquiv.apply_symm_apply])
+  -- On the coordinates of positive weight, the linear flow is the dilation by `e^{-s}`.
+  have hcoord : ∀ s, φ.coord.symm (φ.linearFlow s u) =
+      φ.normalizedCoord.symm (Real.exp (-s) • v) := fun s ↦ by
+    have hlin : φ.linearFlow s u = Real.exp (-s) • u := by
+      ext i
+      rcases φ.weight_eq_neg_one_or_eq_one i with hi | hi
+      · rw [φ.linearFlow_of_weight_eq_neg_one hi, Pi.smul_apply, hu i (by rw [hi]; norm_num),
+          mul_zero, smul_zero]
+      · rw [φ.linearFlow_of_weight_eq_one hi, Pi.smul_apply, smul_eq_mul]
+    rw [hlin, map_smul, map_smul, LinearEquiv.symm_apply_apply]
+  have hflow := hX.flow_toChart_symm_of_forall_mem_uIcc φ hφ (z := u) (t := t) fun s hs ↦ by
+    rw [hcoord]
+    simpa only [MorseChart.normalizedChart_target, Set.mem_preimage] using ht s hs
+  rw [LinearEquiv.symm_apply_apply, hcoord] at hflow
+  rw [MorseChart.normalizedChart_symm_apply, MorseChart.normalizedChart_symm_apply, hflow]
 
 end IsAdaptedPseudoGradient
 

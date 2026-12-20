@@ -42,7 +42,10 @@ a compact set once the part of that sphere where `ν_q` vanishes lies in the cha
 `q`, the stable set `W^s(q)` is the set where `ν_q` vanishes, so the zeros close to `q` in the
 chart are the points that `σ_d` sends to `W^s(q)`; these are finitely many when `X` is
 Morse–Smale. Whether every point that `σ_d` sends to `W^s(q)` is close to `q` in the chart is not
-proved here.
+proved here. For the charts of a band of width `ε` around the level of `q`, and a level
+`d ≤ f q + ε`, it is
+`TauCeti.MorseOrientation.BandCellChoice.mem_stableDiscNeighborhood_and_normalMap_eq_zero_iff`
+(`SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/StableSet.lean`).
 
 ## Main declarations
 
