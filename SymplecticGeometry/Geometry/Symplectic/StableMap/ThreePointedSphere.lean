@@ -124,7 +124,7 @@ private theorem bijective_threePointedSphereLift (b : CurveChartModel 0 3 0) :
     ⟨Quotient.mk _ ⟨default, x.val.2⟩, Subtype.ext <| by
       rw [threePointedSphereLift, GluedCurve.lift_mk]
       refine Prod.ext ?_ rfl
-      have hx := ((pointFamily).mem_fibre_iff).1 x.property
+      have hx := (pointFamily).proj_coe_fibre x
       rw [NodalCurveFamily.trivial_proj] at hx
       exact hx.symm⟩⟩
   induction x using Quotient.inductionOn

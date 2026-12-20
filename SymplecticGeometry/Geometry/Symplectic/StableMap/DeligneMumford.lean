@@ -237,7 +237,7 @@ theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.f
   obtain ⟨z, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
   have h : b' = b := by
     have := congrArg c.family.proj (hf z)
-    rwa [c.proj_fibreHomeomorph, c.proj_fibreHomeomorph] at this
+    rwa [c.family.proj_coe_fibre, c.family.proj_coe_fibre] at this
   subst h
   refine ⟨rfl, ?_⟩
   rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def]
