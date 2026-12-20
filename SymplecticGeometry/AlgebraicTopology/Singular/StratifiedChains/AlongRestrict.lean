@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedRestrict
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import TauCeti.Data.Set.Image
@@ -543,7 +544,11 @@ The sign makes the map commute with the parts of the differentials that come fro
 chains, which carry the sign `(-1) ^ i` in `M` and `(-1) ^ (i - k)` in `M^{≤t}`
 (`stratifiedChainsAlongι_D₂`); the stratum maps carry no sign (`stratifiedChainsAlongι_D₁`). The
 pieces of the strata not `≤ t` span a subcomplex, since a stratum above one that is not `≤ t` is
-not `≤ t` either. -/
+not `≤ t` either. Sending a stratum `s ≤ t` of codimension `i < k`, that is `dim s > dim t`, to
+zero loses nothing, since its chains along `K` vanish: either its stratum is empty, and then so is
+its closed stratum (`TauCeti.IsCellLike.preimage_Iic_eq_empty_iff`) and its chains vanish
+(`isZero_stratumChainsAlong`), or it has a point `x`, and `TauCeti.IsCellLike.dim_le_of_le` at `x`
+gives `dim s ≤ dim t`. -/
 def stratifiedChainsAlongRestrictIic :
     stratifiedChainsAlong L d hK h ⟶
       (stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t) hK'
@@ -638,8 +643,8 @@ end Restriction
 section PointRestriction
 
 variable [HasCoproducts.{w} C] [Abelian C] [Finite S] (L : StratumLines σ dim C) (d : ℤ)
-  (h : TauCeti.IsCellLike σ dim) {t : S} (p : σ ⁻¹' Iic t) {k : ℕ} (hk : (k : ℤ) = d - dim t)
   {K : S → Set M} (hK : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K t ⊆ K s)
+  (h : TauCeti.IsCellLike σ dim) {t : S} (p : σ ⁻¹' Iic t) {k : ℕ} (hk : (k : ℤ) = d - dim t)
   {K' : Iic t → Set (σ ⁻¹' Iic t)}
   (hK' : ∀ ⦃s u : Iic t⦄, s < u → (Iic t).restrictPreimage σ ⁻¹' Iic s ∩ K' u ⊆ K' s)
   (hKK' : ∀ s, (Iic t).restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' Iic t → M) ⁻¹' K s ⊆ K' s)

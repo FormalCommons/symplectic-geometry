@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
 public import SymplecticGeometry.Data.Set.Restrict
 public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.Data.Set.Restrict
