@@ -19,7 +19,7 @@ that miss `k`, and that each of them comes from a single stratum of `t'`.
 
 * `Stratum.unface h s hs`: for a stratum `s` of `t` none of whose vertices is `k`, the stratum
   of `t'` with the same cut points and generators, whose vertices are those of `s` pulled back
-  along `h.emb`.
+  along `h.emb` by its left inverse `h.unemb`.
 * `Stratum.face_unface`, `Stratum.unface_face`: `Stratum.unface h` and `Stratum.face h` are
   inverse to each other.
 * `Stratum.face_injective`: `Stratum.face h` is injective.
@@ -67,47 +67,36 @@ lemma val_j_face_ne (s : Stratum t') (x : Fin ((s.face h).ℓ + 1)) :
 
 variable {h} {s : Stratum t} (hs : ∀ x, (s.j x : ℕ) ≠ k)
 
-/-- The vertices of `s.unface h hs`: those of `s`, pulled back along `h.emb`. -/
-private def unfaceJ (h : t.IsFace k t') (s : Stratum t) (x : Fin (s.ℓ + 1)) : Fin (t'.n + 1) :=
-  ⟨if (s.j x : ℕ) < k then s.j x else s.j x - 1, by
-    have := (s.j x).isLt; have := h.n_eq; have := h.lt_n
-    split_ifs <;> omega⟩
-
 include hs in
-private lemma emb_unfaceJ (x : Fin (s.ℓ + 1)) : h.emb (unfaceJ h s x) = s.j x := by
-  have := hs x
-  ext
-  rw [h.val_emb]
-  simp only [unfaceJ]
-  split_ifs <;> omega
-
-include hs in
-private lemma unfaceJ_strictMono : StrictMono (unfaceJ h s) := fun x y hxy ↦ by
-  rw [← h.emb.lt_iff_lt, emb_unfaceJ (h := h) hs, emb_unfaceJ (h := h) hs]
+private lemma unemb_j_strictMono : StrictMono (h.unemb ∘ s.j) := fun x y hxy ↦ by
+  rw [← h.emb.lt_iff_lt, Function.comp_apply, Function.comp_apply, h.emb_unemb (hs _),
+    h.emb_unemb (hs _)]
   exact s.j.strictMono hxy
 
 include hs in
-private lemma vertex_unfaceJ (x : Fin (s.ℓ + 1)) :
-    vertex t.σ (s.j x) = vertex t'.σ (unfaceJ h s x) := by
-  rw [h.vertex_eq, emb_unfaceJ (h := h) hs]
+private lemma vertex_unemb_j (x : Fin (s.ℓ + 1)) :
+    vertex t.σ (s.j x) = vertex t'.σ (h.unemb (s.j x)) := by
+  rw [h.vertex_eq, h.emb_unemb (hs _)]
 
 variable (h s) in
 /-- The stratum of the source `t'` of the face map of `t` at `k` that gives a stratum `s` of `t`
 none of whose vertices is `k` (`Stratum.face_unface`): the same cut points and generators, with
-the vertices of `s` pulled back along `h.emb`. -/
+the vertices of `s` pulled back along `h.emb` by `h.unemb`. -/
 def unface : Stratum t' where
   ℓ := s.ℓ
-  j := OrderEmbedding.ofStrictMono _ (unfaceJ_strictMono (h := h) hs)
+  j := OrderEmbedding.ofStrictMono _ (unemb_j_strictMono (h := h) hs)
   j_zero := h.emb.injective <| by
-    rw [OrderEmbedding.coe_ofStrictMono, emb_unfaceJ (h := h) hs, s.j_zero, h.emb_zero]
+    rw [OrderEmbedding.coe_ofStrictMono, Function.comp_apply, h.emb_unemb (hs _), s.j_zero,
+      h.emb_zero]
   j_last := h.emb.injective <| by
-    rw [OrderEmbedding.coe_ofStrictMono, emb_unfaceJ (h := h) hs, s.j_last, h.emb_last]
+    rw [OrderEmbedding.coe_ofStrictMono, Function.comp_apply, h.emb_unemb (hs _), s.j_last,
+      h.emb_last]
   m := s.m
   one_le_m := s.one_le_m
   a := s.a
   a_zero := s.a_zero
   a_last := s.a_last
-  p i := P.cast (vertex_unfaceJ (h := h) hs _) (s.p i)
+  p i := P.cast (vertex_unemb_j (h := h) hs _) (s.p i)
   p_zero := (Generators.cast_heq _ _).trans (s.p_zero.trans h.p_heq.symm)
   p_last := (Generators.cast_heq _ _).trans (s.p_last.trans h.q_heq.symm)
   lt i hi := (Generators.a_cast _ _).trans_lt
@@ -125,7 +114,7 @@ lemma m_unface : (s.unface h hs).m = s.m := (rfl)
 @[simp]
 lemma emb_j_unface (x : Fin ((s.unface h hs).ℓ + 1)) :
     h.emb ((s.unface h hs).j x) = s.j (Fin.cast (congrArg (· + 1) (s.ℓ_unface h hs)) x) :=
-  emb_unfaceJ (h := h) hs x
+  h.emb_unemb (hs x)
 
 /-- The cut points of `s.unface h hs` are those of `s`. -/
 @[simp]

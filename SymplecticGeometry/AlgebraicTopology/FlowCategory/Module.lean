@@ -535,10 +535,26 @@ lemma IsFace.val_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
 /-- The face map at `k` hits every vertex of `t.σ` except `k`. -/
 lemma IsFace.range_emb (h : t.IsFace k t') :
     Set.range h.emb = {v : Fin (t.n + 1) | (v : ℕ) ≠ k} := by
-  rw [IsFace.emb, RelEmbedding.coe_trans, Set.range_comp, OrderIso.coe_toOrderEmbedding,
-    (Fin.castOrderIso _).surjective.range_eq, Set.image_univ, Fin.range_omitOrderEmb]
-  ext v
-  simp [Fin.ext_iff]
+  simp [IsFace.emb, Set.range_comp, Fin.ext_iff, Set.ext_iff]
+
+/-- A left inverse of the face map at `k`, which sends `k` to `k - 1` (`IsFace.unemb_emb`,
+`IsFace.emb_unemb`): the degeneracy `Fin.predAbove` at `k`. -/
+def IsFace.unemb (h : t.IsFace k t') (v : Fin (t.n + 1)) : Fin (t'.n + 1) :=
+  ((⟨k, h.lt_n⟩ : Fin t.n).predAbove v).cast (by have := h.n_eq; omega)
+
+/-- The face map at `k` carries `h.unemb v` back to `v`, for a vertex `v` other than `k`. -/
+lemma IsFace.emb_unemb (h : t.IsFace k t') {v : Fin (t.n + 1)} (hv : (v : ℕ) ≠ k) :
+    h.emb (h.unemb v) = v := by
+  have := Fin.succAbove_predAbove (p := (⟨k, h.lt_n⟩ : Fin t.n)) (i := v)
+    (by simpa [Fin.ext_iff] using hv)
+  simpa [IsFace.emb, IsFace.unemb, Fin.omitOrderEmb_apply] using this
+
+/-- `h.unemb` is a left inverse of the face map at `k`. -/
+@[simp]
+lemma IsFace.unemb_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) : h.unemb (h.emb i) = i :=
+  h.emb.injective <| h.emb_unemb <| by
+    have : h.emb i ∈ Set.range h.emb := ⟨i, rfl⟩
+    rwa [h.range_emb] at this
 
 /-- The face map at an interior vertex keeps the first vertex. -/
 @[simp]
