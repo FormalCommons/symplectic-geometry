@@ -1,0 +1,173 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
+import TauCeti.AlgebraicTopology.Singular.Homotopy.WeakHomotopyEquivalence
+import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+
+/-!
+# The singular chains of the Borel line bundle
+
+For a circle pair `P` with pair $(Y, Y')$, the zero section $s : B(Y) \to L_Y$ of the Borel line
+bundle and the inclusion $j : E(Y) \to L_Y \setminus 0$ of $E(Y)$ as the unit circle bundle in the
+complement of the zero section both induce quasi-isomorphisms of singular chains:
+
+* the zero section is a homotopy equivalence of pairs from $(B(Y), B(Y'))$ to
+  $(L_Y, L_Y|_{B(Y')})$, with homotopy inverse the projection: the projection after the zero
+  section is the identity
+  (`SymplecticGeometry.circleBorel.lineBundleZeroSection_comp_lineBundleProj`), and the zero
+  section after the projection is homotopic to the identity by the fibrewise
+  contraction `SymplecticGeometry.circleBorel.lineBundleHomotopy`. So the relative singular chain
+  maps of the two are inverse chain homotopy equivalences, with coefficients in any object of a
+  preadditive category with coproducts
+  (`SymplecticGeometry.circleBorel.lineBundleZeroSectionChainHomotopyEquiv`), and both are
+  quasi-isomorphisms
+  (`SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_lineBundleZeroSection`,
+  `SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_lineBundleProj`);
+* the inclusion `SymplecticGeometry.circleBorel.sphereBundleComplIncl P`, the homeomorphism
+  `SymplecticGeometry.circleBorel.sphereBundleHomeomorph` onto the unit circle bundle followed by
+  Tau Ceti's inclusion `TauCeti.sphereBundleInclusion` into the complement of the zero section, is
+  a homotopy equivalence: the second map is Tau Ceti's `TauCeti.gaugeSphereBundleHomotopyEquiv`
+  for the fibre norm (`TauCeti.isFiberGauge_norm`). Hence it induces a quasi-isomorphism of
+  absolute singular chains with coefficients in any module
+  (`SymplecticGeometry.circleBorel.quasiIso_chainComplexMap_sphereBundleComplIncl`), by Tau Ceti's
+  `ContinuousMap.IsWeakHomotopyEquivalence.quasiIso_chainComplexMap`.
+
+## Main definitions
+
+* `SymplecticGeometry.circleBorel.lineBundleZeroSectionChainHomotopyEquiv`: the chain homotopy
+  equivalence of relative singular chains given by the zero section and the projection.
+* `SymplecticGeometry.circleBorel.sphereBundleComplIncl`: the inclusion of $E(Y)$ into the
+  complement of the zero section of the Borel line bundle, `x ↦ [x, 1]`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016] (equivariant homology
+  through the Borel construction).
+* J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
+  Princeton (1974), §9 (the disc and sphere bundles of a vector bundle).
+-/
+
+public section
+
+noncomputable section
+
+universe w v u
+
+open Bundle CategoryTheory Limits TauCeti
+
+namespace SymplecticGeometry
+
+namespace circleBorel
+
+attribute [local instance] CirclePair.mulAction
+
+/-! ### The zero section -/
+
+section ZeroSection
+
+variable (P : CirclePair.{u}) {C : Type w} [Category.{v} C] [Preadditive C] [HasCoproducts.{u} C]
+  (R : C)
+
+/-- **The zero section of the Borel line bundle is a chain homotopy equivalence** of relative
+singular chains, from those of $(B(Y), B(Y'))$ to those of $(L_Y, L_Y|_{B(Y')})$, with inverse
+the chain map of the projection: the projection after the zero section is the identity, and the
+zero section after the projection is chain homotopic to the identity by the chain homotopy of the
+fibrewise contraction `lineBundleHomotopy P`. -/
+def lineBundleZeroSectionChainHomotopyEquiv :
+    HomotopyEquiv ((base.obj P).singularChainComplex R)
+      ((lineBundlePair.obj P).singularChainComplex R) where
+  hom := TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R
+  inv := TopPair.singularChainComplexMap (lineBundleProj.app P) R
+  homotopyHomInvId := Homotopy.ofEq <| by
+    rw [← TopPair.singularChainComplexMap_comp, ← NatTrans.comp_app,
+      lineBundleZeroSection_comp_lineBundleProj, NatTrans.id_app,
+      TopPair.singularChainComplexMap_id]
+  homotopyInvHomId :=
+    (Homotopy.ofEq (TopPair.singularChainComplexMap_comp (lineBundleProj.app P) R
+      (lineBundleZeroSection.app P)).symm).trans <|
+      ((lineBundleHomotopy P).singularChainComplexMap R).trans <|
+        Homotopy.ofEq (TopPair.singularChainComplexMap_id (lineBundlePair.obj P) R)
+
+@[simp]
+theorem lineBundleZeroSectionChainHomotopyEquiv_hom :
+    (lineBundleZeroSectionChainHomotopyEquiv P R).hom =
+      TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R :=
+  (rfl)
+
+@[simp]
+theorem lineBundleZeroSectionChainHomotopyEquiv_inv :
+    (lineBundleZeroSectionChainHomotopyEquiv P R).inv =
+      TopPair.singularChainComplexMap (lineBundleProj.app P) R :=
+  (rfl)
+
+variable [CategoryWithHomology C]
+
+/-- **The zero section of the Borel line bundle induces a quasi-isomorphism** from the relative
+singular chains of $(B(Y), B(Y'))$ to those of $(L_Y, L_Y|_{B(Y')})$. -/
+theorem quasiIso_singularChainComplexMap_lineBundleZeroSection :
+    QuasiIso (TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R) :=
+  (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_hom
+
+/-- **The projection of the Borel line bundle induces a quasi-isomorphism** from the relative
+singular chains of $(L_Y, L_Y|_{B(Y')})$ to those of $(B(Y), B(Y'))$. -/
+theorem quasiIso_singularChainComplexMap_lineBundleProj :
+    QuasiIso (TopPair.singularChainComplexMap (lineBundleProj.app P) R) :=
+  (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_inv
+
+end ZeroSection
+
+/-! ### The unit circle bundle in the complement of the zero section -/
+
+section SphereBundle
+
+variable (P : CirclePair.{u})
+
+/-- **The inclusion of $E(Y)$ into the complement of the zero section** of the Borel line bundle,
+`x ↦ [x, 1]`: the homeomorphism `sphereBundleHomeomorph P` onto the unit circle bundle, followed
+by Tau Ceti's inclusion `sphereBundleInclusion` of the unit sphere bundle into the subspace of the
+Thom pair. -/
+def sphereBundleComplIncl : totalSpace P ⟶ (thomPair (ULift.{u} ℂ) (lineBundle P)).snd :=
+  TopCat.ofHom (sphereBundleHomeomorph P).toContinuousMap ≫
+    sphereBundleInclusion (ULift.{u} ℂ) (lineBundle P)
+
+/- Not `@[simp]`: `simp` rewrites the target `(thomPair _ _).snd` of `sphereBundleComplIncl P`,
+the source of an arrow (`CategoryTheory.MorphismProperty.Arrow.mk_left`), in the types of the left
+side. -/
+/-- The inclusion of $E(Y)$ into the complement of the zero section sends `x` to the class
+`[x, 1]`, the point `sphereBundleHomeomorph P x` of the unit circle bundle. -/
+theorem coe_sphereBundleComplIncl_apply (x : totalSpace P) :
+    @Subtype.val _ (· ∈ zeroSectionCompl (ULift.{u} ℂ) (lineBundle P))
+        (sphereBundleComplIncl P x) =
+      sphereBundleHomeomorph P x :=
+  coe_sphereBundleInclusion_apply _ _ _
+
+/-- **The inclusion of $E(Y)$ into the complement of the zero section of the Borel line bundle
+induces a quasi-isomorphism of singular chains**, with coefficients in any module `R`: it is the
+homotopy equivalence `sphereBundleHomeomorph P` onto the unit circle bundle followed by Tau Ceti's
+homotopy equivalence `gaugeSphereBundleHomotopyEquiv` of the unit circle bundle with the
+complement of the zero section. -/
+theorem quasiIso_chainComplexMap_sphereBundleComplIncl {A : Type*} [Ring A]
+    (R : ModuleCat.{u} A) :
+    QuasiIso (SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) R) := by
+  let e := (sphereBundleHomeomorph P).toHomotopyEquiv.trans
+    (gaugeSphereBundleHomotopyEquiv (isFiberGauge_norm (F := ULift.{u} ℂ) (E := lineBundle P)
+      ContinuousFiberNorm.continuous_norm))
+  have he : sphereBundleComplIncl P = TopCat.ofHom e.toFun :=
+    TopCat.ext fun x ↦ Subtype.ext <| (coe_sphereBundleComplIncl_apply P x).trans
+      (coe_gaugeSphereBundleHomotopyEquiv _ _).symm
+  rw [he]
+  exact e.isWeakHomotopyEquivalence.quasiIso_chainComplexMap R
+
+end SphereBundle
+
+end circleBorel
+
+end SymplecticGeometry
+
+end
