@@ -275,7 +275,7 @@ def cellularChainComplexRealizationPairIso :
           (realizationSubcomplexRelCWComplex K h) _
           (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
             (ModuleCat.of R R)).f (n + 1)) :=
-        (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap_f R (n + 1)
+        (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap_f (ModuleCat.of R R) (n + 1)
       rw [← cancel_epi ((@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
         (realizationSubcomplexRelCWComplex K h) _
         (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
@@ -359,7 +359,7 @@ theorem cellularChainComplexRealizationPairIso_hom_naturality (h' : L' ≤ M') (
   have : Epi (@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
       (realizationSubcomplexRelCWComplex K h) _
       (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R)) :=
-    (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap R
+    (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap (ModuleCat.of R R)
   have e₁ := @cellularChainComplexMap_comp _ _ _ _ _ _ _ _ _ _ _
     (realizationSubcomplexRelCWComplex K h) _
     (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ _
