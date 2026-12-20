@@ -6,12 +6,16 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Logic.Relation
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Pure
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
@@ -88,6 +92,14 @@ dimension this adds no simplex of the dimension of the orientation.
   (`eq_zero_of_mem_relativeTopCycles`), and with integer coefficients it is a coherent
   orientation as soon as it is `±1` on one top simplex
   (`isCoherentOrientation_of_mem_relativeTopCycles`).
+* `PreAbstractSimplicialComplex.IsCoherentOrientation.eq_smul_of_mem_relativeTopCycles`,
+  `PreAbstractSimplicialComplex.IsCoherentOrientation.span_singleton_eq_relativeTopCycles`: in
+  positive dimension, an integral relative top cycle `z` equals `(z σ * c σ) • c` for a coherent
+  orientation `c` and any top simplex `σ`, so `c` spans the relative top cycles; in dimension `0`
+  the vertex spans them (`span_singleton_vertex_eq_relativeTopCycles_zero`).
+* `PreAbstractSimplicialComplex.IsPseudomanifold.free_relativeTopCycles`,
+  `PreAbstractSimplicialComplex.IsPseudomanifold.finrank_relativeTopCycles`: the integral relative
+  top cycles of a pseudomanifold form a free `ℤ`-module of rank one.
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
   `[a, b]` with `a < b` is `[b] - [a]`.
 
@@ -708,6 +720,94 @@ theorem isCoherentOrientation_of_mem_relativeTopCycles {n : ℕ}
     K.IsCoherentOrientation n z :=
   isCoherentOrientation_iff_mem_relativeTopCycles.mpr
     ⟨isUnit_of_mem_relativeTopCycles hcof hconn hz hσ, hz⟩
+
+/-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
+`(n + 1)`-simplices are joined by a chain of adjacent ones, then every integral relative top
+cycle `z` is a multiple of a coherent orientation `c`: for each `(n + 1)`-simplex `σ`,
+`z = (z σ * c σ) • c`. -/
+theorem IsCoherentOrientation.eq_smul_of_mem_relativeTopCycles {n : ℕ}
+    (hcof : ∀ τ ∈ K, τ.card = n + 1 →
+      (K.cofacets (n + 1) τ).ncard = 1 ∨ (K.cofacets (n + 1) τ).ncard = 2)
+    (hconn : ∀ σ ∈ K, σ.card = n + 1 + 1 → ∀ σ' ∈ K, σ'.card = n + 1 + 1 →
+      Relation.ReflTransGen (K.FacetAdj (n + 1)) σ σ')
+    {c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)} (hc : K.IsCoherentOrientation n c)
+    {z : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)}
+    (hz : z ∈ K.relativeTopCycles ℤ (n + 1)) (σ : RealizationCell (addSingletons ι K) (n + 1)) :
+    z = (z σ * c σ) • c := by
+  rw [← sub_eq_zero]
+  refine eq_zero_of_mem_relativeTopCycles hcof hconn
+    (sub_mem hz (Submodule.smul_mem _ _ hc.mem_relativeTopCycles)) (σ := σ) ?_
+  simp [mul_assoc, Int.isUnit_mul_self (hc.1 σ)]
+
+/-- On a pseudomanifold of dimension `n + 1`, a coherent orientation spans the integral relative
+top cycles. -/
+theorem IsCoherentOrientation.span_singleton_eq_relativeTopCycles {n : ℕ}
+    (hK : K.IsPseudomanifold (n + 1))
+    {c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)} (hc : K.IsCoherentOrientation n c) :
+    Submodule.span ℤ {c} = K.relativeTopCycles ℤ (n + 1) := by
+  refine le_antisymm (Submodule.span_le.mpr
+    (Set.singleton_subset_iff.mpr hc.mem_relativeTopCycles)) fun z hz => ?_
+  obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
+  exact Submodule.mem_span_singleton.mpr ⟨_, (hc.eq_smul_of_mem_relativeTopCycles
+    hK.ncard_cofacets hK.facets_connected hz ⟨⟨σ, Or.inl hσ⟩, hσc⟩).symm⟩
+
+/-- When `K` is the single vertex `v`, the `0`-cell of `v` spans the relative top cycles in
+dimension `0`. -/
+theorem span_singleton_vertex_eq_relativeTopCycles_zero {v : ι} (hK : K = simplex {v}) :
+    Submodule.span R {Finsupp.single (RealizationCell.vertex (addSingletons ι K) v) 1} =
+      K.relativeTopCycles R 0 := by
+  subst hK
+  have hcell (τ : RealizationCell (addSingletons ι (simplex {v})) 0)
+      (hτ : τ.val.val ∈ simplex {v}) : τ = RealizationCell.vertex _ v :=
+    RealizationCell.ext (by
+      obtain ⟨hne, hsub⟩ := mem_simplex.mp hτ
+      simpa using (Finset.Nonempty.subset_singleton_iff hne).mp hsub)
+  refine le_antisymm (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ?_)) fun z hz => ?_
+  · rw [SetLike.mem_coe, mem_relativeTopCycles_zero_iff]
+    intro τ hτ
+    obtain ⟨rfl, -⟩ := (Finsupp.mem_support_single _ _ _).mp hτ
+    rw [RealizationCell.vertex_val]
+    exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
+  · refine Submodule.mem_span_singleton.mpr ⟨z (RealizationCell.vertex _ v), ?_⟩
+    ext τ
+    by_cases hτ : τ = RealizationCell.vertex _ v
+    · simp [hτ]
+    · rw [smul_apply, Finsupp.single_eq_of_ne hτ, smul_zero, eq_comm,
+        ← Finsupp.notMem_support_iff]
+      exact fun h => hτ (hcell τ (mem_relativeTopCycles_zero_iff.mp hz τ h))
+
+/-- The integral relative top cycles of a pseudomanifold are spanned by one nonzero chain: a
+coherent orientation in positive dimension, and the vertex in dimension `0`. -/
+theorem IsPseudomanifold.exists_span_singleton_eq_relativeTopCycles {k : ℕ}
+    (hK : K.IsPseudomanifold k) :
+    ∃ e ≠ 0, Submodule.span ℤ {e} = K.relativeTopCycles ℤ k := by
+  cases k with
+  | zero =>
+    obtain ⟨v, hv⟩ := isPseudomanifold_zero_iff.mp hK
+    exact ⟨_, Finsupp.single_ne_zero.mpr one_ne_zero,
+      span_singleton_vertex_eq_relativeTopCycles_zero hv⟩
+  | succ n =>
+    obtain ⟨c, hc⟩ := hK.exists_isCoherentOrientation n rfl
+    obtain ⟨σ, hσ, hσc⟩ := hK.exists_facet
+    refine ⟨c, fun h => ?_, hc.span_singleton_eq_relativeTopCycles hK⟩
+    have := hc.1 ⟨⟨σ, Or.inl hσ⟩, hσc⟩
+    simp [h] at this
+
+/-- The integral relative top cycles of a pseudomanifold form a free `ℤ`-module. -/
+theorem IsPseudomanifold.free_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
+    Module.Free ℤ (K.relativeTopCycles ℤ k) := by
+  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
+  have := Module.Free.of_basis (Module.Basis.span (R := ℤ) (v := fun _ : Unit => e)
+    (linearIndependent_unique_iff.mpr he0))
+  rwa [Set.range_const, he] at this
+
+/-- The integral relative top cycles of a pseudomanifold form a `ℤ`-module of rank one. -/
+theorem IsPseudomanifold.finrank_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
+    Module.finrank ℤ (K.relativeTopCycles ℤ k) = 1 := by
+  obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
+  have := finrank_span_eq_card (R := ℤ) (b := fun _ : Unit => e)
+    (linearIndependent_unique_iff.mpr he0)
+  rwa [Set.range_const, Fintype.card_unit, he] at this
 
 end RelativeTopCycles
 
