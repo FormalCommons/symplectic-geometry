@@ -72,7 +72,7 @@ start at the extra marks
 (`SymplecticGeometry.StableMap.ThickenedMap.exists_continuousAt_followedMarks_eq`,
 `ThickenedMap.eventually_followsMarks`, `ThickenedMap.eventually_followedMarks_mem`). Near each
 mark this is the continuation of a transverse intersection point,
-`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`, applied on the
+`SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`, applied on the
 component of the mark, where `u` is jointly smooth; on the rest of the closure of the
 neighbourhood of the mark, a compact set that `x.u` sends off the divisor, `u t` stays off the
 divisor for small `t` by joint continuity
@@ -139,6 +139,17 @@ behaviour at `x.u`:
   term. At `u = x.u` it is the frozen term, so the thickened equation holds for it
   (`ThickenedMap.regPerturbation_toFun_u`,
   `ThickenedMap.delbar_add_regPerturbation_eq_zero`).
+
+The followed marks move smoothly, and to first order as the mark term moves the auxiliary marks:
+along a smooth family `u` with `u 0 = x.u`, the `k`-th followed mark of `u t` is, for `t` near
+`0`, a point `ζ t` that is smooth in `t`, and the derivative of `ζ` at `0` is the correction
+of the derivative of the displacement of `u t x_k`
+(`ThickenedMap.exists_contMDiffAt_followedMarks_eq_markCorrection`). The continuation lemma gives
+the derivative of `ζ` through the quotient isomorphism of the transversality, which is the one
+behind `ThickenedMap.markCorrection`
+(`SymplecticGeometry.StableMap.IsTransverse.eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem`); the
+displacement has the identity as derivative at the mark
+(`ThickenedMap.hasMFDerivAt_markDisplacement_comp`).
 
 ## References
 
@@ -806,19 +817,28 @@ theorem u_marking_inr_mem_range (k : Fin α.val.r) :
 
 variable [FiniteDimensional ℝ F] [T2Space M] {u : ℝ → (Σ i, x.curve.X i) → M}
 
-/-- Along a smooth family `u` with `u 0 = x.u`, the `k`-th extra mark of `α` continues to a point
-`ζ t`, continuous at `t = 0`, that is the only point of the `k`-th neighbourhood sent into the
-divisor by `u t`, for `t` near `0`. -/
-private theorem exists_continuousAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+/-- Along a smooth family `u` with `u 0 = x.u`, the `k`-th extra mark `x_k` of `α` continues to a
+point `ζ t`, smooth near `t = 0`, that is the only point of the `k`-th neighbourhood sent into the
+divisor by `u t`, for `t` near `0`. Its derivative at `0`, carried by the differential of `x.u`
+at `x_k`, plus the derivative at `0` of `t ↦ u t x_k`, is tangent to the divisor. -/
+private theorem exists_contMDiffAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
     (k : Fin α.val.r) :
-    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧ ContinuousAt ζ 0 ∧
+    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧
+      (∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ ζ t) ∧
+      (∀ v : ℝ, mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.marking α).point (.inr k))
+          (mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 v) +
+          mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 v ∈
+        (mfderiv α.val.divisor.exists_parametrization.choose.J I
+          α.val.divisor.exists_parametrization.choose.ι
+          (x.u_marking_inr_mem_range α k).choose).range) ∧
       ∀ᶠ t in 𝓝 0, ζ t ∈ x.markNbhd w α k ∧
         ∀ z ∈ x.markNbhd w α k, z ∈ transversePoints (u t) α.val.divisor ↔ z = ζ t := by
   set D := α.val.divisor
   set p := D.exists_parametrization.choose
   have hp : Set.range p.ι = D.carrier := D.exists_parametrization.choose_spec.1
   set m := (x.marking α).point (.inr k)
-  obtain ⟨y₀, hy₀⟩ := x.u_marking_inr_mem_range α k
+  set y₀ := (x.u_marking_inr_mem_range α k).choose
+  have hy₀ : p.ι y₀ = x.u m := (x.u_marking_inr_mem_range α k).choose_spec
   -- The intersection point `m` of `x.u` with the divisor continues along the family, by the
   -- implicit function theorem on the component of `m`.
   have hy₀i : p.J.IsInteriorPoint y₀ := by
@@ -831,16 +851,28 @@ private theorem exists_continuousAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (
       LinearMap.range (mfderiv p.J I p.ι y₀ : p.F →L[ℝ] F).toLinearMap = ⊤ := by
     have h := (x.isTransverse α).range_mfderiv_sup_range_mfderiv ⟨m.1, m.2⟩ p hp y₀ hy₀
     rwa [mfderiv_sigma, ← h0] at h
-  obtain ⟨V, hVo, hV0, -, W, hW, ζ, hζ0, hζc, hζ⟩ :=
-    exists_continuousOn_mem_range_continuation_of_contMDiffAt p.ι.isEmbedding.isInducing
-      (p.ι.contMDiff.of_le (by simp)).contMDiffAt (by simpa [h0] using hy₀.symm)
-      (isSmoothFamily_iff.1 hu m.1 (0, m.2))
-      (by simp) BoundarylessManifold.isInteriorPoint hy₀i htr
+  obtain ⟨V, hVo, hV0, -, W, hW, ζ, hζ0, hζs, hζ, hζd⟩ :=
+    exists_contMDiffOn_mem_range_continuation_mfderiv p.ι.isEmbedding.isInducing
+      (.of_forall fun _ ↦ p.ι.contMDiff.contMDiffAt) (by simpa [h0] using hy₀.symm)
+      (.of_forall fun _ ↦ (isSmoothFamily_iff.1 hu m.1).contMDiffAt) (by simp)
+      BoundarylessManifold.isInteriorPoint BoundarylessManifold.isInteriorPoint hy₀i htr
       p.finrank_real_complex_add_finrank Set.univ Filter.univ_mem
   set Z : ℝ → Σ i, x.curve.X i := fun t ↦ ⟨m.1, ζ t⟩
   have hZ0 : Z 0 = m := congrArg (Sigma.mk m.1) hζ0
-  have hZc : ContinuousAt Z 0 :=
-    continuous_sigmaMk.continuousAt.comp (hζc.continuousAt (hVo.mem_nhds hV0))
+  have hZs : ∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ Z t :=
+    Filter.eventually_of_mem (hVo.mem_nhds hV0) fun t ht ↦
+      (contMDiff_sigmaMk (n := ∞) m.1).contMDiffAt.comp t (hζs.contMDiffAt (hVo.mem_nhds ht))
+  have hZc : ContinuousAt Z 0 := hZs.self_of_nhds.continuousAt
+  -- The derivative of `Z` at `0` is that of `ζ`, and the differential of `u 0` at `m` is that
+  -- of its restriction to the component of `m`.
+  have hZd : mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) Z 0 = mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 := by
+    have hζ0d := (hζs.contMDiffAt (hVo.mem_nhds hV0)).mdifferentiableAt (by simp)
+    -- `Z` is the local definition `t ↦ ⟨m.1, ζ t⟩`, which `mfderiv_comp` needs as a composite
+    rw [show Z = Sigma.mk m.1 ∘ ζ from rfl, mfderiv_comp (I' := 𝓘(ℝ, ℂ)) 0
+      ((contMDiff_sigmaMk (n := ∞) m.1).mdifferentiableAt (by simp)) hζ0d, mfderiv_sigmaMk]
+    exact ContinuousLinearMap.id_comp _
+  have hu0 : mfderiv 𝓘(ℝ, ℂ) I (u 0) m = mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ u 0 ⟨m.1, z⟩) m.2 :=
+    mfderiv_sigma (u 0) (i := m.1) m.2
   -- Off a neighbourhood of `m`, the closure of the `k`-th neighbourhood is a compact set that
   -- `x.u` sends off the closed divisor; by joint continuity, so does `u t` for `t` near `0`.
   have hW' : Sigma.mk m.1 '' W ∈ 𝓝 m := by
@@ -860,7 +892,9 @@ private theorem exists_continuousAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (
     (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
       fun z hz ↦ hu.continuous_uncurry.continuousAt.preimage_mem_nhds (x := (0, z))
         (hcl.isOpen_compl.mem_nhds (by rw [Function.uncurry_apply_pair, h0]; exact hKu z hz))
-  refine ⟨Z, hZ0, hZc, ?_⟩
+  refine ⟨Z, hZ0, hZs, fun v ↦ ?_, ?_⟩
+  · rw [hu0, hZd]
+    exact (hζd v).1
   filter_upwards [hVo.mem_nhds hV0, hK, hZc.preimage_mem_nhds
     ((x.isOpen_markNbhd w α k).mem_nhds (hZ0 ▸ x.point_inr_mem_markNbhd w α k))]
     with t htV htK htN
@@ -884,7 +918,7 @@ are positions `ζ t` of the extra marks of `α`, with `ζ 0` the extra marks and
 marks are `ζ t`.
 
 Near each mark, `ζ t` is the transverse intersection point of `u t` with the divisor that
-continues the mark (`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`),
+continues the mark (`SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`),
 since `u` is jointly smooth on `ℝ × C i` for the component `C i` of the mark. In the rest of the
 closure of the neighbourhood of the mark, which is compact since the components are, `x.u` misses
 the divisor, and `u t` is close to `x.u` uniformly there by joint continuity, so it misses the
@@ -892,8 +926,9 @@ divisor too. -/
 theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
     ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
       ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t := by
-  choose ζ hζ0 hζc hζ using fun k ↦ x.exists_continuousAt_mem_markNbhd_iff w α hu h0 k
-  refine ⟨fun t k ↦ ζ k t, funext hζ0, continuousAt_pi.2 hζc, ?_⟩
+  choose ζ hζ0 hζs _ hζ using fun k ↦ x.exists_contMDiffAt_mem_markNbhd_iff w α hu h0 k
+  refine ⟨fun t k ↦ ζ k t, funext hζ0,
+    continuousAt_pi.2 fun k ↦ (hζs k).self_of_nhds.continuousAt, ?_⟩
   filter_upwards [Filter.eventually_all.2 hζ] with t ht
   have h : x.FollowsMarks w α (u t) := fun k ↦
     ⟨ζ k t, ⟨(ht k).1, ((ht k).2 _ (ht k).1).2 rfl⟩, fun z hz ↦ ((ht k).2 z hz.1).1 hz.2⟩
@@ -988,6 +1023,26 @@ theorem markDisplacement_def (k : Fin α.val.r) (q : M) :
 theorem markDisplacement_self (k : Fin α.val.r) :
     x.markDisplacement α k (x.u ((x.marking α).point (.inr k))) = 0 := by
   rw [markDisplacement_def, sub_self, smul_zero]
+
+/-- **The displacement from an extra mark has the identity as derivative at the mark**: for a map
+`g` from `ℝ`, differentiable at `a`, with `g a` the image `x.u x_k` of the `k`-th
+extra mark, the displacement of `g` from `x.u x_k` has at `a` the derivative of `g`. Near
+`x.u x_k` the cut-off `ThickenedMap.markBump` is `1`, and the displacement is read in the
+extended chart of `M` at `x.u x_k`. -/
+theorem hasMFDerivAt_markDisplacement_comp (k : Fin α.val.r) {g : ℝ → M} {a : ℝ}
+    (hg : MDifferentiableAt 𝓘(ℝ) I g a) (hga : g a = x.u ((x.marking α).point (.inr k))) :
+    HasMFDerivAt 𝓘(ℝ) 𝓘(ℝ, F) (fun t ↦ x.markDisplacement α k (g t)) a (mfderiv 𝓘(ℝ) I g a) := by
+  set q := x.u ((x.marking α).point (.inr k))
+  have hev : (fun t ↦ x.markDisplacement α k (g t)) =ᶠ[𝓝 a]
+      fun t ↦ extChartAt I q (g t) - extChartAt I q q := by
+    filter_upwards [hg.continuousAt.preimage_mem_nhds
+      (by rw [hga]; exact (x.markBump α k).eventuallyEq_one)] with t ht
+    rw [markDisplacement_def, ht, Pi.one_apply, one_smul]
+  have h := hg.hasMFDerivAt.2
+  simp only [writtenInExtChartAt, hga, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
+    PartialEquiv.refl_symm, Function.comp_id, modelWithCornersSelf_coe, Set.range_id,
+    hasFDerivWithinAt_univ, id_eq] at h
+  exact ((h.sub_const _).congr_of_eventuallyEq hev).hasMFDerivAt
 
 /-- **The motion of the extra marks** of a datum `α` for values `ys k` of a map at the extra marks:
 the tuple of tangent vectors at the auxiliary marks of the curve over `x.b α`, whose `k`-th entry
@@ -1150,6 +1205,50 @@ theorem delbar_add_regPerturbation_eq_zero (z : Σ i, x.curve.X i) :
     delbar (Jfam x.p) x.u z + (x.regPerturbation w).toFun x.u z x.e = 0 := by
   rw [regPerturbation_toFun_u]
   exact x.delbar_add_frozenPerturbation_eq_zero z
+
+/-! ### The followed marks to first order -/
+
+variable {x w α} {u : ℝ → (Σ i, x.curve.X i) → M}
+
+/-- **The followed marks move smoothly, with their derivative given by the mark correction.** Let
+`u` be a smooth family of maps from the normalization (`StableMap.IsSmoothFamily`) with
+`u 0 = x.u`, and let `x_k` be the `k`-th extra mark of `α`. Then there is a map `ζ`, smooth near
+`t = 0`, with `ζ 0 = x_k`, such that for `t` near `0` the `k`-th followed mark of `u t` is `ζ t`
+(`ThickenedMap.followedMarks`), whenever `u t` follows the marks, which it does for `t` near `0`
+(`ThickenedMap.eventually_followsMarks`). The derivative of `ζ` at `0` is the correction
+(`ThickenedMap.markCorrection`) of the derivative at `0` of the displacement of `u t x_k` from
+`x.u x_k` (`ThickenedMap.markDisplacement`).
+
+The point `ζ t` is the transverse intersection point of `u t` with the divisor that continues
+`x_k`, by the implicit function theorem on the component of `x_k`
+(`SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`), where `u` is jointly
+smooth on `ℝ × C i`; that `u t` meets the divisor at no other point of the neighbourhood of `x_k`
+comes from the compactness of the components, on which `u t` is uniformly close to `x.u` by
+joint continuity. The derivative of `ζ` is the one that keeps `u t (ζ t)` on the divisor to
+first order; as in Pardon's moving marks ([Pardon2016], §9.1 and Definition 9.2.5). -/
+theorem exists_contMDiffAt_followedMarks_eq_markCorrection (hu : IsSmoothFamily I u)
+    (h0 : u 0 = x.u) (k : Fin α.val.r) :
+    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧
+      (∀ᶠ t in 𝓝 0, ContMDiffAt 𝓘(ℝ) 𝓘(ℝ, ℂ) ∞ ζ t) ∧
+      (∀ᶠ t in 𝓝 0, ∀ h : x.FollowsMarks w α (u t), followedMarks h k = ζ t) ∧
+      ∀ v : ℝ, mfderiv 𝓘(ℝ) 𝓘(ℝ, ℂ) ζ 0 v = x.markCorrection α k
+        (mfderiv 𝓘(ℝ) 𝓘(ℝ, F)
+          (fun t ↦ x.markDisplacement α k (u t ((x.marking α).point (.inr k)))) 0 v) := by
+  obtain ⟨ζ, hζ0, hζs, hζd, hζ⟩ := x.exists_contMDiffAt_mem_markNbhd_iff w α hu h0 k
+  refine ⟨ζ, hζ0, hζs, ?_, fun v ↦ ?_⟩
+  · filter_upwards [hζ] with t ⟨hN, hiff⟩ h
+    exact (eq_followedMarks h hN ((hiff _ hN).2 rfl)).symm
+  have hg : MDifferentiableAt 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 :=
+    (((isSmoothFamily_iff.1 hu _).comp (contMDiff_id.prodMk contMDiff_const)).mdifferentiable
+      (by simp)) 0
+  rw [(x.hasMFDerivAt_markDisplacement_comp α k hg (congrFun h0 _)).mfderiv]
+  refine ((x.isTransverse α).eq_neg_mfderivEquivQuotient_symm_mk_of_add_mem
+    α.val.divisor.exists_parametrization.choose_spec.1 (x.u_marking_inr_mem_range α k).choose_spec
+    (w := mfderiv 𝓘(ℝ) I (fun t ↦ u t ((x.marking α).point (.inr k))) 0 v) ?_).trans
+    (x.markCorrection_apply α k _).symm
+  rw [show mfderiv 𝓘(ℝ, ℂ) I x.u ((x.marking α).point (.inr k)) =
+    mfderiv 𝓘(ℝ, ℂ) I (u 0) ((x.marking α).point (.inr k)) by rw [h0]]
+  exact hζd v
 
 end MarkTerm
 
