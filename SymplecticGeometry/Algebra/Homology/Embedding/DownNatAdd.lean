@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import TauCeti.Algebra.Homology.Embedding.DownNatAdd
 public import Mathlib.CategoryTheory.Comma.Arrow
 import Mathlib.CategoryTheory.MorphismProperty.Basic
@@ -46,6 +46,11 @@ along `embeddingDownNatAdd k` to `L`; the lifting condition holds by Tau Ceti's
 `ComplexShape.Embedding.hasLift_of_isTruncLE`. The construction is the one of Tau Ceti's
 `TauCeti.ChainComplex.capChainMap` and `HomologicalComplex₂.dropRowZero`, with the degreewise
 maps given as data.
+
+For `k = 0`, a chain map `f : K ⟶ L.extend (embeddingDownNatAdd 0)` followed in degree `n` by a
+chain map `ψ : L ⟶ Z` computes, in homology, the map of any chain map `φ : K ⟶ Z` that agrees with
+it in degree `n`, through Mathlib's `HomologicalComplex.extendHomologyIso`
+(`ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap`).
 -/
 
 public section
@@ -166,6 +171,28 @@ and only if `f n` is. -/
 lemma epi_liftExtendDownNatAdd_f_iff {n m : ℕ} (h : n + k = m) :
     Epi ((liftExtendDownNatAdd k f comm).f m) ↔ Epi (f n) :=
   (MorphismProperty.epimorphisms C).arrow_mk_iso_iff (liftExtendDownNatAddfArrowIso k f comm h)
+
+section Homology
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] [HasZeroObject C]
+  [CategoryWithHomology C] {K L Z : ChainComplex C ℕ}
+
+/-- Let `f : K ⟶ L.extend (embeddingDownNatAdd 0)`, `ψ : L ⟶ Z` and `φ : K ⟶ Z` be chain maps
+such that, in degree `n`, `φ` is `f` read in `L.X n` through `HomologicalComplex.extendXIso`,
+followed by `ψ`. Then in degree `n` the map induced by `φ` in homology is the map induced by `f`,
+read through `HomologicalComplex.extendHomologyIso`, followed by the map induced by `ψ`. -/
+lemma homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap
+    (f : K ⟶ L.extend (embeddingDownNatAdd 0)) (ψ : L ⟶ Z) (φ : K ⟶ Z) (n : ℕ)
+    (hφ : φ.f n = f.f n ≫ (L.extendXIso (embeddingDownNatAdd 0) (embeddingDownNatAdd_f 0 n)).hom ≫
+      ψ.f n) :
+    HomologicalComplex.homologyMap φ n =
+      HomologicalComplex.homologyMap f n ≫
+        (L.extendHomologyIso (embeddingDownNatAdd 0) (embeddingDownNatAdd_f 0 n)).hom ≫
+        HomologicalComplex.homologyMap ψ n := by
+  rw [← cancel_epi (K.homologyπ n), ← cancel_mono (Z.homologyι n)]
+  simp [hφ]
+
+end Homology
 
 end ChainComplex
 

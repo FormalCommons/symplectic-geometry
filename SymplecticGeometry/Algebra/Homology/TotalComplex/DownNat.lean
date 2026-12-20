@@ -335,9 +335,9 @@ lemma homologyMap_totalAugmentation [CategoryWithHomology C] (n : ℕ) :
     HomologicalComplex.homologyMap (K.totalAugmentation ε hε) n =
       HomologicalComplex.homologyMap (K.totalToExtendOfDToEqZero 0 h) n ≫
         ((K.X 0).extendHomologyIso (embeddingDownNatAdd 0) (by simp)).hom ≫
-          HomologicalComplex.homologyMap ε n := by
-  rw [← cancel_epi ((K.total (down ℕ)).homologyπ n), ← cancel_mono (E.homologyι n)]
-  simp [← totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp K h ε hε]
+          HomologicalComplex.homologyMap ε n :=
+  ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap _ _ _ n
+    (totalToExtendOfDToEqZero_zero_f_extendXIso_hom_comp K h ε hε n).symm
 
 end Augmentation
 
