@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Cell
-public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Geometry.Convex.ConvexSpace.Topology
 
 /-!
@@ -269,7 +269,7 @@ coordinates of `x` when the weight of `t` at `0` vanishes, and `s × Δ¹` other
 noncomputable def cylinderStratum (p : X × Convexity.StdSimplex ℝ (Fin 2)) : X.CylinderIdx :=
   if p.2.weights 1 = 0 then atZero (X.stratum p.1)
   else if p.2.weights 0 = 0 then
-    atOne (AbstractSimplicialComplex.supportFace (X.triangulation.e.symm p.1))
+    atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm p.1))
   else interval (X.stratum p.1)
 
 variable {X}
@@ -587,9 +587,13 @@ noncomputable def cylinder : PLCell.{u} where
 
 variable {X}
 
-/-! The fields of `X.cylinder`, stated on the cylinder for `rw`. They are not `simp` lemmas:
-`simp` reduces the fields of the reducible `X.cylinder` to `X.CylinderIdx`, `X.cylinderStratum`,
-`X.cylinderSubcomplex` and `CylinderIdx.dim`, and uses the lemmas on those. -/
+/-! The fields of `X.cylinder`, stated on the cylinder. They are not `simp` lemmas: `simp` reduces
+the fields of the reducible `X.cylinder` to `X.CylinderIdx`, `X.cylinderStratum`,
+`X.cylinderSubcomplex` and `CylinderIdx.dim`, and uses the lemmas on those. The restatements
+`cylinder_subcomplex_*`, `cylinder_dim_*` and `cylinder_stratum_cylinderAt*` are there for `rw`,
+which does not rewrite the fields of `X.cylinder` with `cylinderSubcomplex_*`, `CylinderIdx.dim_*`
+and `cylinderStratum_cylinderAt*`; it does with the lemmas `cylinderStratum_le_*_iff` and
+`cylinderStratum_eq_*_iff`, which are not restated. -/
 
 /-- The cylinder of a cell `X` is triangulated by the product of the triangulations of `X` and of
 the standard `1`-simplex. -/
@@ -655,49 +659,6 @@ theorem cylinder_dim_atZero (s : X.Idx) : X.cylinder.dim (atZero s : X.CylinderI
 theorem cylinder_dim_atOne (σ : Face X.triangulation.K) :
     X.cylinder.dim (atOne σ : X.CylinderIdx) = σ.val.card - 1 :=
   (rfl)
-
-/-- A point of the cylinder lies in the closed stratum of `s × Δ¹` exactly when its first
-coordinate lies in the closed stratum of `s`. -/
-theorem cylinder_stratum_le_interval_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p ≤ (interval s : X.CylinderIdx) ↔ X.stratum p.1 ≤ s :=
-  cylinderStratum_le_interval_iff
-
-/-- A point of the cylinder lies in the closed stratum of `s × {0}` exactly when the weight of its
-second coordinate at `1` vanishes and its first coordinate lies in the closed stratum of `s`. -/
-theorem cylinder_stratum_le_atZero_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p ≤ (atZero s : X.CylinderIdx) ↔
-      p.2.weights 1 = 0 ∧ X.stratum p.1 ≤ s :=
-  cylinderStratum_le_atZero_iff
-
-/-- A point of the cylinder lies in the closed stratum of `σ × {1}` exactly when the weight of its
-second coordinate at `0` vanishes and the barycentric coordinates of its first coordinate are
-supported in `σ`. -/
-theorem cylinder_stratum_le_atOne_iff {p : X.cylinder} {σ : Face X.triangulation.K} :
-    X.cylinder.stratum p ≤ (atOne σ : X.CylinderIdx) ↔
-      p.2.weights 0 = 0 ∧ (X.triangulation.e.symm p.1).val.support ⊆ σ.val :=
-  cylinderStratum_le_atOne_iff
-
-/-- A point of the cylinder lies in the open stratum of `s × Δ¹` exactly when both weights of its
-second coordinate are nonzero and its first coordinate lies in the open stratum of `s`. -/
-theorem cylinder_stratum_eq_interval_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p = (interval s : X.CylinderIdx) ↔
-      p.2.weights 0 ≠ 0 ∧ p.2.weights 1 ≠ 0 ∧ X.stratum p.1 = s :=
-  cylinderStratum_eq_interval_iff
-
-/-- A point of the cylinder lies in the open stratum of `s × {0}` exactly when the weight of its
-second coordinate at `1` vanishes and its first coordinate lies in the open stratum of `s`. -/
-theorem cylinder_stratum_eq_atZero_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p = (atZero s : X.CylinderIdx) ↔
-      p.2.weights 1 = 0 ∧ X.stratum p.1 = s :=
-  cylinderStratum_eq_atZero_iff
-
-/-- A point of the cylinder lies in the open stratum of `σ × {1}` exactly when the weight of its
-second coordinate at `0` vanishes and the barycentric coordinates of its first coordinate have
-support `σ`. -/
-theorem cylinder_stratum_eq_atOne_iff {p : X.cylinder} {σ : Face X.triangulation.K} :
-    X.cylinder.stratum p = (atOne σ : X.CylinderIdx) ↔
-      p.2.weights 0 = 0 ∧ (X.triangulation.e.symm p.1).val.support = σ.val :=
-  cylinderStratum_eq_atOne_iff
 
 /-! ### The inclusions of the two ends -/
 
@@ -785,7 +746,7 @@ that `simp` uses, since it reduces `X.cylinder.stratum` to `X.cylinderStratum`. 
 @[simp]
 theorem cylinderStratum_cylinderAtOne (x : X) :
     X.cylinderStratum (X.cylinderAtOne x) =
-      atOne (AbstractSimplicialComplex.supportFace (X.triangulation.e.symm x)) :=
+      atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) :=
   cylinderStratum_eq_atOne_iff.mpr ⟨by simp, by simp⟩
 
 /-- The end at `0` of the cylinder sends a point of the stratum `s` of `X` into the stratum
@@ -798,7 +759,7 @@ theorem cylinder_stratum_cylinderAtZero (x : X) :
 the support of the barycentric coordinates of `x`. -/
 theorem cylinder_stratum_cylinderAtOne (x : X) :
     X.cylinder.stratum (X.cylinderAtOne x) =
-      (atOne (AbstractSimplicialComplex.supportFace (X.triangulation.e.symm x)) : X.CylinderIdx) :=
+      (atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) : X.CylinderIdx) :=
   cylinderStratum_cylinderAtOne x
 
 /-! `simp` goes on from the strata that the two ends give, by the lemmas of `CylinderIdx`, since
