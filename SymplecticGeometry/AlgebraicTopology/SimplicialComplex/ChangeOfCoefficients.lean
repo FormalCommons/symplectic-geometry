@@ -1,0 +1,120 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
+
+/-!
+# Change of coefficients of ordered simplicial chains
+
+Applying a ring homomorphism `f : R →+* S` to each coefficient sends the ordered simplicial chains
+of an abstract simplicial complex with coefficients in `R`, Tau Ceti's
+`TauCeti.OrderedSimplicialChain`, to those with coefficients in `S`. This file shows that this
+commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and, for an
+injective `f`, preserves and reflects being supported on a family of faces
+(`TauCeti.OrderedSimplicialChain.mapRange_mem_supportedOn_iff`) and being a relative top cycle of
+a pseudomanifold (`PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`). So a ring
+isomorphism identifies the relative top cycles with coefficients in the two rings
+(`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`); with the ring isomorphism from `ℤ` to
+`ULift ℤ`, this moves integral relative top cycles to a coefficient ring in a larger universe.
+
+## Main definitions
+
+* `PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`: the relative top cycles with
+  coefficients in isomorphic rings are isomorphic, coefficientwise.
+
+## Main results
+
+* `TauCeti.OrderedSimplicialChain.boundary_mapRange`: a change of coefficients commutes with the
+  boundary.
+* `PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`: an injective change of
+  coefficients preserves and reflects relative top cycles.
+-/
+
+public section
+
+noncomputable section
+
+universe u v w
+
+namespace TauCeti.OrderedSimplicialChain
+
+variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
+  {R : Type v} {S : Type w} [Ring R] [Ring S]
+
+/-- Applying a ring homomorphism to the coefficients of ordered simplicial chains commutes with the
+boundary. -/
+theorem boundary_mapRange (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain K R (n + 1)) :
+    boundary S n (Finsupp.mapRange f f.map_zero c) =
+      Finsupp.mapRange f f.map_zero (boundary R n c) := by
+  induction c using Finsupp.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [Finsupp.mapRange_add (map_add f), map_add, map_add, ha, hb,
+      Finsupp.mapRange_add (map_add f)]
+  | single c a =>
+    ext τ
+    simp [boundary_single, Finsupp.single_apply, apply_ite f]
+
+omit [LinearOrder ι] in
+/-- For an injective ring homomorphism `f`, a chain is supported on `M` exactly when its image
+under `f` coefficientwise is. -/
+theorem mapRange_mem_supportedOn_iff {f : R →+* S} (hf : Function.Injective f)
+    {M : PreAbstractSimplicialComplex ι} {n : ℕ} {c : OrderedSimplicialChain K R n} :
+    Finsupp.mapRange f f.map_zero c ∈ supportedOn K S M n ↔ c ∈ supportedOn K R M n := by
+  simp only [mem_supportedOn_iff, Finsupp.support_mapRange_of_injective f.map_zero _ hf]
+
+end TauCeti.OrderedSimplicialChain
+
+namespace PreAbstractSimplicialComplex
+
+open TauCeti TauCeti.OrderedSimplicialChain
+
+variable {ι : Type u} [LinearOrder ι] {K : PreAbstractSimplicialComplex ι}
+  {R : Type v} {S : Type w} [Ring R] [Ring S]
+
+/-- For an injective ring homomorphism `f`, a chain is a relative top cycle exactly when its image
+under `f` coefficientwise is. -/
+theorem mapRange_mem_relativeTopCycles_iff {f : R →+* S} (hf : Function.Injective f) {k : ℕ}
+    {c : OrderedSimplicialChain (addSingletons ι K) R k} :
+    Finsupp.mapRange f f.map_zero c ∈ K.relativeTopCycles S k ↔ c ∈ K.relativeTopCycles R k := by
+  cases k with
+  | zero => simp only [relativeTopCycles_zero, mapRange_mem_supportedOn_iff hf]
+  | succ n =>
+    rw [relativeTopCycles_succ_eq_comap, relativeTopCycles_succ_eq_comap, Submodule.mem_comap,
+      Submodule.mem_comap, boundary_mapRange, mapRange_mem_supportedOn_iff hf]
+
+variable (K) in
+/-- A ring isomorphism `e : R ≃+* S` identifies the relative top cycles of `K` with coefficients in
+`R` with those with coefficients in `S`, by applying `e` to each coefficient. -/
+def relativeTopCyclesAddEquiv (e : R ≃+* S) (k : ℕ) :
+    K.relativeTopCycles R k ≃+ K.relativeTopCycles S k where
+  toFun z := ⟨Finsupp.mapRange e e.map_zero z,
+    (mapRange_mem_relativeTopCycles_iff (f := (e : R →+* S)) e.injective).mpr z.property⟩
+  invFun z := ⟨Finsupp.mapRange e.symm e.symm.map_zero z,
+    (mapRange_mem_relativeTopCycles_iff (f := (e.symm : S →+* R)) e.symm.injective).mpr
+      z.property⟩
+  left_inv z := Subtype.ext (Finsupp.ext fun _ ↦ by simp)
+  right_inv z := Subtype.ext (Finsupp.ext fun _ ↦ by simp)
+  map_add' _ _ := Subtype.ext (Finsupp.mapRange_add (hf := e.map_zero) (map_add e) _ _)
+
+/-- The image of a relative top cycle under `relativeTopCyclesAddEquiv K e k` is obtained by
+applying `e` to its coefficients. -/
+@[simp]
+theorem coe_relativeTopCyclesAddEquiv_apply (e : R ≃+* S) {k : ℕ} (z : K.relativeTopCycles R k) :
+    (K.relativeTopCyclesAddEquiv e k z : OrderedSimplicialChain (addSingletons ι K) S k) =
+      Finsupp.mapRange e e.map_zero z :=
+  (rfl)
+
+/-- The inverse of `relativeTopCyclesAddEquiv K e k` is `relativeTopCyclesAddEquiv K e.symm k`. -/
+@[simp]
+theorem relativeTopCyclesAddEquiv_symm (e : R ≃+* S) (k : ℕ) :
+    (K.relativeTopCyclesAddEquiv e k).symm = K.relativeTopCyclesAddEquiv e.symm k :=
+  (rfl)
+
+end PreAbstractSimplicialComplex
+
+end
