@@ -10,8 +10,8 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
 public import SymplecticGeometry.CategoryTheory.Monoidal.Cartesian.CompHaus
 public import SymplecticGeometry.Logic.Basic
 public import TauCeti.Topology.Stratification.CellLike
-import Mathlib.Order.WellFoundedSet
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import SymplecticGeometry.Order.WellFoundedSet
 import SymplecticGeometry.Topology.Stratification.CellLike
 
 /-!
@@ -181,6 +181,11 @@ def factorLT (t' t : Triple D.P) : Prop :=
 lemma factorLT_def (t' t : Triple D.P) :
     D.factorLT t' t ↔ ∃ s ∈ D.strata t, s ≠ Stratum.top t ∧ t' ∈ s.factors := Iff.rfl
 
+/-- Each factor of a stratum of `D` at `t` other than the top stratum precedes `t`. -/
+lemma factorLT_factor {t : Triple D.P} {s : Stratum t} (hs : s ∈ D.strata t)
+    (hst : s ≠ Stratum.top t) (i : Fin s.m) : D.factorLT (s.factor i) t :=
+  ⟨s, hs, hst, s.mem_factors.2 ⟨i, rfl⟩⟩
+
 /-- A triple that precedes `t` is smaller in the lexicographic order on the dimension of the
 simplex and then the difference `a q - a p` of the actions. -/
 lemma toLex_lt_of_factorLT {t' t : Triple D.P} (h : D.factorLT t' t) :
@@ -218,10 +223,8 @@ lemma finite_setOf_factorLT (t : Triple D.P) : {t' | D.factorLT t' t}.Finite := 
 
 /-- The order on triples by factors is well-founded: it is a strict order in which every triple
 has finitely many predecessors. -/
-theorem wellFounded_factorLT : WellFounded D.factorLT := by
-  refine ⟨fun t ↦ (Set.WellFoundedOn.acc_iff_wellFoundedOn.out 1 3).2 ?_⟩
-  rw [Relation.transGen_eq_self]
-  exact (D.finite_setOf_factorLT t).wellFoundedOn
+theorem wellFounded_factorLT : WellFounded D.factorLT :=
+  .of_finite_setOf_rel D.finite_setOf_factorLT
 
 end FlowCategoryDiagram
 
