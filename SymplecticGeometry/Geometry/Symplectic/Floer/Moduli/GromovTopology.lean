@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalC
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
-import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
@@ -645,21 +645,6 @@ private theorem toModuli_markedDomain_eq_of_graph_eq [CompactSpace M] [T2Space M
     hr ▸ mem_range_self _
   rw [← proj_toCurve x (x.markPoint ⟨0, x.one_le⟩), ← hg, proj_toCurve]
 
-/-- The isomorphism of domains of trajectories underlying an isomorphism of marked domains. -/
-private def domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
-  TreeCurve.Iso.mk' f.toIso fun l ↦ by
-    rw [AuxiliaryIso.coe_toIso, ← x.marking_point_inl, ← y.marking_point_inl]
-    exact TreeCurve.Iso.apply_point f (.inl l)
-
-private theorem toIso_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    (domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
-  TreeCurve.Iso.toIso_mk' ..
-
-private theorem coe_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
-    ⇑(domainIsoOfMarkedDomainIso f) = f.toIso :=
-  TreeCurve.Iso.coe_mk' ..
-
 /-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`. -/
 theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.graph) :
     Nonempty (x ⟶ y) := by
@@ -667,16 +652,22 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
   -- isomorphic, by an isomorphism `f` compatible with `toCurve`. At a point `z` of the punctured
   -- domain of `x`, the point `(toCurve z, w z)` of the graph of `y` lies over the image of `z`,
   -- which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value `w z` there.
-  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_crossRatios_eq x.isStable_markedDomain
-    y.isStable_markedDomain).2 (by
-      simpa only [TreeCurve.coe_toModuli] using
-        congrArg Subtype.val (toModuli_markedDomain_eq_of_graph_eq h))
-  set ι := domainIsoOfMarkedDomainIso f
+  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_toModuli_eq x.isStable_markedDomain
+    y.isStable_markedDomain).2 (toModuli_markedDomain_eq_of_graph_eq h)
+  -- Forgetting the extra marks, `f` is an isomorphism of the domains of the trajectories, which
+  -- `reindex_inl_markedDomain` gives only up to an equality of trees of spheres: build it from
+  -- the same isomorphism of nodal curves, with the marks condition of `f.reindex .inl`.
+  obtain ⟨ι, hι⟩ : ∃ ι : x.domain.toTreeCurve.Iso y.domain.toTreeCurve, ι.toIso = f.toIso :=
+    ⟨TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
+      have h := (f.reindex .inl).apply_point l
+      simp only [TreeCurve.marking_reindex, marking_reindex_inl, TreeCurve.Iso.toIso_reindex,
+        AuxiliaryIso.coe_toIso, TreeCurve.Iso.coe_reindex] at h ⊢
+      exact h,
+    (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)⟩
   have hmap (z : x.domain.punctured) :
       y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
     have hc := toCurve_gluedCurveHomeomorph_of_iso f z
-    rw [← toIso_domainIsoOfMarkedDomainIso f,
-      ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
+    rw [← hι, ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
     have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
     rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
     · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
@@ -684,7 +675,7 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
       exact (y.domain.puncture_notMem_punctured j
         (y.toCurve_injective hj ▸ (TrajectoryDomain.puncturedHomeomorph ι z).property)).elim
   refine ⟨⟨⟨ι, hmap⟩, fun i ↦ ?_⟩⟩
-  rw [coe_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
+  rw [← AuxiliaryIso.coe_toIso, hι, AuxiliaryIso.coe_toIso]
   exact TreeCurve.Iso.apply_point f (.inr i)
 
 end MarkedTrajectory

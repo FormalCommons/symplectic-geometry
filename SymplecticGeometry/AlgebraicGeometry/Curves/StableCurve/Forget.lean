@@ -27,7 +27,8 @@ the mark of `l` being the mark of `e l` of `C` (Tau Ceti's `TauCeti.NodalGluing.
 Its components, nodes and gluing data are those of `C`, so the paths in the tree, and with them
 the projections of the remaining marks onto the components, do not change
 (`TreeCurve.pointToward_reindex`). Its cross ratios are therefore those of `C` on the
-quadruples of remaining labels (`TreeCurve.crossRatios_reindex`). The curve `C.reindex e` need
+quadruples of remaining labels (`TreeCurve.crossRatios_reindex`). An isomorphism `C ≅ C'` is
+one of `C.reindex e ≅ C'.reindex e` (`TreeCurve.Iso.reindex`). The curve `C.reindex e` need
 not be stable even when `C` is.
 
 The second step contracts a tail: a component `v` with a single node and at most one mark.
@@ -322,6 +323,28 @@ theorem isStable_reindex_equiv_iff [Fintype L] [Fintype L'] (e : L' ≃ L) :
 theorem isStable_reindex_iff_of_surjective [Fintype L] [Fintype L'] (he : Function.Surjective e) :
     (C.reindex e).IsStable ↔ C.IsStable :=
   isStable_reindex_equiv_iff C (e.equivOfSurjective he)
+
+/-- **Forgetting marks keeps isomorphisms.** An isomorphism `C ≅ C'` is an isomorphism
+`C.reindex e ≅ C'.reindex e`: the trees of spheres keep their gluing data, and the mark of `l`
+of each is the mark of `e l`. -/
+def Iso.reindex {C C' : TreeCurve L} (f : C.Iso C') (e : L' ↪ L) :
+    (C.reindex e).Iso (C'.reindex e) :=
+  Iso.mk' f.toIso fun l ↦ by
+    rw [marking_point_reindex, marking_point_reindex]
+    exact f.apply_point (e l)
+
+/-- The isomorphism after forgetting marks acts as the isomorphism before. -/
+@[simp]
+theorem Iso.coe_reindex {C C' : TreeCurve L} (f : C.Iso C') (e : L' ↪ L) :
+    ⇑(f.reindex e) = ⇑f :=
+  Iso.coe_mk' ..
+
+/-- The isomorphism after forgetting marks has the isomorphism of nodal curves of the isomorphism
+before. -/
+@[simp]
+theorem Iso.toIso_reindex {C C' : TreeCurve L} (f : C.Iso C') (e : L' ↪ L) :
+    (f.reindex e).toIso = f.toIso :=
+  Iso.toIso_mk' ..
 
 /-! ### Contracting a tail -/
 
