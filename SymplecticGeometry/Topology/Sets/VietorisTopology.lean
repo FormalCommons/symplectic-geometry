@@ -101,12 +101,13 @@ attribute [local instance] TopologicalSpace.vietoris
 
 /-- **Convergence of compact sets in fibres from convergence of their images.** Let `X` be
 compact, `f : X → Y` and `p : X → B` continuous, with `Y` and `B` Hausdorff, and let `f` be
-injective on the fibre `p ⁻¹' {b₀}`. If nonempty compact sets `K i` lie in the fibres over `b i`,
-`K₀` lies in the fibre over `b₀`, `b i` tends to `b₀` and the images of `K i` under `f` tend to
-the image of `K₀`, then `K i` tends to `K₀`. -/
+injective on the fibre `p ⁻¹' {b₀}`. If nonempty compact sets `K i` eventually lie in the fibres
+over `b i`, `K₀` lies in the fibre over `b₀`, `b i` tends to `b₀` and the images of `K i` under
+`f` tend to the image of `K₀`, then `K i` tends to `K₀`. -/
 theorem tendsto_of_tendsto_map_of_injOn {f : X → Y} (hf : Continuous f) {p : X → B}
     (hp : Continuous p) {l : Filter ι} {K : ι → NonemptyCompacts X} {K₀ : NonemptyCompacts X}
-    {b : ι → B} {b₀ : B} (hK : ∀ i, ∀ x ∈ K i, p x = b i) (hK₀ : ∀ x ∈ K₀, p x = b₀)
+    {b : ι → B} {b₀ : B} (hK : ∀ᶠ i in l, ∀ x ∈ K i, p x = b i)
+    (hK₀ : ∀ x ∈ K₀, p x = b₀)
     (hb : Tendsto b l (𝓝 b₀)) (hfK : Tendsto (fun i ↦ (K i).map f hf) l (𝓝 (K₀.map f hf)))
     (hinj : InjOn f (p ⁻¹' {b₀})) : Tendsto K l (𝓝 K₀) := by
   -- For a closed `C` whose points over `b₀` are not sent into a compact `S`, the points of `C`
@@ -131,20 +132,21 @@ theorem tendsto_of_tendsto_map_of_injOn {f : X → Y} (hf : Continuous f) {p : X
     obtain ⟨W, O, hW, hO, hbW, hSO, hWO⟩ := tube Uᶜ hU.isClosed_compl (f '' K₀)
       (K₀.isCompact.image hf) fun x hxU hx ⟨k, hk, hkx⟩ ↦
         hxU (hinj (hK₀ k hk) hx hkx ▸ hK₀U hk)
-    filter_upwards [hb (hW.mem_nhds hbW),
-      hfK ((isOpen_subsets_of_isOpen hO).mem_nhds (by simpa using hSO))] with i hbi hfi x hx
+    filter_upwards [hK, hb (hW.mem_nhds hbW),
+      hfK ((isOpen_subsets_of_isOpen hO).mem_nhds (by simpa using hSO))]
+      with i hKi hbi hfi x hx
     by_contra hxU
-    exact hWO x hxU (hK i x hx ▸ hbi) (hfi (by simpa using mem_image_of_mem f hx))
+    exact hWO x hxU (hKi x hx ▸ hbi) (hfi (by simpa using mem_image_of_mem f hx))
   · -- `K i` meets `V` eventually: separate `Vᶜ` from the point `f k` for `k ∈ K₀ ∩ V`.
     obtain ⟨k, hk, hkV⟩ := hK₀U
     obtain ⟨W, O, hW, hO, hbW, hSO, hWO⟩ := tube Vᶜ hV.isClosed_compl {f k}
       isCompact_singleton fun x hxV hx hxk ↦ hxV (hinj (hK₀ k hk) hx hxk.symm ▸ hkV)
-    filter_upwards [hb (hW.mem_nhds hbW), hfK ((isOpen_inter_nonempty_of_isOpen hO).mem_nhds
-      ⟨f k, by simpa using mem_image_of_mem f hk, hSO rfl⟩)] with i hbi hfi
+    filter_upwards [hK, hb (hW.mem_nhds hbW), hfK ((isOpen_inter_nonempty_of_isOpen hO).mem_nhds
+      ⟨f k, by simpa using mem_image_of_mem f hk, hSO rfl⟩)] with i hKi hbi hfi
     obtain ⟨y, hy, hyO⟩ := hfi
     obtain ⟨x, hx, rfl⟩ : y ∈ f '' K i := by simpa using hy
     by_contra hKV
-    exact hWO x (fun hxV ↦ hKV ⟨x, hx, hxV⟩) (hK i x hx ▸ hbi) hyO
+    exact hWO x (fun hxV ↦ hKV ⟨x, hx, hxV⟩) (hKi x hx ▸ hbi) hyO
 
 end Fibres
 

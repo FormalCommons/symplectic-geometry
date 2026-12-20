@@ -397,7 +397,8 @@ theorem isInducing_restrictMarks_markedDomain :
   rw [← Filter.tendsto_id', (isInducing_graph.comp IsInducing.subtypeVal).tendsto_nhds_iff]
   refine TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn _
     ((continuous_proj h₃).comp continuous_fst) (b := fun c ↦ markedDomain c.val)
-    (fun c y hy ↦ proj_fst_of_mem_graph h₃ hy) (fun y hy ↦ proj_fst_of_mem_graph h₃ hy)
+    (Filter.Eventually.of_forall fun c y hy ↦ proj_fst_of_mem_graph h₃ hy)
+    (fun y hy ↦ proj_fst_of_mem_graph h₃ hy)
     ((continuous_snd.tendsto _).comp hl) hgraph ?_
   rintro ⟨w, y⟩ hw ⟨w', y'⟩ hw' hww'
   simp only [Prod.map, Prod.mk.injEq, id] at hww'
