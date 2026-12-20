@@ -31,6 +31,8 @@ K-presheaf by a continuous map `f` is the one along `K ↦ Z (f K)`
 K-presheaf `K ↦ H_k(M, M ∖ Z K)` of local homology (`TauCeti.localChainKPresheafHomologyIsoOf`).
 This extends Tau Ceti's `TauCeti.localChainKPresheafHomologyIso` from `Compacts.coeOrderHom` to
 any `Z`, and its proof is the proof of that declaration.
+On a compact set `L` with `Z L = ∅` these chains are those of `M` modulo itself, and vanish
+(`TauCeti.isZero_localChainKPresheaf_obj_of_eq_empty`).
 
 ## Main definitions
 
@@ -119,6 +121,15 @@ lemma pullback_obj_localChainKPresheaf {X Y : TopCat.{w}} (Z : Compacts X →o S
     (TopCat.KPresheaf.pullback f).obj (localChainKPresheaf R Z p) =
       localChainKPresheaf R (Z.comp ⟨Compacts.map f f.hom.continuous, Compacts.map_mono _ _⟩) p :=
   (rfl)
+
+/-- At a compact set `L` with `Z L = ∅`, the relative chains `C_(p - •)(M, M ∖ Z L)`, those of
+`M` modulo itself, vanish. -/
+lemma isZero_localChainKPresheaf_obj_of_eq_empty {X : TopCat.{w}} {Z : Compacts X →o Set M}
+    (p : ℤ) {L : Compacts X} (hL : Z L = ∅) :
+    IsZero ((localChainKPresheaf R Z p).obj (Opposite.op L)) := by
+  rw [localChainKPresheaf_obj, Opposite.unop_op, hL]
+  exact ((ComplexShape.embeddingUpIntLE p).extendFunctor A).map_isZero
+    (isZero_localChainComplex_empty R)
 
 /-- **The cohomology of local chains along a support map is local homology.** For a monotone map
 `Z` from the compact subsets of `X` to the subsets of `M`, the cohomology in degree `i = p - k` of
