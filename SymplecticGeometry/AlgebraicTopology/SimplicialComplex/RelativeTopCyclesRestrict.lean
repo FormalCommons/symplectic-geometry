@@ -128,9 +128,7 @@ theorem map_addSingletonsRestrictInclusion (n : ℕ) :
 theorem map_addSingletonsRestrictInclusion_injective (n : ℕ) :
     Function.Injective
       (OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) n) :=
-  OrderedSimplicialChain.map_injective_of_strictMonoOn R
-    (fun _ _ ↦ strictMono_addSingletonsRestrictInclusion.strictMonoOn _)
-    addSingletonsRestrictInclusion_injective n
+  OrderedSimplicialChain.map_injective_of_injective R n addSingletonsRestrictInclusion_injective
 
 variable {R}
 
@@ -153,7 +151,7 @@ theorem toFinsetFinsupp_map_addSingletonsRestrictInclusion {n : ℕ}
 top cycle of `K.restrict S` exactly when its image under the inclusion is a relative top cycle of
 `K`. -/
 theorem map_addSingletonsRestrictInclusion_mem_relativeTopCycles_iff
-    (hS : ∀ v, {v} ∈ K → v ∈ S) {k : ℕ}
+    (hS : K.vertices ⊆ S) {k : ℕ}
     {z : OrderedSimplicialChain (addSingletons S (K.restrict S)) R k} :
     OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) k z ∈
         K.relativeTopCycles R k ↔
@@ -178,7 +176,7 @@ theorem map_addSingletonsRestrictInclusion_mem_relativeTopCycles_iff
 inclusion of a chain of `addSingletons S (K.restrict S)`: the simplices of its support are faces
 of `K`, so their vertices lie in `S`. -/
 theorem exists_map_addSingletonsRestrictInclusion_eq_of_mem_relativeTopCycles
-    (hS : ∀ v, {v} ∈ K → v ∈ S) {k : ℕ}
+    (hS : K.vertices ⊆ S) {k : ℕ}
     {y : OrderedSimplicialChain (addSingletons ι K) R k} (hy : y ∈ K.relativeTopCycles R k) :
     ∃ z, OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) k z = y := by
   have hK := OrderedSimplicialChain.mem_supportedOn_iff.mp (relativeTopCycles_le_supportedOn R k hy)
@@ -187,14 +185,14 @@ theorem exists_map_addSingletonsRestrictInclusion_eq_of_mem_relativeTopCycles
     addSingletonsRestrictInclusion_injective).injOn, mapDomain_comapDomain _
     (RealizationCell.map_injective addSingletonsRestrictInclusion_injective) y fun c hc ↦ ?_⟩
   exact exists_cell_map_addSingletonsRestrictInclusion_eq c fun v hv ↦
-    hS v (singleton_mem_of_mem (hK c hc) hv)
+    hS (mem_vertices.mpr (singleton_mem_of_mem (hK c hc) hv))
 
 variable (K S R) in
 /-- If `S` contains every vertex of `K`, the relative top cycles of `K.restrict S` and of `K`, as
 pseudomanifolds of dimension `k`, are isomorphic, by the chain map of the inclusion
 `Subtype.val : S → ι`. It keeps the coefficient of each simplex and moves its vertex set into `ι`
 (`toFinsetFinsupp_relativeTopCyclesRestrictEquiv_apply`). -/
-def relativeTopCyclesRestrictEquiv (hS : ∀ v, {v} ∈ K → v ∈ S) (k : ℕ) :
+def relativeTopCyclesRestrictEquiv (hS : K.vertices ⊆ S) (k : ℕ) :
     (K.restrict S).relativeTopCycles R k ≃ₗ[R] K.relativeTopCycles R k :=
   LinearEquiv.ofBijective
     ((OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) k).restrict fun _ hz ↦
@@ -210,7 +208,7 @@ def relativeTopCyclesRestrictEquiv (hS : ∀ v, {v} ∈ K → v ∈ S) (k : ℕ)
 /-- The underlying chain of `relativeTopCyclesRestrictEquiv` is the image under the chain map of
 the inclusion. -/
 @[simp]
-theorem coe_relativeTopCyclesRestrictEquiv_apply (hS : ∀ v, {v} ∈ K → v ∈ S) {k : ℕ}
+theorem coe_relativeTopCyclesRestrictEquiv_apply (hS : K.vertices ⊆ S) {k : ℕ}
     (z : (K.restrict S).relativeTopCycles R k) :
     (relativeTopCyclesRestrictEquiv K S R hS k z : OrderedSimplicialChain (addSingletons ι K) R k) =
       OrderedSimplicialChain.map R (addSingletonsRestrictInclusion K S) k z :=
@@ -218,7 +216,7 @@ theorem coe_relativeTopCyclesRestrictEquiv_apply (hS : ∀ v, {v} ∈ K → v �
 
 /-- On functions on finite sets of vertices, `relativeTopCyclesRestrictEquiv` keeps the coefficient
 of each simplex and maps its vertex set into `ι`. -/
-theorem toFinsetFinsupp_relativeTopCyclesRestrictEquiv_apply (hS : ∀ v, {v} ∈ K → v ∈ S) {k : ℕ}
+theorem toFinsetFinsupp_relativeTopCyclesRestrictEquiv_apply (hS : K.vertices ⊆ S) {k : ℕ}
     (z : (K.restrict S).relativeTopCycles R k) :
     OrderedSimplicialChain.toFinsetFinsupp R k
         (relativeTopCyclesRestrictEquiv K S R hS k z :
