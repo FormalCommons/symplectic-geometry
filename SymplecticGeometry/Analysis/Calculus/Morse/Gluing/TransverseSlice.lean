@@ -37,7 +37,8 @@ the form that `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPai
 
 * `SymplecticGeometry.exists_lipschitzOnWith_slice`: the slicing, with Lipschitz constants as
   close to `‖σ‖` as wanted and `ε` and the ratio of the radii independent of the radius,
-  the description of each slice as a graph, and the continuity in the parameter.
+  the description of each slice as a graph, also of the image of a larger ball, and the
+  continuity in the parameter.
 
 ## Implementation notes
 
@@ -53,7 +54,9 @@ uniform in the parameter. The slice `γ s z` is the first component of `f` at th
 (`Submodule.fst_eq_projectionOnto_add_of_mem`), and this form gives the Lipschitz constant
 `‖σ‖ + ‖T‖ ε K`, with `K` the reverse Lipschitz constant. The continuity in the parameter is
 `continuousOn_prod_of_antilipschitzWith_of_rightInvOn`. All this is done at a fixed radius;
-rescaling by the radius then makes `ε` and the ratio of the radii independent of it.
+rescaling by the radius then makes `ε` and the ratio of the radii independent of it. So the
+slices of a smaller ball agree with those of a larger one where both are defined, and cover the
+image of the larger ball as well.
 
 The construction adapts Tau Ceti's graph transform, `TauCeti.graphTransform` with
 `TauCeti.graphTransform_spec` (in `TauCeti/Dynamics/LambdaLemma/Nonlinear.lean`, copied in
@@ -244,27 +247,9 @@ private theorem exists_lipschitzOnWith_slice_of_radius {V : Submodule ℝ (Eₛ 
       (σ.continuous.comp (continuous_snd.comp continuous_snd)).continuousOn).add
       (T.continuous.comp_continuousOn (hfu.sub (continuous_subtypeVal.comp_continuousOn hU')))
 
-/-- **Slicing a perturbed transverse subspace.** Let `V` be a subspace of `Eₛ × Eᵤ` transverse
-to `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}`, and let `C` be a complement of `W` in `Eₛ`. There is
-a continuous linear map `σ : Eᵤ → Eₛ` with `σ z ∈ C` and `(σ z, z) ∈ V` for every `z`, so that its
-graph is `V ∩ (C × Eᵤ)` (it is the only one, by
-`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`), such that for every `L > ‖σ‖` there are
-`ε > 0` and `δ > 0`, independent of the radius, with the following property for every radius
-`ρ > 0`. Let `f p : V → Eₛ × Eᵤ`, for `p ∈ A`, be maps with `f p - id` `ε`-Lipschitz on the
-closed ball of radius `ρ` of `V` and `‖f p 0‖ ≤ ε * ρ`, continuous in `p` at each point of that
-ball. Then there are maps `γ p s : Eᵤ → Eₛ`, for `s ∈ W`, such that for `p ∈ A` and
-`‖s‖ ≤ ρ * δ`:
-* `γ p s` is `L`-Lipschitz on the closed ball of radius `ρ * δ` of `Eᵤ`;
-* its graph `{(γ p s z, z)}` over that ball lies in `f p` of the ball of radius `ρ`, and in the
-  affine subspace `s + C × Eᵤ`;
-* conversely, every point of `f p` of the ball of radius `ρ` that lies in `s + C × Eᵤ`, with
-  second component in the ball of radius `ρ * δ`, is on that graph;
-* `γ p s z` is continuous in `(p, s, z)` on `A` times these balls.
-
-When `f p` is the inclusion of `V`, the second point puts these graphs in `V`, so that they are
-the slices `z ↦ s + σ z` of `V` by the subspaces `s + C × Eᵤ`, whose Lipschitz constant is
-`‖σ‖`. -/
-theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
+/-- The slicing of `exists_lipschitzOnWith_slice`, uniform in the radius, on one ball: the slices
+of the ball of radius `ρ` cover the image of that same ball. -/
+private theorem exists_lipschitzOnWith_slice_uniform {V : Submodule ℝ (Eₛ × Eᵤ)}
     (hV : V ⊔ LinearMap.range (LinearMap.inl ℝ Eₛ Eᵤ) = ⊤) {C : Submodule ℝ Eₛ}
     (hC : IsCompl (V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) C) :
     ∃ σ : Eᵤ →L[ℝ] Eₛ, (∀ z, σ z ∈ C ∧ (σ z, z) ∈ V) ∧
@@ -332,6 +317,66 @@ theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
   · refine (hγc.comp (by fun_prop : Continuous fun q : P × V.comap (LinearMap.inl ℝ Eₛ Eᵤ) × Eᵤ ↦
       (q.1, ρ⁻¹ • q.2.1, ρ⁻¹ • q.2.2)).continuousOn ?_).const_smul ρ
     exact fun q hq ↦ ⟨hq.1, hs₁ _ hq.2.1, hz₁ hq.2.2⟩
+
+/-- **Slicing a perturbed transverse subspace.** Let `V` be a subspace of `Eₛ × Eᵤ` transverse
+to `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}`, and let `C` be a complement of `W` in `Eₛ`. There is
+a continuous linear map `σ : Eᵤ → Eₛ` with `σ z ∈ C` and `(σ z, z) ∈ V` for every `z`, so that its
+graph is `V ∩ (C × Eᵤ)` (it is the only one, by
+`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`), such that for every `L > ‖σ‖` there are
+`ε > 0` and `δ > 0`, independent of the radii, with the following property for all radii
+`0 < ρ ≤ ρ'`. Let `f p : V → Eₛ × Eᵤ`, for `p ∈ A`, be maps with `f p - id` `ε`-Lipschitz on the
+closed ball of radius `ρ'` of `V` and `‖f p 0‖ ≤ ε * ρ`, continuous in `p` at each point of that
+ball. Then there are maps `γ p s : Eᵤ → Eₛ`, for `s ∈ W`, such that for `p ∈ A` and
+`‖s‖ ≤ ρ * δ`:
+* `γ p s` is `L`-Lipschitz on the closed ball of radius `ρ * δ` of `Eᵤ`;
+* its graph `{(γ p s z, z)}` over that ball lies in `f p` of the ball of radius `ρ`, and in the
+  affine subspace `s + C × Eᵤ`;
+* conversely, every point of `f p` of the larger ball, of radius `ρ'`, that lies in
+  `s + C × Eᵤ`, with second component in the ball of radius `ρ * δ`, is on that graph;
+* `γ p s z` is continuous in `(p, s, z)` on `A` times these balls.
+
+When `f p` is the inclusion of `V`, the second point puts these graphs in `V`, so that they are
+the slices `z ↦ s + σ z` of `V` by the subspaces `s + C × Eᵤ`, whose Lipschitz constant is
+`‖σ‖`. -/
+theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
+    (hV : V ⊔ LinearMap.range (LinearMap.inl ℝ Eₛ Eᵤ) = ⊤) {C : Submodule ℝ Eₛ}
+    (hC : IsCompl (V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) C) :
+    ∃ σ : Eᵤ →L[ℝ] Eₛ, (∀ z, σ z ∈ C ∧ (σ z, z) ∈ V) ∧
+    ∀ L > ‖σ‖₊, ∃ ε : ℝ≥0, 0 < ε ∧ ∃ δ > (0 : ℝ), ∀ ρ > (0 : ℝ), ∀ ρ' ≥ ρ,
+      ∀ {P : Type*} [TopologicalSpace P] {A : Set P} {f : P → V → Eₛ × Eᵤ},
+      (∀ p ∈ A, LipschitzOnWith ε (fun v ↦ f p v - v) (closedBall 0 ρ')) →
+      (∀ p ∈ A, ‖f p 0‖ ≤ ε * ρ) →
+      (∀ v ∈ closedBall (0 : V) ρ', ContinuousOn (fun p ↦ f p v) A) →
+      ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ Eᵤ) → Eᵤ → Eₛ,
+        (∀ p ∈ A, ∀ s ∈ closedBall 0 (ρ * δ),
+          LipschitzOnWith L (γ p s) (closedBall 0 (ρ * δ))) ∧
+        (∀ p ∈ A, ∀ s ∈ closedBall 0 (ρ * δ), ∀ z ∈ closedBall (0 : Eᵤ) (ρ * δ),
+          (γ p s z, z) ∈ f p '' closedBall 0 ρ ∧ γ p s z - s ∈ C) ∧
+        (∀ p ∈ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) (ρ * δ),
+          ∀ v ∈ closedBall 0 ρ', (f p v).1 - s ∈ C →
+          (f p v).2 ∈ closedBall 0 (ρ * δ) → γ p s (f p v).2 = (f p v).1) ∧
+        ContinuousOn (fun q : P × V.comap (LinearMap.inl ℝ Eₛ Eᵤ) × Eᵤ ↦ γ q.1 q.2.1 q.2.2)
+          (A ×ˢ closedBall 0 (ρ * δ) ×ˢ closedBall 0 (ρ * δ)) := by
+  obtain ⟨σ, hσ, H⟩ := exists_lipschitzOnWith_slice_uniform hV hC
+  refine ⟨σ, hσ, fun L hL ↦ ?_⟩
+  obtain ⟨ε, hε, δ, hδ, H⟩ := H L hL
+  refine ⟨ε, hε, δ, hδ, fun ρ hρ ρ' hρ' P _ A f hlip h0 hcont ↦ ?_⟩
+  -- The slices `γ₀` of the larger ball cover its image; the slices `γ` of the smaller one agree
+  -- with them where both are defined.
+  have hball := closedBall_subset_closedBall (x := (0 : V)) hρ'
+  have hρδ : ρ * δ ≤ ρ' * δ := by gcongr
+  obtain ⟨γ₀, -, -, hγ₀u, -⟩ := H ρ' (hρ.trans_le hρ') hlip
+    (fun p hp ↦ (h0 p hp).trans (by gcongr)) hcont
+  obtain ⟨γ, hγL, hγ, -, hγc⟩ := H ρ hρ (fun p hp ↦ (hlip p hp).mono hball) h0
+    (fun v hv ↦ hcont v (hball hv))
+  refine ⟨γ, hγL, hγ, fun p hp s hs v hv hvC hvz ↦ ?_, hγc⟩
+  have hs' := closedBall_subset_closedBall hρδ hs
+  obtain ⟨⟨w, hw, hfw⟩, hC'⟩ := hγ p hp s hs _ hvz
+  have e₁ := hγ₀u p hp s hs' w (hball hw) (by rw [hfw]; exact hC')
+    (by rw [hfw]; exact closedBall_subset_closedBall hρδ hvz)
+  simp only [hfw] at e₁
+  rw [← e₁]
+  exact hγ₀u p hp s hs' v hv hvC (closedBall_subset_closedBall hρδ hvz)
 
 end SymplecticGeometry
 

@@ -101,10 +101,8 @@ theorem comp {g : G → E} {g' : G →L[𝕜] E} {t : Set G} {d : NNReal}
   fun x hx y hy ↦ by
     have h₁ := hf _ (hgt hx) _ (hgt hy)
     have h₂ := hg _ hx _ hy
-    have h₃ : ‖g x - g y‖ ≤ (‖g'‖ + d) * ‖x - y‖ :=
-      calc ‖g x - g y‖ = ‖(g x - g y - g' (x - y)) + g' (x - y)‖ := by rw [sub_add_cancel]
-        _ ≤ d * ‖x - y‖ + ‖g'‖ * ‖x - y‖ := norm_add_le_of_le h₂ (g'.le_opNorm _)
-        _ = (‖g'‖ + d) * ‖x - y‖ := by ring
+    have h₃ : ‖g x - g y‖ ≤ (‖g'‖ + d) * ‖x - y‖ := by
+      simpa [dist_eq_norm, Subtype.dist_eq] using hg.lipschitzWith.dist_le_mul ⟨x, hx⟩ ⟨y, hy⟩
     calc ‖(f ∘ g) x - (f ∘ g) y - f'.comp g' (x - y)‖
         = ‖(f (g x) - f (g y) - f' (g x - g y)) + f' (g x - g y - g' (x - y))‖ := by
           rw [map_sub f' (g x - g y), Function.comp_apply, Function.comp_apply,

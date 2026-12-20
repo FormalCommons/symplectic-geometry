@@ -51,10 +51,10 @@ chosen after `ε`: the neighbourhood of `x₀` on which `Ψ` approximates `D` wi
 
 The slices must lie in the image of the graph over the same ball of `Eᵤ` whose image they cover,
 and since `D⁻¹` is not an isometry, no ball of `V` is sent onto a ball of `Eᵤ`. So the slicing
-is applied on a ball `B` of `V` and on a smaller ball `B₁`, such that `u₀ + D⁻¹ B₁` lies in a ball
-`B'` of `Eᵤ` and `D⁻¹` sends `B` onto a set that contains `B' - u₀`. The slices of `B₁` lie in
-the image of the graph over `B'`, those of `B` cover that image, and the two agree where both are
-defined, by the covering property of the slices of `B`.
+is applied with two balls of `V`, as `SymplecticGeometry.exists_lipschitzOnWith_slice` allows: a
+smaller ball `B₁`, such that `u₀ + D⁻¹ B₁` lies in a ball `B'` of `Eᵤ`, carries the slices, which
+then lie in the image of the graph over `B'`; and they cover the image of a larger ball `B`, which
+`D⁻¹` sends onto a set that contains `B' - u₀`.
 
 Tau Ceti's two-box corner model,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`, carries the exits of a linear
@@ -80,6 +80,49 @@ variable {Eₛ Eᵤ Eₛ' Eᵤ' : Type*} [NormedAddCommGroup Eₛ] [NormedSpace 
   [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   [NormedAddCommGroup Eₛ'] [NormedSpace ℝ Eₛ'] [FiniteDimensional ℝ Eₛ']
   [NormedAddCommGroup Eᵤ'] [NormedSpace ℝ Eᵤ'] [FiniteDimensional ℝ Eᵤ']
+
+omit [FiniteDimensional ℝ Eₛ'] [FiniteDimensional ℝ Eᵤ'] in
+/-- The graph of `h` over the ball of radius `ρ` around `u₀`, read on `V` through `Kf`, lies in
+the ball of radius `r` around `(0, u₀)`, and its image under `Ψ` minus the inclusion of `V` is
+Lipschitz there, with a constant that is small when `c` and `δ` are. -/
+private theorem mapsTo_and_lipschitzOnWith_image_graph_sub {Ψ : Eₛ × Eᵤ → Eₛ' × Eᵤ'}
+    {D : Eₛ × Eᵤ →L[ℝ] Eₛ' × Eᵤ'} {u₀ : Eᵤ} {r R ρ : ℝ} {c δ : ℝ≥0}
+    (hΨ : ApproximatesLinearOn Ψ D (closedBall (0, u₀) r) c) {V : Submodule ℝ (Eₛ' × Eᵤ')}
+    (Kf : V ≃L[ℝ] Eᵤ) (hKD : ∀ v : V, D (0, Kf v) = v) {h : Eᵤ → Eₛ}
+    (hlip : LipschitzOnWith δ h (closedBall u₀ R)) (hb : ∀ u ∈ closedBall u₀ R, ‖h u‖ ≤ δ)
+    (hδr : δ ≤ r) (hKr : MapsTo (fun v ↦ u₀ + Kf v) (closedBall 0 ρ) (closedBall u₀ r))
+    (hKR : MapsTo (fun v ↦ u₀ + Kf v) (closedBall 0 ρ) (closedBall u₀ R)) :
+    MapsTo (fun v ↦ (h (u₀ + Kf v), u₀ + Kf v)) (closedBall 0 ρ) (closedBall (0, u₀) r) ∧
+    LipschitzOnWith (c * (‖(Kf : V →L[ℝ] Eᵤ)‖₊ + δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊) +
+        ‖D‖₊ * (δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊))
+      (fun v ↦ Ψ (h (u₀ + Kf v), u₀ + Kf v) - Ψ (0, u₀) - v) (closedBall 0 ρ) := by
+  set g : V → Eₛ × Eᵤ := fun v ↦ (h (u₀ + Kf v), u₀ + Kf v)
+  have hgr : MapsTo g (closedBall 0 ρ) (closedBall ((0 : Eₛ), u₀) r) := fun v hv ↦ by
+    rw [mem_closedBall_iff_norm, norm_prod_le_iff]
+    refine ⟨by simpa using (hb _ (hKR hv)).trans hδr, ?_⟩
+    simpa [g, mem_closedBall_iff_norm] using hKr hv
+  -- `g` approximates `v ↦ (0, Kf v)` within `δ * ‖Kf‖`.
+  have hg : ApproximatesLinearOn g (ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ))
+      (closedBall 0 ρ) (δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊) := fun v hv w hw ↦ by
+    have hl := lipschitzOnWith_iff_norm_sub_le.1 hlip (hKR hv) (hKR hw)
+    rw [add_sub_add_left_eq_sub, ← map_sub] at hl
+    calc _ = ‖h (u₀ + Kf v) - h (u₀ + Kf w)‖ := by simp [g, map_sub]
+      _ ≤ δ * (‖(Kf : V →L[ℝ] Eᵤ)‖ * ‖v - w‖) :=
+          hl.trans (by gcongr; exact (Kf : V →L[ℝ] Eᵤ).le_opNorm _)
+      _ = _ := by push_cast; ring
+  have hDK : D ∘L (ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)) = V.subtypeL :=
+    ContinuousLinearMap.ext fun v ↦ by simp [hKD]
+  have hn : ‖ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)‖₊ ≤ ‖(Kf : V →L[ℝ] Eᵤ)‖₊ :=
+    (ContinuousLinearMap.opNNNorm_comp_le _ _).trans
+      (mul_le_of_le_one_left' (ContinuousLinearMap.norm_inr_le_one ℝ Eₛ Eᵤ))
+  have hcomp := hΨ.comp hg hgr
+  rw [hDK, ApproximatesLinearOn.approximatesLinearOn_iff_lipschitzOnWith] at hcomp
+  refine ⟨hgr, lipschitzOnWith_iff_norm_sub_le.2 fun v hv w hw ↦ ?_⟩
+  have h := lipschitzOnWith_iff_norm_sub_le.1 (hcomp.weaken (K' := c * (‖(Kf : V →L[ℝ] Eᵤ)‖₊ +
+    δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊) + ‖D‖₊ * (δ * ‖(Kf : V →L[ℝ] Eᵤ)‖₊)) (by gcongr)) hv hw
+  convert h using 2
+  simp only [g, Pi.sub_apply, Function.comp_apply, Submodule.subtypeL_apply]
+  abel
 
 /-- **Slicing the images of Lipschitz graphs near the unstable factor.** Let
 `Ψ : Eₛ × Eᵤ → Eₛ' × Eᵤ'` be strictly differentiable at `(0, u₀)`, with derivative `D`, and
@@ -146,8 +189,6 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
   have hKD : ∀ v : V, D (0, Kf v) = v := fun v ↦ by rw [← hKs, Kf.symm_apply_apply]
   set K : ℝ≥0 := ‖(Kf : V →L[ℝ] Eᵤ)‖₊
   set K' : ℝ≥0 := ‖(Kf.symm : Eᵤ →L[ℝ] V)‖₊
-  have hK : ∀ v, ‖Kf v‖ ≤ K * ‖v‖ := (Kf : V →L[ℝ] Eᵤ).le_opNorm
-  have hK' : ∀ u, ‖Kf.symm u‖ ≤ K' * ‖u‖ := (Kf.symm : Eᵤ →L[ℝ] V).le_opNorm
   -- `Ψ` approximates `D` within `c` on a closed ball of radius `r` around `x₀`.
   set c : ℝ≥0 := ε / (4 * (K + 1))
   have hc : 0 < c := by positivity
@@ -192,90 +233,42 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
       (h₁.and (h₂.and (h₃.and h₄)))).and self_mem_nhdsWithin).exists
     exact ⟨δ, h.1.le, h.2.1.le, h.2.2.1.le, h.2.2.2.le, hδ⟩
   lift δ to ℝ≥0 using hδ.le
-  obtain ⟨U, hU, hUA⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 (hh δ (by exact_mod_cast hδ))
-  -- The graph of `h p`, read on `V`.
-  set g : P → V → Eₛ × Eᵤ := fun p v ↦ (h p (u₀ + Kf v), u₀ + Kf v)
-  have hKball : ∀ v ∈ closedBall (0 : V) ρV, u₀ + Kf v ∈ closedBall u₀ (min r R) := fun v hv ↦ by
+  -- `u₀ + Kf` maps the ball of radius `a` of `V` into the ball of radius `K * a` around `u₀`.
+  have hKb : ∀ {a b : ℝ}, K * a ≤ b →
+      MapsTo (fun v ↦ u₀ + Kf v) (closedBall 0 a) (closedBall u₀ b) := fun hab v hv ↦ by
+    have := (Kf : V →L[ℝ] Eᵤ).lipschitzWith.mapsTo_closedBall 0 _ hv
+    rw [map_zero, mem_closedBall_zero_iff, ContinuousLinearEquiv.coe_coe] at this
     rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
-    exact (hK v).trans ((mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hv)
-      K.coe_nonneg).trans hKρV)
-  have hKR : ∀ v ∈ closedBall (0 : V) ρV, u₀ + Kf v ∈ closedBall u₀ R := fun v hv ↦
-    closedBall_subset_closedBall (min_le_right _ _) (hKball v hv)
-  have hgr : ∀ p ∈ U ∩ A, MapsTo (g p) (closedBall 0 ρV) (closedBall ((0 : Eₛ), u₀) r) :=
-    fun p hp v hv ↦ by
-      rw [mem_closedBall_iff_norm, norm_prod_le_iff]
-      refine ⟨by simpa using ((hUA hp).2 _ (hKR v hv)).trans hδr, ?_⟩
-      have h := closedBall_subset_closedBall (min_le_left _ _) (hKball v hv)
-      rw [mem_closedBall_iff_norm] at h
-      simpa [g] using h
-  -- `g p` approximates `v ↦ (0, Kf v)` within `δ * K`.
-  have hg : ∀ p ∈ U ∩ A, ApproximatesLinearOn (g p)
-      (ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)) (closedBall 0 ρV) (δ * K) :=
-    fun p hp v hv w hw ↦ by
-      have hl := lipschitzOnWith_iff_norm_sub_le.1 (hUA hp).1 (hKR v hv) (hKR w hw)
-      rw [add_sub_add_left_eq_sub, ← map_sub] at hl
-      calc _ = ‖h p (u₀ + Kf v) - h p (u₀ + Kf w)‖ := by simp [g, map_sub]
-        _ ≤ δ * (K * ‖v - w‖) := hl.trans (by gcongr; exact hK _)
-        _ = _ := by push_cast; ring
+    exact this.trans hab
+  obtain ⟨U, hU, hUA⟩ := mem_nhdsWithin_iff_exists_mem_nhds_inter.1 (hh δ (by exact_mod_cast hδ))
+  -- The graph of `h p`, read on `V`, and its image `f p` under `Ψ`, translated.
+  set g : P → V → Eₛ × Eᵤ := fun p v ↦ (h p (u₀ + Kf v), u₀ + Kf v)
   set f : P → V → Eₛ' × Eᵤ' := fun p v ↦ Ψ (g p v) - Ψ (0, u₀)
-  -- `f p - id` is `ε`-Lipschitz on the ball of radius `ρV`.
-  have hflip : ∀ p ∈ U ∩ A, LipschitzOnWith ε (fun v ↦ f p v - v) (closedBall 0 ρV) := by
-    intro p hp
-    have hcomp := hΨr.comp (hg p hp) (hgr p hp)
-    have hDK : D ∘L (ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)) = V.subtypeL :=
-      ContinuousLinearMap.ext fun v ↦ by simp [hKD]
-    have hle : c * (‖ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)‖₊ + δ * K) +
-        ‖D‖₊ * (δ * K) ≤ ε := by
-      have hn : ‖ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)‖ ≤ K :=
-        (ContinuousLinearMap.opNorm_comp_le _ _).trans
-          (mul_le_of_le_one_left (norm_nonneg _) (ContinuousLinearMap.norm_inr_le_one ℝ Eₛ Eᵤ))
-      rw [← NNReal.coe_le_coe]
-      push_cast
-      have : (c : ℝ) * (‖ContinuousLinearMap.inr ℝ Eₛ Eᵤ ∘L (Kf : V →L[ℝ] Eᵤ)‖ + δ * K) ≤
-          c * (2 * K) := by
-        gcongr
-        nlinarith [K.coe_nonneg]
-      linarith
-    rw [hDK, ApproximatesLinearOn.approximatesLinearOn_iff_lipschitzOnWith] at hcomp
-    refine lipschitzOnWith_iff_norm_sub_le.2 fun v hv w hw ↦ ?_
-    have h := lipschitzOnWith_iff_norm_sub_le.1 (hcomp.weaken hle) hv hw
-    convert h using 2
-    simp only [f, Pi.sub_apply, Function.comp_apply, Submodule.subtypeL_apply]
-    abel
+  have hfg : ∀ p ∈ U ∩ A, MapsTo (g p) (closedBall 0 ρV) (closedBall ((0 : Eₛ), u₀) r) ∧
+      LipschitzOnWith ε (fun v ↦ f p v - v) (closedBall 0 ρV) := fun p hp ↦ by
+    obtain ⟨h₁, h₂⟩ := mapsTo_and_lipschitzOnWith_image_graph_sub hΨr Kf hKD (hUA hp).1
+      (hUA hp).2 hδr (hKb (hKρV.trans (min_le_left _ _))) (hKb (hKρV.trans (min_le_right _ _)))
+    refine ⟨h₁, h₂.weaken ?_⟩
+    rw [← NNReal.coe_le_coe]
+    push_cast
+    rw [← coe_nnNorm (Kf : V →L[ℝ] Eᵤ)]
+    have : (c : ℝ) * (K + δ * K) ≤ c * (2 * K) := by gcongr; nlinarith [K.coe_nonneg]
+    linarith
   -- `f p 0` is small: `‖Ψ (h p u₀, u₀) - Ψ (0, u₀)‖ ≤ (‖D‖ + c) δ`.
   have hf0 : ∀ p ∈ U ∩ A, ‖f p 0‖ ≤ ε * ρ₁ := fun p hp ↦ by
     have hyn : ‖g p 0 - (0, u₀)‖ ≤ δ := by
       simpa [g, norm_prod_le_iff] using (hUA hp).2 _ (mem_closedBall_self hR.le)
-    have h1 := hΨr _ (hgr p hp (mem_closedBall_self hρV.le)) _ (mem_closedBall_self hr.le)
-    calc ‖f p 0‖ ≤ ‖D (g p 0 - (0, u₀))‖ + ‖f p 0 - D (g p 0 - (0, u₀))‖ := norm_le_insert' _ _
-      _ ≤ ‖D‖ * ‖g p 0 - (0, u₀)‖ + c * ‖g p 0 - (0, u₀)‖ := add_le_add (D.le_opNorm _) h1
-      _ ≤ ε * ρ₁ := by 
-          rw [← add_mul]
-          exact (mul_le_mul_of_nonneg_left hyn (by positivity)).trans hδ0
+    have h := hΨr.lipschitzWith.dist_le_mul ⟨g p 0, mem_closedBall_iff_norm.2 (hyn.trans hδr)⟩
+      ⟨_, mem_closedBall_self hr.le⟩
+    simp only [Subtype.dist_eq, domRestrict_apply, dist_eq_norm, NNReal.coe_add, coe_nnNorm] at h
+    exact h.trans ((mul_le_mul_of_nonneg_left hyn (by positivity)).trans hδ0)
   have hfc : ∀ v ∈ closedBall (0 : V) ρV, ContinuousOn (fun p ↦ f p v) (U ∩ A) := fun v hv ↦
-    (hΨr.continuousOn.comp (((hhc _ (hKR v hv)).mono inter_subset_right).prodMk
-      continuousOn_const) fun p hp ↦ hgr p hp hv).sub continuousOn_const
-  -- The slicing on the ball of radius `ρV`, which gives the covering, and on the ball of radius
-  -- `ρ₁`, which gives the slices.
-  obtain ⟨γ₀, -, -, hγ₀u, -⟩ := H ρV hρV (A := U ∩ A) (f := f) hflip
-    (fun p hp ↦ (hf0 p hp).trans (by gcongr)) hfc
-  obtain ⟨γ, hγL, hγ, -, hγc⟩ := H ρ₁ hρ₁ (A := U ∩ A) (f := f)
-    (fun p hp ↦ (hflip p hp).mono (closedBall_subset_closedBall hρ₁V)) hf0
-    (fun v hv ↦ hfc v (closedBall_subset_closedBall hρ₁V hv))
-  have hρδ : ρ₁ * δ₁ ≤ ρV * δ₁ := by gcongr
-  -- On the smaller balls, the slices `γ` and `γ₀` agree, so `γ` has the covering property.
-  have hγu : ∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
-      ∀ v ∈ closedBall 0 ρV, (f p v).1 - s ∈ C → (f p v).2 ∈ closedBall 0 (ρ₁ * δ₁) →
-      γ p s (f p v).2 = (f p v).1 := by
-    intro p hp s hs v hv hvC hvz
-    obtain ⟨⟨w, hw, hfw⟩, hC'⟩ := hγ p hp s hs _ hvz
-    have e₁ := hγ₀u p hp s (closedBall_subset_closedBall hρδ hs) w
-      (closedBall_subset_closedBall hρ₁V hw)
-      (by rw [hfw]; exact hC') (by rw [hfw]; exact closedBall_subset_closedBall hρδ hvz)
-    simp only [hfw] at e₁
-    rw [← e₁]
-    exact hγ₀u p hp s (closedBall_subset_closedBall hρδ hs) v hv hvC
-      (closedBall_subset_closedBall hρδ hvz)
+    (hΨr.continuousOn.comp (((hhc _ (hKb (hKρV.trans (min_le_right _ _)) hv)).mono
+      inter_subset_right).prodMk continuousOn_const) fun p hp ↦ (hfg p hp).1 hv).sub
+      continuousOn_const
+  -- The slices of the ball of radius `ρ₁`, which cover the image of the ball of radius `ρV`.
+  obtain ⟨γ, hγL, hγ, hγu, hγc⟩ := H ρ₁ hρ₁ ρV hρ₁V (A := U ∩ A) (f := f)
+    (fun p hp ↦ (hfg p hp).2) hf0 hfc
   -- Translate the slices back by `s₀`.
   have hΨg : ∀ p v, Ψ (g p v) = f p v + (s₀, 0) := fun p v ↦ by simp [f, hΨ₀]
   have hgraph : ∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) (ρ₁ * δ₁),
@@ -284,9 +277,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
         s₀ + γ p s z - s₀ - s ∈ C := fun p hp s hs z hz ↦ by
     obtain ⟨⟨v, hv, hfv⟩, hC'⟩ := hγ p hp s hs z hz
     refine ⟨⟨g p v, ⟨u₀ + Kf v, ?_, rfl⟩, ?_⟩, by simpa using hC'⟩
-    · rw [mem_closedBall, dist_eq_norm, add_sub_cancel_left]
-      exact (hK v).trans ((mul_le_mul_of_nonneg_left (mem_closedBall_zero_iff.1 hv)
-        K.coe_nonneg).trans hKρ₁)
+    · exact hKb hKρ₁ hv
     · rw [hΨg, hfv]
       ext <;> simp [add_comm]
   refine ⟨‖σ‖₊ + 1, ρ, hρ, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
@@ -299,9 +290,10 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     set v : V := Kf.symm (u - u₀)
     have hgv : g p v = (h p u, u) := by simp [g, v]
     have hv : v ∈ closedBall (0 : V) ρV := by
-      rw [mem_closedBall_zero_iff]
-      refine (hK' _).trans ((mul_le_mul_of_nonneg_left ?_ K'.coe_nonneg).trans hK'ρ)
-      simpa [dist_eq_norm] using hu
+      have := (Kf.symm : Eᵤ →L[ℝ] V).lipschitzWith.mapsTo_closedBall 0 ρ
+        (show u - u₀ ∈ closedBall 0 ρ by rwa [mem_closedBall_zero_iff, ← dist_eq_norm])
+      rw [map_zero, ContinuousLinearEquiv.coe_coe] at this
+      exact closedBall_subset_closedBall hK'ρ this
     have hfv : f p v = Ψ (h p u, u) - (s₀, 0) := by simp [f, hgv, hΨ₀]
     have := hγu p hp s hs v hv (by simpa [hfv, sub_sub] using h1) (by simpa [hfv] using h2)
     simp only [hfv, Prod.fst_sub, Prod.snd_sub, sub_zero] at this
