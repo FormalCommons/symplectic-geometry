@@ -588,6 +588,12 @@ lemma totalObjTopIso_def (t : Triple P) :
         ρ_ _ :=
   (rfl)
 
+/-- The objects of a flow module along two strata, possibly of different triples, with the same
+factors are equal. -/
+lemma totalObj_eq_of_factors_eq {t t' : Triple P} {s : Stratum t} {s' : Stratum t'}
+    (h : s.factors = s'.factors) : W.totalObj s = W.totalObj s' := by
+  rw [totalObj_def, totalObj_def, h]
+
 /-- The object of a flow module along the face `s.face h` of a stratum `s` is the object along
 `s`: the two strata have the same factors. -/
 lemma totalObj_face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t') :
