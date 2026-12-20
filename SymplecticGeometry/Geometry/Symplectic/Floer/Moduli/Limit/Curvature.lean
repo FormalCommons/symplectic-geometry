@@ -152,18 +152,8 @@ theorem hasDerivAt_H_curve (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (t : 
     HasDerivAt (fun s ↦ σ.H (ℓ.curve s) t y)
       (∑ j, fderivWithin ℝ (extend Subtype.val (fun z ↦ σ.H z t y) 0) (orderPolytope (Fin n))
         (ℓ s) (Pi.single j 1) * deriv (fun s ↦ ℓ s j) s) s := by
-  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-  have hF : ∀ x ∈ orderPolytope (Fin n),
-      extend Subtype.val (fun z ↦ σ.H z t y) 0 x = H' x t y := fun x hx ↦ by
-    lift x to orderPolytope (Fin n) using hx
-    rw [Subtype.val_injective.extend_apply, ← hH']
-  have hc : ContDiffOn ℝ (⊤ : ℕ∞) (fun x ↦ H' x t y) (orderPolytope (Fin n)) := by
-    have hg : ContMDiff 𝓘(ℝ, Fin n → ℝ) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
-        (fun x : Fin n → ℝ ↦ ((x, t), y)) :=
-      (contDiff_id.prodMk contDiff_const).contMDiff.prodMk contMDiff_const
-    exact (hH.comp hg.contMDiffOn fun x hx ↦ ⟨⟨hx, mem_univ _⟩, mem_univ _⟩).contDiffOn
   have hs := ℓ.apply_mem_orderPolytope s
-  have hd := ((hc.differentiableOn (by simp) _ hs).congr hF (hF _ hs)).hasFDerivWithinAt
+  have hd := ((σ.contDiffOn_extend_H t y).differentiableOn (by simp) _ hs).hasFDerivWithinAt
   have h := (hd.comp_hasDerivWithinAt s (ℓ.hasDerivAt s).hasDerivWithinAt
     (fun s _ ↦ ℓ.apply_mem_orderPolytope s)).hasDerivAt univ_mem
   convert h using 1
