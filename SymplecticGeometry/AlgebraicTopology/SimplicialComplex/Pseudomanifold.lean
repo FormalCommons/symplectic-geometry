@@ -14,7 +14,6 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
-import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -757,24 +756,15 @@ theorem span_singleton_vertex_eq_relativeTopCycles_zero {v : ι} (hK : K = simpl
     Submodule.span R {Finsupp.single (RealizationCell.vertex (addSingletons ι K) v) 1} =
       K.relativeTopCycles R 0 := by
   subst hK
-  have hcell (τ : RealizationCell (addSingletons ι (simplex {v})) 0)
-      (hτ : τ.val.val ∈ simplex {v}) : τ = RealizationCell.vertex _ v :=
-    RealizationCell.ext (by
-      obtain ⟨hne, hsub⟩ := mem_simplex.mp hτ
-      simpa using (Finset.Nonempty.subset_singleton_iff hne).mp hsub)
-  refine le_antisymm (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ?_)) fun z hz => ?_
-  · rw [SetLike.mem_coe, mem_relativeTopCycles_zero_iff]
-    intro τ hτ
-    obtain ⟨rfl, -⟩ := (Finsupp.mem_support_single _ _ _).mp hτ
-    rw [RealizationCell.vertex_val]
-    exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
-  · refine Submodule.mem_span_singleton.mpr ⟨z (RealizationCell.vertex _ v), ?_⟩
+  have hcells : {τ : RealizationCell (addSingletons ι (simplex {v})) 0 |
+      τ.val.val ∈ simplex {v}} = {RealizationCell.vertex _ v} := by
     ext τ
-    by_cases hτ : τ = RealizationCell.vertex _ v
-    · simp [hτ]
-    · rw [smul_apply, Finsupp.single_eq_of_ne hτ, smul_zero, eq_comm,
-        ← Finsupp.notMem_support_iff]
-      exact fun h => hτ (hcell τ (mem_relativeTopCycles_zero_iff.mp hz τ h))
+    refine ⟨fun hτ => RealizationCell.ext ?_, fun hτ => ?_⟩
+    · obtain ⟨hne, hsub⟩ := mem_simplex.mp hτ
+      simpa using (Finset.Nonempty.subset_singleton_iff hne).mp hsub
+    · rw [Set.mem_singleton_iff.mp hτ, Set.mem_ofPred_eq, RealizationCell.vertex_val]
+      exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
+  rw [relativeTopCycles_zero, Finsupp.supported_eq_span_single, hcells, Set.image_singleton]
 
 /-- The integral relative top cycles of a pseudomanifold are spanned by one nonzero chain: a
 coherent orientation in positive dimension, and the vertex in dimension `0`. -/
@@ -797,17 +787,13 @@ theorem IsPseudomanifold.exists_span_singleton_eq_relativeTopCycles {k : ℕ}
 theorem IsPseudomanifold.free_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
     Module.Free ℤ (K.relativeTopCycles ℤ k) := by
   obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
-  have := Module.Free.of_basis (Module.Basis.span (R := ℤ) (v := fun _ : Unit => e)
-    (linearIndependent_unique_iff.mpr he0))
-  rwa [Set.range_const, he] at this
+  exact he ▸ Module.Free.of_equiv (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0)
 
 /-- The integral relative top cycles of a pseudomanifold form a `ℤ`-module of rank one. -/
 theorem IsPseudomanifold.finrank_relativeTopCycles {k : ℕ} (hK : K.IsPseudomanifold k) :
     Module.finrank ℤ (K.relativeTopCycles ℤ k) = 1 := by
   obtain ⟨e, he0, he⟩ := hK.exists_span_singleton_eq_relativeTopCycles
-  have := finrank_span_eq_card (R := ℤ) (b := fun _ : Unit => e)
-    (linearIndependent_unique_iff.mpr he0)
-  rwa [Set.range_const, Fintype.card_unit, he] at this
+  rw [← he, ← (LinearEquiv.toSpanNonzeroSingleton ℤ _ e he0).finrank_eq, Module.finrank_self]
 
 end RelativeTopCycles
 
