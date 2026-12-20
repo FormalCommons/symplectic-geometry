@@ -52,12 +52,22 @@ an isomorphism on stalks
 sequence of orientation sheaves whose last map it is, `orientationSheaf_shortExact`, and the
 isomorphism of stalks at boundary points `orientationSheafStalkIso` are to come after this file.
 
+At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
+`SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
+under `SymplecticGeometry.orientationSheafRelativeConeIso` is the germ of the section in
+`H_(n+1)(M°, M° ∖ x)` followed by the map that the inclusion `M° → M` induces
+(`SymplecticGeometry.orientationSheafRelativeConeIso_hom_app_comp_germ`). This is the same
+statement for the comparison map, its inverse, which holds for any tame `N`
+(`SymplecticGeometry.relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ`).
+
 ## Main results
 
 * `SymplecticGeometry.isIso_relativeConeHomologyZeroSheafToOrientationSheaf_boundary`: at
   `N = ∂M`, the comparison map is an isomorphism.
 * `SymplecticGeometry.orientationSheafRelativeConeIso`: the orientation sheaf of `M` is the
   cohomology sheaf of the relative cone at `N = ∂M`.
+* `SymplecticGeometry.orientationSheafRelativeConeIso_hom_app_comp_germ`: its germs at points of
+  the interior, read in `H_(n+1)(M, M ∖ x)`.
 * `SymplecticGeometry.orientationSheafBoundaryMap`: the boundary map from the orientation sheaf
   of `M` to the pushforward of that of `∂M`.
 
@@ -72,7 +82,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory TopologicalSpace
+open CategoryTheory Opposite TopologicalSpace
 open scoped Manifold
 
 universe w
@@ -164,6 +174,42 @@ theorem stalkFunctor_map_orientationSheafRelativeConeIso_hom (hE : Module.finran
   rw [← orientationSheafRelativeConeIso_inv k hE hI, ← Functor.map_comp,
     ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id]
   exact CategoryTheory.Functor.map_id _ _
+
+/-- **`orientationSheafRelativeConeIso` at a point of the interior.** Let `x` be a point of the
+interior `M°` and `s` a section of `orientationSheaf k M I` over an open `U ∋ x`. Send `s` by
+`orientationSheafRelativeConeIso` to a section of the cohomology sheaf of the relative cone at
+`N = ∂M`, and read its germ at `x` in `H_(n+1)(M, M ∖ x)`: the stalk is the cohomology in degree
+`0` of the cone at `{x}` (`relativeConeHomologyZeroSheafStalkIso`), which is
+`H_(n+1)(M, M ∖ x)` since `{x}` misses `∂M` (`relativeConeHomologyZeroIsoOfDisjoint`). The result
+is the germ of `s` at `x`, read in `H_(n+1)(M°, M° ∖ x)` (`orientationSheafInteriorStalkIso`) and
+sent to `H_(n+1)(M, M ∖ x)` by the map that the inclusion `M° → M` induces, as in
+`orientationSheafRelBoundaryStalkIso_hom`. -/
+theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (U : Opens M) (x : I.interior M)
+    (hx : x.val ∈ U) :
+    (orientationSheafRelativeConeIso k hE hI).hom.hom.app (op U) ≫
+        (relativeConeHomologyZeroSheaf (ModuleCat.of k k)
+          (isTameBoundarySubset_boundary (n := n) M)).presheaf.germ U x.val hx ≫
+        (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k)
+          (isTameBoundarySubset_boundary (n := n) M) x.val).hom ≫
+        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n
+          (disjoint_singleton_interior
+            ((isTameBoundarySubset_boundary (n := n) M).subset_boundary_of_interiorOpens_eq hI)
+            x)).hom =
+      (orientationSheaf k M I).presheaf.germ U x.val hx ≫
+        (orientationSheafInteriorStalkIso k M I x).hom ≫
+        eqToHom (by rw [hE]) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+          (S := {x}) (T := {x.val})
+          (Subtype.val_injective.preimage_singleton x).subset (n + 1) := by
+  have h : (orientationSheafRelativeConeIso k hE hI).hom.hom.app (op U) ≫
+      (orientationSheafRelativeConeIso k hE hI).inv.hom.app (op U) = 𝟙 _ := by
+    rw [← NatTrans.comp_app, ← ObjectProperty.FullSubcategory.comp_hom, Iso.hom_inv_id,
+      ObjectProperty.FullSubcategory.id_hom, NatTrans.id_app]
+  -- term steps: the two sides end in `H_(n+1)(M, M ∖ x)`, written once through the compact set
+  -- `{x}` and once as a set, which agree only by unfolding, so `rw` does not find the composites
+  refine (whisker_eq _ (relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ k hE _ _ U
+    x hx).symm).trans ((Category.assoc _ _ _).symm.trans ((h =≫ _).trans (Category.id_comp _)))
 
 end EuclideanHalfSpace
 
