@@ -8,10 +8,10 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -135,12 +135,16 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The tangent space `V` at `c` is `E` with the norm of `g` at `c`.
   let V := TangentSpace 𝓘(ℝ, E) c
   let κ : V ≃L[ℝ] E := tangentSpaceCastModel 𝓘(ℝ, E) c
-  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
-    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
-  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
-    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
+  -- `κ.symm` restricts to isomorphisms from the range and the kernel of `P` onto `Eₛ` and `Eᵤ`.
+  let eₛ : P.range ≃L[ℝ] Eₛ := κ.symm.ofSubmodules _ _ hEₛ.symm
+  let eᵤ : P.ker ≃L[ℝ] Eᵤ := κ.symm.ofSubmodules _ _ hEᵤ.symm
+  have heₛ (x : Eₛ) : (eₛ.symm x : E) = κ x := by
+    rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
+  have heᵤ (y : Eᵤ) : (eᵤ.symm y : E) = κ y := by
+    rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
   -- The splitting of `V` into `Eₛ` and `Eᵤ`, read in `E`.
-  have hE : IsCompl Eₛ Eᵤ := ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq hP hEₛ hEᵤ
+  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map κ.symm.toLinearEquiv
+    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
   set j : (Eₛ × Eᵤ) ≃L[ℝ] E :=
     (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv.trans κ
   have hj (p : Eₛ × Eᵤ) : j p = κ ((p.1 : V) + (p.2 : V)) := by
@@ -154,20 +158,24 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   set a := ‖(j : Eₛ × Eᵤ →L[ℝ] E)‖
   have ha0 : 0 ≤ a := by positivity
   refine ⟨rd / (a + 1), by positivity, fun t ht ↦ ?_⟩
-  -- The restrictions of `exp (t • A)`, read on the subspaces `Eₛ` and `Eᵤ` of `V`, which is `E`.
-  obtain ⟨Sₜ, Tₜ, hS, hSs, hT, hTs⟩ : ∃ (Sₜ : Eₛ ≃L[ℝ] Eₛ) (Tₜ : Eᵤ ≃L[ℝ] Eᵤ),
-      (∀ x : Eₛ, (Sₜ x : V) = exp (t • A) (x : V)) ∧
-      (∀ x : Eₛ, (Sₜ.symm x : V) = exp (-(t • A)) (x : V)) ∧
-      (∀ y : Eᵤ, (Tₜ y : V) = exp (t • A) (y : V)) ∧
-      (∀ y : Eᵤ, (Tₜ.symm y : V) = exp (-(t • A)) (y : V)) :=
-    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hP hAP hEₛ hEᵤ t
-  -- Read through `κ`, which sends each vector to itself.
-  have hκ (B : E →L[ℝ] E) (v : V) : B v = κ.symm (B (κ v)) := by
-    rw [tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_apply]
-  replace hS (x : Eₛ) : (Sₜ x : V) = κ.symm (exp (t • A) (κ x)) := (hS x).trans (hκ _ _)
-  replace hT (y : Eᵤ) : (Tₜ y : V) = κ.symm (exp (t • A) (κ y)) := (hT y).trans (hκ _ _)
-  refine ⟨Sₜ, Tₜ, hS, fun x ↦ (hSs x).trans (hκ _ _), hT, fun y ↦ (hTs y).trans (hκ _ _),
-    fun r hr F hF ↦ ?_⟩
+  -- The restrictions of `exp (t • A)` to the range and the kernel of `P`, carried to `Eₛ` and
+  -- `Eᵤ` by `κ.symm`.
+  obtain ⟨S₀, T₀, hS₀, hS₀s, hT₀, hT₀s⟩ :=
+    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hP hAP
+      (Eₛ := P.range) (Eᵤ := P.ker) (LinearMap.coe_range _) (by ext; simp) t
+  set Sₜ : Eₛ ≃L[ℝ] Eₛ := (eₛ.symm.trans S₀).trans eₛ
+  set Tₜ : Eᵤ ≃L[ℝ] Eᵤ := (eᵤ.symm.trans T₀).trans eᵤ
+  have hS (x : Eₛ) : (Sₜ x : V) = κ.symm (exp (t • A) (κ x)) := by
+    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.ofSubmodules_apply,
+      ContinuousLinearEquiv.trans_apply, hS₀, heₛ]
+  have hT (y : Eᵤ) : (Tₜ y : V) = κ.symm (exp (t • A) (κ y)) := by
+    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.ofSubmodules_apply,
+      ContinuousLinearEquiv.trans_apply, hT₀, heᵤ]
+  refine ⟨Sₜ, Tₜ, hS, fun x ↦ ?_, hT, fun y ↦ ?_, fun r hr F hF ↦ ?_⟩
+  · rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
+      ContinuousLinearEquiv.symm_symm, ContinuousLinearEquiv.ofSubmodules_apply, hS₀s, heₛ]
+  · rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
+      ContinuousLinearEquiv.symm_symm, ContinuousLinearEquiv.ofSubmodules_apply, hT₀s, heᵤ]
   have hball : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       j p ∈ closedBall (q c) rd := fun p hp ↦ by
     have hp' : ‖p‖ ≤ r :=
@@ -249,24 +257,18 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
-    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
-  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
-    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
   have : Nontrivial Eᵤ := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ)
+    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, hSₜ, -, -, hTₜ, happ'⟩ := happ s ⟨by linarith [hs₁.1], hs₁.2⟩
   -- `exp (s • A)` contracts `Eₛ`, and `exp (-(s • A))` contracts `Eᵤ`.
   have hL := hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
     (L := (Sₜ : Eₛ →L[ℝ] Eₛ)) fun x ↦ by
-      rw [ContinuousLinearEquiv.coe_coe, hSₜ, tangentSpaceCastModel_symm_apply,
-        tangentSpaceCastModel_apply]
+      rw [ContinuousLinearEquiv.coe_coe, hSₜ]
   have hB := Tₜ.inv_le_nnNorm_symm_inv
     (hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
       (L := (Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by
-        rw [ContinuousLinearEquiv.coe_coe, hTₜ, tangentSpaceCastModel_symm_apply,
-          tangentSpaceCastModel_apply])
+        rw [ContinuousLinearEquiv.coe_coe, hTₜ])
   rw [← Real.exp_neg, neg_neg] at hB
   have hF := happ' r hr (Φ s) (hΦ s hs₁)
   rw [abs_of_pos hs₁.1] at hF
@@ -318,24 +320,18 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
-    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
-  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
-    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
   have : Nontrivial Eₛ := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_coe_eq_range_of_neg_mgradient g hA hP hAP hα hs hu hind hEₛ)
+    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g hA hP hAP hα hs hu hind hEₛ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, -, hSₜ, hTₜ, -, happ'⟩ := happ (-s) ⟨by linarith [hs₁.2], by linarith [hs₁.1]⟩
   -- `exp (-(s • A))` contracts `Eᵤ`, and `exp (s • A)` contracts `Eₛ`.
   have hL := hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
     (L := (Tₜ : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by
-      rw [ContinuousLinearEquiv.coe_coe, hTₜ, tangentSpaceCastModel_symm_apply,
-        tangentSpaceCastModel_apply, neg_smul]
+      rw [ContinuousLinearEquiv.coe_coe, hTₜ, neg_smul]
   have hB := Sₜ.inv_le_nnNorm_symm_inv
     (hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
       (L := (Sₜ.symm : Eₛ →L[ℝ] Eₛ)) fun x ↦ by
-        rw [ContinuousLinearEquiv.coe_coe, hSₜ, tangentSpaceCastModel_symm_apply,
-          tangentSpaceCastModel_apply, neg_smul, neg_neg])
+        rw [ContinuousLinearEquiv.coe_coe, hSₜ, neg_smul, neg_neg])
   rw [← Real.exp_neg, neg_neg] at hB
   have hF := happ' r hr (Φ (-s)) (hΦ s hs₁)
   rw [abs_neg, abs_of_pos hs₁.1] at hF

@@ -117,34 +117,6 @@ theorem range_tangentSpaceCast_comp {F : Type*} [AddCommGroup F] [TopologicalSpa
   exact ⟨fun ⟨w, hw⟩ ↦ ⟨w, (tangentSpaceCast_apply (I := I) _ _ _).symm.trans hw⟩,
     fun ⟨w, hw⟩ ↦ ⟨w, (tangentSpaceCast_apply (I := I) _ _ _).trans hw⟩⟩
 
-/-- The image of the range of a continuous linear map `P` of the model space under the inverse of
-`tangentSpaceCastModel I x` has the range of `P` as its underlying set, since this inverse sends
-each vector to itself. -/
-theorem coe_map_tangentSpaceCastModel_symm_range (x : M) (P : E →L[𝕜] E) :
-    ((LinearMap.range (P : E →ₗ[𝕜] E)).map
-        ((tangentSpaceCastModel I x).symm : E →ₗ[𝕜] TangentSpace I x) :
-      Set (TangentSpace I x)) = Set.range P := by
-  ext v
-  rw [SetLike.mem_coe, Submodule.mem_map_equiv, ContinuousLinearEquiv.toLinearEquiv_symm,
-    LinearEquiv.symm_symm, ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.mem_range,
-    tangentSpaceCastModel_apply]
-  -- The two sides differ only in reading `v` as a vector of `E` or of the tangent space.
-  rfl
-
-/-- The image of the kernel of a continuous linear map `P` of the model space under the inverse of
-`tangentSpaceCastModel I x` has the zeros of `P` as its underlying set, since this inverse sends
-each vector to itself. -/
-theorem coe_map_tangentSpaceCastModel_symm_ker (x : M) (P : E →L[𝕜] E) :
-    ((LinearMap.ker (P : E →ₗ[𝕜] E)).map
-        ((tangentSpaceCastModel I x).symm : E →ₗ[𝕜] TangentSpace I x) :
-      Set (TangentSpace I x)) = {v | P v = 0} := by
-  ext v
-  rw [SetLike.mem_coe, Submodule.mem_map_equiv, ContinuousLinearEquiv.toLinearEquiv_symm,
-    LinearEquiv.symm_symm, ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.mem_ker,
-    tangentSpaceCastModel_apply]
-  -- The two sides differ only in reading `v` as a vector of `E` or of the tangent space.
-  rfl
-
 end tangentSpaceCast
 
 namespace ENat

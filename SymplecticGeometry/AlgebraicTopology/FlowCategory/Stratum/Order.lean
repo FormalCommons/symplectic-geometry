@@ -200,12 +200,7 @@ instance instOrderTop : OrderTop (Stratum t) where
       · exact (s.le_merge 1 one_pos hm).trans
           (ih _ (by have := s.codim_merge 1 one_pos hm; omega))
       · have hℓ : s.ℓ < t.n := by have := s.one_le_m; rw [codim_def] at hc; omega
-        -- `s.j` misses a vertex of `t.σ`, since it has fewer vertices
-        obtain ⟨v, hv⟩ : ∃ v, v ∉ s.vertices := by
-          by_contra! h
-          have := Fintype.card_le_of_surjective s.j fun v ↦ s.mem_vertices.1 (h v)
-          simp only [Fintype.card_fin] at this
-          omega
+        obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
         exact (s.le_addVertex hv).trans (ih _ (by have := s.codim_addVertex hv; omega))
 
 /-- The greatest element of the strata of a triple is the top stratum `top t`. -/

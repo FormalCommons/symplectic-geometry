@@ -11,8 +11,6 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
-import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.LinearAlgebra.Projection
 
 /-!
@@ -149,20 +147,13 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
             SlabBoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hEₛ' : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
-    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
-  have hEᵤ' : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
-    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
-  have hE : IsCompl Eₛ Eᵤ := ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq hP hEₛ' hEᵤ'
+  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
+    Submodule.isCompl_map (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
+      (LinearMap.IsIdempotentElem.isCompl
+        (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints
-    hP hcq hqc hρ hr hPq Eₛ Eᵤ hEₛ' hEᵤ'
-  have hsum : ∀ᶠ δ in 𝓝[>] 0, ∀ s ∈ Icc (-1 : ℝ) 1,
-      ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
-        ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
-          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
-            (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) :=
-    hΦ.mono fun δ h s hs x hx ↦ by
-      rw [h.2.2.2.2.2.2 s hs x hx, tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_apply]
+    hP hcq hqc hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
+  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `(x, y) ↦ x + y` is injective on `Eₛ × Eᵤ`.
   have hq₁ : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
@@ -210,12 +201,12 @@ hypotheses and notation of `exists_flowBoxEstimates_comp_negGradientFlow_comp_sy
 time-`s` maps of the negative gradient flow `φ` read in the chart through `(x, y) ↦ x + y`, such
 that:
 
-* for every `σ > 0` there is a slope bound `L ≥ σ` such that on every small box of radius `r`,
-  for every `0 < ρ₀ ≤ r` and `τ > 0`, there is `T` such that for every entrance disc that is the
-  graph of an `L`-Lipschitz map `g₀ : Eᵤ → Eₛ` over the ball of radius `ρ₀`, with values in the
-  ball of radius `r`, and every `t ≥ T`, the image under `Φ t` of the points of the disc whose
+* for every `σ > 0` there is a slope bound `L ≥ σ` such that on every small box of radius `δ`,
+  for every `0 < ρ₀ ≤ δ` and `τ > 0`, there is a time `t₀` such that for every entrance disc that
+  is the graph of an `L`-Lipschitz map `g₀ : Eᵤ → Eₛ` over the ball of radius `ρ₀`, with values in
+  the ball of radius `δ`, and every `t ≥ t₀`, the image under `Φ t` of the points of the disc whose
   orbit segment over `[0, t]` stays in the box contains the graph of a `τ`-Lipschitz map over the
-  ball of radius `r` of `Eᵤ` with sup norm at most `τ`
+  ball of radius `δ` of `Eᵤ` with sup norm at most `τ`
   (`SymplecticGeometry.exists_forall_flow_lipschitzOnWith`);
 * the same for the reversed flow `t ↦ Φ (-t)` and exit discs that are graphs over the ball of
   radius `ρ₀` of `Eₛ` (`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`). -/
@@ -250,16 +241,16 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
               (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
                 (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
         (∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
-          ∀ τ : ℝ≥0, 0 < τ → ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith L g₀ (closedBall 0 ρ₀) →
-            MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ T, ∃ g' : Eᵤ → Eₛ,
+          ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith L g₀ (closedBall 0 ρ₀) →
+            MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ t₀, ∃ g' : Eᵤ → Eₛ,
               (∀ z ∈ closedBall (0 : Eᵤ) δ, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
                 (∀ u ∈ Icc 0 t,
                   Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ) ∧
                 Φ t (g₀ w, w) = (g' z, z)) ∧
               LipschitzOnWith τ g' (closedBall 0 δ) ∧ ∀ z ∈ closedBall (0 : Eᵤ) δ, ‖g' z‖ ≤ τ) ∧
         ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
-          ∀ τ : ℝ≥0, 0 < τ → ∃ T : ℝ, ∀ h₀ : Eₛ → Eᵤ, LipschitzOnWith L h₀ (closedBall 0 ρ₀) →
-            MapsTo h₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ T, ∃ g' : Eₛ → Eᵤ,
+          ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ h₀ : Eₛ → Eᵤ, LipschitzOnWith L h₀ (closedBall 0 ρ₀) →
+            MapsTo h₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ t₀, ∃ g' : Eₛ → Eᵤ,
               (∀ z ∈ closedBall (0 : Eₛ) δ, ∃ w ∈ closedBall (0 : Eₛ) ρ₀,
                 (∀ u ∈ Icc 0 t,
                   Φ (-u) (w, h₀ w) ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ) ∧

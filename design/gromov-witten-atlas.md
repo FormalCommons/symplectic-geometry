@@ -474,7 +474,8 @@ Imports `Sobolev/Basic.lean`.
   (`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection`
   and its version of order `k + 1` under `HigherOrder/`) gives one
   direction, since `K` has smooth values; the closed range and the density
-  of smooth forms (`cokerSmoothLEquivSobolevL`) give the other.
+  of smooth forms
+  (`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`) give the other.
 
 ### `Thickening.lean`
 
@@ -509,10 +510,11 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   Milestone line.
 - `act I : ((α : I) → Γ α) →* (thickened I ≃ₜ thickened I)`,
   `kuranishi I α`, `footprintMap (h : I ⊆ J)` on Tau Ceti's
-  `TauCeti.kuranishiZeroSet`, and their simp lemmas
+  `TauCeti.kuranishiZeroSet`, and their lemmas
   (`kuranishi_act`, `kuranishi_footprintMap`, `footprintMap_self`,
   `footprintMap_footprintMap`, `range_footprintMap`), named as Tau Ceti's
-  fields so that `ImplicitAtlas.lean` fills them directly.
+  fields so that `ImplicitAtlas.lean` fills them directly. `footprintMap`
+  and its lemmas are in `Thickening/FootprintMap.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt`
   (Definition 9.2.5); `act_mem_regLocus`. Milestone line for the regular
   locus.

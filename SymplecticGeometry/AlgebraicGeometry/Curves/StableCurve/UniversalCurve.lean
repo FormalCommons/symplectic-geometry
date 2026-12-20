@@ -46,6 +46,11 @@ Forgetting the new mark of `C.addMark x` gives back a tree isomorphic to `C`, si
 stable with the same cross ratios (`nonempty_iso_iff_crossRatios_eq`), so `proj` sends the class
 of `C.addMark x` to the class of `C`.
 
+At a point `x` that is not special, the contraction of `Forget.lean` that forgets the new mark
+sends it to the point that this isomorphism carries to `x`: forgetting the new mark of
+`C.markAt v z hz` without contracting gives back `C` (`reindex_some_markAt`), which is stable, so
+the stabilization takes no step and the contraction acts as the identity up to isomorphism.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -75,6 +80,12 @@ of `C.addMark x` to the class of `C`.
   the new mark, on the old marks and on any quadruple of marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
+  at a point `x` that is not special, the contraction that forgets the new mark sends it to the
+  point that `forgetAddMarkIso` carries to `x`.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_marking_point`:
+  when the new mark is put at a mark of `C`, the contraction forgetting it, followed by
+  `forgetAddMarkIso`, sends it to that mark.
 
 ## References
 
@@ -85,6 +96,7 @@ of `C.addMark x` to the class of `C`.
 public noncomputable section
 
 open Set TauCeti NodalGluing
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.StableCurve
 
@@ -93,6 +105,13 @@ namespace TreeCurve
 universe u
 
 variable {L : Type u} (C : TreeCurve L)
+
+/-- Forgetting the new mark of the tree with a new mark at a point that is not special, without
+contracting, gives the tree back. -/
+@[simp]
+theorem reindex_some_markAt (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
+    (C.markAt v z hz).reindex Function.Embedding.some = C := by
+  simp only [reindex, Marking.reindex_some_optionElim]
 
 section AddMark
 
@@ -235,6 +254,30 @@ theorem eq_forgetAddMarkIso (hC : C.IsStable) (x : GluedCurve C.data)
   (Iso.subsingleton_of_isStable
     ((C.addMark x).isStable_forget _ (C.three_le_card_of_isStable hC))).elim _ _
 
+/-- **Forgetting the new mark at a mark gives the mark back.** For a stable tree `C` and the mark
+`x` of a label `i`, the contraction that forgets the mark `none` of `C.addMark x`, followed by
+the map of glued curves of the isomorphism `forgetAddMarkIso hC x` to `C`, sends the mark `none`
+to `x`. -/
+theorem gluedCurveHomeomorph_contraction_addMark_marking_point
+    (hC : C.IsStable) (i : L) :
+    (forgetAddMarkIso hC (Quotient.mk _ (C.marking.point i))).toIso.gluedCurveHomeomorph
+        ((C.addMark (Quotient.mk _ (C.marking.point i))).contraction Function.Embedding.some
+          (Quotient.mk _ ((C.addMark (Quotient.mk _ (C.marking.point i))).marking.point none))) =
+      Quotient.mk _ (C.marking.point i) := by
+  -- `C.addMark x` cannot be rewritten to `C.bubbleMark i` in the goal, where the type of
+  -- `forgetAddMarkIso hC x` depends on it, so the contraction is rewritten first.
+  have h : (C.addMark (Quotient.mk _ (C.marking.point i))).contraction Function.Embedding.some
+        (Quotient.mk _ ((C.addMark (Quotient.mk _ (C.marking.point i))).marking.point none)) =
+      (C.addMark (Quotient.mk _ (C.marking.point i))).contraction Function.Embedding.some
+        (Quotient.mk _ ((C.addMark (Quotient.mk _ (C.marking.point i))).marking.point
+          (some i))) := by
+    rw [addMark_mk_marking_point]
+    exact contraction_bubbleMark_mk_marking_point_none C i (C.three_le_card_of_isStable hC)
+  have h' := (C.addMark (Quotient.mk _ (C.marking.point i))).contraction_mk_marking_point
+    Function.Embedding.some i
+  rw [Function.Embedding.some_apply] at h'
+  rw [h, h', Iso.gluedCurveHomeomorph_mk_marking_point]
+
 /-- **Forgetting the new mark on the space of stable curves.** The projection `proj h` that
 forgets the label `none` sends the point of `C.addMark x` to the point of `C`. -/
 theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
@@ -242,6 +285,41 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
     proj h ((C.addMark x).toModuli (hC.addMark x)) = C.toModuli hC := by
   ext q
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
+
+/-! ### The image of the new mark under the contraction -/
+
+/-- **The contraction sends the new mark to the point, at a point that is not special.** For a
+stable tree of spheres `C` and the image `x` of a point `z` of a component `v` that is neither a
+node point nor a mark, the isomorphism `forgetAddMarkIso hC x` carries the image of the mark
+`none` under the contraction that forgets it in `C.addMark x` to `x`. -/
+theorem gluedCurveHomeomorph_contraction_addMark_mk_of_notMem (hC : C.IsStable) (v : C.V)
+    (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
+    (forgetAddMarkIso hC (Quotient.mk _ ⟨v, z⟩)).toIso.gluedCurveHomeomorph
+        ((C.addMark (Quotient.mk _ ⟨v, z⟩)).contraction Function.Embedding.some
+          (Quotient.mk _ ((C.addMark (Quotient.mk _ ⟨v, z⟩)).marking.point none))) =
+      Quotient.mk _ ⟨v, z⟩ := by
+  -- Any isomorphism to `C` will do, so `C.addMark x` can be replaced by `C.markAt v z hz`.
+  suffices h : ∀ (D : TreeCurve (Option L)), D = C.markAt v z hz →
+      ∀ e : (D.forget Function.Embedding.some).Iso C,
+        e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
+          (Quotient.mk _ (D.marking.point none))) = Quotient.mk _ ⟨v, z⟩ from
+    h _ (addMark_mk_of_notMem C v z hz) _
+  rintro D rfl e
+  have hR : ((C.markAt v z hz).reindex Function.Embedding.some).IsStable := by
+    rw [reindex_some_markAt]
+    exact hC
+  -- The tree with `none` forgotten is stable, and the identity of the glued curve of `C` is an
+  -- isomorphism from it to `C`; so the stabilization changes nothing, up to isomorphism.
+  have hf : ∀ l, NodalGluing.Iso.refl 𝓘(ℂ) ∞ C.data
+      (((C.markAt v z hz).reindex Function.Embedding.some).marking.point l) =
+        C.marking.point l := fun l ↦ by simp
+  rw [contraction_def]
+  refine (gluedCurveHomeomorph_stabilizeMap_of_isStable hR (Iso.mk' _ hf) e _).trans ?_
+  -- The gluing data of the tree with `none` forgotten is that of `C` only up to unfolding
+  -- `reindex`, so `Iso.coe_mk'` does not fire here under `simp` or `rw`: this step is a term.
+  exact ((NodalGluing.Iso.gluedCurveHomeomorph_mk _ _).trans
+    (congrArg (Quotient.mk _) ((congrFun (Iso.coe_mk' _ hf) _).trans
+      ((NodalGluing.Iso.refl_apply _).trans (marking_point_markAt_none C v z hz)))))
 
 end AddMark
 

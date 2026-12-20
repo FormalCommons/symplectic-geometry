@@ -48,6 +48,9 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.IsCoherentOrientation K n c`: the `(n + 1)`-chain `c` has
   coefficients `±1` and boundary supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.IsPseudomanifold K k`: the conditions above.
+* `PreAbstractSimplicialComplex.relativeTopCycles K R k`: the `k`-chains with coefficients in `R`
+  whose boundary is supported on the boundary subcomplex; in dimension `0`, the `0`-chains
+  supported on the vertices of `K`.
 
 ## Main results
 
@@ -73,6 +76,18 @@ dimension this adds no simplex of the dimension of the orientation.
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
   of `ι`.
+* `PreAbstractSimplicialComplex.isCoherentOrientation_iff_mem_relativeTopCycles`: a coherent
+  orientation is an integral relative top cycle with coefficients `±1`.
+* `PreAbstractSimplicialComplex.eq_or_eq_neg_of_mem_relativeTopCycles_of_subset`: a relative top
+  cycle has the same coefficient, up to sign, on two top simplices that contain a common
+  codimension-one face lying in exactly two top simplices.
+* `PreAbstractSimplicialComplex.eq_or_eq_neg_of_mem_relativeTopCycles`: when each
+  codimension-one face lies in one or two top simplices and the top simplices are connected by
+  adjacency, as on a pseudomanifold, this propagates, so a relative top cycle has the same
+  coefficient up to sign everywhere; hence it is zero as soon as it vanishes on one top simplex
+  (`eq_zero_of_mem_relativeTopCycles`), and with integer coefficients it is a coherent
+  orientation as soon as it is `±1` on one top simplex
+  (`isCoherentOrientation_of_mem_relativeTopCycles`).
 * `TauCeti.OrderedSimplicialChain.boundary_single_of_val_eq_pair`: the boundary of an edge
   `[a, b]` with `a < b` is `[b] - [a]`.
 
@@ -107,6 +122,26 @@ theorem boundary_single_of_val_eq_pair {c : RealizationCell K 1}
   rw [boundary_single, Fin.sum_univ_two]
   have := RealizationCell.face_cone_last _ b hlt hK
   simp_all [sub_eq_add_neg]
+
+/-- The coefficient of a cell `τ` in the boundary of a chain `z` is the sum, over the cells `ρ`,
+of `z ρ` times the coefficient of `τ` in the boundary of `ρ`. -/
+theorem boundary_apply {n : ℕ} (z : OrderedSimplicialChain K R (n + 1)) (τ : RealizationCell K n) :
+    boundary R n z τ = z.sum fun ρ a => a * boundaryCell R ρ τ := by
+  induction z using Finsupp.induction_linear with
+  | zero => simp
+  | add f g hf hg => simp [hf, hg, sum_add_index', add_mul]
+  | single ρ a =>
+    rw [← smul_single_one, map_smul, boundary_single_one]
+    simp
+
+/-- The coefficient of a codimension-one face of a cell in the boundary of the cell is `1` or
+`-1`. -/
+theorem boundaryCell_apply_eq_one_or_neg_one {n : ℕ} {σ : RealizationCell K (n + 1)}
+    {τ : RealizationCell K n} (h : τ.val.val ⊆ σ.val.val) :
+    boundaryCell R σ τ = 1 ∨ boundaryCell R σ τ = -1 := by
+  obtain ⟨j, rfl⟩ := (σ.exists_face_eq_iff_subset τ).mpr h
+  rw [boundaryCell_apply_face]
+  exact neg_one_pow_eq_or R _
 
 end TauCeti.OrderedSimplicialChain
 
@@ -352,8 +387,7 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
     refine ⟨single e 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have hσ : σ = e := by
         refine AbstractSimplicialComplex.RealizationCell.ext ?_
-        have h := mem_of_mem_addSingletons_of_one_lt_card σ.val.property
-          (by rw [σ.property]; omega)
+        have h := val_val_mem_of_realizationCell_addSingletons σ
         exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
           rw [σ.property]; exact hV.le)
       simp [hσ]
@@ -482,6 +516,199 @@ theorem isPseudomanifold_restrict_iff (hS : ∀ v, {v} ∈ K → v ∈ S) :
     map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
 
 end Restrict
+
+section RelativeTopCycles
+
+/-! ### Relative top cycles -/
+
+open AbstractSimplicialComplex
+
+variable (R : Type*) [Ring R]
+
+/-- The relative top cycles of `K` as a pseudomanifold of dimension `k`, with coefficients in
+`R`: the `k`-chains of `addSingletons ι K` whose boundary is supported on the boundary subcomplex
+`K.pseudomanifoldBoundary k`. In dimension `0` there is no boundary, and these are the `0`-chains
+supported on the vertices of `K`, since `addSingletons ι K` has a vertex for every point of `ι`. -/
+def relativeTopCycles : (k : ℕ) → Submodule R (OrderedSimplicialChain (addSingletons ι K) R k)
+  | 0 => Finsupp.supported R R {τ | τ.val.val ∈ K}
+  | n + 1 => (Finsupp.supported R R {τ | τ.val.val ∈ K.pseudomanifoldBoundary (n + 1)}).comap
+      (OrderedSimplicialChain.boundary R n)
+
+@[simp]
+theorem relativeTopCycles_zero :
+    K.relativeTopCycles R 0 = Finsupp.supported R R {τ | τ.val.val ∈ K} :=
+  (rfl)
+
+theorem relativeTopCycles_succ (n : ℕ) :
+    K.relativeTopCycles R (n + 1) =
+      (Finsupp.supported R R {τ | τ.val.val ∈ K.pseudomanifoldBoundary (n + 1)}).comap
+        (OrderedSimplicialChain.boundary R n) :=
+  (rfl)
+
+variable {K R}
+
+theorem mem_relativeTopCycles_zero_iff {z : OrderedSimplicialChain (addSingletons ι K) R 0} :
+    z ∈ K.relativeTopCycles R 0 ↔ ∀ τ ∈ z.support, τ.val.val ∈ K := by
+  rw [relativeTopCycles_zero, Finsupp.mem_supported]
+  rfl
+
+theorem mem_relativeTopCycles_succ_iff {n : ℕ}
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)} :
+    z ∈ K.relativeTopCycles R (n + 1) ↔
+      ∀ τ ∈ (OrderedSimplicialChain.boundary R n z).support,
+        τ.val.val ∈ K.pseudomanifoldBoundary (n + 1) := by
+  rw [relativeTopCycles_succ, Submodule.mem_comap, Finsupp.mem_supported]
+  rfl
+
+/-- A coherent orientation is exactly an integral relative top cycle whose coefficients are
+units, that is `±1`. -/
+theorem isCoherentOrientation_iff_mem_relativeTopCycles {n : ℕ}
+    {c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)} :
+    K.IsCoherentOrientation n c ↔ (∀ σ, IsUnit (c σ)) ∧ c ∈ K.relativeTopCycles ℤ (n + 1) := by
+  rw [mem_relativeTopCycles_succ_iff]
+  rfl
+
+/-- A coherent orientation is a relative top cycle. -/
+theorem IsCoherentOrientation.mem_relativeTopCycles {n : ℕ}
+    {c : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)} (hc : K.IsCoherentOrientation n c) :
+    c ∈ K.relativeTopCycles ℤ (n + 1) :=
+  (isCoherentOrientation_iff_mem_relativeTopCycles.mp hc).2
+
+/-- If two `(n + 1)`-simplices `σ` and `σ'` of `K` contain an `n`-simplex `τ` that lies in
+exactly two `(n + 1)`-simplices, then a relative top cycle has the same coefficient on `σ` and
+`σ'` up to sign: when `σ ≠ σ'`, `τ` is not in the boundary subcomplex, and its coefficient in the
+boundary of the cycle is `± z σ ± z σ'`. -/
+theorem eq_or_eq_neg_of_mem_relativeTopCycles_of_subset {n : ℕ}
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
+    (hz : z ∈ K.relativeTopCycles R (n + 1)) {σ σ' : RealizationCell (addSingletons ι K) (n + 1)}
+    {τ : RealizationCell (addSingletons ι K) n} (hσ : τ.val.val ⊆ σ.val.val)
+    (hσ' : τ.val.val ⊆ σ'.val.val) (h2 : (K.cofacets (n + 1) τ.val.val).ncard = 2) :
+    z σ = z σ' ∨ z σ = -z σ' := by
+  by_cases hne : σ = σ'
+  · exact .inl (congrArg z hne)
+  have hcof (ρ : RealizationCell (addSingletons ι K) (n + 1)) (hρ : τ.val.val ⊆ ρ.val.val) :
+      ρ.val.val ∈ K.cofacets (n + 1) τ.val.val :=
+    ⟨val_val_mem_of_realizationCell_addSingletons ρ, ρ.property, hρ⟩
+  have hval {ρ ρ' : RealizationCell (addSingletons ι K) (n + 1)} (h : ρ ≠ ρ') :
+      ρ.val.val ≠ ρ'.val.val := fun h' => h (RealizationCell.ext h')
+  -- No third `(n + 1)`-simplex contains `τ`.
+  have hthird (ρ : RealizationCell (addSingletons ι K) (n + 1)) (h₁ : ρ ≠ σ) (h₂ : ρ ≠ σ') :
+      OrderedSimplicialChain.boundaryCell R ρ τ = 0 := by
+    refine OrderedSimplicialChain.boundaryCell_apply_eq_zero_of_not_subset R ρ τ fun hρ => ?_
+    have hfin : (K.cofacets (n + 1) τ.val.val).Finite := Set.finite_of_ncard_ne_zero (by omega)
+    have h3 : ({σ.val.val, σ'.val.val, ρ.val.val} : Set (Finset ι)).ncard = 3 :=
+      Set.ncard_eq_three.mpr ⟨_, _, _, hval hne, hval h₁.symm, hval h₂.symm, rfl⟩
+    have := Set.ncard_le_ncard (s := {σ.val.val, σ'.val.val, ρ.val.val})
+      (by simp [Set.insert_subset_iff, hcof σ hσ, hcof σ' hσ', hcof ρ hρ]) hfin
+    omega
+  -- `τ` is not in the boundary subcomplex, so its boundary coefficient vanishes.
+  have hτ : OrderedSimplicialChain.boundary R n z τ = 0 := by
+    by_contra hτ
+    obtain ⟨-, ρ, -, hρ, h1, hτρ⟩ :=
+      mem_pseudomanifoldBoundary.mp (mem_relativeTopCycles_succ_iff.mp hz τ
+        (Finsupp.mem_support_iff.mpr hτ))
+    obtain rfl := Finset.eq_of_subset_of_card_le hτρ (by rw [hρ, τ.property])
+    omega
+  rw [OrderedSimplicialChain.boundary_apply, Finsupp.sum, Finset.sum_eq_add σ σ' hne] at hτ
+  · rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ with h | h <;>
+    rcases OrderedSimplicialChain.boundaryCell_apply_eq_one_or_neg_one R hσ' with h' | h' <;>
+    simp only [h, h', mul_one, mul_neg] at hτ
+    · exact .inr (eq_neg_of_add_eq_zero_left hτ)
+    · exact .inl (sub_eq_zero.mp ((sub_eq_add_neg _ _).trans hτ))
+    · exact .inl (sub_eq_zero.mp ((neg_add_eq_sub _ _).symm.trans hτ)).symm
+    · exact .inr (neg_injective (eq_neg_of_add_eq_zero_left hτ))
+  · intro ρ _ hρ
+    simp [hthird ρ hρ.1 hρ.2]
+  · intro h
+    simp [Finsupp.notMem_support_iff.mp h]
+  · intro h
+    simp [Finsupp.notMem_support_iff.mp h]
+
+/-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
+`(n + 1)`-simplices are joined by a chain of adjacent ones, as on a pseudomanifold of dimension
+`n + 1`, then a relative top cycle has the same coefficient on any two `(n + 1)`-simplices, up to
+sign. -/
+theorem eq_or_eq_neg_of_mem_relativeTopCycles {n : ℕ}
+    (hcof : ∀ τ ∈ K, τ.card = n + 1 →
+      (K.cofacets (n + 1) τ).ncard = 1 ∨ (K.cofacets (n + 1) τ).ncard = 2)
+    (hconn : ∀ σ ∈ K, σ.card = n + 1 + 1 → ∀ σ' ∈ K, σ'.card = n + 1 + 1 →
+      Relation.ReflTransGen (K.FacetAdj (n + 1)) σ σ')
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
+    (hz : z ∈ K.relativeTopCycles R (n + 1))
+    (σ σ' : RealizationCell (addSingletons ι K) (n + 1)) :
+    z σ = z σ' ∨ z σ = -z σ' := by
+  suffices key : ∀ b, Relation.ReflTransGen (K.FacetAdj (n + 1)) σ.val.val b →
+      ∀ ρ : RealizationCell (addSingletons ι K) (n + 1), ρ.val.val = b →
+        z σ = z ρ ∨ z σ = -z ρ from
+    key _ (hconn _ (val_val_mem_of_realizationCell_addSingletons σ) σ.property _
+      (val_val_mem_of_realizationCell_addSingletons σ') σ'.property) σ' rfl
+  intro b h
+  induction h with
+  | refl =>
+    intro ρ hρ
+    exact .inl (congrArg z (RealizationCell.ext hρ.symm))
+  | @tail b c _ hbc ih =>
+    intro ρ hρ
+    obtain ⟨τ, hτ, hτc, hb, hc⟩ := hbc
+    let β : RealizationCell (addSingletons ι K) (n + 1) := ⟨⟨b, Or.inl hb.1⟩, hb.2.1⟩
+    let t : RealizationCell (addSingletons ι K) n := ⟨⟨τ, Or.inl hτ⟩, hτc⟩
+    have hβρ : z β = z ρ ∨ z β = -z ρ := by
+      refine (hcof τ hτ hτc).elim (fun h1 => .inl (congrArg z ?_)) fun h2 =>
+        eq_or_eq_neg_of_mem_relativeTopCycles_of_subset hz (τ := t) hb.2.2 (hρ ▸ hc.2.2) h2
+      -- `τ` lies in a single `(n + 1)`-simplex, so `b` and `c` are both that simplex.
+      obtain ⟨a, ha⟩ := Set.ncard_eq_one.mp h1
+      have hb' : b ∈ K.cofacets (n + 1) τ := hb
+      have hc' : c ∈ K.cofacets (n + 1) τ := hc
+      rw [ha] at hb' hc'
+      exact RealizationCell.ext (by simp_all [β])
+    rcases ih β rfl with h | h <;> rcases hβρ with h' | h' <;> rw [h, h'] <;> simp
+
+/-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
+`(n + 1)`-simplices are joined by a chain of adjacent ones, then a relative top cycle that
+vanishes on one `(n + 1)`-simplex is zero. -/
+theorem eq_zero_of_mem_relativeTopCycles {n : ℕ}
+    (hcof : ∀ τ ∈ K, τ.card = n + 1 →
+      (K.cofacets (n + 1) τ).ncard = 1 ∨ (K.cofacets (n + 1) τ).ncard = 2)
+    (hconn : ∀ σ ∈ K, σ.card = n + 1 + 1 → ∀ σ' ∈ K, σ'.card = n + 1 + 1 →
+      Relation.ReflTransGen (K.FacetAdj (n + 1)) σ σ')
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
+    (hz : z ∈ K.relativeTopCycles R (n + 1))
+    {σ : RealizationCell (addSingletons ι K) (n + 1)} (hσ : z σ = 0) : z = 0 := by
+  ext σ'
+  rcases eq_or_eq_neg_of_mem_relativeTopCycles hcof hconn hz σ σ' with h | h <;> simp_all
+
+/-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
+`(n + 1)`-simplices are joined by a chain of adjacent ones, then a relative top cycle whose
+coefficient on one `(n + 1)`-simplex is a unit has unit coefficients on all of them. -/
+theorem isUnit_of_mem_relativeTopCycles {n : ℕ}
+    (hcof : ∀ τ ∈ K, τ.card = n + 1 →
+      (K.cofacets (n + 1) τ).ncard = 1 ∨ (K.cofacets (n + 1) τ).ncard = 2)
+    (hconn : ∀ σ ∈ K, σ.card = n + 1 + 1 → ∀ σ' ∈ K, σ'.card = n + 1 + 1 →
+      Relation.ReflTransGen (K.FacetAdj (n + 1)) σ σ')
+    {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)}
+    (hz : z ∈ K.relativeTopCycles R (n + 1))
+    {σ : RealizationCell (addSingletons ι K) (n + 1)} (hσ : IsUnit (z σ))
+    (σ' : RealizationCell (addSingletons ι K) (n + 1)) : IsUnit (z σ') := by
+  rcases eq_or_eq_neg_of_mem_relativeTopCycles hcof hconn hz σ σ' with h | h
+  · rwa [← h]
+  · rwa [← IsUnit.neg_iff, ← h]
+
+/-- If each `n`-simplex of `K` lies in one or two `(n + 1)`-simplices and any two
+`(n + 1)`-simplices are joined by a chain of adjacent ones, then an integral relative top cycle
+with coefficient `±1` on one `(n + 1)`-simplex is a coherent orientation. -/
+theorem isCoherentOrientation_of_mem_relativeTopCycles {n : ℕ}
+    (hcof : ∀ τ ∈ K, τ.card = n + 1 →
+      (K.cofacets (n + 1) τ).ncard = 1 ∨ (K.cofacets (n + 1) τ).ncard = 2)
+    (hconn : ∀ σ ∈ K, σ.card = n + 1 + 1 → ∀ σ' ∈ K, σ'.card = n + 1 + 1 →
+      Relation.ReflTransGen (K.FacetAdj (n + 1)) σ σ')
+    {z : OrderedSimplicialChain (addSingletons ι K) ℤ (n + 1)}
+    (hz : z ∈ K.relativeTopCycles ℤ (n + 1))
+    {σ : RealizationCell (addSingletons ι K) (n + 1)} (hσ : IsUnit (z σ)) :
+    K.IsCoherentOrientation n z :=
+  isCoherentOrientation_iff_mem_relativeTopCycles.mpr
+    ⟨isUnit_of_mem_relativeTopCycles hcof hconn hz hσ, hz⟩
+
+end RelativeTopCycles
 
 end PreAbstractSimplicialComplex
 
