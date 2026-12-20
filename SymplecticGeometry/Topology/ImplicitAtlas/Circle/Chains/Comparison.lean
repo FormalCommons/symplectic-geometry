@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.RelativePushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 
@@ -70,11 +71,19 @@ chain homotopies of the fibrewise homotopies
   (`circleBorel.lineBundlePairToThomPair`), then Tau Ceti's `TopPair.pushforwardCapChainMap` for
   the relative Thom cocycle, then the quotient map to relative chains of the Borel pair. It follows
   from `TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ`.
+* `circleChains.homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom`:
+  on homology, the map of `thomComparisonInr`, the zero section followed by `thomCapMap`, is the
+  cap product `TopPair.absoluteSingularCap` with the Euler class `TauCeti.eulerClass` of the Thom
+  cocycle, with sign `+1`. By the naturality of `TopPair.absolutePushforwardCapChainMap` along the
+  zero section $s$ and $p \circ s = \mathrm{id}$, it is capping with $s^* \tau$, which
+  `TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom` computes on
+  homology; the class of $s^* \tau$ is the Euler class by `TauCeti.eulerClass_def`.
 
 ## References
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
-  Princeton (1974), §9 and §10 (the Thom isomorphism, as capping with the Thom class).
+  Princeton (1974), §9 and §10 (the Thom isomorphism, as capping with the Thom class; the Euler
+  class, as the Thom class restricted to the zero section).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016] (equivariant homology
   through the Borel construction).
@@ -469,6 +478,115 @@ theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
   rw [thomComparison_app, inl_v]
   -- The two statements differ only in how the objects of the composition are written.
   exact inl_v_thomComparisonApp_f R P p
+
+open MonoidalCategory in
+/-- **The zero section followed by `thomCapMap` is the cap product with the Euler class.** For a
+circle pair `P` with pair $(Y, Y')$, the chain map $y \mapsto p_*(s_* y ⌢ \tau)$ of
+`thomComparisonInr`, for the zero section $s$, the projection $p$ and the Thom cochain $\tau$ of
+the Borel line bundle $L_Y$, induces on homology, from degree `m = 2 + j` to degree `j` (read
+through `extendHomologyIso`), the cap product `TopPair.absoluteSingularCap` with the Euler class
+`TauCeti.eulerClass` of the class of `circleBorel.thomCocycle R P`, an element of
+$H^2(B(Y); R)$, as a map $H_m(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$. The sign is `+1`: the
+sign `(-1)^(2 j)` of `TopPair.absolutePushforwardCapChainMap` is `1`. The homology of the
+relative chains written as a value of `TopPair.singularChainComplexFunctor` is identified with
+singular homology by `eqToHom` on both sides. -/
+theorem homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom
+    (P : CirclePair.{u}) (j m : ℕ) (h : finrank ℝ (ULift.{u} ℂ) + j = m) :
+    homologyMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P) m ≫
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (base.obj P)).extendHomologyIso
+          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
+          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom =
+    homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) m ≫
+      (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv (λ_ (ModuleCat.of R R)).hom
+        (finrank ℝ (ULift.{u} ℂ)) j m h
+        (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+            (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P))) ≫
+      homologyMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) j := by
+  have hs : lineBundleZeroSection.app P ≫ lineBundleProj.app P = 𝟙 _ ≫ 𝟙 _ := by
+    rw [Category.comp_id, ← NatTrans.comp_app, lineBundleZeroSection_comp_lineBundleProj,
+      NatTrans.id_app]
+  -- Capping with the Thom cochain after the zero section is capping with its pull-back.
+  have hnat := TopPair.absolutePushforwardCapChainMap_naturality (lineBundleProj.app P)
+    (ModuleCat.of R R) _ (lineBundleZeroSection.app P) (𝟙 _) (𝟙 _) hs
+    (thomCochain R P) (d_comp_thomCochain R P)
+  rw [TopPair.singularChainComplexMap_id, extendMap_id, Category.comp_id] at hnat
+  -- The pull-back of the Thom cochain along the zero section, as a cocycle of the base.
+  let ψ : ((base.obj P).fst.singularCochainComplex (ModuleCat.of R R) R
+      (ModuleCat.of R R)).cycles (finrank ℝ (ULift.{u} ℂ)) :=
+    cyclesMap (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplexShortComplex
+        (ModuleCat.of R R) R (ModuleCat.of R R)).f ≫
+    TopCat.singularCochainComplexMap (zeroSectionHom (ULift.{u} ℂ) (lineBundle P)))
+    (finrank ℝ (ULift.{u} ℂ)) (thomCocycle R P)
+  have hψ : ((base.obj P).fst.singularCochainComplex (ModuleCat.of R R) R
+      (ModuleCat.of R R)).iCycles _ ψ = (SSet.chainComplexMap (TopCat.toSSet.map
+        (TopPair.Hom.fst (lineBundleZeroSection.app P))) (ModuleCat.of R R)).f _ ≫
+        thomCochain R P := by
+    refine (ConcreteCategory.congr_hom (cyclesMap_i (((thomPair (ULift.{u} ℂ)
+      (lineBundle P)).singularCochainComplexShortComplex (ModuleCat.of R R) R
+        (ModuleCat.of R R)).f ≫
+      TopCat.singularCochainComplexMap (zeroSectionHom (ULift.{u} ℂ) (lineBundle P))) _)
+        (thomCocycle R P)).trans ?_
+    rw [lineBundleZeroSection_app_fst, thomCochain_def]
+    -- Both cochain maps act by precomposition (`TopCat.singularCochainComplexMap_f_apply`,
+    -- `TauCeti.ChainComplex.linearYonedaFunctor_map_f_hom_apply`, both `rfl`); the base appears
+    -- as `TopCat.of` of the orbit space on one side and as `(base.obj P).fst` on the other, so
+    -- these lemmas do not rewrite here.
+    rfl
+  have he : eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) =
+      ((base.obj P).fst.singularCochainComplex (ModuleCat.of R R) R
+        (ModuleCat.of R R)).homologyπ _ ψ := by
+    rw [eulerClass_def, ← ConcreteCategory.comp_apply, ← homologyMap_comp]
+    exact ConcreteCategory.congr_hom (homologyπ_naturality (((thomPair (ULift.{u} ℂ)
+      (lineBundle P)).singularCochainComplexShortComplex (ModuleCat.of R R) R
+        (ModuleCat.of R R)).f ≫
+      TopCat.singularCochainComplexMap (zeroSectionHom (ULift.{u} ℂ) (lineBundle P))) _)
+        (thomCocycle R P)
+  have hcap : ∀ (φ₁ φ₂ : ((TopCat.toSSet.obj (base.obj P).fst).chainComplex
+      (ModuleCat.of R R)).X (finrank ℝ (ULift.{u} ℂ)) ⟶ ModuleCat.of R R)
+      h₁ h₂, φ₁ = φ₂ →
+      TopPair.absolutePushforwardCapChainMap (𝟙 _) (ModuleCat.of R R) _ φ₁ h₁ =
+        TopPair.absolutePushforwardCapChainMap (𝟙 _) (ModuleCat.of R R) _ φ₂ h₂ :=
+    fun _ _ _ _ h ↦ h ▸ rfl
+  have h1 : ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+        (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P =
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+        TopPair.absolutePushforwardCapChainMap (𝟙 _) (ModuleCat.of R R) _
+          (((base.obj P).fst.singularCochainComplex (ModuleCat.of R R) R
+            (ModuleCat.of R R)).iCycles _ ψ)
+          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ ψ) ≫
+        extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
+    rw [thomCapMap_def, TopPair.singularChainComplexFunctor_obj_map,
+      hcap _ _ _ (d_comp_f_comp_eq_zero _ (d_comp_thomCochain R P)) hψ]
+    simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      reassoc_of% hnat]
+  -- Conjugating by the identification of the two forms of the chain complex.
+  have hgen : ∀ (K : ChainComplex (ModuleCat.{u} R) ℕ)
+      (e : K = (base.obj P).singularChainComplex (ModuleCat.of R R))
+      (X : (base.obj P).singularChainComplex (ModuleCat.of R R) ⟶
+        ((base.obj P).singularChainComplex (ModuleCat.of R R)).extend
+          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))),
+      homologyMap (eqToHom e ≫ X ≫ extendMap (eqToHom e.symm) _) m ≫
+        (K.extendHomologyIso (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
+          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom =
+      homologyMap (eqToHom e) m ≫ (homologyMap X m ≫
+        (((base.obj P).singularChainComplex (ModuleCat.of R R)).extendHomologyIso
+          (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
+          ((ComplexShape.embeddingDownNatAdd_f _ j).trans (by omega))).hom) ≫
+        homologyMap (eqToHom e.symm) j := by
+    intro K e X
+    subst e
+    simp
+  have hsign : ((-1 : ℤ) ^ (finrank ℝ (ULift.{u} ℂ) * j)) = 1 := by
+    rw [show finrank ℝ (ULift.{u} ℂ) = 2 by simp]
+    exact (even_two_mul j).neg_one_pow
+  rw [h1, hgen, TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom,
+    hsign, one_smul, TopPair.singularHomologyMap_id, Category.comp_id, he]
+
 
 end circleChains
 
