@@ -89,10 +89,6 @@ and `TangentBundle.mem_chart_source_iff`.
   `ContinuousAt.fderivWithin_extChartAt_comp_extChartAt_symm`, a derivative within `range I`,
   into a derivative on a neighbourhood. On a boundaryless source Tau Ceti's
   `MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates` covers every point.
-* `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_comp_comp_extChartAt_symm`: a map
-  differentiable near an interior point `x₀`, read in the extended charts at `x₀` and at its
-  image, has near the chart image of `x₀` the Fréchet derivative given by its differential in the
-  tangent coordinates at `x₀`; the previous result, with Mathlib's `inTangentCoordinates_eq`.
 * `MDifferentiableAt.isInvertible_fderivWithin_extChartAt_iff`: on a boundaryless source, the
   derivative of a map read in any pair of extended charts is invertible at a point exactly when
   its manifold derivative is invertible there.
@@ -309,38 +305,6 @@ theorem MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm {g : 
     (by rwa [← extChartAt_source I'])).1 hg).2
   have h := hd.hasFDerivWithinAt.hasFDerivAt (mem_interior_iff_mem_nhds.1 hint)
   rwa [hg.continuousAt.fderivWithin_extChartAt_comp_extChartAt_symm hx hgx] at h
-
-open Filter Topology in
-/-- Let `g : M → M'` be differentiable near `x₀`, an interior point of `M`, and read `g` in the
-extended charts at `x₀` and at `g x₀`. Then for `u` near `extChartAt I x₀ x₀` this reading has at
-`u` the derivative of `g` at `(extChartAt I x₀).symm u`, read in the tangent coordinates at `x₀`
-and at `g x₀`. -/
-theorem SymplecticGeometry.eventually_hasFDerivAt_extChartAt_comp_comp_extChartAt_symm
-    {g : M → M'} {x₀ : M} (hg : ∀ᶠ x in 𝓝 x₀, MDifferentiableAt I I' g x)
-    (hx₀ : I.IsInteriorPoint x₀) :
-    ∀ᶠ u in 𝓝 (extChartAt I x₀ x₀),
-      HasFDerivAt (extChartAt I' (g x₀) ∘ g ∘ (extChartAt I x₀).symm)
-        (inTangentCoordinates I I' id g (mfderiv I I' g) x₀ ((extChartAt I x₀).symm u)) u := by
-  have hT := (continuousAt_extChartAt_symm (I := I) x₀).tendsto
-  rw [extChartAt_to_inv] at hT
-  have hgc : ContinuousAt (fun u ↦ g ((extChartAt I x₀).symm u)) (extChartAt I x₀ x₀) :=
-    hg.self_of_nhds.continuousAt.comp_of_eq (continuousAt_extChartAt_symm x₀)
-      (extChartAt_to_inv x₀)
-  have hsrc : (extChartAt I' (g x₀)).source ∈
-      𝓝 (g ((extChartAt I x₀).symm (extChartAt I x₀ x₀))) := by
-    rw [extChartAt_to_inv]
-    exact extChartAt_source_mem_nhds _
-  filter_upwards [hT.eventually hg, hgc.eventually_mem hsrc,
-    mem_interior_iff_mem_nhds.1 (I.isInteriorPoint_iff.1 hx₀), isOpen_interior.mem_nhds hx₀]
-    with u hdu hsrcu htu hint
-  have e := (extChartAt I x₀).right_inv htu
-  have h := hdu.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm
-    ((extChartAt I x₀).map_target htu) hsrcu (by rwa [e])
-  rw [e] at h
-  rw [inTangentCoordinates_eq id g _
-    (by simpa only [id_eq, ← extChartAt_source I] using (extChartAt I x₀).map_target htu)
-    (by simpa only [← extChartAt_source I'] using hsrcu)]
-  exact h
 
 end TangentMap
 

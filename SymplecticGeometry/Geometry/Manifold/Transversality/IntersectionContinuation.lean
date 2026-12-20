@@ -10,7 +10,6 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
@@ -20,7 +19,7 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 # Following a transverse intersection point over a topological parameter
 
 Let `P` be a topological space, `f : P × X → M` a family of maps between manifolds, and
-`ι : N → M` a topological embedding that is `C¹` at `y₀`. Suppose that `f (p₀, z₀) = ι y₀`,
+`ι : N → M` an inducing map that is `C¹` at `y₀`. Suppose that `f (p₀, z₀) = ι y₀`,
 that `z₀` and `y₀` are interior points, that the differentials at `z₀` of `f (p₀, ·)` and at `y₀`
 of `ι` have ranges that together span the tangent space of `M`, and that
 `dim X + dim N = dim M`. If the slices `f (p, ·)` are differentiable near `(p₀, z₀)`, with
@@ -29,19 +28,20 @@ differentials continuous at `(p₀, z₀)` in tangent coordinates, and `f` is co
 `ι` continues uniquely and continuously to the slices `f (p, ·)` for `p` near `p₀`
 (`SymplecticGeometry.exists_continuousOn_mem_range_continuation`). The parameter space `P`
 carries no smooth structure. For `ι` one may take a `TauCeti.SmoothEmbedding` of class `Cⁿ`,
-`n ≥ 1`, by `TauCeti.SmoothEmbedding.isEmbedding` and `TauCeti.SmoothEmbedding.contMDiff`.
+`n ≥ 1`, by `TauCeti.SmoothEmbedding.isEmbedding` with `Topology.IsEmbedding.isInducing`, and
+`TauCeti.SmoothEmbedding.contMDiff`.
 
 The proof reads everything in the extended charts of `X` at `z₀`, of `N` at `y₀` and of `M` at
 `ι y₀`, and solves `φ (f (p, ψ u)) - φ (ι (χ v)) = 0` for `(u, v)` with the implicit function
 theorem with a topological parameter, `SymplecticGeometry.exists_continuousOn_zero_continuation`.
 The derivatives of the two terms come from
-`SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice` and
-`SymplecticGeometry.eventually_hasFDerivAt_extChartAt_comp_comp_extChartAt_symm`, and their
+`SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`, applied to `ι` with the one-point
+parameter space `Unit`, and their
 continuity from the hypothesis on `f` and from Mathlib's `ContMDiffAt.mfderiv_const`. At the base
 point the derivative in `(u, v)` is `(a, b) ↦ df a - dι b`, which is injective by
 `LinearMap.injective_coprod_of_sup_range_eq_top`, and hence invertible by the dimension count
-(Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq`). Since `ι` is an
-embedding, the points of its image near `ι y₀` come from points near `y₀`, which gives the
+(Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq`). Since `ι` is
+inducing, the points of its image near `ι y₀` come from points near `y₀`, which gives the
 uniqueness.
 
 ## Main results
@@ -125,10 +125,15 @@ private theorem exists_continuousOn_extChartAt_sub_eq_zero {f : P × X → M} {�
     have h := eventually_hasFDerivAt_extChartAt_slice hf hd hz₀
     rwa [hfy] at h
   -- Derivative of `ι` read in charts.
-  have hB : ∀ᶠ v in 𝓝 v₀, HasFDerivAt (fun v ↦ φ (ι (χ.symm v))) (B v) v :=
-    eventually_hasFDerivAt_extChartAt_comp_comp_extChartAt_symm
-      (((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hι).mono
-        fun y hy ↦ hy.mdifferentiableAt one_ne_zero) hy₀
+  have hB : ∀ᶠ v in 𝓝 v₀, HasFDerivAt (fun v ↦ φ (ι (χ.symm v))) (B v) v := by
+    have hιd : ∀ᶠ y in 𝓝 y₀, MDifferentiableAt IN J ι y :=
+      ((contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hι).mono
+        fun y hy ↦ hy.mdifferentiableAt one_ne_zero
+    have h := eventually_hasFDerivAt_extChartAt_slice (P := Unit) (f := fun q ↦ ι q.2)
+      (p₀ := ()) (z₀ := y₀) (I := IN) (J := J)
+      (hι.continuousAt.comp (x := ((), y₀)) continuousAt_snd)
+      ((continuousAt_snd (p := ((), y₀))).eventually hιd) hy₀
+    exact ((continuous_const.prodMk continuous_id).tendsto v₀).eventually h
   have hAc : ContinuousAt A (p₀, u₀) := continuousAt_inTangentCoordinates_slice_extChartAt_symm hc
   have hBc : ContinuousAt B v₀ :=
     (hι.mfderiv_const (m := 0) le_rfl).continuousAt.comp_of_eq (continuousAt_extChartAt_symm y₀)
@@ -171,8 +176,8 @@ private theorem exists_continuousOn_extChartAt_sub_eq_zero {f : P × X → M} {�
   exact exists_continuousOn_zero_continuation hΦ₀ hΦd hΦc hΦ'c hinv
 
 /-- **Following a transverse intersection point over a topological parameter.** Let
-`f : P × X → M` be a family of maps over a topological space `P` and `ι : N → M` a topological
-embedding that is `C¹` at `y₀`, with `f (p₀, z₀) = ι y₀`, where `z₀` and `y₀` are interior points.
+`f : P × X → M` be a family of maps over a topological space `P` and `ι : N → M` an inducing
+map that is `C¹` at `y₀`, with `f (p₀, z₀) = ι y₀`, where `z₀` and `y₀` are interior points.
 Suppose that `f` is continuous at `(p₀, z₀)` and continuous in `p` near it, that the slices
 `f (p, ·)` are differentiable near `(p₀, z₀)` with differentials continuous at `(p₀, z₀)` in tangent
 coordinates, that the ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι` at `y₀` span
@@ -186,7 +191,7 @@ This is the continuation of a transverse intersection point by the implicit func
 as in Lee [Lee2013, Theorem C.40] and Pardon [Pardon2016, §9.2], with a parameter that is only a
 topological space, and with only continuity, not differentiability, of the solution. -/
 theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N → M}
-    (hιe : IsEmbedding ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : ContMDiffAt IN J 1 ι y₀)
+    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : ContMDiffAt IN J 1 ι y₀)
     (hfy : f (p₀, z₀) = ι y₀) (hf : ContinuousAt f (p₀, z₀))
     (hfp : ∀ᶠ q in 𝓝 (p₀, z₀), ContinuousAt (fun p ↦ f (p, q.2)) q.1)
     (hd : ∀ᶠ q in 𝓝 (p₀, z₀), MDifferentiableAt I J (fun z ↦ f (q.1, z)) q.2)
@@ -241,7 +246,7 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
   have hNy : {y | y ∈ χ.source ∧ χ y ∈ closedBall v₀ r} ∈ 𝓝 y₀ :=
     inter_mem (extChartAt_source_mem_nhds y₀)
       ((continuousAt_extChartAt y₀).preimage_mem_nhds (closedBall_mem_nhds _ hr.1))
-  rw [hιe.isInducing.nhds_eq_comap, mem_comap] at hNy
+  rw [hιi.nhds_eq_comap, mem_comap] at hNy
   obtain ⟨O, hO, hOsub⟩ := hNy
   obtain ⟨s, hs, t, ht, hst⟩ := mem_nhds_prod_iff.1 (hf.preimage_mem_nhds (hfy ▸ hO))
   obtain ⟨V, hVo, hp₀V, hVU, w, hw₀, hwc, hw⟩ :=
