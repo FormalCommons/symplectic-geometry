@@ -10,6 +10,7 @@ public import Mathlib.Topology.Algebra.Monoid.Defs
 public import Mathlib.Topology.Separation.Hausdorff
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Algebra.Order.Group.Pointwise.Interval
+import Mathlib.Algebra.Order.ToIntervalMod
 import Mathlib.Topology.Order.LeftRight
 import Mathlib.Topology.Algebra.Ring.Real
 
@@ -22,12 +23,14 @@ along `l` and `t' → t`, then `x` is periodic with period `c`.
 
 Conversely, let `f : α × ℝ → γ` have period `c > 0` in its second coordinate and `g` have period
 `c`. If `f` tends to `g t` along `l ×ˢ 𝓝[Icc 0 c] t` for every `t ∈ [0, c]`, then it also tends
-to `g t` along `l ×ˢ 𝓝 t`, at the ends of `[0, c]` too.
+to `g t` along `l ×ˢ 𝓝 t`, at the ends of `[0, c]` too. If `f` tends to `g t` along `l ×ˢ 𝓝 t`
+for every `t ∈ [0, c)`, then it does so for every real `t`.
 
 ## Main results
 
 * `Function.Periodic.of_tendsto_prod`: the first statement above.
 * `Function.Periodic.tendsto_prod_nhds_of_tendsto_prod_nhdsWithin_Icc`: the second.
+* `Function.Periodic.tendsto_prod_nhds_of_forall_mem_Ico`: the third.
 -/
 
 public section
@@ -94,6 +97,24 @@ theorem tendsto_prod_nhds_of_tendsto_prod_nhdsWithin_Icc {γ : Type*} [Topologic
         nhdsWithin_Icc_eq_nhdsGE (lt_add_of_pos_right t h0), ← hg.eq] at h2
   rw [← nhdsWithin_eq_nhds.2 (Icc_mem_nhds h0 h1)]
   exact h t ht
+
+/-- Convergence on full neighbourhoods over one period gives it at every time: let `f : α × ℝ → γ`
+have period `c > 0` in its second coordinate and `g` have period `c`. If `f` tends to `g t` along
+`l ×ˢ 𝓝 t` for every `t ∈ [0, c)`, then it does so for every real `t`. -/
+theorem tendsto_prod_nhds_of_forall_mem_Ico {γ : Type*} [TopologicalSpace γ] {f : α × ℝ → γ}
+    {g : ℝ → γ} {l : Filter α} {c : ℝ} (hg : Periodic g c) (hc : 0 < c)
+    (hf : ∀ z : α × ℝ, f (z.1, z.2 + c) = f z)
+    (h : ∀ t ∈ Set.Ico 0 c, Tendsto f (l ×ˢ 𝓝 t) (𝓝 (g t))) (t : ℝ) :
+    Tendsto f (l ×ˢ 𝓝 t) (𝓝 (g t)) := by
+  -- translating the time by an integer multiple of `c` moves `t` into `[0, c)`
+  set n := toIcoDiv hc 0 t
+  have hmem : t - n • c ∈ Set.Ico 0 c := by
+    simpa only [zero_add] using sub_toIcoDiv_zsmul_mem_Ico hc 0 t
+  have hφ : Tendsto (fun z : α × ℝ ↦ (z.1, z.2 - n • c)) (l ×ˢ 𝓝 t) (l ×ˢ 𝓝 (t - n • c)) :=
+    by simpa only [sub_eq_add_neg] using tendsto_fst.prodMk (tendsto_snd.add_const (-(n • c)))
+  rw [← hg.sub_zsmul_eq n]
+  exact ((h _ hmem).comp hφ).congr fun z ↦
+    Periodic.sub_zsmul_eq (f := fun t ↦ f (z.1, t)) (fun t ↦ hf (z.1, t)) n
 
 end Function.Periodic
 

@@ -360,15 +360,13 @@ marks `P`. The marks `P` are those of `C`, carried to `D` by the isomorphism. -/
 theorem exists_withMarking_iso_of_iso_reindex {C : TreeCurve L} {D : TreeCurve L'} (e : L' ↪ L)
     (f : (C.reindex e).Iso D) :
     ∃ P : Marking D.data L, P.reindex e = D.marking ∧ Nonempty (C.Iso (D.withMarking P)) := by
-  let P : Marking D.data L :=
-    { point := fun l ↦ f.toIso (C.marking.point l)
-      point_injective := (EquivLike.injective f.toIso).comp C.marking.point_injective
-      point_notMem_flagPointSet := fun l ↦
-        (f.toIso.apply_mem_flagPointSet_iff _).not.2 (C.marking.point_notMem_flagPointSet l) }
-  have hP : ∀ l, P.point l = f.toIso (C.marking.point l) := fun _ ↦ rfl
-  refine ⟨P, Marking.ext fun l ↦ ?_, ⟨Iso.mk' f.toIso fun l ↦ (hP l).symm⟩⟩
-  rw [Marking.point_reindex, hP, AuxiliaryIso.coe_toIso, ← f.apply_point l,
-    marking_point_reindex]
+  refine ⟨C.marking.map f.toIso, Marking.ext fun l ↦ ?_,
+    ⟨Iso.mk' f.toIso fun l ↦ (Marking.point_map _ _ l).symm⟩⟩
+  -- `rw [Marking.point_map]` fails here: `C.marking` is a marking of `(C.reindex e).data` only up
+  -- to unfolding `reindex`.
+  rw [Marking.point_reindex]
+  refine (Marking.point_map _ _ _).trans ?_
+  rw [AuxiliaryIso.coe_toIso, ← f.apply_point l, marking_point_reindex]
 
 /-! ### Contracting a tail -/
 

@@ -21,7 +21,9 @@ the counterpart for pairs of `TopCat.singularCohomologyIntChainsIso` (`IntegralC
 * `TopPair.singularCochainComplexIntChainsIso`: the comparison of relative cochains, precomposing
   a cochain with the chain map `SSetPair.intCastChainMap` that casts integral relative chains to
   `k` (`SimplicialSet/Homology/Relative/RestrictScalars.lean`) and identifying the values with
-  the abelian group `k` (`TopPair.singularCochainComplexIntChainsHom_f_apply`). It is an
+  the abelian group `k` (`TopPair.singularCochainComplexIntChainsHom_f_apply`). Like the
+  comparison for spaces, it is a case of the map of morphism complexes
+  `RingHom.linearYonedaObjMap` (`TopPair.singularCochainComplexIntChainsHom_def`). It is an
   isomorphism by the four lemma `CategoryTheory.ShortComplex.epi_of_mono_of_epi_of_mono`,
   applied to the comparison of the short exact cochain sequences of the pair (Tau Ceti's
   `TopPair.shortExact_singularCochainComplexShortComplex`) that the absolute comparisons for `X`
@@ -74,41 +76,18 @@ with the chain map `SSetPair.intCastChainMap` that casts integral coefficients t
 def singularCochainComplexIntChainsHom :
     ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).obj
         (P.singularCochainComplex (ModuleCat.of k k) k (ModuleCat.of k k)) ⟶
-      P.singularCochainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ k) where
-  f p := ModuleCat.ofHom (X := (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).obj
-      ((P.singularCochainComplex (ModuleCat.of k k) k (ModuleCat.of k k)).X p))
-    { toFun ψ := (SSetPair.intCastChainMap k (toSSetPair.obj P)).f p ≫
-        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ ≫
-          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom
-      -- The identification of the values is additive and `ℤ`-linear, and an integer acts on the
-      -- cochains over `k`, with scalars restricted, through its cast to `k`.
-      map_add' ψ ψ' := by
-        ext x
-        exact map_add (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom.hom _ _
-      map_smul' r ψ := by
-        ext x
-        simp only [ModuleCat.hom_comp, ModuleCat.hom_smul, LinearMap.comp_apply,
-          LinearMap.smul_apply, RingHom.id_apply]
-        erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply,
-          ModuleCat.restrictScalarsAlgebraMapIso_hom_apply, ModuleCat.restrictScalars.map_apply]
-        exact algebraMap_smul k r _ }
-  comm' i j _ := by
-    ext ψ
-    -- Both sides are the cochain `d ≫ θ ≫ F ψ ≫ e`, read through the definitional unfolding of
-    -- the differentials of the two cochain complexes.
-    have key (ψ' : (P.singularChainComplex (ModuleCat.of k k)).X i ⟶ ModuleCat.of k k) :
-        (P.singularChainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).d j i ≫
-            (SSetPair.intCastChainMap k (toSSetPair.obj P)).f i ≫
-              (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ' ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-          (SSetPair.intCastChainMap k (toSSetPair.obj P)).f j ≫
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-              ((P.singularChainComplex (ModuleCat.of k k)).d j i ≫ ψ') ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-      rw [Functor.map_comp, Category.assoc, ← Category.assoc _ _ (_ ≫ _),
-        ← (SSetPair.intCastChainMap k (toSSetPair.obj P)).comm, Functor.mapHomologicalComplex_obj_d,
-        Category.assoc]
-    exact key ψ
+      P.singularCochainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ k) :=
+  (algebraMap ℤ k).linearYonedaObjMap (SSetPair.intCastChainMap k (toSSetPair.obj P))
+    (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom
+
+/-- The comparison of relative cochains is the map of morphism complexes
+`RingHom.linearYonedaObjMap` induced by the cast `SSetPair.intCastChainMap` of integral relative
+chains to `k` and the identification of the values with the abelian group `k`. -/
+theorem singularCochainComplexIntChainsHom_def :
+    P.singularCochainComplexIntChainsHom k =
+      (algebraMap ℤ k).linearYonedaObjMap (SSetPair.intCastChainMap k (toSSetPair.obj P))
+        (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom :=
+  (rfl)
 
 /-- The comparison of relative cochains precomposes a cochain with the chain map casting integral
 coefficients to `k`, and identifies the values with the abelian group `k`. -/
@@ -117,8 +96,9 @@ theorem singularCochainComplexIntChainsHom_f_apply (p : ℕ)
     (P.singularCochainComplexIntChainsHom k).f p ψ =
       (SSetPair.intCastChainMap k (toSSetPair.obj P)).f p ≫
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ ≫
-          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom :=
-  (rfl)
+          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
+  rw [singularCochainComplexIntChainsHom_def]
+  exact RingHom.linearYonedaObjMap_f_apply _ _ _ p ψ
 
 /-- Read on ambient chains, the comparison of relative cochains is the comparison of cochains of
 the ambient space `TopCat.singularCochainComplexIntChainsHom`: precomposing with the quotient map
@@ -145,20 +125,11 @@ theorem singularCochainComplexIntChainsHom_naturality {P' : TopPair.{w}} (f : P 
     P'.singularCochainComplexIntChainsHom k ≫
       singularCochainComplexMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) (k := ℤ)
         (M := ModuleCat.of ℤ k) f := by
-  ext p ψ : 3
-  -- Both sides apply to `ψ` the maps of the comparison and of `f`, which act on a cochain by
-  -- precomposition, the restriction of scalars of a morphism being that morphism.
-  have key (ψ' : (P'.singularChainComplex (ModuleCat.of k k)).X p ⟶ ModuleCat.of k k) :
-      (SSetPair.intCastChainMap k (toSSetPair.obj P)).f p ≫
-        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-          ((singularChainComplexMap f (ModuleCat.of k k)).f p ≫ ψ') ≫
-            (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-      (singularChainComplexMap f (ModuleCat.of ℤ (ULift.{w} ℤ))).f p ≫
-        (SSetPair.intCastChainMap k (toSSetPair.obj P')).f p ≫
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ' ≫
-            (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-    rw [Functor.map_comp, SSetPair.chainComplexMap_f_intCastChainMap_assoc, Category.assoc]
-  exact key ψ
+  rw [singularCochainComplexIntChainsHom_def, singularCochainComplexIntChainsHom_def]
+  refine RingHom.linearYonedaObjMap_naturality _ ?_ _
+  ext p : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
+  exact (SSetPair.chainComplexMap_f_intCastChainMap (toSSetPair.map f) p).symm
 
 /-- The comparison of relative cochains commutes with the maps to the cochains of the ambient
 space, followed there by `TopCat.singularCochainComplexIntChainsHom`. -/

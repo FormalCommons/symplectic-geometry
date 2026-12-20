@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialSet.Homology.RestrictScalars
 public import TauCeti.AlgebraicTopology.Cohomology.Basic
 import SymplecticGeometry.Algebra.Homology.Additive
+public import SymplecticGeometry.Algebra.Homology.LinearYoneda.RestrictScalars
 import TauCeti.AlgebraicTopology.Cohomology.Kronecker
 import TauCeti.AlgebraicTopology.SimplicialSet.Cochains.Basic
 
@@ -21,8 +22,11 @@ Here integral chains have coefficients `ModuleCat.of ℤ (ULift ℤ)`, as those 
 fundamental class. The chain map `SSet.intCastChainMap` that casts integral chains to `k`, and
 its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/RestrictScalars.lean`.
 
-* `TopCat.singularCochainComplexIntChainsHom`: the comparison of cochains, which precomposes a
-  cochain `ψ` with `SSet.intCastChainMap` and identifies the values with the abelian group `k`
+* `TopCat.singularCochainComplexIntChainsHom`: the comparison of cochains, the map of morphism
+  complexes `RingHom.linearYonedaObjMap` (`Algebra/Homology/LinearYoneda/RestrictScalars.lean`)
+  that the cast `SSet.intCastChainMap` and the identification of the values with the abelian
+  group `k` induce (`TopCat.singularCochainComplexIntChainsHom_def`): it precomposes a
+  cochain `ψ` with `SSet.intCastChainMap` and then applies that identification
   (`TopCat.singularCochainComplexIntChainsHom_f_apply`). It takes a cochain `φ` to the integral
   cochain `a σ ↦ a φ(σ)` (`TopCat.singularCochainComplexIntChainsHom_f_apply_ιChainComplex`), and
   commutes with the maps induced by continuous maps
@@ -49,7 +53,8 @@ its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/Restri
 The constructions and proofs of this file adapt those of Tau Ceti's
 `TauCeti/AlgebraicTopology/Cohomology/Cap/RestrictScalars.lean`, whose rings lie in the universe
 of the space, so that they apply to `ℤ` only in universe `0`:
-`TopCat.singularCochainComplexIntChainsHom` adapts `TopCat.restrictScalarsCochainMap`,
+`TopCat.singularCochainComplexIntChainsHom` adapts `TopCat.restrictScalarsCochainMap`, as the
+case of `RingHom.linearYonedaObjMap` for the ring map `ℤ → k`,
 `TopCat.bijective_singularCochainComplexIntChainsHom_f` adapts
 `TopCat.bijective_restrictScalarsCochainMap_f`, its `IsIso` instance adapts Tau Ceti's instance on
 `TopCat.restrictScalarsCochainMap`, `TopCat.singularCochainComplexIntChainsHom_naturality`
@@ -89,41 +94,18 @@ the abelian group `k`. -/
 def singularCochainComplexIntChainsHom :
     ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).obj
         (X.singularCochainComplex (ModuleCat.of k k) k (ModuleCat.of k k)) ⟶
-      X.singularCochainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ k) where
-  f p := ModuleCat.ofHom (X := (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).obj
-      ((X.singularCochainComplex (ModuleCat.of k k) k (ModuleCat.of k k)).X p))
-    { toFun ψ := (SSet.intCastChainMap k (toSSet.obj X)).f p ≫
-        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ ≫
-          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom
-      -- The identification of the values is additive and `ℤ`-linear, and an integer acts on the
-      -- cochains over `k`, with scalars restricted, through its cast to `k`.
-      map_add' ψ ψ' := by
-        ext x
-        exact map_add (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom.hom _ _
-      map_smul' r ψ := by
-        ext x
-        simp only [ModuleCat.hom_comp, ModuleCat.hom_smul, LinearMap.comp_apply,
-          LinearMap.smul_apply, RingHom.id_apply]
-        erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply,
-          ModuleCat.restrictScalarsAlgebraMapIso_hom_apply, ModuleCat.restrictScalars.map_apply]
-        exact algebraMap_smul k r _ }
-  comm' i j _ := by
-    ext ψ
-    -- Both sides are the cochain `d ≫ θ ≫ F ψ ≫ e`, read through the definitional unfolding of
-    -- the differentials of the two cochain complexes.
-    have key (ψ' : ((toSSet.obj X).chainComplex (ModuleCat.of k k)).X i ⟶ ModuleCat.of k k) :
-        ((toSSet.obj X).chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).d j i ≫
-            (SSet.intCastChainMap k (toSSet.obj X)).f i ≫
-              (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ' ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-          (SSet.intCastChainMap k (toSSet.obj X)).f j ≫
-            (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-              (((toSSet.obj X).chainComplex (ModuleCat.of k k)).d j i ≫ ψ') ≫
-                (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-      rw [Functor.map_comp, Category.assoc, ← Category.assoc _ _ (_ ≫ _),
-        ← (SSet.intCastChainMap k (toSSet.obj X)).comm, Functor.mapHomologicalComplex_obj_d,
-        Category.assoc]
-    exact key ψ
+      X.singularCochainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ k) :=
+  (algebraMap ℤ k).linearYonedaObjMap (SSet.intCastChainMap k (toSSet.obj X))
+    (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom
+
+/-- The comparison of cochains is the map of morphism complexes `RingHom.linearYonedaObjMap`
+induced by the cast `SSet.intCastChainMap` of integral chains to `k` and the identification of
+the values with the abelian group `k`. -/
+theorem singularCochainComplexIntChainsHom_def :
+    X.singularCochainComplexIntChainsHom k =
+      (algebraMap ℤ k).linearYonedaObjMap (SSet.intCastChainMap k (toSSet.obj X))
+        (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom :=
+  (rfl)
 
 /-- **Restricting a cochain to integral chains.** The comparison of cochains takes a `k`-linear
 cochain `ψ` of `X` to `ψ` precomposed with the chain map that casts the coefficients of integral
@@ -133,8 +115,9 @@ theorem singularCochainComplexIntChainsHom_f_apply (p : ℕ)
     (X.singularCochainComplexIntChainsHom k).f p ψ =
       (SSet.intCastChainMap k (toSSet.obj X)).f p ≫
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ ≫
-          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom :=
-  (rfl)
+          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
+  rw [singularCochainComplexIntChainsHom_def]
+  exact RingHom.linearYonedaObjMap_f_apply _ _ _ p ψ
 
 /-- The comparison of cochains takes a cochain `φ` to the integral cochain sending `a σ` to
 `a φ(σ)`. -/
@@ -209,20 +192,11 @@ theorem singularCochainComplexIntChainsHom_naturality {Y : TopCat.{w}} (f : X �
     Y.singularCochainComplexIntChainsHom k ≫
       singularCochainComplexMap (R := ModuleCat.of ℤ (ULift.{w} ℤ)) (k := ℤ)
         (M := ModuleCat.of ℤ k) f := by
-  ext p ψ : 3
-  -- Both sides apply to `ψ` the maps of the comparison and of `f`, which act on a cochain by
-  -- precomposition, the restriction of scalars of a morphism being that morphism.
-  have key (ψ' : ((toSSet.obj Y).chainComplex (ModuleCat.of k k)).X p ⟶ ModuleCat.of k k) :
-      (SSet.intCastChainMap k (toSSet.obj X)).f p ≫
-        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
-          ((SSet.chainComplexMap (toSSet.map f) (ModuleCat.of k k)).f p ≫ ψ') ≫
-            (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom =
-      (SSet.chainComplexMap (toSSet.map f) (ModuleCat.of ℤ (ULift.{w} ℤ))).f p ≫
-        (SSet.intCastChainMap k (toSSet.obj Y)).f p ≫
-          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ' ≫
-            (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-    rw [Functor.map_comp, SSet.chainComplexMap_f_intCastChainMap_assoc, Category.assoc]
-  exact key ψ
+  rw [singularCochainComplexIntChainsHom_def, singularCochainComplexIntChainsHom_def]
+  refine RingHom.linearYonedaObjMap_naturality _ ?_ _
+  ext p : 1
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f]
+  exact (SSet.chainComplexMap_f_intCastChainMap (toSSet.map f) p).symm
 
 variable {X} in
 /-- **Restricting a cochain to integral chains of a simplicial set over `X`.** For a map

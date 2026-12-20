@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.CellBasis
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.PushedAttachingMap
 import TauCeti.Geometry.Manifold.Morse.Deformation.Homology
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Order.Sublevel
 
 /-!
@@ -111,9 +112,8 @@ theorem singularHomologyMap_singularHomologyδ_bandCellClass
   have hup : TopPair.Hom.snd (bandUpperInclusion D) = 𝟙 _ := by
     rw [sublevelPairInclusion_snd, sublevelInclusion_eq_inclusion]
     ext y
-    rw [TopCat.ofHom_apply]
-    exact (ContinuousMap.inclusion_apply_coe _ y).trans
-      (congrArg Subtype.val (ConcreteCategory.id_apply y)).symm
+    rw [TopCat.ofHom_apply, ContinuousMap.inclusion_apply]
+    exact (congrArg Subtype.val (ConcreteCategory.id_apply y)).symm
   -- The triple's connecting map, followed by the inclusion, through `(M_c, M_{c₁-ε})`.
   have key₁ : (TopTriple.ofInclusions (X := TopCat.of M) (sublevel_mono f hab)
         (sublevel_mono f (D.le_sub_ε.trans D.sub_ε_le))).singularHomologyδ R (m + 1) m rfl ≫
