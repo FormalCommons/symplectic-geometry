@@ -32,7 +32,7 @@ theorems of `Limit/` take as hypotheses, such as
   vertex (`SymplecticGeometry.Floer.Trajectory.eventually_floerEnergyDensity_eq_atTop`);
 * the limits: `u (s, t')` tends to the orbit of the vertex at `t` as `s → ∞` and `t' → t`, for
   every real `t` (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderMap_atTop_nhds`), and the
-  loops of `u` tend to the loop of that orbit uniformly
+  loops of `u` tend to the loop of that orbit in `C(I, M)`
   (`SymplecticGeometry.Floer.Trajectory.tendsto_cylinderLoops_atTop`).
 
 Each statement has a version at `-∞`, named with `atBot` in place of `atTop`. The statements are
@@ -179,15 +179,15 @@ theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ)
       (contractiblePeriodicSolutions_subset (x.orbit i.castSucc).2.1.property))
     (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, ht⟩) t
 
-/-- At `s → ∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge uniformly to
-the loop of the orbit at its positive end. -/
+/-- At `s → ∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
+to the loop of the orbit at its positive end. -/
 theorem tendsto_cylinderLoops_atTop (i : Fin (x.domain.length + 1)) :
     Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atTop
       (𝓝 (orbitLoop (x.orbit i.succ).2.1).toContinuousMap) :=
   tendsto_cylinderLoops_of_forall_tendsto _ (x.tendsto_cylinderMap_atTop i)
 
-/-- At `s → -∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge uniformly to
-the loop of the orbit at its negative end. -/
+/-- At `s → -∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
+to the loop of the orbit at its negative end. -/
 theorem tendsto_cylinderLoops_atBot (i : Fin (x.domain.length + 1)) :
     Tendsto (cylinderLoops (x.cylinderMap i) (x.continuous_cylinderMap i)) atBot
       (𝓝 (orbitLoop (x.orbit i.castSucc).2.1).toContinuousMap) :=
