@@ -690,7 +690,7 @@ theorem sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_r
             (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN)) ≫
         (Opens.sheafRestrictPushforwardIsoPushforwardInclusion hV _).hom ≫
         (TopCat.Sheaf.pushforward _
-          (TopCat.ofHom ⟨Set.inclusion hV, continuous_inclusion hV⟩ :
+          (TopCat.ofHom (ContinuousMap.inclusion hV) :
             TopCat.of (I.interiorOpens M) ⟶ TopCat.of V)).map
           (relativeConeHomologyZeroSheafRestrictIso k hE hNI hN).hom := by
   have := ChartedSpace.locallyCompactSpace (E)
