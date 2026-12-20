@@ -71,6 +71,7 @@ def regLocusSlice {I J : Finset A} (h : I ⊆ J) : Set (𝒜.regLocus J) :=
 
 /-- A point of `X_J^reg` lies in the slice over `X_I^reg` when it lies in `Z_IJ` and its footprint
 lies in `X_I^reg`. -/
+@[simp]
 theorem mem_regLocusSlice {I J : Finset A} {h : I ⊆ J} {y : 𝒜.regLocus J} :
     y ∈ 𝒜.regLocusSlice h ↔ ∃ hy : (y : T J) ∈ kuranishiZeroSet 𝒜.kuranishi I J,
       𝒜.footprintMap h ⟨y, hy⟩ ∈ 𝒜.regLocus I :=
