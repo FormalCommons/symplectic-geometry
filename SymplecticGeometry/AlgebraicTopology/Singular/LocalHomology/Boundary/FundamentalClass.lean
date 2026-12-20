@@ -337,9 +337,9 @@ abbrev spaceTriple : TopTriple.{w} :=
 
 /-- The triple `(X, D, D ∖ {z})`. -/
 abbrev boundaryTriple : TopTriple.{w} :=
-  TopTriple.of (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+  TopTriple.of (TopCat.ofHom (ContinuousMap.subtypeVal _) :
       TopCat.of ↥({z}ᶜ : Set D) ⟶ TopCat.of D)
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ : TopCat.of D ⟶ TopCat.of X)
+    (TopCat.ofHom (ContinuousMap.subtypeVal _) : TopCat.of D ⟶ TopCat.of X)
     IsEmbedding.subtypeVal IsEmbedding.subtypeVal
 
 /-- The inclusion `m ↦ (m, 0)` of the model, as a map out of the inner pair of

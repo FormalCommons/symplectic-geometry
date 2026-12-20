@@ -22,7 +22,8 @@ inclusion along an injective map of index sets is a split monomorphism (Tau Ceti
 `TauCeti.isSplitMono_sigmaMap'`), so the map on each cellular chain group is a split monomorphism
 and the cellular chain map of the inclusion is a monomorphism of chain complexes. With
 coefficients in a ring, the inclusion sends the basis vector of each cell of `E` to the basis
-vector of the same cell of `C`, and so is injective in each degree.
+vector of the same cell of `C`, and so is injective in each degree, with image spanned by the
+basis vectors of the cells of `E`.
 
 ## Main results
 
@@ -33,6 +34,8 @@ vector of the same cell of `C`, and so is injective in each degree.
   of the same cell of `C`.
 * `Topology.RelCWComplex.Subcomplex.injective_cellularChainGroupMap_inclusion`: hence it is
   injective on each cellular chain group.
+* `Topology.RelCWComplex.Subcomplex.range_cellularChainGroupMap_inclusion`: and its image is
+  spanned by the basis vectors of the cells of `E`.
 * `Topology.RelCWComplex.Subcomplex.cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion`:
   with coefficients in an abelian category, the inclusion is the inclusion of a sub-coproduct.
 * `Topology.RelCWComplex.Subcomplex.isSplitMono_cellularChainGroupMap_inclusion`: hence it is a
@@ -88,6 +91,17 @@ theorem injective_cellularChainGroupMap_inclusion (R : Type w) [Ring R] (n : ℕ
   refine LinearMap.injective_of_linearIndependent (cellularChainBasis (E : Set X) R n).span_eq ?_
   convert (cellularChainBasis C R n).linearIndependent.comp _ Subtype.val_injective using 1
   exact funext (E.cellularChainGroupMap_inclusion_cellularChainBasis R n)
+
+/-- On cellular chains with coefficients in a ring `R`, the image of the map induced by the
+inclusion of a subcomplex `E` on the `n`-th cellular chain group is spanned by the basis vectors
+of the `n`-cells of `E`. -/
+theorem range_cellularChainGroupMap_inclusion (R : Type w) [Ring R] (n : ℕ) :
+    LinearMap.range (cellularChainGroupMap (E : Set X) C E.isCellular_inclusion
+        (ModuleCat.of R R) n).hom =
+      Submodule.span R (cellularChainBasis C R n '' E.I n) := by
+  rw [LinearMap.range_eq_map, ← (cellularChainBasis (E : Set X) R n).span_eq, Submodule.map_span,
+    ← Set.range_comp, Set.image_eq_range]
+  exact congrArg _ (congrArg _ (funext (E.cellularChainGroupMap_inclusion_cellularChainBasis R n)))
 
 section Abelian
 

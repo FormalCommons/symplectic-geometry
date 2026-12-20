@@ -349,16 +349,14 @@ the values of `Φ` (`Diffeomorph.coe_restrOpens_apply`). -/
 noncomputable def restrOpens (Φ : U₀ ≃ₘ^n⟮I, J⟯ V₀) (hU : U ≤ U₀) (hV : V ≤ V₀)
     (h : ∀ x : U₀, (x : M) ∈ U ↔ (Φ x : N) ∈ V) : U ≃ₘ^n⟮I, J⟯ V :=
   (nestedOpen hU).symm.trans
-    ((Φ.subtype (U := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ U)
-      (V := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ V) h).trans (nestedOpen hV))
+    ((Φ.subtype h).trans (nestedOpen hV))
 
 /-- `Diffeomorph.restrOpens` is Tau Ceti's `Diffeomorph.subtype` of `Φ`, between the preimages of
 `U` in `U₀` and of `V` in `V₀`, read on `U` and `V` through `Diffeomorph.nestedOpen`. -/
 theorem restrOpens_def (Φ : U₀ ≃ₘ^n⟮I, J⟯ V₀) (hU : U ≤ U₀) (hV : V ≤ V₀)
     (h : ∀ x : U₀, (x : M) ∈ U ↔ (Φ x : N) ∈ V) :
     Φ.restrOpens hU hV h = (nestedOpen hU).symm.trans
-      ((Φ.subtype (U := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ U)
-        (V := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ V) h).trans (nestedOpen hV)) :=
+      ((Φ.subtype h).trans (nestedOpen hV)) :=
   (rfl)
 
 /-- The restriction `Diffeomorph.restrOpens` of `Φ` takes the values of `Φ`. -/
@@ -368,10 +366,7 @@ theorem coe_restrOpens_apply (Φ : U₀ ≃ₘ^n⟮I, J⟯ V₀) (hU : U ≤ U�
     (Φ.restrOpens hU hV h x : N) = Φ ⟨x, hU x.property⟩ := by
   simp only [restrOpens_def, coe_trans, Function.comp_apply, nestedOpen_apply,
     nestedOpen_symm_apply]
-  exact congrArg Subtype.val <| Φ.subtype_apply_coe
-    (U := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ U)
-    (V := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ V) h
-      ⟨⟨x, hU x.property⟩, x.property⟩
+  exact congrArg Subtype.val <| Φ.subtype_apply_coe h ⟨⟨x, hU x.property⟩, x.property⟩
 
 /-- The inverse of the restriction `Diffeomorph.restrOpens` of `Φ` takes the values of the
 inverse of `Φ`. -/
@@ -381,10 +376,7 @@ theorem coe_restrOpens_symm_apply (Φ : U₀ ≃ₘ^n⟮I, J⟯ V₀) (hU : U �
     ((Φ.restrOpens hU hV h).symm y : M) = Φ.symm ⟨y, hV y.property⟩ := by
   simp only [restrOpens_def, symm_trans', symm_symm, coe_trans, Function.comp_apply,
     nestedOpen_symm_apply, nestedOpen_apply]
-  exact congrArg Subtype.val <| Φ.subtype_symm_apply_coe
-    (U := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ U)
-    (V := Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ V) h
-      ⟨⟨y, hV y.property⟩, y.property⟩
+  exact congrArg Subtype.val <| Φ.subtype_symm_apply_coe h ⟨⟨y, hV y.property⟩, y.property⟩
 
 end RestrOpens
 

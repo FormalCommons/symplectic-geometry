@@ -112,7 +112,7 @@ theorem exists_diffeotopy_mem_diffeomorphStabilizer_eqOn [CompactSpace M] (hσ :
     (hsurj : ∀ f : ((singularChains ℤ).obj (.of Q)).homology 1 →+ ℝ,
       ∃ c : deRhamCohomology I M 1, (deRhamCohomology.homologyPeriod c).comp
         (ContinuousMap.singularHomologyMap ℤ 1
-          (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))).toAddMonoidHom = f) :
+          (ContinuousMap.subtypeVal _ : C(Q, M))).toAddMonoidHom = f) :
     ∃ N : Opens M, Q ⊆ N ∧ N ≤ U ∧ ∃ Ψ : Diffeotopy I ∞ M,
       (∀ t, Ψ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ) ∧
       ∀ t, ∀ x : U, (x : M) ∈ N → Ψ (t, x) = φ (t, x) := by
@@ -181,7 +181,7 @@ theorem exists_symplectic_extension_and_hamiltonian_extension [CompactSpace M]
     ((∀ f : ((singularChains ℤ).obj (.of Q)).homology 1 →+ ℝ,
       ∃ c : deRhamCohomology I M 1, (deRhamCohomology.homologyPeriod c).comp
         (ContinuousMap.singularHomologyMap ℤ 1
-          (⟨Subtype.val, continuous_subtypeVal⟩ : C(Q, M))).toAddMonoidHom = f) →
+          (ContinuousMap.subtypeVal _ : C(Q, M))).toAddMonoidHom = f) →
       ∃ N : Opens M, Q ⊆ N ∧ N ≤ U ∧ ∃ Ψ : Diffeotopy I ∞ M,
         (∀ t, Ψ.timeSlice t ∈ SmoothForm.diffeomorphStabilizer σ) ∧
         ∀ t, ∀ x : U, (x : M) ∈ N → Ψ (t, x) = φ (t, x)) ∧

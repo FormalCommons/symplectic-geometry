@@ -9,6 +9,7 @@ public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Sets.Opens
+public import TauCeti.Topology.Sets.Opens.SubtypeVal
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
 
@@ -175,7 +176,7 @@ sheaves on the same space, not on `(Opens.toTopCat X).obj U`, which agrees with 
 only by unfolding `Opens.toTopCat`. -/
 noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
     (sheafEquivKSheaf C X).inverse ⋙ U.sheafRestrict ≅
-      KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+      KSheaf.pullback (ofHom U.subtypeVal)
           Subtype.val_injective ⋙
         (sheafEquivKSheaf C (TopCat.of U)).inverse :=
   NatIso.ofComponents
@@ -205,7 +206,7 @@ the comparison `sheafEquivKSheafInverseSheafRestrictIso` with the morphism of sh
 gives sends a section over an open `V ⊆ U` to a section of the sheaf of `G` whose component on a
 compact `L ⊆ V` is the component of the given section on `j(L)` followed by `φ` on `L`. -/
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
-    (φ : (KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+    (φ : (KSheaf.pullback (ofHom U.subtypeVal)
       Subtype.val_injective).obj F ⟶ G) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
@@ -226,7 +227,7 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
 -- no lemma applies to the factors: the lemma is not a `simp` lemma, and its `_assoc` form is
 -- stated by hand.
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_assoc
-    (φ : (KSheaf.pullback (ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
+    (φ : (KSheaf.pullback (ofHom U.subtypeVal)
       Subtype.val_injective).obj F ⟶ G) {Z : C} (h : G.obj.obj (op L) ⟶ Z) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫

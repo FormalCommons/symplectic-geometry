@@ -10,10 +10,10 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import Mathlib.Algebra.Homology.ModelCategory.Lifting
-import Mathlib.CategoryTheory.Abelian.Exact
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.KProjective
 import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
 import TauCeti.Algebra.Homology.Embedding.CochainComplex
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Lifting monomorphisms with projective cokernel against surjective quasi-isomorphisms
@@ -88,8 +88,7 @@ theorem hasLiftingProperty_of_isKProjective {A B X Y Q : CochainComplex C ℤ} (
       have := hS.hasLiftingProperty_f (p.f n)
       infer_instance
     have hK : (kernel p).Acyclic :=
-      (ShortComplex.ShortExact.mk' (ShortComplex.exact_kernel p) inferInstance
-        (inferInstance : Epi p)).acyclic_X₁ (by dsimp; infer_instance)
+      (TauCeti.kernelSequence_shortExact p).acyclic_X₁ (by rwa [ShortComplex.kernelSequence_g])
     obtain ⟨α, hα⟩ := IsKProjective.eq_δ_of_cocycle
       (Lifting.cocycle₁ sq (fun n ↦ { l := (sq' n).lift }) hQ (kernelIsKernel p)
         (hι := kernel.condition p)) hK 0 (by simp)
