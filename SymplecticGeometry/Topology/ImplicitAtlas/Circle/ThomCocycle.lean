@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Basic
 public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
 import TauCeti.Topology.VectorBundle.Orientation.ThomClass
 import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
