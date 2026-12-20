@@ -14,7 +14,8 @@ public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeCha
 Applying a ring homomorphism `f : R →+* S` to each coefficient sends the ordered simplicial chains
 of an abstract simplicial complex with coefficients in `R`, Tau Ceti's
 `TauCeti.OrderedSimplicialChain`, to those with coefficients in `S`. This file shows that this
-commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and, for an
+commutes with the boundary (`TauCeti.OrderedSimplicialChain.boundary_mapRange`) and with the chain
+map of a simplicial map (`TauCeti.OrderedSimplicialChain.map_mapRange`), and, for an
 injective `f`, preserves and reflects being supported on a family of faces
 (`TauCeti.OrderedSimplicialChain.mapRange_mem_supportedOn_iff`) and being a relative top cycle of
 a pseudomanifold (`PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`). So a ring
@@ -31,6 +32,8 @@ isomorphism identifies the relative top cycles with coefficients in the two ring
 
 * `TauCeti.OrderedSimplicialChain.boundary_mapRange`: a change of coefficients commutes with the
   boundary.
+* `TauCeti.OrderedSimplicialChain.map_mapRange`: a change of coefficients commutes with the chain
+  map of a simplicial map.
 * `PreAbstractSimplicialComplex.mapRange_mem_relativeTopCycles_iff`: an injective change of
   coefficients preserves and reflects relative top cycles.
 -/
@@ -58,6 +61,32 @@ theorem boundary_mapRange (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain 
   | single c a =>
     ext τ
     simp [boundary_single, Finsupp.single_apply, apply_ite f]
+
+/-- Applying a ring homomorphism to the coefficients of the chain of a tuple of vertices gives
+the chain of the same tuple: its coefficients are signs of permutations, or `0`. -/
+@[simp]
+theorem mapRange_tupleChain (f : R →+* S) {n : ℕ} (g : Fin (n + 1) → ι) :
+    Finsupp.mapRange f f.map_zero (tupleChain (K := K) R g) = tupleChain S g := by
+  ext c
+  rw [Finsupp.mapRange_apply, tupleChain_apply_eq_dite, tupleChain_apply_eq_dite]
+  split_ifs <;> simp
+
+/-- Applying a ring homomorphism to the coefficients of ordered simplicial chains commutes with
+the chain map of a simplicial map. -/
+theorem map_mapRange {κ : Type*} [LinearOrder κ] {L : _root_.AbstractSimplicialComplex κ}
+    (φ : PreAbstractSimplicialComplex.SimplicialMap
+      K.toPreAbstractSimplicialComplex L.toPreAbstractSimplicialComplex)
+    (f : R →+* S) (n : ℕ) (c : OrderedSimplicialChain K R n) :
+    map S φ n (Finsupp.mapRange f f.map_zero c) = Finsupp.mapRange f f.map_zero (map R φ n c) := by
+  induction c using Finsupp.induction_linear with
+  | zero => simp
+  | add a b ha hb => rw [Finsupp.mapRange_add (map_add f), map_add, map_add, ha, hb,
+      Finsupp.mapRange_add (map_add f)]
+  | single c a =>
+    ext d
+    rw [Finsupp.mapRange_single, map_single, map_single, _root_.smul_apply,
+      Finsupp.mapRange_apply, _root_.smul_apply, ← mapRange_tupleChain f, Finsupp.mapRange_apply,
+      smul_eq_mul, smul_eq_mul, map_mul]
 
 omit [LinearOrder ι] in
 /-- For an injective ring homomorphism `f`, a chain is supported on `M` exactly when its image

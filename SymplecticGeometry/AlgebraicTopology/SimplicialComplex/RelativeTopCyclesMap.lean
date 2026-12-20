@@ -1,0 +1,194 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
+import TauCeti.Algebra.Homology.ModuleCat.Basic
+
+/-!
+# Functoriality of relative top cycles
+
+Let `f : ι → κ` be a vertex map sending the faces of a precomplex `K` to faces of `K'`, and the
+faces of the boundary subcomplex `K.pseudomanifoldBoundary k` to faces of
+`K'.pseudomanifoldBoundary k`. The ordered chain map of the simplicial map
+`PreAbstractSimplicialComplex.addSingletonsMap f _` commutes with the boundary, so it sends the
+relative top cycles of `K` to those of `K'`. This file makes this a linear map
+`PreAbstractSimplicialComplex.relativeTopCyclesMap` and shows that it is compatible with the two
+identifications of relative top cycles used in the library:
+
+* with top-degree relative homology (`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology`):
+  for a simplicial map `g : A → A'` of ambient complexes, the map of relative top cycles is the map
+  in homology of the relative chain map of `g`;
+* with a change of coefficients (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
+
+No injectivity of `f` is needed. When `f` is strictly increasing, the map keeps the coefficient of
+each simplex and moves its vertex set by `f`; the case `f = Subtype.val` is
+`PreAbstractSimplicialComplex.map_addSingletonsMap_val_mem_relativeTopCycles_iff`.
+
+## Main definitions
+
+* `PreAbstractSimplicialComplex.relativeTopCyclesMap`: the linear map between relative top cycles
+  given by the chain map of `addSingletonsMap f _`.
+
+## Main results
+
+* `PreAbstractSimplicialComplex.map_addSingletonsMap_mem_relativeTopCycles`: the chain map sends
+  relative top cycles to relative top cycles.
+* `PreAbstractSimplicialComplex.toFinsetFinsupp_relativeTopCyclesMap_apply`: for a strictly
+  increasing `f`, the map on functions on finite sets of vertices.
+* `PreAbstractSimplicialComplex.relativeMap_relativeTopCyclesToRelativeChain`: the classes of
+  relative top cycles as relative chains are natural.
+* `PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology_relativeTopCyclesMap`: the
+  identification with top-degree relative homology carries `relativeTopCyclesMap` to the map in
+  homology of `TauCeti.relativeOrderedSimplicialChainComplexSimplicialMap`.
+* `PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv_relativeTopCyclesMap`: the map commutes
+  with a change of coefficients.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §8.7.1–8.7.2,
+  where the orientation modules of the strata of a cell are relative top cycles of subcomplexes.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory TauCeti TauCeti.OrderedSimplicialChain
+
+universe u v w
+
+namespace PreAbstractSimplicialComplex
+
+section Map
+
+variable {ι κ : Type*} [LinearOrder ι] [LinearOrder κ] {K : PreAbstractSimplicialComplex ι}
+  {K' : PreAbstractSimplicialComplex κ} {f : ι → κ} {R : Type*} [Ring R] {k : ℕ}
+
+/-- If a vertex map `f` sends the faces of `K` to faces of `K'`, and the faces of the boundary
+subcomplex of `K` to faces of the boundary subcomplex of `K'`, then the chain map of
+`addSingletonsMap f hK` sends relative top cycles of `K` to relative top cycles of `K'`. -/
+theorem map_addSingletonsMap_mem_relativeTopCycles (hK : K.map f ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k)
+    {z : OrderedSimplicialChain (addSingletons ι K) R k} (hz : z ∈ K.relativeTopCycles R k) :
+    OrderedSimplicialChain.map R (addSingletonsMap f hK) k z ∈ K'.relativeTopCycles R k := by
+  have hK' : K.map (addSingletonsMap f hK) ≤ K' := by rwa [coe_addSingletonsMap]
+  have hB' : (K.pseudomanifoldBoundary k).map (addSingletonsMap f hK) ≤
+      K'.pseudomanifoldBoundary k := by rwa [coe_addSingletonsMap]
+  cases k with
+  | zero =>
+    rw [relativeTopCycles_zero] at hz ⊢
+    exact map_mem_supportedOn _ hK' hz
+  | succ n =>
+    rw [relativeTopCycles_succ, Submodule.mem_inf, Submodule.mem_comap] at hz ⊢
+    refine ⟨map_mem_supportedOn _ hK' hz.1, ?_⟩
+    rw [← LinearMap.comp_apply, boundary_comp_map, LinearMap.comp_apply]
+    exact map_mem_supportedOn _ hB' hz.2
+
+variable (R) in
+/-- The linear map from the relative top cycles of `K` to those of `K'` given by the chain map
+of `addSingletonsMap f hK`, for a vertex map `f` sending the faces of `K` to faces of `K'` and
+the faces of the boundary subcomplex of `K` to faces of that of `K'`. -/
+def relativeTopCyclesMap (hK : K.map f ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k) :
+    K.relativeTopCycles R k →ₗ[R] K'.relativeTopCycles R k :=
+  (OrderedSimplicialChain.map R (addSingletonsMap f hK) k).restrict fun _ ↦
+    map_addSingletonsMap_mem_relativeTopCycles hK hB
+
+/-- The underlying chain of the image of a relative top cycle under `relativeTopCyclesMap` is its
+image under the chain map of `addSingletonsMap f hK`. -/
+@[simp]
+theorem coe_relativeTopCyclesMap_apply (hK : K.map f ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k)
+    (z : K.relativeTopCycles R k) :
+    (relativeTopCyclesMap R hK hB z : OrderedSimplicialChain (addSingletons κ K') R k) =
+      OrderedSimplicialChain.map R (addSingletonsMap f hK) k z :=
+  (rfl)
+
+/-- For a strictly increasing vertex map `f`, on functions on finite sets of vertices,
+`relativeTopCyclesMap` keeps the coefficient of each simplex and moves its vertex set by `f`. -/
+theorem toFinsetFinsupp_relativeTopCyclesMap_apply (hf : StrictMono f) (hK : K.map f ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k)
+    (z : K.relativeTopCycles R k) :
+    toFinsetFinsupp R k
+        (relativeTopCyclesMap R hK hB z : OrderedSimplicialChain (addSingletons κ K') R k) =
+      Finsupp.mapDomain (Finset.image f)
+        (toFinsetFinsupp R k (z : OrderedSimplicialChain (addSingletons ι K) R k)) := by
+  rw [coe_relativeTopCyclesMap_apply, toFinsetFinsupp_map_of_strictMonoOn R _ fun _ _ ↦
+    (strictMono_addSingletonsMap hf hK).strictMonoOn _, coe_addSingletonsMap]
+
+/-- `relativeTopCyclesMap` commutes with the change of coefficients along a ring isomorphism
+`e : R ≃+* S`. -/
+theorem relativeTopCyclesAddEquiv_relativeTopCyclesMap {S : Type*} [Ring S] (e : R ≃+* S)
+    (hK : K.map f ≤ K') (hB : (K.pseudomanifoldBoundary k).map f ≤ K'.pseudomanifoldBoundary k)
+    (z : K.relativeTopCycles R k) :
+    K'.relativeTopCyclesAddEquiv e k (relativeTopCyclesMap R hK hB z) =
+      relativeTopCyclesMap S hK hB (K.relativeTopCyclesAddEquiv e k z) :=
+  Subtype.ext <| by
+    rw [coe_relativeTopCyclesAddEquiv_apply, coe_relativeTopCyclesMap_apply,
+      coe_relativeTopCyclesMap_apply, coe_relativeTopCyclesAddEquiv_apply]
+    exact (map_mapRange _ (e : R →+* S) k _).symm
+
+end Map
+
+section Homology
+
+variable {ι κ : Type u} [LinearOrder ι] [LinearOrder κ] {K : PreAbstractSimplicialComplex ι}
+  {K' : PreAbstractSimplicialComplex κ} {A : AbstractSimplicialComplex ι}
+  {A' : AbstractSimplicialComplex κ}
+  {g : SimplicialMap A.toPreAbstractSimplicialComplex A'.toPreAbstractSimplicialComplex}
+  {R : Type v} [Ring R] {k : ℕ}
+
+/-- For a simplicial map `g : A → A'` of ambient complexes, the class as a relative chain of the
+image of a relative top cycle under `relativeTopCyclesMap` is the image of its class under the
+induced map of relative chains. -/
+theorem relativeMap_relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstractSimplicialComplex)
+    (hKA' : K' ≤ A'.toPreAbstractSimplicialComplex) (hK : K.map g ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map g ≤ K'.pseudomanifoldBoundary k)
+    (z : K.relativeTopCycles R k) :
+    relativeMap g hK hB k (relativeTopCyclesToRelativeChain hKA k z) =
+      relativeTopCyclesToRelativeChain hKA' k (relativeTopCyclesMap R hK hB z) := by
+  rw [relativeTopCyclesToRelativeChain_apply, relativeTopCyclesToRelativeChain_apply,
+    relativeMap_mk]
+  refine congrArg Submodule.Quotient.mk (Subtype.ext ?_)
+  simp only [coe_mapOn_apply, coe_relativeTopCyclesMap_apply]
+  rw [← LinearMap.comp_apply, ← OrderedSimplicialChain.map_comp, ← LinearMap.comp_apply,
+    ← OrderedSimplicialChain.map_comp]
+  congr 2
+  exact DFunLike.ext _ _ fun v ↦ by simp
+
+/-- The identification of relative top cycles with top-degree relative homology is natural: for
+a simplicial map `g : A → A'` of ambient complexes sending the faces of `K` to faces of `K'` and
+the faces of the boundary subcomplex of `K` to faces of that of `K'`, it carries
+`relativeTopCyclesMap` to the map in degree `k` of the homology of the induced chain map of
+relative chains. -/
+theorem relativeTopCyclesEquivHomology_relativeTopCyclesMap
+    (hKA : K ≤ A.toPreAbstractSimplicialComplex) (hKA' : K' ≤ A'.toPreAbstractSimplicialComplex)
+    (hk : ∀ σ ∈ K, σ.card ≤ k + 1) (hk' : ∀ σ ∈ K', σ.card ≤ k + 1) (hK : K.map g ≤ K')
+    (hB : (K.pseudomanifoldBoundary k).map g ≤ K'.pseudomanifoldBoundary k)
+    (z : K.relativeTopCycles R k) :
+    relativeTopCyclesEquivHomology hKA' hk' (relativeTopCyclesMap R hK hB z) =
+      HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexSimplicialMap R g hK hB)
+        k (relativeTopCyclesEquivHomology hKA hk z) := by
+  have hz := (mem_range_relativeTopCyclesToRelativeChain_iff hKA _).mp ⟨z, rfl⟩
+  rw [← homologyπ_eq_relativeTopCyclesEquivHomology hKA hk
+    (HomologicalComplex.iCycles_moduleCatCyclesMk (hm := rfl) (hx := hz)),
+    ← ConcreteCategory.comp_apply,
+    HomologicalComplex.homologyπ_naturality, ConcreteCategory.comp_apply]
+  refine (homologyπ_eq_relativeTopCyclesEquivHomology hKA' hk' ?_).symm
+  rw [← ConcreteCategory.comp_apply, HomologicalComplex.cyclesMap_i, ConcreteCategory.comp_apply,
+    HomologicalComplex.iCycles_moduleCatCyclesMk,
+    ← relativeMap_relativeTopCyclesToRelativeChain hKA,
+    relativeOrderedSimplicialChainComplexSimplicialMap_f, ModuleCat.ofHom_apply]
+
+end Homology
+
+end PreAbstractSimplicialComplex
+
+end
