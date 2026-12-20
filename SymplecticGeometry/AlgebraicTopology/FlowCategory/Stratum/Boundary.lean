@@ -27,6 +27,7 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
   product of the top strata of the two sides of a product map, and the face of the top stratum
   along a face map, are boundary strata when their factors lie in the support; more generally,
   `FlowModule.face_mem_boundaryStrata`: the face of any stratum of `W` along a face map is one.
+* `FlowModule.mem_boundaryStrata_of_le`: a stratum of `W` below a boundary stratum is one.
 * `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
   fewer boundary strata.
 * `FlowModule.factorLT W empty t' t`: `t'` is a factor of a boundary stratum of `W` at `t`.
@@ -71,6 +72,12 @@ variable {W empty t} in
 /-- A stratum is a boundary stratum of `W` when it is a stratum of `W` other than the top one. -/
 lemma mem_boundaryStrata_iff {s : Stratum t} :
     s ∈ W.boundaryStrata empty t ↔ s ∈ W.strata empty t ∧ s ≠ Stratum.top t := Iff.rfl
+
+variable {W empty t} in
+/-- A stratum of `W` below a boundary stratum of `W` is a boundary stratum of `W`. -/
+lemma mem_boundaryStrata_of_le {s s' : Stratum t} (hs : s ∈ W.strata empty t) (hle : s ≤ s')
+    (hs' : s' ∈ W.boundaryStrata empty t) : s ∈ W.boundaryStrata empty t :=
+  mem_boundaryStrata_iff.2 ⟨hs, ne_top_of_le_ne_top (mem_boundaryStrata_iff.1 hs').2 hle⟩
 
 variable {W empty t} in
 /-- A flow module has no boundary strata at a triple outside its support. -/
