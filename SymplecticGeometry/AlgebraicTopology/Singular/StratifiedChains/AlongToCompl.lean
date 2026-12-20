@@ -6,8 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
-import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
-import TauCeti.Topology.Stratification.Dimension
 
 /-!
 # The map from the stratified chains along a family of sets to the chains of `(M, M \ A)`

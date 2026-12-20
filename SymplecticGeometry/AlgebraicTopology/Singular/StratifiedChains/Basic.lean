@@ -617,7 +617,6 @@ theorem stratifiedChainsι_stratifiedChainsToPointCompl_f_succ (s : S) (i j n : 
 
 end Abelian
 
-
 end Interior
 
 /-! ### The map to the mapping cone at a boundary point -/
