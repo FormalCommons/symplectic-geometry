@@ -92,8 +92,8 @@ variable [VectorBundle ℝ F V] {M : Type*} [TopologicalSpace M] [Nonempty M]
 variable (s J) in
 /-- The lift of a chart `e₀` of the zero set of `f_J` in the half-space `{(y, v) | 0 ≤ y₀}` to a
 chart of the thickening `X_J`: the restriction of `e₀` to the thickening in a chart, composed with
-the inverse of `thickeningChart`. Its source is the set of points of `X_J` over
-`φ.source ∩ e.baseSet` whose image in the chart lies in the source of `e₀`
+`thickeningChart`, that is, lifted along the inverse of `thickeningChart`. Its source is the set of
+points of `X_J` over `φ.source ∩ e.baseSet` whose image in the chart lies in the source of `e₀`
 (`SectionThickeningIndex.liftHalfSpaceChart_source`), and on it the lift reads `e₀` through
 `thickeningChart` (`SectionThickeningIndex.liftHalfSpaceChart_thickeningChart_symm`). -/
 noncomputable def liftHalfSpaceChart (b₀ : B) [Nonempty (thickeningInChart s J b₀)]
@@ -123,6 +123,7 @@ theorem liftHalfSpaceChart_source :
 
 /-- At the point of `X_J` with coordinates `q`, the lift `liftHalfSpaceChart s J b₀ e₀` takes the
 value of `e₀` at `q`. -/
+@[simp]
 theorem liftHalfSpaceChart_thickeningChart_symm (q : thickeningInChart s J b₀) :
     liftHalfSpaceChart s J b₀ e₀ ((thickeningChart s J b₀).symm q : thickening s J) =
       e₀ (inclusion (thickeningInChart_subset_zeroSet_halfSpace b₀) q) := by
