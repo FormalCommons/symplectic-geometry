@@ -52,7 +52,10 @@ action by isometries `TauCeti.Sphere.instMulActionOfIsIsometricSMul`
 (`TauCeti.CharacterLine.isHomeomorph_smul_sphere`). The same holds for its action by
 multiplication on the unit circle of `ℂ` lifted to any universe, `ULift ℂ`
 (`Circle.isHomeomorph_smul_sphere_ulift`), the model fibre of a line bundle associated with a
-principal `Circle`-bundle over a base in that universe.
+principal `Circle`-bundle over a base in that universe. Both follow from one lemma,
+`Circle.isHomeomorph_smul_sphere_of_injective`: the orbit maps of a distributive, continuous and
+isometric action of `Circle` on a normed group are homeomorphisms onto its unit sphere, as soon as
+an injective, norm-preserving map to `ℂ` turns the action of `g` into multiplication by `g`.
 
 The inner products built from those of `ℂ` and the linear isometry `toComplexLIE` follow Tau
 Ceti's model of the determinant line of a `Spinᶜ` structure,
@@ -73,6 +76,35 @@ public section
 noncomputable section
 
 open Module
+
+namespace Circle
+
+/-- **The circle acts simply transitively on a unit sphere that it identifies with its own.**
+Let `Circle` act distributively, continuously and by isometries on a normed group `F`, and let
+`e : F → ℂ` be injective, preserve the norm and send the action of `g` to multiplication by `g`.
+Then for every unit vector `v` of `F`, the orbit map `g ↦ g • v` is a homeomorphism from `Circle`
+onto the unit sphere of `F`, for the action by isometries
+`TauCeti.Sphere.instMulActionOfIsIsometricSMul`. -/
+theorem isHomeomorph_smul_sphere_of_injective {F : Type*} [NormedAddGroup F]
+    [DistribMulAction Circle F] [IsIsometricSMul Circle F] [ContinuousSMul Circle F]
+    {e : F → ℂ} (he : Function.Injective e) (norm_e : ∀ x, ‖e x‖ = ‖x‖)
+    (e_smul : ∀ (g : Circle) x, e (g • x) = g * e x) (v : Metric.sphere (0 : F) 1) :
+    IsHomeomorph fun g : Circle ↦ g • v := by
+  have hv : e v ≠ 0 := by
+    rw [← norm_ne_zero_iff, norm_e, norm_eq_of_mem_sphere]
+    exact one_ne_zero
+  have hsmul (g : Circle) : e ((g • v : Metric.sphere (0 : F) 1) : F) = g * e v := by
+    rw [TauCeti.Sphere.coe_smul_of_isIsometricSMul, e_smul]
+  refine isHomeomorph_iff_continuous_bijective.2 ⟨continuous_id.smul continuous_const,
+    fun g h hgh ↦ Circle.ext (mul_right_cancel₀ hv ?_), fun w ↦ ?_⟩
+  · rw [← hsmul, ← hsmul]
+    exact congrArg (fun u : Metric.sphere (0 : F) 1 ↦ e u) hgh
+  · have hw : ‖e w‖ = 1 := by rw [norm_e, norm_eq_of_mem_sphere]
+    refine ⟨⟨e w / e v, mem_sphere_zero_iff_norm.2 ?_⟩, Subtype.ext (he ?_)⟩
+    · rw [norm_div, hw, norm_e, norm_eq_of_mem_sphere, div_one]
+    · exact (hsmul _).trans (div_mul_cancel₀ _ hv)
+
+end Circle
 
 namespace TauCeti
 
@@ -233,24 +265,9 @@ local notation "𝕃₁" => CharacterLine (ContinuousMonoidHom.id Circle ^ (1 : 
 every unit vector `v` of the line of the character `z ↦ z` of the circle, the orbit map
 `g ↦ g • v` is a homeomorphism from `Circle` onto the unit sphere. -/
 theorem isHomeomorph_smul_sphere (v : Metric.sphere (0 : 𝕃₁) 1) :
-    IsHomeomorph fun g : Circle ↦ g • v := by
-  have hv : toComplex _ (v : 𝕃₁) ≠ 0 := by
-    rw [← norm_ne_zero_iff, norm_toComplex, norm_eq_of_mem_sphere]
-    exact one_ne_zero
-  have hsmul (g : Circle) :
-      toComplex _ ((g • v : Metric.sphere _ 1) : 𝕃₁) = g * toComplex _ (v : 𝕃₁) := by
-    rw [Sphere.coe_smul_of_isIsometricSMul, toComplex_smul_id_zpow, zpow_one]
-  refine isHomeomorph_iff_continuous_bijective.2 ⟨continuous_id.smul continuous_const,
-    fun g h hgh ↦ Circle.ext (mul_right_cancel₀ hv ?_), fun w ↦ ?_⟩
-  · rw [← hsmul, ← hsmul]
-    exact congrArg (fun u : Metric.sphere _ 1 ↦ toComplex _ (u : 𝕃₁)) hgh
-  · have hw : ‖toComplex _ (w : 𝕃₁)‖ = 1 := by
-      rw [norm_toComplex, norm_eq_of_mem_sphere]
-    refine ⟨⟨toComplex _ (w : 𝕃₁) / toComplex _ (v : 𝕃₁),
-      mem_sphere_zero_iff_norm.2 ?_⟩, ?_⟩
-    · rw [norm_div, hw, norm_toComplex, norm_eq_of_mem_sphere, div_one]
-    · refine Subtype.ext ((toComplex _).injective ?_)
-      exact (hsmul _).trans (div_mul_cancel₀ _ hv)
+    IsHomeomorph fun g : Circle ↦ g • v :=
+  Circle.isHomeomorph_smul_sphere_of_injective (toComplex _).injective norm_toComplex
+    (fun g w ↦ by rw [toComplex_smul_id_zpow, zpow_one]) v
 
 end CharacterLine
 
@@ -274,22 +291,9 @@ every unit vector `v` of `ULift ℂ`, the orbit map `g ↦ g • v` is a homeomo
 onto the unit sphere. The action on the sphere is the one by isometries
 `TauCeti.Sphere.instMulActionOfIsIsometricSMul`, of Mathlib's action `g • up w = up (g * w)`. -/
 theorem isHomeomorph_smul_sphere_ulift (v : Metric.sphere (0 : ULift.{u} ℂ) 1) :
-    IsHomeomorph fun g : Circle ↦ g • v := by
-  have hv : (v : ULift.{u} ℂ).down ≠ 0 := by
-    rw [← norm_ne_zero_iff, ← ULift.norm_def, norm_eq_of_mem_sphere]
-    exact one_ne_zero
-  have hsmul (g : Circle) :
-      ((g • v : Metric.sphere _ 1) : ULift.{u} ℂ).down = g * (v : ULift.{u} ℂ).down := by
-    rw [TauCeti.Sphere.coe_smul_of_isIsometricSMul, Circle.smul_def, ULift.smul_down, smul_eq_mul]
-  refine isHomeomorph_iff_continuous_bijective.2 ⟨continuous_id.smul continuous_const,
-    fun g h hgh ↦ Circle.ext (mul_right_cancel₀ hv ?_), fun w ↦ ?_⟩
-  · rw [← hsmul, ← hsmul]
-    exact congrArg (fun u : Metric.sphere _ 1 ↦ (u : ULift.{u} ℂ).down) hgh
-  · have hw : ‖(w : ULift.{u} ℂ).down‖ = 1 := by
-      rw [← ULift.norm_def, norm_eq_of_mem_sphere]
-    refine ⟨⟨(w : ULift.{u} ℂ).down / (v : ULift.{u} ℂ).down, mem_sphere_zero_iff_norm.2 ?_⟩, ?_⟩
-    · rw [norm_div, hw, ← ULift.norm_def, norm_eq_of_mem_sphere, div_one]
-    · exact Subtype.ext (ULift.ext ((hsmul _).trans (div_mul_cancel₀ _ hv)))
+    IsHomeomorph fun g : Circle ↦ g • v :=
+  isHomeomorph_smul_sphere_of_injective ULift.down_injective (fun x ↦ (ULift.norm_def x).symm)
+    (fun g x ↦ by rw [Circle.smul_def, ULift.smul_down, smul_eq_mul]) v
 
 end Circle
 
