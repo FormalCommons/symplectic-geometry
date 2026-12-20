@@ -423,6 +423,17 @@ theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
   ext v
   rw [pullback_apply, pullback_apply]
 
+/-- The pullback along an isomorphism depends on it only through its function on points: two
+isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
+the same pullback. -/
+theorem pullback_congr (α : Datum I M g n) (e : α.E) {m m' : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} {ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking} (h : ⇑ψ = ⇑φ)
+    (u : (Σ i, X i) → M) : α.pullback e ψ u = α.pullback e φ u := by
+  funext z
+  ext v
+  rw [pullback_apply, pullback_apply, h]
+
 /-- **The pullback is smooth in the target point.** At a fixed point `z` of the curve, the
 pullback for the constant map with value `y`, read in the trivialization of the tangent bundle of
 `M` at `y₀`, is smooth in `y` on the chart source at `y₀`. -/
