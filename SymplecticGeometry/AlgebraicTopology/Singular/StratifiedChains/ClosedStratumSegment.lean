@@ -73,7 +73,7 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 `Y = M^{≤t}` at `p`, of dimension `dim t - 1`, to the relative chains of `(Y, Y \ c.segment)` with
 coefficients in the line of `t`, for collar data `c` of `M^{<t}` in `Y` at `p`: the case
 `A = c.segment` of `closedStratumBoundaryToCompl`. It is the map
-`closedStratumBoundaryToBoundaryCompl`, followed by the identification of the relative
+`closedStratumBoundaryToBoundaryPointChains`, followed by the identification of the relative
 chains of `M^{<t}` with those of `M^{<t}` as a subset of `Y`, and by the map induced by the
 inclusion of pairs into `(Y, Y \ c.segment)` (`closedStratumBoundaryToSegmentCompl_def`). -/
 def closedStratumBoundaryToSegmentCompl :
@@ -90,7 +90,7 @@ theorem closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl :
 
 theorem closedStratumBoundaryToSegmentCompl_def :
     closedStratumBoundaryToSegmentCompl p L h c =
-      closedStratumBoundaryToBoundaryCompl p L h ≫
+      closedStratumBoundaryToBoundaryPointChains p L h ≫
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.inclusionToCompl c.preimage_val_inter_preimage_val_segment_subset) := by
