@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 import Mathlib.Tactic.LinearCombination
+import TauCeti.Data.Finset.Basic
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finset.Sort
 import SymplecticGeometry.Order.Extension.Linear
@@ -52,6 +53,11 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 * `TauCeti.IntervalDiagram.flagFaceSum_single_of_two_le`,
   `TauCeti.IntervalDiagram.flagFaceSum_single_of_card_le_one`: the value of the face operator on
   the function `Finsupp.single s n`.
+* `TauCeti.IntervalDiagram.flagFaceSum_flagFaceSum`: the face operator squares to zero. The
+  faces `(s.erase v).erase w` and `(s.erase w).erase v` agree and come with opposite signs
+  (`Finset.neg_one_pow_card_filter_lt_mul_erase`). The proof adapts Tau Ceti's
+  `CategoryTheory.Functor.orderedCechD_comp_orderedCechD`, which pairs the same terms for the
+  ordered Čech differential.
 * `TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr`: the face operator commutes with a
   relabelling of the vertices that is strictly monotone on each set in the support.
 * `TauCeti.IntervalDiagram.flagFaceSum_single_eq_sum_fin`: the faces of a set, indexed by the
@@ -167,6 +173,46 @@ lemma flagFaceSum_apply_eq_zero {f : Finset α →₀ ℤ} {ρ : Finset α}
     rw [smul_apply,
       Finsupp.single_eq_of_ne fun he : ρ = s.erase v => h s hs (he ▸ erase_subset v s), smul_zero]
   · rw [zero_apply, smul_zero]
+
+/-- The face operator squares to zero: `∂ ∘ ∂ = 0` on functions on finite sets. -/
+@[simp]
+theorem flagFaceSum_flagFaceSum (f : Finset α →₀ ℤ) : flagFaceSum (flagFaceSum f) = 0 := by
+  induction f using Finsupp.induction_linear with
+  | zero => simp only [map_zero]
+  | add f g hf hg => rw [map_add, map_add, hf, hg, add_zero]
+  | single s n =>
+    rcases le_or_gt #s 1 with h1 | h1
+    · rw [flagFaceSum_single_of_card_le_one h1, map_zero]
+    rw [flagFaceSum_single_of_two_le h1, map_zsmul, map_sum]
+    rcases (show 2 ≤ #s from h1).eq_or_lt with h2 | h3
+    · refine smul_eq_zero_of_right _ (sum_eq_zero fun v hv ↦ ?_)
+      rw [map_zsmul, flagFaceSum_single_of_card_le_one (by rw [card_erase_of_mem hv]; omega),
+        smul_zero]
+    refine smul_eq_zero_of_right _ ?_
+    have hF : ∀ v ∈ s, ((-1 : ℤ) ^ #{j ∈ s | j < v}) •
+        flagFaceSum (Finsupp.single (s.erase v) 1) =
+          ∑ w ∈ s.erase v, ((-1 : ℤ) ^ #{j ∈ s | j < v} * (-1) ^ #{j ∈ s.erase v | j < w}) •
+            Finsupp.single ((s.erase v).erase w) 1 := fun v hv ↦ by
+      rw [flagFaceSum_single_of_two_le (by rw [card_erase_of_mem hv]; omega), one_smul,
+        smul_sum]
+      simp only [mul_smul]
+    simp only [map_zsmul]
+    rw [sum_congr rfl hF, sum_sigma']
+    refine sum_involution (fun x _ ↦ ⟨x.2, x.1⟩) (fun x hx ↦ ?_) (fun x hx _ h ↦ ?_)
+      (fun x hx ↦ ?_) (fun _ _ ↦ rfl)
+    · simp only [mem_sigma, mem_erase] at hx
+      rw [Finset.neg_one_pow_card_filter_lt_mul_erase hx.1 hx.2.2 hx.2.1.symm, erase_right_comm,
+        neg_smul, neg_add_cancel]
+    · simp only [mem_sigma, mem_erase] at hx
+      exact hx.2.1 (congrArg Sigma.fst h)
+    · simp only [mem_sigma, mem_erase] at hx ⊢
+      exact ⟨hx.2.2, hx.2.1.symm, hx.1⟩
+
+/-- The face operator squares to zero, as a composition of linear maps. -/
+@[simp]
+theorem flagFaceSum_comp_flagFaceSum :
+    (flagFaceSum : (Finset α →₀ ℤ) →ₗ[ℤ] (Finset α →₀ ℤ)) ∘ₗ flagFaceSum = 0 :=
+  LinearMap.ext flagFaceSum_flagFaceSum
 
 /-! ### The `0`-chain that is `1` on each element of a finite set -/
 
