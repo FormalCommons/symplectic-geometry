@@ -30,6 +30,9 @@ of polyhedra, such as relative cellular homology, are computed from the simplici
   `AbstractSimplicialComplex.coe_realizationSubcomplex` and
   `AbstractSimplicialComplex.mem_realizationSubcomplex_I_iff`, and it is monotone in `M`
   (`AbstractSimplicialComplex.realizationSubcomplex_mono`).
+* `AbstractSimplicialComplex.realizationSubcomplexHomeomorph M`: the carrier of
+  `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the subtype of points
+  of `|K|` whose barycentric support lies in `M`.
 * `AbstractSimplicialComplex.realizationSubcomplexOfLE K h`: for `h : L ≤ M`, the polyhedron of
   `L` as a CW subcomplex of the polyhedron of `M`; this is Tau Ceti's
   `Topology.RelCWComplex.Subcomplex.ofLE`, copied by Mathlib's `Subcomplex.copy` so that its
@@ -118,6 +121,31 @@ theorem mem_realizationSubcomplex {M : PreAbstractSimplicialComplex ι} {x : Rea
     letI := realizationCWComplex K
     x ∈ realizationSubcomplex K M ↔ x.val.support ∈ M :=
   Iff.rfl
+
+/-- The carrier of `realizationSubcomplex K M` is homeomorphic, by the identity on points, to the
+subtype of points of `|K|` whose barycentric support lies in `M`. -/
+def realizationSubcomplexHomeomorph (M : PreAbstractSimplicialComplex ι) :
+    letI := realizationCWComplex K
+    realizationSubcomplex K M ≃ₜ {x : Realization K // x.val.support ∈ M} :=
+  letI := realizationCWComplex K
+  (Homeomorph.refl (Realization K)).subtype fun _ ↦ mem_realizationSubcomplex
+
+/-- The homeomorphism `realizationSubcomplexHomeomorph M` is the identity on points. -/
+@[simp]
+theorem coe_realizationSubcomplexHomeomorph_apply {M : PreAbstractSimplicialComplex ι}
+    (x : letI := realizationCWComplex K; realizationSubcomplex K M) :
+    letI := realizationCWComplex K
+    (realizationSubcomplexHomeomorph M x : Realization K) = x :=
+  Homeomorph.subtype_apply_coe _ _ x
+
+/-- The inverse of the homeomorphism `realizationSubcomplexHomeomorph M` is the identity on
+points. -/
+@[simp]
+theorem coe_realizationSubcomplexHomeomorph_symm_apply {M : PreAbstractSimplicialComplex ι}
+    (x : {x : Realization K // x.val.support ∈ M}) :
+    letI := realizationCWComplex K
+    ((realizationSubcomplexHomeomorph M).symm x : Realization K) = x :=
+  Homeomorph.subtype_symm_apply_coe _ _ x
 
 /-- An `n`-cell of `|K|` is a cell of `realizationSubcomplex K M` exactly when its vertex set
 lies in `M`. -/
