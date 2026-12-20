@@ -11,11 +11,11 @@ public import TauCeti.Geometry.Manifold.LocallyFlat.Basic
 /-!
 # Slices cut out by a normal coordinate
 
-Let `T` be a space charted on `H` with a model with corners `I : ModelWithCorners ℝ E H`, as
-`SymplecticGeometry.orientationSheaf` takes it, let `F` be a topological space with a zero, such
-as a real normed space, `ν : T → F` a map and `C ⊆ T` a set. A *normal slice chart* of `(ν, C)`
+Let `𝕜` be a nontrivially normed field, `T` a space charted on `H` with a model with corners
+`I : ModelWithCorners 𝕜 E H`, `F` a topological space with a zero, such as a normed space over
+`𝕜`, `ν : T → F` a map and `C ⊆ T` a set. A *normal slice chart* of `(ν, C)`
 (`SymplecticGeometry.IsNormalSliceChart`) is an open partial homeomorphism `e : T → F × H'`, for
-a model with corners `I' : ModelWithCorners ℝ E' H'`, such that on the source of `e`
+a model with corners `I' : ModelWithCorners 𝕜 E' H'`, such that on the source of `e`
 
 * the first coordinate of `e` is `ν`, the *normal coordinate*;
 * `e` flattens `C` onto `{0} × H'` (Tau Ceti's `TauCeti.IsSliceChart`): a point lies in `C`
@@ -42,10 +42,10 @@ The product `F × H'`, with its product charts, with normal coordinate `Prod.fst
 `{0} × H'`, is an example (`SymplecticGeometry.isNormalCoordinate_fst`); for the half-space
 `H' = EuclideanHalfSpace n` it is the local form of a slice that meets the boundary.
 
-This is the setting of the slice `Z_IJ = s_(J ∖ I)⁻¹(0)` of the thickening `X_J` of an implicit
-atlas over the regular locus of `X_I` (Pardon, Definition 4.1.3). The local product charts of the
-atlas (`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`) have the normal
-coordinate `s_(J ∖ I)` as their second factor and the boundary `∂X_J` cut out by their first
+With `𝕜 = ℝ`, as `SymplecticGeometry.orientationSheaf` takes it, this is the setting of the
+slice `Z_IJ = s_(J ∖ I)⁻¹(0)` of the thickening `X_J` of an implicit atlas over the regular locus
+of `X_I` (Pardon, Definition 4.1.3). The local product charts of the atlas
+(`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`) have the normal coordinate `s_(J ∖ I)` as their second factor and the boundary `∂X_J` cut out by their first
 factor, so composed with the swap of the factors they are meant to give normal slice charts of
 the regular locus of `X_J`; this file does not prove that, and gives the example above.
 
@@ -61,10 +61,11 @@ open Set Topology Manifold
 
 namespace SymplecticGeometry
 
-variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-  (I : ModelWithCorners ℝ E H) {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
-  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
-  (I' : ModelWithCorners ℝ E' H') {F : Type*} [TopologicalSpace F] [Zero F]
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E H : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [TopologicalSpace H]
+  (I : ModelWithCorners 𝕜 E H) {T : Type*} [TopologicalSpace T] [ChartedSpace H T]
+  {E' H' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] [TopologicalSpace H']
+  (I' : ModelWithCorners 𝕜 E' H') {F : Type*} [TopologicalSpace F] [Zero F]
 
 /-- An open partial homeomorphism `e : T → F × H'` is a **normal slice chart** of the slice
 `C ⊆ T` cut out by the normal coordinate `ν : T → F` when, on the source of `e`, the first
@@ -185,11 +186,11 @@ theorem boundary_eq :
 end IsNormalCoordinate
 
 /-- **A product is sliced by its first coordinate.** In `F × H'`, with its product charts for the
-model `𝓘(ℝ, F).prod I'`, the first projection is a normal coordinate of the slice `{0} × H'`,
+model `𝓘(𝕜, F).prod I'`, the first projection is a normal coordinate of the slice `{0} × H'`,
 with the identity as normal slice chart: the boundary of `F × H'` is `F` times the boundary of
 `H'`. -/
-theorem isNormalCoordinate_fst {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] :
-    IsNormalCoordinate (𝓘(ℝ, F).prod I') I' (Prod.fst : F × H' → F) {p | p.1 = 0} := by
+theorem isNormalCoordinate_fst {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] :
+    IsNormalCoordinate (𝓘(𝕜, F).prod I') I' (Prod.fst : F × H' → F) {p | p.1 = 0} := by
   refine fun x _ ↦ ⟨OpenPartialHomeomorph.refl _, mem_univ x,
     ⟨fun _ _ ↦ rfl, TauCeti.isSliceChart_iff.2 fun y _ ↦ ?_, fun y _ ↦ ?_⟩⟩
   · simp
