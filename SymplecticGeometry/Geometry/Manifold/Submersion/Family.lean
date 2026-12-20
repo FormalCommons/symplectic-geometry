@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Topology.FiberBundle.Basic
@@ -39,9 +40,11 @@ counterpart of the openness in Tau Ceti's
 For a map `g : W × EQ → G` on a manifold `W` modelled on the half-space `𝓡∂ (n + 1)` times a normed
 space, surjectivity of the differential together with, at boundary points, surjectivity of its
 restriction to `T∂W × EQ` (Tau Ceti's `TauCeti.boundaryTangentSpace`) persists near a point where
-`g` is `C¹` (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). The
-argument is the same, in the chart at the point, which sends the tangent spaces of the boundary at
-nearby boundary points into the tangent space of the boundary at the point.
+`g` is `C¹` (`ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod`). The first
+condition persists since regular points of a `C¹` map do (Tau Ceti's
+`TauCeti.IsRegularPoint.eventually_isRegularPoint`). For the second the argument is the same as
+above, in the chart at the point, which sends the tangent spaces of the boundary at nearby boundary
+points into the tangent space of the boundary at the point.
 -/
 
 public section
@@ -202,11 +205,11 @@ theorem ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod {g 
   have hchart : ∀ᶠ p in 𝓝 x, p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source :=
     (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).open_source.mem_nhds
       (mem_chart_source _ x)
-  -- The first condition persists, as for the constant family at `g`.
-  have hsurj : ∀ᶠ p in 𝓝 x, Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p) :=
-    (continuous_id.prodMk continuous_id).continuousAt.eventually
-      (ContMDiffAt.eventually_surjective_mfderiv (F := fun (_ : W × EQ) ↦ g)
-        (IP := (𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) (t₀ := x) (hg.comp (x, x) contMDiffAt_snd) le_rfl h₁)
+  -- The first condition persists, since regular points of a `C¹` map do.
+  have hsurj : ∀ᶠ p in 𝓝 x, Surjective (mvfderiv ((𝓡∂ (n + 1)).prod 𝓘(ℝ, EQ)) g p) := by
+    filter_upwards [(TauCeti.isRegularPoint_iff_surjective_mvfderiv.2 h₁).eventually_isRegularPoint
+      hg le_rfl] with p hp
+    exact TauCeti.isRegularPoint_iff_surjective_mvfderiv.1 hp
   -- The second condition persists.
   have hbd : ∀ᶠ p in 𝓝 x, ∀ h : p.1 ∈ (𝓡∂ (n + 1)).boundary W,
       p ∈ (chartAt (ModelProd (EuclideanHalfSpace (n + 1)) EQ) x).source →

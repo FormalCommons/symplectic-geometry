@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
+import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Topology.VectorBundle.Trivialization
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.DiscreteSubset
@@ -72,6 +73,13 @@ each zero also suffices (`TauCeti.finite_setOfPred_eq_zero_of_surjective_section
 Tau Ceti's
 `TauCeti.finite_sectionZero_of_contMDiff` proves finiteness for manifolds charted on
 `𝓘(𝕜, X)`.
+
+For a section along a continuous map with finite-dimensional fibre whose fibre coordinate is `C¹`
+at a zero, surjectivity of the linearization at that zero persists to the nearby zeros
+(`TauCeti.eventually_surjective_sectionLinearization`): in the trivialization at the zero, the
+fibre coordinate has a regular point there (Tau Ceti's
+`TauCeti.surjective_sectionLinearization_iff`), and regular points of a `C¹` map persist (Tau
+Ceti's `TauCeti.IsRegularPoint.eventually_isRegularPoint`).
 
 Any section of a pull-back `g *ᵖ E` along a continuous map `g`, not only the pull-back of a
 section of `E`, has the linearization of the same vectors read as a section of `E` along `g`
@@ -331,6 +339,27 @@ theorem finite_setOfPred_eq_zero_of_surjective_sectionLinearization [CompactSpac
     {x | s x = 0}.Finite :=
   finite_setOfPred_eq_zero_of_coe_eq_sectionLinearization hs hsd fun z hz ↦
     exists_continuousLinearEquiv_eq_sectionLinearization_of_surjective hfin (hreg z hz)
+
+omit [I.Boundaryless] in
+/-- **Surjective linearizations persist near a zero.** Let `s` be a section along a continuous map
+`b : M → B` of a vector bundle with finite-dimensional fibre, over a complete field, whose fibre
+coordinate in the trivialization at `b x` is `C¹` at `x`. If `s x = 0` and the linearization of
+`s` at `x` is onto, then so is the linearization of `s` at every zero of `s` near `x`. -/
+theorem eventually_surjective_sectionLinearization [CompleteSpace 𝕜] [IsManifold I 1 M]
+    [FiniteDimensional 𝕜 F] {b : M → B} {s : ∀ y, E (b y)} {x : M} (hb : Continuous b)
+    (hs : ContMDiffAt I 𝓘(𝕜, F) 1 (fun y ↦ (trivializationAt F E (b x) ⟨b y, s y⟩).2) x)
+    (hx : s x = 0) (hsurj : Surjective (sectionLinearization (F := F) I b s x)) :
+    ∀ᶠ y in 𝓝 x, s y = 0 → Surjective (sectionLinearization (F := F) I b s y) := by
+  set e := trivializationAt F E (b x)
+  have hreg : IsRegularPoint I 𝓘(𝕜, F) (fun y ↦ (e ⟨b y, s y⟩).2) x :=
+    isRegularPoint_iff_surjective_mvfderiv.2 <| (surjective_sectionLinearization_iff
+      hb.continuousAt (mem_baseSet_trivializationAt F E (b x))
+      (hs.mdifferentiableAt one_ne_zero) hx).1 hsurj
+  filter_upwards [hreg.eventually_isRegularPoint hs le_rfl,
+    hb.continuousAt.eventually_mem_baseSet_trivializationAt F E,
+    (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hs] with y hy hye hyd hy0
+  exact (surjective_sectionLinearization_iff hb.continuousAt hye (hyd.mdifferentiableAt
+    one_ne_zero) hy0).2 (isRegularPoint_iff_surjective_mvfderiv.1 hy)
 
 end Derivative
 
