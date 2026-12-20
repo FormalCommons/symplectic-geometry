@@ -187,8 +187,9 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
     stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom_assoc p L h
       htd hi j (by omega), pow_succ, mul_neg_one,
     neg_smul]
-  -- As in the step above, the strata of the composites agree only by definition, so the last
-  -- steps are applied as terms.
+  -- The source of the right side is the chains of the stratum `↑((Iio t).restrictPreimage σ p)`,
+  -- which is `σ p` only once `Set.restrictPreimage` is unfolded, so `rw` cannot match the
+  -- composites: the last steps are applied as terms.
   exact congrArg (-·) ((Preadditive.zsmul_comp _ _ _).trans
     (congrArg (_ • ·) (Category.assoc _ _ _)))
 
