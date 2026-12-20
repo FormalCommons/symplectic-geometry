@@ -114,11 +114,14 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (hn : finrank ℝ E = finrank ℝ V) (hg : Continuous g)
     {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] V}
     (hτ : Continuous fun v : TotalSpace F
+      -- Not `ContinuousMap.subtypeVal _`: the fibres of the pull-back along it are not reducibly
+      -- `L x`, so `Pullback.lift_mk` and the instances of the pulled-back bundle do not apply.
       ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0) :
     ∃ t : ∀ x, L x, Continuous (fun x ↦ TotalSpace.mk' F x (t x)) ∧
       (∀ x : g ⁻¹' Ici 0, t x = s x) ∧ {x | t x = 0}.Finite ∧ ∀ x, t x = 0 → g x < 0 := by
+  -- The bundled `Subtype.val`: `Pullback.lift_mk` does not apply along `subtypeVal`.
   let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- `s` read in the frame `τ` on the level set `g⁻¹(0)`.
   have hc₀ : Continuous fun y : g ⁻¹' {0} ↦ TotalSpace.mk' F (E := (⇑i₁) *ᵖ L)
@@ -207,6 +210,8 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g 0)
     {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] ℂ}
     (hτ : Continuous fun v : TotalSpace F
+      -- Not `ContinuousMap.subtypeVal _`: the fibres of the pull-back along it are not reducibly
+      -- `L x`, so `Pullback.lift_mk` and the instances of the pulled-back bundle do not apply.
       ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
     (hτo : ∀ x, Orientation.map (Fin 2) (τ x).toLinearEquiv (oL x) = Complex.orientation)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
@@ -219,6 +224,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
   rw [HomologicalOrientation.sublevelBoundaryDegree_def]
   have := hg.continuous.compactSpace_setOfPred_le 0
   have : FiniteDimensional ℝ F := Module.finite_of_finrank_eq_succ hF
+  -- The bundled `Subtype.val`: `Pullback.lift_mk` does not apply along `subtypeVal`.
   let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   -- A section `t` extending `s`, with finitely many zeros, all in `{g < 0}`.
   obtain ⟨t, ht, ht₂, hZ, hZneg⟩ :=
@@ -254,6 +260,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     exact ⟨⟨z, hg.continuous.mem_sublevelOpens.2 (hZneg z hz')⟩,
       (Set.Finite.mem_toFinset _).2 hz', rfl⟩
   refine sectionIndex_comap_eq_of_fiberwise oL hF oM _ hF
+    -- Not `Opens.subtypeVal _`: the pulled-back bundle along it does not find its topology.
     (j := ⟨Subtype.val, continuous_subtypeVal⟩) _
     (φ := fun x ↦ ContinuousLinearEquiv.refl ℝ (L x)) ?_ (fun x ↦ ?_) _ ht (fun _ ↦ rfl) y
   · exact (Pullback.continuous_lift F L i₁).comp (Pullback.continuous_lift F _ _)
@@ -296,6 +303,7 @@ theorem evalFundamentalClass_complexEulerClass_eq_boundaryDegree (hG : finrank �
       (complexEulerClass (r := 0) G L hG)).down =
       oM.sublevelBoundaryDegree hn hg h0 u := by
   have hG1 : finrank ℂ G = 1 := hG
+  -- The bundled `Subtype.val`: `Pullback.lift_mk` does not apply along `subtypeVal`.
   let i₁ : C({x | g x ≤ 0}, M) := ⟨Subtype.val, continuous_subtypeVal⟩
   have hσ₁ : Continuous fun x : {x | g x ≤ 0} ↦ TotalSpace.mk' G (E := (⇑i₁) *ᵖ L) x (σ x) :=
     Pullback.continuous_iff.2 ⟨continuous_id, hσ⟩
