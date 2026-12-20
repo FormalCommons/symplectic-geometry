@@ -129,8 +129,7 @@ private lemma segmentColumnSuccIso_hom_comp_closedStratumBoundaryToSegmentCompl 
           (L.coboundaryToTop t) ≫
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (boundaryPointPairToCompl (closedStratumPoint p)
-            c.preimage_val_inter_preimage_val_segment_subset) =
+          (TopPair.inclusionToCompl c.preimage_val_inter_preimage_val_segment_subset) =
       stratifiedChainsAlongColumnD (L.restrictPreimage (Iic t)) (dim t)
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset 0 ≫
         (c.segmentColumnZeroIso p L h).hom := by
@@ -162,15 +161,15 @@ private lemma segmentColumnSuccIso_hom_comp_closedStratumBoundaryToSegmentCompl 
     ι_stratifiedChainsAlongColumnD_π_of_lt_assoc (L.restrictPreimage (Iic t)) (dim t) _ 0
       ⟨⟨s, hsle⟩, hs⟩ ⟨⟨t, le_rfl⟩, by simp⟩ (Subtype.mk_lt_mk.2 hst),
     stratumChainsAlongMap_def, stratumChainsAlongToPair_comp_map,
-    stratumPairAlongMap_comp_stratumPairAlongToCompl (hs := fun x hx ↦ by
+    stratumPairAlongMap_comp_inclusionToCompl (hs := fun x hx ↦ by
       rw [mem_preimage, c.segmentFamily_of_ne hst.ne]
       exact congrArg Subtype.val (c.preimage_val_inter_preimage_val_segment_subset
         ⟨lt_of_le_of_lt (show σ x.val ≤ s from hx.1) hst, hx.2⟩)),
     StratumLines.coboundaryToTop_def]
   congr 1
-  exact eq_stratumPairAlongToCompl _ _ (by
+  exact TopPair.eq_inclusionToCompl _ _ (by
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
-      stratumPairToBoundary_fst, boundaryPointPairToCompl_fst]
+      stratumPairToBoundary_fst, TopPair.inclusionToCompl_fst]
     exact TopCat.ext fun _ ↦ rfl)
 
 private lemma ιTotal_closedStratumBoundaryToSegmentCompl_f_zero (q : ℕ) :
@@ -222,9 +221,7 @@ theorem stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_zero (n : 
         (h.restrictPreimage (IsLowerSet.Iic t)) ⟨t, le_rfl⟩ 0 n n (by simp) (zero_add n) ≫
         (c.segmentChainsIsoHomotopyCofiber p L h hM).hom.f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (stratumPairAlongToCompl (σ := (Iic t).restrictPreimage σ)
-            (fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val) (Subtype.val ⁻¹' c.segment)
-            c.preimage_Iic_inter_preimage_val_segment_subset)).f n ≫
+          (TopPair.inclusionToCompl c.preimage_Iic_inter_preimage_val_segment_subset)).f n ≫
         homotopyCofiber.inrX (closedStratumBoundaryToSegmentCompl p L h hM c) n := by
   rw [stratifiedChainsAlongι_def, Category.assoc, Category.assoc, segmentChainsIsoHomotopyCofiber,
     HomologicalComplex₂.ιTotal_totalIsoHomotopyCofiber_hom_f_zero,
