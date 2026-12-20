@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.Triple
 
@@ -176,6 +177,31 @@ lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A
   outerPair_map_ofSubsetMap h h' f hA hB ▸ singularHomologyδ_naturality _ R n m hm
 
 end Naturality
+
+section Inclusion
+
+variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
+
+/-- The connecting morphism of triples `(x, t, s)` of nested subsets of a space is natural along
+inclusions `(x, t, s) ⟶ (x', t', s')`. -/
+@[reassoc]
+lemma singularHomologyδ_ofInclusions_naturality {Y : TopCat.{w}} {s t x s' t' x' : Set Y}
+    (hst : s ⊆ t) (htx : t ⊆ x) (hst' : s' ⊆ t') (htx' : t' ⊆ x') (hs : s ⊆ s') (ht : t ⊆ t')
+    (hx : x ⊆ x') (n : ℕ) :
+    (ofInclusions hst htx).singularHomologyδ R (n + 1) n ≫
+        TopPair.singularHomologyMap (TopPair.ofInclusionInclusion hst hst' hs ht) R n =
+      TopPair.singularHomologyMap (TopPair.ofInclusionInclusion htx htx' ht hx) R (n + 1) ≫
+        (ofInclusions hst' htx').singularHomologyδ R (n + 1) n := by
+  let φ : ofInclusions hst htx ⟶ ofInclusions hst' htx' :=
+    homMk (TopCat.ofHom (ContinuousMap.inclusion hs)) (TopCat.ofHom (ContinuousMap.inclusion ht))
+      (TopCat.ofHom (ContinuousMap.inclusion hx)) rfl rfl
+  have h := singularHomologyδ_naturality φ R (n + 1) n
+  rwa [TopPair.eq_ofInclusionInclusion hs ht (innerPair.map φ)
+      (fun _ ↦ rfl),
+    TopPair.eq_ofInclusionInclusion ht hx (outerPair.map φ)
+      (fun _ ↦ rfl)] at h
+
+end Inclusion
 
 end TopTriple
 
