@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
+import Mathlib.Topology.LocallyConstant.Basic
 
 /-!
 # Local homology along open embeddings
@@ -19,6 +20,15 @@ of a point.
 Tau Ceti's `TauCeti.localHomologyIsoOfIsOpenEmbedding` identifies the local homology of `M` at
 `x` with that of `N` at `j x`, for an open embedding `j : M → N` into a `T₁` space. This file
 shows that it carries the class of the point `x` to the class of `j x`.
+
+Along an open embedding `ι : M → X` of a Hausdorff manifold `M`, modelled on a finite-dimensional
+real normed space, into a Hausdorff space, whether a class of `Hₖ(X, X ∖ T)` has zero image in the
+local homology at `ι x` is locally constant in `x` on an open `U ⊆ M` with `ι(U) ⊆ T`: near a
+point, all these images factor through one class of `Hₖ(M, M ∖ B)` for a compact neighbourhood
+`B`, by excision along `ι`. So on a preconnected subset of `U` the image vanishes everywhere once
+it vanishes at one point. This adapts the proof of Tau Ceti's
+`TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected`, the case `ι = id`, to an open
+embedding.
 
 An embedding `g : M → N` into a `T₁` space whose image is a neighbourhood of `g x`, and which
 sends only `x` to `g x`, also induces an isomorphism of local homology at `x`: restricted to the
@@ -41,6 +51,9 @@ homology of `M` along compact subsets of the source of `c`.
 
 * `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
   embedding whose image is a neighbourhood of the point.
+* `TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected_of_isOpenEmbedding`: along an open
+  embedding of a manifold, vanishing of the local images of a class propagates over a
+  preconnected set.
 * `TauCeti.localHomologyPointClass_comp_localHomologyIsoOfIsOpenEmbedding_hom`: the isomorphism
   at a point carries the class of the point to the class of its image.
 * `Topology.IsOpenEmbedding.injective_localHomologyMap`: with coefficients in a module, the
@@ -115,6 +128,69 @@ theorem isIso_localHomologyMap_singleton_of_isEmbedding [T1Space N] {g : C(M, N)
     ⟨x, mem_interior_iff_mem_nhds.2 hx⟩ h k
 
 end Excision
+
+section Preconnected
+
+variable {M X E : Type w} [TopologicalSpace M] [TopologicalSpace X] [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {Λ : Type*} [Ring Λ] (N : ModuleCat.{w} Λ)
+
+/-- **Vanishing of local classes propagates along an open embedding.** Let `ι : M → X` be an open
+embedding of a Hausdorff manifold `M` modelled on a finite-dimensional real normed space into a
+Hausdorff space `X`, let `U ⊆ M` be open, and let `T ⊆ X` contain `ι(U)`. If the image of a class
+`θ ∈ Hₖ(X, X ∖ T; N)` in the local homology at `ι x` vanishes for one point `x` of a preconnected
+set `S ⊆ U`, it vanishes at `ι y` for every `y ∈ S`. -/
+theorem localHomologyRestriction_eq_zero_of_isPreconnected_of_isOpenEmbedding [T2Space X]
+    [T2Space M] [ChartedSpace E M] [FiniteDimensional ℝ E] {ι : M → X} (hι : IsOpenEmbedding ι)
+    {U S : Set M} (hU : IsOpen U) (hS : IsPreconnected S) (hSU : S ⊆ U) {T : Set X}
+    (hUT : ι '' U ⊆ T) {k : ℕ} {θ : (localHomology N T k : ModuleCat.{w} Λ)} {x y : M}
+    (hx : x ∈ S) (hy : y ∈ S)
+    (hθ : localHomologyRestriction N
+      (singleton_subset_iff.2 (hUT (mem_image_of_mem ι (hSU hx)))) k θ = 0) :
+    localHomologyRestriction N (singleton_subset_iff.2 (hUT (mem_image_of_mem ι (hSU hy)))) k
+      θ = 0 := by
+  -- Near a point `z` of `U`, the local class at `ι w` vanishes exactly when the local class at
+  -- `ι z` does.
+  have hloc (z : M) (hz : z ∈ U) : ∀ᶠ w in 𝓝 z, ∀ hw : w ∈ U,
+      (localHomologyRestriction N (singleton_subset_iff.2 (hUT (mem_image_of_mem ι hw))) k θ = 0 ↔
+        localHomologyRestriction N (singleton_subset_iff.2 (hUT (mem_image_of_mem ι hz))) k
+          θ = 0) := by
+    obtain ⟨B, hB, hBc, hBU, hiso⟩ :=
+      exists_isCompact_subset_mem_nhds_isIso_localHomologyRestriction (E := E) N (hU.mem_nhds hz) k
+    -- Excision identifies `Hₖ(M, M ∖ B)` with `Hₖ(X, X ∖ ι(B))`.
+    have hpre : ι ⁻¹' (ι '' B) = B := hι.injective.preimage_image B
+    have hBT : ι '' B ⊆ T := (image_mono hBU).trans hUT
+    let e := localHomologyIsoOfIsOpenEmbeddingOfPreimage N hι hpre
+      (hBc.image hι.continuous).isClosed (image_subset_range ι B) k
+    set θ' := e.inv (localHomologyRestriction N hBT k θ)
+    have hzero (w : M) (hwB : w ∈ B) (hw : w ∈ U) :
+        localHomologyRestriction N (singleton_subset_iff.2 (hUT (mem_image_of_mem ι hw))) k θ = 0 ↔
+          θ' = 0 := by
+      have hθ' : localHomologyRestriction N (singleton_subset_iff.2 (hUT (mem_image_of_mem ι hw)))
+          k θ = (localHomologyIsoOfIsOpenEmbedding N hι w k).hom
+            (localHomologyRestriction N (singleton_subset_iff.2 hwB) k θ') := by
+        have ha : localHomologyMap N ⟨ι, hι.continuous⟩ hpre.subset k θ' =
+            localHomologyRestriction N hBT k θ := by
+          rw [← localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom N hι hpre
+            (hBc.image hι.continuous).isClosed (image_subset_range ι B) k, Iso.inv_hom_id_apply]
+        rw [← localHomologyMap_comp_localHomologyRestriction_singleton_apply N hι hpre.subset
+          (mem_image_of_mem ι hwB), ha, localHomologyRestriction_comp_apply]
+      have := hiso w hwB
+      rw [hθ', map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso _).1,
+        map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso _).1]
+    filter_upwards [hB] with w hwB hw
+    rw [hzero w hwB hw, hzero z (mem_of_mem_nhds hB) hz]
+  -- So vanishing of the local class is a locally constant condition on `S`.
+  have := isPreconnected_iff_preconnectedSpace.1 hS
+  let f : S → Prop := fun z ↦ localHomologyRestriction N
+    (singleton_subset_iff.2 (hUT (mem_image_of_mem ι (hSU z.property)))) k θ = 0
+  have hf : IsLocallyConstant f := by
+    refine (IsLocallyConstant.iff_eventually_eq f).2 fun z ↦ ?_
+    filter_upwards [(continuous_subtypeVal.tendsto z).eventually (hloc z (hSU z.property))]
+      with w hw
+    exact propext (hw (hSU w.property))
+  exact Eq.mp (hf.apply_eq_of_preconnectedSpace ⟨x, hx⟩ ⟨y, hy⟩) hθ
+
+end Preconnected
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
   {X M : Type w} [TopologicalSpace X] [TopologicalSpace M] [T1Space X]

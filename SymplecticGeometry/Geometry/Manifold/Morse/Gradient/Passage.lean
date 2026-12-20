@@ -7,8 +7,6 @@ module
 
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
-import SymplecticGeometry.Dynamics.Flow.Chart
-import SymplecticGeometry.Dynamics.Flow.Tube
 
 /-!
 # Gluing through one box for the negative gradient flow
@@ -38,14 +36,11 @@ for every `σ > 0` a slope bound `L ≥ σ` of the forward box estimates, which 
 constant of the entrance discs; the exit discs then need a constant `S'` with `L * S' < 1`.
 
 The glued pairs are those of the semiflow `Φ` on `Eₛ × Eᵤ`, whose time-`s` maps, `|s| ≤ 1`, are
-on the box the time-`s` maps of the negative gradient flow read in the chart. Along an orbit
-segment of `Φ` in a small box, of any length `t`, the orbit of the negative gradient flow on `M`
-from the point read in the chart stays in the source of the chart and reaches at time `t` the
-point that `Φ t` gives, by
-`SymplecticGeometry.IsBoxSemiflow.flow_mem_source_and_apply_eq_comp_flow_comp_symm`
-(`SymplecticGeometry.Dynamics.Flow.Chart`), so the glued pairs are pairs of points joined by orbit
-segments of the negative gradient flow. On a small box, the orbits over `[0, 1]` of the points
-read in the chart stay in its source, by `Flow.eventually_forall_apply_mem_of_isCompact`.
+on the box the time-`s` maps of the negative gradient flow read in the chart. At every real time
+`t` at which `Φ t x` lies in a small box, the orbit of the negative gradient flow on `M` from the
+point read in the chart is in the source of the chart and is at the point that `Φ t` gives, by
+`SymplecticGeometry.exists_flowBoxEstimates_comp_negGradientFlow_comp_symm`, so the glued pairs
+are pairs of points joined by orbit segments of the negative gradient flow.
 
 ## References
 
@@ -74,9 +69,9 @@ critical point `c` of index neither `0` nor `finrank ℝ E`, a box chart `q` at 
 `Eᵤ` the images in the tangent space at `c` of the range and the kernel of the projection `P`),
 there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `s ∈ [-1, 1]`, are on
 every small box the time-`s` maps of the negative gradient flow `φ` read in the chart through
-`(x, y) ↦ x + y`, and such that on every small box, for every `t ≥ 0` and every `x` whose orbit
-segment under `Φ` over `[0, t]` lies in the box, the orbit of `φ` on `M` from `q.symm (x.1 + x.2)`
-is at time `t` in the source of `q` and equal to `q.symm ((Φ t x).1 + (Φ t x).2)`. Moreover, for
+`(x, y) ↦ x + y`, and such that on every small box, for every real `t` and every `x` in the box
+with `Φ t x` in the box, the orbit of `φ` on `M` from `q.symm (x.1 + x.2)` is at time `t` in the
+source of `q` and equal to `q.symm ((Φ t x).1 + (Φ t x).2)`. Moreover, for
 every `σ > 0` there is a slope bound `L ≥ σ` with the following property on every small box of
 radius `δ`.
 
@@ -123,9 +118,8 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
             ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
               (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
                 (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
-        (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, 0 ≤ t →
-          ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
-            (∀ u ∈ Icc 0 t, Φ u x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ) →
+        (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
+            Φ t x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ →
             negGradientFlow g hf t (q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
                 ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ q.source ∧
               negGradientFlow g hf t (q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
@@ -153,40 +147,13 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ((γ p 0, 0), (0, η p 0)) := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hsum, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
-    hind hind' hA hP hAP hα hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
-  set φ := negGradientFlow g hf
-  set ι := tangentSpaceCastModel 𝓘(ℝ, E) c
-  -- Read the box in `E` through `j`; near `0`, `j` lands in the target of `q`, and the orbits of
-  -- the corresponding points over `[0, 1]` stay in the source of `q`.
-  let j : Eₛ × Eᵤ → E := fun x ↦ ι ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)
-  have hjc : Continuous j := ι.continuous.comp
-    ((continuous_subtypeVal.comp continuous_fst).add (continuous_subtypeVal.comp continuous_snd))
-  have hj0 : j 0 = 0 := by simp [j]
-  have hcs : q.symm 0 = c := by rw [← hqc, q.left_inv hcq]
-  have hU : {z : E | z ∈ q.target ∧ ∀ s ∈ Icc (0 : ℝ) 1, φ s (q.symm z) ∈ q.source} ∈ 𝓝 0 :=
-    inter_mem (q.open_target.mem_nhds (hqc ▸ q.map_source hcq))
-      ((q.continuousAt_symm (hqc ▸ q.map_source hcq)).eventually
-        (φ.eventually_forall_apply_mem_of_isCompact isCompact_Icc fun s _ ↦ by
-          rw [hcs, negGradientFlow_eq_self g hf hc.mem_criticalPoints]
-          exact q.open_source.mem_nhds hcq))
-  obtain ⟨ε, hε, hεU⟩ := Metric.mem_nhds_iff.1
-    (hjc.continuousAt.preimage_mem_nhds (hj0 ▸ hU) : j ⁻¹' _ ∈ 𝓝 (0 : Eₛ × Eᵤ))
-  have hbox : ∀ᶠ δ in 𝓝[>] 0, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
-      j x ∈ q.target ∧ ∀ s ∈ Icc (0 : ℝ) 1, φ s (q.symm (j x)) ∈ q.source := by
-    filter_upwards [Ioo_mem_nhdsGT hε] with δ hδ x hx
-    rw [closedBall_prod_same, Prod.mk_zero_zero] at hx
-    exact hεU (closedBall_subset_ball hδ.2 hx)
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hev₁⟩ := hfwd 1 one_pos
+  obtain ⟨Φ, hsum, hchart, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g
+    hf hc hind hind' hA hP hAP hα hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
   refine ⟨Φ, hsum, ?_, fun σ hσ ↦ ?_⟩
-  · filter_upwards [hsum, hbox, hev₁] with δ hδ hδj hδΦ t ht x hx hxt
-    obtain ⟨hmem, heq⟩ := hδΦ.1.flow_mem_source_and_apply_eq_comp_flow_comp_symm (j := j)
-      (fun x hx ↦ (hδj x hx).2) (fun s hs x hx ↦ by
-        have hs' : s ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hs.1], hs.2⟩
-        simp only [j, hδ s hs' x hx, ι, ContinuousLinearEquiv.apply_symm_apply, comp_apply])
-      ht hx (hδj x hx).1 hxt
-    simp only [j] at hmem heq
-    exact ⟨hmem, by rw [heq, q.left_inv hmem]⟩
+  · filter_upwards [hchart] with δ hδ t x hx hxt
+    obtain ⟨hmem, heq⟩ := hδ t x hx hxt
+    refine ⟨hmem, ?_⟩
+    rw [heq, ContinuousLinearEquiv.apply_symm_apply, comp_apply, comp_apply, q.left_inv hmem]
   obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
   exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ S' hLS' ρ₀' hρ₀' X _ Q γ η
     hγ hγr hη hηr hγc hηc hQ hinj hη0 ↦

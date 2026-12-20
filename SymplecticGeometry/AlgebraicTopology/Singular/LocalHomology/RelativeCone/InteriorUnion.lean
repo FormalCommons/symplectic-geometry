@@ -50,7 +50,11 @@ the comparison map.
 * `SymplecticGeometry.interiorUnionOrientationSheaf`: the sheaf `j_! j^* 𝔬` on `M`, `j : W → M`
   the inclusion and `j_!` extension by zero.
 * `SymplecticGeometry.interiorUnionOrientationSheafToOrientationSheaf`: the counit
-  `j_! j^* 𝔬 ⟶ 𝔬` of the adjunction between extension by zero and restriction along `j`.
+  `j_! j^* 𝔬 ⟶ 𝔬` of the adjunction between extension by zero and restriction along `j`. The
+  stalks of `j_! j^* 𝔬` vanish off `W`
+  (`SymplecticGeometry.isZero_stalk_interiorUnionOrientationSheaf`), and the counit restricts to
+  an isomorphism over `W`
+  (`SymplecticGeometry.isIso_sheafRestrict_map_interiorUnionOrientationSheafToOrientationSheaf`).
 * `SymplecticGeometry.relativeConeHomologyZeroSheafIso`: `𝒢 ≅ j_! j^* 𝔬`. The stalks of `𝒢`
   vanish off `W` (`SymplecticGeometry.isZero_stalk_relativeConeHomologyZeroSheaf`), so
   `TopologicalSpace.Opens.isoExtendByZeroObj` turns the isomorphism over `W` into this one, as it
@@ -235,6 +239,25 @@ lemma interiorUnionOrientationSheafToOrientationSheaf_def :
           ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) (ModuleCat.{w} k)).counit.app
           (orientationSheaf k M I) :=
   (rfl)
+
+variable (n) (I) in
+/-- The stalks of `interiorUnionOrientationSheaf n N I k = j_! j^* 𝔬` vanish at the points off
+`W = M° ∪ int N`. -/
+theorem isZero_stalk_interiorUnionOrientationSheaf {x : M}
+    (hx : x ∉ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
+    Limits.IsZero ((interiorUnionOrientationSheaf n N I k).presheaf.stalk x) := by
+  rw [interiorUnionOrientationSheaf_def]
+  exact Opens.isZero_stalk_extendByZero_obj _ _ hx
+
+variable (n) (I) (N) in
+/-- The restriction to `W = M° ∪ int N` of the counit
+`interiorUnionOrientationSheafToOrientationSheaf n N I k : j_! j^* 𝔬 ⟶ 𝔬` is an isomorphism. -/
+instance isIso_sheafRestrict_map_interiorUnionOrientationSheafToOrientationSheaf :
+    IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.map
+      (interiorUnionOrientationSheafToOrientationSheaf n N I k)) := by
+  rw [interiorUnionOrientationSheafToOrientationSheaf_def, Functor.map_comp, eqToHom_map]
+  exact IsIso.comp_isIso' inferInstance
+    (Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app le_rfl _)
 
 /-- **The cohomology sheaf of the relative cone is `j_! j^* 𝔬`.** For a Hausdorff
 `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a ring `k` and a model `I` on a
