@@ -5,59 +5,54 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment
-import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
-import TauCeti.Topology.Stratification.Dimension
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
 
 /-!
 # The map from the stratified chains along a family of sets to the chains of `(M, M \ A)`
 
 Let `M` be a manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification
 `σ : M → S` by a finite poset, let `p ∉ B`, and let `e t : L.line t ⟶ R`, for the strata `t` of
-dimension `d`, satisfy the sign condition at `p` (`StratumLines.IsTopSignCompatible`). The map
-`SymplecticGeometry.stratifiedChainsToPointCompl` sends the stratified chains at `p` to the
-relative chains of `(M, M \ {p})`. This file lifts it to the stratified chains along a family of
-sets `K` (`SymplecticGeometry.stratifiedChainsAlong`) and the relative chains of `(M, M \ A)`, for
-a set `A` that every closed stratum `M^{≤s}` of dimension `d` meets only inside `K s`. It is a step
-of Pardon's proof of Proposition 6.2.3 at a point `p` of a stratum below a top stratum `t`: for
-the family of the collar segment `c.segment` of `M^{<t}` in `M^{≤t}`, read at the point `q` of
-the segment at depth `1 / 2`, the map sees only the summand of `t`.
+dimension `d`, satisfy the sign condition at `p` (`StratumLines.IsTopSignCompatible`). This file
+builds the chain map from the stratified chains along a family of sets `K`
+(`SymplecticGeometry.stratifiedChainsAlong`) to the relative chains of `(M, M \ A)`, for a family
+`K` in the open star of `p` and a set `A` that every closed stratum `M^{≤s}` of dimension `d`
+meets only inside `K s`. The map at an interior point,
+`SymplecticGeometry.stratifiedChainsToPointCompl`, from the stratified chains at `p` to the
+relative chains of `(M, M \ {p})`, is its case `K = {p}`, `A = {p}`. The case of the family of a
+collar segment (`SymplecticGeometry.CollarChartData.segmentFamily`) is a step of Pardon's proof
+of Proposition 6.2.3 at a point `p` of a stratum below a top stratum.
 
+* `SymplecticGeometry.StratumLines.IsTopSignCompatible`: the sign condition at `p`, for a nonempty
+  stratum `s` of dimension `d - 1` whose closed stratum contains `p`, on the coboundaries of `s`
+  followed by `e t` and `e t'` for distinct strata `t ≠ t'` above it.
 * `SymplecticGeometry.stratumPairAlongToCompl`: the inclusion of pairs
-  `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. The chains along it vanish when
-  `M^{≤s}` misses `A`
-  (`SymplecticGeometry.stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero`).
+  `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. For the constant family `A` it
+  is Tau Ceti's `TopCat.restrictPreimagePairMap`
+  (`SymplecticGeometry.stratumPairAlongToCompl_const`). The chains along it vanish when `M^{≤s}`
+  misses `A` (`SymplecticGeometry.stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero`).
 * `SymplecticGeometry.stratifiedChainsAlongColumnZeroToCompl`: the map from the column of
   codimension `0` of the double complex along `K` to the relative chains of `(M, M \ A)`, given by
-  `e s` and `stratumPairAlongToCompl` on the summand of `s`. Its composite with the first
-  differential vanishes
-  (`SymplecticGeometry.stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl`)
-  when every point of `K s` lies in the open star of `p` (`σ p ≤ σ x`): this follows the proof of
-  `SymplecticGeometry.stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl`, with
-  the same steps.
+  `e s` and `stratumPairAlongToCompl` on the summand of `s`. On the chains of a stratum `s` of
+  codimension `1` whose closed stratum contains `p` and a point off `B`, the first differential
+  followed by it vanishes
+  (`SymplecticGeometry.ι_stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl`):
+  exactly two strata lie above `s` (`TauCeti.IsCellLike.ncard_Ioi_eq_two_of_le`), both of
+  dimension `d` (`TauCeti.IsCellLike.dim_eq_of_le_of_lt`), and their terms cancel by the sign
+  condition. When every point of `K s` lies in the open star of `p` (`σ p ≤ σ x`), the chains
+  of the other strata of codimension `1` vanish, so the composite with the first differential
+  vanishes
+  (`SymplecticGeometry.stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl`).
 * `SymplecticGeometry.stratifiedChainsAlongToCompl`: the chain map from the stratified chains
   along `K` to the relative chains of `(M, M \ A)`, Tau Ceti's
   `HomologicalComplex₂.totalAugmentation` of the map from the column `0`, with its values on the
   pieces (`SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero` and
   `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ`). It is natural
-  in `A` (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp_map_ofSubsetMap`). For `p ∈ A`
-  and `p ∈ K s` for all `s`, its composite with the map of `(M, M \ A) ⟶ (M, M \ {p})` is
-  `SymplecticGeometry.stratifiedChainsAlongHom` to the constant family `{p}` followed by
-  `SymplecticGeometry.stratifiedChainsToPointCompl`
-  (`SymplecticGeometry.stratifiedChainsAlongHom_comp_stratifiedChainsToPointCompl`).
-* For collar data `c` of `M^{<t}` in `Y = M^{≤t}` at `p`, with `dim t = d`, the family
-  `c.segmentFamily` and the set `c.segment` satisfy these hypotheses
-  (`CollarChartData.segmentFamily_subset_preimage_Ici` and
-  `CollarChartData.preimage_Iic_inter_segment_subset_segmentFamily`), which gives the chain map to
-  the chains of `(M, M \ c.segment)`. Followed by the map to the chains of `(M, M \ {q})`, for `q`
-  the point of the segment at depth `1 / 2`, it is `e t` and the inclusion
-  `(Y, Y \ c.segment) ⟶ (M, M \ {q})` on the summand of `t` in the column `0`
-  (`CollarChartData.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self`),
-  and zero on every other piece
-  (`CollarChartData.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_ne`
-  and `CollarChartData.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_succ`):
-  the closed stratum of another top stratum misses `q`, since `σ q = t`.
+  in `A` (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp_map_ofSubsetMap`), and in the
+  pair `(K, A)`: for `M^{≤s} ∩ K' s ⊆ K s` and `A' ⊆ A`, it commutes with
+  `SymplecticGeometry.stratifiedChainsAlongHom` from `K` to `K'` and the map of
+  `(M, M \ A) ⟶ (M, M \ A')`
+  (`SymplecticGeometry.stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl`). For
+  `K' = {p}` and `A' = {p}`, this compares the map along `K` with the map at `p`.
 
 ## References
 
@@ -69,7 +64,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Limits Set TauCeti
+open CategoryTheory Limits Set
 
 universe w v u
 
@@ -77,6 +72,35 @@ namespace SymplecticGeometry
 
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   {M : Type w} [TopologicalSpace M] {σ : M → S}
+
+section SignCondition
+
+variable [Preadditive C] (L : StratumLines σ dim C)
+
+omit [TopologicalSpace M] in
+/-- The sign condition at `p` on morphisms `e t : L.line t ⟶ R` from the lines of the strata of
+dimension `d`, the analogue of `StratumLines.coboundary_comp_coboundary`: for a nonempty stratum
+`s` whose closed stratum contains `p` and two distinct strata `t ≠ t'` of dimension `d` one
+dimension above `s`, the coboundary of `s` followed by `e t` is minus the one followed by
+`e t'`. Nothing is asked of the strata whose closed stratum misses `p`. -/
+def StratumLines.IsTopSignCompatible (p : M) (d : ℤ) {R : C}
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) : Prop :=
+  ∀ ⦃s t t' : S⦄ (_ : σ p ≤ s) (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t')
+    (_ : t ≠ t') (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d)
+    (ht'd : dim t' = d),
+    (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd)
+
+omit [TopologicalSpace M] in
+theorem StratumLines.isTopSignCompatible_iff (p : M) (d : ℤ) {R : C}
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
+    L.IsTopSignCompatible p d e ↔
+      ∀ ⦃s t t' : S⦄ (_ : σ p ≤ s) (_ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (hst' : s < t')
+        (_ : t ≠ t') (ht : dim t = dim s + 1) (ht' : dim t' = dim s + 1) (htd : dim t = d)
+        (ht'd : dim t' = d),
+        (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd) :=
+  Iff.rfl
+
+end SignCondition
 
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. -/
 def stratumPairAlongToCompl (K : S → Set M) (A : Set M) {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
@@ -108,6 +132,13 @@ theorem eq_stratumPairAlongToCompl {K : S → Set M} {A : Set M} {s : S}
     (hg : TopPair.Hom.fst g = TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' Iic s))) :
     g = stratumPairAlongToCompl K A hA :=
   TopPair.hom_ext_of_fst _ (hg.trans (stratumPairAlongToCompl_fst K A hA).symm)
+
+/-- For the constant family `A`, the inclusion of pairs `(M^{≤s}, M^{≤s} \ A) ⟶ (M, M \ A)` is Tau
+Ceti's `TopCat.restrictPreimagePairMap`. -/
+theorem stratumPairAlongToCompl_const (A : Set M) {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ A) :
+    stratumPairAlongToCompl (fun _ ↦ A) A hA =
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s) :=
+  (eq_stratumPairAlongToCompl hA _ (TopCat.restrictPreimagePairMap_fst _ _ _)).symm
 
 /-- The inclusions of pairs of closed strata along `K`, followed by the inclusion into
 `(M, M \ A)`, are the inclusions into `(M, M \ A)`. -/
@@ -170,6 +201,14 @@ def stratifiedChainsAlongColumnZeroToCompl (A : Set M)
     (stratumPairAlongToCompl K A (hA s.val (by simpa using s.property)))
     (e s.val (by simpa using s.property))
 
+theorem stratifiedChainsAlongColumnZeroToCompl_def (A : Set M)
+    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
+    stratifiedChainsAlongColumnZeroToCompl L d A hA e =
+      biproduct.desc fun (s : {s : S // dim s = d - ↑(0 : ℕ)}) ↦ stratumChainsAlongToPair K
+        (stratumPairAlongToCompl K A (hA s.val (by simpa using s.property)))
+        (e s.val (by simpa using s.property)) :=
+  (rfl)
+
 /-- On the chains along `K` of a stratum `s` of codimension `0`,
 `stratifiedChainsAlongColumnZeroToCompl` is `stratumChainsAlongToPair` along the inclusion of
 pairs into `(M, M \ A)`, for `e s`. -/
@@ -185,33 +224,29 @@ theorem ι_stratifiedChainsAlongColumnZeroToCompl (A : Set M)
 
 variable (hK : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K t ⊆ K s) {p : M}
 
-/-- **The codimension-one strata cancel along a family of sets.** Let `M` be a manifold with
-boundary `(univ, B)` of dimension `d` with a cell-like stratification by a finite poset, let
-`p ∉ B`, and let the morphisms `e t`, for `dim t = d`, satisfy the sign condition at `p`. If every
-point of every `K s` lies in the open star of `p` (`σ p ≤ σ x`), then the first differential of
-the double complex along `K`, followed by `stratifiedChainsAlongColumnZeroToCompl`, vanishes. -/
-theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
+/-- **A codimension-one stratum with a point off the boundary in its closure contributes
+nothing.** Let `M` be a manifold with boundary `(univ, B)` of dimension `d` with a cell-like
+stratification by a finite poset, and let the morphisms `e t`, for `dim t = d`, satisfy the sign
+condition at `p`. If the closed stratum of a stratum `s` of codimension `1` contains `p` and a
+point `x ∉ B`, then the first differential of the double complex along `K` on the chains of `s`,
+followed by `stratifiedChainsAlongColumnZeroToCompl`, vanishes: exactly two strata lie above `s`
+(`TauCeti.IsCellLike.ncard_Ioi_eq_two_of_le`), both of dimension `d`
+(`TauCeti.IsCellLike.dim_eq_of_le_of_lt`), and their terms cancel by the sign condition. -/
+theorem ι_stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
     (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
-    (hpB : p ∉ B) (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M)
-    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R))
-    (he : L.IsTopSignCompatible p d e) :
-    stratifiedChainsAlongColumnD L d hK 0 ≫ stratifiedChainsAlongColumnZeroToCompl L d A hA e =
-      0 := by
+    (A : Set M) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
+    (s : {s : S // dim s = d - ↑(0 + 1 : ℕ)}) (hps : σ p ≤ s.val) {x : M} (hxB : x ∉ B)
+    (hxs : σ x ≤ s.val) :
+    biproduct.ι _ s ≫ stratifiedChainsAlongColumnD L d hK 0 ≫
+      stratifiedChainsAlongColumnZeroToCompl L d A hA e = 0 := by
   classical
   have := Fintype.ofFinite S
-  refine biproduct.hom_ext' _ _ fun s ↦ ?_
-  rw [comp_zero]
-  -- The chains of `s` along `K` vanish unless its closed stratum contains `p`.
-  by_cases hps : σ p ≤ s.val
-  swap
-  · refine (isZero_stratumChainsAlong (eq_empty_of_forall_notMem fun x hx ↦ hps ?_) _).eq_of_src
-      _ _
-    exact (hKp s.val hx.2).trans hx.1
   have hsd : dim s.val + 1 = d := by have := s.property; push_cast at this; omega
   -- Each stratum above `s` gives the map along the inclusion of pairs into `(M, M \ A)`.
   have hAs {t : S} (hst : s.val < t) (htd : dim t = d) : σ ⁻¹' Iic s.val ∩ A ⊆ K s.val :=
     fun x hx ↦ hK hst ⟨hx.1, hA t htd ⟨(Iic_subset_Iic.2 hst.le) hx.1, hx.2⟩⟩
-  rw [stratifiedChainsAlongColumnZeroToCompl, biproduct.desc_eq, Preadditive.comp_sum,
+  rw [stratifiedChainsAlongColumnZeroToCompl_def, biproduct.desc_eq, Preadditive.comp_sum,
     Preadditive.comp_sum]
   have hterm (t : {t : S // dim t = d - ↑(0 : ℕ)}) :
       biproduct.ι _ s ≫ stratifiedChainsAlongColumnD L d hK 0 ≫ biproduct.π _ t ≫
@@ -230,9 +265,8 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
         stratumPairAlongMap_comp_stratumPairAlongToCompl]
     · rw [ι_stratifiedChainsAlongColumnD_π_of_not_lt_assoc L d hK 0 s t hst, zero_comp]
   simp only [hterm]
-  -- Exactly two strata lie above `s`, both of dimension `d`, and their terms cancel.
-  obtain ⟨z, hσz, -⟩ := h.exists_preimage_singleton_notMem hM hpB hps
-  obtain ⟨a, b, hab, hIoi⟩ := ncard_eq_two.1 (h.ncard_Ioi_eq_two_of_le hM hpB hps hsd)
+  obtain ⟨z, hσz, -⟩ := h.exists_preimage_singleton_notMem hM hxB hxs
+  obtain ⟨a, b, hab, hIoi⟩ := ncard_eq_two.1 (h.ncard_Ioi_eq_two_of_le hM hxB hxs hsd)
   have ha : s.val < a := mem_Ioi.1 (hIoi ▸ mem_insert a {b})
   have hb : s.val < b := mem_Ioi.1 (hIoi ▸ mem_insert_of_mem a rfl)
   have hda : dim a = d := h.dim_eq_of_le_of_lt hM hps hsd ha
@@ -251,6 +285,28 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
       · exact ht.1 (Subtype.ext h')
       · exact ht.2 (Subtype.ext h')
     simp only [show ¬s.val < t.val from htIoi, ↓reduceDIte]
+
+/-- **The codimension-one strata cancel along a family of sets.** Let `M` be a manifold with
+boundary `(univ, B)` of dimension `d` with a cell-like stratification by a finite poset, let
+`p ∉ B`, and let the morphisms `e t`, for `dim t = d`, satisfy the sign condition at `p`. If every
+point of every `K s` lies in the open star of `p` (`σ p ≤ σ x`), then the first differential of
+the double complex along `K`, followed by `stratifiedChainsAlongColumnZeroToCompl`, vanishes. -/
+theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
+    (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
+    (hpB : p ∉ B) (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M)
+    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R))
+    (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsAlongColumnD L d hK 0 ≫ stratifiedChainsAlongColumnZeroToCompl L d A hA e =
+      0 := by
+  refine biproduct.hom_ext' _ _ fun s ↦ ?_
+  rw [comp_zero]
+  -- The chains of `s` along `K` vanish unless its closed stratum contains `p`.
+  by_cases hps : σ p ≤ s.val
+  · exact ι_stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d hK h hM
+      A hA e he s hps hpB hps
+  · refine (isZero_stratumChainsAlong (eq_empty_of_forall_notMem fun x hx ↦ hps ?_) _).eq_of_src
+      _ _
+    exact (hKp s.val hx.2).trans hx.1
 
 variable (p) in
 /-- **The map from the stratified chains along a family of sets to the relative chains of
@@ -344,144 +400,35 @@ theorem stratifiedChainsAlongToCompl_comp_map_ofSubsetMap {A A' : Set M} (hA'A :
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, zero_comp]
 
-/-- **The lift of the map at an interior point.** For `p ∈ A` and `p ∈ K s` for every `s`, the
-chain map from the stratified chains along `K` to those at `p`, followed by
-`stratifiedChainsToPointCompl`, is the map to the relative chains of `(M, M \ A)` followed by the
-map of the inclusion `(M, M \ A) ⟶ (M, M \ {p})`. -/
-theorem stratifiedChainsAlongHom_comp_stratifiedChainsToPointCompl
-    (hp : ∀ s, p ∈ K s) {A : Set M} (hpA : p ∈ A)
-    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratifiedChainsAlongHom L d hK (fun _ ↦ {p}) (fun _ _ _ ↦ inter_subset_right)
-          (fun s ↦ inter_subset_right.trans (singleton_subset_iff.2 (hp s))) h ≫
-        stratifiedChainsToPointCompl p L d h hM hpB e he =
+/-- **Naturality in the family and the set.** For families `K`, `K'` with `M^{≤s} ∩ K' s ⊆ K s`
+and sets `A' ⊆ A`, the chain map from the stratified chains along `K` to those along `K'`, followed
+by the map to the relative chains of `(M, M \ A')`, is the map to the relative chains of
+`(M, M \ A)` followed by the map of the inclusion `(M, M \ A) ⟶ (M, M \ A')`. -/
+theorem stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl {K' : S → Set M}
+    (hK' : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K' t ⊆ K' s)
+    (hKK' : ∀ s, σ ⁻¹' Iic s ∩ K' s ⊆ K s) (hK'p : ∀ s, K' s ⊆ σ ⁻¹' Ici (σ p)) {A A' : Set M}
+    (hA'A : A' ⊆ A) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (hA' : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A' ⊆ K' s) :
+    stratifiedChainsAlongHom L d hK K' hK' hKK' h ≫
+        stratifiedChainsAlongToCompl L d hK' p h hM hpB hK'p A' hA' e he =
       stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
-          (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-            (compl_subset_compl.2 (singleton_subset_iff.2 hpA))) := by
-  rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap (hA'A := singleton_subset_iff.2 hpA)]
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A)) := by
+  rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap (hA'A := hA'A)]
   refine HomologicalComplex.hom_ext _ _ fun n ↦
     stratifiedChainsAlong_hom_ext L d hK h fun s i j hs hn ↦ ?_
   rcases i with _ | i
   · obtain rfl : n = j := by omega
     rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
-      stratifiedChainsι_stratifiedChainsToPointCompl_f_zero,
+      stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
       stratumChainsAlongHom_def, map_comp_stratumChainsAlongToPair,
-      ← stratumPairAlongToCompl_def]
+      stratumPairAlongMap_comp_stratumPairAlongToCompl]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
-      stratifiedChainsι_stratifiedChainsToPointCompl_f_succ, comp_zero,
+      stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, comp_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ]
 
 end Abelian
-
-/-! ### The family of the collar segment -/
-
-namespace CollarChartData
-
-variable {p : M} {t : S} {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
-  (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) p E)
-
-/-- Every point of every set of the family of the collar segment lies in the open star of `p`:
-it is `p`, or a point of the stratum of `t > σ p`. -/
-theorem segmentFamily_subset_preimage_Ici (s : S) : c.segmentFamily s ⊆ σ ⁻¹' Ici (σ p) := by
-  intro x hx
-  by_cases hs : s = t
-  · subst hs
-    rw [segmentFamily_self] at hx
-    by_cases hxp : x = p
-    · exact hxp ▸ le_rfl
-    · exact (c.apply_eq_of_mem_segment hx hxp ▸ (mem_Iio.1 c.mem).le : σ p ≤ σ x)
-  · rw [c.segmentFamily_of_ne hs, mem_singleton_iff] at hx
-    exact hx ▸ le_rfl
-
-/-- Every closed stratum of the dimension of `t` meets the collar segment only inside the set of
-its stratum in the family of the collar segment. -/
-theorem preimage_Iic_inter_segment_subset_segmentFamily (h : TauCeti.IsCellLike σ dim) {s : S}
-    (hst : dim s = dim t) : σ ⁻¹' Iic s ∩ c.segment ⊆ c.segmentFamily s := by
-  by_cases hs : s = t
-  · subst hs
-    rw [segmentFamily_self]
-    exact inter_subset_right
-  · rw [c.segmentFamily_of_ne hs]
-    refine c.preimage_Iic_inter_segment_subset fun hts ↦ hs ?_
-    rw [← c.apply_collar_half_eq] at hts ⊢
-    exact (h.eq_of_le_of_dim_le hts (by rw [c.apply_collar_half_eq, hst])).symm
-
-section Abelian
-
-variable [HasCoproducts.{w} C] [Abelian C] (L : StratumLines σ dim C) (d : ℤ) [Finite S] {R : C}
-  (h : IsCellLike σ dim) {B : Set M} (hM : IsManifoldBoundaryPair univ B d)
-  (hpB : p ∉ B) (htd : dim t = d) (e : ∀ t, dim t = d → (L.line t ⟶ R))
-  (he : L.IsTopSignCompatible p d e)
-
-/-- On the chains along the collar segment of the stratum `t`, in the column `0`, the map to the
-relative chains of `(M, M \ c.segment)` followed by the map to those of `(M, M \ {q})`, for the
-point `q` of the segment at depth `1 / 2`, is `e t` followed by the inclusion of pairs
-`(Y, Y \ c.segment) ⟶ (M, M \ {q})`. -/
-theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self (n : ℕ)
-    (hn : 0 + n = n) :
-    stratifiedChainsAlongι L d c.inter_segmentFamily_subset h t 0 n n (by simpa using htd) hn ≫
-        (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset p h hM hpB
-            c.segmentFamily_subset_preimage_Ici c.segment
-            (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
-            e he ≫
-          ((TopPair.singularChainComplexFunctor C).obj R).map
-            (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-              (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n =
-      (stratumChainsAlongToPair c.segmentFamily
-        (stratumPairAlongToCompl c.segmentFamily {(c.collar (c.base, CollarModel.half) : M)}
-          (fun _ hx ↦ by
-            rw [segmentFamily_self, mem_singleton_iff.1 hx.2]
-            exact c.collar_half_mem_segment))
-        (e t htd)).f n := by
-  rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap L d _ h hM hpB _ e he
-      (singleton_subset_iff.2 c.collar_half_mem_segment),
-    stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero]
-
-/-- On the chains along the collar segment of a stratum `s ≠ t` of codimension `0`, the map to
-the relative chains of `(M, M \ c.segment)` followed by the map to those of `(M, M \ {q})`, for
-the point `q` of the segment at depth `1 / 2`, vanishes: the closed stratum of `s` misses `q`. -/
-theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_ne {s : S}
-    (hs : s ≠ t) (n : ℕ) (hsd : dim s = d - ↑(0 : ℕ)) (hn : 0 + n = n) :
-    stratifiedChainsAlongι L d c.inter_segmentFamily_subset h s 0 n n hsd hn ≫
-        (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset p h hM hpB
-            c.segmentFamily_subset_preimage_Ici c.segment
-            (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
-            e he ≫
-          ((TopPair.singularChainComplexFunctor C).obj R).map
-            (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-              (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n =
-      0 := by
-  rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap L d _ h hM hpB _ e he
-      (singleton_subset_iff.2 c.collar_half_mem_segment),
-    stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero,
-    stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero, HomologicalComplex.zero_f]
-  refine eq_empty_of_forall_notMem fun x hx ↦ hs ?_
-  have hxs := hx.1
-  rw [mem_preimage, mem_singleton_iff.1 hx.2] at hxs
-  rw [← h.eq_of_le_of_dim_le hxs (by rw [c.apply_collar_half_eq, htd]; simpa using hsd.le),
-    c.apply_collar_half_eq]
-
-/-- On the chains along the collar segment of a stratum of codimension at least one, the map to
-the relative chains of `(M, M \ c.segment)` followed by the map to those of `(M, M \ {q})`
-vanishes. -/
-theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_succ (s : S)
-    (i j n : ℕ) (hs : dim s = d - ↑(i + 1)) (hn : i + 1 + j = n) :
-    stratifiedChainsAlongι L d c.inter_segmentFamily_subset h s (i + 1) j n hs hn ≫
-        (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset p h hM hpB
-            c.segmentFamily_subset_preimage_Ici c.segment
-            (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
-            e he ≫
-          ((TopPair.singularChainComplexFunctor C).obj R).map
-            (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-              (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n =
-      0 := by
-  rw [HomologicalComplex.comp_f,
-    stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc, zero_comp]
-
-end Abelian
-
-end CollarChartData
 
 end SymplecticGeometry
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 
 /-!
@@ -45,6 +46,11 @@ Forgetting the new mark of `C.addMark x` gives back a tree isomorphic to `C`, si
 stable with the same cross ratios (`nonempty_iso_iff_crossRatios_eq`), so `proj` sends the class
 of `C.addMark x` to the class of `C`.
 
+At a point `x` that is not special, the contraction of `Forget.lean` that forgets the new mark
+sends it to the point that this isomorphism carries to `x`: forgetting the new mark of
+`C.markAt v z hz` without contracting gives back `C` (`reindex_some_markAt`), which is stable, so
+the stabilization takes no step and the contraction acts as the identity up to isomorphism.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -62,6 +68,11 @@ of `C.addMark x` to the class of `C`.
   node, at a mark, and at a point that is not special.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.addMark`: the tree with the new mark is
   stable when the tree is.
+* `SymplecticGeometry.StableCurve.TreeCurve.not_isContractibleTail_reindex_bubbleNode`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eq_none_of_isUnmarkedBridge_reindex_bubbleNode`,
+  `SymplecticGeometry.StableCurve.TreeCurve.stabilizeAux_succ_reindex_bubbleNode`: once the new
+  mark of a sphere inserted at a node of a stable tree is forgotten, the new sphere is the only
+  component to contract, and the stabilization contracts it and stops.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_pointToward_addMark`: the projections of the
   marks of the tree with the new mark onto the components of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
@@ -69,6 +80,9 @@ of `C.addMark x` to the class of `C`.
   the new mark, on the old marks and on any quadruple of marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
+  at a point `x` that is not special, the contraction that forgets the new mark sends it to the
+  point that `forgetAddMarkIso` carries to `x`.
 
 ## References
 
@@ -79,6 +93,7 @@ of `C.addMark x` to the class of `C`.
 public noncomputable section
 
 open Set TauCeti NodalGluing
+open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.StableCurve
 
@@ -87,6 +102,13 @@ namespace TreeCurve
 universe u
 
 variable {L : Type u} (C : TreeCurve L)
+
+/-- Forgetting the new mark of the tree with a new mark at a point that is not special, without
+contracting, gives the tree back. -/
+@[simp]
+theorem reindex_some_markAt (v : C.V) (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
+    (C.markAt v z hz).reindex Function.Embedding.some = C := by
+  simp only [reindex, Marking.reindex_some_optionElim]
 
 section AddMark
 
@@ -237,7 +259,103 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
   ext q
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
 
+/-! ### The image of the new mark under the contraction -/
+
+/-- **The contraction sends the new mark to the point, at a point that is not special.** For a
+stable tree of spheres `C` and the image `x` of a point `z` of a component `v` that is neither a
+node point nor a mark, the isomorphism `forgetAddMarkIso hC x` carries the image of the mark
+`none` under the contraction that forgets it in `C.addMark x` to `x`. -/
+theorem gluedCurveHomeomorph_contraction_addMark_mk_of_notMem (hC : C.IsStable) (v : C.V)
+    (z : OnePoint ℂ) (hz : z ∉ C.marking.specialPoints v) :
+    (forgetAddMarkIso hC (Quotient.mk _ ⟨v, z⟩)).toIso.gluedCurveHomeomorph
+        ((C.addMark (Quotient.mk _ ⟨v, z⟩)).contraction Function.Embedding.some
+          (Quotient.mk _ ((C.addMark (Quotient.mk _ ⟨v, z⟩)).marking.point none))) =
+      Quotient.mk _ ⟨v, z⟩ := by
+  -- Any isomorphism to `C` will do, so `C.addMark x` can be replaced by `C.markAt v z hz`.
+  suffices h : ∀ (D : TreeCurve (Option L)), D = C.markAt v z hz →
+      ∀ e : (D.forget Function.Embedding.some).Iso C,
+        e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
+          (Quotient.mk _ (D.marking.point none))) = Quotient.mk _ ⟨v, z⟩ from
+    h _ (addMark_mk_of_notMem C v z hz) _
+  rintro D rfl e
+  have hR : ((C.markAt v z hz).reindex Function.Embedding.some).IsStable := by
+    rw [reindex_some_markAt]
+    exact hC
+  -- The tree with `none` forgotten is stable, and the identity of the glued curve of `C` is an
+  -- isomorphism from it to `C`; so the stabilization changes nothing, up to isomorphism.
+  have hf : ∀ l, NodalGluing.Iso.refl 𝓘(ℂ) ∞ C.data
+      (((C.markAt v z hz).reindex Function.Embedding.some).marking.point l) =
+        C.marking.point l := fun l ↦ by simp
+  rw [contraction_def]
+  refine (gluedCurveHomeomorph_stabilizeMap_of_isStable hR (Iso.mk' _ hf) e _).trans ?_
+  -- The gluing data of the tree with `none` forgotten is that of `C` only up to unfolding
+  -- `reindex`, so `Iso.coe_mk'` does not fire here under `simp` or `rw`: this step is a term.
+  exact ((NodalGluing.Iso.gluedCurveHomeomorph_mk _ _).trans
+    (congrArg (Quotient.mk _) ((congrFun (Iso.coe_mk' _ hf) _).trans
+      ((NodalGluing.Iso.refl_apply _).trans (marking_point_markAt_none C v z hz)))))
+
 end AddMark
+
+/-! ### Forgetting the new mark of a sphere inserted at a node -/
+
+section ForgetBubbleNode
+
+variable [Fintype L] {C} (f : C.Flag)
+
+/-- **Forgetting the new mark of a sphere inserted at a node of a stable tree leaves no tail to
+contract.** Each component `some v` has the special points of the component `v` of the stable
+tree `C`, at least three of them, and the component `none` carries two flag points. -/
+theorem not_isContractibleTail_reindex_bubbleNode (hC : C.IsStable) (v : Option C.V) :
+    ¬ ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsContractibleTail v := by
+  intro h
+  -- The marks of `(C.bubbleNode f).reindex some` are those of `C.bubbleNode f` relabelled, by
+  -- definition; in this form the components are seen to be `Option C.V`.
+  replace h : ((C.bubbleNodeMarking f).reindex Function.Embedding.some).IsContractibleTail v := h
+  cases v with
+  | none =>
+    have h0 := (h.flagPoint_fst_eq_iff (some f, true)).1 (by
+      rw [flagPoint_true, sndPoint_bubbleNodeData_some_self])
+    have h1 := (h.flagPoint_fst_eq_iff (none, false)).1 (by
+      rw [flagPoint_false, fstPoint_bubbleNodeData_none])
+    exact absurd (congrArg Prod.fst (h0.trans h1.symm)) (Option.some_ne_none f)
+  | some w =>
+    have h2 := h.encard_specialPoints_le_two
+    rw [specialPoints_reindex_bubbleNodeMarking_some] at h2
+    exact ((isStable_iff_forall_two_lt_encard C).1 hC w).not_ge h2
+
+/-- **Forgetting the new mark of a sphere inserted at a node of a stable tree leaves the new
+sphere as the only possible unmarked bridge.** Each component `some v` has the special points of
+the component `v` of the stable tree `C`, at least three of them. -/
+theorem eq_none_of_isUnmarkedBridge_reindex_bubbleNode (hC : C.IsStable) {v : Option C.V}
+    (hv : ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsUnmarkedBridge v) :
+    v = none := by
+  -- As in `not_isContractibleTail_reindex_bubbleNode`, the components are seen to be
+  -- `Option C.V` in this form.
+  replace hv : ((C.bubbleNodeMarking f).reindex Function.Embedding.some).IsUnmarkedBridge v := hv
+  cases v with
+  | none => rfl
+  | some w =>
+    have h2 := hv.encard_specialPoints_le_two
+    rw [specialPoints_reindex_bubbleNodeMarking_some] at h2
+    exact absurd h2 ((isStable_iff_forall_two_lt_encard C).1 hC w).not_ge
+
+/-- **The stabilization contracts exactly the new bridge.** For a stable tree `C`, once the mark
+`none` of `C.bubbleNode f` is forgotten, the only component to contract is the unmarked bridge
+`none`. If the tree with that bridge contracted is stable, the stabilization stops there: any
+number `n + 1` of its steps give that tree, with the map of glued curves of the contraction. -/
+theorem stabilizeAux_succ_reindex_bubbleNode (hC : C.IsStable)
+    (hb : ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsUnmarkedBridge none)
+    (hs : (((C.bubbleNode f).reindex Function.Embedding.some).contractBridgeOf hb).IsStable)
+    (n : ℕ) :
+    stabilizeAux (n + 1) ((C.bubbleNode f).reindex Function.Embedding.some) =
+      ⟨((C.bubbleNode f).reindex Function.Embedding.some).contractBridgeOf hb,
+        contractBridgeMap ((C.bubbleNode f).reindex Function.Embedding.some).data
+          hb.flagPoint_fst_eq_iff hb.fst_flags_zero_ne_fst_flags_one⟩ :=
+  stabilizeAux_succ_of_forall_isUnmarkedBridge_eq
+    (not_isContractibleTail_reindex_bubbleNode f hC)
+    (fun _ hv ↦ eq_none_of_isUnmarkedBridge_reindex_bubbleNode f hC hv) hb hs n
+
+end ForgetBubbleNode
 
 end TreeCurve
 
