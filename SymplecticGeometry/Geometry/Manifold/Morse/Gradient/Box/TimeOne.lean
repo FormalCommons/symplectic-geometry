@@ -14,6 +14,7 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
 import TauCeti.Analysis.Normed.Operator.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Analysis.ODE.Linear
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -50,7 +51,10 @@ Ceti's `C¹` λ-lemma `ContDiffAt.exists_graph_mem_image_iterate_lipschitzOnWith
 The tangent space at `c` with the inner product `g_c` is `E` with another norm. The time-one map,
 read there through `ι`, is a map of a finite-dimensional normed space with derivative
 `ι ∘ exp A ∘ ι⁻¹` at `0`, to which `ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem`
-(`SymplecticGeometry.Dynamics.LambdaLemma.Splitting`) applies.
+(`SymplecticGeometry.Dynamics.LambdaLemma.Splitting`) applies. There `P` and `exp A` are carried
+to the tangent space by conjugation with `ι` (`ContinuousLinearEquiv.conjContinuousAlgEquiv`,
+`ContinuousLinearEquiv.exp_conjContinuousAlgEquiv_apply`), and `Eₛ` and `Eᵤ` are the range and
+the kernel of the conjugate of `P`.
 
 The last bound needs the kernel of `P` to be nonzero, that is, the Morse index of `c` to be
 positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
@@ -151,9 +155,11 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   -- The tangent space at `c` is `E` with the norm of `g` at `c`.
   let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   set Φ := q ∘ negGradientFlow g hf 1 ∘ q.symm
-  -- `exp A` as a linear equivalence, with inverse `exp (-A)`, read in the tangent space at `c`.
-  let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans A.expEquiv).trans ι
+  -- `A` and `P` read in the tangent space at `c` through `ι`, and `exp Aᵥ` as a linear
+  -- equivalence, with inverse `exp (-Aᵥ)`.
+  let Aᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv A
   let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
+  let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := Aᵥ.expEquiv
   have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
     rw [map_zero, ← hqc]
     exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq 1 hcq
@@ -171,11 +177,10 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   have hEᵤ0 : Eᵤ ≠ ⊥ := hc.ne_bot_of_eq_map_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ
   -- `L` and `Pᵥ` are `exp A` and `P` read in the tangent space at `c` through `ι`.
   have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
-    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearMap.expEquiv_apply]
+    rw [ContinuousLinearMap.expEquiv_apply, ι.exp_conjContinuousAlgEquiv_apply]
   have hLsymm (v : TangentSpace 𝓘(ℝ, E) c) : L.symm v = ι (exp (-A) (ι.symm v)) := by
-    rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
-      ContinuousLinearEquiv.symm_symm, ContinuousLinearMap.expEquiv_symm_apply]
+    rw [ContinuousLinearMap.expEquiv_symm_apply, ← map_neg ι.conjContinuousAlgEquiv,
+      ι.exp_conjContinuousAlgEquiv_apply]
   have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
     ι.conjContinuousAlgEquiv_apply_apply P v
   have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =

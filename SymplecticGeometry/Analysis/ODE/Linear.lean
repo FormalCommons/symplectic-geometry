@@ -29,6 +29,7 @@ stable subspace of its linearization at a zero.
 
 ## Main results
 
+* `ContinuousLinearEquiv.exp_conjContinuousAlgEquiv_apply`: `exp (e A e⁻¹) = e (exp A) e⁻¹`.
 * `ContinuousLinearEquiv.apply_mem_stableSubspace_conjContinuousAlgEquiv_iff`: `e v` is stable
   for `e A e⁻¹` if and only if `v` is stable for `A`.
 * `ContinuousLinearEquiv.stableSubspace_conjContinuousAlgEquiv`: the stable subspace of
@@ -59,17 +60,22 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddComm
 
 namespace ContinuousLinearEquiv
 
+omit [CompleteSpace Y] in
+/-- A continuous linear equivalence `e` conjugates the exponential: `exp (e A e⁻¹)` is
+`e (exp A) e⁻¹`. -/
+theorem exp_conjContinuousAlgEquiv_apply (e : X ≃L[ℝ] Y) (A : X →L[ℝ] X) (w : Y) :
+    exp (e.conjContinuousAlgEquiv A) w = e (exp A (e.symm w)) := by
+  rw [← map_exp_of_mem_ball (𝕂 := ℝ) _ e.conjContinuousAlgEquiv.continuous _
+    ((expSeries_radius_eq_top ℝ (X →L[ℝ] X)).symm ▸ edist_lt_top _ _),
+    conjContinuousAlgEquiv_apply_apply]
+
 /-- A continuous linear equivalence `e` conjugates the flow of `A` to that of `e A e⁻¹`, so `e v`
 is stable for `e A e⁻¹` if and only if `v` is stable for `A`. -/
 theorem apply_mem_stableSubspace_conjContinuousAlgEquiv_iff (e : X ≃L[ℝ] Y) {A : X →L[ℝ] X}
     {v : X} : e v ∈ (e.conjContinuousAlgEquiv A).stableSubspace ↔ v ∈ A.stableSubspace := by
   have hexp (t : ℝ) : exp (t • e.conjContinuousAlgEquiv A) (e v) = e (exp (t • A) v) := by
-    have hA : t • e.conjContinuousAlgEquiv A = e.conjContinuousAlgEquiv (t • A) := by
-      ext x
-      simp
-    rw [hA, ← map_exp_of_mem_ball (𝕂 := ℝ) _ e.conjContinuousAlgEquiv.continuous _
-      ((expSeries_radius_eq_top ℝ (X →L[ℝ] X)).symm ▸ edist_lt_top _ _),
-      conjContinuousAlgEquiv_apply_apply, symm_apply_apply]
+    rw [← _root_.map_smul e.conjContinuousAlgEquiv, exp_conjContinuousAlgEquiv_apply,
+      symm_apply_apply]
   simp only [ContinuousLinearMap.mem_stableSubspace, hexp]
   simpa [Function.comp_def] using (e.toHomeomorph.isInducing.tendsto_nhds_iff
     (f := fun t : ℝ ↦ exp (t • A) v) (l := atTop) (y := 0)).symm
