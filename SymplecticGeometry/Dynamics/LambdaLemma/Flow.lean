@@ -319,28 +319,14 @@ theorem snd_flow_eq_zero_of_forall_flow_mem
     {q : Eₛ × Eᵤ} (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (hq0 : q.2 = 0)
     {t : ℝ} (ht : 0 ≤ t)
     (hseg : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
-    (Φ t q).2 = 0 := by
-  -- By induction on `n`, for the times `t ≤ n`, one unit of time at a step.
-  suffices h : ∀ n : ℕ, ∀ t ∈ Icc (0 : ℝ) n,
-      (∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        (Φ t q).2 = 0 from
-    h ⌈t⌉₊ t ⟨ht, Nat.le_ceil t⟩ hseg
-  intro n
-  induction n with
-  | zero =>
-    intro t ht _
-    rw [le_antisymm (by simpa using ht.2) ht.1, hΦ.map_zero q hq, hq0]
-  | succ n ih =>
-    intro t ht hseg
-    rcases eq_or_lt_of_le ht.1 with rfl | ht0
-    · rw [hΦ.map_zero q hq, hq0]
-    rcases le_or_gt t 1 with ht1 | ht1
-    · exact hax t ⟨ht0, ht1⟩ q hq hq0
-    have ht1' : 0 ≤ t - 1 := by linarith
-    have hK := hseg (t - 1) ⟨ht1', by linarith⟩
-    rw [← sub_add_cancel t 1, add_comm, hΦ.map_add 1 zero_le_one _ ht1' q hq hK]
-    exact hax 1 ⟨zero_lt_one, le_rfl⟩ _ hK (ih _ ⟨ht1', by push_cast at ht; linarith [ht.2]⟩
-      fun u hu ↦ hseg u ⟨hu.1, by linarith [hu.2]⟩)
+    (Φ t q).2 = 0 :=
+  hΦ.forall_mem_Icc_of_step (s := {q}) (singleton_subset_iff.2 hq)
+    (fun x hx ↦ by rw [mem_singleton_iff.1 hx]; exact hseg) (P := fun u ↦ (Φ u q).2 = 0)
+    (by rw [hΦ.map_zero q hq, hq0])
+    (fun _ _ v hv _ horb hu ↦ by
+      obtain ⟨hqu, hqe⟩ := horb q (mem_singleton q)
+      rw [hqe]
+      exact hax v hv _ hqu hu) t ⟨ht, le_rfl⟩
 
 /-- **A periodic orbit in the box is the fixed point.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-one map satisfies the box estimates

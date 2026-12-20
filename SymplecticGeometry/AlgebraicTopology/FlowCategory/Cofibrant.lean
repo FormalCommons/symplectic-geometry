@@ -39,6 +39,10 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryInclusion W empty t : W.boundaryColimit empty t ⟶ W.obj t`, induced by the
   total maps; `FlowModule.ι_boundaryInclusion` says that it restricts to `FlowModule.totalMap`
   on every boundary stratum.
+* `FlowModule.prod_eq_ι_comp_boundaryInclusion`, `FlowModule.face_eq_ι_comp_boundaryInclusion`:
+  a product map or a face map of `W` whose sources lie in the support factors through the
+  boundary inclusion, by the colimit injection at the boundary stratum
+  `FlowModule.prod_top_mem_boundaryStrata` or `FlowModule.face_top_mem_boundaryStrata` gives.
 * `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
   fewer boundary strata.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
@@ -67,7 +71,7 @@ triple.
 
 public section
 
-open CategoryTheory Limits
+open CategoryTheory Limits MonoidalCategory
 
 universe w v u
 
@@ -138,6 +142,56 @@ theorem ι_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
     (s : W.boundaryStrata empty t) :
     colimit.ι (W.boundaryDiagram empty t) s ≫ W.boundaryInclusion empty t = W.totalMap s.val :=
   colimit.ι_desc _ _
+
+/-! ### The product and face maps through the boundary inclusion -/
+
+section ProdFace
+
+variable {W empty t} {t₁ t₂ t' : Triple P} {k : ℕ}
+
+/-- For a product map `h : t.IsProd t₁ t₂` with `t₁` and `t₂` in the support of `W`, the
+product of the top strata of `t₁` and `t₂` is a boundary stratum of `W` at `t`. -/
+theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
+    (h₂ : t₂ ∈ W.support empty) :
+    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t := by
+  refine ⟨W.prod_mem_strata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂),
+    fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp [Stratum.codim_prod] at this
+
+/-- For a face map `h : t.IsFace k t'` with `t'` in the support of `W`, the face of the top
+stratum of `t'` is a boundary stratum of `W` at `t`. -/
+theorem face_top_mem_boundaryStrata (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
+    (Stratum.top t').face h ∈ W.boundaryStrata empty t := by
+  refine ⟨W.face_mem_strata h (top_mem_strata_iff.2 h'), fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp at this
+
+/-- The product map of `h : t.IsProd t₁ t₂`, for `t₁` and `t₂` in the support of `W`, factors
+through the boundary inclusion at `t`: it is the colimit injection at the boundary stratum
+`Stratum.prod h (top t₁) (top t₂)`, followed by the boundary inclusion, after the
+identification of `W.obj t₁ ⊗ W.obj t₂` with the object along that stratum. -/
+theorem prod_eq_ι_comp_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
+    (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) :
+    W.prod h = (W.obj t₁ ◁ (ρ_ (W.obj t₂)).inv) ≫ eqToHom (W.totalObj_prod_top h).symm ≫
+      colimit.ι (W.boundaryDiagram empty t) ⟨_, prod_top_mem_boundaryStrata h h₁ h₂⟩ ≫
+        W.boundaryInclusion empty t := by
+  rw [ι_boundaryInclusion, totalMap_prod_top]
+  simp
+
+/-- The face map of `h : t.IsFace k t'`, for `t'` in the support of `W`, factors through the
+boundary inclusion at `t`: it is the colimit injection at the boundary stratum
+`(top t').face h`, followed by the boundary inclusion, after the identification of `W.obj t'`
+with the object along that stratum. -/
+theorem face_eq_ι_comp_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
+    (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
+    W.face h = (W.totalObjTopIso t').inv ≫ eqToHom (W.totalObj_face h (Stratum.top t')).symm ≫
+      colimit.ι (W.boundaryDiagram empty t) ⟨_, face_top_mem_boundaryStrata h h'⟩ ≫
+        W.boundaryInclusion empty t := by
+  rw [ι_boundaryInclusion, totalMap_face_top]
+  simp
+
+end ProdFace
 
 /-! ### Naturality of the boundary colimit -/
 
