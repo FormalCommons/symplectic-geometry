@@ -624,6 +624,14 @@ lemma relativeConeHomologyZeroSheaf_def (hN : IsTameBoundarySubset n N) :
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def
 
+/-- `relativeConeHomologyZeroSheaf S hN` is the sheaf `TopCat.KPresheaf.IsPure.homologyZeroSheaf`
+of the pure relative cone on `M`. -/
+lemma relativeConeHomologyZeroSheaf_eq_homologyZeroSheaf (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheaf S hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf :=
+  (rfl)
+
 /-- The stalk at `x` of `relativeConeHomologyZeroSheaf S hN` is the cohomology in degree `0` of
 the mapping cone of `C_(n + 1 - •)(N, N ∖ {x}) ⟶ C_(n + 1 - •)(M, M ∖ {x})`. -/
 def relativeConeHomologyZeroSheafStalkIso (hN : IsTameBoundarySubset n N) (x : M) :

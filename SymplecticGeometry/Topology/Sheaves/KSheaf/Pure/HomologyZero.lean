@@ -26,6 +26,11 @@ This file bundles it as a K-sheaf and as the sheaf on `X` that corresponds to it
   `TopCat.KPresheaf.IsPure.germ_homologyZeroSheafStalkIso_hom` says that it sends a germ to the
   restriction of its section to `{x}`.
 
+## Main results
+
+* `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero hF hx`: the stalk at `x`
+  vanishes where `F {x}` is zero.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -36,7 +41,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Opposite TopologicalSpace HomologicalComplex
+open CategoryTheory Limits Opposite TopologicalSpace HomologicalComplex
 
 universe w
 
@@ -87,6 +92,11 @@ lemma germ_homologyZeroSheafStalkIso_hom (x : X) (U : Opens X) (hx : x ∈ U) :
   -- the presheaves agree by definition, so the `eqToHom` is an identity
   (KSheaf.germ_stalkIso_hom hF.homologyZeroKSheaf x U hx).trans
     ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- If `F {x}` is zero, then so is the stalk at `x` of `hF.homologyZeroSheaf`. -/
+lemma isZero_stalk_homologyZeroSheaf_of_isZero {x : X} (hx : IsZero (F.obj (op {x}))) :
+    IsZero (hF.homologyZeroSheaf.presheaf.stalk x) :=
+  ((homologyFunctor _ _ 0).map_isZero hx).of_iso (hF.homologyZeroSheafStalkIso x)
 
 end TopCat.KPresheaf.IsPure
 

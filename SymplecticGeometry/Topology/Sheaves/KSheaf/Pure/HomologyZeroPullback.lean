@@ -1,0 +1,130 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero
+
+/-!
+# Pullbacks of the degree-`0` sheaf of a pure K-presheaf
+
+Let `P` and `Q` be pure K-presheaves of cochain complexes of modules on locally compact Hausdorff
+spaces `Z` and `Y`, and let `f : W ⟶ Z` and `g : W ⟶ Y` be injective continuous maps from a
+locally compact Hausdorff space `W`. If the pulled-back K-presheaves `f^* P` and `g^* Q` are
+equal, then so are the pullbacks of their cohomology in degree `0`, and this file turns that
+equality into an isomorphism between the pulled-back K-sheaves
+`f^* hP.homologyZeroKSheaf ≅ g^* hQ.homologyZeroKSheaf`, and into an isomorphism between the sheaf
+pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` along `g`
+(`TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso`).
+
+## Main definitions
+
+* `TopCat.KPresheaf.IsPure.homologyZeroKSheafPullbackIso hP hQ hf hg h`: the isomorphism of
+  K-sheaves `f^* hP.homologyZeroKSheaf ≅ g^* hQ.homologyZeroKSheaf`, componentwise an `eqToHom`.
+* `TopCat.KPresheaf.IsPure.homologyZeroSheafPullbackIso hP hQ hf hg h`: the isomorphism between
+  the sheaf pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` along `g`.
+
+## Main results
+
+* `TopCat.KPresheaf.IsPure.pullback_obj_homologyZeroKSheaf_obj`: the pulled-back K-sheaves have
+  the same underlying K-presheaf.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition A.3.6 and Lemma A.5.3.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Opposite TopologicalSpace HomologicalComplex
+
+universe w
+
+namespace TopCat.KPresheaf.IsPure
+
+variable {W Y Z : TopCat.{w}} [T2Space W] [LocallyCompactSpace W] [T2Space Y]
+  [LocallyCompactSpace Y] [T2Space Z] [LocallyCompactSpace Z] {R : Type w} [Ring R]
+  {P : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) Z}
+  {Q : KPresheaf (CochainComplex (ModuleCat.{w} R) ℤ) Y} (hP : P.IsPure) (hQ : Q.IsPure)
+  {f : W ⟶ Z} (hf : Function.Injective f) {g : W ⟶ Y} (hg : Function.Injective g)
+  (h : (KPresheaf.pullback f).obj P = (KPresheaf.pullback g).obj Q)
+
+include h in
+/-- If the pullbacks `f^* P` and `g^* Q` of two pure K-presheaves are equal, then the pullbacks of
+the K-sheaves of their cohomology in degree `0` have the same underlying K-presheaf. -/
+theorem pullback_obj_homologyZeroKSheaf_obj :
+    ((KSheaf.pullback f hf).obj hP.homologyZeroKSheaf).obj =
+      ((KSheaf.pullback g hg).obj hQ.homologyZeroKSheaf).obj := by
+  rw [KSheaf.pullback_obj_obj, KSheaf.pullback_obj_obj, homologyZeroKSheaf_obj,
+    homologyZeroKSheaf_obj]
+  -- `TopCat.KPresheaf.pullback` is precomposition, so the pullback of `P ⋙ H` is the pullback of
+  -- `P` followed by `H` by definition
+  exact congrArg (· ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0) h
+
+/-- The isomorphism of K-sheaves `f^* hP.homologyZeroKSheaf ≅ g^* hQ.homologyZeroKSheaf` given by
+an equality `f^* P = g^* Q` of pulled-back pure K-presheaves, through
+`pullback_obj_homologyZeroKSheaf_obj`; each of its components is an `eqToHom`
+(`homologyZeroKSheafPullbackIso_hom_hom_app`, `homologyZeroKSheafPullbackIso_inv_hom_app`). -/
+def homologyZeroKSheafPullbackIso :
+    (KSheaf.pullback f hf).obj hP.homologyZeroKSheaf ≅
+      (KSheaf.pullback g hg).obj hQ.homologyZeroKSheaf :=
+  ObjectProperty.isoMk _ (eqToIso (pullback_obj_homologyZeroKSheaf_obj hP hQ hf hg h))
+
+/-- The morphism of K-presheaves underlying `homologyZeroKSheafPullbackIso` is the `eqToHom` of
+the equality `pullback_obj_homologyZeroKSheaf_obj`. -/
+lemma homologyZeroKSheafPullbackIso_hom_hom :
+    (homologyZeroKSheafPullbackIso hP hQ hf hg h).hom.hom =
+      eqToHom (pullback_obj_homologyZeroKSheaf_obj hP hQ hf hg h) :=
+  (rfl)
+
+/-- The morphism of K-presheaves underlying the inverse of `homologyZeroKSheafPullbackIso` is the
+`eqToHom` of the equality `pullback_obj_homologyZeroKSheaf_obj`, read from right to left. -/
+lemma homologyZeroKSheafPullbackIso_inv_hom :
+    (homologyZeroKSheafPullbackIso hP hQ hf hg h).inv.hom =
+      eqToHom (pullback_obj_homologyZeroKSheaf_obj hP hQ hf hg h).symm :=
+  (rfl)
+
+/-- The component at `K` of `homologyZeroKSheafPullbackIso` is the `eqToHom` of the equality of
+the values at `K` of the two pulled-back K-presheaves. -/
+@[simp]
+lemma homologyZeroKSheafPullbackIso_hom_hom_app (K : (Compacts W)ᵒᵖ) :
+    (homologyZeroKSheafPullbackIso hP hQ hf hg h).hom.hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_homologyZeroKSheaf_obj hP hQ hf hg h) K) := by
+  rw [homologyZeroKSheafPullbackIso_hom_hom, eqToHom_app]
+
+/-- The component at `K` of the inverse of `homologyZeroKSheafPullbackIso` is the `eqToHom` of the
+equality of the values at `K` of the two pulled-back K-presheaves, read from right to left. -/
+@[simp]
+lemma homologyZeroKSheafPullbackIso_inv_hom_app (K : (Compacts W)ᵒᵖ) :
+    (homologyZeroKSheafPullbackIso hP hQ hf hg h).inv.hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_homologyZeroKSheaf_obj hP hQ hf hg h).symm K) := by
+  rw [homologyZeroKSheafPullbackIso_inv_hom, eqToHom_app]
+
+/-- An equality `f^* P = g^* Q` of pulled-back pure K-presheaves gives an isomorphism between the
+sheaf pullbacks of `hP.homologyZeroSheaf` along `f` and of `hQ.homologyZeroSheaf` along `g`: both
+are the sheaves of the pulled-back K-sheaves, which are isomorphic by
+`homologyZeroKSheafPullbackIso` (`TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso`). -/
+def homologyZeroSheafPullbackIso :
+    (Sheaf.pullback (ModuleCat.{w} R) f).obj hP.homologyZeroSheaf ≅
+      (Sheaf.pullback (ModuleCat.{w} R) g).obj hQ.homologyZeroSheaf :=
+  (Sheaf.pullback _ f).mapIso (eqToIso hP.homologyZeroSheaf_def) ≪≫
+    Sheaf.pullbackObjIsoOfKSheafPullbackIso hf hg (homologyZeroKSheafPullbackIso hP hQ hf hg h) ≪≫
+    (Sheaf.pullback _ g).mapIso (eqToIso hQ.homologyZeroSheaf_def.symm)
+
+lemma homologyZeroSheafPullbackIso_def :
+    homologyZeroSheafPullbackIso hP hQ hf hg h =
+      (Sheaf.pullback _ f).mapIso (eqToIso hP.homologyZeroSheaf_def) ≪≫
+        Sheaf.pullbackObjIsoOfKSheafPullbackIso hf hg
+          (homologyZeroKSheafPullbackIso hP hQ hf hg h) ≪≫
+        (Sheaf.pullback _ g).mapIso (eqToIso hQ.homologyZeroSheaf_def.symm) :=
+  (rfl)
+
+end TopCat.KPresheaf.IsPure
+
+end

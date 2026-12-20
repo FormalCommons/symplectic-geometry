@@ -30,10 +30,12 @@ The purity proof follows Tau Ceti's `TauCeti.isPure_localChainKPresheaf_coe`, wi
 `SymplecticGeometry.isHomotopyKSheaf_relativeConeKPresheaf`; the stalks from the local homology of
 a manifold at a point (`TauCeti.isZero_singularHomology_complSingleton_of_ne`), the support of the
 point at infinity being empty; and the lower bound from the vanishing of `Hₖ(M, M ∖ Z)` for
-`k > n + 1` and `Z` closed (`TauCeti.isZero_localHomology_of_isClosed`). The sheaf on
-`OnePoint X` and the comparison of pullbacks follow
-`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/RelativeCone/OnePoint.lean`, which
-does the same for the relative cone on a manifold with boundary of dimension at least `1`.
+`k > n + 1` and `Z` closed (`TauCeti.isZero_localHomology_of_isClosed`). The vanishing at
+infinity is `TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero`, and the
+comparison of the sheaf pullbacks comes from that of the pulled-back K-sheaves through
+`TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso`, as for the relative cone on a manifold with
+boundary in
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/RelativeCone/OnePoint.lean`.
 
 These are the pieces, for a manifold without boundary, of Pardon's comparison of the cohomology
 in degree `0` of local chains along a closed subset with an extension by zero of the orientation
@@ -229,9 +231,11 @@ lemma germ_localChainOnePointHomologyZeroSheafStalkIso_hom (hX : IsClosed X)
 theorem isZero_stalk_infty_localChainOnePointHomologyZeroSheaf (hX : IsClosed X)
     (hn : finrank ℝ E = n) :
     IsZero ((localChainOnePointHomologyZeroSheaf S hX hn).presheaf.stalk OnePoint.infty) :=
-  ((homologyFunctor _ _ 0).map_isZero (isZero_localChainKPresheaf_obj_of_eq_empty S n
-    relativeConeSupport_singleton_infty)).of_iso
-    (localChainOnePointHomologyZeroSheafStalkIso S hX hn OnePoint.infty)
+  have := ChartedSpace.locallyCompactSpace E M
+  have := hX.weaklyLocallyCompactSpace
+  TopCat.KPresheaf.IsPure.isZero_stalk_homologyZeroSheaf_of_isZero
+    (isPure_localChainKPresheaf_relativeConeSupport S hX hn)
+    (isZero_localChainKPresheaf_obj_of_eq_empty S n relativeConeSupport_singleton_infty)
 
 /-- The K-presheaf underlying the pullback of `localChainOnePointHomologyZeroKSheaf S hX hn`
 along `X → OnePoint X` is the pullback along the inclusion `X → M` of the cohomology in degree `0`
@@ -349,9 +353,9 @@ lemma localChainOnePointHomologyZeroKSheafPullbackIso_inv_hom_app (hX : IsClosed
 `X`.** For a closed subset `X` of a Hausdorff topological `n`-manifold without boundary `M` and
 coefficients in a module `S`, the sheaf pullback of `localChainOnePointHomologyZeroSheaf S hX hn`
 along `X → OnePoint X` is isomorphic to the sheaf pullback along the inclusion `X → M` of the
-sheaf of the orientation K-sheaf `TauCeti.orientationKSheaf S M E`. Both are the sheaves of the
-pullbacks of the K-sheaves (`TopCat.Sheaf.sheafEquivKSheafInversePullbackIso`), which are
-isomorphic by `localChainOnePointHomologyZeroKSheafPullbackIso`. -/
+sheaf of the orientation K-sheaf `TauCeti.orientationKSheaf S M E`. It is
+`TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso` for the isomorphism of pulled-back K-sheaves
+`localChainOnePointHomologyZeroKSheafPullbackIso`. -/
 def localChainOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X) (hn : finrank ℝ E = n) :
     have := ChartedSpace.locallyCompactSpace E M
     (TopCat.Sheaf.pullback (ModuleCat.{w} Λ) (OnePoint.coeHom X)).obj
@@ -363,10 +367,8 @@ def localChainOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X) (hn : finra
   have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
       (eqToIso (localChainOnePointHomologyZeroSheaf_def S hX hn)) ≪≫
-    (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
-    (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
-      (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn) ≪≫
-    ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso Subtype.val_injective).app _).symm
+    TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso OnePoint.coeHom_injective Subtype.val_injective
+      (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn)
 
 lemma localChainOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
     (hn : finrank ℝ E = n) :
@@ -375,10 +377,8 @@ lemma localChainOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
       have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
           (eqToIso (localChainOnePointHomologyZeroSheaf_def S hX hn)) ≪≫
-        (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
-        (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
-          (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn) ≪≫
-        ((TopCat.Sheaf.sheafEquivKSheafInversePullbackIso Subtype.val_injective).app _).symm :=
+        TopCat.Sheaf.pullbackObjIsoOfKSheafPullbackIso OnePoint.coeHom_injective
+          Subtype.val_injective (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn) :=
   (rfl)
 
 end SymplecticGeometry
