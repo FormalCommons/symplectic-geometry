@@ -1099,6 +1099,24 @@ lemma interiorOrientationSheafToOrientationSheaf_def :
           (ModuleCat.{w} k)).counit.app (orientationSheaf k M I) :=
   (rfl)
 
+/-- The stalks of `j_! j^* 𝔬_M = interiorOrientationSheaf k M I` at points outside the interior
+`M° = I.interiorOpens M` are zero. -/
+theorem isZero_stalk_interiorOrientationSheaf {x : M} (hx : x ∉ I.interiorOpens M) :
+    IsZero ((interiorOrientationSheaf k M I).presheaf.stalk (X := TopCat.of M) x) := by
+  rw [interiorOrientationSheaf_def]
+  exact Opens.isZero_stalk_extendByZero_obj _ _ hx
+
+/-- The counit `j_! j^* 𝔬_M ⟶ 𝔬_M` restricts to an isomorphism over the interior
+`M° = I.interiorOpens M`. -/
+instance isIso_sheafRestrict_map_interiorOrientationSheafToOrientationSheaf :
+    IsIso ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.map
+      (interiorOrientationSheafToOrientationSheaf k M I)) := by
+  rw [interiorOrientationSheafToOrientationSheaf_def]
+  simp only [Functor.map_comp, eqToHom_map]
+  have := Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app
+    (le_refl (I.interiorOpens M : Opens (TopCat.of M))) (orientationSheaf k M I)
+  infer_instance
+
 end InteriorExtendByZero
 
 section ExtensionByZero
