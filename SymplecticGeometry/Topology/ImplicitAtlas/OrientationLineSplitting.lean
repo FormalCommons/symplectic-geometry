@@ -151,7 +151,7 @@ def orientationSplitting (h : I ⊆ J) :
       rw [← Int.cast_smul_eq_zsmul k a, ← Int.cast_smul_eq_zsmul k b,
         ← Int.cast_smul_eq_zsmul k (a * b), TensorProduct.map_smul_left,
         TensorProduct.map_smul_right, TensorProduct.map_id, Int.cast_mul, mul_smul]
-      rfl
+      simp only [LinearMap.smul_apply, LinearMap.id_apply]
     refine LinearMap.ext fun y ↦ ?_
     simp only [LinearMap.comp_apply, tprod_apply, MonoidHom.comp_apply,
       baseChange_orientation_eq_sign_det_smul, Finset.coe_restrict₂MonoidHom, hdet, sign_mul,
