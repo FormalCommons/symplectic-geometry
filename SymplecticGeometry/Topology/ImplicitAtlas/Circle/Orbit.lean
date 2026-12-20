@@ -11,6 +11,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import SymplecticGeometry.Topology.Circle.Orbit
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
 
 /-!
 # The Euler class of the Borel line bundle and equivariant homology near an orbit
