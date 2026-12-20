@@ -13,6 +13,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedCycle
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedExcision
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
 import SymplecticGeometry.Topology.Stratification.CellLike
+import TauCeti.CategoryTheory.Preadditive.IsIso
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -63,8 +64,9 @@ it induces in homology is, up to isomorphisms and a sign, the map induced by an 
 coefficients, and in the degrees `m < i ≤ d` both sides vanish
 (`SymplecticGeometry.isZero_homology_stratifiedChains` and
 `TauCeti.IsManifoldBoundaryPair.exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem`).
-This generalizes the case of a point of a top stratum,
-`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`.
+For Hausdorff `M` this covers the case of a point of a top stratum,
+`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`, which stays because it needs
+no separation axiom on `M`.
 
 ## References
 
@@ -223,12 +225,7 @@ theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B
     have := he' t ht (DimStep.le_of_path P)
     have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
         ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j (i + j) rfl).hom)) := by
-      rcases hε j with hε | hε <;> rw [hε]
-      · rw [one_smul]
-        infer_instance
-      · rw [neg_smul, one_smul]
-        exact ⟨-inv _, by rw [Preadditive.neg_comp_neg, IsIso.hom_inv_id],
-          by rw [Preadditive.neg_comp_neg, IsIso.inv_hom_id]⟩
+      rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
     rwa [← H e he j (i + j) rfl, homologyMap_comp, isIso_comp_left_iff,
       isIso_comp_right_iff] at hiso
   · -- In degrees `m < i ≤ d`, both sides vanish.
