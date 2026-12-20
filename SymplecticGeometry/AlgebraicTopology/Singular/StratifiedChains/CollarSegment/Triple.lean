@@ -71,14 +71,15 @@ triple.
   (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`).
 * In `SymplecticGeometry.CollarChartData`, the theorem
   `homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyδOfSubset`: the same
-  identity read in the stratified chains of `M`, for `t` of the total dimension. On the left, the
-  restriction `SymplecticGeometry.stratifiedChainsAlongRestrictIic` from the chains of `M` along
+  identity read in the stratified chains of `M`, for `t` of any codimension `k`, in degree
+  `j + 1 + k`. On the left, the restriction
+  `SymplecticGeometry.stratifiedChainsAlongRestrictIic` from the chains of `M` along
   the family of the collar segment comes first; on the right, the map of `M` to its chains at `p`
   and the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` replace the map of `Y`
   to its chains at `p`, by
   `stratifiedChainsAlongRestrictIic_comp_extendMap_stratifiedChainsAlongHom_singleton`
-  and Mathlib's `HomologicalComplex.extendHomologyIso_hom_naturality`. The restriction lowers
-  degrees by `0` and carries no sign, so the sign is still `-1`.
+  and Mathlib's `HomologicalComplex.extendHomologyIso_hom_naturality`. The two restrictions
+  carry the same sign, so the only sign is the `-1` of the homotopy cofiber.
 
 ## References
 
@@ -407,12 +408,12 @@ theorem homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset [T2Space 
 /-! ### The same map, read in the stratified chains of `M` -/
 
 /-- **The map at the collar point, read in the stratified chains of `M`, against the connecting
-map of the triple.** In a Hausdorff space, let `t` be a stratum of the total dimension `d`, let
+map of the triple.** In a Hausdorff space, let `t` be a stratum of codimension `k = d - dim t`, let
 `χ` be `segmentCofiberDesc`, for the point `q` of the collar segment at depth `1 / 2`, and let `g`
-be `closedStratumBoundaryToCollarTriple`. Consider, in degree `j + 1`, the restriction
+be `closedStratumBoundaryToCollarTriple`. Consider, in degree `j + 1 + k`, the restriction
 `stratifiedChainsAlongRestrictIic` from the stratified chains of `M` along the family of the
 collar segment to those of `M^{≤t}` along its preimage, read through
-`HomologicalComplex.extendHomologyIso` (here `k = d - dim t = 0`), followed by the map induced by
+`HomologicalComplex.extendHomologyIso` in degree `j + 1`, followed by the map induced by
 `segmentChainsIsoHomotopyCofiber` and `χ`, and by the connecting map
 `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}) ⟶ Hⱼ(M^{≤t} \ {q}, M^{≤t} \ c.segment)` of the triple
 `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`. This composite is `-1` times the map induced by
@@ -422,25 +423,29 @@ collar segment to those of `M^{≤t}` along its preimage, read through
 `g` in degree `j`.
 
 On chains, the restriction followed by `segmentChainsIsoHomotopyCofiber` and `χ` sends the
-summand of `t` in the column `0` to the relative chains of `(M^{≤t}, M^{≤t} \ {q})`, by the
-inverse of `stratumChainsAlongRestrictPreimageIso` and the map of the inclusion of pairs, and
-kills every other piece
+summand of `t` in the column `k`, the column `0` of `M^{≤t}`, to the relative chains of
+`(M^{≤t}, M^{≤t} \ {q})`, by `(-1) ^ (k * (j + 1))` times the inverse of
+`stratumChainsAlongRestrictPreimageIso` and the map of the inclusion of pairs, and kills every
+other piece
 (`stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_self`,
 `…_f_of_ne` and `…_f_succ`, with `stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le`
-and `…_f_of_not`). The restriction with `k = 0` carries no sign, so the sign `-1` is that of
+and `…_f_of_not`). The restriction at `p` on the right carries the same sign
+(`stratifiedChainsAlongRestrictIic_comp_extendMap_stratifiedChainsAlongHom_singleton` holds for
+every `k` with no sign), so the identity holds in every codimension, and its sign `-1` is that of
 `homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`, which comes from the
-differential of the homotopy cofiber. This is a step of Pardon's proof of Proposition 6.2.3. -/
+differential of the homotopy cofiber alone. For a stratum of the total dimension, take `k := 0`.
+This is a step of Pardon's proof of Proposition 6.2.3. -/
 theorem
     homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyδOfSubset [T2Space M]
-    {d : ℤ} (htd : dim t = d) (j : ℕ) :
-    homologyMap (stratifiedChainsAlongRestrictIic L d c.inter_segmentFamily_subset h (k := 0)
-          (by simp [htd]) c.preimage_Iic_inter_preimage_val_segmentFamily_subset
-          (fun _ ↦ inter_subset_right) (fun _ ↦ inter_subset_right)) (j + 1) ≫
+    {d : ℤ} {k : ℕ} (hk : (k : ℤ) = d - dim t) (j : ℕ) :
+    homologyMap (stratifiedChainsAlongRestrictIic L d c.inter_segmentFamily_subset h hk
+          c.preimage_Iic_inter_preimage_val_segmentFamily_subset
+          (fun _ ↦ inter_subset_right) (fun _ ↦ inter_subset_right)) (j + 1 + k) ≫
         ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
             c.preimage_Iic_inter_preimage_val_segmentFamily_subset
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd 0)
-          (ComplexShape.embeddingDownNatAdd_f 0 (j + 1))).hom ≫
+          (ComplexShape.embeddingDownNatAdd k)
+          (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
         homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
           c.segmentCofiberDesc p L h hM ≫
             eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (j + 1) ≫
@@ -448,13 +453,12 @@ theorem
           (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset (j + 1) j =
       -(homologyMap (stratifiedChainsAlongHom L d c.inter_segmentFamily_subset
             (fun _ ↦ {(p : M)}) (fun _ _ _ ↦ inter_subset_right)
-            c.inter_singleton_subset_segmentFamily h) (j + 1) ≫
-          homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
-            (by simp [htd])) (j + 1) ≫
+            c.inter_singleton_subset_segmentFamily h) (j + 1 + k) ≫
+          homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) hk) (j + 1 + k) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
-            (ComplexShape.embeddingDownNatAdd 0)
-            (ComplexShape.embeddingDownNatAdd_f 0 (j + 1))).hom ≫
+            (ComplexShape.embeddingDownNatAdd k)
+            (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
           (closedStratumHomologyIso p L h hM (j + 1) j rfl).hom ≫
           homologyMap (c.closedStratumBoundaryToCollarTriple p L h hM) j) := by
   rw [homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset, Preadditive.comp_neg,
