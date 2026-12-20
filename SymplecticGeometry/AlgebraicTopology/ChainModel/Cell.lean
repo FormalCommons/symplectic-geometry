@@ -751,8 +751,9 @@ stratum of `V` exactly when it is a nonempty subset of `V`. For `σ` on the vert
 This is a pre-simp lemma (`simp↓`), so that `simp` applies it before `simplex_subcomplex`
 rewrites the subcomplex. After that rewrite the complex is `PreAbstractSimplicialComplex.simplex`
 on `Fin (n + 1)`, but its membership instance is on the vertex type of `simplex n`, which is
-`Fin (n + 1)` only after unfolding `OrderedTriangulation.simplex`. That definition is not
-`implicit_reducible`, so `PreAbstractSimplicialComplex.mem_simplex` does not apply. -/
+`Fin (n + 1)` only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map`
+and `OrderedTriangulation.ofRealization`. None of these is `implicit_reducible`, so
+`PreAbstractSimplicialComplex.mem_simplex` does not apply. -/
 @[simp↓]
 theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset (Fin (n + 1))} :
     σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
@@ -762,8 +763,9 @@ theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset 
 
 /-- `simplex_mem_subcomplex_iff` for `σ` on the vertex type `(simplex n).triangulation.ι` of the
 standard simplex, the type that the general `PLCell` API gives. That type is `Fin (n + 1)`
-only after unfolding `OrderedTriangulation.simplex`, so `simplex_mem_subcomplex_iff` does not
-match it. It is a pre-simp lemma (`simp↓`) for the same reason. -/
+only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map` and
+`OrderedTriangulation.ofRealization`, so `simplex_mem_subcomplex_iff` does not match it. It is a
+pre-simp lemma (`simp↓`) for the same reason. -/
 @[simp↓]
 theorem simplex_mem_subcomplex_iff' {n : ℕ} {V : (simplex n).Idx}
     {σ : Finset (simplex n).triangulation.ι} :
