@@ -126,7 +126,6 @@ theorem neg_mgradient_mem_span_mtangentConeAt_unstableSet_inter_stableSet
     -mgradient 𝓘(ℝ, E) f z ∈ Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
       ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) :=
   letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  haveI : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   Submodule.subset_span (Flow.mem_mtangentConeAt_of_isInvariant
     (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz)
 
@@ -152,7 +151,6 @@ theorem span_mtangentConeAt_unstableSet_inter_stableSet_sup_ker_eq_top_negGradie
         ((negGradientFlow g hf).unstableSet a ∩ (negGradientFlow g hf).stableSet b) z) ⊔
       (mvfderiv 𝓘(ℝ, E) f z).ker = ⊤ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   exact Flow.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant
     (isMIntegralCurve_negGradientFlow g hf) (Flow.isInvariant_unstableSet_inter_stableSet _ a b) hz
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 (mvfderiv_eq_zero_iff.not.2
@@ -339,7 +337,6 @@ theorem finrank_inf_ker_add_manifoldMorseIndex_add_one
         (mvfderiv 𝓘(ℝ, E) f z).ker) + manifoldMorseIndex 𝓘(ℝ, E) f b + 1 =
       manifoldMorseIndex 𝓘(ℝ, E) f a := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   rw [← h.span_mtangentConeAt_unstableSet_inter_stableSet hf ha hb hz]
   -- Cutting by the hyperplane `ker df_z`, which misses the velocity `-∇f z`, drops one dimension.
   have hcut : finrank ℝ ↥(Submodule.span ℝ (mtangentConeAt 𝓘(ℝ, E)
