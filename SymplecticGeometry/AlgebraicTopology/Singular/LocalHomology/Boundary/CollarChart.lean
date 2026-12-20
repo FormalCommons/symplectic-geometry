@@ -184,6 +184,12 @@ lemma inter_segment_subset : B ∩ c.segment ⊆ {p} := by
   rw [mem_singleton_iff, ← c.coe_base]
   exact congrArg Subtype.val (c.inter_collarSegment_subset ⟨hxB, hy⟩)
 
+/-- In `Y`, the preimage of the collar segment meets the preimage of the boundary `B` only in
+the point over `p`. -/
+lemma preimage_val_inter_preimage_val_segment_subset :
+    (Subtype.val ⁻¹' B : Set Y) ∩ Subtype.val ⁻¹' c.segment ⊆ {⟨p, c.subset c.mem⟩} :=
+  fun _ hx ↦ Subtype.ext (c.inter_segment_subset hx)
+
 /-- The point of the collar at depth `1 / 2` is not in the boundary `B`. -/
 lemma collar_half_notMem : ((c.collar (c.base, CollarModel.half) : Y) : M) ∉ B :=
   IsCollar.apply_half_notMem_of_inter_collarSegment_subset c.isCollar c.base
