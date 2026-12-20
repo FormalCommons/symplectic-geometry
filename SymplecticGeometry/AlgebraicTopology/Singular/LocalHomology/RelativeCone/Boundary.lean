@@ -294,12 +294,13 @@ theorem relativeConeHomologyZeroIsoOfDisjoint_hom_naturality {L L' : Compacts Y}
         (homologyMap_comp_assoc _ _ _ _).trans (congrArg (_ ≫ ·)
           (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL'))
     _ = _ := by
-      rw [localChainKPresheaf_map]
-      exact (extendHomologyIso_hom_naturality _ _ _).trans
-        ((congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ (k + 1))).trans
-          ((congrArg (· ≫ _)
-            (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL).symm).trans
-            (Category.assoc _ _ _)))
+      have hnat := (localChainKPresheafHomologyIsoOf R Z (k + 1) (k + 1) (i := 0)
+        (by simp)).hom.naturality (homOfLE hLL').op
+      rw [localChainKPresheafHomologyIsoOf_hom_app, localChainKPresheafHomologyIsoOf_hom_app,
+        Functor.comp_map, Functor.comp_map, homologyFunctor_map] at hnat
+      exact hnat.trans ((congrArg (· ≫ _)
+        (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL).symm).trans
+          (Category.assoc _ _ _))
 
 variable {N Z} in
 /-- For compact sets `L' ≤ L` with `Z L` disjoint from `N`, the restriction of the cohomology in
@@ -453,10 +454,7 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
         erw [homologyMap_comp]
         rw [Category.assoc, ← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl, ← hdL,
           relativeConeHomologyZeroIsoOfDisjoint_def,
-          relativeConeKPresheafOfHomologyIsoOfDisjoint_def, Iso.trans_hom, Iso.app_hom,
-          localChainKPresheafHomologyIsoOf_hom_app]
-        -- the first factor is `(homologyFunctor _ _ 0).map (asIso _).inv`, which is the
-        -- `homologyMap (inv _) 0` of the right side by definition
+          relativeConeKPresheafOfHomologyIsoOfDisjoint_hom]
         exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
     _ = _ := by
       rw [hchain']

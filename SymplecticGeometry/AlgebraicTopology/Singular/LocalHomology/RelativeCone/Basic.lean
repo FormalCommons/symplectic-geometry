@@ -321,6 +321,25 @@ lemma relativeConeKPresheafOfHomologyIsoOfDisjoint_def {L : Compacts Y} (hL : Di
   (rfl)
 
 variable {N Z} in
+/-- The forward map of `relativeConeKPresheafOfHomologyIsoOfDisjoint`: the map in cohomology of
+the inverse of `inr`, followed by the identification of the cohomology in degree `i = p - m` of
+`C_(p - •)(M, M ∖ Z L)` with `Hₘ(M, M ∖ Z L)`. -/
+lemma relativeConeKPresheafOfHomologyIsoOfDisjoint_hom {L : Compacts Y} (hL : Disjoint N (Z L))
+    (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+    (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi).hom =
+      homologyMap (inv (CochainComplex.mappingCone.inr
+          ((relativeConeInclusion R N Z p).app (op L)))) i ≫
+        ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE p)
+          hi).hom := by
+  intro
+  rw [relativeConeKPresheafOfHomologyIsoOfDisjoint_def, Iso.trans_hom, Iso.app_hom,
+    localChainKPresheafHomologyIsoOf_hom_app, Functor.mapIso_hom, Iso.symm_hom, asIso_inv,
+    homologyFunctor_map]
+  -- the two sides differ only by `unop (op L)` in place of `L`
+  rfl
+
+variable {N Z} in
 /-- After the inclusion `inr` of the second term into the cone, the isomorphism
 `relativeConeKPresheafOfHomologyIsoOfDisjoint` is the identification of the cohomology in degree
 `i = p - m` of `C_(p - •)(M, M ∖ Z L)` with `Hₘ(M, M ∖ Z L)`. -/
@@ -330,10 +349,7 @@ lemma homologyMap_inr_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom {L :
         (relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi).hom =
       ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE p) hi).hom := by
   have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
-  rw [relativeConeKPresheafOfHomologyIsoOfDisjoint_def, Iso.trans_hom, Iso.app_hom,
-    localChainKPresheafHomologyIsoOf_hom_app]
-  -- the values of the cone are mapping cones only once `relativeConeKPresheafOf` is unfolded
-  change homologyMap _ i ≫ homologyMap (inv _) i ≫ _ = _
+  rw [relativeConeKPresheafOfHomologyIsoOfDisjoint_hom]
   exact (homologyMap_comp_assoc _ _ _ _).symm.trans (by
     rw [IsIso.hom_inv_id, homologyMap_id]; exact Category.id_comp _)
 
