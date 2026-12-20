@@ -80,7 +80,6 @@ theorem span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker
         (mtangentConeAt 𝓘(ℝ, E) (Flow.unstableSet (negGradientFlow g hf) c) (q.symm z)) =
       (LinearMap.ker (P : E →ₗ[ℝ] E)).comap
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   exact span_mtangentConeAt_eq_comap_of_eventually_iff
     (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq (Submodule.isClosed_of_finiteDimensional _)
     (hρq (mem_closedBall_zero_iff.2 hz.le))
@@ -106,7 +105,6 @@ theorem span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range
         (mtangentConeAt 𝓘(ℝ, E) (Flow.stableSet (negGradientFlow g hf) c) (q.symm z)) =
       (LinearMap.range (P : E →ₗ[ℝ] E)).comap
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   exact span_mtangentConeAt_eq_comap_of_eventually_iff
     (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq (Submodule.isClosed_of_finiteDimensional _)
     (hρq (mem_closedBall_zero_iff.2 hz.le))
