@@ -93,6 +93,28 @@ lemma Hom.isHomOn (S : Set (Triple P)) : IsHomOn f.app S :=
   ⟨fun _ _ _ h _ _ _ ↦ f.prod h, fun _ _ _ h _ _ ↦ f.face h⟩
 
 variable {φ} in
+/-- A family of maps `ψ` inverse on `S` to a family `φ` that commutes with the product and face
+maps on `S` commutes with them on `S` too. -/
+lemma IsHomOn.of_comp_eq_id {ψ : ∀ t, W'.obj t ⟶ W.obj t} {S : Set (Triple P)}
+    (hφ : IsHomOn φ S) (hφψ : ∀ u ∈ S, φ u ≫ ψ u = 𝟙 _) (hψφ : ∀ u ∈ S, ψ u ≫ φ u = 𝟙 _) :
+    IsHomOn ψ S where
+  prod t t₁ t₂ h ht h₁ h₂ :=
+    calc (ψ t₁ ⊗ₘ ψ t₂) ≫ W.prod h = (ψ t₁ ⊗ₘ ψ t₂) ≫ W.prod h ≫ φ t ≫ ψ t := by
+          rw [hφψ t ht, Category.comp_id]
+      _ = (ψ t₁ ⊗ₘ ψ t₂) ≫ (φ t₁ ⊗ₘ φ t₂) ≫ W'.prod h ≫ ψ t := by
+          rw [reassoc_of% (hφ.prod h ht h₁ h₂)]
+      _ = W'.prod h ≫ ψ t := by
+          rw [tensorHom_comp_tensorHom_assoc, hψφ t₁ h₁, hψφ t₂ h₂, id_tensorHom_id,
+            Category.id_comp]
+  face t t' k h ht ht' :=
+    calc ψ t' ≫ W.face h = ψ t' ≫ W.face h ≫ φ t ≫ ψ t := by
+          rw [hφψ t ht, Category.comp_id]
+      _ = ψ t' ≫ φ t' ≫ W'.face h ≫ ψ t := by
+          rw [reassoc_of% (hφ.face h ht ht')]
+      _ = W'.face h ≫ ψ t := by
+          rw [← Category.assoc, hψφ t' ht', Category.id_comp]
+
+variable {φ} in
 /-- A family of maps that commutes with all the product and face maps is a map of flow modules,
 with components `φ` (`FlowModule.IsHomOn.hom_app`). -/
 def IsHomOn.hom (hφ : IsHomOn φ Set.univ) : W ⟶ W' where

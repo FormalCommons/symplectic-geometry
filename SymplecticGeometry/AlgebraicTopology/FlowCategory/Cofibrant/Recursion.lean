@@ -565,7 +565,7 @@ theorem cofibrantReplacementBoundaryColimitIso_def {t : Triple P} (ht : t ∈ W.
 
 /-- On a boundary stratum `s`, the isomorphism `FlowModule.cofibrantReplacementBoundaryColimitIso`
 is the identification of the objects along `s` followed by the colimit injection at `s`. -/
-@[reassoc]
+@[reassoc (attr := simp)]
 theorem ι_cofibrantReplacementBoundaryColimitIso_hom {t : Triple P} (ht : t ∈ W.support IsZero)
     (s : (W.cofibrantReplacement hwf).boundaryStrata IsZero t) :
     colimit.ι ((W.cofibrantReplacement hwf).boundaryDiagram IsZero t) s ≫
