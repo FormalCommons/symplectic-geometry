@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.ZeroSet
-import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.HalfSpace
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
