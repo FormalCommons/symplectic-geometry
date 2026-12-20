@@ -1,0 +1,181 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+public import TauCeti.Topology.Homeomorph.Action
+import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
+
+/-!
+# Integral and ring coefficients of the local homology at a point
+
+Let `φ : M ⇀ E` be a chart at a point `x` of a space `M`, into a real normed space `E` of
+dimension `n`, and let `f : M → M` be a continuous map for which `x` is the only preimage of
+itself. Tau Ceti records local orientations, and the local orientability of implicit atlases,
+with the integral coefficients `ULift ℤ`, while orientation sheaves take their coefficients in a
+commutative ring `k`. This file compares the action of `f` on the local homology
+`Hₙ(M, M ∖ {x})` with the two kinds of coefficients:
+
+* if `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer `u`, it acts as
+  multiplication by `u` on `Hₙ(M, M ∖ {x}; N)` for every abelian group `N`
+  (`TauCeti.localHomologyMap_eq_zsmul_of_uliftInt`), and as multiplication by the image of `u`
+  on `Hₙ(M, M ∖ {x}; k)` for every commutative ring `k`
+  (`TauCeti.localHomologyMap_eq_intCast_smul_of_uliftInt`);
+* for a homeomorphism `f` fixing `x`, such an integer is `1` or `-1`
+  (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
+
+The first statement holds because the identification `Hₙ(M, M ∖ {x}; N) ≅ N` given by the chart
+is natural in the coefficients `N` (`TauCeti.exists_localHomologyIso_coefficient_naturality`, from
+Tau Ceti's
+`TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality` and
+`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_hom_coefficient_naturality`), so the
+action of `f` on it is determined by its value on the generator with coefficients `ULift ℤ`.
+The second follows by restricting scalars from `k` to `ℤ`, which commutes with relative singular
+homology (`TopPair.singularHomologyMapCoefficientsIso`). No flatness of `k` over `ℤ` is needed,
+unlike for the flat base change `TauCeti.singularHomologyTensorIso`.
+
+## References
+
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local orientations
+  with coefficients in a commutative ring).
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 4.1.2 (local orientability, on stalks with
+  coefficients in a ring).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Module
+
+universe w v u
+
+namespace TauCeti
+
+variable {M : Type w} [TopologicalSpace M] [T1Space M] {E : Type w} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- **Local homology at a point is the coefficient object, naturally.** At a point `x` with a
+chart to a real normed space of dimension `n`, there are isomorphisms
+`θ_R : Hₙ(M, M ∖ {x}; R) ≅ R`, one for each coefficient object `R` of an abelian category, that
+carry the map induced by every morphism of coefficients `ψ : R ⟶ R'` to `ψ`. -/
+theorem exists_localHomologyIso_coefficient_naturality (C : Type u) [Category.{v} C]
+    [HasCoproducts.{w} C] [Abelian C] (φ : OpenPartialHomeomorph M E) {x : M}
+    (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n) :
+    ∃ θ : ∀ N : C, localHomology N ({x} : Set M) n ≅ N,
+      ∀ (N N' : C) (ψ : N ⟶ N'),
+        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ n ≫
+            (θ N').hom = (θ N).hom ≫ ψ := by
+  obtain _ | m := n
+  · exact ⟨fun N ↦ singularHomologyComplSingletonIsoOfFinrankEqZero N φ hx hn,
+      fun _ _ ψ ↦ singularHomologyComplSingletonIsoOfFinrankEqZero_hom_coefficient_naturality
+        ψ φ hx hn⟩
+  · have hF := finrank_euclideanSpace_ulift_fin.{w} (m + 1)
+    let L : E ≃L[ℝ] EuclideanSpace ℝ (ULift.{w} (Fin (m + 1))) :=
+      ContinuousLinearEquiv.ofFinrankEq (hn.trans hF.symm)
+    let ψ' := φ.transHomeomorph L.toHomeomorph
+    have hx' : x ∈ ψ'.source := by simpa [ψ'] using hx
+    let o := (finBasisOfFinrankEq ℝ _ hF).orientation
+    exact ⟨fun N ↦ singularHomologyComplSingletonIsoOfOrientation N ψ' hx' o hF,
+      fun _ _ ψ ↦ singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality
+        ψ ψ' hx' o hF⟩
+
+/-- **Integral coefficients determine all abelian coefficients.** Let `x` be a point with a chart
+to a real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the
+only preimage of itself. If `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by `u`, it
+acts on `Hₙ(M, M ∖ {x}; N)` as multiplication by `u` for every abelian group `N`. -/
+theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {x : M}
+    (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n) {f : C(M, M)} (hf : f ⁻¹' {x} ⊆ {x})
+    {u : ℤ} (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _)
+    (N : ModuleCat.{w} ℤ) : localHomologyMap N f hf n = u • 𝟙 _ := by
+  obtain ⟨θ, hθ⟩ := exists_localHomologyIso_coefficient_naturality (ModuleCat.{w} ℤ) φ hx hn
+  -- The action of `f`, read through `θ`, is natural in the coefficients.
+  have hnat : ∀ (N N' : ModuleCat.{w} ℤ) (ψ : N ⟶ N'),
+      ψ ≫ (θ N').inv ≫ localHomologyMap N' f hf n ≫ (θ N').hom =
+        ((θ N).inv ≫ localHomologyMap N f hf n ≫ (θ N).hom) ≫ ψ := by
+    intro N N' ψ
+    have hinv : ψ ≫ (θ N').inv = (θ N).inv ≫
+        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ n := by
+      rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq, hθ]
+    rw [← Category.assoc, hinv, Category.assoc, Category.assoc, Category.assoc,
+      localHomologyMap_def, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
+      hθ, localHomologyMap_def]
+  rw [← cancel_epi (θ N).inv, ← cancel_mono (θ N).hom]
+  simp only [Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.comp_id,
+    Iso.inv_hom_id]
+  ext r
+  -- The coefficient map `ULift ℤ → N` sending `1` to `r`.
+  let ψ : ModuleCat.of ℤ (ULift.{w} ℤ) ⟶ N :=
+    ModuleCat.ofHom ((LinearMap.toSpanSingleton ℤ N r).comp ULift.moduleEquiv.toLinearMap)
+  have hψ : ψ.hom (ULift.up 1) = r := by
+    simp only [ψ, ModuleCat.hom_ofHom, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      ULift.moduleEquiv_apply, LinearMap.toSpanSingleton_apply]
+    exact @one_smul ℤ N _ Module.toDistribMulAction.toMulAction r
+  have hU : (θ (ModuleCat.of ℤ (ULift.{w} ℤ))).inv ≫
+      localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n ≫
+        (θ (ModuleCat.of ℤ (ULift.{w} ℤ))).hom = u • 𝟙 _ := by
+    simp [h]
+  have key := congrArg (fun g ↦ g.hom (ULift.up 1)) (hnat _ N ψ)
+  rw [hU] at key
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, hψ] at key
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply]
+  rw [key]
+  simp only [ModuleCat.hom_zsmul, LinearMap.smul_apply, ModuleCat.hom_id, LinearMap.id_apply,
+    map_zsmul, hψ]
+  simp
+
+/-- **Integral coefficients determine ring coefficients.** Let `x` be a point with a chart to a
+real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the only
+preimage of itself. If `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by `u`, it acts on
+`Hₙ(M, M ∖ {x}; k)` as multiplication by the image of `u`, for every commutative ring `k`. -/
+theorem localHomologyMap_eq_intCast_smul_of_uliftInt (k : Type w) [CommRing k]
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n)
+    {f : C(M, M)} (hf : f ⁻¹' {x} ⊆ {x}) {u : ℤ}
+    (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _) :
+    localHomologyMap (ModuleCat.of k k) f hf n = (u : k) • 𝟙 _ := by
+  let G := ModuleCat.restrictScalars.{w} (Int.castRingHom k)
+  refine G.map_injective ?_
+  have hG := TopPair.singularHomologyMapCoefficientsIso_hom_naturality G (ModuleCat.of k k)
+    (P := TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M)))
+    (TopPair.ofSubsetMap (X := TopCat.of M) (Y := TopCat.of M) (B := {x}ᶜ) (B' := {x}ᶜ)
+      (TopCat.ofHom f) (fun _ hy hfy ↦ hy (hf hfy))) n
+  rw [← localHomologyMap_def (G.obj (ModuleCat.of k k)) f hf n,
+    ← localHomologyMap_def (ModuleCat.of k k) f hf n,
+    localHomologyMap_eq_zsmul_of_uliftInt φ hx hn hf h,
+    ← Iso.eq_comp_inv] at hG
+  rw [hG, Int.cast_smul_eq_zsmul, Functor.map_zsmul, CategoryTheory.Functor.map_id]
+  simp
+
+/-- **The integral action of a homeomorphism at a fixed point is `±1`.** Let `x` be a point with a
+chart to a real normed space of dimension `n`, and let `f` be a homeomorphism fixing `x`. If `f`
+acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer `u`, then `u = 1` or
+`u = -1`. -/
+theorem eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul
+    (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n)
+    {f : M ≃ₜ M} (hfx : f x = x) {u : ℤ}
+    (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f.toContinuousMap
+      (Homeomorph.preimage_singleton_subset_of_apply_eq hfx) n = u • 𝟙 _) :
+    u = 1 ∨ u = -1 := by
+  obtain ⟨θ, -⟩ := exists_localHomologyIso_coefficient_naturality (ModuleCat.{w} ℤ) φ hx hn
+  let U := ModuleCat.of ℤ (ULift.{w} ℤ)
+  have hsymm : f.symm x = x := f.symm_apply_eq.2 hfx.symm
+  have hiso := isIso_localHomologyMap_homeomorph U f
+    (Homeomorph.preimage_singleton_subset_of_apply_eq hfx)
+    (Homeomorph.preimage_singleton_subset_of_apply_eq hsymm) n
+  rw [h] at hiso
+  -- Read through `θ`, multiplication by `u` is invertible on `ULift ℤ`.
+  have hconj : (θ U).inv ≫ (u • 𝟙 _) ≫ (θ U).hom = u • 𝟙 U := by simp
+  have : IsIso (u • 𝟙 U) := hconj ▸ inferInstance
+  have h1 := congrArg (fun g ↦ (g.hom (ULift.up (1 : ℤ))).down) (IsIso.hom_inv_id (u • 𝟙 U))
+  simp only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id, LinearMap.id_apply,
+    ModuleCat.hom_zsmul, LinearMap.smul_apply] at h1
+  rw [map_zsmul, ULift.smul_down, smul_eq_mul] at h1
+  exact Int.eq_one_or_neg_one_of_mul_eq_one h1
+
+end TauCeti
