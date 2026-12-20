@@ -48,7 +48,7 @@ relative simplicial and singular homology
 identification of relative top cycles with top-degree homology
 (`PreAbstractSimplicialComplex.relativeTopCyclesEquivHomology_relativeTopCyclesMap`). Since the
 dimensions of `s` and of `e.idxIso s` agree only propositionally, the steps that involve the
-orientation module of `Y` are stated with an equality `Y.dim t = X.dim s`, which `subst` removes.
+orientation module of `Y` take a degree `n` and an equality `Y.dim t = n`, which `subst` removes.
 
 ## Main definitions
 
