@@ -144,8 +144,8 @@ open Classical in
 `L ⊕ Fin r` and `L ⊕ Fin s` with the same marks of the labels `inl l`. Then there are a marking
 `m''` labelled by `L ⊕ Fin k`, for some `k`, and embeddings `e : Fin r ↪ Fin k` and
 `e' : Fin s ↪ Fin k` such that relabelling `m''` along `e` and `e'` (and the identity of `L`)
-gives `m` and `m'`. The marks `inr t` of `m''` are the points that carry a mark `inr i` of `m` or
-a mark `inr j` of `m'`; a point can carry both, so `k` can be less than `r + s`. -/
+gives `m` and `m'`. The proof takes as marks `inr t` of `m''` the points carrying a mark `inr i`
+of `m` or a mark `inr j` of `m'`; a point can carry both, so `k` can be less than `r + s`. -/
 theorem exists_reindex_sumMap_eq_and_eq {r s : ℕ} (m : Marking d (L ⊕ Fin r))
     (m' : Marking d (L ⊕ Fin s)) (h : ∀ l, m.point (.inl l) = m'.point (.inl l)) :
     ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (m'' : Marking d (L ⊕ Fin k)),

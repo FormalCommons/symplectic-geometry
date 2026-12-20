@@ -549,11 +549,11 @@ with some number `k` of extra marks and embeddings `e : Fin r ↪ Fin k`, `e' : 
 that keeping only the extra marks `e i` of `z` gives `x`, and keeping only the extra marks `e' j`
 gives a marked trajectory isomorphic to `x'`.
 
-The trajectory of `z` is that of `x`, and its extra marks are the points of the domain of `x` that
-carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of domains
-(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`); an extra mark of `x` and one of
-`x'` may sit at the same point, so `k` can be less than `r + s`. The domain with all these marks
-is stable since it is with fewer of them (`StableCurve.TreeCurve.IsStable.of_reindex`). -/
+In the proof, `z` has the trajectory of `x`, and its extra marks are the points of the domain of
+`x` that carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of
+domains (`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`); an extra mark of `x` and
+one of `x'` may sit at the same point, so `k` can be less than `r + s`. The domain with all these
+marks is stable since it is with fewer of them (`StableCurve.TreeCurve.IsStable.of_reindex`). -/
 theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
     (x' : MarkedTrajectory σ p q s) (f : x'.toTrajectory ⟶ x.toTrajectory) :
     ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (z : MarkedTrajectory σ p q k)
