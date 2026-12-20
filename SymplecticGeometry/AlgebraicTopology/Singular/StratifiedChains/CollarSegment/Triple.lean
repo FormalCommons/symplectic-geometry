@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.ClosedStratumHomology
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.Cofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Topology.Category.TopTriple
@@ -22,7 +23,9 @@ chains of `M^{<t}` at `p` to the relative chains of `(Y, Y \ seg)`. The stratifi
 along the family of the collar segment are the homotopy cofiber of `f'`
 (`SymplecticGeometry.CollarChartData.segmentChainsIsoHomotopyCofiber`). This file maps that
 homotopy cofiber to the relative chains of `(Y, Y \ {q})`, and factors `f'` through the first term
-of the chain sequence of the triple `(Y, Y \ {q}, Y \ seg)`. These are steps of Pardon's proof of
+of the chain sequence of the triple `(Y, Y \ {q}, Y \ seg)`. It then compares, in homology, that
+map followed by the connecting map of the triple with the isomorphism
+`SymplecticGeometry.closedStratumHomologyIso`. These are steps of Pardon's proof of
 Proposition 6.2.3, which compares the boundary map of the cofiber with the connecting map of this
 triple.
 
@@ -51,6 +54,20 @@ triple.
   in the same way, the second map of `S` is the map of relative chains of the inclusion
   `(Y, Y \ seg) ⟶ (Y, Y \ {q})` that defines `segmentCofiberDesc`, for any triple of nested
   subsets (`TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g`).
+* `SymplecticGeometry.CollarChartData.segmentTripleArrowHom` and
+  `SymplecticGeometry.CollarChartData.segmentCofiberDesc_comp_eqToHom`: the square from `f'` to
+  `g ≫ S.f` given by the identity and `eqToHom`, and the factorization of `segmentCofiberDesc`,
+  read in Tau Ceti's chains, as the map of homotopy cofibers of that square followed by
+  `homotopyCofiber.desc (g ≫ S.f) S.g`.
+* In `SymplecticGeometry.CollarChartData`, the theorem
+  `homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`:
+  in a Hausdorff space and in degree `k + 1`, the map induced by
+  `segmentChainsIsoHomotopyCofiber` followed by `segmentCofiberDesc`, composed with the connecting
+  map of the triple (`TauCeti.TopTriple.singularHomologyδOfSubset`), is `-1` times the map to
+  the stratified chains of `Y` at `p`, followed by
+  `SymplecticGeometry.closedStratumHomologyIso` and the map induced by `g` in degree `k`. The
+  sign comes from the differential of the homotopy cofiber
+  (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`).
 
 ## References
 
@@ -267,6 +284,114 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
   refine (congrArg Subtype.val (c.closedStratumBoundaryPairToCollarTriple_fst_apply p x)).trans ?_
   exact (TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply
     (X := TopCat.of M) (preimage_mono Iio_subset_Iic_self) p.property x).symm
+
+/-! ### The map at the collar point against the connecting map of the triple -/
+
+/-- The chain sequence of the triple `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`, for the point
+`q` of the collar segment at depth `1 / 2`, with coefficients in the line of `t`. -/
+local notation "Sq" => TauCeti.TopTriple.singularChainComplexShortComplexOfSubset (L.line t)
+  (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset
+
+/-- The square of chain maps from `closedStratumBoundaryToSegmentCompl` to
+`closedStratumBoundaryToCollarTriple` followed by the first map of the chain sequence of the
+triple `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`, given by the identity of the stratified chains
+of `M^{<t}` and the identification `TopPair.singularChainComplexFunctor_obj_obj` of the relative
+chains of `(M^{≤t}, M^{≤t} \ c.segment)` with Tau Ceti's; it commutes by
+`closedStratumBoundaryToCollarTriple_comp_f`. -/
+def segmentTripleArrowHom :
+    Arrow.mk (closedStratumBoundaryToSegmentCompl p L h hM c) ⟶
+      Arrow.mk (c.closedStratumBoundaryToCollarTriple p L h hM ≫ (Sq).f) :=
+  Arrow.homMk' (𝟙 _) (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _))
+    (by rw [Category.id_comp]; exact closedStratumBoundaryToCollarTriple_comp_f p L h hM c)
+
+/-- The map of sources of `segmentTripleArrowHom` is the identity of the stratified chains of
+`M^{<t}`. -/
+@[simp]
+theorem segmentTripleArrowHom_left : (c.segmentTripleArrowHom p L h hM).left = 𝟙 _ :=
+  (rfl)
+
+/-- The map of targets of `segmentTripleArrowHom` is the identification
+`TopPair.singularChainComplexFunctor_obj_obj` of the relative chains of
+`(M^{≤t}, M^{≤t} \ c.segment)`. -/
+@[simp]
+theorem segmentTripleArrowHom_right :
+    (c.segmentTripleArrowHom p L h hM).right =
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
+  (rfl)
+
+/-- The map `segmentCofiberDesc`, read in Tau Ceti's relative chains of
+`(M^{≤t}, M^{≤t} \ {q})`, is the map of homotopy cofibers of `segmentTripleArrowHom` followed by
+the map `homotopyCofiber.desc (g ≫ S.f) S.g` that the second map of the chain sequence `S` of the
+triple induces on the homotopy cofiber of `g ≫ S.f`, for
+`g = closedStratumBoundaryToCollarTriple`. -/
+theorem segmentCofiberDesc_comp_eqToHom :
+    c.segmentCofiberDesc p L h hM ≫ eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) =
+      homotopyCofiber.mapArrowHom _ _ (fun j ↦ ⟨j + 1, by simp⟩)
+          (c.segmentTripleArrowHom p L h hM) ≫
+        homotopyCofiber.desc _ (Sq).g
+          (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero])) := by
+  ext n
+  rw [comp_f, comp_f, segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_f_assoc,
+    homotopyCofiber.desc_ofEq_f, homotopyCofiber.mapArrowHom_f_sndX_assoc,
+    segmentTripleArrowHom_right]
+  exact congrArg (_ ≫ ·) (HomologicalComplex.congr_hom
+      (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
+        (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm n)
+
+/-- **The map at the collar point against the connecting map of the triple.** In a Hausdorff
+space, let `χ` be `segmentCofiberDesc`, from the homotopy cofiber of
+`closedStratumBoundaryToSegmentCompl` to the relative chains of `(M^{≤t}, M^{≤t} \ {q})` for the
+point `q` of the collar segment at depth `1 / 2`, and let `g` be
+`closedStratumBoundaryToCollarTriple`. In homology, the map induced in degree `k + 1` by
+`segmentChainsIsoHomotopyCofiber` followed by `χ`, composed with the connecting map
+`Hₖ₊₁(M^{≤t}, M^{≤t} \ {q}) ⟶ Hₖ(M^{≤t} \ {q}, M^{≤t} \ c.segment)` of the triple
+`(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`, is `-1` times the map induced by
+`stratifiedChainsAlongHom`, to the stratified chains of `M^{≤t}` at `p`, followed by
+`closedStratumHomologyIso` and by the map induced by `g` in degree `k`.
+
+The sign is that of the differential of the homotopy cofiber
+(`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`). This is a step of Pardon's proof
+of Proposition 6.2.3, stated here in `M^{≤t}`. -/
+theorem homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset [T2Space M] (k : ℕ) :
+    homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
+          c.segmentCofiberDesc p L h hM ≫
+            eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (k + 1) ≫
+        TauCeti.TopTriple.singularHomologyδOfSubset (L.line t)
+          (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset (k + 1) k =
+      -(homologyMap (stratifiedChainsAlongHom (L.restrictPreimage (Iic t)) (dim t)
+            c.preimage_Iic_inter_preimage_val_segmentFamily_subset
+            (fun _ ↦ {closedStratumPoint p}) (fun _ _ _ ↦ inter_subset_right)
+            (c.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily p)
+            (h.restrictPreimage (IsLowerSet.Iic t))) (k + 1) ≫
+          (closedStratumHomologyIso p L h hM (k + 1) k rfl).hom ≫
+          homologyMap (c.closedStratumBoundaryToCollarTriple p L h hM) k) := by
+  have hc : ∀ j, ∃ i, (ComplexShape.down ℕ).Rel i j := fun j ↦ ⟨j + 1, rfl⟩
+  have hG₂ : (Sq).X₂.Acyclic :=
+    c.acyclic_singularChainComplex_compl_preimage_val_segment (L.line t)
+  have hG : (((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
+      (TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ :
+        Set (TopCat.of (σ ⁻¹' Iic t))))).Acyclic := by
+    rw [TopPair.singularChainComplexFunctor_obj_obj]
+    exact hG₂
+  -- `homologyIsoOfAcyclic` of `closedStratumBoundaryToSegmentCompl` through that of
+  -- `closedStratumBoundaryToPointCompl`
+  have nat := homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom _ _ hc hG
+    (acyclic_closedStratumBoundaryToPointCompl_target p h (L.line t))
+    (c.segmentArrowHom p L h hM) (k + 1) k rfl
+  simp only [segmentArrowHom_left, homologyMap_id, Arrow.mk_left, Category.comp_id] at nat
+  rw [TauCeti.TopTriple.singularHomologyδOfSubset_def, segmentCofiberDesc_comp_eqToHom,
+    homologyMap_comp, homologyMap_comp, Category.assoc, Category.assoc,
+    homotopyCofiber.homologyMap_desc_comp_δ
+      (TauCeti.TopTriple.shortExact_singularChainComplexShortComplexOfSubset _ _) _ hc hG₂,
+    Preadditive.comp_neg, Preadditive.comp_neg,
+    homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom_assoc _ _ hc hG hG₂,
+    segmentTripleArrowHom_left, homologyMap_id]
+  -- the identity of `(Arrow.mk _).left.homology k` is that of the homology of the stratified
+  -- chains of `M^{<t}` only after `Arrow.mk_left`
+  simp only [Arrow.mk_left, Category.id_comp]
+  rw [← nat, Category.assoc, ← homologyMap_comp_assoc,
+    segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom, homologyMap_comp, Category.assoc,
+    closedStratumHomologyIso_hom, Category.assoc]
 
 end CollarChartData
 

@@ -12,6 +12,7 @@ public import SymplecticGeometry.Logic.Embedding.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Sigma
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import TauCeti.LinearAlgebra.Complex.LinearPart
 
 /-!
 # A chart of stable curves over a point: the thrice-marked sphere
@@ -171,20 +172,27 @@ def threePointedSphereChart : CurveChart 0 3 0 where
   fibreHomeomorph_mem_nodes_iff b z := by
     simp [NodalCurveFamily.trivial_nodes, nodeSet_eq_range_nodeOfFlag]
   exists_normalizationLift b := by
-    refine ⟨fun z ↦ (b, z.2), fun ⟨i, x⟩ _ ↦
-      ⟨by rw [NodalCurveFamily.trivial_incl]; exact (coe_threePointedSphereHomeomorph_mk b _).symm,
-        ?_, fun v hv ↦ ?_⟩⟩
+    refine ⟨fun z ↦ (b, z.2), fun ⟨i, x⟩ _ ↦ ?_⟩
+    have hD (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ))
+        (fun z : Σ i, threePointedSphere.X i ↦
+          ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) ⟨i, x⟩ w = (0, w) := by
+      rw [TauCeti.mfderiv_sigma]
+      exact mfderiv_prodMk_right_apply w
+    refine ⟨by
+        rw [NodalCurveFamily.trivial_incl]; exact (coe_threePointedSphereHomeomorph_mk b _).symm,
+      ?_, fun w ↦ ?_, TauCeti.isComplexLinear_of_apply fun w ↦ Subtype.ext ?_⟩
     · exact (TauCeti.contMDiffAt_sigma_iff.mpr
         ((contMDiff_const.prodMk contMDiff_id : ContMDiff _ _ ∞ _) x)).mdifferentiableAt (by simp)
-    · have hD (w : ℂ) : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel 0 3 0).prod 𝓘(ℝ, ℂ))
-          (fun z : Σ i, threePointedSphere.X i ↦
-            ((b, z.2) : CurveChartModel 0 3 0 × OnePoint ℂ)) ⟨i, x⟩ w = (0, w) := by
-        rw [TauCeti.mfderiv_sigma]
-        exact mfderiv_prodMk_right_apply w
-      simp only [NodalCurveFamily.trivial_verticalStructure_apply, hD]
-      -- The two sides agree by `smul_eq_mul`, but their zeros lie in the tangent space of the base
-      -- and in `CurveChartModel 0 3 0`, which agree by definition only, so `simp` cannot close it.
-      rfl
+    · -- `rw` closes the goal `0 = 0` by `rfl`: the zero of the tangent space of the base is that
+      -- of `CurveChartModel 0 3 0` by definition only.
+      rw [NodalCurveFamily.mem_trivial_verticalSpace_iff, hD]
+    · -- `LinearMap.codRestrict_apply` does not apply, since the differential has the tangent space
+      -- of `ℂ` as source, which is `ℂ` by definition only. The coercion of `codRestrict` unfolds
+      -- to the differential, which `hD` computes, `DistribSMul.toLinearMap` unfolds to
+      -- multiplication by `i`, and the zeros agree as above.
+      rw [NodalCurveFamily.trivial_verticalStructure_apply]
+      exact (hD _).trans
+        (congrArg (fun u : CurveChartModel 0 3 0 × ℂ ↦ (0, Complex.I • u.2)) (hD w)).symm
   markSection k b := (b, (threePointedSphere.marking.point k).2)
   contMDiff_markSection _ :=
     contMDiff_id.prodMk (contMDiff_const (I := 𝓘(ℝ, CurveChartModel 0 3 0)) (I' := 𝓘(ℝ, ℂ)))
