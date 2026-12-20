@@ -8,6 +8,7 @@ module
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 import Mathlib.Tactic.LinearCombination
+import TauCeti.Algebra.BigOperators.Finset.OffDiagonal
 import TauCeti.Data.Finset.Basic
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finset.Sort
@@ -55,7 +56,8 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
   the function `Finsupp.single s n`.
 * `TauCeti.IntervalDiagram.flagFaceSum_flagFaceSum`: the face operator squares to zero. The
   faces `(s.erase v).erase w` and `(s.erase w).erase v` agree and come with opposite signs
-  (`Finset.neg_one_pow_card_filter_lt_mul_erase`). The proof adapts Tau Ceti's
+  (`Finset.neg_one_pow_card_filter_lt_mul_erase`), so they cancel in pairs by Tau Ceti's
+  `Finset.sum_sum_erase_eq_zero`. The proof adapts Tau Ceti's
   `CategoryTheory.Functor.orderedCechD_comp_orderedCechD`, which pairs the same terms for the
   ordered Čech differential.
 * `TauCeti.IntervalDiagram.flagFaceSum_domCongr_finsetCongr`: the face operator commutes with a
@@ -198,16 +200,10 @@ theorem flagFaceSum_flagFaceSum (f : Finset α →₀ ℤ) : flagFaceSum (flagFa
         smul_sum]
       simp only [mul_smul]
     simp only [map_zsmul]
-    rw [sum_congr rfl hF, sum_sigma']
-    refine sum_involution (fun x _ ↦ ⟨x.2, x.1⟩) (fun x hx ↦ ?_) (fun x hx _ h ↦ ?_)
-      (fun x hx ↦ ?_) (fun _ _ ↦ rfl)
-    · simp only [mem_sigma, mem_erase] at hx
-      rw [Finset.neg_one_pow_card_filter_lt_mul_erase hx.1 hx.2.2 hx.2.1.symm, erase_right_comm,
-        neg_smul, neg_add_cancel]
-    · simp only [mem_sigma, mem_erase] at hx
-      exact hx.2.1 (congrArg Sigma.fst h)
-    · simp only [mem_sigma, mem_erase] at hx ⊢
-      exact ⟨hx.2.2, hx.2.1.symm, hx.1⟩
+    rw [sum_congr rfl hF]
+    exact sum_sum_erase_eq_zero s fun v hv w hw hvw ↦ by
+      rw [Finset.neg_one_pow_card_filter_lt_mul_erase hv hw hvw, erase_right_comm, neg_smul,
+        neg_add_cancel]
 
 /-- The face operator squares to zero, as a composition of linear maps. -/
 @[simp]
