@@ -174,7 +174,9 @@ orientation sheaf, as Pardon does in Definition A.6.2; followed by the counit
 restricts on `M°` to the isomorphism of the restrictions
 (`SymplecticGeometry.sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit`). Tau Ceti
 states this comparison in the docstring of `TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace`
-without proving it.
+without proving it. The composite is the morphism
+`SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf` from the relative orientation
+sheaf to the orientation sheaf, an isomorphism on the stalks at the points of `M°`.
 
 ## References
 
@@ -1222,6 +1224,36 @@ theorem orientationRelBoundarySheafIso_inv_comp_eq_counit
   rw [orientationRelBoundarySheafIso_def, interiorOrientationSheafToOrientationSheaf_def,
     Iso.trans_inv, eqToIso.inv, Category.assoc,
     Opens.isoExtendByZeroObj_inv_comp_eq_counit _ _ _ φ h]
+
+/-- The morphism `𝔬_rel ⟶ 𝔬_M` from the orientation sheaf of `M` relative to its boundary to the
+orientation sheaf of `M`, for the half-space model `I = f.halfSpaceModelWithCorners hf`: the
+isomorphism `orientationRelBoundarySheafIso` with `j_! j^* 𝔬_M`, followed by the counit
+`interiorOrientationSheafToOrientationSheaf : j_! j^* 𝔬_M ⟶ 𝔬_M`, `j` the inclusion of the
+interior. -/
+def orientationRelBoundarySheafToOrientationSheaf :
+    orientationRelBoundarySheaf k M hf ⟶ orientationSheaf k M (f.halfSpaceModelWithCorners hf) :=
+  (orientationRelBoundarySheafIso k M hf).hom ≫
+    interiorOrientationSheafToOrientationSheaf k M (f.halfSpaceModelWithCorners hf)
+
+lemma orientationRelBoundarySheafToOrientationSheaf_def :
+    orientationRelBoundarySheafToOrientationSheaf k M hf =
+      (orientationRelBoundarySheafIso k M hf).hom ≫
+        interiorOrientationSheafToOrientationSheaf k M (f.halfSpaceModelWithCorners hf) :=
+  (rfl)
+
+/-- At a point of the interior, `orientationRelBoundarySheafToOrientationSheaf` is an
+isomorphism on stalks. -/
+theorem isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf {x : M}
+    (hx : x ∈ (f.halfSpaceModelWithCorners hf).interiorOpens M) :
+    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
+      (orientationRelBoundarySheafToOrientationSheaf k M hf).hom) := by
+  have : IsIso (((f.halfSpaceModelWithCorners hf).interiorOpens M :
+      Opens (TopCat.of M)).sheafRestrict.map
+        (orientationRelBoundarySheafToOrientationSheaf k M hf)) := by
+    rw [orientationRelBoundarySheafToOrientationSheaf_def,
+      sheafRestrict_map_orientationRelBoundarySheafIso_hom_comp_counit]
+    infer_instance
+  exact Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map _ _ hx
 
 end ExtensionByZero
 

@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Relati
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 public import SymplecticGeometry.Topology.Sheaves.Stalks
+public import SymplecticGeometry.Topology.Sheaves.Abelian
 import Mathlib.Topology.Sheaves.Stalks
 
 /-!
@@ -50,9 +51,19 @@ relative cone, gives the boundary map of orientation sheaves
 inclusion of `∂M`. The two readings of the boundary, for `𝓡∂ (n + 1)` and for `I`, are the same
 set (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`). At a boundary point it is
 an isomorphism on stalks
-(`SymplecticGeometry.isIso_stalkFunctor_map_orientationSheafBoundaryMap`). The short exact
-sequence of orientation sheaves whose last map it is, `orientationSheaf_shortExact`, is to come
-after this file.
+(`SymplecticGeometry.isIso_stalkFunctor_map_orientationSheafBoundaryMap`).
+
+It is the last map of the short exact sequence of orientation sheaves
+`0 ⟶ 𝔬_rel ⟶ 𝔬_M ⟶ i_* 𝔬_∂M ⟶ 0`, `SymplecticGeometry.orientationSheaf_shortExact`, whose first
+map is `SymplecticGeometry.orientationRelBoundarySheafToOrientationSheaf`, the identification of
+the relative orientation sheaf with `j_! j^* 𝔬_M` followed by the counit of extension by zero
+along the inclusion `j` of the interior. The composite of the two maps is zero
+(`orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap`)
+and the sequence is checked to be short exact on stalks
+(`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`): at an interior point the first map
+is an isomorphism and the stalk of `i_* 𝔬_∂M` vanishes, the boundary being closed; at a boundary
+point the stalk of `𝔬_rel` vanishes (`SymplecticGeometry.isZero_stalk_orientationRelBoundarySheaf`)
+and the second map is an isomorphism.
 
 Transposed by the adjunction between the inverse image `i^*` (Mathlib's `TopCat.Sheaf.pullback`)
 and the pushforward `i_*`, the boundary map becomes a morphism `i^* 𝔬_M ⟶ 𝔬_∂M` of sheaves on
@@ -101,6 +112,8 @@ construction Tau Ceti does not expose.
   boundary point is that of the orientation sheaf of `∂M`, and
   `SymplecticGeometry.germ_orientationSheafStalkIso_hom`: it sends germs as
   `orientationSheafBoundaryMap` does.
+* `SymplecticGeometry.orientationSheaf_shortExact`: the short exact sequence
+  `0 ⟶ 𝔬_rel ⟶ 𝔬_M ⟶ i_* 𝔬_∂M ⟶ 0` of orientation sheaves.
 
 ## References
 
@@ -533,6 +546,65 @@ theorem germ_orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
     Topology.IsInducing.subtypeVal
     (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
       𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf U z hz)
+
+/-- **The composite of the two maps of the short exact sequence of orientation sheaves is zero.**
+The morphism `orientationRelBoundarySheafToOrientationSheaf : 𝔬_rel ⟶ 𝔬_M` followed by the
+boundary map `orientationSheafBoundaryMap : 𝔬_M ⟶ i_* 𝔬_∂M` is zero: on the stalk at a boundary
+point the source vanishes (`isZero_stalk_orientationRelBoundarySheaf`), and at an interior point
+the target does, the boundary being closed. -/
+@[reassoc (attr := simp)]
+theorem orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap
+    (hn : Module.finrank ℝ E = n + 1) :
+    orientationRelBoundarySheafToOrientationSheaf k M hf ≫ orientationSheafBoundaryMap k M hf hn =
+      0 := by
+  refine TopCat.Sheaf.hom_ext_of_stalkFunctor_map fun x ↦ ?_
+  rw [ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp]
+  by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
+  · exact (isZero_stalk_orientationRelBoundarySheaf k hf hx).eq_of_src _ _
+  · exact (isZero_stalk_pushforward_orientationSheaf_of_notMem k
+      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx).eq_of_tgt _ _
+
+/-- **The short exact sequence of orientation sheaves.** For a Hausdorff space `M` charted on the
+half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension `n + 1`, with
+the half-space model `I = f.halfSpaceModelWithCorners hf`, its boundary `∂M` charted on `ker f`
+and `i : ∂M → M` the inclusion, the sequence of sheaves of `k`-modules on `M`
+`0 ⟶ 𝔬_rel ⟶ 𝔬_M ⟶ i_* 𝔬_∂M ⟶ 0` is short exact. The first map is
+`orientationRelBoundarySheafToOrientationSheaf`, the isomorphism `orientationRelBoundarySheafIso`
+of the relative orientation sheaf with `j_! j^* 𝔬_M` followed by the counit of extension by zero
+along the inclusion `j` of the interior; the second is the boundary map
+`orientationSheafBoundaryMap`, whose transpose under the adjunction between `i^*` and `i_*` is
+`orientationSheafBoundaryIso`.
+
+Equivalently, its stalks at every point are short exact
+(`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`), which is how
+[Pardon2016, Definition A.6.2] states it. Pardon takes for the second map the one induced by the
+connecting map of the pair `(M, ∂M)`; `orientationSheafBoundaryMap` is defined through the
+relative cone instead. -/
+theorem orientationSheaf_shortExact (hn : Module.finrank ℝ E = n + 1) :
+    (ShortComplex.mk _ _
+      (orientationRelBoundarySheafToOrientationSheaf_comp_orientationSheafBoundaryMap
+        k M hf hn)).ShortExact := by
+  refine (TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact _).2 fun x ↦ ?_
+  -- the maps of the short complex of stalks are the stalk maps only after unfolding
+  -- `ShortComplex.map` and `Functor.comp_map`, so instance search does not find their
+  -- `IsIso` instances: they are passed by hand
+  by_cases hx : x ∈ (f.halfSpaceModelWithCorners hf).boundary M
+  · have hg := isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn hx
+    have h₁ := isZero_stalk_orientationRelBoundarySheaf k hf hx
+    exact .mk' ((ShortComplex.exact_iff_mono _ (h₁.eq_of_src _ _)).2
+        (@IsIso.mono_of_iso _ _ _ _ _ hg))
+      (Limits.mono_of_source_iso_zero _ h₁.isoZero) (@IsIso.epi_of_iso _ _ _ _ _ hg)
+  · have hf' := isIso_stalkFunctor_map_orientationRelBoundarySheafToOrientationSheaf k M hf
+      (x := x) (by
+        rw [← SetLike.mem_coe, ModelWithCorners.coe_interiorOpens,
+          ← ModelWithCorners.compl_boundary]
+        exact hx)
+    have h₃ := isZero_stalk_pushforward_orientationSheaf_of_notMem k
+      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+      (ModelWithCorners.isClosed_boundary_of_finiteDimensional _ M) hx
+    exact .mk' ((ShortComplex.exact_iff_epi _ (h₃.eq_of_tgt _ _)).2
+        (@IsIso.epi_of_iso _ _ _ _ _ hf'))
+      (@IsIso.mono_of_iso _ _ _ _ _ hf') (Limits.epi_of_target_iso_zero _ h₃.isoZero)
 
 end HalfSpace
 
