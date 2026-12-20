@@ -502,6 +502,14 @@ lemma n_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.ma
 lemma σ_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
     (t.map f).σ = f.app _ t.σ := (rfl)
 
+/-- The vertices of `(t.map f).σ` are the images under `f` of those of `t.σ`, a vertex of `t.σ`
+read as one of `(t.map f).σ` through `Fin.cast` along `n_map`. -/
+lemma vertex_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (v : Fin (t.n + 1)) :
+    vertex (t.map f).σ (Fin.cast (congrArg (· + 1) (n_map f t).symm) v) =
+      f.app _ (vertex t.σ v) :=
+  -- `(t.map f).σ` is `f.app _ t.σ`, a simplex of dimension `t.n`, by the definition of `map`
+  (map_vertex f t.σ v).symm
+
 lemma p_map_heq {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).p ≍ t.p :=
   Generators.cast_heq (map_vertex f t.σ 0) t.p
 
@@ -805,20 +813,31 @@ end Identities
 
 /-! #### The embeddings along a map of semisimplicial sets -/
 
-/-- The image under `f` of a face map embeds the vertices as the face map does. -/
+/-- The image under `f` of a face map embeds the vertices as the face map does, the vertices of
+`s'.map f` and `s.map f` read as those of `s'` and `s` through `Fin.cast` along `n_map`. -/
 lemma IsFace.emb_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s' : Triple (P.pullback f)}
-    (h : s.IsFace k s') (i : Fin (s'.n + 1)) : (h.map f).emb i = h.emb i :=
-  (rfl)
+    (h : s.IsFace k s') (i : Fin (s'.n + 1)) :
+    (h.map f).emb (Fin.cast (congrArg (· + 1) (n_map f s').symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.emb i) :=
+  Fin.ext (by simp only [IsFace.val_emb, Fin.val_cast])
 
-/-- The image under `f` of a product map embeds the first source as the product map does. -/
+/-- The image under `f` of a product map embeds the first source as the product map does, the
+vertices of `s₁.map f` and `s.map f` read as those of `s₁` and `s` through `Fin.cast` along
+`n_map`. -/
 lemma IsProd.embLeft_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
-    (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) : (h.map f).embLeft i = h.embLeft i :=
-  (rfl)
+    (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) :
+    (h.map f).embLeft (Fin.cast (congrArg (· + 1) (n_map f s₁).symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.embLeft i) :=
+  Fin.ext (by simp only [IsProd.val_embLeft, Fin.val_cast])
 
-/-- The image under `f` of a product map embeds the second source as the product map does. -/
+/-- The image under `f` of a product map embeds the second source as the product map does, the
+vertices of `s₂.map f` and `s.map f` read as those of `s₂` and `s` through `Fin.cast` along
+`n_map`. -/
 lemma IsProd.embRight_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
-    (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) : (h.map f).embRight i = h.embRight i :=
-  (rfl)
+    (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) :
+    (h.map f).embRight (Fin.cast (congrArg (· + 1) (n_map f s₂).symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.embRight i) :=
+  Fin.ext (by simp only [IsProd.val_embRight, Fin.val_cast, n_map])
 
 end Embeddings
 
