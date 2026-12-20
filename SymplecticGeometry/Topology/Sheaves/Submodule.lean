@@ -132,6 +132,11 @@ theorem range_ι_hom_app (U : Opens X) :
     LinearMap.range (N.ι.hom.app (op U)).hom = N.obj U :=
   (N.obj U).range_subtype
 
+/-- The inclusion takes each section of the subsheaf over `U` into the submodule `N.obj U`. -/
+theorem ι_hom_app_apply_mem (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
+    N.ι.hom.app (op U) s ∈ N.obj U :=
+  (N.range_ι_hom_app U).le (LinearMap.mem_range_self _ s)
+
 instance : Mono N.ι := by
   have (U : (Opens X)ᵒᵖ) : Mono (N.ι.hom.app U) :=
     ConcreteCategory.mono_of_injective _ Subtype.val_injective
