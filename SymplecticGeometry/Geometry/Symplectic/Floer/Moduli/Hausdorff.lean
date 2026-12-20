@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ForgetOpen
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 
@@ -51,6 +53,15 @@ point lies in the graph of the limit; with the compactness of the universal curv
 the convergence of the graphs
 (`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`).
 
+Finally, keeping only some of the extra marks is an open map on `restrictMarksSet e`
+(`markedModuli.isOpenMap_restrictMarks`): the extra marks that are forgotten can be followed into
+every nearby marked trajectory. Near a class, the topology is that of the class with fewer marks
+and of the point of the marked domain, and forgetting marks on the spaces of stable curves is open
+where nothing is contracted (`StableCurve.image_forget_mem_nhds`). So a nearby class with fewer
+marks has a marked domain isomorphic to a stable tree `C` near the marked domain with all the
+marks, with the other marks forgotten, and the marks of `C` carried along this isomorphism give
+the missing marks (`MarkedTrajectory.exists_restrictMarks_eq`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -79,13 +90,19 @@ the convergence of the graphs
 * `SymplecticGeometry.Floer.markedModuli.isInducing_restrictMarks_markedDomain`: on the classes
   whose kept marks are stable, the class with fewer marks and the point of the marked domain
   together induce the Gromov topology.
+* `SymplecticGeometry.Floer.MarkedTrajectory.exists_restrictMarks_eq`: a marked trajectory whose
+  marked domain is isomorphic to a stable tree with more marks, with those forgotten, is the
+  marked trajectory with fewer marks of one whose marked domain has the point of that tree.
+* `SymplecticGeometry.Floer.markedModuli.isOpenMap_restrictMarks`: keeping only some of the extra
+  marks is an open map on the classes whose kept marks are stable.
 
 ## References
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the step
   of its proof where forgetting some of the added marks is continuous on the open set where the
   remaining ones keep the domain stable, the convergence of the domains that the proof starts
-  from, and the step where the graphs with all the added marks converge.
+  from, the step where the graphs with all the added marks converge, and the conclusion that the
+  added marks can be followed into nearby trajectories.
 -/
 
 public noncomputable section
@@ -198,6 +215,68 @@ def restrictMarks (f : x ⟶ y) (hx : (x.markedDomain.reindex (markLabelEmbeddin
     exact f.apply_marking_point_inr (e i)⟩
 
 end MarkedTrajectory.Iso
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {m r : ℕ} {e : Fin m ↪ Fin r}
+
+/-- **Extra marks can be added along an isomorphism of domains.** Let `y` be a marked trajectory
+with `m` extra marks and `C` a stable tree of spheres with marks labelled by `Fin 2 ⊕ Fin r` that
+stays stable with only the marks of the range of `markLabelEmbedding e`, and that then has the
+point of the marked domain of `y`. Then `y` is the marked trajectory with only the extra marks
+`e i` kept of a marked trajectory `x` with `r` extra marks whose marked domain has the point
+of `C`. The marks of `x` are those of `C`, carried to the domain of `y` by the isomorphism of
+`C.reindex (markLabelEmbedding e)` with the marked domain of `y`
+(`StableCurve.TreeCurve.nonempty_iso_iff_toModuli_eq`). -/
+theorem exists_restrictMarks_eq (y : MarkedTrajectory σ p q m) {C : TreeCurve (Fin 2 ⊕ Fin r)}
+    (hC : C.IsStable) (h : (C.reindex (markLabelEmbedding e)).IsStable)
+    (hCy : (C.reindex (markLabelEmbedding e)).toModuli h =
+      y.markedDomain.toModuli y.isStable_markedDomain) :
+    ∃ (x : MarkedTrajectory σ p q r)
+      (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable),
+      x.restrictMarks e hx = y ∧
+        x.markedDomain.toModuli x.isStable_markedDomain = C.toModuli hC := by
+  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_toModuli_eq h y.isStable_markedDomain).2 hCy
+  -- The marks of `C`, carried to the domain of `y`.
+  let P : Marking y.domain.data (Fin 2 ⊕ Fin r) :=
+    { point := fun l ↦ f.toIso (C.marking.point l)
+      point_injective := (EquivLike.injective f.toIso).comp C.marking.point_injective
+      point_notMem_flagPointSet := fun l ↦
+        (f.toIso.apply_mem_flagPointSet_iff _).not.2 (C.marking.point_notMem_flagPointSet l) }
+  have hP : ∀ l, P.point l = f.toIso (C.marking.point l) := fun _ ↦ rfl
+  -- The isomorphism carries the mark `markLabelEmbedding e l` of `C` to the mark `l` of `y`.
+  have hf : ∀ l, f.toIso (C.marking.point (markLabelEmbedding e l)) = y.marking.point l :=
+    fun l ↦ by
+      have := f.apply_point l
+      rwa [TreeCurve.marking_reindex, Marking.point_reindex, marking_markedDomain,
+        ← AuxiliaryIso.coe_toIso] at this
+  let g : C.Iso (y.domain.toTreeCurve.withMarking P) :=
+    TreeCurve.Iso.mk' f.toIso fun l ↦ by rw [TreeCurve.marking_withMarking]; exact (hP l).symm
+  have hPC : (y.domain.toTreeCurve.withMarking P).IsStable := g.isStable_iff.1 hC
+  have hPy : P.reindex (markLabelEmbedding e) = y.marking :=
+    Marking.ext fun l ↦ by rw [Marking.point_reindex, hP, hf]
+  let x : MarkedTrajectory σ p q r :=
+    { toTrajectory := y.toTrajectory
+      isStable := y.isStable
+      marking := P
+      marking_point_inl := fun l ↦ by
+        rw [← y.marking_point_inl, ← hf, hP, Function.Embedding.coe_sumMap, Sum.map_inl,
+          Function.Embedding.refl_apply]
+      isStable_markedDomain := hPC }
+  have hxy : x.markedDomain.reindex (markLabelEmbedding e) = y.markedDomain := by
+    rw [TreeCurve.reindex, marking_markedDomain]
+    -- `x.markedDomain` is the domain of `y` with the marks `P`, by definition.
+    change y.domain.toTreeCurve.withMarking (P.reindex _) = _
+    rw [hPy]
+  have hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable :=
+    hxy ▸ y.isStable_markedDomain
+  refine ⟨x, hx, ?_, ((TreeCurve.nonempty_iso_iff_toModuli_eq hC hPC).1 ⟨g⟩).symm⟩
+  obtain ⟨y₀, hy₀, P₀, h₁, h₂⟩ := y
+  simp only [restrictMarks]
+  congr
+
+end MarkedTrajectory
 
 /-! ### The point of the marked domain -/
 
@@ -402,6 +481,68 @@ theorem isInducing_restrictMarks_markedDomain :
   simp only [mem_preimage, Function.comp_apply, mem_singleton_iff, markedDomain_mk] at hw hw'
   rw [TreeCurve.injOn_forget_of_isStable_reindex _ x.isStable_markedDomain
     (mk_mem_restrictMarksSet_iff.1 hc) h₃ h' hw hw' hww'.1, hww'.2]
+
+omit [CompactSpace M] [T2Space M] in
+/-- **The point of the marked domain of the class with fewer marks** is the point of the marked
+domain of the class with the other marks forgotten (`StableCurve.TreeCurve.toModuli_reindex`). -/
+theorem markedDomain_restrictMarks (h' : 3 ≤ Fintype.card (Fin 2 ⊕ Fin m))
+    (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
+    markedDomain (restrictMarks c) =
+      StableCurve.forget (markLabelEmbedding e) h' (markedDomain (c : markedModuli σ p q r)) := by
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x => ?_
+  rw [restrictMarks_mk, markedDomain_mk, markedDomain_mk]
+  -- The marked domain of `x.restrictMarks e _` is `x.markedDomain.reindex (markLabelEmbedding e)`
+  -- by definition (`MarkedTrajectory.markedDomain_restrictMarks`).
+  exact (x.markedDomain.toModuli_reindex _ x.isStable_markedDomain _).symm
+
+/-- **Extra marks can be followed: keeping only some of the extra marks is an open map** on the
+open set of classes whose kept marks are stable, for compact Hausdorff `M`. In other words, if
+`(x, P ⊔ Q)` is a marked trajectory whose domain stays stable with only the marks `P`, then every
+class near that of `(x, P)` is the class of some `(y, P')` that carries marks `Q'` such that the
+class of `(y, P' ⊔ Q')` is near that of `(x, P ⊔ Q)`.
+
+Near the class of `(x, P ⊔ Q)`, the topology is that of the class with fewer marks and the point
+of the marked domain (`isInducing_restrictMarks_markedDomain`). Forgetting marks on the spaces of
+stable curves sends neighbourhoods of the point of the marked domain to neighbourhoods
+(`StableCurve.image_forget_mem_nhds`). So the point of the marked domain of a nearby `(y, P')` is
+obtained by forgetting marks from the point of a stable tree `C` near that of `(x, P ⊔ Q)`, and
+the marks of `C` carried to the domain of `y` give `Q'`
+(`MarkedTrajectory.exists_restrictMarks_eq`). -/
+theorem isOpenMap_restrictMarks :
+    IsOpenMap (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
+  refine IsOpenMap.of_nhds_le fun c ↦ Filter.le_map fun U hU ↦ ?_
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x => ?_
+  have hm := (x.restrictMarks e (mk_mem_restrictMarksSet_iff.1 hc)).one_le
+  have h' : 3 ≤ Fintype.card (Fin 2 ⊕ Fin m) := by
+    simp only [Fintype.card_sum, Fintype.card_fin]; omega
+  -- A neighbourhood `V × W` of the class with fewer marks and of the point of the marked domain
+  -- whose preimage lies in `U`.
+  rw [isInducing_restrictMarks_markedDomain.nhds_eq_comap, Filter.mem_comap] at hU
+  obtain ⟨t, ht, htU⟩ := hU
+  obtain ⟨V, hV, W, hW, hVW⟩ := mem_nhds_prod_iff.1 ht
+  -- The point of the marked domain lies in the open set where the kept marks stay stable.
+  set S := {w : Moduli (Fin 2 ⊕ Fin r) | ∀ (C : TreeCurve (Fin 2 ⊕ Fin r)) (hC : C.IsStable),
+    C.toModuli hC = w → (C.reindex (markLabelEmbedding e)).IsStable}
+  have hxS : markedDomain (mk x) ∈ S := fun C hC hCx ↦ by
+    rw [markedDomain_mk] at hCx
+    exact (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx).2
+      (mk_mem_restrictMarksSet_iff.1 hc)
+  have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
+    (Filter.inter_mem hW ((isOpen_setOfPred_isStable_reindex _).mem_nhds hxS))
+  rw [← markedDomain_restrictMarks h' ⟨mk x, hc⟩] at hWS
+  refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
+  rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
+  induction d with | h y => ?_
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+  have h := hwS C hC rfl
+  rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
+  obtain ⟨z, hz, hzy, hzC⟩ := MarkedTrajectory.exists_restrictMarks_eq y hC h hwd
+  refine ⟨⟨mk z, mk_mem_restrictMarksSet hz⟩, htU (hVW ⟨?_, ?_⟩), ?_⟩
+  · simpa only [restrictMarks_mk, hzy] using hdV
+  · simpa only [markedDomain_mk, hzC] using hwW
+  · simp only [restrictMarks_mk, hzy]
 
 end markedModuli
 
