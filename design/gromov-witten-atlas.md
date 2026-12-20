@@ -177,7 +177,8 @@ the cobordism argument for the independence of $J$.
   with the Hausdorff distance on a compact metric space
   (`Topology/UniformSpace/Closeds.lean`). This is Pardon's footnote to
   Definition 9.2.4 without a choice of metric, extended to families by the
-  factor `P`; with `P` Hausdorff, it makes these spaces Hausdorff at once.
+  factor `P`; with `P` and `M` Hausdorff, it makes these spaces Hausdorff
+  at once.
 - **The moduli space, $I=\varnothing$.** Pardon defines the Gromov topology
   by a neighbourhood base: add marked points that kill the automorphisms,
   and take the maps whose graphs in $M\times\overline{\mathcal C}_{g,n+\ell}$
@@ -513,7 +514,9 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   (`kuranishi_act`, `kuranishi_footprintMap`, `footprintMap_self`,
   `footprintMap_footprintMap`, `range_footprintMap`), named as Tau Ceti's
   fields so that `ImplicitAtlas.lean` fills them directly. `footprintMap`
-  and its lemmas are in `Thickening/FootprintMap.lean`.
+  and its lemmas are in `Thickening/FootprintMap.lean`; the topologies,
+  `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
+  `kuranishi` are in `Thickening/Topology.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt`
   (Definition 9.2.5); `act_mem_regLocus`. Milestone line for the regular
   locus.

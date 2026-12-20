@@ -86,8 +86,11 @@ the image fixes the fibre of the chart, hence the curve through `φ α`, and the
 map `SymplecticGeometry.StableMap.graph`, to
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is
 injective (`SymplecticGeometry.StableMap.graph_injective`). The parameter is needed: a constant
-map can be holomorphic for every structure of the family. The topology of the thickened spaces is
-not defined here.
+map can be holomorphic for every structure of the family.
+The action of the groups of the data moves the image in the charts by their actions on the total
+spaces of the charts (`SymplecticGeometry.StableMap.ThickenedMap.chartImage_smul`,
+`SymplecticGeometry.StableMap.graph_smul`). The topology of the thickened spaces is not defined
+here.
 
 For the empty set of data there is nothing to add to a map: a thickened map for no data is
 pseudoholomorphic, its arrows are those of the map groupoid between maps with the same parameter
@@ -958,6 +961,15 @@ theorem chartPoint_smul (α : A) (z : Σ i, x.curve.X i) :
   rw [chartPoint_def]
   exact key ⟨(γ • x).b α, (γ • x).φ α⟩ (Sigma.ext (smul_b γ x α) (heq_of_eq (smul_φ γ x α)))
 
+/-- The image in the charts of `γ • x` is the image of that of `x` under the action of `γ α` on
+the total space of the chart of each datum `α`. -/
+theorem chartImage_smul :
+    (γ • x).chartImage = x.chartImage.map (Prod.map id fun q α ↦ γ α • q α)
+      (continuous_id.prodMap (continuous_pi fun α ↦ (continuous_apply α).const_smul (γ α))) := by
+  refine TopologicalSpace.Compacts.ext ?_
+  rw [TopologicalSpace.Compacts.coe_map, coe_chartImage, coe_chartImage, ← Set.range_comp]
+  exact congrArg Set.range (funext fun w ↦ by simp)
+
 end Fields
 
 variable {x y z : ThickenedMap Jfam β A}
@@ -1080,6 +1092,18 @@ theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam
     kuranishi A α (γ • c) = α.val.ρ (γ α) (kuranishi A α c) := by
   induction c with | h x hx => ?_
   rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
+
+/-- The graph map of `γ • c`: the same parameter, the image in the charts moved by the action of
+`γ α` on the total space of the chart of each datum `α`, and the vectors moved by the
+representations. -/
+theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
+    graph Jfam β A (γ • c) =
+      ((graph Jfam β A c).1, (graph Jfam β A c).2.1.map (Prod.map id fun q α ↦ γ α • q α)
+        (continuous_id.prodMap (continuous_pi fun α ↦ (continuous_apply α).const_smul (γ α))),
+        fun α ↦ α.val.ρ (γ α) ((graph Jfam β A c).2.2 α)) := by
+  induction c with | h x hx => ?_
+  rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul]
+  exact congrArg _ (congrArg _ (funext (ThickenedMap.smul_e γ x)))
 
 /-! ### The thickened space of no data -/
 
