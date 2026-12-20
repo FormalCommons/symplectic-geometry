@@ -5,14 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Orientation
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import TauCeti.Analysis.InnerProductSpace.Orientation
+public import TauCeti.Geometry.Manifold.Instances.Sphere
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import TauCeti.Geometry.Manifold.Immersion.Differential
-import TauCeti.Geometry.Manifold.Instances.Sphere
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.SmoothEmbedding.Basic
 
@@ -41,6 +43,21 @@ Last, it makes the inclusion `Circle → ℂˣ` a smooth group homomorphism
 diffeomorphism `Circle.polarDiffeo : ℝ × Circle ≃ ℂˣ`, `(t, u) ↦ exp t * u`, whose inverse is
 `z ↦ (log ‖z‖, exp (i arg z))` (`Circle.polarDiffeo_symm_apply`). Mathlib's `Complex.polarCoord`
 is a partial homeomorphism of `ℂ` only.
+
+Finally, for the unit sphere of an oriented real inner product space `E` of dimension `n + 2`,
+it gives at each point `w` a chart `orientedStereographic o w` into `ℝⁿ⁺¹`, centred at `w`,
+whose frame comes after the outward normal `w` in the orientation `o`. It is the stereographic
+projection `stereographic` from the antipode `-w`, followed by the coordinates of an
+orthonormal basis `orientedStereographicBasis o w` of the hyperplane `w^⊥` (Mathlib's
+`Orientation.finOrthonormalBasis`) oriented by Tau Ceti's `Orientation.orthogonalSpanSingleton`.
+Mathlib's chart `stereographic'` takes an arbitrary orthonormal basis of the hyperplane instead.
+Its inverse, read in `E`, is defined and smooth on all of `ℝⁿ⁺¹`
+(`contDiff_coe_comp_orientedStereographic_symm`), and its derivative `T` at the centre sends
+the standard basis to that orthonormal basis
+(`fderiv_coe_comp_orientedStereographic_symm_single`), so that `w, T e₀, …, T eₙ` is a positive
+basis of `E` (`volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`); for
+`E = ℝⁿ⁺²` with its standard orientation, the matrix with these columns has positive
+determinant (`det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`).
 -/
 
 public section
@@ -194,6 +211,161 @@ theorem polarDiffeo_symm_apply (z : ℂˣ) :
   (rfl)
 
 end Circle
+
+section OrientedStereographic
+
+variable {n : ℕ} [Fact (finrank ℝ E = n + 1 + 1)]
+
+/-- For a point `w` of the unit sphere of an oriented space `E` of dimension `n + 2`, an
+orthonormal basis `b` of the hyperplane `(ℝ ∙ -w)ᗮ = w^⊥` such that `w, b₀, …, bₙ` is a positive
+basis of `E` (`volumeForm_finCons_orientedStereographicBasis_pos`). -/
+def orientedStereographicBasis (o : Orientation ℝ E (Fin (n + 1 + 1))) (w : sphere (0 : E) 1) :
+    OrthonormalBasis (Fin (n + 1)) ℝ (ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ :=
+  ((-o).orthogonalSpanSingleton (ne_zero_of_mem_unit_sphere (-w))).finOrthonormalBasis
+    n.succ_pos (Submodule.finrank_orthogonal_span_singleton (ne_zero_of_mem_unit_sphere (-w)))
+
+/-- The basis `orientedStereographicBasis o w` of `(ℝ ∙ -w)ᗮ` is positive for the orientation
+with `-w` as positive normal for the reversed orientation `-o`. -/
+theorem orientation_orientedStereographicBasis (o : Orientation ℝ E (Fin (n + 1 + 1)))
+    (w : sphere (0 : E) 1) :
+    (orientedStereographicBasis o w).toBasis.orientation =
+      (-o).orthogonalSpanSingleton (ne_zero_of_mem_unit_sphere (-w)) :=
+  Orientation.finOrthonormalBasis_orientation _ _ _
+
+/-- The outward normal `w` followed by `orientedStereographicBasis o w` is a positive basis of
+`E` for the orientation `o`. -/
+theorem volumeForm_finCons_orientedStereographicBasis_pos
+    (o : Orientation ℝ E (Fin (n + 1 + 1))) (w : sphere (0 : E) 1) :
+    0 < o.volumeForm (Fin.cons (w : E) fun k ↦ (orientedStereographicBasis o w k : E)) := by
+  -- The basis is positive for the orientation of `(ℝ ∙ -w)ᗮ` with `-w` as positive normal for
+  -- `-o`; both changes of sign cancel.
+  have h := ((-o).orientation_eq_orthogonalSpanSingleton_iff (ne_zero_of_mem_unit_sphere (-w))
+    (orientedStereographicBasis o w).toBasis).1 (orientation_orientedStereographicBasis o w)
+  have hc : (Fin.cons ((-w : sphere (0 : E) 1) : E) fun k ↦
+      ((orientedStereographicBasis o w).toBasis k : E)) =
+      Function.update (Fin.cons (w : E) fun k ↦ (orientedStereographicBasis o w k : E) :
+        Fin (n + 1 + 1) → E) 0 (-(w : E)) := by
+    rw [Fin.update_cons_zero, OrthonormalBasis.coe_toBasis]
+    exact congrArg (fun x : E ↦ (Fin.cons x _ : Fin (n + 1 + 1) → E)) (coe_neg_sphere w)
+  rwa [hc, Orientation.volumeForm_neg_orientation, neg_apply, AlternatingMap.map_update_neg,
+    Fin.update_cons_zero, neg_neg] at h
+
+/-- **Oriented stereographic chart.** For a point `w` of the unit sphere of an oriented space `E`
+of dimension `n + 2`, the stereographic projection from the antipode `-w`, followed by the
+coordinates in the orthonormal basis `orientedStereographicBasis o w` of `w^⊥`. It sends `w` to
+`0`, and the derivative of its inverse there carries the standard frame of `ℝⁿ⁺¹` to a frame that
+comes after `w` in the orientation `o`
+(`volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`). -/
+def orientedStereographic (o : Orientation ℝ E (Fin (n + 1 + 1))) (w : sphere (0 : E) 1) :
+    OpenPartialHomeomorph (sphere (0 : E) 1) (EuclideanSpace ℝ (Fin (n + 1))) :=
+  stereographic (norm_eq_of_mem_sphere (-w)) ≫ₕ
+    (orientedStereographicBasis o w).repr.toHomeomorph.toOpenPartialHomeomorph
+
+variable (o : Orientation ℝ E (Fin (n + 1 + 1))) (w : sphere (0 : E) 1)
+
+/-- The oriented stereographic chart at `w` is stereographic projection from `-w` followed by
+the coordinates in `orientedStereographicBasis o w`. -/
+theorem orientedStereographic_def : orientedStereographic o w =
+    stereographic (norm_eq_of_mem_sphere (-w)) ≫ₕ
+      (orientedStereographicBasis o w).repr.toHomeomorph.toOpenPartialHomeomorph := (rfl)
+
+@[simp]
+theorem orientedStereographic_source : (orientedStereographic o w).source = {-w}ᶜ := by
+  rw [orientedStereographic_def, OpenPartialHomeomorph.trans_source, stereographic_source,
+    Homeomorph.toOpenPartialHomeomorph_source, preimage_univ, inter_univ]
+
+@[simp]
+theorem orientedStereographic_target : (orientedStereographic o w).target = univ := by
+  rw [orientedStereographic_def, OpenPartialHomeomorph.trans_target, stereographic_target,
+    Homeomorph.toOpenPartialHomeomorph_target, preimage_univ, inter_univ]
+
+theorem mem_orientedStereographic_source : w ∈ (orientedStereographic o w).source := by
+  simpa using ne_neg_of_mem_unit_sphere ℝ w
+
+@[simp]
+theorem orientedStereographic_apply_self : orientedStereographic o w w = 0 := by
+  rw [orientedStereographic_def, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+    stereographic_neg_apply, Homeomorph.toOpenPartialHomeomorph_apply,
+    LinearIsometryEquiv.coe_toHomeomorph, map_zero]
+
+/-- Read in `E`, the inverse of `orientedStereographic o w` is the inverse `stereoInvFunAux` of
+stereographic projection from `-w`, precomposed with the linear isometry of `ℝⁿ⁺¹` onto `w^⊥`
+given by `orientedStereographicBasis o w`. It is defined on all of `ℝⁿ⁺¹`. -/
+theorem coe_comp_orientedStereographic_symm :
+    ((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm =
+      stereoInvFunAux ((-w : sphere (0 : E) 1) : E) ∘ (↑) ∘
+        (orientedStereographicBasis o w).repr.symm := by
+  funext y
+  rw [orientedStereographic_def, OpenPartialHomeomorph.coe_trans_symm]
+  exact TauCeti.coe_stereographic_symm_apply _ _
+
+/-- Read in `E`, the inverse of `orientedStereographic o w` is smooth. -/
+theorem contDiff_coe_comp_orientedStereographic_symm {k : ℕ∞ω} :
+    ContDiff ℝ k (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) := by
+  rw [coe_comp_orientedStereographic_symm]
+  exact contDiff_stereoInvFunAux.comp ((ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ.subtypeL.contDiff.comp
+    (orientedStereographicBasis o w).repr.symm.toContinuousLinearEquiv.contDiff)
+
+/-- Read in `E`, the inverse of `orientedStereographic o w` has at the image `0` of `w` the
+derivative `y ↦ ∑ₖ yₖ bₖ`, for `b = orientedStereographicBasis o w`. -/
+theorem hasFDerivAt_coe_comp_orientedStereographic_symm :
+    HasFDerivAt (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm)
+      ((ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ.subtypeL ∘L
+        ((orientedStereographicBasis o w).repr.symm.toContinuousLinearEquiv :
+          EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] (ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ))
+      (orientedStereographic o w w) := by
+  rw [orientedStereographic_apply_self, coe_comp_orientedStereographic_symm]
+  have h : HasFDerivAt (stereoInvFunAux ((-w : sphere (0 : E) 1) : E) ∘ (↑))
+      (ℝ ∙ ((-w : sphere (0 : E) 1) : E))ᗮ.subtypeL
+      ((orientedStereographicBasis o w).repr.symm 0) := by
+    rw [map_zero]
+    exact hasFDerivAt_stereoInvFunAux_comp_coe _
+  exact h.comp 0 (orientedStereographicBasis o w).repr.symm.toContinuousLinearEquiv.hasFDerivAt
+
+/-- Read in `E`, the derivative at the centre of the inverse of `orientedStereographic o w`
+sends the `k`-th standard basis vector of `ℝⁿ⁺¹` to the `k`-th vector of
+`orientedStereographicBasis o w`. -/
+theorem fderiv_coe_comp_orientedStereographic_symm_single (k : Fin (n + 1)) :
+    fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm)
+        (orientedStereographic o w w) (EuclideanSpace.single k 1) =
+      (orientedStereographicBasis o w k : E) := by
+  rw [(hasFDerivAt_coe_comp_orientedStereographic_symm o w).fderiv,
+    ContinuousLinearMap.comp_apply, LinearIsometryEquiv.coe_coe'',
+    OrthonormalBasis.repr_symm_single, Submodule.subtypeL_apply]
+
+/-- For the oriented stereographic chart at `w`, with `T` the derivative at the centre of its
+inverse read in `E`, the outward normal `w` followed by `T e₀, …, T eₙ` is a positive basis of
+`E` for the orientation `o`. -/
+theorem volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos :
+    0 < o.volumeForm (Fin.cons (w : E) fun k ↦
+      fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm)
+        (orientedStereographic o w w) (EuclideanSpace.single k 1)) := by
+  simp_rw [fderiv_coe_comp_orientedStereographic_symm_single]
+  exact volumeForm_finCons_orientedStereographicBasis_pos o w
+
+end OrientedStereographic
+
+section EuclideanSpace
+
+attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
+
+/-- For the unit sphere of `ℝⁿ⁺²` with its standard orientation, and `T` the derivative at the
+centre of the inverse of the oriented stereographic chart at `w`, read in `ℝⁿ⁺²`, the matrix whose
+columns are `w, T e₀, …, T eₙ` has positive determinant. Equivalently, the linear map
+`ℝ × ℝⁿ⁺¹ → ℝⁿ⁺²`, `(t, u) ↦ t • w + T u`, has positive determinant in the standard bases. -/
+theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
+    (w : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1) :
+    0 < (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.det (Fin.cons (w : _) fun k ↦
+      fderiv ℝ (((↑) : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 → _) ∘
+          (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+            w).symm)
+        (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+          w w)
+        (EuclideanSpace.single k 1)) := by
+  rw [← Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl]
+  exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w
+
+end EuclideanSpace
 
 end
 
