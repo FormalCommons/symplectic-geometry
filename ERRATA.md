@@ -4561,14 +4561,17 @@ Palais1960.
   be an immersion at the base point in the sense of differentials
   (`IsDiffImmersionAt`: its differential there has a continuous linear left
   inverse), which transversality and the dimension count give in the second
-  form.
+  form. `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation_mfderiv`
+  (same file) gives the $C^n$ solution together with both forms of its
+  derivative at the base point.
 - **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
   says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
 - **Issue:** #20741; the form for smooth families, #20730; the smooth
-  solution, #20945; the derivative formula, #20946.
+  solution, #20945; the derivative formula, #20946; the two together,
+  #20659.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
