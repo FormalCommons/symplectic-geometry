@@ -206,7 +206,118 @@ elliptic regularity, as in Pardon's proof of Lemma 9.2.9, at every point
 where the linearization has a `LinearizationSplitting` (*Sobolev
 realization*, below). Every point of a thickened space has one
 (`ThickenedMap.linearizationSplitting`). So the definition is the plan's,
-read through that theorem.
+read through that theorem. The perturbation term at a point of a thickened
+space is the one of *Moving marks*, below.
+
+The structure is that of the point's parameter, `J := Jfam p`, and the
+variation of `p` is not in the domain (the docstring of `IsRegularAt`
+gives the reasons). This asks more than surjectivity in $(p,u,e)$; at a
+regular point the operator with the $p$-direction is onto as well, so the
+product model of `GluingHypothesis` over `P = unitInterval` has dimension
+`virtualDim m g n β + 1` there, and at the ends the regular points are
+those of the atlases for `Jfam 0` and `Jfam 1`.
+
+### Moving marks
+
+In Pardon's Definition 9.2.5 the curve is fixed while $u$ and the
+$e_\alpha$ vary, but the extra marks $u^{-1}(D_\alpha)$ move with $u$, and
+$\phi_\alpha$ follows them, to a nearby fibre of the chart. The library
+keeps this, rather than freezing $\phi_\alpha$: a frozen term leaves out a
+finite-rank part of the linearization, and its regular locus is not
+Pardon's in general.
+
+- **What the charts must give.** To follow the marks, a chart must be
+  universal at its fibres for moving the auxiliary marks on a fixed curve,
+  the part of the universality of the Deligne–Mumford family that Pardon
+  uses (§9.1): for the curve of `c.fibre b` with its auxiliary marks moved
+  a little, there is a nearby base point and an isomorphism to its fibre,
+  depending smoothly on the marks, and unique near the identity. This is
+  narrower than the universal unfoldings of Robbin–Salamon
+  [RobbinSalamon2006], which also cover deformations of the complex
+  structure. It is the data `CurveChart.Unfolding c b`: an open
+  set `U` of tuples of points of the normalization of `c.fibre b`, around
+  the tuple of its auxiliary marks, of distinct points off the flag points
+  and the ordered marks; a map `base` from `U` to `c.B`, smooth, with the
+  marks' tuple sent to `b`; for each tuple `x ∈ U` an `AuxiliaryIso`
+  `iso x` from the curve remarked by `x` to `c.fibre (base x)`, the
+  identity at the marks' tuple; and smoothness of
+  `(x, z) ↦ c.normalizationLift (base x) (iso x z)` on `U` times the
+  normalization off the flag points. A `CurveChart` need not have
+  unfoldings: pulled back along a smooth homeomorphism of its base whose
+  inverse is not smooth, a chart is still a chart, and has none where the
+  inverse fails to be smooth. A chart with an unfolding at every point of
+  its base satisfies the predicate `CurveChart.HasUnfoldings c`, and
+  `DeligneMumfordHypothesis g n` asks for it only of the charts that its
+  covering clause gives: `exists_classify_eq` gives, for every curve, a
+  chart through it with `HasUnfoldings`. One new clause says that two
+  unfoldings at one point of any chart have the same `base` and `iso`
+  near the marks' tuple (`unfolding_eventuallyEq`). Pardon has both from
+  the universality of the Deligne–Mumford family and the étaleness of its
+  charts, which the open-map clause alone does not give. ERRATA entry:
+  *The Deligne–Mumford spaces are a hypothesis*. A `CurveChart` itself
+  gets no new field, and neither does `Datum`: the atlas is indexed by the
+  data whose chart has `HasUnfoldings` (*Which unfolding*).
+- **Pardon's term.** For unfoldings `w α` at the points `b α` of a
+  thickened map `x`, `ThickenedMap.movingPullback x w α u` is Pardon's
+  $\lambda_\alpha(e_\alpha)(\phi_\alpha,u)$ for a map `u` from the curve
+  of `x`: the points of `u⁻¹(D_α)` near the extra marks of `x`, carried by
+  `φ α` to the fibre, form a tuple `y ∈ U`, and the term is the pullback
+  (`Datum.pullback`) along `iso y` after `φ α`. It has the plan's meaning
+  only for `u` near `x.u`, where those points are transverse and unique;
+  elsewhere it takes the value of the frozen term below, and no statement
+  uses it there.
+- **The term that `regLocus` uses.** A `Perturbation` has a value at every
+  map and is differentiable along every smooth family, which a term that
+  means something only near `x.u` is not, since a family may start where
+  the marks cannot be followed. Regularity uses only the linearization at
+  `(x.u, x.e)`. So `regLocus` uses the `Perturbation`
+  `ThickenedMap.regPerturbation x w`, the sum of two terms, each of which
+  depends on `u` only through finitely many values:
+  - the frozen term, the antilinear parts for `J_p` at `u z` of the
+    pullbacks of `e α` along the fixed `φ α`, which depends on `u` through
+    `u z`; and
+  - the mark term, which depends on `u` through its values `u x_k` at the
+    extra marks `x_k` of `x`: in the extended chart of `M` at `x.u x_k`,
+    cut off near that point, the displacement of `u x_k` is sent to
+    $T_{x_k}C$ by minus the inverse of the isomorphism
+    $T_{x_k}C\to T_{x.u\,x_k}M/T D_\alpha$ that transversality gives, so
+    that the moved point stays on $D_\alpha$ to first order, and then to
+    the derivative, at the marks' tuple and in the direction of the $k$-th
+    mark carried by `φ α`, of the pullback of `e α` along `iso` after
+    `φ α`; its antilinear part for `J_p` at `u z` is taken. It is linear
+    in `e` and vanishes at `u = x.u`.
+
+  Along every smooth family through `(x.u, x.e)` that respects the nodes,
+  the derivative at `t = 0` of the sum of the antilinear parts of
+  `movingPullback` equals that of `regPerturbation x w`
+  (`ThickenedMap.sectionDeriv_movingPullback_eq`), so the two have the
+  same linearization and the same regular points: the marks of $u_t$ are
+  followed by the implicit function theorem, and the derivative is the
+  frozen one plus the motion of the marks, by the chain rule through the
+  smoothness of the unfolding.
+- **Which unfolding.** `regLocus I` asks for some family of unfoldings at
+  which the point is regular. A point where the chart of some `α ∈ I`
+  has no unfolding at `b α` is therefore never regular, and if `I ⊆ J`
+  with such a datum in `J \ I`, a regular point of `I` could have
+  preimages in the footprint of `J` outside `regLocus J`, against Tau
+  Ceti's field `mem_regLocus_of_footprintMap_mem`. So the atlas is
+  indexed only by the data whose chart satisfies `HasUnfoldings`, and
+  `GluingHypothesis` speaks only of sets of such data; then every point
+  has a family of unfoldings. The covering argument keeps working, since
+  its chart comes from `exists_classify_eq`. Under
+  `DeligneMumfordHypothesis g n`, any two families give the same terms
+  near `x.u`, so the point is then regular for all of them
+  (`mem_regLocus_iff_forall`). Isomorphic thickened maps have the same
+  points `b α`, so the same unfoldings serve both, and the action of
+  $\Gamma_I$ composes them with `CurveChart.fibreIso`, which gives
+  `act_mem_regLocus`.
+- **The splitting and the gluing hypothesis.** In
+  `ThickenedMap.linearizationSplitting`, `point` is the extra marks of all
+  data and `K` is the dependence on $\dot e$ through the frozen term plus
+  the derivative of the mark term; `D i` collects $\bar\partial_J$ and the
+  frozen term's dependence on `u z`. The regular loci of
+  `GluingHypothesis` are those of `regLocus`, so the hypothesis is stated
+  for this term, for sets of data whose charts satisfy `HasUnfoldings`.
 
 ### Sobolev realization
 
@@ -378,7 +489,9 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   no analytic input is needed. The class of the result does not depend on the order
   (`IsPrestableDomain.nonempty_hom_stabilize`), which gives
   `curveModuli.forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0`.
-- `DeligneMumfordHypothesis g n`: for every `r`, every
+- `DeligneMumfordHypothesis g n`, which moves to `DeligneMumford.lean`,
+  where its covering clause also gives unfoldings and it gets one more
+  clause (*Moving marks*): for every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
   homeomorphism from the quotient of `B` onto its range; and
@@ -521,24 +634,47 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   and its lemmas are in `Thickening/FootprintMap.lean`; the topologies,
   `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
   `kuranishi` are in `Thickening/Topology.lean`.
-- `regLocus I`: trivial automorphism group and `IsRegularAt`
-  (Definition 9.2.5); `act_mem_regLocus`. Milestone line for the regular
-  locus.
+
+### `DeligneMumford.lean`
+
+Imports `DomainCurve.lean`. `DeligneMumfordHypothesis` and its lemmas move
+here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
+
+- `CurveChart.Unfolding c b` (*Moving marks*), with `base`, `iso`, the
+  curve remarked by a tuple, and the smoothness of the lift.
+- `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
+- `DeligneMumfordHypothesis g n`, with `exists_classify_eq` giving a
+  chart with `HasUnfoldings`, and the clause
+  `unfolding_eventuallyEq` added to those of *Decisions*.
+
+### `Thickening/Regular.lean`
+
+The perturbation term of a thickened map and the regular locus. Imports
+`Thickening.lean`, `DeligneMumford.lean` and `VerticalLinearization.lean`.
+
+- `ThickenedMap.movingPullback`, `ThickenedMap.regPerturbation` and its two
+  terms, as `Perturbation`s (*Moving marks*), and
+  `ThickenedMap.sectionDeriv_movingPullback_eq`.
+- `regLocus I`: trivial automorphism group and `IsRegularAt` for
+  `regPerturbation x w`, for some unfoldings `w`, with `J := Jfam p`
+  (Definition 9.2.5); `mem_regLocus_iff_forall`, `act_mem_regLocus`.
+  Milestone line for the regular locus.
 
 ### `Sobolev/Thickening.lean`
 
-Imports `Sobolev/Basic.lean` and `Thickening.lean`.
+Imports `Sobolev/Basic.lean` and `Thickening/Regular.lean`.
 
 - `ThickenedMap.linearizationSplitting`: at a point of `thickened I`, a
-  `LinearizationSplitting` of the perturbation that `regLocus I` uses,
-  with `point` the extra marks (*Sobolev realization*). With
+  `LinearizationSplitting` of `regPerturbation x w`, the perturbation
+  that `regLocus I` uses, with `point` the extra marks (*Sobolev
+  realization*, *Moving marks*). With
   `isRegularAt_iff_surjective_sobolevL` it reads `regLocus I` as the plan's
   $W^{k,p}$ condition.
 
 ### `Gromov.lean`
 
 The properties of the Gromov topology, and the hypotheses. Imports
-`Thickening.lean`.
+`Thickening/Regular.lean`.
 
 - `isOpen_range_footprintMap`, `isQuotientMap_footprintMap`: Pardon's
   homeomorphism axiom, from the stability of transverse intersections and
@@ -546,14 +682,15 @@ The properties of the Gromov topology, and the hypotheses. Imports
   the place of the étaleness of orbifold charts (the plan's Step 1).
 - `nhds_hasBasis_graph`: the agreement with Pardon's neighbourhood base.
 - `CompactnessHypothesis Jfam g n β` and `GluingHypothesis Jfam g n β`
-  (*Decisions*), with the boundary version of the product model when `P`
-  is `unitInterval`, and the orientation part stated with the orientation
-  sheaves of *Virtual fundamental class*
+  (*Decisions*), the latter for sets of data whose charts satisfy
+  `HasUnfoldings` (*Which unfolding*), with the boundary version of the
+  product model when `P` is `unitInterval`, and the orientation part
+  stated with the orientation sheaves of *Virtual fundamental class*
   (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`).
 
 ### `Stabilization.lean`
 
-Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening.lean`.
+Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening/Regular.lean`.
 
 - `exists_divisor_isTransverse_of_injective_mfderiv` (Lemma 9.2.7): near a
   point where $du$ is injective there is a small divisor transverse to $u$
@@ -566,10 +703,15 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening.lean`.
   discrete set
   (`TauCeti.setOf_mfderiv_ne_zero_mem_codiscrete_of_isPseudoholomorphic`).
 - `exists_datum_mem_footprint` (Lemma 9.2.9, the covering axiom): with a
-  chart at the stabilized curve, which `DeligneMumfordHypothesis` gives, $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$
-  from `exists_finite_span_cokernel` for the splitting
+  chart at the stabilized curve, which `DeligneMumfordHypothesis` gives,
+  $E_\alpha=E_0\otimes\mathbb R[\Gamma_\alpha]$ from
+  `exists_finite_span_cokernel` for the splitting
   `LinearizationSplitting.ofDelbarEqZero` of the stable map, the point
-  lies in the regular footprint of $\{\alpha\}$.
+  lies in the regular footprint of $\{\alpha\}$; the chart satisfies
+  `HasUnfoldings`, since it comes from `exists_classify_eq`, so the datum
+  is in the atlas's index set. At `e = 0` the mark term of
+  `regPerturbation` has derivative zero, since it is linear in `e`, so
+  that splitting is one of `regPerturbation`.
 
 ### `ImplicitAtlas.lean`
 
@@ -586,11 +728,14 @@ and *Virtual fundamental class*.
 - `atlas (hdm : DeligneMumfordHypothesis g n) (hc : CompactnessHypothesis …)
   (hg : GluingHypothesis …) :
   TauCeti.ImplicitAtlas Datum.Γ Datum.E Datum.ρ (thickened …) act (moduli …)
-  (virtualDim m g n β)` for `P = PUnit`; and `atlasWithBoundary`, a
-  `TauCeti.ImplicitAtlasWithBoundary` of dimension `virtualDim m g n β + 1`
-  for `P = unitInterval`, whose boundary atlas is the disjoint union
-  `TauCeti.ImplicitAtlasWithBoundary.union` of *Virtual fundamental class*
-  of the atlases at the two ends, both indexed by `Datum g n`
+  (virtualDim m g n β)` for `P = PUnit`, indexed by the subtype
+  `{α : Datum g n // α.chart.HasUnfoldings}`, with `Γ`, `E`, `ρ` and the
+  thickened spaces of its data (*Which unfolding*); and
+  `atlasWithBoundary`, a `TauCeti.ImplicitAtlasWithBoundary` of dimension
+  `virtualDim m g n β + 1` for `P = unitInterval`, whose boundary atlas
+  is the disjoint union `TauCeti.ImplicitAtlasWithBoundary.union` of
+  *Virtual fundamental class* of the atlases at the two ends, both indexed
+  by that subtype
   (`boundaryAtlas_iso_union`). Milestone line on `atlas`,
   `atlas_isLocallyOrientable` and `orientationSheafTrivialization`:
   *Implicit atlas on the space of stable maps* (`3Q19D`, `ACZV4@1`), the
@@ -685,15 +830,26 @@ In order; each names what it waits for.
 6. `Thickening.lean`: `Datum`, thickened maps and spaces with their
    topology, actions, Kuranishi and footprint maps. Waits for 2, for
    `delbar`, and 4, for the charts.
-7. `Thickening.lean`: the regular locus. Waits for 2 and 6.
+6a. `DeligneMumford.lean`: `CurveChart.Unfolding` and
+    `CurveChart.HasUnfoldings`, and `DeligneMumfordHypothesis` moved
+    there, with `HasUnfoldings` in its covering clause and the new clause
+    `unfolding_eventuallyEq`.
+    Waits for 5.
+6b. `Thickening/Regular.lean`: `movingPullback`, the frozen term, the mark
+    term and `regPerturbation`, with the fields of `Perturbation`. Waits
+    for 6 and 6a.
+6c. `Thickening/Regular.lean`: following the marks along a smooth family,
+    and `sectionDeriv_movingPullback_eq`. Waits for 6b.
+7. `Thickening/Regular.lean`: the regular locus. Waits for 2 and 6c.
 8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
    hypothesis, and for
    `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` of
    *Virtual fundamental class* for the orientation part of the gluing
    hypothesis.
 9. `Stabilization.lean`. Waits for 3 and 7.
-10. `ImplicitAtlas.lean`: `virtualDim`, `atlas`, `atlasWithBoundary`,
-    local orientability and the trivialization. Waits for 7, 8, 9 and
+10. `ImplicitAtlas.lean`: `virtualDim`, `atlas` and `atlasWithBoundary`
+    over the data whose charts satisfy `HasUnfoldings`, local
+    orientability and the trivialization. Waits for 7, 8, 9 and
     `Topology/ImplicitAtlas/Union.lean` of *Virtual fundamental class*
     (#17430), for the boundary atlas of `atlasWithBoundary`.
 11. `ImplicitAtlas.lean`: `stabilizedEval`, `gromovWittenClass` and
@@ -708,3 +864,6 @@ In order; each names what it waits for.
   779–1034][Pardon2016], §9 and Appendix B.
 * [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic
   Topology*][McDuffSalamon2012], Proposition 3.1.1 and Appendix C.
+* [J. W. Robbin and D. A. Salamon, *A construction of the Deligne–Mumford
+  orbifold*, J. Eur. Math. Soc. 8 (2006), 611–699][RobbinSalamon2006],
+  universal unfoldings.
