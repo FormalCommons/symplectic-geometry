@@ -289,7 +289,8 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
 /-- The transition `q' ∘ φ T ∘ q.symm`, read in `range P × ker P` and `range P' × ker P'`, is
 strictly differentiable at `(0, z)` and sends it to `(z', 0)`; its derivative is injective on
 the second factor, and sends that factor onto the image of `ker P` under the derivative of the
-transition, read in `range P' × ker P'`. The transition itself is continuous at `z`. -/
+transition, read in `range P' × ker P'`. The transition itself is defined at `z`, continuous
+there, and sends `z` to `z'`. -/
 private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P)
     (hP' : IsIdempotentElem P') {q q' : OpenPartialHomeomorph M E}
@@ -315,7 +316,9 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
       Injective (Dt ∘L ContinuousLinearMap.inr ℝ _ _) ∧
       (LinearMap.range (LinearMap.inr ℝ _ _)).map
         (Dt : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →ₗ[ℝ] _) = V ∧
-      ContinuousAt (q' ∘ negGradientFlow g hf T ∘ q.symm) z := by
+      negGradientFlow g hf T (q.symm z) ∈ q'.source ∧
+      ContinuousAt (q' ∘ negGradientFlow g hf T ∘ q.symm) z ∧
+      (q' ∘ negGradientFlow g hf T ∘ q.symm) z = z' := by
   set F := q' ∘ negGradientFlow g hf T ∘ q.symm
   set e := (Submodule.prodEquivOfIsCompl _ _
     (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
@@ -341,7 +344,7 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     ext x
     simp [he]
   refine ⟨e'.symm.toContinuousLinearMap ∘L D.toContinuousLinearMap ∘L e.toContinuousLinearMap,
-    ?_, ?_, fun a b hab ↦ ?_, ?_, hD.continuousAt⟩
+    ?_, ?_, fun a b hab ↦ ?_, ?_, hTa, hD.continuousAt, hFz⟩
   · rw [← he₀] at hD
     exact (funext hΨe) ▸ e'.symm.hasStrictFDerivAt.comp _ (hD.comp _ e.hasStrictFDerivAt)
   · rw [hΨe, he₀, hFz]
@@ -350,13 +353,9 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
   · simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.inr_apply] at hab
     exact (Prod.mk.inj (e.injective (D.injective (e'.symm.injective hab)))).2
   · rw [hV, hDf]
-    refine Eq.trans ?_ (congrArg (fun S : Submodule ℝ E ↦ (S.map ((D : E →L[ℝ] E) : E →ₗ[ℝ] E)).map
-      ((Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
-        E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))) hrange)
-    rw [← Submodule.map_comp, ← Submodule.map_comp]
-    -- Both sides are the same composite of linear maps: on the left it is the coercion of a
-    -- composite of continuous linear maps, which unfolds to the composite of their coercions.
-    rfl
+    conv_rhs => rw [← hrange, ← Submodule.map_comp, ← Submodule.map_comp]
+    exact congrArg (fun l ↦ (LinearMap.range (LinearMap.inr ℝ _ _)).map l)
+      (LinearMap.ext fun x ↦ by simp [e'])
 
 /-- **Carrying graphs near the unstable factor through the box transition.** Let the negative
 gradient of `f` be Morse–Smale, `c`, `c'` critical points of `f`, and `q`, `q'`, `P`, `P'`, `ρ`,
@@ -444,26 +443,13 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
             (x, 0) ∈ Ψ '' ((fun u ↦ (0, u)) '' closedBall ⟨z, hPz⟩ ρ₀) ∧
               ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
         ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ p₀ s 0) := by
+  have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
+  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV, hTa, hFc, hFz⟩ :=
+    exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
+      hzt (hρq' (mem_closedBall_zero_iff.2 hz'.le)) hPz hPz' hT hΨ hV
   set φ := negGradientFlow g hf
   set F := q' ∘ φ T ∘ q.symm
-  set e := (Submodule.prodEquivOfIsCompl _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
-  set e' := (Submodule.prodEquivOfIsCompl _ _
-    (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).toContinuousLinearEquiv
-  have he : ∀ x, (e x : E) = x.1 + x.2 := fun x ↦ by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
-  have he' : ∀ x, (e' x : E) = x.1 + x.2 := fun x ↦ by
-    rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
-  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
-    rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
   set u₀ : LinearMap.ker (P : E →ₗ[ℝ] E) := ⟨z, hPz⟩
-  have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
-  have hz't : z' ∈ q'.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
-  have hTa : φ T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
-  have hFz : F z = z' := by simp [F, φ, hT, q'.right_inv hz't]
-  obtain ⟨Dt, hΨD, hΨ₀, hDi, hDV, hFc⟩ :=
-    exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm g hf hP hP' hq hq'
-      hzt hz't hPz hPz' hT hΨ hV
   have hVt : V ⊔ LinearMap.range (LinearMap.inl ℝ _ _) = ⊤ := hV ▸
     map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top g h hf hc hc' hP' hq hq'
       hρq hU hρq' hS' hz hPz hz' hPz' hT
@@ -485,67 +471,19 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
       have hu' := mem_closedBall.1 hu
       rw [Subtype.dist_eq] at hu'
       exact mem_ball.2 (hu'.trans_lt ((min_le_right _ _).trans_lt (half_lt_self hr)))
-  obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc, hγ₀⟩ :=
+  obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
     exists_lipschitzOnWith_slice_image_graph hΨD hΨ₀ hDi hDV hVt hC hR₀
       (fun u hu ↦ hkc u (hball hu))
       (fun δ hδ ↦ (hk δ hδ).mono fun p hp ↦
         ⟨hp.1.mono hball, fun u hu ↦ hp.2 u (hball hu)⟩)
-  -- The index of the discs at `p₀`: `s` is the component along `C` of `γ p₀ s 0 - z'`.
-  set pr := Submodule.projectionOnto _ C hC
-  set S : Set (LinearMap.range (P' : E →ₗ[ℝ] E)) :=
-    {x | (x, 0) ∈ Ψ '' ((fun u ↦ (0, u)) '' closedBall u₀ ρ₀) ∧ ‖pr (x - ⟨z', hPz'⟩)‖ ≤ δ}
-  have hΦ : p₀ ∈ A → ∃ Φ : closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ ≃ₜ S,
-      ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ p₀ s 0 := by
-    intro hp₀
-    have hp₀U : p₀ ∈ U ∩ A := ⟨mem_of_mem_nhds hUn, hp₀⟩
-    have h0 : (0 : LinearMap.ker (P' : E →ₗ[ℝ] E)) ∈ closedBall 0 δ := mem_closedBall_self hδ.le
-    have hpr : ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
-        pr (γ p₀ s 0 - ⟨z', hPz'⟩) = s := fun s hs ↦ by
-      have hC' := (Submodule.projectionOnto_apply_eq_zero_iff hC).2 (hγ p₀ hp₀U s hs 0 h0).2
-      rw [map_sub, Submodule.projectionOnto_apply_left, sub_eq_zero] at hC'
-      exact hC'
-    have hk0 : ∀ u ∈ closedBall u₀ R, k p₀ u = 0 := fun u hu ↦ by
-      refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun η hη ↦ ?_)
-      have := ((hk ⟨η, hη.le⟩ (by exact_mod_cast hη)).self_of_nhdsWithin hp₀).2 u hu
-      rw [zero_add]
-      exact this
-    have hfwd : ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ, γ p₀ s 0 ∈ S :=
-      fun s hs ↦ ⟨hγ₀ hp₀ s hs 0 h0, by rw [hpr s hs]; exact mem_closedBall_zero_iff.1 hs⟩
-    have hbwd : ∀ x ∈ S, pr (x - ⟨z', hPz'⟩) ∈ closedBall 0 δ := fun x hx ↦
-      mem_closedBall_zero_iff.2 hx.2
-    have hright : ∀ x ∈ S, γ p₀ (pr (x - ⟨z', hPz'⟩)) 0 = x := by
-      rintro x ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, hxδ⟩
-      have hku := hk0 u (closedBall_subset_closedBall (hρ₀R.trans (min_le_left _ _)) hu)
-      have hsC : x - ⟨z', hPz'⟩ - pr (x - ⟨z', hPz'⟩) ∈ C := by
-        rw [← Submodule.projectionOnto_apply_eq_zero_iff hC, map_sub,
-          Submodule.projectionOnto_apply_left, sub_self]
-      have := hγu p₀ hp₀U _ (hbwd x ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, hxδ⟩) u hu
-      simp only [hku, hΨu] at this
-      exact this hsC h0
-    have hcont : Continuous fun s : closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ ↦
-        γ p₀ s 0 :=
-      hγc.comp_continuous (continuous_const.prodMk (continuous_subtypeVal.prodMk
-        continuous_const)) fun s ↦ ⟨hp₀U, s.property, h0⟩
-    have hcont' : Continuous fun x : S ↦ pr ((x : LinearMap.range (P' : E →ₗ[ℝ] E)) -
-        ⟨z', hPz'⟩) :=
-      pr.continuous_of_finiteDimensional.comp (continuous_subtypeVal.sub continuous_const)
-    exact ⟨{
-      toFun := fun s ↦ ⟨γ p₀ s 0, hfwd s s.property⟩
-      invFun := fun x ↦ ⟨pr (x - ⟨z', hPz'⟩), hbwd x x.property⟩
-      left_inv := fun s ↦ Subtype.ext (hpr s s.property)
-      right_inv := fun x ↦ Subtype.ext (hright x x.property)
-      continuous_toFun := hcont.subtype_mk _
-      continuous_invFun := hcont'.subtype_mk _ }, fun s ↦ rfl⟩
   refine ⟨L, ρ₀, hρ₀, hρ₀R.trans (min_le_left _ _), δ, hδ, U, hUn, γ, hγL, hγ, hγu, hγc,
     fun hp₀ s hs w hw ↦ ?_, hΦ⟩
   obtain ⟨_, ⟨u, hu, rfl⟩, hΨu⟩ := hγ₀ hp₀ s hs w hw
   obtain ⟨huρ, huq, huρ'⟩ := hmem u (closedBall_subset_closedBall hρ₀R hu)
   -- The point `(γ p₀ s w, w)` is `Ψ (0, u)`, the image of `q.symm u ∈ W^u(c)`.
   have hFu : F u = (γ p₀ s w : E) + w := by
-    have := congrArg e' hΨu
-    rw [hΨe, ContinuousLinearEquiv.apply_symm_apply] at this
-    simp only [he, he'] at this
-    simpa using this
+    rw [hΨ, LinearEquiv.symm_apply_eq] at hΨu
+    simpa [Submodule.coe_prodEquivOfIsCompl'] using hΨu
   have hsymm : q'.symm ((γ p₀ s w : E) + w) = φ T (q.symm u) := by
     rw [← hFu]
     exact q'.left_inv huq
