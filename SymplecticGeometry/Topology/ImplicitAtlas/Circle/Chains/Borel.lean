@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Analysis.Complex.Circle
 public import SymplecticGeometry.Topology.Category.CirclePair
+public import SymplecticGeometry.Topology.Category.TopCat.OrbitQuotient
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.LeftAction
 public import SymplecticGeometry.Topology.FiberBundle.Principal.MilnorJoin.OrbitBundle
 public import TauCeti.Algebra.GroupAction.OrbitRelQuotient.Map
@@ -191,34 +192,36 @@ lemma baseSpace_def :
     baseSpace P = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
   (rfl)
 
-/-- The quotient map $\pi : E(Y) \to B(Y)$. -/
+/-- The quotient map $\pi : E(Y) \to B(Y)$, the quotient map `TopCat.orbitRelQuotientMk` of the
+action of `Circle` on $E(Y)$. -/
 def quotientMap : totalSpace P ⟶ baseSpace P :=
-  TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩
+  TopCat.orbitRelQuotientMk Circle (totalSpace P)
+
+lemma quotientMap_def : quotientMap P = TopCat.orbitRelQuotientMk Circle (totalSpace P) :=
+  (rfl)
 
 lemma quotientMap_apply (x : totalSpace P) :
     quotientMap P x = (Quotient.mk _ x : MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
-  (rfl)
+  TopCat.orbitRelQuotientMk_apply Circle x
 
 @[simp]
 lemma quotientMap_smul (g : Circle) (x : totalSpace P) :
-    quotientMap P (g • x) = quotientMap P x := by
-  rw [quotientMap_apply, quotientMap_apply, MulAction.orbitRel.Quotient.quotient_smul_eq]
+    quotientMap P (g • x) = quotientMap P x :=
+  TopCat.orbitRelQuotientMk_smul Circle g x
 
 /-- Two points of $E(Y)$ have the same image in $B(Y)$ exactly when they lie in one orbit. -/
 lemma quotientMap_eq_quotientMap_iff {x y : totalSpace P} :
-    quotientMap P x = quotientMap P y ↔ ∃ g : Circle, g • y = x := by
-  rw [quotientMap_apply, quotientMap_apply]
-  exact eq_comm.trans TauCeti.MulAction.quotientMk_eq_quotientMk_iff_exists_smul_eq
+    quotientMap P x = quotientMap P y ↔ ∃ g : Circle, g • y = x :=
+  TopCat.orbitRelQuotientMk_eq_orbitRelQuotientMk_iff Circle
 
-lemma coe_quotientMap : ⇑(quotientMap P) = Quotient.mk _ := funext (quotientMap_apply P)
+lemma coe_quotientMap : ⇑(quotientMap P) = Quotient.mk _ :=
+  TopCat.coe_orbitRelQuotientMk Circle _
 
-lemma quotientMap_surjective : Function.Surjective (quotientMap P) := by
-  rw [coe_quotientMap]
-  exact Quotient.mk_surjective
+lemma quotientMap_surjective : Function.Surjective (quotientMap P) :=
+  TopCat.orbitRelQuotientMk_surjective Circle _
 
-lemma isQuotientMap_quotientMap : Topology.IsQuotientMap (quotientMap P) := by
-  rw [coe_quotientMap]
-  exact isQuotientMap_quotient_mk'
+lemma isQuotientMap_quotientMap : Topology.IsQuotientMap (quotientMap P) :=
+  TopCat.isQuotientMap_orbitRelQuotientMk Circle _
 
 /-- The subspace $B(Y') \subseteq B(Y)$: the image of $E(Y')$ under the quotient map. -/
 def baseSubset : Set (baseSpace P) := quotientMap P '' totalSubset P

@@ -423,6 +423,15 @@ lemma append_assoc {s₁ s₂ s₃ s₄ : Stratum t} (c₁ : Chain s₁ s₂) (c
   | merge i h₀ h₁ c ih => simp only [merge_append, ih]
   | addVertex hv c ih => simp only [addVertex_append, ih]
 
+/-- Transporting the first chain of a concatenation along an equality of its source strata
+transports the concatenation. -/
+lemma cast_append {s₁ s₂ s' s'' : Stratum t} (e : s₁ = s₂) (c : Chain s₁ s')
+    (c' : Chain s' s'') :
+    cast (congrArg (Chain · s'') e) (c.append c') =
+      (cast (congrArg (Chain · s') e) c).append c' := by
+  subst e
+  rfl
+
 /-- A chain goes up in the order on strata. -/
 lemma le {s s' : Stratum t} (c : Chain s s') : s ≤ s' := by
   induction c with
