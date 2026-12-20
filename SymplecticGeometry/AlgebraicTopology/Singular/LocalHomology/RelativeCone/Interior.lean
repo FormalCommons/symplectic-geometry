@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
 public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -39,6 +40,11 @@ Excision along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identif
   (`SymplecticGeometry.relativeConeHomologyZeroInteriorInr`), it is the identification of the
   cohomology in degree `0` of `C_(n + 1 - •)(M, M ∖ K)` with `H_(n+1)(M, M ∖ K)`, followed by
   excision.
+  Followed by the map `H_(n+1)(M°, M° ∖ K) ⟶ H_(n+1)(M, M ∖ K)` that the inclusion induces, its
+  component at `K` is the identification of the cohomology of the cone at `K`, a compact set that
+  misses `N`, with `H_(n+1)(M, M ∖ K)`
+  (`SymplecticGeometry.relativeConeHomologyZeroKPresheafPullbackIso_hom_app_comp_localHomologyMap`,
+  through `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`).
 * `SymplecticGeometry.relativeConeHomologyZeroKSheafPullbackIso`: the same, for coefficients in
   any module `S`, as an isomorphism of K-sheaves with the orientation K-sheaf
   `TauCeti.orientationKSheaf S` of `M°`.
@@ -112,6 +118,15 @@ lemma disjoint_map_subtypeVal_interiorOpens (hN : N ⊆ I.boundary M)
     hN ?_
   rintro _ ⟨x, -, rfl⟩
   exact x.property
+
+omit [FiniteDimensional ℝ E] in
+/-- For a model `I` of `M`, a point of the interior of `M`, seen in `M`, does not lie in a subset
+`N` of the boundary. -/
+lemma disjoint_singleton_interior (hN : N ⊆ I.boundary M) (x : I.interior M) :
+    Disjoint N (Compacts.coeOrderHom (TopCat.of M) {x.val}) := by
+  rw [Compacts.coeOrderHom_apply, Compacts.coe_singleton, Set.disjoint_singleton_right]
+  exact fun h ↦ Set.disjoint_left.1 (ModelWithCorners.disjoint_interior_boundary (I := I))
+    x.property (hN h)
 
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
 
@@ -218,6 +233,40 @@ theorem inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app
     eqToIso.hom, eqToHom_app, Iso.symm_hom, Functor.mapIso_hom, eqToHom_trans_assoc, eqToHom_refl,
     Category.id_comp]
   exact (asIso (relativeConeHomologyZeroInteriorInr n N I S)).hom_inv_id_app_assoc (op K) _
+
+/-- **`relativeConeHomologyZeroKPresheafPullbackIso` and the cone at a compact set of `M°`.** For a
+compact `K ⊆ M°`, the component at `K` of the isomorphism, followed by the map
+`H_(n+1)(M°, M° ∖ K) ⟶ H_(n+1)(M, M ∖ K)` that the inclusion `M° → M` induces, is the
+identification `relativeConeHomologyZeroIsoOfDisjoint` of the cohomology in degree `0` of the
+cone at `K`, a compact set that misses `N`, with `H_(n+1)(M, M ∖ K)`. -/
+theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_comp_localHomologyMap
+    (hNI : N ⊆ I.boundary M) (hN : IsTameBoundarySubset n N)
+    (K : Compacts (TopCat.of (I.interiorOpens M))) :
+    eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback
+          (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
+            C(I.interiorOpens M, M)))).obj P).obj (op K))
+        (relativeConeHomologyZeroKSheaf_obj S hN).symm) ≫
+      (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app (op K) ≫
+      localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩
+        (T := Subtype.val '' (K : Set (I.interiorOpens M)))
+        (Subtype.val_injective.preimage_image _).subset (n + 1) =
+      (relativeConeHomologyZeroIsoOfDisjoint S n
+        (disjoint_map_subtypeVal_interiorOpens hNI K)).hom := by
+  have := isIso_relativeConeHomologyZeroInteriorInr (n := n) S hNI
+  refine (cancel_epi ((relativeConeHomologyZeroInteriorInr n N I S).app (op K))).1 ?_
+  have h := congrArg (· ≫ localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩
+        (T := Subtype.val '' (K : Set (I.interiorOpens M)))
+        (Subtype.val_injective.preimage_image _).subset (n + 1))
+    (inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app S hNI hN K)
+  refine ((Category.assoc _ _ _).symm.trans ((Category.assoc _ _ _).symm.trans h)).trans
+    ((Category.assoc _ _ _).trans ?_)
+  refine ((whisker_eq _ (localHomologyKPresheafPullbackIso_hom_app_comp_localHomologyMap S
+    _ (n + 1) (op K))).trans (Category.comp_id _)).trans ?_
+  rw [relativeConeHomologyZeroInteriorInr_app]
+  -- `erw`: the values of the cone pulled back to `M°` are mapping cones only once
+  -- `relativeConeKPresheafOf` and the pullback are unfolded
+  erw [homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom]
+  exact localChainKPresheafHomologyIso_hom_app S M (n + 1) (n + 1) _ _
 
 end Interior
 
