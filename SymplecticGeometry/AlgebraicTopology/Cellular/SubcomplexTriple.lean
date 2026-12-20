@@ -65,7 +65,6 @@ namespace Topology.RelCWComplex.Subcomplex
 
 variable {X : Type w} [TopologicalSpace X] [T2Space X] {C D : Set X} [RelCWComplex C D]
   (E : Subcomplex C) {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
-  [HasColimitsOfShape ℕ A] [HasExactColimitsOfShape ℕ A]
   [∀ n, HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
   [∀ n, HasExactColimitsOfShape (Discrete (cell C n)) A]
   [∀ n, HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A]
@@ -74,6 +73,10 @@ variable {X : Type w} [TopologicalSpace X] [T2Space X] {C D : Set X} [RelCWCompl
 `D` and `E` written as the bottom skeleta of the two CW structures, and with the identifications
 of these pairs given by inclusions of pairs. -/
 private theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ_aux (n : ℕ)
+    [IsIso ((skeletonBasePair (E : Set X) (n + 1)).singularHomologyMap
+      (skeletonBasePairToComplex (E : Set X) (n + 1)) R n)]
+    [IsIso ((@skeletonBasePair X _ _ E C E.relCWComplex (n + 1 + 1)).singularHomologyMap
+      (@skeletonBasePairToComplex X _ _ E C E.relCWComplex (n + 1 + 1)) R (n + 1))]
     (h₁ : (skeletonLT (E : Set X) ((0 : ℕ) : ℕ∞) : Set X) ⊆
       (@skeletonLT X _ _ C E E.relCWComplex ((0 : ℕ) : ℕ∞)))
     (hEX : (E : Set X) ⊆ (@skeletonLT X _ _ C E E.relCWComplex ((0 : ℕ) : ℕ∞)))
@@ -244,9 +247,15 @@ of cellular chain complexes with coefficients `R` in an abelian category, follow
 `TauCeti.cellularSingularHomologyIso` of `(E, D)`, is the comparison of `C` relative to `E`
 followed by the connecting morphism `Hₙ₊₁(C, E) ⟶ Hₙ(E, D)` of the triple `(C, E, D)`. The
 `eqToHom`s identify the pairs `TauCeti.complexBasePair` of the two CW structures, whose subspaces
-are the bottom skeleta, with the pairs `(E, D)` and `(C, E)` of the triple. -/
+are the bottom skeleta, with the pairs `(E, D)` and `(C, E)` of the triple. The two `IsIso`
+hypotheses are those under which the two comparisons are defined; Tau Ceti provides them for
+finite-dimensional complexes and for coefficients with exact sequential colimits. -/
 @[reassoc]
-theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ (n : ℕ) :
+theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ (n : ℕ)
+    [IsIso ((skeletonBasePair (E : Set X) (n + 1)).singularHomologyMap
+      (skeletonBasePairToComplex (E : Set X) (n + 1)) R n)]
+    [IsIso ((@skeletonBasePair X _ _ E C E.relCWComplex (n + 1 + 1)).singularHomologyMap
+      (@skeletonBasePairToComplex X _ _ E C E.relCWComplex (n + 1 + 1)) R (n + 1))] :
     (E.shortExact_cellularChainComplexShortComplex R).δ (n + 1) n rfl ≫
         (cellularSingularHomologyIso (E : Set X) R n).hom ≫
           eqToHom (congrArg (TopPair.singularHomology · R n)
