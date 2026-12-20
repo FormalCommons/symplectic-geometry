@@ -529,7 +529,7 @@ variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t' : Triple P} {k : ℕ
 vertex `k` of `t.σ`. -/
 lemma notMem_vertices_face_top :
     (⟨k, by have := h.lt_n; omega⟩ : Fin (t.n + 1)) ∉ ((top t').face h).vertices := by
-  simp [vertices_face, vertices_top]
+  simp [vertices_face, vertices_top, h.range_emb]
 
 /-- For a face map `h : t.IsFace k t'`, the first kept vertex of `(top t').face h` above `k`
 has index `k`. -/

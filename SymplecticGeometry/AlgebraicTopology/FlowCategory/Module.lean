@@ -12,6 +12,7 @@ public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 import SymplecticGeometry.Data.Sigma.Basic
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Flow modules
@@ -534,10 +535,34 @@ lemma IsFace.val_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) :
   simp [IsFace.emb, Fin.val_omitOrderEmb]
 
 /-- The face map at `k` hits every vertex of `t.σ` except `k`. -/
-@[simp]
 lemma IsFace.range_emb (h : t.IsFace k t') :
-    Set.range h.emb = {⟨k, by have := h.lt_n; omega⟩}ᶜ := by
-  simp [IsFace.emb, Set.range_comp]
+    Set.range h.emb = {v : Fin (t.n + 1) | (v : ℕ) ≠ k} := by
+  simp [IsFace.emb, Set.range_comp, Fin.ext_iff, Set.ext_iff]
+
+/-- A left inverse of the face map at `k` (`IsFace.unemb_emb`, `IsFace.emb_unemb`): the
+degeneracy `Fin.predAbove` at `k`, which sends both `k` and `k + 1` to `k`
+(`IsFace.val_unemb`). -/
+def IsFace.unemb (h : t.IsFace k t') (v : Fin (t.n + 1)) : Fin (t'.n + 1) :=
+  ((⟨k, h.lt_n⟩ : Fin t.n).predAbove v).cast (by have := h.n_eq; omega)
+
+lemma IsFace.val_unemb (h : t.IsFace k t') (v : Fin (t.n + 1)) :
+    (h.unemb v : ℕ) = if (v : ℕ) ≤ k then (v : ℕ) else (v : ℕ) - 1 := by
+  simp only [IsFace.unemb, Fin.val_cast, Fin.val_predAbove]
+  split_ifs <;> omega
+
+/-- The face map at `k` carries `h.unemb v` back to `v`, for a vertex `v` other than `k`. -/
+lemma IsFace.emb_unemb (h : t.IsFace k t') {v : Fin (t.n + 1)} (hv : (v : ℕ) ≠ k) :
+    h.emb (h.unemb v) = v := by
+  have := Fin.succAbove_predAbove (p := (⟨k, h.lt_n⟩ : Fin t.n)) (i := v)
+    (by simpa [Fin.ext_iff] using hv)
+  simpa [IsFace.emb, IsFace.unemb, Fin.omitOrderEmb_apply] using this
+
+/-- `h.unemb` is a left inverse of the face map at `k`. -/
+@[simp]
+lemma IsFace.unemb_emb (h : t.IsFace k t') (i : Fin (t'.n + 1)) : h.unemb (h.emb i) = i :=
+  h.emb.injective <| h.emb_unemb <| by
+    have : h.emb i ∈ Set.range h.emb := ⟨i, rfl⟩
+    rwa [h.range_emb] at this
 
 /-- The face map at an interior vertex keeps the first vertex. -/
 @[simp]
