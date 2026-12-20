@@ -406,7 +406,7 @@ records.
 |---|---|
 | `Topology/ImplicitAtlas/Circle/Basic.lean` | almost free actions, equivariant implicit atlases, local $S^1$-orientability |
 | `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel/Basic.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in `Topology/ImplicitAtlas/Circle/Chains/Homology.lean` |
-| `Topology/ImplicitAtlas/Circle/Orbit.lean` | equivariant retraction onto an almost free orbit, vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
+| `Topology/ImplicitAtlas/Circle/Orbit.lean` | vanishing of the Euler class near an almost free orbit, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
@@ -505,9 +505,9 @@ namespace is named.
 
 ### `Circle/Orbit.lean`
 
-- `exists_equivariant_retraction_orbit`: Decision 2's retraction, for a
-  locally compact Hausdorff $S^1$-space and a point with finite
-  stabilizer.
+- `exists_equivariant_retraction_orbit` (in `Topology/Circle/Orbit.lean`):
+  Decision 2's retraction, for a locally compact Hausdorff $S^1$-space and
+  a point with finite stabilizer.
 - `eulerClass_eq_zero_near_orbit`: the Euler class of the Borel line
   bundle restricted to a small invariant compact neighbourhood of an orbit
   is zero when the order of the stabilizer is a unit (Pardon, Lemma 8.1.3).

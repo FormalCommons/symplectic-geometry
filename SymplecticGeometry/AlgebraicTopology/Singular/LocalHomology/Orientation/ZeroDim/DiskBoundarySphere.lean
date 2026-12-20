@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBoundarySphere
 import Mathlib.Analysis.Normed.Module.Ball.Action
 import SymplecticGeometry.Algebra.Group.ULift
-import TauCeti.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
 import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 
 /-!
@@ -144,10 +144,7 @@ theorem coe_diskBoundarySphereOrientation_zero_apply
   have hnegw : ((-w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) : EuclideanSpace ℝ (Fin 1)) 0 =
       -(w : EuclideanSpace ℝ (Fin 1)) 0 := by
     rw [coe_neg_sphere, PiLp.neg_apply]
-  obtain hw | hw :
-      (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 ∨ (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by
-    simpa only [PiLp.zero_apply, zero_sub, zero_add] using
-      (EuclideanSpace.mem_sphere_fin_one zero_le_one).1 w.property
+  obtain hw | hw := (EuclideanSpace.mem_sphere_zero_fin_one zero_le_one).1 w.property
   · rw [key (-w) w (by rw [hnegw, hw, neg_neg]) hw,
       localHomologyPointClass_eq_zero_of_notMem _ hneg, hw]
     simp
@@ -165,10 +162,7 @@ theorem diskBoundarySphereOrientation_zero_eq_ofUnits :
   refine HomologicalOrientation.ext fun w ↦ Subtype.ext ?_
   rw [coe_diskBoundarySphereOrientation_zero_apply, HomologicalOrientation.coe_ofUnits_apply]
   -- The coordinate of `w` is `1` or `-1`.
-  obtain hw | hw :
-      (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 ∨ (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by
-    simpa only [PiLp.zero_apply, zero_sub, zero_add] using
-      (EuclideanSpace.mem_sphere_fin_one zero_le_one).1 w.property
+  obtain hw | hw := (EuclideanSpace.mem_sphere_zero_fin_one zero_le_one).1 w.property
   · rw [hw]
     norm_num
   · rw [hw]

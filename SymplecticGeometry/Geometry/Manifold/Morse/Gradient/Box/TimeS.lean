@@ -66,7 +66,9 @@ the condition `1 < m' ≤ ‖B⁻¹‖₊⁻¹` cannot hold.
 
 * `SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm`: on
   every small box, the time-`t` map, `|t| ≤ 1`, read on `Eₛ × Eᵤ`, approximates the product of the
-  restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` with error `η * |t|`.
+  restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` with error `η * |t|`; and
+  `SymplecticGeometry.NegGradientBoxChart.exists_approximatesLinearOn_prodMap`, its case for a box
+  chart.
 * `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`: for a box chart `B`
   (`SymplecticGeometry.NegGradientBoxChart`), with `Eₛ = B.stable` and `Eᵤ = B.unstable`, the
   time-`s` maps, `0 < s ≤ 1`, satisfy `FlowBoxEstimates` on every small box.
@@ -212,6 +214,46 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
         exact le_self_add
     _ = η * Real.toNNReal |t| := by rw [mul_div_cancel₀ _ hC0.ne']
 
+variable {g} in
+/-- **The time maps in a box chart approximate their linear part on small boxes.** The case of
+`SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm` for a box
+chart `B` at a critical point `c` (`SymplecticGeometry.NegGradientBoxChart`), with `A = B.A`,
+`q = B.q`, `Eₛ = B.stable` and `Eᵤ = B.unstable`. Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`.
+For every `η > 0` there is `r₁ > 0` such that for every `t ∈ [-1, 1]`, with `Sₜ` and `Tₜ` the
+restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` to `Eₛ` and `Eᵤ` (with inverses the restrictions of
+`ι ∘ exp (-(t • A)) ∘ ι⁻¹`), every map `F` of `Eₛ × Eᵤ` that agrees on the box of radius
+`r ≤ r₁` with the time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`
+approximates `Sₜ × Tₜ` there with constant `η * |t|`. -/
+theorem NegGradientBoxChart.exists_approximatesLinearOn_prodMap
+    {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+    (hc : c ∈ criticalPoints 𝓘(ℝ, E) f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ η : ℝ≥0, 0 < η → ∃ r₁ > 0, ∀ t ∈ Icc (-1 : ℝ) 1,
+      ∃ (Sₜ : B.stable ≃L[ℝ] B.stable) (Tₜ : B.unstable ≃L[ℝ] B.unstable),
+        (∀ x : B.stable, (Sₜ x : TangentSpace 𝓘(ℝ, E) c) = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+          (exp (t • B.A) (tangentSpaceCastModel 𝓘(ℝ, E) c x))) ∧
+        (∀ x : B.stable, (Sₜ.symm x : TangentSpace 𝓘(ℝ, E) c) =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            (exp (-(t • B.A)) (tangentSpaceCastModel 𝓘(ℝ, E) c x))) ∧
+        (∀ y : B.unstable, (Tₜ y : TangentSpace 𝓘(ℝ, E) c) =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            (exp (t • B.A) (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
+        (∀ y : B.unstable, (Tₜ.symm y : TangentSpace 𝓘(ℝ, E) c) =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+            (exp (-(t • B.A)) (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
+        ∀ r ≤ r₁, ∀ F : B.stable × B.unstable → B.stable × B.unstable,
+          (∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+            ((F p).1 : TangentSpace 𝓘(ℝ, E) c) + (F p).2 =
+              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf t ∘ B.q.symm)
+                (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+          ApproximatesLinearOn F
+            ((Sₜ : B.stable →L[ℝ] B.stable).prodMap (Tₜ : B.unstable →L[ℝ] B.unstable))
+            (closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r)
+            (η * Real.toNNReal |t|) :=
+  exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g hf hc B.coe_A
+    B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas B.mem_source B.apply_self B.hasFDerivAt
+    _ _ B.stable_def B.unstable_def
+
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
 a `C²` function `f`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with
@@ -246,9 +288,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
     (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
-  obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
-    hf hc.mem_criticalPoints B.coe_A B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas
-    B.mem_source B.apply_self B.hasFDerivAt _ _ B.stable_def B.unstable_def η₀ hη₀
+  obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
   have : Nontrivial B.unstable := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
       hu hind B.unstable_def)
@@ -301,9 +341,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
   obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_swap_of_approximatesLinearOn_prodMap
     (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
-  obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
-    hf hc.mem_criticalPoints B.coe_A B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas
-    B.mem_source B.apply_self B.hasFDerivAt _ _ B.stable_def B.unstable_def η₀ hη₀
+  obtain ⟨r₁, hr₁, happ⟩ := B.exists_approximatesLinearOn_prodMap hc.mem_criticalPoints η₀ hη₀
   have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
       hs hu hind B.stable_def)
