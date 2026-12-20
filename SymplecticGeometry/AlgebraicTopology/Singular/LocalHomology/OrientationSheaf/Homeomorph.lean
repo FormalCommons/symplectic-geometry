@@ -48,6 +48,14 @@ transport there. Its germ lemma `germ_orientationSheafStalkIsoOfIsHomeomorph_hom
 `TopCat.Presheaf.stalkIsoOfPushforwardIso` and from the identity and composition laws of the
 transport.
 
+At a point `x` of the interior `M°`,
+`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom` reads the
+stalk isomorphism through `orientationSheafInteriorStalkIso` at `x` and at the image of `x` in
+`N°`: it is the map `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f`
+induces, `n = dim E`. On a germ over `f⁻¹ V` both sides are components on `{x}` of sections,
+and `orientationSheafPushforwardIso_hom_app_kRestrict` for the restriction `M° → N°` compares
+them.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -268,5 +276,52 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
   -- `exact`: the presheaf of the sheaf pushforward of a morphism is the presheaf pushforward of
   -- its presheaf only by unfolding
   exact (TopCat.Sheaf.forget _ _).map_comp _ _
+
+/-- At a point `x` of the interior `M°`, the stalk isomorphism
+`orientationSheafStalkIsoOfIsHomeomorph` of a homeomorphism `f : M → N`, read through
+`orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
+`Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f` induces,
+`n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
+    (f : C(M, N)) (hf : IsHomeomorph f) (x : I.interior M) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
+        (orientationSheafInteriorStalkIso k N I' ((hf.homeomorph f).sets
+          ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
+            x)).hom =
+      (orientationSheafInteriorStalkIso k M I x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) ((hf.homeomorph f).sets
+            ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
+              ).toContinuousMap
+          (S := {x}) (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
+          (Module.finrank ℝ E) := by
+  refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom f) hf.isInducing _
+    fun V hx ↦ ?_
+  -- the image of `x` in `N°` is the point `f x` of `N` only by unfolding `Homeomorph.sets`, so
+  -- the composites below are well typed only up to unfolding, which `rw` does not do: they are
+  -- reassociated by hand and rewritten with `erw`
+  refine (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k I I' f hf V x hx _).trans ?_
+  erw [germ_orientationSheafInteriorStalkIso_hom_assoc]
+  refine (Category.assoc _ _ _).trans ?_
+  erw [germ_orientationSheafInteriorStalkIso_hom]
+  rw [orientationSheafPushforwardIsoOfIsHomeomorph_def]
+  simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, eqToHom_map]
+  -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
+  -- only by unfolding the full subcategory of sheaves
+  erw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, NatTrans.comp_app,
+    NatTrans.comp_app]
+  simp only [TopCat.Sheaf.eqToHom_hom_app]
+  -- the `eqToHom`s between the two descriptions of the sections of the orientation sheaves cancel
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans_assoc,
+    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  -- the component over `V` of the pushforward along `N° → N` is the component over `V ∩ N°`
+  erw [orientationSheafPushforwardIso_hom_app_kRestrict_assoc k (E := E) (L := {x})]
+  case hL => exact Set.singleton_subset_iff.2 hx
+  case hKL => exact fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h)
+  erw [Category.assoc, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans,
+    eqToHom_refl, Category.comp_id]
+  -- the two sides differ only in the proofs of the equalities in `eqToHom`
+  rfl
 
 end SymplecticGeometry
