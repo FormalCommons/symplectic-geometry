@@ -90,11 +90,15 @@ and the analysis of its stable discs build on these results.
   `finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient`, in the same namespace: for every such
   dichotomy `P`, the range of `P` has dimension `finrank ℝ E` minus the Morse index of `f` at `p`,
   and the kernel of `P` has dimension the Morse index.
+* `SymplecticGeometry.vectorFieldChartDerivative_mgradient_neg_apply`: the chart derivative of the
+  gradient of `-f` at `p`, applied to `ι u` for `ι := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm`,
+  is `ι (A u)`, where `A` is the chart derivative of `-mgradient 𝓘(ℝ, E) f`.
 * `SymplecticGeometry.inner_apply_comm_neg_mgradient`: at a critical point of a `C²` function,
-  the chart derivative of the negative gradient is symmetric for the inner product of the metric
-  at `p`, on the tangent space at `p`.
-* `SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv`: there, `g_p (v, A u)` is
-  minus the second derivative of `f` read in the extended chart at `p`.
+  the chart derivative `A` of the negative gradient is symmetric for the inner product of the
+  metric at `p`, with vectors of `E` read in the tangent space at `p` through `ι`:
+  `g_p (ι (A u), ι v) = g_p (ι u, ι (A v))`.
+* `SymplecticGeometry.inner_apply_neg_mgradient_eq_neg_fderiv_fderiv`: there, `g_p (ι v, ι (A u))`
+  is minus the second derivative of `f` read in the extended chart at `p`, at `(u, v)`.
 * `SymplecticGeometry.vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub`: if `A` is the
   chart derivative of `-mgradient 𝓘(ℝ, E) f` and `P` an exponential dichotomy of `A`, then `-A`
   is that of `-mgradient 𝓘(ℝ, E) (-f)`, and `1 - P` an exponential dichotomy of `-A`.
@@ -662,18 +666,39 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   {f : M → ℝ} {p : M}
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
 
+/-- **The chart derivative of the negative gradient read on tangent vectors.** For a smooth
+Riemannian metric `g`, let `A` be the chart derivative at `p` of the negative gradient of `f`.
+Then the chart derivative of the gradient of `-f` at `p`, applied to a vector `u` of `E` read as a
+tangent vector at `p`, is `A u` read as a tangent vector at `p`. -/
+theorem vectorFieldChartDerivative_mgradient_neg_apply {A : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
+    (u : E) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (vectorFieldChartDerivative 𝓘(ℝ, E) (mgradient 𝓘(ℝ, E) (-f)) p
+      ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm u) : TangentSpace 𝓘(ℝ, E) p) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A u) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  rw [mgradient_neg', ← hA, ContinuousLinearMap.coe_coe]
+  -- Tau Ceti applies the chart derivative, a map of `E`, to a tangent vector and reads its value
+  -- as a tangent vector: `tangentSpaceCastModel_symm_apply` says that both readings are `ι`.
+  rw [tangentSpaceCastModel_symm_apply, tangentSpaceCastModel_symm_apply]
+
 /-- **The chart derivative of the negative gradient is symmetric for the metric.** For a smooth
 Riemannian metric `g`, let `p` be a critical point of a function `f` that is `C²` at `p`, and let
 `A` be the chart derivative at `p` of the negative gradient of `f`. Then `A` is symmetric for the
-inner product of `g` at `p` on the tangent space at `p`, which is `E` read in the extended chart
-at `p`: `g_p (v, A u) = g_p (u, A v)`. -/
+inner product of `g` at `p`, on `E` read as the tangent space at `p` through
+`ι := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm`: `g_p (ι (A u), ι v) = g_p (ι u, ι (A v))`. -/
 theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
     (hcrit : mvfderiv 𝓘(ℝ, E) f p = 0) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
-    (u v : TangentSpace 𝓘(ℝ, E) p) :
+    (u v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    inner ℝ v (A u) = inner ℝ u (A v) := by
+    inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A u))
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm v) =
+      inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm u)
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A v)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
     IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
@@ -682,23 +707,27 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
   -- `A` is the chart derivative of the gradient of `-f`, which is symmetric for `g_p` (Tau Ceti).
   have hcrit' : mvfderiv 𝓘(ℝ, E) (-f) p = 0 := by
     rw [mvfderiv_neg, hcrit, neg_zero]
-  rw [← mgradient_neg'] at hA
-  rw [← ContinuousLinearMap.coe_coe A, hA]
-  exact inner_vectorFieldChartDerivative_mgradient_comm (mdifferentiableAt_mgradient hf.neg)
-    hf.neg hcrit' u v
+  have h := inner_vectorFieldChartDerivative_mgradient_comm (f := -f)
+    (mdifferentiableAt_mgradient hf.neg) hf.neg hcrit' ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm u)
+    ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm v)
+  rw [vectorFieldChartDerivative_mgradient_neg_apply g hA,
+    vectorFieldChartDerivative_mgradient_neg_apply g hA] at h
+  rw [real_inner_comm]
+  exact h
 
 /-- **The chart derivative of the negative gradient is minus the Hessian for the metric.** For a
 smooth Riemannian metric `g`, let `p` be a critical point of a function `f` that is `C²` at `p`,
-and `A` the chart derivative at `p` of `-∇f`. Then `g_p (v, A u)`, on the tangent space at `p`,
-which is `E`, is minus the second derivative of `f` read in the extended chart at `p`, evaluated
-at `(u, v)`. -/
+and `A` the chart derivative at `p` of `-∇f`. Then, on `E` read as the tangent space at `p`
+through `ι := (tangentSpaceCastModel 𝓘(ℝ, E) p).symm`, `g_p (ι v, ι (A u))` is minus the second
+derivative of `f` read in the extended chart at `p`, evaluated at `(u, v)`. -/
 theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 2 f p)
     (hcrit : mvfderiv 𝓘(ℝ, E) f p = 0) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
-    (u v : TangentSpace 𝓘(ℝ, E) p) :
+    (u v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    inner ℝ v (A u) =
+    inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm v)
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A u)) =
       -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) u v := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
@@ -708,13 +737,13 @@ theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(�
   -- `A` is the chart derivative of the gradient of `-f`, which raises the Hessian of `-f`.
   have hcrit' : mvfderiv 𝓘(ℝ, E) (-f) p = 0 := by
     rw [mvfderiv_neg, hcrit, neg_zero]
-  rw [← mgradient_neg'] at hA
   have h := inner_vectorFieldChartDerivative_mgradient (f := -f)
-    (mdifferentiableAt_mgradient hf.neg) hf.neg hcrit' u v
-  rw [criticalHessian_neg] at h
-  rw [← ContinuousLinearMap.coe_coe A, hA]
-  -- `tangentSpaceCastModel` is the identity of the model space `E`, by definition.
-  exact h.trans (congrArg Neg.neg (criticalHessian_apply_eq_fderiv_fderiv u v))
+    (mdifferentiableAt_mgradient hf.neg) hf.neg hcrit' ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm u)
+    ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm v)
+  rw [criticalHessian_neg, vectorFieldChartDerivative_mgradient_neg_apply g hA,
+    neg_apply, neg_apply, criticalHessian_apply_eq_fderiv_fderiv,
+    ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.apply_symm_apply] at h
+  exact h
 
 /-- **Passing from `f` and `P` to `-f` and `1 - P`.** Let `A` be the chart derivative at `p` of
 `-∇f`, and `P` an idempotent commuting with `A` that gives an exponential dichotomy of `A`. Then
@@ -887,10 +916,11 @@ theorem exists_pos_inner_apply_le_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∃ c > 0, (∀ v : E, inner ℝ (show TangentSpace 𝓘(ℝ, E) p from P v)
-        (show TangentSpace 𝓘(ℝ, E) p from A (P v)) ≤ -c * ‖P v‖ ^ 2) ∧
-      ∀ v : E, c * ‖(1 - P) v‖ ^ 2 ≤ inner ℝ (show TangentSpace 𝓘(ℝ, E) p from (1 - P) v)
-        (show TangentSpace 𝓘(ℝ, E) p from A ((1 - P) v)) := by
+    ∃ c > 0, (∀ v : E, inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v))
+        ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A (P v))) ≤ -c * ‖P v‖ ^ 2) ∧
+      ∀ v : E, c * ‖(1 - P) v‖ ^ 2 ≤
+        inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm ((1 - P) v))
+          ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A ((1 - P) v))) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   obtain ⟨c₁, hc₁, h₁⟩ := hp.exists_pos_mul_norm_sq_le_fderiv_fderiv_of_neg_mgradient g hA hP hAP
@@ -927,17 +957,15 @@ theorem norm_exp_smul_apply_projection_le_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (s • A) (P v))‖ ≤
-      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (s • A) (P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
   exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_smul_apply_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
     (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
-    (fun u w ↦ by
-      rw [real_inner_comm]
-      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    (SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA)
     hP hs hs₀ v
 
 /-- **The backward flow of the negative gradient contracts its unstable subspace for the metric at
@@ -956,17 +984,15 @@ theorem norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-(s • A)) (v - P v))‖ ≤
-      Real.exp (-(α * s)) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (-(s • A)) (v - P v))‖ ≤
+      Real.exp (-(α * s)) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (v - P v)‖ := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨hf, hcrit, -⟩ := isManifoldNondegenerateCriticalPoint_iff_criticalHessian.mp hp
   -- The tangent space at `p` is `E` with the inner product of `g` at `p`.
   exact ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_smul_apply_sub_projection_le
     (F := TangentSpace 𝓘(ℝ, E) p)
     (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
-    (fun u w ↦ by
-      rw [real_inner_comm]
-      exact SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA u w)
+    (SymplecticGeometry.inner_apply_comm_neg_mgradient g hf hcrit hA)
     hP hu hs₀ v
 
 /-- **The flow of the negative gradient contracts its stable subspace for the metric at the
@@ -983,8 +1009,8 @@ theorem norm_exp_apply_projection_le_neg_mgradient
     {P : E →L[ℝ] E} (hP : IsIdempotentElem P) {K α : ℝ}
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖) (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp A (P v))‖ ≤
-      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp A (P v))‖ ≤
+      Real.exp (-α) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (P v)‖ := by
   simpa only [one_smul, mul_one] using
     hp.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs zero_le_one v
 
@@ -1004,8 +1030,8 @@ theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     (v : E) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ‖(show TangentSpace 𝓘(ℝ, E) p from exp (-A) (v - P v))‖ ≤
-      Real.exp (-α) * ‖(show TangentSpace 𝓘(ℝ, E) p from v - P v)‖ := by
+    ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (exp (-A) (v - P v))‖ ≤
+      Real.exp (-α) * ‖(tangentSpaceCastModel 𝓘(ℝ, E) p).symm (v - P v)‖ := by
   simpa only [one_smul, mul_one] using
     hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu zero_le_one v
 

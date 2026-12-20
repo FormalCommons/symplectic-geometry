@@ -5,13 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.TotalComplex
 public import SymplecticGeometry.Algebra.Homology.TotalComplex.HomotopyCofiber
-public import SymplecticGeometry.Topology.Stratification.CellLike
-public import TauCeti.Algebra.Homology.TotalComplex.Basic
-public import TauCeti.AlgebraicTopology.Singular.Relative
-import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
 import TauCeti.CategoryTheory.Limits.Shapes.Biproduct.Basic
 import TauCeti.Topology.Stratification.Dimension
 
@@ -25,14 +20,12 @@ double complex, and, at a point off the boundary of a manifold, their map to the
 chains of `(M, M \ {p})`, and at a point of the boundary, their map to the homotopy cofiber of
 the map of relative chains `C(B, B \ {p}) ⟶ C(M, M \ {p})`.
 
-* `SymplecticGeometry.StratumLines σ dim C`: a coefficient object `line s` of a preadditive
-  category for each stratum, with isomorphisms `line s ≅ line t` (the coboundaries) for `s < t`
-  and `dim t = dim s + 1`. The hypothesis on them (`coboundary_comp_coboundary`) is that for
-  `s < u` with `dim u = dim s + 2`, the stratum of `s` nonempty, and two distinct strata
-  `t ≠ t'` in between, the composites through `t` and through `t'` differ by the sign `-1`.
-  Nothing is asked when the stratum of `s` is empty: a cell-like stratification constrains
-  nothing there, and may then have any number of strata in between. For the orientation lines
-  of an implicit atlas, this is derived later from the orientation data; here it is a datum.
+The double complex is the case of the constant family `{p}` of the double complex along a family
+of sets of `SymplecticGeometry.stratifiedChainsAlong`: the pairs, chains, stratum maps, columns,
+double complex, total complex and its pieces below are abbreviations of those along the constant
+family, and their lemmas are instances of the lemmas along it. The coefficients are lines on the
+strata with coboundaries, `SymplecticGeometry.StratumLines σ dim C`, as there.
+
 * `SymplecticGeometry.stratumPair σ p s`: the pair `(M^{≤s}, M^{≤s} \ {p})`, and
   `SymplecticGeometry.stratumChains`: its relative singular chains with coefficients in
   `line s`, Tau Ceti's `TopPair.singularChainComplexFunctor`. For `ℤ`-modules these are the
@@ -50,11 +43,8 @@ the map of relative chains `C(B, B \ {p}) ⟶ C(M, M \ {p})`.
 * `SymplecticGeometry.stratifiedChainsDoubleComplex p L d h`: the double complex whose column
   of index `i : ℕ` is the sum over the strata of codimension `i` (that is, `dim s = d - i`) of
   their chains, with the stratum maps as first differential. Its square vanishes
-  (`SymplecticGeometry.stratifiedChainsColumnD_comp_stratifiedChainsColumnD`): through the
-  diamond property of cell-like stratifications (`TauCeti.IsCellLike.ncard_Ioo_eq_two`) exactly
-  two strata lie between two strata of codimension two when the lower stratum is nonempty, and
-  their contributions cancel by the sign hypothesis; when the lower stratum is empty, so is its
-  closed stratum (`TauCeti.IsCellLike.preimage_Iic_eq_empty_iff`), and its relative chains vanish.
+  (`SymplecticGeometry.stratifiedChainsColumnD_comp_stratifiedChainsColumnD`), by
+  `SymplecticGeometry.stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD`.
 * `SymplecticGeometry.stratifiedChains`: the total complex, with Mathlib's signs
   (`HomologicalComplex₂.total`). Its degree `n` is the sum of the pieces of the strata `s` of
   codimension `i` in degree `j` with `i + j = n` (`SymplecticGeometry.stratifiedChainsι` and
@@ -167,51 +157,30 @@ universe w v u
 
 namespace SymplecticGeometry
 
-/-- Coefficient lines on the strata of a stratification `σ : M → S` with a dimension function:
-an object `line s` for each stratum, an isomorphism `line s ≅ line t` (a coboundary) for `s < t`
-with `dim t = dim s + 1`, and the condition that the two composites of coboundaries around a
-diamond `s < t, t' < u` with `t ≠ t'`, `dim u = dim s + 2` and the stratum of `s` nonempty
-differ by the sign `-1`. -/
-structure StratumLines {S : Type} [PartialOrder S] {M : Type w} (σ : M → S) (dim : S → ℤ)
-    (C : Type u) [Category.{v} C] [Preadditive C] where
-  /-- The line of a stratum. -/
-  line : S → C
-  /-- The coboundary from the line of `s` to the line of a stratum `t > s` of one dimension
-  more. -/
-  coboundary ⦃s t : S⦄ (hst : s < t) (hdim : dim t = dim s + 1) : line s ≅ line t
-  /-- The composites of coboundaries through two distinct strata of a diamond whose bottom
-  stratum is nonempty differ by the sign `-1`. -/
-  coboundary_comp_coboundary ⦃s t t' u : S⦄ (hs₀ : (σ ⁻¹' {s}).Nonempty) (hst : s < t) (htu : t < u)
-    (hst' : s < t') (ht'u : t' < u) (hne : t ≠ t') (hs : dim t = dim s + 1) (hu : dim u = dim t + 1)
-    (hs' : dim t' = dim s + 1) (hu' : dim u = dim t' + 1) :
-    (coboundary hst hs).hom ≫ (coboundary htu hu).hom =
-      -((coboundary hst' hs').hom ≫ (coboundary ht'u hu').hom)
-
 variable {S : Type} [PartialOrder S] (dim : S → ℤ) (C : Type u) [Category.{v} C]
   {M : Type w} [TopologicalSpace M] (σ : M → S) (p : M)
 
-/-- The pair `(M^{≤s}, M^{≤s} \ {p})` of the closed stratum of `s` and its complement of `p`. -/
+
+/-- The pair `(M^{≤s}, M^{≤s} \ {p})` of the closed stratum of `s` and its complement of `p`: the
+pair `stratumPairAlong` of the constant family `{p}`. -/
 abbrev stratumPair (s : S) : TopPair.{w} :=
-  TopPair.ofInclusion (X := TopCat.of M)
-    (inter_subset_left : σ ⁻¹' Iic s ∩ {p}ᶜ ⊆ σ ⁻¹' Iic s)
+  stratumPairAlong σ (fun _ ↦ {p}) s
 
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M^{≤t}, M^{≤t} \ {p})` for `s ≤ t`. -/
-def stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPair σ p t :=
-  TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-    fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx
+abbrev stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratumPair σ p t :=
+  stratumPairAlongMap _ _ hst inter_subset_right
 
 theorem stratumPairMap_def {s t : S} (hst : s ≤ t) :
     stratumPairMap σ p hst =
       TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-        fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx :=
-  (rfl)
+        fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx := by
+  rw [stratumPairMap, stratumPairAlongMap_def]
 
 /-- The inclusions of pairs of closed strata compose. -/
 @[reassoc (attr := simp)]
 theorem stratumPairMap_comp_stratumPairMap {s t u : S} (hst : s ≤ t) (htu : t ≤ u) :
-    stratumPairMap σ p hst ≫ stratumPairMap σ p htu = stratumPairMap σ p (hst.trans htu) := by
-  rw [stratumPairMap, stratumPairMap, stratumPairMap, ← TopPair.ofInclusionMap_comp]
-  simp only [ContinuousMap.inclusion_comp_inclusion]
+    stratumPairMap σ p hst ≫ stratumPairMap σ p htu = stratumPairMap σ p (hst.trans htu) :=
+  stratumPairAlongMap_comp_stratumPairAlongMap _ _ _ hst htu _ _ _
 
 /-- The inclusion of pairs of closed strata for `s ≤ t`, followed by the inclusion of the pair of
 `t` into `(M, M \ {p})`, is the inclusion of the pair of `s` into `(M, M \ {p})`. -/
@@ -229,37 +198,35 @@ variable [HasCoproducts.{w} C] [Preadditive C]
 
 /-- The relative singular chains of `(M^{≤s}, M^{≤s} \ {p})` with coefficients in `R`. -/
 abbrev stratumChains (R : C) (s : S) : ChainComplex C ℕ :=
-  ((TopPair.singularChainComplexFunctor C).obj R).obj (stratumPair σ p s)
+  stratumChainsAlong C σ (fun _ ↦ {p}) R s
 
 variable {σ dim C} (L : StratumLines σ dim C)
 
 /-- The map from the chains of a stratum `s` with coefficients in `X` to the relative chains of a
 pair `P` with coefficients in `R` given by a map of pairs `g : (M^{≤s}, M^{≤s} \ {p}) ⟶ P` and a
 morphism `f : X ⟶ R` of coefficients. -/
-def stratumChainsToPair {s : S} {P : TopPair.{w}} (g : stratumPair σ p s ⟶ P) {X R : C}
+abbrev stratumChainsToPair {s : S} {P : TopPair.{w}} (g : stratumPair σ p s ⟶ P) {X R : C}
     (f : X ⟶ R) :
     stratumChains C σ p X s ⟶ ((TopPair.singularChainComplexFunctor C).obj R).obj P :=
-  ((TopPair.singularChainComplexFunctor C).map f).app _ ≫
-    ((TopPair.singularChainComplexFunctor C).obj R).map g
+  stratumChainsAlongToPair (fun _ ↦ {p}) g f
 
 theorem stratumChainsToPair_def {s : S} {P : TopPair.{w}} (g : stratumPair σ p s ⟶ P) {X R : C}
     (f : X ⟶ R) :
     stratumChainsToPair p g f =
       ((TopPair.singularChainComplexFunctor C).map f).app _ ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map g :=
-  (rfl)
+  stratumChainsAlongToPair_def _ g f
 
 /-- The map from the chains of a stratum given by the zero morphism of coefficients is zero. -/
-@[simp]
 theorem stratumChainsToPair_zero {s : S} {P : TopPair.{w}} (g : stratumPair σ p s ⟶ P)
-    (X R : C) : stratumChainsToPair p g (0 : X ⟶ R) = 0 := by
-  simp [stratumChainsToPair]
+    (X R : C) : stratumChainsToPair p g (0 : X ⟶ R) = 0 :=
+  stratumChainsAlongToPair_zero _ g X R
 
 /-- The map from the chains of a stratum is additive in the morphism of coefficients. -/
 theorem stratumChainsToPair_add {s : S} {P : TopPair.{w}} (g : stratumPair σ p s ⟶ P) {X R : C}
     (f f' : X ⟶ R) :
-    stratumChainsToPair p g (f + f') = stratumChainsToPair p g f + stratumChainsToPair p g f' := by
-  simp [stratumChainsToPair, Preadditive.add_comp]
+    stratumChainsToPair p g (f + f') = stratumChainsToPair p g f + stratumChainsToPair p g f' :=
+  stratumChainsAlongToPair_add _ g f f'
 
 /-- The map from the chains of a stratum along `g`, followed by the map of relative chains of a
 map of pairs `g'`, is the map along `g ≫ g'`. -/
@@ -267,19 +234,19 @@ map of pairs `g'`, is the map along `g ≫ g'`. -/
 theorem stratumChainsToPair_comp_map {s : S} {P P' : TopPair.{w}} (g : stratumPair σ p s ⟶ P)
     (g' : P ⟶ P') {X R : C} (f : X ⟶ R) :
     stratumChainsToPair p g f ≫ ((TopPair.singularChainComplexFunctor C).obj R).map g' =
-      stratumChainsToPair p (g ≫ g') f := by
-  rw [stratumChainsToPair, stratumChainsToPair, Category.assoc, Functor.map_comp]
+      stratumChainsToPair p (g ≫ g') f :=
+  stratumChainsAlongToPair_comp_map _ g g' f
 
 /-- The map from the chains of `s` to those of `t`, for `s < t` with `dim t = dim s + 1`: the
 coboundary on the coefficients, followed by the map induced by the inclusion `M^{≤s} ⊆ M^{≤t}`. -/
-def stratumChainsMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
+abbrev stratumChainsMap {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     stratumChains C σ p (L.line s) s ⟶ stratumChains C σ p (L.line t) t :=
-  stratumChainsToPair p (stratumPairMap σ p hst.le) (L.coboundary hst hdim).hom
+  stratumChainsAlongMap L hst hdim inter_subset_right
 
 theorem stratumChainsMap_def {s t : S} (hst : s < t) (hdim : dim t = dim s + 1) :
     stratumChainsMap p L hst hdim =
       stratumChainsToPair p (stratumPairMap σ p hst.le) (L.coboundary hst hdim).hom :=
-  (rfl)
+  stratumChainsAlongMap_def L hst hdim _
 
 /-- A stratum map followed by the map from the chains of the upper stratum along `g` is the map
 from the chains of the lower stratum along the inclusion of pairs followed by `g`, with the
@@ -289,10 +256,8 @@ theorem stratumChainsMap_comp_stratumChainsToPair {s t : S} (hst : s < t)
     (hdim : dim t = dim s + 1) {P : TopPair.{w}} (g : stratumPair σ p t ⟶ P) {R : C}
     (f : L.line t ⟶ R) :
     stratumChainsMap p L hst hdim ≫ stratumChainsToPair p g f =
-      stratumChainsToPair p (stratumPairMap σ p hst.le ≫ g) ((L.coboundary hst hdim).hom ≫ f) := by
-  simp only [stratumChainsMap, stratumChainsToPair, Category.assoc, Functor.map_comp,
-    NatTrans.comp_app]
-  rw [((TopPair.singularChainComplexFunctor C).map f).naturality_assoc]
+      stratumChainsToPair p (stratumPairMap σ p hst.le ≫ g) ((L.coboundary hst hdim).hom ≫ f) :=
+  stratumChainsAlongMap_comp_stratumChainsAlongToPair L hst hdim _ g f
 
 /-- When every point lies in the closed stratum of `t`, the relative chains of
 `(M^{≤t}, M^{≤t} \ {p})` with coefficients in `R` are those of `(M, M \ {p})`: the inclusion of
@@ -331,19 +296,16 @@ theorem stratumChainsMap_comp_stratumChainsMap {s t u : S} (hst : s < t) (htu : 
     (hs : dim t = dim s + 1) (hu : dim u = dim t + 1) :
     stratumChainsMap p L hst hs ≫ stratumChainsMap p L htu hu =
       stratumChainsToPair p (stratumPairMap σ p (hst.trans htu).le)
-        ((L.coboundary hst hs).hom ≫ (L.coboundary htu hu).hom) := by
-  rw [stratumChainsMap_def p L htu hu, stratumChainsMap_comp_stratumChainsToPair,
-    stratumPairMap_comp_stratumPairMap]
+        ((L.coboundary hst hs).hom ≫ (L.coboundary htu hu).hom) :=
+  stratumChainsAlongMap_comp_stratumChainsAlongMap L hst htu hs hu _ _ _
 
 variable {p} in
 /-- The relative chains of `(M^{≤t}, M^{≤t} \ {p})` vanish when `p` does not lie in the closed
 stratum of `t`. -/
 theorem isZero_stratumChains_of_not_le {t : S} (ht : ¬σ p ≤ t) (X : C) :
-    IsZero (stratumChains C σ p X t) := by
-  dsimp only [stratumChains]
-  rw [TopPair.singularChainComplexFunctor_obj_obj]
-  refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
-  exact ⟨x.property, fun hx ↦ ht (mem_singleton_iff.1 hx ▸ x.property)⟩
+    IsZero (stratumChains C σ p X t) :=
+  isZero_stratumChainsAlong (eq_empty_of_forall_notMem fun _ ⟨hx, hxp⟩ ↦
+    ht (mem_singleton_iff.1 hxp ▸ hx)) X
 
 variable {p} in
 /-- The chains of an empty stratum of a cell-like stratification vanish, since its closed
@@ -364,17 +326,23 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 /-- The column of index `i` of the double complex: the sum over the strata of codimension `i`,
 those with `dim s = d - i`, of their chains with coefficients in their lines. -/
 abbrev stratifiedChainsColumn [Finite S] (i : ℕ) : ChainComplex C ℕ :=
-  ⨁ fun s : {s : S // dim s = d - i} ↦ stratumChains C σ p (L.line s.val) s.val
+  stratifiedChainsAlongColumn (fun _ ↦ {p}) L d i
 
 /-- The first differential of the double complex, from the column of codimension `i + 1` to that
 of codimension `i`: the matrix of the stratum maps. -/
-def stratifiedChainsColumnD [Finite S] (i : ℕ) :
+abbrev stratifiedChainsColumnD [Finite S] (i : ℕ) :
     stratifiedChainsColumn p L d (i + 1) ⟶ stratifiedChainsColumn p L d i :=
-  open scoped Classical in
-  biproduct.matrix fun (s : {s : S // dim s = d - ↑(i + 1)}) (t : {t : S // dim t = d - ↑i}) ↦
-    if hst : s.val < t.val then
-      stratumChainsMap p L hst (by have := s.property; have := t.property; push_cast at *; omega)
-    else 0
+  stratifiedChainsAlongColumnD (K := fun _ ↦ {p}) L d (fun _ _ _ ↦ inter_subset_right) i
+
+theorem stratifiedChainsColumnD_def [Finite S] (i : ℕ) :
+    stratifiedChainsColumnD p L d i =
+      open scoped Classical in
+      biproduct.matrix fun (s : {s : S // dim s = d - ↑(i + 1)}) (t : {t : S // dim t = d - ↑i}) ↦
+        if hst : s.val < t.val then
+          stratumChainsMap p L hst
+            (by have := s.property; have := t.property; push_cast at *; omega)
+        else 0 :=
+  stratifiedChainsAlongColumnD_def L d _ i
 
 /-- The component of the first differential from the chains of `s` to those of `t > s` is the
 stratum map. -/
@@ -383,9 +351,8 @@ theorem ι_stratifiedChainsColumnD_π_of_lt [Finite S] (i : ℕ)
     (s : {s : S // dim s = d - ↑(i + 1)}) (t : {s : S // dim s = d - i}) (hst : s.val < t.val) :
     biproduct.ι _ s ≫ stratifiedChainsColumnD p L d i ≫ biproduct.π _ t =
       stratumChainsMap p L hst
-        (by have := s.property; have := t.property; push_cast at *; omega) := by
-  rw [stratifiedChainsColumnD, biproduct.matrix_π, biproduct.ι_desc]
-  simp only [hst, ↓reduceDIte]
+        (by have := s.property; have := t.property; push_cast at *; omega) :=
+  ι_stratifiedChainsAlongColumnD_π_of_lt L d _ i s t hst
 
 /-- The component of the first differential from the chains of `s` to those of `t` vanishes
 unless `s < t`. -/
@@ -393,73 +360,14 @@ unless `s < t`. -/
 theorem ι_stratifiedChainsColumnD_π_of_not_lt [Finite S] (i : ℕ)
     (s : {s : S // dim s = d - ↑(i + 1)}) (t : {s : S // dim s = d - i})
     (hst : ¬s.val < t.val) :
-    biproduct.ι _ s ≫ stratifiedChainsColumnD p L d i ≫ biproduct.π _ t = 0 := by
-  rw [stratifiedChainsColumnD, biproduct.matrix_π, biproduct.ι_desc]
-  simp only [hst, ↓reduceDIte]
+    biproduct.ι _ s ≫ stratifiedChainsColumnD p L d i ≫ biproduct.π _ t = 0 :=
+  ι_stratifiedChainsAlongColumnD_π_of_not_lt L d _ i s t hst
 
 /-- The first differential of the double complex squares to zero. -/
 theorem stratifiedChainsColumnD_comp_stratifiedChainsColumnD [Finite S]
     (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
-    stratifiedChainsColumnD p L d (i + 1) ≫ stratifiedChainsColumnD p L d i = 0 := by
-  classical
-  have := Fintype.ofFinite S
-  refine biproduct.hom_ext' _ _ fun s ↦ biproduct.hom_ext _ _ fun u ↦ ?_
-  rw [comp_zero, zero_comp, ← Category.id_comp (stratifiedChainsColumnD p L d i),
-    ← biproduct.total]
-  have hι (k : ℕ) (s : {s : S // dim s = d - ↑(k + 1)}) (t : {t : S // dim t = d - ↑k})
-      {Z : ChainComplex C ℕ} (g : stratumChains C σ p (L.line t.val) t.val ⟶ Z) :
-      biproduct.ι _ s ≫ stratifiedChainsColumnD p L d k ≫ biproduct.π _ t ≫ g =
-        (if hst : s.val < t.val then stratumChainsMap p L hst
-          (by have := s.property; have := t.property; push_cast at *; omega) else 0) ≫ g := by
-    split_ifs with hst
-    · exact ι_stratifiedChainsColumnD_π_of_lt_assoc p L d k s t hst g
-    · rw [ι_stratifiedChainsColumnD_π_of_not_lt_assoc p L d k s t hst g, zero_comp]
-  have hι₀ (k : ℕ) (s : {s : S // dim s = d - ↑(k + 1)}) (t : {t : S // dim t = d - ↑k}) :
-      biproduct.ι _ s ≫ stratifiedChainsColumnD p L d k ≫ biproduct.π _ t =
-        if hst : s.val < t.val then stratumChainsMap p L hst
-          (by have := s.property; have := t.property; push_cast at *; omega) else 0 := by
-    simpa only [Category.comp_id] using hι k s t (𝟙 _)
-  simp only [Preadditive.comp_sum, Preadditive.sum_comp, Category.assoc, hι, hι₀]
-  -- If the stratum of `s` is empty, its chains vanish.
-  by_cases hs0 : σ ⁻¹' {s.val} = ∅
-  · exact (isZero_stratumChains h hs0 _).eq_of_src _ _
-  obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 hs0
-  rw [mem_preimage, mem_singleton_iff] at hx
-  by_cases hsu : s.val < u.val
-  swap
-  · refine Finset.sum_eq_zero fun t _ ↦ ?_
-    split_ifs with h₁ h₂
-    · exact absurd (h₁.trans h₂) hsu
-    all_goals simp
-  have hdim : dim u.val = dim (σ x) + 2 := by
-    have := s.property; have := u.property; rw [hx]; push_cast at *; omega
-  obtain ⟨a, b, hab, hIoo⟩ := ncard_eq_two.1 (h.ncard_Ioo_eq_two (hx ▸ hsu) hdim)
-  rw [hx] at hIoo
-  have ha : a ∈ Ioo s.val u.val := hIoo ▸ mem_insert a {b}
-  have hb : b ∈ Ioo s.val u.val := hIoo ▸ mem_insert_of_mem a rfl
-  have hda := h.dim_eq_add_one_of_mem_Ioo (hx ▸ ha) hdim
-  have hdb := h.dim_eq_add_one_of_mem_Ioo (hx ▸ hb) hdim
-  rw [hx] at hda hdb
-  have hs := s.property
-  have hu := u.property
-  let a' : {s : S // dim s = d - ↑(i + 1)} := ⟨a, by push_cast at *; omega⟩
-  let b' : {s : S // dim s = d - ↑(i + 1)} := ⟨b, by push_cast at *; omega⟩
-  rw [Fintype.sum_eq_add a' b' (fun e ↦ hab (congrArg Subtype.val e)) fun t ht ↦ ?_]
-  · rw [hx] at hdim
-    simp only [a', b', ha.1, ha.2, hb.1, hb.2, ↓reduceDIte]
-    rw [stratumChainsMap_comp_stratumChainsMap, stratumChainsMap_comp_stratumChainsMap,
-      ← stratumChainsToPair_add,
-      L.coboundary_comp_coboundary ⟨x, hx⟩ ha.1 ha.2 hb.1 hb.2 hab, neg_add_cancel,
-      stratumChainsToPair_zero]
-    all_goals omega
-  · have htIoo : t.val ∉ Ioo s.val u.val := by
-      rw [hIoo]
-      rintro (e | e)
-      · exact ht.1 (Subtype.ext e)
-      · exact ht.2 (Subtype.ext e)
-    split_ifs with h₁ h₂
-    · exact absurd ⟨h₁, h₂⟩ htIoo
-    all_goals simp
+    stratifiedChainsColumnD p L d (i + 1) ≫ stratifiedChainsColumnD p L d i = 0 :=
+  stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnD L d _ h i
 
 /-- For a cell-like stratification with a greatest stratum `t`, the column of index `0` of the
 double complex of stratified chains at `p`, of dimension `dim t`, is isomorphic to the relative
@@ -511,39 +419,34 @@ variable [Finite S]
 /-- The double complex of stratified relative chains at `p`: its column of index `i` is the sum
 of the relative chains of the strata of codimension `i`, those with `dim s = d - i`, with
 coefficients in their lines, and its first differential is given by the stratum maps. -/
-def stratifiedChainsDoubleComplex (h : TauCeti.IsCellLike σ dim) :
+abbrev stratifiedChainsDoubleComplex (h : TauCeti.IsCellLike σ dim) :
     HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) :=
-  ChainComplex.of (stratifiedChainsColumn p L d) (stratifiedChainsColumnD p L d)
-    (stratifiedChainsColumnD_comp_stratifiedChainsColumnD p L d h)
+  stratifiedChainsAlongDoubleComplex (K := fun _ ↦ {p}) L d (fun _ _ _ ↦ inter_subset_right) h
 
 /-- The column of index `i` of `stratifiedChainsDoubleComplex` is `stratifiedChainsColumn`. -/
-def stratifiedChainsDoubleComplexXIso (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
+abbrev stratifiedChainsDoubleComplexXIso (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
     (stratifiedChainsDoubleComplex p L d h).X i ≅ stratifiedChainsColumn p L d i :=
-  Iso.refl _
+  stratifiedChainsAlongDoubleComplexXIso L d _ h i
 
 /-- The first differential of `stratifiedChainsDoubleComplex` is the matrix of stratum maps
 `stratifiedChainsColumnD`. -/
 theorem stratifiedChainsDoubleComplex_d (h : TauCeti.IsCellLike σ dim) (i : ℕ) :
     (stratifiedChainsDoubleComplex p L d h).d (i + 1) i =
       (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).hom ≫
-        stratifiedChainsColumnD p L d i ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv := by
-  -- `stratifiedChainsDoubleComplexXIso` is the identity, so this is `ChainComplex.of_d`.
-  exact (ChainComplex.of_d _ _ i).trans (Category.id_comp _).symm |>.trans
-    (congrArg _ (Category.comp_id _).symm)
+        stratifiedChainsColumnD p L d i ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv :=
+  stratifiedChainsAlongDoubleComplex_d L d _ h i
 
 /-- The stratified relative singular chains of `(M, M \ {p})` (Pardon, Example 6.2.1): the total
 complex of `stratifiedChainsDoubleComplex`, with Mathlib's signs. -/
 abbrev stratifiedChains (h : TauCeti.IsCellLike σ dim) : ChainComplex C ℕ :=
-  (stratifiedChainsDoubleComplex p L d h).total (ComplexShape.down ℕ)
+  stratifiedChainsAlong (K := fun _ ↦ {p}) L d (fun _ _ _ ↦ inter_subset_right) h
 
 /-- The inclusion of the degree-`j` chains of a stratum `s` of codimension `i` into the degree
 `n = i + j` of the stratified chains. -/
-def stratifiedChainsι (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ) (hs : dim s = d - i)
+abbrev stratifiedChainsι (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ) (hs : dim s = d - i)
     (hn : i + j = n) :
     (stratumChains C σ p (L.line s) s).X j ⟶ (stratifiedChains p L d h).X n :=
-  (biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
-      ⟨s, hs⟩).f j ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j ≫
-    (stratifiedChainsDoubleComplex p L d h).ιTotal (ComplexShape.down ℕ) i j n hn
+  stratifiedChainsAlongι L d _ h s i j n hs hn
 
 theorem stratifiedChainsι_def (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : ℕ)
     (hs : dim s = d - i) (hn : i + j = n) :
@@ -551,7 +454,7 @@ theorem stratifiedChainsι_def (h : TauCeti.IsCellLike σ dim) (s : S) (i j n : 
       (biproduct.ι (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
           ⟨s, hs⟩).f j ≫ (stratifiedChainsDoubleComplexXIso p L d h i).inv.f j ≫
         (stratifiedChainsDoubleComplex p L d h).ιTotal (ComplexShape.down ℕ) i j n hn :=
-  (rfl)
+  stratifiedChainsAlongι_def L d _ h s i j n hs hn
 
 /-- The degree `n` of the stratified chains is the sum of the degree-`j` chains of the strata of
 codimension `i`, over `i + j = n`: morphisms out of it agree when they agree on each of these
@@ -561,8 +464,7 @@ theorem stratifiedChains_hom_ext (h : TauCeti.IsCellLike σ dim) {n : ℕ} {A : 
     (H : ∀ (s : S) (i j : ℕ) (hs : dim s = d - i) (hn : i + j = n),
       stratifiedChainsι p L d h s i j n hs hn ≫ f = stratifiedChainsι p L d h s i j n hs hn ≫ g) :
     f = g :=
-  HomologicalComplex₂.total.hom_ext_of_iso_biproduct _ _ (stratifiedChainsDoubleComplexXIso p L d h)
-    fun i j hn s ↦ by simpa only [stratifiedChainsι, Category.assoc] using H s.val i j s.property hn
+  stratifiedChainsAlong_hom_ext L d _ h H
 
 /-- **The vertical sign.** On the degree-`(j + 1)` chains of a stratum `s` of codimension `i`,
 the part of the differential of the stratified chains that comes from the relative chains of `s`
@@ -573,33 +475,24 @@ theorem stratifiedChainsι_D₂ (h : TauCeti.IsCellLike σ dim) (s : S) (i j n n
     stratifiedChainsι p L d h s i (j + 1) n hs hn ≫
         (stratifiedChainsDoubleComplex p L d h).D₂ (ComplexShape.down ℕ) n n' =
       ((-1 : ℤ) ^ i) • ((stratumChains C σ p (L.line s) s).d (j + 1) j ≫
-        stratifiedChainsι p L d h s i j n' hs hn') := by
-  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₂]
-  rw [
-    HomologicalComplex₂.d₂_eq _ _ _ (by simp : (ComplexShape.down ℕ).Rel (j + 1) j) _ hn']
-  rw [Units.smul_def, Preadditive.comp_zsmul, Preadditive.comp_zsmul,
-    HomologicalComplex.Hom.comm_assoc, HomologicalComplex.Hom.comm_assoc]
-  congr 1
+        stratifiedChainsι p L d h s i j n' hs hn') :=
+  stratifiedChainsAlongι_D₂ L d _ h s i j n n' hs hn hn'
 
 /-- On the degree-`0` chains, the part of the differential of the stratified chains that comes
 from the relative chains vanishes. -/
 theorem stratifiedChainsι_D₂_zero (h : TauCeti.IsCellLike σ dim) (s : S) (i n n' : ℕ)
     (hs : dim s = d - i) (hn : i + 0 = n) :
     stratifiedChainsι p L d h s i 0 n hs hn ≫
-        (stratifiedChainsDoubleComplex p L d h).D₂ (ComplexShape.down ℕ) n n' = 0 := by
-  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₂]
-  rw [
-    HomologicalComplex₂.d₂_eq_zero _ _ _ _ _ (by simp), comp_zero, comp_zero]
+        (stratifiedChainsDoubleComplex p L d h).D₂ (ComplexShape.down ℕ) n n' = 0 :=
+  stratifiedChainsAlongι_D₂_zero L d _ h s i n n' hs hn
 
 /-- On the chains of a stratum of codimension `0`, the part of the differential of the
 stratified chains that comes from the first differential vanishes. -/
 theorem stratifiedChainsι_D₁_zero (h : TauCeti.IsCellLike σ dim) (s : S) (j n n' : ℕ)
     (hs : dim s = d - ↑(0 : ℕ)) (hn : 0 + j = n) :
     stratifiedChainsι p L d h s 0 j n hs hn ≫
-        (stratifiedChainsDoubleComplex p L d h).D₁ (ComplexShape.down ℕ) n n' = 0 := by
-  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₁]
-  rw [
-    HomologicalComplex₂.d₁_eq_zero _ _ _ _ _ (by simp), comp_zero, comp_zero]
+        (stratifiedChainsDoubleComplex p L d h).D₁ (ComplexShape.down ℕ) n n' = 0 :=
+  stratifiedChainsAlongι_D₁_zero L d _ h s j n n' hs hn
 
 end FiniteStrata
 
@@ -615,22 +508,8 @@ theorem stratifiedChainsι_D₁ [Fintype S] [DecidableRel (α := S) (· < ·)]
       ∑ t : {t : S // dim t = d - i},
         (if hst : s < t.val then
           (stratumChainsMap p L hst (by have := t.property; push_cast at *; omega)).f j
-        else 0) ≫ stratifiedChainsι p L d h t.val i j n' t.property hn' := by
-  simp only [stratifiedChainsι, Category.assoc, HomologicalComplex₂.ι_D₁]
-  rw [
-    HomologicalComplex₂.d₁_eq _ _ (by simp : (ComplexShape.down ℕ).Rel (i + 1) i) _ _ hn']
-  have hε : (ComplexShape.down ℕ).ε₁ (ComplexShape.down ℕ) (ComplexShape.down ℕ) (i + 1, j) = 1 :=
-    by simp
-  have hinv : (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).inv.f j ≫
-      (stratifiedChainsDoubleComplexXIso p L d h (i + 1)).hom.f j = 𝟙 _ := by
-    rw [← HomologicalComplex.comp_f, Iso.inv_hom_id, HomologicalComplex.id_f]
-  rw [hε, one_smul, stratifiedChainsDoubleComplex_d, HomologicalComplex.comp_f,
-    HomologicalComplex.comp_f, Category.assoc, reassoc_of% hinv, Category.assoc,
-    ← HomologicalComplex.comp_f_assoc, stratifiedChainsColumnD, biproduct.ι_matrix,
-    biproduct.lift_eq,
-    ← HomologicalComplex.eval_map, Functor.map_sum, Preadditive.sum_comp]
-  refine Finset.sum_congr (by congr) fun t _ ↦ ?_
-  split_ifs <;> simp
+        else 0) ≫ stratifiedChainsι p L d h t.val i j n' t.property hn' :=
+  stratifiedChainsAlongι_D₁ L d _ h s i j n n' hs hn hn'
 
 end Abelian
 
@@ -718,7 +597,7 @@ theorem ι_stratifiedChainsColumnD_comp_stratifiedChainsColumnZeroToPointCompl
   classical
   have := Fintype.ofFinite S
   have hsd : dim s.val + 1 = d := by have := s.property; push_cast at this; omega
-  rw [stratifiedChainsColumnD, stratifiedChainsColumnZeroToPointCompl,
+  rw [stratifiedChainsColumnD_def, stratifiedChainsColumnZeroToPointCompl,
     biproduct.matrix_desc, biproduct.ι_desc]
   have hterm (t : {t : S // dim t = d - ↑(0 : ℕ)}) :
       (if hst : s.val < t.val then
@@ -833,7 +712,7 @@ theorem stratifiedChainsι_stratifiedChainsToPointCompl_f_zero (t : S) (n : ℕ)
       (stratumChainsToPair p
         (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t))
         (e t (by simpa using ht))).f n := by
-  rw [stratifiedChainsι, stratifiedChainsToPointCompl, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToPointCompl, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalAugmentation_f_zero]
   simp only [← HomologicalComplex.comp_f, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsColumnZeroToPointCompl]
@@ -845,7 +724,7 @@ theorem stratifiedChainsι_stratifiedChainsToPointCompl_f_succ (s : S) (i j n : 
     (hs : dim s = d - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsι p L d h s (i + 1) j n hs hn ≫
         (stratifiedChainsToPointCompl p L d h hM hpB e he).f n = 0 := by
-  rw [stratifiedChainsι, stratifiedChainsToPointCompl, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToPointCompl, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalAugmentation_f_succ, comp_zero, comp_zero]
 
 end Abelian
@@ -1075,7 +954,7 @@ theorem stratifiedChainsColumnOneToBoundary_comp_boundaryPointChainsMap
   · -- A boundary face lies below exactly one stratum, of dimension `d`.
     rw [ι_stratifiedChainsColumnOneToBoundary_of_exists_assoc L d h hM f s hsB,
       stratumChainsToPair_comp_boundaryPointChainsMap,
-      stratumPairToBoundary_comp_boundaryPointPairMap, stratifiedChainsColumnD,
+      stratumPairToBoundary_comp_boundaryPointPairMap, stratifiedChainsColumnD_def,
       stratifiedChainsColumnZeroToPointCompl, biproduct.matrix_desc, biproduct.ι_desc]
     obtain ⟨z, hzB, hz⟩ := hsB
     obtain ⟨t, hIoi⟩ := ncard_eq_one.1
@@ -1249,7 +1128,7 @@ theorem stratifiedChainsι_stratifiedChainsToHomotopyCofiber_f_zero (t : S) (n :
         (TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t))
         (e t (by simpa using ht))).f n ≫
         HomologicalComplex.homotopyCofiber.inrX (boundaryPointChainsMap p B R) n := by
-  rw [stratifiedChainsι, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalToHomotopyCofiber_f_zero]
   simp only [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsColumnZeroToPointCompl]
@@ -1266,7 +1145,7 @@ theorem stratifiedChainsι_stratifiedChainsToHomotopyCofiber_f_one_of_exists (s 
           (h.preimage_Iic_subset_of_exists_mem hM hsB (by push_cast at hs; omega)))
         (f s (by push_cast at hs; omega))).f j ≫
         HomologicalComplex.homotopyCofiber.inlX (boundaryPointChainsMap p B R) j (j + 1) rfl := by
-  rw [stratifiedChainsι, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalToHomotopyCofiber_f_one]
   simp only [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsColumnOneToBoundary_of_exists L d h hM f ⟨s, hs⟩ hsB]
@@ -1278,7 +1157,7 @@ theorem stratifiedChainsι_stratifiedChainsToHomotopyCofiber_f_one_of_not_exists
     (hs : dim s = d - ↑(1 : ℕ)) (hn : 1 + j = j + 1) (hsB : ¬∃ z ∈ B, σ z = s) :
     stratifiedChainsι p L d h s 1 j (j + 1) hs hn ≫
         (stratifiedChainsToHomotopyCofiber p B L d h hM e f he hef hf).f (j + 1) = 0 := by
-  rw [stratifiedChainsι, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalToHomotopyCofiber_f_one]
   simp only [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsColumnOneToBoundary_of_not_exists L d h hM f ⟨s, hs⟩ hsB,
@@ -1291,7 +1170,7 @@ theorem stratifiedChainsι_stratifiedChainsToHomotopyCofiber_f_add_two (s : S) (
     (hs : dim s = d - ↑(i + 2)) (hn : i + 2 + j = n) :
     stratifiedChainsι p L d h s (i + 2) j n hs hn ≫
         (stratifiedChainsToHomotopyCofiber p B L d h hM e f he hef hf).f n = 0 := by
-  rw [stratifiedChainsι, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
+  rw [stratifiedChainsι_def, stratifiedChainsToHomotopyCofiber, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalToHomotopyCofiber_f_add_two, comp_zero, comp_zero]
 end Abelian
 

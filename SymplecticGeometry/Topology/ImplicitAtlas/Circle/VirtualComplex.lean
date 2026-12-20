@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.GroupTheory.GroupAction.Quotient
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Basic
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
@@ -24,7 +24,7 @@ of the circle, let `𝒮` be an `S¹`-equivariant structure on it
 indices. This file builds the equivariant analogue of Tau Ceti's partial virtual complexes
 (`TauCeti.ImplicitAtlas.Core.partialVirtualComplex`) and of their total, the virtual complex
 (`TauCeti.ImplicitAtlas.Core.virtualComplex`), with the equivariant chains of
-`SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains` in place of singular chains.
+`SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic` in place of singular chains.
 
 * **The deformation pairs with both actions.** For a subset `K ⊆ X` invariant under the circle,
   the deformation pair `(D_(I,J,B), D_(I,J,B) ∖ Z_K)` of Tau Ceti's `deformationPairFunctor`
