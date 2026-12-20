@@ -678,7 +678,7 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 | equivariant atlas (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas` | `Circle/Basic.lean` |
 | local $S^1$-orientability (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.IsLocallyCircleOrientable` | `Circle/Basic.lean` |
 | equivariant chains (`JD0AN`) | `SymplecticGeometry.circleChains` | `Circle/Chains/Basic.lean` |
-| equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex.lean` |
+| equivariant virtual cochains and the square with $s_*$ (`JD0AN`) | `SymplecticGeometry.CircleEquivariantAtlas.virtualComplex`, `.comparison_globalTrace` | `Circle/VirtualComplex.lean`, `Circle/VirtualComplex/Trace.lean` |
 | calculation (`7D8SJ`, part 1) | `SymplecticGeometry.CircleEquivariantAtlas.virtualCohomologyIso` | `Circle/Localization.lean` |
 | vanishing on pulled-back classes (`7D8SJ`, part 2) | `SymplecticGeometry.CircleEquivariantAtlas.virtualClass_pullback_eq_zero` | `Circle/Localization.lean` |
 | dimension zero (`7D8SJ`, part 3) | `SymplecticGeometry.CircleEquivariantAtlas.virtualClass_eq_zero_of_dim_eq_zero` | `Circle/Localization.lean` |
