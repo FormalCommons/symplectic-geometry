@@ -280,9 +280,9 @@ Under `Topology/ImplicitAtlas/`:
 - `AlgebraicTopology/Singular/StratifiedChains/Basic.lean`, outside this folder. For a
   manifold with boundary carrying a cell-like
   stratification by a finite poset: the stratified relative chains at a point
-  (Pardon's Example 6.2.1), their map to the relative chains, that this map
-  is a quasi-isomorphism. The cycle built stratum by stratum
-  (`exists_stratifiedCycle`), whose image generates the local homology, is in
+  (Pardon's Example 6.2.1) and their map to the relative chains. That this map
+  is a quasi-isomorphism, and the cycle built stratum by stratum
+  (`exists_stratifiedCycle`), whose image generates the local homology, are in
   `StratifiedChains/Cycle.lean`. No atlas here.
 - `CellLike/QuasiIso.lean`. The main results below.
 - `VirtualComplex/Prod.lean`. `IndexedChains.Product F₁ F₂ F`, with its
