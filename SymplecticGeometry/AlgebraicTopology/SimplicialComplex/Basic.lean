@@ -21,6 +21,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `PreAbstractSimplicialComplex.addSingletons ι K` are the faces of `K` and the singletons.
 * `PreAbstractSimplicialComplex.mem_of_mem_addSingletons_of_one_lt_card`: a face of
   `addSingletons ι K` with at least two vertices is a face of `K`.
+* `PreAbstractSimplicialComplex.addSingletonsCell`: a face of `K` with `k + 1` vertices, as a
+  `k`-cell of `addSingletons ι K`.
 * `PreAbstractSimplicialComplex.restrict_map_val`: relabeling a precomplex on a set `S` into the
   ambient type and restricting back to `S` gives it back; Tau Ceti's
   `PreAbstractSimplicialComplex.map_val_restrict` is the other composite.
@@ -115,6 +117,16 @@ theorem val_val_mem_of_realizationCell_addSingletons {K : PreAbstractSimplicialC
     c.val.val ∈ K :=
   mem_of_mem_addSingletons_of_one_lt_card c.val.property (by rw [c.property]; omega)
 
+/-- A face `σ` of `K` with `k + 1` vertices, as a `k`-cell of `addSingletons ι K`. -/
+def addSingletonsCell {K : PreAbstractSimplicialComplex ι} {σ : Finset ι} {k : ℕ} (hσ : σ ∈ K)
+    (hσc : σ.card = k + 1) : AbstractSimplicialComplex.RealizationCell (addSingletons ι K) k :=
+  ⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, hσc⟩
+
+@[simp]
+theorem addSingletonsCell_val_val {K : PreAbstractSimplicialComplex ι} {σ : Finset ι} {k : ℕ}
+    (hσ : σ ∈ K) (hσc : σ.card = k + 1) : (addSingletonsCell hσ hσc).val.val = σ :=
+  (rfl)
+
 /-- Relabeling a precomplex on `S` into `ι` and restricting back to `S` gives it back. -/
 @[simp]
 theorem restrict_map_val [DecidableEq ι] {S : Set ι} (L : PreAbstractSimplicialComplex S) :
@@ -185,9 +197,9 @@ theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
     Function.Surjective (addSingletonsCellMap (K := K) hf (n + 1)) := by
   intro d
   obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp (val_val_mem_of_realizationCell_addSingletons d)
-  refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
-  · rw [← Finset.card_image_of_injective σ hf, he, d.property]
-  · rw [val_val_addSingletonsCellMap, he]
+  have hσc : σ.card = n + 1 + 1 := by rw [← Finset.card_image_of_injective σ hf, he, d.property]
+  refine ⟨addSingletonsCell hσ hσc, RealizationCell.ext ?_⟩
+  rw [val_val_addSingletonsCellMap, addSingletonsCell_val_val, he]
 
 end AddSingletonsMap
 
