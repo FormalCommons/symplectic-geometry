@@ -62,8 +62,8 @@ variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
 
 /-- The glued pairs of transit times `s` and `s + h`, `0 ≤ h ≤ 1`, when the exits at time `s` of
 the entrance disc lie on the graph of a `δ`-Lipschitz map `g` with sup norm at most `δ`, and
-`δ * S' ≤ 1 / 2`: the entrance points differ by at most `(1 + S) * 3 * K * h / m ^ ⌊s⌋₊` and the
-exit points by at most `(1 + S') * 4 * K * δ * h`. -/
+`δ * S' ≤ 1 / 2`: `m ^ ⌊s⌋₊` times the distance of the entrance points is at most
+`(1 + S) * (3 * K * h)`, and the exit points differ by at most `(1 + S') * (4 * K * δ * h)`. -/
 private theorem norm_sub_le_of_mem_boxGluingPairs_add (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0}
     (hΦs : FlowConeEstimates Φ r S) {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ}
     (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
@@ -202,15 +202,16 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   set δr : ℝ := min (1 / (2 * (1 + S'))) (η / ((1 + S') * (4 * K + 1)))
   have hδr : 0 < δr := lt_min (by positivity) (by positivity)
   set δ : ℝ≥0 := ⟨δr, hδr.le⟩
-  have hδ : 0 < δ := hδr
+  have hδδr : (δ : ℝ) = δr := NNReal.coe_mk _ _
+  have hδ : 0 < δ := by rw [← NNReal.coe_pos, hδδr]; exact hδr
   have hδS' : (δ : ℝ) * S' ≤ 1 / 2 := by
     have h1 : δr * (2 * (1 + S')) ≤ 1 := (le_div_iff₀ (by positivity)).1 (min_le_left _ _)
-    change δr * S' ≤ 1 / 2
+    rw [hδδr]
     nlinarith [hδr.le]
   have hδη : (1 + S' : ℝ) * (4 * K * δ) ≤ η := by
     have h1 : δr * ((1 + S') * (4 * K + 1)) ≤ η :=
       (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
-    change (1 + S' : ℝ) * (4 * K * δr) ≤ η
+    rw [hδδr]
     nlinarith [hδr.le, mul_nonneg (by positivity : (0 : ℝ) ≤ 1 + S') hδr.le]
   -- The thresholds: the λ-lemma at `δ`, the growth `m ^ N`, and the limit at the broken pair.
   obtain ⟨T₁, hT₁⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
