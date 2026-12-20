@@ -421,8 +421,9 @@ theorem continuous_map : Continuous x.map := by
 /-- **An isomorphism of Floer trajectories** `x ⟶ y`, an arrow of the groupoid of trajectories: an
 isomorphism `ι` of their domains, as trees of spheres with the marks `x⁻` and `x⁺` (so `ι` carries
 `x⁻` to `x⁻` and `x⁺` to `x⁺`), such that `w_y ∘ ι = w_x` on the punctured domain, for the maps
-`w = (u, t, ℓ(s))` of the two trajectories (`Trajectory.map`). On the punctured domains, `ι` acts by the restriction of the homeomorphism of
-glued curves that it induces (`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
+`w = (u, t, ℓ(s))` of the two trajectories (`Trajectory.map`). On the punctured domains, `ι`
+acts by the restriction of the homeomorphism of glued curves that it induces
+(`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
 is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` with no auxiliary
 marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's isotropy groups
 `NodalGluing.AuxiliaryAut.isotropy`. -/
