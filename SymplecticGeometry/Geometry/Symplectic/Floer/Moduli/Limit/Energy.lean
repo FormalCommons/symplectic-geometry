@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
+import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
+import SymplecticGeometry.Geometry.Symplectic.JHolomorphic.Energy.Sphere
 
 /-!
 # The energy of a Floer trajectory
@@ -29,20 +31,17 @@ energy identity of a trajectory can be stated as an equality in `ℝ`; like ever
 is `0` when the density is not integrable, and integrability is not proved here.
 
 Every almost complex structure of `σ` is tamed by `ω`, so the energy density of each cylinder is
-pointwise nonnegative (Tau Ceti's `TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg`, through
-`TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff`), and so is the energy of each sphere
-(`TauCeti.SmoothTwoForm.Tames.energy_nonneg`). Hence the energy of a trajectory is nonnegative.
-On a closed manifold, the energy of a sphere is the area of its spherical class
+pointwise nonnegative
+(`TauCeti.SmoothTwoForm.floerEnergyDensity_nonneg_of_floerOperator_eq_zero`), and so is the energy
+of each sphere (`TauCeti.SmoothTwoForm.Tames.energy_nonneg`). Hence the energy of a trajectory is
+nonnegative. On a closed manifold, the energy of a sphere is the area of its spherical class
 `SymplecticGeometry.sphericalClass`, measured by any homomorphism `area` on `H₂(M; ℤ)` that
 integrates `ω` over spheres, the hypothesis under which
-`SymplecticGeometry.Floer.DiscCappedOrbit.action` is defined; this follows from Tau Ceti's
-`TauCeti.SmoothTwoForm.energy_eq_sphereIntegral`.
+`SymplecticGeometry.Floer.DiscCappedOrbit.action` is defined
+(`TauCeti.SmoothTwoForm.energy_eq_area_sphericalClass`).
 
 The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows that of Tau Ceti's
-`TauCeti.SmoothTwoForm.Tames.sphereIntegral_nonneg`, and that of
-`SymplecticGeometry.Floer.Trajectory.floerEnergyDensity_cylinderMap_nonneg` follows that of
-`TauCeti.SmoothTwoForm.IsNondegenerate.floerEnergyDensity_zero_left_nonneg`, with the Floer
-equation written through `TauCeti.SmoothTwoForm.floerOperator`.
+`TauCeti.SmoothTwoForm.Tames.sphereIntegral_nonneg`.
 
 ## Main definitions
 
@@ -107,17 +106,10 @@ the map of a cylinder is nonnegative, since the map solves the Floer equation fo
 structure tamed by `ω`. -/
 theorem floerEnergyDensity_cylinderMap_nonneg (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2)
-      (x.cylinderMap i) z := by
-  have htame : ω.Tames (σ.J ((x.flowLine i).curve z.1)) := σ.tames _
-  have hω := htame.isNondegenerate
-  have hu : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I (x.cylinderMap i) z :=
+      (x.cylinderMap i) z :=
+  ω.floerEnergyDensity_nonneg_of_floerOperator_eq_zero (σ.tames _)
     ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt
-  refine ω.floerEnergyDensity_nonneg hω (hω.tames_iff.1 htame (x.cylinderMap i z)) ?_
-  refine (ω.floerOperator_eq_zero_iff
-    (fun w y ↦ (σ.J ((x.flowLine i).curve w.1)).almostComplexStructureAt y) _ _ hu).1 ?_
-  convert x.floerOperator_cylinderMap i z using 4 with w y
-  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    LinearMap.toContinuousLinearMap_eq_iff_eq_toLinearMap]
+    (x.floerOperator_cylinderMap i z)
 
 /-- The energy of a cylinder is nonnegative. -/
 theorem cylinderEnergy_nonneg (i : Fin (x.domain.length + 1)) : 0 ≤ x.cylinderEnergy i := by
@@ -165,9 +157,9 @@ theorem sphereEnergy_eq_area [I.Boundaryless] [CompactSpace M] [T2Space M]
     (harea : ∀ y a, area (hurewiczIntHom M y 1 a) = sphereIntegralHom y hσ hdσ a)
     {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) :
     x.sphereEnergy hv = area (sphericalClass (x.sphereMap hv)) := by
-  rw [sphereEnergy_def, coe_sphericalClass, harea, sphereIntegralHom_apply, toMul_ofMul]
-  exact ω.energy_eq_sphereIntegral ((SmoothForm.isClosed_def ω).2 hdσ)
-    (x.contMDiff_sphereMap hv) (x.isPseudoholomorphic_sphereMap hv)
+  rw [sphereEnergy_def]
+  exact SmoothTwoForm.energy_eq_area_sphericalClass hσ hdσ harea (x.contMDiff_sphereMap hv)
+    (x.isPseudoholomorphic_sphereMap hv)
 
 /-! ### The energy of a trajectory -/
 
