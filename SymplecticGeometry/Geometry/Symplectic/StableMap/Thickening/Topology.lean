@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening.FootprintMap
 public import Mathlib.Topology.Sets.VietorisTopology
-public import Mathlib.Topology.Algebra.ConstMulAction
+public import SymplecticGeometry.Topology.Homeomorph.SMul
 
 /-!
 # The topologies of the thickened spaces and the Gromov topology
@@ -40,7 +40,7 @@ The topology of the thickened spaces is defined by cases on `A = ∅`; later fil
 
 The action of the groups of the data is by homeomorphisms (a `ContinuousConstSMul` instance), so
 it is a homomorphism `SymplecticGeometry.StableMap.act A` to the homeomorphism group of the
-thickened space, and the Kuranishi maps are continuous
+thickened space (given by `Homeomorph.smulHom`), and the Kuranishi maps are continuous
 (`SymplecticGeometry.StableMap.continuous_kuranishi`): these are the forms of the data `act` and
 `continuous_kuranishi` of `TauCeti.ImplicitAtlas.Core`.
 
@@ -131,6 +131,11 @@ theorem coe_thickenedEmptyHomeomorph :
     ⇑(thickenedEmptyHomeomorph Jfam g n β) = thickenedEmptyEquiv Jfam g n β :=
   (rfl)
 
+@[simp]
+theorem coe_thickenedEmptyHomeomorph_symm :
+    ⇑(thickenedEmptyHomeomorph Jfam g n β).symm = (thickenedEmptyEquiv Jfam g n β).symm :=
+  (rfl)
+
 /-- The topology of the zero set of the footprint map from the thickened space of one datum is
 induced by the graph map. -/
 private theorem topologicalSpace_kuranishiZeroSet_singleton (α : Datum I M g n) :
@@ -178,31 +183,26 @@ instance thickened.instContinuousConstSMul :
     · subst hA
       refine continuous_id.congr fun c ↦ ?_
       rw [Subsingleton.elim γ 1, one_smul, id]
+    have hg := (isEmbedding_graph (Jfam := Jfam) (β := β) hA).continuous
     refine (isEmbedding_graph hA).continuous_iff.mpr ?_
-    have h : graph Jfam β A ∘ (γ • ·) = (fun q ↦ (q.1, q.2.1.map (Prod.map id fun q α ↦ γ α • q α)
-        (continuous_id.prodMap (continuous_pi fun α ↦ (continuous_apply α).const_smul (γ α))),
-        fun α ↦ α.val.ρ (γ α) (q.2.2 α))) ∘ graph Jfam β A :=
-      funext (graph_smul γ)
-    rw [h]
-    refine Continuous.comp ?_ (isEmbedding_graph hA).continuous
-    refine continuous_fst.prodMk (((Continuous.compacts_map _).comp
-      (continuous_fst.comp continuous_snd)).prodMk (continuous_pi fun α ↦ ?_))
-    exact (LinearMap.continuous_of_finiteDimensional (α.val.ρ (γ α))).comp
-      ((continuous_apply α).comp (continuous_snd.comp continuous_snd))
+    simp only [Function.comp_def, graph_smul]
+    have hρ (α : A) := LinearMap.continuous_of_finiteDimensional (α.val.ρ (γ α))
+    fun_prop
 
 variable (Jfam β A) in
 /-- **The action of the groups of the data** on the thickened space of `A`, as a homomorphism to
 its group of homeomorphisms: `act A γ c = γ • c`. This is the form of the datum `act` of
 `TauCeti.ImplicitAtlas.Core`. -/
-def act : ((α : A) → α.val.Γ) →* (thickened Jfam g n β A ≃ₜ thickened Jfam g n β A) where
-  toFun γ := Homeomorph.smul γ
-  map_one' := Homeomorph.ext fun c ↦ (one_smul ((α : A) → α.val.Γ) c :)
-  map_mul' γ δ := Homeomorph.ext fun c ↦ (mul_smul γ δ c :)
+def act : ((α : A) → α.val.Γ) →* (thickened Jfam g n β A ≃ₜ thickened Jfam g n β A) :=
+  Homeomorph.smulHom _ _
+
+theorem act_def : act Jfam β A = Homeomorph.smulHom _ _ :=
+  (rfl)
 
 @[simp]
 theorem act_apply (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
-    act Jfam β A γ c = γ • c :=
-  (rfl)
+    act Jfam β A γ c = γ • c := by
+  rw [act_def, Homeomorph.smulHom_apply, Homeomorph.smul_apply]
 
 end StableMap
 

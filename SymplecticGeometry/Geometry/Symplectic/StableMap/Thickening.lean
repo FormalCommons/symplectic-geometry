@@ -87,8 +87,9 @@ map `SymplecticGeometry.StableMap.graph`, to
 `P × TopologicalSpace.Compacts (M × ((α : A) → α.val.chart.X)) × ((α : A) → α.val.E)`, is
 injective (`SymplecticGeometry.StableMap.graph_injective`). The parameter is needed: a constant
 map can be holomorphic for every structure of the family.
-The action of the groups of the data moves the image in the charts by their actions on the total
-spaces of the charts (`SymplecticGeometry.StableMap.ThickenedMap.chartImage_smul`,
+The action of the groups of the data moves the image in the charts by the homeomorphism
+`SymplecticGeometry.StableMap.chartSMulHomeomorph`, made of their actions on the total spaces of
+the charts (`SymplecticGeometry.StableMap.ThickenedMap.chartImage_smul`,
 `SymplecticGeometry.StableMap.graph_smul`). The topology of the thickened spaces is not defined
 here.
 
@@ -891,6 +892,18 @@ theorem graph_injective (hA : A ≠ ∅) : Function.Injective (graph Jfam β A) 
 
 /-! ### The action of the groups of the data -/
 
+/-- The action of a family `γ` of elements of the groups of the data of `A` on `M` times the
+total spaces of the charts of the data: trivial on `M`, and by `γ α` on the total space of the
+chart of each datum `α`. -/
+def chartSMulHomeomorph (γ : (α : A) → α.val.Γ) :
+    M × ((α : A) → α.val.chart.X) ≃ₜ M × ((α : A) → α.val.chart.X) :=
+  (Homeomorph.refl M).prodCongr (Homeomorph.piCongrRight fun α ↦ Homeomorph.smul (γ α))
+
+@[simp]
+theorem chartSMulHomeomorph_apply (γ : (α : A) → α.val.Γ) (q : M × ((α : A) → α.val.chart.X)) :
+    chartSMulHomeomorph γ q = (q.1, fun α ↦ γ α • q.2 α) := by
+  ext <;> simp [chartSMulHomeomorph]
+
 namespace ThickenedMap
 
 /-- **The action of the groups of the data on thickened maps.** A family `γ` of elements of the
@@ -964,8 +977,8 @@ theorem chartPoint_smul (α : A) (z : Σ i, x.curve.X i) :
 /-- The image in the charts of `γ • x` is the image of that of `x` under the action of `γ α` on
 the total space of the chart of each datum `α`. -/
 theorem chartImage_smul :
-    (γ • x).chartImage = x.chartImage.map (Prod.map id fun q α ↦ γ α • q α)
-      (continuous_id.prodMap (continuous_pi fun α ↦ (continuous_apply α).const_smul (γ α))) := by
+    (γ • x).chartImage = x.chartImage.map (chartSMulHomeomorph γ)
+      (chartSMulHomeomorph γ).continuous := by
   refine TopologicalSpace.Compacts.ext ?_
   rw [TopologicalSpace.Compacts.coe_map, coe_chartImage, coe_chartImage, ← Set.range_comp]
   exact congrArg Set.range (funext fun w ↦ by simp)
@@ -1098,8 +1111,8 @@ theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam
 representations. -/
 theorem graph_smul (γ : (α : A) → α.val.Γ) (c : thickened Jfam g n β A) :
     graph Jfam β A (γ • c) =
-      ((graph Jfam β A c).1, (graph Jfam β A c).2.1.map (Prod.map id fun q α ↦ γ α • q α)
-        (continuous_id.prodMap (continuous_pi fun α ↦ (continuous_apply α).const_smul (γ α))),
+      ((graph Jfam β A c).1, (graph Jfam β A c).2.1.map (chartSMulHomeomorph γ)
+        (chartSMulHomeomorph γ).continuous,
         fun α ↦ α.val.ρ (γ α) ((graph Jfam β A c).2.2 α)) := by
   induction c with | h x hx => ?_
   rw [thickened.smul_mk, graph_mk, graph_mk, ThickenedMap.smul_p, ThickenedMap.chartImage_smul]
