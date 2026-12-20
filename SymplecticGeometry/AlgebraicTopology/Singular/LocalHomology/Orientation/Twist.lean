@@ -28,11 +28,12 @@ universe w
 
 namespace Representation
 
-/-- **An endomorphism fixed by the orientation twist is a sign.** Let `σ` be an endomorphism of a
-module `S` over a commutative ring `k`, and `g` an element of a group `G` with a real
-representation `ρ` on `V`, of finite dimension. Then `σ ∘ φ ∘ τ(g⁻¹) = φ` for every `k`-linear
-map `φ` from the orientation line `k ⊗ o_V` to `S`, where `τ` is the action on the orientation
-line, if and only if `σ` is multiplication by the sign of the determinant of `g` on `V`. -/
+/-- **The twist by `σ` and `g` fixes every map from the orientation line if and only if `σ` is
+the sign of `det ρ(g)`.** Let `σ` be an endomorphism of a module `S` over a commutative ring
+`k`, and `g` an element of a group `G` with a real representation `ρ` on `V`, of finite
+dimension. Then `σ ∘ φ ∘ τ(g⁻¹) = φ` for every `k`-linear map `φ` from the orientation line
+`k ⊗ o_V` to `S`, where `τ` is the action on the orientation line, if and only if `σ` is
+multiplication by the sign of the determinant of `g` on `V`. -/
 theorem forall_comp_baseChange_orientation_eq_iff
     {G : Type*} [Group G] {V : Type w} [NormedAddCommGroup V] [NormedSpace ℝ V]
     [FiniteDimensional ℝ V] (ρ : Representation ℝ G V) {k : Type*} [CommRing k] {S : Type*}

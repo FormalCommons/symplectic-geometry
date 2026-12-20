@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.Fundamen
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.HalfLine
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Geometry.Manifold.Boundary.Interior
 import TauCeti.Topology.Homeomorph.Action
@@ -192,12 +193,10 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   -- Read in `[0, 1)`, the local orientation of the depth interval at `t` is minus the path class.
   have hI := coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom t τ h₀ h₁
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv,
-    localHomologyIsoOfIsOpenEmbedding_hom] at hI
+    localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyMap_congr _ (ContinuousMap.mk_val_eq_subtypeVal _)] at hI
   rw [neg_eq_iff_eq_neg.mp hI.symm, TensorProduct.tmul_neg, _root_.map_neg, _root_.map_neg]
-  -- The bundled `Subtype.val` that `localHomologyIsoOfIsOpenEmbedding_hom` left in `hI`, which
-  -- the rewrite with `hnat` below must match.
-  set j : C((𝓡∂ 1).interior (normalIioOpens 1), normalIioOpens 1) :=
-    ⟨Subtype.val, continuous_subtypeVal⟩
+  set j := ContinuousMap.subtypeVal ((𝓡∂ 1).interior (normalIioOpens 1))
   have hj : j ⁻¹' {(t : normalIioOpens 1)} ⊆ {t} := fun s hs ↦ Subtype.ext hs
   have hid : ContinuousMap.id ((𝓡∂ (m + 1 + 1)).boundary S) ⁻¹' {y} ⊆ {y} := subset_rfl
   -- Naturality of the local cross product for `id × j`.
@@ -424,8 +423,8 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
           finrank_euclideanSpace_fin (c.interiorMap (y, t))).val := by
     rintro _ rfl hp'
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
-      localHomologyIsoOfIsOpenEmbedding_hom]
-    rfl
+      localHomologyIsoOfIsOpenEmbedding_hom,
+      localHomologyMap_congr _ (ContinuousMap.mk_val_eq_subtypeVal _)]
   rw [hL _ ((c.coe_interiorMap_apply (y, t)).trans hp), ← hC' _ hp]
   rw [c.collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross (m + 1) z τ
     h₀ h₁]

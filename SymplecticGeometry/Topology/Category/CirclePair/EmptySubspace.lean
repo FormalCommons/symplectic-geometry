@@ -25,11 +25,12 @@ sequence; for the equivariant chains of `Circle/Chains/Basic.lean` this is
 * `SymplecticGeometry.CirclePair.sndMulAction P`: the action of `Circle` on the subspace of `P`;
   not an instance.
 * `SymplecticGeometry.CirclePair.sndPair P` and `SymplecticGeometry.CirclePair.fstPair P`: the
-  circle pairs `(Y', ∅)` and `(Y, ∅)`, whose subspaces are empty (`isEmpty_forget_obj_sndPair_snd`,
-  `isEmpty_forget_obj_fstPair_snd`).
+  absolute circle pairs `ofSpace Y' = (Y', ∅)` and `ofSpace Y = (Y, ∅)`, whose subspaces are empty
+  (`isEmpty_forget_obj_sndPair_snd`, `isEmpty_forget_obj_fstPair_snd`).
 * `SymplecticGeometry.CirclePair.sndPairHom P : sndPair P ⟶ fstPair P` and
   `SymplecticGeometry.CirclePair.fstPairHom P : fstPair P ⟶ P`: on ambient spaces, the embedding
-  of `Y'` and the identity of `Y` (`fst_forget_map_sndPairHom`, `fst_forget_map_fstPairHom`).
+  of `Y'` and the identity of `Y` (`fst_forget_map_sndPairHom`, `fst_forget_map_fstPairHom`),
+  built with `CirclePair.ofSpaceHom` and `CirclePair.ofSpaceLift`.
 * `SymplecticGeometry.CirclePair.fstPairOfIsoOfSpace Y S hS : fstPair (of Y S hS) ≅ ofSpace Y`:
   for the circle pair `(Y, S)`, the pair `(Y, ∅)` is the absolute circle pair of `Y`, so that an
   equivariant map out of `Y` gives a morphism out of `fstPair (of Y S hS)`.
@@ -80,35 +81,55 @@ lemma sndContinuousSMul :
   letI := continuousSMul P
   (forget.obj P).isEmbedding_map.isInducing.continuousSMul continuous_id (map_sndSmul P _ _)
 
-/-- The circle pair `(Y, ∅)` of a circle pair with pair `(Y, Y')`: its ambient space with the
-same action of `Circle`, and the empty subspace. -/
+/-- The circle pair `(Y, ∅)` of a circle pair with pair `(Y, Y')`: the absolute circle pair
+`ofSpace Y` of its ambient space, with the same action of `Circle`. -/
 @[expose]
 def fstPair : CirclePair.{u} :=
   letI := mulAction P
   letI := continuousSMul P
-  of (forget.obj P).fst ∅ fun _ ↦ Set.mapsTo_empty _ _
+  ofSpace (forget.obj P).fst
 
-/-- The circle pair `(Y', ∅)` of a circle pair with pair `(Y, Y')`: its subspace with the
-restricted action of `Circle` (`sndMulAction`), and the empty subspace. -/
+/-- The circle pair `(Y', ∅)` of a circle pair with pair `(Y, Y')`: the absolute circle pair
+`ofSpace Y'` of its subspace, with the restricted action of `Circle` (`sndMulAction`). -/
 @[expose]
 def sndPair : CirclePair.{u} :=
   letI := sndMulAction P
   letI := sndContinuousSMul P
-  of (forget.obj P).snd ∅ fun _ ↦ Set.mapsTo_empty _ _
+  ofSpace (forget.obj P).snd
+
+lemma fstPair_def :
+    letI := mulAction P
+    letI := continuousSMul P
+    fstPair P = ofSpace (forget.obj P).fst :=
+  (rfl)
+
+lemma sndPair_def :
+    letI := sndMulAction P
+    letI := sndContinuousSMul P
+    sndPair P = ofSpace (forget.obj P).snd :=
+  (rfl)
 
 lemma forget_obj_fstPair :
     forget.obj (fstPair P) = TopPair.ofSubset (∅ : Set (forget.obj P).fst) :=
-  (rfl)
+  letI := mulAction P
+  letI := continuousSMul P
+  (congrArg forget.obj (fstPair_def P)).trans (forget_obj_ofSpace _)
 
 lemma forget_obj_sndPair :
     forget.obj (sndPair P) = TopPair.ofSubset (∅ : Set (forget.obj P).snd) :=
-  (rfl)
+  letI := sndMulAction P
+  letI := sndContinuousSMul P
+  (congrArg forget.obj (sndPair_def P)).trans (forget_obj_ofSpace _)
 
 instance isEmpty_forget_obj_fstPair_snd : IsEmpty (forget.obj (fstPair P)).snd :=
-  inferInstanceAs (IsEmpty (∅ : Set (forget.obj P).fst))
+  letI := mulAction P
+  letI := continuousSMul P
+  fstPair_def P ▸ isEmpty_forget_obj_ofSpace_snd _
 
 instance isEmpty_forget_obj_sndPair_snd : IsEmpty (forget.obj (sndPair P)).snd :=
-  inferInstanceAs (IsEmpty (∅ : Set (forget.obj P).snd))
+  letI := sndMulAction P
+  letI := sndContinuousSMul P
+  sndPair_def P ▸ isEmpty_forget_obj_ofSpace_snd _
 
 /-- On the ambient space `Y` of `(Y, ∅)`, `Circle` acts as on that of `P`. -/
 @[simp]
@@ -116,8 +137,7 @@ lemma fst_act_fstPair_apply (g : Circle) (x : (forget.obj (fstPair P)).fst) :
     TopPair.Hom.fst (act (fstPair P) g) x = TopPair.Hom.fst (act P g) x :=
   letI := mulAction P
   letI := continuousSMul P
-  (of_act_fst_apply (forget.obj P).fst ∅ (fun _ ↦ Set.mapsTo_empty _ _) g x).trans
-    (smul_def P g x)
+  (ofSpace_act_fst_apply (forget.obj P).fst g x).trans (smul_def P g x)
 
 /-- On the ambient space `Y'` of `(Y', ∅)`, `Circle` acts as on the subspace of `P`. -/
 @[simp]
@@ -125,8 +145,7 @@ lemma fst_act_sndPair_apply (g : Circle) (x : (forget.obj (sndPair P)).fst) :
     TopPair.Hom.fst (act (sndPair P) g) x = TopPair.Hom.snd (act P g) x :=
   letI := sndMulAction P
   letI := sndContinuousSMul P
-  (of_act_fst_apply (forget.obj P).snd ∅ (fun _ ↦ Set.mapsTo_empty _ _) g x).trans
-    (sndSmul_def P g x)
+  (ofSpace_act_fst_apply (forget.obj P).snd g x).trans (sndSmul_def P g x)
 
 /-- The equivariant map of circle pairs `(Y', ∅) ⟶ (Y, ∅)` given by the embedding of `Y'`. -/
 def sndPairHom : sndPair P ⟶ fstPair P :=
@@ -134,28 +153,27 @@ def sndPairHom : sndPair P ⟶ fstPair P :=
   letI := sndContinuousSMul P
   letI := mulAction P
   letI := continuousSMul P
-  ofHom (forget.obj P).map (map_sndSmul P) (Set.mapsTo_empty _ _)
-
-/-- The map of pairs `(Y, ∅) ⟶ (Y, Y')` given by the identity of `Y`. -/
-private def fstPairHomAux : TopPair.ofSubset (∅ : Set (forget.obj P).fst) ⟶ forget.obj P :=
-  TopPair.ofSubsetMap (𝟙 (forget.obj P).fst) (Set.mapsTo_empty _ _) ≫
-    (TopPair.isoOfSubsetRange (forget.obj P)).inv
-
-private lemma fst_fstPairHomAux : TopPair.Hom.fst (fstPairHomAux P) = 𝟙 (forget.obj P).fst := by
-  rw [fstPairHomAux, TopPair.Hom.fst_comp, TopPair.ofSubsetMap_fst,
-    TopPair.isoOfSubsetRange_inv_fst]
-  exact Category.comp_id _
+  ofSpaceHom (forget.obj P).map (map_sndSmul P)
 
 /-- The equivariant map of circle pairs `(Y, ∅) ⟶ (Y, Y')` given by the identity of `Y`. -/
 def fstPairHom : fstPair P ⟶ P :=
-  homMk (fstPairHomAux P) fun g ↦ TopPair.hom_ext_of_fst _ <| by
-    ext x
-    -- `TopPair.Hom.fst_comp` and `TopCat.comp_app`, which `rw` cannot use here: the source of
-    -- `fstPairHomAux P` is that of `act (fstPair P) g` only up to unfolding `fstPair`.
-    change TopPair.Hom.fst (fstPairHomAux P) (TopPair.Hom.fst (act (fstPair P) g) x) =
-      TopPair.Hom.fst (act P g) (TopPair.Hom.fst (fstPairHomAux P) x)
-    rw [fst_fstPairHomAux, fst_act_fstPair_apply]
-    rfl
+  letI := mulAction P
+  letI := continuousSMul P
+  ofSpaceLift (𝟙 (forget.obj P).fst) (smul_def P)
+
+lemma sndPairHom_def :
+    letI := sndMulAction P
+    letI := sndContinuousSMul P
+    letI := mulAction P
+    letI := continuousSMul P
+    sndPairHom P = ofSpaceHom (forget.obj P).map (map_sndSmul P) :=
+  (rfl)
+
+lemma fstPairHom_def :
+    letI := mulAction P
+    letI := continuousSMul P
+    fstPairHom P = ofSpaceLift (𝟙 (forget.obj P).fst) (smul_def P) :=
+  (rfl)
 
 /-- On ambient spaces, `sndPairHom P` is the embedding of the subspace of `P`. -/
 lemma fst_forget_map_sndPairHom :
@@ -164,7 +182,7 @@ lemma fst_forget_map_sndPairHom :
   let := sndContinuousSMul P
   let := mulAction P
   let := continuousSMul P
-  exact (congrArg TopPair.Hom.fst (forget_map_ofHom _ (map_sndSmul P) _)).trans
+  exact (congrArg TopPair.Hom.fst (forget_map_ofSpaceHom _ (map_sndSmul P))).trans
     (TopPair.ofSubsetMap_fst _ _)
 
 /-- On ambient spaces, `sndPairHom P` is an embedding. -/
@@ -176,8 +194,10 @@ lemma isEmbedding_fst_forget_map_sndPairHom :
 /-- On ambient spaces, `fstPairHom P` is the identity. -/
 lemma fst_forget_map_fstPairHom :
     TopPair.Hom.fst (forget.map (fstPairHom P)) = 𝟙 (forget.obj P).fst := by
-  exact (congrArg TopPair.Hom.fst (forget_map_homMk (P := fstPair P) (fstPairHomAux P) _)).trans
-    (fst_fstPairHomAux P)
+  let := mulAction P
+  let := continuousSMul P
+  ext x
+  exact forget_map_ofSpaceLift_fst_apply (𝟙 (forget.obj P).fst) (smul_def P) x
 
 /-- On ambient spaces, `fstPairHom P` is a homeomorphism: it is the identity. -/
 instance isIso_fst_forget_map_fstPairHom :
