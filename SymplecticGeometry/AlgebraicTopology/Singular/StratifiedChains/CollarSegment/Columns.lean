@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.ClosedStratumColumns
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.ClosedStratumAlongColumns
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.Basic
 
 /-!
@@ -19,7 +19,7 @@ stratum `Y = M^{≤t}`. For collar data `c` of `M^{<t}` in `Y` at `p`, the famil
 `s ↦ Subtype.val ⁻¹' c.segmentFamily s` on the strata `Iic t` of `Y`, gives the stratified chains
 of `Y` along it, of dimension `dim t` (`SymplecticGeometry.stratifiedChainsAlong`).
 This file compares their columns with those of the stratified chains of `M^{<t}` at `p` and with
-the relative chains of `(Y, Y \ c.segment)`, as `ClosedStratumColumns.lean` does for the
+the relative chains of `(Y, Y \ c.segment)`, as `Singular/ClosedStratumColumns.lean` does for the
 stratified chains of `Y` at `p`. These are the inputs of the description of the stratified
 chains of `Y` along this family as a homotopy cofiber, in a step of Pardon's proof of
 Proposition 6.2.3.
@@ -32,7 +32,8 @@ Proposition 6.2.3.
   `p`, of dimension `dim t - 1`. Only strata `s < t` occur in it, where the set of the family is
   `{p}`, so the map of chains along the family to the chains at `p`
   (`SymplecticGeometry.stratifiedChainsAlongColumnHom`) is an isomorphism on it
-  (`SymplecticGeometry.CollarChartData.preimage_val_segmentFamily_of_ne`);
+  (`SymplecticGeometry.isIso_stratifiedChainsAlongColumnHom_closedStratumPoint`, whose hypothesis
+  on the family is `SymplecticGeometry.CollarChartData.preimage_val_segmentFamily_of_ne`);
   the isomorphism is that map followed by `SymplecticGeometry.closedStratumColumnSuccIso`
   (`SymplecticGeometry.CollarChartData.segmentColumnSuccIso_hom`). Its value on each summand is
   `SymplecticGeometry.CollarChartData.ι_segmentColumnSuccIso_hom`, and it carries the first
@@ -48,8 +49,8 @@ Proposition 6.2.3.
   (`SymplecticGeometry.CollarChartData.segmentColumnZeroIso_hom_comp_map_ofSubsetMap`).
 
 Each of these is the case of this family of the statements of
-`StratifiedChains/ClosedStratumColumns.lean`, for a family that is `{p}` away from `t` and
-contains `p` at `t`: `SymplecticGeometry.closedStratumAlongColumnSuccIso` and
+`Singular/StratifiedChains/ClosedStratumAlongColumns.lean`, for a family that is `{p}` away
+from `t` and contains `p` at `t`:`SymplecticGeometry.closedStratumAlongColumnSuccIso` and
 `SymplecticGeometry.closedStratumAlongColumnZeroIso` with their lemmas.
 
 ## References
@@ -97,7 +98,7 @@ theorem preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily (s : Iic 
     (Iic t).restrictPreimage σ ⁻¹' Iic s ∩
         (fun _ : Iic t ↦ ({closedStratumPoint p} : Set (σ ⁻¹' Iic t))) s ⊆
       Subtype.val ⁻¹' c.segmentFamily s :=
-  inter_subset_right.trans (singleton_subset_iff.2 (c.mem_segmentFamily s.val))
+  preimage_Iic_inter_singleton_closedStratumPoint_subset (fun s ↦ c.mem_segmentFamily s.val) s
 
 /-- Away from `t`, the preimage of the family of the collar segment in `M^{≤t}` is `{p}`. -/
 theorem preimage_val_segmentFamily_of_ne (s : Iic t) (hs : s.val ≠ t) :

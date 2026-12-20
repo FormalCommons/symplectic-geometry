@@ -19,8 +19,9 @@ of `Y` along a family `K` of sets on its strata `Iic t`, of dimension `dim t`
 `M^{<t}` at `p` and with relative chains of `Y`, when `K s = {p}` for every stratum `s ≠ t` and
 `p ∈ K t`. These are the inputs of the description of the stratified chains of `Y` along such a
 family as a homotopy cofiber, in a step of Pardon's proof of Proposition 6.2.3. The family
-`fun _ ↦ {p}` gives the stratified chains of `Y` at `p` (`ClosedStratumColumns.lean`), and the
-preimage of the collar segment family gives those of `StratifiedChains/CollarSegment/Columns.lean`.
+`fun _ ↦ {p}` gives the stratified chains of `Y` at `p` (`Singular/ClosedStratumColumns.lean`),
+and the preimage of the collar segment family gives those of
+`Singular/StratifiedChains/CollarSegment/Columns.lean`.
 
 * `SymplecticGeometry.closedStratumAlongColumnSuccIso`: the column of index `i + 1` along `K` is
   isomorphic to the column of index `i` of the stratified chains of `M^{<t}` at `p`, of dimension
@@ -66,15 +67,22 @@ variable (p : σ ⁻¹' Iio t) {K : Iic t → Set (σ ⁻¹' Iic t)}
 
 omit [TopologicalSpace M] in
 variable {p} in
-/-- If a family `K` on the strata of the closed stratum `M^{≤t}` is `{p}` at every stratum other
-than `t` and contains `p` at `t`, then `p` lies in every set of it, so the chains along `K` map to
-the chains at `p`. -/
+/-- If `p` lies in every set of a family `K` on the strata of the closed stratum `M^{≤t}`, the
+chains along `K` map to the chains at `p`. -/
 theorem preimage_Iic_inter_singleton_closedStratumPoint_subset
+    (hp : ∀ s, closedStratumPoint p ∈ K s) (s : Iic t) :
+    (Iic t).restrictPreimage σ ⁻¹' Iic s ∩
+        (fun _ : Iic t ↦ ({closedStratumPoint p} : Set (σ ⁻¹' Iic t))) s ⊆ K s :=
+  inter_subset_right.trans (singleton_subset_iff.2 (hp s))
+
+omit [TopologicalSpace M] in
+variable {p} in
+/-- If a family `K` on the strata of the closed stratum `M^{≤t}` is `{p}` at every stratum other
+than `t` and contains `p` at `t`, then `p` lies in every set of it. -/
+theorem closedStratumPoint_mem_of_eq_singleton
     (hK : ∀ s : Iic t, s.val ≠ t → K s = {closedStratumPoint p})
     (hp : closedStratumPoint p ∈ K ⟨t, le_rfl⟩) (s : Iic t) :
-    (Iic t).restrictPreimage σ ⁻¹' Iic s ∩
-        (fun _ : Iic t ↦ ({closedStratumPoint p} : Set (σ ⁻¹' Iic t))) s ⊆ K s := by
-  refine inter_subset_right.trans (singleton_subset_iff.2 ?_)
+    closedStratumPoint p ∈ K s := by
   by_cases hs : s.val = t
   · obtain rfl : s = ⟨t, le_rfl⟩ := Subtype.ext hs
     exact hp
@@ -94,7 +102,8 @@ along `K` to the column at `p` is an isomorphism: `t` does not occur in that col
 theorem isIso_stratifiedChainsAlongColumnHom_closedStratumPoint (i : ℕ) :
     IsIso (stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
       (fun _ ↦ {closedStratumPoint p})
-      (preimage_Iic_inter_singleton_closedStratumPoint_subset hK hp) (i + 1)) :=
+      (preimage_Iic_inter_singleton_closedStratumPoint_subset
+        (closedStratumPoint_mem_of_eq_singleton hK hp)) (i + 1)) :=
   isIso_stratifiedChainsAlongColumnHom _ _ _ _ _ fun s ↦
     isIso_stratumChainsAlongHom _ _ _ fun x hx ↦ by
       rw [hK s.val (by simpa using (closedStratumColumnSuccEquiv i s).val.property.ne)] at hx
@@ -112,7 +121,8 @@ def closedStratumAlongColumnSuccIso (i : ℕ) :
   have := isIso_stratifiedChainsAlongColumnHom_closedStratumPoint p L hK hp i
   asIso (stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
       (fun _ ↦ {closedStratumPoint p})
-      (preimage_Iic_inter_singleton_closedStratumPoint_subset hK hp) (i + 1)) ≪≫
+      (preimage_Iic_inter_singleton_closedStratumPoint_subset
+        (closedStratumPoint_mem_of_eq_singleton hK hp)) (i + 1)) ≪≫
     closedStratumColumnSuccIso p L i
 
 /-- The isomorphism `closedStratumAlongColumnSuccIso` is the map of columns from the chains along
@@ -121,7 +131,8 @@ theorem closedStratumAlongColumnSuccIso_hom (i : ℕ) :
     (closedStratumAlongColumnSuccIso p L hK hp i).hom =
       stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
           (fun _ ↦ {closedStratumPoint p})
-          (preimage_Iic_inter_singleton_closedStratumPoint_subset hK hp) (i + 1) ≫
+          (preimage_Iic_inter_singleton_closedStratumPoint_subset
+            (closedStratumPoint_mem_of_eq_singleton hK hp)) (i + 1) ≫
         (closedStratumColumnSuccIso p L i).hom := by
   rw [closedStratumAlongColumnSuccIso, Iso.trans_hom, asIso_hom]
 
@@ -144,7 +155,8 @@ theorem ι_closedStratumAlongColumnSuccIso_hom (i : ℕ) {s : S} (hst : s < t)
           stratumChainsAlong C ((Iic t).restrictPreimage σ) K (L.line s.val.val) s.val)
         ⟨⟨s, hst.le⟩, hs⟩ ≫ (closedStratumAlongColumnSuccIso p L hK hp i).hom =
       stratumChainsAlongHom ((Iic t).restrictPreimage σ) K (fun _ ↦ {closedStratumPoint p})
-          (preimage_Iic_inter_singleton_closedStratumPoint_subset hK hp) (L.line s)
+          (preimage_Iic_inter_singleton_closedStratumPoint_subset
+            (closedStratumPoint_mem_of_eq_singleton hK hp)) (L.line s)
           ⟨s, hst.le⟩ ≫
         (closedStratumPieceIso p L hst).hom ≫
           biproduct.ι (fun s : {s : Iio t // dim s = dim t - 1 - ↑i} ↦
@@ -230,7 +242,8 @@ theorem closedStratumAlongColumnZeroIso_hom_comp_map_ofSubsetMap (p : σ ⁻¹' 
             (compl_subset_compl.2 (singleton_subset_iff.2 hp))) =
       stratifiedChainsAlongColumnHom (L.restrictPreimage (Iic t)) (dim t)
           (fun _ ↦ {closedStratumPoint p})
-          (preimage_Iic_inter_singleton_closedStratumPoint_subset hK hp) 0 ≫
+          (preimage_Iic_inter_singleton_closedStratumPoint_subset
+            (closedStratumPoint_mem_of_eq_singleton hK hp)) 0 ≫
         (closedStratumColumnZeroIso p L h).hom ≫
           (stratumChainsIsoOfForallLE (σ := (Iic t).restrictPreimage σ) (t := ⟨t, le_rfl⟩)
             (closedStratumPoint p) (fun x ↦ x.property) (L.line t)).hom := by
