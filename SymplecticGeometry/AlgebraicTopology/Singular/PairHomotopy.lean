@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
 
 /-!
@@ -38,20 +39,6 @@ open CategoryTheory Limits MonoidalCategory
 
 universe w v u
 
-namespace TopCat.Homotopy
-
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
-  {X Y : TopCat.{w}} {f g : X ⟶ Y}
-
-/-- The components of the singular chain homotopy of a homotopy `H` of continuous maps are those
-of the chain homotopy of the simplicial homotopy `H.toSSet` between the singular simplicial
-sets. -/
-lemma singularChainComplexFunctorObjMap_hom (H : TopCat.Homotopy f g) (R : C) (p q : ℕ) :
-    (H.singularChainComplexFunctorObjMap R).hom p q = (H.toSSet.chainComplexMap R).hom p q :=
-  (rfl)
-
-end TopCat.Homotopy
-
 namespace TopPair.Homotopy
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
@@ -66,32 +53,33 @@ lemma singularChainComplexMap_hom_comm (H : Homotopy f g) (H' : Homotopy f' g') 
     (p q : ℕ) :
     (P.singularChainComplexMap u R).f p ≫ (H'.singularChainComplexMap R).hom p q =
       (H.singularChainComplexMap R).hom p q ≫ (P'.singularChainComplexMap v R).f q := by
-  have : Epi ((P.singularChainComplexπ R).f p) :=
+  have : Epi ((P.singularChainComplexπFst R).f p) :=
     inferInstanceAs (Epi (((TopPair.toSSetPair.obj P).chainComplexπ R).f p))
+  -- The quotient maps are written with `singularChainComplexπFst`, whose source is the chains of
+  -- the ambient space, so that their composites with chain maps reassociate by `rw`.
+  have hu : SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R ≫
+      Q.singularChainComplexπFst R =
+        P.singularChainComplexπFst R ≫ P.singularChainComplexMap u R :=
+    singularChainComplexπ_pair_naturality u R
+  have hv : SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst v)) R ≫
+      Q'.singularChainComplexπFst R =
+        P'.singularChainComplexπFst R ≫ P'.singularChainComplexMap v R :=
+    singularChainComplexπ_pair_naturality v R
+  have hH : (P.singularChainComplexπFst R).f p ≫ (H.singularChainComplexMap R).hom p q =
+      (H.fst.toSSet.chainComplexMap R).hom p q ≫ (P'.singularChainComplexπFst R).f q :=
+    H.singularChainComplexMap_hom R p q
+  have hH' : (Q.singularChainComplexπFst R).f p ≫ (H'.singularChainComplexMap R).hom p q =
+      (H'.fst.toSSet.chainComplexMap R).hom p q ≫ (Q'.singularChainComplexπFst R).f q :=
+    H'.singularChainComplexMap_hom R p q
+  rw [← cancel_epi ((P.singularChainComplexπFst R).f p), ← Category.assoc,
+    ← HomologicalComplex.comp_f, ← hu, HomologicalComplex.comp_f, Category.assoc, hH',
+    reassoc_of% hH, ← HomologicalComplex.comp_f, ← hv, HomologicalComplex.comp_f]
   -- The absolute square for the ambient homotopies, followed by the quotient onto `Q'`.
   have h := H.fst.singularChainComplexFunctorObjMap_hom_comm_assoc H'.fst huv R p q
-    ((Q'.singularChainComplexπ R).f q)
+    ((Q'.singularChainComplexπFst R).f q)
   simp only [TauCeti.singularChainComplexFunctor_obj_map,
-    TopCat.Homotopy.singularChainComplexFunctorObjMap_hom] at h
-  -- The naturality squares of the quotient maps in degrees `p` and `q`. They are stated as terms:
-  -- the ambient chain complex of a pair has two forms, `TopCat.toSSet.obj P.fst` and
-  -- `(toSSetPair.obj P).right`, equal only by unfolding, so `rw` cannot split `(a ≫ b).f p`
-  -- here, while `HomologicalComplex.comp_f` holds by definition.
-  have hu : (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R).f p ≫
-      (Q.singularChainComplexπ R).f p =
-        (P.singularChainComplexπ R).f p ≫ (P.singularChainComplexMap u R).f p :=
-    HomologicalComplex.congr_hom (singularChainComplexπ_pair_naturality u R) p
-  have hv : (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst v)) R).f q ≫
-      (Q'.singularChainComplexπ R).f q =
-        (P'.singularChainComplexπ R).f q ≫ (P'.singularChainComplexMap v R).f q :=
-    HomologicalComplex.congr_hom (singularChainComplexπ_pair_naturality v R) q
-  refine (cancel_epi ((P.singularChainComplexπ R).f p)).1 ?_
-  exact ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hu).trans
-    (Category.assoc _ _ _))).symm.trans <|
-    (congrArg (_ ≫ ·) (H'.singularChainComplexMap_hom R p q)).trans <|
-    h.trans <| (congrArg (_ ≫ ·) hv).trans
-    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-      (H.singularChainComplexMap_hom R p q).symm).trans (Category.assoc _ _ _)))
+    TopCat.Homotopy.singularChainComplexFunctorObjMap] at h
+  exact h
 
 end TopPair.Homotopy
 
