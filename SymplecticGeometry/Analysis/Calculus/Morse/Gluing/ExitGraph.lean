@@ -28,9 +28,15 @@ linear box of Tau Ceti's `Analysis/Calculus/Morse/Gluing/Corner.lean`, whose str
 `TauCeti.hasStrictFDerivAt_toLp_smul_smul` gives the control used there: here Lipschitz bounds take
 the place of that derivative.
 
+## Main definitions
+
+* `SymplecticGeometry.boxExits Φ r ρ₀ t g`: the exits of the entrance disc `{(g w, w)}` after the
+  transit time `t`, that is, the points `Φ t (g w, w)` whose orbit segment over `[0, t]` stays in
+  the box.
+
 ## Main results
 
-* `SymplecticGeometry.image_closedBall_eq_setOf_flow_eq`: a map whose graph over the ball of `Eᵤ`
+* `SymplecticGeometry.image_closedBall_eq_boxExits`: a map whose graph over the ball of `Eᵤ`
   consists of exits of an entrance disc has all exits of that disc on its graph.
 * `SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`: for long transit
   times, a map whose graph over the ball is the set of exits of an entrance disc is `δ`-Lipschitz
@@ -78,32 +84,66 @@ namespace SymplecticGeometry
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
 
+omit [NormedSpace ℝ Eᵤ] in
+/-- The exits of an entrance disc through the box after the transit time `t`: the points
+`Φ t (g w, w)`, `w` in the ball of radius `ρ₀` of `Eᵤ`, whose orbit segment over `[0, t]` lies in
+the box `‖x‖, ‖y‖ ≤ r`.
+
+For `t < 0` the condition on the orbit segment is empty; the results about these sets take
+`t ≥ 0`. -/
+def boxExits (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ t : ℝ) (g : Eᵤ → Eₛ) : Set (Eₛ × Eᵤ) :=
+  {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Φ t (g w, w) = x}
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The conditions defining the exits of an entrance disc through the box. -/
+@[simp]
+theorem mem_boxExits {ρ₀ t : ℝ} {g : Eᵤ → Eₛ} {x : Eₛ × Eᵤ} :
+    x ∈ boxExits Φ r ρ₀ t g ↔ ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+        Φ t (g w, w) = x :=
+  Iff.rfl
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- For a nonnegative transit time, the exits of an entrance disc lie in the box. -/
+theorem boxExits_subset {ρ₀ t : ℝ} (ht : 0 ≤ t) (g : Eᵤ → Eₛ) :
+    boxExits Φ r ρ₀ t g ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
+  intro x hx
+  obtain ⟨w, -, hseg, rfl⟩ := mem_boxExits.1 hx
+  exact hseg t ⟨ht, le_rfl⟩
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The exit point of a glued pair with transit time in `I` is an exit of the entrance disc for
+some transit time in `I`. -/
+theorem exists_snd_mem_boxExits_of_mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ}
+    {h : Eₛ → Eᵤ} {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h) :
+    ∃ t ∈ I, q.2 ∈ boxExits Φ r ρ₀ t g := by
+  obtain ⟨t, ht, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hq
+  exact ⟨t, ht, w, hw, hseg, heq⟩
 
 /-- **A graph of exits contains every exit.** Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r`
 whose time-`s` maps, `0 < s ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates` with slope bound
 `S`, let `g₀` be an `S`-Lipschitz map on the ball of radius `ρ₀ ≤ r` of `Eᵤ` with values in the
 ball of radius `r`, and let `t ≥ 0`. If every point `(h₀ z, z)`, `‖z‖ ≤ r`, is the image under
 `Φ t` of a point `(g₀ w, w)`, `‖w‖ ≤ ρ₀`, whose orbit segment over `[0, t]` lies in the box, then
-the graph of `h₀` over the ball of radius `r` is exactly the set of these images. -/
-theorem image_closedBall_eq_setOf_flow_eq (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0}
+the graph of `h₀` over the ball of radius `r` is exactly the set `boxExits Φ r ρ₀ t g₀` of these
+images. -/
+theorem image_closedBall_eq_boxExits (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0}
     (hΦs : FlowConeEstimates Φ r S) {ρ₀ : ℝ} (hρ₀r : ρ₀ ≤ r) {g₀ : Eᵤ → Eₛ}
     (hg₀ : LipschitzOnWith S g₀ (closedBall 0 ρ₀))
     (hg₀r : MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r)) {t : ℝ} (ht : 0 ≤ t) {h₀ : Eᵤ → Eₛ}
-    (hexit : ∀ z ∈ closedBall (0 : Eᵤ) r, ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-      (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g₀ w, w) = (h₀ z, z)) :
-    (fun z ↦ (h₀ z, z)) '' closedBall 0 r =
-      {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-        (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g₀ w, w) = x} := by
+    (hexit : ∀ z ∈ closedBall (0 : Eᵤ) r, (h₀ z, z) ∈ boxExits Φ r ρ₀ t g₀) :
+    (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀ := by
   ext x
   constructor
   · rintro ⟨z, hz, rfl⟩
     exact hexit z hz
-  · rintro ⟨w, hw, hseg, rfl⟩
+  · intro hx
+    obtain ⟨w, hw, hseg, rfl⟩ := mem_boxExits.1 hx
     set z := (Φ t (g₀ w, w)).2
-    have hz : z ∈ closedBall (0 : Eᵤ) r := (hseg _ ⟨ht, le_rfl⟩).2
-    obtain ⟨w', hw', hseg', heq'⟩ := hexit z hz
+    have hz : z ∈ closedBall (0 : Eᵤ) r := (boxExits_subset ht g₀ hx).2
+    obtain ⟨w', hw', hseg', heq'⟩ := mem_boxExits.1 (hexit z hz)
     refine ⟨z, hz, ?_⟩
     dsimp only
     -- Both exits lie on the exit disc `{(x, z)}`, the graph of a constant map.
@@ -129,17 +169,15 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
     {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {δ : ℝ≥0} (hδ : 0 < δ) :
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∀ h₀ : Eᵤ → Eₛ,
-        (fun z ↦ (h₀ z, z)) '' closedBall 0 r =
-          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-            (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-            Φ t (g₀ w, w) = x} →
+        (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀ →
         LipschitzOnWith δ h₀ (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₀ z‖ ≤ δ := by
   obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r hδ
   refine ⟨T, fun g₀ hg₀ hg₀r t ht h₀ hgraph ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
   -- The graph of the λ-lemma is the graph of `h₀`.
   have hhg : EqOn h₀ g (closedBall 0 r) := fun z hz ↦ by
-    have hmem : (g z, z) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r := hgraph ▸ horb z hz
+    have hmem : (g z, z) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r :=
+      hgraph ▸ mem_boxExits.2 (horb z hz)
     obtain ⟨z', -, hz'⟩ := hmem
     obtain ⟨h1, rfl⟩ := Prod.mk.inj hz'
     exact h1
@@ -165,25 +203,18 @@ theorem norm_sub_le_of_image_closedBall_eq (hΦ : IsBoxSemiflow Φ r) {ρ₀ : �
     {h : ℝ} (hh : h ∈ Icc (0 : ℝ) 1) {δ : ℝ≥0} {h₀ h₁ : Eᵤ → Eₛ}
     (hlip : LipschitzOnWith δ h₀ (closedBall 0 r))
     (hsup : ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₀ z‖ ≤ δ)
-    (hgraph₀ : (fun z ↦ (h₀ z, z)) '' closedBall 0 r =
-      {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-        (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g₀ w, w) = x})
-    (hgraph₁ : (fun z ↦ (h₁ z, z)) '' closedBall 0 r =
-      {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-        (∀ u ∈ Icc 0 (t + h),
-          Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ (t + h) (g₀ w, w) = x})
+    (hgraph₀ : (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀)
+    (hgraph₁ : (fun z ↦ (h₁ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (t + h) g₀)
     {z : Eᵤ} (hz : z ∈ closedBall (0 : Eᵤ) r) :
     ‖h₁ z - h₀ z‖ ≤ 2 * K * δ * h := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   -- Start from the exit over `z` at time `t + h`, and go back to time `t`.
   have hmem₁ : (h₁ z, z) ∈ (fun z ↦ (h₁ z, z)) '' closedBall 0 r := ⟨z, hz, rfl⟩
   rw [hgraph₁] at hmem₁
-  obtain ⟨w, hw, hseg, heq⟩ := hmem₁
+  obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hmem₁
   have hq : Φ t (g₀ w, w) ∈ box := hseg t ⟨ht, le_add_of_nonneg_right hh.1⟩
   have hmem₀ : Φ t (g₀ w, w) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r := by
-    rw [hgraph₀]
+    rw [hgraph₀, mem_boxExits]
     exact ⟨w, hw, fun u hu ↦ hseg u ⟨hu.1, hu.2.trans (le_add_of_nonneg_right hh.1)⟩, rfl⟩
   obtain ⟨z'', hz'', hq''⟩ := hmem₀
   replace hq'' : (h₀ z'', z'') = Φ t (g₀ w, w) := hq''
@@ -234,15 +265,8 @@ theorem exists_forall_norm_sub_le_mul_of_image_closedBall_eq [CompleteSpace Eᵤ
     ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
       MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∀ h ∈ Icc (0 : ℝ) 1,
         ∀ h₀ h₁ : Eᵤ → Eₛ,
-        (fun z ↦ (h₀ z, z)) '' closedBall 0 r =
-          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-            (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-            Φ t (g₀ w, w) = x} →
-        (fun z ↦ (h₁ z, z)) '' closedBall 0 r =
-          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-            (∀ u ∈ Icc 0 (t + h),
-              Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-            Φ (t + h) (g₀ w, w) = x} →
+        (fun z ↦ (h₀ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ t g₀ →
+        (fun z ↦ (h₁ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (t + h) g₀ →
         ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₁ z - h₀ z‖ ≤ η * h := by
   -- Graphs of exits are `δ`-flat after a long transit, with `2 * K * δ ≤ η`.
   obtain ⟨δ, hδ, hKδ⟩ := exists_pos_mul_lt hη (2 * K)
@@ -292,11 +316,7 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
     (hγc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) :
     ∃ T₀ : ℝ, 0 ≤ T₀ ∧ ∃ h : P → ℝ → Eᵤ → Eₛ,
       (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)),
-        (fun z ↦ (h p τ z, z)) '' closedBall 0 r =
-          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-            (∀ u ∈ Icc 0 (-Real.log τ),
-              Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-            Φ (-Real.log τ) (γ p w, w) = x}) ∧
+        (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p)) ∧
       (∀ p, h p 0 = 0) ∧
       (∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
         LipschitzOnWith δ (h p τ) (closedBall 0 r) ∧ ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h p τ z‖ ≤ δ) ∧
@@ -329,15 +349,13 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       · simp [h, hτ]
   -- For `τ > 0`, `F` gives an exit of the disc of `p` over each `z` of the ball, on the graph.
   have hgraph : ∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)),
-      (fun z ↦ (h p τ z, z)) '' closedBall 0 r =
-        {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-          (∀ u ∈ Icc 0 (-Real.log τ), Φ u (γ p w, w) ∈ box) ∧
-          Φ (-Real.log τ) (γ p w, w) = x} := fun p hp τ hτ ↦
-    image_closedBall_eq_setOf_flow_eq hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
-      ((le_max_right _ _).trans (hlog τ hτ)) fun z hz ↦ by
-        obtain ⟨w, hw, hseg, x, -, heq, hFq⟩ :=
-          hF τ ⟨hτ.1, (hT₀ (Ioc_subset_Icc_self hτ)).2⟩ (p, z) ⟨hp, hz⟩
-        exact ⟨w, hw, hseg, by rw [hhF τ p hp z hz, hFq]; exact heq⟩
+      (fun z ↦ (h p τ z, z)) '' closedBall 0 r = boxExits Φ r ρ₀ (-Real.log τ) (γ p) :=
+    fun p hp τ hτ ↦
+      image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r (hγ p hp) (hγr p hp)
+        ((le_max_right _ _).trans (hlog τ hτ)) fun z hz ↦ by
+          obtain ⟨w, hw, hseg, x, -, heq, hFq⟩ :=
+            hF τ ⟨hτ.1, (hT₀ (Ioc_subset_Icc_self hτ)).2⟩ (p, z) ⟨hp, hz⟩
+          exact mem_boxExits.2 ⟨w, hw, hseg, by rw [hhF τ p hp z hz, hFq]; exact heq⟩
   have hjoint : ContinuousOn (fun q : (ℝ × P) × Eᵤ ↦ h q.1.2 q.1.1 q.2)
       ((Icc 0 (Real.exp (-T₀)) ×ˢ Q) ×ˢ closedBall 0 r) := by
     have hmaps : MapsTo (fun q : (ℝ × P) × Eᵤ ↦ (q.1.1, (q.1.2, q.2)))
@@ -363,12 +381,11 @@ theorem exists_graph_eq_exits [FiniteDimensional ℝ Eᵤ]
       (hτ.2.le.trans (Real.exp_le_exp.2 (neg_le_neg (le_max_left _ _)))))
     exact hTδ (γ p) (hγ p hp) (hγr p hp) _ hTτ _ (hgraph p hp τ hτ')
   · intro p hp t ht ρ₀' h' x hx
-    obtain ⟨t', rfl, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hx
+    obtain ⟨t', rfl, hexit⟩ := exists_snd_mem_boxExits_of_mem_boxGluingPairs hx
     have hτ : Real.exp (-t') ∈ Ioc 0 (Real.exp (-T₀)) :=
       ⟨Real.exp_pos _, Real.exp_le_exp.2 (neg_le_neg ht)⟩
-    have hx : (z, h' z) ∈ (fun z ↦ (h p (Real.exp (-t')) z, z)) '' closedBall 0 r := by
-      rw [hgraph p hp _ hτ, Real.log_exp, neg_neg]
-      exact ⟨w, hw, hseg, heq⟩
+    have hx : x.2 ∈ (fun z ↦ (h p (Real.exp (-t')) z, z)) '' closedBall 0 r := by
+      rwa [hgraph p hp _ hτ, Real.log_exp, neg_neg]
     obtain ⟨z', -, hz'⟩ := hx
     rw [← hz']
 
