@@ -45,15 +45,18 @@ def preimageValInter : (Subtype.val ⁻¹' t : Set s) ≃ₜ ↥(s ∩ t) where
   continuous_invFun := by fun_prop
 
 /-- As a bijection, `Homeomorph.Set.preimageValInter` is Mathlib's
-`Equiv.subtypeSubtypeEquivSubtypeInter`. -/
-@[simp]
+`Equiv.subtypeSubtypeEquivSubtypeInter`.
+
+This is a bridge for `rw`, not a `simp` lemma: its two sides have the same type only once `s ∩ t`
+is unfolded, so after rewriting with it Mathlib's simp lemmas no longer apply. -/
 theorem preimageValInter_toEquiv :
     (preimageValInter s t).toEquiv = Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ s) (· ∈ t) :=
   (rfl)
 
 /-- As a bijection, the inverse of `Homeomorph.Set.preimageValInter` is Mathlib's
-`Equiv.Set.sep`. -/
-@[simp]
+`Equiv.Set.sep`.
+
+Like `Homeomorph.Set.preimageValInter_toEquiv`, this is a bridge for `rw`, not a `simp` lemma. -/
 theorem preimageValInter_symm_toEquiv :
     (preimageValInter s t).symm.toEquiv = Equiv.Set.sep s (· ∈ t) :=
   (rfl)
