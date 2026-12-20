@@ -400,6 +400,7 @@ steps of `SymplecticGeometry.CollarChartData.localHomologyIso` (the homeomorphis
 its preimage in `M^{≤t}`, and the collar suspension onto `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)` for the
 point `q` of the collar segment at depth `1 / 2`) and by the connecting map of the triple
 `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)` with coefficients in `R`. -/
+@[reassoc]
 theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap_eq_δ
     [T2Space M] {R : C} (φ : L.line t ⟶ R) (j : ℕ) :
     homologyMap (c.closedStratumBoundaryToCollarTriple p L h hM) j ≫
