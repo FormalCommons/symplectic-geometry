@@ -27,10 +27,11 @@ than the one before (a path in `SymplecticGeometry.DimStep dim`), signs `ε j = 
 isomorphisms `Φ j m : Hⱼ(M^{≤σ p}, M^{≤σ p} \ {p}; R) ≅ Hₘ(M, M \ {p}; R)` for `i + j = m`, where
 `i = d - dim (σ p)`, such that for all morphisms `e s : L.line s ⟶ R` on the strata of dimension
 `d` that satisfy the sign condition at `p`, the map that
-`SymplecticGeometry.stratifiedChainsToPointCompl` induces in homology, read on the chains of `σ p`
-through `SymplecticGeometry.stratifiedChainsHomologyIso`, is `ε j` times the map induced by the
-composite of the coboundaries along the chain (`SymplecticGeometry.StratumLines.coboundaryPath`)
-followed by `e t` on the coefficients, followed by `Φ j m`. Neither `ε` nor `Φ` depends on `e`.
+`SymplecticGeometry.stratifiedChainsToPointComplSingularChains` induces in homology, read on the
+chains of `σ p` through `SymplecticGeometry.stratifiedChainsHomologyIso`, is `ε j` times the map
+induced by the composite of the coboundaries along the chain
+(`SymplecticGeometry.StratumLines.coboundaryPath`) followed by `e t` on the coefficients, followed
+by `Φ j m`. Neither `ε` nor `Φ` depends on `e`.
 
 In degree `j = dim (σ p)`, the homology of the chains of `σ p` is the local homology of the
 closed stratum `M^{≤σ p}` at `p` in its top degree, and the statement says that the map sends it,
@@ -52,9 +53,9 @@ of dimension `d - 1` stratified by `Iio t`, with the coboundaries into the line 
 `e t` as coefficients: the map
 `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains` followed by the change of
 coefficients along `e t` is the map of `M^{<t}` for these coefficients
-(`SymplecticGeometry.homologyMap_stratifiedChainsToPointCompl_comp`). So the induction runs over
-all spaces, posets, lines and points at once. The chain for `M^{<t}`, read in `S`
-(`SymplecticGeometry.StratumLines.restrictPreimage_coboundaryPath`), followed by the arrow into
+(`SymplecticGeometry.homologyMap_stratifiedChainsToPointComplSingularChains_comp`). So the
+induction runs over all spaces, posets, lines and points at once. The chain for `M^{<t}`, read in
+`S` (`SymplecticGeometry.StratumLines.restrictPreimage_coboundaryPath`), followed by the arrow into
 `t`, is the chain for `M`; the chains of `σ p` in `M` and in `M^{<t}` agree through
 `SymplecticGeometry.stratumChainsRestrictPreimageIso`, which commutes with the changes of
 coefficients, as
@@ -103,7 +104,7 @@ the one before, signs `ε j = ±1` and isomorphisms
 `Φ j m : Hⱼ(M^{≤σ p}, M^{≤σ p} \ {p}; R) ≅ Hₘ(M, M \ {p}; R)` for `i + j = m`, none of which
 depends on `e`, such that for every family `e t : L.line t ⟶ R` on the strata of dimension `d`
 satisfying the sign condition at `p`, the map induced in degree `m` by
-`stratifiedChainsToPointCompl`, read on the chains of `σ p` through
+`stratifiedChainsToPointComplSingularChains`, read on the chains of `σ p` through
 `stratifiedChainsHomologyIso`, is `ε j` times the map induced by the coefficients
 `(L.coboundaryPath P).hom ≫ e t`, followed by `Φ j m`.
 
@@ -123,8 +124,7 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
       ∀ (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) (j m : ℕ)
         (hm : i + j = m),
         (stratifiedChainsHomologyIso p L d h i j m hi hm).hom ≫
-            homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he ≫
-              eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) m =
+            homologyMap (stratifiedChainsToPointComplSingularChains p L d h hM hpB e he) m =
           ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
               ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j m hm).hom) := by
   induction i generalizing S dim M σ p L d B with
@@ -138,7 +138,7 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
         eqToIso (by congr 1; omega),
       fun _ ↦ .inl rfl, fun e he j m hm ↦ ?_⟩
     obtain rfl : m = j := by omega
-    rw [homologyMap_comp, ← Category.assoc,
+    rw [stratifiedChainsToPointComplSingularChains_def, homologyMap_comp, ← Category.assoc,
       stratifiedChainsHomologyIso_hom_homologyMap_stratifiedChainsToPointCompl L d h hM hpB e he hp,
       one_smul]
     simp only [StratumLines.coboundaryPath_nil, Iso.refl_hom, Category.id_comp, Iso.trans_hom,
@@ -184,9 +184,8 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
     -- change of coefficients along `e t` taken out.
     have H := H' (fun s hs ↦ L.coboundaryToTop t s hs ≫ e t htd)
       ((L.isTopSignCompatible_coboundaryToTop t p').comp (e t htd)) j (n + j) rfl
-    rw [homologyMap_stratifiedChainsToPointCompl_comp
+    rw [homologyMap_stratifiedChainsToPointComplSingularChains_comp
         (he := L.isTopSignCompatible_coboundaryToTop t p'),
-      ← stratifiedChainsToPointComplSingularChains_def,
       ← closedStratumBoundaryToBoundaryPointSingularChains_def p' L h, hcoef] at H
     -- The coefficients on the right are written as in `H`. Its two sides agree once
     -- `Set.restrictPreimage` is unfolded, so the last step is applied as a term.
@@ -204,10 +203,10 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
         (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
           (IsLowerSet.Iio t) p' ((Iio t).restrictPreimage σ p')
           ((L.coboundaryPath P).hom ≫ e t htd)).symm
-    rw [← stratifiedChainsToPointComplSingularChains_def (h := h) (hM := hM) (he := he),
+    rw [
       c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
-        p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
-    rw [reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul]
+        p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j,
+      reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul]
     beta_reduce
     rw [Iso.trans_hom, homologyMapIso_hom, Iso.symm_hom, reassoc_of% hρ, Iso.trans_hom,
       Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
@@ -245,8 +244,8 @@ theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B
     have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
         ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j (i + j) rfl).hom)) := by
       rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
-    rwa [← H e he j (i + j) rfl, homologyMap_comp, isIso_comp_left_iff,
-      isIso_comp_right_iff] at hiso
+    rwa [← H e he j (i + j) rfl, stratifiedChainsToPointComplSingularChains_def,
+      homologyMap_comp, isIso_comp_left_iff, isIso_comp_right_iff] at hiso
   · -- In degrees `m < i ≤ d`, both sides vanish.
     exact isIso_of_source_target_iso_zero _
       ((isZero_homology_stratifiedChains p L d h (by omega)).isoZero)
