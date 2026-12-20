@@ -47,22 +47,23 @@ pairs that the trace pushes chains forward along, and the trace.
   of Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualTrace`, whose module docstring says why
   they replace Pardon's unweighted pushforward: with them the traces form a cocone over the
   weighted interval arrows (`partialVirtualComplexArrow_app_comp_partialVirtualTrace`).
-* **The global trace.** The cocone of these traces in chain degrees
-  (`partialVirtualTraceCocone`) induces a chain map on the flag total
-  (`TauCeti.IntervalDiagram.totalDesc`), equal to the traces on the one-vertex flags and to zero
-  on the longer ones. Extended to cochain degrees and read in `T_B`, which vanishes above the
-  truncation degree `d + m_B + 1` of the equivariant totals
-  (`isStrictlyLE_partialVirtualChainsFunctor_obj`), it is the equivariant global trace
+* **The global trace.** The traces are compatible with the weighted interval arrows, and
+  `T_B` vanishes above the truncation degree `d + m_B + 1` of the equivariant totals
+  (`isStrictlyLE_partialVirtualChainsFunctor_obj`). So they induce a chain map from the flag total
+  to `T_B` (`TopCat.KPresheaf.intervalDiagramTotalDesc`), equal to the traces on the one-vertex
+  flags and to zero on the longer ones: the equivariant global trace
   `SymplecticGeometry.CircleEquivariantAtlas.globalTrace`. On the top partial complex `R_BB` it is
-  the trace of `R_BB` (`virtualComplexTopι_app_globalTrace`).
+  the trace of `R_BB` (`virtualComplexTopι_app_globalTrace`), by
+  `TopCat.KPresheaf.intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc`.
 
 The traces and their proofs adapt those of Tau Ceti in `TauCeti.Topology.ImplicitAtlas.Trace.Basic`:
 `TauCeti.ImplicitAtlas.Core.partialVirtualTrace`,
 `TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow_app_comp_partialVirtualTrace`,
-`TauCeti.ImplicitAtlas.Core.partialVirtualTraceCocone`, `TauCeti.ImplicitAtlas.Core.globalTrace`
-and `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_app_globalTrace`, with the invariant
-equivariant chains and the truncation degree `d + m_B + 1` in place of the invariant singular
-chains and `d + m_B`.
+and `TauCeti.ImplicitAtlas.Core.globalTrace`, with the invariant equivariant chains and the
+truncation degree `d + m_B + 1` in place of the invariant singular chains and `d + m_B`; the
+steps of Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualTraceCocone` and
+`TauCeti.ImplicitAtlas.Core.virtualComplexTopι_app_globalTrace` that do not depend on implicit
+atlases are those of `TopCat.KPresheaf.intervalDiagramTotalDesc` and its vertex lemma.
 
 The map underlying the projection is Tau Ceti's projection, preceded by the restriction from the
 preimage of `⊤` to Tau Ceti's `⊤`, both the identity of `D_(I,J,B)` on points; this file only adds
@@ -375,69 +376,34 @@ theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Fin
 /-! ### The equivariant global trace -/
 
 variable (B) in
-/-- **The cocone of equivariant traces** over the interval diagram of equivariant partial virtual
-complexes of the greatest compact set of `X/S¹` in chain degrees: its point is `T_B` restricted
-along `ComplexShape.embeddingUpIntLE (d + m_B + 1)`, `m_B = dim E_B`, and its leg at an interval
-`I ⊆ J` is the trace `|Γ_J|⁻¹ · pr_e*` of `R_IJ` (`partialVirtualTrace`), restricted the same
-way. -/
--- The body is exposed so that the point and the legs are definitionally the restricted traces:
--- the statement of `partialVirtualTraceCocone_ι_app` typechecks only then.
-@[expose]
-def partialVirtualTraceCocone :
-    Cocone ((𝒮.partialVirtualChainDiagram B k hΓ).obj (op ⊤)) where
-  pt := ((partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B)).restriction
-    (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
-  ι.app x := HomologicalComplex.restrictionMap
-    (𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
-  -- The arrows of the diagram are the restrictions of the weighted interval arrows
-  -- (`partialVirtualChainDiagram_obj_map`, `partialVirtualDiagram_map`), which the traces absorb.
-  ι.naturality _ _ _ := ((HomologicalComplex.restrictionMap_comp ..).symm.trans
-      (congrArg (HomologicalComplex.restrictionMap · _)
-        (𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _))).trans
-    (Category.comp_id _).symm
-
-/-- The leg of the cocone of equivariant traces at an interval `I ⊆ J` is the trace of `R_IJ` in
-chain degrees. -/
-@[simp]
-theorem partialVirtualTraceCocone_ι_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
-    (𝒮.partialVirtualTraceCocone B k hΓ).ι.app x = HomologicalComplex.restrictionMap
-      (𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
-        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) :=
-  (rfl)
-
-variable (B) in
 /-- **The equivariant global trace** `C_(S¹,vir)(X/S¹ rel ∂; B) ⟶ T_B` of a circle-equivariant
 implicit atlas on a compact space (Pardon, Definition 8.4.2 and equation (4.2.12)): the chain map
 from the relative equivariant virtual complex of the greatest compact set of `X/S¹` to the
 `Γ_B`-invariant equivariant chains `T_B` of the obstruction circle pair, given on the partial
 complex `R_II` of each one-vertex flag `(I)` by the trace `|Γ_I|⁻¹ · pr_e*`
-(`partialVirtualTrace`), and zero on the longer flags. It is induced on the flag total by the
-cocone of traces (`TauCeti.IntervalDiagram.totalDesc`) in chain degrees, extended to cochain
-degrees and read in `T_B`, which vanishes above degree `d + m_B + 1`
-(`isStrictlyLE_partialVirtualChainsFunctor_obj`), as Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.globalTrace` is. It differs from Pardon's map, which is the
-unweighted pushforward on the one-vertex flags and is not a chain map once a group `Γ_α` is
-nontrivial, by the weights `|Γ_I|⁻¹`. -/
+(`partialVirtualTrace`), and zero on the longer flags. It is the map out of the flag total
+induced by the traces (`TopCat.KPresheaf.intervalDiagramTotalDesc`), which applies since `T_B`
+vanishes above degree `d + m_B + 1` (`isStrictlyLE_partialVirtualChainsFunctor_obj`), and is
+built as Tau Ceti's `TauCeti.ImplicitAtlas.Core.globalTrace` is. It differs from Pardon's
+map, which is the unweighted pushforward on the one-vertex flags and is not a chain map once a
+group `Γ_α` is nontrivial, by the weights `|Γ_I|⁻¹`. -/
 def globalTrace :
     (𝒮.virtualComplex B k hΓ).obj (op ⊤) ⟶
       (partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B) :=
-  HomologicalComplex.extendMap (IntervalDiagram.totalDesc (𝒮.partialVirtualTraceCocone B k hΓ))
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
-    (asIso (((partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B)).πStupidTrunc
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))).inv
+  TopCat.KPresheaf.intervalDiagramTotalDesc (𝒮.partialVirtualDiagram B k hΓ)
+    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) (op ⊤)
+    (fun x ↦ 𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
+    fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _
 
 variable (B) in
-/-- The equivariant global trace is the extension to cochain degrees of the chain map induced on
-the flag total by the cocone of traces, read in `T_B` through its isomorphism with the extension
-of its restriction to chain degrees. -/
+/-- The equivariant global trace is the map out of the flag total induced by the traces of the
+equivariant partial virtual complexes of the greatest compact set of `X/S¹`. -/
 theorem globalTrace_def :
     𝒮.globalTrace B k hΓ =
-      HomologicalComplex.extendMap (IntervalDiagram.totalDesc (𝒮.partialVirtualTraceCocone B k hΓ))
-          (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
-        (asIso (((partialVirtualChainsFunctor ρ k d B).obj
-          (obstructionCirclePair ρ B)).πStupidTrunc
-            (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))).inv :=
+      TopCat.KPresheaf.intervalDiagramTotalDesc (𝒮.partialVirtualDiagram B k hΓ)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) (op ⊤)
+        (fun x ↦ 𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
+        fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _ :=
   (rfl)
 
 variable (B) in
@@ -447,24 +413,10 @@ one-vertex flag `(B)`, the equivariant global trace is the trace `|Γ_B|⁻¹ ·
 theorem virtualComplexTopι_app_globalTrace :
     (𝒮.virtualComplexTopι B k hΓ).app (op ⊤) ≫ 𝒮.globalTrace B k hΓ =
       𝒮.partialVirtualTrace k hΓ B (subset_refl B) := by
-  rw [virtualComplexTopι_app, globalTrace_def]
-  -- On the top value the chain map induced by the cocone is its leg, the restricted trace.
-  have h := congrArg (HomologicalComplex.extendMap · (ComplexShape.embeddingUpIntLE
-    (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))
-    (IntervalDiagram.vertexι_totalDesc (𝒮.partialVirtualTraceCocone B k hΓ) ⊤)
-  simp only [HomologicalComplex.extendMap_comp] at h
-  -- `πStupidTrunc` is natural, so the extended restricted trace is the trace read in `T_B`.
-  have hN := HomologicalComplex.πStupidTrunc_naturality
-    (𝒮.partialVirtualTrace k hΓ B (subset_refl B))
-    (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))
-  -- The intermediate complexes agree only up to unfolding the truncations and the diagram, so
-  -- `rw` cannot reassociate; the two squares are pasted by unification instead.
-  have hT := (asIso (((partialVirtualChainsFunctor ρ k d B).obj
-    (obstructionCirclePair ρ B)).πStupidTrunc
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)))).hom_inv_id
-  exact (Category.assoc _ _ _).trans ((_ ≫= ((Category.assoc _ _ _).symm.trans (h =≫ _))).trans
-    ((Category.assoc _ _ _).symm.trans ((hN =≫ _).trans ((Category.assoc _ _ _).trans
-      ((_ ≫= hT).trans (Category.comp_id _))))))
+  rw [virtualComplexTopι_def, globalTrace_def]
+  -- The vertex lemma gives the trace at the one-point interval `[⊤, ⊤]`, whose ends are `B` by
+  -- definition of `⊤` in `Set.Iic B`, so `exact` matches it with the trace of `R_BB`.
+  exact TopCat.KPresheaf.intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc _ _ ⊤ _ _ _
 
 end Trace
 
