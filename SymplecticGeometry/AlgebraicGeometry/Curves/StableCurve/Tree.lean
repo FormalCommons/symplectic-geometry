@@ -61,8 +61,11 @@ to `w` in the sense of Tau Ceti's `TauCeti.SerreGraph.Crosses`. A point `x` of t
 projects onto a component `v`, `TreeCurve.pointTowardPoint v x`: to its position on `v` when it
 lies on `v`, and otherwise to the flag point on `v` toward a component that it lies on. At a node
 both ends give the same value, since the flag point on either end toward the other is the point of
-the node on it. For a label `i`, `TreeCurve.pointToward v i` is the projection of the mark of `i`
-onto `v`. Onto a
+the node on it. These projections determine the point
+(`TreeCurve.eq_of_forall_pointTowardPoint_eq`): a point on `w` that projects onto `w` as a point
+on `u ≠ w` does is the node of the branch out of `w` toward `u`, and the other end of that node is
+one step closer to `u`. For a label `i`, `TreeCurve.pointToward v i` is the projection of the mark
+of `i` onto `v`. Onto a
 component that lies between the components of two marks, the projections of these marks are
 distinct, so onto the median of the components of three marks
 (`TauCeti.SerreGraph.IsTree.existsUnique_isBetween`) the three projections are pairwise distinct.
@@ -146,6 +149,8 @@ the previous paragraph.
   the flag point on `u` toward `w` to the flag point on `u'` toward `w'`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isBetween_iff_flagPointToward_ne`: a component lies
   between two others exactly when its flag points toward them differ.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_pointTowardPoint_eq`: a point of the
+  glued curve is determined by its projections onto the components.
 * `SymplecticGeometry.StableCurve.TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`:
   a component onto which three marks project to pairwise distinct points has at least three
   special points.
@@ -751,6 +756,39 @@ theorem pointTowardPoint_nodeOfFlag_of_ne_snd {v : C.V} {f : C.Flag} (h : v ≠ 
   rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
 
 variable {C}
+
+/-- **A point of the glued curve is determined by its projections onto the components.** Two
+points of the glued curve of a tree of spheres with the same projection onto every component are
+equal. -/
+theorem eq_of_forall_pointTowardPoint_eq {x y : GluedCurve C.data}
+    (h : ∀ v, C.pointTowardPoint v x = C.pointTowardPoint v y) : x = y := by
+  obtain ⟨⟨w, z⟩, rfl⟩ := Quotient.exists_rep x
+  obtain ⟨⟨u, z'⟩, rfl⟩ := Quotient.exists_rep y
+  -- Strong induction on the distance in the tree from `w` to `u`.
+  induction hn : (serreGraph C.data).dist w u using Nat.strong_induction_on generalizing w z with
+  | _ n ih =>
+  by_cases hwu : w = u
+  · subst hwu
+    obtain rfl : z = z' := by simpa only [pointTowardPoint_mk_self] using h w
+    rfl
+  -- Otherwise `z` is the flag point of the branch `(f, b)` out of `w` toward `u`, so the point is
+  -- the node of `f`, which is also the image of the other point of that node, one step closer to
+  -- `u`.
+  obtain ⟨⟨f, b⟩, hs, he⟩ := exists_crosses_of_ne hwu
+  have hz : flagPoint C.data (f, b) = ⟨w, z⟩ := by
+    refine Sigma.ext ((serreGraph_src _).symm.trans hs) (heq_of_eq ?_)
+    rw [← flagPointToward_eq_flagPoint hs he]
+    simpa only [pointTowardPoint_mk_self, pointTowardPoint_mk_of_ne C (Ne.symm hwu)] using
+      (h w).symm
+  have hmk : (Quotient.mk _ ⟨w, z⟩ : GluedCurve C.data) =
+      Quotient.mk _ (flagPoint C.data (f, !b)) := by
+    rw [← hz, mk_flagPoint, mk_flagPoint]
+  have hd : (serreGraph C.data).dist (flagPoint C.data (f, !b)).1 u < n := by
+    rw [← hn, ← he.isBetween_tgt.dist_add_dist, he.dist_tgt, hs, serreGraph_tgt]
+    have := (serreGraph C.data).dist_self w
+    lia
+  rw [hmk] at h ⊢
+  exact ih _ hd _ _ h rfl
 
 /-- On the component of a mark, the projection of the mark is its position. -/
 theorem pointToward_of_fst_eq {v : C.V} {i : L} (h : (C.marking.point i).1 = v) :

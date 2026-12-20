@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Sum
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
-import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 
 /-!
 # Ordered simplicial chains as functions on finite sets
@@ -137,6 +137,42 @@ theorem toFinsetFinsupp_boundary {n : ℕ} (x : OrderedSimplicialChain K ℤ (n 
       RealizationCell.card_filter_lt_vertexEmbedding]
     simp only [Finsupp.smul_single, smul_eq_mul, one_mul, mul_comm]
 
+/-- The face operator vanishes on the function of an ordered `0`-chain, whose support consists of
+singletons. -/
+@[simp]
+theorem flagFaceSum_toFinsetFinsupp_zero (x : OrderedSimplicialChain K ℤ 0) :
+    IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ 0 x) = 0 := by
+  induction x using Finsupp.induction_linear with
+  | zero => simp only [map_zero]
+  | add x y hx hy => simp only [map_add, hx, hy, add_zero]
+  | single c a =>
+    rw [toFinsetFinsupp_single]
+    exact IntervalDiagram.flagFaceSum_single_of_card_le_one c.property.le a
+
+/-- Each set in the support of the face operator applied to the function of an ordered `k`-chain
+of `K` is a face of `K` with `k` elements. -/
+theorem mem_and_card_of_mem_support_flagFaceSum {k : ℕ} (x : OrderedSimplicialChain K ℤ k)
+    {ρ : Finset ι} (hρ : ρ ∈ (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ k x)).support) :
+    ρ ∈ K ∧ #ρ = k := by
+  cases k with
+  | zero => simp at hρ
+  | succ n =>
+    rw [← toFinsetFinsupp_boundary] at hρ
+    exact mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ _) ρ hρ
+
+/-- The face operator applied twice to the function of an ordered chain gives `0`: this is
+`∂ ∘ ∂ = 0` (`TauCeti.OrderedSimplicialChain.boundary_boundary`), stated without a degree. -/
+@[simp]
+theorem flagFaceSum_flagFaceSum_toFinsetFinsupp {k : ℕ} (x : OrderedSimplicialChain K ℤ k) :
+    IntervalDiagram.flagFaceSum (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ k x)) = 0 := by
+  match k, x with
+  | 0, x => rw [flagFaceSum_toFinsetFinsupp_zero, map_zero]
+  | 1, x => rw [← toFinsetFinsupp_boundary, flagFaceSum_toFinsetFinsupp_zero]
+  | n + 2, x =>
+    rw [← toFinsetFinsupp_boundary, ← toFinsetFinsupp_boundary,
+      ← LinearMap.comp_apply (boundary ℤ n),
+      boundary_boundary, LinearMap.zero_apply, map_zero]
+
 end OrderedSimplicialChain
 
 end TauCeti
@@ -152,6 +188,35 @@ theorem mem_and_card_of_mem_support_toFinsetFinsupp {K : PreAbstractSimplicialCo
   obtain ⟨hσK, hσc⟩ := (TauCeti.OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff.1
     (LinearMap.mem_range_self _ c)) σ hσ
   exact ⟨mem_of_mem_addSingletons_of_one_lt_card hσK (by omega), hσc⟩
+
+open TauCeti.OrderedSimplicialChain in
+/-- A `k`-chain `z` of `addSingletons ι K` is a relative top cycle of `K`, as a pseudomanifold of
+dimension `k`, exactly when its function on finite sets is supported on faces of `K` and the face
+operator sends that function to one supported on the boundary subcomplex. In positive degree the
+first condition always holds; in degree `0` the second does. -/
+theorem mem_relativeTopCycles_iff_toFinsetFinsupp [LinearOrder ι]
+    {K : PreAbstractSimplicialComplex ι} {k : ℕ}
+    {z : TauCeti.OrderedSimplicialChain (addSingletons ι K) ℤ k} :
+    z ∈ K.relativeTopCycles ℤ k ↔
+      (∀ σ ∈ (toFinsetFinsupp ℤ k z).support, σ ∈ K) ∧
+        ∀ ρ ∈ (TauCeti.IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ k z)).support,
+          ρ ∈ K.pseudomanifoldBoundary k := by
+  classical
+  cases k with
+  | zero =>
+    rw [mem_relativeTopCycles_zero_iff, support_toFinsetFinsupp, flagFaceSum_toFinsetFinsupp_zero]
+    simp only [Finsupp.support_zero, notMem_empty, IsEmpty.forall_iff, implies_true, and_true,
+      mem_image, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  | succ n =>
+    rw [mem_relativeTopCycles_succ_iff]
+    refine ⟨fun h => ⟨fun σ hσ => (mem_and_card_of_mem_support_toFinsetFinsupp z hσ).1, ?_⟩,
+      fun h τ hτ => h.2 _ ?_⟩
+    · intro ρ hρ
+      rw [← toFinsetFinsupp_boundary, support_toFinsetFinsupp, mem_image] at hρ
+      obtain ⟨τ, hτ, rfl⟩ := hρ
+      exact h τ hτ
+    · rw [← toFinsetFinsupp_boundary, Finsupp.mem_support_iff, toFinsetFinsupp_apply_val]
+      exact Finsupp.mem_support_iff.mp hτ
 
 end PreAbstractSimplicialComplex
 

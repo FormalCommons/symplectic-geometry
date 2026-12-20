@@ -48,13 +48,13 @@ variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [TopologicalSpace 
 /-- The kernel of an idempotent continuous linear map `P` is the range of `1 - P`. -/
 theorem ker_eq_range_one_sub (hP : IsIdempotentElem P) : P.ker = (1 - P).range := by
   have h := LinearMap.IsIdempotentElem.ker_eq_range_one_sub
-    (isIdempotentElem_toLinearMap_iff.2 hP)
+    (IsIdempotentElem.toLinearMap hP)
   rwa [← toLinearMap_one, ← toLinearMap_sub] at h
 
 /-- The range of an idempotent continuous linear map `P` is the kernel of `1 - P`. -/
 theorem range_eq_ker_one_sub (hP : IsIdempotentElem P) : P.range = (1 - P).ker := by
   have h := LinearMap.IsIdempotentElem.range_eq_ker_one_sub
-    (isIdempotentElem_toLinearMap_iff.2 hP)
+    (IsIdempotentElem.toLinearMap hP)
   rwa [← toLinearMap_one, ← toLinearMap_sub] at h
 
 end OneSub
