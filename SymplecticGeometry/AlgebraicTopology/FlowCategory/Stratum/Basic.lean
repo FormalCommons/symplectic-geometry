@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Module
 public import SymplecticGeometry.Data.Sigma.Basic
 import Mathlib.Order.SuccPred.Archimedean
 import Mathlib.Order.SuccPred.Fin
+import Mathlib.Tactic.Linarith
 import SymplecticGeometry.Data.Fin.Range
 import SymplecticGeometry.Order.Fin.StrictMono
 import TauCeti.Algebra.BigOperators.Fin
@@ -34,6 +35,8 @@ along some of the vertices of `σ`.
 * `Stratum.strictMono_toLex_cut`: the cut pairs increase strictly in the lexicographic order of
   vertex and action (by `Stratum.a_p_lt_of_a_eq`), hence `Stratum.cut_injective`;
   `Stratum.ext_of_vertices_cuts`: a stratum is determined by its vertices and its cut pairs.
+* `Stratum.toLex_factor_lt`: a factor of a stratum other than the top one is smaller than `t` in
+  the lexicographic order of the dimension of its simplex and the difference `a q - a p`.
 * `Stratum.prod h s₁ s₂` and `Stratum.face h s`: the strata of the target of a product or a face
   map given by strata of its sources. Their factors are those of `s₁` followed by those of
   `s₂` (`Stratum.factors_prod`), and those of `s` (`Stratum.factors_face`). The vertices and
@@ -494,6 +497,59 @@ lemma codim_eq_zero_iff : s.codim = 0 ↔ s = top t := by
   have := s.ℓ_le
   rw [codim_def] at h
   exact s.eq_top_of_m_eq_one_of_ℓ_eq (by omega) (by omega)
+
+/-! ### Factors are smaller than the triple -/
+
+/-- The generator at the first cut point has the action of `t.p`. -/
+@[simp]
+lemma a_p_zero : P.a (s.p 0) = P.a t.p :=
+  Generators.a_eq_of_heq (congrArg _ ((congrArg s.j s.a_zero).trans s.j_zero)) s.p_zero
+
+/-- The generator at the last cut point has the action of `t.q`. -/
+@[simp]
+lemma a_p_last : P.a (s.p (Fin.last s.m)) = P.a t.q :=
+  Generators.a_eq_of_heq (congrArg _ ((congrArg s.j s.a_last).trans s.j_last)) s.p_last
+
+/-- On a stratum, the action of the generators does not decrease between two cut points that are
+the same vertex. -/
+lemma a_p_le_of_a_eq {k k' : Fin (s.m + 1)} (hk : k ≤ k') (h : s.a k = s.a k') :
+    P.a (s.p k) ≤ P.a (s.p k') := by
+  rcases hk.lt_or_eq with hk | rfl
+  · exact (s.a_p_lt_of_a_eq hk h).le
+  · exact le_rfl
+
+/-- A factor of a stratum other than the top stratum is smaller than `t` in the lexicographic
+order on the dimension of the simplex and then the difference `a q - a p` of the actions: either
+it has fewer vertices, or it keeps every vertex and then the stratum has another factor, with a
+single vertex, on which the action increases strictly. -/
+theorem toLex_factor_lt (hs : s ≠ top t) (i : Fin s.m) :
+    toLex ((s.factor i).n, P.a (s.factor i).q - P.a (s.factor i).p) <
+      toLex (t.n, P.a t.q - P.a t.p) := by
+  have h₁ := s.a_castSucc_le_succ i
+  have := (s.a i.succ).isLt
+  have hℓ := s.ℓ_le
+  have hn := s.n_factor i
+  rw [Prod.Lex.toLex_lt_toLex]
+  rcases Nat.lt_or_ge (s.factor i).n t.n with h | h
+  · exact .inl h
+  refine .inr ⟨by omega, ?_⟩
+  have hm : s.m ≠ 1 := fun hm ↦ hs (s.eq_top_of_m_eq_one_of_ℓ_eq hm (by omega))
+  have := s.one_le_m
+  have ha₀ : s.a 0 = s.a i.castSucc := s.a_zero.trans (Fin.ext (by simp; omega))
+  have ha₁ : s.a i.succ = s.a (Fin.last s.m) := (Fin.ext (by simp; omega)).trans s.a_last.symm
+  have h₀ := s.a_p_le_of_a_eq (Fin.zero_le _) ha₀
+  have hl := s.a_p_le_of_a_eq (Fin.le_last _) ha₁
+  rw [a_p_zero] at h₀
+  rw [a_p_last] at hl
+  rw [a_p_factor, a_q_factor]
+  rcases Nat.eq_zero_or_pos (i : ℕ) with hi | hi
+  · have := s.a_p_lt_of_a_eq (k := i.succ) (k' := Fin.last s.m)
+      (by rw [Fin.lt_def]; simp; omega) ha₁
+    rw [a_p_last] at this
+    linarith
+  · have := s.a_p_lt_of_a_eq (k := 0) (k' := i.castSucc) (by rw [Fin.lt_def]; simp; omega) ha₀
+    rw [a_p_zero] at this
+    linarith
 
 variable {t' t₁ t₂ : Triple P} {k : ℕ}
 

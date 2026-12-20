@@ -292,7 +292,7 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
 10. **Cofibrant replacement is built by well-founded induction.** The
     order on triples in which a triple precedes those whose strata contain
     it as a factor is well-founded (`FlowCategoryDiagram.wellFounded_factorLT`,
-    from the action bound and the finiteness of strata). `Q W` and every
+    from the finiteness of strata). `Q W` and every
     inductive choice of `Extension.lean` are defined by
     `WellFounded.fix` over it. The mapping cylinder of the plan is built as
     Mathlib's `CochainComplex.mappingCone` of the boundary inclusion, with
