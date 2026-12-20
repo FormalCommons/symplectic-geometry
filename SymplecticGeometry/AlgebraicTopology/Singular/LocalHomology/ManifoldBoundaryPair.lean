@@ -240,7 +240,7 @@ theorem exists_collarSuspension [T2Space X] (h : IsManifoldBoundaryPair (univ : 
   refine ⟨_, _, IsCollar.apply_half_mem_collarSegment c z,
     IsCollar.apply_half_notMem_of_inter_collarSegment_subset hc z hKB,
     Subset.antisymm (fun x hx ↦ hKB ⟨hx.2, hx.1⟩) (singleton_subset_iff.2 ⟨hpK, hp⟩), hpK,
-    (IsCollar.collarSegment_def c z ▸ image_subset_range _ _).trans hcV,
+    (IsCollar.collarSegment_subset_range c z).trans hcV,
     IsCollar.isCompact_collarSegment hc z,
     IsCollar.isZero_localHomology_collarSegment hc z R,
     IsCollar.isIso_singularHomologyδ_collarSegmentTriple hc z R, fun k ↦ ?_⟩
