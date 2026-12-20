@@ -146,7 +146,7 @@ def relativeConeHomologyZeroIso (hE : Module.finrank ℝ E = n + 1)
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf _ hX hN).homologyZeroIsoOfSheafIso
-    (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hN).symm ≪≫
+    (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
       relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)
 
 lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
@@ -156,7 +156,7 @@ lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       have := hX.weaklyLocallyCompactSpace
       (isPure_relativeConeKPresheaf _ hX hN).homologyZeroIsoOfSheafIso
-        (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hN).symm ≪≫
+        (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
           relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN) :=
   (rfl)
 

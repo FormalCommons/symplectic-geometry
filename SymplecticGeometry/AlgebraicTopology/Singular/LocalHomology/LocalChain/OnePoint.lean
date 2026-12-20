@@ -157,6 +157,13 @@ def localChainOnePointHomologyZeroKSheaf (hX : IsClosed X) (hn : finrank ℝ E =
   have := hX.weaklyLocallyCompactSpace
   (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroKSheaf
 
+lemma localChainOnePointHomologyZeroKSheaf_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
+    localChainOnePointHomologyZeroKSheaf S hX hn =
+      have := ChartedSpace.locallyCompactSpace E M
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroKSheaf :=
+  (rfl)
+
 @[simp]
 lemma localChainOnePointHomologyZeroKSheaf_obj (hX : IsClosed X) (hn : finrank ℝ E = n) :
     (localChainOnePointHomologyZeroKSheaf S hX hn).obj =
@@ -176,20 +183,9 @@ def localChainOnePointHomologyZeroSheaf (hX : IsClosed X) (hn : finrank ℝ E = 
   have := hX.weaklyLocallyCompactSpace
   (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf
 
-lemma localChainOnePointHomologyZeroSheaf_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
-    localChainOnePointHomologyZeroSheaf S hX hn =
-      have := ChartedSpace.locallyCompactSpace E M
-      have := hX.weaklyLocallyCompactSpace
-      (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
-        (localChainOnePointHomologyZeroKSheaf S hX hn) :=
-  have := ChartedSpace.locallyCompactSpace E M
-  have := hX.weaklyLocallyCompactSpace
-  (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf_def
-
 /-- `localChainOnePointHomologyZeroSheaf S hX hn` is the sheaf of the cohomology in degree `0` of
 the pure K-presheaf of local chains along `X`. -/
-lemma localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf (hX : IsClosed X)
-    (hn : finrank ℝ E = n) :
+lemma localChainOnePointHomologyZeroSheaf_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
     localChainOnePointHomologyZeroSheaf S hX hn =
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
@@ -372,7 +368,10 @@ def localChainOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X) (hn : finra
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
-      (eqToIso (localChainOnePointHomologyZeroSheaf_def S hX hn)) ≪≫
+      (eqToIso ((localChainOnePointHomologyZeroSheaf_def S hX hn).trans <|
+        (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf_def.trans <|
+          congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
+            (localChainOnePointHomologyZeroKSheaf_def S hX hn).symm)) ≪≫
     (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
       (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn) ≪≫
@@ -384,7 +383,10 @@ lemma localChainOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
-          (eqToIso (localChainOnePointHomologyZeroSheaf_def S hX hn)) ≪≫
+          (eqToIso ((localChainOnePointHomologyZeroSheaf_def S hX hn).trans <|
+            (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheaf_def.trans <|
+              congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
+                (localChainOnePointHomologyZeroKSheaf_def S hX hn).symm)) ≪≫
         (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn) ≪≫

@@ -94,6 +94,14 @@ def relativeConeOnePointHomologyZeroKSheaf (hX : IsClosed X) (hN : IsTameBoundar
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf
 
+lemma relativeConeOnePointHomologyZeroKSheaf_def (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroKSheaf S hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf :=
+  (rfl)
+
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheaf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
@@ -114,20 +122,9 @@ def relativeConeOnePointHomologyZeroSheaf (hX : IsClosed X) (hN : IsTameBoundary
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf
 
-lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
-    (hN : IsTameBoundarySubset n N) :
-    relativeConeOnePointHomologyZeroSheaf S hX hN =
-      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      have := hX.weaklyLocallyCompactSpace
-      (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
-        (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  have := hX.weaklyLocallyCompactSpace
-  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
-
 /-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf of the cohomology in degree `0`
 of the pure K-presheaf of the relative cone on `OnePoint X`. -/
-lemma relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf (hX : IsClosed X)
+lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf S hX hN =
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
@@ -292,7 +289,10 @@ def relativeConeOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X)
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
-      (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
+      (eqToIso ((relativeConeOnePointHomologyZeroSheaf_def S hX hN).trans <|
+        (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def.trans <|
+          congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
+            (relativeConeOnePointHomologyZeroKSheaf_def S hX hN).symm)) ≪≫
     (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
     (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
       (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).symm ≪≫
@@ -305,7 +305,10 @@ lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
-          (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
+          (eqToIso ((relativeConeOnePointHomologyZeroSheaf_def S hX hN).trans <|
+            (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def.trans <|
+              congrArg (TopCat.sheafEquivKSheaf _ _).inverse.obj
+                (relativeConeOnePointHomologyZeroKSheaf_def S hX hN).symm)) ≪≫
         (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coeHom_injective).app _ ≪≫
         (TopCat.sheafEquivKSheaf _ _).inverse.mapIso
           (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).symm ≪≫

@@ -132,7 +132,7 @@ def localChainOnePointHomologyZeroIso (hX : IsClosed X) (hn : finrank ℝ E = n)
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
   (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
-    (eqToIso (localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hn).symm ≪≫
+    (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
       localChainOnePointHomologyZeroSheafIso k hX hn)
 
 lemma localChainOnePointHomologyZeroIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
@@ -140,7 +140,7 @@ lemma localChainOnePointHomologyZeroIso_def (hX : IsClosed X) (hn : finrank ℝ 
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
       (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
-        (eqToIso (localChainOnePointHomologyZeroSheaf_eq_homologyZeroSheaf _ hX hn).symm ≪≫
+        (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
           localChainOnePointHomologyZeroSheafIso k hX hn) :=
   (rfl)
 
