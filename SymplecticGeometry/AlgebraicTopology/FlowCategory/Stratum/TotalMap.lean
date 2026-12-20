@@ -254,7 +254,7 @@ that stratum with `W.obj t'`. -/
 theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
     W.totalMap ((top t').face h) =
       eqToHom (W.totalObj_face h (top t')) ≫ (W.totalObjTopIso t').hom ≫ W.face h := by
-  have hv := notMem_vertices_face_top h
+  have hv := notMem_vertices_face h (top t')
   have hidx : (((top t').face h).addVertexIndex hv : ℕ) = 0 := by
     have := (((top t').face h).addVertexIndex hv).isLt
     simp only [m_face, m_top] at this

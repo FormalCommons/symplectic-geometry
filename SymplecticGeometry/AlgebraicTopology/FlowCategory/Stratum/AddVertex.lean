@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Face
 import Mathlib.Order.Fin.Tuple
 import TauCeti.Data.Fin.Basic
 
@@ -37,9 +37,9 @@ the same cut pairs [Pardon2016, §7.1].
   `Stratum.addVertexIndex_addVertex` and `Stratum.val_indexAbove_addVertex` say how adding one
   vertex changes the factor and the index of the other, and `Stratum.factor_addVertex_comm` and
   `Stratum.factors_addVertex_addVertex_of_lt` give the factors of the result.
-* `Stratum.notMem_vertices_face_top`, `Stratum.indexAbove_face_top`, `Stratum.addVertex_face_top`:
-  for a face map `h : t.IsFace k t'`, the stratum `(top t').face h` misses the vertex `k`, its first
-  vertex above `k` has index `k`, and adding `k` gives the top stratum.
+* `Stratum.indexAbove_face_top`, `Stratum.addVertex_face_top`: for a face map
+  `h : t.IsFace k t'`, the first vertex of `(top t').face h` above `k`, which that stratum misses
+  by `Stratum.notMem_vertices_face`, has index `k`, and adding `k` gives the top stratum.
 
 ## References
 
@@ -525,16 +525,10 @@ namespace Stratum
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t' : Triple P} {k : ℕ}
   (h : t.IsFace k t')
 
-/-- For a face map `h : t.IsFace k t'`, the stratum `(top t').face h` of `t` does not keep the
-vertex `k` of `t.σ`. -/
-lemma notMem_vertices_face_top :
-    (⟨k, by have := h.lt_n; omega⟩ : Fin (t.n + 1)) ∉ ((top t').face h).vertices := by
-  simp [vertices_face, vertices_top, h.range_emb]
-
 /-- For a face map `h : t.IsFace k t'`, the first kept vertex of `(top t').face h` above `k`
 has index `k`. -/
 lemma indexAbove_face_top :
-    (((top t').face h).indexAbove (notMem_vertices_face_top h) : ℕ) = k := by
+    (((top t').face h).indexAbove (notMem_vertices_face h (top t')) : ℕ) = k := by
   have hk' : k < ((top t').face h).ℓ + 1 := by
     have := h.n_eq; have := h.lt_n; simp only [ℓ_face, ℓ_top]; omega
   refine congrArg Fin.val ((((top t').face h).indexAbove_eq_iff _ ⟨k, hk'⟩).2 fun k' ↦ ?_)
@@ -543,9 +537,10 @@ lemma indexAbove_face_top :
 
 /-- For a face map `h : t.IsFace k t'`, adding the vertex `k` to `(top t').face h` gives the top
 stratum of `t`. -/
-lemma addVertex_face_top : ((top t').face h).addVertex (notMem_vertices_face_top h) = top t := by
+lemma addVertex_face_top :
+    ((top t').face h).addVertex (notMem_vertices_face h (top t')) = top t := by
   refine (codim_eq_zero_iff _).1 ?_
-  have := ((top t').face h).codim_addVertex (notMem_vertices_face_top h)
+  have := ((top t').face h).codim_addVertex (notMem_vertices_face h (top t'))
   simp only [codim_face, codim_top] at this
   omega
 
