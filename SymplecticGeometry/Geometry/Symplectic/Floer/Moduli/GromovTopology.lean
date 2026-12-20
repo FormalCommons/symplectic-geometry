@@ -8,7 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
-public import Mathlib.Topology.Sets.Compacts
+public import SymplecticGeometry.Topology.Sets.VietorisTopology
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
@@ -19,7 +20,7 @@ The Gromov topology on the moduli space of Floer trajectories is defined through
 with extra marked points: once the domain carries enough marks to be a stable curve, it is a
 fibre of the universal curve over the space of stable genus-zero curves, and trajectories can be
 compared through their graphs in the product of the universal curve with the target. This file
-introduces these marked trajectories, their graphs and their moduli set, without topology.
+introduces these marked trajectories, their graphs, their moduli space and its topology.
 
 A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
 trajectory together with `r` further marks on its domain, pairwise distinct, distinct from the
@@ -44,6 +45,17 @@ proof splits a point of the closure by the point of the glued curve below it: of
 cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), where the cluster points of `w`
 are the points of the loop.
 
+Isomorphic marked trajectories have the same graph, so the graph is a function on classes,
+`markedModuli.graph`, and a class is determined by its graph (`markedModuli.graph_injective`):
+the projection of the graph to the universal curve is the fibre over the point of the marked
+domain (`MarkedTrajectory.image_fst_graph`), so two marked trajectories with the same graph have
+isomorphic marked domains (`StableCurve.TreeCurve.nonempty_iso_iff_crossRatios_eq`), and
+`mem_graph_iff` shows that this isomorphism intertwines their maps `w`. The topology on
+`markedModuli σ p q r` is induced by `graph` from the Vietoris topology on nonempty compact sets,
+so it is defined without a metric. For any metrics on the universal curve and on the target that
+induce their topologies, it is the topology of the Hausdorff distance of graphs
+(`markedModuli.nhds_eq_hausdorff`), by Mathlib's `IsCompact.nhds_hausdorff_eq_nhds_vietoris`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
@@ -61,6 +73,8 @@ are the points of the loop.
 * `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, the
   quotient by `CategoryTheory.isIsomorphicSetoid`, with `markedModuli.mk`, `markedModuli.ind`
   and `markedModuli.lift`.
+* `SymplecticGeometry.Floer.markedModuli.graph`: the graph of a class, for compact `M`, and the
+  instance `TopologicalSpace (markedModuli σ p q r)` that it induces.
 
 ## Main results
 
@@ -83,6 +97,11 @@ are the points of the loop.
   also `MarkedTrajectory.instSubsingletonHom` for the arrows of the groupoid.
 * `SymplecticGeometry.Floer.markedModuli.mk_eq_mk_iff`: two marked trajectories have the same
   class exactly when they are isomorphic.
+* `SymplecticGeometry.Floer.markedModuli.graph_injective`: for compact Hausdorff `M`, a class is
+  determined by its graph, so that `graph` is an embedding (`markedModuli.isEmbedding_graph`)
+  and the moduli space is Hausdorff.
+* `SymplecticGeometry.Floer.markedModuli.nhds_eq_hausdorff`: the topology does not depend on the
+  metrics; for any of them, it is that of the Hausdorff distance of graphs.
 
 ## References
 
@@ -567,6 +586,186 @@ theorem lift_mk {β : Sort*} (f : MarkedTrajectory σ p q r → β)
     (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : MarkedTrajectory σ p q r) :
     lift f hf (mk x) = f x :=
   (rfl)
+
+end markedModuli
+
+/-! ### The graph of a class and the Gromov topology -/
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedTrajectory σ p q r}
+
+/-- **Isomorphic marked trajectories have the same graph**: an isomorphism of marked
+trajectories carries the punctured domain of `x` onto that of `y`
+(`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`. -/
+theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
+  refine TopologicalSpace.NonemptyCompacts.ext ?_
+  rw [coe_graph, coe_graph, ← (TrajectoryDomain.puncturedHomeomorph
+    (Trajectory.Iso.domainIso e.toHom)).surjective.range_comp]
+  refine congrArg (closure ∘ range) (funext fun z ↦ ?_)
+  rw [Function.comp_apply, TrajectoryDomain.coe_puncturedHomeomorph_apply,
+    toCurve_gluedCurveHomeomorph, Trajectory.Iso.map_puncturedHomeomorph]
+
+/-- **The projection of the graph** to the universal curve is the range of `toCurve`, for compact
+Hausdorff `M`: over a point of the punctured domain lies its point `(toCurve z, w z)`, and over a
+puncture the loop over it. -/
+theorem image_fst_graph [CompactSpace M] [T2Space M] :
+    Prod.fst '' (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) = range x.toCurve := by
+  ext c
+  constructor
+  · rintro ⟨⟨c, y⟩, h, rfl⟩
+    rcases x.mem_graph_iff.1 h with ⟨z, rfl, -⟩ | ⟨j, rfl, -⟩
+    exacts [mem_range_self _, mem_range_self _]
+  · rintro ⟨g, rfl⟩
+    by_cases hg : g ∈ x.domain.punctured
+    · exact ⟨_, x.mem_graph_iff.2 (.inl ⟨⟨g, hg⟩, rfl, rfl⟩), rfl⟩
+    · obtain ⟨j, rfl⟩ : g ∈ range x.domain.puncture := x.domain.compl_coe_punctured ▸ hg
+      exact ⟨_, x.mem_graph_iff.2 (.inr ⟨j, rfl, mem_range_self 0⟩), rfl⟩
+
+/-- Marked trajectories with the same graph have marked domains with the same point in the space
+of stable curves: the projections of their graphs are the fibres of the universal curve over
+these points. -/
+private theorem toModuli_markedDomain_eq_of_graph_eq [CompactSpace M] [T2Space M]
+    (h : x.graph = y.graph) :
+    x.markedDomain.toModuli x.isStable_markedDomain =
+      y.markedDomain.toModuli y.isStable_markedDomain := by
+  have hr : range x.toCurve = range y.toCurve := by
+    rw [← image_fst_graph, ← image_fst_graph, h]
+  obtain ⟨g, hg⟩ : x.toCurve (x.markPoint ⟨0, x.one_le⟩) ∈ range y.toCurve :=
+    hr ▸ mem_range_self _
+  rw [← proj_toCurve x (x.markPoint ⟨0, x.one_le⟩), ← hg, proj_toCurve]
+
+/-- The isomorphism of domains of trajectories underlying an isomorphism of marked domains. -/
+private def domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
+    x.domain.toTreeCurve.Iso y.domain.toTreeCurve :=
+  TreeCurve.Iso.mk' f.toIso fun l ↦ by
+    rw [AuxiliaryIso.coe_toIso, ← x.marking_point_inl, ← y.marking_point_inl]
+    exact TreeCurve.Iso.apply_point f (.inl l)
+
+private theorem toIso_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
+    (domainIsoOfMarkedDomainIso f).toIso = f.toIso :=
+  TreeCurve.Iso.toIso_mk' ..
+
+private theorem coe_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain) :
+    ⇑(domainIsoOfMarkedDomainIso f) = f.toIso :=
+  TreeCurve.Iso.coe_mk' ..
+
+/-- `toCurve` is compatible with the isomorphism of domains underlying an isomorphism of marked
+domains. -/
+private theorem toCurve_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
+    (w : GluedCurve x.domain.data) :
+    y.toCurve ((domainIsoOfMarkedDomainIso f).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
+  rw [toCurve_def, toCurve_def, toIso_domainIsoOfMarkedDomainIso]
+  exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f _ _ w
+
+/-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`. Their
+marked domains have the same point in the space of stable curves, so they are isomorphic
+(`StableCurve.TreeCurve.nonempty_iso_iff_crossRatios_eq`), compatibly with `toCurve`; at a point
+`z` of the punctured domain of `x`, the point `(toCurve z, w z)` of the graph of `y` lies over the
+image of `z`, which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value
+`w z` there. -/
+theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.graph) :
+    Nonempty (x ⟶ y) := by
+  obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_crossRatios_eq x.isStable_markedDomain
+    y.isStable_markedDomain).2 (by
+      simpa only [TreeCurve.coe_toModuli] using
+        congrArg Subtype.val (toModuli_markedDomain_eq_of_graph_eq h))
+  set ι := domainIsoOfMarkedDomainIso f
+  have hmap (z : x.domain.punctured) :
+      y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
+    have hc := toCurve_domainIsoOfMarkedDomainIso f z
+    rw [← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
+    have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
+    rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
+    · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
+    · rw [← hc] at hj
+      exact (y.domain.puncture_notMem_punctured j
+        (y.toCurve_injective hj ▸ (TrajectoryDomain.puncturedHomeomorph ι z).property)).elim
+  refine ⟨⟨⟨ι, hmap⟩, fun i ↦ ?_⟩⟩
+  rw [coe_domainIsoOfMarkedDomainIso, AuxiliaryIso.coe_toIso]
+  exact TreeCurve.Iso.apply_point f (.inr i)
+
+end MarkedTrajectory
+
+namespace markedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} [CompactSpace M]
+
+/-- **The graph of a class** of marked trajectories, for compact `M`: the graph of any of its
+marked trajectories (`graph_mk`), which does not depend on the choice
+(`MarkedTrajectory.Iso.graph_eq`). -/
+def graph : markedModuli σ p q r → TopologicalSpace.NonemptyCompacts
+    (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))) :=
+  lift (fun x ↦ x.graph) fun _ _ e ↦ MarkedTrajectory.Iso.graph_eq e
+
+/-- The graph of the class of a marked trajectory is its graph. -/
+@[simp]
+theorem graph_mk (x : MarkedTrajectory σ p q r) : graph (mk x) = x.graph :=
+  lift_mk ..
+
+/-- **A class is determined by its graph**, for compact Hausdorff `M`
+(`MarkedTrajectory.nonempty_iso_of_graph_eq`). -/
+theorem graph_injective [T2Space M] : Function.Injective (graph : markedModuli σ p q r → _) := by
+  intro c c' h
+  induction c with | h x => ?_
+  induction c' with | h y => ?_
+  rw [graph_mk, graph_mk] at h
+  exact mk_eq_mk_iff.2 (MarkedTrajectory.nonempty_iso_of_graph_eq h)
+
+/-- **The Gromov topology on marked trajectories**, for compact `M`: the topology induced by the
+graphs from the Vietoris topology on the nonempty compact subsets of the product of the universal
+curve with `M × S¹ × Δⁿ`. It is defined without a metric; for any metrics on the two factors, it
+is the topology of the Hausdorff distance of graphs (`nhds_eq_hausdorff`). -/
+instance : TopologicalSpace (markedModuli σ p q r) :=
+  .induced graph inferInstance
+
+/-- The topology on the moduli space is induced by `graph`. -/
+theorem isInducing_graph : Topology.IsInducing (graph : markedModuli σ p q r → _) :=
+  ⟨rfl⟩
+
+/-- The graph of a class depends continuously on it. -/
+@[fun_prop]
+theorem continuous_graph : Continuous (graph : markedModuli σ p q r → _) :=
+  isInducing_graph.continuous
+
+/-- For compact Hausdorff `M`, the graph is a topological embedding of the moduli space of marked
+trajectories into the nonempty compact subsets of the product of the universal curve with
+`M × S¹ × Δⁿ`. -/
+theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModuli σ p q r → _) :=
+  ⟨isInducing_graph, graph_injective⟩
+
+/-- For compact Hausdorff `M`, the moduli space of marked trajectories is Hausdorff. -/
+instance [T2Space M] : T2Space (markedModuli σ p q r) :=
+  isEmbedding_graph.t2Space
+
+/-- **The Gromov topology does not depend on the metrics.** For any pseudo-emetrics on the
+universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` and on `M × S¹ × Δⁿ` that induce
+their topologies, the neighbourhoods of a class of marked trajectories are those of the Hausdorff
+edistance of graphs, for the max-edistance on the product: the preimages under `graph` of the
+neighbourhoods of its graph for `PseudoEMetricSpace.hausdorff`. -/
+theorem nhds_eq_hausdorff (d₁ : PseudoEMetricSpace (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))))
+    (h₁ : d₁.toUniformSpace.toTopologicalSpace =
+      (inferInstance : TopologicalSpace (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)))))
+    (d₂ : PseudoEMetricSpace (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))
+    (h₂ : d₂.toUniformSpace.toTopologicalSpace =
+      (inferInstance : TopologicalSpace (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))))
+    (c : markedModuli σ p q r) :
+    𝓝 c = comap (fun c' ↦ (graph c' : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))))
+      (@nhds _ (@PseudoEMetricSpace.hausdorff _
+        (@Prod.pseudoEMetricSpaceMax _ _ d₁ d₂)).toUniformSpace.toTopologicalSpace (graph c)) := by
+  have h : (@Prod.pseudoEMetricSpaceMax _ _ d₁ d₂).toUniformSpace.toTopologicalSpace =
+      instTopologicalSpaceProd :=
+    -- The topology of the max-edistance is the product of the topologies of the factors.
+    congrArg₂ (@instTopologicalSpaceProd _ _) h₁ h₂
+  rw [isInducing_graph.nhds_eq_comap,
+    TopologicalSpace.NonemptyCompacts.nhds_eq_comap_hausdorff _ h, comap_comap]
+  -- `comap_comap` gives the comap along a composite, which is the map of the statement.
+  rfl
 
 end markedModuli
 
