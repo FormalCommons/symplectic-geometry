@@ -27,7 +27,7 @@ merge.
   of auxiliary marks; the permutation of the labels is read off from it.
 * `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: conjugation by an arrow, an isomorphism between
   the automorphism groups of its source and its target, as in Mathlib's `Equiv.permCongr` and
-  `LinearEquiv.autCongr`.
+  `AlgEquiv.autCongr`, and Tau Ceti's `LinearEquiv.autCongr`.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
@@ -109,6 +109,18 @@ theorem autCongr_symm_apply (e : AuxiliaryIso I n m m') (g : AuxiliaryAut I n m'
 @[simp]
 theorem autCongr_symm (e : AuxiliaryIso I n m m') : e.autCongr.symm = e.symm.autCongr :=
   MulEquiv.ext fun g ↦ by rw [autCongr_symm_apply, autCongr_apply, symm_symm]
+
+/-- Conjugation by the identity arrow is the identity. -/
+@[simp]
+theorem autCongr_refl : (AuxiliaryIso.refl I n m).autCongr = MulEquiv.refl _ :=
+  MulEquiv.ext fun g ↦ ext fun x ↦ by simp
+
+/-- Conjugation by a composite arrow is the composite of the conjugations. -/
+theorem autCongr_trans {ι'' Flag'' : Type*} {X'' : ι'' → Type*} [∀ i, TopologicalSpace (X'' i)]
+    [∀ i, ChartedSpace H (X'' i)] {d'' : FlagPairData ι'' Flag'' X''}
+    {m'' : Marking d'' (N ⊕ R)} (e : AuxiliaryIso I n m m') (e' : AuxiliaryIso I n m' m'') :
+    (e.trans e').autCongr = e.autCongr.trans e'.autCongr :=
+  MulEquiv.ext fun g ↦ ext fun x ↦ by simp
 
 end AuxiliaryIso
 
