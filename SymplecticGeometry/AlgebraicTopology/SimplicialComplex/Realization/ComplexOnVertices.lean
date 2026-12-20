@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # A precomplex as a simplicial complex on its own vertices
@@ -221,13 +222,11 @@ theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
     (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
     (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
       ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
-        (t := {x | x.val.support ∈ Q}) fun _ hx ↦ h hx := by
+        (t := {x | x.val.support ∈ Q})
+        (Set.ofPred_subset_ofPred.mpr fun _ hx ↦ mem_of_le_of_mem h hx) := by
   ext x : 2
-  rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply]
-  -- Not `rw` or `simp` with `ContinuousMap.inclusion_apply`: the proof `fun _ hx ↦ h hx` of the
-  -- inclusion applies `h : P ≤ Q` as a function, which is type-correct only after unfolding `≤`,
-  -- so the goal does not match the lemma at reducible transparency.
-  exact (ContinuousMap.inclusion_apply_coe (s := {y : Realization K | y.val.support ∈ P}) _ x).symm
+  rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply,
+    ContinuousMap.inclusion_apply]
 
 end PreAbstractSimplicialComplex
 
