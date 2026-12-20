@@ -19,7 +19,7 @@ degree `j + 1`, the map induced by `SymplecticGeometry.stratifiedChainsToPointCo
 the homology of the stratified chains at `p` to the local homology `Hⱼ₊₁(M, M \ {p})`, is `-1`
 times the composite of
 
-* the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` to `M^{≤t}`, with `k = 0`,
+* the restriction `SymplecticGeometry.stratifiedChainsRestrict` to `M^{≤t}`, with `k = 0`,
   read through `HomologicalComplex.extendHomologyIso`;
 * `SymplecticGeometry.closedStratumHomologyIso`, from degree `j + 1` of the stratified chains of
   `M^{≤t}` at `p` to degree `j` of those of `M^{<t}`;
@@ -104,7 +104,7 @@ finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and `dim t = d`. Let 
 `M^{<t}` in `M^{≤t}` at `p`. In each degree
 `j + 1`, the map induced by `stratifiedChainsToPointComplSingularChains` for `M` to
 `Hⱼ₊₁(M, M \ {p}; R)` is
-`-1` times: the restriction `stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
+`-1` times: the restriction `stratifiedChainsRestrict` to `M^{≤t}` (with `k = 0`, read through
 `HomologicalComplex.extendHomologyIso`), then `closedStratumHomologyIso` to degree `j` of the
 stratified chains of `M^{<t}` at `p`, then the map induced by
 `closedStratumBoundaryToBoundaryPointSingularChains` and the change of coefficients along `e t`,
@@ -114,8 +114,8 @@ This is a step of Pardon's proof of Proposition 6.2.3. The sign `-1` comes from 
 conventions of the library's homotopy cofibers. -/
 theorem homologyMap_stratifiedChainsToPointComplSingularChains_eq_neg (j : ℕ) :
     homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he) (j + 1) =
-      -(homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
-            (by simp [htd])) (j + 1) ≫
+      -(homologyMap (stratifiedChainsRestrict L d h (IsLowerSet.Iic t) (closedStratumPoint p)
+            (d' := dim t) (k := 0) (by simp [htd])) (j + 1) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
             (ComplexShape.embeddingDownNatAdd 0)

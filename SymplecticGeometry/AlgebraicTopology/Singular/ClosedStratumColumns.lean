@@ -23,6 +23,11 @@ Pardon's proof of Proposition 6.2.3.
   both are isomorphic to those of the closed stratum of `s` in `M`
   (`SymplecticGeometry.stratumChainsRestrictPreimageIso`). These isomorphisms commute with the
   stratum maps (`SymplecticGeometry.closedStratumPieceIso_hom_comp_stratumChainsMap`).
+* `SymplecticGeometry.closedStratumPointPieceIso`: `closedStratumPieceIso` at the stratum of `p`,
+  with that stratum written through `Set.restrictPreimage` on both sides, as
+  `SymplecticGeometry.stratifiedChainsHomologyIso` writes it. It is
+  `SymplecticGeometry.pointStratumChainsRestrictPreimageIso` for `Iic t` followed by the inverse
+  of that for `Iio t`.
 * `SymplecticGeometry.closedStratumColumnSuccIso`: the column of index `i + 1` of `M^{≤t}` is
   isomorphic to the column of index `i` of `M^{<t}`. Both are sums over the strata `s < t` with
   `dim s = dim t - 1 - i`, since a stratum `s ≤ t` with `dim s < dim t` is not `t`, and the
@@ -115,6 +120,48 @@ theorem closedStratumPieceIso_inv {s : S} (hst : s < t) :
         (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) (L.line s)
           ⟨s, hst.le⟩).inv :=
   (rfl)
+
+/-- `SymplecticGeometry.closedStratumPieceIso` at the stratum of `p`, with that stratum written as
+`(Iic t).restrictPreimage σ (closedStratumPoint p)` in `M^{≤t}` and as
+`(Iio t).restrictPreimage σ p` in `M^{<t}`, the forms that `stratifiedChainsHomologyIso` and
+`pointStratumChainsRestrictPreimageIso` give it. Those forms agree with `⟨σ p, _⟩` only once
+`Set.restrictPreimage` is unfolded, so that this isomorphism composes with them without
+unfolding. -/
+def closedStratumPointPieceIso :
+    stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
+        (L.line ((Iic t).restrictPreimage σ (closedStratumPoint p)))
+        ((Iic t).restrictPreimage σ (closedStratumPoint p)) ≅
+      stratumChains C ((Iio t).restrictPreimage σ) p (L.line ((Iio t).restrictPreimage σ p))
+        ((Iio t).restrictPreimage σ p) :=
+  closedStratumPieceIso p L p.property
+
+theorem closedStratumPointPieceIso_hom :
+    (closedStratumPointPieceIso p L).hom =
+      (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) L).hom ≫
+        (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv := by
+  rw [pointStratumChainsRestrictPreimageIso_def, pointStratumChainsRestrictPreimageIso_def]
+  -- The two sides differ only in writing the stratum of `p` through `Set.restrictPreimage`.
+  exact closedStratumPieceIso_hom p L p.property
+
+theorem closedStratumPointPieceIso_inv :
+    (closedStratumPointPieceIso p L).inv =
+      (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).hom ≫
+        (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p)
+          L).inv := by
+  rw [pointStratumChainsRestrictPreimageIso_def, pointStratumChainsRestrictPreimageIso_def]
+  -- As in `closedStratumPointPieceIso_hom`.
+  exact closedStratumPieceIso_inv p L p.property
+
+/-- The inverse of `pointStratumChainsRestrictPreimageIso` for `Iic t`, from the chains of the
+stratum of `p` in `M` to those in `M^{≤t}`, followed by
+`SymplecticGeometry.closedStratumPointPieceIso`, is the inverse of
+`pointStratumChainsRestrictPreimageIso` for `Iio t`. -/
+@[reassoc]
+theorem pointStratumChainsRestrictPreimageIso_inv_comp_closedStratumPointPieceIso_hom :
+    (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) L).inv ≫
+        (closedStratumPointPieceIso p L).hom =
+      (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv := by
+  rw [closedStratumPointPieceIso_hom, Iso.inv_hom_id_assoc]
 
 /-- The isomorphisms of chains of closed strata of `M^{≤t}` and `M^{<t}` commute with the stratum
 maps of the restricted lines. -/
