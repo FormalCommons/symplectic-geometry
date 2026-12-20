@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import TauCeti.Algebra.Order.Archimedean.Basic
 import SymplecticGeometry.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
@@ -56,8 +57,8 @@ The squaring step is the pointwise form of the argument of Mathlib's
 `IsSelfAdjoint.norm_pow_two_pow`, which gives `‖a ^ 2 ^ n‖ = ‖a‖ ^ 2 ^ n` for a self-adjoint
 element of a `C⋆`-ring. The constant is then removed by Tau Ceti's
 `TauCeti.le_of_forall_pow_two_pow_le`. For an inner product carried by `e`, the operators are
-conjugated by `e`, which commutes with the exponential (`NormedSpace.map_exp`) and changes the
-constant `K` only.
+conjugated by `e`, which commutes with the exponential
+(`ContinuousLinearEquiv.exp_conjContinuousAlgEquiv`) and changes the constant `K` only.
 The first step is the total-map form of Tau Ceti's `LinearPMap.IsFormalAdjoint.norm_apply_sq_le`
 for partial linear maps.
 -/
@@ -186,11 +187,9 @@ theorem norm_continuousLinearEquiv_exp_apply_projection_le
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (v : E) : ‖e (exp A (P v))‖ ≤ Real.exp (-α) * ‖e (P v)‖ := by
   let c := e.conjContinuousAlgEquiv
-  let +nondep : NormedAlgebra ℚ (E →L[ℝ] E) := .restrictScalars ℚ ℝ _
-  let +nondep : NormedAlgebra ℚ (F →L[ℝ] F) := .restrictScalars ℚ ℝ _
   have hc (B : E →L[ℝ] E) (w : F) : c B w = e (B (e.symm w)) := by
     simp [c]
-  have hexp (B : E →L[ℝ] E) : exp (c B) = c (exp B) := (map_exp c c.continuous B).symm
+  have hexp (B : E →L[ℝ] E) : exp (c B) = c (exp B) := e.exp_conjContinuousAlgEquiv B
   have hcA : ((c A : F →L[ℝ] F) : F →ₗ[ℝ] F).IsSymmetric := fun x y ↦ by
     simpa only [coe_coe, hc, e.apply_symm_apply] using hA (e.symm x) (e.symm y)
   -- The bounds pass to the conjugates by `e`, with the constant `‖e‖ * max K 0 * ‖e.symm‖`.

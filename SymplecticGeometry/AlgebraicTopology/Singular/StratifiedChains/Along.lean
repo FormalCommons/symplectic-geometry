@@ -43,7 +43,8 @@ is taken relative to the complement of a collar segment in place of the compleme
 * `SymplecticGeometry.stratumChainsAlong`: the relative singular chains of that pair with
   coefficients in an object of `C`, Tau Ceti's `TopPair.singularChainComplexFunctor`;
   `SymplecticGeometry.stratumChainsAlongToPair`: their map to the relative chains of a pair `P`
-  given by a map of pairs and a morphism of coefficients; and
+  given by a map of pairs and a morphism of coefficients, natural in that morphism
+  (`SymplecticGeometry.stratumChainsAlongToPair_comp`); and
   `SymplecticGeometry.stratumChainsAlongMap`: for `s < t` with `dim t = dim s + 1` and
   `M^{≤s} ∩ K t ⊆ K s`, the map of the inclusion of pairs with the coboundary on the
   coefficients. The composite of two of them depends only on the two ends and the composite of
@@ -182,6 +183,15 @@ theorem isIso_stratumPairAlongMap (K K' : S → Set M) {s : S} (hK : σ ⁻¹' I
     ⟨⟨y.val, y.property.1, fun hy ↦ y.property.2 (hK' ⟨y.property.1, hy⟩)⟩, Subtype.ext ?_⟩
   simp [stratumPairAlongMap_def]
 
+/-- The inclusion of the pair `(M^{≤s}, M^{≤s} \ K s)` into itself is the identity. -/
+@[simp]
+theorem stratumPairAlongMap_self (K : S → Set M) {s : S} (hK : σ ⁻¹' Iic s ∩ K s ⊆ K s) :
+    stratumPairAlongMap K K le_rfl hK = 𝟙 _ :=
+  TopPair.hom_ext_of_fst _ (by
+    rw [stratumPairAlongMap_fst, TopPair.Hom.fst_id]
+    -- The inclusion of `M^{≤s}` into itself is the identity, pointwise.
+    exact TopCat.ext fun _ ↦ rfl)
+
 omit [TopologicalSpace M] in
 /-- If a family `K` shrinks along the strata (`M^{≤s} ∩ K s' ⊆ K s` for `s < s'`), then so does
 its preimage in `σ ⁻¹' T`, for the restricted stratification by `T`. -/
@@ -230,6 +240,16 @@ theorem stratumChainsAlongToPair_add {s : S} {P : TopPair.{w}} (g : stratumPairA
     stratumChainsAlongToPair K g (f + f') =
       stratumChainsAlongToPair K g f + stratumChainsAlongToPair K g f' := by
   simp [stratumChainsAlongToPair, Preadditive.add_comp]
+
+/-- The map from the chains of a stratum along `K` for the morphism of coefficients `f ≫ φ` is the
+map for `f` followed by the change of coefficients along `φ`. -/
+@[reassoc]
+theorem stratumChainsAlongToPair_comp {s : S} {P : TopPair.{w}} (g : stratumPairAlong σ K s ⟶ P)
+    {X R R' : C} (f : X ⟶ R) (φ : R ⟶ R') :
+    stratumChainsAlongToPair K g (f ≫ φ) =
+      stratumChainsAlongToPair K g f ≫ ((TopPair.singularChainComplexFunctor C).map φ).app P := by
+  rw [stratumChainsAlongToPair_def, stratumChainsAlongToPair_def, Functor.map_comp,
+    NatTrans.comp_app, Category.assoc, Category.assoc, NatTrans.naturality]
 
 /-- The map from the chains of a stratum along `K` and `g`, followed by the map of relative chains
 of a map of pairs `g'`, is the map along `g ≫ g'`. -/
@@ -350,6 +370,15 @@ theorem isIso_stratumChainsAlongHom (R : C) {s : S} (h : σ ⁻¹' Iic s ∩ K s
   have := isIso_stratumPairAlongMap K K' (hKK' s) h
   rw [stratumChainsAlongHom_def]
   infer_instance
+
+variable (σ K) in
+/-- The map of the chains along `K` of a stratum to its chains along `K` itself is the
+identity. -/
+@[simp]
+theorem stratumChainsAlongHom_self (h : ∀ s, σ ⁻¹' Iic s ∩ K s ⊆ K s) (R : C) (s : S) :
+    stratumChainsAlongHom σ K K h R s = 𝟙 _ := by
+  rw [stratumChainsAlongHom_def, stratumPairAlongMap_self]
+  exact CategoryTheory.Functor.map_id _ _
 
 /-- The maps of the chains along `K` to the chains along `K'` commute with the stratum maps. -/
 @[reassoc]
@@ -702,6 +731,14 @@ theorem ι_stratifiedChainsAlongColumnHom [Finite S] (i : ℕ) (s : {s : S // di
           (fun s : {s : S // dim s = d - i} ↦ stratumChainsAlong C σ K' (L.line s.val) s.val)
           s := by
   rw [stratifiedChainsAlongColumnHom_def, biproduct.ι_map]
+
+/-- The map of columns from the double complex along `K` to itself is the identity. -/
+@[simp]
+theorem stratifiedChainsAlongColumnHom_self [Finite S] (h : ∀ s, σ ⁻¹' Iic s ∩ K s ⊆ K s)
+    (i : ℕ) : stratifiedChainsAlongColumnHom L d K h i = 𝟙 _ :=
+  biproduct.hom_ext' _ _ fun s ↦ by
+    rw [ι_stratifiedChainsAlongColumnHom, stratumChainsAlongHom_self, Category.id_comp,
+      Category.comp_id]
 
 /-- The map of columns from the double complex along `K` to the double complex along `K'` is an
 isomorphism when its map on the chains of each stratum of the column is one. -/
