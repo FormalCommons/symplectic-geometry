@@ -33,7 +33,8 @@ also that of the boundary diagram `FlowModule.boundaryDiagram W empty t` at `s`,
 * `FlowModule.stratumLatchingMapArrowIso W empty hs`: for a stratum `s` of `W` that is a boundary
   stratum, the latching map of `W` at `s` is isomorphic as an arrow to the latching map of
   `FlowModule.boundaryDiagram W empty t` at `s`, by the identity of `W.totalObj s` on targets
-  (`FlowModule.stratumLatchingMapArrowIso_hom_right`).
+  (`FlowModule.stratumLatchingMapArrowIso_hom_right`), and on latching objects by the colimit
+  injections (`FlowModule.ι_stratumLatchingMapArrowIso_hom_left` and its inverse).
 
 ## Implementation notes
 
@@ -132,6 +133,41 @@ lemma stratumLatchingMapArrowIso_inv_right {s : W.strata empty t}
     (W.stratumLatchingMapArrowIso empty hs).inv.right = 𝟙 _ :=
   (Functor.latchingMapArrowIso_inv_right _ _ _ _).trans
     ((Category.comp_id _).trans (eqToHom_refl _ _))
+
+variable {W empty} in
+/-- On the colimit injection at a stratum `j` of `W` strictly below `s`, the map of latching
+objects of `FlowModule.stratumLatchingMapArrowIso` is the colimit injection at `j` as a boundary
+stratum. -/
+@[reassoc (attr := simp)]
+lemma ι_stratumLatchingMapArrowIso_hom_left {s : W.strata empty t}
+    (hs : s.val ∈ W.boundaryStrata empty t)
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
+    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)]
+    (j : Set.Iio (⊤ : Set.Iic s)) :
+    colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤) j ≫
+        (W.stratumLatchingMapArrowIso empty hs).hom.left =
+      colimit.ι ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)
+        ⟨⟨j.val.val.val, mem_boundaryStrata_of_le j.val.val.property j.val.property hs⟩,
+          j.property⟩ :=
+  (Functor.ι_latchingMapArrowIso_hom_left _ _ _ _ j).trans (Category.id_comp _)
+
+variable {W empty} in
+/-- On the colimit injection at a boundary stratum `j` strictly below `s`, the inverse map of
+latching objects of `FlowModule.stratumLatchingMapArrowIso` is the colimit injection at `j` as a
+stratum of `W` below `s`. -/
+@[reassoc (attr := simp)]
+lemma ι_stratumLatchingMapArrowIso_inv_left {s : W.strata empty t}
+    (hs : s.val ∈ W.boundaryStrata empty t)
+    [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
+    [HasColimit ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)]
+    (j : Set.Iio (⊤ : Set.Iic s)) :
+    colimit.ι ((W.boundaryDiagram empty t).latchingDiagram ⟨s.val, hs⟩)
+          ⟨⟨j.val.val.val, mem_boundaryStrata_of_le j.val.val.property j.val.property hs⟩,
+            j.property⟩ ≫
+        (W.stratumLatchingMapArrowIso empty hs).inv.left =
+      colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤) j := by
+  rw [← cancel_mono (W.stratumLatchingMapArrowIso empty hs).hom.left]
+  simp
 
 end FlowModule
 
