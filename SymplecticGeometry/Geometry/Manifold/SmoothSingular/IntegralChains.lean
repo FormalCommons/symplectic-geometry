@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
+public import TauCeti.AlgebraicTopology.Singular.Coefficients.ULift
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 import SymplecticGeometry.Algebra.Homology.Additive
@@ -185,7 +186,8 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom_deRhamHom_mk {p : �
   -- after unfolding, which `rw` does not see.
   erw [HomologicalComplex.mapCyclesIso_inv_comp_cyclesMap_comp_iCycles_apply]
   rw [ConcreteCategory.comp_apply]
-  erw [TopCat.chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f]
+  erw [← TopCat.singularCochainComplexIntChainsIso_hom,
+    TopCat.chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f]
   rw [← ConcreteCategory.comp_apply _ (integrationCochain (R := ℤ) _),
     ← intCastChainMap_f_integrationCochain]
   simp only [ConcreteCategory.comp_apply]

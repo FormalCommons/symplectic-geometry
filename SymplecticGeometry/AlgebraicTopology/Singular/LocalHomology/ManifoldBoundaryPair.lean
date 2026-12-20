@@ -83,7 +83,9 @@ in degree `1`.
   for the pair `(Y, Y ∩ {y}ᶜ)` of subsets of `X`.
 * `TauCeti.IsManifoldBoundaryPair.acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem`:
   when the whole space `X` is a manifold with boundary `B`, the relative chains of
-  `(X, X ∖ {x})` are acyclic at a point `x ∈ B`.
+  `(X, X ∖ {x})` are acyclic at a point `x ∈ B`, and at a point `x ∉ B` they are exact outside
+  the dimension
+  (`exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem`, in the same namespace).
 * `TauCeti.IsManifoldBoundaryPair.exists_collarSuspension`: the collar suspension at a boundary
   point, through a segment of a local collar.
 
@@ -198,6 +200,19 @@ theorem acyclic_singularChainComplex_ofSubset_compl_singleton_of_mem
     ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R).Acyclic := fun k ↦ by
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   exact (h.isZero_singularHomology_ofInclusion_of_mem R hxB k).of_iso
+    (TopPair.singularHomologyMapIso R
+      (TopPair.ofInclusionIsoOfSubset _ mem_univ fun _ ↦ by simp) k).symm
+
+/-- **The relative chains of a manifold with boundary at an interior point are exact outside the
+dimension.** If the whole space `X` is an `n`-dimensional topological manifold with boundary `B`
+and `x ∉ B`, then the relative singular chains of `(X, X ∖ {x})` are exact in every degree
+`k ≠ n`. -/
+theorem exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem
+    (h : IsManifoldBoundaryPair (univ : Set X) B n) {x : X} (hxB : x ∉ B) {k : ℕ}
+    (hk : (k : ℤ) ≠ n) :
+    ((TopPair.ofSubset ({x}ᶜ : Set (TopCat.of X))).singularChainComplex R).ExactAt k := by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  exact (h.isZero_singularHomology_ofInclusion_of_notMem R (mem_univ x) hxB hk).of_iso
     (TopPair.singularHomologyMapIso R
       (TopPair.ofInclusionIsoOfSubset _ mem_univ fun _ ↦ by simp) k).symm
 

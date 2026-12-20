@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -212,6 +213,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   fibre of a stable tree into the fibre of the forgotten tree, and there it is the contraction.
 * `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph_of_isStable_reindex`: when the
   remaining marks keep the tree stable, forgetting the others on the fibre does not move a point.
+* `SymplecticGeometry.StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`: so forgetting them
+  is injective on that fibre.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
@@ -221,7 +224,7 @@ whose four projections are distinct, or distinct away from the last two, with cr
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
   locus meets the fibre in the image of the nodes.
 * `SymplecticGeometry.StableCurve.TreeCurve.not_isStable_reindex_some_addMark`,
-  `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_isStable_reindex_some`: forgetting the new
+  `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_mem_reindexStableLocus`: forgetting the new
   mark at a node leaves an unmarked bridge, so a point of the universal curve whose stable trees
   stay stable with the new mark forgotten is off the node locus.
 
@@ -1120,6 +1123,27 @@ theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L']
   exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
     (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
 
+omit [DecidableEq L] in
+/-- **Forgetting marks that stability does not need is injective on the fibre.** For a stable
+tree of spheres `C` and an embedding of labels `e : L' ↪ L` such that `C` with only the marks of
+the labels of `L'` is still stable, forgetting along `e.optionMap` is injective on the fibre of
+`proj` over the point of `C`: read through `fiberHomeomorph` on both sides, it is the identity of
+the glued curve (`forget_fiberHomeomorph_of_isStable_reindex`). -/
+theorem injOn_forget_of_isStable_reindex {L' : Type*} [Fintype L']
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable) (h₃ : 3 ≤ Fintype.card L)
+    (h' : 3 ≤ Fintype.card (Option L')) :
+    Set.InjOn (StableCurve.forget e.optionMap h') (proj h₃ ⁻¹' {C.toModuli hC}) := by
+  classical
+  intro w hw w' hw' hww'
+  obtain ⟨x, hx⟩ := (fiberHomeomorph hC).surjective ⟨w, hw⟩
+  obtain ⟨x', hx'⟩ := (fiberHomeomorph hC).surjective ⟨w', hw'⟩
+  have hw₁ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x
+  have hw₂ := forget_fiberHomeomorph_of_isStable_reindex e hC h h' x'
+  rw [hx] at hw₁
+  rw [hx'] at hw₂
+  have : x = x' := (fiberHomeomorph h).injective (Subtype.ext (hw₁.symm.trans (hww'.trans hw₂)))
+  rw [← Subtype.mk.injEq (p := (· ∈ proj h₃ ⁻¹' {C.toModuli hC})) w hw w' hw', ← hx, ← hx', this]
+
 /-- **`fiberHomeomorph` commutes with isomorphisms.** For an isomorphism `f` between stable trees
 of spheres `C` and `C'`, which have the same point (`toModuli_eq_of_iso`) and hence the same
 fibre of `proj`, `fiberHomeomorph` of `C'` at the image under `f` of a point `x` of the glued
@@ -1364,11 +1388,11 @@ variable {L : Type*} [Fintype L]
 /-- **Where forgetting the moving point keeps the tree stable, the point is not a node.** A point
 `w` of the universal curve `Moduli (Option L)` whose stable trees stay stable with the mark `none`
 forgotten is not in the node locus. -/
-theorem notMem_nodeLocus_of_isStable_reindex_some {w : Moduli (Option L)}
-    (hw : ∀ (C : TreeCurve (Option L)) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex Function.Embedding.some).IsStable) :
+theorem notMem_nodeLocus_of_mem_reindexStableLocus {w : Moduli (Option L)}
+    (hw : w ∈ reindexStableLocus (Function.Embedding.some : L ↪ Option L)) :
     w ∉ nodeLocus L := by
   classical
+  rw [mem_reindexStableLocus_iff] at hw
   intro hwn
   obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq w
   have hL : 3 ≤ Fintype.card L := by

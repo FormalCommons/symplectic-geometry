@@ -344,6 +344,18 @@ theorem stable_def :
 theorem unstable_def :
     B.unstable = B.P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) := (rfl)
 
+/-- A tangent vector at the critical point lies in the stable subspace of a box chart exactly when
+its reading in the model space lies in the range of the projection `P`. -/
+theorem mem_stable_iff {v : TangentSpace 𝓘(ℝ, E) c} :
+    v ∈ B.stable ↔ tangentSpaceCastModel 𝓘(ℝ, E) c v ∈ range B.P := by
+  simp [stable_def]
+
+/-- A tangent vector at the critical point lies in the unstable subspace of a box chart exactly
+when the projection `P` kills its reading in the model space. -/
+theorem mem_unstable_iff {v : TangentSpace 𝓘(ℝ, E) c} :
+    v ∈ B.unstable ↔ B.P (tangentSpaceCastModel 𝓘(ℝ, E) c v) = 0 := by
+  simp [unstable_def]
+
 /-- The stable and unstable subspaces of a box chart are complements. -/
 theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
   rw [stable_def, unstable_def]
