@@ -265,8 +265,6 @@ theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
 universal curve with `M × S¹ × Δⁿ`, which is compact once `M` is. -/
 theorem isCompact_graph [CompactSpace M] :
     IsCompact (closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))) := by
-  have : CompactSpace (orderPolytope (Fin n)) :=
-    isCompact_iff_compactSpace.1 isCompact_orderPolytope
   exact isClosed_closure.isCompact
 
 /-- **The graph of a marked trajectory**, for compact `M`: the closure in the product of the
