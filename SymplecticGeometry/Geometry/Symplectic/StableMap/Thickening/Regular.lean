@@ -14,7 +14,6 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLine
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
 import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
-import TauCeti.Topology.Homeomorph.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
@@ -76,7 +75,8 @@ mark this is the continuation of a transverse intersection point,
 `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`, applied on the
 component of the mark, where `u` is jointly smooth; on the rest of the closure of the
 neighbourhood of the mark, a compact set that `x.u` sends off the divisor, `u t` stays off the
-divisor for small `t` by joint continuity (Tau Ceti's `continuous_prod_sigma`).
+divisor for small `t` by joint continuity
+(`SymplecticGeometry.StableMap.IsSmoothFamily.continuous_uncurry`).
 
 Along an unfolding `w` of a chart at `b`, the pullback at a point `z` of the curve over `b`, off
 its flag points, for the constant map with value `q`, is smooth jointly in the position `y` of the
@@ -855,12 +855,11 @@ private theorem exists_continuousAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (
     · subst hjk
       exact hzW (mem_interior_iff_mem_nhds.2 hW')
     · exact x.point_inr_notMem_closure_markNbhd w α hjk hzc
-  have hcl : IsClosed D.carrier := hp ▸ (isCompact_range (map_continuous p.ι)).isClosed
+  have hcl : IsClosed D.carrier := D.isCompact_carrier.isClosed
   have hK : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ z ∈ K, u t z ∉ D.carrier :=
     (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
-      fun z hz ↦ (continuous_prod_sigma (F := fun q : ℝ × (Σ i, x.curve.X i) ↦ u q.1 q.2)
-        fun i ↦ (isSmoothFamily_iff.1 hu i).continuous).continuousAt.preimage_mem_nhds
-        (hcl.isOpen_compl.mem_nhds (h0 ▸ hKu z hz))
+      fun z hz ↦ hu.continuous_uncurry.continuousAt.preimage_mem_nhds (x := (0, z))
+        (hcl.isOpen_compl.mem_nhds (by rw [Function.uncurry_apply_pair, h0]; exact hKu z hz))
   refine ⟨Z, hZ0, hZc, ?_⟩
   filter_upwards [hVo.mem_nhds hV0, hK, hZc.preimage_mem_nhds
     ((x.isOpen_markNbhd w α k).mem_nhds (hZ0 ▸ x.point_inr_mem_markNbhd w α k))]
