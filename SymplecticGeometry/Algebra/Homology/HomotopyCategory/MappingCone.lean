@@ -67,11 +67,13 @@ Precomposed with a functor `H`, the mapping cone functor of `τ` is that of the 
 transformation `H ◁ τ` (`CategoryTheory.NatTrans.comp_mappingConeFunctor`); whiskered by `H`, the
 map of mapping cone functors of a square and the inclusion of the target in the mapping cone
 functor are those of the whiskered data
-(`CategoryTheory.NatTrans.whiskerLeft_mappingConeFunctorMap`,
-`whiskerLeft_mappingConeInrShortComplex_f`). The map of mapping cone functors commutes with the
-inclusions of the targets, the first maps of Tau Ceti's
-`CategoryTheory.NatTrans.mappingConeInrShortComplex`
-(`CategoryTheory.NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap`).
+(`CategoryTheory.NatTrans.whiskerLeft_mappingConeFunctorMap`, `whiskerLeft_mappingConeInr`).
+That inclusion, `CategoryTheory.NatTrans.mappingConeInr τ : G ⟶ mappingConeFunctor τ`, is the
+first map of Tau Ceti's `CategoryTheory.NatTrans.mappingConeInrShortComplex`
+(`CategoryTheory.NatTrans.mappingConeInrShortComplex_f_eq`), typed with source `G` and target
+`mappingConeFunctor τ` rather than the objects of the short complex, so that its commutation
+with the map of mapping cone functors is a simp lemma
+(`CategoryTheory.NatTrans.mappingConeInr_comp_mappingConeFunctorMap`).
 
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
@@ -481,24 +483,46 @@ lemma whiskerLeft_mappingConeFunctorMap {E : Type*} [Category* E] (H : E ⥤ D) 
         (by rw [← Functor.whiskerLeft_comp, comm, Functor.whiskerLeft_comp]) :=
   (rfl)
 
-/-- The inclusion `G ⟶ mappingConeFunctor τ` of the target (the first map of
-`mappingConeInrShortComplex`), whiskered by a functor `H : E ⥤ D`, is the inclusion of `H ⋙ G` in
-the mapping cone functor of `H ◁ τ` (`comp_mappingConeFunctor`). -/
-lemma whiskerLeft_mappingConeInrShortComplex_f {E : Type*} [Category* E] (H : E ⥤ D) :
-    Functor.whiskerLeft H (mappingConeInrShortComplex τ).f =
-      (mappingConeInrShortComplex (Functor.whiskerLeft H τ)).f :=
+/-- The inclusion `G ⟶ mappingConeFunctor τ` of the target of `τ : F ⟶ G` in its mapping cone
+functor: at `X`, the inclusion `mappingCone.inr (τ.app X)`. It is the first map of Tau Ceti's
+`mappingConeInrShortComplex τ` (`mappingConeInrShortComplex_f_eq`), with its source and target
+stated as `G` and `mappingConeFunctor τ`. -/
+@[expose]
+noncomputable def mappingConeInr (τ : F ⟶ G) : G ⟶ mappingConeFunctor τ :=
+  (mappingConeInrShortComplex τ).f
+
+/-- At each object, `mappingConeInr τ` is the inclusion of the target in the mapping cone. -/
+@[simp]
+lemma mappingConeInr_app (τ : F ⟶ G) (X : D) :
+    (mappingConeInr τ).app X = mappingCone.inr (τ.app X) :=
+  (rfl)
+
+/-- The first map of Tau Ceti's `mappingConeInrShortComplex τ` is `mappingConeInr τ`. -/
+-- Not a simp lemma: the type of the left side is stated through the objects of the short
+-- complex, which are `G` and `mappingConeFunctor τ` only after unfolding, and rewriting with it
+-- would leave them in the composites around it, where `simp` cannot use lemmas about
+-- `mappingConeInr τ`.
+lemma mappingConeInrShortComplex_f_eq (τ : F ⟶ G) :
+    (mappingConeInrShortComplex τ).f = mappingConeInr τ :=
+  (rfl)
+
+/-- The inclusion `mappingConeInr τ : G ⟶ mappingConeFunctor τ`, whiskered by a functor
+`H : E ⥤ D`, is the inclusion of `H ⋙ G` in the mapping cone functor of `H ◁ τ`
+(`comp_mappingConeFunctor`). -/
+lemma whiskerLeft_mappingConeInr {E : Type*} [Category* E] (H : E ⥤ D) (τ : F ⟶ G) :
+    Functor.whiskerLeft H (mappingConeInr τ) = mappingConeInr (Functor.whiskerLeft H τ) :=
   (rfl)
 
 /-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'` commutes
-with the inclusions `G ⟶ mappingConeFunctor τ` and `G' ⟶ mappingConeFunctor τ'` of the targets
-(the first maps of `mappingConeInrShortComplex`): their composites are `β` followed by the
-inclusion of `G'`. -/
-@[reassoc]
-lemma mappingConeInrShortComplex_f_comp_mappingConeFunctorMap :
-    (mappingConeInrShortComplex τ).f ≫ mappingConeFunctorMap α β comm =
-      β ≫ (mappingConeInrShortComplex τ').f := by
-  -- In each degree the components are those of `mappingCone.inr` and `mappingCone.map`, and the
-  -- statement is Tau Ceti's `mappingCone.inr_f_map_f`.
+with the inclusions `mappingConeInr τ` and `mappingConeInr τ'` of the targets: their composites
+are `β` followed by the inclusion of `G'`. -/
+@[reassoc (attr := simp)]
+lemma mappingConeInr_comp_mappingConeFunctorMap :
+    mappingConeInr τ ≫ mappingConeFunctorMap α β comm = β ≫ mappingConeInr τ' := by
+  -- In each degree the statement is Tau Ceti's `mappingCone.inr_f_map_f`. It is applied by
+  -- `exact`: the components `mappingConeInr_app` and `mappingConeFunctorMap_app` have the target
+  -- `(mappingConeFunctor τ).obj X`, which is `mappingCone (τ.app X)` only after unfolding, so
+  -- rewriting with them leaves composites that are type-correct only up to that unfolding.
   ext X p
   exact mappingCone.inr_f_map_f (τ.app X) (τ'.app X) (α.app X) (β.app X)
     (by simpa using congr_app comm X) p

@@ -60,9 +60,9 @@ is homological, and the finiteness of the automorphisms of a compact Riemann sur
 higher genus. For curves whose components are given as biholomorphic to the Riemann sphere the
 two agree (`SymplecticGeometry.IsPrestableDomain.isStableDomainCurve_iff_finite_ordered`, from
 `TauCeti.NodalGluing.AuxiliaryAut.finite_ordered_iff_isStable_dualGraph`). In general, the
-finiteness for a point of `curveModuli` follows from the Deligne–Mumford hypothesis, since a
-chart through it has a finite group whose stabilizers are the automorphism groups of the fibres
-(`SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`).
+finiteness for a point of `curveModuli` follows from the properties of the Deligne–Mumford spaces
+assumed in `SymplecticGeometry/Geometry/Symplectic/StableMap/DeligneMumford.lean`, since a chart
+through it has a finite group whose stabilizers are the automorphism groups of the fibres.
 
 The charts of the Deligne–Mumford spaces are families of such curves over manifolds. The
 structure `SymplecticGeometry.NodalCurveFamily I B X Y` is the underlying geometric object, a
@@ -137,9 +137,6 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   `curveModuli g n r → curveModuli g n 0`, for `2 < 2g + n`, induced by
   `TauCeti.NodalGluing.AuxiliaryMarkedCurve.stabilize`, which forgets the auxiliary marks and
   contracts genus-zero tails and bridges until no contraction step applies.
-* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
-  Deligne–Mumford spaces assumed here: charts cover the stable curves, their classifying maps are
-  open, `curveModuli g n 0` is compact and Hausdorff, and `forgetStabilize` is continuous.
 
 ## Main results
 
@@ -187,15 +184,11 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   to it (`CurveChart.finite_auxiliaryAut_of_auxiliaryIso`).
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
+* `SymplecticGeometry.CurveChart.exists_smul_fibreHomeomorph_eq`: every arrow from the curve over
+  `b` to the curve over `b'` acts on the total space as an element of the group sending `b` to `b'`.
 * `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
   open sets of, and continuous maps out of, the stable curves are tested on the charts; in
   particular `SymplecticGeometry.CurveChart.continuous_classify`.
-* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
-  the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
-  onto an open set of stable curves.
-* `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_auxiliaryAut`,
-  `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.finite_ordered`: under the
-  Deligne–Mumford hypothesis, a stable curve has finitely many automorphisms.
 
 ## References
 
@@ -1106,6 +1099,23 @@ the homomorphism `stabilizerToAut b` is a bijection onto all of
 theorem bijective_stabilizerToAut (b : c.B) : Function.Bijective (c.stabilizerToAut b) :=
   c.bijective_fibreIso b
 
+/-- **Every arrow between two curves of a chart is the action of an element of its group**: for
+an arrow `f` from the curve over `b` to the curve over `b'`, some `δ : Γ` sends `b` to `b'` and
+acts on the fibre over `b` as `f` does. -/
+theorem exists_smul_fibreHomeomorph_eq {b b' : c.B} (f : c.fibre b ⟶ c.fibre b') :
+    ∃ δ : c.Γ, δ • b = b' ∧ ∀ z, δ • (c.fibreHomeomorph b z : c.X) =
+      c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) := by
+  obtain ⟨γ, hγ⟩ := (c.isIsomorphic_fibre_iff b b').mp ⟨asIso f⟩
+  obtain ⟨σ, hσ⟩ := (c.bijective_stabilizerToAut b).2
+    (f ≫ inv (c.fibreIso γ b ≫ eqToHom (congrArg c.fibre hγ)) : c.fibre b ⟶ c.fibre b)
+  have hf : f = (c.stabilizerToAut b σ : c.fibre b ⟶ c.fibre b) ≫ c.fibreIso γ b ≫
+      eqToHom (congrArg c.fibre hγ) := by
+    rw [hσ, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  refine ⟨γ * σ, by rw [mul_smul, MulAction.mem_stabilizer_iff.mp σ.property, hγ], fun z ↦ ?_⟩
+  rw [mul_smul, c.smul_fibreHomeomorph_of_mem_stabilizer, c.smul_fibreHomeomorph, hf]
+  subst hγ
+  simp [AuxiliaryMarkedCurve.comp_def, Iso.gluedCurveHomeomorph_trans]
+
 /-- The isomorphism `stabilizerToAut b` from the stabilizer of `b` onto the automorphism group of
 the curve over `b`. -/
 def stabilizerEquiv (b : c.B) :
@@ -1372,86 +1382,6 @@ theorem range_classifyQuotient : Set.range c.classifyQuotient = Set.range c.clas
   Set.range_quot_lift _
 
 end CurveChart
-
-/-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
-of the Deligne–Mumford spaces that are assumed of the charts of stable curves here, since proving
-them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.1, item 4, and
-§9.1).
-
-* For every `r`, every stable curve with `r` auxiliary marks is the class of a point of the base
-  of some chart. There are no such curves unless `2g + n + r > 2`
-  (`IsStableDomainCurve.two_lt_two_mul_add_add`), so this bound need not be assumed.
-* The classifying map of every chart is open. With its continuity and
-  `CurveChart.classify_eq_iff`, this makes it induce a homeomorphism from the quotient of the
-  base by the group of the chart onto its range, an open set
-  (`DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`).
-* The stable curves without auxiliary marks form a compact Hausdorff space.
-* For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing,
-  `curveModuli.forgetStabilize : curveModuli g n r → curveModuli g n 0`, is continuous.
-
-The topology and the second clause concern all charts. They can hold because a chart's family
-has the local model of a smoothed node at each node (`NodalCurveFamily.exists_nodeChart`):
-without it, collapsing two disjoint compact sets of one fibre of a chart would give a second chart
-whose classifying map differs from the first at one point only, which the Hausdorff clause
-forbids. -/
-structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
-  /-- Every stable curve with `r` auxiliary marks lies in the range of the classifying map of
-  some chart. -/
-  exists_classify_eq : ∀ r (x : curveModuli g n r),
-    ∃ (c : CurveChart g n r) (b : c.B), c.classify b = x
-  /-- The classifying map of every chart is an open map. -/
-  isOpenMap_classify : ∀ {r} (c : CurveChart g n r), IsOpenMap c.classify
-  /-- The stable curves without auxiliary marks form a compact space. -/
-  compactSpace : CompactSpace (curveModuli g n 0)
-  /-- The stable curves without auxiliary marks form a Hausdorff space. -/
-  t2Space : T2Space (curveModuli g n 0)
-  /-- For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing is
-  continuous. -/
-  continuous_forgetStabilize : ∀ r (hr : 2 < 2 * g + n),
-    Continuous (curveModuli.forgetStabilize (r := r) hr)
-
-namespace StableMap.DeligneMumfordHypothesis
-
-variable {g n r : ℕ} (h : DeligneMumfordHypothesis g n) (c : CurveChart g n r)
-include h
-
-/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
-base of a chart by its group is an open map. -/
-theorem isOpenMap_classifyQuotient : IsOpenMap c.classifyQuotient :=
-  .of_comp continuous_quotient_mk' Quotient.mk''_surjective (h.isOpenMap_classify c)
-
-/-- Under the Deligne–Mumford hypothesis, the map induced by `classify` on the quotient of the
-base of a chart by its group is an open embedding: a homeomorphism onto its range, which is
-open. -/
-theorem isOpenEmbedding_classifyQuotient : Topology.IsOpenEmbedding c.classifyQuotient :=
-  .of_continuous_injective_isOpenMap c.continuous_classifyQuotient c.injective_classifyQuotient
-    (h.isOpenMap_classifyQuotient c)
-
-/-- Under the Deligne–Mumford hypothesis, the range of the classifying map of a chart is open. -/
-theorem isOpen_range_classify : IsOpen (Set.range c.classify) :=
-  (h.isOpenMap_classify c).isOpen_range
-
-/-- **Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many
-automorphisms**: it is isomorphic to the curve over a point of the base of some chart, whose
-automorphisms are the stabilizer of that point in the finite group of the chart
-(`CurveChart.bijective_stabilizerToAut`). -/
-theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
-    (hC : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut 𝓘(ℂ) ∞ C.marking) := by
-  obtain ⟨c, b, hb⟩ := h.exists_classify_eq r (curveModuli.mk C hC)
-  rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
-  obtain ⟨α⟩ := hb
-  exact c.finite_auxiliaryAut_of_auxiliaryIso α.inv
-
-/-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
-fixing every mark. -/
-theorem finite_ordered {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r)}
-    (hC : IsStableDomainCurve g C) :
-    Finite (AuxiliaryAut.ordered 𝓘(ℂ) ∞ C.marking) :=
-  have := h.finite_auxiliaryAut hC
-  inferInstance
-
-end StableMap.DeligneMumfordHypothesis
 
 end Topology
 
