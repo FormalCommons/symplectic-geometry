@@ -45,6 +45,8 @@ sheaf, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v
   of the cohomology in degree `0` of `localChainKPresheaf S (relativeConeSupport X) n`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroSheaf S hX hn`: the sheaf that corresponds
   to it.
+* `SymplecticGeometry.localChainOnePointHomologyZeroSheafStalkIso S hX hn x`: its stalk at `x`
+  is the cohomology in degree `0` of the local chains on `{x}`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroKSheafPullbackIso S hX hn`: its pullback to
   `X` is isomorphic to that of the orientation K-sheaf of `M`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroSheafPullbackIso S hX hn`: the sheaf pullback
@@ -204,6 +206,23 @@ def localChainOnePointHomologyZeroSheafStalkIso (hX : IsClosed X) (hn : finrank 
   have := hX.weaklyLocallyCompactSpace
   (isPure_localChainKPresheaf_relativeConeSupport S hX hn).homologyZeroSheafStalkIso x
 
+/-- `localChainOnePointHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U` to
+its component on `{x}`, in the cohomology in degree `0` of the local chains on `{x}`. -/
+@[reassoc (attr := simp)]
+lemma germ_localChainOnePointHomologyZeroSheafStalkIso_hom (hX : IsClosed X)
+    (hn : finrank ℝ E = n) (x : OnePoint X) (U : Opens (OnePoint X)) (hx : x ∈ U) :
+    (localChainOnePointHomologyZeroSheaf S hX hn).presheaf.germ U x hx ≫
+        (localChainOnePointHomologyZeroSheafStalkIso S hX hn x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (op U))
+          (localChainOnePointHomologyZeroSheaf_presheaf S hX hn)) ≫
+        (localChainOnePointHomologyZeroKSheaf S hX hn).obj.kRestrict U {x}
+          (singleton_subset_iff.2 hx) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op {x}))
+          (localChainOnePointHomologyZeroKSheaf_obj S hX hn)) :=
+  have := ChartedSpace.locallyCompactSpace E M
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_localChainKPresheaf_relativeConeSupport S hX hn).germ_homologyZeroSheafStalkIso_hom x U hx
+
 /-- **The degree-`0` sheaf of local chains on `OnePoint X` vanishes at infinity.** The stalk of
 `localChainOnePointHomologyZeroSheaf S hX hn` at the point at infinity is zero: the support
 `K ∩ X` of `{∞}` is empty, so the local chains on `{∞}` are those of `M` modulo itself. -/
@@ -270,6 +289,61 @@ lemma localChainOnePointHomologyZeroKSheafPullbackIso_def (hX : IsClosed X)
             (by rw [orientationKSheaf_obj, hn])).trans
               (TopCat.KSheaf.pullback_obj_obj _ Subtype.val_injective _).symm)) :=
   (rfl)
+
+/-- The component at a compact `K ⊆ X` of `localChainOnePointHomologyZeroKSheafPullbackIso` is
+the component at `K`, seen in `M`, of Tau Ceti's `TauCeti.localChainKPresheafHomologyIso`, between
+the values at `K` of the two pulled-back K-sheaves. -/
+@[simp]
+lemma localChainOnePointHomologyZeroKSheafPullbackIso_hom_hom_app (hX : IsClosed X)
+    (hn : finrank ℝ E = n) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    have := ChartedSpace.locallyCompactSpace E M
+    have := hX.weaklyLocallyCompactSpace
+    (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn).hom.hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_localChainOnePointHomologyZeroKSheaf_obj S hX hn)
+          K) ≫
+        (localChainKPresheafHomologyIso S M n n (by simp)).hom.app
+          (op (Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
+            (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous K.unop)) ≫
+        eqToHom (Functor.congr_obj ((congrArg
+          (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+          (by rw [orientationKSheaf_obj, hn] :
+            localHomologyKPresheaf S M n = (orientationKSheaf S M E).obj)).trans
+            (TopCat.KSheaf.pullback_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal X))
+              Subtype.val_injective (orientationKSheaf S M E)).symm) K) := by
+  intro _ _
+  simp only [localChainOnePointHomologyZeroKSheafPullbackIso, ObjectProperty.isoMk_hom,
+    ObjectProperty.homMk_hom, Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, eqToHom_app,
+    Functor.mapIso_hom, TopCat.KPresheaf.pullback_map_app]
+  -- the two sides differ only in the proofs of the equalities in their `eqToHom`s
+  rfl
+
+/-- The component at a compact `K ⊆ X` of the inverse of
+`localChainOnePointHomologyZeroKSheafPullbackIso` is the component at `K`, seen in `M`, of the
+inverse of Tau Ceti's `TauCeti.localChainKPresheafHomologyIso`, between the values at `K` of the
+two pulled-back K-sheaves. -/
+@[simp]
+lemma localChainOnePointHomologyZeroKSheafPullbackIso_inv_hom_app (hX : IsClosed X)
+    (hn : finrank ℝ E = n) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    have := ChartedSpace.locallyCompactSpace E M
+    have := hX.weaklyLocallyCompactSpace
+    (localChainOnePointHomologyZeroKSheafPullbackIso S hX hn).inv.hom.app K =
+      eqToHom (Functor.congr_obj ((congrArg
+          (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+          (by rw [orientationKSheaf_obj, hn] :
+            localHomologyKPresheaf S M n = (orientationKSheaf S M E).obj)).trans
+            (TopCat.KSheaf.pullback_obj_obj (TopCat.ofHom (ContinuousMap.subtypeVal X))
+              Subtype.val_injective (orientationKSheaf S M E)).symm).symm K) ≫
+        (localChainKPresheafHomologyIso S M n n (by simp)).inv.app
+          (op (Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
+            (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous K.unop)) ≫
+        eqToHom (Functor.congr_obj
+          (pullback_obj_localChainOnePointHomologyZeroKSheaf_obj S hX hn).symm K) := by
+  intro _ _
+  simp only [localChainOnePointHomologyZeroKSheafPullbackIso, ObjectProperty.isoMk_inv,
+    ObjectProperty.homMk_hom, Iso.trans_inv, NatTrans.comp_app, eqToIso.inv, eqToHom_app,
+    Functor.mapIso_inv, TopCat.KPresheaf.pullback_map_app, Category.assoc]
+  -- the two sides differ only in the proofs of the equalities in their `eqToHom`s
+  rfl
 
 /-- **The degree-`0` sheaf of local chains on `OnePoint X` restricts to the orientation sheaf on
 `X`.** For a closed subset `X` of a Hausdorff topological `n`-manifold without boundary `M` and
