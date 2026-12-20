@@ -96,7 +96,7 @@ variable {ι : Type u} [LinearOrder ι] (K : AbstractSimplicialComplex ι)
 abbrev realizationPolyhedronPair : TopPair.{u} :=
   TopPair.ofInclusion (X := TopCat.of (Realization K))
     (s := {x : Realization K | x.val.support ∈ L}) (t := {x | x.val.support ∈ M})
-    fun _ hx ↦ h hx
+    (setOf_support_mem_mono h)
 
 /-- The pair of the relative CW structure on the polyhedron of `M` and its base is the pair of
 polyhedra `(|M|, |L|)`. -/
