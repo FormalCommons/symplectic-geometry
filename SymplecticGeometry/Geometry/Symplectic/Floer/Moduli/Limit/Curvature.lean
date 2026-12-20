@@ -37,6 +37,9 @@ curve that stays in it.
 * `Floer.JHSimplex.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le`: if
   `|∂_j H| ≤ C j` everywhere, then for every map `u` of the cylinder the integral of the
   curvature along `u` over `ℝ × [0, 1]` is at most `∑ j, C j * ∫ |ℓ_j'|` in absolute value.
+* `Floer.JHSimplex.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup`: on a
+  compact manifold the same bound holds with `C j` the `j`-th supremum of
+  `Floer.JHSimplex.variation`.
 
 ## References
 
@@ -149,6 +152,18 @@ theorem abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le (σ : JHSimp
         rw [hμ, integral_fun_fst (fun s ↦ ∑ j, C j * |deriv (fun s ↦ ℓ s j) s|),
           integral_finsetSum _ fun j _ ↦ (ℓ.integrable_deriv_apply j).abs.const_mul (C j)]
         simp [integral_const_mul]
+
+/-- On a compact manifold, for every map `u` of the cylinder the integral over `ℝ × [0, 1]` of the
+curvature of `K = G dt` along `u` is at most `∑ j, C j * ∫ |ℓ_j'|` in absolute value, where
+`C j = ⨆ x t y, |∂_j H (x, t, y)|` is the `j`-th supremum of `Floer.JHSimplex.variation`. -/
+theorem abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup [CompactSpace M]
+    (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (u : ℝ × ℝ → M) :
+    |∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) z
+      (u z)| ≤ ∑ j, (⨆ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
+        |fderivWithin ℝ (extend Subtype.val (fun z ↦ σ.H z t y) 0) (orderPolytope (Fin n)) x
+          (Pi.single j 1)|) * ∫ s, |deriv (fun s ↦ ℓ s j) s| :=
+  σ.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le ℓ u
+    σ.abs_fderivWithin_extend_H_le_iSup
 
 end JHSimplex
 
