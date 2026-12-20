@@ -972,9 +972,9 @@ variable (L) in
 which the labels split into a set `A` and its complement, each with at least two elements, such
 that the cross ratio of `w` at every quadruple `(none, some b, some a, some a')` with `a`, `a'` on
 one side and `b` on the other is `∞`. In terms of stable trees, these are the points whose tree
-carries the mark `none` on a component with no other mark and two nodes, whose branches carry
-the labels of `A` and of its complement: the fibre over the point of a stable tree `C` meets it
-in the image of the nodes of `C` (`TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`). -/
+carries the mark `none` on a component with no other mark and two nodes: the fibre over the point
+of a stable tree `C` meets it in the image of the nodes of `C`
+(`TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`). -/
 def nodeLocus : Set (Moduli (Option L)) :=
   {w : Moduli (Option L) | ∃ A : Set L, (∃ a ∈ A, ∃ a' ∈ A, a ≠ a') ∧ (∃ b ∉ A, ∃ b' ∉ A, b ≠ b') ∧
     ∀ q : Fin 4 ↪ Option L, q 0 = none → ∀ b a a' : L, q 1 = some b → q 2 = some a →
@@ -1048,7 +1048,7 @@ variable [Fintype L]
 open Classical in
 /-- **The new mark at a node satisfies the condition of the node locus**, with the labels split by
 the two sides of the node. -/
-private theorem crossRatios_bubbleNode_mem_nodeLocus (hC : C.IsStable) (f : C.Flag) :
+private theorem exists_split_crossRatios_bubbleNode (hC : C.IsStable) (f : C.Flag) :
     ∃ A : Set L, (∃ a ∈ A, ∃ a' ∈ A, a ≠ a') ∧ (∃ b ∉ A, ∃ b' ∉ A, b ≠ b') ∧
       ∀ q : Fin 4 ↪ Option L, q 0 = none → ∀ b a a' : L, q 1 = some b → q 2 = some a →
         q 3 = some a' → (a' ∈ A ↔ a ∈ A) → (b ∈ A ↔ a ∉ A) →
@@ -1197,7 +1197,7 @@ theorem toModuli_addMark_mem_nodeLocus_iff (hC : C.IsStable) (x : GluedCurve C.d
       · exact key b (t k) (t l) (t.injective.ne hkl) hkl' hb hbk hp
   · obtain ⟨f, rfl⟩ := (mem_nodeSet _ _).1 hx
     rw [addMark_nodeOfFlag]
-    exact crossRatios_bubbleNode_mem_nodeLocus hC f
+    exact exists_split_crossRatios_bubbleNode hC f
 
 /-- **The node locus meets each fibre in the nodes.** For a stable tree of spheres `C`, a point of
 the fibre of `proj` over the point of `C` lies in `nodeLocus L` exactly when its preimage under
