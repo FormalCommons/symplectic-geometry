@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.CirclePair.EmptySubspace
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Gysin
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
@@ -17,11 +18,15 @@ import SymplecticGeometry.Topology.Circle.Orbit
 Let `Circle` act continuously on a Hausdorff space `X`, and let `x : X` be a point whose
 stabilizer has order (`Nat.card`) a unit of the commutative ring `R`. The Borel construction of the
 orbit $O$ of `x` has no singular cohomology with coefficients in `R` in degree $2$
-(`circleBorel.subsingleton_singularCohomology_succ_orbit`). So for a circle pair `P` with an
-equivariant map `f : P ⟶ (O, ∅)`, the Euler class of the Borel line bundle of `P`, taken of the
-class of the Thom cocycle `circleBorel.thomCocycle R P`, vanishes: it is the pull-back along
-`f` of that of the orbit (`circleBorel.singularCohomologyMap_eulerClass_thomCocycle`), which lies
-in that cohomology group (`circleBorel.eulerClass_thomCocycle_eq_zero_of_hom_orbit`).
+(`circleBorel.subsingleton_singularCohomology_succ_orbit`). Let `P` be a circle pair with pair
+$(Y, Y')$ and `f : (Y, ∅) ⟶ (O, ∅)` an equivariant map, where $(Y, \emptyset)$ is
+`CirclePair.fstPair P`. Then the Euler class of the Borel line bundle of `P`, taken of the class of
+the Thom cocycle `circleBorel.thomCocycle R P`, vanishes, whatever $Y'$
+(`circleBorel.eulerClass_thomCocycle_eq_zero_of_hom_orbit`). The Euler class is natural
+(`circleBorel.singularCohomologyMap_eulerClass_thomCocycle`). So that of $(Y, \emptyset)$ is the
+pull-back along `f` of a class in that zero group. It is also the pull-back of that of `P` along
+the map of `CirclePair.fstPairHom P : (Y, ∅) ⟶ P` on Borel constructions, which is a
+homeomorphism.
 
 When `X` is moreover locally compact and the stabilizer is finite, the orbit has an invariant
 compact neighbourhood `K` with an equivariant retraction onto it
@@ -38,7 +43,7 @@ in those degrees the long exact sequence breaks into short exact ones.
 ## Main results
 
 * `SymplecticGeometry.circleBorel.eulerClass_thomCocycle_eq_zero_of_hom_orbit`: the Euler class
-  vanishes for a circle pair with an equivariant map to the orbit.
+  vanishes for a circle pair whose ambient space has an equivariant map to the orbit.
 * `SymplecticGeometry.circleBorel.eulerClass_eq_zero_near_orbit`: it vanishes on an invariant
   compact neighbourhood of the orbit.
 * `SymplecticGeometry.circleChains.homologyMap_inr_eq_zero_of_hom_orbit` and
@@ -67,20 +72,31 @@ variable {X : Type u} [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul 
 
 /-- **The Euler class vanishes over an orbit.** Let `Circle` act continuously on a Hausdorff space
 `X`, and let `x : X` be a point whose stabilizer has order (`Nat.card`) a unit of the commutative
-ring `R`. For a circle pair `P` with an equivariant map `f` to the circle pair $(O, \emptyset)$ of
-the orbit $O$ of `x`, the Euler class `TauCeti.eulerClass` of the Borel line bundle of `P`, taken
-of the class of the Thom cocycle `thomCocycle R P`, is zero. -/
+ring `R`. Let `P` be a circle pair with pair $(Y, Y')$, and `f` an equivariant map from the circle
+pair $(Y, \emptyset)$ (`CirclePair.fstPair P`) to the circle pair $(O, \emptyset)$ of the orbit
+$O$ of `x`. Then the Euler class `TauCeti.eulerClass` of the Borel line bundle of `P`, taken of the
+class of the Thom cocycle `thomCocycle R P`, is zero, whatever the subspace $Y'$. -/
 theorem eulerClass_thomCocycle_eq_zero_of_hom_orbit [T2Space X] (x : X) (R : Type u) [CommRing R]
     (h : IsUnit (Nat.card (stabilizer Circle x) : R)) {P : CirclePair.{u}}
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) :
+    (f : CirclePair.fstPair P ⟶
+      CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) :
     eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
       (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
         (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0 := by
   have hs := subsingleton_singularCohomology_succ_orbit x R R h 1
   have hd : 1 + 1 = finrank ℝ (ULift.{u} ℂ) := by simp
   rw [hd, baseSpace_def] at hs
-  rw [← singularCohomologyMap_eulerClass_thomCocycle R f,
-    Subsingleton.elim (eulerClass _ _ _ _ _ _ _) 0, map_zero]
+  -- The Euler class of `(Y, ∅)` is zero: it is pulled back along `f` from a zero group.
+  have h₀ := singularCohomologyMap_eulerClass_thomCocycle R f
+  rw [Subsingleton.elim (eulerClass _ _ _ _ _ _ _) 0, map_zero,
+    ← singularCohomologyMap_eulerClass_thomCocycle R (CirclePair.fstPairHom P)] at h₀
+  -- It is the pull-back of that of `P` along a homeomorphism of Borel constructions.
+  have : IsIso (TopCat.ofHom (orbitSpaceMap (CirclePair.fstPairHom P))) := by
+    rw [← baseSpaceMap_def]
+    -- Instance search does not find `isIso_baseSpaceMap` here, so its argument is given.
+    have := CirclePair.isIso_fst_forget_map_fstPairHom P
+    exact isIso_baseSpaceMap (f := CirclePair.fstPairHom P)
+  exact (ModuleCat.mono_iff_injective _).1 inferInstance (h₀.symm.trans (map_zero _).symm)
 
 /-- **The Euler class vanishes near an orbit.** Let `Circle` act continuously on a locally compact
 Hausdorff space `X`, and let `p : X` have a finite stabilizer. Then the orbit of `p` has an
@@ -101,7 +117,7 @@ theorem eulerClass_eq_zero_near_orbit [LocallyCompactSpace X] [T2Space X] (p : X
                 (thomCocycle R (CirclePair.of (TopCat.of K) ∅ fun _ ↦ mapsTo_empty _ _))) = 0 := by
   obtain ⟨K, hK, hOK, r, hr, -⟩ := exists_equivariant_retraction_orbit p
   exact ⟨K, hK, hOK, fun R _ h ↦ eulerClass_thomCocycle_eq_zero_of_hom_orbit p R h
-    (CirclePair.ofHom (TopCat.ofHom r) hr (mapsTo_empty _ _))⟩
+    (CirclePair.fstPairHom _ ≫ CirclePair.ofHom (TopCat.ofHom r) hr (mapsTo_empty _ _))⟩
 
 end circleBorel
 
@@ -123,7 +139,8 @@ $-(j+1)$: through `homologyIso`, it is the Gysin map
 $H_{j+2}(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$, the cap product with the Euler class
 (`gysin_eq_capEulerClass`), which vanishes (`eulerClass_thomCocycle_eq_zero_of_hom_orbit`). -/
 theorem homologyMap_inr_eq_zero_of_hom_orbit
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
+    (f : CirclePair.fstPair P ⟶
+      CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 :=
   homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j
     (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
@@ -135,7 +152,8 @@ triangle of the Borel chain map), from the homology of `(circleChains R).obj P` 
 $-(j+1)$, which is $H^{S^1}_j(Y, Y')$, to $H_{j+1}(E(Y), E(Y'); R)$, is injective: the map before
 it in the exact sequence (`exact_transfer`) is zero. -/
 theorem mono_homologyMap_triangle_mor₃_of_hom_orbit
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
+    (f : CirclePair.fstPair P ⟶
+      CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
     Mono (homologyMap (mappingCone.triangle
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) :=
   mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero R P j
