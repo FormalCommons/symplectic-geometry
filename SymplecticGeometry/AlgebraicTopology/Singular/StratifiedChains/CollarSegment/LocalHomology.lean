@@ -86,7 +86,6 @@ namespace CollarChartData
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] [T2Space M]
   {σ : M → S} {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) (p : M) E)
   {d : ℤ} {R : C} {B : Set M} (hMd : TauCeti.IsManifoldBoundaryPair univ B d)
@@ -98,7 +97,7 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 /-- **The map at an interior point through the boundary of a top closed stratum.** Let `M` be a
 Hausdorff manifold of dimension `d` with boundary `B` and a cell-like stratification `σ` by a
 finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and `dim t = d`. Let `c` be collar data of
-`M^{<t}`, a manifold without boundary of dimension `dim t - 1`, in `M^{≤t}` at `p`. In each degree
+`M^{<t}` in `M^{≤t}` at `p`. In each degree
 `j + 1`, the map induced by `stratifiedChainsToPointCompl` for `M` to `Hⱼ₊₁(M, M \ {p}; R)` is
 `-1` times: the restriction `stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
 `HomologicalComplex.extendHomologyIso`), then `closedStratumHomologyIso` to degree `j` of the
@@ -117,9 +116,10 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
               (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
             (ComplexShape.embeddingDownNatAdd 0)
             (ComplexShape.embeddingDownNatAdd_f 0 (j + 1))).hom ≫
-          (closedStratumHomologyIso p L h hM (j + 1) j rfl).hom ≫
+          (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
           homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
-              (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p)
+              (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+              (notMem_empty p)
               (fun s hs ↦ L.coboundaryToTop t s hs ≫ e t htd)
               ((L.isTopSignCompatible_coboundaryToTop t p).comp (e t htd)) ≫
             eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
@@ -128,8 +128,8 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
     (fun _ _ _ ↦ inter_subset_right) c.inter_singleton_subset_segmentFamily h
   have : QuasiIso α := c.quasiIso_stratifiedChainsAlongHom_segmentFamily L d h
   have T := c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
-    p L h hM (d := d) (k := 0) (by simp [htd]) j (e t htd)
-  have P := c.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map p L h hM hMd hpB htd e he
+    p L h (d := d) (k := 0) (by simp [htd]) j (e t htd)
+  have P := c.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map p L h hMd hpB htd e he
     (j + 1)
   have N := stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl L d
     c.inter_segmentFamily_subset h hMd hpB c.segmentFamily_subset_preimage_Ici e he
@@ -186,11 +186,10 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
               ((L.isTopSignCompatible_coboundaryToTop t p).comp (e t htd)) ≫
             eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (i + j) ≫
           (c.localHomologyIso R (i + j)).hom) := by
-  have hM := h.isManifoldBoundaryPair_univ_preimage_Iio t
-  rw [c.homologyMap_stratifiedChainsToPointCompl_eq_neg p L h hM hMd hpB htd e he (i + j),
+  rw [c.homologyMap_stratifiedChainsToPointCompl_eq_neg p L h hMd hpB htd e he (i + j),
     Preadditive.comp_neg,
     stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom_assoc p L h
-      hM htd hi j (by omega), pow_succ, mul_neg_one,
+      htd hi j (by omega), pow_succ, mul_neg_one,
     neg_smul]
   -- As in the step above, the strata of the composites agree only by definition, so the last
   -- steps are applied as terms.
