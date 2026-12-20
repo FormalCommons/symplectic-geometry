@@ -9,7 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import TauCeti.Topology.FiberBundle.Associated.BaseMap
 public import TauCeti.Topology.VectorBundle.SphereBundle.Basic
 import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial
-import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
+import SymplecticGeometry.Topology.Circle.SmulSphere
 public import SymplecticGeometry.Analysis.InnerProductSpace.ULift
 import SymplecticGeometry.Topology.FiberBundle.Associated.MapFiber
 import SymplecticGeometry.Topology.FiberBundle.Associated.Torsor
