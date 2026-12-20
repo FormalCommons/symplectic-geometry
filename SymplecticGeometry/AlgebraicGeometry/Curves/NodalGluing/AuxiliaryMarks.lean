@@ -8,13 +8,15 @@ module
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 
 /-!
-# Arrows with no auxiliary labels
+# Arrows with no auxiliary labels, and arrows from the sets of auxiliary marks
 
 Complements to Tau Ceti's arrows `TauCeti.NodalGluing.AuxiliaryIso` of marked nodal curves with
 unordered auxiliary marks. When the type `R` of auxiliary labels is empty, an arrow is just an
 isomorphism of nodal curves that carries each distinguished mark to the distinguished mark of the
-same label: the permutation of `R` is the identity, and there is no auxiliary mark to match. The
-file has the name of Tau Ceti's file on the same subject, so that the two can merge.
+same label: the permutation of `R` is the identity, and there is no auxiliary mark to match. In
+general the permutation is determined by the isomorphism of nodal curves, so an isomorphism that
+fixes the distinguished marks and carries the set of auxiliary marks onto the other set is an
+arrow. The file has the name of Tau Ceti's file on the same subject, so that the two can merge.
 
 ## Main definitions
 
@@ -22,6 +24,11 @@ file has the name of Tau Ceti's file on the same subject, so that the two can me
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
   labels, as an arrow between markings with the same distinguished marks and no auxiliary label.
+* `TauCeti.NodalGluing.AuxiliaryIso.ofImageRangeEq`: the arrow given by an isomorphism of nodal
+  curves that fixes every distinguished label and carries the set of auxiliary marks onto the set
+  of auxiliary marks; the permutation of the labels is read off from it.
+* `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: the isomorphism of automorphism groups given by
+  conjugation by an arrow.
 -/
 
 public section
@@ -96,6 +103,60 @@ theorem coe_forgetAuxiliary : ⇑(forgetAuxiliary (m := m) (m' := m') e hm hm') 
 theorem perm_forgetAuxiliary :
     (forgetAuxiliary (m := m) (m' := m') e hm hm').perm = Equiv.refl R :=
   perm_ofIsEmpty ..
+
+end AuxiliaryIso
+
+/-! ### Arrows from the sets of auxiliary marks, and conjugation -/
+
+namespace AuxiliaryIso
+
+variable {N R : Type*} {m : Marking d (N ⊕ R)} {m' : Marking d' (N ⊕ R)}
+
+/-- **An arrow from the sets of auxiliary marks.** An isomorphism `f` of nodal curves that
+carries the mark of each distinguished label of `m` to the mark of the same label of `m'`, and
+the set of auxiliary marks of `m` onto that of `m'`, is an arrow from `m` to `m'`. Its
+permutation sends `j` to the label of the auxiliary mark `f (m.point (.inr j))`. -/
+noncomputable def ofImageRangeEq (f : Iso I n d d')
+    (hinl : ∀ a, f (m.point (.inl a)) = m'.point (.inl a))
+    (hinr : f '' Set.range (fun j ↦ m.point (.inr j)) = Set.range (fun j ↦ m'.point (.inr j))) :
+    AuxiliaryIso I n m m' where
+  toIso := f
+  perm := (Equiv.ofInjective _ (m.point_injective.comp Sum.inr_injective)).trans <|
+    ((EquivLike.toEquiv f).image _).trans <| (Set.equivOfEq hinr).trans
+      (Equiv.ofInjective _ (m'.point_injective.comp Sum.inr_injective)).symm
+  apply_inl' := hinl
+  apply_inr' j := (Equiv.apply_ofInjective_symm (m'.point_injective.comp Sum.inr_injective)
+    (Set.equivOfEq hinr ((EquivLike.toEquiv f).image _
+      (Equiv.ofInjective _ (m.point_injective.comp Sum.inr_injective) j)))).symm
+
+variable (f : Iso I n d d') (hinl : ∀ a, f (m.point (.inl a)) = m'.point (.inl a))
+  (hinr : f '' Set.range (fun j ↦ m.point (.inr j)) = Set.range (fun j ↦ m'.point (.inr j)))
+
+/-- The underlying isomorphism of `AuxiliaryIso.ofImageRangeEq f hinl hinr` is `f`. -/
+@[simp]
+theorem toIso_ofImageRangeEq : (ofImageRangeEq f hinl hinr).toIso = f :=
+  (rfl)
+
+/-- The arrow `AuxiliaryIso.ofImageRangeEq f hinl hinr` acts as `f`. -/
+@[simp]
+theorem coe_ofImageRangeEq : ⇑(ofImageRangeEq f hinl hinr) = f :=
+  (rfl)
+
+/-- **Conjugation by an arrow.** An arrow `e` from `m` to `m'` identifies the automorphism
+groups of `m` and `m'`: it sends `g` to `e ∘ g ∘ e⁻¹`. -/
+noncomputable def autCongr (e : AuxiliaryIso I n m m') :
+    AuxiliaryAut I n m ≃* AuxiliaryAut I n m' where
+  toFun g := e.symm.trans (g.trans e)
+  invFun g := e.trans (g.trans e.symm)
+  left_inv g := ext fun x ↦ by simp
+  right_inv g := ext fun x ↦ by simp
+  map_mul' g g' := ext fun x ↦ by simp [AuxiliaryAut.mul_apply]
+
+/-- Conjugation by `e` sends `g` to `e ∘ g ∘ e⁻¹`. -/
+@[simp]
+theorem autCongr_apply (e : AuxiliaryIso I n m m') (g : AuxiliaryAut I n m) (x : Σ i, X' i) :
+    e.autCongr g x = e (g (e.symm x)) :=
+  (trans_apply _ _ x).trans (trans_apply _ _ _)
 
 end AuxiliaryIso
 
