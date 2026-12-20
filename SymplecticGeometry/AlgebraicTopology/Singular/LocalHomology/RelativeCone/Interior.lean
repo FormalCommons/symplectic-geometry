@@ -559,8 +559,8 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   let V : Opens (I.interiorOpens M : Opens (TopCat.of M)) :=
     (Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U
-  have hVU : (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isOpenMap.functor.obj V
-      ≤ U := by
+  have hVU : (Opens.isOpenEmbedding_ofHom_val (X := TopCat.of M)
+      (I.interiorOpens M)).isOpenMap.functor.obj V ≤ U := by
     rintro _ ⟨y, hy, rfl⟩
     exact hy
   rw [relativeConeHomologyZeroSheafToOrientationSheaf_def]
