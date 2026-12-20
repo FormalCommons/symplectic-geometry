@@ -717,8 +717,6 @@ end FlowModule
 
 namespace PartialFlowModule
 
-open ZeroObject
-
 variable {C : Type*} [Category C] [MonoidalCategory C] [HasZeroObject C] [HasZeroMorphisms C]
   {S : Set (Triple P)} {M : PartialFlowModule P C S} {W : FlowModule P C}
 
