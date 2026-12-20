@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.Algebra.Projectivization
 import SymplecticGeometry.Algebra.Category.ModuleCat.Injective
 import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
 import SymplecticGeometry.Topology.ComplexProjectiveSpace.SecondHomology
+import TauCeti.AlgebraicTopology.Cohomology.IntegralCup
 
 /-!
 # Linear embeddings of complex projective spaces on real second cohomology
@@ -29,9 +30,10 @@ says that restricting to a projective line is injective on `H²(ℙ ℂ W; ℝ)`
 ## Proof
 
 The map `g` is a bijection on integral second homology
-(`Projectivization.bijective_singularHomologyMap_map_two`). As `ℝ` is a divisible, hence
-injective, abelian group (`ModuleCat.injective_of_divisible`), a map that is onto
-integral homology in some degree is injective on real cohomology in that degree
+(`Projectivization.bijective_singularHomologyMap_map_two`), hence also on homology with the
+coefficients `ULift ℤ` of integral chains, through Tau Ceti's `TauCeti.integralCoeffIso`. As
+`ℝ` is a divisible, hence injective, abelian group (`ModuleCat.injective_of_divisible`), a map
+that is onto integral homology in some degree is injective on real cohomology in that degree
 (`TopCat.injective_singularCohomologyMap_of_surjective`, from the universal coefficient theorem).
 
 ## References
@@ -60,8 +62,20 @@ coefficients. For `finrank ℂ V = 2`, restriction to a projective line is injec
 theorem injective_singularCohomologyMap_map_real (f : V →ₗ[ℂ] W) (hf : Function.Injective f)
     (hV : finrank ℂ V = n + 1) (hn : n ≠ 0) :
     Function.Injective (TopCat.singularCohomologyMap (R := ModuleCat.of ℝ ℝ) (k := ℝ)
-      (M := ModuleCat.of ℝ ℝ) (TopCat.ofHom (mapContinuousMap f hf)) 2) :=
-  TopCat.injective_singularCohomologyMap_of_surjective ℝ _ 2
-    (bijective_singularHomologyMap_map_two f hf hV hn).2
+      (M := ModuleCat.of ℝ ℝ) (TopCat.ofHom (mapContinuousMap f hf)) 2) := by
+  refine TopCat.injective_singularCohomologyMap_of_surjective ℝ _ 2 ?_
+  -- Homology with the coefficients `ULift ℤ` of integral chains is homology with coefficients
+  -- `ℤ`, naturally in the space, so the map is onto it too.
+  let E := (singularHomologyFunctor (ModuleCat.{0} ℤ) 2).mapIso TauCeti.integralCoeffIso
+  have h : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+      (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom (mapContinuousMap f hf)) =
+        (E.app _).hom ≫ ((singularHomologyFunctor (ModuleCat.{0} ℤ) 2).obj
+          (𝟙_ (ModuleCat.{0} ℤ))).map (TopCat.ofHom (mapContinuousMap f hf)) ≫ (E.app _).inv := by
+    rw [← Category.assoc, Iso.eq_comp_inv]
+    exact E.hom.naturality _
+  rw [h]
+  exact ((ConcreteCategory.bijective_of_isIso (E.app _).inv).2.comp
+    (bijective_singularHomologyMap_map_two f hf hV hn).2).comp
+      (ConcreteCategory.bijective_of_isIso (E.app _).hom).2
 
 end Projectivization

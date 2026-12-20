@@ -53,8 +53,7 @@ theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G
     exact ⟨g * a, mem_univ _, x, hx, mul_smul g a x⟩
   · refine subset_interior_iff_mem_nhdsSet.1 (hsL.trans (interior_mono fun x hx ↦ ?_))
     exact ⟨1, mem_univ _, x, hx, one_smul G x⟩
-  · rintro _ ⟨a, -, x, hx, rfl⟩
-    exact hUinv a x (hLU hx)
+  · exact smul_subset_iff.2 fun a _ x hx ↦ hUinv a x (hLU hx)
 
 end MulAction
 

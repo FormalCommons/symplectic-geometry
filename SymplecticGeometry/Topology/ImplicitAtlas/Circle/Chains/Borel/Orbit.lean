@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Covering.Quotient
+public import SymplecticGeometry.AlgebraicTopology.Singular.QuotientCovering
 public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 import Mathlib.Topology.Algebra.Group.OpenMapping
@@ -14,6 +15,8 @@ import SymplecticGeometry.GroupTheory.GroupAction.Orbit
 import SymplecticGeometry.Topology.Covering.Quotient
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Shear
+import TauCeti.Topology.Covering.Quotient
+import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # The Borel construction of an orbit
@@ -39,7 +42,17 @@ on a Hausdorff space (`Topology.IsQuotientMap.isQuotientCoveringMap_of_finite`);
 `Topology.IsQuotientMap.isQuotientCoveringMap_of_properlyDiscontinuousSMul` does not apply, since
 `circleUniversalSpace` is not locally compact.
 
-The group $S$ and the space $ES^1$ both live in `Type`, whatever the universe of $Y$.
+The group $S$ and the space $ES^1$ both live in `Type`, whatever the universe of $Y$. Lifted to
+the universe of $Y$ (`circleBorel.isQuotientCoveringMap_orbit_ulift`), the covering meets Tau
+Ceti's comparison of the singular (co)homology of the base of a quotient covering of a contractible
+space with the group (co)homology of the group, through
+`IsQuotientCoveringMap.subsingleton_singularCohomology_succ_of_isUnit_natCard`. So when the order
+of $S$ is a unit of $R$, the Borel construction of the orbit has no singular cohomology with
+coefficients in an $R$-module in positive degree, in particular none in degree $2$, where the
+Euler class of its Borel line bundle lies
+(`circleBorel.subsingleton_singularCohomology_succ_orbit`), and no singular homology with
+coefficients in $R$ in positive degree
+(`circleBorel.subsingleton_singularHomology_succ_orbit`).
 
 ## Main results
 
@@ -48,6 +61,11 @@ The group $S$ and the space $ES^1$ both live in `Type`, whatever the universe of
   of $y$, if it is finite.
 * `SymplecticGeometry.circleBorel.isQuotientCoveringMap_orbit`: the same for the orbit of a point
   with finite stabilizer in a Hausdorff space.
+* `SymplecticGeometry.circleBorel.subsingleton_singularCohomology_succ_orbit`: if the
+  order (`Nat.card`) of the stabilizer is a unit of $R$, the Borel construction of the orbit has no
+  singular cohomology in positive degree with coefficients in an $R$-module;
+  `SymplecticGeometry.circleBorel.subsingleton_singularHomology_succ_orbit` is the same for
+  singular homology with coefficients in $R$.
 
 ## References
 
@@ -156,6 +174,56 @@ theorem isQuotientCoveringMap_orbit [Finite (stabilizer Circle x)] :
   have : Finite (stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x)) := hS ▸ ‹_›
   exact (IsQuotientCoveringMap.subgroup_congr _ _ _ _ hS).1
     (isQuotientCoveringMap_of_isPretransitive (orbit Circle x) _)
+
+/-- The covering of `isQuotientCoveringMap_orbit`, with its covering space and its group lifted to
+the universe of the space: the map $e \mapsto [(x, e)]$ from `ULift circleUniversalSpace`, the
+second factor of the total space of the Borel construction, is a quotient covering map for the
+action of `ULift` of the stabilizer of $x$. -/
+theorem isQuotientCoveringMap_orbit_ulift [Finite (stabilizer Circle x)] :
+    IsQuotientCoveringMap
+      (fun e : ULift.{u} circleUniversalSpace ↦
+        quotientMap (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _)
+          ((ofHomeomorph (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _).symm
+            ⟨x, mem_orbit_self x⟩, e))
+      (ULift.{u} (stabilizer Circle x)) :=
+  ((isQuotientCoveringMap_orbit x).comp_homeomorph Homeomorph.ulift fun _ _ ↦ rfl).ulift
+
+/-- Let `Circle` act continuously on a Hausdorff space, and let $x$ be a point whose stabilizer
+has order (`Nat.card`) a unit of the commutative ring $R$. Then the Borel construction $B(O)$ of
+the orbit $O$ of $x$ has no singular cohomology in positive degree with coefficients in any
+$R$-module $M$: $H^{n+1}(B(O); M) = 0$. In degree $2$, this is where the Euler class of the Borel
+line bundle of $O$ lives. The stabilizer need not be assumed finite: if it is infinite, its
+`Nat.card` is $0$, and the hypothesis makes $R$ the zero ring. -/
+theorem subsingleton_singularCohomology_succ_orbit (R : Type u) [CommRing R] (M : Type u)
+    [AddCommGroup M] [Module R M] (h : IsUnit (Nat.card (stabilizer Circle x) : R)) (n : ℕ) :
+    Subsingleton ((baseSpace (CirclePair.of (TopCat.of (orbit Circle x)) ∅
+      fun _ ↦ mapsTo_empty _ _)).singularCohomology (ModuleCat.of R R) R (ModuleCat.of R M)
+        (n + 1)) := by
+  cases finite_or_infinite (stabilizer Circle x)
+  · have hp := isQuotientCoveringMap_orbit_ulift x
+    exact IsQuotientCoveringMap.subsingleton_singularCohomology_succ_of_isUnit_natCard
+      (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R M (by rwa [Nat.card_ulift]) n
+  · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
+    have := subsingleton_of_zero_eq_one h
+    exact Module.subsingleton R _
+
+/-- Let `Circle` act continuously on a Hausdorff space, and let $x$ be a point whose stabilizer
+has order (`Nat.card`) a unit of the commutative ring $R$. Then the Borel construction $B(O)$ of
+the orbit $O$ of $x$ has no singular homology in positive degree with coefficients in $R$:
+$H_{n+1}(B(O); R) = 0$. As in `subsingleton_singularCohomology_succ_orbit`, the stabilizer need
+not be assumed finite. -/
+theorem subsingleton_singularHomology_succ_orbit (R : Type u) [CommRing R]
+    (h : IsUnit (Nat.card (stabilizer Circle x) : R)) (n : ℕ) :
+    Subsingleton (((TauCeti.singularChains R).obj (baseSpace
+      (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _))).homology
+        (n + 1)) := by
+  cases finite_or_infinite (stabilizer Circle x)
+  · have hp := isQuotientCoveringMap_orbit_ulift x
+    exact IsQuotientCoveringMap.subsingleton_singularHomology_succ_of_isUnit_natCard
+      (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R (by rwa [Nat.card_ulift]) n
+  · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
+    have := subsingleton_of_zero_eq_one h
+    exact Module.subsingleton R _
 
 end SymplecticGeometry.circleBorel
 

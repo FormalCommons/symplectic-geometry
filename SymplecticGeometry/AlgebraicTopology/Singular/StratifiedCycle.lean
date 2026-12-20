@@ -115,7 +115,10 @@ finite poset, let `p ∉ B` lie in a stratum of dimension `d`, and let `e t : L.
 satisfy the sign condition at `p`, with `e (σ p)` an isomorphism. Then the chain map
 `stratifiedChainsToPointCompl` from the stratified chains at `p` to the relative chains of
 `(M, M \ {p})` with coefficients in `R` is a quasi-isomorphism. This is the base case, where the
-stratum of `p` is a top stratum, of the induction in Pardon's proof of Proposition 6.2.3. -/
+stratum of `p` is a top stratum, of the induction in Pardon's proof of Proposition 6.2.3. For a
+Hausdorff `M`, the case of any point off the boundary is
+`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl`; this one needs no separation axiom,
+and asks only `e (σ p)` to be an isomorphism. -/
 theorem quasiIso_stratifiedChainsToPointCompl_of_dim_eq (h : TauCeti.IsCellLike σ dim)
     {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)

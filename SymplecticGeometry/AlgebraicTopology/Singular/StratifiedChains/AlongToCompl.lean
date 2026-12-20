@@ -58,7 +58,9 @@ of Proposition 6.2.3 at a point `p` of a stratum below a top stratum.
   natural in the coefficients too: following every `e t` by `φ : R ⟶ R'`, which keeps the sign
   condition (`SymplecticGeometry.StratumLines.IsTopSignCompatible.comp`), gives the map
   followed by the change of coefficients along `φ`
-  (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp`).
+  (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp`). Read in Tau Ceti's relative singular
+  chains `TopPair.singularChainComplex`, it is
+  `SymplecticGeometry.stratifiedChainsAlongToComplSingularChains`.
 
 ## References
 
@@ -313,6 +315,30 @@ theorem stratifiedChainsAlongToCompl_def (h : TauCeti.IsCellLike σ dim) {B : Se
             hpB hKp A hA e he, comp_zero]) :=
   (rfl)
 
+variable (p) in
+/-- The chain map `stratifiedChainsAlongToCompl`, read in Tau Ceti's relative singular chains
+`TopPair.singularChainComplex` of `(M, M \ A)` with coefficients in `R`, which agree with the
+values of `TopPair.singularChainComplexFunctor` only up to
+`TopPair.singularChainComplexFunctor_obj_obj`. -/
+def stratifiedChainsAlongToComplSingularChains (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsAlong L d hK h ⟶
+      (TopPair.ofSubset (Aᶜ : Set (TopCat.of M))).singularChainComplex R :=
+  stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)
+
+variable (p) in
+theorem stratifiedChainsAlongToComplSingularChains_def (h : TauCeti.IsCellLike σ dim)
+    {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsAlongToComplSingularChains L d hK p h hM hpB hKp A hA e he =
+      stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
+  (rfl)
+
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
   (hpB : p ∉ B) (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (e : ∀ t, dim t = d → (L.line t ⟶ R))
   (he : L.IsTopSignCompatible p d e)
@@ -411,6 +437,26 @@ theorem stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl {K' : S → S
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, comp_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ]
+
+/-- **Naturality in the family and the set, in Tau Ceti's relative chains.** The equation
+`stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl` for
+`stratifiedChainsAlongToComplSingularChains`, with the map of the inclusion
+`(M, M \ A) ⟶ (M, M \ A')` given by `TopPair.singularChainComplexMap`. -/
+theorem stratifiedChainsAlongHom_comp_stratifiedChainsAlongToComplSingularChains
+    {K' : S → Set M} (hK' : ∀ ⦃s t : S⦄, s < t → σ ⁻¹' Iic s ∩ K' t ⊆ K' s)
+    (hKK' : ∀ s, σ ⁻¹' Iic s ∩ K' s ⊆ K s) (hK'p : ∀ s, K' s ⊆ σ ⁻¹' Ici (σ p)) {A A' : Set M}
+    (hA'A : A' ⊆ A) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (hA' : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A' ⊆ K' s) :
+    stratifiedChainsAlongHom L d hK K' hK' hKK' h ≫
+        stratifiedChainsAlongToComplSingularChains L d hK' p h hM hpB hK'p A' hA' e he =
+      stratifiedChainsAlongToComplSingularChains L d hK p h hM hpB hKp A hA e he ≫
+        TopPair.singularChainComplexMap
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A)) R := by
+  rw [stratifiedChainsAlongToComplSingularChains_def,
+    stratifiedChainsAlongToComplSingularChains_def, reassoc_of%
+      (stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl L d hK h hM hpB hKp e he hK' hKK'
+        hK'p hA'A hA hA'),
+    TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom, Category.assoc]
 
 end Abelian
 
