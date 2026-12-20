@@ -27,7 +27,7 @@ step of Pardon's proof of Proposition 6.2.3.
   `SymplecticGeometry.CollarChartData.closedStratumPoint_mem_preimage_val_segment`: the preimage
   of the family is `{p}` away from `t`, and `p` lies in the preimage of `c.segment`, which is
   its set at `t`. With these, `SymplecticGeometry.closedStratumAlongColumnSuccIso` and
-  `SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq` apply to this family.
+  `SymplecticGeometry.closedStratumAlongColumnZeroIso` apply to this family.
 * `CollarChartData.preimage_Iic_inter_singleton_subset_preimage_val_segmentFamily`:
   `p` lies in every set of the family, so the chains along it map to the chains at `p`.
 * `SymplecticGeometry.CollarChartData.preimage_Iic_inter_preimage_val_segment_subset`: `Y` meets

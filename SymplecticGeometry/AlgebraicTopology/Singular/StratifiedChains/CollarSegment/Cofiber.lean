@@ -200,10 +200,10 @@ theorem segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom :
         ← comp_f_assoc, ← Functor.map_comp, stratumChainsAlongHom_def]
       congr 2
       have key := biproduct.ι _ ⟨⟨s, le_rfl⟩, by simp⟩ ≫=
-        closedStratumAlongColumnZeroIsoOfEq_hom_comp_map_ofSubsetMap L p
+        closedStratumAlongColumnZeroIso_hom_comp_map_ofSubsetMap L p
           (c.preimage_val_segmentFamily_of_ne p) (by rw [segmentFamily_self])
           (c.closedStratumPoint_mem_preimage_val_segment p) h
-      rw [closedStratumAlongColumnZeroIsoOfEq_hom, closedStratumColumnZeroIso_hom, Category.assoc,
+      rw [closedStratumAlongColumnZeroIso_hom, closedStratumColumnZeroIso_hom, Category.assoc,
         biproduct.ι_π_self_assoc,
         ι_stratifiedChainsAlongColumnHom_assoc (L.restrictPreimage (Iic s)),
         biproduct.ι_π_self_assoc, stratumChainsAlongHom_def, ← Functor.map_comp] at key

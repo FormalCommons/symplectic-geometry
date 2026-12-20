@@ -39,7 +39,7 @@ of `M^{≤t}` at `p` are the instance `K = fun _ ↦ {p}`, with `A = {p}`.
   collar segment is `SymplecticGeometry.closedStratumBoundaryToSegmentCompl`, in
   `StratifiedChains/ClosedStratumSegment.lean`.
 * `SymplecticGeometry.closedStratumBoundaryToPointCompl`: the case `A = {p}`, the chain map of
-  the homotopy cofiber below, whose map of pairs is `SymplecticGeometry.boundaryPointPairMap`
+  the homotopy cofiber below, whose map of pairs is `TopPair.inclusionToCompl`
   (`SymplecticGeometry.closedStratumBoundaryToPointCompl_def`), with its values on the pieces
   (`SymplecticGeometry.stratifiedChainsι_closedStratumBoundaryToPointCompl_f_zero` and
   `SymplecticGeometry.stratifiedChainsι_closedStratumBoundaryToPointCompl_f_succ`).
@@ -49,7 +49,7 @@ of `M^{≤t}` at `p` are the instance `K = fun _ ↦ {p}`, with `A = {p}`.
   are the homotopy cofiber of `SymplecticGeometry.closedStratumBoundaryToCompl` for `A`. It is
   the instance of `HomologicalComplex₂.totalIsoHomotopyCofiber` for the comparisons of columns
   `SymplecticGeometry.closedStratumAlongColumnSuccIso` and
-  `SymplecticGeometry.closedStratumAlongColumnZeroIsoOfEq`. The chains along `K` of a stratum
+  `SymplecticGeometry.closedStratumAlongColumnZeroIso`. The chains along `K` of a stratum
   `s < t` of codimension `i + 1` in `M^{≤t}` go, with the sign `(-1) ^ i` and one degree down,
   to the chains of `s` in `M^{<t}`, of codimension `i`, in the summand of the source
   (`stratifiedChainsAlongι_closedStratumAlongChainsIsoHomotopyCofiber_hom_f_succ`);
@@ -200,7 +200,7 @@ theorem closedStratumBoundaryToPointCompl_def :
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         boundaryPointChainsMap (closedStratumPoint p) _ (L.line t) := by
   rw [closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl,
-    closedStratumBoundaryToCompl_def, boundaryPointChainsMap_def, boundaryPointPairMap_def]
+    closedStratumBoundaryToCompl_def, boundaryPointChainsMap_def]
 
 /-- On the chains of a stratum `s < t` of dimension `dim t - 1` of `M^{<t}`, the map
 `closedStratumBoundaryToPointCompl` is the inverse of `closedStratumPieceIso` followed by the map
@@ -276,7 +276,7 @@ the relative chains of `(M^{≤t}, M^{≤t} \ A)`. -/
 private def closedStratumAlongDoubleComplexXZeroIso :
     (KAlong).X 0 ≅ ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
         (TopPair.ofSubset (Aᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
-  stratifiedChainsAlongDoubleComplexXIso _ _ _ _ 0 ≪≫ closedStratumAlongColumnZeroIsoOfEq L h hKA
+  stratifiedChainsAlongDoubleComplexXIso _ _ _ _ 0 ≪≫ closedStratumAlongColumnZeroIso L h hKA
 
 private lemma closedStratumAlongDoubleComplexXZeroIso_hom :
     (closedStratumAlongDoubleComplexXZeroIso p L h hK hKA hA).hom =
@@ -290,7 +290,7 @@ private lemma closedStratumAlongDoubleComplexXZeroIso_hom :
           (TopPair.inclusionToCompl (inter_subset_right.trans hKA.symm.subset :
             (Iic t).restrictPreimage σ ⁻¹' Iic ⟨t, le_rfl⟩ ∩ A ⊆ K ⟨t, le_rfl⟩)) := by
   rw [closedStratumAlongDoubleComplexXZeroIso, Iso.trans_hom,
-    closedStratumAlongColumnZeroIsoOfEq_hom]
+    closedStratumAlongColumnZeroIso_hom]
 
 private lemma closedStratumAlongDoubleComplex_d_comm (i : ℕ) :
     (KAlong).d (i + 2) (i + 1) ≫

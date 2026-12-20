@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBo
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import SymplecticGeometry.LinearAlgebra.Dual.Finrank
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 import Mathlib.Topology.Sheaves.Stalks
 
 /-!
@@ -50,8 +51,18 @@ inclusion of `∂M`. The two readings of the boundary, for `𝓡∂ (n + 1)` and
 set (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`). At a boundary point it is
 an isomorphism on stalks
 (`SymplecticGeometry.isIso_stalkFunctor_map_orientationSheafBoundaryMap`). The short exact
-sequence of orientation sheaves whose last map it is, `orientationSheaf_shortExact`, and the
-isomorphism of stalks at boundary points `orientationSheafStalkIso` are to come after this file.
+sequence of orientation sheaves whose last map it is, `orientationSheaf_shortExact`, is to come
+after this file.
+
+Transposed by the adjunction between the inverse image `i^*` (Mathlib's `TopCat.Sheaf.pullback`)
+and the pushforward `i_*`, the boundary map becomes a morphism `i^* 𝔬_M ⟶ 𝔬_∂M` of sheaves on
+`∂M`. On the stalk at `z ∈ ∂M` it is the stalk map of `orientationSheafBoundaryMap` at `z`
+(`TopCat.Sheaf.stalkFunctor_map_homEquiv_symm`), so it is an isomorphism of sheaves,
+`SymplecticGeometry.orientationSheafBoundaryIso`. With the stalks of an inverse image
+(`TopCat.Sheaf.stalkPullbackIso`) it gives the isomorphism of the stalk of `𝔬_M` at a boundary
+point `z` with the stalk of `𝔬_∂M` at `z`, `SymplecticGeometry.orientationSheafStalkIso`,
+whose forward map is the stalk map of `orientationSheafBoundaryMap`
+(`SymplecticGeometry.orientationSheafStalkIso_hom`).
 
 At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
 `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
@@ -84,6 +95,12 @@ construction Tau Ceti does not expose.
   of `M` to the pushforward of that of `∂M`.
 * `SymplecticGeometry.orientationSheafBoundaryMap_germ`: its germs at boundary points, through
   a collar.
+* `SymplecticGeometry.orientationSheafBoundaryIso`: the inverse image of the orientation sheaf
+  of `M` on `∂M` is the orientation sheaf of `∂M`.
+* `SymplecticGeometry.orientationSheafStalkIso`: the stalk of the orientation sheaf of `M` at a
+  boundary point is that of the orientation sheaf of `∂M`, and
+  `SymplecticGeometry.germ_orientationSheafStalkIso_hom`: it sends germs as
+  `orientationSheafBoundaryMap` does.
 
 ## References
 
@@ -399,6 +416,123 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
     (hσU (IsCollar.apply_half_mem_collarSegment c z))
   exact (reassoc_of% hG) _
+
+/-- **The inverse image of the orientation sheaf on the boundary.** For a Hausdorff space `M`
+charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension
+`n + 1`, with the half-space model `I = f.halfSpaceModelWithCorners hf`, the boundary `∂M`
+charted on `ker f` and `i : ∂M → M` the inclusion, the isomorphism of sheaves on `∂M` from the
+inverse image `i^* 𝔬_M` (Mathlib's `TopCat.Sheaf.pullback`) to the orientation sheaf of `∂M`.
+Its forward map is the morphism that the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`
+attaches to `orientationSheafBoundaryMap`; it is an isomorphism since that map is one on the
+stalks at boundary points (`isIso_stalkFunctor_map_orientationSheafBoundaryMap`). -/
+def orientationSheafBoundaryIso (hn : Module.finrank ℝ E = n + 1) :
+    (TopCat.Sheaf.pullback (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj
+        (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) ≅
+      orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+        𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ)) :=
+  haveI := TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map
+    Topology.IsInducing.subtypeVal (orientationSheafBoundaryMap k M hf hn)
+    fun z ↦ isIso_stalkFunctor_map_orientationSheafBoundaryMap k M hf hn z.property
+  asIso (((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm
+    (orientationSheafBoundaryMap k M hf hn))
+
+/-- The forward map of `orientationSheafBoundaryIso` is the morphism that the adjunction between
+the inverse image and the pushforward along `∂M → M` attaches to `orientationSheafBoundaryMap`. -/
+theorem orientationSheafBoundaryIso_hom (hn : Module.finrank ℝ E = n + 1) :
+    (orientationSheafBoundaryIso k M hf hn).hom =
+      ((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm
+        (orientationSheafBoundaryMap k M hf hn) :=
+  (rfl)
+
+/-- **The stalk maps of `orientationSheafBoundaryIso`.** At a boundary point `z`, the map on
+stalks of `orientationSheafBoundaryIso` is that of `orientationSheafBoundaryMap` at `z` in `M`,
+read on the source through the stalk of the inverse image (`TopCat.Sheaf.stalkPullbackIso`) and
+on the target through the stalk of the pushforward along the embedding `∂M → M`
+(`TopCat.Presheaf.stalkPushforwardIso`). -/
+@[reassoc]
+theorem stalkFunctor_map_orientationSheafBoundaryIso_hom (hn : Module.finrank ℝ E = n + 1)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
+        (orientationSheafBoundaryIso k M hf hn).hom.hom =
+      (TopCat.Sheaf.stalkPullbackIso
+          (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+          (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).hom ≫
+        (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (z : M)).map
+          (orientationSheafBoundaryMap k M hf hn).hom ≫
+        (TopCat.Presheaf.stalkPushforwardIso
+          (f := TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+          Topology.IsInducing.subtypeVal
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom := by
+  rw [orientationSheafBoundaryIso_hom]
+  exact TopCat.Sheaf.stalkFunctor_map_homEquiv_symm
+    (f := TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+    Topology.IsInducing.subtypeVal _ z
+
+/-- **The stalk of the orientation sheaf at a boundary point.** At a boundary point `z` of `M`,
+the stalk of the orientation sheaf of `M` is isomorphic to the stalk at `z` of the orientation
+sheaf of `∂M`: by the stalk of the inverse image along `∂M → M`
+(`TopCat.Sheaf.stalkPullbackIso`), followed by the map on stalks of
+`orientationSheafBoundaryIso`. Its forward map is the map on stalks of
+`orientationSheafBoundaryMap`, read in the stalk of `∂M` (`orientationSheafStalkIso_hom`). -/
+def orientationSheafStalkIso (hn : Module.finrank ℝ E = n + 1)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk (z : M) ≅
+      (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+        𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalk z :=
+  (TopCat.Sheaf.stalkPullbackIso
+      (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+      (orientationSheaf k M (f.halfSpaceModelWithCorners hf)) z).symm ≪≫
+    (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k)
+      (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)) z).mapIso
+      ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafBoundaryIso k M hf hn))
+
+/-- The forward map of `orientationSheafStalkIso` is the map on stalks at `z` of
+`orientationSheafBoundaryMap`, followed by the identification
+`TopCat.Presheaf.stalkPushforwardIso` of the stalk of the pushforward along `∂M → M` at `z` with
+the stalk of the orientation sheaf of `∂M`. -/
+@[reassoc]
+theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (orientationSheafStalkIso k M hf hn z).hom =
+      (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) (z : M)).map
+          (orientationSheafBoundaryMap k M hf hn).hom ≫
+        (TopCat.Presheaf.stalkPushforwardIso
+          (f := TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+          Topology.IsInducing.subtypeVal
+          (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+            𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf z).hom := by
+  rw [orientationSheafStalkIso]
+  -- term steps: `stalkPullbackIso` ends in the stalk at the image of `z` under
+  -- `TopCat.ofHom (ContinuousMap.subtypeVal _)`, which is `↑z` only by unfolding, so `rw` with
+  -- `Iso.trans_hom` and `Iso.inv_comp_eq` produces ill-typed motives
+  exact (Iso.trans_hom _ _).trans ((Iso.inv_comp_eq _).2
+    ((Functor.mapIso_hom _ _).trans (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z)))
+
+/-- `orientationSheafStalkIso` sends the germ at a boundary point `z` of a section of the
+orientation sheaf of `M` over `U` to the germ at `z` of its image under
+`orientationSheafBoundaryMap`, a section of the orientation sheaf of `∂M` over `U ∩ ∂M`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
+    (U : Opens M) (z : (f.halfSpaceModelWithCorners hf).boundary M) (hz : (z : M) ∈ U) :
+    (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U z hz ≫
+        (orientationSheafStalkIso k M hf hn z).hom =
+      (orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
+        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+          ((Opens.map (TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
+          z hz := by
+  rw [orientationSheafStalkIso_hom]
+  exact (TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans <|
+    whisker_eq _ (TopCat.Presheaf.germ_stalkPushforwardIso_hom
+    (f := TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+    Topology.IsInducing.subtypeVal
+    (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+      𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf U z hz)
 
 end HalfSpace
 
