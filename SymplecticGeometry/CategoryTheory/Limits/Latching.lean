@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.CategoryTheory.Limits.HasLimits
+public import Mathlib.CategoryTheory.Limits.Preserves.Limits
 public import Mathlib.CategoryTheory.Limits.Shapes.Preorder.PrincipalSeg
 public import Mathlib.Order.Interval.Set.InitialSeg
 public import SymplecticGeometry.Order.Interval.Set.OrderEmbedding
@@ -38,6 +39,9 @@ are Mathlib's `(Set.principalSegIio b).monotone.functor ⋙ F` and
   This covers the restriction of `F` to a subposet that contains everything below a point, and
   the transport of `F` along an order isomorphism. It goes through the order isomorphism
   `OrderEmbedding.iioOrderIso` between the elements below `b` and those below `b'`.
+* `CategoryTheory.Functor.latchingMapCompArrowIso`: a functor `G` that preserves the colimit
+  defining the latching object of `F` at `b` carries the latching map of `F` at `b` to that of
+  `F ⋙ G`, up to isomorphism of arrows.
 -/
 
 public section
@@ -154,6 +158,35 @@ lemma ι_latchingMapArrowIso_inv_left (j : Set.Iio b) :
   simp
 
 end Embedding
+
+section Comp
+
+variable {D : Type*} [Category* D] (F : I ⥤ C) (G : C ⥤ D) (b : I)
+  [HasColimit (F.latchingDiagram b)] [HasColimit ((F ⋙ G).latchingDiagram b)]
+  [PreservesColimit (F.latchingDiagram b) G]
+
+/-- If `G` preserves the colimit defining the latching object of `F` at `b`, the latching map of
+`F ⋙ G` at `b` is isomorphic as an arrow to the image under `G` of the latching map of `F` at
+`b`, by the identity of `G.obj (F.obj b)` on targets. -/
+noncomputable def latchingMapCompArrowIso :
+    Arrow.mk ((F ⋙ G).latchingMap b) ≅ Arrow.mk (G.map (F.latchingMap b)) :=
+  Arrow.isoMk (preservesColimitIso G (F.latchingDiagram b)).symm (Iso.refl _)
+    (colimit.hom_ext fun i ↦ by
+      -- `(F ⋙ G).latchingDiagram b` is `F.latchingDiagram b ⋙ G` up to reassociation
+      refine (ι_preservesColimitIso_inv_assoc G (F.latchingDiagram b) i _).trans ?_
+      simp [← G.map_comp])
+
+@[simp]
+lemma latchingMapCompArrowIso_hom_right :
+    (latchingMapCompArrowIso F G b).hom.right = 𝟙 _ :=
+  (rfl)
+
+@[simp]
+lemma latchingMapCompArrowIso_inv_right :
+    (latchingMapCompArrowIso F G b).inv.right = 𝟙 _ :=
+  (rfl)
+
+end Comp
 
 end CategoryTheory.Functor
 
