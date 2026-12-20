@@ -34,7 +34,7 @@ cylinder `(s, t) ↦ x t`.
   along any countably generated filter `l` on `s` that is invariant under translations, such as
   `atTop` and `atBot`, given a bound on the derivative of `φ ∘ u` on the boxes
   `(s - r, s + r) × (t₀ - r, t₀ + r)` for `s` far out along `l`.
-* `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`
+* `SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atTop`
   and `..._atBot`: the statement at the two ends of a finite-energy Floer half-cylinder in a closed
   manifold, under the hypotheses of
   `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of_floer`, with `M`
@@ -264,8 +264,9 @@ half-cylinder `(a, ∞) × ℝ`, of period one in `t`, and let `u (s, t') → x 
 `t' → t`, for every `t`. Then for every `t₀`, with `φ = extChartAt I (x t₀)`, there is `ρ > 0`
 such that, for `s` large and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of
 `φ`, and `‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` as `s → ∞`,
-uniformly in `t ∈ [t₀ - ρ, t₀ + ρ]`. -/
-theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
+uniformly in `t ∈ [t₀ - ρ, t₀ + ρ]`: the loops of `u` converge to `x` in `C¹` in the charts at
+the points of `x` (`TendstoLoopC1`). -/
+theorem tendstoLoopC1_of_floer_of_tendsto_atTop
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -281,11 +282,9 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
       (J z.2 (u z)) (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u z).toLinearMap)
     (hE : ∫⁻ z in Ioi a ×ˢ Icc 0 1,
       ENNReal.ofReal (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u z) ≠ ⊤)
-    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (x t))) (t₀ : ℝ) :
-    ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop
-        (Icc (t₀ - ρ) (t₀ + ρ)) := by
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (x t))) :
+    TendstoLoopC1 I u x atTop := by
+  refine tendstoLoopC1_iff.2 fun t₀ ↦ ?_
   obtain ⟨r, hr, S, B, hS⟩ :=
     exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop
     hω hH hHper hJ hX he he_inj hde hc hJc (hu.of_le (by simp)) hper hfl hE
@@ -303,14 +302,14 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
     linarith [le_max_left S a, le_max_right S a, hz.1.1]
 
 /-- **`C¹` convergence in a local chart at the negative end of a Floer half-cylinder.** The
-statement of `exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop` for a
-smooth finite-energy Floer half-cylinder `u` on `(-∞, a) × ℝ`, of period one in `t`, with
+statement of `tendstoLoopC1_of_floer_of_tendsto_atTop` for a smooth finite-energy Floer
+half-cylinder `u` on `(-∞, a) × ℝ`, of period one in `t`, with
 `u (s, t') → x t` as `s → -∞` and `t' → t`: for every `t₀`, with `φ = extChartAt I (x t₀)`, there
 is `ρ > 0` such that, for `s` small and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the
 source of `φ`, and `‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` as
 `s → -∞`, uniformly in `t ∈ [t₀ - ρ, t₀ + ρ]`. Here `H` has Tau Ceti's sign,
 `ι(X_{H_t}) ω = dH_t`. -/
-theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot
+theorem tendstoLoopC1_of_floer_of_tendsto_atBot
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -326,11 +325,9 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot
       (J z.2 (u z)) (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u z).toLinearMap)
     (hE : ∫⁻ z in Iio a ×ˢ Icc 0 1,
       ENNReal.ofReal (ω.floerEnergyDensity (fun _ _ ↦ 0) (fun w ↦ H w.2) u z) ≠ ⊤)
-    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (x t))) (t₀ : ℝ) :
-    ∃ ρ > 0, (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atBot
-        (Icc (t₀ - ρ) (t₀ + ρ)) := by
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (x t))) :
+    TendstoLoopC1 I u x atBot := by
+  refine tendstoLoopC1_iff.2 fun t₀ ↦ ?_
   obtain ⟨r, hr, S, B, hS⟩ :=
     exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atBot
     hω hH hHper hJ hX he he_inj hde hc hJc (hu.of_le (by simp)) hper hfl hE
@@ -369,9 +366,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
     {l : Filter ℝ} {U : Set ℝ} (hU : IsOpen U) (hlU : U ∈ l)
     (hu : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 u (U ×ˢ univ))
     (hper : ∀ s ∈ U, Periodic (fun t ↦ u (s, t)) 1)
-    (hloc : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in l, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l (Icc (t₀ - ρ) (t₀ + ρ))) :
+    (hloc : TendstoLoopC1 I u x l) :
     (∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source) ∧
       ∀ ε > 0, ∀ᶠ s in l, ∀ t, loopC1Dist Φ u x s t ≤ ε := by
   have hUo : IsOpen (U ×ˢ (univ : Set ℝ)) := hU.prod isOpen_univ
@@ -382,7 +377,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
   -- For every `ε`, the estimate holds near every `t₀`.
   have hnear {ε : ℝ} (hε : 0 < ε) (t₀ : ℝ) : ∀ᶠ p : ℝ × ℝ in l ×ˢ 𝓝 t₀, u p ∈ Φ.source ∧
       loopC1Dist Φ u x p.1 p.2 ≤ ε := by
-    obtain ⟨ρ, hρ, hsrc, hconv⟩ := hloc t₀
+    obtain ⟨ρ, hρ, hsrc, hconv⟩ := tendstoLoopC1_iff.1 hloc t₀
     set e := extChartAt I (x t₀)
     have hI : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
     -- The loop `x`, read in the chart, is `C¹` near `t₀`.
@@ -450,7 +445,7 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
 
 /-- **`C¹` convergence through one partial diffeomorphism at the positive end of a Floer
 half-cylinder.** Under the hypotheses of
-`exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`, let the limit loop `x`
+`tendstoLoopC1_of_floer_of_tendsto_atTop`, let the limit loop `x`
 be `C¹`, and let `Φ` be a `C¹` partial diffeomorphism from `M` to a normed space whose source
 contains every `x t`. Then, for `s` large, every `u (s, t)` lies in the source of `Φ`, and
 `‖Φ (u (s, t)) - Φ (x t)‖ + ‖d(Φ ∘ u)(s, t) - dt ⊗ (Φ ∘ x)'(t)‖ → 0` as `s → ∞`, uniformly in
@@ -479,13 +474,13 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atTop
       ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, loopC1Dist Φ u x s t ≤ ε :=
   eventually_mem_source_and_loopC1Dist_le_of_extChartAt hn hx
     (.of_tendsto_prod ((eventually_gt_atTop a).mono hper) hlim) hxΦ isOpen_Ioi (Ioi_mem_atTop a)
-    (hu.of_le (by simp)) hper fun t₀ ↦
-      exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop hω hH hHper hJ hX he
-        he_inj hde hc hJc hu hper hfl hE hlim t₀
+    (hu.of_le (by simp)) hper
+      (tendstoLoopC1_of_floer_of_tendsto_atTop hω hH hHper hJ hX he he_inj hde hc hJc hu hper hfl hE
+        hlim)
 
 /-- **`C¹` convergence through one partial diffeomorphism at the negative end of a Floer
 half-cylinder.** Under the hypotheses of
-`exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot`, let the limit loop `x`
+`tendstoLoopC1_of_floer_of_tendsto_atBot`, let the limit loop `x`
 be `C¹`, and let `Φ` be a `C¹` partial diffeomorphism from `M` to a normed space whose source
 contains every `x t`. Then, for `s` large, every `u (-s, t)` lies in the source of `Φ`, and, with
 `v (s, t) = u (-s, t)`, `‖Φ (v (s, t)) - Φ (x t)‖ + ‖d(Φ ∘ v)(s, t) - dt ⊗ (Φ ∘ x)'(t)‖ → 0` as
@@ -517,9 +512,9 @@ theorem eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atBot
   obtain ⟨hsrc, hconv⟩ :=
     eventually_mem_source_and_loopC1Dist_le_of_extChartAt hn hx
       (.of_tendsto_prod ((eventually_lt_atBot a).mono hper) hlim) hxΦ isOpen_Iio
-      (Iio_mem_atBot a) (hu.of_le (by simp)) hper fun t₀ ↦
-        exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot hω hH hHper hJ hX
-          he he_inj hde hc hJc hu hper hfl hE hlim t₀
+      (Iio_mem_atBot a) (hu.of_le (by simp)) hper
+        (tendstoLoopC1_of_floer_of_tendsto_atBot hω hH hHper hJ hX he he_inj hde hc hJc hu hper hfl
+          hE hlim)
   refine ⟨tendsto_neg_atTop_atBot.eventually hsrc, fun ε hε ↦ ?_⟩
   -- Reflecting `s` composes the derivative with `(s, t) ↦ (-s, t)`, which fixes `dt`.
   filter_upwards [tendsto_neg_atTop_atBot.eventually (hconv ε hε)] with s hs t
