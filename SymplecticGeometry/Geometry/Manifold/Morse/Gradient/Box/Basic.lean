@@ -14,6 +14,8 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # A chart at a critical point straightening the local stable and unstable sets
@@ -55,6 +57,14 @@ The construction has two steps.
 
 * `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`: the chart straightening
   both local invariant sets.
+* `SymplecticGeometry.NegGradientBoxChart`: a box chart at a critical point, bundling the chart
+  derivative `A` of `-∇f`, an exponential dichotomy `P` of it, and a chart of the maximal `C²`
+  atlas straightening the local stable and unstable sets onto the range and the kernel of `P`;
+  with `NegGradientBoxChart.stable` and `NegGradientBoxChart.unstable`, the images of that range
+  and kernel in the tangent space at the critical point, which are complements
+  (`NegGradientBoxChart.isCompl_stable_unstable`).
+* `SymplecticGeometry.nonempty_negGradientBoxChart`: a `C³` function has a box chart at each of
+  its nondegenerate critical points.
 
 ## Implementation notes
 
@@ -279,6 +289,101 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   · rw [← Flow.stableSet_reverse, ← negGradientFlow_neg hf hf.neg,
       hWu _ hy (hκy ▸ hzζ.trans_le (min_le_right _ _)), ← hQ]
     exact hunst
+
+/-- **A box chart at a critical point** `c` of a `C²` function `f`, for the negative gradient flow
+of the metric `g`: the chart derivative `A` of `-∇f` at `c`, a projection `P` commuting with `A`
+such that `exp (t • A)` contracts the range of `P` at rate `α > 0` forward in time and the kernel
+of `P` backward in time, with constant `K`, and a chart `q` of the maximal `C²` atlas with
+`c` in its source, `q c = 0`, derivative the identity at `c` when read in the extended chart at
+`c`, and radii `ρ, r > 0`, such that for `‖z‖ ≤ ρ` the forward orbit of `q.symm z` stays in
+`q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and its backward orbit
+exactly when `P z = 0`. Such charts exist at every nondegenerate critical point of a `C³` function
+(`nonempty_negGradientBoxChart`). -/
+structure NegGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (c : M) where
+  /-- The chart derivative of `-∇f` at `c`. -/
+  A : E →L[ℝ] E
+  /-- The projection onto the stable directions of `A`, along the unstable ones. -/
+  P : E →L[ℝ] E
+  /-- The constant of the exponential dichotomy. -/
+  K : ℝ
+  /-- The rate of the exponential dichotomy. -/
+  α : ℝ
+  /-- The chart. -/
+  q : OpenPartialHomeomorph M E
+  /-- The radius of the ball on which the chart straightens the local invariant sets. -/
+  ρ : ℝ
+  /-- The radius of the ball in which the orbits of the local invariant sets stay. -/
+  r : ℝ
+  coe_A : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c
+  isIdempotentElem_P : IsIdempotentElem P
+  commute_A_P : Commute A P
+  α_pos : 0 < α
+  norm_exp_smul_apply_le : ∀ t : ℝ, 0 ≤ t → ∀ v : E,
+    ‖NormedSpace.exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖
+  norm_exp_smul_sub_apply_le : ∀ t : ℝ, t ≤ 0 → ∀ v : E,
+    ‖NormedSpace.exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖
+  mem_maximalAtlas : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M
+  mem_source : c ∈ q.source
+  apply_self : q c = 0
+  hasFDerivAt : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+    (extChartAt 𝓘(ℝ, E) c c)
+  ρ_pos : 0 < ρ
+  r_pos : 0 < r
+  negGradientFlow_mem_iff : ∀ z ∈ closedBall (0 : E) ρ,
+    ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+      z ∈ range P) ∧
+    ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔ P z = 0)
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- The stable subspace of a box chart: the range of its projection `P`, in the tangent space at
+the critical point. -/
+noncomputable def stable : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c) :=
+  B.P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _)
+
+/-- The unstable subspace of a box chart: the kernel of its projection `P`, in the tangent space
+at the critical point. -/
+noncomputable def unstable : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c) :=
+  B.P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _)
+
+theorem stable_def :
+    B.stable = B.P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) := (rfl)
+
+theorem unstable_def :
+    B.unstable = B.P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) := (rfl)
+
+/-- The stable and unstable subspaces of a box chart are complements. -/
+theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+  rw [stable_def, unstable_def, ← LinearEquiv.range_conj ι.toLinearEquiv B.P,
+    ← LinearEquiv.ker_conj ι.toLinearEquiv B.P]
+  exact ContinuousLinearMap.IsIdempotentElem.isCompl
+    (B.isIdempotentElem_P.map ι.conjContinuousAlgEquiv)
+
+end NegGradientBoxChart
+
+/-- **Box charts exist.** A `C³` function `f` has a box chart, for the negative gradient flow of
+any smooth metric `g`, at each of its nondegenerate critical points. -/
+theorem nonempty_negGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    (hf₃ : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 3 f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) :
+    Nonempty (NegGradientBoxChart g hf c) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  let A : E →L[ℝ] E :=
+    LinearMap.toContinuousLinearMap (vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+  have hA : (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c :=
+    LinearMap.coe_toContinuousLinearMap _
+  obtain ⟨P, hP, hAP, K, α, -, hα, hs, hu⟩ :=
+    hc.exists_projection_exponential_bounds_neg_mgradient g hA
+  obtain ⟨q, hq, hcq, hqc, hqd, ρ, hρ, r, hρr, -, hPq⟩ :=
+    exists_mem_maximalAtlas_negGradientFlow_mem_iff g hf (n := 2) (by norm_num) hf₃ hc hA hP hAP
+      hα hs hu
+  exact ⟨⟨A, P, K, α, q, ρ, r, hA, hP, hAP, NNReal.coe_pos.2 hα, hs, hu, hq, hcq, hqc, hqd, hρ,
+    hρ.trans_le hρr,
+    fun z hz ↦ ⟨(hPq z hz).1, (hPq z hz).2.1⟩⟩⟩
 
 end SymplecticGeometry
 
