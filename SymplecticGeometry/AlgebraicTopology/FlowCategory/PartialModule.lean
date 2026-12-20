@@ -36,9 +36,13 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
   contains every factor of every stratum of each of its triples.
 * `PartialFlowModule P C S`: a flow module defined on the triples of `S`, with
   `PartialFlowModule.ext`, the restriction `PartialFlowModule.restrict` to a subset, and
-  `FlowModule.toPartial`, the restriction of a flow module.
+  `FlowModule.toPartial`, the restriction of a flow module. When two partial flow modules have
+  equal restrictions to the intersection of their sets,
+  `PartialFlowModule.obj_eq_of_restrict_eq`, `PartialFlowModule.prod_heq_of_restrict_eq` and
+  `PartialFlowModule.face_heq_of_restrict_eq` compare their objects and maps there.
 * `PartialFlowModule.Hom M M'`: the maps of partial flow modules on `S`, with their restriction
-  `PartialFlowModule.Hom.restrict`.
+  `PartialFlowModule.Hom.restrict`; `PartialFlowModule.Hom.app_heq_of_restrict_heq` compares
+  the components of two maps whose restrictions to an intersection agree.
 * `PartialFlowModule.objOr M X`: the objects of `M` on `S`, completed by `X` off `S`, with the
   identifications `PartialFlowModule.objOrIso` and `PartialFlowModule.objOrIsoOfNotMem`.
   `PartialFlowModule.objOrIso_prod_assoc`, `PartialFlowModule.objOrIso_face_face`,
@@ -258,14 +262,57 @@ def Hom.restrict {M M' : PartialFlowModule P C S} (f : M.Hom M') (hTS : T ⊆ S)
   prod h _ _ _ := f.prod h _ _ _
   face h _ _ := f.face h _ _
 
-/-- Maps from equal partial flow modules to the same partial flow module are equal up to the
-identification of their types exactly when their components are. -/
-theorem Hom.heq_iff_app_heq {M₁ M₂ M' : PartialFlowModule P C S} (hM : M₁ = M₂) {f₁ : M₁.Hom M'}
-    {f₂ : M₂.Hom M'} : f₁ ≍ f₂ ↔ ∀ t ht, f₁.app t ht ≍ f₂.app t ht := by
-  subst hM
+/-- Maps between equal pairs of partial flow modules are equal up to the identification of their
+types exactly when their components are. -/
+theorem Hom.heq_iff_app_heq {M₁ M₂ N₁ N₂ : PartialFlowModule P C S} (hM : M₁ = M₂) (hN : N₁ = N₂)
+    {f₁ : M₁.Hom N₁} {f₂ : M₂.Hom N₂} : f₁ ≍ f₂ ↔ ∀ t ht, f₁.app t ht ≍ f₂.app t ht := by
+  subst hM hN
   refine ⟨fun h ↦ by rw [eq_of_heq h]; exact fun _ _ ↦ .rfl, fun h ↦ heq_of_eq ?_⟩
   ext t ht
   exact eq_of_heq (h t ht)
+
+/-! ### Partial flow modules that agree on an overlap -/
+
+section Overlap
+
+variable {S₁ S₂ : Set (Triple P)} {M₁ : PartialFlowModule P C S₁}
+  {M₂ : PartialFlowModule P C S₂}
+  (hM : M₁.restrict Set.inter_subset_left = M₂.restrict (Set.inter_subset_right : S₁ ∩ S₂ ⊆ S₂))
+include hM
+
+/-- Partial flow modules with equal restrictions to `S₁ ∩ S₂` have the same object at a triple
+of `S₁ ∩ S₂`. -/
+theorem obj_eq_of_restrict_eq {t : Triple P} (h₁ : t ∈ S₁) (h₂ : t ∈ S₂) :
+    M₁.obj t h₁ = M₂.obj t h₂ :=
+  congrFun (congrFun (congrArg PartialFlowModule.obj hM) t) ⟨h₁, h₂⟩
+
+/-- Partial flow modules with equal restrictions to `S₁ ∩ S₂` have the same product maps between
+triples of `S₁ ∩ S₂`, up to the identification of their sources and targets. -/
+theorem prod_heq_of_restrict_eq {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ S₁)
+    (ht₁ : t₁ ∈ S₁) (ht₂ : t₂ ∈ S₁) (ht' : t ∈ S₂) (ht₁' : t₁ ∈ S₂) (ht₂' : t₂ ∈ S₂) :
+    M₁.prod h ht ht₁ ht₂ ≍ M₂.prod h ht' ht₁' ht₂' :=
+  congr_arg_heq (fun N ↦ N.prod h ⟨ht, ht'⟩ ⟨ht₁, ht₁'⟩ ⟨ht₂, ht₂'⟩) hM
+
+/-- Partial flow modules with equal restrictions to `S₁ ∩ S₂` have the same face maps between
+triples of `S₁ ∩ S₂`, up to the identification of their sources and targets. -/
+theorem face_heq_of_restrict_eq {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : t ∈ S₁)
+    (ht' : t' ∈ S₁) (hu : t ∈ S₂) (hu' : t' ∈ S₂) : M₁.face h ht ht' ≍ M₂.face h hu hu' :=
+  congr_arg_heq (fun N ↦ N.face h ⟨ht, hu⟩ ⟨ht', hu'⟩) hM
+
+/-- Take maps `f₁` and `f₂` out of partial flow modules with equal restrictions to `S₁ ∩ S₂`, into
+partial flow modules with equal restrictions to `S₁ ∩ S₂`. If the restrictions of `f₁` and `f₂`
+to `S₁ ∩ S₂` agree up to the identification of their types, then `f₁` and `f₂` have the same
+component at each triple of `S₁ ∩ S₂`, up to the identification of its source and target. -/
+theorem Hom.app_heq_of_restrict_heq {N₁ : PartialFlowModule P C S₁}
+    {N₂ : PartialFlowModule P C S₂}
+    (hN : N₁.restrict Set.inter_subset_left = N₂.restrict (Set.inter_subset_right : S₁ ∩ S₂ ⊆ S₂))
+    {f₁ : M₁.Hom N₁} {f₂ : M₂.Hom N₂}
+    (hf : f₁.restrict (Set.inter_subset_left : S₁ ∩ S₂ ⊆ S₁) ≍
+      f₂.restrict (Set.inter_subset_right : S₁ ∩ S₂ ⊆ S₂)) {t : Triple P} (h₁ : t ∈ S₁)
+    (h₂ : t ∈ S₂) : f₁.app t h₁ ≍ f₂.app t h₂ :=
+  (Hom.heq_iff_app_heq hM hN).1 hf t ⟨h₁, h₂⟩
+
+end Overlap
 
 /-! ### Objects off `S` -/
 
