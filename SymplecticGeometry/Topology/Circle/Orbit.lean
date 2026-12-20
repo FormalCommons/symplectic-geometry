@@ -42,8 +42,10 @@ acting with trivial stabilizer on a normal space; here the stabilizer is arbitra
 compactness gives the compact neighbourhood on which Tietze's theorem applies.
 
 When the stabilizer is finite, it is the group of `n`-th roots of unity of `Circle` (Tau Ceti's
-`Circle.mem_iff_pow_natCard_eq_one`), so `z ^ n ↦ z • p` is a well defined map from `Circle` onto
-the orbit, continuous since `z ↦ z ^ n` is a quotient map (`Circle.isQuotientCoveringMap_npow`).
+`Circle.mem_iff_pow_natCard_eq_one`), so `a • p = b • p` exactly when `a ^ n = b ^ n`
+(`Circle.smul_eq_smul_iff_pow_eq_pow`). Hence `z ^ n ↦ z • p` is a well defined map from `Circle`
+onto the orbit, continuous since `z ↦ z ^ n` is a quotient map (`Circle.isQuotientCoveringMap_npow`,
+`Circle.exists_continuousMap_orbit_pow_eq_smul`).
 Composed with the map of weight `n`, it is a continuous equivariant retraction of the
 neighbourhood onto the orbit (`exists_equivariant_retraction_orbit`), as in the same proof of
 Pardon.
@@ -59,6 +61,36 @@ public section
 noncomputable section
 
 open MulAction Set Topology Pointwise
+
+namespace Circle
+
+variable {X : Type*} [MulAction Circle X]
+
+/-- If the stabilizer of `p` is finite, of order `n`, then `a • p = b • p` if and only if
+`a ^ n = b ^ n`: the stabilizer is the group of `n`-th roots of unity. -/
+theorem smul_eq_smul_iff_pow_eq_pow (p : X) [Finite (stabilizer Circle p)] (a b : Circle) :
+    a • p = b • p ↔ a ^ Nat.card (stabilizer Circle p) = b ^ Nat.card (stabilizer Circle p) := by
+  rw [← inv_smul_eq_iff, smul_smul, ← mem_stabilizer_iff, Circle.mem_iff_pow_natCard_eq_one,
+    mul_pow, inv_pow, inv_mul_eq_one, eq_comm]
+
+/-- For `n` the order of a finite stabilizer of `p`, the continuous map `Circle → orbit Circle p`
+that sends `z ^ n` to `z • p`: it is well defined by `smul_eq_smul_iff_pow_eq_pow`, and
+continuous since `z ↦ z ^ n` is a quotient map. -/
+theorem exists_continuousMap_orbit_pow_eq_smul [TopologicalSpace X] [ContinuousSMul Circle X]
+    (p : X) [Finite (stabilizer Circle p)] :
+    ∃ φ : C(Circle, orbit Circle p), ∀ z : Circle,
+      φ (z ^ Nat.card (stabilizer Circle p)) = ⟨z • p, mem_orbit p z⟩ := by
+  set n := Nat.card (stabilizer Circle p)
+  have : NeZero n := ⟨Nat.card_pos.ne'⟩
+  let q : C(Circle, orbit Circle p) :=
+    ⟨fun z ↦ ⟨z • p, mem_orbit p z⟩, (continuous_id.smul continuous_const).subtype_mk _⟩
+  let P : C(Circle, Circle) := ⟨(· ^ n), continuous_pow n⟩
+  have hq : Function.FactorsThrough q P := fun a b hab ↦
+    Subtype.ext ((smul_eq_smul_iff_pow_eq_pow p a b).2 hab)
+  have hP : IsQuotientMap P := (Circle.isQuotientCoveringMap_npow n).toIsQuotientMap
+  exact ⟨hP.lift q hq, fun z ↦ DFunLike.congr_fun (hP.lift_comp q hq) z⟩
+
+end Circle
 
 namespace SymplecticGeometry
 
@@ -185,26 +217,6 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
   · have hBp : B x = 1 := (congrArg A (Subtype.ext hx)).trans hAp
     simp [hf, hBp]
 
-/-- For `n` the order of a finite stabilizer of `p`, the map `z ^ n ↦ z • p` from `Circle` onto the
-orbit of `p`: it is well defined since the stabilizer consists of the `n`-th roots of unity, and
-continuous since `z ↦ z ^ n` is a quotient map. -/
-private theorem exists_continuousMap_orbit_of_pow (p : X) [Finite (stabilizer Circle p)] :
-    ∃ φ : C(Circle, orbit Circle p), ∀ z : Circle,
-      φ (z ^ Nat.card (stabilizer Circle p)) = ⟨z • p, mem_orbit p z⟩ := by
-  set n := Nat.card (stabilizer Circle p)
-  have : NeZero n := ⟨Nat.card_pos.ne'⟩
-  let q : C(Circle, orbit Circle p) :=
-    ⟨fun z ↦ ⟨z • p, mem_orbit p z⟩, (continuous_id.smul continuous_const).subtype_mk _⟩
-  let P : C(Circle, Circle) := ⟨(· ^ n), continuous_pow n⟩
-  have hq : Function.FactorsThrough q P := fun a b hab ↦ by
-    have hs : b⁻¹ * a ∈ stabilizer Circle p := by
-      rw [Circle.mem_iff_pow_natCard_eq_one, mul_pow, inv_pow, inv_mul_eq_one]
-      exact hab.symm
-    rw [mem_stabilizer_iff, mul_smul, inv_smul_eq_iff] at hs
-    exact Subtype.ext hs
-  have hP : IsQuotientMap P := (Circle.isQuotientCoveringMap_npow n).toIsQuotientMap
-  exact ⟨hP.lift q hq, fun z ↦ DFunLike.congr_fun (hP.lift_comp q hq) z⟩
-
 /-- **An equivariant retraction onto an orbit with finite stabilizer.** Let `Circle` act
 continuously on a locally compact Hausdorff space `X`, and let `p : X` have a finite stabilizer.
 Then the orbit of `p` has a compact invariant neighbourhood `K` with a continuous equivariant map
@@ -220,7 +232,7 @@ theorem exists_equivariant_retraction_orbit [LocallyCompactSpace X] [T2Space X] 
   set n := Nat.card (stabilizer Circle p)
   have : NeZero n := ⟨Nat.card_pos.ne'⟩
   obtain ⟨K, hK, hOK, f, hf, hfp⟩ := exists_continuousMap_circle_pow_equivariant_orbit p
-  obtain ⟨φ, hφ⟩ := exists_continuousMap_orbit_of_pow p
+  obtain ⟨φ, hφ⟩ := Circle.exists_continuousMap_orbit_pow_eq_smul p
   have hsurj := (Circle.isQuotientCoveringMap_npow n).toIsQuotientMap.surjective
   refine ⟨K, hK, hOK, φ.comp f, fun g x ↦ ?_, fun x hx ↦ ?_⟩
   · obtain ⟨w, hw⟩ := hsurj (f x)

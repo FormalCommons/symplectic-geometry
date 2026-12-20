@@ -992,6 +992,16 @@ theorem toModuli_forget [Fintype L] [Fintype L'] (hC : C.IsStable) (h : 3 ≤ Fi
   ext q
   simp
 
+/-- **The point of a tree with fewer marks.** For a stable tree `C` that stays stable with only the
+marks of the labels of `L'`, the projection `StableCurve.forget e _` of the point of `C` is the
+point of `C.reindex e`. -/
+theorem toModuli_reindex [Fintype L] [Fintype L'] (hC : C.IsStable)
+    (h : (C.reindex e).IsStable) :
+    StableCurve.forget e ((C.reindex e).three_le_card_of_isStable h) (C.toModuli hC) =
+      (C.reindex e).toModuli h := by
+  ext q
+  simp
+
 /-! ### The components that the contraction collapses -/
 
 section Components

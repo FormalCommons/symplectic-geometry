@@ -42,7 +42,7 @@ addition:
   (`TauCeti.MilnorTotalSpace.instContractibleSpace`) and on which
   `Circleᵐᵒᵖ` acts freely and jointly continuously (`instContinuousSMul`,
   `instIsCancelSMulOp`); since `Circle` is commutative,
-  `Circle/Chains/Borel.lean` reads this as a left action of `Circle`. Equivariant homology $H^{S^1}_\bullet$
+  `Circle/Chains/Borel/Basic.lean` reads this as a left action of `Circle`. Equivariant homology $H^{S^1}_\bullet$
   of an $S^1$-pair $(Y,Y')$ is the singular homology of the pair of Borel
   constructions $((Y\times ES^1)/S^1,(Y'\times ES^1)/S^1)$.
 - **The quotient.** $X/S^1$ is `MulAction.orbitRel.Quotient Circle X` with
@@ -405,8 +405,8 @@ records.
 | File | Contents |
 |---|---|
 | `Topology/ImplicitAtlas/Circle/Basic.lean` | almost free actions, equivariant implicit atlases, local $S^1$-orientability |
-| `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in `Topology/ImplicitAtlas/Circle/Chains/Homology.lean` |
-| `Topology/ImplicitAtlas/Circle/Orbit.lean` | vanishing of the Euler class near it, equivariant local homology of a manifold at an orbit |
+| `Topology/ImplicitAtlas/Circle/Chains/Basic.lean` | the cone model of equivariant chains: transfer, injectivity; the universal space and the Borel pairs are in `Topology/ImplicitAtlas/Circle/Chains/Borel/Basic.lean`, the product in `Topology/ImplicitAtlas/Circle/CrossProduct.lean`, the line bundle in `Topology/ImplicitAtlas/Circle/LineBundle/Basic.lean`, the Gysin sequence and the trivial action in `Topology/ImplicitAtlas/Circle/Gysin.lean`, the homotopy K-sheaf input in `Topology/ImplicitAtlas/Circle/LocalChains.lean`, and the homology comparison in `Topology/ImplicitAtlas/Circle/Chains/Homology.lean` |
+| `Topology/ImplicitAtlas/Circle/Orbit.lean` | vanishing of the Euler class near an almost free orbit, equivariant local homology of a manifold at an orbit |
 | `Topology/ImplicitAtlas/Circle/VirtualComplex.lean` | equivariant partial and total virtual complexes, comparison maps, the equivariant trace and its square with $s_*$ |
 | `Topology/ImplicitAtlas/Circle/Localization.lean` | purity, the calculation, the vanishing of the class, dimension zero |
 | `Topology/PL/Triangulation/Basic.lean` | triangulated compact spaces with ordered vertices: PL maps in barycentric coordinates, the model circle, retriangulations; products and their associators, and the subtraction of the circle, are in `Topology/PL/Triangulation/Prod.lean` |
@@ -460,7 +460,7 @@ namespace is named.
 
 ### `Circle/Chains/Basic.lean`
 
-- `circleUniversalSpace` (in `Circle/Chains/Borel.lean`):
+- `circleUniversalSpace` (in `Circle/Chains/Borel/Basic.lean`):
   `TauCeti.MilnorTotalSpace Circle` with the free left action of `Circle` read off the right action of `Circleᵐᵒᵖ`, and
   `ContinuousSMul`, `ContractibleSpace` and freeness for it.
 - `CirclePair`: the category of topological pairs with a continuous
@@ -468,7 +468,7 @@ namespace is named.
   pairs, with its forgetful functor `CirclePair.forget` to
   `TopPair`; in `Topology/Category/CirclePair.lean`, since it is not
   about atlases.
-- `circleBorel P` (in `Circle/Chains/Borel.lean`), for an $S^1$-pair
+- `circleBorel P` (in `Circle/Chains/Borel/Basic.lean`), for an $S^1$-pair
   `P`: the pairs $(E(Y),E(Y'))$ and
   $(B(Y),B(Y'))$ of Decision 1 and the projection between them,
   functorial in equivariant maps of pairs; the projection
@@ -756,7 +756,7 @@ by the building issues of the other parts named.
 
 1. **Almost free actions and equivariant atlases.** `Circle/Basic.lean`
    without the orientation sheaf part. No blockers.
-2. **Equivariant chains.** `Circle/Chains/Borel.lean` and
+2. **Equivariant chains.** `Circle/Chains/Borel/Basic.lean` and
    `Circle/Chains/Basic.lean`: the universal space, the Borel constructions as principal bundles, the cone, transfer,
    injectivity; the product in `Circle/CrossProduct.lean`. No blockers.
 3. **Equivariant chains compute equivariant homology.**
