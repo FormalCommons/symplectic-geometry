@@ -365,12 +365,12 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
           (Module.finrank ℝ E) := by
   subst hq
   -- the restriction `M° ≃ₜ N°` of `f`
-  set fI := (hf.homeomorph f).sets
-    ((hf.homeomorph f).isHomeomorph.preimage_modelWithCorners_interior I I' rfl).symm
+  set fI := (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
   have hcomp : (ContinuousMap.mk Subtype.val continuous_subtypeVal : C(I'.interior N, N)).comp
       fI.toContinuousMap =
       f.comp (ContinuousMap.mk Subtype.val continuous_subtypeVal : C(I.interior M, M)) :=
-    ContinuousMap.ext fun _ ↦ rfl
+    ContinuousMap.ext fun x ↦
+      (hf.homeomorph f).coe_restrictModelWithCornersInterior_apply I I' rfl x
   have hloc : TauCeti.localHomologyMap (ModuleCat.of k k) fI.toContinuousMap
         (S := {p}) (T := {fI p}) (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
         (Module.finrank ℝ E) ≫
