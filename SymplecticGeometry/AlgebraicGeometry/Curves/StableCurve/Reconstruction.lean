@@ -117,6 +117,8 @@ points.
   tree lie two marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_embedding_injective_pointToward`: every
   component of a stable tree is seen by three labels.
+* `SymplecticGeometry.StableCurve.TreeCurve.isStable_iff_forall_exists_injective_pointToward`: a
+  tree is stable exactly when every component is seen by three labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_injective_pointToward`: three labels see at most
   one component.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_eq_pointToward_iff_normalizedCoords_eq`:
@@ -323,6 +325,17 @@ theorem exists_embedding_injective_pointToward [Fintype L] (hC : C.IsStable) (v 
     intro m n hmn
     fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
   exact ⟨⟨![i, j, k], hinj.of_comp⟩, hinj⟩
+
+/-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
+is stable exactly when, for each component `v`, the marks of three distinct labels project onto
+`v` to pairwise distinct points. -/
+theorem isStable_iff_forall_exists_injective_pointToward [Fintype L] :
+    C.IsStable ↔ ∀ v : C.V, ∃ q : Fin 3 ↪ L, Injective fun k ↦ C.pointToward v (q k) := by
+  refine ⟨exists_embedding_injective_pointToward, fun h ↦ ?_⟩
+  refine C.isStable_iff_forall_two_lt_encard.2 fun v ↦ ?_
+  obtain ⟨q, hq⟩ := h v
+  exact (by decide : (2 : ℕ∞) < 3).trans_le
+    (three_le_encard_specialPoints_of_injective_pointToward hq)
 
 /-- **Three labels see at most one component.** If the marks of three labels project to pairwise
 distinct points on the components `v` and `w`, then `v = w`: for `v ≠ w`, each mark

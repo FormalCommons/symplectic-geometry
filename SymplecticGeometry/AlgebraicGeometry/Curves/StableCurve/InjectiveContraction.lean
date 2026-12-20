@@ -83,27 +83,17 @@ tree `C` with only the marks of the labels in the range of `e` is stable exactly
 component, three labels of `L'` have marks with pairwise distinct projections. -/
 theorem isStable_reindex_iff_forall_exists_injective_pointToward [Fintype L'] :
     (C.reindex e).IsStable ↔
-      ∀ v : C.V, ∃ q : Fin 3 ↪ L', Injective fun k ↦ C.pointToward v (e (q k)) := by
-  refine ⟨fun h v ↦ ?_, fun h ↦ (C.reindex e).isStable_iff_forall_two_lt_encard.2 fun v ↦ ?_⟩
-  · obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward h v
-    exact ⟨q, by simpa only [pointToward_reindex] using hq⟩
-  · obtain ⟨q, hq⟩ := h v
-    refine (by decide : (2 : ℕ∞) < 3).trans_le
-      (three_le_encard_specialPoints_of_injective_pointToward (C := C.reindex e) (q := q) ?_)
-    convert hq using 2
-    exact pointToward_reindex C e v _
+      ∀ v : C.V, ∃ q : Fin 3 ↪ L', Injective fun k ↦ C.pointToward v (e (q k)) :=
+  (C.reindex e).isStable_iff_forall_exists_injective_pointToward.trans <| forall_congr' fun v ↦ by
+    simp only [pointToward_reindex C e v]
 
 /-- **If no component needs to be contracted, the contraction is injective.** When the tree
 `C` with only the marks of the labels in the range of `e` is stable, the contraction map of
 forgetting the other marks is injective. -/
 theorem injective_contraction_of_isStable_reindex [Fintype L'] (h : (C.reindex e).IsStable) :
     Injective (C.contraction e) := by
-  have key : ∀ r : Σ C' : TreeCurve L', (GluedCurve (C.reindex e).data → GluedCurve C'.data),
-      r = ⟨C.reindex e, id⟩ → Injective r.2 := by
-    rintro _ rfl
-    exact injective_id
-  rw [contraction_def, stabilizeMap_def]
-  exact key _ (stabilizeAux_of_isStable h _)
+  rw [contraction_def]
+  exact injective_stabilizeMap_of_isStable h
 
 /-- **The contraction is injective exactly when nothing needs to be contracted.** When at least
 three labels remain, the contraction map of forgetting the marks outside the range of `e` is
