@@ -13,6 +13,7 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # The time-one map of the negative gradient flow in the box chart
@@ -147,8 +148,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     rw [ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible, ← invOf_exp,
       ← mul_apply_eq_comp, mul_invOf_self, one_apply_eq_self]
   let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans Lₑ).trans ι
-  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
-    (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp (P.comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E))
+  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
   have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
     rw [map_zero, ← hqc]
     exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq 1 hcq
@@ -171,19 +171,50 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
       (map_zero ι).symm) : (v : E) = 0))⟩
     rw [← SetLike.mem_coe, hEᵤ]
     exact v.property
-  -- The general statement, for `ι ∘ Φ ∘ ι.symm`, which is `Φ` read in the tangent space at `c`.
-  exact ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
+  -- `L`, `Pᵥ` and `ι ∘ Φ ∘ ι.symm` are `exp A`, `P` and `Φ` read in the tangent space at `c`.
+  have hιs (v : TangentSpace 𝓘(ℝ, E) c) : ι.symm v = v := by
+    rw [ContinuousLinearEquiv.symm_symm, tangentSpaceCastModel_apply]
+  have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
+    rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
+      ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible]
+  have hL' (v : TangentSpace 𝓘(ℝ, E) c) : L v = exp A v := by
+    rw [hL, tangentSpaceCastModel_symm_apply, hιs]
+  have hLsymm (v : TangentSpace 𝓘(ℝ, E) c) : L.symm v = ι (exp (-A) (ι.symm v)) := by
+    rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
+      ContinuousLinearEquiv.symm_symm, hLₑ]
+  have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
+    ι.conjContinuousAlgEquiv_apply_apply P v
+  have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
+      ι.conjContinuousAlgEquiv (exp A) :=
+    ContinuousLinearMap.ext fun v ↦ by
+      rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
+  have hΦι (v : TangentSpace 𝓘(ℝ, E) c) : (ι ∘ Φ ∘ ι.symm) v = Φ v := by
+    rw [Function.comp_apply, Function.comp_apply, tangentSpaceCastModel_symm_apply, hιs]
+  -- The general statement, for `ι ∘ Φ ∘ ι.symm`. The hypotheses on the invariance of the range
+  -- and the kernel are passed for `Pᵥ` as they are stated for `P`, the two agreeing by definition.
+  obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
+    ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
     (P := Pᵥ) (ι.contDiff.contDiffAt.comp _ (hΦc.comp _ ι.symm.contDiff.contDiffAt))
     ((ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _ (hΦd.comp _ ι.symm.hasFDerivAt))
-    (ContinuousLinearMap.ext fun v ↦ congr($(hP.eq) v))
-    (ContinuousLinearMap.ext fun v ↦ congr($(hAP.exp_left.eq) v))
+    (hP.map ι.conjContinuousAlgEquiv)
+    (hLc ▸ hAP.exp_left.map ι.conjContinuousAlgEquiv)
     (hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl))
     (hι.eventually (hax₂.mono fun z hz ↦ by simpa only [mem_ofPred_eq] using hz 1 rfl))
     (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
-    (IsManifoldNondegenerateCriticalPoint.norm_exp_apply_projection_le_neg_mgradient g hc hA hP hs)
-    (fun v ↦ (congrArg (fun w : TangentSpace 𝓘(ℝ, E) c ↦ ‖w‖) (hLₑ _)).trans_le
-      (IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
-        g hc hA hP hu v)) hEₛ hEᵤ hEᵤ0
+    (fun v ↦ by
+      rw [hPᵥ, hL, ι.symm_apply_apply]
+      exact IsManifoldNondegenerateCriticalPoint.norm_exp_apply_projection_le_neg_mgradient g hc hA
+        hP hs (ι.symm v))
+    (fun v ↦ by
+      rw [show v - Pᵥ v = ι (ι.symm v - P (ι.symm v)) by rw [map_sub, ι.apply_symm_apply, hPᵥ],
+        hLsymm, ι.symm_apply_apply]
+      exact IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
+        g hc hA hP hu (ι.symm v))
+    hEₛ hEᵤ hEᵤ0
+  refine ⟨F, fun x y ↦ ?_, hFc, S, T, fun x ↦ ?_, fun y ↦ ?_, hFST⟩
+  · rw [hF, hΦι]
+  · rw [hS, hL']
+  · rw [hT, hL']
 
 /-- **The λ-lemma for the time-one map of the negative gradient flow in the box chart.** With
 the hypotheses and notation of
