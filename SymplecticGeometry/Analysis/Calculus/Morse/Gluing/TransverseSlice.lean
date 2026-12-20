@@ -5,21 +5,23 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.LinearAlgebra.Projection
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
 /-!
 # Slicing a perturbed subspace transverse to the stable factor
 
-Let `V` be a subspace of `M₁ × M₂`, both factors of finite dimension, that is transverse to the
-stable factor `M₁ × {0}`, let `W = {x | (x, 0) ∈ V}` be the part of `V` in the stable factor, and
-let `C` be a complement of `W` in `M₁`. Then `V ∩ (C × M₂)` is a graph over `M₂`, so the affine
-subspaces `s + C × M₂`, for `s ∈ W`, slice `V` into parallel graphs over `M₂`. This file shows
+Let `V` be a subspace of `Eₛ × Eᵤ`, both factors of finite dimension, that is transverse to the
+stable factor `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}` be the part of `V` in the stable factor, and
+let `C` be a complement of `W` in `Eₛ`. Then `V ∩ (C × Eᵤ)` is a graph over `Eᵤ`, so the affine
+subspaces `s + C × Eᵤ`, for `s ∈ W`, slice `V` into parallel graphs over `Eᵤ`. This file shows
 that this survives a perturbation which is small in Lipschitz constant: the image of a ball of
 `V` under a map `f` with `f - id` `ε`-Lipschitz and `f 0` `ε`-small is sliced by the same
-subspaces into graphs `{(γ s z, z)}` of maps over a ball of `M₂`, with a Lipschitz constant
+subspaces into graphs `{(γ s z, z)}` of maps over a ball of `Eᵤ`, with a Lipschitz constant
 `L` that can be taken as close as wanted to a bound fixed by `V` and `C`, once `ε` is small. For
 a family of such maps continuous in a parameter, the slices `γ` depend continuously on the
 parameter and on `(s, z)`.
@@ -30,23 +32,29 @@ the form that `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPai
 
 ## Main results
 
+* `SymplecticGeometry.bijective_projectionOnto_prodMap_comp_subtype`: for `V` transverse to the
+  first factor, `v ↦ (π v.1, v.2)` identifies `V` with `W × Eᵤ` (over any ring).
+* `SymplecticGeometry.continuousOn_of_apply_eq_of_norm_sub_le`: right inverses of a family of maps
+  with a uniform reverse Lipschitz estimate depend continuously on the parameter.
 * `SymplecticGeometry.exists_lipschitzOnWith_slice`: the slicing, with a uniform Lipschitz
   constant, the description of each slice as a graph, and the continuity in the parameter.
 
 ## Implementation notes
 
-In the coordinates `v ↦ (π (f v).1, (f v).2)` on `W × M₂`, where `π : M₁ → W` is the projection
-along `C`, the slice of `f '' V` through `s` is the set of points with first coordinate `s`. At
-`f = id` these coordinates are a linear isomorphism `e : V ≃L[R] W × M₂` (this is where the
+In the coordinates `v ↦ (π (f v).1, (f v).2)` on `W × Eᵤ`, where `π : Eₛ → W` is the projection
+along `C`, a point `f v` lies in `s + C × Eᵤ` exactly when the first coordinate of `v` is `s`. At
+`f = id` these coordinates are a linear isomorphism `e : V ≃L[ℝ] W × Eᵤ` (this is where the
 transversality is used), and for the perturbed map they approximate `e` in the sense of
 `ApproximatesLinearOn`. Mathlib's local surjectivity
 `ApproximatesLinearOn.surjOn_closedBall_of_nonlinearRightInverse` and the reverse Lipschitz
-estimate then invert them on a ball, and `γ s z` is the first component of `f` at the inverse
-image of `(s, z)`. No contraction is built here. Tau Ceti's two-box corner model
+estimate of Tau Ceti's `ApproximatesLinearOn.one_sub_mul_norm_sub_le` then invert them on a
+ball, and `γ s z` is the first component of `f` at the inverse image of `(s, z)`. No
+contraction is built here. Tau Ceti's two-box corner model
 (`TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`) does the corresponding
 step with a strict derivative; here only Lipschitz bounds enter. The continuity in the parameter
 combines the reverse Lipschitz estimate, which is uniform in the parameter, with
-`continuousOn_prod_of_continuousOn_lipschitzOnWith'`.
+`continuousOn_prod_of_continuousOn_lipschitzOnWith'`
+(`SymplecticGeometry.continuousOn_of_apply_eq_of_norm_sub_le`).
 
 ## References
 
@@ -99,6 +107,33 @@ end Linear
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ] [FiniteDimensional ℝ Eₛ]
   [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ] [FiniteDimensional ℝ Eᵤ]
 
+/-- Let `Ψ p : E → F`, for `p ∈ A`, satisfy on `s` a reverse Lipschitz estimate with a constant
+`K` independent of `p`, and depend continuously on `p` at each point of `s`. Then every family
+of right inverses `u p` of `Ψ p` on `T` with values in `s` is continuous in `(p, y)` on
+`A ×ˢ T`. -/
+theorem continuousOn_of_apply_eq_of_norm_sub_le {P E F : Type*} [TopologicalSpace P]
+    [SeminormedAddCommGroup E] [SeminormedAddCommGroup F] {Ψ : P → E → F} {u : P → F → E}
+    {A : Set P} {s : Set E} {T : Set F} {K : ℝ≥0}
+    (hu : ∀ p ∈ A, ∀ y ∈ T, u p y ∈ s ∧ Ψ p (u p y) = y)
+    (hK : ∀ p ∈ A, ∀ v ∈ s, ∀ v' ∈ s, ‖v - v'‖ ≤ K * ‖Ψ p v - Ψ p v'‖)
+    (hΨ : ∀ v ∈ s, ContinuousOn (fun p ↦ Ψ p v) A) :
+    ContinuousOn (fun q : P × F ↦ u q.1 q.2) (A ×ˢ T) := by
+  refine continuousOn_prod_of_continuousOn_lipschitzOnWith' _ K (fun p hp ↦ ?_) (fun y hy ↦ ?_)
+  · refine LipschitzOnWith.of_dist_le_mul fun y hy y' hy' ↦ ?_
+    obtain ⟨h1, h2⟩ := hu p hp y hy
+    obtain ⟨h1', h2'⟩ := hu p hp y' hy'
+    simpa only [dist_eq_norm, h2, h2'] using hK p hp _ h1 _ h1'
+  · intro p₀ hp₀
+    obtain ⟨h1, h2⟩ := hu p₀ hp₀ y hy
+    rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
+    have hc : Tendsto (fun p ↦ K * ‖Ψ p (u p₀ y) - Ψ p₀ (u p₀ y)‖) (𝓝[A] p₀) (𝓝 0) := by
+      simpa using (tendsto_iff_norm_sub_tendsto_zero.1 (hΨ _ h1 p₀ hp₀)).const_mul (K : ℝ)
+    refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hc
+    filter_upwards [self_mem_nhdsWithin] with p hp
+    obtain ⟨h1p, h2p⟩ := hu p hp y hy
+    have hy' : y - Ψ p (u p₀ y) = -(Ψ p (u p₀ y) - Ψ p₀ (u p₀ y)) := by rw [h2]; abel
+    simpa only [h2p, hy', norm_neg] using hK p hp _ h1p _ h1
+
 /-- **Slicing a perturbed transverse subspace.** Let `V` be a subspace of `Eₛ × Eᵤ` transverse
 to `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}`, and let `C` be a complement of `W` in `Eₛ`. There is
 a bound `L₀`, fixed by `V` and `C`, such that for every `L > L₀` and every radius `ρ > 0` there
@@ -111,7 +146,7 @@ such that for `p ∈ A` and `‖s‖ ≤ δ`:
   affine subspace `s + C × Eᵤ`;
 * conversely, every point of `f p` of the ball of radius `ρ` that lies in `s + C × Eᵤ`, with
   second component in the ball of radius `δ`, is on that graph;
-* `γ p s z` is continuous in `(p, s, z)`.
+* `γ p s z` is continuous in `(p, s, z)` on `A` times these balls.
 
 When `f p` is the inclusion of `V`, the second point puts these graphs in `V`, so that they are
 the slices of `V` by the subspaces `s + C × Eᵤ`. -/
@@ -280,32 +315,11 @@ theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
           exact hf p hp v hv v' hv')
         (fun v hv ↦ hcont v hv)
     have hU : ContinuousOn (fun q : P × (W × Eᵤ) ↦ u q.1 q.2) (A ×ˢ closedBall 0 δ) := by
-      refine continuousOn_prod_of_continuousOn_lipschitzOnWith' _
-        (M / (1 - a)).toNNReal (fun p hp ↦ ?_) (fun y hy ↦ ?_)
-      · refine LipschitzOnWith.of_dist_le_mul fun y hy y' hy' ↦ ?_
-        obtain ⟨h1, h2⟩ := hu p hp y hy
-        obtain ⟨h1', h2'⟩ := hu p hp y' hy'
-        have hA := hanti p hp _ h1 _ h1'
-        rw [h2, h2'] at hA
-        rw [dist_eq_norm, dist_eq_norm, Real.coe_toNNReal _ (by positivity), div_mul_eq_mul_div,
-          le_div_iff₀ ha]
-        linarith
-      · intro p₀ hp₀
-        obtain ⟨h1, h2⟩ := hu p₀ hp₀ y hy
-        rw [ContinuousWithinAt, tendsto_iff_norm_sub_tendsto_zero]
-        have hc : Tendsto (fun p ↦ M / (1 - a) * ‖Ψ p (u p₀ y) - Ψ p₀ (u p₀ y)‖) (𝓝[A] p₀)
-            (𝓝 0) := by
-          have h : ContinuousWithinAt (fun p ↦ Ψ p (u p₀ y)) A p₀ :=
-            Pr.continuous.continuousAt.comp_continuousWithinAt (hcont _ h1 p₀ hp₀)
-          simpa using (tendsto_iff_norm_sub_tendsto_zero.1 h).const_mul (M / (1 - a))
-        refine squeeze_zero' (Eventually.of_forall fun _ ↦ norm_nonneg _) ?_ hc
-        filter_upwards [self_mem_nhdsWithin] with p hp
-        obtain ⟨h1p, h2p⟩ := hu p hp y hy
-        have hA := hanti p hp _ h1p _ h1
-        have hy' : y - Ψ p (u p₀ y) = -(Ψ p (u p₀ y) - Ψ p₀ (u p₀ y)) := by rw [h2]; abel
-        rw [h2p, hy', norm_neg] at hA
-        rw [div_mul_eq_mul_div, le_div_iff₀ ha]
-        linarith
+      refine continuousOn_of_apply_eq_of_norm_sub_le (K := (M / (1 - a)).toNNReal) hu
+        (fun p hp v hv v' hv' ↦ ?_) fun v hv ↦
+          Pr.continuous.comp_continuousOn (hcont v hv)
+      rw [Real.coe_toNNReal _ (by positivity), div_mul_eq_mul_div, le_div_iff₀ ha]
+      linarith [hanti p hp v hv v' hv']
     have hU' : ContinuousOn (fun q : P × W × Eᵤ ↦ u q.1 (q.2.1, q.2.2))
         (A ×ˢ closedBall 0 δ ×ˢ closedBall 0 δ) :=
       hU.comp (by fun_prop : Continuous fun q : P × W × Eᵤ ↦ (q.1, (q.2.1, q.2.2))).continuousOn
