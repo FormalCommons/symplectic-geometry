@@ -36,8 +36,9 @@ theorem eqvGen_of_path_serreGraph {i j : ι} (p : (serreGraph d).Path i j) :
     obtain ⟨⟨f, b⟩, rfl, rfl⟩ := e
     refine ih.trans _ _ _ ?_
     cases b with
-    | false => exact .rel _ _ ⟨f, by simp [fstPoint_def, sndPoint_def]⟩
-    | true => exact .symm _ _ (.rel _ _ ⟨f, by simp [fstPoint_def, sndPoint_def]⟩)
+    | false => exact .rel _ _ ⟨f, (serreGraph_src_false f).symm, (serreGraph_tgt_false f).symm⟩
+    | true =>
+      exact .symm _ _ (.rel _ _ ⟨f, (serreGraph_tgt_true f).symm, (serreGraph_src_true f).symm⟩)
 
 /-- **A connected Serre graph gives a connected glued curve**, when every normalization component
 is nonempty and preconnected. -/
