@@ -152,7 +152,7 @@ private theorem toComplexOnVerticesXIso_hom_comp_ι_f (n : ℕ) :
       (orderedSimplicialChainComplexMap R (verticesInclusion hP)).f n := by
   rw [orderedSimplicialChainComplexOnι_f, orderedSimplicialChainComplexMap_f]
   simp only [toComplexOnVerticesXIso, Iso.trans_hom, eqToIso.hom, Category.assoc,
-    eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    eqToHom_refl, Category.id_comp]
   -- The remaining components agree by `coe_verticesInclusionLinearEquiv_apply`, which holds by
   -- definition, so `congr 1` closes the goal.
   congr 1
