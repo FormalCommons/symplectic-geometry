@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 public import TauCeti.AlgebraicTopology.Singular.Homotopy.Invariance
+public import TauCeti.Topology.Homotopy.Contractible
 
 /-!
 # Chain homotopies of homotopies of pairs
@@ -36,6 +37,17 @@ so that the chain maps of `f` and `g` are quasi-isomorphisms
 (`TopPair.quasiIso_singularChainComplexMap`). This is the chain-level form of Tau Ceti's
 `TopPair.isIso_singularHomologyMap`, which gives the isomorphisms on relative homology.
 
+Two constructions of homotopies of pairs feed into this. The homotopy
+`TopPair.Homotopy.ofEq` between two equal maps of pairs is the constant homotopy, without a
+rewrite in its data. For a pair `P = (X, A)` and a space `Y`, `TopPair.prodRightFst` is the
+projection `(X × Y, A × Y) ⟶ (X, A)` from Tau Ceti's product pair `TopPair.prodRight`, and
+`TopPair.prodRightSection` is its section `x ↦ (x, y)` at a point `y`. When `Y` is contractible,
+`TopPair.prodRightHomotopy` deforms the projection followed by the section into the identity
+while fixing the first coordinate. This is the version for pairs of Tau Ceti's
+`ContinuousMap.HomotopyEquiv.prodContractibleAt`, with the same homotopy. So the relative
+singular chain maps of the projection and the section are inverse chain homotopy equivalences
+(`TopPair.prodRightSingularChainComplexHomotopyEquiv`), and both are quasi-isomorphisms.
+
 ## References
 
 * [S. Eilenberg, N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
@@ -50,6 +62,34 @@ open CategoryTheory Limits MonoidalCategory
 universe w v u
 
 namespace TopPair.Homotopy
+
+section ofEq
+
+variable {P Q : TopPair.{w}} {f g : P ⟶ Q}
+
+/-- The homotopy of maps of pairs between two equal maps `f = g`: the constant homotopy of `f`,
+on ambient spaces and on subspaces, with its end read as `g`. -/
+def ofEq (h : f = g) : Homotopy f g where
+  fst := (ContinuousMap.Homotopy.refl (Hom.fst f).hom).cast rfl (by rw [h])
+  snd := (ContinuousMap.Homotopy.refl (Hom.snd f).hom).cast rfl (by rw [h])
+  -- `ContinuousMap.Homotopy.cast` keeps the underlying maps, so the square is that of `refl f`.
+  w := (refl f).w
+
+@[simp]
+theorem ofEq_fst_apply (h : f = g) (p : unitInterval × P.fst) :
+    (ofEq h).fst p = Hom.fst f p.2 :=
+  (rfl)
+
+@[simp]
+theorem ofEq_snd_apply (h : f = g) (p : unitInterval × P.snd) :
+    (ofEq h).snd p = Hom.snd f p.2 :=
+  (rfl)
+
+@[simp]
+theorem ofEq_rfl (f : P ⟶ Q) : ofEq (rfl : f = f) = refl f := by
+  ext <;> rfl
+
+end ofEq
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
   {P P' Q Q' : TopPair.{w}} {f g : P ⟶ P'} {f' g' : Q ⟶ Q'}
@@ -135,6 +175,104 @@ theorem quasiIso_singularChainComplexMap [CategoryWithHomology C] (f : P ⟶ P')
     (H : Homotopy (f ≫ g) (𝟙 P)) (H' : Homotopy (g ≫ f) (𝟙 P')) (R : C) :
     QuasiIso (singularChainComplexMap f R) :=
   (singularChainComplexHomotopyEquiv f g H H' R).quasiIso_hom
+
+section prodRight
+
+open MonoidalCategory
+
+variable (P) {Y : TopCat.{w}}
+
+variable (Y) in
+/-- The projection `(X × Y, A × Y) ⟶ (X, A)` from the product `P.prodRight Y` of a pair
+`P = (X, A)` with a space `Y` to `P`. -/
+def prodRightFst : P.prodRight Y ⟶ P :=
+  ofHom (CartesianMonoidalCategory.fst P.fst Y) (CartesianMonoidalCategory.fst P.snd Y)
+    (CartesianMonoidalCategory.whiskerRight_fst P.map Y).symm
+
+variable (Y) in
+@[simp]
+theorem prodRightFst_fst_apply (x : (P.prodRight Y).fst) : Hom.fst (P.prodRightFst Y) x = x.1 :=
+  (rfl)
+
+/-- The section `x ↦ (x, y)` of the projection `(X × Y, A × Y) ⟶ (X, A)`, at a point `y` of
+`Y`. -/
+def prodRightSection (y : Y) : P ⟶ P.prodRight Y :=
+  ofHom (CartesianMonoidalCategory.lift (𝟙 P.fst) (TopCat.ofHom (ContinuousMap.const _ y)))
+    (CartesianMonoidalCategory.lift (𝟙 P.snd) (TopCat.ofHom (ContinuousMap.const _ y)))
+    (by ext; rfl)
+
+@[simp]
+theorem prodRightSection_fst_apply (y : Y) (x : P.fst) :
+    Hom.fst (P.prodRightSection y) x = (x, y) :=
+  (rfl)
+
+/-- The section at `y` followed by the projection is the identity of `P`. -/
+@[reassoc (attr := simp)]
+theorem prodRightSection_comp_prodRightFst (y : Y) :
+    P.prodRightSection y ≫ P.prodRightFst Y = 𝟙 P :=
+  hom_ext_of_fst _ (by ext; rfl)
+
+/-- **The product of a pair with a contractible space deforms onto a slice.** For a contractible
+space `Y` and a point `y` of `Y`, this is a homotopy of maps of pairs from the projection
+`(X × Y, A × Y) ⟶ (X, A)` followed by the section `x ↦ (x, y)` to the identity of
+`(X × Y, A × Y)`. It is the product of the constant homotopy of `X`, and of `A`, with a
+homotopy on `Y` from the constant map at `y` to the identity, so it does not move the first
+coordinate (`TopPair.prodRightHomotopy_fst_apply_fst`). -/
+noncomputable def prodRightHomotopy [ContractibleSpace Y] (y : Y) :
+    Homotopy (P.prodRightFst Y ≫ P.prodRightSection y) (𝟙 (P.prodRight Y)) :=
+  let F := (ContinuousMap.homotopic_of_contractibleSpace (.const Y y) (.id Y)).some
+  -- The endpoints of the products are `id × const y` and `id × id`, which are the maps of
+  -- ambient spaces and of subspaces of the two maps of pairs by definition.
+  { fst := ((ContinuousMap.Homotopy.refl (ContinuousMap.id P.fst)).prodMap F).cast rfl rfl
+    snd := ((ContinuousMap.Homotopy.refl (ContinuousMap.id P.snd)).prodMap F).cast rfl rfl
+    w := by ext; rfl }
+
+/-- On ambient spaces, the homotopy `P.prodRightHomotopy y` does not move the first coordinate. -/
+@[simp]
+theorem prodRightHomotopy_fst_apply_fst [ContractibleSpace Y] (y : Y)
+    (p : unitInterval × (P.prodRight Y).fst) :
+    ((P.prodRightHomotopy y).fst p).1 = p.2.1 :=
+  (rfl)
+
+/-- **The projection of the product of a pair with a contractible space is a chain homotopy
+equivalence.** For a pair `P = (X, A)`, a contractible space `Y` and a point `y` of `Y`, the
+relative singular chain map of the projection `(X × Y, A × Y) ⟶ (X, A)`, with coefficients in
+`R`, is a chain homotopy equivalence, with inverse the chain map of the section `x ↦ (x, y)`. -/
+noncomputable def prodRightSingularChainComplexHomotopyEquiv [ContractibleSpace Y] (y : Y)
+    (R : C) :
+    HomotopyEquiv ((P.prodRight Y).singularChainComplex R) (P.singularChainComplex R) :=
+  singularChainComplexHomotopyEquiv (P.prodRightFst Y) (P.prodRightSection y)
+    (P.prodRightHomotopy y) (.ofEq (P.prodRightSection_comp_prodRightFst y)) R
+
+@[simp]
+theorem prodRightSingularChainComplexHomotopyEquiv_hom [ContractibleSpace Y] (y : Y) (R : C) :
+    (P.prodRightSingularChainComplexHomotopyEquiv y R).hom =
+      singularChainComplexMap (P.prodRightFst Y) R :=
+  singularChainComplexHomotopyEquiv_hom _ _ _ _ R
+
+@[simp]
+theorem prodRightSingularChainComplexHomotopyEquiv_inv [ContractibleSpace Y] (y : Y) (R : C) :
+    (P.prodRightSingularChainComplexHomotopyEquiv y R).inv =
+      singularChainComplexMap (P.prodRightSection y) R :=
+  singularChainComplexHomotopyEquiv_inv _ _ _ _ R
+
+/-- The projection `(X × Y, A × Y) ⟶ (X, A)`, for a contractible space `Y`, induces a
+quasi-isomorphism of relative singular chains. -/
+theorem quasiIso_singularChainComplexMap_prodRightFst [CategoryWithHomology C]
+    [ContractibleSpace Y] [Nonempty Y] (R : C) :
+    QuasiIso (singularChainComplexMap (P.prodRightFst Y) R) := by
+  rw [← P.prodRightSingularChainComplexHomotopyEquiv_hom (Classical.arbitrary Y)]
+  exact HomotopyEquiv.quasiIso_hom _
+
+/-- The section `x ↦ (x, y)` of the projection `(X × Y, A × Y) ⟶ (X, A)`, for a contractible space
+`Y`, induces a quasi-isomorphism of relative singular chains. -/
+theorem quasiIso_singularChainComplexMap_prodRightSection [CategoryWithHomology C]
+    [ContractibleSpace Y] (y : Y) (R : C) :
+    QuasiIso (singularChainComplexMap (P.prodRightSection y) R) := by
+  rw [← P.prodRightSingularChainComplexHomotopyEquiv_inv y]
+  exact HomotopyEquiv.quasiIso_inv _
+
+end prodRight
 
 end TopPair
 
