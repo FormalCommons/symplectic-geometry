@@ -271,7 +271,7 @@ theorem isHomotopyKSheaf_circleLocalChainKPresheaf (hbot : Z ⊥ = ∅)
       (TauCeti.isHomotopyKSheaf_localChainKPresheaf_of_preimage _ 1 continuous_fst
         (borelPreimage_apply Z) hbot hsup hinf hclosed hnhds) _ _
       (TauCeti.isoComplPairDiagramOfHomeomorph _ _ (totalSpaceHomeomorph Z hZ)
-        (fun K x ↦ (Set.ext_iff.1 TopPair.range_ofSubset_map x).trans
+        (fun K x ↦ (Set.ext_iff.1 (circleBorel.range_forget_obj_total_map _) x).trans
           (mem_totalSubset_iff Z hZ K x))
         fun _ _ h x ↦ (congrArg (totalSpaceHomeomorph Z hZ _)
           (ConcreteCategory.congr_hom (circleBorel.total_map_fst _) x)).trans
@@ -287,7 +287,7 @@ theorem isHomotopyKSheaf_circleLocalChainKPresheaf (hbot : Z ⊥ = ∅)
         (TauCeti.exists_mem_compactNhds_disjoint_of_preimage continuous_fst
           (borelPreimage_apply Z) hnhds)) _ _
       (TauCeti.isoComplPairDiagramOfHomeomorph _ _ (baseSpaceHomeomorph Z hZ)
-        (fun K y ↦ (Set.ext_iff.1 TopPair.range_ofSubset_map y).trans
+        (fun K y ↦ (Set.ext_iff.1 (circleBorel.range_base_obj_map _) y).trans
           (mem_baseSubset_iff Z hZ K y)) fun _ _ h y ↦ ?_)
     obtain ⟨x, rfl⟩ := circleBorel.quotientMap_surjective _ y
     exact (congrArg (baseSpaceHomeomorph Z hZ _) ((circleBorel.base_map_fst_apply _ _).trans
