@@ -48,8 +48,10 @@ boundary of `TauCeti.diskFundamentalClass.{u} (m + 1)` and ending in `Hₘ(ℝ�
 with the local orientation carried across universes as in
 `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. The proof applies
 the universe-`0` statement and moves each map across universes: the boundary of the disc generator
-by `TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`, and the
-quotient map, the excision and the push-forward by the comparison
+is `TauCeti.diskBoundarySphereClass` carried to universe `u`
+(`TauCeti.singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass`, from
+`TauCeti.singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom`), and the
+quotient map, the excision and the push-forward are moved by the comparison
 `TauCeti.uliftLocalHomologyMap` and its naturality.
 
 ## Main declarations
@@ -57,7 +59,9 @@ quotient map, the excision and the push-forward by the comparison
 * `TauCeti.isFundamentalClass_singularHomologyδ_diskFundamentalClass`: the boundary of the disc
   generator is a fundamental class of `∂Dᵐ⁺¹`.
 * `TauCeti.diskBoundarySphereClass`: that class carried to `S`, with
-  `TauCeti.isFundamentalClass_diskBoundarySphereClass`.
+  `TauCeti.isFundamentalClass_diskBoundarySphereClass`, and
+  `TauCeti.singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass`: the boundary of
+  `TauCeti.diskFundamentalClass.{u} (m + 1)` is that class carried to universe `u`.
 * `TauCeti.diskBoundarySphereOrientation`: the homological orientation of `S` that it gives, with
   `TauCeti.fundamentalClass_diskBoundarySphereOrientation`: its fundamental class is
   `TauCeti.diskBoundarySphereClass`.
@@ -129,6 +133,31 @@ theorem diskBoundarySphereClass_def (m : ℕ) :
         (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
           (m + 1) m).hom (diskFundamentalClass.{0} (m + 1))) :=
   (rfl)
+
+/-- **The sphere class in any universe.** In universe `u`, the boundary of the disc generator
+`TauCeti.diskFundamentalClass.{u} (m + 1)`, a class of `Hₘ(ULift S; ULift.{u} ℤ)`, is the universe
+lift of `TauCeti.diskBoundarySphereClass m` sent by the comparison `TopCat.uliftSingularHomologyIso`
+to the homology of `ULift S`, with coefficients changed from `ULift.{u} (ULift.{0} ℤ)` to
+`ULift.{u} ℤ`. -/
+theorem singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass (m : ℕ) :
+    ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+        (m + 1) m) (diskFundamentalClass.{u} (m + 1)) =
+      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
+          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
+          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))
+        ((TopCat.uliftSingularHomologyIso.{0, 0, u}
+          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
+          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom (ULift.up (diskBoundarySphereClass m))) := by
+  have hc := ConcreteCategory.congr_hom
+    (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
+      (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
+      (ModuleCat.of ℤ (ULift.{0} ℤ)) m)
+    (ULift.up (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
+      (m + 1) m) (diskFundamentalClass.{0} (m + 1))))
+  rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom.{0, u} m,
+    diskBoundaryPairULiftHom_snd, diskBoundarySphereClass_def]
+  exact congrArg _ hc.symm
 
 /-- The class `TauCeti.diskBoundarySphereClass m` is a fundamental class of the sphere
 `S ⊆ EuclideanSpace ℝ (Fin (m + 1))`, for every `m`. -/
@@ -313,33 +342,7 @@ theorem localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_
     -- up to unfolding `TopCat.of`; the composite is the map of the statement by definition.
     erw [localHomologyMap_comp]
     rfl
-  have hδ : ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
-        (m + 1) m) (diskFundamentalClass.{u} (m + 1)) =
-      ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{u} ℤ) m).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, 0, u} ℤ).hom).app
-          (TopCat.of (ULift.{u} (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)))
-        ((TopCat.uliftSingularHomologyIso.{0, 0, u}
-          (TopCat.of (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))
-          (ModuleCat.of ℤ (ULift.{0} ℤ)) m).hom (ULift.up (diskBoundarySphereClass m))) := by
-    have hT : TopPair.Hom.snd (diskBoundaryPairULiftHom.{0, u} (m + 1)) =
-        TopCat.uliftFunctor.{u}.map (TopCat.ofHom (Homeomorph.ulift.{0, 0}
-          (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap) := by
-      ext x
-      rw [diskBoundaryPairULiftHom_snd_apply]
-      -- Both sides unwrap the two layers of `ULift`, by the definitions of
-      -- `TopCat.uliftFunctor` and `Homeomorph.ulift`.
-      rfl
-    have hc := ConcreteCategory.congr_hom
-      (TopCat.map_homologyMap_comp_uliftSingularHomologyIso_hom.{0, 0, u}
-        (TopCat.ofHom (Homeomorph.ulift.{0, 0}
-          (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
-        (ModuleCat.of ℤ (ULift.{0} ℤ)) m)
-      (ULift.up (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (m + 1) m) (diskFundamentalClass.{0} (m + 1))))
-    rw [singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom.{0, u} m, hT,
-      diskBoundarySphereClass_def]
-    exact congrArg _ hc.symm
-  rw [hδ]
+  rw [singularHomologyδ_diskFundamentalClass_eq_diskBoundarySphereClass]
   refine (ConcreteCategory.congr_hom key (ULift.up (diskBoundarySphereClass m))).symm.trans ?_
   refine Eq.trans (congrArg (fun x ↦ (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
       (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroHomologyMap m

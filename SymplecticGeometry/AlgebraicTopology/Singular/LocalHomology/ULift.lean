@@ -502,31 +502,26 @@ open Topology Set
 variable {X Y : Type v} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The map of pairs from the universe lift of `(X, X ∖ S)` to
-`(ULift X, ULift X ∖ ULift.down ⁻¹' S)`, which is the identity on the lifted space. -/
+`(ULift X, ULift X ∖ ULift.down ⁻¹' S)`, which is the identity on the lifted space. It is
+`(TopPair.uliftFunctorObjOfSubsetIso Sᶜ).hom`, whose target pair is this one only up to unfolding:
+the target is stated here in the form that `localHomology` of `ULift.down ⁻¹' S` has, so that
+the lemmas about `localHomology` apply to the maps built from it. -/
 def uliftLocalHomologyPairHom (S : Set X) :
     TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset (Sᶜ : Set (TopCat.of X))) ⟶
       TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X))) :=
-  (TopPair.uliftFunctorObjOfSubsetIso (Sᶜ : Set (TopCat.of X))).hom ≫
-    TopPair.ofSubsetMap (𝟙 (TopCat.uliftFunctor.obj (TopCat.of X)))
-      (B' := ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.uliftFunctor.obj (TopCat.of X)))) fun _ hx ↦ hx
+  (TopPair.uliftFunctorObjOfSubsetIso (Sᶜ : Set (TopCat.of X))).hom
 
 /-- The ambient map of `TauCeti.uliftLocalHomologyPairHom` is the identity. -/
+@[simp]
 lemma uliftLocalHomologyPairHom_fst (S : Set X) :
     TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S) = 𝟙 _ :=
-  -- The two pairs of the composite agree with those of the statement only up to unfolding, so the
-  -- steps are composed as terms.
-  (TopPair.Hom.fst_comp _ _).trans ((congrArg₂ (· ≫ ·)
-    (TopPair.uliftFunctorObjOfSubsetIso_hom_fst _) (TopPair.ofSubsetMap_fst _ _)).trans
-    (Category.id_comp _))
+  TopPair.uliftFunctorObjOfSubsetIso_hom_fst _
 
 /-- `TauCeti.uliftLocalHomologyPairHom` is the identity on the lifted space. -/
 lemma uliftLocalHomologyPairHom_fst_apply (S : Set X)
     (x : (TopPair.uliftFunctor.{v, u}.obj (TopPair.ofSubset (Sᶜ : Set (TopCat.of X)))).fst) :
     TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S) x = x :=
-  by
-  rw [uliftLocalHomologyPairHom_fst]
-  -- The two ends of the identity agree only up to unfolding `TopCat.uliftFunctor.obj`.
-  exact ConcreteCategory.id_apply x
+  TopPair.uliftFunctorObjOfSubsetIso_hom_fst_apply _ x
 
 /-- **Local homology across universes.** For a space `X : Type v` and `S ⊆ X`, the map from the
 universe lift of `Hₙ(X, X ∖ S; ULift.{v} ℤ)` to
@@ -666,15 +661,10 @@ theorem _root_.LinearIsometry.uliftComplZeroHomologyMap_eq_uliftLocalHomologyMap
   refine Eq.trans ?_ (congrArg (_ ≫ ·)
     (TopPair.singularHomologyMap_singularHomologyCoefficientMap _ _ _))
   refine Eq.trans ?_ (TopPair.singularHomologyMap_comp_assoc _ _ _ _ _)
+  -- Both maps of pairs are `(TopPair.uliftFunctorObjOfSubsetIso {0}ᶜ).hom` followed by the map of
+  -- pairs of `x ↦ f x.down`, by the definitions of `LinearIsometry.uliftComplZeroPairHom` and
+  -- `TauCeti.uliftLocalHomologyPairHom`, so `congr` closes the goal.
   congr 2
-  refine TopPair.hom_ext_of_fst _ ?_
-  ext x
-  rw [LinearIsometry.uliftComplZeroPairHom_fst_apply]
-  simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
-  -- As in `TauCeti.map_localHomologyMap_comp_uliftLocalHomologyMap`.
-  erw [uliftLocalHomologyPairHom_fst_apply]
-  simp only [TopPair.ofSubsetMap_fst]
-  rfl
 
 end LocalHomology
 
