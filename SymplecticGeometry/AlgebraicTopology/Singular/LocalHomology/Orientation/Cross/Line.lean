@@ -6,7 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+public import SymplecticGeometry.Data.Set.Prod
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
+public import SymplecticGeometry.Topology.Category.TopPair
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Cross
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.DualLine
 import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
@@ -31,7 +33,10 @@ the subspace `(F ∖ {0}) × Y ∪ F × (Y ∖ {y})` of the product with the com
 (`TopPair.prodComplSingletonIso`).
 
 When `Y` is `T₁`, the map is bijective (`SymplecticGeometry.bijective_orientationLineCross`), and
-so is a linear equivalence (`SymplecticGeometry.orientationLineCrossEquiv`). This rests on a
+so is a linear equivalence (`SymplecticGeometry.orientationLineCrossEquiv`). More generally, the
+cross product of local homology with coefficients in `k` at a point of a `T₁` space with a chart
+to a finite-dimensional real normed space and at any point of a `T₁` space is bijective
+(`SymplecticGeometry.bijective_localHomologyLinearCross`). This rests on a
 statement for any point `x` of a `T₁` space with a chart to a finite-dimensional real normed space
 of dimension `r` and any open subset `B` of a space `Y`: the cross product of pairs
 `H_r(M, M ∖ {x}; k) ⊗ H_q(Y, B; k) → H_(r+q)(M × Y, (M ∖ {x}) × Y ∪ M × B; k ⊗ k)` is bijective
@@ -48,13 +53,13 @@ local homology induced by `id × g` after the cross product at `y` is the cross 
 after the map induced by `g` (`SymplecticGeometry.localHomologyMap_comp_orientationLineCross`).
 For the inclusion of a subspace `U` of `Y` containing `y`, this says that the cross product
 commutes with the maps of local homology induced by the inclusions `U → Y` and `F × U → F × Y`
-(`SymplecticGeometry.localHomologyMap_subtypeVal_comp_orientationLineCross`); when `U` is open,
-these maps are the excision isomorphisms.
+(`SymplecticGeometry.localHomologyMap_subtypeVal_comp_orientationLineCross`); when `Y` is `T₁`
+and `U` is a neighbourhood of `y`, these maps are the excision isomorphisms
+(`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds` for `U → Y`, and
+`TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding` for `F × U → F × Y`).
 
 ## Main definitions
 
-* `TopPair.prodComplSingletonIso`: the pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))` is the pair
-  `(X × Y, X × Y ∖ {(x, y)})`.
 * `SymplecticGeometry.localHomologyLinearCross`: the cross product of local homology at points,
   with coefficients in `k`, `Hₚ(X, X ∖ {x}; k) ⊗ H_q(Y, Y ∖ {y}; k) ⟶
   H_(p+q)(X × Y, X × Y ∖ {(x, y)}; k)`; it is natural in maps of both factors
@@ -78,59 +83,9 @@ public section
 noncomputable section
 
 open CategoryTheory MonoidalCategory CartesianMonoidalCategory Limits Set Topology Module
-open TopCat (mapsTo_preimage_fst_compl_union_preimage_snd_compl
-  mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl)
 open scoped TensorProduct
 
 universe w
-
-namespace ContinuousMap
-
-variable {X Y X' Y' : Type*} [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace X']
-  [TopologicalSpace Y']
-
-/-- The map `f × g` keeps the preimage of `(x', y')` inside `{(x, y)}` when `f` and `g` keep the
-preimages of `x'` and `y'` inside `{x}` and `{y}`. -/
-theorem preimage_prodMap_singleton_subset {f : C(X, X')} {g : C(Y, Y')} {x : X} {x' : X'} {y : Y}
-    {y' : Y'} (hf : f ⁻¹' {x'} ⊆ {x}) (hg : g ⁻¹' {y'} ⊆ {y}) :
-    f.prodMap g ⁻¹' {(x', y')} ⊆ {(x, y)} := by
-  rintro ⟨a, b⟩ hab
-  simp only [mem_preimage, prodMap_apply, Prod.map, mem_singleton_iff,
-    Prod.mk.injEq] at hab
-  exact Prod.ext (hf hab.1) (hg hab.2)
-
-end ContinuousMap
-
-namespace TopPair
-
-variable {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
-
-/-- The pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, the product of the pairs `(X, X ∖ {x})`
-and `(Y, Y ∖ {y})`, is the pair `(X × Y, X × Y ∖ {(x, y)})`, through
-`TopCat.tensorObjIsoProd X Y`. -/
-def prodComplSingletonIso (x : X) (y : Y) :
-    ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
-        ({x}ᶜ : Set (TopCat.of X)) ∪
-        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
-          ({y}ᶜ : Set (TopCat.of Y))) ≅
-      ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) where
-  hom := ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y)
-  inv := ofSubsetMap _ (mapsTo_compl_singleton_preimage_fst_compl_union_preimage_snd_compl x y)
-  hom_inv_id :=
-    (ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (Iso.hom_inv_id _)).trans
-      (ofSubsetMap_id _)
-  inv_hom_id :=
-    (ofSubsetMap_comp_ofSubsetMap_of_comp_eq _ _ (fun _ h ↦ h) (Iso.inv_hom_id _)).trans
-      (ofSubsetMap_id _)
-
-/-- The isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of
-`TopCat.tensorObjIsoProd X Y`. -/
-theorem prodComplSingletonIso_hom (x : X) (y : Y) :
-    (prodComplSingletonIso x y).hom =
-      ofSubsetMap _ (mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) :=
-  (rfl)
-
-end TopPair
 
 namespace SymplecticGeometry
 
@@ -215,8 +170,10 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross (f 
     (localHomologyMap (ModuleCat.of k k) f hf p ⊗ₘ localHomologyMap (ModuleCat.of k k) g hg q) ≫
         localHomologyLinearCross k x' y' p q =
       localHomologyLinearCross k x y p q ≫ localHomologyMap (ModuleCat.of k k) (f.prodMap g)
-        (ContinuousMap.preimage_prodMap_singleton_subset hf hg) (p + q) := by
-  simp only [localHomologyLinearCross_def, localHomologyMap_def]
+        (Set.preimage_prodMap_singleton_subset hf hg) (p + q) := by
+  simp only [localHomologyLinearCross_def]
+  rw [localHomologyMap_def, localHomologyMap_def, localHomologyMap_def (j := f.prodMap g)
+    (h := Set.preimage_prodMap_singleton_subset hf hg)]
   refine (TopCat.singularHomologyCrossRelPair_naturality_assoc (TopCat.of X) (TopCat.of Y) {x}ᶜ
     {y}ᶜ (𝟙_ (ModuleCat.{w} k)) (𝟙_ (ModuleCat.{w} k)) p q _ rfl (TopCat.ofHom f) _
     (TopCat.ofHom g) _ _).trans ?_
@@ -230,6 +187,28 @@ theorem localHomologyMap_tensorHom_localHomologyMap_localHomologyLinearCross (f 
   rw [TopPair.prodComplSingletonIso_hom, TopPair.prodComplSingletonIso_hom]
   exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
     (TopCat.tensorObjIsoProd_hom_comp_ofHom_prodMap f g).symm
+
+/-- **The cross product of local homology with coefficients in `k` is bijective** at a point `x`
+of a `T₁` space `X` with a chart to a finite-dimensional real normed space `E` and at any point
+`y` of a `T₁` space `Y`, from degrees `dim E` and `a` to degree `dim E + a`. -/
+theorem bijective_localHomologyLinearCross {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [T1Space X] [T1Space Y] (φ : OpenPartialHomeomorph X E) {x : X}
+    (hx : x ∈ φ.source) (y : Y) (a : ℕ) :
+    Function.Bijective (localHomologyLinearCross k x y (finrank ℝ E) a).hom := by
+  have hcross := bijective_singularHomologyCrossRelPair_complSingleton (k := k) φ hx
+    (TopCat.of Y) (isClosed_singleton (x := y)).isOpen_compl rfl a _ rfl
+  -- The change of coefficients along the left unitor `k ⊗ k ≅ k` is an isomorphism.
+  have hcoeff := (ConcreteCategory.isIso_iff_bijective _).1
+    (Iso.isIso_hom
+      { hom := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom
+          (TopPair.ofSubset (fst (TopCat.of X) (TopCat.of Y) ⁻¹' ({x}ᶜ : Set (TopCat.of X)) ∪
+            snd (TopCat.of X) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))) (finrank ℝ E + a)
+        inv := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).inv _ _ })
+  have hpair := (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k))
+    (TopPair.prodComplSingletonIso x y) (finrank ℝ E + a)).toLinearEquiv.bijective
+  rw [localHomologyLinearCross_def, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.coe_comp,
+    LinearMap.coe_comp]
+  exact hpair.comp (hcoeff.comp hcross)
 
 end Cross
 
@@ -264,21 +243,11 @@ theorem orientationLineCross_tmul (y : Y) (a : ℕ) (u : k ⊗[ℤ] orientationM
 point and in every degree. -/
 theorem bijective_orientationLineCross [T1Space Y] (y : Y) (a : ℕ) :
     Function.Bijective (orientationLineCross k F y a) := by
-  have hcross := bijective_singularHomologyCrossRelPair_complSingleton (k := k)
-    (OpenPartialHomeomorph.refl F) (Set.mem_univ (0 : F)) (TopCat.of Y)
-    (isClosed_singleton (x := y)).isOpen_compl rfl a _ rfl
-  let eU : (TopPair.ofSubset (fst (TopCat.of F) (TopCat.of Y) ⁻¹' ({0}ᶜ : Set (TopCat.of F)) ∪
-      snd (TopCat.of F) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))).singularHomology
-        (𝟙_ (ModuleCat.{w} k) ⊗ 𝟙_ (ModuleCat.{w} k)) (finrank ℝ F + a) ≅
-      (TopPair.ofSubset (fst (TopCat.of F) (TopCat.of Y) ⁻¹' ({0}ᶜ : Set (TopCat.of F)) ∪
-      snd (TopCat.of F) (TopCat.of Y) ⁻¹' ({y}ᶜ : Set (TopCat.of Y)))).singularHomology
-        (𝟙_ (ModuleCat.{w} k)) (finrank ℝ F + a) :=
-    { hom := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ _
-      inv := TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).inv _ _ }
-  have hpair := (TopPair.singularHomologyMapIso (𝟙_ (ModuleCat.{w} k))
-    (TopPair.prodComplSingletonIso (0 : F) y) (finrank ℝ F + a)).toLinearEquiv.bijective
-  exact (hpair.comp (eU.toLinearEquiv.bijective.comp hcross)).comp (TensorProduct.congr
-    (baseChangeOrientationModuleLocalHomologyEquiv k F) (LinearEquiv.refl k _)).bijective
+  rw [orientationLineCross, LinearMap.coe_comp, ← LinearEquiv.refl_toLinearMap,
+    ← TensorProduct.toLinearMap_congr, LinearEquiv.coe_toLinearMap]
+  exact (bijective_localHomologyLinearCross k (OpenPartialHomeomorph.refl F) (mem_univ 0) y a).comp
+    (TensorProduct.congr (baseChangeOrientationModuleLocalHomologyEquiv k F)
+      (LinearEquiv.refl k _)).bijective
 
 /-- **The cross product with the orientation line**, as a linear equivalence
 `(k ⊗ o_F) ⊗ Hₐ(Y, Y ∖ {y}; k) ≃ H_(b + a)(F × Y, F × Y ∖ {(0, y)}; k)`, `b = dim F`, for a `T₁`
@@ -305,7 +274,7 @@ on the second factor. -/
 theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpace Y']
     (g : C(Y, Y')) {y : Y} {y' : Y'} (hg : g ⁻¹' {y'} ⊆ {y}) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap g)
-        (ContinuousMap.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
+        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h) hg)
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F y' a ∘ₗ
         (localHomologyMap (ModuleCat.of k k) g hg a).hom.lTensor _ := by
@@ -323,10 +292,12 @@ theorem localHomologyMap_comp_orientationLineCross {Y' : Type w} [TopologicalSpa
 /-- **The cross product with the orientation line commutes with restriction to a subspace.** For
 a subspace `U` of `Y` and a point `y ∈ U`, the maps of local homology induced by the inclusions
 `U → Y` and `F × U → F × Y` carry the cross product at `y` in `U` to the cross product at `y` in
-`Y`. When `U` is open, both maps are the excision isomorphisms. -/
+`Y`. When `Y` is `T₁` and `U` is a neighbourhood of `y`, both maps are the excision isomorphisms
+(`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds` and
+`TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`). -/
 theorem localHomologyMap_subtypeVal_comp_orientationLineCross (U : Set Y) (y : U) (a : ℕ) :
     (localHomologyMap (ModuleCat.of k k) ((ContinuousMap.id F).prodMap (ContinuousMap.subtypeVal U))
-        (ContinuousMap.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h)
+        (Set.preimage_prodMap_singleton_subset (x := (0 : F)) (fun _ h ↦ h)
           (y := y) (y' := (y : Y)) fun _ h ↦ Subtype.ext (Set.mem_singleton_iff.1 h))
         (finrank ℝ F + a)).hom ∘ₗ orientationLineCross k F y a =
       orientationLineCross k F (y : Y) a ∘ₗ

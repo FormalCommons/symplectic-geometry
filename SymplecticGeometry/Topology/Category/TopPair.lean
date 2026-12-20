@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 public import TauCeti.Topology.Category.TopPair
 
 /-!
@@ -12,8 +13,9 @@ public import TauCeti.Topology.Category.TopPair
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopPair.lean`: homotopies of maps of
 pairs, where maps of pairs send subspaces, where isomorphisms of pairs of the form `(X, A)`
-send points, and how the associator of `TopCat` matches the subspaces of iterated products of
-pairs.
+send points, how the associator of `TopCat` matches the subspaces of iterated products of
+pairs, and how the product of the complements of two points, as pairs, is the complement of a
+point of the product.
 
 ## Main results
 
@@ -79,6 +81,10 @@ pairs.
   the first of these iterated products to the second.
 * `TopPair.ofSubsetMap_inv_tensorHom_comp_inv_comp_eq`: a square of isomorphisms of pairs with
   the associator of `TopCat`, read with the inverses.
+* `TopPair.prodComplSingletonIso`: the product of the pairs `(X, X ∖ {x})` and `(Y, Y ∖ {y})`
+  is the pair `(X × Y, X × Y ∖ {(x, y)})`; built from Tau Ceti's `TopPair.ofSubsetIso` and
+  `TopCat.preimage_fst_compl_union_preimage_snd_compl`, as Tau Ceti builds
+  `TauCeti.complZeroProdPairIso`.
 
 ## References
 
@@ -720,6 +726,32 @@ theorem ofSubsetMap_inv_tensorHom_comp_inv_comp_eq {X X₁ Y : TopCat.{w}} {A₁
     ← Category.assoc, tensorHom_comp_tensorHom, ← Hom.fst_comp, Iso.inv_hom_id, Hom.fst_id,
     Hom.fst_id, Category.comp_id, id_tensorHom_id]
   exact Category.id_comp _
+
+/-- The pair `(X × Y, (X ∖ {x}) × Y ∪ X × (Y ∖ {y}))`, the product of the pairs `(X, X ∖ {x})`
+and `(Y, Y ∖ {y})`, is the pair `(X × Y, X × Y ∖ {(x, y)})`, by the identity of `X × Y`. -/
+def prodComplSingletonIso {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y] (x : X)
+    (y : Y) :
+    ofSubset (CartesianMonoidalCategory.fst (TopCat.of X) (TopCat.of Y) ⁻¹'
+        ({x}ᶜ : Set (TopCat.of X)) ∪
+        CartesianMonoidalCategory.snd (TopCat.of X) (TopCat.of Y) ⁻¹'
+          ({y}ᶜ : Set (TopCat.of Y))) ≅
+      ofSubset ({(x, y)}ᶜ : Set (TopCat.of (X × Y))) :=
+  ofSubsetIso (TopCat.prodHomeomorphTensorObj X Y).symm fun z ↦ by
+    rw [TopCat.prodHomeomorphTensorObj_symm_apply]
+    -- `(z.1, z.2)` is `z` by eta for pairs, which Tau Ceti's set equality states for `z`.
+    exact Set.ext_iff.1
+      (TopCat.preimage_fst_compl_union_preimage_snd_compl (X := TopCat.of X) (Y := TopCat.of Y) x
+        y) z
+
+/-- The isomorphism `TopPair.prodComplSingletonIso` is the map of pairs of
+`TopCat.tensorObjIsoProd X Y`. -/
+theorem prodComplSingletonIso_hom {X Y : Type w} [TopologicalSpace X] [TopologicalSpace Y]
+    (x : X) (y : Y) :
+    (prodComplSingletonIso x y).hom =
+      ofSubsetMap _ (TopCat.mapsTo_preimage_fst_compl_union_preimage_snd_compl x y) := by
+  refine hom_ext_of_fst _ ?_
+  rw [prodComplSingletonIso, ofSubsetIso_hom_fst, ofSubsetMap_fst, TopCat.tensorObjIsoProd_def,
+    TopCat.isoOfHomeo_hom]
 
 end TopPair
 
