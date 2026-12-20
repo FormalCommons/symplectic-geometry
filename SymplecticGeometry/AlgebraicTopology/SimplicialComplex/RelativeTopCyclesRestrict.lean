@@ -150,8 +150,9 @@ theorem relativeTopCyclesRestrictEquiv_symm_relativeTopCyclesMap (hS : K.vertice
 
 /-- `relativeTopCyclesMap` of the inclusion undoes the inverse of
 `relativeTopCyclesRestrictEquiv`. `simp` needs this form, since
-`relativeTopCyclesRestrictEquiv_apply` rewrites `e (e.symm y)` before
-`LinearEquiv.apply_symm_apply` can apply. -/
+`relativeTopCyclesRestrictEquiv_apply` makes `relativeTopCyclesMap` of the inclusion the
+simp-normal form of `e`, and `LinearEquiv.apply_symm_apply` does not match
+`relativeTopCyclesMap … (e.symm y)`. -/
 @[simp]
 theorem relativeTopCyclesMap_relativeTopCyclesRestrictEquiv_symm (hS : K.vertices ⊆ S) {k : ℕ}
     (y : K.relativeTopCycles R k) :
