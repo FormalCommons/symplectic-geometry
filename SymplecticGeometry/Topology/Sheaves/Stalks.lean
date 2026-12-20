@@ -404,6 +404,19 @@ theorem germ_stalkPullbackIso_hom (f : X ⟶ Y) (F : Y.Sheaf A) (x : X) (U : Ope
       F.presheaf.germ U (f x) (Opens.mem_map.1 hx) := by
   rw [← germ_stalkPullbackIso_inv_assoc, Iso.inv_hom_id, Category.comp_id]
 
+/-- For a surjective `f`, the unit `F ⟶ f_* f^* F` is injective on sections: by
+`germ_stalkPullbackIso_hom`, the germ at `x` of the image of a section `s` determines the germ
+of `s` at `f x`, and every point of `Y` is some `f x`. -/
+theorem pullbackPushforwardUnit_app_injective {f : X ⟶ Y} (hf : Function.Surjective f)
+    (F : Y.Sheaf A) (U : Opens Y) :
+    Function.Injective ((pullbackPushforwardUnit f F).app (op U)) := by
+  intro s t h
+  refine Presheaf.section_ext F U s t fun y hy ↦ ?_
+  obtain ⟨x, rfl⟩ := hf y
+  have e := germ_stalkPullbackIso_hom f F x U hy
+  rw [← ConcreteCategory.congr_hom e s, ← ConcreteCategory.congr_hom e t]
+  simp only [ConcreteCategory.comp_apply, h]
+
 /-- `stalkPullbackIso` is natural in the sheaf: for a morphism `α : F ⟶ G` of sheaves on `Y`, it
 intertwines the map on stalks at `x` induced by `f^* α` with the map on stalks at `f x` induced
 by `α`. -/

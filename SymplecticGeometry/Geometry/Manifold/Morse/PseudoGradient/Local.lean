@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Local.Basic
+public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
 public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 
 /-!
@@ -19,7 +20,8 @@ coordinates. This file reads that description in the normalized chart
 `TauCeti.MorseChart.normalizedChart`, which sorts the coordinates by weight and divides them by
 `√2`: on a small Euclidean ball, `W^s(x)` is the set where the first `n` normalized coordinates
 vanish. On the zero set of those coordinates, the flow is the dilation by `e^{-t}` in the
-normalized chart.
+normalized chart, and the linear forward orbit of such a point stays in the chart as long as the
+dilated points stay in its target.
 
 ## Main declarations
 
@@ -30,6 +32,9 @@ normalized chart.
 * `TauCeti.IsAdaptedPseudoGradient.flow_normalizedChart_symm_smul`: where the first `n`
   normalized coordinates vanish, the flow at time `t` is the dilation by `e^{-t}` in the
   normalized chart, as long as the dilated points stay in its target.
+* `TauCeti.IsAdaptedPseudoGradient.zero_mem_linearForwardTimes_of_normalizedChartTake_eq_zero`:
+  where the first `n` normalized coordinates vanish, `0` is a time of linear forward flow as
+  long as the points `e^{-t} ψ y`, `t ≥ 0`, stay in the target of the normalized chart.
 
 ## The argument
 
@@ -38,7 +43,10 @@ The dilation lemma is Tau Ceti's
 is the dilation by `e^{-t}` on the coordinates of positive weight
 (`TauCeti.MorseChart.linearFlow_eq_exp_neg_smul`, a step of the proof of Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_coord_eq_zero`); it is read here in
-the normalized chart and for times of either sign.
+the normalized chart and for times of either sign. The lemma on linear forward flow follows the
+proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.exists_isOpen_forall_zero_mem_linearForwardTimes`, with the target
+of the normalized chart in place of a small cube of chart coordinates.
 
 ## References
 
@@ -127,6 +135,25 @@ theorem flow_normalizedChart_symm_smul (hX : IsAdaptedPseudoGradient f X) {x : M
     simpa only [MorseChart.normalizedChart_target, Set.mem_preimage] using ht s hs
   rw [LinearEquiv.symm_apply_apply, hcoord] at hflow
   rw [MorseChart.normalizedChart_symm_apply, MorseChart.normalizedChart_symm_apply, hflow]
+
+/-- **Linear forward flow on the zero set of the first `n` normalized coordinates.** Let `x` be
+a critical point of index `n` and `y` a point of the source of the Morse chart `φ` whose first `n`
+normalized coordinates vanish. If `e^{-t} ψ y` lies in the target of the normalized chart `ψ` for
+every `t ≥ 0`, then `0` is a time of linear forward flow of `y` in `φ`. -/
+theorem zero_mem_linearForwardTimes_of_normalizedChartTake_eq_zero
+    (hX : IsAdaptedPseudoGradient f X) {x : M} (φ : MorseChart E f x)
+    {n : ℕ} (hn : manifoldMorseIndex 𝓘(ℝ, E) f x = n) (hnE : n ≤ finrank ℝ E) {y : M}
+    (hy : y ∈ φ.toChart.source) (h0 : φ.normalizedChartTake hnE y = 0)
+    (ht : ∀ t : ℝ, 0 ≤ t → Real.exp (-t) • φ.normalizedChart y ∈ φ.normalizedChart.target) :
+    0 ∈ hX.linearForwardTimes φ y := by
+  rw [mem_linearForwardTimes, Flow.map_zero_apply]
+  refine ⟨hy, fun t htt ↦ ?_⟩
+  rw [MorseChart.normalizedChartTake_def, MorseChart.normalizedChart_apply] at h0
+  rw [φ.linearFlow_eq_exp_neg_smul ((φ.take_normalizedCoord_eq_zero_iff hn hnE _).1 h0),
+    map_smul, LinearEquiv.symm_apply_apply]
+  simpa only [MorseChart.normalizedChart_target, Set.mem_preimage,
+    MorseChart.normalizedChart_apply, map_smul, ContinuousLinearEquiv.symm_apply_apply]
+    using ht t htt
 
 end IsAdaptedPseudoGradient
 
