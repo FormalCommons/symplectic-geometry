@@ -50,7 +50,8 @@ boundary colimit of the extension by zero of `M` at `t` to `W.obj t`, both defin
   after `f`. Hence `PartialFlowModule.Hom.extendCylinderHom f hT`, the map from
   `PartialFlowModule.Hom.extendCylinder f hT` to `W` on `insert t S`, built by
   `PartialFlowModule.InsertData.toPartialFlowModuleHom`: it is `f` on `S`
-  (`PartialFlowModule.Hom.extendCylinderHom_app_of_mem`) and the projection of the cylinder at
+  (`PartialFlowModule.Hom.extendCylinderHom_app_of_mem`), so that it restricts to `f` on `S`
+  (`PartialFlowModule.Hom.restrict_extendCylinderHom`), and the projection of the cylinder at
   `t` (`PartialFlowModule.Hom.extendCylinderHom_app_self`).
 
 ## References
@@ -452,6 +453,14 @@ theorem extendCylinderHom_app_self :
     extendCylinderObjSelfIso_def, eqToIso.hom, objOrIsoOfNotMem_hom, eqToHom_trans_assoc]
   -- As above, the two `eqToHom`s are between the same objects by definition.
   rfl
+
+/-- On `S`, the map `Hom.extendCylinderHom` restricts to `f`, over the restriction
+`Hom.restrict_extendCylinder` of its source to `M`. -/
+theorem restrict_extendCylinderHom :
+    (f.extendCylinderHom hT).restrict (Set.subset_insert t S) ≍ f := by
+  refine (heq_iff_app_heq (f.restrict_extendCylinder hT) rfl).2 fun u hu ↦ ?_
+  rw [restrict_app, extendCylinderHom_app_of_mem, extendCylinderObjIso_def, eqToIso.hom]
+  exact eqToHom_comp_heq ..
 
 end PartialFlowModule.Hom
 
