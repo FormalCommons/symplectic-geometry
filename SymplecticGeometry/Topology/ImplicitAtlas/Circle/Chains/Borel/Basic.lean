@@ -505,6 +505,14 @@ variable (P) in
 lemma base_obj : base.obj P = TopPair.ofSubset (baseSubset P) := (rfl)
 
 variable (P) in
+/-- The ambient space of the Borel pair `base.obj P` is the orbit space $B(Y) = E(Y)/S^1$
+(`baseSpace_def`), written as `TopCat.of` of the orbit space: the base of the Borel line bundle,
+where Tau Ceti's `TauCeti.eulerClass` takes its values. -/
+lemma base_obj_fst :
+    (base.obj P).fst = TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P)) :=
+  (rfl)
+
+variable (P) in
 /-- When the subspace $Y'$ of `P` is empty, so is the subspace $B(Y')$ of its Borel pair. -/
 instance isEmpty_base_obj_snd [IsEmpty (forget.obj P).snd] : IsEmpty (base.obj P).snd := by
   rw [base_obj]
