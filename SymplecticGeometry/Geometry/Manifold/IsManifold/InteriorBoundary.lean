@@ -69,6 +69,8 @@ chart of the maximal atlas.
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
   `Homeomorph.restrictInterior_symm` and `Homeomorph.restrictInterior_trans`.
+* `Homeomorph.restrictModelWithCornersBoundary`: such a homeomorphism restricts to a homeomorphism
+  of the boundaries, with the same lemmas, proved in the same way.
 
 ## References
 
@@ -406,6 +408,61 @@ theorem restrictModelWithCornersInterior_trans {E'' H'' P : Type*} [NormedAddCom
     (e.trans e').restrictModelWithCornersInterior I I'' (hEE'.trans hE'E'') =
       (e.restrictModelWithCornersInterior I I' hEE').trans
         (e'.restrictModelWithCornersInterior I' I'' hE'E'') := by
+  ext x
+  simp
+
+/-- The restriction `I.boundary M ≃ₜ I'.boundary N` of a homeomorphism `e : M ≃ₜ N` between
+spaces charted with corners on finite-dimensional spaces of the same dimension, with models `I`
+and `I'`: by `IsHomeomorph.preimage_modelWithCorners_boundary`, `e` maps the boundary of `M`
+onto the boundary of `N`. Its body is exposed so that the image of a point `x` is `e x` by
+definition, for statements that need it to be well typed. -/
+@[expose] def restrictModelWithCornersBoundary (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    I.boundary M ≃ₜ I'.boundary N :=
+  e.subtype fun x ↦
+    (Set.ext_iff.1 (e.isHomeomorph.preimage_modelWithCorners_boundary I I' hEE') x).symm
+
+/-- The restriction to the boundaries has the same values as the homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersBoundary_apply
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : I.boundary M) :
+    (e.restrictModelWithCornersBoundary I I' hEE' x : N) = e x :=
+  (rfl)
+
+/-- The inverse of the restriction to the boundaries has the same values as the inverse of the
+homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersBoundary_symm_apply
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (y : I'.boundary N) :
+    ((e.restrictModelWithCornersBoundary I I' hEE').symm y : M) = e.symm y :=
+  (rfl)
+
+/-- The restriction of the identity to the boundaries is the identity. -/
+@[simp]
+theorem restrictModelWithCornersBoundary_refl :
+    (Homeomorph.refl M).restrictModelWithCornersBoundary I I rfl = Homeomorph.refl _ := by
+  ext x
+  simp
+
+/-- The restriction of the inverse to the boundaries is the inverse of the restriction. -/
+@[simp]
+theorem restrictModelWithCornersBoundary_symm
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    e.symm.restrictModelWithCornersBoundary I' I hEE'.symm =
+      (e.restrictModelWithCornersBoundary I I' hEE').symm := by
+  ext x : 1
+  rw [Homeomorph.eq_symm_apply]
+  ext
+  simp
+
+/-- The restriction of a composite to the boundaries is the composite of the restrictions. -/
+theorem restrictModelWithCornersBoundary_trans {E'' H'' P : Type*} [NormedAddCommGroup E'']
+    [NormedSpace 𝕜 E''] [FiniteDimensional 𝕜 E''] [TopologicalSpace H''] [TopologicalSpace P]
+    [ChartedSpace H'' P] (I'' : ModelWithCorners 𝕜 E'' H'') (e' : N ≃ₜ P)
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E')
+    (hE'E'' : Module.finrank 𝕜 E' = Module.finrank 𝕜 E'') :
+    (e.trans e').restrictModelWithCornersBoundary I I'' (hEE'.trans hE'E'') =
+      (e.restrictModelWithCornersBoundary I I' hEE').trans
+        (e'.restrictModelWithCornersBoundary I' I'' hE'E'') := by
   ext x
   simp
 

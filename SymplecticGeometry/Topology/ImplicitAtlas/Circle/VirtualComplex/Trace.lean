@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.Category.CirclePair.Trivial
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Comparison
 public import TauCeti.Topology.ImplicitAtlas.Trace.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 
 /-!
 # The equivariant global trace
@@ -509,20 +510,18 @@ theorem comparison_globalTrace :
         naturality _ _ _ :=
           (𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _).trans
             (Category.comp_id _).symm }
-  -- Tau Ceti's cocone of traces over the diagram of Tau Ceti's partial complexes at `⊤`.
-  let c₀ : Cocone (𝒜.partialVirtualDiagram k hΓ d B ⋙ (evaluation _ _).obj (op ⊤)) :=
-    { pt := (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
-        (obstructionPair ρ B)
-      ι :=
-        { app x := 𝒜.partialVirtualTrace k hΓ d x.unop.fst.val x.unop.snd.property
-          naturality _ _ _ :=
-            (Core.partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _).trans
-              (Category.comp_id _).symm } }
   let h : (⊤ : Compacts (TopCat.of X)) ⟶ Compacts.properPreimage
       (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤ := homOfLE le_top
-  -- Precomposed with the restriction from the preimage of `⊤` to Tau Ceti's `⊤`.
-  let c' := (Cocone.precompose
-    (Functor.whiskerLeft (𝒜.partialVirtualDiagram k hΓ d B) ((evaluation _ _).map h.op))).obj c₀
+  -- Tau Ceti's traces, precomposed with the restriction from the preimage of `⊤` to Tau Ceti's
+  -- `⊤`, as a cocone over the diagram of Tau Ceti's partial complexes at the preimage of `⊤`.
+  let c' := TopCat.KPresheaf.intervalDiagramCocone (op (Compacts.properPreimage
+      (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤))
+    (fun x ↦ ((𝒜.partialVirtualDiagram k hΓ d B).obj x).map h.op ≫
+      𝒜.partialVirtualTrace k hΓ d x.unop.fst.val x.unop.snd.property)
+    -- The restrictions commute with the arrows of the diagram, which the traces absorb. The values
+    -- of the diagram are the partial complexes only by definition, so `rw` cannot rewrite here.
+    (fun x y g ↦ (((𝒜.partialVirtualDiagram k hΓ d B).map g).naturality_assoc h.op _).symm.trans
+      (congrArg (_ ≫ ·) (Core.partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _)))
   have : c'.pt.IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
     inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
       (obstructionPair ρ B)).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
@@ -537,25 +536,11 @@ theorem comparison_globalTrace :
     (fun x ↦ (𝒮.partialVirtualTrace_comp_partialVirtualChainsComparison_app k hΓ x.unop.fst.val
       x.unop.snd.property).trans (by
         rw [Functor.whiskerRight_app, evaluation_obj_map, partialComparisonDiagram_app]
-        -- The leg of `c'` is, by definition of `Cocone.precompose`, the restriction followed by
+        -- The leg of `c'` is, by definition of `intervalDiagramCocone`, the restriction followed by
         -- Tau Ceti's trace, typed through the value of the diagram at the preimage of `⊤`.
         rfl))
-  -- Tau Ceti's cocone of traces, precomposed with the restriction, is `c'` in chain degrees: both
-  -- have the point `T_B` in chain degrees, so it suffices to compare legs, which agree by
-  -- functoriality of the restriction to chain degrees.
-  have hc : (Cocone.precompose ((𝒜.partialVirtualChainDiagram k hΓ d B).map h.op)).obj
-      (𝒜.partialVirtualTraceCocone k hΓ d B) =
-      ((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).restrictionFunctor
-        (ModuleCat.{u} k)).mapCocone c' :=
-    congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ by
-      rw [NatTrans.comp_app, Core.partialVirtualChainDiagram_map_app,
-        Core.partialVirtualTraceCocone_ι_app]
-      simp only [c', c₀, Cocone.precompose_obj_ι, NatTrans.comp_app, Functor.whiskerLeft_app,
-        evaluation_map_app, ComplexShape.Embedding.restrictionFunctor_map]
-      -- The value of Tau Ceti's diagram at `x` is the partial complex of `x`
-      -- (`TauCeti.ImplicitAtlas.Core.partialVirtualDiagram_obj`), which holds by definition.
-      exact (HomologicalComplex.restrictionMap_comp ..).symm))
-  -- Tau Ceti's global trace after the restriction is induced by the precomposed cocone.
+  -- Tau Ceti's global trace after the restriction is the map out of the flag total induced by the
+  -- restricted traces, read through the cocone `c'` in chain degrees.
   have hT : (𝒜.virtualComplex k hΓ d B).map h.op ≫ 𝒜.globalTrace k hΓ d B =
       HomologicalComplex.extendMap (IntervalDiagram.totalDesc
           (((ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).restrictionFunctor
@@ -563,14 +548,12 @@ theorem comparison_globalTrace :
         (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))) ≫
       inv (c'.pt.πStupidTrunc (ComplexShape.embeddingUpIntLE
         (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))) := by
-    rw [Core.virtualComplex_map, Core.globalTrace_def, asIso_inv]
-    refine (HomologicalComplex.extendMap_comp_assoc _ _ _ _).symm.trans ?_
-    -- The two maps out of the total have the same target `T_B` in chain degrees, the point of
-    -- `c'` by `Cocone.precompose_obj_pt`, so `hc` identifies them.
-    rw [IntervalDiagram.totalMap_totalDesc]
-    exact congrArg (· ≫ _) (congrArg (fun g ↦ HomologicalComplex.extendMap g
-      (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))))
-      (eq_of_heq (congr_arg_heq IntervalDiagram.totalDesc hc)))
+    rw [Core.globalTrace_eq_intervalDiagramTotalDesc]
+    -- Tau Ceti's virtual complex is, by definition, the flag total of its diagram of partial
+    -- complexes, and it occurs in the type of the composite, so `rw` cannot unfold it; the
+    -- naturality in the compact set is matched with the goal by unification instead.
+    exact (TopCat.KPresheaf.intervalDiagramTotal_map_intervalDiagramTotalDesc _ _ _ _ _
+      h.op).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_eq_mapCocone ..)
   -- The equivariant global trace is the map induced by `c` in chain degrees.
   have hG : 𝒮.globalTrace B k hΓ =
       HomologicalComplex.extendMap (IntervalDiagram.totalDesc
