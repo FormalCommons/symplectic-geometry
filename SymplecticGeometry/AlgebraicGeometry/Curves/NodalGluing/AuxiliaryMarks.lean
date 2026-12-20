@@ -326,6 +326,7 @@ to the auxiliary mark `e.perm j`. -/
 noncomputable def mapPosition (x : R → Σ i, X i) : R → Σ i, X' i :=
   e ∘ x ∘ e.perm.symm
 
+/-- The auxiliary mark `j` of the carried tuple is the image under `e` of `x (e.perm.symm j)`. -/
 theorem mapPosition_apply (x : R → Σ i, X i) (j : R) :
     e.mapPosition x j = e (x (e.perm.symm j)) :=
   (rfl)

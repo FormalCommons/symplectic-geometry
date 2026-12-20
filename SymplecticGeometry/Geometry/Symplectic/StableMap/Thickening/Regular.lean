@@ -14,7 +14,8 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryM
 # The regular locus of the thickened spaces
 
 This file begins the regular locus of the thickened spaces of stable maps ([Pardon2016],
-Definition 9.2.5) with the frozen perturbation term of a thickened map.
+Definition 9.2.5) with the frozen perturbation term of a thickened map, and the moving term, in
+which the extra marks move with the map.
 
 * `SymplecticGeometry.StableMap.Datum.pullbackPerturbation J α φ`: for a thickening datum `α`
   and an isomorphism `φ` from a marked curve to a fibre of its chart, the perturbation term with
@@ -33,14 +34,36 @@ Definition 9.2.5) with the frozen perturbation term of a thickened map.
   `∂bar_{J_p} x.u` plus its value at `(x.u, x.e)` vanishes
   (`SymplecticGeometry.StableMap.ThickenedMap.delbar_add_frozenPerturbation_eq_zero`).
 
-The isomorphisms `x.φ α` are held fixed here. In Pardon's definition the extra marks, and with
-them `φ α`, move with the map; the perturbation term that the regular locus uses adds to the
-frozen term a term for that motion.
+The isomorphisms `x.φ α` are held fixed in the frozen term. In Pardon's definition the extra
+marks, and with them `φ α`, move with the map ([Pardon2016], §9.1 and Definition 9.2.5); the
+moving term follows them, for unfoldings `w α` of the charts at the points `x.b α`
+(`SymplecticGeometry.CurveChart.Unfolding`):
+
+* `SymplecticGeometry.StableMap.ThickenedMap.markNbhd x w α k`: an open neighbourhood of the
+  `k`-th extra mark of `α`, with no other extra mark in its closure, such that tuples of points of
+  these neighbourhoods are carried by `x.φ α` into the open set of `w α`
+  (`TauCeti.NodalGluing.AuxiliaryIso.mapPosition`).
+* `SymplecticGeometry.StableMap.ThickenedMap.FollowsMarks x w α u`: each of these neighbourhoods
+  has exactly one point that `u` sends into the divisor of `α`; these points are the followed
+  marks (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks`). The map `x.u` follows the
+  marks, and its followed marks are the extra marks
+  (`SymplecticGeometry.StableMap.ThickenedMap.followedMarks_u`).
+* `SymplecticGeometry.StableMap.ThickenedMap.movingPullback x w α e u`: for a map `u` that follows
+  the marks, the pullback of the perturbation of `e` along `x.φ α`, read with the extra marks
+  moved to the followed marks, followed by the arrow of `w α` to a curve of the chart
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingIso`); for any other map, the pullback along
+  `x.φ α`. It is linear in `e`, and at `u = x.u` it is the pullback along `x.φ α`
+  (`SymplecticGeometry.StableMap.ThickenedMap.movingPullback_u`), since the arrow of an unfolding
+  at the present position of the marks is an identity of the total space
+  (`SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph`).
+
+The moving term is a plain function of the map, not a perturbation term: it has the meaning of
+Pardon's term only near `x.u`.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
-  pseudo-holomorphic curves*][Pardon2016], Definitions 9.2.3 and 9.2.5.
+  pseudo-holomorphic curves*][Pardon2016], §9.1, Definitions 9.2.3 and 9.2.5.
 -/
 
 public noncomputable section
@@ -116,7 +139,7 @@ omit [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] in
 /-- **The pullback along an arrow followed by an identity of the total space.** If `ψ` acts as
 `φ`, and `f` is an arrow from the curve over `b`, with any marking, to the curve over `b'` that
 sends each point to itself in the total space of the chart, then the pullback along `ψ` followed
-by `f` is the pullback along `φ`. Then `b' = b` and `f` acts as the identity. -/
+by `f` is the pullback along `φ`: such an arrow lies over `b' = b` and acts as the identity. -/
 theorem pullback_trans_eq_of_fibreHomeomorph (e : α.E) {m m' : Marking d (Fin n ⊕ Fin α.r)}
     {b b' : α.chart.B} {m₁ : Marking (α.chart.fibre b).data (Fin n ⊕ Fin α.r)}
     (ψ : AuxiliaryIso 𝓘(ℂ) ∞ m m₁) (f : AuxiliaryIso 𝓘(ℂ) ∞ m₁ (α.chart.fibre b').marking)
@@ -143,9 +166,11 @@ theorem pullback_trans_eq_of_fibreHomeomorph (e : α.E) {m m' : Marking d (Fin n
   have hfun : ⇑(ψ.trans f) = ⇑φ := funext fun z ↦ by
     rw [AuxiliaryIso.trans_apply, ← AuxiliaryIso.coe_toIso f, hf', Iso.refl_apply, hψ]
   have key : ∀ g₁ g₂ : (Σ i, X i) → Σ i, (α.chart.fibre b').X i, g₁ = g₂ → ∀ z v,
-      (α.perturbation e : α.chart.family.RelativeForms I M) (α.chart.normalizationLift b' (g₁ z), u z)
+      (α.perturbation e : α.chart.family.RelativeForms I M)
+          (α.chart.normalizationLift b' (g₁ z), u z)
         (α.chart.verticalDeriv b' (g₁ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g₁ z v)) =
-      (α.perturbation e : α.chart.family.RelativeForms I M) (α.chart.normalizationLift b' (g₂ z), u z)
+      (α.perturbation e : α.chart.family.RelativeForms I M)
+          (α.chart.normalizationLift b' (g₂ z), u z)
         (α.chart.verticalDeriv b' (g₂ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) g₂ z v)) := by
     rintro _ _ rfl _ _
     rfl
@@ -232,17 +257,22 @@ in the `k`-th set, for each `k`, is carried by `x.φ α` into the open set of th
 def markNbhd (k : Fin α.val.r) : Set (Σ i, x.curve.X i) :=
   (x.exists_markNbhd w α).choose k
 
+/-- The neighbourhoods of the extra marks are open. -/
 theorem isOpen_markNbhd (k : Fin α.val.r) : IsOpen (x.markNbhd w α k) :=
   (x.exists_markNbhd w α).choose_spec.1 k
 
+/-- The `k`-th neighbourhood contains the `k`-th extra mark. -/
 theorem point_inr_mem_markNbhd (k : Fin α.val.r) :
     (x.marking α).point (.inr k) ∈ x.markNbhd w α k :=
   (x.exists_markNbhd w α).choose_spec.2.1 k
 
+/-- The closure of the `k`-th neighbourhood contains no other extra mark. -/
 theorem point_inr_notMem_closure_markNbhd {j k : Fin α.val.r} (hjk : j ≠ k) :
     (x.marking α).point (.inr j) ∉ closure (x.markNbhd w α k) :=
   (x.exists_markNbhd w α).choose_spec.2.2.1 j k hjk
 
+/-- A tuple with its `k`-th point in the `k`-th neighbourhood, for each `k`, is carried by `x.φ α`
+into the open set of the unfolding `w α`. -/
 theorem mapPosition_mem_of_forall_mem_markNbhd {t : Fin α.val.r → Σ i, x.curve.X i}
     (ht : ∀ k, t k ∈ x.markNbhd w α k) : (x.φ α).mapPosition t ∈ (w α).U :=
   (x.exists_markNbhd w α).choose_spec.2.2.2 fun k _ ↦ ht k
@@ -259,10 +289,12 @@ variable {x w α} {u : (Σ i, x.curve.X i) → M}
 def followedMarks (h : x.FollowsMarks w α u) (k : Fin α.val.r) : Σ i, x.curve.X i :=
   (h k).exists.choose
 
+/-- The `k`-th followed mark lies in the `k`-th neighbourhood. -/
 theorem followedMarks_mem_markNbhd (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
     followedMarks h k ∈ x.markNbhd w α k :=
   (h k).exists.choose_spec.1
 
+/-- The map sends each followed mark into the divisor. -/
 theorem followedMarks_mem_transversePoints (h : x.FollowsMarks w α u) (k : Fin α.val.r) :
     followedMarks h k ∈ transversePoints u α.val.divisor :=
   (h k).exists.choose_spec.2
@@ -364,7 +396,8 @@ theorem movingPullback_zero (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X
 /-- The moving term is additive in the vector of the obstruction space. -/
 theorem movingPullback_add (e e' : α.val.E) (u : (Σ i, x.curve.X i) → M)
     (z : Σ i, x.curve.X i) :
-    x.movingPullback w α (e + e') u z = x.movingPullback w α e u z + x.movingPullback w α e' u z := by
+    x.movingPullback w α (e + e') u z =
+      x.movingPullback w α e u z + x.movingPullback w α e' u z := by
   unfold movingPullback
   split_ifs <;> exact Datum.pullback_add ..
 
@@ -383,7 +416,7 @@ theorem movingPullback_u (e : α.val.E) :
   rw [x.movingPullback_of_followsMarks w α e (x.followsMarks_u w α), movingIso]
   refine α.val.pullback_trans_eq_of_fibreHomeomorph e ((x.φ α).withAuxiliary _ _) _ (x.φ α)
     (fun z ↦ by rw [AuxiliaryIso.coe_withAuxiliary]) ?_ x.u
-  have key : ∀ y : (w α).U, y.1 = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr →
+  have key : ∀ y : (w α).U, y.val = (α.val.chart.fibre (x.b α)).marking.point ∘ Sum.inr →
       ∀ z, (α.val.chart.fibreHomeomorph ((w α).base y)
         (Quotient.mk _ (((w α).iso y).toIso z)) : α.val.chart.X) =
           α.val.chart.fibreHomeomorph (x.b α) (Quotient.mk _ z) := by
