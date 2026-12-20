@@ -14,7 +14,10 @@ public import TauCeti.Topology.CWComplex.Classical.Subcomplex
 Let `(C, D)` be a relative CW complex and `E` a subcomplex of it. Tau Ceti makes `C` a CW complex
 relative to `E` (`Topology.RelCWComplex.Subcomplex.relCWComplex`). This file shows that each
 skeleton of `C` relative to `D` lies in the skeleton of the same index relative to `E`, so that
-the identity of `C` is a cellular map from the first structure to the second.
+the identity of `C` is a cellular map from the first structure to the second. Conversely each
+skeleton relative to `E` is `E` together with the skeleton of the same index relative to `D`, so a
+cellular map that carries a subcomplex into a subcomplex is cellular for the structures relative
+to them.
 
 ## Main results
 
@@ -22,6 +25,10 @@ the identity of `C` is a cellular map from the first structure to the second.
   relative to `D` lie in those relative to `E`.
 * `Topology.RelCWComplex.Subcomplex.isCellular_id_relCWComplex`: the identity of `C` is cellular
   from `(C, D)` to `(C, E)`.
+* `Topology.RelCWComplex.Subcomplex.skeletonLT_relCWComplex`: the skeleta relative to `E` are the
+  unions of `E` with those relative to `D`.
+* `Topology.RelCWComplex.Subcomplex.isCellular_relCWComplex`: a cellular map that carries `E`
+  into a subcomplex `E'` of the target is cellular for the structures relative to `E` and `E'`.
 
 ## References
 
