@@ -12,6 +12,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBr
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -39,7 +40,8 @@ components other than the leaf `v`
 Tau Ceti's `TauCeti.NodalGluing.contractTailMap` collapses the tail onto the other point of its
 node and carries marks to marks (`TreeCurve.contractTailMap_mk_marking_point`).
 The paths between the remaining components do not pass through the tail, so the projections onto
-them do not change (`TreeCurve.pointToward_contractTail`), and neither do the cross ratios
+them of the points of the glued curve do not change (`TreeCurve.pointTowardPoint_contractTailMap`),
+nor those of the marks (`TreeCurve.pointToward_contractTail`), and neither do the cross ratios
 (`TreeCurve.crossRatios_contractTail`).
 
 The third step contracts an unmarked bridge: a component `v` with no mark whose only flag points
@@ -52,8 +54,10 @@ Its Serre graph is the collapse of an edge of the tree
 `TauCeti.NodalGluing.contractBridgeMap` collapses the bridge onto the new node and carries marks
 to marks (`TreeCurve.contractBridgeMap_mk_marking_point`). A path between two remaining
 components that went through the bridge now crosses the new node instead, at the same flag points,
-so the projections onto them do not change (`TreeCurve.pointToward_contractBridge`), and neither do
-the cross ratios (`TreeCurve.crossRatios_contractBridge`).
+so the projections onto them of the points of the glued curve do not change
+(`TreeCurve.pointTowardPoint_contractBridgeMap`), nor those of the marks
+(`TreeCurve.pointToward_contractBridge`), and neither do the cross ratios
+(`TreeCurve.crossRatios_contractBridge`).
 
 A tree of spheres with at least three labels that is not stable always has a component to
 contract (`TreeCurve.exists_tail_or_bridge_of_not_isStable`): a tail, attached by a single node,
@@ -100,8 +104,10 @@ points (`TauCeti.NodalGluing.Marking.IsContractibleTail.encard_specialPoints_le_
 with pairwise distinct projections give three special points
 (`TreeCurve.three_le_encard_specialPoints_of_injective_pointToward`), and the other steps keep
 the projections; so no three remaining labels have marks with pairwise distinct projections onto
-a contracted component. A component that is not contracted keeps its projections as a
-component of `C.forget e` (`TreeCurve.pointToward_forget_of_contraction_mk_eq`), and when at least
+a contracted component. A component that is not contracted keeps the projections of the points
+of the glued curve as a component of `C.forget e`
+(`TreeCurve.pointTowardPoint_forget_of_contraction_mk_eq`), so in particular those of the marks
+(`TreeCurve.pointToward_forget_of_contraction_mk_eq`), and when at least
 three labels remain, `C.forget e` is stable, so three labels have pairwise distinct projections
 onto it (`TreeCurve.exists_embedding_injective_pointToward`). This gives the criterion
 `TreeCurve.isContractedBy_iff_not_exists_injective_pointToward`. With fewer labels it fails,
@@ -157,14 +163,18 @@ and `e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reinde
   the cross ratios of the remaining labels.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractTailMap_mk_marking_point`: contracting a tail
   carries the mark of each label to the mark of that label.
-* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractTail`,
+* `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint_contractTailMap`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractTail`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_contractTail`: contracting a tail does not
-  change the projections onto the remaining components, nor the cross ratios.
+  change the projections of points and of marks onto the remaining components, nor the cross
+  ratios.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeMap_mk_marking_point`: contracting an
   unmarked bridge carries the mark of each label to the mark of that label.
-* `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractBridge`,
+* `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint_contractBridgeMap`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_contractBridge`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_contractBridge`: contracting an unmarked
-  bridge does not change the projections onto the remaining components, nor the cross ratios.
+  bridge does not change the projections of points and of marks onto the remaining components,
+  nor the cross ratios.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_tail_or_bridge_of_not_isStable`: an unstable
   tree of spheres with at least three labels has a tail with at most one mark or a bridge with no
   mark.
@@ -272,6 +282,14 @@ theorem flagPointToward_reindex (u w : C.V) :
   -- `u` and `w` are typed by those of `C.reindex e`.
   flagPointToward_withMarking C _ u w
 
+/-- Forgetting marks does not change the projection of a point of the glued curve onto a
+component. -/
+@[simp]
+theorem pointTowardPoint_reindex (v : C.V) (x : GluedCurve C.data) :
+    (C.reindex e).pointTowardPoint v x = C.pointTowardPoint v x :=
+  -- `C.reindex e` unfolds to `C.withMarking _`, as in `flagPointToward_reindex`.
+  pointTowardPoint_withMarking C _ v x
+
 /-- **Forgetting marks keeps the projections.** The projection of the mark of `l` onto a
 component after forgetting is the projection of the mark of `e l` of `C`. -/
 @[simp]
@@ -376,56 +394,63 @@ theorem flagPointToward_contractTail {u w : (C.contractTail htail hm).V} (huw : 
       (congrArg Subtype.val hu)
   · exact (congrArg Sigma.snd (sigmaMap_flagPoint_deleteComponent (d := C.data) e)).symm
 
-/-- Off the tail and the component `w` that it is attached to, the flag point toward the tail is
-the flag point toward `w`. -/
-private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
-    {u : C.V} (hu : u ≠ v) (huw : u ≠ (flagPoint C.data (p₀.1, !p₀.2)).1) :
-    C.flagPointToward u v = C.flagPointToward u (flagPoint C.data (p₀.1, !p₀.2)).1 := by
-  -- The tail and `w` are the two ends of the node `p₀.1`, and `u` is neither of them.
-  obtain rfl := (htail p₀).2 rfl
-  obtain ⟨f, _ | _⟩ := p₀ <;>
-    simp only [Bool.not_false, Bool.not_true, flagPoint_false, flagPoint_true, fstPoint_def,
-      sndPoint_def] at hu huw ⊢
-  · exact (flagPointToward_data_snd_of_ne hu huw).symm
-  · exact flagPointToward_data_snd_of_ne huw hu
+/-- **Contracting a tail keeps the projections of points.** The projection onto a component `u`
+of `C.contractTail htail hm` of the image of a point `x` under Tau Ceti's `contractTailMap` is the
+projection of `x` onto `u` in `C`. -/
+theorem pointTowardPoint_contractTailMap (u : (C.contractTail htail hm).V)
+    (x : GluedCurve C.data) :
+    (C.contractTail htail hm).pointTowardPoint u (contractTailMap C.data htail x) =
+      C.pointTowardPoint u.val x := by
+  induction x using Quotient.inductionOn with
+  | h q =>
+    obtain ⟨w, z⟩ := q
+    by_cases hw : w = v
+    · -- The tail goes to the attaching point, on the other end of the node of the tail.
+      subst hw
+      have hp₀ : (serreGraph C.data).tgt (p₀.1, !p₀.2) = w := by
+        rw [serreGraph_tgt, Bool.not_not]
+        exact (htail p₀).2 rfl
+      rw [contractTailMap_mk_of_fst_eq htail (x := ⟨w, z⟩) rfl,
+        pointTowardPoint_mk_of_ne _ (Ne.symm u.property)]
+      refine ((C.contractTail htail hm).pointTowardPoint_mk u _).trans ?_
+      by_cases hu : (attachPoint C.data htail).1 = u
+      · subst hu
+        have h := C.flagPointToward_src_tgt (p₀.1, !p₀.2)
+        rw [hp₀, serreGraph_src] at h
+        refine (ite_eq_left_of_eq_true _ _ (eq_true rfl)).trans <|
+          (congrArg Sigma.snd (sigmaMap_attachPoint htail)).trans ?_
+        exact h.symm.trans
+          (congrArg (C.flagPointToward · w) (congrArg Subtype.val (fst_attachPoint htail))).symm
+      · have h := flagPointToward_tgt_of_ne (C := C) (e := (p₀.1, !p₀.2)) (u := u.val)
+          (fun h ↦ hu (Subtype.ext ((congrArg Subtype.val (fst_attachPoint htail)).trans
+            ((serreGraph_src _).symm.trans h.symm))))
+          (by rw [hp₀]; exact u.property)
+        rw [hp₀, serreGraph_src] at h
+        refine (ite_eq_right_of_eq_false _ _ (eq_false hu)).trans <|
+          (flagPointToward_contractTail (Ne.symm hu)).trans ?_
+        exact (congrArg (C.flagPointToward u.val ·)
+          (congrArg Subtype.val (fst_attachPoint htail))).trans h.symm
+    · -- A point off the tail stays where it is.
+      rw [contractTailMap_mk_of_ne C htail hm hw z]
+      by_cases hu : w = u.val
+      · obtain rfl : (⟨w, hw⟩ : (C.contractTail htail hm).V) = u := Subtype.ext hu
+        rw [pointTowardPoint_mk_self]
+        exact (C.contractTail htail hm).pointTowardPoint_mk_self _ z
+      · have hu' : (⟨w, hw⟩ : (C.contractTail htail hm).V) ≠ u :=
+          fun h ↦ hu (congrArg Subtype.val h)
+        refine ((C.contractTail htail hm).pointTowardPoint_mk_of_ne hu' z).trans ?_
+        rw [pointTowardPoint_mk_of_ne _ hu,
+          flagPointToward_contractTail (Ne.symm hu')]
 
 /-- **Contracting a tail keeps the projections.** The projection of the mark of `l` onto a
 component `u` of `C.contractTail htail hm` is its projection onto `u` in `C`. -/
 @[simp]
 theorem pointToward_contractTail (u : (C.contractTail htail hm).V) (l : L) :
     (C.contractTail htail hm).pointToward u l = C.pointToward u.val l := by
-  by_cases hl : (C.marking.point l).1 = v
-  · -- The mark lies on the tail, and moves to the attaching point.
-    have hpt : (C.contractTail htail hm).marking.point l = attachPoint C.data htail :=
-      marking_point_contractTail_of_fst_eq C htail hm hl
-    have huv : (C.marking.point l).1 ≠ u.val := hl ▸ u.property.symm
-    by_cases huw : u.val = (flagPoint C.data (p₀.1, !p₀.2)).1
-    · have hu : ((C.contractTail htail hm).marking.point l).1 = u := by
-        rw [hpt, fst_attachPoint]
-        exact Subtype.ext huw.symm
-      -- The reverse of `p₀` is the branch out of `u` toward the tail.
-      have he : (serreGraph C.data).Crosses u.val (C.marking.point l).1 (p₀.1, !p₀.2) := by
-        rw [hl, huw]
-        exact SerreGraph.crosses_rev.2 (crosses_flagPoint_of_tail htail)
-      rw [pointToward_of_fst_eq hu, hpt, pointToward_eq_flagPoint huw.symm he]
-      exact congrArg Sigma.snd (sigmaMap_attachPoint htail)
-    · have hu : ((C.contractTail htail hm).marking.point l).1 ≠ u := by
-        rw [hpt, fst_attachPoint]
-        exact fun h ↦ huw (congrArg Subtype.val h).symm
-      rw [pointToward_of_fst_ne hu, pointToward_of_fst_ne huv,
-        flagPointToward_contractTail (Ne.symm hu), hpt, fst_attachPoint, hl]
-      exact (flagPointToward_tail htail u.property huw).symm
-  · -- The mark stays where it is.
-    have hpt : (C.contractTail htail hm).marking.point l =
-        ⟨⟨(C.marking.point l).1, hl⟩, (C.marking.point l).2⟩ :=
-      marking_point_contractTail_of_fst_ne C htail hm hl
-    by_cases hu : (C.marking.point l).1 = u.val
-    · rw [pointToward_of_fst_eq hu, pointToward_of_fst_eq (by rw [hpt]; exact Subtype.ext hu), hpt]
-    · have hu' : ((C.contractTail htail hm).marking.point l).1 ≠ u := by
-        rw [hpt]
-        exact fun h ↦ hu (congrArg Subtype.val h)
-      rw [pointToward_of_fst_ne hu, pointToward_of_fst_ne hu',
-        flagPointToward_contractTail (Ne.symm hu'), hpt]
+  exact ((C.contractTail htail hm).pointTowardPoint_mk_marking_point u l).symm.trans <|
+    (congrArg ((C.contractTail htail hm).pointTowardPoint u)
+      (contractTailMap_mk_marking_point C htail hm l)).symm.trans <|
+    (pointTowardPoint_contractTailMap u _).trans (C.pointTowardPoint_mk_marking_point u.val l)
 
 /-- **Contracting a tail keeps the cross ratios.** -/
 @[simp]
@@ -518,19 +543,65 @@ theorem flagPointToward_contractBridge {u w : (C.contractBridge hbridge hp hm).V
       ((congrArg Sigma.fst hflag).symm.trans (congrArg Subtype.val hu)) he']
     exact congrArg Sigma.snd hflag
 
+/-- **Contracting an unmarked bridge keeps the projections of points.** The projection onto a
+component `u` of `C.contractBridge hbridge hp hm` of the image of a point `x` under Tau Ceti's
+`contractBridgeMap` is the projection of `x` onto `u` in `C`. -/
+theorem pointTowardPoint_contractBridgeMap (u : (C.contractBridge hbridge hp hm).V)
+    (x : GluedCurve C.data) :
+    (C.contractBridge hbridge hp hm).pointTowardPoint u (contractBridgeMap C.data hbridge hp x) =
+      C.pointTowardPoint u.val x := by
+  induction x using Quotient.inductionOn with
+  | h q =>
+    obtain ⟨w, z⟩ := q
+    by_cases hw : w = v
+    · -- The bridge goes to the new node, whose first point is the attaching point `0`, on the
+      -- other end of the node `(p 0).1`.
+      subst hw
+      have h0 : (serreGraph C.data).tgt ((p 0).1, !(p 0).2) = w := by
+        rw [serreGraph_tgt, Bool.not_not]
+        exact (hbridge _).2 (.inl rfl)
+      have hfst := flagPoint_contractBridge_none hbridge hp false
+      rw [flagPoint_false, Bool.cond_false] at hfst
+      have hfst' : ((C.contractBridge hbridge hp hm).data.fst none).val =
+          (serreGraph C.data).src ((p 0).1, !(p 0).2) := by
+        rw [serreGraph_src, ← coe_fst_bridgeAttachPoint hbridge hp, ← hfst, fstPoint_def,
+          data_contractBridge]
+      rw [contractBridgeMap_mk_of_fst_eq hbridge hp (x := ⟨w, z⟩) rfl,
+        pointTowardPoint_mk_of_ne _ (Ne.symm u.property)]
+      by_cases hu : u = (C.contractBridge hbridge hp hm).data.fst none
+      · subst hu
+        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_nodeOfFlag_fst none).trans ?_
+        have h := C.flagPointToward_src_tgt ((p 0).1, !(p 0).2)
+        rw [h0] at h
+        rw [hfst', h]
+        exact congrArg Sigma.snd ((congrArg (Sigma.map Subtype.val fun _ ↦ id) hfst).trans
+          (sigmaMap_bridgeAttachPoint hbridge hp 0))
+      · have h := flagPointToward_tgt_of_ne (C := C) (e := ((p 0).1, !(p 0).2)) (u := u.val)
+          (fun h ↦ hu (Subtype.ext (h.trans hfst'.symm))) (by rw [h0]; exact u.property)
+        rw [h0] at h
+        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_nodeOfFlag_of_ne_fst hu).trans ?_
+        rw [flagPointToward_contractBridge hu, hfst', h]
+    · -- A point off the bridge stays where it is.
+      rw [contractBridgeMap_mk_of_ne C hbridge hp hm hw z]
+      by_cases hu : w = u.val
+      · obtain rfl : (⟨w, hw⟩ : (C.contractBridge hbridge hp hm).V) = u := Subtype.ext hu
+        rw [pointTowardPoint_mk_self]
+        exact (C.contractBridge hbridge hp hm).pointTowardPoint_mk_self _ z
+      · have hu' : (⟨w, hw⟩ : (C.contractBridge hbridge hp hm).V) ≠ u :=
+          fun h ↦ hu (congrArg Subtype.val h)
+        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_mk_of_ne hu' z).trans ?_
+        rw [pointTowardPoint_mk_of_ne _ hu,
+          flagPointToward_contractBridge (Ne.symm hu')]
+
 /-- **Contracting an unmarked bridge keeps the projections.** The projection of the mark of `l`
 onto a component `u` of `C.contractBridge hbridge hp hm` is its projection onto `u` in `C`. -/
 @[simp]
 theorem pointToward_contractBridge (u : (C.contractBridge hbridge hp hm).V) (l : L) :
     (C.contractBridge hbridge hp hm).pointToward u l = C.pointToward u.val l := by
-  have hpt := marking_point_contractBridge C hbridge hp hm l
-  by_cases hu : (C.marking.point l).1 = u.val
-  · rw [pointToward_of_fst_eq hu, pointToward_of_fst_eq (by rw [hpt]; exact Subtype.ext hu), hpt]
-  · have hu' : ((C.contractBridge hbridge hp hm).marking.point l).1 ≠ u := by
-      rw [hpt]
-      exact fun h ↦ hu (congrArg Subtype.val h)
-    rw [pointToward_of_fst_ne hu, pointToward_of_fst_ne hu',
-      flagPointToward_contractBridge (Ne.symm hu'), hpt]
+  exact ((C.contractBridge hbridge hp hm).pointTowardPoint_mk_marking_point u l).symm.trans <|
+    (congrArg ((C.contractBridge hbridge hp hm).pointTowardPoint u)
+      (contractBridgeMap_mk_marking_point C hbridge hp hm l)).symm.trans <|
+    (pointTowardPoint_contractBridgeMap u _).trans (C.pointTowardPoint_mk_marking_point u.val l)
 
 /-- **Contracting an unmarked bridge keeps the cross ratios.** -/
 @[simp]
@@ -1036,30 +1107,44 @@ private theorem stabilizeAux_mk_not_injective (n : ℕ) (C : TreeCurve L) {v : C
       convert hq using 2
       exact pointToward_contractBridge _ _
 
-/-- The steps of the stabilization keep the projections onto a component that they keep in
-coordinates. -/
-private theorem pointToward_stabilizeAux (n : ℕ) (C : TreeCurve L) {v : C.V}
+/-- The steps of the stabilization keep the projections of points onto a component that they keep
+in coordinates. -/
+private theorem pointTowardPoint_stabilizeAux (n : ℕ) (C : TreeCurve L) {v : C.V}
     {w : (stabilizeAux n C).1.V}
-    (hv : ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) (l : L) :
-    (stabilizeAux n C).1.pointToward w l = C.pointToward v l := by
+    (hv : ∀ z, (stabilizeAux n C).2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (x : GluedCurve C.data) :
+    (stabilizeAux n C).1.pointTowardPoint w ((stabilizeAux n C).2 x) = C.pointTowardPoint v x := by
   refine stabilizeAux_induction (fun C r ↦ ∀ (v : C.V) (w : r.1.V),
       (∀ z, r.2 (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩) →
-        r.1.pointToward w l = C.pointToward v l)
-    (fun C v w hv ↦ by rw [eq_of_forall_mk_sigmaMk_eq hv]) ?_ ?_ n C v w hv
-  · intro C u hu r ih v w hv
+        ∀ x, r.1.pointTowardPoint w (r.2 x) = C.pointTowardPoint v x)
+    -- With no step, `r` is `⟨C, id⟩`, whose projections reduce to those of `C`.
+    (fun C v w hv x ↦ by rw [eq_of_forall_mk_sigmaMk_eq hv]; rfl) ?_ ?_ n C v w hv x
+  · intro C u hu r ih v w hv x
     have hvu : v ≠ u := fun hvu ↦ not_forall_mk_sigmaMk_eq w _ fun z ↦ (hv z).symm.trans
       (congrArg r.2 (contractTailMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
         (x := ⟨v, z⟩) hvu))
-    exact (ih ⟨v, hvu⟩ w fun z ↦ (congrArg r.2
-      (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hvu z)).symm.trans (hv z)).trans
-        (pointToward_contractTail _ l)
-  · intro C u hu r ih v w hv
+    exact (ih ⟨v, hvu⟩ w (fun z ↦ (congrArg r.2
+      (contractTailMap_mk_of_ne C _ hu.subsingleton_marks hvu z)).symm.trans (hv z)) _).trans
+        (pointTowardPoint_contractTailMap (hm := hu.subsingleton_marks) _ x)
+  · intro C u hu r ih v w hv x
     have hvu : v ≠ u := fun hvu ↦ not_forall_mk_sigmaMk_eq w _ fun z ↦ (hv z).symm.trans
       (congrArg r.2 (contractBridgeMap_mk_of_fst_eq (d := C.data) hu.flagPoint_fst_eq_iff
         hu.fst_flags_zero_ne_fst_flags_one (x := ⟨v, z⟩) hvu))
-    exact (ih ⟨v, hvu⟩ w fun z ↦ (congrArg r.2
-      (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hvu z)).symm.trans (hv z)).trans
-        (pointToward_contractBridge _ l)
+    exact (ih ⟨v, hvu⟩ w (fun z ↦ (congrArg r.2
+      (contractBridgeMap_mk_of_ne C _ _ hu.point_fst_ne hvu z)).symm.trans (hv z)) _).trans
+        (pointTowardPoint_contractBridgeMap (hm := hu.point_fst_ne) _ x)
+
+/-- **A component kept in coordinates keeps the projections of points.** If the contraction map
+sends the point `z` of the sphere of a component `v` of `C` to the point `z` of the sphere of a
+component `w` of `C.forget e`, for every `z`, then the projection onto `w` of the image of a point
+`x` of the glued curve of `C` is the projection of `x` onto `v`. -/
+theorem pointTowardPoint_forget_of_contraction_mk_eq {v : C.V} {w : (C.forget e).V}
+    (hv : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
+    (x : GluedCurve C.data) :
+    (C.forget e).pointTowardPoint w (C.contraction e x) = C.pointTowardPoint v x := by
+  rw [contraction_def, stabilizeMap_def] at hv ⊢
+  exact (pointTowardPoint_stabilizeAux _ (C.reindex e) hv x).trans
+    (pointTowardPoint_reindex C e v x)
 
 /-- **A component kept in coordinates keeps the projections.** If the contraction map sends the
 point `z` of the sphere of a component `v` of `C` to the point `z` of the sphere of a component
@@ -1068,8 +1153,8 @@ projection of the mark of `e l` of `C` onto `v`. -/
 theorem pointToward_forget_of_contraction_mk_eq {v : C.V} {w : (C.forget e).V}
     (hv : ∀ z : OnePoint ℂ, C.contraction e (Quotient.mk _ ⟨v, z⟩) = Quotient.mk _ ⟨w, z⟩)
     (l : L') : (C.forget e).pointToward w l = C.pointToward v (e l) := by
-  rw [contraction_def, stabilizeMap_def] at hv
-  exact (pointToward_stabilizeAux _ (C.reindex e) hv l).trans (pointToward_reindex C e v l)
+  rw [← pointTowardPoint_mk_marking_point, ← contraction_mk_marking_point,
+    pointTowardPoint_forget_of_contraction_mk_eq e hv, pointTowardPoint_mk_marking_point]
 
 /-- **No three remaining labels see a contracted component.** If the contraction map collapses
 the sphere of a component `v` of `C` to a point, then no three labels of `L'` have marks whose

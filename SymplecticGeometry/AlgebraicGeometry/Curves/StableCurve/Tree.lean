@@ -89,8 +89,9 @@ contracting a tail, isomorphisms and clutching all follow from this one comparis
 An isomorphism `e : C.Iso C'` carries each component `v` onto the component
 `e.toIso.vertexEquiv v` by a biholomorphism of the sphere
 (`TauCeti.NodalGluing.Iso.componentDiffeomorph`), and the paths in the two trees correspond
-(`TauCeti.NodalGluing.Iso.crosses_branchEquiv_iff`). So it carries the projections of the marks
-onto `v` to their projections onto the image of `v`. Every biholomorphism of the sphere is a Möbius
+(`TauCeti.NodalGluing.Iso.crosses_branchEquiv_iff`). So it carries the projections of the points
+of the glued curve onto `v`, and in particular those of the marks, to the projections of their
+images onto the image of `v`. Every biholomorphism of the sphere is a Möbius
 transformation (`Diffeomorph.exists_coe_eq_smul`), which does not change `crossRatioExtend`
 (`OnePoint.crossRatioExtend_smul`), so isomorphic trees of spheres have the same cross ratios by
 the previous paragraph.
@@ -166,6 +167,9 @@ the previous paragraph.
   projections agree; each step of forgetting marks keeps the cross ratios by this lemma.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.flagPointToward_vertexEquiv`: an isomorphism carries
   the flag point on a component toward another to the flag point on its image toward the image.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointTowardPoint_vertexEquiv`: an isomorphism
+  carries the projections of the points of the glued curve onto a component to the projections of
+  their images onto its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.pointToward_vertexEquiv`: an isomorphism carries
   the projections of the marks onto a component to their projections onto its image.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_eq_of_iso`: isomorphic trees of spheres
@@ -608,6 +612,21 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
   exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
     hd).elim hfst hsnd
 
+/-- **A component away from a branch sees both of its ends in the same direction.** For a
+component `u` that is neither the source nor the target of the branch `e`, the flag point on `u`
+toward the target of `e` is the flag point toward its source. -/
+theorem flagPointToward_tgt_of_ne {u : C.V} {e : (serreGraph C.data).E}
+    (hsrc : u ≠ (serreGraph C.data).src e) (htgt : u ≠ (serreGraph C.data).tgt e) :
+    C.flagPointToward u ((serreGraph C.data).tgt e) =
+      C.flagPointToward u ((serreGraph C.data).src e) := by
+  obtain ⟨f, _ | _⟩ := e
+  · rw [serreGraph_src_false] at hsrc ⊢
+    rw [serreGraph_tgt_false] at htgt ⊢
+    exact flagPointToward_data_snd_of_ne hsrc htgt
+  · rw [serreGraph_src_true] at hsrc ⊢
+    rw [serreGraph_tgt_true] at htgt ⊢
+    exact (flagPointToward_data_snd_of_ne htgt hsrc).symm
+
 variable (C) in
 /-- **The flag point toward the other end of a branch.** The flag point on the source of a branch
 `e` toward its target is the flag point of `e`. -/
@@ -757,6 +776,15 @@ theorem pointToward_withMarking {L' : Type*} (m : Marking C.data L') (v : C.V) (
     (C.withMarking m).pointToward v l =
       if (m.point l).1 = v then (m.point l).2 else C.flagPointToward v (m.point l).1 := by
   rw [pointToward_def, marking_withMarking, flagPointToward_withMarking]
+
+variable (C) in
+/-- Changing the marks does not change the projection of a point of the glued curve onto a
+component. -/
+@[simp]
+theorem pointTowardPoint_withMarking {L' : Type*} (m : Marking C.data L') (v : C.V)
+    (x : GluedCurve C.data) : (C.withMarking m).pointTowardPoint v x = C.pointTowardPoint v x := by
+  induction x using Quotient.inductionOn with
+  | h p => rw [pointTowardPoint_mk, pointTowardPoint_mk, flagPointToward_withMarking]
 
 variable (C) in
 /-- If the mark of `l` of the tree with the marking `m` is the mark of `i` of `C`, the two marks
@@ -1114,6 +1142,24 @@ theorem Iso.flagPointToward_vertexEquiv (e : C.Iso C') {u w : C.V} (h : u ≠ w)
       exact congrArg Sigma.snd ((e.toIso.flagPoint_branchEquiv b).trans
         (e.toIso.mk_componentDiffeomorph_apply _ _).symm))
 
+/-- **An isomorphism carries projections of points to projections.** For an isomorphism
+`e : C.Iso C'` and a point `x` of the glued curve of `C`, the projection of the image of `x` under
+the homeomorphism of glued curves `e.toIso.gluedCurveHomeomorph` onto the image
+`e.toIso.vertexEquiv v` of a component `v` is the image of the projection of `x` onto `v` under
+the biholomorphism `e.toIso.componentDiffeomorph v` by which `e` acts on `v`. -/
+theorem Iso.pointTowardPoint_vertexEquiv (e : C.Iso C') (v : C.V) (x : GluedCurve C.data) :
+    C'.pointTowardPoint (e.toIso.vertexEquiv v) (e.toIso.gluedCurveHomeomorph x) =
+      e.toIso.componentDiffeomorph v (C.pointTowardPoint v x) := by
+  induction x using Quotient.inductionOn with
+  | h p =>
+    obtain ⟨u, z⟩ := p
+    rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← e.toIso.mk_componentDiffeomorph_apply]
+    by_cases hu : u = v
+    · subst hu
+      rw [pointTowardPoint_mk_self, pointTowardPoint_mk_self]
+    · rw [pointTowardPoint_mk_of_ne _ hu, pointTowardPoint_mk_of_ne _
+        (e.toIso.vertexEquiv.injective.ne hu), e.flagPointToward_vertexEquiv (Ne.symm hu)]
+
 /-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
 projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the
 image of its projection onto `v` under the biholomorphism `e.toIso.componentDiffeomorph v` by
@@ -1121,17 +1167,8 @@ which `e` acts on `v`. -/
 theorem Iso.pointToward_vertexEquiv (e : C.Iso C') (v : C.V) (i : L) :
     C'.pointToward (e.toIso.vertexEquiv v) i =
       e.toIso.componentDiffeomorph v (C.pointToward v i) := by
-  have hmark : C'.marking.point i = e.toIso (C.marking.point i) := by
-    rw [AuxiliaryIso.coe_toIso, Iso.apply_point]
-  by_cases hi : (C.marking.point i).1 = v
-  · subst hi
-    have h := hmark.trans (e.toIso.mk_componentDiffeomorph_apply _ _).symm
-    rw [pointToward_of_fst_eq rfl, pointToward_of_fst_eq (congrArg Sigma.fst h), h]
-  have hi' : (C'.marking.point i).1 ≠ e.toIso.vertexEquiv v := by
-    rw [hmark, NodalGluing.Iso.fst_apply, Ne, e.toIso.vertexEquiv.apply_eq_iff_eq]
-    exact hi
-  rw [pointToward_of_fst_ne hi, pointToward_of_fst_ne hi', hmark, NodalGluing.Iso.fst_apply,
-    e.flagPointToward_vertexEquiv (Ne.symm hi)]
+  rw [← pointTowardPoint_mk_marking_point, ← pointTowardPoint_mk_marking_point,
+    ← e.gluedCurveHomeomorph_mk_marking_point, e.pointTowardPoint_vertexEquiv]
 
 /-- **Isomorphic trees of spheres have the same cross ratios.** -/
 theorem crossRatios_eq_of_iso (e : C.Iso C') : C.crossRatios = C'.crossRatios := by
