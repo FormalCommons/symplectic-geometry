@@ -25,7 +25,10 @@ of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into
   `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerToTotal`, its composite with the inclusion of
   the inner pair into the total pair.
 * `TauCeti.TopTriple.ofSubsetMap`: the map of triples `(X, A, B) ⟶ (Y, A', B')` given by a
-  continuous map `X ⟶ Y`, with `TauCeti.TopTriple.outerPair_map_ofSubsetMap` and
+  continuous map `X ⟶ Y`, with `TauCeti.TopTriple.homFst_ofSubsetMap`,
+  `TauCeti.TopTriple.homSnd_ofSubsetMap_apply` and `TauCeti.TopTriple.homThd_ofSubsetMap_apply`,
+  which compute it on each of the three spaces, and
+  `TauCeti.TopTriple.outerPair_map_ofSubsetMap` and
   `TauCeti.TopTriple.innerPair_map_ofSubsetMap_fst_apply`, which compute it on the outer and the
   inner pair.
 -/
@@ -85,6 +88,26 @@ def ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') 
   homMk (TopCat.ofHom ⟨hB.restrict, f.hom.continuous.restrict hB⟩)
     (TopCat.ofHom ⟨hA.restrict, f.hom.continuous.restrict hA⟩) f rfl rfl
 
+/-- On the total spaces, `TopTriple.ofSubsetMap h h' f hA hB` is `f`. -/
+@[simp]
+lemma homFst_ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
+    homFst (ofSubsetMap h h' f hA hB) = f :=
+  (rfl)
+
+/-- On the middle spaces, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ A` to `f x`. -/
+@[simp]
+lemma homSnd_ofSubsetMap_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (x : A) :
+    ((homSnd (ofSubsetMap h h' f hA hB) x).val : Y) = f x :=
+  (rfl)
+
+/-- On the smallest spaces, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ B` to `f x`. -/
+@[simp]
+lemma homThd_ofSubsetMap_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (x : B) :
+    ((homThd (ofSubsetMap h h' f hA hB) x).val : Y) = f x :=
+  (rfl)
+
 /-- On outer pairs, `TopTriple.ofSubsetMap h h' f hA hB` is the map of pairs
 `TopPair.ofSubsetMap f hA : (X, A) ⟶ (Y, A')`. -/
 lemma outerPair_map_ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A')
@@ -93,7 +116,6 @@ lemma outerPair_map_ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A')
   TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
 
 /-- On inner pairs, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ A` to `f x`. -/
-@[simp]
 lemma innerPair_map_ofSubsetMap_fst_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
     (hB : Set.MapsTo f B B') (x : A) :
     (TopPair.Hom.fst (innerPair.map (ofSubsetMap h h' f hA hB)) x).val = f x :=
