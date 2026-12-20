@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # Pushout-products of split short exact sequences
@@ -163,19 +164,21 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
 whose first map is the pushout-product of `f` and `g` and whose second map is
 `cokernel.π f ⊗ₘ cokernel.π g`. -/
 def pushoutProductCokernelSplitting :
-    (ShortComplex.pushoutProduct (S₁ := .mk f (cokernel.π f) (cokernel.condition f))
-      (S₂ := .mk g (cokernel.π g) (cokernel.condition g))
+    (ShortComplex.pushoutProduct (S₁ := ShortComplex.cokernelSequence f)
+      (S₂ := ShortComplex.cokernelSequence g)
       (Functor.PushoutObjObj.ofHasPushout _ f g)).Splitting :=
-  .pushoutProduct (ShortComplex.ShortExact.splittingOfProjective
-      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel f) })
-    (ShortComplex.ShortExact.splittingOfProjective
-      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel g) })
-    _
+  haveI : Projective (ShortComplex.cokernelSequence f).X₃ := by
+    rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  haveI : Projective (ShortComplex.cokernelSequence g).X₃ := by
+    rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  .pushoutProduct (TauCeti.cokernelSequence_shortExact f).splittingOfProjective
+    (TauCeti.cokernelSequence_shortExact g).splittingOfProjective _
 
 /-- The pushout-product of two monomorphisms with projective cokernels is a monomorphism. -/
 theorem mono_pushoutProduct_hom : Mono (Arrow.mk f □ Arrow.mk g).hom := by
   have := (pushoutProductCokernelSplitting f g).mono_f
-  rw [ShortComplex.pushoutProduct_f] at this
+  rw [ShortComplex.pushoutProduct_f (S₁ := ShortComplex.cokernelSequence f)
+    (S₂ := ShortComplex.cokernelSequence g) (Functor.PushoutObjObj.ofHasPushout _ f g)] at this
   -- `Arrow.mk f □ Arrow.mk g` is `Arrow.mk (Functor.PushoutObjObj.ofHasPushout _ f g).ι` by
   -- `Functor.leibnizPushout_obj_obj`, which cannot be rewritten under `Mono`, whose implicit
   -- arguments depend on it
