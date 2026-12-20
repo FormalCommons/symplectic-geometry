@@ -578,8 +578,7 @@ theorem attachmentPoint_tgt_of_src_mem_range {e : (serreGraph D.data).E}
     (ht : (serreGraph D.data).tgt e ∉ range D.cylinders) :
     D.attachmentPoint ((serreGraph D.data).tgt e) = (flagPoint D.data e).2 := by
   have hc := D.attachedCylinder_tgt_of_src_mem_range hs ht
-  exact D.attachmentPoint_eq_flagPoint hc.symm
-    (hc ▸ SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
+  exact (D.attachmentPoint_def _).trans (hc ▸ D.flagPointToward_src_tgt e)
 
 /-- A step of `attachedCylinder_tgt` and `attachmentPoint_tgt`: when the paths from the
 components of both marks to the target of a branch `e` go through `e`, the two ends of `e` are
