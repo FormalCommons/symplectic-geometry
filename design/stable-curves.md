@@ -325,7 +325,7 @@ maps and `NodalGluing`. It uses no other part.
 
 ## What other parts take from it
 
-- *Floer trajectories* (`Trajectory.lean`, `GromovTopology.lean`,
+- *Floer trajectories* (`Trajectory/`, `GromovTopology.lean`,
   `Hausdorff.lean`): `Moduli`, `proj`, `forget`, `markSection`,
   `TreeCurve` with `IsStable`, `toModuli`, `isoClassEquiv`,
   `fiberHomeomorph`, `forget_fiberHomeomorph`, `contraction`, compactness
