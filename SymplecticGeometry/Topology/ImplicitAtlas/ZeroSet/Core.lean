@@ -15,13 +15,15 @@ section of `V`. This file assembles the thickenings, Kuranishi maps and footprin
 atlas of `s` (`SymplecticGeometry.SectionThickeningIndex`), together with a family `R` of regular
 loci, into a `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`, indexed by
 `SectionThickeningIndex IB F V`, with trivial isotropy groups
-(`SymplecticGeometry.sectionZeroSetAtlasCore`). It is Pardon's implicit atlas on the zero set of a
-section (Definition 5.3.1) apart from its local product model over the regular loci.
+(`SymplecticGeometry.sectionZeroSetAtlasCore`). With the regular loci that
+`ZeroSet/SectionAtlas.lean` passes in, it is Pardon's implicit atlas on the zero set of a section
+(Definition 5.3.1) apart from its local product model; for other loci it is only these data and
+axioms.
 
 The regular loci are a parameter, subject to the axioms of `TauCeti.ImplicitAtlas.Core` that
 concern them and not the groups: they are open, they are compatible with the footprint maps, and
 their footprints cover the zero set, which is asked here of the points `(b, 0)` of the
-thickenings `X_{α}`. Over the half-space `𝓡∂ (d + 1)`, `ZeroSet/SectionAtlas.lean` takes the loci
+thickenings `X_{α}`. Over the half-space `𝓡∂ (m + 1)`, `ZeroSet/SectionAtlas.lean` takes the loci
 `SectionThickeningIndex.regLocus`, and over a boundaryless model the loci
 `SectionThickeningIndex.transverseLocus`, so that the data and axioms of both atlases are
 assembled here once.
@@ -29,7 +31,9 @@ assembled here once.
 The equivariance and freeness axioms hold because the groups are trivial. The lemmas
 `baseHomeomorph_sectionZeroSetAtlasCore`, `kuranishi_sectionZeroSetAtlasCore`,
 `regLocus_sectionZeroSetAtlasCore` and `coe_footprintMap_sectionZeroSetAtlasCore` read each
-datum back as the definitions of `ZeroSet/Atlas.lean` and the given loci.
+datum back as the definitions of `ZeroSet/Atlas.lean` and the given loci. Both atlases of
+`ZeroSet/SectionAtlas.lean` have a `@[simp]` lemma `toCore_…` that rewrites their core to this one,
+so that these lemmas read back their data too.
 
 The assembly adapts Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.toCore`, the same
 construction for a map on an open subset of a vector space.
@@ -57,8 +61,9 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
   [DecidableEq (SectionThickeningIndex IB F V)]
   {s : (b : B) → V b}
 
--- Exposed so that `sectionZeroSetAtlas` (`ZeroSet/SectionAtlas.lean`) can pass the fields of this
--- structure to the chart theorems, which are stated for the definitions of `ZeroSet/Atlas.lean`.
+-- Exposed so that `sectionZeroSetAtlas` and `sectionZeroSetAtlasOfBoundaryless`
+-- (`ZeroSet/SectionAtlas.lean`) can pass the fields of this structure to the chart theorems, which
+-- are stated for the definitions of `ZeroSet/Atlas.lean`.
 variable (s) in
 /-- **The data and axioms of the atlas of a section** `s` of `V`, other than its local product
 model (Pardon, Definition 5.3.1): the `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`
@@ -71,7 +76,7 @@ point of `X_{α}` in `R {α}` (`hRc`). -/
 @[expose] noncomputable def sectionZeroSetAtlasCore
     (R : (I : Finset (SectionThickeningIndex IB F V)) → Set (thickening s I))
     (hR : ∀ I, IsOpen (R I))
-    (hRf : ∀ ⦃I J⦄ (h : I ⊆ J) (x : TauCeti.kuranishiZeroSet (kuranishi s) I J),
+    (hRf : ∀ {I J} (h : I ⊆ J) (x : TauCeti.kuranishiZeroSet (kuranishi s) I J),
       footprintMap s h x ∈ R I → x.val ∈ R J)
     (hRc : ∀ b, s b = 0 → ∃ α : SectionThickeningIndex IB F V,
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
@@ -107,7 +112,7 @@ point of `X_{α}` in `R {α}` (`hRc`). -/
 
 variable {R : (I : Finset (SectionThickeningIndex IB F V)) → Set (thickening s I)}
   {hR : ∀ I, IsOpen (R I)}
-  {hRf : ∀ ⦃I J⦄ (h : I ⊆ J) (x : TauCeti.kuranishiZeroSet (kuranishi s) I J),
+  {hRf : ∀ {I J} (h : I ⊆ J) (x : TauCeti.kuranishiZeroSet (kuranishi s) I J),
     footprintMap s h x ∈ R I → x.val ∈ R J}
   {hRc : ∀ b, s b = 0 → ∃ α : SectionThickeningIndex IB F V,
     ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},

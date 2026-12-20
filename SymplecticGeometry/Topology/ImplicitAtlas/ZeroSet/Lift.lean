@@ -16,7 +16,7 @@ extended chart `φ` of `B` at `b₀` and the trivialization of `V` at `b₀`, th
 thickening in a chart is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b₀` in `range IB ×ˢ univ`, and lifts a
 chart of that zero set to a chart of the thickening `X_J`. For a boundaryless model that zero set
-is the whole zero set of `f_J`; for the half-space `𝓡∂ (d + 1)` it is the zero set of `f_J` in the
+is the whole zero set of `f_J`; for the half-space `𝓡∂ (m + 1)` it is the zero set of `f_J` in the
 half-space `{(y, v) | 0 ≤ y₀}` (`SectionThickeningIndex.zeroSetInChart_eq_halfSpace`, in
 `SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality`). The charts of the atlas of
 `s` over the interior and over the boundary of `B` are built this way.

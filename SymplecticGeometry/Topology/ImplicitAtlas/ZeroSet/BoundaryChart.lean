@@ -14,11 +14,11 @@ import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 /-!
 # The charts of the atlas of a section at the boundary
 
-Let `B` be a manifold modelled on the half-space `𝓡∂ (d + 1)`, `V → B` a vector bundle with
+Let `B` be a manifold modelled on the half-space `𝓡∂ (m + 1)`, `V → B` a vector bundle with
 finite-dimensional model fibre `F`, and `s` a section of `V`. For `I ⊆ J` and a point `x = (b, v)`
 of `Z_IJ` over the boundary of `B` whose footprint is a regular point of `X_I`, this file builds a
 chart of the thickening `X_J` near `x` with values in `EuclideanHalfSpace (n + 1) × E_(J \ I)`,
-`n + 1 = (d + 1) - dim F + dim E_I`, in which `∂X_J` is the hyperplane `x₀ = 0` and whose second
+`n + 1 = (m + 1) - dim F + dim E_I`, in which `∂X_J` is the hyperplane `x₀ = 0` and whose second
 component is the extra obstruction. This is the second alternative of the local product model
 `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph` for the atlas of `s`.
 
@@ -52,46 +52,46 @@ namespace SymplecticGeometry
 
 namespace SectionThickeningIndex
 
-variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
+variable {m : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (m + 1)) B]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {V : B → Type*}
   [TopologicalSpace (TotalSpace F V)] [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] {s : (b : B) → V b}
-  {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)}
+  {J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)}
 
-variable [DecidableEq (SectionThickeningIndex (𝓡∂ (d + 1)) F V)]
+variable [DecidableEq (SectionThickeningIndex (𝓡∂ (m + 1)) F V)]
 
 /-- **The charts of the atlas of a section at the boundary.** Let `F` be finite-dimensional,
 `I ⊆ J`, and let `x = (b, v)` be a point of `Z_IJ` whose footprint is a regular point of `X_I`,
 with `b` in the boundary of `B` and `s` `C¹` at `b`. Then, for some `n` with
-`n + 1 = (d + 1) - dim F + dim E_I`, there is an open partial homeomorphism from `X_J` to
+`n + 1 = (m + 1) - dim F + dim E_I`, there is an open partial homeomorphism from `X_J` to
 `EuclideanHalfSpace (n + 1) × E_(J \ I)` whose source contains `x`, which sends a point of its
 source to the hyperplane `x₀ = 0` exactly when the point lies in `∂X_J`, and whose second
 component is the extra obstruction `s_(J \ I)` on its source. The chart rests on the condition over
 `∂B` in `SectionThickeningIndex.regLocus`, transversality along the boundary. -/
 theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ F V]
     [FiniteDimensional ℝ F]
-    {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} (h : I ⊆ J)
+    {I : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} (h : I ⊆ J)
     (x : TauCeti.kuranishiZeroSet (kuranishi s) I J) (hx : footprintMap s h x ∈ regLocus s I)
-    (hs : ContMDiffAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
+    (hs : ContMDiffAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F)) 1
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.val.1)
-    (hb : x.val.val.1 ∈ (𝓡∂ (d + 1)).boundary B) :
+    (hb : x.val.val.1 ∈ (𝓡∂ (m + 1)).boundary B) :
     ∃ n : ℕ, (n + 1 : ℤ) =
-        ((d + 1 : ℕ) : ℤ) - finrank ℝ F + ∑ α ∈ I, (finrank ℝ (Obstruction α) : ℤ) ∧
+        ((m + 1 : ℕ) : ℤ) - finrank ℝ F + ∑ α ∈ I, (finrank ℝ (Obstruction α) : ℤ) ∧
       ∃ e : OpenPartialHomeomorph (thickening s J)
           (EuclideanHalfSpace (n + 1) × ((α : ↥(J \ I)) → Obstruction α.val)),
         x.val ∈ e.source ∧ (∀ y ∈ e.source, y ∈ boundary s J ↔ (e y).1.val 0 = 0) ∧
           ∀ y ∈ e.source, (e y).2 = TauCeti.kuranishiSdiff (kuranishi s) I J y := by
   set b := x.val.val.1
-  set φ := extChartAt (𝓡∂ (d + 1)) b
+  set φ := extChartAt (𝓡∂ (m + 1)) b
   set P := TauCeti.ImplicitAtlas.ThickeningData.sdiffL
-    (V := EuclideanSpace ℝ (Fin (d + 1))) (E := fun α ↦ Obstruction α) I J
+    (V := EuclideanSpace ℝ (Fin (m + 1))) (E := fun α ↦ Obstruction α) I J
   have hbJ := (mem_thickening.1 x.val.property).1
   have hsd := hs.mdifferentiableAt one_ne_zero
   obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart_halfSpace hbJ hs x.val.val.2
   have hD := hasFDerivWithinAt_thickenedSectionInChart_halfSpace hbJ hsd x.val.val.2
   have hsurj := (surjective_prod_sdiffL_of_footprintMap_mem_regLocus h x hx hsd hD).2 hb
   -- `e₀` below is a chart of the zero set of `f_J` in the half-space `{(y, v) | 0 ≤ y₀}`, which
-  -- is the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ`.
+  -- is the zero set of `f_J` in `range (𝓡∂ (m + 1)) ×ˢ univ`.
   have hH := zeroSetInChart_eq_halfSpace s J b
   have hsub := (thickeningInChart_subset_zeroSetInChart (s := s) (J := J) b).trans hH.subset
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
@@ -100,10 +100,10 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
   obtain ⟨n, hdim, e₀, hx₀, -, hℓe, hPe⟩ :=
     ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace ⟨_, hsub hp₀⟩ hfU
       P.contDiff.contDiffOn hU hD P.hasFDerivAt.hasFDerivWithinAt
-      (euclideanHalfSpaceProdFunctional_ne_zero d _) hsurj
+      (euclideanHalfSpaceProdFunctional_ne_zero m _) hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   refine ⟨n, ?_, liftZeroSetChart s J b hsub hH.symm.subset e₀, ?_, ?_, ?_⟩
-  · -- `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
+  · -- `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (m + 1) + dim E_J`.
     rw [finrank_prod_pi_eq_add_finrank_pi_sdiff_add_sum h, finrank_euclideanSpace_fin] at hdim
     rw [← Nat.cast_sum]
     omega
