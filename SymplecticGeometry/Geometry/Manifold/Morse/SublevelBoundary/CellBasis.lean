@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Algebra.Category.ModuleCat.Products
-public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere
+public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.BandCells
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
 import SymplecticGeometry.Geometry.Manifold.Morse.CellWidth
