@@ -12,11 +12,9 @@ import Mathlib.LinearAlgebra.Projection
 # Complements given by an idempotent continuous linear map
 
 An idempotent continuous linear map `P` splits its domain into its range and its kernel, which
-are complements. This file states that, and that the images of the range and the kernel under a
-linear equivalence are complements, as they appear when a splitting of one space is carried to
-another. It also gives the kernel and the range of the complementary idempotent `1 - P` as a
-continuous linear map: they are the range and the kernel of `P`. Mathlib states these
-for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
+are complements. This file states that, and gives the kernel and the range of the complementary
+idempotent `1 - P` as a continuous linear map: they are the range and the kernel of `P`.
+Mathlib states these for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
 `LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
 `LinearMap.IsIdempotentElem.range_eq_ker_one_sub`).
 
@@ -28,8 +26,6 @@ for linear maps (`LinearMap.IsIdempotentElem.isCompl`,
   the range of `1 - P`.
 * `ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub`: the range of an idempotent `P` is
   the kernel of `1 - P`.
-* `ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker`: the images of the range and the
-  kernel of an idempotent under a linear equivalence are complements.
 -/
 
 public section
@@ -41,13 +37,6 @@ namespace ContinuousLinearMap.IsIdempotentElem
 theorem isCompl {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [TopologicalSpace M]
     {P : M →L[R] M} (hP : IsIdempotentElem P) : IsCompl P.range P.ker :=
   LinearMap.IsIdempotentElem.isCompl (toLinearMap hP)
-
-/-- The images of the range and the kernel of an idempotent continuous linear map `P` under a
-linear equivalence `e` are complements. -/
-theorem isCompl_map_range_ker {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
-    [TopologicalSpace M] [AddCommGroup N] [Module R N] {P : M →L[R] M} (hP : IsIdempotentElem P)
-    (e : M ≃ₗ[R] N) : IsCompl (P.range.map e.toLinearMap) (P.ker.map e.toLinearMap) :=
-  Submodule.isCompl_map e (isCompl hP)
 
 section OneSub
 

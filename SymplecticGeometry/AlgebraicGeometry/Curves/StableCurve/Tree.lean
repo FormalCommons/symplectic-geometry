@@ -18,6 +18,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
+import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
@@ -962,13 +963,9 @@ from `k`: one onto which the marks of the three other labels project to pairwise
 theorem exists_injOn_compl_pointTowardPoint (x : GluedCurve C.data) {q : Fin 4 ↪ Option L}
     {k : Fin 4} (hk : q k = none) :
     ∃ v, InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ := by
-  have hs (j : Fin 3) : (q (k.succAbove j)).isSome :=
-    Option.isSome_iff_ne_none.2 fun h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))
   -- The labels at the three other positions.
-  let q' : Fin 3 ↪ L := ⟨fun j ↦ (q (k.succAbove j)).get (hs j), fun a b h ↦
-    Fin.succAbove_right_injective <|
-      q.injective (by simpa only [Option.some_get] using congrArg some h)⟩
-  have hq' (j : Fin 3) : q (k.succAbove j) = some (q' j) := (Option.some_get (hs j)).symm
+  obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Fin.succAbove_right_injective
+    fun j h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))
   obtain ⟨v, hv⟩ := C.exists_injective_pointToward q'
   refine ⟨v, fun m hm n hn hmn ↦ ?_⟩
   obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hm)

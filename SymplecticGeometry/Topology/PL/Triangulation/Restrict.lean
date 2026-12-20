@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 
 /-!
 # Restricting an ordered triangulation to a subcomplex
@@ -16,14 +15,13 @@ Let `s` be an ordered triangulation of `M`, let `P` be a subcomplex of its compl
 precomplex `P ≤ s.K`), and let `A ⊆ M` be the set of points whose barycentric coordinates are
 supported on a face of `P`. Then `A` is triangulated by `P` (`OrderedTriangulation.restrict`):
 
-* the vertices are those `v` of `s` with `{v} ∈ P`, ordered as in `s`. A subcomplex may leave out
-  vertices of `s.K`, while every vertex of an `AbstractSimplicialComplex` is a face, so the vertex
-  type has to shrink;
-* the complex is Tau Ceti's restriction `PreAbstractSimplicialComplex.restrict` of `P` to these
-  vertices, which then contains every singleton;
-* the homeomorphism is Tau Ceti's `PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`
-  along the inclusion of the vertices, which identifies the realization of the restricted complex
-  with the polyhedron of `P` inside the realization of `s.K`, followed by `s.e`.
+* the vertices are the vertices `P.vertices` of `P`, those `v` of `s` with `{v} ∈ P`, ordered as
+  in `s`. A subcomplex may leave out vertices of `s.K`, while every vertex of an
+  `AbstractSimplicialComplex` is a face, so the vertex type has to shrink;
+* the complex is `P.toComplexOnVertices`, the precomplex `P` made a complex on its own vertices;
+* the homeomorphism is `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`, which
+  identifies the realization of `P.toComplexOnVertices` with the polyhedron of `P` inside the
+  realization of `s.K`, followed by `s.e`.
 
 The set `A` is given together with the condition that characterizes it, rather than as an image
 under `s.e`, so that a set described by another condition, such as a closed stratum of a cell,
@@ -80,17 +78,9 @@ and the complex are these by definition. -/
 @[expose] def restrict (s : OrderedTriangulation M) (P : PreAbstractSimplicialComplex s.ι)
     (hP : P ≤ s.K.toPreAbstractSimplicialComplex) (A : Set M)
     (hA : ∀ x, x ∈ A ↔ (s.e.symm x).val.support ∈ P) : OrderedTriangulation A :=
-  { ι := {v : s.ι | ({v} : Finset s.ι) ∈ P}
-    K := PreAbstractSimplicialComplex.toAbstractSimplicialComplex _
-      (P.restrict {v : s.ι | ({v} : Finset s.ι) ∈ P}) fun v => by
-        rw [PreAbstractSimplicialComplex.mem_faces, PreAbstractSimplicialComplex.mem_restrict_iff,
-          Finset.image_singleton]
-        exact v.property
-    e := ((P.restrict {v : s.ι | ({v} : Finset s.ι) ∈ P}).realizationRelabelingHomeomorph
-      (Function.Embedding.subtype _) (by
-        rw [Function.Embedding.coe_subtype]
-        exact PreAbstractSimplicialComplex.map_val_restrict fun _ hσ _ hv =>
-          PreAbstractSimplicialComplex.singleton_mem_of_mem hσ hv) rfl hP).trans
+  { ι := P.vertices
+    K := P.toComplexOnVertices
+    e := (PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron hP).trans
       (s.e.subtype fun y => by rw [hA, Homeomorph.symm_apply_apply]) }
 
 variable (s : OrderedTriangulation M) {P Q : PreAbstractSimplicialComplex s.ι}
@@ -99,24 +89,33 @@ variable (s : OrderedTriangulation M) {P Q : PreAbstractSimplicialComplex s.ι}
   (hB : ∀ x, x ∈ B ↔ (s.e.symm x).val.support ∈ Q)
 
 /-- A face of the restriction of `s` to `P` is a set of vertices of `P` that is a face of `P`. -/
-theorem mem_restrict_K_iff (σ : Finset {v : s.ι | ({v} : Finset s.ι) ∈ P}) :
+theorem mem_restrict_K_iff (σ : Finset P.vertices) :
     σ ∈ (s.restrict P hP A hA).K ↔ σ.map (Function.Embedding.subtype _) ∈ P :=
-  P.mem_restrict_iff_map _ σ
+  PreAbstractSimplicialComplex.mem_toComplexOnVertices_iff
+
+/-- The triangulation homeomorphism of the restriction of `s` to `P` sends a point `y` to the
+image under `s.e` of the point of the polyhedron of `P` that corresponds to `y`. -/
+theorem coe_restrict_e_apply (y : Realization (s.restrict P hP A hA).K) :
+    ((s.restrict P hP A hA).e y : M) =
+      s.e (PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron hP y) :=
+  (rfl)
 
 /-- The point of `M` given by a point `y` of the realization of the restricted complex has the
 barycentric coordinates of `y`, pushed forward along the inclusion of vertices. -/
 theorem symm_restrict_e_val (y : Realization (s.restrict P hP A hA).K) :
     (s.e.symm ((s.restrict P hP A hA).e y).val).val =
-      Finsupp.mapDomain (Subtype.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} → s.ι) y.val := by
-  -- By definition, `(s.restrict P hP A hA).e y` is `s.e` applied to the relabeling of `y`.
-  exact (congrArg Subtype.val (s.e.symm_apply_apply _)).trans
-    ((P.restrict _).realizationRelabelingHomeomorph_val (Function.Embedding.subtype _) _ rfl hP y)
+      Finsupp.mapDomain (Subtype.val : P.vertices → s.ι) y.val := by
+  rw [coe_restrict_e_apply, Homeomorph.symm_apply_apply]
+  exact (congrArg Subtype.val
+    (PreAbstractSimplicialComplex.coe_realizationHomeomorphPolyhedron_apply hP y)).trans
+      (((PreAbstractSimplicialComplex.verticesInclusion hP).realizationMap_val y).trans
+        (by rw [PreAbstractSimplicialComplex.coe_verticesInclusion]))
 
 /-- **The barycentric coordinates of the restriction.** Pushed forward along the inclusion of
 vertices, the barycentric coordinates of a point `x` of `A` for the restriction of `s` are those
 of `x` for `s`. -/
 theorem restrict_e_symm_val (x : A) :
-    Finsupp.mapDomain (Subtype.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} → s.ι)
+    Finsupp.mapDomain (Subtype.val : P.vertices → s.ι)
         ((s.restrict P hP A hA).e.symm x).val = (s.e.symm x).val := by
   rw [← symm_restrict_e_val, Homeomorph.apply_symm_apply]
 
@@ -140,12 +139,11 @@ inclusion of `A` into `B` is piecewise linear from the restriction of `s` to `P`
 `Q`. -/
 theorem isPLMap_restrict_inclusion (hPQ : P ≤ Q) (hAB : A ⊆ B) :
     (s.restrict P hP A hA).IsPLMap (s.restrict Q hQ B hB) (Set.inclusion hAB) := by
-  have hV : {v : s.ι | ({v} : Finset s.ι) ∈ P} ⊆ {v : s.ι | ({v} : Finset s.ι) ∈ Q} :=
-    fun _ hv => hPQ hv
+  have hV := PreAbstractSimplicialComplex.vertices_mono hPQ
   refine isPLMap_of_mapDomain (Set.inclusion hV) fun y => ?_
   apply Finsupp.mapDomain_injective Subtype.val_injective
   rw [restrict_e_symm_val, Set.coe_inclusion hAB, symm_restrict_e_val]
-  exact (congrArg (Finsupp.mapDomain · (y.val : {v : s.ι | ({v} : Finset s.ι) ∈ P} →₀ ℝ))
+  exact (congrArg (Finsupp.mapDomain · (y.val : P.vertices →₀ ℝ))
     (Set.val_comp_inclusion hV)).symm.trans Finsupp.mapDomain_comp
 
 /-- Every point of `M` is supported on a face of `s.K`. -/
