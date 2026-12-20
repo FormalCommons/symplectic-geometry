@@ -25,7 +25,8 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
   `FlowModule.boundaryStrata_eq_empty_of_notMem`: there are none at a triple outside the support.
 * `FlowModule.prod_top_mem_boundaryStrata`, `FlowModule.face_top_mem_boundaryStrata`: the
   product of the top strata of the two sides of a product map, and the face of the top stratum
-  along a face map, are boundary strata when their factors lie in the support.
+  along a face map, are boundary strata when their factors lie in the support; more generally,
+  `FlowModule.face_mem_boundaryStrata`: the face of any stratum of `W` along a face map is one.
 * `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
   fewer boundary strata.
 * `FlowModule.factorLT W empty t' t`: `t'` is a factor of a boundary stratum of `W` at `t`.
@@ -90,13 +91,20 @@ theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.
   simp [Stratum.codim_prod] at this
 
 variable {W empty t} {t' : Triple P} {k : ℕ} in
+/-- For a face map `h : t.IsFace k t'`, the face of a stratum of `W` at `t'` is a boundary
+stratum of `W` at `t`. -/
+theorem face_mem_boundaryStrata (h : t.IsFace k t') {s : Stratum t'}
+    (hs : s ∈ W.strata empty t') : s.face h ∈ W.boundaryStrata empty t := by
+  refine ⟨W.face_mem_strata h hs, fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp at this
+
+variable {W empty t} {t' : Triple P} {k : ℕ} in
 /-- For a face map `h : t.IsFace k t'` with `t'` in the support of `W`, the face of the top
 stratum of `t'` is a boundary stratum of `W` at `t`. -/
 theorem face_top_mem_boundaryStrata (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
-    (Stratum.top t').face h ∈ W.boundaryStrata empty t := by
-  refine ⟨W.face_mem_strata h (top_mem_strata_iff.2 h'), fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp at this
+    (Stratum.top t').face h ∈ W.boundaryStrata empty t :=
+  face_mem_boundaryStrata h (top_mem_strata_iff.2 h')
 
 variable {W empty t} {W' : FlowModule P C} in
 /-- A flow module whose support lies in the support of another has fewer boundary strata. -/
