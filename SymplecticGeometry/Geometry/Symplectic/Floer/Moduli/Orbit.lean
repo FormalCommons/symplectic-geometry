@@ -12,7 +12,6 @@ public import TauCeti.Geometry.Symplectic.Floer.Cap.Orbit
 public import TauCeti.Geometry.Symplectic.Floer.Cap.Transport
 public import TauCeti.Geometry.Symplectic.Hamiltonian.PeriodicOrbit
 import SymplecticGeometry.Algebra.Torsor.Sigma
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 import TauCeti.Geometry.Symplectic.ExistsCompatible
 
 /-!
@@ -44,10 +43,6 @@ Chern number, a quotient of these classes; this file builds the classes with the
   `SymplecticGeometry.Floer.DiscClass.transportCylinder` is the transport along the free homotopy
   that `w` traces, Tau Ceti's `TauCeti.asymptoticLoopHomotopy`; a stationary cylinder gives the
   identity.
-* **Smoothness of the orbits.** A contractible one-periodic orbit of a `C^n` time-dependent
-  vector field on a manifold without boundary is a `C^n` curve
-  (`SymplecticGeometry.Floer.contMDiff_contractiblePeriodicSolutions_val`), by Tau Ceti's
-  `TauCeti.contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent`.
 * **Comparison with Tau Ceti's cap classes.** On a path-connected `M`,
   `SymplecticGeometry.Floer.DiscClass.toOrbitCapClass` sends `⟦(D, h)⟧` to the translate of the
   cap class of `D` by minus the class of `h` in the period group, for Tau Ceti's recapping of
@@ -193,16 +188,6 @@ theorem sphericalCapClass_mk_vadd
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [ChartedSpace H M] {X : ℝ → (x : M) → TangentSpace I x}
-
-/-- A contractible `1`-periodic orbit `x` of a time-dependent vector field `X` of class `C^n`, on
-a `C^n` manifold without boundary, is a `C^n` curve. -/
-theorem contMDiff_contractiblePeriodicSolutions_val [BoundarylessManifold I M] [IsManifold I 1 M]
-    {n : ℕ∞} [IsManifold I n M]
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    (x : contractiblePeriodicSolutions X 1) : ContMDiff 𝓘(ℝ, ℝ) I n x.val :=
-  contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX
-    (mem_periodicSolutions.1 (contractiblePeriodicSolutions_subset x.property)).1
 
 /-- The **disc classes** of a contractible `1`-periodic orbit `x`: the pairs `(D, h)` of a raw cap
 `D` of the loop of `x` and a spherical class `h`, modulo `(a +ᵥ D, h - [a]) ∼ (D, h)` for

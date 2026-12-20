@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CapClassEnergy
 public import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
+import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 
 /-!
 # The energy identity of one cylinder at disc classes
@@ -251,8 +252,8 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
   exact eq_action_sub_action_transportCylinder_of_sphericalCapClass harea hX₀ hX₁ hu.continuous
     hup h₀ h₁ (fun κ₀ κ₁ ↦ hω.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist
       (H₀ := -H₀) (H₁ := -H₁) (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR _ _
-      (contMDiff_contractiblePeriodicSolutions_val hX₀ x) (periodic_of_mem_periodicSolutions hx)
-      (orbitLoop_apply x) hconv₀ (contMDiff_contractiblePeriodicSolutions_val hX₁ y)
+      (contMDiff_of_mem_periodicSolutions hX₀ hx) (periodic_of_mem_periodicSolutions hx)
+      (orbitLoop_apply x) hconv₀ (contMDiff_of_mem_periodicSolutions hX₁ hy)
       (periodic_of_mem_periodicSolutions hy) (orbitLoop_apply y) hconv₁ (harea _) (harea _) _ _
       κ₀ κ₁) q
 
