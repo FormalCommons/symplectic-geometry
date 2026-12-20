@@ -37,6 +37,7 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
   of a boundary stratum, and `FlowModule.factorLT_of_isProd_left`,
   `FlowModule.factorLT_of_isProd_right` and `FlowModule.factorLT_of_isFace` for the sources of a
   product or face map into `t` that lie in the support.
+  `FlowModule.mem_support_of_factorLT`: a triple that precedes another lies in the support.
 * `FlowModule.factorLT_trans`: the order is transitive, by refining a boundary stratum at one of
   its factors (`FlowModule.exists_le_factors_eq_mem_strata`).
 * `FlowModule.factorLT_irrefl`: it is irreflexive, since a factor of a stratum other than the top
@@ -156,6 +157,12 @@ lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty
 lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :
     W.factorLT empty (s.factor i) t :=
   factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
+
+/-- A triple that precedes another lies in the support of `W`: it is a factor of a stratum of
+`W`. -/
+lemma mem_support_of_factorLT (h : W.factorLT empty t' t) : t' ∈ W.support empty := by
+  obtain ⟨s, hs, ht'⟩ := h
+  exact mem_strata_iff.1 (mem_boundaryStrata_iff.1 hs).1 t' ht'
 
 /-- The first source of a product map into `t`, with both sources in the support of `W`, precedes
 `t`: it is a factor of the boundary stratum `prod_top_mem_boundaryStrata`. -/
