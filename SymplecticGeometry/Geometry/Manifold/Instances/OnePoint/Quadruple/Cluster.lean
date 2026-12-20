@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
+import TauCeti.Logic.Function.Update
 
 /-!
 # Limits of cross ratios of quadruples with a cluster of points
@@ -357,16 +358,9 @@ theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fi
     (hx : Set.InjOn x {k}ᶜ) : Continuous fun w ↦ crossRatioExtend (update x k w) := by
   have hc : Continuous fun w ↦ update x k w := continuous_const.update k continuous_id
   -- Away from the three other points, the quadruple is injective.
-  have hinj {w : OnePoint 𝕜} (hw : ∀ j, j ≠ k → x j ≠ w) : Injective (update x k w) := by
-    intro a b hab
-    by_cases ha : a = k <;> by_cases hb : b = k
-    · rw [ha, hb]
-    · rw [ha, update_self, update_of_ne hb] at hab
-      exact absurd hab.symm (hw b hb)
-    · rw [hb, update_self, update_of_ne ha] at hab
-      exact absurd hab (hw a ha)
-    · rw [update_of_ne ha, update_of_ne hb] at hab
-      exact hx ha hb hab
+  have hinj {w : OnePoint 𝕜} (hw : ∀ j, j ≠ k → x j ≠ w) : Injective (update x k w) :=
+    Set.injOn_univ.1 <| Set.injOn_update_of_injOn_diff
+      (by simpa [Set.compl_eq_univ_sdiff] using hx) fun j _ hj ↦ hw j hj
   refine continuous_iff_continuousAt.2 fun w₀ ↦ ?_
   have hev : ∀ᶠ w in 𝓝[≠] w₀, Injective (update x k w) := by
     filter_upwards [nhdsNE_le_codiscrete w₀ (Set.finite_range x).compl_mem_codiscrete]
@@ -383,8 +377,8 @@ theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fi
   · -- `w₀` meets the point at the position `j`: the limit is `crossRatioOfPair k j`.
     obtain ⟨j, hjk, hj⟩ := hw₀
     have hpkj : update x k w₀ k = update x k w₀ j := by rw [update_self, update_of_ne hjk, hj]
-    have hinjOn : Set.InjOn (update x k w₀) {k}ᶜ := fun a ha b hb h ↦
-      hx ha hb (by rwa [update_of_ne ha, update_of_ne hb] at h)
+    have hinjOn : Set.InjOn (update x k w₀) {k}ᶜ :=
+      hx.congr (Set.eqOn_update_of_notMem (Set.notMem_compl_iff.2 rfl) w₀)
     rw [crossRatioExtend_eq_crossRatioOfPair hjk.symm hpkj hinjOn]
     refine tendsto_crossRatio_crossRatioOfPair_of_tendsto hjk.symm hev hp hpkj fun m hmk hmj ↦ ?_
     rw [update_of_ne hmk, update_self, ← hj]

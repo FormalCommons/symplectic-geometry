@@ -695,6 +695,7 @@ theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
 
 /-- The projection onto a component `v` is continuous: it is the identity on the sphere of `v`
 and constant on the sphere of every other component. -/
+@[fun_prop]
 theorem continuous_pointTowardPoint (v : C.V) : Continuous (C.pointTowardPoint v) := by
   refine GluedCurve.continuous_lift _ _ _ (continuous_sigma fun w ↦ ?_)
   by_cases h : w = v
@@ -962,20 +963,20 @@ theorem exists_injective_pointToward (q : Fin 3 ↪ L) :
   exact ⟨m, injective_pointToward_of_isBetween h01 h12 h02⟩
 
 variable (C) in
-/-- **A component on which a point and three marks project injectively.** Let `x` be a point of
-the glued curve and `q` a quadruple of distinct labels in `Option L` with `none` at the position
-`k`. Send `none` to the projection of `x` onto a component `v` and each `some i` to the
-projection of the mark of `i`. There is a component `v` on which these points are injective away
-from `k`: one onto which the marks of the three other labels project to pairwise distinct points
-(`exists_injective_pointToward`). -/
-theorem exists_injOn_compl_pointTowardPoint (x : GluedCurve C.data) {q : Fin 4 ↪ Option L}
-    {k : Fin 4} (hk : q k = none) :
-    ∃ v, InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ := by
+/-- **A component on which every point and three marks project injectively.** Let `q` be a
+quadruple of distinct labels in `Option L` with `none` at the position `k`. For a point `x` of
+the glued curve, send `none` to the projection of `x` onto a component `v` and each `some i` to
+the projection of the mark of `i`. There is a component `v`, the same for every `x`, on which
+these points are injective away from `k`: one onto which the marks of the three other labels
+project to pairwise distinct points (`exists_injective_pointToward`). -/
+theorem exists_injOn_compl_pointTowardPoint {q : Fin 4 ↪ Option L} {k : Fin 4} (hk : q k = none) :
+    ∃ v, ∀ x : GluedCurve C.data,
+      InjOn (fun m ↦ (q m).elim (C.pointTowardPoint v x) (C.pointToward v)) {k}ᶜ := by
   -- The labels at the three other positions.
   obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Fin.succAbove_right_injective
     fun j h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))
   obtain ⟨v, hv⟩ := C.exists_injective_pointToward q'
-  refine ⟨v, fun m hm n hn hmn ↦ ?_⟩
+  refine ⟨v, fun x m hm n hn hmn ↦ ?_⟩
   obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hm)
   obtain ⟨b, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hn)
   simp only [hq', Option.elim_some] at hmn

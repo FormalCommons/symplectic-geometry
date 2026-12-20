@@ -16,6 +16,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+import TauCeti.Logic.Function.Update
 
 /-!
 # The fibres of the universal curve
@@ -848,8 +849,7 @@ theorem continuous_crossRatios_addMark (q : Fin 4 ↪ Option L) :
   by_cases hq : ∃ k, q k = none
   · obtain ⟨k, hk⟩ := hq
     -- A component `v` on which the marks of the three old labels project injectively.
-    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint
-      (Quotient.mk _ ⟨Classical.arbitrary C.V, OnePoint.infty⟩) hk
+    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
     let g : Fin 4 → OnePoint ℂ := fun m ↦ (q m).elim OnePoint.infty (C.pointToward v)
     have hupd (y : OnePoint ℂ) :
         (fun m ↦ (q m).elim y (C.pointToward v)) = Function.update g k y := by
@@ -859,28 +859,27 @@ theorem continuous_crossRatios_addMark (q : Fin 4 ↪ Option L) :
       · obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.mp fun h ↦ hm (q.injective (h.trans hk.symm))
         rw [Function.update_of_ne hm, hi, Option.elim_some]
         simp only [g, hi, Option.elim_some]
-    have hg : InjOn g {k}ᶜ := fun a ha b hb h ↦ hv ha hb (by
-      rw [hupd, Function.update_of_ne ha, Function.update_of_ne hb]
-      exact h)
-    have hg' (y : OnePoint ℂ) : InjOn (Function.update g k y) {k}ᶜ := fun a ha b hb h ↦
-      hg ha hb (by rwa [Function.update_of_ne ha, Function.update_of_ne hb] at h)
     have heq : (fun x : GluedCurve C.data ↦ (C.addMark x).crossRatios q) =
         fun x ↦ OnePoint.crossRatioExtend (Function.update g k (C.pointTowardPoint v x)) :=
       funext fun x ↦ by
-        rw [C.crossRatios_addMark x (v := v) (k := k) (by rw [hupd]; exact hg' _), hupd]
+        rw [C.crossRatios_addMark x (v := v) (k := k) (hv x), hupd]
     rw [heq]
+    -- `g` agrees away from `k` with the points that `hv` gives at any point of the glued curve.
+    have hg : InjOn g {k}ᶜ := by
+      have h := hv (Quotient.mk _ ⟨Classical.arbitrary C.V, OnePoint.infty⟩)
+      rw [hupd] at h
+      exact h.congr (Set.eqOn_update_of_notMem (Set.notMem_compl_iff.2 rfl) _).symm
     exact (OnePoint.continuous_crossRatioExtend_update hg).comp (C.continuous_pointTowardPoint v)
   · -- A quadruple of old labels.
     push Not at hq
-    obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Function.injective_id hq
-    obtain rfl : q = q'.trans Function.Embedding.some :=
-      Function.Embedding.ext fun j ↦ by simpa using hq' j
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
     simpa only [crossRatios_addMark_some] using continuous_const
 
 variable [Fintype L] {C}
 
 /-- The map `toFiber` from the glued curve of a stable tree to its fibre of `proj` is
 continuous. -/
+@[fun_prop]
 theorem continuous_toFiber (hC : C.IsStable) : Continuous (toFiber hC) := by
   refine continuous_induced_rng.2 (continuous_induced_rng.2 (continuous_pi fun q ↦ ?_))
   simpa only [Function.comp_apply, coe_toFiber, coe_toModuli] using
@@ -914,8 +913,8 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
   · obtain ⟨k, hk⟩ := hq
     -- On a component `v` where the marks of the three old labels project injectively, the new
     -- mark projects as the mark of `i`.
-    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint
-      (Quotient.mk _ (C.marking.point i)) hk
+    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
+    specialize hv (Quotient.mk _ (C.marking.point i))
     have he : (fun m ↦ (q m).elim (C.pointTowardPoint v (Quotient.mk _ (C.marking.point i)))
         (C.pointToward v)) = fun m ↦ C.pointToward v ((q m).getD i) := by
       funext m
@@ -933,9 +932,7 @@ theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
       exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb]) hv
   · -- A quadruple of old labels.
     push Not at hq
-    obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Function.injective_id hq
-    obtain rfl : q = q'.trans Function.Embedding.some :=
-      Function.Embedding.ext fun j ↦ by simpa using hq' j
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
     rw [crossRatios_addMark_some, markSection_apply_of_injective i _ (by simpa using q'.injective),
       coe_toModuli]
     congr
