@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
-import SymplecticGeometry.Geometry.Manifold.Boundary.Model
+public import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
@@ -22,7 +22,9 @@ at `b`. In these coordinates the thickened section `s_J` is the map
 `SectionThickeningIndex.thickenedSectionInChart s J b`, and the points of `B` go to the
 half-space `{(y, v) | 0 ≤ y₀}`. This file checks, for `f_J`, the hypotheses of the implicit
 function theorem on a half-space, `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace`,
-with the projection `P (y, v) = v_(J \ I)` as second map and `ℓ (y, v) = y₀`.
+with the projection `P (y, v) = v_(J \ I)` as second map and `ℓ (y, v) = y₀`
+(`SymplecticGeometry.euclideanHalfSpaceProdFunctional`), whose half-space `0 ≤ ℓ` is the range of
+the model `𝓡∂ (d + 1) × ∏_(α ∈ J) ℝ^{n_α}`.
 
 ## Main results
 
@@ -108,8 +110,7 @@ theorem exists_contDiffOn_thickenedSectionInChart
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (v : (α : J) → Obstruction α.val) :
     ∃ U ∈ 𝓝 (extChartAt (𝓡∂ (d + 1)) b b, v),
       ContDiffOn ℝ 1 (thickenedSectionInChart s J b)
-        (U ∩ {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-          (ContinuousLinearMap.fst ℝ _ _)) p}) := by
+        (U ∩ {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}) := by
   rw [thickenedSectionInChart_eq_comp, ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
     hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
@@ -129,7 +130,7 @@ theorem hasFDerivWithinAt_thickenedSectionInChart
       (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
         (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, v) :
           (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F)
-      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp (ContinuousLinearMap.fst ℝ _ _)) p}
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}
       (extChartAt (𝓡∂ (d + 1)) b b, v) := by
   rw [thickenedSectionInChart_eq_comp, ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
@@ -154,13 +155,12 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.val.1)
     {f' : (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F}
     (hf' : HasFDerivWithinAt (thickenedSectionInChart s J x.val.val.1) f'
-      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp (ContinuousLinearMap.fst ℝ _ _)) p}
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}
       (extChartAt (𝓡∂ (d + 1)) x.val.val.1 x.val.val.1, x.val.val.2)) :
     Surjective (f'.prod (TauCeti.ImplicitAtlas.ThickeningData.sdiffL I J)) ∧
       ∀ _ : x.val.val.1 ∈ (𝓡∂ (d + 1)).boundary B,
         Surjective ((f'.prod (TauCeti.ImplicitAtlas.ThickeningData.sdiffL I J)) ∘L
-          ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-            (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))).ker.subtypeL) := by
+          (euclideanHalfSpaceProdFunctional d _).ker.subtypeL) := by
   obtain ⟨⟨⟨b, v⟩, hxJ⟩, hxZ⟩ := x
   set e := trivializationAt F V b
   have hbe : b ∈ e.baseSet := mem_baseSet_trivializationAt F V b
@@ -218,7 +218,7 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
     exact ⟨t.val, ht⟩
   · have hbd := hx.2 hb
     rw [TauCeti.boundaryTangentSpace_eq_euclideanHalfSpaceBoundary] at hbd
-    rw [TauCeti.ker_proj_zero_comp_fst]
+    rw [ker_euclideanHalfSpaceProdFunctional]
     exact hK _ hbd
 
 end SectionThickeningIndex
