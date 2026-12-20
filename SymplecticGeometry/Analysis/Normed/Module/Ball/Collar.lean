@@ -78,6 +78,18 @@ theorem coe_coe_sphereHomeomorphComplRangeInclusionBall_apply {α : Type*} [Pseu
     ((sphereHomeomorphComplRangeInclusionBall x r z : closedBall x r) : α) = z :=
   (rfl)
 
+/-- The inverse of `Metric.sphereHomeomorphComplRangeInclusionBall` sends a point of the closed
+ball off the open ball to itself, as a point of the sphere. -/
+@[simp]
+theorem coe_coe_sphereHomeomorphComplRangeInclusionBall_symm_apply {α : Type*}
+    [PseudoMetricSpace α] (x : α) (r : ℝ)
+    (w : ((range (inclusion (ball_subset_closedBall : ball x r ⊆ closedBall x r)))ᶜ :
+      Set (closedBall x r))) :
+    (((sphereHomeomorphComplRangeInclusionBall x r).symm w : sphere x r) : α) =
+      ((w : closedBall x r) : α) := by
+  conv_rhs => rw [← (sphereHomeomorphComplRangeInclusionBall x r).apply_symm_apply w]
+  rw [coe_coe_sphereHomeomorphComplRangeInclusionBall_apply]
+
 end Metric
 
 namespace SymplecticGeometry
