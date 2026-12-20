@@ -72,8 +72,10 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that on the box 
 for every small enough `δ > 0`: `Φ` and `t ↦ Φ (-t)` are semiflows on the box
 (`SymplecticGeometry.IsBoxSemiflow`); `(t, x) ↦ Φ t x` and `(t, x) ↦ Φ (-t) x` are continuous
 on `[0, 1]` times the box; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into
-that axis; and `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map
-`q ∘ φ s ∘ q.symm` read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (ι.symm (x.1 + x.2)))`.
+that axis; `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map
+`q ∘ φ s ∘ q.symm` read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (ι.symm (x.1 + x.2)))`;
+and the same holds at every real time `t` at which `Φ t x` lies in the box, where moreover
+`φ t` keeps `q.symm (ι.symm (x.1 + x.2))` in the source of `q`.
 The first four give the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
 axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
@@ -99,11 +101,18 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
           (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ)) ∧
         (∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) δ, (Φ s (0, y)).1 = 0) ∧
         (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) δ, (Φ s (x, 0)).2 = 0) ∧
-        ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
+        (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
           ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
             (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
               (tangentSpaceCastModel 𝓘(ℝ, E) c
-                ((x.1 : TangentSpace 𝓘(ℝ, E) c) + (x.2 : TangentSpace 𝓘(ℝ, E) c)))) := by
+                ((x.1 : TangentSpace 𝓘(ℝ, E) c) + (x.2 : TangentSpace 𝓘(ℝ, E) c))))) ∧
+        ∀ t : ℝ, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
+          Φ t x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ →
+          negGradientFlow g hf t (q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
+              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ q.source ∧
+            ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 =
+              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf t ∘ q.symm)
+                (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   set φ := negGradientFlow g hf
@@ -136,14 +145,17 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     ((hι.eventually hax₂).mono fun z hz t ht hzu ↦ by
       rw [hmemᵤ, hq', ι.symm_apply_apply]
       exact hz t ht ((hmemᵤ z).1 hzu))
-  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦
+  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃, h₄⟩ ↦
     have ⟨hfwd, hbwd⟩ := isBoxSemiflow_and_isBoxSemiflow_neg h₀ hadd
     ⟨hfwd, hbwd,
     hcont.mono (prod_mono (Icc_subset_Icc (by norm_num) le_rfl) subset_rfl),
     hcont.comp (continuous_fst.neg.prodMk continuous_snd).continuousOn fun p hp ↦
       ⟨by simp only [Pi.neg_apply, mem_Icc]; constructor <;> linarith [hp.1.1, hp.1.2], hp.2⟩,
-    h₁, h₂, fun s hs x hx ↦ ?_⟩⟩
-  rw [h₃ s hs x hx, hq', ContinuousLinearEquiv.symm_symm]
+    h₁, h₂, fun s hs x hx ↦ ?_, fun t x hx hxt ↦ ?_⟩⟩
+  · rw [h₃ s hs x hx, hq', ContinuousLinearEquiv.symm_symm]
+  · obtain ⟨hmem, heq⟩ := h₄ t x hx hxt
+    refine ⟨by simpa [q', ι] using hmem, ?_⟩
+    rw [heq, hq', ContinuousLinearEquiv.symm_symm]
 
 end SymplecticGeometry
 

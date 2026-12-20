@@ -149,7 +149,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
   have h1 := congrArg (· ρ) (congrArg IntervalDiagram.flagFaceSum
     (Finsupp.filter_add_filter_not F (· ∈ X.subcomplex t)))
   simp only [map_add, add_apply, h0, add_zero, F,
-    flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply] at h1
+    IntervalDiagram.flagFaceSum_flagFaceSum, zero_apply] at h1
   exact Finsupp.mem_support_iff.mp hρ h1
 
 /-- The incidence map, as a linear map between the orientation modules. -/
@@ -168,10 +168,10 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
   classical
   refine (span_singleton_eq_orientation_iff (incidenceChain_mem hdim _)).mpr ?_
   obtain ⟨τ, hτ, hτc⟩ := (X.isPseudomanifold t).exists_facet
-  refine ⟨⟨⟨τ, Or.inl hτ⟩, hτc⟩, hτ, ?_⟩
-  rw [← toFinsetFinsupp_apply_val, incidenceChain, LinearMap.codRestrictOfInjective_comp_apply,
-    LinearMap.comp_apply, Submodule.subtype_apply, boundaryRestrict_apply,
-    Finsupp.filter_apply_pos _ _ hτ]
+  refine ⟨addSingletonsCell hτ hτc, by rwa [addSingletonsCell_val_val], ?_⟩
+  rw [← toFinsetFinsupp_apply_val, addSingletonsCell_val_val, incidenceChain,
+    LinearMap.codRestrictOfInjective_comp_apply, LinearMap.comp_apply, Submodule.subtype_apply,
+    boundaryRestrict_apply, Finsupp.filter_apply_pos _ _ hτ]
   -- `τ` lies in the boundary subcomplex of `s`, so in exactly one top simplex `ρ` of `s`.
   obtain ⟨-, σ, hσ, hσc, h1, hτσ⟩ := mem_pseudomanifoldBoundary.mp
     ((X.mem_pseudomanifoldBoundary_iff s τ).mpr ⟨t, hts, hτ⟩)
@@ -197,9 +197,9 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
     (mem_insert_self v τ) (f (insert v τ))
   rw [erase_insert hvτ] at hface
   simp only [map_add, add_apply, Finsupp.filter_eq, hf, add_zero, hface] at h
-  rw [← h, show f (insert v τ) = e ⟨⟨insert v τ, Or.inl hρK⟩, hρc⟩ from
-    toFinsetFinsupp_apply_val e ⟨⟨insert v τ, Or.inl hρK⟩, hρc⟩]
-  exact (isUnit_one.neg.pow _).mul (he _ hρK)
+  rw [← h, show f (insert v τ) = e (addSingletonsCell hρK hρc) by
+    rw [← toFinsetFinsupp_apply_val, addSingletonsCell_val_val]]
+  exact (isUnit_one.neg.pow _).mul (he _ (by rwa [addSingletonsCell_val_val]))
 
 /-- The incidence map is bijective: it sends a generator to a generator, and both orientation
 modules are free of rank one. -/

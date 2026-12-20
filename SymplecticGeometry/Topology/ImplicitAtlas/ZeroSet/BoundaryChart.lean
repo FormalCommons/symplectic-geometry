@@ -85,8 +85,6 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
           ∀ y ∈ e.source, (e y).2 = TauCeti.kuranishiSdiff (kuranishi s) I J y := by
   set b := x.val.val.1
   set φ := extChartAt (𝓡∂ (d + 1)) b
-  set ℓ := (EuclideanSpace.proj (0 : Fin (d + 1))).comp
-    (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))
   set P := TauCeti.ImplicitAtlas.ThickeningData.sdiffL
     (V := EuclideanSpace ℝ (Fin (d + 1))) (E := fun α ↦ Obstruction α) I J
   have hbJ := (mem_thickening.1 x.val.property).1
@@ -98,12 +96,10 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ := mapsTo_thickeningChartSource b hxsrc
-  have hℓ : ℓ ≠ 0 := fun h0 ↦ by
-    simpa [ℓ] using congrArg (· ((EuclideanSpace.single 0 1 : EuclideanSpace ℝ (Fin (d + 1))),
-      (0 : (α : J) → Obstruction α.val))) h0
   obtain ⟨n, hdim, e₀, hx₀, -, hℓe, hPe⟩ :=
     ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace ⟨_, hsub hp₀⟩ hfU
-      P.contDiff.contDiffOn hU hD P.hasFDerivAt.hasFDerivWithinAt hℓ hsurj
+      P.contDiff.contDiffOn hU hD P.hasFDerivAt.hasFDerivWithinAt
+      (euclideanHalfSpaceProdFunctional_ne_zero d _) hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   refine ⟨n, ?_, liftHalfSpaceChart s J b e₀, ?_, ?_, ?_⟩
   · -- The dimension count: `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
@@ -117,8 +113,8 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
     rintro _ ⟨q, -, rfl⟩
     dsimp only
     rw [liftHalfSpaceChart_thickeningChart_symm, hℓe, mem_boundary,
-      coe_coe_thickeningChart_symm_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.coe_fst', coe_inclusion hsub, PiLp.proj_apply]
+      coe_coe_thickeningChart_symm_apply, euclideanHalfSpaceProdFunctional_apply,
+      coe_inclusion hsub]
     exact TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1
   · rw [liftHalfSpaceChart_source]
     rintro _ ⟨q, hq, rfl⟩
