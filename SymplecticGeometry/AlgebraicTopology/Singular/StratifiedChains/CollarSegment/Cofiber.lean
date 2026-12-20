@@ -320,13 +320,13 @@ theorem segmentChainsIsoHomotopyCofiber_hom_comp_mapArrowHom :
         stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_zero, ← comp_f_assoc,
         ← comp_f_assoc, ← Functor.map_comp, stratumChainsAlongHom_def]
       congr 2
-      rw [stratumChainsIsoOfForallLE_hom (σ := (Iic s).restrictPreimage σ) (t := ⟨s, le_rfl⟩)
-        (closedStratumPoint p) (fun x ↦ x.property), ← Functor.map_comp]
-      congr 1
-      rw [stratumPairAlongToCompl_comp_ofSubsetMap, ← stratumPairAlongToCompl_const,
-        stratumPairAlongMap_comp_stratumPairAlongToCompl]
-      exacts [inter_subset_right,
-        singleton_subset_iff.2 (c.closedStratumPoint_mem_preimage_val_segment p)]
+      have key := biproduct.ι _ ⟨⟨s, le_rfl⟩, by simp⟩ ≫=
+        c.segmentColumnZeroIso_hom_comp_map_ofSubsetMap p L h
+      rw [segmentColumnZeroIso_hom, closedStratumColumnZeroIso_hom, Category.assoc,
+        biproduct.ι_π_self_assoc,
+        ι_stratifiedChainsAlongColumnHom_assoc (L.restrictPreimage (Iic s)),
+        biproduct.ι_π_self_assoc, stratumChainsAlongHom_def, ← Functor.map_comp] at key
+      exact key
     · -- A stratum `s < t` of the dimension of `t` is empty, as `σ` is cell-like, so its chains
       -- vanish.
       have hlt : s < t := lt_of_le_of_ne hsle hst
