@@ -6,9 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
-import SymplecticGeometry.Topology.Constructions.Sigma
 import SymplecticGeometry.Topology.Maps.Closed
 import TauCeti.Topology.Constructions.FiniteGluing
+import TauCeti.Topology.ContinuousOn.PuncturedNhds
 
 /-!
 # The punctures of the domain of a Floer trajectory
@@ -75,19 +75,16 @@ def puncture (j : Fin (D.length + 2)) : GluedCurve D.data :=
     (fun i ↦ Quotient.mk _ ⟨D.cylinders i, ∞⟩) j
 
 /-- The puncture `0` is the class of the point `0` of the first cylinder. -/
-@[simp]
 theorem puncture_zero :
     D.puncture 0 = Quotient.mk _ ⟨D.cylinders 0, ((0 : ℂ) : OnePoint ℂ)⟩ :=
   (rfl)
 
 /-- The puncture `i + 1` is the class of the point `∞` of the cylinder `i`. -/
-@[simp]
 theorem puncture_succ (i : Fin (D.length + 1)) :
     D.puncture i.succ = Quotient.mk _ ⟨D.cylinders i, ∞⟩ :=
   (rfl)
 
 /-- **The puncture `i` is the class of the point `0` of the cylinder `i`.** -/
-@[simp]
 theorem puncture_castSucc (i : Fin (D.length + 1)) :
     D.puncture i.castSucc = Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ := by
   induction i using Fin.cases with
@@ -190,7 +187,7 @@ theorem map_cylinderPoint_atBot (i : Fin (D.length + 1)) :
       map (Quotient.mk (gluedRelSetoid D.data))
         (𝓝[≠] (⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ : Σ _ : D.V, OnePoint ℂ)) := by
   rw [coe_cylinderPoint_eq_comp, ← map_map, OnePoint.map_cylinderExp_atBot_prod_top,
-    Sigma.nhdsNE_mk, map_map]
+    ← IsOpenEmbedding.sigmaMk.map_nhdsNE_eq, map_map]
 
 /-- The end `s → +∞` of the cylinder `i`, in the glued curve, is the image of the punctured
 neighbourhoods of the point `∞` of the cylinder in the normalization. -/
@@ -199,22 +196,14 @@ theorem map_cylinderPoint_atTop (i : Fin (D.length + 1)) :
       map (Quotient.mk (gluedRelSetoid D.data))
         (𝓝[≠] (⟨D.cylinders i, ∞⟩ : Σ _ : D.V, OnePoint ℂ)) := by
   rw [coe_cylinderPoint_eq_comp, ← map_map, OnePoint.map_cylinderExp_atTop_prod_top,
-    Sigma.nhdsNE_mk, map_map]
-
-/-- A filter along which the points of the cylinder `i` converge to a puncture makes them converge
-to it from outside, since they lie in the punctured domain. -/
-theorem tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds {i : Fin (D.length + 1)} {l : Filter (ℝ × ℝ)}
-    {j : Fin (D.length + 2)}
-    (h : Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) l (𝓝 (D.puncture j))) :
-    Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) l (𝓝[≠] (D.puncture j)) :=
-  tendsto_nhdsWithin_iff.2 ⟨h, Eventually.of_forall fun z hz ↦
-    D.puncture_notMem_punctured j (hz ▸ (D.cylinderPoint i z).property)⟩
+    ← IsOpenEmbedding.sigmaMk.map_nhdsNE_eq, map_map]
 
 /-- **The end `s → -∞` of the cylinder `i` converges to the puncture `i`**, uniformly in `t`. -/
 theorem tendsto_cylinderPoint_atBot (i : Fin (D.length + 1)) :
     Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) (atBot ×ˢ ⊤)
       (𝓝[≠] (D.puncture i.castSucc)) := by
-  refine D.tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds ?_
+  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+    (.of_forall fun z hz ↦ D.puncture_notMem_punctured _ (hz ▸ (D.cylinderPoint i z).property))
   rw [Tendsto, map_cylinderPoint_atBot, puncture_castSucc]
   exact (continuous_quot_mk.tendsto _).mono_left (map_mono nhdsWithin_le_nhds)
 
@@ -223,7 +212,8 @@ theorem tendsto_cylinderPoint_atBot (i : Fin (D.length + 1)) :
 theorem tendsto_cylinderPoint_atTop (i : Fin (D.length + 1)) :
     Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) (atTop ×ˢ ⊤)
       (𝓝[≠] (D.puncture i.succ)) := by
-  refine D.tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds ?_
+  refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_
+    (.of_forall fun z hz ↦ D.puncture_notMem_punctured _ (hz ▸ (D.cylinderPoint i z).property))
   rw [Tendsto, map_cylinderPoint_atTop, puncture_succ]
   exact (continuous_quot_mk.tendsto _).mono_left (map_mono nhdsWithin_le_nhds)
 
