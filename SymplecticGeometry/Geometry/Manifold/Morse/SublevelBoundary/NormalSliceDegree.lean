@@ -156,13 +156,6 @@ private theorem preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_
 
 variable [T2Space M]
 
-/-- The zeros of `ν_q ∘ g` on `g⁻¹(V_q)` form a compact set. -/
-theorem isCompact_preimageNormalMap_preimage_zero :
-    IsCompact (D.preimageNormalMap q g ⁻¹' {0}) := by
-  rw [Subtype.isCompact_iff, image_preimageNormalMap_preimage_zero]
-  exact (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
-    (g.hom.continuous.comp continuous_uliftUp)).isCompact
-
 variable {A : Type v} [Category.{w} A] [HasCoproducts.{u} A] [Abelian A] (R : A)
 
 /-- **Matching the two excisions.** For `g : ∂Dᵐ⁺¹ ⟶ M_{c+ε}`, let `W ⊆ S` be the open set of
@@ -192,8 +185,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
           (S := ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0})) (T := {0})
           (fun x hx ↦ by simpa using hx) m := by
   refine (Iso.eq_inv_comp _).2 ?_
-  -- The two pairs of the excisions agree only up to unfolding `TopCat.diskBoundary`, so the
-  -- composites are compared as terms rather than by rewriting.
+  -- The excised set of the open embedding is `(g.hom ∘ ULift.up) ⁻¹' …`, which is well typed
+  -- only once `TopCat.diskBoundary` is unfolded to `ULift S`, so the goal is not type correct at
+  -- the transparency that `rw` uses and the composites are compared as terms.
   refine Eq.trans (eq_whisker ((localHomologyIsoOfIsOpenEmbeddingOfPreimage_hom _ _ _ _ _ _).trans
     ((localHomologyMap_def _ _ _ _).trans (congrArg (TopPair.singularHomologyMap · R m)
       (hom_ext_of_fst (g := D.preimageStableDiscNeighborhoodOpensPairMap q g ≫
@@ -251,8 +245,7 @@ theorem normalSliceMap_diskBoundary_eq_localDegree_smul :
               ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
   rw [normalSliceMap_singularHomologyπ_diskBoundary]
   refine Eq.trans ?_ (localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
-    _ _ (D.isCompact_preimageNormalMap_preimage_zero q g)
-    (D.preimage_uliftMap_preimage_stableDisc q g)
+    _ _ (D.preimage_uliftMap_preimage_stableDisc q g)
     ((((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
       (g.hom.continuous.comp continuous_uliftUp)).preimage continuous_uliftDown)
     (fun x hx ↦ ⟨ULift.up ⟨x.down, (D.mem_preimageStableDiscNeighborhoodOpens_iff q g).2
