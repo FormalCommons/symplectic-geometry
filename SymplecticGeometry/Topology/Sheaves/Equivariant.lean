@@ -230,7 +230,7 @@ theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.ob
 /-- The inclusion of the subsheaf of fixed sections takes its values in the fixed sections. -/
 theorem fixedPointsι_hom_app_apply_mem (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
     (fixedPointsι F φ).hom.app (op U) s ∈ fixedPointsSubmodule F φ U :=
-  (Submodule.range_ι_hom_app (fixedPointsSubsheaf F φ) U).le (LinearMap.mem_range_self _ s)
+  Submodule.ι_hom_app_apply_mem _ U s
 
 theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
   ext U s
@@ -506,7 +506,7 @@ def trivial (hρ : ∀ g, ρ g = 1) : EquivariantStructure ρ F :=
 
 theorem trivial_iso_hom_app (hρ : ∀ g, ρ g = 1) (g : G) (V : Opens Y) :
     ((trivial ρ F hρ).iso g).hom.app (op V) =
-      F.obj.map (eqToHom (by rw [actionHom_eq_id ρ (hρ g)]; rfl)) := (rfl)
+      F.obj.map (eqToHom (congrArg op (map_actionHom_obj_of_eq_one ρ (hρ g) V))) := (rfl)
 
 end General
 
