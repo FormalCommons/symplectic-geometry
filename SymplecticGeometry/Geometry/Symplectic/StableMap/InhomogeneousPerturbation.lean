@@ -9,7 +9,9 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.Linearization
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 public import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Family
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Pi
 
 /-!
 # Perturbation terms from inhomogeneous terms
@@ -17,27 +19,32 @@ import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneo
 A perturbation term `SymplecticGeometry.StableMap.Perturbation C E J` of the Cauchy–Riemann
 equation may depend on all of the map `u`. This file builds those that depend on `u` only through
 its value `u z` at the point and its values `u (q k)` at finitely many fixed points `q k` of the
-normalization `Σ i, C i`, as the term of Pardon's moving marks does ([Pardon2016],
-Definition 9.2.5):
+normalization `Σ i, C i`. The library uses such terms in place of the term of Pardon's moving
+marks ([Pardon2016], Definition 9.2.5), which differs from them: it depends on `u` through the
+points of `u⁻¹(D_α)`, marks that move with `u`, and has a meaning only for maps near a thickened
+map. The perturbation that the library builds from terms of this file is to have the same
+linearization as Pardon's term at the thickened map, which is all that regularity uses. The
+constructors are:
 
 * `SymplecticGeometry.StableMap.Perturbation.IsMultipointTerm`: the conditions on a family of maps
   `T z y ys : T_z C →L[ℝ] T_y M`, for `z` in the normalization, `y ∈ M` and `ys : κ → M`: each is
   complex antilinear for the complex structure of the component of `z` and for `J y`, and at each
-  fixed `z` its reading in the trivializations of the tangent bundle of `M` is `C¹` jointly in the
-  chart coordinates of `y` and of the `ys k`. Nothing is asked of its dependence on `z`;
+  fixed `z` its reading in the trivializations of the tangent bundle of `M` is `C¹` jointly in
+  `(y, ys)`, on the manifold `M × (κ → M)`. Nothing is asked of its dependence on `z`;
 * `SymplecticGeometry.StableMap.Perturbation.ofMultipoint`: from such a family and points
   `q : κ → Σ i, C i`, the perturbation with parameters `e : ℝ` given by
   `η u z e = e • T z (u z) (fun k ↦ u (q k))`;
 * `SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm` and
   `SymplecticGeometry.StableMap.Perturbation.ofPointwise`: the case of terms `T z y` that do not
   depend on the values `ys`, with `η u z e = e • T z (u z)`
-  (`SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm.isMultipointTerm`); there the
-  condition is asked on the chart source at `y₀` as a smoothness condition on `M`.
+  (`SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm.isMultipointTerm`).
 
 The derivative along a smooth family of maps is read in the extended chart of `M` at `u 0 z`, in
 which, near `t = 0`, the term is `e t • R (c t)` for the reading `R` of `T z` in the
-trivialization of the tangent bundle of `M` at `u 0 z`, written in the charts at `u 0 z` and at the
-`u 0 (q k)`, and the chart coordinates `c t` of `u t z` and of the `u t (q k)`; on the chart source
+trivialization of the tangent bundle of `M` at `u 0 z`, written in the extended chart of
+`M × (κ → M)` at `(u 0 z, fun k ↦ u 0 (q k))`, which is `C¹` on the chart target
+(`ContMDiffOn.contDiffOn_comp_extChartAt_symm`), and the chart coordinates `c t` of `u t z` and of
+the `u t (q k)`; on the chart source
 that trivialization is the derivative of the extended chart
 (`TangentBundle.continuousLinearMapAt_trivializationAt`). The derivative of `c` at `t = 0` is the
 variation of the family at `z` and at the `q k`, so the chain rule gives a derivative that is
@@ -123,10 +130,10 @@ variable (J) in
 only through its value `u z` at the point and its values `u (q k)` at finitely many fixed points
 is built from (`Perturbation.ofMultipoint`), for `z` in the normalization, `y ∈ M` and
 `ys : κ → M`: each `T z y ys` is complex antilinear for the complex structure of the component of
-`z` and for `J y`, and for every `z`, `y₀` and `ys₀`, its reading `τ y ∘L T z y ys` in the
-trivialization `τ` of the tangent bundle of `M` at `y₀`, written in the extended chart of `M` at
-`y₀` for `y` and in that at `ys₀ k` for each `ys k`, is `C¹` jointly in these coordinates on the
-product of the chart targets. The term need not be smooth in `z`. -/
+`z` and for `J y`, and for every `z` and `y₀`, its reading `(y, ys) ↦ τ y ∘L T z y ys` in the
+trivialization `τ` of the tangent bundle of `M` at `y₀` is `C¹` on the manifold `M × (κ → M)`,
+at the points whose `y` lies in the source of the chart of `M` at `y₀`. The term need not be
+smooth in `z`. -/
 structure IsMultipointTerm {κ : Type*} [Fintype κ]
     (T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
       TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y) : Prop where
@@ -136,15 +143,15 @@ structure IsMultipointTerm {κ : Type*} [Fintype κ]
       ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C z.1)).almostComplexStructureAt
         z.2).toLinearMap
       (J.almostComplexStructureAt y).toLinearMap (T z y ys).toLinearMap
-  /-- At a fixed point `z`, the reading of the term in the trivialization at `y₀` is `C¹` in the
-  chart coordinates of `y` at `y₀` and of each `ys k` at `ys₀ k`. -/
-  contDiffOn_reading (z : Σ i, C i) (y₀ : M) (ys₀ : κ → M) :
-    ContDiffOn (F := ℂ →L[ℝ] E') ℝ 1
-      (fun p : E' × (κ → E') ↦
-        ((trivializationAt E' (TangentSpace I) y₀).continuousLinearMapAt ℝ
-          ((extChartAt I y₀).symm p.1)).comp
-          (T z ((extChartAt I y₀).symm p.1) fun k ↦ (extChartAt I (ys₀ k)).symm (p.2 k)))
-      ((extChartAt I y₀).target ×ˢ Set.univ.pi fun k ↦ (extChartAt I (ys₀ k)).target)
+  /-- At a fixed point `z`, the reading of the term in the trivialization at `y₀` is `C¹` in
+  `(y, ys)` on the points whose `y` lies in the chart source at `y₀`. -/
+  contMDiffOn_continuousLinearMapAt_comp (z : Σ i, C i) (y₀ : M) :
+    ContMDiffOn (M' := ℂ →L[ℝ] E') (I.prod (ModelWithCorners.pi fun _ : κ ↦ I))
+      𝓘(ℝ, ℂ →L[ℝ] E') 1
+      (fun p : M × (κ → M) ↦
+        ((trivializationAt E' (TangentSpace I) y₀).continuousLinearMapAt ℝ p.1).comp
+          (T z p.1 p.2))
+      ((chartAt H' y₀).source ×ˢ Set.univ)
 
 variable {κ : Type*} [Fintype κ]
 
@@ -159,6 +166,17 @@ private def multipointReading
     (T z ((extChartAt I y₀).symm p.1) fun k ↦ (extChartAt I (ys₀ k)).symm (p.2 k))
 
 omit [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [Fintype κ] in
+private theorem multipointReading_def
+    (T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
+      TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y)
+    (z : Σ i, C i) (y₀ : M) (ys₀ : κ → M) (p : E' × (κ → E')) :
+    multipointReading T z y₀ ys₀ p =
+      ((trivializationAt E' (TangentSpace I) y₀).continuousLinearMapAt ℝ
+        ((extChartAt I y₀).symm p.1)).comp
+        (T z ((extChartAt I y₀).symm p.1) fun k ↦ (extChartAt I (ys₀ k)).symm (p.2 k)) :=
+  (rfl)
+
+omit [∀ i, IsManifold 𝓘(ℂ) ∞ (C i)] [Fintype κ] in
 private theorem multipointReading_apply
     (T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
       TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y)
@@ -168,6 +186,27 @@ private theorem multipointReading_apply
         ((extChartAt I y₀).symm p.1)
         (T z ((extChartAt I y₀).symm p.1) (fun k ↦ (extChartAt I (ys₀ k)).symm (p.2 k)) v) :=
   (rfl)
+
+/-- The reading of the term `T z y ys` at `y₀` and `ys₀` is `C¹` on the product of the chart
+targets: it is the reading of the intrinsic condition in the extended chart of `M × (κ → M)` at
+`(y₀, ys₀)`. -/
+private theorem IsMultipointTerm.contDiffOn_multipointReading
+    {T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
+      TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : IsMultipointTerm J T) (z : Σ i, C i) (y₀ : M) (ys₀ : κ → M) :
+    ContDiffOn ℝ 1 (multipointReading T z y₀ ys₀)
+      ((extChartAt I y₀).target ×ˢ Set.univ.pi fun k ↦ (extChartAt I (ys₀ k)).target) := by
+  have hφ : extChartAt (I.prod (ModelWithCorners.pi fun _ : κ ↦ I)) (y₀, ys₀) =
+      (extChartAt I y₀).prod (PartialEquiv.pi fun k ↦ extChartAt I (ys₀ k)) := by
+    rw [extChartAt_prod, TauCeti.extChartAt_pi]
+  have h := (hT.contMDiffOn_continuousLinearMapAt_comp z y₀).contDiffOn_comp_extChartAt_symm
+    (y₀, ys₀)
+  rw [hφ, PartialEquiv.prod_target, PartialEquiv.pi_target, PartialEquiv.prod_coe_symm,
+    PartialEquiv.pi_symm_apply] at h
+  refine (h.mono fun p hp ↦ ⟨hp, ?_, Set.mem_univ _⟩).congr fun p _ ↦ ?_
+  · rw [← extChartAt_source (I := I)]
+    exact (extChartAt I y₀).map_target hp.1
+  · exact multipointReading_def T z y₀ ys₀ p
 
 /-- The chart coordinates, at `u 0 z` and at the `u 0 (q k)`, of the values of a family `u` at
 `z` and at the points `q k`. -/
@@ -233,7 +272,7 @@ private theorem hasDerivAt_smul_multipointReading (q : κ → Σ i, C i)
     exact ⟨(extChartAt I _).map_source ht, fun k _ ↦ (extChartAt I _).map_source (hk k)⟩
   have hR : DifferentiableWithinAt ℝ (multipointReading T z (u 0 z) fun k ↦ u 0 (q k)) S
       (multipointCoords (I := I) q u z 0) :=
-    (hT.contDiffOn_reading z (u 0 z) fun k ↦ u 0 (q k)).differentiableOn one_ne_zero _
+    (hT.contDiffOn_multipointReading z (u 0 z) fun k ↦ u 0 (q k)).differentiableOn one_ne_zero _
       (Set.mem_preimage.mp (mem_of_mem_nhds hS))
   have h (w : Σ i, C i) :
       HasDerivAt (F := E') (fun t ↦ extChartAt I (u 0 w) (u t w)) (variation I u w) 0 := by
@@ -295,13 +334,9 @@ theorem IsPointwiseTerm.isMultipointTerm
     (hT : IsPointwiseTerm J T) (κ : Type*) [Fintype κ] :
     IsMultipointTerm J fun z y (_ : κ → M) ↦ T z y where
   isComplexAntilinear z y _ := hT.isComplexAntilinear z y
-  contDiffOn_reading z y₀ _ := by
-    have h := contMDiffOn_iff_contDiffOn.mp
-      ((hT.contMDiffOn_continuousLinearMapAt_comp z y₀).comp (contMDiffOn_extChartAt_symm y₀)
-        fun x hx ↦ by
-          rw [← extChartAt_source (I := I)]
-          exact (extChartAt I y₀).map_target hx)
-    exact h.comp contDiffOn_fst fun p hp ↦ hp.1
+  contMDiffOn_continuousLinearMapAt_comp z y₀ :=
+    (hT.contMDiffOn_continuousLinearMapAt_comp z y₀).comp contMDiff_fst.contMDiffOn
+      Set.mapsTo_fst_prod
 
 /-- The **perturbation term of pointwise terms** `T z y`, which depends on the map `u` only through
 its value at the point: with parameters `e : ℝ`, `η u z e = e • T z (u z)`. It is the
