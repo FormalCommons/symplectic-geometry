@@ -38,7 +38,10 @@ Through `circleChains.homologyIso`, which identifies the homology of `circleChai
 degree $-(j+1)$ with $H_j(B(Y), B(Y'))$, the map into the cone becomes a map
 $H_{j+2}(B(Y), B(Y')) \to H_j(B(Y), B(Y'))$, the Gysin map. For a commutative ring `R` it is
 the cap product with the Euler class `TauCeti.eulerClass` of the Borel line bundle $L_Y$, with
-sign `+1` (`circleChains.gysin_eq_capEulerClass`): on the chains of the orbit pair the comparison
+sign `+1` (`circleChains.gysin_eq_capEulerClass`). Here the Euler class is that of the Thom class
+fixed once by `circleBorel.thomCocycle`, which `homologyIso` also uses. That Thom class need not
+be the one of the complex orientation, so this Euler class agrees with $c_1(L_Y)$ only up to a
+unit of `R`, and the sign is relative to that choice. On the chains of the orbit pair the comparison
 map behind `homologyIso` is the zero section followed by capping with the Thom cocycle, which is
 this cap product on homology
 (`circleChains.homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom`).
@@ -57,16 +60,16 @@ transfer to $E(Y)$ followed by $\pi_*$, which is zero on homology
   `SymplecticGeometry.circleChains.exact_transfer_borelChainMap`: the long exact sequence of the
   homology of the equivariant chains.
 * `SymplecticGeometry.circleChains.gysin_eq_capEulerClass`: the Gysin map is the cap product with
-  the Euler class of the Borel line bundle.
+  the Euler class of the Borel line bundle, for the Thom class fixed by `circleBorel.thomCocycle`.
 * `SymplecticGeometry.circleChains.transfer_homology_eq_zero_of_trivial`: the transfer vanishes
   on homology for a trivial action.
 
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016]
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
   Princeton (1974), §9 (the Euler class, as the Thom class restricted to the zero section).
-  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016]
 -/
 
 public noncomputable section
@@ -210,22 +213,20 @@ Borel pair there, which is $H_{j+2}(B(Y), B(Y'); R)$, to that of the cone `(circ
 and follow it by `circleChains.homologyIso R j` to $H_j(B(Y), B(Y'); R)$. The result is the cap
 product `TopPair.absoluteSingularCap` with the Euler class `TauCeti.eulerClass` of the Borel line
 bundle $L_Y$, taken of the class of its Thom cocycle `circleBorel.thomCocycle R P`, in
-$H^2(B(Y); R)$. The sign is `+1`: Mathlib's `CochainComplex.mappingCone.inr` has none, and the
-sign `(-1)^(2 j)` of the cap is `1`. On the left, the homology of the extended chains is
+$H^2(B(Y); R)$. This is the Thom class fixed once by `circleBorel.thomCocycle`, which
+`homologyIso` also uses; it need not be the Thom class of the complex orientation, so this Euler
+class agrees with $c_1(L_Y)$ only up to a unit of `R`. Relative to that choice, the sign is `+1`:
+Mathlib's `CochainComplex.mappingCone.inr` has none, and the sign `(-1)^(2 j)` of the cap is
+`1`. On the left, the homology of the extended chains is
 identified with $H_{j+2}(B(Y), B(Y'); R)$ by `extendHomologyIso` along
 `ComplexShape.embeddingUpIntLE 1` and `TopPair.singularChainComplexFunctorHomologyIso`; on the
-right, the target of `homologyIso` by `TopPair.singularHomologyFunctor_obj`.
-
-The proof composes `circleChains.inr_thomComparison_app`, `circleChains.homologyIso_hom_app` and
-`circleChains.homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom`. -/
+right, the target of `homologyIso` by `TopPair.singularHomologyFunctor_obj`. -/
 theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P ≫
         eqToHom (TopPair.singularHomologyFunctor_obj (P := base.obj P) (ModuleCat.of R R) j) =
       (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
-            (j := j + finrank ℝ (ULift.{u} ℂ)) (by
-              simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
-              ring)).hom ≫
+            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
         (TopPair.singularChainComplexFunctorHomologyIso (base.obj P) (ModuleCat.of R R)
           (j + finrank ℝ (ULift.{u} ℂ))).hom) ≫
         (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
@@ -239,9 +240,7 @@ theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
   have hA : homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P =
       ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
           (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
-            (j := j + finrank ℝ (ULift.{u} ℂ)) (by
-              simp [ComplexShape.embeddingUpIntLE, ComplexShape.Embedding.mk']
-              ring)).hom ≫
+            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
         homologyMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
           (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P)
             (j + finrank ℝ (ULift.{u} ℂ)) ≫
