@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -133,9 +133,9 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
       rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzs))
     ((hι.eventually hax₂).mono fun z hz t ht hzu ↦ by
       rw [← SetLike.mem_coe, hq']; exact hz t ht (SetLike.mem_coe.2 hzu))
-  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦ ⟨⟨h₀, fun a _ b _ ↦ hadd a b⟩,
-    ⟨fun x hx ↦ by simpa using h₀ x hx, fun a _ b _ x hx hb ↦ by
-      rw [neg_add]; exact hadd _ _ x hx hb⟩,
+  refine ⟨Φ, hΦ.mono fun δ ⟨h₀, hadd, hcont, h₁, h₂, h₃⟩ ↦
+    have ⟨hfwd, hbwd⟩ := isBoxSemiflow_and_isBoxSemiflow_neg h₀ hadd
+    ⟨hfwd, hbwd,
     fun x hx ↦ (hcont x hx).mono (Icc_subset_Icc (by norm_num) le_rfl),
     fun x hx ↦ (hcont x hx).comp continuous_neg.continuousOn fun t ht ↦
       ⟨by linarith [ht.2], by linarith [ht.1]⟩, h₁, h₂, fun s hs x hx ↦ ?_⟩⟩
