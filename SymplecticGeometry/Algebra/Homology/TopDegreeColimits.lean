@@ -6,10 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.Algebra.Homology.ShortComplex.Limits
 public import Mathlib.CategoryTheory.Abelian.Basic
+public import SymplecticGeometry.Algebra.Homology.HomologicalComplexLimits
 import Mathlib.Algebra.Homology.ShortComplex.HomologyCofork
 import Mathlib.CategoryTheory.ObjectProperty.FunctorCategory.PreservesLimits
 
@@ -67,16 +65,6 @@ namespace HomologicalComplex
 variable {ι : Type*} {c : ComplexShape ι} (F : J ⥤ HomologicalComplex C c)
   [∀ i, HasColimit (F ⋙ eval C c i)]
 
-/-- Forming the short complex in degree `i` preserves the colimit of a diagram of homological
-complexes whose colimit is computed degreewise. -/
-instance preservesColimit_shortComplexFunctor (i : ι) :
-    PreservesColimit F (shortComplexFunctor C c i) :=
-  preservesColimit_of_preserves_colimit_cocone (colimit.isColimit F)
-    (ShortComplex.isColimitOfIsColimitπ _
-      (isColimitOfPreserves (eval C c (c.prev i)) (colimit.isColimit F))
-      (isColimitOfPreserves (eval C c i) (colimit.isColimit F))
-      (isColimitOfPreserves (eval C c (c.next i)) (colimit.isColimit F)))
-
 /-- The opcycles in degree `i` preserve the colimit of a diagram of homological complexes whose
 colimit is computed degreewise. -/
 instance preservesColimit_opcyclesFunctor (i : ι) :
@@ -91,13 +79,6 @@ instance preservesColimit_opcyclesFunctor (i : ι) :
   have : HasColimit ((F ⋙ shortComplexFunctor C c i) ⋙ ShortComplex.π₃) :=
     inferInstanceAs (HasColimit (F ⋙ eval C c (c.next i)))
   inferInstanceAs (PreservesColimit F (shortComplexFunctor C c i ⋙ ShortComplex.opcyclesFunctor C))
-
-/-- The differential `i ⟶ j` of the colimit of a diagram of homological complexes, computed
-degreewise, vanishes when it vanishes on every complex of the diagram. -/
-theorem colimit_d_eq_zero {i j : ι} (hF : ∀ k, (F.obj k).d i j = 0) : (colimit F).d i j = 0 :=
-  (isColimitOfPreserves (eval C c i) (colimit.isColimit F)).hom_ext fun k ↦ by
-    dsimp
-    rw [comp_zero, Hom.comm, hF, zero_comp]
 
 /-- Homology in degree `i` preserves the colimit of a diagram of homological complexes, computed
 degreewise, whose differentials out of `i` vanish: there it agrees with the opcycles, which

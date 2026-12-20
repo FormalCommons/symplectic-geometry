@@ -283,8 +283,12 @@ variable {R : Type w} [CommRing R] (W : FlowModule P (CochainComplex (ModuleCat.
 
 /-- In a degree `n` above which the objects along the boundary strata of `W` at `t` vanish, the
 homology in degree `n` of the boundary colimit is spanned by the images of the homology in
-degree `n` of these objects under the colimit injections [Pardon2016, §7.4]. Under the cochain
-degrees of the library, this is Pardon's statement on `H₀`, his lowest degree. -/
+degree `n` of these objects under the colimit injections. This is a variant of
+[Pardon2016, Lemma 7.4.7] in the library's cochain degrees, where Pardon's `H₀` is degree `n`.
+It differs from that lemma: it assumes that the complexes vanish above `n` in place of Pardon's
+cofibrancy and his vanishing of `Hᵢ` for `i < 0`, and it covers only the full set of boundary
+strata and only degree `n`, where Pardon takes any finite downward closed set of strata, every
+`Hᵢ` with `i ≤ 0`, and also shows that both sides vanish for `i < 0`. -/
 theorem iSup_range_homologyMap_ι_boundaryColimit
     [∀ i, HasColimit (W.boundaryDiagram IsZero t ⋙ HomologicalComplex.eval _ _ i)]
     [∀ s : W.boundaryStrata IsZero t, (W.totalObj s.val).IsStrictlyLE n] :

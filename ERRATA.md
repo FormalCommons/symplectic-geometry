@@ -4429,6 +4429,33 @@ Palais1960.
   source itself was not read.
 - **Issue:** #17559.
 
+### Pardon's Lemma 7.4.7 only in the top degree, for complexes bounded above
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], §7.4, Lemma 7.4.7 (homology of the colimit of a
+  cofibrant module complex over a finite downward closed set of strata),
+  which the lifting lemmas of `design/flow-category-diagrams.md` for
+  `Cofibrant.lean` take from §7.4.
+- **Difference:** Pardon's lemma is over $\mathbb Z$ and takes a cofibrant
+  module complex whose homology vanishes below degree $0$. For every finite
+  downward closed set of strata at a triple, it shows that the direct sum
+  of the $H_i$ of the strata maps onto $H_i$ of their colimit for each
+  $i\le 0$, and that both vanish for $i<0$; §7.5 uses the vanishing. The
+  library's `SymplecticGeometry.FlowModule.iSup_range_homologyMap_ι_boundaryColimit`
+  (`AlgebraicTopology/FlowCategory/Cofibrant.lean`), over any commutative
+  ring and in cochain degrees where Pardon's $H_0$ is degree `n`, assumes
+  instead that the complexes along the boundary strata are zero above `n`
+  (`IsStrictlyLE n`), with no cofibrancy, and concludes only that their
+  homology in degree `n` spans that of the colimit over all the boundary
+  strata. The hypotheses are not comparable: Pardon bounds the homology, the
+  library the complexes. The library has neither the other downward closed
+  sets of strata, nor the degrees below Pardon's $H_0$, nor the vanishing.
+  The bound on the complexes makes homology in degree `n` the cokernel of
+  the last differential, which commutes with colimits, so no induction over
+  the strata is needed.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, Lemma 7.4.7.
+- **Issue:** #19982.
+
 ### Rescaling in Lemma 12.1 (i) and Corollary 12.3 (i) only by factors that do not decrease
 
 - **Kind:** `difference`.

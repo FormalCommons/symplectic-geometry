@@ -6,15 +6,24 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Mathlib.Algebra.Homology.ShortComplex.Limits
 
 /-!
-# Products of homological complexes
+# Limits and colimits of homological complexes
 
 Homological complexes in a category with products of a given size have products of that size,
 computed degreewise (`HomologicalComplex.hasProducts_of_hasProducts`). Mathlib gives the limits
 of each shape separately; this instance packages them as `Limits.HasProducts`, which Tau Ceti's
 Čech complexes ask for. Tau Ceti's `TauCeti.CategoryTheory.hasProducts_cochainComplex` is the
 case of `ℤ`-indexed cochain complexes.
+
+For a single diagram of homological complexes whose colimit is computed degreewise, forming the
+short complex in a degree preserves that colimit
+(`HomologicalComplex.preservesColimit_shortComplexFunctor`), and a differential of the colimit
+vanishes when it vanishes on every complex of the diagram (`HomologicalComplex.colimit_d_eq_zero`).
+Mathlib's instance for `HomologicalComplex.shortComplexFunctor'` asks for all colimits of the
+shape.
 -/
 
 public section
@@ -29,6 +38,31 @@ namespace HomologicalComplex
 instance hasProducts_of_hasProducts {C : Type*} [Category* C] [HasZeroMorphisms C]
     {ι : Type*} {c : ComplexShape ι} [HasProducts.{w} C] :
     HasProducts.{w} (HomologicalComplex C c) where
+
+section Colimit
+
+variable {C : Type*} [Category* C] [HasZeroMorphisms C] {J : Type*} [Category* J]
+  {ι : Type*} {c : ComplexShape ι} (F : J ⥤ HomologicalComplex C c)
+  [∀ i, HasColimit (F ⋙ eval C c i)]
+
+/-- Forming the short complex in degree `i` preserves the colimit of a diagram of homological
+complexes whose colimit is computed degreewise. -/
+instance preservesColimit_shortComplexFunctor (i : ι) :
+    PreservesColimit F (shortComplexFunctor C c i) :=
+  preservesColimit_of_preserves_colimit_cocone (colimit.isColimit F)
+    (ShortComplex.isColimitOfIsColimitπ _
+      (isColimitOfPreserves (eval C c (c.prev i)) (colimit.isColimit F))
+      (isColimitOfPreserves (eval C c i) (colimit.isColimit F))
+      (isColimitOfPreserves (eval C c (c.next i)) (colimit.isColimit F)))
+
+/-- The differential `i ⟶ j` of the colimit of a diagram of homological complexes, computed
+degreewise, vanishes when it vanishes on every complex of the diagram. -/
+theorem colimit_d_eq_zero {i j : ι} (hF : ∀ k, (F.obj k).d i j = 0) : (colimit F).d i j = 0 :=
+  (isColimitOfPreserves (eval C c i) (colimit.isColimit F)).hom_ext fun k ↦ by
+    dsimp
+    rw [comp_zero, Hom.comm, hF, zero_comp]
+
+end Colimit
 
 end HomologicalComplex
 
