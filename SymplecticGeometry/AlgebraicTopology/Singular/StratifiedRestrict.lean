@@ -85,6 +85,26 @@ chains to a closed stratum built from these data,
   the same statement for pairs,
   `SymplecticGeometry.restrictPreimagePairMap_comp_ofSubsetComplSingletonPreimageValIso_hom`).
 
+**The boundary of a cell-like manifold.** Let `σ` be cell-like on a manifold with boundary
+`(M, B)` of dimension `d`, and let `T` be the lower closure of its boundary faces, so that
+`σ ⁻¹' T = B` (`TauCeti.IsCellLike.preimage_lowerClosure_eq`) and `σ ⁻¹' T` is a manifold of
+dimension `d - 1` without boundary
+(`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_lowerClosure`). Pardon's proof of
+Proposition 6.2.3 at a point of `B` applies the case of an interior point to `σ ⁻¹' T`; two more
+facts make this possible.
+
+* `SymplecticGeometry.StratumLines.IsBoundarySignCompatible.isTopSignCompatible_restrictPreimage`:
+  for a cell-like `σ` and any `T` with `σ ⁻¹' T ⊆ B`, the sign condition
+  `StratumLines.IsBoundarySignCompatible` at a point of `σ ⁻¹' T` gives the sign condition
+  `StratumLines.IsTopSignCompatible` of `L.restrictPreimage T` in dimension `d - 1` there.
+* `SymplecticGeometry.boundaryPointChainsIsoOfPreimageEq`: for `σ ⁻¹' T = B` and a point `p` of
+  `σ ⁻¹' T`, the isomorphism of the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of
+  `SymplecticGeometry.boundaryPointPair p B`, induced by `TopPair.ofSubsetComplSingletonIsoOfEq`.
+  For a lower set `T` it turns the map from the chains of a closed stratum of `σ ⁻¹' T` into the
+  map from the chains of the same closed stratum of `M` along
+  `SymplecticGeometry.stratumPairToBoundary`
+  (`SymplecticGeometry.stratumChainsToPair_comp_boundaryPointChainsIsoOfPreimageEq_hom`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -152,6 +172,38 @@ theorem StratumLines.isTopSignCompatible_coboundaryToTop (t : S) (p : σ ⁻¹' 
 end Lines
 
 variable [TopologicalSpace M]
+
+section BoundarySign
+
+variable [Preadditive C] {L : StratumLines σ dim C} {T : Set S} {B : Set M}
+
+/-- **The sign condition on the boundary as a stratified space.** Let `σ` be cell-like, and let
+`T` be a set of strata whose preimage lies in a set `B`, such as the strata below the boundary
+faces of a cell-like manifold with boundary `B`, whose preimage is `B`
+(`TauCeti.IsCellLike.preimage_lowerClosure_eq`). If morphisms `f s : L.line s ⟶ R` on the strata
+of dimension `d - 1` satisfy the sign condition `StratumLines.IsBoundarySignCompatible` at a point
+`p` of `σ ⁻¹' T`, then their restriction to the strata in `T` satisfies the sign condition
+`StratumLines.IsTopSignCompatible` at `p` for `L.restrictPreimage T` and the dimension `d - 1`:
+a stratum of `T` above a nonempty one is nonempty, as a cell-like closed stratum is the closure
+of its stratum, so it has a point in `B`. -/
+theorem StratumLines.IsBoundarySignCompatible.isTopSignCompatible_restrictPreimage
+    (h : TauCeti.IsCellLike σ dim) (hTB : σ ⁻¹' T ⊆ B) {p : σ ⁻¹' T} {d : ℤ} {R : C}
+    {f : ∀ s, dim s + 1 = d → (L.line s ⟶ R)} (hf : L.IsBoundarySignCompatible (p : M) B d f) :
+    (L.restrictPreimage T).IsTopSignCompatible p (d - 1) fun t ht ↦ f t (by omega) := by
+  refine (isTopSignCompatible_iff ..).2 fun s t t' hps ⟨z, hz⟩ hst hst' htt' ht ht' htd _ ↦ ?_
+  rw [mem_preimage, mem_singleton_iff] at hz
+  -- A stratum of `T` above the nonempty stratum `s` has a point, which lies in `B`.
+  have hmem {u : T} (hsu : s < u) : ∃ w ∈ B, σ w = u := by
+    obtain ⟨w, -, hw⟩ := h.isCellLikeOn_univ.inter_preimage_singleton_nonempty_iff.2
+      ⟨z.val, mem_univ _, (congrArg Subtype.val hz).le.trans (Subtype.coe_le_coe.2 hsu.le)⟩
+    rw [mem_preimage, mem_singleton_iff] at hw
+    exact ⟨w, hTB (show σ w ∈ T from hw ▸ u.property), hw⟩
+  exact (isBoundarySignCompatible_iff ..).1 hf (Subtype.coe_le_coe.2 hps)
+    ⟨z.val, hTB z.property, congrArg Subtype.val hz⟩
+    (hmem hst) (hmem hst') (Subtype.coe_lt_coe.2 hst) (Subtype.coe_lt_coe.2 hst')
+    (Subtype.coe_injective.ne htt') ht ht' (by omega) (by omega)
+
+end BoundarySign
 
 section LowerSet
 
@@ -653,6 +705,96 @@ theorem stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom
 end Chains
 
 end Boundary
+
+/-! ### A lower set of strata over a given subset -/
+
+section PreimageEq
+
+omit [TopologicalSpace M] in
+include hT in
+/-- For a lower set `T` whose preimage lies in `B` and `s ∈ T`, the closed stratum of `s` in `M`
+lies in `B`. -/
+theorem preimage_Iic_subset_of_preimage_subset {B : Set M} (hTB : σ ⁻¹' T ⊆ B) (s : T) :
+    σ ⁻¹' Iic (s : S) ⊆ B :=
+  (preimage_mono (hT.Iic_subset s.property)).trans hTB
+
+variable {B : Set M} (hTB : σ ⁻¹' T = B)
+
+/-- For a lower set `T` whose preimage is `B`, a point `p` of `σ ⁻¹' T` and `s ∈ T`, the inclusion
+of the pair of the closed stratum of `s` in `σ ⁻¹' T` into `(σ ⁻¹' T, σ ⁻¹' T \ {p})`, followed by
+the isomorphism `TopPair.ofSubsetComplSingletonIsoOfEq` onto the pair `boundaryPointPair` of `B`
+in `M`, is the inclusion of the pair of the closed stratum of `s` in `M` into `boundaryPointPair`,
+after the closed strata of `s` in `σ ⁻¹' T` and in `M` are identified. -/
+theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom (s : T) :
+    TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+          ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s) ≫
+        (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property).hom =
+      (stratumPairRestrictPreimageIso hT p s).hom ≫
+        stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_subset hT hTB.le s) :=
+  TopPair.hom_ext_of_fst _ (by
+    ext x
+    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+      ConcreteCategory.comp_apply, TopCat.restrictPreimagePairMap_fst_apply,
+      stratumPairToBoundary_fst, TopCat.ofHom_apply]
+    refine Subtype.ext ?_
+    rw [ContinuousMap.inclusion_apply_coe, TopPair.ofSubsetComplSingletonIsoOfEq_hom_fst_apply,
+      stratumPairAlongRestrictPreimageIso_hom_fst_apply])
+
+section Chains
+
+variable [HasCoproducts.{w} C] [Preadditive C]
+
+/-- For a set `T` of strata whose preimage is `B` and a point `p` of `σ ⁻¹' T`, the isomorphism of
+the relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` with those of the pair `boundaryPointPair` of `B`
+in `M` and its complement of `p`, with coefficients in `R`, induced by the isomorphism of pairs
+`TopPair.ofSubsetComplSingletonIsoOfEq`. For the strata below the boundary faces of a cell-like
+manifold with boundary `B`, whose preimage is `B` (`TauCeti.IsCellLike.preimage_lowerClosure_eq`),
+these are the relative chains of the boundary at `p`, as a space and as a subset of `M`. -/
+def boundaryPointChainsIsoOfPreimageEq (R : C) :
+    ((TopPair.singularChainComplexFunctor C).obj R).obj
+        (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of (σ ⁻¹' T)))) ≅
+      ((TopPair.singularChainComplexFunctor C).obj R).obj (boundaryPointPair p.val B) :=
+  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
+    (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property)
+
+omit [PartialOrder S] in
+theorem boundaryPointChainsIsoOfPreimageEq_hom (R : C) :
+    (boundaryPointChainsIsoOfPreimageEq (C := C) p hTB R).hom =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property).hom :=
+  (rfl)
+
+omit [PartialOrder S] in
+theorem boundaryPointChainsIsoOfPreimageEq_inv (R : C) :
+    (boundaryPointChainsIsoOfPreimageEq (C := C) p hTB R).inv =
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property).inv :=
+  (rfl)
+
+/-- For a lower set `T` whose preimage is `B`, a point `p` of `σ ⁻¹' T`, `s ∈ T` and a morphism
+`f` of coefficients, the map from the chains of the closed stratum of `s` in `σ ⁻¹' T` to the
+relative chains of `(σ ⁻¹' T, σ ⁻¹' T \ {p})` along the inclusion and `f`, followed by
+`SymplecticGeometry.boundaryPointChainsIsoOfPreimageEq`, is the map from the chains of the closed
+stratum of `s` in `M` into those of `boundaryPointPair` along
+`SymplecticGeometry.stratumPairToBoundary` and `f`, after the chains of the closed strata of `s`
+in `σ ⁻¹' T` and in `M` are identified. -/
+@[reassoc]
+theorem stratumChainsToPair_comp_boundaryPointChainsIsoOfPreimageEq_hom (s : T) {X R : C}
+    (f : X ⟶ R) :
+    stratumChainsToPair p
+          (TopCat.restrictPreimagePairMap (X := TopCat.of (σ ⁻¹' T)) (T.restrictPreimage σ)
+            ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s)) f ≫
+        (boundaryPointChainsIsoOfPreimageEq p hTB R).hom =
+      (stratumChainsRestrictPreimageIso hT p X s).hom ≫
+        stratumChainsToPair p.val
+          (stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_subset hT hTB.le s)) f := by
+  rw [boundaryPointChainsIsoOfPreimageEq_hom, stratumChainsToPair_comp_map,
+    restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom hT p hTB,
+    ← stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair]
+
+end Chains
+
+end PreimageEq
 
 end LowerSet
 
