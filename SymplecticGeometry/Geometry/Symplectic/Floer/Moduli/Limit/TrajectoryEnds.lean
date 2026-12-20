@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajector
 public import TauCeti.Topology.Homotopy.CylinderLoops
 import SymplecticGeometry.Geometry.Symplectic.Floer.Equation
 import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
+import SymplecticGeometry.Topology.Algebra.Periodic
 
 /-!
 # The ends of the cylinders of a Floer trajectory
@@ -165,19 +166,21 @@ theorem eventually_floerEnergyDensity_eq_atBot (i : Fin (x.domain.length + 1)) :
 positive end, at every real time `t`. -/
 theorem tendsto_cylinderMap_atTop_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
     Tendsto (x.cylinderMap i) (atTop ×ˢ 𝓝 t) (𝓝 ((x.orbit i.succ).2.1.val t)) :=
-  tendsto_prod_nhds_of_periodic (x.cylinderMap_add_one i)
+  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
     (periodic_of_mem_periodicSolutions
       (contractiblePeriodicSolutions_subset (x.orbit i.succ).2.1.property))
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, ht⟩) t
+    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atTop i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 /-- At `s → -∞` the map of the cylinder `i` converges, jointly in `t`, to the orbit at its
 negative end, at every real time `t`. -/
 theorem tendsto_cylinderMap_atBot_nhds (i : Fin (x.domain.length + 1)) (t : ℝ) :
     Tendsto (x.cylinderMap i) (atBot ×ˢ 𝓝 t) (𝓝 ((x.orbit i.castSucc).2.1.val t)) :=
-  tendsto_prod_nhds_of_periodic (x.cylinderMap_add_one i)
+  Periodic.tendsto_prod_nhds_of_forall_mem_Ico
     (periodic_of_mem_periodicSolutions
       (contractiblePeriodicSolutions_subset (x.orbit i.castSucc).2.1.property))
-    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, ht⟩) t
+    one_pos (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
+    (fun t ht ↦ by simpa using x.tendsto_cylinderMap_atBot i ⟨t, Ico_subset_Icc_self ht⟩) t
 
 /-- At `s → ∞` the loops `t ↦ u (s, t)` of the map `u` of the cylinder `i` converge in `C(I, M)`
 to the loop of the orbit at its positive end. -/

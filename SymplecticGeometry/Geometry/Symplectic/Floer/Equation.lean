@@ -22,11 +22,16 @@ structures on `M` parametrized by the domain.
   `u` solves the Floer equation for a structure tamed by `ω`, the Floer energy density of `u` is
   nonnegative.
 
-The proof follows that of Tau Ceti's
+The proof of the nonnegativity of the energy density follows that of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.floerEnergyDensity_zero_left_nonneg`, with the Floer
-equation written through `TauCeti.SmoothTwoForm.floerOperator`, which
-`TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` turns into complex linearity of the perturbed
-derivative.
+equation written through `TauCeti.SmoothTwoForm.floerOperator`, which the first result turns
+into complex linearity of the perturbed derivative.
+
+The first result is Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator_eq_zero_iff` with the
+structures given by their endomorphisms. The two families of endomorphisms agree only after
+unfolding `SmoothAlmostComplexStructure.almostComplexStructureAt`, which this module does not
+see, so the equation that a Floer trajectory satisfies does not elaborate against Tau Ceti's
+lemma directly.
 
 ## References
 

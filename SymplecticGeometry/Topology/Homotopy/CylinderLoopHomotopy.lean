@@ -9,7 +9,6 @@ public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
 import TauCeti.Analysis.SpecialFunctions.Sigmoid
 import TauCeti.Topology.Compactness.Compact
-import TauCeti.Algebra.Order.Floor.Ring
 
 /-!
 # The two free homotopies of loops traced by a cylinder
@@ -30,8 +29,6 @@ This file compares them.
 * `TauCeti.tendsto_cylinderLoops_of_forall_tendsto`: the joint convergence asked by
   `TauCeti.asymptoticLoopHomotopy` implies the convergence of the loops in `C(I, M)`, since
   `[0, 1]` is compact (Tau Ceti's `IsCompact.eventually_forall_mem_of_tendsto_prod_nhds`).
-* `TauCeti.tendsto_prod_nhds_of_periodic`: for a cylinder and a limit loop that are both
-  `1`-periodic in time, the joint convergence at the times in `[0, 1]` gives it at every time.
 * `TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy`: the two homotopies are reverse
   to each other. The sigmoid and the logit coordinate are inverse to each other, so the two
   reparametrizations of the heights of `u` by the unit interval agree. The computation of the
@@ -59,23 +56,6 @@ theorem tendsto_cylinderLoops_of_forall_tendsto (hu : Continuous u) {l : Filter 
     hK.eventually_forall_mem_of_tendsto_prod_nhds hU (fun t _ ↦
       ((h t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto)).congr fun p ↦
         (cylinderLoops_apply u hu p.1 p.2).symm) hKU
-
-/-- **Joint limits of a periodic cylinder at every time.** Let `u` and `γ` be `1`-periodic in
-the time `t`. If `u (s, t')` tends to `γ t` as `s` tends along `l` and `t'` to `t` together, for
-every `t ∈ [0, 1]`, then it does so for every real `t`. -/
-theorem tendsto_prod_nhds_of_periodic {l : Filter ℝ} {γ : ℝ → M}
-    (hu : ∀ s t, u (s, t + 1) = u (s, t)) (hγ : Function.Periodic γ 1)
-    (h : ∀ t ∈ Icc (0 : ℝ) 1, Tendsto u (l ×ˢ 𝓝 t) (𝓝 (γ t))) (t : ℝ) :
-    Tendsto u (l ×ˢ 𝓝 t) (𝓝 (γ t)) := by
-  -- translating the time by `-⌊t⌋` moves `t` to `fract t ∈ [0, 1)` and changes neither `u`
-  -- nor `γ`
-  have hφ : Tendsto (fun z : ℝ × ℝ ↦ (z.1, z.2 - ⌊t⌋)) (l ×ˢ 𝓝 t) (l ×ˢ 𝓝 (Int.fract t)) := by
-    rw [← Int.self_sub_floor]
-    exact tendsto_fst.prodMk (((continuous_sub_right _).tendsto t).comp tendsto_snd)
-  rw [← hγ.apply_fract]
-  refine (h _ ⟨Int.fract_nonneg t, (Int.fract_lt_one t).le⟩ |>.comp hφ).congr fun z ↦ ?_
-  simpa only [Function.comp_apply, mul_one] using
-    (Function.Periodic.sub_int_mul_eq (f := fun t ↦ u (z.1, t)) (hu z.1) (x := z.2) ⌊t⌋)
 
 variable {a b : M} {γ₀ : Path a a} {γ₁ : Path b b}
 
