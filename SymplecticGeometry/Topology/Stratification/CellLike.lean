@@ -26,7 +26,8 @@ dimension function `dim` (`TauCeti.IsCellLikeOn`, Pardon, Definition 6.1.2).
 For the count, restrict `σ` to the boundary `X^<u` of the closed stratum of `u`, stratified by
 `Iio u` (`TauCeti.IsCellLikeOn.restrictPreimage`). This boundary is a manifold of dimension
 `dim u - 1` without boundary
-(`TauCeti.IsManifoldBoundaryPair.boundary`), in which the stratum of `x`
+(`TauCeti.IsCellLikeOn.isManifoldBoundaryPair_preimage_Iio`, from
+`TauCeti.IsManifoldBoundaryPair.boundary`), in which the stratum of `x`
 has codimension one, so Tau Ceti's `TauCeti.IsCellLikeOn.ncard_Ioi_eq_two` (Pardon, Lemma 6.1.5)
 counts the strata above it. The same statements hold for a cell-like stratification of the whole
 space (`TauCeti.IsCellLike.ncard_Ioo_eq_two` and its companions).
@@ -91,6 +92,14 @@ namespace IsCellLikeOn
 
 variable {U : Set X} {x : X} {t u : S}
 
+/-- **The boundary of a closed stratum as a manifold without boundary.** In a cell-like
+stratification on `U`, the part of `U` in the boundary `X^<u` of the closed stratum of `u`, read
+in `X^<u` as a space of its own, is a manifold of dimension `dim u - 1` with empty boundary. -/
+theorem isManifoldBoundaryPair_preimage_Iio (h : IsCellLikeOn σ U dim) (u : S) :
+    IsManifoldBoundaryPair (Subtype.val ⁻¹' U : Set (σ ⁻¹' Iio u)) ∅ (dim u - 1) := by
+  simpa using ((isCellLikeOn_iff.1 h u).boundary).preimage_subtypeVal
+    (Z := σ ⁻¹' Iio u) inter_subset_right
+
 /-- In a cell-like stratification on `U`, the closed stratum `U ∩ X^≤s` is nonempty exactly when
 the stratum `U ∩ σ⁻¹{s}` is. -/
 theorem inter_preimage_singleton_nonempty_iff (h : IsCellLikeOn σ U dim) {s : S} :
@@ -121,11 +130,9 @@ theorem ncard_Ioo_eq_two [Finite S] (h : IsCellLikeOn σ U dim) (hσ : IsStratif
     (Ioo (σ x) u).ncard = 2 := by
   -- Restrict to the boundary `X^<u` of the closed stratum of `u`, stratified by `Iio u`.
   let x' : σ ⁻¹' Iio u := ⟨x, hu⟩
-  have hU : IsManifoldBoundaryPair (Subtype.val ⁻¹' U : Set (σ ⁻¹' Iio u)) ∅ (dim u - 1) := by
-    simpa using ((isCellLikeOn_iff.1 h u).boundary).preimage_subtypeVal
-      (Z := σ ⁻¹' Iio u) inter_subset_right
   have hcount := (h.restrictPreimage (IsLowerSet.Iio u)).ncard_Ioi_eq_two
-    (hσ.restrictPreimage (Iio u)) hU (x := x') hx (notMem_empty _) (by simp [x']; omega)
+    (hσ.restrictPreimage (Iio u)) (h.isManifoldBoundaryPair_preimage_Iio u) (x := x') hx
+    (notMem_empty _) (by simp [x']; omega)
   -- The strata above `σ x` in `Iio u` are those strictly between `σ x` and `u`.
   have himage : Subtype.val '' Ioi ((Iio u).restrictPreimage σ x') = Ioo (σ x) u :=
     image_subtype_val_Iio_Ioi _
@@ -292,6 +299,13 @@ end IsCellLikeOn
 namespace IsCellLike
 
 variable {t u : S}
+
+/-- **The boundary of a closed stratum as a manifold without boundary.** In a cell-like
+stratification, the boundary `X^<u` of the closed stratum of `u`, as a space of its own, is a
+manifold of dimension `dim u - 1` with empty boundary. -/
+theorem isManifoldBoundaryPair_univ_preimage_Iio (h : IsCellLike σ dim) (u : S) :
+    IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio u)) ∅ (dim u - 1) := by
+  simpa using h.isCellLikeOn_univ.isManifoldBoundaryPair_preimage_Iio u
 
 /-- In a cell-like stratification, the closed stratum `X^≤s` is empty exactly when the stratum
 `σ⁻¹{s}` is. -/
