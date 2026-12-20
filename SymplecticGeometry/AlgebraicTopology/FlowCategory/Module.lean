@@ -12,6 +12,7 @@ public import SymplecticGeometry.Data.Fin.OrderEmb
 public import TauCeti.Order.Interval.Set.Fin
 import Mathlib.Tactic.CategoryTheory.Monoidal.PureCoherence
 import SymplecticGeometry.Data.Sigma.Basic
+import TauCeti.Data.Fin.Basic
 
 /-!
 # Flow modules
@@ -538,10 +539,16 @@ lemma IsFace.range_emb (h : t.IsFace k t') :
     Set.range h.emb = {v : Fin (t.n + 1) | (v : ℕ) ≠ k} := by
   simp [IsFace.emb, Set.range_comp, Fin.ext_iff, Set.ext_iff]
 
-/-- A left inverse of the face map at `k`, which sends `k` to `k - 1` (`IsFace.unemb_emb`,
-`IsFace.emb_unemb`): the degeneracy `Fin.predAbove` at `k`. -/
+/-- A left inverse of the face map at `k` (`IsFace.unemb_emb`, `IsFace.emb_unemb`): the
+degeneracy `Fin.predAbove` at `k`, which sends both `k` and `k + 1` to `k`
+(`IsFace.val_unemb`). -/
 def IsFace.unemb (h : t.IsFace k t') (v : Fin (t.n + 1)) : Fin (t'.n + 1) :=
   ((⟨k, h.lt_n⟩ : Fin t.n).predAbove v).cast (by have := h.n_eq; omega)
+
+lemma IsFace.val_unemb (h : t.IsFace k t') (v : Fin (t.n + 1)) :
+    (h.unemb v : ℕ) = if (v : ℕ) ≤ k then (v : ℕ) else (v : ℕ) - 1 := by
+  simp only [IsFace.unemb, Fin.val_cast, Fin.val_predAbove]
+  split_ifs <;> omega
 
 /-- The face map at `k` carries `h.unemb v` back to `v`, for a vertex `v` other than `k`. -/
 lemma IsFace.emb_unemb (h : t.IsFace k t') {v : Fin (t.n + 1)} (hv : (v : ℕ) ≠ k) :
