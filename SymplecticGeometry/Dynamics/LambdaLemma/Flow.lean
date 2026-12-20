@@ -361,9 +361,9 @@ theorem norm_fst_flow_sub_le_and_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
     (P := fun u ↦ ‖(Φ u p).1 - (Φ u q).1‖ ≤ S * ‖(Φ u p).2 - (Φ u q).2‖ ∧
       ‖p.2 - q.2‖ ≤ ‖(Φ u p).2 - (Φ u q).2‖)
     (by simpa [hΦ.map_zero p hp, hΦ.map_zero q hq] using hpq)
-    (fun u _ v hv _ hx ⟨hcone, hmono⟩ ↦ ?_) t ⟨ht, le_rfl⟩
-  obtain ⟨hpu, hpe⟩ := hx p (mem_insert p _)
-  obtain ⟨hqu, hqe⟩ := hx q (mem_insert_of_mem p (mem_singleton q))
+    (fun u _ v hv _ horb ⟨hcone, hmono⟩ ↦ ?_) t ⟨ht, le_rfl⟩
+  obtain ⟨hpu, hpe⟩ := horb p (mem_insert p _)
+  obtain ⟨hqu, hqe⟩ := horb q (mem_insert_of_mem p (mem_singleton q))
   obtain ⟨_, m', _, _, hm', hmS', hS', hF⟩ := hΦs.exists_boxEstimates v hv
   obtain ⟨hy, hx⟩ := hF.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS' hS' hpu hqu hcone
   have hm1 : (1 : ℝ) ≤ m' := by exact_mod_cast hm'
