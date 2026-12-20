@@ -143,6 +143,31 @@ lemma flagFaceSum_single_of_card_le_one {s : Finset α} (hs : #s ≤ 1) (n : ℤ
     flagFaceSum (Finsupp.single s n) = 0 := by
   rw [flagFaceSum_def, Finsupp.linearCombination_single, ite_eq_right (by omega), smul_zero]
 
+/-- For `v ∈ s`, the coefficient of the face `s.erase v` in the faces of a set `s` with at least
+two elements is `(-1) ^ #{j ∈ s | j < v}`. -/
+lemma flagFaceSum_single_apply_erase {s : Finset α} (hs : 2 ≤ #s) {v : α} (hv : v ∈ s) (n : ℤ) :
+    flagFaceSum (Finsupp.single s n) (s.erase v) = (-1) ^ #{j ∈ s | j < v} * n := by
+  rw [flagFaceSum_single_of_two_le hs, smul_apply, sum_apply, Finset.sum_eq_single v]
+  · simp [mul_comm]
+  · intro w hw hwv
+    rw [smul_apply, Finsupp.single_eq_of_ne fun h => hwv ((erase_inj s hw).mp h.symm),
+      smul_zero]
+  · exact fun h => absurd hv h
+
+/-- The face operator applied to `f` vanishes at each set that lies in no set of the support of
+`f`. -/
+lemma flagFaceSum_apply_eq_zero {f : Finset α →₀ ℤ} {ρ : Finset α}
+    (h : ∀ s ∈ f.support, ¬ρ ⊆ s) : flagFaceSum f ρ = 0 := by
+  rw [flagFaceSum_def, Finsupp.linearCombination_apply, Finsupp.sum, sum_apply]
+  refine Finset.sum_eq_zero fun s hs => ?_
+  rw [smul_apply]
+  split_ifs
+  · rw [sum_apply, Finset.sum_eq_zero, smul_zero]
+    intro v _
+    rw [smul_apply,
+      Finsupp.single_eq_of_ne fun he : ρ = s.erase v => h s hs (he ▸ erase_subset v s), smul_zero]
+  · rw [zero_apply, smul_zero]
+
 /-! ### The `0`-chain that is `1` on each element of a finite set -/
 
 omit [LinearOrder α] in

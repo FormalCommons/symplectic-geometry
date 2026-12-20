@@ -15,7 +15,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.TwoForm
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
 import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed
-import TauCeti.Topology.Instances.Real.Periodic
+import SymplecticGeometry.Topology.Compactness.Periodic
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -80,12 +80,15 @@ simplex that index broken trajectories do not involve Floer data, and are in
 * `Floer.JHSimplex.nonempty`: on a compact boundaryless Hausdorff manifold with a nondegenerate
   two-form there is a family of Floer data over every simplex, in particular a `0`-simplex of
   `Floer.jh ω`.
-* `Floer.JHSimplex.bddAbove_range_abs_fderivWithin_extend_H`: on a compact manifold the values
-  whose suprema `Floer.JHSimplex.variation` sums are bounded above, so that each supremum is their
-  least upper bound (`Floer.JHSimplex.abs_fderivWithin_extend_H_le_iSup`). The partial
+* `Floer.JHSimplex.isCompact_range_abs_fderivWithin_extend_H`: on a compact manifold the values
+  whose suprema `Floer.JHSimplex.variation` sums form a compact set, so they are bounded above
+  (`Floer.JHSimplex.bddAbove_range_abs_fderivWithin_extend_H`), each supremum is their least
+  upper bound (`Floer.JHSimplex.abs_fderivWithin_extend_H_le_iSup`), and, when `M` is nonempty,
+  it is attained (`Floer.JHSimplex.exists_abs_fderivWithin_extend_H_eq_iSup`). The partial
   derivative is continuous on the simplex times `ℝ × M`
-  (`ContMDiffOn.continuousOn_fderivWithin_fst`) and periodic in time, so it is bounded
-  (`Function.Periodic.exists_bound_of_continuous_uncurry`).
+  (`Floer.JHSimplex.continuous_fderivWithin_extend_H`, from
+  `ContMDiffOn.continuousOn_fderivWithin_fst`) and periodic in time, so its values are those it
+  takes over one period (`Function.Periodic.isCompact_range_uncurry`).
 
 ## References
 
@@ -257,7 +260,9 @@ theorem pullback_comp (f : SimplexCategory.mk m ⟶ SimplexCategory.mk n)
 supremum, over the points `x` of the simplex, the times `t` and the points `y` of `M`, of the
 absolute value of the partial derivative `∂H/∂x_j (x, t, y)`, taken within
 `orderPolytope (Fin n)`.
-When `M` is compact the suprema are maxima; where a supremum is not finite, it is read as `0`. -/
+When `M` is compact and nonempty the suprema are maxima
+(`Floer.JHSimplex.exists_abs_fderivWithin_extend_H_eq_iSup`); where a supremum is not finite, it
+is read as `0`. -/
 noncomputable def variation (σ : JHSimplex ω n) : ℝ :=
   ∑ j : Fin n, ⨆ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
     |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
@@ -288,15 +293,13 @@ theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
     Real.iSup_nonneg fun _ ↦ abs_nonneg _
 
-/-- On a compact manifold, the absolute values `|∂_j H (x, t, y)|` of the partial derivatives
-within the simplex that `Floer.JHSimplex.variation` takes the supremum of are bounded above, over
-all points `x` of the simplex, times `t` and points `y` of `M`: each supremum in
-`Floer.JHSimplex.variation` is the least upper bound of these values. -/
-theorem bddAbove_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimplex ω n)
-    (j : Fin n) :
-    BddAbove (range fun p : orderPolytope (Fin n) × ℝ × M ↦
-      |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
-        (orderPolytope (Fin n)) p.1 (Pi.single j 1)|) := by
+/-- For each coordinate `j`, the partial derivative `∂_j H (x, t, y)` within the simplex that
+`Floer.JHSimplex.variation` takes is continuous jointly in the point `x` of the simplex, the time
+`t` and the point `y` of `M`. -/
+theorem continuous_fderivWithin_extend_H (σ : JHSimplex ω n) (j : Fin n) :
+    Continuous fun p : orderPolytope (Fin n) × ℝ × M ↦
+      fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
+        (orderPolytope (Fin n)) p.1 (Pi.single j 1) := by
   obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
   -- `H'` as a function of a point of `Fin n → ℝ` and a point of the manifold `ℝ × M`.
   have hH₂ : ContMDiffOn (𝓘(ℝ, Fin n → ℝ).prod (𝓘(ℝ).prod I)) 𝓘(ℝ) (⊤ : ℕ∞)
@@ -313,17 +316,41 @@ theorem bddAbove_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimple
         (orderPolytope (Fin n)) x = fderivWithin ℝ (H' · t y) (orderPolytope (Fin n)) x :=
     fderivWithin_congr (fun z hz ↦ (Subtype.val_injective.extend_apply _ _ ⟨z, hz⟩).trans
       (by rw [← hH'])) ((Subtype.val_injective.extend_apply _ _ x).trans (by rw [← hH']))
+  simp only [heq]
+  exact hc.comp_continuous (continuous_subtypeVal.comp continuous_fst |>.prodMk
+    continuous_snd) fun p ↦ ⟨p.1.property, mem_univ _⟩
+
+/-- On a compact manifold, the absolute values `|∂_j H (x, t, y)|` of the partial derivatives
+within the simplex that `Floer.JHSimplex.variation` takes the supremum of form a compact set, as
+`x` runs over the simplex, `t` over the times and `y` over `M`: the partial derivative is
+continuous (`Floer.JHSimplex.continuous_fderivWithin_extend_H`) and `1`-periodic in time. -/
+theorem isCompact_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimplex ω n)
+    (j : Fin n) :
+    IsCompact (range fun p : orderPolytope (Fin n) × ℝ × M ↦
+      |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
+        (orderPolytope (Fin n)) p.1 (Pi.single j 1)|) := by
   have : CompactSpace (orderPolytope (Fin n)) :=
     isCompact_iff_compactSpace.1 isCompact_orderPolytope
-  obtain ⟨C, hC⟩ := Function.Periodic.exists_bound_of_continuous_uncurry
-    (X := orderPolytope (Fin n) × M) (c := 1)
-    (f := fun t q ↦ fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t q.2) 0)
-      (orderPolytope (Fin n)) q.1 (Pi.single j 1))
-    (fun t ↦ funext fun q ↦ by simp only [σ.periodic]) one_ne_zero (by
-      simp only [Function.uncurry_def, heq]
-      exact hc.comp_continuous (continuous_subtypeVal.comp continuous_snd.fst |>.prodMk
-        (continuous_fst.prodMk continuous_snd.snd)) fun p ↦ ⟨p.2.1.property, mem_univ _⟩)
-  exact ⟨C, by rintro _ ⟨⟨x, t, y⟩, rfl⟩; exact hC t (x, y)⟩
+  have h := Function.Periodic.isCompact_range_uncurry (X := orderPolytope (Fin n) × M) (c := 1)
+    (f := fun t q ↦ |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t q.2) 0)
+      (orderPolytope (Fin n)) q.1 (Pi.single j 1)|)
+    (fun t ↦ funext fun q ↦ by simp only [σ.periodic]) one_ne_zero
+    ((σ.continuous_fderivWithin_extend_H j).abs.comp (continuous_snd.fst.prodMk
+      (continuous_fst.prodMk continuous_snd.snd)))
+  convert h using 1
+  ext v
+  exact ⟨fun ⟨⟨x, t, y⟩, hv⟩ ↦ ⟨(t, x, y), hv⟩, fun ⟨⟨t, x, y⟩, hv⟩ ↦ ⟨(x, t, y), hv⟩⟩
+
+/-- On a compact manifold, the absolute values `|∂_j H (x, t, y)|` of the partial derivatives
+within the simplex that `Floer.JHSimplex.variation` takes the supremum of are bounded above, over
+all points `x` of the simplex, times `t` and points `y` of `M`: each supremum in
+`Floer.JHSimplex.variation` is the least upper bound of these values. -/
+theorem bddAbove_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimplex ω n)
+    (j : Fin n) :
+    BddAbove (range fun p : orderPolytope (Fin n) × ℝ × M ↦
+      |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
+        (orderPolytope (Fin n)) p.1 (Pi.single j 1)|) :=
+  (σ.isCompact_range_abs_fderivWithin_extend_H j).bddAbove
 
 /-- On a compact manifold, each value `|∂_j H (x, t, y)|` is at most the supremum of these values
 in `Floer.JHSimplex.variation`. -/
@@ -337,6 +364,25 @@ theorem abs_fderivWithin_extend_H_le_iSup [CompactSpace M] (σ : JHSimplex ω n)
   le_ciSup₃_of_bddAbove (f := fun (x : orderPolytope (Fin n)) (t : ℝ) (y : M) ↦
     |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0) (orderPolytope (Fin n)) x
       (Pi.single j 1)|) (σ.bddAbove_range_abs_fderivWithin_extend_H j) x t y
+
+/-- On a nonempty compact manifold, each supremum in `Floer.JHSimplex.variation` is a maximum:
+for each coordinate `j`, some point `x` of the simplex, time `t` and point `y` of `M` attain it,
+`|∂_j H (x, t, y)| = ⨆ x t y, |∂_j H (x, t, y)|`. On an empty `M` the supremum is that of the
+empty set, which is read as `0` and is not attained. -/
+theorem exists_abs_fderivWithin_extend_H_eq_iSup [CompactSpace M] [Nonempty M]
+    (σ : JHSimplex ω n) (j : Fin n) :
+    ∃ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
+      |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
+          (orderPolytope (Fin n)) x (Pi.single j 1)| =
+        ⨆ (x : orderPolytope (Fin n)) (t : ℝ) (y : M),
+          |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
+            (orderPolytope (Fin n)) x (Pi.single j 1)| := by
+  have : Nonempty (orderPolytope (Fin n)) :=
+    interior_orderPolytope_nonempty.mono interior_subset |>.to_subtype
+  obtain ⟨_, ⟨⟨x, t, y⟩, rfl⟩, hmax⟩ :=
+    (σ.isCompact_range_abs_fderivWithin_extend_H j).exists_isGreatest (range_nonempty _)
+  refine ⟨x, t, y, le_antisymm (σ.abs_fderivWithin_extend_H_le_iSup j x t y) ?_⟩
+  exact ciSup_le fun x' ↦ ciSup_le fun t' ↦ ciSup_le fun y' ↦ hmax ⟨(x', t', y'), rfl⟩
 
 /-- The **constant family** of Floer data over the `n`-simplex: the structure `J` and the
 time-dependent Hamiltonian `H` at every point. It asks of `J` that it be compatible with `ω`, and
