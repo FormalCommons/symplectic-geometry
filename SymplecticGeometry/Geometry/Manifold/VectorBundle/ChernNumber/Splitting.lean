@@ -766,7 +766,7 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
   -- On the boundary the new transition is `P⁻¹ Ψ P'`.
   let Pinv : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹).comp
-      ContinuousMap.subtypeVal _
+      ⟨Subtype.val, continuous_subtypeVal⟩
   let Pout : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     (⟨P', hP'⟩ : C(g ⁻¹' Ici 0, GLSymplectic κ ℝ)).comp
       ⟨fun z ↦ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩,
