@@ -18,7 +18,7 @@ import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndSubdivision
 Let `x : ℝ → M` be a smooth loop of period one and `u : ℝ × ℝ → M` a smooth cylinder of period
 one in `t` whose loops `u (s, ·)` converge to `x` in `C¹` in the charts `extChartAt I (x t₀)` as
 `s → ∞`, in the form of the conclusion of
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`.
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atTop`.
 `SymplecticGeometry.Floer.exists_endCylinder` builds, for `T` large, smooth cylinders `f T` of
 period one in `t` from the loop `u (T, ·)` at `r = 0` to `x` at `r = 1`, together with a fixed
 subdivision of the circle into strips on each of which `f T` is read in one chart by a map whose
@@ -128,9 +128,7 @@ inside the targets of the charts `eᵢ = extChartAt I (x (p i))`, and maps `f T 
 theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (hxper : ∀ t, x (t + 1) = x t)
     {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
     (huper : ∀ s t, u (s, t + 1) = u (s, t))
-    (hconv : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
+    (hconv : TendstoLoopC1 I u x atTop) :
     ∃ n : ℕ, 0 < n ∧ ∃ τ : Fin (n + 1) → ℝ, StrictMono τ ∧ τ (Fin.last n) = τ 0 + 1 ∧
       ∃ (p : Fin n → ℝ) (K : Fin n → Set E),
         (∀ i, IsCompact (K i) ∧ K i ⊆ (extChartAt I (x (p i))).target) ∧
@@ -349,9 +347,7 @@ theorem exists_endCylinder_tendsto_rectangleIntegral {F : Type*} [NormedAddCommG
     (hx : ContMDiff 𝓘(ℝ) I ∞ x) (hxper : ∀ t, x (t + 1) = x t)
     {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
     (huper : ∀ s t, u (s, t + 1) = u (s, t))
-    (hconv : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
-        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
+    (hconv : TendstoLoopC1 I u x atTop) :
     ∃ f : ℝ → ℝ × ℝ → M,
       (∀ᶠ T in atTop, ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ (f T) ∧
         (∀ r t, f T (r, t + 1) = f T (r, t)) ∧
