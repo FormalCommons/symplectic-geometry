@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Products.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
 import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
@@ -47,6 +48,9 @@ the relative chains of $E$ and $B$ are monomorphisms in each degree
 (`CochainComplex.mappingCone.mono_map_f`, `circleChains.mono_map_of_subset`).
 For a circle pair whose subspace is all of $Y$, the Borel pairs are of the same kind, so their
 relative chains and the cone vanish (`circleChains.isZero_bifunctor_obj_of_surjective`).
+The relative chains read in cochain degree $N - n$ (`circleChains.chainsFunctor`) have, in
+that degree, the relative singular homology in degree $n$ as their homology
+(`circleChains.chainsFunctorHomologyIso`).
 
 The transfer $\pi^! : C^{S^1}_{j-1}(Y, Y') \to C_j(Y, Y')$ (`circleChains.transfer`) is the third
 map of the mapping cone triangle of $\pi_*$ (`CochainComplex.mappingCone.triangle`, which maps the
@@ -210,6 +214,44 @@ lemma isZero_chainsFunctor_obj_of_surjective (N : ℤ) (M : C) {Q : TopPair.{u}}
   rw [chainsFunctor_obj, TopPair.singularChainComplexFunctor_obj_obj]
   exact (ComplexShape.embeddingUpIntLE N).extendFunctor C |>.map_isZero
     (TopPair.isZero_singularChainComplex_of_surjective_map _ _ hQ)
+
+section Homology
+
+open HomologicalComplex
+
+variable {C} [CategoryWithHomology C]
+
+/-- The homology of `chainsFunctor C N` at a coefficient object `M` and a pair `Q`, in cochain
+degree `k = N - n`, is the relative singular homology of `Q` in degree `n` with coefficients in
+`M`: the homology isomorphism of the extension along `ComplexShape.embeddingUpIntLE N`, followed
+by `TopPair.singularChainComplexFunctorHomologyIso`. -/
+def chainsFunctorHomologyIso (N : ℤ) (M : C) (Q : TopPair.{u}) (n : ℕ) {k : ℤ}
+    (hk : N - n = k) :
+    ((chainsFunctor C N).obj (M, Q)).homology k ≅ Q.singularHomology M n :=
+  (((TopPair.singularChainComplexFunctor C).obj M).obj Q).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE N) (j := n) hk ≪≫
+    TopPair.singularChainComplexFunctorHomologyIso Q M n
+
+/-- `chainsFunctorHomologyIso` is the homology isomorphism of the extension followed by
+`TopPair.singularChainComplexFunctorHomologyIso`. -/
+lemma chainsFunctorHomologyIso_hom (N : ℤ) (M : C) (Q : TopPair.{u}) (n : ℕ) {k : ℤ}
+    (hk : N - n = k) :
+    (chainsFunctorHomologyIso N M Q n hk).hom =
+      ((((TopPair.singularChainComplexFunctor C).obj M).obj Q).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE N) (j := n) hk).hom ≫
+        (TopPair.singularChainComplexFunctorHomologyIso Q M n).hom :=
+  (rfl)
+
+/-- The homology of the chains `chainsFunctor C 1` at `M` and `Q`, shifted by one, in cochain
+degree $-(j+1)$, vanishes when the relative singular homology $H_{j+1}(Q; M)$ does: it is that
+homology. -/
+lemma isZero_homology_shift_chainsFunctor_obj (M : C) (Q : TopPair.{u}) (j : ℕ)
+    (hQ : IsZero (Q.singularHomology M (j + 1))) :
+    IsZero ((((chainsFunctor C 1).obj (M, Q))⟦(1 : ℤ)⟧).homology (-((j : ℤ) + 1))) :=
+  (((homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 _ _ rfl).app _ ≪≫
+    chainsFunctorHomologyIso 1 M Q (j + 1) (by push_cast; ring)).isZero_iff.2 hQ
+
+end Homology
 
 /-- The map of relative singular chains $\pi_* : C_\bullet(E(Y), E(Y')) \to
 C_\bullet(B(Y), B(Y'))$ induced by the Borel projection `circleBorel`, natural in the coefficient

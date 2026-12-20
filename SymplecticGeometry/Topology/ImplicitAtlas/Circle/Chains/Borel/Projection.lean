@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairHomotopy
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 import TauCeti.Topology.Homotopy.Contractible
 
 /-!
@@ -31,7 +32,9 @@ $s_e$ are inverse chain homotopy equivalences, with coefficients in any object o
 category with coproducts (`SymplecticGeometry.circleBorel.projChainHomotopyEquiv`), and both are
 quasi-isomorphisms (`SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_proj`,
 `SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_projSection`): the projection
-induces isomorphisms on the homology of relative singular chains in every degree. The
+induces isomorphisms on the homology of relative singular chains in every degree, also when
+those chains are read in cochain degrees
+(`SymplecticGeometry.circleChains.quasiIso_chainsFunctor_map_proj`). The
 argument is that of `SymplecticGeometry.circleBorel.lineBundleZeroSectionChainHomotopyEquiv` for
 the Borel line bundle. On ambient spaces alone, the homotopy equivalence $Y \simeq Y \times ES^1$
 is Tau Ceti's `ContinuousMap.HomotopyEquiv.prodContractibleAt`; here it is needed as a homotopy
@@ -50,6 +53,8 @@ equivalence of pairs.
 
 * `SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_proj`: the projection
   $E(Y) \to Y$ induces a quasi-isomorphism of relative singular chains.
+* `SymplecticGeometry.circleChains.quasiIso_chainsFunctor_map_proj`: the same for the chains
+  `circleChains.chainsFunctor`, read in cochain degrees.
 
 ## References
 
@@ -206,6 +211,26 @@ theorem quasiIso_singularChainComplexMap_projSection :
 end Chains
 
 end circleBorel
+
+namespace circleChains
+
+open CirclePair
+open scoped CategoryTheory.Prod
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [CategoryWithHomology C]
+
+/-- **The projection $E(Y) \to Y$ is a quasi-isomorphism on the chains `chainsFunctor C N`**: the
+map from the chains of $(E(Y), E(Y'))$ to those of $(Y, Y')$ that the Borel projection
+`circleBorel.proj` induces is an isomorphism on homology in every degree
+(`circleBorel.quasiIso_singularChainComplexMap_proj`). -/
+theorem quasiIso_chainsFunctor_map_proj (N : ℤ) (M : C) (P : CirclePair.{u}) :
+    QuasiIso ((chainsFunctor C N).map (𝟙 M ×ₘ forget.map (circleBorel.proj.app P))) := by
+  have := circleBorel.quasiIso_singularChainComplexMap_proj P M
+  rw [chainsFunctor_map_id_prod, TopPair.singularChainComplexFunctor_obj_map]
+  infer_instance
+
+end circleChains
 
 end SymplecticGeometry
 

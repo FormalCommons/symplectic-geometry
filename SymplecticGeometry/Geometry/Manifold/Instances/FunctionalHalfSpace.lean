@@ -489,6 +489,19 @@ theorem modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff {n : ℕ}
       ContinuousLinearMap.interior_range_halfSpaceModelWithCorners]
     simp
 
+/-- A point `z` of Mathlib's `EuclideanHalfSpace (m + 1)`, carried to the model space by
+`euclideanHalfSpaceHomeomorphHalfSpaceOrSelf m`, is sent by the model into the interior of its
+range exactly when its first coordinate is nonzero. -/
+theorem euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_mem_interior_range_iff {m : ℕ}
+    (z : EuclideanHalfSpace (m + 1)) :
+    modelWithCornersHalfSpaceOrSelf _ (euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} m z) ∈
+        interior (range (modelWithCornersHalfSpaceOrSelf (m + 1))) ↔
+      z.val 0 ≠ 0 := by
+  rw [modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
+  simp only [halfSpaceFunctionalOrZero_succ, euclideanHalfSpaceFunctional_apply,
+    coe_euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_apply, Nat.add_one_ne_zero, false_or]
+  exact ⟨ne_of_gt, fun h ↦ lt_of_le_of_ne z.property (Ne.symm h)⟩
+
 /-- The model of dimension `0` is the inclusion of the whole one-point space, so it is
 boundaryless. -/
 instance : (modelWithCornersHalfSpaceOrSelf.{w} 0).Boundaryless :=
