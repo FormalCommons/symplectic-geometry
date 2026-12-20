@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Cofibrant.Replacement
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Glue
+import TauCeti.CategoryTheory.Monoidal.EqToHom
 
 /-!
 # The cofibrant replacement of a flow module, by recursion over the order of factors
@@ -484,6 +485,139 @@ theorem cofibrantReplacement.π_app {t : Triple P} (ht : t ∈ W.support IsZero)
   -- Both sides are now one identification followed by the projection, the sources being
   -- `(W.cofibrantReplacement hwf).obj t` and its value `objOr 0 t` by `cofibrantReplacement_def`.
   rfl
+
+/-! ### The boundary inclusion of the cofibrant replacement -/
+
+/-- On the triples at or below a triple `t` of the support, the cofibrant replacement is the value
+of the recursion at `t`. -/
+theorem toPartial_cofibrantReplacement_insert_factorIio {t : Triple P}
+    (ht : t ∈ W.support IsZero) :
+    (W.cofibrantReplacement hwf).toPartial (insert t (W.factorIio IsZero t)) =
+      (W.replacementStage hwf t).module := by
+  rw [cofibrantReplacement_def,
+    PartialFlowModule.toPartial_extend _ (insert_factorIio_subset_support ht),
+    ← restrict_replacementSupport (hwf := hwf) ht, PartialOver.restrict_module]
+
+/-- On the triples below a triple `t` of the support, the cofibrant replacement agrees with the
+extension by zero of the gluing `FlowModule.replacementBelow` of the values below `t`. -/
+theorem toPartial_cofibrantReplacement_factorIio {t : Triple P} (ht : t ∈ W.support IsZero) :
+    (W.cofibrantReplacement hwf).toPartial (W.factorIio IsZero t) =
+      ((W.replacementBelow hwf t).module.extend
+        (isNextTriple_factorIio ht).isFactorConvex).toPartial (W.factorIio IsZero t) := by
+  have h := congrArg (fun M ↦ M.restrict (Set.subset_insert t (W.factorIio IsZero t)))
+    (toPartial_cofibrantReplacement_insert_factorIio (hwf := hwf) ht)
+  simp only [FlowModule.toPartial_restrict] at h
+  rw [h, PartialFlowModule.toPartial_extend _ subset_rfl, PartialFlowModule.restrict_rfl,
+    replacementStage_eq_extendCylinder ht, PartialOver.extendCylinder_module,
+    PartialFlowModule.Hom.restrict_extendCylinder]
+
+/-- The triples that precede a triple `t` of the support in the order of factors of the cofibrant
+replacement lie below `t`. -/
+theorem mem_factorIio_of_factorLT_cofibrantReplacement {t x : Triple P}
+    (hx : (W.cofibrantReplacement hwf).factorLT IsZero x t) : x ∈ W.factorIio IsZero t :=
+  mem_factorIio.2 (factorLT_of_support_subset
+    (PartialFlowModule.support_extend_subset _ subset_rfl) hx)
+
+/-- The triples that precede a triple `t` of the support in the order of factors of the extension
+by zero of the gluing of the values below `t` lie below `t`. -/
+theorem mem_factorIio_of_factorLT_replacementBelow {t x : Triple P} (ht : t ∈ W.support IsZero)
+    (hx : ((W.replacementBelow hwf t).module.extend
+      (isNextTriple_factorIio ht).isFactorConvex).factorLT IsZero x t) :
+    x ∈ W.factorIio IsZero t :=
+  mem_factorIio.2 (factorLT_of_support_subset
+    (PartialFlowModule.support_extend_subset _ (factorIio_subset_support t)) hx)
+
+/-- At a triple `t` of the support, the boundary colimit of the cofibrant replacement is the
+boundary colimit of the extension by zero of the gluing `FlowModule.replacementBelow` of the
+values below `t`, the source of the map whose mapping cylinder is the object of the cofibrant
+replacement at `t` (`FlowModule.cofibrantReplacement_obj`). The two flow modules agree on the
+triples below `t`, which contain the factors of their boundary strata at `t`, and the
+isomorphism is `FlowModule.boundaryColimitIsoOfToPartialEq`. -/
+noncomputable def cofibrantReplacementBoundaryColimitIso {t : Triple P}
+    (ht : t ∈ W.support IsZero) :
+    (W.cofibrantReplacement hwf).boundaryColimit IsZero t ≅
+      ((W.replacementBelow hwf t).module.extend
+        (isNextTriple_factorIio ht).isFactorConvex).boundaryColimit IsZero t :=
+  boundaryColimitIsoOfToPartialEq (toPartial_cofibrantReplacement_factorIio ht)
+    (fun _ ↦ mem_factorIio_of_factorLT_cofibrantReplacement)
+    (fun _ ↦ mem_factorIio_of_factorLT_replacementBelow ht)
+
+theorem cofibrantReplacementBoundaryColimitIso_def {t : Triple P} (ht : t ∈ W.support IsZero) :
+    cofibrantReplacementBoundaryColimitIso (hwf := hwf) ht =
+      boundaryColimitIsoOfToPartialEq (toPartial_cofibrantReplacement_factorIio ht)
+        (fun _ ↦ mem_factorIio_of_factorLT_cofibrantReplacement)
+        (fun _ ↦ mem_factorIio_of_factorLT_replacementBelow ht) :=
+  (rfl)
+
+/-- On a boundary stratum `s`, the isomorphism `FlowModule.cofibrantReplacementBoundaryColimitIso`
+is the identification of the objects along `s` followed by the colimit injection at `s`. -/
+@[reassoc]
+theorem ι_cofibrantReplacementBoundaryColimitIso_hom {t : Triple P} (ht : t ∈ W.support IsZero)
+    (s : (W.cofibrantReplacement hwf).boundaryStrata IsZero t) :
+    colimit.ι ((W.cofibrantReplacement hwf).boundaryDiagram IsZero t) s ≫
+        (cofibrantReplacementBoundaryColimitIso ht).hom =
+      totalObjFamilyMap (objMapOfToPartialEq (toPartial_cofibrantReplacement_factorIio ht))
+          s.val ≫
+        colimit.ι (((W.replacementBelow hwf t).module.extend
+          (isNextTriple_factorIio ht).isFactorConvex).boundaryDiagram IsZero t)
+          ⟨s.val, boundaryStrata_eq_of_toPartial_eq (toPartial_cofibrantReplacement_factorIio ht)
+            (fun _ ↦ mem_factorIio_of_factorLT_cofibrantReplacement)
+            (fun _ ↦ mem_factorIio_of_factorLT_replacementBelow ht) ▸ s.property⟩ := by
+  rw [cofibrantReplacementBoundaryColimitIso_def, ι_boundaryColimitIsoOfToPartialEq_hom]
+
+/-- At a triple `t` of the support, the boundary inclusion of the cofibrant replacement is the
+inclusion `CochainComplex.mappingCylinder.ι₀` of the source into the mapping cylinder of the step
+at `t` [Pardon2016, §7.4], through the isomorphism of boundary colimits
+`FlowModule.cofibrantReplacementBoundaryColimitIso` and the identification
+`FlowModule.cofibrantReplacement_obj` of the object at `t`. -/
+theorem boundaryInclusion_cofibrantReplacement {t : Triple P} (ht : t ∈ W.support IsZero) :
+    (W.cofibrantReplacement hwf).boundaryInclusion IsZero t =
+      (cofibrantReplacementBoundaryColimitIso ht).hom ≫ CochainComplex.mappingCylinder.ι₀ _ ≫
+        eqToHom (cofibrantReplacement_obj (hwf := hwf) ht).symm := by
+  have hX := toPartial_cofibrantReplacement_insert_factorIio (hwf := hwf) ht
+  have hE := replacementStage_eq_extendCylinder (hwf := hwf) ht
+  have hU : t ∈ insert t (W.factorIio IsZero t) := Set.mem_insert _ _
+  refine boundaryColimit.hom_ext_of_prod_face (fun t₁ t₂ hp h₁ h₂ ↦ ?_) (fun t' k hf h' ↦ ?_)
+  · have hT₁ := mem_factorIio_of_factorLT_cofibrantReplacement (factorLT_of_isProd_left hp h₁ h₂)
+    have hT₂ := mem_factorIio_of_factorLT_cofibrantReplacement (factorLT_of_isProd_right hp h₁ h₂)
+    rw [boundaryProd_comp_boundaryInclusion hp h₁ h₂, cofibrantReplacementBoundaryColimitIso_def,
+      boundaryProd_comp_boundaryColimitIsoOfToPartialEq_hom_assoc _ _ _ hp h₁ h₂,
+      TauCeti.eqToHom_tensorHom_eqToHom, ← Category.assoc (FlowModule.boundaryProd _ _ hp)]
+    refine (conj_eqToHom_iff_heq' _ _ _ _).2 ?_
+    refine (congr_arg_heq (fun M ↦ M.prod hp hU (Set.mem_insert_of_mem t hT₁)
+      (Set.mem_insert_of_mem t hT₂)) hX).trans ?_
+    refine (congr_arg_heq (fun X : W.PartialOver _ ↦ X.module.prod hp hU
+      (Set.mem_insert_of_mem t hT₁) (Set.mem_insert_of_mem t hT₂)) hE).trans ?_
+    rw [PartialOver.extendCylinder_module,
+      (W.replacementBelow hwf t).hom.extendCylinder_prod_self (isNextTriple_factorIio ht) hp hT₁
+        hT₂,
+      PartialFlowModule.Hom.cylinderProd_def]
+    simp only [PartialFlowModule.Hom.extendCylinderObjIso_def,
+      PartialFlowModule.Hom.extendCylinderObjSelfIso_def, PartialFlowModule.extendObjIso_def,
+      PartialFlowModule.objOrIso_inv, eqToIso.hom, eqToIso.inv]
+    rw [TauCeti.eqToHom_tensorHom_eqToHom]
+    -- The second tensor product of identifications is not rewritten by
+    -- `TauCeti.eqToHom_tensorHom_eqToHom`, as its target is read through `extend_obj`.
+    have key {X X' Y Y' Z : CochainComplex (ModuleCat.{w} R) ℤ} (h : X = X') (h' : Y = Y')
+        (g : X' ⊗ Y' ⟶ Z) : (eqToHom h ⊗ₘ eqToHom h') ≫ g ≍ g := by
+      subst h h'
+      simp
+    exact (eqToHom_comp_heq _ _).trans ((key _ _ _).trans (comp_eqToHom_heq _ _))
+  · have hT' := mem_factorIio_of_factorLT_cofibrantReplacement (factorLT_of_isFace hf h')
+    rw [boundaryFace_comp_boundaryInclusion hf h', cofibrantReplacementBoundaryColimitIso_def,
+      boundaryFace_comp_boundaryColimitIsoOfToPartialEq_hom_assoc _ _ _ hf h',
+      ← Category.assoc (FlowModule.boundaryFace _ _ hf)]
+    refine (conj_eqToHom_iff_heq' _ _ _ _).2 ?_
+    refine (congr_arg_heq (fun M ↦ M.face hf hU (Set.mem_insert_of_mem t hT')) hX).trans ?_
+    refine (congr_arg_heq (fun X : W.PartialOver _ ↦ X.module.face hf hU
+      (Set.mem_insert_of_mem t hT')) hE).trans ?_
+    rw [PartialOver.extendCylinder_module,
+      (W.replacementBelow hwf t).hom.extendCylinder_face_self (isNextTriple_factorIio ht) hf hT',
+      PartialFlowModule.Hom.cylinderFace_def]
+    simp only [PartialFlowModule.Hom.extendCylinderObjIso_def,
+      PartialFlowModule.Hom.extendCylinderObjSelfIso_def, PartialFlowModule.extendObjIso_def,
+      PartialFlowModule.objOrIso_inv, eqToIso.hom, eqToIso.inv]
+    exact (eqToHom_comp_heq _ _).trans ((eqToHom_comp_heq _ _).trans (comp_eqToHom_heq _ _))
 
 end Recursion
 
