@@ -33,6 +33,8 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   of `B`. It is inverse to `ThickenedMap.restrictHom`, so the endomorphism monoids of `x` and of
   its restriction are isomorphic (`ThickenedMap.endRestrictMulEquiv`), and `x` has finite
   automorphism group exactly when its restriction has (`ThickenedMap.finite_aut_restrict_iff`).
+* `ThickenedMap.finite_aut_restrict`: for any `A`, empty or not, the restriction of a thickened
+  map with finite automorphism group has finite automorphism group.
 
 ## References
 
