@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ULift
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StandardGenerator
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
 # The disk generator of `Hₘ(ℝᵐ, ℝᵐ ∖ {0})` against the standard local orientation
@@ -61,6 +62,8 @@ The proof puts together three comparisons, each with sign `+1`:
 * `TauCeti.isIso_singularHomologyMap_diskBoundaryPairToComplZero`: in dimension `n + 1`, the
   inclusion `(Dⁿ⁺¹, Sⁿ) ⟶ (ℝⁿ⁺¹, ℝⁿ⁺¹ ∖ {0})` induces an isomorphism on `Hₙ₊₁`, for coefficients
   in any abelian category.
+* `TauCeti.zsmul_singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_injective`:
+  the disk generator of `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ULift.{u} ℤ)` has infinite order, for every `m`.
 
 ## References
 
@@ -180,6 +183,40 @@ theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass (m 
   | succ n =>
     rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ,
       uliftSingularHomologyMap_euclideanSpace_succ]
+
+/-- **The disk generator of `Hₘ(ℝᵐ, ℝᵐ ∖ {0})` has infinite order.** For every `m`, an integer
+multiple of the image of the fundamental class of the disk pair `(Dᵐ, Sᵐ⁻¹)` in
+`Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ULift.{u} ℤ)` determines the integer. -/
+theorem zsmul_singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_injective
+    (m : ℕ) :
+    Function.Injective fun k : ℤ ↦ k • TopPair.singularHomologyMap
+      (diskBoundaryPairToComplZero.{u} m) (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+      (diskFundamentalClass.{u} m) := by
+  intro k l h
+  replace h : k • TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) m (diskFundamentalClass.{u} m) =
+    l • TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m)
+      (ModuleCat.of ℤ (ULift.{u} ℤ)) m (diskFundamentalClass.{u} m) := h
+  cases m with
+  | zero =>
+    rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero,
+      ← map_zsmul, ← map_zsmul] at h
+    have hclopen : IsClopen ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) := by
+      rw [show ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) = Set.univ from
+        Set.eq_univ_of_forall fun x ↦ PiLp.ext fun j ↦ j.down.elim0]
+      exact isClopen_univ
+    have := isIso_localHomologyPointClass_of_isClopen (ModuleCat.of ℤ (ULift.{u} ℤ)) hclopen
+    have h' := congrArg ULift.down
+      ((ModuleCat.mono_iff_injective (localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
+        ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0)).1 inferInstance h)
+    simpa using h'
+  | succ n =>
+    rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ,
+      ← map_zsmul, ← map_zsmul] at h
+    have h' := congrArg ULift.down
+      ((ModuleCat.mono_iff_injective (stdULiftLocalHomologyIso.{u}
+        (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv).1 inferInstance h)
+    simpa using h'
 
 end TauCeti
 
