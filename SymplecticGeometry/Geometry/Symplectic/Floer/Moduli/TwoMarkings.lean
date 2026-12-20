@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Hausdorff
+import Mathlib.Topology.Sequences
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 
 /-!
 # Two markings of one sequence of Floer trajectories
@@ -19,11 +21,29 @@ the merged classes can be chosen with one `k`, `e` and `e'` for every `ν`. The 
 bounds `k` by `r + s`, so there are finitely many such patterns, and one of them occurs for
 infinitely many `ν`.
 
+If moreover the classes obtained from the merged ones by keeping the marks along `e` and along
+`e'` converge for the Gromov topology, to `c₁` and `c₂`, then along a further subsequence the
+points of the marked domains of the merged classes converge in the space of stable curves, which
+is compact and metrizable, to the point of a stable tree `C`. Forgetting marks is continuous on
+that space and agrees with keeping marks on the classes (`markedModuli.markedDomain_restrictMarks`),
+and the space is Hausdorff. So `C`, with the marks outside the range of `markLabelEmbedding e`
+forgotten and the unstable components contracted, has the point of the marked domain of `c₁`,
+and is isomorphic to the marked domain of each representative of `c₁`; likewise for `e'` and
+`c₂`. The contractions `C.contraction (markLabelEmbedding e)` and
+`C.contraction (markLabelEmbedding e')`, followed by these isomorphisms, map `C` onto the two
+limits.
+
 ## Main results
 
 * `SymplecticGeometry.Floer.markedModuli.exists_strictMono_restrictMarks_eq_and_eq`: two
   sequences of classes of marked trajectories with the same trajectories merge, along a
   subsequence, into one sequence of classes with a fixed pattern of kept marks.
+* `SymplecticGeometry.Floer.markedModuli.toModuli_forget_eq_markedDomain`,
+  `SymplecticGeometry.Floer.markedModuli.nonempty_iso_forget_markedDomain`: a limit of the marked
+  domains, with the marks outside the range of `markLabelEmbedding e` forgotten, is the marked
+  domain of the limit of the classes with only the marks along `e` kept.
+* `SymplecticGeometry.Floer.markedModuli.exists_strictMono_tendsto_markedDomain`: the common limit
+  curve of two marked limits, along a subsequence.
 
 ## References
 
@@ -34,9 +54,11 @@ infinitely many `ν`.
 
 public section
 
-open Filter TauCeti
+open Filter TauCeti Topology
 
 namespace SymplecticGeometry
+
+open StableCurve
 
 namespace Floer
 
@@ -85,6 +107,74 @@ theorem exists_strictMono_restrictMarks_eq_and_eq (c : ℕ → markedModuli σ p
   choose d hd hd' hdc hdc' using hPt
   refine ⟨φ, t.1, t.2.1, t.2.2, d, hd, hd', hφ, Nat.lt_succ_iff.1 t.1.isLt,
     hφt 0 ▸ hFcov (φ 0), fun ν ↦ ⟨hdc ν, hdc' ν⟩⟩
+
+variable {m k : ℕ} {e : Fin m ↪ Fin k}
+
+/-- A class of marked trajectories with `m` extra marks has at least three marks: the marked
+domain of a representative is a stable tree of spheres. -/
+theorem three_le_card (c : markedModuli σ p q m) : 3 ≤ Fintype.card (Fin 2 ⊕ Fin m) := by
+  induction c with | h x => exact x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
+
+variable [CompactSpace M] [T2Space M]
+
+/-- **The forgotten limit of the marked domains.** Let `d i` be classes with `k` extra marks
+whose kept marks along `e` are stable, whose marked domains tend to the point of a stable tree
+`C`, and such that keeping their marks along `e` gives classes that tend to `c` for the Gromov
+topology. Then `C`, with the marks outside the range of `markLabelEmbedding e` forgotten and the
+unstable components contracted, has the point of the marked domain of `c`. -/
+theorem toModuli_forget_eq_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
+    {d : ι → markedModuli σ p q k} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
+    (hdC : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 (C.toModuli hC)))
+    {c : markedModuli σ p q m} (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 c)) :
+    (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c.three_le_card) =
+      markedDomain c := by
+  rw [← C.toModuli_forget _ hC c.three_le_card]
+  refine tendsto_nhds_unique ?_ ((continuous_markedDomain.tendsto c).comp hc)
+  refine (((continuous_forget _ c.three_le_card).tendsto _).comp hdC).congr fun i ↦ ?_
+  exact (markedDomain_restrictMarks c.three_le_card ⟨d i, hd i⟩).symm
+
+/-- **The forgotten limit is isomorphic to the marked domain of the limit.** Under the
+hypotheses of `toModuli_forget_eq_markedDomain`, for the class `mk x` of a marked trajectory `x`,
+the tree `C` with the marks outside the range of `markLabelEmbedding e` forgotten is isomorphic to
+the marked domain of `x`. Composed with the contraction `C.contraction (markLabelEmbedding e)`,
+such an isomorphism maps the glued curve of `C` onto that of the marked domain of `x`. -/
+theorem nonempty_iso_forget_markedDomain {ι : Type*} {l : Filter ι} [l.NeBot]
+    {d : ι → markedModuli σ p q k} (hd : ∀ i, d i ∈ restrictMarksSet e)
+    {C : TreeCurve (Fin 2 ⊕ Fin k)} (hC : C.IsStable)
+    (hdC : Tendsto (fun i ↦ markedDomain (d i)) l (𝓝 (C.toModuli hC)))
+    {x : MarkedTrajectory σ p q m}
+    (hc : Tendsto (fun i ↦ restrictMarks ⟨d i, hd i⟩) l (𝓝 (mk x))) :
+    Nonempty ((C.forget (markLabelEmbedding e)).Iso x.markedDomain) := by
+  rw [TreeCurve.nonempty_iso_iff_toModuli_eq (C.isStable_forget _ (mk x).three_le_card)
+    x.isStable_markedDomain,
+    toModuli_forget_eq_markedDomain hd hC hdC hc, markedDomain_mk]
+
+/-- **The common limit curve of two marked limits.** Let `d ν` be classes with `k` extra marks
+whose kept marks along `e : Fin r ↪ Fin k` and along `e' : Fin s ↪ Fin k` are stable, such that
+keeping their marks along `e` gives classes that tend to `c₁` and keeping them along `e'` gives
+classes that tend to `c₂`. Then along a strictly monotone `ψ` the marked domains of the
+`d (ψ ν)` tend to the point of a stable tree `C`, and `C` with the marks outside the range of
+`markLabelEmbedding e` (resp. `markLabelEmbedding e'`) forgotten has the point of the marked
+domain of `c₁` (resp. `c₂`). -/
+theorem exists_strictMono_tendsto_markedDomain {e : Fin r ↪ Fin k} {e' : Fin s ↪ Fin k}
+    (d : ℕ → markedModuli σ p q k) (hd : ∀ ν, d ν ∈ restrictMarksSet e)
+    (hd' : ∀ ν, d ν ∈ restrictMarksSet e') {c₁ : markedModuli σ p q r}
+    {c₂ : markedModuli σ p q s} (h₁ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd ν⟩) atTop (𝓝 c₁))
+    (h₂ : Tendsto (fun ν ↦ restrictMarks ⟨d ν, hd' ν⟩) atTop (𝓝 c₂)) :
+    ∃ (ψ : ℕ → ℕ) (C : TreeCurve (Fin 2 ⊕ Fin k)) (hC : C.IsStable), StrictMono ψ ∧
+      Tendsto (fun ν ↦ markedDomain (d (ψ ν))) atTop (𝓝 (C.toModuli hC)) ∧
+      (C.forget (markLabelEmbedding e)).toModuli (C.isStable_forget _ c₁.three_le_card) =
+        markedDomain c₁ ∧
+      (C.forget (markLabelEmbedding e')).toModuli (C.isStable_forget _ c₂.three_le_card) =
+        markedDomain c₂ := by
+  -- The space of stable curves is compact and metrizable, so the marked domains have a
+  -- convergent subsequence, and its limit is the point of a stable tree.
+  obtain ⟨w, ψ, hψ, hw⟩ := CompactSpace.tendsto_subseq fun ν ↦ markedDomain (d ν)
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+  exact ⟨ψ, C, hC, hψ, hw,
+    toModuli_forget_eq_markedDomain (fun ν ↦ hd (ψ ν)) hC hw (h₁.comp hψ.tendsto_atTop),
+    toModuli_forget_eq_markedDomain (fun ν ↦ hd' (ψ ν)) hC hw (h₂.comp hψ.tendsto_atTop)⟩
 
 end markedModuli
 
