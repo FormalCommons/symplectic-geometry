@@ -22,8 +22,8 @@ from the cone of $\pi_* : C_\bullet(E(Y), E(Y')) \to C_\bullet(B(Y), B(Y'))$ (`c
 chain degree $m$ read in cochain degree $1 - m$) to the relative singular chains of the Borel pair
 $(B(Y), B(Y'))$ placed so that $C_j(B(Y), B(Y'); R)$ sits in cochain degree $-(j+1)$
 (`circleChains.baseChains R`). In that degree the cone is
-$C_{j+1}(E(Y), E(Y')) \oplus C_{j+2}(B(Y), B(Y'))$, so the target is the chains of the orbit pair
-shifted by one against the equivariant chains $C^{S^1}_j$ that the cone holds there.
+$C_{j+1}(E(Y), E(Y')) \oplus C_{j+2}(B(Y), B(Y'))$ and holds the equivariant chains $C^{S^1}_j$, so
+the map sends equivariant chain degree $j$ to chain degree $j$ of the orbit pair.
 
 The map is built from the Borel line bundle $L_Y$ (`Circle/LineBundle/`) and its Thom cocycle
 $\tau$ (`SymplecticGeometry.circleBorel.thomCocycle`), read as an absolute cochain of the total
@@ -88,7 +88,8 @@ variable (R : Type u) [CommRing R]
 /-- **The Thom cocycle as an absolute cochain.** The cochain of degree `finrank ℝ (ULift ℂ)`, that
 is `2`, of the total space of the Borel line bundle of `P` with coefficients in `R`: the image of
 the relative cocycle `thomCocycle R P` of the Thom pair under the quotient map from absolute to
-relative chains. It vanishes on chains of the complement of the zero section. -/
+relative chains. So it vanishes on chains of the complement of the zero section, such as those of
+the unit circle bundle (`chainComplexMap_sphereBundleIncl_comp_thomCochain`). -/
 def thomCochain (P : CirclePair.{u}) :
     ((TopCat.toSSet.obj (lineBundlePair.obj P).fst).chainComplex (ModuleCat.of R R)).X
       (finrank ℝ (ULift.{u} ℂ)) ⟶ ModuleCat.of R R :=
