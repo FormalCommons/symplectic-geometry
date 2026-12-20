@@ -37,6 +37,8 @@ the form that `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPai
 * `SymplecticGeometry.exists_lipschitzOnWith_slice`: the slicing, with Lipschitz constants as
   close to `‖σ‖` as wanted, the description of each slice as a graph, and the continuity in the
   parameter.
+* `SymplecticGeometry.exists_lipschitzOnWith_slice_forall_radius`: the same, with `ε` and the
+  ratio of the radii independent of the radius, by rescaling.
 
 ## Implementation notes
 
@@ -258,6 +260,99 @@ theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
     exact ((continuous_subtypeVal.comp (continuous_fst.comp continuous_snd)).continuousOn.add
       (σ.continuous.comp (continuous_snd.comp continuous_snd)).continuousOn).add
       (T.continuous.comp_continuousOn (hfu.sub (continuous_subtypeVal.comp_continuousOn hU')))
+
+/-- **Slicing a perturbed transverse subspace, at every scale.** The form of
+`exists_lipschitzOnWith_slice` in which `ε` and the ratio `δ` of the radii do not depend on the
+radius `ρ`. Let `V`, `W`, `C` and `σ` be as there. For every `L > ‖σ‖` there are `ε > 0` and
+`δ > 0` such that for every radius `ρ > 0` the following holds. Let `f p : V → Eₛ × Eᵤ`, for
+`p ∈ A`, be maps with `f p - id` `ε`-Lipschitz on the closed ball of radius `ρ` of `V` and
+`‖f p 0‖ ≤ ε * ρ`, continuous in `p` at each point of that ball. Then there are maps
+`γ p s : Eᵤ → Eₛ`, for `s ∈ W`, with the properties of `exists_lipschitzOnWith_slice` on the
+closed balls of radius `δ * ρ`. -/
+theorem exists_lipschitzOnWith_slice_forall_radius {V : Submodule ℝ (Eₛ × Eᵤ)}
+    (hV : V ⊔ LinearMap.range (LinearMap.inl ℝ Eₛ Eᵤ) = ⊤) {C : Submodule ℝ Eₛ}
+    (hC : IsCompl (V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) C) :
+    ∃ σ : Eᵤ →L[ℝ] Eₛ, (∀ z, σ z ∈ C ∧ (σ z, z) ∈ V) ∧
+    ∀ L > ‖σ‖₊, ∃ ε : ℝ≥0, 0 < ε ∧ ∃ δ > (0 : ℝ), ∀ ρ > (0 : ℝ),
+      ∀ {P : Type*} [TopologicalSpace P] {A : Set P} {f : P → V → Eₛ × Eᵤ},
+      (∀ p ∈ A, LipschitzOnWith ε (fun v ↦ f p v - v) (closedBall 0 ρ)) →
+      (∀ p ∈ A, ‖f p 0‖ ≤ ε * ρ) →
+      (∀ v ∈ closedBall (0 : V) ρ, ContinuousOn (fun p ↦ f p v) A) →
+      ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ Eᵤ) → Eᵤ → Eₛ,
+        (∀ p ∈ A, ∀ s ∈ closedBall 0 (δ * ρ),
+          LipschitzOnWith L (γ p s) (closedBall 0 (δ * ρ))) ∧
+        (∀ p ∈ A, ∀ s ∈ closedBall 0 (δ * ρ), ∀ z ∈ closedBall (0 : Eᵤ) (δ * ρ),
+          (γ p s z, z) ∈ f p '' closedBall 0 ρ ∧ γ p s z - s ∈ C) ∧
+        (∀ p ∈ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) (δ * ρ),
+          ∀ v ∈ closedBall 0 ρ, (f p v).1 - s ∈ C →
+          (f p v).2 ∈ closedBall 0 (δ * ρ) → γ p s (f p v).2 = (f p v).1) ∧
+        ContinuousOn (fun q : P × V.comap (LinearMap.inl ℝ Eₛ Eᵤ) × Eᵤ ↦ γ q.1 q.2.1 q.2.2)
+          (A ×ˢ closedBall 0 (δ * ρ) ×ˢ closedBall 0 (δ * ρ)) := by
+  obtain ⟨σ, hσ, H⟩ := exists_lipschitzOnWith_slice hV hC
+  refine ⟨σ, hσ, fun L hL ↦ ?_⟩
+  obtain ⟨ε, hε, δ, hδ, H⟩ := H L hL 1 one_pos
+  refine ⟨ε, hε, δ, hδ, fun ρ hρ P _ A f hlip h0 hcont ↦ ?_⟩
+  -- Rescale by `ρ`: `F p v = ρ⁻¹ • f p (ρ • v)` satisfies the hypotheses for the radius `1`.
+  have hρa : ∀ t a : ℝ, ρ * t ≤ a * ρ ↔ t ≤ a := fun t a ↦ by
+    rw [mul_comm ρ, mul_le_mul_iff_left₀ hρ]
+  have hρa' : ∀ t a : ℝ, ρ⁻¹ * t ≤ a ↔ t ≤ a * ρ := fun t a ↦ by
+    rw [inv_mul_le_iff₀ hρ, mul_comm]
+  have hsmul : ∀ (x : V) (a : ℝ), ρ • x ∈ closedBall 0 (a * ρ) ↔ x ∈ closedBall 0 a :=
+    fun x a ↦ by simp only [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg hρ.le, hρa]
+  have hball : ∀ v : V, v ∈ closedBall 0 1 → ρ • v ∈ closedBall 0 ρ :=
+    fun v hv ↦ by simpa using (hsmul v 1).2 hv
+  have hinv : ∀ (x : V) (a : ℝ), ρ⁻¹ • x ∈ closedBall 0 a ↔ x ∈ closedBall 0 (a * ρ) :=
+    fun x a ↦ by simp only [mem_closedBall_zero_iff, norm_smul, norm_inv,
+      Real.norm_of_nonneg hρ.le, hρa']
+  have hinvW : ∀ (x : V.comap (LinearMap.inl ℝ Eₛ Eᵤ)) (a : ℝ),
+      ρ⁻¹ • x ∈ closedBall 0 a ↔ x ∈ closedBall 0 (a * ρ) :=
+    fun x a ↦ by simp only [mem_closedBall_zero_iff, norm_smul, norm_inv,
+      Real.norm_of_nonneg hρ.le, hρa']
+  have hinvE : ∀ (x : Eᵤ) (a : ℝ), ρ⁻¹ • x ∈ closedBall 0 a ↔ x ∈ closedBall 0 (a * ρ) :=
+    fun x a ↦ by simp only [mem_closedBall_zero_iff, norm_smul, norm_inv,
+      Real.norm_of_nonneg hρ.le, hρa']
+  set F : P → V → Eₛ × Eᵤ := fun p v ↦ ρ⁻¹ • f p (ρ • v)
+  have hF : ∀ p v, F p (ρ⁻¹ • v) = ρ⁻¹ • f p v := fun p v ↦ by simp [F, smul_inv_smul₀ hρ.ne']
+  obtain ⟨γ, hγL, hγ, hγu, hγc⟩ := H (f := F)
+    (fun p hp ↦ lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ by
+      have h := lipschitzOnWith_iff_norm_sub_le.1 (hlip p hp) (hball x hx) (hball y hy)
+      have he : F p x - x - (F p y - y) =
+          ρ⁻¹ • (f p (ρ • x) - ↑(ρ • x) - (f p (ρ • y) - ↑(ρ • y))) := by
+        simp [F, smul_sub, inv_smul_smul₀ hρ.ne']
+      rw [he, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hρ.le)]
+      -- `rw [← smul_sub]` does not see the scalar action on `V` as the one of `smul_sub`.
+      have hd : ‖ρ • x - ρ • y‖ = ρ * ‖x - y‖ := by
+        rw [show ρ • x - ρ • y = ρ • (x - y) from (smul_sub ρ x y).symm, norm_smul,
+          Real.norm_of_nonneg hρ.le]
+      calc _ ≤ ρ⁻¹ * (ε * ‖ρ • x - ρ • y‖) := mul_le_mul_of_nonneg_left h (by positivity)
+        _ = ε * ‖x - y‖ := by rw [hd]; field_simp)
+    (fun p hp ↦ by
+      simp only [F, smul_zero, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hρ.le)]
+      calc _ ≤ ρ⁻¹ * (ε * ρ) := by gcongr; exact h0 p hp
+        _ = ε := by field_simp)
+    (fun v hv ↦ (hcont _ (hball v hv)).const_smul ρ⁻¹)
+  refine ⟨fun p s z ↦ ρ • γ p (ρ⁻¹ • s) (ρ⁻¹ • z), fun p hp s hs ↦ ?_, fun p hp s hs z hz ↦ ?_,
+    fun p hp s hs v hv hvC hvz ↦ ?_, ?_⟩
+  · refine lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ ?_
+    have h := lipschitzOnWith_iff_norm_sub_le.1 (hγL p hp _ ((hinvW s δ).2 hs))
+      ((hinvE x δ).2 hx) ((hinvE y δ).2 hy)
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg (inv_nonneg.2 hρ.le)] at h
+    rw [← smul_sub, norm_smul, Real.norm_of_nonneg hρ.le]
+    calc _ ≤ ρ * (L * (ρ⁻¹ * ‖x - y‖)) := by gcongr
+      _ = L * ‖x - y‖ := by field_simp
+  · obtain ⟨⟨v, hv, hfv⟩, hC'⟩ := hγ p hp _ ((hinvW s δ).2 hs) _ ((hinvE z δ).2 hz)
+    refine ⟨⟨ρ • v, hball v hv, ?_⟩, ?_⟩
+    · have h := congrArg (ρ • ·) hfv
+      simpa [F, smul_inv_smul₀ hρ.ne'] using h
+    · have h := C.smul_mem ρ hC'
+      simpa [smul_sub, smul_inv_smul₀ hρ.ne'] using h
+  · have h := hγu p hp _ ((hinvW s δ).2 hs) (ρ⁻¹ • v) ((hinv v 1).2 (by simpa using hv))
+      (by simpa [hF, ← smul_sub] using C.smul_mem ρ⁻¹ hvC) (by simpa [hF] using (hinvE _ δ).2 hvz)
+    simp only [hF, Prod.smul_fst, Prod.smul_snd] at h
+    simp [h, smul_inv_smul₀ hρ.ne']
+  · refine (hγc.comp (by fun_prop : Continuous fun q : P × V.comap (LinearMap.inl ℝ Eₛ Eᵤ) × Eᵤ ↦
+      (q.1, ρ⁻¹ • q.2.1, ρ⁻¹ • q.2.2)).continuousOn ?_).const_smul ρ
+    exact fun q hq ↦ ⟨hq.1, (hinvW _ δ).2 hq.2.1, (hinvE _ δ).2 hq.2.2⟩
 
 end SymplecticGeometry
 
