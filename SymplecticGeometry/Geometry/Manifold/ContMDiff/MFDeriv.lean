@@ -8,6 +8,7 @@ module
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Topology.FiberBundle.Prod
+import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.VectorBundle.Section
 
 /-!
@@ -35,6 +36,12 @@ Let `f : P → N` be `C¹` at a point `x₀` and let `w` be a field of tangent v
 `(v, t) ↦ df_x v + t • w x`, from `T_x P × 𝕜` to `T_{f x} N`, form a map of total spaces that is
 continuous over `x₀`, and so over any open set on which these hypotheses hold.
 
+## The differential of a family in a fixed tangent chart
+
+For a family `f : P → N → M` that is jointly `C^n` and a `C^m` map `g : P → N`, `m + 1 ≤ n`, the
+differential `x ↦ mfderiv I I' (f x) (g x)` read in the tangent coordinates at fixed base points is
+`C^m`, for any source base point whose chart contains `g x₀`, not only `g x₀` itself.
+
 ## Main results
 
 * `ContMDiffAt.fderiv_left`: the counterpart, for the first factor, of Tau Ceti's
@@ -50,6 +57,9 @@ continuous over `x₀`, and so over any open set on which these hypotheses hold.
   trivial line bundle to the tangent bundle of `N` is continuous over a point `x₀`, if `f` is
   `C¹` at `x₀` and `x ↦ (f x, w x)` is continuous at `x₀`, and over an open set `W` on which
   both hold.
+* `ContMDiffWithinAt.mfderiv_inCoordinates`: the differential of a jointly `C^n` family along a
+  `C^m` map `g`, `m + 1 ≤ n`, read in the tangent coordinates at a base point `p` of the source and
+  at `f x₀ (g x₀)`, is `C^m` within a set at `x₀` when the chart at `p` contains `g x₀`.
 
 The proof of `ContMDiffAt.fderiv_left` swaps the two factors and applies
 `ContMDiffAt.fderiv_right`, as the proof of Tau Ceti's `ContMDiffAt.deriv_uncurry` does for a
@@ -57,7 +67,11 @@ scalar parameter. The push-forward lemmas apply Tau Ceti's
 `ContMDiffWithinAt.mfderiv_apply_sectionAlong` and then change the base point of the image.
 The continuity of `(v, t) ↦ df_x v + t • w x` adds Mathlib's tangent map of `f`, read on the
 first component of the product bundle, to `t • w x`, read on the second, by Tau Ceti's
-`ContinuousAt.add_totalSpace`.
+`ContinuousAt.add_totalSpace`. The regularity of the differential in a fixed tangent chart applies
+Mathlib's `ContMDiffWithinAt.mfderivWithin`, which reads it in the tangent coordinates at `g x₀`,
+and changes the source base point from `g x₀` to `p` by Tau Ceti's
+`ContinuousLinearMap.inCoordinates_eq_coordChangeL_comp`; the proof follows that of Tau Ceti's
+`ContMDiffAt.mfderiv_inTangentCoordinates`, which does this for a single map.
 -/
 
 public section
@@ -211,5 +225,64 @@ theorem ContMDiffOn.continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton {f 
     (hw.continuousAt (hW.mem_nhds hv))).continuousWithinAt
 
 end Coprod
+
+section FixedChart
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I : ModelWithCorners 𝕜 E' H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {H'' : Type*} [TopologicalSpace H''] {I' : ModelWithCorners 𝕜 F' H''}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H'' M]
+
+/-- Let `f : P → N → M` be a family of maps that is jointly `C^n` within `t ×ˢ univ` at
+`(x₀, g x₀)`, and let `g : P → N` be `C^m` within `t` at `x₀ ∈ t`, with `m + 1 ≤ n`. Then the
+differential `x ↦ mfderiv I I' (f x) (g x)`, read in the tangent coordinates at a base point `p`
+whose chart contains `g x₀` and at `f x₀ (g x₀)`, is `C^m` within `t` at `x₀`.
+
+This is Mathlib's `ContMDiffWithinAt.mfderivWithin`, which reads the differential in the tangent
+coordinates at `g x₀` itself, with the source base point moved to `p` by a coordinate change of
+the tangent bundle, as in Tau Ceti's `ContMDiffAt.mfderiv_inTangentCoordinates` for a single
+map. -/
+theorem ContMDiffWithinAt.mfderiv_inCoordinates [IsManifold I (m + 1) N]
+    [IsManifold I' (m + 1) M] {x₀ : P} {f : P → N → M} {g : P → N} {t : Set P}
+    (hf : ContMDiffWithinAt (J.prod I) I' n (Function.uncurry f) (t ×ˢ Set.univ) (x₀, g x₀))
+    (hg : ContMDiffWithinAt J I m g t x₀) (hx₀ : x₀ ∈ t) (hmn : m + 1 ≤ n) {p : N}
+    (hp : g x₀ ∈ (chartAt H' p).source) :
+    haveI : IsManifold I 1 N := .of_le (n := m + 1) le_add_self
+    haveI : IsManifold I' 1 M := .of_le (n := m + 1) le_add_self
+    ContMDiffWithinAt J 𝓘(𝕜, E' →L[𝕜] F') m
+      (fun x ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) F' (TangentSpace I') p (g x)
+        (f x₀ (g x₀)) (f x (g x)) (mfderiv I I' (f x) (g x))) t x₀ := by
+  have : IsManifold I 1 N := .of_le (n := m + 1) le_add_self
+  have : IsManifold I' 1 M := .of_le (n := m + 1) le_add_self
+  let := TangentBundle.contMDiffVectorBundle (I := I) (M := N) (n := m)
+  let := TangentBundle.contMDiffVectorBundle (I := I') (M := M) (n := m)
+  set q := f x₀ (g x₀)
+  let e₀ := trivializationAt E' (TangentSpace I : N → Type _) p
+  let e₁ := trivializationAt E' (TangentSpace I : N → Type _) (g x₀)
+  let e' := trivializationAt F' (TangentSpace I' : M → Type _) q
+  have hA₀ := hf.mfderivWithin hg hx₀ (Set.mapsTo_univ _ _) hmn uniqueMDiffOn_univ
+  simp only [mfderivWithin_univ] at hA₀
+  have hF : ContMDiffWithinAt J I' m (fun x ↦ f x (g x)) t x₀ :=
+    (hf.of_le (le_self_add.trans hmn)).comp (f := fun x ↦ (x, g x)) x₀
+      (contMDiffWithinAt_id.prodMk hg) fun x hx ↦ ⟨hx, Set.mem_univ _⟩
+  have hp₀ : g x₀ ∈ e₀.baseSet := hp
+  have hp₁ : g x₀ ∈ e₁.baseSet := mem_baseSet_trivializationAt _ _ _
+  have hq : q ∈ e'.baseSet := mem_baseSet_trivializationAt _ _ _
+  -- the coordinate change of the source from `p` to `g x₀`, and of the target from `q` to itself
+  have hsource := hg.coordChangeL hp₀ hp₁
+  have htarget := hF.coordChangeL hq hq
+  refine (htarget.clm_comp (hA₀.clm_comp hsource)).congr_of_eventuallyEq ?_ ?_
+  · filter_upwards [hg.continuousWithinAt.preimage_mem_nhdsWithin (e₀.open_baseSet.mem_nhds hp₀),
+      hg.continuousWithinAt.preimage_mem_nhdsWithin (e₁.open_baseSet.mem_nhds hp₁),
+      hF.continuousWithinAt.preimage_mem_nhdsWithin (e'.open_baseSet.mem_nhds hq)]
+      with x hx₀' hx₁' hy'
+    exact ContinuousLinearMap.inCoordinates_eq_coordChangeL_comp (x₀ := p) (x₁ := g x₀)
+      (y₀ := q) (y₁ := q) (mfderiv I I' (f x) (g x)) hx₀' hx₁' hy' hy'
+  · exact ContinuousLinearMap.inCoordinates_eq_coordChangeL_comp (x₀ := p) (x₁ := g x₀)
+      (y₀ := q) (y₁ := q) (mfderiv I I' (f x₀) (g x₀)) hp₀ hp₁ hq hq
+
+end FixedChart
 
 end

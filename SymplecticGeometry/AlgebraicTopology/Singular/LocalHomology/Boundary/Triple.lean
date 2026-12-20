@@ -46,6 +46,7 @@ positive degree go through the triple built here.
 ## Main definitions
 
 * `TauCeti.IsCollar.collarSegment`: the segment `c ({z} × [0, 1 / 2])` of the collar.
+* `TauCeti.IsCollar.collarSegmentPath`: the path in the segment from `c (z, 1 / 2)` down to `z`.
 * `TauCeti.IsCollar.collarSegmentTriple`: the triple `(X, X ∖ {c (z, 1 / 2)}, X ∖ σ)`.
 * `TauCeti.IsCollar.collarSegmentTripleInnerMap`: the inclusion of `(D, D ∖ {z})` into the inner
   pair of that triple.
@@ -288,6 +289,32 @@ lemma isClosed_collarSegment [T2Space X] : IsClosed (collarSegment c z) :=
 /-- The base point `z` lies on the segment `c ({z} × [0, 1 / 2])` of the collar. -/
 lemma coe_mem_collarSegment : (z : X) ∈ collarSegment c z :=
   (mem_collarSegment_iff c z).2 ⟨⟨0, by norm_num⟩, by norm_num, hc.apply_zero z⟩
+
+/-- The path in `X` from the top `c (z, 1 / 2)` of the segment of the collar down to `z`: at time
+`s` it is `c (z, (1 - s) / 2)`. -/
+def collarSegmentPath : Path (c (z, CollarModel.half)) (z : X) where
+  toFun s := c (z,
+    ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩)
+  continuous_toFun := hc.isOpenEmbedding.continuous.comp <| continuous_const.prodMk <| by fun_prop
+  source' := congrArg (fun t ↦ c (z, t)) (Subtype.ext (by simp [CollarModel.coe_half]))
+  target' := by
+    simp only [Icc.coe_one, sub_self, zero_div]
+    exact hc.apply_zero z
+
+/-- At time `s`, the path `TauCeti.IsCollar.collarSegmentPath hc z` is at the point
+`c (z, (1 - s) / 2)` of the collar. -/
+@[simp]
+lemma collarSegmentPath_apply (s : unitInterval) :
+    collarSegmentPath hc z s = c (z,
+      ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩) :=
+  (rfl)
+
+/-- The path `TauCeti.IsCollar.collarSegmentPath hc z` runs in the segment
+`c ({z} × [0, 1 / 2])` of the collar. -/
+lemma collarSegmentPath_mem_collarSegment (s : unitInterval) :
+    collarSegmentPath hc z s ∈ collarSegment c z := by
+  rw [collarSegmentPath_apply, mem_collarSegment_iff]
+  exact ⟨_, by linarith [unitInterval.nonneg s], rfl⟩
 
 /-- If a subset `N` meets the segment `c ({z} × [0, 1 / 2])` of the collar at most in `z`, then
 the top `c (z, 1 / 2)` of the segment is not in `N`. -/
