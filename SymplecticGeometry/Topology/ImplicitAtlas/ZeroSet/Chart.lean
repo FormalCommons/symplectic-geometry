@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
 # The thickened section in a chart and a trivialization
@@ -33,6 +34,13 @@ point `b₀` of `B`, the extended chart `φ = extChartAt IB b₀` and the trivia
   (`SectionThickeningIndex.isOpenEmbedding_thickeningChart_symm`) whose range is
   `thickeningChartSource s I b₀`, so that a chart of `thickeningInChart s I b₀` lifts to one of
   `X_I` by `OpenPartialHomeomorph.liftOpenEmbedding`.
+* `surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart` (in the same
+  namespace): at a point `x = (b, v)` of `X_I` over `φ.source ∩ e.baseSet` with `b` an interior
+  point of `B`, where `s` is differentiable, the linearization of `s_I` is onto exactly when
+  `fderiv ℝ f_I (φ b, v)` is onto `F`, for a model `IB` of any kind.
+* `SectionThickeningIndex.mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart`: for `B`
+  modelled on the half-space, the same point is regular exactly when `fderiv ℝ f_I (φ b, v)` is
+  onto `F`.
 
 This is the reduction, in the proof of Pardon's Proposition 5.3.4, of the atlas of a section to
 that of a map on an open subset of a vector space, which is Tau Ceti's
@@ -77,6 +85,15 @@ theorem thickenedSectionInChart_apply (b₀ : B) (q : EB × ((α : I) → Obstru
       thickenedSection s I ((extChartAt IB b₀).symm q.1, q.2)⟩).2 :=
   (rfl)
 
+omit [VectorBundle ℝ F V] in
+/-- The map `f_I` is the fibre coordinate `p ↦ (e ⟨p.1, s_I p⟩).2` of the thickened section in
+`e`, composed with `Prod.map φ⁻¹ id : (y, v) ↦ (φ⁻¹ y, v)`. -/
+theorem thickenedSectionInChart_eq_comp (b₀ : B) :
+    thickenedSectionInChart s I b₀ =
+      (fun p ↦ (trivializationAt F V b₀ ⟨p.1, thickenedSection s I p⟩).2) ∘
+        Prod.map (extChartAt IB b₀).symm (id : ((α : I) → Obstruction α.val) → _) :=
+  funext (thickenedSectionInChart_apply b₀)
+
 /-- Over the base set of the trivialization, `f_I` vanishes at `(y, v)` exactly when the thickened
 section vanishes at `(φ⁻¹ y, v)`. -/
 theorem thickenedSectionInChart_eq_zero_iff {b₀ : B} {q : EB × ((α : I) → Obstruction α.val)}
@@ -108,11 +125,7 @@ theorem contDiffWithinAt_thickenedSectionInChart {n : WithTop ℕ∞} (hn : n �
       ((ContinuousLinearMap.fst ℝ EB _).contMDiff q).contMDiffWithinAt
       fun _ hy ↦ (mem_prod.1 hy).1).prodMk
       ((ContinuousLinearMap.snd ℝ EB _).contMDiff q).contMDiffWithinAt
-  have heq : thickenedSectionInChart s I b₀ =
-      (fun p ↦ (trivializationAt F V b₀ ⟨p.1, thickenedSection s I p⟩).2) ∘
-        fun q : EB × ((α : I) → Obstruction α.val) ↦ ((extChartAt IB b₀).symm q.1, q.2) :=
-    funext (thickenedSectionInChart_apply b₀)
-  rw [heq, ← contMDiffWithinAt_iff_contDiffWithinAt]
+  rw [thickenedSectionInChart_eq_comp, ← contMDiffWithinAt_iff_contDiffWithinAt]
   exact hg.comp_contMDiffWithinAt q hφ
 
 /-! ### The thickening in a chart -/
@@ -248,6 +261,80 @@ theorem range_thickeningChart_symm (b₀ : B) :
       ((thickeningChart s I b₀).symm q : thickening s I)) = thickeningChartSource s I b₀ := by
   rw [range_comp' Subtype.val, (thickeningChart s I b₀).symm.surjective.range_eq, image_univ,
     Subtype.range_coe]
+
+/-! ### Regularity at interior points in a chart -/
+
+/-- **Transversality in a chart at an interior point.** Let `B` be a `C¹` manifold and `V` a `C¹`
+vector bundle, and let `x = (b, v)` be a point of `X_I` with `b` an interior point of `B` in the
+source of `φ = extChartAt IB b₀` and in the base set of `e = trivializationAt F V b₀`, at which `s`
+is differentiable. Then the linearization of `s_I` at `x` is onto `V b` exactly when the derivative
+of `f_I` at `(φ b, v)` is onto `F`. -/
+theorem surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
+    [IsManifold IB 1 B] [ContMDiffVectorBundle 1 F V IB] {b₀ : B} (x : thickening s I)
+    (hφ : x.val.1 ∈ (extChartAt IB b₀).source)
+    (he : x.val.1 ∈ (trivializationAt F V b₀).baseSet) (hint : IB.IsInteriorPoint x.val.1)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b'))
+      x.val.1) :
+    Surjective (TauCeti.sectionLinearization (F := F)
+      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst (thickenedSection s I) x.val) ↔
+      Surjective (fderiv ℝ (thickenedSectionInChart s I b₀)
+        (extChartAt IB b₀ x.val.1, x.val.2)) := by
+  obtain ⟨⟨b, v⟩, hx⟩ := x
+  obtain ⟨hb, hx0⟩ := mem_thickening.1 hx
+  dsimp only at hφ he hint hs hb ⊢
+  have hg := mdifferentiableAt_trivialization_thickenedSection (I := I)
+    (trivializationAt F V b₀) (p := (b, v)) he hb hs
+  rw [TauCeti.surjective_sectionLinearization_iff continuousAt_fst he hg hx0]
+  -- The chain rule for `f_I = g ∘ P`, with `g` the fibre coordinate of `s_I` in `e` and
+  -- `P = Prod.map φ⁻¹ id`, whose derivative at `(φ b, v)` is onto since `b` is interior.
+  have hψ' := isInvertible_mfderiv_extChartAt_symm_of_isInteriorPoint hφ hint
+  have hψ := mdifferentiableAt_of_isInvertible_mfderiv hψ'
+  have hP : MDifferentiableAt 𝓘(ℝ, EB × ((α : I) → Obstruction α.val))
+      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (Prod.map (extChartAt IB b₀).symm id)
+      (extChartAt IB b₀ b, v) := by
+    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod]
+    exact hψ.prodMap mdifferentiableAt_id
+  have hbv : Prod.map (extChartAt IB b₀).symm id (extChartAt IB b₀ b, v) = (b, v) :=
+    Prod.ext ((extChartAt IB b₀).left_inv hφ) rfl
+  have key := mvfderiv_comp_of_eq hg hP hbv
+  rw [← thickenedSectionInChart_eq_comp, mvfderiv_eq_fderiv] at key
+  have hPs : Surjective (mfderiv 𝓘(ℝ, EB × ((α : I) → Obstruction α.val))
+      (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (Prod.map (extChartAt IB b₀).symm id)
+      (extChartAt IB b₀ b, v)) := by
+    rw [modelWithCornersSelf_prod, ← chartedSpaceSelf_prod,
+      mfderiv_prodMap hψ mdifferentiableAt_id, mfderiv_id]
+    exact hψ'.surjective.prodMap surjective_id
+  rw [← hbv]
+  have h1 := congrArg DFunLike.coe key
+  rw [ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
+    ContinuousLinearEquiv.coe_coe] at h1
+  rw [← Surjective.of_comp_iff _ hPs, ← h1,
+    Surjective.of_comp_iff _ (NormedSpace.fromTangentSpace _).surjective]
+
+/-- **Regularity in a chart at an interior point.** Let `B` be a `C¹` manifold modelled on the
+half-space `𝓡∂ (d + 1)` and `V` a `C¹` vector bundle, and let `x = (b, v)` be a point of `X_I` with
+`b` an interior point of `B` in the source of `φ = extChartAt (𝓡∂ (d + 1)) b₀` and in the base set
+of `e = trivializationAt F V b₀`, at which `s` is differentiable. Then `x` is a regular point of
+`X_I` exactly when the derivative of `f_I` at `(φ b, v)` is onto `F`; the condition of
+`regLocus` over the boundary of `B` does not apply, since `b` is not a boundary point. -/
+theorem mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart {d : ℕ}
+    {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
+    [IsManifold (𝓡∂ (d + 1)) 1 B] {V : B → Type*} [TopologicalSpace (TotalSpace F V)]
+    [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)] [∀ b, TopologicalSpace (V b)]
+    [FiberBundle F V] [VectorBundle ℝ F V] [ContMDiffVectorBundle 1 F V (𝓡∂ (d + 1))]
+    {s : (b : B) → V b} {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b₀ : B}
+    (x : thickening s I) (hφ : x.val.1 ∈ (extChartAt (𝓡∂ (d + 1)) b₀).source)
+    (he : x.val.1 ∈ (trivializationAt F V b₀).baseSet)
+    (hint : (𝓡∂ (d + 1)).IsInteriorPoint x.val.1)
+    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+      (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.1) :
+    x ∈ regLocus s I ↔ Surjective (fderiv ℝ (thickenedSectionInChart s I b₀)
+      (extChartAt (𝓡∂ (d + 1)) b₀ x.val.1, x.val.2)) := by
+  rw [mem_regLocus, ← surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
+    x hφ he hint hs]
+  -- `h` says that `b` lies in `(𝓡∂ (d + 1)).boundary B`, which is the set of boundary points.
+  exact and_iff_left fun h ↦
+    ((ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint _).1 hint h).elim
 
 end SectionThickeningIndex
 
