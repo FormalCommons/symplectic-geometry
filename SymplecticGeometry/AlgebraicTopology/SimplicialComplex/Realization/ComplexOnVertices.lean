@@ -219,9 +219,11 @@ end Map
 theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
     (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
     (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
-      ⟨Subtype.map _root_.id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩ := by
+      ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
+        (t := {x | x.val.support ∈ Q}) fun _ hx ↦ h hx := by
   ext x : 2
-  simp
+  rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply]
+  exact (ContinuousMap.inclusion_apply_coe (s := {y : Realization K | y.val.support ∈ P}) _ x).symm
 
 end PreAbstractSimplicialComplex
 
