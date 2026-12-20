@@ -11,19 +11,20 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
 /-!
 # The cohomology sheaf of the relative cone on `OnePoint X`
 
-Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `X ⊆ M` closed (hence weakly locally
-compact, which an instance argument records), `N` a tame boundary subset of `M` and `S` a module.
+Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `X ⊆ M` closed, `N` a tame boundary
+subset of `M` and `S` a module.
 The relative cone K-presheaf `relativeConeKPresheaf S X N (n + 1)` on the one-point
 compactification `OnePoint X` is pure
 (`SymplecticGeometry.isPure_relativeConeKPresheaf`), so its cohomology in degree `0` is a K-sheaf
 (Tau Ceti's `TopCat.KPresheaf.IsPure.isKSheaf_homology_zero`), and hence a sheaf on `OnePoint X`
-through `TopCat.sheafEquivKSheaf`. This file defines both as cases of
-`SymplecticGeometry.relativeConeHomologyZeroKSheafOf` and
-`SymplecticGeometry.relativeConeHomologyZeroSheafOf`, along the support map
-`SymplecticGeometry.relativeConeSupport X`, as `SymplecticGeometry.relativeConeHomologyZeroKSheaf`
-and `SymplecticGeometry.relativeConeHomologyZeroSheaf` on `M` are along
-`TopologicalSpace.Compacts.coeOrderHom`, and compares their pullbacks to `X` with those of the
-latter two.
+through `TopCat.sheafEquivKSheaf`. This file defines both as
+`TopCat.KPresheaf.IsPure.homologyZeroKSheaf` and `TopCat.KPresheaf.IsPure.homologyZeroSheaf` of
+that pure cone, as `SymplecticGeometry.relativeConeHomologyZeroKSheaf` and
+`SymplecticGeometry.relativeConeHomologyZeroSheaf` on `M` are of the pure cone on `M`, and
+compares their pullbacks to `X` with those of the latter two. Since `X` is closed in the locally
+compact `M`, it is weakly locally compact (`IsClosed.weaklyLocallyCompactSpace`), so that
+`OnePoint X` is Hausdorff; the declarations derive this from `hX` in their types where these
+mention K-sheaves on `OnePoint X`, and take no instance argument for it.
 
 At the point at infinity the support `K ∩ X` of `{∞}` is empty, so both complexes of relative
 chains in the cone are those of a space modulo itself, and the stalk vanishes. Over `X`, the cone
@@ -78,28 +79,30 @@ namespace SymplecticGeometry
 
 variable {M : Type w} [TopologicalSpace M] {X N : Set M} {n : ℕ} [T2Space M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
-  [WeaklyLocallyCompactSpace X]
 
 /-- The K-sheaf on the one-point compactification `OnePoint X` of a closed subset `X` of a
 Hausdorff `(n + 1)`-manifold with boundary `M` of the cohomology in degree `0` of the relative
 cone, for a tame boundary subset `N` and coefficients in a module `S`: on a compact
 `K ⊆ OnePoint X`, the cohomology in degree `0` of the mapping cone of
 `C_(n + 1 - •)(N, N ∖ K) ⟶ C_(n + 1 - •)(M, M ∖ K)`, with `K` standing for `K ∩ X`. It is a
-K-sheaf because the cone is pure. -/
+K-sheaf because the cone is pure (`isPure_relativeConeKPresheaf`). -/
 def relativeConeOnePointHomologyZeroKSheaf (hX : IsClosed X) (hN : IsTameBoundarySubset n N) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     TopCat.KSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X)) :=
-  relativeConeHomologyZeroKSheafOf S hN
-    (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX)
-    subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX)
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf
 
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheaf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj =
       relativeConeKPresheaf S X N (n + 1) ⋙
-        homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0 := by
-  rw [relativeConeKPresheaf_def]
-  exact relativeConeHomologyZeroKSheafOf_obj S hN _ _ _
+        homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0 :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroKSheaf_obj
 
 /-- The sheaf on the one-point compactification `OnePoint X` of a closed subset `X` of a Hausdorff
 `(n + 1)`-manifold with boundary that corresponds, under the equivalence of sheaves and K-sheaves,
@@ -107,16 +110,20 @@ to the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN` of the cohomolog
 of the relative cone on `OnePoint X`. -/
 def relativeConeOnePointHomologyZeroSheaf (hX : IsClosed X) (hN : IsTameBoundarySubset n N) :
     TopCat.Sheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X)) :=
-  relativeConeHomologyZeroSheafOf S hN
-    (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX)
-    subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX)
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf
 
 lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf S hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of (OnePoint X))).inverse.obj
         (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
-  relativeConeHomologyZeroSheafOf_def S hN _ _ _
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
 
 /-- The presheaf underlying `relativeConeOnePointHomologyZeroSheaf S hX hN` is the presheaf of
 the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
@@ -124,7 +131,9 @@ lemma relativeConeOnePointHomologyZeroSheaf_presheaf (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf =
       (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.toPresheaf :=
-  relativeConeHomologyZeroSheafOf_presheaf S hN _ _ _
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_presheaf
 
 /-- The stalk at `x` of `relativeConeOnePointHomologyZeroSheaf S hX hN` is the cohomology in
 degree `0` of the relative cone `relativeConeKPresheaf S X N (n + 1)` on `{x}`. -/
@@ -132,13 +141,9 @@ def relativeConeOnePointHomologyZeroSheafStalkIso (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) (x : OnePoint X) :
     (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf.stalk x ≅
       ((relativeConeKPresheaf S X N (n + 1)).obj (op {x})).homology 0 :=
-  relativeConeHomologyZeroSheafOfStalkIso S hN
-      (relativeConeKPresheaf_def S X N (n + 1) ▸ isHomotopyKSheaf_relativeConeKPresheaf S N _ hX :
-        (relativeConeKPresheafOf S N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X)
-          (n + 1)).IsHomotopyKSheaf)
-      subsingleton_relativeConeSupport_singleton (isClosed_relativeConeSupport hX) x ≪≫
-    eqToIso (congrArg (fun P ↦ (P.obj (op {x})).homology 0)
-      (relativeConeKPresheaf_def S X N (n + 1)).symm)
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheafStalkIso x
 
 /-- `relativeConeOnePointHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U`
 to its component on `{x}`, in the cohomology in degree `0` of the cone on `{x}`. -/
@@ -152,11 +157,10 @@ lemma germ_relativeConeOnePointHomologyZeroSheafStalkIso_hom (hX : IsClosed X)
         (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.kRestrict U {x}
           (singleton_subset_iff.2 hx) ≫
         eqToHom (congrArg (fun P ↦ P.obj (op {x}))
-          (relativeConeOnePointHomologyZeroKSheaf_obj S hX hN)) := by
-  unfold relativeConeOnePointHomologyZeroSheafStalkIso relativeConeOnePointHomologyZeroSheaf
-    relativeConeOnePointHomologyZeroKSheaf
-  rw [Iso.trans_hom, eqToIso.hom, germ_relativeConeHomologyZeroSheafOfStalkIso_hom_assoc,
-    eqToHom_trans]
+          (relativeConeOnePointHomologyZeroKSheaf_obj S hX hN)) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isPure_relativeConeKPresheaf S hX hN).germ_homologyZeroSheafStalkIso_hom x U hx
 
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` vanishes at infinity.** The stalk
 of `relativeConeOnePointHomologyZeroSheaf S hX hN` at the point at infinity is zero: the support
@@ -180,10 +184,13 @@ cohomology in degree `0` of the mapping cone of
 with `K` seen in `M` (`pullback_obj_relativeConeKPresheafOf_coeOrderHom`). -/
 theorem pullback_obj_relativeConeHomologyZeroKSheaf_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     ((TopCat.KSheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))
         Subtype.val_injective).obj (relativeConeHomologyZeroKSheaf S hN)).obj =
       ((TopCat.KSheaf.pullback (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
         OnePoint.coe_injective).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN)).obj := by
+  intro _ _
   rw [TopCat.KSheaf.pullback_obj_obj, relativeConeOnePointHomologyZeroKSheaf_obj]
   -- `TopCat.KSheaf.pullback` has the K-presheaf pullback as underlying K-presheaf by definition
   -- (`TopCat.KSheaf.pullback_obj_obj`, which `rw` does not see through the coercion of the
@@ -202,16 +209,22 @@ components is an `eqToHom` (`relativeConeOnePointHomologyZeroKSheafPullbackIso_h
 `relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom_app`). -/
 def relativeConeOnePointHomologyZeroKSheafPullbackIso (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     (TopCat.KSheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))
         Subtype.val_injective).obj (relativeConeHomologyZeroKSheaf S hN) ≅
       (TopCat.KSheaf.pullback (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
         OnePoint.coe_injective).obj (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
   ObjectProperty.isoMk _ (eqToIso (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN))
 
 /-- The morphism of K-presheaves underlying `relativeConeOnePointHomologyZeroKSheafPullbackIso` is
 the `eqToHom` of the equality `pullback_obj_relativeConeHomologyZeroKSheaf_obj`. -/
 lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).hom.hom =
       eqToHom (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN) :=
   (rfl)
@@ -221,6 +234,8 @@ lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom (hX : IsClosed X
 `pullback_obj_relativeConeHomologyZeroKSheaf_obj`, read from right to left. -/
 lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).inv.hom =
       eqToHom (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN).symm :=
   (rfl)
@@ -230,8 +245,11 @@ of the equality of the values at `K` of the two pulled-back K-presheaves. -/
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom_app (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).hom.hom.app K =
       eqToHom (Functor.congr_obj (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN) K) := by
+  intro _ _
   rw [relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom, eqToHom_app]
 
 /-- The component at `K` of the inverse of `relativeConeOnePointHomologyZeroKSheafPullbackIso` is
@@ -240,9 +258,12 @@ right to left. -/
 @[simp]
 lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom_app (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
     (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).inv.hom.app K =
       eqToHom (Functor.congr_obj
         (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN).symm K) := by
+  intro _ _
   rw [relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom, eqToHom_app]
 
 /-- **The cohomology sheaves of the relative cones on `M` and on `OnePoint X` agree on `X`.** For a
@@ -260,6 +281,7 @@ def relativeConeOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X)
       (TopCat.Sheaf.pullback (ModuleCat.{w} Λ) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
         (relativeConeHomologyZeroSheaf S hN) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
       (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
     (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coe_injective).app _ ≪≫
@@ -272,6 +294,7 @@ lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheafPullbackIso S hX hN =
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
           (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
         (TopCat.Sheaf.sheafEquivKSheafInversePullbackIso OnePoint.coe_injective).app _ ≪≫
