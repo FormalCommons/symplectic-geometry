@@ -94,7 +94,6 @@ theorem eulerClass_thomCocycle_eq_zero_of_hom_orbit [T2Space X] (x : X) (R : Typ
   have : IsIso (TopCat.ofHom (orbitSpaceMap (CirclePair.fstPairHom P))) := by
     rw [← baseSpaceMap_def]
     -- Instance search does not find `isIso_baseSpaceMap` here, so its argument is given.
-    have := CirclePair.isIso_fst_forget_map_fstPairHom P
     exact isIso_baseSpaceMap (f := CirclePair.fstPairHom P)
   exact (ModuleCat.mono_iff_injective _).1 inferInstance (h₀.symm.trans (map_zero _).symm)
 
@@ -132,10 +131,11 @@ variable {X : Type u} [TopologicalSpace X] [MulAction Circle X] [ContinuousSMul 
 include h in
 /-- **The Gysin map vanishes over an orbit.** Let `Circle` act continuously on a Hausdorff space
 `X`, and let `x : X` be a point whose stabilizer has order (`Nat.card`) a unit of the commutative
-ring `R`. For a circle pair `P` with an equivariant map `f` to the circle pair $(O, \emptyset)$ of
-the orbit $O$ of `x`, the map `inr` of the exact sequence of the equivariant chains, from the
-homology of the Borel chains to that of `(circleChains R).obj P`, is zero in every cochain degree
-$-(j+1)$: through `homologyIso`, it is the Gysin map
+ring `R`. Let `P` be a circle pair with pair $(Y, Y')$, and `f` an equivariant map from the circle
+pair $(Y, \emptyset)$ (`CirclePair.fstPair P`) to the circle pair $(O, \emptyset)$ of the orbit
+$O$ of `x`, whatever the subspace $Y'$. Then the map `inr` of the exact sequence of the
+equivariant chains, from the homology of the Borel chains to that of `(circleChains R).obj P`, is
+zero in every cochain degree $-(j+1)$: through `homologyIso`, it is the Gysin map
 $H_{j+2}(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$, the cap product with the Euler class
 (`gysin_eq_capEulerClass`), which vanishes (`eulerClass_thomCocycle_eq_zero_of_hom_orbit`). -/
 theorem homologyMap_inr_eq_zero_of_hom_orbit
