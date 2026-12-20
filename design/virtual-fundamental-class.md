@@ -372,7 +372,7 @@ a half-space form of the same lemma, which the part adds.
 
 ## Files
 
-### `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf.lean`
+### `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`
 
 For a Hausdorff `M` charted on the half-space `{x | 0 ≤ f x}` of a real
 normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
@@ -975,7 +975,7 @@ is Tau Ceti and Mathlib, as listed above, the comparison of compact-cover
 In an order in which they can be done, each with what it waits for:
 
 - **1. Orientation sheaves of manifolds with boundary.**
-   `LocalHomology/OrientationSheaf.lean`, then the boundary map in the six
+   `LocalHomology/OrientationSheaf/Basic.lean`, then the boundary map in the six
    steps of its section, in their order. Waits for nothing, except step 4
    of the boundary map, which waits for #18613 and #18615.
 - **2a. The predicate of local orientability with boundary.**
