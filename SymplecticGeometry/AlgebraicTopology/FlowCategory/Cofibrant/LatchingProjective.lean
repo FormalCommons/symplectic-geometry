@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Cofibrant.Latchi
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import SymplecticGeometry.Algebra.Homology.Monoidal.Closed
 import SymplecticGeometry.Algebra.Homology.Monoidal.Projective
+import SymplecticGeometry.CategoryTheory.Preadditive.Projective.Latching
 import TauCeti.Algebra.Homology.Monoidal.Braiding
 import TauCeti.CategoryTheory.MorphismProperty.Cokernel
 import TauCeti.CategoryTheory.Preadditive.Projective.Basic
@@ -47,6 +48,13 @@ projective cokernels (`FlowModule.mono_latchingMap_boundaryDiagram_comp_eval`,
 is the degree `n` part of the latching map of the boundary diagram
 (`CategoryTheory.Functor.latchingMapCompArrowIso`), which is that of `W` at the stratum
 (`FlowModule.stratumLatchingMapArrowIso`).
+
+Hence the boundary colimit of `W` at `t` is projective in each degree as soon as `W` has finitely
+many strata at `t` and the boundary inclusions of `W` at the triples that precede `t` in
+`FlowModule.factorLT W IsZero` are monomorphisms with projective cokernels in each degree
+(`FlowModule.projective_boundaryColimit_X`). Unlike
+`FlowModule.IsCofibrant.projective_boundaryColimit`, this needs nothing at `t` itself, so it can
+serve in an induction over `FlowModule.factorLT`.
 
 ## References
 
@@ -228,6 +236,34 @@ theorem projective_cokernel_latchingMap_boundaryDiagram_comp_eval :
     hfin b hmono hcok n).2
 
 end Boundary
+
+/-- The boundary colimit of a flow module `W` of complexes of modules at a triple `t`, at which
+`W` has finitely many strata, is projective in each degree when, at every triple `t'` that
+precedes `t` in the order `FlowModule.factorLT W IsZero`, the boundary inclusion of `W` is a
+monomorphism with projective cokernel in each degree [Pardon2016, §7.4].
+
+Unlike `FlowModule.IsCofibrant.projective_boundaryColimit`, this asks nothing of `W` at `t`
+itself. -/
+theorem projective_boundaryColimit_X (hfin : (W.strata IsZero t).Finite)
+    (hmono : ∀ t', W.factorLT IsZero t' t → ∀ n, Mono ((W.boundaryInclusion IsZero t').f n))
+    (hcok : ∀ t', W.factorLT IsZero t' t → ∀ n,
+      Projective (cokernel ((W.boundaryInclusion IsZero t').f n)))
+    (n : ℤ) : Projective ((W.boundaryColimit IsZero t).X n) := by
+  have : Finite (W.boundaryStrata IsZero t) :=
+    (hfin.subset fun _ hx ↦ (mem_boundaryStrata_iff.1 hx).1).to_subtype
+  have := HasColimitsOfShape.of_small.{w, w} (ModuleCat.{w} R) (W.boundaryStrata IsZero t)
+  have (b : W.boundaryStrata IsZero t) :=
+    mono_latchingMap_boundaryDiagram_comp_eval hfin b
+      (fun t' ht' ↦ hmono t' (factorLT_of_mem_factors b.prop ht'))
+      (fun t' ht' ↦ hcok t' (factorLT_of_mem_factors b.prop ht')) n
+  have (b : W.boundaryStrata IsZero t) :=
+    projective_cokernel_latchingMap_boundaryDiagram_comp_eval hfin b
+      (fun t' ht' ↦ hmono t' (factorLT_of_mem_factors b.prop ht'))
+      (fun t' ht' ↦ hcok t' (factorLT_of_mem_factors b.prop ht')) n
+  exact Projective.of_iso
+    (preservesColimitIso (HomologicalComplex.eval _ _ n) (W.boundaryDiagram IsZero t)).symm
+    (projective_colimit_of_mono_of_projective_cokernel
+      (F := W.boundaryDiagram IsZero t ⋙ HomologicalComplex.eval _ _ n))
 
 end FlowModule
 
