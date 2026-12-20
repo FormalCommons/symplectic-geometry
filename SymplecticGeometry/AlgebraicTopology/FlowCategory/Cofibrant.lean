@@ -127,6 +127,15 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   flow module are.
   `PartialFlowModule.Hom.face_comp_cylinderFace_eq`: the face–face identity of
   `PartialFlowModule.Hom.cylinderFace`.
+* `FlowModule.IsNextTriple.ne_of_isProd` and `FlowModule.IsNextTriple.ne_of_isFace`: the new
+  triple is a source of no product or face map whose triples lie in `insert t S`, since it would
+  precede the target (`FlowModule.IsNextTriple.mem_of_factorLT_of_mem_insert`) and so lie in `S`.
+* `PartialFlowModule.Hom.cylinderInsertData f hT`: the mapping cylinder with the maps
+  `PartialFlowModule.Hom.cylinderProd` and `PartialFlowModule.Hom.cylinderFace`, as the data
+  `PartialFlowModule.InsertData` that adds `t` to `M`; and
+  `PartialFlowModule.Hom.extendCylinder f hT`, the partial flow module on `insert t S` that it
+  gives, which restricts to `M` on `S` (`PartialFlowModule.Hom.restrict_extendCylinder`) and
+  has the mapping cylinder at `t` (`PartialFlowModule.Hom.extendCylinder_obj_self`).
 
 ## Implementation notes
 
@@ -712,6 +721,33 @@ theorem isFactorConvex_insert (hT : W.IsNextTriple S t) : Triple.IsFactorConvex 
   · exact Or.inr (hT.mem_of_factorLT t'' h)
   · exact Or.inr (hT.mem_of_factorLT_of_mem t' ht' t'' h)
 
+/-- In one step of the cofibrant replacement, the triples that precede a triple of `insert t S`
+in the order of factors lie in `S`. -/
+theorem mem_of_factorLT_of_mem_insert (hT : W.IsNextTriple S t) {u u' : Triple P}
+    (hu : u ∈ insert t S) (h : W.factorLT IsZero u' u) : u' ∈ S := by
+  rcases hu with rfl | hu
+  · exact hT.mem_of_factorLT u' h
+  · exact hT.mem_of_factorLT_of_mem u hu u' h
+
+/-- In one step of the cofibrant replacement, the new triple `t` is a source of no product map
+whose triples lie in `insert t S`: it would precede the target, so lie in `S`. -/
+theorem ne_of_isProd (hT : W.IsNextTriple S t) {u u₁ u₂ : Triple P} (h : u.IsProd u₁ u₂)
+    (hu : u ∈ insert t S) (h₁ : u₁ ∈ insert t S) (h₂ : u₂ ∈ insert t S) : u₁ ≠ t ∧ u₂ ≠ t := by
+  have hsub := Set.insert_subset hT.mem_support hT.subset_support
+  have hs := prod_top_mem_boundaryStrata h (hsub h₁) (hsub h₂)
+  refine ⟨fun e ↦ hT.notMem ?_, fun e ↦ hT.notMem ?_⟩ <;> subst e <;>
+    exact hT.mem_of_factorLT_of_mem_insert hu
+      (factorLT_of_mem_factors hs (by simp [Stratum.factors_prod, Stratum.factors_top]))
+
+/-- In one step of the cofibrant replacement, the new triple `t` is the source of no face map
+whose triples lie in `insert t S`: it would precede the target, so lie in `S`. -/
+theorem ne_of_isFace (hT : W.IsNextTriple S t) {u u' : Triple P} {k : ℕ} (h : u.IsFace k u')
+    (hu : u ∈ insert t S) (h' : u' ∈ insert t S) : u' ≠ t := by
+  rintro rfl
+  exact hT.notMem (hT.mem_of_factorLT_of_mem_insert hu (factorLT_of_mem_factors
+    (face_top_mem_boundaryStrata h (Set.insert_subset hT.mem_support hT.subset_support h'))
+    (by simp [Stratum.factors_face, Stratum.factors_top])))
+
 end IsNextTriple
 
 end Step
@@ -948,6 +984,102 @@ theorem face_comp_cylinderFace_eq {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk :
   · rw [cylinderFace_def, cylinderFace_def, ← Category.assoc, ← Category.assoc,
       FlowModule.face_comp_boundaryFace_eq hjk h₁ h₂ h₃ h₄ h']
   · exact (not_not.1 fun hz ↦ h' ((M.extend hS).subset_support IsZero hz)).eq_of_src _ _
+
+end PartialFlowModule.Hom
+
+/-! ### The partial flow module extended across the new triple -/
+
+namespace PartialFlowModule.Hom
+
+open CochainComplex
+
+variable {R : Type w} [CommRing R] {W : FlowModule P (CochainComplex (ModuleCat.{w} R) ℤ)}
+  {S : Set (Triple P)} {M : PartialFlowModule P (CochainComplex (ModuleCat.{w} R) ℤ) S}
+  (f : M.Hom (W.toPartial S)) {t : Triple P} (hT : W.IsNextTriple S t)
+  [HasColimit ((M.extend hT.isFactorConvex).boundaryDiagram IsZero t)]
+
+/-- The data at the new triple `t` in one step of the cofibrant replacement: the mapping cylinder
+of `Hom.boundaryMap`, with the maps `Hom.cylinderProd` and `Hom.cylinderFace` into it, read on
+the objects of `M` through the identifications `PartialFlowModule.extendObjIso`. -/
+noncomputable def cylinderInsertData : M.InsertData t where
+  X := mappingCylinder (f.boundaryMap hT.isFactorConvex IsZero t
+    (hT.mem_of_mem_boundaryStrata hT.isFactorConvex))
+  prod h h₁ h₂ :=
+    ((M.extendObjIso hT.isFactorConvex h₁).inv ⊗ₘ (M.extendObjIso hT.isFactorConvex h₂).inv) ≫
+      f.cylinderProd hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h
+  face h h' := (M.extendObjIso hT.isFactorConvex h').inv ≫
+    f.cylinderFace hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h
+  prod_assoc h₁₂ h h₂₃ h' ht₁ ht₂ ht₃ ht₁₂ ht₂₃ := by
+    have := f.cylinderProd_assoc h₁₂ h h₂₃ h' (hS := hT.isFactorConvex)
+      (hT := hT.mem_of_mem_boundaryStrata hT.isFactorConvex)
+    rw [extend_prod_of_mem _ h₁₂ ht₁₂ ht₁ ht₂, extend_prod_of_mem _ h₂₃ ht₂₃ ht₂ ht₃] at this
+    have := (((M.extendObjIso hT.isFactorConvex ht₁).inv ⊗ₘ
+      (M.extendObjIso hT.isFactorConvex ht₂).inv) ⊗ₘ (M.extendObjIso hT.isFactorConvex ht₃).inv) ≫=
+      this
+    simp only [← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc, Iso.inv_hom_id,
+      Category.comp_id, Category.id_comp, id_tensorHom_id, associator_naturality_assoc] at this ⊢
+    exact this
+  face_face hjk h₁ h₂ h₃ h₄ ht₁ ht₂ ht₃ := by
+    have := f.face_comp_cylinderFace_eq hjk h₁ h₂ h₃ h₄ (hS := hT.isFactorConvex)
+      (hT := hT.mem_of_mem_boundaryStrata hT.isFactorConvex)
+    rw [extend_face_of_mem _ h₂ ht₁ ht₂, extend_face_of_mem _ h₄ ht₃ ht₂] at this
+    have := (M.extendObjIso hT.isFactorConvex ht₂).inv ≫= this
+    simp only [Category.assoc, Iso.inv_hom_id_assoc] at this ⊢
+    exact this
+  prod_face_left h₁ h h' hf ht₁ ht₂ ht' ht₁' := by
+    have := f.face_whiskerRight_cylinderProd h₁ h h' hf (hS := hT.isFactorConvex)
+      (hT := hT.mem_of_mem_boundaryStrata hT.isFactorConvex)
+    rw [extend_face_of_mem _ h₁ ht₁ ht₁', extend_prod_of_mem _ h' ht' ht₁' ht₂] at this
+    have := ((M.extendObjIso hT.isFactorConvex ht₁').inv ⊗ₘ
+      (M.extendObjIso hT.isFactorConvex ht₂).inv) ≫= this
+    simp only [← tensorHom_id, tensorHom_comp_tensorHom_assoc, Category.assoc,
+      Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp,
+      id_tensorHom_id] at this ⊢
+    exact this
+  prod_face_right h₂ h h' hf ht₁ ht₂ ht' ht₂' := by
+    have := f.whiskerLeft_face_cylinderProd h₂ h h' hf (hS := hT.isFactorConvex)
+      (hT := hT.mem_of_mem_boundaryStrata hT.isFactorConvex)
+    rw [extend_face_of_mem _ h₂ ht₂ ht₂', extend_prod_of_mem _ h' ht' ht₁ ht₂'] at this
+    have := ((M.extendObjIso hT.isFactorConvex ht₁).inv ⊗ₘ
+      (M.extendObjIso hT.isFactorConvex ht₂').inv) ≫= this
+    simp only [← id_tensorHom, tensorHom_comp_tensorHom_assoc, Category.assoc,
+      Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp,
+      id_tensorHom_id] at this ⊢
+    exact this
+
+theorem cylinderInsertData_X :
+    (f.cylinderInsertData hT).X =
+      mappingCylinder (f.boundaryMap hT.isFactorConvex IsZero t
+        (hT.mem_of_mem_boundaryStrata hT.isFactorConvex)) :=
+  (rfl)
+
+/-- One step of the cofibrant replacement [Pardon2016, §7.4]: the partial flow module on
+`insert t S` that extends `M` across the new triple `t`, with the mapping cylinder of
+`Hom.boundaryMap` at `t` and the maps `Hom.cylinderProd` and `Hom.cylinderFace` into it. Its
+product and face maps into `t` are well defined because `t` is a source of none of them
+(`FlowModule.IsNextTriple.ne_of_isProd`, `FlowModule.IsNextTriple.ne_of_isFace`). -/
+noncomputable def extendCylinder :
+    PartialFlowModule P (CochainComplex (ModuleCat.{w} R) ℤ) (insert t S) :=
+  (f.cylinderInsertData hT).toPartialFlowModule hT.ne_of_isProd hT.ne_of_isFace
+
+theorem extendCylinder_def :
+    f.extendCylinder hT =
+      (f.cylinderInsertData hT).toPartialFlowModule hT.ne_of_isProd hT.ne_of_isFace :=
+  (rfl)
+
+/-- The partial flow module extended across the new triple restricts to `M` on `S`. -/
+@[simp]
+theorem restrict_extendCylinder : (f.extendCylinder hT).restrict (Set.subset_insert t S) = M := by
+  rw [extendCylinder_def, InsertData.restrict_toPartialFlowModule]
+
+/-- The object of the partial flow module extended across the new triple `t` at `t` is the
+mapping cylinder of `Hom.boundaryMap`. -/
+theorem extendCylinder_obj_self :
+    (f.extendCylinder hT).obj t (Set.mem_insert t S) =
+      mappingCylinder (f.boundaryMap hT.isFactorConvex IsZero t
+        (hT.mem_of_mem_boundaryStrata hT.isFactorConvex)) := by
+  rw [extendCylinder_def, InsertData.toPartialFlowModule_obj_self _ _ _ hT.notMem,
+    cylinderInsertData_X]
 
 end PartialFlowModule.Hom
 
