@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.ImmersionDiff
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.RCLike.Basic
@@ -13,7 +14,6 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Immersion
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
-
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
@@ -43,11 +43,14 @@ When `P` is a manifold, the derivative of a followed point `ζ : P → X` that i
 `p₀` is determined by the equation: differentiating `p ↦ f (p, ζ p)`, whose values near `p₀` lie in
 the image of `ι`, gives that `d_z f (dζ v) + d_p f v` lies in the range of the differential of `ι`
 at `y₀` (`SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range`, by
-`SymplecticGeometry.range_mfderiv_le_of_eventually_mem_range` for an immersion `ι`). Under
-transversality and the dimension count, the differential of `f (p₀, ·)` induces an isomorphism of
-the tangent space of `X` at `z₀` with the tangent space of `M` modulo that range
-(`LinearMap.equivQuotientOfCodisjointRange`), and `dζ v` is minus its inverse applied to the class
-of `d_p f v` (`SymplecticGeometry.mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm`).
+`IsDiffImmersionAt.range_mfderiv_le_of_eventually_mem_range` for an inducing `ι` that is an
+immersion at `y₀` in the sense of differentials). Under transversality and the dimension count,
+the differential of `ι` at `y₀` is injective, so `ι` is such an immersion there, and the
+differential of `f (p₀, ·)` induces an isomorphism of the tangent space of `X` at `z₀` with the
+tangent space of `M` modulo that range (`LinearMap.equivQuotientOfCodisjointRange`); `dζ v` is
+minus its inverse applied to the class of `d_p f v`
+(`SymplecticGeometry.mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm`). Neither of these two
+theorems asks `ι` to be `C¹` at `y₀`, or `y₀` to be an interior point.
 
 The proof of the existence reads everything in the extended charts of `X` at `z₀`, of `N` at `y₀`
 and of `M` at `ι y₀`, and solves `φ (f (p, ψ u)) - φ (ι (χ v)) = 0` for `(u, v)` with the implicit
@@ -354,17 +357,17 @@ variable {EP : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP]
   {HP : Type*} [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP}
   {P : Type*} [TopologicalSpace P] [ChartedSpace HP P]
 
-omit [FiniteDimensional 𝕜 E] [IsManifold I 1 X] in
+omit [IsRCLikeNormedField 𝕜] [FiniteDimensional 𝕜 E] [IsManifold I 1 X] [FiniteDimensional 𝕜 E']
+  [IsManifold IN 1 N] [FiniteDimensional 𝕜 F] [IsManifold J 1 M] in
 /-- **The derivative of a followed intersection point.** Let `f : P × X → M` be differentiable at
-`(p₀, z₀)`, and let `ι : N → M` be an inducing map that is `C¹` at an interior point `y₀` of `N`,
-with injective differential there and `f (p₀, z₀) = ι y₀`. If `ζ : P → X` is differentiable at
-`p₀`, with `ζ p₀ = z₀` and `f (p, ζ p)` in the image of `ι` for `p` near `p₀`, then for every
-tangent vector `v` of `P` at `p₀`, the differential of `f (p₀, ·)` at `z₀` applied to the
-derivative of `ζ` along `v`, plus the partial derivative of `f` in `p` at `(p₀, z₀)` along `v`,
-lies in the range of the differential of `ι` at `y₀`. -/
+`(p₀, z₀)`, and let `ι : N → M` be an inducing map that is an immersion at `y₀` in the sense of
+differentials, with `f (p₀, z₀) = ι y₀`. If `ζ : P → X` is differentiable at `p₀`, with
+`ζ p₀ = z₀` and `f (p, ζ p)` in the image of `ι` for `p` near `p₀`, then for every tangent vector
+`v` of `P` at `p₀`, the differential of `f (p₀, ·)` at `z₀` applied to the derivative of `ζ` along
+`v`, plus the partial derivative of `f` in `p` at `(p₀, z₀)` along `v`, lies in the range of the
+differential of `ι` at `y₀`. -/
 theorem mfderiv_apply_mfderiv_add_mfderiv_mem_range {f : P × X → M} {ι : N → M}
-    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : ContMDiffAt IN J 1 ι y₀)
-    (hy₀ : IN.IsInteriorPoint y₀) (hinj : Function.Injective (mfderiv IN J ι y₀))
+    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : IsDiffImmersionAt IN J ι y₀)
     (hfy : f (p₀, z₀) = ι y₀) (hf : MDifferentiableAt (IP.prod I) J f (p₀, z₀)) {ζ : P → X}
     (hζ₀ : ζ p₀ = z₀) (hζ : MDifferentiableAt IP I ζ p₀)
     (hmem : ∀ᶠ p in 𝓝 p₀, f (p, ζ p) ∈ range ι) (v : TangentSpace IP p₀) :
@@ -376,7 +379,7 @@ theorem mfderiv_apply_mfderiv_add_mfderiv_mem_range {f : P × X → M} {ι : N �
       ((ContinuousLinearMap.id 𝕜 EP).prod (mfderiv IP I ζ p₀)) :=
     (hasMFDerivAt_id p₀).prodMk hζ.hasMFDerivAt
   have hc := hf.hasMFDerivAt.comp p₀ hpr
-  have h := range_mfderiv_le_of_eventually_mem_range hιi hι hy₀ hinj hc.mdifferentiableAt hfy hmem
+  have h := hι.range_mfderiv_le_of_eventually_mem_range hιi hc.mdifferentiableAt hfy hmem
     (LinearMap.mem_range_self _ v)
   have he : (mfderiv (IP.prod I) J f (p₀, ζ p₀) ∘L
       (ContinuousLinearMap.id 𝕜 EP).prod (mfderiv IP I ζ p₀)) v =
@@ -387,23 +390,26 @@ theorem mfderiv_apply_mfderiv_add_mfderiv_mem_range {f : P × X → M} {ι : N �
   rw [hc.mfderiv] at h
   exact he ▸ h
 
-omit [IsManifold I 1 X] in
-/-- **The derivative of a followed transverse intersection point.** In the setting of
-`SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range`, suppose moreover that the
-ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι` at `y₀` span the tangent space of
-`M`, and that `dim X + dim N = dim M`. Then the differential of `f (p₀, ·)` at `z₀`, followed by
-the quotient map, is an isomorphism from the tangent space of `X` at `z₀` onto the tangent space of
-`M` at `ι y₀` modulo the range of the differential of `ι` at `y₀`
-(`LinearMap.equivQuotientOfCodisjointRange`), and the derivative of `ζ` at `p₀` along a tangent
-vector `v` is minus its inverse applied to the class of the partial derivative of `f` in `p` at
-`(p₀, z₀)` along `v`.
+omit [IsManifold I 1 X] [IsManifold IN 1 N] [IsManifold J 1 M] in
+/-- **The derivative of a followed transverse intersection point.** Let `f : P × X → M` be
+differentiable at `(p₀, z₀)`, and let `ι : N → M` be an inducing map with `f (p₀, z₀) = ι y₀`.
+Let `ζ : P → X` be differentiable at `p₀`, with `ζ p₀ = z₀` and `f (p, ζ p)` in the image of `ι`
+for `p` near `p₀`. Suppose that the ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι`
+at `y₀` span the tangent space of `M`, and that `dim X + dim N = dim M`. Then the differential of
+`f (p₀, ·)` at `z₀`, followed by the quotient map, is an isomorphism from the tangent space of `X`
+at `z₀` onto the tangent space of `M` at `ι y₀` modulo the range of the differential of `ι` at
+`y₀` (`LinearMap.equivQuotientOfCodisjointRange`), and the derivative of `ζ` at `p₀` along a
+tangent vector `v` is minus its inverse applied to the class of the partial derivative of `f` in
+`p` at `(p₀, z₀)` along `v`.
+
+The two hypotheses on the differentials make that of `ι` at `y₀` injective, so `ι` is an
+immersion at `y₀` and `SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range` applies.
 
 This is the formula for the derivative of the solution of the implicit function theorem, as in
 Lee [Lee2013, Theorem C.40], for the equation of an intersection point of `f (p, ·)` with `ι` as
 in Pardon [Pardon2016, §9.2]; here the differentiability of `ζ` at `p₀` is a hypothesis. -/
 theorem mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm {f : P × X → M} {ι : N → M}
-    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : ContMDiffAt IN J 1 ι y₀)
-    (hy₀ : IN.IsInteriorPoint y₀) (hfy : f (p₀, z₀) = ι y₀)
+    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hfy : f (p₀, z₀) = ι y₀)
     (hf : MDifferentiableAt (IP.prod I) J f (p₀, z₀)) {ζ : P → X} (hζ₀ : ζ p₀ = z₀)
     (hζ : MDifferentiableAt IP I ζ p₀) (hmem : ∀ᶠ p in 𝓝 p₀, f (p, ζ p) ∈ range ι)
     (htr : LinearMap.range (mfderiv I J (fun z ↦ f (p₀, z)) z₀ : E →L[𝕜] F).toLinearMap ⊔
@@ -412,12 +418,13 @@ theorem mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm {f : P × X → M} {�
     mfderiv IP I ζ p₀ v = -(LinearMap.equivQuotientOfCodisjointRange (codisjoint_iff.mpr htr)
       ((Nat.add_le_add_left (LinearMap.finrank_range_le _) _).trans hdim.le)).symm
         (Submodule.Quotient.mk (mfderiv IP J (fun p ↦ f (p, z₀)) p₀ v)) := by
-  have hinj : Function.Injective (mfderiv IN J ι y₀) :=
-    LinearMap.injective_of_sup_range_eq_top ((sup_comm _ _).trans htr)
-      ((add_comm _ _).trans hdim).le
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
+  have hι : IsDiffImmersionAt IN J ι y₀ := .of_injective_of_finiteDimensional
+    (LinearMap.injective_of_sup_range_eq_top ((sup_comm _ _).trans htr)
+      ((add_comm _ _).trans hdim).le)
   exact LinearMap.eq_neg_equivQuotientOfCodisjointRange_symm_mk_of_add_mem (codisjoint_iff.mpr htr)
     ((Nat.add_le_add_left (LinearMap.finrank_range_le _) _).trans hdim.le)
-    (mfderiv_apply_mfderiv_add_mfderiv_mem_range hιi hι hy₀ hinj hfy hf hζ₀ hζ hmem v)
+    (mfderiv_apply_mfderiv_add_mfderiv_mem_range hιi hι hfy hf hζ₀ hζ hmem v)
 
 end Derivative
 
