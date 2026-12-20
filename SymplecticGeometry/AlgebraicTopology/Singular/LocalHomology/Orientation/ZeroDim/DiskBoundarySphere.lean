@@ -6,6 +6,9 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBoundarySphere
+import Mathlib.Analysis.Normed.Module.Ball.Action
+import SymplecticGeometry.Algebra.Group.ULift
+import TauCeti.Analysis.InnerProductSpace.PiL2
 import TauCeti.AlgebraicTopology.Singular.IntervalGenerator
 
 /-!
@@ -116,31 +119,39 @@ theorem coe_diskBoundarySphereOrientation_zero_apply
     (diskBoundarySphereOrientation 0 w).val =
       (-(SignType.sign ((w : EuclideanSpace ℝ (Fin 1)) 0) : ℤ)) •
         localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} w (ULift.up 1) := by
-  -- The two points of `S` are the poles `w₊` and `w₋`, carried from `ULift S`.
-  set wplus := (Homeomorph.ulift.{0, 0} (X := sphere (0 : EuclideanSpace ℝ (Fin 1)) 1))
-    spherePlus
-  set wminus := (Homeomorph.ulift.{0, 0} (X := sphere (0 : EuclideanSpace ℝ (Fin 1)) 1))
-    sphereMinus
-  have hplus : (wplus : EuclideanSpace ℝ (Fin 1)) 0 = 1 := spherePlus_down_apply_zero
-  have hminus : (wminus : EuclideanSpace ℝ (Fin 1)) 0 = -1 := sphereMinus_down_apply_zero
-  have hne : wminus ≠ wplus := Homeomorph.ulift.injective.ne sphereMinus_ne_spherePlus
-  rw [coe_diskBoundarySphereOrientation_apply, diskBoundarySphereClass_zero wplus wminus hplus
-    hminus]
-  -- As in `TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`, the source of
-  -- `singularHomologyToLocalHomology` is the target of `singularHomology₀Section` only up to
-  -- unfolding `singularHomologyFunctor`, which `refine` sees through and `rw [map_sub]` does not.
-  refine (map_sub (singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) w 0) _ _).trans
-    ?_
-  rw [singularHomologyToLocalHomology_singularHomology₀Section,
-    singularHomologyToLocalHomology_singularHomology₀Section]
-  rcases eq_sphereMinus_or_eq_spherePlus (ULift.up w) with h | h
-  · obtain rfl : w = wminus := congrArg ULift.down h
-    rw [localHomologyPointClass_eq_zero_of_notMem _ (Set.mem_singleton_iff.not.2 hne.symm),
+  -- For any two points with coordinates `1` and `-1`, the local orientation at `w` is the
+  -- difference of their point classes.
+  have key (wplus wminus : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)
+      (hplus : (wplus : EuclideanSpace ℝ (Fin 1)) 0 = 1)
+      (hminus : (wminus : EuclideanSpace ℝ (Fin 1)) 0 = -1) :
+      (diskBoundarySphereOrientation 0 w).val =
+        localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wminus (ULift.up 1) -
+          localHomologyPointClass (ModuleCat.of ℤ (ULift.{0} ℤ)) {w} wplus (ULift.up 1) := by
+    rw [coe_diskBoundarySphereOrientation_apply, diskBoundarySphereClass_zero wplus wminus hplus
       hminus]
+    -- As in `TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`, the source of
+    -- `singularHomologyToLocalHomology` is the target of `singularHomology₀Section` only up to
+    -- unfolding `singularHomologyFunctor`, which `refine` sees through and `rw [map_sub]` does
+    -- not.
+    refine (map_sub (singularHomologyToLocalHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) w 0) _
+      _).trans ?_
+    rw [singularHomologyToLocalHomology_singularHomology₀Section,
+      singularHomologyToLocalHomology_singularHomology₀Section]
+  -- The two points of `S` are `w` and `-w`, whose coordinates are `±1` and of opposite signs, and
+  -- the point class of `-w` vanishes in the local homology at `w`.
+  have hneg : -w ∉ ({w} : Set (sphere (0 : EuclideanSpace ℝ (Fin 1)) 1)) :=
+    Set.mem_singleton_iff.not.2 (ne_neg_of_mem_sphere ℝ one_ne_zero w).symm
+  have hnegw : ((-w : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1) : EuclideanSpace ℝ (Fin 1)) 0 =
+      -(w : EuclideanSpace ℝ (Fin 1)) 0 := by
+    rw [coe_neg_sphere, PiLp.neg_apply]
+  obtain hw | hw :
+      (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 ∨ (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by
+    simpa only [PiLp.zero_apply, zero_sub, zero_add] using
+      (EuclideanSpace.mem_sphere_fin_one zero_le_one).1 w.property
+  · rw [key (-w) w (by rw [hnegw, hw, neg_neg]) hw,
+      localHomologyPointClass_eq_zero_of_notMem _ hneg, hw]
     simp
-  · obtain rfl : w = wplus := congrArg ULift.down h
-    rw [localHomologyPointClass_eq_zero_of_notMem _ (Set.mem_singleton_iff.not.2 hne),
-      hplus]
+  · rw [key w (-w) hw (by rw [hnegw, hw]), localHomologyPointClass_eq_zero_of_notMem _ hneg, hw]
     simp
 
 /-- **The orientation of the boundary sphere of the interval, by signs.** For `m = 0`,
@@ -155,15 +166,15 @@ theorem diskBoundarySphereOrientation_zero_eq_ofUnits :
   -- The pointwise lemma evaluates the point class at `ULift.up 1`, and `coe_ofUnits_apply` at the
   -- unit `1` of `ULift ℤ`.
   rw [coe_diskBoundarySphereOrientation_zero_apply, HomologicalOrientation.coe_ofUnits_apply,
-    show (ULift.up 1 : ULift.{0} ℤ) = 1 from ULift.ext ULift.one_down.{0, 0}.symm]
-  rcases eq_sphereMinus_or_eq_spherePlus (ULift.up.{0} w) with h | h
-  · rw [show (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 from
-      (congrArg (fun q ↦ (q.down : EuclideanSpace ℝ (Fin 1)) 0) h).trans
-        sphereMinus_down_apply_zero.{0}]
+    ULift.up_one]
+  -- The coordinate of `w` is `1` or `-1`.
+  obtain hw | hw :
+      (w : EuclideanSpace ℝ (Fin 1)) 0 = -1 ∨ (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 := by
+    simpa only [PiLp.zero_apply, zero_sub, zero_add] using
+      (EuclideanSpace.mem_sphere_fin_one zero_le_one).1 w.property
+  · rw [hw]
     norm_num
-  · rw [show (w : EuclideanSpace ℝ (Fin 1)) 0 = 1 from
-      (congrArg (fun q ↦ (q.down : EuclideanSpace ℝ (Fin 1)) 0) h).trans
-        spherePlus_down_apply_zero.{0}]
+  · rw [hw]
     simp
 
 end TauCeti
