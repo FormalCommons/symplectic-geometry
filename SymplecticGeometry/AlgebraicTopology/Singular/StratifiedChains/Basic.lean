@@ -175,8 +175,9 @@ abbrev stratumPairMap {s t : S} (hst : s ≤ t) : stratumPair σ p s ⟶ stratum
 
 theorem stratumPairMap_def {s t : S} (hst : s ≤ t) :
     stratumPairMap σ p hst =
-      TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-        fun _ hx ↦ inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)) hx := by
+      TopPair.ofInclusionInclusion _ _
+        (inter_subset_inter_left _ (preimage_mono (Iic_subset_Iic.2 hst)))
+        (preimage_mono (Iic_subset_Iic.2 hst)) := by
   rw [stratumPairMap, stratumPairAlongMap_def]
 
 /-- The inclusions of pairs of closed strata compose. -/
@@ -192,7 +193,7 @@ theorem stratumPairMap_comp_restrictPreimagePairMap {s t : S} (hst : s ≤ t) :
     stratumPairMap σ p hst ≫
         TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic t) =
       TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) := by
-  rw [stratumPairMap_def,
+  rw [stratumPairMap_def, TopPair.ofInclusionInclusion_def,
     TopCat.ofInclusionMap_inclusion_comp_restrictPreimagePairMap _ _ (Iic_subset_Iic.2 hst)]
 
 section Preadditive
@@ -675,14 +676,12 @@ variable {σ B} in
 lies in `B`. -/
 def stratumPairToBoundary {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
     stratumPair σ p s ⟶ boundaryPointPair p B :=
-  TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion hs) fun x hx ↦ ⟨hs x.property, hx.2⟩
+  TopPair.ofInclusionInclusion _ _ (inter_subset_inter_left _ hs) hs
 
 variable {σ B} in
 theorem stratumPairToBoundary_def {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
     stratumPairToBoundary p hs =
-      TopPair.ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) (s := σ ⁻¹' Iic s ∩ {p}ᶜ)
-        (s' := B ∩ {p}ᶜ) _ _ (ContinuousMap.inclusion hs)
-        fun x hx ↦ ⟨hs x.property, hx.2⟩ :=
+      TopPair.ofInclusionInclusion (X := TopCat.of M) _ _ (inter_subset_inter_left _ hs) hs :=
   (rfl)
 
 variable {σ B} in
@@ -690,7 +689,7 @@ variable {σ B} in
 theorem stratumPairToBoundary_fst {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
     TopPair.Hom.fst (stratumPairToBoundary p hs) =
       TopCat.ofHom (ContinuousMap.inclusion hs) :=
-  TopPair.ofInclusionMap_fst _ _
+  TopPair.ofInclusionInclusion_fst ..
 
 variable {σ B} in
 /-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
@@ -712,11 +711,8 @@ inclusions of pairs of closed strata. -/
 theorem stratumPairMap_comp_stratumPairToBoundary {s t : S} (hst : s ≤ t)
     (ht : σ ⁻¹' Iic t ⊆ B) :
     stratumPairMap σ p hst ≫ stratumPairToBoundary p ht =
-      stratumPairToBoundary p ((preimage_mono (Iic_subset_Iic.2 hst)).trans ht) :=
-  TopPair.hom_ext_of_fst _ (by
-    simp only [TopPair.Hom.fst_comp, stratumPairMap_def, stratumPairToBoundary_fst,
-      TopPair.ofInclusionMap_fst]
-    rfl)
+      stratumPairToBoundary p ((preimage_mono (Iic_subset_Iic.2 hst)).trans ht) := by
+  simp only [stratumPairMap_def, stratumPairToBoundary_def, TopPair.ofInclusionInclusion_comp]
 
 section Preadditive
 
