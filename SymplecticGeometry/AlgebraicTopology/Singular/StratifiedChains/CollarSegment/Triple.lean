@@ -85,7 +85,7 @@ triple.
   `segmentCofiberDesc` read in Tau Ceti's chains, as the map of homotopy cofibers of that square
   followed by `homotopyCofiber.desc (g ≫ S.f) S.g`.
 * In `SymplecticGeometry.CollarChartData`, the theorem
-  `homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`:
+  `homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset`:
   in a Hausdorff space and in degree `k + 1`, the map induced by
   `segmentChainsIsoHomotopyCofiber` followed by `segmentCofiberDesc`, composed with the connecting
   map of the triple (`TauCeti.TopTriple.singularHomologyδOfSubset`), is `-1` times the map to
@@ -504,7 +504,8 @@ space, let `χ` be `segmentCofiberDescSingularChains`, from the homotopy cofiber
 The sign is that of the differential of the homotopy cofiber
 (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`). This is a step of Pardon's proof
 of Proposition 6.2.3, stated here in `M^{≤t}`. -/
-theorem homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset [T2Space M] (k : ℕ) :
+theorem homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset [T2Space M]
+    (k : ℕ) :
     homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
           c.segmentCofiberDescSingularChains p L h) (k + 1) ≫
         TauCeti.TopTriple.singularHomologyδOfSubset (L.line t)
@@ -573,7 +574,7 @@ other piece
 and `…_f_of_not`). The restriction at `p` on the right carries the same sign
 (`stratifiedChainsAlongRestrictIic_comp_extendMap_stratifiedChainsAlongHom_singleton` holds for
 every `k` with no sign), so the identity holds in every codimension, and its sign `-1` is that of
-`homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`, which comes from the
+`homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset`, which comes from the
 differential of the homotopy cofiber alone. For a stratum of the total dimension, take `k := 0`.
 This is a step of Pardon's proof of Proposition 6.2.3. -/
 @[reassoc]
@@ -602,8 +603,8 @@ theorem
             (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
           (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
           homologyMap (c.closedStratumBoundaryToCollarTriple p L h) j) := by
-  rw [homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset, Preadditive.comp_neg,
-    Preadditive.comp_neg, neg_inj, ← extendHomologyIso_hom_naturality_assoc,
+  rw [homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset,
+    Preadditive.comp_neg, Preadditive.comp_neg, neg_inj, ← extendHomologyIso_hom_naturality_assoc,
     ← homologyMap_comp_assoc, ← homologyMap_comp_assoc,
     stratifiedChainsAlongRestrictIic_comp_extendMap_stratifiedChainsAlongHom_singleton L d
       (hK := c.inter_segmentFamily_subset) h (p := closedStratumPoint p)
@@ -634,8 +635,8 @@ the change of coefficients along `φ`, and by
 `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)`.
 
 The sign `-1` is that of the differential of the homotopy cofiber, through
-`homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`. For a stratum of the total
-dimension, take `k := 0`. This is a step of Pardon's proof of Proposition 6.2.3. -/
+`homologyMap_segmentCofiberDescSingularChains_comp_singularHomologyδOfSubset`. For a stratum of the
+total dimension, take `k := 0`. This is a step of Pardon's proof of Proposition 6.2.3. -/
 @[reassoc]
 theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
     [T2Space M] {d : ℤ} {k : ℕ} (hk : (k : ℤ) = d - dim t) (j : ℕ) {R : C}

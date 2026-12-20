@@ -29,10 +29,12 @@ times the composite of
 * the isomorphism `SymplecticGeometry.CollarChartData.localHomologyIso`, from
   `Hⱼ(M^{<t}, M^{<t} \ {p})` to `Hⱼ₊₁(M, M \ {p})`.
 
-This is `SymplecticGeometry.CollarChartData.homologyMap_stratifiedChainsToPointCompl_eq_neg`.
+This is, in `SymplecticGeometry.CollarChartData`, the theorem
+`homologyMap_stratifiedChainsToPointComplSingularChains_eq_neg`.
 
 Read on the chains of the stratum of `p`, this is the step from a closed stratum to its boundary
-(`CollarChartData.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl`).
+(in `CollarChartData`,
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains`).
 Let `i + 1 = dim t - dim (σ p)`. Through `SymplecticGeometry.stratifiedChainsHomologyIso`, the
 homology of the chains of `σ p` in degree `j` is that of the stratified chains of `M` in degree
 `i + j + 1` and that of the stratified chains of `M^{<t}` in degree `i + j`, the chains of `σ p` in
@@ -58,7 +60,7 @@ So the pieces of the top strata other than `t` are shown to vanish through the p
 `(M, M \ c.segment)`, which each of their closed strata meets only inside the family of the
 collar segment. Read at `q`, the map to `(M, M \ c.segment)` is the summand of `t`, read in
 `(Y, Y \ {q})` and included into `(M, M \ {q})`
-(`CollarChartData.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map`).
+(`CollarChartData.homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map`).
 For `k = 0` and the coefficients `e t`, the identity
 `homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap` compares that
 reading with the collar suspension of the boundary and brings in the sign `-1`, which comes from
@@ -110,7 +112,7 @@ then the isomorphism `CollarChartData.localHomologyIso` from `Hⱼ(M^{<t}, M^{<t
 
 This is a step of Pardon's proof of Proposition 6.2.3. The sign `-1` comes from the sign
 conventions of the library's homotopy cofibers. -/
-theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
+theorem homologyMap_stratifiedChainsToPointComplSingularChains_eq_neg (j : ℕ) :
     homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he) (j + 1) =
       -(homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
             (by simp [htd])) (j + 1) ≫
@@ -127,19 +129,16 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
   have : QuasiIso α := c.quasiIso_stratifiedChainsAlongHom_segmentFamily L d h
   have T := c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
     p L h (d := d) (k := 0) (by simp [htd]) j (e t htd)
-  have P := c.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map p L h hMd hpB htd e he
-    (j + 1)
-  have N := stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl L d
+  have P := c.homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map p L h hMd hpB
+    htd e he (j + 1)
+  have N := stratifiedChainsAlongHom_comp_stratifiedChainsAlongToComplSingularChains L d
     c.inter_segmentFamily_subset h hMd hpB c.segmentFamily_subset_preimage_Ici e he
     (fun _ _ _ ↦ inter_subset_right) c.inter_singleton_subset_segmentFamily
     (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) (singleton_subset_iff.2 c.mem_segment)
     (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
     (fun _ _ ↦ inter_subset_right)
-  rw [stratifiedChainsAlongToComplSingularChains_def] at P
-  rw [stratifiedChainsToPointComplSingularChains_def, ← cancel_epi (homologyMap α (j + 1)),
-    ← homologyMap_comp, ← Category.assoc, N,
-    Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom, ← Category.assoc,
-    homologyMap_comp, c.localHomologyIso_hom,
+  rw [← cancel_epi (homologyMap α (j + 1)), ← homologyMap_comp, N, homologyMap_comp,
+    c.localHomologyIso_hom,
     ← TopPair.singularHomologyMap_ofSubsetComplSingletonSubtypeValMap, Preadditive.comp_neg]
   rw [show homologyMap (TopPair.singularChainComplexMap _ R) (j + 1) =
       localHomologyRestriction R (singleton_subset_iff.2 c.mem_segment) (j + 1) by
@@ -167,8 +166,8 @@ induced by `closedStratumBoundaryToBoundaryPointSingularChains` and the change o
 This is the step from a closed stratum to its boundary in Pardon's proof of Proposition 6.2.3,
 for the relative chains at a single point. The sign comes from the sign conventions of the
 library's homotopy cofibers and total complexes. -/
-theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl {i : ℕ}
-    (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
+theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
+    {i : ℕ} (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
     (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j (i + j + 1)
         (by push_cast; omega) (by omega)).hom ≫
         homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he)
@@ -182,7 +181,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
           homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) (i + j) ≫
           TopPair.singularHomologyCoefficientMap (e t htd) _ (i + j) ≫
           (c.localHomologyIso R (i + j)).hom) := by
-  rw [c.homologyMap_stratifiedChainsToPointCompl_eq_neg p L h hMd hpB htd e he (i + j),
+  rw [c.homologyMap_stratifiedChainsToPointComplSingularChains_eq_neg p L h hMd hpB htd e he
+      (i + j),
     Preadditive.comp_neg,
     stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom_assoc p L h
       htd hi j (by omega), pow_succ, mul_neg_one,

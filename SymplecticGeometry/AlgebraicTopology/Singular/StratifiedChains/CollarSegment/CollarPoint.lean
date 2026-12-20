@@ -39,7 +39,8 @@ the relative chains of `(M, M \ {q})`:
   `e t` followed by the inclusion of `(Y, Y \ seg)` into `(M, M \ {q})`, and both vanish on every
   other summand. The restriction carries the sign `(-1) ^ (k * j)`, which is `1` for `k = 0`, so no
   sign appears.
-* `SymplecticGeometry.CollarChartData.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map`:
+* In `SymplecticGeometry.CollarChartData`, the theorem
+  `homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map`:
   the same equation in homology, with the restriction read through
   `HomologicalComplex.extendHomologyIso`, the change of coefficients as
   `TopPair.singularHomologyCoefficientMap` and the inclusion of pairs as
@@ -173,7 +174,7 @@ change of coefficients along `e t`, and the map of the inclusion
 
 This is a step of Pardon's proof of Proposition 6.2.3. -/
 @[reassoc]
-theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
+theorem homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map (n : ℕ) :
     homologyMap (stratifiedChainsAlongToComplSingularChains L d c.inter_segmentFamily_subset
           (p : M) h hMd hpB c.segmentFamily_subset_preimage_Ici c.segment
           (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))

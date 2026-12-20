@@ -582,14 +582,15 @@ variable (p) in
 /-- The chain map `stratifiedChainsToPointCompl`, read in Tau Ceti's relative singular chains
 `TopPair.singularChainComplex` of `(M, M \ {p})` with coefficients in `R`, which agree with the
 values of `TopPair.singularChainComplexFunctor` only up to
-`TopPair.singularChainComplexFunctor_obj_obj`. -/
-def stratifiedChainsToPointComplSingularChains (h : TauCeti.IsCellLike σ dim) {B : Set M}
+`TopPair.singularChainComplexFunctor_obj_obj`: the case `K = {p}`, `A = {p}` of
+`stratifiedChainsAlongToComplSingularChains`. -/
+abbrev stratifiedChainsToPointComplSingularChains (h : TauCeti.IsCellLike σ dim) {B : Set M}
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
     stratifiedChains p L d h ⟶
       (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))).singularChainComplex R :=
-  stratifiedChainsToPointCompl p L d h hM hpB e he ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)
+  stratifiedChainsAlongToComplSingularChains L d (fun _ _ _ ↦ inter_subset_right) p h hM hpB
+    (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) {p} (fun _ _ ↦ inter_subset_right) e he
 
 variable (p) in
 theorem stratifiedChainsToPointComplSingularChains_def (h : TauCeti.IsCellLike σ dim)
@@ -598,7 +599,7 @@ theorem stratifiedChainsToPointComplSingularChains_def (h : TauCeti.IsCellLike �
     stratifiedChainsToPointComplSingularChains p L d h hM hpB e he =
       stratifiedChainsToPointCompl p L d h hM hpB e he ≫
         eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
-  (rfl)
+  stratifiedChainsAlongToComplSingularChains_def L d _ p h hM hpB _ {p} _ e he
 
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
   (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
