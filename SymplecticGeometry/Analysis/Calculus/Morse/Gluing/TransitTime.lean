@@ -35,7 +35,7 @@ For `|t - s| ≥ 1` both glued pairs lie close to the broken pair
 (`SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`). For `t = s + h` with `0 ≤ h ≤ 1`, the
 exits at time `s` of the entrance disc lie on the graph of a `δ`-Lipschitz map `g` with sup norm
 at most `δ` over the ball of `Eᵤ`: the graph of the λ-lemma, which contains every exit by
-`SymplecticGeometry.image_closedBall_eq_setOf_flow_eq`. The point `Φ s x_t` is such an exit, and
+`SymplecticGeometry.image_closedBall_eq_boxExits`. The point `Φ s x_t` is such an exit, and
 the time-`h` map carries it to `y_t`, so `y_t` lies within `2 * K * δ * h` of that graph, as in
 `SymplecticGeometry.norm_sub_le_of_image_closedBall_eq`. Since `y_t` and `y_s` both lie on the exit
 disc, whose slope `S'` satisfies `δ * S' ≤ 1 / 2`, their stable coordinates differ by at most
@@ -231,13 +231,13 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   rcases le_or_gt (t - s) 1 with hts | hts
   · -- Short steps: the graph of exits at time `s`.
     obtain ⟨g, horb, hlip, hsup⟩ := hT₁ g₀ hg₀ hg₀r s hsT.1
-    have hgraph := image_closedBall_eq_setOf_flow_eq hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0
-      horb
+    have hgraph := image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0
+      fun z hz ↦ mem_boxExits.2 (horb z hz)
     have hexit : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
         (∀ u ∈ Icc 0 s, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
           (Φ s (g₀ w, w)).1 = g (Φ s (g₀ w, w)).2 := fun w hw hseg ↦ by
       have hmem : Φ s (g₀ w, w) ∈ (fun z ↦ (g z, z)) '' closedBall 0 r :=
-        hgraph ▸ ⟨w, hw, hseg, rfl⟩
+        hgraph ▸ mem_boxExits.2 ⟨w, hw, hseg, rfl⟩
       obtain ⟨z, -, hz⟩ := hmem
       rw [← hz]
     have hy' : y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s + (t - s)} g₀ h₀ := by
