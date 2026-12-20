@@ -32,7 +32,8 @@ kind, for the structures `J_{1 - t}`, and it preserves the area density and the 
 
 This is the form a Floer half-cylinder takes after it is untwisted by the Hamiltonian flow (Tau
 Ceti's `Floer/Untwisting/`): `ψ` is then the inverse `φ_{1,0}` of the time-one map `φ_{0,1}` of
-the flow (`TauCeti.SmoothTwoForm.forall_timeDependentFlowOf_add_one_eq_iff`), `p` the starting
+the flow (`TauCeti.SmoothTwoForm.forall_timeDependentFlowOf_add_one_eq_iff`) for the positive-end
+lemma, and `φ_{0,1}` itself for the negative-end one, `p` the starting
 point of the limit orbit, and the area density of `v` the Floer energy density of the original
 map (`TauCeti.SmoothTwoForm.IsSymplectic.floerEnergyDensity_timeDependentFlowOf`).
 
@@ -243,16 +244,14 @@ theorem integrableOn_eval₂_mfderiv_Iic_prod_Icc (hω : ω.IsSymplectic) {p : M
     IntegrableOn (fun z ↦ SmoothBundleForm.eval₂ ω (v z)
       (mfderiv 𝓘(ℝ, ℝ × ℝ) I v z stdComplexLineReal)
       (mfderiv 𝓘(ℝ, ℝ × ℝ) I v z stdComplexLineImag)) (Iic s₀ ×ˢ Icc 0 1) := by
-  -- The reflected map `w (s, t) = v (-s, 1 - t)`, written as `v (-z + c)`.
+  -- The reflected map `w (s, t) = v (-s, 1 - t)`, written as `v (c - z)`.
   set c : ℝ × ℝ := (0, 1)
-  set w : ℝ × ℝ → M := fun z ↦ v (-z + c)
-  have hR : ∀ s t : ℝ, -(s, t) + c = (-s, 1 - t) := fun s t ↦ by simp [c, neg_add_eq_sub]
-  have hRs : ∀ t ∈ Icc (0 : ℝ) 1, 1 - t ∈ Icc (0 : ℝ) 1 := fun t ht ↦
-    ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 2 w := hv.comp (contDiff_neg.add contDiff_const).contMDiff
-  have hdw : ∀ z, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (-z + c) := fun z ↦
-    (mfderiv_comp_neg (fun x ↦ v (x + c)) z).trans
-      (congrArg Neg.neg (mfderiv_comp_add_right v (-z) c))
+  set w : ℝ × ℝ → M := fun z ↦ v (c - z)
+  have hR : ∀ s t : ℝ, c - (s, t) = (-s, 1 - t) := fun s t ↦ by simp [c]
+  have hRs : ∀ t ∈ Icc (0 : ℝ) 1, 1 - t ∈ Icc (0 : ℝ) 1 := fun t ↦ Icc.mem_iff_one_sub_mem.1
+  have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 2 w := hv.comp (contDiff_const.sub contDiff_id).contMDiff
+  have hdw : ∀ z, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (c - z) := fun z ↦
+    ((hv.mdifferentiableAt two_ne_zero).hasMFDerivAt.comp_const_sub).mfderiv
   -- `w` satisfies the hypotheses of the positive end, for the structures `J_{1 - t}`.
   have hJ' : ContinuousOn (Floer.almostComplexInChartAt I p fun t ↦ J (1 - t)) (Icc 0 1 ×ˢ K) :=
     (hJ.comp ((continuous_const.sub continuous_fst).prodMk continuous_snd).continuousOn
@@ -276,17 +275,16 @@ theorem integrableOn_eval₂_mfderiv_Iic_prod_Icc (hω : ω.IsSymplectic) {p : M
   -- The reflection `z ↦ c - z` preserves the measure and takes the one half-strip to the other.
   have hpre : (fun z ↦ c - z) ⁻¹' (Iic s₀ ×ˢ Icc 0 1) = Ici (-s₀) ×ˢ Icc 0 1 := by
     ext ⟨s, t⟩
-    simp only [mem_preimage, mem_prod, c, Prod.mk_sub_mk, mem_Iic, mem_Ici, mem_Icc]
-    constructor <;> rintro ⟨h₁, h₂, h₃⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
+    simp [c, and_comm, neg_le]
+  -- `volume` on `ℝ × ℝ` is the product measure, an additive Haar measure.
   have hRm : MeasurePreserving (fun z : ℝ × ℝ ↦ c - z) volume volume := by
-    convert (Measure.measurePreserving_sub_left volume (0 : ℝ)).prod
-      (Measure.measurePreserving_sub_left volume (1 : ℝ)) using 1
-    ext z <;> simp [c]
+    rw [Measure.volume_eq_prod]
+    exact Measure.measurePreserving_sub_left _ c
   refine (hRm.integrableOn_comp_preimage (Homeomorph.subLeft c).measurableEmbedding).1 ?_
   rw [hpre]
   refine hint.congr_fun (fun z _ ↦ ?_) (measurableSet_Ici.prod measurableSet_Icc)
-  rw [Function.comp_apply, ← neg_add_eq_sub z c]
-  have hdwe : ∀ e, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z e = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (-z + c) e := fun e ↦
+  rw [Function.comp_apply]
+  have hdwe : ∀ e, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z e = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (c - z) e := fun e ↦
     -- `(-A) e = -(A e)` holds by definition of the negation of continuous linear maps.
     DFunLike.congr_fun (hdw z) e
   exact (congrArg₂ (SmoothBundleForm.eval₂ ω (w z)) (hdwe _) (hdwe _)).trans
