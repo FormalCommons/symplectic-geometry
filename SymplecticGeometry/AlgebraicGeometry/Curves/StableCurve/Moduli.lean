@@ -425,7 +425,7 @@ private theorem markSectionFun_crossRatios_mem_closure [Finite L] (i : L) (p : L
       have hp : Injective fun k ↦ p ((q k).getD i) := p.injective.comp h
       exact (((continuousOn_crossRatio_of_pairwise_ne (𝕜 := ℂ)).mono
         (t := {x | Injective x}) fun x (hx : Injective x) ↦
-          ⟨hx.ne (by decide), hx.ne (by decide), hx.ne (by decide)⟩) _ hp).tendsto.comp hq
+          Fin.injOn_compl_singleton_three_iff.1 hx.injOn) _ hp).tendsto.comp hq
     · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD h
       have hab : a ≠ b := fun hab ↦ by simp [hab, hb] at ha
       have hinj : InjOn (fun k ↦ p ((q k).getD i)) {a}ᶜ :=
