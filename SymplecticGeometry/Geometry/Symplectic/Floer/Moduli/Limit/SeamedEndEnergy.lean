@@ -10,10 +10,11 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopInte
 import SymplecticGeometry.Analysis.ODE.QuadraticBlowUp
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.FixedPointPrimitive
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
+import TauCeti.Geometry.Manifold.MFDeriv.Translation
 import TauCeti.Geometry.Symplectic.Manifold.Energy
 
 /-!
-# Finite area at the positive end of a seamed pseudoholomorphic half-cylinder
+# Finite area at the ends of a seamed pseudoholomorphic half-cylinder
 
 Let `ω` be a symplectic form on `M` and `ψ : M → M` a `C²` map with a fixed point `p` near which
 `ψ^* ω = ω`. Let `J_t`, `t ∈ [0, 1]`, be almost complex structures tamed by `ω` near `p`, and let
@@ -22,6 +23,12 @@ Let `ω` be a symplectic form on `M` and `ψ : M → M` a `C²` map with a fixed
 `t ↦ v (s, t)` converge to `p` uniformly in `t ∈ [0, 1]` as `s → ∞`. Then the area density
 `ω(∂ₛ v, ∂ₜ v)` is integrable on the half-strip `[s₀, ∞) × [0, 1]`
 (`TauCeti.SmoothTwoForm.IsSymplectic.integrableOn_eval₂_mfderiv_Ici_prod_Icc`).
+
+The same holds at the negative end, on `(-∞, s₀] × [0, 1]`, for a map that converges to `p` as
+`s → -∞` and satisfies the seam condition in the form `v (s, 0) = ψ (v (s, 1))`
+(`TauCeti.SmoothTwoForm.IsSymplectic.integrableOn_eval₂_mfderiv_Iic_prod_Icc`). The reflection
+`(s, t) ↦ (-s, 1 - t)` of the strip is holomorphic, so it takes such a map to one of the first
+kind, for the structures `J_{1 - t}`, and it preserves the area density and the measure.
 
 This is the form a Floer half-cylinder takes after it is untwisted by the Hamiltonian flow (Tau
 Ceti's `Floer/Untwisting/`): `ψ` is then the inverse `φ_{1,0}` of the time-one map `φ_{0,1}` of
@@ -205,6 +212,85 @@ theorem integrableOn_eval₂_mfderiv_Ici_prod_Icc (hω : ω.IsSymplectic) {p : M
   rcases le_total s s₁ with hs₁ | hs₁
   · exact Or.inl ⟨⟨hs, hs₁⟩, ht⟩
   · exact Or.inr ⟨hs₁, ht⟩
+
+/-- **The area density at the negative end of a seamed pseudoholomorphic half-cylinder converging
+to a fixed point is integrable.** Let `ω` be a symplectic form on a finite-dimensional
+boundaryless manifold, and `ψ` a `C²` map with `ψ p = p` and `ψ^* ω = ω` near `p`. Let `J_t`, for
+`t ∈ [0, 1]`, be almost complex structures tamed by `ω` at the points whose chart coordinate at `p`
+lies in a neighbourhood `K` of that of `p`, and continuous on `[0, 1] × K` in that chart. Let
+`v : ℝ × ℝ → M` be `C²`, and for `s ≤ s₀` let `v (s, 0) = ψ (v (s, 1))` and let `dv (s, t)` be
+complex linear for `J_t` for `t ∈ [0, 1]`; let `v (s, t) → p` as `s → -∞`, uniformly in
+`t ∈ [0, 1]`. Then `ω(∂ₛ v, ∂ₜ v)` is integrable on `(-∞, s₀] × [0, 1]`.
+
+The seam goes from the top edge to the bottom one here, the reverse of
+`integrableOn_eval₂_mfderiv_Ici_prod_Icc`, since the reflection `(s, t) ↦ (-s, 1 - t)`, which
+reduces this statement to that one, exchanges the two edges. -/
+theorem integrableOn_eval₂_mfderiv_Iic_prod_Icc (hω : ω.IsSymplectic) {p : M} {ψ : M → M}
+    (hψ : ContMDiff I I 2 ψ) (hψp : ψ p = p)
+    (hψω : ∀ᶠ y in 𝓝 p, mpullback I I ψ ω.val y = ω.val y)
+    {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {K : Set E}
+    (hK : K ∈ 𝓝 (extChartAt I p p))
+    (hJ : ContinuousOn (Floer.almostComplexInChartAt I p J) (Icc 0 1 ×ˢ K))
+    (hJt : ∀ t ∈ Icc (0 : ℝ) 1, ∀ y ∈ K,
+      (hω.isNondegenerate.symplecticFormAt ((extChartAt I p).symm y)).Tames
+        (J t ((extChartAt I p).symm y)))
+    {v : ℝ × ℝ → M} (hv : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 2 v) {s₀ : ℝ}
+    (hvψ : ∀ s ∈ Iic s₀, v (s, 0) = ψ (v (s, 1)))
+    (hvJ : ∀ s ∈ Iic s₀, ∀ t ∈ Icc (0 : ℝ) 1, IsComplexLinearMap
+      (AlmostComplexStructure.product ℝ) (J t (v (s, t)))
+      (mfderiv 𝓘(ℝ, ℝ × ℝ) I v (s, t)).toLinearMap)
+    (hvp : ∀ W ∈ 𝓝 p, ∀ᶠ s in atBot, ∀ t ∈ Icc (0 : ℝ) 1, v (s, t) ∈ W) :
+    IntegrableOn (fun z ↦ SmoothBundleForm.eval₂ ω (v z)
+      (mfderiv 𝓘(ℝ, ℝ × ℝ) I v z stdComplexLineReal)
+      (mfderiv 𝓘(ℝ, ℝ × ℝ) I v z stdComplexLineImag)) (Iic s₀ ×ˢ Icc 0 1) := by
+  -- The reflected map `w (s, t) = v (-s, 1 - t)`, written as `v (-z + c)`.
+  set c : ℝ × ℝ := (0, 1)
+  set w : ℝ × ℝ → M := fun z ↦ v (-z + c)
+  have hR : ∀ s t : ℝ, -(s, t) + c = (-s, 1 - t) := fun s t ↦ by simp [c, neg_add_eq_sub]
+  have hRs : ∀ t ∈ Icc (0 : ℝ) 1, 1 - t ∈ Icc (0 : ℝ) 1 := fun t ht ↦
+    ⟨by linarith [ht.2], by linarith [ht.1]⟩
+  have hw : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 2 w := hv.comp (contDiff_neg.add contDiff_const).contMDiff
+  have hdw : ∀ z, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (-z + c) := fun z ↦
+    (mfderiv_comp_neg (fun x ↦ v (x + c)) z).trans
+      (congrArg Neg.neg (mfderiv_comp_add_right v (-z) c))
+  -- `w` satisfies the hypotheses of the positive end, for the structures `J_{1 - t}`.
+  have hJ' : ContinuousOn (Floer.almostComplexInChartAt I p fun t ↦ J (1 - t)) (Icc 0 1 ×ˢ K) :=
+    (hJ.comp ((continuous_const.sub continuous_fst).prodMk continuous_snd).continuousOn
+      fun z (hz : z ∈ Icc (0 : ℝ) 1 ×ˢ K) ↦ ⟨hRs _ hz.1, hz.2⟩).congr
+      fun z _ ↦ Floer.almostComplexInChartAt_comp _ z
+  have hwψ : ∀ s ∈ Ici (-s₀), w (s, 1) = ψ (w (s, 0)) := fun s hs ↦ by
+    simp only [w, hR, sub_zero, sub_self]
+    exact hvψ (-s) (neg_le.1 (mem_Ici.1 hs))
+  have hwJ : ∀ s ∈ Ici (-s₀), ∀ t ∈ Icc (0 : ℝ) 1, IsComplexLinearMap
+      (AlmostComplexStructure.product ℝ) (J (1 - t) (w (s, t)))
+      (mfderiv 𝓘(ℝ, ℝ × ℝ) I w (s, t)).toLinearMap := fun s hs t ht ↦ by
+    have h := (hvJ (-s) (neg_le.1 (mem_Ici.1 hs)) _ (hRs t ht)).neg
+    rw [← hR] at h
+    rw [hdw, ContinuousLinearMap.toLinearMap_neg]
+    exact h
+  have hwp : ∀ W ∈ 𝓝 p, ∀ᶠ s in atTop, ∀ t ∈ Icc (0 : ℝ) 1, w (s, t) ∈ W := fun W hW ↦
+    (tendsto_neg_atTop_atBot.eventually (hvp W hW)).mono fun s hs t ht ↦ by
+      simpa only [w, hR] using hs _ (hRs t ht)
+  have hint := hω.integrableOn_eval₂_mfderiv_Ici_prod_Icc hψ hψp hψω hK hJ'
+    (fun t ht ↦ hJt _ (hRs t ht)) hw hwψ hwJ hwp
+  -- The reflection `z ↦ c - z` preserves the measure and takes the one half-strip to the other.
+  have hpre : (fun z ↦ c - z) ⁻¹' (Iic s₀ ×ˢ Icc 0 1) = Ici (-s₀) ×ˢ Icc 0 1 := by
+    ext ⟨s, t⟩
+    simp only [mem_preimage, mem_prod, c, Prod.mk_sub_mk, mem_Iic, mem_Ici, mem_Icc]
+    constructor <;> rintro ⟨h₁, h₂, h₃⟩ <;> exact ⟨by linarith, by linarith, by linarith⟩
+  have hRm : MeasurePreserving (fun z : ℝ × ℝ ↦ c - z) volume volume := by
+    convert (Measure.measurePreserving_sub_left volume (0 : ℝ)).prod
+      (Measure.measurePreserving_sub_left volume (1 : ℝ)) using 1
+    ext z <;> simp [c]
+  refine (hRm.integrableOn_comp_preimage (Homeomorph.subLeft c).measurableEmbedding).1 ?_
+  rw [hpre]
+  refine hint.congr_fun (fun z _ ↦ ?_) (measurableSet_Ici.prod measurableSet_Icc)
+  rw [Function.comp_apply, ← neg_add_eq_sub z c]
+  have hdwe : ∀ e, mfderiv 𝓘(ℝ, ℝ × ℝ) I w z e = -mfderiv 𝓘(ℝ, ℝ × ℝ) I v (-z + c) e := fun e ↦
+    -- `(-A) e = -(A e)` holds by definition of the negation of continuous linear maps.
+    DFunLike.congr_fun (hdw z) e
+  exact (congrArg₂ (SmoothBundleForm.eval₂ ω (w z)) (hdwe _) (hdwe _)).trans
+    (by rw [SmoothBundleForm.eval₂_neg_left, SmoothBundleForm.eval₂_neg_right, neg_neg])
 
 end TauCeti.SmoothTwoForm.IsSymplectic
 
