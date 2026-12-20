@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Slice
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Simplex
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClassIntCast
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.IntCast
 import SymplecticGeometry.Geometry.Manifold.SmoothEmbedding.NormalSpace.DualClass.Multiple
 
 /-!
@@ -17,7 +17,7 @@ Let `f : Z → X` be a smooth embedding of boundaryless manifolds with closed ra
 and second countable, and `o` an orientation of its normal bundle `ν`, of rank `r`. The *real
 relative dual class* `TauCeti.SmoothEmbedding.realRelDualClass f hn hdim hf o hr` is the class
 `relDualClassOf f hn hdim hf u ∈ Hʳ(X, X ∖ f(Z); ℝ)` of the real canonical Thom class
-`u = o.canonicalThomClassIntCast ℝ hr` (`Orientation/ThomClassIntCast.lean`), with real chains and
+`u = o.canonicalThomClassIntCast ℝ hr` (`Orientation/ThomClass/IntCast.lean`), with real chains and
 real values.
 
 In the degree of the rank, `relDualClassOf` commutes with the real image of a pair

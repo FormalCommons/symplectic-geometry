@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.PairIntCast
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 import TauCeti.Algebra.Module.Equiv.SpanSingleton
 
@@ -29,15 +29,15 @@ real Thom class used for the real dual classes of submanifolds.
 The key fact is about the model pair `(P, P ∖ {0})` of a real normed space `P` of dimension `r`:
 the image over `K` of the integral generator `Orientation.modelThomGenerator ω hP` generates
 `Hʳ(P, P ∖ {0}; K)` (`Orientation.span_singularCohomologyIntCast_modelThomGenerator`), in every
-rank, `r = 0` included. The integral generator pairs to `1` with a class of
-`Hᵣ(P, P ∖ {0}; ℤ)`; read through integral chains, its image over `K` pairs as the integral
-class does, followed by the cast `ℤ → K`
-(`TopPair.singularKronecker_singularCohomologyIntCast`), so it pairs to `1` as well. Since Tau
-Ceti's `TauCeti.singularCohomologyComplSingletonFinrankEquivSelf` identifies
-`Hʳ(P, P ∖ {0}; K)` with `K`, and a vector of `K` that some linear form sends to `1` is a unit,
-it generates. The bundle statement then follows on each fibre from the naturality of the image
-over `K` (`TopPair.singularCohomologyIntCast_naturality`) and the fibre restrictions of the
-integral class
+rank, `r = 0` included. The integral generator pairs to `1` with a class `z` of
+`Hᵣ(P, P ∖ {0}; ℤ)` (`Orientation.exists_singularKronecker_modelThomGenerator_eq_one`); its
+image over `K` evaluates on the image of `z` in homology over `K` to the cast of that value
+(`TopPair.singularKronecker_singularCohomologyIntCast_intCastHomologyMap`), so to `1` as well.
+Since Tau Ceti's `TauCeti.singularCohomologyComplSingletonFinrankEquivSelf` identifies
+`Hʳ(P, P ∖ {0}; K)` with `K`, and a vector of `K` that some linear form sends to `1` is a unit
+(`LinearEquiv.isUnit_apply_of_apply_eq_one`), it generates. The bundle statement then follows on
+each fibre from the naturality of the image over `K`
+(`TopPair.singularCohomologyIntCast_naturality`) and the fibre restrictions of the integral class
 (`TauCeti.VectorBundleOrientation.singularCohomologyMap_fiberThomPairMap_canonicalThomClass`),
 by `TauCeti.isThomClass_of_forall_span_fiber`, as for the integral class. The Euler class
 statement follows from the compatibility of the image over `K` with
@@ -89,17 +89,6 @@ namespace Orientation
 variable (K : Type w) [CommRing K] {P : Type w} [NormedAddCommGroup P] [NormedSpace ℝ P]
   [FiniteDimensional ℝ P]
 
-/-- The generator of the model pair selected by an orientation pairs to `1` with a class of the
-integral local homology `Hᵣ(P, P ∖ {0}; ℤ)`, in every rank `r`. -/
-private theorem exists_singularKronecker_modelThomGenerator_eq_one {r : ℕ}
-    (ω : Orientation ℝ P (Fin r)) (hP : finrank ℝ P = r) :
-    ∃ z, ((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularKronecker ℤ r
-      (ω.modelThomGenerator hP)).hom z = 1 := by
-  cases r with
-  | zero => exact ⟨_, kronecker_modelThomGenerator_zero ω hP⟩
-  | succ n => exact ⟨_, (modelThomGenerator_eq_localCohomologyClass ω hP).symm ▸
-    kronecker_localCohomologyClass ω hP⟩
-
 /-- **The image over `K` of the model generator generates.** For a commutative ring `K` and an
 orientation `ω` of a real normed space `P` of dimension `r`, the image over `K` of the integral
 generator `ω.modelThomGenerator hP` generates the local cohomology `Hʳ(P, P ∖ {0}; K)` as a
@@ -113,7 +102,7 @@ theorem span_singularCohomologyIntCast_modelThomGenerator {r : ℕ}
   set Q := TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)
   set x : Q.singularCohomology (ModuleCat.of K K) K (ModuleCat.of K K) r :=
     Q.singularCohomologyIntCast K r (ω.modelThomGenerator hP)
-  obtain ⟨z, hz⟩ := exists_singularKronecker_modelThomGenerator_eq_one ω hP
+  obtain ⟨z, hz⟩ := ω.exists_singularKronecker_modelThomGenerator_eq_one hP
   -- The `K`-linear form `φ` evaluating a class over `K` on `z` cast to `K` sends `x` to `1`.
   let zK : Q.singularHomology (C := ModuleCat.{w} K) (ModuleCat.of K K) r :=
     (SSetPair.intCastHomologyMap K (TopPair.toSSetPair.obj Q) r).hom z
@@ -121,27 +110,15 @@ theorem span_singularCohomologyIntCast_modelThomGenerator {r : ℕ}
     { toFun y := (Q.singularKronecker K r y).hom zK
       map_add' a b := by simp
       map_smul' c a := by simp }
-  have hφ : φ x = 1 := by
-    have hk := congrArg (fun f ↦ f.hom z)
-      (TopPair.singularKronecker_singularCohomologyIntCast K _ r (ω.modelThomGenerator hP))
-    have hk' := congrArg (fun f ↦ f.hom z)
-      (Q.singularKronecker_singularCohomologyIntChainsIso_hom K r x)
-    simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hk hk'
-    refine Eq.trans ?_ ((hk'.symm.trans hk).trans (by simp [hz]))
-    simp only [φ, LinearMap.coe_mk, AddHom.coe_mk]
-    -- The identification of `K` with the restricted `K`-module `K`, and the restriction of
-    -- scalars of a morphism, are the identity on elements, but their evaluation lemmas are stated
-    -- for the underlying types, which `rw` does not identify with the carriers here.
-    erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply,
-      ModuleCat.restrictScalars.map_apply (algebraMap ℤ K)]
+  have hφ : φ x = 1 :=
+    (Q.singularKronecker_singularCohomologyIntCast_intCastHomologyMap K r _ z).trans
+      ((congrArg (fun t ↦ ((ULift.down t : ℤ) : K)) hz).trans (by simp))
   -- `Hʳ(P, P ∖ {0}; K)` is a copy of `K`, where a vector that a `K`-linear form sends to `1` is a
   -- unit, so it generates.
   subst hP
   let e := singularCohomologyComplSingletonFinrankEquivSelf (ModuleCat.of K K)
     (OpenPartialHomeomorph.refl P) (Set.mem_univ 0)
-  refine e.span_singleton_eq_top_iff_isUnit.2 (IsUnit.of_mul_eq_one (φ (e.symm 1)) ?_)
-  have hx : e.symm (e x) = e x • e.symm 1 := by rw [← map_smul, smul_eq_mul, mul_one]
-  rw [← smul_eq_mul, ← map_smul, ← hx, e.symm_apply_apply, hφ]
+  exact e.span_singleton_eq_top_iff_isUnit.2 (e.isUnit_apply_of_apply_eq_one φ hφ)
 
 end Orientation
 

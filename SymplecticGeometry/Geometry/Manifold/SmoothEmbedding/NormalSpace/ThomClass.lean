@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Basic
 public import TauCeti.Geometry.Manifold.SmoothEmbedding.NormalSpace.VectorBundle.Basic
 import SymplecticGeometry.Topology.VectorBundle.Thom.SecondCountable
 
@@ -18,7 +18,7 @@ Hausdorff and second countable, and let `ν` be its intrinsic normal bundle
 bundle structure `f.normalSpaceFiberBundle hn hdim`, `f.normalSpaceVectorBundle hn hdim` installed
 locally, as in Tau Ceti's `TauCeti.SmoothEmbedding.diagonalNormalOrientation`. A normal orientation
 `o` has a canonical Thom class `o.canonicalThomClass hr` and its integral form
-`o.intCanonicalThomClass hr` (`Topology/VectorBundle/Orientation/ThomClass.lean`); the normal
+`o.intCanonicalThomClass hr` (`Topology/VectorBundle/Orientation/ThomClass/Basic.lean`); the normal
 bundle needs no class of its own.
 
 This file proves that the Thom map `a ↦ π^*a ⌣ u` of the integral class `u` is bijective in every
