@@ -5,12 +5,22 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Basic.Sign.Basic
+public import Mathlib.LinearAlgebra.Determinant
 public import TauCeti.LinearAlgebra.Orientation.LinearMapSign
 import TauCeti.LinearAlgebra.Determinant.Prod
 import TauCeti.LinearAlgebra.Orientation.Basic
+import TauCeti.LinearAlgebra.Orientation.Basis
 
 /-!
-# Changing the first component of a map to `K × W`
+# Signs of linear maps: matrices, and changing the first component of a map to `K × W`
+
+For bases `b` of `V` and `b'` of `W` indexed by the same finite type, the sign
+`Orientation.linearMapSign` of a linear map `L : V → W` for the orientations of `b` and `b'` is
+the sign of the determinant of the matrix of `L` in these bases
+(`Orientation.linearMapSign_orientation_eq_sign_det`). When that determinant is nonzero, `L` is
+the equivalence `LinearEquiv.ofIsUnitDet`, which carries `b` to a basis whose determinant in `b'`
+is that of the matrix; otherwise `L` is not bijective, by Mathlib's `LinearEquiv.isUnit_det`.
 
 Let `a.prod n : V → K × W` be a linear map, and let `b : V → K` be another linear form. If some
 vector `v` in the kernel of `n` has `a v` and `b v` of the same sign, then `a.prod n` and
@@ -27,7 +37,9 @@ trajectory changes, and it keeps its sign on the velocity.
 
 ## Main results
 
-* `Orientation.linearMapSign_prod_eq_of_mul_pos`: the two maps have the same sign.
+* `Orientation.linearMapSign_orientation_eq_sign_det`: the sign of a map for two basis
+  orientations is the sign of the determinant of its matrix.
+* `Orientation.linearMapSign_prod_eq_of_mul_pos`: `a.prod n` and `b.prod n` have the same sign.
 -/
 
 public section
@@ -35,6 +47,47 @@ public section
 open Function Module
 
 namespace Orientation
+
+section Matrix
+
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+  {V W : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
+  {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- **The sign of a linear map is the sign of the determinant of its matrix.** For bases `b` of
+`V` and `b'` of `W` indexed by the same finite type, the sign of `L : V → W` for the orientations
+of `b` and `b'` is the sign of the determinant of the matrix of `L` in the bases `b` and `b'`;
+both are `0` when `L` is not bijective. -/
+theorem linearMapSign_orientation_eq_sign_det (b : Basis ι K V) (b' : Basis ι K W)
+    (L : V →ₗ[K] W) :
+    linearMapSign b.orientation b'.orientation L =
+      SignType.sign (LinearMap.toMatrix b b' L).det := by
+  by_cases h : IsUnit (LinearMap.toMatrix b b' L).det
+  · set e := LinearEquiv.ofIsUnitDet h
+    have he : ∀ v, e v = L v := fun v ↦ LinearEquiv.ofIsUnitDet_apply h v
+    -- `e` carries `b` to a basis whose determinant in `b'` is that of the matrix of `L`.
+    have hdet : b'.det (b.map e) = (LinearMap.toMatrix b b' L).det := by
+      rw [Basis.det_apply]
+      congr 1
+      ext i j
+      simp [Basis.toMatrix_apply, LinearMap.toMatrix_apply, he]
+    rcases h.ne_zero.lt_or_gt with hneg | hpos
+    · rw [linearMapSign_eq_of_map_eq e he (u := -1), sign_neg hneg]
+      · simp
+      · rw [← Basis.orientation_map, (Basis.orientation_eq_neg_iff_det_neg b' _).2
+          (hdet ▸ hneg), intCast_units_smul_eq_ite, ite_eq_right (by decide)]
+        -- An orientation is a `Module.Ray`, whose `InvolutiveNeg` instance `neg_neg` needs.
+        exact (@neg_neg (Module.Ray K (W [⋀^ι]→ₗ[K] K)) _ _).symm
+    · rw [linearMapSign_eq_of_map_eq e he (u := 1), sign_pos hpos]
+      · simp
+      · rw [← Basis.orientation_map, (Basis.orientation_eq_iff_det_pos b' _).2 (hdet ▸ hpos)]
+        simp
+  · have hb : ¬Bijective L := fun hb ↦
+      h (LinearEquiv.isUnit_det (LinearEquiv.ofBijective L hb) b b')
+    rw [linearMapSign_of_not_bijective hb, not_not.1 (mt isUnit_iff_ne_zero.2 h), sign_zero,
+      SignType.coe_zero]
+
+end Matrix
 
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
   {V W : Type*} [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] [FiniteDimensional K W]
