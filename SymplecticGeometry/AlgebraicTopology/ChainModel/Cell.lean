@@ -90,6 +90,9 @@ staircase product into its two coordinates.
   isomorphic to the cell.
 * `SymplecticGeometry.PLCell.faceFaceIso`: a face of a face of a cell is isomorphic to a face of
   the cell.
+* `SymplecticGeometry.PLCell.faceFaceVertexEmb`: the inclusion of the vertices of a face of a
+  face of a cell into those of the face of the cell at the same stratum, the map of vertices of
+  `faceFaceIso`.
 * `SymplecticGeometry.PLCell.simplex n`: the standard `n`-simplex, stratified by its faces.
 * `SymplecticGeometry.PLCell.circle`: the model circle.
 * `SymplecticGeometry.PLCell.prod`: the product of two cells.
@@ -640,15 +643,32 @@ theorem faceTopIso_idxIso_symm_apply_coe (X : PLCell.{u}) (t : X.Idx) :
     (X.faceTopIso.idxIso.symm t).val = t :=
   (rfl)
 
-/-- The vertices of a face of a face of `X` are vertices of the face of `X` at the same
-stratum. -/
-private def faceFaceVertex (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
-    (v : ((X.face s).face t).triangulation.ι) : (X.face t.val).triangulation.ι :=
-  ⟨v.val.val, by
+/-- The inclusion of the vertices of the face at `t` of the face of `X` at `s` into the vertices
+of the face of `X` at `t.val`: both are vertices of `X`, and a vertex of the face of the face is a
+vertex of the subcomplex of `t.val`. -/
+def faceFaceVertexEmb (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    ((X.face s).face t).triangulation.ι ↪ (X.face t.val).triangulation.ι where
+  toFun v := ⟨v.val.val, by
     have hv := (mem_face_subcomplex_iff t {v.val}).mp
       (PreAbstractSimplicialComplex.mem_vertices.mp v.property)
     rw [Finset.map_singleton, faceVertexEmb_apply] at hv
     exact PreAbstractSimplicialComplex.mem_vertices.mpr hv⟩
+  inj' _ _ h := Subtype.val_injective (Subtype.val_injective (congrArg Subtype.val h :))
+
+/-- The inclusion of the vertices of a face of a face of `X` into those of the face of `X` at the
+same stratum sends a vertex to itself as a vertex of `X`. -/
+@[simp]
+theorem faceFaceVertexEmb_apply_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (v : ((X.face s).face t).triangulation.ι) : (X.faceFaceVertexEmb s t v).val = v.val.val :=
+  (rfl)
+
+/-- The inclusion of the vertices of the face at `t` of the face of `X` at `s` into those of `X`
+through the face of `X` at `t.val` is the inclusion through the face of `X` at `s`. -/
+theorem faceFaceVertexEmb_trans_faceVertexEmb (X : PLCell.{u}) (s : X.Idx)
+    (t : (X.face s).Idx) :
+    (X.faceFaceVertexEmb s t).trans (X.faceVertexEmb t.val) =
+      ((X.face s).faceVertexEmb t).trans (X.faceVertexEmb s) :=
+  (rfl)
 
 /-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
@@ -664,7 +684,7 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
           continuous_toFun := by fun_prop
           continuous_invFun := by fun_prop }
       isPLMap := by
-        refine OrderedTriangulation.isPLMap_of_mapDomain (X.faceFaceVertex s t) fun y => ?_
+        refine OrderedTriangulation.isPLMap_of_mapDomain (X.faceFaceVertexEmb s t) fun y => ?_
         apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
         -- Both sides are the coordinates of the point in `X`, read through the two faces.
         have h₁ := face_e_symm_val (X := X) (s := s) (((X.face s).face t).triangulation.e y).val
@@ -686,6 +706,20 @@ def faceFaceIso (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
 theorem faceFaceIso_apply_coe (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (x : (X.face s).face t) : (X.faceFaceIso s t x).val = x.val.val :=
   (rfl)
+
+/-- The isomorphism from the face at `t` of the face of `X` at `s` to the face of `X` at `t.val`
+is the realization of the map of vertices `faceFaceVertexEmb`: the barycentric coordinates of
+the image of a point are those of the point, pushed forward along `faceFaceVertexEmb`. -/
+theorem face_e_symm_faceFaceIso_val (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
+    (x : (X.face s).face t) :
+    ((X.face t.val).triangulation.e.symm (X.faceFaceIso s t x)).val =
+      Finsupp.mapDomain (X.faceFaceVertexEmb s t)
+        (((X.face s).face t).triangulation.e.symm x).val := by
+  apply Finsupp.mapDomain_injective (X.faceVertexEmb t.val).injective
+  rw [face_e_symm_val, faceFaceIso_apply_coe, ← face_e_symm_val (X := X) (s := s),
+    ← face_e_symm_val (X := X.face s) (s := t), ← Finsupp.mapDomain_comp,
+    ← Finsupp.mapDomain_comp, ← Function.Embedding.coe_trans, ← Function.Embedding.coe_trans,
+    faceFaceVertexEmb_trans_faceVertexEmb]
 
 /-- The inverse of the isomorphism from a face of a face of `X` to a face of `X` maps a point
 to itself. -/

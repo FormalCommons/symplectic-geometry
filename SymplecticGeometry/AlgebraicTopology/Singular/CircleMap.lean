@@ -205,9 +205,9 @@ theorem singularHomologyOneIso_hom_map_map_inv_one (ℓ : C(Circle, Y)) (u : C(Y
           ((((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
             (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom ℓ)).hom
             ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom
-              (ULift.up 1)))) =
+              1))) =
       ULift.up (u.comp ℓ).circleDegree := by
-  have h := congrArg (fun f ↦ f.hom (ULift.up 1)) (singularHomologyOneIso_inv_map_hom (u.comp ℓ))
+  have h := congrArg (fun f ↦ f.hom 1) (singularHomologyOneIso_inv_map_hom (u.comp ℓ))
   simp only [TopCat.ofHom_comp, Functor.map_comp, ModuleCat.hom_comp, ModuleCat.hom_zsmul,
     ModuleCat.hom_id, LinearMap.comp_apply, LinearMap.smul_apply, LinearMap.id_apply] at h
   rw [h]
@@ -224,9 +224,9 @@ theorem eq_zsmul_singularHomologyOneIso_inv_one
     (x : ((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).obj
       (TopCat.of Circle)) :
     x = ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x).down •
-      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1) := by
+      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1 := by
   have h : (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x =
-      ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x).down • ULift.up 1 := by
+      ((singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).hom.hom x).down • 1 := by
     ext
     simp
   rw [← map_zsmul, ← h]
