@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalChart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -762,11 +763,8 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart
         ⟨(0, 0), mk_mem_prod (mem_univ _) h0⟩ n).inv a) =
       ((ψ.open_source.isOpenEmbedding_subtypeVal.localOrientationEquiv x₀ n).symm u).val := by
     refine hinj ?_
-    -- `localHomologyIsoOfIsOpenEmbedding_hom` gives the inclusion as `⟨Subtype.val, _⟩`.
     rw [ha, ← CategoryTheory.ConcreteCategory.comp_apply, localHomologyMap_comp,
-      localHomologyMap_congr _ (hτκ.trans (ContinuousMap.mk_val_eq_subtypeVal
-        ((isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × E)).continuous).symm),
-      ← localHomologyIsoOfIsOpenEmbedding_hom]
+      localHomologyMap_congr _ hτκ, ← localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal]
     exact CategoryTheory.Iso.inv_hom_id_apply _ _
   rw [Trivialization.localChartLocalHomologyIso_hom _ _ _ _ _ _ _ hpt,
     CategoryTheory.ConcreteCategory.comp_apply,

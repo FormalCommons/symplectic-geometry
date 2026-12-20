@@ -50,7 +50,12 @@ proves:
   (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ImageSlice`). At the limit parameter the
   discs lie in `W^u(c)`, and their points on `range P'` lie in `W^s(c')` and are indexed
   homeomorphically by a ball of the subspace `W` of `range P'` where the image of `ker P` meets
-  it.
+  it;
+* the same for a family `k τ p` of graphs, `p` in any set `Q` of a topological space, that tend
+  to `ker P` as `τ → 0⁺` uniformly in `p`: one choice of the constants serves every `p ∈ Q` and
+  all small `τ ≥ 0`, the discs depend continuously on `(τ, p)`, and at `τ = 0` they do not depend
+  on `p`. This follows from the previous item applied once, to the parameter space of pairs of a
+  time and a map on a ball of `ker P`, with the product topology.
 
 The charts' properties are taken as hypotheses, as in
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent`, so that any charts with them
@@ -82,6 +87,8 @@ space through the differential of `q.symm`, using
   the same transversality, read in `range P' × ker P'`.
 * `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`:
   the images of graphs near `ker P` under the transition, cut into entrance discs at `c'`.
+* `exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform`:
+  the same, uniformly for a family of graphs tending to `ker P`.
 
 ## References
 
@@ -495,6 +502,175 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
     rw [mem_closedBall_zero_iff, ← hFu0]
     exact (mem_ball_zero_iff.1 huρ').le
   exact (hS' _ hγρ).2 (γ p₀ s 0).property
+/-- **Carrying a family of graphs tending to the unstable factor through the box transition,
+uniformly in the family.** Take `f`, `c`, `c'`, `q`, `q'`, `P`, `P'`, `ρ`, `ρ'`, `z`, `z'`, `T`,
+`Ψ`, `V` and `C` as in `exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`.
+Let `Q` be a set of a topological space `X`, `τ₁ > 0`, and `k τ p : ker P → range P`, for
+`τ : ℝ` and `p : X`, such that `(τ, p) ↦ k τ p u` is continuous on `[0, τ₁] × Q` for each `u` in
+the closed ball of radius `R` around `z`, and, for every `δ > 0` and all `τ ≥ 0` near `0`, every
+`k τ p` with `p ∈ Q` is `δ`-Lipschitz with sup norm at most `δ` on that ball. (So `k 0 p`
+vanishes on the ball for `p ∈ Q`.)
+
+Then there are one constant `L`, radii `ρ₀ ≤ R` and `δ`, a time `τ₀ > 0` and maps
+`γ τ p s : ker P' → range P'`, for `s ∈ W = {x | (x, 0) ∈ V}`, such that for `τ ∈ [0, τ₀]` and
+`p ∈ Q` the maps `γ τ p` have, for the graph of `k τ p`, the properties of
+`exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`: each `γ τ p s` is
+`L`-Lipschitz on the ball of radius `δ`, its graph lies in the image under `Ψ` of the graph of
+`k τ p` over the ball of radius `ρ₀` around `z` and in `z' + s + C × ker P'`, and every point of
+that image in `z' + s + C × ker P'` with second component in the ball of radius `δ` is on it.
+Moreover `γ` is continuous in `(τ, p, s, w)` on `([0, τ₀] × Q) × B_δ × B_δ`, and at `τ = 0` it
+does not depend on `p ∈ Q`: the discs `γ 0 p s` lie in the unstable set of `c`, read in `q'`,
+their points with `w = 0` lie in the stable set of `c'`, and `s ↦ γ 0 p s 0` is a homeomorphism
+from the ball of radius `δ` of `W` onto the set of the earlier theorem.
+
+The proof applies the earlier theorem once, with the parameter space `ℝ × (B → range P)`, `B`
+the closed ball of radius `R` around `z` as a subtype, with the product topology; the parameter
+set is the image of `[0, τ₁] × Q` under `ι : (τ, p) ↦ (τ, k τ p ∘ (↑))`, and the limit
+parameter is `(0, 0)`, the image of every `(0, p)`. The uniform sup bound makes `ι` tend to
+`(0, 0)` as `τ → 0⁺`, uniformly in `p ∈ Q`, so the neighbourhood of `(0, 0)` that the earlier
+theorem gives contains the image of `[0, τ₀] × Q` for some `τ₀ > 0`; continuity in `(τ, p)`
+comes from the continuity of `ι`. No compactness of `Q` is needed. -/
+theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm_uniform
+    (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
+    (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
+    {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P) (hP' : IsIdempotentElem P')
+    {q q' : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) {ρ ρ' : ℝ}
+    (hρq : closedBall (0 : E) ρ ⊆ q.target)
+    (hU : ∀ w ∈ closedBall (0 : E) ρ,
+      (q.symm w ∈ Flow.unstableSet (negGradientFlow g hf) c ↔ P w = 0))
+    (hρq' : closedBall (0 : E) ρ' ⊆ q'.target)
+    (hS' : ∀ w ∈ closedBall (0 : E) ρ',
+      (q'.symm w ∈ Flow.stableSet (negGradientFlow g hf) c' ↔ w ∈ range P'))
+    {z z' : E} (hz : ‖z‖ < ρ) (hPz : P z = 0) (hz' : ‖z'‖ < ρ') (hPz' : z' ∈ range P') {T : ℝ}
+    (hT : negGradientFlow g hf T (q.symm z) = q'.symm z')
+    {Ψ : LinearMap.range (P : E →ₗ[ℝ] E) × LinearMap.ker (P : E →ₗ[ℝ] E) →
+      LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)}
+    (hΨ : ∀ x, Ψ x = (Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm
+        ((q' ∘ negGradientFlow g hf T ∘ q.symm)
+          (Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP) x)))
+    {V : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))}
+    (hV : V = ((LinearMap.ker (P : E →ₗ[ℝ] E)).map
+        (fderiv ℝ (q' ∘ negGradientFlow g hf T ∘ q.symm) z : E →ₗ[ℝ] E)).map
+        ((Submodule.prodEquivOfIsCompl _ _
+          (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
+          E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E)))
+    {C : Submodule ℝ (LinearMap.range (P' : E →ₗ[ℝ] E))}
+    (hC : IsCompl (V.comap (LinearMap.inl ℝ _ _)) C)
+    {R : ℝ} (hR : 0 < R) {X : Type*} [TopologicalSpace X] {Q : Set X} {τ₁ : ℝ} (hτ₁ : 0 < τ₁)
+    {k : ℝ → X → LinearMap.ker (P : E →ₗ[ℝ] E) → LinearMap.range (P : E →ₗ[ℝ] E)}
+    (hkc : ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R,
+      ContinuousOn (fun x : ℝ × X ↦ k x.1 x.2 u) (Icc 0 τ₁ ×ˢ Q))
+    (hk : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
+      LipschitzOnWith δ (k τ p) (closedBall ⟨z, hPz⟩ R) ∧
+        ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R, ‖k τ p u‖ ≤ δ) :
+    ∃ L : ℝ≥0, ∃ ρ₀ > (0 : ℝ), ρ₀ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ τ₀ > (0 : ℝ),
+      ∃ γ : ℝ → X → V.comap (LinearMap.inl ℝ _ _) → LinearMap.ker (P' : E →ₗ[ℝ] E) →
+        LinearMap.range (P' : E →ₗ[ℝ] E),
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
+        LipschitzOnWith L (γ τ p s) (closedBall 0 δ)) ∧
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
+        ∀ w ∈ closedBall (0 : LinearMap.ker (P' : E →ₗ[ℝ] E)) δ,
+        (γ τ p s w, w) ∈ Ψ '' ((fun u ↦ (k τ p u, u)) '' closedBall ⟨z, hPz⟩ ρ₀) ∧
+          γ τ p s w - ⟨z', hPz'⟩ - s ∈ C) ∧
+      (∀ τ ∈ Icc 0 τ₀, ∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
+        ∀ u ∈ closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) ρ₀,
+        (Ψ (k τ p u, u)).1 - ⟨z', hPz'⟩ - s ∈ C → (Ψ (k τ p u, u)).2 ∈ closedBall 0 δ →
+        γ τ p s (Ψ (k τ p u, u)).2 = (Ψ (k τ p u, u)).1) ∧
+      ContinuousOn (fun x : (ℝ × X) × V.comap (LinearMap.inl ℝ _ _) ×
+          LinearMap.ker (P' : E →ₗ[ℝ] E) ↦ γ x.1.1 x.1.2 x.2.1 x.2.2)
+        ((Icc 0 τ₀ ×ˢ Q) ×ˢ closedBall 0 δ ×ˢ closedBall 0 δ) ∧
+      (∀ p ∈ Q, ∀ p' ∈ Q, γ 0 p = γ 0 p') ∧
+      (∀ p ∈ Q, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ,
+        ∀ w ∈ closedBall (0 : LinearMap.ker (P' : E →ₗ[ℝ] E)) δ,
+        q'.symm ((γ 0 p s w : E) + w) ∈ Flow.unstableSet (negGradientFlow g hf) c ∧
+          (w = 0 → q'.symm (γ 0 p s w : E) ∈ Flow.stableSet (negGradientFlow g hf) c')) ∧
+      (∀ p ∈ Q, ∃ Φ : closedBall (0 : V.comap (LinearMap.inl ℝ _ _)) δ ≃ₜ
+          {x : LinearMap.range (P' : E →ₗ[ℝ] E) |
+            (x, 0) ∈ Ψ '' ((fun u ↦ (0, u)) '' closedBall ⟨z, hPz⟩ ρ₀) ∧
+              ‖Submodule.projectionOnto _ C hC (x - ⟨z', hPz'⟩)‖ ≤ δ},
+        ∀ s, (Φ s : LinearMap.range (P' : E →ₗ[ℝ] E)) = γ 0 p s 0) := by
+  classical
+  set B := closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) R
+  -- At `τ = 0` the maps `k 0 p` vanish on the ball `B`.
+  have hk₀ : ∀ p ∈ Q, ∀ u ∈ B, k 0 p u = 0 := fun p hp u hu ↦
+    norm_le_zero_iff.1 <| le_of_forall_gt_imp_ge_of_dense fun ε hε ↦ by
+      have := ((hk ε.toNNReal (Real.toNNReal_pos.2 hε)).self_of_nhdsWithin
+        self_mem_Ici p hp).2 u hu
+      rwa [Real.coe_toNNReal _ hε.le] at this
+  -- The family as a map into the parameter space `ℝ × (B → range P)`.
+  let ι : ℝ × X → ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) := fun x ↦ (x.1, fun b ↦ k x.1 x.2 b)
+  let k' : ℝ × (B → LinearMap.range (P : E →ₗ[ℝ] E)) → LinearMap.ker (P : E →ₗ[ℝ] E) →
+      LinearMap.range (P : E →ₗ[ℝ] E) := fun x u ↦ if hu : u ∈ B then x.2 ⟨u, hu⟩ else 0
+  have hk' : ∀ τ p u, u ∈ B → k' (ι (τ, p)) u = k τ p u := fun τ p u hu ↦ by
+    simp [k', ι, hu]
+  have hι₀ : ∀ p ∈ Q, ι (0, p) = (0, 0) := fun p hp ↦
+    Prod.ext rfl (funext fun b ↦ hk₀ p hp b b.property)
+  have hιc : ContinuousOn ι (Icc 0 τ₁ ×ˢ Q) :=
+    continuousOn_fst.prodMk (continuousOn_pi.2 fun b ↦ hkc b b.property)
+  set A := ι '' (Icc 0 τ₁ ×ˢ Q)
+  have hkc' : ∀ u ∈ B, ContinuousOn (fun x ↦ k' x u) A := fun u hu ↦
+    ((continuous_apply (⟨u, hu⟩ : B)).comp continuous_snd).continuousOn.congr fun x _ ↦ by
+      simp [k', hu]
+  have hkA : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ x in 𝓝[A] ((0 : ℝ), (0 : B → LinearMap.range
+      (P : E →ₗ[ℝ] E))), LipschitzOnWith δ (k' x) B ∧ ∀ u ∈ B, ‖k' x u‖ ≤ δ := by
+    intro δ hδ
+    obtain ⟨ε, hε, hεk⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 (hk δ hδ)
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+      ((continuous_fst.isOpen_preimage _ isOpen_Iio).mem_nhds (show (0 : ℝ) ∈ Iio ε from hε))]
+    rintro _ ⟨⟨τ, p⟩, ⟨hτ, hp⟩, rfl⟩ hτε
+    obtain ⟨hL, hb⟩ := hεk ⟨hτ.1, hτε⟩ p hp
+    refine ⟨?_, fun u hu ↦ hk' τ p u hu ▸ hb u hu⟩
+    intro u hu v hv
+    rw [hk' τ p u hu, hk' τ p v hv]
+    exact hL hu hv
+  -- As `τ → 0⁺`, uniformly in `p ∈ Q`, the family tends to the limit parameter `(0, 0)`.
+  have hιt : Tendsto ι (𝓝[≥] 0 ×ˢ 𝓟 Q) (𝓝 (0, 0)) := by
+    refine (tendsto_fst.mono_right nhdsWithin_le_nhds).prodMk_nhds
+      (tendsto_pi_nhds.2 fun b ↦ Metric.tendsto_nhds.2 fun ε hε ↦ ?_)
+    filter_upwards [prod_mem_prod (hk (ε / 2).toNNReal (Real.toNNReal_pos.2 (half_pos hε)))
+      (mem_principal_self Q)]
+    rintro ⟨τ, p⟩ ⟨hτ, hp⟩
+    have := (hτ p hp).2 b b.property
+    rw [Real.coe_toNNReal _ (half_pos hε).le] at this
+    simpa using this.trans_lt (half_lt_self hε)
+  obtain ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, U, hU₀, γ, hγL, hγ, hγu, hγc, hγ₀, hΦ⟩ :=
+    exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm g h hf hc hc' hP hP'
+      hq hq' hρq hU hρq' hS' hz hPz hz' hPz' hT hΨ hV hC hR hkc' hkA
+  obtain ⟨t, ht, t', ht', htU⟩ := mem_prod_iff.1 (hιt hU₀)
+  obtain ⟨ε, hε, hεt⟩ := mem_nhdsGE_iff_exists_Ico_subset.1 ht
+  have hτ₀ : 0 < min (ε / 2) τ₁ := lt_min (half_pos hε) hτ₁
+  have hτ₀₁ : Icc 0 (min (ε / 2) τ₁) ⊆ Icc 0 τ₁ := Icc_subset_Icc_right (min_le_right _ _)
+  have hUA : ∀ τ ∈ Icc 0 (min (ε / 2) τ₁), ∀ p ∈ Q, ι (τ, p) ∈ U ∩ A := fun τ hτ p hp ↦
+    ⟨htU ⟨hεt ⟨hτ.1, hτ.2.trans_lt ((min_le_left _ _).trans_lt (half_lt_self hε))⟩,
+      mem_principal.1 ht' hp⟩, mem_image_of_mem _ ⟨hτ₀₁ hτ, hp⟩⟩
+  have hρB : closedBall (⟨z, hPz⟩ : LinearMap.ker (P : E →ₗ[ℝ] E)) ρ₀ ⊆ B :=
+    closedBall_subset_closedBall hρ₀R
+  have himg : ∀ τ p, (fun u ↦ (k' (ι (τ, p)) u, u)) '' closedBall ⟨z, hPz⟩ ρ₀ =
+      (fun u ↦ (k τ p u, u)) '' closedBall ⟨z, hPz⟩ ρ₀ := fun τ p ↦
+    image_congr fun u hu ↦ by rw [hk' τ p u (hρB hu)]
+  have hA : ∀ p ∈ Q, ((0 : ℝ), (0 : B → LinearMap.range (P : E →ₗ[ℝ] E))) ∈ A := fun p hp ↦
+    ⟨(0, p), ⟨left_mem_Icc.2 hτ₁.le, hp⟩, hι₀ p hp⟩
+  refine ⟨L, ρ₀, hρ₀, hρ₀R, δ, hδ, min (ε / 2) τ₁, hτ₀, fun τ p ↦ γ (ι (τ, p)),
+    fun τ hτ p hp ↦ hγL _ (hUA τ hτ p hp),
+    fun τ hτ p hp s hs w hw ↦ himg τ p ▸ hγ _ (hUA τ hτ p hp) s hs w hw,
+    fun τ hτ p hp s hs u hu ↦ ?_, ?_, fun p hp p' hp' ↦ by
+      beta_reduce
+      rw [hι₀ p hp, hι₀ p' hp'],
+    fun p hp ↦ ?_, fun p hp ↦ ?_⟩
+  · rw [← hk' τ p u (hρB hu)]
+    exact hγu _ (hUA τ hτ p hp) s hs u hu
+  · exact hγc.comp ((hιc.mono (prod_mono hτ₀₁ subset_rfl)).prodMap continuousOn_id)
+      fun x hx ↦ ⟨hUA _ hx.1.1 _ hx.1.2, hx.2⟩
+  · beta_reduce
+    rw [hι₀ p hp]
+    exact hγ₀ (hA p hp)
+  · beta_reduce
+    rw [hι₀ p hp]
+    exact hΦ (hA p hp)
+
 end SymplecticGeometry
 
 end
