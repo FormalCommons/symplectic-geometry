@@ -5,10 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.TotalComplex
 public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
+import SymplecticGeometry.Algebra.Homology.QuasiIso
+import SymplecticGeometry.Algebra.Homology.TotalComplex.AcyclicColumns
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Biproduct
 import TauCeti.Topology.Stratification.Dimension
 
@@ -70,7 +73,10 @@ is taken relative to the complement of a collar segment in place of the compleme
   sets agree on `M^{≤s}`, `SymplecticGeometry.isIso_stratumChainsAlongHom`). It is the map of
   total complexes (`HomologicalComplex₂.total.map`) of a morphism of double complexes
   (`SymplecticGeometry.stratifiedChainsAlongDoubleComplexHom`), and is described on each piece
-  by `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongHom_f`.
+  by `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongHom_f`. It is a
+  quasi-isomorphism when it is one on the chains of each stratum
+  (`SymplecticGeometry.quasiIso_stratifiedChainsAlongHom`), by the column-wise criterion
+  `HomologicalComplex₂.quasiIso_total_map_of_columns`.
 
 ## References
 
@@ -690,6 +696,18 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongHom_f (s : S) (i j n : ℕ)
     stratifiedChainsAlongι_def]
   simp only [← HomologicalComplex.comp_f_assoc, Iso.inv_hom_id_assoc,
     ι_stratifiedChainsAlongColumnHom_assoc]
+
+/-- The chain map from the stratified chains along `K` to the stratified chains along `K'` is a
+quasi-isomorphism when its map on the chains of each stratum is one. -/
+theorem quasiIso_stratifiedChainsAlongHom
+    (hq : ∀ s, QuasiIso (stratumChainsAlongHom σ K K' hKK' (L.line s) s)) :
+    QuasiIso (stratifiedChainsAlongHom L d hK K' hK' hKK' h) := by
+  rw [stratifiedChainsAlongHom_def]
+  refine HomologicalComplex₂.quasiIso_total_map_of_columns _ fun i ↦ ?_
+  rw [stratifiedChainsAlongDoubleComplexHom_f, stratifiedChainsAlongColumnHom_def]
+  have (s : {s : S // dim s = d - i}) :
+      QuasiIso (stratumChainsAlongHom σ K K' hKK' (L.line s.val) s.val) := hq s.val
+  infer_instance
 
 end Hom
 
