@@ -44,6 +44,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`, with their
   identities, inverses and composites.
 * `SymplecticGeometry.Floer.Trajectory.isoSetoid`: isomorphism of trajectories, as a setoid.
+* `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift`: the translation in `s` by which an
+  isomorphism of trajectories acts on a cylinder.
 
 ## Main results
 
@@ -56,6 +58,16 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
   the holomorphic spheres, and the disc classes along the chain, through these maps.
 * `SymplecticGeometry.Floer.Trajectory.continuous_map`: the map `w` is continuous.
+* `SymplecticGeometry.Floer.Trajectory.Iso.puncturedHomeomorph_cylinderPoint`,
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_vadd_flowLine` and
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderMap_add_cylinderShift`: on each cylinder an
+  isomorphism of trajectories is a translation `(s, t) ↦ (s + a, t)`, without rotation in `t`
+  (`SymplecticGeometry.Floer.Trajectory.Iso.snd_cylinderCoord_cylinderScaling`), and it carries
+  the flow line and the map of the cylinder along. Identities, inverses and composites
+  translate by `0`, by the negative and by the sum
+  (`SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_refl`,
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_symm` and
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_trans`).
 
 ## References
 
@@ -471,6 +483,123 @@ theorem trans_assoc {w : Trajectory σ p q} (e : x.Iso y) (e' : y.Iso z) (e'' : 
     (e.trans e').trans e'' = e.trans (e'.trans e'') := by
   ext1
   simp [NodalGluing.AuxiliaryIso.trans_assoc]
+
+/-! #### On a cylinder, an isomorphism is a translation in `s` -/
+
+/-- **An isomorphism of trajectories does not rotate the cylinders**: the second cylindrical
+coordinate `arg a / (2π)` of the unit `a = TrajectoryDomain.cylinderScaling e.domainIso i` by which
+it dilates the `i`-th cylinder is `0` in `ℝ / ℤ`. The isomorphism of domains alone may rotate a
+cylinder; an isomorphism of trajectories also preserves the coordinate `t`, the second component
+of the maps `w`. -/
+theorem snd_cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+    (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).2 = 0 := by
+  have h := congrArg (fun w ↦ w.2.1) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i 0))
+  simp only [fst_snd_map, TrajectoryDomain.coe_puncturedHomeomorph_apply,
+    TrajectoryDomain.coe_cylinderPoint] at h
+  rw [TrajectoryDomain.cylinderCoord_gluedCurveHomeomorph_mk _
+      (x.domain.mk_coe_mem_punctured _ (Complex.cylinderExp_ne_zero _)),
+    ← TrajectoryDomain.coe_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint,
+    TrajectoryDomain.attachedIndex_cylinders] at h
+  simpa using h
+
+/-- **The translation in `s`** by which an isomorphism of trajectories acts on the `i`-th
+cylinder: the first cylindrical coordinate `log ‖a‖ / (2π)` of the unit `a` by which it dilates
+that cylinder (`TrajectoryDomain.cylinderScaling`). In the coordinates `(s, t)` the isomorphism is
+`(s, t) ↦ (s + cylinderShift e i, t)` (`puncturedHomeomorph_cylinderPoint`). -/
+def cylinderShift (e : x.Iso y) (i : Fin (x.domain.length + 1)) : ℝ :=
+  (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1
+
+theorem cylinderShift_def (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+    e.cylinderShift i =
+      (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1 :=
+  (rfl)
+
+/-- The cylindrical coordinates of the unit by which an isomorphism of trajectories dilates the
+`i`-th cylinder are `(cylinderShift e i, 0)`. -/
+theorem cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+    Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
+      (e.cylinderShift i, 0) :=
+  Prod.ext (e.cylinderShift_def i).symm (e.snd_cylinderCoord_cylinderScaling i)
+
+/-- **On a cylinder, an isomorphism of trajectories is a translation in `s`.** It carries the
+point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
+`(s + cylinderShift e i, t)` of the `i`-th cylinder of `y`. -/
+theorem puncturedHomeomorph_cylinderPoint (e : x.Iso y) (i : Fin (x.domain.length + 1))
+    (z : ℝ × ℝ) :
+    TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i z) =
+      y.domain.cylinderPoint
+        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
+        (z.1 + e.cylinderShift i, z.2) := by
+  have ha : (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
+      Complex.cylinderExp (e.cylinderShift i, 0) := by
+    rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
+  ext1
+  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, TrajectoryDomain.coe_cylinderPoint,
+    TrajectoryDomain.coe_cylinderPoint, NodalGluing.Iso.gluedCurveHomeomorph_mk,
+    ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
+    TrajectoryDomain.componentDiffeomorph_cylinders_coe, TrajectoryDomain.vertexEquiv_cylinders,
+    ha, ← Complex.cylinderExp_add]
+  congr 4
+  ext <;> simp [add_comm]
+
+/-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
+the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
+theorem cylinderShift_eq_fst_cylinderCoord (e : x.Iso y)
+    (i : Fin (x.domain.length + 1)) :
+    e.cylinderShift i = (y.domain.cylinderCoord
+      (TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i (0, 0)))).1 := by
+  rw [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint, zero_add]
+
+variable (x) in
+/-- The identity isomorphism of a trajectory translates each cylinder by `0`. -/
+@[simp]
+theorem cylinderShift_refl (i : Fin (x.domain.length + 1)) : (Iso.refl x).cylinderShift i = 0 := by
+  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_refl, TrajectoryDomain.puncturedHomeomorph_refl,
+    Homeomorph.refl_apply, id_eq, TrajectoryDomain.cylinderCoord_cylinderPoint]
+
+/-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
+translations of the two isomorphisms, the second one at the image of that cylinder. -/
+@[simp]
+theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.length + 1)) :
+    (e.trans e').cylinderShift i = e.cylinderShift i +
+      e'.cylinderShift
+        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
+  rw [cylinderShift_eq_fst_cylinderCoord]
+  simp [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.puncturedHomeomorph_trans]
+
+/-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
+negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
+@[simp]
+theorem cylinderShift_symm (e : x.Iso y) (j : Fin (y.domain.length + 1)) :
+    e.symm.cylinderShift j = -e.cylinderShift
+      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)).symm j) := by
+  have h := e.symm.cylinderShift_trans e j
+  rw [symm_trans_self, cylinderShift_refl] at h
+  linarith
+
+/-- **An isomorphism of trajectories carries the flow lines along the translation in `s`**: the
+flow line of the `i`-th cylinder of `y`, translated by `cylinderShift e i`, is that of `x`. -/
+@[simp]
+theorem cylinderShift_vadd_flowLine (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+    e.cylinderShift i +ᵥ
+      y.flowLine (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) =
+      x.flowLine i := by
+  ext1 s
+  have h := congrArg (fun w ↦ w.2.2) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i (s, 0)))
+  simp only [puncturedHomeomorph_cylinderPoint, map_cylinderPoint] at h
+  rw [SimplexFlowLine.vadd_apply, ← SimplexFlowLine.coe_curve_apply,
+    ← SimplexFlowLine.coe_curve_apply, h]
+
+/-- **An isomorphism of trajectories carries the maps of the cylinders along the translation in
+`s`**: the map of the `i`-th cylinder of `y` at `(s + cylinderShift e i, t)` is the map of the
+`i`-th cylinder of `x` at `(s, t)`. -/
+@[simp]
+theorem cylinderMap_add_cylinderShift (e : x.Iso y) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    y.cylinderMap
+        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
+        (s + e.cylinderShift i, t) = x.cylinderMap i (s, t) := by
+  rw [cylinderMap_apply, cylinderMap_apply, ← u_puncturedHomeomorph e,
+    puncturedHomeomorph_cylinderPoint]
 
 end Iso
 

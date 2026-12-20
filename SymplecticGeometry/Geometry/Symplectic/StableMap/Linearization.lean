@@ -81,7 +81,8 @@ the unit tangent vector of `ℝ` at `0`. Its properties:
   that chart at `u 0 z`; so it does not depend on the chart. This is Tau Ceti's
   `TauCeti.sectionLinearization_eq_symmL_comp`, read through the trivialization at `y`.
   In the chart at `u 0 z` itself, `SymplecticGeometry.StableMap.sectionDeriv_eq_deriv_self`
-  holds without the zero;
+  holds without the zero; along a constant family of maps it is the plain derivative of the
+  sections (`SymplecticGeometry.StableMap.sectionDeriv_const`);
 * `SymplecticGeometry.StableMap.sectionDeriv_add`, `SymplecticGeometry.StableMap.sectionDeriv_smul`
   and `SymplecticGeometry.StableMap.sectionDeriv_zero`: it is real-linear in the family, by the
   linearity of the linearization of a section of any vector bundle
@@ -459,6 +460,18 @@ theorem sectionDeriv_eq_deriv_self (hu : ContinuousAt (fun t ↦ u t z) 0) :
     exact (ContinuousLinearMap.id_apply w).symm
   ext w
   exact (ContinuousLinearMap.comp_apply _ _ _).trans (hinv _)
+
+/-- Along a constant family of maps `t ↦ u₀`, the derivative of a family of sections `s t` along
+`u₀` is the derivative at `0` of `t ↦ s t z`, read as a map `ℝ → ℂ →L[ℝ] E'`. -/
+theorem sectionDeriv_const (u₀ : (Σ i, C i) → M)
+    (s : ∀ (_ : ℝ) z, TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)) (z : Σ i, C i) :
+    sectionDeriv (fun _ ↦ u₀) s z = (deriv (F := ℂ →L[ℝ] E') (fun t ↦ s t z) 0 :) := by
+  -- In the chart at `u₀ z`, whose derivative there is the identity, the reading is `s · z`.
+  have hread : sectionInChart (u₀ z) (fun _ : ℝ ↦ u₀) s z = fun t ↦ s t z := by
+    funext t
+    rw [sectionInChart_def, mfderiv_extChartAt_self]
+    exact ContinuousLinearMap.id_comp _
+  rw [sectionDeriv_eq_deriv_self continuousAt_const, hread]
 
 /-- The derivative of a sum of families of sections is the sum of their derivatives, for families
 along a family of maps continuous at `0` whose readings in the chart at `u 0 z` are
