@@ -30,14 +30,14 @@ degree at `0` of `ν_q ∘ g` on `W`, for the orientation `TauCeti.diskBoundaryS
 of `S` restricted to `W` and the standard orientation of `ℝᵐ`, times the local orientation of
 `ℝᵐ` at `0`, carried to universe `u` as in
 `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`
-(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_singularHomologyπ_diskBoundary_eq_localDegree_smul`).
+(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_diskBoundary_eq_localDegree_smul`).
 
 For the attaching sphere of a critical point `p` of index `m + 1` pushed down by the flow of an
 adapted pseudo-gradient to a level `d ≤ c + ε`
 (`TauCeti.IsAdaptedPseudoGradient.pushedMorseAttachingMap`), that local degree is the normal degree
 `TauCeti.IsAdaptedPseudoGradient.normalDegree` of
 `SymplecticGeometry/Geometry/Manifold/Morse/SublevelBoundary/NormalDegree.lean`
-(`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_pushedMorseAttachingMap_eq_normalDegree_smul`).
+(`MorseOrientation.BandCellChoice.normalSliceMap_pushedMorseAttachingMap_eq_normalDegree_smul`).
 Both hold for every `m`, `m = 0` included.
 
 The proof puts together two results: the normal-slice map on a class pushed into `M_{c+ε}`, read
@@ -48,7 +48,7 @@ the sphere class in local homology as a local degree, in universe `u`
 links them is that the excision of the first, onto the open subspace `g⁻¹(V_q)` of `∂Dᵐ⁺¹`, and
 the excision of the second, along the open embedding `ULift W → ULift S`, differ by the
 homeomorphism `ULift W ≃ g⁻¹(V_q)`, under which the two maps to `(ℝᵐ, ℝᵐ ∖ {0})` agree
-(`TauCeti.MorseOrientation.BandCellChoice.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq`).
+(`BandCellChoice.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq`).
 
 ## References
 
@@ -223,7 +223,7 @@ restricted to `W` and the standard orientation of `ℝᵐ`, times the standard l
 `ℝᵐ` at `0`, carried to universe `u` and to the coordinates `ULift (Fin m)` of the target of `ρ_q`
 as in `TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`. This holds
 for every `m`, `m = 0` included. -/
-theorem normalSliceMap_singularHomologyπ_diskBoundary_eq_localDegree_smul :
+theorem normalSliceMap_diskBoundary_eq_localDegree_smul :
     D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
         ((sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{u} ℤ)) m
@@ -268,7 +268,7 @@ theorem normalSliceMap_singularHomologyπ_diskBoundary_eq_localDegree_smul :
             m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
               localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
                 ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
-    rintro T rfl h₁ h₂ h₃
+    rintro T rfl _ _ _
     exact localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul _ _
       (D.isCompact_preimageNormalMap_preimage_zero q g)
   rw [normalSliceMap_singularHomologyπ_diskBoundary]
@@ -281,6 +281,63 @@ theorem normalSliceMap_singularHomologyπ_diskBoundary_eq_localDegree_smul :
       (D.stableDisc_subset_stableDiscNeighborhood q hx)⟩, rfl⟩))
   exact ConcreteCategory.congr_hom
     (D.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq q g R) _
+
+variable [CompactSpace M] (hX : IsAdaptedPseudoGradient f X) {p : criticalPoints 𝓘(ℝ, E) f}
+  (hk : m + 1 ≤ Module.finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {δ : ℝ}
+  (hδ : 0 < δ)
+  (hdisc : closedBall 0 √δ ∩ {y | ∀ j : Fin (Module.finrank ℝ E), m + 1 ≤ j.val → y j = 0} ⊆
+    (𝔬.chart p).normalizedChart.toOpenPartialHomeomorph.target)
+  {d : ℝ} (hd : d ≤ f p - δ) (hgap : ∀ r ∈ criticalPoints 𝓘(ℝ, E) f, f r ∉ Icc d (f p - δ))
+  (hdc : d ≤ c + D.ε)
+
+/-- **The normal-slice map on the pushed-down attaching sphere is the normal degree.** Let `p` be
+a critical point of index `m + 1`, with the Morse chart `𝔬.chart p`, in which `X` is linear, and
+the attaching sphere `w ↦ ψ⁻¹(√δ • (w, 0))` of its cell on the level `f p - δ`. Push it down by
+the flow of the adapted pseudo-gradient `X` to a level `d ≤ c + ε` such that no critical value
+lies in `[d, f p - δ]` (`TauCeti.IsAdaptedPseudoGradient.pushedMorseAttachingMap`), and let `W` be
+the open set of points `w` of the sphere whose push-down `σ_d w` lies in `V_q`. Then `ρ_q` sends
+the image in `Hₘ(M_b, M_a; ℤ)` of the boundary of the disc generator
+`TauCeti.diskFundamentalClass (m + 1)` under the pushed-down sphere to the normal degree
+`TauCeti.IsAdaptedPseudoGradient.normalDegree` of `σ_d` at `q` on `W`, for the chart `𝔬.chart q`,
+times the standard local orientation of `ℝᵐ` at `0` carried to universe `u` as in
+`TauCeti.MorseOrientation.BandCellChoice.normalSliceMap_diskBoundary_eq_localDegree_smul`.
+This holds for every `m`, `m = 0` included. -/
+theorem normalSliceMap_pushedMorseAttachingMap_eq_normalDegree_smul :
+    D.normalSliceMap q (ModuleCat.of ℤ (ULift.{u} ℤ)) hfs hcompact hcrit
+        ((sublevelPair f (D.le_sub_ε.trans D.sub_ε_le)).singularHomologyπ
+          (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+          (SSet.homologyMap (TopCat.toSSet.map
+              ((hX.pushedMorseAttachingMap (𝔬.chart p) (𝔬.coord_mfderiv_chart p) hk hkp hδ hdisc hd
+                  hgap ≫ TopCat.ofHom (sublevelInclusion f d (c + D.ε) hdc)) ≫
+                TopCat.ofHom (sublevelInclusion f (c + D.ε) b D.add_ε_le)))
+            (ModuleCat.of ℤ (ULift.{u} ℤ)) m
+            ((diskBoundaryPair.{u} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{u} ℤ))
+              (m + 1) m rfl (diskFundamentalClass.{u} (m + 1))))) =
+      hX.normalDegree (𝔬.chart p) (𝔬.chart q.val) hk δ d
+          (D.preimageStableDiscNeighborhoodOpens q
+            (hX.pushedMorseAttachingMap (𝔬.chart p) (𝔬.coord_mfderiv_chart p) hk hkp hδ hdisc hd
+              hgap ≫ TopCat.ofHom (sublevelInclusion f d (c + D.ε) hdc))) •
+        TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+            (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom
+          m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
+            localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
+              ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
+  set σ := hX.pushedMorseAttachingMap (𝔬.chart p) (𝔬.coord_mfderiv_chart p) hk hkp hδ hdisc hd
+    hgap ≫ TopCat.ofHom (sublevelInclusion f d (c + D.ε) hdc)
+  set W := D.preimageStableDiscNeighborhoodOpens q σ
+  have hν (w : W) : D.preimageNormalMap q σ w =
+      (W : Set _).domRestrict (hX.normalMap (𝔬.chart p) (𝔬.chart q.val) hk δ d) w := by
+    simp only [σ, preimageNormalMap_apply, Set.domRestrict_apply,
+      IsAdaptedPseudoGradient.normalMap_def,
+      negativeCoord_def]
+    exact congrArg _ ((coe_sublevelInclusion_apply f hdc _).trans
+      (hX.coe_pushedMorseAttachingMap_apply _ _ hk hkp hδ hdisc hd hgap (ULift.up w.val)))
+  have hcont : ContinuousOn (hX.normalMap (𝔬.chart p) (𝔬.chart q.val) hk δ d) W :=
+    continuousOn_iff_continuous_domRestrict.2 ((D.preimageNormalMap q σ).continuous.congr hν)
+  rw [normalSliceMap_diskBoundary_eq_localDegree_smul,
+    IsAdaptedPseudoGradient.normalDegree_def _ _ _ _ _ _ hcont]
+  congr 2
+  exact ContinuousMap.ext hν
 
 end TauCeti.MorseOrientation.BandCellChoice
 
