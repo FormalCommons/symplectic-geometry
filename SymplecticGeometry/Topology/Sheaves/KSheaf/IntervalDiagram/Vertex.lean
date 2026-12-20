@@ -78,7 +78,7 @@ variable {X : TopCat.{w}} {C : Type u} [Category.{v} C] [Preadditive C] {S : Typ
 
 section Cocone
 
-variable {D N} (K : (Compacts X)ᵒᵖ) {T : CochainComplex C ℤ} (f : ∀ x, (D.obj x).obj K ⟶ T)
+variable {D} (K : (Compacts X)ᵒᵖ) {T : CochainComplex C ℤ} (f : ∀ x, (D.obj x).obj K ⟶ T)
   (hf : ∀ ⦃x y⦄ (g : x ⟶ y), (D.map g).app K ≫ f y = f x)
 
 -- The body is exposed so that the point and the legs are definitionally the restricted target and
@@ -99,14 +99,14 @@ def intervalDiagramRestrictionCocone : Cocone ((intervalDiagramRestriction D N).
 degrees. -/
 @[simp]
 theorem intervalDiagramRestrictionCocone_pt :
-    (intervalDiagramRestrictionCocone (N := N) K f hf).pt = T.restriction (embeddingUpIntLE N) :=
+    (intervalDiagramRestrictionCocone N K f hf).pt = T.restriction (embeddingUpIntLE N) :=
   (rfl)
 
 /-- The leg at an interval `x` of the cocone given by a compatible family of maps is the member
 `f x` of the family in chain degrees. -/
 @[simp]
 theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ) :
-    (intervalDiagramRestrictionCocone (N := N) K f hf).ι.app x =
+    (intervalDiagramRestrictionCocone N K f hf).ι.app x =
       HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N) :=
   (rfl)
 
@@ -184,7 +184,8 @@ read in `T` through the inverse of the isomorphism `HomologicalComplex.πStupidT
 on the summand of a one-vertex flag (`intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc`)
 and zero on the summands of the longer flags. -/
 def intervalDiagramTotalDesc : (intervalDiagramTotal D N).obj K ⟶ T :=
-  HomologicalComplex.extendMap (IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone K f hf))
+  HomologicalComplex.extendMap
+      (IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K f hf))
       (embeddingUpIntLE N) ≫
     (asIso (T.πStupidTrunc (embeddingUpIntLE N))).inv
 
@@ -194,7 +195,7 @@ through the inverse of `HomologicalComplex.πStupidTrunc`. -/
 theorem intervalDiagramTotalDesc_def :
     intervalDiagramTotalDesc D N K f hf =
       HomologicalComplex.extendMap
-          (IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone K f hf))
+          (IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K f hf))
           (embeddingUpIntLE N) ≫
         (asIso (T.πStupidTrunc (embeddingUpIntLE N))).inv :=
   (rfl)
@@ -209,7 +210,7 @@ theorem intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc :
   rw [intervalDiagramTotalVertexι_app, intervalDiagramTotalDesc_def]
   -- On the summand of `m` the map out of the total is the leg of the cocone, the restricted map.
   have h := congrArg (HomologicalComplex.extendMap · (embeddingUpIntLE N))
-    (IntervalDiagram.vertexι_totalDesc (intervalDiagramRestrictionCocone (N := N) K f hf) m)
+    (IntervalDiagram.vertexι_totalDesc (intervalDiagramRestrictionCocone N K f hf) m)
   simp only [HomologicalComplex.extendMap_comp] at h
   -- `πStupidTrunc` is natural, so the extended restricted map is the map read in `T`.
   have hN := HomologicalComplex.πStupidTrunc_naturality (f (op (NonemptyInterval.pure m)))
