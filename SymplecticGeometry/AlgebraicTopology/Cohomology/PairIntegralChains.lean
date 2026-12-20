@@ -38,7 +38,9 @@ the counterpart for pairs of `TopCat.singularCohomologyIntChainsIso` (`IntegralC
   integral chains, pairs with an integral relative class as the class itself pairs with that
   class cast to `k` by `SSetPair.intCastHomologyMap`
   (`SimplicialSet/Homology/Relative/RestrictScalars.lean`): on classes of cycles both pairings
-  evaluate the cocycle on the cycle cast to `k`.
+  evaluate the cocycle on the cycle cast to `k`. Its form on elements,
+  `TopPair.singularKronecker_singularCohomologyIntChainsIso_hom_apply`, is the one the pairing
+  lemmas below and of `PairIntCast.lean` use.
 * `TopPair.singularKronecker_singularCohomologyIntChainsIso_hom_relClass`: its case on the
   integral class `TopPair.relClass` of a singular simplex whose faces lie in the subspace, which
   the cast sends to its class over `k` (`TopPair.relClass_intCastHomologyMap`,
@@ -336,6 +338,23 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom (p : ℕ)
       HomologicalComplex.cyclesMap_comp_mapCyclesIso_hom_comp_map_iCycles_assoc]
   exact key _
 
+/-- **Integral and `k`-linear pairings, on elements.** For a class `c ∈ Hᵖ(X, A; k)` and an
+integral relative class `z`, the class `c` read through integral chains
+(`TopPair.singularCohomologyIntChainsIso`) evaluates on `z` to what `c` evaluates to on the cast
+of `z` to `k` (`SSetPair.intCastHomologyMap`). -/
+theorem singularKronecker_singularCohomologyIntChainsIso_hom_apply (p : ℕ)
+    (c : P.singularCohomology (ModuleCat.of k k) k (ModuleCat.of k k) p)
+    (z : P.singularHomology (C := ModuleCat.{w} ℤ) (ModuleCat.of ℤ (ULift.{w} ℤ)) p) :
+    (P.singularKronecker ℤ p ((P.singularCohomologyIntChainsIso k p).hom c)).hom z =
+      (P.singularKronecker k p c).hom
+        ((SSetPair.intCastHomologyMap k (toSSetPair.obj P) p).hom z) := by
+  rw [singularKronecker_singularCohomologyIntChainsIso_hom, ModuleCat.comp_apply,
+    ModuleCat.comp_apply]
+  -- The identification of `k` with the restricted `k`-module `k`, and the restriction of scalars
+  -- of a morphism, are the identity on elements, but their evaluation lemmas are stated for the
+  -- underlying types, which `rw` does not identify with the carriers here.
+  erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply, ModuleCat.restrictScalars.map_apply]
+
 /-! ### Pairings with the class of a singular simplex -/
 
 /-- **Integral and `k`-linear pairings on the class of a singular simplex.** For a class
@@ -350,14 +369,12 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom_relClass {p : ℕ}
     (P.singularKronecker ℤ (p + 1) ((P.singularCohomologyIntChainsIso k (p + 1)).hom c)).hom
         ((P.relClass (ModuleCat.of ℤ (ULift.{w} ℤ)) s h).hom 1) =
       (P.singularKronecker k (p + 1) c).hom ((P.relClass (ModuleCat.of k k) s h).hom 1) := by
-  rw [singularKronecker_singularCohomologyIntChainsIso_hom, ← ConcreteCategory.comp_apply,
-    relClass_intCastHomologyMap_assoc, ← Functor.map_comp_assoc, ModuleCat.comp_apply,
-    ModuleCat.comp_apply]
-  -- The identification of `k` with the restricted `k`-module `k`, and the restriction of scalars
-  -- of a morphism, are the identity on elements, but their evaluation lemmas are stated for the
-  -- underlying types, which `rw` does not identify with the carriers here.
-  erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply, ModuleCat.restrictScalars.map_apply]
-  rw [ModuleCat.uliftUnitToRestrictScalarsMax_apply, ULift.one_down, map_one, ModuleCat.comp_apply]
+  rw [singularKronecker_singularCohomologyIntChainsIso_hom_apply, ← ConcreteCategory.comp_apply,
+    relClass_intCastHomologyMap, ModuleCat.comp_apply]
+  rw [ModuleCat.uliftUnitToRestrictScalarsMax_apply, ULift.one_down, map_one]
+  -- `1 : k` lies in the restricted `k`-module `k`, whose carrier is that of `k` only up to
+  -- unfolding, so the evaluation of the restricted morphism is applied as a term.
+  exact congrArg _ (ModuleCat.restrictScalars.map_apply _ _ _)
 
 end TopPair
 

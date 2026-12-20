@@ -247,32 +247,25 @@ theorem point_comp_inr_mem_auxiliaryPositions (m : Marking d (N ⊕ R)) :
     ⟨m.point_notMem_flagPointSet _, fun _ h ↦ Sum.inr_ne_inl (m.point_injective h)⟩⟩
 
 /-- **The auxiliary marks moved.** The marking with the distinguished marks of `m` and the
-auxiliary mark `j` at `x j`, for a position `x` of the auxiliary marks of `m`. -/
+auxiliary mark `j` at `x j`, for a position `x` of the auxiliary marks of `m`: the new marks
+of `Marking.sumElim` added to the distinguished marks of `m`. -/
 def withAuxiliary (m : Marking d (N ⊕ R)) (x : R → Σ i, X i) (hx : x ∈ m.auxiliaryPositions) :
-    Marking d (N ⊕ R) where
-  point := Sum.elim (fun a ↦ m.point (.inl a)) x
-  point_injective := by
-    rintro (a | j) (b | k) h
-    · exact congrArg Sum.inl (Sum.inl_injective (m.point_injective h))
-    · exact ((hx.2 k).2 a h.symm).elim
-    · exact ((hx.2 j).2 b h).elim
-    · exact congrArg Sum.inr (hx.1 h)
-  point_notMem_flagPointSet
-    | .inl _ => m.point_notMem_flagPointSet _
-    | .inr j => (hx.2 j).1
+    Marking d (N ⊕ R) :=
+  (m.reindex .inl).sumElim x hx.1 fun j ↦ ⟨(hx.2 j).1, fun a ↦ by
+    simpa only [point_reindex, Function.Embedding.inl_apply] using (hx.2 j).2 a⟩
 
 variable (m : Marking d (N ⊕ R)) (x : R → Σ i, X i) (hx : x ∈ m.auxiliaryPositions)
 
 /-- The distinguished marks do not move. -/
 @[simp]
 theorem point_withAuxiliary_inl (a : N) :
-    (m.withAuxiliary x hx).point (.inl a) = m.point (.inl a) :=
-  (rfl)
+    (m.withAuxiliary x hx).point (.inl a) = m.point (.inl a) := by
+  rw [withAuxiliary, point_sumElim_inl, point_reindex, Function.Embedding.inl_apply]
 
 /-- The auxiliary mark `j` is moved to `x j`. -/
 @[simp]
-theorem point_withAuxiliary_inr (j : R) : (m.withAuxiliary x hx).point (.inr j) = x j :=
-  (rfl)
+theorem point_withAuxiliary_inr (j : R) : (m.withAuxiliary x hx).point (.inr j) = x j := by
+  rw [withAuxiliary, point_sumElim_inr]
 
 /-- Moving the auxiliary marks to where they are gives the marking back. -/
 @[simp]
