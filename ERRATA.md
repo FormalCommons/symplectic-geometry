@@ -3417,8 +3417,8 @@ Palais1960.
   homology $H_n(X_I,X_I\setminus x;\mathbb Z)$, and on the boundary it asks
   Tau Ceti's predicate for the boundary atlas, whose local orientation line
   the boundary map of the pair identifies with the stalk of $j_*\mathfrak
-  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, which
-  `isLocallyOrientable_iff_stalk` (#17423) is to state; for the zero ring
+  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, as
+  `isLocallyOrientable_iff_stalk` states (#20668); for the zero ring
   the plan's condition holds for every atlas, while the library's need not.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
   LaTeX source of the e-print, Definition 4.1.2.
@@ -4702,6 +4702,38 @@ Palais1960.
   the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
   12.3 with their proofs.
 - **Issue:** #16361.
+
+### Stability of transversality at one intersection point
+
+- **Kind:** `difference`.
+- **Where:** [GuilleminPollack1974], Chapter 1, §6, the stability theorem,
+  for maps transverse to a closed submanifold.
+- **Difference:** Guillemin and Pollack state that, for a compact source
+  manifold, transversality to a closed submanifold of the target survives
+  every smooth homotopy for small times. The library proves only a local
+  form. `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top`
+  (`Geometry/Manifold/Transversality/Open.lean`) says
+  that if the ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι`
+  at `y₀` span the tangent space where `f (p₀, z₀) = ι y₀`, then they span at
+  every nearby pair `((p, z), y)` with `f (p, z) = ι y`. It asks no
+  compactness, a parameter that is only a topological space, slice
+  differentials continuous at the base point in tangent coordinates, and a
+  map `ι` that is $C^1$ at `y₀`, injective or not. Two corollaries,
+  `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top_of_continuousAt`
+  in the same file and
+  `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`
+  (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`), take
+  `ι` inducing and give the spanning along a point that depends on the
+  parameter continuously at `p₀`, among them the continued intersection
+  point. The step from this
+  local form to the global theorem, by a compactness argument over the
+  source and the closedness of the submanifold, is not made. So neither
+  statement contains the other. The issue (#20660) asks only for the local
+  form.
+- **Compared with:** #20660 cites [GuilleminPollack1974], Chapter 1, §6,
+  without stating it; the description of that theorem above is from general
+  knowledge. No copy of [GuilleminPollack1974] was read for this entry.
+- **Issue:** #20660.
 
 ### The constant term of Q in the proof of Proposition 4.33
 
