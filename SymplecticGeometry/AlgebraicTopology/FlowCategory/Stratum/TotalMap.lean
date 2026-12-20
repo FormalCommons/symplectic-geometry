@@ -50,6 +50,12 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   product of the top strata of the sources of a product map is that product map, and the total
   map along the face of the top stratum of the source of a face map is that face map, up to the
   identifications of the objects along these strata.
+* `FlowModule.stratumMap_prod_face_top_left`, `FlowModule.stratumMap_prod_face_top_right`: the
+  map between strata that adds the missing vertex to a face of one factor of
+  `Stratum.prod h (top t₁) (top t₂)` is that face map; `FlowModule.stratumMap_face_prod_top`: the
+  map that merges the two factors of the face of that stratum is the product map.
+* `FlowModule.stratumMap_eq_comp_eqToHom`, `FlowModule.stratumMap_eq_eqToHom_comp`: the maps
+  between strata, transported along an equality of strata.
 * `FlowModule.stratumMap_of_addVertex_eq`: the map between strata from `s` to a stratum equal to
   `s.addVertex hv` is `FlowModule.addVertexMap`.
 * `FlowModule.stratumMap_face_face_top`: for face maps `h₁ : t.IsFace k t₁` and
@@ -157,6 +163,20 @@ theorem stratumMap_trans {s s' s'' : Stratum t} (h : s ≤ s') (h' : s' ≤ s'')
   obtain ⟨c'⟩ := nonempty_chain_iff_le.2 h'
   rw [← W.chainMap_eq_stratumMap c, ← W.chainMap_eq_stratumMap c',
     ← W.chainMap_eq_stratumMap (c.append c'), chainMap_append]
+
+/-- The map of `W` from `s` to a stratum `s''` equal to `s'` is the map from `s` to `s'`,
+followed by the identification of the objects along `s'` and `s''`. -/
+theorem stratumMap_eq_comp_eqToHom {s s' s'' : Stratum t} (h : s ≤ s') (e : s' = s'')
+    (h' : s ≤ s'') : W.stratumMap h' = W.stratumMap h ≫ eqToHom (congrArg W.totalObj e) := by
+  subst e
+  simp
+
+/-- The map of `W` from a stratum `s` equal to `s'` to `s''` is the identification of the objects
+along `s` and `s'`, followed by the map from `s'` to `s''`. -/
+theorem stratumMap_eq_eqToHom_comp {s s' s'' : Stratum t} (e : s = s') (h : s' ≤ s'')
+    (h' : s ≤ s'') : W.stratumMap h' = eqToHom (congrArg W.totalObj e) ≫ W.stratumMap h := by
+  subst e
+  simp
 
 variable (t) in
 /-- The objects of a flow module `W` along the strata of a triple `t`, as a functor on the
@@ -300,6 +320,74 @@ theorem stratumMap_face_face_top {t₁ t₂ : Triple P} {j k : ℕ} (h₁ : t.Is
       (by rw [h0, a_zero, val_indexAbove_face hw, indexAbove_face_top]; rfl)
       (by simp [factors_top]) (by rw [e, factors_face, factors_top]; rfl)]
   simp [listFaceMap_nil, totalObjTopIso_def]
+
+/-! ### A face of one factor of a product of top strata -/
+
+variable {t₁ t₂ t' t₁' : Triple P} {j : ℕ}
+
+/-- The map of `W` from `Stratum.prod h ((top t₁').face h₁) (top t₂)` to
+`Stratum.prod h (top t₁) (top t₂)`, for a product map `h : t.IsProd t₁ t₂` and a face map
+`h₁ : t₁.IsFace j t₁'`, is the face map `W.face h₁` on the first factor, after the
+identifications of the objects along these strata with `W.obj t₁' ⊗ (W.obj t₂ ⊗ 𝟙_ C)` and
+`W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)`: it adds the vertex `j` of `t`. -/
+theorem stratumMap_prod_face_top_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd t₁ t₂)
+    (hle : Stratum.prod h ((top t₁').face h₁) (top t₂) ≤ Stratum.prod h (top t₁) (top t₂)) :
+    W.stratumMap hle =
+      eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
+        (W.face h₁ ▷ (W.obj t₂ ⊗ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
+  have hc : (Stratum.prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
+      (embLeft_notMem_vertices_prod_face h h₁ _ _) = ⟨0, by simp⟩ :=
+    Fin.ext (addVertexIndex_prod_face_top_left h h₁)
+  rw [W.stratumMap_of_addVertex_eq (embLeft_notMem_vertices_prod_face h h₁ _ _)
+      (addVertex_prod_face_top_left h h₁),
+    W.addVertexMap_eq_listFaceMap _ _ h₁ (pre := []) (post := [t₂])
+      (by rw [hc]; rfl) (by rw [hc, indexAbove_prod_face_top_left]; simp [a_zero])
+      (by rw [factors_prod, factors_face, factors_top, factors_top]; rfl)
+      (by rw [addVertex_prod_face_top_left, factors_prod, factors_top, factors_top]; rfl)]
+  simp [listFaceMap_nil]
+
+/-- The map of `W` from `Stratum.prod h (top t₁) ((top t₂').face h₂)` to
+`Stratum.prod h (top t₁) (top t₂)`, for a product map `h : t.IsProd t₁ t₂` and a face map
+`h₂ : t₂.IsFace j t₂'`, is the face map `W.face h₂` on the second factor, after the
+identifications of the objects along these strata with `W.obj t₁ ⊗ (W.obj t₂' ⊗ 𝟙_ C)` and
+`W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)`: it adds the vertex `t₁.n + j` of `t`. -/
+theorem stratumMap_prod_face_top_right {t₂' : Triple P} (h₂ : t₂.IsFace j t₂')
+    (h : t.IsProd t₁ t₂)
+    (hle : Stratum.prod h (top t₁) ((top t₂').face h₂) ≤ Stratum.prod h (top t₁) (top t₂)) :
+    W.stratumMap hle =
+      eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
+        (W.obj t₁ ◁ (W.face h₂ ▷ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
+  have hc : (Stratum.prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
+      (embRight_notMem_vertices_prod_face h h₂ _ _) = ⟨1, by simp⟩ :=
+    Fin.ext (addVertexIndex_prod_face_top_right h h₂)
+  rw [W.stratumMap_of_addVertex_eq (embRight_notMem_vertices_prod_face h h₂ _ _)
+      (addVertex_prod_face_top_right h h₂),
+    W.addVertexMap_eq_listFaceMap _ _ h₂ (pre := [t₁]) (post := [])
+      (by rw [hc]; rfl)
+      (by rw [hc, indexAbove_prod_face_top_right, Fin.castSucc_mk,
+        val_a_prod_of_ge h _ _ (by simp)]; simp [a_zero])
+      (by rw [factors_prod, factors_face, factors_top, factors_top])
+      (by rw [addVertex_prod_face_top_right, factors_prod, factors_top, factors_top])]
+  simp [listFaceMap_cons, listFaceMap_nil]
+
+/-- The map of `W` from the face `(Stratum.prod h (top t₁) (top t₂)).face hf` to the face
+`(top t').face hf`, for a product map `h : t'.IsProd t₁ t₂` and a face map `hf : t.IsFace k t'`,
+is the product map `W.prod h`, after the identifications of the objects along these strata with
+`W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)` and `W.obj t' ⊗ 𝟙_ C`: it is the merge of the two factors. -/
+theorem stratumMap_face_prod_top {k : ℕ} (h : t'.IsProd t₁ t₂) (hf : t.IsFace k t')
+    (hle : (Stratum.prod h (top t₁) (top t₂)).face hf ≤ (top t').face hf) :
+    W.stratumMap hle =
+      eqToHom (by rw [totalObj_def, factors_face, factors_prod, factors_top, factors_top]; rfl) ≫
+        (α_ _ _ _).inv ≫ (W.prod h ▷ 𝟙_ C) ≫
+        eqToHom (by rw [totalObj_def, factors_face, factors_top]; rfl) := by
+  have hm : 1 < ((Stratum.prod h (top t₁) (top t₂)).face hf).m := by simp
+  have he : ((Stratum.prod h (top t₁) (top t₂)).face hf).merge 1 one_pos hm = (top t').face hf := by
+    rw [merge_face hf _ 1 one_pos (by simp), merge_prod_top]
+  rw [W.stratumMap_eq_comp_eqToHom (Stratum.le_merge _ 1 one_pos hm) he, stratumMap_merge,
+    W.mergeMap_eq_listProdMap _ 1 one_pos hm h (pre := []) (post := []) rfl
+      (by rw [factors_face, factors_prod, factors_top, factors_top]; rfl)
+      (by rw [he, factors_face, factors_top]; rfl)]
+  simp [listProdMap_nil]
 
 end FlowModule
 
