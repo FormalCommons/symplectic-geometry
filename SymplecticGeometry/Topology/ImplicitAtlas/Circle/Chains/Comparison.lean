@@ -63,6 +63,14 @@ chain homotopies of the fibrewise homotopies
 * `SymplecticGeometry.circleChains.thomComparison`: the comparison map, as a natural
   transformation.
 
+## Main results
+
+* `SymplecticGeometry.circleChains.thomCapMap_eq_pushforwardCapChainMap_thomPair`: when the
+  subspace of `P` is empty, `thomCapMap` is the map into the Thom pair
+  (`circleBorel.lineBundlePairToThomPair`), then Tau Ceti's `TopPair.pushforwardCapChainMap` for
+  the relative Thom cocycle, then the quotient map to relative chains of the Borel pair. It follows
+  from `TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ`.
+
 ## References
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
@@ -175,6 +183,55 @@ theorem thomCapMap_def (P : CirclePair.{u}) :
         (thomCochain R P) (d_comp_thomCochain R P) ≫
       extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ :=
   (rfl)
+
+/-- **`thomCapMap` through the Thom pair**, when the subspace $Y'$ of `P` is empty: the identity of
+$L_Y$, as a map of pairs from $(L_Y, \emptyset)$ to the Thom pair $(L_Y, L_Y \setminus 0)$
+(`circleBorel.lineBundlePairToThomPair`), followed by Tau Ceti's `TopPair.pushforwardCapChainMap`
+of the Thom pair along the projection for the relative cocycle `thomCocycle R P`, and by the
+quotient map from the absolute chains of $B(Y)$ to the relative chains of $(B(Y), B(Y'))$. -/
+theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
+    [IsEmpty (CirclePair.forget.obj P).snd] :
+    thomCapMap R P = eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+      TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
+      (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+        (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of R R) _
+        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
+        (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
+      extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ ≫
+      extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
+  -- On total spaces, the map into the Thom pair is the identity, so the pull-back of the Thom
+  -- cocycle along it, read as an absolute cochain, is `thomCochain R P`.
+  have hid : SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst
+      (lineBundlePairToThomPair P))) (ModuleCat.of R R) = 𝟙 _ := by
+    rw [lineBundlePairToThomPair_fst]
+    exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
+      (SSet.chainComplexMap_id _ _)
+  have h := TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ
+    (ModuleCat.of R R) _ (lineBundlePairToThomPair P) (lineBundleProj.app P)
+    (thomPairProj (ULift.{u} ℂ) (lineBundle P))
+    (by rw [lineBundlePairToThomPair_fst, lineBundleProj_app_fst]; exact Category.id_comp _)
+    (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+      (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
+    (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P))
+  -- The two cochains agree, and the proofs that they are cocycles are irrelevant.
+  have h' : TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
+      (thomCochain R P) (d_comp_thomCochain R P) =
+        TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
+        (thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+          (Y := (base.obj P).fst) (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of R R) _
+          (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+            (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
+          (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
+        extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ := by
+    convert h using 2
+    exact ((congrArg (fun g ↦ g.f _ ≫ _) hid).trans
+      ((Category.id_comp _).trans (thomCochain_def R P).symm)).symm
+  -- The composites differ only in how their intermediate objects are written, so they are
+  -- reassociated by terms rather than by `rw`.
+  rw [thomCapMap_def]
+  exact congrArg (_ ≫ ·) ((congrArg (· ≫ _) h').trans
+    ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) (Category.assoc _ _ _))))
 
 /-- **The chains of the orbit pair, shifted against the cone.** The relative singular chains of the
 Borel pair $(B(Y), B(Y'))$ with coefficients in `R`, with chain degree $j$ read in cochain degree

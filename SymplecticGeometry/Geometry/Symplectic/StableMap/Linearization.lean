@@ -951,6 +951,13 @@ theorem IsSmoothFamily.continuous {u : ℝ → (Σ i, C i) → M} (hu : IsSmooth
     (z : Σ i, C i) : Continuous fun t ↦ u t z :=
   (hu z.1).continuous.comp (continuous_id.prodMk continuous_const)
 
+/-- Along a smooth family, for `t` near `0` the value at `z` lies in the source of the extended
+chart of `M` at `u 0 z`. -/
+theorem IsSmoothFamily.eventually_mem_extChartAt_source {u : ℝ → (Σ i, C i) → M}
+    (hu : IsSmoothFamily I u) (z : Σ i, C i) :
+    ∀ᶠ t in 𝓝 0, u t z ∈ (extChartAt I (u 0 z)).source :=
+  (hu.continuous z).continuousAt.preimage_mem_nhds (extChartAt_source_mem_nhds (u 0 z))
+
 variable (I) in
 /-- The **variation** `∂_t u t z` at `t = 0` of a family of maps from the normalization: the
 derivative of `t ↦ u t z` at `0` on the unit vector, a tangent vector of `M` at `u 0 z`. It is
