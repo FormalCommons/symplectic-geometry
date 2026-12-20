@@ -26,7 +26,9 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
 * `FlowModule.prod_top_mem_boundaryStrata`, `FlowModule.face_top_mem_boundaryStrata`: the
   product of the top strata of the two sides of a product map, and the face of the top stratum
   along a face map, are boundary strata when their factors lie in the support; more generally,
-  `FlowModule.face_mem_boundaryStrata`: the face of any stratum of `W` along a face map is one.
+  `FlowModule.prod_mem_boundaryStrata` and `FlowModule.face_mem_boundaryStrata`: the product of
+  any strata of `W` along a product map, and the face of any stratum of `W` along a face map, are
+  boundary strata.
 * `FlowModule.mem_boundaryStrata_of_le`: a stratum of `W` below a boundary stratum is one.
 * `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
   fewer boundary strata.
@@ -89,15 +91,22 @@ theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
     simpa [strata_eq_empty_iff.2 ht] using (mem_boundaryStrata_iff.1 hs).1
 
 variable {W empty t} {t₁ t₂ : Triple P} in
+/-- For a product map `h : t.IsProd t₁ t₂`, the product of a stratum of `W` at `t₁` and a stratum
+of `W` at `t₂` is a boundary stratum of `W` at `t`. -/
+theorem prod_mem_boundaryStrata (h : t.IsProd t₁ t₂) {s₁ : Stratum t₁} {s₂ : Stratum t₂}
+    (hs₁ : s₁ ∈ W.strata empty t₁) (hs₂ : s₂ ∈ W.strata empty t₂) :
+    Stratum.prod h s₁ s₂ ∈ W.boundaryStrata empty t := by
+  refine ⟨W.prod_mem_strata h hs₁ hs₂, fun e ↦ ?_⟩
+  have := congrArg Stratum.codim e
+  simp [Stratum.codim_prod] at this
+
+variable {W empty t} {t₁ t₂ : Triple P} in
 /-- For a product map `h : t.IsProd t₁ t₂` with `t₁` and `t₂` in the support of `W`, the
 product of the top strata of `t₁` and `t₂` is a boundary stratum of `W` at `t`. -/
 theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
     (h₂ : t₂ ∈ W.support empty) :
-    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t := by
-  refine ⟨W.prod_mem_strata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂),
-    fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp [Stratum.codim_prod] at this
+    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t :=
+  prod_mem_boundaryStrata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂)
 
 variable {W empty t} {t' : Triple P} {k : ℕ} in
 /-- For a face map `h : t.IsFace k t'`, the face of a stratum of `W` at `t'` is a boundary
@@ -178,7 +187,7 @@ lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t
   obtain ⟨s, hs, ht'⟩ := h₂
   obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
   obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
-  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
+  exact ⟨r, mem_boundaryStrata_of_le hrW hr hs, by simp [hr', ht'']⟩
 
 /-- A triple that precedes `t` is smaller in the lexicographic order on the dimension of the
 simplex and then the difference `a q - a p` of the actions. -/
