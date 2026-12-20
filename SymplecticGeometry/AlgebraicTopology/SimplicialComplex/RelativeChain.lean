@@ -423,8 +423,13 @@ section Absolute
 
 variable (M : PreAbstractSimplicialComplex ι)
 
-/-- The ordered simplicial chain complex of the chains of `K` supported on the faces of `M`. -/
-@[expose] def orderedSimplicialChainComplexOn : ChainComplex (ModuleCat.{max u v} R) ℕ :=
+/-- The ordered simplicial chain complex of the chains of `K` supported on the faces of `M`.
+
+It is `implicit_reducible` so that its object in degree `n` is seen to be the module of chains
+supported on `M` when implicit arguments are checked; otherwise `simp` cannot close an equation
+of chains stated in that object, nor evaluate `ModuleCat.ofHom` of a linear map on its elements. -/
+@[expose, implicit_reducible] def orderedSimplicialChainComplexOn :
+    ChainComplex (ModuleCat.{max u v} R) ℕ :=
   ChainComplex.of (fun n ↦ ModuleCat.of R (supportedOn K R M n))
     (fun n ↦ ModuleCat.ofHom (boundaryOn M n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, boundaryOn_comp_boundaryOn]
@@ -455,11 +460,19 @@ def orderedSimplicialChainComplexOnInclusion {L M : PreAbstractSimplicialComplex
     exact ModuleCat.hom_ext (LinearMap.ext fun x ↦ Subtype.ext rfl)
 
 /-- In degree `n` the inclusion `C(L) ⟶ C(M)` is `Submodule.inclusion`. -/
-@[simp]
 theorem orderedSimplicialChainComplexOnInclusion_f {L M : PreAbstractSimplicialComplex ι}
     (h : L ≤ M) (n : ℕ) :
     (orderedSimplicialChainComplexOnInclusion R h).f n =
       ModuleCat.ofHom (Submodule.inclusion (supportedOn_mono (K := K) h n)) :=
+  (rfl)
+
+/-- The inclusion `C(L) ⟶ C(M)` sends a chain supported on `L` to the same chain, seen as
+supported on `M`. -/
+@[simp]
+theorem orderedSimplicialChainComplexOnInclusion_f_apply {L M : PreAbstractSimplicialComplex ι}
+    (h : L ≤ M) (n : ℕ) (x : supportedOn K R L n) :
+    (orderedSimplicialChainComplexOnInclusion R h).f n x =
+      Submodule.inclusion (supportedOn_mono h n) x :=
   (rfl)
 
 /-- The inclusion of `C(M)` into itself is the identity. -/
@@ -533,8 +546,11 @@ section Relative
 variable (M L : PreAbstractSimplicialComplex ι)
 
 /-- The relative ordered simplicial chain complex of the pair `(M, L)`: in each degree, the chains
-of `K` supported on `M` modulo those supported on `L`. -/
-@[expose] def relativeOrderedSimplicialChainComplex : ChainComplex (ModuleCat.{max u v} R) ℕ :=
+of `K` supported on `M` modulo those supported on `L`.
+
+It is `implicit_reducible` for the same reason as `orderedSimplicialChainComplexOn`. -/
+@[expose, implicit_reducible] def relativeOrderedSimplicialChainComplex :
+    ChainComplex (ModuleCat.{max u v} R) ℕ :=
   ChainComplex.of (fun n ↦ ModuleCat.of R (RelativeOrderedSimplicialChain K R M L n))
     (fun n ↦ ModuleCat.ofHom (relativeBoundary M L n)) fun n ↦ by
       rw [← ModuleCat.ofHom_comp, relativeBoundary_comp_relativeBoundary]
@@ -584,10 +600,15 @@ def relativeOrderedSimplicialChainComplexπ :
     exact ModuleCat.hom_ext (LinearMap.ext fun _ ↦ rfl)
 
 /-- In degree `n` the quotient map is `Submodule.mkQ`. -/
-@[simp]
 theorem relativeOrderedSimplicialChainComplexπ_f (n : ℕ) :
     (relativeOrderedSimplicialChainComplexπ (K := K) R M L).f n =
       ModuleCat.ofHom (Submodule.mkQ _) :=
+  (rfl)
+
+/-- The quotient map sends a chain supported on `M` to its class. -/
+@[simp]
+theorem relativeOrderedSimplicialChainComplexπ_f_apply (n : ℕ) (x : supportedOn K R M n) :
+    (relativeOrderedSimplicialChainComplexπ R M L).f n x = Submodule.Quotient.mk x :=
   (rfl)
 
 instance : Epi (relativeOrderedSimplicialChainComplexπ (K := K) R M L) :=
@@ -638,8 +659,9 @@ theorem relativeOrderedSimplicialChainComplexMap_comp
   exact ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun _ ↦ rfl))
 
 variable {M L} in
-/-- The quotient maps commute with the inclusions and the maps of relative chains. -/
-@[reassoc (attr := simp)]
+/-- The quotient maps commute with the inclusions and the maps of relative chains. Not a `simp`
+lemma: its left side does not determine `L` and `hL`. -/
+@[reassoc]
 theorem orderedSimplicialChainComplexOnInclusion_comp_π
     {M' L' : PreAbstractSimplicialComplex ι}
     (hM : M ≤ M') (hL : L ≤ L') :
@@ -796,7 +818,7 @@ theorem relativeOrderedSimplicialChainComplexSimplicialMap_f_mk (hM : M.map f �
   (rfl)
 
 /-- The quotient maps commute with the chain maps induced by `f`. Not a `simp` lemma: its left
-side does not determine `L`, `L'` and `hL`. -/
+side does not determine `L` and `hL`. -/
 @[reassoc]
 theorem orderedSimplicialChainComplexOnMap_comp_π (hM : M.map f ≤ M') (hL : L.map f ≤ L') :
     orderedSimplicialChainComplexOnMap R f hM ≫ relativeOrderedSimplicialChainComplexπ R M' L' =
