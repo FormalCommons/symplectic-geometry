@@ -60,7 +60,7 @@ variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensi
 
 /-- **Cluster points of points on converging graphs lie on the limit graph.** Let the classes of
 marked trajectories `xs ν` tend to the class of `x` along `l`, for compact Hausdorff `M`, and let
-`(u ν, y ν)` lie in the graph of `xs ν` for `l`-almost every `ν`. If `u ν` tends to `g` and `y₀`
+`(u ν, y ν)` lie in the graph of `xs ν` eventually along `l`. If `u ν` tends to `g` and `y₀`
 is a cluster point of `y ν`, then `(g, y₀)` lies in the graph of `x`. -/
 theorem mem_graph_of_mapClusterPt
     (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
@@ -80,7 +80,7 @@ theorem mem_graph_of_mapClusterPt
 
 /-- **The limit rule off the punctures.** Let the classes of marked trajectories `xs ν` tend to
 the class of `x` along `l`, for compact Hausdorff `M`, and let `(u ν, y ν)` lie in the graph of
-`xs ν` for `l`-almost every `ν`. If `u ν` tends to `x.toCurve z` for a point `z` of the punctured
+`xs ν` eventually along `l`. If `u ν` tends to `x.toCurve z` for a point `z` of the punctured
 domain of `x`, then `y ν` tends to `w z`. -/
 theorem tendsto_map_of_tendsto_toCurve
     (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
@@ -94,7 +94,7 @@ theorem tendsto_map_of_tendsto_toCurve
 
 /-- **The limit rule at a puncture.** Let the classes of marked trajectories `xs ν` tend to the
 class of `x` along `l`, for compact Hausdorff `M`, and let `(u ν, y ν)` lie in the graph of `xs ν`
-for `l`-almost every `ν`. If `u ν` tends to `x.toCurve` of the puncture `j` of `x`, then every
+eventually along `l`. If `u ν` tends to `x.toCurve` of the puncture `j` of `x`, then every
 cluster point of `y ν` lies on the loop `Trajectory.punctureLoop j` of `x`. -/
 theorem mem_range_punctureLoop_of_mapClusterPt
     (hc : Tendsto (fun ν ↦ markedModuli.mk (xs ν)) l (𝓝 (markedModuli.mk x)))
