@@ -400,9 +400,7 @@ theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
 
 /-- **The pullback is smooth in the target point.** At a fixed point `z` of the curve, the
 pullback for the constant map with value `y`, read in the trivialization of the tangent bundle of
-`M` at `y₀`, is smooth in `y` on the chart source at `y₀`. Near each point it is the reading of a
-smooth section of `Hom(TY, TM)` over `Y × M` at the point of `Y` over `φ z`
-(`Datum.perturbation_mem_smoothRelativeForms`), composed with a fixed linear map. -/
+`M` at `y₀`, is smooth in `y` on the chart source at `y₀`. -/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullback (α : Datum I M g n) (e : α.E)
     {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (z : Σ i, X i) (y₀ : M) :

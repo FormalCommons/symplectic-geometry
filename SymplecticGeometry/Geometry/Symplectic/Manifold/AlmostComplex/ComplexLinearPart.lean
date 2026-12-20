@@ -82,8 +82,7 @@ theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {x : M} {C : G →L[ℝ] Tangen
     Complex.smulIEquiv_apply, hC, J.apply_apply, sub_neg_eq_add]
   module
 
-
-/-- Let `j` be an endomorphism of a finite-dimensional real normed space `V` and
+/-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, and
 `L y : V → T_y M` a family of real-linear maps. If the reading
 `y ↦ T_{y₀}(y) ∘ L y` of `L` in the trivialization of the tangent bundle of `M` at `y₀` is `Cⁿ`
 on a subset `s` of the chart source at `y₀`, then so is the reading of the complex-antilinear
