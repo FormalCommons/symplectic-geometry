@@ -493,12 +493,14 @@ theorem stratifiedChainsAlongRestrictIic_singleton :
 /-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, the restriction
 to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times the inverse of
 `stratumChainsRestrictPreimageIso` followed by the inclusion of the chains of `s`, of codimension
-`i'` in `M^{≤t}`, into degree `n` of the stratified chains of `M^{≤t}`. -/
+`i'` in `M^{≤t}`, into degree `n` of the stratified chains of `M^{≤t}`, in total degree
+`m = n + k`. -/
 @[reassoc]
-theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : ℕ)
-    (hs : dim s = d - i) (hn : i + j = n + k) (i' : ℕ) (hi : i = i' + k) (hst : s ≤ t) :
-    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
-        (stratifiedChainsRestrictIic L d h p hk).f (n + k) =
+theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n m : ℕ)
+    (hm : n + k = m) (hs : dim s = d - i) (hn : i + j = m) (i' : ℕ) (hi : i = i' + k)
+    (hst : s ≤ t) :
+    stratifiedChainsι p.val L d h s i j m hs hn ≫
+        (stratifiedChainsRestrictIic L d h p hk).f m =
       ((-1 : ℤ) ^ (k * j)) •
         ((stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line s) ⟨s, hst⟩).inv.f j ≫
           stratifiedChainsι p (L.restrictPreimage (Iic t)) (dim t)
@@ -506,19 +508,19 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : 
             (by push_cast at *; omega) (by omega) ≫
           ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
             (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
-              (embeddingDownNatAdd_f k n)).inv) := by
+              ((embeddingDownNatAdd_f k n).trans hm)).inv) := by
   rw [← stratifiedChainsAlongRestrictIic_singleton]
-  exact stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le L d _ h hk _ _ _ s i j n _
-    rfl hs hn i' hi hst
+  exact stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le L d _ h hk _ _ _ s i j n m
+    hm hs hn i' hi hst
 
 /-- On the chains of a stratum `s` that is not `≤ t`, or of codimension less than `k`, the
-restriction to the closed stratum `M^{≤t}` vanishes. -/
+restriction to the closed stratum `M^{≤t}` vanishes, in each total degree `m = n + k`. -/
 @[reassoc]
-theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n : ℕ)
-    (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
-    stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
-      (stratifiedChainsRestrictIic L d h p hk).f (n + k) = 0 :=
-  stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not L d _ h hk _ _ _ s i j n _ rfl
+theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n m : ℕ)
+    (hm : n + k = m) (hs : dim s = d - i) (hn : i + j = m) (hst : ¬(s ≤ t ∧ k ≤ i)) :
+    stratifiedChainsι p.val L d h s i j m hs hn ≫
+      (stratifiedChainsRestrictIic L d h p hk).f m = 0 :=
+  stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not L d _ h hk _ _ _ s i j n m hm
     hs hn hst
 
 /-- **The restriction against the projections onto the column of `σ p`** (Pardon, Example 6.2.1
@@ -569,24 +571,24 @@ theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
     obtain rfl : j = j₁ := by omega
     by_cases hst : s ≤ t
     · simp [stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc,
-        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j _ hs hn i'
-          rfl hst, ← HomologicalComplex.comp_f, smul_smul, ← pow_add, ← add_mul, add_comm k i']
+        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j _ _ rfl hs hn
+          i' rfl hst, ← HomologicalComplex.comp_f, smul_smul, ← pow_add, ← add_mul, add_comm k i']
       by_cases hsp : s = σ p
       · subst hsp
         simp
       · simp [Subtype.ext_iff, hsp]
     · have hsp : s ≠ σ p := fun e ↦ hst (e ▸ p.property)
       simp [stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc,
-        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j _ hs hn
+        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j _ _ rfl hs hn
           (fun h' ↦ hst h'.1), ← HomologicalComplex.comp_f, Subtype.ext_iff, hsp]
   · simp only [stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _ hi, zero_comp]
     by_cases hst : s ≤ t ∧ k ≤ i
     · obtain ⟨i₁, rfl⟩ : ∃ i₁, i = i₁ + k := ⟨i - k, by omega⟩
-      simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j₁ _ hs hn
-          i₁ rfl hst.1, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
+      simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j₁ _ _ rfl
+          hs hn i₁ rfl hst.1, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
           (show i₁ ≠ i' by omega)]
-    · simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j₁ _ hs hn
-        hst]
+    · simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j₁ _ _ rfl
+        hs hn hst]
 
 open HomologicalComplex in
 /-- **The restriction to a closed stratum against `stratifiedChainsHomologyIso`** (Pardon,
