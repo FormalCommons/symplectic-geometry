@@ -96,24 +96,53 @@ theorem injective_fderiv_flowOut_euclideanHalfSpaceBoundaryParam
   have hz : dz = 0 := euclideanHalfSpaceBoundaryParam_injective n (by simpa [ι] using h)
   simp [hz, hτ]
 
-/-- The kernel of `(y, v) ↦ y₀` on `ℝⁿ⁺¹ × E'` is the boundary hyperplane of the half-space times
-`E'`. -/
-theorem ker_proj_zero_comp_fst (E' : Type*) [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
-    ((EuclideanSpace.proj (0 : Fin (n + 1))).comp
-      (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E')).ker =
-      (euclideanHalfSpaceBoundary n).prod ⊤ := by
-  ext p
-  simp [mem_euclideanHalfSpaceBoundary]
-
 end TauCeti
 
+namespace SymplecticGeometry
+
+variable (n : ℕ) (E' : Type*) [NormedAddCommGroup E'] [NormedSpace ℝ E']
+
+/-- The continuous linear functional `(y, v) ↦ y₀` on `ℝⁿ⁺¹ × E'`. Its half-space
+`{p | 0 ≤ euclideanHalfSpaceProdFunctional n E' p}` is the range of the model `𝓡∂ (n + 1) × E'`
+(`range_modelWithCornersEuclideanHalfSpace_prod`), and its kernel is the boundary hyperplane
+times `E'` (`SymplecticGeometry.ker_euclideanHalfSpaceProdFunctional`). -/
+noncomputable def euclideanHalfSpaceProdFunctional :
+    (EuclideanSpace ℝ (Fin (n + 1)) × E') →L[ℝ] ℝ :=
+  (EuclideanSpace.proj (0 : Fin (n + 1))).comp
+    (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E')
+
+theorem euclideanHalfSpaceProdFunctional_def :
+    euclideanHalfSpaceProdFunctional n E' =
+      (EuclideanSpace.proj (0 : Fin (n + 1))).comp
+        (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E') :=
+  (rfl)
+
+variable {n E'} in
+@[simp]
+theorem euclideanHalfSpaceProdFunctional_apply (p : EuclideanSpace ℝ (Fin (n + 1)) × E') :
+    euclideanHalfSpaceProdFunctional n E' p = p.1 0 := by
+  simp [euclideanHalfSpaceProdFunctional_def]
+
+theorem euclideanHalfSpaceProdFunctional_ne_zero : euclideanHalfSpaceProdFunctional n E' ≠ 0 :=
+  fun h ↦ by
+    simpa using congr($h ((EuclideanSpace.single 0 1 : EuclideanSpace ℝ (Fin (n + 1))), 0))
+
+/-- The kernel of `(y, v) ↦ y₀` on `ℝⁿ⁺¹ × E'` is the boundary hyperplane of the half-space times
+`E'`. -/
+theorem ker_euclideanHalfSpaceProdFunctional :
+    (euclideanHalfSpaceProdFunctional n E').ker =
+      (TauCeti.euclideanHalfSpaceBoundary n).prod ⊤ := by
+  ext p
+  simp [TauCeti.mem_euclideanHalfSpaceBoundary]
+
+end SymplecticGeometry
+
 /-- The range of the model `𝓡∂ (n + 1) × E'` is the half-space `{(y, v) | 0 ≤ y₀}`, written with
-the continuous linear functional `(y, v) ↦ y₀`. -/
+the continuous linear functional `SymplecticGeometry.euclideanHalfSpaceProdFunctional`. -/
 theorem range_modelWithCornersEuclideanHalfSpace_prod {n : ℕ} (E' : Type*)
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
     Set.range ((𝓡∂ (n + 1)).prod 𝓘(ℝ, E')) =
-      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (n + 1))).comp
-        (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E')) p} := by
+      {p | 0 ≤ SymplecticGeometry.euclideanHalfSpaceProdFunctional n E' p} := by
   rw [ModelWithCorners.range_prod, range_modelWithCornersEuclideanHalfSpace,
     modelWithCornersSelf_coe, Set.range_id]
   ext p
