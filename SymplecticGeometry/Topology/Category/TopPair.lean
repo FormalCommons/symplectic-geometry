@@ -422,21 +422,38 @@ noncomputable def ofSubsetComplSingletonIsoOfEq {B : Set X} (hYB : Y = B) (hy : 
       hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
       inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
 
-/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
-lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
-    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
+/-- The map of spaces of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `Y` in `B`. -/
+@[simp]
+lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom =
+      TopCat.ofHom (ContinuousMap.inclusion hYB.le) := by
+  ext x
   rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
     ofSubsetComplSingletonIso_hom_fst_apply]
   dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.inclusion_apply_coe]
+  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
+
+/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
+lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
+    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
+  rw [ofSubsetComplSingletonIsoOfEq_hom_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+
+/-- The map of spaces of the inverse of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `B`
+in `Y`. -/
+@[simp]
+lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y ∈ Y) :
+    Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv =
+      TopCat.ofHom (ContinuousMap.inclusion hYB.ge) := by
+  ext x
+  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetComplSingletonIso_inv_fst_apply]
+  dsimp only
+  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
 
 /-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
     (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetComplSingletonIso_inv_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, ContinuousMap.inclusion_apply_coe]
+  rw [ofSubsetComplSingletonIsoOfEq_inv_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
 
 variable {W : Set X}
 

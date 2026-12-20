@@ -710,14 +710,15 @@ end Boundary
 
 section PreimageEq
 
-variable {B : Set M} (hTB : σ ⁻¹' T = B)
-
 omit [TopologicalSpace M] in
-include hT hTB in
-/-- For a lower set `T` whose preimage is `B` and `s ∈ T`, the closed stratum of `s` in `M` lies
-in `B`. -/
-theorem preimage_Iic_subset_of_preimage_eq (s : T) : σ ⁻¹' Iic (s : S) ⊆ B :=
-  hTB ▸ fun _ hx ↦ hT (mem_Iic.1 hx) s.property
+include hT in
+/-- For a lower set `T` whose preimage lies in `B` and `s ∈ T`, the closed stratum of `s` in `M`
+lies in `B`. -/
+theorem preimage_Iic_subset_of_preimage_subset {B : Set M} (hTB : σ ⁻¹' T ⊆ B) (s : T) :
+    σ ⁻¹' Iic (s : S) ⊆ B :=
+  (preimage_mono (hT.Iic_subset s.property)).trans hTB
+
+variable {B : Set M} (hTB : σ ⁻¹' T = B)
 
 /-- For a lower set `T` whose preimage is `B`, a point `p` of `σ ⁻¹' T` and `s ∈ T`, the inclusion
 of the pair of the closed stratum of `s` in `σ ⁻¹' T` into `(σ ⁻¹' T, σ ⁻¹' T \ {p})`, followed by
@@ -729,7 +730,7 @@ theorem restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom (s : T) :
           ({p}ᶜ : Set (σ ⁻¹' T)) (Iic s) ≫
         (TopPair.ofSubsetComplSingletonIsoOfEq (X := TopCat.of M) hTB p.property).hom =
       (stratumPairRestrictPreimageIso hT p s).hom ≫
-        stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_eq hT hTB s) :=
+        stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_subset hT hTB.le s) :=
   TopPair.hom_ext_of_fst _ (by
     ext x
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
@@ -786,7 +787,7 @@ theorem stratumChainsToPair_comp_boundaryPointChainsIsoOfPreimageEq_hom (s : T) 
         (boundaryPointChainsIsoOfPreimageEq p hTB R).hom =
       (stratumChainsRestrictPreimageIso hT p X s).hom ≫
         stratumChainsToPair p.val
-          (stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_eq hT hTB s)) f := by
+          (stratumPairToBoundary p.val (preimage_Iic_subset_of_preimage_subset hT hTB.le s)) f := by
   rw [boundaryPointChainsIsoOfPreimageEq_hom, stratumChainsToPair_comp_map,
     restrictPreimagePairMap_comp_ofSubsetComplSingletonIsoOfEq_hom hT p hTB,
     ← stratumChainsRestrictPreimageIso_hom_comp_stratumChainsToPair]
