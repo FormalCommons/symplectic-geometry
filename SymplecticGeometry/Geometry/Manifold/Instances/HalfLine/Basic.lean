@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import TauCeti.Geometry.Manifold.Immersion.LocalDiffeomorph
+import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.Boundary.Interior
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import TauCeti.Geometry.Manifold.Boundary.Charts
@@ -55,9 +56,7 @@ theorem isImmersionAt_val_zero (t : EuclideanHalfSpace 1) :
     (by fun_prop) ((ContinuousLinearEquiv.prodUnique ℝ _ _).trans
       (PiLp.equivOfUnique 2 ℝ fun _ : Fin 1 ↦ ℝ)) ?_).isImmersionAt
   intro u hu
-  have h0 : 0 ≤ u 0 := by
-    have := (extChartAt_target_subset_range (I := 𝓡∂ 1) t) hu
-    rwa [range_modelWithCornersEuclideanHalfSpace] at this
+  have h0 : 0 ≤ u 0 := TauCeti.extChartAt_target_subset_halfSpace t hu
   simp [modelWithCornersEuclideanHalfSpace_symm_apply_of_le h0]
 
 /-- The coordinate `t ↦ t 0` of the half-line `EuclideanHalfSpace 1` is a `C^n` local
