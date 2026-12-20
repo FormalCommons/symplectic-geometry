@@ -265,8 +265,8 @@ theorem crossRatios_ne_zero_one_infty_iff :
   refine ⟨fun h ↦ ?_, fun ⟨v, hv⟩ ↦ ?_⟩
   · obtain ⟨v, h01, h02, h12⟩ := C.exists_pairwise_ne_pointToward q
     exact ⟨v, (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).1 h⟩
-  · exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne (hv.ne (by decide))
-      (hv.ne (by decide)) (hv.ne (by decide))).2 hv
+  · obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hv.injOn
+    exact (crossRatios_ne_zero_one_infty_iff_of_pairwise_ne h01 h02 h12).2 hv
 
 /-! ### Branches, special points and the components seen by three labels -/
 
