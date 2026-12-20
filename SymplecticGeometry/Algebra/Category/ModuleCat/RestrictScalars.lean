@@ -1,0 +1,58 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Algebra.Category.ModuleCat.RestrictScalars
+
+/-!
+# The unit map into a restriction of scalars, across universes
+
+For a ring homomorphism `f : R →+* S`, `ModuleCat.uliftUnitToRestrictScalarsMax f` is the
+`R`-linear map `ULift R → S`, `x ↦ f x.down`, into the restriction of scalars of `S` along `f`,
+where `S` may live in a larger universe than `R`. Tau Ceti's
+`ModuleCat.uliftUnitToRestrictScalars` is the case of rings in one universe
+(`ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars`), and the definition
+here follows it. The typical case is `ℤ → k` for a ring `k` in any universe, which casts the
+coefficients `ULift ℤ` of integral chains to `k`.
+-/
+
+public section
+
+noncomputable section
+
+universe u v
+
+namespace ModuleCat
+
+/-- The `R`-linear map `ULift R → S`, `x ↦ f x.down`, as a morphism to the restriction of scalars
+of `S` along `f : R →+* S`, for a ring `S` in the universe `max u v` and `R` in `u`. -/
+def uliftUnitToRestrictScalarsMax {R : Type u} {S : Type max u v} [Ring R] [Ring S]
+    (f : R →+* S) :
+    of R (ULift.{v} R) ⟶ (restrictScalars.{max u v} f).obj (of S S) :=
+  ofHom (Y := (restrictScalars f).obj (of S S))
+    { toFun x := (f x.down : S)
+      -- Addition and the `R`-action on the restriction of scalars are those of `S`.
+      map_add' x y := by simp; rfl
+      map_smul' r x := by simp; rfl }
+
+/-- `ModuleCat.uliftUnitToRestrictScalarsMax f` sends `x` to `f x.down`. -/
+@[simp]
+lemma uliftUnitToRestrictScalarsMax_apply {R : Type u} {S : Type max u v} [Ring R] [Ring S]
+    (f : R →+* S) (x : ULift.{v} R) :
+    uliftUnitToRestrictScalarsMax f x = (f x.down : S) :=
+  (rfl)
+
+/-- For rings in one universe, `ModuleCat.uliftUnitToRestrictScalarsMax` is Tau Ceti's
+`ModuleCat.uliftUnitToRestrictScalars`. -/
+lemma uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars {R S : Type u} [Ring R]
+    [Ring S] (f : R →+* S) :
+    uliftUnitToRestrictScalarsMax.{u, u} f = uliftUnitToRestrictScalars f := by
+  ext x
+  rw [uliftUnitToRestrictScalarsMax_apply, uliftUnitToRestrictScalars_apply]
+
+end ModuleCat
+
+end

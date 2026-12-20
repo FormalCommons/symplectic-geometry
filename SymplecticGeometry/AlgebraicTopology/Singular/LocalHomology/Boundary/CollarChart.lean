@@ -25,7 +25,7 @@ coefficient object, as the composite of four isomorphisms:
    collar at depth `1 / 2`;
 3. the map induced by the inclusion `(Y, Y ∖ {q}) ⟶ (M, M ∖ {q})`, an isomorphism by excision
    since `Y` is a neighbourhood of `q` in `M`
-   (`TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`);
+   (`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`);
 4. the comparison `TauCeti.localHomologyChartIso` of the local homology of `M` at `q` and at `p`
    through a compact set of the chart `φ`, star-convex about both points.
 
@@ -383,8 +383,7 @@ def localHomologyIso (k : ℕ) :
     localHomology R ({⟨p, c.mem⟩} : Set B) k ≅ localHomology R {p} (k + 1) :=
   have : IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y) c.subtypeVal_preimage_subset
       (k + 1)) :=
-    isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
-      (Subtype.range_coe ▸ c.mem_nhds) c.subtypeVal_preimage_subset (k + 1)
+    isIso_localHomologyMap_subtypeVal_of_mem_nhds R c.mem_nhds c.subtypeVal_preimage_subset (k + 1)
   c.localHomologyCollarSuspensionIso R k ≪≫
     asIso (localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1)) ≪≫
     localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target

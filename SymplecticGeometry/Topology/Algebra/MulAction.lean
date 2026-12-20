@@ -10,12 +10,17 @@ public import Mathlib.Topology.Algebra.MulAction
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
 
 /-!
-# Continuity of the left action given by a right action
+# Continuous actions: right actions, compact monoids
 
 For a commutative monoid `G`, an action of `Gᵐᵒᵖ` on `X` gives an action of `G` on `X`,
 `MulAction.ofMulOpposite`. This file shows that it is jointly continuous when the action of
 `Gᵐᵒᵖ` is (`MulAction.continuousSMul_ofMulOpposite`), by Mathlib's
 `MulAction.continuousSMul_compHom` applied to the continuous map `MulOpposite.op`.
+
+It also shows that, for a compact monoid acting continuously on a locally compact space, a compact
+set inside an invariant open set `U` has an invariant compact neighbourhood inside `U`
+(`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`): the saturation `G • L` of a compact
+neighbourhood `L`.
 -/
 
 public section
@@ -31,6 +36,25 @@ theorem continuousSMul_ofMulOpposite [CommMonoid G] [TopologicalSpace G] [Topolo
     letI := ofMulOpposite G X
     ContinuousSMul G X :=
   continuousSMul_compHom MulOpposite.continuous_op
+
+open Set Topology Pointwise
+
+/-- For a compact monoid `G` acting continuously on a locally compact space `X`, a compact set `s`
+contained in a `G`-invariant open set `U` has a compact `G`-invariant neighbourhood contained
+in `U`. -/
+theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G]
+    [CompactSpace G] [TopologicalSpace X] [LocallyCompactSpace X] [MulAction G X]
+    [ContinuousSMul G X] {s U : Set X} (hs : IsCompact s) (hU : IsOpen U) (hsU : s ⊆ U)
+    (hUinv : ∀ g : G, ∀ x ∈ U, g • x ∈ U) :
+    ∃ K : SubMulAction G X, IsCompact (K : Set X) ∧ (K : Set X) ∈ 𝓝ˢ s ∧ (K : Set X) ⊆ U := by
+  obtain ⟨L, hL, hsL, hLU⟩ := exists_compact_between hs hU hsU
+  refine ⟨⟨(univ : Set G) • L, ?_⟩, isCompact_univ.smul_set hL, ?_, ?_⟩
+  · rintro g _ ⟨a, -, x, hx, rfl⟩
+    exact ⟨g * a, mem_univ _, x, hx, mul_smul g a x⟩
+  · refine subset_interior_iff_mem_nhdsSet.1 (hsL.trans (interior_mono fun x hx ↦ ?_))
+    exact ⟨1, mem_univ _, x, hx, one_smul G x⟩
+  · rintro _ ⟨a, -, x, hx, rfl⟩
+    exact hUinv a x (hLU hx)
 
 end MulAction
 

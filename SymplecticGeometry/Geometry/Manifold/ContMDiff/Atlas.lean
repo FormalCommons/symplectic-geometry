@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
@@ -44,6 +45,10 @@ expression in every chart, and so does a smooth map from a normed space into a m
   part of a neighbourhood of the image of `x` in the range of the model. The chart formulas are
   Tau Ceti's `TauCeti.extChartAt_prod_modelSpace_apply` and
   `TauCeti.extChartAt_prod_modelSpace_symm_apply`.
+* `ContMDiffAt.exists_lipschitzOnWith_comp_symm`: a map into a normed space that is `C¹` at a
+  point of a manifold without boundary is Lipschitz near the image of that point in each chart of
+  the `C¹` maximal atlas, read through the inverse of the chart, by Mathlib's
+  `ContDiffAt.exists_lipschitzOnWith`.
 -/
 
 public section
@@ -109,5 +114,25 @@ theorem ContMDiffOn.contDiffOn_extend_comp_of_mem_maximalAtlas {N : Type*} [Topo
     ContDiffOn 𝕜 m (e.extend I ∘ g) (s ∩ g ⁻¹' e.source) :=
   contMDiffOn_iff_contDiffOn.1 <|
     (e.contMDiffOn_extend he).comp (hg.mono Set.inter_subset_left) fun _ hy ↦ hy.2
+
+section Lipschitz
+
+variable {𝕂 : Type*} [RCLike 𝕂] {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕂 E']
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕂 F']
+  {N : Type*} [TopologicalSpace N] [ChartedSpace E' N]
+
+/-- **A `C¹` map read through a chart is locally Lipschitz.** Let `e` be a chart of the `C¹`
+maximal atlas of a manifold `N` modelled on `E'` without boundary, and `y` a point of its target.
+If `h : N → F'` is `C¹` at `e.symm y`, then `h ∘ e.symm` is Lipschitz on a neighbourhood of
+`y`. -/
+theorem ContMDiffAt.exists_lipschitzOnWith_comp_symm {e : OpenPartialHomeomorph N E'}
+    (he : e ∈ IsManifold.maximalAtlas 𝓘(𝕂, E') 1 N) {y : E'} (hy : y ∈ e.target) {h : N → F'}
+    (hh : ContMDiffAt 𝓘(𝕂, E') 𝓘(𝕂, F') 1 h (e.symm y)) :
+    ∃ K : NNReal, ∃ t ∈ 𝓝 y, LipschitzOnWith K (h ∘ e.symm) t :=
+  (contMDiffAt_iff_contDiffAt.1 <| hh.comp y <|
+    (contMDiffOn_symm_of_mem_maximalAtlas he).contMDiffAt
+      (e.open_target.mem_nhds hy)).exists_lipschitzOnWith
+
+end Lipschitz
 
 end
