@@ -98,7 +98,9 @@ construction Tau Ceti does not expose.
 * `SymplecticGeometry.orientationSheafBoundaryIso`: the inverse image of the orientation sheaf
   of `M` on `∂M` is the orientation sheaf of `∂M`.
 * `SymplecticGeometry.orientationSheafStalkIso`: the stalk of the orientation sheaf of `M` at a
-  boundary point is that of the orientation sheaf of `∂M`.
+  boundary point is that of the orientation sheaf of `∂M`, and
+  `SymplecticGeometry.germ_orientationSheafStalkIso_hom`: it sends germs as
+  `orientationSheafBoundaryMap` does.
 
 ## References
 
@@ -437,6 +439,7 @@ def orientationSheafBoundaryIso (hn : Module.finrank ℝ E = n + 1) :
 
 /-- The forward map of `orientationSheafBoundaryIso` is the morphism that the adjunction between
 the inverse image and the pushforward along `∂M → M` attaches to `orientationSheafBoundaryMap`. -/
+@[simp]
 theorem orientationSheafBoundaryIso_hom (hn : Module.finrank ℝ E = n + 1) :
     (orientationSheafBoundaryIso k M hf hn).hom =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm
@@ -448,6 +451,7 @@ stalks of `orientationSheafBoundaryIso` is that of `orientationSheafBoundaryMap`
 read on the source through the stalk of the inverse image (`TopCat.Sheaf.stalkPullbackIso`) and
 on the target through the stalk of the pushforward along the embedding `∂M → M`
 (`TopCat.Presheaf.stalkPushforwardIso`). -/
+@[reassoc]
 theorem stalkFunctor_map_orientationSheafBoundaryIso_hom (hn : Module.finrank ℝ E = n + 1)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) :
     (TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) z).map
@@ -490,6 +494,7 @@ def orientationSheafStalkIso (hn : Module.finrank ℝ E = n + 1)
 `orientationSheafBoundaryMap`, followed by the identification
 `TopCat.Presheaf.stalkPushforwardIso` of the stalk of the pushforward along `∂M → M` at `z` with
 the stalk of the orientation sheaf of `∂M`. -/
+@[reassoc]
 theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) :
     (orientationSheafStalkIso k M hf hn z).hom =
@@ -507,6 +512,28 @@ theorem orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
   -- `Iso.trans_hom` and `Iso.inv_comp_eq` produces ill-typed motives
   exact (Iso.trans_hom _ _).trans ((Iso.inv_comp_eq _).2
     ((Functor.mapIso_hom _ _).trans (stalkFunctor_map_orientationSheafBoundaryIso_hom k M hf hn z)))
+
+/-- `orientationSheafStalkIso` sends the germ at a boundary point `z` of a section of the
+orientation sheaf of `M` over `U` to the germ at `z` of its image under
+`orientationSheafBoundaryMap`, a section of the orientation sheaf of `∂M` over `U ∩ ∂M`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
+    (U : Opens M) (z : (f.halfSpaceModelWithCorners hf).boundary M) (hz : (z : M) ∈ U) :
+    (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U z hz ≫
+        (orientationSheafStalkIso k M hf hn z).hom =
+      (orientationSheafBoundaryMap k M hf hn).hom.app (op U) ≫
+        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.germ
+          ((Opens.map (TopCat.ofHom
+            (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj U)
+          z hz := by
+  rw [orientationSheafStalkIso_hom]
+  exact (TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans <|
+    whisker_eq _ (TopCat.Presheaf.germ_stalkPushforwardIso_hom
+    (f := TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))
+    Topology.IsInducing.subtypeVal
+    (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+      𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf U z hz)
 
 end HalfSpace
 

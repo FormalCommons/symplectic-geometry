@@ -327,6 +327,7 @@ theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
 `TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to a morphism `g : F ⟶ f_* G` acts on the
 stalks at `x` as `g` does on the stalks at `f x`: through `stalkPullbackIso` on the source and
 `TopCat.Presheaf.stalkPushforwardIso` on the target. -/
+@[reassoc]
 theorem stalkFunctor_map_homEquiv_symm {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A}
     {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) :
     (Presheaf.stalkFunctor A x).map

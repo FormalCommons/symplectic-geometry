@@ -128,8 +128,7 @@ part adds these.
   $(X_I^{\rm reg})^{\le s}$ when $\dim t=\dim s+1$, is defined here
   (`orientationSheafBoundaryIso`), through Tau Ceti's collar suspension
   `TauCeti.IsCollar.localHomologySuccIso` on the open stratum $X^s$, unless
-  part 68 already has it (it has `orientationSheafBoundaryIso` in
-  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`).
+  that file of part 68 already has it.
 - **The stratified complex is a total complex.** For a finite poset `S`, the
   pieces $C^\bullet_{\rm vir}(K\cap X^{\le s}\,\mathrm{rel}\,\partial;B)\otimes
   \mathfrak o_s$ are the pushforwards along the closed embedding
