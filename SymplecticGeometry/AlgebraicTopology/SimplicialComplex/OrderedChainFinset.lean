@@ -160,19 +160,6 @@ theorem mem_and_card_of_mem_support_flagFaceSum {k : ℕ} (x : OrderedSimplicial
     rw [← toFinsetFinsupp_boundary] at hρ
     exact mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ _) ρ hρ
 
-/-- The face operator applied twice to the function of an ordered chain gives `0`: this is
-`∂ ∘ ∂ = 0` (`TauCeti.OrderedSimplicialChain.boundary_boundary`), stated without a degree. -/
-@[simp]
-theorem flagFaceSum_flagFaceSum_toFinsetFinsupp {k : ℕ} (x : OrderedSimplicialChain K ℤ k) :
-    IntervalDiagram.flagFaceSum (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ k x)) = 0 := by
-  match k, x with
-  | 0, x => rw [flagFaceSum_toFinsetFinsupp_zero, map_zero]
-  | 1, x => rw [← toFinsetFinsupp_boundary, flagFaceSum_toFinsetFinsupp_zero]
-  | n + 2, x =>
-    rw [← toFinsetFinsupp_boundary, ← toFinsetFinsupp_boundary,
-      ← LinearMap.comp_apply (boundary ℤ n),
-      boundary_boundary, LinearMap.zero_apply, map_zero]
-
 end OrderedSimplicialChain
 
 end TauCeti
