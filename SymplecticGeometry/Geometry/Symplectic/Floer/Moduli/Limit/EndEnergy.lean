@@ -112,7 +112,6 @@ theorem integrableOn_floerEnergyDensity_Ici_prod_Icc (hσ : σ.IsSymplectic) (hP
   refine hint.congr_fun (fun z _ ↦ ?_) (measurableSet_Ici.prod measurableSet_Icc)
   exact (floerEnergyDensity_eq_eval₂_untwist hc hX₁ hσ hH (hv.mdifferentiableAt two_ne_zero)).symm
 
-
 /-- **The Floer energy at the negative end of a Floer half-cylinder converging to an orbit is
 finite.** Let `σ` be a symplectic form on a finite-dimensional boundaryless manifold `M`, and
 `H : ℝ → M → ℝ` a `1`-periodic Hamiltonian with each `H t` of class `C²`, whose Hamiltonian
