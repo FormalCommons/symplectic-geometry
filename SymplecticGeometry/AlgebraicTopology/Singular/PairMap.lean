@@ -63,6 +63,11 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   the chains relative to `A` is natural in maps of subspace pairs; this is Tau Ceti's
   `TopPair.singularChainComplexπ_ofSubsetMap_naturality`, stated so that it rewrites goals written
   with `TopPair.singularChainComplexπOfSubset`.
+* `TopPair.singularChainComplexπFst_pair_naturality`,
+  `TopPair.singularChainComplexπFst_f_pair_naturality`: the quotient map from the chains of the
+  ambient space is natural in maps of pairs, as a map of complexes and in each degree; this is
+  Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality`, stated so that it rewrites goals
+  written with `TopPair.singularChainComplexπFst`.
 * `TopPair.singularChainComplexπFst_coefficient_naturality`,
   `TopPair.singularChainComplexπOfSubset_coefficient_naturality`: the quotient maps from the
   chains of the ambient space are natural in the coefficient object.
@@ -209,6 +214,29 @@ lemma singularChainComplexπFst_coefficient_naturality {M N : C} (φ : M ⟶ N) 
         ((SSetPair.chainComplexFunctor C).map φ).app (toSSetPair.obj P) := by
   rw [← TauCeti.singularChainComplexFunctor_map_app]
   exact singularChainComplexπ_coefficient_naturality P φ
+
+/-- The quotient map from the singular chains of the ambient space to the relative singular chains
+is natural in maps of pairs `u : P ⟶ Q`.
+
+This is Tau Ceti's `TopPair.singularChainComplexπ_pair_naturality`, with the quotient maps written
+as `TopPair.singularChainComplexπFst`, so that it and its `reassoc` form rewrite composites with
+chain maps into the chains of `P.fst`. -/
+@[reassoc]
+lemma singularChainComplexπFst_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) :
+    SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R ≫ Q.singularChainComplexπFst R =
+      P.singularChainComplexπFst R ≫ P.singularChainComplexMap u R :=
+  -- The two statements differ only in how the sources of the quotient maps are written.
+  singularChainComplexπ_pair_naturality u R
+
+/-- The quotient map from the singular chains of the ambient space to the relative singular chains
+is natural in maps of pairs `u : P ⟶ Q`, in each degree `p`. -/
+@[reassoc]
+lemma singularChainComplexπFst_f_pair_naturality {P Q : TopPair.{w}} (u : P ⟶ Q) (p : ℕ) :
+    (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R).f p ≫
+        (Q.singularChainComplexπFst R).f p =
+      (P.singularChainComplexπFst R).f p ≫ (P.singularChainComplexMap u R).f p := by
+  rw [← HomologicalComplex.comp_f, singularChainComplexπFst_pair_naturality,
+    HomologicalComplex.comp_f]
 
 end Fst
 

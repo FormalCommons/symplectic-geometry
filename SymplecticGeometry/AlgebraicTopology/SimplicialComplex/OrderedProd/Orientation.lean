@@ -96,8 +96,8 @@ theorem isCoherentOrientation_iff_toFinsetFinsupp {n : ℕ}
     ← OrderedSimplicialChain.toFinsetFinsupp_boundary,
     OrderedSimplicialChain.support_toFinsetFinsupp, forall_mem_image]
   refine and_congr ⟨fun h σ hσ hσc ↦ ?_, fun h σ ↦ ?_⟩ Iff.rfl
-  · have := h ⟨⟨σ, (mem_addSingletons K).2 (Or.inl hσ)⟩, hσc⟩
-    rwa [← OrderedSimplicialChain.toFinsetFinsupp_apply_val] at this
+  · have := h (addSingletonsCell hσ hσc)
+    rwa [← OrderedSimplicialChain.toFinsetFinsupp_apply_val, addSingletonsCell_val_val] at this
   · rw [← OrderedSimplicialChain.toFinsetFinsupp_apply_val]
     exact h _ (val_val_mem_of_realizationCell_addSingletons σ) σ.property
 
