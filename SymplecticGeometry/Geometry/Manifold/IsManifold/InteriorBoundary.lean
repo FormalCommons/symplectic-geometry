@@ -63,7 +63,8 @@ chart of the maximal atlas.
   corners on finite-dimensional spaces of the same dimension, with any two models, sends exactly
   the interior points to interior points. This is Tau Ceti's
   `OpenPartialHomeomorph.isInteriorPoint_iff` for a homeomorphism.
-  `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets.
+  `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets, and
+  `IsHomeomorph.preimage_modelWithCorners_boundary` its form for the boundary.
 
 ## References
 
@@ -327,6 +328,15 @@ theorem preimage_modelWithCorners_interior [FiniteDimensional 𝕜 E] [FiniteDim
     {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     f ⁻¹' I'.interior N = I.interior M :=
   Set.ext (hf.mem_modelWithCorners_interior_iff I I' hEE')
+
+/-- **Topological invariance of the boundary.** A homeomorphism `f : M → N` between spaces charted
+with corners on finite-dimensional spaces of the same dimension pulls the boundary of `N` back to
+the boundary of `M`. -/
+theorem preimage_modelWithCorners_boundary [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+    {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
+    f ⁻¹' I'.boundary N = I.boundary M := by
+  rw [← I'.compl_interior, Set.preimage_compl, hf.preimage_modelWithCorners_interior I I' hEE',
+    I.compl_interior]
 
 end IsHomeomorph
 
