@@ -148,8 +148,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     rw [ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible, ← invOf_exp,
       ← mul_apply_eq_comp, mul_invOf_self, one_apply_eq_self]
   let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans Lₑ).trans ι
-  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c :=
-    (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp (P.comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E))
+  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
   have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
     rw [map_zero, ← hqc]
     exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq 1 hcq
@@ -183,11 +182,12 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   have hLsymm (v : TangentSpace 𝓘(ℝ, E) c) : L.symm v = ι (exp (-A) (ι.symm v)) := by
     rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
       ContinuousLinearEquiv.symm_symm, hLₑ]
-  have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) := by
-    rw [ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe]
-  have hPᵥ' (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = P v := by
-    rw [hPᵥ, tangentSpaceCastModel_symm_apply, hιs]
+  have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
+    ι.conjContinuousAlgEquiv_apply_apply P v
+  have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
+      ι.conjContinuousAlgEquiv (exp A) :=
+    ContinuousLinearMap.ext fun v ↦ by
+      rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
   have hΦι (v : TangentSpace 𝓘(ℝ, E) c) : (ι ∘ Φ ∘ ι.symm) v = Φ v := by
     rw [Function.comp_apply, Function.comp_apply, tangentSpaceCastModel_symm_apply, hιs]
   -- The general statement, for `ι ∘ Φ ∘ ι.symm`. The hypotheses on the invariance of the range
@@ -196,12 +196,8 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
     (P := Pᵥ) (ι.contDiff.contDiffAt.comp _ (hΦc.comp _ ι.symm.contDiff.contDiffAt))
     ((ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _ (hΦd.comp _ ι.symm.hasFDerivAt))
-    (ContinuousLinearMap.ext fun v ↦ by
-      rw [mul_apply_eq_comp, hPᵥ', hPᵥ']
-      exact congr($(hP.eq) v))
-    (ContinuousLinearMap.ext fun v ↦ by
-      simp only [mul_apply_eq_comp, ContinuousLinearEquiv.coe_coe, hPᵥ', hL']
-      exact congr($(hAP.exp_left.eq) v))
+    (hP.map ι.conjContinuousAlgEquiv)
+    (hLc ▸ hAP.exp_left.map ι.conjContinuousAlgEquiv)
     (hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl))
     (hι.eventually (hax₂.mono fun z hz ↦ by simpa only [mem_ofPred_eq] using hz 1 rfl))
     (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hα))
