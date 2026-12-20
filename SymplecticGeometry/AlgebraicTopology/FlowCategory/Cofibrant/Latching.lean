@@ -232,7 +232,8 @@ theorem exists_orderEmbedding_of_factors_eq_singleton {s : Stratum t} {u : Tripl
   · obtain rfl := s.eq_top_of_m_eq_one_of_ℓ_eq hm (le_antisymm s.ℓ_le hℓ)
     rw [Stratum.factors_top, List.singleton_inj] at e
     subst e
-    refine ⟨RelEmbedding.refl _, fun r ↦ by rw [RelEmbedding.refl_apply], RelEmbedding.refl_apply _ _,
+    refine ⟨RelEmbedding.refl _, fun r ↦ by rw [RelEmbedding.refl_apply],
+      RelEmbedding.refl_apply _ _,
       fun r _ ↦ ⟨r, RelEmbedding.refl_apply _ _⟩, fun _ ↦ ?_⟩
     -- `RelEmbedding.refl _ r` is `r` only up to unfolding, so the identifications of objects are
     -- the identity by an argument that holds for all proofs of `X = X`.
@@ -247,9 +248,9 @@ section SingleFactor
 variable {s : Stratum t} {u : Triple P} (e : s.factors = [u])
 
 /-- For a stratum `s` of `t` with the single factor `u`, an order embedding of the strata of `u`
-into the strata of `t`, chosen for the flow module `W`, that keeps factors, sends the top stratum of `u` to `s`, has every stratum
-below `s` in its range, and is compatible with the maps of `W` between strata, as
-`FlowModule.exists_orderEmbedding_of_factors_eq_singleton` gives. -/
+into the strata of `t`, chosen for the flow module `W`, that keeps factors, sends the top stratum
+of `u` to `s`, has every stratum below `s` in its range, and is compatible with the maps of `W`
+between strata, as `FlowModule.exists_orderEmbedding_of_factors_eq_singleton` gives. -/
 noncomputable def singleFactorEmbedding : Stratum u ↪o Stratum t :=
   (exists_orderEmbedding_of_factors_eq_singleton (W := W) e).choose
 
