@@ -1112,10 +1112,9 @@ theorem exists_smul_fibreHomeomorph_eq {b b' : c.B} (f : c.fibre b ⟶ c.fibre b
       eqToHom (congrArg c.fibre hγ) := by
     rw [hσ, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
   refine ⟨γ * σ, by rw [mul_smul, MulAction.mem_stabilizer_iff.mp σ.property, hγ], fun z ↦ ?_⟩
-  rw [mul_smul, c.smul_fibreHomeomorph_of_mem_stabilizer, c.smul_fibreHomeomorph, hf,
-    AuxiliaryMarkedCurve.comp_def, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
-    AuxiliaryIso.toIso_trans, Iso.gluedCurveHomeomorph_trans, Iso.gluedCurveHomeomorph_trans,
-    Homeomorph.trans_apply, Homeomorph.trans_apply, c.coe_fibreHomeomorph_eqToHom hγ]
+  rw [mul_smul, c.smul_fibreHomeomorph_of_mem_stabilizer, c.smul_fibreHomeomorph, hf]
+  subst hγ
+  simp [AuxiliaryMarkedCurve.comp_def, Iso.gluedCurveHomeomorph_trans]
 
 /-- The isomorphism `stabilizerToAut b` from the stabilizer of `b` onto the automorphism group of
 the curve over `b`. -/
