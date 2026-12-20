@@ -5,12 +5,16 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
+public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
 
 /-!
 # Pushout-products of split short exact sequences
+
+This file shows that pushout-products preserve split short complexes, and deduces that in an
+abelian monoidal category the pushout-product of two monomorphisms with projective cokernels is a
+monomorphism whose cokernel is the tensor product of their cokernels.
 
 Let `S₁ = (A ⟶ B ⟶ Q)` and `S₂ = (X ⟶ Y ⟶ Q')` be short complexes in a preadditive monoidal
 category whose tensor product is additive in each variable. Given a pushout `P` of
@@ -25,8 +29,20 @@ pushout it is the arrow `(Arrow.mk S₁.f □ Arrow.mk S₂.f).hom` of
   `P ⟶ B ⊗ Y ⟶ Q ⊗ Q'`, whose first map is the pushout-product and whose second map is
   `S₁.g ⊗ₘ S₂.g`.
 * `CategoryTheory.ShortComplex.Splitting.pushoutProduct`: if `S₁` and `S₂` split, so does
-  `ShortComplex.pushoutProduct sq`. In particular the pushout-product of two split monomorphisms
-  is a split monomorphism, and its cokernel is the tensor product of their cokernels.
+  `ShortComplex.pushoutProduct sq`. In particular the pushout-product of the first maps of two
+  split short complexes has a retraction, and its cokernel is the tensor product of their third
+  objects.
+* `CategoryTheory.MonoidalCategory.pushoutProductCokernelSplitting`: in an abelian monoidal
+  category, for monomorphisms `f` and `g` with projective cokernels, the splitting of the short
+  complex whose first map is `(Arrow.mk f □ Arrow.mk g).hom` and whose second map is
+  `cokernel.π f ⊗ₘ cokernel.π g`.
+
+## Main results
+
+* `CategoryTheory.MonoidalCategory.mono_pushoutProduct_hom`: in that setting, the
+  pushout-product `(Arrow.mk f □ Arrow.mk g).hom` is a monomorphism.
+* `CategoryTheory.MonoidalCategory.cokernelPushoutProductHomIso`: its cokernel is
+  `cokernel f ⊗ cokernel g`.
 
 Writing `B = A ⊕ Q` and `Y = X ⊕ Q'`, the object `B ⊗ Y` is the sum of `A ⊗ X`, `A ⊗ Q'`,
 `Q ⊗ X` and `Q ⊗ Q'`, and `P` is the sum of the first three; the retraction is
@@ -35,8 +51,9 @@ Writing `B = A ⊕ Q` and `Y = X ⊕ Q'`, the object `B ⊗ Y` is the sum of `A 
 
 ## References
 
-* [J. Pardon, *Contact homology and virtual fundamental cycles*, J. Amer. Math. Soc. 32 (2019),
-  825–919][Pardon2016], §7.4, where the module case is used without proof.
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016], §7.4, where the
+  module case is used without proof.
 * [M. Hovey, *Model categories*][Hovey1999], §4.2, for the pushout-product.
 -/
 
@@ -135,5 +152,48 @@ lemma pushoutProduct_s : (pushoutProduct s₁ s₂ sq).s = s₁.s ⊗ₘ s₂.s 
 end Splitting
 
 end CategoryTheory.ShortComplex
+
+namespace CategoryTheory.MonoidalCategory
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [MonoidalPreadditive C]
+  {A B X Y : C} (f : A ⟶ B) (g : X ⟶ Y) [Mono f] [Mono g]
+  [Projective (cokernel f)] [Projective (cokernel g)]
+
+/-- For monomorphisms `f` and `g` with projective cokernels, the splitting of the short complex
+whose first map is the pushout-product of `f` and `g` and whose second map is
+`cokernel.π f ⊗ₘ cokernel.π g`. -/
+def pushoutProductCokernelSplitting :
+    (ShortComplex.pushoutProduct (S₁ := .mk f (cokernel.π f) (cokernel.condition f))
+      (S₂ := .mk g (cokernel.π g) (cokernel.condition g))
+      (Functor.PushoutObjObj.ofHasPushout _ f g)).Splitting :=
+  .pushoutProduct (ShortComplex.ShortExact.splittingOfProjective
+      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel f) })
+    (ShortComplex.ShortExact.splittingOfProjective
+      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel g) })
+    _
+
+/-- The pushout-product of two monomorphisms with projective cokernels is a monomorphism. -/
+theorem mono_pushoutProduct_hom : Mono (Arrow.mk f □ Arrow.mk g).hom := by
+  have := (pushoutProductCokernelSplitting f g).mono_f
+  rw [ShortComplex.pushoutProduct_f] at this
+  -- `Arrow.mk f □ Arrow.mk g` is `Arrow.mk (Functor.PushoutObjObj.ofHasPushout _ f g).ι` by
+  -- `Functor.leibnizPushout_obj_obj`, which cannot be rewritten under `Mono`, whose implicit
+  -- arguments depend on it
+  exact this
+
+/-- The cokernel of the pushout-product of two monomorphisms with projective cokernels is the
+tensor product of their cokernels. -/
+def cokernelPushoutProductHomIso :
+    cokernel (Arrow.mk f □ Arrow.mk g).hom ≅ cokernel f ⊗ cokernel g :=
+  (cokernelIsCokernel _).coconePointUniqueUpToIso
+    (pushoutProductCokernelSplitting f g).gIsCokernel
+
+@[reassoc (attr := simp)]
+lemma π_cokernelPushoutProductHomIso_hom :
+    cokernel.π (Arrow.mk f □ Arrow.mk g).hom ≫ (cokernelPushoutProductHomIso f g).hom =
+      cokernel.π f ⊗ₘ cokernel.π g :=
+  (cokernelIsCokernel _).comp_coconePointUniqueUpToIso_hom _ Limits.WalkingParallelPair.one
+
+end CategoryTheory.MonoidalCategory
 
 end
