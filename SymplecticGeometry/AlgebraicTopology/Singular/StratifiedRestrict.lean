@@ -23,9 +23,9 @@ proof of Proposition 6.2.3 are `T = Iic t`, the closed stratum `M^{≤t}`, and `
 boundary `M^{<t}`. This file passes the data of the stratified chains along a family,
 `SymplecticGeometry.stratifiedChainsAlong`, and of those at a point,
 `SymplecticGeometry.stratifiedChains`, from `M` to `σ ⁻¹' T`. The restriction of the stratified
-chains to a closed stratum built from these data,
-`SymplecticGeometry.stratifiedChainsAlongRestrictIic`, and its case at a point,
-`SymplecticGeometry.stratifiedChainsRestrictIic`, are in `StratifiedChains/AlongRestrict.lean`.
+chains to the preimage of a lower set of strata built from these data,
+`SymplecticGeometry.stratifiedChainsAlongRestrict`, and its case at a point,
+`SymplecticGeometry.stratifiedChainsRestrict`, are in `StratifiedChains/AlongRestrict.lean`.
 
 * `SymplecticGeometry.StratumLines.restrictPreimage L T`: the lines of `L` on the strata in `T`,
   with the same coboundaries. Its sign condition is that of `L`, since a stratum of `σ ⁻¹' T` is
