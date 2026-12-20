@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
+import SymplecticGeometry.Topology.Homeomorph.GluingParameter
 import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
@@ -33,7 +34,11 @@ differs from `t` by a correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`,
 discs whose broken pairs have balls of one radius on which `ℓ` and `ℓ'` are `C`-Lipschitz.
 For a compact family of discs whose broken pairs vary continuously, the correction
 `ℓ' y_t - ℓ x_t` is moreover continuous on the glued pairs of transit time at least `T₀`, and
-bounded there.
+bounded there. Together with a homeomorphism `e` that parametrizes the glued pairs by
+`τ = e ^ (-t)`, these make the time between the levels a gluing coordinate in place of `t`: the
+map `(τ, p) ↦ (e ^ (-(t + ℓ' y_t - ℓ x_t)), p)`, `t = -log τ`, is again a homeomorphism onto a
+compact neighbourhood of `{0} × Q` in `[0, ∞) × Q`
+(`SymplecticGeometry.exists_homeomorph_mul_exp_neg`).
 
 ## Main results
 
@@ -50,6 +55,8 @@ bounded there.
 * `SymplecticGeometry.exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs`: for a compact
   family of discs, the correction `ℓ' y_t - ℓ x_t` is continuous and bounded on the glued
   pairs of transit time at least `T₀`.
+* `SymplecticGeometry.exists_homeomorph_exp_neg_of_mem_boxGluingPairs`: with a slope near `1`,
+  the time between the levels, read as `e ^ (-(t + ℓ' y_t - ℓ x_t))`, is a gluing coordinate.
 
 ## Implementation notes
 
@@ -74,7 +81,7 @@ and that difference is `O(h)`.
 
 public section
 
-open Filter Metric Set
+open Filter Metric Set Topology
 open scoped NNReal
 
 namespace SymplecticGeometry
@@ -431,6 +438,72 @@ theorem exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs [CompleteSpace 
   · have b₁ := hR₁ _ ⟨p, hp, rfl⟩ x.1 (closedBall_subset_closedBall (half_le_self hρ.le) hx₁)
     have b₂ := hR₂ _ ⟨p, hp, rfl⟩ x.2 (closedBall_subset_closedBall (half_le_self hρ.le) hx₂)
     exact (abs_sub _ _).trans (by linarith)
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- **The level transit time as gluing coordinate.** Let `Q` be a compact set of a Hausdorff
+space, `T` a real number, and `e` a continuous map on `[0, e ^ (-T)] × Q` that sends each
+`(τ, p)` with `τ > 0` to a glued pair of `p` of transit time `-log τ`
+(`SymplecticGeometry.boxGluingPairs`). Let `ℓ` and `ℓ'` be real maps on `Eₛ × Eᵤ` such that the
+correction `κ x = ℓ' x.2 - ℓ x.1` is continuous and bounded on the glued pairs of transit time at
+least `T₃ ≤ T` of all `p ∈ Q`, and such that, for some `θ < 1`, the time
+`t + ℓ' y_t - ℓ x_t` along a glued pair `(x_t, y_t)` of transit time `t` satisfies
+`|(t + ℓ' y_t - ℓ x_t) - (s + ℓ' y_s - ℓ x_s) - (t - s)| ≤ θ * |t - s|` for all transit times
+`s, t ≥ T`. Then the map sending `(τ, p)`, `τ > 0`, to `(e ^ (-(-log τ + κ (e (τ, p)))), p)`, and
+`(0, p)` to itself, is a homeomorphism of `[0, e ^ (-T)] × Q` onto the region under the graph of a
+positive continuous function on `Q`, which is compact and a neighbourhood of each `(0, p)`,
+`p ∈ Q`, within `[0, ∞) × Q`. -/
+theorem exists_homeomorph_exp_neg_of_mem_boxGluingPairs {X : Type*} [TopologicalSpace X]
+    [T2Space X] {Q : Set X} (hQ : IsCompact Q) {ρ₀ ρ₀' T T₃ R θ : ℝ} {γ : X → Eᵤ → Eₛ}
+    {η : X → Eₛ → Eᵤ} {ℓ ℓ' : Eₛ × Eᵤ → ℝ}
+    {e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) → (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hec : Continuous e)
+    (he : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+      e x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {-Real.log (x : ℝ × X).1} (γ (x : ℝ × X).2)
+        (η (x : ℝ × X).2))
+    (hT₃ : T₃ ≤ T)
+    (hκc : ContinuousOn (fun x : (Eₛ × Eᵤ) × (Eₛ × Eᵤ) ↦ ℓ' x.2 - ℓ x.1)
+      (⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p)))
+    (hκR : ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p), |ℓ' x.2 - ℓ x.1| ≤ R)
+    (hθ : θ < 1)
+    (hslope : ∀ p ∈ Q, ∀ s ≥ T, ∀ t ≥ T, ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} (γ p) (η p),
+      ∀ y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {t} (γ p) (η p),
+        |(t + ℓ' y.2 - ℓ y.1) - (s + ℓ' x.2 - ℓ x.1) - (t - s)| ≤ θ * |t - s|) :
+    ∃ r' : X → ℝ, ContinuousOn r' Q ∧ (∀ p ∈ Q, 0 < r' p) ∧
+      IsCompact {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r' y.2)} ∧
+      (∀ p ∈ Q, {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r' y.2)} ∈ 𝓝[Ici 0 ×ˢ Q] (0, p)) ∧
+      ∃ G : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
+          {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r' y.2)},
+        (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+          (G x : ℝ × X) =
+            (Real.exp (-(-Real.log (x : ℝ × X).1 + (ℓ' (e x).2 - ℓ (e x).1))), (x : ℝ × X).2)) ∧
+        ∀ p (hp : p ∈ Q),
+          (G ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩ : ℝ × X) = (0, p) := by
+  -- The points with `τ > 0` are sent to glued pairs of transit time `-log τ ≥ T`.
+  have hlog : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+      T ≤ -Real.log (x : ℝ × X).1 := fun x hx ↦
+    le_neg.2 ((Real.log_le_iff_le_exp hx).2 x.property.1.2)
+  have hU : ∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+      e x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₃) (γ p) (η p) := fun x hx ↦
+    mem_biUnion x.property.2 (boxGluingPairs_mono
+      (singleton_subset_iff.2 (mem_Ici.2 (hT₃.trans (hlog x hx)))) _ _ (he x hx))
+  -- In each fibre the time between the levels grows strictly with the transit time.
+  have hmono : ∀ x y : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)),
+      (x : ℝ × X).2 = (y : ℝ × X).2 → 0 < (x : ℝ × X).1 → (x : ℝ × X).1 < (y : ℝ × X).1 →
+      -Real.log (y : ℝ × X).1 + (ℓ' (e y).2 - ℓ (e y).1) <
+        -Real.log (x : ℝ × X).1 + (ℓ' (e x).2 - ℓ (e x).1) := by
+    intro x y hxy hx hxy'
+    have hy : 0 < (y : ℝ × X).1 := hx.trans hxy'
+    have h := hslope (x : ℝ × X).2 x.property.2 (-Real.log (y : ℝ × X).1) (hlog y hy)
+      (-Real.log (x : ℝ × X).1) (hlog x hx) (e y) (hxy ▸ he y hy) (e x) (he x hx)
+    have hpos : 0 < -Real.log (x : ℝ × X).1 - -Real.log (y : ℝ × X).1 := by
+      linarith [Real.log_lt_log hx hxy']
+    rw [abs_of_pos hpos] at h
+    nlinarith [(abs_le.1 h).1]
+  obtain ⟨r', hr', hr'0, hr'c, hr'n, G, hG⟩ := exists_homeomorph_mul_exp_neg hQ (Real.exp_pos (-T))
+    (k := fun x ↦ ℓ' (e x).2 - ℓ (e x).1) (hκc.comp hec.continuousOn fun x hx ↦ hU x hx)
+    (fun x hx ↦ hκR _ (hU x hx)) hmono
+  refine ⟨r', hr', hr'0, hr'c, hr'n, G, fun x hx ↦ ?_, fun p hp ↦ ?_⟩
+  · rw [hG, neg_add, neg_neg, Real.exp_add, Real.exp_log hx]
+  · simp [hG]
 
 end SymplecticGeometry
 

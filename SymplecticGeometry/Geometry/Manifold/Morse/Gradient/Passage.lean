@@ -9,6 +9,7 @@ public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
+import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransitTime
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelTransit
 
 /-!
@@ -40,7 +41,9 @@ gradient flow on `M` reached from the entrance discs by orbit segments inside th
   and, given exit discs too, the closure of the glued pairs is homeomorphic to
   `[0, e ^ (-T)] × Q`, and the time between two levels along the glued orbit of transit time `t`
   grows with slope near `1` in `t` for large `t` and differs from `t` by a bounded correction
-  that is continuous along the glued pairs.
+  that is continuous along the glued pairs; read as `e ^ (-T')`, that time `T'` is again a
+  gluing coordinate, by a homeomorphism of `[0, e ^ (-T)] × Q` onto a compact neighbourhood of
+  `{0} × Q` in `[0, ∞) × Q`.
 
 ## Implementation notes
 
@@ -131,14 +134,22 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   through `0`. Then there is `T₁` such that for every `T ≥ T₁` the closure of the glued pairs of
   `Φ` through the box of transit time at least `T` of all `p ∈ Q` is homeomorphic to
   `[0, e ^ (-T)] × Q`, by a homeomorphism sending `(τ, p)`, `τ > 0`, to a glued pair of `p` of
-  transit time `-log τ` and `(0, p)` to the broken pair `((γ p 0, 0), (0, η p 0))`.
+  transit time `-log τ` and `(0, p)` to the broken pair `((γ p 0, 0), (0, η p 0))`. If moreover
+  `X` is Hausdorff and `a`, `a'` are levels as in the previous point, there is also `T₁` such
+  that for every `T ≥ T₁` there are such a homeomorphism `e`, a continuous function `r > 0` on
+  `Q` and a homeomorphism `G` of `[0, e ^ (-T)] × Q` onto the region
+  `{(s, p) | p ∈ Q, 0 ≤ s ≤ r p}`, which is compact and a neighbourhood of each `(0, p)` within
+  `[0, ∞) × Q`, such that `G` fixes each `(0, p)` and sends `(τ, p)`, `τ > 0`, to
+  `(e ^ (-(t + κ (e (τ, p)))), p)` with `t = -log τ`: the time between the two levels along the
+  glued orbit replaces the transit time through the box as gluing coordinate.
 
 This is `SymplecticGeometry.exists_graph_eq_exits` and
 `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs` for the negative gradient
 flow, and the estimates of the transit time between the levels are
 `NegGradientBoxChart.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`
 and `NegGradientBoxChart.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs`
-for `Φ`. -/
+for `Φ`, which give the last homeomorphism by
+`SymplecticGeometry.exists_homeomorph_exp_neg_of_mem_boxGluingPairs`. -/
 theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
     (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
@@ -231,13 +242,40 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∀ z ∈ closedBall (0 : B.stable) ρ₀',
                 γ p w = γ p' w → η p z = η p' z → p = p') →
               (∀ p ∈ Q, η p 0 ≠ 0) →
-              ∃ T₁ : ℝ, ∀ T ≥ T₁, ∃ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
+              (∃ T₁ : ℝ, ∀ T ≥ T₁, ∃ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
                   closure (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T) (γ p) (η p)),
                 (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
                   (e x).val ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {-Real.log (x : ℝ × X).1}
                     (γ (x : ℝ × X).2) (η (x : ℝ × X).2)) ∧
                 ∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
-                  ((γ p 0, 0), (0, η p 0)) := by
+                  ((γ p 0, 0), (0, η p 0))) ∧
+              (T2Space X →
+              ∀ a a' : ℝ,
+              (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
+              (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+                ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
+              ∃ T₁ : ℝ, ∀ T ≥ T₁, ∃ e : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
+                  closure (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T) (γ p) (η p)),
+                (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+                  (e x).val ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {-Real.log (x : ℝ × X).1}
+                    (γ (x : ℝ × X).2) (η (x : ℝ × X).2)) ∧
+                (∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
+                  ((γ p 0, 0), (0, η p 0))) ∧
+                ∃ r : X → ℝ, ContinuousOn r Q ∧ (∀ p ∈ Q, 0 < r p) ∧
+                  IsCompact {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)} ∧
+                  (∀ p ∈ Q,
+                    {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)} ∈ 𝓝[Ici 0 ×ˢ Q] (0, p)) ∧
+                  ∃ G : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)) ≃ₜ
+                      {y : ℝ × X | y.2 ∈ Q ∧ y.1 ∈ Icc 0 (r y.2)},
+                    (∀ x : (Icc 0 (Real.exp (-T)) ×ˢ Q : Set (ℝ × X)), 0 < (x : ℝ × X).1 →
+                      (G x : ℝ × X) = (Real.exp (-(-Real.log (x : ℝ × X).1 +
+                        (Flow.levelCrossingTime (negGradientFlow g hf) f a'
+                            (B.q.symm (B.addL (e x).val.2)) -
+                          Flow.levelCrossingTime (negGradientFlow g hf) f a
+                            (B.q.symm (B.addL (e x).val.1))))), (x : ℝ × X).2)) ∧
+                    ∀ p (hp : p ∈ Q),
+                      (G ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩ : ℝ × X) = (0, p)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨Φ, hsum, hchart, hfwd, -⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g
     hf hc hind hind' B
@@ -278,17 +316,40 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
         ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr (hηc 0 (mem_closedBall_self hρ₀'.le)) a a'
         hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
-      exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
-        hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0⟩
-  -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
-  have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
-  rw [hgraph p hp τ hτ] at hexit
-  obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
-  have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
-    ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
-  have ht : 0 ≤ -Real.log τ := hT₀.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
-  refine ⟨w, hw, fun u hu ↦ ⟨hseg u hu, hδ u _ hw₀ (hseg u hu)⟩, ?_⟩
-  rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
+      ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
+        hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun _ a a' hin hout ↦ ?_⟩⟩
+  · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
+    have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
+    rw [hgraph p hp τ hτ] at hexit
+    obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
+    have hw₀ : (γ p w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ :=
+      ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
+    have ht : 0 ≤ -Real.log τ := hT₀.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
+    refine ⟨w, hw, fun u hu ↦ ⟨hseg u hu, hδ u _ hw₀ (hseg u hu)⟩, ?_⟩
+    rw [(hδ _ _ hw₀ (hseg _ ⟨ht, le_rfl⟩)).2, heq]
+  · -- The level transit time as gluing coordinate: the corrected gluing parameter of
+    -- `exists_homeomorph_mul_exp_neg`, corrected by the difference of the crossing times.
+    obtain ⟨T₁, hT₁⟩ := exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm
+      hmL hL hρ₀ hρ₀δ hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0
+    obtain ⟨T₂, hT₂⟩ := hδlev Φ (fun s hs x hx ↦ by
+        simpa only [NegGradientBoxChart.addL_apply] using
+          hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
+      hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀'
+      hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout (1 / 2) (by norm_num)
+    obtain ⟨T₃, R, hκc, hκR⟩ := hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm
+      (add_le_of_add_mul_one_add_le hmL) L ρ₀ hρ₀ hρ₀δ S' ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀)
+      hη hηr (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
+    refine ⟨max T₁ (max T₂ T₃), fun T hT ↦ ?_⟩
+    obtain ⟨e, he, he0⟩ := hT₁ T (le_of_max_le_left hT)
+    have hT₂T : T₂ ≤ T := (le_max_left _ _).trans ((le_max_right _ _).trans hT)
+    obtain ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩ := exists_homeomorph_exp_neg_of_mem_boxGluingPairs
+      (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
+      (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
+      hQ (continuous_subtypeVal.comp e.continuous) he
+      ((le_max_right _ _).trans ((le_max_right _ _).trans hT)) hκc hκR
+      (by norm_num : (1 / 2 : ℝ) < 1)
+      fun p hp s hs t ht ↦ hT₂ p hp s (hT₂T.trans hs) t (hT₂T.trans ht)
+    exact ⟨e, he, he0, r, hr, hr0, hrc, hrn, G, hG, hG0⟩
 
 end SymplecticGeometry
 
