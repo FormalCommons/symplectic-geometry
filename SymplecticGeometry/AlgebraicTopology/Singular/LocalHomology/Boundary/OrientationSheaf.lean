@@ -82,17 +82,17 @@ It is natural under homeomorphisms `e : M → M'` of spaces charted on the same 
 (`SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`):
 checked on germs over the preimages `e⁻¹ V`, which suffice at `z`, this is
 `orientationSheafBoundaryMap_germ_homeomorph`.
-For a homeomorphism `e : M → M` fixing a boundary point `z`, the stalk isomorphism of `e` followed
-by the identification of the stalks at `e z = z` is thus an endomorphism of the stalk at `z` that
-`orientationSheafStalkIso` carries to the same endomorphism for the restriction `∂M ≃ₜ ∂M` of `e`
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_orientationSheafStalkIso_hom`).
+For a homeomorphism `e : M → M` fixing a boundary point `z`, `orientationSheafStalkIso` thus
+carries the stalk endomorphism `SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph` of `e`
+at `z` to that of the restriction `∂M ≃ₜ ∂M` of `e`
+(`orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkIso_hom`).
 On the manifold `∂M` without boundary, that one is the map of `Hₙ(∂M, ∂M ∖ {z}; k)` induced by
 the restriction, so the first is multiplication by an integer exactly when this map of local
 homology is
-(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary`).
+(`orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff_of_mem_boundary`).
 For a space charted on the model space `SymplecticGeometry.HalfSpaceOrSelf N` of any dimension
 `N`, whose boundary points exist only for `N ≥ 1`, the degree is `N - 1`
-(`orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_eq_zsmul_iff`).
+(`orientationSheafStalkEndOfIsHomeomorph_halfSpaceOrSelf_eq_zsmul_iff`).
 
 Over a nontrivial ring `k`, the stalks of the orientation sheaf are nontrivial at every point of a
 space charted on `HalfSpaceOrSelf N`, `N = 0` included
@@ -171,7 +171,7 @@ transport by `e` at interior points in local homology
   `orientationSheafBoundaryMap` does.
 * `SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`:
   `orientationSheafStalkIso` is natural under homeomorphisms.
-* `orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary`
+* `orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff_of_mem_boundary`
   and its form for `HalfSpaceOrSelf N`: a homeomorphism fixing a boundary point acts on the stalk
   there by an integer exactly when its restriction to `∂M` acts so on the local homology of `∂M`.
 * `SymplecticGeometry.orientationSheaf_shortExact`: the short exact sequence
@@ -970,28 +970,25 @@ theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph
       (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k _ _ e he V z hzV _).symm)
 
 
-/-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M → M`, the endomorphism of the
-stalk at `z` of the orientation sheaf of `M` given by the stalk isomorphism of `e`, followed by the
-identification of the stalks at `e z = z`, is carried by `orientationSheafStalkIso` at `z` to the
-endomorphism of the stalk at `z` of the orientation sheaf of `∂M` given in the same way by the
-restriction `∂M ≃ₜ ∂M` of `e` (`Homeomorph.restrictModelWithCornersBoundary`). -/
+/-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M → M`, the stalk endomorphism
+`orientationSheafStalkEndOfIsHomeomorph` of `e` at `z` is carried by `orientationSheafStalkIso`
+at `z` to the stalk endomorphism at `z` of the restriction `∂M ≃ₜ ∂M` of `e`
+(`Homeomorph.restrictModelWithCornersBoundary`), on the orientation sheaf of `∂M`. -/
 @[reassoc]
-theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_orientationSheafStalkIso_hom
+theorem orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkIso_hom
     (hn : Module.finrank ℝ E = n + 1) (e : C(M, M)) (he : IsHomeomorph e)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) (hez : e z = z) :
-    (orientationSheafStalkIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
-        (f.halfSpaceModelWithCorners hf) e he z).hom ≫
-        eqToHom (congrArg (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk
-          hez) ≫
+    orientationSheafStalkEndOfIsHomeomorph k (f.halfSpaceModelWithCorners hf) e he z hez ≫
         (orientationSheafStalkIso k M hf hn z).hom =
       (orientationSheafStalkIso k M hf hn z).hom ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+        orientationSheafStalkEndOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
           ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
             (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
-          (Homeomorph.isHomeomorph _) z).hom ≫
-        eqToHom (congrArg (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
-          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf.stalk (Subtype.ext hez)) := by
+          (Homeomorph.isHomeomorph _) z (Subtype.ext hez) := by
+  rw [orientationSheafStalkEndOfIsHomeomorph_def, Category.assoc,
+    orientationSheafStalkEndOfIsHomeomorph_def k _
+      ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
+        (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap (Homeomorph.isHomeomorph _)]
   have hnat := eqToHom_naturality
     (fun w : (f.halfSpaceModelWithCorners hf).boundary M ↦
       (orientationSheafStalkIso k M hf hn w).hom)
@@ -1001,18 +998,15 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_orientation
     (orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k hf hn e
       he z _).symm
 
-/-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M → M`, the endomorphism of the
-stalk at `z` of the orientation sheaf of `M` given by the stalk isomorphism of `e`, followed by the
-identification of the stalks at `e z = z`, is multiplication by an integer `c` exactly when the
-restriction `∂M ≃ₜ ∂M` of `e` acts on `Hₙ(∂M, ∂M ∖ {z}; k)` as multiplication by `c`, where
-`n + 1 = dim E`. -/
-theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary
+/-- At a boundary point `z` of `M` fixed by a homeomorphism `e : M → M`, the stalk endomorphism
+`orientationSheafStalkEndOfIsHomeomorph` of `e` at `z` is multiplication by an integer `c` exactly
+when the restriction `∂M ≃ₜ ∂M` of `e` acts on `Hₙ(∂M, ∂M ∖ {z}; k)` as multiplication by `c`,
+where `n + 1 = dim E`. -/
+theorem orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff_of_mem_boundary
     (hn : Module.finrank ℝ E = n + 1) (e : C(M, M)) (he : IsHomeomorph e)
     (z : (f.halfSpaceModelWithCorners hf).boundary M) (hez : e z = z) (c : ℤ) :
-    (orientationSheafStalkIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
-        (f.halfSpaceModelWithCorners hf) e he z).hom ≫
-        eqToHom (congrArg (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk
-          hez) = c • 𝟙 _ ↔
+    orientationSheafStalkEndOfIsHomeomorph k (f.halfSpaceModelWithCorners hf) e he z hez =
+        c • 𝟙 _ ↔
       TauCeti.localHomologyMap (ModuleCat.of k k)
           ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
             (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap (S := {z}) (T := {z})
@@ -1021,15 +1015,13 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_
   set e' := (he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
     (f.halfSpaceModelWithCorners hf) rfl
   have hez' : e' z = z := Subtype.ext hez
-  have h₁ :=
-    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_orientationSheafStalkIso_hom
-      k hf hn e he z hez
-  have h₂ := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_stalkLocalHomologyIso_hom
+  have h₁ := orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkIso_hom
+    k hf hn e he z hez
+  have h₂ := orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkLocalHomologyIso_hom
     (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) k e'.toContinuousMap (Homeomorph.isHomeomorph _) z hez'
-  rw [(orientationSheafStalkIso k M hf hn z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
-      ((Category.assoc _ _ _).trans h₁) c,
+  rw [(orientationSheafStalkIso k M hf hn z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₁ c,
     (orientationSheafStalkLocalHomologyIso k _ (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
-      z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp ((Category.assoc _ _ _).trans h₂) c,
+      z).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp h₂ c,
     Module.Dual.finrank_ker_eq_of_ne_zero (fun h ↦ hf (ContinuousLinearMap.coe_injective h)) hn]
 
 end Homeomorph
@@ -1102,17 +1094,15 @@ variable (k : Type w) [Ring k] {M : Type w} [TopologicalSpace M] [T2Space M] {N 
   [ChartedSpace (HalfSpaceOrSelf.{w} N) M]
 
 /-- For a space `M` charted on the model space `HalfSpaceOrSelf N` of dimension `N`, at a boundary
-point `z` fixed by a homeomorphism `e : M → M`, the endomorphism of the stalk at `z` of the
-orientation sheaf of `M` given by the stalk isomorphism of `e`, followed by the identification of
-the stalks at `e z = z`, is multiplication by an integer `c` exactly when the restriction
-`∂M ≃ₜ ∂M` of `e` acts on `H_(N-1)(∂M, ∂M ∖ {z}; k)` as multiplication by `c`. -/
-theorem orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_eq_zsmul_iff
+point `z` fixed by a homeomorphism `e : M → M`, the stalk endomorphism
+`orientationSheafStalkEndOfIsHomeomorph` of `e` at `z` is multiplication by an integer `c` exactly
+when the restriction `∂M ≃ₜ ∂M` of `e` acts on `H_(N-1)(∂M, ∂M ∖ {z}; k)` as multiplication by
+`c`. -/
+theorem orientationSheafStalkEndOfIsHomeomorph_halfSpaceOrSelf_eq_zsmul_iff
     (e : C(M, M)) (he : IsHomeomorph e) (z : (modelWithCornersHalfSpaceOrSelf.{w} N).boundary M)
     (hez : e z = z) (c : ℤ) :
-    (orientationSheafStalkIsoOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf N)
-        (modelWithCornersHalfSpaceOrSelf N) e he z).hom ≫
-        eqToHom (congrArg (orientationSheaf k M (modelWithCornersHalfSpaceOrSelf N)).presheaf.stalk
-          hez) = c • 𝟙 _ ↔
+    orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf N) e he z hez =
+        c • 𝟙 _ ↔
       TauCeti.localHomologyMap (ModuleCat.of k k)
           ((he.homeomorph e).restrictModelWithCornersBoundary (modelWithCornersHalfSpaceOrSelf N)
             (modelWithCornersHalfSpaceOrSelf N) rfl).toContinuousMap (S := {z}) (T := {z})
@@ -1124,7 +1114,7 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_
   revert z hez
   rw [modelWithCornersHalfSpaceOrSelf_succ]
   intro z hez
-  exact orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary k
+  exact orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff_of_mem_boundary k
     (halfSpaceFunctionalOrZero_succ_ne_zero m)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) e he z hez c
 

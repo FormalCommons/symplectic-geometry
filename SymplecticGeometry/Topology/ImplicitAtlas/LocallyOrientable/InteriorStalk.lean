@@ -31,7 +31,7 @@ multiplication by the image of `u` in `k`. Such a `u` is `1` or `-1`
 
 The proof reads the stalk map as the map of local homology of the manifold interior of
 `X_I^reg`
-(`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff`),
+(`SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff`),
 which is the complement of `∂X_I` (`TauCeti.ImplicitAtlasWithBoundary.interior_regLocus`); passes
 to `X_I` along the open embedding of that interior, by Tau Ceti's
 `TauCeti.localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding`; and changes the coefficients from
@@ -76,11 +76,10 @@ theorem regLocusStalkMap_eq_intCast_smul
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
   set e := 𝒜.regLocusAct I g
-  rw [regLocusStalkMap_def, orientationSheafStalkEndOfIsHomeomorph_def k 𝓘 e.toContinuousMap
-    (Homeomorph.isHomeomorph _)]
+  rw [regLocusStalkMap_def]
   have hx : x ∈ 𝓘.interior (𝒜.regLocus I) := by rw [interior_regLocus]; exact hxb
   set y : 𝓘.interior (𝒜.regLocus I) := ⟨x, hx⟩
-  rw [Int.cast_smul_eq_zsmul, orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff
+  rw [Int.cast_smul_eq_zsmul, orientationSheafStalkEndOfIsHomeomorph_eq_zsmul_iff
     k 𝓘 e.toContinuousMap (Homeomorph.isHomeomorph _) y
       (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)),
     ← Int.cast_smul_eq_zsmul k]
