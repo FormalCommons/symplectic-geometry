@@ -45,6 +45,12 @@ extended by zero, written on `OnePoint X` with coefficients extended by zero fro
 * `SymplecticGeometry.relativeConeHomologyZeroIso`: the cohomology in degree `0` of
   `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` is isomorphic to the K-presheaf of
   `f_! i^* j_! j^* 𝔬`.
+* `SymplecticGeometry.onePointOrientationRelBoundarySheaf`: for `M` charted on the half-space
+  where a nonzero functional is nonnegative, the sheaf `f_! i^* 𝔬_(M rel ∂)` on `OnePoint X`,
+  with `𝔬_(M rel ∂)` the orientation sheaf of `M` relative to its boundary, and
+  `SymplecticGeometry.relativeConeOrientationSheafEmptyIso`: for `N = ∅`, it is
+  `relativeConeOrientationSheaf`, since `W` is then the interior of `M` and
+  `j_! j^* 𝔬 ≅ 𝔬_(M rel ∂)` (`SymplecticGeometry.orientationRelBoundarySheafIso`).
 
 ## References
 

@@ -87,6 +87,11 @@ for the cone along any support map and used for both cones.
 * `SymplecticGeometry.relativeConeSupport X`: the monotone map `K ↦ K ∩ X` from the compact
   subsets of `OnePoint X` to the subsets of `M`.
 * `SymplecticGeometry.relativeConeKPresheaf R X N p`: the cone along `relativeConeSupport X`.
+* `SymplecticGeometry.relativeConeKPresheafEmptyHomologyIso`: for `N = ∅`, the cohomology in
+  degree `p - m` of the global sections of `relativeConeKPresheaf R X ∅ p` is the local homology
+  `Hₘ(M, M ∖ X)`, since the first term of the cone vanishes
+  (`SymplecticGeometry.relativeConeKPresheafEmptyTopIso`); in degrees above `p` they are exact
+  (`SymplecticGeometry.exactAt_relativeConeKPresheaf_empty_obj_top`).
 * `SymplecticGeometry.relativeConeHomologyZeroKSheaf S hN` and
   `SymplecticGeometry.relativeConeHomologyZeroSheaf S hN`: for a tame boundary subset `N` of a
   Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients in a module, the K-sheaf on `M`

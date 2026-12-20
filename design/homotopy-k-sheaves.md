@@ -441,10 +441,11 @@ Pardon's Lemma A.6.4.
   By `IsPure.homologyIsoCompactCoverCechCohomology` and
   `relativeConeHomologyZeroIso`. In negative degrees the left side
   vanishes (`IsPure.exactAt_of_neg`).
-- `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology (k : ℕ)`:
-  the case `N = ∅`, `H_(n+1-k)(M, M ∖ X) ≅ Ȟ^k_c(X; i^* 𝔬_(M rel ∂))`, with
-  `j_! j^* 𝔬_M` for `W = int M`, through `TauCeti.localChainKPresheafHomologyIso`;
-  for `k > n + 1` both sides vanish.
+- `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology
+  (h : m + p = n + 1)`: the case `N = ∅`,
+  `H_m(M, M ∖ X) ≅ Ȟ^p_c(X; i^* 𝔬_(M rel ∂))`, with
+  `j_! j^* 𝔬_M` for `W = int M`, through `HomologicalComplex.extendHomologyIso`;
+  for `p > n + 1` the right side vanishes.
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_of_boundaryless`:
   the same for a manifold without boundary,
   `[ChartedSpace (EuclideanSpace ℝ (Fin n)) M]`, from
