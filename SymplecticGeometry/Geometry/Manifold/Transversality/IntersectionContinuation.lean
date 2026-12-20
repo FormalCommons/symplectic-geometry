@@ -10,14 +10,16 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
+import TauCeti.Analysis.Calculus.ImplicitFunction.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Following a transverse intersection point over a topological parameter
+# Following a transverse intersection point
 
 Let `P` be a topological space, `f : P × X → M` a family of maps between manifolds, and
 `ι : N → M` an inducing map that is `C¹` at `y₀`. Suppose that `f (p₀, z₀) = ι y₀`,
@@ -35,7 +37,10 @@ carries no smooth structure. For `ι` one may take a `TauCeti.SmoothEmbedding` o
 When `P` is a manifold and `f` is jointly `C^n` at `(p₀, z₀)`, with `1 ≤ n`, the hypotheses on
 the continuity of `f` and on its slices and their differentials hold, the last by Tau Ceti's
 `ContMDiffAt.mfderiv_right`; this gives
-`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`.
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`. If moreover `f` is
+jointly `C^n` near `(p₀, z₀)`, `ι` is `C^n` near `y₀`, `p₀` is an interior point and the model
+space of `P` is complete, then the followed point is `C^n` in the parameter
+(`SymplecticGeometry.exists_contMDiffOn_mem_range_continuation`).
 
 The proof reads everything in the extended charts of `X` at `z₀`, of `N` at `y₀` and of `M` at
 `ι y₀`, and solves `φ (f (p, ψ u)) - φ (ι (χ v)) = 0` for `(u, v)` with the implicit function
@@ -50,12 +55,23 @@ point the derivative in `(u, v)` is `(a, b) ↦ df a - dι b`, which is injectiv
 inducing, the points of its image near `ι y₀` come from points near `y₀`, which gives the
 uniqueness.
 
+For the smooth form, the same equation is read in a chart of `P` at `p₀` as well, which makes it
+a `C^n` equation on an open subset of a normed space. Tau Ceti's
+`ContDiffOn.exists_isOpen_contDiffOn_implicitFunction` solves it by a map that is `C^n` on a
+neighbourhood of the base parameter, and Mathlib's `ContDiffAt.eventually_apply_implicitFunction`
+shows that this map solves the equation. Its derivative in `(u, v)` at the base point is the
+same invertible map as above
+(`ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top`). The uniqueness
+of the continuous solution then shows that the smooth solution is the followed point.
+
 ## Main results
 
 * `SymplecticGeometry.exists_continuousOn_mem_range_continuation`: existence, uniqueness near
   `z₀` and continuity in the parameter of the intersection point of `f (p, ·)` with `ι`.
 * `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`: the same for a
   family over a manifold that is jointly `C^n`, `1 ≤ n`, at the base point.
+* `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation`: for a family that is jointly
+  `C^n` near the base point, the followed point is `C^n` in the parameter.
 
 ## References
 
@@ -78,6 +94,25 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F] [FiniteDimensional 𝕜 F]
   {G : Type*} [TopologicalSpace G] {J : ModelWithCorners 𝕜 F G}
   {M : Type*} [TopologicalSpace M] [ChartedSpace G M] [IsManifold J 1 M]
+
+/-- If the ranges of `D₁ : E →L[𝕜] F` and `D₂ : E' →L[𝕜] F` together span `F` and
+`dim E + dim E' = dim F`, then `(a, b) ↦ D₁ a - D₂ b` is invertible. -/
+theorem ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top
+    {D₁ : E →L[𝕜] F} {D₂ : E' →L[𝕜] F}
+    (htr : LinearMap.range D₁.toLinearMap ⊔ LinearMap.range D₂.toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
+    (D₁ ∘L ContinuousLinearMap.fst 𝕜 E E' - D₂ ∘L ContinuousLinearMap.snd 𝕜 E E').IsInvertible := by
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
+  have hdim' : finrank 𝕜 (E × E') = finrank 𝕜 F := by rw [finrank_prod, hdim]
+  refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq hdim').2 ?_
+  have hinj := LinearMap.injective_coprod_of_sup_range_eq_top (f := D₁.toLinearMap)
+    (g := -D₂.toLinearMap) (by rwa [LinearMap.range_neg]) hdim.le
+  have heq : ⇑(D₁ ∘L ContinuousLinearMap.fst 𝕜 E E' - D₂ ∘L ContinuousLinearMap.snd 𝕜 E E') =
+      ⇑(D₁.toLinearMap.coprod (-D₂.toLinearMap)) := by
+    funext x
+    simp [sub_eq_add_neg]
+  rw [heq]
+  exact hinj
 
 namespace SymplecticGeometry
 
@@ -166,21 +201,17 @@ private theorem exists_continuousOn_extChartAt_sub_eq_zero {f : P × X → M} {�
     have hB₀ : B v₀ = mfderiv IN J ι y₀ := by
       simp only [B, χ, v₀, extChartAt_to_inv]
       exact TauCeti.Manifold.inTangentCoordinates_eq_self_of_eq _ _ _ rfl rfl
-    have hdim' : finrank 𝕜 (E × E') = finrank 𝕜 F := by rw [finrank_prod, hdim]
-    refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq hdim').2 ?_
     -- Name the two differentials as maps `E → F` and `E' → F`.
     obtain ⟨Df, hDf⟩ : ∃ D : E →L[𝕜] F, mfderiv I J (fun z ↦ f (p₀, z)) z₀ = D := ⟨_, rfl⟩
     obtain ⟨Dι, hDι⟩ : ∃ D : E' →L[𝕜] F, mfderiv IN J ι y₀ = D := ⟨_, rfl⟩
     rw [hDf, hDι] at htr
     rw [hDf] at hA₀
     rw [hDι] at hB₀
-    have hinj := LinearMap.injective_coprod_of_sup_range_eq_top (f := Df.toLinearMap)
-      (g := -Dι.toLinearMap) (by rwa [LinearMap.range_neg]) hdim.le
-    have heq : ⇑(Φ' (p₀, (u₀, v₀))) = ⇑(Df.toLinearMap.coprod (-Dι.toLinearMap)) := by
-      funext x
-      simp [Φ', hA₀, hB₀, sub_eq_add_neg]
+    have heq : Φ' (p₀, (u₀, v₀)) =
+        Df ∘L ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E' := by
+      simp only [Φ', hA₀, hB₀]
     rw [heq]
-    exact hinj
+    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim
   exact exists_continuousOn_zero_continuation hΦ₀ hΦd hΦc hΦ'c hinv
 
 /-- **Following a transverse intersection point over a topological parameter.** Let
@@ -291,6 +322,8 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
 
 section ContMDiff
 
+open scoped Manifold
+
 variable {EP : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP]
   {HP : Type*} [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP}
   {P : Type*} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP 1 P]
@@ -308,7 +341,8 @@ every neighbourhood `U` of `p₀` there are an open neighbourhood `V ⊆ U` of `
 the point `ζ p` is the only `z ∈ W` with `f (p, z)` in the image of `ι`.
 
 As in Lee [Lee2013, Theorem C.40] and Pardon [Pardon2016, §9.2], but with only continuity, not
-differentiability, of the solution. -/
+differentiability, of the solution; for a family that is `C^n` near the base point,
+`SymplecticGeometry.exists_contMDiffOn_mem_range_continuation` gives a `C^n` solution. -/
 theorem exists_continuousOn_mem_range_continuation_of_contMDiffAt {n : WithTop ℕ∞}
     {f : P × X → M} {ι : N → M} (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N}
     (hι : ContMDiffAt IN J 1 ι y₀) (hfy : f (p₀, z₀) = ι y₀)
@@ -327,6 +361,218 @@ theorem exists_continuousOn_mem_range_continuation_of_contMDiffAt {n : WithTop �
       (ContMDiffAt.curry_right (f := fun p z ↦ f (p, z)) hq).mdifferentiableAt one_ne_zero)
     (ContMDiffAt.mfderiv_right (f := fun p z ↦ f (p, z)) (m := 0) hf
       (by simpa using hn)).continuousAt hz₀ hy₀ htr hdim
+
+omit [IsRCLikeNormedField 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+  [FiniteDimensional 𝕜 F] [IsManifold IP 1 P] [IsManifold I 1 X] [IsManifold IN 1 N]
+  [IsManifold J 1 M] in
+/-- For a family `f : P × X → M` that is `C^n` near `(p₀, z₀)` and a map `ι` that is `C^n` near
+`y₀`, with `f (p₀, z₀) = ι y₀` and interior base points, the difference of `f` and `ι` read in
+the extended charts at `p₀`, `z₀`, `y₀` and `ι y₀` is `C^n` near the base point. -/
+private theorem eventually_contDiffAt_extChartAt_sub {n : WithTop ℕ∞}
+    [IsManifold IP n P] [IsManifold I n X] [IsManifold IN n N] [IsManifold J n M]
+    {f : P × X → M} {ι : N → M} {p₀ : P} {z₀ : X} {y₀ : N}
+    (hι : ∀ᶠ y in 𝓝 y₀, ContMDiffAt IN J n ι y) (hfy : f (p₀, z₀) = ι y₀)
+    (hf : ∀ᶠ q in 𝓝 (p₀, z₀), ContMDiffAt (IP.prod I) J n f q)
+    (hp₀ : IP.IsInteriorPoint p₀) (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀) :
+    ∀ᶠ q in 𝓝 (extChartAt IP p₀ p₀, (extChartAt I z₀ z₀, extChartAt IN y₀ y₀)),
+      ContDiffAt 𝕜 n (fun q : EP × (E × E') ↦
+        extChartAt J (ι y₀) (f ((extChartAt IP p₀).symm q.1, (extChartAt I z₀).symm q.2.1)) -
+          extChartAt J (ι y₀) (ι ((extChartAt IN y₀).symm q.2.2))) q := by
+  set φP := extChartAt IP p₀
+  set ψ := extChartAt I z₀
+  set χ := extChartAt IN y₀
+  set b : EP × (E × E') := (φP p₀, (ψ z₀, χ y₀))
+  set T : EP × (E × E') → P × X := fun q ↦ (φP.symm q.1, ψ.symm q.2.1)
+  set S : EP × (E × E') → N := fun q ↦ χ.symm q.2.2
+  have hTc : ContinuousAt T b :=
+    ((continuousAt_extChartAt_symm p₀).comp (x := b) continuousAt_fst).prodMk
+      ((continuousAt_extChartAt_symm z₀).comp (x := b) (continuousAt_fst.comp continuousAt_snd))
+  have hSc : ContinuousAt S b :=
+    (continuousAt_extChartAt_symm y₀).comp (x := b) (continuousAt_snd.comp continuousAt_snd)
+  have hTb : T b = (p₀, z₀) := by simp [T, b, φP, ψ]
+  have hSb : S b = y₀ := by simp [S, b, χ]
+  have hT := hTc.tendsto
+  have hS := hSc.tendsto
+  rw [hTb] at hT
+  rw [hSb] at hS
+  have hsrcf : (chartAt G (ι y₀)).source ∈ 𝓝 (f (p₀, z₀)) := by
+    rw [hfy]; exact chart_source_mem_nhds G _
+  have hsrcι : (chartAt G (ι y₀)).source ∈ 𝓝 (ι y₀) := chart_source_mem_nhds G _
+  have hint₁ : ∀ᶠ q in 𝓝 b, q.1 ∈ interior φP.target :=
+    continuousAt_fst.eventually_mem (isOpen_interior.mem_nhds (IP.isInteriorPoint_iff.1 hp₀))
+  have hint₂ : ∀ᶠ q in 𝓝 b, q.2.1 ∈ interior ψ.target :=
+    (continuousAt_fst.comp continuousAt_snd).eventually_mem
+      (isOpen_interior.mem_nhds (I.isInteriorPoint_iff.1 hz₀))
+  have hint₃ : ∀ᶠ q in 𝓝 b, q.2.2 ∈ interior χ.target :=
+    (continuousAt_snd.comp continuousAt_snd).eventually_mem
+      (isOpen_interior.mem_nhds (IN.isInteriorPoint_iff.1 hy₀))
+  filter_upwards [hint₁, hint₂, hint₃, hT.eventually hf, hS.eventually hι,
+    hT.eventually (hf.self_of_nhds.continuousAt.eventually_mem hsrcf),
+    hS.eventually ((hι.self_of_nhds).continuousAt.eventually_mem hsrcι)]
+    with q h₁ h₂ h₃ hfq hιq hsf hsι
+  have hTq : ContMDiffAt 𝓘(𝕜, EP × (E × E')) (IP.prod I) n T q :=
+    (((contMDiffOn_extChartAt_symm p₀).contMDiffAt (mem_interior_iff_mem_nhds.1 h₁)).comp q
+      contDiffAt_fst.contMDiffAt).prodMk
+    (((contMDiffOn_extChartAt_symm z₀).contMDiffAt (mem_interior_iff_mem_nhds.1 h₂)).comp q
+      (contDiffAt_fst.comp q contDiffAt_snd).contMDiffAt)
+  have hSq : ContMDiffAt 𝓘(𝕜, EP × (E × E')) IN n S q :=
+    ((contMDiffOn_extChartAt_symm y₀).contMDiffAt (mem_interior_iff_mem_nhds.1 h₃)).comp q
+      (contDiffAt_snd.comp q contDiffAt_snd).contMDiffAt
+  exact ((contMDiffAt_extChartAt' hsf).comp q (hfq.comp q hTq)).contDiffAt.sub
+    ((contMDiffAt_extChartAt' hsι).comp q (hιq.comp q hSq)).contDiffAt
+
+omit [IsManifold IP 1 P] [IsManifold I 1 X] [IsManifold IN 1 N] [IsManifold J 1 M] in
+/-- A transverse intersection point of a family `f : P × X → M`, jointly `C^n` near `(p₀, z₀)`,
+with a map `ι` that is `C^n` near `y₀`, is followed near `p₀` by a map `ζ` that is `C^n` near
+`p₀`: the smooth implicit function theorem for the equation of
+`exists_continuousOn_extChartAt_sub_eq_zero`, read in a chart of `P` as well. -/
+private theorem exists_eventually_contMDiffAt_mem_range [CompleteSpace EP] {n : WithTop ℕ∞}
+    [IsManifold IP n P] [IsManifold I n X] [IsManifold IN n N] [IsManifold J n M]
+    {f : P × X → M} {ι : N → M} {p₀ : P} {z₀ : X} {y₀ : N}
+    (hι : ∀ᶠ y in 𝓝 y₀, ContMDiffAt IN J n ι y) (hfy : f (p₀, z₀) = ι y₀)
+    (hf : ∀ᶠ q in 𝓝 (p₀, z₀), ContMDiffAt (IP.prod I) J n f q) (hn : 1 ≤ n)
+    (hp₀ : IP.IsInteriorPoint p₀) (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀)
+    (htr : LinearMap.range (mfderiv I J (fun z ↦ f (p₀, z)) z₀ : E →L[𝕜] F).toLinearMap ⊔
+      LinearMap.range (mfderiv IN J ι y₀ : E' →L[𝕜] F).toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
+    ∃ ζ : P → X, ζ p₀ = z₀ ∧ ∀ᶠ p in 𝓝 p₀, ContMDiffAt IP I n ζ p ∧ f (p, ζ p) ∈ range ι := by
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
+  have : CompleteSpace E := FiniteDimensional.completeSpace 𝕜 E
+  have : CompleteSpace E' := FiniteDimensional.completeSpace 𝕜 E'
+  have : CompleteSpace F := FiniteDimensional.completeSpace 𝕜 F
+  have hn₀ : n ≠ 0 := by rintro rfl; exact absurd hn (by simp)
+  set φP := extChartAt IP p₀
+  set ψ := extChartAt I z₀
+  set χ := extChartAt IN y₀
+  set φ := extChartAt J (ι y₀)
+  set e₀ := φP p₀
+  set u₀ := ψ z₀
+  set v₀ := χ y₀
+  set b : EP × (E × E') := (e₀, (u₀, v₀))
+  set T : EP × (E × E') → P × X := fun q ↦ (φP.symm q.1, ψ.symm q.2.1)
+  set S : EP × (E × E') → N := fun q ↦ χ.symm q.2.2
+  set Φ : EP × (E × E') → F := fun q ↦ φ (f (T q)) - φ (ι (S q))
+  have hΦd : ∀ᶠ q in 𝓝 b, ContDiffAt 𝕜 n Φ q :=
+    eventually_contDiffAt_extChartAt_sub hι hfy hf hp₀ hz₀ hy₀
+  set s := interior {q | ContDiffAt 𝕜 n Φ q}
+  have hs : IsOpen s := isOpen_interior
+  have hbs : b ∈ s := mem_interior_iff_mem_nhds.2 hΦd
+  have hΦs : ContDiffOn 𝕜 n Φ s := fun q hq ↦
+    (interior_subset hq : ContDiffAt 𝕜 n Φ q).contDiffWithinAt
+  set hcd := hΦs.contDiffAt (hs.mem_nhds hbs)
+  -- The derivative of the equation in `(u, v)` at the base point.
+  obtain ⟨Df, hDf'⟩ : ∃ D : E →L[𝕜] F, mfderiv I J (fun z ↦ f (p₀, z)) z₀ = D := ⟨_, rfl⟩
+  obtain ⟨Dι, hDι'⟩ : ∃ D : E' →L[𝕜] F, mfderiv IN J ι y₀ = D := ⟨_, rfl⟩
+  rw [hDf', hDι'] at htr
+  have hDf := ((ContMDiffAt.curry_right (f := fun p z ↦ f (p, z))
+    hf.self_of_nhds).mdifferentiableAt hn₀).hasMFDerivAt
+  have hDι := (hι.self_of_nhds.mdifferentiableAt hn₀).hasMFDerivAt
+  have h₁ := hDf.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hz₀)
+  rw [hDf', writtenInExtChartAt, hfy] at h₁
+  have h₂ := hDι.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hy₀)
+  rw [hDι', writtenInExtChartAt] at h₂
+  have he : (fun x ↦ Φ (e₀, x)) = fun x : E × E' ↦ φ (f (p₀, ψ.symm x.1)) - φ (ι (χ.symm x.2)) := by
+    funext x
+    simp [Φ, T, S, e₀, φP]
+  have hpart : HasFDerivAt (fun x ↦ Φ (e₀, x))
+      (Df ∘L ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E') (u₀, v₀) := by
+    rw [he]
+    exact (h₁.comp (u₀, v₀) hasFDerivAt_fst).sub (h₂.comp (u₀, v₀) hasFDerivAt_snd)
+  have hinr : fderiv 𝕜 Φ b ∘L .inr 𝕜 EP (E × E') = Df ∘L
+      ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E' :=
+    (((hcd.differentiableAt hn₀).hasFDerivAt).comp (u₀, v₀)
+      (hasFDerivAt_prodMk_right e₀ (u₀, v₀))).unique hpart
+  have hi : (fderiv 𝕜 Φ b ∘L .inr 𝕜 EP (E × E')).IsInvertible := by
+    rw [hinr]
+    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim
+  -- The smooth implicit function.
+  obtain ⟨U, hU, he₀U, hgU⟩ := hΦs.exists_isOpen_contDiffOn_implicitFunction hs hbs hn₀ hi
+  set g := hcd.implicitFunction hn₀ hi
+  have hg₀ : g (φP p₀) = (u₀, v₀) := hcd.implicitFunction_apply_self hn₀ hi
+  have hΦb : Φ b = 0 := by simp [Φ, T, S, b, φP, ψ, χ, e₀, u₀, v₀, hfy]
+  have hgc : ContinuousAt (fun p ↦ g (φP p)) p₀ :=
+    (hgU.continuousOn.continuousAt (hU.mem_nhds he₀U)).comp (x := p₀) (continuousAt_extChartAt p₀)
+  have hgt := hgc.tendsto
+  rw [hg₀] at hgt
+  set ζ : P → X := fun p ↦ ψ.symm (g (φP p)).1
+  have hζ₀ : ζ p₀ = z₀ := by simp [ζ, hg₀, u₀, ψ]
+  have hζc : ContinuousAt ζ p₀ :=
+    (continuousAt_extChartAt_symm z₀).comp_of_eq (continuousAt_fst.comp hgc) (by simp [hg₀, u₀, ψ])
+  refine ⟨ζ, hζ₀, ?_⟩
+  have hφP := (continuousAt_extChartAt (I := IP) p₀).tendsto
+  have hfζ : Tendsto (fun p ↦ f (p, ζ p)) (𝓝 p₀) (𝓝 (f (p₀, z₀))) := by
+    have h := (continuousAt_id.prodMk hζc).tendsto
+    rw [hζ₀] at h
+    exact hf.self_of_nhds.continuousAt.tendsto.comp h
+  have hιc : Tendsto (fun p ↦ ι (χ.symm (g (φP p)).2)) (𝓝 p₀) (𝓝 (ι y₀)) := by
+    have h := (continuousAt_extChartAt_symm y₀).tendsto.comp (continuousAt_snd.tendsto.comp hgt)
+    simp only [extChartAt_to_inv] at h
+    exact hι.self_of_nhds.continuousAt.tendsto.comp h
+  filter_upwards [hφP.eventually (hU.mem_nhds he₀U),
+    hφP.eventually (hcd.eventually_apply_implicitFunction hn₀ hi),
+    hgt.eventually ((continuousAt_fst (p := (u₀, v₀))).eventually_mem
+      (isOpen_interior.mem_nhds (I.isInteriorPoint_iff.1 hz₀))),
+    extChartAt_source_mem_nhds (I := IP) p₀,
+    hfζ.eventually_mem (by rw [hfy]; exact extChartAt_source_mem_nhds (I := J) (ι y₀)),
+    hιc.eventually_mem (extChartAt_source_mem_nhds (I := J) (ι y₀))]
+    with p hpU hpΦ hpint hpsrc hfsrc hιsrc
+  refine ⟨?_, ⟨χ.symm (g (φP p)).2, ?_⟩⟩
+  · exact ((contMDiffOn_extChartAt_symm z₀).contMDiffAt (mem_interior_iff_mem_nhds.1 hpint)).comp
+      p ((contDiffAt_fst.comp _ (hgU.contDiffAt (hU.mem_nhds hpU))).contMDiffAt.comp p
+        (contMDiffAt_extChartAt' (by rwa [← extChartAt_source IP])))
+  · have h : Φ (φP p, g (φP p)) = 0 := hpΦ.trans hΦb
+    simp only [Φ, T, S, sub_eq_zero, φP.left_inv hpsrc] at h
+    exact φ.injOn hιsrc hfsrc h.symm
+
+omit [IsManifold I 1 X] [IsManifold IN 1 N] [IsManifold J 1 M] [IsManifold IP 1 P] in
+/-- **Following a transverse intersection point of a smooth family, smoothly.** Let
+`f : P × X → M` be a family over a manifold `P` that is jointly `C^n` near `(p₀, z₀)`, with
+`1 ≤ n`, and let `ι : N → M` be an inducing map that is `C^n` near `y₀`, with
+`f (p₀, z₀) = ι y₀`, where `p₀`, `z₀` and `y₀` are interior points. Suppose that the ranges of
+the differentials of `f (p₀, ·)` at `z₀` and of `ι` at `y₀` span the tangent space of `M`, and
+that `dim X + dim N = dim M`. Then for every neighbourhood `U` of `p₀` there are an open
+neighbourhood `V ⊆ U` of `p₀`, a neighbourhood `W` of `z₀` and a map `ζ : P → X`, of class `C^n`
+on `V`, with `ζ p₀ = z₀`, such that for `p ∈ V` the point `ζ p` is the only `z ∈ W` with
+`f (p, z)` in the image of `ι`.
+
+For `ι` one may take a `TauCeti.SmoothEmbedding` of class `C^n`. This is the continuation of a
+transverse intersection point by the implicit function theorem, as in Lee [Lee2013, Theorem C.40]
+and Pardon [Pardon2016, §9.2]; the model space of `P` is only assumed complete. -/
+theorem exists_contMDiffOn_mem_range_continuation [CompleteSpace EP] {n : WithTop ℕ∞}
+    [IsManifold IP n P] [IsManifold I n X] [IsManifold IN n N] [IsManifold J n M]
+    {f : P × X → M} {ι : N → M} (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N}
+    (hι : ∀ᶠ y in 𝓝 y₀, ContMDiffAt IN J n ι y) (hfy : f (p₀, z₀) = ι y₀)
+    (hf : ∀ᶠ q in 𝓝 (p₀, z₀), ContMDiffAt (IP.prod I) J n f q) (hn : 1 ≤ n)
+    (hp₀ : IP.IsInteriorPoint p₀) (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀)
+    (htr : LinearMap.range (mfderiv I J (fun z ↦ f (p₀, z)) z₀ : E →L[𝕜] F).toLinearMap ⊔
+      LinearMap.range (mfderiv IN J ι y₀ : E' →L[𝕜] F).toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
+    ∀ U ∈ 𝓝 p₀, ∃ V : Set P, IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ ∃ W ∈ 𝓝 z₀, ∃ ζ : P → X,
+      ζ p₀ = z₀ ∧ ContMDiffOn IP I n ζ V ∧ ∀ p ∈ V, ζ p ∈ W ∧ f (p, ζ p) ∈ range ι ∧
+        ∀ z ∈ W, f (p, z) ∈ range ι → z = ζ p := by
+  have : IsManifold IP 1 P := IsManifold.of_le hn
+  have : IsManifold I 1 X := IsManifold.of_le hn
+  have : IsManifold IN 1 N := IsManifold.of_le hn
+  have : IsManifold J 1 M := IsManifold.of_le hn
+  intro U hU
+  obtain ⟨ζ, hζ₀, hev⟩ := exists_eventually_contMDiffAt_mem_range hι hfy hf hn hp₀ hz₀ hy₀ htr
+    hdim
+  set S := interior {p | ContMDiffAt IP I n ζ p ∧ f (p, ζ p) ∈ range ι}
+  have hS : S ∈ 𝓝 p₀ := isOpen_interior.mem_nhds (mem_interior_iff_mem_nhds.2 hev)
+  obtain ⟨V, hVo, hp₀V, hVU, W, hW, ζ', -, -, hζ'⟩ :=
+    exists_continuousOn_mem_range_continuation_of_contMDiffAt hιi (hι.self_of_nhds.of_le hn) hfy
+      hf.self_of_nhds hn hz₀ hy₀ htr hdim (U ∩ S) (inter_mem hU hS)
+  have hSp : ∀ p ∈ V, ContMDiffAt IP I n ζ p ∧ f (p, ζ p) ∈ range ι :=
+    fun p hp ↦ interior_subset (hVU hp).2
+  have hζc : ContinuousOn ζ V := fun p hp ↦ (hSp p hp).1.continuousAt.continuousWithinAt
+  refine ⟨V ∩ ζ ⁻¹' interior W, hζc.isOpen_inter_preimage hVo isOpen_interior,
+    ⟨hp₀V, by rw [mem_preimage, hζ₀]; exact mem_interior_iff_mem_nhds.2 hW⟩,
+    fun p hp ↦ (hVU hp.1).1, W, hW, ζ, hζ₀, fun p hp ↦ (hSp p hp.1).1.contMDiffWithinAt, ?_⟩
+  rintro p ⟨hpV, hpW⟩
+  have hζW : ζ p ∈ W := interior_subset hpW
+  refine ⟨hζW, (hSp p hpV).2, fun z hz hzι ↦ ?_⟩
+  obtain ⟨-, -, huniq⟩ := hζ' p hpV
+  rw [huniq z hz hzι, huniq _ hζW (hSp p hpV).2]
 
 end ContMDiff
 
