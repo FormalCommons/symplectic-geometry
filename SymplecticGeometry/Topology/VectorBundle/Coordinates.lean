@@ -10,7 +10,7 @@ public import Mathlib.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 
 import TauCeti.Analysis.Normed.Operator.Surjective
-import TauCeti.LinearAlgebra.Prod
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Coprod
 import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
@@ -178,15 +178,15 @@ variable {B'' : Type*} [TopologicalSpace B'']
 fibre, and let `x`, `z` and `y` lie in the base sets of the trivializations at `x₀`, `z₀` and
 `y₀`. Then the map `(a, b) ↦ ϕ' a + ψ' b`, where `ϕ'` and `ψ'` are `ϕ` and `ψ` read in these
 trivializations, is onto exactly when the ranges of `ϕ` and `ψ` span `E₂ y`. -/
-theorem ContinuousLinearMap.surjective_coprod_inCoordinates_iff [∀ y, ContinuousAdd (E₂ y)]
+theorem ContinuousLinearMap.surjective_coprod_inCoordinates_iff
     {x₀ x : B} {z₀ z : B''} {y₀ y : B'}
     (hx : x ∈ (trivializationAt F₁ E₁ x₀).baseSet) (hz : z ∈ (trivializationAt F₃ E₃ z₀).baseSet)
     (hy : y ∈ (trivializationAt F₂ E₂ y₀).baseSet) {ϕ : E₁ x →L[𝕜] E₂ y} {ψ : E₃ z →L[𝕜] E₂ y} :
     Function.Surjective ((ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x y₀ y ϕ).coprod
         (ContinuousLinearMap.inCoordinates F₃ E₃ F₂ E₂ z₀ z y₀ y ψ)) ↔
       LinearMap.range (ϕ : E₁ x →ₗ[𝕜] E₂ y) ⊔ LinearMap.range (ψ : E₃ z →ₗ[𝕜] E₂ y) = ⊤ := by
-  rw [← coe_coe, coe_coprod, LinearMap.surjective_coprod_iff, range_inCoordinates hx hy,
-    range_inCoordinates hz hy, ← Submodule.map_sup, Submodule.map_eq_top_iff]
+  rw [surjective_coprod_iff, range_inCoordinates hx hy, range_inCoordinates hz hy,
+    ← Submodule.map_sup, Submodule.map_eq_top_iff]
 
 end Coprod
 
