@@ -140,6 +140,15 @@ theorem orientationEquiv_trans (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Id
     ← closedStratumPairHom_comp e f h h', TopPair.singularHomologyMap_comp, ModuleCat.hom_comp,
     LinearMap.comp_apply, Iso.inv_hom_id_apply]
 
+/-- Transporting an orientation along `e` and then along `f` is transporting it along the
+composite `e.trans f`. This is the form of `orientationEquiv_trans` that `simp` uses. -/
+@[simp]
+theorem orientationEquiv_trans_apply (e : X.Iso Y) (f : Y.Iso Z) {s : X.Idx} {t : Y.Idx}
+    {r : Z.Idx} (h : e.idxIso s = t) (h' : f.idxIso t = r) (z : X.orientation s) :
+    f.orientationEquiv h' (e.orientationEquiv h z) =
+      (e.trans f).orientationEquiv (by rw [trans_idxIso, OrderIso.trans_apply, h, h']) z := by
+  rw [orientationEquiv_trans e f h h', LinearEquiv.trans_apply]
+
 /-- The transport of orientation modules along the inverse of an isomorphism of cells is the
 inverse of the transport. -/
 theorem orientationEquiv_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t)
@@ -154,6 +163,14 @@ theorem orientationEquiv_symm (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIs
   rw [LinearEquiv.apply_symm_apply, ← LinearEquiv.trans_apply,
     ← orientationEquiv_trans e.symm e h' h (by rw [trans_idxIso, OrderIso.trans_apply, h', h]),
     hrefl _ (symm_trans_self e), LinearEquiv.refl_apply]
+
+/-- The inverse of the transport along `e` is the transport along `e.symm`. This is the form of
+`orientationEquiv_symm` that `simp` uses. -/
+@[simp]
+theorem symm_orientationEquiv (e : X.Iso Y) {s : X.Idx} {t : Y.Idx} (h : e.idxIso s = t) :
+    (e.orientationEquiv h).symm =
+      e.symm.orientationEquiv (by rw [symm_idxIso, OrderIso.symm_apply_eq, h]) :=
+  (orientationEquiv_symm e h _).symm
 
 end Iso
 
