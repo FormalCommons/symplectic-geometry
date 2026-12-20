@@ -391,7 +391,7 @@ the chains of the orbit pairs and on the cones. -/
 lemma inr_naturality {P' : CirclePair.{u}} (f : P ⟶ P') :
     inr R P ≫ (circleChains R).map f =
       (chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ≫ inr R P' :=
-  ((NatTrans.mappingConeInrShortComplex (borelChainMap (ModuleCat.{u} R))).f.naturality
+  ((NatTrans.mappingConeInr (borelChainMap (ModuleCat.{u} R))).naturality
     (𝟙 (ModuleCat.of R R) ×ₘ f)).symm
 
 variable {R P} in
