@@ -283,6 +283,7 @@ theorem isPLMap_id (s : OrderedTriangulation M) : s.IsPLMap s id :=
 
 /-- A constant map is piecewise linear between any two ordered triangulations: in barycentric
 coordinates it is a constant map. -/
+@[simp]
 theorem isPLMap_const (s : OrderedTriangulation M) (t : OrderedTriangulation N) (y : N) :
     s.IsPLMap t fun _ => y :=
   ⟨fun _ => ((t.e.symm y).val : t.ι → ℝ),
