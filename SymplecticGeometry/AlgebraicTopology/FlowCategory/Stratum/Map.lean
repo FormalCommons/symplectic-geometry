@@ -27,6 +27,10 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
+* `Stratum.map_merge`, `Stratum.map_addVertex`: `Stratum.map f` commutes with merging two
+  adjacent factors and with adding a vertex.
+* `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
+  strata of `t.map f` with the same steps.
 
 ## References
 
@@ -239,6 +243,51 @@ lemma map_top : (top t).map f = top (t.map f) :=
 @[simp]
 lemma comap_top : (top (t.map f)).comap f = top t := by
   rw [← map_top f t, comap_map]
+
+/-! ### Merges, added vertices and chains -/
+
+/-- `Stratum.map f` commutes with merging two adjacent factors. -/
+lemma map_merge (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    (s.merge i h₀ h₁).map f = (s.map f).merge i h₀ h₁ := (rfl)
+
+/-- `Stratum.map f` commutes with adding a vertex. -/
+lemma map_addVertex {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    (s.addVertex hv).map f = (s.map f).addVertex (v := v) (by rwa [vertices_map]) := by
+  refine ext_of_vertices_cuts ?_ ?_
+  · exact (vertices_map _).trans ((vertices_addVertex s hv).trans
+      (((s.map f).vertices_addVertex _).trans (congrArg (insert v) s.vertices_map)).symm)
+  · exact ((cuts_map _).trans (congrArg _ (cuts_addVertex s hv))).trans
+      (((s.map f).cuts_addVertex _).trans s.cuts_map).symm
+
+namespace Chain
+
+variable (f) in
+/-- The image of a chain of strata of `t` under `Stratum.map f`: the chain of strata of
+`t.map f` with the same merges and added vertices. -/
+def map : {s s' : Stratum t} → Chain s s' → Chain (s.map f) (s'.map f)
+  | _, _, nil s => nil (s.map f)
+  -- `(s.merge i h₀ h₁).map f` and `(s.map f).merge i h₀ h₁` agree by `rfl` (`map_merge`)
+  | _, _, merge i h₀ h₁ c => .merge i h₀ h₁ c.map
+  | s, s', addVertex hv c =>
+    .addVertex (by rwa [vertices_map])
+      (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) c.map)
+
+@[simp]
+lemma map_nil (s : Stratum t) : (Chain.nil s).map f = .nil (s.map f) := (rfl)
+
+@[simp]
+lemma map_merge {s s' : Stratum t} (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    (c : Chain (s.merge i h₀ h₁) s') :
+    (Chain.merge i h₀ h₁ c).map f = .merge i h₀ h₁ (c.map f) := (rfl)
+
+@[simp]
+lemma map_addVertex {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+    (c : Chain (s.addVertex hv) s') :
+    (Chain.addVertex hv c).map f = .addVertex (by rwa [vertices_map])
+      (cast (congrArg (Chain · (s'.map f)) (s.map_addVertex hv)) (c.map f)) :=
+  (rfl)
+
+end Chain
 
 end Stratum
 
