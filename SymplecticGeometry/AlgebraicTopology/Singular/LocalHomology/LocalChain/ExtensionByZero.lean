@@ -73,19 +73,15 @@ variable (E) (X) in
 /-- The sheaf `f_! i^* 𝔬` on `OnePoint X`, for a subset `X` of a Hausdorff space `M` charted on a
 finite-dimensional real normed space `E`: the orientation sheaf `𝔬 = orientationSheaf k M 𝓘(ℝ, E)`
 of `M`, pulled back along the inclusion `i : X → M`, and extended by zero along the open embedding
-`f = OnePoint.coeHom X : X → OnePoint X`. -/
+`f = OnePoint.coeHom X : X → OnePoint X` (`OnePoint.extendByZeroPullbackSubtype`). -/
 def onePointOrientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-      (orientationSheaf k M 𝓘(ℝ, E)))
+  (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj (orientationSheaf k M 𝓘(ℝ, E))
 
 variable (E) (X) in
 lemma onePointOrientationSheaf_def :
     onePointOrientationSheaf E X k =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          (orientationSheaf k M 𝓘(ℝ, E))) :=
+      (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+        (orientationSheaf k M 𝓘(ℝ, E)) :=
   (rfl)
 
 /-- **The degree-`0` sheaf of local chains on `OnePoint X` is `f_! i^* 𝔬`.** For a closed subset
@@ -101,8 +97,9 @@ def localChainOnePointHomologyZeroSheafIso (hX : IsClosed X) (hn : finrank ℝ E
   (OnePoint.extendByZeroObjPullbackObjIso
       (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-      (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
-        (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
+      (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
+    eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
     eqToIso (onePointOrientationSheaf_def E X k).symm
 
 lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
@@ -110,8 +107,9 @@ lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank
       (OnePoint.extendByZeroObjPullbackObjIso
           (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-          (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
-            (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
+          (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
+        eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
         eqToIso (onePointOrientationSheaf_def E X k).symm :=
   (rfl)
 
