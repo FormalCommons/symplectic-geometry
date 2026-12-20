@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import TauCeti.Algebra.Homology.ModuleCat.HomologyOfDEqZero
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Relative top cycles as top-degree relative homology
