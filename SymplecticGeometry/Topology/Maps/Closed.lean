@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Maps.Basic
+import Mathlib.Topology.NhdsWithin
 
 /-!
 # Closed maps that are open at a point
@@ -47,3 +48,19 @@ theorem IsClosedMap.image_mem_nhds_of_isClosed {f : X → Y} (hf : IsClosedMap f
   filter_upwards [h] with y hy
   obtain ⟨x, hx, rfl⟩ := hsurj (mem_univ y)
   exact ⟨x, hy x rfl hx, rfl⟩
+
+/-- **Punctured neighbourhoods under a closed surjection.** If `f` is a closed surjective map, a
+set whose preimage is a punctured neighbourhood of every point of the fibre of `f` over `f x` is a
+punctured neighbourhood of `f x`. -/
+theorem IsClosedMap.nhdsNE_le_iSup {f : X → Y} (hf : IsClosedMap f) (hs : Function.Surjective f)
+    (x : X) : 𝓝[≠] (f x) ≤ ⨆ (x' : X) (_ : f x' = f x), map f (𝓝[≠] x') := by
+  intro U hU
+  simp only [mem_iSup, mem_map] at hU
+  rw [← eventually_mem_set, eventually_nhdsWithin_iff]
+  have h := hf.eventually_nhds_fiber (p := fun x' ↦ f x' ≠ f x → f x' ∈ U) (f x)
+    fun x' hx' ↦ by
+      filter_upwards [eventually_nhdsWithin_iff.1 (hU x' hx')] with y hy hfy
+      exact hy fun hyx ↦ hfy (hyx ▸ hx')
+  filter_upwards [h] with y hy hyx
+  obtain ⟨x'', rfl⟩ := hs y
+  exact hy x'' rfl hyx

@@ -271,6 +271,63 @@ theorem tendsto_cylinderCoord_fst_nhdsNE_coe_zero :
   rw [nhdsWithin_coe, h, tendsto_map'_iff]
   exact Complex.tendsto_cylinderCoord_fst_nhdsNE_zero
 
+/-- **A point of the Riemann sphere other than `0` and `∞` on the cylinder.** Such a point is
+`e^{2π(s + i t)}` with `s` its first cylindrical coordinate, for some `t : ℝ`. -/
+theorem exists_eq_coe_cylinderExp {x : OnePoint ℂ} (h0 : x ≠ ((0 : ℂ) : OnePoint ℂ))
+    (hinf : x ≠ ∞) :
+    ∃ t : ℝ, x = ((Complex.cylinderExp ((cylinderCoord x).1, (t : AddCircle (1 : ℝ))) : ℂ) :
+      OnePoint ℂ) := by
+  induction x using OnePoint.rec with
+  | infty => exact absurd rfl hinf
+  | coe z =>
+    have hz : z ≠ 0 := fun h ↦ h0 (by rw [h])
+    obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective (Complex.cylinderCoord z).2
+    refine ⟨t, ?_⟩
+    rw [cylinderCoord_coe]
+    have hp : ((Complex.cylinderCoord z).1, (t : AddCircle (1 : ℝ))) = Complex.cylinderCoord z :=
+      Prod.ext rfl ht
+    rw [hp, Complex.cylinderExp_cylinderCoord hz]
+
+/-- **The end `s → -∞` of the cylinder is the punctured neighbourhood of `0`.** The image of
+`atBot ×ˢ ⊤` under `(s, t) ↦ e^{2π(s + i t)}` is the filter of punctured neighbourhoods of `0` in
+the Riemann sphere. -/
+theorem map_cylinderExp_atBot_prod_top :
+    map (fun p : ℝ × ℝ ↦ ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) :
+      OnePoint ℂ)) (atBot ×ˢ ⊤) = 𝓝[≠] ((0 : ℂ) : OnePoint ℂ) := by
+  refine le_antisymm (tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun p h ↦
+    Complex.cylinderExp_ne_zero _ (OnePoint.coe_injective h)⟩) fun U hU ↦ ?_
+  · refine (continuous_coe.tendsto 0).comp (tendsto_zero_iff_norm_tendsto_zero.2 ?_)
+    simp only [Complex.norm_cylinderExp]
+    exact Real.tendsto_exp_atBot.comp
+      ((tendsto_fst.const_mul_atBot (by positivity : (0 : ℝ) < 2 * π)))
+  · obtain ⟨R, hR⟩ := mem_atBot_sets.1 (mem_prod_top.1 (mem_map.1 hU))
+    filter_upwards [tendsto_cylinderCoord_fst_nhdsNE_coe_zero.eventually (eventually_le_atBot R),
+      self_mem_nhdsWithin, nhdsWithin_le_nhds
+        (isOpen_compl_singleton.mem_nhds (coe_ne_infty (0 : ℂ)))] with x hx h0 hinf
+    obtain ⟨t, ht⟩ := exists_eq_coe_cylinderExp h0 hinf
+    exact ht ▸ hR _ hx t
+
+/-- **The end `s → +∞` of the cylinder is the punctured neighbourhood of `∞`.** The image of
+`atTop ×ˢ ⊤` under `(s, t) ↦ e^{2π(s + i t)}` is the filter of punctured neighbourhoods of `∞` in
+the Riemann sphere. -/
+theorem map_cylinderExp_atTop_prod_top :
+    map (fun p : ℝ × ℝ ↦ ((Complex.cylinderExp (p.1, (p.2 : AddCircle (1 : ℝ))) : ℂ) :
+      OnePoint ℂ)) (atTop ×ˢ ⊤) = 𝓝[≠] (∞ : OnePoint ℂ) := by
+  refine le_antisymm (tendsto_nhdsWithin_iff.2 ⟨?_, Eventually.of_forall fun p h ↦
+    coe_ne_infty _ h⟩) fun U hU ↦ ?_
+  · refine tendsto_coe_infty.comp ?_
+    rw [coclosedCompact_eq_cocompact, ← Metric.cobounded_eq_cocompact,
+      ← tendsto_norm_atTop_iff_cobounded]
+    simp only [Complex.norm_cylinderExp]
+    exact Real.tendsto_exp_atTop.comp
+      ((tendsto_fst.const_mul_atTop (by positivity : (0 : ℝ) < 2 * π)))
+  · obtain ⟨R, hR⟩ := mem_atTop_sets.1 (mem_prod_top.1 (mem_map.1 hU))
+    filter_upwards [tendsto_cylinderCoord_fst_nhdsNE_infty.eventually (eventually_ge_atTop R),
+      self_mem_nhdsWithin, nhdsWithin_le_nhds
+        (isOpen_compl_singleton.mem_nhds (coe_ne_infty (0 : ℂ)).symm)] with x hx hinf h0
+    obtain ⟨t, ht⟩ := exists_eq_coe_cylinderExp h0 hinf
+    exact ht ▸ hR _ hx t
+
 end OnePoint
 
 end
