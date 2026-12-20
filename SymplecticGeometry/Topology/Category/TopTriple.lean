@@ -8,12 +8,14 @@ module
 public import TauCeti.Topology.Category.TopTriple
 
 /-!
-# Maps of pairs into the inner pair of a triple of subsets
+# Maps of triples of subsets, and maps into their inner pairs
 
 Supplements to Tau Ceti's `TauCeti/Topology/Category/TopTriple.lean`. For nested subsets
 `B ⊆ A` of a space `X`, the inner pair of the triple `TopTriple.ofSubset` is `(A, B)`. A
 continuous map `g : Y ⟶ X` with values in `A` that sends a subset `S ⊆ Y` into `B` is then a map
-of pairs `(Y, S) ⟶ (A, B)`.
+of pairs `(Y, S) ⟶ (A, B)`. A continuous map `f : X ⟶ Y` that sends `A` into `A'` and `B` into
+`B'` is a map of triples `(X, A, B) ⟶ (Y, A', B')`, the counterpart for triples of
+`TauCeti.TopPair.ofSubsetMap`.
 
 ## Main definitions
 
@@ -22,6 +24,13 @@ of pairs `(Y, S) ⟶ (A, B)`.
   `TauCeti.TopTriple.ofSubsetInnerPairMap_fst_apply` and `_snd_apply`, which compute it, and
   `TauCeti.TopTriple.ofSubsetInnerPairMap_comp_innerToTotal`, its composite with the inclusion of
   the inner pair into the total pair.
+* `TauCeti.TopTriple.ofSubsetMap`: the map of triples `(X, A, B) ⟶ (Y, A', B')` given by a
+  continuous map `X ⟶ Y`, with `TauCeti.TopTriple.homFst_ofSubsetMap`,
+  `TauCeti.TopTriple.homSnd_ofSubsetMap_apply` and `TauCeti.TopTriple.homThd_ofSubsetMap_apply`,
+  which compute it on each of the three spaces, and
+  `TauCeti.TopTriple.outerPair_map_ofSubsetMap` and
+  `TauCeti.TopTriple.innerPair_map_ofSubsetMap_fst_apply`, which compute it on the outer and the
+  inner pair.
 -/
 
 public section
@@ -67,6 +76,52 @@ lemma ofSubsetInnerPairMap_comp_innerToTotal (g : Y ⟶ X) (hA : ∀ y, g y ∈ 
       ofSubsetTotalPairIso_hom_fst, innerToTotal_app_fst]
     ext y
     exact ofSubsetInnerPairMap_fst_apply h g hA hB y
+
+section OfSubsetMap
+
+variable {A' B' : Set Y} (h' : B' ⊆ A')
+
+/-- A continuous map `f : X ⟶ Y` that sends `A` into `A'` and `B` into `B'` is a map of triples
+`(X, A, B) ⟶ (Y, A', B')` from `TopTriple.ofSubset h` to `TopTriple.ofSubset h'`. -/
+def ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
+    ofSubset h ⟶ ofSubset h' :=
+  homMk (TopCat.ofHom ⟨hB.restrict, f.hom.continuous.restrict hB⟩)
+    (TopCat.ofHom ⟨hA.restrict, f.hom.continuous.restrict hA⟩) f rfl rfl
+
+/-- On the total spaces, `TopTriple.ofSubsetMap h h' f hA hB` is `f`. -/
+@[simp]
+lemma homFst_ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A') (hB : Set.MapsTo f B B') :
+    homFst (ofSubsetMap h h' f hA hB) = f :=
+  (rfl)
+
+/-- On the middle spaces, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ A` to `f x`. -/
+@[simp]
+lemma homSnd_ofSubsetMap_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (x : A) :
+    ((homSnd (ofSubsetMap h h' f hA hB) x).val : Y) = f x :=
+  (rfl)
+
+/-- On the smallest spaces, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ B` to `f x`. -/
+@[simp]
+lemma homThd_ofSubsetMap_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (x : B) :
+    ((homThd (ofSubsetMap h h' f hA hB) x).val : Y) = f x :=
+  (rfl)
+
+/-- On outer pairs, `TopTriple.ofSubsetMap h h' f hA hB` is the map of pairs
+`TopPair.ofSubsetMap f hA : (X, A) ⟶ (Y, A')`. -/
+lemma outerPair_map_ofSubsetMap (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') :
+    outerPair.map (ofSubsetMap h h' f hA hB) = TopPair.ofSubsetMap f hA :=
+  TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
+
+/-- On inner pairs, `TopTriple.ofSubsetMap h h' f hA hB` sends `x ∈ A` to `f x`. -/
+lemma innerPair_map_ofSubsetMap_fst_apply (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (x : A) :
+    (TopPair.Hom.fst (innerPair.map (ofSubsetMap h h' f hA hB)) x).val = f x :=
+  (rfl)
+
+end OfSubsetMap
 
 end TauCeti.TopTriple
 
