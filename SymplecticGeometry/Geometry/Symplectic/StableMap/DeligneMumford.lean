@@ -129,16 +129,28 @@ structure Unfolding (b : c.B) where
       (fun p : U × (Σ i, (c.fibre b).X i) ↦ c.normalizationLift (base p.1) ((iso p.1).toIso p.2))
       (Set.univ ×ˢ (flagPointSet (c.fibre b).data)ᶜ)
 
+/-- **A map between fibres of a chart that fixes the total space lies over one point**: if a map
+`f` from the normalization of the curve over `b` to that of the curve over `b'` sends each point
+to itself in the total space, then `b' = b`. -/
+theorem eq_of_fibreHomeomorph {b b' : c.B} (f : (Σ i, (c.fibre b).X i) → Σ i, (c.fibre b').X i)
+    (hf : ∀ z, (c.fibreHomeomorph b' (Quotient.mk _ (f z)) : c.X) =
+      c.fibreHomeomorph b (Quotient.mk _ z)) : b' = b := by
+  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
+  obtain ⟨q, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
+  obtain ⟨z, -⟩ := Quotient.exists_rep q
+  have := congrArg c.family.proj (hf z)
+  rwa [c.family.mem_fibre_iff.mp (c.fibreHomeomorph b' _).property,
+    c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property] at this
+
 namespace Unfolding
 
 variable {c} {b : c.B} (w : c.Unfolding b)
 
 /-- **An unfolding at `b` sends the present position of the auxiliary marks to `b`.** -/
 @[simp]
-theorem base_center : w.base ⟨_, w.center_mem⟩ = b := by
-  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
-  obtain ⟨z, -⟩ := Quotient.exists_rep ((c.fibreHomeomorph b).symm ⟨y, hy⟩)
-  simpa using congrArg c.family.proj (w.fibreHomeomorph_iso_center z)
+theorem base_center : w.base ⟨_, w.center_mem⟩ = b :=
+  c.eq_of_fibreHomeomorph (fun z ↦ (w.iso ⟨_, w.center_mem⟩).toIso z)
+    w.fibreHomeomorph_iso_center
 
 /-- **An unfolding with a smaller open set**: the unfolding `w` restricted to `w.U ⊓ V`, for an
 open set `V` containing the present position of the auxiliary marks. -/
@@ -233,28 +245,11 @@ theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.f
     (hf : ∀ z, (c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) : c.X) =
       c.fibreHomeomorph b z) :
     ∃ h : b = b', f = eqToHom (congrArg c.fibre h) := by
-  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
-  obtain ⟨z, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
-  have h : b' = b := by
-    have := congrArg c.family.proj (hf z)
-    rwa [c.family.proj_coe_fibre, c.family.proj_coe_fibre] at this
-  subst h
+  obtain rfl : b' = b := c.eq_of_fibreHomeomorph (fun z ↦ f.toIso z) fun z ↦ by
+    simpa [Iso.gluedCurveHomeomorph_mk] using hf (Quotient.mk _ z)
   refine ⟨rfl, ?_⟩
   rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def]
   exact c.aut_ext (e := f) (e' := AuxiliaryIso.refl ..) fun z ↦ by simpa using hf z
-
-/-- **A map between fibres of a chart that fixes the total space lies over one point**: if a map
-`f` from the normalization of the curve over `b` to that of the curve over `b'` sends each point
-to itself in the total space, then `b' = b`. -/
-theorem eq_of_fibreHomeomorph {b b' : c.B} (f : (Σ i, (c.fibre b).X i) → Σ i, (c.fibre b').X i)
-    (hf : ∀ z, (c.fibreHomeomorph b' (Quotient.mk _ (f z)) : c.X) =
-      c.fibreHomeomorph b (Quotient.mk _ z)) : b' = b := by
-  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
-  obtain ⟨q, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
-  obtain ⟨z, -⟩ := Quotient.exists_rep q
-  have := congrArg c.family.proj (hf z)
-  rwa [c.family.mem_fibre_iff.mp (c.fibreHomeomorph b' _).property,
-    c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property] at this
 
 /-- **An arrow to a curve of a chart that fixes the total space acts as the identity**: if an
 arrow `f` from the curve over `b`, with any marking `m`, to the curve over `b` with its own
@@ -263,15 +258,12 @@ identity. -/
 theorem toIso_eq_refl_of_fibreHomeomorph {b : c.B}
     {m : Marking (c.fibre b).data (Fin n ⊕ Fin r)} (f : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
     (hf : ∀ z, (c.fibreHomeomorph b (Quotient.mk _ (f z)) : c.X) =
-      c.fibreHomeomorph b (Quotient.mk _ z)) : f.toIso = Iso.refl _ _ _ := by
-  have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
-  have := hC.t2Space
-  refine Iso.gluedCurveHomeomorph_injective hC.dense_compl_flagPointSet
-    (Homeomorph.ext fun q ↦ ?_)
-  obtain ⟨z, rfl⟩ := Quotient.exists_rep q
-  rw [Iso.gluedCurveHomeomorph_mk, Iso.gluedCurveHomeomorph_mk, Iso.refl_apply,
-    AuxiliaryIso.coe_toIso]
-  exact (c.fibreHomeomorph b).injective (Subtype.ext (hf z))
+      c.fibreHomeomorph b (Quotient.mk _ z)) : f.toIso = Iso.refl _ _ _ :=
+  c.iso_ext fun q ↦ by
+    obtain ⟨z, rfl⟩ := Quotient.exists_rep q
+    rw [Iso.gluedCurveHomeomorph_mk, Iso.gluedCurveHomeomorph_mk, Iso.refl_apply,
+      AuxiliaryIso.coe_toIso]
+    exact hf z
 
 namespace Unfolding
 

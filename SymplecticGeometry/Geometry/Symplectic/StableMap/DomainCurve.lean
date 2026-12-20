@@ -1053,15 +1053,22 @@ private theorem smul_fibreHomeomorph_of_mem_stabilizer' (b : c.B)
     Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply,
     c.coe_fibreHomeomorph_eqToHom (MulAction.mem_stabilizer_iff.mp γ.property)]
 
+/-- An isomorphism of the nodal curve over `b` to itself, forgetting the marks, is determined by
+its action on the fibre of the family over `b`. -/
+theorem iso_ext {b : c.B} {e e' : Iso 𝓘(ℂ) ∞ (c.fibre b).data (c.fibre b).data}
+    (h : ∀ z, (c.fibreHomeomorph b (e.gluedCurveHomeomorph z) : c.X) =
+      c.fibreHomeomorph b (e'.gluedCurveHomeomorph z)) : e = e' := by
+  have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
+  have := hC.t2Space
+  exact Iso.gluedCurveHomeomorph_injective hC.dense_compl_flagPointSet <| Homeomorph.ext fun z ↦
+    (c.fibreHomeomorph b).injective (Subtype.ext (h z))
+
 /-- An automorphism of the curve over `b` is determined by its action on the fibre of the
 family over `b`. -/
 theorem aut_ext {b : c.B} {e e' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking}
     (h : ∀ z, (c.fibreHomeomorph b (e.toIso.gluedCurveHomeomorph z) : c.X) =
-      c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' := by
-  have hC := (c.isStableDomainCurve_fibre b).isPrestableDomain
-  have := hC.t2Space
-  exact hC.gluedCurveHomeomorph_injective <| Homeomorph.ext fun z ↦
-    (c.fibreHomeomorph b).injective (Subtype.ext (h z))
+      c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' :=
+  AuxiliaryIso.toIso_injective (c.iso_ext h)
 
 /-- **The automorphism of the curve over `b` induced by an element of the stabilizer of `b`**,
 as a homomorphism of groups: the arrow `fibreIso γ b`, read as an automorphism of `fibre b`. -/
