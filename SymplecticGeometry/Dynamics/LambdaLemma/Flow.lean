@@ -44,6 +44,8 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
   starts on the stable axis ends on it.
 * `SymplecticGeometry.eq_zero_of_flow_eq_self`: the only periodic orbit in the box is the fixed
   point, since a periodic orbit in the box is an orbit segment in the box of every length.
+  Hence `SymplecticGeometry.flow_eq_zero_of_flow_eq_flow`: two orbit segments in the box from one
+  point, of different lengths, can end at the same point only at the fixed point.
 * `SymplecticGeometry.norm_fst_flow_sub_le_and_norm_snd_sub_le`: along two orbit segments in
   the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates, the unstable
   cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
@@ -114,6 +116,16 @@ theorem FlowBoxEstimates.flowConeEstimates [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
   exists_boxEstimates s hs := by
     obtain ⟨k, m, ε, B, -, hm, h⟩ := hΦs.exists_boxEstimates s hs
     exact ⟨k, m, ε, B, hm.le, h⟩
+
+/-- Under `SymplecticGeometry.FlowConeEstimates`, the time-`v` maps, `0 < v ≤ 1`, keep the stable
+axis `y = 0` on the box. -/
+theorem FlowConeEstimates.snd_apply_eq_zero [NormedSpace ℝ Eᵤ] {S : ℝ≥0}
+    (hΦs : FlowConeEstimates Φ r S) :
+    ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      x.2 = 0 → (Φ v x).2 = 0 := fun v hv x hx hx0 ↦ by
+  obtain ⟨_, _, _, _, -, -, -, hF⟩ := hΦs.exists_boxEstimates v hv
+  rw [← Prod.mk.eta (p := x), hx0]
+  exact hF.snd_apply_zero_right x.1 hx.1
 
 /-- An orbit segment of length `T ≤ 1` with both ends in the box `‖x‖, ‖y‖ ≤ r` lies in the box,
 when `t ↦ Φ t q` is continuous on `[0, 1]`, `Φ` is a semiflow on the box, and the time-`v` maps,
@@ -370,6 +382,27 @@ theorem eq_zero_of_flow_eq_self [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
   exact Prod.ext
     (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun δ hδ ↦ by simpa using (hsmall δ hδ).1))
     (norm_le_zero_iff.1 (le_of_forall_pos_le_add fun δ hδ ↦ by simpa using (hsmall δ hδ).2))
+
+/-- **Orbit segments of different lengths in the box end apart from the fixed point.** Under the
+hypotheses of `SymplecticGeometry.eq_zero_of_flow_eq_self`, let `x` be a point of the box whose
+orbit segment over `[0, t']` lies in the box. If `Φ t x = Φ t' x` for some `0 ≤ t < t'`, then
+`Φ t x = 0`. -/
+theorem flow_eq_zero_of_flow_eq_flow [NormedSpace ℝ Eᵤ] [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
+    (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹)
+    {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) {t t' : ℝ}
+    (ht : 0 ≤ t) (htt' : t < t')
+    (hseg : ∀ u ∈ Icc 0 t', Φ u x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (heq : Φ t x = Φ t' x) : Φ t x = 0 := by
+  have hy := hseg t ⟨ht, htt'.le⟩
+  -- The orbit of `Φ t x` over `[0, t' - t]` is the orbit of `x` over `[t, t']`.
+  have hshift : ∀ u ≥ (0 : ℝ), Φ u (Φ t x) = Φ (u + t) x := fun u hu ↦
+    (hΦ.map_add u hu t ht x hx hy).symm
+  refine eq_zero_of_flow_eq_self hΦ hΦ₁ hk hm hmε (sub_pos.2 htt') (fun u hu ↦ ?_) ?_
+  · rw [hshift u hu.1]
+    exact hseg _ ⟨by linarith [hu.1], by linarith [hu.2]⟩
+  · rw [hshift _ (sub_pos.2 htt').le, sub_add_cancel, heq]
 
 /-- An orbit segment over `[0, n + b]`, `0 ≤ b ≤ 1`, lies in the box when it starts in the box and
 its points at the times `j + b`, `j ≤ n`, lie in the box, under the hypotheses of
