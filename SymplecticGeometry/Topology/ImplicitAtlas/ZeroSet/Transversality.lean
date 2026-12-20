@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Lift
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -49,6 +49,9 @@ statements the hypotheses of the implicit function theorem on a half-space,
 * `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`:
   on the half-space, at a point `(b, v)` of `Z_IJ` whose footprint is a regular point of `X_I`,
   `(f', P)` is onto, and, if `b` lies in the boundary of `B`, so is its restriction to `ker ℓ`.
+* `SectionThickeningIndex.zeroSetInChart_eq_halfSpace`: on the half-space, the zero set of `f_J`
+  in `range IB ×ˢ univ` (`SectionThickeningIndex.zeroSetInChart`) is the zero set of `f_J` in the
+  half-space `0 ≤ ℓ`.
 
 The boundary clause rests on the condition over the boundary in `SectionThickeningIndex.regLocus`:
 in the chart at `b`, the tangent space of the boundary is the hyperplane `y₀ = 0`
@@ -317,6 +320,18 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   rw [TauCeti.boundaryTangentSpace_eq_euclideanHalfSpaceBoundary] at hbd
   rw [ker_euclideanHalfSpaceProdFunctional]
   exact surjective_prod_sdiffL_comp_subtypeL_of_hasFDerivWithinAt h x hs hf' _ hbd
+
+omit [VectorBundle ℝ F V] in
+variable (s) in
+/-- For the half-space `𝓡∂ (d + 1)`, the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ` is its
+zero set in the half-space `{(y, v) | 0 ≤ y₀}`, written with the functional
+`euclideanHalfSpaceProdFunctional`. -/
+theorem zeroSetInChart_eq_halfSpace (J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V))
+    (b₀ : B) :
+    zeroSetInChart s J b₀ =
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p ∧ thickenedSectionInChart s J b₀ p = 0} := by
+  ext p
+  simp [range_modelWithCornersEuclideanHalfSpace]
 
 end HalfSpace
 

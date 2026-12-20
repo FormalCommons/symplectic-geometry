@@ -42,6 +42,10 @@ staircase product.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.mem_relativeTopCycles_orderedProdLex`: a chain of the product
+  whose function on finite sets is the signed staircase product of those of relative top cycles
+  of `K` and `L` is a relative top cycle of the product; in dimension `0` this needs no special
+  case.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_toFinsetFinsupp`: coherence of an
   orientation read on its function on finite sets.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_orderedProdLex`: a chain of the product
@@ -110,20 +114,20 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 omit [LinearOrder α] in
 /-- On a pre-complex `K` with finitely many vertices, each set in the support of the function
 that is `1` on each vertex is a vertex of `K`. -/
-theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : {v | {v} ∈ K}.Finite)
+theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : K.vertices.Finite)
     {s : Finset α} (hs : s ∈ (singletonIndicator hKfin.toFinset).support) : s ∈ K ∧ #s = 1 := by
   rw [support_singletonIndicator, mem_map] at hs
   obtain ⟨v, hv, rfl⟩ := hs
-  exact ⟨hKfin.mem_toFinset.1 hv, card_singleton v⟩
+  exact ⟨mem_vertices.1 (hKfin.mem_toFinset.1 hv), card_singleton v⟩
 
 omit [LinearOrder α] in
 /-- On a pre-complex `K` with finitely many vertices, the function that is `1` on each vertex
 takes the value `1` at each face of `K` with one element. -/
-theorem singletonIndicator_toFinset_apply_of_mem (hKfin : {v | {v} ∈ K}.Finite) {s : Finset α}
+theorem singletonIndicator_toFinset_apply_of_mem (hKfin : K.vertices.Finite) {s : Finset α}
     (hsK : s ∈ K) (hs : #s = 1) : singletonIndicator hKfin.toFinset s = 1 := by
   classical
   obtain ⟨v, rfl⟩ := card_eq_one.1 hs
-  simp [hKfin.mem_toFinset.2 hsK]
+  simp [hKfin.mem_toFinset.2 (mem_vertices.2 hsK)]
 
 /-! ### The support and the coefficients of the signed staircase product -/
 
@@ -171,6 +175,67 @@ theorem isUnit_staircaseProd_apply (hK : ∀ s ∈ K, #s ≤ k + 1) (hL : ∀ t 
   rw [hρe, staircaseProd_apply_staircaseFlag]
   exact ((hfu s hsK hsc).mul (hgu t htL htc)).mul (Units.isUnit _)
 
+/-- If the sets in the supports of `f` and `g` are faces of `K` and `L` with `k + 1` and `l + 1`
+elements, the signed staircase product `f ⊠ g` comes from an ordered `(k + l)`-chain of the
+staircase product `K.orderedProdLex L`. -/
+theorem staircaseProd_mem_range_toFinsetFinsupp (hf : ∀ s ∈ f.support, s ∈ K ∧ #s = k + 1)
+    (hg : ∀ t ∈ g.support, t ∈ L ∧ #t = l + 1) :
+    staircaseProd f g ∈ LinearMap.range (OrderedSimplicialChain.toFinsetFinsupp
+      (K := addSingletons (α ×ₗ β) (K.orderedProdLex L)) ℤ (k + l)) := by
+  refine OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff.2 fun ρ hρ ↦ ?_
+  obtain ⟨s, hs, t, ht, -, hρc⟩ :=
+    exists_image_ofLex_subset_product_of_mem_support_staircaseProd hρ
+  have := (hf s hs).2
+  have := (hg t ht).2
+  exact ⟨(mem_addSingletons _).2 (Or.inl (mem_orderedProdLex_of_mem_support_staircaseProd
+    (fun s hs ↦ (hf s hs).1) (fun t ht ↦ (hg t ht).1) hρ)), by omega⟩
+
+/-- Let `K` and `L` be pure of dimensions `k` and `l`, and let `f` and `g` be supported on faces
+of `K` and `L`, those of `f` with `k + 1` elements, with images under the face operator
+`flagFaceSum` supported on the boundary subcomplexes. Then the face operator sends the signed
+staircase product `f ⊠ g` to a function supported on the boundary subcomplex of
+`K.orderedProdLex L`, as a pseudomanifold of dimension `k + l`. -/
+theorem mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd (hK : K.IsPure k)
+    (hL : L.IsPure l) (hf : ∀ s ∈ f.support, s ∈ K ∧ #s = k + 1)
+    (hf' : ∀ s ∈ (flagFaceSum f).support, s ∈ K.pseudomanifoldBoundary k)
+    (hg : ∀ t ∈ g.support, t ∈ L)
+    (hg' : ∀ t ∈ (flagFaceSum g).support, t ∈ L.pseudomanifoldBoundary l)
+    {τ : Finset (α ×ₗ β)} (hτ : τ ∈ (flagFaceSum (staircaseProd f g)).support) :
+    τ ∈ (K.orderedProdLex L).pseudomanifoldBoundary (k + l) := by
+  classical
+  rw [flagFaceSum_staircaseProd fun s hs ↦ (hf s hs).2] at hτ
+  rw [mem_pseudomanifoldBoundary_orderedProdLex_iff hK hL]
+  rcases mem_union.1 (Finsupp.support_add hτ) with hτ | hτ
+  · have h := mem_orderedProdLex_of_mem_support_staircaseProd hf' hg hτ
+    exact ⟨orderedProdLex_mono (pseudomanifoldBoundary_le _ _) le_rfl h,
+      Or.inl (image_fst_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
+  · have h := mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1) hg'
+      (Finsupp.support_smul hτ)
+    exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
+      Or.inr (image_snd_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
+
+/-! ### Relative top cycles of the staircase product -/
+
+open OrderedSimplicialChain in
+/-- The Eilenberg–Zilber product of relative top cycles: if `K` and `L` are pure of dimensions
+`k` and `l`, and `z` and `w` are integral relative top cycles of `K` and `L`, then a
+`(k + l)`-chain of `K.orderedProdLex L` whose function on finite sets of vertices is the signed
+staircase product of those of `z` and `w` is a relative top cycle of `K.orderedProdLex L`. Such a
+chain exists, by `staircaseProd_mem_range_toFinsetFinsupp`. -/
+theorem mem_relativeTopCycles_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l)
+    {z : OrderedSimplicialChain (addSingletons α K) ℤ k} (hz : z ∈ K.relativeTopCycles ℤ k)
+    {w : OrderedSimplicialChain (addSingletons β L) ℤ l} (hw : w ∈ L.relativeTopCycles ℤ l)
+    {c : OrderedSimplicialChain (addSingletons (α ×ₗ β) (K.orderedProdLex L)) ℤ (k + l)}
+    (hc : toFinsetFinsupp ℤ (k + l) c =
+      staircaseProd (toFinsetFinsupp ℤ k z) (toFinsetFinsupp ℤ l w)) :
+    c ∈ (K.orderedProdLex L).relativeTopCycles ℤ (k + l) := by
+  have hzc := fun s hs ↦ mem_and_card_of_mem_support_of_mem_relativeTopCycles hz (σ := s) hs
+  rw [mem_relativeTopCycles_iff_toFinsetFinsupp] at hz hw ⊢
+  rw [hc]
+  exact ⟨fun ρ hρ ↦ mem_orderedProdLex_of_mem_support_staircaseProd hz.1 hw.1 hρ,
+    fun τ hτ ↦ mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd hK hL hzc
+      hz.2 hw.1 hw.2 hτ⟩
+
 /-! ### Coherent orientations of the staircase product -/
 
 /-- Let `K` and `L` be pure of dimensions `k` and `l` with `k + l = n + 1`, and let `f` and `g`
@@ -191,18 +256,10 @@ theorem isCoherentOrientation_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l)
   refine isCoherentOrientation_iff_toFinsetFinsupp.2
     ⟨fun _ ↦ mem_and_card_of_mem_support_toFinsetFinsupp c, ?_⟩
   rw [hc, ← hn]
-  refine ⟨fun ρ hρ hρc ↦ isUnit_staircaseProd_apply (fun _ h ↦ hK.card_le h)
-    (fun _ h ↦ hL.card_le h) hfu hgu hρ (by omega), fun τ hτ ↦ ?_⟩
-  rw [flagFaceSum_staircaseProd fun s hs ↦ (hf s hs).2] at hτ
-  rw [mem_pseudomanifoldBoundary_orderedProdLex_iff hK hL]
-  rcases mem_union.1 (Finsupp.support_add hτ) with hτ | hτ
-  · have h := mem_orderedProdLex_of_mem_support_staircaseProd hf' (fun t ht ↦ (hg t ht).1) hτ
-    exact ⟨orderedProdLex_mono (pseudomanifoldBoundary_le _ _) le_rfl h,
-      Or.inl (image_fst_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
-  · have h := mem_orderedProdLex_of_mem_support_staircaseProd (fun s hs ↦ (hf s hs).1) hg'
-      (Finsupp.support_smul hτ)
-    exact ⟨orderedProdLex_mono le_rfl (pseudomanifoldBoundary_le _ _) h,
-      Or.inr (image_snd_mem_of_mem_orderedProd (mem_orderedProdLex_iff.1 h))⟩
+  exact ⟨fun ρ hρ hρc ↦ isUnit_staircaseProd_apply (fun _ h ↦ hK.card_le h)
+    (fun _ h ↦ hL.card_le h) hfu hgu hρ (by omega),
+    fun τ hτ ↦ mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd hK hL hf hf'
+      (fun t ht ↦ (hg t ht).1) hg' hτ⟩
 
 /-- Under the hypotheses of `isCoherentOrientation_orderedProdLex`, the staircase product
 `K.orderedProdLex L` has a coherent orientation whose function on finite sets is the signed
@@ -215,14 +272,7 @@ theorem exists_isCoherentOrientation_orderedProdLex (hK : K.IsPure k) (hL : L.Is
     (hn : k + l = n + 1) :
     ∃ c, (K.orderedProdLex L).IsCoherentOrientation n c ∧
       OrderedSimplicialChain.toFinsetFinsupp ℤ (n + 1) c = staircaseProd f g := by
-  obtain ⟨c, hc⟩ := (OrderedSimplicialChain.mem_range_toFinsetFinsupp_iff
-    (K := addSingletons (α ×ₗ β) (K.orderedProdLex L)) (n := n + 1)).2 fun ρ hρ ↦ by
-      obtain ⟨s, hs, t, ht, -, hρc⟩ :=
-        exists_image_ofLex_subset_product_of_mem_support_staircaseProd hρ
-      have := (hf s hs).2
-      have := (hg t ht).2
-      exact ⟨(mem_addSingletons _).2 (Or.inl (mem_orderedProdLex_of_mem_support_staircaseProd
-        (fun s hs ↦ (hf s hs).1) (fun t ht ↦ (hg t ht).1) hρ)), by omega⟩
+  obtain ⟨c, hc⟩ := hn ▸ staircaseProd_mem_range_toFinsetFinsupp hf hg
   exact ⟨c, isCoherentOrientation_orderedProdLex hK hL hf hfu hf' hg hgu hg' hn hc, hc⟩
 
 /-- Coherent orientations of `K`, pure of dimension `m + 1`, and of `L`, pure of dimension
@@ -245,7 +295,7 @@ pure of dimension `p + 1`, gives one of the staircase product `K.orderedProdLex 
 on finite sets is the signed staircase product of the function that is `1` on each vertex of `K`
 and that of the orientation of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_left {p : ℕ}
-    (hK : K.IsPure 0) (hKfin : {v | {v} ∈ K}.Finite) (hL : L.IsPure (p + 1))
+    (hK : K.IsPure 0) (hKfin : K.vertices.Finite) (hL : L.IsPure (p + 1))
     {cL : OrderedSimplicialChain (addSingletons β L) ℤ (p + 1)}
     (hcL : L.IsCoherentOrientation p cL) :
     ∃ c, (K.orderedProdLex L).IsCoherentOrientation p c ∧
@@ -264,7 +314,7 @@ on finite sets is the signed staircase product of that of the orientation of `K`
 that is `1` on each vertex of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_right {m : ℕ}
     (hK : K.IsPure (m + 1)) {cK : OrderedSimplicialChain (addSingletons α K) ℤ (m + 1)}
-    (hcK : K.IsCoherentOrientation m cK) (hL : L.IsPure 0) (hLfin : {v | {v} ∈ L}.Finite) :
+    (hcK : K.IsCoherentOrientation m cK) (hL : L.IsPure 0) (hLfin : L.vertices.Finite) :
     ∃ c, (K.orderedProdLex L).IsCoherentOrientation m c ∧
       OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) c =
         staircaseProd (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK)
