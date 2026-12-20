@@ -23,7 +23,14 @@ its value `u z` at the point:
   fixed `z` it is `C¹` in `y`, read in the trivializations of the tangent bundle of `M`. Nothing is
   asked of its dependence on `z`;
 * `SymplecticGeometry.StableMap.Perturbation.ofPointwise`: from such a family, the perturbation
-  with parameters `e : ℝ` given by `η u z e = e • T z (u z)`.
+  with parameters `e : ℝ` given by `η u z e = e • T z (u z)`;
+* `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear`: from terms `T z y e` linear in a
+  parameter `e` of a finite-dimensional space `E`, each `e` giving such a family, the
+  perturbation with parameters in `E` given by `η u z e = T z (u z) e`: the sum, over a basis of
+  `E`, of the perturbations of the basis vectors read on the coordinates
+  (`SymplecticGeometry.StableMap.Perturbation.comp`). Such families are closed under sums and real
+  multiples (`SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm.add`,
+  `IsPointwiseTerm.smul`, `IsPointwiseTerm.sum`).
 
 Its derivative along a smooth family of maps is read in the extended chart of `M` at `u 0 z`, in
 which, near `t = 0`, the term is `e t • R (u t z)` for the reading `R` of `T z` in the
@@ -44,8 +51,9 @@ complex structure `J` of `M`, such terms read at a point give families of the fi
   `η u ⟨i, x⟩ e = e • ν i (x, u ⟨i, x⟩)`;
 * `SymplecticGeometry.StableMap.Perturbation.ofInhomogeneousTerms`: from a finite family
   `ν a i` of such terms, the perturbation with parameters `e : κ → ℝ` given by
-  `η u ⟨i, x⟩ e = ∑ a, e a • ν a i (x, u ⟨i, x⟩)`, the sum of the terms of the first kind read on
-  the coordinates of `e` (`SymplecticGeometry.StableMap.Perturbation.comp`).
+  `η u ⟨i, x⟩ e = ∑ a, e a • ν a i (x, u ⟨i, x⟩)`, built by
+  `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear` from the terms
+  `∑ a, e a • ν a i (x, y)`, linear in `e`.
 
 ## References
 
@@ -188,6 +196,79 @@ theorem ofPointwise_toFun_apply
     (ofPointwise hT).toFun u z e = e • T z (u z) :=
   (rfl)
 
+namespace IsPointwiseTerm
+
+variable {T T' : ∀ (z : Σ i, C i) (y : M), TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+
+variable (C J) in
+/-- The zero terms are pointwise terms. -/
+theorem zero : IsPointwiseTerm J fun (z : Σ i, C i) (y : M) ↦
+    (0 : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y) where
+  isComplexAntilinear _ _ := by
+    rw [ContinuousLinearMap.toLinearMap_zero]
+    exact isComplexAntilinear_zero
+  contMDiffOn_continuousLinearMapAt_comp _ _ :=
+    contMDiffOn_const.congr fun _ _ ↦ ContinuousLinearMap.comp_zero _
+
+/-- The sum of two families of pointwise terms is a family of pointwise terms. -/
+theorem add (hT : IsPointwiseTerm J T) (hT' : IsPointwiseTerm J T') :
+    IsPointwiseTerm J fun z y ↦ T z y + T' z y where
+  isComplexAntilinear z y := by
+    rw [ContinuousLinearMap.toLinearMap_add]
+    exact (hT.isComplexAntilinear z y).add (hT'.isComplexAntilinear z y)
+  contMDiffOn_continuousLinearMapAt_comp z y₀ :=
+    ((hT.contMDiffOn_continuousLinearMapAt_comp z y₀).add
+      (hT'.contMDiffOn_continuousLinearMapAt_comp z y₀)).congr fun _ _ ↦
+        ContinuousLinearMap.comp_add _ _ _
+
+/-- A real multiple of a family of pointwise terms is a family of pointwise terms. -/
+theorem smul (hT : IsPointwiseTerm J T) (c : ℝ) : IsPointwiseTerm J fun z y ↦ c • T z y where
+  isComplexAntilinear z y := by
+    rw [ContinuousLinearMap.toLinearMap_smul]
+    exact (hT.isComplexAntilinear z y).smul c
+  contMDiffOn_continuousLinearMapAt_comp z y₀ :=
+    ((contMDiffOn_const (c := c) (I' := 𝓘(ℝ))).smul
+      (hT.contMDiffOn_continuousLinearMapAt_comp z y₀)).congr fun _ _ ↦
+      ContinuousLinearMap.comp_smul _ _ _
+
+/-- A finite sum of families of pointwise terms is a family of pointwise terms. -/
+theorem sum {κ : Type*} (s : Finset κ)
+    {T : κ → ∀ (z : Σ i, C i) (y : M), TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : ∀ a ∈ s, IsPointwiseTerm J (T a)) :
+    IsPointwiseTerm J fun z y ↦ ∑ a ∈ s, T a z y := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simpa using zero C J
+  | insert a s ha ih =>
+    simp only [Finset.sum_insert ha]
+    exact (hT a (Finset.mem_insert_self a s)).add
+      (ih fun b hb ↦ hT b (Finset.mem_insert_of_mem hb))
+
+end IsPointwiseTerm
+
+/-- The **perturbation term of pointwise terms linear in a parameter**: for terms
+`T z y : E →ₗ[ℝ] (T_z C →L[ℝ] T_y M)` linear in a parameter `e` of a finite-dimensional space `E`,
+each `e` giving pointwise terms, the perturbation term with parameters in `E` given by
+`η u z e = T z (u z) e`. It is the sum, over the basis `Module.finBasis ℝ E`, of the perturbation
+terms of the basis vectors (`Perturbation.ofPointwise`) read on the coordinates. -/
+def ofPointwiseLinear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    {T : ∀ (z : Σ i, C i) (y : M), E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : ∀ e, IsPointwiseTerm J fun z y ↦ T z y e) : Perturbation C E J :=
+  ∑ k, (ofPointwise (hT (Module.finBasis ℝ E k))).comp
+    (LinearMap.toContinuousLinearMap ((Module.finBasis ℝ E).coord k))
+
+/-- The value of the perturbation term of pointwise terms `T z y` linear in a parameter:
+`η u z e = T z (u z) e`. -/
+@[simp]
+theorem ofPointwiseLinear_toFun_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E]
+    {T : ∀ (z : Σ i, C i) (y : M), E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : ∀ e, IsPointwiseTerm J fun z y ↦ T z y e) (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
+    (ofPointwiseLinear hT).toFun u z e = T z (u z) e := by
+  set B := Module.finBasis ℝ E
+  conv_rhs => rw [← B.sum_repr e, map_sum]
+  simp [ofPointwiseLinear, B, sum_apply]
+
 /-- The inhomogeneous terms `ν i` on the components `C i` of the normalization, read at the
 points `z = ⟨i, x⟩`, are pointwise terms: `T z y = ν i (x, y)`. -/
 theorem isPointwiseTerm_tangentHom (hn : 1 ≤ n) (ν : ∀ i, ComponentInhomogeneousTerm C J n i) :
@@ -216,13 +297,16 @@ theorem ofInhomogeneousTerm_toFun_apply (hn : 1 ≤ n) (ν : ∀ i, ComponentInh
     (ofInhomogeneousTerm hn ν).toFun u z e = e • (ν z.1).val.tangentHom (z.2, u z) := by
   rw [ofInhomogeneousTerm, ofPointwise_toFun_apply]
 
-
 /-- The **perturbation term of a finite family of inhomogeneous terms** `ν a i` on the
 components `C i` of the normalization: with parameters `e : κ → ℝ`,
-`η u ⟨i, x⟩ e = ∑ a, e a • ν a i (x, u ⟨i, x⟩)`. -/
+`η u ⟨i, x⟩ e = ∑ a, e a • ν a i (x, u ⟨i, x⟩)`. It is the perturbation term of the pointwise
+terms `∑ a, e a • ν a i (x, y)`, linear in `e` (`Perturbation.ofPointwiseLinear`). -/
 def ofInhomogeneousTerms {κ : Type*} [Fintype κ] (hn : 1 ≤ n)
     (ν : κ → ∀ i, ComponentInhomogeneousTerm C J n i) : Perturbation C (κ → ℝ) J :=
-  ∑ a, (ofInhomogeneousTerm hn (ν a)).comp (ContinuousLinearMap.proj a)
+  ofPointwiseLinear (T := fun z y ↦
+      Fintype.linearCombination ℝ fun a ↦ (ν a z.1).val.tangentHom (z.2, y)) fun e ↦ by
+    simpa only [Fintype.linearCombination_apply] using
+      IsPointwiseTerm.sum Finset.univ fun a _ ↦ (isPointwiseTerm_tangentHom hn (ν a)).smul (e a)
 
 /-- The value of the perturbation term of a finite family of inhomogeneous terms `ν a i`:
 `η u ⟨i, x⟩ e = ∑ a, e a • ν a i (x, u ⟨i, x⟩)`. -/
@@ -231,8 +315,7 @@ theorem ofInhomogeneousTerms_toFun_apply {κ : Type*} [Fintype κ] (hn : 1 ≤ n
     (ν : κ → ∀ i, ComponentInhomogeneousTerm C J n i) (u : (Σ i, C i) → M) (z : Σ i, C i)
     (e : κ → ℝ) :
     (ofInhomogeneousTerms hn ν).toFun u z e = ∑ a, e a • (ν a z.1).val.tangentHom (z.2, u z) := by
-  rw [ofInhomogeneousTerms, toFun_sum, sum_apply]
-  simp
+  rw [ofInhomogeneousTerms, ofPointwiseLinear_toFun_apply, Fintype.linearCombination_apply]
 
 end Perturbation
 
