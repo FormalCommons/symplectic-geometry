@@ -173,20 +173,6 @@ variable {n : ℕ} (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Sp
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {f : StrongDual ℝ E} (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M]
 
-omit [T2Space M] [FiniteDimensional ℝ E] in
-/-- **The boundary of a space charted on a half-space is a tame boundary subset.** For `M`
-charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space of dimension
-`n + 1`, read in `EuclideanHalfSpace (n + 1)` through
-`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`, the boundary for the half-space model
-`f.halfSpaceModelWithCorners hf` is a tame boundary subset. -/
-theorem isTameBoundarySubset_boundary_halfSpaceModelWithCorners
-    (hn : Module.finrank ℝ E = n + 1) :
-    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
-    IsTameBoundarySubset n ((f.halfSpaceModelWithCorners hf).boundary M) := by
-  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
-  rw [← ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M]
-  exact isTameBoundarySubset_boundary (n := n) M
-
 /-- **The boundary map of the orientation sheaf.** For a Hausdorff space `M` charted on the
 half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension `n + 1`, with
 the half-space model `I = f.halfSpaceModelWithCorners hf` and its boundary `∂M` charted on
@@ -215,8 +201,7 @@ def orientationSheafBoundaryMap (hn : Module.finrank ℝ E = n + 1) :
       exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
     relativeConeHomologyZeroSheafBoundaryMap k
       (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
-      (by have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[ℝ] ℝ))
-            (fun h ↦ hf (ContinuousLinearMap.coe_injective h)); omega)
+      (f.finrank_ker_eq_of_ne_zero hf hn)
 
 /-- `orientationSheafBoundaryMap` is `orientationSheafRelativeConeIso` followed by the boundary
 map `relativeConeHomologyZeroSheafBoundaryMap` of the relative cone at `N = ∂M`. -/
@@ -230,8 +215,7 @@ theorem orientationSheafBoundaryMap_def (hn : Module.finrank ℝ E = n + 1) :
           exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
         relativeConeHomologyZeroSheafBoundaryMap k
           (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
-          (by have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[ℝ] ℝ))
-                (fun h ↦ hf (ContinuousLinearMap.coe_injective h)); omega) :=
+          (f.finrank_ker_eq_of_ne_zero hf hn) :=
   (rfl)
 
 /-- **The boundary map of the orientation sheaf is an isomorphism on stalks at boundary
