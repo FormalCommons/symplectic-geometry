@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZeroPullback
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
 
 /-!
 # The cohomology sheaf of the relative cone on `OnePoint X`
@@ -110,7 +110,20 @@ def relativeConeOnePointHomologyZeroSheaf (hX : IsClosed X) (hN : IsTameBoundary
   have := hX.weaklyLocallyCompactSpace
   (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf
 
+/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf
+`TopCat.KPresheaf.IsPure.homologyZeroSheaf` of the pure relative cone on `OnePoint X`. -/
 lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroSheaf S hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf :=
+  (rfl)
+
+/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf that corresponds, under the
+equivalence of sheaves and K-sheaves, to the K-sheaf
+`relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
+lemma relativeConeOnePointHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeOnePointHomologyZeroSheaf S hX hN =
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
@@ -119,17 +132,8 @@ lemma relativeConeOnePointHomologyZeroSheaf_def (hX : IsClosed X)
         (relativeConeOnePointHomologyZeroKSheaf S hX hN) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
-  (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
-
-/-- `relativeConeOnePointHomologyZeroSheaf S hX hN` is the sheaf
-`TopCat.KPresheaf.IsPure.homologyZeroSheaf` of the pure relative cone on `OnePoint X`. -/
-lemma relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf (hX : IsClosed X)
-    (hN : IsTameBoundarySubset n N) :
-    relativeConeOnePointHomologyZeroSheaf S hX hN =
-      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      have := hX.weaklyLocallyCompactSpace
-      (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf :=
-  (rfl)
+  (relativeConeOnePointHomologyZeroSheaf_def S hX hN).trans
+    (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheaf_def
 
 /-- The presheaf underlying `relativeConeOnePointHomologyZeroSheaf S hX hN` is the presheaf of
 the K-sheaf `relativeConeOnePointHomologyZeroKSheaf S hX hN`. -/
@@ -198,13 +202,13 @@ def relativeConeOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X)
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   have := hX.weaklyLocallyCompactSpace
   (TopCat.Sheaf.pullback _ _).mapIso
-      (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf S hX hN)) ≪≫
+      (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
     (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheafPullbackIso
       (isPure_relativeConeKPresheafOf_coeOrderHom S hN) OnePoint.coeHom_injective
       Subtype.val_injective
       (pullback_obj_relativeConeKPresheafOf_coeOrderHom S X N (n + 1)).symm ≪≫
     (TopCat.Sheaf.pullback _ _).mapIso
-      (eqToIso (relativeConeHomologyZeroSheaf_eq_homologyZeroSheaf S hN).symm)
+      (eqToIso (relativeConeHomologyZeroSheaf_def S hN).symm)
 
 lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
@@ -212,13 +216,13 @@ lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       have := hX.weaklyLocallyCompactSpace
       (TopCat.Sheaf.pullback _ _).mapIso
-          (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_homologyZeroSheaf S hX hN)) ≪≫
+          (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
         (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheafPullbackIso
           (isPure_relativeConeKPresheafOf_coeOrderHom S hN) OnePoint.coeHom_injective
           Subtype.val_injective
           (pullback_obj_relativeConeKPresheafOf_coeOrderHom S X N (n + 1)).symm ≪≫
         (TopCat.Sheaf.pullback _ _).mapIso
-          (eqToIso (relativeConeHomologyZeroSheaf_eq_homologyZeroSheaf S hN).symm) :=
+          (eqToIso (relativeConeHomologyZeroSheaf_def S hN).symm) :=
   (rfl)
 
 end SymplecticGeometry

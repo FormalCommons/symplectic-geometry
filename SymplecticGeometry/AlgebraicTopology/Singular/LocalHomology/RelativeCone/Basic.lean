@@ -10,7 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainM
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
@@ -103,7 +103,7 @@ for the cone along any support map and used for both cones.
   `x` with the cohomology in degree `0` of the cone on `{x}` (`TopCat.KSheaf.stalkIso`), and
   `SymplecticGeometry.germ_relativeConeHomologyZeroSheafStalkIso_hom` says that it sends a germ to
   the restriction of its section to `{x}`. These are the constructions of
-  `SymplecticGeometry/Topology/Sheaves/KSheaf/Pure/HomologyZero.lean` for any pure K-presheaf
+  `SymplecticGeometry/Topology/Sheaves/KSheaf/Pure/HomologyZero/Basic.lean` for any pure K-presheaf
   (`TopCat.KPresheaf.IsPure.homologyZeroKSheaf`), applied to the cone on `M`.
 
 ## Main results
@@ -616,21 +616,25 @@ def relativeConeHomologyZeroSheaf (hN : IsTameBoundarySubset n N) :
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf
 
+/-- `relativeConeHomologyZeroSheaf S hN` is the sheaf `TopCat.KPresheaf.IsPure.homologyZeroSheaf`
+of the pure relative cone on `M`. -/
 lemma relativeConeHomologyZeroSheaf_def (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroSheaf S hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf :=
+  (rfl)
+
+/-- `relativeConeHomologyZeroSheaf S hN` is the sheaf that corresponds, under the equivalence of
+sheaves and K-sheaves, to the K-sheaf `relativeConeHomologyZeroKSheaf S hN`. -/
+lemma relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+    (hN : IsTameBoundarySubset n N) :
     relativeConeHomologyZeroSheaf S hN =
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of M)).inverse.obj
         (relativeConeHomologyZeroKSheaf S hN) :=
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def
-
-/-- `relativeConeHomologyZeroSheaf S hN` is the sheaf `TopCat.KPresheaf.IsPure.homologyZeroSheaf`
-of the pure relative cone on `M`. -/
-lemma relativeConeHomologyZeroSheaf_eq_homologyZeroSheaf (hN : IsTameBoundarySubset n N) :
-    relativeConeHomologyZeroSheaf S hN =
-      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf :=
-  (rfl)
+  (relativeConeHomologyZeroSheaf_def S hN).trans
+    (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def
 
 /-- The stalk at `x` of `relativeConeHomologyZeroSheaf S hN` is the cohomology in degree `0` of
 the mapping cone of `C_(n + 1 - •)(N, N ∖ {x}) ⟶ C_(n + 1 - •)(M, M ∖ {x})`. -/

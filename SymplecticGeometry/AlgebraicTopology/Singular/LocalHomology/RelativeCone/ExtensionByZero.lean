@@ -150,7 +150,8 @@ def relativeConeHomologyZeroIso (hE : Module.finrank ℝ E = n + 1)
     (ObjectProperty.ι _).mapIso
       (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
         (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-          (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+          (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ hX
+            hN).symm ≪≫
             relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
     eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _)
 
@@ -164,7 +165,8 @@ lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
         (ObjectProperty.ι _).mapIso
           (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
             (TopCat.sheafEquivKSheaf _ _).functor.mapIso
-              (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+              (eqToIso (relativeConeOnePointHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ hX
+                hN).symm ≪≫
                 relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
         eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _) :=
   (rfl)

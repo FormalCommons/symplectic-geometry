@@ -179,7 +179,7 @@ def relativeConeHomologyZeroSheafBoundaryMap (hN : IsTameBoundarySubset n N)
         (orientationSheaf k N 𝓘(ℝ, E)) :=
   haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   haveI := ChartedSpace.locallyCompactSpace E N
-  eqToHom (relativeConeHomologyZeroSheaf_def _ hN) ≫
+  eqToHom (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ hN) ≫
   (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
       (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
     ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _
@@ -192,7 +192,7 @@ lemma relativeConeHomologyZeroSheafBoundaryMap_def (hN : IsTameBoundarySubset n 
     relativeConeHomologyZeroSheafBoundaryMap k hN hE =
       haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       haveI := ChartedSpace.locallyCompactSpace E N
-      eqToHom (relativeConeHomologyZeroSheaf_def _ hN) ≫
+      eqToHom (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj _ hN) ≫
       (TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of M)).inverse.map
           (relativeConeHomologyZeroKSheafBoundaryMap k hN hE) ≫
         ((TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso _

@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pullback
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Basic
 
 /-!
 # Pullbacks of the degree-`0` sheaf of a pure K-presheaf
