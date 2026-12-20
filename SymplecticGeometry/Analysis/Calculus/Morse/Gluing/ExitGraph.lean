@@ -28,12 +28,6 @@ linear box of Tau Ceti's `Analysis/Calculus/Morse/Gluing/Corner.lean`, whose str
 `TauCeti.hasStrictFDerivAt_toLp_smul_smul` gives the control used there: here Lipschitz bounds take
 the place of that derivative.
 
-## Main definitions
-
-* `SymplecticGeometry.boxExits Φ r ρ₀ t g`: the exits of the entrance disc `{(g w, w)}` after the
-  transit time `t`, that is, the points `Φ t (g w, w)` whose orbit segment over `[0, t]` stays in
-  the box.
-
 ## Main results
 
 * `SymplecticGeometry.image_closedBall_eq_boxExits`: a map whose graph over the ball of `Eᵤ`
@@ -83,44 +77,6 @@ namespace SymplecticGeometry
 
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ] [NormedSpace ℝ Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The exits of an entrance disc through the box after the transit time `t`: the points
-`Φ t (g w, w)`, `w` in the ball of radius `ρ₀` of `Eᵤ`, whose orbit segment over `[0, t]` lies in
-the box `‖x‖, ‖y‖ ≤ r`.
-
-For `t < 0` the condition on the orbit segment is empty; the results about these sets take
-`t ≥ 0`. -/
-def boxExits (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r ρ₀ t : ℝ) (g : Eᵤ → Eₛ) : Set (Eₛ × Eᵤ) :=
-  {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-    (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-      Φ t (g w, w) = x}
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The conditions defining the exits of an entrance disc through the box. -/
-@[simp]
-theorem mem_boxExits {ρ₀ t : ℝ} {g : Eᵤ → Eₛ} {x : Eₛ × Eᵤ} :
-    x ∈ boxExits Φ r ρ₀ t g ↔ ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-      (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
-        Φ t (g w, w) = x :=
-  Iff.rfl
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- For a nonnegative transit time, the exits of an entrance disc lie in the box. -/
-theorem boxExits_subset {ρ₀ t : ℝ} (ht : 0 ≤ t) (g : Eᵤ → Eₛ) :
-    boxExits Φ r ρ₀ t g ⊆ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by
-  intro x hx
-  obtain ⟨w, -, hseg, rfl⟩ := mem_boxExits.1 hx
-  exact hseg t ⟨ht, le_rfl⟩
-
-omit [NormedSpace ℝ Eᵤ] in
-/-- The exit point of a glued pair with transit time in `I` is an exit of the entrance disc for
-some transit time in `I`. -/
-theorem exists_snd_mem_boxExits_of_mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ}
-    {h : Eₛ → Eᵤ} {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h) :
-    ∃ t ∈ I, q.2 ∈ boxExits Φ r ρ₀ t g := by
-  obtain ⟨t, ht, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hq
-  exact ⟨t, ht, w, hw, hseg, heq⟩
 
 /-- **A graph of exits contains every exit.** Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r`
 whose time-`s` maps, `0 < s ≤ 1`, satisfy `SymplecticGeometry.FlowConeEstimates` with slope bound
@@ -177,7 +133,7 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
   -- The graph of the λ-lemma is the graph of `h₀`.
   have hhg : EqOn h₀ g (closedBall 0 r) := fun z hz ↦ by
     have hmem : (g z, z) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r :=
-      hgraph ▸ mem_boxExits.2 (horb z hz)
+      hgraph ▸ horb z hz
     obtain ⟨z', -, hz'⟩ := hmem
     obtain ⟨h1, rfl⟩ := Prod.mk.inj hz'
     exact h1
