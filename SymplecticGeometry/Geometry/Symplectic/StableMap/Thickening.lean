@@ -405,8 +405,8 @@ theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
       (φ.trans (α.chart.fibreIso γ b)) w = (α.chart.fibreIso γ b).toIso (φ w) := by
     rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
   by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u (by
-      rwa [hψ z, Iso.apply_mem_flagPointSet_iff])]
+  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
   obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
   ext v
   -- Generalize the point over `γ • b` and the vector there, which the dependent types fix.
