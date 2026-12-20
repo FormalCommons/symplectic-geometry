@@ -18,6 +18,8 @@ Supplements to `Mathlib/Data/Set/Prod.lean`.
   injective on `T ×ˢ A` exactly when every slice `g (q, ·)` with `q ∈ T` is injective on `A`.
 * `Set.preimage_fst_compl_singleton_subset_compl_singleton`: the points whose first coordinate
   differs from `x` lie in the complement of `(x, y)`.
+* `Set.preimage_prodMap_singleton_subset`: if `f ⁻¹' {x'} ⊆ {x}` and `g ⁻¹' {y'} ⊆ {y}`, then
+  `Prod.map f g ⁻¹' {(x', y')} ⊆ {(x, y)}`.
 -/
 
 public section
@@ -38,6 +40,13 @@ theorem injOn_fst_prod_iff {α β γ : Type*} {g : α × β → γ} {T : Set α}
 theorem preimage_fst_compl_singleton_subset_compl_singleton {α β : Type*} (x : α) (y : β) :
     Prod.fst ⁻¹' ({x}ᶜ : Set α) ⊆ ({(x, y)}ᶜ : Set (α × β)) :=
   fun _ hp h ↦ hp (congrArg Prod.fst h)
+
+/-- If the preimages of `x'` under `f` and of `y'` under `g` lie in `{x}` and `{y}`, then the
+preimage of `(x', y')` under `Prod.map f g` lies in `{(x, y)}`. -/
+theorem preimage_prodMap_singleton_subset {α β γ δ : Type*} {f : α → γ} {g : β → δ} {x : α}
+    {x' : γ} {y : β} {y' : δ} (hf : f ⁻¹' {x'} ⊆ {x}) (hg : g ⁻¹' {y'} ⊆ {y}) :
+    Prod.map f g ⁻¹' {(x', y')} ⊆ {(x, y)} := by
+  simpa only [← singleton_prod_singleton, preimage_prod_map_prod] using prod_mono hf hg
 
 end Set
 
