@@ -76,18 +76,15 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
   (k : Type w) [Ring k]
 
 variable (n) (I) (X N) in
-/-- The sheaf `f_! i^* j_! j^* 𝔬` on `OnePoint X`, for subsets `X` and `N` of `M`: the orientation
-sheaf `𝔬 = orientationSheaf k M I` restricted to the open subset `W = M° ∪ int N`
-(`ModelWithCorners.interiorUnionInteriorOpens`, with `M°` the interior of `M` for `𝓡∂ (n + 1)`),
-extended by zero along the inclusion `j : W → M`, pulled back along the inclusion `i : X → M`,
-and extended by zero along the open embedding `f = OnePoint.coeHom X : X → OnePoint X`. -/
+/-- The sheaf `f_! i^* j_! j^* 𝔬` on `OnePoint X`, for subsets `X` and `N` of `M`: the sheaf
+`interiorUnionOrientationSheaf n N I k = j_! j^* 𝔬` on `M`, the orientation sheaf
+`𝔬 = orientationSheaf k M I` restricted to `W = M° ∪ int N` and extended by zero along the
+inclusion `j : W → M`, pulled back along the inclusion `i : X → M`, and extended by zero along
+the open embedding `f = OnePoint.coeHom X : X → OnePoint X`. -/
 def relativeConeOrientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
   (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
     ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-      ((((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).extendByZero
-          (ModuleCat.{w} k)).obj
-        (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-          Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I))))
+      (interiorUnionOrientationSheaf n N I k))
 
 variable (n) (I) (X N) in
 lemma relativeConeOrientationSheaf_def :
@@ -95,10 +92,7 @@ lemma relativeConeOrientationSheaf_def :
       (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
         ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
             (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          ((((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).extendByZero
-              (ModuleCat.{w} k)).obj
-            (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
-              Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)))) :=
+          (interiorUnionOrientationSheaf n N I k)) :=
   (rfl)
 
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` is `f_! i^* j_! j^* 𝔬`.** For a

@@ -37,6 +37,8 @@ pairs.
   maps of ambient spaces are homotopic through maps sending the subspace of `P` into `A`. It
   combines `TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap` with `TopPair.ofSubsetHomotopy`, so
   that the source may be any pair and not only one of the form `(X, A)`.
+  `TopPair.Homotopy.ofHomotopyFst` is the homotopy of maps of pairs itself, built from the
+  homotopy of ambient spaces, with `TopPair.Homotopy.ofHomotopyFst_fst`.
 * `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given by
   nested subsets `s ⊆ t`, which `TopPair.ofSubsetPreimageValIso` identifies with a pair of the
   form `(t, A)`.
@@ -52,6 +54,11 @@ pairs.
   of the preimage of `Y` in `W` and its complement of `y`, as subsets of `W`.
 * `TopPair.ofSubsetComplSingletonSubtypeValMap`: for a point `p` of a subset `A` of `M`, the
   inclusion of the pair `(A, A ∖ {p})` into `(M, M ∖ {p})`.
+* `TopPair.inclusionToCompl`: for subsets `B`, `K` and `A` of `M` with `B ∩ A ⊆ K`, the
+  inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)`, determined by its map of ambient spaces, the
+  inclusion `B ⊆ M` (`TopPair.eq_inclusionToCompl`). For `K = A` and `B` a preimage it is Tau
+  Ceti's `TopCat.restrictPreimagePairMap`
+  (`TopPair.inclusionToCompl_eq_restrictPreimagePairMap`).
 * `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
   subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
   two iterated products of three pairs.
@@ -184,6 +191,33 @@ theorem homotopic_of_homotopy_fst {φ ψ : P ⟶ ofSubset A}
     Homotopic φ ψ := by
   rw [← isoOfSubsetRange_hom_comp_ofSubsetMap φ, ← isoOfSubsetRange_hom_comp_ofSubsetMap ψ]
   exact ⟨(ofSubsetHomotopy F hF).comp (Homotopy.refl _)⟩
+
+/-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (X, A)` that
+keeps the subspace of `P` inside `A` at every time is a homotopy of maps of pairs; on the
+subspace of `P` it is `F` restricted. This is the data behind `TopPair.homotopic_of_homotopy_fst`.
+-/
+def Homotopy.ofHomotopyFst {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ where
+  fst := F
+  snd :=
+    { toFun p := ⟨F (p.1, P.map p.2), hF p.1 p.2⟩
+      continuous_toFun := (F.continuous.comp
+        (continuous_fst.prodMk (P.map.hom.continuous.comp continuous_snd))).subtype_mk _
+      map_zero_left s := Subtype.ext <| (F.apply_zero _).trans (Hom.w_apply φ s).symm
+      map_one_left s := Subtype.ext <| (F.apply_one _).trans (Hom.w_apply ψ s).symm }
+  -- Both sides send `(s, t)` to `F (t, s)`: the second homotopy is `F` on the subspace.
+  w := by
+    ext p
+    rfl
+
+/-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFst F hF` is `F`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFst_fst {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) :
+    (Homotopy.ofHomotopyFst F hF).fst = F :=
+  (rfl)
 
 /-- Two maps of pairs `φ ψ : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are homotopic as maps
 of pairs as soon as their maps of ambient spaces are homotopic through maps which send the
@@ -352,6 +386,73 @@ theorem ofSubsetComplSingletonSubtypeValMap_fst_apply (p x : A) :
   rw [ofSubsetComplSingletonSubtypeValMap_fst, TopCat.ofHom_apply, ContinuousMap.subtypeVal_apply]
 
 end ComplSingletonSubtypeVal
+
+section InclusionToCompl
+
+variable {M : Type w} [TopologicalSpace M] {B K A : Set M}
+
+open Set
+
+/-- For subsets `B`, `K` and `A` of a space `M` with `B ∩ A ⊆ K`, the inclusion of pairs
+`(B, B ∖ K) ⟶ (M, M ∖ A)`: the identity of `B`, as a map of pairs onto `(B, B ∖ A)`, followed by
+Tau Ceti's `TopCat.restrictPreimagePairMap` for the identity of `M`. -/
+def inclusionToCompl (hA : B ∩ A ⊆ K) :
+    ofInclusion (X := TopCat.of M) (inter_subset_left : B ∩ Kᶜ ⊆ B) ⟶
+      ofSubset (Aᶜ : Set (TopCat.of M)) :=
+  ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) inter_subset_left
+      (inter_subset_left : id ⁻¹' B ∩ Aᶜ ⊆ id ⁻¹' B) (ContinuousMap.id B)
+      (fun x hx ↦ mem_inter x.property fun hxA ↦ hx.2 (hA ⟨x.property, hxA⟩)) ≫
+    TopCat.restrictPreimagePairMap (X := TopCat.of M) (id : M → M) (Aᶜ : Set M) B
+
+theorem inclusionToCompl_def (hA : B ∩ A ⊆ K) :
+    inclusionToCompl hA =
+      ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) inter_subset_left
+          (inter_subset_left : id ⁻¹' B ∩ Aᶜ ⊆ id ⁻¹' B) (ContinuousMap.id B)
+          (fun (x : B) (hx : (x : M) ∈ B ∩ Kᶜ) ↦
+            mem_inter x.property fun hxA ↦ hx.2 (hA ⟨x.property, hxA⟩)) ≫
+        TopCat.restrictPreimagePairMap (X := TopCat.of M) (id : M → M) (Aᶜ : Set M) B :=
+  (rfl)
+
+/-- The map of ambient spaces of `inclusionToCompl` is the inclusion `B ⊆ M`. -/
+theorem inclusionToCompl_fst (hA : B ∩ A ⊆ K) :
+    Hom.fst (inclusionToCompl hA) = TopCat.ofHom (ContinuousMap.subtypeVal B) := by
+  rw [inclusionToCompl_def, Hom.fst_comp, ofInclusionMap_fst, TopCat.restrictPreimagePairMap_fst,
+    TopCat.ofHom_id]
+  exact Category.id_comp _
+
+/-- The map of ambient spaces of `inclusionToCompl` sends a point of `B` to itself in `M`. -/
+theorem inclusionToCompl_fst_apply (hA : B ∩ A ⊆ K) (x : B) :
+    Hom.fst (inclusionToCompl hA) x = x.val := by
+  rw [inclusionToCompl_fst, TopCat.ofHom_apply, ContinuousMap.subtypeVal_apply]
+
+/-- A map of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)` whose map of ambient spaces is the inclusion
+`B ⊆ M` is `inclusionToCompl`. -/
+theorem eq_inclusionToCompl (hA : B ∩ A ⊆ K)
+    (g : ofInclusion (X := TopCat.of M) (inter_subset_left : B ∩ Kᶜ ⊆ B) ⟶
+      ofSubset (Aᶜ : Set (TopCat.of M)))
+    (hg : Hom.fst g = TopCat.ofHom (ContinuousMap.subtypeVal B)) :
+    g = inclusionToCompl hA :=
+  hom_ext_of_fst _ (hg.trans (inclusionToCompl_fst hA).symm)
+
+/-- For `K = A` and `B` the preimage of a set `S` under a map `π`, the inclusion of pairs
+`(π⁻¹ S, π⁻¹ S ∖ A) ⟶ (M, M ∖ A)` is Tau Ceti's `TopCat.restrictPreimagePairMap`. -/
+theorem inclusionToCompl_eq_restrictPreimagePairMap {Y : Type*} (π : M → Y) (S : Set Y) :
+    inclusionToCompl (inter_subset_right : π ⁻¹' S ∩ A ⊆ A) =
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) π (Aᶜ : Set M) S :=
+  (eq_inclusionToCompl _ _ (TopCat.restrictPreimagePairMap_fst _ _ _)).symm
+
+/-- For `M ∖ A ⊆ M ∖ A'`, the inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)` followed by the
+inclusion `(M, M ∖ A) ⟶ (M, M ∖ A')` is the inclusion `(B, B ∖ K) ⟶ (M, M ∖ A')`. -/
+@[reassoc (attr := simp)]
+theorem inclusionToCompl_comp_ofSubsetMap {A' : Set M} (hA : B ∩ A ⊆ K)
+    (h : (Aᶜ : Set (TopCat.of M)) ⊆ A'ᶜ) :
+    inclusionToCompl hA ≫ ofSubsetMap (𝟙 (TopCat.of M)) h =
+      inclusionToCompl ((inter_subset_inter_right _ (compl_subset_compl.1 h)).trans hA) :=
+  eq_inclusionToCompl _ _ (by
+    rw [Hom.fst_comp, inclusionToCompl_fst]
+    exact (congrArg (_ ≫ ·) (ofSubsetMap_fst _ _)).trans (Category.comp_id _))
+
+end InclusionToCompl
 
 end TopPair
 

@@ -3180,8 +3180,11 @@ Palais1960.
   set of stable marked nodal curves up to isomorphism, the charts as
   structures (a manifold of dimension $6g-6+2(n+r)$ with a finite group
   action and a family of such curves over it, with the marks as smooth
-  sections that avoid the nodes, whose stabilizers are the
-  automorphism groups of the fibres), the topology on curves induced by
+  sections that avoid the nodes, the local model $zw=t$ of a smoothed
+  node at each node of the family
+  (`SymplecticGeometry.NodalCurveFamily.exists_nodeChart`), and
+  stabilizers equal to the automorphism groups of the fibres), the
+  topology on curves induced by
   all charts, and the stabilization of a domain. The milestone theorems
   take as the hypothesis
   `SymplecticGeometry.StableMap.DeligneMumfordHypothesis` that charts
@@ -3215,11 +3218,40 @@ Palais1960.
   given as biholomorphic to the Riemann sphere,
   and the finiteness of the automorphisms of every stable curve under
   `DeligneMumfordHypothesis`.
+  The local model at the nodes was added because, without it, the
+  hypothesis was false, at least for $g\ge2$ and $n\ge3$ (#20120).
+  Since its clauses concern every chart, and every chart enters the
+  topology, a chart could be changed over a single point $b_0$ of its
+  base: collapsing two disjoint compact sets of the fibre over $b_0$
+  turns it into another stable curve of the same type while keeping all
+  other fibres, and the result was still a chart. Its classifying map and
+  the original one are both continuous and agree off $b_0$, which the
+  Hausdorff clause rules out; the same change makes the range of an
+  orbifold chart fail to be open. With the local model, the hypothesis
+  is expected to hold of the Deligne–Mumford spaces, but this is not
+  proved. The continuity of each `classify` follows from the local
+  model, since the fibres then converge smoothly off the nodes, with
+  standard necks at the nodes. The openness of `classify` needs one
+  further step: that every chart is near each point the pullback of the
+  universal family of an orbifold chart $V/G$ of
+  $\overline{\mathcal M}_{g,n+r}/S_r$ along a continuous map into $V$,
+  after which invariance of domain applies. No cited result gives this
+  local universality for families of this kind, with a real base, a
+  smooth $t$, a node chart that is only a homeomorphism and coordinates
+  holomorphic only on the fibres: that of [RobbinSalamon2006], §§5–6, is
+  for holomorphic unfoldings, and a continuous map into $V/G$ need not
+  lift to $V$ where the stabilizer is not trivial. The same step is
+  expected to give the two clauses on unfoldings, the covering clause
+  with `HasUnfoldings` and `unfolding_eventuallyEq` on every chart, from
+  the universality of the Deligne–Mumford family ([RobbinSalamon2006],
+  §§5–6, [Pardon2016], §§9.1–9.2).
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
   takes the Deligne–Mumford space of stable curves from the literature;
-  the unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
-- **Issue:** #17340, #18420, #20034.
+  the local model at the nodes with the nodal families of
+  [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090; the
+  unfoldings with [Pardon2016], Definition 9.2.5 and §9.1.
+- **Issue:** #17340, #18420, #20034, #20120.
 
 ### The gluing proposition for stable maps is a hypothesis
 
