@@ -539,26 +539,33 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   maps would then agree off one point and differ at it, against the
   Hausdorff clause, and the same change makes the range of a chart
   through the new curve fail to be open (#20120, worked out for
-  $g\ge2$, $n\ge3$). The hypothesis is expected to
-  hold of the Deligne–Mumford spaces, but one step is not proved in the
-  literature for charts of this kind: that every chart is near each
-  point of its base the pullback of the universal family over an
-  orbifold chart $V/G$ of $\overline{\mathcal M}_{g,n+r}/S_r$ along a
-  continuous map into $V$. The universality of [RobbinSalamon2006],
-  §§5–6, is for holomorphic unfoldings, while here the base is real,
-  $t$ is only smooth, the node chart is only a homeomorphism and $z$,
-  $w$ are holomorphic only on the fibres; and a continuous map into
-  $V/G$ need not lift to $V$ where the stabilizer is not trivial. Given
-  that lift, it is injective near the point, since the orbits of the
-  chart are its isomorphism classes and its stabilizers are the
-  automorphism groups, and invariance of domain makes it, and with it
-  `classify`, open. The continuity of `classify` does not need the
-  lift: by the local model the fibres converge smoothly off the nodes,
-  with standard necks at the nodes. The covering clause holds with the
+  $g\ge2$, $n\ge3$). With the local model, the hypothesis holds of the
+  Deligne–Mumford spaces, by an argument checked in #20246 and given in
+  the entry of `ERRATA.md`, though not published in this form. Each `classify` is continuous for the
+  classical topology: away from the node charts the family is smoothly
+  trivial near a point, and cutting each neck $zw=t$ along
+  $|z|=|w|=\sqrt{|t|}$ gives the deformations of [RobbinSalamon2006],
+  Definitions 16.2–16.3, so the fibres converge by Theorem 16.6 there.
+  Each `classify` is open by invariance of domain on the coarse space,
+  with no lift of the chart to an orbifold chart $V/G$: by
+  `isIsomorphic_fibre_iff` and `bijective_fibreIso`, `classify` is
+  injective near a point whose stabilizer has least order nearby, and
+  the order of a stabilizer is that of the automorphism group of the
+  image; such a point maps to the dense connected manifold $R$ of curves
+  whose automorphisms are those of the generic curve of $V/G$, since
+  otherwise an open set of the base would inject into a fixed space of
+  smaller dimension; `classify` is open over $R$, and a compact ball
+  about any point, whose boundary misses the orbit of the point, has an
+  image that contains $R$ and hence $V/G$ once $V/G$ misses the image of
+  its boundary. The base is Hausdorff since the projection is proper and
+  onto. So the topology given by all charts is the classical one, and
+  the open-map clause holds. The covering clause holds with the
   orbifold charts, which have unfoldings by the universality of the
   Deligne–Mumford family ([RobbinSalamon2006], §§5–6, [Pardon2016],
-  §§9.1–9.2); the remaining clauses are properties of
-  $\overline{\mathcal M}_{g,n}$ and of its stabilization maps.
+  §§9.1–9.2); compactness and the Hausdorff property are
+  [RobbinSalamon2006], Theorem 6.6 and Corollary 2.13; and forgetting a
+  mark and stabilizing is the projection of the universal curve
+  ([Pardon2016], §9.1), so `forgetStabilize` is continuous.
 
 ### `Linearization.lean`
 
