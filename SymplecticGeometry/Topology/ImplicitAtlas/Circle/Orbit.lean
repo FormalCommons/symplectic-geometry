@@ -72,7 +72,7 @@ the orbit $O$ of `x`, the Euler class `TauCeti.eulerClass` of the Borel line bun
 of the class of the Thom cocycle `thomCocycle R P`, is zero. -/
 theorem eulerClass_thomCocycle_eq_zero_of_hom_orbit [T2Space X] (x : X) (R : Type u) [CommRing R]
     (h : IsUnit (Nat.card (stabilizer Circle x) : R)) {P : CirclePair.{u}}
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) :
+    (f : P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) :
     eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ) (lineBundle P) _
       (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
         (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _ (thomCocycle R P)) = 0 := by
@@ -94,14 +94,14 @@ theorem eulerClass_eq_zero_near_orbit [LocallyCompactSpace X] [T2Space X] (p : X
     ∃ K : SubMulAction Circle X, IsCompact (K : Set X) ∧ (K : Set X) ∈ 𝓝ˢ (orbit Circle p) ∧
       ∀ (R : Type u) [CommRing R], IsUnit (Nat.card (stabilizer Circle p) : R) →
         eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ)
-          (lineBundle (CirclePair.of (TopCat.of K) ∅ fun _ ↦ mapsTo_empty _ _)) _
+          (lineBundle (CirclePair.ofSpace (TopCat.of K))) _
           ((TopPair.singularCochainComplex (thomPair (ULift.{u} ℂ)
-            (lineBundle (CirclePair.of (TopCat.of K) ∅ fun _ ↦ mapsTo_empty _ _)))
+            (lineBundle (CirclePair.ofSpace (TopCat.of K))))
               (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _
-                (thomCocycle R (CirclePair.of (TopCat.of K) ∅ fun _ ↦ mapsTo_empty _ _))) = 0 := by
+                (thomCocycle R (CirclePair.ofSpace (TopCat.of K)))) = 0 := by
   obtain ⟨K, hK, hOK, r, hr, -⟩ := exists_equivariant_retraction_orbit p
   exact ⟨K, hK, hOK, fun R _ h ↦ eulerClass_thomCocycle_eq_zero_of_hom_orbit p R h
-    (CirclePair.ofHom (TopCat.ofHom r) hr (mapsTo_empty _ _))⟩
+    (CirclePair.ofSpaceHom (TopCat.ofHom r) hr)⟩
 
 end circleBorel
 
@@ -123,7 +123,7 @@ $-(j+1)$: through `homologyIso`, it is the Gysin map
 $H_{j+2}(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$, the cap product with the Euler class
 (`gysin_eq_capEulerClass`), which vanishes (`eulerClass_thomCocycle_eq_zero_of_hom_orbit`). -/
 theorem homologyMap_inr_eq_zero_of_hom_orbit
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
+    (f : P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) = 0 :=
   homologyMap_inr_eq_zero_of_eulerClass_eq_zero R P j
     (eulerClass_thomCocycle_eq_zero_of_hom_orbit x R h f)
@@ -135,7 +135,7 @@ triangle of the Borel chain map), from the homology of `(circleChains R).obj P` 
 $-(j+1)$, which is $H^{S^1}_j(Y, Y')$, to $H_{j+1}(E(Y), E(Y'); R)$, is injective: the map before
 it in the exact sequence (`exact_transfer`) is zero. -/
 theorem mono_homologyMap_triangle_mor₃_of_hom_orbit
-    (f : P ⟶ CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _) (j : ℕ) :
+    (f : P ⟶ CirclePair.ofSpace (TopCat.of (orbit Circle x))) (j : ℕ) :
     Mono (homologyMap (mappingCone.triangle
       ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P))).mor₃ (-((j : ℤ) + 1))) :=
   mono_homologyMap_triangle_mor₃_of_eulerClass_eq_zero R P j

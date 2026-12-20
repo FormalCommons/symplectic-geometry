@@ -12,6 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Homeomorph
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.Prod.Basic
 import SymplecticGeometry.AlgebraicTopology.FundamentalGroup.VanKampen
 import SymplecticGeometry.Topology.Connected.Clopen
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.Homotopy.Annulus
 import TauCeti.AlgebraicTopology.FundamentalGroup.HomotopyEquiv
 import TauCeti.Geometry.Manifold.Topology
@@ -214,7 +215,7 @@ private theorem map_inclusion_collar_bijective (hδ : 0 ≤ δ) (hδε : δ < ε
     rw [hP, annulusHomotopyEquiv_toFun]
     simp only [e₀, e, Homeomorph.trans_apply, Homeomorph.setCongr_apply,
       IsEmbedding.toHomeomorph_apply_coe, Function.comp_apply]
-    exact congrArg f (Subtype.ext (by simpa using ContinuousMap.inclusion_apply_coe _ w.2))
+    exact congrArg f (Subtype.ext (by simp))
   rw [← hH]
   exact H.fundamentalGroup_map_bijective x
 
@@ -283,8 +284,7 @@ theorem map_inclusion_inter_range_surjective (hδε : δ < ε)
     intro w
     ext
     simp only [e', Homeomorph.trans_apply, Homeomorph.setCongr_apply, coe_rangeHomeomorph_apply]
-    exact congrArg f (Subtype.ext (by
-      simpa [coe_annulusToProdBall] using (ContinuousMap.inclusion_apply_coe hsub w.2).symm))
+    exact congrArg f (Subtype.ext (by simp [coe_annulusToProdBall]))
   exact (FundamentalGroup.map_surjective_iff_of_homeomorph hsq (Subtype.ext hp)).2
     (FundamentalGroup.map_id_prodMap_surjective _ p.1 p.2)
 
