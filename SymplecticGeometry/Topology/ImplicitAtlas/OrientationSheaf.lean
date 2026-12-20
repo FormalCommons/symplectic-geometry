@@ -186,7 +186,7 @@ def regLocusOrientationSheafEquivariantStructure (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     EquivariantStructure (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
       (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
-  let := 𝒜.regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace I
   orientationSheafEquivariantStructure k _ (𝒜.regLocusAct I)
 
 /-- The equivariant structure of the orientation sheaf of `X_I^reg` is the one of
@@ -210,7 +210,7 @@ def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ �
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x ⟶
       (orientationSheaf k (𝒜.regLocus I)
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x :=
-  let := 𝒜.regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace I
   orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
     (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
     (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))
@@ -269,7 +269,7 @@ inclusion `Z_I → X_I^reg`. -/
 -- statements and those of later files see this sheaf as that pullback.
 @[expose] def regZeroSetOrientationSheaf (I : Finset A) :
     (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
-  let := 𝒜.regLocusChartedSpace I
+  letI := 𝒜.regLocusChartedSpace I
   (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
     (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
 
