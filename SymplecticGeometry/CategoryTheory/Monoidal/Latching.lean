@@ -84,12 +84,15 @@ namespace Prod
 
 variable {I J : Type*} [Preorder I] [OrderTop I] [Preorder J] [OrderTop J]
 
+/-- A pair whose first entry is strictly below `⊤` is strictly below `⊤`. -/
 theorem mk_lt_top_of_fst_lt_top {i : I} (hi : i < ⊤) (j : J) : (i, j) < ⊤ :=
   mk_lt_mk.mpr (Or.inl ⟨hi, le_top⟩)
 
+/-- A pair whose second entry is strictly below `⊤` is strictly below `⊤`. -/
 theorem mk_lt_top_of_snd_lt_top (i : I) {j : J} (hj : j < ⊤) : (i, j) < ⊤ :=
   mk_lt_mk.mpr (Or.inr ⟨le_top, hj⟩)
 
+/-- If a pair is strictly below `⊤` but its first entry is not, its second entry is. -/
 theorem snd_lt_top_of_not_fst_lt_top {x : I × J} (hx : x < ⊤) (h : ¬ x.fst < ⊤) :
     x.snd < ⊤ :=
   ((Prod.lt_iff.mp hx).resolve_left fun h' => h h'.left).right
