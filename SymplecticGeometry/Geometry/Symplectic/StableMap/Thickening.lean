@@ -104,6 +104,15 @@ The perturbations take values in all real linear maps from the tangent spaces of
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
 perturbation onto its antilinear part for the structure at hand.
 
+When `A` is not empty, the map of a thickened map has finite isotropy group
+(`SymplecticGeometry.StableMap.ThickenedMap.finite_isotropy`), whatever its vectors: an
+automorphism of the curve that intertwines the map permutes the points sent into the divisor of a
+datum `α` (`ThickenedMap.isotropyToAuxiliaryAut`), so it is an automorphism of the curve marked by
+`marking α`, and through `φ α` of a fibre of the chart of `α`, whose automorphisms form a
+stabilizer of the finite group of the chart (`CurveChart.finite_auxiliaryAut_fibre`). So
+forgetting all the data of a thickened map gives a map with finite automorphism group, as the
+footprint map to the thickened space of `∅` needs.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -441,6 +450,47 @@ theorem isPseudoholomorphic_of_eq_empty (x : ThickenedMap Jfam β A) (hA : A = �
   have h := x.delbar_add_sum_eq_zero ⟨i, z⟩
   rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero] at h
   exact ContinuousLinearMap.coe_injective h
+
+/-- The homomorphism that sends an automorphism of the marked curve of a thickened map that
+intertwines its map to the same map, as an automorphism of the curve marked by `x.marking α`: it
+keeps the set of points sent into the divisor of `α`, the extra marks of `x.marking α`, and
+permutes them. -/
+def isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A) :
+    AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u →* AuxiliaryAut 𝓘(ℂ) ∞ (x.marking α) where
+  toFun e := AuxiliaryIso.ofImageRangeEq e.val.toIso
+    (fun a ↦ by rw [x.marking_point_inl, AuxiliaryIso.coe_toIso, AuxiliaryIso.apply_inl])
+    (by rw [x.range_marking_point_inr, AuxiliaryIso.coe_toIso,
+      image_transversePoints_of_mem_isotropy e.property])
+  map_one' := AuxiliaryIso.ext fun w ↦ by simp
+  map_mul' _ _ := AuxiliaryIso.ext fun w ↦ by simp [AuxiliaryAut.mul_apply]
+
+/-- The automorphism `isotropyToAuxiliaryAut x α e` acts as `e`. -/
+@[simp]
+theorem coe_isotropyToAuxiliaryAut (x : ThickenedMap Jfam β A) (α : A)
+    (e : AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) :
+    ⇑(x.isotropyToAuxiliaryAut α e) = ⇑e.val :=
+  AuxiliaryIso.coe_ofImageRangeEq ..
+
+/-- Distinct automorphisms intertwining the map stay distinct as automorphisms of the curve marked
+by `x.marking α`. -/
+theorem isotropyToAuxiliaryAut_injective (x : ThickenedMap Jfam β A) (α : A) :
+    Function.Injective (x.isotropyToAuxiliaryAut α) := fun e e' h ↦
+  Subtype.ext <| AuxiliaryIso.ext fun w ↦ by
+    simpa using DFunLike.congr_fun h w
+
+/-- **A thickened map for at least one datum has finite isotropy.** If `A` is not empty, the
+automorphisms of the marked curve of a thickened map that intertwine its map form a finite group.
+Nothing is asked of the vectors `e α`. -/
+theorem finite_isotropy (x : ThickenedMap Jfam β A) (hA : A.Nonempty) :
+    Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) := by
+  obtain ⟨α⟩ := hA.coe_sort
+  let C : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin α.val.r) :=
+    ⟨x.curve.ι, x.curve.Flag, x.curve.X, x.curve.data, x.marking α⟩
+  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
+  let e : C ≅ α.val.chart.fibre (x.b α) := (Groupoid.isoEquivHom _ _).symm (x.φ α)
+  have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (x.marking α)) :=
+    Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (α.val.chart.fibre (x.b α)).marking) (e.homCongr e).symm
+  exact Finite.of_injective _ (x.isotropyToAuxiliaryAut_injective α)
 
 /-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
 to a point `z` of the normalization: the image of `φ α z` in the fibre over `b α`. -/
