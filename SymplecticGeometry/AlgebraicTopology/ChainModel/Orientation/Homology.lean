@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Ring.ULift
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.ChangeOfCoefficients
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopHomology
