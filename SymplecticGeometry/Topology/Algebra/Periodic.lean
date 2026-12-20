@@ -8,7 +8,7 @@ module
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Topology.Algebra.Monoid.Defs
 public import Mathlib.Topology.Separation.Hausdorff
-public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Algebra.Order.Group.Pointwise.Interval
 import Mathlib.Topology.Order.LeftRight
 import Mathlib.Topology.Algebra.Ring.Real
