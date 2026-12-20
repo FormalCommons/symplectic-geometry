@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 import SymplecticGeometry.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
+import SymplecticGeometry.LinearAlgebra.Prod
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
 /-!
@@ -120,8 +121,8 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   have hr1 : r ≤ 1 := hr.trans (min_le_right _ _)
   -- Two points of `Eₛ × Eᵤ` with the same sum are equal.
   have hinj {u v : B.stable × B.unstable} (huv : (u.1 : V) + u.2 = (v.1 : V) + v.2) : u = v :=
-    (Submodule.prodEquivOfIsCompl B.stable B.unstable hE).injective (by
-      rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl']; exact huv)
+    Submodule.injective_coprod_subtype_of_disjoint hE.disjoint (by
+      simpa only [LinearMap.coprod_apply, Submodule.subtype_apply] using huv)
   -- The norm of a difference in a factor is that in `V`, which `hexp` bounds.
   have hexp' {h : ℝ} (hh : h ∈ Icc (0 : ℝ) 1) {W : Submodule ℝ V} {L : W →L[ℝ] W}
       (hL : ∀ w : W, (L w : V) = κ.symm (exp (h • B.A) (κ w))) (w : W) :

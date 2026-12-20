@@ -12,7 +12,7 @@ public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
-import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.LinearAlgebra.Prod
 
 /-!
 # The continuous-time λ-lemma for the negative gradient flow in the box chart
@@ -162,8 +162,8 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     refine ⟨hfwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
       (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    apply (Submodule.prodEquivOfIsCompl B.stable B.unstable hE).injective
-    rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl']
+    apply Submodule.injective_coprod_subtype_of_disjoint hE.disjoint
+    simp only [LinearMap.coprod_apply, Submodule.subtype_apply]
     exact (hF p.1 p.2).trans (hδ 1 ⟨by norm_num, le_rfl⟩ p hp).symm
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest' σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_neg_comp_symm g hf hc hind'
@@ -174,9 +174,9 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     refine ⟨hbwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ (-s) (hneg s hs))
       (fun s hs ↦ h₁ (-s) (hneg s hs)) (fun s hs ↦ h₂ (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
-    apply (Submodule.prodEquivOfIsCompl B.unstable B.stable hE.symm).injective
-    rw [Submodule.coe_prodEquivOfIsCompl', Submodule.coe_prodEquivOfIsCompl', Prod.fst_swap,
-      Prod.snd_swap, add_comm ((Φ (-1) p.swap).2 : TangentSpace 𝓘(ℝ, E) c)]
+    apply Submodule.injective_coprod_subtype_of_disjoint hE.symm.disjoint
+    simp only [LinearMap.coprod_apply, Submodule.subtype_apply, Prod.fst_swap, Prod.snd_swap]
+    rw [add_comm ((Φ (-1) p.swap).2 : TangentSpace 𝓘(ℝ, E) c)]
     exact (hF' p.2 p.1).trans ((hδ (-1) ⟨le_rfl, by norm_num⟩ p.swap ⟨hp.2, hp.1⟩).trans
       (by rw [Prod.fst_swap, Prod.snd_swap])).symm
 

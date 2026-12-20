@@ -11,6 +11,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Pullback
 import SymplecticGeometry.Topology.VectorBundle.Pullback
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Opens
 import TauCeti.Analysis.Calculus.ContDiff.ContinuousAlternatingMap
+import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.Hom.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.TotalSpace.Basic
@@ -88,8 +89,8 @@ family, to an alternating map that varies with the point of the total space, and
 the agreement of the two coordinate expressions near a point, adapts that of Tau Ceti's
 `TauCeti.inCoordinates_mpullback_family`. In the trivializations at a point, the map is Tau
 Ceti's `ContinuousAlternatingMap.compContinuousLinearMapCLM` applied to the tangent coordinates
-of the differentials, which are `C^m` by Mathlib's `ContMDiffAt.mfderiv`, and to the coordinates
-of `ξ`.
+of the differentials, which are `C^m` by Tau Ceti's `ContMDiffAt.mfderiv_right`, and to the
+coordinates of `ξ`.
 
 The file also gives, as continuous linear equivalences, the identity of the fibres of the
 pull-backs along the identity and along a composite: `Bundle.Pullback.idFiberEquiv` from the fibre
@@ -612,9 +613,8 @@ theorem contMDiff_totalSpace_compContinuousLinearMap_mfderiv (f : K)
       (E := fun y ↦ TangentSpace I' y [⋀^ι]→L[ℝ] Trivial M' G y) (f q.proj) q.snd)
     (x₀ := q₀)).1 (contMDiffAt_lift f (hfm q₀.proj))
   -- The differential `d(f (p, ·))ₓ`, read in tangent coordinates.
-  have hl := (ContMDiffAt.mfderiv (fun a : P × M ↦ fun y ↦ f (a.1, y)) Prod.snd
-    ((hf _).comp _ (contMDiffAt_fst.fst.prodMk contMDiffAt_snd)) contMDiffAt_snd hmn
-    (x₀ := q₀.proj)).comp q₀ (contMDiff_proj _).contMDiffAt
+  have hl := (ContMDiffAt.mfderiv_right (f := fun p y ↦ f (p, y)) (hf q₀.proj) hmn).comp q₀
+    (contMDiff_proj _).contMDiffAt
   have hc := ((ContinuousAlternatingMap.contDiff_compContinuousLinearMapCLM (𝕜 := ℝ)
     (E := E) (F := E') (G := G) (ι := ι) m).contMDiff.contMDiffAt.comp q₀ hl).clm_apply hp.2
   refine hc.congr_of_eventuallyEq ?_

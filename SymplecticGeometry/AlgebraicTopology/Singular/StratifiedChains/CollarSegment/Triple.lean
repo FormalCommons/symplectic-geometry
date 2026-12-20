@@ -331,6 +331,8 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
       closedStratumBoundaryToSegmentComplSingularChains p L h c := by
   rw [closedStratumBoundaryToCollarTriple_def,
     closedStratumBoundaryToBoundaryPointSingularChains_def,
+    stratifiedChainsToPointComplSingularChains_def,
+    ← closedStratumBoundaryToBoundaryPointChains_def,
     closedStratumBoundaryToSegmentComplSingularChains_def, closedStratumBoundaryToSegmentCompl_def,
     boundaryPointChainsRestrictPreimageIso_hom, Category.assoc, Category.assoc, Category.assoc,
     Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom,
