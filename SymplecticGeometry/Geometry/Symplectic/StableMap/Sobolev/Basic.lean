@@ -22,7 +22,6 @@ import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
 
 /-!
@@ -360,33 +359,9 @@ theorem K_mem_smoothZeroOneSections (S : LinearizationSplitting G d η u₀ e₀
     S.K i p ∈ smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber :=
   mem_smoothZeroOneSections_iff.2 (S.isZeroOneForm i p)
 
-/-- If the perturbation term `η u₀ · e` is smooth on the component `C i`, then
-`y ↦ η u₀ ⟨i, y⟩ e`, read in `V i = (f i)^*(TM, J)` through the inverse of `fiberEquiv`, is a
-smooth `V i`-valued one-form on `C i`. -/
-private theorem contMDiff_fiberEquiv_symm_comp_toFun (i : ι) (e : E)
-    (hη : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
-    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ →L[ℝ] G)) ∞ fun y : C i ↦
-      TotalSpace.mk' (ℂ →L[ℝ] G) (E := fun y : C i ↦
-        TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y) y
-        ((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm :
-            ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y →L[ℝ]
-              (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y).comp
-          (η.toFun u₀ ⟨i, y⟩ e)) := by
-  have hJ (y : C i) := J.contMDiffAt_pullbackComplexStructure ((componentMap hu₀ i).contMDiff y)
-  have hI := (J.pullbackComplexStructure (componentMap hu₀ i)).contMDiff_hom_fiberEquiv_symm G hJ
-  -- `SymplecticGeometry.StableMap.contMDiff_hom_section_iff_contMDiff_totalSpace` reads the
-  -- pull-back along `ContinuousMap.mk (fun y ↦ u₀ ⟨i, y⟩) _`, which is `componentMap hu₀ i` only by
-  -- unfolding `componentMap`, whose body is not exposed here; so use the general lemma.
-  have hL := (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := TangentSpace 𝓘(ℝ, ℂ))
-    (W := TangentSpace I) (F := ℂ) (G := E') (componentMap hu₀ i)
-    (componentMap hu₀ i).contMDiff (fun y ↦ η.toFun u₀ ⟨i, y⟩ e)).2
-    (hη.congr fun p ↦ by rw [componentMap_apply])
-  exact fun y ↦ (hI y).clm_bundle_comp (V₁ := TangentSpace 𝓘(ℝ, ℂ)) (hL y)
-
 omit [FiniteDimensional ℝ E'] in
-/-- The one-form of `contMDiff_fiberEquiv_symm_comp_toFun`, read back in `TM`, is
-`η u₀ ⟨i, y⟩ e`. -/
+/-- The one-form `y ↦ η u₀ ⟨i, y⟩ e` on `C i`, read in `(f i)^*(TM, J)` through the inverse of
+`fiberEquiv` and back in `TM`, is `η u₀ ⟨i, y⟩ e`. -/
 private theorem fiberEquiv_symm_comp_toFun_apply (i : ι) (e : E) (y : C i)
     (w : TangentSpace 𝓘(ℝ, ℂ) y) :
     (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
@@ -432,7 +407,9 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
         (f := componentMap hu₀ i) (J := J) (hf i)
     point := ∅
     K i :=
-      { toFun e := ⟨_, contMDiff_fiberEquiv_symm_comp_toFun i e (hη i e)⟩
+      { toFun e := ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G
+          (componentMap hu₀ i).contMDiff fun y ↦ η.toFun u₀ ⟨i, y⟩ e).2
+          ((hη i e).congr fun v ↦ by rw [componentMap_apply])⟩
         map_add' e e' := ContMDiffSection.ext fun y ↦ by
           simp only [map_add]
           exact ContinuousLinearMap.comp_add _ _ _
@@ -440,16 +417,9 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
           simp only [map_smul]
           exact ContinuousLinearMap.ext fun v ↦ map_smul (((J.pullbackComplexStructure
             (componentMap hu₀ i)).fiberEquiv y).symm) c _ } ∘ₗ LinearMap.snd ℝ _ E
-    isZeroOneForm i p y := SmoothAlmostComplexStructure.isZeroOneForm_iff.2 fun v ↦ by
-      have ha := (η.isComplexAntilinear u₀ ⟨i, y⟩ p.2).apply v
-      simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-        ContinuousLinearMap.coe_coe] at ha
-      apply ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective
-      simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.coe_mk, AddHom.coe_mk,
-        ContMDiffSection.coeFn_mk, map_neg, Bundle.ContinuousComplexStructure.fiberEquiv_I_smul,
-        SmoothAlmostComplexStructure.pullbackComplexStructure_apply]
-      rw [fiberEquiv_symm_comp_toFun_apply, fiberEquiv_symm_comp_toFun_apply, componentMap_apply]
-      exact ha
+    isZeroOneForm i p y :=
+      (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+        (componentMap_apply hu₀ i y ▸ η.isComplexAntilinear u₀ ⟨i, y⟩ p.2)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       subst hu0
       have hD := sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu

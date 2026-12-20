@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.ZeroSet
-import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.BoundaryChart
+import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.HalfSpace
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
@@ -38,8 +38,8 @@ derivative together with the projection `(y, v) ↦ v_(J \ I)` is onto
 (`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`). Inside the open
 half-space, the zero set of `f_J` in the half-space is the whole zero set of `f_J`, so the
 implicit function chart `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq`
-gives a chart of it near `(φ b, v)`, which `OpenPartialHomeomorph.liftOpenEmbedding` carries back
-to `X_J` along the inverse of `SectionThickeningIndex.thickeningChart`. That chart adapts the
+gives a chart of it near `(φ b, v)`, which `SectionThickeningIndex.liftHalfSpaceChart` carries
+back to `X_J`. That chart adapts the
 proof of Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`,
 the same statement for a map on an open subset of a vector space.
 
@@ -127,40 +127,30 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
     HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
       hpos hfD P.hasStrictFDerivAt hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
-  -- `j` is the inclusion of the thickening in a chart into the zero set of `f_J` in the
-  -- half-space; the chart `j ≫ e₀` lifts to `X_J` by the inverse of `thickeningChart`.
-  set j := (isOpenEmbedding_inclusion_thickeningInChart s J b).toOpenPartialHomeomorph _
-  set e := (j.trans e₀).liftOpenEmbedding (isOpenEmbedding_thickeningChart_symm s J b)
-  have hj : ∀ q, (j q : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) = q :=
-    fun q ↦ (congrArg Subtype.val (congrFun
-      ((isOpenEmbedding_inclusion_thickeningInChart s J b).toOpenPartialHomeomorph_apply _)
-        q)).trans (coe_inclusion _ _)
-  have he : ∀ q, e ((thickeningChart s J b).symm q : thickening s J) = e₀ (j q) := fun q ↦ by
-    rw [OpenPartialHomeomorph.liftOpenEmbedding_apply, OpenPartialHomeomorph.coe_trans,
-      comp_apply]
-  refine ⟨n, ?_, e, ?_, ?_, ?_⟩
+  refine ⟨n, ?_, liftHalfSpaceChart s J b e₀, ?_, ?_, ?_⟩
   · -- The dimension count: `hdim` says that `n + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
     have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
     rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
       Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
     rw [← Nat.cast_sum]
     omega
-  · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
-    refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ⟨mem_univ _, ?_⟩, ?_⟩
-    · rw [mem_preimage, OpenPartialHomeomorph.symm_symm]
+  · rw [liftHalfSpaceChart_source]
+    refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ?_, ?_⟩
+    · rw [mem_preimage]
       convert hx₀ using 1
-      exact Subtype.ext ((hj _).trans (coe_thickeningChart_apply b _))
+      exact Subtype.ext ((coe_inclusion _ _).trans (coe_thickeningChart_apply b _))
     · exact congrArg Subtype.val (Homeomorph.symm_apply_apply _ _)
-  · rw [disjoint_left]
+  · rw [liftHalfSpaceChart_source, disjoint_left]
     rintro _ ⟨q, hq, rfl⟩ hbd
     have hq0 : (q : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) ∈ W :=
-      hj q ▸ he₀W _ hq.2
+      coe_inclusion _ q ▸ he₀W _ hq
     rw [mem_boundary, coe_coe_thickeningChart_symm_apply,
       TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1] at hbd
     exact (ne_of_gt hq0) hbd
-  · rintro _ ⟨q, -, rfl⟩
+  · rw [liftHalfSpaceChart_source]
+    rintro _ ⟨q, -, rfl⟩
     dsimp only
-    rw [he, hPe, hj]
+    rw [liftHalfSpaceChart_thickeningChart_symm, hPe, coe_inclusion]
     funext α
     simp [P, TauCeti.kuranishiSdiff_apply, kuranishi_apply]
 

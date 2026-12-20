@@ -150,12 +150,19 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
           _ →L[ℝ] ((componentMap hu₀ z.1 : C z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
         (σ z.1 z.2) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
       -- The general lemmas have the base point `componentMap hu₀ i y`, which is `u₀ ⟨i, y⟩` by
-      -- `componentMap_apply`; after that rewrite the vectors are the same element of `E'`, read
-      -- in the fibre of the pull-back of `TM` on one side and in `TM` on the other.
-      (fun i ↦ (J.contMDiff_tangentBundle_pullback_fiberEquiv_comp G (componentMap hu₀ i)
-        (σ i)).congr fun v ↦ by rw [componentMap_apply]; rfl)
+      -- `componentMap_apply`; for smoothness, `σ i` is the inverse of `fiberEquiv` composed with
+      -- its reading in `TM`.
+      (fun i ↦ ((J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G
+          (componentMap hu₀ i).contMDiff fun y ↦
+            ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
+              _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ i y)).1
+          ((σ i).contMDiff.congr fun y ↦ congrArg _ (ContinuousLinearMap.ext fun v ↦
+            ContinuousLinearEquiv.symm_apply_apply _ _))).congr fun v ↦ by
+        rw [componentMap_apply])
       (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
-        J.isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ z.1) (hσ z.1 z.2))
+        (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ z.1) _).1 <| by
+          convert hσ z.1 z.2 using 1
+          exact ContinuousLinearMap.ext fun v ↦ ContinuousLinearEquiv.symm_apply_apply _ _)
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
       ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
@@ -270,21 +277,15 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
   -- Read `s` on each component as a smooth `(0,1)`-form with values in `V i`.
   let σ (i : ι) : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
       TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
-    ⟨_, J.contMDiff_hom_pullback_fiberEquiv_symm_comp G (componentMap hu₀ i)
-      (s := fun y ↦ s ⟨i, y⟩) ((hsm i).congr fun v ↦ by rw [componentMap_apply])⟩
+    ⟨_, (J.contMDiff_hom_pullback_fiberEquiv_symm_comp_iff G (componentMap hu₀ i).contMDiff
+      fun y ↦ s ⟨i, y⟩).2 ((hsm i).congr fun v ↦ by rw [componentMap_apply])⟩
   have hσs (i : ι) (y : C i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) = s ⟨i, y⟩ v :=
     ContinuousLinearEquiv.apply_symm_apply _ _
   have hσ (i : ι) (y : C i) :
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) := by
-    have hc : (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-        _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ i y) :
-          TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)) = s ⟨i, y⟩ :=
-      ContinuousLinearMap.ext (hσs i y)
-    have ha := hsa ⟨i, y⟩
-    rw [← hc] at ha
-    exact J.isZeroOneForm_of_isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ i)
-      (componentMap_apply hu₀ i y ▸ ha)
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) :=
+    (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+      (componentMap_apply hu₀ i y ▸ hsa ⟨i, y⟩)
   -- A preimage under `sobolevL` of the Sobolev forms of the `σ i` gives the family.
   obtain ⟨x, hx⟩ := h fun i ↦
     ⟨_, ofContMDiffSection_mem_zeroOneSobolevSections (A := A i) (μ := volume) (p := p)

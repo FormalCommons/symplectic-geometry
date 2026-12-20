@@ -10,6 +10,7 @@ public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
+import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.Ultrafilter
@@ -275,28 +276,6 @@ theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
     exact (max_le_max_right _ hh).trans (key S' _ (norm_nonneg _) (by simp) hz')
 
 omit [NormedSpace ℝ Eᵤ] in
-/-- **The flow along a family of entrance discs is continuous.** If `(t, x) ↦ Φ t x` is continuous
-on `[0, 1] × box`, and `g p`, for `p` in a set `A` of a topological space, are `S`-Lipschitz maps
-on the ball of radius `ρ₀ ≤ r` of `Eᵤ` with values in the ball of radius `r`, continuous in `p` on
-`A` at each point of that ball, then `(t, p, w) ↦ Φ t (g p w, w)` is continuous on
-`[0, 1] × A × closedBall 0 ρ₀`. -/
-theorem continuousOn_flow_graph
-    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
-      (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
-    {S : ℝ≥0} {ρ₀ : ℝ} (hρ₀r : ρ₀ ≤ r) {P : Type*} [TopologicalSpace P] {A : Set P}
-    {g : P → Eᵤ → Eₛ} (hg : ∀ p ∈ A, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
-    (hgr : ∀ p ∈ A, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
-    (hgc : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ g p w) A) :
-    ContinuousOn (fun x : ℝ × P × Eᵤ ↦ Φ x.1 (g x.2.1 x.2.2, x.2.2))
-      (Icc 0 1 ×ˢ (A ×ˢ closedBall 0 ρ₀)) := by
-  have hgj : ContinuousOn (fun x : P × Eᵤ ↦ g x.1 x.2) (A ×ˢ closedBall 0 ρ₀) :=
-    continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun x : P × Eᵤ ↦ g x.1 x.2) S hg hgc
-  exact hΦc.comp (continuousOn_fst.prodMk ((hgj.comp continuousOn_snd
-    fun x (hx : x ∈ Icc (0 : ℝ) 1 ×ˢ (A ×ˢ closedBall 0 ρ₀)) ↦ hx.2).prodMk
-    (continuous_snd.comp continuous_snd).continuousOn)) fun x hx ↦
-      ⟨hx.1, hgr _ hx.2.1 hx.2.2, closedBall_subset_closedBall hρ₀r hx.2.2⟩
-
-omit [NormedSpace ℝ Eᵤ] in
 /-- A limit of solutions of the gluing problem through the box, along a filter on which the
 transit times, the parameters and the points of the entrance discs converge, is a solution. -/
 private theorem flow_mem_box_and_flow_mem_graph_of_tendsto (hΦ : IsBoxSemiflow Φ r)
@@ -319,9 +298,8 @@ private theorem flow_mem_box_and_flow_mem_graph_of_tendsto (hΦ : IsBoxSemiflow 
       ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t₀ (g p₀ w₀, w₀) = (z, h p₀ z) := by
   -- The points of the entrance discs converge, and the flow passes to the limit along them.
   have hx : Tendsto (fun i ↦ (g (p i) (w i), w i)) U (𝓝 (g p₀ w₀, w₀)) :=
-    (((continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun x : P × Eᵤ ↦ g x.1 x.2) S hg hgc)
-      _ ⟨hp₀, hw₀⟩).tendsto.comp (tendsto_nhdsWithin_iff.2
-        ⟨hp.prodMk_nhds hw, hsol.mono fun i hi ↦ ⟨hi.2.1, hi.2.2.1⟩⟩)).prodMk_nhds hw
+    (continuousOn_prodMk_of_continuousOn_lipschitzOnWith' hg hgc _ ⟨hp₀, hw₀⟩).tendsto.comp
+      (tendsto_nhdsWithin_iff.2 ⟨hp.prodMk_nhds hw, hsol.mono fun i hi ↦ ⟨hi.2.1, hi.2.2.1⟩⟩)
   obtain ⟨hseg, h1⟩ := hΦ.tendsto_flow_of_forall_flow_mem hΦc hσ hx
     (hsol.mono fun i hi ↦ ⟨hgr _ hi.2.1 hi.2.2.1, closedBall_subset_closedBall hρ₀r hi.2.2.1⟩)
     (hsol.mono fun i hi ↦ ⟨hi.1, hi.2.2.2.1⟩)
@@ -465,8 +443,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
       ∀ p ∈ A, F (0, p) = ((g p 0, 0), (0, h p 0)) := by
   set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
   obtain ⟨T₀, hT₀⟩ := exists_forall_flow_mem_box_and_flow_mem_graph hΦ
-    (fun x hx ↦ hΦc.comp (continuous_id.prodMk continuous_const :
-      Continuous fun t : ℝ ↦ (t, x)).continuousOn fun u (hu : u ∈ Icc (0 : ℝ) 1) ↦ ⟨hu, hx⟩)
+    (fun x hx ↦ hΦc.uncurry_right x hx)
     hΦs hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' hρ₀'
   set T := max T₀ 0
   -- The solution of the gluing problem of transit time `q.1` for the member `q.2`, chosen where it
@@ -490,11 +467,11 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     have hpw : MapsTo (fun q ↦ (q.2, V q)) (Ici T ×ˢ A) (A ×ˢ closedBall 0 ρ₀) :=
       fun q hq ↦ ⟨hq.2, (hV q hq).1⟩
     have hxc : ContinuousOn (fun q ↦ (g q.2 (V q), V q)) (Ici T ×ˢ A) :=
-      (continuousOn_prod_of_continuousOn_lipschitzOnWith' (fun x : P × Eᵤ ↦ g x.1 x.2) S
-        hg hgc |>.comp (continuousOn_snd.prodMk hVc) hpw).prodMk hVc
+      (continuousOn_prodMk_of_continuousOn_lipschitzOnWith' hg hgc).comp
+        (continuousOn_snd.prodMk hVc) hpw
     refine hxc.prodMk fun q hq ↦ ?_
     -- The flow passes to the limit along the orbit segments in the box.
-    have : (𝓝[Ici T ×ˢ A] q).NeBot := mem_closure_iff_nhdsWithin_neBot.1 (subset_closure hq)
+    have : (𝓝[Ici T ×ˢ A] q).NeBot := nhdsWithin_neBot_of_mem hq
     exact (hΦ.tendsto_flow_of_forall_flow_mem hΦc
       ((continuous_fst.tendsto q).mono_left nhdsWithin_le_nhds) (hxc q hq).tendsto
       (eventually_nhdsWithin_of_forall fun q' hq' ↦

@@ -180,6 +180,23 @@ lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
 
+/-- The grading of `P` on a generator transported in `P.pullback f` is that of the generator.
+This is `gr_cast` read through `pullback_gr`; `gr_cast` for `P` does not match it, since the
+transported generator is typed through `P.pullback f`. -/
+@[simp]
+lemma gr_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.gr (z := f.app _ y') ((P.pullback f).cast h x) = P.gr (z := f.app _ y) x := by
+  subst h; rfl
+
+/-- The action of `P` on a generator transported in `P.pullback f` is that on the generator:
+`a_cast` read through `pullback_a`, as `gr_pullback_cast` is for the grading. -/
+@[simp]
+lemma a_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.a (z := f.app _ y') ((P.pullback f).cast h x) = P.a (z := f.app _ y) x := by
+  subst h; rfl
+
 section Action
 
 variable {H : Type*} {Y : SemiSSet.{u}} (f : Y ⟶ Z)
@@ -203,10 +220,48 @@ lemma pullback_vadd [AddMonoid H] [∀ z, AddAction H (P.P z)] (h : H) {y : Y.ob
 end Action
 
 /-- Transport in the pulled-back generators `P.pullback f` along `h : y = y'` is transport in `P`
-along `f y = f y'`. -/
+along `f y = f y'`.
+
+It is not `@[simp]`: `simp` rewrites the inner transport of a nested one first, which leaves
+`(P.pullback f).cast h' (P.cast _ x)`, a transport in `P.pullback f` of a transport in `P`. Neither
+this lemma nor `cast_cast` for `P` or for `P.pullback f` matches that term. -/
 lemma pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
     (x : (P.pullback f).P y) : (P.pullback f).cast h x = P.cast (congrArg (f.app _) h) x :=
   (rfl)
+
+-- `simp` combines the lemmas on `P.pullback f` with the cast lemmas.
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    (P.pullback f).gr ((P.pullback f).cast h x) = (P.pullback f).gr x := by
+  simp
+
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    (P.pullback f).a ((P.pullback f).cast h x) = (P.pullback f).a x := by
+  simp
+
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (h' : y' = y'') (x : (P.pullback f).P y) :
+    (P.pullback f).gr ((P.pullback f).cast h' ((P.pullback f).cast h x)) =
+      P.gr (z := f.app _ y) x := by
+  simp
+
+-- The same with `simp only`, which does not depend on how the default simp set orders lemmas.
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (h' : y' = y'') (x : (P.pullback f).P y) :
+    (P.pullback f).gr ((P.pullback f).cast h' ((P.pullback f).cast h x)) =
+      P.gr (z := f.app _ y) x := by
+  simp only [pullback_gr, cast_cast, gr_pullback_cast]
+
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (x : (P.pullback f).P y) :
+    P.a (z := f.app _ y') ((P.pullback f).cast h x) = (P.pullback f).a x := by
+  simp only [pullback_a, a_pullback_cast]
+
+example {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' y'' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
+    (h' : y' = y'') (x : (P.pullback f).P y) :
+    (P.pullback f).cast h' ((P.pullback f).cast h x) = (P.pullback f).cast (h.trans h') x := by
+  simp
 
 /-- Transporting a vertex of `Y` with a generator of `P.pullback f` over it along `e`, and then
 carrying it to the generators `P` along `k`, is carrying it to `P` along `k'` and then
