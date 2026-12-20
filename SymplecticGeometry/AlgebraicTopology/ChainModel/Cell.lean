@@ -715,8 +715,8 @@ def simplex (n : ℕ) : PLCell.{0} where
           (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩
 
 /-- The standard simplex is triangulated by `OrderedTriangulation.simplex n`. As a `dsimp` lemma,
-together with `OrderedTriangulation.simplex_ι`, it puts the vertex type of `simplex n` in the form
-`Fin (n + 1)`, so that `simp` closes `simplex_subcomplex` without unfolding `simplex`. -/
+it rewrites `(simplex n).triangulation` to `OrderedTriangulation.simplex n`, so that the
+`OrderedTriangulation.simplex_*` lemmas apply to it. -/
 @[simp]
 theorem simplex_triangulation (n : ℕ) :
     (simplex n).triangulation = OrderedTriangulation.simplex n :=
