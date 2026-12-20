@@ -301,47 +301,15 @@ theorem stratumMap_prod_face_top_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd
     W.stratumMap hle =
       eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
         (W.face h₁ ▷ (W.obj t₂ ⊗ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
-  set s₀ := Stratum.prod h ((top t₁').face h₁) (top t₂) with hs₀
-  have hj := h₁.lt_n
-  have hn := h₁.n_eq
-  let v : Fin (t.n + 1) := h.embLeft ⟨j, by omega⟩
-  have hv : v ∉ s₀.vertices := by
-    rw [hs₀, vertices_prod, vertices_face, vertices_top, Set.image_univ, h₁.range_emb]
-    rintro (⟨x, hx, hxv⟩ | ⟨x, -, hxv⟩)
-    · exact hx (by simpa [v] using congrArg Fin.val hxv)
-    · have := congrArg Fin.val hxv; simp [v] at this; omega
-  have he : s₀.addVertex hv = Stratum.prod h (top t₁) (top t₂) := by
-    refine eq_of_le_of_codim_le (le_iff.2 ⟨?_, ?_⟩) ?_
-    · rw [vertices_addVertex]
-      refine Set.insert_subset ?_ (vertices_subset_of_le hle)
-      simp [vertices_top, v]
-    · rw [cuts_addVertex]; exact cuts_subset_of_le hle
-    · have := s₀.codim_addVertex hv
-      simp only [hs₀, codim_prod, codim_face, codim_top] at this ⊢
-      omega
-  have hidx : s₀.indexAbove hv = ⟨j, by simp [hs₀]; omega⟩ := by
-    refine (s₀.indexAbove_eq_iff hv _).2 fun k' ↦ ?_
-    rw [Fin.lt_def, Fin.lt_def]
-    by_cases hk : (k' : ℕ) ≤ ((top t₁').face h₁).ℓ
-    · rw [val_j_prod_of_le h _ _ hk]
-      simp only [j_face, h₁.val_emb, val_j_top, Fin.val_cast, v, h.val_embLeft]
-      simp only [ℓ_face, ℓ_top] at hk
-      split_ifs <;> omega
-    · rw [val_j_prod_of_ge h _ _ (by omega)]
-      simp only [ℓ_face, ℓ_top] at hk
-      simp only [v, h.val_embLeft]
-      omega
-  have hc : s₀.addVertexIndex hv = ⟨0, by simp [hs₀]⟩ := by
-    refine (s₀.addVertexIndex_eq_iff hv _).2 ⟨?_, ?_⟩
-    · rw [hidx, Fin.lt_def]
-      simpa [s₀.a_zero] using h₁.pos
-    · rw [hidx, Fin.le_def, val_a_prod_of_le h _ _ (by simp), val_a_face, val_a_top]
-      simp; omega
-  rw [W.stratumMap_eq_comp_eqToHom (s₀.le_addVertex hv) he, stratumMap_addVertex,
-    W.addVertexMap_eq_listFaceMap s₀ hv h₁ (pre := []) (post := [t₂])
-      (by rw [hc]; rfl) (by rw [hc, hidx]; simp [s₀.a_zero])
-      (by rw [hs₀, factors_prod, factors_face, factors_top, factors_top]; rfl)
-      (by rw [he, factors_prod, factors_top, factors_top]; rfl)]
+  have hc : (Stratum.prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
+      (embLeft_notMem_vertices_prod_face h h₁ _ _) = ⟨0, by simp⟩ :=
+    Fin.ext (addVertexIndex_prod_face_top_left h h₁)
+  rw [W.stratumMap_eq_comp_eqToHom (le_addVertex _ (embLeft_notMem_vertices_prod_face h h₁ _ _))
+      (addVertex_prod_face_top_left h h₁), stratumMap_addVertex,
+    W.addVertexMap_eq_listFaceMap _ _ h₁ (pre := []) (post := [t₂])
+      (by rw [hc]; rfl) (by rw [hc, indexAbove_prod_face_top_left]; simp [a_zero])
+      (by rw [factors_prod, factors_face, factors_top, factors_top]; rfl)
+      (by rw [addVertex_prod_face_top_left, factors_prod, factors_top, factors_top]; rfl)]
   simp [listFaceMap_nil]
 
 /-- The map of `W` from `Stratum.prod h (top t₁) ((top t₂').face h₂)` to
@@ -355,52 +323,18 @@ theorem stratumMap_prod_face_top_right {t₂' : Triple P} (h₂ : t₂.IsFace j 
     W.stratumMap hle =
       eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
         (W.obj t₁ ◁ (W.face h₂ ▷ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
-  set s₀ := Stratum.prod h (top t₁) ((top t₂').face h₂) with hs₀
-  have hj := h₂.lt_n
-  have hn := h₂.n_eq
-  have hn' := h.n_eq
-  let v : Fin (t.n + 1) := h.embRight ⟨j, by omega⟩
-  have hv : v ∉ s₀.vertices := by
-    rw [hs₀, vertices_prod, vertices_face, vertices_top, vertices_top, Set.image_univ,
-      Set.image_univ, h₂.range_emb]
-    rintro (⟨x, hxv⟩ | ⟨x, hx, hxv⟩)
-    · have h1 := congrArg Fin.val hxv
-      have h2 : (v : ℕ) = t₁.n + j := h.val_embRight _
-      have := x.isLt; have := h₂.pos
-      rw [h.val_embLeft] at h1; omega
-    · exact hx (by simpa [v] using congrArg Fin.val hxv)
-  have he : s₀.addVertex hv = Stratum.prod h (top t₁) (top t₂) := by
-    refine eq_of_le_of_codim_le (le_iff.2 ⟨?_, ?_⟩) ?_
-    · rw [vertices_addVertex]
-      refine Set.insert_subset ?_ (vertices_subset_of_le hle)
-      simp [vertices_top, v]
-    · rw [cuts_addVertex]; exact cuts_subset_of_le hle
-    · have := s₀.codim_addVertex hv
-      simp only [hs₀, codim_prod, codim_face, codim_top] at this ⊢
-      omega
-  have hidx : s₀.indexAbove hv = ⟨t₁.n + j, by simp [hs₀]; omega⟩ := by
-    refine (s₀.indexAbove_eq_iff hv _).2 fun k' ↦ ?_
-    rw [Fin.lt_def, Fin.lt_def]
-    by_cases hk : (k' : ℕ) ≤ (top t₁).ℓ
-    · rw [val_j_prod_of_le h _ _ hk]
-      simp only [ℓ_top] at hk
-      simp only [val_j_top, v, h.val_embRight]
-    · rw [val_j_prod_of_ge h _ _ (by omega)]
-      simp only [ℓ_top] at hk
-      simp only [j_face, h₂.val_emb, val_j_top, Fin.val_cast, v, h.val_embRight, ℓ_top]
-      split_ifs <;> omega
-  have hc : s₀.addVertexIndex hv = ⟨1, by simp [hs₀]⟩ := by
-    refine (s₀.addVertexIndex_eq_iff hv _).2 ⟨?_, ?_⟩
-    · rw [hidx, Fin.lt_def, val_a_prod_of_ge h _ _ (by simp)]
-      simpa [a_zero] using h₂.pos
-    · rw [hidx, Fin.le_def, val_a_prod_of_ge h _ _ (by simp), val_a_face, val_a_top]
-      simp; omega
-  rw [W.stratumMap_eq_comp_eqToHom (s₀.le_addVertex hv) he, stratumMap_addVertex,
-    W.addVertexMap_eq_listFaceMap s₀ hv h₂ (pre := [t₁]) (post := [])
+  have hc : (Stratum.prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
+      (embRight_notMem_vertices_prod_face h h₂ _ _) = ⟨1, by simp⟩ :=
+    Fin.ext (addVertexIndex_prod_face_top_right h h₂)
+  rw [W.stratumMap_eq_comp_eqToHom
+      (le_addVertex _ (embRight_notMem_vertices_prod_face h h₂ _ _))
+      (addVertex_prod_face_top_right h h₂), stratumMap_addVertex,
+    W.addVertexMap_eq_listFaceMap _ _ h₂ (pre := [t₁]) (post := [])
       (by rw [hc]; rfl)
-      (by rw [hc, hidx, Fin.castSucc_mk, val_a_prod_of_ge h _ _ (by simp)]; simp [a_zero])
-      (by rw [hs₀, factors_prod, factors_face, factors_top, factors_top])
-      (by rw [he, factors_prod, factors_top, factors_top])]
+      (by rw [hc, indexAbove_prod_face_top_right, Fin.castSucc_mk,
+        val_a_prod_of_ge h _ _ (by simp)]; simp [a_zero])
+      (by rw [factors_prod, factors_face, factors_top, factors_top])
+      (by rw [addVertex_prod_face_top_right, factors_prod, factors_top, factors_top])]
   simp [listFaceMap_cons, listFaceMap_nil]
 
 /-- The map of `W` from the face `(Stratum.prod h (top t₁) (top t₂)).face hf` to the face

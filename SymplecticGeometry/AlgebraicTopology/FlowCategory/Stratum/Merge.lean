@@ -417,6 +417,7 @@ theorem merge_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (s : Stratum t'
     exact ⟨Fin.cast (by simp) y, by simpa [Fin.ext_iff] using hy, rfl⟩
   · rintro ⟨y, hy, rfl⟩
     exact ⟨Fin.cast (by simp) y, by simpa [Fin.ext_iff] using hy, rfl⟩
+
 end Stratum
 
 end SymplecticGeometry
