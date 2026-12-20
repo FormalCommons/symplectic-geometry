@@ -20,14 +20,14 @@ Tau Ceti's disc pair `TauCeti.diskBoundaryPair.{0} n` is the closed unit ball
 sphere. The open unit ball `U` is an open subset of `ℝⁿ`, and its inclusion `ι : U → B` is an open
 embedding whose range is the complement of the sphere (`Metric.range_inclusion_ball_eq_compl`), so
 the pair `(B, B ∖ range ι)` is the local homology pair of `B` along `range ι`. Forgetting the
-`ULift` is a homeomorphism of pairs `TauCeti.diskBoundaryPairToClosedBall n` from the disc pair to
+`ULift` is an isomorphism of pairs `TauCeti.diskBoundaryPairIsoClosedBall n` from the disc pair to
 `(B, B ∖ range ι)`, and carries the fixed generator `TauCeti.diskFundamentalClass.{0} n` to a class
 of `Hₙ(B, B ∖ range ι; ℤ)`.
 
 For `n = m + 1`, this file shows that the restriction of that class to the centre of `B` is the
 local orientation at the centre of the standard orientation of `ℝᵐ⁺¹`
 (`TauCeti.HomologicalOrientation.euclideanSpace`), pulled back to `U` and carried to `B` by `ι`
-(`TauCeti.localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalClass`). The
+(`TauCeti.localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`). The
 proof pushes both sides forward to `Hₘ₊₁(ℝᵐ⁺¹, ℝᵐ⁺¹ ∖ {0}; ℤ)` by the inclusion `B → ℝᵐ⁺¹`,
 which is injective on local homology at the centre since `U` is open in both. There, the disc
 pair followed by the inclusion is Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`
@@ -42,10 +42,9 @@ does the same for the closed unit disc of `ℂ`.
 
 ## Main declarations
 
-* `TauCeti.diskBoundaryPairToClosedBall`: the disc pair as the closed unit ball relative to the
-  complement of the open unit ball, an isomorphism of pairs
-  (`TauCeti.isIso_diskBoundaryPairToClosedBall`).
-* `TauCeti.localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalClass`:
+* `TauCeti.diskBoundaryPairIsoClosedBall`: the disc pair is isomorphic to the closed unit ball
+  relative to the complement of the open unit ball.
+* `TauCeti.localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`:
   the disc generator, carried to the closed unit ball and restricted to the centre, is the
   standard local orientation there, for every `m`.
 
@@ -64,54 +63,48 @@ open CategoryTheory Metric Set Topology
 
 namespace TauCeti
 
-/-- **The disc pair as the closed unit ball.** The map of pairs from Tau Ceti's disc pair
+/-- **The disc pair as the closed unit ball.** The isomorphism of pairs from Tau Ceti's disc pair
 `(Dⁿ, ∂Dⁿ)` to the closed unit ball `B` of `EuclideanSpace ℝ (Fin n)` relative to the complement
 of the open unit ball, which forgets the `ULift` of `Dⁿ = ULift B`. -/
-def diskBoundaryPairToClosedBall (n : ℕ) :
-    diskBoundaryPair.{0} n ⟶ TopPair.ofSubset
+def diskBoundaryPairIsoClosedBall (n : ℕ) :
+    diskBoundaryPair.{0} n ≅ TopPair.ofSubset
       ((range (inclusion (ball_subset_closedBall :
         ball (0 : EuclideanSpace ℝ (Fin n)) 1 ⊆ closedBall 0 1)))ᶜ :
           Set (TopCat.of (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1))) :=
-  TopPair.ofHom (TopCat.isoOfHomeo Homeomorph.ulift).hom
-    (TopCat.ofHom ⟨fun s ↦ ⟨inclusion sphere_subset_closedBall s.down, by
-        rw [range_inclusion_ball_eq_compl, compl_compl]
-        exact mem_range_self _⟩, by fun_prop⟩)
-    (by ext ⟨⟨p, hp⟩⟩; rfl)
+  TopPair.isoOfSubsetRange _ ≪≫ TopPair.ofSubsetIso Homeomorph.ulift fun x ↦ by
+    rw [range_inclusion_ball_eq_compl, compl_compl]
+    -- `Homeomorph.ulift` has no evaluation lemma: it is `ULift.down` by definition, and so is the
+    -- inclusion `TopCat.diskBoundaryInclusion` on the underlying points.
+    exact ⟨fun ⟨s, hs⟩ ↦ ⟨s.down, by rw [← hs]; rfl⟩,
+      fun ⟨s, hs⟩ ↦ ⟨ULift.up s, ULift.ext hs⟩⟩
 
-/-- The ambient map of `TauCeti.diskBoundaryPairToClosedBall` forgets the `ULift`. -/
-@[simp]
-lemma diskBoundaryPairToClosedBall_fst_apply (n : ℕ) (x : (diskBoundaryPair.{0} n).fst) :
-    TopPair.Hom.fst (diskBoundaryPairToClosedBall n) x =
-      (x : ULift.{0} (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)).down :=
-  (rfl)
-
-/-- The disc pair is isomorphic to the closed unit ball relative to the complement of the open
-unit ball. -/
-instance isIso_diskBoundaryPairToClosedBall (n : ℕ) :
-    IsIso (diskBoundaryPairToClosedBall n) := by
-  have : IsIso (TopPair.Hom.fst (diskBoundaryPairToClosedBall n)) :=
-    inferInstanceAs (IsIso (TopCat.isoOfHomeo _).hom)
-  refine TopPair.isIso_of_isIso_fst_of_surjective_snd _ fun z ↦ ?_
-  have hz : z.val ∈ range (inclusion (sphere_subset_closedBall :
-      sphere (0 : EuclideanSpace ℝ (Fin n)) 1 ⊆ closedBall 0 1)) := by
-    by_contra h
-    exact z.property ((Set.ext_iff.1 (range_inclusion_ball_eq_compl _ _) z.val).2 h)
-  obtain ⟨s, hs⟩ := hz
-  exact ⟨ULift.up s, Subtype.ext hs⟩
+/-- The ambient map of `TauCeti.diskBoundaryPairIsoClosedBall` forgets the `ULift`. -/
+lemma diskBoundaryPairIsoClosedBall_hom_fst_apply (n : ℕ) (x : (diskBoundaryPair.{0} n).fst) :
+    TopPair.Hom.fst (diskBoundaryPairIsoClosedBall n).hom x =
+      (x : ULift.{0} (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1)).down := by
+  rw [diskBoundaryPairIsoClosedBall, Iso.trans_hom, TopPair.Hom.fst_comp,
+    ConcreteCategory.comp_apply, TopPair.isoOfSubsetRange_hom_fst_apply]
+  -- `erw` is needed, as in Tau Ceti's `TauCeti.sigmaDiskBoundaryPairIso_hom_fst_apply`: the
+  -- homeomorphism `Homeomorph.ulift` is typed by `ULift B` and `B`, which match the ambient spaces
+  -- of the two pairs only after unfolding `TopCat.disk` and `TopPair.ofSubset`.
+  erw [TopPair.ofSubsetIso_hom, TopPair.ofSubsetMap_fst_apply]
+  -- `Homeomorph.ulift x` is `x.down` by definition, and Mathlib states no lemma for it.
+  rfl
 
 /-- **The disc generator on the closed unit ball, at the centre.** Let
 `B = closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `U` be the open unit ball, oriented
 as an open subset of `ℝᵐ⁺¹` by the standard orientation
 `TauCeti.HomologicalOrientation.euclideanSpace (m + 1)`, and let `ι : U → B` be the inclusion.
 The fixed generator `TauCeti.diskFundamentalClass (m + 1)` of the disc pair, carried by
-`TauCeti.diskBoundaryPairToClosedBall` to `Hₘ₊₁(B, B ∖ range ι; ℤ)` and restricted to the centre
-of `B`, is the local orientation of `U` at its centre, carried to `B` by `ι`. -/
-theorem localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalClass (m : ℕ) :
+`(TauCeti.diskBoundaryPairIsoClosedBall (m + 1)).hom` to `Hₘ₊₁(B, B ∖ range ι; ℤ)` and
+restricted to the centre of `B`, is the local orientation of `U` at its centre, carried to `B`
+by `ι`. -/
+theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass (m : ℕ) :
     localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ))
         (singleton_subset_iff.2 (mem_range_self (f := inclusion (ball_subset_closedBall :
           ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ⊆ closedBall 0 1))
           ⟨0, mem_ball_self one_pos⟩)) (m + 1)
-        (TopPair.singularHomologyMap (diskBoundaryPairToClosedBall (m + 1))
+        (TopPair.singularHomologyMap (diskBoundaryPairIsoClosedBall (m + 1)).hom
           (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) (diskFundamentalClass.{0} (m + 1))) =
       (localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
           (M := (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
@@ -134,7 +127,7 @@ theorem localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalCla
     rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
       localHomologyMap_comp]
     exact localHomologyMap_congr R rfl _ _
-  have hpair : diskBoundaryPairToClosedBall (m + 1) ≫
+  have hpair : (diskBoundaryPairIsoClosedBall (m + 1)).hom ≫
       TopPair.ofSubsetMap (TopCat.ofHom j) (B' := ({0} : Set (EuclideanSpace ℝ (Fin (m + 1))))ᶜ)
         ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2
           (hpre.trans (singleton_subset_iff.2 (mem_range_self c))))) =
@@ -148,11 +141,11 @@ theorem localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalCla
       ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply, TopCat.hom_ofHom, j,
       ContinuousMap.coe_mk, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
-    rw [diskBoundaryPairToClosedBall_fst_apply, diskBoundaryPairToComplZero_fst_apply_ofLp,
+    rw [diskBoundaryPairIsoClosedBall_hom_fst_apply, diskBoundaryPairToComplZero_fst_apply_ofLp,
       Equiv.ulift_symm_down]
   have h2 : localHomologyMap R j hpre (m + 1)
       (localHomologyRestriction R (singleton_subset_iff.2 (mem_range_self c)) (m + 1)
-        (TopPair.singularHomologyMap (diskBoundaryPairToClosedBall (m + 1)) R (m + 1)
+        (TopPair.singularHomologyMap (diskBoundaryPairIsoClosedBall (m + 1)).hom R (m + 1)
           (diskFundamentalClass.{0} (m + 1)))) =
       (HomologicalOrientation.euclideanSpace (m + 1) 0).val := by
     rw [← ConcreteCategory.comp_apply, localHomologyRestriction_comp_localHomologyMap,
@@ -165,10 +158,8 @@ theorem localHomologyRestriction_diskBoundaryPairToClosedBall_diskFundamentalCla
   -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `U` is open in
   -- both.
   have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) := by
-    have : IsIso (localHomologyMap R j hpre (m + 1)) := by
-      rw [← Iso.inv_hom_id_assoc (localHomologyIsoOfIsOpenEmbedding R hι c (m + 1))
-        (localHomologyMap R j hpre (m + 1)), h1]
-      infer_instance
+    have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
+      (j := ⟨_, hι.continuous⟩) hι j U.isOpenEmbedding' c hpre (m + 1)
     exact (ModuleCat.mono_iff_injective _).1 inferInstance
   refine hinj (h2.trans ?_)
   rw [HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,
