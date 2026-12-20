@@ -5,8 +5,10 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Cell.Map
+public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
+public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
+import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 
 /-!
 # Descending cells of a Morse chart in normalized coordinates
