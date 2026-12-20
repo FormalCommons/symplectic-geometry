@@ -20,6 +20,13 @@ putting the factors of `s'` in place of `s.factor i` gives the factors of a stra
 
 * `Stratum.exists_le_factors_eq_of_m_eq_one`: below a stratum with a single factor lies, for
   each stratum of that factor, a stratum of `t` with the same factors.
+* `Stratum.IsFaceComposite f`: the map `f` from the strata of one triple to those of another is
+  a composite of face maps `Stratum.face`; it is monotone (`Stratum.IsFaceComposite.monotone`)
+  and keeps factors (`Stratum.IsFaceComposite.factors_apply`).
+* `Stratum.singleFactorEmbedding e`: for a stratum `s` of `t` with the single factor `u`
+  (`e : s.factors = [u]`), an order embedding of the strata of `u` into those of `t` that is a
+  composite of face maps, sends the top stratum of `u` to `s` and has every stratum below `s` in
+  its range (`Stratum.exists_isFaceComposite_of_factors_eq_singleton`).
 * `Stratum.exists_le_factors_eq`: for a stratum `s` of `t`, an index `i` and a stratum `s'` of
   `s.factor i`, there is a stratum of `t` below `s` whose factors are those of `s` with the
   factors of `s'` in place of the factor `i`.
@@ -78,6 +85,101 @@ theorem exists_le_factors_eq_of_m_eq_one (s : Stratum t) (hm : s.m = 1) (i : Fin
     rw [factor_top] at e
     subst e
     exact ⟨s', Stratum.le_top s', rfl⟩
+
+/-- A map from the strata of `u` to those of `t` is a composite of face maps if it is the
+identity of the strata of `u`, or a composite of face maps into the strata of `t'` followed by
+`Stratum.face h` for a face map `h : t.IsFace k t'`. -/
+inductive IsFaceComposite {u : Triple P} : {t : Triple P} → (Stratum u → Stratum t) → Prop
+  | id : IsFaceComposite id
+  | face_comp {t t' : Triple P} {k : ℕ} {f : Stratum u → Stratum t'} (hf : IsFaceComposite f)
+      (h : t.IsFace k t') : IsFaceComposite (face h ∘ f)
+
+/-- A composite of face maps keeps the factors of each stratum. -/
+theorem IsFaceComposite.factors_apply {u : Triple P} {f : Stratum u → Stratum t}
+    (hf : IsFaceComposite f) (r : Stratum u) : (f r).factors = r.factors := by
+  induction hf with
+  | id => rfl
+  | face_comp _ h ih => exact (factors_face h _).trans ih
+
+/-- A composite of face maps is monotone. -/
+theorem IsFaceComposite.monotone {u : Triple P} {f : Stratum u → Stratum t}
+    (hf : IsFaceComposite f) : Monotone f := by
+  induction hf with
+  | id => exact monotone_id
+  | face_comp _ h ih => exact (face_mono h).comp ih
+
+/-- For a stratum `s` of `t` with the single factor `u`, a composite of face maps, one for each
+vertex that `s` misses, embeds the strata of `u` into those of `t`, sends the top stratum of `u`
+to `s`, and has every stratum below `s` in its range. -/
+theorem exists_isFaceComposite_of_factors_eq_singleton {s : Stratum t} {u : Triple P}
+    (e : s.factors = [u]) :
+    ∃ g : Stratum u ↪o Stratum t, IsFaceComposite g ∧ g (top u) = s ∧
+      ∀ r ≤ s, ∃ r', g r' = r := by
+  generalize hd : t.n - s.ℓ = d
+  induction d using Nat.strong_induction_on generalizing t with
+  | _ d ih =>
+  have hm : s.m = 1 := by rw [← length_factors, e, List.length_singleton]
+  rcases Nat.lt_or_ge s.ℓ t.n with hℓ | hℓ
+  · obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
+    have h₀ : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv)
+    have h₁ : (v : ℕ) < t.n := Fin.val_lt_last (s.ne_last_of_notMem_vertices hv)
+    have hf := Triple.isFace_face t v h₀ h₁
+    obtain ⟨s₀, rfl⟩ := (exists_face_eq_iff hf s).2 fun x hx ↦
+      hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)
+    rw [factors_face] at e
+    rw [ℓ_face] at hd hℓ
+    obtain ⟨g, hg, hgtop, hgr⟩ := ih (t.n - 1 - s₀.ℓ) (by omega) e rfl
+    refine ⟨g.trans (OrderEmbedding.ofMapLEIff (face hf) fun _ _ ↦ face_le_face_iff hf),
+      by rw [RelEmbedding.coe_trans, OrderEmbedding.coe_ofMapLEIff]; exact hg.face_comp hf,
+      by rw [RelEmbedding.trans_apply, hgtop, OrderEmbedding.coe_ofMapLEIff], fun r hr ↦ ?_⟩
+    obtain ⟨r₀, rfl⟩ := (exists_face_eq_iff hf r).2 fun x hx ↦
+      notMem_vertices_face hf s₀ (vertices_subset_of_le hr ((mem_vertices _).2 ⟨x, Fin.ext hx⟩))
+    obtain ⟨r', hr'⟩ := hgr r₀ ((face_le_face_iff hf).1 hr)
+    exact ⟨r', by rw [RelEmbedding.trans_apply, hr', OrderEmbedding.coe_ofMapLEIff]⟩
+  · obtain rfl := s.eq_top_of_m_eq_one_of_ℓ_eq hm (le_antisymm s.ℓ_le hℓ)
+    rw [factors_top, List.singleton_inj] at e
+    subst e
+    refine ⟨RelEmbedding.refl _, ?_, RelEmbedding.refl_apply _ _,
+      fun r _ ↦ ⟨r, RelEmbedding.refl_apply _ _⟩⟩
+    rw [show ⇑(RelEmbedding.refl (· ≤ ·) : Stratum t ↪o Stratum t) = id from
+      funext (RelEmbedding.refl_apply _)]
+    exact .id
+
+section singleFactorEmbedding
+
+variable {s : Stratum t} {u : Triple P} (e : s.factors = [u])
+
+/-- For a stratum `s` of `t` with the single factor `u`, an order embedding of the strata of `u`
+into those of `t` that is a composite of face maps, sends the top stratum of `u` to `s` and has
+every stratum below `s` in its range, as `Stratum.exists_isFaceComposite_of_factors_eq_singleton`
+gives. -/
+noncomputable def singleFactorEmbedding : Stratum u ↪o Stratum t :=
+  (exists_isFaceComposite_of_factors_eq_singleton e).choose
+
+/-- The embedding `Stratum.singleFactorEmbedding` is a composite of face maps. -/
+theorem isFaceComposite_singleFactorEmbedding : IsFaceComposite (singleFactorEmbedding e) :=
+  (exists_isFaceComposite_of_factors_eq_singleton e).choose_spec.1
+
+/-- The embedding `Stratum.singleFactorEmbedding` keeps the factors of each stratum. -/
+theorem factors_singleFactorEmbedding (r : Stratum u) :
+    (singleFactorEmbedding e r).factors = r.factors :=
+  (isFaceComposite_singleFactorEmbedding e).factors_apply r
+
+/-- The embedding `Stratum.singleFactorEmbedding` sends the top stratum of `u` to `s`. -/
+@[simp]
+theorem singleFactorEmbedding_top : singleFactorEmbedding e (top u) = s :=
+  (exists_isFaceComposite_of_factors_eq_singleton e).choose_spec.2.1
+
+/-- The embedding `Stratum.singleFactorEmbedding` takes its values below `s`. -/
+theorem singleFactorEmbedding_le (r : Stratum u) : singleFactorEmbedding e r ≤ s :=
+  ((singleFactorEmbedding e).le_iff_le.2 r.le_top).trans_eq (singleFactorEmbedding_top e)
+
+/-- Every stratum of `t` below `s` is in the range of `Stratum.singleFactorEmbedding`. -/
+theorem exists_singleFactorEmbedding_eq {r : Stratum t} (hr : r ≤ s) :
+    ∃ r', singleFactorEmbedding e r' = r :=
+  (exists_isFaceComposite_of_factors_eq_singleton e).choose_spec.2.2 r hr
+
+end singleFactorEmbedding
 
 /-- `Stratum.exists_le_factors_eq` with the factor given as `u'` with an equation, so that the
 induction on the number of factors can change the stratum. -/
