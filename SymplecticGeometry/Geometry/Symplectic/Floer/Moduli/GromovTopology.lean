@@ -30,7 +30,8 @@ marks `x⁻` and `x⁺` and away from the nodes, such that the domain with all `
 stable tree of spheres. The marks are labelled by `Fin 2 ⊕ Fin r`: the label `inl l` is the mark
 `l` of the trajectory (`x⁻` for `0`, `x⁺` for `1`), and the label `inr i` the `i`-th extra mark.
 The extra marks lie in the punctured domain (`MarkedTrajectory.markPoint`), and stability forces
-`1 ≤ r` (`MarkedTrajectory.one_le`).
+`1 ≤ r` (`MarkedTrajectory.one_le`): there are no marked trajectories, and no classes of them,
+without extra marks (the `IsEmpty` instances).
 
 The domain with all marks, `MarkedTrajectory.markedDomain`, has the components, nodes and gluing
 data of the domain of the trajectory (`StableCurve.TreeCurve.withMarking`), and forgetting the
@@ -203,6 +204,10 @@ theorem one_le (x : MarkedTrajectory σ p q r) : 1 ≤ r := by
   have h := x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
   simp only [Fintype.card_sum, Fintype.card_fin] at h
   omega
+
+/-- There are no marked trajectories without extra marks (`MarkedTrajectory.one_le`). -/
+instance : IsEmpty (MarkedTrajectory σ p q 0) :=
+  ⟨fun x ↦ by simpa using x.one_le⟩
 
 /-- The point of the domain carrying the `i`-th extra mark is neither the point `0` nor the point
 `∞` of a cylinder: these are the marks `x⁻`, `x⁺` and node points. -/
@@ -635,6 +640,10 @@ namespace markedModuli
 
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
+
+/-- There are no classes of marked trajectories without extra marks. -/
+instance : IsEmpty (markedModuli σ p q 0) :=
+  inferInstanceAs (IsEmpty (Quotient _))
 
 /-- The class of a marked trajectory. -/
 def mk (x : MarkedTrajectory σ p q r) : markedModuli σ p q r :=
