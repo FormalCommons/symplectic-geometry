@@ -36,8 +36,8 @@ In the namespace `Flow`:
 
 ## Implementation notes
 
-The first three are the statements, for any flow whose orbits are integral curves of `X`, of Tau
-Ceti's
+The first three are the statements, for any flow whose orbits are integral curves of `X`, of
+Tau Ceti's
 `TauCeti.IsBottAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`,
 `TauCeti.IsBottAdaptedPseudoGradient.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant` and
 `TauCeti.IsBottAdaptedPseudoGradient.finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant`
