@@ -959,19 +959,10 @@ theorem injective_pointToward_of_isBetween {q : Fin 3 ↪ L} {m : C.V}
       (C.marking.point (q 2)).1)
     (h02 : (serreGraph C.data).IsBetween (C.marking.point (q 0)).1 m
       (C.marking.point (q 2)).1) :
-    Function.Injective fun k ↦ C.pointToward m (q k) := by
-  intro k l hkl
-  by_contra hne
-  have hq := q.injective.ne hne
-  fin_cases k <;> fin_cases l
-  all_goals first
-    | exact hne rfl
-    | exact pointToward_ne_of_isBetween hq h01 hkl
-    | exact pointToward_ne_of_isBetween hq h12 hkl
-    | exact pointToward_ne_of_isBetween hq h02 hkl
-    | exact pointToward_ne_of_isBetween hq h01.symm hkl
-    | exact pointToward_ne_of_isBetween hq h12.symm hkl
-    | exact pointToward_ne_of_isBetween hq h02.symm hkl
+    Function.Injective fun k ↦ C.pointToward m (q k) :=
+  Fin.injective_three_iff.2 ⟨pointToward_ne_of_isBetween (q.injective.ne (by decide)) h01,
+    pointToward_ne_of_isBetween (q.injective.ne (by decide)) h02,
+    pointToward_ne_of_isBetween (q.injective.ne (by decide)) h12⟩
 
 /-- **A component on which three projections are distinct.** For three distinct labels, there is a
 component onto which the projections of their marks are pairwise distinct; the median of the

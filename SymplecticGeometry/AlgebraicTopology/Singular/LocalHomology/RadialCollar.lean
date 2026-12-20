@@ -8,10 +8,11 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Analysis.InnerProductSpace.OrthogonalLast
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+import SymplecticGeometry.Data.SignType.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Cross
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Analysis.Normed.MulAction
 
 /-!
@@ -42,8 +43,8 @@ the `-1`:
   stereographic chart, whose derivative at `(0, 1 / 2)` read through `L` has determinant of sign
   `(-1) ^ n`
   (`SymplecticGeometry.neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos`).
-  By `OpenPartialHomeomorph.localHomologyMap_restrict_localOrientationOfOrientedChart`, `r` then
-  carries the local orientation of the product chart to `(-1) ^ n` times that of `E`.
+  By `OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul`,
+  `r` then carries the local orientation of the product chart to `(-1) ^ n` times that of `E`.
 * `(-1) ^ (n + 1) * (-1) ^ n = -1`.
 
 The argument follows the one of
@@ -249,11 +250,8 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
     simp [Φ, G, coe_depthChart_symm_apply h2]
   have hL (k : Fin (n + 1)) :
       L (EuclideanSpace.single k 1, 0) = EuclideanSpace.single k.castSucc 1 := by
-    have h := congr($(OrthonormalBasis.map_prodEquivOfBasis
-      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ)
-      (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis) (finSumFinEquiv (Sum.inl k)))
-    rw [show k.castSucc = Fin.castAdd 1 k from rfl]
-    simpa [L, Basis.prod_apply] using h
+    simpa [L] using (EuclideanSpace.basisFun _ ℝ).prodEquivOfBasis_apply_basis
+      (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis k
   have hpos : 0 < (-1) ^ n * (D ∘L (L.symm : E →L[ℝ] _)).det :=
     neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos w (t := 1 / 2)
       (by norm_num) L hL (by simp [L])
@@ -261,29 +259,9 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
     rintro h
     rw [h] at hpos
     simp at hpos
-  have hsign : (SignType.sign (D ∘L (L.symm : E →L[ℝ] _)).det : ℤ) = (-1) ^ n := by
-    rcases Nat.even_or_odd n with h | h
-    · rw [h.neg_one_pow, one_mul] at hpos
-      rw [h.neg_one_pow, sign_pos hpos]
-      exact SignType.coe_one
-    · rw [h.neg_one_pow, neg_one_mul, neg_pos] at hpos
-      rw [h.neg_one_pow, sign_neg hpos]
-      exact SignType.coe_neg_one
   -- The collar carries the local orientation of the product chart to `(-1) ^ n` times the
-  -- standard one.
-  have key := Φ.localHomologyMap_restrict_localOrientationOfOrientedChart o
-    finrank_euclideanSpace_fin (OpenPartialHomeomorph.refl E) (sphereRadialCollar E) hxy
-    (OpenPartialHomeomorph.mem_refl_source _) isOpen_univ (mem_univ _)
-    (fun z _ hz ↦ sphereRadialCollar_injective hz) hf hdet
-  rw [hsign] at key
-  have hj : (sphereRadialCollar E).restrict univ = (sphereRadialCollar E).comp
-      ⟨Subtype.val, isOpen_univ.isOpenEmbedding_subtypeVal.continuous⟩ :=
-    ContinuousMap.ext fun _ ↦ rfl
-  have hincl := isOpen_univ.isOpenEmbedding_subtypeVal.localHomologyMap_localOrientationEquiv_symm
-    ⟨(w, half), mem_univ _⟩ (Φ.localOrientationOfOrientedChart hxy o finrank_euclideanSpace_fin)
-    fun _ hz ↦ mem_singleton_iff.2 (Subtype.ext (mem_singleton_iff.1 hz))
-  simp only [hj] at key
-  -- Stated for any name `p` of the collar point, so that it applies at `(1 / 2) • w`.
+  -- standard one; stated for any name `p` of the collar point, so that it applies at
+  -- `(1 / 2) • w`.
   have hmain : ∀ (p : E) (hp : sphereRadialCollar E (w, half) = p),
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (sphereRadialCollar E) (T := {p})
         (fun q hq ↦ sphereRadialCollar_injective ((mem_singleton_iff.1 hq).trans hp.symm))
@@ -291,10 +269,10 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
       (-1) ^ n • ((OpenPartialHomeomorph.refl E).localOrientationOfOrientedChart
         (OpenPartialHomeomorph.mem_refl_source p) o finrank_euclideanSpace_fin).val := by
     rintro _ rfl
-    rw [← hincl]
-    refine Eq.trans ?_ key
-    exact (ConcreteCategory.comp_apply _ _ _).symm.trans
-      (ConcreteCategory.congr_hom (localHomologyMap_comp _ _ _ _ _ _) _)
+    rw [← coe_sign_eq_neg_one_pow_of_pos hpos]
+    exact Φ.localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul o
+      finrank_euclideanSpace_fin (OpenPartialHomeomorph.refl E) (sphereRadialCollar E) hxy
+      (OpenPartialHomeomorph.mem_refl_source _) _ hf hdet
   rw [hmain _ (sphereRadialCollar_half w), smul_smul, ← pow_add,
     show (n + 1) * (0 + 1) + n = 2 * n + 1 by ring, pow_succ, pow_mul, neg_one_sq, one_pow,
     one_mul, neg_one_zsmul]
