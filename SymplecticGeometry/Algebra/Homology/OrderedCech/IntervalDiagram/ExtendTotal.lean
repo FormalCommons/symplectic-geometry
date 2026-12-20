@@ -103,6 +103,9 @@ one-vertex flags and zero on the longer ones, so `totalExtendTruncIso` carries o
   of `totalExtendTruncIso`, and its compatibility with the inclusions of one-vertex flags.
 * `TauCeti.IntervalDiagram.totalExtendTruncIso_hom_extendMap_totalDesc`: `totalExtendTruncIso`
   carries the map induced by a cocone at one truncation degree to that at the other.
+* `TauCeti.IntervalDiagram.extendMap_totalDesc_comp_inv_πStupidTrunc_comp`: a map of cocones
+  over a map of interval diagrams makes the maps that they induce on the extended flag totals,
+  formed at two truncation degrees, commute with `totalExtendTruncIso`.
 
 ## References
 
@@ -750,6 +753,45 @@ theorem totalExtendTruncIso_hom_extendMap_totalDesc :
         (isZero_flagFlipBicomplex_X A N (by omega))
     · exact (HomologicalComplex.eval _ _ j).map_isZero
         (isZero_flagFlipBicomplex_X A N' (by omega))
+
+omit [∀ I, (A.obj I).IsStrictlyLE N] [∀ I, (A.obj I).IsStrictlyLE N'] [c.pt.IsStrictlyLE N'] in
+/-- **Changing the diagram, the cocone and the truncation degree.** Let `c` be a cocone over `A`
+and `c'` a cocone over `A'`, with maps `ψ : A ⟶ A'` and `φ : c.pt ⟶ c'.pt` such that
+`c.ι x ≫ φ = ψ x ≫ c'.ι x` for every interval `x`. Let `c.pt` be strictly supported in degrees
+`≤ N`, and the values of `A'` and `c'.pt` in degrees `≤ N` and `≤ N'`. Then the
+map from the extended flag total of `A` formed at `N` to `c.pt` induced by `c`, followed by `φ`,
+is the map of extended flag totals induced by `ψ` at `N`, followed by `totalExtendTruncIso A' N N'`
+and the map from the extended flag total of `A'` formed at `N'` to `c'.pt` induced by `c'`. -/
+theorem extendMap_totalDesc_comp_inv_πStupidTrunc_comp
+    {A' : IntervalDiagram S (CochainComplex C ℤ)} [∀ I, (A'.obj I).IsStrictlyLE N]
+    [∀ I, (A'.obj I).IsStrictlyLE N'] (ψ : A ⟶ A') (c' : Cocone A') [c'.pt.IsStrictlyLE N]
+    [c'.pt.IsStrictlyLE N'] (φ : c.pt ⟶ c'.pt) (h : ∀ x, c.ι.app x ≫ φ = ψ.app x ≫ c'.ι.app x) :
+    HomologicalComplex.extendMap
+          (totalDesc (((embeddingUpIntLE N).restrictionFunctor C).mapCocone c))
+          (embeddingUpIntLE N) ≫
+        inv (c.pt.πStupidTrunc (embeddingUpIntLE N)) ≫ φ =
+      HomologicalComplex.extendMap
+          (totalMap (Functor.whiskerRight ψ ((embeddingUpIntLE N).restrictionFunctor C)))
+          (embeddingUpIntLE N) ≫ (totalExtendTruncIso A' N N').hom ≫
+        HomologicalComplex.extendMap
+          (totalDesc (((embeddingUpIntLE N').restrictionFunctor C).mapCocone c'))
+          (embeddingUpIntLE N') ≫
+        inv (c'.pt.πStupidTrunc (embeddingUpIntLE N')) := by
+  -- `φ` passes through the projection onto the stupid truncation by its naturality.
+  have hφ : inv (c.pt.πStupidTrunc (embeddingUpIntLE N)) ≫ φ =
+      HomologicalComplex.extendMap (HomologicalComplex.restrictionMap φ (embeddingUpIntLE N))
+        (embeddingUpIntLE N) ≫ inv (c'.pt.πStupidTrunc (embeddingUpIntLE N)) := by
+    rw [IsIso.inv_comp_eq, ← Category.assoc, IsIso.eq_comp_inv]
+    exact (HomologicalComplex.πStupidTrunc_naturality φ (embeddingUpIntLE N)).symm
+  rw [totalExtendTruncIso_hom_extendMap_totalDesc, hφ,
+    ← HomologicalComplex.extendMap_comp_assoc, ← HomologicalComplex.extendMap_comp_assoc,
+    totalMap_totalDesc, totalDesc_comp]
+  congr 3
+  refine congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ ?_))
+  simp only [Functor.mapCocone_ι_app, NatTrans.comp_app, Functor.whiskerRight_app,
+    Functor.const_map_app]
+  rw [← Functor.map_comp, ← h, Functor.map_comp, ComplexShape.Embedding.restrictionFunctor_map,
+    ComplexShape.Embedding.restrictionFunctor_map]
 
 end Cocone
 
