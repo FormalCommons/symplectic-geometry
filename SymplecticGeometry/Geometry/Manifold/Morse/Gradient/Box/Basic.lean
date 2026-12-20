@@ -15,7 +15,6 @@ import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
-import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # A chart at a critical point straightening the local stable and unstable sets
@@ -347,11 +346,9 @@ theorem unstable_def :
 
 /-- The stable and unstable subspaces of a box chart are complements. -/
 theorem isCompl_stable_unstable : IsCompl B.stable B.unstable := by
-  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
-  rw [stable_def, unstable_def, ← LinearEquiv.range_conj ι.toLinearEquiv B.P,
-    ← LinearEquiv.ker_conj ι.toLinearEquiv B.P]
-  exact ContinuousLinearMap.IsIdempotentElem.isCompl
-    (B.isIdempotentElem_P.map ι.conjContinuousAlgEquiv)
+  rw [stable_def, unstable_def]
+  exact Submodule.isCompl_map (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
+    (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
 
 end NegGradientBoxChart
 
