@@ -84,7 +84,7 @@ The proof of `SymplecticGeometry.Floer.Trajectory.sphereEnergy_nonneg` follows t
 * `SymplecticGeometry.Floer.Trajectory.energy_eq_action_sub_action_sub_sum_integral`: the energy
   identity of a trajectory.
 * `SymplecticGeometry.Floer.Trajectory.energy_le_action_sub_action_add_variation`: the energy of a
-  trajectory is at most `a q - a p + σ.variation`.
+  trajectory is bounded above by `a q - a p + σ.variation`.
 
 ## References
 
@@ -323,10 +323,10 @@ theorem energy_eq_action_sub_action_sub_sum_integral :
   simp only [Finset.sum_sub_distrib, hA]
   ring
 
-/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, the energy of a
-trajectory `x` of type `(σ, p, q)` is at most `a q - a p + σ.variation`, where `a` is the action
-`DiscCappedOrbit.action`, for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω` on
-spherical classes. -/
+/-- **The energy bound.** On a closed manifold with a closed two-form `ω`, take the action `a`
+(`DiscCappedOrbit.action`) for a homomorphism `area` on `H₂(M; ℤ)` which is the integral of `ω`
+on spherical classes. Then for a trajectory `x` of type `(σ, p, q)`, its energy is bounded
+above by `a q - a p + σ.variation`. -/
 theorem energy_le_action_sub_action_add_variation :
     x.energy ≤
       DiscCappedOrbit.action (σ.contMDiff_hamiltonianVectorField_neg_vertexH _) hσ hdσ harea q -
