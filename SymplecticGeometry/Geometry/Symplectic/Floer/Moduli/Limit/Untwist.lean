@@ -12,9 +12,7 @@ public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Global
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.TimeDependentFlow
 import Mathlib.Analysis.Normed.Ring.Units
-import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
-import TauCeti.Topology.VectorBundle.Coordinates
-import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import SymplecticGeometry.Geometry.Manifold.Flow.TimeDependent
 
 /-!
 # Untwisting a Floer half-cylinder by the Hamiltonian flow
@@ -53,9 +51,8 @@ structures, with a seam:
   at every point over a set `S` of times, then so is `Floer.untwistStructure hc hX J`. In the chart
   at `p` it is `J` read in a chart at `q` around `φ_{0, t} x`, conjugated by the differential of
   `φ_{0, t}` in these charts (`Floer.almostComplexInChartAt_untwistStructure`), which is
-  invertible (`Floer.isUnit_inCoordinates_mfderiv_timeDependentFlowOf`) and continuous in the
-  time and the point, as the flow is jointly `C¹` (Tau Ceti's
-  `TauCeti.contMDiff_timeDependentFlowOf`).
+  invertible (`TauCeti.isUnit_inCoordinates_mfderiv_timeDependentFlowOf`) and continuous in the
+  time and the point (`TauCeti.contMDiffAt_inCoordinates_mfderiv_timeDependentFlowOf`).
 
 Apart from this continuity, each statement is Tau Ceti's dictionary of
 `Floer/Untwisting/Basic.lean` and `Floer/Untwisting/Asymptotic.lean`, read from the side of `u`:
@@ -238,20 +235,6 @@ theorem floerEnergyDensity_eq_eval₂_untwist [I.Boundaryless] (hσ : σ.IsSympl
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I (untwist σ H u) z stdComplexLineImag) := by
   rw [← hσ.floerEnergyDensity_timeDependentFlowOf hH hc hX 0 hv, comp_untwist_eq hc hX]
 
-/-- The differential of the flow map `φ_{0, t}` at `x`, read in the tangent coordinates at `p` and
-at `q`, is invertible where these coordinates are defined. -/
-theorem isUnit_inCoordinates_mfderiv_timeDependentFlowOf {p q x : M} {t : ℝ}
-    (hx : x ∈ (chartAt H' p).source)
-    (hq : timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x ∈
-      (chartAt H' q).source) :
-    IsUnit (ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q
-      (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x)
-      (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t) x)) := by
-  rw [← ContinuousLinearMap.isInvertible_iff_isUnit,
-    ContinuousLinearMap.isInvertible_inCoordinates_iff hx hq,
-    ← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x]
-  exact ⟨_, rfl⟩
-
 /-- **The carried-back structures in a chart.** Let `y` be a coordinate of the chart at `p`, and
 `x = (extChartAt I p).symm y`. If `φ_{0, t} x` lies in the chart at `q`, the structure
 `untwistStructure hc hX J t` read in the chart at `p` at `y` is the structure `J t` read in the
@@ -288,7 +271,7 @@ theorem almostComplexInChartAt_untwistStructure
     (extChartAt I q).left_inv (by rwa [extChartAt_source])
   -- it is enough that `J_q A = A J'_p`, since `A` is invertible
   rw [eq_comm, Ring.inverse_mul_eq_iff_eq_mul _ _ _
-    (isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc hX hx hq)]
+    (isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc le_rfl hX hx hq)]
   ext v
   simp only [← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x,
     Floer.almostComplexInChartAt_apply, untwistStructure_apply,
@@ -334,20 +317,23 @@ theorem continuousOn_almostComplexInChartAt_untwistStructure
     hflow.continuous.comp_continuousOn (f := fun z : ℝ × E ↦ (((0 : ℝ), z.1), x z))
       ((continuous_const.prodMk continuous_fst).continuousOn.prodMk hxc)
   -- the differential `A` of the flow, read in the tangent coordinates at `p` and at `q`
-  have hk : ContMDiff (𝓘(ℝ, ℝ × E).prod I) ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I) 1
-      (fun w : (ℝ × E) × M ↦ (((0 : ℝ), w.1.1), w.2)) :=
-    (contMDiff_const.prodMk (contDiff_fst.contMDiff.comp contMDiff_fst)).prodMk contMDiff_snd
   let A : ℝ × E → E →L[ℝ] E := fun z ↦
     ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p (x z) q (F z)
       (mfderiv I I (f z) (x z))
+  -- it is a continuous function of the time and the point on `M`
+  let A' : ℝ × M → E →L[ℝ] E := fun w ↦
+    ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p w.2 q
+      (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 w.1 w.2)
+      (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 w.1) w.2)
+  have hA : ContinuousAt A' (t₀, x (t₀, y₀)) :=
+    (contMDiffAt_inCoordinates_mfderiv_timeDependentFlowOf hc le_rfl hX (m := 0)
+      (zero_add 1).le 0 hx₀).continuousAt
   have hAc : ContinuousWithinAt A s (t₀, y₀) :=
-    (ContMDiffWithinAt.continuousWithinAt_inCoordinates_mfderiv (f := f) (g := x)
-      (hflow.comp hk _).contMDiffWithinAt
-      (((contMDiffOn_extChartAt_symm p).comp (s := T) contDiff_snd.contMDiff.contMDiffOn
-        fun z (hz : z ∈ T) ↦ hz.2) _ hz₀T) hz₀T hx₀).mono hsT
+    ContinuousAt.comp_continuousWithinAt (g := A') (f := fun z : ℝ × E ↦ (z.1, x z)) hA
+      (continuousWithinAt_fst.prodMk ((hxc _ hz₀T).mono hsT))
   -- `A` is invertible at `(t₀, y₀)`, so its inverse is continuous there
   have hAu : IsUnit (A (t₀, y₀)) :=
-    isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc hX hx₀ (mem_chart_source H' q)
+    isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc le_rfl hX hx₀ (mem_chart_source H' q)
   have hinv := NormedRing.inverse_continuousAt hAu.unit
   rw [hAu.unit_spec] at hinv
   -- the structures `J t` read in the chart at `q`, along the flow
