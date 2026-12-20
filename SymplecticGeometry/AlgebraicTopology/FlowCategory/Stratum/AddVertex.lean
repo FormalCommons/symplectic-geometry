@@ -47,9 +47,10 @@ the same cut pairs [Pardon2016, §7.1].
   `h : t.IsProd t₁ t₂` and a face map into one of its sources, the stratum
   `Stratum.prod h ((top t₁').face h₁) (top t₂)` misses the vertex of that face map; the index of
   the first kept vertex above it, and that of the factor around it.
-* `Stratum.emb_notMem_vertices_face`, `Stratum.val_indexAbove_face`, `Stratum.addVertex_face`:
-  for a face map `h`, a vertex that a stratum `s` misses is carried to one that `s.face h`
-  misses, with the same index, and adding it to `s.face h` gives the face of `s` with the vertex
+* `Stratum.emb_notMem_vertices_face`, `Stratum.val_indexAbove_face`,
+  `Stratum.val_addVertexIndex_face`, `Stratum.addVertex_face`: for a face map `h`, a vertex that
+  a stratum `s` misses is carried to one that `s.face h` misses, with the same index and in the
+  factor of the same index, and adding it to `s.face h` gives the face of `s` with the vertex
   added.
 
 ## References
@@ -586,6 +587,20 @@ lemma val_indexAbove_face :
   · rwa [Fin.val_cast] at this
   rw [j_face, h.emb.lt_iff_lt, s.j_lt_iff_lt_indexAbove hw, Fin.lt_def, Fin.lt_def, Fin.val_cast,
     Fin.val_cast]
+
+/-- For a face map `h : t.IsFace k t'` and a vertex `w` that a stratum `s` of `t'` does not keep,
+the factor of `s.face h` that receives `h.emb w` has the index of the factor of `s` that receives
+`w`. -/
+lemma val_addVertexIndex_face :
+    ((s.face h).addVertexIndex (emb_notMem_vertices_face hw) : ℕ) = s.addVertexIndex hw :=
+  congrArg Fin.val (((s.face h).addVertexIndex_eq_iff (emb_notMem_vertices_face hw)
+    (Fin.cast (s.m_face h).symm (s.addVertexIndex hw))).2
+    ⟨by
+      rw [Fin.lt_def, val_a_face, val_indexAbove_face]
+      exact s.a_addVertexIndex_lt_indexAbove hw,
+    by
+      rw [Fin.le_def, val_a_face, val_indexAbove_face]
+      exact s.indexAbove_le_a_addVertexIndex hw⟩)
 
 /-- For a face map `h : t.IsFace k t'` and a vertex `w` that a stratum `s` of `t'` does not keep,
 adding `h.emb w` to `s.face h` gives the face of `s.addVertex hw`. -/
