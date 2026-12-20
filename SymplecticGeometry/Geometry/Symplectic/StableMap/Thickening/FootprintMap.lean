@@ -117,6 +117,7 @@ theorem footprintMap_mk (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : Finite 
 /-- **The Kuranishi maps commute with the footprint maps**: the Kuranishi map of a datum of `A`
 at the image of a point under the footprint map of `A ⊆ B` is the Kuranishi map of the same datum
 at that point. -/
+@[simp]
 theorem kuranishi_footprintMap (h : A ⊆ B)
     (c : kuranishiZeroSet (fun J α ↦ kuranishi (Jfam := Jfam) (β := β) J α) A B) (α : A) :
     kuranishi A α (footprintMap h c) = kuranishi B ⟨α, h α.property⟩ c.val := by
