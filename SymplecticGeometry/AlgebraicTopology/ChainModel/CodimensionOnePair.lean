@@ -100,25 +100,25 @@ theorem coe_closedStratumPairToLowerStrataPair_fst_apply {t s : X.Idx} (hts : t 
   (congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply _ _ x)).trans (by simp)
 
 /-- The union of the subcomplexes of the strata `r < s` with `r ≠ t`. -/
-def lowerStrataSubcomplex (t s : X.Idx) : PreAbstractSimplicialComplex X.triangulation.ι where
-  faces := {σ | ∃ r < s, r ≠ t ∧ σ ∈ X.subcomplex r}
-  isRelLowerSet_faces := by
-    rintro σ ⟨r, hrs, hrt, hσ⟩
-    exact ⟨((X.subcomplex r).isRelLowerSet_faces hσ).1,
-      fun τ hτσ hτ ↦ ⟨r, hrs, hrt, ((X.subcomplex r).isRelLowerSet_faces hσ).2 hτσ hτ⟩⟩
+def lowerStrataSubcomplex (t s : X.Idx) : PreAbstractSimplicialComplex X.triangulation.ι :=
+  ⨆ (r) (_ : r < s ∧ r ≠ t), X.subcomplex r
+
+theorem lowerStrataSubcomplex_def (t s : X.Idx) :
+    X.lowerStrataSubcomplex t s = ⨆ (r) (_ : r < s ∧ r ≠ t), X.subcomplex r :=
+  (rfl)
 
 variable {X} in
 /-- A face lies in `PLCell.lowerStrataSubcomplex t s` exactly when it lies in the subcomplex of a
 stratum `r < s` with `r ≠ t`. -/
 theorem mem_lowerStrataSubcomplex {t s : X.Idx} {σ : Finset X.triangulation.ι} :
-    σ ∈ X.lowerStrataSubcomplex t s ↔ ∃ r < s, r ≠ t ∧ σ ∈ X.subcomplex r :=
-  Iff.rfl
+    σ ∈ X.lowerStrataSubcomplex t s ↔ ∃ r < s, r ≠ t ∧ σ ∈ X.subcomplex r := by
+  simp only [lowerStrataSubcomplex_def, mem_iSup₂, exists_prop, and_assoc]
 
 /-- The union of the subcomplexes of the strata `r < s` with `r ≠ t` lies in the boundary
 subcomplex of the subcomplex of `s`. -/
 theorem lowerStrataSubcomplex_le_pseudomanifoldBoundary (t s : X.Idx) :
     X.lowerStrataSubcomplex t s ≤ (X.subcomplex s).pseudomanifoldBoundary (X.dim s) :=
-  fun σ ⟨r, hrs, _, hσ⟩ ↦ (X.mem_pseudomanifoldBoundary_iff s σ).mpr ⟨r, hrs, hσ⟩
+  iSup₂_le fun r hr σ hσ ↦ (X.mem_pseudomanifoldBoundary_iff s σ).mpr ⟨r, hr.1, hσ⟩
 
 variable {X} in
 /-- If `X.dim s = X.dim t + 1`, a point lies in a closed stratum below `s` but not in the open
@@ -127,6 +127,7 @@ stratum of `t` exactly when its barycentric coordinates are supported on a face 
 theorem stratum_lt_and_ne_iff {t s : X.Idx} (hdim : X.dim s = X.dim t + 1) (x : X) :
     X.stratum x < s ∧ X.stratum x ≠ t ↔
       (X.triangulation.e.symm x).val.support ∈ X.lowerStrataSubcomplex t s := by
+  rw [mem_lowerStrataSubcomplex]
   refine ⟨fun ⟨hs, ht⟩ ↦ ⟨_, hs, ht, (X.stratum_le_iff x _).mp le_rfl⟩,
     fun ⟨r, hrs, hrt, hr⟩ ↦ ?_⟩
   have hxr := (X.stratum_le_iff x r).mpr hr
@@ -173,7 +174,7 @@ theorem pseudomanifoldBoundary_le_lowerStrataSubcomplex {t s : X.Idx} (hts : t <
     (X.subcomplex t).pseudomanifoldBoundary (X.dim t) ≤ X.lowerStrataSubcomplex t s :=
   fun σ hσ ↦ by
     obtain ⟨r, hrt, hr⟩ := (X.mem_pseudomanifoldBoundary_iff t σ).mp hσ
-    exact ⟨r, hrt.trans hts, hrt.ne, hr⟩
+    exact mem_lowerStrataSubcomplex.mpr ⟨r, hrt.trans hts, hrt.ne, hr⟩
 
 variable {X} in
 /-- **The inclusion of pairs is a map of pairs of polyhedra.** If `X.dim s = X.dim t + 1`, then
@@ -223,10 +224,11 @@ theorem injective_singularHomologyMap_closedStratumPairToLowerStrataPair (R : Ty
       (X.subcomplex_le_pseudomanifoldBoundary hts)
       (pseudomanifoldBoundary_le_lowerStrataSubcomplex hts)]
     refine mono_homologyMap_relativeOrderedSimplicialChainComplexMap _ _ _
-      (fun σ hσ hc ↦ ?_) (fun σ hσ hc ⟨r, hrs, hrt, hr⟩ ↦ ?_)
+      (fun σ hσ hc ↦ ?_) (fun σ hσ hc hl ↦ ?_)
     · have := card_le_of_mem_pseudomanifoldBoundary hσ
       omega
-    · have h₁ := X.dim_strictMono
+    · obtain ⟨r, hrs, hrt, hr⟩ := mem_lowerStrataSubcomplex.mp hl
+      have h₁ := X.dim_strictMono
         (lt_of_le_of_ne (X.le_of_card_eq_of_mem_subcomplex hσ hc hr) (Ne.symm hrt))
       have h₂ := X.dim_strictMono hrs
       omega
