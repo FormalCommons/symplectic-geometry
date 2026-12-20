@@ -139,10 +139,8 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
   obtain ⟨K₀, hOK₀, hpK₀, A, hAsmul, hAp⟩ := exists_continuousMap_complex_pow_equivariant_orbit p
   -- The open invariant set `W` where `A` does not vanish, and `K` inside it.
   have hint (g : Circle) {x : X} (hx : x ∈ interior (K₀ : Set X)) :
-      g • x ∈ interior (K₀ : Set X) := by
-    refine interior_mono ?_ (by rw [interior_smul g]; exact smul_mem_smul_set hx)
-    rintro _ ⟨y, hy, rfl⟩
-    exact K₀.smul_mem g hy
+      g • x ∈ interior (K₀ : Set X) :=
+    (isOpenMap_smul g).mapsTo_interior (fun _ ↦ K₀.smul_mem g) hx
   let W : Set X := ((↑) : interior (K₀ : Set X) → X) ''
     {y | A (inclusion interior_subset y) ≠ 0}
   have hmemW (x : X) : x ∈ W ↔ ∃ hx : x ∈ interior (K₀ : Set X), A ⟨x, interior_subset hx⟩ ≠ 0 :=
