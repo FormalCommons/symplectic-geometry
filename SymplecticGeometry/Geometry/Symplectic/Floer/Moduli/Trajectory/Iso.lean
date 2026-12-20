@@ -49,6 +49,13 @@ the coordinates `(s, t)` on it by the translation and rotation of each cylinder.
   `arg a / (2π)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.coe_cylinderScaling`: that unit is the image of the
   point `1` of the cylinder.
+* `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling_refl`,
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling_symm` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.cylinderScaling_trans`: the identity dilates each
+  cylinder by `1`, the inverse by the inverse unit and a composite by the product of the units.
+* `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_mk_cylinders_coe` and
+  `SymplecticGeometry.Floer.TrajectoryDomain.puncturedHomeomorph_cylinderPoint`: the same dilation
+  read on the glued curve, and at the point with coordinates `(s, t)` of a cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.vertexEquiv_mem_range_cylinders_iff`: an isomorphism
   carries the components that are not cylinders to the components that are not cylinders.
 * `SymplecticGeometry.Floer.TrajectoryDomain.gluedCurveHomeomorph_mem_punctured_iff`: the
@@ -213,16 +220,6 @@ theorem cylinderCoord_attachmentPoint_vertexEquiv (e : D.toTreeCurve.Iso D'.toTr
   obtain ⟨z, hz, h⟩ := D.exists_attachmentPoint_eq_coe hv
   rw [attachmentPoint_vertexEquiv e hv, h, cylinderCoord_componentDiffeomorph_cylinders e _ hz]
 
-/-- An isomorphism of trajectory domains carries the point `0` of the `i`-th cylinder to the point
-`0` of the `i`-th cylinder. -/
-theorem gluedCurveHomeomorph_mk_cylinders_zero (e : D.toTreeCurve.Iso D'.toTreeCurve)
-    (i : Fin (D.length + 1)) :
-    e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) =
-      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
-        ((0 : ℂ) : OnePoint ℂ)⟩ := by
-  rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-    componentDiffeomorph_cylinders_zero, vertexEquiv_cylinders]
-
 /-- An isomorphism of trajectory domains carries the point `∞` of the `i`-th cylinder to the point
 `∞` of the `i`-th cylinder. -/
 theorem gluedCurveHomeomorph_mk_cylinders_infty (e : D.toTreeCurve.Iso D'.toTreeCurve)
@@ -231,6 +228,63 @@ theorem gluedCurveHomeomorph_mk_cylinders_infty (e : D.toTreeCurve.Iso D'.toTree
       Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i), ∞⟩ := by
   rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
     componentDiffeomorph_cylinders_infty, vertexEquiv_cylinders]
+
+/-- **An isomorphism of trajectory domains dilates each cylinder**: it carries the point `z ∈ ℂ` of
+the `i`-th cylinder to the point `cylinderScaling e i * z` of the `i`-th cylinder. -/
+theorem gluedCurveHomeomorph_mk_cylinders_coe (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) (z : ℂ) :
+    e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, (z : OnePoint ℂ)⟩) =
+      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+        ((cylinderScaling e i * z : ℂ) : OnePoint ℂ)⟩ := by
+  rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
+    componentDiffeomorph_cylinders_coe, vertexEquiv_cylinders]
+
+/-- An isomorphism of trajectory domains carries the point `0` of the `i`-th cylinder to the point
+`0` of the `i`-th cylinder. -/
+theorem gluedCurveHomeomorph_mk_cylinders_zero (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) :
+    e.toIso.gluedCurveHomeomorph (Quotient.mk _ ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩) =
+      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+        ((0 : ℂ) : OnePoint ℂ)⟩ := by
+  rw [gluedCurveHomeomorph_mk_cylinders_coe, mul_zero]
+
+variable (D) in
+/-- The identity of a trajectory domain dilates each cylinder by `1`. -/
+@[simp]
+theorem cylinderScaling_refl (i : Fin (D.length + 1)) :
+    cylinderScaling (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) i = 1 := by
+  have h := gluedCurveHomeomorph_mk_cylinders_coe
+    (AuxiliaryIso.refl _ _ D.toTreeCurve.markingSumEmpty) i 1
+  rw [AuxiliaryIso.toIso_refl, NodalGluing.Iso.gluedCurveHomeomorph_refl, Homeomorph.refl_apply,
+    id_eq, Fin.cast_eq_self, mul_one] at h
+  exact Units.ext
+    (OnePoint.coe_injective ((D.toTreeCurve.isClosedEmbedding_mk_sigmaMk _).injective h.symm))
+
+/-- A composite of isomorphisms of trajectory domains dilates the `i`-th cylinder by the product
+of the units of the two isomorphisms, the second one at the image of that cylinder. -/
+@[simp]
+theorem cylinderScaling_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (e' : D'.toTreeCurve.Iso D''.toTreeCurve) (i : Fin (D.length + 1)) :
+    cylinderScaling (e.trans e') i =
+      cylinderScaling e i *
+        cylinderScaling e' (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i) := by
+  have h := gluedCurveHomeomorph_mk_cylinders_coe (e.trans e') i 1
+  rw [AuxiliaryIso.toIso_trans, NodalGluing.Iso.gluedCurveHomeomorph_trans, Homeomorph.trans_apply,
+    gluedCurveHomeomorph_mk_cylinders_coe, gluedCurveHomeomorph_mk_cylinders_coe, mul_one, mul_one,
+    Fin.cast_cast, ← Units.val_mul, mul_comm] at h
+  exact Units.ext
+    (OnePoint.coe_injective ((D''.toTreeCurve.isClosedEmbedding_mk_sigmaMk _).injective h.symm))
+
+/-- The inverse of an isomorphism of trajectory domains dilates the `j`-th cylinder of `D'` by the
+inverse of the unit of the isomorphism on the cylinder of `D` that it comes from. -/
+@[simp]
+theorem cylinderScaling_symm (e : D.toTreeCurve.Iso D'.toTreeCurve) (j : Fin (D'.length + 1)) :
+    cylinderScaling e.symm j =
+      (cylinderScaling e (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)).symm j))⁻¹ := by
+  refine eq_inv_of_mul_eq_one_left ?_
+  have h := cylinderScaling_trans e.symm e j
+  rw [AuxiliaryIso.symm_trans_self, cylinderScaling_refl] at h
+  exact h.symm
 
 /-- A step of `gluedCurveHomeomorph_mem_punctured_iff`: an isomorphism of trajectory domains
 carries the points outside the punctured domain to points outside the punctured domain. -/
@@ -298,6 +352,17 @@ theorem puncturedHomeomorph_trans {D'' : TrajectoryDomain} (e : D.toTreeCurve.Is
     puncturedHomeomorph (e.trans e') = (puncturedHomeomorph e).trans (puncturedHomeomorph e') := by
   ext
   simp
+
+/-- **On a cylinder, the homeomorphism of punctured domains is a dilation.** It carries the point
+with coordinates `z = (s, t)` of the `i`-th cylinder of `D` to the point
+`cylinderScaling e i * e^{2π(s + i t)}` of the `i`-th cylinder of `D'`. -/
+theorem puncturedHomeomorph_cylinderPoint (e : D.toTreeCurve.Iso D'.toTreeCurve)
+    (i : Fin (D.length + 1)) (z : ℝ × ℝ) :
+    (puncturedHomeomorph e (D.cylinderPoint i z) : GluedCurve D'.data) =
+      Quotient.mk _ ⟨D'.cylinders (Fin.cast (congrArg (· + 1) (length_eq_of_iso e)) i),
+        ((cylinderScaling e i * Complex.cylinderExp (z.1, (z.2 : AddCircle (1 : ℝ))) : ℂ) :
+          OnePoint ℂ)⟩ := by
+  rw [coe_puncturedHomeomorph_apply, coe_cylinderPoint, gluedCurveHomeomorph_mk_cylinders_coe]
 
 /-- **An isomorphism of trajectory domains translates `s` and rotates `t`.** At a point
 of the punctured domain lying on a component `v`, the coordinates `(s, t)` of its image are its

@@ -46,6 +46,10 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
   `FlowModule.chainMap_addVertex` have unfolded a chain.
 * `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
+* `FlowModule.totalMap_prod_top`, `FlowModule.totalMap_face_top`: the total map along the
+  product of the top strata of the sources of a product map is that product map, and the total
+  map along the face of the top stratum of the source of a face map is that face map, up to the
+  identifications of the objects along these strata.
 
 ## Implementation notes
 
@@ -65,7 +69,7 @@ sides, so both sides of it continue by chains to `s'`.
 
 public section
 
-open CategoryTheory
+open CategoryTheory MonoidalCategory
 
 universe v u
 
@@ -221,6 +225,47 @@ object along the top stratum with `W.obj t`. -/
 @[simp]
 theorem totalMap_top : W.totalMap (top t) = (W.totalObjTopIso t).hom := by
   rw [totalMap_def, stratumMap_refl, Category.id_comp]
+
+/-- The total map along a stratum equal to the top stratum is `FlowModule.totalObjTopIso`, after
+the identification of the objects along the two strata. -/
+private lemma totalMap_of_eq_top {s : Stratum t} (e : s = top t) :
+    W.totalMap s = eqToHom (congrArg W.totalObj e) ≫ (W.totalObjTopIso t).hom := by
+  subst e
+  simp
+
+/-! ### The product and face maps as total maps -/
+
+/-- The total map along the stratum `Stratum.prod h (top t₁) (top t₂)` of `t`, for a product
+map `h : t.IsProd t₁ t₂`, is the product map `W.prod h`, after the identification of the object
+`W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)` along that stratum with `W.obj t₁ ⊗ W.obj t₂`. -/
+theorem totalMap_prod_top {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    W.totalMap (Stratum.prod h (top t₁) (top t₂)) =
+      eqToHom (W.totalObj_prod_top h) ≫ (W.obj t₁ ◁ (ρ_ (W.obj t₂)).hom) ≫ W.prod h := by
+  have hm : 1 < (Stratum.prod h (top t₁) (top t₂)).m := by simp
+  rw [← W.mergeMap_comp_totalMap _ 1 one_pos hm,
+    W.mergeMap_eq_listProdMap _ 1 one_pos hm h (pre := []) (post := []) rfl
+      (by simp [factors_prod, factors_top]) (by rw [merge_prod_top, factors_top]; rfl),
+    W.totalMap_of_eq_top (merge_prod_top h)]
+  simp [listProdMap_nil, totalObjTopIso_def]
+
+/-- The total map along the stratum `(top t').face h` of `t`, for a face map
+`h : t.IsFace k t'`, is the face map `W.face h`, after the identification of the object along
+that stratum with `W.obj t'`. -/
+theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    W.totalMap ((top t').face h) =
+      eqToHom (W.totalObj_face h (top t')) ≫ (W.totalObjTopIso t').hom ≫ W.face h := by
+  have hv := notMem_vertices_face h (top t')
+  have hidx : (((top t').face h).addVertexIndex hv : ℕ) = 0 := by
+    have := (((top t').face h).addVertexIndex hv).isLt
+    simp only [m_face, m_top] at this
+    omega
+  have h0 : (((top t').face h).addVertexIndex hv).castSucc = 0 := Fin.ext (by simp [hidx])
+  rw [← W.addVertexMap_comp_totalMap _ hv,
+    W.addVertexMap_eq_listFaceMap _ hv h (pre := []) (post := []) hidx.symm
+      (by rw [h0, a_zero, indexAbove_face_top]; rfl) (by simp [factors_top])
+      (by rw [addVertex_face_top, factors_top]; rfl),
+    W.totalMap_of_eq_top (addVertex_face_top h)]
+  simp [listFaceMap_nil, totalObjTopIso_def]
 
 end FlowModule
 
