@@ -329,20 +329,6 @@ theorem singularCohomologyMap_eulerClass_thomCocycle (f : P ⟶ Q) :
     ← ConcreteCategory.comp_apply _ (HomologicalComplex.homologyπ _ _),
     ← HomologicalComplex.homologyπ_naturality, ConcreteCategory.comp_apply]
 
-/-- Reindexing an orientation along `Fin r ≃ Fin r'` for `r = r'` transports the Euler class of
-its canonical Thom class over `K` to degree `r'`. -/
-private theorem eulerClass_canonicalThomClassIntCast_reindex_finCongr (P : CirclePair.{u})
-    {r r' : ℕ} (e : r = r')
-    (o : VectorBundleOrientation (ULift.{u} ℂ) (lineBundle P) (Fin r))
-    (hr : finrank ℝ (ULift.{u} ℂ) = r) :
-    eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) r'
-        ((VectorBundleOrientation.reindex (finCongr e) o).canonicalThomClassIntCast K
-          (hr.trans e)) =
-      e ▸ eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) r
-        (o.canonicalThomClassIntCast K hr) := by
-  subst e
-  rw [finCongr_refl, VectorBundleOrientation.reindex_refl, Equiv.refl_apply]
-
 /-- **The Euler class of the Thom cocycle is the Euler class of the complex line bundle.** The
 Euler class (`TauCeti.eulerClass`, with coefficients `K`) of the Borel line bundle, taken of the
 class of `thomCocycle K P`, is the image over `K` of Tau Ceti's integral Euler class
@@ -366,9 +352,9 @@ theorem eulerClass_thomCocycle (P : CirclePair.{u}) :
     rfl
   rw [homologyπ_thomCocycle]
   -- Transport the orientation to `Fin (2 * 0 + 2)`, where Tau Ceti's complex Euler class lives.
-  have := eulerClass_canonicalThomClassIntCast_reindex_finCongr K P h₂
+  have := VectorBundleOrientation.eulerClass_canonicalThomClassIntCast_reindex_finCongr K
     (VectorBundleOrientation.reindex (finCongr h₁)
-      (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P))) (by simp)
+      (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P))) (by simp) h₂
   rw [← ho] at this
   rw [this, complexEulerClass_def,
     ← VectorBundleOrientation.eulerClass_canonicalThomClassIntCast K _ (n := 2 * 0 + 1)]
