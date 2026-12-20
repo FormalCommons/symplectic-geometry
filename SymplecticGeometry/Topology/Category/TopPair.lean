@@ -62,7 +62,9 @@ pairs.
   inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)`, determined by its map of ambient spaces, the
   inclusion `B ⊆ M` (`TopPair.eq_inclusionToCompl`). For `K = A` and `B` a preimage it is Tau
   Ceti's `TopCat.restrictPreimagePairMap`
-  (`TopPair.inclusionToCompl_eq_restrictPreimagePairMap`).
+  (`TopPair.inclusionToCompl_eq_restrictPreimagePairMap`). For `B = A'` and `K = A = {p}` it is
+  `TopPair.ofSubsetComplSingletonSubtypeValMap` up to `TopPair.ofSubsetComplSingletonIso`
+  (`TopPair.ofSubsetComplSingletonSubtypeValMap_eq_inclusionToCompl`).
 * `TopCat.preimage_associator_hom_preimage_union`: the associator of `TopCat` identifies the
   subspaces `(A × Y ∪ X × B) × Z ∪ (X × Y) × D` and `A × (Y × Z) ∪ X × (B × Z ∪ Y × D)` of the
   two iterated products of three pairs.
@@ -493,6 +495,17 @@ theorem inclusionToCompl_comp_ofSubsetMap {A' : Set M} (hA : B ∩ A ⊆ K)
   eq_inclusionToCompl _ _ (by
     rw [Hom.fst_comp, inclusionToCompl_fst]
     exact (congrArg (_ ≫ ·) (ofSubsetMap_fst _ _)).trans (Category.comp_id _))
+
+/-- For a point `p` of a subset `A'` of `M`, the inclusion of pairs
+`ofSubsetComplSingletonSubtypeValMap p : (A', A' ∖ {p}) ⟶ (M, M ∖ {p})` is `inclusionToCompl` for
+`B = A'` and `K = A = {p}`, up to `TopPair.ofSubsetComplSingletonIso`. -/
+theorem ofSubsetComplSingletonSubtypeValMap_eq_inclusionToCompl {A' : Set M} (p : A') :
+    ofSubsetComplSingletonSubtypeValMap p =
+      (ofSubsetComplSingletonIso p.property).hom ≫
+        inclusionToCompl (inter_subset_right : A' ∩ {p.val} ⊆ {p.val}) :=
+  hom_ext_of_fst _ (by
+    rw [ofSubsetComplSingletonSubtypeValMap_fst, Hom.fst_comp, ofSubsetComplSingletonIso_hom_fst,
+      inclusionToCompl_fst, Category.id_comp])
 
 end InclusionToCompl
 
