@@ -128,6 +128,8 @@ def orientationSheafPushforwardIsoOfIsHomeomorph (f : C(M, N)) (hf : IsHomeomorp
     (TopCat.Sheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal (I'.interior N)))).mapIso
       (orientationSheafPushforwardIso k (E := E)
         ((hf.homeomorph f).restrictModelWithCornersInterior I I' rfl).toContinuousMap
+        -- not `Homeomorph.isHomeomorph _`: its type mentions `⇑h` and not `⇑h.toContinuousMap`,
+        -- and the `rw`s with `orientationSheafPushforwardIso_congr` below then fail to unify
         (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _)) ≪≫
     eqToIso (orientationSheaf_eq_pushforward_subtypeVal k I').symm
 
@@ -173,10 +175,8 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp {P : Type w}
     (hf.homeomorph f).restrictModelWithCornersInterior I I' rfl
   let g' : I'.interior N ≃ₜ I''.interior P :=
     (hg.homeomorph g).restrictModelWithCornersInterior I' I'' rfl
-  have hf' : IsHomeomorph f'.toContinuousMap := by
-    rw [Homeomorph.coe_toContinuousMap]; exact f'.isHomeomorph
-  have hg' : IsHomeomorph g'.toContinuousMap := by
-    rw [Homeomorph.coe_toContinuousMap]; exact g'.isHomeomorph
+  have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
+  have hg' : IsHomeomorph g'.toContinuousMap := g'.isHomeomorph
   -- the pushforward along `N° → N` followed by the one along `g` is the pushforward along the
   -- restriction `N° → P°` followed by the one along `P° → P`
   have hF : TopCat.Sheaf.pushforward (ModuleCat.{w} k)
@@ -416,8 +416,7 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp_orientationSheafIs
   -- the restriction of `f` to the interiors
   let f' : 𝓘(ℝ, E).interior M ≃ₜ 𝓘(ℝ, E).interior N :=
     (hf.homeomorph f).restrictModelWithCornersInterior 𝓘(ℝ, E) 𝓘(ℝ, E) rfl
-  have hf' : IsHomeomorph f'.toContinuousMap := by
-    rw [Homeomorph.coe_toContinuousMap]; exact f'.isHomeomorph
+  have hf' : IsHomeomorph f'.toContinuousMap := f'.isHomeomorph
   rw [orientationSheafPushforwardIsoOfIsHomeomorph_def, orientationSheafIso_def,
     orientationSheafIso_def]
   simp only [Iso.trans_hom, Functor.mapIso_hom, eqToIso.hom, Functor.map_comp, eqToHom_map,
