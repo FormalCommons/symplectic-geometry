@@ -23,8 +23,8 @@ values in relative chains: the cap product is taken along Tau Ceti's right relat
 Alexander–Whitney diagonal `TopPair.rightAlexanderWhitneyDiagonal`, with the coefficients acting
 through the pairing on relative chains `SSetPair.chainComplexPairing`, and is followed by the chain
 map of `p` on relative chains. On homology it is, up to the sign `(-1)^(n j)`, the cap product
-`TopPair.absoluteSingularCap` of `Cohomology/Cap/AbsoluteRelative.lean` followed by `p_*`; this file
-does not prove that identification.
+`TopPair.absoluteSingularCap` of `Cohomology/Cap/AbsoluteRelative.lean` followed by `p_*`
+(`TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom`).
 
 It is the counterpart of Tau Ceti's `TopPair.pushforwardCapChainMap`, which caps relative chains
 with a *relative* cocycle and lands in the absolute chains of the target, and it uses the same sign
@@ -34,6 +34,9 @@ with a *relative* cocycle and lands in the absolute chains of the target, and it
 
 * `TopPair.absolutePushforwardCapChainMap`, with `TopPair.absolutePushforwardCapChainMap_def` and
   its components `TopPair.absolutePushforwardCapChainMap_f_comp_extendXIso_hom`.
+* `TopPair.homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom`: on homology
+  in degree `n + j`, read in `H_j(Q; A)`, the chain map is `(-1)^(n j)` times
+  `TopPair.absoluteSingularCap` with the class of `φ`, followed by `p_*`.
 * `TopPair.absolutePushforwardCapChainMap_naturality`: naturality in maps of pairs over a square
   `f ≫ p = p' ≫ g`, the cocycle being pulled back along `f`.
 * `TopPair.absolutePushforwardCapChainMap_comp_singularChainComplexπ`: for a relative cocycle `φ`
@@ -53,6 +56,10 @@ proof of Tau Ceti's `TopPair.absoluteSingularCap_singularCohomologyπ`
 (`Cohomology/Cap/AbsoluteRelative.lean`): both chain maps are compared with capping along the
 diagonal `C(X, Z) ⟶ C(X, Z) ⊗ C(X, Z)`, through
 `TopPair.alexanderWhitneyDiagonal_whiskerLeft_singularChainComplexπ`.
+The computation on homology follows the proof of Tau Ceti's
+`TopPair.homologyMap_pushforwardCapChainMap_comp_extendHomologyIso_hom`, with the step of
+`TopPair.pushforwardCap_eq_cap` (moving `p_*` out of the action through
+`TauCeti.ChainComplex.cap_naturality`) for the relative chains of the target.
 
 ## References
 
@@ -116,6 +123,40 @@ theorem absolutePushforwardCapChainMap_f_comp_extendXIso_hom
         ((toSSetPair.obj P).chainComplexPairing (λ_ A).hom ≫ singularChainComplexMap p A)
         n j m h φ :=
   TauCeti.ChainComplex.capChainMap_f_comp_extendXIso_hom _ _ hφ j m h
+
+/-- **`x ↦ p_*(x ⌢ φ)` on relative chains computes the cap product on homology**: for an absolute
+cocycle `φ` of degree `n` of `X`, the map that `TopPair.absolutePushforwardCapChainMap` induces on
+homology in degree `m = n + q`, read in `H_q(Q; A)`, is `(-1)^(n q)` times the cap product
+`TopPair.absoluteSingularCap` with the class of `φ`, `H_m(X, Z; A) ⟶ H_q(X, Z; A)`, followed by
+the map `p_*` on relative homology. -/
+theorem homologyMap_absolutePushforwardCapChainMap_comp_extendHomologyIso_hom (q m : ℕ)
+    (h : n + q = m)
+    (φ : (P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).cycles n) :
+    homologyMap (absolutePushforwardCapChainMap p A n
+          ((P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).iCycles n φ)
+          (TauCeti.ChainComplex.d_comp_linearYonedaObj_iCycles n (n + 1) φ)) m ≫
+        ((Q.singularChainComplex A).extendHomologyIso (embeddingDownNatAdd n)
+          ((embeddingDownNatAdd_f n q).trans (by omega))).hom =
+      ((-1 : ℤ) ^ (n * q)) • (P.absoluteSingularCap K (λ_ A).inv (λ_ A).hom n q m h
+          ((P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n φ) ≫
+        TopPair.singularHomologyMap p A q) := by
+  -- Capping with the pairing followed by `p_*` is capping with the pairing, then `p_*` on homology.
+  have hcap := TauCeti.ChainComplex.cap_naturality (k := K)
+    (P.rightAlexanderWhitneyDiagonal (λ_ A).inv)
+    ((toSSetPair.obj P).chainComplexPairing (λ_ A).hom ≫ singularChainComplexMap p A)
+    (P.rightAlexanderWhitneyDiagonal (λ_ A).inv)
+    ((toSSetPair.obj P).chainComplexPairing (λ_ A).hom)
+    (𝟙 _) (𝟙 _) (𝟙 _) (singularChainComplexMap p A) (by simp) (by simp) n q m h
+    ((P.fst.singularCochainComplex (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ n φ)
+  simp only [op_id, CategoryTheory.Functor.map_id, TauCeti.ChainComplex.linearYonedaFunctor_obj,
+    HomologicalComplex.homologyMap_id, ModuleCat.hom_id, LinearMap.id_coe, id_eq,
+    Category.id_comp] at hcap
+  -- The cocycle is an element of the module of cochains, so the general statement is applied up
+  -- to unfolding that module and `TopPair.absolutePushforwardCapChainMap` rather than by rewriting.
+  refine (TauCeti.ChainComplex.homologyMap_capChainMap_comp_extendHomologyIso_hom (k := K) _ _ q m
+    h φ).trans ?_
+  rw [absoluteSingularCap_def]
+  exact congrArg (((-1 : ℤ) ^ (n * q)) • ·) hcap.symm
 
 /-- **Naturality of `x ↦ p_*(x ⌢ φ)` on relative chains**, the chain-level projection formula:
 for maps of pairs `f : P' ⟶ P`, `p' : P' ⟶ Q'` and `g : Q' ⟶ Q` with `f ≫ p = p' ≫ g`, pushing

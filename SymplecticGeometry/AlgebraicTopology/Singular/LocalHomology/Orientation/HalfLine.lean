@@ -11,6 +11,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coord
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Topology.Path.RealCoordinate
 
@@ -31,12 +32,11 @@ This file identifies these generators with the topological ones of Tau Ceti.
 
 * Read in `[0, ε)`, the generator at `x` is **minus** the class of every path `τ` of `[0, ε)`
   whose depth starts below that of `x` and ends above it; the path may start on the boundary.
-  The depth `s ↦ s 0` sends `[0, ε)` injectively into `ℝ`, and its restriction to the interior is
-  an open embedding, so the map it induces on local homology at `x` is injective. The depth
-  preserves orientation, so it sends the generator to the local orientation of the standard
-  orientation of `ℝ`, which is minus the class of the increasing path `depth ∘ τ`
-  (`TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom`); and it sends the
-  class of `τ` to the class of `depth ∘ τ`.
+  The depth `s ↦ s 0` sends `[0, ε)` injectively into `ℝ`, its restriction to the interior is an
+  open embedding, and it preserves orientation, so it sends the generator to the local
+  orientation of the standard orientation of `ℝ`. A class with that image is minus the class of
+  every path crossing `x` upwards in depth
+  (`TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl`).
 * On the interior, the generator at `x` is the local orientation selected by the depth
   coordinate, `TauCeti.localOrientationOfCoordinate`, on any open set containing `x`: the sign
   is `+1`. Both are minus the class of a path crossing `x` upwards
@@ -114,30 +114,21 @@ theorem coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom {�
   set G := localHomologyIsoOfIsOpenEmbedding R hι x 1
   set F := localHomologyIsoOfIsOpenEmbedding R
     (isOpenEmbedding_interior_opens_val_zero _) x 1
-  -- After the inclusion of the interior, the depth is an open embedding, so the map it induces
-  -- on local homology at `x` is injective.
+  -- The depth after the inclusion of the interior is the depth of the interior.
   have key : G.hom ≫ localHomologyMap R d hd 1 = F.hom := by
     rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyMap_comp,
       localHomologyIsoOfIsOpenEmbedding_hom]
     exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ rfl) _ 1
-  have hinj : Function.Injective (localHomologyMap R d hd 1) := by
-    rw [(Iso.eq_inv_comp _).2 key]
-    exact (ModuleCat.mono_iff_injective _).1 inferInstance
-  apply hinj
+  refine eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl d hd
+    (U := (𝓡∂ 1).interior (normalIioOpens ε)) (by simpa using hι.isOpen_range) x.property
+    (isOpenEmbedding_interior_opens_val_zero _) τ h₀ h₁ ?_
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv, ← ConcreteCategory.comp_apply, key,
-    map_neg, ← ConcreteCategory.comp_apply,
-    singularHomologyMap_pathPairHom_localHomologyMap, localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyIsoOfIsOpenEmbedding_hom,
     TauCeti.Manifold.Orientation.localHomologyMap_toHomologicalOrientation _
       (by simp : finrank ℝ ℝ = 0 + 1) _ _
       (isOrientationPreservingAt_interior_normalIioOpens_val_zero x),
     TauCeti.Manifold.Orientation.real_eq_model,
     TauCeti.Manifold.Orientation.toHomologicalOrientation_model_apply]
-  -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
-  have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (d.comp τ) h₀ h₁
-  rw [ConcreteCategory.comp_apply, ULift.up_one] at h
-  -- `h` and the goal differ only by the beta reduction of `(fun _ ↦ ℝ) 0`, so `exact` and not
-  -- `rw`.
-  exact h
 
 /-- **The local orientations of `[0, ε)` are those of the depth coordinate.** Orient the interior
 of `[0, ε)` by the restriction of its standard orientation. At an interior point `x`, the local

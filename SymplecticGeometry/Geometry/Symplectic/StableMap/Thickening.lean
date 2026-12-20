@@ -405,8 +405,8 @@ theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
       (φ.trans (α.chart.fibreIso γ b)) w = (α.chart.fibreIso γ b).toIso (φ w) := by
     rw [AuxiliaryIso.trans_apply, AuxiliaryIso.coe_toIso]
   by_cases hz : φ z ∈ flagPointSet (α.chart.fibre b).data
-  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u (by
-      rwa [hψ z, Iso.apply_mem_flagPointSet_iff])]
+  · rw [α.pullback_eq_zero_of_mem e φ u hz, α.pullback_eq_zero_of_mem _ _ u
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).2 ((φ.apply_mem_flagPointSet_iff z).1 hz))]
   obtain ⟨f, -, hf⟩ := α.chart.exists_contMDiff_smul_incl γ
   ext v
   -- Generalize the point over `γ • b` and the vector there, which the dependent types fix.
@@ -574,6 +574,18 @@ namespace ThickenedMap
 
 variable {Jfam : P → SmoothAlmostComplexStructure I M} {β : secondHomology M}
   {A : Finset (Datum I M g n)}
+
+/-- The `k`-th extra mark of a datum `α` is a point that the map of a thickened map sends into the
+divisor of `α`. -/
+theorem marking_point_inr_mem_transversePoints (x : ThickenedMap Jfam β A) (α : A)
+    (k : Fin α.val.r) : (x.marking α).point (.inr k) ∈ transversePoints x.u α.val.divisor :=
+  x.range_marking_point_inr α ▸ ⟨k, rfl⟩
+
+/-- The image under the map of a thickened map `x` of the `k`-th extra mark of a datum `α` lies in
+the divisor of `α`. -/
+theorem u_marking_inr_mem_carrier (x : ThickenedMap Jfam β A) (α : A) (k : Fin α.val.r) :
+    x.u ((x.marking α).point (.inr k)) ∈ α.val.divisor.carrier :=
+  mem_transversePoints.mp (x.marking_point_inr_mem_transversePoints α k)
 
 /-- **A thickened map for no data is pseudoholomorphic**: for `A = ∅` the thickened equation
 says that the map is `J_p`-holomorphic on every component. -/

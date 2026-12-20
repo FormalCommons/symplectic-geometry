@@ -114,9 +114,8 @@ theorem exists_collarChartData (h : IsCellLike σ dim) {B : Set M} {d : ℤ}
     compactSet := closedBall (φ p) r
     isCompact_compactSet := isCompact_closedBall _ _
     compactSet_subset_target := hrφ
-    image_collarSegment_subset := by
-      rw [image_subset_iff, IsCollar.collarSegment_def]
-      exact (image_subset_range _ _).trans hcV
+    image_collarSegment_subset :=
+      image_subset_iff.2 ((IsCollar.collarSegment_subset_range c z).trans hcV)
     starConvex := hconv.starConvex (mem_closedBall_self hr.le)
     starConvex_collar := hconv.starConvex hqb }⟩⟩
 
