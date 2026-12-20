@@ -714,16 +714,16 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
   -- the restriction along `σ(1)⁻¹ W = W`, as a morphism of sheaves
   have hβ_app (W : Opens X) :
       ((Sheaf.pushforwardId ((Sheaf.pullback A f).obj F)).inv ≫
-          (Sheaf.pushforwardEq (actionHom_one σ).symm _).hom).hom.app (op W) ≫
+          (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _).hom.app (op W) ≫
         (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ W).hom =
       ((Sheaf.pullback A f).obj F).obj.map
         (eqToHom (congrArg op (map_actionHom_one_obj σ W).symm)) := by
     rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
-      Sheaf.pushforwardEq_hom_hom_app_comp_pushforwardObjObjIso_hom,
+      Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
       Sheaf.pushforwardId_inv_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
       eqToHom_trans]
   have hβ : e.pullbackAction f hf 1 = (Sheaf.pushforwardId _).inv ≫
-      (Sheaf.pushforwardEq (actionHom_one σ).symm _).hom := by
+      (Sheaf.pushforwardEq A (actionHom_one σ).symm).hom.app _ := by
     refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
       Presheaf.pushforward_map_app,
@@ -753,8 +753,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
   let γ : (Sheaf.pushforward A (actionHom σ g)).obj
         ((Sheaf.pushforward A (actionHom σ h)).obj ((Sheaf.pullback A f).obj F)) ⟶
       (Sheaf.pushforward A (actionHom σ (g * h))).obj ((Sheaf.pullback A f).obj F) :=
-    (Sheaf.pushforwardComp (actionHom σ h) (actionHom σ g) _).inv ≫
-      (Sheaf.pushforwardEq (actionHom_mul σ g h).symm _).hom
+    (Sheaf.pushforwardComp A (actionHom σ h) (actionHom σ g)).inv.app _ ≫
+      (Sheaf.pushforwardEq A (actionHom_mul σ g h).symm).hom.app _
   have hγ_app (W : (Opens X)ᵒᵖ) : γ.hom.app W ≫
       (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ W.unop).hom =
         (Sheaf.pushforwardObjObjIso (actionHom σ g) _ W.unop).hom ≫
@@ -764,8 +764,8 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     -- unfold the local `γ`, a composite of two identifications of pushforwards
     simp only [γ]
     rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
-      Sheaf.pushforwardEq_hom_hom_app_comp_pushforwardObjObjIso_hom,
-      Sheaf.pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
+      Sheaf.pushforwardEq_hom_app_hom_app_comp_pushforwardObjObjIso_hom,
+      Sheaf.pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom_assoc, ← Functor.map_comp,
       eqToHom_trans]
   have hcomp : e.pullbackAction f hf (g * h) =
       e.pullbackAction f hf g ≫
