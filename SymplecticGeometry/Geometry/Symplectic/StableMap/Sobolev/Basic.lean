@@ -359,19 +359,6 @@ theorem K_mem_smoothZeroOneSections (S : LinearizationSplitting G d η u₀ e₀
     S.K i p ∈ smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber :=
   mem_smoothZeroOneSections_iff.2 (S.isZeroOneForm i p)
 
-omit [FiniteDimensional ℝ E'] in
-/-- The one-form `y ↦ η u₀ ⟨i, y⟩ e` on `C i`, read in `(f i)^*(TM, J)` through the inverse of
-`fiberEquiv` and back in `TM`, is `η u₀ ⟨i, y⟩ e`. -/
-private theorem fiberEquiv_symm_comp_toFun_apply (i : ι) (e : E) (y : C i)
-    (w : TangentSpace 𝓘(ℝ, ℂ) y) :
-    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
-        (((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm :
-            ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y →L[ℝ]
-              (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y).comp
-          (η.toFun u₀ ⟨i, y⟩ e)) w) =
-      η.toFun u₀ ⟨i, y⟩ e w :=
-  ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
-
 section OfDelbarEqZero
 
 variable [I.Boundaryless]
@@ -428,9 +415,11 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
         map_add, ← hD]
       simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.coe_mk, AddHom.coe_mk,
         ContMDiffSection.coeFn_mk]
-      rw [fiberEquiv_symm_comp_toFun_apply]
-      -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding.
-      exact add_apply _ _ _ }
+      -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding;
+      -- the second summand is `fiberEquiv` applied to its inverse.
+      exact (add_apply _ _ _).trans (congrArg (_ + ·)
+        (ContinuousLinearEquiv.apply_symm_apply
+          ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y) _).symm) }
 
 variable {h : ∀ z, delbar J u₀ z = 0}
   {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
@@ -460,7 +449,7 @@ theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
     (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
         ((ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p y v) =
       η.toFun u₀ ⟨i, y⟩ p.2 v :=
-  fiberEquiv_symm_comp_toFun_apply i p.2 y v
+  ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
 
 end OfDelbarEqZero
 

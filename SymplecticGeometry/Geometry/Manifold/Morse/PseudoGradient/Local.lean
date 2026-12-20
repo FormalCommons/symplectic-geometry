@@ -24,6 +24,8 @@ normalized chart.
 
 ## Main declarations
 
+* `TauCeti.MorseChart.linearFlow_eq_exp_neg_smul`: where the coordinates of negative weight
+  vanish, the linear flow of a Morse chart is the dilation by `e^{-t}`.
 * `TauCeti.IsAdaptedPseudoGradient.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero`:
   the stable set near a critical point, in normalized coordinates.
 * `TauCeti.IsAdaptedPseudoGradient.flow_normalizedChart_symm_smul`: where the first `n`
@@ -34,8 +36,9 @@ normalized chart.
 
 The dilation lemma is Tau Ceti's
 `TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_mem_uIcc`, where the linear flow
-is the dilation by `e^{-t}` on the coordinates of positive weight, as in the proof of Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_coord_eq_zero`; it is read here in
+is the dilation by `e^{-t}` on the coordinates of positive weight
+(`TauCeti.MorseChart.linearFlow_eq_exp_neg_smul`, a step of the proof of Tau Ceti's
+`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_coord_eq_zero`); it is read here in
 the normalized chart and for times of either sign.
 
 ## References
@@ -49,6 +52,19 @@ open Module
 open scoped ContDiff Manifold
 
 namespace TauCeti
+
+/-- The linear flow of a Morse chart is the dilation by `e^{-t}` at time `t` on the coordinates
+whose entries of negative weight vanish. -/
+theorem MorseChart.linearFlow_eq_exp_neg_smul {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M] {f : M → ℝ} {x : M}
+    (φ : MorseChart E f x)
+    {z : Fin (finrank ℝ E) → ℝ} (hz : ∀ i, φ.weight i < 0 → z i = 0) (t : ℝ) :
+    φ.linearFlow t z = Real.exp (-t) • z := by
+  funext i
+  rcases φ.weight_eq_neg_one_or_eq_one i with hi | hi
+  · rw [φ.linearFlow_of_weight_eq_neg_one hi, Pi.smul_apply, hz i (by rw [hi]; norm_num),
+      mul_zero, smul_zero]
+  · rw [φ.linearFlow_of_weight_eq_one hi, Pi.smul_apply, smul_eq_mul]
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
@@ -106,13 +122,7 @@ theorem flow_normalizedChart_symm_smul (hX : IsAdaptedPseudoGradient f X) {x : M
   -- On the coordinates of positive weight, the linear flow is the dilation by `e^{-s}`.
   have hcoord : ∀ s, φ.coord.symm (φ.linearFlow s u) =
       φ.normalizedCoord.symm (Real.exp (-s) • v) := fun s ↦ by
-    have hlin : φ.linearFlow s u = Real.exp (-s) • u := by
-      ext i
-      rcases φ.weight_eq_neg_one_or_eq_one i with hi | hi
-      · rw [φ.linearFlow_of_weight_eq_neg_one hi, Pi.smul_apply, hu i (by rw [hi]; norm_num),
-          mul_zero, smul_zero]
-      · rw [φ.linearFlow_of_weight_eq_one hi, Pi.smul_apply, smul_eq_mul]
-    rw [hlin, map_smul, map_smul, LinearEquiv.symm_apply_apply]
+    rw [φ.linearFlow_eq_exp_neg_smul hu, map_smul, map_smul, LinearEquiv.symm_apply_apply]
   have hflow := hX.flow_toChart_symm_of_forall_mem_uIcc φ hφ (z := u) (t := t) fun s hs ↦ by
     rw [hcoord]
     simpa only [MorseChart.normalizedChart_target, Set.mem_preimage] using ht s hs

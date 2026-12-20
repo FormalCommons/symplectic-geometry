@@ -948,20 +948,22 @@ structure CurveChart (g n r : ℕ) where
     ((fibreHomeomorph b z : X) ∈ family.nodes ↔ z ∈ nodeSet (fibre b).data)
   /-- Off the flag points, the quotient map of the normalization of `fibre b` followed by
   `fibreHomeomorph b` factors through the smooth locus by a map `f` that is real differentiable
-  there, with a differential that is complex linear, from multiplication by `i` on the
-  normalization to the complex structure of the fibre. The values of the differential are
-  vertical, since `f` stays in one fibre; the condition is stated for vertical values. Only
-  the existence of `f` is asked: off the flag points it is determined, since `family.incl` is
-  injective. -/
+  there, whose differential takes vertical values and, as a map to the vertical tangent space,
+  is complex linear (`TauCeti.IsComplexLinear`), from multiplication by `i` on the
+  normalization to the complex structure of the fibre. Verticality also follows from the other
+  conditions, since `f` stays in one fibre. Only the existence of `f` is asked: off the flag
+  points it is determined, since `family.incl` is injective. -/
   exists_normalizationLift : ∀ b, ∃ f : (Σ i, (fibre b).X i) → Y,
     ∀ z ∉ flagPointSet (fibre b).data,
       family.incl (f z) = fibreHomeomorph b (Quotient.mk _ z) ∧
       MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z ∧
-      ∀ (v : ℂ) (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z v ∈
-        family.verticalSpace (f z)),
-      (family.verticalStructure (f z) ⟨_, hv⟩ :
-          TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (f z)) =
-        mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z (Complex.I * v)
+      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z v ∈
+          family.verticalSpace (f z),
+        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          (family.verticalStructure (f z)).toLinearMap
+          (LinearMap.codRestrict _
+            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) f z :
+              TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv)
   /-- The marks, as sections of the smooth locus over the base. -/
   markSection : Fin n ⊕ Fin r → B → Y
   /-- The marks are smooth. -/
@@ -1179,12 +1181,13 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
     c.family.incl (c.normalizationLift b z) = c.fibreHomeomorph b (Quotient.mk _ z) ∧
       MDifferentiableAt 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
         (c.normalizationLift b) z ∧
-      ∀ (v : ℂ) (hv : mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (c.normalizationLift b) z v ∈ c.family.verticalSpace (c.normalizationLift b z)),
-        (c.family.verticalStructure (c.normalizationLift b z) ⟨_, hv⟩ :
-            TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b z)) =
-          mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z
-            (Complex.I * v) :=
+      ∃ hv : ∀ v : ℂ, mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (c.normalizationLift b) z v ∈ c.family.verticalSpace (c.normalizationLift b z),
+        TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+          (c.family.verticalStructure (c.normalizationLift b z)).toLinearMap
+          (LinearMap.codRestrict _
+            (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+              (c.normalizationLift b) z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _) hv) :=
   (c.exists_normalizationLift b).choose_spec z hz
 
 /-- Off the flag points, the lift of the normalization lands in the fibre over `b`. -/
