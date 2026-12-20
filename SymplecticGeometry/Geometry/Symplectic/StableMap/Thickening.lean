@@ -388,7 +388,6 @@ theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
   exact mfderiv_comp_apply z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
     (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
 
-
 /-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
 for the constant map with that value. -/
 theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
