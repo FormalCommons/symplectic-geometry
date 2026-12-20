@@ -1118,15 +1118,16 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_
             (modelWithCornersHalfSpaceOrSelf N) rfl).toContinuousMap (S := {z}) (T := {z})
           (fun _ hy ↦ Subtype.ext (he.injective (congrArg Subtype.val hy |>.trans hez.symm)))
           (N - 1) = c • 𝟙 _ := by
-  -- the model of dimension `0` is boundaryless, so `N ≠ 0`
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := N) (by
-    rintro rfl; simpa [ModelWithCorners.Boundaryless.boundary_eq_empty] using z.property)
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
+    (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf z.property)
+  -- `hez` and the goal depend on `z`, whose type has the model in it, so the rewrite needs them
+  -- reverted: `rw [...] at z hez ⊢` would leave `hez` and the goal about the old `z`.
   revert z hez
   rw [modelWithCornersHalfSpaceOrSelf_succ]
-  intro z hez
-  exact orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary k
-    (halfSpaceFunctionalOrZero_succ_ne_zero m)
-    (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) e he z hez c
+  exact fun z hez ↦
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary k
+      (halfSpaceFunctionalOrZero_succ_ne_zero m)
+      (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) e he z hez c
 
 end HalfSpaceOrSelf
 
@@ -1165,9 +1166,8 @@ theorem nontrivial_stalk_orientationSheaf_halfSpaceOrSelf {N : ℕ}
   by_cases hx : x ∈ (modelWithCornersHalfSpaceOrSelf.{w} N).interior M
   · exact nontrivial_stalk_orientationSheaf_of_mem_interior k _ ⟨x, hx⟩
   rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hx
-  -- the model of dimension `0` is boundaryless, so `N ≠ 0`
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := N) (by
-    rintro rfl; simp [ModelWithCorners.Boundaryless.boundary_eq_empty] at hx)
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero
+    (ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf hx)
   rw [modelWithCornersHalfSpaceOrSelf_succ] at hx ⊢
   exact nontrivial_stalk_orientationSheaf_of_mem_boundary k
     (halfSpaceFunctionalOrZero_succ_ne_zero m)
