@@ -37,6 +37,14 @@ integrable derivative on `ℝ` (`MeasureTheory.integrable_deriv_of_nonpos`). Mat
 half-lines (`MeasureTheory.integrableOn_Ioi_deriv_of_nonneg`); on `ℝ` it follows from Mathlib's
 `MeasureTheory.integrable_of_intervalIntegral_norm_tendsto`, since the integral of `|g'|` over
 `[a, b]` is `g a - g b`.
+
+A function that is nonnegative on a half-strip `[a, ∞) × T`, and integrable on each truncation
+`[a, b] × T`, is integrable on the half-strip once its integrals
+over the truncations are bounded
+(`MeasureTheory.integrableOn_Ici_prod_of_setIntegral_Icc_prod_le`). The proof adapts Tau Ceti's
+`TauCeti.integrableOn_univ_prod_of_setIntegral_Icc_prod_le`, for the whole strip: it applies
+Mathlib's `MeasureTheory.AECover.integrable_of_integral_bounded_of_nonneg_ae` to the cover by
+truncations.
 -/
 
 public section
@@ -133,6 +141,30 @@ theorem integrable_deriv_of_nonpos {g g' : ℝ → ℝ} {l l' : ℝ}
   refine integrable_of_intervalIntegral_norm_tendsto (l - l') (fun i ↦ (hint _ _).1)
     tendsto_neg_atTop_atBot tendsto_id ?_
   simpa only [hnorm, id, Function.comp_apply] using (hbot.comp tendsto_neg_atTop_atBot).sub htop
+
+/-- **Integrability over a half-strip from bounded truncations.** Let `T` be measurable and `f`
+nonnegative on the half-strip `[a, ∞) × T` and integrable on each truncation `[a, b] × T`. If the
+integrals of `f` over the truncations are at most `C`, then `f` is integrable on the half-strip. -/
+theorem integrableOn_Ici_prod_of_setIntegral_Icc_prod_le {β : Type*} [MeasurableSpace β]
+    {μ : Measure (ℝ × β)} {a C : ℝ} {T : Set β} (hT : MeasurableSet T) {f : ℝ × β → ℝ}
+    (hf : ∀ z ∈ Ici a ×ˢ T, 0 ≤ f z) (hfi : ∀ b, IntegrableOn f (Icc a b ×ˢ T) μ)
+    (hle : ∀ b, a ≤ b → ∫ z in Icc a b ×ˢ T, f z ∂μ ≤ C) :
+    IntegrableOn f (Ici a ×ˢ T) μ := by
+  have hS : MeasurableSet (Ici a ×ˢ T) := measurableSet_Ici.prod hT
+  -- The truncations `[a, a + n] × T` exhaust the half-strip.
+  have hφ : AECover (μ.restrict (Ici a ×ˢ T)) atTop fun n : ℕ ↦ Icc a (a + n) ×ˢ T :=
+    aecover_restrict_of_ae_imp hS (ae_of_all _ fun z hz ↦
+      (tendsto_natCast_atTop_atTop.eventually_ge_atTop (z.1 - a)).mono fun _ hn ↦
+        ⟨⟨hz.1, by linarith⟩, hz.2⟩) fun _ ↦ measurableSet_Icc.prod hT
+  have hres (n : ℕ) : (μ.restrict (Ici a ×ˢ T)).restrict (Icc a (a + n) ×ˢ T) =
+      μ.restrict (Icc a (a + n) ×ˢ T) := by
+    rw [Measure.restrict_restrict (measurableSet_Icc.prod hT),
+      inter_eq_left.2 (prod_mono Icc_subset_Ici_self subset_rfl)]
+  refine hφ.integrable_of_integral_bounded_of_nonneg_ae C (fun n ↦ ?_)
+    ((ae_restrict_iff' hS).2 (ae_of_all _ hf)) (Eventually.of_forall fun n ↦ ?_)
+  · rw [IntegrableOn, hres]
+    exact hfi _
+  · simpa only [hres] using hle _ (le_add_of_nonneg_right n.cast_nonneg)
 
 end MeasureTheory
 

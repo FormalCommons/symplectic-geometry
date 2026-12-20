@@ -33,6 +33,17 @@ with the pushforward along the order embedding of the vertices
 the face exactly when its image lies in the subcomplex of that stratum in `X`
 (`SymplecticGeometry.PLCell.mem_face_subcomplex_iff`).
 
+For a face of a face, the composite of the two isomorphisms maps vertex sets into the vertices
+of `X` along the composite of the two inclusions of vertices. That composite factors through the
+vertices of the face of `X` at the same stratum, along
+`SymplecticGeometry.PLCell.faceFaceVertexEmb`, of which the isomorphism of cells
+`SymplecticGeometry.PLCell.faceFaceIso` is the realization
+(`SymplecticGeometry.PLCell.face_e_symm_faceFaceIso_val`). So the composite agrees with the
+isomorphism of that face of `X` on functions on finite sets of vertices of `X` exactly when this
+vertex map carries one function to the other. The comparison has to go through a map of vertices,
+since the vertices of the face of the face and those of the face of `X` at the same stratum are
+two different types, which are not equal by definition even where every body is visible.
+
 This is general chain-model infrastructure: it lets orientation data and incidence signs of a
 cell be computed on any face that contains the strata involved.
 
@@ -47,6 +58,14 @@ cell be computed on any face that contains the strata involved.
   on finite sets of vertices.
 * `SymplecticGeometry.PLCell.faceOrientationEquiv_incidence`: the isomorphism commutes with the
   incidence maps of the face and of `X`.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv`: the
+  composite of the isomorphisms of a face of a face and of that face, on functions on finite sets
+  of vertices.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff`: that
+  composite and the isomorphism of the corresponding face of `X` agree on functions on finite
+  sets of vertices of `X` exactly when `PLCell.faceFaceVertexEmb`, of which `PLCell.faceFaceIso`
+  is the realization (`PLCell.face_e_symm_faceFaceIso_val`), carries one
+  function to the other.
 
 ## References
 
@@ -86,13 +105,6 @@ def faceOrientationEquiv (t : (X.face s).Idx) :
 
 variable {X s}
 
-/-- The pushforward of finite sets of vertices of the face of `X` at `s` into those of `X`. -/
-private theorem map_faceVertexEmb :
-    Finset.map (X.faceVertexEmb s) =
-      Finset.map (Function.Embedding.subtype (· ∈ (X.subcomplex s).vertices)) :=
-  congrArg Finset.map <| Function.Embedding.ext fun v =>
-    (faceVertexEmb_apply v).trans (Function.Embedding.subtype_apply v).symm
-
 /-- On functions on finite sets of vertices, `PLCell.faceOrientationEquiv` keeps the coefficient of
 each simplex and maps its vertex set into the vertices of `X`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
@@ -100,7 +112,7 @@ theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
     toFinsetFinsupp ℤ (X.dim t.val) (X.faceOrientationEquiv s t z).val =
       Finsupp.mapDomain (Finset.map (X.faceVertexEmb s))
         (toFinsetFinsupp ℤ ((X.face s).dim t) z.val) := by
-  rw [map_faceVertexEmb]
+  rw [faceVertexEmb_def]
   -- `faceOrientationEquiv` is `relativeTopCyclesRestrictEquiv` between two `LinearEquiv.ofEq`,
   -- which keep the underlying chain; the chains of `z` have the types of the restricted complex
   -- by definition (`face_subcomplex`, `face_dim`), so a rewrite does not apply.
@@ -117,15 +129,69 @@ theorem faceOrientationEquiv_incidence {t t' : (X.face s).Idx} (hts : t' < t)
       X.incidence (Subtype.coe_lt_coe.mpr hts) (by rwa [face_dim, face_dim] at hdim)
         (X.faceOrientationEquiv s t z) := by
   classical
-  have hmono : StrictMono (X.faceVertexEmb s) := fun _ _ hab => by
-    rw [faceVertexEmb_apply, faceVertexEmb_apply]
-    exact Subtype.coe_lt_coe.mpr hab
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv, toFinsetFinsupp_incidence, toFinsetFinsupp_incidence,
     toFinsetFinsupp_faceOrientationEquiv,
-    IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ => hmono.strictMonoOn σ,
+    IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ =>
+      (strictMono_faceVertexEmb (X := X) (s := s)).strictMonoOn σ,
     Finsupp.filter_mapDomain]
   simp_rw [mem_face_subcomplex_iff]
+
+/-! ### Faces of faces -/
+
+/-- On functions on finite sets of vertices, the isomorphism of a stratum `u` of the face at `t`
+of the face of `X` at `s`, followed by the isomorphism of `u.val`, keeps the coefficient of each
+simplex and maps its vertex set into the vertices of `X` along the two inclusions of vertices. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv {t : (X.face s).Idx}
+    {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u) :
+    toFinsetFinsupp ℤ (X.dim u.val.val)
+        (X.faceOrientationEquiv s u.val ((X.face s).faceOrientationEquiv t u z)).val =
+      Finsupp.mapDomain (Finset.map (((X.face s).faceVertexEmb t).trans (X.faceVertexEmb s)))
+        (toFinsetFinsupp ℤ (((X.face s).face t).dim u) z.val) := by
+  rw [toFinsetFinsupp_faceOrientationEquiv, toFinsetFinsupp_faceOrientationEquiv,
+    ← Finsupp.mapDomain_comp]
+  exact congrArg (Finsupp.mapDomain · _) (funext (Finset.map_map _ _))
+
+/-- On functions on finite sets of vertices, the isomorphism of a stratum `u` of the face at `t`
+of the face of `X` at `s`, followed by the isomorphism of `u.val`, factors through the vertices
+of the face of `X` at `t.val`: it maps vertex sets into those along
+`PLCell.faceFaceVertexEmb`, of which `PLCell.faceFaceIso` is the realization
+(`PLCell.face_e_symm_faceFaceIso_val`), and then into the
+vertices of `X`. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb
+    {t : (X.face s).Idx} {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u) :
+    toFinsetFinsupp ℤ (X.dim u.val.val)
+        (X.faceOrientationEquiv s u.val ((X.face s).faceOrientationEquiv t u z)).val =
+      Finsupp.mapDomain (Finset.map (X.faceVertexEmb t.val))
+        (Finsupp.mapDomain (Finset.map (X.faceFaceVertexEmb s t))
+          (toFinsetFinsupp ℤ (((X.face s).face t).dim u) z.val)) := by
+  rw [toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv,
+    ← faceFaceVertexEmb_trans_faceVertexEmb, ← Finsupp.mapDomain_comp]
+  exact congrArg (Finsupp.mapDomain · _) (funext fun σ => (Finset.map_map _ _ σ).symm)
+
+/-- The isomorphisms `PLCell.faceOrientationEquiv` are compatible with the isomorphism
+`PLCell.faceFaceIso` from the face at `t` of the face of `X` at `s` to the face of `X` at
+`t.val`. Let `u` be a stratum of the face of the face, `z` an element of its orientation module,
+and `w` an element of the orientation module of the face of `X` at `t.val` at the stratum
+`(X.faceFaceIso s t).idxIso u`. The image of `z` under the isomorphisms of the two faces and the
+image of `w` under the isomorphism of the face at `t.val` have the same function on finite sets
+of vertices of `X` exactly when the function of `z`, with its vertex sets mapped into the
+vertices of the face at `t.val` along `PLCell.faceFaceVertexEmb`, of which
+`PLCell.faceFaceIso` is the realization (`PLCell.face_e_symm_faceFaceIso_val`), is that of
+`w`. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff {t : (X.face s).Idx}
+    {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u)
+    (w : (X.face t.val).orientation ((X.faceFaceIso s t).idxIso u)) :
+    toFinsetFinsupp ℤ (X.dim u.val.val)
+        (X.faceOrientationEquiv s u.val ((X.face s).faceOrientationEquiv t u z)).val =
+      toFinsetFinsupp ℤ (X.dim ((X.faceFaceIso s t).idxIso u).val)
+        (X.faceOrientationEquiv t.val _ w).val ↔
+      Finsupp.mapDomain (Finset.map (X.faceFaceVertexEmb s t))
+          (toFinsetFinsupp ℤ (((X.face s).face t).dim u) z.val) =
+        toFinsetFinsupp ℤ ((X.face t.val).dim ((X.faceFaceIso s t).idxIso u)) w.val := by
+  rw [toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb,
+    toFinsetFinsupp_faceOrientationEquiv]
+  exact (Finsupp.mapDomain_injective (Finset.map_injective _)).eq_iff
 
 end PLCell
 

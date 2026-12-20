@@ -19,7 +19,7 @@ closed, `k` a ring and `𝔬 = orientationSheaf k M 𝓘(ℝ, E)` the orientatio
 of `X` in its one-point compactification. This file defines the sheaf
 `onePointOrientationSheaf E X k = f_! i^* 𝔬` on `OnePoint X`, where `f_!` is the extension by zero
 and `i^*` the sheaf pullback, and shows that the cohomology in degree `0` of the local chains along
-`X`, `localChainKPresheaf (ModuleCat.of k k) (relativeConeSupport X) n` on `OnePoint X`, is its
+`X`, `localChainKPresheaf (ModuleCat.of k k) (onePointSupport X) n` on `OnePoint X`, is its
 K-presheaf.
 
 The proof is that of `SymplecticGeometry.relativeConeHomologyZeroIso`, for the relative cone, with
@@ -45,7 +45,7 @@ for a manifold without boundary, written on `OnePoint X` with coefficients exten
 * `SymplecticGeometry.localChainOnePointHomologyZeroSheafIso`: the isomorphism of sheaves
   `𝒢_X ≅ onePointOrientationSheaf E X k` on `OnePoint X`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroIso`: the cohomology in degree `0` of
-  `localChainKPresheaf (ModuleCat.of k k) (relativeConeSupport X) n` on `OnePoint X` is isomorphic
+  `localChainKPresheaf (ModuleCat.of k k) (onePointSupport X) n` on `OnePoint X` is isomorphic
   to the K-presheaf of `f_! i^* 𝔬`.
 
 ## References
@@ -73,19 +73,15 @@ variable (E) (X) in
 /-- The sheaf `f_! i^* 𝔬` on `OnePoint X`, for a subset `X` of a Hausdorff space `M` charted on a
 finite-dimensional real normed space `E`: the orientation sheaf `𝔬 = orientationSheaf k M 𝓘(ℝ, E)`
 of `M`, pulled back along the inclusion `i : X → M`, and extended by zero along the open embedding
-`f = OnePoint.coeHom X : X → OnePoint X`. -/
+`f = OnePoint.coeHom X : X → OnePoint X` (`OnePoint.extendByZeroPullbackSubtype`). -/
 def onePointOrientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-      (orientationSheaf k M 𝓘(ℝ, E)))
+  (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj (orientationSheaf k M 𝓘(ℝ, E))
 
 variable (E) (X) in
 lemma onePointOrientationSheaf_def :
     onePointOrientationSheaf E X k =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          (orientationSheaf k M 𝓘(ℝ, E))) :=
+      (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+        (orientationSheaf k M 𝓘(ℝ, E)) :=
   (rfl)
 
 /-- **The degree-`0` sheaf of local chains on `OnePoint X` is `f_! i^* 𝔬`.** For a closed subset
@@ -101,8 +97,9 @@ def localChainOnePointHomologyZeroSheafIso (hX : IsClosed X) (hn : finrank ℝ E
   (OnePoint.extendByZeroObjPullbackObjIso
       (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-      (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
-        (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
+      (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
+    eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
     eqToIso (onePointOrientationSheaf_def E X k).symm
 
 lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank ℝ E = n) :
@@ -110,8 +107,9 @@ lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank
       (OnePoint.extendByZeroObjPullbackObjIso
           (isZero_stalk_infty_localChainOnePointHomologyZeroSheaf _ hX hn)).symm ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-          (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn ≪≫
-            (TopCat.Sheaf.pullback _ _).mapIso (orientationSheafIso k M).symm) ≪≫
+          (localChainOnePointHomologyZeroSheafPullbackIso _ hX hn) ≪≫
+        eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso (orientationSheafIso k M).symm ≪≫
         eqToIso (onePointOrientationSheaf_def E X k).symm :=
   (rfl)
 
@@ -119,19 +117,19 @@ lemma localChainOnePointHomologyZeroSheafIso_def (hX : IsClosed X) (hn : finrank
 `X` of a Hausdorff space `M` charted on a real normed space `E` of finite dimension `n`, a
 topological `n`-manifold without boundary (dimension `0` included), and a ring `k`, the cohomology
 in degree `0` of the local chains `K ↦ C_(n - •)(M, M ∖ (K ∩ X))` on `OnePoint X`,
-`localChainKPresheaf (ModuleCat.of k k) (relativeConeSupport X) n`, is isomorphic, as a
+`localChainKPresheaf (ModuleCat.of k k) (onePointSupport X) n`, is isomorphic, as a
 K-presheaf, to the K-presheaf of the sheaf `onePointOrientationSheaf E X k = f_! i^* 𝔬` on
 `OnePoint X`. Here `𝔬 = orientationSheaf k M 𝓘(ℝ, E)`, `i : X → M` and `f : X → OnePoint X` are
 the inclusions, `f_!` is the extension by zero and `i^*` the sheaf pullback. It is the image under
 the equivalence of sheaves and K-sheaves of `localChainOnePointHomologyZeroSheafIso`. -/
 def localChainOnePointHomologyZeroIso (hX : IsClosed X) (hn : finrank ℝ E = n) :
-    localChainKPresheaf (X := TopCat.of (OnePoint X)) (ModuleCat.of k k) (relativeConeSupport X)
+    localChainKPresheaf (X := TopCat.of (OnePoint X)) (ModuleCat.of k k) (onePointSupport X)
           n ⋙
         homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 ≅
       (onePointOrientationSheaf E X k).presheaf.toKPresheaf :=
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
-  (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
+  (isPure_localChainKPresheaf_onePointSupport _ hX hn).homologyZeroIsoOfSheafIso
     (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
       localChainOnePointHomologyZeroSheafIso k hX hn)
 
@@ -139,7 +137,7 @@ lemma localChainOnePointHomologyZeroIso_def (hX : IsClosed X) (hn : finrank ℝ 
     localChainOnePointHomologyZeroIso k hX hn =
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
-      (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyZeroIsoOfSheafIso
+      (isPure_localChainKPresheaf_onePointSupport _ hX hn).homologyZeroIsoOfSheafIso
         (eqToIso (localChainOnePointHomologyZeroSheaf_def _ hX hn).symm ≪≫
           localChainOnePointHomologyZeroSheafIso k hX hn) :=
   (rfl)
