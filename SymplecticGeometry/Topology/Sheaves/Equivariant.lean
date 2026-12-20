@@ -230,7 +230,7 @@ theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.ob
 /-- The inclusion of the subsheaf of fixed sections takes its values in the fixed sections. -/
 theorem fixedPointsι_hom_app_apply_mem (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
     (fixedPointsι F φ).hom.app (op U) s ∈ fixedPointsSubmodule F φ U :=
-  Submodule.ι_hom_app_mem _ U s
+  (Submodule.range_ι_hom_app (fixedPointsSubsheaf F φ) U).le (LinearMap.mem_range_self _ s)
 
 theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
   ext U s
@@ -286,7 +286,9 @@ section SingleObj
 variable {G : Type*} [Monoid G] (J : SingleObj G ⥤ X.Sheaf (ModuleCat.{u} k))
 
 /-- For an action `J` of a monoid `G` on a sheaf of modules, the cone over `J` whose point is the
-subsheaf of the sections that every element of `G` fixes, with its inclusion. -/
+subsheaf of the sections that every element of `G` fixes, with its inclusion. It is
+`implicit_reducible`, as `CategoryTheory.SingleObj.functor` is, so that its point unifies with
+`fixedPoints` in the lemmas that `simps` and `reassoc` generate. -/
 @[expose, simps, implicit_reducible]
 def fixedPointsCone : Limits.Cone J where
   pt := fixedPoints (J.obj (SingleObj.star G)) fun g : G ↦ (J.map g).hom
@@ -353,6 +355,7 @@ theorem actionHom_eq_id {g : G} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
   ext y
   simp [actionHom, h]
 
+/-- For `g` with `ρ g = 1`, the preimage under `ρ g` of an open set is the open set itself. -/
 theorem map_actionHom_obj_of_eq_one {g : G} (h : ρ g = 1) (V : Opens Y) :
     (Opens.map (actionHom ρ g)).obj V = V := by
   rw [actionHom_eq_id ρ h, Opens.map_id_obj]

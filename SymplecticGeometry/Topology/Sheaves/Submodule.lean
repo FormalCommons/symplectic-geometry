@@ -126,11 +126,6 @@ def ι : N.toSheaf ⟶ F :=
 theorem ι_hom_app_apply (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
     N.ι.hom.app (op U) s = Subtype.val s := (rfl)
 
-/-- The inclusion takes the sections over `U` of the subsheaf cut out by `N` into `N.obj U`. -/
-theorem ι_hom_app_mem (U : Opens X) (s : N.toSheaf.obj.obj (op U)) :
-    N.ι.hom.app (op U) s ∈ N.obj U :=
-  s.property
-
 /-- The image of the inclusion on the sections over `U` is the submodule `N.obj U`. -/
 @[simp]
 theorem range_ι_hom_app (U : Opens X) :
