@@ -157,7 +157,7 @@ instance : ContinuousSMul Circle (totalSpace P) :=
   inferInstanceAs (ContinuousSMul Circle ((forget.obj P).fst × ULift.{u} circleUniversalSpace))
 
 /-- The subspace $E(Y') = Y' \times ES^1$ of `totalSpace P`, for the subspace $Y'$ of `P`. -/
-@[expose] def totalSubset : Set (totalSpace P) := Prod.fst ⁻¹' Set.range (forget.obj P).map
+def totalSubset : Set (totalSpace P) := Prod.fst ⁻¹' Set.range (forget.obj P).map
 
 lemma mem_totalSubset_iff {P : CirclePair.{u}} (x : totalSpace P) :
     x ∈ totalSubset P ↔ x.1 ∈ Set.range (forget.obj P).map :=

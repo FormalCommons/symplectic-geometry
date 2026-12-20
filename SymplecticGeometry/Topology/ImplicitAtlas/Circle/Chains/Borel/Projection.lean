@@ -81,27 +81,33 @@ variable (P : CirclePair.{u}) (e : circleUniversalSpace)
 
 /-- **The Borel total pair is a product pair**: $(E(Y), E(Y'))$ is the product
 $(Y \times ES^1, Y' \times ES^1)$ of the pair $(Y, Y')$, taken as a pair of a subset, with
-$ES^1$ (Tau Ceti's `TopPair.prodRight`). It is Tau Ceti's `TopPair.ofSubsetProdRightIso`, and is
-the identity on points. -/
+$ES^1$ (Tau Ceti's `TopPair.prodRight`). It is Tau Ceti's `TopPair.ofSubsetProdRightIso`, read
+on `totalSubset P` through `mem_totalSubset_iff`, and is the identity on points. -/
 def totalIsoProdRight :
     (TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
         (TopCat.of (ULift.{u} circleUniversalSpace)) ≅ forget.obj (total.obj P) :=
   -- The pair `forget.obj (total.obj P)` is `TopPair.ofSubset (totalSubset P)`
-  -- (`forget_obj_total`), and `totalSubset P` is the preimage of `Set.range (forget.obj P).map`.
-  TopPair.ofSubsetProdRightIso _ _
+  -- (`forget_obj_total`), and `totalSubset P` is the preimage of `Set.range (forget.obj P).map`
+  -- (`mem_totalSubset_iff`).
+  TopPair.ofSubsetProdRightIso _ _ ≪≫
+    TopPair.ofSubsetIso (B' := totalSubset P) (Homeomorph.refl _)
+      fun x ↦ (mem_totalSubset_iff x).symm
 
 @[simp]
 theorem totalIsoProdRight_hom_fst_apply
     (x : ((TopPair.ofSubset (Set.range (forget.obj P).map)).prodRight
       (TopCat.of (ULift.{u} circleUniversalSpace))).fst) :
     TopPair.Hom.fst (totalIsoProdRight P).hom x = (x : totalSpace P) :=
-  TopPair.ofSubsetProdRightIso_hom_fst_apply _ _ x
+  -- The composite of the two isomorphisms is applied pointwise by definition.
+  (TopPair.ofSubsetIso_hom_fst_apply (Homeomorph.refl _) _ _).trans
+    (TopPair.ofSubsetProdRightIso_hom_fst_apply _ _ x)
 
 @[simp]
 theorem totalIsoProdRight_inv_fst_apply (x : (forget.obj (total.obj P)).fst) :
     TopPair.Hom.fst (totalIsoProdRight P).inv x = (x : totalSpace P) :=
-  TopPair.ofSubsetProdRightIso_inv_fst_apply (Set.range (forget.obj P).map)
-    (TopCat.of (ULift.{u} circleUniversalSpace)) x
+  -- As in `totalIsoProdRight_hom_fst_apply`.
+  (TopPair.ofSubsetProdRightIso_inv_fst_apply _ _ _).trans
+    (TopPair.ofSubsetIso_inv_fst_apply (Homeomorph.refl _) _ x)
 
 /-! ### The section of the projection -/
 
