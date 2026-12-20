@@ -78,7 +78,7 @@ private theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ_aux (n :
     (hX00 : (@skeletonLT X _ _ C E E.relCWComplex 0 : Set X) ⊆
       (@skeletonLT X _ _ C E E.relCWComplex ((0 : ℕ) : ℕ∞)))
     (hXC : (@skeletonLT X _ _ C E E.relCWComplex 0 : Set X) ⊆ C) :
-    (E.shortExact_cellularChainComplexShortComplex R).δ (n + 1) n rfl ≫
+    (E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)).δ (n + 1) n rfl ≫
         (cellularSingularHomologyIso (E : Set X) (ModuleCat.of R R) n).hom ≫
           TopPair.singularHomologyMap
             (ofInclusionInclusion (skeletonLT (E : Set X) 0).subset_complex h₁ hE00 hEX)
@@ -88,8 +88,8 @@ private theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ_aux (n :
         TopPair.singularHomologyMap (ofInclusionInclusion hXC h₂ hX00 subset_rfl)
           (ModuleCat.of R R) (n + 1) ≫
         (ofInclusions h₁ h₂).singularHomologyδ (ModuleCat.of R R) (n + 1) n := by
-  have hS := E.shortExact_cellularChainComplexShortComplex R
-  set S := E.cellularChainComplexShortComplex R
+  have hS := E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)
+  set S := E.cellularChainComplexShortComplex (ModuleCat.of R R)
   have : Epi (S.g.f (n + 1)) := E.epi_cellularChainComplexMap_f R (n + 1)
   -- It suffices to check the equality on the pullback `P` of the cellular cycles of `(C, E)` along
   -- the surjection from the cellular chains of `(C, D)`.
@@ -234,7 +234,7 @@ followed by the connecting morphism `Hₙ₊₁(C, E) ⟶ Hₙ(E, D)` of the tri
 `eqToHom`s identify the pairs `TauCeti.complexBasePair` of the two CW structures, whose subspaces
 are the bottom skeleta, with the pairs `(E, D)` and `(C, E)` of the triple. -/
 theorem cellularSingularHomologyIso_hom_comp_singularHomologyδ (n : ℕ) :
-    (E.shortExact_cellularChainComplexShortComplex R).δ (n + 1) n rfl ≫
+    (E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)).δ (n + 1) n rfl ≫
         (cellularSingularHomologyIso (E : Set X) (ModuleCat.of R R) n).hom ≫
           eqToHom (congrArg (TopPair.singularHomology · (ModuleCat.of R R) n)
             (TopPair.ofInclusion_congr (X := TopCat.of X) _ E.base_subset skeletonLT_zero_eq_base
