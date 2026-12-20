@@ -36,7 +36,7 @@ Proposition 6.2.3.
   collar segment is `SymplecticGeometry.closedStratumBoundaryToSegmentCompl`, in
   `StratifiedChains/ClosedStratumSegment.lean`.
 * `SymplecticGeometry.closedStratumBoundaryToPointCompl`: the case `A = {p}`, the chain map of
-  the homotopy cofiber below, whose map of pairs is `SymplecticGeometry.boundaryPointPairMap`
+  the homotopy cofiber below, whose map of pairs is `TopPair.inclusionToCompl`
   (`SymplecticGeometry.closedStratumBoundaryToPointCompl_def`), with its values on the pieces
   (`SymplecticGeometry.stratifiedChainsι_closedStratumBoundaryToPointCompl_f_zero` and
   `SymplecticGeometry.stratifiedChainsι_closedStratumBoundaryToPointCompl_f_succ`).
@@ -183,7 +183,7 @@ theorem closedStratumBoundaryToPointCompl_def :
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         boundaryPointChainsMap (closedStratumPoint p) _ (L.line t) := by
   rw [closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl,
-    closedStratumBoundaryToCompl_def, boundaryPointChainsMap_def, boundaryPointPairMap_def]
+    closedStratumBoundaryToCompl_def, boundaryPointChainsMap_def]
 
 /-- On the chains of a stratum `s < t` of dimension `dim t - 1` of `M^{<t}`, the map
 `closedStratumBoundaryToPointCompl` is the inverse of `closedStratumPieceIso` followed by the map
@@ -280,7 +280,8 @@ private lemma ιTotal_closedStratumBoundaryToPointCompl_f_zero (q : ℕ) :
   rw [ι_stratifiedChainsColumnZeroToPointCompl_assoc,
     stratumChainsToPair_comp_boundaryPointChainsRestrictPreimageIso_hom_assoc (IsLowerSet.Iio t)
       p Iio_subset_Iic_self (IsLowerSet.Iic t), stratumChainsToPair_comp_boundaryPointChainsMap,
-    stratumPairToBoundary_comp_boundaryPointPairMap, StratumLines.coboundaryToTop_def,
+    stratumPairToBoundary_comp_inclusionToCompl,
+    TopPair.inclusionToCompl_eq_restrictPreimagePairMap, StratumLines.coboundaryToTop_def,
     ← (Iso.inv_comp_eq _).2 (ι_closedStratumColumnSuccIso_hom p L 0 hst
       (by push_cast at hs ⊢; omega)), Category.assoc, Category.assoc, Iso.hom_inv_id_assoc,
     closedStratumColumnZeroIso_hom,

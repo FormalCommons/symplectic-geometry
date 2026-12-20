@@ -28,7 +28,8 @@ the same cut pairs [Pardon2016, §7.1].
 * `Stratum.vertices_addVertex`, `Stratum.cuts_addVertex`: its vertices are those of `s` and `v`,
   and its cut pairs are those of `s`; `Stratum.codim_addVertex`: its codimension is one less.
 * `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`,
-  characterized by `Stratum.addVertexIndex_eq_iff`; `Stratum.factors_addVertex` (through a given
+  characterized by `Stratum.addVertexIndex_eq_iff`, and `0` for a stratum with a single factor
+  (`Stratum.val_addVertexIndex_of_m_eq_one`); `Stratum.factors_addVertex` (through a given
   split: `Stratum.factors_addVertex_of_eq_append`): the factors of `s.addVertex hv` are those of
   `s`, except at that index, where `Stratum.isFace_factor_addVertex`
   makes the factor of `s` the source of a face map into the factor of `s.addVertex hv`, its source
@@ -40,6 +41,10 @@ the same cut pairs [Pardon2016, §7.1].
 * `Stratum.indexAbove_face_top`, `Stratum.addVertex_face_top`: for a face map
   `h : t.IsFace k t'`, the first vertex of `(top t').face h` above `k`, which that stratum misses
   by `Stratum.notMem_vertices_face`, has index `k`, and adding `k` gives the top stratum.
+* `Stratum.emb_notMem_vertices_face`, `Stratum.val_indexAbove_face`, `Stratum.addVertex_face`:
+  for a face map `h`, a vertex that a stratum `s` misses is carried to one that `s.face h`
+  misses, with the same index, and adding it to `s.face h` gives the face of `s` with the vertex
+  added.
 
 ## References
 
@@ -206,6 +211,11 @@ def addVertexIndex : Fin s.m :=
 lemma indexAbove_le_a_addVertexIndex :
     s.indexAbove hv ≤ s.a (s.addVertexIndex hv).succ :=
   Fin.find_spec (p := fun c ↦ s.indexAbove hv ≤ s.a c.succ) _
+
+/-- A stratum with a single factor receives every added vertex in that factor. -/
+lemma val_addVertexIndex_of_m_eq_one (hm : s.m = 1) : (s.addVertexIndex hv : ℕ) = 0 := by
+  have := (s.addVertexIndex hv).isLt
+  omega
 
 /-- The factor `s.addVertexIndex hv` starts below the index of `v`. -/
 lemma a_addVertexIndex_lt_indexAbove :
@@ -543,6 +553,35 @@ lemma addVertex_face_top :
   have := ((top t').face h).codim_addVertex (notMem_vertices_face h (top t'))
   simp only [codim_face, codim_top] at this
   omega
+
+/-! ### Adding a vertex to the face of a stratum -/
+
+variable {h} {s : Stratum t'} {w : Fin (t'.n + 1)} (hw : w ∉ s.vertices)
+include hw
+
+/-- For a face map `h : t.IsFace k t'`, a vertex `w` of `t'.σ` that a stratum `s` of `t'` does
+not keep is carried by `h.emb` to a vertex of `t.σ` that `s.face h` does not keep. -/
+lemma emb_notMem_vertices_face : h.emb w ∉ (s.face h).vertices := by
+  rwa [vertices_face, h.emb.injective.mem_set_image]
+
+/-- For a face map `h : t.IsFace k t'` and a vertex `w` that a stratum `s` of `t'` does not keep,
+the first kept vertex of `s.face h` above `h.emb w` has the index of the first kept vertex of `s`
+above `w`. -/
+lemma val_indexAbove_face :
+    ((s.face h).indexAbove (emb_notMem_vertices_face hw) : ℕ) = s.indexAbove hw := by
+  have e := congrArg (· + 1) (s.ℓ_face h).symm
+  have := congrArg Fin.val (((s.face h).indexAbove_eq_iff (emb_notMem_vertices_face hw)
+    (Fin.cast e (s.indexAbove hw))).2 fun k' ↦ ?_)
+  · rwa [Fin.val_cast] at this
+  rw [j_face, h.emb.lt_iff_lt, s.j_lt_iff_lt_indexAbove hw, Fin.lt_def, Fin.lt_def, Fin.val_cast,
+    Fin.val_cast]
+
+/-- For a face map `h : t.IsFace k t'` and a vertex `w` that a stratum `s` of `t'` does not keep,
+adding `h.emb w` to `s.face h` gives the face of `s.addVertex hw`. -/
+theorem addVertex_face :
+    (s.face h).addVertex (emb_notMem_vertices_face hw) = (s.addVertex hw).face h :=
+  ext_of_vertices_cuts (by simp [vertices_addVertex, Set.image_insert_eq])
+    (by simp [cuts_addVertex])
 
 end Stratum
 
