@@ -285,6 +285,31 @@ theorem iso_mul_inv_app (g h : G) (V : Opens Y) :
   -- the identities of objects of `ρ(g h)_* F` and of `F` agree only by unfolding the pushforward
   rfl
 
+/-- The isomorphism of an element `g = 1` maps a section of `F` over `ρ(g)⁻¹ V = V` to itself. -/
+theorem iso_hom_app_of_eq_one {g : G} (hg : g = 1) (V : Opens Y) :
+    (e.iso g).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (by rw [hg]; exact map_actionHom_one_obj ρ V))) := by
+  subst hg
+  exact e.iso_one_hom_app V
+
+/-- The inverse of the isomorphism of an element `g = 1` maps a section of `F` over `V` to
+itself, over `ρ(g)⁻¹ V = V`. -/
+theorem iso_inv_app_of_eq_one {g : G} (hg : g = 1) (V : Opens Y) :
+    (e.iso g).inv.app (op V) =
+      F.obj.map (eqToHom (congrArg op (by rw [hg]; exact (map_actionHom_one_obj ρ V).symm))) := by
+  subst hg
+  exact e.iso_one_inv_app V
+
+/-- The isomorphism of an element `x = g * h` on sections over `V` is that of `h` over
+`ρ(g)⁻¹ V` followed by that of `g` over `V`. -/
+theorem iso_hom_app_of_eq_mul {x : G} (g h : G) (hx : x = g * h) (V : Opens Y) :
+    (e.iso x).hom.app (op V) =
+      F.obj.map (eqToHom (congrArg op (by rw [hx]; exact map_actionHom_mul_obj ρ g h V))) ≫
+        (e.iso h).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
+          (e.iso g).hom.app (op V) := by
+  subst hx
+  exact e.iso_mul_hom_app g h V
+
 variable (ρ) in
 /-- An equivariant structure from isomorphisms `ρ(g)_* F ≅ F` that satisfy the conditions on
 sections of `iso_one_hom_app` and `iso_mul_hom_app`. -/
@@ -343,22 +368,8 @@ variable {H : Type*} [Monoid H]
 /-- The restriction of a `G`-equivariant structure along a monoid hom `π : H →* G`: the
 `H`-equivariant structure for the action `ρ ∘ π`, whose isomorphism of `h` is that of `π h`. -/
 def comap (π : H →* G) : EquivariantStructure (ρ.comp π) F :=
-  mk' (ρ.comp π) (fun h ↦ e.iso (π h))
-    (fun V ↦ by
-      have key : ∀ g (hg : g = 1), (e.iso g).hom.app (op V) =
-          F.obj.map (eqToHom (congrArg op (by subst hg; exact map_actionHom_one_obj ρ V))) := by
-        rintro _ rfl
-        exact e.iso_one_hom_app V
-      exact key _ (map_one π))
-    (fun g h V ↦ by
-      have key : ∀ x (hx : x = π g * π h), (e.iso x).hom.app (op V) =
-          F.obj.map (eqToHom (congrArg op
-            (by subst hx; exact map_actionHom_mul_obj ρ (π g) (π h) V))) ≫
-            (e.iso (π h)).hom.app (op ((Opens.map (actionHom ρ (π g))).obj V)) ≫
-              (e.iso (π g)).hom.app (op V) := by
-        rintro _ rfl
-        exact e.iso_mul_hom_app _ _ V
-      exact key _ (map_mul π g h))
+  mk' (ρ.comp π) (fun h ↦ e.iso (π h)) (fun V ↦ e.iso_hom_app_of_eq_one (map_one π) V)
+    fun g h V ↦ e.iso_hom_app_of_eq_mul (π g) (π h) (map_mul π g h) V
 
 /-- The isomorphism of `h` of the restriction along `π` is that of `π h`. -/
 @[simp]
@@ -715,6 +726,11 @@ noncomputable def pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G)
   ((Sheaf.pullbackPushforwardAdjunction A f).homEquiv _ _).symm
     (ObjectProperty.homMk (e.pullbackActionTranspose f hf g))
 
+theorem pullbackAction_def (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
+    e.pullbackAction f hf g =
+      ((Sheaf.pullbackPushforwardAdjunction A f).homEquiv _ _).symm
+        (ObjectProperty.homMk (e.pullbackActionTranspose f hf g)) := (rfl)
+
 /-- `pullbackAction` is the transpose of `pullbackActionTranspose`: the unit followed by the
 pushforward of `pullbackAction` is `pullbackActionTranspose`. -/
 theorem pullbackPushforwardUnit_comp_pullbackAction (hf : ∀ g x, f (σ g x) = ρ g (f x))
@@ -1063,6 +1079,21 @@ noncomputable def pullback (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
 theorem pullback_iso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
     ((e.pullback f hf).iso g).inv =
       (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom := (rfl)
+
+/-- On the image under the unit `F ⟶ f_* f^* F` of a section of `F` over `U`, the inverse of the
+isomorphism of `g` of `pullback` is the inverse of the isomorphism of `g` of `e`, followed by the
+unit over `ρ(g)⁻¹ U` and the restriction along `f⁻¹ (ρ(g)⁻¹ U) = σ(g)⁻¹ (f⁻¹ U)`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullback_iso_inv_app
+    (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (U : Opens Y) :
+    (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
+        ((e.pullback f hf).iso g).inv.app (op ((Opens.map f).obj U)) =
+      (e.iso g).inv.app (op U) ≫
+        (Sheaf.pullbackPushforwardUnit f F).app (op ((Opens.map (actionHom ρ g)).obj U)) ≫
+          ((Sheaf.pullback A f).obj F).obj.map
+            (eqToHom (congrArg op (map_map_actionHom_obj f hf g U))) := by
+  rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app]
+  exact e.pullbackPushforwardUnit_app_comp_pullbackAction_app f hf g U
 
 /-- On sections over `V`, the isomorphism of `g` of `pullback` is the action of `g⁻¹` over
 `σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along
