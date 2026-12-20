@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopTriple
 public import TauCeti.AlgebraicTopology.Singular.Triple
 
 /-!
@@ -35,6 +36,9 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
   triple is natural in the coefficients;
   `TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality` is its form for nested
   subsets.
+* `TauCeti.TopTriple.singularHomologyδOfSubset_naturality`: the connecting morphism of triples of
+  nested subsets is natural along the map of triples `TauCeti.TopTriple.ofSubsetMap` given by a
+  continuous map.
 
 ## References
 
@@ -146,6 +150,25 @@ lemma singularHomologyδOfSubset_coefficient_naturality (n m : ℕ) (hm : m + 1 
   (ofSubset h).singularHomologyδ_coefficient_naturality φ n m hm
 
 end Coefficient
+
+section Naturality
+
+variable {Y : TopCat.{w}} {A' B' : Set Y} (h' : B' ⊆ A')
+
+/-- The connecting morphism of triples of nested subsets is natural: for a continuous map
+`f : X ⟶ Y` sending `A` into `A'` and `B` into `B'`, the connecting morphism
+`Hₙ(X, A) ⟶ Hₘ(A, B)` followed by the map `Hₘ(A, B) ⟶ Hₘ(A', B')` of `f` is the map
+`Hₙ(X, A) ⟶ Hₙ(Y, A')` of `f` followed by the connecting morphism `Hₙ(Y, A') ⟶ Hₘ(A', B')`. -/
+@[reassoc]
+lemma singularHomologyδOfSubset_naturality (f : X ⟶ Y) (hA : Set.MapsTo f A A')
+    (hB : Set.MapsTo f B B') (n m : ℕ) (hm : m + 1 = n) :
+    singularHomologyδOfSubset R h n m hm ≫
+        TopPair.singularHomologyMap (innerPair.map (ofSubsetMap h h' f hA hB)) R m =
+      TopPair.singularHomologyMap (TopPair.ofSubsetMap f hA) R n ≫
+        singularHomologyδOfSubset R h' n m hm :=
+  outerPair_map_ofSubsetMap h h' f hA hB ▸ singularHomologyδ_naturality _ R n m hm
+
+end Naturality
 
 end TopTriple
 
