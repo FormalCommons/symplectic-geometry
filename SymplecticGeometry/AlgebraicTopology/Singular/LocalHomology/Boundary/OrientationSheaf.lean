@@ -699,44 +699,29 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     ((f.halfSpaceModelWithCorners hf).boundary M)
   set eB := e'.sets (e'.isHomeomorph.preimage_modelWithCorners_boundary
     (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm
-  have hst : (TauCeti.orientationKSheaf (ModuleCat.of k k)
-      ((f.halfSpaceModelWithCorners hf).boundary M')
-      (LinearMap.ker (f : E →ₗ[ℝ] ℝ))).obj.obj
-        (op {eB z}) = TauCeti.localHomology (ModuleCat.of k k) ({eB z} : Set _)
-          (Module.finrank ℝ (LinearMap.ker (f : E →ₗ[ℝ] ℝ))) := by simp
-  let r := (TopCat.Presheaf.stalkFunctor _ (eB z)).mapIso ((TopCat.Sheaf.forget _ _).mapIso
-      (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M')
-        (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)))) ≪≫
-    TopCat.KSheaf.stalkIso (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M'))
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) ((f.halfSpaceModelWithCorners hf).boundary M')
-        (LinearMap.ker (f : E →ₗ[ℝ] ℝ))) (eB z) ≪≫ eqToIso hst
   -- The composites below are reassociated by terms: `simp only [Category.assoc]` on this goal
   -- gives a proof that the kernel does not check within the default limits.
-  refine (cancel_mono r.hom).1 ?_
+  refine (cancel_mono (orientationSheafStalkLocalHomologyIso k
+    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+    ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)).hom).1 ?_
   refine (Category.assoc _ _ _).trans ?_
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   -- The left side: the stalk map of the restriction `∂M ≃ₜ ∂M'` of `e` is its map of local
   -- homology, and the germ at `z` is computed by the collar `c`, whose suspension is natural.
   have heBh : IsHomeomorph eB.toContinuousMap := by
     rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _
-  have e1 := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_stalkIso_hom k
-    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) eB.toContinuousMap heBh z
-  have e2 := TopCat.Presheaf.stalkFunctor_map_germ
-    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
-      ((Opens.map (TopCat.ofHom e)).obj V)) z hz
-    (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M)
-      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom
-  have e3 := TopCat.KSheaf.germ_stalkIso_hom
-    (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M))
-    (TauCeti.orientationKSheaf (ModuleCat.of k k) ((f.halfSpaceModelWithCorners hf).boundary M)
-      (LinearMap.ker (f : E →ₗ[ℝ] ℝ))) z
+  have e1 :=
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
+      k (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) eB.toContinuousMap heBh z
+  have e3 := germ_orientationSheafStalkLocalHomologyIso_hom k
+    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+    ((f.halfSpaceModelWithCorners hf).boundary M) z
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj
       ((Opens.map (TopCat.ofHom e)).obj V)) hz
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ e1)))).trans ?_
-  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2 _).trans
-    ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-      (eq_whisker e3 _))))))).trans ?_
+  refine (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e3 _).trans
+    ((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _)))))).trans ?_
   refine ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
     (whisker_eq _ (Category.assoc _ _ _))))).symm.trans ((eq_whisker hG _).trans ?_)
   have hKB' := hc'.inter_collarSegment_subset_of_disjoint (e'.image D z')
@@ -753,19 +738,12 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
     (whisker_eq _ ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
       (whisker_eq _ hN)))))))).trans ?_
   -- The right side: the germ at `e z` is computed by the collar carried by `e`.
-  have e2' := TopCat.Presheaf.stalkFunctor_map_germ
-    ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) (eB z) hz
-    (orientationSheafIso k ((f.halfSpaceModelWithCorners hf).boundary M')
-      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))).hom.hom
-  have e3' := TopCat.KSheaf.germ_stalkIso_hom
-    (X := TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M'))
-    (TauCeti.orientationKSheaf (ModuleCat.of k k) ((f.halfSpaceModelWithCorners hf).boundary M')
-      (LinearMap.ker (f : E →ₗ[ℝ] ℝ))) (eB z)
+  have e3' := germ_orientationSheafStalkLocalHomologyIso_hom k
+    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+    ((f.halfSpaceModelWithCorners hf).boundary M') (eB z)
     ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal _))).obj V) hz
   refine Eq.symm (((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).trans
-    (whisker_eq _ ((Category.assoc _ _ _).symm.trans ((eq_whisker e2' _).trans
-      ((Category.assoc _ _ _).trans (whisker_eq _ ((Category.assoc _ _ _).symm.trans
-        (eq_whisker e3' _)))))))))).trans ((whisker_eq _ hG').trans ?_))
+    (whisker_eq _ e3')))).trans ((whisker_eq _ hG').trans ?_))
   -- It remains to compare the germs at the interior points `p = c (z, 1 / 2)` and `e p`, read in
   -- local homology in degree `n + 1 = dim E`.
   have hpU : c (z', CollarModel.half) ∈ (Opens.map (TopCat.ofHom e)).obj V :=
