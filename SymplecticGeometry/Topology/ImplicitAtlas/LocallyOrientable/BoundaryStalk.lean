@@ -89,7 +89,8 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
   set e := 𝒜.regLocusAct I g
-  rw [regLocusStalkMap_def]
+  rw [regLocusStalkMap_def, orientationSheafStalkEndOfIsHomeomorph_def k 𝓘 e.toContinuousMap
+    (Homeomorph.isHomeomorph _)]
   have hx : x ∈ 𝓘.boundary (𝒜.regLocus I) := by rw [boundary_regLocus]; exact hxb
   set y : 𝓘.boundary (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul,
@@ -126,7 +127,9 @@ theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
   -- the manifold boundary of `X_I^reg` is an open invariant subset of `∂X_I`
   exact (localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding (ModuleCat.of k k)
     (𝒜.isOpenEmbedding_regLocusBoundaryInclusion I) y
-    (fun z ↦ Subtype.ext (by simp [e])) _
+    (fun z ↦ by
+      simp only [e, ImplicitAtlas.Core.regLocusAct_def]
+      exact (𝒜.regLocusBoundaryInclusion_act I g z).symm) _
     (Homeomorph.preimage_singleton_subset_of_apply_eq hFy) n u).1
     (hk' _ hjy _)
 

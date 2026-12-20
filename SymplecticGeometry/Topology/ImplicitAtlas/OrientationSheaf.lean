@@ -186,7 +186,7 @@ def regLocusOrientationSheafEquivariantStructure (I : Finset A) :
     letI := 𝒜.regLocusChartedSpace I
     EquivariantStructure (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I)
       (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
-  letI := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace I
   orientationSheafEquivariantStructure k _ (𝒜.regLocusAct I)
 
 /-- The equivariant structure of the orientation sheaf of `X_I^reg` is the one of
@@ -199,9 +199,10 @@ theorem regLocusOrientationSheafEquivariantStructure_def (I : Finset A) :
 
 /-- **The stalk map of a stabilizer.** For a point `x` of the regular locus `X_I^reg` and an
 element `g ∈ Γ_I` fixing `x`, the endomorphism `σ_g` of the stalk at `x` of the orientation sheaf
-of `X_I^reg` (for the charts `regLocusChartedSpace I`): the isomorphism of stalks
-`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` of the homeomorphism
-`regLocusAct I g` at `x`, followed by the identification of the stalks at `g x = x`. -/
+of `X_I^reg` (for the charts `regLocusChartedSpace I`): the stalk endomorphism
+`SymplecticGeometry.orientationSheafStalkEndOfIsHomeomorph` of the homeomorphism
+`regLocusAct I g` at `x`, that is, its stalk isomorphism at `x` followed by the identification of
+the stalks at `g x = x`. -/
 def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
     (hg : act I g x = x) :
     letI := 𝒜.regLocusChartedSpace I
@@ -209,25 +210,18 @@ def regLocusStalkMap {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ �
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x ⟶
       (orientationSheaf k (𝒜.regLocus I)
         (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x :=
-  letI := 𝒜.regLocusChartedSpace I
-  (orientationSheafStalkIsoOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-      (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I g).toContinuousMap
-      (Homeomorph.isHomeomorph _) x).hom ≫
-    eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
-      (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)))
+  let := 𝒜.regLocusChartedSpace I
+  orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+    (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
+    (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))
 
 theorem regLocusStalkMap_def {I : Finset A} (x : 𝒜.regLocus I) (g : (α : I) → Γ α)
     (hg : act I g x = x) :
     𝒜.regLocusStalkMap k x g hg =
       letI := 𝒜.regLocusChartedSpace I
-      (orientationSheafStalkIsoOfIsHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) (𝒜.regLocusAct I g).toContinuousMap
-          (Homeomorph.isHomeomorph _) x).hom ≫
-        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-            (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
-          (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))) :=
+      orientationSheafStalkEndOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
+        (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _) x
+        (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)) :=
   (rfl)
 
 /-- The identity of `Γ_I` acts on every stalk of the orientation sheaf of `X_I^reg` as the
@@ -235,64 +229,24 @@ identity. -/
 @[simp]
 theorem regLocusStalkMap_one {I : Finset A} (x : 𝒜.regLocus I) (h1 : act I 1 x = x) :
     𝒜.regLocusStalkMap k x 1 h1 = 𝟙 _ := by
-  let := 𝒜.regLocusChartedSpace I
-  rw [regLocusStalkMap_def]
-  -- generalize the homeomorphism, so that it can be replaced by the identity
-  have key : ∀ (f : C(𝒜.regLocus I, 𝒜.regLocus I)) (hf : IsHomeomorph f)
-      (_ : f = ContinuousMap.id _) (hx : f x = x),
-      (orientationSheafStalkIsoOfIsHomeomorph k
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) f hf x).hom ≫
-        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk hx) = 𝟙 _ := by
-    rintro f hf rfl hx
-    simp
-  exact key _ _ (ContinuousMap.ext fun y ↦ Subtype.ext (by simp))
-    (Subtype.ext ((𝒜.coe_regLocusAct_apply I 1 x).trans h1))
+  have h : (𝒜.regLocusAct I 1).toContinuousMap = ContinuousMap.id _ :=
+    ContinuousMap.ext fun y ↦ Subtype.ext (by simp)
+  simp only [regLocusStalkMap_def, h, orientationSheafStalkEndOfIsHomeomorph_id]
 
 /-- If `g` and `h` fix `x`, the stalk map of `g * h` at `x` is that of `h` followed by that
 of `g`. -/
+@[reassoc]
 theorem regLocusStalkMap_mul {I : Finset A} (x : 𝒜.regLocus I) (g h : (α : I) → Γ α)
     (hg : act I g x = x) (hh : act I h x = x) (hgh : act I (g * h) x = x) :
     𝒜.regLocusStalkMap k x (g * h) hgh =
       𝒜.regLocusStalkMap k x h hh ≫ 𝒜.regLocusStalkMap k x g hg := by
+  have e : (𝒜.regLocusAct I (g * h)).toContinuousMap =
+      (𝒜.regLocusAct I g).toContinuousMap.comp (𝒜.regLocusAct I h).toContinuousMap :=
+    ContinuousMap.ext fun y ↦ Subtype.ext (by simp)
+  simp only [regLocusStalkMap_def, e]
   let := 𝒜.regLocusChartedSpace I
-  set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
-  rw [regLocusStalkMap_def, regLocusStalkMap_def, regLocusStalkMap_def]
-  -- moving the base point of the stalk isomorphism of a homeomorphism along an equality
-  have hpt : ∀ (f : C(𝒜.regLocus I, 𝒜.regLocus I)) (hf : IsHomeomorph f) (y : 𝒜.regLocus I)
-      (hy : y = x) (hfy : f y = x) (hfx : f x = x),
-      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 f hf y).hom ≫
-          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hfy) =
-        eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hy) ≫
-          (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 f hf x).hom ≫
-            eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hfx) := by
-    rintro f hf y rfl hfy hfx
-    simp
-  -- generalize the homeomorphism of `g * h`, so that it can be replaced by the composite
-  have key : ∀ (F : C(𝒜.regLocus I, 𝒜.regLocus I)) (hF : IsHomeomorph F)
-      (_ : F = (𝒜.regLocusAct I g).toContinuousMap.comp (𝒜.regLocusAct I h).toContinuousMap)
-      (hx : F x = x),
-      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 F hF x).hom ≫
-          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk hx) =
-        ((orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 (𝒜.regLocusAct I h).toContinuousMap
-            (Homeomorph.isHomeomorph _) x).hom ≫
-          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk
-            (Subtype.ext ((𝒜.coe_regLocusAct_apply I h x).trans hh)))) ≫
-        (orientationSheafStalkIsoOfIsHomeomorph k 𝓘 𝓘 (𝒜.regLocusAct I g).toContinuousMap
-            (Homeomorph.isHomeomorph _) x).hom ≫
-          eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I) 𝓘).presheaf.stalk
-            (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))) := by
-    rintro F hF rfl hx
-    rw [orientationSheafStalkIsoOfIsHomeomorph_hom_comp k 𝓘 𝓘 𝓘 _ (Homeomorph.isHomeomorph _) _
-        (Homeomorph.isHomeomorph _),
-      Category.assoc, Category.assoc,
-      hpt (𝒜.regLocusAct I g).toContinuousMap (Homeomorph.isHomeomorph _)
-        ((𝒜.regLocusAct I h).toContinuousMap x)
-        (Subtype.ext ((𝒜.coe_regLocusAct_apply I h x).trans hh)) hx
-        (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg))]
-  exact key _ _ (ContinuousMap.ext fun y ↦ Subtype.ext (by simp))
-    (Subtype.ext ((𝒜.coe_regLocusAct_apply I (g * h) x).trans hgh))
+  exact orientationSheafStalkEndOfIsHomeomorph_comp k
+    (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)) _ _ _ _ _ _ _ _
 
 end TauCeti.ImplicitAtlasWithBoundary
 
@@ -315,7 +269,7 @@ inclusion `Z_I → X_I^reg`. -/
 -- statements and those of later files see this sheaf as that pullback.
 @[expose] def regZeroSetOrientationSheaf (I : Finset A) :
     (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
-  letI := 𝒜.regLocusChartedSpace I
+  let := 𝒜.regLocusChartedSpace I
   (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
     (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
 

@@ -76,7 +76,8 @@ theorem regLocusStalkMap_eq_intCast_smul
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
   set e := 𝒜.regLocusAct I g
-  rw [regLocusStalkMap_def]
+  rw [regLocusStalkMap_def, orientationSheafStalkEndOfIsHomeomorph_def k 𝓘 e.toContinuousMap
+    (Homeomorph.isHomeomorph _)]
   have hx : x ∈ 𝓘.interior (𝒜.regLocus I) := by rw [interior_regLocus]; exact hxb
   set y : 𝓘.interior (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul, orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff
