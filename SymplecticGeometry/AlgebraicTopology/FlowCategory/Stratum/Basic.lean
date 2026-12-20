@@ -349,6 +349,21 @@ lemma last_mem_vertices : Fin.last t.n ∈ s.vertices := ⟨Fin.last s.ℓ, s.j_
 lemma vertices_top : (top t).vertices = Set.univ :=
   Set.eq_univ_of_forall fun v ↦ ⟨v, rfl⟩
 
+/-- A stratum that keeps fewer than the `n + 1` vertices of `t.σ` misses one of them. -/
+lemma exists_notMem_vertices_of_ℓ_lt (hℓ : s.ℓ < t.n) : ∃ v, v ∉ s.vertices := by
+  by_contra! h
+  have := Fintype.card_le_of_surjective s.j fun v ↦ s.mem_vertices.1 (h v)
+  simp only [Fintype.card_fin] at this
+  omega
+
+/-- A vertex that a stratum does not keep is not the first vertex of `t.σ`. -/
+lemma ne_zero_of_notMem_vertices {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) : v ≠ 0 :=
+  fun h ↦ hv (h ▸ s.zero_mem_vertices)
+
+/-- A vertex that a stratum does not keep is not the last vertex of `t.σ`. -/
+lemma ne_last_of_notMem_vertices {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) : v ≠ Fin.last t.n :=
+  fun h ↦ hv (h ▸ s.last_mem_vertices)
+
 /-- The `i`-th cut pair of a stratum: the cut point `s.j (s.a i)`, as a vertex of `t.σ`, together
 with the generator `s.p i` over it. -/
 def cut (i : Fin (s.m + 1)) : Σ v : Fin (t.n + 1), P.P (vertex t.σ v) := ⟨s.j (s.a i), s.p i⟩
