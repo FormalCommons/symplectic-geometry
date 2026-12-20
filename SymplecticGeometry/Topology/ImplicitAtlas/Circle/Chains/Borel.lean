@@ -586,6 +586,56 @@ lemma isEmbedding_baseSpaceMap (hf : Topology.IsEmbedding (TopPair.Hom.fst (forg
   funext (baseSpaceMap_apply f) ▸ (totalSpaceMulActionHom f).isEmbedding_orbitRelQuotientMap
     (coe_totalSpaceMulActionHom f ▸ isEmbedding_totalSpaceMap hf) Function.surjective_id
 
+/-- The image of $E(Y) \to E(Z)$ is the product of the image of the map of ambient spaces with
+$ES^1$. -/
+lemma range_totalSpaceMap :
+    Set.range (totalSpaceMap f) = Prod.fst ⁻¹' Set.range (TopPair.Hom.fst (forget.map f)) :=
+  funext (totalSpaceMap_apply f) ▸
+    (Set.range_prodMap (m₂ := id)).trans (by rw [Set.range_id, Set.prod_univ])
+
+/-- The image of $B(Y) \to B(Z)$ is the image in $B(Z)$ of that of $E(Y) \to E(Z)$. -/
+lemma range_baseSpaceMap :
+    Set.range (baseSpaceMap f) = quotientMap Q '' Set.range (totalSpaceMap f) := by
+  ext b
+  constructor
+  · rintro ⟨b, rfl⟩
+    obtain ⟨x, rfl⟩ := quotientMap_surjective P b
+    exact ⟨totalSpaceMap f x, ⟨x, rfl⟩, (baseSpaceMap_quotientMap_apply f x).symm⟩
+  · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
+    exact ⟨quotientMap P x, baseSpaceMap_quotientMap_apply f x⟩
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+$E(Y) \cong E(Z)$. -/
+instance isIso_totalSpaceMap [IsIso (TopPair.Hom.fst (forget.map f))] :
+    IsIso (totalSpaceMap f) :=
+  (TopCat.isIso_iff_isHomeomorph _).2 <| funext (totalSpaceMap_apply f) ▸
+    ((TopCat.isIso_iff_isHomeomorph _).1 inferInstance).prodMap .id
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+$B(Y) \cong B(Z)$. -/
+instance isIso_baseSpaceMap [IsIso (TopPair.Hom.fst (forget.map f))] : IsIso (baseSpaceMap f) := by
+  have h := (TopCat.isIso_iff_isHomeomorph (TopPair.Hom.fst (forget.map f))).1 inferInstance
+  have h' := (TopCat.isIso_iff_isHomeomorph (totalSpaceMap f)).1 inferInstance
+  refine (TopCat.isIso_iff_isHomeomorph _).2 (isHomeomorph_iff_isEmbedding_surjective.2
+    ⟨isEmbedding_baseSpaceMap h.isEmbedding, fun b ↦ ?_⟩)
+  obtain ⟨z, rfl⟩ := quotientMap_surjective Q b
+  obtain ⟨x, rfl⟩ := h'.surjective z
+  exact ⟨quotientMap P x, baseSpaceMap_quotientMap_apply f x⟩
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+of the ambient spaces $E(Y) \cong E(Z)$ of the total Borel pairs. -/
+instance isIso_fst_forget_map_total_map [IsIso (TopPair.Hom.fst (forget.map f))] :
+    IsIso (TopPair.Hom.fst (forget.map (total.map f))) := by
+  rw [total_map_fst]
+  exact isIso_totalSpaceMap
+
+/-- An equivariant map of pairs that is a homeomorphism of ambient spaces induces a homeomorphism
+of the ambient spaces $B(Y) \cong B(Z)$ of the orbit pairs. -/
+instance isIso_fst_base_map [IsIso (TopPair.Hom.fst (forget.map f))] :
+    IsIso (TopPair.Hom.fst (base.map f)) := by
+  rw [base_map_fst]
+  exact isIso_baseSpaceMap
+
 variable (P) in
 /-- If the subspace $Y'$ of the circle pair `P` is all of $Y$, then the subspace $E(Y')$ of its
 total Borel pair is all of $E(Y)$. -/
