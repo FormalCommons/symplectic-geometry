@@ -301,18 +301,14 @@ lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i :
     W.factorLT empty (s.factor i) t :=
   factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
 
-/-- The order by factors of boundary strata is transitive: refining a boundary stratum of `t` at
-a factor `t'` by a boundary stratum of `t'` gives a stratum of `t` below the first, hence again a
-boundary stratum, that has the factors of both. -/
+/-- The relation `FlowModule.factorLT W empty` is transitive. -/
 lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t' t) :
     W.factorLT empty t'' t := by
   obtain ⟨s', hs', ht''⟩ := h₁
   obtain ⟨s, hs, ht'⟩ := h₂
   obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
   obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
-  refine ⟨r, ⟨hrW, fun h ↦ hs.2 (top_le_iff.1 (h.symm.trans_le hr))⟩, ?_⟩
-  rw [hr']
-  exact List.mem_append_left _ (List.mem_append_right _ ht'')
+  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
 
 instance : IsTrans (Triple P) (W.factorLT empty) :=
   ⟨fun _ _ _ ↦ factorLT_trans⟩
