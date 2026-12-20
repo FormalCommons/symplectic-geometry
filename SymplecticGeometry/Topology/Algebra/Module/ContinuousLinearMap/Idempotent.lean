@@ -14,9 +14,18 @@ import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 An idempotent continuous linear map `P` splits its domain into its range and its kernel. This
 file states that splitting for subspaces given only by their underlying sets, the range of `P`
-and the zeros of `P`, as they appear when a subspace is described by a condition on vectors.
+and the zeros of `P`, as they appear when a subspace is described by a condition on vectors. It
+also gives the kernel and the range of the complementary idempotent `1 - P` as a continuous linear
+map: they are the range and the kernel of `P`. Mathlib states these for linear maps
+(`LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
+`LinearMap.IsIdempotentElem.range_eq_ker_one_sub`).
 
 ## Main results
+
+* `ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub`: the kernel of an idempotent `P` is
+  the range of `1 - P`.
+* `ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub`: the range of an idempotent `P` is
+  the kernel of `1 - P`.
 
 * `ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq`: subspaces whose underlying sets are
   the range and the zeros of an idempotent are complements.
@@ -39,6 +48,25 @@ theorem isCompl_of_coe_eq {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   exact LinearMap.IsIdempotentElem.isCompl
     (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
+
+section OneSub
+
+variable {R M : Type*} [Ring R] [AddCommGroup M] [Module R M] [TopologicalSpace M]
+  [IsTopologicalAddGroup M] {P : M →L[R] M}
+
+/-- The kernel of an idempotent continuous linear map `P` is the range of `1 - P`. -/
+theorem ker_eq_range_one_sub (hP : IsIdempotentElem P) : P.ker = (1 - P).range := by
+  have h := LinearMap.IsIdempotentElem.ker_eq_range_one_sub
+    (isIdempotentElem_toLinearMap_iff.2 hP)
+  rwa [← toLinearMap_one, ← toLinearMap_sub] at h
+
+/-- The range of an idempotent continuous linear map `P` is the kernel of `1 - P`. -/
+theorem range_eq_ker_one_sub (hP : IsIdempotentElem P) : P.range = (1 - P).ker := by
+  have h := LinearMap.IsIdempotentElem.range_eq_ker_one_sub
+    (isIdempotentElem_toLinearMap_iff.2 hP)
+  rwa [← toLinearMap_one, ← toLinearMap_sub] at h
+
+end OneSub
 
 end ContinuousLinearMap.IsIdempotentElem
 

@@ -30,6 +30,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Symmetric.Contraction
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChartDerivative
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -865,9 +866,7 @@ theorem finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     finrank ℝ (LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) =
       manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one,
-    ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub
-      ((ContinuousLinearMap.isIdempotentElem_toLinearMap_iff).2 hP)]
+  rw [← ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub hP]
   exact finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hp hA hP hAP hα hs hu
 
 /-- **The Hessian is positive definite on the stable subspace of the negative gradient.** For a
