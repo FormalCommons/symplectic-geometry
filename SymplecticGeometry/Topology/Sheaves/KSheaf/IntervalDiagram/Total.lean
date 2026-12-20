@@ -1,0 +1,165 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Topology.Sheaves.KPresheaf
+public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
+
+/-!
+# The truncation degree and the pushforward of the flag total of an interval diagram
+
+Let `D` be an interval diagram, on a finite partially ordered set `S`, of K-presheaves of cochain
+complexes on `X` (Pardon, Appendix A.7). Tau Ceti's flag total
+`TopCat.KPresheaf.intervalDiagramTotal D N` is formed in the chain degrees `N - •`, for a degree
+`N` that the construction takes as given. This file shows that the choice of `N` does not matter
+once it bounds the values of `D`, and that the flag total commutes with the pushforward along a
+proper map.
+
+* **The truncation degree.** When every value of `D` is strictly supported in degrees `≤ N` and
+  in degrees `≤ N'`, the flag totals formed at `N` and at `N'` are isomorphic:
+  `TopCat.KPresheaf.intervalDiagramTotalTruncIso`. On each compact set it is
+  `TauCeti.IntervalDiagram.totalExtendTruncIso`, through the total complex of the flipped flag
+  bicomplex. It is natural in the diagram
+  (`intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom`) and commutes with the
+  inclusions of the vertices `TopCat.KPresheaf.intervalDiagramTotalVertexι`
+  (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom`).
+* **The pushforward.** For a proper map `f : X ⟶ Y`, the flag total of the diagram pushed forward
+  along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
+  `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Geom. Topol. **20** (2016), Appendix A.7.
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Limits Opposite TopologicalSpace ComplexShape TauCeti
+
+universe w w' v u
+
+namespace TopCat.KPresheaf
+
+variable {X : TopCat.{w}} {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
+  [HasFiniteCoproducts C] [HasCoproducts.{w'} C] {S : Type w'} [PartialOrder S]
+
+/-! ### The truncation degree -/
+
+section Truncation
+
+variable [Finite S] (D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)) (N N' : ℤ)
+  [∀ I K, ((D.obj I).obj K).IsStrictlyLE N]
+
+variable [∀ I K, ((D.obj I).obj K).IsStrictlyLE N']
+
+/-- **The flag total does not depend on the truncation degree.** When every value of `D` is
+strictly supported in degrees `≤ N` and in degrees `≤ N'`, the flag totals of `D` formed at `N`
+and at `N'` are isomorphic: on a compact set `K`, by
+`TauCeti.IntervalDiagram.totalExtendTruncIso` for the diagram of the values of `D` on `K`. -/
+def intervalDiagramTotalTruncIso : intervalDiagramTotal D N ≅ intervalDiagramTotal D N' :=
+  NatIso.ofComponents
+    (fun K ↦ IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N')
+    (fun {K _} h ↦ IntervalDiagram.totalExtendTruncIso_hom_naturality
+      (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerLeft D ((evaluation _ _).map h)))
+
+@[simp]
+theorem intervalDiagramTotalTruncIso_hom_app (K : (Compacts X)ᵒᵖ) :
+    (intervalDiagramTotalTruncIso D N N').hom.app K =
+      (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').hom :=
+  (rfl)
+
+@[simp]
+theorem intervalDiagramTotalTruncIso_inv_app (K : (Compacts X)ᵒᵖ) :
+    (intervalDiagramTotalTruncIso D N N').inv.app K =
+      (IntervalDiagram.totalExtendTruncIso (D ⋙ (evaluation _ _).obj K) N N').inv :=
+  (rfl)
+
+/-- The identification of the flag totals formed at `N` and at `N'` commutes with the inclusions
+of a vertex `m`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom (m : S) :
+    intervalDiagramTotalVertexι D N m ≫ (intervalDiagramTotalTruncIso D N N').hom =
+      intervalDiagramTotalVertexι D N' m := by
+  ext K : 2
+  rw [NatTrans.comp_app, intervalDiagramTotalVertexι_app, intervalDiagramTotalVertexι_app,
+    intervalDiagramTotalTruncIso_hom_app]
+  -- The two sides are typed through `stupidTrunc` and the restricted diagram, which agree with
+  -- `extend` and the evaluated diagram only by unfolding, so they are matched by unification.
+  exact (Category.assoc _ _ _).trans <|
+    IntervalDiagram.πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom
+      (D ⋙ (evaluation _ _).obj K) N N' m
+
+/-- The identification of the flag totals formed at `N` and at `N'` is natural in the diagram: it
+commutes with the maps of flag totals `intervalDiagramTotalMap` induced by a map `φ : D ⟶ D'`. -/
+@[reassoc]
+theorem intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)}
+    [∀ I K, ((D'.obj I).obj K).IsStrictlyLE N] [∀ I K, ((D'.obj I).obj K).IsStrictlyLE N']
+    (φ : D ⟶ D') :
+    intervalDiagramTotalMap N φ ≫ (intervalDiagramTotalTruncIso D' N N').hom =
+      (intervalDiagramTotalTruncIso D N N').hom ≫ intervalDiagramTotalMap N' φ := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, intervalDiagramTotalMap_app,
+    intervalDiagramTotalMap_app,
+    intervalDiagramRestrictionMap_app, intervalDiagramRestrictionMap_app,
+    intervalDiagramTotalTruncIso_hom_app, intervalDiagramTotalTruncIso_hom_app]
+  exact IntervalDiagram.totalExtendTruncIso_hom_naturality
+    (D ⋙ (evaluation _ _).obj K) N N' (Functor.whiskerRight φ ((evaluation _ _).obj K))
+
+end Truncation
+
+/-! ### The pushforward -/
+
+section Pushforward
+
+variable {Y : TopCat.{w}} (f : X ⟶ Y) (pf : IsProperMap f)
+  (D : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)) (N : ℤ)
+
+/-- **The flag total commutes with the pushforward** along a proper map `f : X ⟶ Y`: the flag total
+of the diagram `D` pushed forward along `f` is the pushforward of the flag total of `D`. Both have
+the value of the flag total of `D` on `f⁻¹(K)` on a compact set `K` of `Y`, and the components are
+identities. -/
+def intervalDiagramTotalPushforwardIso :
+    intervalDiagramTotal (D ⋙ pushforward f pf) N ≅
+      (pushforward f pf).obj (intervalDiagramTotal D N) :=
+  Iso.refl _
+
+@[simp]
+theorem intervalDiagramTotalPushforwardIso_hom_app (K : (Compacts Y)ᵒᵖ) :
+    (intervalDiagramTotalPushforwardIso f pf D N).hom.app K = 𝟙 _ :=
+  (rfl)
+
+@[simp]
+theorem intervalDiagramTotalPushforwardIso_inv_app (K : (Compacts Y)ᵒᵖ) :
+    (intervalDiagramTotalPushforwardIso f pf D N).inv.app K = 𝟙 _ :=
+  (rfl)
+
+/-- The identification of the flag total of the pushed-forward diagram with the pushforward of the
+flag total commutes with the inclusions of a vertex `m`. -/
+@[reassoc (attr := simp)]
+theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom (m : S) :
+    intervalDiagramTotalVertexι (D ⋙ pushforward f pf) N m ≫
+        (intervalDiagramTotalPushforwardIso f pf D N).hom =
+      (pushforward f pf).map (intervalDiagramTotalVertexι D N m) := by
+  ext K : 2
+  rw [NatTrans.comp_app, intervalDiagramTotalPushforwardIso_hom_app]
+  -- The identity is typed across the two readings of the value at `K`, which agree by definition,
+  -- so `rw` cannot remove it; the two vertex inclusions at `K` are then the same map.
+  refine (Category.comp_id
+    ((intervalDiagramTotalVertexι (D ⋙ pushforward f pf) N m).app K)).trans ?_
+  rw [pushforward_map_app, intervalDiagramTotalVertexι_app, intervalDiagramTotalVertexι_app]
+  -- Both sides are the vertex inclusion of `D` at `f⁻¹(K)`, written for `D ⋙ pushforward f pf`.
+  rfl
+
+end Pushforward
+
+end TopCat.KPresheaf

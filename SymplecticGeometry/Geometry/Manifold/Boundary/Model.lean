@@ -9,7 +9,10 @@ public import TauCeti.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Uncurry
 
 /-!
-# Flowing out of the boundary hyperplane of the half-space model
+# The boundary hyperplane of the half-space model
+
+This file has facts about the boundary hyperplane of the half-space model: the flow out of it,
+and its description, and that of the half-space, by the functional `y ↦ y₀` on a product.
 
 Tau Ceti's `euclideanHalfSpaceBoundaryParam n` includes `ℝⁿ` in `ℝⁿ⁺¹` as the hyperplane where the
 zeroth coordinate vanishes, the boundary of the half-space model. Let `Ψ x t` be a family of
@@ -29,6 +32,9 @@ flow-out theorem at the boundary.
 * `TauCeti.injective_fderiv_flowOut_euclideanHalfSpaceBoundaryParam`: a family `Ψ x t`
   with `Ψ x 0 = x` whose velocity at time `0` is transverse to the boundary hyperplane has, out of
   that hyperplane, injective derivative.
+* `TauCeti.ker_proj_zero_comp_fst` and `range_modelWithCornersEuclideanHalfSpace_prod`: on
+  `ℝⁿ⁺¹ × E'`, the kernel of `(y, v) ↦ y₀` is the boundary hyperplane times `E'`, and the range
+  of the model `𝓡∂ (n + 1) × E'` is the half-space `0 ≤ y₀`.
 
 ## References
 
@@ -39,6 +45,7 @@ flow-out theorem at the boundary.
 public section
 
 open Function Filter Topology
+open scoped Manifold
 
 namespace TauCeti
 
@@ -89,6 +96,27 @@ theorem injective_fderiv_flowOut_euclideanHalfSpaceBoundaryParam
   have hz : dz = 0 := euclideanHalfSpaceBoundaryParam_injective n (by simpa [ι] using h)
   simp [hz, hτ]
 
+/-- The kernel of `(y, v) ↦ y₀` on `ℝⁿ⁺¹ × E'` is the boundary hyperplane of the half-space times
+`E'`. -/
+theorem ker_proj_zero_comp_fst (E' : Type*) [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
+    ((EuclideanSpace.proj (0 : Fin (n + 1))).comp
+      (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E')).ker =
+      (euclideanHalfSpaceBoundary n).prod ⊤ := by
+  ext p
+  simp [mem_euclideanHalfSpaceBoundary]
+
 end TauCeti
+
+/-- The range of the model `𝓡∂ (n + 1) × E'` is the half-space `{(y, v) | 0 ≤ y₀}`, written with
+the continuous linear functional `(y, v) ↦ y₀`. -/
+theorem range_modelWithCornersEuclideanHalfSpace_prod {n : ℕ} (E' : Type*)
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
+    Set.range ((𝓡∂ (n + 1)).prod 𝓘(ℝ, E')) =
+      {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (n + 1))).comp
+        (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (n + 1))) E')) p} := by
+  rw [ModelWithCorners.range_prod, range_modelWithCornersEuclideanHalfSpace,
+    modelWithCornersSelf_coe, Set.range_id]
+  ext p
+  simp
 
 end
