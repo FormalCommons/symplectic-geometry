@@ -220,7 +220,7 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     ⟨hS'τ, (hh₀.comp hlip hgρ).mapsToRestrict hmaps⟩
   obtain ⟨y, hy, hfix, -⟩ := hcontr.exists_fixedPoint' isClosed_closedBall.isComplete hmaps
     (mem_closedBall_self hr) (edist_ne_top _ _)
-  obtain ⟨w, hw, hseg, heq⟩ := horb y hy
+  obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 (horb y hy)
   refine ⟨w, hw, hseg, g y, hgρ hy, ?_⟩
   rw [heq, Prod.mk.injEq]
   exact ⟨rfl, (comp_apply ▸ hfix.eq).symm⟩
@@ -513,6 +513,15 @@ theorem mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ
       (∀ u ∈ Icc 0 t, Φ u (g w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
         ∃ z ∈ closedBall (0 : Eₛ) ρ₀', Φ t (g w, w) = (z, h z) ∧ q = ((g w, w), (z, h z)) :=
   Iff.rfl
+
+omit [NormedSpace ℝ Eᵤ] in
+/-- The exit point of a glued pair with transit time in `I` is an exit of the entrance disc for
+some transit time in `I`. -/
+theorem exists_snd_mem_boxExits_of_mem_boxGluingPairs {ρ₀ ρ₀' : ℝ} {I : Set ℝ} {g : Eᵤ → Eₛ}
+    {h : Eₛ → Eᵤ} {q : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)} (hq : q ∈ boxGluingPairs Φ r ρ₀ ρ₀' I g h) :
+    ∃ t ∈ I, q.2 ∈ boxExits Φ r ρ₀ t g := by
+  obtain ⟨t, ht, w, hw, hseg, z, -, heq, rfl⟩ := mem_boxGluingPairs.1 hq
+  exact ⟨t, ht, mem_boxExits.2 ⟨w, hw, hseg, heq⟩⟩
 
 omit [NormedSpace ℝ Eᵤ] in
 /-- The glued pairs with transit time in `I` are among those with transit time in `J ⊇ I`. -/

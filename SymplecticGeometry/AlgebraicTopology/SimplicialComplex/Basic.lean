@@ -22,6 +22,9 @@ Supplementary API for Mathlib's abstract simplicial complexes.
 
 ## Main results
 
+* `PreAbstractSimplicialComplex.mem_sup`, `PreAbstractSimplicialComplex.mem_sSup`,
+  `PreAbstractSimplicialComplex.mem_iSup`, `PreAbstractSimplicialComplex.mem_iSup₂`: a face of a
+  supremum of precomplexes, in Mathlib's complete lattice, is a face of one of them.
 * `PreAbstractSimplicialComplex.coe_faceUnion`: for a precomplex with finitely many faces, Tau
   Ceti's finite vertex set `faceUnion` is `vertices`.
 * `PreAbstractSimplicialComplex.map_val_restrict_of_vertices_subset`: Tau Ceti's
@@ -108,6 +111,35 @@ end AbstractSimplicialComplex.RealizationCell
 namespace PreAbstractSimplicialComplex
 
 variable {ι : Type*}
+
+/-! ### Suprema -/
+
+section Suprema
+
+variable {κ : Sort*} {σ : Finset ι}
+
+/-- A face of the join `K ⊔ L` of two precomplexes is a face of `K` or of `L`. -/
+@[simp]
+theorem mem_sup {K L : PreAbstractSimplicialComplex ι} : σ ∈ K ⊔ L ↔ σ ∈ K ∨ σ ∈ L :=
+  Iff.rfl
+
+/-- A face of the supremum of a set of precomplexes is a face of one of them. -/
+@[simp]
+theorem mem_sSup {S : Set (PreAbstractSimplicialComplex ι)} : σ ∈ sSup S ↔ ∃ K ∈ S, σ ∈ K :=
+  Set.mem_iUnion₂.trans (by simp only [exists_prop, mem_faces])
+
+/-- A face of the supremum of a family of precomplexes is a face of one of them. -/
+@[simp]
+theorem mem_iSup {f : κ → PreAbstractSimplicialComplex ι} : σ ∈ ⨆ i, f i ↔ ∃ i, σ ∈ f i := by
+  simp [iSup]
+
+/-- A face of the supremum of a doubly indexed family of precomplexes is a face of one of them.
+This is not a `simp` lemma: `simp` proves it from `mem_iSup`. -/
+theorem mem_iSup₂ {κ' : κ → Sort*} {f : ∀ i, κ' i → PreAbstractSimplicialComplex ι} :
+    σ ∈ ⨆ (i) (j), f i j ↔ ∃ i j, σ ∈ f i j := by
+  simp
+
+end Suprema
 
 /-! ### Vertices -/
 
