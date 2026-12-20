@@ -22,8 +22,8 @@ starts is the loop of `u` at height `0`.
 
 They are stated under their Tau Ceti names and namespace, with Tau Ceti's variables, statements,
 proofs and docstrings; of Tau Ceti's imports, only those these lemmas need are kept, and of its
-variables, only those they use. The one other change is that the lemmas are public, where Tau
-Ceti's are `private`, since
+variables, only those they use, and of its `open` lines, only the namespaces they use. The one
+other change is that the lemmas are public, where Tau Ceti's are `private`, since
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/EndArea.lean` uses the second. Tau Ceti's
 file adds no docstring to the first. A move of Tau Ceti keeps this file while Tau Ceti keeps the
 lemmas `private`; once Tau Ceti makes them public, the move deletes this file and moves their use
