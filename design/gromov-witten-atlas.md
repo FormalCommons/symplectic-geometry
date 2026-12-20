@@ -248,7 +248,7 @@ Pardon's in general.
   inverse fails to be smooth. A chart with an unfolding at every point of
   its base satisfies the predicate `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
-  covering clause gives: `exists_classify_eq` gives, for every curve, a
+  covering clause gives: `exists_hasUnfoldings_classify_eq` gives, for every curve, a
   chart through it with `HasUnfoldings`. Pardon has this from the
   universality of the Deligne–Mumford family and the étaleness of its
   charts, which the open-map clause alone does not give. ERRATA entry:
@@ -319,7 +319,7 @@ Pardon's in general.
   indexed only by the data whose chart satisfies `HasUnfoldings`, and
   `GluingHypothesis` speaks only of sets of such data; then every point
   has a family of unfoldings. The covering argument keeps working, since
-  its chart comes from `exists_classify_eq`. By
+  its chart comes from `exists_hasUnfoldings_classify_eq`. By
   `CurveChart.unfolding_eventuallyEq`, any two families give the same terms
   near `x.u`, so the point is then regular for all of them
   (`mem_regLocus_iff_forall`). Isomorphic thickened maps have the same
@@ -711,7 +711,7 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
   equality gives); a theorem from the fields of `CurveChart`, with the
   proof of *Moving marks*, and no hypothesis.
 - `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
-- `DeligneMumfordHypothesis g n`, with `exists_classify_eq` giving a
+- `DeligneMumfordHypothesis g n`, with `exists_hasUnfoldings_classify_eq` giving a
   chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
 
 ### `Thickening/Regular.lean`
@@ -775,7 +775,7 @@ Pardon's Lemmas 9.2.7–9.2.9. Imports `Thickening/Regular.lean`.
   `exists_finite_span_cokernel` for the splitting
   `LinearizationSplitting.ofDelbarEqZero` of the stable map, the point
   lies in the regular footprint of $\{\alpha\}$; the chart satisfies
-  `HasUnfoldings`, since it comes from `exists_classify_eq`, so the datum
+  `HasUnfoldings`, since it comes from `exists_hasUnfoldings_classify_eq`, so the datum
   is in the atlas's index set. At `e = 0` the mark term of
   `regPerturbation` has derivative zero, since it is linear in `e`, so
   that splitting is one of `regPerturbation`.
