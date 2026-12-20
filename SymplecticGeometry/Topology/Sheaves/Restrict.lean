@@ -103,6 +103,9 @@ isomorphism, which Tau Ceti obtains from `CategoryTheory.Functor.sheafPullbackCo
 it is built directly by the uniqueness of left adjoints: the constant sheaf functor on `X`
 followed by restriction to `U`, and the constant sheaf functor on `U`, are both left adjoint to
 taking sections over `U`.
+
+The proof of `isIso_sheafRestrict_map_of_isIso_stalkFunctor_map` follows that of Mathlib's
+`TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`, with its steps taken on the opens of `U`.
 -/
 
 public section

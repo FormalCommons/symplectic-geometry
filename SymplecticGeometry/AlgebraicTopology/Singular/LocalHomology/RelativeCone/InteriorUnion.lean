@@ -36,7 +36,7 @@ the comparison map.
 * `SymplecticGeometry.isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf`:
   the restriction of the comparison map to `W` is an isomorphism; so the comparison map is an
   isomorphism on the stalks at the points of `W`
-  (`isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf_of_mem`).
+  (`isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf`).
 * `SymplecticGeometry.relativeConeHomologyZeroSheafInteriorUnionRestrictIso`: the isomorphism
   `𝒢|_W ≅ 𝔬|_W`, whose morphism is the restriction of the comparison map to `W`.
 * `restrictAlongInclusion_relativeConeHomologyZeroSheafInteriorUnionRestrictIso`: restricted
@@ -68,8 +68,6 @@ instance isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
     (hN : IsTameBoundarySubset n N) :
     IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.map
       (relativeConeHomologyZeroSheafToOrientationSheaf k hN)) := by
-  have := ChartedSpace.locallyCompactSpace (EuclideanSpace ℝ (Fin (n + 1)))
-    ((𝓡∂ (n + 1)).interior M)
   have hle := (𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N
   -- the unit along `M° → M` is an isomorphism on the stalks at the points of `W`
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
@@ -93,7 +91,7 @@ instance isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
 /-- The comparison map `relativeConeHomologyZeroSheafToOrientationSheaf k hN` from the cohomology
 sheaf of the relative cone to the orientation sheaf is an isomorphism on the stalks at the points
 of the interior of `M` and of the interior of `N` in the boundary. -/
-theorem isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf_of_mem
+theorem isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf
     (hN : IsTameBoundarySubset n N) {x : M}
     (hx : x ∈ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
     IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{0} k) x).map
@@ -140,8 +138,10 @@ theorem restrictAlongInclusion_relativeConeHomologyZeroSheafInteriorUnionRestric
         (Opens.sheafRestrictionCompositionIso
           ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N)).hom.app
           (orientationSheaf k M (𝓡∂ (n + 1))) =
-      (relativeConeHomologyZeroSheafRestrictIso k hN).hom :=
-  restrictAlongInclusion_map_relativeConeHomologyZeroSheafToOrientationSheaf k hN
+      (relativeConeHomologyZeroSheafRestrictIso k hN).hom := by
+  rw [relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom,
+    ← sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf]
+  exact NatIso.naturality_1 (Opens.sheafRestrictionCompositionIso _) _
 
 end SymplecticGeometry
 
