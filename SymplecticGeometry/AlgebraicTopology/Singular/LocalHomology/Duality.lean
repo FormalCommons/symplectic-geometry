@@ -64,6 +64,8 @@ cohomology on `OnePoint X`.
 * `SymplecticGeometry.isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf` and
   `SymplecticGeometry.isZero_cechCohomology_onePointOrientationRelBoundarySheaf`: the Čech
   cohomology of `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X` vanishes in degrees above `n + 1`.
+* `SymplecticGeometry.isZero_localHomology_of_isClosed_of_add_one_lt`: the local homology
+  `Hₘ(M, M ∖ X)` vanishes for `m > n + 1`.
 
 ## References
 
@@ -160,6 +162,23 @@ lemma relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology_def
 
 section Empty
 
+/-- **Local homology along a closed subset vanishes above the dimension.** For a closed subset
+`X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, coefficients in a module `S` and
+`m > n + 1`, the local homology `Hₘ(M, M ∖ X; S)` vanishes. It is the cohomology in the negative
+degree `n + 1 - m` of the global sections of the relative cone with `N = ∅`
+(`relativeConeKPresheafEmptyHomologyIso`), which is pure (`isPure_relativeConeKPresheaf`) and so
+exact in negative degrees (Tau Ceti's `TopCat.KPresheaf.IsPure.exactAt_of_neg`, Pardon's
+Lemma A.5.3). With `localHomologyIsoCompactCoverCechCohomology`, this is the case `N = ∅` of
+the duality in the negative Čech degrees. -/
+theorem isZero_localHomology_of_isClosed_of_add_one_lt {Λ : Type w} [Ring Λ]
+    (S : ModuleCat.{w} Λ) (hX : IsClosed X) {m : ℕ} (hm : n + 1 < m) :
+    IsZero (TauCeti.localHomology S X m) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  ((isPure_relativeConeKPresheaf S hX (isTameBoundarySubset_empty n M)).exactAt_of_neg ⊤
+    (i := n + 1 - m) (by omega)).isZero_homology.of_iso
+      (relativeConeKPresheafEmptyHomologyIso S (n + 1) m rfl).symm
+
 variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
 
 /-- For `N = ∅`, under the hypotheses of `localHomologyIsoCompactCoverCechCohomology` and for
@@ -207,7 +226,9 @@ cohomology in degree `p` of the K-presheaf of the sheaf
 `𝔬_(M rel ∂) = orientationRelBoundarySheaf k M hf` is the orientation sheaf of `M` relative to
 its boundary, `i : X → M` and `ι : X → OnePoint X` are the inclusions. In the degrees `p > n + 1`
 that no `m` reaches, the right side vanishes
-(`isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf`).
+(`isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf`), and in the degrees
+`m > n + 1` that no `p` reaches, the left side does
+(`isZero_localHomology_of_isClosed_of_add_one_lt`).
 
 This is the case `N = ∅` of `relativeConeHomologyIsoCompactCoverCechCohomology`, the first
 statement of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)], with Čech cohomology

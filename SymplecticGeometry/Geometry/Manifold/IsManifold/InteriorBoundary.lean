@@ -40,6 +40,8 @@ chart of the maximal atlas.
   subset of `M`.
 * `ModelWithCorners.interiorUnionInteriorOpens_inter_boundary_subset`: the open set
   `I.interiorUnionInteriorOpens M N` meets the boundary of `M` inside `N`.
+* `ModelWithCorners.interiorUnionInteriorOpens_empty`: for `N = ∅` that open set is the interior
+  of `M`.
 * `ModelWithCorners.interiorUnionInteriorOpens_boundary`: for `N = ∂M` that open set is all of
   `M`.
 * `ModelWithCorners.isOpenEmbedding_subtypeVal_interior`: for a finite-dimensional model, the

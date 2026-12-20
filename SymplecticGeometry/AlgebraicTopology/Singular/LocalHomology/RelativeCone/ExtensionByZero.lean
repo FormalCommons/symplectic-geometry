@@ -46,7 +46,7 @@ extended by zero, written on `OnePoint X` with coefficients extended by zero fro
   `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` is isomorphic to the K-presheaf of
   `f_! i^* j_! j^* 𝔬`.
 * `SymplecticGeometry.onePointOrientationRelBoundarySheaf`: for `M` charted on the half-space
-  where a nonzero functional is nonnegative, the sheaf `f_! i^* 𝔬_(M rel ∂)` on `OnePoint X`,
+  where a nonzero functional is nonnegative, the sheaf `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`,
   with `𝔬_(M rel ∂)` the orientation sheaf of `M` relative to its boundary, and
   `SymplecticGeometry.relativeConeOrientationSheafEmptyIso`: for `N = ∅`, it is
   `relativeConeOrientationSheaf`, since `W` is then the interior of `M` and
@@ -211,7 +211,9 @@ def relativeConeOrientationSheafEmptyIso (hf : f ≠ 0)
   eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
       ((TopCat.Sheaf.pullback _ _).mapIso
-        (eqToIso (by rw [ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
+        (eqToIso (by
+            rw [interiorUnionOrientationSheaf_def,
+              ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
           (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
     eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm
 
@@ -222,7 +224,9 @@ lemma relativeConeOrientationSheafEmptyIso_def (hf : f ≠ 0)
       eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
           ((TopCat.Sheaf.pullback _ _).mapIso
-            (eqToIso (by rw [ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
+            (eqToIso (by
+                rw [interiorUnionOrientationSheaf_def,
+                  ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
               (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
         eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm :=
   (rfl)

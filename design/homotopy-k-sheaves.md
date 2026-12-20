@@ -444,8 +444,8 @@ Pardon's Lemma A.6.4.
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology
   (h : m + p = n + 1)`: the case `N = ∅`,
   `H_m(M, M ∖ X) ≅ Ȟ^p_c(X; i^* 𝔬_(M rel ∂))`, with
-  `j_! j^* 𝔬_M` for `W = int M`, through `HomologicalComplex.extendHomologyIso`;
-  for `p > n + 1` the right side vanishes.
+  `j_! j^* 𝔬_M` for `W = int M`, through `TauCeti.localChainKPresheafHomologyIsoOf`;
+  for `p > n + 1` the right side vanishes, and for `m > n + 1` the left side.
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_of_boundaryless`:
   the same for a manifold without boundary,
   `[ChartedSpace (EuclideanSpace ℝ (Fin n)) M]`, from
