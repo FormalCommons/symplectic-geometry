@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.Calculus.MeanValue
+import TauCeti.Analysis.Calculus.Deriv.LevelCrossing
 import TauCeti.Analysis.ODE.Gronwall.Power
 
 /-!
@@ -18,9 +18,9 @@ Let `f : ℝ → ℝ` be continuous on `[a, ∞)`, differentiable on `(a, ∞)`,
 (`le_of_le_add_mul_sqrt_deriv`).
 
 Indeed, where `g = f - A` is positive, the inequality gives `g ^ 2 ≤ K ^ 2 * g'`, a Riccati
-inequality whose solutions blow up in finite time. If `g x₁ = c > 0`, a comparison with the
-constant `c / 2` (Mathlib's `image_le_of_deriv_right_lt_deriv_boundary'`) shows that `g ≥ c / 2`
-on `[x₁, ∞)`, since `g' > 0` wherever `g` is positive. Then Tau Ceti's Riccati inequality
+inequality whose solutions blow up in finite time. If `g x₁ = c > 0`, Tau Ceti's level-crossing
+lemma `TauCeti.lt_image_of_deriv_pos_boundary`, at the level `c / 2`, shows that `g ≥ c / 2` on
+`[x₁, ∞)`, since `g' > 0` wherever `g` is positive. Then Tau Ceti's Riccati inequality
 `TauCeti.mul_sub_lt_of_sq_le_mul_hasDerivAt`, applied to `g` on `[x₁, x₁ + K ^ 2 / c]`, gives
 `K ^ 2 < K ^ 2`.
 
@@ -35,7 +35,7 @@ loops converge to a point has finite energy.
 
 public section
 
-open Set Filter Topology
+open Set
 
 namespace SymplecticGeometry
 
@@ -68,16 +68,12 @@ theorem le_of_le_add_mul_sqrt_deriv {f f' : ℝ → ℝ} {a A K : ℝ} (hf : Con
     -- `f` stays above `A + c / 2` on `[x₁, ∞)`.
     have habove : ∀ y ∈ Ici x₁, A + c / 2 ≤ f y := by
       intro y hy
-      have key := image_le_of_deriv_right_lt_deriv_boundary' (f := fun x => -f x)
-        (f' := fun x => -f' x) (a := x₁) (b := y) (B := fun _ => -(A + c / 2)) (B' := fun _ => 0)
-        (fun x hx => (hf x (hx₁.le |>.trans hx.1)).neg.mono
-          (Icc_subset_Ici_iff hy |>.2 (hx₁.le)))
-        (fun x hx => (hf' x (hx₁.trans_le hx.1)).hasDerivWithinAt.neg) (by simp; linarith)
-        continuousOn_const (fun _ _ => hasDerivWithinAt_const _ _ _) ?_ ⟨hy, le_rfl⟩
-      · simpa using key
-      · intro x hx heq
-        have : 0 < f x - A := by simp only [neg_inj] at heq; linarith
-        simpa using (hsq x (hx₁.trans_le hx.1) this).1
+      rcases (mem_Ici.1 hy).eq_or_lt with rfl | hy
+      · linarith
+      refine (TauCeti.lt_image_of_deriv_pos_boundary
+        (hf.mono (Icc_subset_Ici_iff hy.le |>.2 hx₁.le))
+        (fun x hx heq => ⟨hf' x (hx₁.trans_le hx.1), (hsq x (hx₁.trans_le hx.1) (by linarith)).1⟩)
+        (by linarith) ⟨hy, le_rfl⟩).le
     -- Tau Ceti's Riccati inequality for `f - A` on `[x₁, x₁ + K ^ 2 / c]` gives `K ^ 2 < K ^ 2`.
     have hb : x₁ ≤ x₁ + K ^ 2 / c := le_add_of_nonneg_right (by positivity)
     have := TauCeti.mul_sub_lt_of_sq_le_mul_hasDerivAt (φ := fun x => f x - A) (φ' := f') hb hK
