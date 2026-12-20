@@ -40,6 +40,8 @@ chart of the maximal atlas.
   subset of `M`.
 * `ModelWithCorners.interiorUnionInteriorOpens_inter_boundary_subset`: the open set
   `I.interiorUnionInteriorOpens M N` meets the boundary of `M` inside `N`.
+* `ModelWithCorners.interiorUnionInteriorOpens_empty`: for `N = ∅` that open set is the interior
+  of `M`.
 * `ModelWithCorners.interiorUnionInteriorOpens_boundary`: for `N = ∂M` that open set is all of
   `M`.
 * `ModelWithCorners.isOpenEmbedding_subtypeVal_interior`: for a finite-dimensional model, the
@@ -229,6 +231,12 @@ theorem interiorUnionInteriorOpens_boundary : I.interiorUnionInteriorOpens M (I.
     rcases (I.interior_union_boundary_eq_univ (M := M)).symm ▸ mem_univ x with h | h
     · exact Or.inl h
     · exact Or.inr ⟨⟨x, h⟩, by simp, rfl⟩
+
+variable (I M) in
+/-- For `N = ∅`, the open set `I.interiorUnionInteriorOpens M N` is the interior of `M`. -/
+@[simp]
+theorem interiorUnionInteriorOpens_empty : I.interiorUnionInteriorOpens M ∅ = I.interiorOpens M :=
+  SetLike.coe_injective (by simp)
 
 /-- Two models on finite-dimensional spaces that give `M` the same interior give it the same
 boundary, its complement. -/
