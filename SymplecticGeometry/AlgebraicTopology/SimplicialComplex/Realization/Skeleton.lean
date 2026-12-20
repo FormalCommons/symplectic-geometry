@@ -224,7 +224,8 @@ theorem range_realizationMap_skeleton_one :
   refine ⟨fun h ↦ ?_, ?_⟩
   · rcases h.lt_or_eq with h | h
     · exact .inl (Realization.mem_range_vertex_of_card_support_le_one (Nat.lt_succ_iff.1 h))
-    · exact .inr ⟨⟨x.val.support, support_mem K x⟩, h, by rw [mem_range_faceInclusion_iff]⟩
+    · exact .inr
+        ⟨carrier K x, by rwa [carrier_val], by rw [mem_range_faceInclusion_iff, carrier_val]⟩
   · rintro (⟨v, rfl⟩ | ⟨σ, hσ, hx⟩)
     · simp
     · rw [mem_range_faceInclusion_iff] at hx
