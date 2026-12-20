@@ -617,8 +617,8 @@ variable {φ : ∀ u, W.obj u ⟶ W'.obj u} {ψ : ∀ u, W'.obj u ⟶ W.obj u}
 that commutes with the product and face maps on a set `S` containing the triples preceding `t`
 in the order of factors of `W`, when the boundary strata of `W` at `t` are boundary strata of
 `W'`: on a boundary stratum `s`, the map `FlowModule.totalObjFamilyMap φ s` followed by the
-colimit injection of `W'` at `s`. For a map of flow modules this is
-`FlowModule.boundaryColimitMap`. -/
+colimit injection of `W'` at `s`. It generalizes `FlowModule.boundaryColimitMap`, which is
+given by a map of flow modules. -/
 noncomputable def boundaryColimitFamilyMap (hφ : IsHomOn φ S)
     (hS : ∀ x, W.factorLT empty x t → x ∈ S)
     (hW : W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t)
