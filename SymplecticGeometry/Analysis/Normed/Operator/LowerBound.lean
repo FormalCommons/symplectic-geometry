@@ -14,8 +14,9 @@ import Mathlib.Analysis.Normed.Operator.Banach
 A continuous linear map `T : E →L[𝕜] F` bounded below, `‖v‖ ≤ C * ‖T v‖`, stays bounded below,
 with constant `2 * C`, after a perturbation `S` with `C * ‖S - T‖ ≤ 1 / 2`. Along a filter, a
 family tending to `T` in operator norm is eventually bounded below in this way. Dually, the
-transposes of onto maps between Banach spaces are locally uniformly bounded below. No
-finite-dimensionality is assumed.
+transposes of onto maps between Banach spaces are locally uniformly bounded below. Bounds of
+this kind on the ranges of a linear map `P` and of `1 - P` make small boxes around `0`, measured
+by the two components, shrink into any neighbourhood of `0`. No finite-dimensionality is assumed.
 
 ## Main results
 
@@ -26,6 +27,9 @@ finite-dimensionality is assumed.
 * `ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp`: if `L` is continuous at `x₀`
   and `L x₀` is onto, between Banach spaces, then for some `C > 0`,
   `‖ℓ‖ ≤ C * ‖ℓ.comp (L x)‖` for every linear form `ℓ` and every `x` near `x₀`.
+* `LinearMap.exists_pos_forall_mem_of_norm_apply_le`: from `‖P v‖ ≤ C₁ * ‖f₁ (P v)‖` and
+  `‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖`, every neighbourhood of `0` contains the boxes
+  `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}` of small radius.
 
 ## Implementation notes
 
@@ -98,5 +102,34 @@ theorem ContinuousWithinAt.exists_eventually_norm_le_mul_norm_comp [TopologicalS
   simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using
     hM.tendsto.eventually_norm_le_mul_norm_apply (C := C) (by
       simpa only [ContinuousLinearMap.flip_apply, ContinuousLinearMap.compL_apply] using h₀)
+
+/-- **Small boxes lie in a given neighbourhood of `0`.** Let `P` be a linear endomorphism of a
+normed space `G`, and `f₁ : G → F₁`, `f₂ : G → F₂` maps with `‖P v‖ ≤ C₁ * ‖f₁ (P v)‖` and
+`‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖` for every `v`. Then for every neighbourhood `S` of `0`
+there is `r₀ > 0` such that `S` contains the box `{z | ‖f₁ (P z)‖ ≤ r, ‖f₂ ((1 - P) z)‖ ≤ r}`
+for every `r ≤ r₀`. -/
+theorem LinearMap.exists_pos_forall_mem_of_norm_apply_le {G F₁ F₂ : Type*}
+    [NormedAddCommGroup G] [NormedSpace 𝕜 G] [NormedAddCommGroup F₁] [NormedAddCommGroup F₂]
+    (f₁ : G → F₁) (f₂ : G → F₂) (P : G →ₗ[𝕜] G) {C₁ C₂ : ℝ}
+    (h₁ : ∀ v, ‖P v‖ ≤ C₁ * ‖f₁ (P v)‖) (h₂ : ∀ v, ‖(1 - P) v‖ ≤ C₂ * ‖f₂ ((1 - P) v)‖)
+    {S : Set G} (hS : S ∈ 𝓝 0) :
+    ∃ r₀ > 0, ∀ r ≤ r₀, ∀ z, ‖f₁ (P z)‖ ≤ r → ‖f₂ ((1 - P) z)‖ ≤ r → z ∈ S := by
+  set D₁ := max C₁ 0
+  set D₂ := max C₂ 0
+  have hD₁ : 0 ≤ D₁ := le_max_right _ _
+  have hD₂ : 0 ≤ D₂ := le_max_right _ _
+  obtain ⟨ε, hε, hεS⟩ := Metric.mem_nhds_iff.1 hS
+  have hr₀ : ε / (D₁ + D₂ + 1) * (D₁ + D₂ + 1) = ε := div_mul_cancel₀ _ (by positivity)
+  refine ⟨ε / (D₁ + D₂ + 1), by positivity, fun r hr z h1 h2 ↦ hεS (mem_ball_zero_iff.2 ?_)⟩
+  have e1 : ‖P z‖ ≤ D₁ * (ε / (D₁ + D₂ + 1)) := (h₁ z).trans <|
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)).trans
+      (mul_le_mul_of_nonneg_left (h1.trans hr) hD₁)
+  have e2 : ‖(1 - P) z‖ ≤ D₂ * (ε / (D₁ + D₂ + 1)) := (h₂ z).trans <|
+    (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _)).trans
+      (mul_le_mul_of_nonneg_left (h2.trans hr) hD₂)
+  have e3 : ‖z‖ ≤ ‖P z‖ + ‖(1 - P) z‖ :=
+    calc ‖z‖ = ‖P z + (1 - P) z‖ := by simp
+      _ ≤ ‖P z‖ + ‖(1 - P) z‖ := norm_add_le _ _
+  nlinarith
 
 end

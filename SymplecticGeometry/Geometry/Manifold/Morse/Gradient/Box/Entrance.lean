@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Faces
@@ -161,13 +161,16 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   set φ := negGradientFlow g hf
   have h0t : (0 : E) ∈ q.target := hqa ▸ q.map_source haq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
-  -- By `hL₁A` and `hL₂A`, `L₁` and `L₂` vanish on no nonzero vector of the range of `P` and of
-  -- `1 - P` respectively.
+  -- By `hL₁A`, `hL₂A` and Cauchy–Schwarz, `L₁` and `L₂` are bounded below on the range of `P`
+  -- and of `1 - P` respectively.
+  have hC₁ (v : E) : ‖P v‖ ≤ ‖L₁‖ * ‖A‖ / c * ‖L₁ (P v)‖ :=
+    L₁.norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq A hc (hL₁A v)
+  have hC₂ (v : E) : ‖(1 - P) v‖ ≤ ‖L₂‖ * ‖A‖ / c * ‖L₂ ((1 - P) v)‖ :=
+    L₂.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner A hc (hL₂A v)
   have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
-    eq_zero_of_mul_norm_sq_le_inner (w := -L₁ (A (P v))) hc
-      (by rw [inner_neg_right]; linarith [hL₁A v]) h
+    norm_le_zero_iff.1 ((hC₁ v).trans_eq (by rw [h, norm_zero, mul_zero]))
   have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
-    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
+    norm_le_zero_iff.1 ((hC₂ v).trans_eq (by rw [h, norm_zero, mul_zero]))
   -- Near `a`, the stable component decreases along orbits that end in the cone.
   obtain ⟨R, hR, hdec⟩ := exists_pos_forall_norm_lt_of_negGradientFlow g hf hcrit hA hP hAP hq haq
     hqa hqd L₁ L₂ hc hL₁A hL₂A
@@ -187,8 +190,8 @@ theorem exists_pos_forall_eq_zero_of_negGradientFlow_comp_symm_eq
   -- Small boxes lie in the target of `q`, and `q.symm` maps them into `W`.
   obtain ⟨r₂, hr₂, hbox⟩ : ∃ r₂ > 0, ∀ r ≤ r₂, ∀ z, ‖L₁ (P z)‖ ≤ r →
       ‖L₂ ((1 - P) z)‖ ≤ r → z ∈ q.target ∧ q.symm z ∈ W := by
-    simpa using (L₁ : E →ₗ[ℝ] F₁).exists_pos_forall_mem_of_norm_apply_le (L₂ : E →ₗ[ℝ] F₂)
-      (P : E →ₗ[ℝ] E) (by simpa using hL₁) (by simpa using hL₂)
+    simpa using LinearMap.exists_pos_forall_mem_of_norm_apply_le L₁ L₂ (P : E →ₗ[ℝ] E)
+      (by simpa using hC₁) (by simpa using hC₂)
       (inter_mem (q.open_target.mem_nhds h0t)
         ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
   set δ := min δ₁ (1 / 2)

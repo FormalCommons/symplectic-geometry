@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
+import SymplecticGeometry.Analysis.Normed.Operator.LowerBound
 import SymplecticGeometry.Analysis.ODE.ConeCondition
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Trapping
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
@@ -115,13 +115,12 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   have hφa (s : ℝ) : φ s a = a := negGradientFlow_eq_self g hf hcrit s
   have h0t : (0 : E) ∈ q.target := hqa ▸ q.map_source haq
   have hqs0 : q.symm 0 = a := by rw [← hqa, q.left_inv haq]
-  -- By `hL₁A` and `hL₂A`, `L₁` and `L₂` vanish on no nonzero vector of the range of `P` and of
-  -- `1 - P` respectively.
-  have hL₁ (v : E) (h : L₁ (P v) = 0) : P v = 0 :=
-    eq_zero_of_mul_norm_sq_le_inner (w := -L₁ (A (P v))) hc
-      (by rw [inner_neg_right]; linarith [hL₁A v]) h
-  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
-    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
+  -- By `hL₁A`, `hL₂A` and Cauchy–Schwarz, `L₁` and `L₂` are bounded below on the range of `P`
+  -- and of `1 - P` respectively.
+  have hC₁ (v : E) : ‖P v‖ ≤ ‖L₁‖ * ‖A‖ / c * ‖L₁ (P v)‖ :=
+    L₁.norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq A hc (hL₁A v)
+  have hC₂ (v : E) : ‖(1 - P) v‖ ≤ ‖L₂‖ * ‖A‖ / c * ‖L₂ ((1 - P) v)‖ :=
+    L₂.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner A hc (hL₂A v)
   -- Read in `q`, the orbits solve `γ' = V γ` for a map `V` vanishing at `0` with derivative `A`.
   obtain ⟨V, hV0, hVd, hγV⟩ :=
     exists_eq_zero_hasFDerivAt_hasDerivAt_comp_negGradientFlow g hf hcrit hA hq haq hqa hqd
@@ -140,8 +139,8 @@ theorem exists_pos_forall_mem_box_of_negGradientFlow_comp_symm_eq
   -- The box of radius `r ≤ r₀` lies where the trapping lemmas apply.
   obtain ⟨r₀, hr₀, hpt⟩ : ∃ r₀ > 0, ∀ r ≤ r₀, ∀ z, ‖L₁ (P z)‖ ≤ r →
       ‖L₂ ((1 - P) z)‖ ≤ r → z ∈ q.target ∧ q.symm z ∈ W := by
-    simpa using (L₁ : E →ₗ[ℝ] F₁).exists_pos_forall_mem_of_norm_apply_le (L₂ : E →ₗ[ℝ] F₂)
-      (P : E →ₗ[ℝ] E) (by simpa using hL₁) (by simpa using hL₂)
+    simpa using LinearMap.exists_pos_forall_mem_of_norm_apply_le L₁ L₂ (P : E →ₗ[ℝ] E)
+      (by simpa using hC₁) (by simpa using hC₂)
       (inter_mem (q.open_target.mem_nhds h0t)
         ((q.continuousAt_symm h0t).preimage_mem_nhds (by rw [hqs0]; exact hW)))
   refine ⟨r₀, hr₀, fun r hrr z z' t h1 h2 h1' h2' hzz' ↦ ?_⟩
