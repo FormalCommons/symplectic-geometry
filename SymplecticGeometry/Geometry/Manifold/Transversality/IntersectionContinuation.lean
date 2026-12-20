@@ -14,6 +14,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Immersion
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
+import SymplecticGeometry.Geometry.Manifold.Transversality.Open
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.Algebra.Module.FiniteDimension
@@ -38,6 +39,13 @@ When `P` is a manifold and `f` is jointly `C^n` at `(p₀, z₀)`, with `1 ≤ n
 the continuity of `f` and on its slices and their differentials hold, the last by Tau Ceti's
 `ContMDiffAt.mfderiv_right`; this gives
 `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`.
+
+The continued intersection point stays transverse: the spanning condition holds at `ζ p` for
+every `p` near `p₀`
+(`SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`). This combines the
+continuation with `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top_of_continuousAt`,
+the openness of the spanning condition, and is a local form of the stability of transversality of
+Guillemin and Pollack [GuilleminPollack1974, Chapter 1, §6].
 
 When `P` is a manifold, the derivative of a followed point `ζ : P → X` that is differentiable at
 `p₀` is determined by the equation: differentiating `p ↦ f (p, ζ p)`, whose values near `p₀` lie in
@@ -72,6 +80,8 @@ uniqueness.
   `z₀` and continuity in the parameter of the intersection point of `f (p, ·)` with `ι`.
 * `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`: the same for a
   family over a manifold that is jointly `C^n`, `1 ≤ n`, at the base point.
+* `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`: the continued
+  intersection point stays transverse.
 * `SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range`: for a followed point `ζ`
   that is differentiable at `p₀`, the differential of `f (p₀, ·)` applied to the derivative of
   `ζ`, plus the partial derivative of `f` in `p`, lies in the range of the differential of `ι`.
@@ -83,6 +93,7 @@ uniqueness.
 * [J. M. Lee, *Introduction to Smooth Manifolds*][Lee2013], Theorem C.40.
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §9.2.
+* [V. Guillemin and A. Pollack, *Differential Topology*][GuilleminPollack1974], Chapter 1, §6.
 -/
 
 public section
@@ -309,6 +320,41 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
     have h := huniq _ hxb hΦx
     calc z = ψ.symm (ψ z) := (ψ.left_inv hz.2.1).symm
       _ = ζ p := congrArg (fun x ↦ ψ.symm x.1) h
+
+/-- **Following a transverse intersection point, with transversality along the way.** In the
+setting of `SymplecticGeometry.exists_continuousOn_mem_range_continuation`, the continued
+intersection point stays transverse: for every neighbourhood `U` of `p₀` there are an open
+neighbourhood `V ⊆ U` of `p₀`, a neighbourhood `W` of `z₀` and a map `ζ : P → X`, continuous on
+`V`, with `ζ p₀ = z₀`, such that for `p ∈ V` the point `ζ p` is the only `z ∈ W` with `f (p, z)`
+in the image of `ι`, and the ranges of the differentials of `f (p, ·)` at `ζ p` and of `ι` at
+each `y` with `ι y = f (p, ζ p)` span the tangent space of `M`. -/
+theorem exists_continuousOn_mem_range_transverse_continuation {f : P × X → M} {ι : N → M}
+    (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N} (hι : ContMDiffAt IN J 1 ι y₀)
+    (hfy : f (p₀, z₀) = ι y₀) (hf : ContinuousAt f (p₀, z₀))
+    (hfp : ∀ᶠ q in 𝓝 (p₀, z₀), ContinuousAt (fun p ↦ f (p, q.2)) q.1)
+    (hd : ∀ᶠ q in 𝓝 (p₀, z₀), MDifferentiableAt I J (fun z ↦ f (q.1, z)) q.2)
+    (hc : ContinuousAt (fun q ↦ inTangentCoordinates I J Prod.snd f
+      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q) (p₀, z₀))
+    (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀)
+    (htr : LinearMap.range (mfderiv I J (fun z ↦ f (p₀, z)) z₀ : E →L[𝕜] F).toLinearMap ⊔
+      LinearMap.range (mfderiv IN J ι y₀ : E' →L[𝕜] F).toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
+    ∀ U ∈ 𝓝 p₀, ∃ V : Set P, IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ ∃ W ∈ 𝓝 z₀, ∃ ζ : P → X,
+      ζ p₀ = z₀ ∧ ContinuousOn ζ V ∧ ∀ p ∈ V, ζ p ∈ W ∧ f (p, ζ p) ∈ range ι ∧
+        (∀ z ∈ W, f (p, z) ∈ range ι → z = ζ p) ∧ ∀ y, ι y = f (p, ζ p) →
+          LinearMap.range (mfderiv I J (fun z ↦ f (p, z)) (ζ p) : E →L[𝕜] F).toLinearMap ⊔
+            LinearMap.range (mfderiv IN J ι y : E' →L[𝕜] F).toLinearMap = ⊤ := by
+  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
+  intro U hU
+  obtain ⟨V, hVo, hp₀V, hVU, W, hW, ζ, hζ₀, hζc, hζ⟩ :=
+    exists_continuousOn_mem_range_continuation hιi hι hfy hf hfp hd hc hz₀ hy₀ htr hdim U hU
+  have hT := eventually_range_mfderiv_sup_range_eq_top_of_continuousAt hιi hι hfy hf hc htr hζ₀
+    (hζc.continuousAt (hVo.mem_nhds hp₀V))
+  refine ⟨V ∩ interior {p | _}, hVo.inter isOpen_interior,
+    ⟨hp₀V, mem_interior_iff_mem_nhds.2 hT⟩, inter_subset_left.trans hVU, W, hW, ζ, hζ₀,
+    hζc.mono inter_subset_left, fun p hp ↦ ?_⟩
+  obtain ⟨h₁, h₂, h₃⟩ := hζ p hp.1
+  exact ⟨h₁, h₂, h₃, interior_subset hp.2⟩
 
 section ContMDiff
 
