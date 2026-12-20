@@ -147,9 +147,10 @@ def invariantFunctor : (SingleObj G ⥤ CirclePair.{u}) ⥤ CochainComplex C ℤ
   map τ := lim.map (Functor.whiskerRight (NatTrans.prod' (𝟙 L) τ) (bifunctor C))
   map_id P := (congrArg lim.map (Functor.whiskerRight_id' (bifunctor C))).trans
     (lim.map_id (diagonalAction L P))
-  -- The composite of functors that this functor unfolds to has the same maps.
-  map_comp τ τ' := (Functor.prod' ((Functor.const _).obj L) (𝟭 _) ⋙ prodFunctorToFunctorProd _ _ _ ⋙
-    (Functor.whiskeringRight _ _ _).obj (bifunctor C) ⋙ lim).map_comp τ τ'
+  map_comp τ τ' := (congrArg lim.map ((congrArg (Functor.whiskerRight · (bifunctor C))
+      (by ext <;> simp : NatTrans.prod' (𝟙 L) (τ ≫ τ') =
+        NatTrans.prod' (𝟙 L) τ ≫ NatTrans.prod' (𝟙 L) τ')).trans
+      (Functor.whiskerRight_comp _ _ _))).trans (lim.map_comp _ _)
 
 variable {C}
 

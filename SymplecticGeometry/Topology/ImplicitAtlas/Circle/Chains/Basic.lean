@@ -615,9 +615,6 @@ transfer `circleChains.bifunctorTransfer` from the cone with the diagonal action
 `circleChains.diagonalAction L P` to the relative singular chains with Tau Ceti's diagonal action
 `TopPair.diagonalChainAction`, shifted by one. Its naturality says that the transfer commutes
 with the actions of `G`. -/
--- Exposed so that it is definitionally a whiskering of `bifunctorTransfer`: the naturality of
--- `circleChains.invariantTransfer` in the pair is that of `bifunctorTransfer`, whiskered.
-@[expose]
 noncomputable def diagonalActionTransfer (L : SingleObj G ⥤ C)
     (P : SingleObj G ⥤ CirclePair.{u}) :
     diagonalAction L P ⟶ TopPair.diagonalChainAction L (P ⋙ forget) ⋙
@@ -661,6 +658,10 @@ lemma diagonalActionTransfer_app (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ Ci
   -- written through `diagonalAction` and the target through `TopPair.diagonalChainAction`, so
   -- `bifunctorTransfer_app` states this up to the way the two sides write their objects.
   bifunctorTransfer_app _ _
+
+lemma diagonalActionTransfer_def (L : SingleObj G ⥤ C) (P : SingleObj G ⥤ CirclePair.{u}) :
+    diagonalActionTransfer L P = Functor.whiskerLeft (L.prod' P) (bifunctorTransfer C) :=
+  (rfl)
 
 end circleChains
 

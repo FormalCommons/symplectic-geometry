@@ -86,11 +86,14 @@ def invariantTransfer :
         ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
           shiftFunctor (CochainComplex C ℤ) (1 : ℤ)))
     { app P := diagonalActionTransfer L P
-      naturality _ _ τ :=
+      -- A term rather than `rw`: the maps of the square are typed by the composite functors
+      -- above, and the rewritten goal is not type-correct at the transparency `rw` checks it at.
+      naturality P Q τ := (congrArg (_ ≫ ·) (diagonalActionTransfer_def L Q)).trans <|
         (((Functor.whiskeringRight _ _ _).map (bifunctorTransfer C)).naturality
-          (NatTrans.prod' (𝟙 L) τ)).trans <| congrArg (diagonalActionTransfer L _ ≫
-            Functor.whiskerRight · ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
-              shiftFunctor (CochainComplex C ℤ) (1 : ℤ)))
+          (NatTrans.prod' (𝟙 L) τ)).trans <|
+        congrArg₂ (· ≫ Functor.whiskerRight · ((ComplexShape.embeddingUpIntLE 1).extendFunctor C ⋙
+            shiftFunctor (CochainComplex C ℤ) (1 : ℤ)))
+          (diagonalActionTransfer_def L P).symm
           (TopPair.diagonalChainActionMap_eq_whiskerRight L
             (Functor.whiskerRight τ CirclePair.forget)).symm } lim ≫
   Functor.whiskerLeft ((Functor.whiskeringRight _ _ _).obj CirclePair.forget.{u} ⋙
@@ -112,9 +115,8 @@ lemma invariantTransfer_app (P : SingleObj G ⥤ CirclePair.{u}) :
 
 /-- The transfer on invariant equivariant chains, followed by the extended and shifted projection
 of the invariant chains at `Y`, is the projection of the invariant equivariant chains at `Y`
-followed by the component of `circleChains.diagonalActionTransfer` at `Y`, which is the
-transfer `circleChains.bifunctorTransfer` at `(L.obj Y, P.obj Y)`
-(`circleChains.diagonalActionTransfer_app`). -/
+followed by the component of `circleChains.diagonalActionTransfer` at `Y`, the transfer
+`circleChains.bifunctorTransfer` at `(L.obj Y, P.obj Y)`. -/
 -- The right side is stated through `diagonalActionTransfer` rather than `bifunctorTransfer`: then
 -- the objects of its composite are those of `limit.π (diagonalAction L P) Y` and of the left side
 -- as written, without unfolding `diagonalAction`, so the composites of
