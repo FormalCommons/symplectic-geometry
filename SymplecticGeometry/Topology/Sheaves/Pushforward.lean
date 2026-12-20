@@ -33,11 +33,12 @@ identifications of pushforwards along equal maps, along the identity, and along 
   and `TopCat.Presheaf.Pushforward.comp`. Their components, read through
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions of `F`; unlike Mathlib's component
   lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`.
-* `TopCat.Sheaf.fullyFaithfulPushforwardOfIso`: the pushforward of sheaves along an isomorphism of
-  spaces is fully faithful. It is the functor of Mathlib's equivalence of sheaf categories
-  `CategoryTheory.Equivalence.sheafCongr` for the equivalence of the categories of open subsets
-  given by the homeomorphism, which Tau Ceti's instance `Homeomorph.opensCongr_isDenseSubsite`
-  makes available.
+* `TopCat.Sheaf.sheafEquivOfIso`: the equivalence of sheaf categories given by an isomorphism of
+  spaces, the sheaf version of Mathlib's `TopCat.Presheaf.presheafEquivOfIso`. Its functor is the
+  pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence. It is
+  Mathlib's `CategoryTheory.Equivalence.sheafCongr` for the equivalence of the categories of open
+  subsets given by the homeomorphism, which Tau Ceti's instance
+  `Homeomorph.opensCongr_isDenseSubsite` makes available.
 -/
 
 public section
@@ -230,13 +231,24 @@ end Pushforward
 
 variable {X Y : TopCat.{u}}
 
-/-- The pushforward of sheaves along an isomorphism `H : X ≅ Y` of topological spaces is fully
-faithful. -/
-noncomputable def fullyFaithfulPushforwardOfIso (H : X ≅ Y) (C : Type*) [Category* C] :
-    (pushforward C H.hom).FullyFaithful :=
-  -- the functor of `sheafCongr` for the homeomorphism is the pushforward, by definition
-  ((homeoOfIso H).opensCongr.equivalence.sheafCongr (Opens.grothendieckTopology X)
-    (Opens.grothendieckTopology Y) C).fullyFaithfulFunctor.ofIso (Iso.refl _)
+/-- The equivalence `X.Sheaf C ≌ Y.Sheaf C` of categories of sheaves given by an isomorphism
+`H : X ≅ Y` of topological spaces. Its functor is the pushforward along `H.hom`
+(`TopCat.Sheaf.sheafEquivOfIso_functor`). This is the sheaf version of Mathlib's
+`TopCat.Presheaf.presheafEquivOfIso`. -/
+noncomputable def sheafEquivOfIso (H : X ≅ Y) (C : Type*) [Category* C] :
+    X.Sheaf C ≌ Y.Sheaf C :=
+  (homeoOfIso H).opensCongr.equivalence.sheafCongr (Opens.grothendieckTopology X)
+    (Opens.grothendieckTopology Y) C
+
+/-- The functor of `TopCat.Sheaf.sheafEquivOfIso H C` is the pushforward along `H.hom`. -/
+theorem sheafEquivOfIso_functor (H : X ≅ Y) (C : Type*) [Category* C] :
+    (sheafEquivOfIso H C).functor = pushforward C H.hom :=
+  (rfl)
+
+/-- The pushforward of sheaves along an isomorphism of topological spaces is an equivalence. -/
+instance isEquivalence_pushforward_of_isIso (f : X ⟶ Y) [IsIso f] (C : Type*) [Category* C] :
+    (pushforward C f).IsEquivalence :=
+  sheafEquivOfIso_functor (asIso f) C ▸ (sheafEquivOfIso (asIso f) C).isEquivalence_functor
 
 end TopCat.Sheaf
 

@@ -66,7 +66,8 @@ pushforward to the range followed by extension by zero from it
 followed by the pushforward to the range is restriction to the range
 (`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
 `SymplecticGeometry/Topology/Sheaves/Restrict.lean`), and the pushforward along the homeomorphism
-`X ≅ f(X)` is fully faithful (`TopCat.Sheaf.fullyFaithfulPushforwardOfIso`). The counit is that
+`X ≅ f(X)` is an equivalence (`TopCat.Sheaf.sheafEquivOfIso`), so Mathlib's
+`CategoryTheory.Adjunction.restrictFullyFaithful` applies. The counit is that
 of the range after these identifications (`Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`).
 Extension by zero along `f` is fully faithful
 (`Topology.IsOpenEmbedding.fullyFaithfulExtendByZero`), so the unit is an isomorphism and
@@ -349,7 +350,8 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [
 
 /-- Extension by zero along an open embedding is fully faithful. -/
 noncomputable def fullyFaithfulExtendByZero : (hf.extendByZero C).FullyFaithful :=
-  (TopCat.Sheaf.fullyFaithfulPushforwardOfIso hf.isoFunctorObjTop C).comp
+  ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+      (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C))).comp
     ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).fullyFaithfulLOfIsIsoUnit
 
 /-- **Extension by zero along an open embedding is left adjoint to pullback.** For an open
@@ -357,19 +359,12 @@ embedding `f : X ⟶ Y`, the extension by zero `f_!` is left adjoint to Mathlib'
 sheaves `IsOpenEmbedding.sheafPullback` along `f`. Its counit is described by
 `Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`. -/
 noncomputable def extendByZeroAdjunction : hf.extendByZero C ⊣ hf.sheafPullback C :=
-  (Adjunction.mkOfHomEquiv
-    { homEquiv F G :=
-        (((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).homEquiv _ _).trans <|
-          ((Iso.refl _).homCongr ((hf.sheafPullbackCompPushforwardIso C).app G).symm).trans
-            (TopCat.Sheaf.fullyFaithfulPushforwardOfIso hf.isoFunctorObjTop C).homEquiv.symm
-      homEquiv_naturality_left_symm f g := by
-        simp [Adjunction.homEquiv_naturality_left_symm]
-      homEquiv_naturality_right f g := by
-        apply (TopCat.Sheaf.fullyFaithfulPushforwardOfIso hf.isoFunctorObjTop C).map_injective
-        simp [Adjunction.homEquiv_naturality_right] } :
-    TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
-      (hf.isOpenMap.functor.obj ⊤).extendByZero C ⊣ hf.sheafPullback C).ofNatIsoLeft
-    (hf.extendByZeroIsoPushforwardCompExtendByZero C).symm
+  ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).restrictFullyFaithful
+    ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+    (Functor.FullyFaithful.id _)
+    ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
+    (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm)
 
 /-- The counit `f_! f^* G ⟶ G` of `Topology.IsOpenEmbedding.extendByZeroAdjunction` identifies the
 pullback `f^* G` with the restriction of `G` to the range `f(X)`
@@ -381,10 +376,14 @@ theorem extendByZeroAdjunction_counit :
         Functor.whiskerRight (hf.sheafPullbackCompPushforwardIso C).hom
           ((hf.isOpenMap.functor.obj ⊤).extendByZero C) ≫
         ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).counit := by
-  rw [extendByZeroAdjunction, Adjunction.ofNatIsoLeft_counit, Iso.symm_inv]
-  congr 1
   ext G : 2
-  simp [Adjunction.homEquiv_counit]
+  simpa [extendByZeroAdjunction] using
+    ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).map_restrictFullyFaithful_counit_app
+      ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+      (Functor.FullyFaithful.id _)
+      ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
+      (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm) G
 
 /-- Extension by zero along an open embedding is a left adjoint, so it preserves all colimits. -/
 instance isLeftAdjoint_extendByZero : (hf.extendByZero C).IsLeftAdjoint :=
