@@ -520,12 +520,12 @@ variable (f : M.Hom (W.toPartial S))
 open Classical in
 /-- The maps from the objects of the extension by zero of `M` to those of `W` that a map
 `f : M ⟶ W` on `S` gives: those of `f` on `S`, and `0` off `S`. -/
-noncomputable def extendApp (t : Triple P) : M.extendObj t ⟶ W.obj t :=
-  if ht : t ∈ S then (M.extendObjIso ht).hom ≫ f.app t ht else 0
+noncomputable def extendApp (t : Triple P) : M.objOr 0 t ⟶ W.obj t :=
+  if ht : t ∈ S then (M.objOrIso 0 ht).hom ≫ f.app t ht else 0
 
 variable {f} in
 theorem extendApp_of_mem {t : Triple P} (ht : t ∈ S) :
-    f.extendApp t = (M.extendObjIso ht).hom ≫ f.app t ht :=
+    f.extendApp t = (M.objOrIso 0 ht).hom ≫ f.app t ht :=
   dite_eq_left ht
 
 variable {f} in
@@ -538,7 +538,7 @@ variable [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
 /-- The maps `Hom.extendApp f` commute with the product and face maps of the extension by zero
 of `M` and of `W` whose triples lie in `S`. -/
 theorem isHomOn_extendApp : FlowModule.IsHomOn (W := M.extend hS) f.extendApp S where
-  -- The `change`s state the goals with `M.extendObj`, the objects of `M.extend hS` by definition,
+  -- The `change`s state the goals with `M.objOr 0`, the objects of `M.extend hS` by definition,
   -- so that the rewrites by `extendApp_of_mem` give type-correct terms.
   prod _ _ _ h ht h₁ h₂ := by
     change (f.extendApp _ ⊗ₘ f.extendApp _) ≫ W.prod h = M.extendProd h ≫ f.extendApp _
