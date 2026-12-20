@@ -224,9 +224,8 @@ lemma isQuotientMap_quotientMap : Topology.IsQuotientMap (quotientMap P) :=
   TopCat.isQuotientMap_orbitRelQuotientMk Circle _
 
 /-- The quotient map $E(Y) \to B(Y)$ is open, as is every quotient map by a group action. -/
-lemma isOpenQuotientMap_quotientMap : IsOpenQuotientMap (quotientMap P) := by
-  rw [coe_quotientMap]
-  exact MulAction.isOpenQuotientMap_quotientMk
+lemma isOpenQuotientMap_quotientMap : IsOpenQuotientMap (quotientMap P) :=
+  TopCat.isOpenQuotientMap_orbitRelQuotientMk Circle _
 
 /-- The subspace $B(Y') \subseteq B(Y)$: the image of $E(Y')$ under the quotient map. -/
 def baseSubset : Set (baseSpace P) := quotientMap P '' totalSubset P
