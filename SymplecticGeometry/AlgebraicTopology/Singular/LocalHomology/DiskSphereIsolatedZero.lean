@@ -25,7 +25,9 @@ index formula `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_m
 
 * `SymplecticGeometry.det_finCases_inner_ne_zero_iff`: the matrix of `v ↦ (⟪w, v⟫, L v)` in
   the standard bases, `ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`, has nonzero determinant
-  exactly when no nonzero `v` has `⟪w, v⟫ = 0` and `L v = 0`.
+  exactly when no nonzero `v` has `⟪w, v⟫ = 0` and `L v = 0`. The rows of `M` are expanded as
+  in `SymplecticGeometry.det_finCases_inner_mul_det_finCons`, and Mathlib's
+  `Matrix.exists_mulVec_eq_zero_iff` gives the equivalence.
 * `HasFDerivAt.eventually_nhdsNE_norm_eq_imp_ne`: if `G` has derivative `G'` at a point `w` of
   a finite-dimensional real inner product space, and `G'` is injective on `wᗮ`, then `G z ≠ G w`
   for every `z ≠ w` near `w` with `‖z‖ = ‖w‖`. The proof applies Mathlib's
@@ -111,10 +113,9 @@ zero is isolated. Let `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by
 `TauCeti.diskBoundarySphereOrientation m`, `W` an open subset of `S`, and `g : W → ℝᵐ` a
 continuous map with `g w = 0`, which is the restriction of a map `G : E → ℝᵐ` differentiable at
 `w` with derivative `G'`. Let `M` be the matrix of `v ↦ (⟪w, v⟫, G' v)` in the standard bases,
-`ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`, and assume `det M ≠ 0`. Then `w` is an isolated
-zero of `g` (`HasFDerivAt.eventually_nhdsNE_norm_eq_imp_ne`), and the local index of `g` at `w`,
-for the orientation of `W` restricted from `S` and the standard orientation of `ℝᵐ`, is
-`(-1) ^ (m + 1) * sign (det M)`. -/
+`ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`, and assume `det M ≠ 0`. Then the local index of
+`g` at `w`, for the orientation of `W` restricted from `S` and the standard orientation of `ℝᵐ`,
+is `(-1) ^ (m + 1) * sign (det M)`. -/
 theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det' {m : ℕ}
     (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)) (w : W)
     {G : EuclideanSpace ℝ (Fin (m + 1)) → EuclideanSpace ℝ (Fin m)}
