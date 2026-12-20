@@ -144,6 +144,14 @@ theorem supportedOn_eq_bot {M : PreAbstractSimplicialComplex ι} {n : ℕ}
   refine eq_bot_iff.mpr fun x hx ↦ (Submodule.mem_bot R).mpr <| Finsupp.support_eq_empty.mp <|
     Finset.eq_empty_of_forall_notMem fun c hc ↦ h _ (mem_supportedOn_iff.mp hx c hc) c.property
 
+omit [LinearOrder ι] in
+/-- In positive degree every chain of `addSingletons ι M` is supported on `M`: the singletons
+that `addSingletons` adds carry only cells of degree `0`. -/
+theorem supportedOn_addSingletons_eq_top (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
+    supportedOn (PreAbstractSimplicialComplex.addSingletons ι M) R M (n + 1) = ⊤ :=
+  eq_top_iff.mpr fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦
+    PreAbstractSimplicialComplex.val_val_mem_of_realizationCell_addSingletons c
+
 end Supported
 
 section Boundary
