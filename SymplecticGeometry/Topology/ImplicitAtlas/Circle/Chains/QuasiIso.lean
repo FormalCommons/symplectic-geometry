@@ -153,6 +153,50 @@ private theorem quasiIso_complConeDesc : QuasiIso (complConeDesc R P) := by
     ((extendMap_comp _ _ _).symm.trans
       (congrArg (extendMap · _) (eqToHom_comp_thomCapMap R P).symm)) _
 
+private theorem isIso_total_singularChainComplexπ :
+    IsIso ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)) :=
+  have : IsEmpty (forget.obj (total.obj P)).snd := by
+    rw [forget_obj_total]
+    exact Set.isEmpty_coe_sort.2 (totalSubset_eq_empty P)
+  SSetPair.isIso_chainComplexπ _ _
+
+/-- The chains of $(E(Y), \emptyset)$, mapped into the chains of the complement of the zero section
+by the inclusion of $E(Y)$ as the unit circle bundle. -/
+private def totalComplMap :
+    ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+        (forget.obj (total.obj P)) ⟶
+      (TopCat.toSSet.obj (thomPair (ULift.{u} ℂ) (lineBundle P)).snd).chainComplex
+        (ModuleCat.of R R) :=
+  eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+    @inv _ _ _ _ ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R))
+      (isIso_total_singularChainComplexπ R P) ≫
+    SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) (ModuleCat.of R R)
+
+private theorem quasiIso_totalComplMap : QuasiIso (totalComplMap R P) := by
+  have := isIso_total_singularChainComplexπ R P
+  exact quasiIso_comp _ _ (hφ := quasiIso_of_isIso _) (hφ' := quasiIso_comp _ _
+    (hφ := quasiIso_of_isIso _)
+    (hφ' := quasiIso_chainComplexMap_sphereBundleComplIncl P (ModuleCat.of R R)))
+
+private theorem totalComplMap_comp_complChainMap :
+    totalComplMap R P ≫ complChainMap R P =
+      eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+        TopPair.singularChainComplexMap (sphereBundleIncl.app P) (ModuleCat.of R R) := by
+  have := isIso_total_singularChainComplexπ R P
+  have h : SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) (ModuleCat.of R R) ≫
+      SSet.chainComplexMap (TopCat.toSSet.map (thomPair (ULift.{u} ℂ) (lineBundle P)).map)
+        (ModuleCat.of R R) =
+      SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (sphereBundleIncl.app P)))
+        (ModuleCat.of R R) := by
+    refine (Functor.map_comp _ _ _).symm.trans ?_
+    refine congrArg (SSet.chainComplexMap · _) ?_
+    refine (Functor.map_comp _ _ _).symm.trans ?_
+    exact congrArg _ ((sphereBundleComplIncl_comp_map P).trans (sphereBundleIncl_app_fst P).symm)
+  rw [totalComplMap, complChainMap, Category.assoc]
+  refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ((IsIso.inv_comp_eq _).2 ?_))
+  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans
+    (TopPair.singularChainComplexπ_pair_naturality _ _))
+
 end circleChains
 
 end SymplecticGeometry
