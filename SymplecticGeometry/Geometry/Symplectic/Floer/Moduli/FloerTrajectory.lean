@@ -23,8 +23,6 @@ public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import Mathlib.CategoryTheory.IsomorphismClasses
 import SymplecticGeometry.CategoryTheory.Conj
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
-import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
-import TauCeti.Topology.Compactification.OnePoint.Stabilizer
 
 /-!
 # Floer trajectories
@@ -1036,28 +1034,22 @@ theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
   let a (c : ℝ) : ℂˣ := Units.mk0 (Real.exp (2 * Real.pi * c) : ℂ)
     (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')
   let φ (c : ℝ) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S :=
-    ⟨Diffeomorph.constSmul 𝓘(ℂ) ∞
-        (OnePoint.pglFixingZeroInftyEquiv.symm (a c) : Matrix.ProjGenLinGroup (Fin 2) ℂ),
-      Diffeomorph.mem_fixingSubgroup_of_forall fun z hz ↦ by
-        rw [← hS] at hz
-        rcases hz with rfl | rfl <;> simp [a]⟩
-  have hφ (c : ℝ) (z : ℂ) : (φ c : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z =
-      ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ) := by
-    simp [φ, a]
+    Subgroup.inclusion (Diffeomorph.fixingSubgroup_congr hS).le
+      (OnePoint.dilationFixingZeroInfty ℂ ∞ (a c))
   have hmem (c : ℝ) : (NodalGluing.AuxiliaryAut.ofComponent
       (m := x.domain.toTreeCurve.markingSumEmpty) (x.domain.cylinders i) (φ c)).val ∈
         NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
           (x.normalizationMap y₀) := by
     refine (NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy_iff _).2 fun z ↦ ?_
     induction z using OnePoint.rec with
-    | infty => rw [Diffeomorph.apply_eq_of_mem_fixingSubgroup (φ c).property (hS ▸ by simp)]
-    | coe z => rw [hφ, h.normalizationMap_exp_mul]
+    | infty => simp [φ]
+    | coe z =>
+      simp only [φ, a, Subgroup.coe_inclusion, OnePoint.dilationFixingZeroInfty_apply_coe,
+        Units.val_mk0, h.normalizationMap_exp_mul]
   refine Infinite.of_injective (fun c ↦ ⟨_, hmem c⟩) fun c c' hcc' ↦ ?_
-  have := congrArg (fun g : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S ↦
-      (g : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) (1 : ℂ))
-    (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc')))
-  simp only [hφ, mul_one, OnePoint.coe_injective.eq_iff, Complex.ofReal_inj,
-    Real.exp_eq_exp] at this
+  have := OnePoint.dilationFixingZeroInfty_injective (Subgroup.inclusion_injective _
+    (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc'))))
+  simp only [a, Units.ext_iff, Units.val_mk0, Complex.ofReal_inj, Real.exp_eq_exp] at this
   have hπ : (2 * Real.pi) ≠ 0 := by positivity
   simpa [mul_assoc, hπ] using this
 

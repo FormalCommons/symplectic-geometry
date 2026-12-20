@@ -63,7 +63,8 @@ bridge in the contracted curve goes to the node of `f`. When `C` is stable, no t
 the new sphere is the only unmarked bridge, so the stabilization makes exactly this one step
 (`stabilizeAux_succ_reindex_bubbleNode`). As isomorphisms between stable trees are unique, the
 contraction forgetting the new mark of `C.addMark x` at the node `x` of `f`, followed by
-`forgetAddMarkIso`, sends the new mark to `x`.
+`forgetAddMarkIso`, sends the new mark to `x`. With the cases of a mark and of a point that is
+not special, this gives the same for every point `x` (`gluedCurveHomeomorph_contraction_addMark`).
 
 ## Main definitions
 
@@ -105,6 +106,9 @@ contraction forgetting the new mark of `C.addMark x` at the node `x` of `f`, fol
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_nodeOfFlag`:
   at the node of a flag, the contraction forgetting the new mark, followed by `forgetAddMarkIso`,
   sends it to that node.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark`: at every
+  point `x`, the contraction forgetting the new mark, followed by `forgetAddMarkIso`, sends it to
+  `x`; the three results above are its cases.
 * `SymplecticGeometry.StableCurve.TreeCurve.isUnmarkedBridge_reindex_bubbleNode_none`: the new
   sphere at a node is an unmarked bridge once the new mark is forgotten.
 * `TreeCurve.gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none`:
@@ -617,23 +621,27 @@ theorem gluedCurveHomeomorph_contraction_addMark_nodeOfFlag (hC : C.IsStable) (f
     hb.fst_flags_zero_ne_fst_flags_one hb.point_fst_ne hC
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero
     (Fintype.card_ne_zero (α := ((C.bubbleNode f).reindex Function.Embedding.some).V))
-  -- The new mark is the point `1` of the new sphere `none`.
-  rw [bubbleNode_marking, bubbleNodeMarking_point_none]
-  -- Unfold the forgetful tree and the contraction at once: the type of `e` and the point that it
-  -- is applied to both depend on the steps of the stabilization, so neither can be rewritten
-  -- alone. `forget` and `stabilize` unfold by definition, the two maps by their equations.
-  simp only [contraction_def, stabilizeMap_def]
-  change ∀ e : (stabilizeAux (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
-      ((C.bubbleNode f).reindex Function.Embedding.some)).1.Iso C,
-    e.toIso.gluedCurveHomeomorph ((stabilizeAux
-      (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
-      ((C.bubbleNode f).reindex Function.Embedding.some)).2 _) = _
-  generalize hr : stabilizeAux _ ((C.bubbleNode f).reindex Function.Embedding.some) = r
-  rw [hn, stabilizeAux_succ_reindex_bubbleNode f hC hb hs] at hr
-  subst hr
   intro e
-  rw [(Iso.subsingleton_of_isStable hs).elim e (contractBridgeBubbleNodeIso C _ _ _)]
+  -- The new mark is the point `1` of the new sphere `none`.
+  rw [bubbleNode_marking, bubbleNodeMarking_point_none, contraction_def]
+  -- The stabilization contracts the new sphere and stops. The type of `e` is that of the lemma by
+  -- `forget_def`, which cannot be rewritten in it while the goal depends on `e`.
+  refine (gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq
+    (by rw [hn]; exact stabilizeAux_succ_reindex_bubbleNode f hC hb hs n) hs
+    (contractBridgeBubbleNodeIso C _ _ _) e _).trans ?_
   exact gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none C _ _ _ _
+
+/-- **The contraction sends the new mark to the point.** For a stable tree of spheres `C` and a
+point `x` of its glued curve, the isomorphism `forgetAddMarkIso hC x` carries the image of the
+mark `none` under the contraction that forgets it in `C.addMark x` to `x`. -/
+theorem gluedCurveHomeomorph_contraction_addMark (hC : C.IsStable) (x : GluedCurve C.data) :
+    (forgetAddMarkIso hC x).toIso.gluedCurveHomeomorph
+        ((C.addMark x).contraction Function.Embedding.some
+          (Quotient.mk _ ((C.addMark x).marking.point none))) = x := by
+  obtain ⟨f, rfl⟩ | ⟨i, rfl⟩ | ⟨v, z, hz, rfl⟩ := C.marking.exists_eq_nodeOfFlag_or x
+  · exact gluedCurveHomeomorph_contraction_addMark_nodeOfFlag hC f
+  · exact gluedCurveHomeomorph_contraction_addMark_marking_point hC i
+  · exact gluedCurveHomeomorph_contraction_addMark_mk_of_notMem hC v z hz
 
 end AddMarkNode
 
