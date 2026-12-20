@@ -4709,6 +4709,38 @@ Palais1960.
   12.3 with their proofs.
 - **Issue:** #16361.
 
+### Stability of transversality at one intersection point
+
+- **Kind:** `difference`.
+- **Where:** [GuilleminPollack1974], Chapter 1, §6, the stability theorem,
+  for maps transverse to a closed submanifold.
+- **Difference:** Guillemin and Pollack state that, for a compact source
+  manifold, transversality to a closed submanifold of the target survives
+  every smooth homotopy for small times. The library proves only a local
+  form. `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top`
+  (`Geometry/Manifold/Transversality/Open.lean`) says
+  that if the ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι`
+  at `y₀` span the tangent space where `f (p₀, z₀) = ι y₀`, then they span at
+  every nearby pair `((p, z), y)` with `f (p, z) = ι y`. It asks no
+  compactness, a parameter that is only a topological space, slice
+  differentials continuous at the base point in tangent coordinates, and a
+  map `ι` that is $C^1$ at `y₀`, injective or not. Two corollaries,
+  `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top_of_continuousAt`
+  in the same file and
+  `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`
+  (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`), take
+  `ι` inducing and give the spanning along a point that depends on the
+  parameter continuously at `p₀`, among them the continued intersection
+  point. The step from this
+  local form to the global theorem, by a compactness argument over the
+  source and the closedness of the submanifold, is not made. So neither
+  statement contains the other. The issue (#20660) asks only for the local
+  form.
+- **Compared with:** #20660 cites [GuilleminPollack1974], Chapter 1, §6,
+  without stating it; the description of that theorem above is from general
+  knowledge. No copy of [GuilleminPollack1974] was read for this entry.
+- **Issue:** #20660.
+
 ### The constant term of Q in the proof of Proposition 4.33
 
 - **Kind:** `error`.
