@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Basic
 public import SymplecticGeometry.Topology.VectorBundle.Thom.FiberCoordinate
 public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalChartCap
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic

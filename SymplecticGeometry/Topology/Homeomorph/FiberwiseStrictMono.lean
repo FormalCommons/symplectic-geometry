@@ -15,17 +15,19 @@ import TauCeti.Topology.Homeomorph.SetCongr
 /-!
 # A family of strictly increasing maps as a homeomorphism onto the region under its graph
 
-Let `F : α × X → β` be continuous on `Icc a b ×ˢ Q`, with `Q` a compact set of a Hausdorff space
-`X`, such that for each `p ∈ Q` the map `τ ↦ F (τ, p)` is strictly increasing on `Icc a b` and
-takes the value `c` at `a`. Then `(τ, p) ↦ (F (τ, p), p)` maps `Icc a b ×ˢ Q` homeomorphically
-onto the region `{y | y.2 ∈ Q ∧ y.1 ∈ Icc c (F (b, y.2))}` between the constant `c` and the graph
-of `F (b, ·)` over `Q`. This region is compact. More generally, the region under the graph of any
-`g : X → β` that is continuous within `Q` at `p` with `c < g p` is a neighbourhood of `(c, p)`
-within `Ici c ×ˢ Q`; for `g = F (b, ·)` this holds at each `p ∈ Q` when `a < b`.
+Let `F : α × X → β` be continuous on `Icc a b ×ˢ Q`, with `Q` a compact set of `X` that is
+Hausdorff as a subspace, such that for each `p ∈ Q` the map `τ ↦ F (τ, p)` is strictly increasing
+on `Icc a b` and takes the value `c` at `a`. Then `(τ, p) ↦ (F (τ, p), p)` maps `Icc a b ×ˢ Q`
+homeomorphically onto the region `{y | y.2 ∈ Q ∧ y.1 ∈ Icc c (F (b, y.2))}` between the constant
+`c` and the graph of `F (b, ·)` over `Q`. This region is compact. More generally, the region under
+the graph of any `g : X → β` that is continuous within `Q` at `p` with `c < g p` is a
+neighbourhood of `(c, p)` within `Ici c ×ˢ Q`; for `g = F (b, ·)` this holds at each `p ∈ Q` when
+`a < b`.
 
 The map is a bijection by the intermediate value theorem in each fibre
 (`ContinuousOn.image_Icc_of_monotoneOn`), and a homeomorphism since its domain is compact and its
-target Hausdorff (Tau Ceti's `IsCompact.imageHomeomorph`).
+target Hausdorff (Tau Ceti's `IsCompact.imageHomeomorph`); the target is Hausdorff as it lies
+over `Q`, so it maps continuously and injectively to `β × Q`.
 
 ## Main results
 
@@ -112,16 +114,26 @@ theorem isCompact_setOf_snd_mem_and_fst_mem_Icc (hQ : IsCompact Q) (hab : a ≤ 
     (fun p hp ↦ hF.uncurry_right (f := Function.curry F) p hp) hFa hmono]
   exact (isCompact_Icc.prod hQ).image_of_continuousOn (hF.prodMk continuousOn_snd)
 
-variable [T2Space X]
+variable [T2Space Q]
 
-/-- For `F` continuous on `Icc a b ×ˢ Q`, with `Q` compact, such that `τ ↦ F (τ, p)` is strictly
-increasing on `Icc a b` with value `c` at `a` for each `p ∈ Q`, the homeomorphism
-`(τ, p) ↦ (F (τ, p), p)` of `Icc a b ×ˢ Q` onto the region
+/-- For `F` continuous on `Icc a b ×ˢ Q`, with `Q` compact and Hausdorff, such that
+`τ ↦ F (τ, p)` is strictly increasing on `Icc a b` with value `c` at `a` for each `p ∈ Q`, the
+homeomorphism `(τ, p) ↦ (F (τ, p), p)` of `Icc a b ×ˢ Q` onto the region
 `{y | y.2 ∈ Q ∧ y.1 ∈ Icc c (F (b, y.2))}` under the graph of `F (b, ·)`. -/
 noncomputable def fiberwiseStrictMonoHomeomorph (hQ : IsCompact Q) (hab : a ≤ b)
     (hF : ContinuousOn F (Icc a b ×ˢ Q)) (hFa : ∀ p ∈ Q, F (a, p) = c)
     (hmono : ∀ p ∈ Q, StrictMonoOn (fun τ ↦ F (τ, p)) (Icc a b)) :
     (Icc a b ×ˢ Q : Set (α × X)) ≃ₜ {y : β × X | y.2 ∈ Q ∧ y.1 ∈ Icc c (F (b, y.2))} :=
+  -- The image lies over `Q`, so it maps continuously and injectively to `β × Q`, a T2 space.
+  haveI : T2Space ((fun x ↦ (F x, x.2)) '' (Icc a b ×ˢ Q)) :=
+    .of_injective_continuous
+      (f := fun y ↦ ((y : β × X).1, (⟨(y : β × X).2, by
+        obtain ⟨x, hx, hxy⟩ := y.property
+        exact hxy ▸ hx.2⟩ : Q)))
+      (fun y z h ↦ by
+        simp only [Prod.mk.injEq, Subtype.mk.injEq] at h
+        exact Subtype.ext (Prod.ext h.1 h.2))
+      (by fun_prop)
   ((IsCompact.prod isCompact_Icc hQ).imageHomeomorph (hF.prodMk continuousOn_snd)
       (injOn_prodMk_snd_prod fun p hp ↦ (hmono p hp).injOn)).trans
     (Homeomorph.setCongr (image_prodMk_snd_Icc_prod_eq hab

@@ -186,6 +186,13 @@ theorem map_actionHom_obj_map_obj (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : 
     (Opens.map (actionHom ρ g)).obj ((Opens.map p).obj U) = (Opens.map p).obj U := by
   rw [← Opens.map_comp_obj, actionHom_comp_eq p hp g]
 
+/-- A map `p` with `p ∘ ρ g = p` for all `g` is equivariant for the trivial action of `G` on its
+target, the form of hypothesis that `EquivariantStructure.pullback` takes. -/
+theorem apply_eq_one_apply (hp : ∀ g y, p (ρ g y) = p y) :
+    ∀ g y, p (ρ g y) = (1 : G →* (X ≃ₜ X)) g (p y) := fun g y ↦ by
+  rw [MonoidHom.one_apply, Homeomorph.one_apply]
+  exact hp g y
+
 end Invariant
 
 section EquivariantMap
@@ -320,6 +327,15 @@ def trivial (hρ : ∀ g, ρ g = 1) : EquivariantStructure ρ F :=
 theorem trivial_iso_hom_app (hρ : ∀ g, ρ g = 1) (g : G) (V : Opens Y) :
     ((trivial ρ F hρ).iso g).hom.app (op V) =
       F.obj.map (eqToHom (congrArg op (map_actionHom_obj_of_eq_one ρ (hρ g) V))) := (rfl)
+
+/-- The inverse of the isomorphism of `g` of the trivial structure identifies the sections over
+`V` with those over `ρ(g)⁻¹ V = V`. -/
+theorem trivial_iso_inv_app (hρ : ∀ g, ρ g = 1) (g : G) (V : Opens Y) :
+    ((trivial ρ F hρ).iso g).inv.app (op V) =
+      F.obj.map (eqToHom (congrArg op (map_actionHom_obj_of_eq_one ρ (hρ g) V).symm)) := by
+  rw [← cancel_epi (((trivial ρ F hρ).iso g).hom.app (op V)), Iso.hom_inv_id_app,
+    trivial_iso_hom_app, ← Functor.map_comp, eqToHom_trans, eqToHom_refl]
+  exact (F.obj.map_id _).symm
 
 end General
 
@@ -564,6 +580,27 @@ theorem map_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {U V : Opens
     ((e.invariantPushforwardObjEquiv p hp U).symm ⟨s, hs⟩)
   rw [LinearEquiv.apply_symm_apply] at this
   exact this ▸ Subtype.property _
+
+/-- An invariant section of `p_* F` over `U`, read as a section `d` of `F` over `p⁻¹ U`, that
+vanishes on an open `N` also vanishes on every open `M` with `ρ(g)⁻¹ M ⊆ N` for some `g`:
+`d` is its own image under the isomorphism of `g`, which maps the restriction of `d` to
+`ρ(g)⁻¹ M` to that to `M`. -/
+theorem map_eq_zero_of_mem_invariantSubmodule (hp : ∀ g y, p (ρ g y) = p y) {U : Opens X}
+    {d : F.obj.obj (op ((Opens.map p).obj U))} (hd : d ∈ e.invariantSubmodule p hp U)
+    {N M : Opens Y} (hN : N ≤ (Opens.map p).obj U) (h0 : F.obj.map (homOfLE hN).op d = 0)
+    (hM : M ≤ (Opens.map p).obj U) (g : G) (hMN : (Opens.map (actionHom ρ g)).obj M ≤ N) :
+    F.obj.map (homOfLE hM).op d = 0 := by
+  have hd' := (e.mem_invariantSubmodule_iff p hp U d).1 hd g
+  have key : F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
+      F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op =
+      F.obj.map (homOfLE hN).op ≫ F.obj.map (homOfLE hMN).op := by
+    simp only [← Functor.map_comp]
+    exact congrArg _ (Subsingleton.elim _ _)
+  have h1 : F.obj.map ((Opens.map (actionHom ρ g)).map (homOfLE hM).op.unop).op
+      (F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) d) = 0 := by
+    rw [← ConcreteCategory.comp_apply, key, ConcreteCategory.comp_apply, h0, map_zero]
+  rw [← hd', ← NatTrans.naturality_apply, Presheaf.pushforward_obj_map]
+  simp only [h1, map_zero]
 
 /-- The restriction maps of the sheaf of invariant sections are those of `F`: the restriction of
 the invariant section that an element `s` of `invariantSubmodule` defines is the one that the
