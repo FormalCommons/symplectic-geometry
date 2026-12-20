@@ -83,12 +83,8 @@ variable (E F : Type w) [TopologicalSpace E] [Zero E] [TopologicalSpace F] [Zero
 /-- The identification `complZeroProdPairIso` of the product of the pairs `(E, E ∖ 0)` and
 `(F, F ∖ 0)` with `(E × F, E × F ∖ 0)` is the identity on points. -/
 theorem complZeroProdPairIso_hom_fst_apply (z : ↑(TopCat.of E ⊗ TopCat.of F)) :
-    TopPair.Hom.fst (complZeroProdPairIso E F).hom z = (z.1, z.2) := by
-  -- `complZeroProdPairIso` is `TopPair.ofSubsetIso` of the identity homeomorphism of `E × F`, and
-  -- the cartesian product of `TopCat` is `E × F`, on which the identity sends `z` to `(z.1, z.2)`.
-  exact (congrArg (fun φ ↦ TopPair.Hom.fst φ z) (TopPair.ofSubsetIso_hom
-    (X := TopCat.of E ⊗ TopCat.of F) (Y := TopCat.of (E × F)) (Homeomorph.refl (E × F)) _)).trans
-      (TopPair.ofSubsetMap_fst_apply _ _ z)
+    TopPair.Hom.fst (complZeroProdPairIso E F).hom z = (z.1, z.2) :=
+  TopPair.ofSubsetIso_hom_fst_apply _ _ z
 
 end
 

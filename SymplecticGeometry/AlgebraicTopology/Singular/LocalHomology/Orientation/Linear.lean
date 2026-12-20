@@ -30,6 +30,8 @@ maps of pairs preserve point classes (`TauCeti.localHomologyPointClass_map`).
 
 * `Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom`: naturality of the
   local homology isomorphisms selected by orientations, in every dimension.
+* `Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom`: the same
+  naturality, stated with the forward isomorphisms.
 
 ## References
 
