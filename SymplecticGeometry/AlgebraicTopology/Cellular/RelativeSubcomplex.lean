@@ -39,7 +39,10 @@ Together with the inclusion `E ⟶ C`, whose map on cellular chains is injective
 with image spanned by the basis vectors of the cells of `E`
 (`SymplecticGeometry.AlgebraicTopology.Cellular.Subcomplex`), this gives a short exact sequence
 `0 ⟶ C(E, D) ⟶ C(C, D) ⟶ C(C, E) ⟶ 0` of cellular chain complexes: the cellular form of the
-short exact sequence of singular chains of the triple `(C, E, D)` (Hatcher, Section 2.1).
+short exact sequence of singular chains of the triple `(C, E, D)` (Hatcher, Section 2.1). The
+short complex is built from its zero composite as Tau Ceti builds
+`TauCeti.TopTriple.singularChainComplexShortComplex` from
+`TauCeti.TopTriple.singularChainComplexMap_innerToTotal_comp_totalToOuter`.
 
 The formula on the basis follows from Tau Ceti's `TauCeti.cellularChainGroupMap_cellularChainBasis`
 (for a cell outside `E`, whose characteristic map is the same in both structures) and
