@@ -7,7 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.DualLine
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Equiv
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
+import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.RelativePair
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 
 /-!
 # Naturality of the cross identification of orientation lines
@@ -26,23 +27,18 @@ dimension is allowed, zero included.
 
 Two naturality statements of local homology at the origin enter.
 
-* **The isomorphisms selected by orientations.** For a continuous linear equivalence
-  `f : F ≃L[ℝ] G` and an orientation `ω` of `F`, the map of pairs induced by `f` carries the local
-  homology isomorphism `H_d(F, F ∖ 0; R) ≅ R` selected by `ω` to the one selected by `f_* ω`, for
-  every coefficient object `R`
-  (`Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom`,
-  `Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom`). In positive
-  dimension the proof is that of Tau Ceti's `Orientation.localOrientation_map`, for all
-  coefficients; in dimension zero both isomorphisms send the class of the origin to `1`
-  (`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass`), and
-  maps of pairs preserve point classes (`TauCeti.localHomologyPointClass_map`).
+* **The isomorphisms selected by orientations.** For a continuous linear equivalence `f` and an
+  orientation `ω`, the map of pairs induced by `f` carries the local homology isomorphism selected
+  by `ω` to the one selected by `f_* ω`
+  (`Orientation.singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom`, in
+  `SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear`).
 * **The cross product.** The cross product of local homology at the origin
   (`TauCeti.singularHomologyComplZeroPairCross`) is natural in continuous linear equivalences of
-  both factors (`TauCeti.singularHomologyComplZeroPairCross_naturality`), by the naturality of the
-  cross product of chain complexes and of the shuffle map of pairs
-  (`HomologicalComplex.homologyCross_naturality`, `TopCat.shufflePair_naturality`). The proof
-  follows that of Tau Ceti's `TauCeti.singularHomologyComplZeroPairCross_coefficient_naturality`,
-  with maps of pairs in place of maps of coefficients.
+  both factors (`TauCeti.singularHomologyComplZeroPairCross_naturality`). It is the cross product
+  of the pairs `(E, E ∖ 0)` and `(F, F ∖ 0)` followed by the identification of their product with
+  `(E × F, E × F ∖ 0)`, so this follows from the naturality of the cross product of pairs
+  (`TopCat.singularHomologyCrossRelPair_naturality`) and that of the identification
+  (`TauCeti.complZeroProdPairIso_hom_naturality`).
 
 For the main result, choose orientations `ω_E`, `ω_F` and `Ω` of `E`, `F` and `E × F`. The cross
 identification sends the generator selected by `ω_E` times the one selected by `ω_F` to a
@@ -55,8 +51,6 @@ by their images under `f`, `g` and `f × g`.
 
 ## Main results
 
-* `Orientation.localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom`: naturality of the
-  local homology isomorphisms selected by orientations, in every dimension.
 * `TauCeti.singularHomologyComplZeroPairCross_naturality`: naturality of the cross product of
   local homology at the origin in continuous linear equivalences.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleEquiv`,
@@ -80,79 +74,46 @@ open scoped TensorProduct
 
 universe w
 
-namespace Orientation
-
-variable {C : Type*} [Category C] [Limits.HasCoproducts.{w} C] [Abelian C] (R : C)
-  {F G : Type w} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
-  [NormedAddCommGroup G] [NormedSpace ℝ G] [FiniteDimensional ℝ G]
-
-/-- **Naturality of the local homology isomorphisms selected by orientations.** For a continuous
-linear equivalence `f : F ≃L[ℝ] G` and an orientation `ω` of `F`, the inverse of the isomorphism
-`H_d(F, F ∖ 0; R) ≅ R` selected by `ω`, followed by the map of pairs induced by `f`, is the inverse
-of the isomorphism `H_d(G, G ∖ 0; R) ≅ R` selected by `f_* ω`. This holds in every dimension `d`,
-zero included. -/
-theorem localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom (f : F ≃L[ℝ] G) {d : ℕ}
-    (ω : Orientation ℝ F (Fin d)) (hF : finrank ℝ F = d) (hG : finrank ℝ G = d) :
-    (localHomologyIso R ω hF).inv ≫ TopPair.singularHomologyMap f.complZeroPairIso.hom R d =
-      (localHomologyIso R (ω.map _ f.toLinearEquiv) hG).inv := by
-  match d, ω, hF, hG with
-  | 0, ω, hF, hG =>
-    have hpos : ∀ ω' : Orientation ℝ F (Fin 0), ω' = positiveOrientation →
-        (localHomologyIso R ω' hF).inv ≫
-            TopPair.singularHomologyMap f.complZeroPairIso.hom R 0 =
-          (localHomologyIso R (ω'.map _ f.toLinearEquiv) hG).inv := by
-      rintro _ rfl
-      rw [map_positiveOrientation_of_isEmpty, localHomologyIso_positiveOrientation,
-        localHomologyIso_positiveOrientation,
-        singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
-        singularHomologyComplSingletonIsoOfFinrankEqZero_inv_eq_localHomologyPointClass,
-        ContinuousLinearEquiv.complZeroPairIso_hom]
-      have h : (ContinuousMap.ofClass (f : F →L[ℝ] G)) ⁻¹' {0} ⊆ {0} := fun x hx ↦ by
-        simpa using hx
-      have := localHomologyPointClass_map R (ContinuousMap.ofClass (f : F →L[ℝ] G)) h 0
-      rw [localHomologyMap_def] at this
-      convert this using 2
-      simp
-    rcases ω.eq_or_eq_neg positiveOrientation (by simp [hF]) with rfl | rfl
-    · exact hpos _ rfl
-    · rw [localHomologyIso_neg_inv, Orientation.map_neg, localHomologyIso_neg_inv,
-        Preadditive.neg_comp, hpos _ rfl]
-  | n + 1, ω, hF, hG =>
-    let L : F ≃L[ℝ] EuclideanSpace ℝ (ULift.{w} (Fin (n + 1))) :=
-      ContinuousLinearEquiv.ofFinrankEq (hF.trans (finrank_euclideanSpace_ulift_fin (n + 1)).symm)
-    have hω : (ω.map _ f.toLinearEquiv).map _ (f.symm.trans L).toLinearEquiv =
-        ω.map _ L.toLinearEquiv := by
-      have hL : f.toLinearEquiv.trans (f.symm.trans L).toLinearEquiv = L.toLinearEquiv := by
-        ext x
-        simp
-      rw [← Orientation.map_trans, hL]
-    rw [localHomologyIso_eq _ _ hG (f.symm.trans L), localHomologyIso_eq _ ω hF L, hω,
-      ContinuousLinearEquiv.complZeroPairIso_trans]
-    simp only [Iso.trans_inv, TopPair.singularHomologyMapIso_inv, Iso.symm_inv,
-      ContinuousLinearEquiv.complZeroPairIso_symm, TopPair.singularHomologyMap_comp,
-      Category.assoc]
-
-/-- **Naturality of the local homology isomorphisms selected by orientations**, for the
-isomorphisms themselves: the map of pairs induced by a continuous linear equivalence
-`f : F ≃L[ℝ] G`, followed by the isomorphism `H_d(G, G ∖ 0; R) ≅ R` selected by `f_* ω`, is the
-isomorphism `H_d(F, F ∖ 0; R) ≅ R` selected by `ω`, in every dimension `d`. -/
-theorem singularHomologyMap_complZeroPairIso_hom_localHomologyIso_hom (f : F ≃L[ℝ] G) {d : ℕ}
-    (ω : Orientation ℝ F (Fin d)) (hF : finrank ℝ F = d) (hG : finrank ℝ G = d) :
-    TopPair.singularHomologyMap f.complZeroPairIso.hom R d ≫
-        (localHomologyIso R (ω.map _ f.toLinearEquiv) hG).hom =
-      (localHomologyIso R ω hF).hom := by
-  rw [← cancel_epi (localHomologyIso R ω hF).inv,
-    reassoc_of% localHomologyIso_inv_singularHomologyMap_complZeroPairIso_hom R f ω hF hG,
-    Iso.inv_hom_id, Iso.inv_hom_id]
-
-end Orientation
-
 namespace TauCeti
+
+section
+
+variable (E F : Type w) [TopologicalSpace E] [Zero E] [TopologicalSpace F] [Zero F]
+
+/-- The identification `complZeroProdPairIso` of the product of the pairs `(E, E ∖ 0)` and
+`(F, F ∖ 0)` with `(E × F, E × F ∖ 0)` is the identity on points. -/
+theorem complZeroProdPairIso_hom_fst_apply (z : ↑(TopCat.of E ⊗ TopCat.of F)) :
+    TopPair.Hom.fst (complZeroProdPairIso E F).hom z = (z.1, z.2) := by
+  -- `complZeroProdPairIso` is `TopPair.ofSubsetIso` of the identity homeomorphism of `E × F`, and
+  -- the cartesian product of `TopCat` is `E × F`, on which the identity sends `z` to `(z.1, z.2)`.
+  exact (congrArg (fun φ ↦ TopPair.Hom.fst φ z) (TopPair.ofSubsetIso_hom
+    (X := TopCat.of E ⊗ TopCat.of F) (Y := TopCat.of (E × F)) (Homeomorph.refl (E × F)) _)).trans
+      (TopPair.ofSubsetMap_fst_apply _ _ z)
+
+end
 
 variable {k : Type w} [CommRing k]
   {E E' F F' : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup E']
   [NormedSpace ℝ E'] [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup F']
   [NormedSpace ℝ F']
+
+/-- **Naturality of `complZeroProdPairIso`** in continuous linear equivalences: for
+`f : E ≃L[ℝ] E'` and `g : F ≃L[ℝ] F'`, the product of the maps of pairs induced by `f` and `g`,
+followed by the identification for `E'` and `F'`, is the identification for `E` and `F` followed
+by the map of pairs induced by `f × g`. -/
+@[reassoc]
+theorem complZeroProdPairIso_hom_naturality (f : E ≃L[ℝ] E') (g : F ≃L[ℝ] F') :
+    TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.ofClass (f : E →L[ℝ] E')) ⊗ₘ
+        TopCat.ofHom (ContinuousMap.ofClass (g : F →L[ℝ] F')))
+        (TopCat.mapsTo_tensorHom_preimage_union _ _ f.mapsTo_compl_zero g.mapsTo_compl_zero) ≫
+        (complZeroProdPairIso E' F').hom =
+      (complZeroProdPairIso E F).hom ≫ (f.prodCongr g).complZeroPairIso.hom := by
+  refine TopPair.hom_ext_of_fst _ (TopCat.ext fun z ↦ ?_)
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, comp_apply, comp_apply,
+    TopPair.ofSubsetMap_fst_apply, TopCat.tensor_apply, complZeroProdPairIso_hom_fst_apply,
+    complZeroProdPairIso_hom_fst_apply E' F' (_, _),
+    ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply]
+  simp
 
 /-- **The cross product of local homology at the origin is natural in continuous linear
 equivalences**: for `f : E ≃L[ℝ] E'` and `g : F ≃L[ℝ] F'`, the cross product of the images of two
@@ -167,60 +128,12 @@ theorem singularHomologyComplZeroPairCross_naturality (f : E ≃L[ℝ] E') (g : 
       singularHomologyComplZeroPairCross E F R S m n N h ≫
         TopPair.singularHomologyMap (f.prodCongr g).complZeroPairIso.hom
           (R ⊗ S : ModuleCat.{w} k) N := by
-  have hcross := HomologicalComplex.homologyCross_naturality
-    (TopPair.singularChainComplexMap f.complZeroPairIso.hom R)
-    (TopPair.singularChainComplexMap g.complZeroPairIso.hom S) m n N h
-  have hshuffle := congrArg (HomologicalComplex.homologyMap · N)
-    (TopCat.shufflePair_naturality (TopCat.of E) (TopCat.of F) {0}ᶜ {0}ᶜ R S
-      (TopCat.ofHom (ContinuousMap.ofClass (f : E →L[ℝ] E'))) f.mapsTo_compl_zero
-      (TopCat.ofHom (ContinuousMap.ofClass (g : F →L[ℝ] F'))) g.mapsTo_compl_zero)
-  have hpair : TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.ofClass (f : E →L[ℝ] E')) ⊗ₘ
-        TopCat.ofHom (ContinuousMap.ofClass (g : F →L[ℝ] F')))
-        (TopCat.mapsTo_tensorHom_preimage_union _ _ f.mapsTo_compl_zero g.mapsTo_compl_zero) ≫
-        (complZeroProdPairIso E' F').hom =
-      (complZeroProdPairIso E F).hom ≫ (f.prodCongr g).complZeroPairIso.hom := by
-    refine TopPair.hom_ext_of_fst _ ?_
-    ext z
-    erw [TopPair.ofSubsetIso_hom, TopPair.ofSubsetIso_hom]
-    erw [TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply]
-    erw [TopPair.Hom.fst_comp, TopCat.comp_app, TopPair.ofSubsetMap_fst_apply,
-      ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply]
-    -- The product of `TopCat` is the cartesian product, on which `f ⊗ g` acts componentwise.
-    rfl
-  have htensor : ∀ {K₁ K₂ L₁ L₂ : ChainComplex (ModuleCat.{w} k) ℕ} (φ : K₁ ⟶ L₁) (ψ : K₂ ⟶ L₂),
-      φ ⊗ₘ ψ = HomologicalComplex.tensorHom φ ψ := fun _ _ ↦ rfl
-  simp only [HomologicalComplex.homologyMap_comp, htensor] at hshuffle
-  rw [← ContinuousLinearEquiv.complZeroPairIso_hom, ← ContinuousLinearEquiv.complZeroPairIso_hom]
-    at hshuffle
-  simp only [singularHomologyComplZeroPairCross_def, TopPair.singularHomologyMapIso_hom]
-  -- The maps of relative singular homology induced by maps of pairs are by definition the maps
-  -- induced on the homology of the singular chain complexes, so `hcross` is stated with them.
-  have hcross' : (TopPair.singularHomologyMap f.complZeroPairIso.hom R m ⊗ₘ
-        TopPair.singularHomologyMap g.complZeroPairIso.hom S n) ≫
-        HomologicalComplex.homologyCross
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E'))).singularChainComplex R)
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F'))).singularChainComplex S) m n N h =
-      HomologicalComplex.homologyCross
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of E))).singularChainComplex R)
-          ((TopPair.ofSubset ({0}ᶜ : Set (TopCat.of F))).singularChainComplex S) m n N h ≫
-        HomologicalComplex.homologyMap (HomologicalComplex.tensorHom
-          (TopPair.singularChainComplexMap f.complZeroPairIso.hom R)
-          (TopPair.singularChainComplexMap g.complZeroPairIso.hom S)) N := hcross
-  have hprod : HomologicalComplex.homologyMap (TopPair.singularChainComplexMap
-        (TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.ofClass (f : E →L[ℝ] E')) ⊗ₘ
-          TopCat.ofHom (ContinuousMap.ofClass (g : F →L[ℝ] F')))
-          (TopCat.mapsTo_tensorHom_preimage_union _ _ f.mapsTo_compl_zero g.mapsTo_compl_zero))
-          (R ⊗ S : ModuleCat.{w} k)) N ≫
-        TopPair.singularHomologyMap (complZeroProdPairIso E' F').hom (R ⊗ S : ModuleCat.{w} k) N =
-      TopPair.singularHomologyMap (complZeroProdPairIso E F).hom (R ⊗ S : ModuleCat.{w} k) N ≫
-        TopPair.singularHomologyMap (f.prodCongr g).complZeroPairIso.hom
-          (R ⊗ S : ModuleCat.{w} k) N := by
-    -- As above, the first map is by definition the map of singular homology of that map of pairs.
-    rw [← TopPair.singularHomologyMap_comp]
-    exact (congrArg (fun φ ↦ TopPair.singularHomologyMap φ (R ⊗ S : ModuleCat.{w} k) N)
-      hpair).trans (TopPair.singularHomologyMap_comp _ _ _ _)
-  rw [reassoc_of% hcross', reassoc_of% hshuffle, hprod]
-  simp only [Category.assoc]
+  simp only [singularHomologyComplZeroPairCross_def, ← Category.assoc,
+    ← TopCat.singularHomologyCrossRelPair_def, TopPair.singularHomologyMapIso_hom]
+  rw [f.complZeroPairIso_hom, g.complZeroPairIso_hom, Category.assoc, Category.assoc,
+    ← TopPair.singularHomologyMap_comp, ← complZeroProdPairIso_hom_naturality,
+    TopPair.singularHomologyMap_comp]
+  exact TopCat.singularHomologyCrossRelPair_naturality_assoc ..
 
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional ℝ E']
   [FiniteDimensional ℝ F']
