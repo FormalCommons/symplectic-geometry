@@ -90,11 +90,14 @@ to the triple sequence given by the quotient maps (Tau Ceti's
 * `TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π`: the
   connecting morphism `H_{m+1}(C(M, L)) ⟶ H_m(C(L, N))` of the triple is that of the pair `L ≤ M`
   followed by the map in homology of the quotient map `C(L) ⟶ C(L, N)`.
-* `TauCeti.OrderedSimplicialChain.map_inclusion_mem_supportedOn_iff`,
-  `TauCeti.OrderedSimplicialChain.map_inclusion_supportedOn`: for `K` inside a larger complex `A`
-  and `M` a family of faces of `K`, the inclusion of chains `K → A` (Tau Ceti's
-  `TauCeti.OrderedSimplicialChain.map` of the inclusion) keeps and reflects being supported on
-  `M`, and its image of the chains of `K` supported on `M` is all chains of `A` supported on `M`.
+* `TauCeti.OrderedSimplicialChain.map_inclusion_supportedOn`: for `K` inside a larger complex `A`
+  and `M` a family of faces of `K`, the image under the inclusion of chains `K → A` (Tau Ceti's
+  `TauCeti.OrderedSimplicialChain.map` of the inclusion) of the chains of `K` supported on `M` is
+  all chains of `A` supported on `M`.
+* `TauCeti.OrderedSimplicialChain.map_mem_supportedOn_iff_of_injective`: a simplicial map that is
+  injective on vertices, and under which a face lies in `M` exactly when its image lies in `M'`,
+  keeps and reflects being supported: a chain is supported on `M` exactly when its image is
+  supported on `M'`.
 * `TauCeti.OrderedSimplicialChain.supportedOn_eq_bot`: no nonzero `n`-chain is supported on a
   family without faces of `n + 1` vertices.
 * `TauCeti.isZero_relativeOrderedSimplicialChainComplex_X`: so the relative chains of `(M, L)`
@@ -293,17 +296,6 @@ section Inclusion
 variable {R : Type v} [Ring R] {K} {A : AbstractSimplicialComplex ι}
   (h : K.toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
 
-/-- Under the inclusion of `K` into a larger complex `A`, a chain of `K` is supported on `M`
-exactly when its image is. -/
-theorem map_inclusion_mem_supportedOn_iff {M : PreAbstractSimplicialComplex ι} {n : ℕ}
-    {x : OrderedSimplicialChain K R n} :
-    map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n x ∈ supportedOn A R M n ↔
-      x ∈ supportedOn K R M n := by
-  rw [mem_supportedOn_iff, mem_supportedOn_iff,
-    support_map_of_injective (PreAbstractSimplicialComplex.SimplicialMap.inclusion_injective h),
-    Finset.forall_mem_image]
-  simp only [AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion]
-
 /-- The inclusion of `K` into a larger complex `A` is injective on chains. -/
 theorem map_inclusion_injective (n : ℕ) :
     Function.Injective (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) := by
@@ -349,6 +341,19 @@ theorem map_mem_supportedOn {M : PreAbstractSimplicialComplex ι}
   refine Submodule.sum_mem _ fun c hc ↦ mem_supportedOn_iff.mpr fun d hd ↦ ?_
   rw [val_eq_image_of_mem_support_map_single f hd]
   exact hM ⟨_, mem_supportedOn_iff.mp hx c hc, rfl⟩
+
+/-- Under a simplicial map `f` that is injective on vertices, if a face of `K` lies in `M` exactly
+when its image under `f` lies in `M'`, then a chain of `K` is supported on `M` exactly when its
+image is supported on `M'`. -/
+theorem map_mem_supportedOn_iff_of_injective (hf : Function.Injective f)
+    {M : PreAbstractSimplicialComplex ι} {M' : PreAbstractSimplicialComplex κ}
+    (hM : ∀ σ ∈ K, σ.image f ∈ M' ↔ σ ∈ M) {n : ℕ} {x : OrderedSimplicialChain K R n} :
+    map R f n x ∈ supportedOn K' R M' n ↔ x ∈ supportedOn K R M n := by
+  rw [mem_supportedOn_iff, mem_supportedOn_iff, support_map_of_injective hf,
+    Finset.forall_mem_image]
+  refine forall₂_congr fun c _ ↦ ?_
+  rw [AbstractSimplicialComplex.RealizationCell.val_val_map]
+  exact hM _ c.val.property
 
 /-- The map of chains supported on `M` to chains supported on `M'` induced by a simplicial map
 `f` with `M.map f ≤ M'`. -/

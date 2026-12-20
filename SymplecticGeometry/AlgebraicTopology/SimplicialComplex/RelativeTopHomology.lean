@@ -89,7 +89,8 @@ def relativeTopCyclesToRelativeChain (hKA : K ≤ A.toPreAbstractSimplicialCompl
   Submodule.mkQ _ ∘ₗ LinearMap.codRestrict (supportedOn A R K k)
     (OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k ∘ₗ
       (K.relativeTopCycles R k).subtype)
-    fun z ↦ (map_inclusion_mem_supportedOn_iff _).mpr
+    fun z ↦ (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
+        fun _ _ ↦ by simp).mpr
       (relativeTopCycles_le_supportedOn R k z.property)
 
 /-- A relative top cycle goes to the class of its image under the inclusion
@@ -98,7 +99,8 @@ theorem relativeTopCyclesToRelativeChain_apply (hKA : K ≤ A.toPreAbstractSimpl
     {k : ℕ} (z : K.relativeTopCycles R k) :
     relativeTopCyclesToRelativeChain hKA k z = Submodule.Quotient.mk
       ⟨OrderedSimplicialChain.map R (SimplicialMap.inclusion (addSingletons_le_iff.mpr hKA)) k z,
-        (map_inclusion_mem_supportedOn_iff _).mpr
+        (map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective _)
+          fun _ _ ↦ by simp).mpr
           (relativeTopCycles_le_supportedOn R k z.property)⟩ :=
   (rfl)
 
@@ -139,7 +141,8 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
   obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ y
   obtain ⟨z, hz, hzx⟩ := Submodule.mem_map.mp
     ((map_inclusion_supportedOn (R := R) hB hK k).ge x.property)
-  obtain rfl : x = ⟨_, (map_inclusion_mem_supportedOn_iff hB).mpr hz⟩ := Subtype.ext hzx.symm
+  obtain rfl : x = ⟨_, (map_mem_supportedOn_iff_of_injective _
+      (SimplicialMap.inclusion_injective hB) fun _ _ ↦ by simp).mpr hz⟩ := Subtype.ext hzx.symm
   cases k with
   | zero =>
     rw [← relativeTopCycles_zero] at hz
@@ -152,7 +155,9 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
     refine Iff.trans ?_ (Submodule.Quotient.mk_eq_zero _).symm
     rw [Submodule.mem_comap, Submodule.coe_subtype, coe_boundaryOn_apply,
       ← LinearMap.comp_apply (boundary R n), boundary_comp_map, LinearMap.comp_apply,
-      map_inclusion_mem_supportedOn_iff hB (M := K.pseudomanifoldBoundary (n + 1))]
+      map_mem_supportedOn_iff_of_injective _ (SimplicialMap.inclusion_injective hB)
+        (M := K.pseudomanifoldBoundary (n + 1)) (M' := K.pseudomanifoldBoundary (n + 1))
+        fun _ _ ↦ by simp]
     refine Iff.trans ?_ (mem_supportedOn_iff.trans mem_relativeTopCycles_succ_iff.symm).symm
     refine ⟨fun ⟨w, hw⟩ ↦ ?_, fun hz' ↦ ⟨⟨z, hz'⟩, rfl⟩⟩
     rw [relativeTopCyclesToRelativeChain_apply] at hw

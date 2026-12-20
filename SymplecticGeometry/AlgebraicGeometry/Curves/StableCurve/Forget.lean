@@ -28,7 +28,9 @@ Its components, nodes and gluing data are those of `C`, so the paths in the tree
 the projections of the remaining marks onto the components, do not change
 (`TreeCurve.pointToward_reindex`). Its cross ratios are therefore those of `C` on the
 quadruples of remaining labels (`TreeCurve.crossRatios_reindex`). An isomorphism `C ≅ C'` is
-one of `C.reindex e ≅ C'.reindex e` (`TreeCurve.Iso.reindex`). The curve `C.reindex e` need
+one of `C.reindex e ≅ C'.reindex e` (`TreeCurve.Iso.reindex`); conversely, an isomorphism
+`C.reindex e ≅ D` carries the marks of `C` to marks on `D` that make it isomorphic to `C`
+(`TreeCurve.exists_withMarking_iso_of_iso_reindex`). The curve `C.reindex e` need
 not be stable even when `C` is.
 
 The second step contracts a tail: a component `v` with a single node and at most one mark.
@@ -350,6 +352,23 @@ before. -/
 theorem Iso.toIso_reindex {C C' : TreeCurve L} (f : C.Iso C') (e : L' ↪ L) :
     (f.reindex e).toIso = f.toIso :=
   Iso.toIso_mk' ..
+
+/-- **Marks can be added along an isomorphism.** If forgetting the marks of `C` outside the range
+of `e` gives a tree of spheres isomorphic to `D`, then `D` carries marks `P` labelled by `L`,
+whose relabelling along `e` is the marking of `D`, such that `C` is isomorphic to `D` with the
+marks `P`. The marks `P` are those of `C`, carried to `D` by the isomorphism. -/
+theorem exists_withMarking_iso_of_iso_reindex {C : TreeCurve L} {D : TreeCurve L'} (e : L' ↪ L)
+    (f : (C.reindex e).Iso D) :
+    ∃ P : Marking D.data L, P.reindex e = D.marking ∧ Nonempty (C.Iso (D.withMarking P)) := by
+  let P : Marking D.data L :=
+    { point := fun l ↦ f.toIso (C.marking.point l)
+      point_injective := (EquivLike.injective f.toIso).comp C.marking.point_injective
+      point_notMem_flagPointSet := fun l ↦
+        (f.toIso.apply_mem_flagPointSet_iff _).not.2 (C.marking.point_notMem_flagPointSet l) }
+  have hP : ∀ l, P.point l = f.toIso (C.marking.point l) := fun _ ↦ rfl
+  refine ⟨P, Marking.ext fun l ↦ ?_, ⟨Iso.mk' f.toIso fun l ↦ (hP l).symm⟩⟩
+  rw [Marking.point_reindex, hP, AuxiliaryIso.coe_toIso, ← f.apply_point l,
+    marking_point_reindex]
 
 /-! ### Contracting a tail -/
 

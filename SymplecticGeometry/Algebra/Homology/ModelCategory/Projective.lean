@@ -115,7 +115,6 @@ theorem hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f
     [QuasiIso p] [∀ n, Projective (cokernel (i.f n))] (d : ℤ) [B.IsStrictlyLE d] :
     HasLiftingProperty i p := by
   have : Mono i := HomologicalComplex.mono_of_mono_f _ inferInstance
-  have (n : ℤ) : Projective ((cokernel i).X n) := HomologicalComplex.projective_cokernel_X i n
   have (n : ℤ) : Epi ((cokernel.π i).f n) :=
     inferInstanceAs (Epi ((HomologicalComplex.eval _ _ n).map _))
   have := isStrictlyLE_of_epi (cokernel.π i) d

@@ -67,26 +67,19 @@ theorem map_addSingletonsMap_val_mem_relativeTopCycles_iff
     OrderedSimplicialChain.map R (addSingletonsMap Subtype.val (map_val_restrict_le K S)) k z ∈
         K.relativeTopCycles R k ↔
       z ∈ (K.restrict S).relativeTopCycles R k := by
-  refine ⟨fun h ↦ ?_,
-    map_addSingletonsMap_mem_relativeTopCycles _ (map_val_pseudomanifoldBoundary_restrict_le hS)⟩
-  have hsupp {m : ℕ} (x : OrderedSimplicialChain (addSingletons S (K.restrict S)) R m) :=
-    OrderedSimplicialChain.support_map_of_injective
-      (addSingletonsMap_injective Subtype.val_injective (map_val_restrict_le K S)) x
+  have hf := addSingletonsMap_injective Subtype.val_injective (map_val_restrict_le K S)
   cases k with
   | zero =>
-    rw [mem_relativeTopCycles_zero_iff, hsupp, Finset.forall_mem_image] at h
-    refine mem_relativeTopCycles_zero_iff.mpr fun c hc ↦ ?_
-    have := h hc
-    rw [RealizationCell.val_val_map, coe_addSingletonsMap] at this
-    rwa [mem_restrict_iff]
+    rw [relativeTopCycles_zero, relativeTopCycles_zero,
+      OrderedSimplicialChain.map_mem_supportedOn_iff_of_injective _ hf fun _ _ ↦ by
+        rw [coe_addSingletonsMap, mem_restrict_iff]]
   | succ n =>
-    rw [mem_relativeTopCycles_succ_iff, ← LinearMap.comp_apply,
-      OrderedSimplicialChain.boundary_comp_map, LinearMap.comp_apply, hsupp,
-      Finset.forall_mem_image] at h
-    refine mem_relativeTopCycles_succ_iff.mpr fun c hc ↦ ?_
-    have := h hc
-    rw [RealizationCell.val_val_map, coe_addSingletonsMap] at this
-    rwa [pseudomanifoldBoundary_restrict hS, mem_restrict_iff]
+    rw [relativeTopCycles_succ_eq_comap, relativeTopCycles_succ_eq_comap, Submodule.mem_comap,
+      Submodule.mem_comap, ← LinearMap.comp_apply, OrderedSimplicialChain.boundary_comp_map,
+      LinearMap.comp_apply, OrderedSimplicialChain.map_mem_supportedOn_iff_of_injective _ hf
+        (M := (K.restrict S).pseudomanifoldBoundary (n + 1))
+        fun _ _ ↦ by
+          rw [coe_addSingletonsMap, pseudomanifoldBoundary_restrict hS, mem_restrict_iff]]
 
 /-- If `S` contains every vertex of `K`, every relative top cycle of `K` is the image under the
 inclusion of a chain of `addSingletons S (K.restrict S)`: the simplices of its support are faces
@@ -119,10 +112,7 @@ def relativeTopCyclesRestrictEquiv (hS : K.vertices ⊆ S) (k : ℕ) :
   LinearEquiv.ofBijective
     (relativeTopCyclesMap R (map_val_restrict_le K S)
       (map_val_pseudomanifoldBoundary_restrict_le hS))
-    ⟨fun _ _ h ↦ Subtype.ext <| OrderedSimplicialChain.map_injective_of_injective R k
-        (addSingletonsMap_injective Subtype.val_injective _) <| by
-          simpa only [coe_relativeTopCyclesMap_apply] using congrArg Subtype.val h,
-      fun y ↦ by
+    ⟨relativeTopCyclesMap_injective Subtype.val_injective _ _, fun y ↦ by
         obtain ⟨z, hz⟩ :=
           exists_map_addSingletonsMap_val_eq_of_mem_relativeTopCycles hS y.property
         exact ⟨⟨z, (map_addSingletonsMap_val_mem_relativeTopCycles_iff hS).mp
