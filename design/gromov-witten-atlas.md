@@ -417,7 +417,7 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   map into $V$ that intertwines the stabilizer of the point with $G$.
   That map is injective near the point, since the orbits of the chart are
   its isomorphism classes and its stabilizers are the automorphism
-  groups; as `B` and $V$ have one dimension, invariance of domain makes
+  groups; as `B` and $V$ have equal dimension, invariance of domain makes
   it open, and with it `classify`. The covering clause
   then holds with the orbifold charts, and the remaining clauses are
   properties of $\overline{\mathcal M}_{g,n}$ and of its stabilization

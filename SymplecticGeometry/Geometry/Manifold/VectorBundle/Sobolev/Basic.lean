@@ -21,6 +21,12 @@ charts of the `W^{k,p}` norms of the chart parts.
   `Submodule.addCommGroup`, it needs the group structure of the ambient space of tuples of chart
   parts, a nested product; under a further product over an index type, such as the families of
   Sobolev sections of bundles over the components of a nodal curve, that search runs out of time.
+* Shortcut instances `sobolevSections.instAddGroup`, `instNeg`, `instSub`, `instSMul`,
+  `instIsTopologicalAddGroup` and `instContinuousSMul`. For a family of these spaces indexed by a
+  type, a search such as `AddGroup (∀ i, X i)` reduces to `∀ i, AddGroup (X i)`, and Lean tries
+  the ring and field classes for the factor before the path through `AddCommGroup`; under the
+  binder `i` that exploration runs out of time. An instance stated for the class itself is tried
+  first, so these searches end at once.
 * `TauCeti.SectionChartData.norm_coe_apply_le`: the chart-`i` part of an element of the Sobolev
   sections of chart data has norm at most that of the element. Tau Ceti's
   `TauCeti.SectionChartData.norm_component_le` is the same bound for a single coordinate of the
@@ -47,6 +53,32 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
 chart parts. -/
 noncomputable instance sobolevSections.instAddCommGroup : AddCommGroup (C.sobolevSections μ p k) :=
   Submodule.addCommGroup _
+
+/-- The additive group structure of the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instAddGroup : AddGroup (C.sobolevSections μ p k) :=
+  AddCommGroup.toAddGroup
+
+/-- Negation on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instNeg : Neg (C.sobolevSections μ p k) :=
+  SubNegMonoid.toNeg
+
+/-- Subtraction on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instSub : Sub (C.sobolevSections μ p k) :=
+  SubNegMonoid.toSub
+
+/-- Real scalar multiplication on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instSMul : SMul ℝ (C.sobolevSections μ p k) :=
+  Submodule.smul _
+
+/-- The Sobolev sections of chart data are a topological group, as a submodule of a topological
+group. -/
+instance sobolevSections.instIsTopologicalAddGroup :
+    IsTopologicalAddGroup (C.sobolevSections μ p k) :=
+  Submodule.isTopologicalAddGroup _
+
+/-- Real scalar multiplication on the Sobolev sections of chart data is continuous. -/
+instance sobolevSections.instContinuousSMul : ContinuousSMul ℝ (C.sobolevSections μ p k) :=
+  inferInstance
 
 /-- The chart-`i` part of an element of the Sobolev sections has norm at most the norm of the
 element, the maximum over the charts. -/

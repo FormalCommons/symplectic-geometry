@@ -3221,7 +3221,9 @@ Palais1960.
   Deligne–Mumford spaces.
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
   arXiv:1309.2370; the definition of stability with the plan alone, which
-  takes the Deligne–Mumford space of stable curves from the literature.
+  takes the Deligne–Mumford space of stable curves from the literature;
+  the local model at the nodes with the nodal families of
+  [RobbinSalamon2006], §4, read in the arXiv e-print math/0407090.
 - **Issue:** #17340, #18420, #20120.
 
 ### The gluing proposition for stable maps is a hypothesis

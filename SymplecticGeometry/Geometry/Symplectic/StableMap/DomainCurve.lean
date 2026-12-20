@@ -79,6 +79,17 @@ The trivial family `B × S` of a compact Riemann surface `S` is an example; its 
 are the restrictions of the product field `ContMDiffSection.tangentProdMap` of the zero field of
 `B` and the complex structure of `S`.
 
+At each node the family has the local model `zw = t(b)` of a smoothed node
+(`SymplecticGeometry.nodeModel`). It is the form, near a node, of the pullback along a map of
+bases of a nodal family of [RobbinSalamon2006], §4. Their nodal families are holomorphic maps of
+complex manifolds, so that there `t` is a holomorphic coordinate of the base; here `t` is any
+smooth function on the base, and `z`, `w` are holomorphic on the fibres only. Without the model
+a family could be changed in one fibre alone, by collapsing compact sets of that fibre, and the
+topology that the charts induce on stable curves would not be Hausdorff. Tau Ceti has this model
+as a complex analytic space over a complex base with a holomorphic parameter
+(`TauCeti.ComplexAnalyticSpace.nodeChart`); the bases here are real manifolds and the families
+smooth, so the model is stated as a set with a homeomorphism onto it.
+
 ## Main definitions
 
 * `SymplecticGeometry.IsStableDomainCurve g C`: the curve `C` is a stable domain curve of
@@ -191,7 +202,7 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016)][Pardon2016], §9.1, Definition 9.2.1 and §9.3.
 * [J. W. Robbin, D. A. Salamon, *A construction of the Deligne–Mumford orbifold*,
-  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §3.
+  J. Eur. Math. Soc. 8 (2006)][RobbinSalamon2006], §§3–4.
 -/
 
 public section
