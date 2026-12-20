@@ -102,9 +102,8 @@ noncomputable abbrev pullbackTrivial : EquivariantStructure ρ ((Sheaf.pullback 
   (trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)
 
 /-- The unit `F' ⟶ p_* p^* F'` of the adjunction between pullback and pushforward is fixed by the
-action of every `g` on `p_* p^* F'` that the pullback of the trivial equivariant structure of `F'`
-gives. -/
-theorem unit_hom_comp_pushforwardAction_pullback (g : K) :
+action of every `g` on `p_* p^* F'` that `pullbackTrivial` gives. -/
+theorem unit_hom_comp_pushforwardAction_pullbackTrivial (g : K) :
     ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F').hom ≫
         (pullbackTrivial F' p hp).pushforwardAction p hp g =
       ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F').hom := by
@@ -119,8 +118,7 @@ theorem unit_hom_comp_pushforwardAction_pullback (g : K) :
   -- on the image of the unit, the inverse of the isomorphism of `g` of `pullbackTrivial` is a
   -- restriction
   have hinv : (Sheaf.pullbackPushforwardUnit p F').app (op U) ≫
-      (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p
-        (apply_eq_one_apply p hp)).iso g).inv.app (op ((Opens.map p).obj U)) =
+      ((pullbackTrivial F' p hp).iso g).inv.app (op ((Opens.map p).obj U)) =
       (Sheaf.pullbackPushforwardUnit p F').app (op U) ≫ ((Sheaf.pullback _ p).obj F').obj.map
         (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) := by
     rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app,
@@ -129,8 +127,7 @@ theorem unit_hom_comp_pushforwardAction_pullback (g : K) :
       ← Functor.map_comp]
     exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
   rw [NatTrans.comp_app, pushforwardAction_app, ← Sheaf.pullbackPushforwardUnit_def]
-  have key := congrArg (· ≫ (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p
-      (apply_eq_one_apply p hp)).iso g).hom.app (op ((Opens.map p).obj U)) ≫
+  have key := congrArg (· ≫ ((pullbackTrivial F' p hp).iso g).hom.app (op ((Opens.map p).obj U)) ≫
       (Sheaf.pushforwardObjObjIso p _ U).inv) hinv
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc] at key
   -- `pushforwardObjObjIso` is an identity, removed in a term: rewriting with its `_def`
@@ -145,7 +142,7 @@ theorem unit_hom_comp_pushforwardAction_pullback (g : K) :
 noncomputable def toInvariantPushforwardPullback :
     F' ⟶ (pullbackTrivial F' p hp).invariantPushforward p hp :=
   Sheaf.fixedPointsLift ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F')
-    (unit_hom_comp_pushforwardAction_pullback F' p hp)
+    (unit_hom_comp_pushforwardAction_pullbackTrivial F' p hp)
 
 /-- Followed by the inclusion of the invariant sections into `p_* p^* F'`,
 `toInvariantPushforwardPullback` is the unit `F' ⟶ p_* p^* F'`. -/
@@ -288,6 +285,7 @@ noncomputable def invariantPushforwardPullbackIso (hopen : IsOpenMap p)
     isIso_of_fully_faithful (sheafToPresheaf _ _) _
   asIso (toInvariantPushforwardPullback F' p hp)
 
+/-- The forward map of `invariantPushforwardPullbackIso` is `toInvariantPushforwardPullback`. -/
 theorem invariantPushforwardPullbackIso_hom (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
     (invariantPushforwardPullbackIso F' p hp hopen hsurj horb).hom =
