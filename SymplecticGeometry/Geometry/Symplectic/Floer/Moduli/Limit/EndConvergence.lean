@@ -41,11 +41,11 @@ cylinder `(s, t) ↦ x t`.
   Hausdorff, where the bound on the derivative is
   `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop`
   and its counterpart at `atBot`.
-* `eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt`: the same
+* `eventually_mem_source_and_loopC1Dist_le_of_extChartAt`: the same
   convergence through one `C¹` partial diffeomorphism `Φ` from `M` to a normed space whose source
   contains the whole loop `x`, uniformly in `t ∈ ℝ`, for `u` of period one in `t` and `x` of class
   `C¹`.
-* `eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atTop` and
+* `eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atTop` and
   `..._atBot`: its form at the two ends of a finite-energy Floer half-cylinder. With `ξ = Φ ∘ x`,
   their conclusions, with `loopC1Dist` unfolded by `loopC1Dist_def`, are the hypotheses `hsrc₁`,
   `hconv₁` and `hsrc₀`, `hconv₀` of Tau Ceti's
@@ -364,7 +364,7 @@ in the chart `φ = extChartAt I (x t₀)` near `t₀`, as
 `l`, every `u (s, t)` lies in the source of `Φ`, and
 `‖Φ (u (s, t)) - Φ (x t)‖ + ‖d(Φ ∘ u)(s, t) - dt ⊗ (Φ ∘ x)'(t)‖ → 0` along `l`, uniformly in
 `t ∈ ℝ`. -/
-theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt (hn : 1 ≤ n)
+theorem eventually_mem_source_and_loopC1Dist_le_of_extChartAt (hn : 1 ≤ n)
     (hx : ContMDiff 𝓘(ℝ) I 1 x) (hxper : Periodic x 1) (hxΦ : ∀ t, x t ∈ Φ.source)
     {l : Filter ℝ} {U : Set ℝ} (hU : IsOpen U) (hlU : U ∈ l)
     (hu : ContMDiffOn 𝓘(ℝ, ℝ × ℝ) I 1 u (U ×ˢ univ))
@@ -457,7 +457,7 @@ contains every `x t`. Then, for `s` large, every `u (s, t)` lies in the source o
 `t ∈ ℝ`. With `ξ = Φ ∘ x`, and `loopC1Dist` unfolded by `loopC1Dist_def`, these are the hypotheses
 `hsrc₁` and `hconv₁` of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`. -/
-theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atTop
+theorem eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atTop
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -477,7 +477,7 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_o
     (hn : 1 ≤ n) (hxΦ : ∀ t, x t ∈ Φ.source) :
     (∀ᶠ s in atTop, ∀ t, u (s, t) ∈ Φ.source) ∧
       ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, loopC1Dist Φ u x s t ≤ ε :=
-  eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt hn hx
+  eventually_mem_source_and_loopC1Dist_le_of_extChartAt hn hx
     (.of_tendsto_prod ((eventually_gt_atTop a).mono hper) hlim) hxΦ isOpen_Ioi (Ioi_mem_atTop a)
     (hu.of_le (by simp)) hper fun t₀ ↦
       exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop hω hH hHper hJ hX he
@@ -493,7 +493,7 @@ contains every `x t`. Then, for `s` large, every `u (-s, t)` lies in the source 
 these are the hypotheses `hsrc₀` and `hconv₀` of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`.
 -/
-theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atBot
+theorem eventually_mem_source_and_loopC1Dist_le_of_floer_of_tendsto_atBot
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -515,7 +515,7 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_o
       ∀ ε > 0, ∀ᶠ s in atTop, ∀ t,
         loopC1Dist Φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t ≤ ε := by
   obtain ⟨hsrc, hconv⟩ :=
-    eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt hn hx
+    eventually_mem_source_and_loopC1Dist_le_of_extChartAt hn hx
       (.of_tendsto_prod ((eventually_lt_atBot a).mono hper) hlim) hxΦ isOpen_Iio
       (Iio_mem_atBot a) (hu.of_le (by simp)) hper fun t₀ ↦
         exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot hω hH hHper hJ hX
