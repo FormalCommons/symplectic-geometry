@@ -27,7 +27,7 @@ stable factor. These are the hypotheses on the semiflow of
 The proof does not integrate the field. On every small box, the time-`h` map is close to the
 product of the restrictions of `exp (h • A)` to the two factors, up to an error `h` times the
 distance (`SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm`),
-and `‖exp (h • A) - 1‖ ≤ h * (Real.exp ‖A‖ - 1)` for `h ∈ [0, 1]` (`norm_exp_smul_sub_one_le`).
+and `‖exp (h • A) - 1‖ ≤ |h| * (Real.exp ‖A‖ - 1)` for `|h| ≤ 1` (`norm_exp_smul_sub_one_le`).
 For the unstable factor, compare `p` with `0`, which the time maps fix. For the stable factor,
 compare `(x, y)` with `(0, y)`, whose images stay on the unstable axis
 (`Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`).
@@ -116,7 +116,8 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
             (by gcongr; exact (κ : V →L[ℝ] E).le_opNorm v)
       _ ≤ ‖(κ.symm : E →L[ℝ] V)‖ * (h * (Real.exp ‖B.A‖ - 1) * (‖(κ : V →L[ℝ] E)‖ * ‖v‖)) := by
           gcongr
-          exact norm_exp_smul_sub_one_le B.A hh
+          simpa [abs_of_nonneg hh.1] using
+            norm_exp_smul_sub_one_le B.A (abs_le.2 ⟨by linarith [hh.1], hh.2⟩)
       _ = a * h * ‖v‖ := by rw [ha]; ring
   refine ⟨⟨2 + a, by positivity⟩, min (min r₁ (ε / 2)) 1,
     lt_min (lt_min hr₁ (half_pos hε)) one_pos, fun r hr Φ hΦ ↦ ?_⟩
@@ -155,7 +156,6 @@ theorem exists_norm_sub_le_comp_negGradientFlow_comp_symm
   have hΦ0 : Φ h 0 = 0 := hinj (by
     rw [hΦ h hh 0 h0box]
     simp [hq0, φ, negGradientFlow_eq_self g hf hc, B.apply_self])
-  -- The time maps keep the unstable axis.
   -- The time maps keep the unstable axis.
   have hΦax : (Φ h (0, p.2)).1 = 0 := by
     have hw := hεax (y := (p.2 : V)) (by

@@ -27,14 +27,14 @@ The proof follows that of Tau Ceti's `continuousMonoidHom_eq_expUnitHom_of_hasDe
 homomorphism into the units `Rˣ`.
 
 The file also bounds `‖exp x‖` in a complete normed `ℚ`-algebra whose unit need not have norm
-`1`, and bounds `‖exp (t • x) - 1‖` linearly in `t ∈ [0, 1]`.
+`1`, and bounds `‖exp (t • x) - 1‖` linearly in `|t|` for `|t| ≤ 1`.
 
 ## Main results
 
 * `eq_exp_smul_of_map_add_of_hasDerivAt`: a family `F : ℝ → R` with `F (s + u) = F s * F u`,
   `F 0 = 1` and derivative `x` at `0` is `fun t ↦ exp (t • x)`.
 * `norm_exp_le_norm_one_add_exp_norm_sub_one`: `‖exp x‖ ≤ ‖1‖ + (Real.exp ‖x‖ - 1)`.
-* `norm_exp_smul_sub_one_le`: `‖exp (t • x) - 1‖ ≤ t * (Real.exp ‖x‖ - 1)` for `t ∈ [0, 1]`.
+* `norm_exp_smul_sub_one_le`: `‖exp (t • x) - 1‖ ≤ |t| * (Real.exp ‖x‖ - 1)` for `|t| ≤ 1`.
 -/
 
 public section
@@ -67,19 +67,19 @@ theorem norm_exp_le_norm_one_add_exp_norm_sub_one {𝔸 : Type*} [NormedRing �
   have := TauCeti.norm_exp_sub_one_le x
   linarith [norm_le_norm_add_norm_sub' (exp x) 1]
 
-/-- In a complete normed `ℝ`-algebra, `‖exp (t • x) - 1‖ ≤ t * (Real.exp ‖x‖ - 1)` for
-`t ∈ [0, 1]`. -/
+/-- In a complete normed `ℝ`-algebra, `‖exp (t • x) - 1‖ ≤ |t| * (Real.exp ‖x‖ - 1)` for
+`|t| ≤ 1`. -/
 theorem norm_exp_smul_sub_one_le {𝔸 : Type*} [NormedRing 𝔸] [NormedAlgebra ℝ 𝔸]
-    [CompleteSpace 𝔸] (x : 𝔸) {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) :
-    ‖exp (t • x) - 1‖ ≤ t * (Real.exp ‖x‖ - 1) := by
+    [CompleteSpace 𝔸] (x : 𝔸) {t : ℝ} (ht : |t| ≤ 1) :
+    ‖exp (t • x) - 1‖ ≤ |t| * (Real.exp ‖x‖ - 1) := by
   let : NormedAlgebra ℚ 𝔸 := NormedAlgebra.restrictScalars ℚ ℝ 𝔸
-  have hconv := convexOn_exp.2 (Set.mem_univ ‖x‖) (Set.mem_univ 0) ht.1 (sub_nonneg.2 ht.2)
-    (add_sub_cancel t 1)
+  have hconv := convexOn_exp.2 (Set.mem_univ ‖x‖) (Set.mem_univ 0) (abs_nonneg t)
+    (sub_nonneg.2 ht) (add_sub_cancel |t| 1)
   simp only [smul_eq_mul, mul_zero, add_zero, Real.exp_zero, mul_one] at hconv
   calc ‖exp (t • x) - 1‖ ≤ Real.exp ‖t • x‖ - 1 := TauCeti.norm_exp_sub_one_le _
-    _ ≤ Real.exp (t * ‖x‖) - 1 := by
+    _ ≤ Real.exp (|t| * ‖x‖) - 1 := by
         gcongr
-        exact (norm_smul_le t x).trans_eq (by rw [Real.norm_of_nonneg ht.1])
-    _ ≤ t * (Real.exp ‖x‖ - 1) := by linarith
+        exact (norm_smul_le t x).trans_eq (by rw [Real.norm_eq_abs])
+    _ ≤ |t| * (Real.exp ‖x‖ - 1) := by linarith
 
 end
