@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
+public import SymplecticGeometry.Topology.Sheaves.SheafCondition.Sites
 public import TauCeti.Topology.Sets.Opens
 public import TauCeti.Topology.Sheaves.KSheaf.Equivalence
 public import TauCeti.Topology.Sheaves.KSheaf.Pullback
@@ -178,27 +179,22 @@ noncomputable def sheafEquivKSheafInverseSheafRestrictIso :
           Subtype.val_injective ⋙
         (sheafEquivKSheaf C (TopCat.of U)).inverse :=
   NatIso.ofComponents
-    (fun F ↦ ObjectProperty.isoMk _ (KPresheaf.toPresheafPullbackIso
-      (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding' F.obj))
+    (fun F ↦ ObjectProperty.isoMk _
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj))
     fun φ ↦ ObjectProperty.hom_ext _
-      ((KPresheaf.pullbackToPresheafFunctorIso C
-        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)))
-          U.isOpenEmbedding').hom.naturality φ.hom)
+      ((KPresheaf.pullbackToPresheafFunctorIso C U.isOpenEmbedding_ofHom_val).hom.naturality
+        φ.hom)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F).hom =
-      (KPresheaf.toPresheafPullbackIso
-        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding'
-        F.obj).hom :=
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj).hom :=
   (rfl)
 
 @[simp]
 theorem sheafEquivKSheafInverseSheafRestrictIso_inv_app_hom (F : KSheaf C X) :
     ((sheafEquivKSheafInverseSheafRestrictIso U).inv.app F).hom =
-      (KPresheaf.toPresheafPullbackIso
-        (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X))) U.isOpenEmbedding'
-        F.obj).inv :=
+      (KPresheaf.toPresheafPullbackIso U.isOpenEmbedding_ofHom_val F.obj).inv :=
   (rfl)
 
 variable {F : KSheaf C X} {G : KSheaf C (TopCat.of U)} (V : Opens U) (L : Compacts U)
@@ -214,8 +210,7 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
         G.obj.kRestrict V L hL =
-      F.obj.kRestrict ((IsOpenMap.functor (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-          C(U, X))) U.isOpenEmbedding'.isOpenMap).obj V)
+      F.obj.kRestrict (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) := by
   rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   refine (Category.assoc _ _ _).trans ?_
@@ -236,8 +231,7 @@ theorem sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict_a
     ((sheafEquivKSheafInverseSheafRestrictIso U).hom.app F ≫
         (sheafEquivKSheaf C (TopCat.of U)).inverse.map φ).hom.app (op V) ≫
         G.obj.kRestrict V L hL ≫ h =
-      F.obj.kRestrict ((IsOpenMap.functor (f := ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-          C(U, X))) U.isOpenEmbedding'.isOpenMap).obj V)
+      F.obj.kRestrict (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫ φ.hom.app (op L) ≫ h :=
   (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ h)
     (sheafEquivKSheafInverseSheafRestrictIso_hom_app_comp_map_app_kRestrict U V L hL φ)).trans

@@ -9,11 +9,13 @@ public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.LinearAlgebra.Projection
 
 /-!
-# The complementary idempotent of an idempotent continuous linear map
+# Complements given by an idempotent continuous linear map
 
 An idempotent continuous linear map `P` splits its domain into its range and its kernel. This
-file gives the kernel and the range of the complementary idempotent `1 - P` as a continuous linear
-map: they are the range and the kernel of `P`. Mathlib states these for linear maps
+file states that the images of the range and the kernel under a linear equivalence are
+complements, as they appear when a splitting of one space is carried to another. It also gives the
+kernel and the range of the complementary idempotent `1 - P` as a continuous linear map: they are
+the range and the kernel of `P`. Mathlib states these for linear maps
 (`LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
 `LinearMap.IsIdempotentElem.range_eq_ker_one_sub`).
 
@@ -23,11 +25,20 @@ map: they are the range and the kernel of `P`. Mathlib states these for linear m
   the range of `1 - P`.
 * `ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub`: the range of an idempotent `P` is
   the kernel of `1 - P`.
+* `ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker`: the images of the range and the
+  kernel of an idempotent under a linear equivalence are complements.
 -/
 
 public section
 
 namespace ContinuousLinearMap.IsIdempotentElem
+
+/-- The images of the range and the kernel of an idempotent continuous linear map `P` under a
+linear equivalence `e` are complements. -/
+theorem isCompl_map_range_ker {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    [TopologicalSpace M] [AddCommGroup N] [Module R N] {P : M →L[R] M} (hP : IsIdempotentElem P)
+    (e : M ≃ₗ[R] N) : IsCompl (P.range.map e.toLinearMap) (P.ker.map e.toLinearMap) :=
+  Submodule.isCompl_map e (LinearMap.IsIdempotentElem.isCompl (toLinearMap hP))
 
 section OneSub
 
