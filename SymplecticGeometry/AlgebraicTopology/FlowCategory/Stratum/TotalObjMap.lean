@@ -18,27 +18,31 @@ maps, so that they form a natural transformation between the functors on strata.
 
 ## Main definitions and results
 
-* `FlowModule.listProdMap_naturality`, `FlowModule.listFaceMap_naturality`: the product of the
-  maps `f.app` along a list of triples (Tau Ceti's `TauCeti.listTensorMap`) commutes with the
-  product map on two adjacent entries and with the face map on one entry.
-* `FlowModule.totalObjMap f s : W.totalObj s ⟶ W'.totalObj s`: the product of the maps `f.app`
-  of the factors of `s`, with `FlowModule.totalObjMap_id` and `FlowModule.totalObjMap_comp`.
+* `FlowModule.IsHomOn φ S`: a family of maps `φ t : W.obj t ⟶ W'.obj t` that commutes with
+  the product and face maps whose triples lie in a set `S`, as the components of a map of
+  partial flow modules on `S` do; the maps of a map of flow modules do so on every set
+  (`FlowModule.Hom.isHomOn`). The naturality on lists holds for any family in the forms
+  `FlowModule.listProdMap_naturality_of_comm` and `FlowModule.listFaceMap_naturality_of_comm`.
+* `FlowModule.totalObjFamilyMap φ s`: the product of the maps `φ` of the factors of `s`.
+  `FlowModule.totalObjFamilyMap_mergeMap`, `FlowModule.totalObjFamilyMap_addVertexMap`,
+  `FlowModule.totalObjFamilyMap_chainMap` and `FlowModule.totalObjFamilyMap_stratumMap` say
+  that it commutes with the maps between strata `s ≤ s'` when every stratum between them has
+  its factors in `S`, and `FlowModule.totalObjFamilyMap_totalObjTopIso_hom` that it is `φ t` on
+  the top stratum.
+* `FlowModule.totalObjMap f s : W.totalObj s ⟶ W'.totalObj s`: the map `totalObjFamilyMap` of
+  the family `f.app`, with `FlowModule.totalObjMap_id` and `FlowModule.totalObjMap_comp`.
 * `FlowModule.totalObjMap_mergeMap`, `FlowModule.totalObjMap_addVertexMap`,
   `FlowModule.totalObjMap_chainMap` and `FlowModule.totalObjMap_stratumMap`: `totalObjMap`
-  commutes with the maps of flow modules between strata.
+  commutes with the maps of flow modules between strata; these are the lemmas on
+  `totalObjFamilyMap` for `S = Set.univ`.
 * `FlowModule.totalObjMap_totalObjTopIso_hom` and `FlowModule.totalObjMap_totalMap`: on the top
   stratum `totalObjMap f` is `f.app t`, and
   `totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t`.
 * `FlowModule.totalObjFunctorMap f t : W.totalObjFunctor t ⟶ W'.totalObjFunctor t`: the
   natural transformation with the components `totalObjMap f s`.
-* `FlowModule.IsHomOn φ S`: a family of maps `φ t : W.obj t ⟶ W'.obj t` that commutes with
-  the product and face maps whose triples lie in a set `S`, as the components of a map of
-  partial flow modules on `S` do. `FlowModule.totalObjFamilyMap φ s` is the product of the
-  maps `φ` of the factors of `s`, and `FlowModule.totalObjFamilyMap_stratumMap` says that it
-  commutes with the maps between strata `s ≤ s'` when every stratum between them has its
-  factors in `S`. The general forms `FlowModule.listProdMap_naturality_of_comm` and
-  `FlowModule.listFaceMap_naturality_of_comm` of the naturality on lists give both this and
-  the naturality of `totalObjMap`.
+* `FlowModule.listProdMap_naturality`, `FlowModule.listFaceMap_naturality`: the product of the
+  maps `f.app` along a list of triples (Tau Ceti's `TauCeti.listTensorMap`) commutes with the
+  product map on two adjacent entries and with the face map on one entry.
 
 ## References
 
@@ -134,132 +138,17 @@ lemma listFaceMap_naturality (pre post : List (Triple P)) {t t' : Triple P} {k :
       W.listFaceMap pre post h ≫ listTensorMap f.app (pre ++ t :: post) :=
   listFaceMap_naturality_of_comm f.app pre post h (f.face h)
 
-/-! ### The maps along strata -/
-
-variable {t : Triple P}
-
-/-- The map of a map of flow modules `f : W ⟶ W'` along a stratum `s`: the product, in order, of
-the maps `f.app` of the factors of `s`. -/
-def totalObjMap (s : Stratum t) : W.totalObj s ⟶ W'.totalObj s :=
-  eqToHom (W.totalObj_def s) ≫ listTensorMap f.app s.factors ≫ eqToHom (W'.totalObj_def s).symm
-
-lemma totalObjMap_def (s : Stratum t) :
-    totalObjMap f s =
-      eqToHom (W.totalObj_def s) ≫ listTensorMap f.app s.factors ≫
-        eqToHom (W'.totalObj_def s).symm :=
-  (rfl)
-
-/-- The map along a stratum `s` is the product of the maps `f.app` along any list equal to the
-factors of `s`. -/
-lemma totalObjMap_eq_listTensorMap (s : Stratum t) {l : List (Triple P)} (hs : s.factors = l) :
-    totalObjMap f s =
-      eqToHom ((W.totalObj_def s).trans (congrArg (listTensor W.obj) hs)) ≫
-        listTensorMap f.app l ≫
-        eqToHom ((congrArg (listTensor W'.obj) hs.symm).trans (W'.totalObj_def s).symm) := by
-  subst hs
-  rfl
-
-/-- The identity of a flow module is the identity along every stratum. -/
-@[simp]
-lemma totalObjMap_id (s : Stratum t) : totalObjMap (𝟙 W) s = 𝟙 _ := by
-  rw [totalObjMap_def, show Hom.app (𝟙 W) = fun t ↦ 𝟙 (W.obj t) from funext (id_app W)]
-  simp
-
-/-- The map along a stratum of a composite of maps of flow modules is the composite of their
-maps along the stratum. -/
-@[simp, reassoc]
-lemma totalObjMap_comp (g : W' ⟶ W'') (s : Stratum t) :
-    totalObjMap (f ≫ g) s = totalObjMap f s ≫ totalObjMap g s := by
-  rw [totalObjMap_def, show Hom.app (f ≫ g) = fun t ↦ f.app t ≫ g.app t from funext (comp_app f g)]
-  simp [totalObjMap_def]
-
-/-- The maps along strata commute with the product maps that merge two factors. -/
-@[reassoc (attr := simp)]
-lemma totalObjMap_mergeMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
-    totalObjMap f s ≫ W'.mergeMap s i h₀ h₁ =
-      W.mergeMap s i h₀ h₁ ≫ totalObjMap f (s.merge i h₀ h₁) := by
-  rw [totalObjMap_eq_listTensorMap f s (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm,
-    totalObjMap_eq_listTensorMap f _ (s.factors_merge i h₀ h₁), mergeMap_def, mergeMap_def]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    listProdMap_naturality_assoc]
-
-/-- The maps along strata commute with the face maps that add a vertex. -/
-@[reassoc (attr := simp)]
-lemma totalObjMap_addVertexMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
-    totalObjMap f s ≫ W'.addVertexMap s hv =
-      W.addVertexMap s hv ≫ totalObjMap f (s.addVertex hv) := by
-  rw [totalObjMap_eq_listTensorMap f s
-      (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm,
-    totalObjMap_eq_listTensorMap f _ (s.factors_addVertex hv), addVertexMap_def,
-    addVertexMap_def]
-  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
-    listFaceMap_naturality_assoc]
-
-/-- The maps along strata commute with the maps of flow modules along a chain of strata. -/
-@[reassoc]
-lemma totalObjMap_chainMap {s s' : Stratum t} (c : Stratum.Chain s s') :
-    totalObjMap f s ≫ W'.chainMap c = W.chainMap c ≫ totalObjMap f s' := by
-  induction c with
-  | nil => simp
-  | merge i h₀ h₁ c ih => simp [ih]
-  | addVertex hv c ih => simp [ih]
-
-/-- The maps along strata commute with the maps of flow modules between strata. -/
-@[reassoc (attr := simp)]
-lemma totalObjMap_stratumMap {s s' : Stratum t} (h : s ≤ s') :
-    totalObjMap f s ≫ W'.stratumMap h = W.stratumMap h ≫ totalObjMap f s' := by
-  obtain ⟨c⟩ := Stratum.nonempty_chain_iff_le.2 h
-  rw [← W.chainMap_eq_stratumMap c, ← W'.chainMap_eq_stratumMap c, totalObjMap_chainMap]
-
-/-- On the top stratum of `t`, the map along the stratum is `f.app t`, up to the identifications
-`FlowModule.totalObjTopIso`. -/
-@[reassoc (attr := simp)]
-lemma totalObjMap_totalObjTopIso_hom (t : Triple P) :
-    totalObjMap f (Stratum.top t) ≫ (W'.totalObjTopIso t).hom =
-      (W.totalObjTopIso t).hom ≫ f.app t := by
-  rw [totalObjMap_eq_listTensorMap f _ Stratum.factors_top, totalObjTopIso_def,
-    totalObjTopIso_def]
-  simp
-
-/-- The maps along strata commute with the total maps:
-`totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t`. -/
-@[reassoc (attr := simp)]
-lemma totalObjMap_totalMap (s : Stratum t) :
-    totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t := by
-  rw [← W.stratumMap_comp_totalObjTopIso_hom s.le_top,
-    ← W'.stratumMap_comp_totalObjTopIso_hom s.le_top, totalObjMap_stratumMap_assoc,
-    Category.assoc, totalObjMap_totalObjTopIso_hom]
-
-variable (t) in
-/-- The natural transformation between the functors on the strata of `t` of two flow modules
-that a map of flow modules `f` gives: its component at a stratum `s` is `totalObjMap f s`. -/
-@[expose, simps]
-noncomputable def totalObjFunctorMap : W.totalObjFunctor t ⟶ W'.totalObjFunctor t where
-  app s := totalObjMap f s
-  naturality _ _ g := (totalObjMap_stratumMap f (leOfHom g)).symm
-
-/-- The identity of a flow module gives the identity natural transformation. -/
-@[simp]
-lemma totalObjFunctorMap_id : totalObjFunctorMap (𝟙 W) t = 𝟙 _ := by
-  ext s
-  exact totalObjMap_id s
-
-/-- A composite of maps of flow modules gives the composite natural transformation. -/
-@[simp]
-lemma totalObjFunctorMap_comp (g : W' ⟶ W'') :
-    totalObjFunctorMap (f ≫ g) t = totalObjFunctorMap f t ≫ totalObjFunctorMap g t := by
-  ext s
-  exact totalObjMap_comp f g s
-
 /-! ### The maps along strata of a family of maps -/
 
 section Family
+
+variable {t : Triple P}
 
 variable (φ : ∀ t, W.obj t ⟶ W'.obj t) {S : Set (Triple P)}
 
 /-- The map along a stratum `s` of a family of maps `φ t : W.obj t ⟶ W'.obj t` between the
 objects of two flow modules: the product, in order, of the maps `φ` of the factors of `s`. For
-a map of flow modules this is `FlowModule.totalObjMap` (`FlowModule.totalObjMap_eq`). -/
+a map of flow modules this is `FlowModule.totalObjMap`. -/
 def totalObjFamilyMap (s : Stratum t) : W.totalObj s ⟶ W'.totalObj s :=
   eqToHom (W.totalObj_def s) ≫ listTensorMap φ s.factors ≫ eqToHom (W'.totalObj_def s).symm
 
@@ -269,9 +158,6 @@ lemma totalObjFamilyMap_def (s : Stratum t) :
         eqToHom (W'.totalObj_def s).symm :=
   (rfl)
 
-/-- The map of a map of flow modules along a stratum is the map along it of its family of
-maps. -/
-lemma totalObjMap_eq (s : Stratum t) : totalObjMap f s = totalObjFamilyMap f.app s := (rfl)
 
 /-- The map along a stratum `s` is the product of the maps `φ` along any list equal to the
 factors of `s`. -/
@@ -355,7 +241,116 @@ lemma totalObjFamilyMap_stratumMap (hφ : IsHomOn φ S) {s s' : Stratum t} (h : 
   rw [← W.chainMap_eq_stratumMap c, ← W'.chainMap_eq_stratumMap c,
     totalObjFamilyMap_chainMap hφ c hS]
 
+
+variable (φ) in
+/-- On the top stratum of `t`, the map along the stratum is `φ t`, up to the identifications
+`FlowModule.totalObjTopIso`. -/
+@[reassoc]
+lemma totalObjFamilyMap_totalObjTopIso_hom (t : Triple P) :
+    totalObjFamilyMap φ (Stratum.top t) ≫ (W'.totalObjTopIso t).hom =
+      (W.totalObjTopIso t).hom ≫ φ t := by
+  rw [totalObjFamilyMap_eq_listTensorMap φ _ Stratum.factors_top, totalObjTopIso_def,
+    totalObjTopIso_def]
+  simp
+
 end Family
+
+/-! ### The maps along strata -/
+
+variable {t : Triple P}
+
+/-- The map of a map of flow modules `f : W ⟶ W'` along a stratum `s`: the product, in order, of
+the maps `f.app` of the factors of `s`. -/
+def totalObjMap (s : Stratum t) : W.totalObj s ⟶ W'.totalObj s :=
+  totalObjFamilyMap f.app s
+
+/-- The map of a map of flow modules along a stratum is the map along it of its family of
+maps. -/
+lemma totalObjMap_eq (s : Stratum t) : totalObjMap f s = totalObjFamilyMap f.app s := (rfl)
+
+/-- The identity of a flow module is the identity along every stratum. -/
+@[simp]
+lemma totalObjMap_id (s : Stratum t) : totalObjMap (𝟙 W) s = 𝟙 _ := by
+  rw [totalObjMap_eq, totalObjFamilyMap_def,
+    show Hom.app (𝟙 W) = fun t ↦ 𝟙 (W.obj t) from funext (id_app W)]
+  simp
+
+/-- The map along a stratum of a composite of maps of flow modules is the composite of their
+maps along the stratum. -/
+@[simp, reassoc]
+lemma totalObjMap_comp (g : W' ⟶ W'') (s : Stratum t) :
+    totalObjMap (f ≫ g) s = totalObjMap f s ≫ totalObjMap g s := by
+  rw [totalObjMap_eq, totalObjFamilyMap_def,
+    show Hom.app (f ≫ g) = fun t ↦ f.app t ≫ g.app t from funext (comp_app f g)]
+  simp [totalObjMap_eq, totalObjFamilyMap_def]
+
+/-- The maps along strata commute with the product maps that merge two factors. -/
+@[reassoc (attr := simp)]
+lemma totalObjMap_mergeMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    totalObjMap f s ≫ W'.mergeMap s i h₀ h₁ =
+      W.mergeMap s i h₀ h₁ ≫ totalObjMap f (s.merge i h₀ h₁) := by
+  rw [totalObjMap_eq, totalObjMap_eq]
+  exact totalObjFamilyMap_mergeMap (f.isHomOn Set.univ) s i h₀ h₁ (by simp) (by simp)
+
+/-- The maps along strata commute with the face maps that add a vertex. -/
+@[reassoc (attr := simp)]
+lemma totalObjMap_addVertexMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    totalObjMap f s ≫ W'.addVertexMap s hv =
+      W.addVertexMap s hv ≫ totalObjMap f (s.addVertex hv) := by
+  rw [totalObjMap_eq, totalObjMap_eq]
+  exact totalObjFamilyMap_addVertexMap (f.isHomOn Set.univ) s hv (by simp) (by simp)
+
+/-- The maps along strata commute with the maps of flow modules along a chain of strata. -/
+@[reassoc]
+lemma totalObjMap_chainMap {s s' : Stratum t} (c : Stratum.Chain s s') :
+    totalObjMap f s ≫ W'.chainMap c = W.chainMap c ≫ totalObjMap f s' := by
+  rw [totalObjMap_eq, totalObjMap_eq]
+  exact totalObjFamilyMap_chainMap (f.isHomOn Set.univ) c (by simp)
+
+/-- The maps along strata commute with the maps of flow modules between strata. -/
+@[reassoc (attr := simp)]
+lemma totalObjMap_stratumMap {s s' : Stratum t} (h : s ≤ s') :
+    totalObjMap f s ≫ W'.stratumMap h = W.stratumMap h ≫ totalObjMap f s' := by
+  rw [totalObjMap_eq, totalObjMap_eq]
+  exact totalObjFamilyMap_stratumMap (f.isHomOn Set.univ) h (by simp)
+
+/-- On the top stratum of `t`, the map along the stratum is `f.app t`, up to the identifications
+`FlowModule.totalObjTopIso`. -/
+@[reassoc (attr := simp)]
+lemma totalObjMap_totalObjTopIso_hom (t : Triple P) :
+    totalObjMap f (Stratum.top t) ≫ (W'.totalObjTopIso t).hom =
+      (W.totalObjTopIso t).hom ≫ f.app t := by
+  rw [totalObjMap_eq, totalObjFamilyMap_totalObjTopIso_hom]
+
+/-- The maps along strata commute with the total maps:
+`totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t`. -/
+@[reassoc (attr := simp)]
+lemma totalObjMap_totalMap (s : Stratum t) :
+    totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t := by
+  rw [← W.stratumMap_comp_totalObjTopIso_hom s.le_top,
+    ← W'.stratumMap_comp_totalObjTopIso_hom s.le_top, totalObjMap_stratumMap_assoc,
+    Category.assoc, totalObjMap_totalObjTopIso_hom]
+
+variable (t) in
+/-- The natural transformation between the functors on the strata of `t` of two flow modules
+that a map of flow modules `f` gives: its component at a stratum `s` is `totalObjMap f s`. -/
+@[expose, simps]
+noncomputable def totalObjFunctorMap : W.totalObjFunctor t ⟶ W'.totalObjFunctor t where
+  app s := totalObjMap f s
+  naturality _ _ g := (totalObjMap_stratumMap f (leOfHom g)).symm
+
+/-- The identity of a flow module gives the identity natural transformation. -/
+@[simp]
+lemma totalObjFunctorMap_id : totalObjFunctorMap (𝟙 W) t = 𝟙 _ := by
+  ext s
+  exact totalObjMap_id s
+
+/-- A composite of maps of flow modules gives the composite natural transformation. -/
+@[simp]
+lemma totalObjFunctorMap_comp (g : W' ⟶ W'') :
+    totalObjFunctorMap (f ≫ g) t = totalObjFunctorMap f t ≫ totalObjFunctorMap g t := by
+  ext s
+  exact totalObjMap_comp f g s
 
 end FlowModule
 

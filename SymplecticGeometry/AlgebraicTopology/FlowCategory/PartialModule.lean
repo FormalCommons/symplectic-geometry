@@ -48,6 +48,8 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
 * `PartialFlowModule.toPartial_extend`: restricting the extension to a subset `T` of `S` gives
   the restriction of `M` to `T`; hence `PartialFlowModule.toPartial_extend_restrict`: extending
   the restriction to `T` and extending `M` agree on `T`.
+* `PartialFlowModule.support_extend_subset`: the support of the extension by zero lies in the
+  support of every flow module whose support contains `S`.
 
 ## References
 
@@ -447,6 +449,15 @@ theorem toPartial_extend_restrict (hS : Triple.IsFactorConvex S) (hTS : T ⊆ S)
     (hT : Triple.IsFactorConvex T) :
     ((M.restrict hTS).extend hT).toPartial T = (M.extend hS).toPartial T := by
   rw [toPartial_extend hS hTS, toPartial_extend hT subset_rfl, restrict_restrict]
+
+/-- The support of the extension by zero of a partial flow module on `S` lies in the support
+of every flow module whose support contains `S`. -/
+theorem support_extend_subset (hS : Triple.IsFactorConvex S) {W : FlowModule P C}
+    (hSW : S ⊆ W.support IsZero) :
+    (M.extend hS).support IsZero ⊆ W.support IsZero :=
+  (M.extend hS).support_subset IsZero
+    (fun _ ht ↦ hSW (by_contra fun h ↦ ht (M.isZero_extendObj h)))
+    (W.prod_mem_support IsZero) (W.face_mem_support IsZero)
 
 /-- Partial flow modules of cochain complexes of modules extend by zero. -/
 noncomputable example {R : Type v} [CommRing R] {S : Set (Triple P)}

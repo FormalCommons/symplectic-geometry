@@ -89,7 +89,8 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   (`FlowModule.IsNextTriple.isFactorConvex`, `FlowModule.IsNextTriple.isFactorConvex_insert`),
   and the boundary strata at `t` of the extension by zero of `M` have their factors in `S`
   (`FlowModule.IsNextTriple.mem_of_mem_boundaryStrata`), as the support of that extension lies
-  in the support of `W` (`PartialFlowModule.support_extend_subset`).
+  in the support of `W` (`PartialFlowModule.support_extend_subset`, in
+  `FlowCategory/PartialModule.lean`).
 * `PartialFlowModule.Hom.extendApp f`: the maps from the objects of `M.extend hS` to those of
   `W`, which commute with the product and face maps on `S`
   (`PartialFlowModule.Hom.isHomOn_extendApp`).
@@ -483,16 +484,6 @@ open ZeroObject
 
 variable {C : Type*} [Category C] [MonoidalCategory C] [HasZeroObject C] [HasZeroMorphisms C]
   {S : Set (Triple P)} {M : PartialFlowModule P C S} {W : FlowModule P C}
-
-/-- The support of the extension by zero of a partial flow module on `S` lies in the support
-of every flow module whose support contains `S`. -/
-theorem support_extend_subset (hS : Triple.IsFactorConvex S)
-    [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
-    [∀ X : C, (tensorRight X).PreservesZeroMorphisms] (hSW : S ⊆ W.support IsZero) :
-    (M.extend hS).support IsZero ⊆ W.support IsZero :=
-  (M.extend hS).support_subset IsZero
-    (fun _ ht ↦ hSW (by_contra fun h ↦ ht (M.isZero_extendObj h)))
-    (W.prod_mem_support IsZero) (W.face_mem_support IsZero)
 
 namespace Hom
 
