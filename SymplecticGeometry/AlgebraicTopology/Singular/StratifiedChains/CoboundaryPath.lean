@@ -158,15 +158,14 @@ theorem coboundaryPath_comp {a b : DimStep dim} (p : Quiver.Path a b) :
 /-- For a set `T` of strata, the composite of the coboundaries of the restricted lines
 `L.restrictPreimage T` along a chain of strata in `T` is the composite of the coboundaries of `L`
 along the same chain, read in `S`. -/
+@[simp]
 theorem restrictPreimage_coboundaryPath (T : Set S) {a : DimStep (fun t : T ↦ dim t)} :
     ∀ {b : DimStep (fun t : T ↦ dim t)} (p : Quiver.Path a b),
       (L.restrictPreimage T).coboundaryPath p =
         L.coboundaryPath ((DimStep.map Subtype.val (Subtype.val_strictMono _)
           fun _ ↦ rfl).mapPath p)
-  | _, .nil => by rw [coboundaryPath_nil, Prefunctor.mapPath_nil, coboundaryPath_nil]
-  | _, .cons p e => by
-    rw [coboundaryPath_cons, restrictPreimage_coboundaryPath T p, Prefunctor.mapPath_cons,
-      coboundaryPath_cons]
+  | _, .nil => by simp
+  | _, .cons p e => by simp [restrictPreimage_coboundaryPath T p]
 
 end StratumLines
 
