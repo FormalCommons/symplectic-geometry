@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Topology.Category.TopPair
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Maps of topological pairs
@@ -483,7 +484,7 @@ lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y âˆ
 /-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y âˆˆ Y)
     (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_hom_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+  simp
 
 /-- The map of spaces of the inverse of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `B`
 in `Y`. -/
@@ -500,7 +501,7 @@ lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y âˆ
 /-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
 lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y âˆˆ Y)
     (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_inv_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+  simp
 
 variable {W : Set X}
 
