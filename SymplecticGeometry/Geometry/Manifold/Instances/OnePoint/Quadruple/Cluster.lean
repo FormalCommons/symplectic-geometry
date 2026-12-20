@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Compactification.OnePoint.Nhds
 import SymplecticGeometry.Topology.Compactification.OnePoint.ProjectiveLine
 import TauCeti.Algebra.Field.CrossRatio
@@ -367,8 +368,9 @@ theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fi
       with w hw using hinj fun j _ h ↦ hw ⟨j, h⟩
   have heq : (fun w ↦ crossRatio (update x k w 0) (update x k w 1) (update x k w 2)
       (update x k w 3)) =ᶠ[𝓝[≠] w₀] fun w ↦ crossRatioExtend (update x k w) :=
-    hev.mono fun w hw ↦ (crossRatioExtend_of_pairwise_ne (hw.ne (by decide))
-      (hw.ne (by decide)) (hw.ne (by decide))).symm
+    hev.mono fun w hw ↦
+      have ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 hw.injOn
+      (crossRatioExtend_of_pairwise_ne h01 h02 h12).symm
   have hp (m : Fin 4) : Tendsto (fun w ↦ update x k w m) (𝓝[≠] w₀) (𝓝 (update x k w₀ m)) :=
     ((continuous_apply m).comp hc).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   rw [← continuousWithinAt_compl_self, ContinuousWithinAt]
@@ -385,10 +387,10 @@ theorem continuous_crossRatioExtend_update {x : Fin 4 → OnePoint 𝕜} {k : Fi
     exact fun h ↦ hmj (hx hmk hjk h)
   · -- `w₀` meets none of them: the cross ratio is continuous there.
     push Not at hw₀
-    have h := hinj hw₀
-    rw [crossRatioExtend_of_pairwise_ne (h.ne (by decide)) (h.ne (by decide)) (h.ne (by decide))]
-    exact (continuousAt_crossRatio_of_pairwise_ne (h.ne (by decide)) (h.ne (by decide))
-      (h.ne (by decide))).tendsto.comp (tendsto_pi_nhds.2 hp)
+    obtain ⟨h01, h02, h12⟩ := Fin.injOn_compl_singleton_three_iff.1 (hinj hw₀).injOn
+    rw [crossRatioExtend_of_pairwise_ne h01 h02 h12]
+    exact (continuousAt_crossRatio_of_pairwise_ne h01 h02 h12).tendsto.comp
+      (tendsto_pi_nhds.2 hp)
 
 end ProperField
 
