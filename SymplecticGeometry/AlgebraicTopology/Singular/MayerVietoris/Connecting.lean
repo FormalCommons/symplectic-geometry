@@ -57,8 +57,8 @@ pairs, and `TopPair.interPairSndHomeomorph`, are in `Singular/PairMap.lean`.
   `U ∩ V`, as the sum of the images of its two excision preimages.
 * `TopCat.chainComplexMap_toSmallSingularSubcomplex_comp_singularChainComplexπ_eq` and its
   neighbour: the images of the chains of a member of the cover, as small chains, in relative
-  chains; with `TopPair.homologyMap_eq_singularHomologyπ_comp_inv` they give the excision
-  composite on homology.
+  chains; with `TopPair.homologyMap_eq_singularHomologyπ_comp_excisionIso_inv` they give the
+  excision composite on homology.
 
 ## References
 
@@ -204,8 +204,6 @@ theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n :=
         (TopPair.interPair U V).singularHomologyδ R n m h ≫
         SSet.homologyMap (toSSet.map (TopPair.interPairSndIso U V).hom) R m := by
   have hE : interior U ∪ interior V = Set.univ := by rw [hU.interior_eq, hV.interior_eq, hUV]
-  have := (TopPair.singularHomologyExcisionIso R hE n).isIso_hom
-  rw [TopPair.singularHomologyExcisionIso_hom] at this
   have hc := (isPushout_toSSet_inter_smallSingularSubcomplex U V).map
     ((SSet.chainComplexFunctor C).obj R)
   have := TauCeti.isIso_homologyMap_smallSingularChainι R ![U, V] (hU.vecCons hV)
@@ -245,9 +243,8 @@ theorem mayerVietorisδ_eq_singularHomologyδ_left (n m : ℕ) (h : m + 1 = n :=
     hφψ g
     (hgr.trans ((Category.id_comp _).symm.trans
       (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm))) hgb n m h
-  rw [TopPair.homologyMap_eq_singularHomologyπ_comp_inv R _ _ g hg,
+  rw [TopPair.homologyMap_eq_singularHomologyπ_comp_excisionIso_inv R hE _ g hg,
     TopPair.singularHomologyπFst_eq] at key
-  simp only [← TopPair.singularHomologyExcisionIso_hom R hE n, IsIso.Iso.inv_hom] at key
   refine (cancel_epi (SSet.homologyMap (X.smallSingularSubcomplex ![U, V]).ι R n)).1 ?_
   rw [homologyMap_ι_comp_mayerVietorisδ R hU hV hUV n m h]
   have he : SSet.homologyMap (toSSet.map (TopPair.interPairSndIso U V).inv) R m ≫
@@ -272,8 +269,6 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
           ofHom (Homeomorph.setCongr (Set.inter_comm V U)).toContinuousMap)) R m) := by
   have hE : interior V ∪ interior U = Set.univ := by
     rw [hU.interior_eq, hV.interior_eq, Set.union_comm, hUV]
-  have := (TopPair.singularHomologyExcisionIso R hE n).isIso_hom
-  rw [TopPair.singularHomologyExcisionIso_hom] at this
   have := TauCeti.isIso_homologyMap_smallSingularChainι R ![U, V] (hU.vecCons hV)
     ((U.iUnion_vecCons_pair V).trans hUV) n
   have hc := (isPushout_toSSet_inter_smallSingularSubcomplex U V).map
@@ -319,9 +314,8 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
     (TopPair.toSSetPair.obj (TopPair.interPair V U)) (toSSet.map E.inv) (𝟙 _) hφψ g hgr
     (hgb.trans ((Category.id_comp _).symm.trans
       (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _).symm))) n m h
-  rw [TopPair.homologyMap_eq_singularHomologyπ_comp_inv R _ _ g hg,
+  rw [TopPair.homologyMap_eq_singularHomologyπ_comp_excisionIso_inv R hE _ g hg,
     TopPair.singularHomologyπFst_eq] at key
-  simp only [← TopPair.singularHomologyExcisionIso_hom R hE n, IsIso.Iso.inv_hom] at key
   refine (cancel_epi (SSet.homologyMap (X.smallSingularSubcomplex ![U, V]).ι R n)).1 ?_
   rw [homologyMap_ι_comp_mayerVietorisδ R hU hV hUV n m h]
   have he : SSet.homologyMap (toSSet.map E.inv) R m ≫ SSet.homologyMap (toSSet.map E.hom) R m =
