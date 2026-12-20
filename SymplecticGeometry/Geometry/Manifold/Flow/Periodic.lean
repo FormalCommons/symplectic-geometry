@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.Flow.Periodic
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 
 /-!
 # Periodic solutions are fixed by the flow over one period
@@ -17,6 +18,10 @@ At `s = 0` this says that the return map `φ_{T, 0}` fixes `γ 0`
 (`TauCeti.timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions`). Tau Ceti's
 `TauCeti.periodicSolutionsEquivFixedPoints` gives the converse correspondence for the forward
 flow of a periodic field; here neither `X` need be periodic nor the flow be complete.
+
+A periodic solution of a `C^n` field is moreover a `C^n` curve
+(`TauCeti.contMDiff_of_mem_periodicSolutions`), by Tau Ceti's
+`TauCeti.contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent`.
 -/
 
 public section
@@ -49,5 +54,14 @@ theorem timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions
     {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) :
     timeDependentFlowOf X T 0 (γ 0) = γ 0 := by
   simpa only [zero_add] using timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions hX hγ 0
+
+omit [T2Space M] in
+/-- **Periodic solutions are as smooth as the field.** On a boundaryless manifold, a `T`-periodic
+solution `γ` of a time-dependent vector field `X` of class `C^n` is a `C^n` curve. -/
+theorem contMDiff_of_mem_periodicSolutions {n : ℕ∞} [IsManifold I n M]
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) : ContMDiff 𝓘(ℝ, ℝ) I n γ :=
+  contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX (mem_periodicSolutions.1 hγ).1
 
 end TauCeti

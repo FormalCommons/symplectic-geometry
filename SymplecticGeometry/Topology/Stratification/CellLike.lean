@@ -62,7 +62,8 @@ boundary `(U, B)` of dimension `n`.
   (`TauCeti.IsManifoldBoundaryPair.le_of_mem_nhdsWithin`).
 * So `B` is the part of `U` over the lower closure of the boundary faces
   (`TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`), a manifold of dimension `n - 1` without
-  boundary, cell-like stratified by that lower set. Counting there, a
+  boundary (`TauCeti.IsCellLikeOn.isManifoldBoundaryPair_preimage_lowerClosure`), cell-like
+  stratified by that lower set (`TauCeti.IsCellLikeOn.restrictPreimage`). Counting there, a
   point of `B` in a stratum of dimension `n - 2` lies below exactly two boundary faces
   (`TauCeti.IsCellLikeOn.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two`).
 
@@ -251,6 +252,20 @@ theorem inter_preimage_lowerClosure_eq (h : IsCellLikeOn σ U dim) (hσ : IsStra
   exact ⟨fun ⟨hyU, z, hzB, hd, hyz⟩ ↦ h.inter_preimage_Iic_subset_of_mem hσ hM hzB hd ⟨hyU, hyz⟩,
     fun hyB ↦ ⟨hM.subset hyB, h.exists_mem_le_of_mem hσ hM hyB⟩⟩
 
+/-- **The boundary as a manifold without boundary over a lower set of strata.** In a cell-like
+stratification by a finite poset on a manifold with boundary `(U, B)` of dimension `n`, let `T` be
+the lower closure of the strata of dimension `n - 1` that meet `B`. Then the part of `U` in
+`σ ⁻¹' T`, read in `σ ⁻¹' T` as a space of its own, is a manifold of dimension `n - 1` with empty
+boundary: it is `B`, by `TauCeti.IsCellLikeOn.inter_preimage_lowerClosure_eq`. -/
+theorem isManifoldBoundaryPair_preimage_lowerClosure (h : IsCellLikeOn σ U dim)
+    (hσ : IsStratification σ) (hM : IsManifoldBoundaryPair U B n) :
+    IsManifoldBoundaryPair
+      (Subtype.val ⁻¹' U : Set (σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n}))) ∅
+      (n - 1) := by
+  have := ((h.inter_preimage_lowerClosure_eq hσ hM).symm ▸ hM.boundary).preimage_subtypeVal
+    (Z := σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n})) inter_subset_right
+  rwa [preimage_inter, Subtype.coe_preimage_self, inter_univ, preimage_empty] at this
+
 /-- **Two boundary faces above a stratum of codimension two in the boundary.** In a cell-like
 stratification by a finite poset on a manifold with boundary `(U, B)` of dimension `n`, let
 `x ∈ B` lie in a stratum of dimension `n - 2`. Then exactly two strata `t` above `σ x` have
@@ -272,10 +287,8 @@ theorem ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two (h : IsCellLikeOn σ U dim)
   -- The boundary `B` is the part of `U` lying over `L`.
   have hBL : U ∩ σ ⁻¹' L = B := h.inter_preimage_lowerClosure_eq hσ hM
   let x' : σ ⁻¹' L := ⟨x, (hBL.symm ▸ hxB : x ∈ U ∩ σ ⁻¹' L).2⟩
-  have hU : IsManifoldBoundaryPair (Subtype.val ⁻¹' U : Set (σ ⁻¹' L)) ∅ (n - 1) := by
-    have := (hBL ▸ hM.boundary).preimage_subtypeVal (Z := σ ⁻¹' L) inter_subset_right
-    rwa [preimage_inter, Subtype.coe_preimage_self, inter_univ, preimage_empty] at this
-  have hcount := (h.restrictPreimage hL).ncard_Ioi_eq_two (hσ.restrictPreimage L) hU (x := x')
+  have hcount := (h.restrictPreimage hL).ncard_Ioi_eq_two (hσ.restrictPreimage L)
+    (h.isManifoldBoundaryPair_preimage_lowerClosure hσ hM) (x := x')
     hx (notMem_empty _) (by simp [x']; omega)
   -- The strata of `L` above `σ x` are the boundary faces above `σ x`.
   have himage : Subtype.val '' Ioi (L.restrictPreimage σ x') =
@@ -446,6 +459,18 @@ lower closure of the strata of dimension `n - 1` that meet `B`. -/
 theorem preimage_lowerClosure_eq (h : IsCellLike σ dim) (hM : IsManifoldBoundaryPair univ B n) :
     σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n}) = B := by
   simpa using h.isCellLikeOn_univ.inter_preimage_lowerClosure_eq h.isStratification hM
+
+/-- **The boundary as a manifold without boundary over a lower set of strata.** In a cell-like
+stratification by a finite poset of a manifold with boundary `(X, B)` of dimension `n`, let `T` be
+the lower closure of the strata of dimension `n - 1` that meet `B`. Then `σ ⁻¹' T`, which is `B`
+(`TauCeti.IsCellLike.preimage_lowerClosure_eq`), is as a space of its own a manifold of dimension
+`n - 1` with empty boundary. -/
+theorem isManifoldBoundaryPair_univ_preimage_lowerClosure (h : IsCellLike σ dim)
+    (hM : IsManifoldBoundaryPair univ B n) :
+    IsManifoldBoundaryPair
+      (univ : Set (σ ⁻¹' lowerClosure (σ '' {z ∈ B | dim (σ z) + 1 = n}))) ∅ (n - 1) := by
+  simpa using h.isCellLikeOn_univ.isManifoldBoundaryPair_preimage_lowerClosure
+    h.isStratification hM
 
 /-- **Two boundary faces above a stratum of codimension two in the boundary.** In a cell-like
 stratification by a finite poset of a manifold with boundary `(X, B)` of dimension `n`, let
