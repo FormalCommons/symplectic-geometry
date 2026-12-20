@@ -30,6 +30,9 @@ sequence; for the equivariant chains of `Circle/Chains/Basic.lean` this is
 * `SymplecticGeometry.CirclePair.sndPairHom P : sndPair P ⟶ fstPair P` and
   `SymplecticGeometry.CirclePair.fstPairHom P : fstPair P ⟶ P`: on ambient spaces, the embedding
   of `Y'` and the identity of `Y` (`fst_forget_map_sndPairHom`, `fst_forget_map_fstPairHom`).
+* `SymplecticGeometry.CirclePair.fstPairOfIsoOfSpace Y S hS : fstPair (of Y S hS) ≅ ofSpace Y`:
+  for the circle pair `(Y, S)`, the pair `(Y, ∅)` is the absolute circle pair of `Y`, so that an
+  equivariant map out of `Y` gives a morphism out of `fstPair (of Y S hS)`.
 -/
 
 public noncomputable section
@@ -187,6 +190,87 @@ lemma fst_forget_map_sndPairHom_comp_fstPairHom :
     TopPair.Hom.fst (forget.map (sndPairHom P ≫ fstPairHom P)) = (forget.obj P).map := by
   rw [Functor.map_comp, TopPair.Hom.fst_comp, fst_forget_map_sndPairHom, fst_forget_map_fstPairHom]
   exact Category.comp_id _
+
+section Of
+
+variable (Y : TopCat.{u}) [MulAction Circle Y] [ContinuousSMul Circle Y] (S : Set Y)
+  (hS : ∀ g : Circle, Set.MapsTo (g • ·) S S)
+
+/-- In the circle pair `(Y, ∅)` of `(Y, S)` and in `ofSpace Y`, `Circle` acts by the same maps of
+pairs. -/
+lemma act_fstPair_of (g : Circle) :
+    act (fstPair (of Y S hS)) g = act (ofSpace Y) g :=
+  TopPair.hom_ext_of_fst _ <| TopCat.ext fun x ↦
+    ((fst_act_fstPair_apply _ g x).trans (of_act_fst_apply Y S hS g x)).trans
+      (ofSpace_act_fst_apply Y g x).symm
+
+/-- For the circle pair `(Y, S)`, its circle pair `(Y, ∅)` is the absolute circle pair
+`ofSpace Y`; on ambient spaces, the isomorphism and its inverse are the identity of `Y`
+(`fst_forget_map_fstPairOfIsoOfSpace_hom_apply`, `fst_forget_map_fstPairOfIsoOfSpace_inv_apply`).
+Composed with `ofSpaceHom`, it turns a continuous map `Y ⟶ Z` that commutes with the actions of
+`Circle` into a morphism `fstPair (of Y S hS) ⟶ ofSpace Z`. -/
+def fstPairOfIsoOfSpace : fstPair (of Y S hS) ≅ ofSpace Y where
+  hom := homMk (𝟙 (TopPair.ofSubset (∅ : Set Y))) fun g ↦
+    (Category.comp_id _).trans ((act_fstPair_of Y S hS g).trans (Category.id_comp _).symm)
+  inv := homMk (𝟙 (TopPair.ofSubset (∅ : Set Y))) fun g ↦
+    (Category.comp_id _).trans
+      ((act_fstPair_of Y S hS g).symm.trans (Category.id_comp _).symm)
+  hom_inv_id := forget.map_injective <| (forget.map_comp _ _).trans <|
+    (congrArg₂ (· ≫ ·) (forget_map_homMk (P := fstPair (of Y S hS)) (Q := ofSpace Y) _ _)
+      (forget_map_homMk (P := ofSpace Y) (Q := fstPair (of Y S hS)) _ _)).trans <|
+    (Category.comp_id _).trans (forget.map_id (fstPair (of Y S hS))).symm
+  inv_hom_id := forget.map_injective <| (forget.map_comp _ _).trans <|
+    (congrArg₂ (· ≫ ·) (forget_map_homMk (P := ofSpace Y) (Q := fstPair (of Y S hS)) _ _)
+      (forget_map_homMk (P := fstPair (of Y S hS)) (Q := ofSpace Y) _ _)).trans <|
+    (Category.comp_id _).trans (forget.map_id (ofSpace Y)).symm
+
+/-- The map of pairs underlying `fstPairOfIsoOfSpace Y S hS` is the identity of `(Y, ∅)`. -/
+lemma forget_map_fstPairOfIsoOfSpace_hom :
+    forget.map (fstPairOfIsoOfSpace Y S hS).hom = 𝟙 (TopPair.ofSubset (∅ : Set Y)) :=
+  forget_map_homMk _ _
+
+/-- The map of pairs underlying the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of
+`(Y, ∅)`. -/
+lemma forget_map_fstPairOfIsoOfSpace_inv :
+    forget.map (fstPairOfIsoOfSpace Y S hS).inv = 𝟙 (TopPair.ofSubset (∅ : Set Y)) :=
+  forget_map_homMk _ _
+
+/-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
+@[simp]
+lemma fst_forget_map_fstPairOfIsoOfSpace_hom_apply (x : Y) :
+    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).hom) x = x :=
+  (congrArg (fun f ↦ TopPair.Hom.fst f x) (forget_map_fstPairOfIsoOfSpace_hom Y S hS)).trans
+    (by rw [TopPair.Hom.fst_id]; exact TopCat.id_app _ x)
+
+/-- On ambient spaces, the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
+@[simp]
+lemma fst_forget_map_fstPairOfIsoOfSpace_inv_apply (x : Y) :
+    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x = x :=
+  (congrArg (fun f ↦ TopPair.Hom.fst f x) (forget_map_fstPairOfIsoOfSpace_inv Y S hS)).trans
+    (by rw [TopPair.Hom.fst_id]; exact TopCat.id_app _ x)
+
+/-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`, read through
+`ofHomeomorph` and `ofSpaceHomeomorph`. Unlike `fst_forget_map_fstPairOfIsoOfSpace_hom_apply`,
+this applies to `x` typed as a point of the ambient space of `forget.obj (fstPair (of Y S hS))`. -/
+@[simp]
+lemma fst_forget_map_fstPairOfIsoOfSpace_hom_apply' (x : (forget.obj (fstPair (of Y S hS))).fst) :
+    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).hom) x =
+      (ofSpaceHomeomorph Y).symm (ofHomeomorph Y S hS x) :=
+  (fst_forget_map_fstPairOfIsoOfSpace_hom_apply Y S hS x).trans
+    ((ofSpaceHomeomorph_symm_apply Y _).trans (ofHomeomorph_apply Y S hS x)).symm
+
+/-- On ambient spaces, the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`, read
+through `ofSpaceHomeomorph` and `ofHomeomorph`. Unlike
+`fst_forget_map_fstPairOfIsoOfSpace_inv_apply`, this applies to `x` typed as a point of the
+ambient space of `forget.obj (ofSpace Y)`. -/
+@[simp]
+lemma fst_forget_map_fstPairOfIsoOfSpace_inv_apply' (x : (forget.obj (ofSpace Y)).fst) :
+    TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x =
+      (ofHomeomorph Y S hS).symm (ofSpaceHomeomorph Y x) := by
+  rw [ofHomeomorph_symm_apply, ofSpaceHomeomorph_apply]
+  exact fst_forget_map_fstPairOfIsoOfSpace_inv_apply Y S hS x
+
+end Of
 
 end CirclePair
 
