@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Manifold.TubularNeighborhood.Normalized
-public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.Basic
 public import TauCeti.Topology.VectorBundle.Thom.Tube.Basic
 public import TauCeti.Topology.VectorBundle.Orientation.EulerClass
 
@@ -27,7 +27,7 @@ relative class `u ∈ Hⁿ(ν, ν ∖ 0)` therefore defines a class
 `TauCeti.SmoothEmbedding.relDualClassOf f hn hdim hf u ∈ Hⁿ(X, X ∖ f(Z))`, and its image
 `dualClassOf f hn hdim hf u ∈ Hⁿ(X)`, its tubular extension. They are linear in `u`. For an
 orientation `o` of `ν` and the canonical Thom class `o.canonicalThomClass hr` of
-`SymplecticGeometry/Topology/VectorBundle/Orientation/ThomClass.lean`, with coefficients
+`SymplecticGeometry/Topology/VectorBundle/Orientation/ThomClass/Basic.lean`, with coefficients
 `ULift ℤ`, these are `relDualClass f hn hdim hf o hr` and the *dual class*
 `dualClass f hn hdim hf o hr ∈ Hʳ(X; ℤ)` of the oriented submanifold, `r` its codimension.
 
