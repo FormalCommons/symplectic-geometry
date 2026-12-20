@@ -157,7 +157,7 @@ in `M^{≤t}` at `p`. Read on the homology of the chains of `σ p` in degree `j`
 `stratifiedChainsHomologyIso`, the map induced by `stratifiedChainsToPointComplSingularChains` for
 `M` to
 `Hᵢ₊ⱼ₊₁(M, M \ {p}; R)` is `(-1) ^ (i + j + 1)` times: the map induced by the inverse of
-`stratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`; then
+`pointStratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`; then
 `stratifiedChainsHomologyIso` for `M^{<t}`, a manifold without boundary of dimension `dim t - 1`
 (`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`), in column `i`; then the map
 induced by `closedStratumBoundaryToBoundaryPointSingularChains` and the change of coefficients along
@@ -173,8 +173,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
         homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he)
           (i + j + 1) =
       ((-1 : ℤ) ^ (i + j + 1)) •
-        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p
-            (L.line ((Iio t).restrictPreimage σ p)) ((Iio t).restrictPreimage σ p)).inv j ≫
+        (homologyMap (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom ≫
