@@ -31,6 +31,9 @@ The components of Mathlib's `ComplexShape.Embedding.extendFunctorCompEvalIso` an
 are the isomorphisms `HomologicalComplex.extendXIso` and their inverses
 (`ComplexShape.Embedding.extendFunctorCompEvalIso_hom_app`,
 `ComplexShape.Embedding.extendFunctorCompEvalIso_inv_app`).
+
+Homotopies that commute with chain maps in each pair of degrees still do after Mathlib's extension
+`Homotopy.extend`, with the extended chain maps (`Homotopy.extendMap_f_comp_extend_hom`).
 -/
 
 public section
