@@ -14,7 +14,7 @@ public import Mathlib.CategoryTheory.Monoidal.ExternalProduct.Basic
 public import TauCeti.Algebra.Homology.OrderedCech.IntervalDiagram
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Cochain
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.FlagSum
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 public import SymplecticGeometry.Order.Interval.Basic
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Data.Finset.Sort
