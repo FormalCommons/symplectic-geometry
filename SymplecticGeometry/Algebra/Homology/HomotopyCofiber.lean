@@ -38,9 +38,9 @@ first component `z ≫ fstX φ i j hij`, without a sign
 component is a cycle of `F` (`HomologicalComplex.homotopyCofiber.comp_fstX_comp_d_eq_zero`).
 It follows from Mathlib's description of the connecting morphism on cycles
 (`CategoryTheory.ShortComplex.ShortExact.δ_eq`), applied to the lift of `z` through `inlX`.
-Since Tau Ceti's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
-morphism of arrows `α` keeps first components up to `α.left`
-(`HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
+Since Mathlib's map of cones `HomologicalComplex.homotopyCofiber.mapArrowHom` induced by a
+morphism of arrows `α` keeps first components up to `α.left` (Tau Ceti's
+`HomologicalComplex.homotopyCofiber.mapArrowHom_f_fstX`), the isomorphism is natural in the
 arrow (`HomologicalComplex.homotopyCofiber.homologyMap_mapArrowHom_comp_homologyIsoOfAcyclic_hom`).
 
 Finally, let `S` be a short exact sequence of complexes with acyclic middle term and
@@ -55,6 +55,18 @@ public section
 noncomputable section
 
 open CategoryTheory Limits ZeroObject
+
+namespace HomologicalComplex
+
+/-- Lifting the inclusion `K.iCycles i` of the cycles of a complex `K` in degree `i` back to the
+cycles gives the identity of `K.cycles i`. -/
+@[simp]
+theorem liftCycles_iCycles {C ι : Type*} [Category* C] [HasZeroMorphisms C] {c : ComplexShape ι}
+    (K : HomologicalComplex C c) (i j : ι) [K.HasHomology i] (hj : c.next i = j) :
+    K.liftCycles (K.iCycles i) j hj (K.iCycles_d i j) = 𝟙 _ := by
+  rw [← cancel_mono (K.iCycles i), liftCycles_i, Category.id_comp]
+
+end HomologicalComplex
 
 namespace HomologicalComplex.homotopyCofiber
 
@@ -176,8 +188,7 @@ theorem homologyπ_homologyIsoOfAcyclic_hom (hc : ∀ j, ∃ i, c.Rel i j) (hG :
   let K := homotopyCofiber φ
   have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
   rw [← liftCycles_homologyπ_homologyIsoOfAcyclic_hom φ hc hG hij _ hz k hk,
-    show K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz = 𝟙 _ by
-      rw [← cancel_mono (K.iCycles i)]; simp, Category.id_comp]
+    liftCycles_iCycles, Category.id_comp]
 
 /-- The isomorphism `homologyIsoOfAcyclic` is natural in the arrow: for a morphism of arrows
 `α` from `φ : F ⟶ G` to `φ' : F' ⟶ G'` with `G` and `G'` acyclic, the map induced in homology
@@ -222,8 +233,7 @@ theorem homologyMap_desc_comp_δ {F : HomologicalComplex C c}
   let K := homotopyCofiber (g ≫ S.f)
   have hz : K.iCycles i ≫ K.d i j = 0 := K.iCycles_d i j
   have e : K.homologyπ i = K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz ≫ K.homologyπ i := by
-    rw [show K.liftCycles (K.iCycles i) j (c.next_eq' hij) hz = 𝟙 _ by
-      rw [← cancel_mono (K.iCycles i)]; simp, Category.id_comp]
+    rw [liftCycles_iCycles, Category.id_comp]
   -- the component of the boundary of a cycle in `S.X₂` vanishes
   have hx₁ : (-(K.iCycles i ≫ fstX (g ≫ S.f) i j hij ≫ g.f j)) ≫ S.f.f j =
       (K.iCycles i ≫ sndX (g ≫ S.f) i) ≫ S.X₂.d i j := by
