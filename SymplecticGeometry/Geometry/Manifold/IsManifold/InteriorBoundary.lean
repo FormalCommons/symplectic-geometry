@@ -230,6 +230,12 @@ theorem interiorUnionInteriorOpens_boundary : I.interiorUnionInteriorOpens M (I.
     · exact Or.inl h
     · exact Or.inr ⟨⟨x, h⟩, by simp, rfl⟩
 
+variable (I M) in
+/-- For `N = ∅`, the open set `I.interiorUnionInteriorOpens M N` is the interior of `M`. -/
+@[simp]
+theorem interiorUnionInteriorOpens_empty : I.interiorUnionInteriorOpens M ∅ = I.interiorOpens M :=
+  SetLike.coe_injective (by simp)
+
 /-- Two models on finite-dimensional spaces that give `M` the same interior give it the same
 boundary, its complement. -/
 theorem boundary_eq_of_interiorOpens_eq {E' H' : Type*} [NormedAddCommGroup E']

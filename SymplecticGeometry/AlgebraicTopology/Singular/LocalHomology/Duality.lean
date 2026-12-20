@@ -32,6 +32,15 @@ Proposition A.5.4), and that K-sheaf is the K-presheaf of `f_! i^* j_! j^* 𝔬`
 Čech cohomology of the K-presheaf of a presheaf is its open-cover Čech cohomology (Tau Ceti's
 `TopCat.Presheaf.compactCoverCechCohomologyIso`, Pardon's Lemma A.4.11).
 
+For `N = ∅` the cone is the chains `C_(n + 1 - •)(M, M ∖ X)`, whose cohomology in degree `p` is
+the local homology `H_(n + 1 - p)(M, M ∖ X)` (`relativeConeKPresheafEmptyHomologyIso`), and `W`
+is the interior of `M`. When `M` is also charted on the half-space of `E` where a nonzero
+functional is nonnegative (that functional is the `f` of the statements for `N = ∅`, and `ι`
+there is the inclusion `X → OnePoint X`), the sheaf `j_! j^* 𝔬` is the orientation sheaf
+`𝔬_(M rel ∂)` of `M` relative to its boundary (`relativeConeOrientationSheafEmptyIso`). So
+`Hₘ(M, M ∖ X)` is the Čech cohomology in degree `n + 1 - m` of `ι_! i^* 𝔬_(M rel ∂)` on
+`OnePoint X`, and that cohomology vanishes in the degrees above `n + 1`, where the chains do.
+
 Pardon defines Čech cohomology with compact supports as a colimit over the compact subsets of
 `X` of Čech cohomology with supports in them, and passes to the one-point compactification by his
 Lemma A.4.7, which neither the library nor Tau Ceti proves; the statements here take the
@@ -44,6 +53,17 @@ cohomology on `OnePoint X`.
   degree `p` of the K-presheaf of `f_! i^* j_! j^* 𝔬` on `OnePoint X`.
 * `SymplecticGeometry.relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology`: the
   same with the open-cover Čech cohomology of `f_! i^* j_! j^* 𝔬` on `OnePoint X`.
+* `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology`: for `N = ∅` and `m + p = n + 1`,
+  the local homology `Hₘ(M, M ∖ X)` is the compact-cover Čech cohomology in degree `p` of the
+  K-presheaf of `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`, and
+  `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_cechCohomology` the same with
+  open-cover Čech cohomology.
+
+## Main results
+
+* `SymplecticGeometry.isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf` and
+  `SymplecticGeometry.isZero_cechCohomology_onePointOrientationRelBoundarySheaf`: the Čech
+  cohomology of `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X` vanishes in degrees above `n + 1`.
 
 ## References
 
@@ -55,7 +75,7 @@ public section
 
 noncomputable section
 
-open CategoryTheory Opposite TopologicalSpace TauCeti.Topology
+open CategoryTheory Limits Opposite TopologicalSpace TauCeti.Topology
 open scoped Manifold
 
 universe w
@@ -135,6 +155,153 @@ lemma relativeConeHomologyIsoCompactCoverCechCohomology_cechCohomology_def
       relativeConeHomologyIsoCompactCoverCechCohomology k hE hI hX hN p ≪≫
         (relativeConeOrientationSheaf n X N I k).presheaf.compactCoverCechCohomologyIso p :=
   (rfl)
+
+/-! ### The case `N = ∅` -/
+
+section Empty
+
+variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- For `N = ∅`, under the hypotheses of `localHomologyIsoCompactCoverCechCohomology` and for
+`p : ℕ`, the cohomology in degree `p` of the global sections of the relative cone
+`relativeConeKPresheaf (ModuleCat.of k k) X ∅ (n + 1)` on `OnePoint X` is isomorphic to the
+compact-cover Čech cohomology in degree `p` of the K-presheaf of
+`onePointOrientationRelBoundarySheaf X k hf = ι_! i^* 𝔬_(M rel ∂)`: it is
+`relativeConeHomologyIsoCompactCoverCechCohomology` followed by
+`relativeConeOrientationSheafEmptyIso`. -/
+def relativeConeEmptyHomologyIsoCompactCoverCechCohomology (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) (p : ℕ) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
+    ((relativeConeKPresheaf (ModuleCat.of k k) X ∅ (n + 1)).obj (op ⊤)).homology p ≅
+      (compactCoverCechCohomology (TopCat.of (OnePoint X)) (ModuleCat.{w} k) p).obj
+        (onePointOrientationRelBoundarySheaf X k hf).presheaf.toKPresheaf :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  relativeConeHomologyIsoCompactCoverCechCohomology k hE hI hX (isTameBoundarySubset_empty n M)
+      p ≪≫
+    (compactCoverCechCohomology _ _ p).mapIso (TopCat.Presheaf.toKPresheafFunctor.mapIso
+      ((sheafToPresheaf _ _).mapIso (relativeConeOrientationSheafEmptyIso X k hf hI)))
+
+lemma relativeConeEmptyHomologyIsoCompactCoverCechCohomology_def (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) (p : ℕ) :
+    relativeConeEmptyHomologyIsoCompactCoverCechCohomology k hf hE hI hX p =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      relativeConeHomologyIsoCompactCoverCechCohomology k hE hI hX
+          (isTameBoundarySubset_empty n M) p ≪≫
+        (compactCoverCechCohomology _ _ p).mapIso (TopCat.Presheaf.toKPresheafFunctor.mapIso
+          ((sheafToPresheaf _ _).mapIso (relativeConeOrientationSheafEmptyIso X k hf hI))) :=
+  (rfl)
+
+/-- **Poincaré–Lefschetz duality for a closed subset.** For a closed subset `X` of a Hausdorff
+`(n + 1)`-manifold with boundary `M`, also charted on a half-space `{x | 0 ≤ f x}` of a space `E`
+of dimension `n + 1` with `f ≠ 0` and the same interior, a ring `k`, and `m p : ℕ` with
+`m + p = n + 1`, the local homology `Hₘ(M, M ∖ X; k)` is isomorphic to the compact-cover Čech
+cohomology in degree `p` of the K-presheaf of the sheaf
+`onePointOrientationRelBoundarySheaf X k hf = ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`. Here
+`𝔬_(M rel ∂) = orientationRelBoundarySheaf k M hf` is the orientation sheaf of `M` relative to
+its boundary, `i : X → M` and `ι : X → OnePoint X` are the inclusions. In the degrees `p > n + 1`
+that no `m` reaches, the right side vanishes
+(`isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf`).
+
+This is the case `N = ∅` of `relativeConeHomologyIsoCompactCoverCechCohomology`, the first
+statement of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)], with Čech cohomology
+with compact supports taken on the one-point compactification `OnePoint X`, with coefficients
+extended by zero, rather than as Pardon's colimit over the compact subsets of `X`.
+
+Milestone: *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`), the case
+`N = ∅`. -/
+def localHomologyIsoCompactCoverCechCohomology (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {m p : ℕ}
+    (h : m + p = n + 1) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
+    TauCeti.localHomology (ModuleCat.of k k) X m ≅
+      (compactCoverCechCohomology (TopCat.of (OnePoint X)) (ModuleCat.{w} k) p).obj
+        (onePointOrientationRelBoundarySheaf X k hf).presheaf.toKPresheaf :=
+  (relativeConeKPresheafEmptyHomologyIso (ModuleCat.of k k) (X := X) (n + 1) m
+      (by omega)).symm ≪≫
+    relativeConeEmptyHomologyIsoCompactCoverCechCohomology k hf hE hI hX p
+
+lemma localHomologyIsoCompactCoverCechCohomology_def (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {m p : ℕ}
+    (h : m + p = n + 1) :
+    localHomologyIsoCompactCoverCechCohomology k hf hE hI hX h =
+      (relativeConeKPresheafEmptyHomologyIso (ModuleCat.of k k) (X := X) (n + 1) m
+          (by omega)).symm ≪≫
+        relativeConeEmptyHomologyIsoCompactCoverCechCohomology k hf hE hI hX p :=
+  (rfl)
+
+/-- **The dual of local homology vanishes above the dimension.** Under the hypotheses of
+`localHomologyIsoCompactCoverCechCohomology`, the compact-cover Čech cohomology in degree
+`p > n + 1` of the K-presheaf of `onePointOrientationRelBoundarySheaf X k hf` on `OnePoint X`
+vanishes: it is the cohomology in degree `p` of the global sections of the relative cone with
+`N = ∅`, the chains `C_(n + 1 - •)(M, M ∖ X)`, which vanish there. -/
+theorem isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {p : ℕ}
+    (hp : n + 1 < p) :
+    have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+    have := hX.weaklyLocallyCompactSpace
+    IsZero ((compactCoverCechCohomology (TopCat.of (OnePoint X)) (ModuleCat.{w} k) p).obj
+      (onePointOrientationRelBoundarySheaf X k hf).presheaf.toKPresheaf) :=
+  (exactAt_relativeConeKPresheaf_empty_obj_top (ModuleCat.of k k) (X := X) (n + 1)
+    (by omega)).isZero_homology.of_iso
+      (relativeConeEmptyHomologyIsoCompactCoverCechCohomology k hf hE hI hX p).symm
+
+/-- **Poincaré–Lefschetz duality for a closed subset, with open-cover Čech cohomology.** Under
+the hypotheses of `localHomologyIsoCompactCoverCechCohomology`, for `m + p = n + 1` the local
+homology `Hₘ(M, M ∖ X; k)` is isomorphic to the Čech cohomology in degree `p`, for open covers,
+of the sheaf `onePointOrientationRelBoundarySheaf X k hf = ι_! i^* 𝔬_(M rel ∂)` on
+`OnePoint X`. -/
+def localHomologyIsoCompactCoverCechCohomology_cechCohomology (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {m p : ℕ} (h : m + p = n + 1) :
+    TauCeti.localHomology (ModuleCat.of k k) X m ≅
+      (cechCohomology (TopCat.of (OnePoint X)) (ModuleCat.{w} k) p).obj
+        (onePointOrientationRelBoundarySheaf X k hf).presheaf :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  localHomologyIsoCompactCoverCechCohomology k hf hE hI hX h ≪≫
+    (onePointOrientationRelBoundarySheaf X k hf).presheaf.compactCoverCechCohomologyIso p
+
+lemma localHomologyIsoCompactCoverCechCohomology_cechCohomology_def (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {m p : ℕ} (h : m + p = n + 1) :
+    localHomologyIsoCompactCoverCechCohomology_cechCohomology k hf hE hI hX h =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
+      localHomologyIsoCompactCoverCechCohomology k hf hE hI hX h ≪≫
+        (onePointOrientationRelBoundarySheaf X k hf).presheaf.compactCoverCechCohomologyIso p :=
+  (rfl)
+
+/-- Under the hypotheses of `localHomologyIsoCompactCoverCechCohomology`, the Čech cohomology in
+degree `p > n + 1`, for open covers, of `onePointOrientationRelBoundarySheaf X k hf` on
+`OnePoint X` vanishes. -/
+theorem isZero_cechCohomology_onePointOrientationRelBoundarySheaf (hf : f ≠ 0)
+    (hE : Module.finrank ℝ E = n + 1)
+    (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
+    (hX : IsClosed X) {p : ℕ} (hp : n + 1 < p) :
+    IsZero ((cechCohomology (TopCat.of (OnePoint X)) (ModuleCat.{w} k) p).obj
+      (onePointOrientationRelBoundarySheaf X k hf).presheaf) :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
+  (isZero_compactCoverCechCohomology_onePointOrientationRelBoundarySheaf k hf hE hI hX hp).of_iso
+    ((onePointOrientationRelBoundarySheaf X k hf).presheaf.compactCoverCechCohomologyIso p).symm
+
+end Empty
 
 end SymplecticGeometry
 

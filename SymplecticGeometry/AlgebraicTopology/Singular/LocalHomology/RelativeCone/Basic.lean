@@ -364,6 +364,12 @@ variable {X}
 lemma relativeConeSupport_bot : relativeConeSupport X ⊥ = ∅ := by
   rw [relativeConeSupport_apply, Compacts.coe_bot, preimage_empty, image_empty]
 
+/-- The subset `K ∩ X` of `M` for `K` the whole one-point compactification is `X`. -/
+@[simp]
+lemma relativeConeSupport_top : relativeConeSupport X ⊤ = X := by
+  ext x
+  simp [← SetLike.mem_coe]
+
 @[simp]
 lemma relativeConeSupport_sup (K L : Compacts (OnePoint X)) :
     relativeConeSupport X (K ⊔ L) = relativeConeSupport X K ∪ relativeConeSupport X L := by
@@ -806,6 +812,71 @@ lemma relativeConeKPresheafPullbackIso_inv_app (K : (Compacts (TopCat.of X))ᵒ�
   rw [relativeConeKPresheafPullbackIso_def, eqToIso.inv, eqToHom_app]
 
 end Pullback
+
+/-! ### The cone with `N = ∅`
+
+With `N = ∅`, the first term of the relative cone vanishes, so its global sections on
+`OnePoint X` are the chains `C_(p - •)(M, M ∖ X)`, whose cohomology is the local homology of `M`
+along `X`. -/
+
+section Empty
+
+variable {X}
+
+/-- With `N = ∅`, the inclusion of the second term `C_(p - •)(M, M ∖ X)` into the global sections
+of the relative cone K-presheaf on `OnePoint X` is an isomorphism. -/
+def relativeConeKPresheafEmptyTopIso :
+    (localChainKPresheaf R (X := TopCat.of (OnePoint X)) (relativeConeSupport X) p).obj (op ⊤) ≅
+      (relativeConeKPresheaf R X ∅ p).obj (op ⊤) :=
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R p (N := (∅ : Set M))
+    (Z := relativeConeSupport X)
+    (L := (⊤ : Compacts (TopCat.of (OnePoint X)))) (empty_disjoint _)
+  asIso (CochainComplex.mappingCone.inr
+      ((relativeConeInclusion R ∅ (Y := TopCat.of (OnePoint X)) (relativeConeSupport X) p).app
+        (op ⊤))) ≪≫
+    eqToIso (by rw [relativeConeKPresheaf_def, relativeConeKPresheafOf_obj])
+
+lemma relativeConeKPresheafEmptyTopIso_def :
+    relativeConeKPresheafEmptyTopIso R p (X := X) =
+      have := isIso_inr_relativeConeInclusion_app_of_disjoint R p (N := (∅ : Set M))
+        (Z := relativeConeSupport X)
+        (L := (⊤ : Compacts (TopCat.of (OnePoint X)))) (empty_disjoint _)
+      asIso (CochainComplex.mappingCone.inr
+          ((relativeConeInclusion R ∅ (Y := TopCat.of (OnePoint X)) (relativeConeSupport X) p).app
+            (op ⊤))) ≪≫
+        eqToIso (by rw [relativeConeKPresheaf_def, relativeConeKPresheafOf_obj]) :=
+  (rfl)
+
+/-- **The global sections of the relative cone with `N = ∅` compute local homology.** For
+`X ⊆ M`, `p : ℤ` and `m : ℕ` with `p - m = i`, the cohomology in degree `i` of the global
+sections of `relativeConeKPresheaf R X ∅ p` on `OnePoint X` is the local homology
+`Hₘ(M, M ∖ X)`. -/
+def relativeConeKPresheafEmptyHomologyIso (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    ((relativeConeKPresheaf R X ∅ p).obj (op ⊤)).homology i ≅ localHomology R X m :=
+  (homologyFunctor A _ i).mapIso (relativeConeKPresheafEmptyTopIso R p).symm ≪≫
+    (localChainComplex R (relativeConeSupport X ⊤)).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE p) hi ≪≫
+    eqToIso (congrArg (localHomology R · m) relativeConeSupport_top)
+
+lemma relativeConeKPresheafEmptyHomologyIso_def (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    relativeConeKPresheafEmptyHomologyIso R p m hi (X := X) =
+      (homologyFunctor A _ i).mapIso (relativeConeKPresheafEmptyTopIso R p).symm ≪≫
+        (localChainComplex R (relativeConeSupport X ⊤)).extendHomologyIso
+          (ComplexShape.embeddingUpIntLE p) hi ≪≫
+        eqToIso (congrArg (localHomology R · m) relativeConeSupport_top) :=
+  (rfl)
+
+/-- With `N = ∅`, the global sections of the relative cone K-presheaf
+`relativeConeKPresheaf R X ∅ p` on `OnePoint X` are exact in every degree `i > p`, where the
+chains `C_(p - •)(M, M ∖ X)` vanish. -/
+theorem exactAt_relativeConeKPresheaf_empty_obj_top {i : ℤ} (hi : p < i) :
+    ((relativeConeKPresheaf R X ∅ p).obj (op ⊤)).ExactAt i := by
+  rw [exactAt_iff_isZero_homology]
+  exact (extend_exactAt _ _ i ((ComplexShape.notMem_range_embeddingUpIntLE_iff p i).2
+    hi)).isZero_homology.of_iso
+      ((homologyFunctor A _ i).mapIso (relativeConeKPresheafEmptyTopIso R p)).symm
+
+end Empty
 
 end SymplecticGeometry
 
