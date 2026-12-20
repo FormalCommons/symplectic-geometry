@@ -6,9 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
-public import SymplecticGeometry.Logic.Embedding.Option
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Topology.Maps.Closed
 
@@ -65,36 +63,6 @@ namespace TreeCurve
 
 variable {L : Type*} [DecidableEq L] {C : TreeCurve L}
 
-/-- **The cross ratio of three marks with the new mark.** If the marks of three labels `t`
-project onto a component `v` of `C` at pairwise distinct points, the cross ratio of the quadruple
-`some (t 0), some (t 1), some (t 2), none` in `C.addMark x` is the cross ratio of these three
-projections with the projection of `x` onto `v`. -/
-theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 ↪ L}
-    (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
-    (C.addMark x).crossRatios
-        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
-      OnePoint.crossRatio (C.pointToward v (t 0)) (C.pointToward v (t 1)) (C.pointToward v (t 2))
-        (C.pointTowardPoint v x) := by
-  have hq : ⇑(Fin.Embedding.snoc (t.trans Function.Embedding.some)
-      t.none_notMem_range_trans_some) = ![some (t 0), some (t 1), some (t 2), none] := by
-    ext m : 1
-    fin_cases m
-    exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
-      Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
-  have h01 : C.pointToward v (t 0) ≠ C.pointToward v (t 1) := ht.ne (by decide)
-  have h02 : C.pointToward v (t 0) ≠ C.pointToward v (t 2) := ht.ne (by decide)
-  have h12 : C.pointToward v (t 1) ≠ C.pointToward v (t 2) := ht.ne (by decide)
-  have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
-      t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
-      {3}ᶜ := by
-    intro m hm n hn hmn
-    simp only [mem_compl_iff, mem_singleton_iff] at hm hn
-    simp only [hq] at hmn
-    clear hq
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
-  rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
-    simp [hq, h01, h02, h12]
-
 /-- **The position of the new mark on a component determines it, away from the flag points.**
 Let the marks of three labels `t` project onto a component `v` of `C` at pairwise distinct
 points, and let `z` be a point of `v` that is not a flag point. If the trees with the new mark
@@ -108,7 +76,7 @@ theorem eq_mk_of_crossRatios_addMark_snoc_eq {v : C.V} {z : OnePoint ℂ}
       (C.addMark (Quotient.mk _ ⟨v, z⟩)).crossRatios
         (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some)) :
     y = Quotient.mk _ ⟨v, z⟩ := by
-  rw [crossRatios_addMark_snoc _ ht, crossRatios_addMark_snoc _ ht, pointTowardPoint_mk_self]
+  rw [C.crossRatios_addMark_snoc _ ht, C.crossRatios_addMark_snoc _ ht, pointTowardPoint_mk_self]
     at hy
   exact eq_mk_of_pointTowardPoint_eq hz
     ((OnePoint.crossRatio_bijective
@@ -136,7 +104,7 @@ theorem exists_proj_eq_apply_snoc_eq (h : 3 ≤ Fintype.card L) (t : Fin 3 ↪ L
   obtain ⟨z, hz⟩ := (OnePoint.crossRatio_bijective ⟨h01, h02, h12⟩).2 c
   refine ⟨(C.addMark (Quotient.mk _ ⟨v, z⟩)).toModuli (hC.addMark _),
     (TreeCurve.proj_toModuli_addMark hC _).trans (Subtype.ext ((C.coe_toModuli hC).trans hCw)), ?_⟩
-  rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_addMark_snoc _ hv,
+  rw [TreeCurve.coe_toModuli, TreeCurve.crossRatios_addMark_snoc _ _ hv,
     TreeCurve.pointTowardPoint_mk_self, hz]
 
 /-- **Off the node locus, `proj` sends neighbourhoods to neighbourhoods.** For a point `w` of

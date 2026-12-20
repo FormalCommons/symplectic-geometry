@@ -200,13 +200,6 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
         (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
       extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ ≫
       extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
-  -- On total spaces, the map into the Thom pair is the identity, so the pull-back of the Thom
-  -- cocycle along it, read as an absolute cochain, is `thomCochain R P`.
-  have hid : SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst
-      (lineBundlePairToThomPair P))) (ModuleCat.of R R) = 𝟙 _ := by
-    rw [lineBundlePairToThomPair_fst]
-    exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
-      (SSet.chainComplexMap_id _ _)
   have h := TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ
     (ModuleCat.of R R) _ (lineBundlePairToThomPair P) (lineBundleProj.app P)
     (thomPairProj (ULift.{u} ℂ) (lineBundle P))
@@ -214,7 +207,8 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
     (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
       (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
     (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P))
-  -- The two cochains agree, and the proofs that they are cocycles are irrelevant.
+  -- The two cochains agree, since on total spaces the map into the Thom pair is the identity,
+  -- and the proofs that they are cocycles are irrelevant.
   have h' : TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
       (thomCochain R P) (d_comp_thomCochain R P) =
         TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
@@ -225,7 +219,8 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
           (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
         extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ := by
     convert h using 2
-    exact ((congrArg (fun g ↦ g.f _ ≫ _) hid).trans
+    exact ((congrArg (fun g ↦ g.f _ ≫ _)
+      (chainComplexMap_lineBundlePairToThomPair_fst P (ModuleCat.of R R))).trans
       ((Category.id_comp _).trans (thomCochain_def R P).symm)).symm
   -- The composites differ only in how their intermediate objects are written, so they are
   -- reassociated by terms rather than by `rw`.

@@ -58,6 +58,7 @@ instance instMonObjULift : MonObj (of R (ULift.{u} R)) where
     rw [uliftTensorSelfIso_hom_tmul, MonoidalCategory.leftUnitor_hom_apply]
     exact ULift.ext (by rw [ULift.smul_down, smul_eq_mul])
   mul_one := by
+    -- `ULift.up 1` rather than `1`, so that the product below is `a.down * 1` for `mul_one`.
     have h : (ULift.moduleEquiv.symm : R ≃ₗ[R] ULift.{u} R).toLinearMap =
         LinearMap.toSpanSingleton R (of R (ULift.{u} R)) (ULift.up 1) :=
       LinearMap.ext_ring (by simp)

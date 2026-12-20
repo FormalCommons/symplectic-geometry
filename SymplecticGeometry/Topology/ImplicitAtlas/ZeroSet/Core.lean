@@ -69,13 +69,13 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
 -- (`ZeroSet/SectionAtlas.lean`) can pass the fields of this structure to the chart theorems, which
 -- are stated for the definitions of `ZeroSet/Atlas.lean`.
 variable (s) in
-/-- **The data and axioms of the atlas of a section** `s` of `V`, other than its local product
-model (Pardon, Definition 5.3.1): the `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`
-indexed by `SectionThickeningIndex IB F V`, with trivial isotropy groups, obstruction spaces
-`ℝ^{n_α}`, thickenings `X_I` (`SectionThickeningIndex.thickening`), Kuranishi maps the
-coordinates `e_α`, footprint maps forgetting the coordinates outside `I`, and regular loci the
-sets `R I`. These must be open (`hR`); a point of `Z_IJ` whose footprint lies in `R I` must lie in
-`R J` (`hRf`); and for every zero `b` of `s` there must be an index `α` such that `(b, 0)` is a
+/-- **The data and axioms of the atlas of a section** `s` of `V`, other than its boundaries and its
+local product model (Pardon, Definition 5.3.1): the `TauCeti.ImplicitAtlas.Core` on the zero set
+`{b | s b = 0}` indexed by `SectionThickeningIndex IB F V`, with trivial isotropy groups,
+obstruction spaces `ℝ^{n_α}`, thickenings `X_I` (`SectionThickeningIndex.thickening`), Kuranishi
+maps the coordinates `e_α`, footprint maps forgetting the coordinates outside `I`, and regular loci
+the sets `R I`. These must be open (`hR`); a point of `Z_IJ` whose footprint lies in `R I` must lie
+in `R J` (`hRf`); and for every zero `b` of `s` there must be an index `α` such that `(b, 0)` is a
 point of `X_{α}` in `R {α}` (`hRc`). -/
 @[expose] noncomputable def sectionZeroSetAtlasCore
     (R : (I : Finset (SectionThickeningIndex IB F V)) → Set (thickening s I))
