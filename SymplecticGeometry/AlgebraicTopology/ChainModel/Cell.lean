@@ -1025,24 +1025,6 @@ theorem isPLMap_prod_snd :
   rw [prod_triangulation]
   exact OrderedTriangulation.isPLMap_snd _ _
 
-/-- The barycentric coordinates of the first coordinate of a point `p` of the product of cells
-are the first marginal of the barycentric coordinates of `p`. -/
-theorem prod_e_symm_fst_val (p : X.prod Y) :
-    (X.triangulation.e.symm p.1).val =
-      Finsupp.mapDomain (fun q => (ofLex q).1) ((X.prod Y).triangulation.e.symm p).val :=
-  (congrArg (fun q : X.prod Y => (X.triangulation.e.symm q.1).val)
-    ((X.prod Y).triangulation.e.apply_symm_apply p)).symm.trans
-    (OrderedTriangulation.symm_prod_e_fst_val X.triangulation Y.triangulation _)
-
-/-- The barycentric coordinates of the second coordinate of a point `p` of the product of cells
-are the second marginal of the barycentric coordinates of `p`. -/
-theorem prod_e_symm_snd_val (p : X.prod Y) :
-    (Y.triangulation.e.symm p.2).val =
-      Finsupp.mapDomain (fun q => (ofLex q).2) ((X.prod Y).triangulation.e.symm p).val :=
-  (congrArg (fun q : X.prod Y => (Y.triangulation.e.symm q.2).val)
-    ((X.prod Y).triangulation.e.apply_symm_apply p)).symm.trans
-    (OrderedTriangulation.symm_prod_e_snd_val X.triangulation Y.triangulation _)
-
 end Prod
 
 /-! ### The symmetry and the associator of products of cells -/
@@ -1266,23 +1248,23 @@ def faceProdIso (s : X.Idx) (t : Y.Idx) :
           fun y => ?_
         refine Prod.ext (Subtype.ext (X.triangulation.e.symm.injective (Subtype.ext ?_)))
           (Subtype.ext (Y.triangulation.e.symm.injective (Subtype.ext ?_)))
-        · refine (prod_e_symm_fst_val (X := X) (Y := Y)
+        · refine (OrderedTriangulation.prod_e_symm_fst_val X.triangulation Y.triangulation
             (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
           refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
             (Eq.trans ?_ (face_e_symm_val _))
-          rw [prod_e_symm_fst_val (X := X.face s) (Y := Y.face t),
-            Homeomorph.symm_apply_apply,
-            PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+          refine Eq.trans ?_ (congrArg _ (OrderedTriangulation.symm_prod_e_fst_val
+            (X.face s).triangulation (Y.face t).triangulation _).symm)
+          rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
             ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
           -- Both composites of vertex maps send a vertex to its first coordinate in `X`.
           rfl
-        · refine (prod_e_symm_snd_val (X := X) (Y := Y)
+        · refine (OrderedTriangulation.prod_e_symm_snd_val X.triangulation Y.triangulation
             (((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.e y).val).trans ?_
           refine (congrArg _ (symm_face_e_val (X := X.prod Y) y)).trans
             (Eq.trans ?_ (face_e_symm_val _))
-          rw [prod_e_symm_snd_val (X := X.face s) (Y := Y.face t),
-            Homeomorph.symm_apply_apply,
-            PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
+          refine Eq.trans ?_ (congrArg _ (OrderedTriangulation.symm_prod_e_snd_val
+            (X.face s).triangulation (Y.face t).triangulation _).symm)
+          rw [PreAbstractSimplicialComplex.SimplicialMap.realizationMap_val,
             ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp, ← Finsupp.mapDomain_comp]
           -- Both composites of vertex maps send a vertex to its second coordinate in `Y`.
           rfl }

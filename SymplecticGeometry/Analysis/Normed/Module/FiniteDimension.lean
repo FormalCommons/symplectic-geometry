@@ -12,8 +12,7 @@ import TauCeti.Analysis.Normed.Operator.MethodOfContinuity
 # Lower bounds for injective linear maps and their families
 
 An injective linear map out of a finite-dimensional normed space over a complete field is
-antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`;
-the same holds on a finite-dimensional submodule on which the map vanishes at no nonzero vector.
+antilipschitz (`LinearMap.injective_iff_antilipschitz`), so `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
 This file makes the constant uniform along a family: if `L : X → E →L[𝕜] F` is continuous on a
 compact set `K` and each `L x`, `x ∈ K`, is injective, then one constant works for every
 `x ∈ K`. Applied to the frame maps
@@ -24,10 +23,6 @@ independent at every point of `K`, this bounds the coordinates in the frame unif
 
 * `LinearMap.exists_norm_le_mul_norm_apply`: an injective linear map `f` out of a
   finite-dimensional space satisfies `‖v‖ ≤ C * ‖f v‖` for some `C > 0`.
-* `LinearMap.exists_forall_mem_norm_le_mul_norm_apply`: the same bound for every `v` of a
-  finite-dimensional submodule `V`, when `f` vanishes at no nonzero vector of `V`.
-* `LinearMap.exists_norm_apply_le_mul_norm_apply_apply`: the same bound on the range of a linear
-  map `P`, as `‖P v‖ ≤ C * ‖f (P v)‖` for every `v`.
 * `IsCompact.exists_norm_le_mul_norm_apply_of_continuousOn`: there is `C > 0` with
   `‖v‖ ≤ C * ‖L x v‖` for every `x ∈ K` and every `v : E`.
 * `IsCompact.exists_antilipschitzWith_of_continuousOn`: there is `C > 0` such that every `L x`,
@@ -64,27 +59,6 @@ theorem exists_norm_le_mul_norm_apply (f : E →ₗ[𝕜] F) (hf : Function.Inje
     ∃ C > 0, ∀ v, ‖v‖ ≤ C * ‖f v‖ := by
   obtain ⟨C, hC, h⟩ := f.injective_iff_antilipschitz.mp hf
   exact ⟨C, NNReal.coe_pos.2 hC, ZeroHomClass.bound_of_antilipschitz f h⟩
-
-/-- A linear map `f` that vanishes on no nonzero vector of a finite-dimensional submodule `V` is
-bounded below on `V`: there is `C > 0` with `‖v‖ ≤ C * ‖f v‖` for every `v ∈ V`. -/
-theorem exists_forall_mem_norm_le_mul_norm_apply {G : Type*} [NormedAddCommGroup G]
-    [NormedSpace 𝕜 G] (f : G →ₗ[𝕜] F) {V : Submodule 𝕜 G} [FiniteDimensional 𝕜 V]
-    (hf : ∀ v ∈ V, f v = 0 → v = 0) : ∃ C > 0, ∀ v ∈ V, ‖v‖ ≤ C * ‖f v‖ := by
-  obtain ⟨C, hC, h⟩ := (f ∘ₗ V.subtype).exists_norm_le_mul_norm_apply
-    ((injective_iff_map_eq_zero _).2 fun v hv ↦ Subtype.ext (hf v v.property hv))
-  exact ⟨C, hC, fun v hv ↦ h ⟨v, hv⟩⟩
-
-/-- A linear map `f` that vanishes at no nonzero vector of the finite-dimensional range of a
-linear map `P` is bounded below on that range: there is `C > 0` with `‖P v‖ ≤ C * ‖f (P v)‖` for
-every `v`. -/
-theorem exists_norm_apply_le_mul_norm_apply_apply {G H : Type*} [AddCommGroup G] [Module 𝕜 G]
-    [NormedAddCommGroup H] [NormedSpace 𝕜 H] (f : H →ₗ[𝕜] F) (P : G →ₗ[𝕜] H)
-    [FiniteDimensional 𝕜 (range P)] (hf : ∀ v, f (P v) = 0 → P v = 0) :
-    ∃ C > 0, ∀ v, ‖P v‖ ≤ C * ‖f (P v)‖ := by
-  obtain ⟨C, hC, h⟩ := f.exists_forall_mem_norm_le_mul_norm_apply (V := range P) <| by
-    rintro _ ⟨v, rfl⟩
-    exact hf v
-  exact ⟨C, hC, fun v ↦ h _ (mem_range_self P v)⟩
 
 end LinearMap
 

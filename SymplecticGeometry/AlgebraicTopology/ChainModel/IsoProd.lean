@@ -64,8 +64,10 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 -- apply at the type `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
 -- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
--- give the coordinates of the images instead, and `symm_prod_symm_apply_prod_apply` and
--- `prod_apply_symm_prod_symm_apply` close the round trips in the form that `prod_symm` leaves.
+-- give the coordinates of the images instead, and `symm_prod_symm_apply_prod_apply`,
+-- `prod_apply_symm_prod_symm_apply` and, for a factor that is itself an inverse,
+-- `symm_prod_apply_prod_symm_apply` and `prod_symm_apply_symm_prod_apply` close the round trips in
+-- the forms that `prod_symm` and `symm_symm` leave.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -124,6 +126,22 @@ theorem symm_prod_symm_apply_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X.pro
 theorem prod_apply_symm_prod_symm_apply (f : Iso X X') (g : Iso Y Y') (p : X'.prod Y') :
     f.prod g (f.symm.prod g.symm p) = p := by
   rw [← prod_symm, apply_symm_apply]
+
+/-- The round trip through a product of isomorphisms of cells whose second factor is inverted:
+the form that `prod_symm` and `symm_symm` give to `(f.prod g.symm).symm (f.prod g.symm p) = p`
+and to `f.symm.prod g ((f.symm.prod g).symm p) = p`. -/
+@[simp]
+theorem symm_prod_apply_prod_symm_apply (f : Iso X X') (g : Iso Y Y') (p : X.prod Y') :
+    f.symm.prod g (f.prod g.symm p) = p := by
+  simpa only [prod_symm, symm_symm] using symm_prod_symm_apply_prod_apply f g.symm p
+
+/-- The round trip through a product of isomorphisms of cells whose first factor is inverted:
+the form that `prod_symm` and `symm_symm` give to `(f.symm.prod g).symm (f.symm.prod g p) = p`
+and to `f.prod g.symm ((f.prod g.symm).symm p) = p`. -/
+@[simp]
+theorem prod_symm_apply_symm_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X'.prod Y) :
+    f.prod g.symm (f.symm.prod g p) = p := by
+  simpa only [prod_symm, symm_symm] using symm_prod_symm_apply_prod_apply f.symm g p
 
 @[simp]
 theorem refl_prod_refl (X Y : PLCell.{u}) :

@@ -7,9 +7,11 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Equivariant
 public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Representation
+public import TauCeti.RepresentationTheory.Pi.External
 
 /-!
-# The action of `Γ_I` on the orientation sheaf of the regular locus
+# The orientation sheaves of the charts of an implicit atlas with boundary
 
 Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundary`) whose
 thickenings `X_I` live in a universe `Type w`. The group `Γ_I = ∏_(α ∈ I) Γ_α` acts on `X_I` by
@@ -34,6 +36,33 @@ of `Representation.orientation`, which acts by maps of pairs on the integral ori
 `TauCeti.orientationModule`, free of rank one (`TauCeti.orientationModule.instInvertible`). As a
 representation it satisfies the identity and composition laws by `map_one` and `map_mul`. Its
 dual is `Representation.dualOrientationLine`.
+
+From these two actions the file builds the sheaf `𝓛_I` of the chart at `I` on the regular
+footprint `V_I ⊆ X`, for a commutative ring `k`, with `X`, the thickenings, the index set and
+the obstruction spaces in one universe `Type w` (the sheaves of
+`SymplecticGeometry.EquivariantStructure` live over spaces of the universe of `k`):
+
+* `TauCeti.ImplicitAtlas.Core.regZeroSet`: the regular zero set
+  `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, which `Γ_I` maps to itself
+  (`TauCeti.ImplicitAtlas.Core.mapsTo_regLocusAct_regZeroSet`);
+* `TauCeti.ImplicitAtlas.Core.regZeroSetFootprint`: the footprint map `Z_I → V_I`, onto and
+  invariant under `Γ_I`;
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationSheaf`: the orientation sheaf of
+  `X_I^reg` pulled back to `Z_I`;
+* `TauCeti.ImplicitAtlasWithBoundary.regZeroSetOrientationEquivariantStructure`: the
+  `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on `Z_I`, the restriction
+  (`SymplecticGeometry.EquivariantStructure.restrict`) of the orientation sheaf of `X_I^reg` to
+  `Z_I`, a closed subset, twisted by the orientation line
+  (`SymplecticGeometry.EquivariantStructure.twist`);
+* `TauCeti.ImplicitAtlasWithBoundary.chartOrientationSheaf`: the sheaf of `Γ_I`-invariant
+  sections of its pushforward to `V_I`
+  (`SymplecticGeometry.EquivariantStructure.invariantPushforward`), with
+  `chartOrientationSheaf_def`, and the description of its sections by
+  `chartOrientationSheaf_obj_obj` and
+  `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`.
+
+As for the equivariant structure, neither local orientability nor the invertibility of the
+orders of the groups `Γ_α` is assumed.
 
 ## References
 
@@ -76,6 +105,61 @@ theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.
     (𝒜.regLocusAct I g x : T I) = act I g x := by
   rw [regLocusAct_def, coe_restrictAct_apply]
 
+/-- The regular zero set `Z_I = {x ∈ X_I^reg | s_I(x) = 0}`, as a subset of the regular locus:
+the points of `X_I^reg` in the zero set `Z_∅I` of all the Kuranishi maps `s_α`, `α ∈ I`. -/
+def regZeroSet (I : Finset A) : Set (𝒜.regLocus I) :=
+  {x | (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I}
+
+@[simp]
+theorem mem_regZeroSet {I : Finset A} {x : 𝒜.regLocus I} :
+    x ∈ 𝒜.regZeroSet I ↔ (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I :=
+  Iff.rfl
+
+/-- The action of `Γ_I` on `X_I^reg` maps the regular zero set `Z_I` to itself. -/
+theorem mapsTo_regLocusAct_regZeroSet (I : Finset A) (g : (α : I) → Γ α) :
+    Set.MapsTo (𝒜.regLocusAct I g) (𝒜.regZeroSet I) (𝒜.regZeroSet I) := fun x hx ↦ by
+  rw [mem_regZeroSet, coe_regLocusAct_apply]
+  exact 𝒜.act_mem_kuranishiZeroSet g hx
+
+/-- The footprint map `Z_I → V_I` onto the regular footprint `V_I ⊆ X`: a point `x` of the
+regular zero set goes to `ψ_∅I(x)`, read in `X` through `X_∅ ≃ₜ X`. -/
+def regZeroSetFootprint (I : Finset A) : C(𝒜.regZeroSet I, 𝒜.footprint I) where
+  toFun x :=
+    ⟨𝒜.baseHomeomorph
+      (𝒜.footprintMap (Finset.empty_subset I) ⟨x.val, 𝒜.mem_regZeroSet.1 x.property⟩),
+    𝒜.mem_footprint.2 ⟨_, x.val.property, rfl⟩⟩
+  continuous_toFun := by
+    refine Continuous.subtype_mk (𝒜.baseHomeomorph.continuous.comp
+      ((𝒜.continuous_footprintMap _).comp ?_)) _
+    exact (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
+
+@[simp]
+theorem coe_regZeroSetFootprint_apply (I : Finset A) (x : 𝒜.regZeroSet I) :
+    (𝒜.regZeroSetFootprint I x : X) =
+      𝒜.baseHomeomorph
+        (𝒜.footprintMap (Finset.empty_subset I) ⟨x.val, 𝒜.mem_regZeroSet.1 x.property⟩) :=
+  (rfl)
+
+/-- The footprint map `Z_I → V_I` is onto. -/
+theorem surjective_regZeroSetFootprint (I : Finset A) :
+    Function.Surjective (𝒜.regZeroSetFootprint I) := fun ⟨y, hy⟩ ↦ by
+  obtain ⟨x, hx, rfl⟩ := 𝒜.mem_footprint.1 hy
+  exact ⟨⟨⟨x, hx⟩, x.property⟩, rfl⟩
+
+/-- The footprint map `Z_I → V_I` is invariant under `Γ_I`. -/
+theorem regZeroSetFootprint_regLocusAct (I : Finset A) (g : (α : I) → Γ α)
+    (x : 𝒜.regZeroSet I) :
+    𝒜.regZeroSetFootprint I ⟨𝒜.regLocusAct I g x, 𝒜.mapsTo_regLocusAct_regZeroSet I g x.property⟩ =
+      𝒜.regZeroSetFootprint I x := by
+  refine Subtype.ext ?_
+  rw [coe_regZeroSetFootprint_apply, coe_regZeroSetFootprint_apply]
+  have h := 𝒜.footprintMap_zeroSetAct (Finset.empty_subset I) g
+    ⟨x.val, 𝒜.mem_regZeroSet.1 x.property⟩
+  rw [Subsingleton.elim (Finset.restrict₂ (π := Γ) (Finset.empty_subset I) g) 1, map_one,
+    Homeomorph.one_apply] at h
+  refine congrArg _ (Eq.trans (congrArg _ (Subtype.ext ?_)) h)
+  rw [coe_zeroSetAct_apply, coe_regLocusAct_apply]
+
 end TauCeti.ImplicitAtlas.Core
 
 namespace TauCeti.ImplicitAtlasWithBoundary
@@ -107,5 +191,136 @@ theorem regLocusOrientationSheafEquivariantStructure_def (I : Finset A) :
       letI := 𝒜.regLocusChartedSpace I
       orientationSheafEquivariantStructure k _ (𝒜.regLocusAct I) :=
   (rfl)
+
+end TauCeti.ImplicitAtlasWithBoundary
+
+open CategoryTheory Opposite TopCat TopologicalSpace TensorProduct
+
+namespace TauCeti.ImplicitAtlasWithBoundary
+
+variable {A : Type w} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] [∀ α, Finite (Γ α)]
+  {E : A → Type w} [∀ α, NormedAddCommGroup (E α)] [∀ α, NormedSpace ℝ (E α)]
+  [∀ α, FiniteDimensional ℝ (E α)] {ρ : ∀ α, Representation ℝ (Γ α) (E α)}
+  {T : Finset A → Type w} [∀ I, TopologicalSpace (T I)] [∀ I, T2Space (T I)]
+  {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
+  {X : Type w} [TopologicalSpace X] {bd : Set X} {d : ℤ}
+  (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d)
+
+variable (k : Type w) [CommRing k]
+
+/-- **The orientation sheaf of `X_I^reg` restricted to the regular zero set** `Z_I`: the
+pullback (`CategoryTheory.Sheaf.pullback`) of the orientation sheaf of `X_I^reg` along the
+inclusion `Z_I → X_I^reg`. -/
+-- Exposed: the equivariant structures below have the pullback in their types, and their
+-- statements and those of later files see this sheaf as that pullback.
+@[expose] def regZeroSetOrientationSheaf (I : Finset A) :
+    (TopCat.of (𝒜.regZeroSet I)).Sheaf (ModuleCat.{w} k) :=
+  letI := 𝒜.regLocusChartedSpace I
+  (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
+    (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))
+
+theorem regZeroSetOrientationSheaf_def (I : Finset A) :
+    𝒜.regZeroSetOrientationSheaf k I =
+      letI := 𝒜.regLocusChartedSpace I
+      (Sheaf.pullback _ (ofHom (ContinuousMap.subtypeVal (𝒜.regZeroSet I)))).obj
+        (orientationSheaf k (𝒜.regLocus I) (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))) :=
+  (rfl)
+
+/-- **The `Γ_I`-equivariant sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set** `Z_I`: the
+restriction `SymplecticGeometry.EquivariantStructure.restrict` to `Z_I` of the orientation sheaf
+of `X_I^reg` with its equivariant structure `regLocusOrientationSheafEquivariantStructure`,
+twisted (`SymplecticGeometry.EquivariantStructure.twist`) by the orientation line
+`k ⊗ o_(E_I)` of `E_I = ∏_(α ∈ I) E_α` with the action of `Γ_I` by the signs of the
+determinants. Its sections over `W` are the linear maps from `k ⊗ o_(E_I)` to the sections over
+`W` of the restricted orientation sheaf `regZeroSetOrientationSheaf`. -/
+def regZeroSetOrientationEquivariantStructure (I : Finset A) :
+    letI := 𝒜.regLocusChartedSpace I
+    EquivariantStructure
+      (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I))
+      ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+        (𝒜.regZeroSetOrientationSheaf k I)) :=
+  ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
+    (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
+      ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k)
+
+theorem regZeroSetOrientationEquivariantStructure_def (I : Finset A) :
+    𝒜.regZeroSetOrientationEquivariantStructure k I =
+      ((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
+        (𝒜.mapsTo_regLocusAct_regZeroSet I)).twist
+          ((Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k) :=
+  (rfl)
+
+/-- The footprint map `Z_I → V_I` is invariant under the action of `Γ_I` on `Z_I`. -/
+theorem regZeroSetFootprint_restrictAction (I : Finset A) (g : (α : I) → Γ α)
+    (x : TopCat.of (𝒜.regZeroSet I)) :
+    ofHom (𝒜.regZeroSetFootprint I)
+        (restrictAction (Y := TopCat.of (𝒜.regLocus I)) (𝒜.regLocusAct I) (𝒜.regZeroSet I)
+          (𝒜.mapsTo_regLocusAct_regZeroSet I) g x) =
+      ofHom (𝒜.regZeroSetFootprint I) x := by
+  rw [ConcreteCategory.hom_ofHom, ← 𝒜.regZeroSetFootprint_regLocusAct I g x]
+  exact congrArg _
+    (Subtype.ext (restrictAction_apply_coe (Y := TopCat.of (𝒜.regLocus I)) _ _ _ g x))
+
+/-- **The orientation sheaf of the chart at `I`**, the sheaf `𝓛_I` of `k`-modules on the regular
+footprint `V_I ⊆ X`: the sheaf of `Γ_I`-invariant sections of the pushforward, along the footprint
+map `Z_I → V_I`, of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set
+(`regZeroSetOrientationEquivariantStructure`). Its sections over `U` are the sections of
+`o_(X_I^reg) ⊗ o_(E_I)^∨` over the preimage of `U` in `Z_I` that every element of `Γ_I` fixes
+(`chartOrientationSheaf_obj_obj` and
+`mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`). Neither local
+orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. -/
+def chartOrientationSheaf (I : Finset A) :
+    (TopCat.of (𝒜.footprint I)).Sheaf (ModuleCat.{w} k) :=
+  (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
+    (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I)
+
+theorem chartOrientationSheaf_def (I : Finset A) :
+    𝒜.chartOrientationSheaf k I =
+      (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantPushforward
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) :=
+  (rfl)
+
+/-- The sections of `chartOrientationSheaf 𝒜 k I` over `U` are the sections of
+`o_(X_I^reg) ⊗ o_(E_I)^∨` over the preimage of `U` in `Z_I` that every element of `Γ_I` fixes:
+the elements of `SymplecticGeometry.EquivariantStructure.invariantSubmodule`, described by
+`mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`. -/
+theorem chartOrientationSheaf_obj_obj (I : Finset A) (U : Opens (TopCat.of (𝒜.footprint I))) :
+    (𝒜.chartOrientationSheaf k I).obj.obj (op U) =
+      ModuleCat.of k ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U) := by
+  rw [chartOrientationSheaf_def, EquivariantStructure.invariantPushforward_obj_obj]
+
+/-- **The sections of the orientation sheaf of the chart at `I`.** Let `U` be open in `V_I`
+and `W` its preimage in `Z_I`. A linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the
+sections over `W` of the restriction to `Z_I` of the orientation sheaf of `X_I^reg`, a section
+of `o_(X_I^reg) ⊗ o_(E_I)^∨` over `W`, is a section of `chartOrientationSheaf 𝒜 k I` over `U`
+if and only if, for every `g ∈ Γ_I`, precomposing `φ` with the action of `g⁻¹` on the orientation
+line and following it by the restriction along `g⁻¹ W = W` and by the action of `g` on the
+restricted orientation sheaf gives back `φ`. -/
+theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I : Finset A)
+    (U : Opens (TopCat.of (𝒜.footprint I)))
+    (φ : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
+      (𝒜.regZeroSetOrientationSheaf k I).obj.obj
+        (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))) :
+    (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetFootprint I))
+        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
+          (𝒜.regZeroSetOrientationSheaf k I)) U).inv φ ∈
+        (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U ↔
+      ∀ g : (α : I) → Γ α,
+        ((((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
+            (𝒜.mapsTo_regLocusAct_regZeroSet I)).iso g).hom.app
+              (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))).hom ∘ₗ
+          ((𝒜.regZeroSetOrientationSheaf k I).obj.map
+            (eqToHom (congrArg op (map_actionHom_obj_map_obj _
+              (𝒜.regZeroSetFootprint_restrictAction I) g U).symm))).hom ∘ₗ φ.hom ∘ₗ
+          (Representation.externalPi fun α : I ↦ ρ α).orientation.baseChange k g⁻¹ = φ.hom := by
+  refine ((𝒜.regZeroSetOrientationEquivariantStructure k I).mem_invariantSubmodule_iff
+    (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U φ).trans ?_
+  refine forall_congr' fun g ↦ ?_
+  rw [regZeroSetOrientationEquivariantStructure_def]
+  exact ModuleCat.hom_ext_iff.trans
+    (Eq.congr_left (EquivariantStructure.twist_iso_hom_app_apply _ _ g _ _))
 
 end TauCeti.ImplicitAtlasWithBoundary

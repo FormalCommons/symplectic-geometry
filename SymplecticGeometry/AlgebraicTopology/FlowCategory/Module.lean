@@ -42,7 +42,8 @@ come from the faces of `σ` omitting an interior vertex.
 * `FlowModule.Hom` and the category of flow modules; `FlowModule.pullback f` along a map
   `f : Y ⟶ Z` of semisimplicial sets.
 * `FlowModule.support W empty`: the least set of triples that contains those whose object is
-  not `empty` and is closed under the product and face maps.
+  not `empty` and is closed under the product and face maps; `FlowModule.support_eq_empty_iff`
+  says that it is empty exactly when every object is `empty`.
   `FlowModule.mem_support_pullback_iff` says that a triple is in the support of `W.pullback f`
   exactly when its image under `f` is in the support of `W`; for the reverse direction,
   `Triple.IsProd.exists_of_map` and `Triple.IsFace.exists_of_map` lift the product and face maps
@@ -687,6 +688,23 @@ lemma IsFace.emb_embRight_of_isFace_right (h₂ : t₂.IsFace j t₂') (h : t.Is
 
 end Identities
 
+/-! #### The embeddings along a map of semisimplicial sets -/
+
+/-- The image under `f` of a face map embeds the vertices as the face map does. -/
+lemma IsFace.emb_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s' : Triple (P.pullback f)}
+    (h : s.IsFace k s') (i : Fin (s'.n + 1)) : (h.map f).emb i = h.emb i :=
+  (rfl)
+
+/-- The image under `f` of a product map embeds the first source as the product map does. -/
+lemma IsProd.embLeft_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
+    (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) : (h.map f).embLeft i = h.embLeft i :=
+  (rfl)
+
+/-- The image under `f` of a product map embeds the second source as the product map does. -/
+lemma IsProd.embRight_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
+    (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) : (h.map f).embRight i = h.embRight i :=
+  (rfl)
+
 end Embeddings
 
 end Triple
@@ -872,6 +890,12 @@ lemma isLeast_support :
       ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t' ∈ S → t ∈ S} (W.support empty) :=
   ⟨⟨W.subset_support empty, W.prod_mem_support empty, W.face_mem_support empty⟩,
     fun _ ⟨hS, hprod, hface⟩ ↦ W.support_subset empty hS hprod hface⟩
+
+/-- The support is empty exactly when every object of `W` is `empty`. -/
+lemma support_eq_empty_iff : W.support empty = ∅ ↔ ∀ t, empty (W.obj t) := by
+  refine ⟨fun h t ↦ by_contra fun ht ↦ ?_, fun h ↦ Set.subset_empty_iff.1 <|
+    W.support_subset empty (fun t ht ↦ (ht (h t)).elim) (fun _ h₁ _ ↦ h₁) (fun _ h' ↦ h')⟩
+  simpa [h] using W.subset_support empty ht
 
 /-- A triple over the pulled-back generators is in the support of the pulled-back flow module
 `W.pullback f` if and only if its image under `f` is in the support of `W`. -/
