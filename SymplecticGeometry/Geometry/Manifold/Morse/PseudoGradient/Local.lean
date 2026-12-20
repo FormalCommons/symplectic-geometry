@@ -7,7 +7,6 @@ module
 
 public import TauCeti.Geometry.Manifold.Morse.PseudoGradient.Local.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
-import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 
 /-!
 # Local stable sets of an adapted pseudo-gradient in normalized coordinates
