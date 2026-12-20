@@ -9,6 +9,9 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
+public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Relative ordered simplicial chains of a pair of subcomplexes
@@ -59,6 +62,17 @@ the quotient taken inside the chains supported on `M`.
 
 * `TauCeti.relativeOrderedSimplicialChainComplexShortComplex_shortExact`: for `L ≤ M` the short
   complex `C(L) ⟶ C(M) ⟶ C(M, L)` is short exact.
+* `TauCeti.OrderedSimplicialChain.map_inclusion_mem_supportedOn_iff`,
+  `TauCeti.OrderedSimplicialChain.map_inclusion_supportedOn`: for `K` inside a larger complex `A`
+  and `M` a family of faces of `K`, the inclusion of chains `K → A` (Tau Ceti's
+  `TauCeti.OrderedSimplicialChain.map` of the inclusion) keeps and reflects being supported on
+  `M`, and its image of the chains of `K` supported on `M` is all chains of `A` supported on `M`.
+* `TauCeti.OrderedSimplicialChain.supportedOn_eq_bot`: no nonzero `n`-chain is supported on a
+  family without faces of `n + 1` vertices.
+* `TauCeti.OrderedSimplicialChain.map_inclusion_injective`: the inclusion of chains `K → A` is
+  injective.
+* `TauCeti.relativeOrderedSimplicialChainComplex_d_succ_eq_zero`: the differential of `C(M, L)`
+  into degree `n` vanishes when `M` has no face of `n + 2` vertices.
 
 ## References
 
@@ -122,6 +136,13 @@ omit [LinearOrder ι] in
 theorem supportedOn_eq_top {M : PreAbstractSimplicialComplex ι}
     (h : K.toPreAbstractSimplicialComplex ≤ M) (n : ℕ) : supportedOn K R M n = ⊤ :=
   eq_top_iff.mpr fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦ h c.val.property
+
+omit [LinearOrder ι] in
+/-- Only the zero chain is supported on a family with no face of `n + 1` vertices. -/
+theorem supportedOn_eq_bot {M : PreAbstractSimplicialComplex ι} {n : ℕ}
+    (h : ∀ σ ∈ M, σ.card ≠ n + 1) : supportedOn K R M n = ⊥ := by
+  refine eq_bot_iff.mpr fun x hx ↦ (Submodule.mem_bot R).mpr <| Finsupp.support_eq_empty.mp <|
+    Finset.eq_empty_of_forall_notMem fun c hc ↦ h _ (mem_supportedOn_iff.mp hx c hc) c.property
 
 end Supported
 
@@ -202,6 +223,50 @@ theorem relativeBoundary_comp_relativeBoundary (M L : PreAbstractSimplicialCompl
     (LinearMap.congr_fun (boundaryOn_comp_boundaryOn (K := K) (R := R) M n) x)
 
 end Boundary
+
+section Inclusion
+
+/-! ### Chains supported on `M` in a larger complex -/
+
+variable {R : Type v} [Ring R] {K} {A : AbstractSimplicialComplex ι}
+  (h : K.toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
+
+/-- Under the inclusion of `K` into a larger complex `A`, a chain of `K` is supported on `M`
+exactly when its image is. -/
+theorem map_inclusion_mem_supportedOn_iff {M : PreAbstractSimplicialComplex ι} {n : ℕ}
+    {x : OrderedSimplicialChain K R n} :
+    map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n x ∈ supportedOn A R M n ↔
+      x ∈ supportedOn K R M n := by
+  rw [mem_supportedOn_iff, mem_supportedOn_iff,
+    support_map_of_injective (PreAbstractSimplicialComplex.SimplicialMap.inclusion_injective h),
+    Finset.forall_mem_image]
+  simp only [AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion]
+
+/-- The inclusion of `K` into a larger complex `A` is injective on chains. -/
+theorem map_inclusion_injective (n : ℕ) :
+    Function.Injective (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) := by
+  rw [map_inclusion_eq_lmapDomain]
+  exact Finsupp.mapDomain_injective (AbstractSimplicialComplex.RealizationCell.map_injective
+    (PreAbstractSimplicialComplex.SimplicialMap.inclusion_injective h))
+
+/-- The chains of a larger complex `A` supported on a family `M` of faces of `K` are the images of
+the chains of `K` supported on `M`. -/
+theorem map_inclusion_supportedOn {M : PreAbstractSimplicialComplex ι}
+    (hM : M ≤ K.toPreAbstractSimplicialComplex) (n : ℕ) :
+    (supportedOn K R M n).map (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) =
+      supportedOn A R M n := by
+  rw [map_inclusion_eq_lmapDomain, supportedOn_def, lmapDomain_supported, supportedOn_def]
+  congr 1
+  ext d
+  simp only [Set.mem_image, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨c, hc, rfl⟩
+    rwa [AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion]
+  · intro hd
+    exact ⟨⟨⟨d.val.val, hM hd⟩, d.property⟩, hd, AbstractSimplicialComplex.RealizationCell.ext
+      (AbstractSimplicialComplex.RealizationCell.val_val_map_inclusion _ h)⟩
+
+end Inclusion
 
 end OrderedSimplicialChain
 
@@ -345,6 +410,24 @@ theorem relativeOrderedSimplicialChainComplex_d (n : ℕ) :
     (relativeOrderedSimplicialChainComplex K R M L).d (n + 1) n =
       ModuleCat.ofHom (relativeBoundary M L n) := by
   simp [relativeOrderedSimplicialChainComplex]
+
+/-- The differential applied to a relative chain is its relative boundary. -/
+theorem relativeOrderedSimplicialChainComplex_d_hom_apply (n : ℕ)
+    (y : RelativeOrderedSimplicialChain K R M L (n + 1)) :
+    ((relativeOrderedSimplicialChainComplex K R M L).d (n + 1) n).hom y =
+      relativeBoundary M L n y :=
+  congrArg (fun f ↦ ModuleCat.Hom.hom f y) (relativeOrderedSimplicialChainComplex_d R M L n)
+
+/-- The differential of the relative chain complex of `(M, L)` into degree `n` vanishes when `M`
+has no face of `n + 2` vertices, since then no nonzero `(n + 1)`-chain is supported on `M`. -/
+theorem relativeOrderedSimplicialChainComplex_d_succ_eq_zero {n : ℕ}
+    (h : ∀ σ ∈ M, σ.card ≠ n + 2) :
+    (relativeOrderedSimplicialChainComplex K R M L).d (n + 1) n = 0 := by
+  rw [relativeOrderedSimplicialChainComplex_d]
+  refine ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun x ↦ ?_))
+  have hx : x = 0 := Subtype.ext <| (Submodule.mem_bot R).mp <|
+    supportedOn_eq_bot (K := K) (R := R) (M := M) (n := n + 1) h ▸ x.property
+  simp [hx]
 
 /-- The quotient map from the chains supported on `M` to the relative chains of `(M, L)`. -/
 def relativeOrderedSimplicialChainComplexπ :
