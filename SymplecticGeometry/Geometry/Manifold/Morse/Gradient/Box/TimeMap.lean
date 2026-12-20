@@ -10,9 +10,11 @@ public import TauCeti.Geometry.Manifold.VectorField.Chart.Derivative
 import SymplecticGeometry.Analysis.ODE.ExpComparison
 import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
 import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
 import SymplecticGeometry.Dynamics.Flow.Chart
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 
 /-!
 # The time maps of the negative gradient flow in a chart at a critical point
@@ -28,6 +30,17 @@ hypotheses, so that any chart with them can be used.
 
 * When `q` is a chart of the maximal `C^n` atlas and `f` is `C^(n+1)`, `1 ≤ n`, the map is `C^n`
   near the image of every point that `φ t` keeps in the source of `q`.
+* More generally, for two charts `q` and `q'` of the maximal `C^n` atlas and `f` of class
+  `C^(n+1)`, `1 ≤ n`, the map `q' ∘ φ t ∘ q.symm` is `C^n` near `q x` for every `x` in the source
+  of `q` that `φ t` carries into the source of `q'`; this is Tau Ceti's
+  `ContMDiffAt.contDiffAt_comp_symm_of_mem_maximalAtlas` applied to `q' ∘ φ t`. For charts of the
+  maximal `C¹` atlas and `f` of class `C²`, its derivative there is the composite of the
+  differentials of `q.symm`, `φ t` and `q'`
+  (`MDifferentiableAt.hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas`), each invertible: those of
+  the charts by `TauCeti.isInvertible_mfderiv_chart` and
+  `TauCeti.isInvertible_mfderiv_chart_symm`, that of `φ t` because it is a diffeomorphism
+  (`Flow.toDiffeomorph`, `Diffeomorph.isInvertible_mfderiv`). So the map is strictly
+  differentiable at `q x`, with a linear equivalence as derivative.
 * It fixes `q c`, and when the derivative of `q` at `c`, read in the extended chart at `c`, is the
   identity, its derivative at `q c` is `exp (t • A)`, where `A` is the chart derivative of `-∇f` at
   `c`. This follows from `SymplecticGeometry.hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm`
@@ -51,10 +64,14 @@ hypotheses, so that any chart with them can be used.
 
 ## Main results
 
-* `SymplecticGeometry.contDiffAt_comp_negGradientFlow_comp_symm`: the time maps in a chart of
-  the maximal `C^n` atlas are `C^n`.
-* `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: their derivative at the image
-  of a critical point is `exp (t • A)`.
+* `SymplecticGeometry.contDiffAt_comp_negGradientFlow_comp_symm`: the time maps read from a chart
+  of the maximal `C^n` atlas to another are `C^n`.
+* `SymplecticGeometry.fderiv_comp_negGradientFlow_comp_symm`: their derivative is the composite of
+  the differentials of the two charts and of the time map.
+* `SymplecticGeometry.exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm`: they are strictly
+  differentiable, with derivative a linear equivalence.
+* `SymplecticGeometry.hasFDerivAt_comp_negGradientFlow_comp_symm`: in one chart, the derivative of
+  the time maps at the image of a critical point is `exp (t • A)`.
 * `SymplecticGeometry.hasDerivAt_fderiv_comp_negGradientFlow_comp_symm`: the variational equation
   of the time maps in a chart of the maximal `C²` atlas, at every time.
 * `SymplecticGeometry.exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le`: for
@@ -81,27 +98,71 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/-- **The time maps of the negative gradient flow are `C^n` in a chart.** Let `f` be `C^(n+1)`,
-`1 ≤ n`, and `q` a chart of the maximal `C^n` atlas. If `x` and its image under the time-`t` map
-of the negative gradient flow lie in the source of `q`, then that time map, read through `q`, is
-`C^n` at `q x`. -/
+/-- **The time maps of the negative gradient flow are `C^n` between two charts.** Let `f` be
+`C^(n+1)`, `1 ≤ n`, and `q`, `q'` charts of the maximal `C^n` atlas. If `x` lies in the source of
+`q` and its image under the time-`t` map of the negative gradient flow lies in the source of `q'`,
+then that time map, read from `q` to `q'`, is `C^n` at `q x`. -/
 theorem contDiffAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ}
-    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {q : OpenPartialHomeomorph M E}
-    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M) (t : ℝ) {x : M} (hx : x ∈ q.source)
-    (htx : negGradientFlow g hf t x ∈ q.source) :
-    ContDiffAt ℝ n (q ∘ negGradientFlow g hf t ∘ q.symm) (q x) := by
+    (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {q q' : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (t : ℝ) {x : M} (hx : x ∈ q.source) (htx : negGradientFlow g hf t x ∈ q'.source) :
+    ContDiffAt ℝ n (q' ∘ negGradientFlow g hf t ∘ q.symm) (q x) := by
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have hsymm : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n q.symm (q x) :=
-    (contMDiffOn_symm_of_mem_maximalAtlas hq).contMDiffAt
-      (q.open_target.mem_nhds (q.map_source hx))
-  have hflow : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (negGradientFlow g hf t) (q.symm (q x)) := by
-    rw [q.left_inv hx]
-    exact contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn) t x
-  have hchart : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n q
-      (negGradientFlow g hf t (q.symm (q x))) := by
-    rw [q.left_inv hx]
-    exact (contMDiffOn_of_mem_maximalAtlas hq).contMDiffAt (q.open_source.mem_nhds htx)
-  exact contMDiffAt_iff_contDiffAt.1 (hchart.comp (q x) (hflow.comp (q x) hsymm))
+  have hchart : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (q' ∘ negGradientFlow g hf t) x :=
+    ((contMDiffOn_of_mem_maximalAtlas hq').contMDiffAt (q'.open_source.mem_nhds htx)).comp x
+      (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn) t x)
+  exact hchart.contDiffAt_comp_symm_of_mem_maximalAtlas hq hx
+
+/-- **The derivative of a time map of the negative gradient flow between two charts.** Let `f` be
+`C²` and `q`, `q'` charts of the maximal `C¹` atlas. If `x` lies in the source of `q` and its
+image under the time-`t` map `φ t` of the negative gradient flow lies in the source of `q'`, then
+the derivative at `q x` of `φ t` read from `q` to `q'` is the composite of the differentials of
+`q.symm` at `q x`, of `φ t` at `x` and of `q'` at `φ t x`. -/
+theorem fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {q q' : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (t : ℝ) {x : M} (hx : x ∈ q.source)
+    (htx : negGradientFlow g hf t x ∈ q'.source) :
+    fderiv ℝ (q' ∘ negGradientFlow g hf t ∘ q.symm) (q x) =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (q x))) :=
+  HasFDerivAt.fderiv <|
+    ((contMDiff_negGradientFlow_apply g hf le_rfl hf t x).mdifferentiableAt
+      one_ne_zero).hasFDerivAt_comp_comp_symm_of_mem_maximalAtlas hq hq' hx htx
+
+/-- **The transition of the negative gradient flow between two charts.** Let `f` be `C²` and `q`,
+`q'` charts of the maximal `C¹` atlas. If `x` lies in the source of `q` and its image under the
+time-`t` map `φ t` of the negative gradient flow lies in the source of `q'`, then `φ t` read from
+`q` to `q'` is strictly differentiable at `q x`, and its derivative there is a linear equivalence
+`D`: the composite of the differentials of `q.symm` at `q x`, of `φ t` at `x` and of `q'` at
+`φ t x`. -/
+theorem exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {q q' : OpenPartialHomeomorph M E}
+    (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M)
+    (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M) (t : ℝ) {x : M} (hx : x ∈ q.source)
+    (htx : negGradientFlow g hf t x ∈ q'.source) :
+    ∃ D : E ≃L[ℝ] E,
+      HasStrictFDerivAt (q' ∘ negGradientFlow g hf t ∘ q.symm) (D : E →L[ℝ] E) (q x) ∧
+      (D : E →L[ℝ] E) = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (q x))) := by
+  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
+  let Φ := (negGradientFlow g hf).toDiffeomorph (I := 𝓘(ℝ, E)) (n := 1)
+    (contMDiff_negGradientFlow_apply g hf le_rfl hf) t
+  have hΦ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).IsInvertible := by
+    have := Φ.isInvertible_mfderiv (x := x) one_ne_zero
+    rwa [Flow.coe_toDiffeomorph] at this
+  obtain ⟨D, hD⟩ : ∃ D : E ≃L[ℝ] E, (D : E →L[ℝ] E) =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
+          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (q x))) :=
+    (isInvertible_mfderiv_chart hq' htx).comp
+      (hΦ.comp (isInvertible_mfderiv_chart_symm hq (q.map_source hx)))
+  refine ⟨D, ?_, hD⟩
+  rw [hD, ← fderiv_comp_negGradientFlow_comp_symm g hf hq hq' t hx htx]
+  have hΨ := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq hq' t hx htx
+  exact hΨ.hasStrictFDerivAt (hΨ.differentiableAt one_ne_zero).hasFDerivAt one_ne_zero
 
 /-- The time maps of the negative gradient flow, read through a partial homeomorphism `q`, fix the
 image under `q` of a critical point in the source of `q`. -/
@@ -143,8 +204,9 @@ theorem hasDerivAt_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(�
         (fderiv ℝ (q ∘ negGradientFlow g hf s ∘ q.symm) z)) s := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
-  have hd := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf
-    (IsManifold.maximalAtlas_subset_of_le (by norm_num) hq) s (q.map_target hz) hs
+  have hq1 := IsManifold.maximalAtlas_subset_of_le (m := 1) (by norm_num) hq
+  have hd := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq1 hq1 s
+    (q.map_target hz) hs
   rw [q.right_inv hz] at hd
   exact (negGradientFlow g hf).hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas
     (isMIntegralCurve_negGradientFlow g hf) hq hz hs ((g.contMDiff_neg_mgradient hf) _)
@@ -202,8 +264,8 @@ theorem exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le
   refine ⟨r, hr, fun s hs z hz ↦ ?_⟩
   obtain ⟨hzt, hzq⟩ := hrz hz
   have hdiff : DifferentiableAt ℝ (q ∘ φ s ∘ q.symm) z := by
-    have := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq1 s (q.map_target hzq)
-      (hzt s hs).1
+    have := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq1 hq1 s
+      (q.map_target hzq) (hzt s hs).1
     rw [q.right_inv hzq] at this
     exact this.differentiableAt one_ne_zero
   refine ⟨hdiff, ?_⟩
