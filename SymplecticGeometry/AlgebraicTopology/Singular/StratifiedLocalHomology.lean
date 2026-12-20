@@ -210,33 +210,33 @@ variable [Finite S] (p) (L : StratumLines σ dim C) (d : ℤ)
 attribute [local instance] Abelian.hasFiniteBiproducts
 
 /-- The homology of the chains of the stratum of `p` in degree `j` is the homology of the
-stratified chains in degree `i + j`, where `i = d - dim (σ p)`. Its inverse is induced by the
+stratified chains in degree `m = i + j`, where `i = d - dim (σ p)`. Its inverse is induced by the
 projection of the double complex onto its column `i`
 (`HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv`), followed by the projection of
 that column onto the summand of `σ p` (`stratifiedChainsHomologyIso_inv`). -/
-def stratifiedChainsHomologyIso (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
-    (hi : (i : ℤ) = d - dim (σ p)) :
+def stratifiedChainsHomologyIso (h : TauCeti.IsCellLike σ dim) (i j m : ℕ)
+    (hi : (i : ℤ) = d - dim (σ p)) (hm : i + j = m) :
     (stratumChains C σ p (L.line (σ p)) (σ p)).homology j ≅
-      (stratifiedChains p L d h).homology (i + j) :=
+      (stratifiedChains p L d h).homology m :=
   HomologicalComplex.homologyMapIso
       (stratifiedChainsDoubleComplexXIso p L d h i ≪≫
         stratifiedChainsColumnIsoStratumChains p L d h i hi).symm j ≪≫
     HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero _ i
       (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
         (stratifiedChainsDoubleComplexXIso p L d h k).symm)
-      (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j
+      (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j m hm
 
 /-- The inverse of `stratifiedChainsHomologyIso` is the inverse of the assembly isomorphism
 `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` of the double complex at its column
 `i = d - dim (σ p)`, followed by the map induced in homology by the projection of that column onto
 the summand of the stratum of `p`. -/
-theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
-    (hi : (i : ℤ) = d - dim (σ p)) :
-    (stratifiedChainsHomologyIso p L d h i j hi).inv =
+theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j m : ℕ)
+    (hi : (i : ℤ) = d - dim (σ p)) (hm : i + j = m) :
+    (stratifiedChainsHomologyIso p L d h i j m hi hm).inv =
       (HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero _ i
           (fun k hk n ↦ (acyclic_stratifiedChainsColumn p L d h (by omega) n).of_iso
             (stratifiedChainsDoubleComplexXIso p L d h k).symm)
-          (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j).inv ≫
+          (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega)) j m hm).inv ≫
         HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
@@ -246,16 +246,16 @@ theorem stratifiedChainsHomologyIso_inv (h : TauCeti.IsCellLike σ dim) (i j : �
 /-- The inverse of `stratifiedChainsHomologyIso` is induced in homology by the projection
 `HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains onto the column
 `i = d - dim (σ p)`, followed by the identification of the homology of the extended column in
-degree `i + j` with that of the column in degree `j`, and by the map induced by the projection of
-that column onto the summand of the stratum of `p`. -/
-theorem stratifiedChainsHomologyIso_inv_eq (h : TauCeti.IsCellLike σ dim) (i j : ℕ)
-    (hi : (i : ℤ) = d - dim (σ p)) :
-    (stratifiedChainsHomologyIso p L d h i j hi).inv =
+degree `m = i + j` with that of the column in degree `j`, and by the map induced by the projection
+of that column onto the summand of the stratum of `p`. -/
+theorem stratifiedChainsHomologyIso_inv_eq (h : TauCeti.IsCellLike σ dim) (i j m : ℕ)
+    (hi : (i : ℤ) = d - dim (σ p)) (hm : i + j = m) :
+    (stratifiedChainsHomologyIso p L d h i j m hi hm).inv =
       HomologicalComplex.homologyMap
           ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i
-            (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))) (i + j) ≫
+            (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))) m ≫
         (((stratifiedChainsDoubleComplex p L d h).X i).extendHomologyIso
-          (ComplexShape.embeddingDownNatAdd i) (by simp [add_comm])).hom ≫
+          (ComplexShape.embeddingDownNatAdd i) (by simp [← hm, add_comm])).hom ≫
         HomologicalComplex.homologyMap ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
@@ -270,10 +270,10 @@ open HomologicalComplex in
 /-- **Maps compatible with the projections onto the columns of the strata of the points.** Let
 `p : M` and `p' : M'` be points of two cell-like stratified spaces, whose strata have codimension
 `i` in `d` and `i'` in `d'`. Let `z` be a map from the cycles of the stratified chains of `M` at
-`p` in degree `i + j` to those of `M'` at `p'` in degree `i' + j`, and `g` a chain map from the
-chains of the stratum of `p` to those of the stratum of `p'`. Suppose that `z`, followed by the
-inclusion of the cycles, the projection of the stratified chains of `M'` onto their column `i'`
-(`HomologicalComplex₂.totalToExtendOfDToEqZero`) and the projection onto the summand of the
+`p` in degree `m = i + j` to those of `M'` at `p'` in degree `m' = i' + j`, and `g` a chain map
+from the chains of the stratum of `p` to those of the stratum of `p'`. Suppose that `z`, followed
+by the inclusion of the cycles, the projection of the stratified chains of `M'` onto their column
+`i'` (`HomologicalComplex₂.totalToExtendOfDToEqZero`) and the projection onto the summand of the
 stratum of `p'`, is the same composite for `M`, column `i` and the stratum of `p`, followed by
 `g`. Then the homology class of `z c`, carried by the inverse of
 `stratifiedChainsHomologyIso` for `M'`, is the image under `g` of the class of `c` carried by the
@@ -281,33 +281,33 @@ inverse of `stratifiedChainsHomologyIso` for `M`. -/
 theorem comp_homologyπ_stratifiedChainsHomologyIso_inv {S' : Type} [PartialOrder S'] [Finite S']
     {dim' : S' → ℤ} {M' : Type w} [TopologicalSpace M'] {σ' : M' → S'} (p' : M')
     (L' : StratumLines σ' dim' C) (d' : ℤ) (h : TauCeti.IsCellLike σ dim)
-    (h' : TauCeti.IsCellLike σ' dim') {i i' : ℕ} (j : ℕ) (hi : (i : ℤ) = d - dim (σ p))
-    (hi' : (i' : ℤ) = d' - dim' (σ' p'))
-    (z : (stratifiedChains p L d h).cycles (i + j) ⟶ (stratifiedChains p' L' d' h').cycles (i' + j))
+    (h' : TauCeti.IsCellLike σ' dim') {i i' : ℕ} (j m m' : ℕ) (hi : (i : ℤ) = d - dim (σ p))
+    (hi' : (i' : ℤ) = d' - dim' (σ' p')) (hm : i + j = m) (hm' : i' + j = m')
+    (z : (stratifiedChains p L d h).cycles m ⟶ (stratifiedChains p' L' d' h').cycles m')
     (g : stratumChains C σ p (L.line (σ p)) (σ p) ⟶
       stratumChains C σ' p' (L'.line (σ' p')) (σ' p'))
-    (hz : z ≫ (stratifiedChains p' L' d' h').iCycles (i' + j) ≫
+    (hz : z ≫ (stratifiedChains p' L' d' h').iCycles m' ≫
         ((stratifiedChainsDoubleComplex p' L' d' h').totalToExtendOfDToEqZero i'
-          (stratifiedChainsDoubleComplex_d_eq_zero p' L' d' h' (by omega))).f (i' + j) ≫
+          (stratifiedChainsDoubleComplex_d_eq_zero p' L' d' h' (by omega))).f m' ≫
         (((stratifiedChainsDoubleComplex p' L' d' h').X i').extendXIso
-          (ComplexShape.embeddingDownNatAdd i') (by simp [add_comm])).hom ≫
+          (ComplexShape.embeddingDownNatAdd i') (by simp [← hm', add_comm])).hom ≫
         ((stratifiedChainsDoubleComplexXIso p' L' d' h' i').hom ≫
           biproduct.π
             (fun t : {t : S' // dim' t = d' - i'} ↦ stratumChains C σ' p' (L'.line t.val) t.val)
             ⟨σ' p', by omega⟩).f j =
-      (stratifiedChains p L d h).iCycles (i + j) ≫
+      (stratifiedChains p L d h).iCycles m ≫
         ((stratifiedChainsDoubleComplex p L d h).totalToExtendOfDToEqZero i
-          (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))).f (i + j) ≫
+          (stratifiedChainsDoubleComplex_d_eq_zero p L d h (by omega))).f m ≫
         (((stratifiedChainsDoubleComplex p L d h).X i).extendXIso
-          (ComplexShape.embeddingDownNatAdd i) (by simp [add_comm])).hom ≫
+          (ComplexShape.embeddingDownNatAdd i) (by simp [← hm, add_comm])).hom ≫
         ((stratifiedChainsDoubleComplexXIso p L d h i).hom ≫
           biproduct.π
             (fun t : {t : S // dim t = d - i} ↦ stratumChains C σ p (L.line t.val) t.val)
             ⟨σ p, by omega⟩).f j ≫ g.f j) :
-    z ≫ (stratifiedChains p' L' d' h').homologyπ (i' + j) ≫
-        (stratifiedChainsHomologyIso p' L' d' h' i' j hi').inv =
-      (stratifiedChains p L d h).homologyπ (i + j) ≫
-        (stratifiedChainsHomologyIso p L d h i j hi).inv ≫ homologyMap g j := by
+    z ≫ (stratifiedChains p' L' d' h').homologyπ m' ≫
+        (stratifiedChainsHomologyIso p' L' d' h' i' j m' hi' hm').inv =
+      (stratifiedChains p L d h).homologyπ m ≫
+        (stratifiedChainsHomologyIso p L d h i j m hi hm).inv ≫ homologyMap g j := by
   rw [stratifiedChainsHomologyIso_inv_eq, stratifiedChainsHomologyIso_inv_eq]
   simp only [homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc,
     homologyπ_naturality, Category.assoc]
@@ -376,7 +376,7 @@ theorem isZero_homology_stratifiedChains (h : TauCeti.IsCellLike σ dim) {n : �
   obtain ⟨j, rfl⟩ : ∃ j, n = i + j := ⟨n - i, by omega⟩
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   exact (isZero_homology_stratumChains_self (p := p) h _ (by push_cast at hn; omega)).of_iso
-    (stratifiedChainsHomologyIso p L d h i j hi).symm
+    (stratifiedChainsHomologyIso p L d h i j _ hi rfl).symm
 
 /-- **The homology of the stratified chains in degree `d`.** When the stratum of `p` has
 dimension at most `d`, the homology of the stratified chains in degree `d` is isomorphic to the
@@ -389,7 +389,7 @@ theorem nonempty_homology_stratifiedChains_iso (h : TauCeti.IsCellLike σ dim)
   obtain ⟨j, rfl⟩ : ∃ j, n = i + j := ⟨n - i, by omega⟩
   obtain ⟨e⟩ := nonempty_homology_stratumChains_self_iso (p := p) h (L.line (σ p)) (j := j)
     (by push_cast at hn; omega)
-  exact ⟨(stratifiedChainsHomologyIso p L d h i j hi).symm ≪≫ e⟩
+  exact ⟨(stratifiedChainsHomologyIso p L d h i j _ hi rfl).symm ≪≫ e⟩
 
 /-- **The homology of the stratified chains of a manifold.** If `M` is a manifold with boundary of
 dimension `d`, the homology of the stratified chains at `p` in degree `d` is isomorphic to the
