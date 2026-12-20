@@ -367,6 +367,8 @@ def toPoint (P : CirclePair.{u}) : P ⟶ point :=
       TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.const _ PUnit.unit)) (Set.mapsTo_univ _ _))
     fun _ ↦ TopPair.hom_ext_of_fst _ (TopCat.ext fun _ ↦ rfl)
 
+-- The ambient space of `point` is `PUnit` by unfolding, so any two of its points are equal by
+-- `rfl`; the same holds in `toPoint` above.
 /-- Any two morphisms to the one-point circle pair are equal. -/
 lemma hom_ext_point {P : CirclePair.{u}} (f f' : P ⟶ point) : f = f' :=
   hom_ext (TopCat.ext fun _ ↦ rfl)
