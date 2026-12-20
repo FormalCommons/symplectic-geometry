@@ -17,11 +17,6 @@ every time map `φ_{s, t}` of their time-dependent flow pulls `σ` back to itsel
 is Tau Ceti's `TauCeti.SmoothTwoForm.mpullback_timeDependentFlowOf_of_isHamiltonianVectorField`,
 whose hypotheses that each field is Hamiltonian and that `σ` is closed are discharged here by
 symplecticity.
-
-## References
-
-* [D. McDuff and D. Salamon, *Introduction to symplectic topology*][McDuffSalamon2017],
-  §3.1
 -/
 
 public section
