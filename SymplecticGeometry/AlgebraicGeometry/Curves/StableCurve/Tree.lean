@@ -693,6 +693,14 @@ theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
     C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩) = C.flagPointToward v w := by
   simp only [pointTowardPoint_mk, h, ↓reduceIte]
 
+/-- The projection onto a component `v` is continuous: it is the identity on the sphere of `v`
+and constant on the sphere of every other component. -/
+theorem continuous_pointTowardPoint (v : C.V) : Continuous (C.pointTowardPoint v) := by
+  refine GluedCurve.continuous_lift _ _ _ (continuous_sigma fun w ↦ ?_)
+  by_cases h : w = v
+  · simpa only [h, ↓reduceIte] using continuous_id'
+  · simpa only [h, ↓reduceIte] using continuous_const
+
 variable {C} in
 /-- **Projections of points along a map of components.** Let `f` be an injective map from the
 components of `C` to those of `C'`, and `h u` a map of each component `u` of `C` to the sphere
