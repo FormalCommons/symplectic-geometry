@@ -27,6 +27,9 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
 * when `D = X ∖ S` is the complement of a subset, the connecting morphism `Hₖ₊₁(X, D) ⟶ Hₖ(D)`
   followed by the passage to `Hₖ(D, D ∖ {z})` and by `ψ` is the restriction to the local homology
   `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the triple;
+* for nested subsets `Q ⊆ P` of `X` with `p ∉ P` and `Q` disjoint from `σ`, the connecting morphism
+  of the triple `(X, P, Q)` followed by the inclusion into `(X ∖ {p}, X ∖ σ)` is the restriction to
+  `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the segment triple;
 * the slice `m ↦ c (m, t)` of the collar, as a map of pairs into the inner pair of the triple,
   induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`;
 * for `D` a neighbourhood of `z` in a subset `B ⊇ D` of `X`, and `σ` meeting `B` at most in `z`,
@@ -53,6 +56,8 @@ positive degree go through the triple built here.
   pair `TauCeti.CollarModel.lowerPair b`, at a depth `t < 1 / 2`.
 * `TauCeti.IsCollar.collarSlicePairHom`: the slice `m ↦ c (m, t)` at a depth `t ≠ 1 / 2`, as a
   map of pairs into the inner pair of the triple.
+* `TauCeti.IsCollar.collarSegmentTripleHomOfSubset`: the inclusion of a triple `(X, P, Q)` with
+  `c (z, 1 / 2) ∉ P` and `Q` disjoint from `σ` into the segment triple.
 
 ## Main results
 
@@ -80,6 +85,10 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
   `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_coefficient_naturality`: the collar
   suspension and its inverse are natural in the coefficients.
+* `TauCeti.IsCollar.singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset`:
+  for nested subsets `Q ⊆ P` of `X` with `c (z, 1 / 2) ∉ P` and `Q` disjoint from `σ`, the
+  connecting morphism of `(X, P, Q)` followed by the inclusion is the restriction followed by the
+  connecting morphism of the segment triple.
 
 ## Implementation notes
 
@@ -502,6 +511,60 @@ theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R' : A} (φ
     localHomologyCollarSuspensionIso_hom_coefficient_naturality]
 
 end CollarSuspension
+
+/-! ### Triples of subsets that avoid the top of the segment -/
+
+section SubsetTriple
+
+variable {X : Type w} [TopologicalSpace X] {D : Set X} (c : D × Ico (0 : ℝ) 1 → X) (z : D)
+  {P Q : Set X} (hQP : Q ⊆ P) (hP : c (z, CollarModel.half) ∉ P)
+  (hQ : Disjoint Q (collarSegment c z))
+
+/-- For nested subsets `Q ⊆ P` of `X` with `c (z, 1 / 2) ∉ P` and `Q` disjoint from the segment
+`σ = c ({z} × [0, 1 / 2])`, the inclusion of triples `(X, P, Q) ⟶ (X, X ∖ {c (z, 1 / 2)}, X ∖ σ)`
+into `TauCeti.IsCollar.collarSegmentTriple`, the identity on `X`. -/
+def collarSegmentTripleHomOfSubset :
+    TopTriple.ofSubset (X := TopCat.of X) hQP ⟶ collarSegmentTriple c z :=
+  TopTriple.homMk (TopCat.ofHom (ContinuousMap.inclusion hQ.subset_compl_right))
+    (TopCat.ofHom (ContinuousMap.inclusion
+      (subset_compl_singleton_iff.2 hP : P ⊆ {c (z, CollarModel.half)}ᶜ)))
+    (𝟙 _) rfl rfl
+
+-- The outer map of `collarSegmentTripleHomOfSubset` is the identity of `X`, by its definition.
+private lemma outerPair_map_collarSegmentTripleHomOfSubset :
+    TopTriple.outerPair.map (collarSegmentTripleHomOfSubset c z hQP hP hQ) =
+      TopPair.ofSubsetMap (𝟙 (TopCat.of X)) (subset_compl_singleton_iff.2 hP) :=
+  TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
+
+/-- The inclusion of triples `TauCeti.IsCollar.collarSegmentTripleHomOfSubset` sends a point of
+`P` to itself. -/
+lemma collarSegmentTripleHomOfSubset_innerPair_fst_apply (x : P) :
+    (TopPair.Hom.fst (TopTriple.innerPair.map (collarSegmentTripleHomOfSubset c z hQP hP hQ))
+      x).val = x :=
+  (rfl)
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- **The connecting morphism of a triple that avoids the top of the segment.** For nested
+subsets `Q ⊆ P` of `X` with `c (z, 1 / 2) ∉ P` and `Q` disjoint from `σ = c ({z} × [0, 1 / 2])`,
+the connecting morphism `Hₖ₊₁(X, P) ⟶ Hₖ(P, Q)` followed by the inclusion into
+`Hₖ(X ∖ {c (z, 1 / 2)}, X ∖ σ)` is the restriction to `Hₖ₊₁(X, X ∖ {c (z, 1 / 2)})` followed by the
+connecting morphism of `TauCeti.IsCollar.collarSegmentTriple`. -/
+@[reassoc]
+theorem singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset
+    (k : ℕ) :
+    TopTriple.singularHomologyδOfSubset R hQP (k + 1) k ≫
+        TopPair.singularHomologyMap
+          (TopTriple.innerPair.map (collarSegmentTripleHomOfSubset c z hQP hP hQ)) R k =
+      TopPair.singularHomologyMap
+          (TopPair.ofSubsetMap (𝟙 (TopCat.of X)) (subset_compl_singleton_iff.2 hP)) R (k + 1) ≫
+        TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c z) (k + 1) k := by
+  have h := TopTriple.singularHomologyδ_naturality (collarSegmentTripleHomOfSubset c z hQP hP hQ)
+    R (k + 1) k
+  rw [outerPair_map_collarSegmentTripleHomOfSubset] at h
+  exact h
+
+end SubsetTriple
 
 /-! ### The slices of the collar -/
 

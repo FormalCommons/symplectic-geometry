@@ -4542,17 +4542,29 @@ Palais1960.
   `design/virtual-fundamental-class.md` (*The boundary map
   `orientationSheafBoundaryMap`*) explains, because the groups
   $H_*(M,(M\setminus K)\cup\partial M)$ do not obviously form a K-sheaf
-  without a collar. The library does not show that it is the map Pardon
-  describes; it shows only that on germs at a boundary point it is the
-  inverse of the collar suspension
-  `TauCeti.IsCollar.localHomologyCollarSuspensionIso` of
-  `Boundary/Triple.lean`, which is built from the connecting map of a
-  triple (`SymplecticGeometry.orientationSheafBoundaryMap_germ`). The
+  without a collar. On germs the two maps agree:
+  `SymplecticGeometry.orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset`
+  shows that for a triple $(M,P,Q)$ that meets a neighbourhood of a
+  boundary point $z$ only in $\partial M$, and $Q$ there only away from
+  $z$, a section whose germs at the interior points outside $P$ come from
+  a class $\alpha\in H_{n+1}(M,P)$ is sent to a section whose germ at $z$
+  is the image of any class of $H_n(\partial M,B')$ that the inclusion
+  sends to the connecting image of $\alpha$ in $H_n(P,Q)$, with no sign.
+  The triple $(M,(M\setminus K)\cup\partial M,M\setminus K)$, for $z$ in
+  the interior of a compact $K$, and the pair $(M,\partial M)$ are such
+  cases. What remains different is only the construction: the library
+  does not show that the classes of
+  $H_{n+1}(M,(M\setminus K)\cup\partial M)$ give all sections of
+  $\mathfrak o_M$ near $K$, nor the excision
+  $H_n(\partial M,\partial M\setminus K)\cong
+  H_n((M\setminus K)\cup\partial M,M\setminus K)$, so it does not define
+  the map through these groups; the agreement is stated through a
+  class $\beta$ of $\partial M$ given with $\alpha$. The
   library's statement is for a Hausdorff space charted on a half-space
   $\{f\ge 0\}$ and any ring of coefficients.
 - **Compared with:** [Pardon2016], arXiv 1309.2370v6, the LaTeX source of
   the e-print, Definition A.6.2.
-- **Issue:** #17804.
+- **Issue:** #17804, #20393.
 
 ### Pardon's Lemma 7.4.7 only in the top degree, for complexes bounded above
 
