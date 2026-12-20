@@ -10,6 +10,7 @@ public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Projection
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 import TauCeti.Topology.Algebra.GroupAction.Quotient
 
@@ -198,6 +199,55 @@ theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙
   -- The zero on the left is a map out of the homology of the mapping cone, the one on the right
   -- a map out of the homology of `(circleChains R).obj P`, which is that cone by definition.
   exact zero_comp
+
+end circleChains
+
+namespace circleChains
+
+open CochainComplex HomologicalComplex Limits
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
+  [CategoryWithHomology C]
+
+/-- The homology of `chainsFunctor C N` at a coefficient object `M` and a pair `Q`, in cochain
+degree `k = N - n`, is the relative singular homology of `Q` in degree `n` with coefficients in
+`M`: the homology isomorphism of the extension along `ComplexShape.embeddingUpIntLE N`, followed
+by `TopPair.singularChainComplexFunctorHomologyIso`. -/
+def chainsFunctorHomologyIso (N : ℤ) (M : C) (Q : TopPair.{u}) (n : ℕ) {k : ℤ}
+    (hk : N - n = k) :
+    ((chainsFunctor C N).obj (M, Q)).homology k ≅ Q.singularHomology M n :=
+  (((TopPair.singularChainComplexFunctor C).obj M).obj Q).extendHomologyIso
+      (ComplexShape.embeddingUpIntLE N) (j := n) hk ≪≫
+    TopPair.singularChainComplexFunctorHomologyIso Q M n
+
+/-- `chainsFunctorHomologyIso` is the homology isomorphism of the extension followed by
+`TopPair.singularChainComplexFunctorHomologyIso`. -/
+lemma chainsFunctorHomologyIso_hom (N : ℤ) (M : C) (Q : TopPair.{u}) (n : ℕ) {k : ℤ}
+    (hk : N - n = k) :
+    (chainsFunctorHomologyIso N M Q n hk).hom =
+      ((((TopPair.singularChainComplexFunctor C).obj M).obj Q).extendHomologyIso
+        (ComplexShape.embeddingUpIntLE N) (j := n) hk).hom ≫
+        (TopPair.singularChainComplexFunctorHomologyIso Q M n).hom :=
+  (rfl)
+
+/-- The homology of the chains `chainsFunctor C 1` at `M` and `Q`, shifted by one, in cochain
+degree $-(j+1)$, vanishes when the relative singular homology $H_{j+1}(Q; M)$ does: it is that
+homology. -/
+lemma isZero_homology_shift_chainsFunctor_obj (M : C) (Q : TopPair.{u}) (j : ℕ)
+    (hQ : IsZero (Q.singularHomology M (j + 1))) :
+    IsZero ((((chainsFunctor C 1).obj (M, Q))⟦(1 : ℤ)⟧).homology (-((j : ℤ) + 1))) :=
+  (((homologyFunctor C (ComplexShape.up ℤ) 0).shiftIso 1 _ _ rfl).app _ ≪≫
+    chainsFunctorHomologyIso 1 M Q (j + 1) (by push_cast; ring)).isZero_iff.2 hQ
+
+/-- **The projection $E(Y) \to Y$ is a quasi-isomorphism on the chains `chainsFunctor C N`**: the
+map from the chains of $(E(Y), E(Y'))$ to those of $(Y, Y')$ that the Borel projection
+`circleBorel.proj` induces is an isomorphism on homology in every degree
+(`circleBorel.quasiIso_singularChainComplexMap_proj`). -/
+theorem quasiIso_chainsFunctor_map_proj (N : ℤ) (M : C) (P : CirclePair.{u}) :
+    QuasiIso ((chainsFunctor C N).map (𝟙 M ×ₘ forget.map (circleBorel.proj.app P))) := by
+  have := circleBorel.quasiIso_singularChainComplexMap_proj P M
+  rw [chainsFunctor_map_id_prod, TopPair.singularChainComplexFunctor_obj_map]
+  infer_instance
 
 end circleChains
 
