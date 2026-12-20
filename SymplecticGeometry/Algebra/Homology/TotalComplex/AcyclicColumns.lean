@@ -31,7 +31,8 @@ differentials in both directions (`HomologicalComplex₂ C (ComplexShape.down �
   quasi-isomorphism of total complexes
   (`HomologicalComplex₂.quasiIso_total_map_toSingleOfDToEqZero`);
   `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero` is the resulting isomorphism
-  from the homology of `K.X i₀` in degree `j` to that of the total complex in degree `i₀ + j`.
+  from the homology of `K.X i₀` in degree `j` to that of the total complex in degree
+  `n = i₀ + j`.
 * `HomologicalComplex₂.homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq`: the inverse of
   `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the projection
   `HomologicalComplex₂.totalToExtendOfDToEqZero` of the total complex onto the column `i₀`
@@ -202,38 +203,39 @@ theorem quasiIso_total_map_fromSingleOfDFromEqZero :
   exact K.quasiIso_total_map_mkHomFromSingle i₀ hK _ _
 
 /-- If `K.d i₀ (i₀ - 1) = 0` and the columns `i ≠ i₀` of `K` are acyclic, the homology of the
-column `i₀` in degree `j` is the homology of the total complex of `K` in degree `i₀ + j`, by the
-map that the inclusion of the column `i₀` into `K` induces
+column `i₀` in degree `j` is the homology of the total complex of `K` in degree `n = i₀ + j`, by
+the map that the inclusion of the column `i₀` into `K` induces
 (`homologyIsoTotalOfAcyclicOfDFromEqZero_hom`,
 `homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom`). -/
-noncomputable def homologyIsoTotalOfAcyclicOfDFromEqZero (j : ℕ) :
-    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
+noncomputable def homologyIsoTotalOfAcyclicOfDFromEqZero (j n : ℕ) (hn : i₀ + j = n) :
+    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology n :=
   have := K.quasiIso_total_map_fromSingleOfDFromEqZero i₀ hK h
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
-    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j (i₀ + j) rfl ≪≫
-    asIso (homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) (i₀ + j))
+    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j n hn ≪≫
+    asIso (homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) n)
 
 /-- The isomorphism `homologyIsoTotalOfAcyclicOfDFromEqZero` is the identification of the
 homology of the column `i₀` with that of the total complex of the one-column double complex,
 followed by the map induced in homology by the inclusion `fromSingleOfDFromEqZero` of that double
 complex into `K`. -/
-lemma homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j : ℕ) :
-    (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j).hom =
+lemma homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j n : ℕ) (hn : i₀ + j = n) :
+    (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j n hn).hom =
       homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).inv j ≫
-        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j (i₀ + j) rfl).hom ≫
-          homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) (i₀ + j) := by
+        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j n hn).hom ≫
+          homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) n := by
   simp [homologyIsoTotalOfAcyclicOfDFromEqZero]
 
 /-- The isomorphism `homologyIsoTotalOfAcyclicOfDFromEqZero` sends the class of a cycle of the
 column `i₀` in degree `j` to `(-1) ^ (i₀ * j)` times the class of its image under the inclusion of
 the term `(i₀, j)` into the total complex. -/
 @[reassoc (attr := simp)]
-lemma homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j : ℕ) :
-    (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j).hom =
+lemma homologyπ_homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j n : ℕ) (hn : i₀ + j = n) :
+    (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j n hn).hom =
       ((-1 : ℤˣ) ^ (i₀ * j)) • ((K.total (down ℕ)).liftCycles
-        ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl) _ rfl
-        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ h j _ _ rfl]) ≫
-          (K.total (down ℕ)).homologyπ (i₀ + j)) := by
+        ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j n hn) _ rfl
+        (by rw [Category.assoc, K.iCycles_ιTotal_d i₀ h j _ _ hn]) ≫
+          (K.total (down ℕ)).homologyπ n) := by
+  subst hn
   rw [homologyIsoTotalOfAcyclicOfDFromEqZero_hom, homologyπ_naturality_assoc,
     homologyπ_homologyIsoTotalOfIsZero_hom_assoc, Units.smul_def, Units.smul_def,
     Preadditive.zsmul_comp, Preadditive.comp_zsmul, Category.assoc, homologyπ_naturality]
