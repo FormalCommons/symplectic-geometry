@@ -276,16 +276,14 @@ theorem gluedCurveHomeomorph_contraction_addMark_mk_of_notMem (hC : C.IsStable) 
     rw [reindex_some_markAt]
     exact hC
   -- The tree with `none` forgotten is stable, and the identity of the glued curve of `C` is an
-  -- isomorphism from it to `C`; so the stabilization changes nothing, up to isomorphism. Its
-  -- gluing data and components are those of `C` only up to unfolding `reindex`, which `rw` does
-  -- not do inside these dependent types, so the steps below are terms rather than rewrites.
+  -- isomorphism from it to `C`; so the stabilization changes nothing, up to isomorphism.
   have hf : ∀ l, NodalGluing.Iso.refl 𝓘(ℂ) ∞ C.data
       (((C.markAt v z hz).reindex Function.Embedding.some).marking.point l) =
-        C.marking.point l := fun l ↦
-    (NodalGluing.Iso.refl_apply _).trans
-      ((marking_point_reindex _ _ l).trans (marking_point_markAt_some C v z hz l))
+        C.marking.point l := fun l ↦ by simp
   rw [contraction_def]
   refine (gluedCurveHomeomorph_stabilizeMap_of_isStable hR (Iso.mk' _ hf) e _).trans ?_
+  -- The gluing data of the tree with `none` forgotten is that of `C` only up to unfolding
+  -- `reindex`, so `Iso.coe_mk'` does not fire here under `simp` or `rw`: this step is a term.
   exact ((NodalGluing.Iso.gluedCurveHomeomorph_mk _ _).trans
     (congrArg (Quotient.mk _) ((congrFun (Iso.coe_mk' _ hf) _).trans
       ((NodalGluing.Iso.refl_apply _).trans (marking_point_markAt_none C v z hz)))))
