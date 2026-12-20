@@ -35,6 +35,8 @@ curve that stays in it.
 * `Floer.JHSimplex.exists_hamiltonianCurvature_flowLineHamiltonian_eq_zero`: the curvature
   vanishes for `|s|` large, by Tau Ceti's
   `TauCeti.SmoothTwoForm.hamiltonianCurvature_eq_zero_of_cylindrical`.
+* `Floer.JHSimplex.integrableOn_hamiltonianCurvature_flowLineHamiltonian`: along a `C¹` map, the
+  curvature is integrable over `ℝ × [0, 1]`.
 * `Floer.JHSimplex.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le`: if
   `|∂_j H| ≤ C j` everywhere, then for every map `u` of the cylinder the integral of the
   curvature along `u` over `ℝ × [0, 1]` is at most `∑ j, C j * ∫ |ℓ_j'|` in absolute value.
@@ -130,6 +132,24 @@ theorem exists_hamiltonianCurvature_flowLineHamiltonian_eq_zero (σ : JHSimplex 
     rw [h₀ (s', t') hs'.le, h₀ (s, t') (by dsimp only; linarith)]
   · filter_upwards [Ioi_mem_nhds (show c < s by linarith)] with s' hs' t'
     rw [h₁ (s', t') hs'.le, h₁ (s, t') (by dsimp only; linarith)]
+
+/-- For a `C¹` map `u` of the cylinder, the curvature of the perturbation `K = G dt` along a flow
+line, evaluated along `u`, is integrable over `ℝ × [0, 1]`: it is continuous and vanishes for
+`|s|` large. -/
+theorem integrableOn_hamiltonianCurvature_flowLineHamiltonian (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u) :
+    IntegrableOn (fun z ↦ ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) z (u z))
+      (univ ×ˢ Icc 0 1) := by
+  obtain ⟨c, hc⟩ := σ.exists_hamiltonianCurvature_flowLineHamiltonian_eq_zero ℓ
+  refine IntegrableOn.of_forall_sdiff_eq_zero
+    ((ω.continuous_hamiltonianCurvature_zero_left_comp
+      ((σ.contMDiff_flowLineHamiltonian ℓ).of_le (by simp)) hu).continuousOn.integrableOn_compact
+      ((isCompact_Icc (a := -c) (b := c)).prod (isCompact_Icc (a := (0 : ℝ)) (b := 1))))
+    (MeasurableSet.univ.prod measurableSet_Icc) ?_
+  rintro z ⟨⟨-, hz₂⟩, hz⟩
+  refine hc z (not_lt.1 fun h ↦ hz ⟨⟨?_, ?_⟩, hz₂⟩) _
+  · linarith [neg_abs_le z.1]
+  · linarith [le_abs_self z.1]
 
 /-- If `|∂_j H (x, t, y)| ≤ C j` for all `j`, `x`, `t` and `y`, then for every map `u` of the
 cylinder the integral over `ℝ × [0, 1]` of the curvature of `K = G dt` along `u` is at most
