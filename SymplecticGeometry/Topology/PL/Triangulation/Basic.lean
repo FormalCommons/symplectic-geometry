@@ -169,8 +169,10 @@ variable {M N P : Type u} [TopologicalSpace M] [TopologicalSpace N] [Topological
 
 /-- The realization of a complex on a finite, linearly ordered vertex type, triangulated by
 itself. The body is exposed so that the complex of the triangulation is the given complex by
-definition. -/
-@[expose] def ofRealization {ι : Type u} [LinearOrder ι] [Finite ι]
+definition, and `implicit_reducible` so that its vertex type unfolds to `ι` when implicit
+arguments are unified. -/
+@[expose, implicit_reducible]
+def ofRealization {ι : Type u} [LinearOrder ι] [Finite ι]
     (K : AbstractSimplicialComplex ι) : OrderedTriangulation (Realization K) where
   ι := ι
   K := K
@@ -184,8 +186,11 @@ theorem ofRealization_e {ι : Type u} [LinearOrder ι] [Finite ι]
 
 /-- Transport of an ordered triangulation along a homeomorphism `f : M ≃ₜ N`: the same ordered
 complex, triangulating `N` through the triangulation of `M` followed by `f`. The body is exposed
-so that the transported triangulation has the same complex by definition. -/
-@[expose] def map (s : OrderedTriangulation M) (f : M ≃ₜ N) : OrderedTriangulation N where
+so that the transported triangulation has the same complex by definition, and
+`implicit_reducible` so that its vertex type unfolds to `s.ι` when implicit arguments are
+unified. -/
+@[expose, implicit_reducible]
+def map (s : OrderedTriangulation M) (f : M ≃ₜ N) : OrderedTriangulation N where
   ι := s.ι
   K := s.K
   e := s.e.trans f
@@ -208,8 +213,12 @@ end Transport
 /-! ### The standard simplex -/
 
 /-- Mathlib's standard `n`-simplex of nonnegative weights on `Fin (n + 1)` summing to one,
-triangulated by the full complex on `Fin (n + 1)` with its natural order. -/
-@[expose] def simplex (n : ℕ) : OrderedTriangulation (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
+triangulated by the full complex on `Fin (n + 1)` with its natural order. The body is exposed, and
+`implicit_reducible` so that the vertex type unfolds to `Fin (n + 1)` when implicit arguments are
+unified: then instances on `Fin (n + 1)`, such as the membership in
+`PreAbstractSimplicialComplex.simplex`, apply to sets of vertices of `simplex n`. -/
+@[expose, implicit_reducible]
+def simplex (n : ℕ) : OrderedTriangulation (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
   (ofRealization (⊤ : AbstractSimplicialComplex (Fin (n + 1)))).map
     realizationTopHomeomorphStdSimplex
 
