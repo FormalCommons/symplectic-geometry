@@ -18,8 +18,9 @@ lemmas `Homeomorph.Set.preimageValInter_apply_coe` and
 `Homeomorph.Set.preimageValInter_symm_apply_coe` say.
 
 This is the homeomorphism counterpart of Mathlib's `Equiv.subtypeSubtypeEquivSubtypeInter` (and of
-the inverse of `Equiv.Set.sep`). For `t ⊆ s`, Tau Ceti's `Homeomorph.Set.preimageVal` identifies
-the same preimage with `t` itself.
+the inverse of `Equiv.Set.sep`): `Homeomorph.Set.preimageValInter_toEquiv` and
+`Homeomorph.Set.preimageValInter_symm_toEquiv` identify the underlying bijections. For `t ⊆ s`,
+Tau Ceti's `Homeomorph.Set.preimageVal` identifies the same preimage with `t` itself.
 
 ## Main definitions
 
@@ -42,6 +43,20 @@ def preimageValInter : (Subtype.val ⁻¹' t : Set s) ≃ₜ ↥(s ∩ t) where
   right_inv _ := rfl
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
+
+/-- As a bijection, `Homeomorph.Set.preimageValInter` is Mathlib's
+`Equiv.subtypeSubtypeEquivSubtypeInter`. -/
+@[simp]
+theorem preimageValInter_toEquiv :
+    (preimageValInter s t).toEquiv = Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ s) (· ∈ t) :=
+  (rfl)
+
+/-- As a bijection, the inverse of `Homeomorph.Set.preimageValInter` is Mathlib's
+`Equiv.Set.sep`. -/
+@[simp]
+theorem preimageValInter_symm_toEquiv :
+    (preimageValInter s t).symm.toEquiv = Equiv.Set.sep s (· ∈ t) :=
+  (rfl)
 
 @[simp]
 theorem preimageValInter_apply_coe (x : (Subtype.val ⁻¹' t : Set s)) :
