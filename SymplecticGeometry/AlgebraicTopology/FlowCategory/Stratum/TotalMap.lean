@@ -46,6 +46,10 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
   `FlowModule.chainMap_addVertex` have unfolded a chain.
 * `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
+* `FlowModule.totalMap_prod_top`, `FlowModule.totalMap_face_top`: the total map along the
+  product of the top strata of the sources of a product map is that product map, and the total
+  map along the face of the top stratum of the source of a face map is that face map, up to the
+  identifications of the objects along these strata.
 
 ## Implementation notes
 
@@ -65,7 +69,7 @@ sides, so both sides of it continue by chains to `s'`.
 
 public section
 
-open CategoryTheory
+open CategoryTheory MonoidalCategory
 
 universe v u
 
@@ -221,6 +225,69 @@ object along the top stratum with `W.obj t`. -/
 @[simp]
 theorem totalMap_top : W.totalMap (top t) = (W.totalObjTopIso t).hom := by
   rw [totalMap_def, stratumMap_refl, Category.id_comp]
+
+/-- The total map along a stratum equal to the top stratum is `FlowModule.totalObjTopIso`, after
+the identification of the objects along the two strata. -/
+private lemma totalMap_of_eq_top {s : Stratum t} (e : s = top t) :
+    W.totalMap s = eqToHom (congrArg W.totalObj e) ≫ (W.totalObjTopIso t).hom := by
+  subst e
+  simp
+
+/-! ### The product and face maps as total maps -/
+
+/-- The total map along the stratum `Stratum.prod h (top t₁) (top t₂)` of `t`, for a product
+map `h : t.IsProd t₁ t₂`, is the product map `W.prod h`, after the identification of the object
+`W.obj t₁ ⊗ (W.obj t₂ ⊗ 𝟙_ C)` along that stratum with `W.obj t₁ ⊗ W.obj t₂`. -/
+theorem totalMap_prod_top {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    W.totalMap (Stratum.prod h (top t₁) (top t₂)) =
+      eqToHom (W.totalObj_prod_top h) ≫ (W.obj t₁ ◁ (ρ_ (W.obj t₂)).hom) ≫ W.prod h := by
+  have hm : 1 < (Stratum.prod h (top t₁) (top t₂)).m := by simp
+  have htop : (Stratum.prod h (top t₁) (top t₂)).merge 1 one_pos hm = top t := by
+    refine (codim_eq_zero_iff _).1 ?_
+    have := (Stratum.prod h (top t₁) (top t₂)).codim_merge 1 one_pos hm
+    simp only [codim_prod, codim_top] at this
+    omega
+  rw [← W.mergeMap_comp_totalMap _ 1 one_pos hm,
+    W.mergeMap_eq_listProdMap _ 1 one_pos hm h (pre := []) (post := []) rfl
+      (by simp [factors_prod, factors_top]) (by rw [htop, factors_top]; rfl),
+    W.totalMap_of_eq_top htop]
+  simp [listProdMap_nil, totalObjTopIso_def]
+
+/-- The total map along the stratum `(top t').face h` of `t`, for a face map
+`h : t.IsFace k t'`, is the face map `W.face h`, after the identification of the object along
+that stratum with `W.obj t'`. -/
+theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    W.totalMap ((top t').face h) =
+      eqToHom (W.totalObj_face h (top t')) ≫ (W.totalObjTopIso t').hom ≫ W.face h := by
+  have hk : k < t.n + 1 := by have := h.lt_n; omega
+  have hv : (⟨k, hk⟩ : Fin (t.n + 1)) ∉ ((top t').face h).vertices := by
+    simp only [vertices_face, vertices_top, Set.image_univ, Set.mem_range, not_exists]
+    intro i hi
+    have := congrArg Fin.val hi
+    rw [h.val_emb] at this
+    split_ifs at this <;> simp at this <;> omega
+  have hidx : (((top t').face h).addVertexIndex hv : ℕ) = 0 := by
+    have := (((top t').face h).addVertexIndex hv).isLt
+    simp only [m_face, m_top] at this
+    omega
+  have habove : (((top t').face h).indexAbove hv : ℕ) = k := by
+    have hk' : k < ((top t').face h).ℓ + 1 := by
+      have := h.n_eq; have := h.lt_n; simp only [ℓ_face, ℓ_top]; omega
+    refine congrArg Fin.val ((((top t').face h).indexAbove_eq_iff hv ⟨k, hk'⟩).2 fun k' ↦ ?_)
+    simp only [j_face, Fin.lt_def, h.val_emb, val_j_top, Fin.val_cast]
+    split_ifs <;> omega
+  have htop : ((top t').face h).addVertex hv = top t := by
+    refine (codim_eq_zero_iff _).1 ?_
+    have := ((top t').face h).codim_addVertex hv
+    simp only [codim_face, codim_top] at this
+    omega
+  have h0 : (((top t').face h).addVertexIndex hv).castSucc = 0 := Fin.ext (by simp [hidx])
+  rw [← W.addVertexMap_comp_totalMap _ hv,
+    W.addVertexMap_eq_listFaceMap _ hv h (pre := []) (post := []) hidx.symm
+      (by rw [h0, a_zero, habove]; rfl) (by simp [factors_top])
+      (by rw [htop, factors_top]; rfl),
+    W.totalMap_of_eq_top htop]
+  simp [listFaceMap_nil, totalObjTopIso_def]
 
 end FlowModule
 
