@@ -168,13 +168,14 @@ theorem isZero_homology_of_acyclic_of_not_rel (hc : ∀ j, ∃ i, c.Rel i j) (hG
 
 /-- Let `S` be a short exact sequence of complexes with acyclic middle term, and `g : F ⟶ S.X₁`.
 Since `(g ≫ S.f) ≫ S.g = 0`, the map `S.g` induces a map `desc (g ≫ S.f) S.g _` from the cone of
-`g ≫ S.f` to `S.X₃`, which keeps the second component of a cycle. Its composite in homology with
+`g ≫ S.f` to `S.X₃`, which sends a cycle `(x, y)` to `S.g y`. Its composite in homology with
 the connecting morphism of `S` is `-1` times the isomorphism `homologyIsoOfAcyclic` followed by
 the map induced by `g`.
 
 The sign comes from the differential of the cone: a cycle `(x, y)` in degree `i` satisfies
 `d y = -(g ≫ S.f) x`, so `S.f` sends `-g x` to `d y`, and the connecting morphism takes the class
-of `y` to the class of `-g x`. -/
+of `S.g y` to the class of `-g x`. -/
+@[reassoc]
 theorem homologyMap_desc_comp_δ {F : HomologicalComplex C c}
     {S : ShortComplex (HomologicalComplex C c)} (hS : S.ShortExact) (g : F ⟶ S.X₁)
     (hc : ∀ j, ∃ i, c.Rel i j) (hG : S.X₂.Acyclic) (i j : ι) (hij : c.Rel i j) :
