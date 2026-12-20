@@ -23,7 +23,10 @@ simplicial map `PreAbstractSimplicialComplex.verticesInclusion` into `K`, and it
 homeomorphism onto the polyhedron of `P`, the subspace of the realization of `K` of the points
 whose barycentric coordinates are supported on a face of `P`
 (`PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`, from Tau Ceti's
-`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`).
+`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph`). A simplicial map `f : K → K'`
+that sends `P` into a subcomplex `P'` of `K'` restricts to a simplicial map of these complexes on
+vertices, and its realization restricts to a map of polyhedra; the homeomorphisms carry the one to
+the other.
 
 ## Main definitions
 
@@ -31,10 +34,20 @@ whose barycentric coordinates are supported on a face of `P`
   complex on its own vertices.
 * `PreAbstractSimplicialComplex.toComplexOnVerticesInclusion`: for `P ≤ Q`, the inclusion of
   vertices, as a simplicial map.
+* `PreAbstractSimplicialComplex.toComplexOnVerticesMap`: for `f : ι → κ` with `P.map f ≤ P'`, the
+  restriction of `f` to the vertices, as a simplicial map.
 * `PreAbstractSimplicialComplex.verticesInclusion`: for `P ≤ K`, the inclusion of vertices, as a
   simplicial map into `K`.
 * `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`: the realization of
   `P.toComplexOnVertices` is the polyhedron of `P` in the realization of `K`.
+* `PreAbstractSimplicialComplex.SimplicialMap.polyhedronMap`: for a simplicial map `f : K → K'`
+  with `P.map f ≤ P'`, the realization of `f` restricted to the polyhedra of `P` and `P'`.
+
+## Main results
+
+* `realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap`, in the namespace
+  `PreAbstractSimplicialComplex`: the homeomorphisms onto the polyhedra carry the realization of
+  `toComplexOnVerticesMap f` to `f.polyhedronMap`.
 -/
 
 public section
@@ -105,6 +118,35 @@ theorem coe_toComplexOnVerticesInclusion (h : P ≤ Q) :
     ⇑(toComplexOnVerticesInclusion h) = Set.inclusion (vertices_mono h) :=
   (rfl)
 
+section Map
+
+variable {κ : Type*} [DecidableEq κ] {P' : PreAbstractSimplicialComplex κ}
+  [DecidableEq P'.vertices]
+
+/-- For precomplexes `P` on `ι` and `P'` on `κ`, a map `f : ι → κ` with `P.map f ≤ P'` sends the
+vertices of `P` to vertices of `P'`. This is its restriction to the vertices, as a simplicial map
+from `P.toComplexOnVertices` to `P'.toComplexOnVertices`. -/
+def toComplexOnVerticesMap (f : ι → κ) (h : P.map f ≤ P') :
+    SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
+      P'.toComplexOnVertices.toPreAbstractSimplicialComplex where
+  toFun v := ⟨f v, mem_vertices.mpr <|
+    h (singleton_mem_map_iff.mpr ⟨v, mem_vertices.mp v.property, rfl⟩)⟩
+  map_face' σ hσ := by
+    classical
+    rw [AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
+      mem_toComplexOnVertices_iff]
+    refine h (mem_map_iff.mpr ⟨_, mem_toComplexOnVertices_iff.mp hσ, ?_⟩)
+    simp only [Finset.map_eq_image, Finset.image_image, Function.Embedding.coe_subtype]
+    rfl
+
+/-- The simplicial map `toComplexOnVerticesMap f h` is `f` on each vertex. -/
+@[simp]
+theorem coe_toComplexOnVerticesMap_apply (f : ι → κ) (h : P.map f ≤ P') (v : P.vertices) :
+    (toComplexOnVerticesMap f h v : κ) = f v :=
+  (rfl)
+
+end Map
+
 variable [DecidableEq ι] {K : AbstractSimplicialComplex ι}
   (hP : P ≤ K.toPreAbstractSimplicialComplex)
 
@@ -156,6 +198,52 @@ theorem coe_realizationHomeomorphPolyhedron_apply (x : Realization P.toComplexOn
       (verticesInclusion hP).realizationMap x :=
   Subtype.ext <| (realizationHomeomorphPolyhedron_val hP x).trans <| by
     rw [SimplicialMap.realizationMap_val, coe_verticesInclusion]
+
+section Map
+
+variable {κ : Type*} [DecidableEq κ] {K' : AbstractSimplicialComplex κ}
+  {P' : PreAbstractSimplicialComplex κ} [DecidableEq P'.vertices]
+  (hP' : P' ≤ K'.toPreAbstractSimplicialComplex)
+  (f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+
+/-- Restricting `f` to the vertices of `P` and including the vertices of `P'` into `K'` is
+including the vertices of `P` into `K` and then applying `f`. -/
+theorem verticesInclusion_comp_toComplexOnVerticesMap (h : P.map f ≤ P') :
+    (verticesInclusion hP').comp (toComplexOnVerticesMap f h) = f.comp (verticesInclusion hP) :=
+  DFunLike.ext _ _ fun _ ↦ by
+    simp only [SimplicialMap.comp_apply, coe_verticesInclusion, coe_toComplexOnVerticesMap_apply]
+
+/-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
+`P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`: this is the
+restricted continuous map. -/
+def SimplicialMap.polyhedronMap (h : P.map f ≤ P') :
+    C({x : Realization K // x.val.support ∈ P}, {y : Realization K' // y.val.support ∈ P'}) where
+  toFun := Subtype.map f.realizationMap fun x hx ↦ h <| by
+    rw [TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
+    exact mem_map_iff.mpr ⟨_, hx, rfl⟩
+  continuous_toFun := f.realizationMap.continuous.subtype_map _
+
+omit [DecidableEq ι] [DecidableEq P'.vertices] in
+/-- The map of polyhedra of `f` is the realization of `f`. -/
+@[simp]
+theorem SimplicialMap.coe_polyhedronMap_apply (h : P.map f ≤ P')
+    (x : {x : Realization K // x.val.support ∈ P}) :
+    (f.polyhedronMap h x : Realization K') = f.realizationMap x :=
+  (rfl)
+
+/-- The homeomorphisms onto the polyhedra carry the realization of the restriction of `f` to the
+vertices to the map of polyhedra of `f`. -/
+theorem realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap (h : P.map f ≤ P')
+    (x : Realization P.toComplexOnVertices) :
+    realizationHomeomorphPolyhedron hP' ((toComplexOnVerticesMap f h).realizationMap x) =
+      f.polyhedronMap h (realizationHomeomorphPolyhedron hP x) := by
+  refine Subtype.ext ?_
+  rw [coe_realizationHomeomorphPolyhedron_apply, SimplicialMap.coe_polyhedronMap_apply,
+    coe_realizationHomeomorphPolyhedron_apply, ← ContinuousMap.comp_apply,
+    ← SimplicialMap.realizationMap_comp, verticesInclusion_comp_toComplexOnVerticesMap,
+    SimplicialMap.realizationMap_comp, ContinuousMap.comp_apply]
+
+end Map
 
 end PreAbstractSimplicialComplex
 
