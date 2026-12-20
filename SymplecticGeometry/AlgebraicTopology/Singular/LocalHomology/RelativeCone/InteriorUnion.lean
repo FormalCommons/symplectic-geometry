@@ -49,6 +49,9 @@ the comparison map.
   (`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app`), and `j_!` of the isomorphism
   over `W` gives the rest, as `SymplecticGeometry.orientationRelBoundarySheafIso` does for the
   orientation sheaf relative to the boundary.
+* `relativeConeHomologyZeroSheafIso_inv_comp_relativeConeHomologyZeroSheafToOrientationSheaf`:
+  the comparison map is the inverse of `SymplecticGeometry.relativeConeHomologyZeroSheafIso`
+  followed by the counit `j_! j^* 𝔬 ⟶ 𝔬`.
 
 ## References
 
@@ -203,6 +206,21 @@ theorem relativeConeHomologyZeroSheafIso_inv (hN : IsTameBoundarySubset n N) :
           Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{0} k)).counit.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) :=
   (rfl)
+
+/-- The comparison map `𝒢 ⟶ 𝔬` factors through `relativeConeHomologyZeroSheafIso`: the inverse
+of `𝒢 ≅ j_! j^* 𝔬`, followed by the comparison map, is the counit `j_! j^* 𝔬 ⟶ 𝔬` of the
+adjunction between extension by zero and restriction along the inclusion `j` of `M° ∪ int N`. -/
+theorem relativeConeHomologyZeroSheafIso_inv_comp_relativeConeHomologyZeroSheafToOrientationSheaf
+    (hN : IsTameBoundarySubset n N) :
+    (relativeConeHomologyZeroSheafIso k hN).inv ≫
+        relativeConeHomologyZeroSheafToOrientationSheaf k hN =
+      (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+          Opens (TopCat.of M)).extendByZeroAdjunction (ModuleCat.{0} k)).counit.app
+        (orientationSheaf k M (𝓡∂ (n + 1))) := by
+  rw [relativeConeHomologyZeroSheafIso_inv, Category.assoc, ← Adjunction.counit_naturality,
+    ← Category.assoc, ← Functor.map_comp,
+    ← relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom,
+    Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
 end SymplecticGeometry
 
