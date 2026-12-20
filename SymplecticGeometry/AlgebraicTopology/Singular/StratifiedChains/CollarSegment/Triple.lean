@@ -141,16 +141,13 @@ theorem
         ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
           c.segmentCofiberDesc p L h hM).f n =
       (((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
-          (stratumPairAlongToCompl (σ := (Iic t).restrictPreimage σ)
-            (fun s : Iic t ↦ Subtype.val ⁻¹' c.segmentFamily s.val)
-            {c.collar (c.base, TauCeti.CollarModel.half)}
+          (TopPair.inclusionToCompl
             ((inter_subset_inter_right _
                 (compl_subset_compl.1 c.compl_preimage_val_segment_subset)).trans
               c.preimage_Iic_inter_preimage_val_segment_subset))).f n := by
   rw [comp_f, stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_f_zero_assoc,
     inrX_segmentCofiberDesc_f, ← comp_f, ← Functor.map_comp,
-    stratumPairAlongToCompl_comp_ofSubsetMap
-      (compl_subset_compl.1 c.compl_preimage_val_segment_subset)]
+    TopPair.inclusionToCompl_comp_ofSubsetMap]
 
 /-- On the chains along the family of the collar segment of a stratum `s ≠ t` of the dimension of
 `t`, the isomorphism `segmentChainsIsoHomotopyCofiber` followed by
@@ -266,7 +263,7 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
   refine Subtype.ext ?_
   rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
     ConcreteCategory.comp_apply, TauCeti.TopTriple.innerToTotal_app_fst,
-    boundaryPointPairToCompl_fst, TopCat.ofHom_apply]
+    TopPair.inclusionToCompl_fst, TopCat.ofHom_apply]
   refine (congrArg Subtype.val (c.closedStratumBoundaryPairToCollarTriple_fst_apply p x)).trans ?_
   exact (TopPair.ofSubsetComplSingletonPreimageValIso_hom_fst_apply
     (X := TopCat.of M) (preimage_mono Iio_subset_Iic_self) p.property x).symm
