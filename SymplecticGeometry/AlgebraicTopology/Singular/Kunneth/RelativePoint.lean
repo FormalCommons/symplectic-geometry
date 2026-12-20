@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.Kunneth.Relative
 public import TauCeti.Algebra.Category.ModuleCat.Monoidal.Unit
 import SymplecticGeometry.AlgebraicTopology.Singular.CrossProduct
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 import SymplecticGeometry.Algebra.Category.ModuleCat.ULiftTensor
 
 /-!
@@ -81,8 +82,8 @@ private theorem rightUnitor_inv_whiskerLeft_shuffleRel_f_fst (p : ℕ) (y : Y) (
   refine (cancel_epi (((TopPair.ofSubset B).singularChainComplexπ R).f p)).1 ?_
   have h₁ := congrArg (fun φ ↦ φ.f p)
     (TopCat.singularChainComplexπ_tensorHom_id_shuffleRel X Y B R S)
-  have h₂ := congrArg (fun φ ↦ φ.f p) (TopPair.singularChainComplexπ_pair_naturality
-    (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ B)) (R ⊗ S))
+  have h₂ := TopPair.singularChainComplexπFst_f_pair_naturality (R ⊗ S)
+    (TopPair.ofSubsetMap (fst X Y) (Set.mapsTo_preimage _ B)) p
   have h₃ := congrArg (fun φ ↦ φ.f p)
     (TopPair.singularChainComplexπ_coefficient_naturality (TopPair.ofSubset B)
       ((ρ_ R).inv ≫ R ◁ t))
@@ -100,8 +101,6 @@ private theorem rightUnitor_inv_whiskerLeft_shuffleRel_f_fst (p : ℕ) (y : Y) (
       (shuffle X Y R S).f p ≫
         ((TopPair.ofSubset (fst X Y ⁻¹' B)).singularChainComplexπ (R ⊗ S)).f p := h₁
   rw [reassoc_of% h₁']
-  replace h₂ : (SSet.chainComplexMap (toSSet.map (fst X Y)) (R ⊗ S)).f p ≫
-      ((TopPair.ofSubset B).singularChainComplexπ (R ⊗ S)).f p = _ := h₂
   refine Eq.trans (congrArg (fun φ ↦ _ ≫ _ ≫ _ ≫ φ)
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h₂.symm))) ?_
   have h₅ := (reassoc_of% (rightUnitor_inv_whiskerLeft_shuffle_f_fst X Y R S p y t))
