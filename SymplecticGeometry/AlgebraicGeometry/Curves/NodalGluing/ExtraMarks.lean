@@ -56,25 +56,15 @@ theorem exists_reindex_inl_eq_le_encard_specialPoints [Finite ι] [Finite Flag] 
   have hbm (l : L) (p : ι × Fin k) : m.point l ≠ b p := fun h ↦
     ha p.1 p.2 (mem_specialPoints_iff.2 (.inr ⟨l, h⟩))
   let e := (Fintype.equivFin (ι × Fin k)).symm
-  refine ⟨Fintype.card (ι × Fin k),
-    { point := Sum.elim m.point (b ∘ e)
-      point_injective := ?_
-      point_notMem_flagPointSet := ?_ }, ?_, fun i ↦ ?_⟩
-  · rintro (l | j) (l' | j') h
-    · exact congrArg _ (m.point_injective h)
-    · exact (hbm l _ h).elim
-    · exact (hbm l' _ h.symm).elim
-    · exact congrArg _ (e.injective (hb h))
-  · rintro (l | j)
-    · exact m.point_notMem_flagPointSet l
-    · exact fun h ↦ ha _ _ (mem_specialPoints_iff.2 (.inl h))
-  · exact ext fun l ↦ point_reindex _ _ _
-  · calc (k : ℕ∞) = (range (a i)).encard := by
-          rw [(a i).injective.encard_range, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
-      _ ≤ _ := encard_le_encard <| by
-          rintro _ ⟨j, rfl⟩
-          refine mem_specialPoints_iff.2 (.inr ⟨.inr (e.symm (i, j)), ?_⟩)
-          exact congrArg b (e.apply_symm_apply (i, j))
+  refine ⟨Fintype.card (ι × Fin k), m.sumElim (b ∘ e) (hb.comp e.injective) fun j ↦
+    ⟨fun h ↦ ha _ _ (mem_specialPoints_iff.2 (.inl h)), fun l h ↦ hbm l _ h.symm⟩,
+    reindex_inl_sumElim .., fun i ↦ ?_⟩
+  calc (k : ℕ∞) = (range (a i)).encard := by
+        rw [(a i).injective.encard_range, ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+    _ ≤ _ := encard_le_encard <| by
+        rintro _ ⟨j, rfl⟩
+        rw [specialPoints_sumElim]
+        exact .inr ⟨e.symm (i, j), congrArg b (e.apply_symm_apply (i, j))⟩
 
 end TauCeti.NodalGluing.Marking
 
