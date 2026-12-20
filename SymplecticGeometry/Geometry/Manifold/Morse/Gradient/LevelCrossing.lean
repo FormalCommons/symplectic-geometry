@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Level-crossing times of the negative gradient flow, read in a box chart
@@ -76,12 +77,6 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (hx : ∃ t, f (negGradientFlow g hf t x) = a) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n (Flow.levelCrossingTime (negGradientFlow g hf) f a) x := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
-    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
   -- The crossing point is on the orbit of `x`, so it is not critical either: a critical point
   -- is a rest point, and flowing back from it would give `x` itself.

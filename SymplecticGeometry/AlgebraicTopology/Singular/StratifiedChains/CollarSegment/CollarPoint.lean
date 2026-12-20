@@ -18,12 +18,16 @@ point of the segment at depth `1 / 2`. This file compares two maps from the stra
 `M` along the family of the collar segment (`SymplecticGeometry.CollarChartData.segmentFamily`) to
 the relative chains of `(M, M \ {q})`:
 
-* the map `SymplecticGeometry.stratifiedChainsAlongToCompl` to the chains of `(M, M \ seg)`,
+* the map `SymplecticGeometry.stratifiedChainsAlongToCompl` to the chains of `(M, M \ seg)`
+  (read in Tau Ceti's relative chains,
+  `SymplecticGeometry.stratifiedChainsAlongToComplSingularChains`),
   followed by the inclusion `(M, M \ seg) ⟶ (M, M \ {q})`;
 * the restriction `SymplecticGeometry.stratifiedChainsAlongRestrictIic` to the stratified chains
   of `Y` along the preimage of the family, with `k = 0`, then
   `SymplecticGeometry.CollarChartData.segmentChainsIsoHomotopyCofiber` and
-  `SymplecticGeometry.CollarChartData.segmentCofiberDesc`, to the chains of `(Y, Y \ {q})`, then
+  `SymplecticGeometry.CollarChartData.segmentCofiberDesc`, to the chains of `(Y, Y \ {q})` (read in
+  Tau Ceti's relative chains,
+  `SymplecticGeometry.CollarChartData.segmentCofiberDescSingularChains`), then
   the change of coefficients along `e t`, then the inclusion `(Y, Y \ {q}) ⟶ (M, M \ {q})`
   (`TopPair.ofSubsetComplSingletonSubtypeValMap`).
 
@@ -35,7 +39,8 @@ the relative chains of `(M, M \ {q})`:
   `e t` followed by the inclusion of `(Y, Y \ seg)` into `(M, M \ {q})`, and both vanish on every
   other summand. The restriction carries the sign `(-1) ^ (k * j)`, which is `1` for `k = 0`, so no
   sign appears.
-* `SymplecticGeometry.CollarChartData.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map`:
+* In `SymplecticGeometry.CollarChartData`, the theorem
+  `homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map`:
   the same equation in homology, with the restriction read through
   `HomologicalComplex.extendHomologyIso`, the change of coefficients as
   `TopPair.singularHomologyCoefficientMap` and the inclusion of pairs as
@@ -158,22 +163,22 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
 
 /-- **The map to the collar point, in homology.** Let `q` be the point of the collar segment at
 depth `1 / 2`, and `t` a stratum of the dimension `d` of `M`. In each degree `n`, the map induced
-by `stratifiedChainsAlongToCompl` along the family of the collar segment, to
+by `stratifiedChainsAlongToComplSingularChains` along the family of the collar segment, to
 `Hₙ(M, M \ c.segment; R)`, followed by the map of the inclusion `(M, M \ c.segment) ⟶ (M, M \ {q})`,
 is the map induced by the restriction `stratifiedChainsAlongRestrictIic` to `M^{≤t}` (for `k = 0`),
 read through `HomologicalComplex.extendHomologyIso`, followed by the map induced by
-`segmentChainsIsoHomotopyCofiber` and `segmentCofiberDesc` to `Hₙ(M^{≤t}, M^{≤t} \ {q})`, the
+`segmentChainsIsoHomotopyCofiber` and `segmentCofiberDescSingularChains` to
+`Hₙ(M^{≤t}, M^{≤t} \ {q})`, the
 change of coefficients along `e t`, and the map of the inclusion
 `(M^{≤t}, M^{≤t} \ {q}) ⟶ (M, M \ {q})`. No sign appears.
 
 This is a step of Pardon's proof of Proposition 6.2.3. -/
 @[reassoc]
-theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
-    homologyMap (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset (p : M) h hMd hpB
-          c.segmentFamily_subset_preimage_Ici c.segment
+theorem homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map (n : ℕ) :
+    homologyMap (stratifiedChainsAlongToComplSingularChains L d c.inter_segmentFamily_subset
+          (p : M) h hMd hpB c.segmentFamily_subset_preimage_Ici c.segment
           (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
-          e he ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) n ≫
+          e he) n ≫
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
           (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))) R n =
@@ -185,13 +190,13 @@ theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
           (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
         (ComplexShape.embeddingDownNatAdd 0) (ComplexShape.embeddingDownNatAdd_f 0 n)).hom ≫
       homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
-          c.segmentCofiberDesc p L h ≫
-            eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) n ≫
+          c.segmentCofiberDescSingularChains p L h) n ≫
       TopPair.singularHomologyCoefficientMap (e t htd) _ n ≫
       TopPair.singularHomologyMap
         (TopPair.ofSubsetComplSingletonSubtypeValMap
           (c.collar (c.base, TauCeti.CollarModel.half))) R n := by
-  rw [TopPair.singularHomologyCoefficientMap_def, ← homologyMap_comp, ← homologyMap_comp,
+  rw [stratifiedChainsAlongToComplSingularChains_def, segmentCofiberDescSingularChains_def,
+    TopPair.singularHomologyCoefficientMap_def, ← homologyMap_comp, ← homologyMap_comp,
     ← homologyMap_comp]
   refine ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap
     _ _ _ n ?_
