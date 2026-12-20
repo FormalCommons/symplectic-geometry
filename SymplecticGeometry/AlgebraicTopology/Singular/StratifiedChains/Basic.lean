@@ -628,21 +628,6 @@ variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v
 abbrev boundaryPointPair : TopPair.{w} :=
   TopPair.ofInclusion (X := TopCat.of M) (inter_subset_left : B ∩ {p}ᶜ ⊆ B)
 
-/-- The inclusion of pairs `(B, B \ {p}) ⟶ (M, M \ {p})`, the case `K = A = {p}` of
-`TopPair.inclusionToCompl`. -/
-def boundaryPointPairMap :
-    boundaryPointPair p B ⟶ TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)) :=
-  TopPair.inclusionToCompl (inter_subset_right : B ∩ {p} ⊆ {p})
-
-theorem boundaryPointPairMap_def :
-    boundaryPointPairMap p B = TopPair.inclusionToCompl (inter_subset_right : B ∩ {p} ⊆ {p}) :=
-  (rfl)
-
-/-- The map of ambient spaces of `boundaryPointPairMap` is the inclusion `B ⊆ M`. -/
-theorem boundaryPointPairMap_fst :
-    TopPair.Hom.fst (boundaryPointPairMap p B) = TopCat.ofHom (ContinuousMap.subtypeVal B) :=
-  TopPair.inclusionToCompl_fst _
-
 variable {σ B} in
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (B, B \ {p})` when the closed stratum of `s`
 lies in `B`. -/
@@ -679,17 +664,6 @@ theorem stratumPairToBoundary_comp_inclusionToCompl {s : S} (hs : σ ⁻¹' Iic 
     exact TopCat.ext fun _ ↦ rfl)
 
 variable {σ B} in
-/-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
-of `(B, B \ {p})` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum into
-`(M, M \ {p})`. -/
-@[reassoc (attr := simp)]
-theorem stratumPairToBoundary_comp_boundaryPointPairMap {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
-    stratumPairToBoundary p hs ≫ boundaryPointPairMap p B =
-      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) := by
-  rw [boundaryPointPairMap_def, stratumPairToBoundary_comp_inclusionToCompl,
-    TopPair.inclusionToCompl_eq_restrictPreimagePairMap]
-
-variable {σ B} in
 /-- The inclusions of pairs of closed strata into `(B, B \ {p})` are compatible with the
 inclusions of pairs of closed strata. -/
 @[reassoc (attr := simp)]
@@ -707,16 +681,18 @@ section Preadditive
 variable [HasCoproducts.{w} C] [Preadditive C]
 
 /-- The map of relative chains `C(B, B \ {p}) ⟶ C(M, M \ {p})` with coefficients in `R` induced
-by the inclusion of pairs. -/
+by the inclusion of pairs `TopPair.inclusionToCompl`. -/
 def boundaryPointChainsMap (R : C) :
     ((TopPair.singularChainComplexFunctor C).obj R).obj (boundaryPointPair p B) ⟶
       ((TopPair.singularChainComplexFunctor C).obj R).obj
         (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))) :=
-  ((TopPair.singularChainComplexFunctor C).obj R).map (boundaryPointPairMap p B)
+  ((TopPair.singularChainComplexFunctor C).obj R).map
+    (TopPair.inclusionToCompl (inter_subset_right : B ∩ {p} ⊆ {p}))
 
 theorem boundaryPointChainsMap_def (R : C) :
     boundaryPointChainsMap p B R =
-      ((TopPair.singularChainComplexFunctor C).obj R).map (boundaryPointPairMap p B) :=
+      ((TopPair.singularChainComplexFunctor C).obj R).map
+        (TopPair.inclusionToCompl (inter_subset_right : B ∩ {p} ⊆ {p})) :=
   (rfl)
 
 /-- The map from the chains of a stratum along a map of pairs into `(B, B \ {p})`, followed by
@@ -725,7 +701,7 @@ the map of relative chains into `(M, M \ {p})`, is the map along the composite m
 theorem stratumChainsToPair_comp_boundaryPointChainsMap {s : S}
     (g : stratumPair σ p s ⟶ boundaryPointPair p B) {X R : C} (f : X ⟶ R) :
     stratumChainsToPair p g f ≫ boundaryPointChainsMap p B R =
-      stratumChainsToPair p (g ≫ boundaryPointPairMap p B) f :=
+      stratumChainsToPair p (g ≫ TopPair.inclusionToCompl (inter_subset_right : B ∩ {p} ⊆ {p})) f :=
   stratumChainsToPair_comp_map p g _ f
 
 end Preadditive
@@ -860,7 +836,7 @@ theorem stratifiedChainsColumnOneToBoundary_comp_boundaryPointChainsMap
   · -- A boundary face lies below exactly one stratum, of dimension `d`.
     rw [ι_stratifiedChainsColumnOneToBoundary_of_exists_assoc L d h hM f s hsB,
       stratumChainsToPair_comp_boundaryPointChainsMap,
-      stratumPairToBoundary_comp_boundaryPointPairMap, stratifiedChainsColumnD_def,
+      stratumPairToBoundary_comp_inclusionToCompl, stratifiedChainsColumnD_def,
       stratifiedChainsColumnZeroToPointCompl, stratifiedChainsAlongColumnZeroToCompl_def,
       biproduct.matrix_desc, biproduct.ι_desc]
     simp only [TopPair.inclusionToCompl_eq_restrictPreimagePairMap]
