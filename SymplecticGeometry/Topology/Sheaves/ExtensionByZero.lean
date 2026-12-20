@@ -357,8 +357,9 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [
 variable (C) in
 /-- For an open embedding `f`, the natural morphism `f_! f^* G ⟶ G` from the extension by zero
 along `f` of the sheaf pullback `TopCat.Sheaf.pullback` of `G`. It identifies `f^* G` with the
-restriction of `G` to the range `f(X)`, through Mathlib's `IsOpenEmbedding.sheafPullbackIso` and
-`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`, and then applies the counit of the
+restriction of `G` to the range `f(X)`, through Mathlib's `IsOpenEmbedding.sheafPullbackIso`
+followed by `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
+`SymplecticGeometry/Topology/Sheaves/Restrict.lean`, and then applies the counit of Tau Ceti's
 adjunction `TopologicalSpace.Opens.extendByZeroAdjunction` for `f(X)`. -/
 noncomputable def pullbackCompExtendByZeroCounit :
     TopCat.Sheaf.pullback C f ⋙ hf.extendByZero C ⟶ 𝟭 _ :=

@@ -118,6 +118,27 @@ universe u v w
 
 open CategoryTheory Opposite TopologicalSpace Topology
 
+namespace TopologicalSpace.Opens
+
+variable {X : TopCat.{u}} (U : Opens X)
+
+/-- The inclusion of an open subset `U` is an open embedding, with the inclusion written as
+`TopCat.ofHom` of `Subtype.val`, as in the definition of `Opens.sheafRestrict`. -/
+theorem isOpenEmbedding_ofHom_val :
+    IsOpenEmbedding (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X) :=
+  U.isOpenEmbedding
+
+/-- The image functor of the inclusion of an open subset `U`, in the form that
+`Opens.sheafRestrict` uses, is continuous for the Grothendieck topologies of opens. Instance search
+does not see through `U.inclusion'`, so `U.isOpenEmbedding.functor_isContinuous` does not apply
+there. -/
+instance isContinuous_functor_isOpenEmbedding_ofHom_val :
+    U.isOpenEmbedding_ofHom_val.functor.IsContinuous (Opens.grothendieckTopology U)
+      (Opens.grothendieckTopology X) :=
+  U.isOpenEmbedding_ofHom_val.functor_isContinuous
+
+end TopologicalSpace.Opens
+
 namespace Topology.IsOpenEmbedding
 
 variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
@@ -126,6 +147,8 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
 gives back that open. -/
 def functorCompMapIso : hf.functor ⋙ Opens.map f ≅ 𝟭 (Opens X) :=
   NatIso.ofComponents (fun V ↦ eqToIso (Opens.map_functor_eq' f hf V))
+
+section Pushforward
 
 variable (A : Type v) [Category.{w} A]
 
@@ -161,11 +184,11 @@ lemma pushforwardCompSheafPushforwardIso_inv_app_hom_app (G : X.Sheaf A) (V : Op
   exact (Category.id_comp _).trans
     (Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _)
 
-end Topology.IsOpenEmbedding
+end Pushforward
 
-namespace Topology.IsOpenEmbedding
+section SheafPullback
 
-variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type v) [Category.{u} C]
+variable (C : Type v) [Category.{u} C]
 
 /-- For an open embedding `f : X ⟶ Y`, the naive pullback `IsOpenEmbedding.sheafPullback` along
 `f`, followed by the pushforward along the homeomorphism `X ≅ f(X)`, is the restriction of sheaves
@@ -174,13 +197,9 @@ noncomputable def sheafPullbackCompPushforwardIso :
     hf.sheafPullback C ⋙ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ≅
       (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
   haveI := hf.functor_isContinuous
-  -- the inclusion of `f(X)`, written as in the definition of `Opens.sheafRestrict`
-  haveI H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
-      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
-    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
-  haveI := H.functor_isContinuous
   Functor.sheafPushforwardContinuousComp' (F := Opens.map hf.isoFunctorObjTop.hom)
-    (G := hf.isOpenMap.functor) (FG := H.isOpenMap.functor)
+    (G := hf.isOpenMap.functor)
+    (FG := (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding_ofHom_val.functor)
     (NatIso.ofComponents fun V ↦ eqToIso (hf.functor_obj_map_isoFunctorObjTop_hom V)) _ _ _ _
 
 variable {C}
@@ -194,10 +213,6 @@ lemma sheafPullbackCompPushforwardIso_hom_app_hom_app (G : Y.Sheaf C)
     ((hf.sheafPullbackCompPushforwardIso C).hom.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V).symm).op := by
   have := hf.functor_isContinuous
-  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
-      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
-    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
-  have := H.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_hom_app_hom_app _ _ _ _ _ _ _
 
 /-- On an open `V` of `f(X)`, the inverse of `sheafPullbackCompPushforwardIso` at a sheaf `G` on
@@ -209,11 +224,9 @@ lemma sheafPullbackCompPushforwardIso_inv_app_hom_app (G : Y.Sheaf C)
     ((hf.sheafPullbackCompPushforwardIso C).inv.app G).hom.app (op V) =
       G.obj.map (eqToHom (hf.functor_obj_map_isoFunctorObjTop_hom V)).op := by
   have := hf.functor_isContinuous
-  have H : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
-      TopCat.of (hf.isOpenMap.functor.obj ⊤) ⟶ Y)) :=
-    (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding
-  have := H.functor_isContinuous
   exact Functor.sheafPushforwardContinuousComp'_inv_app_hom_app _ _ _ _ _ _ _
+
+end SheafPullback
 
 end Topology.IsOpenEmbedding
 
@@ -264,14 +277,9 @@ noncomputable def pushforwardCompSheafRestrictIsoRestrictPreimage :
       ((Opens.map f).obj U).sheafRestrict ⋙
         TopCat.Sheaf.pushforward A (TopCat.ofHom (f.hom.restrictPreimage U) :
           TopCat.of ((Opens.map f).obj U) ⟶ TopCat.of U) :=
-  haveI HU : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
-    TopCat.of U ⟶ Y)) := U.isOpenEmbedding
-  haveI HV : IsOpenEmbedding (TopCat.Hom.hom (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ :
-    TopCat.of ((Opens.map f).obj U) ⟶ X)) := ((Opens.map f).obj U).isOpenEmbedding
-  haveI := HU.functor_isContinuous
-  haveI := HV.functor_isContinuous
   -- both composites of functors on opens send `V ⊆ U` to `f⁻¹(V)`
-  Functor.sheafPushforwardContinuousComp' (F := HU.isOpenMap.functor) (G := Opens.map f)
+  Functor.sheafPushforwardContinuousComp' (F := U.isOpenEmbedding_ofHom_val.functor)
+    (G := Opens.map f)
     (NatIso.ofComponents (fun V ↦ eqToIso (by
       ext x
       simp only [Functor.comp_obj, IsOpenMap.coe_functor_obj, Opens.map_coe]
@@ -319,10 +327,7 @@ inclusion `U.inclusion'` of `U`. This is Mathlib's `Adjunction.sheafPushforwardC
 to the adjunction `IsOpenMap.adjunction` between taking images and taking preimages of opens. -/
 noncomputable def sheafRestrictPushforwardAdjunction :
     U.sheafRestrict ⊣ TopCat.Sheaf.pushforward A U.inclusion' :=
-  haveI H : IsOpenEmbedding (TopCat.Hom.hom
-    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
-  haveI := H.functor_isContinuous
-  H.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
+  U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction.sheafPushforwardContinuous (E := A) _ _
 
 variable {A}
 
@@ -334,10 +339,8 @@ lemma sheafRestrictPushforwardAdjunction_unit_app_hom_app
     ((U.sheafRestrictPushforwardAdjunction A).unit.app F).hom.app (op W) =
       F.obj.map (homOfLE (Set.image_preimage_subset _ _) :
         U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj W) ⟶ W).op := by
-  have H : IsOpenEmbedding (TopCat.Hom.hom
-    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
-  have := H.functor_isContinuous
-  exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app H.isOpenMap.adjunction _ _ F (op W)
+  exact Adjunction.sheafPushforwardContinuous_unit_app_hom_app
+    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ F (op W)
 
 variable (A) in
 /-- The counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
@@ -346,15 +349,12 @@ that sheaf. -/
 lemma sheafRestrictPushforwardAdjunction_counit :
     (U.sheafRestrictPushforwardAdjunction A).counit =
       (U.pushforwardCompSheafRestrictIso A).hom := by
-  have H : IsOpenEmbedding (TopCat.Hom.hom
-    (TopCat.ofHom ⟨_, continuous_subtypeVal⟩ : TopCat.of U ⟶ X)) := U.isOpenEmbedding
-  have := H.functor_isContinuous
   ext G V
   rw [sheafRestrictPushforwardAdjunction]
   -- `exact` rather than `rw`: the counit lives on sheaves on `(toTopCat X).obj U`, the lemma on
   -- sheaves on `TopCat.of U`, whose category instances agree only up to unfolding
-  exact (Adjunction.sheafPushforwardContinuous_counit_app_hom_app H.isOpenMap.adjunction _ _ G
-    V).trans
+  exact (Adjunction.sheafPushforwardContinuous_counit_app_hom_app
+    U.isOpenEmbedding_ofHom_val.isOpenMap.adjunction _ _ G V).trans
     (U.isOpenEmbedding.pushforwardCompSheafPushforwardIso_hom_app_hom_app G (unop V)).symm
 
 /-- At a sheaf `G` on `U`, the counit of `sheafRestrictPushforwardAdjunction` is the isomorphism
