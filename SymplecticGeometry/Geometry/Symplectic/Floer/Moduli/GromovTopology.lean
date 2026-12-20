@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Pun
 public import SymplecticGeometry.Topology.Sets.VietorisTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Geometry.Manifold.IsManifold.SecondCountable
 import SymplecticGeometry.Order.Filter.Ultrafilter
 
 /-!
@@ -110,7 +111,9 @@ topologies that they coinduce: a set is open when its preimage under each `forge
   class exactly when they are isomorphic.
 * `SymplecticGeometry.Floer.markedModuli.graph_injective`: for compact Hausdorff `M`, a class is
   determined by its graph, so that `graph` is an embedding (`markedModuli.isEmbedding_graph`)
-  and the moduli space is Hausdorff.
+  and the moduli space is Hausdorff. For compact `M` it is also second countable
+  (`markedModuli.instSecondCountableTopology`), as a subspace of the nonempty compact subsets of
+  a second countable space.
 * `SymplecticGeometry.Floer.markedModuli.nhds_eq_hausdorff`: the topology does not depend on the
   metrics; for any of them, it is that of the Hausdorff distance of graphs.
 * `SymplecticGeometry.Floer.isOpen_trajectoryModuli_iff`,
@@ -794,6 +797,14 @@ theorem isEmbedding_graph [T2Space M] : Topology.IsEmbedding (graph : markedModu
 /-- For compact Hausdorff `M`, the moduli space of marked trajectories is Hausdorff. -/
 instance [T2Space M] : T2Space (markedModuli σ p q r) :=
   isEmbedding_graph.t2Space
+
+/-- For compact `M`, the moduli space of marked trajectories is second countable. The compact
+manifold `M`, the universal curve, the circle and the simplex are second countable, hence so is
+the space of nonempty compact subsets of their product in the Vietoris topology (Mathlib's
+`TopologicalSpace.NonemptyCompacts` instance), and the topology is induced by `graph`. -/
+instance instSecondCountableTopology : SecondCountableTopology (markedModuli σ p q r) :=
+  haveI := I.secondCountableTopology_of_sigmaCompact M
+  isInducing_graph.secondCountableTopology
 
 /-- **The Gromov topology does not depend on the metrics.** For any pseudo-emetrics on the
 universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` and on `M × S¹ × Δⁿ` that induce

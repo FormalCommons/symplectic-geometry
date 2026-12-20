@@ -50,6 +50,8 @@ on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.F
 * `SymplecticGeometry.norm_fst_flow_sub_le_and_norm_snd_sub_le`: along two orbit segments in
   the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy the box estimates, the unstable
   cone `‖Δx‖ ≤ S ‖Δy‖` is kept and the unstable part of the difference does not shrink.
+* `SymplecticGeometry.norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le`: if moreover the time-one
+  map expands by `m`, the unstable part of the difference grows by at least `m ^ n` in time `n + b`.
 * `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`: the λ-lemma in continuous time,
   uniform in the disc. For every `τ > 0` there is `T` such that, for every entrance disc that is
   the graph of an `S`-Lipschitz map `g₀` over the ball of radius `ρ₀` with values in the ball of
@@ -469,6 +471,45 @@ theorem norm_fst_flow_sub_le_and_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
   have hm1 : (1 : ℝ) ≤ m' := by exact_mod_cast hm'
   rw [hpe, hqe]
   exact ⟨hx, hmono.trans ((le_mul_of_one_le_left (norm_nonneg _) hm1).trans hy)⟩
+
+/-- Along two orbit segments in the box of a semiflow whose time-`s` maps, `0 < s ≤ 1`, satisfy
+the box estimates with a common slope bound `S`, and whose time-one map satisfies them with an
+expansion constant `m`, the unstable part of the difference grows by a factor of at least `m` at
+each unit of time: if the starting points `p`, `q` differ by a vector of the cone
+`‖Δx‖ ≤ S ‖Δy‖` and both segments over `[0, n + b]` stay in the box, `b ≥ 0`, then
+`Φ (n + b) p` and `Φ (n + b) q` differ by a vector of that cone, and
+`m ^ n * ‖p.2 - q.2‖ ≤ ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖`. This is
+`SymplecticGeometry.pow_mul_norm_snd_flow_le` for the difference of two orbit segments. -/
+theorem norm_fst_flow_sub_le_and_pow_mul_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r) {S : ℝ≥0} (hΦs : FlowConeEstimates Φ r S)
+    {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {p q : Eₛ × Eᵤ} (hp : p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hq : q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hpq : ‖p.1 - q.1‖ ≤ S * ‖p.2 - q.2‖) {b : ℝ} (hb : 0 ≤ b) {n : ℕ}
+    (hpt : ∀ u ∈ Icc 0 (n + b), Φ u p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hqt : ∀ u ∈ Icc 0 (n + b), Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    ‖(Φ (n + b) p).1 - (Φ (n + b) q).1‖ ≤ S * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ ∧
+      m ^ n * ‖p.2 - q.2‖ ≤ ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by
+  induction n with
+  | zero =>
+    simp only [Nat.cast_zero, zero_add, pow_zero, one_mul] at hpt hqt ⊢
+    exact norm_fst_flow_sub_le_and_norm_snd_sub_le hΦ hΦs hp hq hpq hb hpt hqt
+  | succ n ih =>
+    have hsub : Icc 0 ((n : ℝ) + b) ⊆ Icc 0 ((n + 1 : ℕ) + b) :=
+      Icc_subset_Icc_right (by push_cast; linarith)
+    have hmem : (n : ℝ) + b ∈ Icc 0 ((n + 1 : ℕ) + b) :=
+      ⟨add_nonneg n.cast_nonneg hb, by push_cast; linarith⟩
+    obtain ⟨hcone, hgrow⟩ := ih (fun u hu ↦ hpt u (hsub hu)) fun u hu ↦ hqt u (hsub hu)
+    -- One more unit of time is one step of the time-one map.
+    rw [flow_natCast_succ_add_eq hΦ hp hb (hpt _ hmem),
+      flow_natCast_succ_add_eq hΦ hq hb (hqt _ hmem)]
+    obtain ⟨hy, hx⟩ :=
+      hΦ₁.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS hS (hpt _ hmem) (hqt _ hmem) hcone
+    refine ⟨hx, ?_⟩
+    calc (m : ℝ) ^ (n + 1) * ‖p.2 - q.2‖ = m * (m ^ n * ‖p.2 - q.2‖) := by ring
+      _ ≤ m * ‖(Φ (n + b) p).2 - (Φ (n + b) q).2‖ := by gcongr
+      _ ≤ _ := hy
 
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
