@@ -20,7 +20,9 @@ ordered chains of `K` supported on `P` form the chain complex
 `TauCeti.orderedSimplicialChainComplexOn K R P`. This file identifies its homology with the
 singular homology of the polyhedron of `P`, the subspace of the realization of `K` of the points
 whose barycentric coordinates are supported on a face of `P`, in every degree, and shows that the
-identification commutes with the maps induced by an inclusion `P ≤ Q` of subcomplexes.
+identification commutes with the maps induced by a simplicial map `f : K → K'` that sends `P` into a
+subcomplex `P'` of `K'`, and in particular with those induced by an inclusion `P ≤ Q` of
+subcomplexes.
 
 The subcomplex is first made a complex of its own,
 `PreAbstractSimplicialComplex.toComplexOnVertices`
@@ -31,8 +33,9 @@ complex of chains of `K` supported on `P`, by the chain map of the inclusion of 
 increasing and injective. Tau Ceti's comparison
 `TauCeti.orderedSimplicialHomologyIsoSingularHomology` of ordered simplicial and singular homology
 then gives the isomorphism, and its naturality
-`TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology` gives the compatibility with
-inclusions. The proof of that compatibility adapts the proof of Tau Ceti's
+`TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology`, applied to the restriction
+`PreAbstractSimplicialComplex.toComplexOnVerticesMap` of `f` to the vertices, gives the
+compatibility with simplicial maps. The proof of that compatibility adapts the proof of Tau Ceti's
 `IsSimplicialApproximation.orderedSimplicialHomologyIsoSingularHomology_hom_naturality`, in the
 namespace `PreAbstractSimplicialComplex.SimplicialMap`, which applies the same naturality to the
 simplicial map of a simplicial approximation.
@@ -46,6 +49,10 @@ simplicial map of a simplicial approximation.
 
 ## Main results
 
+* `TauCeti.orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap`: for a
+  simplicial map `f : K → K'` with `P.map f ≤ P'`, the isomorphisms carry the homology map of the
+  chain map of `f` on supported chains to the map of singular homology induced by the realization
+  of `f` on the polyhedra.
 * `TauCeti.orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality`: for `P ≤ Q ≤ K`, the
   isomorphisms carry the homology map of the inclusion of chains to the map of singular homology
   induced by the inclusion of polyhedra.
@@ -180,22 +187,6 @@ theorem orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι :
   ext n : 1
   exact toComplexOnVerticesXIso_hom_comp_ι_f hP R n
 
-/-- For subcomplexes `P ≤ Q ≤ K`, the chain isomorphisms carry the chain map of the inclusion of
-vertices of `P` into those of `Q` to the inclusion of the chains supported on `P` into those
-supported on `Q`. -/
-theorem orderedSimplicialChainComplexMap_comp_toComplexOnVerticesIso_hom
-    {Q : PreAbstractSimplicialComplex ι} (hQ : Q ≤ K.toPreAbstractSimplicialComplex) (h : P ≤ Q) :
-    orderedSimplicialChainComplexMap R (toComplexOnVerticesInclusion h) ≫
-        (orderedSimplicialChainComplexToComplexOnVerticesIso hQ R).hom =
-      (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).hom ≫
-        orderedSimplicialChainComplexOnInclusion R h := by
-  rw [← cancel_mono (orderedSimplicialChainComplexOnι R Q), Category.assoc, Category.assoc,
-    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
-    orderedSimplicialChainComplexOnInclusion_comp_ι,
-    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
-    ← orderedSimplicialChainComplexMap_comp,
-    verticesInclusion_comp_toComplexOnVerticesInclusion]
-
 /-- **Ordered simplicial homology of a subcomplex is singular homology of its polyhedron.** For a
 subcomplex `P ≤ K`, the homology of the ordered chains of `K` supported on `P` is, in each degree,
 the singular homology of the subspace of the realization of `K` of the points supported on a face
@@ -222,10 +213,79 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom (n : ℕ) :
             (ModuleCat.of R R)).map (TopCat.isoOfHomeo (realizationHomeomorphPolyhedron hP)).hom :=
   (rfl)
 
+section SimplicialMap
+
+variable {κ : Type u} [LinearOrder κ] {K' : AbstractSimplicialComplex κ}
+  {P' : PreAbstractSimplicialComplex κ} (hP' : P' ≤ K'.toPreAbstractSimplicialComplex)
+  (f : SimplicialMap K.toPreAbstractSimplicialComplex K'.toPreAbstractSimplicialComplex)
+
+/-- For a simplicial map `f : K → K'` and subcomplexes `P ≤ K`, `P' ≤ K'` with `P.map f ≤ P'`, the
+chain isomorphisms carry the chain map of the restriction of `f` to the vertices to the chain map
+of `f` on the chains supported on `P` and `P'`. -/
+theorem orderedSimplicialChainComplexMap_toComplexOnVerticesMap_comp_toComplexOnVerticesIso_hom
+    (hf : P.map f ≤ P') :
+    orderedSimplicialChainComplexMap R (toComplexOnVerticesMap f hf) ≫
+        (orderedSimplicialChainComplexToComplexOnVerticesIso hP' R).hom =
+      (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).hom ≫
+        orderedSimplicialChainComplexOnMap R f hf := by
+  rw [← cancel_mono (orderedSimplicialChainComplexOnι R P'), Category.assoc, Category.assoc,
+    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
+    orderedSimplicialChainComplexOnMap_comp_ι,
+    orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι_assoc,
+    ← orderedSimplicialChainComplexMap_comp, ← orderedSimplicialChainComplexMap_comp,
+    verticesInclusion_comp_toComplexOnVerticesMap]
+
+/-- **Naturality in simplicial maps.** For a simplicial map `f : K → K'` and subcomplexes
+`P ≤ K`, `P' ≤ K'` with `P.map f ≤ P'`, the identifications of
+`orderedSimplicialHomologyOnIsoSingularHomology` carry the homology map of the chain map of `f` on
+the chains supported on `P` and `P'` to the map of singular homology induced by the realization of
+`f`, restricted to the polyhedra of `P` and `P'`. -/
+@[reassoc]
+theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap
+    (hf : P.map f ≤ P') (n : ℕ) :
+    HomologicalComplex.homologyMap (orderedSimplicialChainComplexOnMap R f hf) n ≫
+        (orderedSimplicialHomologyOnIsoSingularHomology hP' R n).hom =
+      (orderedSimplicialHomologyOnIsoSingularHomology hP R n).hom ≫
+        ((AlgebraicTopology.singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj
+          (ModuleCat.of R R)).map (TopCat.ofHom (f.polyhedronMap hf)) := by
+  let g := toComplexOnVerticesMap f hf
+  have hchain : orderedSimplicialChainComplexOnMap R f hf ≫
+      (orderedSimplicialChainComplexToComplexOnVerticesIso hP' R).inv =
+      (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).inv ≫
+        orderedSimplicialChainComplexMap R g := by
+    rw [Iso.eq_inv_comp, ← Category.assoc,
+      ← orderedSimplicialChainComplexMap_toComplexOnVerticesMap_comp_toComplexOnVerticesIso_hom
+        hP R hP' f hf,
+      Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  have htop := (OrderedSimplicialComplexCat.homologyIsoSingularHomology R n).hom.naturality
+    (OrderedSimplicialComplexCat.ofHom (X := .of P.toComplexOnVertices)
+      (Y := .of P'.toComplexOnVertices) g)
+  dsimp only [Functor.comp_obj, Functor.comp_map, OrderedSimplicialComplexCat.chains_obj,
+    OrderedSimplicialComplexCat.chains_map, OrderedSimplicialComplexCat.realization_obj,
+    OrderedSimplicialComplexCat.realization_map, OrderedSimplicialComplexCat.hom_ofHom,
+    HomologicalComplex.homologyFunctor_obj, HomologicalComplex.homologyFunctor_map] at htop
+  simp only [OrderedSimplicialComplexCat.homologyIsoSingularHomology_hom_app] at htop
+  have hhomeo : TopCat.ofHom g.realizationMap ≫
+      (TopCat.isoOfHomeo (realizationHomeomorphPolyhedron hP')).hom =
+      (TopCat.isoOfHomeo (realizationHomeomorphPolyhedron hP)).hom ≫
+        TopCat.ofHom (f.polyhedronMap hf) := by
+    ext x : 2
+    simp only [TopCat.hom_comp, TopCat.isoOfHomeo_hom, TopCat.hom_ofHom, ContinuousMap.comp_apply,
+      Homeomorph.coe_toContinuousMap]
+    rw [realizationHomeomorphPolyhedron_realizationMap_toComplexOnVerticesMap]
+  rw [orderedSimplicialHomologyOnIsoSingularHomology_hom,
+    orderedSimplicialHomologyOnIsoSingularHomology_hom, ← HomologicalComplex.homologyMap_comp_assoc,
+    hchain, HomologicalComplex.homologyMap_comp_assoc, reassoc_of% htop, ← Functor.map_comp,
+    hhomeo, Functor.map_comp]
+  simp only [Category.assoc]
+
+end SimplicialMap
+
 /-- **Naturality in the subcomplex.** For subcomplexes `P ≤ Q ≤ K`, the identifications of
 `orderedSimplicialHomologyOnIsoSingularHomology` carry the homology map of the inclusion of the
 chains supported on `P` into those supported on `Q` to the map of singular homology induced by the
-inclusion of the polyhedron of `P` into that of `Q`. -/
+inclusion of the polyhedron of `P` into that of `Q`. This is the case of the identity of `K` in
+`TauCeti.orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap`. -/
 @[reassoc]
 theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
     {Q : PreAbstractSimplicialComplex ι} (hQ : Q ≤ K.toPreAbstractSimplicialComplex) (h : P ≤ Q)
@@ -236,40 +296,12 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
         ((AlgebraicTopology.singularHomologyFunctor.{u} (ModuleCat.{u} R) n).obj
           (ModuleCat.of R R)).map
           (TopCat.ofHom ⟨Subtype.map id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩) := by
-  let j := toComplexOnVerticesInclusion h
-  have hchain : orderedSimplicialChainComplexOnInclusion R h ≫
-      (orderedSimplicialChainComplexToComplexOnVerticesIso hQ R).inv =
-      (orderedSimplicialChainComplexToComplexOnVerticesIso hP R).inv ≫
-        orderedSimplicialChainComplexMap R j := by
-    rw [Iso.eq_inv_comp, ← Category.assoc,
-      ← orderedSimplicialChainComplexMap_comp_toComplexOnVerticesIso_hom hP R hQ h,
-      Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have htop := (OrderedSimplicialComplexCat.homologyIsoSingularHomology R n).hom.naturality
-    (OrderedSimplicialComplexCat.ofHom (X := .of P.toComplexOnVertices)
-      (Y := .of Q.toComplexOnVertices) j)
-  dsimp only [Functor.comp_obj, Functor.comp_map, OrderedSimplicialComplexCat.chains_obj,
-    OrderedSimplicialComplexCat.chains_map, OrderedSimplicialComplexCat.realization_obj,
-    OrderedSimplicialComplexCat.realization_map, OrderedSimplicialComplexCat.hom_ofHom,
-    HomologicalComplex.homologyFunctor_obj, HomologicalComplex.homologyFunctor_map] at htop
-  simp only [OrderedSimplicialComplexCat.homologyIsoSingularHomology_hom_app] at htop
-  have hhomeo : TopCat.ofHom j.realizationMap ≫
-      (TopCat.isoOfHomeo (realizationHomeomorphPolyhedron hQ)).hom =
-      (TopCat.isoOfHomeo (realizationHomeomorphPolyhedron hP)).hom ≫
-        (TopCat.ofHom ⟨Subtype.map id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩ :
-          TopCat.of {x : Realization K // x.val.support ∈ P} ⟶
-            TopCat.of {x : Realization K // x.val.support ∈ Q}) := by
-    ext x : 2
-    refine Subtype.ext ?_
-    simp only [TopCat.hom_comp, TopCat.isoOfHomeo_hom, TopCat.hom_ofHom, ContinuousMap.comp_apply,
-      ContinuousMap.coe_mk, Homeomorph.coe_toContinuousMap, Subtype.map_coe, id_eq,
-      coe_realizationHomeomorphPolyhedron_apply]
-    rw [← ContinuousMap.comp_apply, ← SimplicialMap.realizationMap_comp,
-      verticesInclusion_comp_toComplexOnVerticesInclusion]
-  rw [orderedSimplicialHomologyOnIsoSingularHomology_hom,
-    orderedSimplicialHomologyOnIsoSingularHomology_hom, ← HomologicalComplex.homologyMap_comp_assoc,
-    hchain, HomologicalComplex.homologyMap_comp_assoc, reassoc_of% htop, ← Functor.map_comp,
-    hhomeo, Functor.map_comp]
-  simp only [Category.assoc]
+  have hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q := by
+    rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
+    exact h
+  rw [← orderedSimplicialChainComplexOnMap_id_eq_inclusion R hid h,
+    orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality_simplicialMap hP R hQ _ hid,
+    SimplicialMap.polyhedronMap_id hid h]
 
 end TauCeti
 

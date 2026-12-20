@@ -441,10 +441,11 @@ implicit atlas on a compact space (Pardon, Definition 8.4.2 and equation (4.2.12
 from the relative equivariant virtual complex of the greatest compact set of `X/S¹` to the
 `Γ_B`-invariant equivariant chains `T_B` of the obstruction circle pair, given on the partial
 complex `R_II` of each one-vertex flag `(I)` by the trace `|Γ_I|⁻¹ · pr_e*`
-(`partialVirtualTrace`), and zero on the longer flags. It is the map out of the flag total
-induced by the traces (`TopCat.KPresheaf.intervalDiagramTotalDesc`), which applies since `T_B`
-vanishes above degree `d + m_B + 1` (`isStrictlyLE_partialVirtualChainsFunctor_obj`), and is
-built as Tau Ceti's `TauCeti.ImplicitAtlas.Core.globalTrace` is. It differs from Pardon's
+(`partialVirtualTrace`), and zero on the longer flags
+(`TopCat.KPresheaf.ιTotal_extendXIso_inv_intervalDiagramTotalDesc_f`). It is the map out of the
+flag total induced by the traces (`TopCat.KPresheaf.intervalDiagramTotalDesc`), which applies since
+`T_B` vanishes above degree `d + m_B + 1` (`isStrictlyLE_partialVirtualChainsFunctor_obj`), and
+is built as Tau Ceti's `TauCeti.ImplicitAtlas.Core.globalTrace` is. It differs from Pardon's
 map, which is the unweighted pushforward on the one-vertex flags and is not a chain map once a
 group `Γ_α` is nontrivial, by the weights `|Γ_I|⁻¹`. -/
 def globalTrace :

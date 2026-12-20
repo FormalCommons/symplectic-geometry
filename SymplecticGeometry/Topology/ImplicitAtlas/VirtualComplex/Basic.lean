@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
-public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
+public import TauCeti.Topology.ImplicitAtlas.Trace.Basic
 
 /-!
 # The virtual cochain complex as a flag total
@@ -17,25 +17,30 @@ partial virtual complexes `R_IJ`, for `I ⊆ J ⊆ B`, and the inclusion of the 
 `R_BB` into it (`TauCeti.ImplicitAtlas.Core.virtualComplexTopι`). This file identifies that
 inclusion with the library's inclusion of a vertex into the flag total of an interval diagram of
 K-presheaves (`TopCat.KPresheaf.intervalDiagramTotalVertexι`), at the vertex `⊤ = B`, so that
-the general facts about the latter apply to it.
+the general facts about the latter apply to it. Likewise, on a compact space, Tau Ceti's global
+trace (`TauCeti.ImplicitAtlas.Core.globalTrace`) is the library's map out of the flag total
+induced by the family of partial traces (`TopCat.KPresheaf.intervalDiagramTotalDesc`), so that
+the naturality and vanishing lemmas of the latter apply to it.
 
 ## Main statements
 
 * `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι`: the inclusion
   of `R_BB` is the inclusion of the vertex `⊤`.
+* `TauCeti.ImplicitAtlas.Core.globalTrace_eq_intervalDiagramTotalDesc`: the global trace is the
+  map out of the flag total induced by the partial traces.
 
 ## References
 
 * J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034, Definition 4.2.6 (the virtual
-  cochain complexes) [Pardon2016].
+  cochain complexes) and equation (4.2.12) (the global trace) [Pardon2016].
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory TopologicalSpace Module
+open CategoryTheory TopologicalSpace Module Opposite
 
 universe u
 
@@ -63,5 +68,20 @@ theorem virtualComplexTopι_eq_intervalDiagramTotalVertexι (B : Finset A) :
   -- diagram at `[⊤, ⊤]` is `R_BB` by `partialVirtualDiagram_obj`, a `rfl` lemma. Both occur in
   -- the types of the two composites, so `rw` cannot change them.
   rfl
+
+/-- Tau Ceti's global trace `C_vir(X; B) ⟶ T_B` (`TauCeti.ImplicitAtlas.Core.globalTrace`) is the
+map out of the flag total of the interval diagram of partial virtual complexes induced, on the
+whole space `⊤`, by the family of traces `|Γ_J|⁻¹ · pr_e*` of the partial complexes `R_IJ(X)`
+(`TauCeti.ImplicitAtlas.Core.partialVirtualTrace`). -/
+theorem globalTrace_eq_intervalDiagramTotalDesc [CompactSpace X] (B : Finset A) :
+    𝒜.globalTrace k hΓ d B =
+      TopCat.KPresheaf.intervalDiagramTotalDesc (𝒜.partialVirtualDiagram k hΓ d B)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) (op ⊤)
+        (fun x ↦ 𝒜.partialVirtualTrace k hΓ d x.unop.fst.val x.unop.snd.property)
+        fun _ _ _ ↦ partialVirtualComplexArrow_app_comp_partialVirtualTrace hΓ _ _ _ _ :=
+  -- Tau Ceti's cocone of traces is, by definition, the library's cocone of the family of traces,
+  -- and the cocones occur in the types of the two maps out of the total, so `rw` cannot change one
+  -- into the other; the two definitions are matched by unification instead.
+  (globalTrace_def hΓ B).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_def _ _ _ _ _).symm
 
 end TauCeti.ImplicitAtlas.Core

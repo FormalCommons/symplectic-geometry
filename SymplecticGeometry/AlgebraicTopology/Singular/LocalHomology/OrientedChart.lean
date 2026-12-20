@@ -8,9 +8,13 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 public import SymplecticGeometry.Geometry.Manifold.CenteredExtChartAt
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
+import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.Topology.Algebra.Module.Equiv.Basic
 import TauCeti.Topology.Algebra.Module.Equiv.Basic
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Trivialization
 
 /-!
@@ -28,6 +32,13 @@ identity, the result is the local orientation of `E` selected by the orientation
 It also states, for a continuous map `f : M → N` defined on all of `M` and a point `a` alone in
 its fibre, how the map that `f` induces on local homology acts on the local orientations that
 oriented charts select: by the sign of the Jacobian determinant of `f` read in the charts.
+
+In dimension one it reads such local orientations on paths: a chart into `ℝ` at `x`, oriented so
+that `1` is positive, selects minus the class of a path that crosses `x` upwards, where "upwards"
+is measured by a map into `ℝ` that agrees with the chart near `x` and takes the value it has at
+`x` nowhere else. More generally, a map into `ℝ` that is an open embedding near `x` and alone at
+`x` in its fibre identifies the local homology at `x` with that of `ℝ`, so a class that it sends
+to the positive local orientation of `ℝ` is minus the class of an upward crossing path.
 
 ## Main results
 
@@ -51,6 +62,11 @@ oriented charts select: by the sign of the Jacobian determinant of `f` read in t
   `f`, alone at `a` in its fibre, whose expression in charts `φ` at `a` and `χ` at `f a` has a
   derivative `f'` of nonzero determinant, carries the local orientation selected by `φ` to
   `sign (det f')` times the one selected by `χ`.
+* `TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl`: a
+  class sent to the positive local orientation of `ℝ` by a map `j` that is an open embedding near
+  `x` is minus the class of a path crossing `x` upwards in `j`.
+* `OpenPartialHomeomorph.coe_localOrientationOfOrientedChart_eq_neg_pathPairHom`: the local
+  orientation selected by a chart into `ℝ` is minus the class of a path crossing `x` upwards.
 
 ## Implementation notes
 
@@ -69,6 +85,11 @@ case `U = univ` of Tau Ceti's
 adapts that of Tau Ceti's `OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart`,
 the case of a map that reads as the identity in the two charts, from
 `TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Smooth.lean`.
+
+The path classes come from Tau Ceti's
+`TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom`, the case of the identity
+chart of `ℝ`, carried to `X` through the isomorphism of local homology of
+`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`.
 
 ## References
 
@@ -260,5 +281,78 @@ theorem localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul
     ⟨a, Set.mem_univ a⟩ (φ.localOrientationOfOrientedChart haφ ω hE) fun _ hz ↦ Subtype.ext hz
   rw [← h', ← ConcreteCategory.comp_apply]
   exact (ConcreteCategory.congr_hom (localHomologyMap_comp _ _ f _ h (n + 1)) _).trans key
+
+end OpenPartialHomeomorph
+
+namespace TauCeti
+
+open CategoryTheory Topology unitInterval
+
+variable {X : Type} [TopologicalSpace X] [T1Space X]
+
+/-- **A local orientation read in `ℝ` is minus the class of an upward crossing.** Let
+`j : X → ℝ` be continuous, with `x` the only point of `X` sent to `j x`, and an open embedding
+on an open neighbourhood `U` of `x`. Let `τ` be a path of `X` with `j (τ 0) < j x < j (τ 1)`. If
+the map that `j` induces on local homology at `x` sends a class `c` of `H₁(X, X ∖ {x}; ℤ)` to the
+local orientation of `ℝ` at `j x` in which `1` is positive, then `c` is minus the class of `τ`. -/
+theorem eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl
+    (j : C(X, ℝ)) {x : X} (hj : j ⁻¹' {j x} ⊆ {x}) {U : Set X} (hU : IsOpen U) (hxU : x ∈ U)
+    (hjU : IsOpenEmbedding (U.domRestrict j)) (τ : C(I, X)) (h₀ : j (τ 0) < j x)
+    (h₁ : j x < j (τ 1)) {c : (localHomology (ModuleCat.of ℤ (ULift.{0} ℤ)) {x} 1 : ModuleCat ℤ)}
+    (hc : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) j hj 1 c =
+      ((OpenPartialHomeomorph.refl ℝ).localOrientationOfOrientedChart
+        (OpenPartialHomeomorph.mem_refl_source (j x)) (Basis.singleton (Fin 1) ℝ).orientation
+        (finrank_self ℝ)).val) :
+    c = -TopPair.singularHomologyMap
+        (pathPairHom (X := TopCat.of X) (B := {x}ᶜ) τ
+          (fun h ↦ h₀.ne (congrArg j (Set.mem_singleton_iff.1 h)))
+          (fun h ↦ h₁.ne' (congrArg j (Set.mem_singleton_iff.1 h))))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
+  -- Near `x`, `j` is an open embedding, so it induces an isomorphism of local homology at `x`.
+  have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp (ModuleCat.of ℤ (ULift.{0} ℤ))
+    ⟨Subtype.val, continuous_subtypeVal⟩ hU.isOpenEmbedding_subtypeVal j hjU ⟨x, hxU⟩ hj 1
+  apply (ConcreteCategory.bijective_of_isIso (localHomologyMap _ j hj 1)).1
+  rw [hc, map_neg, ← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
+  -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
+  have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (j.comp τ) h₀ h₁
+  rw [ConcreteCategory.comp_apply, ULift.up_one] at h
+  exact h
+
+end TauCeti
+
+namespace OpenPartialHomeomorph
+
+open CategoryTheory Topology unitInterval
+
+variable {X : Type} [TopologicalSpace X] [T1Space X]
+
+/-- **The local orientation of a chart into `ℝ` is minus the class of an upward crossing.** Let
+`φ` be a chart of `X` into `ℝ` at `x`, and `j : X → ℝ` a continuous map that agrees with `φ` near
+`x` and sends no other point of `X` to `j x`. Let `τ` be a path of `X` with
+`j (τ 0) < j x < j (τ 1)`. Then the local orientation of `X` at `x` selected by `φ` and the
+orientation of `ℝ` in which `1` is positive is minus the class of `τ` in
+`H₁(X, X ∖ {x}; ℤ)`. -/
+theorem coe_localOrientationOfOrientedChart_eq_neg_pathPairHom (φ : OpenPartialHomeomorph X ℝ)
+    {x : X} (hx : x ∈ φ.source) (j : C(X, ℝ)) (hj : j ⁻¹' {j x} ⊆ {x}) (hjφ : j =ᶠ[𝓝 x] φ)
+    (τ : C(I, X)) (h₀ : j (τ 0) < j x) (h₁ : j x < j (τ 1)) :
+    (φ.localOrientationOfOrientedChart hx (Basis.singleton (Fin 1) ℝ).orientation
+        (finrank_self ℝ)).val =
+      -TopPair.singularHomologyMap
+        (pathPairHom (X := TopCat.of X) (B := {x}ᶜ) τ
+          (fun h ↦ h₀.ne (congrArg j (Set.mem_singleton_iff.1 h)))
+          (fun h ↦ h₁.ne' (congrArg j (Set.mem_singleton_iff.1 h))))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
+  -- On the part of the source of `φ` where `j` agrees with `φ` near every point, `j` is an open
+  -- embedding.
+  set ψ := φ.restrOpen _ (isOpen_interior (s := {y | j y = φ y}))
+  have hxψ : x ∈ ψ.source := ⟨hx, mem_interior_iff_mem_nhds.2 hjφ⟩
+  have hjψ : IsOpenEmbedding (ψ.source.domRestrict j) := by
+    convert ψ.isOpenEmbedding_restrict using 1
+    funext y
+    exact interior_subset y.property.2
+  refine eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl j hj
+    ψ.open_source hxψ hjψ τ h₀ h₁ ?_
+  exact φ.localHomologyMap_localOrientationOfOrientedChart _ _ j (OpenPartialHomeomorph.refl ℝ)
+    hx (OpenPartialHomeomorph.mem_refl_source _) hjφ hj
 
 end OpenPartialHomeomorph
