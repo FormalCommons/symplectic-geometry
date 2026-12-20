@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
 import TauCeti.Topology.ContinuousOn.JointLimit
@@ -25,8 +26,9 @@ half-cylinder, with Tau Ceti's sign `ι(X_{H_t}) ω = dH_t`, whose loops `u (s, 
 `x` as `s` runs to the end, in the sense that `u (s, t') → x t` as `s` runs to the end and
 `t' → t`. Fix `t₀` and the chart `φ = extChartAt I (x t₀)`. This file shows that, for `t` close to
 `t₀`, the points `u (s, t)` eventually lie in the source of `φ`, and
-`‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` uniformly in `t`: the loops
-converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder `(s, t) ↦ x t`.
+`loopC1Dist φ u x s t = ‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0`
+uniformly in `t`: the loops converge to `x` in `C¹` in the chart, and the limit is the stationary
+cylinder `(s, t) ↦ x t`.
 
 * `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer`: the statement
   along any countably generated filter `l` on `s` that is invariant under translations, such as
@@ -45,9 +47,9 @@ converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder 
   `C¹`.
 * `eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atTop` and
   `..._atBot`: its form at the two ends of a finite-energy Floer half-cylinder. With `ξ = Φ ∘ x`,
-  their conclusions are the hypotheses `hsrc₁`, `hconv₁` and `hsrc₀`, `hconv₀` of Tau Ceti's
-  `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`, in the
-  form in which that theorem states them.
+  their conclusions, with `loopC1Dist` unfolded by `loopC1Dist_def`, are the hypotheses `hsrc₁`,
+  `hconv₁` and `hsrc₀`, `hconv₀` of Tau Ceti's
+  `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`.
 
 The limit `x` is continuous, as a joint limit in a regular space (Tau Ceti's
 `TauCeti.continuousOn_of_tendsto_prod`), so `x t` lies in the chart source for `t` close to `t₀`.
@@ -198,10 +200,7 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
       ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (z + (s, 0))‖ ≤ B)
     (hlim : ∀ t, Tendsto u (l ×ˢ 𝓝 t) (𝓝 (x t))) :
     ∃ ρ > 0, (∀ᶠ s in l, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (fun s t ↦ ‖extChartAt I (x t₀) (u (s, t)) - extChartAt I (x t₀) (x t)‖ +
-        ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
-        0 l (Icc (t₀ - ρ) (t₀ + ρ)) := by
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l (Icc (t₀ - ρ) (t₀ + ρ)) := by
   set e := extChartAt I (x t₀)
   -- The joint limit `x` is continuous; shrink the box so that `x t` lies in the chart source.
   have hxc : Continuous x := continuousOn_univ.1
@@ -255,15 +254,7 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
         fun t ht ↦ hx _ (hz t ht))
   refine ⟨r₂ / 4, by positivity, hbox₂.mono fun s hs t ht ↦ ?_, ?_⟩
   · simpa using (hs _ (hz t ht)).2.1
-  rw [Metric.tendstoUniformlyOn_iff] at hv hd ⊢
-  intro ε hε
-  filter_upwards [hv (ε / 2) (half_pos hε), hd (ε / 2) (half_pos hε)] with s hvs hds t ht
-  have h₁ := hvs t ht
-  have h₂ := hds t ht
-  rw [dist_comm, dist_eq_norm] at h₁ h₂
-  rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (by positivity)]
-  simp only [comp_apply] at h₁
-  linarith
+  exact tendstoUniformlyOn_loopC1Dist_iff.2 ⟨hv, hd⟩
 
 /-- **`C¹` convergence in a local chart at the positive end of a Floer half-cylinder.** Under the
 hypotheses of `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of_floer`,
@@ -293,10 +284,8 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
     (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (x t))) (t₀ : ℝ) :
     ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
         u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (fun s t ↦ ‖extChartAt I (x t₀) (u (s, t)) - extChartAt I (x t₀) (x t)‖ +
-        ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
-        0 atTop (Icc (t₀ - ρ) (t₀ + ρ)) := by
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop
+        (Icc (t₀ - ρ) (t₀ + ρ)) := by
   obtain ⟨r, hr, S, B, hS⟩ :=
     exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop
     hω hH hHper hJ hX he he_inj hde hc hJc (hu.of_le (by simp)) hper hfl hE
@@ -340,10 +329,8 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot
     (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (x t))) (t₀ : ℝ) :
     ∃ ρ > 0, (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
         u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (fun s t ↦ ‖extChartAt I (x t₀) (u (s, t)) - extChartAt I (x t₀) (x t)‖ +
-        ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
-        0 atBot (Icc (t₀ - ρ) (t₀ + ρ)) := by
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atBot
+        (Icc (t₀ - ρ) (t₀ + ρ)) := by
   obtain ⟨r, hr, S, B, hS⟩ :=
     exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atBot
     hω hH hHper hJ hX he he_inj hde hc hJc (hu.of_le (by simp)) hper hfl hE
@@ -384,14 +371,9 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
     (hper : ∀ s ∈ U, Periodic (fun t ↦ u (s, t)) 1)
     (hloc : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in l, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
         u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (fun s t ↦ ‖extChartAt I (x t₀) (u (s, t)) - extChartAt I (x t₀) (x t)‖ +
-        ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
-        0 l (Icc (t₀ - ρ) (t₀ + ρ))) :
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l (Icc (t₀ - ρ) (t₀ + ρ))) :
     (∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source) ∧
-      ∀ ε > 0, ∀ᶠ s in l, ∀ t, ‖Φ (u (s, t)) - (Φ ∘ x) t‖ +
-        ‖fderiv ℝ (Φ ∘ u) (s, t) - (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) t)‖ ≤
-          ε := by
+      ∀ ε > 0, ∀ᶠ s in l, ∀ t, loopC1Dist Φ u x s t ≤ ε := by
   have hUo : IsOpen (U ×ˢ (univ : Set ℝ)) := hU.prod isOpen_univ
   -- The loop `x`, read in `Φ`, is `C¹`, and `x ∘ Prod.snd` is `C¹`.
   have hΦx : ContDiff ℝ 1 (Φ ∘ x) := contDiffOn_univ.1
@@ -399,8 +381,7 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
   have hxs : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 (x ∘ Prod.snd) := hx.comp contDiff_snd.contMDiff
   -- For every `ε`, the estimate holds near every `t₀`.
   have hnear {ε : ℝ} (hε : 0 < ε) (t₀ : ℝ) : ∀ᶠ p : ℝ × ℝ in l ×ˢ 𝓝 t₀, u p ∈ Φ.source ∧
-      ‖Φ (u p) - (Φ ∘ x) p.2‖ + ‖fderiv ℝ (Φ ∘ u) p -
-        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) p.2)‖ ≤ ε := by
+      loopC1Dist Φ u x p.1 p.2 ≤ ε := by
     obtain ⟨ρ, hρ, hsrc, hconv⟩ := hloc t₀
     set e := extChartAt I (x t₀)
     have hI : Icc (t₀ - ρ) (t₀ + ρ) ∈ 𝓝 t₀ := Icc_mem_nhds (by linarith) (by linarith)
@@ -434,22 +415,21 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
       ((Metric.tendsto_nhds.2 fun δ hδ ↦
         ((Metric.tendstoUniformlyOn_iff.1 hconv δ hδ).prod_mk hI).mono fun p hp ↦ by
           rw [dist_comm]; exact hp.1 p.2 hp.2).congr' (hdex.mono fun p h ↦ by
-            rw [Prod.mk.eta, ← h]; rfl))
+            rw [loopC1Dist_def, Prod.mk.eta, ← h]; rfl))
     refine h₁.and ((h₂.eventually (eventually_le_nhds hε)).mono fun p hp ↦ ?_)
     have hdΦ : fderiv ℝ ((Φ ∘ x) ∘ Prod.snd) p =
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) p.2) :=
       (hΦx.differentiable one_ne_zero p.2).hasDerivAt.hasFDerivAt_comp_snd.fderiv
+    rw [loopC1Dist_def, Prod.mk.eta]
     rwa [← Function.comp_assoc, hdΦ] at hp
   -- By compactness, it holds on `[0, 1]`, and by periodicity in `t`, everywhere.
   have hall {ε : ℝ} (hε : 0 < ε) : ∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source ∧
-      ‖Φ (u (s, t)) - (Φ ∘ x) t‖ + ‖fderiv ℝ (Φ ∘ u) (s, t) -
-        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) t)‖ ≤ ε := by
+      loopC1Dist Φ u x s t ≤ ε := by
     have hK := isCompact_Icc.mem_prod_nhdsSet_of_forall (K := Icc (0 : ℝ) 1) (l := l)
       fun t _ ↦ hnear hε t
     filter_upwards [Eventually.curry hK, hlU] with s hs hsU t
     have hP : Periodic (fun t ↦ u (s, t) ∈ Φ.source ∧
-        ‖Φ (u (s, t)) - (Φ ∘ x) t‖ + ‖fderiv ℝ (Φ ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) t)‖ ≤ ε) 1 := fun t ↦ by
+        loopC1Dist Φ u x s t ≤ ε) 1 := fun t ↦ by
       have hst : ((s, t) : ℝ × ℝ) + (0, 1) = (s, t + 1) := by ext <;> simp
       -- Near `(s, t)`, `u` has period one in its second variable.
       have hps : (fun z ↦ u (z + (0, 1))) =ᶠ[𝓝 (s, t)] u := by
@@ -461,7 +441,7 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
       have hfd : fderiv ℝ (Φ ∘ u) (s, t + 1) = fderiv ℝ (Φ ∘ u) (s, t) := by
         rw [← hst, ← fderiv_comp_add_right]
         exact (hps.fun_comp Φ).fderiv_eq
-      simp only [hu₁, hfd, hxper.comp Φ t, (hxper.comp Φ).deriv t]
+      simp only [loopC1Dist_def, hu₁, hfd, hxper t, (hxper.comp Φ).deriv t]
     obtain ⟨y, hy, hty⟩ := hP.exists_mem_Ico₀ one_pos t
     rw [hty]
     exact hs.self_of_nhdsSet y (Ico_subset_Icc_self hy)
@@ -474,7 +454,8 @@ half-cylinder.** Under the hypotheses of
 be `C¹`, and let `Φ` be a `C¹` partial diffeomorphism from `M` to a normed space whose source
 contains every `x t`. Then, for `s` large, every `u (s, t)` lies in the source of `Φ`, and
 `‖Φ (u (s, t)) - Φ (x t)‖ + ‖d(Φ ∘ u)(s, t) - dt ⊗ (Φ ∘ x)'(t)‖ → 0` as `s → ∞`, uniformly in
-`t ∈ ℝ`. With `ξ = Φ ∘ x`, these are the hypotheses `hsrc₁` and `hconv₁` of Tau Ceti's
+`t ∈ ℝ`. With `ξ = Φ ∘ x`, and `loopC1Dist` unfolded by `loopC1Dist_def`, these are the hypotheses
+`hsrc₁` and `hconv₁` of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`. -/
 theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atTop
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
@@ -495,9 +476,7 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_o
     (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (x t))) (hx : ContMDiff 𝓘(ℝ) I 1 x)
     (hn : 1 ≤ n) (hxΦ : ∀ t, x t ∈ Φ.source) :
     (∀ᶠ s in atTop, ∀ t, u (s, t) ∈ Φ.source) ∧
-      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖Φ (u (s, t)) - (Φ ∘ x) t‖ +
-        ‖fderiv ℝ (Φ ∘ u) (s, t) - (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) t)‖ ≤
-          ε :=
+      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, loopC1Dist Φ u x s t ≤ ε :=
   eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt hn hx
     (.of_tendsto_prod ((eventually_gt_atTop a).mono hper) hlim) hxΦ isOpen_Ioi (Ioi_mem_atTop a)
     (hu.of_le (by simp)) hper fun t₀ ↦
@@ -510,8 +489,9 @@ half-cylinder.** Under the hypotheses of
 be `C¹`, and let `Φ` be a `C¹` partial diffeomorphism from `M` to a normed space whose source
 contains every `x t`. Then, for `s` large, every `u (-s, t)` lies in the source of `Φ`, and, with
 `v (s, t) = u (-s, t)`, `‖Φ (v (s, t)) - Φ (x t)‖ + ‖d(Φ ∘ v)(s, t) - dt ⊗ (Φ ∘ x)'(t)‖ → 0` as
-`s → ∞`, uniformly in `t ∈ ℝ`. With `ξ = Φ ∘ x`, these are the hypotheses `hsrc₀` and `hconv₀` of
-Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`.
+`s → ∞`, uniformly in `t ∈ ℝ`. With `ξ = Φ ∘ x`, and `loopC1Dist` unfolded by `loopC1Dist_def`,
+these are the hypotheses `hsrc₀` and `hconv₀` of Tau Ceti's
+`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`.
 -/
 theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_of_tendsto_atBot
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
@@ -532,9 +512,8 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_o
     (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (x t))) (hx : ContMDiff 𝓘(ℝ) I 1 x)
     (hn : 1 ≤ n) (hxΦ : ∀ t, x t ∈ Φ.source) :
     (∀ᶠ s in atTop, ∀ t, u (-s, t) ∈ Φ.source) ∧
-      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t, ‖Φ (u (-s, t)) - (Φ ∘ x) t‖ +
-        ‖fderiv ℝ (fun z : ℝ × ℝ ↦ Φ (u (-z.1, z.2))) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) t)‖ ≤ ε := by
+      ∀ ε > 0, ∀ᶠ s in atTop, ∀ t,
+        loopC1Dist Φ (fun z : ℝ × ℝ ↦ u (-z.1, z.2)) x s t ≤ ε := by
   obtain ⟨hsrc, hconv⟩ :=
     eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChartAt hn hx
       (.of_tendsto_prod ((eventually_lt_atBot a).mono hper) hlim) hxΦ isOpen_Iio
@@ -544,8 +523,10 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_floer_o
   refine ⟨tendsto_neg_atTop_atBot.eventually hsrc, fun ε hε ↦ ?_⟩
   -- Reflecting `s` composes the derivative with `(s, t) ↦ (-s, t)`, which fixes `dt`.
   filter_upwards [tendsto_neg_atTop_atBot.eventually (hconv ε hε)] with s hs t
+  have h := hs t
+  rw [loopC1Dist_def] at h ⊢
   exact (add_le_add le_rfl (norm_fderiv_comp_neg_fst_sub_snd_smulRight (u := Φ ∘ u) (z := (s, t))
-    _).le).trans (hs t)
+    _).le).trans h
 
 end PartialDiffeomorph
 
