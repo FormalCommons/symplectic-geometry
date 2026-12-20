@@ -88,6 +88,9 @@ Then there is `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` such that:
 
 * for every small `δ > 0` and `s ∈ [-1, 1]`, `Φ s` is, on the box of radius `δ`, the time-`s`
   map `ι ∘ q ∘ φ s ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
+* for every small `δ > 0`, every real `t` and every `x` in the box of radius `δ` with `Φ t x`
+  in the box, `φ t` keeps `q.symm (ι⁻¹ (x.1 + x.2))` in the source of `q`, and `Φ t x` is the
+  time-`t` map `ι ∘ q ∘ φ t ∘ q.symm ∘ ι⁻¹` read through `(x, y) ↦ x + y`;
 * for every `σ > 0` there are a slope bound `L ≥ σ`, constants `k < 1 < m` and `ε`, and `T`, the
   restriction of `ι ∘ exp A ∘ ι⁻¹` to `Eᵤ`, with `m + ε (1 + L) ≤ ‖T⁻¹‖₊⁻¹` and
   `k L + ε ≤ m L`, such that on every small box `Φ` is a semiflow, `(t, x) ↦ Φ t x` is continuous
@@ -127,6 +130,13 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
             ((Φ s x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s x).2 =
               (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
                 (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
+        (∀ᶠ δ in 𝓝[>] 0, ∀ t : ℝ, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
+          Φ t x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ →
+          negGradientFlow g hf t (q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c
+              ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))) ∈ q.source ∧
+            ((Φ t x).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ t x).2 =
+              (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf t ∘ q.symm)
+                (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2)))) ∧
         (∀ σ : ℝ≥0, 0 < σ → ∃ (k m ε L : ℝ≥0) (T : Eᵤ ≃L[ℝ] Eᵤ),
           (∀ y : Eᵤ, (T y : TangentSpace 𝓘(ℝ, E) c) =
             (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (exp A (tangentSpaceCastModel 𝓘(ℝ, E) c y))) ∧
@@ -154,7 +164,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints
     hP hcq hqc hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
-  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2
+  have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
   -- The time-one estimates hold for a map `F` of the whole product; the time maps of `Φ` agree
   -- with it on the box, since `(x, y) ↦ x + y` is injective on `Eₛ × Eᵤ`.
   have hq₁ : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
@@ -168,13 +178,13 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
     ⟨by linarith [hs.2], by linarith [hs.1]⟩
   have hpos : ∀ s ∈ Ioc (0 : ℝ) 1, s ∈ Icc (-1 : ℝ) 1 := fun s hs ↦
     ⟨by linarith [hs.1], hs.2⟩
-  refine ⟨Φ, hsum, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
+  refine ⟨Φ, hsum, hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.2, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, hk, hm, hσL, hmL, hL, r₀, hr₀, hslab⟩ := hest σ
     obtain ⟨r₁, hr₁, hflow⟩ := exists_boxEstimates_comp_negGradientFlow_comp_symm g hf hc hA hP
       hAP hα hs hu hq hcq hqc hqd hind Eₛ Eᵤ hEₛ hEᵤ L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, T, hTA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨hfwd, _, hcont, _, h₁, h₂, _⟩ hδ hδ₀ hδ₁
+      ⟨hfwd, _, hcont, _, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
     refine ⟨hfwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ s (hpos s hs))
       (fun s hs ↦ h₁ s (hpos s hs)) (fun s hs ↦ h₂ s (hpos s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
@@ -186,7 +196,7 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
       hP hAP hα hs hu hq hcq hqc hqd hind' Eₛ Eᵤ hEₛ hEᵤ L (hσ.trans_le hσL)
     refine ⟨k, m, ε, L, S, hSA, hk, hm, hσL, hmL, hL, ?_⟩
     filter_upwards [hΦ, hsum, Ioo_mem_nhdsGT hr₀, Ioo_mem_nhdsGT hr₁] with δ
-      ⟨_, hbwd, _, hcont, h₁, h₂, _⟩ hδ hδ₀ hδ₁
+      ⟨_, hbwd, _, hcont, h₁, h₂, _, _⟩ hδ hδ₀ hδ₁
     refine ⟨hbwd, hcont, hflow δ hδ₁.2.le Φ (fun s hs ↦ hδ (-s) (hneg s hs))
       (fun s hs ↦ h₁ (-s) (hneg s hs)) (fun s hs ↦ h₂ (-s) (hneg s hs)),
       (hslab δ ⟨hδ₀.1, hδ₀.2.le⟩).congr fun p hp ↦ ?_⟩
@@ -259,8 +269,8 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
               LipschitzOnWith τ g' (closedBall 0 δ) ∧ ∀ z ∈ closedBall (0 : Eₛ) δ, ‖g' z‖ ≤ τ := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨Φ, hsum, hfwd, hbwd⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf hc
-    hind hind' hA hP hAP hα hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
+  obtain ⟨Φ, hsum, -, hfwd, hbwd⟩ := exists_flowBoxEstimates_comp_negGradientFlow_comp_symm g hf
+    hc hind hind' hA hP hAP hα hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
   refine ⟨Φ, hsum, fun σ hσ ↦ ?_, fun σ hσ ↦ ?_⟩
   · obtain ⟨k, m, ε, L, T, -, hk, hm, hσL, hmL, hL, hev⟩ := hfwd σ hσ
     exact ⟨L, hσL, hev.mono fun δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ ρ₀ hρ₀ hρ₀δ τ hτ ↦

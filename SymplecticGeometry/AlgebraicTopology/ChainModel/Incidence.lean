@@ -163,7 +163,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
     exact hσt'
   refine Finsupp.mem_support_iff.mp hρ ?_
   rw [IntervalDiagram.flagFaceSum_filter_apply h0]
-  simp only [F, flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply]
+  simp only [F, IntervalDiagram.flagFaceSum_flagFaceSum, zero_apply]
 
 /-- The incidence map, as a linear map between the orientation modules. -/
 private def incidenceHom (hdim : X.dim s = X.dim t + 1) :
@@ -303,7 +303,7 @@ private theorem sum_flagFaceSum_filter_apply {r s : X.Idx} [Fintype (Set.Ioo r s
       (((X.subcomplex t').isRelLowerSet_faces hσt').2 hρσ hρne)
     exact ⟨⟨t', hle.lt_of_ne (by rintro rfl; omega), hts'⟩, hσt'⟩
   rw [IntervalDiagram.flagFaceSum_filter_apply h0]
-  simp only [F, flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply]
+  simp only [F, IntervalDiagram.flagFaceSum_flagFaceSum, zero_apply]
 
 /-- If the dimensions of two strata `r` and `s` of a cell differ by two, then for every `z` in
 the orientation module of `s`, the sum over the strata `t` strictly between `r` and `s` of the
