@@ -54,7 +54,11 @@ of Proposition 6.2.3 at a point `p` of a stratum below a top stratum.
   `SymplecticGeometry.stratifiedChainsAlongHom` from `K` to `K'` and the map of
   `(M, M \ A) ⟶ (M, M \ A')`
   (`SymplecticGeometry.stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl`). For
-  `K' = {p}` and `A' = {p}`, this compares the map along `K` with the map at `p`.
+  `K' = {p}` and `A' = {p}`, this compares the map along `K` with the map at `p`. It is
+  natural in the coefficients too: following every `e t` by `φ : R ⟶ R'`, which keeps the sign
+  condition (`SymplecticGeometry.StratumLines.IsTopSignCompatible.comp`), gives the map
+  followed by the change of coefficients along `φ`
+  (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp`).
 
 ## References
 
@@ -101,6 +105,17 @@ theorem StratumLines.isTopSignCompatible_iff (p : M) (d : ℤ) {R : C}
         (ht'd : dim t' = d),
         (L.coboundary hst ht).hom ≫ e t htd = -((L.coboundary hst' ht').hom ≫ e t' ht'd) :=
   Iff.rfl
+
+omit [TopologicalSpace M] in
+variable {L} in
+/-- The sign condition at `p` is kept when every `e t` is followed by the same morphism
+`φ : R ⟶ R'`. -/
+theorem StratumLines.IsTopSignCompatible.comp {p : M} {d : ℤ} {R R' : C}
+    {e : ∀ t, dim t = d → (L.line t ⟶ R)} (he : L.IsTopSignCompatible p d e) (φ : R ⟶ R') :
+    L.IsTopSignCompatible p d fun t ht ↦ e t ht ≫ φ := by
+  intro s t t' hps hs hst hst' htt' ht ht' htd ht'd
+  rw [← Category.assoc, he hps hs hst hst' htt' ht ht' htd ht'd, Preadditive.neg_comp,
+    Category.assoc]
 
 end SignCondition
 
@@ -347,6 +362,25 @@ theorem stratifiedChainsAlongToCompl_comp_map_ofSubsetMap {A A' : Set M} (hA'A :
     rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
       stratumChainsAlongToPair_comp_map, TopPair.inclusionToCompl_comp_ofSubsetMap]
+  · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc,
+      stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, zero_comp]
+
+/-- **Naturality in the coefficients.** For a morphism `φ : R ⟶ R'`, the map to the relative
+chains of `(M, M \ A)` with coefficients in `R'` for the morphisms `e t ≫ φ` is the map for the
+morphisms `e t`, followed by the change of coefficients along `φ`. -/
+theorem stratifiedChainsAlongToCompl_comp {R' : C} (φ : R ⟶ R') (A : Set M)
+    (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) :
+    stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA (fun t ht ↦ e t ht ≫ φ)
+        (he.comp φ) =
+      stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
+        ((TopPair.singularChainComplexFunctor C).map φ).app _ := by
+  refine HomologicalComplex.hom_ext _ _ fun n ↦
+    stratifiedChainsAlong_hom_ext L d hK h fun s i j hs hn ↦ ?_
+  rcases i with _ | i
+  · obtain rfl : n = j := by omega
+    rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero_assoc,
+      stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, stratumChainsAlongToPair_comp,
+      HomologicalComplex.comp_f]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, zero_comp]
 
