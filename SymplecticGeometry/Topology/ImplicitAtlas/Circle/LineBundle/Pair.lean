@@ -231,6 +231,18 @@ theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
     TopPair.Hom.fst (lineBundlePairToThomPair P) = 𝟙 _ :=
   TopPair.ofSubsetMap_fst _ _
 
+variable (P) in
+/-- On singular chains with coefficients in `M`, the map of total spaces of
+`lineBundlePairToThomPair P` induces the identity. -/
+theorem chainComplexMap_lineBundlePairToThomPair_fst {C : Type*} [Category C]
+    [Limits.HasCoproducts.{u} C] [Preadditive C] (M : C)
+    [IsEmpty (CirclePair.forget.obj P).snd] :
+    SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundlePairToThomPair P))) M =
+      𝟙 _ := by
+  rw [lineBundlePairToThomPair_fst]
+  exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
+    (SSet.chainComplexMap_id _ _)
+
 /-- **The zero section followed by the projection is the identity** of the Borel pair
 $(B(Y), B(Y'))$. -/
 @[reassoc (attr := simp)]
