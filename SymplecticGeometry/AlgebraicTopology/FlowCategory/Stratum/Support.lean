@@ -29,6 +29,8 @@ the support exactly when one of its strata has factors whose objects are all not
   a product of triples, and the face of a stratum of `W`, are strata of `W`;
   `FlowModule.prod_mem_strata_iff`: such a product is a stratum of `W` exactly when both factors
   are.
+* `FlowModule.strata_subset_of_support_subset`: a flow module with a smaller support has fewer
+  strata.
 * `FlowModule.mem_support_iff_exists_stratum`: a triple is in the support of `W` exactly when
   one of its strata has no factor whose object is `empty`.
 
@@ -104,6 +106,12 @@ theorem nonempty_strata_iff : (W.strata empty t).Nonempty ↔ t ∈ W.support em
 /-- A flow module has no stratum at `t` exactly when `t` is not in its support. -/
 theorem strata_eq_empty_iff : W.strata empty t = ∅ ↔ t ∉ W.support empty := by
   rw [← nonempty_strata_iff, Set.not_nonempty_iff_eq_empty]
+
+variable {W' : FlowModule P C} in
+/-- A flow module whose support lies in the support of another has fewer strata. -/
+theorem strata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
+    W.strata empty t ⊆ W'.strata empty t :=
+  fun _ hs t' ht' ↦ h (hs t' ht')
 
 variable {t₁ t₂ t' : Triple P} {k : ℕ}
 
