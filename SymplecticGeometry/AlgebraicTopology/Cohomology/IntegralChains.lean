@@ -28,7 +28,7 @@ its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/Restri
   determined by their values on simplices (Tau Ceti's `TauCeti.cochainValuesEquiv`).
 * `TopCat.singularCochainComplexIntChainsIso`: the comparison as an isomorphism of cochain
   complexes. It takes a cochain `φ` to the integral cochain `a σ ↦ a φ(σ)`
-  (`TopCat.singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex`), and commutes with the
+  (`TopCat.singularCochainComplexIntChainsHom_f_apply_ιChainComplex`), and commutes with the
   maps induced by continuous maps (`TopCat.singularCochainComplexIntChainsIso_hom_naturality`).
   On the integral chains of a simplicial set over the singular one, it is
   `TopCat.chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f`.
@@ -43,9 +43,21 @@ its map on cycles `SSet.intCastCyclesMap`, are in `SimplicialSet/Homology/Restri
   on `Hᵖ(-; k)`, by the universal coefficient theorem `TopCat.singularKronecker_bijective` for
   integral chains with values in `k`.
 
-The proof of `TopCat.bijective_singularCochainComplexIntChainsHom_f` adapts Tau Ceti's
-`TopCat.bijective_restrictScalarsCochainMap_f`, which takes its rings in the universe of the space
-and so applies to `ℤ` only in universe `0`.
+The constructions and proofs of this file adapt those of Tau Ceti's
+`TauCeti/AlgebraicTopology/Cohomology/Cap/RestrictScalars.lean`, whose rings lie in the universe
+of the space, so that they apply to `ℤ` only in universe `0`:
+`TopCat.singularCochainComplexIntChainsHom` adapts `TopCat.restrictScalarsCochainMap`,
+`TopCat.bijective_singularCochainComplexIntChainsHom_f` adapts
+`TopCat.bijective_restrictScalarsCochainMap_f`, its `IsIso` instance adapts Tau Ceti's instance on
+`TopCat.restrictScalarsCochainMap`, `TopCat.singularCochainComplexIntChainsIso_hom_naturality`
+adapts `TopCat.restrictScalarsCochainMap_naturality`, `TopCat.singularCohomologyIntChainsIso`
+adapts `TopCat.restrictScalarsCohomologyMap`,
+`TopCat.map_homologyπ_singularCohomologyIntChainsIso_hom` adapts
+`TopCat.map_homologyπ_restrictScalarsCohomologyMap`, and
+`TopCat.singularCohomologyIntChainsIso_hom_naturality` adapts
+`TopCat.restrictScalarsCohomologyMap_naturality`. Here the cast `SSet.intCastChainMap` takes the
+place of Tau Ceti's `TopCat.restrictScalarsChainMap`, and the values are identified with the
+abelian group `k` through `ModuleCat.restrictScalarsAlgebraMapIso`.
 
 ## References
 
@@ -172,39 +184,17 @@ instance : IsIso (X.singularCochainComplexIntChainsHom k) :=
 /-- **Cochains over `k` as integral cochains**: the `k`-linear cochains `Hom_k(C(X; k), k)`,
 read as abelian groups, are the integral cochains `Hom_ℤ(C(X; ℤ), k)`. A cochain `φ` goes to the
 integral cochain `a σ ↦ a φ(σ)`
-(`TopCat.singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex`). -/
+(`TopCat.singularCochainComplexIntChainsHom_f_apply_ιChainComplex`). -/
 def singularCochainComplexIntChainsIso :
     ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).obj
         (X.singularCochainComplex (ModuleCat.of k k) k (ModuleCat.of k k)) ≅
       X.singularCochainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ℤ (ModuleCat.of ℤ k) :=
   asIso (X.singularCochainComplexIntChainsHom k)
 
+@[simp]
 theorem singularCochainComplexIntChainsIso_hom :
     (X.singularCochainComplexIntChainsIso k).hom = X.singularCochainComplexIntChainsHom k :=
   (rfl)
-
-/-- **Restricting a cochain to integral chains.** Read through integral chains, a `k`-linear
-cochain `ψ` of `X` is `ψ` precomposed with the chain map that casts the coefficients of integral
-chains to `k` (`SSet.intCastChainMap`). -/
-theorem singularCochainComplexIntChainsIso_hom_f_apply (p : ℕ)
-    (ψ : ((toSSet.obj X).chainComplex (ModuleCat.of k k)).X p ⟶ ModuleCat.of k k) :
-    (X.singularCochainComplexIntChainsIso k).hom.f p ψ =
-      (SSet.intCastChainMap k (toSSet.obj X)).f p ≫
-        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map ψ ≫
-          (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom :=
-  X.singularCochainComplexIntChainsHom_f_apply k p ψ
-
-/-- The comparison of cochains takes a cochain `φ` to the integral cochain sending `a σ` to
-`a φ(σ)`. -/
-theorem singularCochainComplexIntChainsIso_hom_f_apply_ιChainComplex {p : ℕ}
-    (σ : (toSSet.obj X) _⦋p⦌)
-    (φ : ((toSSet.obj X).chainComplex (ModuleCat.of k k)).X p ⟶ ModuleCat.of k k)
-    (a : ULift.{w} ℤ) :
-    ConcreteCategory.hom (X := ((toSSet.obj X).chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).X p)
-        (Y := ModuleCat.of ℤ k) ((X.singularCochainComplexIntChainsIso k).hom.f p φ)
-        ((toSSet.obj X).ιChainComplex (R := ModuleCat.of ℤ (ULift.{w} ℤ)) σ a) =
-      (a.down : k) * φ ((toSSet.obj X).ιChainComplex (R := ModuleCat.of k k) σ 1) :=
-  X.singularCochainComplexIntChainsHom_f_apply_ιChainComplex k σ φ a
 
 variable {X} in
 /-- The comparison of cochains commutes with the maps induced by a continuous map. -/
@@ -246,7 +236,7 @@ theorem chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f {S : SSet.{w}
         (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
             ((SSet.chainComplexMap j (ModuleCat.of k k)).f p ≫ ψ) ≫
           (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom := by
-  rw [singularCochainComplexIntChainsIso_hom_f_apply,
+  rw [singularCochainComplexIntChainsIso_hom, singularCochainComplexIntChainsHom_f_apply,
     SSet.chainComplexMap_f_intCastChainMap_assoc, Functor.map_comp, Category.assoc]
 
 /-! ### Cohomology -/
