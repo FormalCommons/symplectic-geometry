@@ -997,6 +997,13 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- The image under `c.fibreHomeomorph b` of a point of the glued curve of `c.fibre b` lies over
+`b`. -/
+@[simp]
+theorem proj_fibreHomeomorph (b : c.B) (z : GluedCurve (c.fibre b).data) :
+    c.family.proj (c.fibreHomeomorph b z) = b :=
+  c.family.mem_fibre_iff.mp (c.fibreHomeomorph b z).property
+
 /-- **The classifying map** of a chart: a point of the base goes to the class of the curve over
 it. -/
 def classify (b : c.B) : curveModuli g n r :=
@@ -1151,8 +1158,7 @@ theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type*} {X : ι → Type*}
 @[simp]
 theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.proj (c.family.incl (c.markSection k b)) = b := by
-  rw [c.incl_markSection]
-  exact c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property
+  rw [c.incl_markSection, c.proj_fibreHomeomorph]
 
 /-- The marks of the fibres of a chart, as a set of points of its total space: the union of the
 images of the sections `markSection`. -/
@@ -1204,8 +1210,7 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
 theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.proj (c.family.incl (c.normalizationLift b z)) = b := by
-  rw [(c.normalizationLift_spec b hz).1]
-  exact (c.family.mem_fibre_iff).mp (c.fibreHomeomorph b _).property
+  rw [(c.normalizationLift_spec b hz).1, c.proj_fibreHomeomorph]
 
 /-- **The differential of the lift of the normalization is vertical** off the flag points: the
 lift stays in one fibre near such a point, so its differential takes values in the tangent

@@ -574,7 +574,7 @@ theorem chartPoint_def (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.
 /-- The point that a thickened map assigns to `z` in the chart of `α` lies over `b α`. -/
 theorem proj_chartPoint (x : ThickenedMap Jfam β A) (α : A) (z : Σ i, x.curve.X i) :
     α.val.chart.family.proj (x.chartPoint α z) = x.b α :=
-  (α.val.chart.family.mem_fibre_iff).mp (α.val.chart.fibreHomeomorph (x.b α) _).property
+  α.val.chart.proj_fibreHomeomorph (x.b α) _
 
 /-- The point that a thickened map assigns in the chart of a datum depends continuously on the
 point of the normalization. -/

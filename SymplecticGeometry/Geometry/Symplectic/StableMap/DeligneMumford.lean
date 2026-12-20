@@ -138,10 +138,7 @@ variable {c} {b : c.B} (w : c.Unfolding b)
 theorem base_center : w.base ⟨_, w.center_mem⟩ = b := by
   obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
   obtain ⟨z, -⟩ := Quotient.exists_rep ((c.fibreHomeomorph b).symm ⟨y, hy⟩)
-  have h₁ := c.family.mem_fibre_iff.mp (c.fibreHomeomorph (w.base ⟨_, w.center_mem⟩)
-    (Quotient.mk _ ((w.iso ⟨_, w.center_mem⟩).toIso z))).property
-  have h₂ := c.family.mem_fibre_iff.mp (c.fibreHomeomorph b (Quotient.mk _ z)).property
-  exact h₁.symm.trans ((congrArg c.family.proj (w.fibreHomeomorph_iso_center z)).trans h₂)
+  simpa using congrArg c.family.proj (w.fibreHomeomorph_iso_center z)
 
 /-- **An unfolding with a smaller open set**: the unfolding `w` restricted to `w.U ⊓ V`, for an
 open set `V` containing the present position of the auxiliary marks. -/
@@ -240,8 +237,7 @@ theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.f
   obtain ⟨z, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
   have h : b' = b := by
     have := congrArg c.family.proj (hf z)
-    rwa [c.family.mem_fibre_iff.mp (c.fibreHomeomorph b' _).property,
-      c.family.mem_fibre_iff.mp (c.fibreHomeomorph b z).property] at this
+    rwa [c.proj_fibreHomeomorph, c.proj_fibreHomeomorph] at this
   subst h
   refine ⟨rfl, ?_⟩
   rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def]
