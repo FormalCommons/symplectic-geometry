@@ -316,10 +316,12 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
 
 omit [IsRCLikeNormedField 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
   [FiniteDimensional 𝕜 F] [TopologicalSpace P] in
-/-- Where the trivializations at the base points apply, the coproduct of the two differentials
-read in tangent coordinates is onto exactly when their ranges span: it differs from the coproduct
-of the differentials by linear equivalences on both sides. -/
-private theorem surjective_coprod_inTangentCoordinates_iff {f : P × X → M} {ι : N → M}
+/-- Let `f : P × X → M` and `ι : N → M` with `f (p₀, z₀) = ι y₀`, and let `f q = ι y`, where
+`q.2`, `y` and `ι y` lie in the base sets of the tangent trivializations at `z₀`, `y₀` and
+`ι y₀`. Then the map `(a, b) ↦ A a + B b`, where `A` is the differential of `f (q.1, ·)` at
+`q.2` and `B` that of `ι` at `y`, both read in the tangent coordinates at the base points, is onto
+exactly when the ranges of the two differentials span the tangent space of `M` at `f q`. -/
+theorem surjective_coprod_inTangentCoordinates_iff {f : P × X → M} {ι : N → M}
     {p₀ : P} {z₀ : X} {y₀ : N} (hfy : f (p₀, z₀) = ι y₀) {q : P × X} {y : N}
     (hq : q.2 ∈ (trivializationAt E (TangentSpace I) z₀).baseSet)
     (hy : y ∈ (trivializationAt E' (TangentSpace IN) y₀).baseSet)
