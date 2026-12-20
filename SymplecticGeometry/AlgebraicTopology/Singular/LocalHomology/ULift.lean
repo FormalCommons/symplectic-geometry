@@ -429,8 +429,8 @@ theorem uliftSingularHomologyMap_up_stdULiftLocalHomologyIso_inv (n : ℕ) :
       (ModuleCat.of ℤ (ULift.{v} ℤ)) n
       (TopPair.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom _
         (n + 1)))
-    -- The universe lift of a module has no `1` of its own, so the generator is written out.
-    (ULift.up (ULift.up 1))
+    -- The universe lift of a module has no `1` of its own, so its wrapper is written out.
+    (ULift.up 1)
   rw [singularHomologyComplSingletonIsoOfOrientation_inv_coefficient_naturality] at key
   rw [TopPair.uliftSingularHomologyMap_def]
   -- The universe lift of a linear map acts on `ULift.up x` as the map on `x` by definition, and

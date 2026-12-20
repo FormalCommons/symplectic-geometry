@@ -112,7 +112,7 @@ theorem fundamentalClass_toHomologicalOrientation_circleOrientation
     (fun x ↦ by simpa using AddCircle.isOrientationPreservingAt_toCircle 1 x),
     HomologicalOrientation.mapFundamentalClass_def,
     AddCircle.fundamentalClass_toHomologicalOrientation_orientation]
-  have := congr(($key).hom (ULift.up (1 : ℤ)))
+  have := congr(($key).hom 1)
   -- `erw`: the fundamental class of `ℝ / ℤ` lives in `SSet.homology`, and the map it is applied
   -- to is stated on `singularHomologyFunctor`, in degree `0 + 1` against `1`; the two agree
   -- only after unfolding.

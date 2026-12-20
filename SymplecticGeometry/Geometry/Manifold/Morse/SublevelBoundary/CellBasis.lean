@@ -9,6 +9,7 @@ public import TauCeti.Algebra.Category.ModuleCat.Products
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.BandCells
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.OrientationSign
+import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.Geometry.Manifold.Morse.CellWidth
 import SymplecticGeometry.Geometry.Manifold.Morse.CriticalPoints
 import SymplecticGeometry.Topology.Category.TopPair
@@ -522,16 +523,15 @@ theorem bandCellEquiv_symm_single
         bandCellClass D m hf.contMDiff hcompact hcrit p := by
   simp only [bandCellEquiv, LinearEquiv.trans_symm, LinearEquiv.trans_apply,
     Finsupp.mapRange.linearEquiv_symm, Finsupp.mapRange.linearEquiv_apply, Finsupp.mapRange_single]
-  rw [ULift.moduleEquiv_symm_apply]
+  rw [ULift.moduleEquiv_symm_apply, ULift.up_one]
   rw [ModuleCat.coprodLinearEquivFinsupp_symm_single]
   rw [Iso.toLinearEquiv_symm, Iso.toLinearEquiv_apply, ← ConcreteCategory.comp_apply]
   simp only [Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, asIso_hom, asIso_inv, Category.assoc,
     Sigma.ι_mapIso_inv_assoc, Sigma.ι_comp_desc_assoc, ConcreteCategory.comp_apply]
   -- The inverse of multiplication by a unit is multiplication by its inverse.
-  -- The goal has `ULift.up 1`, from `ULift.moduleEquiv_symm_apply`, so `h2` keeps that form.
   have h2 : ConcreteCategory.hom
       (LinearEquiv.smulOfUnit (𝔬.normalizedSign p.val.val)).toModuleIso.inv
-      (ULift.up 1 : ULift.{u} ℤ) = ((𝔬.normalizedSign p.val.val)⁻¹ : ℤˣ) • ULift.up 1 :=
+      (1 : ULift.{u} ℤ) = ((𝔬.normalizedSign p.val.val)⁻¹ : ℤˣ) • 1 :=
     (rfl)
   rw [h2, Int.units_inv_eq_self, Units.smul_def, LinearMap.map_smul, LinearMap.map_smul,
     LinearMap.map_smul, bandCellClass, asIso_inv, diskFundamentalClass_def]
