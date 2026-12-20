@@ -33,7 +33,8 @@ boundary of the restricted chain agrees at `ρ` with `∂∂z = 0`. A generator 
 module of `s` has unit coefficients, and a top simplex of `t`, lying in the boundary subcomplex
 of `s`, is a face of exactly one top simplex of `s`; so the restricted boundary of a generator
 has a unit coefficient and is a generator. Both modules being free of rank one, the map is
-bijective.
+bijective
+(`PreAbstractSimplicialComplex.IsPseudomanifold.bijective_of_span_singleton_eq_relativeTopCycles`).
 
 The inverse `(X.incidence hts hdim).symm`, from the lower stratum to the upper one, has the
 direction of the coboundary maps of orientation data on cell-like stratifications.
@@ -171,15 +172,17 @@ private def incidenceHom (hdim : X.dim s = X.dim t + 1) :
   (incidenceChain hdim).codRestrict _ (incidenceChain_mem hdim)
 
 /-- The incidence map sends a generator of the orientation module of `s` with unit coefficients
-to a generator of the orientation module of `t`. -/
+to a generator of the relative top cycles of the subcomplex of `t`. -/
 private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
     {e : OrderedSimplicialChain (addSingletons X.triangulation.ι (X.subcomplex s)) ℤ (X.dim s)}
     (he : ∀ σ : RealizationCell (addSingletons X.triangulation.ι (X.subcomplex s)) (X.dim s),
       σ.val.val ∈ X.subcomplex s → IsUnit (e σ))
     (heo : e ∈ X.orientation s) :
-    Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} = X.orientation t := by
+    Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} =
+      (X.subcomplex t).relativeTopCycles ℤ (X.dim t) := by
   classical
-  refine (span_singleton_eq_orientation_iff (incidenceChain_mem hdim _)).mpr ?_
+  refine ((X.isPseudomanifold t).span_singleton_eq_relativeTopCycles_iff
+    ((orientation_def t).le (incidenceChain_mem hdim _))).mpr ?_
   obtain ⟨τ, hτ, hτc⟩ := (X.isPseudomanifold t).exists_facet
   refine ⟨addSingletonsCell hτ hτc, by rwa [addSingletonsCell_val_val], ?_⟩
   rw [← toFinsetFinsupp_apply_val, addSingletonsCell_val_val, incidenceChain,
@@ -219,12 +222,18 @@ private theorem bijective_incidenceHom (hts : t < s) (hdim : X.dim s = X.dim t +
     (X.isPseudomanifold s).exists_isUnit_span_singleton_eq_relativeTopCycles
   rw [← orientation_def] at hspan
   have heo : e ∈ X.orientation s := hspan ▸ Submodule.mem_span_singleton_self e
-  have hgen := span_incidenceChain hts hdim he heo
-  refine OrzechProperty.bijective_of_surjective_of_finrank_le _ (fun y => ?_) (by simp)
-  have hy : y.val ∈ Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} := by
-    rw [hgen]; exact y.property
-  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
-  exact ⟨c • ⟨e, heo⟩, Subtype.ext (by rw [map_smul]; exact hc)⟩
+  -- The rank-one lemma is stated for maps into the relative top cycles, which are the
+  -- orientation module of `t` up to `orientation_def`.
+  let g := (LinearEquiv.ofEq _ _ (orientation_def t)).toLinearMap ∘ₗ incidenceHom hdim
+  have hm : Submodule.span ℤ {(g ⟨e, heo⟩ : OrderedSimplicialChain _ ℤ _)} =
+      (X.subcomplex t).relativeTopCycles ℤ (X.dim t) := by
+    simpa only [g, incidenceHom, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
+      LinearEquiv.coe_ofEq_apply, LinearMap.codRestrict_apply] using
+      span_incidenceChain hts hdim he heo
+  have hg : Function.Bijective g :=
+    (X.isPseudomanifold t).bijective_of_span_singleton_eq_relativeTopCycles (by simp) g hm
+  rw [LinearMap.coe_comp, LinearEquiv.coe_toLinearMap] at hg
+  exact (EquivLike.comp_bijective _ _).mp hg
 
 variable (X) in
 /-- The **incidence map** between the orientation modules of strata `t < s` of a cell with

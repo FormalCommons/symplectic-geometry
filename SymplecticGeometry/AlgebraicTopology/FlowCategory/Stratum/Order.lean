@@ -47,6 +47,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   `Stratum.prod_mono_right`): the product of strata along a product map is monotone in both
   arguments and reflects the order; `Stratum.Iic_prod`: the strata below `Stratum.prod h s₁ s₂`
   are the products of strata below `s₁` and `s₂`.
+* `Stratum.merge_prod_left`, `Stratum.merge_prod_right`: merging two factors of one of the
+  strata of a product commutes with the product.
 * `Stratum.face_le_face_iff` (with `Stratum.face_le_face`, `Stratum.face_mono`): the stratum
   given by a face map is monotone and reflects the order.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
@@ -56,6 +58,10 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   unless it is the factor `i`, where it is shifted by the dimension of the factor `i - 1`
   (`Stratum.indexAbove_sub_a_addVertexIndex_merge_of_ne`,
   `Stratum.indexAbove_sub_a_addVertexIndex_merge_of_eq`).
+* `Stratum.addVertex_eq_of_le`: adding to `s` a vertex that it misses and that a stratum
+  `s' ≥ s` of codimension one less keeps gives `s'`; so `Stratum.addVertex_prod_face_top_left`
+  and `Stratum.addVertex_prod_face_top_right`: adding the missing vertex to
+  `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives `Stratum.prod h (top t₁) (top t₂)`.
 
 ## Implementation notes
 
@@ -519,6 +525,43 @@ theorem Iic_prod (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
   · rintro ⟨s₁', h₁, s₂', h₂, rfl⟩
     exact prod_le_prod h h₁ h₂
 
+/-- Merging two factors of the first stratum of a product of strata commutes with the product:
+for `0 < i < s₁.m`, the merge at `i` of `prod h s₁ s₂` is `prod h (s₁.merge i) s₂`. -/
+theorem merge_prod_left (s₁ : Stratum t₁) (s₂ : Stratum t₂) (i : ℕ) (h₀ : 0 < i)
+    (h₁ : i < s₁.m) :
+    (prod h s₁ s₂).merge i h₀ (by rw [m_prod]; omega) = prod h (s₁.merge i h₀ h₁) s₂ := by
+  refine (eq_of_le_of_codim_le (le_iff.2 ⟨by simp, ?_⟩) ?_).symm
+  · rw [cuts_merge_eq_diff, cuts_prod, cuts_prod, cuts_merge_eq_diff,
+      cut_prod_of_le h s₁ s₂ (by exact h₁.le)]
+    rintro x ⟨hx | hx, hne⟩
+    · obtain ⟨y, hy, rfl⟩ := hx
+      exact .inl ⟨y, ⟨hy, fun e ↦ hne (by rw [Set.mem_singleton_iff.1 e]; rfl)⟩, rfl⟩
+    · exact .inr hx
+  · have := (prod h s₁ s₂).codim_merge i h₀ (by rw [m_prod]; omega)
+    have := s₁.codim_merge i h₀ h₁
+    simp only [codim_prod] at *
+    omega
+
+/-- Merging two factors of the second stratum of a product of strata commutes with the product:
+for `0 < i < s₂.m`, the merge at `s₁.m + i` of `prod h s₁ s₂` is `prod h s₁ (s₂.merge i)`. -/
+theorem merge_prod_right (s₁ : Stratum t₁) (s₂ : Stratum t₂) (i : ℕ) (h₀ : 0 < i)
+    (h₁ : i < s₂.m) :
+    (prod h s₁ s₂).merge (s₁.m + i) (by omega) (by rw [m_prod]; omega) =
+      prod h s₁ (s₂.merge i h₀ h₁) := by
+  refine (eq_of_le_of_codim_le (le_iff.2 ⟨by simp, ?_⟩) ?_).symm
+  · rw [cuts_merge_eq_diff, cuts_prod, cuts_prod, cuts_merge_eq_diff,
+      cut_prod_of_ge h s₁ s₂ (by simp)]
+    rintro x ⟨hx | hx, hne⟩
+    · exact .inl hx
+    · obtain ⟨y, hy, rfl⟩ := hx
+      refine .inr ⟨y, ⟨hy, fun e ↦ hne ?_⟩, rfl⟩
+      rw [Set.mem_singleton_iff.1 e]
+      simp
+  · have := (prod h s₁ s₂).codim_merge (s₁.m + i) (by omega) (by rw [m_prod]; omega)
+    have := s₂.codim_merge i h₀ h₁
+    simp only [codim_prod] at *
+    omega
+
 end prod
 
 /-! ### The order on faces of strata -/
@@ -542,6 +585,40 @@ theorem face_le_face (hs : s ≤ s') : s.face h ≤ s'.face h := (face_le_face_i
 theorem face_mono : Monotone (face h) := fun _ _ ↦ face_le_face h
 
 end face
+
+/-- If `s ≤ s'`, the vertex `v` that `s` misses is a vertex of `s'`, and `s'` has codimension one
+less than `s`, then adding `v` to `s` gives `s'`. -/
+theorem addVertex_eq_of_le {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) (hle : s ≤ s')
+    (hv' : v ∈ s'.vertices) (hc : s'.codim + 1 = s.codim) : s.addVertex hv = s' :=
+  eq_of_le_of_codim_le (le_iff.2 ⟨by
+      rw [vertices_addVertex]; exact Set.insert_subset hv' (vertices_subset_of_le hle),
+      by rw [cuts_addVertex]; exact cuts_subset_of_le hle⟩)
+    (by have := s.codim_addVertex hv; omega)
+
+section prodFace
+
+variable {t₁ t₂ t₁' t₂' : Triple P} {j : ℕ} (h : t.IsProd t₁ t₂)
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, adding the
+vertex `j` to `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
+    (prod h ((top t₁').face h₁) (top t₂)).addVertex (embLeft_notMem_vertices_prod_face h h₁ _ _) =
+      prod h (top t₁) (top t₂) :=
+  addVertex_eq_of_le _ (prod_le_prod h (Stratum.le_top _) le_rfl) (by simp [vertices_top])
+    (by simp only [codim_prod, codim_face, codim_top])
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, adding the
+vertex `t₁.n + j` to `Stratum.prod h (top t₁) ((top t₂').face h₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
+    (prod h (top t₁) ((top t₂').face h₂)).addVertex
+        (embRight_notMem_vertices_prod_face h h₂ _ _) =
+      prod h (top t₁) (top t₂) :=
+  addVertex_eq_of_le _ (prod_le_prod h le_rfl (Stratum.le_top _)) (by simp [vertices_top])
+    (by simp only [codim_prod, codim_face, codim_top])
+
+end prodFace
 
 end Stratum
 

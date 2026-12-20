@@ -22,8 +22,13 @@ ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_
 
 A subspace `P` with `range f ⊔ P = ⊤`, such as a complement of the range, is the case where `g`
 is the inclusion of `P`: if `A` is finite-dimensional and `dim A + dim P ≤ dim V`, then `f` is
-injective (`LinearMap.injective_of_codisjoint_range`). Here `P` need not be finite-dimensional:
-when `V` is not, its `finrank` is `0`, so `A` is zero.
+injective (`LinearMap.injective_of_codisjoint_range`), its range is a complement of `P`
+(`LinearMap.isCompl_range_of_codisjoint_range`), and `f` followed by the quotient map is a linear
+equivalence of `A` with `V ⧸ P` (`LinearMap.equivQuotientOfCodisjointRange`); its inverse followed
+by `f` differs from the identity of `V` by a vector of `P`
+(`LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem`). Here `P` need not be
+finite-dimensional: when `V` is not, its `finrank` is `0`, so `A` is zero. For a second linear map
+`g`, take `P = range g`.
 -/
 
 public section
@@ -84,6 +89,49 @@ theorem injective_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range
     rw [← ker_eq_bot, ← Submodule.finrank_eq_zero]
     have := finrank_range_add_finrank_ker f
     omega
+
+/-- If `f : A → V` is a linear map out of a finite-dimensional space and `P` is a subspace with
+`range f ⊔ P = ⊤` and `dim A + dim P ≤ dim V`, then the range of `f` and `P` are complements of
+each other. -/
+theorem isCompl_range_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) : IsCompl (range f) P := by
+  by_cases hV : FiniteDimensional K V
+  · simpa using isCompl_range_of_sup_range_eq_top (g := P.subtype)
+      (by rw [Submodule.range_subtype]; exact h.eq_top) hd
+  · rw [finrank_of_not_finite hV] at hd
+    have hf : range f = ⊥ := by
+      rw [← Submodule.finrank_eq_zero]
+      have := finrank_range_le f
+      omega
+    exact ⟨hf ▸ disjoint_bot_left, h⟩
+
+/-- The linear equivalence `A ≃ V ⧸ P` induced by a linear map `f : A → V` out of a
+finite-dimensional space, when `range f ⊔ P = ⊤` and `dim A + dim P ≤ dim V`: `a` goes to the class
+of `f a`. -/
+noncomputable def equivQuotientOfCodisjointRange {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) : A ≃ₗ[K] V ⧸ P :=
+  (LinearEquiv.ofInjective f (injective_of_codisjoint_range h hd)).trans
+    (P.quotientEquivOfIsCompl (range f) (isCompl_range_of_codisjoint_range h hd).symm).symm
+
+@[simp]
+theorem equivQuotientOfCodisjointRange_apply {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) (a : A) :
+    equivQuotientOfCodisjointRange h hd a = Submodule.Quotient.mk (f a) :=
+  (rfl)
+
+@[simp]
+theorem equivQuotientOfCodisjointRange_symm_mk_apply {P : Submodule K V}
+    (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) (a : A) :
+    (equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk (f a)) = a := by
+  rw [LinearEquiv.symm_apply_eq, equivQuotientOfCodisjointRange_apply]
+
+/-- The inverse of `LinearMap.equivQuotientOfCodisjointRange`, followed by `f`, differs from the
+identity of `V` by a vector of `P`. -/
+theorem apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem {P : Submodule K V}
+    (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) (v : V) :
+    f ((equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk v)) - v ∈ P := by
+  rw [← Submodule.Quotient.eq, ← equivQuotientOfCodisjointRange_apply h hd,
+    LinearEquiv.apply_symm_apply]
 
 end LinearMap
 

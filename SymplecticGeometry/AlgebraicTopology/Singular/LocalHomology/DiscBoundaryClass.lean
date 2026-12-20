@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+public import SymplecticGeometry.Topology.MetricSpace.Ball
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 public import TauCeti.Geometry.Manifold.Complex.FundamentalClass
 
@@ -26,10 +27,11 @@ the sign of the boundary class of `D`
 The hypotheses of `fundamentalClassRel` hold for the closed unit ball of any real normed space:
 the inclusion of the open unit ball into the closed one is an open embedding
 (`Topology.IsOpenEmbedding.inclusion`), its range is the complement of the unit sphere
-(`Metric.range_inclusion_ball_eq_compl`), and the unit sphere is collared
-(`Metric.isCollared_inclusion_sphere_closedBall`); both are proved in
-`SymplecticGeometry.Analysis.Normed.Module.Ball.Collar`. The boundary is read in `Circle` by
-`SymplecticGeometry.closedBallComplToCircle`.
+(`Metric.range_inclusion_ball_eq_compl`, in `SymplecticGeometry.Topology.MetricSpace.Ball`),
+and the unit sphere is collared (`Metric.isCollared_inclusion_sphere_closedBall`, in
+`SymplecticGeometry.Analysis.Normed.Module.Ball.Collar`). The boundary is read in `Circle` by
+`SymplecticGeometry.closedBallComplToCircle`, the inverse of
+`Metric.sphereHomeomorphComplRangeInclusionBall` followed by `Circle.homeomorphSphere.symm`.
 
 The inclusion of `D` into `ℂ` is a map of pairs `(D, S¹) ⟶ (ℂ, ℂ ∖ {0})`, and it carries
 `[D, S¹]` to the local orientation of `ℂ` at `0`: restrict to the centre of the disc, where
@@ -78,13 +80,7 @@ def closedBallComplToCircle :
     C(↥((range (inclusion (ball_subset_closedBall : ball (0 : ℂ) 1 ⊆ closedBall 0 1)))ᶜ),
       Circle) :=
   Circle.homeomorphSphere.symm.toContinuousMap.comp
-    ⟨fun w ↦ ⟨w.val, by
-      have h : w.val ∈ range (inclusion (sphere_subset_closedBall : sphere (0 : ℂ) 1 ⊆ _)) := by
-        rw [← compl_compl (range _), ← range_inclusion_ball_eq_compl]
-        exact w.property
-      obtain ⟨z, hz⟩ := h
-      rw [← hz]
-      exact z.property⟩, by fun_prop⟩
+    (sphereHomeomorphComplRangeInclusionBall (0 : ℂ) 1).symm.toContinuousMap
 
 @[simp]
 theorem coe_closedBallComplToCircle_apply
