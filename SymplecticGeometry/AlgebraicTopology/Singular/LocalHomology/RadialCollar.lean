@@ -19,11 +19,13 @@ import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Analysis.Normed.MulAction
 
 /-!
-# The radial collar of the unit sphere on chart local orientations
+# The radial collar of the unit sphere on local orientations and the depth path class
 
 Let `S` be the unit sphere of `E = ℝⁿ⁺²`, `w ∈ S`, and let `r : S × [0, 1) → E` be the radial
 collar `(z, t) ↦ (1 - t) • z`. This file computes the image under `r` of the local cross product
-(`SymplecticGeometry.localHomologyCrossAt`) of two local orientations given by charts:
+(`SymplecticGeometry.localHomologyCrossAt`) of a chart local orientation on `S` at `w` with a
+local class on `[0, 1)` at `1 / 2`: first a chart local orientation, then the class of a path
+crossing `1 / 2` upwards. The two local orientations given by charts are:
 
 * on `S` at `w`, the local orientation selected by the oriented stereographic chart
   `SymplecticGeometry.orientedStereographic o w` and the standard orientation of `ℝⁿ⁺¹`, where
@@ -50,6 +52,11 @@ the `-1`:
   carries the local orientation of the product chart to `(-1) ^ n` times that of `E`.
 * `(-1) ^ (n + 1) * (-1) ^ n = -1`.
 
+The argument follows the one of
+`TauCeti.SmoothCollar.localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation`
+for a smooth collar: a Koszul sign from the cross product times the sign of the collar's
+Jacobian.
+
 The file then replaces the depth local orientation by the class `[τ]` in
 `H₁([0, 1), [0, 1) ∖ {1 / 2})` of a path `τ` of `[0, 1)` crossing `1 / 2` upwards. At a positive
 depth, the local orientation of `TauCeti.CollarModel.depthChart` is minus the class of such a path
@@ -67,11 +74,6 @@ cancel: the radial collar carries `a × [τ]` to the standard local orientation 
 (`TauCeti.localHomologyMap_sphereRadialCollar_localHomologyCrossAt_pathPairHom`). This last step
 follows `TauCeti.SmoothCollar.localHomologyMap_localHomologyCross_pathPairHom`, its analogue for a
 smooth collar.
-
-The argument follows the one of
-`TauCeti.SmoothCollar.localHomologyMap_interiorMap_localHomologyCross_toHomologicalOrientation`
-for a smooth collar: a Koszul sign from the cross product times the sign of the collar's
-Jacobian.
 
 ## Main declarations
 
