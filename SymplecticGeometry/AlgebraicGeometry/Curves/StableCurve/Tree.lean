@@ -16,6 +16,7 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Moduli
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.ComponentCount
 import TauCeti.AlgebraicGeometry.Curves.NodalGluing.FiniteAutomorphisms
@@ -218,9 +219,7 @@ variable {C}
 /-- In a tree of spheres no node joins a component to itself. -/
 theorem data_fst_ne_data_snd (f : C.Flag) : C.data.fst f ≠ C.data.snd f := by
   have h := C.isTree.isAcyclic.src_ne_tgt (f, false)
-  rwa [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
-    serreGraph_src, Bool.not_false, flagPoint_false, flagPoint_true, fstPoint_def,
-    sndPoint_def] at h
+  rwa [serreGraph_src_false, serreGraph_tgt_false] at h
 
 variable (C) in
 /-- **A component of a tree of spheres embeds in its glued curve**, as a closed subset. -/
@@ -643,9 +642,7 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
     C.flagPointToward v (C.data.snd f) = C.flagPointToward v (C.data.fst f) := by
   by_contra h
   have hd := (serreGraph C.data).dist_src_tgt_le_one (f, false)
-  rw [SerreGraph.tgt_def (serreGraph C.data) (f, false), serreGraph_rev, serreGraph_src,
-    serreGraph_src, Bool.not_false, flagPoint_true, flagPoint_false,
-    sndPoint_def, fstPoint_def] at hd
+  rw [serreGraph_src_false, serreGraph_tgt_false] at hd
   exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
     hd).elim hfst hsnd
 
