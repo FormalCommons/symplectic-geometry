@@ -905,9 +905,9 @@ transverse points alone. The file gives:
   the thickened section is transverse, together with its restriction to
   $\partial B$ at points of $\partial B$, and boundary the part over $\partial B$;
   `@[simp]` lemmas for each datum;
-- `SectionThickeningIndex.transverseLocus s I`, over any model, the points
-  of `X_I` at which the linearization of the thickened section is onto (the
-  first clause of `regLocus`), and
+- `SectionThickeningIndex.transverseLocus s I` (`ZeroSet/RegLocus.lean`), over
+  any model, the points of `X_I` at which the linearization of the thickened
+  section is onto (the first clause of `regLocus`), and
   `sectionZeroSetAtlasOfBoundaryless s hX : TauCeti.ImplicitAtlas`, for a
   boundaryless model, with the same data, these regular loci and no
   boundary; it enters the theory through
