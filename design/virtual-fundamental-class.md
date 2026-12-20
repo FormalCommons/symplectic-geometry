@@ -761,7 +761,7 @@ For a paracompact Hausdorff, locally contractible `Y` (Tau Ceti's
 - `cechSingularIso L hY n`: Čech cohomology of the sheaf of locally constant
   sections of `L` is singular cohomology with coefficients in `L`, natural in
   `Y`;
-- `singularToCech Y L K n`, for compact `K ⊆ Y`: that isomorphism followed by
+- `singularToCech L hY K n`, for `K ⊆ Y` (compact in the uses): that isomorphism followed by
   restriction to `K`, with `singularToCech_comp` (naturality in maps of
   pairs $(Y,K)$).
 

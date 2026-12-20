@@ -634,6 +634,15 @@ theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) (V : 
       rw [flatSubmodulePullback_apply]
       exact key _ (e.symm_apply_eq.mpr (Subtype.ext rfl)) (he _)
 
+/-- **Flat sections under an embedding onto a set.** Along an embedding `f` that maps `V` onto
+`U`, pulling back is a bijection from the flat sections of `L` over `U` to the flat sections of
+the pullback of `L` over `V`. -/
+theorem bijective_flatSubmodulePullback_of_image_eq {f : C(X, Y)} (hf : IsEmbedding f)
+    {U : Set Y} {V : Set X} (hVU : f '' V = U) (h : Set.MapsTo f V U) :
+    Function.Bijective (flatSubmodulePullback (L := L) f h) := by
+  subst hVU
+  exact bijective_flatSubmodulePullback hf V
+
 /-- Along an embedding `f`, the flat sections of `L` over `f '' V` are the flat sections of the
 pullback of `L` along `f` over `V`, by `s ↦ (x ↦ s (f x))`. -/
 def flatSubmodulePullbackEquiv {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
@@ -738,6 +747,33 @@ theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbe
   -- `flatSubmodulePullbackEquiv`; a rewrite cannot reach them, since the point of `f '' V.unop`
   -- on the left is in the open set `hf.functor.obj V.unop` only by unfolding.
   flatSubmodulePullbackEquiv_symm_apply hf.isEmbedding _ t x
+
+/-- Along the inclusion of `Set.univ`, the comparison morphism of sheaves of flat sections is an
+isomorphism: a flat section over an open `U` of `Y` is determined by, and determines, its
+pullback to the preimage of `U` in `Set.univ`. -/
+instance isIso_flatSectionsPullbackMap_univ :
+    IsIso (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom := by
+  have (U : (Opens Y)ᵒᵖ) : IsIso ((L.flatSectionsPullbackMap
+      (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom.app U) := by
+    let c := ContinuousMap.subtypeVal (Set.univ : Set Y)
+    have himg : c '' (c ⁻¹' (U.unop : Set Y)) = U.unop :=
+      Set.image_preimage_eq _ fun y ↦ ⟨⟨y, trivial⟩, rfl⟩
+    have hb := bijective_flatSubmodulePullback_of_image_eq (L := L)
+      (X := TopCat.of (Set.univ : Set Y)) IsEmbedding.subtypeVal himg
+      (Set.mapsTo_preimage c _)
+    have heq (s : L.flatSubmodule (U.unop : Set Y)) :
+        ((L.flatSectionsPullbackMap (TopCat.ofHom c)).hom.app U).hom s =
+          flatSubmodulePullback (X := TopCat.of (Set.univ : Set Y)) c
+            (Set.mapsTo_preimage c (U.unop : Set Y)) s :=
+      -- the source of the component is the module of flat sections only up to unfolding
+      Subtype.ext <| funext fun x ↦ (flatSectionsPullbackMap_hom_app_apply_coe L _ U s x).trans
+        (flatSubmodulePullback_apply (X := TopCat.of (Set.univ : Set Y)) c
+          (Set.mapsTo_preimage c (U.unop : Set Y)) s x).symm
+    refine (ConcreteCategory.isIso_iff_bijective _).2
+      ⟨fun a b hab ↦ hb.1 ((heq a).symm.trans (hab.trans (heq b))), fun t ↦ ?_⟩
+    obtain ⟨s, hs⟩ := hb.2 t
+    exact ⟨s, (heq s).trans hs⟩
+  exact NatIso.isIso_of_isIso_app _
 
 end PullbackAlongMaps
 
