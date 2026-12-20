@@ -155,7 +155,7 @@ lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t
   obtain ⟨s, hs, ht'⟩ := h₂
   obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
   obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
-  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
+  exact ⟨r, mem_boundaryStrata_of_le hrW hr hs, by simp [hr', ht'']⟩
 
 /-- A triple that precedes `t` is smaller in the lexicographic order on the dimension of the
 simplex and then the difference `a q - a p` of the actions. -/
