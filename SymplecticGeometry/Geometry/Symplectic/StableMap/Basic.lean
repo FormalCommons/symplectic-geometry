@@ -85,6 +85,10 @@ dimension `dim M - 2`, transversality makes the differentials of `u` and of a pa
 (`LinearMap.injective_of_sup_range_eq_top`, `LinearMap.disjoint_range_of_sup_range_eq_top`), and
 Tau Ceti's `TauCeti.finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv` then says that two
 continuous maps of compact manifolds meeting in this way have finitely many coincidences.
+For the same reason, at such a coincidence the real differential of `u`, followed by the quotient
+map, identifies the tangent space of the normalization with the tangent space of `M` modulo that
+of `D` (`SymplecticGeometry.StableMap.IsTransverse.mfderivEquivQuotient`, from
+`LinearMap.equivQuotientRangeOfSupRangeEqTop`).
 
 The structures `Jfam p` are not asked to be smooth in `p` or tamed by a symplectic form: nothing
 here uses it.
@@ -111,6 +115,9 @@ in that universe; every curve of the source is isomorphic to one of them.
   `SymplecticGeometry.StableMap.Divisor.Parametrization.toDivisor` that one realizes.
 * `SymplecticGeometry.StableMap.IsTransverse m u D`: transversality of a map to a divisor.
 * `SymplecticGeometry.StableMap.transversePoints u D`: the points that `u` sends into `D`.
+* `SymplecticGeometry.StableMap.IsTransverse.mfderivEquivQuotient`: at a point sent into a divisor,
+  the real linear isomorphism from the tangent space of the normalization onto the tangent space
+  of `M` modulo that of the divisor, induced by the differential of a transverse map.
 
 ## Main results
 
@@ -482,6 +489,12 @@ attribute [instance] Divisor.Parametrization.normedAddCommGroup
   Divisor.Parametrization.chartedSpace Divisor.Parametrization.isManifold
   Divisor.Parametrization.compactSpace
 
+/-- The real dimension of `ℂ` and that of the model of the parametrizing manifold of a divisor
+add up to that of the model of `M`. -/
+theorem Divisor.Parametrization.finrank_real_complex_add_finrank
+    (p : Divisor.Parametrization I M) : finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
+  rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two]
+
 /-- **A divisor** `D ⊆ M`: a compact codimension-two submanifold, possibly with boundary, given
 by its set `D.carrier` and its boundary `D.boundary`, which are the image of some smooth embedding
 of a compact manifold and the image of the boundary of that manifold
@@ -587,8 +600,7 @@ theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space
     (h : IsTransverse m u D) (hu : Continuous u) :
     (transversePoints u D).Finite := by
   obtain ⟨p, hc, -⟩ := D.exists_parametrization
-  have hd : finrank ℝ ℂ + finrank ℝ p.F = finrank ℝ E := by
-    rw [Complex.finrank_real_complex, add_comm, p.finrank_add_two]
+  have hd := p.finrank_real_complex_add_finrank
   have hs (z : Σ i, X i) (y : p.N) (hzy : u z = p.ι y) :=
     h.range_mfderiv_sup_range_mfderiv z p hc y hzy.symm
   refine ((finite_setOf_apply_eq_apply_of_disjoint_range_mfderiv hu (map_continuous p.ι)
@@ -599,6 +611,35 @@ theorem finite_transversePoints [Finite ι] [∀ i, CompactSpace (X i)] [T2Space
     Prod.fst).subset fun z hz ↦ ?_
   obtain ⟨y, hy⟩ : u z ∈ range p.ι := hc ▸ hz
   exact ⟨(z, y), hy.symm, rfl⟩
+
+/-- **The transversality isomorphism** at a point `z` that a map `u ⋔ D` sends into `D`: for a
+parametrization `p` of `D` and a point `y` with `p.ι y = u z`, the real differential of `u` at
+`z`, followed by the quotient map, is a real linear isomorphism from the tangent space of the
+normalization at `z` onto the tangent space of `M` at `u z` modulo the image of the differential
+of `p.ι` at `y`, the tangent space of `D`. -/
+noncomputable def IsTransverse.mfderivEquivQuotient (h : IsTransverse m u D) {z : Σ i, X i}
+    {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
+    (hy : p.ι y = u z) :
+    TangentSpace 𝓘(ℝ, ℂ) z ≃ₗ[ℝ] TangentSpace I (u z) ⧸ (mfderiv p.J I p.ι y).range :=
+  LinearMap.equivQuotientRangeOfSupRangeEqTop (h.range_mfderiv_sup_range_mfderiv z p hp y hy)
+    p.finrank_real_complex_add_finrank.le
+
+@[simp]
+theorem IsTransverse.mfderivEquivQuotient_apply (h : IsTransverse m u D) {z : Σ i, X i}
+    {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
+    (hy : p.ι y = u z) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    h.mfderivEquivQuotient hp hy v = Submodule.Quotient.mk (mfderiv 𝓘(ℝ, ℂ) I u z v) :=
+  LinearMap.equivQuotientRangeOfSupRangeEqTop_apply _ _ v
+
+/-- The inverse of the transversality isomorphism `IsTransverse.mfderivEquivQuotient`, followed by
+the differential of `u` at `z`, differs from the identity of the tangent space of `M` at `u z` by
+a vector tangent to `D`: one of the image of the differential of `p.ι` at `y`. -/
+theorem IsTransverse.mfderiv_mfderivEquivQuotient_symm_mk_sub_mem_range
+    (h : IsTransverse m u D) {z : Σ i, X i} {p : Divisor.Parametrization I M}
+    (hp : range p.ι = D.carrier) {y : p.N} (hy : p.ι y = u z) (w : TangentSpace I (u z)) :
+    mfderiv 𝓘(ℝ, ℂ) I u z ((h.mfderivEquivQuotient hp hy).symm (Submodule.Quotient.mk w)) - w ∈
+      (mfderiv p.J I p.ι y).range :=
+  LinearMap.apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem _ _ w
 
 /-! ### Invariance under isomorphisms of curves -/
 

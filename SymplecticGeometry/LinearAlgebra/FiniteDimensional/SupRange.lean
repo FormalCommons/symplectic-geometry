@@ -18,7 +18,11 @@ source (`LinearMap.finrank_range_of_sup_range_eq_top`), both maps are injective
 the dimensions of the two ranges add up to at least `dim V`, while they are at most `dim A` and
 `dim B`, so all these inequalities are equalities; in particular `dim A + dim B = dim V`, and
 only the inequality needs to be assumed. No finiteness of `V` is assumed. The two
-ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`).
+ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`),
+and `f` followed by the quotient map is a linear equivalence of `A` with `V ⧸ range g`
+(`LinearMap.equivQuotientRangeOfSupRangeEqTop`); its inverse followed by `f` differs from the
+identity of `V` by a vector of the range of `g`
+(`LinearMap.apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem`).
 
 A subspace `P` with `range f ⊔ P = ⊤`, such as a complement of the range, is the case where `g`
 is the inclusion of `P`: if `A` is finite-dimensional and `dim A + dim P ≤ dim V`, then `f` is
@@ -84,6 +88,38 @@ theorem injective_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range
     rw [← ker_eq_bot, ← Submodule.finrank_eq_zero]
     have := finrank_range_add_finrank_ker f
     omega
+
+/-- If the ranges of `f : A → V` and `g : B → V` span `V` and `dim A + dim B ≤ dim V`, then `f`
+followed by the quotient map onto `V ⧸ range g` is bijective. -/
+theorem bijective_mkQ_comp_of_sup_range_eq_top (h : range f ⊔ range g = ⊤)
+    (hd : finrank K A + finrank K B ≤ finrank K V) : Function.Bijective ((range g).mkQ ∘ₗ f) := by
+  refine ⟨?_, ?_⟩
+  · rw [← ker_eq_bot, ker_comp, Submodule.ker_mkQ, eq_bot_iff]
+    intro a ha
+    have hf := (disjoint_range_of_sup_range_eq_top h hd).le_bot ⟨mem_range_self f a, ha⟩
+    exact (injective_of_sup_range_eq_top h hd).eq_iff' (map_zero f) |>.mp hf
+  · rw [← range_eq_top, range_comp, Submodule.map_mkQ_eq_top, sup_comm, h]
+
+/-- The linear equivalence `A ≃ V ⧸ range g` induced by `f : A → V`, when the ranges of `f` and
+`g : B → V` span `V` and `dim A + dim B ≤ dim V`. -/
+noncomputable def equivQuotientRangeOfSupRangeEqTop (h : range f ⊔ range g = ⊤)
+    (hd : finrank K A + finrank K B ≤ finrank K V) : A ≃ₗ[K] V ⧸ range g :=
+  .ofBijective _ (bijective_mkQ_comp_of_sup_range_eq_top h hd)
+
+@[simp]
+theorem equivQuotientRangeOfSupRangeEqTop_apply (h : range f ⊔ range g = ⊤)
+    (hd : finrank K A + finrank K B ≤ finrank K V) (a : A) :
+    equivQuotientRangeOfSupRangeEqTop h hd a = Submodule.Quotient.mk (f a) :=
+  (rfl)
+
+/-- The inverse of `LinearMap.equivQuotientRangeOfSupRangeEqTop`, followed by `f`, differs from
+the identity of `V` by a vector of the range of `g`. -/
+theorem apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem (h : range f ⊔ range g = ⊤)
+    (hd : finrank K A + finrank K B ≤ finrank K V) (v : V) :
+    f ((equivQuotientRangeOfSupRangeEqTop h hd).symm (Submodule.Quotient.mk v)) - v ∈
+      range g := by
+  rw [← Submodule.Quotient.eq, ← equivQuotientRangeOfSupRangeEqTop_apply h hd,
+    LinearEquiv.apply_symm_apply]
 
 end LinearMap
 
