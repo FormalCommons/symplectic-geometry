@@ -74,7 +74,7 @@ variable {C ι : Type*} [Category* C] [Preadditive C] {c : ComplexShape ι} [Dec
 
 /-- The map out of the mapping cone of `φ : F ⟶ G` induced by `ψ` with `φ ≫ ψ = 0`, followed by
 `k`, is the map induced by `ψ ≫ k`. -/
-@[reassoc]
+@[simp, reassoc]
 theorem desc_ofEq_comp {K K' : HomologicalComplex C c} (ψ : G ⟶ K) (h : φ ≫ ψ = 0)
     (k : K ⟶ K') :
     desc φ ψ (Homotopy.ofEq h) ≫ k =
@@ -85,7 +85,7 @@ theorem desc_ofEq_comp {K K' : HomologicalComplex C c} (ψ : G ⟶ K) (h : φ �
 /-- Let `α` be a morphism of arrows from `φ : F ⟶ G` to `φ' : F' ⟶ G'`, and let `ψ : G' ⟶ K`
 satisfy `φ' ≫ ψ = 0`. The map of cones `mapArrowHom φ φ' hc α`, followed by the map out of the
 cone of `φ'` induced by `ψ`, is the map out of the cone of `φ` induced by `α.right ≫ ψ`. -/
-@[reassoc]
+@[simp, reassoc]
 theorem mapArrowHom_desc_ofEq {F' G' K : HomologicalComplex C c} (φ' : F' ⟶ G')
     [HasHomotopyCofiber φ'] (hc : ∀ j, ∃ i, c.Rel i j) (α : Arrow.mk φ ⟶ Arrow.mk φ')
     (ψ : G' ⟶ K) (h : φ' ≫ ψ = 0) :

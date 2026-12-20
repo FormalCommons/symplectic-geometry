@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongToCompl
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.CollarChart
-import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
 import TauCeti.Algebra.Homology.HomologicalComplex.Basic
