@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
@@ -39,6 +39,14 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryInclusion W empty t : W.boundaryColimit empty t ⟶ W.obj t`, induced by the
   total maps; `FlowModule.ι_boundaryInclusion` says that it restricts to `FlowModule.totalMap`
   on every boundary stratum.
+* `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
+  fewer boundary strata.
+* `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
+  flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
+  `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
+  injections, `FlowModule.boundaryColimitMap_boundaryInclusion` says that it commutes with the
+  boundary inclusions, and `FlowModule.boundaryColimitMap_id` and
+  `FlowModule.boundaryColimitMap_comp` that it is functorial.
 * `FlowModule.IsCofibrant W`: the cofibrant flow modules of cochain complexes of modules, and
   `FlowModule.isCofibrant_of_isZero`: a flow module whose objects are all zero is cofibrant.
 
@@ -91,9 +99,11 @@ theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
 
 /-- The objects of a flow module `W` along its boundary strata at `t`: the restriction of
 `FlowModule.totalObjFunctor W t` to the poset `FlowModule.boundaryStrata W empty t`. -/
-@[expose, simps!]
-noncomputable def boundaryDiagram : W.boundaryStrata empty t ⥤ C :=
-  (Subtype.val_monotone _).functor ⋙ W.totalObjFunctor t
+-- An `abbrev` with explicit fields, so that its objects are `W.totalObj s.val` at reducible
+-- transparency, and `simp` can reassociate composites through them.
+noncomputable abbrev boundaryDiagram : W.boundaryStrata empty t ⥤ C where
+  obj s := W.totalObj s.val
+  map f := W.stratumMap (leOfHom f)
 
 /-- The boundary colimit of a flow module `W` at a triple `t` [Pardon2016, §7.4]: the colimit of
 the objects `W.totalObj s` over the strata `s` of `W` at `t` other than the top stratum. -/
@@ -119,7 +129,7 @@ noncomputable def boundaryInclusion [HasColimit (W.boundaryDiagram empty t)] :
       ι :=
         { app s := W.totalMap s.val
           naturality _ _ f := by
-            simp only [boundaryDiagram_map, Functor.const_obj_map]
+            simp only [Functor.const_obj_map]
             exact (W.stratumMap_comp_totalMap (leOfHom f)).trans (Category.comp_id _).symm } }
 
 /-- The boundary inclusion restricts to the total map on every boundary stratum. -/
@@ -128,6 +138,79 @@ theorem ι_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
     (s : W.boundaryStrata empty t) :
     colimit.ι (W.boundaryDiagram empty t) s ≫ W.boundaryInclusion empty t = W.totalMap s.val :=
   colimit.ι_desc _ _
+
+/-! ### Naturality of the boundary colimit -/
+
+section Map
+
+variable {W W' W'' : FlowModule P C} {empty t}
+
+/-- A flow module whose support lies in the support of another has fewer boundary strata. -/
+theorem boundaryStrata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
+    W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t :=
+  fun _ hs ↦ ⟨strata_subset_of_support_subset h hs.1, hs.2⟩
+
+variable (f : W ⟶ W') (g : W' ⟶ W'') (hf : W.support empty ⊆ W'.support empty)
+  (hg : W'.support empty ⊆ W''.support empty)
+
+/-- The map between boundary colimits induced by a map of flow modules `f : W ⟶ W'` whose
+source has its support in that of its target. It is induced by the natural transformation
+`FlowModule.totalObjFunctorMap f t`, restricted to the boundary strata of `W`, and by the inclusion
+of these among the boundary strata of `W'`: on the boundary stratum `s` of `W` at `t`, it is the
+map `FlowModule.totalObjMap f s` followed by the colimit injection of `W'` at `s`. -/
+noncomputable def boundaryColimitMap (f : W ⟶ W') (hf : W.support empty ⊆ W'.support empty)
+    (t : Triple P) [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] :
+    W.boundaryColimit empty t ⟶ W'.boundaryColimit empty t :=
+  let E : W.boundaryStrata empty t ⥤ W'.boundaryStrata empty t :=
+    Monotone.functor fun _ _ h ↦
+      (Set.inclusion_le_inclusion (boundaryStrata_subset_of_support_subset hf)).2 h
+  -- `W.boundaryDiagram empty t` is `(Subtype.val_monotone _).functor ⋙ W.totalObjFunctor t` by
+  -- definition, so the whiskered transformation has the type of `α`.
+  let α : W.boundaryDiagram empty t ⟶ E ⋙ W'.boundaryDiagram empty t :=
+    Functor.whiskerLeft (Subtype.val_monotone _).functor (totalObjFunctorMap f t)
+  colimit.desc _
+    ((Cocone.precompose α).obj ((colimit.cocone (W'.boundaryDiagram empty t)).whisker E))
+
+/-- The map between boundary colimits restricts, on a boundary stratum `s` of `W`, to
+`FlowModule.totalObjMap f s` followed by the colimit injection of `W'` at `s`. -/
+@[reassoc (attr := simp)]
+theorem ι_boundaryColimitMap [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] (s : W.boundaryStrata empty t) :
+    colimit.ι (W.boundaryDiagram empty t) s ≫ boundaryColimitMap f hf t =
+      totalObjMap f s.val ≫ colimit.ι (W'.boundaryDiagram empty t)
+        (Set.inclusion (boundaryStrata_subset_of_support_subset hf) s) :=
+  colimit.ι_desc _ _
+
+/-- The map between boundary colimits commutes with the boundary inclusions:
+`boundaryColimitMap f hf t ≫ W'.boundaryInclusion empty t =
+W.boundaryInclusion empty t ≫ f.app t`. -/
+@[reassoc (attr := simp)]
+theorem boundaryColimitMap_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] :
+    boundaryColimitMap f hf t ≫ W'.boundaryInclusion empty t =
+      W.boundaryInclusion empty t ≫ f.app t := by
+  ext s
+  simp
+
+/-- The identity of a flow module induces the identity of its boundary colimit. -/
+@[simp]
+theorem boundaryColimitMap_id [HasColimit (W.boundaryDiagram empty t)]
+    (h : W.support empty ⊆ W.support empty) :
+    boundaryColimitMap (𝟙 W) h t = 𝟙 _ := by
+  ext s
+  simp
+
+/-- A composite of maps of flow modules induces the composite of their maps between boundary
+colimits. -/
+theorem boundaryColimitMap_comp [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] [HasColimit (W''.boundaryDiagram empty t)] :
+    boundaryColimitMap (f ≫ g) (hf.trans hg) t =
+      boundaryColimitMap f hf t ≫ boundaryColimitMap g hg t := by
+  ext s
+  simp
+
+end Map
 
 /-! ### Cofibrant flow modules -/
 
