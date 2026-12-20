@@ -19,6 +19,9 @@ import SymplecticGeometry.Topology.VectorBundle.Basic
 import TauCeti.Geometry.Manifold.VectorField.Constant
 import TauCeti.Geometry.Manifold.IntegralCurve.Monotone
 import TauCeti.Topology.Algebra.Support
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import TauCeti.Topology.VectorBundle.Coordinates
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -93,6 +96,14 @@ to `1` near `{a₀} × [a, b]` and near its image, and mapped back by `e.symmL`,
 the base set. Since the interval is compact, both cutoffs are `1` on the product of a
 neighbourhood of `a₀` with the interval.
 
+For a `C^n` time-dependent field with complete suspension, the differential of the flow map from
+time `s` to time `t`, read in the tangent coordinates at fixed points, is invertible wherever
+these coordinates are defined, since the flow map is a diffeomorphism and Tau Ceti's
+`ContinuousLinearMap.isInvertible_inCoordinates_iff` reads invertibility in coordinates. For a
+fixed initial time it is `C^m` in `(t, x)` when `m + 1 ≤ n`, by the joint smoothness of the flow
+and `ContMDiffWithinAt.mfderiv_inCoordinates`
+(`SymplecticGeometry/Geometry/Manifold/ContMDiff/MFDeriv.lean`).
+
 ## Main results
 
 * `TauCeti.contMDiff_timeDependentFlowDiffeomorph`: the map
@@ -119,6 +130,10 @@ neighbourhood of `a₀` with the interval.
   conjugates their flows.
 * `Diffeomorph.mem_timeDependentFlowDomain_apply_iff`: it maps the domain of one flow onto that of
   the other.
+* `TauCeti.isUnit_inCoordinates_mfderiv_timeDependentFlowOf`: the differential of a flow map in
+  fixed tangent coordinates is invertible.
+* `TauCeti.contMDiffAt_inCoordinates_mfderiv_timeDependentFlowOf`: for a fixed initial time, it
+  is `C^m` in the final time and the point, `m + 1 ≤ n`.
 * `Bundle.Trivialization.exists_timeDependentField_eq_curveVelocity`: a compactly supported
   time-dependent field whose value along a curve, on a closed interval, is its velocity.
 * `Bundle.Trivialization.exists_timeDependentField_param_eq_curveVelocity`: the same for the
@@ -414,6 +429,53 @@ theorem timeDependentFlowOf_snd_eq_of_forall_snd_eq_zero
   rw [← h]
 
 end Level
+
+/-! ### The differential of the flow in fixed tangent charts -/
+
+section Coordinates
+
+variable [CompleteSpace E] [T2Space M] [BoundarylessManifold I M] [IsManifold I 1 M]
+  {X : ℝ → (x : M) → TangentSpace I x}
+  (hc : IsCompleteVectorField (timeDependentSuspensionField X)) {n : ℕ∞} (hn : 1 ≤ n)
+  [IsManifold I n M]
+  (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
+    (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+include hc hn hX
+
+/-- For a `C^n` time-dependent vector field, `1 ≤ n`, with complete suspension, the differential at
+`x` of the flow map from time `s` to time `t`, read in the tangent coordinates at `p` and at `q`, is
+invertible whenever the chart at `p` contains `x` and the chart at `q` contains its image. -/
+theorem isUnit_inCoordinates_mfderiv_timeDependentFlowOf {p q x : M} {s t : ℝ}
+    (hx : x ∈ (chartAt H p).source) (hq : timeDependentFlowOf X s t x ∈ (chartAt H q).source) :
+    IsUnit (ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q
+      (timeDependentFlowOf X s t x) (mfderiv I I (timeDependentFlowOf X s t) x)) := by
+  rw [← ContinuousLinearMap.isInvertible_iff_isUnit,
+    ContinuousLinearMap.isInvertible_inCoordinates_iff hx hq,
+    ← coe_timeDependentFlowMFDerivEquiv hc hn hX s t x]
+  exact ⟨_, rfl⟩
+
+/-- For a `C^n` time-dependent vector field with complete suspension and `m + 1 ≤ n`, the
+differential of the flow map from a fixed time `s` to the time `t`, at the point `x`, read in the
+tangent coordinates at a point `p` whose chart contains `x₀` and at the image of `x₀` at time
+`t₀`, is a `C^m` function of `(t, x)` at `(t₀, x₀)`. -/
+theorem contMDiffAt_inCoordinates_mfderiv_timeDependentFlowOf {m : ℕ∞} (hmn : m + 1 ≤ n)
+    (s : ℝ) {p x₀ : M} {t₀ : ℝ} (hx₀ : x₀ ∈ (chartAt H p).source) :
+    ContMDiffAt (𝓘(ℝ, ℝ).prod I) 𝓘(ℝ, E →L[ℝ] E) m (fun z : ℝ × M ↦
+      ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p z.2
+        (timeDependentFlowOf X s t₀ x₀) (timeDependentFlowOf X s z.1 z.2)
+        (mfderiv I I (timeDependentFlowOf X s z.1) z.2)) (t₀, x₀) := by
+  have hmn' : ((m : ℕ∞ω) + 1) ≤ n := by exact_mod_cast hmn
+  have : IsManifold I ((m : ℕ∞ω) + 1) M := .of_le hmn'
+  have hf : ContMDiff ((𝓘(ℝ, ℝ).prod I).prod I) I n
+      (Function.uncurry fun (z : ℝ × M) ↦ timeDependentFlowOf X s z.1) :=
+    (contMDiff_timeDependentFlowOf hc hn hX).comp
+      ((contMDiff_const.prodMk (contMDiff_fst.comp contMDiff_fst)).prodMk contMDiff_snd)
+  have h := ContMDiffWithinAt.mfderiv_inCoordinates (f := fun z : ℝ × M ↦
+      timeDependentFlowOf X s z.1) (g := Prod.snd) (t := Set.univ) (x₀ := (t₀, x₀))
+    hf.contMDiffAt.contMDiffWithinAt contMDiffAt_snd.contMDiffWithinAt (Set.mem_univ _) hmn' hx₀
+  rwa [contMDiffWithinAt_univ] at h
+
+end Coordinates
 
 end TauCeti
 
