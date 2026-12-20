@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndEnergy
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
 import TauCeti.Topology.ContinuousOn.JointLimit
@@ -17,6 +18,9 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Constructions
 import SymplecticGeometry.Geometry.Manifold.C1TendstoInCharts
 import SymplecticGeometry.Topology.Algebra.Periodic
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
+import Mathlib.Geometry.Manifold.WhitneyEmbedding
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
+import TauCeti.Geometry.Symplectic.Floer.Tameness
 
 /-!
 # `C¹` convergence in local charts at the ends of a finite-energy Floer half-cylinder
@@ -41,6 +45,17 @@ cylinder `(s, t) ↦ x t`.
   Hausdorff, where the bound on the derivative is
   `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop`
   and its counterpart at `atBot`.
+* `SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_orbit_atTop` and `..._atBot`: the
+  same at the ends of a Floer half-cylinder for a smooth `1`-periodic Hamiltonian and a fixed smooth
+  almost complex structure tamed by a symplectic form, whose loops converge to a contractible
+  periodic orbit. The energy of the end is finite by
+  `SymplecticGeometry.Floer.integrableOn_floerEnergyDensity_Ici_prod_Icc` (and its counterpart at
+  `-∞`); the map `e` is a Whitney embedding of `M` (Mathlib's
+  `exists_embedding_euclidean_of_compact`), with the uniform tameness constant of Tau Ceti's
+  `IsNondegenerate.exists_pos_forall_mul_norm_mvfderiv_sq_le_almostComplexStructureAt`;
+  the structure and the Hamiltonian vector field are smooth in charts by Tau Ceti's
+  `TauCeti.Floer.contDiffOn_almostComplexInChartAt_const` and
+  `TauCeti.SmoothTwoForm.IsNondegenerate.contDiffOn_hamiltonianVectorFieldInChartAt_snd`.
 * `eventually_mem_source_and_loopC1Dist_le_of_extChartAt`: the same
   convergence through one `C¹` partial diffeomorphism `Φ` from `M` to a normed space whose source
   contains the whole loop `x`, uniformly in `t ∈ ℝ`, for `u` of period one in `t` and `x` of class
@@ -343,6 +358,95 @@ theorem tendstoLoopC1_of_floer_of_tendsto_atBot
   rw [heq]
   refine ⟨⟨mem_Iio.2 ?_, mem_univ _⟩, hS _ ?_ _ ⟨?_, ?_⟩⟩ <;>
     linarith [min_le_left S a, min_le_right S a, hz.1.2]
+
+/-- **`C¹` convergence at the positive end of a Floer half-cylinder for a fixed structure.** Let
+`ω` be a symplectic form on a closed manifold `M`, `H` a smooth Hamiltonian of period one in time
+(with Tau Ceti's sign, `ι(X_{H_t}) ω = dH_t`), and `J₀` a smooth almost complex structure tamed by
+`ω`. Let `u` be a smooth map of period one in `t` that solves the Floer equation
+`∂_s u + J₀(u) (∂_t u - X_{H_t}(u)) = 0` for `s` large, whose loops converge to the loop of a
+contractible `1`-periodic orbit `γ` of `X_H` as `s → ∞`, and with `u (s, t') → γ t` as `s → ∞`
+and `t' → t`. Then the loops of `u` converge to `γ` in `C¹` in the charts at the points of `γ`.
+
+This is `tendstoLoopC1_of_floer_of_tendsto_atTop` with its hypotheses supplied: the energy is
+finite by `integrableOn_floerEnergyDensity_Ici_prod_Icc`, and the embedding `e` is a Whitney
+embedding of `M`. -/
+theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atTop [CompactSpace M] [T2Space M]
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Tames J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atTop, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hloop : Tendsto (cylinderLoops u hu.continuous) atTop (𝓝 (orbitLoop γ).toContinuousMap))
+    (hlim : ∀ t, Tendsto u (atTop ×ˢ 𝓝 t) (𝓝 (γ.val t))) :
+    TendstoLoopC1 I u γ.val atTop := by
+  have hn := hω.isNondegenerate
+  have hXt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun r : ℝ × M ↦
+      (⟨r.2, ω.hamiltonianVectorField (H r.1) r.2⟩ : TangentBundle I M)) :=
+    hn.contMDiff_hamiltonianVectorField_uncurry (by simp) (hH.of_le (by simp))
+  have hT (y : M) := hn.tames_iff.1 hJ₀ y
+  -- A Whitney embedding `e`, and the constant of tameness of `J₀` with respect to it.
+  obtain ⟨N, e, he, hemb, hde⟩ := exists_embedding_euclidean_of_compact (I := I) (M := M)
+  obtain ⟨c, hc, hJc⟩ := hn.exists_pos_forall_mul_norm_mvfderiv_sq_le_almostComplexStructureAt
+    J₀ isCompact_univ (fun y _ ↦ hT y) (he.of_le (by simp))
+  -- Floer's equation holds beyond `a`, and the energy there is finite.
+  obtain ⟨a, ha⟩ := eventually_atTop.1 hfl
+  have hE := integrableOn_floerEnergyDensity_Ici_prod_Icc hω hHper
+    (fun _ ↦ hH.curry_right.of_le (by simp))
+    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hXt.of_le one_le_two))
+    hXt (fun α ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ α
+      (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ y ↦ hT y) (hu.of_le (by simp)) hu1 (s₀ := a) (fun s hs t _ ↦ ha s hs t) γ hloop
+  exact tendstoLoopC1_of_floer_of_tendsto_atTop (a := a) hn (hH.of_le (by simp))
+    hHper (fun α ↦ Floer.contDiffOn_almostComplexInChartAt_const _ α)
+    (fun α ↦ hn.contDiffOn_hamiltonianVectorFieldInChartAt_snd (hH.of_le (by simp)) α)
+    (he.of_le (by simp)) hemb.injective (fun y ↦ injective_mvfderiv_iff.2 (hde y)) hc
+    (fun _ y w ↦ hJc y (mem_univ y) w) hu.contMDiffOn
+    (fun s _ t ↦ hu1 (s, t)) (fun z hz ↦ ha z.1 (le_of_lt hz.1) z.2)
+    ((hE.mono_set (prod_mono Ioi_subset_Ici_self subset_rfl)).lintegral_lt_top.ne) hlim
+
+/-- **`C¹` convergence at the negative end of a Floer half-cylinder for a fixed structure.** The
+statement of `tendstoLoopC1_of_floer_of_tendsto_orbit_atTop` as `s → -∞`: for `ω` symplectic on a
+closed manifold, `H` smooth of period one, `J₀` smooth and tamed by `ω`, and `u` smooth of period
+one in `t`, solving the Floer equation for `s` small, whose loops converge to the loop of a
+contractible `1`-periodic orbit `γ` as `s → -∞`, with `u (s, t') → γ t` as `s → -∞` and
+`t' → t`, the loops of `u` converge to `γ` in `C¹` in the charts at the points of `γ`. -/
+theorem tendstoLoopC1_of_floer_of_tendsto_orbit_atBot [CompactSpace M] [T2Space M]
+    (hω : ω.IsSymplectic) (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry H))
+    (hHper : Periodic H 1) {J₀ : SmoothAlmostComplexStructure I M} (hJ₀ : ω.Tames J₀)
+    (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I (⊤ : ℕ∞) u) (hu1 : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (hfl : ∀ᶠ s in atBot, ∀ t, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
+      (J₀.almostComplexStructureAt (u (s, t)))
+      (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u (s, t)).toLinearMap)
+    (γ : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (H t)) 1)
+    (hloop : Tendsto (cylinderLoops u hu.continuous) atBot (𝓝 (orbitLoop γ).toContinuousMap))
+    (hlim : ∀ t, Tendsto u (atBot ×ˢ 𝓝 t) (𝓝 (γ.val t))) :
+    TendstoLoopC1 I u γ.val atBot := by
+  have hn := hω.isNondegenerate
+  have hXt : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 2 (fun r : ℝ × M ↦
+      (⟨r.2, ω.hamiltonianVectorField (H r.1) r.2⟩ : TangentBundle I M)) :=
+    hn.contMDiff_hamiltonianVectorField_uncurry (by simp) (hH.of_le (by simp))
+  have hT (y : M) := hn.tames_iff.1 hJ₀ y
+  -- A Whitney embedding `e`, and the constant of tameness of `J₀` with respect to it.
+  obtain ⟨N, e, he, hemb, hde⟩ := exists_embedding_euclidean_of_compact (I := I) (M := M)
+  obtain ⟨c, hc, hJc⟩ := hn.exists_pos_forall_mul_norm_mvfderiv_sq_le_almostComplexStructureAt
+    J₀ isCompact_univ (fun y _ ↦ hT y) (he.of_le (by simp))
+  -- Floer's equation holds below `a`, and the energy there is finite.
+  obtain ⟨a, ha⟩ := eventually_atBot.1 hfl
+  have hE := integrableOn_floerEnergyDensity_Iic_prod_Icc hω hHper
+    (fun _ ↦ hH.curry_right.of_le (by simp))
+    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hXt.of_le one_le_two))
+    hXt (fun α ↦ (Floer.contDiffOn_almostComplexInChartAt_const J₀ α
+      (n := 0)).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ y ↦ hT y) (hu.of_le (by simp)) hu1 (s₀ := a) (fun s hs t _ ↦ ha s hs t) γ hloop
+  exact tendstoLoopC1_of_floer_of_tendsto_atBot (a := a) hn (hH.of_le (by simp))
+    hHper (fun α ↦ Floer.contDiffOn_almostComplexInChartAt_const _ α)
+    (fun α ↦ hn.contDiffOn_hamiltonianVectorFieldInChartAt_snd (hH.of_le (by simp)) α)
+    (he.of_le (by simp)) hemb.injective (fun y ↦ injective_mvfderiv_iff.2 (hde y)) hc
+    (fun _ y w ↦ hJc y (mem_univ y) w) hu.contMDiffOn
+    (fun s _ t ↦ hu1 (s, t)) (fun z hz ↦ ha z.1 (le_of_lt hz.1) z.2)
+    ((hE.mono_set (prod_mono Iio_subset_Iic_self subset_rfl)).lintegral_lt_top.ne) hlim
 
 /-! ### One partial diffeomorphism around the whole limit loop -/
 
