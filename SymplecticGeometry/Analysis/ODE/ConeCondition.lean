@@ -8,13 +8,12 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Analysis.InnerProductSpace.Basic
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.Deriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.Deriv.MeanValue
-import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Analysis.ODE.LyapunovBilinForm
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 import TauCeti.Algebra.Group.Semiconj
+import TauCeti.Analysis.Normed.Module.Dual.Basic
 
 /-!
 # A cone condition near a hyperbolic zero of a vector field
@@ -36,8 +35,11 @@ from below near `0`, once with the identity as projection, and once with `P` on 
 
 ## Main results
 
-* `eq_zero_of_mul_norm_sq_le_inner`: a bound `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` with `0 < c` and `u = 0`
-  forces `x = 0`; it turns the definiteness bounds below into injectivity.
+* `ContinuousLinearMap.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner`: by Cauchy–Schwarz, a
+  bound `c * ‖x‖ ^ 2 ≤ ⟪L x, L (A x)⟫` with `0 < c` gives `‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖`; it turns
+  the definiteness bounds below into lower bounds for `L₁` and `L₂`.
+* `ContinuousLinearMap.norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq`: the same bound from
+  `⟪L x, L (A x)⟫ ≤ -c * ‖x‖ ^ 2`.
 * `ContinuousLinearMap.half_mul_norm_sq_le_bilinearComp_sub_bilinearComp_apply`: the combined
   form is a Lyapunov bilinear form of `A`.
 * `ContinuousLinearMap.norm_le_two_add_div_mul_norm_apply_of_mul_norm_sq_le`: the points `z`
@@ -59,17 +61,35 @@ open Set
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- If `0 < c`, `c * ‖x‖ ^ 2 ≤ ⟪u, w⟫` and `u = 0`, then `x = 0`. So a definiteness bound such
-as `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` shows that `L₂` vanishes on no
-nonzero vector of the range of `1 - P`. -/
-theorem eq_zero_of_mul_norm_sq_le_inner {X F : Type*} [NormedAddGroup X] [NormedAddCommGroup F]
-    [InnerProductSpace ℝ F] {c : ℝ} {x : X} {u w : F} (hc : 0 < c)
-    (h : c * ‖x‖ ^ 2 ≤ inner ℝ u w) (hu : u = 0) : x = 0 := by
-  rw [hu, inner_zero_left] at h
-  exact norm_eq_zero.1 <| (pow_eq_zero_iff two_ne_zero).1 <|
-    le_antisymm (by nlinarith) (sq_nonneg _)
-
 namespace ContinuousLinearMap
+
+/-- **A definiteness bound gives a lower bound.** If `c > 0` and
+`c * ‖x‖ ^ 2 ≤ ⟪L x, L (A x)⟫`, then `‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖`, by Cauchy–Schwarz. So a
+bound such as `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v` bounds
+`L₂` below on the range of `1 - P`, with no assumption on the dimension. -/
+theorem norm_le_mul_norm_apply_of_mul_norm_sq_le_inner {X F : Type*} [SeminormedAddCommGroup X]
+    [NormedSpace ℝ X] [NormedAddCommGroup F] [InnerProductSpace ℝ F] (L : X →L[ℝ] F)
+    (A : X →L[ℝ] X) {c : ℝ} (hc : 0 < c) {x : X} (h : c * ‖x‖ ^ 2 ≤ inner ℝ (L x) (L (A x))) :
+    ‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖ := by
+  -- Apply Tau Ceti's bound to the functional `y ↦ ⟪L x, L (A y)⟫`, whose norm is at most
+  -- `‖L x‖ * (‖L‖ * ‖A‖)`.
+  have h₁ := mul_norm_le_norm_of_mul_sq_le (f := (innerSL ℝ (L x)).comp (L.comp A))
+    (by simpa using h)
+  have h₂ := (opNorm_comp_le _ _).trans (mul_le_mul (innerSL_apply_norm ℝ (L x)).le
+    (opNorm_comp_le L A) (norm_nonneg _) (norm_nonneg _))
+  rw [div_mul_eq_mul_div, le_div_iff₀ hc]
+  linarith
+
+/-- **A negative definiteness bound gives a lower bound.** If `c > 0` and
+`⟪L x, L (A x)⟫ ≤ -c * ‖x‖ ^ 2`, then `‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖`: this is
+`ContinuousLinearMap.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner` for `-A`. -/
+theorem norm_le_mul_norm_apply_of_inner_le_neg_mul_norm_sq {X F : Type*}
+    [SeminormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
+    (L : X →L[ℝ] F) (A : X →L[ℝ] X) {c : ℝ} (hc : 0 < c) {x : X}
+    (h : inner ℝ (L x) (L (A x)) ≤ -c * ‖x‖ ^ 2) :
+    ‖x‖ ≤ ‖L‖ * ‖A‖ / c * ‖L x‖ := by
+  simpa using L.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner (-A) hc
+    (by rw [neg_apply, map_neg, inner_neg_right]; linarith)
 
 /-- Let `P` commute with `A`, and let `c ≥ 0` with `B₁ (P v) (A (P v)) ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ B₂ ((1 - P) v) (A ((1 - P) v))` for every `v`. Then the form
@@ -176,18 +196,17 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn {V : E → E} {A P : E →L
     simpa [← h'] using hcone s hs
   nlinarith [mul_pos (by positivity : 0 < c / 2 / 2) (pow_pos hP0 2)]
 
-/-- **A cone condition near a hyperbolic zero, for norms of inner product spaces.** Let `E` be
-finite-dimensional, `V` vanish at `0` with derivative `A`, and `P` be an idempotent operator
-commuting with `A`. Let `L₁`, `L₂` be continuous linear maps into inner product spaces and
-`c > 0` with
+/-- **A cone condition near a hyperbolic zero, for norms of inner product spaces.** Let `V`
+vanish at `0` with derivative `A`, and `P` be an idempotent operator commuting with `A`. Let
+`L₁`, `L₂` be continuous linear maps into inner product spaces and `c > 0` with
 `⟪L₁ (P v), L₁ (A (P v))⟫ ≤ -c * ‖P v‖ ^ 2` and
 `c * ‖(1 - P) v‖ ^ 2 ≤ ⟪L₂ ((1 - P) v), L₂ (A ((1 - P) v))⟫` for every `v`. Then there is `R > 0`
 such that for every curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0` for `s ∈ [a, b]`,
 the function `s ↦ ν₂ (γ s) - ν₁ (γ s)` is strictly increasing on `[a, b]`, where
 `ν₁ z = ‖L₁ (P z)‖ ^ 2` and `ν₂ z = ‖L₂ ((1 - P) z)‖ ^ 2`; and if `ν₂ (γ b) < ν₁ (γ b)`, then
 `s ↦ ν₁ (γ s)` is strictly decreasing on `[a, b]`. -/
-theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional ℝ E]
-    {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
+theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq {F₁ F₂ : Type*}
+    [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
     [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
     (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
     (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
@@ -198,13 +217,13 @@ theorem exists_pos_strictMonoOn_sub_and_strictAntiOn_norm_sq [FiniteDimensional 
       StrictMonoOn (fun s ↦ ‖L₂ ((1 - P) (γ s))‖ ^ 2 - ‖L₁ (P (γ s))‖ ^ 2) (Icc a b) ∧
       (‖L₂ ((1 - P) (γ b))‖ ^ 2 < ‖L₁ (P (γ b))‖ ^ 2 →
         StrictAntiOn (fun s ↦ ‖L₁ (P (γ s))‖ ^ 2) (Icc a b)) := by
-  -- By `hL₂A`, `L₂` vanishes on no nonzero vector of the range of `1 - P`. So it is bounded
-  -- below there, and `‖L₂ ((1 - P) ·)‖ ^ 2` is coercive there.
-  have hL₂ (v : E) (h : L₂ ((1 - P) v) = 0) : (1 - P) v = 0 :=
-    eq_zero_of_mul_norm_sq_le_inner hc (hL₂A v) h
-  obtain ⟨C, hC, hCL⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
-    ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
-  have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ := by simpa using hCL v
+  -- By `hL₂A`, `L₂` is bounded below on the range of `1 - P`, so `‖L₂ ((1 - P) ·)‖ ^ 2` is
+  -- coercive there.
+  set C := ‖L₂‖ * ‖A‖ / c + 1
+  have hC : 0 < C := by positivity
+  have hCP (v : E) : ‖(1 - P) v‖ ≤ C * ‖L₂ ((1 - P) v)‖ :=
+    (L₂.norm_le_mul_norm_apply_of_mul_norm_sq_le_inner A hc (hL₂A v)).trans
+      (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right zero_le_one) (norm_nonneg _))
   set B₁ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₁ L₁
   set B₂ : E →L[ℝ] E →L[ℝ] ℝ := (innerSL ℝ).bilinearComp L₂ L₂
   have hB₁ (u v : E) : B₁ u v = inner ℝ (L₁ u) (L₁ v) := by simp [B₁]
@@ -231,8 +250,8 @@ hypotheses of `ContinuousLinearMap.exists_pos_strictMonoOn_sub_and_strictAntiOn_
 is `R > 0` such that for every curve `γ` with `γ' s = V (γ s)`, `‖γ s‖ < R` and `γ s ≠ 0`
 for `s ∈ [a, b]`, both `‖L₁ (P (γ s))‖` and `‖L₂ ((1 - P) (γ s))‖` are at most
 `max ‖L₁ (P (γ a))‖ ‖L₂ ((1 - P) (γ b))‖` at every `s ∈ [a, b]`. -/
-theorem exists_pos_forall_norm_le_max_norm [FiniteDimensional ℝ E]
-    {F₁ F₂ : Type*} [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
+theorem exists_pos_forall_norm_le_max_norm {F₁ F₂ : Type*}
+    [NormedAddCommGroup F₁] [InnerProductSpace ℝ F₁] [NormedAddCommGroup F₂]
     [InnerProductSpace ℝ F₂] {V : E → E} {A P : E →L[ℝ] E} (hV0 : V 0 = 0)
     (hV : HasFDerivAt V A 0) (hP : IsIdempotentElem P) (hAP : Commute A P) (L₁ : E →L[ℝ] F₁)
     (L₂ : E →L[ℝ] F₂) {c : ℝ} (hc : 0 < c)
