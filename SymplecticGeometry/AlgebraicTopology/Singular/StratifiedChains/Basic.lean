@@ -102,6 +102,9 @@ strata with coboundaries, `SymplecticGeometry.StratumLines σ dim C`, as there.
   (`TauCeti.IsCellLike.ncard_setOfPred_lt_dim_add_one_eq_mem_eq_two`) contribute opposite terms.
   Like the sign condition of the interior case, these concern only strata whose closed stratum
   contains `p`.
+* `SymplecticGeometry.boundaryPointPairToCompl`: for a set `A` with `B ∩ A ⊆ {p}`, the inclusion
+  of pairs `(B, B \ {p}) ⟶ (M, M \ A)`, which is `SymplecticGeometry.boundaryPointPairMap` for
+  `A = {p}`. Its map of relative chains vanishes when `B` misses `A`.
 
 Strata of dimension larger than `d` appear in no column. For a manifold of dimension `d` those
 strata are empty (Pardon, Lemma 6.1.5, `TauCeti.IsCellLikeOn.dim_le_of_isManifoldBoundaryPair`).
@@ -635,6 +638,63 @@ abbrev boundaryPointPair : TopPair.{w} :=
 def boundaryPointPairMap :
     boundaryPointPair p B ⟶ TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M)) :=
   TopCat.restrictPreimagePairMap (X := TopCat.of M) (id : M → M) ({p}ᶜ : Set M) B
+
+/-- The map of ambient spaces of `boundaryPointPairMap` is the inclusion `B ⊆ M`. -/
+theorem boundaryPointPairMap_fst :
+    TopPair.Hom.fst (boundaryPointPairMap p B) = TopCat.ofHom (ContinuousMap.subtypeVal B) :=
+  TopCat.restrictPreimagePairMap_fst (X := TopCat.of M) id _ B
+
+section PairToCompl
+
+variable {B} {A : Set M}
+
+/-- For subsets `B` and `A` of `M` with `B ∩ A ⊆ {p}`, the inclusion of pairs
+`(B, B \ {p}) ⟶ (M, M \ A)`: the identity of `B`, as a map of pairs onto
+`(B, B \ A)`, followed by Tau Ceti's `TopCat.restrictPreimagePairMap` for the identity of `M`. -/
+def boundaryPointPairToCompl (hA : B ∩ A ⊆ {p}) :
+    boundaryPointPair p B ⟶ TopPair.ofSubset (Aᶜ : Set (TopCat.of M)) :=
+  TopPair.ofInclusionMap (X := TopCat.of M) (Y := TopCat.of M) inter_subset_left
+      (inter_subset_left : id ⁻¹' B ∩ Aᶜ ⊆ id ⁻¹' B) (ContinuousMap.id B)
+      (fun x hx ↦ mem_inter x.property fun hxA ↦ hx.2 (hA ⟨x.property, hxA⟩)) ≫
+    TopCat.restrictPreimagePairMap (X := TopCat.of M) (id : M → M) (Aᶜ : Set M) B
+
+/-- The map of ambient spaces of `boundaryPointPairToCompl` is the inclusion `B ⊆ M`. -/
+theorem boundaryPointPairToCompl_fst (hA : B ∩ A ⊆ {p}) :
+    TopPair.Hom.fst (boundaryPointPairToCompl p hA) =
+      TopCat.ofHom (ContinuousMap.subtypeVal B) := by
+  rw [boundaryPointPairToCompl, TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst,
+    TopCat.restrictPreimagePairMap_fst, TopCat.ofHom_id]
+  exact Category.id_comp _
+
+/-- For `A = {p}`, the inclusion `boundaryPointPairToCompl` is `boundaryPointPairMap`. -/
+theorem boundaryPointPairToCompl_singleton :
+    boundaryPointPairToCompl p (inter_subset_right : B ∩ {p} ⊆ {p}) = boundaryPointPairMap p B := by
+  rw [boundaryPointPairToCompl, TopPair.ofInclusionMap_id, Category.id_comp, boundaryPointPairMap]
+
+/-- For `A' ⊆ A`, the inclusion of pairs into `(M, M \ A)` followed by the inclusion
+`(M, M \ A) ⟶ (M, M \ A')` is the inclusion into `(M, M \ A')`. -/
+@[reassoc (attr := simp)]
+theorem boundaryPointPairToCompl_comp_ofSubsetMap {A' : Set M} (hA'A : A' ⊆ A)
+    (hA : B ∩ A ⊆ {p}) :
+    boundaryPointPairToCompl p hA ≫
+        TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A) =
+      boundaryPointPairToCompl p ((inter_subset_inter_right _ hA'A).trans hA) :=
+  TopPair.hom_ext_of_fst _ (by
+    rw [TopPair.Hom.fst_comp, boundaryPointPairToCompl_fst, boundaryPointPairToCompl_fst]
+    exact (congrArg (_ ≫ ·) (TopPair.ofSubsetMap_fst _ _)).trans (Category.comp_id _))
+
+/-- When `B` misses `A`, the map of relative chains along the inclusion of pairs
+`(B, B \ {p}) ⟶ (M, M \ A)` vanishes: its map of ambient spaces lands in `M \ A`. -/
+theorem map_boundaryPointPairToCompl_eq_zero [HasCoproducts.{w} C] [Preadditive C]
+    (hA : B ∩ A ⊆ {p}) (hBA : B ∩ A = ∅) (R : C) :
+    ((TopPair.singularChainComplexFunctor C).obj R).map (boundaryPointPairToCompl p hA) = 0 := by
+  rw [TopPair.singularChainComplexFunctor_obj_map,
+    TopPair.singularChainComplexMap_eq_zero_of_fac (boundaryPointPairToCompl p hA) R
+      (TopCat.ofHom ⟨fun x ↦ ⟨x.val, fun hx ↦ hBA.subset ⟨x.property, hx⟩⟩, by fun_prop⟩)
+      (by rw [boundaryPointPairToCompl_fst]; exact TopCat.ext fun _ ↦ rfl),
+    zero_comp, comp_zero]
+
+end PairToCompl
 
 variable {σ B} in
 /-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (B, B \ {p})` when the closed stratum of `s`
