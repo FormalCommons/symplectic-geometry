@@ -622,6 +622,7 @@ noncomputable def IsTransverse.mfderivEquivQuotient (h : IsTransverse m u D) {z 
     (hy : p.ι y = u z) :
     TangentSpace 𝓘(ℝ, ℂ) z ≃ₗ[ℝ] TangentSpace I (u z) ⧸ (mfderiv p.J I p.ι y).range :=
   LinearMap.equivQuotientRangeOfSupRangeEqTop (h.range_mfderiv_sup_range_mfderiv z p hp y hy)
+    -- the tangent spaces for `I`, `𝓘(ℝ, ℂ)` and `p.J` are `E`, `ℂ` and `p.F` by definition
     p.finrank_real_complex_add_finrank.le
 
 @[simp]
