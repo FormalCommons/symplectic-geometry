@@ -68,10 +68,11 @@ families, `SymplecticGeometry.stratumChainsAlongRestrictPreimageIso` in `Stratif
 * `SymplecticGeometry.homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv`:
   hence, in homology, the restriction followed by `HomologicalComplex.extendHomologyIso` is
   compatible with the isomorphisms `SymplecticGeometry.stratifiedChainsHomologyIso` of `M` and of
-  `M^{≤t}`, up to the map induced by `SymplecticGeometry.stratumChainsRestrictPreimageIso`, again
-  with no sign. It is checked on classes, by Mathlib's `HomologicalComplex.homologyπ_naturality`
-  and `HomologicalComplex.homologyπ_extendHomologyIso_hom`, which reduce it to the previous
-  formula through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
+  `M^{≤t}`, up to the map induced by
+  `SymplecticGeometry.pointStratumChainsRestrictPreimageIso`, again with no sign. It is checked
+  on classes, by Mathlib's `HomologicalComplex.homologyπ_naturality` and
+  `HomologicalComplex.homologyπ_extendHomologyIso_hom`, which reduce it to the previous formula
+  through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
 
 ## References
 
@@ -606,8 +607,8 @@ followed by Mathlib's `HomologicalComplex.extendHomologyIso` for the embedding
 `ComplexShape.embeddingDownNatAdd k` and by the inverse of
 `SymplecticGeometry.stratifiedChainsHomologyIso` for `M^{≤t}` in column `i'`, is the inverse of
 `SymplecticGeometry.stratifiedChainsHomologyIso` for `M` in column `i' + k`, followed by the map
-induced in degree `j` by the inverse of `SymplecticGeometry.stratumChainsRestrictPreimageIso`. No
-sign appears, as in
+induced in degree `j` by the inverse of
+`SymplecticGeometry.pointStratumChainsRestrictPreimageIso`. No sign appears, as in
 `SymplecticGeometry.stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f`. -/
 @[reassoc]
 theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv {i' : ℕ}
@@ -621,8 +622,7 @@ theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso
           rfl).inv =
       (stratifiedChainsHomologyIso p.val L d h (i' + k) j (i' + k + j) (by push_cast; omega)
         rfl).inv ≫
-        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p
-          (L.line ((Iic t).restrictPreimage σ p)) ((Iic t).restrictPreimage σ p)).inv j := by
+        homologyMap (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p L).inv j := by
   refine (cancel_epi (homologyπ _ _)).1 ?_
   rw [homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc]
   refine (Category.assoc _ _ _).symm.trans ?_
@@ -634,6 +634,7 @@ theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso
   -- The two sides differ only in the index of the summand: `↑((Iic t).restrictPreimage σ p)`
   -- against `σ ↑p`, at which `comp_homologyπ_stratifiedChainsHomologyIso_inv` projects.
   obtain ⟨x, hx⟩ := p
+  rw [pointStratumChainsRestrictPreimageIso_def]
   dsimp only [Set.restrictPreimage_mk]
 
 /-- **The restriction along a family against the restriction at a point** (Pardon, proof of

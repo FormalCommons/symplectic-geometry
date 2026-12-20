@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.MayerVietoris.Reduced
 public import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.Topology.Homeomorph.SetCongr
 
 /-!
@@ -285,7 +286,7 @@ theorem mayerVietorisδ_eq_neg_singularHomologyδ_right (n m : ℕ) (h : m + 1 =
     refine (TopCat.ofHom_comp _ _).symm.trans
       (congrArg TopCat.ofHom (ContinuousMap.ext fun y => Subtype.ext ?_))
     simp only [ContinuousMap.comp_apply, Homeomorph.coe_toContinuousMap,
-      Homeomorph.setCongr_symm_apply, ContinuousMap.inclusion_apply_coe]
+      Homeomorph.setCongr_symm_apply, ContinuousMap.inclusion_apply]
   obtain ⟨g, hgr, hgb⟩ : ∃ g, ((SSet.chainComplexFunctor C).obj R).map
         (toSmallSingularSubcomplex ![U, V] (Matrix.cons_val_zero U ![V]).superset) ≫ g = 0 ∧
       ((SSet.chainComplexFunctor C).obj R).map (toSmallSingularSubcomplex ![U, V]

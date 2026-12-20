@@ -22,6 +22,7 @@ import TauCeti.Topology.Algebra.Support
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Time-dependent flows: joint smoothness, uniqueness on intervals, naturality
@@ -591,7 +592,6 @@ theorem exists_timeDependentField_param_eq_curveVelocity {n : ℕ∞} {Γ : N ×
   -- The velocities of the curves of the family, as a map to the tangent bundle.
   have hvel : ContMDiff (IN.prod 𝓘(ℝ, ℝ)) J.tangent n
       (fun p : N × ℝ ↦ (⟨Γ p, curveVelocity J (fun r ↦ Γ (p.1, r)) p.2⟩ : TangentBundle J B)) :=
-    have : IsManifold IN (n + 1) N := .of_le (n := ∞) (by exact_mod_cast le_top)
     (ContMDiff.contMDiff_tangentMap_family (f := fun c r ↦ Γ (c, r)) hΓ le_rfl).comp
       (contMDiff_fst.prodMk ((contMDiff_tangentBundle_mk_const (1 : ℝ)).comp contMDiff_snd))
       |>.congr fun p ↦ by simp [tangentMap, curveVelocity_apply]

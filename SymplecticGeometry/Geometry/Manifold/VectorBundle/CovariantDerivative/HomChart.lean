@@ -16,6 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.Coordinates
 import SymplecticGeometry.Geometry.Manifold.VectorField.Pullback
 import TauCeti.Topology.VectorBundle.Hom
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Fibre equivalences of the bundle `TM →L V` read through a partial diffeomorphism
@@ -432,7 +433,6 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
     hG.mono fun y hy ↦ ⟨hy.1.1, hy.2⟩
   have hm : ((max j 1 : ℕ) : WithTop ℕ∞) + 1 ≤ ∞ := by
     exact_mod_cast WithTop.coe_le_coe.2 (le_top : ((max j 1 + 1 : ℕ) : ℕ∞) ≤ ⊤)
-  have : IsManifold I ((max j 1 : ℕ) + 1) M := IsManifold.of_le (n := ∞) hm
   have hGh := ψ.contDiffOn_arrowCongr_comp_symmL (m := (max j 1 : ℕ))
     (hm.trans hn) hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e Φ ΦT hG₀
   -- The hom connection reads as `d + Ā` in `ê` at every point of `U₀`.
@@ -449,9 +449,6 @@ theorem iteratedCovariantDerivative_hom_chart_symm_apply [T2Space M] [FiniteDime
     exact isConnectionFieldAt_hom_arrowCongr ψ hn2 hU₀ hU₀ψ D (fun y hy ↦ hD y (hU₀ψ hy)) e hy
       Φ hy.2.2.2 hGy ((hcovT y hy.1).of_mem_nhds (hU₀.mem_nhds hy))
       ((hcov y hy.1).of_mem_nhds (hU₀.mem_nhds hy))
-  have : ContMDiffVectorBundle 1 F V I := .of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
-  have : ContMDiffVectorBundle (∞ + 1) (E →L[ℝ] F) (fun x ↦ TangentSpace I x →L[ℝ] V x) I :=
-    .of_le (n := ∞) (le_of_eq (by norm_cast))
   have h := continuousLinearEquiv_iteratedCovariantDerivative_chart_symm_apply (k := ∞) ψ
     (le_trans (le_of_eq (by norm_cast)) hn) hU₀ hU₀ψ (fun y ↦ (D y).symm.arrowCongr (e y))
     (fun y hy ↦ (hcovT y (hU₀U hy)).of_mem_nhds (hU₀.mem_nhds hy)) hcovh (σ := B) (f := g)
