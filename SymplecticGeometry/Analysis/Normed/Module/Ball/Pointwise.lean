@@ -14,19 +14,20 @@ import TauCeti.Analysis.Normed.Module.Ball.Rescale
 
 A complement to Mathlib's `Mathlib.Analysis.Normed.Module.Ball.Pointwise`: in a normed space
 over a normed field, scaling by `c⁻¹` sends the ball of radius `‖c‖ * r` about `0` onto the ball
-of radius `r` about `0`, stated pointwise; and in a real normed space, scaling by `r⁻¹` sends the
-sphere of radius `r > 0` about `0` into the unit sphere. Over a nontrivially normed field, only `0`
-has all its multiples in one closed ball about `0`. These lemmas are kept in the root namespace,
-next to Mathlib's `smul_ball`, so that they can move upstream unchanged. Finally, for a real
-linear isometric equivalence `L` and `r > 0`, the map `w ↦ c + r • L w` sends the ball of radius
-`s` about `0` onto the ball of radius `s * r` about `c`; these two lemmas are in the namespace
-`LinearIsometryEquiv`. The one for open balls composes Tau Ceti's `TauCeti.image_add_smul_ball`
-with `L`.
+of radius `r` about `0`, for open and closed balls, stated pointwise; and in a real normed space,
+scaling by `r⁻¹` sends the sphere of radius `r > 0` about `0` into the unit sphere. Over a
+nontrivially normed field, only `0` has all its multiples in one closed ball about `0`. These
+lemmas are kept in the root namespace, next to Mathlib's `smul_ball`, so that they can move
+upstream unchanged. Finally, for a real linear isometric equivalence `L` and `r > 0`, the map
+`w ↦ c + r • L w` sends the ball of radius `s` about `0` onto the ball of radius `s * r` about
+`c`; these two lemmas are in the namespace `LinearIsometryEquiv`. The one for open balls composes
+Tau Ceti's `TauCeti.image_add_smul_ball` with `L`.
 
 ## Main results
 
 * `inv_smul_mem_ball_zero_iff`: for `c ≠ 0`, `c⁻¹ • z` lies in `ball 0 r` exactly when `z` lies in
   `ball 0 (‖c‖ * r)`.
+* `inv_smul_mem_closedBall_zero_iff`: the same for closed balls.
 * `inv_smul_mem_sphere_one_of_norm_eq`: for `0 < r` and `‖z‖ = r`, `r⁻¹ • z` lies in
   `sphere 0 1`.
 * `eq_zero_of_forall_smul_mem_closedBall`: a vector whose multiples all lie in `closedBall 0 r`
@@ -47,6 +48,12 @@ lies in the ball of radius `‖c‖ * r` about `0`. -/
 theorem inv_smul_mem_ball_zero_iff {c : 𝕜} (hc : c ≠ 0) {z : E} {r : ℝ} :
     c⁻¹ • z ∈ ball (0 : E) r ↔ z ∈ ball (0 : E) (‖c‖ * r) := by
   simp [norm_smul, inv_mul_lt_iff₀ (norm_pos_iff.2 hc)]
+
+/-- For `c ≠ 0`, the point `c⁻¹ • z` lies in the closed ball of radius `r` about `0` if and only
+if `z` lies in the closed ball of radius `‖c‖ * r` about `0`. -/
+theorem inv_smul_mem_closedBall_zero_iff {c : 𝕜} (hc : c ≠ 0) {z : E} {r : ℝ} :
+    c⁻¹ • z ∈ closedBall (0 : E) r ↔ z ∈ closedBall (0 : E) (‖c‖ * r) := by
+  simp [norm_smul, inv_mul_le_iff₀ (norm_pos_iff.2 hc)]
 
 /-- In a real normed space, for `0 < r` and `‖z‖ = r`, the point `r⁻¹ • z` lies on the unit
 sphere about `0`. -/
