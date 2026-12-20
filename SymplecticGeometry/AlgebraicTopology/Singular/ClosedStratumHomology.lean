@@ -50,9 +50,9 @@ produces from the chains of the stratum of `p`.
   through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
 * `stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom`:
   the same identity read from the stratified chains of the whole space `M`, of dimension `d`
-  with `dim t = d`, through the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` to
+  with `dim t = d`, through the restriction `SymplecticGeometry.stratifiedChainsRestrict` to
   `M^{≤t}`. It combines the previous item with
-  `homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv`;
+  `homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv`;
   the isomorphisms of `SymplecticGeometry.stratumChainsRestrictPreimageIso` for `Iic t` cancel,
   and the sign stays `(-1) ^ (i + j)`.
 
@@ -305,7 +305,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_closedStratumHomologyIso_hom {i : �
 `stratifiedChainsHomologyIso`** (Pardon, proof of Proposition 6.2.3). Let `dim t = d`,
 `i + 1 = dim t - dim (σ p)` and `i + 1 + j = n`. Then `stratifiedChainsHomologyIso` for `M`, of
 dimension `d`, in column `i + 1` and degree `j`, followed by the restriction
-`stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
+`stratifiedChainsRestrict` to `M^{≤t}` (with `k = 0`, read through
 `HomologicalComplex.extendHomologyIso`) and by `closedStratumHomologyIso` from degree `n` to degree
 `i + j`, is `(-1) ^ (i + j)` times the map induced in degree `j` by the inverse of
 `pointStratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`,
@@ -315,8 +315,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
     {d : ℤ} (htd : dim t = d) {i : ℕ} (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) {n : ℕ}
     (hn : i + 1 + j = n) :
     (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j n (by push_cast; omega) hn).hom ≫
-        homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
-          (by simp [htd])) n ≫
+        homologyMap (stratifiedChainsRestrict L d h (IsLowerSet.Iic t) (closedStratumPoint p)
+          (d' := dim t) (k := 0) (by simp [htd])) n ≫
         ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
             (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
           (ComplexShape.embeddingDownNatAdd 0)
@@ -328,9 +328,9 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
   subst hn
-  have hR := homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv L d h
-    (closedStratumPoint p) (k := 0) (by simp [htd]) (i' := i + 1)
-    (by push_cast; omega) j
+  have hR := homologyMap_stratifiedChainsRestrict_comp_stratifiedChainsHomologyIso_inv L d h
+    (IsLowerSet.Iic t) (closedStratumPoint p) (d' := dim t) (k := 0) (by simp [htd])
+    (i' := i + 1) (by push_cast; omega) j
   simp only [Nat.add_zero] at hR
   have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hi j
   rw [← Preadditive.zsmul_comp, ← Iso.comp_inv_eq]
