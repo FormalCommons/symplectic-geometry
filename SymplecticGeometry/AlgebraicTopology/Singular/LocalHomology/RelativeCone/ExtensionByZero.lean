@@ -81,19 +81,17 @@ variable (n) (I) (X N) in
 `interiorUnionOrientationSheaf n N I k = j_! j^* 𝔬` on `M`, the orientation sheaf
 `𝔬 = orientationSheaf k M I` restricted to `W = M° ∪ int N` and extended by zero along the
 inclusion `j : W → M`, pulled back along the inclusion `i : X → M`, and extended by zero along
-the open embedding `f = OnePoint.coeHom X : X → OnePoint X`. -/
+the open embedding `f = OnePoint.coeHom X : X → OnePoint X`
+(`OnePoint.extendByZeroPullbackSubtype`). -/
 def relativeConeOrientationSheaf : TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-      (interiorUnionOrientationSheaf n N I k))
+  (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+    (interiorUnionOrientationSheaf n N I k)
 
 variable (n) (I) (X N) in
 lemma relativeConeOrientationSheaf_def :
     relativeConeOrientationSheaf n X N I k =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          (interiorUnionOrientationSheaf n N I k)) :=
+      (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+        (interiorUnionOrientationSheaf n N I k) :=
   (rfl)
 
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` is `f_! i^* j_! j^* 𝔬`.** For a
@@ -111,8 +109,10 @@ def relativeConeOnePointHomologyZeroSheafIso (hE : Module.finrank ℝ E = n + 1)
   (OnePoint.extendByZeroObjPullbackObjIso
       (isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN)).symm ≪≫
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-      (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
-        (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN)) ≪≫
+      (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN) ≪≫
+    eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+      (relativeConeHomologyZeroSheafIso k hE hI hN) ≪≫
     eqToIso (relativeConeOrientationSheaf_def n X N I k).symm
 
 lemma relativeConeOnePointHomologyZeroSheafIso_def (hE : Module.finrank ℝ E = n + 1)
@@ -122,8 +122,10 @@ lemma relativeConeOnePointHomologyZeroSheafIso_def (hE : Module.finrank ℝ E = 
       (OnePoint.extendByZeroObjPullbackObjIso
           (isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN)).symm ≪≫
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-          (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
-            (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN)) ≪≫
+          (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN) ≪≫
+        eqToIso (OnePoint.extendByZeroPullbackSubtype_obj X _).symm ≪≫
+        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+          (relativeConeHomologyZeroSheafIso k hE hI hN) ≪≫
         eqToIso (relativeConeOrientationSheaf_def n X N I k).symm :=
   (rfl)
 
@@ -174,20 +176,18 @@ variable (X) in
 /-- The sheaf `ι_! i^* 𝔬_(M rel ∂)` on `OnePoint X`, for `X ⊆ M` and `M` charted on the
 half-space `{x | 0 ≤ f x}` with `f ≠ 0`: the orientation sheaf `𝔬_(M rel ∂)` of `M` relative to
 its boundary (`orientationRelBoundarySheaf`), pulled back along the inclusion `i : X → M` and
-extended by zero along the open embedding `ι = OnePoint.coeHom X : X → OnePoint X`. -/
+extended by zero along the open embedding `ι = OnePoint.coeHom X : X → OnePoint X`
+(`OnePoint.extendByZeroPullbackSubtype`). -/
 def onePointOrientationRelBoundarySheaf (hf : f ≠ 0) :
     TopCat.Sheaf (ModuleCat.{w} k) (TopCat.of (OnePoint X)) :=
-  (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-    ((TopCat.Sheaf.pullback (ModuleCat.{w} k) (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-      (orientationRelBoundarySheaf k M hf))
+  (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+    (orientationRelBoundarySheaf k M hf)
 
 variable (X) in
 lemma onePointOrientationRelBoundarySheaf_def (hf : f ≠ 0) :
     onePointOrientationRelBoundarySheaf X k hf =
-      (OnePoint.isOpenEmbedding_coeHom.extendByZero (ModuleCat.{w} k)).obj
-        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
-            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
-          (orientationRelBoundarySheaf k M hf)) :=
+      (OnePoint.extendByZeroPullbackSubtype (ModuleCat.{w} k) X).obj
+        (orientationRelBoundarySheaf k M hf) :=
   (rfl)
 
 variable (X) in
@@ -200,10 +200,9 @@ def relativeConeOrientationSheafEmptyIso (hf : f ≠ 0)
     relativeConeOrientationSheaf n X ∅ (f.halfSpaceModelWithCorners hf) k ≅
       onePointOrientationRelBoundarySheaf X k hf :=
   eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
-    (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-      ((TopCat.Sheaf.pullback _ _).mapIso
-        (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
-          (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
+    (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+      (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+        (orientationRelBoundarySheafIso k M hf).symm) ≪≫
     eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm
 
 variable (X) in
@@ -211,10 +210,9 @@ lemma relativeConeOrientationSheafEmptyIso_def (hf : f ≠ 0)
     (hI : (f.halfSpaceModelWithCorners hf).interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
     relativeConeOrientationSheafEmptyIso X k hf hI =
       eqToIso (relativeConeOrientationSheaf_def n X ∅ _ k) ≪≫
-        (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
-          ((TopCat.Sheaf.pullback _ _).mapIso
-            (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
-              (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
+        (OnePoint.extendByZeroPullbackSubtype _ X).mapIso
+          (eqToIso (interiorUnionOrientationSheaf_empty n _ k hI) ≪≫
+            (orientationRelBoundarySheafIso k M hf).symm) ≪≫
         eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm :=
   (rfl)
 

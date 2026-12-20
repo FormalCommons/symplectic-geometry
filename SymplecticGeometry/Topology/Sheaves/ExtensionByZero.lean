@@ -94,7 +94,9 @@ range, applied to the identification of `f^* G` with the restriction of `G`, giv
 `f_! f^* G ≅ G` (`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this
 one. For the inclusion `OnePoint.coeHom Y` of a space in its one-point compactification, whose
 range misses only the point at infinity, it is enough that the stalk at `∞` vanishes
-(`OnePoint.extendByZeroObjPullbackObjIso`).
+(`OnePoint.extendByZeroObjPullbackObjIso`). For a subset `X` of a space `M`, with inclusion
+`i : X → M`, the file also names the functor `F ↦ f_! i^* F` from sheaves on `M` to sheaves on
+`OnePoint X`, for `f = OnePoint.coeHom X` (`OnePoint.extendByZeroPullbackSubtype`).
 
 ## References
 
@@ -613,5 +615,33 @@ theorem extendByZeroObjPullbackObjIso_hom {G : (TopCat.of (OnePoint Y)).Sheaf C}
     (extendByZeroObjPullbackObjIso hG).hom =
       (isOpenEmbedding_coeHom.pullbackCompExtendByZeroCounit C).app G :=
   Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso_hom _ _
+
+section Subtype
+
+variable {M : Type u} [TopologicalSpace M]
+
+variable (C) in
+/-- For a subset `X` of a topological space `M`, the functor `F ↦ f_! i^* F` from sheaves on `M`
+to sheaves on `OnePoint X`: the sheaf pullback along the inclusion `i : X → M`, followed by the
+extension by zero along the open embedding `f = OnePoint.coeHom X : X → OnePoint X`. -/
+noncomputable def extendByZeroPullbackSubtype (X : Set M) :
+    (TopCat.of M).Sheaf C ⥤ (TopCat.of (OnePoint X)).Sheaf C :=
+  TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X)) ⋙
+    isOpenEmbedding_coeHom.extendByZero C
+
+variable (C) in
+theorem extendByZeroPullbackSubtype_def (X : Set M) :
+    extendByZeroPullbackSubtype C X =
+      TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X)) ⋙
+        isOpenEmbedding_coeHom.extendByZero C :=
+  (rfl)
+
+theorem extendByZeroPullbackSubtype_obj (X : Set M) (F : (TopCat.of M).Sheaf C) :
+    (extendByZeroPullbackSubtype C X).obj F =
+      (isOpenEmbedding_coeHom.extendByZero C).obj
+        ((TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj F) := by
+  rw [extendByZeroPullbackSubtype_def, Functor.comp_obj]
+
+end Subtype
 
 end OnePoint
