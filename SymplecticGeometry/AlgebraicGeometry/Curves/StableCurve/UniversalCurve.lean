@@ -66,6 +66,15 @@ contraction forgetting the new mark of `C.addMark x` at the node `x` of `f`, fol
 `forgetAddMarkIso`, sends the new mark to `x`. With the cases of a mark and of a point that is
 not special, this gives the same for every point `x` (`gluedCurveHomeomorph_contraction_addMark`).
 
+Sending `x` to the class of `C.addMark x` is a map `toFiber` from the glued curve of a stable
+tree `C` to the fibre of `proj` over the class of `C`, and it is injective (`toFiber_injective`).
+For a component `v` of `C`, stability gives three old marks that project onto `v` at pairwise
+distinct points. In `C.addMark x`, the cross ratio of these three marks and the new mark is the
+cross ratio of their projections and of the projection of `x` onto `v`, which it therefore
+determines. So the cross ratios of `C.addMark x` determine the projections of `x` onto all
+components, and hence `x`
+(`SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_pointTowardPoint_eq`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -74,6 +83,8 @@ not special, this gives the same for every point `x` (`gluedCurveHomeomorph_cont
   `SymplecticGeometry.StableCurve.TreeCurve.eq_forgetAddMarkIso`: for a stable tree `C`,
   forgetting the new mark of `C.addMark x` gives a tree isomorphic to `C`, by a unique
   isomorphism.
+* `SymplecticGeometry.StableCurve.TreeCurve.toFiber`: the map from the glued curve of a stable tree
+  to the fibre of `proj` over its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeBubbleNodeIso`: forgetting the new mark
   of `C.bubbleNode f` and contracting the new sphere gives a tree isomorphic to `C`.
 
@@ -97,6 +108,10 @@ not special, this gives the same for every point `x` (`gluedCurveHomeomorph_cont
   the new mark, on the old marks and on any quadruple of marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.eq_of_crossRatios_addMark_eq`,
+  `SymplecticGeometry.StableCurve.TreeCurve.toFiber_injective`: a point of the glued curve of a
+  stable tree is determined by the cross ratios of the tree with the new mark there, so `toFiber`
+  is injective.
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
   at a point `x` that is not special, the contraction that forgets the new mark sends it to the
   point that `forgetAddMarkIso` carries to `x`.
@@ -314,6 +329,63 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
     proj h ((C.addMark x).toModuli (hC.addMark x)) = C.toModuli hC := by
   ext q
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
+
+/-! ### The map from the glued curve to the fibre of `proj` -/
+
+/-- **The point of the glued curve is determined by the cross ratios of the tree with the new
+mark.** For a stable tree of spheres `C`, if the trees `C.addMark x` and `C.addMark y` with the
+new mark at `x` and at `y` have the same cross ratios, then `x = y`. -/
+theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
+    (hxy : (C.addMark x).crossRatios = (C.addMark y).crossRatios) : x = y := by
+  refine C.eq_of_forall_pointTowardPoint_eq fun v ↦ ?_
+  -- Three labels whose marks project onto `v` at pairwise distinct points.
+  obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
+  have h01 : C.pointToward v (q 0) ≠ C.pointToward v (q 1) := hq.ne (by decide)
+  have h02 : C.pointToward v (q 0) ≠ C.pointToward v (q 2) := hq.ne (by decide)
+  have h12 : C.pointToward v (q 1) ≠ C.pointToward v (q 2) := hq.ne (by decide)
+  -- The quadruple of these three labels followed by the new mark.
+  let p : Fin 4 ↪ Option L := ⟨![some (q 0), some (q 1), some (q 2), none], by
+    intro a b hab
+    fin_cases a <;> fin_cases b <;> simp_all [q.injective.eq_iff]⟩
+  have hp : ⇑p = ![some (q 0), some (q 1), some (q 2), none] := rfl
+  -- Its cross ratio in `C.addMark z` is the cross ratio of the three projections with that of `z`.
+  have key (z : GluedCurve C.data) : (C.addMark z).crossRatios p =
+      OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
+        (C.pointToward v (q 2)) (C.pointTowardPoint v z) := by
+    have hf : (fun m ↦ (p m).elim (C.pointTowardPoint v z) (C.pointToward v)) =
+        ![C.pointToward v (q 0), C.pointToward v (q 1), C.pointToward v (q 2),
+          C.pointTowardPoint v z] := by
+      funext m
+      fin_cases m <;> simp [hp]
+    have hinj : InjOn (fun m ↦ (p m).elim (C.pointTowardPoint v z) (C.pointToward v)) {3}ᶜ := by
+      rw [hf]
+      intro a ha b hb hab
+      fin_cases a <;> fin_cases b <;> simp_all
+    rw [crossRatios_addMark C z hinj, hf, OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
+    simp
+  exact (OnePoint.crossRatio_bijective ⟨h01, h02, h12⟩).injective
+    ((key x).symm.trans ((congrFun hxy p).trans (key y)))
+
+/-- **The map from the glued curve of a stable tree to its fibre of `proj`.** For a stable tree
+of spheres `C`, it sends a point `x` of the glued curve to the point of the space of stable curves
+of the tree `C.addMark x` with the new mark at `x`; this point lies over the point of `C`
+(`proj_toModuli_addMark`). It is injective (`toFiber_injective`). -/
+def toFiber (hC : C.IsStable) (h : 3 ≤ Fintype.card L) (x : GluedCurve C.data) :
+    proj h ⁻¹' {C.toModuli hC} :=
+  ⟨(C.addMark x).toModuli (hC.addMark x), proj_toModuli_addMark hC x h⟩
+
+/-- The value of `toFiber`: the point of the tree with the new mark at `x`. -/
+@[simp]
+theorem coe_toFiber (hC : C.IsStable) (h : 3 ≤ Fintype.card L) (x : GluedCurve C.data) :
+    (toFiber hC h x : Moduli (Option L)) = (C.addMark x).toModuli (hC.addMark x) :=
+  (rfl)
+
+/-- **The map from the glued curve of a stable tree to its fibre of `proj` is injective.** -/
+theorem toFiber_injective (hC : C.IsStable) (h : 3 ≤ Fintype.card L) :
+    Function.Injective (toFiber hC h) := fun x y hxy ↦ by
+  refine eq_of_crossRatios_addMark_eq hC ?_
+  rw [← coe_toModuli _ (hC.addMark x), ← coe_toModuli _ (hC.addMark y), ← coe_toFiber hC h,
+    ← coe_toFiber hC h, hxy]
 
 /-! ### The image of the new mark under the contraction -/
 
