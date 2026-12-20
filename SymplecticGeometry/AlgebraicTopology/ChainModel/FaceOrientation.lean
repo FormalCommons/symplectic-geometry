@@ -86,13 +86,6 @@ def faceOrientationEquiv (t : (X.face s).Idx) :
 
 variable {X s}
 
-/-- The pushforward of finite sets of vertices of the face of `X` at `s` into those of `X`. -/
-private theorem map_faceVertexEmb :
-    Finset.map (X.faceVertexEmb s) =
-      Finset.map (Function.Embedding.subtype (· ∈ (X.subcomplex s).vertices)) :=
-  congrArg Finset.map <| Function.Embedding.ext fun v =>
-    (faceVertexEmb_apply v).trans (Function.Embedding.subtype_apply v).symm
-
 /-- On functions on finite sets of vertices, `PLCell.faceOrientationEquiv` keeps the coefficient of
 each simplex and maps its vertex set into the vertices of `X`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
@@ -100,7 +93,7 @@ theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
     toFinsetFinsupp ℤ (X.dim t.val) (X.faceOrientationEquiv s t z).val =
       Finsupp.mapDomain (Finset.map (X.faceVertexEmb s))
         (toFinsetFinsupp ℤ ((X.face s).dim t) z.val) := by
-  rw [map_faceVertexEmb]
+  rw [faceVertexEmb_def]
   -- `faceOrientationEquiv` is `relativeTopCyclesRestrictEquiv` between two `LinearEquiv.ofEq`,
   -- which keep the underlying chain; the chains of `z` have the types of the restricted complex
   -- by definition (`face_subcomplex`, `face_dim`), so a rewrite does not apply.
@@ -117,13 +110,11 @@ theorem faceOrientationEquiv_incidence {t t' : (X.face s).Idx} (hts : t' < t)
       X.incidence (Subtype.coe_lt_coe.mpr hts) (by rwa [face_dim, face_dim] at hdim)
         (X.faceOrientationEquiv s t z) := by
   classical
-  have hmono : StrictMono (X.faceVertexEmb s) := fun _ _ hab => by
-    rw [faceVertexEmb_apply, faceVertexEmb_apply]
-    exact Subtype.coe_lt_coe.mpr hab
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
   rw [toFinsetFinsupp_faceOrientationEquiv, toFinsetFinsupp_incidence, toFinsetFinsupp_incidence,
     toFinsetFinsupp_faceOrientationEquiv,
-    IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ => hmono.strictMonoOn σ,
+    IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ =>
+      (strictMono_faceVertexEmb (X := X) (s := s)).strictMonoOn σ,
     Finsupp.filter_mapDomain]
   simp_rw [mem_face_subcomplex_iff]
 
