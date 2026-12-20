@@ -46,7 +46,7 @@ cap classes of these two caps, then has no area term, and its actions are those 
 
 ## References
 
-* [D. McDuff and D. Salamon, *J-holomorphic curves and symplectic topology*][McDuffSalamon2017],
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
   Section 12.1 (capped orbits and the energy of Floer cylinders)
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], §10.1 (the capped orbits and their action)

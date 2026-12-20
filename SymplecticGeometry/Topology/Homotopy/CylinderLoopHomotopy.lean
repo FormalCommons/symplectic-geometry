@@ -7,8 +7,8 @@ module
 
 public import TauCeti.Topology.Homotopy.AsymptoticCylinder
 public import TauCeti.Topology.Homotopy.CylinderLoops
-import SymplecticGeometry.Topology.CompactOpen
 import TauCeti.Analysis.SpecialFunctions.Sigmoid
+import TauCeti.Topology.Compactness.Compact
 
 /-!
 # The two free homotopies of loops traced by a cylinder
@@ -28,7 +28,7 @@ This file compares them.
 
 * `TauCeti.tendsto_cylinderLoops_of_forall_tendsto`: the joint convergence asked by
   `TauCeti.asymptoticLoopHomotopy` implies the convergence of the loops in `C(I, M)`, since
-  `[0, 1]` is compact (`ContinuousMap.tendsto_nhds_of_forall_tendsto_prod`).
+  `[0, 1]` is compact (Tau Ceti's `IsCompact.eventually_forall_mem_of_tendsto_prod_nhds`).
 * `TauCeti.cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy`: the two homotopies are reverse
   to each other. The sigmoid and the logit coordinate are inverse to each other, so the two
   reparametrizations of the heights of `u` by the unit interval agree. The computation of the
@@ -52,9 +52,10 @@ variable {M : Type*} [TopologicalSpace M] {u : ℝ × ℝ → M}
 theorem tendsto_cylinderLoops_of_forall_tendsto (hu : Continuous u) {l : Filter ℝ}
     {γ : C(I, M)} (h : ∀ t : I, Tendsto u (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (γ t))) :
     Tendsto (cylinderLoops u hu) l (𝓝 γ) :=
-  ContinuousMap.tendsto_nhds_of_forall_tendsto_prod fun t ↦
-    ((h t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto)).congr fun p ↦
-      (cylinderLoops_apply u hu p.1 p.2).symm
+  ContinuousMap.tendsto_nhds_compactOpen.2 fun _ hK _ hU hKU ↦
+    hK.eventually_forall_mem_of_tendsto_prod_nhds hU (fun t _ ↦
+      ((h t).comp (tendsto_id.prodMap continuous_subtypeVal.continuousAt.tendsto)).congr fun p ↦
+        (cylinderLoops_apply u hu p.1 p.2).symm) hKU
 
 variable {a b : M} {γ₀ : Path a a} {γ₁ : Path b b}
 
