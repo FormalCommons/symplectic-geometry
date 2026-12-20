@@ -297,8 +297,8 @@ theorem eventually_norm_fst_flow_le_of_forall_flow_mem [NormedSpace ℝ Eᵤ]
 
 /-- **Orbit segments in the box keep the stable axis.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` whose time-`v` maps, `0 < v ≤ 1`, keep the stable axis `y = 0` on the box. If a
-point of the stable axis has its orbit segment over `[0, t]` in the box, then `Φ t` of it lies on
-the stable axis. -/
+point of the box on the stable axis has its orbit segment over `[0, t]`, `t ≥ 0`, in the box, then
+`Φ t` of it lies on the stable axis. -/
 theorem snd_flow_eq_zero_of_forall_flow_mem
     (hΦ : IsBoxSemiflow Φ r)
     (hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
