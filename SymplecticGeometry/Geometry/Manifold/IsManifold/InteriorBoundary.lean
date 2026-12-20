@@ -66,8 +66,8 @@ chart of the maximal atlas.
   `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
-  two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_symm` and
-  `Homeomorph.restrictInterior_trans`.
+  two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
+  `Homeomorph.restrictInterior_symm` and `Homeomorph.restrictInterior_trans`.
 
 ## References
 
@@ -360,6 +360,21 @@ theorem coe_restrictModelWithCornersInterior_apply
     (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : I.interior M) :
     (e.restrictModelWithCornersInterior I I' hEE' x : N) = e x :=
   (rfl)
+
+/-- The inverse of the restriction to the interiors has the same values as the inverse of the
+homeomorphism. -/
+@[simp]
+theorem coe_restrictModelWithCornersInterior_symm_apply
+    (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (y : I'.interior N) :
+    ((e.restrictModelWithCornersInterior I I' hEE').symm y : M) = e.symm y :=
+  (rfl)
+
+/-- The restriction of the identity to the interiors is the identity. -/
+@[simp]
+theorem restrictModelWithCornersInterior_refl :
+    (Homeomorph.refl M).restrictModelWithCornersInterior I I rfl = Homeomorph.refl _ := by
+  ext x
+  simp
 
 /-- The restriction of the inverse to the interiors is the inverse of the restriction. -/
 @[simp]
