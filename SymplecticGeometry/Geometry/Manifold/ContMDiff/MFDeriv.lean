@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
+import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
 import TauCeti.Topology.FiberBundle.Prod
 import SymplecticGeometry.Topology.VectorBundle.Section
 
@@ -18,6 +19,13 @@ import SymplecticGeometry.Topology.VectorBundle.Section
 For a function `g : E → P → F`, with `E` and `F` normed spaces and `P` a manifold, that is
 jointly `C^m` near a point of `E × P`, the derivative in the first variable,
 `(x, p) ↦ fderiv 𝕜 (g · p) x`, is jointly `C^n` when `n + 1 ≤ m`.
+
+## The derivative at a fixed point, as a function of a parameter
+
+For a function `f : P → M → F`, with `F` a normed space, that is jointly `C^m` at `(x₀, c)`, the
+derivatives `mfderiv (f x) c`, all maps from the same tangent space at `c` to `F`, form a `C^n`
+function of `x` at `x₀` when `n + 1 ≤ m`. Mathlib's `ContMDiffAt.mfderiv` gives this up to a
+change of coordinates, which is the identity here.
 
 ## Pushing a vector field forward along a section
 
@@ -39,6 +47,7 @@ continuous over `x₀`, and so over any open set on which these hypotheses hold.
 
 * `ContMDiffAt.fderiv_left`: the counterpart, for the first factor, of Tau Ceti's
   `ContMDiffAt.fderiv_right`, which differentiates in the second factor of `P × E`.
+* `ContMDiffAt.mfderiv_const_point`: `x ↦ mfderiv (f x) c` is `C^n` at `x₀`.
 * `ContMDiffWithinAt.contMDiffWithinAt_mk_mfderiv`, `ContMDiffAt.contMDiffAt_mk_mfderiv`: if `q`
   is `C^n` at `σ p`, `p ↦ (σ p, v p)` is `C^m` at `p`, within a set or not, and `q ∘ σ = f` near
   `p`, then `p ↦ (f p, dq_{σ p} (v p))` is `C^m` at `p`, within the same set.
@@ -53,7 +62,9 @@ continuous over `x₀`, and so over any open set on which these hypotheses hold.
 
 The proof of `ContMDiffAt.fderiv_left` swaps the two factors and applies
 `ContMDiffAt.fderiv_right`, as the proof of Tau Ceti's `ContMDiffAt.deriv_uncurry` does for a
-scalar parameter. The push-forward lemmas apply Tau Ceti's
+scalar parameter. `ContMDiffAt.mfderiv_const_point` applies Mathlib's `ContMDiffAt.mfderiv` to
+the constant point and removes the change of coordinates by Tau Ceti's
+`TauCeti.Manifold.symmL_trivializationAt_self`. The push-forward lemmas apply Tau Ceti's
 `ContMDiffWithinAt.mfderiv_apply_sectionAlong` and then change the base point of the image.
 The continuity of `(v, t) ↦ df_x v + t • w x` adds Mathlib's tangent map of `f`, read on the
 first component of the product bundle, to `t • w x`, read on the second, by Tau Ceti's
@@ -85,6 +96,31 @@ theorem ContMDiffAt.fderiv_left
       (Function.uncurry fun (p : P) (x : E) ↦ g x p) (z.2, z.1) :=
     hg.comp (z.2, z.1) (contMDiffAt_snd.prodMk contMDiffAt_fst)
   exact (hswap.fderiv_right hnm).comp z (contMDiffAt_snd.prodMk contMDiffAt_fst)
+
+section ConstPoint
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I : ModelWithCorners 𝕜 E' H'}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H' M] [IsManifold I 1 M]
+
+/-- The derivative at a fixed point `c` of the maps `f x : M → F`, for a function `f` of
+`(x, y) ∈ P × M` that is jointly `C^m` at `(x₀, c)`, is `C^n` in `x` at `x₀` when `n + 1 ≤ m`.
+The target is a vector space and the point is fixed, so no change of coordinates is needed. -/
+theorem ContMDiffAt.mfderiv_const_point {f : P → M → F} {x₀ : P} {c : M}
+    (hf : ContMDiffAt (J.prod I) 𝓘(𝕜, F) m (Function.uncurry f) (x₀, c)) (hnm : n + 1 ≤ m) :
+    ContMDiffAt (M' := E' →L[𝕜] F) J 𝓘(𝕜, E' →L[𝕜] F) n
+      (fun x ↦ mfderiv (M' := F) I 𝓘(𝕜, F) (f x) c) x₀ := by
+  refine (ContMDiffAt.mfderiv f (fun _ ↦ c) hf contMDiffAt_const hnm).congr_of_eventuallyEq
+    (.of_forall fun x ↦ ContinuousLinearMap.ext fun v ↦ ?_)
+  simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
+    TangentBundle.continuousLinearMapAt_model_space]
+  -- What is left is `(1 ∘L mfderiv (f x) c ∘L S) v`, `S` the inverse of the trivialization at
+  -- `c` over `c`; the fibres of the tangent bundle are only definitionally `E'`, so the
+  -- composition is unfolded here and not by `ContinuousLinearMap.comp_apply`.
+  exact congrArg (mfderiv I 𝓘(𝕜, F) (f x) c)
+    (TauCeti.Manifold.symmL_trivializationAt_self (I := I) c v).symm
+
+end ConstPoint
 
 section Pushforward
 

@@ -11,6 +11,7 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
 # The regular locus of the thickened spaces
@@ -84,11 +85,14 @@ this pullback in the marks:
   pullback of the perturbation of `e` at `z` along `w.iso y`, for the constant map with value
   `q`. The pullback is smooth in `y` for every `z`
   (`SymplecticGeometry.StableMap.Datum.contMDiff_pullback_iso`), so the derivative is linear in
-  `e` (`Datum.pullbackIsoDeriv_add`, `Datum.pullbackIsoDeriv_smul`). Read in a trivialization of
-  `TM`, it is smooth in `q`, and so is its antilinear part
+  `e`: it is the real linear map `Datum.pullbackIsoDerivₗ w z q` of `e`, so it is additive and
+  homogeneous in `e` and commutes with finite sums (`Datum.pullbackIsoDeriv_add`,
+  `Datum.pullbackIsoDeriv_smul`, `Datum.pullbackIsoDeriv_sum`). Read in a trivialization of `TM`,
+  it is smooth in `q`, and so is its antilinear part
   (`Datum.contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv`,
   `Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullbackIsoDeriv`), by
-  Mathlib's `ContMDiffAt.mfderiv` applied to the joint smoothness above. It vanishes where the
+  `ContMDiffAt.mfderiv_const_point`, a form of Mathlib's `ContMDiffAt.mfderiv` at a fixed point,
+  applied to the joint smoothness above. It vanishes where the
   perturbation vanishes near the image of `z` (`Datum.pullbackIsoDeriv_eq_zero`), hence near the
   nodes and the marks (`Datum.eventually_pullbackIsoDeriv_eq_zero`).
 
@@ -302,8 +306,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback_is
 normalization of the curve over `b` and every `q : M`, the pullback of the perturbation of `e` at
 `z` along the arrow `w.iso y` of an unfolding, for the constant map with value `q`, is smooth in
 `y ∈ w.U`. At a flag point `z` it vanishes for every `y`; elsewhere this is
-`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` at `q₀ = q`, with the trivialization
-at `q` undone. -/
+`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` at `q₀ = q`, where the trivialization
+at `q` is the identity over `q`. -/
 theorem contMDiff_pullback_iso (z : Σ i, (α.chart.fibre b).X i) (q : M) :
     ContMDiff (M' := ℂ →L[ℝ] F) (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
       𝓘(ℝ, ℂ →L[ℝ] F) ∞
@@ -316,12 +320,11 @@ theorem contMDiff_pullback_iso (z : Σ i, (α.chart.fibre b).X i) (q : M) :
       exact (Iso.apply_mem_flagPointSet_iff _ z).mpr hz)
     ext v
     exact LinearMap.congr_fun h0 v
-  set T := trivializationAt F (TangentSpace I) q
-  have h := (α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q).comp_contMDiff
-    (contMDiff_id.prodMk contMDiff_const) fun _ ↦ ⟨trivial, mem_chart_source H q⟩
-  refine ((contMDiff_const (M' := F →L[ℝ] F) (c := T.symmL ℝ q)).clm_comp h).congr fun y ↦ ?_
+  refine ((α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q).comp_contMDiff
+    (contMDiff_id.prodMk contMDiff_const) fun _ ↦ ⟨trivial, mem_chart_source H q⟩).congr
+      fun y ↦ ?_
   ext v
-  exact (T.symmL_continuousLinearMapAt (FiberBundle.mem_baseSet_trivializationAt' q) _).symm
+  exact (TauCeti.Manifold.continuousLinearMapAt_trivializationAt_self q _).symm
 
 /-- **The derivative of the pullback along an unfolding in the marks.** For a point `z` of the
 normalization of the curve over `b` and `q : M`, the differential, at the present position of the
@@ -403,39 +406,65 @@ theorem eventually_pullbackIsoDeriv_eq_zero :
     (α.perturbation_mem_relativeFormsVanishingNear e)).eventually_nhdsSet] with x hx z hz
   exact pullbackIsoDeriv_eq_zero (hz ▸ hx)
 
-/-- The derivative of the pullback along an unfolding is additive in the vector of the
-obstruction space. -/
-theorem pullbackIsoDeriv_add (e' : α.E) (z : Σ i, (α.chart.fibre b).X i) (q : M) :
-    α.pullbackIsoDeriv (e + e') w z q =
-      α.pullbackIsoDeriv e w z q + α.pullbackIsoDeriv e' w z q := by
-  refine ((((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt.add
-    ((α.contMDiff_pullback_iso e' w z q).mdifferentiableAt (by simp)).hasMFDerivAt)
-      |>.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)).mfderiv
-  ext v
-  exact LinearMap.congr_fun (α.pullback_add e e' (w.iso y) (fun _ ↦ q) z) v
+/-- The derivative in the marks of the pullback along an unfolding, at `z` and for the constant
+map with value `q`, as a real linear map of the vector of the obstruction space:
+`e ↦ α.pullbackIsoDeriv e w z q`. -/
+def pullbackIsoDerivₗ (z : Σ i, (α.chart.fibre b).X i) (q : M) :
+    α.E →ₗ[ℝ] (Fin α.r → ℂ) →L[ℝ] ℂ →L[ℝ] F where
+  toFun e := α.pullbackIsoDeriv e w z q
+  map_add' e e' := by
+    refine ((((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt.add
+      ((α.contMDiff_pullback_iso e' w z q).mdifferentiableAt (by simp)).hasMFDerivAt)
+        |>.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)).mfderiv
+    ext v
+    exact LinearMap.congr_fun (α.pullback_add e e' (w.iso y) (fun _ ↦ q) z) v
+  map_smul' t e := by
+    refine ((((α.contMDiff_pullback_iso e w z q).mdifferentiableAt
+      (by simp)).hasMFDerivAt.const_smul t).congr_of_eventuallyEq
+        (.of_forall fun y ↦ ?_)).mfderiv
+    ext v
+    exact LinearMap.congr_fun (α.pullback_smul t e (w.iso y) (fun _ ↦ q) z) v
 
-/-- The derivative of the pullback along an unfolding is homogeneous in the vector of the
-obstruction space. -/
-theorem pullbackIsoDeriv_smul (t : ℝ) (z : Σ i, (α.chart.fibre b).X i) (q : M) :
-    α.pullbackIsoDeriv (t • e) w z q = t • α.pullbackIsoDeriv e w z q := by
-  refine ((((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt.const_smul
-    t).congr_of_eventuallyEq (.of_forall fun y ↦ ?_)).mfderiv
-  ext v
-  exact LinearMap.congr_fun (α.pullback_smul t e (w.iso y) (fun _ ↦ q) z) v
+/-- The bundled derivative at `e` is the derivative of the pullback of the perturbation of
+`e`. -/
+@[simp]
+theorem pullbackIsoDerivₗ_apply (z : Σ i, (α.chart.fibre b).X i) (q : M) :
+    α.pullbackIsoDerivₗ w z q e = α.pullbackIsoDeriv e w z q :=
+  (rfl)
 
 /-- The derivative of the pullback of the zero vector along an unfolding is zero. -/
 @[simp]
 theorem pullbackIsoDeriv_zero (z : Σ i, (α.chart.fibre b).X i) (q : M) :
-    α.pullbackIsoDeriv 0 w z q = 0 := by
-  rw [← zero_smul ℝ (0 : α.E), pullbackIsoDeriv_smul]
-  exact zero_smul ℝ (α.pullbackIsoDeriv 0 w z q)
+    α.pullbackIsoDeriv 0 w z q = 0 :=
+  map_zero (α.pullbackIsoDerivₗ w z q)
+
+/-- The derivative of the pullback along an unfolding is additive in the vector of the
+obstruction space. -/
+theorem pullbackIsoDeriv_add (e' : α.E) (z : Σ i, (α.chart.fibre b).X i) (q : M) :
+    α.pullbackIsoDeriv (e + e') w z q =
+      α.pullbackIsoDeriv e w z q + α.pullbackIsoDeriv e' w z q :=
+  map_add (α.pullbackIsoDerivₗ w z q) e e'
+
+/-- The derivative of the pullback along an unfolding of a finite sum of vectors of the
+obstruction space is the sum of the derivatives. -/
+theorem pullbackIsoDeriv_sum {κ : Type*} (s : Finset κ) (e : κ → α.E)
+    (z : Σ i, (α.chart.fibre b).X i) (q : M) :
+    α.pullbackIsoDeriv (∑ k ∈ s, e k) w z q = ∑ k ∈ s, α.pullbackIsoDeriv (e k) w z q :=
+  map_sum (α.pullbackIsoDerivₗ w z q) e s
+
+/-- The derivative of the pullback along an unfolding is homogeneous in the vector of the
+obstruction space. -/
+theorem pullbackIsoDeriv_smul (t : ℝ) (z : Σ i, (α.chart.fibre b).X i) (q : M) :
+    α.pullbackIsoDeriv (t • e) w z q = t • α.pullbackIsoDeriv e w z q :=
+  map_smul (α.pullbackIsoDerivₗ w z q) t e
 
 /-- **The derivative of the pullback along an unfolding is smooth in the target point.** For a
 point `z` of the normalization of the curve over `b`, the derivative in the marks of the pullback
 of the perturbation of `e` at `z` along `w.iso y`, for the constant map with value `q`, read in
 the trivialization of the tangent bundle of `M` at `q₀`, is smooth in `q` on the chart source at
 `q₀`. This follows from the joint smoothness
-`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` by `ContMDiffAt.mfderiv`. -/
+`Datum.contMDiffOn_continuousLinearMapAt_comp_pullback_iso` by `ContMDiffAt.mfderiv_const_point`.
+-/
 theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     (z : Σ i, (α.chart.fibre b).X i) (q₀ : M) :
     ContMDiffOn I 𝓘(ℝ, (Fin α.r → ℂ) →L[ℝ] ℂ →L[ℝ] F) ∞
@@ -458,24 +487,11 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
     ((α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q₀).contMDiffAt
       (prod_mem_nhds Filter.univ_mem ((chartAt H q₀).open_source.mem_nhds hq₁))).comp (q₁, c)
       (contMDiffAt_snd.prodMk contMDiffAt_fst)
-  have hD := ContMDiffAt.mfderiv (m := ∞) (n := ∞) G (fun _ ↦ c) hG contMDiffAt_const (by simp)
-  set S := trivializationAt (Fin α.r → ℂ)
-    (TangentSpace (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))) c
-  refine ((hD.clm_comp (contMDiffAt_const (M' := (Fin α.r → ℂ) →L[ℝ] Fin α.r → ℂ)
-    (c := S.continuousLinearMapAt ℝ c))).congr_of_eventuallyEq
-      (.of_forall fun q ↦ ?_)).contMDiffWithinAt
+  refine ((hG.mfderiv_const_point (by simp)).congr_of_eventuallyEq
+    (.of_forall fun q ↦ ?_)).contMDiffWithinAt
   -- The differential of `G q` is that of the pullback followed by the trivialization at `q`.
-  have hm : mfderiv (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, ℂ →L[ℝ] F) (G q) c =
-      ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q) ∘L
-        α.pullbackIsoDeriv e w z q :=
-    ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).hasMFDerivAt.comp c
-      ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv
-  ext v : 1
-  have hS := S.symmL_continuousLinearMapAt (R := ℝ) (FiberBundle.mem_baseSet_trivializationAt' c) v
-  simp only [inTangentCoordinates, ContinuousLinearMap.inCoordinates,
-    TangentBundle.continuousLinearMapAt_model_space, hm]
-  exact (congrArg (fun u ↦ ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)
-    (α.pullbackIsoDeriv e w z q u)) hS).symm
+  exact ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).hasMFDerivAt.comp c
+    ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv.symm
 
 /-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
 target point.** For a point `z` of the normalization of the curve over `b` and a direction `v` of
