@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import SymplecticGeometry.Topology.MetricSpace.Lipschitz
 import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -40,6 +41,9 @@ for an unbroken trajectory it is the transit time of
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_levelCrossingTime`: so is the
   crossing time, at a point that is not critical and whose orbit meets the level.
+* `SymplecticGeometry.NegGradientBoxChart.exists_forall_lipschitzOnWith_levelCrossingTime`:
+  with one constant and one radius around every point of a compact set of such points
+  (`IsCompact.exists_forall_lipschitzOnWith_closedBall`).
 
 ## Implementation notes
 
@@ -177,6 +181,29 @@ theorem exists_lipschitzOnWith_levelCrossingTime {a : ℝ} {x₀ : B.stable × B
       (closedBall x₀ r) :=
   B.exists_lipschitzOnWith_comp_symm hx₀
     (contMDiffAt_levelCrossingTime_negGradientFlow g hf le_rfl hf hxc hx)
+
+/-- **The crossing time of a level, read in a box chart, is uniformly Lipschitz near a compact
+set.** Let `K ⊆ B.stable × B.unstable` be compact, such that for every `x ∈ K` the sum
+`x.1 + x.2` (`B.addL x`) lies in the target of the chart `B.q`, and `B.q.symm (x.1 + x.2)` is not
+a critical point of `f` and its orbit meets the level `{f = a}`. Then there are a constant `C` and
+a radius `ρ > 0` such that `x ↦ Flow.levelCrossingTime φ f a (B.q.symm (x.1 + x.2))` is
+`C`-Lipschitz on the closed ball of radius `ρ` around every point of `K`. -/
+theorem exists_forall_lipschitzOnWith_levelCrossingTime (a : ℝ) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ K : Set (B.stable × B.unstable), IsCompact K → (∀ x ∈ K, B.addL x ∈ B.q.target) →
+      (∀ x ∈ K, B.q.symm (B.addL x) ∉ criticalPoints 𝓘(ℝ, E) f ∧
+        ∃ t, f (negGradientFlow g hf t (B.q.symm (B.addL x))) = a) →
+      ∃ C : ℝ≥0, ∃ ρ > 0, ∀ x₀ ∈ K, LipschitzOnWith C
+        (fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
+        (closedBall x₀ ρ) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  intro K hK hKt hKc
+  refine hK.exists_forall_lipschitzOnWith_closedBall fun x hx ↦ ?_
+  have hx₀ := hKt x hx
+  rw [addL_apply] at hx₀
+  simpa only [addL_apply] using B.exists_lipschitzOnWith_levelCrossingTime hx₀
+    (by simpa only [addL_apply] using (hKc x hx).1)
+    (by simpa only [addL_apply] using (hKc x hx).2)
 
 end NegGradientBoxChart
 
