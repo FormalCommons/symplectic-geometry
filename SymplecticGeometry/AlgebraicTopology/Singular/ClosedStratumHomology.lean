@@ -163,15 +163,10 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
       rw [stratifiedChainsι_closedStratumChainsIsoHomotopyCofiber_hom_f_zero_assoc,
         homotopyCofiber.inrX_fstX_assoc, zero_comp, comp_zero]
     · have hlt : s < ⟨t, le_rfl⟩ := lt_of_le_of_ne s.property hs0
-      by_cases h0 : (Iic t).restrictPreimage σ ⁻¹' {s} = ∅
-      · exact ((HomologicalComplex.eval _ _ n).map_isZero
-          (isZero_stratumChains (h.restrictPreimage (IsLowerSet.Iic t)) h0 _)).eq_of_src _ _
-      · obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
-        rw [mem_preimage, mem_singleton_iff] at hx
-        have := (h.restrictPreimage (IsLowerSet.Iic t)).dim_lt_of_lt (hx ▸ hlt)
-        simp only [hx] at this
-        simp at hs this
-        omega
+      have h0 := TauCeti.IsCellLike.preimage_singleton_eq_empty_of_lt_of_dim_le
+        (h.restrictPreimage (IsLowerSet.Iic t)) hlt (by simp at hs ⊢; omega)
+      exact ((HomologicalComplex.eval _ _ n).map_isZero
+        (isZero_stratumChains (h.restrictPreimage (IsLowerSet.Iic t)) h0 _)).eq_of_src _ _
   · obtain ⟨s, hs'⟩ := s
     have hst : s < t := lt_of_le_of_ne hs' fun e ↦ by
       subst e

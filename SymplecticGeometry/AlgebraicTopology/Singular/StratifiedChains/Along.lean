@@ -508,16 +508,10 @@ def stratifiedChainsAlongColumnZeroIsoOfIsTop [Finite S] (h : TauCeti.IsCellLike
     stratifiedChainsAlongColumn K L (dim t) 0 ≅ stratumChainsAlong C σ K (L.line t) t :=
   let s : {s : S // dim s = dim t - ↑(0 : ℕ)} := ⟨t, by simp⟩
   (TauCeti.biproductSubtypeIsoOfIsZero _ (· = s) fun r hr ↦ by
-      by_cases h0 : σ ⁻¹' {r.val} = ∅
-      · refine isZero_stratumChainsAlong ?_ _
-        rw [h.preimage_Iic_eq_empty_iff.2 h0, empty_inter]
-      obtain ⟨x, hx⟩ := ne_empty_iff_nonempty.1 h0
-      rw [mem_preimage, mem_singleton_iff] at hx
-      have hlt := h.dim_lt_of_lt (hx ▸ lt_of_le_of_ne (ht r.val) fun e ↦ hr (Subtype.ext e))
-      have := r.property
-      rw [hx] at hlt
-      push_cast at this
-      omega).symm ≪≫
+      refine isZero_stratumChainsAlong ?_ _
+      rw [h.preimage_Iic_eq_empty_of_lt_of_dim_le
+        (lt_of_le_of_ne (ht r.val) fun e ↦ hr (Subtype.ext e))
+        (by have := r.property; push_cast at this; omega), empty_inter]).symm ≪≫
     biproductUniqueIso (Subtype.restrict (· = s)
       fun r : {s : S // dim s = dim t - ↑(0 : ℕ)} ↦ stratumChainsAlong C σ K (L.line r.val) r.val)
 
