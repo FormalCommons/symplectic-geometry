@@ -86,21 +86,23 @@ variable {M}
 variable (hM : ∀ i j, (M i).restrict Set.inter_subset_left = (M j).restrict Set.inter_subset_right)
 include hM
 
+/-- The object of the glued module at `t` is that of `M i`, for any `i` with `t ∈ S i`. -/
+theorem glueObj_eq {t : Triple P} (ht : t ∈ ⋃ i, S i) (i : ι) (hi : t ∈ S i) :
+    glueObj M t ht = (M i).obj t hi :=
+  obj_eq_of_restrict_eq (hM (glueIndex S ht) i) (mem_glueIndex ht) hi
+
 /-- The identification of the object of the glued module at `t` with that of `M i`, for any `i`
 with `t ∈ S i`. -/
 noncomputable def glueObjIso {t : Triple P} (ht : t ∈ ⋃ i, S i) (i : ι) (hi : t ∈ S i) :
     glueObj M t ht ≅ (M i).obj t hi :=
-  eqToIso (obj_eq_of_restrict_eq (hM (glueIndex S ht) i) (mem_glueIndex ht) hi)
+  eqToIso (glueObj_eq hM ht i hi)
 
 theorem glueObjIso_hom {t : Triple P} (ht : t ∈ ⋃ i, S i) (i : ι) (hi : t ∈ S i) :
-    (glueObjIso hM ht i hi).hom =
-      eqToHom (obj_eq_of_restrict_eq (hM (glueIndex S ht) i) (mem_glueIndex ht) hi) :=
+    (glueObjIso hM ht i hi).hom = eqToHom (glueObj_eq hM ht i hi) :=
   (rfl)
 
 theorem glueObjIso_inv {t : Triple P} (ht : t ∈ ⋃ i, S i) (i : ι) (hi : t ∈ S i) :
-    (glueObjIso hM ht i hi).inv =
-      eqToHom
-        (obj_eq_of_restrict_eq (hM (glueIndex S ht) i) (mem_glueIndex ht) hi).symm :=
+    (glueObjIso hM ht i hi).inv = eqToHom (glueObj_eq hM ht i hi).symm :=
   (rfl)
 
 variable (hS : ∀ i, Triple.IsDownClosedIn (S i) (⋃ j, S j))
@@ -128,9 +130,7 @@ theorem glueProd_eq {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t �
     glueProd hM hS h ht h₁ h₂ = ((glueObjIso hM h₁ i h₁i).hom ⊗ₘ (glueObjIso hM h₂ i h₂i).hom) ≫
       (M i).prod h hi h₁i h₂i ≫ (glueObjIso hM ht i hi).inv := by
   simp only [glueProd, glueObjIso_hom, glueObjIso_inv]
-  -- `erw`: the sources of the transports are `glueObj M t ht`, which unfolds to an object of
-  -- some `M j` only at default transparency.
-  erw [TauCeti.eqToHom_tensorHom_eqToHom, TauCeti.eqToHom_tensorHom_eqToHom]
+  rw [TauCeti.eqToHom_tensorHom_eqToHom, TauCeti.eqToHom_tensorHom_eqToHom]
   exact eq_of_heq (((eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)).trans
     ((prod_heq_of_restrict_eq (hM (glueIndex S ht) i) h ..).trans
       ((eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)).symm))
@@ -203,11 +203,11 @@ noncomputable def glue : PartialFlowModule P C (⋃ i, S i) where
 /-- The glued module restricts to `M i` on `S i`. -/
 @[simp]
 theorem restrict_glue (i : ι) : (glue hM hS).restrict (Set.subset_iUnion S i) = M i := by
-  refine ext (funext fun t ↦ funext fun hi ↦ obj_eq_of_restrict_eq (hM _ i) (mem_glueIndex _) hi)
+  refine ext (funext fun t ↦ funext fun hi ↦ glueObj_eq hM _ i hi)
     (fun h ht h₁ h₂ ↦ ?_) (fun h ht h' ↦ ?_)
   · rw [restrict_prod, glue_prod, glueProd_eq hM hS h _ _ _ i ht h₁ h₂, glueObjIso_hom,
       glueObjIso_hom, glueObjIso_inv]
-    erw [TauCeti.eqToHom_tensorHom_eqToHom]
+    rw [TauCeti.eqToHom_tensorHom_eqToHom]
     exact (eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)
   · rw [restrict_face, glue_face, glueFace_eq hM hS h _ _ i ht h', glueObjIso_hom,
       glueObjIso_inv]
@@ -224,7 +224,7 @@ theorem eq_glue (N : PartialFlowModule P C (⋃ i, S i))
     (fun h ht h₁ h₂ ↦ ?_) (fun h ht h' ↦ ?_)
   · rw [glue_prod]
     simp only [glueProd, glueObjIso_hom, glueObjIso_inv]
-    erw [TauCeti.eqToHom_tensorHom_eqToHom]
+    rw [TauCeti.eqToHom_tensorHom_eqToHom]
     exact (congr_arg_heq (fun N' : PartialFlowModule P C (S (glueIndex S ht)) ↦
       N'.prod h (mem_glueIndex ht) _ _) (hN _)).trans
       ((eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)).symm
