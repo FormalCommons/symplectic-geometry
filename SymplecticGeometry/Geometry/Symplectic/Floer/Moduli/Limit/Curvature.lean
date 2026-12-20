@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
@@ -40,6 +41,12 @@ curve that stays in it.
 * `Floer.JHSimplex.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup`: on a
   compact manifold the same bound holds with `C j` the `j`-th supremum of
   `Floer.JHSimplex.variation`.
+* `Floer.Trajectory.abs_sum_setIntegral_hamiltonianCurvature_le_variation`: on a compact
+  manifold, the integrated curvatures of the cylinders of a trajectory add up to at most
+  `σ.variation` in absolute value. The flow lines of the cylinders form a chain from the vertex
+  `n` to the vertex `0`, along which `∫ |ℓ_j'|` adds up to `1` in each coordinate
+  (`Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`), so the bound is taken over the
+  whole chain at once rather than cylinder by cylinder.
 
 ## References
 
@@ -166,6 +173,32 @@ theorem abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup [Compac
     σ.abs_fderivWithin_extend_H_le_iSup
 
 end JHSimplex
+
+namespace Trajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- On a compact manifold, the integrals over `ℝ × [0, 1]` of the curvature of the perturbation
+`K = G dt` of each cylinder of a Floer trajectory `x`, along the map `x.cylinderMap i` of that
+cylinder, add up to at most `σ.variation` in absolute value. -/
+theorem abs_sum_setIntegral_hamiltonianCurvature_le_variation [CompactSpace M]
+    (x : Trajectory σ p q) :
+    |∑ i, ∫ z in univ ×ˢ Icc 0 1,
+      ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) z
+        (x.cylinderMap i z)| ≤ σ.variation := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans <| (Finset.sum_le_sum fun i _ ↦
+    σ.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup (x.flowLine i)
+      (x.cylinderMap i)).trans_eq ?_
+  rw [Finset.sum_comm, JHSimplex.variation_def]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [← Finset.mul_sum, SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one _
+    x.startVertex_flowLine_zero x.startVertex_flowLine_succ x.endVertex_flowLine_last, mul_one]
+
+end Trajectory
 
 end Floer
 
