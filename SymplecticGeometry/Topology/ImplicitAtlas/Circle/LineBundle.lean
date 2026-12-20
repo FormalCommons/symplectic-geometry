@@ -16,7 +16,6 @@ import SymplecticGeometry.Topology.FiberBundle.Associated.Torsor
 import TauCeti.Topology.VectorBundle.SphereBundle.Associated
 public import TauCeti.Topology.VectorBundle.Associated.BaseMap
 public import TauCeti.Topology.VectorBundle.Associated.Metric
-import TauCeti.Topology.VectorBundle.EulerClass
 
 /-!
 # The line bundle of the Borel construction
@@ -321,6 +320,14 @@ theorem continuous_lineBundleMap (f : P ⟶ Q) : Continuous (lineBundleMap f) :=
   rw [lineBundleMap_def]
   exact AssociatedBundle.continuous_totalSpaceBaseMap _
     (OrbitFiber.continuous_map _ _ (continuous_totalSpaceMulActionHom f))
+
+/-- The map of total spaces given by the fibrewise real isomorphisms underlying
+`lineBundleMapEquiv f`, over `orbitSpaceMap f`, is continuous: it is `lineBundleMap f`. -/
+theorem continuous_lineBundleMapEquiv (f : P ⟶ Q) :
+    Continuous fun v : TotalSpace (ULift.{u} ℂ) (lineBundle P) ↦
+      TotalSpace.mk' (ULift.{u} ℂ) (E := lineBundle Q) (orbitSpaceMap f v.proj)
+        ((lineBundleMapEquiv f v.proj).restrictScalars ℝ v.snd) :=
+  (continuous_lineBundleMap f).congr fun v ↦ lineBundleMap_eq_lineBundleMapEquiv f v
 
 /-- The identity of a circle pair induces the identity of its Borel line bundle. -/
 @[simp]
