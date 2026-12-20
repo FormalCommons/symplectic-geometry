@@ -329,8 +329,6 @@ theorem isCompact_range_abs_fderivWithin_extend_H [CompactSpace M] (σ : JHSimpl
     IsCompact (range fun p : orderPolytope (Fin n) × ℝ × M ↦
       |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z p.2.1 p.2.2) 0)
         (orderPolytope (Fin n)) p.1 (Pi.single j 1)|) := by
-  have : CompactSpace (orderPolytope (Fin n)) :=
-    isCompact_iff_compactSpace.1 isCompact_orderPolytope
   have h := Function.Periodic.isCompact_range_uncurry (X := orderPolytope (Fin n) × M) (c := 1)
     (f := fun t q ↦ |fderivWithin ℝ (Function.extend Subtype.val (fun z ↦ σ.H z t q.2) 0)
       (orderPolytope (Fin n)) q.1 (Pi.single j 1)|)
