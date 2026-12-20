@@ -167,10 +167,8 @@ private lemma segmentColumnSuccIso_hom_comp_closedStratumBoundaryToSegmentCompl 
         ⟨lt_of_le_of_lt (show σ x.val ≤ s from hx.1) hst, hx.2⟩)),
     StratumLines.coboundaryToTop_def]
   congr 1
-  exact TopPair.eq_inclusionToCompl _ _ (by
-    rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
-      stratumPairToBoundary_fst, TopPair.inclusionToCompl_fst]
-    exact TopCat.ext fun _ ↦ rfl)
+  rw [stratumPairToBoundary_comp_inclusionToCompl]
+  exact stratumPairAlongMap_comp_inclusionToCompl (σ := (Iic t).restrictPreimage σ) ..
 
 private lemma ιTotal_closedStratumBoundaryToSegmentCompl_f_zero (q : ℕ) :
     (Klt).ιTotal (ComplexShape.down ℕ) 0 q q (zero_add q) ≫
