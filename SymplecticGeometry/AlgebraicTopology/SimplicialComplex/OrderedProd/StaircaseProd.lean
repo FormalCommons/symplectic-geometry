@@ -56,6 +56,8 @@ operator commutes with the relabellings of the vertices along `linearExtensionEq
   `TauCeti.IntervalDiagram.isChain_image_ofLinearExtension_staircaseFlag`,
   `TauCeti.IntervalDiagram.image_ofLinearExtension_staircaseFlag_subset` and
   `TauCeti.IntervalDiagram.card_image_ofLinearExtension_staircaseFlag` describe those.
+* `SymplecticGeometry.image_fst_snd_mem_support_of_mem_support_staircaseProd`:
+  the projections of a set in the support of `f ⊠ g` lie in the supports of `f` and `g`.
 * `SymplecticGeometry.staircaseProd_apply_staircaseFlag`: the coefficient of `f ⊠ g` at the
   transported staircase flag of `s` and `t` along the shuffle `c` is
   `f s * g t * sign c.shufflePerm`. A set in the supports of the terms of two pairs `(s, t)` and
@@ -402,6 +404,24 @@ theorem eq_and_eq_of_mem_support_staircaseProdFinset {s s' : Finset α} {t t' : 
       (IsChain.image_fst_eq_of_card_add_one_eq hc hst' ht' (by omega)),
     (IsChain.image_snd_eq_of_card_add_one_eq hc hst hs (by omega)).symm.trans
       (IsChain.image_snd_eq_of_card_add_one_eq hc hst' hs' (by omega))⟩
+
+/-- The projections of each set `ρ` in the support of the signed staircase product of
+`f : Finset α →₀ ℤ` and `g : Finset β →₀ ℤ`, read through `ofLex`, lie in the supports of `f` and
+of `g`: `ρ` is a chain of a grid `s ×ˢ t` with as many elements as such a chain can have, so it
+projects onto `s` and onto `t` (`IsChain.image_fst_eq_of_card_add_one_eq`). -/
+theorem image_fst_snd_mem_support_of_mem_support_staircaseProd
+    {f : Finset α →₀ ℤ} {g : Finset β →₀ ℤ} {ρ : Finset (α ×ₗ β)}
+    (hρ : ρ ∈ (staircaseProd f g).support) :
+    (ρ.image ofLex).image Prod.fst ∈ f.support ∧ (ρ.image ofLex).image Prod.snd ∈ g.support := by
+  obtain ⟨s, hs, t, ht, hρ'⟩ :=
+    exists_mem_support_staircaseProdFinset_of_mem_support_staircaseProd hρ
+  obtain ⟨hs₀, ht₀⟩ := nonempty_and_nonempty_of_mem_support_staircaseProdFinset hρ'
+  obtain ⟨hc, hst, hcard⟩ :=
+    isChain_image_ofLex_and_subset_and_card_of_mem_support_staircaseProdFinset hρ'
+  have hcard₀ : #(ρ.image ofLex) = #ρ := card_image_of_injective ρ ofLex.injective
+  rw [IsChain.image_fst_eq_of_card_add_one_eq hc hst ht₀ (by omega),
+    IsChain.image_snd_eq_of_card_add_one_eq hc hst hs₀ (by omega)]
+  exact ⟨hs, ht⟩
 
 /-- The coefficients of the signed staircase product at the staircase flags: the value of
 `f ⊠ g` at the staircase flag of `s` and `t` along the `(k, l)`-shuffle `c`, carried to
