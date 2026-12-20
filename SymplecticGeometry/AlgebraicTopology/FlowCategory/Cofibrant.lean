@@ -933,7 +933,7 @@ theorem face_comp_cylinderFace_eq {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk :
   by_cases h' : t₂ ∈ (M.extend hS).support IsZero
   · rw [cylinderFace_def, cylinderFace_def, ← Category.assoc, ← Category.assoc,
       FlowModule.face_comp_boundaryFace_eq hjk h₁ h₂ h₃ h₄ h']
-  · exact (not_not.1 fun hz ↦ h' ((M.extend hS).subset_support IsZero hz)).eq_of_src _ _
+  · exact ((M.extend hS).empty_obj_of_notMem_support IsZero h').eq_of_src _ _
 
 end PartialFlowModule.Hom
 

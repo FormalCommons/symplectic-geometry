@@ -1065,9 +1065,9 @@ lemma isLeast_support :
 
 /-- The support is empty exactly when every object of `W` is `empty`. -/
 lemma support_eq_empty_iff : W.support empty = ∅ ↔ ∀ t, empty (W.obj t) := by
-  refine ⟨fun h t ↦ by_contra fun ht ↦ ?_, fun h ↦ Set.subset_empty_iff.1 <|
-    W.support_subset empty (fun t ht ↦ (ht (h t)).elim) (fun _ h₁ _ ↦ h₁) (fun _ h' ↦ h')⟩
-  simpa [h] using W.subset_support empty ht
+  refine ⟨fun h t ↦ W.empty_obj_of_notMem_support empty (by simp [h]), fun h ↦
+    Set.subset_empty_iff.1 <|
+      W.support_subset empty (fun t ht ↦ (ht (h t)).elim) (fun _ h₁ _ ↦ h₁) (fun _ h' ↦ h')⟩
 
 /-- A triple over the pulled-back generators is in the support of the pulled-back flow module
 `W.pullback f` if and only if its image under `f` is in the support of `W`. -/
