@@ -7,8 +7,8 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Basic
 public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
-import TauCeti.Topology.VectorBundle.Orientation.ThomClass
-import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
+public import SymplecticGeometry.Topology.VectorBundle.Orientation.ThomClass.IntCast
+public import TauCeti.Topology.VectorBundle.Orientation.Complex.EulerClass
 import TauCeti.Topology.VectorBundle.Thom.Homology
 
 /-!
@@ -31,41 +31,57 @@ composites; Thom classes pull back along it
 
 Cocycles representing a class are not unique, so choosing one for each circle pair would not be
 natural. Instead one cocycle is chosen for the one-point circle pair
-`SymplecticGeometry.CirclePair.point`, which is terminal: a Thom class there exists by Tau Ceti's
-`TauCeti.VectorBundleOrientation.exists_isThomClass` for the orientation
-`TauCeti.VectorBundleOrientation.complex` of a complex bundle, and it is the class of a cocycle
-`SymplecticGeometry.circleBorel.pointThomCocycle K`. The Thom cocycle
-`SymplecticGeometry.circleBorel.thomCocycle K P` is its pull-back along `thomPairMap` of the
-morphism `SymplecticGeometry.CirclePair.toPoint P`. Its class is a Thom class since Thom classes
-pull back to Thom classes, and it is natural on the nose
+`SymplecticGeometry.CirclePair.point`, which is terminal. The class it represents is not a
+choice: it is the canonical Thom class over `K`
+(`TauCeti.VectorBundleOrientation.canonicalThomClassIntCast`, the image over `K` of the integral
+canonical Thom class) of the complex orientation
+`SymplecticGeometry.circleBorel.lineBundleOrientation`, which is Tau Ceti's
+`TauCeti.VectorBundleOrientation.complex` reindexed to `Fin (finrank ℝ (ULift ℂ))`. Only the
+cocycle `SymplecticGeometry.circleBorel.pointThomCocycle K` representing it is chosen. The Thom
+cocycle `SymplecticGeometry.circleBorel.thomCocycle K P` is its pull-back along `thomPairMap` of
+the morphism `SymplecticGeometry.CirclePair.toPoint P`. It is natural on the nose
 (`SymplecticGeometry.circleBorel.cyclesMap_thomCocycle`): for `f : P ⟶ Q`, the composite of `f`
 with the morphism from `Q` to the point is the morphism from `P` to the point, and `thomPairMap`
-respects composites.
+respects composites. Its class is again the canonical Thom class over `K` of the complex
+orientation (`SymplecticGeometry.circleBorel.homologyπ_thomCocycle`), since the maps of Borel line
+bundles are complex linear on fibres, so preserve the complex orientation
+(`SymplecticGeometry.circleBorel.map_lineBundleMapEquiv_lineBundleOrientation`), and the
+canonical Thom class pulls back along orientation-preserving bundle maps.
 
-The class of `thomCocycle K P` is a Thom class, but which one is a choice made once, at the point;
-the Euler class (`TauCeti.eulerClass`) of the Borel line bundle that goes with these cocycles is
-the Euler class of this class.
+So the Euler class (`TauCeti.eulerClass`) of the Borel line bundle, taken of the class of the Thom
+cocycle, is the image over `K` of Tau Ceti's integral Euler class `TauCeti.complexEulerClass` of
+the complex line bundle (`SymplecticGeometry.circleBorel.eulerClass_thomCocycle`), by
+`TauCeti.VectorBundleOrientation.eulerClass_canonicalThomClassIntCast`. In Milnor and Stasheff's
+§14, the top Chern class of a complex bundle is defined as this Euler class, so for a line bundle
+it is the first Chern class.
 
 ## Main definitions
 
 * `SymplecticGeometry.circleBorel.thomPairMap`: the map of Thom pairs of Borel line bundles
   induced by an equivariant map of circle pairs.
+* `SymplecticGeometry.circleBorel.lineBundleOrientation`: the complex orientation of the Borel
+  line bundle, indexed by its real rank.
 * `SymplecticGeometry.circleBorel.thomCocycle`: the Thom cocycle of the Borel line bundle.
 
 ## Main results
 
-* `SymplecticGeometry.circleBorel.isThomClass_thomCocycle`: its class is a Thom class.
+* `SymplecticGeometry.circleBorel.homologyπ_thomCocycle`: its class is the canonical Thom class
+  over `K` of the complex orientation; so it is a Thom class
+  (`SymplecticGeometry.circleBorel.isThomClass_thomCocycle`).
 * `SymplecticGeometry.circleBorel.cyclesMap_thomCocycle`: it is natural in equivariant maps, and
   `SymplecticGeometry.circleBorel.singularCochainComplexMap_f_iCycles_thomCocycle` says the same
   of the underlying cochains.
 * `SymplecticGeometry.circleBorel.singularCohomologyMap_eulerClass_thomCocycle`: the Euler class
   of the Borel line bundle, taken of the class of the Thom cocycle, is natural in equivariant maps,
   by Tau Ceti's `TauCeti.eulerClass_thomPairMapOfFiberwise`.
+* `SymplecticGeometry.circleBorel.eulerClass_thomCocycle`: that Euler class is the image over `K`
+  of the integral Euler class `TauCeti.complexEulerClass` of the complex line bundle.
 
 ## References
 
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
-  Princeton (1974), §9 and §10 (the Thom class and its naturality under bundle maps).
+  Princeton (1974), §9 and §10 (the Thom class and its naturality under bundle maps), §14 (the
+  top Chern class of a complex bundle as the Euler class of its canonical orientation).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016] (equivariant homology
   through the Borel construction).
@@ -152,30 +168,59 @@ theorem _root_.TauCeti.IsThomClass.singularCohomologyMap_thomPairMap {C : Type*}
   apply IsThomClass.thomPairMapOfFiberwise
   exact hc
 
+/-- **The complex orientation of the Borel line bundle**: Tau Ceti's canonical orientation
+`TauCeti.VectorBundleOrientation.complex` of `lineBundle P` as a complex line bundle, reindexed
+from `Fin (2 * finrank ℂ (ULift ℂ))` to `Fin (finrank ℝ (ULift ℂ))`, so that it orients the real
+rank of the bundle, the degree of its Thom classes. -/
+def lineBundleOrientation (P : CirclePair.{u}) :
+    VectorBundleOrientation (ULift.{u} ℂ) (lineBundle P) (Fin (finrank ℝ (ULift.{u} ℂ))) :=
+  VectorBundleOrientation.reindex (finCongr finrank_real_eq_two_mul_finrank_complex.symm)
+    (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P))
+
+/-- The complex orientation of the Borel line bundle is Tau Ceti's canonical orientation of a
+complex vector bundle, reindexed to `Fin (finrank ℝ (ULift ℂ))`. -/
+theorem lineBundleOrientation_def (P : CirclePair.{u}) :
+    lineBundleOrientation P =
+      VectorBundleOrientation.reindex (finCongr finrank_real_eq_two_mul_finrank_complex.symm)
+        (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P)) :=
+  (rfl)
+
+/-- **The maps of Borel line bundles preserve the complex orientation.** For an equivariant map
+of circle pairs `f : P ⟶ Q`, the real isomorphism underlying `lineBundleMapEquiv f b` carries the
+complex orientation of the fibre of `lineBundle P` over `b` to that of the fibre of
+`lineBundle Q` over `orbitSpaceMap f b`, since it is complex linear. -/
+theorem map_lineBundleMapEquiv_lineBundleOrientation (f : P ⟶ Q)
+    (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    Orientation.map (Fin (finrank ℝ (ULift.{u} ℂ)))
+        ((lineBundleMapEquiv f b).restrictScalars ℝ).toLinearEquiv (lineBundleOrientation P b) =
+      lineBundleOrientation Q (orbitSpaceMap f b) := by
+  rw [lineBundleOrientation_def, lineBundleOrientation_def, VectorBundleOrientation.reindex_apply,
+    VectorBundleOrientation.reindex_apply, Orientation.map_reindex]
+  exact congrArg (Orientation.reindex ℝ _ _)
+    (VectorBundleOrientation.map_complex_same (lineBundleMapEquiv f b).toLinearEquiv)
+
 variable (K : Type u) [CommRing K]
 
-/-- The Borel line bundle of the one-point circle pair has a cocycle whose class is a Thom class:
-a Thom class exists for the complex orientation (`TauCeti.VectorBundleOrientation.complex`), and
-every class is the class of a cocycle. -/
-private theorem exists_isThomClass_homologyπ_point :
-    ∃ φ : ((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
-        (ModuleCat.of K K) K (ModuleCat.of K K)).cycles (finrank ℝ (ULift.{u} ℂ)),
-      IsThomClass (ULift.{u} ℂ) (lineBundle CirclePair.point)
-        (((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
-          (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ)) φ) := by
-  obtain ⟨u, hu⟩ := VectorBundleOrientation.exists_isThomClass
-    (by rw [Fintype.card_fin, finrank_real_eq_two_mul_finrank_complex])
-    (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle CirclePair.point)) K
-  obtain ⟨φ, rfl⟩ := HomologicalComplex.moduleCat_homologyπ_surjective _ _ u
-  exact ⟨φ, hu⟩
-
 /-- A cocycle of the Thom pair of the Borel line bundle of the one-point circle pair, of degree
-`finrank ℝ (ULift ℂ)`, that is `2`, whose class is a Thom class (`isThomClass_pointThomCocycle`).
-It is chosen once; the cocycles `thomCocycle K P` of all circle pairs are its pull-backs. -/
+`finrank ℝ (ULift ℂ)`, that is `2`, whose class is the Thom class over `K` of the complex
+orientation (`homologyπ_pointThomCocycle`). It is chosen once; the cocycles `thomCocycle K P` of
+all circle pairs are its pull-backs. -/
 def pointThomCocycle :
     ((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
       (ModuleCat.of K K) K (ModuleCat.of K K)).cycles (finrank ℝ (ULift.{u} ℂ)) :=
-  (exists_isThomClass_homologyπ_point K).choose
+  (HomologicalComplex.moduleCat_homologyπ_surjective _ _
+    ((lineBundleOrientation CirclePair.point).canonicalThomClassIntCast K rfl)).choose
+
+/-- **The class of `pointThomCocycle K` is the Thom class of the complex orientation**: the
+canonical Thom class over `K` (`TauCeti.VectorBundleOrientation.canonicalThomClassIntCast`) of
+the complex orientation of the Borel line bundle of the one-point circle pair. -/
+theorem homologyπ_pointThomCocycle :
+    ((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
+        (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ))
+        (pointThomCocycle K) =
+      (lineBundleOrientation CirclePair.point).canonicalThomClassIntCast K rfl :=
+  (HomologicalComplex.moduleCat_homologyπ_surjective _ _
+    ((lineBundleOrientation CirclePair.point).canonicalThomClassIntCast K rfl)).choose_spec
 
 /-- The class of `pointThomCocycle K` is a Thom class of the Borel line bundle of the one-point
 circle pair. -/
@@ -183,8 +228,9 @@ theorem isThomClass_pointThomCocycle :
     IsThomClass (ULift.{u} ℂ) (lineBundle CirclePair.point)
       (((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
         (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ))
-        (pointThomCocycle K)) :=
-  (exists_isThomClass_homologyπ_point K).choose_spec
+        (pointThomCocycle K)) := by
+  rw [homologyπ_pointThomCocycle]
+  exact VectorBundleOrientation.isThomClass_canonicalThomClassIntCast K _ rfl
 
 /-- **The Thom cocycle of the Borel line bundle** of a circle pair `P`, with coefficients in a
 commutative ring `K`: the pull-back of `pointThomCocycle K` along the map of Thom pairs
@@ -213,15 +259,30 @@ theorem thomCocycle_point : thomCocycle K CirclePair.point = pointThomCocycle K 
   rw [thomCocycle_def, CirclePair.toPoint_point, thomPairMap_id,
     TopPair.singularCochainComplexMap_id, HomologicalComplex.cyclesMap_id, ModuleCat.id_apply]
 
+/-- **The class of the Thom cocycle is the Thom class of the complex orientation**: the canonical
+Thom class over `K` (`TauCeti.VectorBundleOrientation.canonicalThomClassIntCast`) of the complex
+orientation `lineBundleOrientation P` of the Borel line bundle. The maps of Thom pairs pull the
+class of `pointThomCocycle K` back to it, since they preserve the complex orientation. -/
+theorem homologyπ_thomCocycle (P : CirclePair.{u}) :
+    ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+        (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ))
+        (thomCocycle K P) =
+      (lineBundleOrientation P).canonicalThomClassIntCast K rfl := by
+  rw [thomCocycle_def, ← ConcreteCategory.comp_apply, ← HomologicalComplex.homologyπ_naturality,
+    ConcreteCategory.comp_apply, homologyπ_pointThomCocycle]
+  rw [thomPairMap_def]
+  exact
+    VectorBundleOrientation.singularCohomologyMap_thomPairMapOfFiberwise_canonicalThomClassIntCast
+    K _ rfl _ rfl _ fun b ↦ map_lineBundleMapEquiv_lineBundleOrientation _ b
+
 /-- **The class of the Thom cocycle is a Thom class** of the Borel line bundle. -/
 theorem isThomClass_thomCocycle (P : CirclePair.{u}) :
     IsThomClass (ULift.{u} ℂ) (lineBundle P)
       (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
         (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ (finrank ℝ (ULift.{u} ℂ))
         (thomCocycle K P)) := by
-  rw [thomCocycle_def, ← ConcreteCategory.comp_apply, ← HomologicalComplex.homologyπ_naturality,
-    ConcreteCategory.comp_apply]
-  exact (isThomClass_pointThomCocycle K).singularCohomologyMap_thomPairMap _
+  rw [homologyπ_thomCocycle]
+  exact VectorBundleOrientation.isThomClass_canonicalThomClassIntCast K _ rfl
 
 /-- **Naturality of the Thom cocycle.** For an equivariant map of circle pairs `f : P ⟶ Q`, the
 pull-back of the Thom cocycle of `Q` along the map of Thom pairs `thomPairMap f` is the Thom
@@ -267,6 +328,36 @@ theorem singularCohomologyMap_eulerClass_thomCocycle (f : P ⟶ Q) :
   rw [← ConcreteCategory.comp_apply, ← h, ConcreteCategory.comp_apply, ← cyclesMap_thomCocycle K f,
     ← ConcreteCategory.comp_apply _ (HomologicalComplex.homologyπ _ _),
     ← HomologicalComplex.homologyπ_naturality, ConcreteCategory.comp_apply]
+
+/-- **The Euler class of the Thom cocycle is the Euler class of the complex line bundle.** The
+Euler class (`TauCeti.eulerClass`, with coefficients `K`) of the Borel line bundle, taken of the
+class of `thomCocycle K P`, is the image over `K` of Tau Ceti's integral Euler class
+`TauCeti.complexEulerClass` of `lineBundle P` as a complex line bundle, read in the degree
+`finrank ℝ (ULift ℂ) = 2` of the Thom cocycle. -/
+theorem eulerClass_thomCocycle (P : CirclePair.{u}) :
+    eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) (ULift.{u} ℂ) (lineBundle P) _
+        (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+          (ModuleCat.of K K) K (ModuleCat.of K K)).homologyπ _ (thomCocycle K P)) =
+      (by simp : 2 * 0 + 2 = finrank ℝ (ULift.{u} ℂ)) ▸
+        ((TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P))).singularCohomologyIntCast
+          K (2 * 0 + 2) (complexEulerClass (ULift.{u} ℂ) (lineBundle P) (by simp)) :
+          (TopCat.of (MulAction.orbitRel.Quotient Circle (totalSpace P))).singularCohomology
+            (ModuleCat.of K K) K (ModuleCat.of K K) (2 * 0 + 2)) := by
+  have h₁ : 2 * finrank ℂ (ULift.{u} ℂ) = 2 * 0 + 2 := by simp
+  have h₂ : 2 * 0 + 2 = finrank ℝ (ULift.{u} ℂ) := by simp
+  have ho : lineBundleOrientation P = VectorBundleOrientation.reindex (finCongr h₂)
+      (VectorBundleOrientation.reindex (finCongr h₁)
+        (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P))) := by
+    rw [lineBundleOrientation_def, ← VectorBundleOrientation.reindex_trans]
+    rfl
+  rw [homologyπ_thomCocycle]
+  -- Transport the orientation to `Fin (2 * 0 + 2)`, where Tau Ceti's complex Euler class lives.
+  have := VectorBundleOrientation.eulerClass_canonicalThomClassIntCast_reindex_finCongr K
+    (VectorBundleOrientation.reindex (finCongr h₁)
+      (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle P))) (by simp) h₂
+  rw [← ho] at this
+  rw [this, complexEulerClass_def,
+    ← VectorBundleOrientation.eulerClass_canonicalThomClassIntCast K _ (n := 2 * 0 + 1)]
 
 /-- The degree `finrank ℝ (ULift ℂ)` of the Thom cocycle is `2`. -/
 example : finrank ℝ (ULift.{u} ℂ) = 2 := by simp
