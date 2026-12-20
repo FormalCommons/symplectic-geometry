@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.MeasureTheory.Integral.Prod.Basic
 
 /-!
 # The curvature along a flow line on the simplex
@@ -141,15 +142,12 @@ theorem integrableOn_hamiltonianCurvature_flowLineHamiltonian (σ : JHSimplex ω
     IntegrableOn (fun z ↦ ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian ℓ) z (u z))
       (univ ×ˢ Icc 0 1) := by
   obtain ⟨c, hc⟩ := σ.exists_hamiltonianCurvature_flowLineHamiltonian_eq_zero ℓ
-  refine IntegrableOn.of_forall_sdiff_eq_zero
-    ((ω.continuous_hamiltonianCurvature_zero_left_comp
-      ((σ.contMDiff_flowLineHamiltonian ℓ).of_le (by simp)) hu).continuousOn.integrableOn_compact
-      ((isCompact_Icc (a := -c) (b := c)).prod (isCompact_Icc (a := (0 : ℝ)) (b := 1))))
-    (MeasurableSet.univ.prod measurableSet_Icc) ?_
-  rintro z ⟨⟨-, hz₂⟩, hz⟩
-  refine hc z (not_lt.1 fun h ↦ hz ⟨⟨?_, ?_⟩, hz₂⟩) _
-  · linarith [neg_abs_le z.1]
-  · linarith [le_abs_self z.1]
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
+  exact integrable_prod_restrict_of_continuous
+    (ω.continuous_hamiltonianCurvature_zero_left_comp
+      ((σ.contMDiff_flowLineHamiltonian ℓ).of_le (by simp)) hu)
+    (isCompact_Icc (a := -c) (b := c)) isCompact_Icc
+    fun s t _ hs ↦ hc (s, t) (not_lt.1 fun h ↦ hs (abs_le.1 h.le)) _
 
 /-- If `|∂_j H (x, t, y)| ≤ C j` for all `j`, `x`, `t` and `y`, then for every map `u` of the
 cylinder the integral over `ℝ × [0, 1]` of the curvature of `K = G dt` along `u` is at most

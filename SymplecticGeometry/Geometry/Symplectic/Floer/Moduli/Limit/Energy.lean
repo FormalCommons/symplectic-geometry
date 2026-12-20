@@ -240,15 +240,9 @@ theorem cylinderEnergy_eq_action_sub_action_sub_area (i : Fin (x.domain.length +
           (σ.flowLineHamiltonian (x.flowLine i)) z (x.cylinderMap i z) := by
   have hω : ω.IsSymplectic := ⟨(SmoothForm.isClosed_def ω).2 hdσ, σ.isNondegenerate⟩
   -- The Hamiltonian along the flow line is that of a vertex outside `[-c₀, c₀]`.
-  obtain ⟨c₀, hK₀, hK₁⟩ : ∃ c₀ : ℝ,
-      (∀ z : ℝ × ℝ, z.1 ≤ -c₀ → σ.flowLineHamiltonian (x.flowLine i) z =
-        -σ.vertexH (x.orbit i.castSucc).1 z.2) ∧
-      ∀ z : ℝ × ℝ, c₀ ≤ z.1 → σ.flowLineHamiltonian (x.flowLine i) z =
-        -σ.vertexH (x.orbit i.succ).1 z.2 := by
-    obtain ⟨a, ha⟩ := Filter.eventually_atBot.1 (x.eventually_flowLineHamiltonian_eq_atBot i)
-    obtain ⟨b, hb⟩ := Filter.eventually_atTop.1 (x.eventually_flowLineHamiltonian_eq_atTop i)
-    exact ⟨max (-a) b, fun z hz ↦ ha z.1 (by linarith [le_max_left (-a) b]) z.2,
-      fun z hz ↦ hb z.1 ((le_max_right _ _).trans hz) z.2⟩
+  obtain ⟨c₀, hK₀, hK₁⟩ := σ.exists_flowLineHamiltonian_eq_neg_vertexH (x.flowLine i)
+  rw [← x.fst_orbit_castSucc] at hK₀
+  rw [← x.fst_orbit_succ] at hK₁
   have key := DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist
     (H₀ := σ.vertexH (x.orbit i.castSucc).1) (H₁ := σ.vertexH (x.orbit i.succ).1)
     σ.isNondegenerate harea (σ.contMDiff_hamiltonianVectorField_neg_vertexH _)
