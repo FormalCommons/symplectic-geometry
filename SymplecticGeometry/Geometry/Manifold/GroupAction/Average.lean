@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Geometry.Manifold.Algebra.SMul
 public import TauCeti.RepresentationTheory.Compact.Haar
-public import Mathlib.Analysis.Complex.Circle
 import TauCeti.MeasureTheory.Integral.ContinuousMap
 import TauCeti.Geometry.Manifold.ContMDiff.ParametricIntegral.Basic
 
@@ -124,50 +123,6 @@ theorem _root_.Continuous.orbitAverage [TopologicalSpace M] [ContinuousSMul G M]
     (hf : Continuous f) : Continuous (orbitAverage G f) := by
   simpa only [← orbitAverage_def] using TauCeti.continuous_parametric_integral_of_compactSpace
     (haarProb G) (f := fun x a ↦ f (a • x)) (hf.comp (continuous_smul.comp continuous_swap))
-
-section Twisted
-
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-
-/-- The orbit average of `f : M → E` twisted by a character `χ : G →* Circle`: the function
-`x ↦ ∫ a, χ a⁻¹ • f (a • x) ∂haarProb G`. It is equivariant of weight `χ`
-(`twistedOrbitAverage_smul`), and it is `f` at a point along whose orbit `f` already is
-(`twistedOrbitAverage_eq_of_smul_eq`). For the trivial character it is `orbitAverage G f`. -/
-def twistedOrbitAverage (χ : G →* Circle) (f : M → E) : M → E :=
-  fun x ↦ ∫ a, (χ a⁻¹ : ℂ) • f (a • x) ∂haarProb G
-
-theorem twistedOrbitAverage_def (χ : G →* Circle) (f : M → E) (x : M) :
-    twistedOrbitAverage χ f x = ∫ a, (χ a⁻¹ : ℂ) • f (a • x) ∂haarProb G := (rfl)
-
-/-- The twisted orbit average is equivariant of weight `χ`. -/
-theorem twistedOrbitAverage_smul (χ : G →* Circle) (f : M → E) (g : G) (x : M) :
-    twistedOrbitAverage χ f (g • x) = (χ g : ℂ) • twistedOrbitAverage χ f x := by
-  rw [twistedOrbitAverage_def, twistedOrbitAverage_def, ← integral_smul,
-    ← integral_mul_right_eq_self (fun a ↦ (χ g : ℂ) • (χ a⁻¹ : ℂ) • f (a • x)) g]
-  congr 1
-  ext a
-  rw [mul_smul, smul_smul (χ g : ℂ), ← Circle.coe_mul, ← map_mul, mul_inv_rev,
-    mul_inv_cancel_left]
-
-/-- If `f` is equivariant of weight `χ` along the orbit of `x`, then its twisted orbit average
-takes the value `f x` at `x`. -/
-theorem twistedOrbitAverage_eq_of_smul_eq [CompleteSpace E] {χ : G →* Circle} {f : M → E}
-    {x : M} (hf : ∀ g : G, f (g • x) = (χ g : ℂ) • f x) :
-    twistedOrbitAverage χ f x = f x := by
-  simp [twistedOrbitAverage_def, hf, smul_smul]
-
-/-- For a continuous action and a continuous character, the twisted orbit average of a continuous
-function is continuous. -/
-theorem _root_.Continuous.twistedOrbitAverage [TopologicalSpace M] [ContinuousSMul G M]
-    {χ : G →* Circle} (hχ : Continuous χ) {f : M → E} (hf : Continuous f) :
-    Continuous (twistedOrbitAverage χ f) := by
-  simpa only [← twistedOrbitAverage_def] using
-    TauCeti.continuous_parametric_integral_of_compactSpace (haarProb G)
-      (f := fun x a ↦ (χ a⁻¹ : ℂ) • f (a • x))
-      (((continuous_subtypeVal.comp (hχ.comp continuous_inv)).comp continuous_snd).smul
-        (hf.comp (continuous_smul.comp continuous_swap)))
-
-end Twisted
 
 end SymplecticGeometry
 
