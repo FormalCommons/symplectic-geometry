@@ -111,11 +111,9 @@ interval `I`, the inclusion `D'[I] ⟶ mappingConeFunctor (φ.app I)` given on e
 `mappingCone.inr`. -/
 def intervalDiagramMappingConeInr : D' ⟶ intervalDiagramMappingCone φ where
   app I := (NatTrans.mappingConeInrShortComplex (φ.app I)).f
-  naturality I J f := by
-    ext K : 2
-    -- At `K`, this is the commutation of the inclusions `mappingCone.inr` with the map of mapping
-    -- cones, the second square of `mappingCone.triangleMap`.
-    exact ((mappingCone.triangleMap ((φ.app I).app K) ((φ.app J).app K) _ _ _).comm₂).symm
+  naturality _ _ f :=
+    (NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap _ _
+      (φ.naturality f).symm).symm
 
 /-- The component of `intervalDiagramMappingConeInr φ` at an interval `I` and a compact set `K`
 is `mappingCone.inr ((φ.app I).app K)`. -/
