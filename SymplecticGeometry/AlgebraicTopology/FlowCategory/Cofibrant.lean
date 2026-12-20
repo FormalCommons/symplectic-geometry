@@ -5,14 +5,22 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Monoidal
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
+import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
+import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import TauCeti.Algebra.Homology.Embedding.CochainComplex
+import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
 /-!
 # The boundary colimit of a flow module, and cofibrant flow modules
@@ -61,6 +69,13 @@ injective linear map, with projective cokernel.
   well-founded recursion along this relation.
 * `FlowModule.IsCofibrant W`: the cofibrant flow modules of cochain complexes of modules, and
   `FlowModule.isCofibrant_of_isZero`: a flow module whose objects are all zero is cofibrant.
+* `FlowModule.IsCofibrant.projective_boundaryColimit`: the boundary colimits of a cofibrant flow
+  module are projective in each degree, as the first terms of split short exact sequences.
+* `FlowModule.IsCofibrant.hasLiftingProperty_boundaryInclusion`: at a triple whose object is
+  bounded above, the boundary inclusion of a cofibrant flow module has the left lifting property
+  with respect to every epimorphism of complexes that is a quasi-isomorphism, by
+  `CochainComplex.hasLiftingProperty_of_isStrictlyLE`. These lifts are those of the inductive
+  steps of [Pardon2016, Proposition 7.5.5].
 
 ## Implementation notes
 
@@ -364,6 +379,50 @@ example {R : Type v} [CommRing R] :
         prod_face_left _ _ _ _ := by simp
         prod_face_right _ _ _ _ := by simp } :=
   isCofibrant_of_isZero (P := P) fun _ ↦ isZero_zero _
+
+namespace IsCofibrant
+
+variable [∀ t : Triple P, HasColimit (W.boundaryDiagram IsZero t)] (hW : W.IsCofibrant)
+  (t : Triple P)
+
+include hW
+
+/-- The boundary colimit of a cofibrant flow module is projective in each degree: in degree `n`,
+the boundary inclusion is the first map of a short exact sequence whose third term, its cokernel,
+is projective, so the sequence splits and the boundary colimit is a retract of the projective
+`(W.obj t).X n`. -/
+theorem projective_boundaryColimit (n : ℤ) : Projective ((W.boundaryColimit IsZero t).X n) := by
+  have := hW.mono_boundaryInclusion t n
+  let S := ShortComplex.mk _ _ (cokernel.condition ((W.boundaryInclusion IsZero t).f n))
+  have hS : S.ShortExact := .mk' (S.exact_of_g_is_cokernel (cokernelIsCokernel _)) inferInstance
+    inferInstance
+  exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _) hS
+    (hW.projective_obj t n) (hW.projective_cokernel t n)
+
+/-- The boundary inclusion of a cofibrant flow module at a triple `t` whose object `W.obj t` is
+bounded above has the left lifting property with respect to every morphism of complexes that
+is an epimorphism and a quasi-isomorphism. Its cokernel is a quotient of `W.obj t`, hence
+bounded above, and projective in each degree, so
+`CochainComplex.hasLiftingProperty_of_isStrictlyLE` applies. -/
+theorem hasLiftingProperty_boundaryInclusion {X Y : CochainComplex (ModuleCat.{w} R) ℤ}
+    (p : X ⟶ Y) [Epi p] [QuasiIso p] (d : ℤ) [(W.obj t).IsStrictlyLE d] :
+    HasLiftingProperty (W.boundaryInclusion IsZero t) p := by
+  let i := W.boundaryInclusion IsZero t
+  have : Mono i := HomologicalComplex.mono_of_mono_f _ (hW.mono_boundaryInclusion t)
+  -- in each degree, the cokernel of `i` is the cokernel of `i.f n`
+  have hQ (n : ℤ) : IsColimit (CokernelCofork.ofπ ((cokernel.π i).f n)
+      (by rw [← HomologicalComplex.comp_f, cokernel.condition, HomologicalComplex.zero_f])) :=
+    (CokernelCofork.isColimitMapCoconeEquiv _ _).toFun
+      (isColimitOfPreserves (HomologicalComplex.eval _ _ n) (cokernelIsCokernel i))
+  have (n : ℤ) : Projective ((cokernel i).X n) :=
+    .of_iso ((hQ n).coconePointUniqueUpToIso (cokernelIsCokernel (i.f n))).symm
+      (hW.projective_cokernel t n)
+  have (n : ℤ) : Epi ((cokernel.π i).f n) := Cofork.IsColimit.epi (hQ n)
+  have := CochainComplex.isStrictlyLE_of_epi (cokernel.π i) d
+  exact CochainComplex.hasLiftingProperty_of_isStrictlyLE i p (cokernelIsCokernel i)
+    (hπ := cokernel.condition i) d
+
+end IsCofibrant
 
 end Cofibrant
 
