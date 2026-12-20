@@ -522,7 +522,8 @@ theorem coe_invariantPushforwardObjEquiv_apply (hp : ∀ g y, p (ρ g y) = p y) 
 
 /-- The inclusion into `p_* F` of the invariant section that an element `s` of
 `invariantSubmodule` defines is `s`, read as a section of `F` over `p⁻¹ U`. -/
-theorem pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm
+theorem
+    pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm_apply
     (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) (s : e.invariantSubmodule p hp U) :
     (Sheaf.pushforwardObjObjIso p F U).hom ((e.invariantPushforwardι p hp).hom.app (op U)
       ((e.invariantPushforwardObjEquiv p hp U).symm s)) = s := by
