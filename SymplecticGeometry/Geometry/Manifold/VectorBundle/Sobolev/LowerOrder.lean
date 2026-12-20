@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Chart.Deriv
+public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ContMDiffSection
 
 /-!
 # Sobolev sections of order `k + 1` regarded as sections of order one
@@ -19,14 +20,22 @@ everywhere, the function assembled from the order-`k` components
 `TauCeti.SectionChartData.chartDerivDataL` of its weak derivative
 (`TauCeti.SectionChartData.sum_value_chartDerivDataL_ae_eq_chartDerivL_toOrderOne`). This lets a
 statement about the weak derivative at order one, such as its transformation on chart overlaps,
-be used at every order.
+be used at every order. Since a Sobolev section is determined by its chart data, the map is
+injective (`TauCeti.SectionChartData.toOrderOne_injective`), and for a finite bundle atlas it
+sends the Sobolev section of a `C^{k+1}` section to the Sobolev section of order one of the same
+section (`TauCeti.SobolevSection.toOrderOne_ofContMDiffSection`).
 
 The definition and the first lemma generalize the private `toOrderOne` and
 `chartValueL_toOrderOne` of Tau Ceti's
 `Geometry/Manifold/VectorBundle/Sobolev/FirstOrder/HigherOrder.lean` from the Sobolev
-sections of a finite bundle atlas to those of any chart data. The last lemma is the order-`k`
-counterpart of `TauCeti.SectionChartData.sum_value_chartDerivDataL_zero_ae_eq_chartDerivL`, and is
-proved in the same way, by uniqueness of weak derivatives.
+sections of a finite bundle atlas to those of any chart data.
+`TauCeti.SectionChartData.sum_value_chartDerivDataL_ae_eq_chartDerivL_toOrderOne` is the
+order-`k` counterpart of
+`TauCeti.SectionChartData.sum_value_chartDerivDataL_zero_ae_eq_chartDerivL`, and is proved in the
+same way, by uniqueness of weak derivatives.
+`TauCeti.SobolevSection.toOrderOne_ofContMDiffSection` is the counterpart of Tau Ceti's
+`TauCeti.SobolevSection.lowerOrdersL_ofContMDiffSection`, and is proved in the same way, by
+comparing chart data.
 
 ## Main definitions
 
@@ -38,6 +47,9 @@ proved in the same way, by uniqueness of weak derivatives.
 * `TauCeti.SectionChartData.chartValueL_toOrderOne`: the chart data are unchanged.
 * `TauCeti.SectionChartData.sum_value_chartDerivDataL_ae_eq_chartDerivL_toOrderOne`: the
   order-one weak derivative is assembled from the order-`k` components `chartDerivDataL`.
+* `TauCeti.SectionChartData.toOrderOne_injective`: the map is injective.
+* `TauCeti.SobolevSection.toOrderOne_ofContMDiffSection`: the map preserves the underlying
+  `C^{k+1}` section.
 -/
 
 public section
@@ -83,6 +95,13 @@ theorem chartValueL_toOrderOne (w : C.sobolevSections μ p (k + 1)) (i : Fin C.n
     C.chartValueL μ p 1 i (C.toOrderOne μ p k w) = C.chartValueL μ p (k + 1) i w := by
   rw [toOrderOne_def, chartValueL_lowerOrdersL, chartValueL_eqRec]
 
+/-- Regarding Sobolev sections of order `k + 1` as sections of order one is injective. -/
+theorem toOrderOne_injective : Function.Injective (C.toOrderOne μ p k) := fun w w' h ↦
+  eq_of_chartValueL_ae_eq fun i ↦ by
+    have := congrArg (fun v : C.sobolevSections μ p 1 ↦ C.chartValueL μ p 1 i v) h
+    simp only [chartValueL_toOrderOne] at this
+    rw [this]
+
 /-- Almost everywhere on the image of chart `i`, the function assembled from the order-`k`
 components `chartDerivDataL` of the weak derivative of a Sobolev section `w` of order `k + 1` is
 the order-one weak derivative `chartDerivL` of `w` regarded as a section of order one. -/
@@ -95,6 +114,36 @@ theorem sum_value_chartDerivDataL_ae_eq_chartDerivL_toOrderOne (i : Fin C.n)
   exact hDu.ae_eq (C.hasWeakFDerivOn_chartValueL μ p i (C.toOrderOne μ p k w))
 
 end SectionChartData
+
+namespace SobolevSection
+
+open scoped Manifold ContDiff
+
+variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E] {M : Type*} [TopologicalSpace M] [ChartedSpace E M]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+  {V : M → Type*} [TopologicalSpace (Bundle.TotalSpace F V)] [∀ x, AddCommGroup (V x)]
+  [∀ x, Module ℝ (V x)] [∀ x, TopologicalSpace (V x)] [FiberBundle F V] [VectorBundle ℝ F V]
+  (A : FiniteBundleAtlas E M F V) (μ : Measure E) [μ.IsAddHaarMeasure] (p : ℝ≥0∞) [Fact (1 ≤ p)]
+  (k : ℕ)
+
+/-- Regarding the Sobolev section of order `k + 1` of a `C^{k+1}` section `s` as a section of
+order one gives the Sobolev section of order one of `s`, regarded as a `C¹` section. -/
+theorem toOrderOne_ofContMDiffSection
+    [IsManifold 𝓘(ℝ, E) (1 : ℕ) M] [ContMDiffVectorBundle (1 : ℕ) F V 𝓘(ℝ, E)]
+    [IsManifold 𝓘(ℝ, E) (k + 1 : ℕ) M] [ContMDiffVectorBundle (k + 1 : ℕ) F V 𝓘(ℝ, E)]
+    (s : Cₛ^(k + 1 : ℕ)⟮𝓘(ℝ, E); F, V⟯) :
+    A.sectionChartData.toOrderOne μ p k (ofContMDiffSection A μ p (k + 1) s) =
+      ofContMDiffSection A μ p 1
+        ⟨s, s.contMDiff.of_le (by exact_mod_cast Nat.le_add_left 1 k)⟩ := by
+  refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦ ?_
+  have h₁ := chartValueL_ofContMDiffSection_ae A μ p 1
+    ⟨s, s.contMDiff.of_le (by exact_mod_cast Nat.le_add_left 1 k)⟩ i
+  simp only [ContMDiffSection.coeFn_mk] at h₁
+  rw [SectionChartData.chartValueL_toOrderOne]
+  exact (chartValueL_ofContMDiffSection_ae A μ p (k + 1) s i).trans h₁.symm
+
+end SobolevSection
 
 end TauCeti
 

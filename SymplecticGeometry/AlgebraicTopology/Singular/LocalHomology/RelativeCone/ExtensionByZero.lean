@@ -1,0 +1,156 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.InteriorUnion
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.OnePoint
+public import SymplecticGeometry.Topology.Sheaves.ExtensionByZero
+
+/-!
+# The cohomology of the relative cone in degree `0` as an extension by zero
+
+Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `X ⊆ M` closed, `N` a tame boundary
+subset of `M`, `k` a ring and `𝔬 = orientationSheaf k M I` the orientation sheaf of `M`, for a
+model `I` on a space of dimension `n + 1` that gives `M` the interior `M°` of `𝓡∂ (n + 1)`. Write
+`W = M° ∪ int N` (`ModelWithCorners.interiorUnionInteriorOpens`) with inclusion `j : W → M`,
+`i : X → M` for the inclusion, and `f : X → OnePoint X` for the open embedding of `X` in its
+one-point compactification. This file shows that the cohomology in degree `0` of the relative cone
+`relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` on `OnePoint X` is the K-presheaf of the
+sheaf `f_! i^* j_! j^* 𝔬`, where `j_!` and `f_!` are extensions by zero and `i^*` is the sheaf
+pullback.
+
+The isomorphism is assembled from three pieces. The stalk of the sheaf
+`𝒢_X = relativeConeOnePointHomologyZeroSheaf` at the point at infinity vanishes
+(`SymplecticGeometry.isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf`), so `𝒢_X` is the
+extension by zero `f_! f^* 𝒢_X` of its pullback to `X`
+(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`). That pullback is `i^*` of the sheaf
+`𝒢` of the cohomology of the relative cone on `M`
+(`SymplecticGeometry.relativeConeOnePointHomologyZeroSheafPullbackIso`), and `𝒢 ≅ j_! j^* 𝔬`
+(`SymplecticGeometry.relativeConeHomologyZeroSheafIso`). Finally, the equivalence of sheaves and
+K-sheaves (`TopCat.sheafEquivKSheaf`) turns the isomorphism of sheaves into one of K-presheaves.
+
+This is Pardon's identification, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in
+arXiv:1309.2370v4)], of the cohomology in degree `0` of the cone with the orientation sheaf
+extended by zero, written on `OnePoint X` with coefficients extended by zero from `X`.
+
+## Main definitions
+
+* `SymplecticGeometry.relativeConeOnePointHomologyZeroSheafIso`: the isomorphism of sheaves
+  `𝒢_X ≅ f_! i^* j_! j^* 𝔬` on `OnePoint X`.
+* `SymplecticGeometry.relativeConeHomologyZeroIso`: the cohomology in degree `0` of
+  `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` is isomorphic to the K-presheaf of
+  `f_! i^* j_! j^* 𝔬`.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4).
+-/
+
+public section
+
+noncomputable section
+
+open CategoryTheory Opposite TopologicalSpace Topology HomologicalComplex
+open scoped Manifold
+
+universe w
+
+namespace SymplecticGeometry
+
+variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
+  [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {X N : Set M} [WeaklyLocallyCompactSpace X]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [ChartedSpace H M]
+  (k : Type w) [Ring k]
+
+/-- **The cohomology sheaf of the relative cone on `OnePoint X` is `f_! i^* j_! j^* 𝔬`.** For a
+closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`,
+a ring `k` and a model `I` on a space of dimension `n + 1` that gives `M` the interior of
+`𝓡∂ (n + 1)`, the sheaf `relativeConeOnePointHomologyZeroSheaf (ModuleCat.of k k) hX hN` on
+`OnePoint X` is isomorphic to the extension by zero along `f : X → OnePoint X` of the sheaf
+pullback along `i : X → M` of `j_! j^* 𝔬`, where `𝔬 = orientationSheaf k M I` and `j` is the
+inclusion of `W = M° ∪ int N`. -/
+def relativeConeOnePointHomologyZeroSheafIso (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroSheaf (ModuleCat.of k k) hX hN ≅
+      ((OnePoint.isOpenEmbedding_coe (X := X)).extendByZero (f :=
+          TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
+          (ModuleCat.{w} k)).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+          ((((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+              Opens (TopCat.of M)).extendByZero (ModuleCat.{w} k)).obj
+            (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+              Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)))) :=
+  (OnePoint.isOpenEmbedding_coe.extendByZeroObjPullbackObjIso fun _ hy ↦
+      OnePoint.notMem_range_coe_iff.1 hy ▸
+        isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN).symm ≪≫
+    (OnePoint.isOpenEmbedding_coe.extendByZero _).mapIso
+      (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
+        (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN))
+
+lemma relativeConeOnePointHomologyZeroSheafIso_def (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN =
+      (OnePoint.isOpenEmbedding_coe.extendByZeroObjPullbackObjIso fun _ hy ↦
+          OnePoint.notMem_range_coe_iff.1 hy ▸
+            isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf _ hX hN).symm ≪≫
+        (OnePoint.isOpenEmbedding_coe.extendByZero _).mapIso
+          (relativeConeOnePointHomologyZeroSheafPullbackIso _ hX hN ≪≫
+            (TopCat.Sheaf.pullback _ _).mapIso (relativeConeHomologyZeroSheafIso k hE hI hN)) :=
+  (rfl)
+
+/-- **The cohomology in degree `0` of the relative cone.** For a closed subset `X` of a Hausdorff
+`(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a ring `k` and a model `I` on a
+space of dimension `n + 1` that gives `M` the interior of `𝓡∂ (n + 1)`, the cohomology in degree
+`0` of the relative cone `relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1)` on `OnePoint X`
+is isomorphic, as a K-presheaf, to the K-presheaf of the sheaf `f_! i^* j_! j^* 𝔬` on
+`OnePoint X`. Here `𝔬 = orientationSheaf k M I`, `j` is the inclusion of `W = M° ∪ int N`,
+`i : X → M` and `f : X → OnePoint X` are the inclusions, `j_!` and `f_!` are extensions by zero
+and `i^*` is the sheaf pullback. It is the image under the equivalence of sheaves and K-sheaves of
+`relativeConeOnePointHomologyZeroSheafIso`. -/
+def relativeConeHomologyZeroIso (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeKPresheaf (ModuleCat.of k k) X N (n + 1) ⋙
+        homologyFunctor (ModuleCat.{w} k) (ComplexShape.up ℤ) 0 ≅
+      (((OnePoint.isOpenEmbedding_coe (X := X)).extendByZero (f :=
+          TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
+          (ModuleCat.{w} k)).obj
+        ((TopCat.Sheaf.pullback (ModuleCat.{w} k)
+            (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
+          ((((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+              Opens (TopCat.of M)).extendByZero (ModuleCat.{w} k)).obj
+            (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
+              Opens (TopCat.of M)).sheafRestrict.obj
+              (orientationSheaf k M I))))).presheaf.toKPresheaf :=
+  eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
+    (ObjectProperty.ι _).mapIso
+      (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
+        (TopCat.sheafEquivKSheaf _ _).functor.mapIso
+          (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+            relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
+    eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _)
+
+lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroIso k hE hI hX hN =
+      eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
+        (ObjectProperty.ι _).mapIso
+          (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
+            (TopCat.sheafEquivKSheaf _ _).functor.mapIso
+              (eqToIso (relativeConeOnePointHomologyZeroSheaf_def _ hX hN).symm ≪≫
+                relativeConeOnePointHomologyZeroSheafIso k hE hI hX hN)) ≪≫
+        eqToIso (TopCat.sheafEquivKSheaf_functor_obj_obj _ _ _) :=
+  (rfl)
+
+end SymplecticGeometry
+
+end

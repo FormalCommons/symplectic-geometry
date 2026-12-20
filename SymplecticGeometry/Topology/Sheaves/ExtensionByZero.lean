@@ -30,6 +30,14 @@ that the counit restricts to an isomorphism on `U`, hence on stalks at points of
 (`TopologicalSpace.Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map`). At a point outside
 `U`, both stalks are zero (`TopologicalSpace.Opens.isZero_stalk_extendByZero_obj`).
 
+For such an `F` and an isomorphism `e : j^* F ≅ G` with a sheaf `G` on `U`, the inverse of the
+counit followed by `j_! e` is an isomorphism `F ≅ j_! G`
+(`TopologicalSpace.Opens.isoExtendByZeroObj`). Followed by `j_! ψ` and the counit at `F'`, for a
+morphism `ψ : G → j^* F'`, it restricts on `U` to `e` followed by `ψ`
+(`TopologicalSpace.Opens.sheafRestrict_map_isoExtendByZeroObj_hom_comp`); conversely, a morphism
+`φ : F → F'` that restricts on `U` to `e` followed by `ψ` is, after the inverse of the isomorphism,
+`j_! ψ` followed by the counit (`TopologicalSpace.Opens.isoExtendByZeroObj_inv_comp`).
+
 The file also compares the sheaves `j_{V!} j_V^* F` for nested open subsets. For `V ≤ W`, the
 restriction to `V` of the counit `j_{W!} j_W^* F → F` is an isomorphism
 (`TopologicalSpace.Opens.isIso_sheafRestrict_map_extendByZeroAdjunction_counit_app`), so is
@@ -242,6 +250,80 @@ theorem isIso_extendByZeroAdjunction_counit_app {FC : C → C → Type*} {CC : C
   by_cases hx : x ∈ U
   · exact U.isIso_stalkFunctor_map_extendByZeroAdjunction_counit_app F hx
   · exact ⟨0, (U.isZero_stalk_extendByZero_obj _ hx).eq_of_src _ _, (hF x hx).eq_of_src _ _⟩
+
+section IsoExtendByZeroObj
+
+variable {FC : C → C → Type*} {CC : C → Type v} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [ConcreteCategory.{v} C FC] [HasLimits C] [PreservesLimits (CategoryTheory.forget C)]
+  [PreservesFilteredColimits (CategoryTheory.forget C)]
+  [(CategoryTheory.forget C).ReflectsIsomorphisms] {F : X.Sheaf C}
+  {G : Sheaf (Opens.grothendieckTopology U) C}
+
+/-- A sheaf `F` whose stalks vanish at the points outside the open subset `U` is the extension by
+zero `j_! G` of every sheaf `G` on `U` isomorphic to its restriction `j^* F`: the inverse of the
+counit `j_! j^* F → F`, an isomorphism by
+`TopologicalSpace.Opens.isIso_extendByZeroAdjunction_counit_app`, followed by `j_!` of the
+isomorphism `j^* F ≅ G`. -/
+noncomputable def isoExtendByZeroObj (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
+    (e : U.sheafRestrict.obj F ≅ G) : F ≅ (U.extendByZero C).obj G :=
+  have := U.isIso_extendByZeroAdjunction_counit_app hF
+  (asIso ((U.extendByZeroAdjunction C).counit.app F)).symm ≪≫ (U.extendByZero C).mapIso e
+
+theorem isoExtendByZeroObj_hom (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
+    (e : U.sheafRestrict.obj F ≅ G) :
+    haveI := U.isIso_extendByZeroAdjunction_counit_app hF
+    (U.isoExtendByZeroObj hF e).hom =
+      inv ((U.extendByZeroAdjunction C).counit.app F) ≫ (U.extendByZero C).map e.hom :=
+  (rfl)
+
+theorem isoExtendByZeroObj_inv (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
+    (e : U.sheafRestrict.obj F ≅ G) :
+    (U.isoExtendByZeroObj hF e).inv =
+      (U.extendByZero C).map e.inv ≫ (U.extendByZeroAdjunction C).counit.app F :=
+  (rfl)
+
+/-- The isomorphism `F ≅ j_! G`, followed by `j_!` of a morphism `ψ : G → j^* F'` and by the
+counit `j_! j^* F' → F'`, restricts on `U` to the isomorphism `j^* F ≅ G` followed by `ψ`. -/
+theorem sheafRestrict_map_isoExtendByZeroObj_hom_comp
+    (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x)) (e : U.sheafRestrict.obj F ≅ G) {F' : X.Sheaf C}
+    (ψ : G ⟶ U.sheafRestrict.obj F') :
+    U.sheafRestrict.map ((U.isoExtendByZeroObj hF e).hom ≫ (U.extendByZero C).map ψ ≫
+        (U.extendByZeroAdjunction C).counit.app F') =
+      e.hom ≫ ψ := by
+  have := U.isIso_extendByZeroAdjunction_counit_app hF
+  simp [isoExtendByZeroObj_hom]
+
+/-- A morphism `φ : F → F'` whose restriction to `U` is the isomorphism `j^* F ≅ G` followed by
+`ψ : G → j^* F'` is, after the inverse of the isomorphism `F ≅ j_! G`, the morphism `j_! ψ`
+followed by the counit `j_! j^* F' → F'`. -/
+@[reassoc]
+theorem isoExtendByZeroObj_inv_comp (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
+    (e : U.sheafRestrict.obj F ≅ G) {F' : X.Sheaf C} (φ : F ⟶ F')
+    (ψ : G ⟶ U.sheafRestrict.obj F') (h : U.sheafRestrict.map φ = e.hom ≫ ψ) :
+    (U.isoExtendByZeroObj hF e).inv ≫ φ =
+      (U.extendByZero C).map ψ ≫ (U.extendByZeroAdjunction C).counit.app F' := by
+  rw [isoExtendByZeroObj_inv, Category.assoc, ← (U.extendByZeroAdjunction C).counit_naturality,
+    ← Functor.map_comp_assoc, h, Iso.inv_hom_id_assoc]
+
+/-- For an isomorphism `e : j^* F ≅ j^* F'`, the isomorphism `F ≅ j_! j^* F'`, followed by the
+counit `j_! j^* F' → F'`, restricts on `U` to `e`. -/
+theorem sheafRestrict_map_isoExtendByZeroObj_hom_comp_counit
+    (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x)) {F' : X.Sheaf C}
+    (e : U.sheafRestrict.obj F ≅ U.sheafRestrict.obj F') :
+    U.sheafRestrict.map ((U.isoExtendByZeroObj hF e).hom ≫
+        (U.extendByZeroAdjunction C).counit.app F') = e.hom := by
+  simpa using U.sheafRestrict_map_isoExtendByZeroObj_hom_comp hF e (𝟙 _)
+
+/-- For an isomorphism `e : j^* F ≅ j^* F'`, a morphism `φ : F → F'` whose restriction to `U` is
+`e` is, after the inverse of the isomorphism `F ≅ j_! j^* F'`, the counit `j_! j^* F' → F'`. -/
+@[reassoc]
+theorem isoExtendByZeroObj_inv_comp_eq_counit (hF : ∀ x ∉ U, IsZero (F.presheaf.stalk x))
+    {F' : X.Sheaf C} (e : U.sheafRestrict.obj F ≅ U.sheafRestrict.obj F') (φ : F ⟶ F')
+    (h : U.sheafRestrict.map φ = e.hom) :
+    (U.isoExtendByZeroObj hF e).inv ≫ φ = (U.extendByZeroAdjunction C).counit.app F' := by
+  simpa using U.isoExtendByZeroObj_inv_comp hF e φ (𝟙 _) (by rw [h, Category.comp_id])
+
+end IsoExtendByZeroObj
 
 end TopologicalSpace.Opens
 
