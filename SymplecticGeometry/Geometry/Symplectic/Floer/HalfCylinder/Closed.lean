@@ -29,7 +29,9 @@ It is stated under its Tau Ceti name and namespace, with Tau Ceti's statement, p
 docstring. The changes are these: it is public, where Tau Ceti's is `private`, since
 `SymplecticGeometry/Geometry/Symplectic/Floer/Moduli/Limit/EndGradient.lean` uses it; and the
 variables are declared without the typeclasses `FiniteDimensional ℝ E`, `I.Boundaryless` and
-`CompactSpace M`, which Tau Ceti's file declares for its other results and omits from this one.
+`CompactSpace M`, which Tau Ceti's file declares for its other results and omits from this one;
+more generally, the file keeps only the variables and the imports that this lemma needs, and so
+leaves out Tau Ceti's variables `F` and `e` and its `omit … in` line.
 Because of the first change, a move of Tau Ceti past this commit keeps this file: it can be
 deleted only once Tau Ceti makes this declaration public.
 

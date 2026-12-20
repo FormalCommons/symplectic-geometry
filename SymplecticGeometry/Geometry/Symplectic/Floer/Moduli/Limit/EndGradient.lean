@@ -5,8 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import TauCeti.Geometry.Symplectic.Floer.Compactness.Manifold
-public import TauCeti.Geometry.Symplectic.Floer.HalfCylinder.Closed
+public import TauCeti.Geometry.Symplectic.Floer.Chart
+import TauCeti.Geometry.Symplectic.Floer.HalfCylinder.Closed
 import SymplecticGeometry.Geometry.Symplectic.Floer.HalfCylinder.Closed
 import TauCeti.Geometry.Symplectic.Floer.Manifold.Reflection
 import TauCeti.Geometry.Symplectic.Floer.Rotation
@@ -22,10 +22,15 @@ are measured through a `C¹` injective map `e : M → F` with injective differen
 Whitney embedding, with respect to which the structures are uniformly tame. Let `u` be a
 finite-energy solution of the Floer equation for `K = H_t dt` on a half-cylinder.
 
+**Sign.** Unlike the rest of this part (see `design/floer-trajectories.md`), the statements of
+this file use Tau Ceti's sign: `H` and its field `X_{H_t}` satisfy `ι(X_{H_t}) ω = dH_t`, so the
+Floer equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` below is the plan's equation for the
+Hamiltonian `-H`.
+
 * **The energy density at the negative end.** Tau Ceti bounds the Floer energy density of `u` on
   `[b, ∞) × ℝ` for a half-cylinder `(a, ∞) × ℝ` and `b > a`. The same holds on `(-∞, b] × ℝ` for a
   half-cylinder `(-∞, a) × ℝ` and `b < a`
-  (`SymplecticGeometry.Floer.exists_forall_floerEnergyDensity_le_of_floer_of_lt`), through the
+  (`SymplecticGeometry.Floer.exists_forall_floerEnergyDensity_le_of_floer_Iio`), through the
   reflection `v(s, t) = u(-s, -t)`, which is a finite-energy Floer half-cylinder `(-a, ∞) × ℝ` for
   the reflected data `-H_{-t}` and `J_{-t}`
   (`TauCeti.SmoothTwoForm.IsNondegenerate.halfCylinder_comp_neg`) and has the reflected energy
@@ -35,8 +40,9 @@ finite-energy solution of the Floer equation for `K = H_t dt` on a half-cylinder
   chart `extChartAt I p`, and the derivative of `u` read in this chart is bounded
   (in the namespace `SymplecticGeometry.Floer`,
   `exists_pos_eventually_norm_fderiv_extChartAt_comp_le`, along any filter on `s`;
-  `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer` at the positive end and
-  `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_lt` at the negative one).
+  `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop` at the positive
+  end and
+  `exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atBot` at the negative one).
   The points `u (s, t)` then stay in a compact ball of the chart, where
   Tau Ceti's `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_norm_fderiv_extChartAt_comp_le`
   turns a bound on the energy density into a bound on the derivative in the chart; it applies to
@@ -75,9 +81,10 @@ variable {E HM M F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDi
   {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {u : ℝ × ℝ → M} {a : ℝ}
 
 /-- **A bounded energy density bounds the derivative in a chart, near a limit point.** Let `J_t`
-be tamed by the nondegenerate two-form `ω`, and let `J_t` and the Hamiltonian vector fields
-`X_{H_t}`, read in the chart `extChartAt I p`, be continuous on its target. Let `u` solve the Floer
-equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` at the points of a set `U` of the domain which
+be tamed by the nondegenerate two-form `ω` on the source of the chart `extChartAt I p`, and let
+`J_t` and the Hamiltonian vector fields `X_{H_t}` (with Tau Ceti's sign, `ι(X_{H_t}) ω = dH_t`),
+read in this chart, be continuous on its target. Let `u` solve the Floer equation
+`∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` at the points of a set `U` of the domain which
 contains every `(s, t)` for `s` eventually along a filter `l`, with Floer energy density at most
 `A` there. If `u (s, t)` tends to `p` as `s` tends along `l` and `t` tends to `t₀`, then there are
 `r > 0` and `B` such that, for `s` eventually along `l` and every `t ∈ [t₀ - r, t₀ + r]`, the point
@@ -88,7 +95,8 @@ theorem exists_pos_eventually_norm_fderiv_extChartAt_comp_le (hω : ω.IsNondege
       (univ ×ˢ (extChartAt I p).target))
     (hX : ContinuousOn (ω.hamiltonianVectorFieldInChartAt p fun z : ℝ × ℝ ↦ H z.2)
       (univ ×ˢ (extChartAt I p).target))
-    (hJt : ∀ t x, (hω.symplecticFormAt x).Tames (J t x)) (hU : ∀ᶠ s in l, ∀ t, (s, t) ∈ U)
+    (hJt : ∀ t, ∀ x ∈ (extChartAt I p).source, (hω.symplecticFormAt x).Tames (J t x))
+    (hU : ∀ᶠ s in l, ∀ t, (s, t) ∈ U)
     (hu : ∀ z ∈ U, MDifferentiableAt 𝓘(ℝ, ℝ × ℝ) I u z)
     (hfl : ∀ z ∈ U, IsComplexLinearMap (AlmostComplexStructure.product ℝ)
       (J z.2 (u z)) (ω.perturbedMFDeriv (fun _ _ ↦ 0) (fun w ↦ H w.2) u z).toLinearMap)
@@ -114,7 +122,8 @@ theorem exists_pos_eventually_norm_fderiv_extChartAt_comp_le (hω : ω.IsNondege
     (D := {0} ×ˢ Icc (t₀ - r' / 2) (t₀ + r' / 2)) (isCompact_singleton.prod isCompact_Icc)
     (isCompact_closedBall _ _) hεK (hJ.mono (prod_mono (subset_univ _) hεK))
     (SmoothTwoForm.contDiffOn_hamiltonianVectorFieldInChartAt_zero ω p (n := 0)).continuousOn
-    (hX.mono (prod_mono (subset_univ _) hεK)) (fun z _ _ _ ↦ hJt _ _) A
+    (hX.mono (prod_mono (subset_univ _) hεK))
+    (fun z _ y hy ↦ hJt _ _ ((extChartAt I p).map_target (hεK hy))) A
   refine ⟨r' / 2, half_pos hr', L, ?_⟩
   filter_upwards [hU, hS₁] with s hsU hs t ht
   have hst := hsub (mk_mem_prod hs (hIcc ht))
@@ -138,8 +147,10 @@ of `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of
 be a finite-energy Floer half-cylinder `(a, ∞) × ℝ`, and let `u (s, t)` tend to `p` as `s → ∞` and
 `t → t₀`, as it does for `p = x t₀` when the loops of `u` converge to a `1`-periodic orbit `x`.
 Then there are `r > 0`, `S` and `B` such that for all `s ≥ S` and `t ∈ [t₀ - r, t₀ + r]` the point
-`u (s, t)` lies in the source of `extChartAt I p` and `‖d(extChartAt I p ∘ u)(s, t)‖ ≤ B`. -/
-theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer [CompactSpace M]
+`u (s, t)` lies in the source of `extChartAt I p` and `‖d(extChartAt I p ∘ u)(s, t)‖ ≤ B`. Here `H`
+has Tau Ceti's sign, `ι(X_{H_t}) ω = dH_t`. -/
+theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atTop
+    [CompactSpace M]
     (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -164,7 +175,7 @@ theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer [CompactSpace 
     prod_mono (Ici_subset_Ioi.2 (lt_add_one a)) subset_rfl
   obtain ⟨r, hr, B, h⟩ := exists_pos_eventually_norm_fderiv_extChartAt_comp_le hω
     (U := Ici (a + 1) ×ˢ univ) (hJ p).continuousOn (hX p).continuousOn
-    (fun t x ↦ hω.tames_of_mul_norm_sq_le (hde x) hc (hJc t x))
+    (fun t x _ ↦ hω.tames_of_mul_norm_sq_le (hde x) hc (hJc t x))
     ((eventually_ge_atTop (a + 1)).mono fun s hs t ↦ ⟨hs, mem_univ t⟩)
     (fun z hz ↦
       (hu.contMDiffAt ((isOpen_Ioi.prod isOpen_univ).mem_nhds (hsub hz))).mdifferentiableAt
@@ -177,10 +188,11 @@ theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer [CompactSpace 
 the hypotheses of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDensity_le_of_floer`, but on the
 negative half-cylinder `(-∞, a) × ℝ`: let `u` be `C³` there, of period one in `t`, solving the Floer
-equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` there, with finite energy over
+equation `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` there, with Tau Ceti's sign
+`ι(X_{H_t}) ω = dH_t`, and with finite energy over
 `(-∞, a) × [0, 1]`. Then for every `b < a` the Floer energy density of `u` is bounded on
 `(-∞, b] × ℝ`. -/
-theorem exists_forall_floerEnergyDensity_le_of_floer_of_lt [CompactSpace M]
+theorem exists_forall_floerEnergyDensity_le_of_floer_Iio [CompactSpace M]
     (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -201,28 +213,24 @@ theorem exists_forall_floerEnergyDensity_le_of_floer_of_lt [CompactSpace M]
   obtain ⟨hv, hvper, hvfl, hvE⟩ := SmoothTwoForm.IsNondegenerate.halfCylinder_comp_neg hHper hu
     hper hfl hE
   -- The reflected data `H∨_t = -H_{-t}` and `J∨_t = J_{-t}`, read in the charts of `M`.
-  have hH' : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry fun t x ↦ -H (-t) x) :=
-    (hH.comp ((contDiff_neg.contMDiff.comp contMDiff_fst).prodMk contMDiff_snd)).neg
-  have hrefl : ContDiff ℝ 2 fun q : (ℝ × ℝ) × E ↦ ((q.1.1, -q.1.2), q.2) :=
-    ((contDiff_fst.comp contDiff_fst).prodMk (contDiff_snd.comp contDiff_fst).neg).prodMk
-      contDiff_snd
+  obtain ⟨hH', hHper', -⟩ := Floer.contMDiff_and_periodic_and_contDiffOn_almostComplexInChartAt_neg
+    hH hHper (J := fun z ↦ J z.2) (a := 0) hJ
+  have hf : ContDiff ℝ 2 fun z : ℝ × ℝ ↦ (z.1, -z.2) := contDiff_fst.prodMk contDiff_snd.neg
   have hmaps (α : M) : MapsTo (fun q : (ℝ × ℝ) × E ↦ ((q.1.1, -q.1.2), q.2))
       (univ ×ˢ (extChartAt I α).target) (univ ×ˢ (extChartAt I α).target) :=
     fun q hq ↦ ⟨mem_univ _, hq.2⟩
   have hJ' (α : M) : ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J (-z.2))
       (univ ×ˢ (extChartAt I α).target) :=
-    ((hJ α).comp hrefl.contDiffOn (hmaps α)).congr fun q _ ↦
-      Floer.almostComplexInChartAt_comp (J := fun z : ℝ × ℝ ↦ J z.2)
-        (fun z : ℝ × ℝ ↦ (z.1, -z.2)) q
+    Floer.contDiffOn_almostComplexInChartAt_comp (J := fun z : ℝ × ℝ ↦ J z.2) (hJ α) hf (hmaps α)
   have hX' (α : M) : ContDiffOn ℝ 2
       (ω.hamiltonianVectorFieldInChartAt α fun z : ℝ × ℝ ↦ fun x ↦ -H (-z.2) x)
       (univ ×ˢ (extChartAt I α).target) :=
-    ((hX α).comp hrefl.contDiffOn (hmaps α)).neg.congr fun q _ ↦
-      ω.hamiltonianVectorFieldInChartAt_neg_comp α (fun z : ℝ × ℝ ↦ H z.2)
-        (fun z : ℝ × ℝ ↦ (z.1, -z.2)) q.1 q.2
+    (ω.contDiffOn_hamiltonianVectorFieldInChartAt_comp (K := fun z : ℝ × ℝ ↦ H z.2) (hX α) hf
+      (hmaps α)).neg.congr fun q _ ↦
+      ω.hamiltonianVectorFieldInChartAt_neg_comp α (fun z : ℝ × ℝ ↦ H (-z.2)) id q.1 q.2
   -- The reflection has bounded energy density on `[-b, ∞) × ℝ`.
   obtain ⟨A, hA⟩ := hω.exists_forall_floerEnergyDensity_le_of_floer (J := fun t ↦ J (-t)) hH'
-    (fun t ↦ by simp only [neg_add', hHper.sub_eq]) hJ' hX' he he_inj hde hc (fun t ↦ hJc (-t))
+    hHper' hJ' hX' he he_inj hde hc (fun t ↦ hJc (-t))
     hv hvper hvfl hvE (neg_lt_neg hba)
   refine ⟨A, fun z hz ↦ ?_⟩
   have h := hA (-z) (by simpa only [Prod.fst_neg, neg_le_neg_iff] using hz)
@@ -231,12 +239,14 @@ theorem exists_forall_floerEnergyDensity_le_of_floer_of_lt [CompactSpace M]
     (fun _ _ ↦ rfl), neg_neg] at h
 
 /-- **The derivative in a chart is bounded far out on a negative Floer end.** Under the hypotheses
-of `exists_forall_floerEnergyDensity_le_of_floer_of_lt`, let `u` be a finite-energy Floer
+of `exists_forall_floerEnergyDensity_le_of_floer_Iio`, let `u` be a finite-energy Floer
 half-cylinder `(-∞, a) × ℝ`, and let `u (s, t)` tend to `p` as `s → -∞` and `t → t₀`, as it does
 for `p = x t₀` when the loops of `u` converge to a `1`-periodic orbit `x`. Then there are `r > 0`,
 `S` and `B` such that for all `s ≤ S` and `t ∈ [t₀ - r, t₀ + r]` the point `u (s, t)` lies in the
-source of `extChartAt I p` and `‖d(extChartAt I p ∘ u)(s, t)‖ ≤ B`. -/
-theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_lt [CompactSpace M]
+source of `extChartAt I p` and `‖d(extChartAt I p ∘ u)(s, t)‖ ≤ B`. Here `H` has Tau Ceti's sign,
+`ι(X_{H_t}) ω = dH_t`. -/
+theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_tendsto_atBot
+    [CompactSpace M]
     (hω : ω.IsNondegenerate)
     (hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) 1 (uncurry H)) (hHper : Periodic H 1)
     (hJ : ∀ α, ContDiffOn ℝ 2 (Floer.almostComplexInChartAt I α fun z : ℝ × ℝ ↦ J z.2)
@@ -255,13 +265,13 @@ theorem exists_pos_forall_norm_fderiv_extChartAt_comp_le_of_floer_of_lt [Compact
     {p : M} {t₀ : ℝ} (hlim : Tendsto u (atBot ×ˢ 𝓝 t₀) (𝓝 p)) :
     ∃ r > 0, ∃ S B, ∀ s, s ≤ S → ∀ t ∈ Icc (t₀ - r) (t₀ + r),
       u (s, t) ∈ (extChartAt I p).source ∧ ‖fderiv ℝ (extChartAt I p ∘ u) (s, t)‖ ≤ B := by
-  obtain ⟨A, hA⟩ := exists_forall_floerEnergyDensity_le_of_floer_of_lt hω hH hHper hJ hX he
+  obtain ⟨A, hA⟩ := exists_forall_floerEnergyDensity_le_of_floer_Iio hω hH hHper hJ hX he
     he_inj hde hc hJc hu hper hfl hE (sub_one_lt a)
   have hsub : Iic (a - 1) ×ˢ (univ : Set ℝ) ⊆ Iio a ×ˢ univ :=
     prod_mono (Iic_subset_Iio.2 (sub_one_lt a)) subset_rfl
   obtain ⟨r, hr, B, h⟩ := exists_pos_eventually_norm_fderiv_extChartAt_comp_le hω
     (U := Iic (a - 1) ×ˢ univ) (hJ p).continuousOn (hX p).continuousOn
-    (fun t x ↦ hω.tames_of_mul_norm_sq_le (hde x) hc (hJc t x))
+    (fun t x _ ↦ hω.tames_of_mul_norm_sq_le (hde x) hc (hJc t x))
     ((eventually_le_atBot (a - 1)).mono fun s hs t ↦ ⟨hs, mem_univ t⟩)
     (fun z hz ↦
       (hu.contMDiffAt ((isOpen_Iio.prod isOpen_univ).mem_nhds (hsub hz))).mdifferentiableAt
