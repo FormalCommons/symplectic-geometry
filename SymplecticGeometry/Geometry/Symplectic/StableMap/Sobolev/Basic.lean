@@ -14,7 +14,11 @@ public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Secti
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
+public import TauCeti.Geometry.Manifold.VectorBundle.Section.Support
+public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneFormDensity
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
 import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
@@ -135,6 +139,18 @@ definition, and the values are compared in `E'` through
 
 The real vector bundle structure of `f^*(TM, J)` is the restriction of scalars of its complex
 one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
+
+## Fredholm property and the cokernel
+
+* `SymplecticGeometry.StableMap.LinearizationSplitting.isFredholm_sobolevL`: for finitely many
+  components and nodes and `1 < p < ∞`, `sobolevL` is Fredholm.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.exists_finite_span_cokernel`: for
+  `2 < p < ∞` and a finite set `Z` of points of the normalization, finitely many families of
+  smooth `(0,1)`-forms supported away from `Z` give, with the range of `sobolevL` at order
+  `W^{1,p} → L^p`, the whole space (`Codisjoint`). The range is closed of finite codimension,
+  and the Sobolev forms of such families are dense
+  (`TauCeti.dense_image_smoothZeroOneSectionsToSobolev_disjoint_tsupport` on each component),
+  so `Submodule.exists_finset_subset_codisjoint_span_of_dense` gives finitely many.
 
 ## References
 
@@ -641,6 +657,50 @@ theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplittin
     (isClosed_sobolevDomain E A p k d hkp) hD
     (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
     (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
+
+-- Given directly for `Submodule.exists_finset_subset_codisjoint_span_of_dense`, stated for
+-- topological vector spaces: under the product over the components, the search for the module
+-- and topological structures of the spaces of Sobolev `(0,1)`-forms runs out of time.
+local instance (i : ι) : Module ℝ (zeroOneSobolevSections (A i) volume p k) := NormedSpace.toModule
+local instance (i : ι) : IsTopologicalAddGroup (zeroOneSobolevSections (A i) volume p k) :=
+  SeminormedAddCommGroup.toIsTopologicalAddGroup
+local instance (i : ι) : ContinuousSMul ℝ (zeroOneSobolevSections (A i) volume p k) :=
+  NormedSpace.toIsBoundedSMul.continuousSMul
+
+/-- **Finitely many smooth forms supported away from a finite set span a cokernel.** For finitely
+many components and nodes, `2 < p < ∞` and a finite set `Z` of points of the normalization, there
+are finitely many families `σ` of smooth `(0,1)`-forms, `σ i` on the component `C i`, whose closed
+supports miss the points of `Z` on `C i`, such that the range of the Sobolev realization
+`W^{1,p} → L^p` of a splitting and the span of the Sobolev forms of these families together are
+the whole space of Sobolev `(0,1)`-forms of order `0`. The span need not be a complement of the
+range: the two may meet. -/
+theorem exists_finite_span_cokernel [Finite ι] [Finite Flag]
+    (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hp : 2 < p) (hp_top : p ≠ ⊤)
+    (Z : Set (Σ i, C i)) (hZ : Z.Finite) :
+    ∃ s : Finset (∀ i,
+        smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber),
+      (∀ σ ∈ s, ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' Z)) ∧
+      Codisjoint (S.sobolevL A p 0 (by simpa using hp)).range (Submodule.span ℝ
+        ((fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)) '' (s : Set (∀ i,
+          smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber)))) := by
+  classical
+  set Φ : (∀ i, smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber) →
+      ∀ i, zeroOneSobolevSections (A i) volume p 0 :=
+    fun σ i ↦ smoothZeroOneSectionsToSobolev (A i) p (σ i)
+  have hT := S.isFredholm_sobolevL A p 0 (ENNReal.one_lt_two.trans hp) hp_top (by simpa using hp)
+  -- The Sobolev forms of the families of forms supported away from `Z` are dense, componentwise
+  -- by the density of smooth forms supported away from a finite set.
+  have hdense : Dense (Φ '' {σ | ∀ i, Disjoint (σ i).val.tsupport (Sigma.mk i ⁻¹' Z)}) := by
+    refine (dense_pi univ fun i _ ↦ dense_image_smoothZeroOneSectionsToSobolev_disjoint_tsupport
+      (A i) hp_top (hZ.preimage sigma_mk_injective.injOn)).mono ?_
+    intro y hy
+    choose σ hσ hσy using fun i ↦ hy i (mem_univ i)
+    exact ⟨σ, hσ, funext hσy⟩
+  have := hT.finite_coker
+  obtain ⟨t, htD, ht⟩ := Submodule.exists_finset_subset_codisjoint_span_of_dense hT.isClosed_range
+    hdense
+  obtain ⟨s, hsD, rfl⟩ := Finset.subset_set_image_iff.1 htD
+  exact ⟨s, hsD, by rwa [Finset.coe_image] at ht⟩
 
 end LinearizationSplitting
 
