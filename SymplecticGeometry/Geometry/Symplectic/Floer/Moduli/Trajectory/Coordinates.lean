@@ -9,7 +9,6 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Bas
 public import SymplecticGeometry.Analysis.SpecialFunctions.Complex.CylinderCoord
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
-import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
 # The coordinates `(s, t)` on the domain of a Floer trajectory
