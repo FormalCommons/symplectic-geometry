@@ -306,9 +306,7 @@ theorem faceVertexEmb_def :
 
 /-- The inclusion of the vertices of the face of `X` at `s` into the vertices of `X` is strictly
 monotone. -/
-theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := fun _ _ hab => by
-  rw [faceVertexEmb_apply, faceVertexEmb_apply]
-  exact Subtype.coe_lt_coe.mpr hab
+theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := Subtype.val_strictMono _
 
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
 the subcomplex of `s`. -/
