@@ -15,11 +15,17 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.AffineMap
+import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
+import Mathlib.Analysis.Calculus.MeanValue
 import SymplecticGeometry.Analysis.Calculus.FDeriv.LineMap
+import SymplecticGeometry.Geometry.Manifold.TendstoInChart
 import TauCeti.Analysis.Calculus.FDeriv.Prod
+import TauCeti.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt.Image
+import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 
 /-!
-# A corrected chart interpolation between a far loop and the limit loop on one strip
+# Chart interpolations between a far loop and the limit loop on one strip
 
 Let `u : ℝ × ℝ → M` be a cylinder whose loops `u (T, ·)` converge to a loop `x` in `C¹`, read in
 the chart `e = extChartAt I p`, uniformly for `t` in a strip `[a, b]`; this is the form in which
@@ -65,6 +71,41 @@ along `t` by the derivative of the limit loop and the `C¹` distance. Here the i
 parameter is `r` itself rather than a cut-off in `s`, and the correction adds the terms of the
 transition map.
 
+## The blended strip map
+
+The map `stripInterpolation` meets the next strip's map only along the line `t = b`, so its
+derivative along `t` jumps there. The second map of this file avoids that. Given a smooth weight
+`w` with values in `[0, 1]` that is `0` for `t ≤ c`, `stripBlend I p p' u x w T` is
+`(1 - w t) • ℓ(r, t) + w t • e (e'.symm ℓ'(r, t))`, where now `ℓ'(r, t)` is the interpolation in
+`e'` at the same `t`. Where `w = 1` it agrees, read back on `M`, with the interpolation in
+`e'`, so it can be glued to the next strip's map on a whole interval of `t`. Such a weight is
+`t ↦ Real.smoothTransition ((t - c) / (c' - c))`, which is `1` for `t ≥ c'`, or the one given by
+Mathlib's `exists_contDiff_zero_iff_one_iff_of_isClosed`.
+
+* `stripBlend_zero`, `stripBlend_one`, `stripBlend_of_eq_zero`,
+  `extChartAt_symm_stripBlend_of_eq_one`: its values at `r = 0` and `r = 1`, where the weight
+  vanishes, and, read back on `M`, where the weight is `1`; `eventually_stripBlend_sides` says
+  that for `T` large their hypotheses hold. It needs only that `e' (u (T, ·)) → e' (x)`
+  uniformly on `[c, b]`, through `eventually_extChartAt_symm_segment_mem_source`: for `T`
+  large, `e'.symm` sends the segment from `e' (u (T, t))` to `e' (x t)` into the source of `e`.
+* `exists_isCompact_eventually_stripBlend`, `eventually_extChartAt_symm_stripBlend_mem`: the
+  analogues of the estimates above, if moreover the loops `u (T, ·)` converge to `x` in `C¹` in
+  the chart `e'` on `[c, b]`.
+
+Both families of estimates come from pointwise bounds in a normed space. The blended map is
+`lineMap ℓ(r, t) (e (e'.symm ℓ'(r, t))) (w t)`, so its smoothness, its distance to `e (x t)` and
+its partial derivatives come from `ContDiffAt.lineMap_of_mem_tsupport`,
+`norm_lineMap_sub_le_max` and `norm_fderiv_lineMap_sub_apply_le` of
+`SymplecticGeometry/Analysis/Calculus/FDeriv/LineMap.lean`. The second map need only be
+controlled on the closed support of `w`, which lies in `[c, b]`: there the segment `ℓ'(r, t)`
+lies in a ball around `e' (x t)` of a fixed radius on which the transition map `e ∘ e'.symm` is
+smooth with bounded derivative, so the mean value theorem bounds its distance to `e (x t)`.
+
+Both maps use `eventually_norm_sub_le_and_norm_fderiv_apply_sub_le` to unpack the `C¹`
+convergence, and `SymplecticGeometry.eventually_extChartAt_symm_mem_of_norm_sub_le` to turn
+convergence in a chart into uniform convergence on `M`. Both read the limit loop in a chart by
+Tau Ceti's `ContMDiff.contDiffOn_extChartAt_comp`.
+
 ## References
 
 * [D. Salamon, *Lectures on Floer homology*][Salamon1999], Lecture 1 (finite-energy Floer
@@ -74,6 +115,7 @@ transition map.
 public section
 
 open Filter Function Metric Set Topology
+open AffineMap (lineMap)
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Floer
@@ -144,6 +186,39 @@ private noncomputable def corrInterp (A X : ℝ → E) (τ : E → E) (A' X' : E
 
 variable {A X : ℝ → E} {τ : E → E} {A' X' : E}
 
+/-- The linear interpolation `lineMap (A t) (X t) r` between two loops in a normed space. -/
+private noncomputable def linInterp (A X : ℝ → E) (z : ℝ × ℝ) : E :=
+  lineMap (A z.2) (X z.2) z.1
+
+private theorem hasDerivAt_linInterp_snd {r t : ℝ} {dA dX : E} (hA : HasDerivAt A dA t)
+    (hX : HasDerivAt X dX t) :
+    HasDerivAt (fun t ↦ linInterp A X (r, t)) ((1 - r) • dA + r • dX) t := by
+  simp only [linInterp, AffineMap.lineMap_apply_module]
+  exact (hA.const_smul (1 - r)).add (hX.const_smul r)
+
+private theorem contDiffAt_linInterp {n : WithTop ℕ∞} {z : ℝ × ℝ} (hA : ContDiffAt ℝ n A z.2)
+    (hX : ContDiffAt ℝ n X z.2) : ContDiffAt ℝ n (linInterp A X) z :=
+  ContDiffAt.lineMap (hA.comp z contDiffAt_snd) (hX.comp z contDiffAt_snd) contDiffAt_fst
+
+private theorem fderiv_linInterp_fst {z : ℝ × ℝ} (hd : DifferentiableAt ℝ (linInterp A X) z) :
+    fderiv ℝ (linInterp A X) z (1, 0) = X z.2 - A z.2 := by
+  rw [TauCeti.fderiv_apply_mk_one_zero hd]
+  exact (AffineMap.hasDerivAt_lineMap (a := A z.2) (b := X z.2) (x := z.1)).deriv
+
+private theorem fderiv_linInterp_snd {z : ℝ × ℝ} (hd : DifferentiableAt ℝ (linInterp A X) z)
+    {dA dX : E} (hA : HasDerivAt A dA z.2) (hX : HasDerivAt X dX z.2) :
+    fderiv ℝ (linInterp A X) z (0, 1) = (1 - z.1) • dA + z.1 • dX := by
+  rw [(TauCeti.hasDerivAt_slice_right hd).deriv.symm, (hasDerivAt_linInterp_snd hA hX).deriv]
+
+private theorem norm_smul_linInterp_snd_le {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) (dA dX : E) :
+    ‖(1 - r) • dA + r • dX‖ ≤ ‖dX‖ + ‖dA - dX‖ := by
+  have h : (1 - r) • dA + r • dX = dX + (1 - r) • (dA - dX) := by module
+  rw [h]
+  refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
+  rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
+  exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
+
+
 private theorem contDiffAt_corrInterp {n : WithTop ℕ∞} {z : ℝ × ℝ} (hA : ContDiffAt ℝ n A z.2)
     (hX : ContDiffAt ℝ n X z.2) (hτ : ContDiffAt ℝ n τ ((1 - z.1) • A' + z.1 • X')) :
     ContDiffAt ℝ n (corrInterp A X τ A' X' a b) z := by
@@ -185,14 +260,13 @@ private theorem norm_corrInterp_sub_le (hab : a < b) {z : ℝ × ℝ}
       (‖τ ((1 - z.1) • A' + z.1 • X') - X b‖ + ‖A b - X b‖) := by
   obtain ⟨hr, ht⟩ := hz
   obtain ⟨hw₀, hw₁⟩ := weight_mem_Icc hab ht
-  have h : corrInterp A X τ A' X' a b z - X z.2 = (1 - z.1) • (A z.2 - X z.2) +
+  have h : corrInterp A X τ A' X' a b z - X z.2 = (lineMap (A z.2) (X z.2) z.1 - X z.2) +
       ((z.2 - a) / (b - a)) •
         (τ ((1 - z.1) • A' + z.1 • X') - ((1 - z.1) • A b + z.1 • X b)) := by
-    simp only [corrInterp]; module
+    simp only [corrInterp, AffineMap.lineMap_apply_module]; module
   rw [h]
   refine (norm_add_le _ _).trans (add_le_add ?_ ?_)
-  · rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
-    exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
+  · simpa using norm_lineMap_sub_le_max (A z.2) (X z.2) (X z.2) hr.1 hr.2
   · rw [norm_smul, Real.norm_of_nonneg hw₀]
     refine (mul_le_of_le_one_left (norm_nonneg _) hw₁).trans
       ((norm_sub_le_norm_sub_add_norm_sub _ (X b) _).trans (add_le_add le_rfl ?_))
@@ -220,14 +294,7 @@ private theorem norm_fderiv_corrInterp_snd_le (hab : a < b) {z : ℝ × ℝ}
       (‖τ ((1 - z.1) • A' + z.1 • X') - X b‖ + ‖A b - X b‖) / (b - a) := by
   obtain ⟨hr, -⟩ := hz
   rw [(TauCeti.hasDerivAt_slice_right hd).deriv.symm, (hasDerivAt_corrInterp_snd hA hX).deriv]
-  have h : (1 - z.1) • dA + z.1 • dX + (1 / (b - a)) •
-      (τ ((1 - z.1) • A' + z.1 • X') - ((1 - z.1) • A b + z.1 • X b)) =
-      dX + (1 - z.1) • (dA - dX) + (1 / (b - a)) •
-        (τ ((1 - z.1) • A' + z.1 • X') - ((1 - z.1) • A b + z.1 • X b)) := by module
-  rw [h]
-  refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add le_rfl ?_)) ?_)
-  · rw [norm_smul, Real.norm_of_nonneg (sub_nonneg.2 hr.2)]
-    exact mul_le_of_le_one_left (norm_nonneg _) (by linarith [hr.1])
+  refine (norm_add_le _ _).trans (add_le_add (norm_smul_linInterp_snd_le hr _ _) ?_)
   · rw [norm_smul, Real.norm_of_nonneg (by have := sub_pos.2 hab; positivity), one_div,
       inv_mul_eq_div]
     refine div_le_div_of_nonneg_right
@@ -242,6 +309,111 @@ private theorem eventually_segment_of_tendsto {l : Filter ℝ} {f : ℝ → E} {
     ∀ᶠ T in l, ∀ r ∈ Icc (0 : ℝ) 1, P ((1 - r) • f T + r • y) :=
   (Filter.Eventually.segment_of_prod_nhds (r := fun _ w ↦ P w) hf tendsto_const_nhds
     (hP.prod_inr l)).mono fun _ hT r hr ↦ hT _ ⟨1 - r, r, sub_nonneg.2 hr.2, hr.1, by ring, rfl⟩
+
+/-! ### A blend of the interpolation into a second map, in a normed space -/
+
+variable {G : ℝ × ℝ → E} {w : ℝ → ℝ}
+
+/-- **Pointwise estimates for the blend.** Let `z = (r, t)` with `r ∈ [0, 1]` and
+`w t ∈ [0, 1]`, and let `|w' t| ≤ W`. Suppose that, when `t` lies in the closed support of `w`,
+the map `G` is smooth at `z`, `G z` lies within `ρ₀` of `X t`, and the partial derivatives of `G`
+at `z` along `r` and `t` have norms at most `ρ₁` and `ρ₂`. Then the blend
+`z ↦ lineMap (linInterp A X z) (G z) (w z.2)` is smooth at `z`, and its distance to `X t` and
+its two partial derivatives at `z` are bounded as stated. -/
+private theorem lineMap_linInterp_estimates {z : ℝ × ℝ} (hr : z.1 ∈ Icc (0 : ℝ) 1)
+    (hwI : w z.2 ∈ Icc (0 : ℝ) 1) (hA : ContDiffAt ℝ ∞ A z.2) (hX : ContDiffAt ℝ ∞ X z.2)
+    (hw : ContDiffAt ℝ ∞ w z.2) {dA dX : E} (hdA : HasDerivAt A dA z.2)
+    (hdX : HasDerivAt X dX z.2) {ρ₀ ρ₁ ρ₂ W : ℝ} (hρ₀ : 0 ≤ ρ₀) (hρ₁ : 0 ≤ ρ₁) (hρ₂ : 0 ≤ ρ₂)
+    (hW : |deriv w z.2| ≤ W)
+    (hG : z.2 ∈ tsupport w → ContDiffAt ℝ ∞ G z ∧ ‖G z - X z.2‖ ≤ ρ₀ ∧
+      ‖fderiv ℝ G z (1, 0)‖ ≤ ρ₁ ∧ ‖fderiv ℝ G z (0, 1)‖ ≤ ρ₂) :
+    ContDiffAt ℝ ∞ (fun z ↦ lineMap (linInterp A X z) (G z) (w z.2)) z ∧
+      ‖lineMap (linInterp A X z) (G z) (w z.2) - X z.2‖ ≤ ‖A z.2 - X z.2‖ + ρ₀ ∧
+      ‖fderiv ℝ (fun z ↦ lineMap (linInterp A X z) (G z) (w z.2)) z (1, 0)‖ ≤
+        ‖A z.2 - X z.2‖ + ρ₁ + W * (ρ₀ + ‖A z.2 - X z.2‖) ∧
+      ‖fderiv ℝ (fun z ↦ lineMap (linInterp A X z) (G z) (w z.2)) z (0, 1)‖ ≤
+        ‖dX‖ + ‖dA - dX‖ + ρ₂ + W * (ρ₀ + ‖A z.2 - X z.2‖) := by
+  have hℓ : ContDiffAt ℝ ∞ (linInterp A X) z := contDiffAt_linInterp hA hX
+  have hℓd := hℓ.differentiableAt (by simp)
+  -- The weight read on the strip, `(r, t) ↦ w t`, has derivative of norm at most `W`.
+  have hc : HasFDerivAt (fun z : ℝ × ℝ ↦ w z.2)
+      (deriv w z.2 • ContinuousLinearMap.snd ℝ ℝ ℝ) z :=
+    (hw.differentiableAt (by simp)).hasDerivAt.comp_hasFDerivAt z hasFDerivAt_snd
+  have hcW : ‖fderiv ℝ (fun z : ℝ × ℝ ↦ w z.2) z‖ ≤ W := by
+    rw [hc.fderiv, norm_smul, Real.norm_eq_abs]
+    exact (mul_le_of_le_one_right (abs_nonneg _) (ContinuousLinearMap.norm_snd_le ℝ ℝ ℝ)).trans hW
+  have hW0 : 0 ≤ W := (abs_nonneg _).trans hW
+  have hlin : ‖linInterp A X z - X z.2‖ ≤ ‖A z.2 - X z.2‖ := by
+    simpa [linInterp] using norm_lineMap_sub_le_max (A z.2) (X z.2) (X z.2) hr.1 hr.2
+  have hsupp (h : z ∈ tsupport fun z : ℝ × ℝ ↦ w z.2) : z.2 ∈ tsupport w :=
+    tsupport_comp_subset_preimage w continuous_snd h
+  have hsnd := norm_smul_linInterp_snd_le hr dA dX
+  refine ⟨hℓ.lineMap_of_mem_tsupport (fun h ↦ (hG (hsupp h)).1) (hw.comp z contDiffAt_snd), ?_⟩
+  by_cases hz : z ∈ tsupport fun z : ℝ × ℝ ↦ w z.2
+  · obtain ⟨hGc, h₀, h₁, h₂⟩ := hG (hsupp hz)
+    have hGℓ : ‖G z - linInterp A X z‖ ≤ ρ₀ + ‖A z.2 - X z.2‖ :=
+      (norm_sub_le_norm_sub_add_norm_sub _ (X z.2) _).trans
+        (add_le_add h₀ (by rw [norm_sub_rev]; exact hlin))
+    have hd (v : ℝ × ℝ) := norm_fderiv_lineMap_sub_apply_le 0 hℓd
+      (hGc.differentiableAt (by simp)) hc.differentiableAt hwI.1 hwI.2 hcW v
+    simp only [sub_zero] at hd
+    have hv₁ : ‖((1 : ℝ), (0 : ℝ))‖ = 1 := by simp [Prod.norm_def]
+    have hv₂ : ‖((0 : ℝ), (1 : ℝ))‖ = 1 := by simp [Prod.norm_def]
+    refine ⟨(norm_lineMap_sub_le_max _ _ _ hwI.1 hwI.2).trans
+      (max_le (by linarith) (by linarith [norm_nonneg (A z.2 - X z.2)])),
+      (hd (1, 0)).trans ?_, (hd (0, 1)).trans ?_⟩
+    · rw [fderiv_linInterp_fst hℓd, norm_sub_rev, hv₁, mul_one]
+      have := mul_le_mul_of_nonneg_left hGℓ hW0
+      have := max_le_add_of_nonneg (norm_nonneg (A z.2 - X z.2)) (norm_nonneg (fderiv ℝ G z (1, 0)))
+      linarith
+    · rw [fderiv_linInterp_snd hℓd hdA hdX, hv₂, mul_one]
+      have := mul_le_mul_of_nonneg_left hGℓ hW0
+      have := max_le_add_of_nonneg (norm_nonneg ((1 - z.1) • dA + z.1 • dX))
+        (norm_nonneg (fderiv ℝ G z (0, 1)))
+      linarith
+  · have h0 := notMem_tsupport_iff_eventuallyEq.1 hz
+    have hcz : w z.2 = 0 := h0.eq_of_nhds
+    have hf := (hℓd.hasFDerivAt.lineMap_of_eventuallyEq_zero (g := G) h0).fderiv
+    have hρ : 0 ≤ W * (ρ₀ + ‖A z.2 - X z.2‖) := by positivity
+    rw [hf, hcz, AffineMap.lineMap_apply_zero, fderiv_linInterp_fst hℓd,
+      fderiv_linInterp_snd hℓd hdA hdX, norm_sub_rev (X z.2)]
+    exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- **Estimates for a map composed with the interpolation.** Let `z = (r, t)` with `r ∈ [0, 1]`,
+let `τ` be smooth, with derivative of norm at most `L`, on the closed ball of radius `ρ` around
+`X t`, and let `‖A t - X t‖ ≤ η ≤ ρ`, `‖dX‖ ≤ B` and `‖dA - dX‖ ≤ 1`. Then
+`τ ∘ linInterp A X` is smooth at `z`, its distance to `τ (X t)` and its derivative along `r`
+there have norms at most `L * η`, and its derivative along `t` has norm at most `L * (B + 1)`. -/
+private theorem comp_linInterp_estimates {z : ℝ × ℝ} (hr : z.1 ∈ Icc (0 : ℝ) 1) {ρ L η B : ℝ}
+    (hL : 0 ≤ L) (hτc : ∀ y ∈ closedBall (X z.2) ρ, ContDiffAt ℝ ∞ τ y)
+    (hτL : ∀ y ∈ closedBall (X z.2) ρ, ‖fderiv ℝ τ y‖ ≤ L) (hAX : ‖A z.2 - X z.2‖ ≤ η)
+    (hηρ : η ≤ ρ) (hA : ContDiffAt ℝ ∞ A z.2) (hX : ContDiffAt ℝ ∞ X z.2) {dA dX : E}
+    (hdA : HasDerivAt A dA z.2) (hdX : HasDerivAt X dX z.2) (hB : ‖dX‖ ≤ B)
+    (hdAX : ‖dA - dX‖ ≤ 1) :
+    ContDiffAt ℝ ∞ (τ ∘ linInterp A X) z ∧ ‖τ (linInterp A X z) - τ (X z.2)‖ ≤ L * η ∧
+      ‖fderiv ℝ (τ ∘ linInterp A X) z (1, 0)‖ ≤ L * η ∧
+      ‖fderiv ℝ (τ ∘ linInterp A X) z (0, 1)‖ ≤ L * (B + 1) := by
+  have hcℓ : ContDiffAt ℝ ∞ (linInterp A X) z := contDiffAt_linInterp hA hX
+  have hdℓ := hcℓ.differentiableAt (by simp)
+  have hlin : ‖linInterp A X z - X z.2‖ ≤ ‖A z.2 - X z.2‖ := by
+    simpa [linInterp] using norm_lineMap_sub_le_max (A z.2) (X z.2) (X z.2) hr.1 hr.2
+  have hball : linInterp A X z ∈ closedBall (X z.2) ρ := by
+    rw [mem_closedBall, dist_eq_norm]
+    exact hlin.trans (hAX.trans hηρ)
+  have hfG : fderiv ℝ (τ ∘ linInterp A X) z =
+      (fderiv ℝ τ (linInterp A X z)).comp (fderiv ℝ (linInterp A X) z) :=
+    fderiv_comp z ((hτc _ hball).differentiableAt (by simp)) hdℓ
+  refine ⟨(hτc _ hball).comp z hcℓ, ?_, ?_, ?_⟩
+  · exact (Convex.norm_image_sub_le_of_norm_fderiv_le
+      (fun y hy ↦ (hτc y hy).differentiableAt (by simp)) hτL (convex_closedBall _ _)
+      (mem_closedBall_self ((norm_nonneg _).trans (hAX.trans hηρ))) hball).trans
+      (mul_le_mul_of_nonneg_left (hlin.trans hAX) hL)
+  · rw [hfG, ContinuousLinearMap.comp_apply, fderiv_linInterp_fst hdℓ]
+    exact ((fderiv ℝ τ _).le_opNorm _).trans
+      (mul_le_mul (hτL _ hball) (by rwa [norm_sub_rev]) (norm_nonneg _) hL)
+  · rw [hfG, ContinuousLinearMap.comp_apply, fderiv_linInterp_snd hdℓ hdA hdX]
+    exact ((fderiv ℝ τ _).le_opNorm _).trans (mul_le_mul (hτL _ hball)
+      ((norm_smul_linInterp_snd_le hr _ _).trans (add_le_add hB hdAX)) (norm_nonneg _) hL)
 
 /-! ### The estimates on the strip -/
 
@@ -268,7 +440,156 @@ theorem eventually_extChartAt_symm_stripInterpolation_right (hab : a ≠ b) {l :
     with T hT hT'
   exact ⟨hT, fun r hr ↦ extChartAt_symm_stripInterpolation_right hab (hT' r hr)⟩
 
-variable [IsManifold I ∞ M] [I.Boundaryless]
+/-! ### The interpolation blended into the next chart's near the cut -/
+
+variable (I) in
+/-- On the strip `[0, 1] × [a, b]`, the interpolation `(1 - r) • e (u (T, t)) + r • e (x t)` in
+the chart `e = extChartAt I p`, blended along `t` by the weight `w` into the interpolation
+`(1 - r) • e' (u (T, t)) + r • e' (x t)` in a second chart `e' = extChartAt I p'`, read in `e`:
+the value is `(1 - w t)` times the first plus `w t` times the image of the second under the
+transition map `e ∘ e'.symm`. -/
+noncomputable def stripBlend (p p' : M) (u : ℝ × ℝ → M) (x : ℝ → M) (w : ℝ → ℝ) (T : ℝ)
+    (z : ℝ × ℝ) : E :=
+  (1 - w z.2) • ((1 - z.1) • extChartAt I p (u (T, z.2)) + z.1 • extChartAt I p (x z.2)) +
+    w z.2 • extChartAt I p ((extChartAt I p').symm
+      ((1 - z.1) • extChartAt I p' (u (T, z.2)) + z.1 • extChartAt I p' (x z.2)))
+
+theorem stripBlend_def (w : ℝ → ℝ) (z : ℝ × ℝ) :
+    stripBlend I p p' u x w T z =
+      (1 - w z.2) • ((1 - z.1) • extChartAt I p (u (T, z.2)) + z.1 • extChartAt I p (x z.2)) +
+        w z.2 • extChartAt I p ((extChartAt I p').symm
+          ((1 - z.1) • extChartAt I p' (u (T, z.2)) + z.1 • extChartAt I p' (x z.2))) := (rfl)
+
+/-- Where the weight vanishes, the blended strip map is the interpolation in the first chart. -/
+theorem stripBlend_of_eq_zero {w : ℝ → ℝ} {t : ℝ} (hw : w t = 0) (r : ℝ) :
+    stripBlend I p p' u x w T (r, t) =
+      (1 - r) • extChartAt I p (u (T, t)) + r • extChartAt I p (x t) := by
+  simp [stripBlend_def, hw]
+
+/-- Where the weight is `1`, the blended strip map, read back on `M`, is the interpolation in the
+second chart, read back on `M`. -/
+theorem extChartAt_symm_stripBlend_of_eq_one {w : ℝ → ℝ} {r t : ℝ} (hw : w t = 1)
+    (hr : (extChartAt I p').symm
+      ((1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t)) ∈
+        (extChartAt I p).source) :
+    (extChartAt I p).symm (stripBlend I p p' u x w T (r, t)) =
+      (extChartAt I p').symm
+        ((1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t)) := by
+  simp only [stripBlend_def, hw, sub_self, zero_smul, one_smul, zero_add]
+  exact (extChartAt I p).left_inv hr
+
+/-- At `r = 0` the blended strip map is the loop `u (T, ·)` read in the first chart, at each `t`
+where `u (T, t)` lies in the source of the second chart or the weight vanishes. -/
+theorem stripBlend_zero {w : ℝ → ℝ} {t : ℝ}
+    (h : u (T, t) ∈ (extChartAt I p').source ∨ w t = 0) :
+    stripBlend I p p' u x w T (0, t) = extChartAt I p (u (T, t)) := by
+  rcases h with h | h
+  · simp only [stripBlend_def, sub_zero, one_smul, zero_smul, add_zero,
+      (extChartAt I p').left_inv h]
+    module
+  · simp [stripBlend_def, h]
+
+/-- At `r = 1` the blended strip map is the loop `x` read in the first chart, at each `t` where
+`x t` lies in the source of the second chart or the weight vanishes. -/
+theorem stripBlend_one {w : ℝ → ℝ} {t : ℝ} (h : x t ∈ (extChartAt I p').source ∨ w t = 0) :
+    stripBlend I p p' u x w T (1, t) = extChartAt I p (x t) := by
+  rcases h with h | h
+  · simp only [stripBlend_def, sub_self, one_smul, zero_smul, zero_add,
+      (extChartAt I p').left_inv h]
+    module
+  · simp [stripBlend_def, h]
+
+private theorem stripBlend_eq_lineMap (w : ℝ → ℝ) :
+    stripBlend I p p' u x w T = fun z ↦
+      lineMap (linInterp (fun t ↦ extChartAt I p (u (T, t))) (extChartAt I p ∘ x) z)
+        ((extChartAt I p ∘ (extChartAt I p').symm ∘
+          linInterp (fun t ↦ extChartAt I p' (u (T, t))) (extChartAt I p' ∘ x)) z) (w z.2) := by
+  funext z
+  simp only [stripBlend_def, linInterp, AffineMap.lineMap_apply_module, comp_apply]
+
+variable [I.Boundaryless]
+
+/-- Let `x` be continuous, with `x t` in the sources of `e = extChartAt I p` and
+`e' = extChartAt I p'` for `t ∈ [c, b]`, and let `e' (u (T, t)) → e' (x t)` uniformly on
+`[c, b]` along `l`. Then for `T` far out, `e'.symm` sends each point
+`(1 - r) • e' (u (T, t)) + r • e' (x t)`, `r ∈ [0, 1]`, `t ∈ [c, b]`, into the source of `e`. -/
+theorem eventually_extChartAt_symm_segment_mem_source {c : ℝ} {l : Filter ℝ} (hx : Continuous x)
+    (hxs : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source)
+    (hconv : TendstoUniformlyOn (fun s t ↦ extChartAt I p' (u (s, t)))
+      (fun t ↦ extChartAt I p' (x t)) l (Icc c b)) :
+    ∀ᶠ T in l, ∀ t ∈ Icc c b, ∀ r ∈ Icc (0 : ℝ) 1,
+      (extChartAt I p').symm ((1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t)) ∈
+        (extChartAt I p).source := by
+  obtain ⟨ρ, hρ, hρO⟩ :=
+    exists_cthickening_image_subset_trans_source isCompact_Icc hx.continuousOn hxs hxs'
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1 hconv ρ hρ] with T hT t ht r hr
+  have hball : (1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t) ∈
+      closedBall ((extChartAt I p' ∘ x) t) ρ := by
+    have h := (hT t ht).le
+    rw [dist_eq_norm, norm_sub_rev] at h
+    rw [mem_closedBall, dist_eq_norm, ← AffineMap.lineMap_apply_module, comp_apply]
+    exact (norm_lineMap_sub_le_max _ _ _ hr.1 hr.2).trans (by simpa using h)
+  have h := hρO (closedBall_subset_cthickening (mem_image_of_mem _ ht) ρ hball)
+  rw [PartialEquiv.trans_source] at h
+  exact h.2
+
+/-- **The sides of the blended strip map.** Let `c ≤ c'`, let the weight `w` vanish for `t ≤ c`
+and be `1` on `[c', b]`, let `x` be continuous with `x t` in the sources of `e = extChartAt I p`
+and `e' = extChartAt I p'` for `t ∈ [c, b]`, and for `s` far out along `l` let `u (s, t)` lie in
+the source of `e'` for `t ∈ [c, b]`, with `e' (u (s, t)) → e' (x t)` uniformly on `[c, b]`. Then
+for `T` far out, the blended strip map is `u (T, ·)` read in `e` at `r = 0` and `x` read in `e`
+at `r = 1`, for `t ≤ b`; and for `t ∈ [c', b]` and `r ∈ [0, 1]`, read back on `M`, it is the
+interpolation in `e'`, read back on `M`. (For `t ≤ c` it is the interpolation in `e`, by
+`stripBlend_of_eq_zero`.) -/
+theorem eventually_stripBlend_sides {c c' : ℝ} (hcc' : c ≤ c') {l : Filter ℝ} {w : ℝ → ℝ}
+    (hw0 : ∀ t ≤ c, w t = 0) (hw1 : ∀ t ∈ Icc c' b, w t = 1) (hx : Continuous x)
+    (hxs : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source)
+    (hsrc' : ∀ᶠ s in l, ∀ t ∈ Icc c b, u (s, t) ∈ (extChartAt I p').source)
+    (hconv' : TendstoUniformlyOn (fun s t ↦ extChartAt I p' (u (s, t)))
+      (fun t ↦ extChartAt I p' (x t)) l (Icc c b)) :
+    ∀ᶠ T in l, (∀ t ≤ b, stripBlend I p p' u x w T (0, t) = extChartAt I p (u (T, t)) ∧
+        stripBlend I p p' u x w T (1, t) = extChartAt I p (x t)) ∧
+      ∀ t ∈ Icc c' b, ∀ r ∈ Icc (0 : ℝ) 1,
+        (extChartAt I p).symm (stripBlend I p p' u x w T (r, t)) =
+          (extChartAt I p').symm
+            ((1 - r) • extChartAt I p' (u (T, t)) + r • extChartAt I p' (x t)) := by
+  filter_upwards [eventually_extChartAt_symm_segment_mem_source hx hxs hxs' hconv', hsrc']
+    with T hT hTs'
+  refine ⟨fun t ht ↦ ⟨stripBlend_zero ?_, stripBlend_one ?_⟩, fun t ht r hr ↦ ?_⟩
+  · by_cases hct : c ≤ t
+    exacts [.inl (hTs' t ⟨hct, ht⟩), .inr (hw0 t (not_le.1 hct).le)]
+  · by_cases hct : c ≤ t
+    exacts [.inl (hxs' t ⟨hct, ht⟩), .inr (hw0 t (not_le.1 hct).le)]
+  · exact extChartAt_symm_stripBlend_of_eq_one (hw1 t ht) (hT t ⟨hcc'.trans ht.1, ht.2⟩ r hr)
+
+variable [IsManifold I ∞ M]
+
+/-- The transition map `τ = e ∘ e'.symm`, `e = extChartAt I p`, `e' = extChartAt I p'`, is
+smooth with derivative of norm at most a constant `L ≥ 0` on the closed balls of some radius
+`ρ > 0` around the points `e' (x t)`, `t ∈ [c, b]`. -/
+private theorem exists_closedBall_transition_bound [FiniteDimensional ℝ E] {c : ℝ}
+    (hx : Continuous x)
+    (hxs : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source) :
+    ∃ ρ > 0, ∃ L ≥ 0, ∀ t ∈ Icc c b, ∀ y ∈ closedBall (extChartAt I p' (x t)) ρ,
+      ContDiffAt ℝ ∞ (extChartAt I p ∘ (extChartAt I p').symm) y ∧
+        ‖fderiv ℝ (extChartAt I p ∘ (extChartAt I p').symm) y‖ ≤ L := by
+  obtain ⟨ρ, hρ, hρO⟩ :=
+    exists_cthickening_image_subset_trans_source isCompact_Icc hx.continuousOn hxs hxs'
+  have hO : IsOpen ((extChartAt I p').symm ≫ extChartAt I p).source := by
+    rw [PartialEquiv.trans_source]
+    exact isOpen_extChartAt_target_inter_preimage (isOpen_extChartAt_source p) p'
+  have hτO : ContDiffOn ℝ ∞ (extChartAt I p ∘ (extChartAt I p').symm)
+      ((extChartAt I p').symm ≫ extChartAt I p).source := contDiffOn_ext_coord_change p p'
+  obtain ⟨L, hL⟩ := (isCompact_Icc.image_of_continuousOn ((continuousOn_extChartAt p').comp
+    hx.continuousOn fun t ht ↦ hxs' t ht)).cthickening.exists_bound_of_continuousOn
+    ((hτO.continuousOn_fderiv_of_isOpen hO (by simp)).mono hρO)
+  refine ⟨ρ, hρ, max L 0, le_max_right _ _, fun t ht y hy ↦ ?_⟩
+  have hy' := closedBall_subset_cthickening (mem_image_of_mem (extChartAt I p' ∘ x) ht) ρ hy
+  exact ⟨hτO.contDiffAt (hO.mem_nhds (hρO hy')), (hL y hy').trans (le_max_left _ _)⟩
+
 
 /-- **Estimates for the strip map.** Let `a < b`, let `x` be a smooth loop with `x t` in the
 source of `e = extChartAt I p` for `t ∈ [a, b]` and `x b` in the source of
@@ -314,14 +635,6 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
   have hτO : ContDiffOn ℝ ∞ τ O := contDiffOn_ext_coord_change p p'
   have hτX' : τ X' = e (x b) := by simp only [τ, X', comp_apply, e'.left_inv hxb]
   -- The `C¹` convergence, pointwise.
-  have hconv' : ∀ ε > 0, ∀ᶠ T in l, ∀ t ∈ Icc a b, ‖e (u (T, t)) - e (x t)‖ ≤ ε ∧
-      ‖fderiv ℝ (e ∘ u) (T, t) (0, 1) - deriv (e ∘ x) t‖ ≤ ε := by
-    intro ε hε
-    filter_upwards [Metric.tendstoUniformlyOn_iff.1 hconv ε hε] with T hT t ht
-    have h := hT t ht
-    rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg T t)] at h
-    exact ⟨(norm_sub_le_loopC1Dist T t).trans h.le,
-      (norm_fderiv_apply_sub_deriv_le_loopC1Dist T t).trans h.le⟩
   -- The points `u (T, b)` tend to `x b`, so their images in `e'` tend to `X'`.
   have hub : Tendsto (fun T ↦ u (T, b)) l (𝓝 (x b)) :=
     ((chartAt HM p).tendsto_extend_comp_iff (I := I)
@@ -338,9 +651,7 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
   have hτc : ContinuousAt τ X' := hτO.continuousOn.continuousAt (hO.mem_nhds hX'O)
   -- The loop `x` read in `e` is smooth near `[a, b]`.
   have hxO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source p).preimage hx.continuous
-  have hex : ContDiffOn ℝ ∞ (e ∘ x) (x ⁻¹' e.source) := contMDiffOn_iff_contDiffOn.1
-    ((contMDiffOn_extChartAt (x := p)).comp hx.contMDiffOn fun t ht ↦ by
-      rwa [← extChartAt_source I])
+  have hex : ContDiffOn ℝ ∞ (e ∘ x) (x ⁻¹' e.source) := hx.contDiffOn_extChartAt_comp p
   have hIcc : Icc a b ⊆ x ⁻¹' e.source := fun t ht ↦ hxs t ht
   obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
     ((hex.continuousOn_deriv_of_isOpen hxO (by simp)).mono hIcc)
@@ -357,18 +668,16 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
       DifferentiableAt ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X') ∧
       ‖fderiv ℝ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X')‖ ≤ L := by
     filter_upwards [hu, hsrc, eventually_segment_of_tendsto hA'b hnear] with T hTu hTs hTn z hz
-    have hcu : ContDiffAt ℝ ∞ (e ∘ u) (T, z.2) := contMDiffAt_iff_contDiffAt.1
-      ((contMDiffAt_extChartAt' (by rw [← extChartAt_source I]; exact hTs _ hz.2)).comp _
-        (hTu _ hz.2))
+    have hcu := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs _ hz.2)
     have hcA : ContDiffAt ℝ ∞ (fun t ↦ e (u (T, t))) z.2 :=
       hcu.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
     have hcX : ContDiffAt ℝ ∞ (e ∘ x) z.2 := hex.contDiffAt (hxO.mem_nhds (hxs _ hz.2))
     have hcτ : ContDiffAt ℝ ∞ τ ((1 - z.1) • e' (u (T, b)) + z.1 • X') :=
       hτO.contDiffAt (hO.mem_nhds (hTn z.1 hz.1).1)
-    refine ⟨contDiffAt_corrInterp hcA hcX hcτ, ?_, (hcX.differentiableAt (by simp)).hasDerivAt,
-      hcτ.differentiableAt (by simp),
-      (hTn z.1 hz.1).2⟩
-    exact TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp))
+    exact ⟨contDiffAt_corrInterp hcA hcX hcτ,
+      TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp)),
+      (hcX.differentiableAt (by simp)).hasDerivAt,
+      hcτ.differentiableAt (by simp), (hTn z.1 hz.1).2⟩
   -- The smallness.
   have hsmall : ∀ η > 0, ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
       ‖e (u (T, z.2)) - e (x z.2)‖ ≤ η ∧
@@ -383,7 +692,8 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
     have h₂ : ∀ᶠ T in l, ‖X' - e' (u (T, b))‖ ≤ η :=
       (hA'b.eventually (Metric.closedBall_mem_nhds _ hη)).mono fun T hT ↦ by
         simpa [dist_comm, dist_eq_norm] using hT
-    filter_upwards [hconv' η hη, eventually_segment_of_tendsto hA'b h₁, h₂] with T hT hTτ hT₂ z hz
+    filter_upwards [eventually_norm_sub_le_and_norm_fderiv_apply_sub_le hconv hη,
+      eventually_segment_of_tendsto hA'b h₁, h₂] with T hT hTτ hT₂ z hz
     exact ⟨(hT _ hz.2).1, (hT _ hz.2).2, hTτ z.1 hz.1, (hT b hbI).1, hT₂⟩
   have hδ₃ : 0 < δ / 3 := by positivity
   refine ⟨cthickening δ ((e ∘ x) '' Icc a b), hS.cthickening, hK,
@@ -430,29 +740,164 @@ theorem eventually_extChartAt_symm_stripInterpolation_mem [FiniteDimensional ℝ
       ((extChartAt I p).symm (stripInterpolation I p p' u x a b T z), x z.2) ∈ W := by
   obtain ⟨-, -, -, -, -, hε⟩ :=
     exists_isCompact_eventually_stripInterpolation hab hx hxs hxb hu hsrc hconv (p' := p')
-  -- The map `(y, t) ↦ (e.symm y, x t)` sends the graph of `e ∘ x` over `[a, b]` into the diagonal.
-  set F : E × ℝ → M × M := fun q ↦ ((extChartAt I p).symm q.1, x q.2)
-  have hF : ContinuousOn F ((extChartAt I p).target ×ˢ univ) :=
-    ((continuousOn_extChartAt_symm p).comp continuousOn_fst
-      fun q (hq : q ∈ (extChartAt I p).target ×ˢ univ) ↦ hq.1).prodMk
-      (hx.continuous.comp continuous_snd).continuousOn
-  set O := (extChartAt I p).target ×ˢ univ ∩ F ⁻¹' interior W
-  have hO : IsOpen O := hF.isOpen_inter_preimage ((isOpen_extChartAt_target p).prod isOpen_univ)
-    isOpen_interior
-  have hC : IsCompact ((fun t ↦ (extChartAt I p (x t), t)) '' Icc a b) := by
-    refine isCompact_Icc.image_of_continuousOn (ContinuousOn.prodMk ?_ continuousOn_id)
-    exact (continuousOn_extChartAt p).comp hx.continuous.continuousOn fun t ht ↦ hxs t ht
-  obtain ⟨δ, hδ, hδO⟩ := hC.exists_thickening_subset_open hO (by
-    rintro _ ⟨t, ht, rfl⟩
-    refine ⟨⟨(extChartAt I p).map_source (hxs t ht), mem_univ _⟩, ?_⟩
-    simp only [mem_preimage, F, (extChartAt I p).left_inv (hxs t ht)]
-    exact subset_interior_iff_mem_nhdsSet.2 hW (mem_diagonal _))
-  filter_upwards [hε (δ / 2) (by positivity)] with T hT z hz
-  have hmem : (stripInterpolation I p p' u x a b T z, z.2) ∈ O := by
-    refine hδO (mem_thickening_iff.2 ⟨_, ⟨z.2, hz.2, rfl⟩, ?_⟩)
-    rw [Prod.dist_eq, dist_self, dist_eq_norm, max_eq_left (norm_nonneg _)]
-    linarith [(hT z hz).2]
-  exact interior_subset hmem.2
+  exact eventually_extChartAt_symm_mem_of_norm_sub_le (π := Prod.snd)
+    (s := Icc (0 : ℝ) 1 ×ˢ Icc a b)
+    hx.continuous isCompact_Icc hxs
+    (fun z hz ↦ hz.2) (fun ε hε' ↦ (hε ε hε').mono fun T hT z hz ↦ (hT z hz).2) hW
+
+/-- The estimates for the blended strip map, with the distance to the limit loop and the
+derivative along `r` bounded by a fixed multiple of the size of the convergence. -/
+private theorem stripBlend_estimates [FiniteDimensional ℝ E] {c : ℝ} (hac : a ≤ c)
+    {l : Filter ℝ} {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w) (hwI : ∀ t ∈ Icc a b, w t ∈ Icc (0 : ℝ) 1)
+    (hw0 : ∀ t ≤ c, w t = 0) (hx : ContMDiff 𝓘(ℝ) I ∞ x)
+    (hxs : ∀ t ∈ Icc a b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source)
+    (hu : ∀ᶠ s in l, ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t))
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc a b, u (s, t) ∈ (extChartAt I p).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I p) u x) 0 l (Icc a b))
+    (hsrc' : ∀ᶠ s in l, ∀ t ∈ Icc c b, u (s, t) ∈ (extChartAt I p').source)
+    (hconv' : TendstoUniformlyOn (loopC1Dist (extChartAt I p') u x) 0 l (Icc c b)) :
+    ∃ κ > 0, ∃ δ > 0, ∃ C, ∀ η ∈ Ioc 0 δ, ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
+      ContDiffAt ℝ ∞ (stripBlend I p p' u x w T) z ∧
+      ‖fderiv ℝ (stripBlend I p p' u x w T) z (0, 1)‖ ≤ C ∧
+      ‖fderiv ℝ (stripBlend I p p' u x w T) z (1, 0)‖ ≤ κ * η ∧
+      ‖stripBlend I p p' u x w T z - extChartAt I p (x z.2)‖ ≤ κ * η := by
+  set e := extChartAt I p
+  set e' := extChartAt I p'
+  have hcab : ∀ t ∈ Icc c b, t ∈ Icc a b := fun t ht ↦ ⟨hac.trans ht.1, ht.2⟩
+  -- The closed support of the weight lies in `[c, ∞)`.
+  have hsupp : tsupport w ⊆ Ici c := closure_minimal
+    (fun t ht ↦ le_of_not_gt fun h ↦ (mem_support.1 ht) (hw0 t h.le)) isClosed_Ici
+  -- Bounds for the transition map, the derivatives of the loop in both charts and the weight.
+  obtain ⟨ρ, hρ, L, hL, hτ⟩ := exists_closedBall_transition_bound hx.continuous
+    (fun t ht ↦ hxs t (hcab t ht)) hxs'
+  have hex := hx.contDiffOn_extChartAt_comp p
+  have hex' := hx.contDiffOn_extChartAt_comp p'
+  have hxO : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source p).preimage hx.continuous
+  have hxO' : IsOpen (x ⁻¹' e'.source) := (isOpen_extChartAt_source p').preimage hx.continuous
+  obtain ⟨B, hB⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((hex.continuousOn_deriv_of_isOpen hxO (by simp)).mono fun t ht ↦ hxs t ht)
+  obtain ⟨B', hB'⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    ((hex'.continuousOn_deriv_of_isOpen hxO' (by simp)).mono hxs')
+  obtain ⟨W, hW⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc a b)
+    (hw.continuous_deriv (by simp)).continuousOn
+  have hW0 : 0 ≤ max W 0 := le_max_right _ _
+  refine ⟨1 + L + max W 0 * (L + 1), by positivity, min 1 ρ, by positivity,
+    max B 0 + 1 + L * (max B' 0 + 1) + max W 0 * (L + 1), fun η hη ↦ ?_⟩
+  have hη1 : η ≤ 1 := hη.2.trans (min_le_left _ _)
+  have hηρ : η ≤ ρ := hη.2.trans (min_le_right _ _)
+  filter_upwards [hu, hsrc, hsrc',
+    eventually_norm_sub_le_and_norm_fderiv_apply_sub_le hconv hη.1,
+    eventually_norm_sub_le_and_norm_fderiv_apply_sub_le hconv' hη.1]
+    with T hTu hTs hTs' hT hT' z hz
+  have hcu := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs _ hz.2)
+  have hcA : ContDiffAt ℝ ∞ (fun t ↦ e (u (T, t))) z.2 :=
+    hcu.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
+  have hdA := TauCeti.hasDerivAt_slice_right (hcu.differentiableAt (by simp))
+  have hcX : ContDiffAt ℝ ∞ (e ∘ x) z.2 := hex.contDiffAt (hxO.mem_nhds (hxs _ hz.2))
+  -- Where the weight is not locally zero, the map blended into is controlled by `hτ`.
+  set G := e ∘ e'.symm ∘ linInterp (fun t ↦ e' (u (T, t))) (e' ∘ x)
+  have hG (hts : z.2 ∈ tsupport w) : ContDiffAt ℝ ∞ G z ∧ ‖G z - (e ∘ x) z.2‖ ≤ L * η ∧
+      ‖fderiv ℝ G z (1, 0)‖ ≤ L * η ∧ ‖fderiv ℝ G z (0, 1)‖ ≤ L * (max B' 0 + 1) := by
+    have ht : z.2 ∈ Icc c b := ⟨hsupp hts, hz.2.2⟩
+    have hcu' := (hTu _ hz.2).contDiffAt_extChartAt_comp (hTs' _ ht)
+    have hcA' : ContDiffAt ℝ ∞ (fun t ↦ e' (u (T, t))) z.2 :=
+      hcu'.comp z.2 (contDiffAt_const.prodMk contDiffAt_id)
+    have hdA' := TauCeti.hasDerivAt_slice_right (hcu'.differentiableAt (by simp))
+    have hcX' : ContDiffAt ℝ ∞ (e' ∘ x) z.2 := hex'.contDiffAt (hxO'.mem_nhds (hxs' _ ht))
+    have h := comp_linInterp_estimates (τ := e ∘ e'.symm) hz.1 hL (fun y hy ↦ (hτ _ ht y hy).1)
+      (fun y hy ↦ (hτ _ ht y hy).2) (hT' _ ht).1 hηρ hcA' hcX' hdA'
+      (hcX'.differentiableAt (by simp)).hasDerivAt ((hB' _ ht).trans (le_max_left _ 0))
+      ((hT' _ ht).2.trans hη1)
+    rwa [comp_apply, comp_apply, comp_apply, e'.left_inv (hxs' _ ht)] at h
+  obtain ⟨hc, h₀, h₁, h₂⟩ := lineMap_linInterp_estimates hz.1 (hwI _ hz.2) hcA hcX
+    hw.contDiffAt hdA (hcX.differentiableAt (by simp)).hasDerivAt (mul_nonneg hL hη.1.le)
+    (mul_nonneg hL hη.1.le) (by positivity)
+    ((Real.norm_eq_abs _ ▸ hW _ hz.2).trans (le_max_left W 0)) hG
+  rw [stripBlend_eq_lineMap]
+  have hAX : ‖e (u (T, z.2)) - e (x z.2)‖ ≤ η := (hT _ hz.2).1
+  have hdd : ‖fderiv ℝ (e ∘ u) (T, z.2) (0, 1) - deriv (e ∘ x) z.2‖ ≤ η := (hT _ hz.2).2
+  have hBz : ‖deriv (e ∘ x) z.2‖ ≤ max B 0 := (hB _ hz.2).trans (le_max_left _ _)
+  simp only [comp_apply] at h₀ h₁ h₂ hBz hdd ⊢
+  have hWL : 0 ≤ max W 0 * (L + 1) := mul_nonneg hW0 (by linarith)
+  have hW₁ := mul_le_mul_of_nonneg_left (by linarith : L * η + ‖e (u (T, z.2)) - e (x z.2)‖ ≤
+    (L + 1) * η) hW0
+  have hW₂ := mul_le_mul_of_nonneg_left hη1 hWL
+  have hW₃ := mul_nonneg hWL hη.1.le
+  refine ⟨hc, h₂.trans ?_, h₁.trans ?_, h₀.trans ?_⟩ <;> linarith
+
+/-- **Estimates for the blended strip map.** Let `a ≤ c`, let `w` be a smooth weight with values
+in `[0, 1]` on `[a, b]` that vanishes for `t ≤ c`, and let `x` and `u` be as in
+`exists_isCompact_eventually_stripInterpolation` for the chart `e = extChartAt I p` on `[a, b]`,
+and also for the chart `e' = extChartAt I p'` on `[c, b]`. Then there are a compact set `K` inside
+the target of `e` and a constant `C` such that, for `T` far out, the blended strip map
+`g T = stripBlend I p p' u x w T` is smooth at each point of `[0, 1] × [a, b]`, takes values in
+`K` there, and has derivative along `t` of norm at most `C` there; and for every `ε > 0`, for `T`
+far out, its derivative along `r` has norm at most `ε` on the strip, and
+`‖g T (r, t) - e (x t)‖ ≤ ε` there. -/
+theorem exists_isCompact_eventually_stripBlend [FiniteDimensional ℝ E] {c : ℝ} (hac : a ≤ c)
+    {l : Filter ℝ} {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w) (hwI : ∀ t ∈ Icc a b, w t ∈ Icc (0 : ℝ) 1)
+    (hw0 : ∀ t ≤ c, w t = 0) (hx : ContMDiff 𝓘(ℝ) I ∞ x)
+    (hxs : ∀ t ∈ Icc a b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source)
+    (hu : ∀ᶠ s in l, ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t))
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc a b, u (s, t) ∈ (extChartAt I p).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I p) u x) 0 l (Icc a b))
+    (hsrc' : ∀ᶠ s in l, ∀ t ∈ Icc c b, u (s, t) ∈ (extChartAt I p').source)
+    (hconv' : TendstoUniformlyOn (loopC1Dist (extChartAt I p') u x) 0 l (Icc c b)) :
+    ∃ K, IsCompact K ∧ K ⊆ (extChartAt I p).target ∧ ∃ C,
+      (∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
+        ContDiffAt ℝ ∞ (stripBlend I p p' u x w T) z ∧
+        stripBlend I p p' u x w T z ∈ K ∧
+        ‖fderiv ℝ (stripBlend I p p' u x w T) z (0, 1)‖ ≤ C) ∧
+      ∀ ε > 0, ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
+        ‖fderiv ℝ (stripBlend I p p' u x w T) z (1, 0)‖ ≤ ε ∧
+        ‖stripBlend I p p' u x w T z - extChartAt I p (x z.2)‖ ≤ ε := by
+  obtain ⟨κ, hκ, δ, hδ, C, hm⟩ :=
+    stripBlend_estimates hac hw hwI hw0 hx hxs hxs' hu hsrc hconv hsrc' hconv'
+  have hS : IsCompact ((extChartAt I p ∘ x) '' Icc a b) :=
+    isCompact_Icc.image_of_continuousOn
+      ((hx.contDiffOn_extChartAt_comp p).continuousOn.mono fun t ht ↦ hxs t ht)
+  obtain ⟨θ, hθ, hK⟩ := hS.exists_cthickening_subset_open (isOpen_extChartAt_target p)
+    (by rintro _ ⟨t, ht, rfl⟩; exact (extChartAt I p).map_source (hxs t ht))
+  -- Run the estimates at a size `η ≤ δ` with `κ * η ≤ ε`.
+  have hη : ∀ ε > 0, min δ (ε / κ) ∈ Ioc 0 δ ∧ κ * min δ (ε / κ) ≤ ε := fun ε hε ↦
+    ⟨⟨lt_min hδ (by positivity), min_le_left _ _⟩, by
+      rw [← le_div_iff₀' hκ]; exact min_le_right _ _⟩
+  refine ⟨cthickening θ ((extChartAt I p ∘ x) '' Icc a b), hS.cthickening, hK, C, ?_,
+    fun ε hε ↦ ?_⟩
+  · filter_upwards [hm _ (hη θ hθ).1] with T hT z hz
+    obtain ⟨hc, hC, -, h⟩ := hT z hz
+    refine ⟨hc, mem_cthickening_of_dist_le _ _ θ _ ⟨z.2, hz.2, rfl⟩ ?_, hC⟩
+    rw [dist_eq_norm]
+    exact h.trans (hη θ hθ).2
+  · filter_upwards [hm _ (hη ε hε).1] with T hT z hz
+    obtain ⟨-, -, h₁, h₂⟩ := hT z hz
+    exact ⟨h₁.trans (hη ε hε).2, h₂.trans (hη ε hε).2⟩
+
+/-- Under the hypotheses of `exists_isCompact_eventually_stripBlend`, the blended strip maps, read
+back on `M`, converge to the loop `x` uniformly on the strip: for every neighbourhood `W` of the
+diagonal of `M`, for `T` far out, `(e.symm (g T (r, t)), x t) ∈ W` for all
+`(r, t) ∈ [0, 1] × [a, b]`. -/
+theorem eventually_extChartAt_symm_stripBlend_mem [FiniteDimensional ℝ E] {c : ℝ} (hac : a ≤ c)
+    {l : Filter ℝ} {w : ℝ → ℝ} (hw : ContDiff ℝ ∞ w) (hwI : ∀ t ∈ Icc a b, w t ∈ Icc (0 : ℝ) 1)
+    (hw0 : ∀ t ≤ c, w t = 0) (hx : ContMDiff 𝓘(ℝ) I ∞ x)
+    (hxs : ∀ t ∈ Icc a b, x t ∈ (extChartAt I p).source)
+    (hxs' : ∀ t ∈ Icc c b, x t ∈ (extChartAt I p').source)
+    (hu : ∀ᶠ s in l, ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t))
+    (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc a b, u (s, t) ∈ (extChartAt I p).source)
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I p) u x) 0 l (Icc a b))
+    (hsrc' : ∀ᶠ s in l, ∀ t ∈ Icc c b, u (s, t) ∈ (extChartAt I p').source)
+    (hconv' : TendstoUniformlyOn (loopC1Dist (extChartAt I p') u x) 0 l (Icc c b))
+    {W : Set (M × M)} (hW : W ∈ 𝓝ˢ (diagonal M)) :
+    ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
+      ((extChartAt I p).symm (stripBlend I p p' u x w T z), x z.2) ∈ W := by
+  obtain ⟨-, -, -, -, -, hε⟩ :=
+    exists_isCompact_eventually_stripBlend hac hw hwI hw0 hx hxs hxs' hu hsrc hconv hsrc' hconv'
+  exact eventually_extChartAt_symm_mem_of_norm_sub_le (π := Prod.snd)
+    (s := Icc (0 : ℝ) 1 ×ˢ Icc a b)
+    hx.continuous isCompact_Icc hxs
+    (fun z hz ↦ hz.2) (fun ε hε' ↦ (hε ε hε').mono fun T hT z hz ↦ (hT z hz).2) hW
 
 end SymplecticGeometry.Floer
 
