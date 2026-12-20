@@ -41,13 +41,19 @@ The `ULift` puts the model vector space in the universe of `X_I`, as `orientatio
   `TauCeti.ImplicitAtlas.regLocus_eq_empty_of_neg`
   for atlases without boundary.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusDim I`, the dimension `d + m_I` as a natural number.
+* `TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph_halfSpaceOrSelf`: for `I ⊆ J`,
+  the local product charts of the axiom `exists_openPartialHomeomorph`, with their first factor
+  read in the model space `HalfSpaceOrSelf (regLocusDim I)`, in which `∂X_J` is the set of points
+  whose first factor the model does not send into the interior of its range. A first factor in
+  `ℝⁿ` is followed by an open embedding of `ℝⁿ` into the interior of the range of the model
+  (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`); a first factor in a half-space
+  is followed by `SymplecticGeometry.euclideanHalfSpaceHomeomorphHalfSpaceOrSelf` onto the model
+  space.
 * `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace I`: the charted space on `X_I^reg`,
   modelled on `HalfSpaceOrSelf (regLocusDim I)`, a definition to be used as a local instance, as
-  Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocusChartedSpace` is. A chart into `ℝⁿ`
-  is followed by an open embedding of `ℝⁿ` into the interior of the range of the model
-  (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`); a half-space chart is followed by
-  `SymplecticGeometry.euclideanHalfSpaceHomeomorphHalfSpaceOrSelf` onto the model space. An
-  empty `X_I^reg` gets the empty atlas.
+  Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.regLocusChartedSpace` is. Its charts are the
+  product charts above at `J = I`, whose second factor is a point. An empty `X_I^reg` gets the
+  empty atlas.
 * `TauCeti.ImplicitAtlasWithBoundary.interior_regLocus` and
   `TauCeti.ImplicitAtlasWithBoundary.boundary_regLocus`: the manifold interior of `X_I^reg`, in
   the sense of `ModelWithCorners.interior`, is the complement of `∂X_I`, and its manifold
@@ -120,9 +126,53 @@ theorem regLocus_eq_empty_of_neg {I : Finset A}
     (hI : d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ) < 0) : 𝒜.regLocus I = ∅ :=
   eq_empty_of_forall_notMem fun _ hx ↦ (𝒜.nonneg_of_mem_regLocus hx).not_gt hI
 
+/-- **Product charts on the model of `X_I^reg`.** For `I ⊆ J` and a point `x` of `Z_IJ` whose
+footprint `ψ_IJ(x)` lies in `X_I^reg`, the atlas has a local product chart of `X_J` at `x` with
+values in `HalfSpaceOrSelf (regLocusDim I) × E_(J ∖ I)`: its second factor is `s_(J ∖ I)`, and a
+point of its source lies on the boundary `∂X_J` exactly when the model does not send its first
+factor into the interior of its range. -/
+theorem exists_openPartialHomeomorph_halfSpaceOrSelf {I J : Finset A} (h : I ⊆ J)
+    (x : kuranishiZeroSet 𝒜.kuranishi I J) (hx : 𝒜.footprintMap h x ∈ 𝒜.regLocus I) :
+    ∃ e : OpenPartialHomeomorph (T J)
+        (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I) × ((α : ↥(J \ I)) → E α)),
+      x.val ∈ e.source ∧
+        (∀ y ∈ e.source, y ∈ 𝒜.boundary J ↔ modelWithCornersHalfSpaceOrSelf _ (e y).1 ∉
+          interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) ∧
+        ∀ y ∈ e.source, (e y).2 = kuranishiSdiff 𝒜.kuranishi I J y := by
+  rcases 𝒜.exists_openPartialHomeomorph h x hx with
+    ⟨n, hn, e, hxe, hdisj, hsnd⟩ | ⟨n, hn, e, hxe, hbd, hsnd⟩
+  · obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} n
+    have hN : 𝒜.regLocusDim I = n := by rw [regLocusDim_def]; omega
+    rw [hN]
+    let c := e.trans ((hj.toOpenPartialHomeomorph j).prod (OpenPartialHomeomorph.refl _))
+    have hsrc : c.source = e.source := by simp [c]
+    have happ (y : T J) : c y = (j (e y).1, (e y).2) := by simp [c]
+    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+    · rw [hsrc] at hy
+      rw [happ, modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
+      exact iff_of_false (disjoint_left.1 hdisj hy) (not_not.2 (hjpos _))
+    · rw [hsrc] at hy
+      rw [happ, hsnd y hy]
+  · have hN : 𝒜.regLocusDim I = n + 1 := by rw [regLocusDim_def]; omega
+    rw [hN]
+    let c := e.transHomeomorph
+      ((euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} n).prodCongr (Homeomorph.refl _))
+    have hsrc : c.source = e.source := e.transHomeomorph_source _
+    have happ (y : T J) :
+        c y = (euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} n (e y).1, (e y).2) := by
+      simp [c, Prod.map]
+    refine ⟨c, hsrc ▸ hxe, fun y hy ↦ ?_, fun y hy ↦ ?_⟩
+    · rw [hsrc] at hy
+      rw [happ, euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_mem_interior_range_iff, not_not,
+        hbd y hy]
+    · rw [hsrc] at hy
+      rw [happ, hsnd y hy]
+
 /-- Each point of `X_I^reg` lies in the source of a chart of `X_I^reg` on the model space of
 dimension `regLocusDim I`, in which a point lies on the boundary `∂X_I` exactly when the model
-does not send it into the interior of its range. -/
+does not send it into the interior of its range. It is the product chart
+`exists_openPartialHomeomorph_halfSpaceOrSelf` at `J = I`, whose second factor `E_∅` is a
+point. -/
 private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
     ∃ e : OpenPartialHomeomorph (𝒜.regLocus I) (HalfSpaceOrSelf.{w} (𝒜.regLocusDim I)),
       x ∈ e.source ∧ ∀ y ∈ e.source, ((y : T I) ∈ 𝒜.boundary I ↔
@@ -130,37 +180,18 @@ private theorem exists_regLocusChart {I : Finset A} (x : 𝒜.regLocus I) :
           interior (range (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I)))) := by
   let U : Opens (T I) := ⟨_, 𝒜.isOpen_regLocus I⟩
   have hU : Nonempty U := ⟨x⟩
-  rcases 𝒜.exists_openPartialHomeomorph_of_mem_regLocus x.property with
-    ⟨n, hn, e, hxe, hdisj⟩ | ⟨n, hn, e, hxe, hbd⟩
-  · obtain ⟨j, hj, hjpos⟩ := exists_isOpenEmbedding_halfSpaceOrSelf.{w} n
-    have hN : 𝒜.regLocusDim I = n := by rw [regLocusDim_def]; omega
-    rw [hN]
-    refine ⟨(e.subtypeRestr (s := U) hU).trans (hj.toOpenPartialHomeomorph j), ?_, fun y hy ↦ ?_⟩
-    · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
-    · simp only [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.subtypeRestr_source,
-        Topology.IsOpenEmbedding.toOpenPartialHomeomorph_source, preimage_univ, inter_univ,
-        mem_preimage] at hy
-      rw [modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
-      simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
-        Topology.IsOpenEmbedding.toOpenPartialHomeomorph_apply]
-      exact iff_of_false (disjoint_left.1 hdisj hy) (not_not.2 (hjpos _))
-  · have hN : 𝒜.regLocusDim I = n + 1 := by rw [regLocusDim_def]; omega
-    rw [hN]
-    refine ⟨(e.subtypeRestr (s := U) hU).trans
-      (euclideanHalfSpaceHomeomorphHalfSpaceOrSelf.{w} n).toOpenPartialHomeomorph, ?_,
-      fun y hy ↦ ?_⟩
-    · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
-    · simp only [OpenPartialHomeomorph.trans_source, OpenPartialHomeomorph.subtypeRestr_source,
-        Homeomorph.toOpenPartialHomeomorph_source, preimage_univ, inter_univ,
-        mem_preimage] at hy
-      rw [modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff, hbd _ hy]
-      have := (e y).property
-      simp only [OpenPartialHomeomorph.coe_trans, Function.comp_apply,
-        Homeomorph.toOpenPartialHomeomorph_apply, halfSpaceFunctionalOrZero_succ,
-        euclideanHalfSpaceFunctional_apply, coe_euclideanHalfSpaceHomeomorphHalfSpaceOrSelf_apply,
-        Nat.add_one_ne_zero, false_or, not_lt]
-      rw [OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply]
-      exact ⟨le_of_eq, fun h' ↦ le_antisymm h' this⟩
+  have hψ : 𝒜.footprintMap (subset_refl I) ⟨x, mem_kuranishiZeroSet_self _ (x : T I)⟩ ∈
+      𝒜.regLocus I := by
+    rw [𝒜.footprintMap_self]
+    exact x.property
+  have : IsEmpty ↥(I \ I) := ⟨fun α ↦ by simpa using α.property⟩
+  obtain ⟨e, hxe, hbd, -⟩ := 𝒜.exists_openPartialHomeomorph_halfSpaceOrSelf (subset_refl I) _ hψ
+  refine ⟨(e.transHomeomorph (Homeomorph.prodUnique _ _)).subtypeRestr hU, ?_, fun y hy ↦ ?_⟩
+  · simpa [OpenPartialHomeomorph.subtypeRestr_source] using hxe
+  · simp only [OpenPartialHomeomorph.subtypeRestr_source,
+      OpenPartialHomeomorph.transHomeomorph_source, mem_preimage] at hy
+    rw [hbd _ hy, OpenPartialHomeomorph.subtypeRestr_coe, Set.domRestrict_apply,
+      OpenPartialHomeomorph.transHomeomorph_apply, Homeomorph.coe_prodUnique, Function.comp_apply]
 
 /-- **The charts of the regular locus** `X_I^reg` of an implicit atlas with boundary, modelled on
 `HalfSpaceOrSelf (regLocusDim I)` with the model `modelWithCornersHalfSpaceOrSelf`. They come
