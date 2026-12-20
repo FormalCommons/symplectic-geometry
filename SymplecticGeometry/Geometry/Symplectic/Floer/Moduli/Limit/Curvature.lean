@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TauCeti.Geometry.Symplectic.Floer.Manifold
@@ -40,6 +41,15 @@ curve that stays in it.
 * `Floer.JHSimplex.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup`: on a
   compact manifold the same bound holds with `C j` the `j`-th supremum of
   `Floer.JHSimplex.variation`.
+* `Floer.JHSimplex.abs_sum_setIntegral_hamiltonianCurvature_le_variation`: on a compact
+  manifold, for a chain of flow lines that starts at the vertex `n` and ends at the vertex `0`,
+  and any maps of the cylinders, the integrated curvatures add up to at most `σ.variation` in
+  absolute value.
+  Along such a chain `∫ |ℓ_j'|` adds up to `1` in each coordinate
+  (`Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`), so the bound is taken over the
+  whole chain at once rather than cylinder by cylinder.
+* `Floer.Trajectory.abs_sum_setIntegral_hamiltonianCurvature_le_variation`: the case of the
+  cylinders of a Floer trajectory, whose flow lines form such a chain.
 
 ## References
 
@@ -165,7 +175,48 @@ theorem abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup [Compac
   σ.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le ℓ u
     σ.abs_fderivWithin_extend_H_le_iSup
 
+/-- On a compact manifold, let `ℓ 0, …, ℓ k` be a chain of flow lines on the simplex from the
+vertex `n` to the vertex `0`, each starting where the one before it ends. Then for any maps
+`u i` of the cylinders, the integrals over `ℝ × [0, 1]` of the curvature of the perturbation
+`K = G dt` of `ℓ i` along `u i` add up to at most `σ.variation` in absolute value. -/
+theorem abs_sum_setIntegral_hamiltonianCurvature_le_variation [CompactSpace M]
+    (σ : JHSimplex ω n) {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
+    (h₀ : (ℓ 0).startVertex = Fin.last n)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = 0) (u : Fin (k + 1) → ℝ × ℝ → M) :
+    |∑ i, ∫ z in univ ×ˢ Icc 0 1,
+      ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian (ℓ i)) z (u i z)|
+      ≤ σ.variation := by
+  refine (Finset.abs_sum_le_sum_abs _ _).trans <| (Finset.sum_le_sum fun i _ ↦
+    σ.abs_setIntegral_hamiltonianCurvature_flowLineHamiltonian_le_iSup (ℓ i)
+      (u i)).trans_eq ?_
+  rw [Finset.sum_comm, variation_def]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [← Finset.mul_sum, SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one _ h₀ hsucc hlast,
+    mul_one]
+
 end JHSimplex
+
+namespace Trajectory
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+  {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- On a compact manifold, the integrals over `ℝ × [0, 1]` of the curvature of the perturbation
+`K = G dt` of each cylinder of a Floer trajectory `x`, along the map `x.cylinderMap i` of that
+cylinder, add up to at most `σ.variation` in absolute value. -/
+theorem abs_sum_setIntegral_hamiltonianCurvature_le_variation [CompactSpace M]
+    (x : Trajectory σ p q) :
+    |∑ i, ∫ z in univ ×ˢ Icc 0 1,
+      ω.hamiltonianCurvature (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i)) z
+        (x.cylinderMap i z)| ≤ σ.variation :=
+  σ.abs_sum_setIntegral_hamiltonianCurvature_le_variation _ x.startVertex_flowLine_zero
+    x.startVertex_flowLine_succ x.endVertex_flowLine_last _
+
+end Trajectory
 
 end Floer
 

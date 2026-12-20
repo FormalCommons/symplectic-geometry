@@ -161,7 +161,7 @@ theorem mergeMap_pullback (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s
 as a heterogeneous equality. -/
 theorem addVertexMap_pullback_heq (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (W.pullback f).addVertexMap s hv ≍
-      W.addVertexMap (s.map f) (s.cast_mem_vertices_map_iff.not.2 hv) := by
+      W.addVertexMap (s.map f) (s.mapVertexOrderIso_mem_vertices_map_iff.not.2 hv) := by
   -- not `rw`: the right side of `addVertexMap_def` takes the factor of `s.addVertex hv` at an
   -- index of `s`, which the motive of `rw` does not accept as well typed
   refine (heq_of_eq ((W.pullback f).addVertexMap_def s hv)).trans (HEq.trans ?_
@@ -181,7 +181,7 @@ theorem addVertexMap_pullback_heq (s : Stratum t) {v : Fin (t.n + 1)} (hv : v �
 up to the identifications `FlowModule.totalObj_pullback` and `Stratum.map_addVertex`. -/
 theorem addVertexMap_pullback (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (W.pullback f).addVertexMap s hv = eqToHom (W.totalObj_pullback f s) ≫
-      W.addVertexMap (s.map f) (s.cast_mem_vertices_map_iff.not.2 hv) ≫
+      W.addVertexMap (s.map f) (s.mapVertexOrderIso_mem_vertices_map_iff.not.2 hv) ≫
       eqToHom ((W.totalObj_pullback f _).trans (congrArg W.totalObj (s.map_addVertex hv))).symm :=
   (conj_eqToHom_iff_heq' _ _ _ _).2 (W.addVertexMap_pullback_heq f s hv)
 
