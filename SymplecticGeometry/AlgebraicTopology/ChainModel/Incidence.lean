@@ -101,16 +101,11 @@ the subcomplex of `t`. -/
 private def incidenceChain (hdim : X.dim s = X.dim t + 1) :
     X.orientation s →ₗ[ℤ]
       OrderedSimplicialChain (addSingletons X.triangulation.ι (X.subcomplex t)) ℤ (X.dim t) :=
-  (LinearEquiv.ofInjective _ toFinsetFinsupp_injective).symm.toLinearMap ∘ₗ
-    (boundaryRestrict s t ∘ₗ (X.orientation s).subtype).codRestrict _
-      fun z => boundaryRestrict_mem_range hdim z
-
-private theorem toFinsetFinsupp_incidenceChain (hdim : X.dim s = X.dim t + 1)
-    (z : X.orientation s) :
-    toFinsetFinsupp ℤ (X.dim t) (incidenceChain hdim z) = boundaryRestrict s t z := by
-  rw [incidenceChain, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap,
-    LinearEquiv.ofInjective_symm_apply]
-  exact LinearMap.codRestrict_apply _ _ _
+  LinearMap.codRestrictOfInjective (boundaryRestrict s t ∘ₗ (X.orientation s).subtype) _
+    toFinsetFinsupp_injective fun z =>
+      -- Stated through the composite, so that `codRestrictOfInjective_comp_apply` rewrites.
+      show (boundaryRestrict s t ∘ₗ (X.orientation s).subtype) z ∈ _ from
+        boundaryRestrict_mem_range hdim z
 
 /-- The restricted boundary of a relative top cycle of `s` is a relative top cycle of `t`. -/
 private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orientation s) :
@@ -119,14 +114,15 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
   have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.property)
   rw [orientation_def, mem_relativeTopCycles_iff_toFinsetFinsupp]
   refine ⟨fun σ hσ => ?_, fun ρ hρ => ?_⟩
-  · rw [toFinsetFinsupp_incidenceChain, boundaryRestrict_apply, Finsupp.support_filter,
-      mem_filter] at hσ
+  · rw [incidenceChain, LinearMap.codRestrictOfInjective_comp_apply, LinearMap.comp_apply,
+      Submodule.subtype_apply, boundaryRestrict_apply, Finsupp.support_filter, mem_filter] at hσ
     exact hσ.2
   have hρne : ρ.Nonempty := by
     rcases (mem_and_card_of_mem_support_flagFaceSum _ hρ).1 with h | ⟨v, rfl⟩
     · exact ((X.subcomplex t).isRelLowerSet_faces h).1
     · exact singleton_nonempty v
-  rw [toFinsetFinsupp_incidenceChain, boundaryRestrict_apply] at hρ
+  rw [incidenceChain, LinearMap.codRestrictOfInjective_comp_apply, LinearMap.comp_apply,
+    Submodule.subtype_apply, boundaryRestrict_apply] at hρ
   set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)
   -- `ρ` is a face of `t`, since it lies in a face of `t`.
   have hρt : ρ ∈ X.subcomplex t := by
@@ -173,7 +169,8 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
   refine (span_singleton_eq_orientation_iff (incidenceChain_mem hdim _)).mpr ?_
   obtain ⟨τ, hτ, hτc⟩ := (X.isPseudomanifold t).exists_facet
   refine ⟨⟨⟨τ, Or.inl hτ⟩, hτc⟩, hτ, ?_⟩
-  rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_incidenceChain, boundaryRestrict_apply,
+  rw [← toFinsetFinsupp_apply_val, incidenceChain, LinearMap.codRestrictOfInjective_comp_apply,
+    LinearMap.comp_apply, Submodule.subtype_apply, boundaryRestrict_apply,
     Finsupp.filter_apply_pos _ _ hτ]
   -- `τ` lies in the boundary subcomplex of `s`, so in exactly one top simplex `ρ` of `s`.
   obtain ⟨-, σ, hσ, hσc, h1, hτσ⟩ := mem_pseudomanifoldBoundary.mp
@@ -213,23 +210,11 @@ private theorem bijective_incidenceHom (hts : t < s) (hdim : X.dim s = X.dim t +
   rw [← orientation_def] at hspan
   have heo : e ∈ X.orientation s := hspan ▸ Submodule.mem_span_singleton_self e
   have hgen := span_incidenceChain hts hdim he heo
-  have hne : incidenceChain hdim ⟨e, heo⟩ ≠ 0 := by
-    intro h0
-    have := finrank_orientation t
-    rw [← hgen, h0, Submodule.span_singleton_eq_bot.mpr rfl, finrank_bot] at this
-    exact zero_ne_one this
-  refine ⟨(injective_iff_map_eq_zero _).mpr fun x hx => ?_, fun y => ?_⟩
-  · have hx' : x.val ∈ Submodule.span ℤ {e} := by rw [hspan]; exact x.property
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx'
-    obtain rfl : x = c • ⟨e, heo⟩ := Subtype.ext hc.symm
-    have hc0 : c • incidenceChain hdim ⟨e, heo⟩ = 0 := by
-      rw [← map_smul]
-      exact congrArg Subtype.val hx
-    rw [(smul_eq_zero.mp hc0).resolve_right hne, zero_smul]
-  · have hy : y.val ∈ Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} := by
-      rw [hgen]; exact y.property
-    obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
-    exact ⟨c • ⟨e, heo⟩, Subtype.ext (by rw [map_smul]; exact hc)⟩
+  refine OrzechProperty.bijective_of_surjective_of_finrank_le _ (fun y => ?_) (by simp)
+  have hy : y.val ∈ Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} := by
+    rw [hgen]; exact y.property
+  obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
+  exact ⟨c • ⟨e, heo⟩, Subtype.ext (by rw [map_smul]; exact hc)⟩
 
 variable (X) in
 /-- The **incidence map** between the orientation modules of strata `t < s` of a cell with
@@ -248,7 +233,7 @@ theorem toFinsetFinsupp_incidence (hts : t < s) (hdim : X.dim s = X.dim t + 1)
     toFinsetFinsupp ℤ (X.dim t) (X.incidence hts hdim z).val =
       (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
         (· ∈ X.subcomplex t) :=
-  toFinsetFinsupp_incidenceChain hdim z
+  LinearMap.codRestrictOfInjective_comp_apply ..
 
 open Classical in
 /-- The coefficient of a cell `τ` in the image of `z` under the incidence map is the coefficient

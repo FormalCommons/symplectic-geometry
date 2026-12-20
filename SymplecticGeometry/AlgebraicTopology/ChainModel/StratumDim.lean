@@ -74,16 +74,6 @@ theorem stratum_eq_of_card_eq {x : X} {t : X.Idx}
   have h₂ := X.dim_strictMono hlt
   omega
 
-/-- A face with `X.dim t + 1` vertices of the subcomplex of a stratum `t` of a cell lies in the
-subcomplex of a stratum `t'` only if `t ≤ t'`. -/
-theorem le_of_card_eq_of_mem_subcomplex {σ : Finset X.triangulation.ι} {t t' : X.Idx}
-    (ht : σ ∈ X.subcomplex t) (hcard : σ.card = X.dim t + 1) (ht' : σ ∈ X.subcomplex t') :
-    t ≤ t' := by
-  obtain ⟨x, hsupp, hx⟩ := X.exists_support_eq (X.subcomplex_le t ht)
-  have hxt : X.stratum x = t :=
-    X.stratum_eq_of_card_eq (by rwa [hsupp]) (by rw [hsupp, hcard])
-  exact hxt ▸ (hx t').mpr ht'
-
 /-- A face of the subcomplex of a stratum `t` of a cell that is not in its boundary subcomplex
 lies in the subcomplex of a stratum `t'` only if `t ≤ t'`: the points whose barycentric
 coordinates are supported exactly on it lie in the open stratum of `t`. -/
@@ -95,6 +85,14 @@ theorem le_of_notMem_pseudomanifoldBoundary_of_mem_subcomplex {σ : Finset X.tri
   have hxt : X.stratum x = t := ((hx t).mpr ht).lt_or_eq.resolve_left fun hlt =>
     hσ ((X.mem_pseudomanifoldBoundary_iff t σ).mpr ⟨_, hlt, (hx _).mp le_rfl⟩)
   exact hxt ▸ (hx t').mpr ht'
+
+/-- A face with `X.dim t + 1` vertices of the subcomplex of a stratum `t` of a cell lies in the
+subcomplex of a stratum `t'` only if `t ≤ t'`. -/
+theorem le_of_card_eq_of_mem_subcomplex {σ : Finset X.triangulation.ι} {t t' : X.Idx}
+    (ht : σ ∈ X.subcomplex t) (hcard : σ.card = X.dim t + 1) (ht' : σ ∈ X.subcomplex t') :
+    t ≤ t' :=
+  X.le_of_notMem_pseudomanifoldBoundary_of_mem_subcomplex ht (fun h => by
+    have := PreAbstractSimplicialComplex.card_le_of_mem_pseudomanifoldBoundary h; omega) ht'
 
 /-- A face with `X.dim t + 1` vertices of the subcomplex of a stratum `t` of a cell lies in the
 subcomplex of a stratum `t'` exactly when `t ≤ t'`. -/
