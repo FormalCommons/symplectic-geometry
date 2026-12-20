@@ -23,9 +23,7 @@ the case of two equal members, to which the proof reduces by linearity in those 
 
 An alternating map of three vectors takes the same value on `![a, b, c]` and on its cyclic
 rotation `![b, c, a]` (`AlternatingMap.map_vecCons_rotate`): by `AlternatingMap.map_perm` the two
-values differ by the sign of a cyclic permutation of three elements, which is `1`. In the same
-way, moving the first of `n + 1` arguments to the end multiplies the value by `(-1) ^ n`
-(`AlternatingMap.map_snoc`).
+values differ by the sign of a cyclic permutation of three elements, which is `1`.
 
 An alternating map vanishes on a family that has more members in a finite submodule `V` than the
 rank of `V` (`AlternatingMap.map_eq_zero_of_finrank_lt`), since those members are linearly
@@ -86,14 +84,6 @@ theorem map_vecCons_rotate {N : Type*} [AddCommGroup N] [Module R N] (f : M [⋀
     fin_cases i <;> rfl
   rw [h, map_perm, Equiv.Perm.sign_symm, sign_finRotate]
   simp
-
-/-- Moving the first of `n + 1` arguments of an alternating map to the end multiplies its value by
-`(-1) ^ n`: `f (Fin.snoc v x) = (-1) ^ n • f (Fin.cons x v)`. -/
-theorem map_snoc {N : Type*} [AddCommGroup N] [Module R N] {n : ℕ}
-    (f : M [⋀^Fin (n + 1)]→ₗ[R] N) (v : Fin n → M) (x : M) :
-    f (Fin.snoc v x) = (-1 : ℤ) ^ n • f (Fin.cons x v) := by
-  rw [Fin.snoc_eq_cons_rotate, ← Function.comp_def, map_perm, sign_finRotate]
-  simp [Units.smul_def]
 
 /-- An alternating map vanishes on a family `x` that has more members in a finite submodule `V`
 than the rank of `V`: if `x (e k)` lies in `V` for an injective `e : κ → ι` and
