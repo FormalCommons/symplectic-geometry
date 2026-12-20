@@ -5,9 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.Nonlinear
+public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
-import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 
 /-!
 # Gluing through one box for the negative gradient flow
@@ -162,11 +161,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
             (∀ w ∈ closedBall (0 : Eᵤ) ρ₀, ContinuousOn (fun p ↦ γ p w) Q) →
             ∃ T₀ : ℝ, 0 ≤ T₀ ∧ ∃ h : X → ℝ → Eᵤ → Eₛ,
               (∀ p ∈ Q, ∀ τ ∈ Ioc 0 (Real.exp (-T₀)),
-                (fun z ↦ (h p τ z, z)) '' closedBall 0 δ =
-                  {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
-                    (∀ u ∈ Icc 0 (-Real.log τ),
-                      Φ u (γ p w, w) ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ) ∧
-                    Φ (-Real.log τ) (γ p w, w) = x}) ∧
+                (fun z ↦ (h p τ z, z)) '' closedBall 0 δ = boxExits Φ δ ρ₀ (-Real.log τ) (γ p)) ∧
               (∀ p, h p 0 = 0) ∧
               (∀ δ' : ℝ≥0, 0 < δ' → ∀ᶠ τ in 𝓝[≥] 0, ∀ p ∈ Q,
                 LipschitzOnWith δ' (h p τ) (closedBall 0 δ) ∧
@@ -239,7 +234,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
   have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
   rw [hgraph p hp τ hτ] at hexit
-  obtain ⟨w, hw, hseg, heq⟩ := hexit
+  obtain ⟨w, hw, hseg, heq⟩ := mem_boxExits.1 hexit
   have hw₀ : (γ p w, w) ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ :=
     ⟨hγr p hp hw, closedBall_subset_closedBall hρ₀δ hw⟩
   have ht : 0 ≤ -Real.log τ := hT₀.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
