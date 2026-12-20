@@ -170,21 +170,87 @@ theorem pullbackPushforwardUnit_app_injective (hsurj : Function.Surjective p) (V
   rw [← ConcreteCategory.congr_hom e s, ← ConcreteCategory.congr_hom e t]
   simp only [ConcreteCategory.comp_apply, h]
 
-/-- For a local homeomorphism `p` whose fibres are the `K`-orbits, the invariant sections of
-`p_* p^* F'` are locally images of sections of `F'` under the unit. -/
-theorem exists_pullbackPushforwardUnit_app_eq (hlh : IsLocalHomeomorph p)
-    (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y')
-    (t : ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantSubmodule p hp V)
-    (x : Y') (hx : x ∈ V) :
+/-- For an open map `p` onto `Y'` whose fibres are the `K`-orbits, the invariant sections of
+`p_* p^* F'` are locally images of sections of `F'` under the unit: near a point `p y`, a section of
+`F'` with the same germ at `p y` as the invariant section has at `y` agrees with it near `y`, so
+over the image of a neighbourhood of `y`, since the section is invariant. -/
+theorem exists_pullbackPushforwardUnit_app_eq (hopen : IsOpenMap p)
+    (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y')
+    (t : ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantSubmodule p hp V) (x : Y') (hx : x ∈ V) :
     ∃ (W : Opens Y') (_ : x ∈ W) (i : W ⟶ V) (s : F'.obj.obj (op W)),
       (Sheaf.pullbackPushforwardUnit p F').app (op W) s =
         ((Sheaf.pullback _ p).obj F').obj.map ((Opens.map p).op.map i.op)
           (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
-  sorry
+  obtain ⟨y, rfl⟩ := hsurj x
+  have hy : y ∈ (Opens.map p).obj V := hx
+  obtain ⟨W₀, hyW₀, s₀, hs₀⟩ := F'.presheaf.exists_germ_eq ((Sheaf.stalkPullbackIso p F' y).hom
+    (((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t))
+  -- the images of `s₀` and `t` have the same germ at `y`
+  have hgerm : ((Sheaf.pullback _ p).obj F').presheaf.germ ((Opens.map p).obj W₀) y hyW₀
+      ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) =
+      ((Sheaf.pullback _ p).obj F').presheaf.germ _ y hy t := by
+    apply (ConcreteCategory.bijective_of_isIso (Sheaf.stalkPullbackIso p F' y).hom).injective
+    have e := ConcreteCategory.congr_hom (Sheaf.germ_stalkPullbackIso_hom p F' y W₀ hyW₀) s₀
+    simp only [ConcreteCategory.comp_apply] at e
+    rw [e, hs₀]
+  obtain ⟨N, hyN, iU, iV, hN⟩ :=
+    ((Sheaf.pullback _ p).obj F').presheaf.germ_eq y hyW₀ hy _ _ hgerm
+  let W : Opens Y' := ⟨p '' N, hopen _ N.isOpen⟩
+  have hNW : N ≤ (Opens.map p).obj W := fun n hn ↦ ⟨n, hn, rfl⟩
+  have hWV : W ≤ V := by
+    rintro _ ⟨n, hn, rfl⟩
+    exact iV.le hn
+  have hWW₀ : W ≤ W₀ := by
+    rintro _ ⟨n, hn, rfl⟩
+    exact iU.le hn
+  refine ⟨W, ⟨y, hyN, rfl⟩, homOfLE hWV, F'.obj.map (homOfLE hWW₀).op s₀, ?_⟩
+  obtain ⟨u, hu⟩ : ∃ u : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj W)),
+      u = (Sheaf.pullbackPushforwardUnit p F').app (op W) (F'.obj.map (homOfLE hWW₀).op s₀) :=
+    ⟨_, rfl⟩
+  obtain ⟨t', ht'⟩ : ∃ t' : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj W)),
+      t' = ((Sheaf.pullback _ p).obj F').obj.map ((Opens.map p).op.map (homOfLE hWV).op)
+        (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) :=
+    ⟨_, rfl⟩
+  rw [← hu, ← ht', ← sub_eq_zero]
+  have hd : u - t' ∈ ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantSubmodule p hp W := by
+    refine sub_mem ?_ (ht' ▸ ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).map_mem_invariantSubmodule p hp _ t.2)
+    rw [hu, ← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply F' p hp]
+    exact Subtype.property _
+  have h0 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op (u - t') = 0 := by
+    have h1 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op u =
+        ((Sheaf.pullback _ p).obj F').obj.map iU.op
+          ((Sheaf.pullbackPushforwardUnit p F').app (op W₀) s₀) := by
+      rw [hu, NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
+        ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+      rfl
+    have h2 : ((Sheaf.pullback _ p).obj F').obj.map (homOfLE hNW).op t' =
+        ((Sheaf.pullback _ p).obj F').obj.map iV.op
+          (t : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) := by
+      rw [ht', ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+      rfl
+    rw [map_sub, sub_eq_zero, h1, h2]
+    exact hN
+  refine Presheaf.section_ext _ _ _ 0 fun z hz ↦ ?_
+  obtain ⟨n, hn, hnz⟩ := hz
+  obtain ⟨g, rfl⟩ := horb n z hnz
+  have hinv (w : Y) : ρ g⁻¹ (ρ g w) = w := by
+    rw [← Homeomorph.mul_apply, ← map_mul, inv_mul_cancel, map_one]
+    rfl
+  let M : Opens Y := (Opens.map (actionHom ρ g⁻¹)).obj N
+  have hzM : ρ g n ∈ M := by
+    change ρ g⁻¹ (ρ g n) ∈ N
+    rw [hinv]
+    exact hn
+  have hM : M ≤ (Opens.map p).obj W := fun w hw ↦ ⟨_, hw, hp _ _⟩
+  have hMN : (Opens.map (actionHom ρ g)).obj M ≤ N := fun w hw ↦ by
+    change ρ g⁻¹ (ρ g w) ∈ N at hw
+    rwa [hinv] at hw
+  rw [map_zero, ← Presheaf.germ_res_apply _ (homOfLE hM) _ hzM,
+    ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).map_eq_zero_of_mem_invariantSubmodule p hp hd hNW h0 hM g hMN, map_zero]
 
 /-- For a surjective local homeomorphism `p` whose fibres are the `K`-orbits,
 `toInvariantPushforwardPullback` is bijective on sections. -/
-theorem toInvariantPushforwardPullback_hom_app_bijective (hlh : IsLocalHomeomorph p)
+theorem toInvariantPushforwardPullback_hom_app_bijective (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y') :
     Function.Bijective ((toInvariantPushforwardPullback F' p hp).hom.app (op V)) := by
   have hinj (W : Opens Y') :
@@ -195,7 +261,7 @@ theorem toInvariantPushforwardPullback_hom_app_bijective (hlh : IsLocalHomeomorp
       ← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply F' p hp, h]
   refine ⟨hinj V, Presheaf.app_surjective_of_injective_of_locally_surjective _ V
     (fun x _ ↦ Presheaf.stalkFunctor_map_injective_of_app_injective hinj x) fun t x hx ↦ ?_⟩
-  obtain ⟨W, hxW, i, s, hs⟩ := exists_pullbackPushforwardUnit_app_eq F' p hp hlh horb V
+  obtain ⟨W, hxW, i, s, hs⟩ := exists_pullbackPushforwardUnit_app_eq F' p hp hopen hsurj horb V
     (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv p hp V t) x hx
   refine ⟨W, hxW, i, s, (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv p hp W).injective (Subtype.ext ?_)⟩
   rw [coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply, hs,
@@ -204,29 +270,29 @@ theorem toInvariantPushforwardPullback_hom_app_bijective (hlh : IsLocalHomeomorp
 /-- For a surjective local homeomorphism `p` whose fibres are the `K`-orbits, a sheaf `F'` on `Y'`
 is the sheaf of `K`-invariant sections of `p_* p^* F'`: the unit `F' ⟶ p_* p^* F'` is an
 isomorphism onto the invariant sections. -/
-noncomputable def invariantPushforwardPullbackIso (hlh : IsLocalHomeomorph p)
+noncomputable def invariantPushforwardPullbackIso (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
     F' ≅ ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforward p hp :=
   have (V : (Opens Y')ᵒᵖ) : IsIso ((toInvariantPushforwardPullback F' p hp).hom.app V) :=
     (ConcreteCategory.isIso_iff_bijective _).2
-      (toInvariantPushforwardPullback_hom_app_bijective F' p hp hlh hsurj horb V.unop)
+      (toInvariantPushforwardPullback_hom_app_bijective F' p hp hopen hsurj horb V.unop)
   have : IsIso ((sheafToPresheaf _ _).map (toInvariantPushforwardPullback F' p hp)) :=
     NatIso.isIso_of_isIso_app (toInvariantPushforwardPullback F' p hp).hom
   have : IsIso (toInvariantPushforwardPullback F' p hp) :=
     isIso_of_fully_faithful (sheafToPresheaf _ _) _
   asIso (toInvariantPushforwardPullback F' p hp)
 
-theorem invariantPushforwardPullbackIso_hom (hlh : IsLocalHomeomorph p)
+theorem invariantPushforwardPullbackIso_hom (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
-    (invariantPushforwardPullbackIso F' p hp hlh hsurj horb).hom =
+    (invariantPushforwardPullbackIso F' p hp hopen hsurj horb).hom =
       toInvariantPushforwardPullback F' p hp := (rfl)
 
 /-- Followed by the inclusion of the invariant sections into `p_* p^* F'`, the isomorphism
 `invariantPushforwardPullbackIso` is the unit `F' ⟶ p_* p^* F'`. -/
 @[reassoc (attr := simp)]
-theorem invariantPushforwardPullbackIso_hom_comp (hlh : IsLocalHomeomorph p)
+theorem invariantPushforwardPullbackIso_hom_comp (hopen : IsOpenMap p)
     (hsurj : Function.Surjective p) (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) :
-    (invariantPushforwardPullbackIso F' p hp hlh hsurj horb).hom ≫
+    (invariantPushforwardPullbackIso F' p hp hopen hsurj horb).hom ≫
         ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardι p hp =
       (Sheaf.pullbackPushforwardAdjunction _ p).unit.app F' := by
   rw [invariantPushforwardPullbackIso_hom, toInvariantPushforwardPullback_comp_invariantPushforwardι]
@@ -235,10 +301,10 @@ theorem invariantPushforwardPullbackIso_hom_comp (hlh : IsLocalHomeomorph p)
 `invariantPushforwardPullbackIso` sends a section of `F'` over `V` to its pullback over
 `p⁻¹ V`, the image under the unit `F' ⟶ p_* p^* F'`. -/
 theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackIso_hom_app_apply
-    (hlh : IsLocalHomeomorph p) (hsurj : Function.Surjective p)
+    (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
     (horb : ∀ y z, p y = p z → ∃ g, ρ g y = z) (V : Opens Y') (s : F'.obj.obj (op V)) :
     ((((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).invariantPushforwardObjEquiv
-        p hp V) ((invariantPushforwardPullbackIso F' p hp hlh hsurj horb).hom.hom.app (op V) s) :
+        p hp V) ((invariantPushforwardPullbackIso F' p hp hopen hsurj horb).hom.hom.app (op V) s) :
         ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map p).obj V))) =
       (Sheaf.pullbackPushforwardUnit p F').app (op V) s := by
   rw [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
