@@ -51,6 +51,8 @@ homology of `M` along compact subsets of the source of `c`.
 
 * `TauCeti.isIso_localHomologyMap_singleton_of_isEmbedding`: excision at a point along an
   embedding whose image is a neighbourhood of the point.
+* `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
+  neighbourhood of the point.
 * `TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected_of_isOpenEmbedding`: along an open
   embedding of a manifold, vanishing of the local images of a class propagates over a
   preconnected set.
@@ -126,6 +128,16 @@ theorem isIso_localHomologyMap_singleton_of_isEmbedding [T1Space N] {g : C(M, N)
   exact isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
     (j := ⟨((↑) : U → M), continuous_subtypeVal⟩) hU.isOpenEmbedding_subtypeVal g hgU
     ⟨x, mem_interior_iff_mem_nhds.2 hx⟩ h k
+
+/-- **Excision at a point of a neighbourhood.** If `s` is a neighbourhood of a point `x` of a `T₁`
+space `N`, the inclusion `s → N` induces an isomorphism `Hₖ(s, s ∖ {x}) ≅ Hₖ(N, N ∖ {x})`. The
+hypothesis `h` always holds; it is taken only because `TauCeti.localHomologyMap` needs it to
+define the map. -/
+theorem isIso_localHomologyMap_subtypeVal_of_mem_nhds [T1Space N] {s : Set N} {x : s}
+    (hs : s ∈ 𝓝 (x : N)) (h : ContinuousMap.subtypeVal s ⁻¹' {(x : N)} ⊆ {x}) (k : ℕ) :
+    IsIso (localHomologyMap R (ContinuousMap.subtypeVal s) h k) :=
+  isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
+    (Subtype.range_coe ▸ hs) h k
 
 end Excision
 
