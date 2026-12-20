@@ -818,10 +818,9 @@ theorem exists_symplecticSubmanifoldEmbedding_zeroSet_of_norm_dbar_lt [CompactSp
     inferInstance, Subtype.val, hi, Subtype.range_coe, ?_⟩
   convert singularCap_complexEulerClass_fundamentalClass_of_norm_dbar_lt hc hF D hs hdom hE hk
     using 4
+  -- `convert` leaves the two pull-backs of `σ` and `Subtype.val = (subtypeVal _).toFun`.
   · simp
-  rw [ContinuousMap.toFun_eq_coe]
-  ext
-  simp
+  rfl
 
 /-- **The fundamental class of a symplectic set of points.** In the setting of
 `dualClass_zeroSet_of_norm_dbar_lt`, let `M` be a compact surface, so that the zero set `Z` of `s`

@@ -114,9 +114,7 @@ theorem exists_section_eq_finite_setOfPred_eq_zero {V : Type*} [NormedAddCommGro
     [NormedSpace ℝ V] [FiniteDimensional ℝ V] (hn : finrank ℝ E = finrank ℝ V) (hg : Continuous g)
     {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] V}
     (hτ : Continuous fun v : TotalSpace F
-      -- Not `ContinuousMap.subtypeVal _`: the fibres of the pull-back along it are not reducibly
-      -- `L x`, so `Pullback.lift_mk` and the instances of the pulled-back bundle do not apply.
-      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
+      (⇑(ContinuousMap.subtypeVal {x | g x ≤ 0}) *ᵖ L) ↦ τ v.proj v.snd)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0) :
     ∃ t : ∀ x, L x, Continuous (fun x ↦ TotalSpace.mk' F x (t x)) ∧
@@ -210,9 +208,7 @@ theorem evalFundamentalClass_eulerClass_eq_boundaryDegree
     (hg : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ g) (h0 : IsRegularValue 𝓘(ℝ, E) 𝓘(ℝ) g 0)
     {τ : ∀ x : {x | g x ≤ 0}, L x ≃L[ℝ] ℂ}
     (hτ : Continuous fun v : TotalSpace F
-      -- Not `ContinuousMap.subtypeVal _`: the fibres of the pull-back along it are not reducibly
-      -- `L x`, so `Pullback.lift_mk` and the instances of the pulled-back bundle do not apply.
-      ((⇑(⟨Subtype.val, continuous_subtypeVal⟩ : C({x | g x ≤ 0}, M))) *ᵖ L) ↦ τ v.proj v.snd)
+      (⇑(ContinuousMap.subtypeVal {x | g x ≤ 0}) *ᵖ L) ↦ τ v.proj v.snd)
     (hτo : ∀ x, Orientation.map (Fin 2) (τ x).toLinearEquiv (oL x) = Complex.orientation)
     {s : ∀ x : g ⁻¹' Ici 0, L x}
     (hs : Continuous fun x : g ⁻¹' Ici 0 ↦ TotalSpace.mk' F (x : M) (s x)) (hs0 : ∀ x, s x ≠ 0)

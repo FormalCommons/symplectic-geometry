@@ -96,9 +96,7 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
       range (inclusion (ball_subset_closedBall :
         ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ⊆ closedBall 0 1))) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        -- Not `ContinuousMap.subtypeVal`: see the comment on `j` in the proof.
-        (⟨Subtype.val, continuous_subtypeVal⟩ :
-          C(closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, EuclideanSpace ℝ (Fin (n + 1))))
+        (ContinuousMap.subtypeVal (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1))
         (S := {q}) (T := {(q : EuclideanSpace ℝ (Fin (n + 1)))}) (fun _ h ↦ Subtype.ext h)
         (n + 1)
       (localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hq (n + 1)
@@ -117,8 +115,8 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
   set U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (n + 1))) := ⟨ball 0 1, isOpen_ball⟩
   have hι : IsOpenEmbedding (inclusion ball_subset_closedBall : U → closedBall _ 1) :=
     .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
-  -- The bundled `Subtype.val`, as in the statement: with `ContinuousMap.subtypeVal`, the rewrite
-  -- with `localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply` below fails.
+  -- The bundled `Subtype.val`: with `ContinuousMap.subtypeVal`, the rewrite with
+  -- `localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply` below fails.
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, EuclideanSpace ℝ (Fin (n + 1))) :=
     ⟨Subtype.val, continuous_subtypeVal⟩
   -- Stated for a point `x` of `U` as an open set, whose orientation is the pulled-back one.

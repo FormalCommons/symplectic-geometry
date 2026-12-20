@@ -402,8 +402,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
                   (s : EuclideanHalfSpace 1).val 0) h)))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
               (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
-      -- The bundled `Subtype.val` of `hL` below, which is rewritten into this.
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans
           ((c.coe_interiorMap_apply (y, t)).trans hpq).symm)) (m + 1 + 1)
         ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
@@ -418,8 +417,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
-      -- The bundled `Subtype.val` that `localHomologyIsoOfIsOpenEmbedding_hom` leaves, below.
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (T := {p})
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans hpx.symm)) (m + 1 + 1)
         ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
@@ -427,6 +425,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
     rintro _ rfl hp'
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
       localHomologyIsoOfIsOpenEmbedding_hom]
+    rfl
   rw [hL _ ((c.coe_interiorMap_apply (y, t)).trans hp), ← hC' _ hp]
   rw [c.collarCrossDepthClass_complCollar_eq_localHomologyMap_localHomologyCross (m + 1) z τ
     h₀ h₁]
