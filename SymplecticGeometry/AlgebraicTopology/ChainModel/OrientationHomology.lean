@@ -94,40 +94,23 @@ closed stratum of `s` and the union of the closed strata below `s`. -/
 def realizationPolyhedronPairIso (s : X.Idx) :
     X.triangulation.K.realizationPolyhedronPair
         ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) ≅
-      X.closedStratumPair s where
+      X.closedStratumPair s :=
   -- The inclusion of polyhedra is stated with `show` so that its type is the inclusion of sets
-  -- itself, as in `realizationPolyhedronPair`: rewriting with `TopPair.ofInclusionMap_fst`
-  -- below needs that form.
-  hom := TopPair.ofInclusionMap
-    (show {x : X.triangulation.K.Realization |
-        x.val.support ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s)} ⊆
-        {x | x.val.support ∈ X.subcomplex s} from
-      fun _ hx ↦ (X.subcomplex s).pseudomanifoldBoundary_le (X.dim s) hx) _
-    (X.triangulation.e.subtype fun y ↦ by
-      simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
-        Homeomorph.symm_apply_apply]).toContinuousMap
-    fun y hy ↦ by
-      simpa [X.stratum_lt_iff] using hy
-  inv := TopPair.ofInclusionMap _
-    (show {x : X.triangulation.K.Realization |
-        x.val.support ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s)} ⊆
-        {x | x.val.support ∈ X.subcomplex s} from
-      fun _ hx ↦ (X.subcomplex s).pseudomanifoldBoundary_le (X.dim s) hx)
-    (X.triangulation.e.subtype fun y ↦ by
-      simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
-        Homeomorph.symm_apply_apply]).symm.toContinuousMap
-    fun y hy ↦ by
-      simpa [X.stratum_lt_iff] using hy
-  hom_inv_id := TopPair.hom_ext_of_fst _ <| by
-    rw [TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst, TopPair.ofInclusionMap_fst,
-      TopPair.Hom.fst_id]
-    ext y : 2
-    simp
-  inv_hom_id := TopPair.hom_ext_of_fst _ <| by
-    rw [TopPair.Hom.fst_comp, TopPair.ofInclusionMap_fst, TopPair.ofInclusionMap_fst,
-      TopPair.Hom.fst_id]
-    ext y : 2
-    simp
+  -- itself, as in `realizationPolyhedronPair`: rewriting with
+  -- `TopPair.ofSubsetPreimageValIso_inv_fst` in the lemmas below needs that form.
+  (TopPair.ofSubsetPreimageValIso
+      (show {x : X.triangulation.K.Realization |
+          x.val.support ∈ (X.subcomplex s).pseudomanifoldBoundary (X.dim s)} ⊆
+          {x | x.val.support ∈ X.subcomplex s} from
+        fun _ hx ↦ (X.subcomplex s).pseudomanifoldBoundary_le (X.dim s) hx)).symm ≪≫
+    TopPair.ofSubsetIso
+      (X.triangulation.e.subtype fun y ↦ by
+        simp only [mem_ofPred_eq, mem_preimage, mem_Iic, X.stratum_le_iff,
+          Homeomorph.symm_apply_apply])
+      (fun y ↦ by
+        simp only [mem_preimage, mem_ofPred_eq, Homeomorph.subtype_apply_coe, mem_Iio,
+          X.stratum_lt_iff, Homeomorph.symm_apply_apply]) ≪≫
+    TopPair.ofSubsetPreimageValIso _
 
 /-- On ambient spaces, `PLCell.realizationPolyhedronPairIso` is the triangulation homeomorphism. -/
 @[simp]
@@ -135,8 +118,11 @@ theorem realizationPolyhedronPairIso_hom_fst_apply (s : X.Idx)
     (x : (X.triangulation.K.realizationPolyhedronPair
       ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s))).fst) :
     (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).hom x).val = X.triangulation.e x.val := by
-  rw [realizationPolyhedronPairIso, TopPair.ofInclusionMap_fst_apply]
-  simp
+  rw [realizationPolyhedronPairIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom,
+    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetPreimageValIso_inv_fst,
+    TopPair.ofSubsetPreimageValIso_hom_fst, TopPair.ofSubsetIso_hom,
+    Category.id_comp, Category.comp_id]
+  exact (congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply _ _ x)).trans (by simp)
 
 /-- On ambient spaces, the inverse of `PLCell.realizationPolyhedronPairIso` is the inverse of the
 triangulation homeomorphism. -/
@@ -144,8 +130,11 @@ triangulation homeomorphism. -/
 theorem realizationPolyhedronPairIso_inv_fst_apply (s : X.Idx) (x : (X.closedStratumPair s).fst) :
     (TopPair.Hom.fst (X.realizationPolyhedronPairIso s).inv x).val =
       X.triangulation.e.symm x.val := by
-  rw [realizationPolyhedronPairIso, TopPair.ofInclusionMap_fst_apply]
-  simp
+  rw [realizationPolyhedronPairIso, Iso.trans_inv, Iso.trans_inv, Iso.symm_inv,
+    TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, TopPair.ofSubsetPreimageValIso_inv_fst,
+    TopPair.ofSubsetPreimageValIso_hom_fst, TopPair.ofSubsetIso_inv,
+    Category.id_comp, Category.comp_id]
+  exact (congrArg Subtype.val (TopPair.ofSubsetMap_fst_apply _ _ x)).trans (by simp)
 
 /-- **The orientation module of a stratum is relative singular homology.** The orientation module
 of the stratum `s` of a cell `X` is the singular homology, in degree `X.dim s`, of the pair formed
