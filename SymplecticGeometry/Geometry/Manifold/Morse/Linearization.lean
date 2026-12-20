@@ -1053,12 +1053,9 @@ theorem ne_bot_of_coe_eq_ker_of_neg_mgradient
     ∀ {Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
       (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) p)) = {v | P v = 0} → Eᵤ ≠ ⊥ := by
   intro Eᵤ hEᵤ
-  obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
+  obtain rfl : Eᵤ = (P : E →ₗ[ℝ] E).ker := SetLike.coe_injective hEᵤ
+  exact Submodule.one_le_finrank_iff.1
     ((hp.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu).symm ▸ hind)
-  refine (Submodule.ne_bot_iff _).2 ⟨(tangentSpaceCastModel 𝓘(ℝ, E) p).symm v, ?_,
-    fun h ↦ hv (Subtype.ext ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm.map_eq_zero_iff.1 h))⟩
-  rw [← SetLike.mem_coe, hEᵤ]
-  exact (tangentSpaceCastModel_symm_apply (I := 𝓘(ℝ, E)) p (v : E)).symm ▸ v.property
 
 /-- **The stable subspace of the negative gradient is nonzero at a critical point of Morse index
 less than the dimension.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical
@@ -1078,13 +1075,11 @@ theorem ne_bot_of_coe_eq_range_of_neg_mgradient
     ∀ {Eₛ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
       (Eₛ : Set (TangentSpace 𝓘(ℝ, E) p)) = range P → Eₛ ≠ ⊥ := by
   intro Eₛ hEₛ
-  obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
+  obtain rfl : Eₛ = (P : E →ₗ[ℝ] E).range :=
+    SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
+  exact Submodule.one_le_finrank_iff.1
     ((hp.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs
       hu).symm ▸ Nat.sub_pos_of_lt hind)
-  refine (Submodule.ne_bot_iff _).2 ⟨(tangentSpaceCastModel 𝓘(ℝ, E) p).symm v, ?_,
-    fun h ↦ hv (Subtype.ext ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm.map_eq_zero_iff.1 h))⟩
-  rw [← SetLike.mem_coe, hEₛ]
-  exact (tangentSpaceCastModel_symm_apply (I := 𝓘(ℝ, E)) p (v : E)).symm ▸ v.property
 
 /-- **The flow of the negative gradient contracts its stable subspace, as an operator.** Under the
 hypotheses of `norm_exp_smul_apply_projection_le_neg_mgradient`, let `Eₛ` be a subspace of the
@@ -1139,11 +1134,8 @@ theorem norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient
   rw [tangentSpaceCastModel_apply] at hw
   have hw0 : P w = 0 := by rw [hw]; exact hy
   have h := hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₀ w
-  -- Remove the `show` that reads both sides in the tangent space at `p`.
-  dsimp only at h
   rw [hw0, sub_zero, hw] at h
   rwa [← Submodule.norm_coe, ← Submodule.norm_coe, hL]
-
 
 end TauCeti.IsManifoldNondegenerateCriticalPoint
 
