@@ -41,7 +41,11 @@ strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le`), and each h
 of the whole space, under `TauCeti.IsCellLike`. For such a stratification of a manifold with
 boundary of dimension `n`, the closed stratum of a point whose stratum has dimension `n` is a
 neighbourhood of that point (`TauCeti.IsCellLike.preimage_Iic_mem_nhds_of_dim_eq`), by Tau Ceti's
-`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`.
+`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`. Every point lies in the
+closed stratum of some stratum of dimension `n` (`TauCeti.IsCellLike.exists_le_and_dim_eq`): the
+closed strata of smaller dimension have empty interior
+(`TauCeti.IsManifoldBoundaryPair.le_of_mem_nhdsWithin`), so finitely many of them cannot cover the
+open set of points whose stratum lies above that of the given point.
 
 **Boundary faces.** Call a stratum of dimension `n - 1` with a point in `B` a boundary face (the
 strata of Pardon's `∂S`), for a stratification by a finite poset cell-like on a manifold with
@@ -377,6 +381,33 @@ theorem preimage_Iic_mem_nhds_of_dim_eq (h : IsCellLike σ dim) {B : Set X} {n :
     (mem_univ x)).1 hdim
   rw [nhdsWithin_univ] at hx
   exact Filter.mem_of_superset hx fun _ hy ↦ (mem_singleton_iff.1 hy).le
+
+/-- **A top stratum above every point.** In a cell-like stratification by a finite poset of a
+manifold with boundary `(X, B)` of dimension `n`, every point `x` lies in the closed stratum of a
+stratum of dimension `n`. -/
+theorem exists_le_and_dim_eq [Finite S] (h : IsCellLike σ dim) {B : Set X} {n : ℤ}
+    (hM : IsManifoldBoundaryPair univ B n) (x : X) : ∃ t, σ x ≤ t ∧ dim t = n := by
+  by_contra hne
+  push Not at hne
+  -- Each closed stratum above `x` has dimension less than `n`, so it has empty interior.
+  have hint : ∀ t, σ x ≤ t → interior (σ ⁻¹' Iic t) = ∅ := by
+    refine fun t ht ↦ eq_empty_iff_forall_notMem.2 fun y hy ↦ hne t ht ?_
+    refine le_antisymm (h.isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM (mem_univ y)
+      (interior_subset hy)) (hM.le_of_mem_nhdsWithin (h.isManifoldBoundaryPair t) (mem_univ y) ?_)
+    rw [nhdsWithin_univ]
+    exact mem_interior_iff_mem_nhds.1 hy
+  -- So their union is nowhere dense, but it contains the open set `σ⁻¹ (Ici (σ x)) ∋ x`.
+  have hnd : IsNowhereDense (⋃ t : {t // σ x ≤ t}, σ ⁻¹' Iic (t : S)) :=
+    IsNowhereDense.iUnion fun t ↦
+      (h.isStratification.isClosed_preimage (IsLowerSet.Iic _)).isNowhereDense_iff.2
+        (hint t t.property)
+  have hsub : σ ⁻¹' Ici (σ x) ⊆ ⋃ t : {t // σ x ≤ t}, σ ⁻¹' Iic (t : S) :=
+    fun y hy ↦ mem_iUnion.2 ⟨⟨σ y, hy⟩, mem_Iic.2 le_rfl⟩
+  have hx : x ∈ interior (σ ⁻¹' Ici (σ x)) := by
+    rw [(h.isStratification.isOpen_preimage (IsUpperSet.Ici (σ x))).interior_eq]
+    exact mem_Ici.2 le_rfl
+  have := interior_mono (hsub.trans subset_closure) hx
+  rwa [show interior (closure _) = ∅ from hnd] at this
 
 section BoundaryFace
 
