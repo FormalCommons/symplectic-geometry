@@ -35,6 +35,10 @@ For an inducing `f`, the morphism `f^* F ⟶ G` that this adjunction attaches to
 two isomorphisms of stalks; so it is an isomorphism once `g` is one on the stalks at the points
 of the range of `f`.
 
+Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves
+limits and filtered colimits and reflects isomorphisms, are equal once they agree on every stalk:
+their sections then agree on every germ, and Mathlib's `TopCat.Presheaf.section_ext` applies.
+
 A morphism of presheaves that is an isomorphism on a cofinal family of open
 neighbourhoods of `x` is an isomorphism on the stalks at `x`: such a family is final among the
 open neighbourhoods of `x`, so `CategoryTheory.Functor.Final.isIso_colimMap` applies.
@@ -72,6 +76,9 @@ sheaves of abelian groups, and the proof follows it.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
+* `TopCat.Sheaf.hom_ext_of_stalkFunctor_map`: for sheaves in a concrete category whose
+  forgetful functor preserves limits and filtered colimits and reflects isomorphisms, two
+  morphisms that agree on every stalk are equal.
 * `TopCat.Sheaf.isZero_stalk_pushforward_of_notMem_closure_range`: the stalk of `f_* F` at a
   point outside the closure of the range of `f` is zero.
 -/
@@ -357,6 +364,18 @@ theorem isIso_homEquiv_symm_of_isIso_stalkFunctor_map {f : X ⟶ Y} (hf : IsIndu
     exact IsIso.comp_isIso' inferInstance
       (IsIso.comp_isIso' (hg x) (Iso.isIso_hom (Presheaf.stalkPushforwardIso hf G.presheaf x)))
   exact Presheaf.isIso_of_stalkFunctor_map_iso _
+
+include FA CA in
+/-- Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves
+limits and filtered colimits and reflects isomorphisms, are equal if their maps on the stalks at
+every point are. -/
+theorem hom_ext_of_stalkFunctor_map {F G : X.Sheaf A} {f g : F ⟶ G}
+    (h : ∀ x : X, (Presheaf.stalkFunctor A x).map f.hom = (Presheaf.stalkFunctor A x).map g.hom) :
+    f = g := by
+  ext U : 3
+  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
+  exact Presheaf.section_ext G U.unop _ _ fun x hx ↦ by
+    rw [← Presheaf.stalkFunctor_map_germ_apply, ← Presheaf.stalkFunctor_map_germ_apply, h]
 
 section Zero
 

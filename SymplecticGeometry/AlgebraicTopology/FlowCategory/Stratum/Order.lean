@@ -47,6 +47,8 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   `Stratum.prod_mono_right`): the product of strata along a product map is monotone in both
   arguments and reflects the order; `Stratum.Iic_prod`: the strata below `Stratum.prod h s₁ s₂`
   are the products of strata below `s₁` and `s₂`.
+* `Stratum.merge_prod_left`, `Stratum.merge_prod_right`: merging two factors of one of the
+  strata of a product commutes with the product.
 * `Stratum.face_le_face_iff` (with `Stratum.face_le_face`, `Stratum.face_mono`): the stratum
   given by a face map is monotone and reflects the order.
 * `Stratum.addVertex_merge`: a merge and an added vertex commute, and in the merged stratum the
@@ -518,6 +520,43 @@ theorem Iic_prod (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
     exact ⟨s₁', h₁, s₂', h₂, rfl⟩
   · rintro ⟨s₁', h₁, s₂', h₂, rfl⟩
     exact prod_le_prod h h₁ h₂
+
+/-- Merging two factors of the first stratum of a product of strata commutes with the product:
+for `0 < i < s₁.m`, the merge at `i` of `prod h s₁ s₂` is `prod h (s₁.merge i) s₂`. -/
+theorem merge_prod_left (s₁ : Stratum t₁) (s₂ : Stratum t₂) (i : ℕ) (h₀ : 0 < i)
+    (h₁ : i < s₁.m) :
+    (prod h s₁ s₂).merge i h₀ (by rw [m_prod]; omega) = prod h (s₁.merge i h₀ h₁) s₂ := by
+  refine (eq_of_le_of_codim_le (le_iff.2 ⟨by simp, ?_⟩) ?_).symm
+  · rw [cuts_merge_eq_diff, cuts_prod, cuts_prod, cuts_merge_eq_diff,
+      cut_prod_of_le h s₁ s₂ (by exact h₁.le)]
+    rintro x ⟨hx | hx, hne⟩
+    · obtain ⟨y, hy, rfl⟩ := hx
+      exact .inl ⟨y, ⟨hy, fun e ↦ hne (by rw [Set.mem_singleton_iff.1 e]; rfl)⟩, rfl⟩
+    · exact .inr hx
+  · have := (prod h s₁ s₂).codim_merge i h₀ (by rw [m_prod]; omega)
+    have := s₁.codim_merge i h₀ h₁
+    simp only [codim_prod] at *
+    omega
+
+/-- Merging two factors of the second stratum of a product of strata commutes with the product:
+for `0 < i < s₂.m`, the merge at `s₁.m + i` of `prod h s₁ s₂` is `prod h s₁ (s₂.merge i)`. -/
+theorem merge_prod_right (s₁ : Stratum t₁) (s₂ : Stratum t₂) (i : ℕ) (h₀ : 0 < i)
+    (h₁ : i < s₂.m) :
+    (prod h s₁ s₂).merge (s₁.m + i) (by omega) (by rw [m_prod]; omega) =
+      prod h s₁ (s₂.merge i h₀ h₁) := by
+  refine (eq_of_le_of_codim_le (le_iff.2 ⟨by simp, ?_⟩) ?_).symm
+  · rw [cuts_merge_eq_diff, cuts_prod, cuts_prod, cuts_merge_eq_diff,
+      cut_prod_of_ge h s₁ s₂ (by simp)]
+    rintro x ⟨hx | hx, hne⟩
+    · exact .inl hx
+    · obtain ⟨y, hy, rfl⟩ := hx
+      refine .inr ⟨y, ⟨hy, fun e ↦ hne ?_⟩, rfl⟩
+      rw [Set.mem_singleton_iff.1 e]
+      simp
+  · have := (prod h s₁ s₂).codim_merge (s₁.m + i) (by omega) (by rw [m_prod]; omega)
+    have := s₂.codim_merge i h₀ h₁
+    simp only [codim_prod] at *
+    omega
 
 end prod
 
