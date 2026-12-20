@@ -9,7 +9,7 @@ public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import Mathlib.LinearAlgebra.Projection
 
 /-!
 # The negative gradient flow in the box chart as a semiflow on the box
@@ -73,7 +73,7 @@ for every small enough `δ > 0`: `Φ` and `t ↦ Φ (-t)` are semiflows on the b
 (`SymplecticGeometry.IsBoxSemiflow`); `t ↦ Φ t x` and `t ↦ Φ (-t) x` are continuous on
 `[0, 1]`; for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on each axis into that axis; and
 `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s` map `q ∘ φ s ∘ q.symm`
-read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (ι⁻¹ (x.1 + x.2)))`.
+read through `ι`, that is, `ι ((q ∘ φ s ∘ q.symm) (ι.symm (x.1 + x.2)))`.
 The first four are the hypotheses on the flow of `exists_forall_flow_lipschitzOnWith` and
 `exists_forall_flow_neg_lipschitzOnWith`. The two axis properties give, for `0 < |s| ≤ 1`, the
 axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the `BoxEstimates` that those
@@ -113,25 +113,14 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   have hq' (t : ℝ) (z : TangentSpace 𝓘(ℝ, E) c) :
       (q' ∘ φ t ∘ q'.symm) z = ι ((q ∘ φ t ∘ q.symm) (ι.symm z)) := by
     simp [q', ContinuousLinearEquiv.coe_toHomeomorph]
-  have hmem (S : Submodule ℝ E) (z : TangentSpace 𝓘(ℝ, E) c) :
-      z ∈ S.map (ι : E →ₗ[ℝ] TangentSpace 𝓘(ℝ, E) c) ↔ ι.symm z ∈ S :=
-    ⟨by rintro ⟨y, hy, rfl⟩; simpa using hy, fun h ↦ ⟨ι.symm z, h, ι.apply_symm_apply z⟩⟩
   -- Membership in `Eₛ` and `Eᵤ`, read in `E` through `ι`.
   have hmemₛ (z : TangentSpace 𝓘(ℝ, E) c) : z ∈ Eₛ ↔ ι.symm z ∈ range P := by
-    rw [hEₛ, hmem, LinearMap.mem_range, ContinuousLinearMap.coe_coe, mem_range]
+    simp [hEₛ, ι]
   have hmemᵤ (z : TangentSpace 𝓘(ℝ, E) c) : z ∈ Eᵤ ↔ ι.symm z ∈ {z | P z = 0} := by
-    rw [hEᵤ, hmem, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, mem_ofPred_eq]
-  -- `Eₛ` and `Eᵤ` are the range and the kernel of `P` read in the tangent space at `c`.
-  let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
-  have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
-    ι.conjContinuousAlgEquiv_apply_apply P v
-  have hE : IsCompl Eₛ Eᵤ := by
-    refine ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq (P := Pᵥ)
-      (hP.map ι.conjContinuousAlgEquiv) ?_ ?_ <;> ext v
-    · rw [SetLike.mem_coe, hmemₛ, mem_range, mem_range]
-      simp [hPᵥ, ι.symm.surjective.exists, ContinuousLinearEquiv.eq_symm_apply, eq_comm]
-    · rw [SetLike.mem_coe, hmemᵤ, mem_ofPred_eq, mem_ofPred_eq, hPᵥ]
-      simp
+    simp [hEᵤ, ι]
+  -- `Eₛ` and `Eᵤ` are the images under `ι` of the complements `P.range` and `P.ker`.
+  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map ι.toLinearEquiv
+    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
   have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := range P)
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr (fun z hz ↦ (hPq z hz).1) isCompact_Icc
     (K := Icc (-1) 1)
