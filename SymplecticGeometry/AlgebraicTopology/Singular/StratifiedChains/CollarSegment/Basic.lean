@@ -234,7 +234,7 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self
             (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
               (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n =
       (stratumChainsAlongToPair c.segmentFamily
-        (stratumPairAlongToCompl c.segmentFamily {(c.collar (c.base, TauCeti.CollarModel.half) : M)}
+        (TopPair.inclusionToCompl (A := {(c.collar (c.base, TauCeti.CollarModel.half) : M)})
           (fun _ hx ↦ by
             rw [segmentFamily_self, mem_singleton_iff.1 hx.2]
             exact c.collar_half_mem_segment))
@@ -260,7 +260,7 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_n
   rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap L d _ h hM hpB _ e he
       (singleton_subset_iff.2 c.collar_half_mem_segment),
     stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero,
-    stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero, HomologicalComplex.zero_f]
+    stratumChainsAlongToPair_inclusionToCompl_eq_zero, HomologicalComplex.zero_f]
   refine eq_empty_of_forall_notMem fun x hx ↦ hs ?_
   have hxs := hx.1
   rw [mem_preimage, mem_singleton_iff.1 hx.2] at hxs

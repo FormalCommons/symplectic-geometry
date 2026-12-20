@@ -249,14 +249,29 @@ Pardon's in general.
   its base satisfies the predicate `CurveChart.HasUnfoldings c`, and
   `DeligneMumfordHypothesis g n` asks for it only of the charts that its
   covering clause gives: `exists_classify_eq` gives, for every curve, a
-  chart through it with `HasUnfoldings`. One new clause says that two
-  unfoldings at one point of any chart have the same `base` and `iso`
-  near the marks' tuple (`unfolding_eventuallyEq`). Pardon has both from
-  the universality of the Deligne–Mumford family and the étaleness of its
+  chart through it with `HasUnfoldings`. Pardon has this from the
+  universality of the Deligne–Mumford family and the étaleness of its
   charts, which the open-map clause alone does not give. ERRATA entry:
-  *The Deligne–Mumford spaces are a hypothesis*. A `CurveChart` itself
-  gets no new field, and neither does `Datum`: the atlas is indexed by the
-  data whose chart has `HasUnfoldings` (*Which unfolding*).
+  *The Deligne–Mumford spaces are a hypothesis*. That two unfoldings at
+  one point of any chart have the same `base` and `iso` near the marks'
+  tuple is not assumed, since it follows from the fields of `CurveChart`
+  (`CurveChart.unfolding_eventuallyEq`). At a tuple `x` near the marks'
+  tuple, the second `iso x` after the inverse of the first is an
+  isomorphism between two fibres, so by `isIsomorphic_fibre_iff` and
+  `bijective_fibreIso` it is `fibreIso γ` for some `γ`, and by
+  `smul_fibreHomeomorph` the second lift at `(x, z)` is `γ` applied to
+  the first. At the marks' tuple both unfoldings are the identity, and
+  every `γ ≠ 1` moves the image in `X` of some point `z_γ` of the
+  normalization off the flag points: either `γ` moves `b`, or it lies
+  in the stabilizer and induces an automorphism other than the identity
+  (`stabilizerToAut_eq_iff`), and such points are dense in the fibre.
+  The first lift at `(x, z_γ)` moved by `γ` and the second lift there
+  are continuous in `x` and `X` is Hausdorff, so they still differ near
+  the marks' tuple. As `Γ` is finite, near the marks' tuple only
+  `γ = 1` is left, and there the bases and the isomorphisms agree. A
+  `CurveChart` itself gets no new field, and neither does `Datum`: the
+  atlas is indexed by the data whose chart has `HasUnfoldings` (*Which
+  unfolding*).
 - **Pardon's term.** For unfoldings `w α` at the points `b α` of a
   thickened map `x`, `ThickenedMap.movingPullback x w α u` is Pardon's
   $\lambda_\alpha(e_\alpha)(\phi_\alpha,u)$ for a map `u` from the curve
@@ -304,8 +319,8 @@ Pardon's in general.
   indexed only by the data whose chart satisfies `HasUnfoldings`, and
   `GluingHypothesis` speaks only of sets of such data; then every point
   has a family of unfoldings. The covering argument keeps working, since
-  its chart comes from `exists_classify_eq`. Under
-  `DeligneMumfordHypothesis g n`, any two families give the same terms
+  its chart comes from `exists_classify_eq`. By
+  `CurveChart.unfolding_eventuallyEq`, any two families give the same terms
   near `x.u`, so the point is then regular for all of them
   (`mem_regLocus_iff_forall`). Isomorphic thickened maps have the same
   points `b α`, so the same unfoldings serve both, and the action of
@@ -503,8 +518,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   (`IsPrestableDomain.nonempty_hom_stabilize`), which gives
   `curveModuli.forgetStabilize (hr : 2 < 2 * g + n) : curveModuli g n r → curveModuli g n 0`.
 - `DeligneMumfordHypothesis g n`, which moves to `DeligneMumford.lean`,
-  where its covering clause also gives unfoldings and it gets one more
-  clause (*Moving marks*): for every `r`, every
+  where its covering clause also gives unfoldings (*Moving marks*): for
+  every `r`, every
   point of `curveModuli g n r` is in the range of `classify` of some
   chart; for every chart, `classify` is an open map, and hence induces a
   homeomorphism from the quotient of `B` onto its range; and
@@ -542,10 +557,8 @@ Stable domain curves, their charts and the Deligne–Mumford hypothesis
   with standard necks at the nodes. The covering clause holds with the
   orbifold charts, which have unfoldings by the universality of the
   Deligne–Mumford family ([RobbinSalamon2006], §§5–6, [Pardon2016],
-  §§9.1–9.2), and the same universality is expected to give
-  `unfolding_eventuallyEq` on every chart, again through the lift; the
-  remaining clauses are properties of $\overline{\mathcal M}_{g,n}$ and
-  of its stabilization maps.
+  §§9.1–9.2); the remaining clauses are properties of
+  $\overline{\mathcal M}_{g,n}$ and of its stabilization maps.
 
 ### `Linearization.lean`
 
@@ -685,10 +698,14 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 
 - `CurveChart.Unfolding c b` (*Moving marks*), with `base`, `iso`, the
   curve remarked by a tuple, and the smoothness of the lift.
+- `CurveChart.unfolding_eventuallyEq`: for two unfoldings at one point
+  `b` of any chart, eventually near the marks' tuple the two `base`
+  agree and the two `iso` agree (after the `eqToHom` that the first
+  equality gives); a theorem from the fields of `CurveChart`, with the
+  proof of *Moving marks*, and no hypothesis.
 - `CurveChart.HasUnfoldings c`: an unfolding at every point of the base.
 - `DeligneMumfordHypothesis g n`, with `exists_classify_eq` giving a
-  chart with `HasUnfoldings`, and the clause
-  `unfolding_eventuallyEq` added to those of *Decisions*.
+  chart with `HasUnfoldings`, and otherwise the clauses of *Decisions*.
 
 ### `Thickening/Regular.lean`
 
@@ -873,10 +890,10 @@ In order; each names what it waits for.
 6. `Thickening.lean`: `Datum`, thickened maps and spaces with their
    topology, actions, Kuranishi and footprint maps. Waits for 2, for
    `delbar`, and 4, for the charts.
-6a. `DeligneMumford.lean`: `CurveChart.Unfolding` and
-    `CurveChart.HasUnfoldings`, and `DeligneMumfordHypothesis` moved
-    there, with `HasUnfoldings` in its covering clause and the new clause
-    `unfolding_eventuallyEq`.
+6a. `DeligneMumford.lean`: `CurveChart.Unfolding`, the theorem
+    `CurveChart.unfolding_eventuallyEq` and `CurveChart.HasUnfoldings`,
+    and `DeligneMumfordHypothesis` moved there, with `HasUnfoldings` in
+    its covering clause.
     Waits for 5.
 6b. `Thickening/Regular.lean`: `movingPullback`, the frozen term, the mark
     term and `regPerturbation`, with the fields of `Perturbation`. Waits
