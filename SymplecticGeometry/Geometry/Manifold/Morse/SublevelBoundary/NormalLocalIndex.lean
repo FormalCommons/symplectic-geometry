@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalDegree
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
+public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskSphereLocalIndex
-import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableNormal
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.TangentSpace
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.Transversality
@@ -209,12 +209,13 @@ theorem exists_mem_opens_normalMap_eq_zero_iff (h : hX.IsMorseSmale) (hf : IsMor
 include hφ hφq hkp hε hdisc hd hgap hmq in
 /-- **The local index of the normal map at a zero on `W^s(q)`.** Under the hypotheses of
 `TauCeti.IsAdaptedPseudoGradient.exists_mem_opens_normalMap_eq_zero_iff`, let `W` be an open set
-of the unit sphere `S` of `ℝᵐ⁺¹` containing `w`, on which the normal map is continuous, and `M`
-the matrix, in the standard bases, of `v ↦ (⟪w, v⟫, D v)` with `D = dν_q(F w) ∘ dF(w)`,
-`ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`. Then the local index at `w` of the normal map
-restricted to `W`, for the orientation `TauCeti.diskBoundarySphereOrientation m` of `S` restricted
-to `W` and the standard orientation of `ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`. These are the
-orientations of `TauCeti.IsAdaptedPseudoGradient.normalDegree`. -/
+of the unit sphere `S` of `ℝᵐ⁺¹` containing `w`, on which the normal map is continuous, and
+`M = innerConsMatrix w D` the matrix, in the standard bases, of `v ↦ (⟪w, v⟫, D v)` with
+`D = dν_q(F w) ∘ dF(w)`, `ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`. Then the local index
+at `w` of the normal map restricted to `W`, for the orientation
+`TauCeti.diskBoundarySphereOrientation m` of `S` restricted to `W` and the standard orientation
+of `ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`. These are the orientations of
+`TauCeti.IsAdaptedPseudoGradient.normalDegree`. -/
 theorem localIndex_normalMap_eq_neg_one_pow_mul_sign_det (h : hX.IsMorseSmale)
     (hf : IsMorse 𝓘(ℝ, E) f) (w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)
     (hq : hX.pushedMorseCellMap φ hk ε d w ∈ hX.flow.stableSet q)
@@ -224,14 +225,12 @@ theorem localIndex_normalMap_eq_neg_one_pow_mul_sign_det (h : hX.IsMorseSmale)
     ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localIndex
         (HomologicalOrientation.euclideanSpace m)
         ⟨(W : Set _).domRestrict (hX.normalMap φ φq hk ε d), hW.domRestrict⟩ ⟨w, hwW⟩ =
-      (-1) ^ (m + 1) * (SignType.sign (Matrix.of fun i j ↦
-        Fin.cases ((w : EuclideanSpace ℝ (Fin (m + 1))) j)
-          (fun k ↦ WithLp.ofLp ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin m))
-              (φq.normalizedChartTake ((Nat.le_succ m).trans hk))
-              (hX.pushedMorseCellMap φ hk ε d w)).comp
-            (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (m + 1))) 𝓘(ℝ, E)
-              (hX.pushedMorseCellMap φ hk ε d) w) (EuclideanSpace.single j 1)) k) i :
-          Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det : ℤ) := by
+      (-1) ^ (m + 1) * (SignType.sign (innerConsMatrix (w : EuclideanSpace ℝ (Fin (m + 1)))
+        ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin m))
+            (φq.normalizedChartTake ((Nat.le_succ m).trans hk))
+            (hX.pushedMorseCellMap φ hk ε d w)).comp
+          (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin (m + 1))) 𝓘(ℝ, E)
+            (hX.pushedMorseCellMap φ hk ε d) w))).det : ℤ) := by
   have hw : ‖(w : EuclideanSpace ℝ (Fin (m + 1)))‖ = 1 := norm_eq_of_mem_sphere w
   have hFq : hX.pushedMorseCellMap φ hk ε d w ∈ φq.toChart.source := by
     simpa only [Flow.map_zero_apply] using ((hX.mem_linearForwardTimes φq).1 h0).1
@@ -240,7 +239,7 @@ theorem localIndex_normalMap_eq_neg_one_pow_mul_sign_det (h : hX.IsMorseSmale)
   have hinj := hX.eq_zero_of_inner_eq_zero_of_mfderiv_normalizedChartTake_comp_eq_zero φ hφ φq hφq
     hk hkp hmq hε hdisc hd hgap h hf hw hq h0
   refine localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det W ⟨w, hwW⟩ hG _
-    (fun z ↦ ?_) ?_ ((det_finCases_inner_ne_zero_iff _ _).2 hinj)
+    (fun z ↦ ?_) ?_ ((det_innerConsMatrix_ne_zero_iff _ _).2 hinj)
   · rw [ContinuousMap.coe_mk, Set.domRestrict_apply, normalMap_def, pushedMorseSphereMap_apply,
       comp_apply]
   · rw [ContinuousMap.coe_mk, Set.domRestrict_apply, normalMap_def, pushedMorseSphereMap_apply]

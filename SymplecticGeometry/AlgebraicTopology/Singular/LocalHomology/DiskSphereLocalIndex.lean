@@ -22,13 +22,13 @@ Let `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBounda
 and let `g : W → ℝᵐ` be a continuous map on an open subset `W` of `S` with a zero at `w`,
 which is the restriction of a map `G : E → ℝᵐ` differentiable at `w` with derivative `G'`.
 If the linear map `v ↦ (⟪w, v⟫, G' v)` from `E` to `ℝ × ℝᵐ = ℝᵐ⁺¹` is invertible, with matrix
-`M` in the standard bases, then the local index of `g` at `w`, for the standard orientation of
-`ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`
+`M = innerConsMatrix w G'` in the standard bases, then the local index of `g` at `w`, for the
+standard orientation of `ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`
 (`TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`). In words: up to
 the fixed sign `(-1) ^ (m + 1)`, the local index says whether the outward normal `w` followed by a
 basis of the tangent space at `w` that `G'` sends to a positive basis is a positive basis of `E`.
 The zero need not be assumed isolated: since `det M ≠ 0`, `G'` is injective on the tangent space
-`wᗮ` (`SymplecticGeometry.det_finCases_inner_ne_zero_iff`), so `G` has no other zero on the
+`wᗮ` (`SymplecticGeometry.det_innerConsMatrix_ne_zero_iff`), so `G` has no other zero on the
 sphere near `w` (`HasFDerivAt.eventually_nhdsNE_sphere_ne_zero`).
 
 For `m = 0` the sphere has two points, `M` is the `1 × 1` matrix `(w 0)`, and the formula is
@@ -85,16 +85,11 @@ private theorem localIndex_diskBoundarySphereOrientation_add_one
     (hG : HasFDerivAt G G' (w : EuclideanSpace ℝ (Fin (n + 1 + 1))))
     (g : C(W, EuclideanSpace ℝ (Fin (n + 1)))) (hgG : ∀ x : W, g x = G x) (hgw : g w = 0)
     (hg : ∀ᶠ z in 𝓝[≠] w, g z ≠ 0)
-    (hdet : (Matrix.of fun i j ↦
-      Fin.cases ((w : EuclideanSpace ℝ (Fin (n + 1 + 1))) j)
-        (fun k ↦ G' (EuclideanSpace.single j 1) k) i :
-          Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det ≠ 0) :
+    (hdet : (innerConsMatrix (w : EuclideanSpace ℝ (Fin (n + 1 + 1))) G').det ≠ 0) :
     ((diskBoundarySphereOrientation (n + 1)).comap W.isOpenEmbedding').localIndex
         (HomologicalOrientation.euclideanSpace (n + 1)) g w =
-      (-1) ^ n * (SignType.sign (Matrix.of fun i j ↦
-        Fin.cases ((w : EuclideanSpace ℝ (Fin (n + 1 + 1))) j)
-          (fun k ↦ G' (EuclideanSpace.single j 1) k) i :
-            Matrix (Fin (n + 1 + 1)) (Fin (n + 1 + 1)) ℝ).det : ℤ) := by
+      (-1) ^ n *
+        (SignType.sign (innerConsMatrix (w : EuclideanSpace ℝ (Fin (n + 1 + 1))) G').det : ℤ) := by
   set o := diskBoundarySphereOrientation (n + 1)
   set o' := HomologicalOrientation.euclideanSpace (n + 1)
   have hF : Module.finrank ℝ (EuclideanSpace ℝ (Fin (n + 1))) = n + 1 := finrank_euclideanSpace_fin
@@ -174,28 +169,23 @@ private theorem localIndex_diskBoundarySphereOrientation_add_one
 /-- **The local index on the disc-boundary sphere at a regular zero.** Let
 `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`, `W`
 an open subset of `S`, and `g : W → ℝᵐ` a continuous map with `g w = 0`, which is the restriction
-of a map `G : E → ℝᵐ` differentiable at `w` with derivative `G'`. Let `M` be the matrix of
-`v ↦ (⟪w, v⟫, G' v)` in the standard bases, `ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`, and
-assume `det M ≠ 0`. Then the local index of `g` at `w`, for the orientation of `W` restricted
-from `S` and the standard orientation of `ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`. For `m = 0`,
-`M` is the `1 × 1` matrix `(w 0)`. The zero `w` of `g` need not be assumed isolated: it is,
-since `det M ≠ 0`. -/
+of a map `G : E → ℝᵐ` differentiable at `w` with derivative `G'`. Let `M = innerConsMatrix w G'`
+be the matrix of `v ↦ (⟪w, v⟫, G' v)` in the standard bases, `ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by
+`Fin.cons`, and assume `det M ≠ 0`. Then the local index of `g` at `w`, for the orientation of
+`W` restricted from `S` and the standard orientation of `ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`.
+For `m = 0`, `M` is the `1 × 1` matrix `(w 0)`. The zero `w` of `g` need not be assumed isolated:
+it is, since `det M ≠ 0`. -/
 theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m : ℕ}
     (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)) (w : W)
     {G : EuclideanSpace ℝ (Fin (m + 1)) → EuclideanSpace ℝ (Fin m)}
     {G' : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m)}
     (hG : HasFDerivAt G G' (w : EuclideanSpace ℝ (Fin (m + 1))))
     (g : C(W, EuclideanSpace ℝ (Fin m))) (hgG : ∀ x : W, g x = G x) (hgw : g w = 0)
-    (hdet : (Matrix.of fun i j ↦
-      Fin.cases ((w : EuclideanSpace ℝ (Fin (m + 1))) j)
-        (fun k ↦ G' (EuclideanSpace.single j 1) k) i :
-          Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det ≠ 0) :
+    (hdet : (innerConsMatrix (w : EuclideanSpace ℝ (Fin (m + 1))) G').det ≠ 0) :
     ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localIndex
         (HomologicalOrientation.euclideanSpace m) g w =
-      (-1) ^ (m + 1) * (SignType.sign (Matrix.of fun i j ↦
-        Fin.cases ((w : EuclideanSpace ℝ (Fin (m + 1))) j)
-          (fun k ↦ G' (EuclideanSpace.single j 1) k) i :
-            Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ).det : ℤ) := by
+      (-1) ^ (m + 1) *
+        (SignType.sign (innerConsMatrix (w : EuclideanSpace ℝ (Fin (m + 1))) G').det : ℤ) := by
   rcases m with _ | n
   · rw [localIndex_diskBoundarySphereOrientation_zero, Matrix.det_fin_one]
     simp
@@ -203,7 +193,7 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m 
   have hg : ∀ᶠ z in 𝓝[≠] w, g z ≠ 0 := by
     filter_upwards [(tendsto_subtype_val_nhdsNE w).eventually
       (hG.eventually_nhdsNE_sphere_ne_zero (w := w.val) (by rw [← hgG w, hgw])
-        ((det_finCases_inner_ne_zero_iff _ G').1 hdet))] with z hz
+        ((det_innerConsMatrix_ne_zero_iff _ G').1 hdet))] with z hz
     rwa [hgG z]
   rw [localIndex_diskBoundarySphereOrientation_add_one W w hG g hgG hgw hg hdet]
   ring

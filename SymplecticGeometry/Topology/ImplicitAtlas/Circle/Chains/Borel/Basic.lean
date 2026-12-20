@@ -818,8 +818,7 @@ lemma mem_totalSubset_prodObj_iff (x : totalSpace (prodObj P Q)) :
   rw [mem_totalSubset_iff (P := prodObj P Q) ((y, z), e), totalSpaceProdHomeomorph_apply]
   -- The cartesian projections of `TopCat` are `Prod.fst` and `Prod.snd` by definition, and
   -- `totalSubset` and `TopPair.prodSubspace` are preimages under them.
-  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := (forget.obj P).prodSubspace Q))
-    (y, z)).trans Iff.rfl
+  exact (Set.ext_iff.1 (range_forget_obj_prodObj_map P Q) (y, z)).trans Iff.rfl
 
 /-- A point of $B(Y \times Z)$ lies in $B(Y' \times Z \cup Y \times Z')$ exactly when its image in
 $B(Y) \times Z$ lies in $B(Y') \times Z \cup B(Y) \times Z'$. -/
