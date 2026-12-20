@@ -693,6 +693,25 @@ theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
     C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩) = C.flagPointToward v w := by
   simp only [pointTowardPoint_mk, h, ↓reduceIte]
 
+variable {C} in
+/-- **A point that projects onto `v` away from the flag points lies on `v`.** If the projection
+onto a component `v` of a point `x` of the glued curve is a point `z` of `v` that is not a flag
+point, then `x` is the image of `z`. -/
+theorem eq_mk_of_pointTowardPoint_eq {v : C.V} {z : OnePoint ℂ}
+    (hz : (⟨v, z⟩ : Σ _ : C.V, OnePoint ℂ) ∉ flagPointSet C.data) {x : GluedCurve C.data}
+    (hx : C.pointTowardPoint v x = z) : x = Quotient.mk _ ⟨v, z⟩ := by
+  obtain ⟨⟨w, z'⟩, rfl⟩ := Quotient.exists_rep x
+  by_cases hw : w = v
+  · subst hw
+    rw [pointTowardPoint_mk_self] at hx
+    rw [hx]
+  · -- Otherwise `z` is the flag point on `v` toward `w`.
+    obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) (Ne.symm hw)
+    rw [pointTowardPoint_mk_of_ne C hw, flagPointToward_eq_flagPoint hs he] at hx
+    refine absurd ?_ hz
+    rw [flagPointSet_eq_range]
+    exact ⟨e, Sigma.ext ((serreGraph_src e).symm.trans hs) (heq_of_eq hx)⟩
+
 /-- The projection onto a component `v` is continuous: it is the identity on the sphere of `v`
 and constant on the sphere of every other component. -/
 @[fun_prop]
