@@ -29,6 +29,7 @@ variable {α : Type*} {ι : Sort*}
 
 /-- **An ultrafilter below a finite supremum of filters** lies below one of them. For two filters
 this is `Ultrafilter.le_sup_iff`. -/
+@[simp]
 theorem le_iSup_iff [Finite ι] {u : Ultrafilter α} {f : ι → Filter α} :
     ↑u ≤ ⨆ i, f i ↔ ∃ i, ↑u ≤ f i := by
   refine ⟨fun h ↦ ?_, fun ⟨i, hi⟩ ↦ hi.trans (le_iSup f i)⟩
