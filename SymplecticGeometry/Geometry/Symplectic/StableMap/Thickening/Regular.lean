@@ -21,9 +21,9 @@ Definition 9.2.5) with the frozen perturbation term of a thickened map.
   `α.pullback e φ u z` (`SymplecticGeometry.StableMap.Datum.pullback`). The pullback is only known
   to be differentiable in the point of the curve, so the term is built from
   `SymplecticGeometry.StableMap.Perturbation.ofPointwise`, which asks smoothness in `u z` alone
-  (`SymplecticGeometry.StableMap.Datum.isPointwiseTerm_complexAntilinearPart_pullback`): it is
-  the sum, over a basis `b` of `α.E`, of the pointwise terms of the `b k`, each read on the `k`-th
-  coordinate.
+  (`SymplecticGeometry.StableMap.Datum.isPointwiseTerm_complexAntilinearPart_pullback`); since
+  these terms are linear in `e`, it is
+  `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear` of them.
 * `SymplecticGeometry.StableMap.ThickenedMap.frozenPerturbation x`: for a thickened map `x`, the
   sum over the data `α` of the terms of `α` along the fixed isomorphisms `x.φ α`, each read on
   the `α`-th factor of the parameters `(α : A) → α.val.E`, for the structure `Jfam x.p`. It is
@@ -83,12 +83,19 @@ theorem isPointwiseTerm_complexAntilinearPart_pullback (e : α.E) :
 of its chart, with parameters in the obstruction space `α.E`: its value at a map `u`, a point `z`
 and a vector `e` is the antilinear part, for the complex structure of the component of `z` and for
 `J` at `u z`, of the pullback of the perturbation of `e` along `φ`
-(`Datum.pullbackPerturbation_toFun_apply`). It is the sum, over the basis
-`Module.finBasis ℝ α.E`, of the pointwise terms of the basis vectors read on the coordinates. -/
+(`Datum.pullbackPerturbation_toFun_apply`). It is the perturbation term of the pointwise terms of
+`Datum.isPointwiseTerm_complexAntilinearPart_pullback`, which are linear in `e`
+(`Perturbation.ofPointwiseLinear`), as the composite of `Datum.pullbackₗ` at the constant map with
+the antilinear part. -/
 def pullbackPerturbation : Perturbation X α.E J :=
-  ∑ k, (Perturbation.ofPointwise
-    (α.isPointwiseTerm_complexAntilinearPart_pullback J φ (Module.finBasis ℝ α.E k))).comp
-      (LinearMap.toContinuousLinearMap ((Module.finBasis ℝ α.E).coord k))
+  Perturbation.ofPointwiseLinear (T := fun z y ↦
+    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
+        ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
+          z.2).toLinearMap
+        (J.almostComplexStructureAt y).toLinearMap ∘ₗ α.pullbackₗ φ (fun _ ↦ y) z)
+    fun e ↦ by
+      simpa only [LinearMap.comp_apply, pullbackₗ_apply, LinearEquiv.coe_toLinearMap] using
+        α.isPointwiseTerm_complexAntilinearPart_pullback J φ e
 
 /-- The value of the perturbation term of a datum along `φ`: the antilinear part, for the complex
 structure of the component of `z` and for `J (u z)`, of the pullback of the perturbation of `e`
@@ -100,15 +107,9 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap (α.pullback e φ u z)) := by
-  set B := Module.finBasis ℝ α.E
-  have hP : α.pullback e φ u z = ∑ k, B.repr e k • α.pullback (B k) φ u z := by
-    conv_lhs => rw [← B.sum_repr e]
-    rw [pullback_sum]
-    exact Finset.sum_congr rfl fun k _ ↦ α.pullback_smul _ _ φ u z
-  rw [pullbackPerturbation, Perturbation.toFun_sum, sum_apply, hP, map_sum, map_sum]
-  refine Finset.sum_congr rfl fun k _ ↦ ?_
-  ext v
-  simp [B, α.pullback_eq_pullback_const (B k) φ u z]
+  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, pullbackₗ_apply, LinearEquiv.coe_toLinearMap,
+    ← α.pullback_eq_pullback_const e φ u z]
 
 end Datum
 
