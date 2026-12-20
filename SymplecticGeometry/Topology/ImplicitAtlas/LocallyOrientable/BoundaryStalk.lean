@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Homeomorph
-public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.OrientationSheaf
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.OrientationSheaf
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
@@ -20,8 +19,8 @@ Let `𝒜` be an implicit atlas with boundary, `x` a point of the regular locus 
 boundary `∂X_I`, and `g ∈ Γ_I` an element fixing `x`. Give `X_I^reg` its charts
 `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace`, so that it has an orientation sheaf
 with coefficients in a commutative ring `k`. The homeomorphism of `X_I^reg` by which `g` acts
-induces, through `SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` and `g x = x`, an
-endomorphism of the stalk at `x` of that sheaf.
+induces an endomorphism `TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap` of the stalk at `x`
+of that sheaf.
 
 At a point of the boundary, the library's local orientability of an atlas with boundary
 (`TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable`) asks for Tau Ceti's condition
@@ -29,11 +28,10 @@ At a point of the boundary, the library's local orientability of an atlas with b
 `TauCeti.ImplicitAtlasWithBoundary.boundaryAtlas`: a condition on the action of `g` on the
 integral local homology `Hₙ(∂X_I, ∂X_I ∖ {x}; ULift ℤ)`, `n = d - 1 + dim E_I`, while Pardon's is
 a condition on the stalks of the orientation sheaf of `X_I^reg`. This file compares the two. Its
-main theorem, whose name is too long to quote on one line here, ends in
-`_restrictAct_hom_comp_eqToHom_eq_intCast_smul_of_mem_boundary` and lives in the namespace
-`TauCeti.ImplicitAtlasWithBoundary`. It says that if `g` acts on that integral local homology as
-multiplication by an integer `u`, it acts on the stalk as multiplication by the image of `u` in
-`k`. Such a `u` is `1` or `-1`
+main theorem,
+`TauCeti.ImplicitAtlasWithBoundary.regLocusStalkMap_eq_intCast_smul_of_mem_boundary`, says that
+if `g` acts on that integral local homology as multiplication by an integer `u`, it acts on the
+stalk as multiplication by the image of `u` in `k`. Such a `u` is `1` or `-1`
 (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
 
 The proof reads the stalk map, through the boundary isomorphism
@@ -77,11 +75,9 @@ boundary.** Let `x` be a point of the regular locus `X_I^reg` on the boundary `�
 `g ∈ Γ_I` an element fixing `x`. If `g` acts on the integral local homology
 `Hₙ(∂X_I, ∂X_I ∖ {x}; ULift ℤ)` of the thickening `∂X_I` of the boundary atlas,
 `n = d - 1 + dim E_I`, as multiplication by an integer `u`, then the endomorphism of the stalk at
-`x` of the orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`) given by the
-homeomorphism by which `g` acts on `X_I^reg`, followed by the identification of the stalks at
-`g x = x`, is multiplication by the image of `u` in the commutative ring `k`. -/
-theorem
- orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul_of_mem_boundary
+`x` of the orientation sheaf of `X_I^reg` that `g` induces, `regLocusStalkMap k x g hg`, is
+multiplication by the image of `u` in the commutative ring `k`. -/
+theorem regLocusStalkMap_eq_intCast_smul_of_mem_boundary
     (k : Type w) [CommRing k] {I : Finset A} (x : 𝒜.regLocus I) (hxb : (x : T I) ∈ 𝒜.boundary I)
     (g : (α : I) → Γ α) (hg : act I g x = x) {n : ℕ}
     (hn : (n : ℤ) = d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) {u : ℤ}
@@ -89,24 +85,18 @@ theorem
       (ImplicitAtlas.restrictAct act 𝒜.boundary 𝒜.act_mem_boundary I g).toContinuousMap
       (Homeomorph.preimage_singleton_subset_of_apply_eq (x := ⟨x, hxb⟩)
         (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg))) n = u • 𝟙 _) :
-    letI := 𝒜.regLocusChartedSpace I
-    (orientationSheafStalkIsoOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (ImplicitAtlas.restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I g).toContinuousMap
-        (Homeomorph.isHomeomorph _) x).hom ≫
-      eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
-        (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg))) =
-      (u : k) • 𝟙 _ := by
+    𝒜.regLocusStalkMap k x g hg = (u : k) • 𝟙 _ := by
   let := 𝒜.regLocusChartedSpace I
   set 𝓘 := modelWithCornersHalfSpaceOrSelf.{w} (𝒜.regLocusDim I)
-  set e := ImplicitAtlas.restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I g
+  set e := 𝒜.regLocusAct I g
+  rw [regLocusStalkMap_def, orientationSheafStalkEndOfIsHomeomorph_def k 𝓘 e.toContinuousMap
+    (Homeomorph.isHomeomorph _)]
   have hx : x ∈ 𝓘.boundary (𝒜.regLocus I) := by rw [boundary_regLocus]; exact hxb
   set y : 𝓘.boundary (𝒜.regLocus I) := ⟨x, hx⟩
   rw [Int.cast_smul_eq_zsmul,
     orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_eq_zsmul_iff k
       e.toContinuousMap (Homeomorph.isHomeomorph _) y
-      (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg)),
+      (Subtype.ext ((𝒜.coe_regLocusAct_apply I g x).trans hg)),
     ← Int.cast_smul_eq_zsmul k]
   have hdim : 𝒜.regLocusDim I - 1 = n := by rw [regLocusDim_def]; omega
   rw [hdim]
@@ -137,7 +127,9 @@ theorem
   -- the manifold boundary of `X_I^reg` is an open invariant subset of `∂X_I`
   exact (localHomologyMap_eq_zsmul_id_iff_of_isOpenEmbedding (ModuleCat.of k k)
     (𝒜.isOpenEmbedding_regLocusBoundaryInclusion I) y
-    (fun z ↦ (𝒜.regLocusBoundaryInclusion_act I g z).symm) _
+    (fun z ↦ by
+      simp only [e, ImplicitAtlas.Core.regLocusAct_def]
+      exact (𝒜.regLocusBoundaryInclusion_act I g z).symm) _
     (Homeomorph.preimage_singleton_subset_of_apply_eq hFy) n u).1
     (hk' _ hjy _)
 
