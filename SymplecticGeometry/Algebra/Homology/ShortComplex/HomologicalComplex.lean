@@ -19,6 +19,11 @@ Mathlib's file of the same name.
   the lift through `K.liftCycles` of its composite `a ≫ K.iCycles i` with the inclusion.
 * `HomologicalComplex.liftCycles_iCycles`: lifting the inclusion `K.iCycles i` of the cycles
   back through `K.liftCycles` gives the identity of `K.cycles i`.
+* `HomologicalComplex.mono_homologyMap_of_mono_of_d_eq_zero`: a morphism of complexes that is a
+  monomorphism in degree `j` is one on homology in degree `j` when the differentials into degree
+  `j` of both complexes vanish. Its proof adapts Mathlib's
+  `HomologicalComplex.mono_homologyMap_of_mono_of_not_rel`, which assumes instead that no
+  differential goes into degree `j`.
 -/
 
 public section
@@ -43,6 +48,17 @@ theorem liftCycles_iCycles {C ι : Type*} [Category* C] [HasZeroMorphisms C] {c 
     (K : HomologicalComplex C c) (i j : ι) [K.HasHomology i] (hj : c.next i = j) :
     K.liftCycles (K.iCycles i) j hj (K.iCycles_d i j) = 𝟙 _ := by
   simpa using K.liftCycles_comp_iCycles (𝟙 _) j hj (by simp)
+
+/-- A morphism of complexes `φ : K ⟶ L` that is a monomorphism in degree `j` is a monomorphism on
+homology in degree `j` when the differentials `K.d i j` and `L.d i j` into degree `j` vanish: the
+homology in degree `j` is then the cycles, and `φ` is a monomorphism on cycles. -/
+theorem mono_homologyMap_of_mono_of_d_eq_zero {C ι : Type*} [Category* C] [HasZeroMorphisms C]
+    {c : ComplexShape ι} {K L : HomologicalComplex C c} (φ : K ⟶ L) (i j : ι) (hi : c.prev j = i)
+    [K.HasHomology j] [L.HasHomology j] [Mono (φ.f j)] (hK : K.d i j = 0) (hL : L.d i j = 0) :
+    Mono (homologyMap φ j) := by
+  refine ((MorphismProperty.monomorphisms C).arrow_mk_iso_iff ?_).1
+    (.infer_property (cyclesMap φ j))
+  exact Arrow.isoMk (K.isoHomologyπ i j hi hK) (L.isoHomologyπ i j hi hL) (by simp)
 
 end HomologicalComplex
 
