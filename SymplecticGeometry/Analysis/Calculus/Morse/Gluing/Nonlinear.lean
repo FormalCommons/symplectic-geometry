@@ -91,13 +91,9 @@ For the linear flow of a split box, the corresponding result is Tau Ceti's
 face rather than a fixed transit time: it describes all such orbits as one family indexed by the
 gluing parameter. -/
 theorem eq_of_flow_eq_of_flow_eq
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     {S S' : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), 1 ≤ m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
+    (hΦs : FlowConeEstimates Φ r S)
     (hSS' : S * S' < 1) {D : Set Eᵤ} (hDr : D ⊆ closedBall 0 r) {g₀ : Eᵤ → Eₛ}
     (hg₀ : LipschitzOnWith S g₀ D) (hg₀r : MapsTo g₀ D (closedBall 0 r))
     {D' : Set Eₛ} {h₀ : Eₛ → Eᵤ} (hh₀ : LipschitzOnWith S' h₀ D') {t : ℝ} (ht : 0 ≤ t)
@@ -109,7 +105,7 @@ theorem eq_of_flow_eq_of_flow_eq
     w = w' := by
   have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := ⟨hg₀r hw, hDr hw⟩
   have hq : (g₀ w', w') ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := ⟨hg₀r hw', hDr hw'⟩
-  obtain ⟨hcone, hmono⟩ := norm_fst_flow_sub_le_and_norm_snd_sub_le hΦ₀ hadd hΦs hp hq
+  obtain ⟨hcone, hmono⟩ := norm_fst_flow_sub_le_and_norm_snd_sub_le hΦ hΦs hp hq
     (lipschitzOnWith_iff_norm_sub_le.1 hg₀ hw hw') ht hwt hwt'
   rw [hwz, hwz'] at hcone hmono
   -- The difference of the two exit points lies in both cones, so it is zero.
@@ -135,15 +131,11 @@ This is the existence part of Tau Ceti's
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs` for a flow that is not linear; the
 transit time `t` stands for the gluing parameter `e ^ (-t)`. -/
 theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
     {S : ℝ≥0}
-    (hΦs : ∀ s ∈ Ioc (0 : ℝ) 1, ∃ (k' m' ε' : ℝ≥0) (B' : Eᵤ ≃L[ℝ] Eᵤ), k' ≤ 1 ∧ 1 < m' ∧
-      m' + ε' * (1 + S) ≤ ‖(B'.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
-      BoxEstimates (Φ s) r k' ε' B')
+    (hΦs : FlowBoxEstimates Φ r S)
     {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
     {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
     (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
@@ -164,7 +156,7 @@ theorem exists_forall_flow_mem_box_and_flow_mem_graph [CompleteSpace Eᵤ]
     calc S' * τ ≤ S' * (S' + 1)⁻¹ := by gcongr; exact min_le_right _ _
       _ < (S' + 1) * (S' + 1)⁻¹ := by gcongr; exact lt_add_one _
       _ = 1 := mul_inv_cancel₀ (by positivity)
-  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ₀ hadd hcont hΦs hΦ₁ hk hm hmS hS hρ₀
+  obtain ⟨T, hT⟩ := exists_forall_flow_lipschitzOnWith hΦ hcont hΦs hΦ₁ hk hm hmS hS hρ₀
     hρ₀r hτ
   refine ⟨T, fun g₀ hg₀ hg₀r h₀ hh₀ hh₀r t ht ↦ ?_⟩
   obtain ⟨g, horb, hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ht
@@ -192,9 +184,7 @@ radius `r`, and every exit disc, the graph
 point `(z, h₀ z)` of the exit disc lies within `δ` of `(g₀ 0, 0)`, and that end point lies within
 `δ` of `(0, h₀ 0)`. These are the two ends of the broken trajectory through the box. -/
 theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
-    (hΦ₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
-    (hadd : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x))
+    (hΦ : IsBoxSemiflow Φ r)
     {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B) (hk : k < 1)
     (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (S S' : ℝ≥0) {ρ₀ : ℝ}
     (hρ₀r : ρ₀ ≤ r) (ρ₀' : ℝ) {δ : ℝ} (hδ : 0 < δ) :
@@ -208,8 +198,8 @@ theorem eventually_dist_le_of_flow_mem_graph [CompleteSpace Eᵤ]
   -- Both distances are at most `(S + S' + 1)` times `‖w‖` or `‖z‖`.
   set C : ℝ := S + S' + 1
   have hC : 0 < C := by positivity
-  filter_upwards [eventually_norm_snd_le_of_forall_flow_mem hΦ₀ hadd hΦ₁ hm hmε (div_pos hδ hC),
-    eventually_norm_fst_flow_le_of_forall_flow_mem hadd hΦ₁ hk (div_pos hδ hC)]
+  filter_upwards [eventually_norm_snd_le_of_forall_flow_mem hΦ hΦ₁ hm hmε (div_pos hδ hC),
+    eventually_norm_fst_flow_le_of_forall_flow_mem hΦ hΦ₁ hk (div_pos hδ hC)]
     with t hst hun g₀ hg₀ hg₀r h₀ hh₀ w hw z hz hseg heq
   have hp : (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r :=
     ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
