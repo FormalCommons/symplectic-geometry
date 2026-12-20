@@ -62,7 +62,7 @@ universe w
 namespace SymplecticGeometry
 
 variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
-  [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {X N : Set M} [WeaklyLocallyCompactSpace X]
+  [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {X N : Set M}
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [ChartedSpace H M]
   (k : Type w) [Ring k]
@@ -130,6 +130,8 @@ def relativeConeHomologyZeroIso (hE : Module.finrank ℝ E = n + 1)
             (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
               Opens (TopCat.of M)).sheafRestrict.obj
               (orientationSheaf k M I))))).presheaf.toKPresheaf :=
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  have := hX.weaklyLocallyCompactSpace
   eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
     (ObjectProperty.ι _).mapIso
       (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
@@ -142,6 +144,8 @@ lemma relativeConeHomologyZeroIso_def (hE : Module.finrank ℝ E = n + 1)
     (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     relativeConeHomologyZeroIso k hE hI hX hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      have := hX.weaklyLocallyCompactSpace
       eqToIso (relativeConeOnePointHomologyZeroKSheaf_obj _ hX hN).symm ≪≫
         (ObjectProperty.ι _).mapIso
           (((TopCat.sheafEquivKSheaf _ _).counitIso.app _).symm ≪≫
