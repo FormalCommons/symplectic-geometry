@@ -199,7 +199,7 @@ theorem mono_localHomologyMap_prodMk_const (φ : OpenPartialHomeomorph M E) (γ 
     Mono (localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M t)) h k) := by
   obtain rfl : γ t = z := h (by simp)
   let Γ := {p : M × I | p.1 = γ p.2}
-  -- Excision along the open embedding `φ.source × I → M × I`, which meets the graph in `Γ'`.
+  -- Excision along the open embedding `φ.source × I → M × I`, whose image contains the graph.
   let ι : C(φ.source × I, M × I) := ⟨Prod.map Subtype.val id, by fun_prop⟩
   have hι : IsOpenEmbedding ι := φ.open_source.isOpenEmbedding_subtypeVal.prodMap .id
   have hΓ : IsClosed Γ := isClosed_eq continuous_fst (γ.continuous.comp continuous_snd)
@@ -219,6 +219,8 @@ theorem mono_localHomologyMap_prodMk_const (φ : OpenPartialHomeomorph M E) (γ 
     exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ by simp [s, i, ι]) _ k
   -- The left inverse of the slice in `φ.source × I`, through the translation `r`.
   have hφ : ContinuousOn φ φ.source := φ.continuousOn
+  -- The `show` states the function in the form of the continuity proof, through `domRestrict`
+  -- on the first factor and through `γ` landing in `φ.source` on the second.
   let r : C(φ.source × I, E) :=
     ⟨fun p ↦ φ p.1 - φ (γ p.2) + φ (γ t),
       show Continuous (fun p : φ.source × I ↦ φ p.1 - φ (γ p.2) + φ (γ t)) from
