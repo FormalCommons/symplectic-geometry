@@ -79,7 +79,7 @@ theorem mpullback_symm_neg_mgradient_eq_zero_and_hasFDerivAt
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
   have hXc := neg_mgradient_eq_zero_of_mem_criticalPoints hc
-  refine ⟨?_, (((g.contMDiff_neg_mgradient hf) c).mdifferentiableAt one_ne_zero
+  refine ⟨?_, (((contMDiff_neg_mgradient_one hf) c).mdifferentiableAt one_ne_zero
     ).hasFDerivAt_mpullback_symm_of_eq_zero hXc hA hq hcq hqd⟩
   rw [mpullback_symm_apply_eq_mvfderiv_of_mem_maximalAtlas _ hq (q.map_source hcq),
     q.left_inv hcq, hXc]
@@ -139,7 +139,7 @@ theorem contDiffAt_mpullback_symm_neg_mgradient (hf : ContMDiff 𝓘(ℝ, E) �
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
   have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
-  exact ((g.contMDiff_neg_mgradient hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
+  exact ((contMDiff_neg_mgradient_one hf) _).contDiffAt_mpullback_symm_of_mem_maximalAtlas
     (by norm_num) hq hz
 
 end SymplecticGeometry

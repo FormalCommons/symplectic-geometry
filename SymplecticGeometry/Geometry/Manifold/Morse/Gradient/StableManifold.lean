@@ -19,6 +19,7 @@ import TauCeti.Geometry.Manifold.IntegralCurve.Basic
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.VectorField.HyperbolicZero
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Stable and unstable sets of a negative gradient flow: embedded submanifolds and dimensions
@@ -160,8 +161,8 @@ theorem mem_stableSet_negGradientFlow_of_isMIntegralCurveOn (hf : ContMDiff 𝓘
     {a : M} (ha : Tendsto γ atTop (𝓝 a)) :
     γ 0 ∈ Flow.stableSet (negGradientFlow g hf) a := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have heq := eqOn_globalFlow_of_isMIntegralCurveOn (g.contMDiff_neg_mgradient hf)
-    (isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)) hγ
+  have heq := eqOn_globalFlow_of_isMIntegralCurveOn (contMDiff_neg_mgradient_one hf)
+    (isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)) hγ
     isPreconnected_Ici self_mem_Ici
   exact (Flow.tendsto_atTop_iff_mem_stableSet_of_eqOn (b := 0) fun s hs ↦ by
     simpa only [sub_zero, negGradientFlow_apply, globalFlow_apply] using heq hs).1 ha
@@ -209,10 +210,6 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
           ((∀ t, 0 ≤ t → negGradientFlow g hf t y ∈ S) ↔
             ∃ w ∈ range P ∩ closedBall 0 ρ, centeredExtChartAt 𝓘(ℝ, E) a y = w + G w) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   -- The local stable graph of the zero `a` of the `C^n` vector field `-∇f`.
   obtain ⟨r, hr, ρ, hρ, G, C, hGL, hG0, hGd, hGn, hPG, hGP, hrt, hnorm, hset, -, -, htend⟩ :=
     A.exists_localStableGraph_of_contMDiffAt P hs hu hα hP hAP hn
@@ -223,7 +220,7 @@ theorem exists_negGradientFlow_mem_iff_eq_add_localStableGraph
     simpa only [mgradient_neg'] using isGradientLike_mgradient g (-f)
   have hf1 : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 1 f := hf.of_le (by norm_num)
   obtain ⟨r₀, hr₀, -, hconf⟩ := hX.exists_forall_mem_source_and_norm_centeredExtChartAt_le
-    hf1.neg (g.contMDiff_neg_mgradient hf).continuous ha.neg.eventually_notMem_criticalPoints
+    hf1.neg (contMDiff_neg_mgradient_one hf).continuous ha.neg.eventually_notMem_criticalPoints
   set e := extChartAt 𝓘(ℝ, E) a
   set κ := centeredExtChartAt 𝓘(ℝ, E) a
   have htgt (w : E) (hw : w ∈ range P ∩ closedBall 0 ρ) : e a + (w + G w) ∈ e.target :=
@@ -487,7 +484,6 @@ theorem exists_isSliceChart_stableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     {p : M} (hp : p ∈ Flow.stableSet (negGradientFlow g hf) a) :
     ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
       IsSliceChart q (range P) (Flow.stableSet (negGradientFlow g hf) a) := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   -- The chart at `a`, moved along the flow to a time at which the orbit of `p` is in its source.
   obtain ⟨e, he, hae, hDW⟩ :=
     exists_mem_maximalAtlas_stableSet_negGradientFlow_iff g hf hn hfn ha hA hP hAP hα hs hu
@@ -512,7 +508,6 @@ theorem exists_isSliceChart_unstableSet_negGradientFlow (hf : ContMDiff 𝓘(ℝ
     {p : M} (hp : p ∈ Flow.unstableSet (negGradientFlow g hf) a) :
     ∃ q : OpenPartialHomeomorph M E, p ∈ q.source ∧ q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M ∧
       IsSliceChart q (range ⇑(1 - P)) (Flow.unstableSet (negGradientFlow g hf) a) := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   -- The chart at `a`, moved along the flow to a time at which the orbit of `p` is in its source.
   obtain ⟨e, he, hae, hDW⟩ :=
     exists_mem_maximalAtlas_unstableSet_negGradientFlow_iff g hf hn hfn ha hA hP hAP hα hs hu
