@@ -16,13 +16,18 @@ isomorphism of nodal curves that carries each distinguished mark to the distingu
 same label: the permutation of `R` is the identity, and there is no auxiliary mark to match. In
 general the permutation is determined by the isomorphism of nodal curves, so an isomorphism that
 fixes the distinguished marks and carries the set of auxiliary marks onto the other set is an
-arrow. The file has the name of Tau Ceti's file on the same subject, so that the two can merge.
+arrow. An arrow also identifies the automorphism groups of its source and its target, by
+conjugation. The file has the name of Tau Ceti's file on the same subject, so that the two can
+merge.
 
 ## Main definitions
 
 * `TauCeti.NodalGluing.AuxiliaryIso.ofImageRangeEq`: the arrow given by an isomorphism of nodal
   curves that fixes every distinguished label and carries the set of auxiliary marks onto the set
   of auxiliary marks; the permutation of the labels is read off from it.
+* `TauCeti.NodalGluing.AuxiliaryIso.autCongr`: conjugation by an arrow, an isomorphism between
+  the automorphism groups of its source and its target, as in Mathlib's `Equiv.permCongr` and
+  `AlgEquiv.autCongr`, and Tau Ceti's `LinearEquiv.autCongr`.
 * `TauCeti.NodalGluing.AuxiliaryIso.ofIsEmpty`: the arrow with an empty type of auxiliary labels
   given by an isomorphism of nodal curves that fixes every distinguished label.
 * `TauCeti.NodalGluing.AuxiliaryIso.forgetAuxiliary`: an arrow between markings with auxiliary
@@ -77,6 +82,45 @@ theorem toIso_ofImageRangeEq : (ofImageRangeEq f hinl hinr).toIso = f :=
 @[simp]
 theorem coe_ofImageRangeEq : ⇑(ofImageRangeEq f hinl hinr) = f :=
   (rfl)
+
+/-- **Conjugation by an arrow.** An arrow `e` from `m` to `m'` identifies the automorphism groups
+of the two marked curves: an automorphism `g` of `m` goes to `e ∘ g ∘ e⁻¹`. -/
+noncomputable def autCongr (e : AuxiliaryIso I n m m') :
+    AuxiliaryAut I n m ≃* AuxiliaryAut I n m' where
+  toFun g := e.symm.trans (g.trans e)
+  invFun g := e.trans (g.trans e.symm)
+  left_inv g := ext fun x ↦ by simp only [trans_apply, symm_apply_apply]
+  right_inv g := ext fun x ↦ by simp only [trans_apply, apply_symm_apply]
+  map_mul' g h := ext fun x ↦ by
+    simp only [AuxiliaryAut.mul_apply, trans_apply, symm_apply_apply]
+
+/-- Conjugation by `e` sends `g` to `e ∘ g ∘ e⁻¹`. -/
+@[simp]
+theorem autCongr_apply (e : AuxiliaryIso I n m m') (g : AuxiliaryAut I n m) :
+    e.autCongr g = e.symm.trans (g.trans e) :=
+  (rfl)
+
+/-- The inverse of conjugation by `e` sends `g` to `e⁻¹ ∘ g ∘ e`. -/
+theorem autCongr_symm_apply (e : AuxiliaryIso I n m m') (g : AuxiliaryAut I n m') :
+    e.autCongr.symm g = e.trans (g.trans e.symm) :=
+  (rfl)
+
+/-- The inverse of conjugation by `e` is conjugation by the inverse arrow. -/
+@[simp]
+theorem autCongr_symm (e : AuxiliaryIso I n m m') : e.autCongr.symm = e.symm.autCongr :=
+  MulEquiv.ext fun g ↦ by rw [autCongr_symm_apply, autCongr_apply, symm_symm]
+
+/-- Conjugation by the identity arrow is the identity. -/
+@[simp]
+theorem autCongr_refl : (AuxiliaryIso.refl I n m).autCongr = MulEquiv.refl _ :=
+  MulEquiv.ext fun g ↦ ext fun x ↦ by simp
+
+/-- Conjugation by a composite arrow is the composite of the conjugations. -/
+theorem autCongr_trans {ι'' Flag'' : Type*} {X'' : ι'' → Type*} [∀ i, TopologicalSpace (X'' i)]
+    [∀ i, ChartedSpace H (X'' i)] {d'' : FlagPairData ι'' Flag'' X''}
+    {m'' : Marking d'' (N ⊕ R)} (e : AuxiliaryIso I n m m') (e' : AuxiliaryIso I n m' m'') :
+    (e.trans e').autCongr = e.autCongr.trans e'.autCongr :=
+  MulEquiv.ext fun g ↦ ext fun x ↦ by simp
 
 end AuxiliaryIso
 
