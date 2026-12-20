@@ -560,16 +560,14 @@ lines; the issues may move a declaration to the file of its topic.
    a collar `c` of a neighbourhood `D` of `z` in `∂M` whose points of
    positive depth are interior, and a section `s` over an open `U ⊇ σ`, the
    germ at `z` of the image of `s`, in $H_n(\partial M,\partial M\setminus z)$,
-   is the image under the excision $H_n(D,D\setminus z)\to H_n(\partial M,
-   \partial M\setminus z)$ of the inverse
-   of `collarSegmentTripleInnerMap` applied to the connecting morphism of
-   `collarSegmentTriple` on the value of `s` at $p$ in
-   $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
+   is the inverse of `localHomologyCollarSuspensionIso` applied to the
+   value of `s` at $p$ in $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
    `orientationSheafInteriorStalkIso` and excision, as in
    `orientationSheafRelBoundaryStalkIso`), by step 1's collar lemma.
 
-**The lemma on germs is stated through the triple, not through
-`TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
+**The lemma on germs is stated through the collar suspension
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Boundary/Triple.lean`,
+not through `TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
 commit Tau Ceti keeps the lemma that unfolds the suspension private
 (`localHomologySuccIso_hom`), so outside its file the suspension is known
 only on restrictions of classes of $H_{k+1}(X,\partial X)$ for a collar of

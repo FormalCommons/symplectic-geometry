@@ -138,6 +138,11 @@ namespace TauCeti
 
 namespace CollarModel
 
+/-- The depth `TauCeti.CollarModel.half` of the collar coordinate is positive. -/
+lemma coe_half_pos : 0 < (half : ℝ) := by
+  rw [coe_half]
+  norm_num
+
 variable {B : Type w} [TopologicalSpace B] (b : B)
 
 /-- The inclusion `m ↦ (m, t)` of `(B, B ∖ {b})` into `TauCeti.CollarModel.lowerPair b`, at a
@@ -403,25 +408,6 @@ lemma boundaryCollarSegmentMap_fst_apply (x : B) :
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A) [T2Space X]
 
-omit [T2Space X] in
-/-- The map of local homology induced by the inclusion `(D, D ∖ {z}) ⟶ (B, B ∖ {z})`, followed by
-that of `TauCeti.IsCollar.boundaryCollarSegmentMap`, is the map induced by
-`TauCeti.IsCollar.collarSegmentTripleInnerMap`. -/
-lemma localHomologyMap_inclusion_comp_singularHomologyMap_boundaryCollarSegmentMap (k : ℕ) :
-    localHomologyMap R ⟨inclusion hDB, continuous_inclusion hDB⟩ (S := {z})
-        (show (⟨inclusion hDB, continuous_inclusion hDB⟩ : C(D, B)) ⁻¹' {⟨z, hDB z.property⟩} ⊆
-          {z} from fun w (hw : inclusion hDB w = inclusion hDB z) ↦ inclusion_injective hDB hw) k ≫
-      TopPair.singularHomologyMap (boundaryCollarSegmentMap hc z hDB hKB) R k =
-    TopPair.singularHomologyMap (collarSegmentTripleInnerMap hc z) R k := by
-  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
-    TopPair.hom_ext_of_fst (_ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
-  ext x
-  apply Subtype.ext
-  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, boundaryCollarSegmentMap_fst_apply,
-    collarSegmentTripleInnerMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
-    ConcreteCategory.hom_ofHom]
-  exact coe_inclusion hDB x
-
 /-- If `X` is Hausdorff, `D` is a neighbourhood of `z` in `B` and the collar segment
 `K = c ({z} × [0, 1 / 2])` meets `B` at most in `z`, then the inclusion of pairs
 `(B, B ∖ {z}) ⟶ (X ∖ {c (z, 1 / 2)}, X ∖ K)` induces isomorphisms on singular homology in every
@@ -439,8 +425,15 @@ theorem isIso_singularHomologyMap_boundaryCollarSegmentMap (hD : D ∈ 𝓝[B] (
       hjp k
   -- Composed with it, the inclusion is `TauCeti.IsCollar.collarSegmentTripleInnerMap`.
   refine (isIso_comp_left_iff (localHomologyMap R _ hjp k) _).1 ?_
-  rw [localHomologyMap_inclusion_comp_singularHomologyMap_boundaryCollarSegmentMap]
-  exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
+  rw [localHomologyMap_def, ← TopPair.singularHomologyMap_comp,
+    TopPair.hom_ext_of_fst (_ ≫ _) (g := collarSegmentTripleInnerMap hc z) ?_]
+  · exact isIso_singularHomologyMap_collarSegmentTripleInnerMap hc z R k
+  · ext x
+    apply Subtype.ext
+    rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, boundaryCollarSegmentMap_fst_apply,
+      collarSegmentTripleInnerMap_fst_apply, TopPair.ofSubsetMap_fst_apply,
+      ConcreteCategory.hom_ofHom]
+    exact coe_inclusion hDB x
 
 variable (hD : D ∈ 𝓝[B] (z : X))
 include hD
