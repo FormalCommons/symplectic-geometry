@@ -177,6 +177,16 @@ noncomputable def latchingMapCompArrowIso :
       simp [← G.map_comp])
 
 @[simp]
+lemma latchingMapCompArrowIso_hom_left :
+    (latchingMapCompArrowIso F G b).hom.left = (preservesColimitIso G (F.latchingDiagram b)).inv :=
+  (rfl)
+
+@[simp]
+lemma latchingMapCompArrowIso_inv_left :
+    (latchingMapCompArrowIso F G b).inv.left = (preservesColimitIso G (F.latchingDiagram b)).hom :=
+  (rfl)
+
+@[simp]
 lemma latchingMapCompArrowIso_hom_right :
     (latchingMapCompArrowIso F G b).hom.right = 𝟙 _ :=
   (rfl)

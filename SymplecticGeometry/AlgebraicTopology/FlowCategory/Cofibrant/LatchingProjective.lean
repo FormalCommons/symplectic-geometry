@@ -9,8 +9,9 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Cofibrant.Latchi
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import SymplecticGeometry.Algebra.Homology.Monoidal.Closed
 import SymplecticGeometry.Algebra.Homology.Monoidal.Projective
-import SymplecticGeometry.CategoryTheory.Preadditive.Projective.Latching
 import TauCeti.Algebra.Homology.Monoidal.Braiding
+import TauCeti.CategoryTheory.MorphismProperty.Cokernel
+import TauCeti.CategoryTheory.Preadditive.Projective.Basic
 
 /-!
 # Latching maps of a flow module of complexes with cofibrant factors
@@ -55,7 +56,7 @@ is the degree `n` part of the latching map of the boundary diagram
 
 public section
 
-open CategoryTheory Limits MonoidalCategory
+open CategoryTheory Limits MonoidalCategory ObjectProperty
 
 universe w v u
 
@@ -72,14 +73,6 @@ instance hasColimit_iicDiagram_latchingDiagram (s : W.strata empty t) [Finite (S
     HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤) :=
   have := HasColimitsOfShape.of_small.{w, w} (ModuleCat.{w} R) (Set.Iio (⊤ : Set.Iic s))
   inferInstance
-
-/-- Along an isomorphism of arrows of complexes, a map that is a monomorphism with projective
-cokernel in degree `n` goes to one. -/
-private lemma mono_and_projective_cokernel_f_of_arrowIso
-    {f g : Arrow (CochainComplex (ModuleCat.{w} R) ℤ)} (e : f ≅ g) (n : ℤ)
-    (h : Mono (f.hom.f n) ∧ Projective (cokernel (f.hom.f n))) :
-    Mono (g.hom.f n) ∧ Projective (cokernel (g.hom.f n)) :=
-  mono_and_projective_cokernel_of_arrowIso ((HomologicalComplex.eval _ _ n).mapArrow.mapIso e) h
 
 /-- The object of a flow module of complexes of modules along a stratum `s` is projective in each
 degree when the objects at the factors of `s` are [Pardon2016, §7.4]. -/
@@ -111,12 +104,11 @@ variable [∀ t : Triple P, HasColimit (W.boundaryDiagram IsZero t)]
 
 /-- The induction on the number of factors behind `FlowModule.mono_stratumLatchingMap_f` and
 `FlowModule.projective_cokernel_stratumLatchingMap_f`. -/
-private theorem mono_and_projective_cokernel_stratumLatchingMap_f (m : ℕ) :
+private theorem monoWithCokernel_stratumLatchingMap_f (m : ℕ) :
     ∀ {t : Triple P} (s : W.strata IsZero t) [Finite (Set.Iic s)], s.val.m = m →
-      (∀ t' ∈ s.val.factors, ∀ n, Mono ((W.boundaryInclusion IsZero t').f n) ∧
-        Projective (cokernel ((W.boundaryInclusion IsZero t').f n))) →
-      ∀ n, Mono ((W.stratumLatchingMap IsZero s).f n) ∧
-        Projective (cokernel ((W.stratumLatchingMap IsZero s).f n)) := by
+      (∀ t' ∈ s.val.factors, ∀ n,
+        (isProjective _).monoWithCokernel ((W.boundaryInclusion IsZero t').f n)) →
+      ∀ n, (isProjective _).monoWithCokernel ((W.stratumLatchingMap IsZero s).f n) := by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
   intro t s _ hm hW n
@@ -128,33 +120,26 @@ private theorem mono_and_projective_cokernel_stratumLatchingMap_f (m : ℕ) :
     obtain rfl : strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ = s := Subtype.ext hs
     simp only [Stratum.m_prod] at hm
     simp only [Stratum.factors_prod, List.mem_append] at hW
-    have : Finite (Set.Iic (⟨s₁, h₁⟩ : W.strata IsZero t₁)) :=
-      Finite.of_injective
-        (fun x ↦ iicProdEmbedding h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ (PosetProd.mk x ⊤))
-        fun _ _ hxy ↦ by
-          simpa using congrArg PosetProd.fst ((iicProdEmbedding _ _ _).injective hxy)
-    have : Finite (Set.Iic (⟨s₂, h₂⟩ : W.strata IsZero t₂)) :=
-      Finite.of_injective
-        (fun y ↦ iicProdEmbedding h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ (PosetProd.mk ⊤ y))
-        fun _ _ hxy ↦ by
-          simpa using congrArg PosetProd.snd ((iicProdEmbedding _ _ _).injective hxy)
+    have := finite_Iic_left_of_finite_Iic_strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩
+    have := finite_Iic_right_of_finite_Iic_strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩
     have h₁' := fun n ↦
       ih s₁.m (by omega) ⟨s₁, h₁⟩ rfl (fun t' ht' ↦ hW t' (Or.inl ht')) n
     have h₂' := fun n ↦
       ih s₂.m (by omega) ⟨s₂, h₂⟩ rfl (fun t' ht' ↦ hW t' (Or.inr ht')) n
-    have := fun n ↦ (h₁' n).1
-    have := fun n ↦ (h₁' n).2
-    have := fun n ↦ (h₂' n).1
-    have := fun n ↦ (h₂' n).2
-    exact mono_and_projective_cokernel_f_of_arrowIso
-      (W.stratumLatchingMapProdIso IsZero h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩).symm n
-      ⟨HomologicalComplex.mono_pushoutProduct_hom_f _ _ n,
-        HomologicalComplex.projective_cokernel_pushoutProduct_hom_f _ _ n⟩
+    have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₁' n)).1
+    have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₁' n)).2
+    have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₂' n)).1
+    have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₂' n)).2
+    exact ((isProjective _).monoWithCokernel.arrow_iso_iff
+      ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
+        (W.stratumLatchingMapProdIso IsZero h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩).symm)).1
+      ((mem_monoWithCokernel_iff _).2 ⟨HomologicalComplex.mono_pushoutProduct_hom_f _ _ n,
+        HomologicalComplex.projective_cokernel_pushoutProduct_hom_f _ _ n⟩)
   · obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (s.val.length_factors.trans
       (by have := s.val.one_le_m; omega))
-    obtain ⟨h₁, h₂⟩ := hW u (by simp [e]) n
-    exact mono_and_projective_cokernel_f_of_arrowIso
-      (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm n ⟨h₁, h₂⟩
+    exact ((isProjective _).monoWithCokernel.arrow_iso_iff
+      ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
+        (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm)).1 (hW u (by simp [e]) n)
 
 section Latching
 
@@ -170,8 +155,8 @@ has finitely many strata, is a monomorphism in each degree when the boundary inc
 at the factors of `s` are monomorphisms with projective cokernels in each degree
 [Pardon2016, §7.4]. -/
 theorem mono_stratumLatchingMap_f (n : ℤ) : Mono ((W.stratumLatchingMap IsZero s).f n) :=
-  (mono_and_projective_cokernel_stratumLatchingMap_f _ s rfl
-    (fun t' ht' n ↦ ⟨hmono t' ht' n, hcok t' ht' n⟩) n).1
+  ((mem_monoWithCokernel_iff _).1 (monoWithCokernel_stratumLatchingMap_f _ s rfl
+    (fun t' ht' n ↦ (mem_monoWithCokernel_iff _).2 ⟨hmono t' ht' n, hcok t' ht' n⟩) n)).1
 
 /-- The latching map of a flow module of complexes of modules at a stratum `s`, below which `W`
 has finitely many strata, has projective cokernel in each degree when the boundary inclusions of
@@ -179,8 +164,8 @@ has finitely many strata, has projective cokernel in each degree when the bounda
 [Pardon2016, §7.4]. -/
 theorem projective_cokernel_stratumLatchingMap_f (n : ℤ) :
     Projective (cokernel ((W.stratumLatchingMap IsZero s).f n)) :=
-  (mono_and_projective_cokernel_stratumLatchingMap_f _ s rfl
-    (fun t' ht' n ↦ ⟨hmono t' ht' n, hcok t' ht' n⟩) n).2
+  ((mem_monoWithCokernel_iff _).1 (monoWithCokernel_stratumLatchingMap_f _ s rfl
+    (fun t' ht' n ↦ (mem_monoWithCokernel_iff _).2 ⟨hmono t' ht' n, hcok t' ht' n⟩) n)).2
 
 end Latching
 
@@ -210,13 +195,16 @@ private lemma mono_and_projective_cokernel_latchingMap_boundaryDiagram_comp_eval
     (hfin.subset fun _ hx ↦ (mem_boundaryStrata_iff.1 hx).1).to_subtype
   let s : W.strata IsZero t := ⟨b.val, (mem_boundaryStrata_iff.1 b.prop).1⟩
   have := HasColimitsOfShape.of_small.{w, w} (ModuleCat.{w} R) (Set.Iio b)
-  have h := mono_and_projective_cokernel_f_of_arrowIso
-    (W.stratumLatchingMapArrowIso IsZero (s := s) b.prop) n
-    ⟨mono_stratumLatchingMap_f s hmono hcok n,
-      projective_cokernel_stratumLatchingMap_f s hmono hcok n⟩
-  exact mono_and_projective_cokernel_of_arrowIso
+  have h : (isProjective _).monoWithCokernel
+      ((HomologicalComplex.eval _ _ n).map ((W.boundaryDiagram IsZero t).latchingMap b)) :=
+    ((isProjective _).monoWithCokernel.arrow_iso_iff
+      ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
+        (W.stratumLatchingMapArrowIso IsZero (s := s) b.prop))).1
+      ((mem_monoWithCokernel_iff _).2 ⟨mono_stratumLatchingMap_f s hmono hcok n,
+        projective_cokernel_stratumLatchingMap_f s hmono hcok n⟩)
+  exact (mem_monoWithCokernel_iff _).1 (((isProjective _).monoWithCokernel.arrow_iso_iff
     (Functor.latchingMapCompArrowIso (W.boundaryDiagram IsZero t)
-      (HomologicalComplex.eval _ _ n) b).symm h
+      (HomologicalComplex.eval _ _ n) b).symm).1 h)
 
 /-- When a flow module `W` of complexes of modules has finitely many strata at `t`, the latching
 map at a boundary stratum `b` of the boundary diagram of `W` at `t`, evaluated in degree `n`, is a

@@ -45,9 +45,6 @@ latching map at `m` extends it to `F.obj m`.
 * `CategoryTheory.projective_colimit_of_mono_of_projective_cokernel`: in an abelian category,
   the colimit of `F` is projective when every latching map is a monomorphism with projective
   cokernel.
-* `CategoryTheory.mono_and_projective_cokernel_of_arrowIso`: being a monomorphism with projective
-  cokernel is invariant under isomorphisms of arrows, so that the hypotheses of the previous
-  result can be checked on any arrow isomorphic to a latching map.
 
 ## References
 
@@ -177,16 +174,6 @@ theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
   have : Projective (ShortComplex.cokernelSequence f).X₃ := by
     rw [ShortComplex.cokernelSequence_X₃]; infer_instance
   exact (TauCeti.cokernelSequence_shortExact f).hasLiftingProperty_f p
-
-/-- A morphism isomorphic, as an arrow, to a monomorphism with projective cokernel is a
-monomorphism with projective cokernel. -/
-theorem mono_and_projective_cokernel_of_arrowIso [HasZeroMorphisms C] {f g : Arrow C}
-    [HasCokernel f.hom] [HasCokernel g.hom] (e : f ≅ g)
-    (h : Mono f.hom ∧ Projective (cokernel f.hom)) :
-    Mono g.hom ∧ Projective (cokernel g.hom) :=
-  ⟨((MorphismProperty.monomorphisms C).arrow_iso_iff e).1 h.1,
-    Projective.of_iso (cokernel.mapIso _ _ (Arrow.leftFunc.mapIso e) (Arrow.rightFunc.mapIso e)
-      (Arrow.w e.hom).symm) h.2⟩
 
 end CategoryTheory
 

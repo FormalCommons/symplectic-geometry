@@ -104,6 +104,24 @@ lemma exists_iicProdEmbedding_eq (h : t.IsProd t₁ t₂) (s₁ : W.strata empty
     (W.Iic_prod_inter_strata empty h s₁.val s₂.val).subset ⟨r.prop, r.val.prop⟩
   exact ⟨PosetProd.mk ⟨⟨a, ha'⟩, ha⟩ ⟨⟨b, hb'⟩, hb⟩, Subtype.ext (Subtype.ext e)⟩
 
+/-- If the strata of `W` below `Stratum.prod h s₁ s₂` are finitely many, so are those below `s₁`:
+`s₁' ↦ Stratum.prod h s₁' s₂` injects them into the former, through
+`FlowModule.iicProdEmbedding`. -/
+lemma finite_Iic_left_of_finite_Iic_strataProdMk (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) [Finite (Set.Iic (strataProdMk h s₁ s₂))] :
+    Finite (Set.Iic s₁) :=
+  Finite.of_injective (fun x ↦ iicProdEmbedding h s₁ s₂ (PosetProd.mk x ⊤))
+    fun _ _ hxy ↦ by simpa using congrArg PosetProd.fst ((iicProdEmbedding _ _ _).injective hxy)
+
+/-- If the strata of `W` below `Stratum.prod h s₁ s₂` are finitely many, so are those below `s₂`:
+`s₂' ↦ Stratum.prod h s₁ s₂'` injects them into the former, through
+`FlowModule.iicProdEmbedding`. -/
+lemma finite_Iic_right_of_finite_Iic_strataProdMk (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁)
+    (s₂ : W.strata empty t₂) [Finite (Set.Iic (strataProdMk h s₁ s₂))] :
+    Finite (Set.Iic s₂) :=
+  Finite.of_injective (fun y ↦ iicProdEmbedding h s₁ s₂ (PosetProd.mk ⊤ y))
+    fun _ _ hxy ↦ by simpa using congrArg PosetProd.snd ((iicProdEmbedding _ _ _).injective hxy)
+
 variable (W empty)
 
 /-- The external product of the diagrams of `W` below `s₁` and below `s₂` is the restriction of
