@@ -107,7 +107,7 @@ triple `(M, P, Q)` that meets a neighbourhood of `z ∈ ∂M` only in `∂M`, an
 takes a local collar of `∂M` at `z` inside that neighbourhood
 (`OpenPartialHomeomorph.exists_isCollar_of_mem_nhds`), and compares the connecting map of
 `(M, P, Q)` with that of the segment triple of the collar
-(`TauCeti.IsCollar.singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset`),
+(`TauCeti.IsCollar.singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id`),
 through which `orientationSheafBoundaryMap_germ` computes the germ.
 
 ## Main results
@@ -555,13 +555,18 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
         IsCollar.boundaryCollarSegmentMap hc z' hDB hBσ =
       TopTriple.ofSubsetInnerPairMap hQP (TopCat.ofHom (ContinuousMap.subtypeVal _))
           (fun y ↦ hBP y.property) hB'Q ≫
-        TopTriple.innerPair.map (IsCollar.collarSegmentTripleHomOfSubset c z' hQP hpP hQσ) := by
+        TopTriple.innerPair.map (TopTriple.ofSubsetMap hQP
+          (IsCollar.compl_collarSegment_subset c z')
+          (𝟙 _) (fun _ hx ↦ subset_compl_singleton_iff.2 hpP hx)
+          (fun _ hx ↦ hQσ.subset_compl_right hx)) := by
     refine TopPair.hom_ext_of_fst _ ?_
     ext x
     apply Subtype.ext
     rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-      ConcreteCategory.comp_apply, IsCollar.boundaryCollarSegmentMap_fst_apply,
-      IsCollar.collarSegmentTripleHomOfSubset_innerPair_fst_apply]
+      ConcreteCategory.comp_apply, IsCollar.boundaryCollarSegmentMap_fst_apply]
+    -- `erw`: the map `𝟙 _` of `TopTriple.ofSubsetMap` is a morphism of `TopCat.of M`, so its sets
+    -- of points live in `↥(TopCat.of M)` rather than `M`, and agree only up to unfolding.
+    erw [TopTriple.innerPair_map_ofSubsetMap_fst_apply, ConcreteCategory.id_apply]
     exact (congrArg Subtype.val ((TopPair.ofSubsetMap_fst_apply
       (𝟙 (TopCat.of ((f.halfSpaceModelWithCorners hf).boundary M)))
       (subset_compl_singleton_iff.2 hzB') x).trans
@@ -581,7 +586,7 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
       ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hpair,
       TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply, hβ,
       ← ConcreteCategory.comp_apply,
-      IsCollar.singularHomologyδOfSubset_comp_collarSegmentTripleHomOfSubset,
+      IsCollar.singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id c z' hQP hpP hQσ,
       ConcreteCategory.comp_apply]
   rw [← key, Iso.hom_inv_id_apply]
 
