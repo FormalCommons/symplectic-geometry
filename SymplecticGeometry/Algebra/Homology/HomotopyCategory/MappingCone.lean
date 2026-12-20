@@ -8,6 +8,7 @@ module
 public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 public import TauCeti.Algebra.Homology.HomotopyCategory.Bounded.Basic
 public import TauCeti.Algebra.Homology.HomotopyCategory.MappingCone
+public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShortExact
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
@@ -63,7 +64,14 @@ commutative squares of natural transformations:
   `TauCeti.CategoryTheory.isIso_cechHypercohomology_map_of_isZero_mappingConeFunctor`.
 
 Precomposed with a functor `H`, the mapping cone functor of `τ` is that of the whiskered
-transformation `H ◁ τ` (`CategoryTheory.NatTrans.comp_mappingConeFunctor`).
+transformation `H ◁ τ` (`CategoryTheory.NatTrans.comp_mappingConeFunctor`); whiskered by `H`, the
+map of mapping cone functors of a square and the inclusion of the target in the mapping cone
+functor are those of the whiskered data
+(`CategoryTheory.NatTrans.whiskerLeft_mappingConeFunctorMap`,
+`whiskerLeft_mappingConeInrShortComplex_f`). The map of mapping cone functors commutes with the
+inclusions of the targets, the first maps of Tau Ceti's
+`CategoryTheory.NatTrans.mappingConeInrShortComplex`
+(`CategoryTheory.NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap`).
 
 Its values are strictly supported in degrees `≤ N` when those of `F` and `G` are
 (`CategoryTheory.NatTrans.isStrictlyLE_mappingConeFunctor_obj`), by Tau Ceti's
@@ -461,6 +469,39 @@ mapping cone functor of the whiskered transformation `H ◁ τ : H ⋙ F ⟶ H �
 lemma comp_mappingConeFunctor {E : Type*} [Category* E] (H : E ⥤ D) (τ : F ⟶ G) :
     H ⋙ mappingConeFunctor τ = mappingConeFunctor (Functor.whiskerLeft H τ) :=
   (rfl)
+
+/-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'`, whiskered
+by a functor `H : E ⥤ D`, is the map induced by the whiskered square
+`H ◁ τ ≫ H ◁ β = H ◁ α ≫ H ◁ τ'`, between the mapping cone functors of `H ◁ τ` and `H ◁ τ'`
+(`comp_mappingConeFunctor`). -/
+lemma whiskerLeft_mappingConeFunctorMap {E : Type*} [Category* E] (H : E ⥤ D) :
+    Functor.whiskerLeft H (mappingConeFunctorMap α β comm) =
+      mappingConeFunctorMap (τ := Functor.whiskerLeft H τ) (τ' := Functor.whiskerLeft H τ')
+        (Functor.whiskerLeft H α) (Functor.whiskerLeft H β)
+        (by rw [← Functor.whiskerLeft_comp, comm, Functor.whiskerLeft_comp]) :=
+  (rfl)
+
+/-- The inclusion `G ⟶ mappingConeFunctor τ` of the target (the first map of
+`mappingConeInrShortComplex`), whiskered by a functor `H : E ⥤ D`, is the inclusion of `H ⋙ G` in
+the mapping cone functor of `H ◁ τ` (`comp_mappingConeFunctor`). -/
+lemma whiskerLeft_mappingConeInrShortComplex_f {E : Type*} [Category* E] (H : E ⥤ D) :
+    Functor.whiskerLeft H (mappingConeInrShortComplex τ).f =
+      (mappingConeInrShortComplex (Functor.whiskerLeft H τ)).f :=
+  (rfl)
+
+/-- The map of mapping cone functors induced by a commutative square `τ ≫ β = α ≫ τ'` commutes
+with the inclusions `G ⟶ mappingConeFunctor τ` and `G' ⟶ mappingConeFunctor τ'` of the targets
+(the first maps of `mappingConeInrShortComplex`): their composites are `β` followed by the
+inclusion of `G'`. -/
+@[reassoc]
+lemma mappingConeInrShortComplex_f_comp_mappingConeFunctorMap :
+    (mappingConeInrShortComplex τ).f ≫ mappingConeFunctorMap α β comm =
+      β ≫ (mappingConeInrShortComplex τ').f := by
+  -- In each degree the components are those of `mappingCone.inr` and `mappingCone.map`, and the
+  -- statement is Tau Ceti's `mappingCone.inr_f_map_f`.
+  ext X p
+  exact mappingCone.inr_f_map_f (τ.app X) (τ'.app X) (α.app X) (β.app X)
+    (by simpa using congr_app comm X) p
 
 /-- The values of the mapping cone functor of `τ : F ⟶ G` are strictly supported in degrees `≤ N`
 when those of `F` and `G` are. -/
