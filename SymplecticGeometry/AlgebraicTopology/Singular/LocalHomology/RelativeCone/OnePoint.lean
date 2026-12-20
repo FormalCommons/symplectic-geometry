@@ -41,6 +41,10 @@ in arXiv:1309.2370v4)]: the stalk at infinity is that of an extension by zero al
   `OnePoint X` of the cohomology in degree `0` of `relativeConeKPresheaf S X N (n + 1)`.
 * `SymplecticGeometry.relativeConeOnePointHomologyZeroSheaf S hX hN`: the sheaf on `OnePoint X`
   that corresponds to it.
+* `SymplecticGeometry.relativeConeOnePointHomologyZeroSheafStalkIso S hX hN x`: its stalk at
+  `x` is the cohomology in degree `0` of the relative cone on `{x}`.
+* `SymplecticGeometry.relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN`: the pullbacks
+  to `X` of the two K-sheaves, on `M` and on `OnePoint X`, are isomorphic.
 * `SymplecticGeometry.relativeConeOnePointHomologyZeroSheafPullbackIso S hX hN`: the sheaf
   pullback of `relativeConeOnePointHomologyZeroSheaf S hX hN` along `X → OnePoint X` is
   isomorphic to the sheaf pullback of `relativeConeHomologyZeroSheaf S hN` along `X → M`.
@@ -49,6 +53,8 @@ in arXiv:1309.2370v4)]: the stalk at infinity is that of an extension by zero al
 
 * `SymplecticGeometry.isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf`: the stalk of
   `relativeConeOnePointHomologyZeroSheaf S hX hN` at the point at infinity is zero.
+* `SymplecticGeometry.pullback_obj_relativeConeHomologyZeroKSheaf_obj`: those two pullbacks have
+  the same underlying K-presheaf.
 
 ## References
 
@@ -115,6 +121,31 @@ lemma relativeConeOnePointHomologyZeroSheaf_presheaf (hX : IsClosed X)
       (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.toPresheaf :=
   (rfl)
 
+/-- The stalk at `x` of `relativeConeOnePointHomologyZeroSheaf S hX hN` is the cohomology in
+degree `0` of the relative cone `relativeConeKPresheaf S X N (n + 1)` on `{x}`. -/
+def relativeConeOnePointHomologyZeroSheafStalkIso (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) (x : OnePoint X) :
+    (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf.stalk x ≅
+      ((relativeConeKPresheaf S X N (n + 1)).obj (op {x})).homology 0 :=
+  TopCat.KSheaf.stalkIso (relativeConeOnePointHomologyZeroKSheaf S hX hN) x
+
+/-- `relativeConeOnePointHomologyZeroSheafStalkIso` sends the germ at `x` of a section over `U`
+to its component on `{x}`, in the cohomology in degree `0` of the cone on `{x}`. -/
+@[reassoc (attr := simp)]
+lemma germ_relativeConeOnePointHomologyZeroSheafStalkIso_hom (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) (x : OnePoint X) (U : Opens (OnePoint X)) (hx : x ∈ U) :
+    (relativeConeOnePointHomologyZeroSheaf S hX hN).presheaf.germ U x hx ≫
+        (relativeConeOnePointHomologyZeroSheafStalkIso S hX hN x).hom =
+      eqToHom (congrArg (fun P ↦ P.obj (op U))
+          (relativeConeOnePointHomologyZeroSheaf_presheaf S hX hN)) ≫
+        (relativeConeOnePointHomologyZeroKSheaf S hX hN).obj.kRestrict U {x}
+          (singleton_subset_iff.2 hx) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (op {x}))
+          (relativeConeOnePointHomologyZeroKSheaf_obj S hX hN)) :=
+  -- the presheaves agree by definition, so the `eqToHom` is an identity
+  (TopCat.KSheaf.germ_stalkIso_hom (relativeConeOnePointHomologyZeroKSheaf S hX hN) x U hx).trans
+    ((Category.id_comp _).trans (Category.comp_id _)).symm
+
 /-- **The cohomology sheaf of the relative cone on `OnePoint X` vanishes at infinity.** The stalk
 of `relativeConeOnePointHomologyZeroSheaf S hX hN` at the point at infinity is zero: the support
 `K ∩ X` of `{∞}` is empty, so the cone on `{∞}` is that of the map between the relative chains
@@ -133,7 +164,7 @@ theorem isZero_stalk_infty_relativeConeOnePointHomologyZeroSheaf (hX : IsClosed 
     exact ((ComplexShape.embeddingUpIntLE (n + 1 : ℤ)).extendFunctor _).map_isZero
       (isZero_localChainComplex_empty S)
   exact ((homologyFunctor _ _ 0).map_isZero h).of_iso
-    (TopCat.KSheaf.stalkIso (relativeConeOnePointHomologyZeroKSheaf S hX hN) OnePoint.infty)
+    (relativeConeOnePointHomologyZeroSheafStalkIso S hX hN OnePoint.infty)
 
 /-- The K-sheaves `relativeConeHomologyZeroKSheaf S hN` on `M`, pulled back along the inclusion
 `X → M`, and `relativeConeOnePointHomologyZeroKSheaf S hX hN` on `OnePoint X`, pulled back along
@@ -160,8 +191,9 @@ theorem pullback_obj_relativeConeHomologyZeroKSheaf_obj (hX : IsClosed X)
 /-- The isomorphism of K-sheaves on `X ⊆ M` between the pullback of
 `relativeConeHomologyZeroKSheaf S hN` along the inclusion `X → M` and the pullback of
 `relativeConeOnePointHomologyZeroKSheaf S hX hN` along `X → OnePoint X`, given by the equality
-of their K-presheaves `pullback_obj_relativeConeHomologyZeroKSheaf_obj`: the cohomology in degree
-`0` of `relativeConeKPresheafPullbackIso`. -/
+of their K-presheaves `pullback_obj_relativeConeHomologyZeroKSheaf_obj`, so each of its
+components is an `eqToHom` (`relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom_app`,
+`relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom_app`). -/
 def relativeConeOnePointHomologyZeroKSheafPullbackIso (hX : IsClosed X)
     (hN : IsTameBoundarySubset n N) :
     (TopCat.KSheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))
@@ -177,6 +209,35 @@ lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom (hX : IsClosed X
     (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).hom.hom =
       eqToHom (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN) :=
   (rfl)
+
+/-- The inverse of the morphism of K-presheaves underlying
+`relativeConeOnePointHomologyZeroKSheafPullbackIso` is the `eqToHom` of the equality
+`pullback_obj_relativeConeHomologyZeroKSheaf_obj`, read from right to left. -/
+lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) :
+    (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).inv.hom =
+      eqToHom (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN).symm :=
+  (rfl)
+
+/-- The component at `K` of `relativeConeOnePointHomologyZeroKSheafPullbackIso` is the `eqToHom`
+of the equality of the values at `K` of the two pulled-back K-presheaves. -/
+@[simp]
+lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom_app (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).hom.hom.app K =
+      eqToHom (Functor.congr_obj (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN) K) := by
+  rw [relativeConeOnePointHomologyZeroKSheafPullbackIso_hom_hom, eqToHom_app]
+
+/-- The component at `K` of the inverse of `relativeConeOnePointHomologyZeroKSheafPullbackIso` is
+the `eqToHom` of the equality of the values at `K` of the two pulled-back K-presheaves, read from
+right to left. -/
+@[simp]
+lemma relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom_app (hX : IsClosed X)
+    (hN : IsTameBoundarySubset n N) (K : (Compacts (TopCat.of X))ᵒᵖ) :
+    (relativeConeOnePointHomologyZeroKSheafPullbackIso S hX hN).inv.hom.app K =
+      eqToHom (Functor.congr_obj
+        (pullback_obj_relativeConeHomologyZeroKSheaf_obj S hX hN).symm K) := by
+  rw [relativeConeOnePointHomologyZeroKSheafPullbackIso_inv_hom, eqToHom_app]
 
 /-- **The cohomology sheaves of the relative cones on `M` and on `OnePoint X` agree on `X`.** For a
 closed subset `X` of a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`
