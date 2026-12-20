@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Product.Homeomorph
 public import SymplecticGeometry.Order.Prod.Lex.Basic
 public import SymplecticGeometry.Topology.PL.Triangulation.Basic
-import SymplecticGeometry.LinearAlgebra.Finsupp.Pi
 public import SymplecticGeometry.Topology.Algebra.Monoid.FunOnFinite
 import TauCeti.Topology.PL.Product
 import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Star.Basic
@@ -181,8 +180,7 @@ theorem symm_prod_e_val_eq_marginals (y : Realization (s.prod t).K) :
       ((FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).1).prod
         (FunOnFinite.continuousLinearMap ℝ ℝ fun p : (s.prod t).ι => (ofLex p).2)) y.val := by
   rw [symm_prod_e_fst_val, symm_prod_e_snd_val, ContinuousLinearMap.prod_apply,
-    FunOnFinite.coe_continuousLinearMap, FunOnFinite.coe_continuousLinearMap,
-    FunOnFinite.linearMap_coe, FunOnFinite.linearMap_coe]
+    FunOnFinite.continuousLinearMap_coe, FunOnFinite.continuousLinearMap_coe]
 
 /-- The first projection of a product of ordered triangulations is piecewise linear. -/
 theorem isPLMap_fst : (s.prod t).IsPLMap s Prod.fst :=
