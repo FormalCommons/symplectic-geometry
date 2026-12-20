@@ -7,24 +7,42 @@ module
 
 public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 import TauCeti.Analysis.Normed.Operator.Basic
 
 /-!
-# Maps close to an operator, read on a product
+# Moving an `ApproximatesLinearOn` estimate to another map
 
-Let `j : X × Y ≃L[ℝ] W` be a continuous linear equivalence and `L` an operator of `W` that `j`
-turns into a product `S × T` on the two axes. A map of `W` whose derivative stays within `δ` of
-`L` on the image of a convex set `s`, read on `X × Y` through `j`, approximates `S × T` on `s`,
-with a constant that is `δ` times the norms of `j` and `j⁻¹`. This is the form in which the box
-estimates of the λ-lemma, `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`,
-take a map of a space split into two complementary subspaces, `j` being `(x, y) ↦ x + y`.
+Mathlib's predicate `ApproximatesLinearOn f f' s c` says that
+`‖f x - f y - f' (x - y)‖ ≤ c * ‖x - y‖` for all `x, y ∈ s`. This file gives ways to move such
+an estimate to another map.
 
-The proof conjugates by `j` and applies Tau Ceti's
-`Convex.approximatesLinearOn_of_nnnorm_fderiv_sub_le`.
+Three of them keep the constant `c`:
+
+* `ApproximatesLinearOn.congr`: replace `f` by a map that agrees with it on `s`;
+* `ApproximatesLinearOn.linearIsometry_comp`: compose on the left with a linear isometry `e'`,
+  which replaces `f'` by `e' ∘ f'`;
+* `ApproximatesLinearOn.comp_linearIsometry`: compose on the right with a linear isometry `e`,
+  which replaces `f'` by `f' ∘ e` and `s` by its preimage under `e`.
+
+So conjugating by linear isometry equivalences, such as `LinearIsometryEquiv.prodComm` for
+`Prod.swap`, keeps the estimate.
+
+The last one reads a map on a product. Let `j : X × Y ≃L[ℝ] W` be a continuous linear
+equivalence and `L` an operator of `W` that `j` turns into a product `S × T` on the two axes. A
+map of `W` whose derivative stays within `δ` of `L` on the image of a convex set `s`, read on
+`X × Y` through `j`, approximates `S × T` on `s`, with a constant that is `δ` times the norms of
+`j` and `j⁻¹`. This is the form in which the box estimates of the λ-lemma,
+`SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`, take a map of a space
+split into two complementary subspaces, `j` being `(x, y) ↦ x + y`. The proof conjugates by `j`
+and applies Tau Ceti's `Convex.approximatesLinearOn_of_nnnorm_fderiv_sub_le`.
 
 ## Main results
 
+* `ApproximatesLinearOn.congr`, `ApproximatesLinearOn.linearIsometry_comp`,
+  `ApproximatesLinearOn.comp_linearIsometry`: the estimate for a map that agrees on `s`, and for
+  compositions with linear isometries, with the same constant.
 * `Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le`: on a convex set of `X × Y`, a map
   of `W` whose derivative is within `δ` of an operator `L`, read through an equivalence
   `j : X × Y ≃L[ℝ] W`, approximates the product of the restrictions of `L` with constant
@@ -32,6 +50,43 @@ The proof conjugates by `j` and applies Tau Ceti's
 -/
 
 public section
+
+open Set
+
+namespace ApproximatesLinearOn
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+  {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+  {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
+  {G : Type*} [NormedAddCommGroup G] [NormedSpace 𝕜 G]
+  {H : Type*} [NormedAddCommGroup H] [NormedSpace 𝕜 H]
+  {f g : E → F} {f' : E →L[𝕜] F} {s : Set E} {c : NNReal}
+
+/-- A map that agrees on `s` with a map approximating `f'` on `s` approximates `f'` on `s`, with
+the same constant. -/
+theorem congr (hf : ApproximatesLinearOn f f' s c) (h : EqOn f g s) :
+    ApproximatesLinearOn g f' s c := fun x hx y hy ↦ by
+  rw [← h hx, ← h hy]
+  exact hf _ hx _ hy
+
+/-- Composing on the left with a linear isometry `e'` keeps the estimate: `e' ∘ f` approximates
+`e' ∘ f'` on `s`, with the same constant. -/
+theorem linearIsometry_comp (hf : ApproximatesLinearOn f f' s c) (e' : F →ₗᵢ[𝕜] H) :
+    ApproximatesLinearOn (e' ∘ f) (e'.toContinuousLinearMap.comp f') s c := fun x hx y hy ↦ by
+  simpa only [Function.comp_apply, ContinuousLinearMap.comp_apply,
+    LinearIsometry.coe_toContinuousLinearMap, ← map_sub, e'.norm_map] using hf _ hx _ hy
+
+/-- Composing on the right with a linear isometry `e` keeps the estimate: `f ∘ e` approximates
+`f' ∘ e` on the preimage of `s` under `e`, with the same constant. -/
+theorem comp_linearIsometry (hf : ApproximatesLinearOn f f' s c) (e : G →ₗᵢ[𝕜] E) :
+    ApproximatesLinearOn (f ∘ e) (f'.comp e.toContinuousLinearMap) (e ⁻¹' s) c :=
+  fun x hx y hy ↦ by
+    have h := hf _ hx _ hy
+    rw [← map_sub, e.norm_map] at h
+    simpa only [Function.comp_apply, ContinuousLinearMap.comp_apply,
+      LinearIsometry.coe_toContinuousLinearMap, map_sub] using h
+
+end ApproximatesLinearOn
 
 open scoped NNReal
 
@@ -73,10 +128,7 @@ theorem Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le {X Y W : Typ
           gcongr
           exact NNReal.coe_le_coe.2 (hG p hp).2
       _ = _ := by ring
-  have happ := hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
-    (fun p hp ↦ (hd p hp).differentiableAt) hb
-  exact fun x hx y hy ↦ by
-    rw [hFj x hx, hFj y hy]
-    exact happ x hx y hy
+  exact (hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
+    (fun p hp ↦ (hd p hp).differentiableAt) hb).congr fun p hp ↦ (hFj p hp).symm
 
 end
