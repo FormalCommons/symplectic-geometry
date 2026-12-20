@@ -11,7 +11,6 @@ import SymplecticGeometry.Analysis.SpecialFunctions.SmoothTransition.Basic
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PeriodicGlue
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndSubdivision
-import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder
 
 /-!
 # Thin smooth cylinders from the far loops of an end to the limit loop
@@ -43,7 +42,7 @@ The construction puts together three steps:
   (`contMDiff_periodicPiecewise`).
 
 `SymplecticGeometry.Floer.exists_endCylinder_tendsto_rectangleIntegral` deduces that the integral
-of a continuous two-form `φ` over `f T` on `[0, 1] × [0, 1]` tends to `0`. By periodicity in `t`
+(`TauCeti.rectangleIntegral_eq_sum_of_periodic`) this integral is the sum of the integrals
 (`TauCeti.rectangleIntegral_comp_add_snd_of_periodic`) this integral is the sum of the integrals
 over the strips, and on each strip it is bounded through the strip's chart
 (`TauCeti.norm_rectangleIntegral_le_of_eqOn_extChartAt_symm_comp`) by a bound on `φ` in that chart
@@ -388,26 +387,12 @@ theorem exists_endCylinder_tendsto_rectangleIntegral {F : Type*} [NormedAddCommG
     simp only [sub_zero, abs_one, abs_of_nonneg (sub_nonneg.2 (hlen i))]
     ring
   -- The integral over `[0, 1] × [0, 1]` is the sum of the integrals over the strips.
-  set τ' : ℕ → ℝ := fun k ↦ τ ⟨min k n, by omega⟩
-  have hτ'0 : τ' 0 = τ 0 := by simp [τ']
-  have hτ'n : τ' n = τ 0 + 1 := by rw [← hl]; simp [τ', Fin.last]
-  have hτ'i (i : Fin n) : τ' i = τ i.castSucc :=
-    congrArg τ (Fin.ext (by simp))
-  have hτ'i1 (i : Fin n) : τ' (i + 1) = τ i.succ :=
-    congrArg τ (Fin.ext (by simp))
   have hsum : ∀ᶠ T in atTop, TauCeti.rectangleIntegral φ (f T) (0, 0) (1, 1) =
       ∑ i : Fin n, TauCeti.rectangleIntegral φ (f T) (0, τ i.castSucc) (1, τ i.succ) := by
     filter_upwards [hf] with T hT
-    have hmd : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I (f T) := hT.1.mdifferentiable (by simp)
-    -- By periodicity, the integral over `[0, 1] × [0, 1]` is that over `[0, 1] × [τ 0, τ 0 + 1]`.
-    have hrot := TauCeti.rectangleIntegral_comp_add_snd_of_periodic φ hmd (T := 1)
-      (fun z ↦ hT.2.1 z.1 z.2) (τ 0) 0 1 0
-    rw [TauCeti.rectangleIntegral_comp_add_right φ hmd] at hrot
-    have hadd := TauCeti.sum_rectangleIntegral_adjacent_snd hφ (hT.1.of_le (by simp)) 0 1 τ' n
-    rw [hτ'0, hτ'n, ← Fin.sum_univ_eq_sum_range] at hadd
-    simp only [hτ'i, hτ'i1] at hadd
-    rw [hadd]
-    simpa [add_comm] using hrot.symm
+    have h := TauCeti.rectangleIntegral_eq_sum_of_periodic hφ (hT.1.of_le (by simp))
+      (fun z ↦ hT.2.1 z.1 z.2) hl 0 1 0
+    rwa [zero_add] at h
   -- Hence the integral is at most a fixed constant times any bound on the `r`-derivatives.
   set D := ∑ i : Fin n, B i * C * (τ i.succ - τ i.castSucc)
   refine NormedAddGroup.tendsto_nhds_zero.2 fun δ hδ ↦ ?_
