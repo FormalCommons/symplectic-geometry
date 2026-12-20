@@ -163,10 +163,11 @@ instance isStrictlyLE_absolutePartialVirtualComplex_obj
 /-- **The restriction from the relative to the absolute equivariant partial complex**
 `R_IJ ⟶ cone (i_*)`: the inclusion of `R_IJ` in the mapping cone, the first map of the short
 exact sequence `R_IJ ⟶ cone (i_*) ⟶ N'_IJ⟦1⟧` of K-presheaves
-(`CategoryTheory.NatTrans.mappingConeInrShortComplex`). -/
+(`CategoryTheory.NatTrans.mappingConeInr`, the first map of
+`CategoryTheory.NatTrans.mappingConeInrShortComplex`). -/
 def partialVirtualComplexToAbsolute :
     𝒮.partialVirtualComplex I hJB k ⟶ 𝒮.absolutePartialVirtualComplex I hJB k :=
-  (NatTrans.mappingConeInrShortComplex (𝒮.boundaryPartialComplexInclusion I hJB k)).f
+  NatTrans.mappingConeInr (𝒮.boundaryPartialComplexInclusion I hJB k)
 
 /-- On a compact set `K` of `X/S¹`, the restriction from the relative to the absolute equivariant
 partial complex is the inclusion `CochainComplex.mappingCone.inr` of `R_IJ(K)` in the mapping
