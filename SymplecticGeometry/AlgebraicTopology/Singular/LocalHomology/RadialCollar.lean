@@ -196,20 +196,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 variable (E) in
 /-- The radial collar `S × [0, 1) → E`, `(z, t) ↦ (1 - t) • z`, of the unit sphere `S` of a real
-normed space `E`: the homeomorphism `SymplecticGeometry.homeomorphUnitSphereProdIco` for `c = -1`,
-onto the closed unit ball minus its centre, followed by the inclusion into `E`. -/
+normed space `E`: the collar `Metric.closedBallSphereCollar` of the unit sphere in the closed unit
+ball, followed by the inclusion into `E`. -/
 def sphereRadialCollar : C(sphere (0 : E) 1 × Ico (0 : ℝ) 1, E) :=
-  ⟨Subtype.val ∘ homeomorphUnitSphereProdIco le_rfl (by norm_num : (-1 : ℝ) ≠ 0),
-    continuous_subtypeVal.comp (homeomorphUnitSphereProdIco _ _).continuous⟩
+  ⟨Subtype.val ∘ closedBallSphereCollar,
+    continuous_subtypeVal.comp isCollar_closedBallSphereCollar.isOpenEmbedding.continuous⟩
 
 @[simp]
 theorem sphereRadialCollar_apply (p : sphere (0 : E) 1 × Ico (0 : ℝ) 1) :
     sphereRadialCollar E p = (1 - (p.2 : ℝ)) • (p.1 : E) := by
-  simp [sphereRadialCollar, sub_eq_add_neg]
+  simp [sphereRadialCollar]
 
 /-- The radial collar of the unit sphere is injective. -/
 theorem sphereRadialCollar_injective : Function.Injective (sphereRadialCollar E) :=
-  Subtype.val_injective.comp (homeomorphUnitSphereProdIco _ _).injective
+  Subtype.val_injective.comp isCollar_closedBallSphereCollar.isOpenEmbedding.injective
 
 /-- The radial collar sends the depth `1 / 2` over `w` to `(1 / 2) • w`. -/
 theorem sphereRadialCollar_half (w : sphere (0 : E) 1) :
