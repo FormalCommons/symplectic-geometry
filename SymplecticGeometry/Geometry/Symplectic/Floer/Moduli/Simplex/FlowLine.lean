@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
+import TauCeti.Analysis.ODE.Regularity
 
 /-!
 # Flow lines on a simplex
@@ -148,6 +149,11 @@ theorem differentiable (ℓ : SimplexFlowLine n) : Differentiable ℝ ℓ :=
 @[fun_prop]
 theorem continuous (ℓ : SimplexFlowLine n) : Continuous ℓ :=
   ℓ.differentiable.continuous
+
+/-- A flow line is smooth: it solves `ℓ' = simplexFlowField n ℓ` for a smooth field. -/
+theorem contDiff (ℓ : SimplexFlowLine n) : ContDiff ℝ (⊤ : ℕ∞) ℓ := by
+  simpa using contDiff_succ_of_hasDerivAt (n := ⊤) (X := fun _ ↦ simplexFlowField n)
+    ((contDiff_simplexFlowField n _).comp contDiff_snd) ℓ.hasDerivAt
 
 /-- A flow line as a continuous curve `ℝ → orderPolytope (Fin n)` in the simplex. -/
 def curve (ℓ : SimplexFlowLine n) : C(ℝ, orderPolytope (Fin n)) :=
@@ -319,6 +325,18 @@ theorem tendsto_atTop (ℓ : SimplexFlowLine n) :
   split_ifs with h
   · simp [h]
   · exact tendsto_simplexFlowCoord_atTop ⟨hk.1, lt_of_le_of_ne hk.2 h⟩
+
+/-- As the time goes to `-∞`, a flow line, as a curve in the simplex, tends to the vertex
+`simplexVertexPt n ℓ.startVertex`. -/
+theorem tendsto_curve_atBot (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ.curve atBot (𝓝 (simplexVertexPt n ℓ.startVertex)) :=
+  tendsto_subtype_rng.2 ℓ.tendsto_atBot
+
+/-- As the time goes to `∞`, a flow line, as a curve in the simplex, tends to the vertex
+`simplexVertexPt n ℓ.endVertex`. -/
+theorem tendsto_curve_atTop (ℓ : SimplexFlowLine n) :
+    Tendsto ℓ.curve atTop (𝓝 (simplexVertexPt n ℓ.endVertex)) :=
+  tendsto_subtype_rng.2 ℓ.tendsto_atTop
 
 /-- A flow line ends at a vertex no larger than the one it starts from. -/
 theorem endVertex_le_startVertex (ℓ : SimplexFlowLine n) : ℓ.endVertex ≤ ℓ.startVertex := by

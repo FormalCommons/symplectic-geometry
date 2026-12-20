@@ -65,7 +65,7 @@ above `v`: the kept vertices below `v` are exactly those of smaller index
 which is the last vertex of `t.σ`. -/
 def indexAbove : Fin (s.ℓ + 1) :=
   Fin.find (fun k ↦ v < s.j k) ⟨Fin.last s.ℓ, by
-    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) fun h ↦ hv (h ▸ s.last_mem_vertices)⟩
+    simpa [s.j_last] using lt_of_le_of_ne (Fin.le_last v) (s.ne_last_of_notMem_vertices hv)⟩
 
 /-- The kept vertices below a vertex `v` that is not kept are those of index less than
 `s.indexAbove hv`. -/
