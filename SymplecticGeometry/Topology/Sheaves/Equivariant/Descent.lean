@@ -65,7 +65,35 @@ theorem unit_hom_comp_pushforwardAction_pullback (g : K) :
     ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F').hom ≫
         ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p (apply_eq_one_apply p hp)).pushforwardAction p hp g =
       ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F').hom := by
-  sorry
+  refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
+  -- the inverse of the isomorphism of `g` of the trivial structure is a restriction
+  have htriv : ((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).iso g).inv.app (op U) =
+      F'.obj.map (eqToHom (congrArg op
+        (map_actionHom_obj_of_eq_one (1 : K →* (Y' ≃ₜ Y')) (g := g) rfl U).symm)) := by
+    rw [← cancel_epi (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).iso g).hom.app (op U)),
+      Iso.hom_inv_id_app, trivial_iso_hom_app, ← Functor.map_comp, eqToHom_trans, eqToHom_refl]
+    exact (F'.obj.map_id _).symm
+  -- on the image of the unit, the inverse of the isomorphism of `g` of `E` is a restriction
+  have hinv : (Sheaf.pullbackPushforwardUnit p F').app (op U) ≫
+      (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p
+        (apply_eq_one_apply p hp)).iso g).inv.app (op ((Opens.map p).obj U)) =
+      (Sheaf.pullbackPushforwardUnit p F').app (op U) ≫ ((Sheaf.pullback _ p).obj F').obj.map
+        (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) := by
+    rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app,
+      pullbackPushforwardUnit_app_comp_pullbackAction_app, htriv,
+      (Sheaf.pullbackPushforwardUnit p F').naturality_assoc, Presheaf.pushforward_obj_map,
+      ← Functor.map_comp]
+    exact congrArg (_ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
+  rw [NatTrans.comp_app, pushforwardAction_app, ← Sheaf.pullbackPushforwardUnit_def]
+  have key := congrArg (· ≫ (((trivial (1 : K →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullback p
+      (apply_eq_one_apply p hp)).iso g).hom.app (op ((Opens.map p).obj U)) ≫
+      (Sheaf.pushforwardObjObjIso p _ U).inv) hinv
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc] at key
+  -- `pushforwardObjObjIso` is an identity, removed in a term: rewriting with its `_def`
+  -- lemmas leaves goals that typecheck only by unfolding the pushforward
+  exact (congrArg (fun φ ↦ _ ≫ φ ≫ _) (Sheaf.pushforwardObjObjIso_hom_def p _ U)).trans <|
+    (congrArg (_ ≫ ·) (Category.id_comp _)).trans <| key.symm.trans <|
+      (congrArg (_ ≫ ·) (Sheaf.pushforwardObjObjIso_inv_def p _ U)).trans (Category.comp_id _)
 
 /-- The unit `F' ⟶ p_* p^* F'`, as a morphism into the sheaf of `K`-invariant sections of
 `p_* p^* F'`, for the equivariant structure on `p^* F'` pulled back from the trivial one of
