@@ -516,10 +516,11 @@ and the property holds for `s₁` and `s₂`. Every stratum with several factors
 by splitting off its first factor (`Stratum.exists_prod_eq_of_lt`). -/
 @[elab_as_elim]
 theorem induction_on_factors {motive : ∀ {t : Triple P}, Stratum t → Prop}
+    {t : Triple P} (s : Stratum t)
     (one : ∀ {t : Triple P} (s : Stratum t), s.m = 1 → motive s)
     (prod : ∀ {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂),
-      s₁.m = 1 → motive s₁ → motive s₂ → motive (prod h s₁ s₂))
-    {t : Triple P} (s : Stratum t) : motive s := by
+      s₁.m = 1 → motive s₁ → motive s₂ → motive (prod h s₁ s₂)) :
+    motive s := by
   induction hm : s.m using Nat.strong_induction_on generalizing t with
   | _ m ih =>
   rcases Nat.lt_or_ge 1 m with h1 | h1
