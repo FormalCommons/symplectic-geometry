@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
@@ -34,6 +35,10 @@ it is the differential of `f (p₀, ·)` at `z₀`, by Mathlib's `extChartAt_to_
 
 A map `g : X → M` is the case of a family over a one-point parameter space.
 
+When `P` is a manifold and `f` is jointly `C^n` at a point, with `1 ≤ n`, the differentials of
+the slices are continuous there in tangent coordinates, by Mathlib's `ContMDiffAt.mfderiv`
+(`ContMDiffAt.continuousAt_inTangentCoordinates_mfderiv_slice`).
+
 ## Main results
 
 * `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`: the derivatives of the slices of a
@@ -41,6 +46,8 @@ A map `g : X → M` is the case of a family over a one-point parameter space.
 * `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`: their continuity.
 * `SymplecticGeometry.eventually_continuousAt_extChartAt_slice`: continuity of the family read in
   charts in the parameter.
+* `ContMDiffAt.continuousAt_inTangentCoordinates_mfderiv_slice`: a jointly `C^n` family, `1 ≤ n`,
+  has slice differentials that are continuous in tangent coordinates.
 
 ## References
 
@@ -130,5 +137,28 @@ theorem eventually_continuousAt_extChartAt_slice {f : P × X → M} {p₀ : P} {
     (continuousAt_extChartAt' hsrc) hpq
 
 end SymplecticGeometry
+
+section ContMDiff
+
+variable {EP : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP]
+  {HP : Type*} [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP}
+  {P : Type*} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP 1 P]
+
+/-- If a family `f : P × X → M` over a manifold `P` is jointly `C^n` at `q₀`, with `1 ≤ n`, then
+the differentials of its slices `f (p, ·)`, read in the tangent coordinates at `q₀` and `f q₀`,
+are continuous at `q₀`. This is Mathlib's `ContMDiffAt.mfderiv` for the slices of `f`. -/
+theorem ContMDiffAt.continuousAt_inTangentCoordinates_mfderiv_slice {n : WithTop ℕ∞}
+    {f : P × X → M} {q₀ : P × X} (hf : ContMDiffAt (IP.prod I) J n f q₀) (hn : 1 ≤ n) :
+    ContinuousAt (fun q ↦ inTangentCoordinates I J Prod.snd f
+      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) q₀ q) q₀ := by
+  have hg : ContMDiffAt ((IP.prod I).prod I) (IP.prod I) n
+      (fun x : (P × X) × X ↦ (x.1.1, x.2)) (q₀, q₀.2) :=
+    (contMDiffAt_fst.comp _ contMDiffAt_fst).prodMk contMDiffAt_snd
+  have h : ContMDiffAt ((IP.prod I).prod I) J n (Function.uncurry fun (q : P × X) z ↦ f (q.1, z))
+      (q₀, q₀.2) := hf.comp (x := (q₀, q₀.2)) hg
+  exact (ContMDiffAt.mfderiv (m := 0) (fun (q : P × X) z ↦ f (q.1, z)) Prod.snd h
+    contMDiffAt_snd (by simpa using hn)).continuousAt
+
+end ContMDiff
 
 end

@@ -31,6 +31,11 @@ carries no smooth structure. For `ι` one may take a `TauCeti.SmoothEmbedding` o
 `n ≥ 1`, by `TauCeti.SmoothEmbedding.isEmbedding` with `Topology.IsEmbedding.isInducing`, and
 `TauCeti.SmoothEmbedding.contMDiff`.
 
+When `P` is a manifold and `f` is jointly `C^n` at `(p₀, z₀)`, with `1 ≤ n`, the hypotheses on
+the continuity of `f` and on its slices and their differentials hold, the last by
+`ContMDiffAt.continuousAt_inTangentCoordinates_mfderiv_slice`; this gives
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`.
+
 The proof reads everything in the extended charts of `X` at `z₀`, of `N` at `y₀` and of `M` at
 `ι y₀`, and solves `φ (f (p, ψ u)) - φ (ι (χ v)) = 0` for `(u, v)` with the implicit function
 theorem with a topological parameter, `SymplecticGeometry.exists_continuousOn_zero_continuation`.
@@ -48,6 +53,8 @@ uniqueness.
 
 * `SymplecticGeometry.exists_continuousOn_mem_range_continuation`: existence, uniqueness near
   `z₀` and continuity in the parameter of the intersection point of `f (p, ·)` with `ι`.
+* `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`: the same for a
+  family over a manifold that is jointly `C^n`, `1 ≤ n`, at the base point.
 
 ## References
 
@@ -280,6 +287,47 @@ theorem exists_continuousOn_mem_range_continuation {f : P × X → M} {ι : N �
     have h := huniq _ hxb hΦx
     calc z = ψ.symm (ψ z) := (ψ.left_inv hz.2.1).symm
       _ = ζ p := congrArg (fun x ↦ ψ.symm x.1) h
+
+section ContMDiff
+
+variable {EP : Type*} [NormedAddCommGroup EP] [NormedSpace 𝕜 EP]
+  {HP : Type*} [TopologicalSpace HP] {IP : ModelWithCorners 𝕜 EP HP}
+  {P : Type*} [TopologicalSpace P] [ChartedSpace HP P] [IsManifold IP 1 P]
+
+/-- **Following a transverse intersection point of a smooth family.** The form of
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation` for a family `f : P × X → M`
+over a manifold `P` that is jointly `C^n` at `(p₀, z₀)`, with `1 ≤ n`; this regularity gives the
+hypotheses there on the continuity of `f` and on the slices `f (p, ·)` and their differentials.
+
+Let `ι : N → M` be an inducing map that is `C¹` at `y₀`, with `f (p₀, z₀) = ι y₀`, where `z₀` and
+`y₀` are interior points. Suppose that the ranges of the differentials of `f (p₀, ·)` at `z₀`
+and of `ι` at `y₀` span the tangent space of `M`, and that `dim X + dim N = dim M`. Then for
+every neighbourhood `U` of `p₀` there are an open neighbourhood `V ⊆ U` of `p₀`, a neighbourhood
+`W` of `z₀` and a map `ζ : P → X`, continuous on `V`, with `ζ p₀ = z₀`, such that for `p ∈ V`
+the point `ζ p` is the only `z ∈ W` with `f (p, z)` in the image of `ι`.
+
+As in Lee [Lee2013, Theorem C.40] and Pardon [Pardon2016, §9.2], but with only continuity, not
+differentiability, of the solution. -/
+theorem exists_continuousOn_mem_range_continuation_of_contMDiffAt {n : WithTop ℕ∞}
+    {f : P × X → M} {ι : N → M} (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N}
+    (hι : ContMDiffAt IN J 1 ι y₀) (hfy : f (p₀, z₀) = ι y₀)
+    (hf : ContMDiffAt (IP.prod I) J n f (p₀, z₀)) (hn : 1 ≤ n)
+    (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀)
+    (htr : LinearMap.range (mfderiv I J (fun z ↦ f (p₀, z)) z₀ : E →L[𝕜] F).toLinearMap ⊔
+      LinearMap.range (mfderiv IN J ι y₀ : E' →L[𝕜] F).toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
+    ∀ U ∈ 𝓝 p₀, ∃ V : Set P, IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ ∃ W ∈ 𝓝 z₀, ∃ ζ : P → X,
+      ζ p₀ = z₀ ∧ ContinuousOn ζ V ∧ ∀ p ∈ V, ζ p ∈ W ∧ f (p, ζ p) ∈ range ι ∧
+        ∀ z ∈ W, f (p, z) ∈ range ι → z = ζ p := by
+  have hf₁ := (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 (hf.of_le hn)
+  refine exists_continuousOn_mem_range_continuation hιi hι hfy hf.continuousAt
+    (hf₁.mono fun q hq ↦ hq.continuousAt.comp (continuousAt_id.prodMk continuousAt_const))
+    (hf₁.mono fun q hq ↦ ?_) (hf.continuousAt_inTangentCoordinates_mfderiv_slice hn) hz₀ hy₀
+    htr hdim
+  exact (hq.comp (x := q.2) (contMDiffAt_const.prodMk contMDiffAt_id)).mdifferentiableAt
+    one_ne_zero
+
+end ContMDiff
 
 end SymplecticGeometry
 
