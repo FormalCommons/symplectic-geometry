@@ -100,7 +100,7 @@ theorem isFundamentalClass_singularHomologyδ_diskFundamentalClass (m : ℕ) :
         (m + 1) m).hom (diskFundamentalClass.{u} (m + 1))) := by
   -- The boundary of the generator is the standard generator of the reduced homology of the
   -- sphere, read in its unreduced homology.
-  have hδ := congrArg (fun φ ↦ φ.hom (ULift.up (1 : ℤ)))
+  have hδ := congrArg (fun φ ↦ φ.hom 1)
     (singularHomologyDiskBoundaryPairIso_inv_comp_singularHomologyδ
       (ModuleCat.of ℤ (ULift.{u} ℤ)) m)
   rw [diskFundamentalClass_def]

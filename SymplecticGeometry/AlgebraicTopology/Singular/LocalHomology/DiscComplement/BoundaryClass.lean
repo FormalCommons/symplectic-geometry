@@ -122,7 +122,7 @@ private lemma singularHomologyOneIso_hom_map_map_discComplementBoundaryLoop [Fin
             (ModuleCat.of ℤ (ULift.{0} ℤ))).map
               (TopCat.ofHom (discComplementBoundaryLoop φ hφ i).toCircle)).hom
             ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom
-              (ULift.up 1)))) =
+              1))) =
       if i = j then -1 else 0 := by
   set u : C(↥(range (inclusion (discComplementInterior_subset φ)))ᶜ, Circle) :=
     (TopCat.prodFiberRetraction (TopCat.of ι) (X := TopCat.of Circle) 1 j).hom.comp
@@ -156,7 +156,7 @@ theorem sum_map_toCircle_discComplementBoundaryLoop_eq_boundaryClass [CompactSpa
     ∑ i, (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
         (ModuleCat.of ℤ (ULift.{0} ℤ))).map
           (TopCat.ofHom (discComplementBoundaryLoop φ hφ i).toCircle)).hom
-          ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) =
+          ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1) =
       (o.comap (discComplementInterior φ).isOpenEmbedding').boundaryClass hn
         (isOpenEmbedding_inclusion_discComplementInterior φ)
         (range_inclusion_discComplementInterior φ hφ) (isCollared_discComplementBoundary φ hφ) := by

@@ -186,7 +186,7 @@ theorem boundaryDegree_eq_sum_degree {κ : Type*} [Fintype κ] {x : κ → ↥((
     (γ : ∀ i, Path (x i) (x i))
     (hγ : ∑ i, (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj
         (ModuleCat.of ℤ (ULift.{0} ℤ))).map (TopCat.ofHom (γ i).toCircle)).hom
-          ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) =
+          ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1) =
       o.boundaryClass hn hι hιf hf)
     (u : C(↥((range ι)ᶜ : Set X), Circle)) :
     o.boundaryDegree hn hι hιf hf u = ∑ i, Circle.degree ((γ i).map u.continuous) := by
