@@ -415,8 +415,7 @@ theorem pointTowardPoint_contractTailMap (u : (C.contractTail htail hm).V)
     · -- The tail goes to the image of the flag point `p₀`, which is also the image of the other
       -- point of its node, off the tail.
       have hp₀ : (flagPoint C.data p₀).1 = v := (htail p₀).2 rfl
-      have hne : (flagPoint C.data (p₀.1, !p₀.2)).1 ≠ v := fun h ↦ by
-        simpa using congrArg Prod.snd ((htail _).1 h)
+      have hne := fst_flagPoint_ne_of_tail htail
       have hnode : (Quotient.mk _ (flagPoint C.data p₀) : GluedCurve C.data) =
           Quotient.mk _ (flagPoint C.data (p₀.1, !p₀.2)) := by
         rw [mk_flagPoint, mk_flagPoint]
@@ -548,10 +547,7 @@ theorem pointTowardPoint_contractBridgeMap (u : (C.contractBridge hbridge hp hm)
     · -- The bridge goes to the new node, the image of the flag point `p 0`, which is also the
       -- image of the other point of its node, off the bridge.
       have hp0 : (flagPoint C.data (p 0)).1 = v := (hbridge _).2 (.inl rfl)
-      have hne : (flagPoint C.data ((p 0).1, !(p 0).2)).1 ≠ v := fun h ↦ by
-        rcases (hbridge _).1 h with h | h
-        · simpa using congrArg Prod.snd h
-        · exact hp (congrArg Prod.fst h :)
+      have hne := fst_flagPoint_ne_of_bridge hbridge hp 0
       have hnode : (Quotient.mk _ (flagPoint C.data (p 0)) : GluedCurve C.data) =
           Quotient.mk _ (flagPoint C.data ((p 0).1, !(p 0).2)) := by
         rw [mk_flagPoint, mk_flagPoint]
