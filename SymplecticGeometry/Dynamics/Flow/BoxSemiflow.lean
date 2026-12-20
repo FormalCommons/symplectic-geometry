@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Algebra.Group.ContinuousDiv
+import Mathlib.Topology.Algebra.Ring.Real
 import SymplecticGeometry.Algebra.Order.Floor.Semiring
 
 /-!
@@ -31,6 +33,9 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
   steps of length at most one, over the times at which the orbit segments of a set of points lie
   in the box. It is `SymplecticGeometry.forall_mem_Icc_of_step` for `ℝ`, with the semigroup law
   supplied to the step.
+* `SymplecticGeometry.IsBoxSemiflow.tendsto_flow_of_forall_flow_mem`: for a semiflow on the box
+  that is continuous on `[0, 1] × box`, a limit of orbit segments in the box is one, and the flow
+  passes to the limit along them.
 * `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
   and the group law holds on the box for all real times, as for a flow read through a chart
   (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
@@ -44,7 +49,7 @@ the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
 
 public section
 
-open Metric Set
+open Filter Metric Set Topology
 
 namespace SymplecticGeometry
 
@@ -85,6 +90,68 @@ theorem IsBoxSemiflow.forall_mem_Icc_of_step (hΦ : IsBoxSemiflow Φ r) {s : Set
   SymplecticGeometry.forall_mem_Icc_of_step h0 fun u hu v hv huv ↦ hstep u hu v hv huv fun x hx ↦
     have hux : u ∈ Icc 0 t := ⟨hu, by linarith [hv.1]⟩
     ⟨hst x hx u hux, hΦ.map_add v hv.1.le u hu x (hs hx) (hst x hx u hux)⟩
+
+/-- **Limits of orbit segments in the box.** Let `Φ` be a semiflow on the box `‖x‖, ‖y‖ ≤ r`
+with `(t, x) ↦ Φ t x` continuous on `[0, 1] × box`. If, along a nontrivial filter, the times
+`τ i ≥ 0` tend to `t` and the points `x i` of the box tend to `x₀`, and the orbit segment of each
+`x i` over `[0, τ i]` lies in the box, then the orbit segment of `x₀` over `[0, t]` lies in the
+box and `Φ (τ i) (x i)` tends to `Φ t x₀`. -/
+theorem IsBoxSemiflow.tendsto_flow_of_forall_flow_mem (hΦ : IsBoxSemiflow Φ r)
+    (hΦc : ContinuousOn (fun q : ℝ × (Eₛ × Eᵤ) ↦ Φ q.1 q.2)
+      (Icc 0 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)))
+    {ι : Type*} {U : Filter ι} [U.NeBot] {τ : ι → ℝ} {x : ι → Eₛ × Eᵤ} {t : ℝ}
+    {x₀ : Eₛ × Eᵤ} (hτ : Tendsto τ U (𝓝 t)) (hx : Tendsto x U (𝓝 x₀))
+    (hxb : ∀ᶠ i in U, x i ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)
+    (hseg : ∀ᶠ i in U, 0 ≤ τ i ∧
+      ∀ u ∈ Icc 0 (τ i), Φ u (x i) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
+    (∀ u ∈ Icc 0 t, Φ u x₀ ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+      Tendsto (fun i ↦ Φ (τ i) (x i)) U (𝓝 (Φ t x₀)) := by
+  set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  have hbox : IsClosed box := isClosed_closedBall.prod isClosed_closedBall
+  have hx₀ : x₀ ∈ box := hbox.mem_of_tendsto hx hxb
+  have ht : 0 ≤ t := ge_of_tendsto hτ (hseg.mono fun _ hi ↦ hi.1)
+  -- `Q u`: along every family of times tending to `u` inside `[0, τ i]`, the flow tends to
+  -- `Φ u x₀`.
+  let Q : ℝ → Prop := fun u ↦ ∀ σ : ι → ℝ, Tendsto σ U (𝓝 u) →
+    (∀ᶠ i in U, 0 ≤ σ i ∧ σ i ≤ τ i) → Tendsto (fun i ↦ Φ (σ i) (x i)) U (𝓝 (Φ u x₀))
+  have hQb : ∀ {u : ℝ} {σ : ι → ℝ}, Tendsto (fun i ↦ Φ (σ i) (x i)) U (𝓝 (Φ u x₀)) →
+      (∀ᶠ i in U, 0 ≤ σ i ∧ σ i ≤ τ i) → Φ u x₀ ∈ box := fun h hσ ↦
+    hbox.mem_of_tendsto h ((hseg.and hσ).mono fun i hi ↦ hi.1.2 _ ⟨hi.2.1, hi.2.2⟩)
+  have hQ : ∀ u ∈ Icc 0 t, Q u := by
+    refine SymplecticGeometry.forall_mem_Icc_of_step (fun σ hσ hστ ↦ ?_)
+      fun u hu v hv _ hQu σ hσ hστ ↦ ?_
+    · have h01 : ∀ᶠ i in U, σ i ∈ Icc (0 : ℝ) 1 :=
+        (hστ.and (hσ.eventually (eventually_le_nhds zero_lt_one))).mono fun i hi ↦ ⟨hi.1.1, hi.2⟩
+      exact (hΦc _ ⟨⟨le_rfl, zero_le_one⟩, hx₀⟩).tendsto.comp
+        (tendsto_nhdsWithin_iff.2 ⟨hσ.prodMk_nhds hx, (h01.and hxb).mono fun _ hi ↦ hi⟩)
+    · -- Split `σ i` as `min v (σ i) + max (σ i - v) 0`, the second time tending to `u`.
+      have hρ : Tendsto (fun i ↦ max (σ i - v) 0) U (𝓝 u) := by
+        simpa [max_eq_left hu] using (hσ.sub_const v).max (tendsto_const_nhds (x := (0 : ℝ)))
+      have hρτ : ∀ᶠ i in U, 0 ≤ max (σ i - v) 0 ∧ max (σ i - v) 0 ≤ τ i :=
+        hστ.mono fun i hi ↦ ⟨le_max_right _ _, (max_le (by linarith [hv.1]) hi.1).trans hi.2⟩
+      have hu₁ := hQu _ hρ hρτ
+      have hub := hQb hu₁ hρτ
+      have hmin : Tendsto (fun i ↦ min v (σ i)) U (𝓝 v) := by
+        simpa [min_eq_left (by linarith : v ≤ v + u)] using
+          (tendsto_const_nhds (x := v)).min hσ
+      have hlim : Tendsto (fun i ↦ Φ (min v (σ i)) (Φ (max (σ i - v) 0) (x i))) U
+          (𝓝 (Φ v (Φ u x₀))) :=
+        (hΦc _ ⟨⟨hv.1.le, hv.2⟩, hub⟩).tendsto.comp (tendsto_nhdsWithin_iff.2
+          ⟨hmin.prodMk_nhds hu₁, (hστ.and (hρτ.and hseg)).mono fun i hi ↦
+            ⟨⟨le_min hv.1.le hi.1.1, (min_le_left _ _).trans hv.2⟩,
+              hi.2.2.2 _ hi.2.1⟩⟩)
+      rw [hΦ.map_add v hv.1.le u hu x₀ hx₀ hub]
+      refine hlim.congr' ((hστ.and (hρτ.and (hseg.and hxb))).mono fun i hi ↦ ?_)
+      rw [← hΦ.map_add _ (le_min hv.1.le hi.1.1) _ hi.2.1.1 _ hi.2.2.2 (hi.2.2.1.2 _ hi.2.1)]
+      congr 1
+      rcases le_total (σ i) v with h | h
+      · simp [h]
+      · simp [h]
+  refine ⟨fun u hu ↦ ?_, hQ t ⟨ht, le_rfl⟩ τ hτ (hseg.mono fun _ hi ↦ ⟨hi.1, le_rfl⟩)⟩
+  have hστ : ∀ᶠ i in U, 0 ≤ min u (τ i) ∧ min u (τ i) ≤ τ i :=
+    hseg.mono fun _ hi ↦ ⟨le_min hu.1 hi.1, min_le_right _ _⟩
+  refine hQb (hQ u hu _ ?_ hστ) hστ
+  simpa [min_eq_left hu.2] using (tendsto_const_nhds (x := u)).min hτ
 
 /-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
 `Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that

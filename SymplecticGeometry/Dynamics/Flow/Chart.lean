@@ -35,10 +35,10 @@ which is what makes the time maps defined and well behaved near `0`.
   continuous-time λ-lemmas `SymplecticGeometry.exists_forall_flow_lipschitzOnWith` and
   `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`
   (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`): `Φ 0` is the identity there, and `Φ` is a
-  semiflow on the box, continuous in time. Its time-`s` maps, `|s| ≤ 1`, also keep both axes: this
-  gives the axis fields `fst_apply_zero_left` and `snd_apply_zero_right` of the
-  `SymplecticGeometry.BoxEstimates` that those theorems take for `Φ s`, `0 < s ≤ 1`, and for the
-  `Prod.swap` conjugate of `Φ (-s)`.
+  semiflow on the box, continuous in time and point together for `|t| ≤ 1`. Its time-`s` maps,
+  `|s| ≤ 1`, also keep both axes: this gives the axis fields `fst_apply_zero_left` and
+  `snd_apply_zero_right` of the `SymplecticGeometry.BoxEstimates` that those theorems take for
+  `Φ s`, `0 < s ≤ 1`, and for the `Prod.swap` conjugate of `Φ (-s)`.
 
   The point `Φ t x` is the decomposition of `q (φ t (q.symm (x.1 + x.2)))` when `φ t` keeps
   `q.symm (x.1 + x.2)` in the source of `q`, and a chosen point outside every small box otherwise,
@@ -58,8 +58,8 @@ The main example is the negative gradient flow of a function in the box chart at
 * `Flow.eventually_forall_comp_comp_symm_mem_of_nonpos`: the same for the set of points whose
   backward orbit stays near `c`.
 * `Flow.exists_semiflow_prod_of_isCompl`: a flow fixing `c`, read through `q` on `Eₛ × Eᵤ`, is a
-  semiflow on every small box, continuous in time, whose time-`s` maps, `|s| ≤ 1`, keep both axes
-  and are the time maps read on `Eₛ × Eᵤ`.
+  semiflow on every small box, continuous in time and point together for `|t| ≤ 1`, whose
+  time-`s` maps, `|s| ≤ 1`, keep both axes and are the time maps read on `Eₛ × Eᵤ`.
 
 ## References
 
@@ -156,7 +156,7 @@ into `Eₛ` and those of `Eᵤ` into `Eᵤ`. Then there is `Φ : ℝ → Eₛ ×
 the box `closedBall 0 r ×ˢ closedBall 0 r`, for every small enough `r > 0`:
 * `Φ 0` is the identity;
 * `Φ (a + b) x = Φ a (Φ b x)` for all real `a`, `b` and every `x` with `Φ b x` in the box;
-* `t ↦ Φ t x` is continuous on `[-1, 1]`;
+* `(t, x) ↦ Φ t x` is continuous on `[-1, 1]` times the box;
 * for `s ∈ [-1, 1]`, `Φ s` maps the points of the box on the axis `Eᵤ` into `Eᵤ` and those on the
   axis `Eₛ` into `Eₛ`, and `(Φ s x).1 + (Φ s x).2` is the image of `x.1 + x.2` under the time-`s`
   map read through `q`. -/
@@ -169,8 +169,8 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
       (∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x) ∧
       (∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
         Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)) ∧
-      (∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-        ContinuousOn (fun t ↦ Φ t x) (Icc (-1) 1)) ∧
+      ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ Φ p.1 p.2)
+        (Icc (-1) 1 ×ˢ (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r)) ∧
       (∀ s ∈ Icc (-1 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0) ∧
       (∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0) ∧
       ∀ s ∈ Icc (-1 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
@@ -238,14 +238,19 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
     simpa [mem_closedBall_zero_iff] using hy
   have hax₂ {x : Eₛ} (hx : x ∈ closedBall 0 r) : (x, (0 : Eᵤ)) ∈ closedBall (0 : Eₛ × Eᵤ) r := by
     simpa [mem_closedBall_zero_iff] using hx
-  refine ⟨fun x hx ↦ ?_, fun a b x _ hb ↦ hadd (key hb), fun x hx ↦ ?_, fun s hs y hy ↦ ?_,
+  refine ⟨fun x hx ↦ ?_, fun a b x _ hb ↦ hadd (key hb), ?_, fun s hs y hy ↦ ?_,
     fun s hs x hx ↦ ?_, fun s hs x hx ↦ ?_⟩
   · have h := (hr hx).1
     rw [hΦ (by rw [Flow.map_zero_apply]; exact q.map_target h), Flow.map_zero_apply,
       q.right_inv h, j.symm_apply_apply]
-  · refine (j.symm.continuous.comp_continuousOn (q.continuousOn.comp
-      (φ.continuous continuous_id continuous_const).continuousOn
-        fun t ht ↦ ((hr hx).2 t ht).1)).congr fun t ht ↦ hΦ ((hr hx).2 t ht).1
+  · -- On `[-1, 1]` times the box, `Φ` is `j.symm ∘ q ∘ φ t ∘ q.symm ∘ j`, with no cut-off.
+    have hφ : ContinuousOn (fun p : ℝ × (Eₛ × Eᵤ) ↦ φ p.1 (q.symm (j p.2)))
+        (Icc (-1) 1 ×ˢ closedBall 0 r) :=
+      φ.cont'.comp_continuousOn (continuousOn_fst.prodMk
+        ((q.continuousOn_symm.comp j.continuous.continuousOn fun x hx ↦ (hr hx).1).comp
+          continuousOn_snd mapsTo_snd_prod))
+    exact (j.symm.continuous.comp_continuousOn (q.continuousOn.comp hφ
+      fun p hp ↦ ((hr hp.2).2 p.1 hp.1).1)).congr fun p hp ↦ hΦ ((hr hp.2).2 p.1 hp.1).1
   · have h := (hr (hax₁ hy)).2 s hs
     rw [hΦ h.1, hjs, Submodule.prodEquivOfIsCompl_symm_apply_fst_eq_zero]
     exact h.2.2 (by simp [hj])
