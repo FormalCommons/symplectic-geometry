@@ -153,6 +153,34 @@ theorem chainComplexMap_lineBundlePair_map_comp_thomCochain {P Q : CirclePair.{u
       (HomologicalComplex.comp_f _ _ _))).trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h'))
 
+section ThomPair
+
+variable {C : Type*} [Category C] [HasCoproducts.{u} C] [Preadditive C] (M : C)
+  (P : CirclePair.{u}) [IsEmpty (CirclePair.forget.obj P).snd]
+
+/-- On singular chains of the total space of the Borel line bundle, the map of pairs
+`lineBundlePairToThomPair P` induces the identity, since it is the identity of $L_Y$. -/
+theorem chainComplexMap_lineBundlePairToThomPair_fst :
+    SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundlePairToThomPair P))) M =
+      𝟙 _ := by
+  rw [lineBundlePairToThomPair_fst]
+  exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
+    (SSet.chainComplexMap_id _ _)
+
+/-- **The quotient maps of the line bundle pair and of the Thom pair**, when the subspace $Y'$ of
+`P` is empty: the quotient map from the singular chains of $L_Y$ to the relative chains of
+$(L_Y, \emptyset)$, followed by the chain map of `lineBundlePairToThomPair P`, is the quotient map
+to the relative chains of the Thom pair $(L_Y, L_Y \setminus 0)$. -/
+theorem singularChainComplexπ_comp_lineBundlePairToThomPair :
+    (lineBundlePair.obj P).singularChainComplexπ M ≫
+        TopPair.singularChainComplexMap (lineBundlePairToThomPair P) M =
+      (thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplexπ M :=
+  (TopPair.singularChainComplexπ_pair_naturality _ _).symm.trans
+    ((congrArg (· ≫ _) (chainComplexMap_lineBundlePairToThomPair_fst M P)).trans
+      (Category.id_comp _))
+
+end ThomPair
+
 end circleBorel
 
 namespace circleChains
@@ -200,13 +228,6 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
         (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
       extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ ≫
       extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm) _ := by
-  -- On total spaces, the map into the Thom pair is the identity, so the pull-back of the Thom
-  -- cocycle along it, read as an absolute cochain, is `thomCochain R P`.
-  have hid : SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst
-      (lineBundlePairToThomPair P))) (ModuleCat.of R R) = 𝟙 _ := by
-    rw [lineBundlePairToThomPair_fst]
-    exact (congrArg (SSet.chainComplexMap · _) (TopCat.toSSet.map_id _)).trans
-      (SSet.chainComplexMap_id _ _)
   have h := TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ
     (ModuleCat.of R R) _ (lineBundlePairToThomPair P) (lineBundleProj.app P)
     (thomPairProj (ULift.{u} ℂ) (lineBundle P))
@@ -214,7 +235,8 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
     (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
       (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P))
     (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P))
-  -- The two cochains agree, and the proofs that they are cocycles are irrelevant.
+  -- The two cochains agree, since on total spaces the map into the Thom pair is the identity,
+  -- and the proofs that they are cocycles are irrelevant.
   have h' : TopPair.absolutePushforwardCapChainMap (lineBundleProj.app P) (ModuleCat.of R R) _
       (thomCochain R P) (d_comp_thomCochain R P) =
         TopPair.singularChainComplexMap (lineBundlePairToThomPair P) (ModuleCat.of R R) ≫
@@ -225,7 +247,8 @@ theorem thomCapMap_eq_pushforwardCapChainMap_thomPair (P : CirclePair.{u})
           (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle R P)) ≫
         extendMap ((base.obj P).singularChainComplexπ (ModuleCat.of R R)) _ := by
     convert h using 2
-    exact ((congrArg (fun g ↦ g.f _ ≫ _) hid).trans
+    exact ((congrArg (fun g ↦ g.f _ ≫ _)
+      (chainComplexMap_lineBundlePairToThomPair_fst (ModuleCat.of R R) P)).trans
       ((Category.id_comp _).trans (thomCochain_def R P).symm)).symm
   -- The composites differ only in how their intermediate objects are written, so they are
   -- reassociated by terms rather than by `rw`.
