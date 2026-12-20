@@ -81,6 +81,9 @@ sections, `orientationSheafPushforwardIso_hom_app_kRestrict`, for the compact se
 identification `orientationSheafStalkLocalHomologyIso` of the stalks with local homology, the
 stalk isomorphism at `x` as the map `Hₙ(M, M ∖ {x}) → Hₙ(N, N ∖ {f x})` of `f`
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`).
+For `M = N` and a point fixed by `f`, the stalk isomorphism followed by the identification of the
+stalks at `f x = x` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `f`
+induces (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_stalkLocalHomologyIso_hom`).
 
 ## References
 
@@ -367,20 +370,13 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_interiorSta
           (Module.finrank ℝ E) := by
   set r := (hf.homeomorph f).restrictModelWithCornersInterior I I rfl
   have hr : r x = x := Subtype.ext hfx
-  -- moving the target point `r x` of the map of local homology to `x`
-  have hT : ∀ (T : Set (I.interior M)) (hT : T = {x}) (hS : r.toContinuousMap ⁻¹' T ⊆ {x}),
-      TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap hS (Module.finrank ℝ E) ≫
-          eqToHom (congrArg (TauCeti.localHomology (ModuleCat.of k k) · (Module.finrank ℝ E))
-            hT) =
-        TauCeti.localHomologyMap (ModuleCat.of k k) r.toContinuousMap
-          (Homeomorph.preimage_singleton_subset_of_apply_eq hr) (Module.finrank ℝ E) := by
-    rintro _ rfl _
-    rw [eqToHom_refl, Category.comp_id]
   have hnat := eqToHom_naturality
     (fun y : I.interior M ↦ (orientationSheafInteriorStalkIso k M I y).hom) hr
   have key := orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     k I I f hf x
-  rw [← hT _ (congrArg ({·}) hr) (fun _ h ↦ r.injective h), ← reassoc_of% key]
+  -- moving the target point `r x` of the map of local homology to `x`
+  rw [← TauCeti.localHomologyMap_comp_eqToHom _ (f := r.toContinuousMap) (T := {r x})
+    (fun _ h ↦ r.injective h) (congrArg ({·}) hr), ← reassoc_of% key]
   -- `exact`: the stalk at `f x` is the stalk at the point `r x` of `M°` only by unfolding `r`
   exact (congrArg ((orientationSheafStalkIsoOfIsHomeomorph k I I f hf x).hom ≫ ·)
     hnat.symm).trans (Category.assoc _ _ _).symm
@@ -565,6 +561,29 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLoc
       (Eq.trans ?_ (germ_orientationSheafStalkLocalHomologyIso_hom_assoc k M x _ hxU _).symm))
   exact (orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_kRestrict_singleton k f hf V x
     hxU).trans ((whisker_eq _ (Category.assoc _ _ _).symm).trans (Category.assoc _ _ _).symm)
+
+/-- At a point `x` of a manifold `M` without boundary fixed by a homeomorphism `f : M → M`, the
+endomorphism of the stalk at `x` of the orientation sheaf given by the stalk isomorphism of `f`,
+followed by the identification of the stalks at `f x = x`, is read through
+`orientationSheafStalkLocalHomologyIso` at `x` as the endomorphism of `Hₙ(M, M ∖ {x}; k)` that
+`f` induces, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_stalkLocalHomologyIso_hom
+    (f : C(M, M)) (hf : IsHomeomorph f) (x : M) (hfx : f x = x) :
+    (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, E) 𝓘(ℝ, E) f hf x).hom ≫
+        eqToHom (congrArg (orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk hfx) ≫
+        (orientationSheafStalkLocalHomologyIso k M x).hom =
+      (orientationSheafStalkLocalHomologyIso k M x).hom ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {x}) (T := {x})
+          (fun _ hy ↦ hf.injective (hy.trans hfx.symm)) (Module.finrank ℝ E) := by
+  have hnat := eqToHom_naturality
+    (fun y : M ↦ (orientationSheafStalkLocalHomologyIso k M (E := E) y).hom) hfx
+  have key :=
+    orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom
+      (E := E) k f hf x
+  -- moving the target point `f x` of the map of local homology to `x`
+  rw [← TauCeti.localHomologyMap_comp_eqToHom _ (f := f) (T := {f x})
+    (fun _ hy ↦ hf.injective hy) (congrArg ({·}) hfx), ← reassoc_of% key, hnat]
 
 end Boundaryless
 
