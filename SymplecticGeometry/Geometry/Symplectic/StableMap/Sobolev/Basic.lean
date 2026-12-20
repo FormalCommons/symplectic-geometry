@@ -418,18 +418,8 @@ def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
           exact ContinuousLinearMap.ext fun v ↦ map_smul (((J.pullbackComplexStructure
             (componentMap hu₀ i)).fiberEquiv y).symm) c _ } ∘ₗ LinearMap.snd ℝ _ E
     isZeroOneForm i p y :=
-      (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ i)
-        _).2 <| by
-        have hc : ((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-            _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp
-              ((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm :
-                ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y →L[ℝ]
-                  (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y).comp
-                (η.toFun u₀ ⟨i, y⟩ p.2))) :
-              TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)) =
-            η.toFun u₀ ⟨i, y⟩ p.2 :=
-          ContinuousLinearMap.ext (fiberEquiv_symm_comp_toFun_apply i p.2 y)
-        exact componentMap_apply hu₀ i y ▸ hc ▸ η.isComplexAntilinear u₀ ⟨i, y⟩ p.2
+      (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+        (componentMap_apply hu₀ i y ▸ η.isComplexAntilinear u₀ ⟨i, y⟩ p.2)
     linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
       subst hu0
       have hD := sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu

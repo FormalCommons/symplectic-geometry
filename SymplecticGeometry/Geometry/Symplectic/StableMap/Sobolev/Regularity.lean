@@ -160,8 +160,9 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
             ContinuousLinearEquiv.symm_apply_apply _ _))).congr fun v ↦ by
         rw [componentMap_apply])
       (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
-        (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ z.1)
-          _).1 (hσ z.1 z.2))
+        (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ z.1) _).1 <| by
+          convert hσ z.1 z.2 using 1
+          exact ContinuousLinearMap.ext fun v ↦ ContinuousLinearEquiv.symm_apply_apply _ _)
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
       ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
@@ -282,15 +283,9 @@ theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCo
       (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) = s ⟨i, y⟩ v :=
     ContinuousLinearEquiv.apply_symm_apply _ _
   have hσ (i : ι) (y : C i) :
-      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) := by
-    have hc : (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-        _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ i y) :
-          TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)) = s ⟨i, y⟩ :=
-      ContinuousLinearMap.ext (hσs i y)
-    have ha := hsa ⟨i, y⟩
-    rw [← hc] at ha
-    exact (J.isZeroOneForm_iff_isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ i)
-      _).2 (componentMap_apply hu₀ i y ▸ ha)
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) :=
+    (J.isZeroOneForm_pullback_fiberEquiv_symm_comp_iff _ (componentMap hu₀ i) _).2
+      (componentMap_apply hu₀ i y ▸ hsa ⟨i, y⟩)
   -- A preimage under `sobolevL` of the Sobolev forms of the `σ i` gives the family.
   obtain ⟨x, hx⟩ := h fun i ↦
     ⟨_, ofContMDiffSection_mem_zeroOneSobolevSections (A := A i) (μ := volume) (p := p)
