@@ -87,17 +87,17 @@ the relative homology of `(X, A)` as the map induced by `TopPair.singularChainCo
   with range in `A` vanish on the chains relative to `A`.
 * `TopPair.chainComplexMap_tensorHom_comp_singularChainComplexπOfSubset_eq_zero`: a product of
   maps, one of which has range in its subset, vanishes on the chains relative to `A × Y ∪ X × B`.
-* `TopPair.homologyMap_eq_singularHomologyπ_comp_inv`: a chain map into the relative chains of a
-  pair, compatible with a map of pairs that is an isomorphism on homology, through the inverse of
-  that isomorphism.
 * `TopPair.singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset`: maps into the subspace vanish
   on relative homology.
-* `TopPair.inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id`: the inverse of excision,
-  followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.inv_singularHomologyMap_excisionMap_comp_interPairMap`: the inverses of the excision
   maps are natural in maps of excision data.
+* `TopPair.singularHomologyExcisionIso_inv_comp_ofSubsetMap_id`: the inverse of the excision
+  isomorphism, followed by the inclusions `(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity.
 * `TopPair.singularHomologyExcisionIso_inv_comp_singularHomologyMap_interPairMap`: the excision
   isomorphisms are natural in maps of excision data.
+* `TopPair.homologyMap_eq_singularHomologyπ_comp_excisionIso_inv`: a chain map into the relative
+  chains of `(A, A ∩ B)`, compatible with excision, through the inverse of the excision
+  isomorphism.
 * `TopPair.singularHomologyπ_comp_eqToHom_ofInclusion`: the map `Hₙ(t) ⟶ Hₙ(t, s)` followed by
   the transport along an equality `s = s'` is the map `Hₙ(t) ⟶ Hₙ(t, s')`.
 
@@ -123,8 +123,12 @@ section Subsets
 variable {X : TopCat.{w}} (A B : Set X)
 
 /-- The subspace of the pair `TopPair.interPair A B = (A, A ∩ B)`, which is the preimage of `B` in
-the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`. -/
-def interPairSndHomeomorph : (interPair A B).snd ≃ₜ ↥(A ∩ B) where
+the subspace `A`, is homeomorphic to the subspace `A ∩ B` of `X`.
+
+The domain is written as `Subtype.val ⁻¹' B` in `A`, the carrier of `(interPair A B).snd`:
+`simp` rewrites `(interPair A B).snd` by `MorphismProperty.Arrow.mk_left` inside the types of the
+coercions, so lemmas stated with it would not be in simp normal form. -/
+def interPairSndHomeomorph : ↥(Subtype.val ⁻¹' B : Set A) ≃ₜ ↥(A ∩ B) where
   toFun x := ⟨x.val.val, x.val.property, x.property⟩
   invFun y := ⟨⟨y.val, y.property.1⟩, y.property.2⟩
   left_inv _ := rfl
@@ -133,7 +137,7 @@ def interPairSndHomeomorph : (interPair A B).snd ≃ₜ ↥(A ∩ B) where
   continuous_invFun := by fun_prop
 
 @[simp]
-lemma coe_interPairSndHomeomorph_apply (x : (interPair A B).snd) :
+lemma coe_interPairSndHomeomorph_apply (x : ↥(Subtype.val ⁻¹' B : Set A)) :
     (interPairSndHomeomorph A B x : X) = x.val.val :=
   (rfl)
 
@@ -391,21 +395,6 @@ lemma singularHomologyπ_ofSubset_eq_homologyMap (n : ℕ) :
 
 end OfSubset
 
-/-- Let `e : P ⟶ Q` be a map of pairs that induces an isomorphism in degree `n`, and `g` a chain
-map from the chains of `K` to the relative chains of `P` that `e` sends to the image of the chains
-of `K` under `f : K ⟶ Q.fst` in the relative chains of `Q`. Then the map induced by `g` is the map
-induced by `f`, followed by `Hₙ(Q.fst) ⟶ Hₙ(Q)` and by the inverse of the map induced by `e`. -/
-lemma homologyMap_eq_singularHomologyπ_comp_inv {P Q : TopPair.{w}} (e : P ⟶ Q) {K : SSet.{w}}
-    (f : K ⟶ TopCat.toSSet.obj Q.fst) (g : K.chainComplex R ⟶ P.singularChainComplex R)
-    (hg : g ≫ singularChainComplexMap e R =
-      SSet.chainComplexMap f R ≫ Q.singularChainComplexπFst R) (n : ℕ)
-    [IsIso (TopPair.singularHomologyMap e R n)] :
-    HomologicalComplex.homologyMap g n =
-      SSet.homologyMap f R n ≫ Q.singularHomologyπFst R n ≫
-        inv (TopPair.singularHomologyMap e R n) := by
-  rw [← Category.assoc, IsIso.eq_comp_inv, ← HomologicalComplex.homologyMap_comp, hg,
-    HomologicalComplex.homologyMap_comp, homologyMap_singularChainComplexπFst]
-
 /-- A map of pairs `(Y, B) ⟶ (X, S)` induced by a map `f : Y ⟶ X` whose range lies in `S` induces
 zero on relative singular homology. -/
 lemma singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset {X Y : TopCat.{w}} {B : Set Y}
@@ -413,18 +402,6 @@ lemma singularHomologyMap_ofSubsetMap_eq_zero_of_range_subset {X Y : TopCat.{w}}
     TopPair.singularHomologyMap (ofSubsetMap f h) R n = 0 :=
   singularHomologyMap_eq_zero_of_fac _ R (TopCat.codRestrict f S fun y ↦ hf ⟨y, rfl⟩)
     (by rw [ofSubsetMap_fst]; exact codRestrict_comp_ofSubset_map S f _) n
-
-/-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
-`Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs
-`(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity of `Hₙ(X, B)`. -/
-lemma inv_singularHomologyMap_excisionMap_comp_ofSubsetMap_id {X : TopCat.{w}} {A B S : Set X}
-    (h₁ : A ∩ B ⊆ S) (h₂ : Set.MapsTo (𝟙 X) S B) (n : ℕ)
-    [IsIso (TopPair.singularHomologyMap (excisionMap A B) R n)] :
-    inv (TopPair.singularHomologyMap (excisionMap A B) R n) ≫
-      TopPair.singularHomologyMap (interPairMapOfSubset h₁) R n ≫
-        TopPair.singularHomologyMap (ofSubsetMap (𝟙 X) h₂) R n = 𝟙 _ := by
-  rw [← TopPair.singularHomologyMap_comp, interPairMapOfSubset_comp_ofSubsetMap_id,
-    interPairMapOfSubset_eq_excisionMap, IsIso.inv_hom_id]
 
 /-- The inverses of the excision maps are natural in the excision data: for a map `g : X ⟶ Y`
 carrying `A` into `A'` and `B` into `B'`, the inverse of the excision map of `(A, B)` followed by
@@ -472,6 +449,35 @@ lemma singularHomologyExcisionIso_hom {X : TopCat.{w}} {A B : Set X}
     (h : interior A ∪ interior B = Set.univ) (n : ℕ) :
     (singularHomologyExcisionIso R h n).hom = TopPair.singularHomologyMap (excisionMap A B) R n :=
   (rfl)
+
+/-- For a subset `S` of `X` with `A ∩ B ⊆ S ⊆ B`, the inverse of the excision isomorphism
+`Hₙ(A, A ∩ B) ≅ Hₙ(X, B)`, followed by the maps induced by the inclusions of pairs
+`(A, A ∩ B) ⟶ (X, S) ⟶ (X, B)`, is the identity of `Hₙ(X, B)`. -/
+lemma singularHomologyExcisionIso_inv_comp_ofSubsetMap_id {X : TopCat.{w}} {A B S : Set X}
+    (h : interior A ∪ interior B = Set.univ) (h₁ : A ∩ B ⊆ S) (h₂ : Set.MapsTo (𝟙 X) S B)
+    (n : ℕ) :
+    (singularHomologyExcisionIso R h n).inv ≫
+      TopPair.singularHomologyMap (interPairMapOfSubset h₁) R n ≫
+        TopPair.singularHomologyMap (ofSubsetMap (𝟙 X) h₂) R n = 𝟙 _ := by
+  rw [← TopPair.singularHomologyMap_comp, interPairMapOfSubset_comp_ofSubsetMap_id,
+    interPairMapOfSubset_eq_excisionMap, ← singularHomologyExcisionIso_hom R h, Iso.inv_hom_id]
+
+/-- Let `A` and `B` be subsets of `X` whose interiors cover `X`, and `g` a chain map from the chains
+of `K` to the relative chains of `(A, A ∩ B)` that the excision map sends to the image of the
+chains of `K` under `f : K ⟶ X` in the chains of `X` relative to `B`. Then the map induced by `g`
+is the map induced by `f`, followed by `Hₙ(X) ⟶ Hₙ(X, B)` and by the inverse of the excision
+isomorphism. -/
+lemma homologyMap_eq_singularHomologyπ_comp_excisionIso_inv {X : TopCat.{w}} {A B : Set X}
+    (h : interior A ∪ interior B = Set.univ) {K : SSet.{w}}
+    (f : K ⟶ TopCat.toSSet.obj X) (g : K.chainComplex R ⟶ (interPair A B).singularChainComplex R)
+    (hg : g ≫ singularChainComplexMap (excisionMap A B) R =
+      SSet.chainComplexMap f R ≫ (ofSubset B).singularChainComplexπFst R) (n : ℕ) :
+    HomologicalComplex.homologyMap g n =
+      SSet.homologyMap f R n ≫ (ofSubset B).singularHomologyπFst R n ≫
+        (singularHomologyExcisionIso R h n).inv := by
+  rw [← Category.assoc, Iso.eq_comp_inv, singularHomologyExcisionIso_hom,
+    ← HomologicalComplex.homologyMap_comp, hg,
+    HomologicalComplex.homologyMap_comp, homologyMap_singularChainComplexπFst]
 
 /-- The excision isomorphisms are natural in the excision data: for a map `g : X ⟶ Y` carrying `A`
 into `A'` and `B` into `B'`, the inverse of the excision of `(A, B)` followed by the map

@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # Complements given by an idempotent continuous linear map
@@ -34,9 +35,8 @@ theorem isCompl_of_coe_eq {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
     [TopologicalSpace M] {P : M →L[R] M} (hP : IsIdempotentElem P) {Eₛ Eᵤ : Submodule R M}
     (hEₛ : (Eₛ : Set M) = range P) (hEᵤ : (Eᵤ : Set M) = {v | P v = 0}) :
     IsCompl Eₛ Eᵤ := by
-  obtain rfl : Eₛ = P.range := SetLike.coe_injective (by
-    rw [hEₛ, LinearMap.coe_range, ContinuousLinearMap.coe_coe])
-  obtain rfl : Eᵤ = P.ker := SetLike.coe_injective (by rw [hEᵤ]; ext; simp)
+  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
+  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   exact LinearMap.IsIdempotentElem.isCompl
     (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
 
