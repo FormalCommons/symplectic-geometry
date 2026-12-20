@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import TauCeti.Geometry.Manifold.Morse.Index
@@ -66,8 +67,9 @@ the condition `1 < m' ≤ ‖B⁻¹‖₊⁻¹` cannot hold.
 * `SymplecticGeometry.exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm`: on
   every small box, the time-`t` map, `|t| ≤ 1`, read on `Eₛ × Eᵤ`, approximates the product of the
   restrictions of `ι ∘ exp (t • A) ∘ ι⁻¹` with error `η * |t|`.
-* `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`: the time-`s` maps,
-  `0 < s ≤ 1`, satisfy `FlowBoxEstimates` on every small box.
+* `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`: for a box chart `B`
+  (`SymplecticGeometry.NegGradientBoxChart`), with `Eₛ = B.stable` and `Eᵤ = B.unstable`, the
+  time-`s` maps, `0 < s ≤ 1`, satisfy `FlowBoxEstimates` on every small box.
 * `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_neg_comp_symm`: the time-`(-s)`
   maps, conjugated by `Prod.swap`, satisfy `FlowBoxEstimates` on every small box.
 
@@ -212,12 +214,11 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
 
 /-- **The time-`s` maps of the negative gradient flow satisfy the box estimates of the
 continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of positive Morse index of
-a `C²` function `f`, `A` the chart derivative of `-∇f` at `c` for the metric `g`, `P` a
-projection commuting with `A` that gives an exponential dichotomy of `A` with rate `α > 0`, and
-`q` a chart of the maximal `C²` atlas with `c` in its source, `q c = 0`, and derivative at `c`,
-read in the extended chart at `c`, the identity. Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm`
-read a vector of `E` in the tangent space at `c`, which has the norm of the metric at `c`, and
-let `Eₛ` and `Eᵤ` be the images under `ι` of the range and the kernel of `P`.
+a `C²` function `f`, and `B` a box chart at `c` (`SymplecticGeometry.NegGradientBoxChart`), with
+chart `q = B.q`, the chart derivative `A = B.A` of `-∇f` at `c` for the metric `g`, and its
+exponential dichotomy `B.P`. Let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) c).symm` read a vector of
+`E` in the tangent space at `c`, which has the norm of the metric at `c`, and let `Eₛ = B.stable`
+and `Eᵤ = B.unstable` be the images under `ι` of the range and the kernel of `B.P`.
 
 Then for every slope bound `S > 0` there is `r₁ > 0` such that for every `r ≤ r₁` and every
 `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ` whose time-`s` maps, `0 < s ≤ 1`, agree on the box of radius `r` with
@@ -229,46 +230,37 @@ bound `S`, the condition on the time-`s` maps of
 hypotheses on every small enough box. -/
 theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
-    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
-    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M)
-    (hcq : c ∈ q.source) (hqc : q c = 0)
-    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
-      (extChartAt 𝓘(ℝ, E) c c))
-    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) :
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f c) (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
-      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
-      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
-      ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ,
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf s ∘ q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ s (0, y)).1 = 0) →
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ s (x, 0)).2 = 0) →
-        FlowBoxEstimates Φ r S := by
-  intro Eₛ Eᵤ hEₛ hEᵤ S hS
+    ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+        ((Φ s p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ s p).2 =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf s ∘ B.q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ s (0, y)).1 = 0) →
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ s (x, 0)).2 = 0) →
+      FlowBoxEstimates Φ r S := by
+  intro S hS
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
-    (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
+    (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
-    hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  have : Nontrivial Eᵤ := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ)
+    hf hc.mem_criticalPoints B.coe_A B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas
+    B.mem_source B.apply_self B.hasFDerivAt _ _ B.stable_def B.unstable_def η₀ hη₀
+  have : Nontrivial B.unstable := Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_eq_map_ker_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα hs
+      hu hind B.unstable_def)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, hSₜ, -, -, hTₜ, happ'⟩ := happ s ⟨by linarith [hs₁.1], hs₁.2⟩
-  -- `exp (s • A)` contracts `Eₛ`, and `exp (-(s • A))` contracts `Eᵤ`.
-  have hL := hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
-    (L := (Sₜ : Eₛ →L[ℝ] Eₛ)) fun x ↦ by
+  -- `exp (s • A)` contracts `B.stable`, and `exp (-(s • A))` contracts `B.unstable`.
+  have hL := hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g B.coe_A B.isIdempotentElem_P hs
+    hs₁.1.le B.stable_def (L := (Sₜ : B.stable →L[ℝ] B.stable)) fun x ↦ by
       rw [ContinuousLinearEquiv.coe_coe, hSₜ]
   have hB := Tₜ.inv_le_nnNorm_symm_inv
-    (hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
-      (L := (Tₜ.symm : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by
+    (hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g B.coe_A B.isIdempotentElem_P hu
+      hs₁.1.le B.unstable_def (L := (Tₜ.symm : B.unstable →L[ℝ] B.unstable)) fun y ↦ by
         rw [ContinuousLinearEquiv.coe_coe, hTₜ])
   rw [← Real.exp_neg, neg_neg] at hB
   have hF := happ' r hr (Φ s) (hΦ s hs₁)
@@ -279,7 +271,7 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
 
 /-- **The time-`(-s)` maps of the negative gradient flow satisfy the box estimates of the
 reversed continuous-time λ-lemma.** Let `c` be a nondegenerate critical point of `f` whose Morse
-index is less than the dimension, and `A`, `P`, `α`, `q`, `ι`, `Eₛ` and `Eᵤ` as in
+index is less than the dimension, and `B`, `q`, `A`, `ι`, `Eₛ` and `Eᵤ` as in
 `SymplecticGeometry.exists_boxEstimates_comp_negGradientFlow_comp_symm`.
 
 Then for every slope bound `S > 0` there is `r₁ > 0` such that for every `r ≤ r₁` and every
@@ -292,46 +284,38 @@ bound `S`, the condition on the time-`s` maps of
 exchanged: `Eₛ` is the expanded factor of the reversed flow. -/
 theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
-    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c) {A P : E →L[ℝ] E}
-    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
-    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
-    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
-    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 2 M)
-    (hcq : c ∈ q.source) (hqc : q c = 0)
-    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
-      (extChartAt 𝓘(ℝ, E) c c))
-    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) :
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E)
+    (B : NegGradientBoxChart g hf c) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
-      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
-      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
-      ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ,
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-          ((Φ (-s) p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ (-s) p).2 =
-            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf (-s) ∘ q.symm)
-              (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : Eᵤ) r, (Φ (-s) (0, y)).1 = 0) →
-        (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r, (Φ (-s) (x, 0)).2 = 0) →
-        FlowBoxEstimates (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r S := by
-  intro Eₛ Eᵤ hEₛ hEᵤ S hS
+    ∀ S : ℝ≥0, 0 < S → ∃ r₁ > 0, ∀ r ≤ r₁, ∀ Φ : ℝ → B.stable × B.unstable → B.stable × B.unstable,
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ p ∈ closedBall (0 : B.stable) r ×ˢ closedBall (0 : B.unstable) r,
+        ((Φ (-s) p).1 : TangentSpace 𝓘(ℝ, E) c) + (Φ (-s) p).2 =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((B.q ∘ negGradientFlow g hf (-s) ∘ B.q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((p.1 : TangentSpace 𝓘(ℝ, E) c) + p.2)))) →
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ y ∈ closedBall (0 : B.unstable) r, (Φ (-s) (0, y)).1 = 0) →
+      (∀ s ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : B.stable) r, (Φ (-s) (x, 0)).2 = 0) →
+      FlowBoxEstimates (fun t (p : B.unstable × B.stable) ↦ (Φ (-t) p.swap).swap) r S := by
+  intro S hS
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  obtain ⟨K, α, hα, hs, hu⟩ := B.exists_dichotomy
   obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_swap_of_approximatesLinearOn_prodMap
-    (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
+    (Eₛ := B.stable) (Eᵤ := B.unstable) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
-    hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  have : Nontrivial Eₛ := Submodule.nontrivial_iff_ne_bot.2
-    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g hA hP hAP hα hs hu hind hEₛ)
+    hf hc.mem_criticalPoints B.coe_A B.isIdempotentElem_P B.commute_A_P B.mem_maximalAtlas
+    B.mem_source B.apply_self B.hasFDerivAt _ _ B.stable_def B.unstable_def η₀ hη₀
+  have : Nontrivial B.stable := Submodule.nontrivial_iff_ne_bot.2
+    (hc.ne_bot_of_eq_map_range_of_neg_mgradient g B.coe_A B.isIdempotentElem_P B.commute_A_P hα
+      hs hu hind B.stable_def)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
   obtain ⟨Sₜ, Tₜ, -, hSₜ, hTₜ, -, happ'⟩ := happ (-s) ⟨by linarith [hs₁.2], by linarith [hs₁.1]⟩
-  -- `exp (-(s • A))` contracts `Eᵤ`, and `exp (s • A)` contracts `Eₛ`.
-  have hL := hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g hA hP hu hs₁.1.le hEᵤ
-    (L := (Tₜ : Eᵤ →L[ℝ] Eᵤ)) fun y ↦ by
+  -- `exp (-(s • A))` contracts `B.unstable`, and `exp (s • A)` contracts `B.stable`.
+  have hL := hc.norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient g B.coe_A B.isIdempotentElem_P
+    hu hs₁.1.le B.unstable_def (L := (Tₜ : B.unstable →L[ℝ] B.unstable)) fun y ↦ by
       rw [ContinuousLinearEquiv.coe_coe, hTₜ, neg_smul]
   have hB := Sₜ.inv_le_nnNorm_symm_inv
-    (hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g hA hP hs hs₁.1.le hEₛ
-      (L := (Sₜ.symm : Eₛ →L[ℝ] Eₛ)) fun x ↦ by
+    (hc.norm_le_of_coe_apply_eq_exp_smul_neg_mgradient g B.coe_A B.isIdempotentElem_P hs
+      hs₁.1.le B.stable_def (L := (Sₜ.symm : B.stable →L[ℝ] B.stable)) fun x ↦ by
         rw [ContinuousLinearEquiv.coe_coe, hSₜ, neg_smul, neg_neg])
   rw [← Real.exp_neg, neg_neg] at hB
   have hF := happ' r hr (Φ (-s)) (hΦ s hs₁)
