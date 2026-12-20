@@ -419,6 +419,12 @@ lemma forget_obj_total (P : CirclePair.{u}) :
     forget.obj (total.obj P) = TopPair.ofSubset (totalSubset P) :=
   (rfl)
 
+/-- When the subspace $Y'$ of `P` is empty, so is the subspace $E(Y')$ of its Borel total pair. -/
+instance isEmpty_forget_obj_total_snd (P : CirclePair.{u}) [IsEmpty (forget.obj P).snd] :
+    IsEmpty (forget.obj (total.obj P)).snd := by
+  rw [forget_obj_total]
+  exact Set.isEmpty_coe_sort.2 (totalSubset_eq_empty P)
+
 lemma forget_map_total {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     forget.map (total.map f) = TopPair.ofSubsetMap (totalSpaceMap f) (mapsTo_totalSpaceMap f) :=
   forget_map_ofHom _ _ _
@@ -478,6 +484,12 @@ lemma total_map_fst_apply (f : P ⟶ Q) (x : (forget.obj (total.obj P)).fst) :
 
 variable (P) in
 lemma base_obj : base.obj P = TopPair.ofSubset (baseSubset P) := (rfl)
+
+variable (P) in
+/-- When the subspace $Y'$ of `P` is empty, so is the subspace $B(Y')$ of its Borel pair. -/
+instance isEmpty_base_obj_snd [IsEmpty (forget.obj P).snd] : IsEmpty (base.obj P).snd := by
+  rw [base_obj]
+  exact Set.isEmpty_coe_sort.2 (baseSubset_eq_empty P)
 
 lemma base_map (f : P ⟶ Q) :
     base.map f = TopPair.ofSubsetMap (baseSpaceMap f) (mapsTo_baseSpaceMap f) :=
