@@ -180,6 +180,16 @@ theorem lineBundleZeroSection_app_fst :
     TopPair.Hom.fst (lineBundleZeroSection.app P) = zeroSectionHom (ULift.{u} ℂ) (lineBundle P) :=
   TopPair.ofSubsetMap_fst _ _
 
+variable (P) in
+/-- On ambient spaces, the zero section of the Borel line bundle is Tau Ceti's `zeroSectionHom`,
+read on `(base.obj P).fst` through the identification `base_obj_fst` of that space with the base
+of the bundle. -/
+theorem eqToHom_comp_zeroSectionHom :
+    eqToHom (base_obj_fst P) ≫ zeroSectionHom (ULift.{u} ℂ) (lineBundle P) =
+      TopPair.Hom.fst (lineBundleZeroSection.app P) :=
+  -- `base_obj_fst` holds by definition, so its `eqToHom` is the identity of `(base.obj P).fst`.
+  (Category.id_comp _).trans (lineBundleZeroSection_app_fst P).symm
+
 /-- The zero section sends a point `b` of $B(Y)$ to the zero vector of the fibre over `b`. -/
 @[simp]
 theorem lineBundleZeroSection_app_fst_apply (b : (base.obj P).fst) :
