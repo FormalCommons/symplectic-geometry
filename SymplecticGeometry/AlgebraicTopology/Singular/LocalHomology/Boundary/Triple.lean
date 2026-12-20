@@ -368,7 +368,7 @@ lemma isZero_localHomology_collarSegment (k : ℕ) :
     IsZero (localHomology R (collarSegment c z) k) :=
   (isZero_localHomology_iff_of_isOpenEmbedding R ⟨c, hc.isOpenEmbedding.continuous⟩
     hc.isOpenEmbedding (preimage_collarSegment hc z) (isClosed_collarSegment hc z)
-    (image_subset_range _ _) k).1 (CollarModel.isZero_localHomology_segment R z k)
+    (collarSegment_subset_range c z) k).1 (CollarModel.isZero_localHomology_segment R z k)
 
 /-- The connecting morphism `Hₖ₊₁(X, X ∖ {c (z, 1 / 2)}) ⟶ Hₖ(X ∖ {c (z, 1 / 2)}, X ∖ σ)` of the
 triple `TauCeti.IsCollar.collarSegmentTriple` is an isomorphism. -/
