@@ -56,7 +56,7 @@ the neighbouring Tau Ceti lemmas.
 
 ## What exists
 
-- **Thom classes over any base** (`Topology/VectorBundle/Orientation/ThomClass.lean`):
+- **Thom classes over any base** (`Topology/VectorBundle/Orientation/ThomClass/Basic.lean`):
   `VectorBundleOrientation.thomClassOfModel o hι ω g` for any rank and any
   coefficients (`R' K M'`, a class `g` of the model pair), with
   `isThomClass_thomClassOfModel` when `g` generates and the uniqueness
@@ -264,7 +264,7 @@ In the setting of Tau Ceti's `TopCat.pullbackCupRestrict` (a map
   with `thomEquivOfSecondCountableTopology_apply`, named after Tau Ceti's
   `thomEquivOfCompactSpace`. Proof as in *Decisions*.
 
-### `Topology/VectorBundle/Orientation/ThomClass.lean`
+### `Topology/VectorBundle/Orientation/ThomClass/Basic.lean`
 
 - `Orientation.modelThomGenerator ω hP`, for `ω : Orientation ℝ P (Fin r)`
   and `hP : finrank ℝ P = r`:

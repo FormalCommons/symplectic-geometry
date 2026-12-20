@@ -134,9 +134,9 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   through `0`. Then there is `T₁` such that for every `T ≥ T₁` the closure of the glued pairs of
   `Φ` through the box of transit time at least `T` of all `p ∈ Q` is homeomorphic to
   `[0, e ^ (-T)] × Q`, by a homeomorphism sending `(τ, p)`, `τ > 0`, to a glued pair of `p` of
-  transit time `-log τ` and `(0, p)` to the broken pair `((γ p 0, 0), (0, η p 0))`. If moreover
-  `X` is Hausdorff and `a`, `a'` are levels as in the previous point, there is also `T₁` such
-  that for every `T ≥ T₁` and every homeomorphism `e` of `[0, e ^ (-T)] × Q` onto that closure
+  transit time `-log τ` and `(0, p)` to the broken pair `((γ p 0, 0), (0, η p 0))`. If, moreover,
+  `a` and `a'` are levels as in the previous point, there is also `T₁` such that for every
+  `T ≥ T₁` and every homeomorphism `e` of `[0, e ^ (-T)] × Q` onto that closure
   sending each `(τ, p)`, `τ > 0`, to a glued pair of `p` of transit time `-log τ`, there are a
   continuous function `r > 0` on `Q` and a homeomorphism `G` of `[0, e ^ (-T)] × Q` onto the region
   `{(s, p) | p ∈ Q, 0 ≤ s ≤ r p}`, which is compact and a neighbourhood of each `(0, p)` within
@@ -250,8 +250,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                     (γ (x : ℝ × X).2) (η (x : ℝ × X).2)) ∧
                 ∀ p (hp : p ∈ Q), (e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, hp⟩).val =
                   ((γ p 0, 0), (0, η p 0))) ∧
-              (T2Space X →
-              ∀ a a' : ℝ,
+              (∀ a a' : ℝ,
               (∀ p ∈ Q, B.q.symm (B.addL (γ p 0, 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
                 ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
               (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
@@ -318,7 +317,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
         (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
       ⟨exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
-        hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun _ a a' hin hout ↦ ?_⟩⟩
+        hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0, fun a a' hin hout ↦ ?_⟩⟩
   · -- The exit over `z` is reached from a point `w` of the entrance disc inside the box.
     have hexit : (h p τ z, z) ∈ (fun z ↦ (h p τ z, z)) '' closedBall 0 δ := mem_image_of_mem _ hz
     rw [hgraph p hp τ hτ] at hexit
@@ -336,6 +335,11 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
       (hηc 0 (mem_closedBall_self hρ₀'.le)) a a' hin hout
     refine ⟨max T₂ T₃, fun T hT e he ↦ ?_⟩
     have hT₂T : T₂ ≤ T := (le_max_left _ _).trans hT
+    -- `Q` is Hausdorff: `p ↦ e (0, p)` maps it continuously and injectively to a normed space.
+    have : T2Space Q := .of_injective_continuous
+      (f := fun p : Q ↦ e ⟨(0, p), left_mem_Icc.2 (Real.exp_pos _).le, p.property⟩)
+      (fun p p' h ↦ by simpa [Subtype.ext_iff] using e.injective h)
+      (e.continuous.comp ((continuous_const.prodMk continuous_subtypeVal).subtype_mk _))
     obtain ⟨r, hr, hr0, hrc, hrn, G, hG, hG0⟩ := exists_homeomorph_exp_neg_of_mem_boxGluingPairs
       (ℓ := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x)))
       (ℓ' := fun x ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x)))
