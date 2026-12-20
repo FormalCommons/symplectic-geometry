@@ -132,15 +132,15 @@ theorem coboundaryPath_nil (a : DimStep dim) :
     L.coboundaryPath (Quiver.Path.nil : Quiver.Path a a) = Iso.refl _ :=
   (rfl)
 
-/-- Adding a stratum `u` at the top of a chain ending at `t` composes the composite of the
-coboundaries along it with the coboundary from `t` to `u`. -/
+/-- Adding an arrow `b ⟶ c` at the top of a chain from `a` to `b` composes the composite of the
+coboundaries along it with the coboundary from the stratum of `b` to that of `c`. -/
 @[simp]
 theorem coboundaryPath_cons {a b c : DimStep dim} (p : Quiver.Path a b) (e : b ⟶ c) :
     L.coboundaryPath (p.cons e) =
       L.coboundaryPath p ≪≫ L.coboundary (DimStep.lt_of_hom e) (DimStep.dim_eq_of_hom e) :=
   (rfl)
 
-/-- The composite of the coboundaries along a single step `s < t` is the coboundary. -/
+/-- The composite of the coboundaries along a single arrow `a ⟶ b` is the coboundary. -/
 @[simp]
 theorem coboundaryPath_toPath {a b : DimStep dim} (e : a ⟶ b) :
     L.coboundaryPath e.toPath = L.coboundary (DimStep.lt_of_hom e) (DimStep.dim_eq_of_hom e) := by
