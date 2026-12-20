@@ -33,9 +33,10 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
 ## Main declarations
 
 * `SymplecticGeometry.negGradientFlow g hf`: the global flow of the negative gradient of a `C²`
-  function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`. It fixes the
-  critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f` decreases along
-  its orbits, strictly along those that are not rest points
+  function `f` for the metric `g`, with `SymplecticGeometry.negGradientFlow_apply`; it is the
+  maximal flow `flowOf` of `-∇f` (`SymplecticGeometry.flowOf_neg_mgradient_eq_negGradientFlow`).
+  It fixes the critical points of `f` (`SymplecticGeometry.negGradientFlow_eq_self`), and `f`
+  decreases along its orbits, strictly along those that are not rest points
   (`SymplecticGeometry.strictAnti_negGradientFlow`, by Tau Ceti's
   `IsMIntegralCurve.strictAnti_comp_neg_mgradient`), so it is a strict Lyapunov function of the
   flow (`SymplecticGeometry.antitone_negGradientFlow`,
@@ -45,7 +46,9 @@ predicate here asks the same transversality of the flow of `-∇f` and assumes n
   the critical points (`SymplecticGeometry.forall_negGradientFlow_eq_self_iff`), so they are
   isolated when the critical points are
   (`SymplecticGeometry.eventually_forall_negGradientFlow_eq_self_imp_eq`,
-  `SymplecticGeometry.forall_eventually_forall_negGradientFlow_eq_self_imp_eq`); a point along
+  `SymplecticGeometry.forall_eventually_forall_negGradientFlow_eq_self_imp_eq`), and near a point
+  that is not critical each orbit meets a level at most once
+  (`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`); a point along
   whose orbit `f` is constant is critical
   (`SymplecticGeometry.mem_criticalPoints_of_forall_apply_negGradientFlow_eq`). Its time maps
   are `C^n` when `f` is `C^(n+1)` (`SymplecticGeometry.contMDiff_negGradientFlow_apply`).
@@ -139,6 +142,13 @@ theorem negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (t : �
     negGradientFlow g hf t y = maximalIntegralCurve (-mgradient 𝓘(ℝ, E) f) y t := by
   rw [negGradientFlow, globalFlow_apply]
 
+/-- The negative gradient flow is the maximal flow `flowOf` of `-∇f`. -/
+theorem flowOf_neg_mgradient_eq_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    flowOf (-mgradient 𝓘(ℝ, E) f) = ⇑(negGradientFlow g hf) := by
+  funext t y
+  rw [flowOf_apply, negGradientFlow_apply]
+
 /-- The orbits of the negative gradient flow are integral curves of `-∇f`. -/
 theorem isMIntegralCurve_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (y : M) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -200,6 +210,21 @@ theorem forall_negGradientFlow_eq_self_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ
     (by rwa [Flow.map_zero_apply]) zero_lt_one
   simp only [h] at this
   exact lt_irrefl _ this
+
+/-- **Orbits near a point that is not critical cross each level at most once.** If `x` is not a
+critical point of `f`, then for every point `y` near `x` the orbit of `y` under the negative
+gradient flow meets the level `{f = a}` at most once. -/
+theorem eventually_subsingleton_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
+    (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (a : ℝ) :
+    ∀ᶠ y in 𝓝 x, {t | f (negGradientFlow g hf t y) = a}.Subsingleton := by
+  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
+  -- Near `x` there is no critical point, and `f` strictly decreases along the orbit of each
+  -- point that is not critical.
+  filter_upwards [(isClosed_criticalPoints (hf.of_le one_le_two)).isOpen_compl.mem_nhds hxc]
+    with y hy
+  have hanti := strictAnti_negGradientFlow g hf
+    (not_forall.1 (mt (forall_negGradientFlow_eq_self_iff g hf).1 hy))
+  exact fun s hs t ht ↦ hanti.injective (hs.trans ht.symm)
 
 /-- **Isolated critical points are isolated rest points.** If no critical point of `f` other than
 `q` lies near `q`, then no rest point of the negative gradient flow other than `q` lies near

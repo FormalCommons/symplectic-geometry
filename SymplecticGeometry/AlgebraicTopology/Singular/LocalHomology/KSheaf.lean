@@ -79,6 +79,16 @@ theorem isIso_localHomologyMap_of_isHomeomorph {f : C(X, Y)} (hf : IsHomeomorph 
   exact isIso_localHomologyMap_homeomorph R _ _
     (by rw [Homeomorph.preimage_symm]; exact h') k
 
+/-- The map `Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T)` induced by `f`, followed by the identification of
+`Hₖ(Y, Y ∖ T)` with `Hₖ(Y, Y ∖ T')` along an equality `T = T'`, is the map
+`Hₖ(X, X ∖ S) → Hₖ(Y, Y ∖ T')` induced by `f`. -/
+lemma localHomologyMap_comp_eqToHom {f : C(X, Y)} {S : Set X} {T T' : Set Y}
+    (h : f ⁻¹' T ⊆ S) (hT : T = T') (k : ℕ) :
+    localHomologyMap R f h k ≫ eqToHom (congrArg (localHomology R · k) hT) =
+      localHomologyMap R f (hT ▸ h) k := by
+  subst hT
+  rw [eqToHom_refl, Category.comp_id]
+
 /-- The pushforward of the local homology K-presheaf `K ↦ Hₖ(X, X ∖ K)` along a homeomorphism
 `f : X → Y` is the local homology K-presheaf of `Y`: at a compact `K ⊆ Y`, the map induced by `f`
 identifies `Hₖ(X, X ∖ f⁻¹(K))` with `Hₖ(Y, Y ∖ K)`. -/
