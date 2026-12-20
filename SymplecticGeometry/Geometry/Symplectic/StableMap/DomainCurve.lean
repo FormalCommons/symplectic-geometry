@@ -1287,6 +1287,22 @@ theorem coe_verticalDeriv_apply (b : c.B) {z : Σ i, (c.fibre b).X i}
   simp only [verticalDeriv, hz, ↓reduceDIte, LinearMap.codRestrict_apply,
     ContinuousLinearMap.coe_coe]
 
+/-- **The vertical differential after a map into the normalization**: for a map `f` into the
+normalization of the curve over `b`, differentiable at `z` and sending `z` off the flag points,
+the vertical differential at `f z` applied to the differential of `f` at `z`, read in the tangent
+space of the smooth locus, is the differential at `z` of the lift after `f`. -/
+theorem coe_verticalDeriv_mfderiv_apply (b : c.B) {ι : Type*} {X : ι → Type*}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)]
+    {f : (Σ i, X i) → Σ i, (c.fibre b).X i} {z : Σ i, X i}
+    (hf : MDifferentiableAt 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f z) (hz : f z ∉ flagPointSet (c.fibre b).data)
+    (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    (c.verticalDeriv b (f z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) f z v) :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b (f z))) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (c.normalizationLift b ∘ f) z v := by
+  rw [c.coe_verticalDeriv_apply b hz]
+  exact (mfderiv_comp_apply z (c.normalizationLift_spec b hz).2.1 hf v).symm
+
 /-- At the flag points, the vertical differential is zero. -/
 theorem verticalDeriv_of_mem (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∈ flagPointSet (c.fibre b).data) : c.verticalDeriv b z = 0 := by

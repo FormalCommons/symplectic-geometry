@@ -288,6 +288,22 @@ theorem continuous_fibreHomeomorph_iso (w : c.Unfolding b) {z : Σ i, (c.fibre b
     (w.contMDiffOn_normalizationLift_iso.continuousOn.comp_continuous
       (continuous_id.prodMk continuous_const) fun _ ↦ ⟨trivial, hz⟩)
 
+/-- **The lift along an unfolding is smooth at a point off the flag points**: for a point `z` of
+the normalization of the curve over `b`, not a flag point, the lift of the image of `z'` under
+`w.iso y` to the smooth locus is smooth in `(y, z')` at `(y₀, z)`. This is
+`Unfolding.contMDiffOn_normalizationLift_iso` at a point of the open set where it holds. -/
+theorem contMDiffAt_normalizationLift_iso (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) (y₀ : w.U) :
+    ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun p : w.U × (Σ i, (c.fibre b).X i) ↦
+        c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) := by
+  obtain ⟨_, _, _, _, _, -⟩ :=
+    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
+  exact w.contMDiffOn_normalizationLift_iso.contMDiffAt
+    (prod_mem_nhds Filter.univ_mem
+      ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz))
+
 /-- **The differential of the lift along an unfolding depends smoothly on the marks**: for a
 point `z` of the normalization of the curve over `b`, not a flag point, the differential at `z`
 of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the tangent coordinates
@@ -304,17 +320,10 @@ theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Un
           (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ := by
   obtain ⟨_, _, _, _, _, -⟩ :=
     isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
-  have hf : ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
-      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
-      (fun p : w.U × (Σ i, (c.fibre b).X i) ↦
-        c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) :=
-    w.contMDiffOn_normalizationLift_iso.contMDiffAt
-      (prod_mem_nhds Filter.univ_mem
-        ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz))
   exact ContMDiffAt.mfderiv (m := ∞) (n := ∞)
     (fun (y : w.U) (z' : Σ i, (c.fibre b).X i) ↦
-      c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z) hf contMDiffAt_const
-    (by simp)
+      c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z)
+    (w.contMDiffAt_normalizationLift_iso hz y₀) contMDiffAt_const (by simp)
 
 end Unfolding
 

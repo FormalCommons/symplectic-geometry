@@ -208,9 +208,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
   set L : w.U → α.chart.Y := fun y ↦ α.chart.normalizationLift (w.base y) ((w.iso y).toIso z)
   have hL : ContMDiffAt (ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ))
       (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) ∞ L y₀ :=
-    (w.contMDiffOn_normalizationLift_iso.contMDiffAt (prod_mem_nhds Filter.univ_mem
-      ((flagPointSet_finite (d := (α.chart.fibre b).data)).isClosed.isOpen_compl.mem_nhds
-        hz))).comp y₀ (contMDiffAt_id.prodMk contMDiffAt_const)
+    (w.contMDiffAt_normalizationLift_iso hz y₀).comp y₀ (contMDiffAt_id.prodMk contMDiffAt_const)
   have hL' := hL.comp (y₀, q₁)
     (contMDiffAt_fst (I := ModelWithCorners.pi fun _ : Fin α.r ↦ 𝓘(ℝ, ℂ)) (J := I))
   -- Near `(L y₀, q₁)` the perturbation is the restriction of a smooth section `A`.
@@ -242,11 +240,8 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullback_iso
     (fun z' ↦ α.chart.normalizationLift (w.base y) ((w.iso y).toIso z')) z
   have hV : (α.chart.verticalDeriv (w.base y) ((w.iso y).toIso z)
       (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (w.iso y).toIso z v) :
-        TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (L y)) = D v := by
-    rw [α.chart.coe_verticalDeriv_apply _ hzy]
-    exact (mfderiv_comp_apply (f := (w.iso y).toIso) (g := α.chart.normalizationLift (w.base y))
-      z (α.chart.normalizationLift_spec _ hzy).2.1 ((w.iso y).toIso.mdifferentiableAt_real z)
-        v).symm
+        TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ)) (L y)) = D v :=
+    α.chart.coe_verticalDeriv_mfderiv_apply _ ((w.iso y).toIso.mdifferentiableAt_real z) hzy v
   have hP : LinearMap.toContinuousLinearMap (α.pullback e (w.iso y) (fun _ ↦ q) z) v =
       A (L y, q) (D v) := by
     rw [LinearMap.coe_toContinuousLinearMap']
