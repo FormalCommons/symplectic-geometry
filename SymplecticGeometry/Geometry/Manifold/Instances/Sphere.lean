@@ -212,6 +212,8 @@ theorem polarDiffeo_symm_apply (z : ℂˣ) :
 
 end Circle
 
+namespace SymplecticGeometry
+
 section OrientedStereographic
 
 variable {n : ℕ} [Fact (finrank ℝ E = n + 1 + 1)]
@@ -366,6 +368,8 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
   exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w
 
 end EuclideanSpace
+
+end SymplecticGeometry
 
 end
 
