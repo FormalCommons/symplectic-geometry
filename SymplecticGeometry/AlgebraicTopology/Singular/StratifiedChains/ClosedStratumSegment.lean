@@ -22,18 +22,12 @@ of `M^{<t}` in `Y` at `p`, this file lifts that map to the relative chains of
 chains along the collar segment see the point `q` of the segment at depth `1 / 2`, which
 `M^{<t}` misses.
 
-* `SymplecticGeometry.boundaryPointPairToCompl`: for subsets `B` and `A` of `M` with
-  `B ∩ A ⊆ {p}`, the inclusion of pairs `(B, B \ {p}) ⟶ (M, M \ A)`. For `A = {p}` it is
-  `SymplecticGeometry.boundaryPointPairMap`
-  (`SymplecticGeometry.boundaryPointPairToCompl_singleton`),
-  it is natural in `A` (`SymplecticGeometry.boundaryPointPairToCompl_comp_ofSubsetMap`), and its
-  map of relative chains vanishes when `B` misses `A`
-  (`SymplecticGeometry.map_boundaryPointPairToCompl_eq_zero`).
 * `SymplecticGeometry.closedStratumBoundaryToSegmentCompl`: the chain map from the stratified
   chains of `M^{<t}` at `p`, of dimension `dim t - 1`, to the relative chains of
   `(Y, Y \ c.segment)` with coefficients in the line of `t`. It is built as
-  `SymplecticGeometry.closedStratumBoundaryToPointCompl`, with `boundaryPointPairToCompl` for the
-  set `c.segment` in place of `boundaryPointPairMap`; this is a map of pairs because `M^{<t}`
+  `SymplecticGeometry.closedStratumBoundaryToPointCompl`, with the inclusion of pairs
+  `SymplecticGeometry.boundaryPointPairToCompl` for the set `c.segment` in place of
+  `SymplecticGeometry.boundaryPointPairMap`; this is a map of pairs because `M^{<t}`
   meets the segment only in `p`
   (`SymplecticGeometry.CollarChartData.preimage_val_inter_preimage_val_segment_subset`).
 * `SymplecticGeometry.closedStratumBoundaryToSegmentCompl_comp_map_singleton`: followed by the
@@ -60,57 +54,6 @@ open CategoryTheory Limits Set HomologicalComplex
 universe w v u
 
 namespace SymplecticGeometry
-
-/-! ### The inclusion of the pair of a subset into the complement of a set -/
-
-section PairToCompl
-
-variable {M : Type w} [TopologicalSpace M] (p : M) {B A : Set M}
-
-/-- For subsets `B` and `A` of `M` with `B ∩ A ⊆ {p}`, the inclusion of pairs
-`(B, B \ {p}) ⟶ (M, M \ A)`. -/
-def boundaryPointPairToCompl (hA : B ∩ A ⊆ {p}) :
-    boundaryPointPair p B ⟶ TopPair.ofSubset (Aᶜ : Set (TopCat.of M)) :=
-  TopPair.ofHom (TopCat.ofHom (ContinuousMap.subtypeVal B))
-    (TopCat.ofHom ⟨fun x ↦ ⟨x.val, fun hx ↦ x.property.2 (hA ⟨x.property.1, hx⟩)⟩,
-      by fun_prop⟩)
-    (by ext; rfl)
-
-/-- The map of ambient spaces of `boundaryPointPairToCompl` is the inclusion `B ⊆ M`. -/
-theorem boundaryPointPairToCompl_fst (hA : B ∩ A ⊆ {p}) :
-    TopPair.Hom.fst (boundaryPointPairToCompl p hA) =
-      TopCat.ofHom (ContinuousMap.subtypeVal B) :=
-  (rfl)
-
-/-- For `A = {p}`, the inclusion `boundaryPointPairToCompl` is `boundaryPointPairMap`. -/
-theorem boundaryPointPairToCompl_singleton :
-    boundaryPointPairToCompl p (inter_subset_right : B ∩ {p} ⊆ {p}) = boundaryPointPairMap p B :=
-  TopPair.hom_ext_of_fst _ (by rw [boundaryPointPairToCompl_fst, boundaryPointPairMap_fst])
-
-/-- For `A' ⊆ A`, the inclusion of pairs into `(M, M \ A)` followed by the inclusion
-`(M, M \ A) ⟶ (M, M \ A')` is the inclusion into `(M, M \ A')`. -/
-@[reassoc]
-theorem boundaryPointPairToCompl_comp_ofSubsetMap {A' : Set M} (hA'A : A' ⊆ A)
-    (hA : B ∩ A ⊆ {p}) :
-    boundaryPointPairToCompl p hA ≫
-        TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A) =
-      boundaryPointPairToCompl p ((inter_subset_inter_right _ hA'A).trans hA) :=
-  TopPair.hom_ext_of_fst _ (by
-    rw [TopPair.Hom.fst_comp]
-    exact (congrArg (_ ≫ ·) (TopPair.ofSubsetMap_fst _ _)).trans (Category.comp_id _))
-
-/-- When `B` misses `A`, the map of relative chains along the inclusion of pairs
-`(B, B \ {p}) ⟶ (M, M \ A)` vanishes: its map of ambient spaces lands in `M \ A`. -/
-theorem map_boundaryPointPairToCompl_eq_zero {C : Type u} [Category.{v} C] [HasCoproducts.{w} C]
-    [Preadditive C] (hA : B ∩ A ⊆ {p}) (hBA : B ∩ A = ∅) (R : C) :
-    ((TopPair.singularChainComplexFunctor C).obj R).map (boundaryPointPairToCompl p hA) = 0 := by
-  rw [TopPair.singularChainComplexFunctor_obj_map,
-    TopPair.singularChainComplexMap_eq_zero_of_fac (boundaryPointPairToCompl p hA) R
-      (TopCat.ofHom ⟨fun x ↦ ⟨x.val, fun hx ↦ hBA.subset ⟨x.property, hx⟩⟩, by fun_prop⟩)
-      (TopCat.ext fun _ ↦ rfl),
-    zero_comp, comp_zero]
-
-end PairToCompl
 
 /-! ### The map from the boundary of a closed stratum -/
 
@@ -165,11 +108,10 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
             (compl_subset_compl.2 (singleton_subset_iff.2 c.mem_segment))) =
       closedStratumBoundaryToPointCompl p L h hM := by
   rw [closedStratumBoundaryToSegmentCompl_def, closedStratumBoundaryToPointCompl_def,
-    Category.assoc, Category.assoc, ← Functor.map_comp, boundaryPointChainsMap_def]
-  exact congrArg (_ ≫ ·) (congrArg (_ ≫ ·) (Functor.congr_map _
-    ((boundaryPointPairToCompl_comp_ofSubsetMap (A' := {closedStratumPoint p}) _
-      (singleton_subset_iff.2 c.mem_segment) _).trans
-      (boundaryPointPairToCompl_singleton _))))
+    boundaryPointChainsMap_def, Category.assoc, Category.assoc, ← Functor.map_comp]
+  congr 3
+  exact (boundaryPointPairToCompl_comp_ofSubsetMap (closedStratumPoint p)
+    (singleton_subset_iff.2 c.mem_segment) _).trans (boundaryPointPairToCompl_singleton _)
 
 /-- The map `closedStratumBoundaryToSegmentCompl`, to the relative chains of
 `(Y, Y \ c.segment)`, followed by the map to the relative chains of `(Y, Y \ {q})`, for the point
