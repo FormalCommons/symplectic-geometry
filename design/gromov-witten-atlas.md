@@ -273,8 +273,8 @@ Pardon's in general.
   atlas is indexed by the data whose chart has `HasUnfoldings` (*Which
   unfolding*).
 - **Pardon's term.** For unfoldings `w α` at the points `b α` of a
-  thickened map `x`, `ThickenedMap.movingPullback x w α u` is Pardon's
-  $\lambda_\alpha(e_\alpha)(\phi_\alpha,u)$ for a map `u` from the curve
+  thickened map `x`, `ThickenedMap.movingPullback x w α e u` is Pardon's
+  $\lambda_\alpha(e)(\phi_\alpha,u)$ for a map `u` from the curve
   of `x`: the points of `u⁻¹(D_α)` near the extra marks of `x`, carried by
   `φ α` to the fibre, form a tuple `y ∈ U`, and the term is the pullback
   (`Datum.pullback`) along `iso y` after `φ α`. It has the plan's meaning
@@ -719,8 +719,9 @@ here from `DomainCurve.lean`, which is close to the limit of 1500 lines.
 The perturbation term of a thickened map and the regular locus. Imports
 `Thickening.lean`, `DeligneMumford.lean` and `VerticalLinearization.lean`.
 
-- `ThickenedMap.movingPullback`, `ThickenedMap.regPerturbation` and its two
-  terms, as `Perturbation`s (*Moving marks*), and
+- `ThickenedMap.movingPullback`, a plain function of the map, and
+  `ThickenedMap.regPerturbation` and its two terms, as `Perturbation`s
+  (*Moving marks*), and
   `ThickenedMap.sectionDeriv_movingPullback_eq`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt` for
   `regPerturbation x w`, for some unfoldings `w`, with `J := Jfam p`

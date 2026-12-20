@@ -163,7 +163,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := Aᵥ.expEquiv
   have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
     rw [map_zero, ← hqc]
-    exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq 1 hcq
+    exact (contDiffAt_comp_negGradientFlow_comp_symm g hf hn hfn hq hq 1 hcq
       (by rwa [negGradientFlow_eq_self g hf hcrit])).of_le (by exact_mod_cast hn)
   have hΦd : HasFDerivAt Φ (exp A) (ι.symm 0) := by
     rw [map_zero, ← hqc, ← one_smul ℝ A]

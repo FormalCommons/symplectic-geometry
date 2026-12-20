@@ -126,11 +126,9 @@ theorem exists_contDiffOn_thickenedSectionInChart
     (v : (α : J) → Obstruction α.val) :
     ∃ U ∈ 𝓝 (extChartAt IB b b, v),
       ContDiffOn ℝ 1 (thickenedSectionInChart s J b) (U ∩ range IB ×ˢ univ) := by
-  have h := (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
-    hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
-  rw [ModelWithCorners.range_prod, modelWithCornersSelf_coe, range_id] at h
   rw [thickenedSectionInChart_eq_comp]
-  exact h
+  exact (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
+    hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
 
 /-- **The derivative of the thickened section in a chart.** Let `b ∈ U_α` for every `α ∈ J`, and
 let `s` be differentiable at `b`. With `φ` the extended chart of `B` at `b` and `e` the
@@ -146,11 +144,9 @@ theorem hasFDerivWithinAt_thickenedSectionInChart
         (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, v) :
           (EB × ((α : J) → Obstruction α.val)) →L[ℝ] F)
       (range IB ×ˢ univ) (extChartAt IB b b, v) := by
-  have h := (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
-    hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
-  rw [ModelWithCorners.range_prod, modelWithCornersSelf_coe, range_id] at h
   rw [thickenedSectionInChart_eq_comp]
-  exact h
+  exact (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
+    hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
 
 /-- Let `I ⊆ J`, let `x = (b, v)` be a point of `Z_IJ` and let `s` be differentiable at `b`.
 The fibre coordinate `q ↦ e(s_I q)` of the thickened section in the trivialization `e` of `V` at

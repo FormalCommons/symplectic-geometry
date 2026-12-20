@@ -49,6 +49,8 @@ the comparison map.
   further from `W` to `M°`, it is `SymplecticGeometry.relativeConeHomologyZeroSheafRestrictIso`.
 * `SymplecticGeometry.interiorUnionOrientationSheaf`: the sheaf `j_! j^* 𝔬` on `M`, `j : W → M`
   the inclusion and `j_!` extension by zero.
+  For `N = ∅` it is `SymplecticGeometry.interiorOrientationSheaf k M I`
+  (`SymplecticGeometry.interiorUnionOrientationSheaf_empty`).
 * `SymplecticGeometry.interiorUnionOrientationSheafToOrientationSheaf`: the counit
   `j_! j^* 𝔬 ⟶ 𝔬` of the adjunction between extension by zero and restriction along `j`. The
   stalks of `j_! j^* 𝔬` vanish off `W`
@@ -221,6 +223,16 @@ lemma interiorUnionOrientationSheaf_def :
         (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.obj
           (orientationSheaf k M I)) :=
   (rfl)
+
+variable (n) (I) in
+/-- For `N = ∅` the open set `W = M° ∪ int N` is the interior `M°`, so for a model `I` that gives
+`M` the interior of `𝓡∂ (n + 1)`, the sheaf `j_! j^* 𝔬` is the extension by zero
+`interiorOrientationSheaf k M I` of the orientation sheaf restricted to `M°`. -/
+lemma interiorUnionOrientationSheaf_empty
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) :
+    interiorUnionOrientationSheaf n (∅ : Set M) I k = interiorOrientationSheaf k M I := by
+  rw [interiorUnionOrientationSheaf_def, interiorOrientationSheaf_def,
+    ModelWithCorners.interiorUnionInteriorOpens_empty, hI]
 
 variable (n) (I) (N) in
 /-- The counit `j_! j^* 𝔬 ⟶ 𝔬` of the adjunction between extension by zero and restriction along

@@ -15,6 +15,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
+import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -108,6 +109,9 @@ dimension this adds no simplex of the dimension of the orientation.
 * `PreAbstractSimplicialComplex.IsPseudomanifold.span_singleton_eq_relativeTopCycles_iff`: an
   integral relative top cycle of a pseudomanifold spans the relative top cycles exactly when its
   coefficient on some top simplex is `±1`.
+* `PreAbstractSimplicialComplex.IsPseudomanifold.bijective_of_span_singleton_eq_relativeTopCycles`
+  : a linear map from a finitely generated free module of rank at most one to the integral
+  relative top cycles of a pseudomanifold that hits a generator is bijective.
 * `PreAbstractSimplicialComplex.span_single_simplexTopCell_eq_relativeTopCycles`: on a simplex,
   the simplex itself spans the integral relative top cycles
   (`isCoherentOrientation_single_simplexTopCell` in positive dimension).
@@ -309,12 +313,12 @@ theorem reflTransGen_facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' 
 
 /-- If `S` contains every vertex of `K`, the boundary subcomplex of `K.restrict S` is the
 restriction of that of `K`. -/
-theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : ∀ v, {v} ∈ K → v ∈ S) :
+theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : K.vertices ⊆ S) :
     (K.restrict S).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).restrict S := by
   classical
   rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
     ← pseudomanifoldBoundary_map Subtype.val_injective,
-    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
 
 end Map
 
@@ -461,10 +465,10 @@ theorem isPseudomanifold_zero_iff : K.IsPseudomanifold 0 ↔ ∃ v, K = simplex 
 variable {K} in
 /-- A pseudomanifold of dimension `0` has finitely many vertices. -/
 theorem IsPseudomanifold.finite_vertices_of_zero (h : K.IsPseudomanifold 0) :
-    {v | {v} ∈ K}.Finite := by
+    K.vertices.Finite := by
   obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
   refine (Set.finite_singleton w).subset fun v hv => ?_
-  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp hv).2
+  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp (mem_vertices.mp hv)).2
 
 end Simplex
 
@@ -554,10 +558,10 @@ variable {K k} {S : Set ι}
 
 /-- If `S` contains every vertex of `K`, then `K.restrict S`, with the order of `S` induced from
 `ι`, is a pseudomanifold of dimension `k` exactly when `K` is. -/
-theorem isPseudomanifold_restrict_iff (hS : ∀ v, {v} ∈ K → v ∈ S) :
+theorem isPseudomanifold_restrict_iff (hS : K.vertices ⊆ S) :
     (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
   rw [← isPseudomanifold_map_iff Subtype.val_injective,
-    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
 
 end Restrict
 
@@ -882,6 +886,30 @@ theorem IsPseudomanifold.span_singleton_eq_relativeTopCycles_iff {k : ℕ}
   · rintro ⟨σ, -, hb⟩
     rw [smul_apply, smul_eq_mul] at hb
     exact ⟨(isUnit_of_mul_isUnit_left hb).unit, rfl⟩
+
+/-- On a pseudomanifold `K` of dimension `k`, a `ℤ`-linear map `f` from a finitely generated
+free `ℤ`-module of rank at most one to the integral relative top cycles is bijective as soon as
+some `f m` spans the relative top cycles. -/
+theorem IsPseudomanifold.bijective_of_span_singleton_eq_relativeTopCycles {k : ℕ}
+    (hK : K.IsPseudomanifold k) {M : Type*} [AddCommGroup M] [instM : Module ℤ M]
+    [Module.Free ℤ M] [Module.Finite ℤ M]
+    (hM : Module.finrank ℤ M ≤ 1) (f : M →ₗ[ℤ] K.relativeTopCycles ℤ k) {m : M}
+    (hm : Submodule.span ℤ {(f m : OrderedSimplicialChain (addSingletons ι K) ℤ k)} =
+      K.relativeTopCycles ℤ k) :
+    Function.Bijective f := by
+  have := hK.free_relativeTopCycles
+  have := Module.finite_of_finrank_eq_succ hK.finrank_relativeTopCycles
+  refine OrzechProperty.bijective_of_surjective_of_finrank_le f (fun y => ?_)
+    (hK.finrank_relativeTopCycles ▸ hM)
+  -- The range of `f`, as a submodule of the chains, contains `f m`, so all relative top cycles.
+  -- This avoids writing `c • m`, where `•` would be the `ℤ`-action of the group `M` rather than
+  -- the given `Module ℤ M`.
+  have hy : (y : OrderedSimplicialChain (addSingletons ι K) ℤ k) ∈
+      (LinearMap.range f).map (K.relativeTopCycles ℤ k).subtype := by
+    refine Submodule.span_le.mpr (Set.singleton_subset_iff.mpr ?_) (by rw [hm]; exact y.property)
+    exact ⟨f m, LinearMap.mem_range_self f m, rfl⟩
+  obtain ⟨-, ⟨m', rfl⟩, hm'⟩ := hy
+  exact ⟨m', Subtype.ext hm'⟩
 
 /-- On a simplex `V` on `k + 1` vertices, the cell of `V` spans the integral relative top cycles
 of dimension `k`. -/
