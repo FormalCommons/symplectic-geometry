@@ -1106,22 +1106,15 @@ theorem forget_fiberHomeomorph {L' : Type*} [DecidableEq L'] [Fintype L'] (e : L
 embedding of labels `e : L' ↪ L` such that `C` with only the marks of the labels of `L'` is still
 stable, forgetting along `e.optionMap` sends the image under `fiberHomeomorph` of `C` of a point
 `x` of its glued curve to the image of `x` under `fiberHomeomorph` of `C.reindex e`: the
-stabilization takes no step (`stabilizeAux_of_isStable`), so the contraction of
+stabilization takes no step (`stabilize_stabilizeMap_of_isStable`), so the contraction of
 `forget_fiberHomeomorph` is the identity. -/
 theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L'] [Fintype L']
     (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable)
     (h' : 3 ≤ Fintype.card (Option L')) (x : GluedCurve C.data) :
     StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) = fiberHomeomorph h x := by
-  -- `C.forget e` and the contraction are the two components of the steps of the stabilization,
-  -- an equality in a Σ-type: generalize them to substitute it.
-  have key : ∀ s : Σ C' : TreeCurve L', (GluedCurve (C.reindex e).data → GluedCurve C'.data),
-      s = ⟨C.reindex e, id⟩ → ∀ hs : s.1.IsStable,
-        (fiberHomeomorph hs (s.2 x) : Moduli (Option L')) = fiberHomeomorph h x := by
-    rintro _ rfl _
-    rfl
-  rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h) h',
-    contraction_def, stabilizeMap_def]
-  exact key _ (stabilizeAux_of_isStable h _) _
+  rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h) h', contraction_def]
+  exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
+    (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
 
 /-- **`fiberHomeomorph` commutes with isomorphisms.** For an isomorphism `f` between stable trees
 of spheres `C` and `C'`, which have the same point (`toModuli_eq_of_iso`) and hence the same

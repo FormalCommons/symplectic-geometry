@@ -32,11 +32,11 @@ since graphs are compact, the image of the closure is the closure of the image. 
 sets under a continuous map depend continuously on them for the Vietoris topology
 (`Continuous.nonemptyCompacts_map`), which gives the continuity.
 
-The condition that the kept marks are stable reads, through
-`StableCurve.TreeCurve.injective_contraction_iff_isStable_reindex`, as the injectivity of the
-contraction, which is an open condition on the point of the marked domain in the space of stable
-curves (`StableCurve.isOpen_setOfPred_injective_contraction`). That point is the projection of
-the graph to the base of the universal curve, so the condition is open on graphs.
+The condition that the kept marks are stable depends only on the point of the marked domain in
+the space of stable curves (`StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`), and it
+is an open condition on that point (`StableCurve.isOpen_setOfPred_isStable_reindex`). That point
+is the projection of the graph to the base of the universal curve, so the condition is open on
+graphs.
 
 ## Main definitions
 
@@ -201,15 +201,7 @@ theorem mk_mem_restrictMarksSet_iff {x : MarkedTrajectory σ p q r} :
     mk x ∈ restrictMarksSet e ↔ (x.markedDomain.reindex (markLabelEmbedding e)).IsStable := by
   refine ⟨fun ⟨y, hyx, hy⟩ ↦ ?_, mk_mem_restrictMarksSet⟩
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hyx
-  have h₃ := (y.restrictMarks e hy).markedDomain.three_le_card_of_isStable
-    (y.restrictMarks e hy).isStable_markedDomain
-  rw [← TreeCurve.injective_contraction_iff_isStable_reindex _ _ h₃] at hy ⊢
-  -- The marked domains of `y` and `x` are isomorphic, so they have the same cross ratios.
-  rwa [← TreeCurve.injective_contraction_iff_of_crossRatios_eq _ y.isStable_markedDomain
-    x.isStable_markedDomain _ h₃]
-  rw [← TreeCurve.coe_toModuli _ y.isStable_markedDomain,
-    ← TreeCurve.coe_toModuli _ x.isStable_markedDomain,
-    MarkedTrajectory.Iso.toModuli_markedDomain_eq f]
+  exact ((MarkedTrajectory.Iso.markedDomainIso f).reindex _).isStable_iff.1 hy
 
 /-- **Keeping only some of the extra marks on classes**: on the classes whose kept marks are
 stable, the class of the marked trajectory with only the extra marks `e i` kept, for any
@@ -218,10 +210,9 @@ def restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) : marked
   mk (c.property.choose.restrictMarks e c.property.choose_spec.2)
 
 /-- Keeping only some extra marks of a class is keeping them on any of its marked trajectories. -/
-theorem restrictMarks_mk {x : MarkedTrajectory σ p q r}
-    (hx : (x.markedDomain.reindex (markLabelEmbedding e)).IsStable) :
-    restrictMarks ⟨mk x, mk_mem_restrictMarksSet hx⟩ = mk (x.restrictMarks e hx) := by
-  have hc : mk x ∈ restrictMarksSet e := mk_mem_restrictMarksSet hx
+@[simp]
+theorem restrictMarks_mk {x : MarkedTrajectory σ p q r} (hc : mk x ∈ restrictMarksSet e) :
+    restrictMarks ⟨mk x, hc⟩ = mk (x.restrictMarks e (mk_mem_restrictMarksSet_iff.1 hc)) := by
   obtain ⟨f⟩ := mk_eq_mk_iff.1 hc.choose_spec.1
   exact mk_eq_mk_of_iso (MarkedTrajectory.Iso.restrictMarks f _ _)
 
@@ -229,11 +220,9 @@ theorem restrictMarks_mk {x : MarkedTrajectory σ p q r}
 @[simp]
 theorem forgetMarks_restrictMarks (c : restrictMarksSet (σ := σ) (p := p) (q := q) e) :
     forgetMarks m (restrictMarks c) = forgetMarks r c := by
-  obtain ⟨c, x, rfl, hx⟩ := c
-  rw [restrictMarks_mk hx, forgetMarks_mk, forgetMarks_mk]
-  -- Both sides are the class of the trajectory of `x` (`toTrajectory_restrictMarks`), with
-  -- proofs of its stability that are equal.
-  rfl
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x => ?_
+  simp
 
 variable [CompactSpace M] [T2Space M]
 
@@ -246,14 +235,14 @@ theorem graph_restrictMarks (h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)))
     graph (restrictMarks c) = (graph (c : markedModuli σ p q r)).map
       (Prod.map (StableCurve.forget (markLabelEmbedding e).optionMap h') id)
       ((continuous_forget _ h').prodMap continuous_id) := by
-  obtain ⟨c, x, rfl, hx⟩ := c
-  rw [restrictMarks_mk hx, graph_mk, graph_mk, MarkedTrajectory.graph_restrictMarks hx]
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x => ?_
+  rw [restrictMarks_mk, graph_mk, graph_mk, MarkedTrajectory.graph_restrictMarks]
 
 /-- **The classes whose kept marks are stable form an open set.** On the graph of a class, the
-projection to the base of the universal curve is the point of the marked domain, and the kept
-marks are stable exactly when the contraction of forgetting the others is injective
-(`StableCurve.TreeCurve.injective_contraction_iff_isStable_reindex`), an open condition on that
-point (`StableCurve.isOpen_setOfPred_injective_contraction`). -/
+projection to the base of the universal curve is the point of the marked domain, and the
+stability of the kept marks is an open condition on that point
+(`StableCurve.isOpen_setOfPred_isStable_reindex`). -/
 theorem isOpen_restrictMarksSet :
     IsOpen (restrictMarksSet (σ := σ) (p := p) (q := q) e) := by
   rcases Nat.lt_or_ge m 1 with hm | hm
@@ -266,12 +255,11 @@ theorem isOpen_restrictMarksSet :
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have h₃' : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
     simpa using h₃.trans (Fintype.card_le_of_embedding (markLabelEmbedding e))
-  set W := {w : Moduli (Fin 2 ⊕ Fin r) | ∀ (C : TreeCurve (Fin 2 ⊕ Fin r)) (hC : C.IsStable),
-    C.toModuli hC = w → Function.Injective (C.contraction (markLabelEmbedding e))}
-  have hW : IsOpen W := isOpen_setOfPred_injective_contraction _ h₃
-  have hV : IsOpen (Prod.fst ⁻¹' (proj h₃' ⁻¹' W) : Set (Moduli (Option (Fin 2 ⊕ Fin r)) ×
-      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
-    (hW.preimage (continuous_proj h₃')).preimage continuous_fst
+  have hV : IsOpen (Prod.fst ⁻¹' (proj h₃' ⁻¹' {w | ∀ (C : TreeCurve (Fin 2 ⊕ Fin r))
+      (hC : C.IsStable), C.toModuli hC = w → (C.reindex (markLabelEmbedding e)).IsStable}) :
+      Set (Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
+    ((isOpen_setOfPred_isStable_reindex _ h₃).preimage (continuous_proj h₃')).preimage
+      continuous_fst
   convert (TopologicalSpace.NonemptyCompacts.isOpen_subsets_of_isOpen hV).preimage
     continuous_graph using 1
   ext c
@@ -281,24 +269,15 @@ theorem isOpen_restrictMarksSet :
   simp only [mem_preimage, x.proj_toCurve]
   constructor
   · rintro hx - C hC hCx
-    rw [TreeCurve.injective_contraction_iff_of_crossRatios_eq _ hC x.isStable_markedDomain _ h₃,
-      TreeCurve.injective_contraction_iff_isStable_reindex _ _ h₃]
-    · exact hx
-    rw [← TreeCurve.coe_toModuli _ hC, ← TreeCurve.coe_toModuli _ x.isStable_markedDomain, hCx]
+    exact (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx h₃).2 hx
   · intro hx
-    exact (TreeCurve.injective_contraction_iff_isStable_reindex _ _ h₃).1
-      (hx (x.markPoint ⟨0, x.one_le⟩) _ x.isStable_markedDomain rfl)
+    exact hx (x.markPoint ⟨0, x.one_le⟩) _ x.isStable_markedDomain rfl
 
 /-- **Keeping only some of the extra marks is continuous** on the open set of classes whose kept
 marks are stable, for the Gromov topologies: on graphs, it is the image under a continuous map
 (`graph_restrictMarks`), which is continuous for the Vietoris topology. -/
 theorem continuous_restrictMarks :
     Continuous (restrictMarks : restrictMarksSet (σ := σ) (p := p) (q := q) e → _) := by
-  rcases Nat.lt_or_ge m 1 with hm | hm
-  · -- Without extra marks, the set is empty.
-    have : IsEmpty (restrictMarksSet (σ := σ) (p := p) (q := q) e) :=
-      ⟨fun ⟨_, x, _, hx⟩ ↦ by have := (x.restrictMarks e hx).one_le; omega⟩
-    exact continuous_of_const fun c ↦ isEmptyElim c
   have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
     simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin]; omega
   rw [isInducing_graph.continuous_iff]
