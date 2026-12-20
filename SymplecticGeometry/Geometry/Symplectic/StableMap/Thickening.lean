@@ -366,6 +366,31 @@ theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (
   ext v
   simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
 
+/-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
+sends to flag points, the pullback at `z` sends `v` to the perturbation of `e` at
+`(y, u z)`, `y` the image of `φ z` in the smooth locus, evaluated on any vertical vector at `y`
+that, read in the tangent space of the smooth locus, is the image of `v` under the differential
+at `z` of `CurveChart.normalizationLift` after `φ`. For an unfolding `w` of the chart, taking
+`w.iso x` for `φ` gives the pullback along the unfolding through its lift. -/
+theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M) {z : Σ i, X i}
+    (hz : φ z ∉ flagPointSet (α.chart.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z.2)
+    {w : α.chart.family.verticalSpace (α.chart.normalizationLift b (φ z))}
+    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+        (α.chart.normalizationLift b (φ z))) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+        (α.chart.normalizationLift b ∘ φ) z v) :
+    α.pullback e φ u z v =
+      (α.perturbation e : α.chart.family.RelativeForms I M)
+        (α.chart.normalizationLift b (φ z), u z) w := by
+  rw [pullback_apply]
+  congr 1
+  ext
+  rw [hw, α.chart.coe_verticalDeriv_apply b hz]
+  exact (mfderiv_comp_apply z (α.chart.normalizationLift_spec b hz).2.1
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) v).symm
+
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
 `α.chart.fibreIso γ b` from the fibre over `b` to the fibre over `γ • b` is the pullback of `e`
