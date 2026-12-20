@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Shrinking
 public import TauCeti.Topology.ImplicitAtlas.Trace.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 
 /-!
 # The traces of a shrinking
@@ -25,20 +26,24 @@ which have the same weights and the same target for `𝒜'` and for `𝒜`.
 Assembled over the flags, the component at `⊤` of the map of virtual cochain complexes
 `C_vir^{𝒜'}(X; B) ⟶ C_vir^𝒜(X; B)` (`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking`) commutes
 with the global traces `C_vir(X; B) ⟶ T_B`
-(`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking_comp_globalTrace`): the cocone of traces of
-`𝒜`, precomposed with the map of the diagrams of partial complexes, is the cocone of traces of
-`𝒜'`. In cohomology in degree `d`, the map induced by it followed by the trace
+(`TauCeti.ImplicitAtlas.Core.virtualComplexShrinking_comp_globalTrace`): both global traces are
+maps out of flag totals induced by the families of partial traces
+(`TauCeti.ImplicitAtlas.Core.globalTrace_eq_intervalDiagramTotalDesc`), and such a map is natural
+in the diagram (`TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc`), so it
+suffices that the traces of `𝒜`, precomposed with the map of partial complexes, are those of `𝒜'`.
+In cohomology in degree `d`, the map induced by it followed by the trace
 `τ_B : H_vir^d(X; B) ⟶ H^0(B_B)` of `𝒜` is the trace of `𝒜'`
 (`TauCeti.ImplicitAtlas.Core.homologyMap_virtualComplexShrinking_comp_globalTraceHomology`).
 
 The proofs adapt those of Tau Ceti's traces of a restricted atlas, in the namespace
 `TauCeti.ImplicitAtlas.Core` of `TauCeti.Topology.ImplicitAtlas.Trace.Restrict`:
 `deformationPairInclusion_comp_deformationPairToObstructionPair`,
-`partialVirtualComplexInclusionTop_comp_partialVirtualTrace`,
-`precompose_obj_partialVirtualTraceCocone`, `virtualComplexInclusionTop_comp_globalTrace` and
-`homologyMap_virtualComplexInclusionTop_comp_globalTraceHomology`. Where Tau Ceti uses the map
-`virtualComplexInclusionTop` of the whole spaces, the common base `X` lets this file use the
-component at `⊤` of the map of K-presheaves.
+`partialVirtualComplexInclusionTop_comp_partialVirtualTrace` and
+`homologyMap_virtualComplexInclusionTop_comp_globalTraceHomology`; the steps of Tau Ceti's
+`precompose_obj_partialVirtualTraceCocone` and `virtualComplexInclusionTop_comp_globalTrace` that
+do not depend on implicit atlases are those of the naturality lemma above. Where Tau Ceti uses
+the map `virtualComplexInclusionTop` of the whole spaces, the common base `X` lets this file use
+the component at `⊤` of the map of K-presheaves.
 
 ## References
 
@@ -108,23 +113,6 @@ theorem partialVirtualComplexHom_app_comp_partialVirtualTrace (I : Finset A) {J 
   rw [partialVirtualComplexHom_app, partialVirtualTrace_def, partialVirtualTrace_def, ← h]
   exact Linear.comp_smul _ _ _ _ _ _
 
-/-- **The cocone of traces of `𝒜`, precomposed with the map of the diagrams of partial virtual
-complexes of the whole space, is the cocone of traces of `𝒜'`**: both have the point `T_B` in chain
-degrees, and their legs agree by
-`TauCeti.ImplicitAtlas.Core.Shrinking.partialVirtualComplexHom_app_comp_partialVirtualTrace`. -/
-theorem precompose_obj_partialVirtualTraceCocone (B : Finset A) :
-    (Cocone.precompose ((TopCat.KPresheaf.intervalDiagramRestrictionMap _
-        (S.partialVirtualDiagramHom k hΓ d B)).app (op ⊤))).obj
-        (𝒜.partialVirtualTraceCocone k hΓ d B) =
-      𝒜'.partialVirtualTraceCocone k hΓ d B :=
-  -- Both cocones are, by definition, built on the same point, so it suffices to compare legs.
-  congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ by
-    rw [NatTrans.comp_app, TopCat.KPresheaf.intervalDiagramRestrictionMap_app_app,
-      partialVirtualDiagramHom_app, partialVirtualTraceCocone_ι_app]
-    -- `restrictionMap` is functorial by definition (`HomologicalComplex.restrictionMap_comp`).
-    exact congrArg (HomologicalComplex.restrictionMap · _)
-      (S.partialVirtualComplexHom_app_comp_partialVirtualTrace k hΓ d _ _)))
-
 end Shrinking
 
 variable (k : Type u) [CommRing k] (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) (d : ℤ)
@@ -138,13 +126,18 @@ complexes, followed by the global trace `C_vir^𝒜(X; B) ⟶ T_B` of `𝒜`, is
 theorem virtualComplexShrinking_comp_globalTrace (B : Finset A) :
     (virtualComplexShrinking S k hΓ d B).app (op ⊤) ≫ 𝒜.globalTrace k hΓ d B =
       𝒜'.globalTrace k hΓ d B := by
-  rw [virtualComplexShrinking_app, globalTrace_def, globalTrace_def]
-  -- The map of totals followed by the map induced by the cocone of traces of `𝒜` is the map
-  -- induced by the precomposed cocone (`IntervalDiagram.totalMap_totalDesc`).
-  exact (HomologicalComplex.extendMap_comp_assoc ..).symm.trans
-    (congrArg (HomologicalComplex.extendMap · _ ≫ _)
-      ((IntervalDiagram.totalMap_totalDesc _ _).trans
-        (by congr 1; exact S.precompose_obj_partialVirtualTraceCocone k hΓ d B)))
+  rw [virtualComplexShrinking_def]
+  -- Both global traces are maps out of flag totals (`globalTrace_eq_intervalDiagramTotalDesc`),
+  -- whose families of traces occur in their types, so `rw` cannot substitute them; the equalities
+  -- are chained instead.
+  refine ((_ ≫= globalTrace_eq_intervalDiagramTotalDesc B).trans
+    (TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc _ _ _ _ _ _)).trans
+      (Eq.trans ?_ (globalTrace_eq_intervalDiagramTotalDesc B).symm)
+  -- The family of traces of `𝒜` precomposed with the map of diagrams is that of `𝒜'`.
+  congr 1
+  funext x
+  rw [Shrinking.partialVirtualDiagramHom_app]
+  exact S.partialVirtualComplexHom_app_comp_partialVirtualTrace k hΓ d _ _
 
 /-- **The map of virtual cochain complexes of a shrinking commutes with the traces in the virtual
 dimension**: the map `H^d(C_vir^{𝒜'}(X; B)) ⟶ H^d(C_vir^𝒜(X; B))` that it induces, followed by the
