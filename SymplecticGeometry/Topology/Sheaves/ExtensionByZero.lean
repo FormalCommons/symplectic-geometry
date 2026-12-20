@@ -9,8 +9,9 @@ public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
+public import SymplecticGeometry.Topology.Sheaves.Restrict
+import SymplecticGeometry.Topology.Sheaves.Pushforward
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
-import SymplecticGeometry.Topology.Sheaves.Restrict
 import SymplecticGeometry.Topology.Sheaves.Stalks
 
 /-!
@@ -62,16 +63,31 @@ subset, Mathlib's `hf.isOpenMap.functor.obj ⊤`, and `f` is a homeomorphism ont
 extends it by zero from the range. For the inclusion of an open subset `U` this is Tau Ceti's
 extension by zero from `U` (`TopologicalSpace.Opens.isOpenEmbeddingExtendByZeroIso`). Its stalk
 at `f x` is the stalk at `x` (`Topology.IsOpenEmbedding.extendByZeroStalkIso`), and its stalks
-outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`). The
-pullback of sheaves along `f`, followed by the pushforward to the range, is restriction to the
-range (Mathlib's `Topology.IsOpenEmbedding.sheafPullbackIso`, then
-`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
-`SymplecticGeometry/Topology/Sheaves/Restrict.lean`). The counit of extension by zero from
-the range then gives a morphism `f_! f^* G ⟶ G`, natural in `G`
-(`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the stalks of `G` vanish off
-the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the range, applied to the
-identification of `f^* G` with the restriction of `G`, gives an isomorphism `f_! f^* G ≅ G`
-(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this one.
+outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`).
+
+Extension by zero along `f` is left adjoint to Mathlib's naive pullback of sheaves
+`IsOpenEmbedding.sheafPullback` (`Topology.IsOpenEmbedding.extendByZeroAdjunction`); stated with
+the naive pullback, the adjunction needs no concreteness assumption on the category of values. It
+is transported from Tau Ceti's adjunction for the range `f(X)`: extension by zero along `f` is the
+pushforward to the range followed by extension by zero from it
+(`Topology.IsOpenEmbedding.extendByZeroIsoPushforwardCompExtendByZero`), the naive pullback
+followed by the pushforward to the range is restriction to the range
+(`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
+`SymplecticGeometry/Topology/Sheaves/Restrict.lean`), and the pushforward along the homeomorphism
+`X ≅ f(X)` is an equivalence (`TopCat.Sheaf.sheafEquivOfIso`), so Mathlib's
+`CategoryTheory.Adjunction.restrictFullyFaithful` applies. The counit is that
+of the range after these identifications (`Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`).
+Extension by zero along `f` is fully faithful
+(`Topology.IsOpenEmbedding.fullyFaithfulExtendByZero`), so the unit is an isomorphism and
+`f^* f_! F ≅ F` (`Topology.IsOpenEmbedding.extendByZeroCompSheafPullbackIso`); these follow Tau
+Ceti's `TopologicalSpace.Opens.isIso_extendByZeroAdjunction_unit` and
+`TopologicalSpace.Opens.extendByZeroCompSheafRestrictIso` for open subsets. Through Mathlib's
+`Topology.IsOpenEmbedding.sheafPullbackIso`, the counit gives a morphism `f_! f^* G ⟶ G` for the
+sheaf pullback `f^*` (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the
+stalks of `G` vanish off the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the
+range, applied to the identification of `f^* G` with the restriction of `G`, gives an isomorphism
+`f_! f^* G ≅ G` (`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this
+one.
 
 ## References
 
@@ -374,6 +390,13 @@ theorem extendByZero_def : hf.extendByZero C =
       (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
   (rfl)
 
+/-- Extension by zero along an open embedding is the pushforward along the homeomorphism
+`X ≅ f(X)`, followed by extension by zero from the open subset `f(X)`. -/
+noncomputable def extendByZeroIsoPushforwardCompExtendByZero :
+    hf.extendByZero C ≅ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ⋙
+      (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
+  Iso.refl _
+
 end Topology.IsOpenEmbedding
 
 namespace TopologicalSpace.Opens
@@ -403,6 +426,75 @@ noncomputable def isOpenEmbeddingExtendByZeroIso (U : Opens Y) :
 end TopologicalSpace.Opens
 
 namespace Topology.IsOpenEmbedding
+
+section Adjunction
+
+variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category.{u} C]
+  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+
+/-- Extension by zero along an open embedding is fully faithful. -/
+noncomputable def fullyFaithfulExtendByZero : (hf.extendByZero C).FullyFaithful :=
+  ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+      (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C))).comp
+    ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).fullyFaithfulLOfIsIsoUnit
+
+/-- **Extension by zero along an open embedding is left adjoint to pullback.** For an open
+embedding `f : X ⟶ Y`, the extension by zero `f_!` is left adjoint to Mathlib's naive pullback of
+sheaves `IsOpenEmbedding.sheafPullback` along `f`. Its counit is described by
+`Topology.IsOpenEmbedding.extendByZeroAdjunction_counit`. -/
+noncomputable def extendByZeroAdjunction : hf.extendByZero C ⊣ hf.sheafPullback C :=
+  ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).restrictFullyFaithful
+    ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+    (Functor.FullyFaithful.id _)
+    ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
+    (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm)
+
+/-- The counit `f_! f^* G ⟶ G` of `Topology.IsOpenEmbedding.extendByZeroAdjunction` identifies the
+pullback `f^* G` with the restriction of `G` to the range `f(X)`
+(`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`), and then applies the counit of
+`TopologicalSpace.Opens.extendByZeroAdjunction` for `f(X)`. -/
+theorem extendByZeroAdjunction_counit :
+    (hf.extendByZeroAdjunction C).counit =
+      Functor.whiskerLeft _ (hf.extendByZeroIsoPushforwardCompExtendByZero C).hom ≫
+        Functor.whiskerRight (hf.sheafPullbackCompPushforwardIso C).hom
+          ((hf.isOpenMap.functor.obj ⊤).extendByZero C) ≫
+        ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).counit := by
+  ext G : 2
+  simpa [extendByZeroAdjunction] using
+    ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).map_restrictFullyFaithful_counit_app
+      ((TopCat.Sheaf.sheafEquivOfIso hf.isoFunctorObjTop C).fullyFaithfulFunctor.ofIso
+        (eqToIso (TopCat.Sheaf.sheafEquivOfIso_functor _ C)))
+      (Functor.FullyFaithful.id _)
+      ((hf.extendByZeroIsoPushforwardCompExtendByZero C).symm ≪≫ (Functor.rightUnitor _).symm)
+      (Functor.leftUnitor _ ≪≫ (hf.sheafPullbackCompPushforwardIso C).symm) G
+
+/-- Extension by zero along an open embedding is a left adjoint, so it preserves all colimits. -/
+instance isLeftAdjoint_extendByZero : (hf.extendByZero C).IsLeftAdjoint :=
+  (hf.extendByZeroAdjunction C).isLeftAdjoint
+
+/-- The unit `F ⟶ f^* f_! F` of the adjunction between extension by zero and pullback along an
+open embedding is an isomorphism. -/
+instance isIso_extendByZeroAdjunction_unit : IsIso (hf.extendByZeroAdjunction C).unit :=
+  have := (hf.fullyFaithfulExtendByZero C).full
+  have := (hf.fullyFaithfulExtendByZero C).faithful
+  inferInstance
+
+/-- **Pulling back the extension by zero recovers the sheaf.** For an open embedding `f`, the
+pullback along `f` of the extension by zero of a sheaf `F` on `X` is naturally isomorphic to `F`,
+by the inverse of the unit of `Topology.IsOpenEmbedding.extendByZeroAdjunction`. -/
+noncomputable def extendByZeroCompSheafPullbackIso :
+    hf.extendByZero C ⋙ hf.sheafPullback C ≅ 𝟭 _ :=
+  (asIso (hf.extendByZeroAdjunction C).unit).symm
+
+/-- The inverse of `Topology.IsOpenEmbedding.extendByZeroCompSheafPullbackIso` is the unit of
+`Topology.IsOpenEmbedding.extendByZeroAdjunction`. -/
+@[simp]
+theorem extendByZeroCompSheafPullbackIso_inv_app (F : X.Sheaf C) :
+    (hf.extendByZeroCompSheafPullbackIso C).inv.app F = (hf.extendByZeroAdjunction C).unit.app F :=
+  (rfl)
+
+end Adjunction
 
 section Stalks
 
@@ -439,17 +531,19 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [
 
 variable (C) in
 /-- For an open embedding `f`, the natural morphism `f_! f^* G ⟶ G` from the extension by zero
-along `f` of the sheaf pullback `TopCat.Sheaf.pullback` of `G`. It identifies `f^* G` with the
-restriction of `G` to the range `f(X)`, through Mathlib's `IsOpenEmbedding.sheafPullbackIso`
-followed by `Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
-`SymplecticGeometry/Topology/Sheaves/Restrict.lean`, and then applies the counit of Tau Ceti's
-adjunction `TopologicalSpace.Opens.extendByZeroAdjunction` for `f(X)`. -/
+along `f` of the sheaf pullback `TopCat.Sheaf.pullback` of `G`: Mathlib's
+`IsOpenEmbedding.sheafPullbackIso` identifies this pullback with the naive one
+`IsOpenEmbedding.sheafPullback`, and then the counit of the adjunction
+`Topology.IsOpenEmbedding.extendByZeroAdjunction` applies. -/
 noncomputable def pullbackCompExtendByZeroCounit :
     TopCat.Sheaf.pullback C f ⋙ hf.extendByZero C ⟶ 𝟭 _ :=
-  Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫
-    Functor.whiskerRight (hf.sheafPullbackCompPushforwardIso C).hom
-      ((hf.isOpenMap.functor.obj ⊤).extendByZero C) ≫
-      ((hf.isOpenMap.functor.obj ⊤).extendByZeroAdjunction C).counit
+  Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit
+
+variable (C) in
+theorem pullbackCompExtendByZeroCounit_def :
+    hf.pullbackCompExtendByZeroCounit C =
+      Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit :=
+  (rfl)
 
 /-- **A sheaf supported on the range of an open embedding is the extension by zero of its
 pullback.** For an open embedding `f : X ⟶ Y` and a sheaf `G` on `Y` whose stalks vanish at the
@@ -470,13 +564,16 @@ noncomputable def extendByZeroObjPullbackObjIso {G : Y.Sheaf C}
 theorem extendByZeroObjPullbackObjIso_hom {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
     (hf.extendByZeroObjPullbackObjIso hG).hom = (hf.pullbackCompExtendByZeroCounit C).app G := by
-  rw [extendByZeroObjPullbackObjIso, Iso.symm_hom, Opens.isoExtendByZeroObj_inv]
-  simp only [pullbackCompExtendByZeroCounit, NatTrans.comp_app, Functor.whiskerRight_app,
-    Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv, Iso.app_hom, Functor.map_comp,
-    Category.assoc]
-  -- `(hf.extendByZero C).map` is `(f(X)).extendByZero C` of the pushforward map by definition
-  -- (`extendByZero_def`); rewriting with it fails, as the goal's type mentions both functors
-  rfl
+  rw [extendByZeroObjPullbackObjIso, Iso.symm_hom, Opens.isoExtendByZeroObj_inv,
+    pullbackCompExtendByZeroCounit_def, NatTrans.comp_app, extendByZeroAdjunction_counit]
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app, Iso.trans_inv,
+    Iso.symm_inv, Functor.mapIso_inv, Iso.app_hom, Functor.map_comp, Category.assoc]
+  rw [← Category.assoc ((hf.extendByZero C).map _),
+    (hf.extendByZeroIsoPushforwardCompExtendByZero C).hom.naturality]
+  simp only [extendByZeroIsoPushforwardCompExtendByZero, Iso.refl_hom, NatTrans.id_app]
+  -- the identity is typed at `(hf.extendByZero C).obj _`, which `Category.id_comp` cannot rewrite
+  -- in a composite with a morphism from the unfolded object, so the step goes through `congrArg`
+  exact (congrArg (· ≫ _) (Category.id_comp _)).symm
 
 end Pullback
 

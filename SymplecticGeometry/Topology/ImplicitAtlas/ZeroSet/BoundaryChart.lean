@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
 import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.HalfSpace
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
+import SymplecticGeometry.LinearAlgebra.Dimension.Constructions
 
 /-!
 # The charts of the atlas of a section at the boundary
@@ -72,9 +73,7 @@ theorem thickeningInChart_subset_zeroSet_halfSpace (b₀ : B) :
         thickenedSectionInChart s J b₀ p = 0} := by
   intro p hp
   obtain ⟨hp1, -, -, hp0⟩ := mem_thickeningInChart.1 hp
-  have h := extChartAt_target_subset_range (I := 𝓡∂ (d + 1)) b₀ hp1
-  rw [range_modelWithCornersEuclideanHalfSpace] at h
-  exact ⟨by simpa using h, hp0⟩
+  exact ⟨by simpa using TauCeti.extChartAt_target_subset_halfSpace b₀ hp1, hp0⟩
 
 variable (s J) in
 /-- The thickening in a chart is an open subset of the zero set of `f_J` in the half-space
@@ -102,21 +101,6 @@ theorem isOpenEmbedding_inclusion_thickeningInChart (b₀ : B) :
   tauto
 
 variable [DecidableEq (SectionThickeningIndex (𝓡∂ (d + 1)) F V)]
-
-/-- The dimension count of the boundary chart: if `(n + 1) + dim F + dim E_(J \ I)` is the
-dimension of `ℝ^{d+1} × E_J`, then `n + 1 = (d + 1) - dim F + dim E_I`. -/
-private theorem natCast_add_one_eq {I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)}
-    (h : I ⊆ J) {n : ℕ}
-    (hn : n + 1 + finrank ℝ F + finrank ℝ ((α : ↥(J \ I)) → Obstruction α.val) =
-      finrank ℝ (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val))) :
-    (n + 1 : ℤ) =
-      ((d + 1 : ℕ) : ℤ) - finrank ℝ F + ∑ α ∈ I, (finrank ℝ (Obstruction α) : ℤ) := by
-  simp only [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype,
-    Finset.sum_coe_sort J (fun α ↦ α.rank),
-    Finset.sum_coe_sort (J \ I) (fun α ↦ α.rank)] at hn ⊢
-  have hsdiff := Finset.sum_sdiff h (f := fun α ↦ α.rank)
-  have hcast : ((∑ α ∈ I, α.rank : ℕ) : ℤ) = ∑ α ∈ I, (α.rank : ℤ) := Nat.cast_sum I _
-  omega
 
 /-- **The charts of the atlas of a section at the boundary.** Let `F` be finite-dimensional,
 `I ⊆ J`, and let `x = (b, v)` be a point of `Z_IJ` whose footprint is a regular point of `X_I`,
@@ -172,7 +156,13 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
   have he : ∀ q, e ((thickeningChart s J b).symm q : thickening s J) = e₀ (j q) := fun q ↦ by
     rw [OpenPartialHomeomorph.liftOpenEmbedding_apply, OpenPartialHomeomorph.coe_trans,
       comp_apply]
-  refine ⟨n, natCast_add_one_eq h hdim, e, ?_, ?_, ?_⟩
+  refine ⟨n, ?_, e, ?_, ?_, ?_⟩
+  · -- The dimension count: `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
+    have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
+    rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
+      Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
+    rw [← Nat.cast_sum]
+    omega
   · rw [OpenPartialHomeomorph.liftOpenEmbedding_source]
     refine ⟨thickeningChart s J b ⟨x.val, hxsrc⟩, ⟨mem_univ _, ?_⟩, ?_⟩
     · rw [mem_preimage, OpenPartialHomeomorph.symm_symm]
