@@ -29,6 +29,9 @@ restricted map and shows that it is cellular, both for the absolute CW structure
   polyhedron of `M` into the polyhedron of `M'`.
 * `AbstractSimplicialComplex.realizationSubcomplexMap f hM`: the restricted map, as a morphism
   of topological spaces.
+* `AbstractSimplicialComplex.realizationSubcomplexMap_comp_inclusion`: followed by the inclusion
+  of the polyhedron of `M'` into `|K'|`, it is the inclusion of the polyhedron of `M` followed
+  by `|f|`.
 * `AbstractSimplicialComplex.isCellular_realizationSubcomplexMap`: it is cellular for the
   absolute CW structures.
 * `AbstractSimplicialComplex.isCellular_realizationSubcomplexMap_relCWComplex`: it is cellular
@@ -45,7 +48,7 @@ public section
 
 noncomputable section
 
-open Set Topology TauCeti
+open CategoryTheory Set Topology TauCeti
 
 universe u
 
@@ -90,6 +93,22 @@ theorem coe_realizationSubcomplexMap_apply (hM : M.map f ≤ M')
     letI := realizationCWComplex K'
     (realizationSubcomplexMap f hM x : Realization K') = f.realizationMap x :=
   (rfl)
+
+/-- The restricted map `realizationSubcomplexMap f hM` followed by the inclusion of the polyhedron
+of `M'` into `|K'|` is the inclusion of the polyhedron of `M` into `|K|` followed by the
+realization of `f`. -/
+@[reassoc]
+theorem realizationSubcomplexMap_comp_inclusion (hM : M.map f ≤ M') :
+    letI := realizationCWComplex K
+    letI := realizationCWComplex K'
+    realizationSubcomplexMap f hM ≫
+        TopCat.ofHom (ContinuousMap.inclusion (realizationSubcomplex K' M').subset_complex) =
+      TopCat.ofHom (ContinuousMap.inclusion (realizationSubcomplex K M).subset_complex) ≫
+        TopCat.ofHom (f.realizationMap.restrictPreimage univ) := by
+  let := realizationCWComplex K
+  let := realizationCWComplex K'
+  exact TopCat.hom_ext (ContinuousMap.ext fun x ↦ Subtype.ext
+    (coe_realizationSubcomplexMap_apply f hM x))
 
 /-- For `M.map f ≤ M'`, the restriction of the realization of `f` to the polyhedra of `M` and
 `M'` is cellular for their CW structures as subcomplexes of `|K|` and `|K'|`. -/

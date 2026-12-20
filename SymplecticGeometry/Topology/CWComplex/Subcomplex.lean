@@ -25,8 +25,8 @@ to them.
   relative to `D` lie in those relative to `E`.
 * `Topology.RelCWComplex.Subcomplex.isCellular_id_relCWComplex`: the identity of `C` is cellular
   from `(C, D)` to `(C, E)`.
-* `Topology.RelCWComplex.Subcomplex.skeletonLT_relCWComplex`: the skeleta relative to `E` are the
-  unions of `E` with those relative to `D`.
+* `Topology.RelCWComplex.Subcomplex.coe_skeletonLT_relCWComplex`: the skeleta relative to `E`
+  are the unions of `E` with those relative to `D`.
 * `Topology.RelCWComplex.Subcomplex.isCellular_relCWComplex`: a cellular map that carries `E`
   into a subcomplex `E'` of the target is cellular for the structures relative to `E` and `E'`.
 
@@ -67,9 +67,10 @@ relative to a subcomplex `E`. -/
 theorem isCellular_id_relCWComplex :
     @IsCellular X X _ _ _ _ D E C _ C E.relCWComplex (𝟙 (TopCat.of C)) :=
   fun n _ hx ↦ skeletonLT_subset_skeletonLT_relCWComplex E n hx
+
 /-- Each skeleton of `C` relative to a subcomplex `E` is the union of `E` with the skeleton of the
 same index of `C` relative to `D`. -/
-theorem skeletonLT_relCWComplex (n : ℕ∞) :
+theorem coe_skeletonLT_relCWComplex (n : ℕ∞) :
     (@skeletonLT X _ _ C E E.relCWComplex n : Set X) = (E : Set X) ∪ skeletonLT C n := by
   refine subset_antisymm (fun x hx ↦ ?_) (Set.union_subset (fun x hx ↦ ?_)
     (skeletonLT_subset_skeletonLT_relCWComplex E n))
@@ -89,8 +90,9 @@ theorem isCellular_relCWComplex {Y : Type w} [TopologicalSpace Y] [T2Space Y] {C
     (hf : IsCellular C C' f) (hE : ∀ x : C, x.val ∈ E → (f x).val ∈ E') :
     @IsCellular X Y _ _ _ _ E E' C E.relCWComplex C' E'.relCWComplex f := by
   intro n x hx
-  have hx' : x.val ∈ (E : Set X) ∪ skeletonLT C n := (skeletonLT_relCWComplex E n).subset hx
-  rw [Set.mem_ofPred_eq, ← SetLike.mem_coe, skeletonLT_relCWComplex]
+  have hx' : x.val ∈ (E : Set X) ∪ skeletonLT C n :=
+    (coe_skeletonLT_relCWComplex E n).subset hx
+  rw [Set.mem_ofPred_eq, ← SetLike.mem_coe, coe_skeletonLT_relCWComplex]
   obtain hxE | hx' := hx'
   · exact Or.inl (hE x hxE)
   · exact Or.inr (hf n hx')

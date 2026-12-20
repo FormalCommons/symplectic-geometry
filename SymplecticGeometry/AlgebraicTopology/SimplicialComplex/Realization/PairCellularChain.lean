@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Cellular.RelativeSubcomplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.SubcomplexCellularChain
+import SymplecticGeometry.AlgebraicTopology.Cellular.Map
 
 /-!
 # Relative cellular chains of a pair of polyhedra
@@ -327,6 +328,7 @@ theorem cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom 
   ext n : 1
   simp only [HomologicalComplex.comp_f, cellularChainComplexRealizationPairIso_hom_f]
   exact cellularChainComplexMap_comp_cellularChainRealizationPairLinearEquiv_f h n
+
 section Naturality
 
 variable {K R} {κ : Type u} [LinearOrder κ] {K' : _root_.AbstractSimplicialComplex κ}
@@ -358,19 +360,6 @@ theorem cellularChainComplexRealizationPairIso_hom_naturality (h' : L' ≤ M') (
       (realizationSubcomplexRelCWComplex K h) _
       (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R)) :=
     (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap R
-  -- The cellular chain maps from the absolute structure on the polyhedron of `M` to the relative
-  -- structure on the polyhedron of `M'` depend only on the underlying map.
-  have hcongr : ∀ {g₁ g₂ : TopCat.of (realizationSubcomplex K M : Set (Realization K)) ⟶
-      TopCat.of (realizationSubcomplex K' M' : Set (Realization K'))}
-      (h₁ : @IsCellular _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') g₁)
-      (h₂ : @IsCellular _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') g₂),
-      g₁ = g₂ →
-        @cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K' h') _
-            h₁ _ _ _ _ (ModuleCat.of R R) =
-          @cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
-            (realizationSubcomplexRelCWComplex K' h') _ h₂ _ _ _ _ (ModuleCat.of R R) := by
-    rintro _ _ _ _ rfl
-    rfl
   have e₁ := @cellularChainComplexMap_comp _ _ _ _ _ _ _ _ _ _ _
     (realizationSubcomplexRelCWComplex K h) _
     (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ _
@@ -384,15 +373,18 @@ theorem cellularChainComplexRealizationPairIso_hom_naturality (h' : L' ≤ M') (
       (realizationSubcomplexRelCWComplex K h) _
       (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R)),
     ← Category.assoc, ← e₁,
-    hcongr _ _ ((Category.id_comp _).trans (Category.comp_id _).symm), e₂,
+    -- The cellular chain map of `𝟙 ≫ g` is that of `g ≫ 𝟙`, which `e₂` splits.
+    @cellularChainComplexMap_congr _ _ _ _ _ _ _ _ _ _ _
+      (realizationSubcomplexRelCWComplex K' h') _ _ _
+      (@IsCellular.comp _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+        (realizationSubcomplexRelCWComplex K' h') _ _
+        (isCellular_realizationSubcomplexMap f hM)
+        (isCellular_id_realizationSubcomplexRelCWComplex K' h'))
+      ((Category.id_comp _).trans (Category.comp_id _).symm) _ _ _ _ (ModuleCat.of R R), e₂,
     Category.assoc, cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom,
     cellularChainComplexRealizationSubcomplexIso_hom_naturality_assoc,
     orderedSimplicialChainComplexOnMap_comp_π,
     cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom_assoc]
-  -- The second cellularity proof that `hcongr` leaves open: the composite of the cellular maps
-  -- of `e₂` is cellular.
-  exact fun n _ hx ↦ isCellular_id_realizationSubcomplexRelCWComplex K' h' n
-    (isCellular_realizationSubcomplexMap f hM n hx)
 
 end Naturality
 
