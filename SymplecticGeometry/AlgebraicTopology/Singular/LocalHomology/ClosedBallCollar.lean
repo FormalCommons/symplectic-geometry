@@ -96,8 +96,7 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
       range (inclusion (ball_subset_closedBall :
         ball (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 ⊆ closedBall 0 1))) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (⟨Subtype.val, continuous_subtypeVal⟩ :
-          C(closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, EuclideanSpace ℝ (Fin (n + 1))))
+        (ContinuousMap.subtypeVal (closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1))
         (S := {q}) (T := {(q : EuclideanSpace ℝ (Fin (n + 1)))}) (fun _ h ↦ Subtype.ext h)
         (n + 1)
       (localHomologyRestriction (ModuleCat.of ℤ (ULift.{0} ℤ)) hq (n + 1)
@@ -116,6 +115,8 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
   set U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (n + 1))) := ⟨ball 0 1, isOpen_ball⟩
   have hι : IsOpenEmbedding (inclusion ball_subset_closedBall : U → closedBall _ 1) :=
     .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
+  -- The bundled `Subtype.val`: with `ContinuousMap.subtypeVal`, the rewrite with
+  -- `localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply` below fails.
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (n + 1))) 1, EuclideanSpace ℝ (Fin (n + 1))) :=
     ⟨Subtype.val, continuous_subtypeVal⟩
   -- Stated for a point `x` of `U` as an open set, whose orientation is the pulled-back one.
@@ -162,7 +163,7 @@ theorem localHomologyMap_subtypeVal_collarCrossDepthClass_closedBallComplCollar
     (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ))
     (a : localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ)) ({w} : Set _) k) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : E) 1, E))
+        (ContinuousMap.subtypeVal (closedBall (0 : E) 1))
         (S := {closedBallComplCollar (sphereHomeomorphComplRangeInclusionBall _ 1 w,
           CollarModel.half)})
         (T := {(closedBallComplCollar (sphereHomeomorphComplRangeInclusionBall _ 1 w,
@@ -207,7 +208,7 @@ theorem localHomologyMap_subtypeVal_collarCrossDepthClass_closedBallComplCollar
       (ConcreteCategory.id_apply b)
   simp only [ModuleCat.MonoidalCategory.tensorHom_tmul, hid] at hnat
   rw [hnat, ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]
-  have hcomp : ((⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : E) 1, E)).comp
+  have hcomp : ((ContinuousMap.subtypeVal (closedBall (0 : E) 1)).comp
       (⟨closedBallComplCollar, hc.isOpenEmbedding.continuous⟩ :
         C(_, closedBall (0 : E) 1))).comp
       ((sphereHomeomorphComplRangeInclusionBall (0 : E) 1).toContinuousMap.prodMap
@@ -276,7 +277,7 @@ theorem localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDe
   -- is a neighbourhood of it.
   have hinj : ∀ q : closedBall (0 : E) 1, (q : E) ∈ ball (0 : E) 1 →
       Function.Injective (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : E) 1, E))
+        (ContinuousMap.subtypeVal (closedBall (0 : E) 1))
         (S := {q}) (T := {(q : E)}) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)) := fun _ hq ↦
     (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
       (isIso_localHomologyMap_subtypeVal_of_mem_nhds (ModuleCat.of ℤ (ULift.{0} ℤ))
