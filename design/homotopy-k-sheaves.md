@@ -414,7 +414,8 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   transported along this identification (`chartedSpaceHalfSpace`, in
   `Geometry/Manifold/Instances/FunctionalHalfSpace.lean`, as a local
   instance) rather than restating Tau Ceti's lemmas.
-- `SymplecticGeometry.relativeConeHomologyZeroIso`: the `H⁰` of
+- `SymplecticGeometry.relativeConeHomologyZeroIso`, in
+  `LocalHomology/RelativeCone/ExtensionByZero.lean`: the `H⁰` of
   `relativeConeKPresheaf` is the K-presheaf of the sheaf
   `f_! i^* j_! j^* 𝔬_M` on `OnePoint X`, where `j` is the inclusion of
   `W = int M ∪ int N`, `i : X → M`, `f : X → OnePoint X`, and `𝔬_M` is the
@@ -423,11 +424,8 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   a K-sheaf by `isKSheaf_localHomologyKPresheaf_halfSpace` on the open
   subset `int M`). The map comes from the adjunction
   `extendByZeroAdjunction`, as in Pardon's proof, and is an isomorphism on
-  stalks. `𝔬_M` is written out in the statement and gets no definition
-  here: *Virtual fundamental class* defines the orientation sheaves of a
-  manifold with boundary in `OrientationSheaf/Basic.lean`, and its design
-  should define `𝔬_M` by this same expression, so that it can restate the
-  duality in its terms.
+  stalks. The statement takes `𝔬_M` to be `orientationSheaf k M I`, from
+  `OrientationSheaf/Basic.lean`, which is this same expression.
 
 ### `AlgebraicTopology/Singular/LocalHomology/Duality.lean`
 
@@ -497,7 +495,7 @@ In this order; 1, 3 and 4 can start at once and side by side.
 3. `LocalHomology/RelativeCone/Basic.lean`: `IsTameBoundarySubset` (in
    `LocalHomology/TameBoundarySubset.lean`), `relativeConeKPresheaf`, its
    homotopy axioms and purity, and
-   `relativeConeHomologyZeroIso`.
+   `relativeConeHomologyZeroIso` (in `RelativeCone/ExtensionByZero.lean`).
 4. `Pure/Complex.lean`. Independent of 1–3.
 5. `KSheaf/Hocolim.lean`. Needs 1.
 6. `Pure/GluingIso.lean`. Needs 5.
