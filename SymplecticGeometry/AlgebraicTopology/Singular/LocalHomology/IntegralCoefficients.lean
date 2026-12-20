@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 import TauCeti.CategoryTheory.Preadditive.NSMul
+import TauCeti.Algebra.Category.ModuleCat.End
 
 /-!
 # Integral and ring coefficients of the local homology at a point
@@ -24,8 +25,8 @@ commutative ring `k`. This file compares the action of `f` on the local homology
 
 * with nontrivial coefficients, `Hₙ(M, M ∖ {x})` is nontrivial
   (`TauCeti.nontrivial_localHomology_singleton`);
-* `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer
-  (`TauCeti.exists_localHomologyMap_uliftInt_eq_zsmul`);
+* `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by a unique integer
+  (`TauCeti.existsUnique_localHomologyMap_uliftInt_eq_zsmul`);
 * if `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer `u`, it acts as
   multiplication by `u` on `Hₙ(M, M ∖ {x}; N)` for every abelian group `N`
   (`TauCeti.localHomologyMap_eq_zsmul_of_uliftInt`), and on `Hₙ(M, M ∖ {x}; N)` for every
@@ -44,6 +45,8 @@ The statement for modules over a ring `k` follows from it by restricting scalars
 `ℤ`, which commutes with relative singular homology
 (`TopPair.singularHomologyMapCoefficientsIso`). No flatness of `k` over `ℤ` is needed, unlike
 for the flat base change `TauCeti.singularHomologyTensorIso`.
+The integer by which `f` acts with coefficients `ULift ℤ` comes from that identification and
+Tau Ceti's `CategoryTheory.Iso.existsUnique_eq_zsmul_id_of_uliftInt`.
 The nontriviality of the local homology transports that of the coefficients along the same
 identification, as in a step of the proof of Tau Ceti's
 `TauCeti.IsFundamentalClass.singularHomologyToLocalHomology_ne_zero`, here for any chart.
@@ -154,21 +157,13 @@ theorem nontrivial_localHomology_singleton {R : Type*} [Ring R] (N : ModuleCat.{
 
 /-- **A self-map acts on integral local homology by an integer.** Let `x` be a point with a chart
 to a real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the
-only preimage of itself. Then `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an
-integer: through the chart this module is `ULift ℤ`, on which every endomorphism is multiplication
-by its value at `1`. -/
-theorem exists_localHomologyMap_uliftInt_eq_zsmul (φ : OpenPartialHomeomorph M E) {x : M}
+only preimage of itself. Then `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by a
+unique integer, since through the chart this module is isomorphic to `ULift ℤ`. -/
+theorem existsUnique_localHomologyMap_uliftInt_eq_zsmul (φ : OpenPartialHomeomorph M E) {x : M}
     (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n) (f : C(M, M)) (hf : f ⁻¹' {x} ⊆ {x}) :
-    ∃ u : ℤ, localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _ := by
+    ∃! u : ℤ, localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _ := by
   subst hn
-  let θ := singularHomologyComplSingletonFinrankIso (ModuleCat.of ℤ (ULift.{w} ℤ)) φ hx
-  let g := θ.inv ≫ localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf _ ≫ θ.hom
-  refine ⟨(g.hom (ULift.up 1)).down, (θ.eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
-    (g := g) (by rw [Iso.hom_inv_id_assoc]) _).2 ?_⟩
-  ext ⟨r⟩
-  have hr : (ULift.up r : ULift.{w} ℤ) = r • ULift.up 1 := by ext; simp
-  rw [hr, map_zsmul]
-  simp [mul_comm]
+  exact (singularHomologyComplSingletonFinrankIso _ φ hx).existsUnique_eq_zsmul_id_of_uliftInt _
 
 /-- **The integral action of a homeomorphism at a fixed point is `±1`.** Let `x` be a point with a
 chart to a real normed space of dimension `n`, and let `f` be a homeomorphism fixing `x`. If `f`
