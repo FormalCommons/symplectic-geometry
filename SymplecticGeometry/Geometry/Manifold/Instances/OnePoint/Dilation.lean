@@ -31,8 +31,10 @@ fixes `0` and `∞` is a dilation `z ↦ a * z` by a unit `a : ℂˣ`. This is t
 
 * `Diffeomorph.exists_apply_coe_eq_mul`: a biholomorphism of the Riemann sphere fixing `0` and
   `∞` is `z ↦ a * z` on `ℂ` for some `a : ℂˣ`.
-* `OnePoint.dilationFixingZeroInfty_apply_coe`, `OnePoint.dilationFixingZeroInfty_injective`: the
-  dilation by `a` sends `z` to `a * z`, and distinct units give distinct dilations.
+* `OnePoint.dilationFixingZeroInfty_apply_coe`,
+  `OnePoint.dilationFixingZeroInfty_symm_apply_coe`, `OnePoint.dilationFixingZeroInfty_injective`:
+  the dilation by `a` sends `z` to `a * z`, its inverse sends `z` to `a⁻¹ * z`, and distinct units
+  give distinct dilations.
 * `OnePoint.dilationFixingZeroInfty_surjective`: over `ℂ`, every biholomorphism fixing `0` and `∞`
   is a dilation.
 
@@ -95,6 +97,13 @@ theorem dilationFixingZeroInfty_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
       ((a * z : 𝕜) : OnePoint 𝕜) := by
   rw [coe_dilationFixingZeroInfty, Diffeomorph.constSmul_apply,
     pglFixingZeroInftyEquiv_symm_smul_coe]
+
+/-- The inverse of the dilation by `a` sends `z` to `a⁻¹ * z`. -/
+@[simp]
+theorem dilationFixingZeroInfty_symm_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
+    (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜).symm z =
+      ((a⁻¹ * z : 𝕜) : OnePoint 𝕜) := by
+  rw [← Diffeomorph.inv_apply, ← Subgroup.coe_inv, ← map_inv, dilationFixingZeroInfty_apply_coe]
 
 /-- Distinct units give distinct dilations, since the dilation by `a` sends `1` to `a`. -/
 theorem dilationFixingZeroInfty_injective :
