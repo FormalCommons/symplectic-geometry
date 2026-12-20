@@ -21,7 +21,7 @@ public section
 
 universe u
 
-open CategoryTheory
+open CategoryTheory Topology
 
 namespace CompHaus
 
