@@ -24,6 +24,7 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.CategoryTheory.Monoidal.EqToHom
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
@@ -75,6 +76,12 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryColimit.hom_ext_of_prod_face`: maps out of the boundary colimit are equal
   when they agree after every `FlowModule.boundaryProd` and `FlowModule.boundaryFace` whose
   sources lie in the support, since every boundary stratum lies below the stratum of one of them.
+* `FlowModule.boundaryColimitFamilyDesc hφ hS g hg`: the map from the boundary colimit to an object
+  `X` given by a family of maps `φ` between the objects that commutes with the product and face
+  maps on a set `S` containing the factors of the boundary strata, and by maps `g s` from the
+  objects of the target along the boundary strata to `X` that are compatible with its stratum
+  maps; `FlowModule.ι_boundaryColimitFamilyDesc` gives it on the colimit injections. The two maps
+  below and `PartialFlowModule.Hom.boundaryMap` are built from it.
 * `FlowModule.boundaryColimitFamilyMap hφ hS hW`: the map between boundary colimits given by a
   family of maps `φ` between the objects that commutes with the product and face maps on a set `S`
   containing the triples that precede `t`; `FlowModule.ι_boundaryColimitFamilyMap` gives it on the
@@ -507,32 +514,62 @@ section FamilyMap
 
 variable {W W' : FlowModule P C} {empty t} {S : Set (Triple P)} {φ : ∀ u, W.obj u ⟶ W'.obj u}
 
+/-- The map from the boundary colimit of `W` at `t` to an object `X` given by a family of maps
+`φ u : W.obj u ⟶ W'.obj u` that commutes with the product and face maps on a set `S` containing
+the factors of the boundary strata, and by maps `g s : W'.totalObj s ⟶ X`, one for each boundary
+stratum `s` of `W` at `t`, that are compatible with the maps `W'.stratumMap`: on a boundary
+stratum `s`, the map `FlowModule.totalObjFamilyMap φ s` followed by `g s`. The maps
+`FlowModule.boundaryColimitFamilyMap` and `PartialFlowModule.Hom.boundaryMap` are the cases where
+`g` is given by the colimit injections of `W'` and by its total maps. -/
+noncomputable def boundaryColimitFamilyDesc (hφ : IsHomOn φ S)
+    (hS : ∀ s ∈ W.boundaryStrata empty t, ∀ x ∈ s.factors, x ∈ S) {X : C}
+    (g : ∀ s ∈ W.boundaryStrata empty t, W'.totalObj s ⟶ X)
+    (hg : ∀ ⦃s s' : Stratum t⦄ (hs : s ∈ W.boundaryStrata empty t)
+      (hs' : s' ∈ W.boundaryStrata empty t) (hle : s ≤ s'), W'.stratumMap hle ≫ g s' hs' = g s hs)
+    [HasColimit (W.boundaryDiagram empty t)] :
+    W.boundaryColimit empty t ⟶ X :=
+  colimit.desc _
+    { pt := X
+      ι :=
+        { app s := totalObjFamilyMap φ s.val ≫ g s.val s.property
+          naturality s s' f := by
+            have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
+                ∀ x ∈ r.factors, x ∈ S :=
+              hS r (mem_boundaryStrata_of_le
+                (isUpperSet_strata hr (mem_boundaryStrata_iff.1 s.property).1) hr' s'.property)
+            simp only [Functor.const_obj_map]
+            rw [← totalObjFamilyMap_stratumMap_assoc hφ (leOfHom f) hS',
+              hg s.property s'.property (leOfHom f)]
+            exact (Category.comp_id _).symm } }
+
+/-- The map from the boundary colimit given by a family of maps and compatible maps `g` restricts,
+on a boundary stratum `s` of `W`, to `FlowModule.totalObjFamilyMap φ s` followed by `g s`. -/
+@[reassoc (attr := simp)]
+theorem ι_boundaryColimitFamilyDesc (hφ : IsHomOn φ S)
+    (hS : ∀ s ∈ W.boundaryStrata empty t, ∀ x ∈ s.factors, x ∈ S) {X : C}
+    (g : ∀ s ∈ W.boundaryStrata empty t, W'.totalObj s ⟶ X)
+    (hg : ∀ ⦃s s' : Stratum t⦄ (hs : s ∈ W.boundaryStrata empty t)
+      (hs' : s' ∈ W.boundaryStrata empty t) (hle : s ≤ s'), W'.stratumMap hle ≫ g s' hs' = g s hs)
+    [HasColimit (W.boundaryDiagram empty t)] (s : W.boundaryStrata empty t) :
+    colimit.ι (W.boundaryDiagram empty t) s ≫ boundaryColimitFamilyDesc hφ hS g hg =
+      totalObjFamilyMap φ s.val ≫ g s.val s.property :=
+  colimit.ι_desc _ _
+
 /-- The map between boundary colimits at `t` given by a family of maps `φ u : W.obj u ⟶ W'.obj u`
 that commutes with the product and face maps on a set `S` containing the triples preceding `t`
 in the order of factors of `W`, when the boundary strata of `W` at `t` are boundary strata of
 `W'`: on a boundary stratum `s`, the map `FlowModule.totalObjFamilyMap φ s` followed by the
-colimit injection of `W'` at `s`. The map given by a map of flow modules is the special case
+colimit injection of `W'` at `s`. It is `FlowModule.boundaryColimitFamilyDesc` with these colimit
+injections. The map given by a map of flow modules is the special case
 `FlowModule.boundaryColimitMap`. -/
 noncomputable def boundaryColimitFamilyMap (hφ : IsHomOn φ S)
     (hS : ∀ x, W.factorLT empty x t → x ∈ S)
     (hW : W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t)
     [HasColimit (W.boundaryDiagram empty t)] [HasColimit (W'.boundaryDiagram empty t)] :
     W.boundaryColimit empty t ⟶ W'.boundaryColimit empty t :=
-  colimit.desc _
-    { pt := W'.boundaryColimit empty t
-      ι :=
-        { app s := totalObjFamilyMap φ s.val ≫
-            colimit.ι (W'.boundaryDiagram empty t) ⟨s.val, hW s.property⟩
-          naturality s s' g := by
-            have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
-                ∀ x ∈ r.factors, x ∈ S := fun x hx ↦
-              hS x (factorLT_of_mem_factors (mem_boundaryStrata_of_le
-                (isUpperSet_strata hr (mem_boundaryStrata_iff.1 s.property).1) hr' s'.property) hx)
-            simp only [Functor.const_obj_map]
-            refine Eq.trans ?_ (Category.comp_id _).symm
-            rw [← totalObjFamilyMap_stratumMap_assoc hφ (leOfHom g) hS']
-            exact congrArg (totalObjFamilyMap φ s.val ≫ ·)
-              (stratumMap_comp_colimit_ι (hW s.property) (hW s'.property) (leOfHom g)) } }
+  boundaryColimitFamilyDesc hφ (fun _ hs x hx ↦ hS x (factorLT_of_mem_factors hs hx))
+    (fun s hs ↦ colimit.ι (W'.boundaryDiagram empty t) ⟨s, hW hs⟩)
+    (fun _ _ hs hs' hle ↦ stratumMap_comp_colimit_ι (hW hs) (hW hs') hle)
 
 /-- The map between boundary colimits given by a family of maps restricts, on a boundary stratum
 `s` of `W`, to `FlowModule.totalObjFamilyMap φ s` followed by the colimit injection of `W'` at
@@ -546,7 +583,7 @@ theorem ι_boundaryColimitFamilyMap (hφ : IsHomOn φ S)
     colimit.ι (W.boundaryDiagram empty t) s ≫ boundaryColimitFamilyMap hφ hS hW =
       totalObjFamilyMap φ s.val ≫
         colimit.ι (W'.boundaryDiagram empty t) ⟨s.val, hW s.property⟩ :=
-  colimit.ι_desc _ _
+  ι_boundaryColimitFamilyDesc _ _ _ _ s
 
 end FamilyMap
 
@@ -957,11 +994,8 @@ is projective, so the sequence splits and the boundary colimit is a retract of t
 `(W.obj t).X n`. -/
 theorem projective_boundaryColimit (n : ℤ) : Projective ((W.boundaryColimit IsZero t).X n) := by
   have := hW.mono_boundaryInclusion t n
-  let S := ShortComplex.mk _ _ (cokernel.condition ((W.boundaryInclusion IsZero t).f n))
-  have hS : S.ShortExact := .mk' (S.exact_of_g_is_cokernel (cokernelIsCokernel _)) inferInstance
-    inferInstance
-  exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _) hS
-    (hW.projective_obj t n) (hW.projective_cokernel t n)
+  exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _)
+    (TauCeti.cokernelSequence_shortExact _) (hW.projective_obj t n) (hW.projective_cokernel t n)
 
 /-- The boundary inclusion of a cofibrant flow module at a triple `t` whose object `W.obj t` is
 bounded above has the left lifting property with respect to every morphism of complexes that
@@ -1155,23 +1189,12 @@ variable (empty : C → Prop) (t : Triple P)
 /-- The map from the boundary colimit of the extension by zero of `M` at `t` to `W.obj t` that
 a map `f : M ⟶ W` on `S` gives, when the boundary strata at `t` have their factors in `S`: on a
 boundary stratum `s`, the map `FlowModule.totalObjFamilyMap` of the maps `Hom.extendApp f hS`,
-followed by the total map of `W` along `s`. -/
+followed by the total map of `W` along `s`. It is `FlowModule.boundaryColimitFamilyDesc` with
+the total maps of `W`. -/
 noncomputable def boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t)] :
     (M.extend hS).boundaryColimit empty t ⟶ W.obj t :=
-  colimit.desc _
-    { pt := W.obj t
-      ι :=
-        { app s := FlowModule.totalObjFamilyMap (f.extendApp hS) s.val ≫ W.totalMap s.val
-          naturality s s' g := by
-            have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
-                ∀ x ∈ r.factors, x ∈ S :=
-              hT r (FlowModule.mem_boundaryStrata_of_le
-                (FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1)
-                hr' s'.property)
-            simp only [Functor.const_obj_map]
-            rw [← FlowModule.totalObjFamilyMap_stratumMap_assoc (f.isHomOn_extendApp hS)
-              (leOfHom g) hS', FlowModule.stratumMap_comp_totalMap]
-            exact (Category.comp_id _).symm } }
+  FlowModule.boundaryColimitFamilyDesc (f.isHomOn_extendApp hS) hT (fun s _ ↦ W.totalMap s)
+    (fun _ _ _ _ hle ↦ W.stratumMap_comp_totalMap hle)
 
 /-- The map from the boundary colimit restricts, on a boundary stratum `s`, to the maps
 `Hom.extendApp f hS` along `s` followed by the total map of `W` along `s`. -/
@@ -1180,7 +1203,7 @@ theorem ι_boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t)]
     (s : (M.extend hS).boundaryStrata empty t) :
     colimit.ι ((M.extend hS).boundaryDiagram empty t) s ≫ f.boundaryMap hS empty t hT =
       FlowModule.totalObjFamilyMap (f.extendApp hS) s.val ≫ W.totalMap s.val :=
-  colimit.ι_desc _ _
+  FlowModule.ι_boundaryColimitFamilyDesc _ _ _ _ s
 
 end BoundaryMap
 

@@ -210,6 +210,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.mapsTo_forget_optionMap`,
   `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph`: forgetting marks maps the
   fibre of a stable tree into the fibre of the forgotten tree, and there it is the contraction.
+* `SymplecticGeometry.StableCurve.TreeCurve.forget_fiberHomeomorph_of_isStable_reindex`: when the
+  remaining marks keep the tree stable, forgetting the others on the fibre does not move a point.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph`,
   `SymplecticGeometry.StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`:
   `fiberHomeomorph` commutes with isomorphisms of stable trees.
@@ -1099,6 +1101,20 @@ theorem forget_fiberHomeomorph {L' : Type*} [DecidableEq L'] [Fintype L'] (e : L
   ext q
   rw [forget_apply, fiberHomeomorph_apply, fiberHomeomorph_apply, coe_toFiber, coe_toFiber,
     coe_toModuli, coe_toModuli, crossRatios_addMark_contraction]
+
+/-- **Forgetting marks that stability does not need.** For a stable tree of spheres `C` and an
+embedding of labels `e : L' ↪ L` such that `C` with only the marks of the labels of `L'` is still
+stable, forgetting along `e.optionMap` sends the image under `fiberHomeomorph` of `C` of a point
+`x` of its glued curve to the image of `x` under `fiberHomeomorph` of `C.reindex e`: the
+stabilization takes no step (`stabilize_stabilizeMap_of_isStable`), so the contraction of
+`forget_fiberHomeomorph` is the identity. -/
+theorem forget_fiberHomeomorph_of_isStable_reindex {L' : Type*} [DecidableEq L'] [Fintype L']
+    (e : L' ↪ L) (hC : C.IsStable) (h : (C.reindex e).IsStable)
+    (h' : 3 ≤ Fintype.card (Option L')) (x : GluedCurve C.data) :
+    StableCurve.forget e.optionMap h' (fiberHomeomorph hC x) = fiberHomeomorph h x := by
+  rw [forget_fiberHomeomorph e hC ((C.reindex e).three_le_card_of_isStable h) h', contraction_def]
+  exact stabilize_stabilizeMap_of_isStable h (motive := fun C' f ↦ ∀ hs : C'.IsStable,
+    (fiberHomeomorph hs (f x) : Moduli (Option L')) = fiberHomeomorph h x) (fun _ ↦ rfl) _
 
 /-- **`fiberHomeomorph` commutes with isomorphisms.** For an isomorphism `f` between stable trees
 of spheres `C` and `C'`, which have the same point (`toModuli_eq_of_iso`) and hence the same

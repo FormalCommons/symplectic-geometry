@@ -63,6 +63,8 @@ for every `a` of degree zero.
 ## Main definitions
 
 * `TauCeti.IsCollar.prodCollarSegmentTripleHom`: the collar as a map of triples.
+* `TauCeti.IsCollar.depthPath`: a path `τ` of depths with `τ 0 < 1 / 2 < τ 1`, from `1 / 4` to
+  `3 / 4`.
 * `TauCeti.IsCollar.collarCrossDepthClass`: the morphism `a ↦ c_* (a × [τ])`.
 
 ## Main results
@@ -135,6 +137,31 @@ lemma prodCollarSegmentTripleHom_def :
   (rfl)
 
 end Collar
+
+section DepthPath
+
+/-- A path of depths in the collar coordinate `[0, 1)` that crosses `1 / 2`: the affine path
+`t ↦ 1 / 4 + t / 2` from `1 / 4` to `3 / 4`. It is a path `τ` with `τ 0 < 1 / 2 < τ 1`, as
+`TauCeti.IsCollar.collarCrossDepthClass` asks for. -/
+def depthPath : C(I, Ico (0 : ℝ) 1) where
+  toFun t := ⟨1 / 4 + (t : ℝ) / 2, by
+    constructor <;> linarith [unitInterval.nonneg t, unitInterval.le_one t]⟩
+  continuous_toFun := by fun_prop
+
+/-- The depth of `TauCeti.IsCollar.depthPath` at time `t` is `1 / 4 + t / 2`. -/
+@[simp]
+lemma coe_depthPath_apply (t : I) : (depthPath t : ℝ) = 1 / 4 + (t : ℝ) / 2 :=
+  (rfl)
+
+/-- `TauCeti.IsCollar.depthPath` starts below `1 / 2`. -/
+lemma coe_depthPath_zero_lt : (depthPath 0 : ℝ) < 1 / 2 := by
+  norm_num
+
+/-- `TauCeti.IsCollar.depthPath` ends above `1 / 2`. -/
+lemma lt_coe_depthPath_one : 1 / 2 < (depthPath 1 : ℝ) := by
+  norm_num
+
+end DepthPath
 
 section Slice
 
