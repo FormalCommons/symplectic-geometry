@@ -8,13 +8,15 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
-import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+import TauCeti.Logic.Function.Update
 
 /-!
 # The fibres of the universal curve
@@ -90,6 +92,20 @@ points, and `e` moves these projections by a Möbius transformation onto a compo
 There the cross ratio of the quadruple in `C.addMark x` is read off (`crossRatios_addMark`),
 and it is the one in `D` (`crossRatios_addMark_gluedCurveHomeomorph_contraction`).
 
+The map `toFiber` is continuous (`continuous_toFiber`): the space of stable curves carries the
+topology of the product of spheres, so this is the continuity of each cross ratio of
+`C.addMark x` in `x` (`continuous_crossRatios_addMark`). A quadruple of old labels has a
+constant cross ratio. For a quadruple with the new label, three old marks project onto some
+component `v` of `C` at pairwise distinct points, and the cross ratio is the extended cross ratio
+of these and of the projection of `x` onto `v`. The projection is continuous on the glued curve
+(`SymplecticGeometry.StableCurve.TreeCurve.continuous_pointTowardPoint`), and the extended cross
+ratio is continuous in the moving point, also where it meets one of the three others
+(`OnePoint.continuous_crossRatioExtend_update`). The glued curve of finitely many spheres is
+compact and the space of stable curves is Hausdorff, so `toFiber` is a homeomorphism
+`fiberHomeomorph` onto the fibre. It sends the mark of a label `i` to the section `markSection i`
+of the universal curve (`fiberHomeomorph_mark`): on a component `v` as above the new mark then
+projects as the mark of `i`, and the extended cross ratio gives the values of `markSection i`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -102,6 +118,8 @@ and it is the one in `D` (`crossRatios_addMark_gluedCurveHomeomorph_contraction`
   to the fibre of `proj` over its class.
 * `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeBubbleNodeIso`: forgetting the new mark
   of `C.bubbleNode f` and contracting the new sphere gives a tree isomorphic to `C`.
+* `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph`: the homeomorphism from the glued
+  curve of a stable tree to its fibre of `proj`.
 
 ## Main results
 
@@ -150,6 +168,12 @@ and it is the one in `D` (`crossRatios_addMark_gluedCurveHomeomorph_contraction`
   the contracted new sphere goes to the node.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.contractBridge_reindex_bubbleNode`:
   contracting the new sphere keeps stability.
+* `SymplecticGeometry.StableCurve.TreeCurve.continuous_crossRatios_addMark`,
+  `SymplecticGeometry.StableCurve.TreeCurve.continuous_toFiber`: the cross ratios of the tree with
+  the new mark depend continuously on the point, so `toFiber` is continuous.
+* `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_apply`,
+  `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_mark`: the value of `fiberHomeomorph`,
+  and its value at a mark.
 
 ## References
 
@@ -808,6 +832,112 @@ theorem gluedCurveHomeomorph_contraction_addMark (hC : C.IsStable) (x : GluedCur
   · exact gluedCurveHomeomorph_contraction_addMark_mk_of_notMem hC v z hz
 
 end AddMarkNode
+
+/-! ### The glued curve is homeomorphic to the fibre -/
+
+section FiberHomeomorph
+
+variable [DecidableEq L]
+
+/-- **The cross ratios of the tree with a new mark depend continuously on the point.** For a
+quadruple `q` of labels in `Option L`, the cross ratio of `q` in `C.addMark x` is a continuous
+function of the point `x` of the glued curve. When `q` avoids the label `none` it does not depend
+on `x`. Otherwise it is read on one component `v` of `C`, the same for all `x`, as the extended
+cross ratio of the projections onto `v` of the three old marks and of `x`. -/
+theorem continuous_crossRatios_addMark (q : Fin 4 ↪ Option L) :
+    Continuous fun x : GluedCurve C.data ↦ (C.addMark x).crossRatios q := by
+  by_cases hq : ∃ k, q k = none
+  · obtain ⟨k, hk⟩ := hq
+    -- A component `v` on which the marks of the three old labels project injectively.
+    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
+    let g : Fin 4 → OnePoint ℂ := fun m ↦ (q m).elim OnePoint.infty (C.pointToward v)
+    have hupd (y : OnePoint ℂ) :
+        (fun m ↦ (q m).elim y (C.pointToward v)) = Function.update g k y := by
+      funext m
+      by_cases hm : m = k
+      · rw [hm, hk, Function.update_self, Option.elim_none]
+      · obtain ⟨i, hi⟩ := Option.ne_none_iff_exists'.mp fun h ↦ hm (q.injective (h.trans hk.symm))
+        rw [Function.update_of_ne hm, hi, Option.elim_some]
+        simp only [g, hi, Option.elim_some]
+    have heq : (fun x : GluedCurve C.data ↦ (C.addMark x).crossRatios q) =
+        fun x ↦ OnePoint.crossRatioExtend (Function.update g k (C.pointTowardPoint v x)) :=
+      funext fun x ↦ by
+        rw [C.crossRatios_addMark x (v := v) (k := k) (hv x), hupd]
+    rw [heq]
+    -- `g` agrees away from `k` with the points that `hv` gives at any point of the glued curve.
+    have hg : InjOn g {k}ᶜ := by
+      have h := hv (Quotient.mk _ ⟨Classical.arbitrary C.V, OnePoint.infty⟩)
+      rw [hupd] at h
+      exact h.congr (Set.eqOn_update_of_notMem (Set.notMem_compl_iff.2 rfl) _).symm
+    exact (OnePoint.continuous_crossRatioExtend_update hg).comp (C.continuous_pointTowardPoint v)
+  · -- A quadruple of old labels.
+    push Not at hq
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
+    simpa only [crossRatios_addMark_some] using continuous_const
+
+variable [Fintype L] {C}
+
+/-- The map `toFiber` from the glued curve of a stable tree to its fibre of `proj` is
+continuous. -/
+@[fun_prop]
+theorem continuous_toFiber (hC : C.IsStable) : Continuous (toFiber hC) := by
+  refine continuous_induced_rng.2 (continuous_induced_rng.2 (continuous_pi fun q ↦ ?_))
+  simpa only [Function.comp_apply, coe_toFiber, coe_toModuli] using
+    C.continuous_crossRatios_addMark q
+
+/-- **The glued curve of a stable tree is homeomorphic to its fibre of `proj`.** For a stable tree
+of spheres `C`, the map that sends a point `x` of the glued curve to the point of the tree
+`C.addMark x` with a new mark at `x` (`fiberHomeomorph_apply`) is a homeomorphism onto the fibre
+of `proj` over the point of `C`: it is a continuous bijection (`continuous_toFiber`,
+`toFiber_bijective`), the glued curve is compact, and the fibre is Hausdorff. -/
+def fiberHomeomorph (hC : C.IsStable) :
+    GluedCurve C.data ≃ₜ proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
+  (continuous_toFiber hC).homeoOfEquivCompactToT2 (f := Equiv.ofBijective _ (toFiber_bijective hC))
+
+/-- The value of `fiberHomeomorph` at `x` is `toFiber hC x`, the point of the tree `C.addMark x`
+with a new mark at `x` (`coe_toFiber`). -/
+@[simp]
+theorem fiberHomeomorph_apply (hC : C.IsStable) (x : GluedCurve C.data) :
+    fiberHomeomorph hC x = toFiber hC x :=
+  (rfl)
+
+/-- **Marks go to the mark sections.** For a stable tree of spheres `C`, `fiberHomeomorph` sends
+the mark of a label `i` to the value at the point of `C` of the section `markSection i` of the
+universal curve. -/
+theorem fiberHomeomorph_mark (hC : C.IsStable) (i : L) :
+    (fiberHomeomorph hC (Quotient.mk _ (C.marking.point i)) : Moduli (Option L)) =
+      markSection i (C.toModuli hC) := by
+  ext q
+  rw [fiberHomeomorph_apply, coe_toFiber, coe_toModuli]
+  by_cases hq : ∃ k, q k = none
+  · obtain ⟨k, hk⟩ := hq
+    -- On a component `v` where the marks of the three old labels project injectively, the new
+    -- mark projects as the mark of `i`.
+    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
+    specialize hv (Quotient.mk _ (C.marking.point i))
+    have he : (fun m ↦ (q m).elim (C.pointTowardPoint v (Quotient.mk _ (C.marking.point i)))
+        (C.pointToward v)) = fun m ↦ C.pointToward v ((q m).getD i) := by
+      funext m
+      rw [pointTowardPoint_mk_marking_point]
+      cases q m <;> rfl
+    rw [C.crossRatios_addMark _ hv, he]
+    rw [he] at hv
+    by_cases hinj : Function.Injective fun m ↦ (q m).getD i
+    · rw [markSection_apply_of_injective i _ hinj, coe_toModuli]
+      exact (crossRatios_eq_crossRatioExtend (q := ⟨_, hinj⟩) hv).symm
+    · obtain ⟨a, b, ha, hb⟩ := q.exists_eq_none_eq_some_of_not_injective_getD hinj
+      have hab : a ≠ b := fun h ↦ by simp [h, hb] at ha
+      rw [markSection_apply_of_eq_none_of_eq_some i _ ha hb]
+      obtain rfl : a = k := q.injective (ha.trans hk.symm)
+      exact OnePoint.crossRatioExtend_eq_crossRatioOfPair hab (by simp [ha, hb]) hv
+  · -- A quadruple of old labels.
+    push Not at hq
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hq
+    rw [crossRatios_addMark_some, markSection_apply_of_injective i _ (by simpa using q'.injective),
+      coe_toModuli]
+    congr
+
+end FiberHomeomorph
 
 end TreeCurve
 

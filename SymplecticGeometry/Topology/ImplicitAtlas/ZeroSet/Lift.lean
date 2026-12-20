@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
-public import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 
 /-!
 # The thickening in a chart as an open part of the zero set in the model
@@ -16,18 +15,17 @@ model fibre `F`, `s` a section of `V` and `J` a finite set of indices of the atl
 extended chart `φ` of `B` at `b₀` and the trivialization of `V` at `b₀`, this file shows that the
 thickening in a chart is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b₀` in `range IB ×ˢ univ`, and lifts a
-chart of that zero set to a chart of the thickening `X_J`. For the half-space `𝓡∂ (d + 1)` that
-zero set is the one in the half-space `{(y, v) | 0 ≤ y₀}`, and for a boundaryless model it is the
-whole zero set of `f_J`; the charts of the atlas of `s` over the interior and over the boundary of
-`B` are built this way.
+chart of that zero set to a chart of the thickening `X_J`. For a boundaryless model that zero set
+is the whole zero set of `f_J`; for the half-space `𝓡∂ (d + 1)` it is the zero set of `f_J` in the
+half-space `{(y, v) | 0 ≤ y₀}` (`SectionThickeningIndex.zeroSetInChart_eq_halfSpace`, in
+`SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Transversality`). The charts of the atlas of
+`s` over the interior and over the boundary of `B` are built this way.
 
 ## Main declarations
 
 * `SectionThickeningIndex.zeroSetInChart`: the zero set of `f_J` in `range IB ×ˢ univ`.
 * `SectionThickeningIndex.zeroSetInChart_eq_of_boundaryless`: for a boundaryless model, it is the
   whole zero set of `f_J`.
-* `SectionThickeningIndex.zeroSetInChart_eq_halfSpace`: for `𝓡∂ (d + 1)`, it is the zero set of
-  `f_J` in the half-space `{(y, v) | 0 ≤ y₀}`.
 * `SectionThickeningIndex.thickeningInChart_subset_zeroSetInChart`: the thickening in a chart
   lies in it.
 * `SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`: it is an open subset of
@@ -47,13 +45,10 @@ whole zero set of `f_J`; the charts of the atlas of `s` over the interior and ov
 public section
 
 open Set Function Topology Bundle
-open scoped Manifold
 
 namespace SymplecticGeometry
 
 namespace SectionThickeningIndex
-
-section Model
 
 variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [TopologicalSpace HB]
   {IB : ModelWithCorners ℝ EB HB} {B : Type*} [TopologicalSpace B] [ChartedSpace HB B]
@@ -173,27 +168,6 @@ theorem liftZeroSetChart_thickeningChart_symm (q : thickeningInChart s J b₀) :
       e₀ (inclusion hT q) := by
   rw [liftZeroSetChart, OpenPartialHomeomorph.liftOpenEmbedding_apply,
     OpenPartialHomeomorph.coe_trans, IsOpenEmbedding.toOpenPartialHomeomorph_apply, comp_apply]
-
-end Model
-
-section HalfSpace
-
-variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
-  {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {V : B → Type*}
-  [TopologicalSpace (TotalSpace F V)] [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
-  [∀ b, TopologicalSpace (V b)] [FiberBundle F V]
-
-/-- For the half-space `𝓡∂ (d + 1)`, the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ` is its
-zero set in the half-space `{(y, v) | 0 ≤ y₀}`, written with the functional
-`euclideanHalfSpaceProdFunctional`. -/
-theorem zeroSetInChart_eq_halfSpace (s : (b : B) → V b)
-    (J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) (b₀ : B) :
-    zeroSetInChart s J b₀ =
-      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p ∧ thickenedSectionInChart s J b₀ p = 0} := by
-  ext p
-  simp [range_modelWithCornersEuclideanHalfSpace]
-
-end HalfSpace
 
 end SectionThickeningIndex
 
