@@ -21,7 +21,7 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
 
 * `ThickenedMap.restrictHom`: an arrow of thickened maps gives an arrow of their restrictions,
   with the same isomorphism of curves; it is functorial, so isomorphic thickened maps have
-  isomorphic restrictions (`ThickenedMap.IsIsomorphic.restrict`).
+  isomorphic restrictions (`ThickenedMap.isIsomorphic_restrict`).
 * `ThickenedMap.restrict_self` and `ThickenedMap.restrict_restrict`: restricting to all the data
   is the identity, and restricting twice is restricting once; both are equalities.
 * `ThickenedMap.restrict_smul`: the restriction of `γ • x` is `Finset.restrict₂ h γ` acting on the
@@ -30,8 +30,9 @@ thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
   of `x`, with the same isomorphism of curves. Such an isomorphism fixes the points of the charts
   of a datum of `A`, hence the points of the glued curve
   (`ThickenedMap.chartPoint_eq_chartPoint_iff`), hence the points of the charts of every datum
-  of `B`. So `x` has finite automorphism group exactly when its restriction has
-  (`ThickenedMap.finite_aut_restrict_iff`).
+  of `B`. It is inverse to `ThickenedMap.restrictHom`, so the endomorphism monoids of `x` and of
+  its restriction are isomorphic (`ThickenedMap.endRestrictMulEquiv`), and `x` has finite
+  automorphism group exactly when its restriction has (`ThickenedMap.finite_aut_restrict_iff`).
 
 ## References
 
@@ -147,17 +148,11 @@ theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedMap Jfam
         · exact hx α hαB :=
   (rfl)
 
-/-- The action of a family of elements of the groups of the data keeps the vanishing of a
-vector. -/
-theorem smul_e_eq_zero {x : ThickenedMap Jfam β B} {α : B} (hx : x.e α = 0)
-    (γ : (α : B) → α.val.Γ) : (γ • x).e α = 0 := by
-  rw [smul_e, hx, map_zero]
-
 /-- **Restriction commutes with the action**: the restriction of `γ • x` is the restriction of
 `γ` to `A` acting on the restriction of `x`. -/
 theorem restrict_smul (h : A ⊆ B) (γ : (α : B) → α.val.Γ) (x : ThickenedMap Jfam β B)
     (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
-    (γ • x).restrict h (fun α hα ↦ smul_e_eq_zero (hx α hα) γ) =
+    (γ • x).restrict h (fun α hα ↦ by simp [hx α hα]) =
       Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • x.restrict h hx :=
   (rfl)
 
@@ -207,7 +202,7 @@ theorem restrictHom_injective : Function.Injective (restrictHom (x := x) (y := y
       ← homToElements_restrictHom_hom (h := h) (hx := hx) (hy := hy) f', hff']))
 
 /-- Isomorphic thickened maps have isomorphic restrictions. -/
-theorem IsIsomorphic.restrict (hxy : IsIsomorphic x y) :
+theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
     IsIsomorphic (x.restrict h hx) (y.restrict h hy) :=
   let ⟨e⟩ := hxy
   ⟨(Groupoid.isoEquivHom _ _).symm (restrictHom h hx hy e.hom)⟩
@@ -240,16 +235,40 @@ theorem restrictHom_homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ 
     restrictHom h hx hx (homOfRestrictEnd hx hA f) = f :=
   hom_ext (Functor.Elements.Hom.ext (by simp))
 
+@[simp]
+theorem homOfRestrictEnd_restrictHom (hA : A.Nonempty) (f : x ⟶ x) :
+    homOfRestrictEnd hx hA (restrictHom h hx hx f) = f :=
+  restrictHom_injective (restrictHom_homOfRestrictEnd hA _)
+
+variable (h hx) in
+/-- **The endomorphisms of a thickened map are those of its restriction**, when `A` is not empty:
+`restrictHom` is an isomorphism of monoids from `End x` to `End (x.restrict h hx)`, with inverse
+`homOfRestrictEnd`. -/
+def endRestrictMulEquiv (hA : A.Nonempty) : End x ≃* End (x.restrict h hx) where
+  toFun f := .of (restrictHom h hx hx f.asHom)
+  invFun f := .of (homOfRestrictEnd hx hA f.asHom)
+  left_inv f := End.ext (homOfRestrictEnd_restrictHom hA f.asHom)
+  right_inv f := End.ext (restrictHom_homOfRestrictEnd hA f.asHom)
+  map_mul' f f' := End.ext (restrictHom_comp f'.asHom f.asHom)
+
+@[simp]
+theorem asHom_endRestrictMulEquiv (hA : A.Nonempty) (f : End x) :
+    (endRestrictMulEquiv h hx hA f).asHom = restrictHom h hx hx f.asHom :=
+  (rfl)
+
+@[simp]
+theorem asHom_endRestrictMulEquiv_symm (hA : A.Nonempty) (f : End (x.restrict h hx)) :
+    ((endRestrictMulEquiv h hx hA).symm f).asHom = homOfRestrictEnd hx hA f.asHom :=
+  (rfl)
+
 variable (h hx) in
 /-- **Restriction keeps the finiteness of the automorphism group**: if `A` is not empty, a
 thickened map has finite automorphism group exactly when its restriction to `A` has. -/
 theorem finite_aut_restrict_iff (hA : A.Nonempty) :
     Finite (Aut (x.restrict h hx)) ↔ Finite (Aut x) := by
-  rw [(Aut.isoEquiv.trans (Groupoid.isoEquivHom _ _)).finite_iff,
-    (Aut.isoEquiv.trans (Groupoid.isoEquivHom x x)).finite_iff]
-  exact ⟨fun _ ↦ Finite.of_injective _ (restrictHom_injective (h := h) (hx := hx) (hy := hx)),
-    fun _ ↦ Finite.of_injective _
-      (Function.LeftInverse.injective (restrictHom_homOfRestrictEnd (h := h) (hx := hx) hA))⟩
+  rw [(Aut.isoEquiv.trans ((Groupoid.isoEquivHom _ _).trans End.homEquiv.symm)).finite_iff,
+    (Aut.isoEquiv.trans ((Groupoid.isoEquivHom x x).trans End.homEquiv.symm)).finite_iff]
+  exact (endRestrictMulEquiv h hx hA).toEquiv.finite_iff.symm
 
 end ThickenedMap
 
