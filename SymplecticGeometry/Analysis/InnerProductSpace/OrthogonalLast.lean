@@ -48,8 +48,9 @@ theorem map_orthogonalLastEquivOfBasis :
 
 /-- The continuous linear equivalence `F × ℝ ≃L[ℝ] E` that sends `(x, t)` to
 `b.orthogonalLastEquivOfBasis e x` plus `t` times the last vector of `b`
-(`OrthonormalBasis.prodEquivOfBasis_apply`). It sends `(e i, 0)` to `b i.castSucc` and `(0, 1)` to
-the last vector of `b` (`OrthonormalBasis.map_prodEquivOfBasis`). It is Tau Ceti's
+(`OrthonormalBasis.prodEquivOfBasis_apply`). It sends `(e i, 0)` to `b i.castSucc`
+(`OrthonormalBasis.prodEquivOfBasis_apply_basis`) and `(0, 1)` to the last vector of `b`
+(`OrthonormalBasis.map_prodEquivOfBasis`). It is Tau Ceti's
 `TauCeti.orthogonalLineEquiv` after `b.orthogonalLastEquivOfBasis e` on the first factor. -/
 noncomputable def prodEquivOfBasis : (F × ℝ) ≃L[ℝ] E :=
   ((b.orthogonalLastEquivOfBasis e).prodCongr (ContinuousLinearEquiv.refl ℝ ℝ)).trans
@@ -59,6 +60,12 @@ noncomputable def prodEquivOfBasis : (F × ℝ) ≃L[ℝ] E :=
 theorem prodEquivOfBasis_apply (x : F) (t : ℝ) :
     b.prodEquivOfBasis e (x, t) = b.orthogonalLastEquivOfBasis e x + t • b (Fin.last n) := by
   simp [prodEquivOfBasis]
+
+/-- `b.prodEquivOfBasis e` sends `(e i, 0)` to `b i.castSucc`. It is not `@[simp]`, since `simp`
+proves it from `OrthonormalBasis.prodEquivOfBasis_apply`. -/
+theorem prodEquivOfBasis_apply_basis (i : Fin n) :
+    b.prodEquivOfBasis e (e i, 0) = b i.castSucc := by
+  simp
 
 theorem map_prodEquivOfBasis :
     ((e.prod (Basis.singleton (Fin 1) ℝ)).reindex finSumFinEquiv).map
