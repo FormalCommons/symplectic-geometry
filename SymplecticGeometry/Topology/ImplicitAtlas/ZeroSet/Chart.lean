@@ -18,9 +18,6 @@ point `b₀` of `B`, the extended chart `φ = extChartAt IB b₀` and the trivia
 
 ## Main declarations
 
-* `SectionThickeningIndex.contMDiffAt_trivialization_thickenedSection`: in any trivialization `e`
-  of the atlas of `V` whose base set contains `b`, the fibre coordinate of `s_I` is `Cⁿ` at
-  `(b, v)` when `s` is `Cⁿ` at `b` and `b ∈ U_α` for every `α ∈ I`.
 * `SectionThickeningIndex.thickenedSectionInChart s I b₀`: the map
   `f_I(y, v) = (e ⟨φ⁻¹ y, s_I (φ⁻¹ y, v)⟩).2` from `EB × ∏_(α ∈ I) ℝ^{n_α}` to `F`.
 * `SectionThickeningIndex.contDiffWithinAt_thickenedSectionInChart`: `f_I` is `Cⁿ` within
@@ -63,25 +60,6 @@ variable {EB HB : Type*} [NormedAddCommGroup EB] [NormedSpace ℝ EB] [Topologic
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] [VectorBundle ℝ F V] {s : (b : B) → V b}
   {I : Finset (SectionThickeningIndex IB F V)}
 
-/-! ### The thickened section in a trivialization -/
-
-/-- If `s` is `Cⁿ` at `b`, for some `n ≤ ∞`, and `b ∈ U_α` for every `α ∈ I`, then in every
-trivialization `e` of the atlas of the `Cⁿ` vector bundle `V` whose base set contains `b`, the fibre
-coordinate of the thickened section is `Cⁿ` at every point `(b, v)`. -/
-theorem contMDiffAt_trivialization_thickenedSection {n : WithTop ℕ∞} (hn : n ≤ ∞)
-    [ContMDiffVectorBundle n F V IB] (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
-    {p : B × ((α : I) → Obstruction α.val)} (he : p.1 ∈ e.baseSet)
-    (hb : ∀ α : I, p.1 ∈ α.val.domain)
-    (hs : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
-    ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) n
-      (fun q ↦ (e ⟨q.1, thickenedSection s I q⟩).2) p := by
-  have h : ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (IB.prod 𝓘(ℝ, F)) n
-      (fun q : B × ((α : I) → Obstruction α.val) ↦ TotalSpace.mk' F q.1 (thickenedSection s I q))
-      p :=
-    contMDiffAt_totalSpace_iff.2
-      ⟨contMDiffAt_fst, contMDiffAt_trivializationAt_thickenedSection hn hb hs⟩
-  exact ((e.contMDiffAt_iff (e.mem_source.2 he)).1 h).2
-
 /-! ### The thickened section in a chart -/
 
 variable (s I) in
@@ -105,9 +83,8 @@ theorem thickenedSectionInChart_eq_zero_iff {b₀ : B} {q : EB × ((α : I) → 
     (he : (extChartAt IB b₀).symm q.1 ∈ (trivializationAt F V b₀).baseSet) :
     thickenedSectionInChart s I b₀ q = 0 ↔
       thickenedSection s I ((extChartAt IB b₀).symm q.1, q.2) = 0 := by
-  rw [thickenedSectionInChart_apply,
-    ← (trivializationAt F V b₀).linearEquivAt_apply (R := ℝ) _ he, map_eq_zero_iff _
-      ((trivializationAt F V b₀).linearEquivAt ℝ _ he).injective]
+  rw [thickenedSectionInChart_apply]
+  exact (trivializationAt F V b₀).snd_apply_eq_zero_iff ℝ he
 
 /-- **The thickened section in a chart is `Cⁿ`.** Let `B` be a `Cⁿ` manifold and `V` a `Cⁿ` vector
 bundle, for some `n ≤ ∞`. At a point `(y, v)` with `y ∈ φ.target`, `φ⁻¹ y` in the base set of the
@@ -152,6 +129,7 @@ def thickeningInChart (b₀ : B) : Set (EB × ((α : I) → Obstruction α.val))
 omit [VectorBundle ℝ F V] in
 /-- A point `(y, v)` lies in the thickening in a chart when `y ∈ φ.target`, `φ⁻¹ y` lies in the
 base set of the trivialization and in every `U_α`, and `f_I` vanishes at `(y, v)`. -/
+@[simp]
 theorem mem_thickeningInChart {b₀ : B} {q : EB × ((α : I) → Obstruction α.val)} :
     q ∈ thickeningInChart s I b₀ ↔ q.1 ∈ (extChartAt IB b₀).target ∧
       (extChartAt IB b₀).symm q.1 ∈ (trivializationAt F V b₀).baseSet ∧
@@ -168,6 +146,7 @@ def thickeningChartSource (b₀ : B) : Set (thickening s I) :=
 omit [VectorBundle ℝ F V] in
 /-- A point of `X_I` lies in `thickeningChartSource s I b₀` when its base point lies in the source
 of the chart and in the base set of the trivialization. -/
+@[simp]
 theorem mem_thickeningChartSource {b₀ : B} {x : thickening s I} :
     x ∈ thickeningChartSource s I b₀ ↔
       x.val.1 ∈ (extChartAt IB b₀).source ∧ x.val.1 ∈ (trivializationAt F V b₀).baseSet :=
