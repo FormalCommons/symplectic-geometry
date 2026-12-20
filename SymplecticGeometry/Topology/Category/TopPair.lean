@@ -33,6 +33,10 @@ pairs.
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
+* `TopPair.Homotopy.ofHomotopyFstOfLift`: a homotopy of the maps of ambient spaces of two maps
+  of pairs `P ⟶ Q`, with a lift of its restriction to the subspace of `P` through the embedding
+  of `Q`, is a homotopy of maps of pairs, which is that homotopy on ambient spaces
+  (`TopPair.Homotopy.ofHomotopyFstOfLift_fst`). The two constructors below are its cases.
 * `TopPair.Homotopy.ofHomotopyFst`: a homotopy of the maps of ambient spaces of two maps of pairs
   `P ⟶ (X, A)` that keeps the subspace of `P` inside `A` is a homotopy of maps of pairs, which is
   that homotopy on ambient spaces (`TopPair.Homotopy.ofHomotopyFst_fst`). It follows Tau Ceti's
@@ -181,25 +185,46 @@ theorem isoOfSubsetRange_hom_ofSubset {X : TopCat.{w}} {A : Set X}
     (isoOfSubsetRange (ofSubset A)).hom = ofSubsetMap (𝟙 X) h :=
   hom_ext_of_fst _ ((isoOfSubsetRange_hom_fst _).trans (ofSubsetMap_fst (𝟙 X) h).symm)
 
-variable {P : TopPair.{w}} {X : TopCat.{w}} {A : Set X}
+variable {P : TopPair.{w}}
+
+/-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ Q`, together with
+a lift `G` of its restriction to the subspace of `P` through the embedding of `Q`, is a homotopy of
+maps of pairs, which is `F` on ambient spaces and `G` on subspaces. -/
+def Homotopy.ofHomotopyFstOfLift {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) : Homotopy φ ψ where
+  fst := F
+  snd :=
+    { toFun := G
+      continuous_toFun := by
+        rw [Q.isEmbedding_map.isInducing.continuous_iff, Function.comp_def, funext hG]
+        fun_prop
+      map_zero_left p := Q.isEmbedding_map.injective <| (hG _).trans
+        ((F.apply_zero _).trans (Hom.w_apply φ p).symm)
+      map_one_left p := Q.isEmbedding_map.injective <| (hG _).trans
+        ((F.apply_one _).trans (Hom.w_apply ψ p).symm) }
+  w := by
+    ext ⟨x, τ⟩
+    exact (hG (τ.down, x)).symm
+
+/-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFstOfLift F G hG` is `F`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFstOfLift_fst {Q : TopPair.{w}} {φ ψ : P ⟶ Q}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom) (G : unitInterval × P.snd → Q.snd)
+    (hG : ∀ p, Q.map (G p) = F (p.1, P.map p.2)) :
+    (Homotopy.ofHomotopyFstOfLift F G hG).fst = F :=
+  (rfl)
+
+variable {X : TopCat.{w}} {A : Set X}
 
 /-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (X, A)` that
 keeps the subspace of `P` inside `A` at every time is a homotopy of maps of pairs; on the
 subspace of `P` it is `F` restricted. -/
 def Homotopy.ofHomotopyFst {φ ψ : P ⟶ ofSubset A}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
-    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ where
-  fst := F
-  snd :=
-    { toFun p := ⟨F (p.1, P.map p.2), hF p.1 p.2⟩
-      continuous_toFun := (F.continuous.comp
-        (continuous_fst.prodMk (P.map.hom.continuous.comp continuous_snd))).subtype_mk _
-      map_zero_left s := Subtype.ext <| (F.apply_zero _).trans (Hom.w_apply φ s).symm
-      map_one_left s := Subtype.ext <| (F.apply_one _).trans (Hom.w_apply ψ s).symm }
-  -- Both sides send `(s, t)` to `F (t, s)`: the second homotopy is `F` on the subspace.
-  w := by
-    ext p
-    rfl
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ :=
+  -- The embedding of `(X, A)` is `Subtype.val`, so the lift is `F` with its value in `A`.
+  ofHomotopyFstOfLift F (fun p ↦ ⟨_, hF p.1 p.2⟩) fun _ ↦ rfl
 
 /-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFst F hF` is `F`. -/
 @[simp]
@@ -226,20 +251,9 @@ nested subsets `s ⊆ t` of `X`, that keeps the subspace of `P` inside `s` at ev
 homotopy of maps of pairs; on the subspace of `P` it is `F` restricted. -/
 def Homotopy.ofHomotopyFstOfInclusion {φ ψ : P ⟶ ofInclusion hst}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
-    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s) : Homotopy φ ψ where
-  fst := F
-  snd :=
-    { toFun p := ⟨(F (p.1, P.map p.2)).val, hF p.1 p.2⟩
-      continuous_toFun := (continuous_subtypeVal.comp (F.continuous.comp
-        (continuous_fst.prodMk (P.map.hom.continuous.comp continuous_snd)))).subtype_mk _
-      map_zero_left p := Subtype.ext (congrArg Subtype.val
-        ((F.apply_zero _).trans (Hom.w_apply φ p).symm) :)
-      map_one_left p := Subtype.ext (congrArg Subtype.val
-        ((F.apply_one _).trans (Hom.w_apply ψ p).symm) :) }
-  -- Both sides send `(p, τ)` to `F (τ, p)`, since the embedding of `(t, s)` is `Set.inclusion`.
-  w := by
-    ext p
-    rfl
+    (hF : ∀ (τ : unitInterval) (p : P.snd), (F (τ, P.map p)).val ∈ s) : Homotopy φ ψ :=
+  -- The embedding of `(t, s)` is `Set.inclusion`, so the lift is `F` with its value in `s`.
+  ofHomotopyFstOfLift F (fun p ↦ ⟨_, hF p.1 p.2⟩) fun _ ↦ rfl
 
 /-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFstOfInclusion F hF` is `F`. -/
 @[simp]
