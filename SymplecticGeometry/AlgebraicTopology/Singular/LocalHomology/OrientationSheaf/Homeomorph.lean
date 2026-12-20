@@ -71,6 +71,9 @@ sections, `orientationSheafPushforwardIso_hom_app_kRestrict`, for the compact se
 identification `orientationSheafStalkLocalHomologyIso` of the stalks with local homology, the
 stalk isomorphism at `x` as the map `Hₙ(M, M ∖ {x}) → Hₙ(N, N ∖ {f x})` of `f`
 (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafStalkLocalHomologyIso_hom`).
+For `M = N` and a point fixed by `f`, the stalk isomorphism followed by the identification of the
+stalks at `f x = x` is read in the same way as the endomorphism of `Hₙ(M, M ∖ {x})` that `f`
+induces (`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_stalkLocalHomologyIso_hom`).
 
 ## References
 

@@ -82,6 +82,17 @@ It is natural under homeomorphisms `e : M → M'` of spaces charted on the same 
 (`SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`):
 checked on germs over the preimages `e⁻¹ V`, which suffice at `z`, this is
 `orientationSheafBoundaryMap_germ_homeomorph`.
+For a homeomorphism `e : M → M` fixing a boundary point `z`, the stalk isomorphism of `e` followed
+by the identification of the stalks at `e z = z` is thus an endomorphism of the stalk at `z` that
+`orientationSheafStalkIso` carries to the same endomorphism for the restriction `∂M ≃ₜ ∂M` of `e`
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_comp_orientationSheafStalkIso_hom`).
+On the manifold `∂M` without boundary, that one is the map of `Hₙ(∂M, ∂M ∖ {z}; k)` induced by
+the restriction, so the first is multiplication by an integer exactly when this map of local
+homology is
+(`orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary`).
+For a space charted on the model space `SymplecticGeometry.HalfSpaceOrSelf N` of any dimension
+`N`, whose boundary points exist only for `N ≥ 1`, the degree is `N - 1`
+(`orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_eq_zsmul_iff`).
 
 At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
 `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
@@ -153,6 +164,9 @@ transport by `e` at interior points in local homology
   `orientationSheafBoundaryMap` does.
 * `SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`:
   `orientationSheafStalkIso` is natural under homeomorphisms.
+* `orientationSheafStalkIsoOfIsHomeomorph_hom_comp_eqToHom_eq_zsmul_iff_of_mem_boundary`
+  and its form for `HalfSpaceOrSelf N`: a homeomorphism fixing a boundary point acts on the stalk
+  there by an integer exactly when its restriction to `∂M` acts so on the local homology of `∂M`.
 * `SymplecticGeometry.orientationSheaf_shortExact`: the short exact sequence
   `0 ⟶ 𝔬_rel ⟶ 𝔬_M ⟶ i_* 𝔬_∂M ⟶ 0` of orientation sheaves.
 
@@ -1076,18 +1090,6 @@ section HalfSpaceOrSelf
 
 variable (k : Type w) [Ring k] {M : Type w} [TopologicalSpace M] [T2Space M] {N : ℕ}
   [ChartedSpace (HalfSpaceOrSelf.{w} N) M]
-
-omit [T2Space M] in
-/-- A space charted on the model space `HalfSpaceOrSelf N` of dimension `N` has no boundary
-points when `N = 0`. -/
-theorem ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf
-    (z : (modelWithCornersHalfSpaceOrSelf.{w} N).boundary M) : N ≠ 0 := by
-  rintro rfl
-  have hi : (modelWithCornersHalfSpaceOrSelf.{w} 0).IsInteriorPoint (z : M) := by
-    rw [ModelWithCorners.IsInteriorPoint, extChartAt_coe, Function.comp_apply,
-      modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff]
-    exact Or.inl rfl
-  exact (ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint _).1 hi z.property
 
 /-- For a space `M` charted on the model space `HalfSpaceOrSelf N` of dimension `N`, at a boundary
 point `z` fixed by a homeomorphism `e : M → M`, the endomorphism of the stalk at `z` of the
