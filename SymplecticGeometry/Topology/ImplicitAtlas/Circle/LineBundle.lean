@@ -315,6 +315,16 @@ theorem lineBundleMap_eq_lineBundleMapEquiv (f : P ⟶ Q)
   obtain ⟨x, z, rfl⟩ := AssociatedBundle.exists_mk w
   rw [lineBundleMap_mk, lineBundleMapEquiv_mk]
 
+/-- The map of Borel line bundles sends the zero vector over `b` to the zero vector over
+`orbitSpaceMap f b`: it commutes with the zero sections. -/
+@[simp]
+theorem lineBundleMap_zeroSection (f : P ⟶ Q)
+    (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
+    lineBundleMap f (zeroSection (ULift.{u} ℂ) (lineBundle P) b) =
+      zeroSection (ULift.{u} ℂ) (lineBundle Q) (orbitSpaceMap f b) :=
+  (lineBundleMap_eq_lineBundleMapEquiv f _).trans
+    (congrArg (TotalSpace.mk (orbitSpaceMap f b)) (map_zero (lineBundleMapEquiv f b)))
+
 /-- The map of Borel line bundles is continuous. -/
 theorem continuous_lineBundleMap (f : P ⟶ Q) : Continuous (lineBundleMap f) := by
   rw [lineBundleMap_def]
