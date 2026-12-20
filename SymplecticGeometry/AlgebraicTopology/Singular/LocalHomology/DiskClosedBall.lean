@@ -33,9 +33,9 @@ local orientation at the centre of the standard orientation of `ℝᵐ⁺¹`
 (`TauCeti.HomologicalOrientation.euclideanSpace`), pulled back to `U` and carried to `B` by `ι`
 (`TauCeti.localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`). The
 proof pushes both sides forward to `Hₘ₊₁(ℝᵐ⁺¹, ℝᵐ⁺¹ ∖ {0}; ℤ)` by the inclusion `B → ℝᵐ⁺¹`,
-which is injective on local homology at the centre since `U` is open in both. There, the disc
-pair followed by the inclusion is Tau Ceti's inclusion `TauCeti.diskBoundaryPairToComplZero`
-followed by the relabelling of the coordinates
+which is injective on local homology at the centre since `B` is a neighbourhood of it. There,
+the disc pair followed by the inclusion is Tau Ceti's inclusion
+`TauCeti.diskBoundaryPairToComplZero` followed by the relabelling of the coordinates
 `EuclideanSpace ℝ (ULift (Fin (m + 1))) ≃ EuclideanSpace ℝ (Fin (m + 1))`; the disc generator
 goes to Tau Ceti's standard generator
 (`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ`), and the
@@ -151,17 +151,9 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   set R := ModuleCat.of ℤ (ULift.{0} ℤ)
   set U : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1))) := ⟨ball 0 1, isOpen_ball⟩
   set c : U := ⟨0, mem_ball_self one_pos⟩
-  have hι : IsOpenEmbedding (inclusion ball_subset_closedBall : U → closedBall _ 1) :=
-    .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, EuclideanSpace ℝ (Fin (m + 1))) :=
     ⟨Subtype.val, continuous_subtypeVal⟩
   have hpre : j ⁻¹' {0} ⊆ {inclusion ball_subset_closedBall c} := fun _ hw ↦ Subtype.ext hw
-  have h1 : (localHomologyIsoOfIsOpenEmbedding R hι c (m + 1)).hom ≫
-      localHomologyMap R j hpre (m + 1) =
-      (localHomologyIsoOfIsOpenEmbedding R U.isOpenEmbedding' c (m + 1)).hom := by
-    rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
-      localHomologyMap_comp]
-    exact localHomologyMap_congr R rfl _ _
   have hpair : (diskBoundaryPairIsoClosedBall (m + 1)).hom ≫
       TopPair.ofSubsetMap (TopCat.ofHom j) (B' := ({0} : Set (EuclideanSpace ℝ (Fin (m + 1))))ᶜ)
         ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2
@@ -188,19 +180,20 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
       hpair, TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply,
       singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ,
       HomologicalOrientation.coe_euclideanSpace_succ_apply_zero]
-  -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `U` is open in
-  -- both.
-  have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) := by
-    have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
-      (j := ⟨_, hι.continuous⟩) hι j U.isOpenEmbedding' c hpre (m + 1)
-    exact (ModuleCat.mono_iff_injective _).1 inferInstance
+  -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `B` is a
+  -- neighbourhood of it.
+  have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) :=
+    (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
+      (isIso_localHomologyMap_subtypeVal_of_mem_nhds R
+        (closedBall_mem_nhds_of_mem (mem_ball_self one_pos)) hpre (m + 1)))
   refine hinj (h2.trans ?_)
+  -- The rewrite closes the goal by `rfl`: the centre `c` of `U` is `⟨0, _⟩`, so its value in
+  -- `ℝᵐ⁺¹` is `0` by definition; the local orientations at `c` and at `0` cannot be rewritten into
+  -- each other, as their types differ.
   rw [HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,
-    ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h1]
-  simp only [R, Iso.inv_hom_id, ConcreteCategory.id_apply]
-  -- The centre `c` of `U` is `⟨0, _⟩`, so its value in `ℝᵐ⁺¹` is `0` by definition; the local
-  -- orientations at `c` and at `0` cannot be rewritten into each other, as their types differ.
-  rfl
+    localHomologyIsoOfIsOpenEmbedding_hom,
+    localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply R
+      U.isOpenEmbedding' c j _ (fun _ ↦ rfl)]
 
 /-- **The disc generator is the relative fundamental class of the closed unit ball.** Let
 `B = closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `U` be the open unit ball, oriented

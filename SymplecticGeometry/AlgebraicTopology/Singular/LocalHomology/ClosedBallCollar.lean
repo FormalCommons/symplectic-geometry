@@ -11,6 +11,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Radial
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 public import TauCeti.Topology.Homeomorph.Action
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 
 /-!
@@ -35,8 +36,8 @@ is the hypothesis of
 for `[B, ∂B]` and this collar.
 
 Both sides are compared after the inclusion `j : B → E`, which is injective on local homology at
-a point of the open ball, since `U` is open in both (Tau Ceti's
-`TauCeti.isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp`).
+a point of the open ball, since `B` is a neighbourhood of it
+(`TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`).
 
 * On the left, `[B, ∂B]` restricts to the local orientation of `U` at the point
   (`TauCeti.HomologicalOrientation.localHomologyRestriction_fundamentalClassRel`), and `j` carries
@@ -271,25 +272,17 @@ theorem localHomologyRestriction_fundamentalClassRel_closedBall_eq_collarCrossDe
       range (inclusion (ball_subset_closedBall : ball (0 : E) 1 ⊆ closedBall 0 1)) :=
     singleton_subset_iff.2 (notMem_compl_iff.1
       (isCollar_closedBallComplCollar.apply_half_notMem _))
-  -- The inclusion `B → E` is injective on local homology at a point of the open ball, since the
-  -- open ball is open in both.
-  have hinj : ∀ (q : closedBall (0 : E) 1)
-      (_ : ({q} : Set (closedBall (0 : E) 1)) ⊆
-        range (inclusion (ball_subset_closedBall : ball (0 : E) 1 ⊆ closedBall 0 1))),
+  -- The inclusion `B → E` is injective on local homology at a point of the open ball, since `B`
+  -- is a neighbourhood of it.
+  have hinj : ∀ q : closedBall (0 : E) 1, (q : E) ∈ ball (0 : E) 1 →
       Function.Injective (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
         (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : E) 1, E))
-        (S := {q}) (T := {(q : E)}) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)) := by
-    intro q hq
-    obtain ⟨x, rfl⟩ := hq rfl
-    have hι : IsOpenEmbedding (inclusion (ball_subset_closedBall :
-        ball (0 : E) 1 ⊆ closedBall 0 1)) :=
-      .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
-    have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp
-      (ModuleCat.of ℤ (ULift.{0} ℤ)) (j := ⟨_, hι.continuous⟩) hι
-      ⟨Subtype.val, continuous_subtypeVal⟩ isOpen_ball.isOpenEmbedding_subtypeVal x
-      (fun _ h ↦ Subtype.ext h) (n + 1 + 1)
-    exact (ModuleCat.mono_iff_injective _).1 inferInstance
-  refine hinj _ hq
+        (S := {q}) (T := {(q : E)}) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)) := fun _ hq ↦
+    (ModuleCat.mono_iff_injective _).1 (@IsIso.mono_of_iso _ _ _ _ _
+      (isIso_localHomologyMap_subtypeVal_of_mem_nhds (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (closedBall_mem_nhds_of_mem hq) (fun _ h ↦ Subtype.ext h) (n + 1 + 1)))
+  obtain ⟨x, hx⟩ := hq rfl
+  refine hinj _ (hx ▸ x.property)
     ((localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel_closedBall
       hq).trans ?_)
   rw [localHomologyMap_subtypeVal_collarCrossDepthClass_closedBallComplCollar]
