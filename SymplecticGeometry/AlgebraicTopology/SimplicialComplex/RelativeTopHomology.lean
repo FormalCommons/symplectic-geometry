@@ -9,7 +9,6 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import TauCeti.Algebra.Homology.ModuleCat.HomologyOfDEqZero
-import TauCeti.Algebra.Category.ModuleCat.Basic
 
 /-!
 # Relative top cycles as top-degree relative homology
@@ -49,8 +48,6 @@ the incoming differential vanishes, is read off from the cycles by Tau Ceti's
   `PreAbstractSimplicialComplex.mem_range_relativeTopCyclesToRelativeChain_iff`: a relative top
   cycle is determined by its class, and the classes of the relative top cycles are exactly the
   relative `k`-chains that are cycles.
-* `PreAbstractSimplicialComplex.relativeOrderedSimplicialChainComplex_d_succ_eq_zero`: the
-  differential into degree `k` vanishes, since `K` has no cells in degree `k + 1`.
 * `PreAbstractSimplicialComplex.homologyπ_eq_relativeTopCyclesEquivHomology`: the image of a
   relative top cycle is the homology class of the cycle given by its class as a relative chain.
 
@@ -136,11 +133,7 @@ theorem eq_of_mk_map_inclusion_eq (hKA : K ≤ A.toPreAbstractSimplicialComplex)
         Submodule.Quotient.mk ⟨_, hb⟩) : a = b := by
   rw [Submodule.Quotient.eq, supportedOn_pseudomanifoldBoundary_eq_bot, Submodule.comap_bot,
     LinearMap.mem_ker, Submodule.subtype_apply, Submodule.coe_sub, sub_eq_zero] at h
-  have hinj := orderedSimplicialChainComplexMap_inclusion_f_injective R
-    (addSingletons_le_iff.mpr hKA) k
-  rw [orderedSimplicialChainComplexMap_f,
-    ModuleCat.hom_eqToHom_comp_ofHom_comp_eqToHom_injective_iff] at hinj
-  exact hinj h
+  exact map_inclusion_injective (addSingletons_le_iff.mpr hKA) k h
 
 /-- Two relative top cycles with the same class as relative chains are equal. -/
 theorem relativeTopCyclesToRelativeChain_injective (hKA : K ≤ A.toPreAbstractSimplicialComplex)
@@ -182,20 +175,6 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
     rw [relativeTopCyclesToRelativeChain_apply] at hw
     exact eq_of_mk_map_inclusion_eq hKA _ _ hw ▸ w.property
 
-/-- The relative ordered chain complex of the pair `(K, K.pseudomanifoldBoundary k)` has no
-nonzero chain in degree `k + 1` when `K` has no face with more than `k + 1` vertices, so its
-differential into degree `k` vanishes. -/
-theorem relativeOrderedSimplicialChainComplex_d_succ_eq_zero {k : ℕ}
-    (hk : ∀ σ ∈ K, σ.card ≤ k + 1) :
-    (relativeOrderedSimplicialChainComplex A R K (K.pseudomanifoldBoundary k)).d (k + 1) k =
-      0 := by
-  rw [relativeOrderedSimplicialChainComplex_d]
-  refine ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun x ↦ ?_))
-  have hx : x = 0 := Subtype.ext <| (Submodule.mem_bot R).mp <|
-    supportedOn_eq_bot (K := A) (R := R) (M := K) (n := k + 1)
-      (fun σ hσ hc ↦ by have := hk σ hσ; omega) ▸ x.property
-  simp [hx]
-
 /-- The relative top cycles of `K`, as a pseudomanifold of dimension `k` inside an abstract
 simplicial complex `A`, are the homology in degree `k` of the relative ordered chain complex of
 the pair `(K, K.pseudomanifoldBoundary k)` in `A`, provided that `K` has no face with more than
@@ -210,7 +189,9 @@ def relativeTopCyclesEquivHomology (hKA : K ≤ A.toPreAbstractSimplicialComplex
     (HomologicalComplex.homologyEquivOfIncomingDEqZero _ (by simp) rfl
       -- The module in degree `k` is by definition the module of relative `k`-chains.
       (LinearEquiv.refl R (RelativeOrderedSimplicialChain A R K (K.pseudomanifoldBoundary k) k))
-      (relativeOrderedSimplicialChainComplex_d_succ_eq_zero hk)
+      (relativeOrderedSimplicialChainComplex_d_succ_eq_zero R K _ fun σ hσ hc ↦ by
+        have := hk σ hσ
+        omega)
       (Submodule.ext fun y ↦ ⟨fun ⟨x, hx, hxy⟩ ↦
         hxy ▸ (mem_range_relativeTopCyclesToRelativeChain_iff hKA x).mpr hx,
         fun hy ↦ ⟨y, (mem_range_relativeTopCyclesToRelativeChain_iff hKA y).mp hy, rfl⟩⟩)).symm
