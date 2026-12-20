@@ -132,17 +132,9 @@ private theorem bijective_pullbackCupRestrict_iUnion_aux {ι : Type w} {V : ι �
       (hA'.conePointUniqueUpToIso hB).hom := hB.hom_ext fun i ↦ by
     rw [IsLimit.conePointUniqueUpToIso_hom_comp]
     ext a
-    -- Tau Ceti states the naturality with the inclusion of pairs written as `ofInclusionMap`.
-    have hi : TopPair.ofInclusionMap (inter_subset_left : π ⁻¹' s i.as ∩ Z ⊆ π ⁻¹' s i.as)
-        inter_subset_left (ContinuousMap.inclusion (preimage_mono (le_iSup s i.as)))
-        (fun _ hx ↦ ⟨le_iSup s i.as hx.1, hx.2⟩) =
-          TopPair.ofInclusionInclusion inter_subset_left inter_subset_left
-            (inter_subset_inter_left _ (preimage_mono (le_iSup s i.as)))
-            (preimage_mono (le_iSup s i.as)) :=
-      TopPair.eq_ofInclusionInclusion _ _ _
-        fun x ↦ congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply _ _ x)
     have hn := pullbackCupRestrict_naturality π Z M (le_iSup s i.as) h u a
-    rw [hi] at hn
+    rw [← TopPair.ofInclusionInclusion_def _ _
+      (inter_subset_inter_left _ (preimage_mono (le_iSup s i.as)))] at hn
     exact hn.symm
   have : IsIso (ModuleCat.ofHom (pullbackCupRestrict π Z M (⨆ i, s i : Opens Y) n p m h u)) := by
     rw [he]
