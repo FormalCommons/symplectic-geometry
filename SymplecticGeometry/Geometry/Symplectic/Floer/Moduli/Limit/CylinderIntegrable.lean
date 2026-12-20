@@ -64,23 +64,20 @@ theorem eventually_integrableOn_floerEnergyDensity_Ici_prod_Icc (hω : ω.IsClos
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
         (x.cylinderMap i)) (Ici s₀ ×ˢ Icc 0 1) := by
   set v := (x.orbit i.succ).1
-  have hσ : ω.IsSymplectic := ⟨hω, (σ.tames (simplexVertexPt n 0)).isNondegenerate⟩
-  have hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry (-σ.vertexH v)) :=
-    (σ.contMDiff_uncurry_vertexH v).neg
-  have hX := hσ.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry (n := 2) (by simp)
-    (hH.of_le (by simp))
+  have hσ : ω.IsSymplectic := ⟨hω, σ.isNondegenerate⟩
   obtain ⟨a, ha⟩ := eventually_atTop.1 ((x.eventually_isComplexLinearMap_perturbedMFDeriv_atTop
     i).and (x.eventually_floerEnergyDensity_eq_atTop i))
   filter_upwards [eventually_ge_atTop a] with s₀ hs₀
   refine (integrableOn_floerEnergyDensity_Ici_prod_Icc hσ (H := -σ.vertexH v)
-    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, JHSimplex.vertexH_def, σ.periodic])
-    (fun t ↦ hH.comp (contMDiff_const.prodMk contMDiff_id) |>.of_le (by simp))
-    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le one_le_two))
-    hX (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
+    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
+    (fun t ↦ ((σ.contMDiff_uncurry_vertexH v).neg.comp (contMDiff_const.prodMk contMDiff_id)).of_le
+      (by simp))
+    (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
+    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
+    (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
     (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
-      ).continuousOn.mono
-      (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ hσ.isNondegenerate.tames_iff.1 (by rw [JHSimplex.vertexJ_def]; exact σ.tames _))
+      ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ hσ.isNondegenerate v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t _ ↦ (ha s (hs₀.trans hs)).1 t) (x.orbit i.succ).2.1
     (x.tendsto_cylinderLoops_atTop i)).congr_fun
@@ -96,23 +93,20 @@ theorem eventually_integrableOn_floerEnergyDensity_Iic_prod_Icc (hω : ω.IsClos
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
         (x.cylinderMap i)) (Iic s₀ ×ˢ Icc 0 1) := by
   set v := (x.orbit i.castSucc).1
-  have hσ : ω.IsSymplectic := ⟨hω, (σ.tames (simplexVertexPt n 0)).isNondegenerate⟩
-  have hH : ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (uncurry (-σ.vertexH v)) :=
-    (σ.contMDiff_uncurry_vertexH v).neg
-  have hX := hσ.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry (n := 2) (by simp)
-    (hH.of_le (by simp))
+  have hσ : ω.IsSymplectic := ⟨hω, σ.isNondegenerate⟩
   obtain ⟨a, ha⟩ := eventually_atBot.1 ((x.eventually_isComplexLinearMap_perturbedMFDeriv_atBot
     i).and (x.eventually_floerEnergyDensity_eq_atBot i))
   filter_upwards [eventually_le_atBot a] with s₀ hs₀
   refine (integrableOn_floerEnergyDensity_Iic_prod_Icc hσ (H := -σ.vertexH v)
-    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, JHSimplex.vertexH_def, σ.periodic])
-    (fun t ↦ hH.comp (contMDiff_const.prodMk contMDiff_id) |>.of_le (by simp))
-    (isCompleteVectorField_timeDependentSuspensionField_of_compactSpace (hX.of_le one_le_two))
-    hX (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
+    (fun t ↦ by rw [Pi.neg_apply, Pi.neg_apply, σ.periodic_vertexH v t])
+    (fun t ↦ ((σ.contMDiff_uncurry_vertexH v).neg.comp (contMDiff_const.prodMk contMDiff_id)).of_le
+      (by simp))
+    (σ.isCompleteVectorField_timeDependentSuspensionField_neg_vertexH v)
+    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH v).of_le (by simp))
+    (J := fun _ ↦ (σ.vertexJ v).almostComplexStructureAt)
     (fun y ↦ (Floer.contDiffOn_almostComplexInChartAt_const (σ.vertexJ v) y (n := 0)
-      ).continuousOn.mono
-      (prod_mono (subset_univ _) subset_rfl))
-    (fun _ _ ↦ hσ.isNondegenerate.tames_iff.1 (by rw [JHSimplex.vertexJ_def]; exact σ.tames _))
+      ).continuousOn.mono (prod_mono (subset_univ _) subset_rfl))
+    (fun _ _ ↦ σ.tames_symplecticFormAt_vertexJ hσ.isNondegenerate v)
     ((x.contMDiff_cylinderMap i).of_le (by simp)) (fun z ↦ x.cylinderMap_add_one i z.1 z.2)
     (fun s hs t _ ↦ (ha s (hs.trans hs₀)).1 t) (x.orbit i.castSucc).2.1
     (x.tendsto_cylinderLoops_atBot i)).congr_fun
@@ -133,7 +127,7 @@ theorem integrableOn_floerEnergyDensity_cylinderMap (hω : ω.IsClosed)
   have hmid : IntegrableOn
       (ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
         (x.cylinderMap i)) (Icc b a ×ˢ Icc 0 1) :=
-    ((σ.tames (simplexVertexPt n 0)).isNondegenerate.continuous_floerEnergyDensity_zero_left
+    (σ.isNondegenerate.continuous_floerEnergyDensity_zero_left
       ((σ.contMDiff_flowLineHamiltonian _).of_le (by simp))
       ((x.contMDiff_cylinderMap i).of_le (by simp))).continuousOn.integrableOn_compact
       (isCompact_Icc.prod isCompact_Icc)
