@@ -25,8 +25,8 @@ that is, `f' ≫ i = i' ≫ f`. For a sheaf `G` on `Y'`, the base change morphis
 and sheaf pushforward `TopCat.Sheaf.pushforward`. It is the mate, for the adjunctions
 `f'^* ⊣ f'_*` and `f^* ⊣ f_*` (`TopCat.Sheaf.pullbackPushforwardAdjunction`), of the natural
 isomorphism `i_* f'_* ≅ f_* i'_*` between the pushforwards along the two sides of the square
-(`TopCat.Sheaf.pushforwardCompPushforwardIso`, which is Mathlib's
-`CategoryTheory.Functor.sheafPushforwardContinuousIso`). Concretely, its adjoint transpose
+(`TopCat.Sheaf.pushforwardCompPushforwardIso`, built from `TopCat.Sheaf.pushforwardComp` and
+`TopCat.Sheaf.pushforwardEq`). Concretely, its adjoint transpose
 `i_* G ⟶ f_* i'_* f'^* G` is the pushforward along `i` of the unit `G ⟶ f'_* f'^* G`, followed
 by that isomorphism. Being a mate, it is a natural transformation between the composite functors
 `i_* ⋙ f^*` and `f'^* ⋙ i'_*`, so it is natural in `G`.

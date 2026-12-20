@@ -110,8 +110,8 @@ are composed with the identification `TopCat.Sheaf.pushforwardObjObjIso` in the 
 them, and `pullbackIso` reads `pullbackAction` through `TopCat.Sheaf.pushforwardObjIso`; then
 every statement and every goal of the proofs typechecks without unfolding. The morphisms of
 sheaves between pushforwards that the proofs compare with `pullbackAction` are composites of
-`TopCat.Sheaf.pushforwardId`, `TopCat.Sheaf.pushforwardEq` and `TopCat.Sheaf.pushforwardComp`,
-whose components are stated through the same identification.
+`TopCat.Sheaf.pushforwardId` and of components of `TopCat.Sheaf.pushforwardEq` and
+`TopCat.Sheaf.pushforwardComp`, whose components are stated through the same identification.
 
 `EquivariantStructure.invariantSubmodule` is a submodule of the sections of `F` over `p⁻¹ U`
 rather than of those of `p_* F` over `U`: `simp` rewrites the type of the latter into the former
