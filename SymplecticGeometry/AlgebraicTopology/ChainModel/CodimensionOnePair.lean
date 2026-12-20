@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
+import SymplecticGeometry.Topology.Category.TopPair
 
 /-!
 # The pair of the lower strata of a cell relative to a codimension-one stratum
@@ -88,8 +89,8 @@ variable {X} in
 and the union of the closed strata below `t` into `X.lowerStrataPair t s`. -/
 def closedStratumPairToLowerStrataPair {t s : X.Idx} (hts : t < s) :
     X.closedStratumPair t ⟶ X.lowerStrataPair t s :=
-  TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iio.mpr hts)))
-    fun _ hx ↦ ⟨lt_trans hx hts, ne_of_lt hx⟩
+  TopPair.ofInclusionInclusion _ _ (fun _ hx ↦ ⟨lt_trans hx hts, ne_of_lt hx⟩)
+    (preimage_mono (Iic_subset_Iio.mpr hts))
 
 variable {X} in
 /-- On ambient spaces, `PLCell.closedStratumPairToLowerStrataPair` is the inclusion. -/
@@ -97,7 +98,7 @@ variable {X} in
 theorem coe_closedStratumPairToLowerStrataPair_fst_apply {t s : X.Idx} (hts : t < s)
     (x : (X.closedStratumPair t).fst) :
     (TopPair.Hom.fst (X.closedStratumPairToLowerStrataPair hts) x).val = x.val :=
-  (congrArg Subtype.val (TopPair.ofInclusionMap_fst_apply _ _ x)).trans (by simp)
+  TopPair.ofInclusionInclusion_fst_apply ..
 
 /-- The union of the subcomplexes of the strata `r < s` with `r ≠ t`. -/
 def lowerStrataSubcomplex (t s : X.Idx) : PreAbstractSimplicialComplex X.triangulation.ι :=

@@ -76,7 +76,7 @@ definition. -/
 abbrev realizationPolyhedronTriple : TopTriple :=
   TopTriple.ofInclusions (X := TopCat.of (Realization K))
     (s := {x : Realization K | x.val.support ∈ N}) (t := {x | x.val.support ∈ L})
-    (w := {x | x.val.support ∈ M}) (fun _ hx ↦ hNL hx) fun _ hx ↦ hLM hx
+    (w := {x | x.val.support ∈ M}) (setOf_support_mem_mono hNL) (setOf_support_mem_mono hLM)
 
 variable [LinearOrder ι] {N' : PreAbstractSimplicialComplex ι} (hN'N : N' ≤ N)
 
@@ -112,7 +112,7 @@ theorem realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap 
       (realizationPolyhedronTriple K hNL hLM).singularHomologyδ R n m hm := by
   rw [realizationPolyhedronPairMap_id_eq_totalToOuter K hNL hN'N]
   exact TopTriple.singularHomologyδ_comp_singularHomologyMap_totalToOuter R
-    (fun _ hx ↦ hN'N hx) (fun _ hx ↦ hNL hx) (fun _ hx ↦ hLM hx) n m hm
+    (setOf_support_mem_mono hN'N) (setOf_support_mem_mono hNL) (setOf_support_mem_mono hLM) n m hm
 
 end AbstractSimplicialComplex
 
