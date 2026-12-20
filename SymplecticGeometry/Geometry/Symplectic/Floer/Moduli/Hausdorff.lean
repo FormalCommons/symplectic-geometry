@@ -522,20 +522,17 @@ theorem isOpenMap_restrictMarks :
   obtain ⟨t, ht, htU⟩ := hU
   obtain ⟨V, hV, W, hW, hVW⟩ := mem_nhds_prod_iff.1 ht
   -- The point of the marked domain lies in the open set where the kept marks stay stable.
-  set S := {w : Moduli (Fin 2 ⊕ Fin r) | ∀ (C : TreeCurve (Fin 2 ⊕ Fin r)) (hC : C.IsStable),
-    C.toModuli hC = w → (C.reindex (markLabelEmbedding e)).IsStable}
-  have hxS : markedDomain (mk x) ∈ S := fun C hC hCx ↦ by
-    rw [markedDomain_mk] at hCx
-    exact (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx).2
-      (mk_mem_restrictMarksSet_iff.1 hc)
+  have hxS : markedDomain (mk x) ∈ reindexStableLocus (markLabelEmbedding e) := by
+    rw [markedDomain_mk, TreeCurve.toModuli_mem_reindexStableLocus_iff]
+    exact mk_mem_restrictMarksSet_iff.1 hc
   have hWS := image_forget_mem_nhds (markLabelEmbedding e) h' hxS
-    (Filter.inter_mem hW ((isOpen_setOfPred_isStable_reindex _).mem_nhds hxS))
+    (Filter.inter_mem hW ((isOpen_reindexStableLocus _).mem_nhds hxS))
   rw [← markedDomain_restrictMarks h' ⟨mk x, hc⟩] at hWS
   refine Filter.mem_of_superset (Filter.inter_mem hV (continuous_markedDomain.continuousAt hWS)) ?_
   rintro d ⟨hdV, w, ⟨hwW, hwS⟩, hwd⟩
   induction d with | h y => ?_
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-  have h := hwS C hC rfl
+  have h := (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hwS
   rw [TreeCurve.toModuli_reindex _ _ hC h, markedDomain_mk] at hwd
   obtain ⟨z, hz, hzy, hzC⟩ := MarkedTrajectory.exists_restrictMarks_eq y hC h hwd
   refine ⟨⟨mk z, mk_mem_restrictMarksSet hz⟩, htU (hVW ⟨?_, ?_⟩), ?_⟩
