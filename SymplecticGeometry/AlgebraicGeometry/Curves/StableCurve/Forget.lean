@@ -359,12 +359,12 @@ variable {C htail hm}
 `u` and `w` other than the tail, the flag point on `u` toward `w` does not change. -/
 theorem flagPointToward_contractTail {u w : (C.contractTail htail hm).V} (huw : u ≠ w) :
     (C.contractTail htail hm).flagPointToward u w = C.flagPointToward u.val w.val := by
-  obtain ⟨e, hu, he⟩ := exists_crosses_of_ne (C := C.contractTail htail hm) huw
-  have hflag := sigmaMap_flagPoint_deleteComponent (d := C.data) (v := v) e
-  rw [flagPointToward_eq_flagPoint hu he, flagPointToward_eq_flagPoint (e := (e.1.val, e.2))
-    ((congrArg Sigma.fst hflag).symm.trans (congrArg Subtype.val hu))
-    ((crosses_serreGraph_deleteComponent_iff_of_tail htail).1 he)]
-  exact congrArg Sigma.snd hflag
+  refine (flagPointToward_eq_apply_flagPointToward huw (fun e ↦ (e.1.val, e.2)) id
+    (fun e hu _ ↦ ?_) (fun _ _ he ↦ (crosses_serreGraph_deleteComponent_iff_of_tail htail).1 he)
+    fun e _ _ ↦ ?_).symm
+  · exact (congrArg Sigma.fst (sigmaMap_flagPoint_deleteComponent (d := C.data) e)).symm.trans
+      (congrArg Subtype.val hu)
+  · exact (congrArg Sigma.snd (sigmaMap_flagPoint_deleteComponent (d := C.data) e)).symm
 
 /-- Off the tail and the component `w` that it is attached to, the flag point toward the tail is
 the flag point toward `w`. -/

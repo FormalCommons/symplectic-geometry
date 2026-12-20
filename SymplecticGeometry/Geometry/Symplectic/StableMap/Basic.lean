@@ -133,6 +133,8 @@ in that universe; every curve of the source is isomorphic to one of them.
   `SymplecticGeometry.StableMap.isTransverse_iff_of_hom`,
   `SymplecticGeometry.StableMap.transversePointsEquivOfHom`: invariance under isomorphisms of
   curves and arrows of the map groupoid.
+* `SymplecticGeometry.StableMap.image_transversePoints_of_mem_isotropy`: an automorphism of the
+  curve that intertwines the map keeps the set of points sent into a divisor.
 
 ## References
 
@@ -631,6 +633,18 @@ theorem isTransverse_comp_iff {u' : (Σ i, X' i) → M} (e : AuxiliaryIso 𝓘(�
   have h' := h.comp e.symm
   rwa [Function.comp_assoc, show ⇑e ∘ ⇑e.symm = id from funext e.apply_symm_apply,
     Function.comp_id] at h'
+
+/-- An automorphism of a marked nodal curve that intertwines a map `u` maps the set of points
+that `u` sends into a divisor onto itself. -/
+theorem image_transversePoints_of_mem_isotropy {e : AuxiliaryAut 𝓘(ℂ) ∞ m}
+    (he : e ∈ AuxiliaryAut.isotropy 𝓘(ℂ) ∞ m u) :
+    ⇑e '' transversePoints u D = transversePoints u D := by
+  have h := AuxiliaryAut.mem_isotropy_iff_forall.mp he
+  ext z
+  refine ⟨?_, fun hz ↦ ⟨e.symm z, ?_, AuxiliaryIso.apply_symm_apply _ z⟩⟩
+  · rintro ⟨w, hw, rfl⟩
+    rwa [mem_transversePoints, h]
+  · rwa [mem_transversePoints, ← h, AuxiliaryIso.apply_symm_apply]
 
 end Invariance
 
