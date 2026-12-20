@@ -32,8 +32,9 @@ In the extended chart `φ` of `B` at `b` and the trivialization of `V` at `b`, t
 near `x` is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
 (`SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`). Since `φ b` lies in the
-open half-space `{y | 0 < y₀}` (`TauCeti.extChartAt_self_apply_pos`), the map `f_J` is `C¹`
-near `(φ b, v)` (`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`), and its
+open half-space `{y | 0 < y₀}` (`TauCeti.extChartAt_self_apply_pos`), the map `f_J` is
+`C¹` near `(φ b, v)`
+(`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart_halfSpace`), and its
 derivative together with the projection `(y, v) ↦ v_(J \ I)` is onto
 (`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`). Inside the open
 half-space, the zero set of `f_J` in the half-space is the whole zero set of `f_J`, so the
@@ -91,8 +92,8 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
     (V := EuclideanSpace ℝ (Fin (d + 1))) (E := fun α ↦ Obstruction α) I J
   have hbJ := (mem_thickening.1 x.val.property).1
   have hsd := hs.mdifferentiableAt one_ne_zero
-  obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart hbJ hs x.val.val.2
-  have hD := hasFDerivWithinAt_thickenedSectionInChart hbJ hsd x.val.val.2
+  obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart_halfSpace hbJ hs x.val.val.2
+  have hD := hasFDerivWithinAt_thickenedSectionInChart_halfSpace hbJ hsd x.val.val.2
   set D : (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F :=
     mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
       (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, x.val.val.2)

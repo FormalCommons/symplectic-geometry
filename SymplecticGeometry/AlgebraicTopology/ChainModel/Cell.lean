@@ -241,15 +241,10 @@ theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
 
 /-! ### Faces -/
 
-/-- The vertices of the subcomplex of the stratum `s` of a cell: the vertices `v` of the
-triangulation with `{v}` in the subcomplex of `s`. -/
-abbrev faceVertices (s : X.Idx) : Set X.triangulation.ι :=
-  {v | ({v} : Finset X.triangulation.ι) ∈ X.subcomplex s}
-
 /-- For `t ≤ s`, every vertex of the subcomplex of `t` is a vertex of the subcomplex of `s`. -/
-theorem mem_faceVertices_of_le {s t : X.Idx} (hts : t ≤ s) (v : X.triangulation.ι)
-    (hv : ({v} : Finset X.triangulation.ι) ∈ X.subcomplex t) : v ∈ X.faceVertices s :=
-  X.subcomplex_mono hts hv
+theorem mem_vertices_subcomplex_of_le {s t : X.Idx} (hts : t ≤ s) (v : X.triangulation.ι)
+    (hv : ({v} : Finset X.triangulation.ι) ∈ X.subcomplex t) : v ∈ (X.subcomplex s).vertices :=
+  PreAbstractSimplicialComplex.mem_vertices.mpr (X.subcomplex_mono hts hv)
 
 /-- The **face** of a cell `X` at a stratum `s`: the closed stratum `X.stratum ⁻¹' Iic s`,
 triangulated by the restriction of the triangulation of `X` to the subcomplex of `s`, and
@@ -264,7 +259,7 @@ def face (s : X.Idx) : PLCell.{u} where
     (X.stratum ⁻¹' Iic s) fun x => X.stratum_le_iff x s
   Idx := Iic s
   stratum := (Iic s).restrictPreimage X.stratum
-  subcomplex t := (X.subcomplex t).restrict (X.faceVertices s)
+  subcomplex t := (X.subcomplex t).restrict (X.subcomplex s).vertices
   subcomplex_le t σ hσ :=
     (OrderedTriangulation.mem_restrict_K_iff _ _ _ σ).mpr <| X.subcomplex_mono t.property <|
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).mp hσ
@@ -280,10 +275,10 @@ def face (s : X.Idx) : PLCell.{u} where
   dim t := X.dim t
   isPseudomanifold t :=
     (PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff
-      (X.mem_faceVertices_of_le t.property)).mpr (X.isPseudomanifold t)
+      (X.mem_vertices_subcomplex_of_le t.property)).mpr (X.isPseudomanifold t)
   mem_pseudomanifoldBoundary_iff t σ :=
     (SetLike.ext_iff.mp (PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      (k := X.dim t) (X.mem_faceVertices_of_le t.property)) σ).trans <|
+      (k := X.dim t) (X.mem_vertices_subcomplex_of_le t.property)) σ).trans <|
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).trans <|
       (X.mem_pseudomanifoldBoundary_iff t _).trans
         ⟨fun ⟨u, hu, hσ⟩ => ⟨⟨u, hu.le.trans t.property⟩, Subtype.mk_lt_mk.mpr hu,
@@ -303,7 +298,7 @@ variable {X} {s : X.Idx}
 of `X`. -/
 @[simp]
 theorem faceVertexEmb_apply (v : (X.face s).triangulation.ι) :
-    X.faceVertexEmb s v = Subtype.val (p := (· ∈ X.faceVertices s)) v :=
+    X.faceVertexEmb s v = Subtype.val (p := (· ∈ (X.subcomplex s).vertices)) v :=
   (rfl)
 
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
@@ -332,7 +327,7 @@ theorem face_stratum (x : X.face s) : ((X.face s).stratum x).val = X.stratum x.v
 /-- The subcomplex of the stratum `t` of the face of `X` at `s` is the subcomplex of `t` in `X`,
 on the vertices of the subcomplex of `s`. -/
 theorem face_subcomplex (t : (X.face s).Idx) :
-    (X.face s).subcomplex t = (X.subcomplex t.val).restrict (X.faceVertices s) :=
+    (X.face s).subcomplex t = (X.subcomplex t.val).restrict (X.subcomplex s).vertices :=
   (rfl)
 
 /-- A simplex of the face of `X` at `s` lies in the subcomplex of the stratum `t` of the face
@@ -643,8 +638,10 @@ stratum. -/
 private def faceFaceVertex (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx)
     (v : ((X.face s).face t).triangulation.ι) : (X.face t.val).triangulation.ι :=
   ⟨v.val.val, by
-    have hv := (mem_face_subcomplex_iff t {v.val}).mp v.property
-    rwa [Finset.map_singleton, faceVertexEmb_apply] at hv⟩
+    have hv := (mem_face_subcomplex_iff t {v.val}).mp
+      (PreAbstractSimplicialComplex.mem_vertices.mp v.property)
+    rw [Finset.map_singleton, faceVertexEmb_apply] at hv
+    exact PreAbstractSimplicialComplex.mem_vertices.mpr hv⟩
 
 /-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
@@ -1155,8 +1152,10 @@ and one of the face of `Y` at `t`. -/
 private def faceProdVertex (s : X.Idx) (t : Y.Idx)
     (v : ((X.prod Y).face ((s, t) : (X.prod Y).Idx)).triangulation.ι) :
     ((X.face s).prod (Y.face t)).triangulation.ι :=
-  have hv := PreAbstractSimplicialComplex.singleton_mem_orderedProdLex_iff.mp v.property
-  toLex (⟨(ofLex v.val).1, hv.1⟩, ⟨(ofLex v.val).2, hv.2⟩)
+  have hv := PreAbstractSimplicialComplex.singleton_mem_orderedProdLex_iff.mp
+    (PreAbstractSimplicialComplex.mem_vertices.mp v.property)
+  toLex (⟨(ofLex v.val).1, PreAbstractSimplicialComplex.mem_vertices.mpr hv.1⟩,
+    ⟨(ofLex v.val).2, PreAbstractSimplicialComplex.mem_vertices.mpr hv.2⟩)
 
 /-- The first coordinates of the vertices of a set `σ` of vertices of the face of `X.prod Y` at
 `(s, t)`, read in `X` through the face of `X` at `s`, are those read directly in `X`. -/

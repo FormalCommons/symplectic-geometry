@@ -588,7 +588,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   end by the simplices; in `ChainModel/Cylinder.lean`), `.simplex n`, `.circle` (the model circle with
   one stratum); isomorphisms of cells, PL homeomorphisms that keep the
   strata; the orientation module of a stratum, free of rank one, and the
-  incidence signs, with `PLCell.incidence_comp_incidence` (the relation
+  incidence signs, with `PLCell.incidence_comp_incidence` (in
+  `ChainModel/Incidence.lean`; the relation
   that gives $d^2=0$).
 - The fundamental chain of a cell for a retriangulation compatible with
   its strata, whose boundary is the sum of those of its codimension-one
