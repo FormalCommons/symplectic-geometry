@@ -888,9 +888,8 @@ def orientationRelBoundarySheafStalkIso (hf : f ≠ 0) (x : M) :
       TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x
 
 /-- The isomorphism `orientationRelBoundarySheafStalkIso` is `TopCat.KSheaf.stalkIso` for the
-K-sheaf of local homology groups of `M`, between the stalk and the value on `{x}` as they are
-written in its type (`orientationRelBoundarySheaf_presheaf`,
-`TauCeti.localHomologyKPresheaf_obj`). -/
+K-sheaf of local homology groups of `M`, after the `eqToIso` that identifies the stalk in its type
+with the stalk of that K-sheaf (`orientationRelBoundarySheaf_presheaf`). -/
 theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
     haveI := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
     orientationRelBoundarySheafStalkIso k M hf x =
@@ -898,9 +897,7 @@ theorem orientationRelBoundarySheafStalkIso_def (hf : f ≠ 0) (x : M) :
           (orientationRelBoundarySheaf_presheaf k M hf)) ≪≫
         TopCat.KSheaf.stalkIso
           ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-            TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x ≪≫
-        eqToIso (TauCeti.localHomologyKPresheaf_obj (ModuleCat.of k k) (M := M)
-          (Module.finrank ℝ E) (Opposite.op {x})) :=
+            TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x :=
   (rfl)
 
 /-- `orientationRelBoundarySheafStalkIso` sends the germ at `x` of a section over `U` to its
@@ -916,11 +913,13 @@ theorem germ_orientationRelBoundarySheafStalkIso_hom (hf : f ≠ 0) (x : M) (U :
         (Set.singleton_subset_iff.2 hx) := by
   have := ChartedSpace.locallyCompactSpace {x : E | 0 ≤ f x} M
   rw [orientationRelBoundarySheafStalkIso_def]
-  -- the presheaves agree by definition, so the `eqToHom` is an identity
-  exact (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
-    ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
-      TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x U hx).trans
-    (Category.id_comp _).symm
+  -- a term, not `rw`: the codomain of `TopCat.KSheaf.stalkIso` is the local homology only up to
+  -- unfolding the exposed `TauCeti.localHomologyKPresheaf`, which `rw`'s motive does not do
+  exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc (orientationRelBoundarySheaf_presheaf k M hf)
+    U x hx _).trans
+    (congrArg _ (TopCat.KSheaf.germ_stalkIso_hom (C := ModuleCat.{w} k)
+      ⟨TauCeti.localHomologyKPresheaf (ModuleCat.of k k) M (Module.finrank ℝ E),
+        TauCeti.isKSheaf_localHomologyKPresheaf_halfSpace (ModuleCat.of k k) hf rfl⟩ x U hx))
 
 variable {M} in
 /-- The orientation sheaf of `M` relative to its boundary has zero stalks at the boundary points
@@ -956,8 +955,9 @@ def orientationSheafInteriorStalkIso (x : I.interior M) :
 
 /-- The isomorphism `orientationSheafInteriorStalkIso` is the comparison of stalks along the
 inclusion `M° → M`, followed by `TopCat.KSheaf.stalkIso` for the orientation K-sheaf of `M°`; the
-`eqToIso`s identify the stalks and values in between (`orientationSheaf_def`,
-`TopCat.sheafEquivKSheaf_inverse_obj_obj`, `TauCeti.orientationKSheaf_obj`). -/
+`eqToIso`s identify the stalk in its type with the stalk of that pushforward
+(`orientationSheaf_def`), and the value on `{x}` with the local homology
+(`TauCeti.orientationKSheaf_obj`). -/
 theorem orientationSheafInteriorStalkIso_def (x : I.interior M) :
     haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
     orientationSheafInteriorStalkIso k M I x =
@@ -968,9 +968,6 @@ theorem orientationSheafInteriorStalkIso_def (x : I.interior M) :
             (I.interiorOpens M)).isInducing
           ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
             (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf x ≪≫
-        eqToIso (congrArg (fun P ↦ TopCat.Presheaf.stalk P x)
-          (TopCat.sheafEquivKSheaf_inverse_obj_obj (ModuleCat.{w} k) (TopCat.of (I.interior M))
-            (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E))) ≪≫
         TopCat.KSheaf.stalkIso (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)
           x ≪≫
         eqToIso (congrArg
@@ -995,16 +992,18 @@ theorem germ_orientationSheafInteriorStalkIso_hom (x : I.interior M) (U : Opens 
         (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) := by
   have := ChartedSpace.locallyCompactSpace E (I.interior M)
   rw [orientationSheafInteriorStalkIso_def]
-  simp only [Iso.trans_hom, eqToIso.hom]
-  -- `erw`: the casts are identities, since the stalks agree by definition
-  erw [eqToHom_refl, Category.id_comp, TopCat.Presheaf.germ_stalkPushforwardIso_hom_assoc,
-    eqToHom_refl, Category.id_comp,
-    TopCat.KSheaf.germ_stalkIso_hom_assoc (X := TopCat.of (I.interior M))
-      (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x
-      ((Opens.map (Opens.inclusion' (X := TopCat.of M)
-          (I.interiorOpens M))).obj U) hx]
-  -- the first `eqToHom` is an identity: the two presheaves agree by definition
-  exact (Category.id_comp _).symm
+  -- a term, not `rw`: the lemmas below meet the same stalks and sections only up to unfolding
+  -- definitions (the presheaf of `TopCat.Sheaf.pushforward`,
+  -- `TopCat.sheafEquivKSheaf_inverse_obj_obj`), which `rw`'s motive does not do
+  exact (TopCat.Presheaf.germ_eqToHom_stalk_assoc
+    (congrArg TopCat.Sheaf.presheaf (orientationSheaf_def k M I)) U x.val hx _).trans
+    (congrArg _ ((TopCat.Presheaf.germ_stalkPushforwardIso_hom_assoc
+      (Opens.isOpenEmbedding (X := TopCat.of M) (I.interiorOpens M)).isInducing
+      ((TopCat.sheafEquivKSheaf (ModuleCat.{w} k) (TopCat.of (I.interior M))).inverse.obj
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E)).presheaf U x hx _).trans
+      (TopCat.KSheaf.germ_stalkIso_hom_assoc (X := TopCat.of (I.interior M))
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) (I.interior M) E) x
+        ((Opens.map (Opens.inclusion' (X := TopCat.of M) (I.interiorOpens M))).obj U) hx _)))
 
 end Interior
 
