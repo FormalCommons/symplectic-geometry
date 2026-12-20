@@ -14,8 +14,8 @@ public import TauCeti.Geometry.Symplectic.Manifold.Energy.Sphere
 Let `M` be a closed manifold with a closed two-form `ω`, and let `area` be a homomorphism on the
 integral homology `H₂(M; ℤ)` whose value on the Hurewicz class of each element of `π₂(M, y)` is
 the integral of `ω` over it. This is the hypothesis under which the library measures the area of
-spherical classes, as in `SymplecticGeometry.Floer.DiscCappedOrbit.action`. Then the energy of a
-smooth map `u` from the Riemann sphere, pseudoholomorphic for an almost complex structure `J`, is
+spherical classes, as in `SymplecticGeometry.Floer.DiscCappedOrbit.action`. Then every smooth
+`u : C(OnePoint ℂ, M)` that is pseudoholomorphic for an almost complex structure `J` has energy
 `area` of its spherical class `SymplecticGeometry.sphericalClass u`. This restates Tau Ceti's
 `TauCeti.SmoothTwoForm.energy_eq_sphereIntegral` through `area`.
 
