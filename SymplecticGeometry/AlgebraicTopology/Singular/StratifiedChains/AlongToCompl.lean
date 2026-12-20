@@ -58,7 +58,9 @@ of Proposition 6.2.3 at a point `p` of a stratum below a top stratum.
   natural in the coefficients too: following every `e t` by `φ : R ⟶ R'`, which keeps the sign
   condition (`SymplecticGeometry.StratumLines.IsTopSignCompatible.comp`), gives the map
   followed by the change of coefficients along `φ`
-  (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp`).
+  (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp`). Read in Tau Ceti's relative singular
+  chains `TopPair.singularChainComplex`, it is
+  `SymplecticGeometry.stratifiedChainsAlongToComplSingularChains`.
 
 ## References
 
@@ -311,6 +313,30 @@ theorem stratifiedChainsAlongToCompl_def (h : TauCeti.IsCellLike σ dim) {B : Se
           Iso.inv_hom_id_assoc,
           stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl L d hK h hM
             hpB hKp A hA e he, comp_zero]) :=
+  (rfl)
+
+variable (p) in
+/-- The chain map `stratifiedChainsAlongToCompl`, read in Tau Ceti's relative singular chains
+`TopPair.singularChainComplex` of `(M, M \ A)` with coefficients in `R`, which agree with the
+values of `TopPair.singularChainComplexFunctor` only up to
+`TopPair.singularChainComplexFunctor_obj_obj`. -/
+def stratifiedChainsAlongToComplSingularChains (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsAlong L d hK h ⟶
+      (TopPair.ofSubset (Aᶜ : Set (TopCat.of M))).singularChainComplex R :=
+  stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
+    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)
+
+variable (p) in
+theorem stratifiedChainsAlongToComplSingularChains_def (h : TauCeti.IsCellLike σ dim)
+    {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (hKp : ∀ s, K s ⊆ σ ⁻¹' Ici (σ p)) (A : Set M) (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsAlongToComplSingularChains L d hK p h hM hpB hKp A hA e he =
+      stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
   (rfl)
 
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)

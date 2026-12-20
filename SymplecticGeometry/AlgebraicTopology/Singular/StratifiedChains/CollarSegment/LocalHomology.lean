@@ -13,7 +13,9 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Col
 Let `σ : M → S` be a cell-like stratification by a finite poset of a Hausdorff manifold `M` of
 dimension `d` with boundary `B`, `p ∉ B` a point, `t` a stratum with `σ p < t` and `dim t = d`, and
 `c` collar data of the boundary `M^{<t}` in `Y = M^{≤t}` at `p`. This file shows that, in each
-degree `j + 1`, the map induced by `SymplecticGeometry.stratifiedChainsToPointCompl` for `M`, from
+degree `j + 1`, the map induced by `SymplecticGeometry.stratifiedChainsToPointComplSingularChains`
+(the map `SymplecticGeometry.stratifiedChainsToPointCompl` read in Tau Ceti's relative chains) for
+`M`, from
 the homology of the stratified chains at `p` to the local homology `Hⱼ₊₁(M, M \ {p})`, is `-1`
 times the composite of
 
@@ -98,7 +100,8 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 Hausdorff manifold of dimension `d` with boundary `B` and a cell-like stratification `σ` by a
 finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and `dim t = d`. Let `c` be collar data of
 `M^{<t}` in `M^{≤t}` at `p`. In each degree
-`j + 1`, the map induced by `stratifiedChainsToPointCompl` for `M` to `Hⱼ₊₁(M, M \ {p}; R)` is
+`j + 1`, the map induced by `stratifiedChainsToPointComplSingularChains` for `M` to
+`Hⱼ₊₁(M, M \ {p}; R)` is
 `-1` times: the restriction `stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
 `HomologicalComplex.extendHomologyIso`), then `closedStratumHomologyIso` to degree `j` of the
 stratified chains of `M^{<t}` at `p`, then the map induced by
@@ -108,8 +111,7 @@ then the isomorphism `CollarChartData.localHomologyIso` from `Hⱼ(M^{<t}, M^{<t
 This is a step of Pardon's proof of Proposition 6.2.3. The sign `-1` comes from the sign
 conventions of the library's homotopy cofibers. -/
 theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
-    homologyMap (stratifiedChainsToPointCompl (p : M) L d h hMd hpB e he ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (j + 1) =
+    homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he) (j + 1) =
       -(homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
             (by simp [htd])) (j + 1) ≫
           ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
@@ -133,7 +135,9 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
     (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) (singleton_subset_iff.2 c.mem_segment)
     (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
     (fun _ _ ↦ inter_subset_right)
-  rw [← cancel_epi (homologyMap α (j + 1)), ← homologyMap_comp, ← Category.assoc, N,
+  rw [stratifiedChainsAlongToComplSingularChains_def] at P
+  rw [stratifiedChainsToPointComplSingularChains_def, ← cancel_epi (homologyMap α (j + 1)),
+    ← homologyMap_comp, ← Category.assoc, N,
     Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom, ← Category.assoc,
     homologyMap_comp, c.localHomologyIso_hom,
     ← TopPair.singularHomologyMap_ofSubsetComplSingletonSubtypeValMap, Preadditive.comp_neg]
@@ -151,7 +155,8 @@ closed stratum.** Let `M` be a Hausdorff manifold of dimension `d` with boundary
 cell-like stratification `σ` by a finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and
 `dim t = d`. Let `i + 1 = dim t - dim (σ p)`, and let `c` be collar data of the boundary `M^{<t}`
 in `M^{≤t}` at `p`. Read on the homology of the chains of `σ p` in degree `j` through
-`stratifiedChainsHomologyIso`, the map induced by `stratifiedChainsToPointCompl` for `M` to
+`stratifiedChainsHomologyIso`, the map induced by `stratifiedChainsToPointComplSingularChains` for
+`M` to
 `Hᵢ₊ⱼ₊₁(M, M \ {p}; R)` is `(-1) ^ (i + j + 1)` times: the map induced by the inverse of
 `stratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`; then
 `stratifiedChainsHomologyIso` for `M^{<t}`, a manifold without boundary of dimension `dim t - 1`
@@ -166,8 +171,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
     (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j (i + j + 1)
         (by push_cast; omega) (by omega)).hom ≫
-        homologyMap (stratifiedChainsToPointCompl (p : M) L d h hMd hpB e he ≫
-          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (i + j + 1) =
+        homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he)
+          (i + j + 1) =
       ((-1 : ℤ) ^ (i + j + 1)) •
         (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
             ⟨σ p, p.property⟩).inv j ≫
