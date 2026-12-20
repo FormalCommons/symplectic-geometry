@@ -485,6 +485,69 @@ lemma sheafRestrict_map_homEquiv_comp_sheafRestrictPushforwardIsoPushforwardIncl
 
 end Adjunction
 
+section Pullback
+
+variable {C : Type v} [Category.{u} C] {FC : C → C → Type*} {CC : C → Type u}
+  [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{u} C FC] [Limits.HasColimits C]
+  [Limits.HasLimits C] [Limits.PreservesLimits (forget C)]
+  [Limits.PreservesFilteredColimits (forget C)] [(forget C).ReflectsIsomorphisms]
+  {X Y : TopCat.{u}} (f : X ⟶ Y) (U : Opens X)
+
+variable (C) in
+/-- For a continuous map `f : X ⟶ Y` and an open `U ⊆ X`, pulling a sheaf back along `f` and then
+restricting it to `U` is the same as pulling it back along the composite `U → X → Y`, naturally in
+the sheaf. Both functors are left adjoint to the pushforward along `U → X → Y`, so the isomorphism
+is the one that the uniqueness of left adjoints gives. -/
+noncomputable def pullbackCompSheafRestrictIso :
+    TopCat.Sheaf.pullback C f ⋙ U.sheafRestrict ≅ TopCat.Sheaf.pullback C (U.inclusion' ≫ f) :=
+  ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+      (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
+    -- the pushforward along the composite is the composite of the pushforwards by definition
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f)
+
+variable (C) in
+theorem pullbackCompSheafRestrictIso_def :
+    pullbackCompSheafRestrictIso C f U =
+      ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+          (U.sheafRestrictPushforwardAdjunction C)).leftAdjointUniq
+        (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
+          _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) :=
+  (rfl)
+
+/-- `pullbackCompSheafRestrictIso` on sections. For a section `s` of a sheaf `F` on `Y` over an
+open `V`, take its image in `f^* F` over `f⁻¹(V)` under the unit `F ⟶ f_* f^* F` and restrict it
+to the image in `X` of the preimage of `f⁻¹(V)` in `U`; the isomorphism sends this section of the
+restriction of `f^* F` to `U` to the image of `s` under the unit of the pullback along
+`U → X → Y`. -/
+@[reassoc]
+theorem pullbackPushforwardUnit_app_comp_pullbackCompSheafRestrictIso_hom_app (F : Y.Sheaf C)
+    (V : Opens Y) :
+    ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).unit.app F).hom.app (op V) ≫
+        ((TopCat.Sheaf.pullback C f).obj F).presheaf.map
+          (homOfLE (Set.image_preimage_subset _ _) :
+            U.isOpenEmbedding.isOpenMap.functor.obj ((Opens.map U.inclusion').obj
+              ((Opens.map f).obj V)) ⟶ (Opens.map f).obj V).op ≫
+        ((pullbackCompSheafRestrictIso C f U).hom.app F).hom.app
+          (op ((Opens.map (U.inclusion' ≫ f)).obj V)) =
+      ((TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f)).unit.app F).hom.app
+        (op V) := by
+  have h := Adjunction.unit_leftAdjointUniq_hom_app
+    ((TopCat.Sheaf.pullbackPushforwardAdjunction C f).comp
+      (U.sheafRestrictPushforwardAdjunction C))
+    (TopCat.Sheaf.pullbackPushforwardAdjunction C (U.inclusion' ≫ f) :
+      _ ⊣ TopCat.Sheaf.pushforward C U.inclusion' ⋙ TopCat.Sheaf.pushforward C f) F
+  refine Eq.trans ?_ (congrArg (fun φ ↦ φ.hom.app (op V)) h)
+  -- `erw`: the unit of the composite adjunction is stated after `dsimp`
+  erw [Adjunction.comp_unit_app]
+  simp only [pullbackCompSheafRestrictIso_def, NatTrans.comp_app, Category.assoc,
+    ObjectProperty.FullSubcategory.comp_hom, TopCat.Sheaf.pushforward_map]
+  congr 1
+  exact congrArg (· ≫ _)
+    (sheafRestrictPushforwardAdjunction_unit_app_hom_app U _ ((Opens.map f).obj V)).symm
+
+end Pullback
+
 section Stalks
 
 variable {C : Type u} [Category.{v} C] [Limits.HasColimits C] {X : TopCat.{v}} (U : Opens X)
