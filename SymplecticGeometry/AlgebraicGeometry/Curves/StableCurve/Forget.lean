@@ -1211,9 +1211,8 @@ theorem not_isContractedBy_of_injective_contraction (h : Function.Injective (C.c
     (v : C.V) :
     ¬ C.IsContractedBy e v := by
   intro hv
-  obtain ⟨x, hx⟩ := (isContractedBy_iff e).1 hv
-  exact zero_ne_one (OnePoint.coe_injective <| (C.isClosedEmbedding_mk_sigmaMk v).injective <|
-    h ((hx ((0 : ℂ) : OnePoint ℂ)).trans (hx ((1 : ℂ) : OnePoint ℂ)).symm))
+  obtain ⟨_, hx⟩ := (isContractedBy_iff e).1 hv
+  exact C.not_forall_mk_sigmaMk_eq v _ fun z ↦ h ((hx z).trans (hx OnePoint.infty).symm)
 
 end Components
 
