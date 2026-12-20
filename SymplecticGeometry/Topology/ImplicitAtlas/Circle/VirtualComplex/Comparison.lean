@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Data.Finset.Interval
 public import Mathlib.Topology.Sheaves.KPresheaf
+public import SymplecticGeometry.Topology.Category.CirclePair.SupportPair
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Transfer
 public import TauCeti.Algebra.Homology.Embedding.Restriction.Shift
@@ -71,20 +72,21 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   the three gives `comparison`, with its component `comparison_app`; it commutes with the inclusions
   of the top partial complexes `virtualComplexTopι` and Tau Ceti's
   `TauCeti.ImplicitAtlas.Core.virtualComplexTopι` (`virtualComplexTopι_comp_comparison`).
-* **The comparison of the boundary complexes.** For a circle-invariant set that is a compact set
-  `K` of `X`, the boundary circle pair functor of `Circle/VirtualComplex/Boundary.lean`, followed
-  by `CirclePair.forget`, is isomorphic to the value at `K` of Tau Ceti's physical boundary pairs
-  `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf`
-  (`deformationBoundaryCirclePairForgetIso`). Its components are the identity of `∂ₓD`, but not
-  by definition: Tau Ceti's supports on the physical boundary
+* **The comparison of the boundary complexes.** On compact sets `K` of `X/S¹`, the boundary
+  circle pairs of `π⁻¹(K)` of `Circle/VirtualComplex/Boundary.lean`, read as pairs through
+  `CirclePair.forget`, are isomorphic to Tau Ceti's physical boundary pairs of `π⁻¹(K)`
+  (`TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf`):
+  `deformationBoundaryCirclePairPresheafForgetIso`, an instance of
+  `CirclePair.supportPairPresheafForgetIso`. Tau Ceti's supports on the physical boundary
   (`TauCeti.ImplicitAtlasWithBoundary.boundarySupportHom`) agree with those of the circle pairs
-  only by `boundarySupportHom_apply`, so the components are the isomorphisms of pairs
-  `TopPair.ofSubsetIso` of the identity. On compact sets of `X/S¹` these form
-  `deformationBoundaryCirclePairPresheafForgetIso`, and `boundaryPartialComparison`, the map from
-  the equivariant boundary complex `boundaryPartialComplex` to the pushforward of Tau Ceti's
-  `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplex`, is
-  `partialVirtualChainsComparison` read through it, as `partialComparison` is; its component at
-  `K` is `boundaryPartialComparison_app`.
+  only by `TauCeti.ImplicitAtlasWithBoundary.boundarySupportHom_properPreimage_orbitRelQuotientMk`,
+  so the components are the isomorphisms of pairs `TopPair.ofSubsetIso` of the identity of `∂ₓD`
+  (`deformationBoundaryCirclePairPresheafForgetIso_hom_app_app`), and they commute with the
+  restrictions (`deformationBoundaryCirclePairRestriction_forgetIso`). The map
+  `boundaryPartialComparison` from the equivariant boundary complex `boundaryPartialComplex` to
+  the pushforward of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplex` is
+  `partialVirtualChainsComparison` read through this isomorphism, as `partialComparison` is; its
+  component at `K` is `boundaryPartialComparison_app`.
 
 In cochain degree `d + m_B - n` the partial comparison map sends the invariant equivariant chains
 `C^{S¹}_{n-1}` to the invariant chains `C_n`, which Tau Ceti's partial complex has in that degree,
@@ -497,91 +499,127 @@ section Boundary
 
 variable (I)
 
-section Pairs
-
-variable {K : Set X} (hK : ∀ z : Circle, z • K = K)
-
-/-- **The boundary circle pairs are Tau Ceti's physical boundary pairs.** For a circle-invariant
-set `K ⊆ X` that is the compact set `K'`, the boundary circle pair functor of `K`, followed by
-`CirclePair.forget`, is isomorphic to the value at `K'` of Tau Ceti's K-presheaf of physical
-boundary pairs `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf`: at the one object of
-`SingleObj Γ_B`, by the isomorphism of pairs induced by the identity of `∂ₓD`, from
-`(∂ₓD, ∂ₓD ∖ Z_K)` to `(∂ₓD, ∂ₓD ∖ (Z_K' ∩ ∂ₓD))`. -/
-def deformationBoundaryCirclePairForgetIso (K' : Compacts (TopCat.of X)) (hK' : (K' : Set X) = K) :
-    𝒮.deformationBoundaryCirclePairFunctor hK I hJB ⋙ CirclePair.forget ≅
-      (𝒜.boundaryPairPresheaf I hJB).obj (op K') :=
-  NatIso.ofComponents
-    (fun _ ↦ TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
-      (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _) fun p ↦ by
-        rw [ImplicitAtlasWithBoundary.boundarySupportHom_apply, hK']
-        -- The two sides differ only in how the points of `∂ₓD` are typed.
-        exact Iff.rfl)
-    fun {x y} g ↦ by
-      obtain rfl : x = SingleObj.star _ := rfl
-      obtain rfl : y = SingleObj.star _ := rfl
-      rw [Functor.comp_map, forget_map_deformationBoundaryCirclePairFunctor_map,
-        TopPair.ofSubsetIso_hom]
-      exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
-        (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
-
-/-- The component of `deformationBoundaryCirclePairForgetIso` is the isomorphism of pairs
-`TopPair.ofSubsetIso` induced by the identity of `∂ₓD`. -/
-@[simp]
-theorem deformationBoundaryCirclePairForgetIso_hom_app (K' : Compacts (TopCat.of X))
-    (hK' : (K' : Set X) = K) (Y : SingleObj ((α : B) → Γ α)) :
-    (𝒮.deformationBoundaryCirclePairForgetIso I hJB hK K' hK').hom.app Y =
-      (TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
-        (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _) fun p ↦ by
-          rw [ImplicitAtlasWithBoundary.boundarySupportHom_apply, hK']
-          exact Iff.rfl).hom :=
-  (rfl)
-
-end Pairs
+variable (𝒜) in
+/-- The support `Z_K ∩ ∂ₓD` on the physical boundary of the preimage `π⁻¹(K) ⊆ X` of a compact set
+`K` of `X/S¹` is the preimage in `∂ₓD` of the support `Z_(π⁻¹(K))`: these are the subsets of
+Tau Ceti's physical boundary pairs and of the boundary circle pairs of `π⁻¹(K)`. -/
+theorem
+    _root_.TauCeti.ImplicitAtlasWithBoundary.boundarySupportHom_properPreimage_orbitRelQuotientMk
+    (K : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) :
+    𝒜.boundarySupportHom I hJB
+        (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K) =
+      Subtype.val ⁻¹'
+        𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) := by
+  rw [ImplicitAtlasWithBoundary.boundarySupportHom_apply, Compacts.coe_properPreimage,
+    TopCat.coe_orbitRelQuotientMk, Compacts.carrier_eq_coe]
 
 /-- **The boundary circle pairs of `π⁻¹(K)` are Tau Ceti's physical boundary pairs of `π⁻¹(K)`**,
 as K-presheaves on `X/S¹`: the K-presheaf of boundary circle pairs
 `deformationBoundaryCirclePairPresheaf`, read as pairs through `CirclePair.forget`, is isomorphic
 to Tau Ceti's K-presheaf of physical boundary pairs
 `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf` on `X` pushed forward along the proper
-quotient map `π : X → X/S¹`. Its components are `deformationBoundaryCirclePairForgetIso`. -/
+quotient map `π : X → X/S¹`. It is `CirclePair.supportPairPresheafForgetIso` for the supports on
+`∂ₓD`, which agree by `boundarySupportHom_properPreimage_orbitRelQuotientMk`, so its components
+are the isomorphisms of pairs induced by the identity of `∂ₓD`. -/
 def deformationBoundaryCirclePairPresheafForgetIso :
     𝒮.deformationBoundaryCirclePairPresheaf I hJB ⋙
         (Functor.whiskeringRight _ _ _).obj CirclePair.forget.{u} ≅
       (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
         (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.boundaryPairPresheaf I hJB) :=
-  NatIso.ofComponents
-    (fun K ↦ by
-      exact 𝒮.deformationBoundaryCirclePairForgetIso I hJB
-        (K := Quotient.mk _ ⁻¹' (K.unop : Set _)) (MulAction.smul_preimage_orbitRel_mk _)
-        (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K.unop)
-        (by rw [Compacts.coe_properPreimage, TopCat.coe_orbitRelQuotientMk,
-          Compacts.carrier_eq_coe]))
-    fun {K L} h ↦ by
-      ext Y : 2
-      rw [NatTrans.comp_app, NatTrans.comp_app, deformationBoundaryCirclePairForgetIso_hom_app,
-        deformationBoundaryCirclePairForgetIso_hom_app, TopPair.ofSubsetIso_hom,
-        TopPair.ofSubsetIso_hom, Functor.comp_map, Functor.whiskeringRight_obj_map,
-        Functor.whiskerRight_app, deformationBoundaryCirclePairPresheaf_map,
-        deformationBoundaryCirclePairRestriction_def]
-      let := 𝒮.deformationBoundaryMulAction I hJB
-      have := 𝒮.deformationBoundaryContinuousSMul I hJB
-      have := 𝒮.deformationBoundarySMulCommClass I hJB
-      exact (congrArg (· ≫ _) (CirclePair.forget_map_ofActionFunctorMap_app _ _ _ _ _ _ Y)).trans
-        (TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl))
+  @CirclePair.supportPairPresheafForgetIso _ _ _ _ (TopCat.of (𝒜.deformationBoundary I hJB))
+    (𝒮.deformationBoundaryMulAction I hJB) (𝒮.deformationBoundaryContinuousSMul I hJB) _ _
+    (𝒮.deformationBoundarySMulCommClass I hJB) _ _ _ _ _ _ _ _ _ _ _
+    (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
 /-- The component of `deformationBoundaryCirclePairPresheafForgetIso` at a compact set `K` of
-`X/S¹` is `deformationBoundaryCirclePairForgetIso` at `π⁻¹(K)`. -/
+`X/S¹`, at the one object of `SingleObj Γ_B`, is the isomorphism of pairs `TopPair.ofSubsetIso`
+induced by the identity of `∂ₓD`, from the boundary circle pair `(∂ₓD, ∂ₓD ∖ Z_(π⁻¹(K)))` to Tau
+Ceti's physical boundary pair of `π⁻¹(K)`, the same pair with its subset written through
+`boundarySupportHom`. -/
+theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y =
+      (TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
+        (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _)
+        (CirclePair.mem_compl_iff_refl_mem_compl_of_eq
+          (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB) K.unop)).hom :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  haveI := 𝒮.deformationBoundarySMulCommClass I hJB
+  (congrArg (NatTrans.app · Y)
+    (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
+    (CirclePair.supportPairPresheafObjForgetIso_hom_app _ _ _ _ _ _ _ _ Y)
+
+/-- The inverse of the component of `deformationBoundaryCirclePairPresheafForgetIso` at a compact
+set `K` of `X/S¹`, at the one object of `SingleObj Γ_B`, is the inverse of the isomorphism of pairs
+`TopPair.ofSubsetIso` induced by the identity of `∂ₓD`, as in
+`deformationBoundaryCirclePairPresheafForgetIso_hom_app_app`. -/
+theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    ((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y =
+      (TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
+        (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _)
+        (CirclePair.mem_compl_iff_refl_mem_compl_of_eq
+          (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB) K.unop)).inv :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  haveI := 𝒮.deformationBoundarySMulCommClass I hJB
+  (congrArg (NatTrans.app · Y)
+    (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
+    (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)
+
+/-- On ambient spaces, the components of `deformationBoundaryCirclePairPresheafForgetIso` are the
+identity of `∂ₓD`. -/
 @[simp]
-theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app
-    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
-    (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K =
-      (𝒮.deformationBoundaryCirclePairForgetIso I hJB
-        (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
-        (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K.unop)
-        (by rw [Compacts.coe_properPreimage, TopCat.coe_orbitRelQuotientMk,
-          Compacts.carrier_eq_coe])).hom :=
-  (rfl)
+theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y) =
+      𝟙 _ :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  haveI := 𝒮.deformationBoundarySMulCommClass I hJB
+  (congrArg (fun f ↦ TopPair.Hom.fst (NatTrans.app f Y))
+    (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
+      (CirclePair.supportPairPresheafObjForgetIso_hom_app_fst _ _ _ _ _ _ _ _ Y)
+
+/-- On ambient spaces, the inverses of the components of
+`deformationBoundaryCirclePairPresheafForgetIso` are the identity of `∂ₓD`. -/
+@[simp]
+theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app_fst
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ)
+    (Y : SingleObj ((α : B) → Γ α)) :
+    TopPair.Hom.fst (((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y) =
+      𝟙 _ :=
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  haveI := 𝒮.deformationBoundarySMulCommClass I hJB
+  (congrArg (fun f ↦ TopPair.Hom.fst (NatTrans.app f Y))
+    (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
+      (CirclePair.supportPairPresheafObjForgetIso_inv_app_fst _ _ _ _ _ _ _ _ Y)
+
+/-- The identification `deformationBoundaryCirclePairPresheafForgetIso` of the boundary circle
+pairs with Tau Ceti's physical boundary pairs commutes with the restrictions, for compact sets
+`L ⊆ K` of `X/S¹`. This is the naturality of the isomorphism, the instance of
+`CirclePair.supportPairPresheafObjForgetIso_hom_naturality` for the supports on `∂ₓD`. -/
+@[reassoc]
+theorem deformationBoundaryCirclePairRestriction_forgetIso
+    {K L : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ} (h : K ⟶ L) :
+    Functor.whiskerRight (𝒮.deformationBoundaryCirclePairRestriction
+          (MulAction.smul_preimage_orbitRel_mk _) (MulAction.smul_preimage_orbitRel_mk _) I hJB
+          (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop))))
+          CirclePair.forget ≫
+        (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app L =
+      (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K ≫
+        (𝒜.boundaryPairPresheaf I hJB).map
+          ((Compacts.properPreimage_mono
+            (TopCat.isProperMap_orbitRelQuotientMk Circle X)).functor.op.map h) := by
+  have := (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.naturality h
+  rwa [Functor.comp_map, Functor.whiskeringRight_obj_map, deformationBoundaryCirclePairPresheaf_map,
+    TopCat.KPresheaf.pushforward_obj_map] at this
 
 /-- **The comparison map of the equivariant boundary complexes**, for `I ⊆ J ⊆ B` (Pardon,
 Definition 8.4.2): the map of K-presheaves on `X/S¹` from the equivariant boundary complex
@@ -603,8 +641,9 @@ def boundaryPartialComparison :
 
 /-- The component of the comparison map of the boundary complexes at a compact set `K` of `X/S¹`:
 the comparison of the chains `partialVirtualChainsComparison` at the boundary circle pair of
-`π⁻¹(K)`, followed by the map of invariant chains induced by its identification
-`deformationBoundaryCirclePairForgetIso` with Tau Ceti's physical boundary pair of `π⁻¹(K)`. -/
+`π⁻¹(K)`, followed by the map of invariant chains induced by the component at `K` of
+`deformationBoundaryCirclePairPresheafForgetIso`, its identification with Tau Ceti's physical
+boundary pair of `π⁻¹(K)`. -/
 theorem boundaryPartialComparison_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.boundaryPartialComparison I hJB k).app K =
