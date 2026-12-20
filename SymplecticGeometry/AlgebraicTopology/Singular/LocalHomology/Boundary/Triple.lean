@@ -32,7 +32,10 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
 * for `D` a neighbourhood of `z` in a subset `B ⊇ D` of `X`, and `σ` meeting `B` at most in `z`,
   the inclusion `(B, B ∖ {z}) ⟶ (X ∖ {p}, X ∖ σ)` induces isomorphisms on singular homology too;
   followed by the inverse of the connecting morphism of the triple, it gives the collar
-  suspension `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {p})`, natural in the coefficients.
+  suspension `Hₖ(B, B ∖ {z}) ≅ Hₖ₊₁(X, X ∖ {p})`, natural in the coefficients;
+* the collar suspension is natural under continuous maps that send the top and the segment of
+  one collar only into the top and the segment of another, and so under homeomorphisms, which
+  carry a collar of `D` to a collar of its image.
 
 Tau Ceti's collar suspension `TauCeti.IsCollar.localHomologySuccIso` is built from this triple,
 but its construction is not visible from outside Tau Ceti's file, so computations of it in
@@ -53,6 +56,10 @@ positive degree go through the triple built here.
   pair `TauCeti.CollarModel.lowerPair b`, at a depth `t < 1 / 2`.
 * `TauCeti.IsCollar.collarSlicePairHom`: the slice `m ↦ c (m, t)` at a depth `t ≠ 1 / 2`, as a
   map of pairs into the inner pair of the triple.
+* `TauCeti.IsCollar.collarSegmentTripleHom`: a continuous map `X → X'` that respects the tops and
+  the segments of two collars, as a map of their segment triples.
+* `TauCeti.IsCollar.homeomorphCollar`: a collar of `D` carried by a homeomorphism `e` to a collar
+  of `e '' D`.
 
 ## Main results
 
@@ -80,6 +87,16 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
   `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_coefficient_naturality`: the collar
   suspension and its inverse are natural in the coefficients.
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_naturality` and
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_naturality`: the collar suspension and
+  its inverse commute with the maps induced by a continuous map that respects the tops and the
+  segments of two collars.
+* `TauCeti.IsCollar.isCollar_homeomorphCollar` and
+  `TauCeti.IsCollar.collarSegment_homeomorphCollar`: the collar carried by a homeomorphism is a
+  collar, and its segments are the images of those of the original collar.
+* `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_homeomorph` and
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_homeomorph`: the collar suspension and
+  its inverse are natural under homeomorphisms.
 
 ## Implementation notes
 
@@ -502,6 +519,204 @@ theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R' : A} (φ
     localHomologyCollarSuspensionIso_hom_coefficient_naturality]
 
 end CollarSuspension
+
+/-! ### Naturality of the collar suspension under maps of spaces -/
+
+section Naturality
+
+section TripleHom
+
+variable {X : Type w} [TopologicalSpace X] {D : Set X} (c : D × Ico (0 : ℝ) 1 → X) (z : D)
+  {X' : Type w} [TopologicalSpace X'] {D' : Set X'} (c' : D' × Ico (0 : ℝ) 1 → X') (z' : D')
+  (f : C(X, X')) (hfp : f ⁻¹' {c' (z', CollarModel.half)} ⊆ {c (z, CollarModel.half)})
+  (hfK : f ⁻¹' collarSegment c' z' ⊆ collarSegment c z)
+
+/-- A continuous map `f : X → X'` that sends only `c (z, 1 / 2)` to `c' (z', 1 / 2)` and only
+points of the segment `c ({z} × [0, 1 / 2])` into the segment `c' ({z'} × [0, 1 / 2])`, as a map
+of triples from `TauCeti.IsCollar.collarSegmentTriple c z` to
+`TauCeti.IsCollar.collarSegmentTriple c' z'`. -/
+def collarSegmentTripleHom : collarSegmentTriple c z ⟶ collarSegmentTriple c' z' :=
+  TopTriple.homMk
+    (TopCat.ofHom ⟨fun x : ↥(collarSegment c z)ᶜ ↦
+      (⟨f x, fun h ↦ x.property (hfK h)⟩ : ↥(collarSegment c' z')ᶜ), by fun_prop⟩)
+    (TopCat.ofHom ⟨fun x : ↥({c (z, CollarModel.half)}ᶜ : Set X) ↦
+      (⟨f x, fun h ↦ x.property (hfp h)⟩ : ↥({c' (z', CollarModel.half)}ᶜ : Set X')),
+      by fun_prop⟩)
+    (TopCat.ofHom f) rfl rfl
+
+/-- On outer pairs, `TauCeti.IsCollar.collarSegmentTripleHom` is the map of pairs
+`(X, X ∖ {c (z, 1 / 2)}) ⟶ (X', X' ∖ {c' (z', 1 / 2)})` given by `f`. -/
+lemma outerPair_map_collarSegmentTripleHom :
+    TopTriple.outerPair.map (collarSegmentTripleHom c z c' z' f hfp hfK) =
+      TopPair.ofSubsetMap (X := TopCat.of X) (Y := TopCat.of X') (TopCat.ofHom f)
+        ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hfp)) :=
+  TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
+
+/-- On inner pairs, `TauCeti.IsCollar.collarSegmentTripleHom` sends `x` to `f x`. -/
+lemma innerPair_map_collarSegmentTripleHom_fst_apply
+    (x : ↥({c (z, CollarModel.half)}ᶜ : Set X)) :
+    (TopPair.Hom.fst (TopTriple.innerPair.map (collarSegmentTripleHom c z c' z' f hfp hfK))
+      x).val = f x :=
+  (rfl)
+
+end TripleHom
+
+variable {X : Type w} [TopologicalSpace X] [T2Space X] {B D : Set X} {c : D × Ico (0 : ℝ) 1 → X}
+  (hc : IsCollar (Subtype.val : D → X) c) (z : D) (hDB : D ⊆ B)
+  (hKB : B ∩ collarSegment c z ⊆ {(z : X)}) (hD : D ∈ 𝓝[B] (z : X))
+  {X' : Type w} [TopologicalSpace X'] [T2Space X'] {B' D' : Set X'}
+  {c' : D' × Ico (0 : ℝ) 1 → X'} (hc' : IsCollar (Subtype.val : D' → X') c') (z' : D')
+  (hDB' : D' ⊆ B') (hKB' : B' ∩ collarSegment c' z' ⊆ {(z' : X')}) (hD' : D' ∈ 𝓝[B'] (z' : X'))
+  {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  (f : C(X, X')) (hfp : f ⁻¹' {c' (z', CollarModel.half)} ⊆ {c (z, CollarModel.half)})
+  (hfK : f ⁻¹' collarSegment c' z' ⊆ collarSegment c z) (g : C(B, B'))
+  (hfg : ∀ x, (g x : X') = f x)
+  (hg : g ⁻¹' {⟨z', hDB' z'.property⟩} ⊆ {⟨z, hDB z.property⟩})
+include hfK hfg
+
+/-- **The collar suspension is natural under maps that respect the collar segments.** Let
+`f : X → X'` be continuous, sending only `c (z, 1 / 2)` to `c' (z', 1 / 2)` and only points of
+the segment `c ({z} × [0, 1 / 2])` into the segment `c' ({z'} × [0, 1 / 2])`, and let
+`g : B → B'` be the restriction of `f`, sending only `z` to `z'`. Then the collar suspension of
+`c` at `z` followed by the map `Hₖ₊₁(X, X ∖ {c (z, 1 / 2)}) ⟶ Hₖ₊₁(X', X' ∖ {c' (z', 1 / 2)})` of
+`f` is the map `Hₖ(B, B ∖ {z}) ⟶ Hₖ(B', B' ∖ {z'})` of `g` followed by the collar suspension of
+`c'` at `z'`. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_hom_naturality (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hD k).hom ≫
+        localHomologyMap R f hfp (k + 1) =
+      localHomologyMap R g hg k ≫
+        (localHomologyCollarSuspensionIso hc' z' hDB' hKB' R hD' k).hom := by
+  have := isIso_singularHomologyδ_collarSegmentTriple hc' z' R k
+  have hδ := TopTriple.singularHomologyδ_naturality (collarSegmentTripleHom c z c' z' f hfp hfK)
+    R (k + 1) k rfl
+  rw [outerPair_map_collarSegmentTripleHom] at hδ
+  rw [← cancel_mono (TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c' z')
+      (k + 1) k), Category.assoc, Category.assoc,
+    localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset, localHomologyMap_def,
+    localHomologyMap_def, ← hδ,
+    localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset_assoc,
+    ← TopPair.singularHomologyMap_comp, ← TopPair.singularHomologyMap_comp]
+  congr 1
+  refine TopPair.hom_ext_of_fst _ ?_
+  ext x
+  apply Subtype.ext
+  rw [TopPair.Hom.fst_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, innerPair_map_collarSegmentTripleHom_fst_apply,
+    boundaryCollarSegmentMap_fst_apply, boundaryCollarSegmentMap_fst_apply,
+    TopPair.ofSubsetMap_fst_apply, ConcreteCategory.hom_ofHom, hfg]
+
+/-- **The inverse of the collar suspension is natural under maps that respect the collar
+segments**, in the setting of
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_naturality`. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_inv_naturality (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hD k).inv ≫ localHomologyMap R g hg k =
+      localHomologyMap R f hfp (k + 1) ≫
+        (localHomologyCollarSuspensionIso hc' z' hDB' hKB' R hD' k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyCollarSuspensionIso_hom_naturality hc z hDB hKB hD hc' z' hDB' hKB' hD' R f hfp
+      hfK g hfg hg]
+
+end Naturality
+
+/-! ### Collars carried by homeomorphisms -/
+
+section Homeomorph
+
+variable {X : Type w} [TopologicalSpace X] {X' : Type w} [TopologicalSpace X'] (e : X ≃ₜ X')
+  {D : Set X} (c : D × Ico (0 : ℝ) 1 → X)
+
+/-- The map `c : D × [0, 1) → X` carried by a homeomorphism `e : X ≃ₜ X'` to a map
+`e '' D × [0, 1) → X'`, sending `(e m, t)` to `e (c (m, t))`. It is a collar of `e '' D` when `c`
+is a collar of `D` (`TauCeti.IsCollar.isCollar_homeomorphCollar`). -/
+def homeomorphCollar : ↥(e '' D) × Ico (0 : ℝ) 1 → X' :=
+  e ∘ c ∘ Prod.map (e.image D).symm id
+
+lemma homeomorphCollar_def : homeomorphCollar e c = e ∘ c ∘ Prod.map (e.image D).symm id :=
+  (rfl)
+
+/-- The collar carried by `e` sends `(e m, t)` to `e (c (m, t))`. -/
+@[simp]
+lemma homeomorphCollar_image_apply (m : D) (t : Ico (0 : ℝ) 1) :
+    homeomorphCollar e c (e.image D m, t) = e (c (m, t)) := by
+  rw [homeomorphCollar_def, Function.comp_apply, Function.comp_apply, Prod.map_apply,
+    Homeomorph.symm_apply_apply, id]
+
+/-- A collar `c` of `D` carried by a homeomorphism `e` is a collar of `e '' D`. -/
+theorem isCollar_homeomorphCollar (hc : IsCollar (Subtype.val : D → X) c) :
+    IsCollar (Subtype.val : ↥(e '' D) → X') (homeomorphCollar e c) := by
+  have h := (hc.comp_homeomorph (e.image D).symm).isOpenEmbedding_comp e.isOpenEmbedding
+  -- `e` sends the point of `D` corresponding to `y ∈ e '' D` back to `y`.
+  have hval : (e ∘ Subtype.val ∘ (e.image D).symm : ↥(e '' D) → X') = Subtype.val :=
+    funext fun y ↦ congrArg Subtype.val ((e.image D).apply_symm_apply y)
+  rw [hval] at h
+  exact h
+
+/-- The segment of the collar carried by `e`, above `e z`, is the image under `e` of the segment
+of `c` above `z`. -/
+lemma collarSegment_homeomorphCollar (z : D) :
+    collarSegment (homeomorphCollar e c) (e.image D z) = e '' collarSegment c z := by
+  ext x
+  simp only [mem_collarSegment_iff, homeomorphCollar_image_apply, mem_image]
+  constructor
+  · rintro ⟨t, ht, rfl⟩
+    exact ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
+    exact ⟨t, ht, rfl⟩
+
+/-- If the segment of `c` above `z` meets `B` at most in `z`, then the segment of the collar
+carried by `e`, above `e z`, meets `e '' B` at most in `e z`. -/
+lemma image_inter_collarSegment_homeomorphCollar_subset {B : Set X} {z : D}
+    (hKB : B ∩ collarSegment c z ⊆ {(z : X)}) :
+    e '' B ∩ collarSegment (homeomorphCollar e c) (e.image D z) ⊆
+      {((e.image D z : ↥(e '' D)) : X')} := by
+  rw [collarSegment_homeomorphCollar, ← image_inter e.injective, Homeomorph.image_apply_coe,
+    ← image_singleton]
+  exact image_mono hKB
+
+variable [T2Space X] [T2Space X'] {B : Set X} {c} (hc : IsCollar (Subtype.val : D → X) c)
+  (z : D) (hDB : D ⊆ B) (hKB : B ∩ collarSegment c z ⊆ {(z : X)}) (hD : D ∈ 𝓝[B] (z : X))
+  {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- **The collar suspension is natural under homeomorphisms.** For a homeomorphism
+`e : X ≃ₜ X'`, the collar suspension of `c` at `z` followed by the map
+`Hₖ₊₁(X, X ∖ {c (z, 1 / 2)}) ⟶ Hₖ₊₁(X', X' ∖ {e (c (z, 1 / 2))})` of `e` is the map
+`Hₖ(B, B ∖ {z}) ⟶ Hₖ(e '' B, e '' B ∖ {e z})` of the restriction of `e` followed by the collar
+suspension at `e z` of the collar `TauCeti.IsCollar.homeomorphCollar e c` of `e '' D`. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_hom_homeomorph (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hD k).hom ≫
+        localHomologyMap R e.toContinuousMap
+          (fun _ hx ↦ e.injective
+            ((mem_singleton_iff.1 hx).trans (homeomorphCollar_image_apply e c z _))) (k + 1) =
+      localHomologyMap R (e.image B).toContinuousMap
+          (fun _ hx ↦ (e.image B).injective
+            (Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hx)))) k ≫
+        (localHomologyCollarSuspensionIso (isCollar_homeomorphCollar e c hc) (e.image D z)
+          (image_mono hDB) (image_inter_collarSegment_homeomorphCollar_subset e c hKB) R
+          (e.isEmbedding.map_nhdsWithin_eq B z ▸ Filter.image_mem_map hD) k).hom :=
+  localHomologyCollarSuspensionIso_hom_naturality _ _ _ _ _ _ _ _ _ _ R _ _
+    (collarSegment_homeomorphCollar e c z ▸ (e.preimage_image _).subset) _ (fun _ ↦ rfl) _ k
+
+/-- **The inverse of the collar suspension is natural under homeomorphisms**, in the setting of
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_homeomorph`. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_inv_homeomorph (k : ℕ) :
+    (localHomologyCollarSuspensionIso hc z hDB hKB R hD k).inv ≫
+        localHomologyMap R (e.image B).toContinuousMap
+          (fun _ hx ↦ (e.image B).injective
+            (Subtype.ext (congrArg Subtype.val (mem_singleton_iff.1 hx)))) k =
+      localHomologyMap R e.toContinuousMap
+          (fun _ hx ↦ e.injective
+            ((mem_singleton_iff.1 hx).trans (homeomorphCollar_image_apply e c z _))) (k + 1) ≫
+        (localHomologyCollarSuspensionIso (isCollar_homeomorphCollar e c hc) (e.image D z)
+          (image_mono hDB) (image_inter_collarSegment_homeomorphCollar_subset e c hKB) R
+          (e.isEmbedding.map_nhdsWithin_eq B z ▸ Filter.image_mem_map hD) k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyCollarSuspensionIso_hom_homeomorph]
+
+end Homeomorph
 
 /-! ### The slices of the collar -/
 
