@@ -317,10 +317,8 @@ theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Un
       (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (fun _ ↦ z)
         (fun y ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z))
         (fun y ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
-          (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ := by
-  obtain ⟨_, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
-  exact ContMDiffAt.mfderiv (m := ∞) (n := ∞)
+          (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ :=
+  ContMDiffAt.mfderiv (m := ∞) (n := ∞)
     (fun (y : w.U) (z' : Σ i, (c.fibre b).X i) ↦
       c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z)
     (w.contMDiffAt_normalizationLift_iso hz y₀) contMDiffAt_const (by simp)
