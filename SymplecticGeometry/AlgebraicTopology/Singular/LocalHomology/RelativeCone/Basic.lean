@@ -9,6 +9,7 @@ public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
+public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero
 public import TauCeti.Topology.Sheaves.KSheaf.Pure.Basic
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
@@ -751,8 +752,7 @@ theorem coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe :
         ⟨Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
           (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous, Compacts.map_mono _ _⟩ =
       (relativeConeSupport X).comp
-        ⟨Compacts.map (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)
-          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩).hom.continuous,
+        ⟨Compacts.map (OnePoint.coeHom X) (OnePoint.coeHom X).hom.continuous,
           Compacts.map_mono _ _⟩ := by
   ext K : 2
   simp
@@ -764,8 +764,7 @@ the mapping cone of `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)`, with 
 theorem pullback_obj_relativeConeKPresheafOf_coeOrderHom :
     (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
         (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) =
-      (TopCat.KPresheaf.pullback
-          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+      (TopCat.KPresheaf.pullback (OnePoint.coeHom X)).obj
         (relativeConeKPresheaf R X N p) := by
   rw [relativeConeKPresheaf_def, pullback_obj_relativeConeKPresheafOf,
     pullback_obj_relativeConeKPresheafOf,
@@ -780,8 +779,7 @@ its components is an `eqToHom` (`relativeConeKPresheafPullbackIso_hom_app`,
 def relativeConeKPresheafPullbackIso :
     (TopCat.KPresheaf.pullback (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj
         (relativeConeKPresheafOf R N (Compacts.coeOrderHom (TopCat.of M)) p) ≅
-      (TopCat.KPresheaf.pullback
-          (TopCat.ofHom ⟨((↑) : X → OnePoint X), OnePoint.continuous_coe⟩)).obj
+      (TopCat.KPresheaf.pullback (OnePoint.coeHom X)).obj
         (relativeConeKPresheaf R X N p) :=
   eqToIso (pullback_obj_relativeConeKPresheafOf_coeOrderHom R X N p)
 

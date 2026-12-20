@@ -13,6 +13,7 @@ import Mathlib.Algebra.Homology.ModelCategory.Lifting
 import Mathlib.CategoryTheory.Abelian.Exact
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.KProjective
 import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
+import TauCeti.Algebra.Homology.Embedding.CochainComplex
 
 /-!
 # Lifting monomorphisms with projective cokernel against surjective quasi-isomorphisms
@@ -30,6 +31,9 @@ complexes.
   projective in each degree and K-projective.
 * `CochainComplex.hasLiftingProperty_of_isStrictlyLE`: the lifting property when the cokernel is
   projective in each degree and bounded above.
+* `CochainComplex.hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f`: the lifting
+  property for a morphism that is a monomorphism in each degree, with projective cokernels in
+  each degree, and whose target is bounded above.
 
 The bound cannot be dropped from the second statement. Over `ZMod 4`, let `K` be the complex
 with `ZMod 4` in each degree and multiplication by `2` as differential. It is acyclic and
@@ -101,6 +105,25 @@ theorem hasLiftingProperty_of_isStrictlyLE {A B X Y Q : CochainComplex C ℤ} (i
     HasLiftingProperty i p :=
   have := isKProjective_of_projective Q d
   hasLiftingProperty_of_isKProjective i p hQ
+
+/-- Let `i : A ⟶ B` be a morphism of cochain complexes that is a monomorphism in each degree,
+with a projective cokernel in each degree, and whose target `B` is bounded above. Then `i` has
+the left lifting property with respect to every morphism `p` that is an epimorphism and a
+quasi-isomorphism. -/
+theorem hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f
+    {A B X Y : CochainComplex C ℤ} (i : A ⟶ B) (p : X ⟶ Y) [∀ n, Mono (i.f n)] [Epi p]
+    [QuasiIso p] [∀ n, Projective (cokernel (i.f n))] (d : ℤ) [B.IsStrictlyLE d] :
+    HasLiftingProperty i p := by
+  have : Mono i := HomologicalComplex.mono_of_mono_f _ inferInstance
+  -- in each degree, the cokernel of `i` is the cokernel of `i.f n`
+  have (n : ℤ) : Projective ((cokernel i).X n) :=
+    .of_iso (PreservesCokernel.iso (HomologicalComplex.eval _ _ n) i).symm
+      (inferInstanceAs (Projective (cokernel (i.f n))))
+  have (n : ℤ) : Epi ((cokernel.π i).f n) :=
+    inferInstanceAs (Epi ((HomologicalComplex.eval _ _ n).map _))
+  have := isStrictlyLE_of_epi (cokernel.π i) d
+  exact hasLiftingProperty_of_isStrictlyLE i p (cokernelIsCokernel i)
+    (hπ := cokernel.condition i) d
 
 end CochainComplex
 
