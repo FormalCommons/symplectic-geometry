@@ -66,7 +66,8 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 -- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
 -- give the coordinates of the images instead, and `prod_apply_prod_apply` composes two products
 -- applied in turn; with `self_trans_symm`, `symm_trans_self` and `refl_prod_refl` it closes the
--- round trips in the forms that `prod_symm` and `symm_symm` leave.
+-- round trips in the forms that `prod_symm` and `symm_symm` leave, and with the `*_cancel_right`
+-- lemmas the nested ones, such as `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=

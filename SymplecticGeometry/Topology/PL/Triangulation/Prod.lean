@@ -298,7 +298,8 @@ theorem prod_symm (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
 -- `Prod.map f' g' (Prod.map f g p)`. The lemma below composes the two `Prod.map`s into one, as
 -- `prod_trans` does for the products themselves; with `self_trans_symm`, `symm_trans_self` and
 -- `coe_refl` this closes the round trips such as `(f.prod g).symm (f.prod g p) = p`, for any
--- choice of inverted factors.
+-- choice of inverted factors, and with the `*_cancel_right` lemmas the nested ones, such as
+-- `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`.
 
 /-- Applying two products of piecewise-linear homeomorphisms in turn is applying the product of
 the composites. -/
