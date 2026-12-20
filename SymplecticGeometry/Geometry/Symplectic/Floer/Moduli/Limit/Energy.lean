@@ -94,18 +94,18 @@ energy density `ω(∂ₛu, ∂ₜu - X_{H_{ℓ i s, t}}(u))` of its map `u`, fo
 Bochner integral, so it is `0` if the density is not integrable. -/
 def cylinderEnergy (i : Fin (x.domain.length + 1)) : ℝ :=
   ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-    (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2) (x.cylinderMap i) z
+    (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z
 
 theorem cylinderEnergy_def (i : Fin (x.domain.length + 1)) :
     x.cylinderEnergy i = ∫ z in univ ×ˢ Icc (0 : ℝ) 1, ω.floerEnergyDensity (fun _ _ ↦ 0)
-      (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2) (x.cylinderMap i) z :=
+      (σ.flowLineHamiltonian (x.flowLine i)) (x.cylinderMap i) z :=
   (rfl)
 
 /-- **The energy density of a cylinder is nonnegative.** At every point the Floer energy density of
 the map of a cylinder is nonnegative, since the map solves the Floer equation for an almost complex
 structure tamed by `ω`. -/
 theorem floerEnergyDensity_cylinderMap_nonneg (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
-    0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2)
+    0 ≤ ω.floerEnergyDensity (fun _ _ ↦ 0) (σ.flowLineHamiltonian (x.flowLine i))
       (x.cylinderMap i) z :=
   ω.floerEnergyDensity_nonneg_of_floerOperator_eq_zero (σ.tames _)
     ((x.contMDiff_cylinderMap i).mdifferentiable (by simp)).mdifferentiableAt

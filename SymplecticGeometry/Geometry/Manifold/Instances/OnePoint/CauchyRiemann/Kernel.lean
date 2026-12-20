@@ -650,15 +650,12 @@ section of order one. -/
 theorem toOrderOne_twistOneKernelSobolev (k : ℕ) (s : twistOneKernel J) :
     (twistCoreAtlas 1).sectionChartData.toOrderOne volume 2 k (twistOneKernelSobolev J k s) =
       twistOneKernelSobolev J 0 s := by
-  refine SectionChartData.eq_of_chartValueL_ae_eq fun i ↦ ?_
-  rw [SectionChartData.chartValueL_toOrderOne, twistOneKernelSobolev_apply,
-    twistOneKernelSobolev_apply]
-  have h₁ := SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1) volume 2 (k + 1)
-    (twistOneKernelToContMDiffSection J k s) i
-  have h₀ := SobolevSection.chartValueL_ofContMDiffSection_ae (twistCoreAtlas 1) volume 2 (0 + 1)
-    (twistOneKernelToContMDiffSection J 0 s) i
-  rw [coe_twistOneKernelToContMDiffSection] at h₁ h₀
-  exact h₁.trans h₀.symm
+  rw [twistOneKernelSobolev_apply, twistOneKernelSobolev_apply,
+    SobolevSection.toOrderOne_ofContMDiffSection]
+  congr 1
+  ext x
+  rw [ContMDiffSection.coeFn_mk, coe_twistOneKernelToContMDiffSection,
+    coe_twistOneKernelToContMDiffSection]
 
 /-- **A complex projection onto the kernel at `J₀`.** Let a two-form `σ` tame both `J₀` and the
 standard structure `i`. There is a continuous real linear map `P` from `W^{1,2}(𝒪(1))` to `ℂ × ℂ`

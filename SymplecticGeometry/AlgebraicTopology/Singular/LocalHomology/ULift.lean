@@ -558,26 +558,19 @@ theorem map_singularHomologyπ_comp_uliftLocalHomologyMap (S : Set X) (n : ℕ) 
           (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app (TopCat.of (ULift.{u} X)) ≫
         (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X)))).singularHomologyπ
           (ModuleCat.of ℤ (ULift.{max v u} ℤ)) n := by
-  rw [uliftLocalHomologyMap_def, TopPair.uliftSingularHomologyMap_def,
-    TopPair.map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc]
-  have h₁ := TopPair.singularHomologyπ_naturality (uliftLocalHomologyPairHom.{v, u} S)
-    ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) n
-  have h₂ := TopPair.singularHomologyπFst_coefficient_naturality
-    (TopPair.ofSubset ((ULift.down ⁻¹' S)ᶜ : Set (TopCat.of (ULift.{u} X))))
-    (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom n
+  rw [uliftLocalHomologyMap_def, TopPair.map_singularHomologyπ_comp_uliftSingularHomologyMap]
   have hid : SSet.homologyMap
       (TopCat.toSSet.map (TopPair.Hom.fst (uliftLocalHomologyPairHom.{v, u} S)))
       ((ModuleCat.uliftFunctor.{u} ℤ).obj (ModuleCat.of ℤ (ULift.{v} ℤ))) n = 𝟙 _ := by
     rw [uliftLocalHomologyPairHom_fst]
     exact (congrArg (SSet.homologyMap · _ n) (TopCat.toSSet.map_id _)).trans
       (SSet.homologyMap_id _ _ n)
-  rw [hid] at h₁
-  -- As above, the two homology groups of `h₁` agree only up to unfolding.
-  erw [Category.id_comp] at h₁
-  -- The singular homology of the lifted ambient space is the source of `singularHomologyπ` only up
-  -- to unfolding, so the steps are composed as terms.
-  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans
-    ((congrArg (· ≫ _) h₁.symm).trans h₂.symm))
+  rw [hid]
+  -- The homology groups on both sides of the identity agree only up to unfolding.
+  erw [Category.id_comp]
+  -- The ambient space of `TopPair.ofSubset` is the space itself by the structure projection, for
+  -- which no lemma is stated, so the two sides agree by unfolding.
+  rfl
 
 end LocalHomology
 

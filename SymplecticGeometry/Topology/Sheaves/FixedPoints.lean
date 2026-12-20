@@ -101,9 +101,6 @@ fixes: its sections over `U` are the sections `s` of `F` over `U` with `φ i s =
 @[expose] def fixedPoints : X.Sheaf (ModuleCat.{u} k) :=
   (fixedPointsSubsheaf F φ).toSheaf
 
-theorem fixedPoints_obj_obj (U : Opens X) :
-    (fixedPoints F φ).obj.obj (op U) = ModuleCat.of k (fixedPointsSubmodule F φ U) := (rfl)
-
 /-- The sections of the subsheaf of fixed sections over `U` are the elements of
 `fixedPointsSubmodule F φ U`: this is `TopCat.Sheaf.Submodule.objEquiv` for the local family of
 fixed sections, so that statements about the elements of sections typecheck without unfolding

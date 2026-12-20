@@ -109,8 +109,10 @@ variable {M' : Type u} {N' : Type v} [TopologicalSpace M'] [TopologicalSpace N']
 complexes, on the lexicographically ordered vertex type `s.ι ×ₗ t.ι`, triangulating `M' × N'`
 through `AbstractSimplicialComplex.orderedProdLexRealizationHomeomorph` and the product of the
 two triangulation homeomorphisms. The body is exposed so that the vertex type and the complex of
-the product are these by definition. -/
-@[expose] protected def prod (s : OrderedTriangulation M') (t : OrderedTriangulation N') :
+the product are these by definition, and `implicit_reducible` so that its vertex type unfolds to
+`s.ι ×ₗ t.ι` when implicit arguments are unified. -/
+@[expose, implicit_reducible]
+protected def prod (s : OrderedTriangulation M') (t : OrderedTriangulation N') :
     OrderedTriangulation (M' × N') where
   ι := s.ι ×ₗ t.ι
   K := s.K.orderedProdLex t.K
