@@ -9,7 +9,7 @@ public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Manifold.SmoothSingular.TopForm
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 import SymplecticGeometry.AlgebraicTopology.Cohomology.FundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Simplex
 import SymplecticGeometry.Geometry.Manifold.SmoothSingular.IntegralChains
@@ -272,16 +272,16 @@ theorem deRhamHom_mk_eq_neg_realImage_of_integralTopForm_eq [ConnectedSpace C]
     (h : integralTopForm o φ.val.val = ((o.toHomologicalOrientation hE').evalFundamentalClass hE'
       (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.id C) c).down) :
     deRhamHom 𝓘(ℝ, E') C 2 (deRhamCohomology.mk 𝓘(ℝ, E') 2 φ) =
-      -(TopCat.of C).singularCohomologyRealImageAddMonoidHom 2 c := by
+      -(TopCat.of C).singularCohomologyIntCastAddMonoidHom ℝ 2 c := by
   let e := (TopCat.of C).singularCohomologyIntChainsIso ℝ 2
   -- Both sides are determined by their value on the fundamental class of `-o`.
   refine (ConcreteCategory.bijective_of_isIso e.hom).1
     (((-o).toHomologicalOrientation hE').evalFundamentalClass_id_injective hE'
       (ModuleCat.of ℤ ℝ) ?_)
   refine (o.evalFundamentalClass_singularCohomologyIntChainsIso_hom_deRhamHom_mk hE' φ).trans ?_
-  rw [← map_neg ((TopCat.of C).singularCohomologyRealImageAddMonoidHom 2),
-    TopCat.singularCohomologyRealImageAddMonoidHom_apply, map_neg, map_neg, map_neg,
-    HomologicalOrientation.evalFundamentalClass_singularCohomologyRealImage,
+  rw [← map_neg ((TopCat.of C).singularCohomologyIntCastAddMonoidHom ℝ 2),
+    TopCat.singularCohomologyIntCastAddMonoidHom_apply, map_neg, map_neg, map_neg,
+    HomologicalOrientation.evalFundamentalClass_singularCohomologyIntCast,
     toHomologicalOrientation_neg, HomologicalOrientation.evalFundamentalClass_neg,
     LinearMap.neg_apply, ULift.neg_down, Int.cast_neg, neg_neg, h]
 

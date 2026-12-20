@@ -21,10 +21,10 @@ relative dual class* `TauCeti.SmoothEmbedding.realRelDualClass f hn hdim hf o hr
 values.
 
 In the degree of the rank, `relDualClassOf` commutes with the real image of a pair
-(`TopPair.singularCohomologyRealImage`):
-`TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyRealImage`. For a normalized tube,
+(`TopPair.singularCohomologyIntCast`):
+`TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyIntCast`. For a normalized tube,
 both sides pull back along its map of pairs `TauCeti.tubePairMap` to the real image of `u`, by the
-naturality of the real image (`TopPair.singularCohomologyRealImage_naturality`), and this
+naturality of the real image (`TopPair.singularCohomologyIntCast_naturality`), and this
 pull-back determines the class (`relDualClassOf_eq_of_isNormalizedTube`, in
 `DualClass/Slice.lean`).
 As the real canonical Thom class is the real image of the integral one, the real relative dual
@@ -75,9 +75,9 @@ of the real image of the dual class.
 
 ## Main results
 
-* `TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyRealImage`: `relDualClassOf` commutes
+* `TauCeti.SmoothEmbedding.relDualClassOf_singularCohomologyIntCast`: `relDualClassOf` commutes
   with the real image in the degree of the rank.
-* `TauCeti.SmoothEmbedding.realRelDualClass_eq_singularCohomologyRealImage`: the real relative
+* `TauCeti.SmoothEmbedding.realRelDualClass_eq_singularCohomologyIntCast`: the real relative
   dual class is the real image of the relative dual class.
 * `TauCeti.SmoothEmbedding.singularCohomologyπ_realRelDualClass`: its image in `Hʳ(X; ℝ)` is the
   real image of the dual class.
@@ -97,7 +97,7 @@ of the real image of the dual class.
   for such a `σ` with values in the neighbourhood `B` of `0` on which `g` is continuous.
 * `TauCeti.SmoothEmbedding.exists_eq_smul_realRelDualClass`: for connected `Z`, every class of
   `Hʳ(X, X ∖ f(Z); ℝ)` is a real multiple of the real relative dual class.
-* `exists_eq_smul_singularCohomologyRealImageAddMonoidHom_dualClass_of_restrict_compl`, in the
+* `exists_eq_smul_singularCohomologyIntCastAddMonoidHom_dualClass_of_restrict_compl`, in the
   namespace `TauCeti.SmoothEmbedding`: for connected `Z`, every class of `Hʳ(X; ℝ)` vanishing
   on `X ∖ f(Z)` is a real multiple of the real image of the dual class.
 
@@ -130,7 +130,7 @@ variable {E H G : Type*} {V P Z X : Type} [NormedAddCommGroup E] [NormedSpace �
 `u ∈ Hʳ(ν, ν ∖ 0; ULift ℤ)` of the Thom pair of the normal bundle in the degree `r = finrank ℝ P`
 of its rank, the relative class in `Hʳ(X, X ∖ f(Z); ℝ)` of the real image of `u` is the real
 image of the relative class of `u`. -/
-theorem relDualClassOf_singularCohomologyRealImage (f : SmoothEmbedding I J ∞ Z X)
+theorem relDualClassOf_singularCohomologyIntCast (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     (hf : IsClosed (range f))
     (u : letI := f.normalSpaceFiberBundle hn hdim
@@ -138,8 +138,8 @@ theorem relDualClassOf_singularCohomologyRealImage (f : SmoothEmbedding I J ∞ 
         (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ (ModuleCat.of ℤ (ULift.{0} ℤ)) (finrank ℝ P)) :
     letI := f.normalSpaceFiberBundle hn hdim
     f.relDualClassOf (R := ModuleCat.of ℝ ℝ) (k := ℝ) (M := ModuleCat.of ℝ ℝ) hn hdim hf
-        ((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomologyRealImage _ u) =
-      ((TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyRealImage _
+        ((thomPair P (fun x ↦ f.isImmersion.NormalSpace x hn)).singularCohomologyIntCast ℝ _ u) =
+      ((TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyIntCast ℝ _
         (f.relDualClassOf hn hdim hf u) : (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ
           ).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) (finrank ℝ P)) := by
   let := f.normalSpaceFiberBundle hn hdim
@@ -148,7 +148,7 @@ theorem relDualClassOf_singularCohomologyRealImage (f : SmoothEmbedding I J ∞ 
       (R := ModuleCat.of ℤ (ULift.{0} ℤ)) (k := ℤ) (M := ModuleCat.of ℤ (ULift.{0} ℤ)) f hn hdim
       hf
   refine relDualClassOf_eq_of_isNormalizedTube f hn hdim hf hΦ ?_
-  rw [← TopPair.singularCohomologyRealImage_naturality_apply, h]
+  rw [← TopPair.singularCohomologyIntCast_naturality_apply, h]
 
 /-- **The real relative dual class of a normally oriented submanifold.** For a smooth embedding
 `f : Z → X` with closed range and an orientation `o` of its normal bundle, of rank `r`, the class
@@ -181,7 +181,7 @@ theorem realRelDualClass_def (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ�
 
 /-- **The real relative dual class is the real image of the relative dual class**
 `relDualClass f hn hdim hf o hr ∈ Hʳ(X, X ∖ f(Z); ULift ℤ)`. -/
-theorem realRelDualClass_eq_singularCohomologyRealImage (f : SmoothEmbedding I J ∞ Z X)
+theorem realRelDualClass_eq_singularCohomologyIntCast (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     (hf : IsClosed (range f))
     (o : letI := f.normalSpaceFiberBundle hn hdim
@@ -189,17 +189,17 @@ theorem realRelDualClass_eq_singularCohomologyRealImage (f : SmoothEmbedding I J
       VectorBundleOrientation P (fun x ↦ f.isImmersion.NormalSpace x hn) (Fin r))
     (hr : finrank ℝ P = r) :
     f.realRelDualClass hn hdim hf o hr =
-      (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyRealImage r
+      (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyIntCast ℝ r
         (f.relDualClass hn hdim hf o hr) := by
   let := f.normalSpaceFiberBundle hn hdim
   let := f.normalSpaceVectorBundle hn hdim
   subst hr
   rw [realRelDualClass_def, o.realCanonicalThomClass_def,
-    relDualClassOf_singularCohomologyRealImage, relDualClass_def]
+    relDualClassOf_singularCohomologyIntCast, relDualClass_def]
 
 /-- **The image of the real relative dual class in `Hʳ(X; ℝ)`** is the real image of the dual
 class `dualClass f hn hdim hf o hr`, in the additive form
-`TopCat.singularCohomologyRealImageAddMonoidHom` whose codomain is `Hʳ(X; ℝ)` itself. -/
+`TopCat.singularCohomologyIntCastAddMonoidHom` whose codomain is `Hʳ(X; ℝ)` itself. -/
 theorem singularCohomologyπ_realRelDualClass (f : SmoothEmbedding I J ∞ Z X)
     (hn : (∞ : ℕ∞ω) ≠ 0) (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E)
     (hf : IsClosed (range f))
@@ -209,11 +209,11 @@ theorem singularCohomologyπ_realRelDualClass (f : SmoothEmbedding I J ∞ Z X)
     (hr : finrank ℝ P = r) :
     (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyπ
         (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r (f.realRelDualClass hn hdim hf o hr) =
-      (TopCat.of X).singularCohomologyRealImageAddMonoidHom r (f.dualClass hn hdim hf o hr) := by
-  rw [realRelDualClass_eq_singularCohomologyRealImage,
+      (TopCat.of X).singularCohomologyIntCastAddMonoidHom ℝ r (f.dualClass hn hdim hf o hr) := by
+  rw [realRelDualClass_eq_singularCohomologyIntCast,
     dualClass_eq_singularCohomologyπ_relDualClass]
-  exact (TopPair.singularCohomologyπ_singularCohomologyRealImage_apply _ _ _).symm.trans
-    (TopCat.singularCohomologyRealImageAddMonoidHom_apply _ _ _).symm
+  exact (TopPair.singularCohomologyπ_singularCohomologyIntCast_apply ℝ _ _ _).symm.trans
+    (TopCat.singularCohomologyIntCastAddMonoidHom_apply ℝ _ _ _).symm
 
 /-- Reversing the normal orientation negates the real relative dual class. -/
 @[simp]
@@ -250,11 +250,11 @@ theorem singularCohomologyMap_normalSlice_realRelDualClass (f : SmoothEmbedding 
     (hm : ν.map (Fin r) m.toLinearEquiv = o x) :
     TopPair.singularCohomologyMap (m.complZeroPairIso.hom ≫
         f.normalSlice hn hdim Φ hΦ.apply_zeroSection x) r (f.realRelDualClass hn hdim hf o hr) =
-      ((TopPair.ofSubset (X := TopCat.of Q) ({0}ᶜ : Set Q)).singularCohomologyRealImage r
+      ((TopPair.ofSubset (X := TopCat.of Q) ({0}ᶜ : Set Q)).singularCohomologyIntCast ℝ r
         (ν.modelThomGenerator hQ) : (TopPair.ofSubset (X := TopCat.of Q) ({0}ᶜ : Set Q)
           ).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r) := by
-  rw [realRelDualClass_eq_singularCohomologyRealImage,
-    ← TopPair.singularCohomologyRealImage_naturality_apply,
+  rw [realRelDualClass_eq_singularCohomologyIntCast,
+    ← TopPair.singularCohomologyIntCast_naturality_apply,
     singularCohomologyMap_normalSlice_relDualClass f hn hdim hf o hr hΦ x ν hQ m hm]
 
 /-- **The value of the real dual class of a codimension-two submanifold on a normal disc.** Let
@@ -300,11 +300,11 @@ theorem singularKronecker_normalSlice_realRelDualClass_relClass
           (singleton_subset_iff.2 h0)) 1) = -1 := by
   have hE : finrank ℝ (EuclideanSpace ℝ (Fin 2)) = 2 := finrank_euclideanSpace_fin
   rw [singularCohomologyMap_normalSlice_realRelDualClass f hn hdim hf o hr hΦ x _ hE m hm,
-    TopPair.singularKronecker_singularCohomologyRealImage,
+    TopPair.singularKronecker_singularCohomologyIntCast,
     Orientation.modelThomGenerator_eq_localCohomologyClass, ModuleCat.hom_comp,
     LinearMap.comp_apply,
-    SmoothSimplex.singularKronecker_localCohomologyClass_relClass σ hU hgσ hg ho h0, map_neg,
-    intToRealCoeff_apply, ULift.one_down, Int.cast_one]
+    SmoothSimplex.singularKronecker_localCohomologyClass_relClass σ hU hgσ hg ho h0, map_neg]
+  simp
 
 /-- **The value of the real dual class of a codimension-two submanifold on a transverse disc.**
 Let the normal bundle have rank two, `x : Z`, and `m : ℝ² ≃ ν_x` a linear isomorphism carrying
@@ -500,8 +500,8 @@ theorem exists_eq_smul_realRelDualClass (f : SmoothEmbedding I J ∞ Z X) (hn : 
 smooth embedding `f : Z → X` with closed range and connected (so nonempty) source, and an
 orientation `o` of its normal bundle of rank `r`, every class `a ∈ Hʳ(X; ℝ)` whose restriction to
 `X ∖ f(Z)` is zero is `m •` the real image of `dualClass f hn hdim hf o hr`, for some real `m`.
-The real image is taken in its additive form `TopCat.singularCohomologyRealImageAddMonoidHom`. -/
-theorem exists_eq_smul_singularCohomologyRealImageAddMonoidHom_dualClass_of_restrict_compl
+The real image is taken in its additive form `TopCat.singularCohomologyIntCastAddMonoidHom`. -/
+theorem exists_eq_smul_singularCohomologyIntCastAddMonoidHom_dualClass_of_restrict_compl
     (f : SmoothEmbedding I J ∞ Z X) (hn : (∞ : ℕ∞ω) ≠ 0)
     (hdim : finrank ℝ P = finrank ℝ V - finrank ℝ E) (hf : IsClosed (range f))
     (o : letI := f.normalSpaceFiberBundle hn hdim
@@ -511,7 +511,7 @@ theorem exists_eq_smul_singularCohomologyRealImageAddMonoidHom_dualClass_of_rest
     {a : (TopCat.of X).singularCohomology (ModuleCat.of ℝ ℝ) ℝ (ModuleCat.of ℝ ℝ) r}
     (ha : TopCat.singularCohomologyMap (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).map r a =
       0) :
-    ∃ m : ℝ, a = m • (TopCat.of X).singularCohomologyRealImageAddMonoidHom r
+    ∃ m : ℝ, a = m • (TopCat.of X).singularCohomologyIntCastAddMonoidHom ℝ r
       (f.dualClass hn hdim hf o hr) := by
   -- By exactness of the sequence of the pair, `a` comes from `Hʳ(X, X ∖ f(Z); ℝ)`.
   obtain ⟨c, rfl⟩ : ∃ c, (TopPair.ofSubset (X := TopCat.of X) (range f)ᶜ).singularCohomologyπ
