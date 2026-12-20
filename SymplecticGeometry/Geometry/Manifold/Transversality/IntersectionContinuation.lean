@@ -10,13 +10,10 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.Analysis.Calculus.ImplicitFunction.TopologicalParameter
-import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.SliceChart
-import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import TauCeti.Analysis.Calculus.ImplicitFunction.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.MFDeriv
-import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Following a transverse intersection point
@@ -49,9 +46,10 @@ The derivatives of the two terms come from
 `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`, applied to `ι` with the one-point
 parameter space `Unit`, and their
 continuity from the hypothesis on `f` and from Mathlib's `ContMDiffAt.mfderiv_const`. At the base
-point the derivative in `(u, v)` is `(a, b) ↦ df a - dι b`, which is injective by
-`LinearMap.injective_coprod_of_sup_range_eq_top`, and hence invertible by the dimension count
-(Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq`). Since `ι` is
+point the derivative in `(u, v)` is `(a, b) ↦ df a - dι b`
+(`SymplecticGeometry.hasFDerivAt_extChartAt_sub`), which is invertible by the transversality and
+the dimension count
+(`ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top`). Since `ι` is
 inducing, the points of its image near `ι y₀` come from points near `y₀`, which gives the
 uniqueness.
 
@@ -60,9 +58,8 @@ a `C^n` equation on an open subset of a normed space. Tau Ceti's
 `ContDiffOn.exists_isOpen_contDiffOn_implicitFunction` solves it by a map that is `C^n` on a
 neighbourhood of the base parameter, and Mathlib's `ContDiffAt.eventually_apply_implicitFunction`
 shows that this map solves the equation. Its derivative in `(u, v)` at the base point is the
-same invertible map as above
-(`ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top`). The uniqueness
-of the continuous solution then shows that the smooth solution is the followed point.
+same invertible map as above. The uniqueness of the continuous solution then shows that the
+smooth solution is the followed point.
 
 ## Main results
 
@@ -72,6 +69,8 @@ of the continuous solution then shows that the smooth solution is the followed p
   family over a manifold that is jointly `C^n`, `1 ≤ n`, at the base point.
 * `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation`: for a family that is jointly
   `C^n` near the base point, the followed point is `C^n` in the parameter.
+* `SymplecticGeometry.hasFDerivAt_extChartAt_sub`: the derivative of the equation in charts at the
+  base point.
 
 ## References
 
@@ -95,26 +94,28 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [IsRCLikeNormedField 𝕜
   {G : Type*} [TopologicalSpace G] {J : ModelWithCorners 𝕜 F G}
   {M : Type*} [TopologicalSpace M] [ChartedSpace G M] [IsManifold J 1 M]
 
-/-- If the ranges of `D₁ : E →L[𝕜] F` and `D₂ : E' →L[𝕜] F` together span `F` and
-`dim E + dim E' = dim F`, then `(a, b) ↦ D₁ a - D₂ b` is invertible. -/
-theorem ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top
-    {D₁ : E →L[𝕜] F} {D₂ : E' →L[𝕜] F}
-    (htr : LinearMap.range D₁.toLinearMap ⊔ LinearMap.range D₂.toLinearMap = ⊤)
-    (hdim : finrank 𝕜 E + finrank 𝕜 E' = finrank 𝕜 F) :
-    (D₁ ∘L ContinuousLinearMap.fst 𝕜 E E' - D₂ ∘L ContinuousLinearMap.snd 𝕜 E E').IsInvertible := by
-  let : RCLike 𝕜 := IsRCLikeNormedField.rclike 𝕜
-  have hdim' : finrank 𝕜 (E × E') = finrank 𝕜 F := by rw [finrank_prod, hdim]
-  refine (ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq hdim').2 ?_
-  have hinj := LinearMap.injective_coprod_of_sup_range_eq_top (f := D₁.toLinearMap)
-    (g := -D₂.toLinearMap) (by rwa [LinearMap.range_neg]) hdim.le
-  have heq : ⇑(D₁ ∘L ContinuousLinearMap.fst 𝕜 E E' - D₂ ∘L ContinuousLinearMap.snd 𝕜 E E') =
-      ⇑(D₁.toLinearMap.coprod (-D₂.toLinearMap)) := by
-    funext x
-    simp [sub_eq_add_neg]
-  rw [heq]
-  exact hinj
-
 namespace SymplecticGeometry
+
+omit [IsRCLikeNormedField 𝕜] [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+  [FiniteDimensional 𝕜 F] [IsManifold I 1 X] [IsManifold IN 1 N] [IsManifold J 1 M] in
+/-- Let `g : X → M` and `ι : N → M` have the derivatives `D₁` at the interior point `z₀` and `D₂`
+at the interior point `y₀`, with `g z₀ = ι y₀`. Read in the extended charts `ψ` at `z₀`, `χ` at
+`y₀` and `φ` at `ι y₀`, the map `(u, v) ↦ φ (g (ψ⁻¹ u)) - φ (ι (χ⁻¹ v))` has the derivative
+`(a, b) ↦ D₁ a - D₂ b` at `(ψ z₀, χ y₀)`. -/
+theorem hasFDerivAt_extChartAt_sub {g : X → M} {ι : N → M} {z₀ : X} {y₀ : N}
+    {D₁ : E →L[𝕜] F} {D₂ : E' →L[𝕜] F}
+    (hg : HasMFDerivAt I J g z₀ D₁) (hι : HasMFDerivAt IN J ι y₀ D₂) (hgy : g z₀ = ι y₀)
+    (hz₀ : I.IsInteriorPoint z₀) (hy₀ : IN.IsInteriorPoint y₀) :
+    HasFDerivAt (fun x : E × E' ↦ extChartAt J (ι y₀) (g ((extChartAt I z₀).symm x.1)) -
+        extChartAt J (ι y₀) (ι ((extChartAt IN y₀).symm x.2)))
+      (D₁ ∘L ContinuousLinearMap.fst 𝕜 E E' - D₂ ∘L ContinuousLinearMap.snd 𝕜 E E')
+      (extChartAt I z₀ z₀, extChartAt IN y₀ y₀) := by
+  have h₁ := hg.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hz₀)
+  rw [writtenInExtChartAt, hgy] at h₁
+  have h₂ := hι.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hy₀)
+  rw [writtenInExtChartAt] at h₂
+  exact (h₁.comp (extChartAt I z₀ z₀, extChartAt IN y₀ y₀) hasFDerivAt_fst).sub
+    (h₂.comp (extChartAt I z₀ z₀, extChartAt IN y₀ y₀) hasFDerivAt_snd)
 
 variable {P : Type*} [TopologicalSpace P]
 
@@ -194,24 +195,12 @@ private theorem exists_continuousOn_extChartAt_sub_eq_zero {f : P × X → M} {�
   have hΦ'c : ContinuousAt Φ' (p₀, (u₀, v₀)) :=
     ((hAc.comp_of_eq hπ₁c rfl).clm_comp continuousAt_const).sub
       ((hBc.comp_of_eq hπ₂c rfl).clm_comp continuousAt_const)
+  -- At the base point, `Φ'` is the derivative `(a, b) ↦ df a - dι b`, which is invertible.
   have hinv : (Φ' (p₀, (u₀, v₀))).IsInvertible := by
-    have hA₀ : A (p₀, u₀) = mfderiv I J (fun z ↦ f (p₀, z)) z₀ := by
-      simp only [A, ψ, u₀, extChartAt_to_inv]
-      exact TauCeti.Manifold.inTangentCoordinates_eq_self_of_eq _ _ _ rfl rfl
-    have hB₀ : B v₀ = mfderiv IN J ι y₀ := by
-      simp only [B, χ, v₀, extChartAt_to_inv]
-      exact TauCeti.Manifold.inTangentCoordinates_eq_self_of_eq _ _ _ rfl rfl
-    -- Name the two differentials as maps `E → F` and `E' → F`.
-    obtain ⟨Df, hDf⟩ : ∃ D : E →L[𝕜] F, mfderiv I J (fun z ↦ f (p₀, z)) z₀ = D := ⟨_, rfl⟩
-    obtain ⟨Dι, hDι⟩ : ∃ D : E' →L[𝕜] F, mfderiv IN J ι y₀ = D := ⟨_, rfl⟩
-    rw [hDf, hDι] at htr
-    rw [hDf] at hA₀
-    rw [hDι] at hB₀
-    have heq : Φ' (p₀, (u₀, v₀)) =
-        Df ∘L ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E' := by
-      simp only [Φ', hA₀, hB₀]
+    have heq := hΦd.self_of_nhds.unique (hasFDerivAt_extChartAt_sub hd.self_of_nhds.hasMFDerivAt
+      (hι.mdifferentiableAt one_ne_zero).hasMFDerivAt hfy hz₀ hy₀)
     rw [heq]
-    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim
+    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim.le
   exact exists_continuousOn_zero_continuation hΦ₀ hΦd hΦc hΦ'c hinv
 
 /-- **Following a transverse intersection point over a topological parameter.** Let
@@ -341,7 +330,8 @@ every neighbourhood `U` of `p₀` there are an open neighbourhood `V ⊆ U` of `
 the point `ζ p` is the only `z ∈ W` with `f (p, z)` in the image of `ι`.
 
 As in Lee [Lee2013, Theorem C.40] and Pardon [Pardon2016, §9.2], but with only continuity, not
-differentiability, of the solution; for a family that is `C^n` near the base point,
+differentiability, of the solution. If moreover `f` is `C^n` near the base point, `ι` is `C^n`
+near `y₀`, `p₀` is an interior point and the model space of `P` is complete, then
 `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation` gives a `C^n` solution. -/
 theorem exists_continuousOn_mem_range_continuation_of_contMDiffAt {n : WithTop ℕ∞}
     {f : P × X → M} {ι : N → M} (hιi : IsInducing ι) {p₀ : P} {z₀ : X} {y₀ : N}
@@ -460,32 +450,21 @@ private theorem exists_eventually_contMDiffAt_mem_range [CompleteSpace EP] {n : 
   have hΦs : ContDiffOn 𝕜 n Φ s := fun q hq ↦
     (interior_subset hq : ContDiffAt 𝕜 n Φ q).contDiffWithinAt
   set hcd := hΦs.contDiffAt (hs.mem_nhds hbs)
-  -- The derivative of the equation in `(u, v)` at the base point.
-  obtain ⟨Df, hDf'⟩ : ∃ D : E →L[𝕜] F, mfderiv I J (fun z ↦ f (p₀, z)) z₀ = D := ⟨_, rfl⟩
-  obtain ⟨Dι, hDι'⟩ : ∃ D : E' →L[𝕜] F, mfderiv IN J ι y₀ = D := ⟨_, rfl⟩
-  rw [hDf', hDι'] at htr
-  have hDf := ((ContMDiffAt.curry_right (f := fun p z ↦ f (p, z))
-    hf.self_of_nhds).mdifferentiableAt hn₀).hasMFDerivAt
-  have hDι := (hι.self_of_nhds.mdifferentiableAt hn₀).hasMFDerivAt
-  have h₁ := hDf.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hz₀)
-  rw [hDf', writtenInExtChartAt, hfy] at h₁
-  have h₂ := hDι.2.hasFDerivAt (range_mem_nhds_isInteriorPoint hy₀)
-  rw [hDι', writtenInExtChartAt] at h₂
+  -- The derivative of the equation in `(u, v)` at the base point is `(a, b) ↦ df a - dι b`,
+  -- which is invertible.
   have he : (fun x ↦ Φ (e₀, x)) = fun x : E × E' ↦ φ (f (p₀, ψ.symm x.1)) - φ (ι (χ.symm x.2)) := by
     funext x
     simp [Φ, T, S, e₀, φP]
-  have hpart : HasFDerivAt (fun x ↦ Φ (e₀, x))
-      (Df ∘L ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E') (u₀, v₀) := by
-    rw [he]
-    exact (h₁.comp (u₀, v₀) hasFDerivAt_fst).sub (h₂.comp (u₀, v₀) hasFDerivAt_snd)
-  have hinr : fderiv 𝕜 Φ b ∘L .inr 𝕜 EP (E × E') = Df ∘L
-      ContinuousLinearMap.fst 𝕜 E E' - Dι ∘L ContinuousLinearMap.snd 𝕜 E E' :=
-    (((hcd.differentiableAt hn₀).hasFDerivAt).comp (u₀, v₀)
-      (hasFDerivAt_prodMk_right e₀ (u₀, v₀))).unique hpart
+  have hpart := hasFDerivAt_extChartAt_sub ((ContMDiffAt.curry_right
+    (f := fun p z ↦ f (p, z)) hf.self_of_nhds).mdifferentiableAt hn₀).hasMFDerivAt
+    (hι.self_of_nhds.mdifferentiableAt hn₀).hasMFDerivAt hfy hz₀ hy₀
+  rw [← he] at hpart
   have hi : (fderiv 𝕜 Φ b ∘L .inr 𝕜 EP (E × E')).IsInvertible := by
-    rw [hinr]
-    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim
-  -- The smooth implicit function.
+    rw [(((hcd.differentiableAt hn₀).hasFDerivAt).comp (u₀, v₀)
+      (hasFDerivAt_prodMk_right e₀ (u₀, v₀))).unique hpart]
+    exact ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top htr hdim.le
+  -- The smooth implicit function `g`, defined and `C^n` on the open set `U` around `e₀`, and the
+  -- map `ζ` that it gives, read back through the chart of `X`.
   obtain ⟨U, hU, he₀U, hgU⟩ := hΦs.exists_isOpen_contDiffOn_implicitFunction hs hbs hn₀ hi
   set g := hcd.implicitFunction hn₀ hi
   have hg₀ : g (φP p₀) = (u₀, v₀) := hcd.implicitFunction_apply_self hn₀ hi
@@ -499,6 +478,9 @@ private theorem exists_eventually_contMDiffAt_mem_range [CompleteSpace EP] {n : 
   have hζc : ContinuousAt ζ p₀ :=
     (continuousAt_extChartAt_symm z₀).comp_of_eq (continuousAt_fst.comp hgc) (by simp [hg₀, u₀, ψ])
   refine ⟨ζ, hζ₀, ?_⟩
+  -- Near `p₀`: `φP p` lies in `U` and `g (φP p)` solves the equation; `ζ p` lies in the interior
+  -- of the chart's target; and `p`, `f (p, ζ p)` and the point of `ι` that `g` gives lie in the
+  -- sources of the charts.
   have hφP := (continuousAt_extChartAt (I := IP) p₀).tendsto
   have hfζ : Tendsto (fun p ↦ f (p, ζ p)) (𝓝 p₀) (𝓝 (f (p₀, z₀))) := by
     have h := (continuousAt_id.prodMk hζc).tendsto
@@ -517,10 +499,13 @@ private theorem exists_eventually_contMDiffAt_mem_range [CompleteSpace EP] {n : 
     hιc.eventually_mem (extChartAt_source_mem_nhds (I := J) (ι y₀))]
     with p hpU hpΦ hpint hpsrc hfsrc hιsrc
   refine ⟨?_, ⟨χ.symm (g (φP p)).2, ?_⟩⟩
-  · exact ((contMDiffOn_extChartAt_symm z₀).contMDiffAt (mem_interior_iff_mem_nhds.1 hpint)).comp
+  · -- `ζ` is the chart inverse, composed with `g` and the chart of `P`.
+    exact ((contMDiffOn_extChartAt_symm z₀).contMDiffAt (mem_interior_iff_mem_nhds.1 hpint)).comp
       p ((contDiffAt_fst.comp _ (hgU.contDiffAt (hU.mem_nhds hpU))).contMDiffAt.comp p
         (contMDiffAt_extChartAt' (by rwa [← extChartAt_source IP])))
-  · have h : Φ (φP p, g (φP p)) = 0 := hpΦ.trans hΦb
+  · -- The equation in charts says that `φ` takes the same value at `f (p, ζ p)` and at a point of
+    -- the image of `ι`, and `φ` is injective on its source.
+    have h : Φ (φP p, g (φP p)) = 0 := hpΦ.trans hΦb
     simp only [Φ, T, S, sub_eq_zero, φP.left_inv hpsrc] at h
     exact φ.injOn hιsrc hfsrc h.symm
 
