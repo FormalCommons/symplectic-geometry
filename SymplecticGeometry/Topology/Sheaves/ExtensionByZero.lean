@@ -639,8 +639,19 @@ theorem extendByZeroPullbackSubtype_def (X : Set M) :
 theorem extendByZeroPullbackSubtype_obj (X : Set M) (F : (TopCat.of M).Sheaf C) :
     (extendByZeroPullbackSubtype C X).obj F =
       (isOpenEmbedding_coeHom.extendByZero C).obj
-        ((TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj F) := by
-  rw [extendByZeroPullbackSubtype_def, Functor.comp_obj]
+        ((TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X))).obj F) :=
+  (rfl)
+
+theorem extendByZeroPullbackSubtype_map (X : Set M) {F G : (TopCat.of M).Sheaf C} (φ : F ⟶ G) :
+    (extendByZeroPullbackSubtype C X).map φ =
+      eqToHom (extendByZeroPullbackSubtype_obj X F) ≫
+        (isOpenEmbedding_coeHom.extendByZero C).map
+          ((TopCat.Sheaf.pullback C (TopCat.ofHom (ContinuousMap.subtypeVal X))).map φ) ≫
+        eqToHom (extendByZeroPullbackSubtype_obj X G).symm :=
+  -- Both `eqToHom`s are identities once `extendByZeroPullbackSubtype` is unfolded, which only
+  -- this file can do; they are needed since other files do not see that the two sides have the
+  -- same type.
+  ((Category.id_comp _).trans (Category.comp_id _)).symm
 
 end Subtype
 
