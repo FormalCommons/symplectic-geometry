@@ -35,8 +35,9 @@ flow-out theorem at the boundary.
 * `SymplecticGeometry.euclideanHalfSpaceProdFunctional`: the functional `(y, v) ↦ y₀` on
   `ℝⁿ⁺¹ × E'`.
 * `SymplecticGeometry.ker_euclideanHalfSpaceProdFunctional` and
-  `range_modelWithCornersEuclideanHalfSpace_prod`: the kernel of that functional is the boundary
-  hyperplane times `E'`, and the range of the model `𝓡∂ (n + 1) × E'` is its half-space `0 ≤ y₀`.
+  `range_modelWithCornersEuclideanHalfSpace_prod_univ`: the kernel of that functional is the
+  boundary hyperplane times `E'`, and `range (𝓡∂ (n + 1)) ×ˢ univ`, the range of the model
+  `𝓡∂ (n + 1) × E'`, is its half-space `0 ≤ y₀`.
 
 ## References
 
@@ -105,9 +106,10 @@ namespace SymplecticGeometry
 variable (n : ℕ) (E' : Type*) [NormedAddCommGroup E'] [NormedSpace ℝ E']
 
 /-- The continuous linear functional `(y, v) ↦ y₀` on `ℝⁿ⁺¹ × E'`. Its half-space
-`{p | 0 ≤ euclideanHalfSpaceProdFunctional n E' p}` is the range of the model `𝓡∂ (n + 1) × E'`
-(`range_modelWithCornersEuclideanHalfSpace_prod`), and its kernel is the boundary hyperplane
-times `E'` (`SymplecticGeometry.ker_euclideanHalfSpaceProdFunctional`). -/
+`{p | 0 ≤ euclideanHalfSpaceProdFunctional n E' p}` is `range (𝓡∂ (n + 1)) ×ˢ univ`, the
+range of the model `𝓡∂ (n + 1) × E'` (`range_modelWithCornersEuclideanHalfSpace_prod_univ`), and
+its kernel is the boundary hyperplane times `E'`
+(`SymplecticGeometry.ker_euclideanHalfSpaceProdFunctional`). -/
 noncomputable def euclideanHalfSpaceProdFunctional :
     (EuclideanSpace ℝ (Fin (n + 1)) × E') →L[ℝ] ℝ :=
   (EuclideanSpace.proj (0 : Fin (n + 1))).comp
@@ -139,25 +141,16 @@ theorem ker_euclideanHalfSpaceProdFunctional :
 
 end SymplecticGeometry
 
-/-- The range of the model `𝓡∂ (n + 1) × E'` is the half-space `{(y, v) | 0 ≤ y₀}`, written with
-the continuous linear functional `SymplecticGeometry.euclideanHalfSpaceProdFunctional`. -/
-theorem range_modelWithCornersEuclideanHalfSpace_prod {n : ℕ} (E' : Type*)
-    [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
-    Set.range ((𝓡∂ (n + 1)).prod 𝓘(ℝ, E')) =
-      {p | 0 ≤ SymplecticGeometry.euclideanHalfSpaceProdFunctional n E' p} := by
-  rw [ModelWithCorners.range_prod, range_modelWithCornersEuclideanHalfSpace,
-    modelWithCornersSelf_coe, Set.range_id]
-  ext p
-  simp
-
-/-- The product of the range of `𝓡∂ (n + 1)` with all of `E'` is the half-space
+/-- The product of the range of `𝓡∂ (n + 1)` with all of `E'`, which is the range of the model
+`𝓡∂ (n + 1) × E'` (`ModelWithCorners.range_prod_of_boundaryless`), is the half-space
 `{(y, v) | 0 ≤ y₀}`, written with the continuous linear functional
 `SymplecticGeometry.euclideanHalfSpaceProdFunctional`. -/
 theorem range_modelWithCornersEuclideanHalfSpace_prod_univ {n : ℕ} (E' : Type*)
     [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
     Set.range (𝓡∂ (n + 1)) ×ˢ (Set.univ : Set E') =
       {p | 0 ≤ SymplecticGeometry.euclideanHalfSpaceProdFunctional n E' p} := by
-  rw [← range_modelWithCornersEuclideanHalfSpace_prod, ModelWithCorners.range_prod,
-    modelWithCornersSelf_coe, Set.range_id]
+  rw [range_modelWithCornersEuclideanHalfSpace]
+  ext p
+  simp
 
 end
