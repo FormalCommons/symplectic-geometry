@@ -114,10 +114,17 @@ theorem toFinsetFinsupp_faceOrientationEquiv {t : (X.face s).Idx}
         (toFinsetFinsupp ℤ ((X.face s).dim t) z.val) := by
   rw [faceVertexEmb_def]
   -- `faceOrientationEquiv` is `relativeTopCyclesRestrictEquiv` between two `LinearEquiv.ofEq`,
-  -- which keep the underlying chain; the chains of `z` have the types of the restricted complex
-  -- by definition (`face_subcomplex`, `face_dim`), so a rewrite does not apply.
-  exact toFinsetFinsupp_relativeTopCyclesRestrictEquiv_apply _
-    (LinearEquiv.ofEq _ _ (orientation_def t) z)
+  -- which keep the underlying chain, and `relativeTopCyclesRestrictEquiv` is
+  -- `relativeTopCyclesMap`; the chains of `z` have the types of the restricted complex by
+  -- definition (`face_subcomplex`, `face_dim`), so a rewrite does not apply.
+  have hS := vertices_mono (X.subcomplex_mono t.property)
+  let z' := LinearEquiv.ofEq _ _ (orientation_def t) z
+  exact (congrArg (fun y ↦ toFinsetFinsupp ℤ _ (Subtype.val y))
+    (relativeTopCyclesRestrictEquiv_apply hS z')).trans <|
+    (toFinsetFinsupp_relativeTopCyclesMap_apply (f := Subtype.val)
+      (fun _ _ ↦ (Set.subtypeVal_strictMono _).strictMonoOn _) _
+      (map_val_pseudomanifoldBoundary_restrict_le hS) z').trans <|
+    congrArg (Finsupp.mapDomain · _) (funext fun σ ↦ (Finset.map_eq_image (.subtype _) σ).symm)
 
 /-- The isomorphism `PLCell.faceOrientationEquiv` commutes with the incidence maps: for strata
 `t' < t` of the face of `X` at `s` with `(X.face s).dim t = (X.face s).dim t' + 1`, the incidence
