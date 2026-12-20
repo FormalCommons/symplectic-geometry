@@ -29,6 +29,8 @@ image under the map on cells and changes each coefficient only by a sign.
   `TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`: a simplicial map injective
   on a cell sends it to its image cell times a sign; for a map injective on vertices, the
   coefficient of an image cell is the coefficient of the cell times that sign.
+* `TauCeti.OrderedSimplicialChain.map_injective_of_injective`: the chain map of a simplicial map
+  injective on vertices is injective.
 * `TauCeti.OrderedSimplicialChain.support_map_of_injective`: for a map injective on vertices, the
   support of the image of a chain is the image of its support.
 * `TauCeti.OrderedSimplicialChain.map_surjective`: the chain map is onto in a degree in which every
@@ -96,6 +98,17 @@ theorem exists_map_apply_map_eq_units_smul (hf : Function.Injective f) (c : Real
       rw [hu, smul_apply, single_eq_same, single_eq_same]
     · rw [hv, smul_apply, single_eq_of_ne ((RealizationCell.map_injective hf).ne hdc).symm,
         single_eq_of_ne (Ne.symm hdc), smul_zero, smul_zero]
+
+variable (R n) in
+/-- The chain map of a simplicial map that is injective on vertices is injective. -/
+theorem map_injective_of_injective (hf : Function.Injective f) :
+    Function.Injective (map R f n) := by
+  intro x y h
+  ext c
+  obtain ⟨u, hu⟩ := exists_map_apply_map_eq_units_smul R hf c
+  have := hu x
+  rw [h, hu y] at this
+  simpa using congrArg (u⁻¹ • ·) this.symm
 
 /-- Under a simplicial map that is injective on vertices, the support of the image of a chain is
 the image of its support under the map on cells. -/

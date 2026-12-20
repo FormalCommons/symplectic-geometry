@@ -29,8 +29,10 @@ This file gives a chart `q` of the maximal `C^n` atlas at `a`, with `q a = 0` an
 identity at `a` when read in the extended chart at `a`, and radii `0 < ρ ≤ r`, such that for a
 point `z` of the closed ball of radius `ρ`, the forward orbit of `q.symm z` under the flow of
 `-∇f` stays in `q.symm '' closedBall 0 r` exactly when `z` lies in the range of `P`, and its
-backward orbit stays there exactly when `P z = 0`. The local stable and unstable sets are thus
-straightened at once onto the two factors of `E = range P ⊕ ker P`.
+backward orbit stays there exactly when `P z = 0`. Likewise `q.symm z` lies in the stable set of
+`a` exactly when `z` lies in the range of `P`, and in the unstable set exactly when `P z = 0`. The
+local stable and unstable sets are thus straightened at once onto the two factors of
+`E = range P ⊕ ker P`.
 
 The construction has two steps.
 
@@ -117,7 +119,9 @@ ball of radius `r` inside the target of `q`, such that for every `z` with `‖z�
 
 * the forward orbit of `q.symm z` under the flow of `-∇f` stays in `q.symm '' closedBall 0 r` if
   and only if `z` lies in the range of `P`;
-* its backward orbit stays there if and only if `P z = 0`. -/
+* its backward orbit stays there if and only if `P z = 0`;
+* `q.symm z` lies in the stable set of `a` if and only if `z` lies in the range of `P`, and in
+  the unstable set of `a` if and only if `P z = 0`. -/
 theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
     {n : ℕ} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : M}
     (ha : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f a) {A P : E →L[ℝ] E}
@@ -135,18 +139,20 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
         ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
           z ∈ range P) ∧
         ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
-          P z = 0) := by
+          P z = 0) ∧
+        (q.symm z ∈ Flow.stableSet (negGradientFlow g hf) a ↔ z ∈ range P) ∧
+        (q.symm z ∈ Flow.unstableSet (negGradientFlow g hf) a ↔ P z = 0) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   set e := extChartAt 𝓘(ℝ, E) a
   set κ := centeredExtChartAt 𝓘(ℝ, E) a with hκ
   set Q : E →L[ℝ] E := 1 - P with hQ
   -- The local stable graph, and the local unstable graph as the stable graph for `-f`.
-  obtain ⟨ρs, hρs, Gs, -, hGs0, hPGs, -, hGsd, hGsn, -, -, Rs, hRs, hSs⟩ :=
+  obtain ⟨ρs, hρs, Gs, -, hGs0, hPGs, -, hGsd, hGsn, -, ⟨ζs, hζs, hWs⟩, Rs, hRs, hSs⟩ :=
     exists_negGradientFlow_mem_iff_eq_add_localStableGraph g hf hn hfn ha hA hP hAP hα hs hu
   obtain ⟨hA', hQ', hAQ, hs', hu'⟩ :=
     vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
-  obtain ⟨ρu, hρu, Gu, -, hGu0, hQGu, -, hGud, hGun, -, -, Ru, hRu, hSu⟩ :=
+  obtain ⟨ρu, hρu, Gu, -, hGu0, hQGu, -, hGud, hGun, -, ⟨ζu, hζu, hWu⟩, Ru, hRu, hSu⟩ :=
     exists_negGradientFlow_mem_iff_eq_add_localStableGraph g hf.neg hn hfn.neg ha.neg hA'
       hQ' hAQ hα hs' hu'
   have hPQ (v : E) : P v + Q v = v := by simp [hQ]
@@ -227,7 +233,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   obtain ⟨ηs, hηs, hSs⟩ := hSs S (hSR ((min_le_left _ _).trans (min_le_left _ _))) hSδ
   obtain ⟨ηu, hηu, hSu⟩ := hSu S (hSR ((min_le_left _ _).trans (min_le_right _ _))) hSδ
   obtain ⟨ρ₁, hρ₁, hρ₁V⟩ := Metric.mem_nhds_iff.1 ((Θ.continuousAt h0Θ).preimage_mem_nhds
-    (by rw [hΘ0]; exact ball_mem_nhds 0 (lt_min hηs hηu)))
+    (by rw [hΘ0]; exact ball_mem_nhds 0 (lt_min (lt_min hηs hηu) (lt_min hζs hζu))))
   set ρ := min (ρ₁ / 2) r
   have hρ : 0 < ρ := lt_min (half_pos hρ₁) hr
   refine ⟨q, hqm, haq, hqa, hd, ρ, hρ, r, min_le_right _ _, hrt, fun z hz ↦ ?_⟩
@@ -236,21 +242,23 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
   have hzs := hΘs hzΘ
   have hy : q.symm z ∈ κ.source := by rw [hqsymm]; exact κ.map_target hzκ
   have hκy : κ (q.symm z) = Θ z := by rw [hqsymm, κ.right_inv hzκ]
-  have hzη : ‖Θ z‖ < min ηs ηu := mem_ball_zero_iff.1 (hρ₁V (mem_ball_zero_iff.2
-    ((mem_closedBall_zero_iff.1 hz).trans_lt ((min_le_left _ _).trans_lt (half_lt_self hρ₁)))))
+  have hzηζ : ‖Θ z‖ < min (min ηs ηu) (min ζs ζu) := mem_ball_zero_iff.1 (hρ₁V
+    (mem_ball_zero_iff.2 ((mem_closedBall_zero_iff.1 hz).trans_lt
+      ((min_le_left _ _).trans_lt (half_lt_self hρ₁)))))
+  have hzη : ‖Θ z‖ < min ηs ηu := hzηζ.trans_le (min_le_left _ _)
+  have hzζ : ‖Θ z‖ < min ζs ζu := hzηζ.trans_le (min_le_right _ _)
   have hμP : ‖Θ z‖ < δ / (‖P‖ + 1) :=
     hzμ.trans_le ((min_le_right _ _).trans (min_le_left _ _))
   have hμQ : ‖Θ z‖ < δ / (‖Q‖ + 1) :=
     hzμ.trans_le ((min_le_right _ _).trans (min_le_right _ _))
-  constructor
-  · rw [hSs _ hy (hκy ▸ hzη.trans_le (min_le_left _ _)), hκy]
+  -- The confinement and the membership in the stable set are both read off the stable graph,
+  -- and likewise for the unstable graph.
+  have hstab : (∃ w ∈ range P ∩ closedBall 0 ρs, κ (q.symm z) = w + Gs w) ↔ z ∈ range P := by
+    rw [hκy]
     exact exists_eq_add_iff_mem_range hP hPQ hPGs hGu0 hΘz hzΘ hzs.1
       (hδΘ (mem_ball_zero_iff.2 (hsmall P hμP)))
-  · have hrev : (∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ S) ↔
-        ∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ S := by
-      rw [negGradientFlow_neg hf hf.neg, Flow.forall_nonneg_reverse_apply_mem_iff]
-    rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), hκy, ← hQ,
-      exists_eq_add_iff_mem_range hQ' (fun v ↦ by rw [add_comm, hPQ]) hQGu hGs0
+  have hunst : (∃ w ∈ range Q ∩ closedBall 0 ρu, κ (q.symm z) = w + Gu w) ↔ P z = 0 := by
+    rw [hκy, exists_eq_add_iff_mem_range hQ' (fun v ↦ by rw [add_comm, hPQ]) hQGu hGs0
         (fun v ↦ by rw [hΘz, add_right_comm]) hzΘ hzs.2
         (hδΘ (mem_ball_zero_iff.2 (hsmall Q hμQ)))]
     constructor
@@ -258,6 +266,19 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       simpa [hQz hzQ] using hPQ z
     · intro hzP
       exact ⟨z, by simp [hzP]⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [hSs _ hy (hκy ▸ hzη.trans_le (min_le_left _ _))]
+    exact hstab
+  · have hrev : (∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ S) ↔
+        ∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ S := by
+      rw [negGradientFlow_neg hf hf.neg, Flow.forall_nonneg_reverse_apply_mem_iff]
+    rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), ← hQ]
+    exact hunst
+  · rw [hWs _ hy (hκy ▸ hzζ.trans_le (min_le_left _ _))]
+    exact hstab
+  · rw [← Flow.stableSet_reverse, ← negGradientFlow_neg hf hf.neg,
+      hWu _ hy (hκy ▸ hzζ.trans_le (min_le_right _ _)), ← hQ]
+    exact hunst
 
 end SymplecticGeometry
 

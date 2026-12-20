@@ -24,6 +24,15 @@ any category with colimits, and says what it does on germs. This generalizes Tau
 sheaves of abelian groups only; its definition is the same `asIso` of Mathlib's comparison map.
 The naturality here is Tau Ceti's `TopCat.Presheaf.stalkPushforward_naturality`.
 
+For an inducing `f` and an isomorphism `α : f_* F ≅ G` with `G` a presheaf on `Y`, the
+inverse of that isomorphism followed by the stalk map of `α` at `f x` is an isomorphism
+`F_x ≅ G_{f x}`. Its inverse is Mathlib's `AlgebraicGeometry.PresheafedSpace.Hom.stalkMap` for
+the morphism of presheafed spaces given by `f` and `α.inv`. Since every open set of `X` is the
+preimage of an open set of `Y`, its germ lemma over preimages determines it, and gives its
+identity and composition laws, the analogues of Mathlib's
+`AlgebraicGeometry.PresheafedSpace.stalkMap.id` and
+`AlgebraicGeometry.PresheafedSpace.stalkMap.comp`.
+
 For a continuous map `f : X ⟶ Y` and a sheaf `F` on `Y`, Mathlib's sheaf pullback
 `TopCat.Sheaf.pullback` is the sheafification of the presheaf pullback, whose stalk at `x` is
 `F_{f x}` by Mathlib's `TopCat.Presheaf.stalkPullbackIso`. Sheafification does not change
@@ -73,6 +82,9 @@ sheaves of abelian groups, and the proof follows it.
   transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` are those of `g`, and
   `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
   when `g` is one on the stalks at the points of the range of `f`.
+* `TopCat.Presheaf.stalkIsoOfPushforwardIso`: for an inducing map `f` and an isomorphism
+  `α : f_* F ≅ G`, the isomorphism `F_x ≅ G_{f x}`, with its germ lemma
+  `TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom` and its identity and composition laws.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -139,6 +151,77 @@ theorem stalkPushforwardIso_hom_naturality {f : X ⟶ Y} (hf : IsInducing f) {F 
     (stalkFunctor C (f x)).map ((pushforward C f).map α) ≫ (stalkPushforwardIso hf G x).hom =
       (stalkPushforwardIso hf F x).hom ≫ (stalkFunctor C x).map α := by
   rw [stalkPushforwardIso_hom, stalkPushforwardIso_hom, stalkPushforward_naturality]
+
+/-- For an inducing map `f : X ⟶ Y`, presheaves `F` on `X` and `G` on `Y`, an isomorphism
+`α : f_* F ≅ G` and a point `x` of `X`, the stalk of `F` at `x` is isomorphic to the stalk of `G`
+at `f x`: the inverse of `stalkPushforwardIso` followed by the stalk map of `α` at `f x`.
+
+Its inverse is Mathlib's `AlgebraicGeometry.PresheafedSpace.Hom.stalkMap` for the morphism of
+presheafed spaces given by `f` and `α.inv`. -/
+noncomputable def stalkIsoOfPushforwardIso {f : X ⟶ Y} (hf : IsInducing f) {F : X.Presheaf C}
+    {G : Y.Presheaf C} (α : f _* F ≅ G) (x : X) : F.stalk x ≅ G.stalk (f x) :=
+  (stalkPushforwardIso hf F x).symm ≪≫ (stalkFunctor C (f x)).mapIso α
+
+theorem stalkIsoOfPushforwardIso_def {f : X ⟶ Y} (hf : IsInducing f) {F : X.Presheaf C}
+    {G : Y.Presheaf C} (α : f _* F ≅ G) (x : X) :
+    stalkIsoOfPushforwardIso hf α x =
+      (stalkPushforwardIso hf F x).symm ≪≫ (stalkFunctor C (f x)).mapIso α :=
+  (rfl)
+
+/-- `stalkIsoOfPushforwardIso` sends the germ at `x` of a section of `F` over the preimage `f⁻¹ V`
+of an open set `V` of `Y` to the germ at `f x` of its image under `α` over `V`. Since `f` is
+inducing, every open set of `X` is such a preimage, so this determines the map. -/
+@[reassoc (attr := simp)]
+theorem germ_stalkIsoOfPushforwardIso_hom {f : X ⟶ Y} (hf : IsInducing f) {F : X.Presheaf C}
+    {G : Y.Presheaf C} (α : f _* F ≅ G) (V : Opens Y) (x : X) (hx : f x ∈ V) :
+    F.germ ((Opens.map f).obj V) x hx ≫ (stalkIsoOfPushforwardIso hf α x).hom =
+      α.hom.app (Opposite.op V) ≫ G.germ V (f x) hx := by
+  rw [stalkIsoOfPushforwardIso_def, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
+    germ_stalkPushforwardIso_inv_assoc, stalkFunctor_map_germ]
+
+/-- Two morphisms out of the stalk of `F` at `x` agree once they agree on the germs over the
+preimages under an inducing map `f` of the open neighbourhoods of `f x`. -/
+theorem stalk_hom_ext_of_isInducing {f : X ⟶ Y} (hf : IsInducing f) (F : X.Presheaf C) {x : X}
+    {W : C} {φ ψ : F.stalk x ⟶ W}
+    (h : ∀ (V : Opens Y) (hx : f x ∈ V),
+      F.germ ((Opens.map f).obj V) x hx ≫ φ = F.germ ((Opens.map f).obj V) x hx ≫ ψ) :
+    φ = ψ := by
+  refine stalk_hom_ext _ fun U hx ↦ ?_
+  obtain ⟨V, hV, hVU⟩ := hf.isOpen_iff.1 U.isOpen
+  obtain rfl : (Opens.map f).obj ⟨V, hV⟩ = U := Opens.ext hVU
+  exact h ⟨V, hV⟩ hx
+
+/-- **`stalkIsoOfPushforwardIso` respects the identity.** For an isomorphism `α : 𝟙 _* F ≅ F`
+whose forward map is the identity, the stalk isomorphism at `x` is the identity. -/
+theorem stalkIsoOfPushforwardIso_hom_id (hid : IsInducing (𝟙 X)) (F : X.Presheaf C)
+    (α : (𝟙 X) _* F ≅ F) (hα : α.hom = 𝟙 F) (x : X) :
+    (stalkIsoOfPushforwardIso hid α x).hom = 𝟙 _ := by
+  refine stalk_hom_ext_of_isInducing hid F fun V hx ↦ ?_
+  refine (germ_stalkIsoOfPushforwardIso_hom hid α V x hx).trans ?_
+  rw [hα]
+  -- `exact`: the sections of `𝟙 _* F` over `V` are those of `F` over `V`, and the germ at
+  -- `(𝟙 X) x` is the germ at `x`, only by unfolding
+  exact (Category.id_comp _).trans (Category.comp_id _).symm
+
+/-- **`stalkIsoOfPushforwardIso` respects composition.** For inducing maps `f : X ⟶ Y` and
+`g : Y ⟶ Z`, isomorphisms `α : f_* F ≅ G`, `β : g_* G ≅ H` and `γ : (f ≫ g)_* F ≅ H` with
+`γ = g_* α ≫ β`, the stalk isomorphism of `γ` at `x` is that of `α` at `x` followed by that of `β`
+at `f x`. -/
+@[reassoc]
+theorem stalkIsoOfPushforwardIso_hom_comp {Z : TopCat.{v}} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (hf : IsInducing f) (hg : IsInducing g) (hfg : IsInducing (f ≫ g)) {F : X.Presheaf C}
+    {G : Y.Presheaf C} {H : Z.Presheaf C} (α : f _* F ≅ G) (β : g _* G ≅ H) (γ : (f ≫ g) _* F ≅ H)
+    (hγ : γ.hom = (pushforward C g).map α.hom ≫ β.hom) (x : X) :
+    (stalkIsoOfPushforwardIso hfg γ x).hom =
+      (stalkIsoOfPushforwardIso hf α x).hom ≫ (stalkIsoOfPushforwardIso hg β (f x)).hom := by
+  refine stalk_hom_ext_of_isInducing hfg F fun W hx ↦ ?_
+  have hx' : g (f x) ∈ W := hx
+  rw [germ_stalkIsoOfPushforwardIso_hom hfg γ W x hx', hγ, NatTrans.comp_app]
+  -- `exact`: the preimage of `W` under `f ≫ g` is its preimage under `g` and then under `f`,
+  -- and the component of `g_* α` at `W` is that of `α` at `g⁻¹ W`, both only by unfolding
+  exact (Category.assoc _ _ _).trans ((whisker_eq _
+    (germ_stalkIsoOfPushforwardIso_hom hg β W (f x) hx').symm).trans
+      (germ_stalkIsoOfPushforwardIso_hom_assoc hf α ((Opens.map g).obj W) x hx' _).symm)
 
 /-- A morphism of presheaves `α : F ⟶ G` induces an isomorphism on the stalks at `x` as soon as
 every open neighbourhood of `x` contains an open neighbourhood `V` of `x` on which the component

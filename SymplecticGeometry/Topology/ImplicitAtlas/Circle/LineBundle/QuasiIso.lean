@@ -22,7 +22,7 @@ complement of the zero section both induce quasi-isomorphisms of singular chains
   section after the projection is homotopic to the identity by the fibrewise
   contraction `SymplecticGeometry.circleBorel.lineBundleHomotopy`. So the relative singular chain
   maps of the two are inverse chain homotopy equivalences, with coefficients in any object of a
-  preadditive category with coproducts
+  preadditive category with coproducts, by `TopPair.singularChainComplexHomotopyEquiv`
   (`SymplecticGeometry.circleBorel.lineBundleZeroSectionChainHomotopyEquiv`), and both are
   quasi-isomorphisms
   (`SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_lineBundleZeroSection`,
@@ -78,48 +78,45 @@ variable (P : CirclePair.{u}) {C : Type w} [Category.{v} C] [Preadditive C] [Has
 /-- **The zero section of the Borel line bundle is a chain homotopy equivalence** of relative
 singular chains, from those of $(B(Y), B(Y'))$ to those of $(L_Y, L_Y|_{B(Y')})$, with inverse
 the chain map of the projection: the projection after the zero section is the identity, and the
-zero section after the projection is chain homotopic to the identity by the chain homotopy of the
-fibrewise contraction `lineBundleHomotopy P`. -/
+zero section after the projection is deformed into the identity of the pair of the line bundle
+by the fibrewise contraction `lineBundleHomotopy P`. -/
 def lineBundleZeroSectionChainHomotopyEquiv :
     HomotopyEquiv ((base.obj P).singularChainComplex R)
-      ((lineBundlePair.obj P).singularChainComplex R) where
-  hom := TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R
-  inv := TopPair.singularChainComplexMap (lineBundleProj.app P) R
-  homotopyHomInvId := Homotopy.ofEq <| by
-    rw [← TopPair.singularChainComplexMap_comp, ← NatTrans.comp_app,
-      lineBundleZeroSection_comp_lineBundleProj, NatTrans.id_app,
-      TopPair.singularChainComplexMap_id]
-  homotopyInvHomId :=
-    (Homotopy.ofEq (TopPair.singularChainComplexMap_comp (lineBundleProj.app P) R
-      (lineBundleZeroSection.app P)).symm).trans <|
-      ((lineBundleHomotopy P).singularChainComplexMap R).trans <|
-        Homotopy.ofEq (TopPair.singularChainComplexMap_id (lineBundlePair.obj P) R)
+      ((lineBundlePair.obj P).singularChainComplex R) :=
+  TopPair.singularChainComplexHomotopyEquiv (lineBundleZeroSection.app P) (lineBundleProj.app P)
+    (by
+      -- The constant homotopy, transported along the identity `s ≫ p = 𝟙`.
+      rw [← NatTrans.comp_app, lineBundleZeroSection_comp_lineBundleProj, NatTrans.id_app]
+      exact .refl _)
+    (lineBundleHomotopy P) R
 
 @[simp]
 theorem lineBundleZeroSectionChainHomotopyEquiv_hom :
     (lineBundleZeroSectionChainHomotopyEquiv P R).hom =
-      TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R :=
-  (rfl)
+      TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R := by
+  rw [lineBundleZeroSectionChainHomotopyEquiv, TopPair.singularChainComplexHomotopyEquiv_hom]
 
 @[simp]
 theorem lineBundleZeroSectionChainHomotopyEquiv_inv :
     (lineBundleZeroSectionChainHomotopyEquiv P R).inv =
-      TopPair.singularChainComplexMap (lineBundleProj.app P) R :=
-  (rfl)
+      TopPair.singularChainComplexMap (lineBundleProj.app P) R := by
+  rw [lineBundleZeroSectionChainHomotopyEquiv, TopPair.singularChainComplexHomotopyEquiv_inv]
 
 variable [CategoryWithHomology C]
 
 /-- **The zero section of the Borel line bundle induces a quasi-isomorphism** from the relative
 singular chains of $(B(Y), B(Y'))$ to those of $(L_Y, L_Y|_{B(Y')})$. -/
 theorem quasiIso_singularChainComplexMap_lineBundleZeroSection :
-    QuasiIso (TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R) :=
-  (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_hom
+    QuasiIso (TopPair.singularChainComplexMap (lineBundleZeroSection.app P) R) := by
+  rw [← lineBundleZeroSectionChainHomotopyEquiv_hom]
+  exact (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_hom
 
 /-- **The projection of the Borel line bundle induces a quasi-isomorphism** from the relative
 singular chains of $(L_Y, L_Y|_{B(Y')})$ to those of $(B(Y), B(Y'))$. -/
 theorem quasiIso_singularChainComplexMap_lineBundleProj :
-    QuasiIso (TopPair.singularChainComplexMap (lineBundleProj.app P) R) :=
-  (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_inv
+    QuasiIso (TopPair.singularChainComplexMap (lineBundleProj.app P) R) := by
+  rw [← lineBundleZeroSectionChainHomotopyEquiv_inv]
+  exact (lineBundleZeroSectionChainHomotopyEquiv P R).quasiIso_inv
 
 end ZeroSection
 

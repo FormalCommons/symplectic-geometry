@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.DomainCurve
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
+import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 
 /-!
 # Unfoldings of charts of stable curves, and the Deligne–Mumford hypothesis
@@ -293,6 +295,34 @@ theorem continuous_fibreHomeomorph_iso (w : c.Unfolding b) {z : Σ i, (c.fibre b
   exact c.family.isOpenEmbedding_incl.continuous.comp
     (w.contMDiffOn_normalizationLift_iso.continuousOn.comp_continuous
       (continuous_id.prodMk continuous_const) fun _ ↦ ⟨trivial, hz⟩)
+
+/-- **The differential of the lift along an unfolding depends smoothly on the marks**: for a
+point `z` of the normalization of the curve over `b`, not a flag point, the differential at `z`
+of `z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')`, read in the tangent coordinates
+of the normalization at `z` and of the smooth locus at the image of `z` for `y₀`
+(`inTangentCoordinates`), is smooth in the position `y` of the marks at `y₀`. This follows from
+the joint smoothness `Unfolding.contMDiffOn_normalizationLift_iso` by `ContMDiffAt.mfderiv`. -/
+theorem contMDiffAt_inTangentCoordinates_mfderiv_normalizationLift_iso (w : c.Unfolding b)
+    {z : Σ i, (c.fibre b).X i} (hz : z ∉ flagPointSet (c.fibre b).data) (y₀ : w.U) :
+    ContMDiffAt (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ))
+      𝓘(ℝ, ℂ →L[ℝ] CurveChartModel g n r × ℂ) ∞
+      (inTangentCoordinates 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (fun _ ↦ z)
+        (fun y ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z))
+        (fun y ↦ mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+          (fun z' ↦ c.normalizationLift (w.base y) ((w.iso y).toIso z')) z) y₀) y₀ := by
+  obtain ⟨_, _, _, _, _, -⟩ :=
+    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
+  have hf : ContMDiffAt ((ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)).prod 𝓘(ℝ, ℂ))
+      (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) ∞
+      (fun p : w.U × (Σ i, (c.fibre b).X i) ↦
+        c.normalizationLift (w.base p.1) ((w.iso p.1).toIso p.2)) (y₀, z) :=
+    w.contMDiffOn_normalizationLift_iso.contMDiffAt
+      (prod_mem_nhds Filter.univ_mem
+        ((flagPointSet_finite (d := (c.fibre b).data)).isClosed.isOpen_compl.mem_nhds hz))
+  exact ContMDiffAt.mfderiv (m := ∞) (n := ∞)
+    (fun (y : w.U) (z' : Σ i, (c.fibre b).X i) ↦
+      c.normalizationLift (w.base y) ((w.iso y).toIso z')) (fun _ ↦ z) hf contMDiffAt_const
+    (by simp)
 
 end Unfolding
 
