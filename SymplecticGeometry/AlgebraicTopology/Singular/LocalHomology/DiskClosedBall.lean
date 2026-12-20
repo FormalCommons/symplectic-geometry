@@ -188,8 +188,6 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
       hpair, TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply,
       singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ,
       HomologicalOrientation.coe_euclideanSpace_succ_apply_zero]
-    -- The generator `ULift.up 1` of the coefficients is `1 : ULift ℤ` by definition.
-    rfl
   -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `U` is open in
   -- both.
   have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) := by
