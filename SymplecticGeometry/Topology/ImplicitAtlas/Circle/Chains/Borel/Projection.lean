@@ -33,7 +33,9 @@ quasi-isomorphisms (`SymplecticGeometry.circleBorel.quasiIso_singularChainComple
 `SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_projSection`): the projection
 induces isomorphisms on the homology of relative singular chains in every degree. The
 argument is that of `SymplecticGeometry.circleBorel.lineBundleZeroSectionChainHomotopyEquiv` for
-the Borel line bundle.
+the Borel line bundle. On ambient spaces alone, the homotopy equivalence $Y \simeq Y \times ES^1$
+is Tau Ceti's `ContinuousMap.HomotopyEquiv.prodContractibleAt`; here it is needed as a homotopy
+equivalence of pairs.
 
 ## Main definitions
 
@@ -119,21 +121,14 @@ theorem proj_app_comp_projSection_fst_apply (x : (forget.obj (total.obj P)).fst)
 
 /-- The contraction of $E(Y) = Y \times ES^1$ onto $Y \times \{e\}$, on the second factor: a
 homotopy on $ES^1$ from the constant map at $e$ to the identity, which exists since $ES^1$ is
-contractible (`ContinuousMap.homotopic_of_contractibleSpace`). -/
+contractible (`ContinuousMap.homotopic_of_contractibleSpace`), taken in product with the constant
+homotopy on $Y$ (`ContinuousMap.Homotopy.prodMap`). -/
 private def totalSpaceContraction :
     ((ContinuousMap.id (forget.obj P).fst).prodMap
       (ContinuousMap.const (ULift.{u} circleUniversalSpace) (ULift.up e))).Homotopy
-      (ContinuousMap.id _) where
-  toFun p := (p.2.1, contraction e (p.1, p.2.2))
-  continuous_toFun := by fun_prop
-  map_zero_left x := Prod.ext rfl ((contraction e).apply_zero x.2)
-  map_one_left x := Prod.ext rfl ((contraction e).apply_one x.2)
-where
-  /-- A homotopy on $ES^1$ from the constant map at $e$ to the identity. -/
-  contraction (e : circleUniversalSpace) :
-      (ContinuousMap.const (ULift.{u} circleUniversalSpace) (ULift.up e)).Homotopy
-        (ContinuousMap.id _) :=
-    (ContinuousMap.homotopic_of_contractibleSpace _ _).some
+      (ContinuousMap.id _) :=
+  (ContinuousMap.Homotopy.refl _).prodMap
+    (ContinuousMap.homotopic_of_contractibleSpace _ (ContinuousMap.id _)).some
 
 /-- **The contraction of the Borel total pair onto the section at $e$**: the homotopy of maps of
 pairs from the projection $E(Y) \to Y$ followed by the section $y \mapsto (y, e)$ to the
