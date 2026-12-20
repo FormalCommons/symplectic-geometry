@@ -444,11 +444,10 @@ theorem face_comp_boundaryFace {j : ℕ} (h₁ : t.IsFace k t₁) (h₂ : t₁.I
         colimit.ι (W.boundaryDiagram empty t)
           ⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ := by
   rw [boundaryFace_of_mem h₁ (W.face_mem_support empty h₂ h'),
-    ← colimit.w (W.boundaryDiagram empty t)
-      (homOfLE (Stratum.face_le_face h₁ ((Stratum.top t₂).face h₂).le_top) :
-        (⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ :
-          W.boundaryStrata empty t) ⟶
-          ⟨_, face_top_mem_boundaryStrata h₁ (W.face_mem_support empty h₂ h')⟩)]
+    ← stratumMap_comp_colimit_ι
+      (face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h')))
+      (face_top_mem_boundaryStrata h₁ (W.face_mem_support empty h₂ h'))
+      (Stratum.face_le_face h₁ ((Stratum.top t₂).face h₂).le_top)]
   simp [stratumMap_face_face_top]
 
 /-- The face–face identity of `FlowModule.boundaryFace`: for interior vertices `j < k` of `t.σ`
@@ -784,9 +783,9 @@ noncomputable def boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t
           naturality s s' g := by
             have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
                 ∀ x ∈ r.factors, x ∈ S :=
-              hT r (FlowModule.mem_boundaryStrata_iff.2
-                ⟨FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1,
-                  ne_top_of_le_ne_top (FlowModule.mem_boundaryStrata_iff.1 s'.property).2 hr'⟩)
+              hT r (FlowModule.mem_boundaryStrata_of_le
+                (FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1)
+                hr' s'.property)
             simp only [Functor.const_obj_map]
             rw [← FlowModule.totalObjFamilyMap_stratumMap_assoc (f.isHomOn_extendApp hS)
               (leOfHom g) hS', FlowModule.stratumMap_comp_totalMap]
