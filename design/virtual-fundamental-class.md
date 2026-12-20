@@ -396,7 +396,9 @@ normed space of dimension `n`, `f ≠ 0`, and coefficients `k`:
   $0\to\mathfrak o_{M\,\mathrm{rel}\,\partial}\to\mathfrak o_M\to
   i_*\mathfrak o_{\partial M}\to 0$ of Pardon's (A.6.3), the last map from
   the connecting map of the pair $(M,\partial M)$, exact on stalks;
-- `orientationSheafStalkIso`: at a boundary point the stalk of
+- `orientationSheafStalkIso`, in
+  `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`
+  with `orientationSheafBoundaryIso`: at a boundary point the stalk of
   $\mathfrak o_M$ maps isomorphically to that of $\mathfrak o_{\partial M}$,
   naturally under homeomorphisms of `M`.
 

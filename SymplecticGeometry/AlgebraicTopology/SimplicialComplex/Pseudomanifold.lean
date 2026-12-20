@@ -14,6 +14,7 @@ public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Simplex.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -54,8 +55,9 @@ dimension this adds no simplex of the dimension of the orientation.
   coefficients `±1` and boundary supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.IsPseudomanifold K k`: the conditions above.
 * `PreAbstractSimplicialComplex.relativeTopCycles K R k`: the `k`-chains with coefficients in `R`
-  whose boundary is supported on the boundary subcomplex; in dimension `0`, the `0`-chains
-  supported on the vertices of `K`.
+  supported on `K` whose boundary is supported on the boundary subcomplex, in the sense of
+  `TauCeti.OrderedSimplicialChain.supportedOn`; in dimension `0`, the `0`-chains supported on
+  the vertices of `K`.
 
 ## Main results
 
@@ -81,6 +83,8 @@ dimension this adds no simplex of the dimension of the orientation.
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
   of `ι`.
+* `PreAbstractSimplicialComplex.relativeTopCycles_succ_eq_comap`: in positive dimension, the
+  relative top cycles are the chains whose boundary is supported on the boundary subcomplex.
 * `PreAbstractSimplicialComplex.isCoherentOrientation_iff_mem_relativeTopCycles`: a coherent
   orientation is an integral relative top cycle with coefficients `±1`.
 * `PreAbstractSimplicialComplex.eq_or_eq_neg_of_mem_relativeTopCycles_of_subset`: a relative top
@@ -566,39 +570,58 @@ open AbstractSimplicialComplex
 variable (R : Type*) [Ring R]
 
 /-- The relative top cycles of `K` as a pseudomanifold of dimension `k`, with coefficients in
-`R`: the `k`-chains of `addSingletons ι K` whose boundary is supported on the boundary subcomplex
-`K.pseudomanifoldBoundary k`. In dimension `0` there is no boundary, and these are the `0`-chains
-supported on the vertices of `K`, since `addSingletons ι K` has a vertex for every point of `ι`. -/
+`R`: the `k`-chains of `addSingletons ι K` supported on `K` whose boundary is supported on the
+boundary subcomplex `K.pseudomanifoldBoundary k`. In dimension `0` there is no boundary, and these
+are the `0`-chains supported on the vertices of `K`, since `addSingletons ι K` has a vertex for
+every point of `ι`; in positive dimension every chain is supported on `K`
+(`TauCeti.OrderedSimplicialChain.supportedOn_addSingletons_eq_top`). -/
 def relativeTopCycles : (k : ℕ) → Submodule R (OrderedSimplicialChain (addSingletons ι K) R k)
-  | 0 => Finsupp.supported R R {τ | τ.val.val ∈ K}
-  | n + 1 => (Finsupp.supported R R {τ | τ.val.val ∈ K.pseudomanifoldBoundary (n + 1)}).comap
-      (OrderedSimplicialChain.boundary R n)
+  | 0 => OrderedSimplicialChain.supportedOn (addSingletons ι K) R K 0
+  | n + 1 => OrderedSimplicialChain.supportedOn (addSingletons ι K) R K (n + 1) ⊓
+      (OrderedSimplicialChain.supportedOn (addSingletons ι K) R (K.pseudomanifoldBoundary (n + 1))
+        n).comap (OrderedSimplicialChain.boundary R n)
 
 @[simp]
 theorem relativeTopCycles_zero :
-    K.relativeTopCycles R 0 = Finsupp.supported R R {τ | τ.val.val ∈ K} :=
+    K.relativeTopCycles R 0 = OrderedSimplicialChain.supportedOn (addSingletons ι K) R K 0 :=
   (rfl)
 
 theorem relativeTopCycles_succ (n : ℕ) :
     K.relativeTopCycles R (n + 1) =
-      (Finsupp.supported R R {τ | τ.val.val ∈ K.pseudomanifoldBoundary (n + 1)}).comap
-        (OrderedSimplicialChain.boundary R n) :=
+      OrderedSimplicialChain.supportedOn (addSingletons ι K) R K (n + 1) ⊓
+        (OrderedSimplicialChain.supportedOn (addSingletons ι K) R
+          (K.pseudomanifoldBoundary (n + 1)) n).comap (OrderedSimplicialChain.boundary R n) :=
   (rfl)
+
+/-- In positive dimension, the relative top cycles are the chains whose boundary is supported on
+the boundary subcomplex: every chain of `addSingletons ι K` is supported on `K` there. -/
+theorem relativeTopCycles_succ_eq_comap (n : ℕ) :
+    K.relativeTopCycles R (n + 1) =
+      (OrderedSimplicialChain.supportedOn (addSingletons ι K) R
+        (K.pseudomanifoldBoundary (n + 1)) n).comap (OrderedSimplicialChain.boundary R n) := by
+  simp [relativeTopCycles_succ]
+
+variable {K} in
+/-- The relative top cycles of `K` are chains of `addSingletons ι K` supported on `K`. -/
+theorem relativeTopCycles_le_supportedOn :
+    (k : ℕ) →
+      K.relativeTopCycles R k ≤ OrderedSimplicialChain.supportedOn (addSingletons ι K) R K k
+  | 0 => le_rfl
+  | _ + 1 => inf_le_left
 
 variable {K R}
 
 theorem mem_relativeTopCycles_zero_iff {z : OrderedSimplicialChain (addSingletons ι K) R 0} :
     z ∈ K.relativeTopCycles R 0 ↔ ∀ τ ∈ z.support, τ.val.val ∈ K := by
-  rw [relativeTopCycles_zero, Finsupp.mem_supported]
-  rfl
+  rw [relativeTopCycles_zero, OrderedSimplicialChain.mem_supportedOn_iff]
 
 theorem mem_relativeTopCycles_succ_iff {n : ℕ}
     {z : OrderedSimplicialChain (addSingletons ι K) R (n + 1)} :
     z ∈ K.relativeTopCycles R (n + 1) ↔
       ∀ τ ∈ (OrderedSimplicialChain.boundary R n z).support,
         τ.val.val ∈ K.pseudomanifoldBoundary (n + 1) := by
-  rw [relativeTopCycles_succ, Submodule.mem_comap, Finsupp.mem_supported]
-  rfl
+  rw [relativeTopCycles_succ_eq_comap, Submodule.mem_comap,
+    OrderedSimplicialChain.mem_supportedOn_iff]
 
 /-- A coherent orientation is exactly an integral relative top cycle whose coefficients are
 units, that is `±1`. -/
@@ -795,7 +818,8 @@ theorem span_singleton_vertex_eq_relativeTopCycles_zero {v : ι} (hK : K = simpl
       simpa using (Finset.Nonempty.subset_singleton_iff hne).mp hsub
     · rw [Set.mem_singleton_iff.mp hτ, Set.mem_ofPred_eq, RealizationCell.vertex_val]
       exact self_mem_simplex.mpr (Finset.singleton_nonempty v)
-  rw [relativeTopCycles_zero, Finsupp.supported_eq_span_single, hcells, Set.image_singleton]
+  rw [relativeTopCycles_zero, OrderedSimplicialChain.supportedOn_def,
+    Finsupp.supported_eq_span_single, hcells, Set.image_singleton]
 
 /-- On a pseudomanifold of dimension `k`, some relative top cycle spans the integral relative top
 cycles and has unit coefficients on all `k`-simplices of `K`. -/

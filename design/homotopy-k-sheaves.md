@@ -447,10 +447,10 @@ Pardon's Lemma A.6.4.
   `j_! j^* 𝔬_M` for `W = int M`, through `TauCeti.localChainKPresheafHomologyIsoOf`;
   for `p > n + 1` the right side vanishes, and for `m > n + 1` the left side.
 - `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_of_boundaryless`:
-  the same for a manifold without boundary,
-  `[ChartedSpace (EuclideanSpace ℝ (Fin n)) M]`, from
-  `isPure_localChainKPresheaf_coe`, which covers dimension `0`; the
-  half-space model needs dimension at least `1`.
+  the same for a manifold without boundary, `[ChartedSpace E M]` with
+  `finrank ℝ E = n` and `m + p = n`, `Hₘ(M, M ∖ X) ≅ Ȟ^p_c(X; i^* 𝔬_M)`, from
+  `isPure_localChainKPresheaf_relativeConeSupport`, which covers dimension
+  `0`; the half-space model needs dimension at least `1`.
 - Through `TopCat.Presheaf.compactCoverCechCohomologyIso`, the right sides
   are the open-cover Čech cohomology of `OnePoint X`; a corollary states
   that form, `…_cechCohomology`.
