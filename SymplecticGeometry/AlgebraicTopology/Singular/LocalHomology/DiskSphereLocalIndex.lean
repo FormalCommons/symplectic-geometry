@@ -29,7 +29,7 @@ the fixed sign `(-1) ^ (m + 1)`, the local index says whether the outward normal
 basis of the tangent space at `w` that `G'` sends to a positive basis is a positive basis of `E`.
 The zero need not be assumed isolated: since `det M ≠ 0`, `G'` is injective on the tangent space
 `wᗮ` (`SymplecticGeometry.det_innerConsMatrix_ne_zero_iff`), so `G` has no other zero on the
-sphere near `w` (`HasFDerivAt.eventually_nhdsNE_norm_eq_imp_ne`).
+sphere near `w` (`HasFDerivAt.eventually_nhdsNE_sphere_ne_zero`).
 
 For `m = 0` the sphere has two points, `M` is the `1 × 1` matrix `(w 0)`, and the formula is
 `TauCeti.localIndex_diskBoundarySphereOrientation_zero`, which holds for every map. For
@@ -191,11 +191,10 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m 
     simp
   -- The zero `w` is isolated: `G` has no other zero on the sphere near `w`.
   have hg : ∀ᶠ z in 𝓝[≠] w, g z ≠ 0 := by
-    filter_upwards [((tendsto_subtype_val_nhdsNE _).comp (tendsto_subtype_val_nhdsNE w)).eventually
-      (hG.eventually_nhdsNE_norm_eq_imp_ne ((det_innerConsMatrix_ne_zero_iff _ G').1 hdet))]
-      with z hz h0
-    refine hz (by simp [norm_eq_of_mem_sphere]) ?_
-    rw [← hgG w, hgw, ← h0, hgG z, Function.comp_apply]
+    filter_upwards [(tendsto_subtype_val_nhdsNE w).eventually
+      (hG.eventually_nhdsNE_sphere_ne_zero (w := w.val) (by rw [← hgG w, hgw])
+        ((det_innerConsMatrix_ne_zero_iff _ G').1 hdet))] with z hz
+    rwa [hgG z]
   rw [localIndex_diskBoundarySphereOrientation_add_one W w hG g hgG hgw hg hdet]
   ring
 

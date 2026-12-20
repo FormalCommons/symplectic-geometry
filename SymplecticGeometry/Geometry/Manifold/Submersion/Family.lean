@@ -14,6 +14,7 @@ import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Topology.FiberBundle.Basic
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
 # Stability of surjective differentials in `C¹` families
@@ -24,16 +25,18 @@ jointly `C¹` (`ContMDiffAt.eventually_surjective_mfderiv`). The source model sp
 infinite-dimensional, and the parameter ranges over a manifold.
 
 In tangent coordinates the differentials form a map into a space of continuous linear maps that
-is continuous at the point (Tau Ceti's `ContMDiffAt.mfderiv_right`), they differ from the
-differentials by linear equivalences, and surjectivity onto a finite-dimensional space is an
-open condition (Tau Ceti's `TauCeti.isOpen_setOf_surjective`). The proof adapts Tau Ceti's
-`ContMDiffAt.eventually_injective_mfderiv` from injective to surjective differentials.
+is continuous at the point (Tau Ceti's `ContMDiffAt.mfderiv_right`), so surjectivity persists by
+the library's `ContinuousAt.eventually_surjective_of_inCoordinates`: inside the base sets a map
+read in coordinates is onto exactly when the map is, and surjectivity onto a finite-dimensional
+space is an open condition (Tau Ceti's `TauCeti.isOpen_setOf_surjective`). The proof adapts Tau
+Ceti's `ContMDiffAt.eventually_injective_mfderiv` from injective to surjective differentials.
 
 The same argument shows, for a family of maps out of a vector space, that spanning by the range
 of the differential composed with a fixed continuous linear map, together with the line of a
 tangent vector that varies continuously, persists
-(`ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top`): in tangent coordinates it is the
-surjectivity of a continuous family of linear maps out of a product. This is the manifold
+(`ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top`): the differential composed with the
+linear map, together with the vector, is a family of linear maps out of the fibres of the trivial
+bundle with fibre `V × 𝕜`, whose coordinate expression is continuous. This is the manifold
 counterpart of the openness in Tau Ceti's
 `TauCeti.isOpen_setOf_range_fderiv_perturbedFlow_comp_sup_span_eq_top`, whose proof it follows.
 
@@ -71,27 +74,12 @@ theorem ContMDiffAt.eventually_surjective_mfderiv
     (hF : ContMDiffAt (IP.prod I) J n (uncurry F) (t₀, x)) (hn : 1 ≤ n)
     (hsurj : Surjective (mfderiv I J (F t₀) x)) :
     ∀ᶠ p : P × M in 𝓝 (t₀, x), Surjective (mfderiv I J (F p.1) p.2) := by
-  let A := inTangentCoordinates I J (fun p : P × M ↦ p.2) (uncurry F)
-    (fun p ↦ mfderiv I J (F p.1) p.2) (t₀, x)
-  have hA : ContinuousAt A (t₀, x) :=
+  have hA : ContinuousAt (inTangentCoordinates I J (fun p : P × M ↦ p.2) (uncurry F)
+      (fun p ↦ mfderiv I J (F p.1) p.2) (t₀, x)) (t₀, x) :=
     (hF.mfderiv_right (m := 0) (by simpa using hn)).continuousAt
-  have hcoord (p : P × M)
-      (hx : p.2 ∈ (trivializationAt E (TangentSpace I) x).baseSet)
-      (hy : F p.1 p.2 ∈ (trivializationAt E' (TangentSpace J) (F t₀ x)).baseSet) :
-      Surjective (A p) ↔ Surjective (mfderiv I J (F p.1) p.2) := by
-    dsimp only [A, inTangentCoordinates, uncurry]
-    rw [ContinuousLinearMap.inCoordinates_eq hx hy]
-    simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
-      EquivLike.comp_surjective, EquivLike.surjective_comp]
-  have hA0 : Surjective (A (t₀, x)) :=
-    (hcoord (t₀, x) (FiberBundle.mem_baseSet_trivializationAt E (TangentSpace I) x)
-      (FiberBundle.mem_baseSet_trivializationAt E' (TangentSpace J) (F t₀ x))).mpr hsurj
-  have hAn := hA.preimage_mem_nhds (TauCeti.isOpen_setOf_surjective.mem_nhds hA0)
-  have hxn := (continuousAt_snd (p := (t₀, x))).eventually_mem_baseSet_trivializationAt E
-    (TangentSpace I)
-  have hyn := hF.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)
-  filter_upwards [hAn, hxn, hyn] with p hp hx hy
-  exact (hcoord p hx hy).mp hp
+  exact ContinuousAt.eventually_surjective_of_inCoordinates (F₁ := E) (E₁ := TangentSpace I)
+    (F₂ := E') (E₂ := TangentSpace J) (b₁ := fun p : P × M ↦ p.2) (b₂ := uncurry F)
+    (Φ := fun p ↦ mfderiv I J (F p.1) p.2) hA continuousAt_snd hF.continuousAt hsurj
 
 /-- Let `F` be a family of maps from a normed space `E` into a manifold with finite-dimensional
 model space, jointly `Cⁿ` at `(t₀, x₀)` with `1 ≤ n`, let `L : V →L[𝕜] E` be a continuous linear
@@ -109,9 +97,13 @@ theorem ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top {F : P → E �
     ∀ᶠ p : P × E in 𝓝 (t₀, x₀),
       LinearMap.range (mfderiv 𝓘(𝕜, E) J (F p.1) p.2 ∘L L).toLinearMap ⊔ (𝕜 ∙ v p) = ⊤ := by
   let τ := trivializationAt E' (TangentSpace J) (F t₀ x₀)
+  -- The differential composed with `L`, together with the vector `v`, as a field of linear maps
+  -- out of the fibres of the trivial bundle with fibre `V × 𝕜`.
+  let Φ : (p : P × E) → (V × 𝕜) →L[𝕜] TangentSpace J (F p.1 p.2) := fun p ↦
+    (mfderiv 𝓘(𝕜, E) J (F p.1) p.2 ∘L L).coprod (ContinuousLinearMap.toSpanSingleton 𝕜 (v p))
   let A := inTangentCoordinates 𝓘(𝕜, E) J (fun p : P × E ↦ p.2) (uncurry F)
     (fun p ↦ mfderiv 𝓘(𝕜, E) J (F p.1) p.2) (t₀, x₀)
-  -- The differential composed with `L` and the vector `v`, both read in the trivialization `τ`.
+  -- The field `Φ` read in the trivialization `τ`, written through `A`.
   let B : P × E → (V × 𝕜) →L[𝕜] E' := fun p ↦
     (A p ∘L L).coprod (ContinuousLinearMap.toSpanSingleton 𝕜 (τ ⟨F p.1 p.2, v p⟩).2)
   have hB : ContinuousAt B (t₀, x₀) := by
@@ -123,9 +115,9 @@ theorem ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top {F : P → E �
       ((hA.clm_comp continuousAt_const).prodMk
         ((ContinuousLinearMap.toSpanSingletonCLE (𝕜 := 𝕜) (E := E')).continuous.continuousAt.comp
           hτ))
-  have hcoord (p : P × E) (hy : F p.1 p.2 ∈ τ.baseSet) :
-      Surjective (B p) ↔
-        LinearMap.range (mfderiv 𝓘(𝕜, E) J (F p.1) p.2 ∘L L).toLinearMap ⊔ (𝕜 ∙ v p) = ⊤ := by
+  have hΦB (p : P × E) (hy : F p.1 p.2 ∈ τ.baseSet) :
+      ContinuousLinearMap.inCoordinates (V × 𝕜) (Trivial (P × E) (V × 𝕜)) E' (TangentSpace J)
+        (t₀, x₀) p (F t₀ x₀) (F p.1 p.2) (Φ p) = B p := by
     have hA : A p = (τ.continuousLinearEquivAt 𝕜 (F p.1 p.2) hy : _ →L[𝕜] E') ∘L
         mfderiv 𝓘(𝕜, E) J (F p.1) p.2 := by
       dsimp only [A, inTangentCoordinates, uncurry]
@@ -133,28 +125,37 @@ theorem ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top {F : P → E �
       rw [ContinuousLinearMap.inCoordinates_eq hx hy,
         Trivialization.symm_continuousLinearEquivAt_eq', TangentBundle.symmL_model_space]
       exact congrArg (_ ∘L ·) (ContinuousLinearMap.comp_id _)
-    have hB' : B p = (τ.continuousLinearEquivAt 𝕜 (F p.1 p.2) hy : _ →L[𝕜] E') ∘L
-        (mfderiv 𝓘(𝕜, E) J (F p.1) p.2 ∘L L).coprod
-          (ContinuousLinearMap.toSpanSingleton 𝕜 (v p)) := by
-      ext w
-      · simp only [B, hA, ContinuousLinearMap.coprod_comp_inl, ContinuousLinearMap.comp_apply,
-          ContinuousLinearMap.inl_apply, ContinuousLinearMap.coprod_apply,
-          ContinuousLinearMap.toSpanSingleton_apply, zero_smul, add_zero,
-          ContinuousLinearEquiv.coe_coe, Trivialization.continuousLinearEquivAt_apply]
-        -- The tangent space at `F p.1 p.2` is `E'` only by definition, so the composite is not
-        -- rewritten by `comp_apply`; it is matched with the trivialization by `congrFun`.
-        exact congrFun (τ.continuousLinearEquivAt_apply 𝕜 _ hy) _
-      · simp [B]
-    rw [hB', ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
-      EquivLike.comp_surjective]
-    -- The lemma needs a normed group, which `TangentSpace J (F p.1 p.2)` is as `E'`.
-    exact ContinuousLinearMap.surjective_coprod_toSpanSingleton_iff (F := E') _ _
-  have hy₀ : F t₀ x₀ ∈ τ.baseSet := FiberBundle.mem_baseSet_trivializationAt E' _ _
-  have hBn := hB.preimage_mem_nhds
-    (TauCeti.isOpen_setOf_surjective.mem_nhds ((hcoord (t₀, x₀) hy₀).2 hspan))
-  have hyn := hF.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)
-  filter_upwards [hBn, hyn] with p hp hy
-  exact (hcoord p hy).1 hp
+    rw [ContinuousLinearMap.inCoordinates_eq (by simp) hy]
+    ext w
+    · simp only [B, hA, Φ, FiberBundle.prod_trivializationAt',
+        Trivial.fiberBundle_trivializationAt',
+        Trivialization.continuousLinearEquivAt_prod, Trivial.continuousLinearEquivAt_trivialization,
+        ContinuousLinearEquiv.prodCongr_symm, ContinuousLinearEquiv.refl_symm,
+        ContinuousLinearEquiv.coe_prodCongr, ContinuousLinearEquiv.coe_refl,
+        ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+        ContinuousLinearMap.coe_prodMap', ContinuousLinearMap.coe_id', Prod.map_apply, id_eq,
+        ContinuousLinearEquiv.coe_coe, Trivialization.continuousLinearEquivAt_apply,
+        ContinuousLinearMap.coprod_apply, ContinuousLinearMap.toSpanSingleton_apply, zero_smul,
+        add_zero]
+      -- The tangent space at `F p.1 p.2` is `E'` only by definition, so the composite is not
+      -- rewritten by `comp_apply`; it is matched with the trivialization by `congrFun`.
+      exact (congrFun (τ.continuousLinearEquivAt_apply 𝕜 _ hy) _).symm
+    · simp [B, Φ, τ]
+  have hc : ContinuousAt (fun p : P × E ↦ ContinuousLinearMap.inCoordinates (V × 𝕜)
+      (Trivial (P × E) (V × 𝕜)) E' (TangentSpace J) (t₀, x₀) p (F t₀ x₀) (F p.1 p.2) (Φ p))
+      (t₀, x₀) := by
+    refine hB.congr ?_
+    filter_upwards [hF.continuousAt.eventually_mem_baseSet_trivializationAt E' (TangentSpace J)]
+      with p hy
+    exact (hΦB p hy).symm
+  -- The lemma needs a normed group, which `TangentSpace J (F p.1 p.2)` is as `E'`.
+  have h₀ : Surjective (Φ (t₀, x₀)) :=
+    (ContinuousLinearMap.surjective_coprod_toSpanSingleton_iff (F := E') _ _).2 hspan
+  filter_upwards [ContinuousAt.eventually_surjective_of_inCoordinates (F₁ := V × 𝕜)
+    (E₁ := Trivial (P × E) (V × 𝕜)) (F₂ := E') (E₂ := TangentSpace J)
+    (b₁ := fun p : P × E ↦ p) (b₂ := fun p : P × E ↦ F p.1 p.2) (Φ := Φ) hc continuousAt_id
+    hF.continuousAt h₀] with p hp
+  exact (ContinuousLinearMap.surjective_coprod_toSpanSingleton_iff (F := E') _ _).1 hp
 
 section Boundary
 
