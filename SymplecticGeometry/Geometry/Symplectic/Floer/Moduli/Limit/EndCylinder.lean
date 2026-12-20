@@ -266,7 +266,87 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
       have hx1 : x (t - 1) = x t := by simpa using (hxper (t - 1)).symm
       simp only [h, g, G, e]
       rw [stripBlend_of_eq_zero hw, hq0 i hi, hu1, hx1]
-  sorry
+  -- On the strips, the maps `g T i` are smooth with values in `K i`, and the pieces are smooth.
+  have hgz : ∀ᶠ T in atTop, ∀ i, ∀ z : ℝ × ℝ, z.2 ∈ Icc (τ i.castSucc) (τ i.succ) →
+      ContDiffAt ℝ ∞ (g T i) z ∧ g T i z ∈ K i := by
+    filter_upwards [eventually_all.2 hreg] with T hT i z hz
+    obtain ⟨hc, hK', -⟩ := hT i _ (hbox i hz)
+    exact ⟨hc.comp z (((contDiff_stripReparam le_rfl 0 1).comp contDiff_fst).prodMk
+      contDiff_snd).contDiffAt, hK'⟩
+  have hh : ∀ᶠ T in atTop, ∀ i r, ∀ t ∈ Icc (τ i.castSucc) (τ i.succ),
+      ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ (h T i) (r, t) := by
+    filter_upwards [hgz] with T hT i r t ht
+    obtain ⟨hc, hK'⟩ := hT i (r, t) ht
+    exact ((contMDiffOn_extChartAt_symm (x (p i))).contMDiffAt
+      ((isOpen_extChartAt_target _).mem_nhds (hKt i hK'))).comp (r, t) hc.contMDiffAt
+  -- The glued map is the piece of the strip of the point, up to a translation in `t`.
+  have hfeq (T : ℝ) (i : Fin n) (k : ℤ) {r t : ℝ} (ht : t - k ∈ Ico (τ i.castSucc) (τ i.succ)) :
+      f T (r, t) = h T i (r, t - k) := by
+    have := periodicPiecewise_add_intCast (τ := τ) (h := h T) r (t - k) k
+    rw [sub_add_cancel] at this
+    simp only [f]
+    rw [this]
+    exact periodicPiecewise_eq_of_mem_Ico hτ.monotone hl ht
+  have hσd (r : ℝ) : DifferentiableAt ℝ σ r := (hasDerivAt_stripReparam 0 1 r).differentiableAt
+  refine ⟨n, hn, τ, hτ, hl, p, K, fun i ↦ ⟨hK i, hKt i⟩, f, g, ?_, ?_, ?_, ?_⟩
+  · filter_upwards [hev, hglue, hgz, hh, eventually_all.2 fun i ↦ (hP i).2.2.1]
+      with T hT hTg hTz hTh hTs
+    have hcut (i j : Fin n) (hij : i.succ = j.castSucc) (r : ℝ) :
+        h T i (r, τ i.succ) = h T j (r, τ j.castSucc) := by
+      rw [hTg.1 i j hij r _ ⟨by linarith, by linarith⟩, hij]
+    have hwrap (i : Fin n) (hi : i.succ = Fin.last n) (r : ℝ) :
+        h T i (r, τ (Fin.last n)) = h T 0 (r, τ 0) := by
+      rw [hTg.2 i hi r _ ⟨by linarith, by linarith⟩, hl, add_sub_cancel_right]
+    refine ⟨contMDiff_periodicPiecewise hτ hl (by positivity) hTg.1 hTg.2 hTh,
+      fun r t ↦ periodicPiecewise_add_one r t, fun r hr t ↦ ?_, fun r hr t ↦ ?_,
+      fun i z hz ↦ ⟨?_, hTz i z hz.2⟩⟩
+    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+      have hσ0 : σ r = 0 := stripReparam_of_le zero_le_one (by linarith)
+      have hut : u (T, t - k) = u (T, t) := by simpa using (huk T (t - k) k).symm
+      rw [hfeq T i k hk]
+      simp only [h, g, G, e]
+      rw [hσ0, ((hT.2 i).1 (t - k) (by linarith [hk.2])).1,
+        (extChartAt I (x (p i))).left_inv (hTs i _ (hA i ⟨hk.1, by linarith [hk.2]⟩)), hut]
+    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+      have hσ1 : σ r = 1 := stripReparam_of_ge zero_le_one (by linarith)
+      have hxt : x (t - k) = x t := by simpa using (hxk (t - k) k).symm
+      rw [hfeq T i k hk]
+      simp only [h, g, G, e]
+      rw [hσ1, ((hT.2 i).1 (t - k) (by linarith [hk.2])).2,
+        (extChartAt I (x (p i))).left_inv
+          ((hP i).2.2.2.1 _ (hA i ⟨hk.1, by linarith [hk.2]⟩)), hxt]
+    · obtain ⟨r, t⟩ := z
+      have := periodicPiecewise_eq_of_mem_Icc hτ hl hcut hwrap i 0 (r := r) (t := t)
+        (by simpa using hz.2)
+      simp only [Int.cast_zero, sub_zero] at this
+      exact this
+  · refine ⟨Finset.univ.sup' Finset.univ_nonempty C, ?_⟩
+    filter_upwards [eventually_all.2 hreg] with T hT i z hz
+    obtain ⟨hc, -, hC⟩ := hT i _ (hbox i hz.2)
+    simp only [g]
+    rw [(fderiv_comp_reparam_fst (hσd z.1) (hc.differentiableAt (by simp))).2]
+    exact hC.trans (Finset.le_sup' C (Finset.mem_univ i))
+  · intro ε hε
+    filter_upwards [eventually_all.2 hreg, eventually_all.2 fun i ↦ hsmall i (ε / 4) (by positivity)]
+      with T hT hT' i z hz
+    obtain ⟨hc, -, -⟩ := hT i _ (hbox i hz.2)
+    simp only [g]
+    rw [(fderiv_comp_reparam_fst (hσd z.1) (hc.differentiableAt (by simp))).1, norm_smul]
+    have hd := deriv_stripReparam_mem_Icc 0 1 z.1
+    rw [Real.norm_of_nonneg hd.1]
+    calc _ ≤ 4 * (ε / 4) := mul_le_mul hd.2 (hT' i _ (hbox i hz.2)).1 (norm_nonneg _) (by norm_num)
+      _ = ε := by ring
+  · intro W hW
+    have hW' (i : Fin n) := eventually_extChartAt_symm_stripBlend_mem (p' := x (q i)) (hac i)
+      (hw i) (fun t _ ↦ hwI i t) (hw0 i) hx (fun t ht ↦ (hP i).2.2.2.1 t (hA i ht))
+      (fun t ht ↦ (hQ i).2.1 t (hA' i ht)) (Eventually.of_forall fun s t _ ↦ hu.contMDiffAt)
+      ((hP i).2.2.1.mono fun s hs t ht ↦ hs t (hA i ht)) ((hP i).2.2.2.2.1.mono (hA i))
+      ((hQ i).1.mono fun s hs t ht ↦ hs t (hA' i ht)) ((hQ i).2.2.mono (hA' i)) hW
+    filter_upwards [eventually_all.2 hW'] with T hT r hr t
+    obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+    have hxt : x t = x (t - k) := by simpa using hxk (t - k) k
+    rw [hfeq T i k hk, hxt]
+    exact hT i (σ r, t - k) (hbox i (z := (r, t - k)) ⟨hk.1, hk.2.le⟩)
 
 end SymplecticGeometry.Floer
 
