@@ -212,4 +212,81 @@ theorem ContMDiffOn.continuousOn_totalSpaceMk_mfderiv_coprod_toSpanSingleton {f 
 
 end Coprod
 
+section FixedChart
+
+variable {E' : Type*} [NormedAddCommGroup E'] [NormedSpace 𝕜 E']
+  {H' : Type*} [TopologicalSpace H'] {I : ModelWithCorners 𝕜 E' H'}
+  {N : Type*} [TopologicalSpace N] [ChartedSpace H' N] [IsManifold I 1 N]
+  {F' : Type*} [NormedAddCommGroup F'] [NormedSpace 𝕜 F']
+  {H'' : Type*} [TopologicalSpace H''] {I' : ModelWithCorners 𝕜 F' H''}
+  {M : Type*} [TopologicalSpace M] [ChartedSpace H'' M] [IsManifold I' 1 M]
+
+/-- Let `f : P → N → M` be a family of maps that is jointly `C¹` within `t ×ˢ univ` at
+`(x₀, g x₀)`, and let `g : P → N` be continuous within `t` at `x₀ ∈ t`, in the form
+`ContMDiffWithinAt J I 0`. Then the differential `x ↦ mfderiv I I' (f x) (g x)`, read in the
+tangent coordinates at a base point `p` whose chart contains `g x₀` and at `f x₀ (g x₀)`, is
+continuous within `t` at `x₀`.
+
+This is Mathlib's `ContMDiffWithinAt.mfderivWithin`, which reads the differential in the tangent
+coordinates at `g x₀` itself, with the source base point moved to `p` by a tangent coordinate
+change. -/
+theorem ContMDiffWithinAt.continuousWithinAt_inCoordinates_mfderiv {x₀ : P} {f : P → N → M}
+    {g : P → N} {t : Set P}
+    (hf : ContMDiffWithinAt (J.prod I) I' 1 (Function.uncurry f) (t ×ˢ Set.univ) (x₀, g x₀))
+    (hg : ContMDiffWithinAt J I 0 g t x₀) (hx₀ : x₀ ∈ t) {p : N}
+    (hp : g x₀ ∈ (chartAt H' p).source) :
+    ContinuousWithinAt (fun x ↦ ContinuousLinearMap.inCoordinates E' (TangentSpace I) F'
+      (TangentSpace I') p (g x) (f x₀ (g x₀)) (f x (g x)) (mfderiv I I' (f x) (g x))) t x₀ := by
+  set q := f x₀ (g x₀)
+  have hA₀ := (hf.mfderivWithin hg hx₀ (Set.mapsTo_univ _ _) (by norm_num)
+    uniqueMDiffOn_univ).continuousWithinAt
+  simp only [mfderivWithin_univ] at hA₀
+  have hgc := hg.continuousWithinAt
+  have hFc : ContinuousWithinAt (fun x ↦ f x (g x)) t x₀ :=
+    hf.continuousWithinAt.comp (f := fun x ↦ (x, g x)) (continuousWithinAt_id.prodMk hgc)
+      fun x hx ↦ ⟨hx, Set.mem_univ _⟩
+  -- the tangent coordinate change from `p` to `g x₀`, at `g x`
+  have hC : ContinuousWithinAt (fun x ↦ tangentCoordChange I p (g x₀) (g x)) t x₀ :=
+    ((continuousOn_tangentCoordChange (I := I) p (g x₀)).continuousAt
+      (((isOpen_extChartAt_source p).inter (isOpen_extChartAt_source (g x₀))).mem_nhds
+        ⟨by rwa [extChartAt_source], mem_extChartAt_source _⟩)).comp_continuousWithinAt
+      (f := g) hgc
+  have hV : t ∩ g ⁻¹' ((chartAt H' (g x₀)).source ∩ (chartAt H' p).source) ∩
+      (fun x ↦ f x (g x)) ⁻¹' (chartAt H'' q).source ∈ 𝓝[t] x₀ :=
+    inter_mem (inter_mem self_mem_nhdsWithin (hgc.preimage_mem_nhdsWithin
+        (((chartAt H' (g x₀)).open_source.inter (chartAt H' p).open_source).mem_nhds
+          ⟨mem_chart_source H' (g x₀), hp⟩)))
+      (hFc.preimage_mem_nhdsWithin ((chartAt H'' q).open_source.mem_nhds (mem_chart_source H'' q)))
+  have heq : ∀ x ∈ t ∩ g ⁻¹' ((chartAt H' (g x₀)).source ∩ (chartAt H' p).source) ∩
+      (fun x ↦ f x (g x)) ⁻¹' (chartAt H'' q).source,
+      ContinuousLinearMap.inCoordinates E' (TangentSpace I) F' (TangentSpace I') p (g x) q
+        (f x (g x)) (mfderiv I I' (f x) (g x)) =
+      inTangentCoordinates I I' g (fun x ↦ f x (g x)) (fun x ↦ mfderiv I I' (f x) (g x)) x₀ x ∘L
+        tangentCoordChange I p (g x₀) (g x) := by
+    rintro x ⟨⟨-, hgx, hgp⟩, hfx⟩
+    have e₁ : ContinuousLinearMap.inCoordinates E' (TangentSpace I) F' (TangentSpace I') p (g x) q
+        (f x (g x)) (mfderiv I I' (f x) (g x)) =
+        (tangentBundleCore I' M).coordChange (achart H'' (f x (g x))) (achart H'' q) (f x (g x))
+          ∘L (mfderiv I I' (f x) (g x)) ∘L
+            (tangentBundleCore I N).coordChange (achart H' p) (achart H' (g x)) (g x) :=
+      (tangentBundleCore I N).inCoordinates_eq (tangentBundleCore I' M) _ hgp hfx
+    have e₂ : inTangentCoordinates I I' g (fun x ↦ f x (g x))
+        (fun x ↦ mfderiv I I' (f x) (g x)) x₀ x =
+        (tangentBundleCore I' M).coordChange (achart H'' (f x (g x))) (achart H'' q) (f x (g x))
+          ∘L (mfderiv I I' (f x) (g x)) ∘L
+            (tangentBundleCore I N).coordChange (achart H' (g x₀)) (achart H' (g x)) (g x) :=
+      (tangentBundleCore I N).inCoordinates_eq (tangentBundleCore I' M) _ hgx hfx
+    rw [e₁, e₂, ContinuousLinearMap.comp_assoc]
+    congr 1
+    ext v
+    refine congrArg (mfderiv I I' (f x) (g x))
+      (tangentCoordChange_comp (I := I) (M := N) ⟨⟨?_, ?_⟩, ?_⟩).symm
+    · rwa [extChartAt_source]
+    · rwa [extChartAt_source]
+    · exact mem_extChartAt_source _
+  exact (hA₀.clm_comp hC).congr_of_eventuallyEq (mem_of_superset hV heq)
+    (heq _ ⟨⟨hx₀, mem_chart_source H' (g x₀), hp⟩, mem_chart_source H'' q⟩)
+
+end FixedChart
+
 end

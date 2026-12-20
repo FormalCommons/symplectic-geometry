@@ -7,9 +7,12 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.Untwisting.Asymptotic
 public import TauCeti.Geometry.Symplectic.Floer.Untwisting.Basic
+public import TauCeti.Geometry.Symplectic.Floer.Chart
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Global
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.TimeDependentFlow
+import Mathlib.Analysis.Normed.Ring.Units
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
 # Untwisting a Floer half-cylinder by the Hamiltonian flow
@@ -61,7 +64,7 @@ public section
 
 noncomputable section
 
-open Filter Function Set Topology
+open Bundle Filter Function Set Topology
 open scoped Manifold ContDiff
 
 namespace SymplecticGeometry.Floer
@@ -224,5 +227,156 @@ theorem floerEnergyDensity_eq_eval₂_untwist [I.Boundaryless] (hσ : σ.IsSympl
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I (untwist σ H u) z stdComplexLineReal)
         (mfderiv 𝓘(ℝ, ℝ × ℝ) I (untwist σ H u) z stdComplexLineImag) := by
   rw [← hσ.floerEnergyDensity_timeDependentFlowOf hH hc hX 0 hv, comp_untwist_eq hc hX]
+
+/-- The differential of the flow map `φ_{0, t}` at `x`, read in the tangent coordinates at `p` and
+at `q`, is invertible where these coordinates are defined. -/
+theorem isUnit_inCoordinates_mfderiv_timeDependentFlowOf {p q x : M} {t : ℝ}
+    (hx : x ∈ (chartAt H' p).source)
+    (hq : timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x ∈
+      (chartAt H' q).source) :
+    IsUnit (ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q
+      (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x)
+      (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t) x)) := by
+  set F := timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x
+  set D := timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x
+  have hx' : x ∈ (trivializationAt E (TangentSpace I) p).baseSet := hx
+  have hF : F ∈ (trivializationAt E (TangentSpace I) q).baseSet := hq
+  rw [← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x]
+  set A := ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q F
+    (D : TangentSpace I x →L[ℝ] TangentSpace I F)
+  -- the inverse is the inverse of the differential, read in the same tangent coordinates
+  set B := ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) q F p x
+    (D.symm : TangentSpace I F →L[ℝ] TangentSpace I x)
+  refine ⟨⟨A, B, ?_, ?_⟩, rfl⟩ <;> ext v <;>
+    simp only [A, B, ContinuousLinearMap.mul_def, ContinuousLinearMap.one_def,
+      ContinuousLinearMap.id_apply, ContinuousLinearMap.inCoordinates,
+      ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      Trivialization.symmL_continuousLinearMapAt _ hx',
+      Trivialization.symmL_continuousLinearMapAt _ hF,
+      ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.symm_apply_apply,
+      Trivialization.continuousLinearMapAt_symmL _ hx',
+      Trivialization.continuousLinearMapAt_symmL _ hF]
+
+/-- **The carried-back structures in a chart.** Let `y` be a coordinate of the chart at `p`, and
+`x = (extChartAt I p).symm y`. If `φ_{0, t} x` lies in the chart at `q`, the structure
+`untwistStructure hc hX J t` read in the chart at `p` at `y` is the structure `J t` read in the
+chart at `q` at the coordinate of `φ_{0, t} x`, conjugated by the differential `A` of `φ_{0, t}`
+at `x` read in the tangent coordinates at `p` and at `q`: it is `A⁻¹ J_q A`, with `A⁻¹` the
+inverse `Ring.inverse A` of the invertible operator `A`. -/
+theorem almostComplexInChartAt_untwistStructure
+    (J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)) {p q : M} {t : ℝ} {y : E}
+    (hy : y ∈ (extChartAt I p).target)
+    (hq : timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t
+      ((extChartAt I p).symm y) ∈ (chartAt H' q).source) :
+    Floer.almostComplexInChartAt I p (untwistStructure hc hX J) (t, y) =
+      Ring.inverse (ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p
+          ((extChartAt I p).symm y) q
+          (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t
+            ((extChartAt I p).symm y))
+          (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t)
+            ((extChartAt I p).symm y))) *
+        (Floer.almostComplexInChartAt I q J (t, extChartAt I q
+            (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t
+              ((extChartAt I p).symm y))) *
+          ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p
+            ((extChartAt I p).symm y) q
+            (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t
+              ((extChartAt I p).symm y))
+            (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t)
+              ((extChartAt I p).symm y))) := by
+  set x := (extChartAt I p).symm y
+  set F := timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x
+  have hx : x ∈ (trivializationAt E (TangentSpace I) p).baseSet :=
+    TangentBundle.extChartAt_symm_mem_trivializationAt_baseSet hy
+  have hF : F ∈ (trivializationAt E (TangentSpace I) q).baseSet := hq
+  have hFs : (extChartAt I q).symm (extChartAt I q F) = F :=
+    (extChartAt I q).left_inv (by rwa [extChartAt_source])
+  -- it is enough that `J_q A = A J'_p`, since `A` is invertible
+  rw [eq_comm, Ring.inverse_mul_eq_iff_eq_mul _ _ _
+    (isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc hX hx hq)]
+  ext v
+  simp only [← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x,
+    Floer.almostComplexInChartAt_apply, untwistStructure_apply,
+    AlmostComplexStructure.transport_symm_apply, ContinuousLinearMap.mul_def,
+    ContinuousLinearMap.inCoordinates, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe]
+  -- `rw` replaces the base point in the structure and in the trivializations at once
+  rw [hFs]
+  simp only [x, F, ContinuousLinearEquiv.coe_symm_toLinearEquiv,
+    ContinuousLinearEquiv.coe_toLinearEquiv, Trivialization.symmL_continuousLinearMapAt _ hx,
+    Trivialization.symmL_continuousLinearMapAt _ hF, ContinuousLinearEquiv.apply_symm_apply]
+
+/-- **Continuity of the carried-back structures in a chart.** If the structures `J t` read in the
+chart at every point `q` are continuous on `S ×ˢ (extChartAt I q).target`, then the structures
+`untwistStructure hc hX J t = (dφ_{0, t})⁻¹ J_t dφ_{0, t}` read in the chart at every point `p`
+are continuous on `S ×ˢ (extChartAt I p).target`. For `S = [0, 1]` and a compact `K` inside
+`(extChartAt I p).target` this gives, by `ContinuousOn.mono`, the continuity on `[0, 1] ×ˢ K` that
+`exists_forall_abs_pathIntegral_le_mul_sqrt_integral_eval₂` asks of the structures. -/
+theorem continuousOn_almostComplexInChartAt_untwistStructure
+    {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {S : Set ℝ}
+    (hJ : ∀ q : M,
+      ContinuousOn (Floer.almostComplexInChartAt I q J) (S ×ˢ (extChartAt I q).target))
+    (p : M) :
+    ContinuousOn (Floer.almostComplexInChartAt I p (untwistStructure hc hX J))
+      (S ×ˢ (extChartAt I p).target) := by
+  rintro ⟨t₀, y₀⟩ ⟨ht₀, hy₀⟩
+  set s := S ×ˢ (extChartAt I p).target
+  set T : Set (ℝ × E) := univ ×ˢ (extChartAt I p).target
+  let x : ℝ × E → M := fun z ↦ (extChartAt I p).symm z.2
+  let f : ℝ × E → M → M := fun z ↦
+    timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 z.1
+  let F : ℝ × E → M := fun z ↦ f z (x z)
+  set q := F (t₀, y₀)
+  have hz₀T : ((t₀, y₀) : ℝ × E) ∈ T := ⟨mem_univ _, hy₀⟩
+  have hsT : s ⊆ T := prod_mono (subset_univ _) subset_rfl
+  have hx₀ : x (t₀, y₀) ∈ (chartAt H' p).source := by
+    rw [← extChartAt_source I]
+    exact (extChartAt I p).map_target hy₀
+  have hflow := contMDiff_timeDependentFlowOf hc le_rfl hX
+  have hxc : ContinuousOn x T :=
+    (continuousOn_extChartAt_symm p).comp continuous_snd.continuousOn fun z hz ↦ hz.2
+  have hFc : ContinuousOn F T :=
+    hflow.continuous.comp_continuousOn (f := fun z : ℝ × E ↦ (((0 : ℝ), z.1), x z))
+      ((continuous_const.prodMk continuous_fst).continuousOn.prodMk hxc)
+  -- the differential `A` of the flow, read in the tangent coordinates at `p` and at `q`
+  have hk : ContMDiff (𝓘(ℝ, ℝ × E).prod I) ((𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ)).prod I) 1
+      (fun w : (ℝ × E) × M ↦ (((0 : ℝ), w.1.1), w.2)) :=
+    (contMDiff_const.prodMk (contDiff_fst.contMDiff.comp contMDiff_fst)).prodMk contMDiff_snd
+  let A : ℝ × E → E →L[ℝ] E := fun z ↦
+    ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p (x z) q (F z)
+      (mfderiv I I (f z) (x z))
+  have hAc : ContinuousWithinAt A s (t₀, y₀) :=
+    (ContMDiffWithinAt.continuousWithinAt_inCoordinates_mfderiv (f := f) (g := x)
+      (hflow.comp hk _).contMDiffWithinAt
+      (((contMDiffOn_extChartAt_symm p).comp (s := T) contDiff_snd.contMDiff.contMDiffOn
+        fun z (hz : z ∈ T) ↦ hz.2) _ hz₀T) hz₀T hx₀).mono hsT
+  -- `A` is invertible at `(t₀, y₀)`, so its inverse is continuous there
+  have hAu : IsUnit (A (t₀, y₀)) :=
+    isUnit_inCoordinates_mfderiv_timeDependentFlowOf hc hX hx₀ (mem_chart_source H' q)
+  have hinv := NormedRing.inverse_continuousAt hAu.unit
+  rw [hAu.unit_spec] at hinv
+  -- the structures `J t` read in the chart at `q`, along the flow
+  let g : ℝ × E → ℝ × E := fun z ↦ (z.1, extChartAt I q (F z))
+  have hV : {z | F z ∈ (chartAt H' q).source} ∈ 𝓝[s] (t₀, y₀) :=
+    ((hFc _ hz₀T).mono hsT).preimage_mem_nhdsWithin
+      ((chartAt H' q).open_source.mem_nhds (mem_chart_source H' q))
+  have hgc : ContinuousWithinAt g s (t₀, y₀) :=
+    continuousWithinAt_fst.prodMk ((continuousAt_extChartAt (I := I) q).comp_continuousWithinAt
+      (f := F) ((hFc _ hz₀T).mono hsT))
+  have hJq : ContinuousWithinAt (fun z ↦ Floer.almostComplexInChartAt I q J (g z)) s (t₀, y₀) :=
+    ((hJ q (t₀, extChartAt I q q) ⟨ht₀, mem_extChartAt_target q⟩).comp_inter (f := g)
+      hgc).mono_of_mem_nhdsWithin
+      (mem_of_superset (inter_mem self_mem_nhdsWithin hV)
+        (show s ∩ {z | F z ∈ (chartAt H' q).source} ⊆
+            s ∩ g ⁻¹' (S ×ˢ (extChartAt I q).target) from
+          fun z ⟨hzs, hzF⟩ ↦
+            ⟨hzs, hzs.1, (extChartAt I q).map_source (by rwa [extChartAt_source])⟩))
+  have heq : ∀ z ∈ s ∩ {z | F z ∈ (chartAt H' q).source},
+      Floer.almostComplexInChartAt I p (untwistStructure hc hX J) z =
+        Ring.inverse (A z) * (Floer.almostComplexInChartAt I q J (g z) * A z) :=
+    fun z ⟨hzs, hzF⟩ ↦ almostComplexInChartAt_untwistStructure hc hX J hzs.2 hzF
+  exact ((hinv.comp_continuousWithinAt (f := A) hAc).mul (hJq.mul hAc)).congr_of_eventuallyEq
+    (mem_of_superset (inter_mem self_mem_nhdsWithin hV) heq)
+    (heq _ ⟨⟨ht₀, hy₀⟩, mem_chart_source H' q⟩)
 
 end SymplecticGeometry.Floer
