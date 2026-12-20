@@ -41,7 +41,7 @@ with the excision `SymplecticGeometry.isIso_homologyMap_stratumChainsToPair_of_d
 Otherwise a stratum `t > σ p` of dimension `d` exists (`TauCeti.IsCellLike.exists_le_and_dim_eq`),
 with
 collar data of `M^{<t}` in `M^{≤t}` at `p` (`TauCeti.IsCellLike.exists_collarChartData`), and
-`CollarChartData.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl`
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains`
 reduces the statement for `M` to the one for the boundary `M^{<t}`, a manifold without boundary
 of dimension `d - 1` stratified by `Iio t`, with the coboundaries into the line of `t` followed by
 `e t` as coefficients: the map
@@ -172,8 +172,9 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
             ((L.coboundaryPath P).hom ≫ e t htd)).app _) j := by
       rw [← homologyMap_comp, ← homologyMap_comp,
         stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app]
-    rw [c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl p' L h hM
-      hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
+    rw [← stratifiedChainsToPointComplSingularChains_def (h := h) (hM := hM) (he := he),
+      c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
+        p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
     -- The two sides write the stratum of `p` in `M^{<t}` as `⟨σ p, _⟩` and as
     -- `(Iio t).restrictPreimage σ p'`, which agree only by unfolding `Set.restrictPreimage`; so
     -- `rw` cannot match the composites: they are rewritten by `erw`, and the two sides then agree
