@@ -104,6 +104,7 @@ the face operator commutes with the relabelling to `S ×ₗ T` on functions supp
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Appendix A.7.
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Lemma 2.1: the boundary squares to zero.
 -/
 
 public section
