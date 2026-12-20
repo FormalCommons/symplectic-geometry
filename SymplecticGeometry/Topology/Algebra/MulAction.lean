@@ -8,23 +8,19 @@ module
 public import Mathlib.Topology.Algebra.Constructions
 public import Mathlib.Topology.Algebra.MulAction
 public import SymplecticGeometry.Algebra.Group.Action.Opposite
-import Mathlib.Topology.Compactness.LocallyCompact
-import TauCeti.Algebra.Group.Action.Pointwise.Set
 
 /-!
-# Continuous actions: right actions, invariant subsets, compact groups
+# Continuous actions: right actions, compact monoids
 
 For a commutative monoid `G`, an action of `Gᵐᵒᵖ` on `X` gives an action of `G` on `X`,
 `MulAction.ofMulOpposite`. This file shows that it is jointly continuous when the action of
 `Gᵐᵒᵖ` is (`MulAction.continuousSMul_ofMulOpposite`), by Mathlib's
 `MulAction.continuousSMul_compHom` applied to the continuous map `MulOpposite.op`.
 
-It also shows that a jointly continuous action restricts to a jointly continuous action on a
-`SubMulAction` (`SubMulAction.continuousSMul`, beside Mathlib's
-`SubMulAction.continuousConstSMul`), and that, for a compact group acting continuously on a
-locally compact space, a compact set inside an invariant open set `U` has an invariant compact
-neighbourhood inside `U` (`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`): the saturation
-`G • L` of a compact neighbourhood `L`.
+It also shows that, for a compact monoid acting continuously on a locally compact space, a compact
+set inside an invariant open set `U` has an invariant compact neighbourhood inside `U`
+(`MulAction.exists_isCompact_subMulAction_mem_nhdsSet`): the saturation `G • L` of a compact
+neighbourhood `L`.
 -/
 
 public section
@@ -41,30 +37,20 @@ theorem continuousSMul_ofMulOpposite [CommMonoid G] [TopologicalSpace G] [Topolo
     ContinuousSMul G X :=
   continuousSMul_compHom MulOpposite.continuous_op
 
-end MulAction
-
-/-- A `SubMulAction` inherits the joint continuity of the action. -/
-@[to_additive /-- A `SubAddAction` inherits the joint continuity of the action. -/]
-instance SubMulAction.continuousSMul {M X : Type*} [TopologicalSpace M] [TopologicalSpace X]
-    [Monoid M] [MulAction M X] [ContinuousSMul M X] (p : SubMulAction M X) :
-    ContinuousSMul M p :=
-  ⟨(continuous_fst.smul (continuous_subtypeVal.comp continuous_snd)).subtype_mk _⟩
-
-namespace MulAction
-
 open Set Topology Pointwise
 
-/-- For a compact group `G` acting continuously on a locally compact space `X`, a compact set `s`
+/-- For a compact monoid `G` acting continuously on a locally compact space `X`, a compact set `s`
 contained in a `G`-invariant open set `U` has a compact `G`-invariant neighbourhood contained
 in `U`. -/
-theorem exists_isCompact_subMulAction_mem_nhdsSet {G X : Type*} [Group G] [TopologicalSpace G]
+theorem exists_isCompact_subMulAction_mem_nhdsSet [Monoid G] [TopologicalSpace G]
     [CompactSpace G] [TopologicalSpace X] [LocallyCompactSpace X] [MulAction G X]
     [ContinuousSMul G X] {s U : Set X} (hs : IsCompact s) (hU : IsOpen U) (hsU : s ⊆ U)
     (hUinv : ∀ g : G, ∀ x ∈ U, g • x ∈ U) :
     ∃ K : SubMulAction G X, IsCompact (K : Set X) ∧ (K : Set X) ∈ 𝓝ˢ s ∧ (K : Set X) ⊆ U := by
   obtain ⟨L, hL, hsL, hLU⟩ := exists_compact_between hs hU hsU
   refine ⟨⟨(univ : Set G) • L, ?_⟩, isCompact_univ.smul_set hL, ?_, ?_⟩
-  · exact fun g _ ↦ (smul_mem_univ_smul_iff g).2
+  · rintro g _ ⟨a, -, x, hx, rfl⟩
+    exact ⟨g * a, mem_univ _, x, hx, mul_smul g a x⟩
   · refine subset_interior_iff_mem_nhdsSet.1 (hsL.trans (interior_mono fun x hx ↦ ?_))
     exact ⟨1, mem_univ _, x, hx, one_smul G x⟩
   · rintro _ ⟨a, -, x, hx, rfl⟩

@@ -11,19 +11,21 @@ public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.Topology.Algebra.MulAction
 import Mathlib.Analysis.Complex.Tietze
 import Mathlib.MeasureTheory.Group.Circle
+import TauCeti.Analysis.Normed.Module.Normalize
+import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.GroupAction.CharacterAverage
 import SymplecticGeometry.Topology.Algebra.MulAction
 
 /-!
-# Circle actions near an orbit with finite stabilizer
+# Circle actions near an orbit
 
-Let `Circle` act continuously on a locally compact Hausdorff space `X`, and let `p : X` have a
-finite stabilizer, of order `n`. Then every element of the stabilizer is an `n`-th root of unity,
-so `z • p ↦ z ^ n` is a well defined function on the orbit of `p`. This file extends it to an
-invariant compact neighbourhood of the orbit as a map to `Circle` that is equivariant of weight
-`n` (`exists_continuousMap_circle_pow_equivariant_orbit`). The theorem takes
-`n = Nat.card (stabilizer Circle p)` and needs no finiteness: for an infinite stabilizer it gives
-an invariant map.
+Let `Circle` act continuously on a locally compact Hausdorff space `X`, let `p : X`, and let
+`n = Nat.card (stabilizer Circle p)`: the order of the stabilizer if it is finite, and `0` if it
+is infinite. Every element of the stabilizer is an `n`-th root of unity, so `z • p ↦ z ^ n` is a
+well defined function on the orbit of `p`. This file extends it to an invariant compact
+neighbourhood of the orbit as a map to `Circle` that is equivariant of weight `n`
+(`exists_continuousMap_circle_pow_equivariant_orbit`). For an infinite stabilizer the map is
+invariant.
 
 The proof follows Pardon's proof of [Pardon2016, Lemma 8.1.3], which cites Tietze and averaging.
 The function on the orbit is continuous since the orbit map of a compact group into a Hausdorff
@@ -97,8 +99,7 @@ private theorem exists_continuousMap_complex_pow_equivariant_orbit [LocallyCompa
       ∃ A : C(K₀, ℂ), (∀ (g : Circle) (y : K₀),
         A (g • y) = (g : ℂ) ^ Nat.card (stabilizer Circle p) * A y) ∧ A ⟨p, hp⟩ = 1 := by
   set n := Nat.card (stabilizer Circle p)
-  have hO : IsCompact (orbit Circle p) :=
-    isCompact_range (continuous_id.smul continuous_const : Continuous fun z : Circle ↦ z • p)
+  have hO : IsCompact (orbit Circle p) := TauCeti.isCompact_orbit p
   obtain ⟨K₀, hK₀, hOK₀, -⟩ :=
     exists_isCompact_subMulAction_mem_nhdsSet (G := Circle) hO isOpen_univ
       (subset_univ _) fun _ _ _ ↦ mem_univ _
@@ -134,8 +135,7 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
       ∃ f : C(K, Circle), (∀ (g : Circle) (x : K),
         f (g • x) = g ^ Nat.card (stabilizer Circle p) * f x) ∧ ∀ x : K, (x : X) = p → f x = 1 := by
   set n := Nat.card (stabilizer Circle p)
-  have hO : IsCompact (orbit Circle p) :=
-    isCompact_range (continuous_id.smul continuous_const : Continuous fun z : Circle ↦ z • p)
+  have hO : IsCompact (orbit Circle p) := TauCeti.isCompact_orbit p
   obtain ⟨K₀, hOK₀, hpK₀, A, hAsmul, hAp⟩ := exists_continuousMap_complex_pow_equivariant_orbit p
   -- The open invariant set `W` where `A` does not vanish, and `K` inside it.
   have hint (g : Circle) {x : X} (hx : x ∈ interior (K₀ : Set X)) :
@@ -164,11 +164,10 @@ theorem exists_continuousMap_circle_pow_equivariant_orbit [LocallyCompactSpace X
   let B : K → ℂ := fun x ↦ A (inclusion hKK₀ x)
   have hB : Continuous B := A.continuous.comp (continuous_inclusion hKK₀)
   have hB0 (x : K) : B x ≠ 0 := ((hmemW x).1 (hKW x.property)).2
-  -- `f` is `B` divided by its norm.
+  -- `f` is `B` divided by its norm, as a map to the unit sphere of `ℂ`, which is `Circle`.
   obtain ⟨f, hf⟩ : ∃ f : C(K, Circle), ∀ x, (f x : ℂ) = B x / ‖B x‖ :=
-    ⟨⟨fun x ↦ ⟨B x / ‖B x‖, mem_sphere_zero_iff_norm.2 (by simp [hB0 x])⟩,
-      (hB.div (Complex.continuous_ofReal.comp hB.norm) fun x ↦ by simp [hB0 x]).subtype_mk _⟩,
-      fun _ ↦ rfl⟩
+    ⟨TauCeti.normalizeToSphere B hB hB0, fun x ↦
+      (TauCeti.coe_normalizeToSphere_apply B hB hB0 x).trans (NormedSpace.normalize_eq_div_norm _)⟩
   refine ⟨K, hK, hOK, f, fun g x ↦ Circle.ext ?_, fun x hx ↦ Circle.ext ?_⟩
   · have hBg : B (g • x) = (g : ℂ) ^ n * B x := by
       rw [← hAsmul]
