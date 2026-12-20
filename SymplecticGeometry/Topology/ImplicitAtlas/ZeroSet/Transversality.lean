@@ -25,7 +25,7 @@ together with the projection `P (y, v) = v_(J \ I)`, it is onto at the points of
 footprint is transverse. These are hypotheses of the implicit function theorems that give the
 charts of `X_J`.
 
-For `B` modelled on the half-space `𝓡∂ (d + 1)`, the set `range IB ×ˢ univ` is the half-space
+For `B` modelled on the half-space `𝓡∂ (m + 1)`, the set `range IB ×ˢ univ` is the half-space
 `0 ≤ ℓ` of `ℓ (y, v) = y₀` (`SymplecticGeometry.euclideanHalfSpaceProdFunctional`,
 `range_modelWithCornersEuclideanHalfSpace_prod_univ`), and the file derives from the general
 statements the hypotheses of the implicit function theorem on a half-space,
@@ -241,42 +241,42 @@ end AnyModel
 
 section HalfSpace
 
-variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (d + 1)) B]
+variable {m : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalfSpace (m + 1)) B]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] {V : B → Type*}
   [TopologicalSpace (TotalSpace F V)] [∀ b, AddCommGroup (V b)] [∀ b, Module ℝ (V b)]
   [∀ b, TopologicalSpace (V b)] [FiberBundle F V] [VectorBundle ℝ F V] {s : (b : B) → V b}
 
 /-- **The thickened section in a chart is `C¹` on the half-space.** The form of
-`exists_contDiffOn_thickenedSectionInChart` for `B` modelled on `𝓡∂ (d + 1)`: the map
+`exists_contDiffOn_thickenedSectionInChart` for `B` modelled on `𝓡∂ (m + 1)`: the map
 `f_J (y, v) = e(s_J(φ⁻¹ y, v))` (`thickenedSectionInChart s J b`) is `C¹` on the part of a
 neighbourhood of `(φ b, v)` in the half-space `{(y, v) | 0 ≤ y₀}`. -/
 theorem exists_contDiffOn_thickenedSectionInChart_halfSpace
-    {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
+    {J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} {b : B}
     (hb : ∀ α : J, b ∈ α.val.domain)
-    (hs : ContMDiffAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
+    (hs : ContMDiffAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F)) 1
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (v : (α : J) → Obstruction α.val) :
-    ∃ U ∈ 𝓝 (extChartAt (𝓡∂ (d + 1)) b b, v),
+    ∃ U ∈ 𝓝 (extChartAt (𝓡∂ (m + 1)) b b, v),
       ContDiffOn ℝ 1 (thickenedSectionInChart s J b)
-        (U ∩ {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}) := by
+        (U ∩ {p | 0 ≤ euclideanHalfSpaceProdFunctional m _ p}) := by
   rw [← range_modelWithCornersEuclideanHalfSpace_prod_univ]
   exact exists_contDiffOn_thickenedSectionInChart hb hs v
 
 /-- **The derivative of the thickened section in a chart on the half-space.** The form of
-`hasFDerivWithinAt_thickenedSectionInChart` for `B` modelled on `𝓡∂ (d + 1)`: the derivative of
+`hasFDerivWithinAt_thickenedSectionInChart` for `B` modelled on `𝓡∂ (m + 1)`: the derivative of
 `f_J (y, v) = e(s_J(φ⁻¹ y, v))` (`thickenedSectionInChart s J b`) at `(φ b, v)` within the
 half-space `{(y, v) | 0 ≤ y₀}` is the derivative of the fibre coordinate `q ↦ e(s_J q)` of the
 thickened section at `(b, v)`. -/
 theorem hasFDerivWithinAt_thickenedSectionInChart_halfSpace
-    {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
+    {J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} {b : B}
     (hb : ∀ α : J, b ∈ α.val.domain)
-    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+    (hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (v : (α : J) → Obstruction α.val) :
     HasFDerivWithinAt (thickenedSectionInChart s J b)
-      (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+      (mvfderiv ((𝓡∂ (m + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
         (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, v) :
-          (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F)
-      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}
-      (extChartAt (𝓡∂ (d + 1)) b b, v) := by
+          (EuclideanSpace ℝ (Fin (m + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F)
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional m _ p}
+      (extChartAt (𝓡∂ (m + 1)) b b, v) := by
   rw [← range_modelWithCornersEuclideanHalfSpace_prod_univ]
   exact hasFDerivWithinAt_thickenedSectionInChart hb hs v
 
@@ -292,19 +292,19 @@ boundary of `B`, so is its restriction to the hyperplane `y₀ = 0`.
 The second statement is the surjectivity hypothesis of
 `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace` for `f_J`, `P` and `ℓ (y, v) = y₀`. -/
 theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
-    [DecidableEq (SectionThickeningIndex (𝓡∂ (d + 1)) F V)]
-    {I J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} (h : I ⊆ J)
+    [DecidableEq (SectionThickeningIndex (𝓡∂ (m + 1)) F V)]
+    {I J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V)} (h : I ⊆ J)
     (x : TauCeti.kuranishiZeroSet (kuranishi s) I J) (hx : footprintMap s h x ∈ regLocus s I)
-    (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
+    (hs : MDifferentiableAt (𝓡∂ (m + 1)) ((𝓡∂ (m + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.val.1)
-    {f' : (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F}
+    {f' : (EuclideanSpace ℝ (Fin (m + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F}
     (hf' : HasFDerivWithinAt (thickenedSectionInChart s J x.val.val.1) f'
-      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p}
-      (extChartAt (𝓡∂ (d + 1)) x.val.val.1 x.val.val.1, x.val.val.2)) :
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional m _ p}
+      (extChartAt (𝓡∂ (m + 1)) x.val.val.1 x.val.val.1, x.val.val.2)) :
     Surjective (f'.prod (TauCeti.ImplicitAtlas.ThickeningData.sdiffL I J)) ∧
-      ∀ _ : x.val.val.1 ∈ (𝓡∂ (d + 1)).boundary B,
+      ∀ _ : x.val.val.1 ∈ (𝓡∂ (m + 1)).boundary B,
         Surjective ((f'.prod (TauCeti.ImplicitAtlas.ThickeningData.sdiffL I J)) ∘L
-          (euclideanHalfSpaceProdFunctional d _).ker.subtypeL) := by
+          (euclideanHalfSpaceProdFunctional m _).ker.subtypeL) := by
   rw [← range_modelWithCornersEuclideanHalfSpace_prod_univ] at hf'
   refine ⟨surjective_prod_sdiffL_of_footprintMap_mem_transverseLocus h x
     (regLocus_subset_transverseLocus I hx) hs hf', fun hb ↦ ?_⟩
@@ -319,13 +319,13 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
 
 omit [VectorBundle ℝ F V] in
 variable (s) in
-/-- For the half-space `𝓡∂ (d + 1)`, the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ` is its
+/-- For the half-space `𝓡∂ (m + 1)`, the zero set of `f_J` in `range (𝓡∂ (m + 1)) ×ˢ univ` is its
 zero set in the half-space `{(y, v) | 0 ≤ y₀}`, written with the functional
 `euclideanHalfSpaceProdFunctional`. -/
-theorem zeroSetInChart_eq_halfSpace (J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V))
+theorem zeroSetInChart_eq_halfSpace (J : Finset (SectionThickeningIndex (𝓡∂ (m + 1)) F V))
     (b₀ : B) :
     zeroSetInChart s J b₀ =
-      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p ∧ thickenedSectionInChart s J b₀ p = 0} := by
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional m _ p ∧ thickenedSectionInChart s J b₀ p = 0} := by
   ext p
   simp [range_modelWithCornersEuclideanHalfSpace]
 
