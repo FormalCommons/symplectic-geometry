@@ -1086,6 +1086,31 @@ theorem aut_ext {b : c.B} {e e' : AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking
       c.fibreHomeomorph b (e'.toIso.gluedCurveHomeomorph z)) : e = e' :=
   AuxiliaryIso.toIso_injective (c.iso_ext h)
 
+/-- **A map between fibres of a chart that fixes the total space lies over one point**: if a map
+`f` from the normalization of the curve over `b` to that of the curve over `b'` sends each point
+to itself in the total space, then `b' = b`. -/
+theorem eq_of_fibreHomeomorph {b b' : c.B} (f : (Σ i, (c.fibre b).X i) → Σ i, (c.fibre b').X i)
+    (hf : ∀ z, (c.fibreHomeomorph b' (Quotient.mk _ (f z)) : c.X) =
+      c.fibreHomeomorph b (Quotient.mk _ z)) : b' = b := by
+  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
+  obtain ⟨q, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
+  obtain ⟨z, -⟩ := Quotient.exists_rep q
+  have := congrArg c.family.proj (hf z)
+  rwa [c.family.mem_fibre_iff.mp (c.fibreHomeomorph b' _).property,
+    c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property] at this
+
+/-- **An arrow to a curve of a chart that fixes the total space acts as the identity**: if an
+arrow `f` from the curve over `b`, with any marking `m`, to the curve over `b` with its own
+marking sends each point to itself in the total space, then its isomorphism of curves is the
+identity. -/
+theorem toIso_eq_refl_of_fibreHomeomorph {b : c.B}
+    {m : Marking (c.fibre b).data (Fin n ⊕ Fin r)} (f : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking)
+    (hf : ∀ z, (c.fibreHomeomorph b (Quotient.mk _ (f z)) : c.X) =
+      c.fibreHomeomorph b (Quotient.mk _ z)) : f.toIso = Iso.refl _ _ _ :=
+  c.iso_ext fun q ↦ by
+    obtain ⟨z, rfl⟩ := Quotient.exists_rep q
+    simpa [Iso.gluedCurveHomeomorph_mk] using hf z
+
 /-- **The automorphism of the curve over `b` induced by an element of the stabilizer of `b`**,
 as a homomorphism of groups: the arrow `fibreIso γ b`, read as an automorphism of `fibre b`. -/
 def stabilizerToAut (b : c.B) :
