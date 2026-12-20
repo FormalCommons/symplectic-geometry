@@ -954,9 +954,9 @@ one piece, kept as a general result that no file of the library uses:
 `Hₙ(X) ⟶ Hₙ(X, V)`, the inverse of the excision map of
 `TopPair.excisionMap U V` and the connecting morphism of
 `TopPair.interPair U V`, with sign `1`, ending with the map induced by
-`TopPair.interPairSndIso U V`, the homeomorphism
-`TopPair.interPairSndHomeomorph U V` from the subspace of
-`TopPair.interPair U V` onto `U ∩ V`, which `Singular/PairMap.lean` defines;
+`TopPair.interPairSndIso U V`, which `Singular/PairMap.lean` defines from
+the homeomorphism `Homeomorph.Set.preimageValInter U V` from the subspace of
+`TopPair.interPair U V` onto `U ∩ V`;
 `TopCat.mayerVietorisδ_eq_neg_singularHomologyδ_right`, the same through
 `(V, U ∩ V)` with sign `-1`; and
 `TopCat.reducedMayerVietorisδ_succ_eq_singularHomologyδ_left` for the
