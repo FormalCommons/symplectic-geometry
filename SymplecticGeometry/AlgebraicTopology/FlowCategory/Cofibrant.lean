@@ -60,6 +60,10 @@ injective linear map, with projective cokernel.
   `FlowModule.boundaryProd_comp_boundaryInclusion` and
   `FlowModule.boundaryFace_comp_boundaryInclusion`: followed by the boundary inclusion, they give
   the product map and the face map of `W` whose sources lie in the support.
+* `FlowModule.face_comp_boundaryFace`: a face map followed by `FlowModule.boundaryFace` is the
+  colimit injection at the face of a face of a top stratum, by
+  `FlowModule.stratumMap_face_face_top`; so `FlowModule.face_comp_boundaryFace_eq`, the
+  face–face identity of `FlowModule.boundaryFace`, follows from `Stratum.face_face`.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
@@ -108,6 +112,8 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   and face maps into the new triple, the maps `FlowModule.boundaryProd` and
   `FlowModule.boundaryFace` of the extension by zero of `M` followed by
   `CochainComplex.mappingCylinder.ι₀`, so zero where a source lies off the support.
+  `PartialFlowModule.Hom.face_comp_cylinderFace_eq`: the face–face identity of
+  `PartialFlowModule.Hom.cylinderFace`.
 
 ## Implementation notes
 
@@ -250,6 +256,39 @@ theorem boundaryFace_comp_boundaryInclusion (h : t.IsFace k t') (h' : t' ∈ W.s
     W.boundaryFace empty h ≫ W.boundaryInclusion empty t = W.face h := by
   rw [boundaryFace_of_mem h h', Category.assoc, Category.assoc, ι_boundaryInclusion,
     totalMap_face_top]
+  simp
+
+/-- For face maps `h₁ : t.IsFace k t₁` and `h₂ : t₁.IsFace j t₂` with `t₂` in the support of `W`,
+the face map of `h₂` followed by `FlowModule.boundaryFace W empty h₁` is the colimit injection at
+the boundary stratum `((top t₂).face h₂).face h₁`, after the identification of `W.obj t₂` with
+the object along that stratum. -/
+theorem face_comp_boundaryFace {j : ℕ} (h₁ : t.IsFace k t₁) (h₂ : t₁.IsFace j t₂)
+    (h' : t₂ ∈ W.support empty) :
+    W.face h₂ ≫ W.boundaryFace empty h₁ = (W.totalObjTopIso t₂).inv ≫
+      eqToHom ((W.totalObj_face h₁ _).trans (W.totalObj_face h₂ _)).symm ≫
+        colimit.ι (W.boundaryDiagram empty t)
+          ⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ := by
+  rw [boundaryFace_of_mem h₁ (W.face_mem_support empty h₂ h'),
+    ← colimit.w (W.boundaryDiagram empty t)
+      (homOfLE (Stratum.face_le_face h₁ ((Stratum.top t₂).face h₂).le_top) :
+        (⟨_, face_mem_boundaryStrata h₁ (W.face_mem_strata h₂ (top_mem_strata_iff.2 h'))⟩ :
+          W.boundaryStrata empty t) ⟶
+          ⟨_, face_top_mem_boundaryStrata h₁ (W.face_mem_support empty h₂ h')⟩)]
+  simp [stratumMap_face_face_top]
+
+/-- The face–face identity of `FlowModule.boundaryFace`: for interior vertices `j < k` of `t.σ`
+and face maps omitting first `k` and then `j`, or first `j` and then `k - 1`, with `t₂` in the
+support of `W`, the face map into `t₁` followed by `boundaryFace` along `h₁` is the face map into
+`t₃` followed by `boundaryFace` along `h₃`, as `FlowModule.face_face` says of the face maps
+of `W`. -/
+theorem face_comp_boundaryFace_eq {t₃ : Triple P} {j : ℕ} (hjk : j < k) (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃) (h₄ : t₃.IsFace (k - 1) t₂)
+    (h' : t₂ ∈ W.support empty) :
+    W.face h₂ ≫ W.boundaryFace empty h₁ = W.face h₄ ≫ W.boundaryFace empty h₃ := by
+  rw [face_comp_boundaryFace h₁ h₂ h', face_comp_boundaryFace h₃ h₄ h',
+    ← colimit.eqToHom_comp_ι (W.boundaryDiagram empty t)
+      (j := ⟨_, face_mem_boundaryStrata h₃ (W.face_mem_strata h₄ (top_mem_strata_iff.2 h'))⟩)
+      (Subtype.ext (Stratum.face_face hjk h₁ h₂ h₃ h₄ _).symm)]
   simp
 
 end ProdFace
@@ -654,6 +693,21 @@ theorem cylinderProd_of_notMem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
 theorem cylinderFace_of_notMem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
     (h' : t' ∉ (M.extend hS).support IsZero) : f.cylinderFace hS t hT h = 0 := by
   rw [cylinderFace_def, FlowModule.boundaryFace_of_notMem h h', zero_comp]
+
+/-- The face–face identity of `PartialFlowModule.Hom.cylinderFace`: for interior vertices `j < k`
+of `t.σ` and face maps omitting first `k` and then `j`, or first `j` and then `k - 1`, the face
+map of `M.extend hS` into `t₁` followed by `cylinderFace` along `h₁` is the face map into `t₃`
+followed by `cylinderFace` along `h₃`. Where `t₂` lies off the support of `M.extend hS`, its
+object is zero and both sides vanish. -/
+theorem face_comp_cylinderFace_eq {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk : j < k)
+    (h₁ : t.IsFace k t₁) (h₂ : t₁.IsFace j t₂) (h₃ : t.IsFace j t₃)
+    (h₄ : t₃.IsFace (k - 1) t₂) :
+    (M.extend hS).face h₂ ≫ f.cylinderFace hS t hT h₁ =
+      (M.extend hS).face h₄ ≫ f.cylinderFace hS t hT h₃ := by
+  by_cases h' : t₂ ∈ (M.extend hS).support IsZero
+  · rw [cylinderFace_def, cylinderFace_def, ← Category.assoc, ← Category.assoc,
+      FlowModule.face_comp_boundaryFace_eq hjk h₁ h₂ h₃ h₄ h']
+  · exact (not_not.1 fun hz ↦ h' ((M.extend hS).subset_support IsZero hz)).eq_of_src _ _
 
 end PartialFlowModule.Hom
 
