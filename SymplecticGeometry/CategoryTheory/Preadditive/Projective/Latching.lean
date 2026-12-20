@@ -17,8 +17,8 @@ import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
 # Colimits over finite posets with cofibrant latching maps are projective
 
 Let `F : B ⥤ C` be a diagram indexed by a finite partial order `B`. For `b : B`, the latching
-object `latchingObj F b` of `F` at `b` is the colimit of `latchingDiagram F b`, the restriction of
-`F` to `Set.Iio b`, and the latching map `latchingMap F b : latchingObj F b ⟶ F.obj b` is the
+object `F.latchingObj b` of `F` at `b` is the colimit of `F.latchingDiagram b`, the restriction of
+`F` to `Set.Iio b`, and the latching map `F.latchingMap b : F.latchingObj b ⟶ F.obj b` is the
 morphism induced by the maps `F.obj i ⟶ F.obj b`; these are defined in
 `SymplecticGeometry.CategoryTheory.Limits.Latching`.
 
@@ -55,7 +55,7 @@ public section
 
 namespace CategoryTheory
 
-open Limits SymplecticGeometry
+open Limits
 
 variable {C : Type*} [Category* C] {B : Type*} [PartialOrder B] {F : B ⥤ C}
 
@@ -63,9 +63,9 @@ variable {C : Type*} [Category* C] {B : Type*} [PartialOrder B] {F : B ⥤ C}
 lower set `S` of `B`, a cocone `c` on `F` followed by `f : c.pt ⟶ X` lifts along `p` to a
 compatible family of morphisms `F.obj b ⟶ E`, `b ∈ S`. -/
 private theorem exists_lift_of_isLowerSet
-    [∀ b : B, HasColimit (latchingDiagram F b)]
+    [∀ b : B, HasColimit (F.latchingDiagram b)]
     {E X : C} (p : E ⟶ X)
-    (h : ∀ b : B, HasLiftingProperty (latchingMap F b) p)
+    (h : ∀ b : B, HasLiftingProperty (F.latchingMap b) p)
     (c : Cocone F) (f : c.pt ⟶ X) (S : Finset B) (hS : IsLowerSet (S : Set B)) :
     ∃ l : ∀ b, b ∈ S → (F.obj b ⟶ E), (∀ b hb, l b hb ≫ p = c.ι.app b ≫ f) ∧
       ∀ b₁ b₂ (h₁₂ : b₁ ≤ b₂) hb₁ hb₂, F.map (homOfLE h₁₂) ≫ l b₂ hb₂ = l b₁ hb₁ := by
@@ -90,14 +90,14 @@ private theorem exists_lift_of_isLowerSet
     Finset.mem_erase.2 ⟨hb.ne, hS hb.le hmS⟩
   obtain ⟨l, hl, hlc⟩ := ih _ (Finset.erase_ssubset hmS) hS'
   -- the lifts below `m` form a cocone on the restriction of `F` to `Set.Iio m`
-  let s : Cocone (latchingDiagram F m) :=
+  let s : Cocone (F.latchingDiagram m) :=
     { pt := E
       ι :=
         { app b := l b.val (hmem b.property)
           naturality b₁ b₂ g := by
             dsimp; rw [Category.comp_id]
             exact hlc b₁.val b₂.val (leOfHom g) (hmem b₁.property) (hmem b₂.property) } }
-  have sq : CommSq (colimit.desc _ s) (latchingMap F m) p
+  have sq : CommSq (colimit.desc _ s) (F.latchingMap m) p
       (c.ι.app m ≫ f) := ⟨colimit.hom_ext fun b ↦ by simp [s, hl]⟩
   have := h m
   have heq {b : B} (hb : b ∈ S) (hb' : b ∉ S.erase m) : m = b := by
@@ -118,7 +118,7 @@ private theorem exists_lift_of_isLowerSet
     obtain rfl := heq hb₂ hb₂'
     by_cases hb₁' : b₁ ∈ S.erase m
     · have hb : b₁ < m := lt_of_le_of_ne h₁₂ (Finset.ne_of_mem_erase hb₁')
-      have hι := ι_latchingMap F m ⟨b₁, hb⟩
+      have hι := F.ι_latchingMap m ⟨b₁, hb⟩
       simp only [hb₂', hb₁', ↓reduceDIte, eqToHom_refl, Category.id_comp]
       rw [← hι, Category.assoc, sq.fac_left]
       exact colimit.ι_desc s ⟨b₁, hb⟩
@@ -130,9 +130,9 @@ such that, for each `b : B`, the latching map of `F` at `b`, from the colimit of
 `Set.Iio b` to `F.obj b`, has the left lifting property with respect to `p`. Then every morphism
 from a colimit of `F` to `X` factors through `p`. -/
 theorem Limits.IsColimit.exists_lift_of_hasLiftingProperty [Finite B]
-    [∀ b : B, HasColimit (latchingDiagram F b)]
+    [∀ b : B, HasColimit (F.latchingDiagram b)]
     {E X : C} (p : E ⟶ X)
-    (h : ∀ b : B, HasLiftingProperty (latchingMap F b) p)
+    (h : ∀ b : B, HasLiftingProperty (F.latchingMap b) p)
     {c : Cocone F} (hc : IsColimit c) (f : c.pt ⟶ X) : ∃ g : c.pt ⟶ E, g ≫ p = f := by
   have := Fintype.ofFinite B
   obtain ⟨l, hl, hlc⟩ := exists_lift_of_isLowerSet p h c f Finset.univ
@@ -151,9 +151,9 @@ the latching map of `F` at `b`, from the colimit of `F` over `Set.Iio b` to `F.o
 left lifting property with respect to every epimorphism. Then every colimit of `F` is
 projective. -/
 theorem projective_of_isColimit_of_hasLiftingProperty [Finite B]
-    [∀ b : B, HasColimit (latchingDiagram F b)]
+    [∀ b : B, HasColimit (F.latchingDiagram b)]
     (h : ∀ (b : B) {X Y : C} (p : X ⟶ Y) [Epi p],
-      HasLiftingProperty (latchingMap F b) p)
+      HasLiftingProperty (F.latchingMap b) p)
     {c : Cocone F} (hc : IsColimit c) : Projective c.pt where
   factors f e _ := hc.exists_lift_of_hasLiftingProperty e (fun b ↦ h b e) f
 
@@ -164,13 +164,13 @@ for each `b : B`, the latching map of `F` at `b`, from the colimit of `F` over `
 The colimits involved exist, since `C` has finite colimits; they are taken as instance arguments
 so that the statement can name them. -/
 theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
-    [HasColimit F] [∀ b : B, HasColimit (latchingDiagram F b)]
-    [∀ b : B, Mono (latchingMap F b)]
-    [∀ b : B, Projective (cokernel (latchingMap F b))] :
+    [HasColimit F] [∀ b : B, HasColimit (F.latchingDiagram b)]
+    [∀ b : B, Mono (F.latchingMap b)]
+    [∀ b : B, Projective (cokernel (F.latchingMap b))] :
     Projective (colimit F) := by
   refine projective_of_isColimit_of_hasLiftingProperty (fun b _ _ p _ ↦ ?_) (colimit.isColimit F)
-  let f := latchingMap F b
-  have hf : Mono f := ‹∀ b' : B, Mono (latchingMap F b')› b
+  let f := F.latchingMap b
+  have hf : Mono f := ‹∀ b' : B, Mono (F.latchingMap b')› b
   have : Projective (ShortComplex.cokernelSequence f).X₃ := by
     rw [ShortComplex.cokernelSequence_X₃]; infer_instance
   exact (TauCeti.cokernelSequence_shortExact f).hasLiftingProperty_f p
