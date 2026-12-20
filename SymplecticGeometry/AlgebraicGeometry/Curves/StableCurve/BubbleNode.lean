@@ -632,14 +632,12 @@ theorem flagPointToward_bubbleNode_some_some (u w : C.V) :
     (C.bubbleNode f).flagPointToward (some u) (some w) = C.flagPointToward u w := by
   obtain rfl | huw := eq_or_ne u w
   · rw [flagPointToward_self, flagPointToward_self]
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hs he]
-  refine (flagPointToward_eq_flagPoint (C := C.bubbleNode f) (e := (C.bubbleNodeDartEquiv f).symm
-    (.inl e)) ?_ ?_).trans ?_
+  refine (flagPointToward_eq_apply_flagPointToward (C' := C.bubbleNode f) huw
+    (fun e ↦ (C.bubbleNodeDartEquiv f).symm (.inl e)) id (fun e hs _ ↦ ?_)
+    (fun _ _ he ↦ crosses_bubbleNodeData_some_some_iff.2 he) (fun e _ _ ↦ ?_))
   · rw [bubbleNode_data, src_bubbleNodeDartEquiv_symm_inl]
     exact congrArg some ((serreGraph_src e).symm.trans hs)
-  · exact crosses_bubbleNodeData_some_some_iff.2 he
-  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd]
+  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd, id_eq]
 
 /-- **Projections onto old components do not change.** The projection of the mark `some j` onto
 `some v` in `C.bubbleNode f` is the projection of the mark `j` onto `v` in `C`. -/
@@ -671,9 +669,10 @@ theorem pointToward_bubbleNode_some_fst_none :
     rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_some]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (some f, false) = none := by
     rw [bubbleNode_data, serreGraph_tgt_false, bubbleNodeData_snd_some_self]
-  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
-    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
-    flagPoint_false, bubbleNode_data, fstPoint_bubbleNodeData_some, toOptionSigma_snd]
+  have h := (C.bubbleNode f).flagPointToward_src_tgt (some f, false)
+  rw [hs, ht] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_false, bubbleNode_data,
+    fstPoint_bubbleNodeData_some, toOptionSigma_snd]
 
 /-- **The new mark projects onto `C.data.snd f` at the point of `f`.** -/
 @[simp]
@@ -684,9 +683,10 @@ theorem pointToward_bubbleNode_some_snd_none :
     rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_none]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (none, true) = none := by
     rw [bubbleNode_data, serreGraph_tgt_true, bubbleNodeData_fst_none]
-  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
-    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
-    flagPoint_true, bubbleNode_data, sndPoint_bubbleNodeData_none, toOptionSigma_snd]
+  have h := (C.bubbleNode f).flagPointToward_src_tgt (none, true)
+  rw [hs, ht] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_true, bubbleNode_data,
+    sndPoint_bubbleNodeData_none, toOptionSigma_snd]
 
 variable {f} in
 /-- **The new mark projects onto another old component toward the node.** On a component `v` of

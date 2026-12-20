@@ -7,7 +7,6 @@ module
 
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Algebra.Module.Submodule.EqLocus
 public import Mathlib.CategoryTheory.Limits.IsLimit
 public import Mathlib.CategoryTheory.Sites.Whiskering
 public import Mathlib.CategoryTheory.SingleObj
@@ -15,8 +14,9 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.Topology.Sheaves.Functors
 public import SymplecticGeometry.CategoryTheory.Sites.Whiskering
 public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
+public import SymplecticGeometry.Topology.Sheaves.FixedPoints
+public import SymplecticGeometry.Topology.Sheaves.Pushforward
 public import SymplecticGeometry.Topology.Sheaves.Stalks
-public import SymplecticGeometry.Topology.Sheaves.Submodule
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 import Mathlib.Algebra.Category.ModuleCat.Limits
@@ -36,8 +36,9 @@ the pushforward along `ρ(1) = id` with `F`, and the one of `g * h` is the compo
 For a continuous map `p : Y → X` with `p ∘ ρ(g) = p` for all `g`, each `g` acts on the sections
 `F(p⁻¹ U)` of the pushforward `p_* F`, since `ρ(g)⁻¹(p⁻¹ U) = p⁻¹ U`. The sections over `U` that
 every `g` fixes form a sheaf of `k`-modules on `X`, the sheaf of invariant sections of `p_* F`.
-It is a sheaf for a general reason: the sections of a sheaf of modules that a family of
-endomorphisms of the sheaf fixes form a subsheaf, since being fixed can be checked locally.
+It is the subsheaf `TopCat.Sheaf.fixedPoints` of `p_* F`, built in
+`SymplecticGeometry/Topology/Sheaves/FixedPoints.lean`, of the sections that these endomorphisms
+fix.
 
 For an action `σ` of `G` on a second space `X` and a continuous map `f : X → Y` with
 `f ∘ σ(g) = ρ(g) ∘ f` for all `g`, the pullback `f^* F` of a `G`-equivariant sheaf is
@@ -58,15 +59,6 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
 
 ## Main declarations
 
-* `TopCat.Sheaf.fixedPoints`: the subsheaf of the sections of a sheaf of modules that each of a
-  family of endomorphisms fixes, cut out by the local family of submodules
-  `TopCat.Sheaf.fixedPointsSubsheaf`, with its sections `TopCat.Sheaf.mem_fixedPointsSubmodule_iff`,
-  its inclusion `TopCat.Sheaf.fixedPointsι`, and the factorization `TopCat.Sheaf.fixedPointsLift`
-  through it of a morphism into the sheaf that each endomorphism fixes; for a family of identities
-  it is the whole sheaf (`TopCat.Sheaf.fixedPointsIsoSelf`).
-* `TopCat.Sheaf.isLimitFixedPointsCone`: for an action `J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`
-  of a monoid, the subsheaf of the sections that every `g` fixes, with its inclusion
-  (`TopCat.Sheaf.fixedPointsCone`), is a limit of `J`: it is the sheaf of invariants of `J`.
 * `SymplecticGeometry.EquivariantStructure`: a `G`-equivariant structure on a sheaf, with the
   components of its conditions (`EquivariantStructure.iso_one_hom_app`,
   `EquivariantStructure.iso_mul_hom_app`), and the structure `EquivariantStructure.trivial` of any
@@ -111,15 +103,6 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
 
 ## Implementation notes
 
-The sheaf `TopCat.Sheaf.fixedPoints`, its inclusion `TopCat.Sheaf.fixedPointsι` and the lift
-`TopCat.Sheaf.fixedPointsLift` are those of the general construction
-`TopCat.Sheaf.Submodule.toSheaf`, `TopCat.Sheaf.Submodule.ι` and `TopCat.Sheaf.Submodule.lift`
-of `SymplecticGeometry/Topology/Sheaves/Submodule.lean`, applied to the fixed sections.
-The cone `TopCat.Sheaf.fixedPointsCone` and its limit property `TopCat.Sheaf.isLimitFixedPointsCone`
-adapt `ModuleCat.invariantsCone` and `ModuleCat.isLimitInvariantsCone` of Tau Ceti's
-`TauCeti/Algebra/Category/ModuleCat/Invariants.lean` from modules to sheaves of modules, with the
-same steps.
-
 In the pullback, the objects of a composite of components are often written both through
 `Presheaf.pushforward` and through preimages of opens, which `rw` and `simp` do not identify;
 restrictions along two equalities of opens are then cancelled with
@@ -138,190 +121,6 @@ public section
 open CategoryTheory TopologicalSpace Opposite
 
 universe u v
-
-namespace TopCat.Sheaf
-
-section Pushforward
-
-variable {C : Type*} [Category* C] {X Y : TopCat.{u}}
-
-/-- The sections of the pushforward `f_* F` of a sheaf over `U` are the sections of `F` over
-`f⁻¹ U`. The two objects are equal by definition; the isomorphism names the identification, so
-that statements that mix them typecheck without unfolding `TopCat.Sheaf.pushforward`. -/
-def pushforwardObjObjIso (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
-    ((pushforward C f).obj F).obj.obj (op U) ≅ F.obj.obj (op ((Opens.map f).obj U)) :=
-  Iso.refl _
-
-/-- The identification of the sections of `f_* F` over `U` with those of `F` over `f⁻¹ U` is
-natural: it takes the restriction maps of `f_* F` to those of `F`. -/
-@[reassoc]
-theorem pushforwardObjObjIso_hom_naturality (f : X ⟶ Y) (F : X.Sheaf C) {U V : Opens Y}
-    (i : op U ⟶ op V) :
-    ((pushforward C f).obj F).obj.map i ≫ (pushforwardObjObjIso f F V).hom =
-      (pushforwardObjObjIso f F U).hom ≫ F.obj.map ((Opens.map f).op.map i) := by
-  simp [pushforwardObjObjIso]
-
-end Pushforward
-
-variable {k : Type v} [Ring k] {X : TopCat.{u}}
-
-section FixedPoints
-
-variable (F : X.Sheaf (ModuleCat.{u} k)) {ι : Type*} (φ : ι → (F.obj ⟶ F.obj))
-
-/-- The sections of `F` over `U` that every endomorphism `φ i` fixes, as a submodule. -/
-def fixedPointsSubmodule (U : Opens X) : _root_.Submodule k (F.obj.obj (op U)) :=
-  ⨅ i, LinearMap.eqLocus ((φ i).app (op U)).hom LinearMap.id
-
-variable {F φ} in
-theorem mem_fixedPointsSubmodule_iff {U : Opens X} {s : F.obj.obj (op U)} :
-    s ∈ fixedPointsSubmodule F φ U ↔ ∀ i, (φ i).app (op U) s = s := by
-  simp [fixedPointsSubmodule]
-
-variable {F φ} in
-theorem map_mem_fixedPointsSubmodule {U V : Opens X} (f : op U ⟶ op V) {s : F.obj.obj (op U)}
-    (hs : s ∈ fixedPointsSubmodule F φ U) : F.obj.map f s ∈ fixedPointsSubmodule F φ V := by
-  rw [mem_fixedPointsSubmodule_iff] at hs ⊢
-  intro i
-  rw [NatTrans.naturality_apply, hs i]
-
-/-- The sections of `F` that every endomorphism `φ i` fixes, as a family of submodules that is
-stable under restriction and local: a section is fixed if it is fixed near each point. -/
-def fixedPointsSubsheaf : F.Submodule where
-  obj := fixedPointsSubmodule F φ
-  map_mem f _ hs := map_mem_fixedPointsSubmodule f hs
-  mem_of_locally_mem {U} s h := by
-    choose V iV hxV hV using h
-    rw [mem_fixedPointsSubmodule_iff]
-    intro i
-    refine eq_of_locally_eq' F (fun x : U ↦ V x.val x.property) _ (fun x ↦ iV x.val x.property)
-      (fun x hx ↦ Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV x hx⟩) _ _ fun x ↦ ?_
-    rw [← NatTrans.naturality_apply]
-    exact (mem_fixedPointsSubmodule_iff.mp (hV x.val x.property)) i
-
-@[simp]
-theorem fixedPointsSubsheaf_obj (U : Opens X) :
-    (fixedPointsSubsheaf F φ).obj U = fixedPointsSubmodule F φ U := (rfl)
-
-/-- The subsheaf of the sections of a sheaf of modules `F` that every endomorphism `φ i` of `F`
-fixes: its sections over `U` are the sections `s` of `F` over `U` with `φ i s = s` for all `i`
-(`mem_fixedPointsSubmodule_iff`), and its restriction maps are those of `F`. -/
-@[expose] def fixedPoints : X.Sheaf (ModuleCat.{u} k) :=
-  (fixedPointsSubsheaf F φ).toSheaf
-
-theorem fixedPoints_obj_obj (U : Opens X) :
-    (fixedPoints F φ).obj.obj (op U) = ModuleCat.of k (fixedPointsSubmodule F φ U) := (rfl)
-
-@[simp]
-theorem fixedPoints_map_apply_coe {U V : Opens X} (f : op U ⟶ op V)
-    (s : (fixedPoints F φ).obj.obj (op U)) :
-    Subtype.val ((fixedPoints F φ).obj.map f s) = F.obj.map f (Subtype.val s) :=
-  (rfl)
-
-/-- The inclusion of the subsheaf of fixed sections into `F`. -/
-def fixedPointsι : fixedPoints F φ ⟶ F :=
-  (fixedPointsSubsheaf F φ).ι
-
-@[simp]
-theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
-    (fixedPointsι F φ).hom.app (op U) s = Subtype.val s :=
-  Submodule.ι_hom_app_apply _ U s
-
-/-- The inclusion of the subsheaf of fixed sections takes its values in the fixed sections. -/
-theorem fixedPointsι_hom_app_apply_mem (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
-    (fixedPointsι F φ).hom.app (op U) s ∈ fixedPointsSubmodule F φ U :=
-  Submodule.ι_hom_app_apply_mem _ U s
-
-theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
-  ext U s
-  rw [NatTrans.comp_app_apply]
-  exact mem_fixedPointsSubmodule_iff.mp (fixedPointsι_hom_app_apply_mem F φ U.unop s) i
-
-instance : Mono (fixedPointsι F φ) :=
-  inferInstanceAs (Mono (fixedPointsSubsheaf F φ).ι)
-
-variable {F φ} in
-/-- A morphism `f : H ⟶ F` with `f ≫ φ i = f` for every `i` takes its values in the fixed
-sections, so it factors through the subsheaf of fixed sections. -/
-def fixedPointsLift {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F) (hf : ∀ i, f.hom ≫ φ i = f.hom) :
-    H ⟶ fixedPoints F φ :=
-  Submodule.lift (N := fixedPointsSubsheaf F φ) f fun U s ↦
-    mem_fixedPointsSubmodule_iff.mpr fun i ↦ by rw [← NatTrans.comp_app_apply, hf i]
-
-variable {F φ} in
-@[simp]
-theorem fixedPointsLift_hom_app_apply_coe {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
-    (hf : ∀ i, f.hom ≫ φ i = f.hom) (U : Opens X) (s : H.obj.obj (op U)) :
-    Subtype.val ((fixedPointsLift f hf).hom.app (op U) s) = f.hom.app (op U) s :=
-  Submodule.lift_hom_app_apply_coe _ _ U s
-
-variable {F φ} in
-@[reassoc (attr := simp)]
-theorem fixedPointsLift_comp_fixedPointsι {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
-    (hf : ∀ i, f.hom ≫ φ i = f.hom) : fixedPointsLift f hf ≫ fixedPointsι F φ = f :=
-  Submodule.lift_ι _ _
-
-variable {F φ} in
-/-- The factorization through the subsheaf of fixed sections is unique. -/
-theorem fixedPointsLift_unique {H : X.Sheaf (ModuleCat.{u} k)} (f : H ⟶ F)
-    (hf : ∀ i, f.hom ≫ φ i = f.hom) (g : H ⟶ fixedPoints F φ) (hg : g ≫ fixedPointsι F φ = f) :
-    g = fixedPointsLift f hf :=
-  Submodule.lift_unique _ _ g hg
-
-/-- If every `φ i` is the identity, every section is fixed, and the subsheaf of fixed sections is
-`F` itself, by its inclusion. -/
-def fixedPointsIsoSelf (h : ∀ i, φ i = 𝟙 F.obj) : fixedPoints F φ ≅ F where
-  hom := fixedPointsι F φ
-  inv := fixedPointsLift (𝟙 F) fun i ↦ by rw [h i, Category.comp_id]
-  hom_inv_id := by
-    rw [← cancel_mono (fixedPointsι F φ), Category.assoc, fixedPointsLift_comp_fixedPointsι,
-      Category.comp_id, Category.id_comp]
-
-@[simp]
-theorem fixedPointsIsoSelf_hom (h : ∀ i, φ i = 𝟙 F.obj) :
-    (fixedPointsIsoSelf F φ h).hom = fixedPointsι F φ := (rfl)
-
-section SingleObj
-
-variable {G : Type*} [Monoid G] (J : SingleObj G ⥤ X.Sheaf (ModuleCat.{u} k))
-
-/-- For an action `J` of a monoid `G` on a sheaf of modules, the cone over `J` whose point is the
-subsheaf of the sections that every element of `G` fixes, with its inclusion. It is
-`implicit_reducible`, as `CategoryTheory.SingleObj.functor` is, so that its point unifies with
-`fixedPoints` in the lemmas that `simps` and `reassoc` generate. -/
-@[expose, simps, implicit_reducible]
-def fixedPointsCone : Limits.Cone J where
-  pt := fixedPoints (J.obj (SingleObj.star G)) fun g : G ↦ (J.map g).hom
-  π := SingleObj.natTrans (fixedPointsι _ _) fun g ↦ by
-    ext1
-    simp [fixedPointsι_hom_comp]
-
-/-- The subsheaf of the sections that every element of `G` fixes is the limit of the action
-`J : SingleObj G ⥤ X.Sheaf (ModuleCat k)`: the invariants of the action. -/
-def isLimitFixedPointsCone : Limits.IsLimit (fixedPointsCone J) where
-  lift s := fixedPointsLift (s.π.app (SingleObj.star G)) fun g ↦ by
-    rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g]
-  fac s _ := fixedPointsLift_comp_fixedPointsι _ _
-  uniq s m hm := fixedPointsLift_unique _ _ m (hm (SingleObj.star G))
-
-theorem isLimitFixedPointsCone_lift (s : Limits.Cone J) :
-    (isLimitFixedPointsCone J).lift s =
-      fixedPointsLift (H := s.pt) (s.π.app (SingleObj.star G)) fun g ↦ by
-        rw [← ObjectProperty.FullSubcategory.comp_hom, s.w g] :=
-  (rfl)
-
-/-- The lift into the subsheaf of fixed sections, followed by its inclusion, is the leg of the
-cone at the object of `SingleObj G`. -/
-@[simp, reassoc]
-theorem isLimitFixedPointsCone_lift_comp_fixedPointsι (s : Limits.Cone J) :
-    (isLimitFixedPointsCone J).lift s ≫ fixedPointsι _ _ = s.π.app (SingleObj.star G) :=
-  (isLimitFixedPointsCone J).fac s (SingleObj.star G)
-
-end SingleObj
-
-end FixedPoints
-
-end TopCat.Sheaf
 
 namespace SymplecticGeometry
 
@@ -659,7 +458,7 @@ theorem invariantSubmodule_def (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
 `invariantSubmodule`: the sections of `p_* F` over `U` that every `g` fixes. -/
 theorem invariantPushforward_obj_obj (hp : ∀ g y, p (ρ g y) = p y) (U : Opens X) :
     (e.invariantPushforward p hp).obj.obj (op U) = ModuleCat.of k (e.invariantSubmodule p hp U) :=
-  (rfl)
+  Sheaf.fixedPoints_obj_obj _ _ U
 
 /-- A section `s` of `F` over `p⁻¹ U`, as a section of `p_* F` over `U`, lies in
 `invariantSubmodule`, that is, is a section of the sheaf of invariant sections over `U`, if and
