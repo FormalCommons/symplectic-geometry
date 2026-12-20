@@ -801,8 +801,8 @@ does not vanish, and `x` a point of that set at which the Riemannian metric is `
 and the `(0,1)`-part of `D_k s x` has norm at most `κ` times the norm of its `(1,0)`-part.
 Then, for `φ = -log ‖s‖`,
 `(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`.
-The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`,
-which is the tangent space of the open set at `x` by definition, and `‖Z x‖` is its norm for the
+The open set carries no Riemannian metric of its own, so `Z x` is read as a vector of `T_x M`
+through Tau Ceti's `Manifold.tangentSpaceOpenEquiv`, and `‖Z x‖` is its norm for the
 Riemannian metric of `M`, the metric of `hg`.
 
 This is the case `h = 0`, `ε = 0`, `X = Z x` of
@@ -816,24 +816,25 @@ theorem mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_l
       κ * ‖J.oneZeroPart (powerConnection α k s x)‖)
     (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
     (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
-        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
-        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
+        (‖Manifold.tangentSpaceOpenEquiv x (zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
           ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
-      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) := by
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x
+        (Manifold.tangentSpaceOpenEquiv x (zeroSetLiouvilleField α k hα hσ hs x)) := by
   simpa using mul_le_mvfderiv_neg_log_norm_apply_of_eval₂_eq_zeroSetPrimitive_sub hα hk hs
     (h := fun _ ↦ 0) mdifferentiableAt_const hκ (ε := 0)
     (by simp [mvfderiv_const, ContinuousLinearMap.opNorm_zero]) zero_lt_one hg
-    (X := zeroSetLiouvilleField α k hα hσ hs x)
+    (X := Manifold.tangentSpaceOpenEquiv x (zeroSetLiouvilleField α k hα hσ hs x))
     fun v ↦ by
-      rw [eval₂_zeroSetLiouvilleField, zeroSetPrimitive_apply α k hα hs x v, mvfderiv_const]; simp
+      rw [Manifold.tangentSpaceOpenEquiv_apply, eval₂_zeroSetLiouvilleField,
+        zeroSetPrimitive_apply α k hα hs x v, mvfderiv_const]; simp
 
 /-- **The pseudogradient estimate of Giroux's Lemma 12.** Let `s` be a smooth
 `κ`-quasiholomorphic section of `PowerBundle P k` with `k ≠ 0`, `σ` a nondegenerate two-form,
 `Z = zeroSetLiouvilleField α k hα hσ hs` the field with `ι_Z σ = λ_s` on the open set where `s`
 does not vanish, and `x` a point of that set at which the Riemannian metric is `2πk σ(·, J ·)`.
 Then, for `φ = -log ‖s‖`,
-`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`, where `‖Z x‖` is the norm of
-`Z x` in `T_x M`, as in
+`(1 - κ²) / (2 (1 + κ²)) * (‖Z x‖² + ‖dφ_x‖²) ≤ dφ_x (Z x)`, where `Z x` is read in `T_x M`
+and `‖Z x‖` is its norm there, as in
 `mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le`, which needs the
 hypothesis on `s` at `x` only.
 
@@ -848,10 +849,10 @@ theorem IsQuasiholomorphic.mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField
     {x : nonzeroOpens hs}
     (hg : ∀ u v : TangentSpace I (x : M), ⟪u, v⟫_ℝ = 2 * Real.pi * k * σ.eval₂ x u (J x v)) :
     (1 - κ ^ 2) / (2 * (1 + κ ^ 2)) *
-        -- The `show` reads `Z x` in `T_x M`, whose Riemannian metric gives `‖Z x‖`.
-        (‖(show TangentSpace I (x : M) from zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
+        (‖Manifold.tangentSpaceOpenEquiv x (zeroSetLiouvilleField α k hα hσ hs x)‖ ^ 2 +
           ‖mvfderiv I (fun y ↦ -Real.log ‖s y‖) x‖ ^ 2) ≤
-      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x (zeroSetLiouvilleField α k hα hσ hs x) :=
+      mvfderiv I (fun y ↦ -Real.log ‖s y‖) x
+        (Manifold.tangentSpaceOpenEquiv x (zeroSetLiouvilleField α k hα hσ hs x)) :=
   mul_le_mvfderiv_neg_log_norm_zeroSetLiouvilleField_of_norm_zeroOnePart_le hα hσ hk hs (hq x) hg
 
 omit [RiemannianBundle (fun x : M ↦ TangentSpace I x)] in
