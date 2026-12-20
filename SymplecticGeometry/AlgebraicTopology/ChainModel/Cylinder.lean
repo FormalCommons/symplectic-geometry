@@ -641,28 +641,27 @@ theorem cylinder_not_atOne_le_atZero {σ : Face X.triangulation.K} {t : X.Idx} :
 @[simp]
 theorem cylinder_interval_lt_interval_iff {s t : X.Idx} :
     @LT.lt X.cylinder.Idx _ (interval s) (interval t) ↔ s < t :=
-  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp [lt_iff_le_not_ge])
+  interval_lt_interval_iff
 
 @[simp]
 theorem cylinder_atZero_lt_interval_iff {s t : X.Idx} :
     @LT.lt X.cylinder.Idx _ (atZero s) (interval t) ↔ s ≤ t :=
-  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp)
+  atZero_lt_interval_iff
 
 @[simp]
 theorem cylinder_atZero_lt_atZero_iff {s t : X.Idx} :
     @LT.lt X.cylinder.Idx _ (atZero s) (atZero t) ↔ s < t :=
-  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp [lt_iff_le_not_ge])
+  atZero_lt_atZero_iff
 
 @[simp]
 theorem cylinder_atOne_lt_interval_iff {σ : Face X.triangulation.K} {t : X.Idx} :
     @LT.lt X.cylinder.Idx _ (atOne σ) (interval t) ↔ σ.val ∈ X.subcomplex t :=
-  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp)
+  atOne_lt_interval_iff
 
 @[simp]
 theorem cylinder_atOne_lt_atOne_iff {σ τ : Face X.triangulation.K} :
     @LT.lt X.cylinder.Idx _ (atOne σ) (atOne τ) ↔ σ.val ⊂ τ.val :=
-  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans <| by
-    rw [cylinder_atOne_le_atOne_iff, cylinder_atOne_le_atOne_iff, ← Finset.ssubset_def]
+  atOne_lt_atOne_iff.trans face_lt_iff
 
 @[simp]
 theorem cylinder_interval_inj {s t : X.Idx} :
