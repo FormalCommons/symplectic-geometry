@@ -504,8 +504,9 @@ variable {K : Set X} (hK : ∀ z : Circle, z • K = K)
 /-- **The boundary circle pairs are Tau Ceti's physical boundary pairs.** For a circle-invariant
 set `K ⊆ X` that is the compact set `K'`, the boundary circle pair functor of `K`, followed by
 `CirclePair.forget`, is isomorphic to the value at `K'` of Tau Ceti's K-presheaf of physical
-boundary pairs `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf`, by the identity of
-`(∂ₓD, ∂ₓD ∖ Z_K)` at the one object of `SingleObj Γ_B`. -/
+boundary pairs `TauCeti.ImplicitAtlasWithBoundary.boundaryPairPresheaf`: at the one object of
+`SingleObj Γ_B`, by the isomorphism of pairs induced by the identity of `∂ₓD`, from
+`(∂ₓD, ∂ₓD ∖ Z_K)` to `(∂ₓD, ∂ₓD ∖ (Z_K' ∩ ∂ₓD))`. -/
 def deformationBoundaryCirclePairForgetIso (K' : Compacts (TopCat.of X)) (hK' : (K' : Set X) = K) :
     𝒮.deformationBoundaryCirclePairFunctor hK I hJB ⋙ CirclePair.forget ≅
       (𝒜.boundaryPairPresheaf I hJB).obj (op K') :=
@@ -522,6 +523,8 @@ def deformationBoundaryCirclePairForgetIso (K' : Compacts (TopCat.of X)) (hK' : 
       exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _
         (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl)
 
+/-- The component of `deformationBoundaryCirclePairForgetIso` is the isomorphism of pairs
+`TopPair.ofSubsetIso` induced by the identity of `∂ₓD`. -/
 @[simp]
 theorem deformationBoundaryCirclePairForgetIso_hom_app (K' : Compacts (TopCat.of X))
     (hK' : (K' : Set X) = K) (Y : SingleObj ((α : B) → Γ α)) :
@@ -531,16 +534,6 @@ theorem deformationBoundaryCirclePairForgetIso_hom_app (K' : Compacts (TopCat.of
           rw [ImplicitAtlasWithBoundary.boundarySupportHom_apply, hK']
           exact Iff.rfl).hom :=
   (rfl)
-
-/-- The identification of the boundary circle pairs with Tau Ceti's physical boundary pairs is the
-identity of `∂ₓD`. -/
-@[simp]
-theorem deformationBoundaryCirclePairForgetIso_hom_app_fst_apply (K' : Compacts (TopCat.of X))
-    (hK' : (K' : Set X) = K) (Y : SingleObj ((α : B) → Γ α)) (p : 𝒜.deformationBoundary I hJB) :
-    TopPair.Hom.fst ((𝒮.deformationBoundaryCirclePairForgetIso I hJB hK K' hK').hom.app Y) p =
-      p := by
-  rw [deformationBoundaryCirclePairForgetIso_hom_app, TopPair.ofSubsetIso_hom]
-  exact TopPair.ofSubsetMap_fst_apply (X := TopCat.of (𝒜.deformationBoundary I hJB)) _ _ p
 
 end Pairs
 
@@ -576,6 +569,8 @@ def deformationBoundaryCirclePairPresheafForgetIso :
       exact (congrArg (· ≫ _) (CirclePair.forget_map_ofActionFunctorMap_app _ _ _ _ _ _ Y)).trans
         (TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (ConcreteCategory.hom_ext _ _ fun _ ↦ rfl))
 
+/-- The component of `deformationBoundaryCirclePairPresheafForgetIso` at a compact set `K` of
+`X/S¹` is `deformationBoundaryCirclePairForgetIso` at `π⁻¹(K)`. -/
 @[simp]
 theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
