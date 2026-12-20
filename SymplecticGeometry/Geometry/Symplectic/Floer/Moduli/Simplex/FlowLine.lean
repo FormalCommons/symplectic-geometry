@@ -5,10 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
+import SymplecticGeometry.MeasureTheory.Integral.IntegralEqImproper
 
 /-!
 # Flow lines on a simplex
@@ -710,20 +713,10 @@ theorem continuous_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
 
 /-- The derivative of a coordinate of a flow line is integrable on `ℝ`. -/
 theorem integrable_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
-    Integrable fun s ↦ deriv (fun s ↦ ℓ s j) s := by
-  have hc := ℓ.continuous_deriv_apply j
-  have hint (a b : ℝ) : ∫ s in a..b, ‖deriv (fun s ↦ ℓ s j) s‖ = ℓ a j - ℓ b j := by
-    simp only [Real.norm_eq_abs, abs_of_nonpos (ℓ.deriv_apply_nonpos j _),
-      intervalIntegral.integral_neg]
-    rw [intervalIntegral.integral_deriv_eq_sub (fun s _ ↦ (ℓ.hasDerivAt_apply j s).differentiableAt)
-      (hc.intervalIntegrable a b), neg_sub]
-  refine integrable_of_intervalIntegral_norm_tendsto
-    (simplexVertex n ℓ.startVertex j - simplexVertex n ℓ.endVertex j)
-    (fun i ↦ hc.integrableOn_Ioc) tendsto_neg_atTop_atBot tendsto_id ?_
-  simp only [hint, id]
-  exact (((continuous_apply j).tendsto _).comp
-    (ℓ.tendsto_atBot.comp tendsto_neg_atTop_atBot)).sub
-    (((continuous_apply j).tendsto _).comp ℓ.tendsto_atTop)
+    Integrable fun s ↦ deriv (fun s ↦ ℓ s j) s :=
+  integrable_deriv_of_nonpos (fun s ↦ (ℓ.hasDerivAt_apply j s).differentiableAt.hasDerivAt)
+    (ℓ.deriv_apply_nonpos j) (tendsto_pi_nhds.1 ℓ.tendsto_atBot j)
+    (tendsto_pi_nhds.1 ℓ.tendsto_atTop j)
 
 /-- The total variation of a coordinate of a flow line is the change of that coordinate between
 its start vertex and its end vertex. -/
@@ -733,8 +726,8 @@ theorem integral_abs_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
   simp only [abs_of_nonpos (ℓ.deriv_apply_nonpos j _), integral_neg]
   rw [integral_of_hasDerivAt_of_tendsto
     (fun s ↦ (ℓ.hasDerivAt_apply j s).differentiableAt.hasDerivAt)
-    (ℓ.integrable_deriv_apply j) (((continuous_apply j).tendsto _).comp ℓ.tendsto_atBot)
-    (((continuous_apply j).tendsto _).comp ℓ.tendsto_atTop), neg_sub]
+    (ℓ.integrable_deriv_apply j) (tendsto_pi_nhds.1 ℓ.tendsto_atBot j)
+    (tendsto_pi_nhds.1 ℓ.tendsto_atTop j), neg_sub]
 
 /-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
 before ends, the total variations of a coordinate add up to its change from `a` to `b`. -/
