@@ -709,20 +709,6 @@ abbrev relativeOrderedSimplicialChainComplexShortComplex (h : L ≤ M) :
     (relativeOrderedSimplicialChainComplexπ R M L)
     (orderedSimplicialChainComplexOnInclusion_comp_π_eq_zero R h)
 
-/-- The first map of the short complex is the inclusion `C(L) ⟶ C(M)`. -/
-@[simp]
-theorem relativeOrderedSimplicialChainComplexShortComplex_f (h : L ≤ M) :
-    (relativeOrderedSimplicialChainComplexShortComplex (K := K) R h).f =
-      orderedSimplicialChainComplexOnInclusion R h :=
-  (rfl)
-
-/-- The second map of the short complex is the quotient map `C(M) ⟶ C(M, L)`. -/
-@[simp]
-theorem relativeOrderedSimplicialChainComplexShortComplex_g (h : L ≤ M) :
-    (relativeOrderedSimplicialChainComplexShortComplex (K := K) R h).g =
-      relativeOrderedSimplicialChainComplexπ R M L :=
-  (rfl)
-
 /-- For `L ≤ M`, the sequence `0 → C(L) → C(M) → C(M, L) → 0` of ordered simplicial chain
 complexes is short exact. -/
 theorem relativeOrderedSimplicialChainComplexShortComplex_shortExact (h : L ≤ M) :
