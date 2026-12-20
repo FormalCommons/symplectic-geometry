@@ -87,7 +87,9 @@ cofinal among those of `x` in `X`.
 * `TopologicalSpace.Opens.sheafRestrictStalkIso`: for a point `x` of `U`, the stalk at `x` of the
   restriction of a sheaf to `U` is isomorphic to its stalk at `x`, compatibly with germs
   (`germ_sheafRestrictStalkIso_hom`, `germ_sheafRestrictStalkIso_inv`) and naturally in the sheaf
-  (`sheafRestrictStalkIso_hom_naturality`).
+  (`sheafRestrictStalkIso_hom_naturality`). Read through it, a morphism of the restrictions of
+  two sheaves to `U` acts on germs as it acts on stalks
+  (`app_comp_germ_eq_germ_comp_stalkFunctor_map`).
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -596,6 +598,25 @@ theorem sheafRestrictStalkIso_hom_naturality {F G : X.Sheaf C} (φ : F ⟶ G) (x
     reassoc_of% germ_sheafRestrictStalkIso_hom U F W x hx, Opens.sheafRestrict_map_hom_app]
   exact (TopCat.Presheaf.stalkFunctor_map_germ (U.isOpenEmbedding_ofHom_val.functor.obj W) (x : X)
     ⟨x, hx, rfl⟩ φ.hom).symm
+
+/-- For a morphism `φ` of the restrictions of `F` and `G` to `U` and an open `V` of `U`, the
+component of `φ` at `V` followed by the germ of `G` at a point `x` of the image of `V` in `X` is
+the germ of `F` at `x` followed by the map on stalks at `x` induced by `φ`, read through
+`sheafRestrictStalkIso`. -/
+@[reassoc]
+theorem app_comp_germ_eq_germ_comp_stalkFunctor_map {F G : X.Sheaf C}
+    (φ : U.sheafRestrict.obj F ⟶ U.sheafRestrict.obj G) (V : Opens U) (x : U)
+    (hx : (x : X) ∈ U.isOpenEmbedding_ofHom_val.functor.obj V) :
+    φ.hom.app (op V) ≫ G.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx =
+      F.presheaf.germ (U.isOpenEmbedding_ofHom_val.functor.obj V) x hx ≫
+        (U.sheafRestrictStalkIso F x).inv ≫
+          (TopCat.Presheaf.stalkFunctor C (X := TopCat.of U) x).map φ.hom ≫
+            (U.sheafRestrictStalkIso G x).hom := by
+  rw [germ_sheafRestrictStalkIso_inv_assoc]
+  -- `exact` rather than `rw`: the opens of `X` in the germs of `G` are images under the open
+  -- embedding with the topology of `U` given in two ways that agree only up to unfolding
+  exact ((TopCat.Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).trans
+    (congr_arg _ (germ_sheafRestrictStalkIso_hom U G V _ _))).symm
 
 end Stalks
 

@@ -1,0 +1,351 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Topology.Sheaves.Equivariant.Descent
+
+/-!
+# Invariant pushforward of a pullback along a quotient map
+
+Let `π : G →* G'` be a surjective hom of groups acting on spaces `Y` and `Y'`, through
+`ρ : G →* (Y ≃ₜ Y)` and `ρ' : G' →* (Y' ≃ₜ Y')`, and let `p : Y ⟶ Y'` be a map with
+`p ∘ ρ g = ρ' (π g) ∘ p`. A `G'`-equivariant sheaf of modules `F'` on `Y'` restricts to a
+`G`-equivariant sheaf for the action `ρ' ∘ π` (`EquivariantStructure.comap`, in
+`SymplecticGeometry.Topology.Sheaves.Equivariant`), so its pullback
+`p^* F'` is `G`-equivariant (`EquivariantStructure.pullback`). For a map `q : Y' ⟶ X` with
+`q ∘ ρ' g' = q`, the unit `F' ⟶ p_* p^* F'` maps the `G'`-invariant sections of `q_* F'` to
+`G`-invariant sections of `(q ∘ p)_* p^* F'`
+(`EquivariantStructure.toInvariantPushforwardPullbackComp`).
+
+When `p` is moreover a surjective open map whose fibres are the orbits of the kernel of `π`, for
+instance a surjective local homeomorphism (`IsLocalHomeomorph.isOpenMap`), this morphism is an
+isomorphism (`EquivariantStructure.invariantPushforwardPullbackCompIso`). Injectivity holds since
+the unit is injective for a surjective `p` (`TopCat.Sheaf.pullbackPushforwardUnit_app_injective`).
+A `G`-invariant section of `p^* F'` is in particular invariant under the kernel of `π`, so it is
+the image under the unit of a section of `F'`, by the descent along `p`
+(`EquivariantStructure.toInvariantPushforwardPullback_hom_app_bijective`); since `π` is onto, that
+section is `G'`-invariant.
+
+## Main definitions and results
+
+* `SymplecticGeometry.EquivariantStructure.toInvariantPushforwardPullbackComp`: the unit, as a
+  morphism from the `G'`-invariant pushforward of `F'` along `q` to the `G`-invariant pushforward
+  of `p^* F'` along `p ≫ q`. It is the lift (`TopCat.Sheaf.fixedPointsLift`) of the pushforward
+  along `q` of the unit, as `toInvariantPushforwardPullbackComp_comp_invariantPushforwardι` says.
+* `SymplecticGeometry.EquivariantStructure.invariantPushforwardPullbackCompIso`: for a quotient
+  map `p` as above, this morphism is an isomorphism.
+* `coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply`: on
+  sections, the isomorphism sends an invariant section of `F'` over `q⁻¹ U` to its pullback
+  along `p`.
+-/
+
+public section
+
+open CategoryTheory TopologicalSpace Opposite TopCat
+
+universe u
+
+namespace SymplecticGeometry
+
+namespace EquivariantStructure
+
+section Quotient
+
+variable {G G' : Type*} [Group G] [Group G'] {Y Y' X : TopCat.{u}} {ρ : G →* (Y ≃ₜ Y)}
+  {ρ' : G' →* (Y' ≃ₜ Y')} {k : Type u} [Ring k] {F' : Y'.Sheaf (ModuleCat.{u} k)}
+  (e' : EquivariantStructure ρ' F') (π : G →* G') (p : Y ⟶ Y')
+  (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) (q : Y' ⟶ X) (hq : ∀ g y, q (ρ' g y) = q y)
+
+/-- If `p ∘ ρ g = ρ' (π g) ∘ p` and `q ∘ ρ' g' = q`, then `(p ≫ q) ∘ ρ g = p ≫ q`. -/
+theorem comp_apply_eq_comp_apply (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y))
+    (hq : ∀ g y, q (ρ' g y) = q y) : ∀ g y, (p ≫ q) (ρ g y) = (p ≫ q) y := fun g y ↦ by
+  simp only [ConcreteCategory.comp_apply, hp, MonoidHom.comp_apply, hq]
+
+/-- The image under the unit `F' ⟶ p_* p^* F'` of a `G'`-invariant section of `F'` over `q⁻¹ V`
+is a `G`-invariant section of `p^* F'` over `(p ≫ q)⁻¹ V`. -/
+theorem pullbackPushforwardUnit_app_mem_invariantSubmodule {V : Opens X}
+    {t : F'.obj.obj (op ((Opens.map q).obj V))} (ht : t ∈ e'.invariantSubmodule q hq V) :
+    ((Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V)) t :
+        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))) ∈
+      ((e'.comap π).pullback p hp).invariantSubmodule (p ≫ q)
+        (comp_apply_eq_comp_apply π p q hp hq) V := by
+  refine (mem_invariantSubmodule_iff_iso_inv _ _ _ V _).2 fun g ↦ ?_
+  have hu := ConcreteCategory.congr_hom
+    (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app (e'.comap π) p hp g
+      ((Opens.map q).obj V)) t
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    comap_iso] at hu
+  refine hu.trans ?_
+  rw [(mem_invariantSubmodule_iff_iso_inv e' q hq V t).1 ht (π g), NatTrans.naturality_apply,
+    Presheaf.pushforward_obj_map, ← ConcreteCategory.comp_apply, ← Functor.map_comp]
+  -- morphisms between two opens are equal by proof irrelevance
+  rfl
+
+/-- For a surjective `π` and a surjective `p`, a section of `F'` over `q⁻¹ V` whose image under
+the unit `F' ⟶ p_* p^* F'` is `G`-invariant is `G'`-invariant. -/
+theorem mem_invariantSubmodule_of_pullbackPushforwardUnit_app_mem
+    (hπ : Function.Surjective π) (hsurj : Function.Surjective p) {V : Opens X}
+    {t : F'.obj.obj (op ((Opens.map q).obj V))}
+    (ht : ((Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V)) t :
+        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))) ∈
+      ((e'.comap π).pullback p hp).invariantSubmodule (p ≫ q)
+        (comp_apply_eq_comp_apply π p q hp hq) V) :
+    t ∈ e'.invariantSubmodule q hq V := by
+  rw [mem_invariantSubmodule_iff_iso_inv]
+  intro g'
+  obtain ⟨g, rfl⟩ := hπ g'
+  have h := (mem_invariantSubmodule_iff_iso_inv _ _ _ V _).1 ht g
+  have hu := ConcreteCategory.congr_hom
+    (pullbackPushforwardUnit_app_comp_pullback_iso_inv_app (e'.comap π) p hp g
+      ((Opens.map q).obj V)) t
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    comap_iso] at hu
+  replace h := hu.symm.trans h
+  apply Sheaf.pullbackPushforwardUnit_app_injective hsurj F'
+  apply (ConcreteCategory.bijective_of_isIso (((Sheaf.pullback _ p).obj F').obj.map
+    (eqToHom (congrArg op (map_map_actionHom_obj p hp g ((Opens.map q).obj V)))))).injective
+  rw [h, NatTrans.naturality_apply, Presheaf.pushforward_obj_map,
+    ← ConcreteCategory.comp_apply (((Sheaf.pullback _ p).obj F').presheaf.map _),
+    ← Functor.map_comp]
+  -- morphisms between two opens are equal by proof irrelevance
+  rfl
+
+/-- The elements of the kernel of `π` act on `Y` along the fibres of `p`. -/
+theorem apply_ker_apply {π : G →* G'} {p : Y ⟶ Y'} (hp : ∀ g y, p (ρ g y) = (ρ'.comp π) g (p y)) :
+    ∀ (g : π.ker) y, p ((ρ.comp π.ker.subtype) g y) = p y := by
+  rintro ⟨g, hg⟩ y
+  simp [hp, MonoidHom.mem_ker.1 hg]
+
+/-- On the kernel of `π`, the action on the pullback `p^* F'` is the one that the trivial
+equivariant structure of `F'` gives (`EquivariantStructure.pullbackTrivial`). -/
+theorem pullbackAction_comap_ker (x : π.ker) :
+    (e'.comap π).pullbackAction p hp (x : G) =
+      (trivial (1 : π.ker →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullbackAction p
+        (apply_eq_one_apply p (apply_ker_apply hp)) x := by
+  have ht : (e'.comap π).pullbackActionTranspose p hp (x : G) =
+      (trivial (1 : π.ker →* (Y' ≃ₜ Y')) F' fun _ ↦ rfl).pullbackActionTranspose p
+        (apply_eq_one_apply p (apply_ker_apply hp)) x := by
+    refine NatTrans.ext (funext fun ⟨U⟩ ↦ ?_)
+    rw [pullbackActionTranspose_app, pullbackActionTranspose_app, trivial_iso_inv_app, comap_iso,
+      e'.iso_inv_app_of_eq_one (MonoidHom.mem_ker.1 x.property),
+      (Sheaf.pullbackPushforwardUnit p F').naturality_assoc,
+      (Sheaf.pullbackPushforwardUnit p F').naturality_assoc, Presheaf.pushforward_obj_map,
+      Presheaf.pushforward_obj_map, ← Functor.map_comp, ← Functor.map_comp]
+    -- morphisms between two opens are equal by proof irrelevance
+    rfl
+  rw [pullbackAction_def, pullbackAction_def]
+  exact congrArg _ (congrArg _ ht)
+
+/-- A `G`-invariant section of `p^* F'` over `(p ≫ q)⁻¹ V` is invariant under the kernel of `π`,
+for the equivariant structure `pullbackTrivial` of the descent along `p`. -/
+theorem mem_invariantSubmodule_pullbackTrivial_of_mem {V : Opens X}
+    {s : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))}
+    (hs : s ∈ ((e'.comap π).pullback p hp).invariantSubmodule (p ≫ q)
+      (comp_apply_eq_comp_apply π p q hp hq) V) :
+    s ∈ (pullbackTrivial F' p (apply_ker_apply hp)).invariantSubmodule p (apply_ker_apply hp)
+      ((Opens.map q).obj V) := by
+  refine (mem_invariantSubmodule_iff_iso_inv _ _ _ _ _).2 fun x ↦ ?_
+  have h := (mem_invariantSubmodule_iff_iso_inv _ _ _ V _).1 hs x
+  rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app,
+    pullbackAction_comap_ker] at h
+  rw [pullback_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app]
+  exact h
+
+/-- The inclusion of the `G'`-invariant sections of `q_* F'`, followed by the pushforward along
+`q` of the unit `F' ⟶ p_* p^* F'`, read in `(p ≫ q)_* p^* F'`: over `(p ≫ q)⁻¹ V = p⁻¹ (q⁻¹ V)`,
+it maps an invariant section of `F'` over `q⁻¹ V` to its image under the unit. -/
+theorem pushforwardObjObjIso_hom_invariantPushforwardι_comp_map_unit_hom_app_apply
+    (V : Opens X) (s : (e'.invariantPushforward q hq).obj.obj (op V)) :
+    (Sheaf.pushforwardObjObjIso (p ≫ q) ((Sheaf.pullback _ p).obj F') V).hom
+        ((e'.invariantPushforwardι q hq ≫
+          (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+            (Sheaf.pushforwardComp p q _).inv).hom.app (op V) s) =
+      (Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V))
+        (e'.invariantPushforwardObjEquiv q hq V s) := by
+  have h := Sheaf.pushforward_map_comp_pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom
+    p q ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') V
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, ConcreteCategory.comp_apply,
+    ← ConcreteCategory.comp_apply _ (Sheaf.pushforwardObjObjIso (p ≫ q) _ V).hom,
+    coe_invariantPushforwardObjEquiv_apply, ← ConcreteCategory.comp_apply]
+  refine (ConcreteCategory.congr_hom h _).trans ?_
+  rw [Sheaf.pushforwardObjObjIso_hom_def p, Sheaf.pullbackPushforwardUnit_def]
+  exact ((ConcreteCategory.comp_apply _ _ _).trans (ConcreteCategory.comp_apply _ _ _)).trans
+    (ConcreteCategory.id_apply _)
+
+/-- The pushforward along `q` of the unit `F' ⟶ p_* p^* F'`, on the `G'`-invariant sections of
+`q_* F'`, is fixed by the action of every `g` on `(p ≫ q)_* p^* F'`, for the equivariant
+structure on `p^* F'` pulled back from the restriction of that of `F'` along `π`. -/
+theorem invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction (g : G) :
+    (e'.invariantPushforwardι q hq ≫
+        (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+          (Sheaf.pushforwardComp p q _).inv).hom ≫
+        ((e'.comap π).pullback p hp).pushforwardAction (p ≫ q)
+          (comp_apply_eq_comp_apply π p q hp hq) g =
+      (e'.invariantPushforwardι q hq ≫
+        (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+          (Sheaf.pushforwardComp p q _).inv).hom := by
+  ext ⟨V⟩ s
+  -- the section is the image under the inclusion of an invariant section of `(p ≫ q)_* p^* F'`
+  have hs : (e'.invariantPushforwardι q hq ≫
+      (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+        (Sheaf.pushforwardComp p q _).inv).hom.app (op V) s =
+      (((e'.comap π).pullback p hp).invariantPushforwardι (p ≫ q)
+        (comp_apply_eq_comp_apply π p q hp hq)).hom.app (op V)
+        ((((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
+          (comp_apply_eq_comp_apply π p q hp hq) V).symm
+          ⟨_, pullbackPushforwardUnit_app_mem_invariantSubmodule e' π p hp q hq
+            (e'.invariantPushforwardObjEquiv q hq V s).property⟩) := by
+    apply (ConcreteCategory.bijective_of_isIso
+      (Sheaf.pushforwardObjObjIso (p ≫ q) _ V).hom).injective
+    rw [pushforwardObjObjIso_hom_invariantPushforwardι_comp_map_unit_hom_app_apply]
+    exact
+      pushforwardObjObjIso_hom_invariantPushforwardι_hom_app_invariantPushforwardObjEquiv_symm_apply
+        (e := (e'.comap π).pullback p hp) (p ≫ q) (comp_apply_eq_comp_apply π p q hp hq) V ⟨_, _⟩
+        |>.symm
+  rw [NatTrans.comp_app_apply, hs, ← NatTrans.comp_app_apply, invariantPushforwardι_hom_comp]
+
+/-- The unit `F' ⟶ p_* p^* F'`, as a morphism from the sheaf of `G'`-invariant sections of `q_* F'`
+to the sheaf of `G`-invariant sections of `(p ≫ q)_* p^* F'`, for the equivariant structure on
+`p^* F'` pulled back from the restriction of that of `F'` along `π`: the lift into the invariant
+sections of the pushforward along `q` of the unit. -/
+noncomputable def toInvariantPushforwardPullbackComp :
+    e'.invariantPushforward q hq ⟶ ((e'.comap π).pullback p hp).invariantPushforward (p ≫ q)
+      (comp_apply_eq_comp_apply π p q hp hq) :=
+  Sheaf.fixedPointsLift (e'.invariantPushforwardι q hq ≫
+      (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+        (Sheaf.pushforwardComp p q _).inv)
+    (invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction e' π p hp q hq)
+
+theorem toInvariantPushforwardPullbackComp_def :
+    toInvariantPushforwardPullbackComp e' π p hp q hq =
+      Sheaf.fixedPointsLift (e'.invariantPushforwardι q hq ≫
+          (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+            (Sheaf.pushforwardComp p q _).inv)
+        (invariantPushforwardι_comp_map_unit_hom_comp_pushforwardAction e' π p hp q hq) := (rfl)
+
+/-- Followed by the inclusion of the invariant sections into `(p ≫ q)_* p^* F'`,
+`toInvariantPushforwardPullbackComp` is the inclusion of the invariant sections into `q_* F'`
+followed by the pushforward along `q` of the unit `F' ⟶ p_* p^* F'`. -/
+@[reassoc (attr := simp)]
+theorem toInvariantPushforwardPullbackComp_comp_invariantPushforwardι :
+    toInvariantPushforwardPullbackComp e' π p hp q hq ≫
+        ((e'.comap π).pullback p hp).invariantPushforwardι (p ≫ q)
+          (comp_apply_eq_comp_apply π p q hp hq) =
+      e'.invariantPushforwardι q hq ≫
+        (Sheaf.pushforward _ q).map ((Sheaf.pullbackPushforwardAdjunction _ p).unit.app F') ≫
+          (Sheaf.pushforwardComp p q _).inv := by
+  simp only [toInvariantPushforwardPullbackComp_def, invariantPushforwardι_def]
+  exact Sheaf.fixedPointsLift_comp_fixedPointsι _ _
+
+/-- On sections, read through `invariantPushforwardObjEquiv` on both sides,
+`toInvariantPushforwardPullbackComp` sends an invariant section of `F'` over `q⁻¹ V` to its image
+under the unit `F' ⟶ p_* p^* F'`, its pullback over `p⁻¹ (q⁻¹ V)`. -/
+theorem coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply
+    (V : Opens X) (s : (e'.invariantPushforward q hq).obj.obj (op V)) :
+    ((((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
+        (comp_apply_eq_comp_apply π p q hp hq) V)
+        ((toInvariantPushforwardPullbackComp e' π p hp q hq).hom.app (op V) s) :
+        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))) =
+      (Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V))
+        (e'.invariantPushforwardObjEquiv q hq V s) := by
+  rw [coe_invariantPushforwardObjEquiv_apply, ← NatTrans.comp_app_apply,
+    ← ObjectProperty.FullSubcategory.comp_hom,
+    toInvariantPushforwardPullbackComp_comp_invariantPushforwardι]
+  exact pushforwardObjObjIso_hom_invariantPushforwardι_comp_map_unit_hom_app_apply e' p q hq V s
+
+/-- For a surjective `π` and a surjective open map `p` whose fibres are the orbits of the kernel
+of `π`, `toInvariantPushforwardPullbackComp` is bijective on sections. -/
+theorem toInvariantPushforwardPullbackComp_hom_app_bijective (hπ : Function.Surjective π)
+    (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) (V : Opens X) :
+    Function.Bijective ((toInvariantPushforwardPullbackComp e' π p hp q hq).hom.app (op V)) := by
+  refine ⟨fun a b h ↦ ?_, fun u ↦ ?_⟩
+  · apply (e'.invariantPushforwardObjEquiv q hq V).injective
+    ext1
+    apply Sheaf.pullbackPushforwardUnit_app_injective hsurj F'
+    rw [← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e' π p
+        hp q hq V a,
+      ← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e' π p
+        hp q hq V b, h]
+  set s := ((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
+    (comp_apply_eq_comp_apply π p q hp hq) V u
+  have horb' : ∀ y z, p y = p z → ∃ g : π.ker, (ρ.comp π.ker.subtype) g y = z := fun y z h ↦ by
+    obtain ⟨g, hg, rfl⟩ := horb y z h
+    exact ⟨⟨g, hg⟩, rfl⟩
+  obtain ⟨t, ht⟩ := (toInvariantPushforwardPullback_hom_app_bijective F' p (apply_ker_apply hp)
+    hopen hsurj horb' ((Opens.map q).obj V)).2
+      (((pullbackTrivial F' p (apply_ker_apply hp)).invariantPushforwardObjEquiv p
+        (apply_ker_apply hp) ((Opens.map q).obj V)).symm
+          ⟨(s : ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))),
+            mem_invariantSubmodule_pullbackTrivial_of_mem e' π p hp q hq s.property⟩)
+  have hts : ((Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V)) t :
+      ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))) = s.val := by
+    rw [← coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullback_hom_app_apply F' p
+      (apply_ker_apply hp), ht,
+      LinearEquiv.apply_symm_apply]
+  have htm : t ∈ e'.invariantSubmodule q hq V :=
+    mem_invariantSubmodule_of_pullbackPushforwardUnit_app_mem e' π p hp q hq hπ hsurj
+      (hts ▸ s.property)
+  refine ⟨(e'.invariantPushforwardObjEquiv q hq V).symm ⟨t, htm⟩,
+    (((e'.comap π).pullback p hp).invariantPushforwardObjEquiv _ _ V).injective (Subtype.ext ?_)⟩
+  rw [coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply,
+    LinearEquiv.apply_symm_apply]
+  exact hts
+
+/-- For a surjective `π` and a surjective open map `p` whose fibres are the orbits of the kernel
+of `π`, the sheaf of `G'`-invariant sections of `q_* F'` is the sheaf of `G`-invariant sections of
+`(p ≫ q)_* p^* F'`, for the equivariant structure on `p^* F'` pulled back from the restriction of
+that of `F'` along `π`; the isomorphism is the unit `F' ⟶ p_* p^* F'` on sections. -/
+noncomputable def invariantPushforwardPullbackCompIso (hπ : Function.Surjective π)
+    (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) :
+    e'.invariantPushforward q hq ≅ ((e'.comap π).pullback p hp).invariantPushforward (p ≫ q)
+      (comp_apply_eq_comp_apply π p q hp hq) :=
+  have (V : (Opens X)ᵒᵖ) :
+      IsIso ((toInvariantPushforwardPullbackComp e' π p hp q hq).hom.app V) :=
+    (ConcreteCategory.isIso_iff_bijective _).2
+      (toInvariantPushforwardPullbackComp_hom_app_bijective e' π p hp q hq hπ hopen hsurj horb
+        V.unop)
+  have : IsIso ((sheafToPresheaf _ _).map (toInvariantPushforwardPullbackComp e' π p hp q hq)) :=
+    NatIso.isIso_of_isIso_app (toInvariantPushforwardPullbackComp e' π p hp q hq).hom
+  have : IsIso (toInvariantPushforwardPullbackComp e' π p hp q hq) :=
+    isIso_of_fully_faithful (sheafToPresheaf _ _) _
+  asIso (toInvariantPushforwardPullbackComp e' π p hp q hq)
+
+/-- The forward map of `invariantPushforwardPullbackCompIso` is
+`toInvariantPushforwardPullbackComp`. -/
+@[simp]
+theorem invariantPushforwardPullbackCompIso_hom (hπ : Function.Surjective π)
+    (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) :
+    (invariantPushforwardPullbackCompIso e' π p hp q hq hπ hopen hsurj horb).hom =
+      toInvariantPushforwardPullbackComp e' π p hp q hq := (rfl)
+
+/-- On sections, read through `invariantPushforwardObjEquiv` on both sides, the isomorphism
+`invariantPushforwardPullbackCompIso` sends an invariant section of `F'` over `q⁻¹ V` to its
+pullback over `p⁻¹ (q⁻¹ V)`, its image under the unit `F' ⟶ p_* p^* F'`. -/
+theorem coe_invariantPushforwardObjEquiv_invariantPushforwardPullbackCompIso_hom_app_apply
+    (hπ : Function.Surjective π) (hopen : IsOpenMap p) (hsurj : Function.Surjective p)
+    (horb : ∀ y z, p y = p z → ∃ g : G, π g = 1 ∧ ρ g y = z) (V : Opens X)
+    (s : (e'.invariantPushforward q hq).obj.obj (op V)) :
+    ((((e'.comap π).pullback p hp).invariantPushforwardObjEquiv (p ≫ q)
+        (comp_apply_eq_comp_apply π p q hp hq) V)
+        ((invariantPushforwardPullbackCompIso e' π p hp q hq hπ hopen hsurj horb).hom.hom.app
+          (op V) s) :
+        ((Sheaf.pullback _ p).obj F').obj.obj (op ((Opens.map (p ≫ q)).obj V))) =
+      (Sheaf.pullbackPushforwardUnit p F').app (op ((Opens.map q).obj V))
+        (e'.invariantPushforwardObjEquiv q hq V s) := by
+  rw [invariantPushforwardPullbackCompIso_hom]
+  exact coe_invariantPushforwardObjEquiv_toInvariantPushforwardPullbackComp_hom_app_apply e' π p hp
+    q hq V s
+
+end Quotient
+
+end EquivariantStructure
+
+end SymplecticGeometry
+
+end

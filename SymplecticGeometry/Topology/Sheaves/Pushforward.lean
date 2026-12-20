@@ -259,6 +259,23 @@ theorem pushforwardComp_inv_app_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶
     Functor.sheafPushforwardContinuousComp'_hom_app_hom_app, e]
   simp [pushforwardObjObjIso_hom_def]
 
+/-- On sections over `U`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the pushforward along
+`g` of a morphism `α : F ⟶ f_* H`, followed by the inverse of the identification
+`pushforwardComp f g H : (f ≫ g)_* H ≅ g_* f_* H`, is the component of `α` over `g⁻¹ U`. -/
+@[reassoc]
+theorem pushforward_map_comp_pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom
+    (f : X ⟶ Y) (g : Y ⟶ Z) {F : Y.Sheaf C} {H : X.Sheaf C} (α : F ⟶ (pushforward C f).obj H)
+    (U : Opens Z) :
+    ((pushforward C g).map α ≫ (pushforwardComp f g H).inv).hom.app (op U) ≫
+        (pushforwardObjObjIso (f ≫ g) H U).hom =
+      (pushforwardObjObjIso g F U).hom ≫ α.hom.app (op ((Opens.map g).obj U)) ≫
+        (pushforwardObjObjIso f H ((Opens.map g).obj U)).hom := by
+  rw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app, Category.assoc,
+    pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom,
+    pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc]
+  -- `f⁻¹ (g⁻¹ U) = (f ≫ g)⁻¹ U` holds by definition, so the restriction is an identity
+  exact congrArg (_ ≫ _ ≫ ·) ((congrArg (_ ≫ ·) (H.obj.map_id _)).trans (Category.comp_id _))
+
 variable {Y' : TopCat.{u}}
 
 variable (C) in
