@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
@@ -148,9 +149,8 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
-    Submodule.isCompl_map (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
-      (LinearMap.IsIdempotentElem.isCompl
-        (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
+    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints
     hP hcq hqc hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
   have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2
