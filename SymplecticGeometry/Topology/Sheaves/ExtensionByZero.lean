@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import Mathlib.Topology.Sheaves.Functors
+public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
 public import SymplecticGeometry.Topology.Category.TopCat.Opens
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 import SymplecticGeometry.Topology.Sheaves.Pushforward
@@ -91,7 +92,9 @@ sheaf pullback `f^*` (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`)
 stalks of `G` vanish off the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the
 range, applied to the identification of `f^* G` with the restriction of `G`, gives an isomorphism
 `f_! f^* G ≅ G` (`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this
-one.
+one. For the inclusion `OnePoint.coeHom Y` of a space in its one-point compactification, whose
+range misses only the point at infinity, it is enough that the stalk at `∞` vanishes
+(`OnePoint.extendByZeroObjPullbackObjIso`).
 
 ## References
 
@@ -584,3 +587,31 @@ theorem extendByZeroObjPullbackObjIso_hom {G : Y.Sheaf C}
 end Pullback
 
 end Topology.IsOpenEmbedding
+
+namespace OnePoint
+
+variable {Y : Type u} [TopologicalSpace Y] {C : Type*} [Category.{u} C]
+  {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
+  [ConcreteCategory.{u} C FC] [HasLimits C] [HasColimits C] [HasZeroObject C] [HasZeroMorphisms C]
+  [PreservesLimits (CategoryTheory.forget C)] [PreservesFilteredColimits (CategoryTheory.forget C)]
+  [(CategoryTheory.forget C).ReflectsIsomorphisms]
+
+/-- **A sheaf on `OnePoint Y` with zero stalk at `∞` is the extension by zero of its pullback.**
+For a sheaf `G` on the one-point compactification `OnePoint Y` whose stalk at the point at
+infinity vanishes, the extension by zero `f_! f^* G` of its sheaf pullback along the open
+embedding `f = OnePoint.coeHom Y : Y → OnePoint Y` is isomorphic to `G`. This is
+`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso` for `f`, whose range misses only `∞`. -/
+noncomputable def extendByZeroObjPullbackObjIso {G : (TopCat.of (OnePoint Y)).Sheaf C}
+    (hG : IsZero (G.presheaf.stalk ∞)) :
+    (isOpenEmbedding_coeHom.extendByZero C).obj ((TopCat.Sheaf.pullback C (coeHom Y)).obj G) ≅
+      G :=
+  isOpenEmbedding_coeHom.extendByZeroObjPullbackObjIso fun _ hy ↦
+    notMem_range_coe_iff.1 (coe_coeHom (X := Y) ▸ hy) ▸ hG
+
+theorem extendByZeroObjPullbackObjIso_hom {G : (TopCat.of (OnePoint Y)).Sheaf C}
+    (hG : IsZero (G.presheaf.stalk ∞)) :
+    (extendByZeroObjPullbackObjIso hG).hom =
+      (isOpenEmbedding_coeHom.pullbackCompExtendByZeroCounit C).app G :=
+  Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso_hom _ _
+
+end OnePoint
