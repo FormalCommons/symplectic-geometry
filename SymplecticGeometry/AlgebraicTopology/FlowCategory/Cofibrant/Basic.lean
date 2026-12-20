@@ -24,6 +24,7 @@ import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.CategoryTheory.Monoidal.EqToHom
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
@@ -957,11 +958,8 @@ is projective, so the sequence splits and the boundary colimit is a retract of t
 `(W.obj t).X n`. -/
 theorem projective_boundaryColimit (n : ℤ) : Projective ((W.boundaryColimit IsZero t).X n) := by
   have := hW.mono_boundaryInclusion t n
-  have hS : (ShortComplex.cokernelSequence ((W.boundaryInclusion IsZero t).f n)).ShortExact :=
-    .mk' (ShortComplex.cokernelSequence_exact _) (by rwa [ShortComplex.cokernelSequence_f])
-      inferInstance
-  exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _) hS
-    (hW.projective_obj t n) (hW.projective_cokernel t n)
+  exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _)
+    (TauCeti.cokernelSequence_shortExact _) (hW.projective_obj t n) (hW.projective_cokernel t n)
 
 /-- The boundary inclusion of a cofibrant flow module at a triple `t` whose object `W.obj t` is
 bounded above has the left lifting property with respect to every morphism of complexes that
