@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.RelativePushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
+import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 
 /-!
@@ -117,14 +118,11 @@ the circle bundle lies in the complement of the zero section. -/
 theorem chainComplexMap_sphereBundleIncl_comp_thomCochain (P : CirclePair.{u}) :
     (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (sphereBundleIncl.app P)))
       (ModuleCat.of R R)).f (finrank ℝ (ULift.{u} ℂ)) ≫ thomCochain R P = 0 := by
-  have hr : Set.range (sphereBundleInclHom P) ⊆ zeroSectionCompl (ULift.{u} ℂ) (lineBundle P) := by
-    rintro _ ⟨x, rfl⟩
-    rw [sphereBundleInclHom_apply]
-    exact mem_zeroSectionCompl.2
-      (snd_ne_zero_of_mem_sphereBundle (sphereBundleHomeomorph P x).property)
+  -- The inclusion of the circle bundle factors through the complement of the zero section.
   have h := HomologicalComplex.congr_hom
-    (TopPair.chainComplexMap_comp_singularChainComplexπOfSubset_eq_zero_of_range_subset
-      (ModuleCat.of R R) hr) (finrank ℝ (ULift.{u} ℂ))
+    (TopPair.chainComplexMap_comp_singularChainComplexπ_of_fac (ModuleCat.of R R)
+      (thomPair (ULift.{u} ℂ) (lineBundle P)) _ (sphereBundleComplIncl P)
+      (sphereBundleComplIncl_comp_map P)) (finrank ℝ (ULift.{u} ℂ))
   rw [HomologicalComplex.comp_f, zero_f] at h
   rw [sphereBundleIncl_app_fst, thomCochain]
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans zero_comp)
