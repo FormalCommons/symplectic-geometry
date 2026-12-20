@@ -683,8 +683,7 @@ variable (x w α)
 theorem followsMarks_u : x.FollowsMarks w α x.u := by
   intro k
   refine ⟨_, ⟨x.point_inr_mem_markNbhd w α k, ?_⟩, fun z ⟨hz, hu⟩ ↦ ?_⟩
-  · rw [← x.range_marking_point_inr α]
-    exact ⟨k, rfl⟩
+  · exact x.marking_point_inr_mem_transversePoints α k
   · rw [← x.range_marking_point_inr α] at hu
     obtain ⟨j, rfl⟩ := hu
     by_contra hjk
@@ -694,7 +693,7 @@ theorem followsMarks_u : x.FollowsMarks w α x.u := by
 /-- The followed marks of the map of a thickened map are its extra marks. -/
 theorem followedMarks_u : followedMarks (x.followsMarks_u w α) = (x.marking α).point ∘ Sum.inr :=
   funext fun k ↦ (eq_followedMarks _ (x.point_inr_mem_markNbhd w α k)
-    (by rw [← x.range_marking_point_inr α]; exact ⟨k, rfl⟩)).symm
+    (x.marking_point_inr_mem_transversePoints α k)).symm
 
 variable {x w α}
 
@@ -793,14 +792,6 @@ section MarkTerm
 
 variable (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (α : A)
 
-/-- The image under the map of a thickened map `x` of the `k`-th extra mark of a datum `α` lies in
-the divisor of `α`. -/
-theorem u_marking_inr_mem_carrier (k : Fin α.val.r) :
-    x.u ((x.marking α).point (.inr k)) ∈ α.val.divisor.carrier := by
-  have h : (x.marking α).point (.inr k) ∈ Set.range fun j ↦ (x.marking α).point (.inr j) :=
-    ⟨k, rfl⟩
-  rwa [x.range_marking_point_inr, mem_transversePoints] at h
-
 /-- The image under `x.u` of the `k`-th extra mark of `α` is the image of a point of the
 parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
 theorem u_marking_inr_mem_range (k : Fin α.val.r) :
@@ -897,19 +888,16 @@ of the derivative of the pullback of the perturbation of `e` along the unfolding
 of the motion of the extra marks (`ThickenedMap.markDirection`), composed with the differential
 of `x.φ α` at `z`. -/
 def markTerm (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) :
-    α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y where
-  toFun e := LinearMap.toContinuousLinearMap (complexAntilinearPart
-    ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
-      z.2).toLinearMap
-    ((Jfam x.p).almostComplexStructureAt y).toLinearMap
-    ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)
-      (α.val.pullbackIsoDeriv e (w α) (x.φ α z) y (x.markDirection α ys)) : ℂ →ₗ[ℝ] F))
-  map_add' e e' := by
-    rw [Datum.pullbackIsoDeriv_add, add_apply, map_add, ContinuousLinearMap.toLinearMap_add]
-    exact (congrArg LinearMap.toContinuousLinearMap (map_add _ _ _)).trans (map_add _ _ _)
-  map_smul' t e := by
-    rw [Datum.pullbackIsoDeriv_smul, smul_apply, map_smul, ContinuousLinearMap.toLinearMap_smul]
-    exact (congrArg LinearMap.toContinuousLinearMap (map_smul _ _ _)).trans (map_smul _ _ _)
+    α.val.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y :=
+  LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
+      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (x.curve.X z.1)).almostComplexStructureAt
+        z.2).toLinearMap
+      ((Jfam x.p).almostComplexStructureAt y).toLinearMap ∘ₗ
+    (ContinuousLinearMap.coeLM ℝ : (ℂ →L[ℝ] F) →ₗ[ℝ] ℂ →ₗ[ℝ] F) ∘ₗ
+    ((ContinuousLinearMap.compL ℝ ℂ ℂ F).flip
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) (x.φ α) z)).toLinearMap ∘ₗ
+    (ContinuousLinearMap.apply ℝ (ℂ →L[ℝ] F) (x.markDirection α ys)).toLinearMap ∘ₗ
+    α.val.pullbackIsoDerivₗ (w α) (x.φ α z) y
 
 theorem markTerm_apply (z : Σ i, x.curve.X i) (y : M) (ys : Fin α.val.r → M) (e : α.val.E) :
     x.markTerm w α z y ys e = LinearMap.toContinuousLinearMap (complexAntilinearPart
@@ -945,6 +933,8 @@ theorem contMDiff_markDirection :
       ℂ →L[ℝ] ℂ).toLinearMap ∘ₗ x.markCorrection α k)).contMDiff.comp
     (x.contMDiff_markDisplacement α k)).comp (contMDiff_apply (i := k))).congr fun ys ↦ ?_
   rw [markDirection_apply]
+  -- The two sides agree only up to the identification of the tangent spaces of the curve with
+  -- `ℂ`, under which the differential of `x.φ α` is read as a map `ℂ →L[ℝ] ℂ`.
   rfl
 
 /-- **The mark terms are multipoint terms**: for each `e`, they are complex antilinear, and their
@@ -1010,6 +1000,7 @@ def regPerturbation : Perturbation x.curve.X ((α : A) → α.val.E) (Jfam x.p) 
 
 /-- The value of the perturbation term of the regular locus: the value of the frozen term plus
 that of the mark term. -/
+@[simp]
 theorem regPerturbation_toFun_apply (u : (Σ i, x.curve.X i) → M) (z : Σ i, x.curve.X i) :
     (x.regPerturbation w).toFun u z =
       x.frozenPerturbation.toFun u z + (x.markPerturbation w).toFun u z :=
