@@ -197,6 +197,18 @@ theorem eulerClass_canonicalThomClassIntCast {n : ℕ}
   -- does not see it, since the two sides read the classes in different carriers.
   rfl
 
+/-- **Reindexing and the Euler class of the canonical Thom class over `K`.** Reindexing an
+orientation `o` along `finCongr e : Fin r ≃ Fin r'`, for `e : r = r'`, gives a canonical Thom
+class over `K` in degree `r'` whose Euler class is that of `o.canonicalThomClassIntCast K hr`,
+transported from degree `r` to degree `r'` along `e`. -/
+theorem eulerClass_canonicalThomClassIntCast_reindex_finCongr {r' : ℕ} (e : r = r') :
+    TauCeti.eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) F E r'
+        ((reindex (finCongr e) o).canonicalThomClassIntCast K (hr.trans e)) =
+      e ▸ TauCeti.eulerClass (ModuleCat.of K K) K (ModuleCat.of K K) F E r
+        (o.canonicalThomClassIntCast K hr) := by
+  subst e
+  rw [finCongr_refl, reindex_refl, Equiv.refl_apply]
+
 section BaseMap
 
 variable {B' : Type w} [TopologicalSpace B'] {F' : Type w} [NormedAddCommGroup F']
