@@ -229,12 +229,12 @@ theorem mem_relativeTopCycles_orderedProdLex (hK : K.IsPure k) (hL : L.IsPure l)
     (hc : toFinsetFinsupp ℤ (k + l) c =
       staircaseProd (toFinsetFinsupp ℤ k z) (toFinsetFinsupp ℤ l w)) :
     c ∈ (K.orderedProdLex L).relativeTopCycles ℤ (k + l) := by
+  have hzc := fun s hs ↦ mem_and_card_of_mem_support_of_mem_relativeTopCycles hz (σ := s) hs
   rw [mem_relativeTopCycles_iff_toFinsetFinsupp] at hz hw ⊢
   rw [hc]
   exact ⟨fun ρ hρ ↦ mem_orderedProdLex_of_mem_support_staircaseProd hz.1 hw.1 hρ,
-    fun τ hτ ↦ mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd hK hL
-      (fun s hs ↦ ⟨hz.1 s hs, (mem_range_toFinsetFinsupp_iff.1 (LinearMap.mem_range_self _ z) s
-        hs).2⟩) hz.2 hw.1 hw.2 hτ⟩
+    fun τ hτ ↦ mem_pseudomanifoldBoundary_of_mem_support_flagFaceSum_staircaseProd hK hL hzc
+      hz.2 hw.1 hw.2 hτ⟩
 
 /-! ### Coherent orientations of the staircase product -/
 
