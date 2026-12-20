@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import Mathlib.LinearAlgebra.Projection
 
 /-!
 # The negative gradient flow in the box chart as a semiflow on the box
@@ -119,8 +119,8 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
   have hmemᵤ (z : TangentSpace 𝓘(ℝ, E) c) : z ∈ Eᵤ ↔ ι.symm z ∈ {z | P z = 0} := by
     simp [hEᵤ, ι]
   -- `Eₛ` and `Eᵤ` are the images under `ι` of the complements `P.range` and `P.ker`.
-  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map ι.toLinearEquiv
-    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP))
+  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
+    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP ι.toLinearEquiv
   have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := range P)
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr (fun z hz ↦ (hPq z hz).1) isCompact_Icc
     (K := Icc (-1) 1)

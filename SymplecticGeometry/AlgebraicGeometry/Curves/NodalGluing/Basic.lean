@@ -16,7 +16,9 @@ Complements to Tau Ceti's `TauCeti.NodalGluing.Marking.specialPoints`, the set o
 normalization component that are flag points or marks: its unfolding
 (`TauCeti.NodalGluing.Marking.specialPoints_def`), its finiteness when there are finitely many
 nodes and labels (`TauCeti.NodalGluing.Marking.finite_specialPoints`), and its invariance under a
-relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`).
+relabelling of the marks by a bijection (`TauCeti.NodalGluing.Marking.specialPoints_reindex`),
+and more generally under a relabelling along an embedding that forgets only marks lying off the
+component (`TauCeti.NodalGluing.Marking.specialPoints_reindex_of_forall_notMem_range`).
 A point of the glued curve is a node, a mark, or the image of a point that is not special
 (`TauCeti.NodalGluing.Marking.exists_eq_nodeOfFlag_or`); in the last case its chosen lift is not
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
@@ -149,13 +151,26 @@ theorem finite_specialPoints [Finite Flag] [Finite L] (m : Marking d L) (i : ι)
   rw [specialPoints_def]
   exact ((flagPointSet_finite d).union (finite_range _)).preimage sigma_mk_injective.injOn
 
+/-- Relabelling the marks along an embedding of labels does not change the special points of a
+component `i` on which no forgotten mark lies: every label outside the range of `e` has its mark
+on another component. -/
+theorem specialPoints_reindex_of_forall_notMem_range {L' : Type*} (m : Marking d L) (e : L' ↪ L)
+    {i : ι} (h : ∀ l, l ∉ range e → (m.point l).1 ≠ i) :
+    (m.reindex e).specialPoints i = m.specialPoints i := by
+  ext x
+  simp only [mem_specialPoints_iff, point_reindex]
+  refine or_congr_right ⟨fun ⟨l, hl⟩ ↦ ⟨e l, hl⟩, fun ⟨l, hl⟩ ↦ ?_⟩
+  by_cases hr : l ∈ range e
+  · obtain ⟨l', rfl⟩ := hr
+    exact ⟨l', hl⟩
+  · exact (h l hr (congrArg Sigma.fst hl)).elim
+
 /-- Relabelling the marks along a bijection of labels does not change the special points. -/
 @[simp]
 theorem specialPoints_reindex {L' : Type*} (m : Marking d L) (e : L' ≃ L) (i : ι) :
-    (m.reindex e.toEmbedding).specialPoints i = m.specialPoints i := by
-  ext x
-  simp only [mem_specialPoints_iff, point_reindex, Equiv.coe_toEmbedding]
-  exact or_congr_right (e.surjective.exists (p := fun l ↦ m.point l = ⟨i, x⟩)).symm
+    (m.reindex e.toEmbedding).specialPoints i = m.specialPoints i :=
+  m.specialPoints_reindex_of_forall_notMem_range _ fun _ hl ↦
+    (hl (by rw [Equiv.coe_toEmbedding, EquivLike.range_eq_univ]; exact mem_univ _)).elim
 
 /-- A point of the glued curve that is neither a node nor a mark lifts, under the chosen
 representative `Quotient.out`, to a point that is not special on its component. -/

@@ -14,9 +14,11 @@ import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 An idempotent continuous linear map `P` splits its domain into its range and its kernel. This
 file states that splitting for subspaces given only by their underlying sets, the range of `P`
-and the zeros of `P`, as they appear when a subspace is described by a condition on vectors. It
-also gives the kernel and the range of the complementary idempotent `1 - P` as a continuous linear
-map: they are the range and the kernel of `P`. Mathlib states these for linear maps
+and the zeros of `P`, as they appear when a subspace is described by a condition on vectors, and
+for the images of the range and the kernel under a linear equivalence, as they appear when a
+splitting of one space is carried to another. It also gives the kernel and the range of
+the complementary idempotent `1 - P` as a continuous linear map: they are the
+range and the kernel of `P`. Mathlib states these for linear maps
 (`LinearMap.IsIdempotentElem.ker_eq_range_one_sub`,
 `LinearMap.IsIdempotentElem.range_eq_ker_one_sub`).
 
@@ -26,7 +28,8 @@ map: they are the range and the kernel of `P`. Mathlib states these for linear m
   the range of `1 - P`.
 * `ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub`: the range of an idempotent `P` is
   the kernel of `1 - P`.
-
+* `ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker`: the images of the range and the
+  kernel of an idempotent under a linear equivalence are complements.
 * `ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq`: subspaces whose underlying sets are
   the range and the zeros of an idempotent are complements.
 -/
@@ -47,6 +50,13 @@ theorem isCompl_of_coe_eq {R M : Type*} [Ring R] [AddCommGroup M] [Module R M]
   obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
   obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
   exact LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP)
+
+/-- The images of the range and the kernel of an idempotent continuous linear map `P` under a
+linear equivalence `e` are complements. -/
+theorem isCompl_map_range_ker {R M N : Type*} [Ring R] [AddCommGroup M] [Module R M]
+    [TopologicalSpace M] [AddCommGroup N] [Module R N] {P : M →L[R] M} (hP : IsIdempotentElem P)
+    (e : M ≃ₗ[R] N) : IsCompl (P.range.map e.toLinearMap) (P.ker.map e.toLinearMap) :=
+  Submodule.isCompl_map e (LinearMap.IsIdempotentElem.isCompl (toLinearMap hP))
 
 section OneSub
 
