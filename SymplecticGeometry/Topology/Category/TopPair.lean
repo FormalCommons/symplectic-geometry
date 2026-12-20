@@ -51,7 +51,8 @@ pairs.
   `t ⊆ t'`, the inclusion of pairs `(t, s) ⟶ (t', s')`, with its identity and composition lemmas
   `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`.
   `TopPair.eq_ofInclusionInclusion` says that a map of such pairs that fixes every point is this
-  inclusion.
+  inclusion. For `s = s'` and `t = t'`, these inclusions both ways form the isomorphism of pairs
+  `TopPair.ofInclusionIsoOfEq`.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
   `X ∖ A` into `Y ∖ B`.
 * `TopPair.iso_ofSubset_compl_singleton_hom_fst_apply`: in particular, an isomorphism of pairs
@@ -375,6 +376,27 @@ theorem eq_ofInclusionInclusion {h : s ⊆ t} {h' : s' ⊆ t'} (hs : s ⊆ s') (
     ext x
     exact Subtype.ext ((hf x).trans (ofInclusionInclusion_fst_apply ..).symm)
 
+/-- For nested subsets `s ⊆ t` and `s' ⊆ t'` of `X` with `s = s'` and `t = t'`, the isomorphism
+of pairs `(t, s) ≅ (t', s')` given by the inclusions `TopPair.ofInclusionInclusion` both ways. -/
+def ofInclusionIsoOfEq (h : s ⊆ t) (h' : s' ⊆ t') (hs : s = s') (ht : t = t') :
+    ofInclusion h ≅ ofInclusion h' where
+  hom := ofInclusionInclusion h h' hs.le ht.le
+  inv := ofInclusionInclusion h' h hs.ge ht.ge
+  hom_inv_id := by rw [ofInclusionInclusion_comp, ofInclusionInclusion_id]
+  inv_hom_id := by rw [ofInclusionInclusion_comp, ofInclusionInclusion_id]
+
+/-- The isomorphism `TopPair.ofInclusionIsoOfEq` is the inclusion `(t, s) ⟶ (t', s')`. -/
+@[simp]
+theorem ofInclusionIsoOfEq_hom (h : s ⊆ t) (h' : s' ⊆ t') (hs : s = s') (ht : t = t') :
+    (ofInclusionIsoOfEq h h' hs ht).hom = ofInclusionInclusion h h' hs.le ht.le :=
+  (rfl)
+
+/-- The inverse of `TopPair.ofInclusionIsoOfEq` is the inclusion `(t', s') ⟶ (t, s)`. -/
+@[simp]
+theorem ofInclusionIsoOfEq_inv (h : s ⊆ t) (h' : s' ⊆ t') (hs : s = s') (ht : t = t') :
+    (ofInclusionIsoOfEq h h' hs ht).inv = ofInclusionInclusion h' h hs.ge ht.ge :=
+  (rfl)
+
 end ofInclusionInclusion
 
 /-- An isomorphism of pairs `e : (X, A) ≅ (Y, B)` maps the complement of `A` into the
@@ -456,18 +478,19 @@ lemma ofSubsetComplSingletonIso_inv_snd_apply (hy : y ∈ Y)
   exact ofSubsetPreimageValIso_inv_snd_apply x
 
 /-- For `y ∈ Y` and a subset `B = Y` of `X`, the pair of the space `Y` and the complement of `y`
-in it is the pair `(B, B ∩ {y}ᶜ)` of subsets of `X`. For `B = Y` it is
-`TopPair.ofSubsetComplSingletonIso`, followed by the identity. -/
+in it is the pair `(B, B ∩ {y}ᶜ)` of subsets of `X`: `TopPair.ofSubsetComplSingletonIso`
+followed by the isomorphism `TopPair.ofInclusionIsoOfEq` along `Y = B`. -/
 noncomputable def ofSubsetComplSingletonIsoOfEq {B : Set X} (hYB : Y = B) (hy : y ∈ Y) :
     ofSubset ({⟨y, hy⟩}ᶜ : Set (TopCat.of Y)) ≅
       ofInclusion (Set.inter_subset_left : B ∩ {y}ᶜ ⊆ B) :=
-  ofSubsetComplSingletonIso hy ≪≫
-    { hom := ofInclusionMap _ _ (ContinuousMap.inclusion hYB.le) fun _ hx ↦
-        Set.mem_inter (hYB ▸ hx.1) hx.2
-      inv := ofInclusionMap _ _ (ContinuousMap.inclusion hYB.ge) fun _ hx ↦
-        Set.mem_inter (hYB ▸ hx.1) hx.2
-      hom_inv_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id
-      inv_hom_id := (ofInclusionMap_comp ..).symm.trans ofInclusionMap_id }
+  ofSubsetComplSingletonIso hy ≪≫ ofInclusionIsoOfEq _ _ (by rw [hYB]) hYB
+
+/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
+lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
+    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
+  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofInclusionIsoOfEq_hom, ofInclusionInclusion_fst_apply,
+    ofSubsetComplSingletonIso_hom_fst_apply]
 
 /-- The map of spaces of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `Y` in `B`. -/
 @[simp]
@@ -475,15 +498,16 @@ lemma ofSubsetComplSingletonIsoOfEq_hom_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom =
       TopCat.ofHom (ContinuousMap.inclusion hYB.le) := by
   ext x
-  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_hom, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetComplSingletonIso_hom_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
+  refine Subtype.ext ?_
+  rw [ofSubsetComplSingletonIsoOfEq_hom_fst_apply, TopCat.ofHom_apply,
+    ContinuousMap.inclusion_apply_coe]
 
-/-- `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
-lemma ofSubsetComplSingletonIsoOfEq_hom_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
-    (x : Y) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).hom x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_hom_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+/-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
+lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
+    (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
+  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
+    ofSubsetComplSingletonIso_inv_fst_apply, ofInclusionIsoOfEq_inv,
+    ofInclusionInclusion_fst_apply]
 
 /-- The map of spaces of the inverse of `ofSubsetComplSingletonIsoOfEq` is the inclusion of `B`
 in `Y`. -/
@@ -492,15 +516,9 @@ lemma ofSubsetComplSingletonIsoOfEq_inv_fst {B : Set X} (hYB : Y = B) (hy : y �
     Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv =
       TopCat.ofHom (ContinuousMap.inclusion hYB.ge) := by
   ext x
-  rw [ofSubsetComplSingletonIsoOfEq, Iso.trans_inv, Hom.fst_comp, ConcreteCategory.comp_apply,
-    ofSubsetComplSingletonIso_inv_fst_apply]
-  dsimp only
-  rw [ofInclusionMap_fst_apply, TopCat.ofHom_apply]
-
-/-- The inverse of `ofSubsetComplSingletonIsoOfEq` is the identity on points. -/
-lemma ofSubsetComplSingletonIsoOfEq_inv_fst_apply {B : Set X} (hYB : Y = B) (hy : y ∈ Y)
-    (x : B) : (Hom.fst (ofSubsetComplSingletonIsoOfEq hYB hy).inv x).val = x.val := by
-  rw [ofSubsetComplSingletonIsoOfEq_inv_fst, TopCat.ofHom_apply, ContinuousMap.inclusion_apply_coe]
+  refine Subtype.ext ?_
+  rw [ofSubsetComplSingletonIsoOfEq_inv_fst_apply, TopCat.ofHom_apply,
+    ContinuousMap.inclusion_apply_coe]
 
 variable {W : Set X}
 
