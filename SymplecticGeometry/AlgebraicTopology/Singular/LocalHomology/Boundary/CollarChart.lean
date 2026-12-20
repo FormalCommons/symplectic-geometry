@@ -42,6 +42,9 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
   depth `1 / 2`, as a subset of `M`, with `mem_segment_iff`, `preimage_val_segment` (its
   preimage in `Y` is `TauCeti.IsCollar.collarSegment`) and `isCompact_segment`;
   `SymplecticGeometry.CollarChartData.inter_segment_subset`: it meets `B` only in `p`.
+* `SymplecticGeometry.CollarChartData.acyclic_singularChainComplex_compl_preimage_val_segment`:
+  the relative chains of `(Y, Y ∖ c.segment)` are acyclic, as the local homology of `Y` along the
+  collar segment vanishes.
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` stating its four steps.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
@@ -208,6 +211,15 @@ lemma compl_preimage_val_segment_subset :
 variable [T2Space M]
 
 variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+
+/-- The relative singular chains of `(Y, Y ∖ c.segment)` are acyclic: their homology is the local
+homology of `Y` along the collar segment, which vanishes
+(`TauCeti.IsCollar.isZero_localHomology_collarSegment`). -/
+theorem acyclic_singularChainComplex_compl_preimage_val_segment :
+    ((TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of Y))).singularChainComplex
+      R).Acyclic := fun j ↦ by
+  rw [HomologicalComplex.exactAt_iff_isZero_homology, c.preimage_val_segment]
+  exact IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R j
 
 /-- **The collar suspension through a chart.** The isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`
 given by data `c`: the homeomorphism of `B` with its preimage in `Y`, the collar suspension of

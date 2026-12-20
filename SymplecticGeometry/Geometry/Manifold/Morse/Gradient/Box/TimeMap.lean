@@ -12,7 +12,7 @@ import SymplecticGeometry.Geometry.Manifold.Flow.Linearization
 import SymplecticGeometry.Geometry.Manifold.Flow.VariationalEquation
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Linearization
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Field
-import SymplecticGeometry.Dynamics.Flow.Tube
+import SymplecticGeometry.Dynamics.Flow.Chart
 
 /-!
 # The time maps of the negative gradient flow in a chart at a critical point
@@ -193,11 +193,10 @@ theorem exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le
     filter_upwards [hcont.eventually (closedBall_mem_nhds _ hδ)] with y hy
     rwa [hWA, dist_eq_norm] at hy
   -- Over the times `[-1, 1]`, the orbits of the points near `q c` stay in `q.source ∩ q ⁻¹' U`.
-  have htube : ∀ᶠ z in 𝓝 (q c), ∀ u ∈ Icc (-1 : ℝ) 1, φ u (q.symm z) ∈ q.source ∩ q ⁻¹' U := by
-    refine (q.continuousAt_symm hcq').eventually
-      (φ.eventually_forall_apply_mem_of_isCompact isCompact_Icc fun u _ ↦ ?_)
-    rw [q.left_inv hcq, negGradientFlow_eq_self g hf hc u]
-    exact inter_mem (q.open_source.mem_nhds hcq) ((q.continuousAt hcq).preimage_mem_nhds hU)
+  have htube : ∀ᶠ z in 𝓝 (q c), ∀ u ∈ Icc (-1 : ℝ) 1, φ u (q.symm z) ∈ q.source ∩ q ⁻¹' U :=
+    φ.eventually_forall_apply_symm_mem_of_isCompact (negGradientFlow_eq_self g hf hc) hcq
+      isCompact_Icc (inter_mem (q.open_source.mem_nhds hcq)
+        ((q.continuousAt hcq).preimage_mem_nhds hU))
   obtain ⟨r, hr, hrz⟩ :=
     nhds_basis_closedBall.eventually_iff.1 (htube.and (q.open_target.mem_nhds hcq'))
   refine ⟨r, hr, fun s hs z hz ↦ ?_⟩
