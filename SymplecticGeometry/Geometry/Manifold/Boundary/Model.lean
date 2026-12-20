@@ -32,9 +32,11 @@ flow-out theorem at the boundary.
 * `TauCeti.injective_fderiv_flowOut_euclideanHalfSpaceBoundaryParam`: a family `Ψ x t`
   with `Ψ x 0 = x` whose velocity at time `0` is transverse to the boundary hyperplane has, out of
   that hyperplane, injective derivative.
-* `TauCeti.ker_proj_zero_comp_fst` and `range_modelWithCornersEuclideanHalfSpace_prod`: on
-  `ℝⁿ⁺¹ × E'`, the kernel of `(y, v) ↦ y₀` is the boundary hyperplane times `E'`, and the range
-  of the model `𝓡∂ (n + 1) × E'` is the half-space `0 ≤ y₀`.
+* `SymplecticGeometry.euclideanHalfSpaceProdFunctional`: the functional `(y, v) ↦ y₀` on
+  `ℝⁿ⁺¹ × E'`.
+* `SymplecticGeometry.ker_euclideanHalfSpaceProdFunctional` and
+  `range_modelWithCornersEuclideanHalfSpace_prod`: the kernel of that functional is the boundary
+  hyperplane times `E'`, and the range of the model `𝓡∂ (n + 1) × E'` is its half-space `0 ≤ y₀`.
 
 ## References
 
