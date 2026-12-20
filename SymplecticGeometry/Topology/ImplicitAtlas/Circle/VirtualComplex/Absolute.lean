@@ -512,6 +512,11 @@ Ceti's `TauCeti.ImplicitAtlasWithBoundary.virtualComplexToAbsolute`. -/
 def virtualComplexToAbsolute : 𝒮.virtualComplex B k hΓ ⟶ 𝒮.absoluteVirtualComplex B k hΓ :=
   TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialVirtualDiagramToAbsolute B k hΓ)
 
+theorem virtualComplexToAbsolute_def :
+    𝒮.virtualComplexToAbsolute B k hΓ =
+      TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialVirtualDiagramToAbsolute B k hΓ) :=
+  (rfl)
+
 /-- On a compact set `K` of `X/S¹`, the restriction from the relative to the absolute equivariant
 virtual complex is the map of extended totals induced by the inclusions `R_IJ(K) ⟶ cone (i_*)_IJ(K)`
 in chain degrees. -/
