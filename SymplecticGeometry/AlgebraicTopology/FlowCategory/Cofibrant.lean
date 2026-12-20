@@ -60,6 +60,8 @@ injective linear map, with projective cokernel.
   `FlowModule.boundaryProd_comp_boundaryInclusion` and
   `FlowModule.boundaryFace_comp_boundaryInclusion`: followed by the boundary inclusion, they give
   the product map and the face map of `W` whose sources lie in the support.
+  `FlowModule.boundaryProd_assoc`: the maps `FlowModule.boundaryProd` are associative, through
+  the colimit injection at the boundary stratum with three factors.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
@@ -108,6 +110,8 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   and face maps into the new triple, the maps `FlowModule.boundaryProd` and
   `FlowModule.boundaryFace` of the extension by zero of `M` followed by
   `CochainComplex.mappingCylinder.ι₀`, so zero where a source lies off the support.
+  `PartialFlowModule.Hom.cylinderProd_assoc`: these product maps are associative, as those of a
+  flow module are.
 
 ## Implementation notes
 
@@ -251,6 +255,99 @@ theorem boundaryFace_comp_boundaryInclusion (h : t.IsFace k t') (h' : t' ∈ W.s
   rw [boundaryFace_of_mem h h', Category.assoc, Category.assoc, ι_boundaryInclusion,
     totalMap_face_top]
   simp
+
+omit [HasZeroMorphisms C] in
+/-- The colimit injection at a boundary stratum `s` is the map along the merge `s.merge i`, a
+boundary stratum `s'`, followed by the colimit injection at `s'`. -/
+private lemma mergeMap_comp_ι {s s' : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
+    (hs' : s' ∈ W.boundaryStrata empty t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m)
+    (e : s.merge i h₀ h₁ = s') :
+    W.mergeMap s i h₀ h₁ ≫ eqToHom (congrArg W.totalObj e) ≫
+        colimit.ι (W.boundaryDiagram empty t) ⟨s', hs'⟩ =
+      colimit.ι (W.boundaryDiagram empty t) ⟨s, hs⟩ := by
+  subst e
+  let f : (⟨s, hs⟩ : W.boundaryStrata empty t) ⟶ ⟨_, hs'⟩ := homOfLE (s.le_merge i h₀ h₁)
+  rw [eqToHom_refl, Category.id_comp, ← stratumMap_merge]
+  exact colimit.w (W.boundaryDiagram empty t) f
+
+omit [HasZeroMorphisms C] in
+/-- Colimit injections at equal boundary strata agree, up to the identification of their
+objects. -/
+private lemma eqToHom_comp_ι {X : C} {s s' : Stratum t} (e : s = s')
+    (hs : s ∈ W.boundaryStrata empty t) (hs' : s' ∈ W.boundaryStrata empty t)
+    (p : X = W.totalObj s) (p' : X = W.totalObj s') :
+    eqToHom p ≫ colimit.ι (W.boundaryDiagram empty t) ⟨s, hs⟩ =
+      eqToHom p' ≫ colimit.ι (W.boundaryDiagram empty t) ⟨s', hs'⟩ := by
+  subst e
+  rfl
+
+/-- Associativity of the maps into the boundary colimit: for the two ways of writing `t` as a
+product of `t₁`, `t₂` and `t₃`, all in the support of `W`, the product map `W.prod h₁₂` followed
+by `W.boundaryProd empty h` agrees, up to the associator, with the product map `W.prod h₂₃`
+followed by `W.boundaryProd empty h'`. Both factor through the colimit injection at the boundary
+stratum of codimension two whose factors are `t₁`, `t₂` and `t₃`. -/
+@[reassoc]
+theorem boundaryProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : t₁₂.IsProd t₁ t₂)
+    (h : t.IsProd t₁₂ t₃) (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃)
+    (hm₁ : t₁ ∈ W.support empty) (hm₂ : t₂ ∈ W.support empty) (hm₃ : t₃ ∈ W.support empty) :
+    (W.prod h₁₂ ▷ W.obj t₃) ≫ W.boundaryProd empty h =
+      (α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.prod h₂₃) ≫ W.boundaryProd empty h' := by
+  have hm₁₂ := W.prod_mem_support empty h₁₂ hm₁ hm₂
+  have hm₂₃ := W.prod_mem_support empty h₂₃ hm₂ hm₃
+  -- the boundary stratum with the factors `t₁`, `t₂`, `t₃`, written in both ways
+  let s₀ := Stratum.prod h (Stratum.prod h₁₂ (Stratum.top t₁) (Stratum.top t₂)) (Stratum.top t₃)
+  let s₀' := Stratum.prod h' (Stratum.top t₁) (Stratum.prod h₂₃ (Stratum.top t₂) (Stratum.top t₃))
+  have hs : s₀ = s₀' := Stratum.prod_assoc h₁₂ h h₂₃ h' _ _ _
+  have hs₀ : s₀ ∈ W.boundaryStrata empty t := mem_boundaryStrata_iff.2
+    ⟨W.prod_mem_strata h (W.prod_mem_strata h₁₂ (top_mem_strata_iff.2 hm₁)
+      (top_mem_strata_iff.2 hm₂)) (top_mem_strata_iff.2 hm₃), fun e ↦ by
+      simpa [s₀, Stratum.codim_prod] using congrArg Stratum.codim e⟩
+  have hs₀' : s₀' ∈ W.boundaryStrata empty t := hs ▸ hs₀
+  have e₁ : s₀.merge 1 one_pos (by simp [s₀]) =
+      Stratum.prod h (Stratum.top t₁₂) (Stratum.top t₃) := by
+    rw [Stratum.merge_prod_left h _ _ 1 one_pos (by simp), Stratum.merge_prod_top]
+  have e₂ : s₀'.merge ((Stratum.top t₁).m + 1) (by omega) (by simp [s₀']) =
+      Stratum.prod h' (Stratum.top t₁) (Stratum.top t₂₃) := by
+    rw [Stratum.merge_prod_right h' _ _ 1 one_pos (by simp), Stratum.merge_prod_top]
+  have p₀ : W.obj t₁ ⊗ W.obj t₂ ⊗ W.obj t₃ ⊗ 𝟙_ C = W.totalObj s₀ := by
+    rw [totalObj_def, Stratum.factors_prod, Stratum.factors_prod, Stratum.factors_top,
+      Stratum.factors_top, Stratum.factors_top]
+    rfl
+  have p₀' : W.obj t₁ ⊗ W.obj t₂ ⊗ W.obj t₃ ⊗ 𝟙_ C = W.totalObj s₀' := p₀.trans (by rw [hs])
+  calc _ = (α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ _).inv) ≫ eqToHom p₀ ≫
+        colimit.ι (W.boundaryDiagram empty t) ⟨s₀, hs₀⟩ := by
+        rw [boundaryProd_of_mem h hm₁₂ hm₃,
+          ← mergeMap_comp_ι hs₀ (prod_top_mem_boundaryStrata h hm₁₂ hm₃) 1 one_pos _ e₁,
+          W.mergeMap_eq_listProdMap _ 1 one_pos _ h₁₂ (pre := []) (post := [t₃]) rfl
+            (by simp [s₀, Stratum.factors_prod, Stratum.factors_top])
+            (by rw [e₁]; simp [Stratum.factors_prod, Stratum.factors_top])]
+        simp only [listProdMap_nil, Category.assoc, eqToHom_trans_assoc]
+        -- the objects `listTensor W.obj l` of explicit lists are iterated tensor products
+        dsimp only [TauCeti.listTensor_cons, TauCeti.listTensor_nil, List.nil_append]
+        simp only [eqToHom_refl, Category.id_comp]
+        have hnat : W.prod h₁₂ ▷ W.obj t₃ ≫ W.obj t₁₂ ◁ (ρ_ (W.obj t₃)).inv =
+            (α_ _ _ _).hom ≫ W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ (W.obj t₃)).inv ≫ (α_ _ _ _).inv ≫
+              W.prod h₁₂ ▷ (W.obj t₃ ⊗ 𝟙_ C) := by
+          monoidal
+        rw [reassoc_of% hnat]
+    _ = (α_ _ _ _).hom ≫ (W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ _).inv) ≫ eqToHom p₀' ≫
+        colimit.ι (W.boundaryDiagram empty t) ⟨s₀', hs₀'⟩ := by
+      rw [eqToHom_comp_ι hs hs₀ hs₀' p₀ p₀']
+    _ = _ := by
+        rw [boundaryProd_of_mem h' hm₁ hm₂₃,
+          ← mergeMap_comp_ι hs₀' (prod_top_mem_boundaryStrata h' hm₁ hm₂₃) _ _ _ e₂,
+          W.mergeMap_eq_listProdMap _ _ _ _ h₂₃ (pre := [t₁]) (post := []) (by simp)
+            (by simp [s₀', Stratum.factors_prod, Stratum.factors_top])
+            (by rw [e₂]; simp [Stratum.factors_prod, Stratum.factors_top])]
+        simp only [listProdMap_nil, listProdMap_cons, Category.assoc, eqToHom_trans_assoc]
+        -- the objects `listTensor W.obj l` of explicit lists are iterated tensor products
+        dsimp only [TauCeti.listTensor_cons, TauCeti.listTensor_nil, List.nil_append,
+          List.cons_append]
+        simp only [eqToHom_refl, Category.id_comp, MonoidalCategory.whiskerLeft_comp_assoc]
+        have hnat : W.obj t₁ ◁ W.obj t₂ ◁ (ρ_ (W.obj t₃)).inv ≫ W.obj t₁ ◁ (α_ _ _ _).inv ≫
+            W.obj t₁ ◁ W.prod h₂₃ ▷ 𝟙_ C = W.obj t₁ ◁ W.prod h₂₃ ≫ W.obj t₁ ◁ (ρ_ _).inv := by
+          monoidal
+        rw [reassoc_of% hnat]
 
 end ProdFace
 
@@ -654,6 +751,32 @@ theorem cylinderProd_of_notMem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
 theorem cylinderFace_of_notMem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
     (h' : t' ∉ (M.extend hS).support IsZero) : f.cylinderFace hS t hT h = 0 := by
   rw [cylinderFace_def, FlowModule.boundaryFace_of_notMem h h', zero_comp]
+
+/-- Associativity of the product maps into the new triple `t` in one step of the cofibrant
+replacement: for the two ways of writing `t` as a product of `t₁`, `t₂` and `t₃`, the product
+map of the extension by zero of `M` on `t₁, t₂` followed by `Hom.cylinderProd` agrees, up to the
+associator, with its product map on `t₂, t₃` followed by `Hom.cylinderProd`. Where one of
+`t₁`, `t₂`, `t₃` lies off the support of the extension, its object is zero, and so are both
+sides. -/
+theorem cylinderProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : t₁₂.IsProd t₁ t₂)
+    (h : t.IsProd t₁₂ t₃) (h₂₃ : t₂₃.IsProd t₂ t₃) (h' : t.IsProd t₁ t₂₃) :
+    ((M.extend hS).prod h₁₂ ▷ (M.extend hS).obj t₃) ≫ f.cylinderProd hS t hT h =
+      (α_ _ _ _).hom ≫ ((M.extend hS).obj t₁ ◁ (M.extend hS).prod h₂₃) ≫
+        f.cylinderProd hS t hT h' := by
+  by_cases hm : t₁ ∈ (M.extend hS).support IsZero ∧ t₂ ∈ (M.extend hS).support IsZero ∧
+      t₃ ∈ (M.extend hS).support IsZero
+  · rw [cylinderProd_def, cylinderProd_def,
+      FlowModule.boundaryProd_assoc_assoc h₁₂ h h₂₃ h' hm.1 hm.2.1 hm.2.2]
+  · have hz {u : Triple P} (hu : u ∉ (M.extend hS).support IsZero) :
+        IsZero ((M.extend hS).obj u) :=
+      not_not.1 fun hu' ↦ hu ((M.extend hS).subset_support IsZero hu')
+    have : IsZero (((M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂) ⊗ (M.extend hS).obj t₃) := by
+      rcases not_and_or.1 hm with h₁ | hm
+      · exact (tensorRight _).map_isZero ((tensorRight _).map_isZero (hz h₁))
+      rcases not_and_or.1 hm with h₂ | h₃
+      · exact (tensorRight _).map_isZero ((tensorLeft _).map_isZero (hz h₂))
+      · exact (tensorLeft _).map_isZero (hz h₃)
+    exact this.eq_of_src _ _
 
 end PartialFlowModule.Hom
 
