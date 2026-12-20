@@ -557,17 +557,17 @@ lines; the issues may move a declaration to the file of its topic.
 6. Same file: `orientationSheafBoundaryMap`, the isomorphism of step 5
    followed by the map of step 3, with `orientationSheafBoundaryMap_def`,
    and the lemma on germs `orientationSheafBoundaryMap_germ`: for `z ∈ ∂M`,
-   a collar `c` of an open `D ⊆ ∂M` with `z ∈ D` whose points of positive
-   depth are interior, and a section `s` over an open `U ⊇ σ`, the germ at
-   `z` of the image of `s`, read in $H_n(D,D\setminus z)$, is the inverse
-   of `collarSegmentTripleInnerMap` applied to the connecting morphism of
-   `collarSegmentTriple` on the value of `s` at $p$ in
-   $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
+   a collar `c` of a neighbourhood `D` of `z` in `∂M` whose points of
+   positive depth are interior, and a section `s` over an open `U ⊇ σ`, the
+   germ at `z` of the image of `s`, in $H_n(\partial M,\partial M\setminus z)$,
+   is the inverse of `localHomologyCollarSuspensionIso` applied to the
+   value of `s` at $p$ in $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
    `orientationSheafInteriorStalkIso` and excision, as in
    `orientationSheafRelBoundaryStalkIso`), by step 1's collar lemma.
 
-**The lemma on germs is stated through the triple, not through
-`TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
+**The lemma on germs is stated through the collar suspension
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Boundary/Triple.lean`,
+not through `TauCeti.IsCollar.localHomologySuccIso`**, which #18583 named. At the pinned
 commit Tau Ceti keeps the lemma that unfolds the suspension private
 (`localHomologySuccIso_hom`), so outside its file the suspension is known
 only on restrictions of classes of $H_{k+1}(X,\partial X)$ for a collar of
