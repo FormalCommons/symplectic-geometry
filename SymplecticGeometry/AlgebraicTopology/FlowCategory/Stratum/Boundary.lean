@@ -1,0 +1,153 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Support
+import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
+import SymplecticGeometry.Order.WellFoundedSet
+
+/-!
+# Boundary strata of a flow module, and the order of factors
+
+For a flow module `W`, a predicate `empty` on the objects of its category and a triple `t`, the
+boundary strata of `W` at `t` are the strata of `W` at `t` other than the top stratum; the
+boundary colimit of `W` at `t` is taken over them [Pardon2016, §7.4]. A triple `t'` precedes `t`
+in the order of factors of `W` when it is a factor of a boundary stratum of `W` at `t`. Both the
+cofibrant replacement of a flow module and the flow category diagrams are built by recursion
+along this order [Pardon2016, §7.4].
+
+## Main definitions and results
+
+* `FlowModule.boundaryStrata W empty t`: the strata of `W` at `t` other than the top stratum;
+  `FlowModule.boundaryStrata_eq_empty_of_notMem`: there are none at a triple outside the support.
+* `FlowModule.factorLT W empty t' t`: `t'` is a factor of a boundary stratum of `W` at `t`.
+  `FlowModule.factorLT_of_mem_factors` and `FlowModule.factorLT_factor` give it for the factors
+  of a boundary stratum.
+* `FlowModule.factorLT_trans`: the order is transitive, by refining a boundary stratum at one of
+  its factors (`FlowModule.exists_le_factors_eq_mem_strata`).
+* `FlowModule.factorLT_irrefl`: it is irreflexive, since a factor of a stratum other than the top
+  one is smaller in the lexicographic order of dimension and `a q - a p`
+  (`FlowModule.toLex_lt_of_factorLT`); so it is a strict order.
+* `FlowModule.wellFounded_factorLT`: when `W` has finitely many strata at every triple, the order
+  is well-founded, as every triple then has finitely many predecessors
+  (`FlowModule.finite_setOf_factorLT`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*, Geom. Topol. 20 (2016), 779–1034][Pardon2016]
+-/
+
+public section
+
+open CategoryTheory
+
+universe v u
+
+namespace SymplecticGeometry
+
+namespace FlowModule
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
+  [MonoidalCategory C] (W : FlowModule P C) (empty : C → Prop) (t : Triple P)
+
+/-! ### Boundary strata -/
+
+/-- The boundary strata of a flow module `W` at a triple `t`: the strata of `W` at `t`, those
+whose factors lie in the support of `W`, other than the top stratum of `t`. -/
+def boundaryStrata : Set (Stratum t) :=
+  {s | s ∈ W.strata empty t ∧ s ≠ Stratum.top t}
+
+variable {W empty t} in
+/-- A stratum is a boundary stratum of `W` when it is a stratum of `W` other than the top one. -/
+lemma mem_boundaryStrata_iff {s : Stratum t} :
+    s ∈ W.boundaryStrata empty t ↔ s ∈ W.strata empty t ∧ s ≠ Stratum.top t := Iff.rfl
+
+variable {W empty t} in
+/-- A flow module has no boundary strata at a triple outside its support. -/
+theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
+    W.boundaryStrata empty t = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ hs ↦ by
+    simpa [strata_eq_empty_iff.2 ht] using (mem_boundaryStrata_iff.1 hs).1
+
+/-! ### The order of factors -/
+
+section FactorLT
+
+variable {W empty t} {t' t'' : Triple P}
+
+variable (W empty) in
+/-- The order on triples by factors of boundary strata: `t'` precedes `t` when `t'` is a factor
+of a boundary stratum of `W` at `t`, a stratum of `W` at `t` other than the top stratum. These
+are the triples whose objects make up the boundary colimit of `W` at `t` [Pardon2016, §7.4]. -/
+def factorLT (t' t : Triple P) : Prop :=
+  ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors
+
+variable (W empty) in
+lemma factorLT_def (t' t : Triple P) :
+    W.factorLT empty t' t ↔ ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors := Iff.rfl
+
+/-- Every factor of a boundary stratum of `W` at `t` precedes `t`. -/
+lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
+    (ht' : t' ∈ s.factors) : W.factorLT empty t' t :=
+  ⟨s, hs, ht'⟩
+
+/-- The `i`-th factor of a boundary stratum of `W` at `t` precedes `t`. -/
+lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :
+    W.factorLT empty (s.factor i) t :=
+  factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
+
+/-- The relation `FlowModule.factorLT W empty` is transitive: refining a boundary stratum of `t`
+at a factor `t'` by a boundary stratum of `t'` gives a boundary stratum of `t` that has the
+factors of both. -/
+lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t' t) :
+    W.factorLT empty t'' t := by
+  obtain ⟨s', hs', ht''⟩ := h₁
+  obtain ⟨s, hs, ht'⟩ := h₂
+  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
+  obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
+  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
+
+/-- A triple that precedes `t` is smaller in the lexicographic order on the dimension of the
+simplex and then the difference `a q - a p` of the actions. -/
+lemma toLex_lt_of_factorLT (h : W.factorLT empty t' t) :
+    toLex (t'.n, P.a t'.q - P.a t'.p) < toLex (t.n, P.a t.q - P.a t.p) := by
+  obtain ⟨s, hs, ht'⟩ := h
+  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
+  exact s.toLex_factor_lt hs.2 i
+
+variable (W empty t) in
+/-- No triple precedes itself in the order of factors. -/
+lemma factorLT_irrefl : ¬W.factorLT empty t t :=
+  fun h ↦ lt_irrefl _ (toLex_lt_of_factorLT h)
+
+instance : IsStrictOrder (Triple P) (W.factorLT empty) where
+  irrefl := factorLT_irrefl W empty
+  trans _ _ _ := factorLT_trans
+
+variable (t) in
+/-- A triple at which `W` has finitely many strata has finitely many predecessors in the order
+of factors, as each stratum has finitely many factors. -/
+lemma finite_setOf_factorLT (h : (W.strata empty t).Finite) :
+    {t' | W.factorLT empty t' t}.Finite := by
+  refine (h.biUnion fun s _ ↦ s.factors.finite_toSet).subset ?_
+  rintro t' ⟨s, hs, ht'⟩
+  exact Set.mem_biUnion hs.1 ht'
+
+variable (W empty) in
+/-- The order of factors of a flow module with finitely many strata at every triple is
+well-founded. -/
+theorem wellFounded_factorLT (h : ∀ t, (W.strata empty t).Finite) :
+    WellFounded (W.factorLT empty) :=
+  .of_finite_setOf_rel fun t ↦ finite_setOf_factorLT t (h t)
+
+end FactorLT
+
+end FlowModule
+
+end SymplecticGeometry
+
+end
