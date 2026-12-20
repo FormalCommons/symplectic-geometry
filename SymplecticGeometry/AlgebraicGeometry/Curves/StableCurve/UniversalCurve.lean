@@ -352,17 +352,17 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   have key (z : GluedCurve C.data) : (C.addMark z).crossRatios p =
       OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
         (C.pointToward v (q 2)) (C.pointTowardPoint v z) := by
-    have hf : (fun m ↦ (p m).elim (C.pointTowardPoint v z) (C.pointToward v)) =
-        ![C.pointToward v (q 0), C.pointToward v (q 1), C.pointToward v (q 2),
-          C.pointTowardPoint v z] := by
-      funext m
-      fin_cases m <;> simp [hp]
-    have hinj : InjOn (fun m ↦ (p m).elim (C.pointTowardPoint v z) (C.pointToward v)) {3}ᶜ := by
-      rw [hf]
-      intro a ha b hb hab
-      fin_cases a <;> fin_cases b <;> simp_all
-    rw [crossRatios_addMark C z hinj, hf, OnePoint.crossRatioExtend_of_pairwise_ne h01 h02 h12]
-    simp
+    obtain ⟨g, hg⟩ := C.exists_pointToward_addMark z
+    have e0 : (C.addMark z).pointToward (g v) (p 0) = C.pointToward v (q 0) := by
+      simpa [hp] using (hg v).2 (q 0)
+    have e1 : (C.addMark z).pointToward (g v) (p 1) = C.pointToward v (q 1) := by
+      simpa [hp] using (hg v).2 (q 1)
+    have e2 : (C.addMark z).pointToward (g v) (p 2) = C.pointToward v (q 2) := by
+      simpa [hp] using (hg v).2 (q 2)
+    have e3 : (C.addMark z).pointToward (g v) (p 3) = C.pointTowardPoint v z := by
+      simpa [hp] using (hg v).1
+    rw [crossRatios_eq_crossRatio (C := C.addMark z) (q := p) (v := g v) (by rwa [e0, e1])
+      (by rwa [e0, e2]) (by rwa [e1, e2]), e0, e1, e2, e3]
   exact (OnePoint.crossRatio_bijective ⟨h01, h02, h12⟩).injective
     ((key x).symm.trans ((congrFun hxy p).trans (key y)))
 
@@ -370,22 +370,22 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
 of spheres `C`, it sends a point `x` of the glued curve to the point of the space of stable curves
 of the tree `C.addMark x` with the new mark at `x`; this point lies over the point of `C`
 (`proj_toModuli_addMark`). It is injective (`toFiber_injective`). -/
-def toFiber (hC : C.IsStable) (h : 3 ≤ Fintype.card L) (x : GluedCurve C.data) :
-    proj h ⁻¹' {C.toModuli hC} :=
-  ⟨(C.addMark x).toModuli (hC.addMark x), proj_toModuli_addMark hC x h⟩
+def toFiber (hC : C.IsStable) (x : GluedCurve C.data) :
+    proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
+  ⟨(C.addMark x).toModuli (hC.addMark x), proj_toModuli_addMark hC x _⟩
 
 /-- The value of `toFiber`: the point of the tree with the new mark at `x`. -/
 @[simp]
-theorem coe_toFiber (hC : C.IsStable) (h : 3 ≤ Fintype.card L) (x : GluedCurve C.data) :
-    (toFiber hC h x : Moduli (Option L)) = (C.addMark x).toModuli (hC.addMark x) :=
+theorem coe_toFiber (hC : C.IsStable) (x : GluedCurve C.data) :
+    (toFiber hC x : Moduli (Option L)) = (C.addMark x).toModuli (hC.addMark x) :=
   (rfl)
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is injective.** -/
-theorem toFiber_injective (hC : C.IsStable) (h : 3 ≤ Fintype.card L) :
-    Function.Injective (toFiber hC h) := fun x y hxy ↦ by
+theorem toFiber_injective (hC : C.IsStable) :
+    Function.Injective (toFiber hC) := fun x y hxy ↦ by
   refine eq_of_crossRatios_addMark_eq hC ?_
-  rw [← coe_toModuli _ (hC.addMark x), ← coe_toModuli _ (hC.addMark y), ← coe_toFiber hC h,
-    ← coe_toFiber hC h, hxy]
+  rw [← coe_toModuli _ (hC.addMark x), ← coe_toModuli _ (hC.addMark y), ← coe_toFiber hC,
+    ← coe_toFiber hC, hxy]
 
 /-! ### The image of the new mark under the contraction -/
 
