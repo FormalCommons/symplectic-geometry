@@ -17,6 +17,8 @@ that miss `k`, and that each of them comes from a single stratum of `t'`.
 
 ## Main definitions and results
 
+* `Stratum.val_j_face_ne`, `Stratum.notMem_vertices_face`: a stratum `s.face h` does not keep the
+  vertex `k`.
 * `Stratum.unface h s hs`: for a stratum `s` of `t` none of whose vertices is `k`, the stratum
   of `t'` with the same cut points and generators, whose vertices are those of `s` pulled back
   along `h.emb` by its left inverse `h.unemb`.
@@ -64,6 +66,12 @@ lemma val_j_face_ne (s : Stratum t') (x : Fin ((s.face h).ℓ + 1)) :
     ((s.face h).j x : ℕ) ≠ k := by
   have : (s.face h).j x ∈ Set.range h.emb := ⟨_, (j_face h s x).symm⟩
   rwa [h.range_emb] at this
+
+/-- A stratum given by a face map at `k` does not keep the vertex `k`. -/
+lemma notMem_vertices_face (s : Stratum t') :
+    (⟨k, by have := h.lt_n; omega⟩ : Fin (t.n + 1)) ∉ (s.face h).vertices := by
+  rw [vertices_def]
+  exact fun ⟨x, hx⟩ ↦ val_j_face_ne h s x (congrArg Fin.val hx)
 
 variable {h} {s : Stratum t} (hs : ∀ x, (s.j x : ℕ) ≠ k)
 

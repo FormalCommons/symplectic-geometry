@@ -64,9 +64,10 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 -- apply at the type `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell.lean`. `coe_prod` is not
 -- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
 -- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
--- give the coordinates of the images instead, and `prod_apply_prod_apply` composes two products
--- applied in turn; with `self_trans_symm`, `symm_trans_self` and `refl_prod_refl` it closes the
--- round trips in the forms that `prod_symm` and `symm_symm` leave, and with the `*_cancel_right`
+-- give the coordinates of the images instead, and `prod_apply_prod_apply` and `prod_comp_prod`
+-- compose two products applied in turn and as functions; with `self_trans_symm`, `symm_trans_self`
+-- and `refl_prod_refl` they close the round trips in the forms that `prod_symm` and `symm_symm`
+-- leave, such as `⇑(f.prod g).symm ∘ ⇑(f.prod g) = id`, and with the `*_cancel_right`
 -- lemmas the nested ones, such as `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
@@ -136,6 +137,13 @@ composites. -/
 theorem prod_apply_prod_apply (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'')
     (p : X.prod Y) : f'.prod g' (f.prod g p) = (f.trans f').prod (g.trans g') p := by
   rw [← trans_apply, prod_trans]
+
+/-- The composite of two products of isomorphisms of cells, as functions, is the product of the
+composites. -/
+@[simp]
+theorem prod_comp_prod (f : Iso X X') (g : Iso Y Y') (f' : Iso X' X'') (g' : Iso Y' Y'') :
+    ⇑(f'.prod g') ∘ ⇑(f.prod g) = ⇑((f.trans f').prod (g.trans g')) := by
+  rw [← prod_trans, coe_trans]
 
 end Iso
 

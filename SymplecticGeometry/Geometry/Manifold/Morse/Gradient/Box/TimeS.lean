@@ -49,7 +49,8 @@ those of Tau Ceti's `ContinuousLinearMap.expEquiv`
 and its unstable counterpart), and
 `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap`, whose threshold on `η`
 does not depend on `s`, gives the box estimates. For the reversed flow, the same holds with
-`t = -s` and the two factors exchanged.
+`t = -s` and the two factors exchanged
+(`SymplecticGeometry.exists_boxEstimates_swap_of_approximatesLinearOn_prodMap`).
 
 The forward estimates need `Eᵤ ≠ 0`, that is, a positive Morse index, and the reversed ones
 `Eₛ ≠ 0`, that is, a Morse index less than the dimension: on the zero space `‖B⁻¹‖₊⁻¹ = 0`, and
@@ -337,8 +338,8 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
         FlowBoxEstimates (fun t (p : Eᵤ × Eₛ) ↦ (Φ (-t) p.swap).swap) r S := by
   intro Eₛ Eᵤ hEₛ hEᵤ S hS
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
-    (Eₛ := Eᵤ) (Eᵤ := Eₛ) hα hS
+  obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_swap_of_approximatesLinearOn_prodMap
+    (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
   replace hEₛ := coe_eq_range_of_eq_map hEₛ
@@ -358,18 +359,10 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
         rw [ContinuousLinearEquiv.coe_coe, hSₜ, tangentSpaceCastModel_symm_apply,
           tangentSpaceCastModel_apply, neg_smul, neg_neg])
   rw [← Real.exp_neg, neg_neg] at hB
-  -- The conjugate by `Prod.swap` approximates `Tₜ × Sₜ`.
   have hF := happ' r hr (Φ (-s)) (hΦ s hs₁)
   rw [abs_neg, abs_of_pos hs₁.1] at hF
-  have hsw (z : Eₛ × Eᵤ) : ‖z.swap‖ = ‖z‖ := by simp [Prod.norm_def, max_comm]
-  have hF' : ApproximatesLinearOn (fun p : Eᵤ × Eₛ ↦ (Φ (-s) p.swap).swap)
-      ((Tₜ : Eᵤ →L[ℝ] Eᵤ).prodMap (Sₜ : Eₛ →L[ℝ] Eₛ))
-      (closedBall (0 : Eᵤ) r ×ˢ closedBall (0 : Eₛ) r) (η₀ * s.toNNReal) := fun x hx y hy ↦ by
-    have := hF x.swap ⟨hx.2, hx.1⟩ y.swap ⟨hy.2, hy.1⟩
-    rw [← hsw, ← hsw (x.swap - y.swap)] at this
-    exact this
-  obtain ⟨k', m', ε', h₁, h₂, h₃, h₄, h₅⟩ := hbox η₀ le_rfl s hs₁ r _ Tₜ Sₜ hL hB hF'
-    (fun y hy ↦ hΦu s hs₁ y hy) (fun x hx ↦ hΦs s hs₁ x hx)
+  obtain ⟨k', m', ε', h₁, h₂, h₃, h₄, h₅⟩ := hbox η₀ le_rfl s hs₁ r _ Sₜ Tₜ hL hB hF
+    (hΦu s hs₁) (hΦs s hs₁)
   exact ⟨k', m', ε', Sₜ, h₁, h₂, h₃, h₄, h₅⟩
 
 end SymplecticGeometry
