@@ -18,7 +18,11 @@ form.
 For a partial homeomorphism `e` that is differentiable with differentiable inverse, Mathlib's
 `OpenPartialHomeomorph.MDifferentiable.mfderiv` packages its derivative at a point `x` of its
 source as a continuous linear equivalence. This file states what that equivalence and its inverse
-are as maps: the derivative of `e` at `x`, and the derivative of `e.symm` at `e x`.
+are as maps: the derivative of `e` at `x`, and the derivative of `e.symm` at `e x`. From this it
+describes how the derivative of `e.symm` acts on subspaces. That proof adapts the one of Tau
+Ceti's `PartialDiffeomorph.map_mfderiv_eq_comap_mfderivWithin_symm`
+(`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`) from `C^n` partial diffeomorphisms to
+partial homeomorphisms that are only differentiable with differentiable inverse.
 
 ## Main results
 
@@ -27,6 +31,8 @@ are as maps: the derivative of `e` at `x`, and the derivative of `e.symm` at `e 
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv`: the equivalence is the derivative of `e`.
 * `OpenPartialHomeomorph.MDifferentiable.coe_mfderiv_symm`: its inverse is the derivative of
   `e.symm`.
+* `OpenPartialHomeomorph.MDifferentiable.map_mfderiv_symm_eq_comap_mfderiv`: the derivative of
+  `e.symm` carries a subspace onto the preimage of that subspace under the derivative of `e`.
 -/
 
 public section
@@ -59,6 +65,21 @@ theorem coe_mfderiv : ⇑(he.mfderiv hx) = mfderiv I I' e x := (rfl)
 `e.symm` at `e x`. -/
 @[simp]
 theorem coe_mfderiv_symm : ⇑(he.mfderiv hx).symm = mfderiv I' I e.symm (e x) := (rfl)
+
+include he in
+/-- If `e` is differentiable with differentiable inverse and `z` lies in its target, the
+derivative of `e.symm` at `z` carries a subspace `V` onto the preimage of `V` under the derivative
+of `e` at `e.symm z`: the two derivatives are inverse to each other. -/
+theorem map_mfderiv_symm_eq_comap_mfderiv {z : M'} (hz : z ∈ e.target) (V : Submodule 𝕜 E') :
+    V.map ((mfderiv I' I e.symm z).toLinearMap : E' →ₗ[𝕜] E) =
+      V.comap ((mfderiv I I' e (e.symm z)).toLinearMap : E →ₗ[𝕜] E') := by
+  have hx := e.map_target hz
+  have h₁ := (he.mfderiv hx).apply_symm_apply
+  have h₂ := (he.mfderiv hx).symm_apply_apply
+  rw [he.coe_mfderiv, he.coe_mfderiv_symm, e.right_inv hz] at h₁ h₂
+  refine le_antisymm ?_ fun w hw ↦ ⟨mfderiv I I' e (e.symm z) w, hw, h₂ w⟩
+  rintro _ ⟨v, hv, rfl⟩
+  exact Submodule.mem_comap.2 ((h₁ v).symm ▸ hv)
 
 end OpenPartialHomeomorph.MDifferentiable
 
