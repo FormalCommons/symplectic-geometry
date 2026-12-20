@@ -106,10 +106,7 @@ theorem symm_restrict_e_val (y : Realization (s.restrict P hP A hA).K) :
     (s.e.symm ((s.restrict P hP A hA).e y).val).val =
       Finsupp.mapDomain (Subtype.val : P.vertices → s.ι) y.val := by
   rw [coe_restrict_e_apply, Homeomorph.symm_apply_apply]
-  exact (congrArg Subtype.val
-    (PreAbstractSimplicialComplex.coe_realizationHomeomorphPolyhedron_apply hP y)).trans
-      (((PreAbstractSimplicialComplex.verticesInclusion hP).realizationMap_val y).trans
-        (by rw [PreAbstractSimplicialComplex.coe_verticesInclusion]))
+  exact PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron_val hP y
 
 /-- **The barycentric coordinates of the restriction.** Pushed forward along the inclusion of
 vertices, the barycentric coordinates of a point `x` of `A` for the restriction of `s` are those

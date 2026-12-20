@@ -110,20 +110,20 @@ variable {α β : Type*} [LinearOrder α] [LinearOrder β]
 omit [LinearOrder α] in
 /-- On a pre-complex `K` with finitely many vertices, each set in the support of the function
 that is `1` on each vertex is a vertex of `K`. -/
-theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : {v | {v} ∈ K}.Finite)
+theorem mem_and_card_of_mem_support_singletonIndicator (hKfin : K.vertices.Finite)
     {s : Finset α} (hs : s ∈ (singletonIndicator hKfin.toFinset).support) : s ∈ K ∧ #s = 1 := by
   rw [support_singletonIndicator, mem_map] at hs
   obtain ⟨v, hv, rfl⟩ := hs
-  exact ⟨hKfin.mem_toFinset.1 hv, card_singleton v⟩
+  exact ⟨mem_vertices.1 (hKfin.mem_toFinset.1 hv), card_singleton v⟩
 
 omit [LinearOrder α] in
 /-- On a pre-complex `K` with finitely many vertices, the function that is `1` on each vertex
 takes the value `1` at each face of `K` with one element. -/
-theorem singletonIndicator_toFinset_apply_of_mem (hKfin : {v | {v} ∈ K}.Finite) {s : Finset α}
+theorem singletonIndicator_toFinset_apply_of_mem (hKfin : K.vertices.Finite) {s : Finset α}
     (hsK : s ∈ K) (hs : #s = 1) : singletonIndicator hKfin.toFinset s = 1 := by
   classical
   obtain ⟨v, rfl⟩ := card_eq_one.1 hs
-  simp [hKfin.mem_toFinset.2 hsK]
+  simp [hKfin.mem_toFinset.2 (mem_vertices.2 hsK)]
 
 /-! ### The support and the coefficients of the signed staircase product -/
 
@@ -245,7 +245,7 @@ pure of dimension `p + 1`, gives one of the staircase product `K.orderedProdLex 
 on finite sets is the signed staircase product of the function that is `1` on each vertex of `K`
 and that of the orientation of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_left {p : ℕ}
-    (hK : K.IsPure 0) (hKfin : {v | {v} ∈ K}.Finite) (hL : L.IsPure (p + 1))
+    (hK : K.IsPure 0) (hKfin : K.vertices.Finite) (hL : L.IsPure (p + 1))
     {cL : OrderedSimplicialChain (addSingletons β L) ℤ (p + 1)}
     (hcL : L.IsCoherentOrientation p cL) :
     ∃ c, (K.orderedProdLex L).IsCoherentOrientation p c ∧
@@ -264,7 +264,7 @@ on finite sets is the signed staircase product of that of the orientation of `K`
 that is `1` on each vertex of `L`. -/
 theorem IsCoherentOrientation.exists_orderedProdLex_of_isPure_zero_right {m : ℕ}
     (hK : K.IsPure (m + 1)) {cK : OrderedSimplicialChain (addSingletons α K) ℤ (m + 1)}
-    (hcK : K.IsCoherentOrientation m cK) (hL : L.IsPure 0) (hLfin : {v | {v} ∈ L}.Finite) :
+    (hcK : K.IsCoherentOrientation m cK) (hL : L.IsPure 0) (hLfin : L.vertices.Finite) :
     ∃ c, (K.orderedProdLex L).IsCoherentOrientation m c ∧
       OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) c =
         staircaseProd (OrderedSimplicialChain.toFinsetFinsupp ℤ (m + 1) cK)

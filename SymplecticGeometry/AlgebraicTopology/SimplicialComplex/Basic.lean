@@ -15,6 +15,11 @@ import TauCeti.Data.Finset.Sort
 
 Supplementary API for Mathlib's abstract simplicial complexes.
 
+## Main definitions
+
+* `PreAbstractSimplicialComplex.vertices`: the vertices of a precomplex, the `v` with `{v}` a
+  face.
+
 ## Main results
 
 * `PreAbstractSimplicialComplex.mem_addSingletons`: the faces of
@@ -96,6 +101,28 @@ end AbstractSimplicialComplex.RealizationCell
 namespace PreAbstractSimplicialComplex
 
 variable {ι : Type*}
+
+/-! ### Vertices -/
+
+/-- The vertices of a precomplex: the `v` whose singleton is a face. -/
+def vertices (P : PreAbstractSimplicialComplex ι) : Set ι :=
+  {v | ({v} : Finset ι) ∈ P}
+
+/-- A vertex of a precomplex is a `v` whose singleton is a face. -/
+@[simp]
+theorem mem_vertices {P : PreAbstractSimplicialComplex ι} {v : ι} :
+    v ∈ P.vertices ↔ ({v} : Finset ι) ∈ P :=
+  Iff.rfl
+
+/-- A precomplex with fewer faces has fewer vertices. -/
+theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
+    P.vertices ⊆ Q.vertices :=
+  fun _ hv ↦ h hv
+
+/-- Every vertex of a face of `P` is a vertex of `P`. -/
+theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
+    (σ : Set ι) ⊆ P.vertices :=
+  fun _ hv ↦ singleton_mem_of_mem hσ hv
 
 /-- A finite set is a face of `addSingletons ι K` exactly when it is a face of `K` or a
 singleton. -/
