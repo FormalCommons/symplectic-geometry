@@ -15,6 +15,8 @@ public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
+import Mathlib.CategoryTheory.IsomorphismClasses
+import SymplecticGeometry.CategoryTheory.Conj
 
 /-!
 # Floer trajectories
@@ -42,17 +44,20 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   punctured domain to `M × S¹ × Δⁿ`.
 * `SymplecticGeometry.Floer.Trajectory.Iso`: the isomorphisms of trajectories, isomorphisms of
   their domains as trees of spheres with two marks (`SymplecticGeometry.StableCurve.TreeCurve.Iso`,
-  Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`, with their
-  identities, inverses and composites.
-* `SymplecticGeometry.Floer.Trajectory.isoSetoid`: isomorphism of trajectories, as a setoid.
+  Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`. They are the
+  arrows of a `CategoryTheory.Groupoid` instance on the trajectories of type `(σ, p, q)`, whose
+  identities, composites and inverses act on the domains by those of the isomorphisms of domains
+  (`SymplecticGeometry.Floer.Trajectory.domainIso_id`,
+  `SymplecticGeometry.Floer.Trajectory.domainIso_comp` and
+  `SymplecticGeometry.Floer.Trajectory.domainIso_inv`).
 * `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift`: the translation in `s` by which an
   isomorphism of trajectories acts on a cylinder.
 * `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
   the normalization of its domain by a value `y₀` at the points outside the punctured domain.
 * `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
   Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
-* `SymplecticGeometry.Floer.Trajectory.isoSelfEquivIsotropy`: the automorphisms of a trajectory
-  are that isotropy group.
+* `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy`: the automorphism group of a
+  trajectory in the groupoid is that isotropy group.
 * `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
   with `SymplecticGeometry.Floer.trajectoryModuli.mk`,
   `SymplecticGeometry.Floer.trajectoryModuli.ind` and
@@ -76,19 +81,27 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   (`SymplecticGeometry.Floer.Trajectory.Iso.snd_cylinderCoord_cylinderScaling`), and it carries
   the flow line and the map of the cylinder along. Identities, inverses and composites
   translate by `0`, by the negative and by the sum
-  (`SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_refl`,
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_symm` and
-  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_trans`).
+  (`SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_id`,
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_inv` and
+  `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_comp`).
 * `SymplecticGeometry.Floer.Trajectory.isotropy_normalizationMap_eq` and
   `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_isotropy`: the isotropy group, and so
   stability, does not depend on the value at the punctures.
-* `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_iso`: a trajectory is stable exactly
+* `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_aut`: a trajectory is stable exactly
   when it has finitely many automorphisms, the definition of stability in [Pardon2016],
   Definition 10.2.2.
 * `SymplecticGeometry.Floer.Trajectory.Iso.isStable_iff`: stability is invariant under
   isomorphism.
 * `SymplecticGeometry.Floer.trajectoryModuli.mk_eq_mk_iff`: two stable trajectories have the same
   class exactly when they are isomorphic.
+
+## Implementation notes
+
+The moduli space is the quotient by `CategoryTheory.isIsomorphicSetoid` of the groupoid, as the
+moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
+along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
+`SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
 
 ## References
 
@@ -98,7 +111,7 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 
 public noncomputable section
 
-open Set TauCeti
+open CategoryTheory Set TauCeti
 
 namespace SymplecticGeometry.Floer
 
@@ -405,11 +418,12 @@ theorem continuous_map : Continuous x.map := by
 
 /-! #### Isomorphisms of trajectories -/
 
-/-- **An isomorphism of Floer trajectories** `x ≅ y`: an isomorphism `ι` of their domains, as trees
-of spheres with the marks `x⁻` and `x⁺` (so `ι` carries `x⁻` to `x⁻` and `x⁺` to `x⁺`), such that
-`w_y ∘ ι = w_x` on the punctured domain, for the maps `w = (u, t, ℓ(s))` of the two trajectories
-(`Trajectory.map`). On the punctured domains, `ι` acts by the restriction of the homeomorphism of
-glued curves that it induces (`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
+/-- **An isomorphism of Floer trajectories** `x ⟶ y`, an arrow of the groupoid of trajectories: an
+isomorphism `ι` of their domains, as trees of spheres with the marks `x⁻` and `x⁺` (so `ι` carries
+`x⁻` to `x⁻` and `x⁺` to `x⁺`), such that `w_y ∘ ι = w_x` on the punctured domain, for the maps
+`w = (u, t, ℓ(s))` of the two trajectories (`Trajectory.map`). On the punctured domains, `ι`
+acts by the restriction of the homeomorphism of glued curves that it induces
+(`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
 is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` with no auxiliary
 marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's isotropy groups
 `NodalGluing.AuxiliaryAut.isotropy`. -/
@@ -433,77 +447,56 @@ theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
     y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
   rw [← fst_map, e.map_puncturedHomeomorph, fst_map]
 
-variable (x) in
-/-- The identity isomorphism of a trajectory. -/
-@[refl]
-protected def refl : x.Iso x where
-  domainIso := NodalGluing.AuxiliaryIso.refl _ _ _
-  map_puncturedHomeomorph w := by simp
+end Iso
 
-/-- The inverse of an isomorphism of trajectories. -/
-@[symm]
-protected def symm (e : x.Iso y) : y.Iso x where
-  domainIso := e.domainIso.symm
-  map_puncturedHomeomorph w := by simp [← e.map_puncturedHomeomorph]
+section Groupoid
 
-/-- The composite of two isomorphisms of trajectories. -/
-@[trans]
-protected def trans (e : x.Iso y) (e' : y.Iso z) : x.Iso z where
-  domainIso := e.domainIso.trans e'.domainIso
-  map_puncturedHomeomorph w := by simp
+variable {x} {y z : Trajectory σ p q}
 
-variable (x) in
-/-- The identity isomorphism of a trajectory acts on its domain by the identity. -/
-@[simp]
-theorem domainIso_refl : (Iso.refl x).domainIso = NodalGluing.AuxiliaryIso.refl _ _ _ :=
-  (rfl)
+/-- **The groupoid of Floer trajectories** of type `(σ, p, q)`: its arrows `x ⟶ y` are the
+isomorphisms of trajectories `Trajectory.Iso x y`. The identities, composites and inverses act on
+the domains by the identities, composites and inverses of the isomorphisms of domains
+(`domainIso_id`, `domainIso_comp`, `domainIso_inv`). -/
+instance : Groupoid.{0} (Trajectory σ p q) where
+  Hom := Iso
+  id x := ⟨NodalGluing.AuxiliaryIso.refl _ _ _, fun w ↦ by simp⟩
+  comp e e' := ⟨e.domainIso.trans e'.domainIso, fun w ↦ by simp⟩
+  inv e := ⟨e.domainIso.symm, fun w ↦ by simp [← e.map_puncturedHomeomorph]⟩
+  id_comp _ := Iso.ext (by simp)
+  comp_id _ := Iso.ext (by simp)
+  assoc _ _ _ := Iso.ext (by simp [NodalGluing.AuxiliaryIso.trans_assoc])
+  inv_comp _ := Iso.ext (by simp)
+  comp_inv _ := Iso.ext (by simp)
 
-/-- The inverse of an isomorphism of trajectories acts on the domains by the inverse. -/
-@[simp]
-theorem domainIso_symm (e : x.Iso y) : e.symm.domainIso = e.domainIso.symm :=
-  (rfl)
-
-/-- A composite of isomorphisms of trajectories acts on the domains by the composite. -/
-@[simp]
-theorem domainIso_trans (e : x.Iso y) (e' : y.Iso z) :
-    (e.trans e').domainIso = e.domainIso.trans e'.domainIso :=
-  (rfl)
-
-@[simp]
-theorem symm_symm (e : x.Iso y) : e.symm.symm = e := by
-  ext1
-  simp
-
-@[simp]
-theorem refl_trans (e : x.Iso y) : (Iso.refl x).trans e = e := by
-  ext1
-  simp
-
-@[simp]
-theorem trans_refl (e : x.Iso y) : e.trans (Iso.refl y) = e := by
-  ext1
-  simp
+/-- Two arrows of trajectories are equal when they act in the same way on the domains. -/
+@[ext]
+theorem hom_ext {e e' : x ⟶ y} (h : Iso.domainIso e = Iso.domainIso e') : e = e' :=
+  Iso.ext h
 
 variable (x) in
+/-- The identity of a trajectory acts on its domain by the identity. -/
 @[simp]
-theorem symm_refl : (Iso.refl x).symm = Iso.refl x := by
-  ext1
-  simp
+theorem domainIso_id : Iso.domainIso (𝟙 x) = NodalGluing.AuxiliaryIso.refl _ _ _ :=
+  (rfl)
 
+/-- A composite of arrows of trajectories acts on the domains by the composite. -/
 @[simp]
-theorem self_trans_symm (e : x.Iso y) : e.trans e.symm = Iso.refl x := by
-  ext1
-  simp
+theorem domainIso_comp (e : x ⟶ y) (e' : y ⟶ z) :
+    Iso.domainIso (e ≫ e') = (Iso.domainIso e).trans (Iso.domainIso e') :=
+  (rfl)
 
+/-- The inverse of an arrow of trajectories acts on the domains by the inverse. -/
 @[simp]
-theorem symm_trans_self (e : x.Iso y) : e.symm.trans e = Iso.refl y := by
-  ext1
-  simp
+theorem domainIso_inv (e : x ⟶ y) : Iso.domainIso (inv e) = (Iso.domainIso e).symm := by
+  rw [← Groupoid.inv_eq_inv]
+  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `domainIso` is the inverse.
+  rfl
 
-theorem trans_assoc {w : Trajectory σ p q} (e : x.Iso y) (e' : y.Iso z) (e'' : z.Iso w) :
-    (e.trans e').trans e'' = e.trans (e'.trans e'') := by
-  ext1
-  simp [NodalGluing.AuxiliaryIso.trans_assoc]
+end Groupoid
+
+namespace Iso
+
+variable {x} {y z : Trajectory σ p q}
 
 /-! #### On a cylinder, an isomorphism is a translation in `s` -/
 
@@ -512,7 +505,7 @@ coordinate `arg a / (2π)` of the unit `a = TrajectoryDomain.cylinderScaling e.d
 it dilates the `i`-th cylinder is `0` in `ℝ / ℤ`. The isomorphism of domains alone may rotate a
 cylinder; an isomorphism of trajectories also preserves the coordinate `t`, the second component
 of the maps `w`. -/
-theorem snd_cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+theorem snd_cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).2 = 0 := by
   have h := congrArg (fun w ↦ w.2.1) (e.map_puncturedHomeomorph (x.domain.cylinderPoint i 0))
   simp only [fst_snd_map, TrajectoryDomain.coe_puncturedHomeomorph_apply,
@@ -527,17 +520,17 @@ theorem snd_cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.lengt
 cylinder: the first cylindrical coordinate `log ‖a‖ / (2π)` of the unit `a` by which it dilates
 that cylinder (`TrajectoryDomain.cylinderScaling`). In the coordinates `(s, t)` the isomorphism is
 `(s, t) ↦ (s + cylinderShift e i, t)` (`puncturedHomeomorph_cylinderPoint`). -/
-def cylinderShift (e : x.Iso y) (i : Fin (x.domain.length + 1)) : ℝ :=
+def cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 1)) : ℝ :=
   (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1
 
-theorem cylinderShift_def (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+theorem cylinderShift_def (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     e.cylinderShift i =
       (Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ)).1 :=
   (rfl)
 
 /-- The cylindrical coordinates of the unit by which an isomorphism of trajectories dilates the
 `i`-th cylinder are `(cylinderShift e i, 0)`. -/
-theorem cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+theorem cylinderCoord_cylinderScaling (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     Complex.cylinderCoord (TrajectoryDomain.cylinderScaling e.domainIso i : ℂ) =
       (e.cylinderShift i, 0) :=
   Prod.ext (e.cylinderShift_def i).symm (e.snd_cylinderCoord_cylinderScaling i)
@@ -545,7 +538,7 @@ theorem cylinderCoord_cylinderScaling (e : x.Iso y) (i : Fin (x.domain.length + 
 /-- **On a cylinder, an isomorphism of trajectories is a translation in `s`.** It carries the
 point with coordinates `z = (s, t)` of the `i`-th cylinder of `x` to the point with coordinates
 `(s + cylinderShift e i, t)` of the `i`-th cylinder of `y`. -/
-theorem puncturedHomeomorph_cylinderPoint (e : x.Iso y) (i : Fin (x.domain.length + 1))
+theorem puncturedHomeomorph_cylinderPoint (e : x ⟶ y) (i : Fin (x.domain.length + 1))
     (z : ℝ × ℝ) :
     TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i z) =
       y.domain.cylinderPoint
@@ -565,24 +558,24 @@ theorem puncturedHomeomorph_cylinderPoint (e : x.Iso y) (i : Fin (x.domain.lengt
 
 /-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
 the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
-theorem cylinderShift_eq_fst_cylinderCoord (e : x.Iso y)
+theorem cylinderShift_eq_fst_cylinderCoord (e : x ⟶ y)
     (i : Fin (x.domain.length + 1)) :
     e.cylinderShift i = (y.domain.cylinderCoord
       (TrajectoryDomain.puncturedHomeomorph e.domainIso (x.domain.cylinderPoint i (0, 0)))).1 := by
   rw [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.cylinderCoord_cylinderPoint, zero_add]
 
 variable (x) in
-/-- The identity isomorphism of a trajectory translates each cylinder by `0`. -/
+/-- The identity of a trajectory translates each cylinder by `0`. -/
 @[simp]
-theorem cylinderShift_refl (i : Fin (x.domain.length + 1)) : (Iso.refl x).cylinderShift i = 0 := by
-  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_refl, TrajectoryDomain.puncturedHomeomorph_refl,
+theorem cylinderShift_id (i : Fin (x.domain.length + 1)) : cylinderShift (𝟙 x) i = 0 := by
+  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_id, TrajectoryDomain.puncturedHomeomorph_refl,
     Homeomorph.refl_apply, id_eq, TrajectoryDomain.cylinderCoord_cylinderPoint]
 
 /-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
 @[simp]
-theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.length + 1)) :
-    (e.trans e').cylinderShift i = e.cylinderShift i +
+theorem cylinderShift_comp (e : x ⟶ y) (e' : y ⟶ z) (i : Fin (x.domain.length + 1)) :
+    cylinderShift (e ≫ e') i = e.cylinderShift i +
       e'.cylinderShift
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
   rw [cylinderShift_eq_fst_cylinderCoord]
@@ -591,17 +584,17 @@ theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.leng
 /-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
 negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
 @[simp]
-theorem cylinderShift_symm (e : x.Iso y) (j : Fin (y.domain.length + 1)) :
-    e.symm.cylinderShift j = -e.cylinderShift
+theorem cylinderShift_inv (e : x ⟶ y) (j : Fin (y.domain.length + 1)) :
+    cylinderShift (inv e) j = -e.cylinderShift
       (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)).symm j) := by
-  have h := e.symm.cylinderShift_trans e j
-  rw [symm_trans_self, cylinderShift_refl] at h
+  have h := cylinderShift_comp (inv e) e j
+  rw [IsIso.inv_hom_id, cylinderShift_id] at h
   linarith
 
 /-- **An isomorphism of trajectories carries the flow lines along the translation in `s`**: the
 flow line of the `i`-th cylinder of `y`, translated by `cylinderShift e i`, is that of `x`. -/
 @[simp]
-theorem cylinderShift_vadd_flowLine (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
+theorem cylinderShift_vadd_flowLine (e : x ⟶ y) (i : Fin (x.domain.length + 1)) :
     e.cylinderShift i +ᵥ
       y.flowLine (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) =
       x.flowLine i := by
@@ -615,7 +608,7 @@ theorem cylinderShift_vadd_flowLine (e : x.Iso y) (i : Fin (x.domain.length + 1)
 `s`**: the map of the `i`-th cylinder of `y` at `(s + cylinderShift e i, t)` is the map of the
 `i`-th cylinder of `x` at `(s, t)`. -/
 @[simp]
-theorem cylinderMap_add_cylinderShift (e : x.Iso y) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+theorem cylinderMap_add_cylinderShift (e : x ⟶ y) (i : Fin (x.domain.length + 1)) (s t : ℝ) :
     y.cylinderMap
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i)
         (s + e.cylinderShift i, t) = x.cylinderMap i (s, t) := by
@@ -623,17 +616,6 @@ theorem cylinderMap_add_cylinderShift (e : x.Iso y) (i : Fin (x.domain.length + 
     puncturedHomeomorph_cylinderPoint]
 
 end Iso
-
-variable (σ p q) in
-/-- **Isomorphism of Floer trajectories**, as a setoid on the trajectories of type `(σ, p, q)`:
-two trajectories are related when there is an isomorphism between them. -/
-def isoSetoid : Setoid (Trajectory σ p q) where
-  r x y := Nonempty (x.Iso y)
-  iseqv := ⟨fun x ↦ ⟨Iso.refl x⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ ↦ ⟨e.trans e'⟩⟩
-
-/-- Two trajectories are related by `isoSetoid` exactly when they are isomorphic. -/
-theorem isoSetoid_apply {x y : Trajectory σ p q} : isoSetoid σ p q x y ↔ Nonempty (x.Iso y) :=
-  Iff.rfl
 
 /-! #### Stability -/
 
@@ -720,7 +702,7 @@ finite. The map `w` is defined on the punctured domain only; it is extended to t
 the domain by an arbitrary value `y₀` at the other points (`normalizationMap`). The isotropy group
 does not depend on `y₀` (`isotropy_normalizationMap_eq`), so one value suffices
 (`isStable_iff_finite_isotropy`), and stability is the finiteness of the group of automorphisms of
-the trajectory (`isStable_iff_finite_iso`). -/
+the trajectory (`isStable_iff_finite_aut`). -/
 def IsStable : Prop :=
   ∀ y₀, Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
     (x.normalizationMap y₀))
@@ -742,84 +724,74 @@ theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPo
 
 /-- **The automorphisms of a trajectory are its isotropy group**: an automorphism of a
 trajectory is its automorphism of the domain, which lies in the isotropy group of the map `w`
-extended to the normalization by any value `y₀`. -/
-def isoSelfEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
-    x.Iso x ≃ NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+extended to the normalization by any value `y₀`. The product of automorphisms is the composite of
+their automorphisms of the domain, as for Tau Ceti's
+`NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy` on the map groupoid. -/
+def autMulEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    Aut x ≃* NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀) where
-  toFun e := ⟨e.domainIso, (x.mem_isotropy_normalizationMap_iff y₀ _).2 e.map_puncturedHomeomorph⟩
-  invFun g := ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
-  left_inv _ := rfl
+  toFun g := ⟨Iso.domainIso g.asIso.hom,
+    (x.mem_isotropy_normalizationMap_iff y₀ _).2 (Iso.map_puncturedHomeomorph g.asIso.hom)⟩
+  invFun g := .of <| (Groupoid.isoEquivHom x x).symm
+    ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
+  left_inv _ := Aut.ext <| CategoryTheory.Iso.ext <| hom_ext rfl
   right_inv _ := rfl
+  map_mul' g g' := Subtype.ext <| by
+    simp [Aut.mul_asIso, NodalGluing.AuxiliaryAut.mul_def]
 
 /-- The isotropy element of an automorphism of a trajectory is its automorphism of the domain. -/
 @[simp]
-theorem coe_isoSelfEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
-    (e : x.Iso x) : (x.isoSelfEquivIsotropy y₀ e : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
-      e.domainIso :=
+theorem coe_autMulEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : Aut x) :
+    (x.autMulEquivIsotropy y₀ g : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
+      Iso.domainIso g.asIso.hom :=
   (rfl)
 
 /-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
 element. -/
 @[simp]
-theorem domainIso_isoSelfEquivIsotropy_symm_apply
+theorem domainIso_autMulEquivIsotropy_symm_apply_hom
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
       (x.normalizationMap y₀)) :
-    ((x.isoSelfEquivIsotropy y₀).symm g).domainIso = g :=
+    Iso.domainIso ((x.autMulEquivIsotropy y₀).symm g).asIso.hom = g :=
   (rfl)
 
 /-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
 finitely many automorphisms. -/
-theorem isStable_iff_finite_iso : x.IsStable ↔ Finite (x.Iso x) := by
+theorem isStable_iff_finite_aut : x.IsStable ↔ Finite (Aut x) := by
   rw [x.isStable_iff_finite_isotropy
     (x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩)]
-  exact (x.isoSelfEquivIsotropy _).finite_iff.symm
+  exact (x.autMulEquivIsotropy _).toEquiv.finite_iff.symm
 
 namespace Iso
 
 variable {x} {y : Trajectory σ p q}
 
-/-- **Conjugation by an isomorphism of trajectories**: an isomorphism `e : x ≅ y` carries an
-automorphism `g` of `x` to the automorphism `e⁻¹ ≫ g ≫ e` of `y`. -/
-def conj (e : x.Iso y) : x.Iso x ≃ y.Iso y where
-  toFun g := (e.symm.trans g).trans e
-  invFun g := (e.trans g).trans e.symm
-  left_inv g := by
-    simp only [trans_assoc, self_trans_symm, trans_refl, ← trans_assoc e e.symm, refl_trans]
-  right_inv g := by
-    simp only [trans_assoc, symm_trans_self, trans_refl, ← trans_assoc e.symm e, refl_trans]
-
-@[simp]
-theorem conj_apply (e : x.Iso y) (g : x.Iso x) : e.conj g = (e.symm.trans g).trans e :=
-  (rfl)
-
-@[simp]
-theorem conj_symm_apply (e : x.Iso y) (g : y.Iso y) : e.conj.symm g = (e.trans g).trans e.symm :=
-  (rfl)
-
 /-- **Stability is invariant under isomorphism.** -/
-theorem isStable_iff (e : x.Iso y) : x.IsStable ↔ y.IsStable := by
-  rw [isStable_iff_finite_iso, isStable_iff_finite_iso, e.conj.finite_iff]
+theorem isStable_iff (e : x ⟶ y) : x.IsStable ↔ y.IsStable := by
+  rw [isStable_iff_finite_aut, isStable_iff_finite_aut, (asIso e).finite_aut_iff]
 
 end Iso
 
 /-- A trajectory isomorphic to a stable one is stable. -/
-theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x.Iso y) : y.IsStable :=
-  e.isStable_iff.1 hx
+theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x ⟶ y) : y.IsStable :=
+  (Iso.isStable_iff e).1 hx
 
 end Trajectory
 
 /-! #### The moduli space of trajectories -/
 
 /-- **The moduli space of Floer trajectories** of type `(σ, p, q)`: the isomorphism classes of
-stable trajectories, the quotient of the stable trajectories by `Trajectory.isoSetoid`. It lives
+stable trajectories, the quotient of the stable trajectories by isomorphism in the groupoid of
+trajectories (`CategoryTheory.isIsomorphicSetoid`). It lives
 in `Type 1`, since a trajectory carries the types of components and nodes of its domain.
 
 Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
 stable trajectories up to isomorphism, as a set without its Gromov topology. -/
 def trajectoryModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
     (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 :=
-  Quotient ((Trajectory.isoSetoid σ p q).comap
+  Quotient ((isIsomorphicSetoid (Trajectory σ p q)).comap
     (Subtype.val : {x : Trajectory σ p q // x.IsStable} → Trajectory σ p q))
 
 namespace trajectoryModuli
@@ -834,12 +806,12 @@ def mk (x : Trajectory σ p q) (hx : x.IsStable) : trajectoryModuli σ p q :=
 /-- **Equality of classes.** Two stable trajectories have the same class exactly when they are
 isomorphic. -/
 theorem mk_eq_mk_iff {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable) :
-    mk x hx = mk y hy ↔ Nonempty (x.Iso y) :=
-  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Trajectory.isoSetoid_apply)
+    mk x hx = mk y hy ↔ Nonempty (x ⟶ y) :=
+  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Groupoid.isIsomorphic_iff_nonempty_hom)
 
 /-- Isomorphic stable trajectories have the same class. -/
 theorem mk_eq_mk_of_iso {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable)
-    (e : x.Iso y) : mk x hx = mk y hy :=
+    (e : x ⟶ y) : mk x hx = mk y hy :=
   (mk_eq_mk_iff hx hy).2 ⟨e⟩
 
 /-- **Induction on classes**: a property of all classes of stable trajectories holds once it
@@ -856,13 +828,14 @@ theorem exists_mk_eq (c : trajectoryModuli σ p q) : ∃ x hx, mk x hx = c :=
 /-- **Functions on the moduli space**, from functions on stable trajectories that take the same
 value at isomorphic ones. -/
 def lift {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
-    (hf : ∀ x y hx hy, x.Iso y → f x hx = f y hy) : trajectoryModuli σ p q → β :=
-  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦ hf x.val y.val x.property y.property e
+    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) : trajectoryModuli σ p q → β :=
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦
+    hf x.val y.val x.property y.property e.hom
 
 /-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
 @[simp]
 theorem lift_mk {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
-    (hf : ∀ x y hx hy, x.Iso y → f x hx = f y hy) (x : Trajectory σ p q) (hx : x.IsStable) :
+    (hf : ∀ x y hx hy, (x ⟶ y) → f x hx = f y hy) (x : Trajectory σ p q) (hx : x.IsStable) :
     lift f hf (mk x hx) = f x hx :=
   (rfl)
 
