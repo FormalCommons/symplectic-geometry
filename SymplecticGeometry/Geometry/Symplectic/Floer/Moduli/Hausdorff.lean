@@ -229,14 +229,11 @@ the preimage of `U`, an open condition for the Vietoris topology. -/
 @[fun_prop]
 theorem continuous_markedDomain :
     Continuous (markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r)) := by
-  refine continuous_def.2 fun U hU ↦ ?_
   rcases Nat.lt_or_ge r 1 with hr | hr
-  · -- Without extra marks there are no marked trajectories.
-    convert isOpen_empty
-    refine eq_empty_of_forall_notMem fun c _ ↦ ?_
-    induction c with | h x => ?_
-    have := x.one_le
-    omega
+  · -- Without extra marks there are no classes, so the domain is empty.
+    obtain rfl : r = 0 := by omega
+    exact continuous_of_discreteTopology
+  refine continuous_def.2 fun U hU ↦ ?_
   have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
