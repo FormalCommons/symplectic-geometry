@@ -45,6 +45,9 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
 * `SymplecticGeometry.CirclePair.homMk`: the morphism of circle pairs given by an equivariant map
   of the underlying pairs, and `SymplecticGeometry.CirclePair.ofHom`, the morphism
   `of X S hS ⟶ of Y T hT` given by an equivariant continuous map `X → Y` sending `S` into `T`.
+* `SymplecticGeometry.CirclePair.point`: the one-point circle pair, a terminal object
+  (`SymplecticGeometry.CirclePair.isTerminalPoint`), with the morphisms
+  `SymplecticGeometry.CirclePair.toPoint P` to it.
 * `SymplecticGeometry.CirclePair.ofActionFunctor X S hS hGS`: for a further action of a monoid
   `G` on `X` by continuous maps, commuting with that of `Circle` and preserving `S`, the circle
   pair `of X S hS` with the action of `G` by `ofHom`, as a functor `SingleObj G ⥤ CirclePair`,
@@ -349,6 +352,36 @@ lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g �
   simp
 
 end Of
+
+section Point
+
+/-- **The one-point circle pair** `(pt, pt)`: the point, with the trivial action of `Circle`, and
+the whole point as subspace. It is a terminal object of `CirclePair` (`isTerminalPoint`). -/
+def point : CirclePair.{u} :=
+  of (TopCat.of PUnit.{u + 1}) Set.univ fun _ ↦ Set.mapsTo_univ _ _
+
+/-- The morphism from a circle pair to the one-point circle pair, the constant map; it is the only
+one (`hom_ext_point`). -/
+def toPoint (P : CirclePair.{u}) : P ⟶ point :=
+  homMk ((TopPair.isoOfSubsetRange _).hom ≫
+      TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.const _ PUnit.unit)) (Set.mapsTo_univ _ _))
+    fun _ ↦ TopPair.hom_ext_of_fst _ (TopCat.ext fun _ ↦ rfl)
+
+/-- Any two morphisms to the one-point circle pair are equal. -/
+lemma hom_ext_point {P : CirclePair.{u}} (f f' : P ⟶ point) : f = f' :=
+  hom_ext (TopCat.ext fun _ ↦ rfl)
+
+/-- The one-point circle pair is a terminal object of `CirclePair`. -/
+def isTerminalPoint : Limits.IsTerminal point.{u} :=
+  Limits.IsTerminal.ofUniqueHom toPoint fun _ _ ↦ hom_ext_point _ _
+
+/-- A morphism of circle pairs followed by the morphism to the one-point circle pair is the
+morphism to the one-point circle pair. -/
+@[reassoc (attr := simp)]
+lemma comp_toPoint {P Q : CirclePair.{u}} (f : P ⟶ Q) : f ≫ toPoint Q = toPoint P :=
+  hom_ext_point _ _
+
+end Point
 
 section OfAction
 
