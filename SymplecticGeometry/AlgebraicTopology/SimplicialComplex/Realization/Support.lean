@@ -14,7 +14,9 @@ import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
 For a face `σ` of an abstract simplicial complex `K`, the points of the realization of `K` whose
 barycentric coordinates have support exactly `σ` form the open simplex of `σ`, and those whose
 support lies in `σ` form its closed simplex, the range of the face inclusion of `σ`. This file
-shows that the closed simplex is the closure of the open one.
+shows that the closed simplex is the closure of the open one, and says when Tau Ceti's
+`AbstractSimplicialComplex.carrier` of a point, the face that its support is, lies in or equals
+a given face.
 
 ## Main results
 
@@ -29,11 +31,25 @@ The two sets are the open and the closed cell of `σ` in Tau Ceti's CW structure
 
 public section
 
-open Set
+open Set TauCeti.SetLike
 
 namespace AbstractSimplicialComplex
 
 variable {ι : Type*}
+
+/-- The carrier of a point `x` of the realization of `K` lies in a face `σ` exactly when the
+barycentric coordinates of `x` are supported in `σ`. -/
+@[simp]
+theorem carrier_le_iff {K : AbstractSimplicialComplex ι} {x : Realization K} {σ : Face K} :
+    carrier K x ≤ σ ↔ x.val.support ⊆ σ.val := by
+  rw [face_le_iff, carrier_val]
+
+/-- The carrier of a point `x` of the realization of `K` is the face `σ` exactly when the
+barycentric coordinates of `x` have support `σ`. -/
+@[simp]
+theorem carrier_eq_iff {K : AbstractSimplicialComplex ι} {x : Realization K} {σ : Face K} :
+    carrier K x = σ ↔ x.val.support = σ.val := by
+  rw [Subtype.ext_iff, carrier_val]
 
 /-- In the realization of `K`, the closure of the set of points whose barycentric coordinates
 have support exactly the face `σ` is the set of points whose support lies in `σ`. -/
