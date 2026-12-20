@@ -6,11 +6,14 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequence
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
+import Mathlib.Algebra.Homology.HomologySequenceLemmas
+import TauCeti.CategoryTheory.Abelian.DiagramLemmas.CokernelComp
 import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
@@ -41,7 +44,15 @@ supported in a subspace (`TauCeti.NormalizedCubicalChain.supportedIn`,
 `TauCeti.RelativeCubicalChain`); this file does the same for ordered simplicial chains, with
 the quotient taken inside the chains supported on `M`. The map of relative chains induced by a
 simplicial map is built as Tau Ceti builds `TauCeti.RelativeCubicalChain.map`, the map of relative
-cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains.
+cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains. The short
+exactness of the sequence of a triple follows from that of the pairs by Tau Ceti's
+`TauCeti.shortExact_of_isColimit_cokernelCofork`, as Tau Ceti proves it for singular chains in
+`TauCeti.TopTriple.shortExact_singularChainComplexShortComplex`. The factorization
+of the connecting morphism of a triple through that of the pair adapts Tau Ceti's proof of
+`TauCeti.TopTriple.singularHomologyδ_eq_comp_singularHomologyπ` for singular chains: both apply
+Mathlib's `HomologicalComplex.HomologySequence.δ_naturality` to the morphism from the pair sequence
+to the triple sequence given by the quotient maps (Tau Ceti's
+`TauCeti.TopTriple.outerPairToShortComplexMap`).
 
 ## Main definitions
 
@@ -61,6 +72,8 @@ cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains.
   `M ≤ M'` and `L ≤ L'`.
 * `TauCeti.relativeOrderedSimplicialChainComplexShortComplex`: the short complex
   `C(L) ⟶ C(M) ⟶ C(M, L)`.
+* `TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex`: for `N ≤ L ≤ M`, the short
+  complex `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` of the triple.
 * `TauCeti.OrderedSimplicialChain.mapOn`, `TauCeti.OrderedSimplicialChain.relativeMap`: for a
   simplicial map `f : K → K'` with `M.map f ≤ M'` and `L.map f ≤ L'`, the maps that `f` induces
   on chains supported on `M` and on relative chains of `(M, L)`.
@@ -72,6 +85,11 @@ cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains.
 
 * `TauCeti.relativeOrderedSimplicialChainComplexShortComplex_shortExact`: for `L ≤ M` the short
   complex `C(L) ⟶ C(M) ⟶ C(M, L)` is short exact.
+* `TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact`: for
+  `N ≤ L ≤ M` the short complex `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` is short exact.
+* `TauCeti.relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π`: the
+  connecting morphism `H_{m+1}(C(M, L)) ⟶ H_m(C(L, N))` of the triple is that of the pair `L ≤ M`
+  followed by the map in homology of the quotient map `C(L) ⟶ C(L, N)`.
 * `TauCeti.OrderedSimplicialChain.map_inclusion_mem_supportedOn_iff`,
   `TauCeti.OrderedSimplicialChain.map_inclusion_supportedOn`: for `K` inside a larger complex `A`
   and `M` a family of faces of `K`, the inclusion of chains `K → A` (Tau Ceti's
@@ -104,7 +122,8 @@ cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains.
 
 ## References
 
-* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (relative groups).
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002], Section 2.1 (relative groups, and the long
+  exact sequence of a triple).
 -/
 
 public section
@@ -766,6 +785,76 @@ theorem relativeOrderedSimplicialChainComplexShortComplex_shortExact (h : L ≤ 
   · exact ⟨⟨_, Submodule.mem_comap.mp ((Submodule.Quotient.mk_eq_zero _).mp hx)⟩, rfl⟩
   · rintro ⟨y, rfl⟩
     exact (Submodule.Quotient.mk_eq_zero _).mpr y.property
+
+section Triple
+
+variable {N : PreAbstractSimplicialComplex ι}
+
+/-- The map of relative chains `C(M, L) ⟶ C(M', L')` is zero when `M ≤ L'`, since then every
+chain supported on `M` is supported on `L'`. -/
+theorem relativeOrderedSimplicialChainComplexMap_eq_zero {M' L' : PreAbstractSimplicialComplex ι}
+    (hM : M ≤ M') (hL : L ≤ L') (h : M ≤ L') :
+    relativeOrderedSimplicialChainComplexMap (K := K) R hM hL = 0 := by
+  ext n : 1
+  exact ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun x ↦
+    (Submodule.Quotient.mk_eq_zero _).mpr (supportedOn_mono h n x.property)))
+
+/-- The short complex `C(L, N) ⟶ C(M, N) ⟶ C(M, L)` of relative ordered simplicial chain
+complexes of a triple `N ≤ L ≤ M`, whose maps are induced by the inclusions.
+
+It is reducible for the same reason as `relativeOrderedSimplicialChainComplexShortComplex`. -/
+abbrev relativeOrderedSimplicialChainComplexTripleShortComplex (hNL : N ≤ L) (hLM : L ≤ M) :
+    ShortComplex (ChainComplex (ModuleCat.{max u v} R) ℕ) :=
+  ShortComplex.mk (relativeOrderedSimplicialChainComplexMap (K := K) R hLM (le_refl N))
+    (relativeOrderedSimplicialChainComplexMap R (le_refl M) hNL)
+    (by
+      rw [relativeOrderedSimplicialChainComplexMap_comp]
+      exact relativeOrderedSimplicialChainComplexMap_eq_zero R _ _ le_rfl)
+
+/-- For `N ≤ L ≤ M`, the sequence `0 → C(L, N) → C(M, N) → C(M, L) → 0` of relative ordered
+simplicial chain complexes is short exact. -/
+theorem relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact
+    (hNL : N ≤ L) (hLM : L ≤ M) :
+    (relativeOrderedSimplicialChainComplexTripleShortComplex (K := K) R hNL hLM).ShortExact :=
+  shortExact_of_isColimit_cokernelCofork
+    (orderedSimplicialChainComplexOnInclusion_comp R hNL hLM)
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact R hLM).mono_f
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact R hNL).gIsCokernel
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact R (hNL.trans hLM)).gIsCokernel
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact R hLM).gIsCokernel
+    (orderedSimplicialChainComplexOnInclusion_comp_π R hLM le_rfl).symm
+    (by simpa [orderedSimplicialChainComplexOnInclusion_refl] using
+      (orderedSimplicialChainComplexOnInclusion_comp_π R (le_refl M) hNL).symm)
+
+/-- For `N ≤ L ≤ M`, the connecting morphism `H_n(C(M, L)) ⟶ H_m(C(L, N))` of the triple, for
+`m + 1 = n`, is the connecting morphism `H_n(C(M, L)) ⟶ H_m(C(L))` of the pair `L ≤ M` followed
+by the map `H_m(C(L)) ⟶ H_m(C(L, N))` of the quotient map. -/
+@[reassoc]
+theorem relativeOrderedSimplicialChainComplexTripleShortComplex_δ_eq_comp_homologyMap_π
+    (hNL : N ≤ L) (hLM : L ≤ M)
+    (n m : ℕ) (h : m + 1 = n) :
+    (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact (K := K) R hNL hLM).δ
+        n m h =
+      (relativeOrderedSimplicialChainComplexShortComplex_shortExact R hLM).δ n m h ≫
+        HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexπ R L N) m := by
+  -- The morphism from the pair sequence to the triple sequence: the quotient maps by the chains
+  -- supported on `N`, and the identity of `C(M, L)`.
+  let φ : relativeOrderedSimplicialChainComplexShortComplex (K := K) R hLM ⟶
+      relativeOrderedSimplicialChainComplexTripleShortComplex R hNL hLM :=
+    { τ₁ := relativeOrderedSimplicialChainComplexπ R L N
+      τ₂ := relativeOrderedSimplicialChainComplexπ R M N
+      τ₃ := 𝟙 _
+      comm₁₂ := (orderedSimplicialChainComplexOnInclusion_comp_π R hLM (le_refl N)).symm
+      comm₂₃ := by
+        rw [Category.comp_id, ← orderedSimplicialChainComplexOnInclusion_comp_π,
+          orderedSimplicialChainComplexOnInclusion_refl, Category.id_comp] }
+  have key := HomologicalComplex.HomologySequence.δ_naturality φ
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact R hLM)
+    (relativeOrderedSimplicialChainComplexTripleShortComplex_shortExact R hNL hLM) n m h
+  simp only [φ, HomologicalComplex.homologyMap_id, Category.id_comp] at key
+  exact key.symm
+
+end Triple
 
 end Relative
 
