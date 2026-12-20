@@ -107,7 +107,7 @@ triple `(M, P, Q)` that meets a neighbourhood of `z ∈ ∂M` only in `∂M`, an
 takes a local collar of `∂M` at `z` inside that neighbourhood
 (`OpenPartialHomeomorph.exists_isCollar_of_mem_nhds`), and compares the connecting map of
 `(M, P, Q)` with that of the segment triple of the collar
-(`TauCeti.IsCollar.singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id`),
+(`TauCeti.TopTriple.singularHomologyδOfSubset_naturality`),
 through which `orientationSheafBoundaryMap_germ` computes the germ.
 
 ## Main results
@@ -408,17 +408,14 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
             (⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩ :
               (f.halfSpaceModelWithCorners hf).interior M)).subset (n + 1) ≫
         (IsCollar.localHomologyCollarSuspensionIso hc z hDB
-          (hc.inter_collarSegment_subset z fun x hx ↦ le_antisymm (not_lt.1 fun h ↦
-            disjoint_left.1 (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary
-              (hcI x h) hx) x.2.property.1)
+          (hc.inter_collarSegment_subset_of_disjoint z
+            (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI)
           (ModuleCat.of k k) hD n).inv := by
   set I := f.halfSpaceModelWithCorners hf
   set B := I.boundary M
   let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
   have hBσ : B ∩ IsCollar.collarSegment c z ⊆ {(z : M)} :=
-    hc.inter_collarSegment_subset z fun x hx ↦ le_antisymm
-      (not_lt.1 fun h ↦ disjoint_left.1 I.disjoint_interior_boundary (hcI x h) hx)
-      x.2.property.1
+    hc.inter_collarSegment_subset_of_disjoint z I.disjoint_interior_boundary hcI
   have := IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap hc z hDB hBσ
     (ModuleCat.of k k) hD n
   rw [← cancel_mono (TopPair.singularHomologyMap (IsCollar.boundaryCollarSegmentMap hc z hDB hBσ)
@@ -532,10 +529,8 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
   have hσU : IsCollar.collarSegment c z' ⊆ U := fun x hx ↦ (hσV hx).1
   have hBσ : (f.halfSpaceModelWithCorners hf).boundary M ∩ IsCollar.collarSegment c z' ⊆
       {(z' : M)} :=
-    hc.inter_collarSegment_subset z' fun x hx ↦ le_antisymm
-      (not_lt.1 fun h ↦ disjoint_left.1
-        (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary (hcI x h) hx)
-      x.2.property.1
+    hc.inter_collarSegment_subset_of_disjoint z'
+      (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI
   set p : (f.halfSpaceModelWithCorners hf).interior M :=
     ⟨c (z', CollarModel.half), hcI _ CollarModel.coe_half_pos⟩
   have hpP : p.val ∉ P := fun h ↦ disjoint_left.1
@@ -586,7 +581,9 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
       ← ConcreteCategory.comp_apply, ← TopPair.singularHomologyMap_comp, hpair,
       TopPair.singularHomologyMap_comp, ConcreteCategory.comp_apply, hβ,
       ← ConcreteCategory.comp_apply,
-      IsCollar.singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id c z' hQP hpP hQσ,
+      TopTriple.singularHomologyδOfSubset_naturality (ModuleCat.of k k) hQP
+        (IsCollar.compl_collarSegment_subset c z') (𝟙 _)
+        (fun _ hx ↦ subset_compl_singleton_iff.2 hpP hx) (fun _ hx ↦ hQσ.subset_compl_right hx),
       ConcreteCategory.comp_apply]
   rw [← key, Iso.hom_inv_id_apply]
 

@@ -9,7 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Homeomorph
 import all SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
-public import SymplecticGeometry.Topology.Category.TopTriple
+import SymplecticGeometry.Topology.Category.TopTriple
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -28,9 +28,6 @@ Let `c : D × [0, 1) → X` be a collar of a subset `D` of a Hausdorff space `X`
 * when `D = X ∖ S` is the complement of a subset, the connecting morphism `Hₖ₊₁(X, D) ⟶ Hₖ(D)`
   followed by the passage to `Hₖ(D, D ∖ {z})` and by `ψ` is the restriction to the local homology
   `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the triple;
-* for nested subsets `Q ⊆ P` of `X` with `p ∉ P` and `Q` disjoint from `σ`, the connecting morphism
-  of the triple `(X, P, Q)` followed by the inclusion into `(X ∖ {p}, X ∖ σ)` is the restriction to
-  `Hₖ₊₁(X, X ∖ {p})` followed by the connecting morphism of the segment triple;
 * the slice `m ↦ c (m, t)` of the collar, as a map of pairs into the inner pair of the triple,
   induces zero on singular homology when `t > 1 / 2`, and the same map as `ψ` when `t < 1 / 2`;
 * for `D` a neighbourhood of `z` in a subset `B ⊇ D` of `X`, and `σ` meeting `B` at most in `z`,
@@ -79,7 +76,9 @@ positive degree go through the triple built here.
   `TauCeti.IsCollar.singularHomologyMap_collarSlicePairHom_of_lt`: the slice at a depth above
   `1 / 2` induces zero, and below `1 / 2` the same map as `ψ`.
 * `TauCeti.IsCollar.inter_collarSegment_subset`: the segment meets `B` at most in `z` when the
-  points of positive depth of the collar miss `B`.
+  points of positive depth of the collar miss `B`, and
+  `TauCeti.IsCollar.inter_collarSegment_subset_of_disjoint` when they lie in a set disjoint from
+  `B`.
 * `TauCeti.IsCollar.isIso_singularHomologyMap_boundaryCollarSegmentMap`: for `D` a
   neighbourhood of `z` in `B`, the inclusion of `(B, B ∖ {z})` induces isomorphisms on singular
   homology.
@@ -88,10 +87,6 @@ positive degree go through the triple built here.
 * `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
   `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_coefficient_naturality`: the collar
   suspension and its inverse are natural in the coefficients.
-* `TauCeti.IsCollar.singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id`:
-  for nested subsets `Q ⊆ P` of `X` with `c (z, 1 / 2) ∉ P` and `Q` disjoint from `σ`, the
-  connecting morphism of `(X, P, Q)` followed by the inclusion is the restriction followed by the
-  connecting morphism of the segment triple.
 * `TauCeti.IsCollar.localHomologyCollarSuspensionIso_hom_naturality` and
   `TauCeti.IsCollar.localHomologyCollarSuspensionIso_inv_naturality`: the collar suspension and
   its inverse commute with the maps induced by a continuous map under which only the top and the
@@ -406,6 +401,13 @@ lemma inter_collarSegment_subset (hcB : ∀ x, c x ∈ B → (x.2 : ℝ) = 0) :
   have ht0 : t = ⟨0, by norm_num⟩ := Subtype.ext (hcB _ hxB)
   rw [ht0, hc.apply_zero, mem_singleton_iff]
 
+/-- If the points of positive depth of a collar `c` of `D` lie in a set `S` disjoint from `B`,
+then the segment `c ({z} × [0, 1 / 2])` meets `B` at most in `z`. -/
+lemma inter_collarSegment_subset_of_disjoint {S : Set X} (hSB : Disjoint S B)
+    (hcS : ∀ x, 0 < (x.2 : ℝ) → c x ∈ S) : B ∩ collarSegment c z ⊆ {(z : X)} :=
+  hc.inter_collarSegment_subset z fun x hx ↦
+    le_antisymm (not_lt.1 fun h ↦ disjoint_left.1 hSB (hcS x h) hx) x.2.property.1
+
 variable (hDB : D ⊆ B) (hKB : B ∩ collarSegment c z ⊆ {(z : X)})
 include hDB hKB
 
@@ -556,12 +558,10 @@ theorem localHomologyCollarSuspensionIso_hom_naturality (k : ℕ) :
         (localHomologyCollarSuspensionIso hc' z' hDB' hKB' R hD' k).hom := by
   have := isIso_singularHomologyδ_collarSegmentTriple hc' z' R k
   -- `f` as a map of segment triples `(X, X ∖ {c (z, 1 / 2)}, X ∖ σ) ⟶ (X', …)`.
-  have hδ := TopTriple.singularHomologyδ_naturality
-    (TopTriple.ofSubsetMap (X := TopCat.of X) (Y := TopCat.of X')
-      (compl_collarSegment_subset c z) (compl_collarSegment_subset c' z') (TopCat.ofHom f)
-      ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hfp))
-      ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hfK))) R (k + 1) k rfl
-  rw [TopTriple.outerPair_map_ofSubsetMap] at hδ
+  have hδ := TopTriple.singularHomologyδOfSubset_naturality R (X := TopCat.of X)
+    (Y := TopCat.of X') (compl_collarSegment_subset c z) (compl_collarSegment_subset c' z')
+    (TopCat.ofHom f) ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hfp))
+    ((mapsTo_preimage _ _).mono_left (compl_subset_compl.2 hfK)) (k + 1) k rfl
   rw [← cancel_mono (TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c' z')
       (k + 1) k), Category.assoc, Category.assoc,
     localHomologyCollarSuspensionIso_hom_comp_singularHomologyδOfSubset, localHomologyMap_def,
@@ -662,39 +662,6 @@ theorem localHomologyCollarSuspensionIso_inv_homeomorph (k : ℕ) :
     localHomologyCollarSuspensionIso_hom_homeomorph]
 
 end Homeomorph
-
-/-! ### Triples of subsets that avoid the top of the segment -/
-
-section SubsetTriple
-
-variable {X : Type w} [TopologicalSpace X] {D : Set X} (c : D × Ico (0 : ℝ) 1 → X) (z : D)
-  {P Q : Set X} (hQP : Q ⊆ P) (hP : c (z, CollarModel.half) ∉ P)
-  (hQ : Disjoint Q (collarSegment c z))
-  {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
-
-/-- **The connecting morphism of a triple that avoids the top of the segment.** For nested
-subsets `Q ⊆ P` of `X` with `c (z, 1 / 2) ∉ P` and `Q` disjoint from `σ = c ({z} × [0, 1 / 2])`,
-the connecting morphism `Hₖ₊₁(X, P) ⟶ Hₖ(P, Q)` followed by the inclusion into
-`Hₖ(X ∖ {c (z, 1 / 2)}, X ∖ σ)` is the restriction to `Hₖ₊₁(X, X ∖ {c (z, 1 / 2)})` followed by the
-connecting morphism of `TauCeti.IsCollar.collarSegmentTriple`. -/
-@[reassoc]
-theorem singularHomologyδOfSubset_comp_innerPair_map_ofSubsetMap_id (k : ℕ) :
-    TopTriple.singularHomologyδOfSubset R hQP (k + 1) k ≫
-        TopPair.singularHomologyMap (TopTriple.innerPair.map
-          (TopTriple.ofSubsetMap (X := TopCat.of X) (Y := TopCat.of X) hQP
-            (compl_collarSegment_subset c z) (𝟙 _)
-            (fun _ hx ↦ subset_compl_singleton_iff.2 hP hx)
-            (fun _ hx ↦ hQ.subset_compl_right hx))) R k =
-      TopPair.singularHomologyMap
-          (TopPair.ofSubsetMap (𝟙 (TopCat.of X)) (subset_compl_singleton_iff.2 hP)) R (k + 1) ≫
-        TopTriple.singularHomologyδOfSubset R (compl_collarSegment_subset c z) (k + 1) k := by
-  have h := TopTriple.singularHomologyδ_naturality
-    (TopTriple.ofSubsetMap (X := TopCat.of X) (Y := TopCat.of X) hQP
-      (compl_collarSegment_subset c z) (𝟙 _) (fun _ hx ↦ subset_compl_singleton_iff.2 hP hx)
-      (fun _ hx ↦ hQ.subset_compl_right hx)) R (k + 1) k
-  exact TopTriple.outerPair_map_ofSubsetMap _ _ _ _ _ ▸ h
-
-end SubsetTriple
 
 /-! ### The slices of the collar -/
 
