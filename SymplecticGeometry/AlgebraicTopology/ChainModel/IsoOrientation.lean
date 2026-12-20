@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.FaceOrientation
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.IsoStratumDim
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeTopCyclesMap
 
@@ -50,6 +51,14 @@ identification of relative top cycles with top-degree homology
 dimensions of `s` and of `e.idxIso s` agree only propositionally, the steps that involve the
 orientation module of `Y` take a degree `n` and an equality `Y.dim t = n`, which `subst` removes.
 
+The isomorphisms of cells `SymplecticGeometry.PLCell.faceTopIso` and
+`SymplecticGeometry.PLCell.faceFaceIso` are realized by the inclusions of vertices
+`SymplecticGeometry.PLCell.faceVertexEmb` and `SymplecticGeometry.PLCell.faceFaceVertexEmb`,
+which are strictly increasing. So the transport along them moves functions on finite sets of
+vertices along these inclusions, as the isomorphisms
+`SymplecticGeometry.PLCell.faceOrientationEquiv` of the orientation modules of faces do, and the
+last section expresses the transport by those isomorphisms.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.Iso.orientationEquiv`: the transport of the orientation module of a
@@ -76,6 +85,11 @@ orientation module of `Y` take a degree `n` and an equality `Y.dim t = n`, which
 * `SymplecticGeometry.PLCell.Iso.toFinsetFinsupp_orientationEquiv_apply`: if moreover the map of
   vertices is strictly increasing, the transport along `e` is
   `Finsupp.mapDomain (Finset.map φ)` on functions on finite sets of vertices.
+* `SymplecticGeometry.PLCell.orientationEquiv_faceTopIso`: the transport along `X.faceTopIso`
+  is `X.faceOrientationEquiv ⊤`.
+* `SymplecticGeometry.PLCell.orientationEquiv_faceFaceIso_trans_faceOrientationEquiv`: the
+  transport along `X.faceFaceIso s t`, followed by the isomorphism of the face of `X` at `t.val`,
+  is the composite of the isomorphisms of the face of the face and of the face of `X` at `s`.
 
 ## References
 
@@ -434,6 +448,40 @@ theorem toFinsetFinsupp_orientationEquiv_apply (hmono : StrictMono φ) {s : X.Id
 end VertexMap
 
 end Iso
+
+/-! ### Transport along the isomorphisms of faces -/
+
+/-- The transport of orientation modules along the isomorphism `X.faceTopIso` from the face of
+`X` at `⊤` to `X` is, at each stratum `t` of the face, the isomorphism
+`PLCell.faceOrientationEquiv` of the orientation module of `t` in the face with that of `t.val`
+in `X`. -/
+theorem orientationEquiv_faceTopIso (X : PLCell.{u}) (t : (X.face ⊤).Idx) :
+    X.faceTopIso.orientationEquiv (X.faceTopIso_idxIso_apply t) = X.faceOrientationEquiv ⊤ t := by
+  refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
+  rw [toFinsetFinsupp_faceOrientationEquiv,
+    Iso.toFinsetFinsupp_orientationEquiv_apply _ (φ := X.faceVertexEmb ⊤)
+      (fun x ↦ by rw [coe_faceTopIso, face_e_symm_val]) strictMono_faceVertexEmb]
+
+/-- The transport of orientation modules along the isomorphism `X.faceFaceIso s t` from the face
+at `t` of the face of `X` at `s` to the face of `X` at `t.val`, at a stratum `u`, followed by the
+isomorphism `PLCell.faceOrientationEquiv` of the face of `X` at `t.val`, is the isomorphism of
+the face at `t` of the face of `X` at `s`, followed by that of the face of `X` at `s`: both are
+isomorphisms from the orientation module of `u` to that of `u.val.val` in `X`. The image of `u`
+under `X.faceFaceIso s t` is written as the stratum `u.val.val` of the face of `X` at `t.val`
+(`PLCell.faceFaceIso_idxIso_apply_coe`), so that both sides have the same type. -/
+theorem orientationEquiv_faceFaceIso_trans_faceOrientationEquiv (X : PLCell.{u}) (s : X.Idx)
+    (t : (X.face s).Idx) (u : ((X.face s).face t).Idx) :
+    ((X.faceFaceIso s t).orientationEquiv
+          (t := ⟨u.val.val, Subtype.coe_le_coe.mpr u.property⟩)
+          (Subtype.ext (X.faceFaceIso_idxIso_apply_coe s t u))).trans
+        (X.faceOrientationEquiv t.val _) =
+      ((X.face s).faceOrientationEquiv t u).trans (X.faceOrientationEquiv s u.val) := by
+  refine LinearEquiv.ext fun z ↦ Subtype.ext (OrderedSimplicialChain.toFinsetFinsupp_injective ?_)
+  rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply,
+    toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv_eq_mapDomain_faceFaceVertexEmb]
+  exact (toFinsetFinsupp_faceOrientationEquiv _).trans <| congrArg (Finsupp.mapDomain _) <|
+    Iso.toFinsetFinsupp_orientationEquiv_apply _ (face_e_symm_faceFaceIso_val X s t)
+      (strictMono_faceFaceVertexEmb X s t) _ z
 
 end PLCell
 
