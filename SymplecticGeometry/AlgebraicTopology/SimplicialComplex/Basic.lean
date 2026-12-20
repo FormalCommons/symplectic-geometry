@@ -48,10 +48,13 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `AbstractSimplicialComplex.RealizationCell.card_filter_lt_vertexEmbedding`: the vertex
   enumeration of a cell is the increasing enumeration `Finset.orderEmbOfFin` of its vertex set,
   so its `j`-th vertex has exactly `j` smaller vertices in the cell.
-* `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` as a simplicial map from
-  `addSingletons ι K` to `addSingletons κ (K.map f)`.
+* `PreAbstractSimplicialComplex.addSingletonsMap`: a vertex map `f` with `K.map f ≤ L` as a
+  simplicial map from `addSingletons ι K` to `addSingletons κ L`.
 * `PreAbstractSimplicialComplex.addSingletonsCellMap`: for injective `f`, its injective map on
-  cells, which is onto in positive degree.
+  cells. A cell of `addSingletons κ L` with vertices in the range of `f` is an image cell when
+  the faces of `L` with such vertices come from `K`
+  (`PreAbstractSimplicialComplex.exists_addSingletonsCellMap_eq`); for `L = K.map f` the map is
+  onto in positive degree.
 -/
 
 public section
@@ -191,73 +194,99 @@ theorem restrict_map_val [DecidableEq ι] {S : Set ι} (L : PreAbstractSimplicia
     (L.map Subtype.val).restrict S = L :=
   SetLike.ext fun σ => by rw [mem_restrict_iff, image_mem_map_iff Subtype.val_injective]
 
+/-- Relabeling the restriction `K.restrict S` along `Subtype.val` gives faces of `K`. -/
+theorem map_val_restrict_le [DecidableEq ι] (K : PreAbstractSimplicialComplex ι) (S : Set ι) :
+    (K.restrict S).map (Subtype.val : S → ι) ≤ K :=
+  fun σ hσ ↦ ((mem_map_restrict_iff K S σ).mp hσ).1
+
 section AddSingletonsMap
 
-variable {κ : Type*} [DecidableEq κ]
+variable {κ : Type*} [DecidableEq κ] {K : PreAbstractSimplicialComplex ι}
+  {L : PreAbstractSimplicialComplex κ} {f : ι → κ}
 
-/-- The image of `addSingletons ι K` under a vertex map `f` lies in
-`addSingletons κ (K.map f)`. -/
-theorem map_addSingletons_le (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+/-- If a vertex map `f` sends the faces of `K` to faces of `L`, the image of `addSingletons ι K`
+under `f` lies in `addSingletons κ L`. -/
+theorem map_addSingletons_le (h : K.map f ≤ L) :
     (addSingletons ι K).toPreAbstractSimplicialComplex.map f ≤
-      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex := by
+      (addSingletons κ L).toPreAbstractSimplicialComplex := by
   rintro _ ⟨σ, hσ, rfl⟩
-  rcases (mem_addSingletons K).mp hσ with h | ⟨v, rfl⟩
-  · exact (mem_addSingletons _).mpr (Or.inl ⟨σ, h, rfl⟩)
+  rcases (mem_addSingletons K).mp hσ with hσ | ⟨v, rfl⟩
+  · exact (mem_addSingletons _).mpr (Or.inl (h ⟨σ, hσ, rfl⟩))
   · exact (mem_addSingletons _).mpr (Or.inr ⟨f v, Finset.image_singleton f v⟩)
 
-/-- A vertex map `f`, as a simplicial map from `addSingletons ι K` to
-`addSingletons κ (K.map f)`. -/
-def addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
+variable (f) in
+/-- A vertex map `f` that sends the faces of `K` to faces of `L`, as a simplicial map from
+`addSingletons ι K` to `addSingletons κ L`. -/
+def addSingletonsMap (h : K.map f ≤ L) :
     SimplicialMap (addSingletons ι K).toPreAbstractSimplicialComplex
-      (addSingletons κ (K.map f)).toPreAbstractSimplicialComplex :=
-  SimplicialMap.ofMapLE f (map_addSingletons_le K f)
+      (addSingletons κ L).toPreAbstractSimplicialComplex :=
+  SimplicialMap.ofMapLE f (map_addSingletons_le h)
 
+variable (f) in
 @[simp]
-theorem coe_addSingletonsMap (K : PreAbstractSimplicialComplex ι) (f : ι → κ) :
-    ⇑(addSingletonsMap K f) = f :=
+theorem coe_addSingletonsMap (h : K.map f ≤ L) : ⇑(addSingletonsMap f h) = f :=
   SimplicialMap.coe_ofMapLE f _
 
-variable {K : PreAbstractSimplicialComplex ι} {f : ι → κ}
+/-- For an injective vertex map `f`, the simplicial map `addSingletonsMap f h` is injective. -/
+theorem addSingletonsMap_injective (hf : Function.Injective f) (h : K.map f ≤ L) :
+    Function.Injective (addSingletonsMap f h) := by
+  rwa [coe_addSingletonsMap]
 
-/-- For an injective vertex map `f`, the simplicial map `addSingletonsMap K f` is injective. -/
-theorem addSingletonsMap_injective (hf : Function.Injective f) :
-    Function.Injective (addSingletonsMap K f) := by
+/-- For a strictly increasing vertex map `f`, the simplicial map `addSingletonsMap f h` is strictly
+increasing. -/
+theorem strictMono_addSingletonsMap [Preorder ι] [Preorder κ] (hf : StrictMono f)
+    (h : K.map f ≤ L) : StrictMono (addSingletonsMap f h) := by
   rwa [coe_addSingletonsMap]
 
 open AbstractSimplicialComplex
 
-/-- The image of an `m`-cell of `addSingletons ι K` under an injective vertex map `f`, as an
-`m`-cell of `addSingletons κ (K.map f)`. -/
-def addSingletonsCellMap (hf : Function.Injective f) (m : ℕ) :
-    RealizationCell (addSingletons ι K) m → RealizationCell (addSingletons κ (K.map f)) m :=
-  fun c => c.map (addSingletonsMap K f) (addSingletonsMap_injective hf).injOn
+/-- The image of an `m`-cell of `addSingletons ι K` under an injective vertex map `f` that sends
+the faces of `K` to faces of `L`, as an `m`-cell of `addSingletons κ L`. -/
+def addSingletonsCellMap (hf : Function.Injective f) (h : K.map f ≤ L) (m : ℕ) :
+    RealizationCell (addSingletons ι K) m → RealizationCell (addSingletons κ L) m :=
+  fun c => c.map (addSingletonsMap f h) (addSingletonsMap_injective hf h).injOn
 
-theorem addSingletonsCellMap_apply (hf : Function.Injective f) (m : ℕ)
+theorem addSingletonsCellMap_apply (hf : Function.Injective f) (h : K.map f ≤ L) (m : ℕ)
     (c : RealizationCell (addSingletons ι K) m) :
-    addSingletonsCellMap hf m c =
-      c.map (addSingletonsMap K f) (addSingletonsMap_injective hf).injOn :=
+    addSingletonsCellMap hf h m c =
+      c.map (addSingletonsMap f h) (addSingletonsMap_injective hf h).injOn :=
   (rfl)
 
 /-- The vertices of the image cell are the images of the vertices of the cell. -/
 @[simp]
-theorem val_val_addSingletonsCellMap (hf : Function.Injective f) (m : ℕ)
+theorem val_val_addSingletonsCellMap (hf : Function.Injective f) (h : K.map f ≤ L) (m : ℕ)
     (c : RealizationCell (addSingletons ι K) m) :
-    (addSingletonsCellMap hf m c).val.val = c.val.val.image f := by
+    (addSingletonsCellMap hf h m c).val.val = c.val.val.image f := by
   rw [addSingletonsCellMap_apply, RealizationCell.val_val_map, coe_addSingletonsMap]
 
-theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
-    Function.Injective (addSingletonsCellMap (K := K) hf m) :=
-  RealizationCell.map_injective (addSingletonsMap_injective hf)
+theorem addSingletonsCellMap_injective (hf : Function.Injective f) (h : K.map f ≤ L) (m : ℕ) :
+    Function.Injective (addSingletonsCellMap hf h m) :=
+  RealizationCell.map_injective (addSingletonsMap_injective hf h)
+
+/-- Suppose that every face of `L` whose vertices lie in the range of `f` is the image of a face
+of `K`. Then every cell of `addSingletons κ L` whose vertices lie in the range of `f` is the image
+of a cell of `addSingletons ι K`. -/
+theorem exists_addSingletonsCellMap_eq (hf : Function.Injective f) (h : K.map f ≤ L)
+    (hL : ∀ σ ∈ L, (σ : Set κ) ⊆ Set.range f → σ ∈ K.map f) {m : ℕ}
+    (d : RealizationCell (addSingletons κ L) m) (hd : (d.val.val : Set κ) ⊆ Set.range f) :
+    ∃ c, addSingletonsCellMap hf h m c = d := by
+  obtain ⟨σ, hσ, he⟩ : ∃ σ ∈ addSingletons ι K, σ.image f = d.val.val := by
+    rcases (mem_addSingletons L).mp d.val.property with hd' | ⟨w, hw⟩
+    · obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp (hL _ hd' hd)
+      exact ⟨σ, (mem_addSingletons K).mpr (Or.inl hσ), he⟩
+    · obtain ⟨v, rfl⟩ : w ∈ Set.range f := hd (by simp [hw])
+      exact ⟨{v}, (mem_addSingletons K).mpr (Or.inr ⟨v, rfl⟩), by rw [hw, Finset.image_singleton]⟩
+  have hσc : σ.card = m + 1 := by rw [← Finset.card_image_of_injective σ hf, he, d.property]
+  exact ⟨⟨⟨σ, hσ⟩, hσc⟩, RealizationCell.ext (by rw [val_val_addSingletonsCellMap, he])⟩
 
 /-- In positive degree, every cell of `addSingletons κ (K.map f)` is the image of a cell of
 `addSingletons ι K`: the singletons that `addSingletons` adds are `0`-cells. -/
 theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
-    Function.Surjective (addSingletonsCellMap (K := K) hf (n + 1)) := by
-  intro d
-  obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp (val_val_mem_of_realizationCell_addSingletons d)
-  have hσc : σ.card = n + 1 + 1 := by rw [← Finset.card_image_of_injective σ hf, he, d.property]
-  refine ⟨addSingletonsCell hσ hσc, RealizationCell.ext ?_⟩
-  rw [val_val_addSingletonsCellMap, addSingletonsCell_val_val, he]
+    Function.Surjective (addSingletonsCellMap hf (le_refl (K.map f)) (n + 1)) := fun d ↦
+  exists_addSingletonsCellMap_eq hf le_rfl (fun _ hσ _ ↦ hσ) d fun _ hv ↦ by
+    obtain ⟨σ, -, he⟩ := mem_map_iff.mp (val_val_mem_of_realizationCell_addSingletons d)
+    obtain ⟨v, -, rfl⟩ := Finset.mem_image.mp (he ▸ hv)
+    exact ⟨v, rfl⟩
 
 end AddSingletonsMap
 

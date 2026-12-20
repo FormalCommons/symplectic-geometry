@@ -224,7 +224,7 @@ lemma val_addVertexIndex_of_m_eq_one (hm : s.m = 1) : (s.addVertexIndex hv : ℕ
   omega
 
 /-- On a stratum with a single factor, the factor that receives an added vertex starts at the
-first boundary index: `Stratum.val_addVertexIndex_of_m_eq_one` as an equality in `Fin (s.m + 1)`. -/
+cut point `0`: `Stratum.val_addVertexIndex_of_m_eq_one` as an equality in `Fin (s.m + 1)`. -/
 lemma castSucc_addVertexIndex_of_m_eq_one (hm : s.m = 1) : (s.addVertexIndex hv).castSucc = 0 :=
   Fin.ext (s.val_addVertexIndex_of_m_eq_one hv hm)
 
