@@ -300,6 +300,7 @@ the extended chart at `c`, such that for some radii `ρ, r > 0` and `‖z‖ ≤
 backward orbit exactly when `P z = 0`. The constants and the radii are not part of the data. Such
 charts exist at every nondegenerate critical point of a `C³` function
 (`nonempty_negGradientBoxChart`). -/
+@[ext]
 structure NegGradientBoxChart (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) (c : M) where
   /-- The chart derivative of `-∇f` at `c`. -/
   A : E →L[ℝ] E
