@@ -144,8 +144,8 @@ those of `F`. -/
 theorem coe_fixedPointsObjEquiv_map_apply {U V : Opens X} (f : op U ⟶ op V)
     (s : (fixedPoints F φ).obj.obj (op U)) :
     ((fixedPointsObjEquiv F φ V) ((fixedPoints F φ).obj.map f s) : F.obj.obj (op V)) =
-      F.obj.map f ((fixedPointsObjEquiv F φ U) s) := by
-  rw [coe_fixedPointsObjEquiv_apply, coe_fixedPointsObjEquiv_apply, NatTrans.naturality_apply]
+      F.obj.map f ((fixedPointsObjEquiv F φ U) s) :=
+  (fixedPointsSubsheaf F φ).coe_objEquiv_map_apply f s
 
 /-- A section of the subsheaf of fixed sections is determined by its image in `F`. -/
 theorem fixedPointsι_hom_app_injective (U : Opens X) :
