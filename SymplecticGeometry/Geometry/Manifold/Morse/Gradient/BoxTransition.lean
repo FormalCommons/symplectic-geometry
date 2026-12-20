@@ -42,7 +42,15 @@ proves:
 * read in the product `range P' × ker P'` through the splitting of `E` that `P'` gives, the image
   of `ker P` and the first factor span the product. This is the hypothesis of
   `SymplecticGeometry.exists_lipschitzOnWith_slice`
-  (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransverseSlice`).
+  (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.TransverseSlice`);
+* for a family of graphs over `ker P` near `z` that tend to `ker P` in the Lipschitz sense, the
+  images under the transition, read in the two products, are cut into Lipschitz graphs over
+  balls of `ker P'`, the entrance discs at `c'`, by
+  `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph`
+  (`SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ImageSlice`). At the limit parameter the
+  discs lie in `W^u(c)`, and their points on `range P'` lie in `W^s(c')` and are indexed
+  homeomorphically by a ball of the subspace `W` of `range P'` where the image of `ker P` meets
+  it.
 
 The charts' properties are taken as hypotheses, as in
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent`, so that any charts with them
@@ -72,6 +80,8 @@ space through the differential of `q.symm`, using
   is the tangent space of `W^u(c) ∩ W^s(c')` at the end point, read in `q'`.
 * `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top`:
   the same transversality, read in `range P' × ker P'`.
+* `SymplecticGeometry.exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm`:
+  the images of graphs near `ker P` under the transition, cut into entrance discs at `c'`.
 
 ## References
 
@@ -279,7 +289,7 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm_sup_range_inl_eq_top
 /-- The transition `q' ∘ φ T ∘ q.symm`, read in `range P × ker P` and `range P' × ker P'`, is
 strictly differentiable at `(0, z)` and sends it to `(z', 0)`; its derivative is injective on
 the second factor, and sends that factor onto the image of `ker P` under the derivative of the
-transition, read in `range P' × ker P'`. -/
+transition, read in `range P' × ker P'`. The transition itself is continuous at `z`. -/
 private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow_comp_symm
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {P P' : E →L[ℝ] E} (hP : IsIdempotentElem P)
     (hP' : IsIdempotentElem P') {q q' : OpenPartialHomeomorph M E}
@@ -313,7 +323,8 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
     (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).toContinuousLinearEquiv
   have he : ∀ x, (e x : E) = x.1 + x.2 := fun x ↦ by
     rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
-  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := hΨ
+  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
+    rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
   have ha : q.symm z ∈ q.source := q.map_target hzt
   have hTa : negGradientFlow g hf T (q.symm z) ∈ q'.source := hT ▸ q'.map_target hz't
   have he₀ : e (0, ⟨z, hPz⟩) = z := by simp [he]
@@ -343,6 +354,8 @@ private theorem exists_hasStrictFDerivAt_prodEquivOfIsCompl_comp_negGradientFlow
       ((Submodule.prodEquivOfIsCompl _ _ (ContinuousLinearMap.IsIdempotentElem.isCompl hP')).symm :
         E →ₗ[ℝ] LinearMap.range (P' : E →ₗ[ℝ] E) × LinearMap.ker (P' : E →ₗ[ℝ] E))) hrange)
     rw [← Submodule.map_comp, ← Submodule.map_comp]
+    -- Both sides are the same composite of linear maps: on the left it is the coercion of a
+    -- composite of continuous linear maps, which unfolds to the composite of their coercions.
     rfl
 
 /-- **Carrying graphs near the unstable factor through the box transition.** Let the negative
@@ -366,7 +379,10 @@ radius `δ`, its graph lies in the image under `Ψ` of the graph of `k p` over t
 `z' + s + C × ker P'` with second component in the ball of radius `δ` is on it; and `γ` is
 continuous in `(p, s, w)`. Moreover, if `p₀ ∈ A`, the discs `γ p₀ s` lie in the unstable set of
 `c`, read in `q'`, and their points on the stable factor, `w = 0`, lie in the stable set of `c'`,
-read in `q'`. -/
+read in `q'`; and `s ↦ γ p₀ s 0` is a homeomorphism from the ball of radius `δ` of `W` onto the
+set of `x ∈ range P'` such that `(x, 0)` lies in the image under `Ψ` of `{0} × ker P` over the
+ball of radius `ρ₀` around `z` and the component of `x - z'` in `W` along `C` has norm at most
+`δ`. -/
 theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
     (h : IsMorseSmaleGradient g f) (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c c' : M}
     (hc : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c = 0) (hc' : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) f c' = 0)
@@ -438,7 +454,8 @@ theorem exists_lipschitzOnWith_slice_image_graph_comp_negGradientFlow_comp_symm
     rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
   have he' : ∀ x, (e' x : E) = x.1 + x.2 := fun x ↦ by
     rw [LinearEquiv.coe_toContinuousLinearEquiv', Submodule.coe_prodEquivOfIsCompl']
-  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := hΨ
+  have hΨe : ∀ x, Ψ x = e'.symm (F (e x)) := fun x ↦ by
+    rw [hΨ, LinearEquiv.coe_toContinuousLinearEquiv_symm', LinearEquiv.coe_toContinuousLinearEquiv']
   set u₀ : LinearMap.ker (P : E →ₗ[ℝ] E) := ⟨z, hPz⟩
   have hzt : z ∈ q.target := hρq (mem_closedBall_zero_iff.2 hz.le)
   have hz't : z' ∈ q'.target := hρq' (mem_closedBall_zero_iff.2 hz'.le)
