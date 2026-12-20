@@ -20,13 +20,13 @@ import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 Let `V` be a subspace of `Eₛ × Eᵤ`, both factors of finite dimension, that is transverse to the
 stable factor `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}` be the part of `V` in the stable factor, and
 let `C` be a complement of `W` in `Eₛ`. Then `V ∩ (C × Eᵤ)` is the graph of a linear map
-`σ : Eᵤ → Eₛ`, and the affine subspaces `s + C × Eᵤ`, for `s ∈ W`, slice `V` into the parallel
-graphs of `z ↦ s + σ z`. This file shows that this survives a perturbation which is small in
-Lipschitz constant: the image of a ball of `V` under a map `f` with `f - id` `ε`-Lipschitz and
-`f 0` `ε`-small is sliced by the same subspaces into graphs `{(γ s z, z)}` of maps over a ball of
-`Eᵤ`, which are `L`-Lipschitz for any given `L > ‖σ‖` once `ε` is small. For a family of such
-maps continuous in a parameter, the slices `γ` depend continuously on the parameter and on
-`(s, z)`.
+`σ : Eᵤ → Eₛ`, which is unique (`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`), and the
+affine subspaces `s + C × Eᵤ`, for `s ∈ W`, slice `V` into the parallel graphs of `z ↦ s + σ z`.
+This file shows that this survives a perturbation which is small in Lipschitz constant: the image
+of a ball of `V` under a map `f` with `f - id` `ε`-Lipschitz and `f 0` `ε`-small is sliced
+by the same subspaces into graphs `{(γ s z, z)}` of maps over a ball of `Eᵤ`, which are
+`L`-Lipschitz for any given `L > ‖σ‖` once `ε` is small. For a family of such maps continuous in
+a parameter, the slices `γ` depend continuously on the parameter and on `(s, z)`.
 
 In the gluing of broken trajectories through several boxes, this is how the discs carried into
 a box, which are close to a subspace transverse to its stable factor, become entrance discs, in
@@ -48,9 +48,9 @@ used), and for the perturbed map they approximate `e` in the sense of `Approxima
 Tau Ceti's `ApproximatesLinearOn.exists_eq_zero_of_two_mul_norm_le` inverts them on a ball, and
 its `ApproximatesLinearOn.one_sub_mul_norm_sub_le` gives a reverse Lipschitz estimate that is
 uniform in the parameter. The slice `γ s z` is the first component of `f` at the preimage `w` of
-`(s, z)`; it equals `s + σ z + T (f w - w)`, where `T x = x.1 - π x.1 - σ x.2` vanishes on `V`,
-and this form gives the Lipschitz constant `‖σ‖ + ‖T‖ ε K`, with `K` the reverse Lipschitz
-constant. The continuity in the parameter is
+`(s, z)`; it equals `s + σ z + T (f w - w)`, where `T x = x.1 - π x.1 - σ x.2` vanishes on `V`
+(`Submodule.fst_eq_projectionOnto_add_of_mem`), and this form gives the Lipschitz constant
+`‖σ‖ + ‖T‖ ε K`, with `K` the reverse Lipschitz constant. The continuity in the parameter is
 `continuousOn_prod_of_antilipschitzWith_of_rightInvOn`.
 
 The construction adapts Tau Ceti's graph transform, `TauCeti.graphTransform` with
@@ -80,11 +80,12 @@ variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedSpace ℝ Eₛ] [F
 /-- **Slicing a perturbed transverse subspace.** Let `V` be a subspace of `Eₛ × Eᵤ` transverse
 to `Eₛ × {0}`, let `W = {x | (x, 0) ∈ V}`, and let `C` be a complement of `W` in `Eₛ`. There is
 a continuous linear map `σ : Eᵤ → Eₛ` with `σ z ∈ C` and `(σ z, z) ∈ V` for every `z`, so that its
-graph is `V ∩ (C × Eᵤ)`, such that for every `L > ‖σ‖` and every radius `ρ > 0` there are `ε > 0`
-and `δ > 0` with the following property. Let `f p : V → Eₛ × Eᵤ`, for `p ∈ A`, be maps with
-`f p - id` `ε`-Lipschitz on the closed ball of radius `ρ` of `V` and `‖f p 0‖ ≤ ε`, continuous in
-`p` at each point of that ball. Then there are maps `γ p s : Eᵤ → Eₛ`, for `s ∈ W`, such that for
-`p ∈ A` and `‖s‖ ≤ δ`:
+graph is `V ∩ (C × Eᵤ)` (it is the only one, by
+`Submodule.existsUnique_linearMap_mem_and_prodMk_mem`), such that for every `L > ‖σ‖` and every
+radius `ρ > 0` there are `ε > 0` and `δ > 0` with the following property.
+Let `f p : V → Eₛ × Eᵤ`, for `p ∈ A`, be maps with `f p - id` `ε`-Lipschitz on the closed ball
+of radius `ρ` of `V` and `‖f p 0‖ ≤ ε`, continuous in `p` at each point of that ball. Then there
+are maps `γ p s : Eᵤ → Eₛ`, for `s ∈ W`, such that for `p ∈ A` and `‖s‖ ≤ δ`:
 * `γ p s` is `L`-Lipschitz on the closed ball of radius `δ` of `Eᵤ`;
 * its graph `{(γ p s z, z)}` over that ball lies in `f p` of the ball of radius `ρ`, and in the
   affine subspace `s + C × Eᵤ`;
@@ -124,31 +125,17 @@ theorem exists_lipschitzOnWith_slice {V : Submodule ℝ (Eₛ × Eᵤ)}
   have hπ : ∀ (x : Eₛ) (s : W), x - s ∈ C ↔ π x = s := fun x s ↦ by
     rw [← Submodule.projectionOnto_apply_eq_zero_iff hC, map_sub,
       Submodule.projectionOnto_apply_left, sub_eq_zero]
-  -- The linear slice `σ` of `V` through `0`, read off from `e⁻¹` on `{0} × Eᵤ`.
-  set σ : Eᵤ →L[ℝ] Eₛ := ContinuousLinearMap.fst ℝ Eₛ Eᵤ ∘L V.subtypeL ∘L
-    (e.symm : W × Eᵤ →L[ℝ] V) ∘L ContinuousLinearMap.inr ℝ W Eᵤ
-  have hσ : ∀ z, π (σ z) = 0 ∧ (e.symm (0, z) : Eₛ × Eᵤ) = (σ z, z) := fun z ↦ by
-    have h := he (e.symm (0, z))
-    rw [e.apply_symm_apply, hPr, Prod.ext_iff] at h
-    exact ⟨by simpa [σ] using h.1.symm, Prod.ext (by simp [σ]) h.2.symm⟩
-  have hσV : ∀ z, σ z ∈ C ∧ (σ z, z) ∈ V := fun z ↦
-    ⟨by simpa using (hπ (σ z) 0).2 (hσ z).1, (hσ z).2 ▸ (e.symm (0, z)).property⟩
-  have hsymm : ∀ w : W, (e.symm (w, 0) : Eₛ × Eᵤ) = ((w : Eₛ), 0) := fun w ↦ by
-    have hw : ((w : Eₛ), (0 : Eᵤ)) ∈ V := by
-      simpa only [LinearMap.inl_apply] using Submodule.mem_comap.1 w.property
-    have h : e ⟨((w : Eₛ), 0), hw⟩ = (w, 0) := by
-      rw [he, hPr]; simp [π, Submodule.projectionOnto_apply_left]
-    rw [← h, e.symm_apply_apply]
+  -- The linear slice `σ` of `V` through `0`.
+  obtain ⟨σ₀, hσ₀, -⟩ := Submodule.existsUnique_linearMap_mem_and_prodMk_mem hV hC
+  set σ : Eᵤ →L[ℝ] Eₛ := LinearMap.toContinuousLinearMap σ₀
+  have hσV : ∀ z, σ z ∈ C ∧ (σ z, z) ∈ V := fun z ↦ by simpa [σ] using hσ₀ z
   -- `T x = x.1 - π x.1 - σ x.2` vanishes on `V`.
   set T : Eₛ × Eᵤ →L[ℝ] Eₛ := ContinuousLinearMap.fst ℝ Eₛ Eᵤ -
     W.subtypeL ∘L ContinuousLinearMap.fst ℝ W Eᵤ ∘L Pr - σ ∘L ContinuousLinearMap.snd ℝ Eₛ Eᵤ
   have hT : ∀ x : Eₛ × Eᵤ, x.1 = π x.1 + σ x.2 + T x := fun x ↦ by simp [T, hPr]
   have hTV : ∀ v : V, T v = 0 := fun v ↦ by
-    have h : v = e.symm (π (v : Eₛ × Eᵤ).1, 0) + e.symm (0, (v : Eₛ × Eᵤ).2) := by
-      rw [← map_add, Prod.mk_add_mk, add_zero, zero_add, ← hPr, ← he, e.symm_apply_apply]
-    have h1 := congrArg (fun v : V ↦ (v : Eₛ × Eᵤ).1) h
-    simp only [Submodule.coe_add, Prod.fst_add, hsymm, (hσ _).2] at h1
-    simpa using (hT v).symm.trans h1
+    simpa [σ, π, W] using
+      (hT v).symm.trans (Submodule.fst_eq_projectionOnto_add_of_mem hC hσ₀ v.property)
   refine ⟨σ, hσV, fun L hL ρ hρ ↦ ?_⟩
   set M : ℝ≥0 := ‖(e.symm : W × Eᵤ →L[ℝ] V)‖₊ + 1
   have hM : (0 : ℝ) < M := by positivity
