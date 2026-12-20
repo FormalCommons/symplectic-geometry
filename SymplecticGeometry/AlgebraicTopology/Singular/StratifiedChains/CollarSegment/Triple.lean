@@ -570,6 +570,7 @@ every `k` with no sign), so the identity holds in every codimension, and its sig
 `homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`, which comes from the
 differential of the homotopy cofiber alone. For a stratum of the total dimension, take `k := 0`.
 This is a step of Pardon's proof of Proposition 6.2.3. -/
+@[reassoc]
 theorem
     homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyδOfSubset [T2Space M]
     {d : ℤ} {k : ℕ} (hk : (k : ℤ) = d - dim t) (j : ℕ) :
@@ -629,6 +630,7 @@ preimage in `M^{≤t}`, and the collar suspension onto `Hⱼ₊₁(M^{≤t}, M^{
 The sign `-1` is that of the differential of the homotopy cofiber, through
 `homologyMap_segmentCofiberDesc_comp_singularHomologyδOfSubset`. For a stratum of the total
 dimension, take `k := 0`. This is a step of Pardon's proof of Proposition 6.2.3. -/
+@[reassoc]
 theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
     [T2Space M] {d : ℤ} {k : ℕ} (hk : (k : ℤ) = d - dim t) (j : ℕ) {R : C}
     (φ : L.line t ⟶ R) :
@@ -665,8 +667,8 @@ theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoeffi
       (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset (j + 1) j)]
   simp only [Category.assoc, Preadditive.neg_comp]
   rw [← TauCeti.TopTriple.singularHomologyδOfSubset_coefficient_naturality,
-    reassoc_of% (c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyδOfSubset
-      p L h hM hk j),
+    c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyδOfSubset_assoc
+      p L h hM hk j,
     Preadditive.neg_comp, neg_inj]
   simp only [Category.assoc]
   -- the inner pair of the triple appears unfolded in the coefficient map after the rewrites, so
