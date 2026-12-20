@@ -16,7 +16,7 @@ import SymplecticGeometry.Topology.CoveringDimension.Union
 
 For a space `M` charted on `H`, with a model with corners `I : ModelWithCorners ℝ E H` and `E`
 finite-dimensional, every compact subset `K` of a Hausdorff `M` has covering dimension at most
-`finrank ℝ E` (`TauCeti.HasCoveringDimensionLE`).
+`finrank ℝ E` (`TauCeti.HasCoveringDimensionLE`), and so has `M` itself when it is compact.
 
 Finitely many chart sources cover `K`, and Mathlib's `IsCompact.finite_compact_cover` writes
 `K` as a finite union of compact pieces, each inside one of these sources. The chart, followed
@@ -30,6 +30,7 @@ Hausdorff.
 * `IsCompact.hasCoveringDimensionLE_finrank_of_subset_source`: a compact subset of the source of
   an open partial homeomorphism from `M` to `H`.
 * `IsCompact.hasCoveringDimensionLE_finrank_of_chartedSpace`: any compact subset.
+* `TauCeti.hasCoveringDimensionLE_finrank_of_compactSpace`: a compact Hausdorff `M` itself.
 
 ## References
 
@@ -74,5 +75,20 @@ theorem hasCoveringDimensionLE_finrank_of_chartedSpace (I : ModelWithCorners ℝ
     fun x => (hLc x).hasCoveringDimensionLE_finrank_of_subset_source I (chartAt H x.val) (hLs x)
 
 end IsCompact
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] [TopologicalSpace M]
+
+/-- A compact Hausdorff space `M` charted on `H`, with a model with corners
+`I : ModelWithCorners ℝ E H` and `E` finite-dimensional, has covering dimension at most
+`finrank ℝ E`. -/
+theorem hasCoveringDimensionLE_finrank_of_compactSpace (I : ModelWithCorners ℝ E H)
+    [ChartedSpace H M] [T2Space M] [CompactSpace M] : HasCoveringDimensionLE M (finrank ℝ E) :=
+  (Homeomorph.Set.univ M).isHomeomorph.hasCoveringDimensionLE_iff.1
+    (isCompact_univ.hasCoveringDimensionLE_finrank_of_chartedSpace I)
+
+end TauCeti
 
 end
