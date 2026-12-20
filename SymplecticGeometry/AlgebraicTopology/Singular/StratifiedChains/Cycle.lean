@@ -41,8 +41,10 @@ with the excision `SymplecticGeometry.isIso_homologyMap_stratumChainsToPair_of_d
 Otherwise a stratum `t > σ p` of dimension `d` exists (`TauCeti.IsCellLike.exists_le_and_dim_eq`),
 with
 collar data of `M^{<t}` in `M^{≤t}` at `p` (`TauCeti.IsCellLike.exists_collarChartData`), and
+the lemma
 `stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains`
-reduces the statement for `M` to the one for the boundary `M^{<t}`, a manifold without boundary
+of the namespace `SymplecticGeometry.CollarChartData` reduces the statement for `M` to the one for
+the boundary `M^{<t}`, a manifold without boundary
 of dimension `d - 1` stratified by `Iio t`, with the coboundaries into the line of `t` followed by
 `e t` as coefficients: the map
 `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains` followed by the change of
@@ -52,7 +54,9 @@ all spaces, posets, lines and points at once. The chain for `M^{<t}`, read in `S
 (`SymplecticGeometry.StratumLines.restrictPreimage_coboundaryPath`), followed by the arrow into
 `t`, is the chain for `M`; the chains of `σ p` in `M` and in `M^{<t}` agree through
 `SymplecticGeometry.stratumChainsRestrictPreimageIso`, which commutes with the changes of
-coefficients (`stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app`).
+coefficients, as
+`SymplecticGeometry.stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app`
+says.
 
 ## References
 
