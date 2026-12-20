@@ -439,7 +439,6 @@ def orientationSheafBoundaryIso (hn : Module.finrank ℝ E = n + 1) :
 
 /-- The forward map of `orientationSheafBoundaryIso` is the morphism that the adjunction between
 the inverse image and the pushforward along `∂M → M` attaches to `orientationSheafBoundaryMap`. -/
-@[simp]
 theorem orientationSheafBoundaryIso_hom (hn : Module.finrank ℝ E = n + 1) :
     (orientationSheafBoundaryIso k M hf hn).hom =
       ((TopCat.Sheaf.pullbackPushforwardAdjunction _ _).homEquiv _ _).symm
