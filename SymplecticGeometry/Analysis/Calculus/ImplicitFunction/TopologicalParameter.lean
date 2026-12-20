@@ -9,6 +9,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Defs
 public import Mathlib.Analysis.Normed.Operator.Basic
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import SymplecticGeometry.Topology.EMetricSpace.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
 
 /-!
@@ -29,14 +30,16 @@ The proof is the contraction argument of the implicit function theorem
 `A = f' (p₀, x₀)`, `C` bounding `‖A⁻¹‖`, the mean value inequality
 (`Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le'`) shows that each slice approximates `A`,
 so it has a unique zero in the ball once it is small at the centre (Tau Ceti's
-`ApproximatesLinearOn.exists_eq_zero_of_two_mul_norm_le`). The same approximation gives, by Tau
-Ceti's `ApproximatesLinearOn.one_sub_mul_norm_sub_le`, the estimate
-`‖ζ p - ζ p₁‖ ≤ 2 C ‖f (p, ζ p₁)‖`, which tends to `0` as `p → p₁` by the continuity of
-`f (·, ζ p₁)`; this is the a posteriori estimate by which Tau Ceti's
-`TauCeti.continuousOn_of_forall_contractingWith` proves the continuity of the fixed points of a
-uniformly contracting family. The smooth implicit function theorems of Mathlib
-(`ContDiffAt.implicitFunction`) and Tau Ceti (`ContDiffAt.exists_contDiffAt_zero_continuation`)
-need a normed space of parameters and joint differentiability.
+`ApproximatesLinearOn.exists_eq_zero_of_two_mul_norm_le`). This part adapts the proof of Tau
+Ceti's `ContinuousLinearMap.IsInvertible.exists_eq_zero_perturbation` from one map to a family of
+maps over a topological parameter. The same approximation makes every slice antilipschitz on the
+ball with one constant (Mathlib's `ApproximatesLinearOn.antilipschitzWith`), and the zero `ζ p`
+is a right inverse of the slice at `0`, so `ζ` is continuous by
+`continuousOn_prod_of_antilipschitzWith_of_rightInvOn`.
+
+The smooth implicit function theorems of Mathlib (`ContDiffAt.implicitFunction`) and Tau Ceti
+(`ContDiffAt.exists_contDiffAt_zero_continuation`) need a normed space of parameters and joint
+differentiability.
 
 ## Main results
 
@@ -51,7 +54,7 @@ need a normed space of parameters and joint differentiability.
 public section
 
 open Filter Metric Set Topology
-open scoped NNReal Pointwise
+open scoped NNReal
 
 namespace SymplecticGeometry
 
@@ -129,31 +132,22 @@ theorem exists_continuousOn_zero_continuation {f : P × E → G} {f' : P × E �
       exact ⟨z, fun _ ↦ ⟨closedBall_subset_closedBall (hVsub hp).2.2.le hz, hfz, huniq⟩⟩
     · exact ⟨x₀, fun h ↦ absurd h hp⟩
   choose ζ hζ using hzero
-  -- The a posteriori estimate `‖x - ζ p‖ ≤ 2 C ‖f (p, x)‖` on the ball.
-  -- Tau Ceti's absorption estimate, with no auxiliary map.
-  have hest : ∀ p ∈ V, ∀ x ∈ closedBall x₀ r, ‖x - ζ p‖ ≤ 2 * C * ‖f (p, x)‖ := by
-    intro p hp x hx
-    obtain ⟨hζr, hfζ, -⟩ := hζ p hp
-    have hbound : ∀ z ∈ closedBall x₀ r - closedBall x₀ r,
-        ‖z‖ ≤ C * ‖(L : E →L[𝕜] G) z‖ + ‖(0 : E →+ E) z‖ := fun z _ ↦ by
-      calc ‖z‖ = ‖(L.symm : G →L[𝕜] E) ((L : E →L[𝕜] G) z)‖ := by simp
-        _ ≤ ‖(L.symm : G →L[𝕜] E)‖ * ‖(L : E →L[𝕜] G) z‖ := ContinuousLinearMap.le_opNorm _ _
-        _ ≤ C * ‖(L : E →L[𝕜] G) z‖ := by gcongr
-        _ = C * ‖(L : E →L[𝕜] G) z‖ + ‖(0 : E →+ E) z‖ := by simp
-    have h := (happrox p (hVa p hp)).one_sub_mul_norm_sub_le hC.le hbound hx hζr
-    simp only [hfζ, sub_zero, AddMonoidHom.zero_apply, norm_zero, add_zero, hκ] at h
+  -- The slices are antilipschitz on the ball with a constant independent of `p`.
+  have hκN : Subsingleton E ∨ κ < ‖(L.symm : G →L[𝕜] E)‖₊⁻¹ := by
+    refine L.subsingleton_or_norm_symm_pos.imp id fun hN ↦ ?_
+    rw [← NNReal.coe_lt_coe, NNReal.coe_inv, coe_nnNorm, hκC]
+    gcongr
     linarith
   refine ⟨V, hV, hp₀V, fun p hp ↦ (hVsub hp).1, ζ, ?_, ?_, fun p hp ↦ hζ p hp⟩
   · exact ((hζ p₀ hp₀V).2.2 x₀ (mem_closedBall_self hr.1.le) hf₀).symm
-  · refine fun p₁ hp₁ ↦ (ContinuousAt.continuousWithinAt ?_)
-    obtain ⟨hζr, hfζ, -⟩ := hζ p₁ hp₁
-    have hlim : Tendsto (fun p ↦ 2 * C * ‖f (p, ζ p₁)‖) (𝓝 p₁) (𝓝 0) := by
-      simpa [hfζ] using
-        ((hgood (hVa p₁ hp₁) (hball _ hζr)).2.1.norm.const_mul (2 * C)).tendsto
-    refine tendsto_iff_dist_tendsto_zero.2 (squeeze_zero' (.of_forall fun _ ↦ dist_nonneg) ?_ hlim)
-    filter_upwards [hV.mem_nhds hp₁] with p hp
-    rw [dist_comm, dist_eq_norm]
-    exact hest p hp _ hζr
+  · -- `ζ p` is the right inverse of `f (p, ·)` at `0`, with values in the ball.
+    have hcont := continuousOn_prod_of_antilipschitzWith_of_rightInvOn (T := {(0 : G)})
+      (u := fun p _ ↦ ζ p) (fun p hp ↦ (happrox p (hVa p hp)).antilipschitzWith hκN)
+      (fun p hp _ _ ↦ (hζ p hp).1)
+      (fun p hp y hy ↦ by rw [mem_singleton_iff.1 hy]; exact (hζ p hp).2.1)
+      (fun v hv p hp ↦ (hgood (hVa p hp) (hball v hv)).2.1.continuousWithinAt)
+    exact hcont.comp (continuous_id.prodMk continuous_const).continuousOn
+      fun p hp ↦ ⟨hp, rfl⟩
 
 end SymplecticGeometry
 
