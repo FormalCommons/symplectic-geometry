@@ -97,6 +97,14 @@ structure Stratum (t : Triple P) where
   /-- On a factor with a single vertex, the action increases strictly. -/
   lt (i : Fin m) : a i.castSucc = a i.succ → P.a (p i.castSucc) < P.a (p i.succ)
 
+/-- Strata of equal triples with the same vertices, cut points and generators are equal, as a
+heterogeneous equality. -/
+lemma Stratum.heq_of_triple_eq {t t' : Triple P} (e : t = t') {s : Stratum t} {s' : Stratum t'}
+    (hℓ : s.ℓ = s'.ℓ) (hj : s.j ≍ s'.j) (hm : s.m = s'.m) (ha : s.a ≍ s'.a) (hp : s.p ≍ s'.p) :
+    s ≍ s' := by
+  subst e
+  exact heq_of_eq (Stratum.ext hℓ hj hm ha hp)
+
 namespace Stratum
 
 variable {t : Triple P} (s : Stratum t)

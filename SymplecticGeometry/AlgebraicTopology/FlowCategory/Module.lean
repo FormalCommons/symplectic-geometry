@@ -141,6 +141,12 @@ lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.ca
 lemma cast_injective {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') : Function.Injective (P.cast h) := by
   subst h; exact Function.injective_id
 
+/-- Transport of generators along an equality of vertices commutes with maps `h +ᵥ ·` given over
+every vertex. -/
+lemma cast_vadd {H : Type*} [∀ z, VAdd H (P.P z)] {z z' : Z.obj (op ⦋0⦌ₛ)} (e : z = z') (h : H)
+    (x : P.P z) : P.cast e (h +ᵥ x) = h +ᵥ P.cast e x := by
+  subst e; rfl
+
 /-- Carrying vertices with generators over them along an injective map `f`, transporting each
 generator, is injective. -/
 lemma sigma_map_cast_injective {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
