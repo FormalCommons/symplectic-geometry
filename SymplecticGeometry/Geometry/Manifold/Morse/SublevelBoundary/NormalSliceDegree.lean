@@ -65,7 +65,7 @@ noncomputable section
 open CategoryTheory Limits TopPair Set Metric TopologicalSpace Topology
 open scoped ContDiff Manifold
 
-universe u v w
+universe u
 
 namespace TauCeti.MorseOrientation.BandCellChoice
 
@@ -141,8 +141,7 @@ private theorem preimageStableDiscNeighborhoodOpensPairMap_fst_apply
     (x : ULift.{u} (D.preimageStableDiscNeighborhoodOpens q g)) :
     (Hom.fst (D.preimageStableDiscNeighborhoodOpensPairMap q g) x).val = ULift.up x.down.val := by
   rw [preimageStableDiscNeighborhoodOpensPairMap]
-  erw [ofSubsetMap_fst_apply]
-  rfl
+  exact congrArg Subtype.val (ofSubsetMap_fst_apply (TopCat.ofHom _) _ x)
 
 variable [T2Space M]
 
@@ -205,6 +204,8 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
   refine congrArg (TopPair.singularHomologyMap · R m) (hom_ext_of_fst _ ?_)
   ext x
   refine PiLp.ext fun j ↦ ?_
+  -- The spaces of these pairs agree with those of the lemmas only up to unfolding
+  -- `TopCat.diskBoundary` and `TopCat.of`, so they are rewritten up to that unfolding.
   erw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
     negativeCoordPairMap_fst_apply_ofLp, ofSubsetMap_fst_apply, ofSubsetMap_fst_apply,
     preimageStableDiscPairMap_def, interPairMap_fst_apply]
@@ -328,8 +329,7 @@ theorem normalSliceMap_pushedMorseAttachingMap_eq_normalDegree_smul :
   have hν (w : W) : D.preimageNormalMap q σ w =
       (W : Set _).domRestrict (hX.normalMap (𝔬.chart p) (𝔬.chart q.val) hk δ d) w := by
     simp only [σ, preimageNormalMap_apply, Set.domRestrict_apply,
-      IsAdaptedPseudoGradient.normalMap_def,
-      negativeCoord_def]
+      IsAdaptedPseudoGradient.normalMap_def, negativeCoord_def]
     exact congrArg _ ((coe_sublevelInclusion_apply f hdc _).trans
       (hX.coe_pushedMorseAttachingMap_apply _ _ hk hkp hδ hdisc hd hgap (ULift.up w.val)))
   have hcont : ContinuousOn (hX.normalMap (𝔬.chart p) (𝔬.chart q.val) hk δ d) W :=
