@@ -7,7 +7,7 @@ milestones are:
 
 | Item | Declaration | File |
 |---|---|---|
-| *Flow category diagram* (`21FF4`, `C7JTZ@1`) | `FlowCategoryDiagram`, `FlowCategoryDiagram.IsEquivariant` | `Basic.lean` |
+| *Flow category diagram* (`21FF4`, `C7JTZ@1`) | `FlowCategoryDiagram`, `FlowCategoryDiagram.EquivariantStructure` | `Basic.lean` |
 | *Implicit atlas on a flow category diagram* (`3CR0Y`, `WS54T@1`) | `FlowCategoryDiagram.ImplicitAtlas`, `FlowCategoryDiagram.ImplicitAtlas.CoherentOrientation` | `ImplicitAtlas.lean`, `Orientation.lean` |
 | *Coherent choices of virtual cycles: the resolution* (`9YXA1`, `ESXPA@1`) | `FlowCategoryDiagram.resolution`, `FlowCategoryDiagram.resolutionπ` | `Resolution.lean` |
 | *Coherent choices of virtual cycles extend* (`YD5ZR`, `RXHGW@1`) | `FlowCategoryDiagram.resolutionπ_isTrivialFibration` | `Extension.lean` |
@@ -107,7 +107,7 @@ nothing). What exists:
   `TauCeti.IntervalDiagram.total`, for $\mathbb N$-graded chain complexes;
   its $\mathbb Z$-graded version and its product come from *Homotopy
   K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Cochain.lean`,
-  `Product.lean`). Mapping cones and cylinders are Mathlib's
+  `Product/Basic.lean`). Mapping cones and cylinders are Mathlib's
   `CochainComplex.mappingCone` and `HomologicalComplex.cylinder`.
 - **Differential graded nerves.** `TauCeti.dgNerve R C` of a
   `TauCeti.DGCategory` (`AlgebraicTopology/DGNerve/Basic.lean`), its
@@ -446,7 +446,7 @@ Imports `Stratum/Order.lean`.
   `isClosedEmbedding_totalMap` and `range_totalMap` (onto
   `stratum ⁻¹' Set.Iic s`), `finite_lt_action` (item 3 of the plan) and
   `bddBelow_action` (item 4). Milestone `21FF4`.
-- `FlowCategoryDiagram.IsEquivariant X H`, a structure: `[AddGroup H]`,
+- `FlowCategoryDiagram.EquivariantStructure X H`, a structure: `[AddGroup H]`,
   homomorphisms `gr : H →+ ℤ` and `a : H →+ ℝ`, a free action of `H` on
   each `P z` (instance parameters `[∀ z, AddAction H (P.P z)]` and
   `[∀ z, IsCancelVAdd H (P.P z)]`) with `gr_vadd`, `a_vadd`, and compatible isomorphisms
@@ -522,7 +522,7 @@ Imports `Stratum/Order.lean`.
 
 ### `Cofibrant.lean`
 
-- `FlowModule.boundaryColimit W t`: the colimit over the boundary strata,
+- `FlowModule.boundaryColimit W empty t`: the colimit over the boundary strata,
   with its map `boundaryInclusion` to `W.obj t`.
 - `FlowModule.IsCofibrant W`: every object projective in each degree, and
   `boundaryInclusion` injective with projective cokernel in each degree.
@@ -678,7 +678,7 @@ Proposition 7.8.4 calls it a diagram of simplicial sets.
 ## What it uses
 
 - From other parts: the $\mathbb Z$-graded flag total and its product
-  (*Homotopy K-sheaves*, `IntervalDiagram/Cochain.lean` and `Product.lean`)
+  (*Homotopy K-sheaves*, `IntervalDiagram/Cochain.lean` and `Product/Basic.lean`)
   for `Augmented.lean`; the virtual orientation sheaf, the cohomology of the
   virtual complexes and the virtual class of a regular atlas (*Virtual
   fundamental class*) for `Orientation.lean`, `Extension.lean` and
@@ -722,7 +722,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    *Stratified virtual complexes*, by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on
    implicit atlases*, and by `IntervalDiagram/Cochain.lean` and
-   `Product.lean` of *Homotopy K-sheaves*.
+   `Product/Basic.lean` of *Homotopy K-sheaves*.
 7. **Cofibrant replacement.** `Cofibrant.lean`. Blocked by 2.
 8. **The resolution.** `Resolution.lean`. Blocked by 5, 6 and 7, and by
    `AlgebraicTopology/FlowCategory/ChainModel.lean` of *Circle actions on

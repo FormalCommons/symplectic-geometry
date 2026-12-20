@@ -35,7 +35,10 @@ The map is stated for a monotone map with the order-reflecting hypothesis rather
 * `TauCeti.IntervalDiagram.flagEmbedding`: an order embedding, as a map of linear extensions; it
   carries flags to flags, and only flags (`TauCeti.IntervalDiagram.IsFlag.map`,
   `TauCeti.IntervalDiagram.isFlag_map_flagEmbedding_iff`), and spanned intervals to their images
-  (`TauCeti.IntervalDiagram.flagInterval_map_flagEmbedding`).
+  (`TauCeti.IntervalDiagram.flagInterval_map_flagEmbedding`). For an order isomorphism, the
+  push-forward of functions on finite sets along it is the renaming along the induced equivalence
+  of linear extensions
+  (`TauCeti.IntervalDiagram.domCongr_finsetCongr_eq_mapDomain_map_flagEmbedding`).
 * `TauCeti.IntervalDiagram.hocolimReindex`: the map of homotopy colimits along an order embedding,
   with its value on a summand, `TauCeti.IntervalDiagram.hocolimι_hocolimReindex_f`, on the
   inclusion of a vertex, `TauCeti.IntervalDiagram.vertexHocolimι_hocolimReindex`, its
@@ -94,6 +97,21 @@ lemma map_flagEmbedding_map_flagEmbedding_symm (e : S ≃o S') (t : Finset (Line
     (t.map (flagEmbedding e.symm.toOrderHom fun _ _ h ↦ e.symm.le_iff_le.1 h)).map
       (flagEmbedding e.toOrderHom fun _ _ h ↦ e.le_iff_le.1 h) = t := by
   ext a
+  simp [flagEmbedding_apply]
+
+/-- For an order isomorphism `e`, renaming the finite sets of the linear extension of `S` along
+the equivalence of linear extensions that `e` induces is the push-forward along the image under
+`flagEmbedding`. -/
+lemma domCongr_finsetCongr_eq_mapDomain_map_flagEmbedding {M : Type*} [AddCommMonoid M]
+    (e : S ≃o S') (g : Finset (LinearExtension S) →₀ M) :
+    Finsupp.domCongr (Equiv.finsetCongr
+        (linearExtensionEquiv.symm.trans (e.toEquiv.trans linearExtensionEquiv))) g =
+      Finsupp.mapDomain (Finset.map (flagEmbedding e.toOrderHom fun _ _ h ↦ e.le_iff_le.1 h))
+        g := by
+  rw [Finsupp.domCongr_apply, Finsupp.equivMapDomain_eq_mapDomain]
+  refine congrArg (Finsupp.mapDomain · g) (funext fun s ↦ ?_)
+  rw [Equiv.finsetCongr_apply]
+  refine congrArg (Finset.map · s) (Function.Embedding.ext fun x ↦ ?_)
   simp [flagEmbedding_apply]
 
 variable {s : Finset (LinearExtension S)}

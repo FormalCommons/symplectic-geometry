@@ -98,6 +98,9 @@ isomorphism, natural in `M`.
   of `L` at `y`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap L f`: the comparison morphism from the
   sheaf of flat sections of `L` to the pushforward along `f` of that of the pullback of `L`.
+* `TauCeti.LocalCoefficientSystem.flatSectionsRestrictMap L f hf`: for `f : X ⟶ Y` that takes
+  `K` into `K'`, the morphism that pulls a flat section of `L|K'` back along the restriction
+  `K → K'` of `f` to a flat section of the restriction to `K` of the pullback of `L` along `f`.
 * `TauCeti.LocalCoefficientSystem.flatSubmodulePullbackEquiv`: along an embedding `f`, the flat
   sections of `L` over `f '' V` are those of the pullback over `V`.
 * `TauCeti.LocalCoefficientSystem.flatSectionsPullbackIso L hf`: along an open embedding, the
@@ -116,8 +119,12 @@ isomorphism, natural in `M`.
 * `TauCeti.LocalCoefficientSystem.isIso_flatSectionsStalkToFiber`: evaluation of germs is an
   isomorphism, and `stalkFunctor_map_flatSectionsMap_comp_flatSectionsStalkToFiber`, its naturality
   in `L`.
-* `TauCeti.LocalCoefficientSystem.bijective_flatSubmodulePullback`: along an embedding `f`,
-  pulling flat sections back from `f '' V` to `V` is bijective.
+* `TauCeti.LocalCoefficientSystem.bijective_flatSubmodulePullback`: along an embedding `f` that
+  maps `V` onto `U`, pulling flat sections back from `U` to `V` is bijective.
+* `TauCeti.LocalCoefficientSystem.flatSectionsPullbackMap_comp`: `flatSectionsPullbackMap` is
+  compatible with composition, up to `TauCeti.LocalCoefficientSystem.pullbackCompIso`.
+* `TauCeti.LocalCoefficientSystem.isIso_flatSectionsPullbackMap`: along a surjective embedding,
+  `flatSectionsPullbackMap` is an isomorphism.
 * `TauCeti.LocalCoefficientSystem.mem_flatSubmodule_constantFunctor_iff`: flat sections of a
   constant system are the functions that are constant along paths.
 
@@ -603,11 +610,13 @@ theorem flatSubmodulePullback_apply (f : C(X, Y)) {U : Set Y} {V : Set X} (h : S
     (flatSubmodulePullback f h s).val x = s.val ⟨f x, h x.property⟩ :=
   (rfl)
 
-/-- **Flat sections under an embedding.** Along an embedding `f`, pulling back is a bijection
-from the flat sections of `L` over `f '' V` to the flat sections of the pullback of `L` over
-`V`. -/
-theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
-    Function.Bijective (flatSubmodulePullback (L := L) f (Set.mapsTo_image f V)) := by
+/-- **Flat sections under an embedding.** Along an embedding `f` that maps `V` onto `U`,
+pulling back is a bijection from the flat sections of `L` over `U` to the flat sections of the
+pullback of `L` over `V`. -/
+theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) {U : Set Y}
+    {V : Set X} (hVU : f '' V = U) (h : Set.MapsTo f V U) :
+    Function.Bijective (flatSubmodulePullback (L := L) f h) := by
+  subst hVU
   refine ⟨fun s s' hss' ↦ Subtype.ext <| funext fun y ↦ ?_, fun t ↦ ?_⟩
   · obtain ⟨_, x, hx, rfl⟩ := y
     exact congr_fun (congrArg Subtype.val hss') ⟨x, hx⟩
@@ -638,7 +647,7 @@ theorem bijective_flatSubmodulePullback {f : C(X, Y)} (hf : IsEmbedding f) (V : 
 pullback of `L` along `f` over `V`, by `s ↦ (x ↦ s (f x))`. -/
 def flatSubmodulePullbackEquiv {f : C(X, Y)} (hf : IsEmbedding f) (V : Set X) :
     L.flatSubmodule (f '' V) ≃ₗ[k] ((pullback f).obj L).flatSubmodule V :=
-  LinearEquiv.ofBijective _ (bijective_flatSubmodulePullback hf V)
+  LinearEquiv.ofBijective _ (bijective_flatSubmodulePullback hf rfl (Set.mapsTo_image f V))
 
 /-- The value of `flatSubmodulePullbackEquiv hf V s` at `x` is the value of `s` at `f x`. -/
 -- A pre-simp lemma: see the implementation notes.
@@ -706,6 +715,37 @@ theorem flatSectionsPullbackMap_hom_app_apply_coe (f : X ⟶ Y) (U : (Opens Y)�
     ((L.flatSectionsPullbackMap f).hom.app U s).val x = s.val ⟨f x, x.property⟩ :=
   (rfl)
 
+/-- The component of `flatSectionsPullbackMap L f` over `U` is `flatSubmodulePullback` from `U`
+to `f ⁻¹' U`. -/
+theorem flatSectionsPullbackMap_hom_app (f : X ⟶ Y) (U : (Opens Y)ᵒᵖ) :
+    (L.flatSectionsPullbackMap f).hom.app U =
+      ModuleCat.ofHom (flatSubmodulePullback f.hom (Set.mapsTo_preimage f.hom U.unop)) :=
+  (rfl)
+
+/-- **`flatSectionsPullbackMap` and composition.** For `f : X ⟶ W` and `g : W ⟶ Y`, pulling flat
+sections back along `g` and then along `f` is pulling them back along `f ≫ g`, followed by the
+identification `pullbackCompIso` of the pullback of `L` along `f ≫ g` with its pullback along
+`g` and then `f`. -/
+@[reassoc]
+theorem flatSectionsPullbackMap_comp {W : TopCat.{v}} (f : X ⟶ W) (g : W ⟶ Y) :
+    (L.flatSectionsPullbackMap g).hom ≫
+        (TopCat.Presheaf.pushforward _ g).map
+          (((pullback g.hom).obj L).flatSectionsPullbackMap f).hom ≫
+        (TopCat.Presheaf.Pushforward.comp f g _).inv =
+      (L.flatSectionsPullbackMap (f ≫ g)).hom ≫
+        (TopCat.Presheaf.pushforward _ (f ≫ g)).map
+          (flatSectionsMap ((pullbackCompIso f.hom g.hom).hom.app L)).hom := by
+  ext U : 2
+  refine ModuleCat.hom_ext (LinearMap.ext fun s ↦ Subtype.ext (funext fun x ↦ ?_))
+  erw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, ConcreteCategory.comp_apply,
+    ConcreteCategory.comp_apply, TopCat.Presheaf.pushforward_map_app',
+    TopCat.Presheaf.pushforward_map_app', TopCat.Presheaf.Pushforward.comp_inv_app,
+    ModuleCat.id_apply, ModuleCat.hom_comp, LinearMap.comp_apply, flatSectionsMap_hom_app_apply,
+    flatSubmoduleMap_apply, flatSectionsPullbackMap_hom_app_apply_coe,
+    flatSectionsPullbackMap_hom_app_apply_coe, flatSectionsPullbackMap_hom_app_apply_coe,
+    pullbackCompIso_hom_app_app]
+  exact (ModuleCat.id_apply _ _).symm
+
 /-- **Flat sections restricted along an open embedding.** For an open embedding `f : X ⟶ Y`, the
 restriction of the presheaf of flat sections of `L` along `f`, whose sections over `V` are the
 flat sections of `L` over `f '' V`, is isomorphic to the presheaf of flat sections of the
@@ -738,6 +778,109 @@ theorem flatSectionsPullbackIso_inv_app_apply_coe {f : X ⟶ Y} (hf : IsOpenEmbe
   -- `flatSubmodulePullbackEquiv`; a rewrite cannot reach them, since the point of `f '' V.unop`
   -- on the left is in the open set `hf.functor.obj V.unop` only by unfolding.
   flatSubmodulePullbackEquiv_symm_apply hf.isEmbedding _ t x
+
+section Restrict
+
+variable {K : Set X} {K' : Set Y} (f : X ⟶ Y) (hf : Set.MapsTo f K K')
+
+/-- For a continuous map `f : X ⟶ Y` that takes `K` into `K'`, the morphism of sheaves of flat
+sections that sends a flat section `s` of the restriction of `L` to `K'` over `V` to the flat
+section `x ↦ s (f x)` over the preimage of `V` in `K` of the restriction to `K` of the pullback
+of `L` along `f`. It is `flatSectionsPullbackMap` along the restriction `K → K'` of `f`,
+followed by the identification of the two pullbacks of `L` to `K` by `pullbackCompIso`. -/
+def flatSectionsRestrictMap :
+    ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsSheaf ⟶
+      (TopCat.Sheaf.pushforward _
+          (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩)).obj
+        ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom).obj
+          ((pullback f.hom).obj L)).flatSectionsSheaf :=
+  ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsPullbackMap
+      (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩) ≫
+    (TopCat.Sheaf.pushforward _ _).map (flatSectionsMap
+      ((pullbackCompIso _ (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).inv.app L ≫
+        (pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom f.hom).hom.app L))
+
+theorem flatSectionsRestrictMap_def :
+    L.flatSectionsRestrictMap f hf =
+      ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSectionsPullbackMap
+          (TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩) ≫
+        (TopCat.Sheaf.pushforward _ _).map (flatSectionsMap
+          ((pullbackCompIso _ (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).inv.app L ≫
+            (pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom f.hom).hom.app L)) :=
+  (rfl)
+
+/-- The morphism `flatSectionsRestrictMap L f hf` sends a flat section `s` over `V` to
+`x ↦ s (f x)` over the preimage of `V` in `K`. -/
+-- A pre-simp lemma, as `flatSectionsPullbackMap_hom_app_apply_coe`.
+@[simp↓]
+theorem flatSectionsRestrictMap_hom_app_apply_coe (V : (Opens (TopCat.of K'))ᵒᵖ)
+    (s : ((pullback (TopCat.ofHom (ContinuousMap.subtypeVal K')).hom).obj L).flatSubmodule
+      (V.unop : Set K'))
+    (x : hf.restrict f K K' ⁻¹' V.unop) :
+    ((L.flatSectionsRestrictMap f hf).hom.app V s).val x =
+      s.val ⟨hf.restrict f K K' x, x.property⟩ := by
+  -- the composite is one of morphisms of presheaves, read through the pushforward of sheaves,
+  -- so its components are reached only up to unfolding
+  erw [NatTrans.comp_app, ConcreteCategory.comp_apply,
+    TopCat.Presheaf.pushforward_map_app', flatSectionsMap_hom_app_apply, flatSubmoduleMap_apply,
+    flatSectionsPullbackMap_hom_app_apply_coe, NatTrans.comp_app, pullbackCompIso_inv_app_app,
+    pullbackCompIso_hom_app_app, Category.comp_id, ModuleCat.id_apply]
+
+/-- **`flatSectionsRestrictMap` and composition.** Pulling flat sections back along the inclusion
+of `K'` and then by `flatSectionsRestrictMap L f hf` is pulling them back along the inclusion of
+`K` followed by `f`, and then identifying the pullback of `L` along that composite with its
+pullback along `f` and then the inclusion of `K` by `pullbackCompIso`. -/
+@[reassoc]
+theorem flatSectionsPullbackMap_comp_flatSectionsRestrictMap :
+    (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal K'))).hom ≫
+        (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K'))).map
+          (L.flatSectionsRestrictMap f hf).hom ≫
+        (TopCat.Presheaf.Pushforward.comp _ _ _).inv =
+      (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal K) ≫ f)).hom ≫
+        (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K) ≫ f)).map
+          (flatSectionsMap ((pullbackCompIso (TopCat.ofHom (ContinuousMap.subtypeVal K)).hom
+            f.hom).hom.app L)).hom := by
+  set r := TopCat.ofHom ⟨hf.restrict f K K', f.hom.continuous.restrict hf⟩
+  -- `Pushforward.comp` is natural in the presheaf
+  have hnat {F G : (TopCat.of K).Presheaf (ModuleCat k)} (α : F ⟶ G) :
+      (TopCat.Presheaf.pushforward _ (TopCat.ofHom (ContinuousMap.subtypeVal K'))).map
+          ((TopCat.Presheaf.pushforward _ r).map α) ≫ (TopCat.Presheaf.Pushforward.comp _ _ G).inv =
+        (TopCat.Presheaf.Pushforward.comp _ _ F).inv ≫ (TopCat.Presheaf.pushforward _ _).map α := by
+    ext U : 2
+    simp [TopCat.Presheaf.Pushforward.comp_inv_app]
+  have hid (F : (TopCat.of K).Presheaf (ModuleCat k)) :
+      (TopCat.Presheaf.Pushforward.comp r (TopCat.ofHom (ContinuousMap.subtypeVal K')) F).inv =
+        𝟙 _ := by
+    ext U : 2
+    simp [TopCat.Presheaf.Pushforward.comp_inv_app]
+  rw [flatSectionsRestrictMap_def, ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp,
+    TopCat.Sheaf.pushforward_map]
+  -- the morphisms of sheaves are composed as morphisms of presheaves, whose objects are those of
+  -- the composites only up to unfolding the pushforward of sheaves
+  erw [Category.assoc, hnat, flatSectionsPullbackMap_comp_assoc L r _, hid,
+    Category.id_comp, Category.assoc, ← Functor.map_comp, ← ObjectProperty.FullSubcategory.comp_hom,
+    ← flatSectionsMap_comp, Iso.hom_inv_id_app_assoc]
+  -- the two maps `K ⟶ Y`, `r ≫ (↑)` and `(↑) ≫ f`, are `x ↦ f x` by definition
+  rfl
+
+end Restrict
+
+/-- Along a surjective embedding `f`, for instance a homeomorphism, the comparison morphism of
+sheaves of flat sections is an isomorphism: a flat section over an open `U` of `Y` is determined
+by, and determines, its pullback to `f ⁻¹' U`. -/
+theorem isIso_flatSectionsPullbackMap {f : X ⟶ Y} (hf : IsEmbedding f)
+    (hs : Function.Surjective f) : IsIso (L.flatSectionsPullbackMap f).hom := by
+  have (U : (Opens Y)ᵒᵖ) : IsIso ((L.flatSectionsPullbackMap f).hom.app U) := by
+    rw [flatSectionsPullbackMap_hom_app]
+    exact (ConcreteCategory.isIso_iff_bijective _).2
+      (bijective_flatSubmodulePullback hf (Set.image_preimage_eq _ hs) (Set.mapsTo_preimage _ _))
+  exact NatIso.isIso_of_isIso_app _
+
+/-- Along the inclusion of `Set.univ`, the comparison morphism of sheaves of flat sections is an
+isomorphism. -/
+instance isIso_flatSectionsPullbackMap_univ :
+    IsIso (L.flatSectionsPullbackMap (TopCat.ofHom (ContinuousMap.subtypeVal Set.univ))).hom :=
+  L.isIso_flatSectionsPullbackMap IsEmbedding.subtypeVal fun y ↦ ⟨⟨y, trivial⟩, rfl⟩
 
 end PullbackAlongMaps
 
