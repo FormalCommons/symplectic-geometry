@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Product.Basic
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Reindex
-import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.StaircaseAssoc
+import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Assoc
 import TauCeti.Algebra.Homology.Monoidal.Summand
 import TauCeti.CategoryTheory.Monoidal.Preadditive
 
