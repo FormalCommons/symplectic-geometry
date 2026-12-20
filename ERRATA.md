@@ -4524,6 +4524,36 @@ Palais1960.
   source itself was not read.
 - **Issue:** #17559.
 
+### Pardon's Definition A.6.2 with the boundary map from the relative cone
+
+- **Kind:** `difference`.
+- **Where:** [Pardon2016], Appendix A.6, Definition A.6.2: the sequence
+  $0\to\mathfrak o_{M\,\mathrm{rel}\,\partial}\to\mathfrak o_M\to
+  i_*\mathfrak o_{\partial M}\to 0$ of orientation sheaves of a manifold
+  with boundary, exact on stalks.
+- **Difference:** Pardon takes the second map to be induced by the
+  connecting map of the long exact sequence of the pair $(M,\partial M)$.
+  The library's `SymplecticGeometry.orientationSheaf_shortExact`
+  (`AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`)
+  proves the sequence short exact, as sheaves and so on every stalk, with
+  `SymplecticGeometry.orientationSheafBoundaryMap` as the second map. That
+  map is built from the mapping cone of the singular chains of $\partial M$
+  into those of $M$, the chain-level form of the pair, as
+  `design/virtual-fundamental-class.md` (*The boundary map
+  `orientationSheafBoundaryMap`*) explains, because the groups
+  $H_*(M,(M\setminus K)\cup\partial M)$ do not obviously form a K-sheaf
+  without a collar. The library does not show that it is the map Pardon
+  describes; it shows only that on germs at a boundary point it is the
+  inverse of the collar suspension
+  `TauCeti.IsCollar.localHomologyCollarSuspensionIso` of
+  `Boundary/Triple.lean`, which is built from the connecting map of a
+  triple (`SymplecticGeometry.orientationSheafBoundaryMap_germ`). The
+  library's statement is for a Hausdorff space charted on a half-space
+  $\{f\ge 0\}$ and any ring of coefficients.
+- **Compared with:** [Pardon2016], arXiv 1309.2370v6, the LaTeX source of
+  the e-print, Definition A.6.2.
+- **Issue:** #17804.
+
 ### Pardon's Lemma 7.4.7 only in the top degree, for complexes bounded above
 
 - **Kind:** `difference`.

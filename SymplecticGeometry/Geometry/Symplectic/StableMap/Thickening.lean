@@ -50,7 +50,8 @@ a vector `e α`, a marking by the points where `u` meets the divisor of `α`, an
 isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened equation. The
 perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
-the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`).
+the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`);
+it is linear in the vector (`SymplecticGeometry.StableMap.Datum.pullbackₗ`).
 At a point `z` the pullback depends on the map only through its value there
 (`SymplecticGeometry.StableMap.Datum.pullback_eq_pullback_const`), and with `z` fixed it is smooth
 in that value, read in a trivialization of `TM`; so is its antilinear part for an almost complex
@@ -311,20 +312,38 @@ theorem pullback_apply (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕
         (α.chart.verticalDeriv b (φ z) (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z v)) :=
   (rfl)
 
+/-- The pullback of the perturbation of a datum along `φ`, for a map `u` and at a point `z`, as a
+real linear map of the vector of the obstruction space: `e ↦ α.pullback e φ u z`. -/
+def pullbackₗ (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →ₗ[ℝ] TangentSpace I (u z) where
+  toFun e := α.pullback e φ u z
+  map_add' e e' := by
+    ext v
+    simp [pullback_apply]
+  map_smul' t e := by
+    ext v
+    simp [pullback_apply]
+
+/-- The bundled pullback at `e` is the pullback of the perturbation of `e`. -/
+@[simp]
+theorem pullbackₗ_apply (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) (e : α.E) : α.pullbackₗ φ u z e = α.pullback e φ u z :=
+  (rfl)
+
 /-- The pullback of the zero vector of the obstruction space is zero. -/
 @[simp]
 theorem pullback_zero (α : Datum I M g n) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback 0 φ u z = 0 := by
-  ext v
-  simp [pullback_apply]
+    (z : Σ i, X i) : α.pullback 0 φ u z = 0 :=
+  map_zero (α.pullbackₗ φ u z)
 
 /-- The pullback is additive in the vector of the obstruction space. -/
 theorem pullback_add (α : Datum I M g n) (e e' : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback (e + e') φ u z = α.pullback e φ u z + α.pullback e' φ u z := by
-  ext v
-  simp [pullback_apply]
+    (z : Σ i, X i) : α.pullback (e + e') φ u z = α.pullback e φ u z + α.pullback e' φ u z :=
+  map_add (α.pullbackₗ φ u z) e e'
 
 /-- The pullback of a finite sum of vectors of the obstruction space is the sum of the
 pullbacks. -/
@@ -332,15 +351,13 @@ theorem pullback_sum (α : Datum I M g n) {κ : Type*} (s : Finset κ) (e : κ �
     {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
     (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
     (z : Σ i, X i) : α.pullback (∑ k ∈ s, e k) φ u z = ∑ k ∈ s, α.pullback (e k) φ u z :=
-  map_sum (AddMonoidHom.mk' (fun e ↦ α.pullback e φ u z) fun e e' ↦ α.pullback_add e e' φ u z)
-    e s
+  map_sum (α.pullbackₗ φ u z) e s
 
 /-- The pullback is homogeneous in the vector of the obstruction space. -/
 theorem pullback_smul (α : Datum I M g n) (t : ℝ) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
-    (z : Σ i, X i) : α.pullback (t • e) φ u z = t • α.pullback e φ u z := by
-  ext v
-  simp [pullback_apply]
+    (z : Σ i, X i) : α.pullback (t • e) φ u z = t • α.pullback e φ u z :=
+  map_smul (α.pullbackₗ φ u z) t e
 
 /-- The pullback vanishes at the points that `φ` sends to flag points of the fibre. -/
 theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
@@ -348,6 +365,31 @@ theorem pullback_eq_zero_of_mem (α : Datum I M g n) (e : α.E) {m : Marking d (
     {z : Σ i, X i} (hz : φ z ∈ flagPointSet (α.chart.fibre b).data) : α.pullback e φ u z = 0 := by
   ext v
   simp [pullback_apply, α.chart.verticalDeriv_of_mem b hz]
+
+/-- **The pullback through the differential of the lift along `φ`**: off the points that `φ`
+sends to flag points, the pullback at `z` sends `v` to the perturbation of `e` at
+`(y, u z)`, `y` the image of `φ z` in the smooth locus, evaluated on any vertical vector at `y`
+that, read in the tangent space of the smooth locus, is the image of `v` under the differential
+at `z` of `CurveChart.normalizationLift` after `φ`. For an unfolding `w` of the chart, taking
+`w.iso x` for `φ` gives the pullback along the unfolding through its lift. -/
+theorem pullback_apply_eq_of_coe_eq (α : Datum I M g n) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M) {z : Σ i, X i}
+    (hz : φ z ∉ flagPointSet (α.chart.fibre b).data) (v : TangentSpace 𝓘(ℝ, ℂ) z.2)
+    {w : α.chart.family.verticalSpace (α.chart.normalizationLift b (φ z))}
+    (hw : (w : TangentSpace (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+        (α.chart.normalizationLift b (φ z))) =
+      mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n α.r).prod 𝓘(ℝ, ℂ))
+        (α.chart.normalizationLift b ∘ φ) z v) :
+    α.pullback e φ u z v =
+      (α.perturbation e : α.chart.family.RelativeForms I M)
+        (α.chart.normalizationLift b (φ z), u z) w := by
+  rw [pullback_apply]
+  congr 1
+  ext
+  rw [hw, α.chart.coe_verticalDeriv_apply b hz]
+  exact (mfderiv_comp_apply z (α.chart.normalizationLift_spec b hz).2.1
+    (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) v).symm
 
 /-- **The pullback of the perturbation is invariant under the group of the datum**: for `γ` in
 the group of the chart, the pullback of `α.ρ γ e` along `φ` followed by the isomorphism
@@ -405,6 +447,17 @@ theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
     (z : Σ i, X i) : α.pullback e φ u z = α.pullback e φ (fun _ ↦ u z) z := by
   ext v
   rw [pullback_apply, pullback_apply]
+
+/-- The pullback along an isomorphism depends on it only through its function on points: two
+isomorphisms to the same fibre of the chart, from curves with any markings, that act alike give
+the same pullback. -/
+theorem pullback_congr (α : Datum I M g n) (e : α.E) {m m' : Marking d (Fin n ⊕ Fin α.r)}
+    {b : α.chart.B} {ψ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking}
+    {φ : AuxiliaryIso 𝓘(ℂ) ∞ m' (α.chart.fibre b).marking} (h : ⇑ψ = ⇑φ)
+    (u : (Σ i, X i) → M) : α.pullback e ψ u = α.pullback e φ u := by
+  funext z
+  ext v
+  rw [pullback_apply, pullback_apply, h]
 
 /-- **The pullback is smooth in the target point.** At a fixed point `z` of the curve, the
 pullback for the constant map with value `y`, read in the trivialization of the tangent bundle of
