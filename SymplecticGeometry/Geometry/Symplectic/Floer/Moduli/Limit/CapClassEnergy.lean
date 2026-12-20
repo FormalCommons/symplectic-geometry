@@ -7,9 +7,7 @@ module
 
 public import TauCeti.Geometry.Symplectic.Floer.CylinderAction.CapClass
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndArea
-import TauCeti.Analysis.SpecialFunctions.Sigmoid
 import TauCeti.Geometry.Manifold.DifferentialForm.Integration.Cylinder.Reflection
-import TauCeti.Geometry.Symplectic.Floer.Manifold.Integral
 import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 import TauCeti.Topology.Constructions.SumProd
 import TauCeti.Topology.Homotopy.CylinderLoops.Integral
