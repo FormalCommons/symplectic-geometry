@@ -6,8 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
-import TauCeti.AlgebraicTopology.Singular.Homotopy.WeakHomotopyEquivalence
-import TauCeti.Topology.Homotopy.HomotopyGroup.WeakHomotopyEquivalence
+import SymplecticGeometry.Topology.VectorBundle.SphereBundle.Chains
 
 /-!
 # The singular chains of the Borel line bundle
@@ -28,14 +27,16 @@ complement of the zero section both induce quasi-isomorphisms of singular chains
   quasi-isomorphisms
   (`SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_lineBundleZeroSection`,
   `SymplecticGeometry.circleBorel.quasiIso_singularChainComplexMap_lineBundleProj`);
-* the inclusion `SymplecticGeometry.circleBorel.sphereBundleComplIncl P`, the homeomorphism
+* the inclusion `SymplecticGeometry.circleBorel.sphereBundleComplIncl P` is the homeomorphism
   `SymplecticGeometry.circleBorel.sphereBundleHomeomorph` onto the unit circle bundle followed by
-  Tau Ceti's inclusion `TauCeti.sphereBundleInclusion` into the complement of the zero section, is
-  a homotopy equivalence: the second map is Tau Ceti's `TauCeti.gaugeSphereBundleHomotopyEquiv`
-  for the fibre norm (`TauCeti.isFiberGauge_norm`). Hence it induces a quasi-isomorphism of
-  absolute singular chains with coefficients in any module
-  (`SymplecticGeometry.circleBorel.quasiIso_chainComplexMap_sphereBundleComplIncl`), by Tau Ceti's
-  `ContinuousMap.IsWeakHomotopyEquivalence.quasiIso_chainComplexMap`.
+  Tau Ceti's inclusion `TauCeti.sphereBundleInclusion` into the complement of the zero section;
+  followed in turn by the inclusion of that complement into $L_Y$, it is
+  `SymplecticGeometry.circleBorel.sphereBundleInclHom P`
+  (`SymplecticGeometry.circleBorel.sphereBundleComplIncl_comp_map`). It induces a
+  quasi-isomorphism of absolute singular chains with coefficients in any module
+  (`SymplecticGeometry.circleBorel.quasiIso_chainComplexMap_sphereBundleComplIncl`), since the
+  homeomorphism does and, for any vector bundle with a continuous fibre norm, so does Tau Ceti's
+  inclusion (`TauCeti.quasiIso_chainComplexMap_sphereBundleInclusion`).
 
 ## Main definitions
 
@@ -136,6 +137,11 @@ def sphereBundleComplIncl : totalSpace P ⟶ (thomPair (ULift.{u} ℂ) (lineBund
   TopCat.ofHom (sphereBundleHomeomorph P).toContinuousMap ≫
     sphereBundleInclusion (ULift.{u} ℂ) (lineBundle P)
 
+theorem sphereBundleComplIncl_def :
+    sphereBundleComplIncl P = TopCat.ofHom (sphereBundleHomeomorph P).toContinuousMap ≫
+      sphereBundleInclusion (ULift.{u} ℂ) (lineBundle P) :=
+  (rfl)
+
 /- Not `@[simp]`: `simp` rewrites the target `(thomPair _ _).snd` of `sphereBundleComplIncl P`,
 the source of an arrow (`CategoryTheory.MorphismProperty.Arrow.mk_left`), in the types of the left
 side. -/
@@ -147,22 +153,32 @@ theorem coe_sphereBundleComplIncl_apply (x : totalSpace P) :
       sphereBundleHomeomorph P x :=
   coe_sphereBundleInclusion_apply _ _ _
 
+/-- The inclusion of $E(Y)$ into the complement of the zero section, followed by the inclusion of
+the complement into the Borel line bundle, is the inclusion `sphereBundleInclHom P` of $E(Y)$ as
+the unit circle bundle. -/
+@[reassoc]
+theorem sphereBundleComplIncl_comp_map :
+    sphereBundleComplIncl P ≫ (thomPair (ULift.{u} ℂ) (lineBundle P)).map =
+      sphereBundleInclHom P :=
+  TopCat.ext fun x ↦ by
+    rw [TopCat.comp_app, sphereBundleInclHom_apply]
+    exact coe_sphereBundleComplIncl_apply P x
+
 /-- **The inclusion of $E(Y)$ into the complement of the zero section of the Borel line bundle
 induces a quasi-isomorphism of singular chains**, with coefficients in any module `R`: it is the
-homotopy equivalence `sphereBundleHomeomorph P` onto the unit circle bundle followed by Tau Ceti's
-homotopy equivalence `gaugeSphereBundleHomotopyEquiv` of the unit circle bundle with the
-complement of the zero section. -/
+homeomorphism `sphereBundleHomeomorph P` onto the unit circle bundle followed by Tau Ceti's
+inclusion `sphereBundleInclusion`, which induces a quasi-isomorphism by
+`TauCeti.quasiIso_chainComplexMap_sphereBundleInclusion`. -/
 theorem quasiIso_chainComplexMap_sphereBundleComplIncl {A : Type*} [Ring A]
     (R : ModuleCat.{u} A) :
     QuasiIso (SSet.chainComplexMap (TopCat.toSSet.map (sphereBundleComplIncl P)) R) := by
-  let e := (sphereBundleHomeomorph P).toHomotopyEquiv.trans
-    (gaugeSphereBundleHomotopyEquiv (isFiberGauge_norm (F := ULift.{u} ℂ) (E := lineBundle P)
-      ContinuousFiberNorm.continuous_norm))
-  have he : sphereBundleComplIncl P = TopCat.ofHom e.toFun :=
-    TopCat.ext fun x ↦ Subtype.ext <| (coe_sphereBundleComplIncl_apply P x).trans
-      (coe_gaugeSphereBundleHomotopyEquiv _ _).symm
-  rw [he]
-  exact e.isWeakHomotopyEquivalence.quasiIso_chainComplexMap R
+  have := quasiIso_chainComplexMap_sphereBundleInclusion (ULift.{u} ℂ) (lineBundle P)
+    ContinuousFiberNorm.continuous_norm R
+  have : IsIso (TopCat.ofHom (sphereBundleHomeomorph P).toContinuousMap) :=
+    (TopCat.isoOfHomeo (X := totalSpace P) (Y := TopCat.of (sphereBundle _ _))
+      (sphereBundleHomeomorph P)).isIso_hom
+  simp only [sphereBundleComplIncl_def, SSet.chainComplexMap, Functor.map_comp]
+  infer_instance
 
 end SphereBundle
 
