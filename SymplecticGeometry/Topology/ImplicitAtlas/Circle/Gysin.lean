@@ -7,11 +7,14 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
+public import SymplecticGeometry.AlgebraicTopology.Singular.ChainComplexFunctor
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Homology
+import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import TauCeti.Algebra.GroupAction.OrbitRelQuotient
 import TauCeti.Topology.Algebra.GroupAction.Quotient
 
 /-!
-# The exact sequence of the equivariant chains, and the trivial action
+# The exact sequence of the equivariant chains, the Gysin map, and the trivial action
 
 For a circle pair `P` with pair $(Y, Y')$, the equivariant chains `circleChains R` are the mapping
 cone of the map $\pi_* : C_\bullet(E(Y), E(Y')) \to C_\bullet(B(Y), B(Y'))$ of relative singular
@@ -31,6 +34,18 @@ $H_\bullet(E(Y), E(Y'))$, not through $H_\bullet(Y, Y')$:
 * `circleChains.exact_transfer`: exactness at the homology of `circleChains R`;
 * `circleChains.exact_transfer_borelChainMap`: exactness at $H_\bullet(E(Y), E(Y'))$.
 
+Through `circleChains.homologyIso`, which identifies the homology of `circleChains R` in cochain
+degree $-(j+1)$ with $H_j(B(Y), B(Y'))$, the map into the cone becomes a map
+$H_{j+2}(B(Y), B(Y')) \to H_j(B(Y), B(Y'))$, the Gysin map. For a commutative ring `R` it is
+the cap product with the Euler class `TauCeti.eulerClass` of the Borel line bundle $L_Y$, with
+sign `+1` (`circleChains.gysin_eq_capEulerClass`). Here the Euler class is that of the Thom class
+fixed once by `circleBorel.thomCocycle`, which `homologyIso` also uses. That Thom class need not
+be the one of the complex orientation, so this Euler class agrees with $c_1(L_Y)$ only up to a
+unit of `R`, and the sign is relative to that choice. On the chains of the orbit pair the comparison
+map behind `homologyIso` is the zero section followed by capping with the Thom cocycle, which is
+this cap product on homology
+(`circleChains.homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom`).
+
 When `Circle` acts trivially on `P`, the transfer is zero on homology
 (`circleChains.transfer_homology_eq_zero_of_trivial`), as Pardon states in [Pardon2016],
 Lemma 8.1.2. The projection $E(Y) = Y \times ES^1 \to Y$ is then constant on orbits, so it factors
@@ -44,6 +59,8 @@ transfer to $E(Y)$ followed by $\pi_*$, which is zero on homology
   `SymplecticGeometry.circleChains.exact_transfer`,
   `SymplecticGeometry.circleChains.exact_transfer_borelChainMap`: the long exact sequence of the
   homology of the equivariant chains.
+* `SymplecticGeometry.circleChains.gysin_eq_capEulerClass`: the Gysin map is the cap product with
+  the Euler class of the Borel line bundle, for the Thom class fixed by `circleBorel.thomCocycle`.
 * `SymplecticGeometry.circleChains.transfer_homology_eq_zero_of_trivial`: the transfer vanishes
   on homology for a trivial action.
 
@@ -51,6 +68,8 @@ transfer to $E(Y)$ followed by $\pi_*$, which is zero on homology
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016]
+* J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
+  Princeton (1974), §9 (the Euler class, as the Thom class restricted to the zero section).
 -/
 
 public noncomputable section
@@ -178,6 +197,72 @@ theorem transfer_homology_eq_zero_of_trivial (h : ∀ g : Circle, act P g = 𝟙
   -- The zero on the left is a map out of the homology of the mapping cone, the one on the right
   -- a map out of the homology of `(circleChains R).obj P`, which is that cone by definition.
   exact zero_comp
+
+end circleChains
+
+namespace circleChains
+
+open HomologicalComplex Module MonoidalCategory TauCeti circleBorel
+
+variable (R : Type u) [CommRing R]
+
+/-- **The Gysin map is the cap product with the Euler class.** For a commutative ring `R`, a circle
+pair `P` with pair $(Y, Y')$ and `j : ℕ`, take the map `inr` of the exact sequence of the
+equivariant chains on homology in cochain degree $-(j+1)$, from the homology of the chains of the
+Borel pair there, which is $H_{j+2}(B(Y), B(Y'); R)$, to that of the cone `(circleChains R).obj P`,
+and follow it by `circleChains.homologyIso R j` to $H_j(B(Y), B(Y'); R)$. The result is the cap
+product `TopPair.absoluteSingularCap` with the Euler class `TauCeti.eulerClass` of the Borel line
+bundle $L_Y$, taken of the class of its Thom cocycle `circleBorel.thomCocycle R P`, in
+$H^2(B(Y); R)$. This is the Thom class fixed once by `circleBorel.thomCocycle`, which
+`homologyIso` also uses; it need not be the Thom class of the complex orientation, so this Euler
+class agrees with $c_1(L_Y)$ only up to a unit of `R`. Relative to that choice, the sign is `+1`:
+Mathlib's `CochainComplex.mappingCone.inr` has none, and the sign `(-1)^(2 j)` of the cap is
+`1`. On the left, the homology of the extended chains is
+identified with $H_{j+2}(B(Y), B(Y'); R)$ by `extendHomologyIso` along
+`ComplexShape.embeddingUpIntLE 1` and `TopPair.singularChainComplexFunctorHomologyIso`; on the
+right, the target of `homologyIso` by `TopPair.singularHomologyFunctor_obj`. -/
+theorem gysin_eq_capEulerClass (P : CirclePair.{u}) (j : ℕ) :
+    homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P ≫
+        eqToHom (TopPair.singularHomologyFunctor_obj (P := base.obj P) (ModuleCat.of R R) j) =
+      (((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
+            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
+        (TopPair.singularChainComplexFunctorHomologyIso (base.obj P) (ModuleCat.of R R)
+          (j + finrank ℝ (ULift.{u} ℂ))).hom) ≫
+        (base.obj P).absoluteSingularCap R (λ_ (ModuleCat.of R R)).inv
+          (λ_ (ModuleCat.of R R)).hom (finrank ℝ (ULift.{u} ℂ)) j (j + finrank ℝ (ULift.{u} ℂ))
+          (add_comm _ _)
+          (eulerClass (ModuleCat.of R R) R (ModuleCat.of R R) (ULift.{u} ℂ)
+            (lineBundle P) _
+            (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
+              (ModuleCat.of R R) R (ModuleCat.of R R)).homologyπ _
+                (thomCocycle R P))) := by
+  have hA : homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P =
+      ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extendHomologyIso (ComplexShape.embeddingUpIntLE 1)
+            (j := j + finrank ℝ (ULift.{u} ℂ)) (by simp; ring)).hom ≫
+        homologyMap (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj
+          (ModuleCat.of R R)).map (lineBundleZeroSection.app P) ≫ thomCapMap R P)
+            (j + finrank ℝ (ULift.{u} ℂ)) ≫
+        ((((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).obj
+          (base.obj P)).extendHomologyIso
+            (ComplexShape.embeddingDownNatAdd (finrank ℝ (ULift.{u} ℂ)))
+            (ComplexShape.embeddingDownNatAdd_f _ j)).hom ≫
+        eqToHom (Functor.congr_obj
+          (TopPair.singularHomologyFunctor_eq_chainComplexFunctor (ModuleCat.of R R) j).symm
+          (base.obj P)) := by
+    rw [homologyIso_hom_app, ← homologyMap_comp_assoc, inr_thomComparison_app,
+      baseChainsHomologyIso_hom_app, thomComparisonInr_def]
+    exact extendHomologyIso_hom_naturality_assoc _ _ _ _
+  rw [reassoc_of% hA, reassoc_of%
+    homologyMap_map_lineBundleZeroSection_comp_thomCapMap_comp_extendHomologyIso_hom
+      R P j _ (add_comm _ _), Category.assoc]
+  refine congrArg (_ ≫ ·) ?_
+  rw [← homologyFunctor_map, eqToHom_map, ← homologyFunctor_map, eqToHom_map,
+    TopPair.singularChainComplexFunctorHomologyIso_hom, eqToHom_trans, eqToHom_trans]
+  -- The last `eqToHom` goes from the homology of `(base.obj P).singularChainComplex` to
+  -- `(base.obj P).singularHomology`, which is that homology by definition, so it is the identity.
+  exact congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) (eqToHom_refl _ _)).trans (Category.comp_id _))
 
 end circleChains
 
