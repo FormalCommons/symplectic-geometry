@@ -62,6 +62,12 @@ marks has a marked domain isomorphic to a stable tree `C` near the marked domain
 marks, with the other marks forgotten, and the marks of `C` carried along this isomorphism give
 the missing marks (`MarkedTrajectory.exists_restrictMarks_eq`).
 
+Two classes with the same trajectory, with `r` and `s` extra marks, both come from one class by
+keeping some of its extra marks (`markedModuli.exists_restrictMarks_eq_and_eq`). Its marks are the
+points that carry an extra mark of one representative or of the other, carried to the same domain
+by the isomorphism of trajectories; since two such marks may sit at the same point, it can have
+fewer than `r + s` extra marks.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -95,6 +101,8 @@ the missing marks (`MarkedTrajectory.exists_restrictMarks_eq`).
   marked trajectory with fewer marks of one whose marked domain has the point of that tree.
 * `SymplecticGeometry.Floer.markedModuli.isOpenMap_restrictMarks`: keeping only some of the extra
   marks is an open map on the classes whose kept marks are stable.
+* `SymplecticGeometry.Floer.markedModuli.exists_restrictMarks_eq_and_eq`: two classes with the
+  same trajectory are both obtained from one class by keeping some of its extra marks.
 
 ## References
 
@@ -525,6 +533,102 @@ theorem isOpenMap_restrictMarks :
   · simpa only [restrictMarks_mk, hzy] using hdV
   · simpa only [markedDomain_mk, hzC] using hwW
   · simp only [restrictMarks_mk, hzy]
+
+end markedModuli
+
+/-! ### Merging two markings of one trajectory -/
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
+
+/-- **Two markings of one trajectory merge into one.** Let `x` and `x'` be marked trajectories
+with `r` and `s` extra marks and isomorphic trajectories. Then there are a marked trajectory `z`
+with some number `k` of extra marks and embeddings `e : Fin r ↪ Fin k`, `e' : Fin s ↪ Fin k` such
+that keeping only the extra marks `e i` of `z` gives `x`, and keeping only the extra marks `e' j`
+gives a marked trajectory isomorphic to `x'`.
+
+The trajectory of `z` is that of `x`, and its extra marks are the points of the domain of `x` that
+carry an extra mark of `x` or an extra mark of `x'` carried over by the isomorphism of domains
+(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`); an extra mark of `x` and one of
+`x'` may sit at the same point, so `k` can be less than `r + s`. The domain with all these marks
+is stable since it is with fewer of them (`StableCurve.TreeCurve.IsStable.of_reindex`). -/
+theorem exists_restrictMarks_eq_and_nonempty_iso (x : MarkedTrajectory σ p q r)
+    (x' : MarkedTrajectory σ p q s) (f : x'.toTrajectory ⟶ x.toTrajectory) :
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (z : MarkedTrajectory σ p q k)
+      (hz : (z.markedDomain.reindex (markLabelEmbedding e)).IsStable)
+      (hz' : (z.markedDomain.reindex (markLabelEmbedding e')).IsStable),
+      z.restrictMarks e hz = x ∧ Nonempty (x' ⟶ z.restrictMarks e' hz') := by
+  -- The marks of `x'`, carried to the domain of `x` by the isomorphism of domains.
+  set F := Trajectory.Iso.domainIso f
+  let P : Marking x.domain.data (Fin 2 ⊕ Fin s) :=
+    { point := fun l ↦ F (x'.marking.point l)
+      point_injective := (EquivLike.injective F).comp x'.marking.point_injective
+      point_notMem_flagPointSet := fun l ↦ by
+        rw [← AuxiliaryIso.coe_toIso, NodalGluing.Iso.apply_mem_flagPointSet_iff]
+        exact x'.marking.point_notMem_flagPointSet l }
+  have hP (l : Fin 2) : x.marking.point (.inl l) = F (x'.marking.point (.inl l)) := by
+    rw [x'.marking_point_inl, x.marking_point_inl]
+    exact (TreeCurve.Iso.apply_point _ l).symm
+  obtain ⟨k, e, e', R, hRe, hRe'⟩ := x.marking.exists_reindex_sumMap_eq_and_eq P hP
+  replace hRe : R.reindex (markLabelEmbedding e) = x.marking := hRe
+  have hRe'' (l) : F (x'.marking.point l) = (R.reindex (markLabelEmbedding e')).point l := by
+    rw [markLabelEmbedding, hRe']
+  have hxR : (x.domain.toTreeCurve.withMarking R).reindex (markLabelEmbedding e) =
+      x.markedDomain := by
+    rw [TreeCurve.reindex, TreeCurve.marking_withMarking, hRe]
+  let z : MarkedTrajectory σ p q k :=
+    { toTrajectory := x.toTrajectory
+      isStable := x.isStable
+      marking := R
+      marking_point_inl := fun l ↦ by
+        rw [← x.marking_point_inl, ← hRe, Marking.point_reindex, Function.Embedding.coe_sumMap,
+          Sum.map_inl, Function.Embedding.refl_apply]
+      isStable_markedDomain := TreeCurve.IsStable.of_reindex (e := markLabelEmbedding e)
+        (hxR ▸ x.isStable_markedDomain) }
+  have hz : (z.markedDomain.reindex (markLabelEmbedding e)).IsStable :=
+    hxR ▸ x.isStable_markedDomain
+  -- The domain with the marks `e' j` is isomorphic to the marked domain of `x'`.
+  have hz' : (z.markedDomain.reindex (markLabelEmbedding e')).IsStable := by
+    rw [TreeCurve.reindex, TreeCurve.marking_withMarking]
+    exact (TreeCurve.Iso.mk' (C := x'.markedDomain)
+      (C' := x.domain.toTreeCurve.withMarking (R.reindex (markLabelEmbedding e'))) F.toIso
+      fun l ↦ by rw [AuxiliaryIso.coe_toIso]; exact hRe'' l).isStable_iff.1
+      x'.isStable_markedDomain
+  refine ⟨_, e, e', z, hz, hz', ext (toTrajectory_restrictMarks hz) ?_, ⟨⟨f, fun j ↦ ?_⟩⟩⟩
+  · rw [marking_restrictMarks]
+    exact heq_of_eq hRe
+  · rw [marking_restrictMarks]
+    exact hRe'' (.inr j)
+
+end MarkedTrajectory
+
+namespace markedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r s : ℕ}
+
+/-- **Two markings of one trajectory merge into one.** Two classes `c` and `c'` of marked
+trajectories with `r` and `s` extra marks and the same trajectory are the classes with fewer
+marks of one class `d` with some number `k` of extra marks, kept along embeddings
+`e : Fin r ↪ Fin k` and `e' : Fin s ↪ Fin k`
+(`MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso`). -/
+theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedModuli σ p q s)
+    (h : forgetMarks r c = forgetMarks s c') :
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (d : markedModuli σ p q k)
+      (hd : d ∈ restrictMarksSet e) (hd' : d ∈ restrictMarksSet e'),
+      restrictMarks ⟨d, hd⟩ = c ∧ restrictMarks ⟨d, hd'⟩ = c' := by
+  induction c with | h x => ?_
+  induction c' with | h x' => ?_
+  rw [forgetMarks_mk, forgetMarks_mk, trajectoryModuli.mk_eq_mk_iff] at h
+  obtain ⟨f⟩ := h
+  obtain ⟨k, e, e', z, hz, hz', hzx, ⟨g⟩⟩ :=
+    MarkedTrajectory.exists_restrictMarks_eq_and_nonempty_iso x x' (inv f)
+  refine ⟨k, e, e', mk z, mk_mem_restrictMarksSet hz, mk_mem_restrictMarksSet hz', ?_, ?_⟩
+  · rw [restrictMarks_mk, hzx]
+  · rw [restrictMarks_mk]
+    exact (mk_eq_mk_of_iso g).symm
 
 end markedModuli
 

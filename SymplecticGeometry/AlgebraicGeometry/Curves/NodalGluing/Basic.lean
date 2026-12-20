@@ -7,6 +7,8 @@ module
 
 public import Mathlib.Topology.Perfect
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.Basic
+import Mathlib.Data.Fintype.Sum
+import Mathlib.Data.Set.Finite.Range
 import SymplecticGeometry.Topology.Perfect
 
 /-!
@@ -24,7 +26,10 @@ A point of the glued curve is a node, a mark, or the image of a point that is no
 special (`TauCeti.NodalGluing.Marking.out_snd_notMem_specialPoints`).
 A marking is determined by its marks (`TauCeti.NodalGluing.Marking.ext`), and relabelling along
 embeddings of labels is functorial (`TauCeti.NodalGluing.Marking.reindex_refl`,
-`TauCeti.NodalGluing.Marking.reindex_reindex`).
+`TauCeti.NodalGluing.Marking.reindex_reindex`). Two markings labelled by `L ⊕ Fin r` and
+`L ⊕ Fin s` with the same marks of the labels in `L` are both relabellings of one marking labelled
+by `L ⊕ Fin k`, whose marks outside `L` are the points carrying a mark outside `L` of either
+(`TauCeti.NodalGluing.Marking.exists_reindex_sumMap_eq_and_eq`).
 A point of a component that is neither a flag point nor a mark carries a new mark labelled `none`
 (`TauCeti.NodalGluing.Marking.optionElim`), which adds it to the special points of its component
 (`TauCeti.NodalGluing.Marking.specialPoints_optionElim`) and which relabelling along
@@ -133,6 +138,68 @@ theorem reindex_refl (m : Marking d L) : m.reindex (Function.Embedding.refl L) =
 theorem reindex_reindex {L' L'' : Type*} (m : Marking d L) (e : L' ↪ L) (e' : L'' ↪ L') :
     (m.reindex e).reindex e' = m.reindex (e'.trans e) :=
   ext fun l ↦ by simp only [point_reindex, Function.Embedding.trans_apply]
+
+open Classical in
+/-- **Two markings with common marks merge into one.** Let `m` and `m'` be markings labelled by
+`L ⊕ Fin r` and `L ⊕ Fin s` with the same marks of the labels `inl l`. Then there are a marking
+`m''` labelled by `L ⊕ Fin k`, for some `k`, and embeddings `e : Fin r ↪ Fin k` and
+`e' : Fin s ↪ Fin k` such that relabelling `m''` along `e` and `e'` (and the identity of `L`)
+gives `m` and `m'`. The marks `inr t` of `m''` are the points that carry a mark `inr i` of `m` or
+a mark `inr j` of `m'`; a point can carry both, so `k` can be less than `r + s`. -/
+theorem exists_reindex_sumMap_eq_and_eq {r s : ℕ} (m : Marking d (L ⊕ Fin r))
+    (m' : Marking d (L ⊕ Fin s)) (h : ∀ l, m.point (.inl l) = m'.point (.inl l)) :
+    ∃ (k : ℕ) (e : Fin r ↪ Fin k) (e' : Fin s ↪ Fin k) (m'' : Marking d (L ⊕ Fin k)),
+      m''.reindex (Function.Embedding.sumMap (.refl L) e) = m ∧
+        m''.reindex (Function.Embedding.sumMap (.refl L) e') = m' := by
+  -- The points carrying a mark `inr i` of `m` or `inr j` of `m'`, enumerated.
+  let g : Fin r ⊕ Fin s → Σ i, X i :=
+    Sum.elim (fun i ↦ m.point (.inr i)) fun j ↦ m'.point (.inr j)
+  let eqv := Fintype.equivFin (range g)
+  let idx : Fin r ⊕ Fin s → Fin (Fintype.card (range g)) := fun a ↦ eqv ⟨g a, mem_range_self a⟩
+  let pt : Fin (Fintype.card (range g)) → Σ i, X i := fun t ↦ (eqv.symm t).val
+  have hpt (a) : pt (idx a) = g a := by simp [pt, idx]
+  have hptinj : Function.Injective pt := Subtype.val_injective.comp eqv.symm.injective
+  have hgl (l : L) (a) : m.point (.inl l) ≠ g a := by
+    rcases a with i | j
+    · exact fun h ↦ Sum.inl_ne_inr (m.point_injective h)
+    · rw [h]
+      exact fun h ↦ Sum.inl_ne_inr (m'.point_injective h)
+  have hgflag (a) : g a ∉ flagPointSet d := by
+    rcases a with i | j
+    · exact m.point_notMem_flagPointSet _
+    · exact m'.point_notMem_flagPointSet _
+  let e : Fin r ↪ Fin (Fintype.card (range g)) :=
+    ⟨idx ∘ Sum.inl, fun i j hij ↦ by
+      have h' := congrArg pt hij
+      simp only [Function.comp_apply, hpt, g, Sum.elim_inl] at h'
+      exact Sum.inr_injective (m.point_injective h')⟩
+  let e' : Fin s ↪ Fin (Fintype.card (range g)) :=
+    ⟨idx ∘ Sum.inr, fun i j hij ↦ by
+      have h' := congrArg pt hij
+      simp only [Function.comp_apply, hpt, g, Sum.elim_inr] at h'
+      exact Sum.inr_injective (m'.point_injective h')⟩
+  let m'' : Marking d (L ⊕ Fin (Fintype.card (range g))) :=
+    { point := Sum.elim (fun l ↦ m.point (.inl l)) pt
+      point_injective := by
+        rintro (l | t) (l' | t') hll
+        · exact congrArg _ (Sum.inl_injective (m.point_injective hll))
+        · obtain ⟨a, ha⟩ := (eqv.symm t').property
+          exact absurd (hll.trans ha.symm) (hgl l a)
+        · obtain ⟨a, ha⟩ := (eqv.symm t).property
+          exact absurd (hll.symm.trans ha.symm) (hgl l' a)
+        · exact congrArg _ (hptinj hll)
+      point_notMem_flagPointSet := by
+        rintro (l | t)
+        · exact m.point_notMem_flagPointSet _
+        · obtain ⟨a, ha⟩ := (eqv.symm t).property
+          simpa only [Sum.elim_inr, pt, ← ha] using hgflag a }
+  refine ⟨_, e, e', m'', ext fun l ↦ ?_, ext fun l ↦ ?_⟩ <;>
+    rcases l with l | i <;>
+    simp only [point_reindex, Function.Embedding.coe_sumMap, Sum.map_inl, Sum.map_inr,
+      Function.Embedding.refl_apply, m'', Sum.elim_inl, Sum.elim_inr]
+  · exact hpt (.inl i)
+  · exact h l
+  · exact hpt (.inr i)
 
 /-- A mark is never a flag point. -/
 theorem point_ne_flagPoint (m : Marking d L) (l : L) (p : Flag × Bool) :
