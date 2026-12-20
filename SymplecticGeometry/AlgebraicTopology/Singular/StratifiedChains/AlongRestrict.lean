@@ -525,8 +525,8 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n m
 
 /-- **The restriction against the projections onto the column of `σ p`** (Pardon, Example 6.2.1
 and the proof of Proposition 6.2.3). Let `i' = dim t - dim (σ p)`, so that the stratum of `p`
-has codimension `i' + k` in `M` and `i'` in `M^{≤t}`, where it is `⟨σ p, p.property⟩`, that is
-`(Iic t).restrictPreimage σ p` (`Set.restrictPreimage_mk`). In degree `n = (i' + j) + k`, the
+has codimension `i' + k` in `M` and `i'` in `M^{≤t}`, where it is
+`(Iic t).restrictPreimage σ p`. In degree `n = (i' + j) + k`, the
 restriction to the closed stratum, followed by the projection
 `HomologicalComplex₂.totalToExtendOfDToEqZero` of the stratified chains of `M^{≤t}` onto their
 column `i'` and then by the projection of that column onto the summand of the stratum of `p`,
@@ -554,7 +554,7 @@ theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
           (h.restrictPreimage (IsLowerSet.Iic t)) i').hom ≫
           biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - i'} ↦
             stratumChains C ((Iic t).restrictPreimage σ) p (L.line s.val.val) s.val)
-            ⟨⟨σ p, p.property⟩, by dsimp only; omega⟩).f j =
+            ⟨(Iic t).restrictPreimage σ p, by rw [Set.restrictPreimage_coe]; omega⟩).f j =
       ((stratifiedChainsDoubleComplex p.val L d h).totalToExtendOfDToEqZero (i' + k)
           (stratifiedChainsDoubleComplex_d_eq_zero p.val L d h (by omega))).f n ≫
         (((stratifiedChainsDoubleComplex p.val L d h).X (i' + k)).extendXIso
@@ -562,33 +562,38 @@ theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
         ((stratifiedChainsDoubleComplexXIso p.val L d h (i' + k)).hom ≫
           biproduct.π (fun s : {s : S // dim s = d - ↑(i' + k)} ↦
             stratumChains C σ p.val (L.line s.val) s.val) ⟨σ p, by push_cast; omega⟩).f j ≫
-        (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
-          ⟨σ p, p.property⟩).inv.f j := by
+        (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p
+          (L.line ((Iic t).restrictPreimage σ p)) ((Iic t).restrictPreimage σ p)).inv.f j := by
   subst hn
-  refine stratifiedChains_hom_ext p.val L d h fun s i j₁ hs hn ↦ ?_
+  -- Unfold the stratum `(Iic t).restrictPreimage σ p` to `⟨σ p, _⟩`, the form in which the
+  -- lemmas on the restriction of a summand give it.
+  obtain ⟨x, hx⟩ := p
+  dsimp only [Set.restrictPreimage_mk]
+  refine stratifiedChains_hom_ext x L d h fun s i j₁ hs hn ↦ ?_
   by_cases hi : i = i' + k
   · subst hi
     obtain rfl : j = j₁ := by omega
     by_cases hst : s ≤ t
     · simp [stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc,
-        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j _ _ rfl hs hn
-          i' rfl hst, ← HomologicalComplex.comp_f, smul_smul, ← pow_add, ← add_mul, add_comm k i']
-      by_cases hsp : s = σ p
+        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h ⟨x, hx⟩ hk s _ j _ _ rfl
+          hs hn i' rfl hst, ← HomologicalComplex.comp_f, smul_smul, ← pow_add, ← add_mul,
+          add_comm k i']
+      by_cases hsp : s = σ x
       · subst hsp
         simp
       · simp [Subtype.ext_iff, hsp]
-    · have hsp : s ≠ σ p := fun e ↦ hst (e ▸ p.property)
+    · have hsp : s ≠ σ x := fun e ↦ hst (e ▸ hx)
       simp [stratifiedChainsι_totalToExtendOfDToEqZero_f_extendXIso_hom_assoc,
-        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j _ _ rfl hs hn
-          (fun h' ↦ hst h'.1), ← HomologicalComplex.comp_f, Subtype.ext_iff, hsp]
+        stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h ⟨x, hx⟩ hk s _ j _ _ rfl
+          hs hn (fun h' ↦ hst h'.1), ← HomologicalComplex.comp_f, Subtype.ext_iff, hsp]
   · simp only [stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _ hi, zero_comp]
     by_cases hst : s ≤ t ∧ k ≤ i
     · obtain ⟨i₁, rfl⟩ : ∃ i₁, i = i₁ + k := ⟨i - k, by omega⟩
-      simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h p hk s _ j₁ _ _ rfl
-          hs hn i₁ rfl hst.1, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
+      simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le_assoc L d h ⟨x, hx⟩ hk s _ j₁ _ _
+          rfl hs hn i₁ rfl hst.1, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
           (show i₁ ≠ i' by omega)]
-    · simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h p hk s _ j₁ _ _ rfl
-        hs hn hst]
+    · simp [stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not_assoc L d h ⟨x, hx⟩ hk s _ j₁ _ _
+        rfl hs hn hst]
 
 open HomologicalComplex in
 /-- **The restriction to a closed stratum against `stratifiedChainsHomologyIso`** (Pardon,
@@ -614,19 +619,16 @@ theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso
           rfl).inv =
       (stratifiedChainsHomologyIso p.val L d h (i' + k) j (i' + k + j) (by push_cast; omega)
         rfl).inv ≫
-        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p (L.line (σ p))
-          ⟨σ p, p.property⟩).inv j := by
+        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p
+          (L.line ((Iic t).restrictPreimage σ p)) ((Iic t).restrictPreimage σ p)).inv j := by
   refine (cancel_epi (homologyπ _ _)).1 ?_
   rw [homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc]
   refine (Category.assoc _ _ _).symm.trans ?_
   refine comp_homologyπ_stratifiedChainsHomologyIso_inv p.val L d p (L.restrictPreimage (Iic t))
     (dim t) h (h.restrictPreimage (IsLowerSet.Iic t)) j _ _ _ _ _ _ _ _ ?_
-  simp only [Category.assoc, cyclesMap_i_assoc, extendCyclesIso_hom_iCycles_assoc]
-  -- `exact` rather than `rw`: the stratum `(Iic t).restrictPreimage σ p` of the goal is
-  -- `⟨σ p, p.property⟩` only by definition (`Set.restrictPreimage_mk`), and it occurs in the
-  -- types of the complexes, where a rewrite cannot reach it.
-  exact congrArg (iCycles _ _ ≫ ·)
-    (stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f L d h p hk hi' j _ (by omega))
+  simp only [Category.assoc, cyclesMap_i_assoc, extendCyclesIso_hom_iCycles_assoc,
+    stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f L d h p hk hi' j (i' + k + j)
+      (by omega)]
 
 /-- **The restriction along a family against the restriction at a point** (Pardon, proof of
 Proposition 6.2.3). Let `p` be a point of the closed stratum `M^{≤t}` that lies in `K s` for every
