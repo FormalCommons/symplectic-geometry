@@ -191,6 +191,26 @@ theorem mfderiv_morseCellMap_eq_unstableFrame
   -- tangent spaces at equal points, which `tangentSpaceCast_apply` removes.
   exact tangentSpaceCast_apply _ _ _
 
+/-- **The differential of a Morse cell on `ℝᵏ` through the unstable frame.** The form of
+`TauCeti.IsAdaptedPseudoGradient.mfderiv_morseCellMap_eq_unstableFrame` for a cell on `ℝᵏ`, `k`
+being any number equal to the Morse index of `p`: the differential at `w` with `‖w‖ ≤ 1` of the
+cell `w ↦ ψ⁻¹(√ε • (w, 0))` sends `c` to the unstable frame, at the image of `w`, on
+`N⁻¹(√ε • c)`, once `c` is read in `ℝ^(index p)` along `k = index p`. -/
+theorem mfderiv_morseCellMap_eq_unstableFrame_of_eq
+    (hφ : ∀ y ∈ φ.toChart.source, φ.coord (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y (X y)) =
+      fun i ↦ -(φ.weight i * φ.coord (φ.toChart y) i))
+    {k : ℕ} (hk : k ≤ Module.finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k)
+    {ε : ℝ} (hε : 0 < ε)
+    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
+      φ.normalizedChart.toOpenPartialHomeomorph.target)
+    {w : EuclideanSpace ℝ (Fin k)} (hw : ‖w‖ ≤ 1) (c : EuclideanSpace ℝ (Fin k)) :
+    mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w c =
+      hX.unstableFrame φ (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
+        (φ.cellFrameEquiv hε (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (finCongr hkp.symm) c)) := by
+  subst hkp
+  simpa using hX.mfderiv_morseCellMap_eq_unstableFrame φ hφ hε hdisc hw c
+
 end IsAdaptedPseudoGradient
 
 end TauCeti
