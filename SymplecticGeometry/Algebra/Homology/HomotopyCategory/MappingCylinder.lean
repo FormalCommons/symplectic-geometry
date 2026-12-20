@@ -24,6 +24,12 @@ complexes in `C`, indexed by `ℤ`. The mapping cylinder of `f` is the mapping c
   with `ι₀ f ≫ π f = f` and `ι₁ f ≫ π f = 𝟙 L`, so that `π f` is a split epimorphism;
 * `CochainComplex.mappingCylinder.splitting f`: the short complex `K ⟶ K ⊞ L ⟶ L`, whose
   first map is the one above and whose second is `biprod.desc f (𝟙 L)`, is split by chain maps;
+* `CochainComplex.mappingCylinder.ι₀ShortComplexSplitting f n`: in each degree `n`, the
+  inclusion of the source `(ι₀ f).f n` and the projection of `(mappingCylinder f).X n` onto
+  `K.X (n + 1) ⊞ L.X n` form a split short complex `ι₀ShortComplex f n`; so `(ι₀ f).f n` is a
+  split monomorphism, `ι₀CokernelIso f n` identifies its cokernel with `K.X (n + 1) ⊞ L.X n`, and
+  `projective_cokernel_ι₀_f` and `projective_X` give the projectivity of that cokernel and of
+  `(mappingCylinder f).X n` from that of the terms of `K` and `L`;
 * `CochainComplex.mappingCylinder.homotopyEquiv f`: `π f` is a homotopy equivalence, with
   inverse `ι₁ f`;
 * `CochainComplex.mappingCylinder.map`: the map of mapping cylinders induced by a commutative
@@ -42,6 +48,11 @@ its third object. Two lemmas at the head of the file, in the namespace
 `CochainComplex.mappingCone`, relate Mathlib's `mappingCone.inr` and `mappingCone.desc` with
 zero first component to `homotopyCofiber.inr` and `homotopyCofiber.desc`, through which Tau
 Ceti's result is stated.
+
+The degreewise splitting of `ι₀ f` adapts Mathlib's
+`CochainComplex.mappingCone.triangleRotateShortComplexSplitting`, the degreewise splitting of
+`mappingCone.inr`, whose retraction and section are also built from `mappingCone.snd` and
+`mappingCone.inl`; here they are composed with the projections and inclusions of `K ⊞ L`.
 
 ## References
 
@@ -182,6 +193,83 @@ lemma ι₁_f_π_f (n : ℤ) : (ι₁ f).f n ≫ (π f).f n = 𝟙 _ := by
   rw [← comp_f, ι₁_π, id_f]
 
 instance (n : ℤ) : IsSplitEpi ((π f).f n) := ⟨⟨⟨(ι₁ f).f n, ι₁_f_π_f f n⟩⟩⟩
+
+/-! ### The degreewise splitting of the inclusion of the source -/
+
+-- As for Mathlib's `mappingCone.triangleRotateShortComplex`, `implicit_reducible` lets the
+-- objects of this short complex unify with those of the mapping cylinder in
+-- `ι₀ShortComplexSplitting`.
+/-- The short complex `K.X n ⟶ (mappingCylinder f).X n ⟶ K.X (n + 1) ⊞ L.X n` whose first map is
+the inclusion `(ι₀ f).f n` of the source and whose second map has the components
+`mappingCone.fst` and `mappingCone.snd` followed by `biprod.snd : K ⊞ L ⟶ L`. -/
+@[expose, simps, implicit_reducible]
+noncomputable def ι₀ShortComplex (n : ℤ) : ShortComplex C :=
+  ShortComplex.mk ((ι₀ f).f n)
+    (biprod.lift ((mappingCone.fst (biprod.lift (𝟙 K) (-f))).val.v n (n + 1) rfl)
+      ((mappingCone.snd (biprod.lift (𝟙 K) (-f))).v n n (add_zero n) ≫
+        (biprod.snd : K ⊞ L ⟶ L).f n))
+    (by ext <;> simp)
+
+/-- The short complex `ι₀ShortComplex f n` is split: a retraction of `(ι₀ f).f n` is
+`mappingCone.snd` followed by `biprod.fst : K ⊞ L ⟶ K`, and a section of the second map is
+`mappingCone.inl` on `K.X (n + 1)` and `biprod.inr : L ⟶ K ⊞ L` followed by `mappingCone.inr` on
+`L.X n`. -/
+@[expose, simps]
+noncomputable def ι₀ShortComplexSplitting (n : ℤ) : (ι₀ShortComplex f n).Splitting where
+  r := (mappingCone.snd (biprod.lift (𝟙 K) (-f))).v n n (add_zero n) ≫
+    (biprod.fst : K ⊞ L ⟶ K).f n
+  s := biprod.desc ((mappingCone.inl (biprod.lift (𝟙 K) (-f))).v (n + 1) n (by lia))
+    ((biprod.inr : L ⟶ K ⊞ L).f n ≫ (mappingCone.inr (biprod.lift (𝟙 K) (-f))).f n)
+  f_r := by dsimp; rw [ι₀_f_snd_v_assoc, biprod_inl_fst_f]
+  s_g := by dsimp; apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp
+  id := by
+    refine mappingCone.ext_from (biprod.lift (𝟙 K) (-f)) (n + 1) n rfl ?_ ?_
+    · simp [ι₀_f]
+    · simp only [ι₀ShortComplex_f, ι₀ShortComplex_g, ι₀_f, Category.assoc, biprod.lift_desc,
+        Preadditive.comp_add, mappingCone.inr_f_snd_v_assoc, mappingCone.inr_f_fst_v_assoc,
+        zero_comp, zero_add]
+      rw [← Category.assoc, ← Category.assoc ((biprod.snd : K ⊞ L ⟶ L).f n),
+        ← Preadditive.add_comp, biprod_total_f, Category.id_comp]
+      simp only [ι₀ShortComplex_X₂, Category.comp_id]
+
+instance (n : ℤ) : IsSplitMono ((ι₀ f).f n) := (ι₀ShortComplexSplitting f n).isSplitMono_f
+
+section HasZeroObject
+
+variable [HasZeroObject C] (n : ℤ)
+
+/-- The second map of `ι₀ShortComplex f n` is a cokernel of the inclusion `(ι₀ f).f n`. -/
+noncomputable def isColimitι₀ShortComplex :
+    IsColimit (CokernelCofork.ofπ (f := (ι₀ f).f n) _ (ι₀ShortComplex f n).zero) :=
+  (ι₀ShortComplexSplitting f n).gIsCokernel
+
+instance : HasCokernel ((ι₀ f).f n) := ⟨⟨⟨_, isColimitι₀ShortComplex f n⟩⟩⟩
+
+/-- The cokernel of the inclusion of the source into the mapping cylinder is, in degree `n`,
+`K.X (n + 1) ⊞ L.X n`. -/
+noncomputable def ι₀CokernelIso : cokernel ((ι₀ f).f n) ≅ K.X (n + 1) ⊞ L.X n :=
+  (colimit.isColimit _).coconePointUniqueUpToIso (isColimitι₀ShortComplex f n)
+
+@[reassoc (attr := simp)]
+lemma cokernel_π_ι₀CokernelIso_hom :
+    cokernel.π ((ι₀ f).f n) ≫ (ι₀CokernelIso f n).hom = (ι₀ShortComplex f n).g :=
+  (colimit.isColimit _).comp_coconePointUniqueUpToIso_hom (isColimitι₀ShortComplex f n)
+    WalkingParallelPair.one
+
+/-- In degree `n`, the cokernel of the inclusion of the source into the mapping cylinder is
+projective when `K.X (n + 1)` and `L.X n` are. -/
+lemma projective_cokernel_ι₀_f [Projective (K.X (n + 1))] [Projective (L.X n)] :
+    Projective (cokernel ((ι₀ f).f n)) :=
+  Projective.of_iso (ι₀CokernelIso f n).symm inferInstance
+
+end HasZeroObject
+
+/-- In degree `n`, the mapping cylinder is projective when `K.X (n + 1)`, `K.X n` and `L.X n`
+are. -/
+lemma projective_X (n : ℤ) [Projective (K.X (n + 1))] [Projective (K.X n)] [Projective (L.X n)] :
+    Projective ((mappingCylinder f).X n) :=
+  Projective.of_iso (ι₀ShortComplexSplitting f n).isoBinaryBiproduct.symm
+    (inferInstanceAs (Projective (K.X n ⊞ (K.X (n + 1) ⊞ L.X n))))
 
 /-! ### The homotopy equivalence with the target -/
 
