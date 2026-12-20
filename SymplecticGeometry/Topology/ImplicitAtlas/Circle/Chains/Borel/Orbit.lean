@@ -7,10 +7,12 @@ module
 
 public import Mathlib.Topology.Covering.Quotient
 public import SymplecticGeometry.Topology.Algebra.GroupAction.Orbit
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 import Mathlib.Topology.Algebra.Group.OpenMapping
 import Mathlib.Topology.Baire.LocallyCompactRegular
+import SymplecticGeometry.GroupTheory.GroupAction.Orbit
 import SymplecticGeometry.Topology.Covering.Quotient
+import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Shear
 
 /-!
@@ -30,7 +32,8 @@ agree exactly when $e = z \cdot e'$ for some $z$ fixing $y$. The map is surjecti
 action on $Y$ is transitive, and it is open: the image of an open set $U$ is the image in $B(Y)$
 of the image of $S^1 \times U$ under $(z, e) \mapsto (z \cdot y, z \cdot e)$, which is open
 because the orbit map $z \mapsto z \cdot y$ is open (Mathlib's `isOpenMap_smul_of_sigmaCompact`,
-as $Y$ is the image of the compact group `Circle`, hence compact Hausdorff and Baire) and the
+as $Y$ is an orbit of the compact group `Circle` (Tau Ceti's `TauCeti.isCompact_orbit`), hence
+compact Hausdorff and Baire) and the
 quotient map of a group action is open. The rest is the case of a free action of a finite group
 on a Hausdorff space (`Topology.IsQuotientMap.isQuotientCoveringMap_of_finite`); Mathlib's
 `Topology.IsQuotientMap.isQuotientCoveringMap_of_properlyDiscontinuousSMul` does not apply, since
@@ -102,10 +105,7 @@ theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] 
     · rintro ⟨⟨g, hg⟩, rfl⟩
       exact ⟨g, by rw [hsmul, hg, Subgroup.mk_smul]⟩
   -- `Y` is the image of the compact group `Circle`, so the orbit map is open.
-  have : CompactSpace Y := by
-    refine ⟨?_⟩
-    have := isCompact_range (f := fun g : Circle ↦ g • y) (by fun_prop)
-    rwa [range_eq_univ.2 (exists_smul_eq Circle y)] at this
+  have : CompactSpace Y := ⟨orbit_eq_univ Circle y ▸ TauCeti.isCompact_orbit y⟩
   have hopen : IsOpenMap fun q : Circle × circleUniversalSpace ↦ ι (q.1 • y) (q.1 • q.2) := by
     have hshear : IsOpenMap fun q : Circle × circleUniversalSpace ↦ (q.1, q.1 • q.2) := by
       convert (TauCeti.prodSMulHomeomorph (Y := circleUniversalSpace) (id : Circle → Circle)
@@ -152,8 +152,7 @@ theorem isQuotientCoveringMap_orbit [Finite (stabilizer Circle x)] :
             ⟨x, mem_orbit_self x⟩, ULift.up e))
       (stabilizer Circle x) := by
   have hS : stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x) = stabilizer Circle x :=
-    Subgroup.ext fun _ ↦ by
-      rw [mem_stabilizer_iff, mem_stabilizer_iff, Subtype.ext_iff, orbit.coe_smul]
+    stabilizer_coe_orbit _
   have : Finite (stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x)) := hS ▸ ‹_›
   exact (IsQuotientCoveringMap.subgroup_congr _ _ _ _ hS).1
     (isQuotientCoveringMap_of_isPretransitive (orbit Circle x) _)
