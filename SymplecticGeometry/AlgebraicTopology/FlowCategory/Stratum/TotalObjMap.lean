@@ -21,7 +21,8 @@ maps, so that they form a natural transformation between the functors on strata.
 * `FlowModule.IsHomOn φ S`: a family of maps `φ t : W.obj t ⟶ W'.obj t` that commutes with
   the product and face maps whose triples lie in a set `S`, as the components of a map of
   partial flow modules on `S` do; the maps of a map of flow modules do so on every set
-  (`FlowModule.Hom.isHomOn`). The naturality on lists holds for any family in the forms
+  (`FlowModule.Hom.isHomOn`), and a family that does so on all triples is a map of flow modules
+  (`FlowModule.IsHomOn.hom`). The naturality on lists holds for any family in the forms
   `FlowModule.listProdMap_naturality_of_comm` and `FlowModule.listFaceMap_naturality_of_comm`.
 * `FlowModule.totalObjFamilyMap φ s`: the product of the maps `φ` of the factors of `s`.
   `FlowModule.totalObjFamilyMap_mergeMap`, `FlowModule.totalObjFamilyMap_addVertexMap`,
@@ -88,6 +89,19 @@ structure IsHomOn (S : Set (Triple P)) : Prop where
 triples. -/
 lemma Hom.isHomOn (S : Set (Triple P)) : IsHomOn f.app S :=
   ⟨fun _ _ _ h _ _ _ ↦ f.prod h, fun _ _ _ h _ _ ↦ f.face h⟩
+
+variable {φ} in
+/-- A family of maps that commutes with all the product and face maps is a map of flow modules,
+with components `φ` (`FlowModule.IsHomOn.hom_app`). -/
+def IsHomOn.hom (hφ : IsHomOn φ Set.univ) : W ⟶ W' where
+  app := φ
+  prod h := hφ.prod h (Set.mem_univ _) (Set.mem_univ _) (Set.mem_univ _)
+  face h := hφ.face h (Set.mem_univ _) (Set.mem_univ _)
+
+variable {φ} in
+@[simp]
+lemma IsHomOn.hom_app (hφ : IsHomOn φ Set.univ) (t : Triple P) : Hom.app hφ.hom t = φ t :=
+  (rfl)
 
 /-- The product of the maps `φ` along a list of triples commutes with the product map on two
 adjacent entries `t₁`, `t₂`, when `φ` commutes with the product map of `t₁` and `t₂`. -/
