@@ -294,10 +294,11 @@ parts of Tau Ceti's Novikov rings and modules, and the homology groups.
     it as a factor is well-founded (`FlowCategoryDiagram.wellFounded_factorLT`,
     from the finiteness of strata). `Q W` and every
     inductive choice of `Extension.lean` are defined by
-    `WellFounded.fix` over it. The mapping cylinder of the plan is built as
-    Mathlib's `CochainComplex.mappingCone` of the boundary inclusion, with
-    the projection to the target; only what the lifting arguments need is
-    proved about it.
+    `WellFounded.fix` over it. The mapping cylinder of the plan is
+    `CochainComplex.mappingCylinder f`, Mathlib's `CochainComplex.mappingCone`
+    of `biprod.lift (𝟙 K) (-f)` for the composite `f : K ⟶ L` of the boundary
+    inclusion with `π`, with its projection `mappingCylinder.π f` to the
+    target; only what the lifting arguments need is proved about it.
 11. **The Novikov completion is Tau Ceti's, cut to finitely many
     degrees.** For a type `T` with `gr` and `a`, the plan's $R[[T]]$ is the
     submodule `novikovCompletion R gr a` of `TauCeti.NovikovModule R (-a)`
