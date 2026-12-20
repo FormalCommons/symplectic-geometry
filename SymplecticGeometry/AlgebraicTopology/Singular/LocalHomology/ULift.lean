@@ -374,9 +374,9 @@ point `0` in `H₀(F, F ∖ {0}; ULift.{max v u} ℤ)`. -/
 theorem _root_.LinearIsometry.uliftSingularHomologyMap_up_localHomologyPointClass_apply
     (f : E →ₗᵢ[ℝ] F) :
     TopPair.uliftSingularHomologyMap f.uliftComplZeroPairHom 0 (ULift.up.{u}
-        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{v} ℤ)) ({0} : Set E) 0 (ULift.up 1))) =
+        (localHomologyPointClass (ModuleCat.of ℤ (ULift.{v} ℤ)) ({0} : Set E) 0 1)) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{max v u} ℤ)) ({0} : Set F) 0
-        (ULift.up 1) := by
+        1 := by
   rw [localHomologyPointClass_def, localHomologyPointClass_def]
   refine (TopPair.uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply
     f.uliftComplZeroPairHom (0 : TopCat.of E) 1).trans ?_
@@ -429,6 +429,7 @@ theorem uliftSingularHomologyMap_up_stdULiftLocalHomologyIso_inv (n : ℕ) :
       (ModuleCat.of ℤ (ULift.{v} ℤ)) n
       (TopPair.singularHomologyCoefficientMap (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom _
         (n + 1)))
+    -- The universe lift of a module has no `1` of its own, so the generator is written out.
     (ULift.up (ULift.up 1))
   rw [singularHomologyComplSingletonIsoOfOrientation_inv_coefficient_naturality] at key
   rw [TopPair.uliftSingularHomologyMap_def]

@@ -145,9 +145,9 @@ attribute [-instance] Sphere.instSMulOfIsIsometricSMul
 /-- The unit vector `1` of `ULift ℂ`, whose orbit map identifies `Circle` with the unit circle of
 `ULift ℂ`. -/
 private def sphereOne : Metric.sphere (0 : ULift.{u} ℂ) 1 :=
-  ⟨ULift.up 1, by rw [mem_sphere_zero_iff_norm, ULift.norm_up, norm_one]⟩
+  ⟨1, by simp⟩
 
-private theorem coe_sphereOne : (sphereOne.{u} : ULift.{u} ℂ) = ULift.up 1 :=
+private theorem coe_sphereOne : (sphereOne.{u} : ULift.{u} ℂ) = 1 :=
   (rfl)
 
 /-- **$E(Y)$ is the unit circle bundle of the Borel line bundle.** For a circle pair `P` with
@@ -168,7 +168,7 @@ variable {P}
 theorem coe_sphereBundleHomeomorph_apply (x : totalSpace P) :
     (sphereBundleHomeomorph P x : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
       ⟨quotientMap P x, AssociatedBundle.mk Circle
-        (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x)) (ULift.up 1)⟩ := by
+        (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x)) 1⟩ := by
   rw [sphereBundleHomeomorph, Homeomorph.trans_apply, Homeomorph.trans_apply,
     MapFiber.totalSpaceHomeomorph_symm_apply, AssociatedBundle.principalHomeomorph_apply,
     AssociatedBundle.coe_sphereBundleHomeomorph_mk, coe_sphereOne]
@@ -201,7 +201,7 @@ theorem sphereBundleHomeomorph_symm_mk {b : MulAction.orbitRel.Quotient Circle (
       Metric.sphere (0 : ULift.{u} ℂ) 1) = g • sphereOne := by
     refine Subtype.ext (ULift.ext ?_)
     rw [Sphere.coe_smul_of_isIsometricSMul, coe_sphereOne, Circle.smul_def, ULift.smul_down,
-      smul_eq_mul, mul_one]
+      smul_eq_mul, ULift.one_down, mul_one]
   rw [sphereBundleHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply,
     AssociatedBundle.sphereBundleHomeomorph_symm_mk, hg,
     AssociatedBundle.principalHomeomorph_symm_mk_smul, Homeomorph.symm_symm,

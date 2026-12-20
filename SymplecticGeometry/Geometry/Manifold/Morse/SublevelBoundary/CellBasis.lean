@@ -528,6 +528,7 @@ theorem bandCellEquiv_symm_single
   simp only [Iso.symm_hom, Iso.trans_inv, Iso.symm_inv, asIso_hom, asIso_inv, Category.assoc,
     Sigma.ι_mapIso_inv_assoc, Sigma.ι_comp_desc_assoc, ConcreteCategory.comp_apply]
   -- The inverse of multiplication by a unit is multiplication by its inverse.
+  -- The goal has `ULift.up 1`, from `ULift.moduleEquiv_symm_apply`, so `h2` keeps that form.
   have h2 : ConcreteCategory.hom
       (LinearEquiv.smulOfUnit (𝔬.normalizedSign p.val.val)).toModuleIso.inv
       (ULift.up 1 : ULift.{u} ℤ) = ((𝔬.normalizedSign p.val.val)⁻¹ : ℤˣ) • ULift.up 1 :=
