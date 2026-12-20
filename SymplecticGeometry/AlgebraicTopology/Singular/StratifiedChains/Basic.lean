@@ -60,7 +60,9 @@ strata with coboundaries, `SymplecticGeometry.StratumLines σ dim C`, as there.
   `SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
   chains of the other strata it is zero
   (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is natural
-  in the coefficients (`SymplecticGeometry.stratifiedChainsToPointCompl_comp`). It is the case
+  in the coefficients (`SymplecticGeometry.stratifiedChainsToPointCompl_comp`). Read in Tau Ceti's
+  relative singular chains `TopPair.singularChainComplex`, it is
+  `SymplecticGeometry.stratifiedChainsToPointComplSingularChains`. It is the case
   `K = {p}`, `A = {p}` of `SymplecticGeometry.stratifiedChainsAlongToCompl`, Tau Ceti's
   `HomologicalComplex₂.totalAugmentation` of the map from the column `0`. The morphisms
   `e t` are asked to satisfy a sign condition like `StratumLines.coboundary_comp_coboundary`
@@ -575,6 +577,29 @@ theorem stratifiedChainsToPointCompl_def (h : TauCeti.IsCellLike σ dim) {B : Se
             (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) {p} _ e he,
           comp_zero]) :=
   stratifiedChainsAlongToCompl_def L d _ p h hM hpB _ {p} _ e he
+
+variable (p) in
+/-- The chain map `stratifiedChainsToPointCompl`, read in Tau Ceti's relative singular chains
+`TopPair.singularChainComplex` of `(M, M \ {p})` with coefficients in `R`, which agree with the
+values of `TopPair.singularChainComplexFunctor` only up to
+`TopPair.singularChainComplexFunctor_obj_obj`: the case `K = {p}`, `A = {p}` of
+`stratifiedChainsAlongToComplSingularChains`. -/
+abbrev stratifiedChainsToPointComplSingularChains (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChains p L d h ⟶
+      (TopPair.ofSubset ({p}ᶜ : Set (TopCat.of M))).singularChainComplex R :=
+  stratifiedChainsAlongToComplSingularChains L d (fun _ _ _ ↦ inter_subset_right) p h hM hpB
+    (fun _ ↦ singleton_subset_iff.2 (le_refl (σ p))) {p} (fun _ _ ↦ inter_subset_right) e he
+
+variable (p) in
+theorem stratifiedChainsToPointComplSingularChains_def (h : TauCeti.IsCellLike σ dim)
+    {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
+    stratifiedChainsToPointComplSingularChains p L d h hM hpB e he =
+      stratifiedChainsToPointCompl p L d h hM hpB e he ≫
+        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) :=
+  stratifiedChainsAlongToComplSingularChains_def L d _ p h hM hpB _ {p} _ e he
 
 variable (h : TauCeti.IsCellLike σ dim) {B : Set M} (hM : TauCeti.IsManifoldBoundaryPair univ B d)
   (hpB : p ∉ B) (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
