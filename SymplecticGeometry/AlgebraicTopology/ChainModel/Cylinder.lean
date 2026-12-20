@@ -189,6 +189,23 @@ theorem atOne_lt_interval_iff {σ : Face X.triangulation.K} {t : X.Idx} :
 theorem atOne_lt_atOne_iff {σ τ : Face X.triangulation.K} : atOne σ < atOne τ ↔ σ < τ := by
   simp [lt_iff_le_not_ge]
 
+@[simp]
+theorem not_interval_lt_atZero {s t : X.Idx} : ¬interval s < atZero t :=
+  fun h => not_interval_le_atZero h.le
+
+@[simp]
+theorem not_interval_lt_atOne {s : X.Idx} {τ : Face X.triangulation.K} :
+    ¬interval s < atOne τ :=
+  fun h => not_interval_le_atOne h.le
+
+@[simp]
+theorem not_atZero_lt_atOne {s : X.Idx} {τ : Face X.triangulation.K} : ¬atZero s < atOne τ :=
+  fun h => not_atZero_le_atOne h.le
+
+@[simp]
+theorem not_atOne_lt_atZero {σ : Face X.triangulation.K} {t : X.Idx} : ¬atOne σ < atZero t :=
+  fun h => not_atOne_le_atZero h.le
+
 instance : OrderTop X.CylinderIdx where
   top := interval ⊤
   le_top a := by
@@ -252,7 +269,7 @@ coordinates of `x` when the weight of `t` at `0` vanishes, and `s × Δ¹` other
 noncomputable def cylinderStratum (p : X × Convexity.StdSimplex ℝ (Fin 2)) : X.CylinderIdx :=
   if p.2.weights 1 = 0 then atZero (X.stratum p.1)
   else if p.2.weights 0 = 0 then
-    atOne ⟨(X.triangulation.e.symm p.1).val.support, AbstractSimplicialComplex.support_mem _ _⟩
+    atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm p.1))
   else interval (X.stratum p.1)
 
 variable {X}
@@ -462,8 +479,10 @@ the subcomplex of `s` with the full complex on `Fin 2`; those of `s × {0}` and 
 the staircase products of the subcomplex of `s` and of the simplex `σ` with the simplices on
 `{0}` and on `{1}`, which are copies of them (`cylinder_subcomplex_atZero`,
 `cylinder_subcomplex_atOne`). The body is exposed so that the underlying space and the index
-poset are those by definition. -/
-@[expose]
+poset are those by definition, and the definition is reducible so that `simp` sees
+`X.cylinder.Idx` as `X.CylinderIdx` and `X.cylinder.stratum` as `X.cylinderStratum`, and uses
+the lemmas on them. -/
+@[expose, reducible]
 noncomputable def cylinder : PLCell.{u} where
   carrier := X × Convexity.StdSimplex ℝ (Fin 2)
   triangulation := X.triangulation.prod (OrderedTriangulation.simplex 1)
@@ -568,6 +587,14 @@ noncomputable def cylinder : PLCell.{u} where
 
 variable {X}
 
+/-! The fields of `X.cylinder`, stated on the cylinder. They are not `simp` lemmas: `simp` reduces
+the fields of the reducible `X.cylinder` to `X.CylinderIdx`, `X.cylinderStratum`,
+`X.cylinderSubcomplex` and `CylinderIdx.dim`, and uses the lemmas on those. The restatements
+`cylinder_subcomplex_*`, `cylinder_dim_*` and `cylinder_stratum_cylinderAt*` are there for `rw`,
+which does not rewrite the fields of `X.cylinder` with `cylinderSubcomplex_*`, `CylinderIdx.dim_*`
+and `cylinderStratum_cylinderAt*`; it does with the lemmas `cylinderStratum_le_*_iff` and
+`cylinderStratum_eq_*_iff`, which are not restated. -/
+
 /-- The cylinder of a cell `X` is triangulated by the product of the triangulations of `X` and of
 the standard `1`-simplex. -/
 theorem cylinder_triangulation :
@@ -585,98 +612,8 @@ theorem cylinder_stratum (p : X.cylinder) :
   (rfl)
 
 /-- The greatest stratum of the cylinder of a cell is `⊤ × Δ¹`. -/
-@[simp]
 theorem cylinder_top : (⊤ : X.cylinder.Idx) = (interval ⊤ : X.CylinderIdx) :=
   (rfl)
-
-/-! The lemmas of `CylinderIdx` on the order and the equality of strata, restated on
-`X.cylinder.Idx`: `simp` does not unfold `X.cylinder.Idx` to `X.CylinderIdx` to use them, for
-instance on the strata that `cylinder_stratum_cylinderAtZero` gives. -/
-
-@[simp]
-theorem cylinder_interval_le_interval_iff {s t : X.Idx} :
-    @LE.le X.cylinder.Idx _ (interval s) (interval t) ↔ s ≤ t :=
-  Iff.rfl
-
-@[simp]
-theorem cylinder_atZero_le_interval_iff {s t : X.Idx} :
-    @LE.le X.cylinder.Idx _ (atZero s) (interval t) ↔ s ≤ t :=
-  Iff.rfl
-
-@[simp]
-theorem cylinder_atZero_le_atZero_iff {s t : X.Idx} :
-    @LE.le X.cylinder.Idx _ (atZero s) (atZero t) ↔ s ≤ t :=
-  Iff.rfl
-
-@[simp]
-theorem cylinder_atOne_le_interval_iff {σ : Face X.triangulation.K} {t : X.Idx} :
-    @LE.le X.cylinder.Idx _ (atOne σ) (interval t) ↔ σ.val ∈ X.subcomplex t :=
-  Iff.rfl
-
-@[simp]
-theorem cylinder_atOne_le_atOne_iff {σ τ : Face X.triangulation.K} :
-    @LE.le X.cylinder.Idx _ (atOne σ) (atOne τ) ↔ σ.val ⊆ τ.val :=
-  Iff.rfl
-
-@[simp]
-theorem cylinder_not_interval_le_atZero {s t : X.Idx} :
-    ¬@LE.le X.cylinder.Idx _ (interval s) (atZero t) :=
-  id
-
-@[simp]
-theorem cylinder_not_interval_le_atOne {s : X.Idx} {τ : Face X.triangulation.K} :
-    ¬@LE.le X.cylinder.Idx _ (interval s) (atOne τ) :=
-  id
-
-@[simp]
-theorem cylinder_not_atZero_le_atOne {s : X.Idx} {τ : Face X.triangulation.K} :
-    ¬@LE.le X.cylinder.Idx _ (atZero s) (atOne τ) :=
-  id
-
-@[simp]
-theorem cylinder_not_atOne_le_atZero {σ : Face X.triangulation.K} {t : X.Idx} :
-    ¬@LE.le X.cylinder.Idx _ (atOne σ) (atZero t) :=
-  id
-
-@[simp]
-theorem cylinder_interval_lt_interval_iff {s t : X.Idx} :
-    @LT.lt X.cylinder.Idx _ (interval s) (interval t) ↔ s < t :=
-  interval_lt_interval_iff
-
-@[simp]
-theorem cylinder_atZero_lt_interval_iff {s t : X.Idx} :
-    @LT.lt X.cylinder.Idx _ (atZero s) (interval t) ↔ s ≤ t :=
-  atZero_lt_interval_iff
-
-@[simp]
-theorem cylinder_atZero_lt_atZero_iff {s t : X.Idx} :
-    @LT.lt X.cylinder.Idx _ (atZero s) (atZero t) ↔ s < t :=
-  atZero_lt_atZero_iff
-
-@[simp]
-theorem cylinder_atOne_lt_interval_iff {σ : Face X.triangulation.K} {t : X.Idx} :
-    @LT.lt X.cylinder.Idx _ (atOne σ) (interval t) ↔ σ.val ∈ X.subcomplex t :=
-  atOne_lt_interval_iff
-
-@[simp]
-theorem cylinder_atOne_lt_atOne_iff {σ τ : Face X.triangulation.K} :
-    @LT.lt X.cylinder.Idx _ (atOne σ) (atOne τ) ↔ σ.val ⊂ τ.val :=
-  atOne_lt_atOne_iff.trans face_lt_iff
-
-@[simp]
-theorem cylinder_interval_inj {s t : X.Idx} :
-    @Eq X.cylinder.Idx (interval s) (interval t) ↔ s = t :=
-  ⟨interval.inj, congrArg _⟩
-
-@[simp]
-theorem cylinder_atZero_inj {s t : X.Idx} :
-    @Eq X.cylinder.Idx (atZero s) (atZero t) ↔ s = t :=
-  ⟨atZero.inj, congrArg _⟩
-
-@[simp]
-theorem cylinder_atOne_inj {σ τ : Face X.triangulation.K} :
-    @Eq X.cylinder.Idx (atOne σ) (atOne τ) ↔ σ = τ :=
-  ⟨atOne.inj, congrArg _⟩
 
 /-- The subcomplexes of the strata of the cylinder of a cell are given by `cylinderSubcomplex`. -/
 theorem cylinder_subcomplex (c : X.cylinder.Idx) :
@@ -685,7 +622,6 @@ theorem cylinder_subcomplex (c : X.cylinder.Idx) :
 
 /-- The subcomplex of the stratum `s × Δ¹` of the cylinder is the staircase product of the
 subcomplex of `s` with the full complex on `Fin 2`. -/
-@[simp]
 theorem cylinder_subcomplex_interval (s : X.Idx) :
     X.cylinder.subcomplex (interval s : X.CylinderIdx) =
       (X.subcomplex s).orderedProdLex (⊤ : PreAbstractSimplicialComplex (Fin 2)) :=
@@ -693,7 +629,6 @@ theorem cylinder_subcomplex_interval (s : X.Idx) :
 
 /-- The subcomplex of the stratum `s × {0}` of the cylinder is the copy `a ↦ (a, 0)` of the
 subcomplex of `s`. -/
-@[simp]
 theorem cylinder_subcomplex_atZero (s : X.Idx) :
     X.cylinder.subcomplex (atZero s : X.CylinderIdx) =
       (X.subcomplex s).map fun a => toLex (a, (0 : Fin 2)) :=
@@ -701,7 +636,6 @@ theorem cylinder_subcomplex_atZero (s : X.Idx) :
 
 /-- The subcomplex of the stratum `σ × {1}` of the cylinder is the copy `a ↦ (a, 1)` of the
 simplex `σ`. -/
-@[simp]
 theorem cylinder_subcomplex_atOne (σ : Face X.triangulation.K) :
     X.cylinder.subcomplex (atOne σ : X.CylinderIdx) =
       (PreAbstractSimplicialComplex.simplex σ.val).map fun a => toLex (a, (1 : Fin 2)) :=
@@ -713,70 +647,18 @@ theorem cylinder_dim (c : X.cylinder.Idx) :
   (rfl)
 
 /-- The stratum `s × Δ¹` of the cylinder has dimension `X.dim s + 1`. -/
-@[simp]
 theorem cylinder_dim_interval (s : X.Idx) :
     X.cylinder.dim (interval s : X.CylinderIdx) = X.dim s + 1 :=
   (rfl)
 
 /-- The stratum `s × {0}` of the cylinder has dimension `X.dim s`. -/
-@[simp]
 theorem cylinder_dim_atZero (s : X.Idx) : X.cylinder.dim (atZero s : X.CylinderIdx) = X.dim s :=
   (rfl)
 
 /-- The stratum `σ × {1}` of the cylinder has dimension `σ.card - 1`. -/
-@[simp]
 theorem cylinder_dim_atOne (σ : Face X.triangulation.K) :
     X.cylinder.dim (atOne σ : X.CylinderIdx) = σ.val.card - 1 :=
   (rfl)
-
-/-- A point of the cylinder lies in the closed stratum of `s × Δ¹` exactly when its first
-coordinate lies in the closed stratum of `s`. -/
-@[simp]
-theorem cylinder_stratum_le_interval_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p ≤ (interval s : X.CylinderIdx) ↔ X.stratum p.1 ≤ s :=
-  cylinderStratum_le_interval_iff
-
-/-- A point of the cylinder lies in the closed stratum of `s × {0}` exactly when the weight of its
-second coordinate at `1` vanishes and its first coordinate lies in the closed stratum of `s`. -/
-@[simp]
-theorem cylinder_stratum_le_atZero_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p ≤ (atZero s : X.CylinderIdx) ↔
-      p.2.weights 1 = 0 ∧ X.stratum p.1 ≤ s :=
-  cylinderStratum_le_atZero_iff
-
-/-- A point of the cylinder lies in the closed stratum of `σ × {1}` exactly when the weight of its
-second coordinate at `0` vanishes and the barycentric coordinates of its first coordinate are
-supported in `σ`. -/
-@[simp]
-theorem cylinder_stratum_le_atOne_iff {p : X.cylinder} {σ : Face X.triangulation.K} :
-    X.cylinder.stratum p ≤ (atOne σ : X.CylinderIdx) ↔
-      p.2.weights 0 = 0 ∧ (X.triangulation.e.symm p.1).val.support ⊆ σ.val :=
-  cylinderStratum_le_atOne_iff
-
-/-- A point of the cylinder lies in the open stratum of `s × Δ¹` exactly when both weights of its
-second coordinate are nonzero and its first coordinate lies in the open stratum of `s`. -/
-@[simp]
-theorem cylinder_stratum_eq_interval_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p = (interval s : X.CylinderIdx) ↔
-      p.2.weights 0 ≠ 0 ∧ p.2.weights 1 ≠ 0 ∧ X.stratum p.1 = s :=
-  cylinderStratum_eq_interval_iff
-
-/-- A point of the cylinder lies in the open stratum of `s × {0}` exactly when the weight of its
-second coordinate at `1` vanishes and its first coordinate lies in the open stratum of `s`. -/
-@[simp]
-theorem cylinder_stratum_eq_atZero_iff {p : X.cylinder} {s : X.Idx} :
-    X.cylinder.stratum p = (atZero s : X.CylinderIdx) ↔
-      p.2.weights 1 = 0 ∧ X.stratum p.1 = s :=
-  cylinderStratum_eq_atZero_iff
-
-/-- A point of the cylinder lies in the open stratum of `σ × {1}` exactly when the weight of its
-second coordinate at `0` vanishes and the barycentric coordinates of its first coordinate have
-support `σ`. -/
-@[simp]
-theorem cylinder_stratum_eq_atOne_iff {p : X.cylinder} {σ : Face X.triangulation.K} :
-    X.cylinder.stratum p = (atOne σ : X.CylinderIdx) ↔
-      p.2.weights 0 = 0 ∧ (X.triangulation.e.symm p.1).val.support = σ.val :=
-  cylinderStratum_eq_atOne_iff
 
 /-! ### The inclusions of the two ends -/
 
@@ -851,22 +733,37 @@ theorem isPLMap_cylinderAtOne :
 variable {X}
 
 /-- The end at `0` of the cylinder sends a point of the stratum `s` of `X` into the stratum
-`s × {0}`. -/
+`s × {0}`: the form of `cylinder_stratum_cylinderAtZero` that `simp` uses, since it reduces
+`X.cylinder.stratum` to `X.cylinderStratum`. -/
 @[simp]
+theorem cylinderStratum_cylinderAtZero (x : X) :
+    X.cylinderStratum (X.cylinderAtZero x) = atZero (X.stratum x) :=
+  cylinderStratum_eq_atZero_iff.mpr ⟨by simp, by simp⟩
+
+/-- The end at `1` of the cylinder sends a point `x` of `X` to the stratum `σ × {1}`, where `σ` is
+the support of the barycentric coordinates of `x`: the form of `cylinder_stratum_cylinderAtOne`
+that `simp` uses, since it reduces `X.cylinder.stratum` to `X.cylinderStratum`. -/
+@[simp]
+theorem cylinderStratum_cylinderAtOne (x : X) :
+    X.cylinderStratum (X.cylinderAtOne x) =
+      atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) :=
+  cylinderStratum_eq_atOne_iff.mpr ⟨by simp, by simp⟩
+
+/-- The end at `0` of the cylinder sends a point of the stratum `s` of `X` into the stratum
+`s × {0}`. -/
 theorem cylinder_stratum_cylinderAtZero (x : X) :
     X.cylinder.stratum (X.cylinderAtZero x) = (atZero (X.stratum x) : X.CylinderIdx) :=
-  cylinder_stratum_eq_atZero_iff.mpr ⟨by simp, rfl⟩
+  cylinderStratum_cylinderAtZero x
 
 /-- The end at `1` of the cylinder sends a point `x` of `X` to the stratum `σ × {1}`, where `σ` is
 the support of the barycentric coordinates of `x`. -/
-@[simp]
 theorem cylinder_stratum_cylinderAtOne (x : X) :
     X.cylinder.stratum (X.cylinderAtOne x) =
-      (atOne ⟨(X.triangulation.e.symm x).val.support, AbstractSimplicialComplex.support_mem _ _⟩ :
-        X.CylinderIdx) :=
-  cylinder_stratum_eq_atOne_iff.mpr ⟨by simp, rfl⟩
+      (atOne (AbstractSimplicialComplex.carrier _ (X.triangulation.e.symm x)) : X.CylinderIdx) :=
+  cylinderStratum_cylinderAtOne x
 
-/-! `simp` goes on from the strata that the two ends give, by the lemmas on `X.cylinder.Idx`. -/
+/-! `simp` goes on from the strata that the two ends give, by the lemmas of `CylinderIdx`, since
+it sees `X.cylinder.Idx` as `X.CylinderIdx`. -/
 
 example (x : X) (s : X.Idx) :
     X.cylinder.stratum (X.cylinderAtZero x) = (atZero s : X.CylinderIdx) ↔ X.stratum x = s := by
@@ -895,6 +792,18 @@ example (x : X) (s : X.Idx) :
 
 example (x : X) (s : X.Idx) :
     ¬X.cylinder.stratum (X.cylinderAtOne x) = (atZero s : X.CylinderIdx) := by
+  simp
+
+example (x : X) (s : X.Idx) :
+    X.cylinder.stratum (X.cylinderAtZero x) ≠ (interval s : X.CylinderIdx) := by
+  simp
+
+example (x : X) (σ : Face X.triangulation.K) :
+    ¬X.cylinder.stratum (X.cylinderAtZero x) < (atOne σ : X.CylinderIdx) := by
+  simp
+
+example (x : X) (s : X.Idx) :
+    ¬X.cylinder.stratum (X.cylinderAtOne x) < (atZero s : X.CylinderIdx) := by
   simp
 
 end Cylinder

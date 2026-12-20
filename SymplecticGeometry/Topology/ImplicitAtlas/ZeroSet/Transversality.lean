@@ -109,9 +109,7 @@ theorem exists_contDiffOn_thickenedSectionInChart
       ContDiffOn ℝ 1 (thickenedSectionInChart s J b)
         (U ∩ {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
           (ContinuousLinearMap.fst ℝ _ _)) p}) := by
-  rw [show thickenedSectionInChart s J b = _ from
-      funext (thickenedSectionInChart_apply (s := s) (I := J) b),
-    ← range_modelWithCornersEuclideanHalfSpace_prod]
+  rw [thickenedSectionInChart_eq_comp, ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
     hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
 
@@ -132,9 +130,7 @@ theorem hasFDerivWithinAt_thickenedSectionInChart
           (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F)
       {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp (ContinuousLinearMap.fst ℝ _ _)) p}
       (extChartAt (𝓡∂ (d + 1)) b b, v) := by
-  rw [show thickenedSectionInChart s J b = _ from
-      funext (thickenedSectionInChart_apply (s := s) (I := J) b),
-    ← range_modelWithCornersEuclideanHalfSpace_prod]
+  rw [thickenedSectionInChart_eq_comp, ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
     hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
 

@@ -7,9 +7,10 @@ module
 
 public import Mathlib.Topology.Category.TopCat.Opens
 public import TauCeti.Topology.Sets.Compacts
+import Mathlib.Topology.Homeomorph.Lemmas
 
 /-!
-# Open embeddings in `TopCat`: compact subsets
+# Open embeddings in `TopCat`: compact subsets and the range
 
 Let `f : Y ⟶ X` be an open embedding and `V` an open subset of `Y`. The compact subsets of `V`
 correspond to the compact subsets of `X` inside the image `f(V)`: the image of a compact subset of
@@ -17,10 +18,16 @@ correspond to the compact subsets of `X` inside the image `f(V)`: the image of a
 since an inducing map takes compact sets inside its range back to compact sets
 (`Topology.IsInducing.preimageCompacts`). These maps are inverse, and preserve inclusion both ways.
 
+An open embedding `f : X ⟶ Y` is also a homeomorphism of `X` onto its range, the open subset
+`hf.isOpenMap.functor.obj ⊤` of `Y`; it is built from Mathlib's
+`Topology.IsEmbedding.homeomorphImage`.
+
 ## Main definitions
 
 * `Topology.IsOpenEmbedding.compactsInsideOrderIso`: for an open embedding `f` and an open `V` of
   its domain, the order isomorphism between the compact subsets of `V` and those of `f(V)`.
+* `Topology.IsOpenEmbedding.isoFunctorObjTop`: for an open embedding `f : X ⟶ Y`, the isomorphism
+  in `TopCat` of `X` with the open subset `f(X)` of `Y`.
 -/
 
 public section
@@ -56,5 +63,41 @@ theorem coe_compactsInsideOrderIso_apply (L : V.compactsInside) :
 theorem coe_compactsInsideOrderIso_symm_apply (K : (hf.isOpenMap.functor.obj V).compactsInside) :
     (((hf.compactsInsideOrderIso V).symm K : Compacts Y) : Set Y) = f ⁻¹' K.val :=
   (rfl)
+
+section Range
+
+variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
+
+/-- An open embedding `f : X ⟶ Y` is a homeomorphism of `X` onto its image `f(X)`, the open subset
+`hf.isOpenMap.functor.obj ⊤` of `Y`. -/
+noncomputable def isoFunctorObjTop : X ≅ TopCat.of (hf.isOpenMap.functor.obj ⊤) :=
+  TopCat.isoOfHomeo ((Homeomorph.Set.univ X).symm.trans (hf.isEmbedding.homeomorphImage _))
+
+@[simp]
+theorem coe_isoFunctorObjTop_hom_apply (x : X) : (hf.isoFunctorObjTop.hom x : Y) = f x :=
+  (rfl)
+
+/-- The open embedding `f` is the homeomorphism onto its image followed by the inclusion of the
+image. -/
+theorem isoFunctorObjTop_hom_comp_inclusion' :
+    hf.isoFunctorObjTop.hom ≫ (hf.isOpenMap.functor.obj ⊤).inclusion' = f :=
+  (rfl)
+
+/-- For an open subset `V` of the image `f(X)`, the image under `f` of the preimage of `V` under
+the homeomorphism `X ≅ f(X)` is `V`, seen as an open subset of `Y`. -/
+theorem functor_obj_map_isoFunctorObjTop_hom (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
+    hf.isOpenMap.functor.obj ((Opens.map hf.isoFunctorObjTop.hom).obj V) =
+      (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding.isOpenMap.functor.obj V := by
+  ext y
+  simp only [IsOpenMap.coe_functor_obj, Opens.map_coe]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨_, hx, rfl⟩
+  · rintro ⟨z, hz, rfl⟩
+    obtain ⟨x, -, hx⟩ := z.property
+    obtain rfl : hf.isoFunctorObjTop.hom x = z := Subtype.ext hx
+    exact ⟨x, hz, rfl⟩
+
+end Range
 
 end Topology.IsOpenEmbedding

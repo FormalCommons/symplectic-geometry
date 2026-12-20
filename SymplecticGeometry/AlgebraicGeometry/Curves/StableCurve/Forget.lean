@@ -115,8 +115,10 @@ so this characterizes stability when there are at least three labels
 (`TreeCurve.isStable_iff_forall_not_isContractibleTail_and_not_isUnmarkedBridge`).
 
 So the stabilization takes no step on a stable tree and returns it with the identity map
-(`TreeCurve.stabilizeAux_of_isStable`, `TreeCurve.stabilize_of_isStable`). When `C` is stable and
-`e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reindex e`
+(`TreeCurve.stabilizeAux_of_isStable`, `TreeCurve.stabilize_of_isStable`). An isomorphism out
+of the stabilization of a stable tree, applied after its contraction, therefore acts as any
+isomorphism out of the tree (`TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`). When `C`
+is stable and `e` is surjective, `C.reindex e` is stable too, so `C.forget e` is `C.reindex e`
 (`TreeCurve.forget_eq_reindex_of_surjective`) and no component of `C` is contracted
 (`TreeCurve.not_isContractedBy_of_surjective`).
 
@@ -193,7 +195,9 @@ So the stabilization takes no step on a stable tree and returns it with the iden
   with fewer labels the criterion fails.
 * `SymplecticGeometry.StableCurve.TreeCurve.stabilizeAux_of_isStable`,
   `SymplecticGeometry.StableCurve.TreeCurve.stabilize_of_isStable`: the stabilization of a stable
-  tree is the tree itself, with the identity map.
+  tree is the tree itself, with the identity map;
+  `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_stabilizeMap_of_isStable`: so
+  its contraction acts on glued curves as an isomorphism.
 * `SymplecticGeometry.StableCurve.TreeCurve.forget_eq_reindex_of_surjective`,
   `SymplecticGeometry.StableCurve.TreeCurve.not_isContractedBy_of_surjective`: forgetting no mark
   of a stable tree only relabels its marks, and contracts no component.
@@ -371,16 +375,13 @@ the flag point toward `w`. -/
 private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v ↔ p = p₀)
     {u : C.V} (hu : u ≠ v) (huw : u ≠ (flagPoint C.data (p₀.1, !p₀.2)).1) :
     C.flagPointToward u v = C.flagPointToward u (flagPoint C.data (p₀.1, !p₀.2)).1 := by
-  -- The component `w` lies between `u` and the tail, since the path from `u` to `w` avoids the
-  -- tail.
-  have hbet : (serreGraph C.data).IsBetween u (flagPoint C.data (p₀.1, !p₀.2)).1 v := by
-    refine ((C.isTree.isAcyclic.crosses_or_crosses (crosses_flagPoint_of_tail htail)
-      (C.isTree.nonempty_path v u)).resolve_right fun h ↦ ?_).isBetween_tgt.symm
-    exact (isConvex_compl_singleton_of_tail htail).mem_of_isBetween hu
-      (fst_flagPoint_ne_of_tail htail) h.isBetween_src ((htail p₀).2 rfl)
-  obtain ⟨e, hue, he⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hue he,
-    flagPointToward_eq_flagPoint hue (hbet.crosses_of_crosses_left he)]
+  -- The tail and `w` are the two ends of the node `p₀.1`, and `u` is neither of them.
+  obtain rfl := (htail p₀).2 rfl
+  obtain ⟨f, _ | _⟩ := p₀ <;>
+    simp only [Bool.not_false, Bool.not_true, flagPoint_false, flagPoint_true, fstPoint_def,
+      sndPoint_def] at hu huw ⊢
+  · exact (flagPointToward_data_snd_of_ne hu huw).symm
+  · exact flagPointToward_data_snd_of_ne huw hu
 
 /-- **Contracting a tail keeps the projections.** The projection of the mark of `l` onto a
 component `u` of `C.contractTail htail hm` is its projection onto `u` in `C`. -/
@@ -773,6 +774,26 @@ theorem stabilizeAux_succ_of_forall_isUnmarkedBridge_eq [Fintype L] {C : TreeCur
 theorem stabilize_of_isStable [Fintype L] {C : TreeCurve L} (hC : C.IsStable) :
     C.stabilize = C := by
   rw [stabilize_def, stabilizeAux_of_isStable hC]
+
+/-- **The contraction of the stabilization of a stable tree is the identity, up to isomorphism.**
+For a stable tree of spheres `C`, an isomorphism `e` from its stabilization to a tree `C'`, applied
+after the contraction `C.stabilizeMap`, acts on the glued curve of `C` as any isomorphism
+`e₀ : C.Iso C'`. -/
+theorem gluedCurveHomeomorph_stabilizeMap_of_isStable [Fintype L] {C C' : TreeCurve L}
+    (hC : C.IsStable) (e₀ : C.Iso C') (e : C.stabilize.Iso C') (x : GluedCurve C.data) :
+    e.toIso.gluedCurveHomeomorph (C.stabilizeMap x) = e₀.toIso.gluedCurveHomeomorph x := by
+  revert e
+  -- Unfold `stabilize_def` and `stabilizeMap_def` at once: the type of `e` and the point that
+  -- it is applied to both depend on the steps, so neither can be rewritten alone.
+  change ∀ e : (stabilizeAux (Fintype.card C.V) C).1.Iso C',
+    e.toIso.gluedCurveHomeomorph ((stabilizeAux (Fintype.card C.V) C).2 x) = _
+  generalize hr : stabilizeAux _ C = r
+  rw [stabilizeAux_of_isStable hC] at hr
+  subst hr
+  intro e
+  rw [(Iso.subsingleton_of_isStable hC).elim e e₀]
+  -- The map of the steps is the identity of the glued curve of `C`.
+  rfl
 
 /-- **The stabilization keeps the cross ratios.** -/
 @[simp]
