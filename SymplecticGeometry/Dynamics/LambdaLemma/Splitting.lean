@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinea
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.LinearAlgebra.Projection
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import TauCeti.Analysis.Normed.Operator.Basic
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
@@ -126,11 +127,8 @@ theorem Convex.approximatesLinearOn_prodMap_of_nnnorm_fderiv_sub_le {X Y W : Typ
           gcongr
           exact NNReal.coe_le_coe.2 (hG p hp).2
       _ = _ := by ring
-  have happ := hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
-    (fun p hp ↦ (hd p hp).differentiableAt) hb
-  exact fun x hx y hy ↦ by
-    rw [hFj x hx, hFj y hy]
-    exact happ x hx y hy
+  exact (hs.approximatesLinearOn_of_nnnorm_fderiv_sub_le
+    (fun p hp ↦ (hd p hp).differentiableAt) hb).congr fun p hp ↦ (hFj p hp).symm
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 

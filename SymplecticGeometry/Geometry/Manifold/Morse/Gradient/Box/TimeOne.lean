@@ -12,6 +12,7 @@ import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Dynamics.LambdaLemma.Box
 import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
+import TauCeti.Analysis.Normed.Operator.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
@@ -140,14 +141,8 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   -- The tangent space at `c` is `E` with the norm of `g` at `c`.
   let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
   set Φ := q ∘ negGradientFlow g hf 1 ∘ q.symm
-  -- `exp A` as a linear equivalence, with inverse `exp (-A)`.
-  let : NormedAlgebra ℚ (E →L[ℝ] E) := NormedAlgebra.restrictScalars ℚ ℝ _
-  let := invertibleExp A
-  let Lₑ : E ≃L[ℝ] E := ContinuousLinearEquiv.unitsEquiv ℝ E (unitOfInvertible (exp A))
-  have hLₑ (v : E) : Lₑ.symm v = exp (-A) v := Lₑ.symm_apply_eq.2 <| by
-    rw [ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible, ← invOf_exp,
-      ← mul_apply_eq_comp, mul_invOf_self, one_apply_eq_self]
-  let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans Lₑ).trans ι
+  -- `exp A` as a linear equivalence, with inverse `exp (-A)`, read in the tangent space at `c`.
+  let L : TangentSpace 𝓘(ℝ, E) c ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (ι.symm.trans A.expEquiv).trans ι
   let Pᵥ : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c := ι.conjContinuousAlgEquiv P
   have hΦc : ContDiffAt ℝ 1 Φ (ι.symm 0) := by
     rw [map_zero, ← hqc]
@@ -163,31 +158,31 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     (B := {z | P z = 0}) (negGradientFlow_eq_self g hf hcrit) hcq hqc hρ hr
     (fun z hz ↦ (hPq z hz).2) isCompact_singleton (K := {1})
   have hι : Tendsto ι.symm (𝓝 0) (𝓝 0) := ι.symm.continuous.tendsto' 0 0 (map_zero _)
-  have hEᵤ0 : Eᵤ ≠ ⊥ := by
-    obtain ⟨v, hv⟩ := Module.finrank_pos_iff_exists_ne_zero.1
-      ((IsManifoldNondegenerateCriticalPoint.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient
-        g hc hA hP hAP hα hs hu).symm ▸ hind)
-    refine (Submodule.ne_bot_iff _).2 ⟨ι v, ?_, fun h ↦ hv (Subtype.ext (ι.injective (h.trans
-      (map_zero ι).symm) : (v : E) = 0))⟩
-    rw [← SetLike.mem_coe, hEᵤ]
-    exact v.property
+  have hEᵤ0 : Eᵤ ≠ ⊥ := hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ
   -- `L`, `Pᵥ` and `ι ∘ Φ ∘ ι.symm` are `exp A`, `P` and `Φ` read in the tangent space at `c`.
   have hιs (v : TangentSpace 𝓘(ℝ, E) c) : ι.symm v = v := by
     rw [ContinuousLinearEquiv.symm_symm, tangentSpaceCastModel_apply]
   have hL (v : TangentSpace 𝓘(ℝ, E) c) : L v = ι (exp A (ι.symm v)) := by
     rw [ContinuousLinearEquiv.trans_apply, ContinuousLinearEquiv.trans_apply,
-      ContinuousLinearEquiv.unitsEquiv_apply, val_unitOfInvertible]
+      ContinuousLinearMap.expEquiv_apply]
   have hL' (v : TangentSpace 𝓘(ℝ, E) c) : L v = exp A v := by
     rw [hL, tangentSpaceCastModel_symm_apply, hιs]
   have hLsymm (v : TangentSpace 𝓘(ℝ, E) c) : L.symm v = ι (exp (-A) (ι.symm v)) := by
     rw [ContinuousLinearEquiv.symm_trans_apply, ContinuousLinearEquiv.symm_trans_apply,
-      ContinuousLinearEquiv.symm_symm, hLₑ]
+      ContinuousLinearEquiv.symm_symm, ContinuousLinearMap.expEquiv_symm_apply]
   have hPᵥ (v : TangentSpace 𝓘(ℝ, E) c) : Pᵥ v = ι (P (ι.symm v)) :=
     ι.conjContinuousAlgEquiv_apply_apply P v
   have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
       ι.conjContinuousAlgEquiv (exp A) :=
     ContinuousLinearMap.ext fun v ↦ by
       rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
+  have hLd : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
+      (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp
+        ((exp A).comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E)) :=
+    ContinuousLinearMap.ext fun v ↦ by
+      rw [ContinuousLinearEquiv.coe_coe, hL, ContinuousLinearMap.comp_apply,
+        ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+        ContinuousLinearEquiv.coe_coe]
   have hΦι (v : TangentSpace 𝓘(ℝ, E) c) : (ι ∘ Φ ∘ ι.symm) v = Φ v := by
     rw [Function.comp_apply, Function.comp_apply, tangentSpaceCastModel_symm_apply, hιs]
   -- The general statement, for `ι ∘ Φ ∘ ι.symm`. The hypotheses on the invariance of the range
@@ -195,7 +190,8 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
   obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
     (P := Pᵥ) (ι.contDiff.contDiffAt.comp _ (hΦc.comp _ ι.symm.contDiff.contDiffAt))
-    ((ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _ (hΦd.comp _ ι.symm.hasFDerivAt))
+    (hLd ▸ (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).hasFDerivAt.comp _
+      (hΦd.comp _ ι.symm.hasFDerivAt))
     (hP.map ι.conjContinuousAlgEquiv)
     (hLc ▸ hAP.exp_left.map ι.conjContinuousAlgEquiv)
     (hι.eventually (hax₁.mono fun z hz ↦ hz 1 rfl))
