@@ -377,14 +377,14 @@ variable [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
 @[simp]
 lemma stratumLatchingMapArrowIsoBoundaryInclusion_hom_right :
     (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).hom.right =
-      (W.totalObjIsoOfFactorsEqSingleton e).hom :=
-  (rfl)
+      (W.totalObjIsoOfFactorsEqSingleton e).hom := by
+  simp [stratumLatchingMapArrowIsoBoundaryInclusion]
 
 @[simp]
 lemma stratumLatchingMapArrowIsoBoundaryInclusion_inv_right :
     (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).inv.right =
-      (W.totalObjIsoOfFactorsEqSingleton e).inv :=
-  (rfl)
+      (W.totalObjIsoOfFactorsEqSingleton e).inv := by
+  simp [stratumLatchingMapArrowIsoBoundaryInclusion]
 
 /-- On the colimit injection at a boundary stratum `r` of `W` at `u`, the inverse map of
 latching objects of `FlowModule.stratumLatchingMapArrowIsoBoundaryInclusion` is the colimit
