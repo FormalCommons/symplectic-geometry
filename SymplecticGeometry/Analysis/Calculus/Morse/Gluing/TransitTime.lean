@@ -30,6 +30,9 @@ level after it, so that `t + ℓ' y_t - ℓ x_t` is the time from the first leve
 the glued orbit of transit time `t`. Then for every `θ > 0` there is `T₀` such that this time
 differs from `t` by a correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`, uniformly over the
 discs whose broken pairs have balls of one radius on which `ℓ` and `ℓ'` are `C`-Lipschitz.
+For a compact family of discs whose broken pairs vary continuously, the correction
+`ℓ' y_t - ℓ x_t` is moreover continuous on the glued pairs of transit time at least `T₀`, and
+bounded there.
 
 ## Main results
 
@@ -41,6 +44,11 @@ discs whose broken pairs have balls of one radius on which `ℓ` and `ℓ'` are 
   at which an orbit crosses a level before and a level after the box, the time
   `t + ℓ' y_t - ℓ x_t` between the two levels along the glued orbit differs from `t` by a
   correction that is `θ`-Lipschitz in `t` on `[T₀, ∞)`.
+* `SymplecticGeometry.exists_forall_mem_closedBall_of_mem_boxGluingPairs`: the glued pairs of
+  long transit time lie near their broken pair.
+* `SymplecticGeometry.exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs`: for a compact
+  family of discs, the correction `ℓ' y_t - ℓ x_t` is continuous and bounded on the glued
+  pairs of transit time at least `T₀`.
 
 ## Implementation notes
 
@@ -279,6 +287,26 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
     exact ⟨(dist_triangle_right _ _ _).trans (by linarith),
       (dist_triangle_right _ _ _).trans (by linarith)⟩
 
+/-- **The one-box glued pairs of long transit time lie near the broken pair.** Under the hypotheses
+of `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`, for every `δ > 0` there is `T₀` such
+that for every entrance disc `g₀` and exit disc `h₀` as there, every glued pair of transit time at
+least `T₀` (`SymplecticGeometry.boxGluingPairs`) has its entrance point within `δ` of `(g₀ 0, 0)`
+and its exit point within `δ` of `(0, h₀ 0)`. -/
+theorem exists_forall_mem_closedBall_of_mem_boxGluingPairs [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r) {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+    (hk : k < 1) (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (S S' : ℝ≥0)
+    {ρ₀ : ℝ} (hρ₀r : ρ₀ ≤ r) (ρ₀' : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ T₀ : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
+      MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ h₀ : Eₛ → Eᵤ,
+        LipschitzOnWith S' h₀ (closedBall 0 ρ₀') →
+        ∀ x ∈ boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₀) g₀ h₀,
+          x.1 ∈ closedBall (g₀ 0, 0) δ ∧ x.2 ∈ closedBall (0, h₀ 0) δ := by
+  obtain ⟨T₀, hT₀⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ hΦ₁ hk hm hmε
+    S S' hρ₀r ρ₀' hδ)
+  refine ⟨T₀, fun g₀ hg₀ hg₀r h₀ hh₀ x hx ↦ ?_⟩
+  obtain ⟨u, hu, w, hw, hseg, z, hz, heq, rfl⟩ := mem_boxGluingPairs.1 hx
+  exact hT₀ u hu g₀ hg₀ hg₀r h₀ hh₀ w hw z hz hseg heq
+
 /-- **The level transit time of the one-box glued pairs grows with slope near `1`.** Let `Φ`
 satisfy the hypotheses of
 `SymplecticGeometry.exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs`, and let `ℓ` and
@@ -324,15 +352,12 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
     nlinarith
   obtain ⟨T₁, hT₁⟩ := exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs hΦ hcont hΦs
     hΦ₁ hk hm hmS hS hρ₀ hρ₀r S' ρ₀' hKu hKs hη
-  obtain ⟨T₂, hT₂⟩ := eventually_atTop.1 (eventually_dist_le_of_flow_mem_graph hΦ
-    hΦ₁.toBoxEstimates hk hm hmε S S' hρ₀r ρ₀' hρ)
+  obtain ⟨T₂, hT₂⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ hΦ₁.toBoxEstimates
+    hk hm hmε S S' hρ₀r ρ₀' hρ
   refine ⟨max T₁ T₂, fun g₀ hg₀ hg₀r h₀ hh₀ hℓ hℓ' s hs t ht x hx y hy ↦ ?_⟩
   have hnear : ∀ u ≥ T₂, ∀ z ∈ boxGluingPairs Φ r ρ₀ ρ₀' {u} g₀ h₀,
-      z.1 ∈ closedBall (g₀ 0, 0) ρ ∧ z.2 ∈ closedBall (0, h₀ 0) ρ := by
-    intro u hu z hz
-    obtain ⟨u₁, hu₁, w, hw, hseg, z', hz', heq, rfl⟩ := mem_boxGluingPairs.1 hz
-    rw [mem_singleton_iff.1 hu₁] at hseg heq
-    exact hT₂ u hu g₀ hg₀ hg₀r h₀ hh₀ w hw z' hz' hseg heq
+      z.1 ∈ closedBall (g₀ 0, 0) ρ ∧ z.2 ∈ closedBall (0, h₀ 0) ρ := fun u hu z hz ↦
+    hT₂ g₀ hg₀ hg₀r h₀ hh₀ z (boxGluingPairs_mono (singleton_subset_iff.2 hu) _ _ hz)
   obtain ⟨hx₁, hx₂⟩ := hnear s (le_of_max_le_right hs) x hx
   obtain ⟨hy₁, hy₂⟩ := hnear t (le_of_max_le_right ht) y hy
   obtain ⟨h₁, h₂⟩ := hT₁ g₀ hg₀ hg₀r h₀ hh₀ s (le_of_max_le_left hs) t (le_of_max_le_left ht) x
@@ -348,6 +373,83 @@ theorem exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs [Complete
     _ ≤ |ℓ' y.2 - ℓ' x.2| + |ℓ y.1 - ℓ x.1| := abs_sub _ _
     _ ≤ 2 * C * η * |t - s| := by linarith
     _ ≤ θ * |t - s| := by gcongr
+
+/-- **The crossing-time correction along the one-box glued pairs is continuous and bounded.**
+Under the hypotheses of `SymplecticGeometry.eventually_dist_le_of_flow_mem_graph`, let `Q` be a
+compact set of a topological space, and for `p ∈ Q` let `g p` be an `S`-Lipschitz map on the ball
+of radius `ρ₀` of `Eᵤ` with values in the ball of radius `r` and `h p` an `S'`-Lipschitz map on
+the ball of radius `ρ₀'` of `Eₛ`, such that the ends `g p 0` and `h p 0` of the broken pairs are
+continuous in `p` on `Q`. Let `ℓ` and `ℓ'` be real functions on `Eₛ × Eᵤ` that are `C`-Lipschitz on
+the closed balls of radius `ρ > 0` around `(g p 0, 0)` and `(0, h p 0)` respectively, for every
+`p ∈ Q`. Then there are `T₀` and `R` such that `x ↦ ℓ' x.2 - ℓ x.1` is continuous on the glued
+pairs of transit time at least `T₀` of all `p ∈ Q`, and bounded there by `R` in absolute value.
+
+With `ℓ` and `ℓ'` the times at which an orbit crosses a level before and a level after the box,
+`ℓ' x.2 - ℓ x.1` is the difference between the time from the first level to the second along the
+glued orbit and its transit time through the box. -/
+theorem exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r) {k ε m : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : BoxEstimates (Φ 1) r k ε B)
+    (hk : k < 1) (hm : 1 < m) (hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) {S S' : ℝ≥0}
+    {ρ₀ : ℝ} (hρ₀r : ρ₀ ≤ r) {ρ₀' : ℝ} {X : Type*} [TopologicalSpace X] {Q : Set X}
+    (hQ : IsCompact Q) {g : X → Eᵤ → Eₛ} {h : X → Eₛ → Eᵤ}
+    (hg : ∀ p ∈ Q, LipschitzOnWith S (g p) (closedBall 0 ρ₀))
+    (hgr : ∀ p ∈ Q, MapsTo (g p) (closedBall 0 ρ₀) (closedBall 0 r))
+    (hh : ∀ p ∈ Q, LipschitzOnWith S' (h p) (closedBall 0 ρ₀'))
+    (hgc : ContinuousOn (fun p ↦ g p 0) Q) (hhc : ContinuousOn (fun p ↦ h p 0) Q)
+    {ℓ ℓ' : Eₛ × Eᵤ → ℝ} {C : ℝ≥0} {ρ : ℝ} (hρ : 0 < ρ)
+    (hℓ : ∀ p ∈ Q, LipschitzOnWith C ℓ (closedBall (g p 0, 0) ρ))
+    (hℓ' : ∀ p ∈ Q, LipschitzOnWith C ℓ' (closedBall (0, h p 0) ρ)) :
+    ∃ T₀ R : ℝ,
+      ContinuousOn (fun x : (Eₛ × Eᵤ) × (Eₛ × Eᵤ) ↦ ℓ' x.2 - ℓ x.1)
+        (⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₀) (g p) (h p)) ∧
+      ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ r ρ₀ ρ₀' (Ici T₀) (g p) (h p), |ℓ' x.2 - ℓ x.1| ≤ R := by
+  -- A map that is Lipschitz on the closed ball of radius `ρ` around `y` is continuous at every
+  -- point within `ρ / 2` of `y`.
+  have hcontAt : ∀ {f : Eₛ × Eᵤ → ℝ} {y x : Eₛ × Eᵤ}, LipschitzOnWith C f (closedBall y ρ) →
+      x ∈ closedBall y (ρ / 2) → ContinuousAt f x := fun hf hx ↦
+    hf.continuousOn.continuousAt (mem_of_superset (isOpen_ball.mem_nhds
+      (closedBall_subset_ball (half_lt_self hρ) hx)) ball_subset_closedBall)
+  -- The values of `ℓ` and `ℓ'` at the ends of the broken pairs are bounded, by compactness.
+  have hKin : IsCompact ((fun p ↦ ((g p 0, 0) : Eₛ × Eᵤ)) '' Q) :=
+    hQ.image_of_continuousOn (hgc.prodMk continuousOn_const)
+  have hKout : IsCompact ((fun p ↦ ((0, h p 0) : Eₛ × Eᵤ)) '' Q) :=
+    hQ.image_of_continuousOn (continuousOn_const.prodMk hhc)
+  obtain ⟨M₁, hM₁⟩ := hKin.exists_bound_of_continuousOn (f := ℓ) <| by
+    rintro _ ⟨p, hp, rfl⟩
+    exact (hcontAt (hℓ p hp) (mem_closedBall_self (half_pos hρ).le)).continuousWithinAt
+  obtain ⟨M₂, hM₂⟩ := hKout.exists_bound_of_continuousOn (f := ℓ') <| by
+    rintro _ ⟨p, hp, rfl⟩
+    exact (hcontAt (hℓ' p hp) (mem_closedBall_self (half_pos hρ).le)).continuousWithinAt
+  -- The glued pairs of long transit time lie within `ρ / 2` of their broken pair.
+  obtain ⟨T₀, hT₀⟩ := exists_forall_mem_closedBall_of_mem_boxGluingPairs hΦ hΦ₁ hk hm hmε S S'
+    hρ₀r ρ₀' (half_pos hρ)
+  refine ⟨T₀, M₁ + M₂ + C * ρ, fun x hx ↦ ?_, fun x hx ↦ ?_⟩ <;>
+  obtain ⟨p, hp, hx⟩ := mem_iUnion₂.1 hx <;>
+  obtain ⟨hx₁, hx₂⟩ := hT₀ (g p) (hg p hp) (hgr p hp) (h p) (hh p hp) x hx
+  · exact (((hcontAt (hℓ' p hp) hx₂).comp continuousAt_snd).sub
+      ((hcontAt (hℓ p hp) hx₁).comp continuousAt_fst)).continuousWithinAt
+  · have e₁ : |ℓ x.1 - ℓ (g p 0, 0)| ≤ C * (ρ / 2) := by
+      rw [← Real.dist_eq]
+      exact ((hℓ p hp).dist_le_mul _ (closedBall_subset_closedBall (half_le_self hρ.le) hx₁) _
+        (mem_closedBall_self hρ.le)).trans (by gcongr; exact hx₁)
+    have e₂ : |ℓ' x.2 - ℓ' (0, h p 0)| ≤ C * (ρ / 2) := by
+      rw [← Real.dist_eq]
+      exact ((hℓ' p hp).dist_le_mul _ (closedBall_subset_closedBall (half_le_self hρ.le) hx₂) _
+        (mem_closedBall_self hρ.le)).trans (by gcongr; exact hx₂)
+    have b₁ := hM₁ _ ⟨p, hp, rfl⟩
+    have b₂ := hM₂ _ ⟨p, hp, rfl⟩
+    rw [Real.norm_eq_abs] at b₁ b₂
+    calc |ℓ' x.2 - ℓ x.1|
+        = |(ℓ' x.2 - ℓ' (0, h p 0)) + ℓ' (0, h p 0) - (ℓ x.1 - ℓ (g p 0, 0)) - ℓ (g p 0, 0)| := by
+          congr 1; ring
+      _ ≤ |ℓ' x.2 - ℓ' (0, h p 0)| + |ℓ' (0, h p 0)| + |ℓ x.1 - ℓ (g p 0, 0)| +
+          |ℓ (g p 0, 0)| := by
+          refine (abs_sub _ _).trans ?_
+          gcongr
+          refine (abs_sub _ _).trans ?_
+          gcongr
+          exact abs_add_le _ _
+      _ ≤ M₁ + M₂ + C * ρ := by linarith
 
 end SymplecticGeometry
 
