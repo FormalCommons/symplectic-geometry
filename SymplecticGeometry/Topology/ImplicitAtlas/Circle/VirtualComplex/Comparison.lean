@@ -932,16 +932,16 @@ theorem partialVirtualComplexToAbsolute_comp_absolutePartialComparison :
   -- `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute_app`, as the library's is
   -- by `partialVirtualComplexToAbsolute_app`.
   have hS : 𝒮.partialVirtualComplexToAbsolute I hJB k =
-      (NatTrans.mappingConeInrShortComplex (𝒮.boundaryPartialComplexInclusion I hJB k)).f :=
+      NatTrans.mappingConeInr (𝒮.boundaryPartialComplexInclusion I hJB k) :=
     NatTrans.ext (funext (𝒮.partialVirtualComplexToAbsolute_app I hJB k))
   have hT : 𝒜.partialVirtualComplexToAbsolute k I hJB =
-      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialComplexInclusion k I hJB)).f :=
+      NatTrans.mappingConeInr (𝒜.boundaryPartialComplexInclusion k I hJB) :=
     NatTrans.ext (funext (𝒜.partialVirtualComplexToAbsolute_app k I hJB))
   rw [hS, hT]
   -- `π_*` is precomposition with the preimage functor (`TopCat.KPresheaf.pushforward`), so it
-  -- carries Tau Ceti's inclusion of the mapping cone to the whiskered inclusion.
-  exact (NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap _ _ _).trans
-    (congrArg _ (NatTrans.whiskerLeft_mappingConeInrShortComplex_f _).symm)
+  -- carries the inclusion `NatTrans.mappingConeInr` to the whiskered inclusion.
+  exact (NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _).trans
+    (congrArg _ (NatTrans.whiskerLeft_mappingConeInr _ _).symm)
 
 variable {I}
 
