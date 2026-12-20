@@ -13,6 +13,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
+import TauCeti.Geometry.Manifold.RegularValue.Open
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
@@ -56,6 +57,10 @@ for that model only.
   trivialization `e` of the atlas of the `Cⁿ` vector bundle `V` whose base set contains `b`.
 * `SectionThickeningIndex.mdifferentiableAt_trivialization_thickenedSection`: for a `C¹` vector
   bundle `V`, the same for differentiability at `(b, v)` when `s` is differentiable at `b`.
+* `SectionThickeningIndex.eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection`:
+  for a `C¹` manifold `B` and a section `s` that is `C¹` at `b`, near `(b, v)` the base point
+  stays in the base set of the trivialization of `V` at `b` and the fibre coordinate of `s_I` in it
+  is differentiable; both openness proofs start from it.
 * `SectionThickeningIndex.exists_sectionLinearization_thickenedSection_zero_eq`: if `s b = 0`,
   `s` is differentiable at `b`, `b ∈ U_β` for every `β ∈ I` and `λ_α(b)` is onto `V b` for
   some `α ∈ I`, the linearization of `s_I` at `(b, 0)` is onto `V b` on the vectors `(0, v)`.
@@ -65,8 +70,12 @@ for that model only.
   `s` (`SectionThickeningIndex.mk_zero_mem_transverseLocus`), the covering lemma
   `SectionThickeningIndex.exists_mk_zero_mem_transverseLocus_singleton`, the compatibility with
   the footprint maps `SectionThickeningIndex.mem_transverseLocus_of_footprintMap_mem` and, for a
-  model with finite-dimensional model space, openness
-  (`SectionThickeningIndex.isOpen_transverseLocus`).
+  model with finite-dimensional model space, finite-dimensionality of `F` as soon as there is a
+  transverse point (`SectionThickeningIndex.finiteDimensional_of_mem_transverseLocus`) and
+  openness (`SectionThickeningIndex.isOpen_transverseLocus`, by Tau Ceti's
+  `TauCeti.IsRegularPoint.eventually_isRegularPoint`).
+* `SectionThickeningIndex.exists_mk_zero_mem_singleton_of_surjective`: the covering step that
+  both covering lemmas use.
 * `SectionThickeningIndex.regLocus`, the transverse points that satisfy the condition over the
   boundary, with `SectionThickeningIndex.mem_regLocus` and
   `SectionThickeningIndex.regLocus_subset_transverseLocus`.
@@ -279,6 +288,22 @@ theorem mdifferentiableAt_trivialization_thickenedSection [ContMDiffVectorBundle
       TotalSpace.mk' F q.1 (thickenedSection s I q))
     FiberBundle.mem_trivializationAt_proj_source (e.mem_source.2 he) mdifferentiableAt_fst).1
     (mdifferentiableAt_trivializationAt_thickenedSection hb hs)
+
+/-- If `B` is a `C¹` manifold, `s` is `C¹` at `b` and `b ∈ U_α` for every `α ∈ I`, then near
+every point `p = (b, v)` the base point stays in the base set of the trivialization of `V` at `b`,
+and the fibre coordinate of the thickened section in that trivialization is differentiable. -/
+theorem eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection
+    [IsManifold IB 1 B] {p : B × ((α : I) → Obstruction α.val)}
+    (hb : ∀ α : I, p.1 ∈ α.val.domain)
+    (hs : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) 1 (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
+    ∀ᶠ q in 𝓝 p, q.1 ∈ (trivializationAt F V p.1).baseSet ∧
+      MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F)
+        (fun q ↦ (trivializationAt F V p.1 ⟨q.1, thickenedSection s I q⟩).2) q := by
+  filter_upwards [continuousAt_fst.preimage_mem_nhds
+      ((trivializationAt F V p.1).open_baseSet.mem_nhds (mem_baseSet_trivializationAt F V p.1)),
+    (contMDiffAt_iff_contMDiffAt_nhds (by simp)).1
+      (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) hb hs)] with q hq hq'
+  exact ⟨hq, hq'.mdifferentiableAt one_ne_zero⟩
 
 /-- If `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the thickened section in the
 trivialization of `V` at `b` is differentiable at a point `(b, v)` exactly when `s` is
@@ -497,6 +522,23 @@ theorem mk_zero_mem_transverseLocus (hb : ∀ α : I, b ∈ α.val.domain) (hs0 
     let ⟨v, hv⟩ := exists_sectionLinearization_thickenedSection_zero_eq hb hs0 hs α hα w
     ⟨(0, v), hv⟩
 
+/-- **The covering step.** Let the model fibre `F` be finite-dimensional and `s b = 0`, and let
+`P α` be a set of points of the thickening `X_{α}` for each index `α`. If `(b, 0) ∈ P α` for every
+`α` with `b ∈ U_α` and `λ_α(b)` onto `V b`, then there is an index `α` with `b ∈ U_α` such that
+`(b, 0) ∈ P α`. -/
+theorem exists_mk_zero_mem_singleton_of_surjective [FiniteDimensional ℝ F]
+    [ContMDiffVectorBundle ∞ F V IB] (hs0 : s b = 0)
+    {P : (α : SectionThickeningIndex IB F V) → Set (thickening s {α})}
+    (hP : ∀ α (hb : ∀ β : ({α} : Finset _), b ∈ β.val.domain), Surjective (α.map b) →
+      (⟨(b, 0), mk_zero_mem_thickening hb hs0⟩ : thickening s {α}) ∈ P α) :
+    ∃ α : SectionThickeningIndex IB F V, b ∈ α.domain ∧
+      ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
+        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ P α := by
+  obtain ⟨α, hb, hα⟩ := exists_mem_domain_surjective_map (IB := IB) (F := F) (V := V) b
+  have hb' : ∀ β : ({α} : Finset _), b ∈ β.val.domain := fun β ↦ by
+    rwa [Finset.mem_singleton.1 β.property]
+  exact ⟨α, hb, mk_zero_mem_thickening hb' hs0, hP α hb' hα⟩
+
 /-- **The covering lemma for the transverse loci.** If the model fibre `F` is finite-dimensional,
 `s b = 0` and `s` is differentiable at `b`, there is an index `α` with `b ∈ U_α` such that
 `(b, 0)` is a transverse point of the thickening `X_{α}`. -/
@@ -505,12 +547,9 @@ theorem exists_mk_zero_mem_transverseLocus_singleton [FiniteDimensional ℝ F]
     (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
     ∃ α : SectionThickeningIndex IB F V, b ∈ α.domain ∧
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
-        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ transverseLocus s {α} := by
-  obtain ⟨α, hb, hα⟩ := exists_mem_domain_surjective_map (IB := IB) (F := F) (V := V) b
-  have hb' : ∀ β : ({α} : Finset _), b ∈ β.val.domain := fun β ↦ by
-    rwa [Finset.mem_singleton.1 β.property]
-  exact ⟨α, hb, mk_zero_mem_thickening hb' hs0,
-    mk_zero_mem_transverseLocus hb' hs0 hs ⟨α, Finset.mem_singleton_self α⟩ hα⟩
+        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ transverseLocus s {α} :=
+  exists_mk_zero_mem_singleton_of_surjective hs0 fun α hb hα ↦
+    mk_zero_mem_transverseLocus hb hs0 hs ⟨α, Finset.mem_singleton_self α⟩ hα
 
 /-- **Transversality along the footprint maps.** Let `I ⊆ J` and let `x` be a point of `Z_IJ`. If
 the footprint `ψ_IJ(x)` is a transverse point of `X_I`, then `x` is a transverse point of `X_J`.
@@ -537,49 +576,45 @@ theorem mem_transverseLocus_of_footprintMap_mem {J : Finset (SectionThickeningIn
   · have := subsingleton_of_mem_transverseLocus hx hs
     exact fun f ↦ ⟨0, Subsingleton.elim _ _⟩
 
+/-- If the model space `EB` is finite-dimensional and `X_I` has a transverse point, the model
+fibre `F` is finite-dimensional: the fibre of `V` there is the image of the tangent space of
+`B × ∏_(α ∈ I) ℝ^{n_α}`. -/
+theorem finiteDimensional_of_mem_transverseLocus [FiniteDimensional ℝ EB] {x : thickening s I}
+    (hx : x ∈ transverseLocus s I) : FiniteDimensional ℝ F := by
+  have : Module.Finite ℝ (TangentSpace (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) x.val) :=
+    inferInstanceAs (Module.Finite ℝ (EB × ((α : I) → Obstruction α.val)))
+  have : Module.Finite ℝ (V x.val.1) := Module.Finite.of_surjective
+    (TauCeti.sectionLinearization (F := F) (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) Prod.fst
+      (thickenedSection s I) x.val).toLinearMap hx
+  exact Module.Finite.equiv ((trivializationAt F V x.val.1).continuousLinearEquivAt ℝ x.val.1
+    (mem_baseSet_trivializationAt F V x.val.1)).toLinearEquiv
+
 /-- **The transverse loci are open.** If `B` is a `C¹` manifold over a model with
 finite-dimensional model space and the section `s` is `C¹`, the transverse locus of `X_I` is open
 in `X_I`.
 
 In the trivialization of `V` at the base point of a transverse point, the fibre coordinate of
-`s_I` is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), and surjectivity of its
-derivative persists (`ContMDiffAt.eventually_surjective_mfderiv`, for the constant family). -/
+`s_I` is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), so that it has a regular point
+there, and regular points persist (Tau Ceti's `TauCeti.IsRegularPoint.eventually_isRegularPoint`).
+-/
 theorem isOpen_transverseLocus [FiniteDimensional ℝ EB] [IsManifold IB 1 B]
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, F)) 1 (fun b ↦ TotalSpace.mk' F b (s b)))
     (I : Finset (SectionThickeningIndex IB F V)) :
     IsOpen (transverseLocus s I) := by
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
-  set e := trivializationAt F V x.val.1
-  set f : B × ((α : I) → Obstruction α.val) → F :=
-    fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2
-  have hf : ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) 1 f x.val :=
-    contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (mem_thickening.1 x.property).1
-      (hs _)
-  have hbe : x.val.1 ∈ e.baseSet := mem_baseSet_trivializationAt F V x.val.1
-  have hdiff : ∀ᶠ p in 𝓝 x.val,
-      MDifferentiableAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) f p := by
-    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf] with p hp
-    exact hp.mdifferentiableAt one_ne_zero
-  have hbase : ∀ᶠ p : B × ((α : I) → Obstruction α.val) in 𝓝 x.val, p.1 ∈ e.baseSet :=
-    continuousAt_fst.preimage_mem_nhds (e.open_baseSet.mem_nhds hbe)
-  rw [mem_transverseLocus_iff_of_mem_baseSet e hbe hdiff.self_of_nhds] at hx
-  -- The fibre is finite-dimensional, as the image of the tangent space of `B × ∏ ℝ^{n_α}`.
-  have : Module.Finite ℝ (TangentSpace (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) x.val) :=
-    inferInstanceAs (Module.Finite ℝ (EB × ((α : I) → Obstruction α.val)))
-  have : FiniteDimensional ℝ F := Module.Finite.of_surjective
-    (mvfderiv (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f x.val).toLinearMap hx
-  -- Surjectivity persists, as for the constant family at `f`.
-  have hsurj : ∀ᶠ p in 𝓝 x.val,
-      Surjective (mvfderiv (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f p) :=
-    (continuous_id.prodMk continuous_id).continuousAt.eventually
-      (ContMDiffAt.eventually_surjective_mfderiv
-        (F := fun (_ : B × ((α : I) → Obstruction α.val)) ↦ f)
-        (IP := IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (t₀ := x.val)
-        (hf.comp (x.val, x.val) contMDiffAt_snd) le_rfl hx)
+  have := finiteDimensional_of_mem_transverseLocus hx
+  have hb := (mem_thickening.1 x.property).1
+  have hloc := eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection hb
+    (hs _)
+  rw [mem_transverseLocus_iff_of_mem_baseSet _ hloc.self_of_nhds.1 hloc.self_of_nhds.2,
+    ← TauCeti.isRegularPoint_iff_surjective_mvfderiv] at hx
   have hev : ∀ᶠ p in 𝓝 x.val, ∀ hp : p ∈ thickening s I,
       (⟨p, hp⟩ : thickening s I) ∈ transverseLocus s I := by
-    filter_upwards [hsurj, hdiff, hbase] with p hp hpd hpe hpt
-    exact (mem_transverseLocus_iff_of_mem_baseSet e (x := ⟨p, hpt⟩) hpe hpd).2 hp
+    filter_upwards [hx.eventually_isRegularPoint
+      (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) hb (hs _)) le_rfl, hloc]
+      with p hp hpl hpt
+    exact (mem_transverseLocus_iff_of_mem_baseSet _ (x := ⟨p, hpt⟩) hpl.1 hpl.2).2
+      (TauCeti.isRegularPoint_iff_surjective_mvfderiv.1 hp)
   exact (mem_nhds_subtype _ _ _).2 ⟨_, hev, fun y hy ↦ hy y.property⟩
 
 end AnyModel
@@ -679,12 +714,9 @@ theorem exists_mk_zero_mem_regLocus_singleton [FiniteDimensional ℝ F]
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) :
     ∃ α : SectionThickeningIndex (𝓡∂ (d + 1)) F V, b ∈ α.domain ∧
       ∃ hx : ((b, 0) : B × ((β : ({α} : Finset _)) → Obstruction β.val)) ∈ thickening s {α},
-        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ regLocus s {α} := by
-  obtain ⟨α, hb, hα⟩ := exists_mem_domain_surjective_map (IB := 𝓡∂ (d + 1)) (F := F) (V := V) b
-  have hb' : ∀ β : ({α} : Finset _), b ∈ β.val.domain := fun β ↦ by
-    rwa [Finset.mem_singleton.1 β.property]
-  exact ⟨α, hb, mk_zero_mem_thickening hb' hs0,
-    mk_zero_mem_regLocus hb' hs0 hs ⟨α, Finset.mem_singleton_self α⟩ hα⟩
+        (⟨(b, 0), hx⟩ : thickening s {α}) ∈ regLocus s {α} :=
+  exists_mk_zero_mem_singleton_of_surjective hs0 fun α hb hα ↦
+    mk_zero_mem_regLocus hb hs0 hs ⟨α, Finset.mem_singleton_self α⟩ hα
 
 /-! ### Compatibility with the footprint maps -/
 
@@ -733,33 +765,17 @@ theorem isOpen_regLocus [IsManifold (𝓡∂ (d + 1)) 1 B]
     (I : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)) :
     IsOpen (regLocus s I) := by
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
-  set e := trivializationAt F V x.val.1
-  set f : B × ((α : I) → Obstruction α.val) → F :=
-    fun p ↦ (e ⟨p.1, thickenedSection s I p⟩).2
-  have hf : ContMDiffAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) 1 f
-      x.val :=
-    contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (mem_thickening.1 x.property).1
-      (hs _)
-  have hbe : x.val.1 ∈ e.baseSet := mem_baseSet_trivializationAt F V x.val.1
-  have hdiff : ∀ᶠ p in 𝓝 x.val,
-      MDifferentiableAt ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) f p := by
-    filter_upwards [(contMDiffAt_iff_contMDiffAt_nhds (by simp)).1 hf] with p hp
-    exact hp.mdifferentiableAt one_ne_zero
-  have hbase : ∀ᶠ p : B × ((α : I) → Obstruction α.val) in 𝓝 x.val, p.1 ∈ e.baseSet :=
-    continuousAt_fst.preimage_mem_nhds (e.open_baseSet.mem_nhds hbe)
-  rw [mem_regLocus_iff_of_mem_baseSet e hbe hdiff.self_of_nhds] at hx
-  -- The fibre is finite-dimensional, as the image of the tangent space of `B × ∏ ℝ^{n_α}`.
-  have : Module.Finite ℝ
-      (TangentSpace ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) x.val) :=
-    inferInstanceAs
-      (Module.Finite ℝ (EuclideanSpace ℝ (Fin (d + 1)) × ((α : I) → Obstruction α.val)))
-  have : FiniteDimensional ℝ F := Module.Finite.of_surjective
-    (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val)) f x.val).toLinearMap hx.1
+  have := finiteDimensional_of_mem_transverseLocus (regLocus_subset_transverseLocus I hx)
+  have hb := (mem_thickening.1 x.property).1
+  have hloc := eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection hb
+    (hs _)
+  rw [mem_regLocus_iff_of_mem_baseSet _ hloc.self_of_nhds.1 hloc.self_of_nhds.2] at hx
   have hev : ∀ᶠ p in 𝓝 x.val, ∀ hp : p ∈ thickening s I,
       (⟨p, hp⟩ : thickening s I) ∈ regLocus s I := by
-    filter_upwards [hf.eventually_surjective_mvfderiv_boundaryTangentSpace_prod hx.1 hx.2, hdiff,
-      hbase] with p hp hpd hpe hpt
-    exact (mem_regLocus_iff_of_mem_baseSet e (x := ⟨p, hpt⟩) hpe hpd).2 hp
+    filter_upwards [ContMDiffAt.eventually_surjective_mvfderiv_boundaryTangentSpace_prod
+      (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) hb (hs _)) hx.1 hx.2, hloc]
+      with p hp hpl hpt
+    exact (mem_regLocus_iff_of_mem_baseSet _ (x := ⟨p, hpt⟩) hpl.1 hpl.2).2 hp
   exact (mem_nhds_subtype _ _ _).2 ⟨_, hev, fun y hy ↦ hy y.property⟩
 
 end SectionThickeningIndex
