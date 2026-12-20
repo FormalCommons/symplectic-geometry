@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
@@ -223,7 +224,7 @@ theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
     (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
       ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
         (t := {x | x.val.support ∈ Q})
-        (Set.ofPred_subset_ofPred.mpr fun _ hx ↦ mem_of_le_of_mem h hx) := by
+        (setOf_support_mem_mono h) := by
   ext x : 2
   rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply,
     ContinuousMap.inclusion_apply]

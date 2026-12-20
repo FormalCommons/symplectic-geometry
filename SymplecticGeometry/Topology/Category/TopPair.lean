@@ -49,7 +49,8 @@ pairs.
   pair.
 * `TopPair.ofInclusionInclusion`: for nested subsets `s ⊆ t` and `s' ⊆ t'` with `s ⊆ s'` and
   `t ⊆ t'`, the inclusion of pairs `(t, s) ⟶ (t', s')`, with its identity and composition lemmas
-  `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`.
+  `TopPair.ofInclusionInclusion_id` and `TopPair.ofInclusionInclusion_comp`; on ambient spaces it
+  is the inclusion `t ⊆ t'` (`TopPair.ofInclusionInclusion_fst`).
   `TopPair.eq_ofInclusionInclusion` says that a map of such pairs that fixes every point is this
   inclusion.
 * `TopPair.iso_ofSubset_hom_fst_mapsTo_compl`: an isomorphism of pairs `(X, A) ≅ (Y, B)` maps
@@ -345,12 +346,29 @@ def ofInclusionInclusion (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t 
     ofInclusion h ⟶ ofInclusion h' :=
   ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx
 
+theorem ofInclusionInclusion_def (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t') :
+    ofInclusionInclusion h h' hs ht =
+      ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx :=
+  (rfl)
+
+/-- On ambient spaces, the inclusion of pairs `TopPair.ofInclusionInclusion` is the inclusion
+`t ⊆ t'`. -/
+theorem ofInclusionInclusion_fst (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t') :
+    Hom.fst (ofInclusionInclusion h h' hs ht) = TopCat.ofHom (ContinuousMap.inclusion ht) :=
+  ofInclusionMap_fst _ _
+
 /-- The inclusion of pairs `TopPair.ofInclusionInclusion` fixes every point of the ambient
 space. -/
 @[simp]
 theorem ofInclusionInclusion_fst_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
     (x : t) : (Hom.fst (ofInclusionInclusion h h' hs ht) x).val = x.val := by
   rw [ofInclusionInclusion, ofInclusionMap_fst_apply]; rfl
+
+/-- The inclusion of pairs `TopPair.ofInclusionInclusion` fixes every point of the subspace. -/
+@[simp]
+theorem ofInclusionInclusion_snd_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
+    (x : s) : (Hom.snd (ofInclusionInclusion h h' hs ht) x).val = x.val := by
+  rw [ofInclusionInclusion, ofInclusionMap_snd_apply]; rfl
 
 /-- The inclusion of a pair `(t, s)` of nested subsets into itself is the identity. -/
 @[simp]

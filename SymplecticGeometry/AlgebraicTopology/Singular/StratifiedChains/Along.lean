@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.TotalComplex
+public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.Topology.Stratification.CellLike
 public import TauCeti.Algebra.Homology.TotalComplex.Basic
 public import TauCeti.AlgebraicTopology.Singular.Relative
@@ -140,15 +141,17 @@ variable {σ}
 `M^{≤s} ∩ K' t ⊆ K s`. -/
 def stratumPairAlongMap (K K' : S → Set M) {s t : S} (hst : s ≤ t)
     (hK : σ ⁻¹' Iic s ∩ K' t ⊆ K s) : stratumPairAlong σ K s ⟶ stratumPairAlong σ K' t :=
-  TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-    fun _ hx ↦ by exact ⟨preimage_mono (Iic_subset_Iic.2 hst) hx.1, fun hxK ↦ hx.2 (hK ⟨hx.1, hxK⟩)⟩
+  TopPair.ofInclusionInclusion _ _
+    (fun _ hx ↦ ⟨preimage_mono (Iic_subset_Iic.2 hst) hx.1, fun hxK ↦ hx.2 (hK ⟨hx.1, hxK⟩)⟩)
+    (preimage_mono (Iic_subset_Iic.2 hst))
 
 theorem stratumPairAlongMap_def (K K' : S → Set M) {s t : S} (hst : s ≤ t)
     (hK : σ ⁻¹' Iic s ∩ K' t ⊆ K s) :
     stratumPairAlongMap K K' hst hK =
-      TopPair.ofInclusionMap _ _ (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst)))
-        fun _ hx ↦ by
-          exact ⟨preimage_mono (Iic_subset_Iic.2 hst) hx.1, fun hxK ↦ hx.2 (hK ⟨hx.1, hxK⟩)⟩ :=
+      TopPair.ofInclusionInclusion (X := TopCat.of M) (s := σ ⁻¹' Iic s ∩ (K s)ᶜ)
+        (s' := σ ⁻¹' Iic t ∩ (K' t)ᶜ) inter_subset_left inter_subset_left
+        (fun _ hx ↦ ⟨preimage_mono (Iic_subset_Iic.2 hst) hx.1, fun hxK ↦ hx.2 (hK ⟨hx.1, hxK⟩)⟩)
+        (preimage_mono (Iic_subset_Iic.2 hst)) :=
   (rfl)
 
 /-- The map of ambient spaces of `stratumPairAlongMap` is the inclusion `M^{≤s} ⊆ M^{≤t}`. -/
@@ -156,7 +159,7 @@ theorem stratumPairAlongMap_fst (K K' : S → Set M) {s t : S} (hst : s ≤ t)
     (hK : σ ⁻¹' Iic s ∩ K' t ⊆ K s) :
     TopPair.Hom.fst (stratumPairAlongMap K K' hst hK) =
       TopCat.ofHom (ContinuousMap.inclusion (preimage_mono (Iic_subset_Iic.2 hst))) :=
-  TopPair.ofInclusionMap_fst _ _
+  TopPair.ofInclusionInclusion_fst ..
 
 /-- The inclusions of pairs along families of sets compose. -/
 @[reassoc]
@@ -165,9 +168,7 @@ theorem stratumPairAlongMap_comp_stratumPairAlongMap (K K' K'' : S → Set M) {s
     (hK' : σ ⁻¹' Iic t ∩ K'' u ⊆ K' t) (hK'' : σ ⁻¹' Iic s ∩ K'' u ⊆ K s) :
     stratumPairAlongMap K K' hst hK ≫ stratumPairAlongMap K' K'' htu hK' =
       stratumPairAlongMap K K'' (hst.trans htu) hK'' :=
-  TopPair.hom_ext_of_fst _ (by
-    simp only [TopPair.Hom.fst_comp, stratumPairAlongMap_fst]
-    rfl)
+  TopPair.ofInclusionInclusion_comp ..
 
 /-- When the sets `K s` and `K' s` agree on `M^{≤s}`, the inclusion of pairs
 `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ K' s)` is an isomorphism. -/
@@ -181,16 +182,13 @@ theorem isIso_stratumPairAlongMap (K K' : S → Set M) {s : S} (hK : σ ⁻¹' I
     exact IsIso.id _
   refine TopPair.isIso_of_isIso_fst_of_surjective_snd _ fun y ↦
     ⟨⟨y.val, y.property.1, fun hy ↦ y.property.2 (hK' ⟨y.property.1, hy⟩)⟩, Subtype.ext ?_⟩
-  simp [stratumPairAlongMap_def]
+  exact TopPair.ofInclusionInclusion_snd_apply ..
 
 /-- The inclusion of the pair `(M^{≤s}, M^{≤s} \ K s)` into itself is the identity. -/
 @[simp]
 theorem stratumPairAlongMap_self (K : S → Set M) {s : S} (hK : σ ⁻¹' Iic s ∩ K s ⊆ K s) :
     stratumPairAlongMap K K le_rfl hK = 𝟙 _ :=
-  TopPair.hom_ext_of_fst _ (by
-    rw [stratumPairAlongMap_fst, TopPair.Hom.fst_id]
-    -- The inclusion of `M^{≤s}` into itself is the identity, pointwise.
-    exact TopCat.ext fun _ ↦ rfl)
+  TopPair.ofInclusionInclusion_id _
 
 omit [TopologicalSpace M] in
 /-- If a family `K` shrinks along the strata (`M^{≤s} ∩ K s' ⊆ K s` for `s < s'`), then so does

@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Basic
 public import TauCeti.Topology.CWComplex.Classical.Subcomplex
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.Support
 
 /-!
 # Polyhedra of subcomplexes as CW subcomplexes and CW pairs
@@ -163,7 +164,7 @@ theorem realizationSubcomplex_mono {L M : PreAbstractSimplicialComplex ι} (h : 
     realizationSubcomplex K L ≤ realizationSubcomplex K M := by
   let := realizationCWComplex K
   rw [← SetLike.coe_subset_coe, coe_realizationSubcomplex, coe_realizationSubcomplex]
-  exact fun _ hx ↦ h hx
+  exact setOf_support_mem_mono h
 
 variable (K)
 
