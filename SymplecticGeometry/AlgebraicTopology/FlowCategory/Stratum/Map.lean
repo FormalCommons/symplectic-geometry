@@ -26,8 +26,8 @@ that differ only by a transport along `SemiSSet.map_vertex`.
   cut pairs are those of `s` with their generators transported, a vertex of `t.σ` read as one of
   `(t.map f).σ` through `Fin.cast` along `Triple.n_map`, so that both sides are well typed
   without unfolding `(t.map f).n` to `t.n`; `Stratum.j_map`, `Stratum.a_map`, `Stratum.p_map`
-  say the same of each vertex, cut point and generator, their indices read through `Fin.cast`
-  along `Stratum.ℓ_map` and `Stratum.m_map`.
+  say the same of each vertex, cut point and generator of `s.map f` at any index, which they
+  read as an index of `s` through `Fin.cast` along `Stratum.ℓ_map` or `Stratum.m_map`.
 * `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
@@ -104,54 +104,59 @@ variable {f} (s : Stratum t)
 @[simp]
 lemma ℓ_map : (s.map f).ℓ = s.ℓ := (rfl)
 
-/-- The `k`-th vertex of `s.map f`, its index read through `Fin.cast` along `ℓ_map`, is that of
-`s`, read as a vertex of `(t.map f).σ` through `Fin.cast` along `Triple.n_map`. -/
+/-- The `k`-th vertex of `s.map f` is the vertex of `s` at the same index, read through
+`Fin.cast` along `ℓ_map`, and read as a vertex of `(t.map f).σ` through `Fin.cast` along
+`Triple.n_map`. -/
 @[simp]
-lemma j_map (k : Fin (s.ℓ + 1)) :
-    (s.map f).j (Fin.cast (congrArg (· + 1) (ℓ_map s).symm) k) =
-      Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) (s.j k) :=
+lemma j_map (k : Fin ((s.map f).ℓ + 1)) :
+    (s.map f).j k = Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm)
+      (s.j (Fin.cast (congrArg (· + 1) (ℓ_map s)) k)) :=
   -- `Stratum.map` keeps `j`, and `Fin.cast` keeps the value
   (rfl)
 
 @[simp]
 lemma m_map : (s.map f).m = s.m := (rfl)
 
-/-- The `i`-th cut point of `s.map f`, its index read through `Fin.cast` along `m_map`, is that
-of `s`, read through `Fin.cast` along `ℓ_map`. -/
+/-- The `i`-th cut point of `s.map f` is the cut point of `s` at the same index, read through
+`Fin.cast` along `m_map`, and read as an index of `s.map f` through `Fin.cast` along `ℓ_map`. -/
 @[simp]
-lemma a_map (i : Fin (s.m + 1)) :
-    (s.map f).a (Fin.cast (congrArg (· + 1) (m_map s).symm) i) =
-      Fin.cast (congrArg (· + 1) (ℓ_map s).symm) (s.a i) :=
+lemma a_map (i : Fin ((s.map f).m + 1)) :
+    (s.map f).a i = Fin.cast (congrArg (· + 1) (ℓ_map s).symm)
+      (s.a (Fin.cast (congrArg (· + 1) (m_map s)) i)) :=
   -- `Stratum.map` keeps `a`, and `Fin.cast` keeps the value
   (rfl)
 
-/-- The generator of `s.map f` at the `i`-th cut point, its index read through `Fin.cast` along
-`m_map`, is that of `s`, as a heterogeneous equality. -/
-lemma p_map_heq (i : Fin (s.m + 1)) :
-    (s.map f).p (Fin.cast (congrArg (· + 1) (m_map s).symm) i) ≍ s.p i :=
+/-- The generator of `s.map f` at the `i`-th cut point is that of `s` at the same index, read
+through `Fin.cast` along `m_map`, as a heterogeneous equality. -/
+lemma p_map_heq (i : Fin ((s.map f).m + 1)) :
+    (s.map f).p i ≍ s.p (Fin.cast (congrArg (· + 1) (m_map s)) i) :=
   -- `Stratum.map` transports the generators of `s`, and `Fin.cast` keeps the value
   Generators.cast_heq _ _
 
-/-- The generator of `s.map f` at the `i`-th cut point, its index read through `Fin.cast` along
-`m_map`, is that of `s` transported along `Triple.vertex_map`. -/
-lemma p_map (i : Fin (s.m + 1)) :
-    (s.map f).p (Fin.cast (congrArg (· + 1) (m_map s).symm) i) =
-      P.cast (by rw [a_map, j_map, Triple.vertex_map]) (s.p i) :=
+/-- The generator of `s.map f` at the `i`-th cut point is that of `s` at the same index, read
+through `Fin.cast` along `m_map`, transported along `Triple.vertex_map`. -/
+lemma p_map (i : Fin ((s.map f).m + 1)) :
+    (s.map f).p i = P.cast (by rw [a_map, j_map, Fin.cast_cast, Fin.cast_eq_self,
+      Triple.vertex_map]) (s.p (Fin.cast (congrArg (· + 1) (m_map s)) i)) :=
   eq_of_heq ((s.p_map_heq i).trans (Generators.cast_heq (P := P) _ _).symm)
 
-/-- The generator of `s.map f` at the `i`-th cut point has the action of that of `s`. -/
+/-- The generator of `s.map f` at the `i`-th cut point has the action of that of `s` at the same
+index, read through `Fin.cast` along `m_map`. -/
 @[simp]
-lemma a_p_map (i : Fin (s.m + 1)) :
-    P.a ((s.map f).p (Fin.cast (congrArg (· + 1) (m_map s).symm) i)) =
-      P.a (z := f.app _ (vertex t.σ (s.j (s.a i)))) (s.p i) :=
-  Generators.a_cast _ _
+lemma a_p_map (i : Fin ((s.map f).m + 1)) :
+    P.a ((s.map f).p i) =
+      P.a (z := f.app _ (vertex t.σ (s.j (s.a (Fin.cast (congrArg (· + 1) (m_map s)) i)))))
+        (s.p (Fin.cast (congrArg (· + 1) (m_map s)) i)) :=
+  Generators.a_cast (map_vertex f t.σ _) _
 
-/-- The generator of `s.map f` at the `i`-th cut point has the grading of that of `s`. -/
+/-- The generator of `s.map f` at the `i`-th cut point has the grading of that of `s` at the same
+index, read through `Fin.cast` along `m_map`. -/
 @[simp]
-lemma gr_p_map (i : Fin (s.m + 1)) :
-    P.gr ((s.map f).p (Fin.cast (congrArg (· + 1) (m_map s).symm) i)) =
-      P.gr (z := f.app _ (vertex t.σ (s.j (s.a i)))) (s.p i) :=
-  Generators.gr_cast _ _
+lemma gr_p_map (i : Fin ((s.map f).m + 1)) :
+    P.gr ((s.map f).p i) =
+      P.gr (z := f.app _ (vertex t.σ (s.j (s.a (Fin.cast (congrArg (· + 1) (m_map s)) i)))))
+        (s.p (Fin.cast (congrArg (· + 1) (m_map s)) i)) :=
+  Generators.gr_cast (map_vertex f t.σ _) _
 
 @[simp]
 lemma ℓ_comap (s : Stratum (t.map f)) : (s.comap f).ℓ = s.ℓ := (rfl)
@@ -204,7 +209,7 @@ lemma map_surjective : Function.Surjective (map f : Stratum t → Stratum (t.map
 lemma vertices_map :
     (s.map f).vertices = Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) '' s.vertices := by
   rw [vertices_def, vertices_def, ← Set.range_comp,
-    ← (finCongr (congrArg (· + 1) (ℓ_map s).symm)).surjective.range_comp]
+    ← (finCongr (congrArg (· + 1) (ℓ_map s))).surjective.range_comp]
   refine congrArg Set.range (funext fun k ↦ ?_)
   rw [Function.comp_apply, Function.comp_apply, finCongr_apply, j_map]
 
@@ -321,7 +326,7 @@ lemma indexAbove_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
       Fin.cast (congrArg (· + 1) (ℓ_map s).symm) (s.indexAbove hv) := by
   refine ((s.map f).indexAbove_eq_iff _ _).2 fun k ↦ ?_
   obtain ⟨k, rfl⟩ := (finCongr (congrArg (· + 1) (ℓ_map s).symm)).surjective k
-  rw [finCongr_apply, j_map, Fin.cast_lt_cast, Fin.cast_lt_cast]
+  rw [finCongr_apply, j_map, Fin.cast_cast, Fin.cast_eq_self, Fin.cast_lt_cast, Fin.cast_lt_cast]
   exact s.j_lt_iff_lt_indexAbove hv k
 
 /-- The factor of `s.map f` that receives an added vertex `v` has the same index as the factor of
@@ -330,8 +335,8 @@ lemma addVertexIndex_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (s.map f).addVertexIndex (s.cast_mem_vertices_map_iff.not.2 hv) =
       Fin.cast (m_map s).symm (s.addVertexIndex hv) :=
   ((s.map f).addVertexIndex_eq_iff _ _).2 (by
-    rw [indexAbove_map _ hv, ← Fin.cast_castSucc (h := congrArg (· + 1) (m_map s).symm),
-      Fin.succ_cast_eq, a_map, a_map, Fin.cast_lt_cast, Fin.cast_le_cast]
+    rw [indexAbove_map _ hv, a_map, a_map, Fin.cast_lt_cast, Fin.cast_le_cast, Fin.cast_castSucc,
+      Fin.cast_succ_eq, Fin.cast_cast, Fin.cast_eq_self]
     exact ⟨s.a_addVertexIndex_lt_indexAbove hv, s.indexAbove_le_a_addVertexIndex hv⟩)
 
 namespace Chain

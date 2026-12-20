@@ -169,9 +169,8 @@ theorem addVertexMap_pullback_heq (s : Stratum t) {v : Fin (t.n + 1)} (hv : v �
       (pre := (s.factors.take (s.addVertexIndex hv)).map (Triple.map f))
       (post := (s.factors.drop (s.addVertexIndex hv + 1)).map (Triple.map f))
       (by simp [addVertexIndex_map s hv])
-      (by rw [indexAbove_map s hv, addVertexIndex_map s hv,
-        ← Fin.cast_castSucc (h := congrArg (· + 1) (m_map s).symm), a_map, Fin.val_cast,
-        Fin.val_cast])
+      (by rw [indexAbove_map s hv, addVertexIndex_map s hv, a_map, Fin.val_cast, Fin.val_cast,
+        Fin.cast_castSucc, Fin.cast_cast, Fin.cast_eq_self])
       (by rw [factors_map, ← List.map_cons, ← List.map_append, s.take_append_factor_cons_drop])
       (by rw [← map_addVertex, factors_map, s.factors_addVertex, List.map_append,
         List.map_cons]))).symm)
