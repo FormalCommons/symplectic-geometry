@@ -349,7 +349,7 @@ dimension.** For a closed subset `X` of a Hausdorff space `M` charted on a real 
 of finite dimension `n`, coefficients in a module `S` and `m > n`, the local homology
 `Hₘ(M, M ∖ X; S)` vanishes. It is the cohomology in the negative degree `n - m` of the global
 sections of the local chains along `X` on `OnePoint X`
-(`TauCeti.localChainKPresheafHomologyIsoOf`), which are pure
+(`localChainKPresheafOnePointSupportHomologyIso`), which are pure
 (`isPure_localChainKPresheaf_onePointSupport`) and so exact in negative degrees (Tau Ceti's
 `TopCat.KPresheaf.IsPure.exactAt_of_neg`). This is the analogue without boundary of
 `isZero_localHomology_of_isClosed_of_add_one_lt`, with the same proof. -/
@@ -360,9 +360,7 @@ theorem isZero_localHomology_of_isClosed_of_lt {Λ : Type w} [Ring Λ] (S : Modu
   have := hX.weaklyLocallyCompactSpace
   ((isPure_localChainKPresheaf_onePointSupport S hX hn).exactAt_of_neg ⊤
     (i := n - m) (by omega)).isZero_homology.of_iso
-      (eqToIso (congrArg (TauCeti.localHomology S · m) onePointSupport_top.symm) ≪≫
-        ((TauCeti.localChainKPresheafHomologyIsoOf S (X := TopCat.of (OnePoint X))
-          (onePointSupport X) n m rfl).app (op ⊤)).symm)
+      (localChainKPresheafOnePointSupportHomologyIso S n m rfl).symm
 
 /-- **Poincaré–Lefschetz duality for a closed subset of a manifold without boundary.** For a
 closed subset `X` of a Hausdorff space `M` charted on a real normed space `E` of finite dimension
@@ -375,8 +373,8 @@ compact-cover Čech cohomology in degree `p` of the K-presheaf of the sheaf
 
 The local chains `K ↦ C_(n - •)(M, M ∖ (K ∩ X))` on `OnePoint X` are pure
 (`isPure_localChainKPresheaf_onePointSupport`), the cohomology in degree `p` of their global
-sections is `Hₘ(M, M ∖ X)` (`TauCeti.localChainKPresheafHomologyIsoOf`), and their cohomology in
-degree `0` is the K-presheaf of `f_! i^* 𝔬` (`localChainOnePointHomologyZeroIso`).
+sections is `Hₘ(M, M ∖ X)` (`localChainKPresheafOnePointSupportHomologyIso`), and their
+cohomology in degree `0` is the K-presheaf of `f_! i^* 𝔬` (`localChainOnePointHomologyZeroIso`).
 
 This is [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v4)] for a manifold without
 boundary, where the relative cone with `N = ∅` is the chains `C_(n - •)(M, M ∖ X)` and `j` is the
@@ -392,10 +390,8 @@ def localHomologyIsoCompactCoverCechCohomology_of_boundaryless (hn : Module.finr
         (onePointOrientationSheaf E X k).presheaf.toKPresheaf :=
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
-  eqToIso (congrArg (TauCeti.localHomology (ModuleCat.of k k) · m)
-      onePointSupport_top.symm) ≪≫
-    ((TauCeti.localChainKPresheafHomologyIsoOf (ModuleCat.of k k) (X := TopCat.of (OnePoint X))
-      (onePointSupport X) n m (i := p) (by omega)).app (op ⊤)).symm ≪≫
+  (localChainKPresheafOnePointSupportHomologyIso (ModuleCat.of k k) n m (i := p)
+      (by omega)).symm ≪≫
     (isPure_localChainKPresheaf_onePointSupport _ hX hn).homologyIsoCompactCoverCechCohomology
       p ≪≫
     (compactCoverCechCohomology _ _ p).mapIso (localChainOnePointHomologyZeroIso k hX hn)
@@ -405,11 +401,8 @@ lemma localHomologyIsoCompactCoverCechCohomology_of_boundaryless_def
     localHomologyIsoCompactCoverCechCohomology_of_boundaryless k hn hX h =
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
-      eqToIso (congrArg (TauCeti.localHomology (ModuleCat.of k k) · m)
-          onePointSupport_top.symm) ≪≫
-        ((TauCeti.localChainKPresheafHomologyIsoOf (ModuleCat.of k k)
-          (X := TopCat.of (OnePoint X)) (onePointSupport X) n m (i := p)
-            (by omega)).app (op ⊤)).symm ≪≫
+      (localChainKPresheafOnePointSupportHomologyIso (ModuleCat.of k k) n m (i := p)
+          (by omega)).symm ≪≫
         (isPure_localChainKPresheaf_onePointSupport _ hX
           hn).homologyIsoCompactCoverCechCohomology p ≪≫
         (compactCoverCechCohomology _ _ p).mapIso (localChainOnePointHomologyZeroIso k hX hn) :=
