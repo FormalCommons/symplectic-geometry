@@ -30,11 +30,11 @@ Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
 * `Floer.JHSimplex.contMDiff_flowLineHamiltonian`: `G` is smooth jointly in `(s, t)` and the
   point of `M`, from the joint smoothness of `σ.H` on the simplex and the smoothness of the flow
   line (`Floer.SimplexFlowLine.contDiff`).
-* `Floer.JHSimplex.exists_flowLineHamiltonian_eq_vertexH`: there is `c₀` such that `G (s, t)` is
-  `-σ.vertexH ℓ.startVertex t` for `s ≤ -c₀` and `-σ.vertexH ℓ.endVertex t` for `c₀ ≤ s`, in the
-  form of the hypotheses `hK₀`, `hK₁` of Tau Ceti's energy identity. It holds since the flow line
-  tends to its vertices (`Floer.SimplexFlowLine.tendsto_curve_atBot`, `tendsto_curve_atTop`) and
-  `σ.H` is constant near each vertex.
+* `Floer.JHSimplex.exists_flowLineHamiltonian_eq_neg_vertexH`: there is `c₀` such that
+  `G (s, t)` is `-σ.vertexH ℓ.startVertex t` for `s ≤ -c₀` and `-σ.vertexH ℓ.endVertex t` for
+  `c₀ ≤ s`, in the form of the hypotheses `hK₀`, `hK₁` of Tau Ceti's energy identity. It holds
+  since the flow line tends to its vertices (`Floer.SimplexFlowLine.tendsto_curve_atBot`,
+  `tendsto_curve_atTop`) and `σ.H` is constant near each vertex.
 
 ## References
 
@@ -64,17 +64,21 @@ function `G (s, t) y = -σ.H (ℓ.curve s) t y`. It is the `dt` component of the
 sign convention. -/
 noncomputable def flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
     ℝ × ℝ → M → ℝ :=
-  fun z y ↦ -σ.H (ℓ.curve z.1) z.2 y
+  fun z ↦ -σ.H (ℓ.curve z.1) z.2
 
-theorem flowLineHamiltonian_def (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (z : ℝ × ℝ)
-    (y : M) : σ.flowLineHamiltonian ℓ z y = -σ.H (ℓ.curve z.1) z.2 y :=
+theorem flowLineHamiltonian_def (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
+    σ.flowLineHamiltonian ℓ = fun z ↦ -σ.H (ℓ.curve z.1) z.2 :=
   (rfl)
+
+theorem flowLineHamiltonian_apply (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (z : ℝ × ℝ)
+    (y : M) : σ.flowLineHamiltonian ℓ z y = -σ.H (ℓ.curve z.1) z.2 y := by
+  simp only [flowLineHamiltonian_def, Pi.neg_apply]
 
 /-- The Hamiltonian along a flow line has period `1` in time. -/
 theorem flowLineHamiltonian_add_one (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) (s t : ℝ) :
     σ.flowLineHamiltonian ℓ (s, t + 1) = σ.flowLineHamiltonian ℓ (s, t) := by
   funext y
-  simp only [flowLineHamiltonian_def, σ.periodic]
+  simp only [flowLineHamiltonian_apply, σ.periodic]
 
 /-- The Hamiltonian along a flow line is smooth jointly in the time `(s, t)` and the point
 of `M`. -/
@@ -86,28 +90,32 @@ theorem contMDiff_flowLineHamiltonian (σ : JHSimplex ω n) (ℓ : SimplexFlowLi
     ((ℓ.contDiff.comp contDiff_fst).prodMk contDiff_snd).contMDiff.prodMap contMDiff_id
   refine (hH.comp_contMDiff hg fun p ↦
     ⟨⟨ℓ.apply_mem_orderPolytope p.1.1, mem_univ _⟩, mem_univ _⟩).neg.congr fun p ↦ ?_
-  rw [uncurry_apply_pair, flowLineHamiltonian_def, ← hH', SimplexFlowLine.coe_curve_apply,
+  rw [uncurry_apply_pair, flowLineHamiltonian_apply, ← hH', SimplexFlowLine.coe_curve_apply,
     comp_apply]
 
-/-- Near `s = -∞` the Hamiltonian along a flow line is that of its start vertex. -/
+/-- Near `s = -∞` the Hamiltonian along a flow line is minus the Hamiltonian of its start
+vertex. -/
 theorem eventually_flowLineHamiltonian_eq_atBot (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
     ∀ᶠ s in atBot, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.startVertex t := by
   filter_upwards [ℓ.tendsto_curve_atBot.eventually (σ.eventually_H_eq ℓ.startVertex)] with s hs t
   funext y
-  rw [flowLineHamiltonian_def, hs, vertexH_def, Pi.neg_apply]
+  rw [flowLineHamiltonian_apply, hs, vertexH_def, Pi.neg_apply]
 
-/-- Near `s = ∞` the Hamiltonian along a flow line is that of its end vertex. -/
+/-- Near `s = ∞` the Hamiltonian along a flow line is minus the Hamiltonian of its end
+vertex. -/
 theorem eventually_flowLineHamiltonian_eq_atTop (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
     ∀ᶠ s in atTop, ∀ t, σ.flowLineHamiltonian ℓ (s, t) = -σ.vertexH ℓ.endVertex t := by
   filter_upwards [ℓ.tendsto_curve_atTop.eventually (σ.eventually_H_eq ℓ.endVertex)] with s hs t
   funext y
-  rw [flowLineHamiltonian_def, hs, vertexH_def, Pi.neg_apply]
+  rw [flowLineHamiltonian_apply, hs, vertexH_def, Pi.neg_apply]
 
-/-- The Hamiltonian along a flow line is that of the start vertex for `s ≤ -c₀` and that of the
-end vertex for `c₀ ≤ s`, for some `c₀`: the hypotheses `hK₀`, `hK₁` of Tau Ceti's
+/-- For some `c₀`, the Hamiltonian along a flow line is minus the Hamiltonian of the start
+vertex for `s ≤ -c₀` and minus the Hamiltonian of the end vertex for `c₀ ≤ s`: the hypotheses
+`hK₀`, `hK₁` of Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action` for
 the perturbation `K = G dt`. -/
-theorem exists_flowLineHamiltonian_eq_vertexH (σ : JHSimplex ω n) (ℓ : SimplexFlowLine n) :
+theorem exists_flowLineHamiltonian_eq_neg_vertexH (σ : JHSimplex ω n)
+    (ℓ : SimplexFlowLine n) :
     ∃ c₀ : ℝ,
       (∀ z : ℝ × ℝ, z.1 ≤ -c₀ → σ.flowLineHamiltonian ℓ z = -σ.vertexH ℓ.startVertex z.2) ∧
       ∀ z : ℝ × ℝ, c₀ ≤ z.1 → σ.flowLineHamiltonian ℓ z = -σ.vertexH ℓ.endVertex z.2 := by
