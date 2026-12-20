@@ -601,9 +601,9 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
   have hβ_app (W : (Opens X)ᵒᵖ) : β.hom.app W ≫
       (Sheaf.pushforwardObjObjIso (actionHom σ 1) _ W.unop).hom =
         ((Sheaf.pullback A f).obj F).obj.map
-          (eqToHom (congrArg op (map_actionHom_one_obj σ W.unop).symm)) :=
-    -- a term, since the components of `β` are those of its underlying morphism of presheaves
-    (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (Iso.inv_hom_id _)).trans (Category.comp_id _))
+          (eqToHom (congrArg op (map_actionHom_one_obj σ W.unop).symm)) := by
+    -- the components of `β` are those of its underlying morphism of presheaves
+    simp only [β, ObjectProperty.homMk_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have hβ : e.pullbackAction f hf 1 = β := by
     refine Sheaf.pullback_hom_ext f (NatTrans.ext (funext fun ⟨U⟩ ↦ ?_))
     rw [NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforward_map_app,
