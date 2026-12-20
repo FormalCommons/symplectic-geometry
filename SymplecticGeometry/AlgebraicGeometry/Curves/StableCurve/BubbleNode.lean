@@ -222,13 +222,9 @@ theorem mk_none_mem_flagPointSet_bubbleNodeData_iff (z : OnePoint ℂ) :
 mark `some j` is the mark `j` of `C`. -/
 def bubbleNodeMarking : Marking (C.bubbleNodeData f) (Option L) where
   point o := o.elim ⟨none, ((1 : ℂ) : OnePoint ℂ)⟩ fun j ↦ C.toOptionSigma (C.marking.point j)
-  point_injective := by
-    rintro (_ | i) (_ | j) h <;> simp only [Option.elim_none, Option.elim_some] at h
-    · rfl
-    · exact absurd h.symm (toOptionSigma_ne_mk_none _ _)
-    · exact absurd h (toOptionSigma_ne_mk_none _ _)
-    · rw [C.toOptionSigma_injective.eq_iff, C.marking.point_injective.eq_iff] at h
-      rw [h]
+  point_injective := Option.injective_iff.2
+    ⟨C.toOptionSigma_injective.comp C.marking.point_injective,
+      fun ⟨_, h⟩ ↦ toOptionSigma_ne_mk_none _ _ h⟩
   point_notMem_flagPointSet := by
     rintro (_ | j)
     · simp only [Option.elim_none, mk_none_mem_flagPointSet_bubbleNodeData_iff, OnePoint.coe_eq_coe,
