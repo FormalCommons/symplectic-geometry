@@ -8,19 +8,25 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
+import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Analysis.InnerProductSpace.OrthogonalLast
 import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 import SymplecticGeometry.Data.SignType.Basic
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Cross
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Real
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Analysis.Normed.MulAction
 
 /-!
-# The radial collar of the unit sphere on chart local orientations
+# The radial collar of the unit sphere on local orientations and the depth path class
 
 Let `S` be the unit sphere of `E = ℝⁿ⁺²`, `w ∈ S`, and let `r : S × [0, 1) → E` be the radial
 collar `(z, t) ↦ (1 - t) • z`. This file computes the image under `r` of the local cross product
-(`SymplecticGeometry.localHomologyCrossAt`) of two local orientations given by charts:
+(`SymplecticGeometry.localHomologyCrossAt`) of a chart local orientation on `S` at `w` with a
+local class on `[0, 1)` at `1 / 2`: first a chart local orientation, then the class of a path
+crossing `1 / 2` upwards. The two local orientations given by charts are:
 
 * on `S` at `w`, the local orientation selected by the oriented stereographic chart
   `SymplecticGeometry.orientedStereographic o w` and the standard orientation of `ℝⁿ⁺¹`, where
@@ -52,6 +58,24 @@ The argument follows the one of
 for a smooth collar: a Koszul sign from the cross product times the sign of the collar's
 Jacobian.
 
+The file then replaces the depth local orientation by the class `[τ]` in
+`H₁([0, 1), [0, 1) ∖ {1 / 2})` of a path `τ` of `[0, 1)` crossing `1 / 2` upwards. At a positive
+depth, the local orientation of `TauCeti.CollarModel.depthChart` is minus the class of such a path
+(`TauCeti.CollarModel.coe_depthChart_localOrientationOfOrientedChart_eq_neg_pathPairHom`). Near
+that depth the inclusion `[0, 1) → ℝ` is an open embedding, so it induces an isomorphism of local
+homology there; it sends the chart's local orientation to the positive one of `ℝ`
+(`OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart`) and the class of `τ` to
+that of its image in `ℝ` (`TauCeti.singularHomologyMap_pathPairHom_localHomologyMap`), and Tau
+Ceti's `TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom` compares the two in
+`ℝ`. This proof follows that of
+`EuclideanHalfSpace.coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom`
+(in `SymplecticGeometry`) for `[0, ε)`. The cross product is linear, so the two minus signs
+cancel: the radial collar carries `a × [τ]` to the standard local orientation of `E` at
+`(1 / 2) • w`, with sign `+1`
+(`TauCeti.localHomologyMap_sphereRadialCollar_localHomologyCrossAt_pathPairHom`). This last step
+follows `TauCeti.SmoothCollar.localHomologyMap_localHomologyCross_pathPairHom`, its analogue for a
+smooth collar.
+
 ## Main declarations
 
 * `TauCeti.CollarModel.depthChart`: the chart of `[0, 1)` given by the identity on `(0, 1)`.
@@ -60,6 +84,12 @@ Jacobian.
 * `TauCeti.localHomologyMap_sphereRadialCollar_localHomologyCrossAt`: the radial collar carries the
   local cross product of the stereographic and depth local orientations at `(w, 1 / 2)` to minus
   the standard local orientation of `ℝⁿ⁺²` at `(1 / 2) • w`.
+* `TauCeti.CollarModel.coe_depthChart_localOrientationOfOrientedChart_eq_neg_pathPairHom`: the
+  local orientation of `depthChart` at a positive depth `t` is minus the class of a path crossing
+  `t` upwards.
+* `TauCeti.localHomologyMap_sphereRadialCollar_localHomologyCrossAt_pathPairHom`: the radial collar
+  carries the local cross product of the stereographic local orientation at `w` with the class of
+  a path crossing `1 / 2` upwards to the standard local orientation of `ℝⁿ⁺²` at `(1 / 2) • w`.
 
 ## References
 
@@ -145,6 +175,43 @@ theorem depthChart_target : depthChart.target = Ioo (0 : ℝ) 1 := by
 
 theorem mem_depthChart_target_iff {s : ℝ} : s ∈ depthChart.target ↔ s ∈ Ioo (0 : ℝ) 1 := by
   rw [depthChart_target]
+
+/-- **The local orientation of the depth chart is minus the class of an upward crossing.** Let `t`
+be a positive depth and `τ` a path of `[0, 1)` with `τ 0 < t < τ 1`. Then the local orientation of
+`[0, 1)` at `t` selected by `TauCeti.CollarModel.depthChart` and the orientation of `ℝ` in which
+`1` is positive is minus the class of `τ` in `H₁([0, 1), [0, 1) ∖ {t}; ℤ)`. -/
+theorem coe_depthChart_localOrientationOfOrientedChart_eq_neg_pathPairHom {t : Ico (0 : ℝ) 1}
+    (ht : t ∈ depthChart.source) (τ : C(unitInterval, Ico (0 : ℝ) 1)) (h₀ : (τ 0 : ℝ) < t)
+    (h₁ : (t : ℝ) < τ 1) :
+    (depthChart.localOrientationOfOrientedChart ht (Basis.singleton (Fin 1) ℝ).orientation
+        (finrank_self ℝ)).val =
+      -TopPair.singularHomologyMap
+        (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1)) (B := {t}ᶜ) τ
+          (fun h ↦ h₀.ne (congrArg Subtype.val (mem_singleton_iff.1 h)))
+          (fun h ↦ h₁.ne' (congrArg Subtype.val (mem_singleton_iff.1 h))))
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
+  set R := ModuleCat.of ℤ (ULift.{0} ℤ)
+  set j : C(Ico (0 : ℝ) 1, ℝ) := ⟨Subtype.val, continuous_subtypeVal⟩
+  have hj : j ⁻¹' {j t} ⊆ {t} := fun _ hs ↦ Subtype.ext hs
+  -- Near `t`, the inclusion `[0, 1) → ℝ` is an open embedding, so it induces an isomorphism of
+  -- local homology at `t`.
+  have : IsIso (localHomologyMap R j hj 1) :=
+    isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
+      ⟨Subtype.val, continuous_subtypeVal⟩ isOpen_posDepths.isOpenEmbedding_subtypeVal j
+      isOpenEmbedding_coe_posDepths
+      ⟨t, mem_depthChart_source_iff.1 ht⟩ hj 1
+  apply (ConcreteCategory.bijective_of_isIso (localHomologyMap R j hj 1)).1
+  have hφ : (OpenPartialHomeomorph.refl ℝ) ∘ j =ᶠ[𝓝 t] depthChart := by
+    filter_upwards [depthChart.open_source.mem_nhds ht] with s hs
+    exact (depthChart_apply hs).symm
+  rw [OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart
+      (Basis.singleton (Fin 1) ℝ).orientation (finrank_self ℝ) j depthChart
+      (OpenPartialHomeomorph.refl ℝ) ht (OpenPartialHomeomorph.mem_refl_source _) hφ hj,
+    map_neg, ← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
+  -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.
+  have h := coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom (j.comp τ) h₀ h₁
+  rw [ConcreteCategory.comp_apply, ULift.up_one] at h
+  exact h
 
 end CollarModel
 
@@ -276,6 +343,39 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
   rw [hmain _ (sphereRadialCollar_half w), smul_smul, ← pow_add,
     show (n + 1) * (0 + 1) + n = 2 * n + 1 by ring, pow_succ, pow_mul, neg_one_sq, one_pow,
     one_mul, neg_one_zsmul]
+
+/-- **The radial collar on the cross product with a depth path class.** Let `S` be the unit sphere
+of `ℝⁿ⁺²`, `w ∈ S`, `a` the local orientation of `S` at `w` selected by the oriented stereographic
+chart at `w` (for the standard orientation of `ℝⁿ⁺²`) and the standard orientation of `ℝⁿ⁺¹`, and
+`τ` a path of `[0, 1)` with `τ 0 < 1 / 2 < τ 1`. Then the radial collar
+`S × [0, 1) → ℝⁿ⁺²`, `(z, t) ↦ (1 - t) • z` (`TauCeti.sphereRadialCollar`), carries the local
+cross product of `a` with the class of `τ` in `H₁([0, 1), [0, 1) ∖ {1 / 2})` to the local
+orientation of `ℝⁿ⁺²` at `(1 / 2) • w` selected by its standard orientation. -/
+theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt_pathPairHom
+    (w : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1) (τ : C(unitInterval, Ico (0 : ℝ) 1))
+    (h₀ : (τ 0 : ℝ) < 1 / 2) (h₁ : 1 / 2 < (τ 1 : ℝ)) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
+        (sphereRadialCollar (EuclideanSpace ℝ (Fin (n + 1 + 1))))
+        (sphereRadialCollar_preimage_half w) (n + 1 + 1)
+      (localHomologyCrossAt w half (n + 1) 1 (n + 1 + 1) rfl
+        (((orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+              w).localOrientationOfOrientedChart (mem_orientedStereographic_source _ w)
+            (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
+            finrank_euclideanSpace_fin).val ⊗ₜ
+          TopPair.singularHomologyMap
+            (pathPairHom (X := TopCat.of (Ico (0 : ℝ) 1)) (B := {half}ᶜ) τ
+              (fun h ↦ h₀.ne ((congrArg Subtype.val (mem_singleton_iff.1 h)).trans coe_half))
+              (fun h ↦ h₁.ne' ((congrArg Subtype.val (mem_singleton_iff.1 h)).trans coe_half)))
+            (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
+      ((OpenPartialHomeomorph.refl _).localOrientationOfOrientedChart
+          (OpenPartialHomeomorph.mem_refl_source ((1 / 2 : ℝ) • (w : EuclideanSpace ℝ _)))
+          (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+          finrank_euclideanSpace_fin).val := by
+  rw [← coe_half] at h₀ h₁
+  have hb := coe_depthChart_localOrientationOfOrientedChart_eq_neg_pathPairHom
+    half_mem_depthChart_source τ h₀ h₁
+  rw [neg_eq_iff_eq_neg.mp hb.symm, TensorProduct.tmul_neg, map_neg, map_neg,
+    localHomologyMap_sphereRadialCollar_localHomologyCrossAt, neg_neg]
 
 end TauCeti
 
