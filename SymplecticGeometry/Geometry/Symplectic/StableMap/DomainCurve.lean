@@ -170,7 +170,8 @@ are the restrictions of the product field `ContMDiffSection.tangentProdMap` of t
   class exactly when they lie in one orbit.
 * `SymplecticGeometry.CurveChart.bijective_stabilizerToAut`: the stabilizer of a point of the base
   is isomorphic, by `stabilizerToAut`, to the automorphism group of the curve over it, which is
-  therefore finite (`CurveChart.finite_auxiliaryAut_fibre`).
+  therefore finite (`CurveChart.finite_auxiliaryAut_fibre`), as is that of every curve isomorphic
+  to it (`CurveChart.finite_auxiliaryAut_of_auxiliaryIso`).
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
 * `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
@@ -1071,6 +1072,17 @@ instance finite_auxiliaryAut_fibre (b : c.B) :
     Finite (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) :=
   Finite.of_equiv _ (c.stabilizerEquiv b).toEquiv
 
+/-- A marked curve isomorphic to the curve over a point of the base of a chart has finitely many
+automorphisms. -/
+theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type} {X : ι → Type}
+    [∀ i, TopologicalSpace (X i)] [∀ i, ChartedSpace ℂ (X i)] {d : FlagPairData ι Flag X}
+    {m : Marking d (Fin n ⊕ Fin r)} {b : c.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (c.fibre b).marking) :
+    Finite (AuxiliaryAut 𝓘(ℂ) ∞ m) :=
+  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
+  let C : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin r) := ⟨ι, Flag, X, d, m⟩
+  let e : C ≅ c.fibre b := (Groupoid.isoEquivHom _ _).symm φ
+  Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) (e.homCongr e).symm
+
 /-- The value of a mark at `b` lies over `b`. -/
 @[simp]
 theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
@@ -1368,9 +1380,7 @@ theorem finite_auxiliaryAut {C : AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (F
   obtain ⟨c, b, hb⟩ := h.exists_classify_eq r (curveModuli.mk C hC)
   rw [CurveChart.classify_def, curveModuli.mk_eq_mk_iff] at hb
   obtain ⟨α⟩ := hb
-  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
-  have e : (c.fibre b ⟶ c.fibre b) ≃ (C ⟶ C) := α.homCongr α
-  exact Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (c.fibre b).marking) e
+  exact c.finite_auxiliaryAut_of_auxiliaryIso α.inv
 
 /-- Under the Deligne–Mumford hypothesis, a stable domain curve has finitely many automorphisms
 fixing every mark. -/

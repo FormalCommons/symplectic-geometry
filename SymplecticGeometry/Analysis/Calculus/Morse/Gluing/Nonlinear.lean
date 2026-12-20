@@ -8,6 +8,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
+import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Analysis.SpecialFunctions.Log.ContinuousOn
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.MetricSpace.Contracting
@@ -501,8 +502,7 @@ theorem exists_continuousOn_flow_mem_box_and_flow_mem_graph [FiniteDimensional �
     (hg0.prodMk continuousOn_const).prodMk (continuousOn_const.prodMk hh0)
   refine ⟨T, _, hGc.ite_neg_log hbk fun p hp ↦
     tendsto_atTop_of_forall_flow_mem_box_and_flow_mem_graph hΦ hΦ₁.toBoxEstimates hk hm
-      (hmS.trans' (add_le_add_right
-        (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _)) hρ₀r hg hgr hh
+      (add_le_of_add_mul_one_add_le hmS) hρ₀r hg hgr hh
       hg0 hh0 hV hp,
     fun τ hτ p hp ↦ ?_, fun p _ ↦ by simp⟩
   obtain ⟨hw, hseg, z, hz, heq⟩ := hV (-Real.log τ, p)
@@ -754,8 +754,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
   have hz0 : (0 : Eₛ) ∈ closedBall 0 ρ₀' := mem_closedBall_self hρ₀'.le
   have hlog : ∀ τ ∈ Ioc 0 (Real.exp (-T)), 0 ≤ -Real.log τ := fun τ hτ ↦
     hT0.trans (le_neg.2 ((Real.log_le_iff_le_exp hτ.1).2 hτ.2))
-  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := hmS.trans' (add_le_add_right
-    (le_mul_of_one_le_right (zero_le : (0 : ℝ≥0) ≤ ε) le_self_add) _)
+  have hmε : m + ε ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := add_le_of_add_mul_one_add_le hmS
   -- Two glued pairs that are equal come from the same parameter, by `hinj`, and then from the
   -- same transit time.
   have hgg : ∀ τ ∈ Ioc 0 (Real.exp (-T)), ∀ τ' ∈ Ioc 0 (Real.exp (-T)), ∀ p ∈ A, ∀ p' ∈ A,
