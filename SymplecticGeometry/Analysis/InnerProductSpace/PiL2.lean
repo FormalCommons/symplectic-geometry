@@ -9,11 +9,11 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Analysis.Calculus.FDeriv.ContinuousLinearMap
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Norm
 import SymplecticGeometry.Analysis.Normed.Lp.PiLp
+import SymplecticGeometry.LinearAlgebra.Dual.Finrank
 import TauCeti.Analysis.Calculus.FDeriv.Pi.Lp
 import TauCeti.Analysis.InnerProductSpace.Euclidean.Space
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.ProjKerAlong
@@ -464,10 +464,8 @@ theorem exists_continuousLinearEquiv_euclideanSpace_apply_zero {𝕜 E : Type*} 
   obtain ⟨v, hv⟩ := DFunLike.ne_iff.mp hf
   have hk : Module.finrank 𝕜 (LinearMap.ker (f : E →ₗ[𝕜] 𝕜)) =
       Module.finrank 𝕜 (EuclideanSpace 𝕜 (Fin n)) := by
-    have := Module.Dual.finrank_ker_add_one_of_ne_zero (f := (f : E →ₗ[𝕜] 𝕜))
-      (fun h => hf (coe_injective h))
     rw [finrank_euclideanSpace_fin]
-    omega
+    exact Module.Dual.finrank_ker_eq_of_ne_zero (fun h => hf (coe_injective h)) hn
   refine ⟨((ContinuousLinearEquiv.equivOfRightInverse f _
     (f.rightInverse_toSpanSingleton_inv_smul hv)).trans
       ((ContinuousLinearEquiv.refl 𝕜 𝕜).prodCongr (ContinuousLinearEquiv.ofFinrankEq hk))).trans
