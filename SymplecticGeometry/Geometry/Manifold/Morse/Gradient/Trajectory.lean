@@ -16,6 +16,7 @@ import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -202,12 +203,6 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
       (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
       z := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
-  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
-    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
   have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
   -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
   have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
