@@ -33,7 +33,6 @@ result then follows from `CategoryTheory.Functor.latchingMapArrowIso` and
 
 ## Main definitions and results
 
-* `FlowModule.strataProdMk h s₁ s₂`: the product of strata of `W`, as a stratum of `W`.
 * `FlowModule.iicProdEmbedding h s₁ s₂`: the product of strata, from pairs of strata of `W` below
   `s₁` and `s₂` to the strata of `W` below their product; every stratum of `W` below the product
   is in its range (`FlowModule.exists_iicProdEmbedding_eq`).
@@ -69,12 +68,6 @@ namespace FlowModule
 
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
   [MonoidalCategory C] {W : FlowModule P C} {empty : C → Prop} {t t₁ t₂ : Triple P}
-
-/-- The product `Stratum.prod h s₁ s₂` of strata of `W` along a product map `h`, as a stratum
-of `W`. -/
-abbrev strataProdMk (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁) (s₂ : W.strata empty t₂) :
-    W.strata empty t :=
-  ⟨Stratum.prod h s₁.val s₂.val, prod_mem_strata h s₁.prop s₂.prop⟩
 
 /-- The product of strata along a product map `h`, from pairs of strata of `W` below `s₁` and
 below `s₂` to the strata of `W` below `Stratum.prod h s₁ s₂`, as an order embedding: the product
