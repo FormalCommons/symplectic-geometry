@@ -69,7 +69,10 @@ the local homology K-presheaf along a homeomorphism is the local homology K-pres
 target, through the maps of local homology that the homeomorphism induces. Its lemma
 `orientationSheafPushforwardIso_def` states the construction, and
 `orientationSheafPushforwardIso_hom_app` gives the map of germs along a compact set `K ⊆ N` that
-it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`. It is functorial in `f`:
+it induces: the map `Hₙ(M, M ∖ f⁻¹K) → Hₙ(N, N ∖ K)` of `f`. On sections,
+`orientationSheafPushforwardIso_hom_app_kRestrict` says that the component on `K` of the image
+of a section over `U ⊇ K` is the image under the map of `f` of its component on any compact
+`L ⊆ f⁻¹U` that contains `f⁻¹K`. It is functorial in `f`:
 `orientationSheafPushforwardIso_hom_comp` writes the isomorphism for `g ∘ f` as the pushforward
 along `g` of the one for `f` followed by the one for `g`, and
 `orientationSheafPushforwardIso_hom_id` says that the one for the identity is the identity. Both
@@ -393,6 +396,56 @@ theorem orientationSheafPushforwardIso_hom_app (f : C(M, N)) (hf : IsHomeomorph 
   erw [TauCeti.localHomologyKPresheafPushforwardIso_hom_app]
   -- the two sides differ only in how `TopCat.ofHom f` and the inverse of the counit are written,
   -- and in the proofs of the equalities in `eqToHom`
+  rfl
+
+/-- For a homeomorphism `f : M → N` of Hausdorff spaces charted on `E`, an open `U ⊆ N`, a compact
+`K ⊆ U` and a compact `L ⊆ f⁻¹(U)` that contains `f⁻¹(K)`, the isomorphism
+`orientationSheafPushforwardIso` followed by the component on `K` is the component on `L`
+followed by the map `Hₙ(M, M ∖ L) → Hₙ(N, N ∖ K)` of `f`, `n = dim E`. -/
+@[reassoc]
+theorem orientationSheafPushforwardIso_hom_app_kRestrict (f : C(M, N)) (hf : IsHomeomorph f)
+    (U : Opens N) (K : Compacts N) (hK : (K : Set N) ⊆ U) (L : Compacts M)
+    (hL : (L : Set M) ⊆ (Opens.map (TopCat.ofHom f)).obj U) (hKL : f ⁻¹' K ⊆ L) :
+    haveI := ChartedSpace.locallyCompactSpace E M
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (orientationSheafPushforwardIso k (E := E) f hf).hom.hom.app (Opposite.op U) ≫
+        (TauCeti.orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict U K hK =
+      (TauCeti.orientationKSheaf (ModuleCat.of k k) M E).obj.kRestrict
+          ((Opens.map (TopCat.ofHom f)).obj U) L hL ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op L))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E)) ≫
+        TauCeti.localHomologyMap (ModuleCat.of k k) f hKL (Module.finrank ℝ E) ≫
+        eqToHom (congrArg (fun P ↦ P.obj (Opposite.op K))
+          (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) N E)).symm := by
+  have := ChartedSpace.locallyCompactSpace E M
+  have := ChartedSpace.locallyCompactSpace E N
+  rw [orientationSheafPushforwardIso_def]
+  simp only [Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom]
+  -- `erw`: a composite of morphisms of sheaves is the composite of the morphisms of presheaves
+  -- only by unfolding the full subcategory of sheaves
+  erw [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
+  -- the composites below are well typed only up to unfolding the sheaf of a K-sheaf, which `rw`
+  -- does not do, so they are reassociated by hand and rewritten with `erw`
+  refine (Category.assoc _ _ _).trans ?_
+  erw [TopCat.sheafEquivKSheaf_inverse_map_hom,
+    TopCat.KPresheaf.toPresheafFunctorMap_app, TopCat.KPresheaf.toPresheafFunctorMap_app_kRestrict]
+  refine (Category.assoc _ _ _).symm.trans ?_
+  erw [TopCat.Sheaf.sheafEquivKSheafInversePushforwardIso_hom_app_app_kRestrict]
+  rw [← TopCat.KPresheaf.kRestrict_map _ _
+    (homOfLE (show Compacts.properPreimage hf.isProperMap K ≤ L from hKL)).op hL]
+  refine (Category.assoc _ _ _).trans (whisker_eq _ ?_)
+  rw [TauCeti.orientationKSheafPushforwardIso_hom_hom]
+  -- `erw`: these compositions are of the natural transformations underlying morphisms of
+  -- K-presheaves, which `rw` does not see as compositions in the functor category
+  erw [NatTrans.comp_app, NatTrans.comp_app]
+  simp only [eqToHom_app, Functor.congr_hom (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) M E),
+    TauCeti.localHomologyKPresheaf_map, TauCeti.localHomologyKPresheafPushforwardIso_hom_app,
+    Category.assoc]
+  -- `erw`: the `eqToHom`s are between the values of the orientation K-sheaf and of its pushforward,
+  -- which agree only by unfolding the pushforward
+  erw [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    TauCeti.localHomologyRestriction_comp_localHomologyMap_assoc]
+  -- the two sides differ only in the proofs of the equalities in `eqToHom`
   rfl
 
 /-- **`orientationSheafPushforwardIso` respects composition.** For homeomorphisms `f : M → N` and
