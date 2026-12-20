@@ -52,8 +52,6 @@ read off as a map on the glued curve.
   `cylinderPoint i (s, t)` has the coordinates `(s, t)`.
 * `SymplecticGeometry.Floer.TrajectoryDomain.cylinderCoord_spherePoint`: a point of a tree of
   spheres has the coordinates of its point of attachment.
-* `SymplecticGeometry.Floer.TrajectoryDomain.attachedCylinder_flagPoint_not`: the two sides of a
-  node in the punctured domain are attached to the same cylinder.
 * `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_eq`,
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_cylinders` and
   `SymplecticGeometry.Floer.TrajectoryDomain.alongCylinders_mk_of_notMem_range`: the values of a
@@ -85,30 +83,6 @@ namespace TrajectoryDomain
 variable (D : TrajectoryDomain)
 
 /-! ### The coordinates `(s, t)` on the punctured domain -/
-
-/-- **The flag point of a node between two cylinders is `0` or `∞`.** If a branch `e` of the dual
-tree goes from a cylinder to a cylinder, its flag point is the point `0` or the point `∞` of its
-source. -/
-theorem snd_flagPoint_eq_zero_or_eq_infty {e : (serreGraph D.data).E}
-    (hs : (serreGraph D.data).src e ∈ range D.cylinders)
-    (ht : (serreGraph D.data).tgt e ∈ range D.cylinders) :
-    (flagPoint D.data e).2 = ((0 : ℂ) : OnePoint ℂ) ∨ (flagPoint D.data e).2 = ∞ := by
-  obtain ⟨i, hi⟩ := hs
-  have hor (l : Fin 2) := D.isTree.isAcyclic.crosses_or_crosses
-    (SerreGraph.crosses_src_tgt (D.isTree.isAcyclic.src_ne_tgt e))
-    (D.isTree.nonempty_path _ (D.marking.point l).1)
-  rcases hor 0 with h0 | h0
-  · left
-    rw [← D.pointToward_cylinders_zero i, hi]
-    exact (TreeCurve.pointToward_eq_flagPoint rfl h0).symm
-  rcases hor 1 with h1 | h1
-  · right
-    rw [← D.pointToward_cylinders_one i, hi]
-    exact (TreeCurve.pointToward_eq_flagPoint rfl h1).symm
-  -- Otherwise `e` would be crossed in both directions from `x⁻` to `x⁺`.
-  have hb := D.mem_range_cylinders_iff.1 ht
-  exact ((hb.crosses_of_crosses_left h0).not_crosses_rev
-    (hb.crosses_of_crosses_right (SerreGraph.crosses_rev.2 h1))).elim
 
 open Classical in
 /-- **The coordinates `(s, t)` on the normalization.** At a point `z` of a cylinder, the
@@ -314,39 +288,6 @@ theorem continuous_spherePoint {v : D.V} (hv : v ∉ range D.cylinders) :
     fun z ↦ D.mk_mem_punctured_of_notMem_range hv z
 
 /-! ### Curves read along the cylinders -/
-
-/-- **The two sides of a node of the punctured domain are attached to the same cylinder.** If the
-class of a flag point `p` lies in the punctured domain, the components of `p` and of the other flag
-point `(p.1, !p.2)` of its node are attached to the same cylinder. Without the hypothesis this
-fails at the nodes between consecutive cylinders, which join two different cylinders. -/
-theorem attachedCylinder_flagPoint_not {p : D.Flag × Bool}
-    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
-    D.attachedCylinder (flagPoint D.data (p.1, !p.2)).1 =
-      D.attachedCylinder (flagPoint D.data p).1 := by
-  by_cases hs : (flagPoint D.data p).1 ∈ range D.cylinders
-  · by_cases ht : (flagPoint D.data (p.1, !p.2)).1 ∈ range D.cylinders
-    · -- A node between two cylinders sits at the point `0` or `∞` of a cylinder.
-      obtain ⟨i, hi⟩ := hs
-      rcases D.snd_flagPoint_eq_zero_or_eq_infty (e := p) (by rw [serreGraph_src]; exact ⟨i, hi⟩)
-        (by rwa [serreGraph_tgt]) with h | h
-      · have hq : flagPoint D.data p = ⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ :=
-          Sigma.ext hi.symm (heq_of_eq h)
-        exact (D.mk_cylinders_zero_notMem_punctured i (hq ▸ hp)).elim
-      · have hq : flagPoint D.data p = ⟨D.cylinders i, ∞⟩ := Sigma.ext hi.symm (heq_of_eq h)
-        exact (D.mk_cylinders_infty_notMem_punctured i (hq ▸ hp)).elim
-    · have h := D.attachedCylinder_tgt_of_src_mem_range (e := p) (by rwa [serreGraph_src])
-        (by rwa [serreGraph_tgt])
-      rw [serreGraph_tgt, serreGraph_src] at h
-      rw [h, D.attachedCylinder_eq_self_iff.2 hs]
-  · have h := D.attachedCylinder_tgt (e := p) (by rwa [serreGraph_src])
-    rwa [serreGraph_tgt, serreGraph_src] at h
-
-/-- The two sides of a node of the punctured domain are attached to the cylinder of the same
-index. -/
-theorem attachedIndex_flagPoint_not {p : D.Flag × Bool}
-    (hp : Quotient.mk (gluedRelSetoid D.data) (flagPoint D.data p) ∈ D.punctured) :
-    D.attachedIndex (flagPoint D.data (p.1, !p.2)).1 = D.attachedIndex (flagPoint D.data p).1 := by
-  rw [attachedIndex_eq_iff, cylinders_attachedIndex, D.attachedCylinder_flagPoint_not hp]
 
 variable {X : Type*}
 
