@@ -94,6 +94,8 @@ in place of `localCohomologyClass`, so that they hold in rank zero too.
 * `Orientation.modelThomGenerator_eq_localCohomologyClass`: in positive rank it is Tau Ceti's
   generator, and `Orientation.kronecker_modelThomGenerator_zero` gives its pairing with the point
   class in rank zero, which `Orientation.eq_modelThomGenerator_zero_iff` shows determines it.
+* `Orientation.exists_singularKronecker_modelThomGenerator_eq_one`: in every rank, the generator
+  pairs to `1` with some class of the integral local homology.
 * `Orientation.singularCohomologyπ_uliftIntegralCohomologyEquiv_modelThomGenerator_zero` and
   `Orientation.singularCohomologyZeroEval_uliftIntegralCohomologyEquiv_modelThomGenerator_zero`:
   in rank zero, read with chain coefficients and values `ℤ` in `H⁰(P; ℤ)`, the generator is `±1`,
@@ -224,6 +226,17 @@ theorem span_modelThomGenerator {r : ℕ} (ω : Orientation ℝ P (Fin r)) (hP :
   cases r with
   | zero => exact span_dualClass _ _
   | succ n => exact span_localCohomologyClass ω hP
+
+/-- The generator of the model pair selected by an orientation pairs to `1` with some class of
+the integral local homology `Hᵣ(P, P ∖ {0}; ℤ)`, in every rank `r`. -/
+theorem exists_singularKronecker_modelThomGenerator_eq_one {r : ℕ}
+    (ω : Orientation ℝ P (Fin r)) (hP : finrank ℝ P = r) :
+    ∃ z, ((TopPair.ofSubset (X := TopCat.of P) ({0}ᶜ : Set P)).singularKronecker ℤ r
+      (ω.modelThomGenerator hP)).hom z = 1 := by
+  cases r with
+  | zero => exact ⟨_, kronecker_modelThomGenerator_zero ω hP⟩
+  | succ n => exact ⟨_, (modelThomGenerator_eq_localCohomologyClass ω hP).symm ▸
+    kronecker_localCohomologyClass ω hP⟩
 
 /-- **Naturality of the selected generators.** A continuous linear equivalence `h : P ≃L[ℝ] P'`
 pulls the generator of the model pair of `P'` selected by the transported orientation `ω.map h`
