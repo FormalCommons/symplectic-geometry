@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableDisc
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalDegree
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.Local
-import SymplecticGeometry.Geometry.Manifold.Morse.DescendingCell
 
 /-!
 # The stable set of a critical point of a band below `c + ε`
@@ -18,28 +17,25 @@ Let `X` be a pseudo-gradient adapted to `f`, with orientation data
 chart of `𝔬`. Let `D : 𝔬.BandCellChoice a b c` be choices of width `ε`, and `q` a critical point
 of index `m` on the level `c`. In `M_{c+ε} = {f ≤ c + ε}`, the stable set `W^s(q)` of the flow of
 `X` is the stable disc `S_q` of `q`
-(`TauCeti.MorseOrientation.BandCellChoice.mem_stableDisc_iff_mem_stableSet`).
+(`TauCeti.MorseOrientation.BandCellChoice.stableSet_inter_sublevel_eq_stableDisc`).
 
 ## Main declarations
 
-* `TauCeti.MorseOrientation.BandCellChoice.flow_eq_chart_symm_smul`: where `ν_q` vanishes, the
+* `TauCeti.MorseOrientation.BandCellChoice.flow_chart_symm_smul`: where `ν_q` vanishes, the
   flow at time `t` is the dilation by `e^{-t}` in the chart `D.chart q`, as long as the dilated
-  points stay in the closed ball of radius `√(2ε)`.
+  points stay in the closed ball of radius `√(2ε)`. It is
+  `TauCeti.IsAdaptedPseudoGradient.flow_normalizedChart_symm_smul` for the band's chart.
 * `TauCeti.MorseOrientation.BandCellChoice.stableDisc_subset_stableSet`: `S_q ⊆ W^s(q)`.
 * `TauCeti.MorseOrientation.BandCellChoice.stableSet_inter_sublevel_subset_stableDisc`:
   `W^s(q) ∩ M_{c+ε} ⊆ S_q`.
+* `TauCeti.MorseOrientation.BandCellChoice.stableSet_inter_sublevel_eq_stableDisc`:
+  `W^s(q) ∩ M_{c+ε} = S_q`.
 * `TauCeti.MorseOrientation.BandCellChoice.mem_stableDiscNeighborhood_and_normalMap_eq_zero_iff`:
   for the attaching sphere `σ_d` of a point `p` pushed down to a level `d ≤ c + ε`, the zeros of
   the normal map `ν_q ∘ σ_d` among the points that `σ_d` sends into `V_q` are exactly the points
   that `σ_d` sends into `W^s(q)`.
 
 ## The argument
-
-The dilation lemma is Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_mem_uIcc` on the zero set of `ν_q`,
-where the linear flow is the dilation by `e^{-t}`, as in the proof of Tau Ceti's
-`TauCeti.IsAdaptedPseudoGradient.flow_toChart_symm_of_forall_coord_eq_zero`; it is read here in the
-normalized chart and for times of either sign.
 
 For `W^s(q) ∩ M_{c+ε} ⊆ S_q`, follow a point `y` of `W^s(q)` forward, to a time `T` at which it
 lies in the small ball on which `W^s(q)` is the zero set of `ν_q`
@@ -79,63 +75,29 @@ variable (D : 𝔬.BandCellChoice a b c) {m : ℕ}
     manifoldMorseIndex 𝓘(ℝ, E) f (p : M) = m})
   (hX : IsAdaptedPseudoGradient f X)
 
-/-- **The flow on the zero set of `ν_q` is a dilation in the chart.** Let `y` be a point of the
-source of `D.chart q` at which `ν_q` vanishes, with chart coordinates `v`. If `‖v‖ ≤ √(2ε)` and
-`e^{-t} ‖v‖ ≤ √(2ε)`, then the flow of `X` at time `t` sends `y` to the point with chart
-coordinates `e^{-t} v`. -/
-theorem flow_eq_chart_symm_smul {y : M} (hy : y ∈ (D.chart q.val).source)
-    (h0 : 𝔬.negativeCoord q y = 0) {t : ℝ} (h1 : ‖D.chart q.val y‖ ≤ √(2 * D.ε))
-    (h2 : Real.exp (-t) * ‖D.chart q.val y‖ ≤ √(2 * D.ε)) :
-    hX.flow t y = (D.chart q.val).toPartialEquiv.symm (Real.exp (-t) • D.chart q.val y) := by
-  set φ := 𝔬.chart q.val
-  have hm : m ≤ finrank ℝ E := q.property ▸ manifoldMorseIndex_le_finrank
-  have hys : y ∈ φ.toChart.source := ((D.chart_source _) ▸ hy).1
-  have hv : D.chart q.val y = φ.normalizedCoord (φ.toChart y) := by
-    rw [coe_chart, MorseChart.normalizedChart_apply]
-  set u := φ.coord (φ.toChart y)
-  have hu : ∀ i, φ.weight i < 0 → u i = 0 :=
-    (φ.take_normalizedCoord_eq_zero_iff q.property hm (φ.toChart y)).1 (by
-      rw [← hv, ← D.negativeCoord_eq_take q, h0])
-  -- On the coordinates of positive weight, the linear flow is the dilation by `e^{-s}`.
-  have hlin : ∀ s, φ.linearFlow s u = Real.exp (-s) • u := fun s ↦ by
-    ext i
-    rcases φ.weight_eq_neg_one_or_eq_one i with hi | hi
-    · rw [φ.linearFlow_of_weight_eq_neg_one hi, Pi.smul_apply, hu i (by rw [hi]; norm_num),
-        mul_zero, smul_zero]
-    · rw [φ.linearFlow_of_weight_eq_one hi, Pi.smul_apply, smul_eq_mul]
-  have hcoord : ∀ s, φ.coord.symm (φ.linearFlow s u) =
-      φ.normalizedCoord.symm (Real.exp (-s) • D.chart q.val y) := fun s ↦ by
-    rw [hlin, map_smul, map_smul, hv, ContinuousLinearEquiv.symm_apply_apply,
-      LinearEquiv.symm_apply_apply]
-  have hflow := hX.flow_toChart_symm_of_forall_mem_uIcc φ (𝔬.coord_mfderiv_chart q.val)
-    (z := u) (t := t) fun s hs ↦ by
-      rw [hcoord]
-      have hb : Real.exp (-s) * ‖D.chart q.val y‖ ≤ √(2 * D.ε) := by
-        have hs' : -s ≤ max 0 (-t) := by
-          rcases mem_uIcc.1 hs with ⟨h, _⟩ | ⟨h, _⟩
-          · exact le_max_of_le_left (by linarith)
-          · exact le_max_of_le_right (by linarith)
-        calc Real.exp (-s) * ‖D.chart q.val y‖
-            ≤ max (Real.exp 0) (Real.exp (-t)) * ‖D.chart q.val y‖ := by
-              gcongr
-              exact (Real.exp_le_exp.2 hs').trans_eq (Real.exp_monotone.map_max)
-          _ ≤ √(2 * D.ε) := by
-              rw [Real.exp_zero, max_mul_of_nonneg _ _ (norm_nonneg _), one_mul]
-              exact max_le h1 h2
-      have hball : Real.exp (-s) • D.chart q.val y ∈
-          closedBall (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) √(2 * D.ε) := by
-        rwa [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-      have hmem := D.closedBall_subset q.val hball
-      rw [MorseChart.normalizedChart_target] at hmem
-      exact hmem.1
-  rw [φ.toChart_symm_coord_symm_coord hys, hcoord] at hflow
-  rw [hflow, coe_chart_symm, MorseChart.normalizedChart_symm_apply]
+/-- **The flow on the zero set of `ν_q` is a dilation in the chart.** Let `v` be a vector whose
+first `m` coordinates vanish. If `‖v‖ ≤ √(2ε)` and `e^{-t} ‖v‖ ≤ √(2ε)`, then the flow of `X` at
+time `t` sends the point with chart coordinates `v` to the point with chart coordinates
+`e^{-t} v`. -/
+theorem flow_chart_symm_smul {v : EuclideanSpace ℝ (Fin (finrank ℝ E))}
+    (hv : EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) v = 0) {t : ℝ}
+    (h1 : ‖v‖ ≤ √(2 * D.ε)) (h2 : Real.exp (-t) * ‖v‖ ≤ √(2 * D.ε)) :
+    hX.flow t ((D.chart q.val).toPartialEquiv.symm v) =
+      (D.chart q.val).toPartialEquiv.symm (Real.exp (-t) • v) := by
+  rw [coe_chart_symm]
+  refine hX.flow_normalizedChart_symm_smul (𝔬.chart q.val) (𝔬.coord_mfderiv_chart q.val)
+    q.property _ hv fun s hs ↦ (D.closedBall_subset q.val (mem_closedBall_zero_iff.2 ?_)).1
+  rw [norm_smul_of_nonneg (Real.exp_pos _).le]
+  rcases mem_uIcc.1 hs with ⟨h, -⟩ | ⟨h, -⟩
+  · exact (mul_le_of_le_one_left (norm_nonneg _) (Real.exp_le_one_iff.2 (by linarith))).trans h1
+  · exact (mul_le_mul_of_nonneg_right (Real.exp_le_exp.2 (by linarith)) (norm_nonneg _)).trans h2
 
 /-- **The stable disc lies in the stable set.** Every point of the stable disc `S_q` flows to `q`
 under the flow of `X`. -/
 theorem stableDisc_subset_stableSet : D.stableDisc q ⊆ hX.flow.stableSet q := by
   intro y hy
   obtain ⟨hys, h0, hr⟩ := (D.mem_stableDisc_iff q).1 hy
+  have hv := (D.negativeCoord_eq_take q y).symm.trans h0
   have h1 : ‖D.chart q.val y‖ ≤ √(2 * D.ε) :=
     hr.trans (Real.sqrt_le_sqrt (by linarith [D.ε_pos]))
   have hq : (D.chart q.val).toPartialEquiv.symm 0 = q := by
@@ -149,22 +111,44 @@ theorem stableDisc_subset_stableSet : D.stableDisc q ⊆ hX.flow.stableSet q := 
       simpa using Real.tendsto_exp_neg_atTop_nhds_zero.smul_const (D.chart q.val y)
     rw [← hq]
     exact hc.tendsto.comp ht
+  rw [← (D.chart q.val).toPartialEquiv.left_inv hys]
   refine Flow.mem_stableSet.2 (hlim.congr' ?_)
   filter_upwards [eventually_ge_atTop 0] with t ht
-  refine (D.flow_eq_chart_symm_smul q hX hys h0 h1 ?_).symm
+  refine (D.flow_chart_symm_smul q hX hv h1 ?_).symm
   exact (mul_le_of_le_one_left (norm_nonneg _) (Real.exp_le_one_iff.2 (by linarith))).trans h1
+
+/-- Flowing back for a time `s` from a point `z` of the chart source at which `ν_q` vanishes, with
+chart coordinates `v` of norm at most `√(2ε)`, gives a point of the chart source at which `ν_q`
+vanishes, with chart coordinates `e^s v`, as long as `e^s ‖v‖ ≤ √(2ε)`. -/
+private theorem flow_neg_mem_source_and_negativeCoord_eq_zero {z : M}
+    (hz : z ∈ (D.chart q.val).source) (h0 : 𝔬.negativeCoord q z = 0)
+    (h1 : ‖D.chart q.val z‖ ≤ √(2 * D.ε)) {s : ℝ}
+    (hs : Real.exp s * ‖D.chart q.val z‖ ≤ √(2 * D.ε)) :
+    hX.flow (-s) z ∈ (D.chart q.val).source ∧
+      D.chart q.val (hX.flow (-s) z) = Real.exp s • D.chart q.val z ∧
+      𝔬.negativeCoord q (hX.flow (-s) z) = 0 := by
+  have hv := (D.negativeCoord_eq_take q z).symm.trans h0
+  have hflow : hX.flow (-s) z =
+      (D.chart q.val).toPartialEquiv.symm (Real.exp s • D.chart q.val z) := by
+    conv_lhs => rw [← (D.chart q.val).toPartialEquiv.left_inv hz]
+    rw [D.flow_chart_symm_smul q hX hv h1 (by rwa [neg_neg]), neg_neg]
+  rw [hflow]
+  refine D.chart_symm_mem_source_and_negativeCoord_eq_zero q
+    (mem_closedBall_zero_iff.2 (by rwa [norm_smul_of_nonneg (Real.exp_pos _).le])) ?_
+  ext j
+  simp only [EuclideanSpace.take_apply, PiLp.zero_apply, PiLp.smul_apply] at hv ⊢
+  rw [← EuclideanSpace.take_apply (q.property ▸ manifoldMorseIndex_le_finrank), hv,
+    PiLp.zero_apply, smul_zero]
 
 /-- **The stable set below `c + ε` lies in the stable disc.** Every point of `M_{c+ε}` whose orbit
 under the flow of `X` converges to `q` lies on the stable disc `S_q`. -/
 theorem stableSet_inter_sublevel_subset_stableDisc :
     hX.flow.stableSet q ∩ {y | f y ≤ c + D.ε} ⊆ D.stableDisc q := by
-  rintro y ⟨hys, hyε⟩
-  set φ := 𝔬.chart q.val
-  have hm : m ≤ finrank ℝ E := q.property ▸ manifoldMorseIndex_le_finrank
+  rintro y ⟨hys, hyε : f y ≤ c + D.ε⟩
   have hε2 : 0 < √(2 * D.ε) := Real.sqrt_pos.2 (by linarith [D.ε_pos])
-  have hεε : √D.ε < √(2 * D.ε) := Real.sqrt_lt_sqrt D.ε_pos.le (by linarith [D.ε_pos])
-  obtain ⟨ρ, hρ, hs⟩ := hX.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero φ
-    (𝔬.coord_mfderiv_chart q.val) q.property hm
+  obtain ⟨ρ, hρ, hs⟩ := hX.exists_forall_mem_stableSet_iff_normalizedChartTake_eq_zero
+    (𝔬.chart q.val) (𝔬.coord_mfderiv_chart q.val) q.property
+    (q.property ▸ manifoldMorseIndex_le_finrank)
   -- The orbit of `y` enters the small ball around `q` on which `W^s(q)` is the zero set of `ν_q`.
   have hN : (D.chart q.val).source ∩ D.chart q.val ⁻¹' ball 0 (min ρ √D.ε) ∈ 𝓝 (q : M) := by
     refine ((D.chart q.val).toOpenPartialHomeomorph.isOpen_inter_preimage isOpen_ball).mem_nhds
@@ -174,75 +158,47 @@ theorem stableSet_inter_sublevel_subset_stableDisc :
     exact mem_ball_self <| lt_min hρ (Real.sqrt_pos.2 D.ε_pos)
   obtain ⟨T, hzs, hzb⟩ := ((Flow.mem_stableSet.1 hys).eventually hN).exists
   set z := hX.flow T y
-  have hzW : z ∈ hX.flow.stableSet q := Flow.isInvariant_stableSet _ _ T hys
   have hzb' : ‖D.chart q.val z‖ < min ρ √D.ε := mem_ball_zero_iff.1 hzb
   have h0 : 𝔬.negativeCoord q z = 0 := by
-    have hzφ : z ∈ φ.toChart.source := ((D.chart_source _) ▸ hzs).1
     rw [coe_chart] at hzb'
     rw [negativeCoord_def]
-    exact (hs z hzφ (hzb'.trans_le (min_le_left _ _))).1 hzW
-  have hvε : ‖D.chart q.val z‖ < √D.ε := hzb'.trans_le (min_le_right _ _)
-  have h1 : ‖D.chart q.val z‖ ≤ √(2 * D.ε) := (hvε.trans hεε).le
-  -- A point with chart coordinates `w` of norm at most `√(2ε)` in the zero set of `ν_q`.
-  have hpt : ∀ w ∈ closedBall (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) √(2 * D.ε),
-      EuclideanSpace.take hm w = 0 →
-      (D.chart q.val).toPartialEquiv.symm w ∈ (D.chart q.val).source ∧
-        D.chart q.val ((D.chart q.val).toPartialEquiv.symm w) = w ∧
-        𝔬.negativeCoord q ((D.chart q.val).toPartialEquiv.symm w) = 0 := fun w hw hw0 ↦ by
-    have ht := D.closedBall_subset_chart_target q.val hw
-    have hw' := (D.chart q.val).toPartialEquiv.right_inv ht
-    exact ⟨(D.chart q.val).toPartialEquiv.map_target ht, hw',
-      by rw [D.negativeCoord_eq_take q, hw', hw0]⟩
-  have htake : ∀ s : ℝ, EuclideanSpace.take hm (s • D.chart q.val z) = 0 := fun s ↦ by
-    have h := (D.negativeCoord_eq_take q z).symm.trans h0
-    ext j
-    have hj := congrArg (· j) h
-    simp only [EuclideanSpace.take_apply, PiLp.zero_apply] at hj ⊢
-    rw [PiLp.smul_apply, hj, smul_zero]
+    exact (hs z ((D.chart_source _) ▸ hzs).1 (hzb'.trans_le (min_le_left _ _))).1
+      (Flow.isInvariant_stableSet _ _ T hys)
+  have h1 : ‖D.chart q.val z‖ ≤ √(2 * D.ε) := (hzb'.trans_le (min_le_right _ _)).le.trans
+    (Real.sqrt_le_sqrt (by linarith [D.ε_pos]))
   have hback : ∀ s : ℝ, hX.flow (-s) z = hX.flow (T - s) y := fun s ↦ by
     rw [← Flow.map_add, neg_add_eq_sub]
   by_cases hTv : Real.exp T * ‖D.chart q.val z‖ < √(2 * D.ε)
   · -- The backward orbit stays in the ball up to time `T`, and ends at `y`.
-    have hy : hX.flow (-T) z = y := by rw [hback, sub_self, Flow.map_zero_apply]
-    rw [D.flow_eq_chart_symm_smul q hX hzs h0 h1 (by rw [neg_neg]; exact hTv.le), neg_neg] at hy
-    have hw : Real.exp T • D.chart q.val z ∈
-        closedBall (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) √(2 * D.ε) := by
-      rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-      exact hTv.le
-    obtain ⟨hsrc, heq, hν⟩ := hpt _ hw (htake _)
-    rw [hy] at hsrc heq hν
+    obtain ⟨hsrc, heq, hν⟩ := D.flow_neg_mem_source_and_negativeCoord_eq_zero q hX hzs h0 h1 hTv.le
+    rw [hback, sub_self, Flow.map_zero_apply] at hsrc heq hν
     rw [← D.stableDiscNeighborhood_inter_preimage_zero q]
     refine ⟨(D.mem_stableDiscNeighborhood_iff q).2 ⟨hsrc, hyε, ?_⟩, hν⟩
-    rw [heq, mem_ball_zero_iff, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le]
-    exact hTv
-  · -- Otherwise the backward orbit reaches the level `c + 2ε` before time `T`, above `f y`.
-    exfalso
+    rwa [heq, mem_ball_zero_iff, norm_smul_of_nonneg (Real.exp_pos _).le]
+  · -- Otherwise the backward orbit reaches the level `c + 2ε` at a time `S ≤ T`, above `f y`.
     push Not at hTv
-    have hv0 : 0 < ‖D.chart q.val z‖ := by
-      rcases (norm_nonneg (D.chart q.val z)).eq_or_lt with h | h
-      · rw [← h, mul_zero] at hTv
-        exact absurd hTv (not_le.2 hε2)
-      · exact h
+    have hvp : 0 < ‖D.chart q.val z‖ := (norm_nonneg _).lt_of_ne fun h ↦ by
+      rw [← h, mul_zero] at hTv
+      exact absurd hTv (not_le.2 hε2)
     set S := Real.log (√(2 * D.ε) / ‖D.chart q.val z‖)
     have hS : Real.exp S * ‖D.chart q.val z‖ = √(2 * D.ε) := by
-      rw [Real.exp_log (div_pos hε2 hv0), div_mul_cancel₀ _ hv0.ne']
-    have hST : S ≤ T := by
-      rw [← Real.exp_le_exp, ← mul_le_mul_iff_left₀ hv0, hS]
-      exact hTv
-    have hp := D.flow_eq_chart_symm_smul q hX hzs h0 h1 (t := -S) (by rw [neg_neg, hS])
-    rw [neg_neg, hback] at hp
-    have hw : Real.exp S • D.chart q.val z ∈
-        closedBall (0 : EuclideanSpace ℝ (Fin (finrank ℝ E))) √(2 * D.ε) := by
-      rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, hS]
-    obtain ⟨hsrc, heq, hν⟩ := hpt _ hw (htake _)
-    rw [← hp] at hsrc heq hν
+      rw [Real.exp_log (div_pos hε2 hvp), div_mul_cancel₀ _ hvp.ne']
+    have hST : S ≤ T := by rwa [← Real.exp_le_exp, ← mul_le_mul_iff_left₀ hvp, hS]
+    obtain ⟨hsrc, heq, hν⟩ := D.flow_neg_mem_source_and_negativeCoord_eq_zero q hX hzs h0 h1 hS.le
     have hf := D.apply_eq_add_norm_sq q hsrc hν
-    rw [heq, norm_smul, Real.norm_of_nonneg (Real.exp_pos _).le, hS,
-      Real.sq_sqrt (by linarith [D.ε_pos])] at hf
-    have hle : f (hX.flow (T - S) y) ≤ f (hX.flow 0 y) :=
-      hX.antitone_flow y (by linarith)
+    rw [heq, norm_smul_of_nonneg (Real.exp_pos _).le, hS,
+      Real.sq_sqrt (by linarith [D.ε_pos]), hback] at hf
+    have hle : f (hX.flow (T - S) y) ≤ f (hX.flow 0 y) := hX.antitone_flow y (by linarith)
     rw [Flow.map_zero_apply, hf] at hle
-    linarith [D.ε_pos, show f y ≤ c + D.ε from hyε]
+    linarith [D.ε_pos]
+
+/-- **In `M_{c+ε}`, the stable set is the stable disc.** The points of `M_{c+ε}` whose orbits
+under the flow of `X` converge to `q` are exactly the points of the stable disc `S_q`. -/
+theorem stableSet_inter_sublevel_eq_stableDisc :
+    hX.flow.stableSet q ∩ {y | f y ≤ c + D.ε} = D.stableDisc q :=
+  (D.stableSet_inter_sublevel_subset_stableDisc q hX).antisymm
+    (subset_inter (D.stableDisc_subset_stableSet q hX) (D.stableDisc_subset_sublevel q))
+
 
 /-- **In `M_{c+ε}`, the stable disc is the stable set.** A point `y` with `f y ≤ c + ε` lies on the
 stable disc `S_q` exactly when its orbit under the flow of `X` converges to `q`. -/

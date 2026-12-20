@@ -257,6 +257,20 @@ theorem mem_stableDisc_iff {y : M} :
       y ∈ (D.chart q.val).source ∧ 𝔬.negativeCoord q y = 0 ∧ ‖D.chart q.val y‖ ≤ √D.ε :=
   Iff.rfl
 
+/-- Let `w` be a vector of the closed ball of radius `√(2ε)` whose first `m` coordinates vanish.
+Then the inverse of the chart `D.chart q` sends `w` to a point of the chart source, which the
+chart sends back to `w`, and at which `ν_q` vanishes. -/
+theorem chart_symm_mem_source_and_negativeCoord_eq_zero
+    {w : EuclideanSpace ℝ (Fin (finrank ℝ E))} (hw : w ∈ closedBall 0 √(2 * D.ε))
+    (hw0 : EuclideanSpace.take (q.property ▸ manifoldMorseIndex_le_finrank) w = 0) :
+    (D.chart q.val).toPartialEquiv.symm w ∈ (D.chart q.val).source ∧
+      D.chart q.val ((D.chart q.val).toPartialEquiv.symm w) = w ∧
+      𝔬.negativeCoord q ((D.chart q.val).toPartialEquiv.symm w) = 0 := by
+  have ht := D.closedBall_subset_chart_target q.val hw
+  have hw' := (D.chart q.val).toPartialEquiv.right_inv ht
+  exact ⟨(D.chart q.val).toPartialEquiv.map_target ht, hw',
+    by rw [D.negativeCoord_eq_take q, hw', hw0]⟩
+
 /-- The stable disc is the image, under the inverse of the chart, of the closed disc of radius
 `√ε` in the coordinates of positive weight, those whose first `m` coordinates vanish. -/
 theorem stableDisc_eq_image :
@@ -270,16 +284,11 @@ theorem stableDisc_eq_image :
       ⟨mem_closedBall_zero_iff.2 hr, mem_preimage.2 (mem_singleton_iff.2
         ((D.negativeCoord_eq_take q y).symm.trans h0))⟩,
       (D.chart q.val).toPartialEquiv.left_inv hy⟩
-  · rintro ⟨v, hv, rfl⟩
-    have ht := closedBall_sqrt_inter_subset_of_closedBall_sqrt_two_mul
-      (D.closedBall_subset_chart_target q.val) hv
-    have hv' : D.chart q.val ((D.chart q.val).toPartialEquiv.symm v) = v :=
-      (D.chart q.val).toPartialEquiv.right_inv ht
-    refine ⟨(D.chart q.val).toPartialEquiv.map_target ht, ?_, ?_⟩
-    · rw [D.negativeCoord_eq_take q, hv']
-      exact mem_singleton_iff.1 (mem_preimage.1 hv.2)
-    · rw [hv']
-      exact mem_closedBall_zero_iff.1 hv.1
+  · rintro ⟨v, ⟨hv, hv0⟩, rfl⟩
+    obtain ⟨hs, hv', h0⟩ := D.chart_symm_mem_source_and_negativeCoord_eq_zero q
+      (closedBall_subset_closedBall (Real.sqrt_le_sqrt (by linarith [D.ε_pos])) hv)
+      (mem_singleton_iff.1 (mem_preimage.1 hv0))
+    exact ⟨hs, h0, by rw [hv']; exact mem_closedBall_zero_iff.1 hv⟩
 
 /-- The stable disc is compact. -/
 theorem isCompact_stableDisc : IsCompact (D.stableDisc q) := by
