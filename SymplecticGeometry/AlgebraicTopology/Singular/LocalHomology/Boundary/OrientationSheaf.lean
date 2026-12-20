@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.InteriorUnion
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.BoundaryMap
+public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import Mathlib.Topology.Sheaves.Stalks
 
 /-!
@@ -37,12 +39,27 @@ Its inverse restricts on `M°` to `SymplecticGeometry.relativeConeHomologyZeroSh
 are the inverses of those of the comparison map
 (`SymplecticGeometry.stalkFunctor_map_orientationSheafRelativeConeIso_hom`).
 
+For `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on `E`, with the
+half-space model `I = f.halfSpaceModelWithCorners hf` and the boundary `∂M = I.boundary M`
+charted on `ker f` (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), this isomorphism,
+followed by the boundary map `SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap` of the
+relative cone, gives the boundary map of orientation sheaves
+`SymplecticGeometry.orientationSheafBoundaryMap : orientationSheaf k M I ⟶ i_* 𝔬_∂M`, `i` the
+inclusion of `∂M`. The two readings of the boundary, for `𝓡∂ (n + 1)` and for `I`, are the same
+set (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`). At a boundary point it is
+an isomorphism on stalks
+(`SymplecticGeometry.isIso_stalkFunctor_map_orientationSheafBoundaryMap`). The short exact
+sequence of orientation sheaves whose last map it is, `orientationSheaf_shortExact`, and the
+isomorphism of stalks at boundary points `orientationSheafStalkIso` are to come after this file.
+
 ## Main results
 
 * `SymplecticGeometry.isIso_relativeConeHomologyZeroSheafToOrientationSheaf_boundary`: at
   `N = ∂M`, the comparison map is an isomorphism.
 * `SymplecticGeometry.orientationSheafRelativeConeIso`: the orientation sheaf of `M` is the
   cohomology sheaf of the relative cone at `N = ∂M`.
+* `SymplecticGeometry.orientationSheafBoundaryMap`: the boundary map from the orientation sheaf
+  of `M` to the pushforward of that of `∂M`.
 
 ## References
 
@@ -61,6 +78,8 @@ open scoped Manifold
 universe w
 
 namespace SymplecticGeometry
+
+section EuclideanHalfSpace
 
 variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
@@ -145,6 +164,80 @@ theorem stalkFunctor_map_orientationSheafRelativeConeIso_hom (hE : Module.finran
   rw [← orientationSheafRelativeConeIso_inv k hE hI, ← Functor.map_comp,
     ← ObjectProperty.FullSubcategory.comp_hom, Iso.inv_hom_id]
   exact CategoryTheory.Functor.map_id _ _
+
+end EuclideanHalfSpace
+
+section HalfSpace
+
+variable {n : ℕ} (k : Type w) [Ring k] (M : Type w) [TopologicalSpace M] [T2Space M]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {f : StrongDual ℝ E} (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- **The boundary map of the orientation sheaf.** For a Hausdorff space `M` charted on the
+half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space `E` of dimension `n + 1`, with
+the half-space model `I = f.halfSpaceModelWithCorners hf` and its boundary `∂M` charted on
+`ker f`, the morphism of sheaves on `M` from the orientation sheaf `orientationSheaf k M I` to
+the pushforward along the inclusion `∂M → M` of the orientation sheaf of `∂M`. It is the
+isomorphism `orientationSheafRelativeConeIso` with the cohomology sheaf of the relative cone at
+`N = ∂M`, with `M` read in `EuclideanHalfSpace (n + 1)`
+(`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`), followed by the boundary map
+`relativeConeHomologyZeroSheafBoundaryMap` of the relative cone, the two readings of the boundary
+being the same set (`ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace`).
+
+Pardon [Pardon2016, Definition A.6.2] defines this map by the connecting map of the pair
+`(M, ∂M)` in homology; here it is defined through the mapping cone of the chains of `∂M` into
+those of `M`, the chain-level form of that pair, whose K-presheaf needs no collar. -/
+def orientationSheafBoundaryMap (hn : Module.finrank ℝ E = n + 1) :
+    orientationSheaf k M (f.halfSpaceModelWithCorners hf) ⟶
+      (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
+        (TopCat.ofHom (ContinuousMap.subtypeVal ((f.halfSpaceModelWithCorners hf).boundary M)))).obj
+        (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))) :=
+  letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+  (orientationSheafRelativeConeIso k hn
+      (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm).hom ≫
+    eqToHom (by
+      congr 1
+      exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
+    relativeConeHomologyZeroSheafBoundaryMap k
+      (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
+      (f.finrank_ker_eq_of_ne_zero hf hn)
+
+/-- `orientationSheafBoundaryMap` is `orientationSheafRelativeConeIso` followed by the boundary
+map `relativeConeHomologyZeroSheafBoundaryMap` of the relative cone at `N = ∂M`. -/
+theorem orientationSheafBoundaryMap_def (hn : Module.finrank ℝ E = n + 1) :
+    orientationSheafBoundaryMap k M hf hn =
+      letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+      (orientationSheafRelativeConeIso k hn
+          (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm).hom ≫
+        eqToHom (by
+          congr 1
+          exact ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M) ≫
+        relativeConeHomologyZeroSheafBoundaryMap k
+          (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
+          (f.finrank_ker_eq_of_ne_zero hf hn) :=
+  (rfl)
+
+/-- **The boundary map of the orientation sheaf is an isomorphism on stalks at boundary
+points.** At `p ∈ ∂M`, the map on stalks of `orientationSheafBoundaryMap` is that of the
+isomorphism `orientationSheafRelativeConeIso`, followed by that of the boundary map of the
+relative cone, which is an isomorphism at the points of `N = ∂M`
+(`isIso_stalkFunctor_map_relativeConeHomologyZeroSheafBoundaryMap`). -/
+theorem isIso_stalkFunctor_map_orientationSheafBoundaryMap (hn : Module.finrank ℝ E = n + 1)
+    {p : M} (hp : p ∈ (f.halfSpaceModelWithCorners hf).boundary M) :
+    IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) p).map
+      (orientationSheafBoundaryMap k M hf hn).hom) := by
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+  rw [orientationSheafBoundaryMap_def, ObjectProperty.FullSubcategory.comp_hom,
+    ObjectProperty.FullSubcategory.comp_hom, Functor.map_comp, Functor.map_comp]
+  refine IsIso.comp_isIso' ?_ (IsIso.comp_isIso' ?_ ?_)
+  · rw [stalkFunctor_map_orientationSheafRelativeConeIso_hom]
+    infer_instance
+  · infer_instance
+  · exact isIso_stalkFunctor_map_relativeConeHomologyZeroSheafBoundaryMap
+      (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) k _ _ hp
+
+end HalfSpace
 
 end SymplecticGeometry
 

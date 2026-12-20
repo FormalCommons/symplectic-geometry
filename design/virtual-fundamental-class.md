@@ -366,7 +366,7 @@ $(V_\alpha,n_\alpha,\lambda_\alpha)$ with $E_\alpha$ =
 `EuclideanSpace ℝ (Fin n_α)`; every finite-dimensional space is isomorphic
 to one of these, so the atlas has a copy of every index of the plan's.
 `ERRATA.md` records this under `Z9RRD`. Its submersion axiom is proved in
-the interior from Tau Ceti's `exists_openPartialHomeomorph_zeroSet`, after
+the interior by the proof of Tau Ceti's `exists_openPartialHomeomorph_zeroSet`, after
 a chart of `B` and a trivialization of the bundle, and at the boundary from
 a half-space form of the same lemma, which the part adds.
 
@@ -407,7 +407,7 @@ Sources: Pardon, Definition A.6.2. About 450 lines.
 The last map of `orientationSheaf_shortExact` is
 
 ```
-orientationSheafBoundaryMap k M hf :
+orientationSheafBoundaryMap k M hf hn :
   orientationSheaf k M I ⟶
     (TopCat.Sheaf.pushforward _ i).obj
       (orientationSheaf k (I.boundary M) 𝓘(ℝ, LinearMap.ker f))
@@ -417,7 +417,7 @@ for `I = f.halfSpaceModelWithCorners hf`, `i : I.boundary M → M` the
 inclusion and the boundary charted on `LinearMap.ker f`
 (`ContinuousLinearMap.halfSpaceBoundaryChartedSpace`), in the generality
 of the rest of the file: `M : Type w` Hausdorff, `E` of finite dimension
-`n + 1` (it is at least `1`, since `f ≠ 0`), so that the boundary has
+`n + 1` (`hn`; it is at least `1`, since `f ≠ 0`), so that the boundary has
 dimension `n`; #18583 writes `n` for `finrank ℝ E`. This is the statement
 of #18583; only its lemma on germs changes (below).
 
@@ -916,7 +916,7 @@ transverse points alone. The file gives:
   `isLocallyOrientable_sectionZeroSetAtlasOfBoundaryless`, from
   `isLocallyOrientable_of_subsingleton`.
 
-The submersion axiom comes from Tau Ceti's
+The submersion axiom comes from the proof of Tau Ceti's
 `exists_openPartialHomeomorph_zeroSet` in the interior and from
 `HalfSpace.lean` at the boundary. Milestone line, on `sectionZeroSetAtlas` and
 `sectionZeroSetAtlasOfBoundaryless`:
