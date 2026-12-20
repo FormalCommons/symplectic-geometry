@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory
+public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
@@ -46,6 +47,16 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
 * `SymplecticGeometry.Floer.Trajectory.isoSetoid`: isomorphism of trajectories, as a setoid.
 * `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift`: the translation in `s` by which an
   isomorphism of trajectories acts on a cylinder.
+* `SymplecticGeometry.Floer.Trajectory.normalizationMap`: the map `w` of a trajectory extended to
+  the normalization of its domain by a value `y₀` at the points outside the punctured domain.
+* `SymplecticGeometry.Floer.Trajectory.IsStable`: stability of a trajectory, the finiteness of Tau
+  Ceti's isotropy group `TauCeti.NodalGluing.AuxiliaryAut.isotropy` of its map `w`.
+* `SymplecticGeometry.Floer.Trajectory.isoSelfEquivIsotropy`: the automorphisms of a trajectory
+  are that isotropy group.
+* `SymplecticGeometry.Floer.trajectoryModuli`: the isomorphism classes of stable trajectories,
+  with `SymplecticGeometry.Floer.trajectoryModuli.mk`,
+  `SymplecticGeometry.Floer.trajectoryModuli.ind` and
+  `SymplecticGeometry.Floer.trajectoryModuli.lift`.
 
 ## Main results
 
@@ -68,6 +79,16 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   (`SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_refl`,
   `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_symm` and
   `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_trans`).
+* `SymplecticGeometry.Floer.Trajectory.isotropy_normalizationMap_eq` and
+  `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_isotropy`: the isotropy group, and so
+  stability, does not depend on the value at the punctures.
+* `SymplecticGeometry.Floer.Trajectory.isStable_iff_finite_iso`: a trajectory is stable exactly
+  when it has finitely many automorphisms, the definition of stability in [Pardon2016],
+  Definition 10.2.2.
+* `SymplecticGeometry.Floer.Trajectory.Iso.isStable_iff`: stability is invariant under
+  isomorphism.
+* `SymplecticGeometry.Floer.trajectoryModuli.mk_eq_mk_iff`: two stable trajectories have the same
+  class exactly when they are isomorphic.
 
 ## References
 
@@ -614,7 +635,236 @@ def isoSetoid : Setoid (Trajectory σ p q) where
 theorem isoSetoid_apply {x y : Trajectory σ p q} : isoSetoid σ p q x y ↔ Nonempty (x.Iso y) :=
   Iff.rfl
 
+/-! #### Stability -/
+
+open scoped ContDiff
+
+/-- **The map `w` of a trajectory on the normalization of its domain**, with the value `y₀` at
+the points whose classes are not in the punctured domain: the marks `x⁻` and `x⁺` and the points
+of the nodes between consecutive cylinders. At a point whose class lies in the punctured domain it
+is the map `w` at that class (`normalizationMap_of_mem`), and elsewhere it is `y₀`
+(`normalizationMap_of_notMem`). Tau Ceti's isotropy groups `NodalGluing.AuxiliaryAut.isotropy`
+take maps on the normalization, and the isotropy group of this map does not depend on `y₀`
+(`isotropy_normalizationMap_eq`). -/
+def normalizationMap (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (z : Σ _ : x.domain.V, OnePoint ℂ) : M × AddCircle (1 : ℝ) × orderPolytope (Fin n) :=
+  open Classical in
+  if h : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured then
+    x.map ⟨_, h⟩
+  else y₀
+
+theorem normalizationMap_def (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    x.normalizationMap y₀ = fun z ↦
+      open Classical in
+      if h : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured then
+        x.map ⟨_, h⟩
+      else y₀ :=
+  (rfl)
+
+/-- At a point whose class lies in the punctured domain, `normalizationMap y₀` is the map `w` at
+that class. -/
+theorem normalizationMap_of_mem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {z : Σ _ : x.domain.V, OnePoint ℂ}
+    (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∈ x.domain.punctured) :
+    x.normalizationMap y₀ z = x.map ⟨_, hz⟩ := by
+  simp [normalizationMap_def, hz]
+
+/-- At a point whose class is not in the punctured domain, `normalizationMap y₀` is `y₀`. -/
+theorem normalizationMap_of_notMem (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {z : Σ _ : x.domain.V, OnePoint ℂ}
+    (hz : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) z ∉ x.domain.punctured) :
+    x.normalizationMap y₀ z = y₀ := by
+  simp [normalizationMap_def, hz]
+
+/-- **The isotropy group of a trajectory, on its punctured domain.** An automorphism `e` of the
+domain, fixing `x⁻` and `x⁺`, lies in the isotropy group of `normalizationMap y₀` exactly when it
+intertwines the map `w` on the punctured domain: `w ∘ e = w` there. -/
+theorem mem_isotropy_normalizationMap_iff (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (e : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) :
+    e ∈ NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.normalizationMap y₀) ↔
+      ∀ z, x.map (TrajectoryDomain.puncturedHomeomorph e z) = x.map z := by
+  have key (w : Σ _ : x.domain.V, OnePoint ℂ) :
+      Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) (e w) ∈ x.domain.punctured ↔
+        Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured := by
+    simpa using TrajectoryDomain.gluedCurveHomeomorph_mem_punctured_iff e
+      (x := Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w)
+  have hpt (w : Σ _ : x.domain.V, OnePoint ℂ)
+      (hw : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured) :
+      TrajectoryDomain.puncturedHomeomorph e ⟨_, hw⟩ = ⟨_, (key w).2 hw⟩ :=
+    Subtype.ext (by simp)
+  rw [NodalGluing.AuxiliaryAut.mem_isotropy_iff_forall]
+  refine ⟨fun he ⟨z, hz⟩ ↦ ?_, fun he w ↦ ?_⟩
+  · obtain ⟨w, rfl⟩ := Quotient.exists_rep z
+    rw [hpt w hz, ← x.normalizationMap_of_mem y₀, ← x.normalizationMap_of_mem y₀]
+    exact he w
+  · by_cases hw : Quotient.mk (NodalGluing.gluedRelSetoid x.domain.data) w ∈ x.domain.punctured
+    · rw [x.normalizationMap_of_mem y₀ hw, x.normalizationMap_of_mem y₀ ((key w).2 hw),
+        ← he ⟨_, hw⟩, hpt w hw]
+    · rw [x.normalizationMap_of_notMem y₀ hw, x.normalizationMap_of_notMem y₀ (mt (key w).1 hw)]
+
+/-- **The isotropy group of a trajectory does not depend on the value at the punctures.** -/
+theorem isotropy_normalizationMap_eq (y₀ y₁ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.normalizationMap y₀) =
+      NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.normalizationMap y₁) := by
+  ext e
+  rw [mem_isotropy_normalizationMap_iff, mem_isotropy_normalizationMap_iff]
+
+/-- **A stable trajectory**: the isotropy group of its map `w`, Tau Ceti's
+`NodalGluing.AuxiliaryAut.isotropy` for the automorphisms of the domain that fix `x⁻` and `x⁺`, is
+finite. The map `w` is defined on the punctured domain only; it is extended to the normalization of
+the domain by an arbitrary value `y₀` at the other points (`normalizationMap`). The isotropy group
+does not depend on `y₀` (`isotropy_normalizationMap_eq`), so one value suffices
+(`isStable_iff_finite_isotropy`), and stability is the finiteness of the group of automorphisms of
+the trajectory (`isStable_iff_finite_iso`). -/
+def IsStable : Prop :=
+  ∀ y₀, Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+    (x.normalizationMap y₀))
+
+theorem isStable_def : x.IsStable ↔ ∀ y₀,
+    Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) :=
+  .rfl
+
+/-- A trajectory is stable exactly when the isotropy group of its map `w`, extended to the
+normalization by any one value `y₀`, is finite. -/
+theorem isStable_iff_finite_isotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    x.IsStable ↔
+      Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+        (x.normalizationMap y₀)) := by
+  rw [isStable_def]
+  refine ⟨fun h ↦ h y₀, fun h y₁ ↦ ?_⟩
+  rwa [isotropy_normalizationMap_eq x y₁ y₀]
+
+/-- **The automorphisms of a trajectory are its isotropy group**: an automorphism of a
+trajectory is its automorphism of the domain, which lies in the isotropy group of the map `w`
+extended to the normalization by any value `y₀`. -/
+def isoSelfEquivIsotropy (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    x.Iso x ≃ NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀) where
+  toFun e := ⟨e.domainIso, (x.mem_isotropy_normalizationMap_iff y₀ _).2 e.map_puncturedHomeomorph⟩
+  invFun g := ⟨g.val, (x.mem_isotropy_normalizationMap_iff y₀ _).1 g.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The isotropy element of an automorphism of a trajectory is its automorphism of the domain. -/
+@[simp]
+theorem coe_isoSelfEquivIsotropy_apply (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (e : x.Iso x) : (x.isoSelfEquivIsotropy y₀ e : x.domain.toTreeCurve.Iso x.domain.toTreeCurve) =
+      e.domainIso :=
+  (rfl)
+
+/-- The automorphism of a trajectory given by an isotropy element acts on the domain by that
+element. -/
+@[simp]
+theorem domainIso_isoSelfEquivIsotropy_symm_apply
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (g : NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) :
+    ((x.isoSelfEquivIsotropy y₀).symm g).domainIso = g :=
+  (rfl)
+
+/-- **Stability is finiteness of automorphisms.** A trajectory is stable exactly when it has
+finitely many automorphisms. -/
+theorem isStable_iff_finite_iso : x.IsStable ↔ Finite (x.Iso x) := by
+  rw [x.isStable_iff_finite_isotropy
+    (x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩)]
+  exact (x.isoSelfEquivIsotropy _).finite_iff.symm
+
+namespace Iso
+
+variable {x} {y : Trajectory σ p q}
+
+/-- **Conjugation by an isomorphism of trajectories**: an isomorphism `e : x ≅ y` carries an
+automorphism `g` of `x` to the automorphism `e⁻¹ ≫ g ≫ e` of `y`. -/
+def conj (e : x.Iso y) : x.Iso x ≃ y.Iso y where
+  toFun g := (e.symm.trans g).trans e
+  invFun g := (e.trans g).trans e.symm
+  left_inv g := by
+    simp only [trans_assoc, self_trans_symm, trans_refl, ← trans_assoc e e.symm, refl_trans]
+  right_inv g := by
+    simp only [trans_assoc, symm_trans_self, trans_refl, ← trans_assoc e.symm e, refl_trans]
+
+@[simp]
+theorem conj_apply (e : x.Iso y) (g : x.Iso x) : e.conj g = (e.symm.trans g).trans e :=
+  (rfl)
+
+@[simp]
+theorem conj_symm_apply (e : x.Iso y) (g : y.Iso y) : e.conj.symm g = (e.trans g).trans e.symm :=
+  (rfl)
+
+/-- **Stability is invariant under isomorphism.** -/
+theorem isStable_iff (e : x.Iso y) : x.IsStable ↔ y.IsStable := by
+  rw [isStable_iff_finite_iso, isStable_iff_finite_iso, e.conj.finite_iff]
+
+end Iso
+
+/-- A trajectory isomorphic to a stable one is stable. -/
+theorem IsStable.of_iso {y : Trajectory σ p q} (hx : x.IsStable) (e : x.Iso y) : y.IsStable :=
+  e.isStable_iff.1 hx
+
 end Trajectory
+
+/-! #### The moduli space of trajectories -/
+
+/-- **The moduli space of Floer trajectories** of type `(σ, p, q)`: the isomorphism classes of
+stable trajectories, the quotient of the stable trajectories by `Trajectory.isoSetoid`. It lives
+in `Type 1`, since a trajectory carries the types of components and nodes of its domain.
+
+Milestone: *Thickened moduli spaces of Floer trajectories* (`4CBV7`, `D7YBY@4`), the
+stable trajectories up to isomorphism, as a set without its Gromov topology. -/
+def trajectoryModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) : Type 1 :=
+  Quotient ((Trajectory.isoSetoid σ p q).comap
+    (Subtype.val : {x : Trajectory σ p q // x.IsStable} → Trajectory σ p q))
+
+namespace trajectoryModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- The class of a stable trajectory in the moduli space. -/
+def mk (x : Trajectory σ p q) (hx : x.IsStable) : trajectoryModuli σ p q :=
+  Quotient.mk _ ⟨x, hx⟩
+
+/-- **Equality of classes.** Two stable trajectories have the same class exactly when they are
+isomorphic. -/
+theorem mk_eq_mk_iff {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable) :
+    mk x hx = mk y hy ↔ Nonempty (x.Iso y) :=
+  Quotient.eq.trans ((Setoid.comap_rel _ _ _ _).trans Trajectory.isoSetoid_apply)
+
+/-- Isomorphic stable trajectories have the same class. -/
+theorem mk_eq_mk_of_iso {x y : Trajectory σ p q} (hx : x.IsStable) (hy : y.IsStable)
+    (e : x.Iso y) : mk x hx = mk y hy :=
+  (mk_eq_mk_iff hx hy).2 ⟨e⟩
+
+/-- **Induction on classes**: a property of all classes of stable trajectories holds once it
+holds for the class of each stable trajectory. -/
+@[elab_as_elim]
+theorem ind {motive : trajectoryModuli σ p q → Prop} (h : ∀ x hx, motive (mk x hx))
+    (c : trajectoryModuli σ p q) : motive c :=
+  Quotient.ind (fun x ↦ h x.val x.property) c
+
+/-- Every class is the class of a stable trajectory. -/
+theorem exists_mk_eq (c : trajectoryModuli σ p q) : ∃ x hx, mk x hx = c :=
+  ind (fun x hx ↦ ⟨x, hx, rfl⟩) c
+
+/-- **Functions on the moduli space**, from functions on stable trajectories that take the same
+value at isomorphic ones. -/
+def lift {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
+    (hf : ∀ x y hx hy, x.Iso y → f x hx = f y hy) : trajectoryModuli σ p q → β :=
+  Quotient.lift (fun x ↦ f x.val x.property) fun x y ⟨e⟩ ↦ hf x.val y.val x.property y.property e
+
+/-- The function `lift f hf` takes the value `f x hx` at the class of `x`. -/
+@[simp]
+theorem lift_mk {β : Sort*} (f : ∀ x : Trajectory σ p q, x.IsStable → β)
+    (hf : ∀ x y hx hy, x.Iso y → f x hx = f y hy) (x : Trajectory σ p q) (hx : x.IsStable) :
+    lift f hf (mk x hx) = f x hx :=
+  (rfl)
+
+end trajectoryModuli
 
 end Trajectory
 
