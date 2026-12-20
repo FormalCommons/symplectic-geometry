@@ -163,12 +163,9 @@ noncomputable def glue : PartialFlowModule P C (⋃ i, S i) where
     obtain ⟨hi₁, hi₂₃⟩ := (hS i).prod h' hi ht₁ ht₂₃
     obtain ⟨-, hi₂⟩ := (hS i).prod h₁₂ hi₁₂ ht₁ ht₂
     rw [glueProd_eq hM hS h₁₂ _ _ _ i hi₁₂ hi₁ hi₂, glueProd_eq hM hS h _ _ _ i hi hi₁₂ hi₃,
-      glueProd_eq hM hS h₂₃ _ _ _ i hi₂₃ hi₂ hi₃, glueProd_eq hM hS h' _ _ _ i hi hi₁ hi₂₃,
-      whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    rw [← tensorHom_comp_whiskerRight_assoc,
-      reassoc_of% (M i).prod_assoc h₁₂ h h₂₃ h' hi hi₁ hi₂ hi₃ hi₁₂ hi₂₃,
-      associator_naturality_assoc, tensorHom_comp_whiskerLeft_assoc]
+      glueProd_eq hM hS h₂₃ _ _ _ i hi₂₃ hi₂ hi₃, glueProd_eq hM hS h' _ _ _ i hi hi₁ hi₂₃]
+    exact conj_prod_assoc (fun _ hu ↦ glueObjIso hM (Set.mem_iUnion_of_mem i hu) i hu) _ h₁₂ h₂₃
+      hi₁ hi₂ hi₃ hi₁₂ hi₂₃ _ _ ((M i).prod_assoc h₁₂ h h₂₃ h' hi hi₁ hi₂ hi₃ hi₁₂ hi₂₃)
   face_face hjk h₁ h₂ h₃ h₄ ht ht₁ ht₂ ht₃ := by
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ht
     have hi₁ := (hS i).face h₁ hi ht₁
@@ -176,29 +173,26 @@ noncomputable def glue : PartialFlowModule P C (⋃ i, S i) where
     have hi₂ := (hS i).face h₂ hi₁ ht₂
     rw [glueFace_eq hM hS h₂ _ _ i hi₁ hi₂, glueFace_eq hM hS h₁ _ _ i hi hi₁,
       glueFace_eq hM hS h₄ _ _ i hi₃ hi₂, glueFace_eq hM hS h₃ _ _ i hi hi₃]
-    simp [reassoc_of% (M i).face_face hjk h₁ h₂ h₃ h₄ hi hi₁ hi₂ hi₃]
+    exact conj_face_face (fun _ hu ↦ glueObjIso hM (Set.mem_iUnion_of_mem i hu) i hu) _ h₂ h₄
+      hi₁ hi₂ hi₃ _ _ ((M i).face_face hjk h₁ h₂ h₃ h₄ hi hi₁ hi₂ hi₃)
   prod_face_left h₁ h h' hf ht ht₁ ht₂ ht' ht₁' := by
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ht
     obtain ⟨hi₁, hi₂⟩ := (hS i).prod h hi ht₁ ht₂
     have hi' := (hS i).face hf hi ht'
     have hi₁' := (hS i).face h₁ hi₁ ht₁'
     rw [glueFace_eq hM hS h₁ _ _ i hi₁ hi₁', glueProd_eq hM hS h _ _ _ i hi hi₁ hi₂,
-      glueProd_eq hM hS h' _ _ _ i hi' hi₁' hi₂, glueFace_eq hM hS hf _ _ i hi hi',
-      whiskerRight_comp_tensorHom_assoc]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
-    rw [← tensorHom_comp_whiskerRight_assoc,
-      reassoc_of% (M i).prod_face_left h₁ h h' hf hi hi₁ hi₂ hi' hi₁']
+      glueProd_eq hM hS h' _ _ _ i hi' hi₁' hi₂, glueFace_eq hM hS hf _ _ i hi hi']
+    exact conj_prod_face_left (fun _ hu ↦ glueObjIso hM (Set.mem_iUnion_of_mem i hu) i hu) _
+      h₁ h' hi₁ hi₂ hi' hi₁' _ _ ((M i).prod_face_left h₁ h h' hf hi hi₁ hi₂ hi' hi₁')
   prod_face_right h₂ h h' hf ht ht₁ ht₂ ht' ht₂' := by
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ht
     obtain ⟨hi₁, hi₂⟩ := (hS i).prod h hi ht₁ ht₂
     have hi' := (hS i).face hf hi ht'
     have hi₂' := (hS i).face h₂ hi₂ ht₂'
     rw [glueFace_eq hM hS h₂ _ _ i hi₂ hi₂', glueProd_eq hM hS h _ _ _ i hi hi₁ hi₂,
-      glueProd_eq hM hS h' _ _ _ i hi' hi₁ hi₂', glueFace_eq hM hS hf _ _ i hi hi',
-      whiskerLeft_comp_tensorHom_assoc]
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
-    rw [← tensorHom_comp_whiskerLeft_assoc,
-      reassoc_of% (M i).prod_face_right h₂ h h' hf hi hi₁ hi₂ hi' hi₂']
+      glueProd_eq hM hS h' _ _ _ i hi' hi₁ hi₂', glueFace_eq hM hS hf _ _ i hi hi']
+    exact conj_prod_face_right (fun _ hu ↦ glueObjIso hM (Set.mem_iUnion_of_mem i hu) i hu) _
+      h₂ h' hi₁ hi₂ hi' hi₂' _ _ ((M i).prod_face_right h₂ h h' hf hi hi₁ hi₂ hi' hi₂')
 
 /-- The glued module restricts to `M i` on `S i`. -/
 @[simp]
