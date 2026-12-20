@@ -3417,8 +3417,8 @@ Palais1960.
   homology $H_n(X_I,X_I\setminus x;\mathbb Z)$, and on the boundary it asks
   Tau Ceti's predicate for the boundary atlas, whose local orientation line
   the boundary map of the pair identifies with the stalk of $j_*\mathfrak
-  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, which
-  `isLocallyOrientable_iff_stalk` (#17423) is to state; for the zero ring
+  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, as
+  `isLocallyOrientable_iff_stalk` states (#20668); for the zero ring
   the plan's condition holds for every atlas, while the library's need not.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
   LaTeX source of the e-print, Definition 4.1.2.
