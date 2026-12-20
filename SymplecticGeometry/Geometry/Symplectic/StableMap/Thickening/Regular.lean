@@ -301,9 +301,8 @@ theorem contMDiff_pullback_iso (z : Σ i, (α.chart.fibre b).X i) (q : M) :
         (α.pullback e (w.iso y) (fun _ ↦ q) z : ℂ →ₗ[ℝ] TangentSpace I q)) := by
   by_cases hz : z ∈ flagPointSet (α.chart.fibre b).data
   · refine (contMDiff_const (c := (0 : ℂ →L[ℝ] F))).congr fun y ↦ ?_
-    have h0 := α.pullback_eq_zero_of_mem e (w.iso y) (fun _ ↦ q) (z := z) (by
-      rw [← AuxiliaryIso.coe_toIso]
-      exact (Iso.apply_mem_flagPointSet_iff _ z).mpr hz)
+    have h0 := α.pullback_eq_zero_of_mem e (w.iso y) (fun _ ↦ q) (z := z)
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
     ext v
     exact LinearMap.congr_fun h0 v
   refine ((α.contMDiffOn_continuousLinearMapAt_comp_pullback_iso e w hz q).comp_contMDiff
@@ -353,9 +352,8 @@ pullback vanishes for every position of the marks. -/
 theorem pullbackIsoDeriv_eq_zero_of_mem {z : Σ i, (α.chart.fibre b).X i}
     (hz : z ∈ flagPointSet (α.chart.fibre b).data) (q : M) : α.pullbackIsoDeriv e w z q = 0 :=
   α.pullbackIsoDeriv_eq_zero_of_eventually e w <| .of_forall fun y ↦
-    α.pullback_eq_zero_of_mem e (w.iso y) _ (by
-      rw [← AuxiliaryIso.coe_toIso]
-      exact (Iso.apply_mem_flagPointSet_iff _ z).mpr hz)
+    α.pullback_eq_zero_of_mem e (w.iso y) _
+      ((AuxiliaryIso.apply_mem_flagPointSet_iff _ z).mpr hz)
 
 variable {α e w} in
 /-- **The derivative of the pullback along an unfolding vanishes where the perturbation vanishes
