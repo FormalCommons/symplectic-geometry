@@ -141,6 +141,12 @@ lemma a_cast {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') (x : P.P z) : P.a (P.ca
 lemma cast_injective {z z' : Z.obj (op ⦋0⦌ₛ)} (h : z = z') : Function.Injective (P.cast h) := by
   subst h; exact Function.injective_id
 
+/-- Transport of generators along an equality of vertices commutes with maps `h +ᵥ ·` given over
+every vertex. -/
+lemma cast_vadd {H : Type*} [∀ z, VAdd H (P.P z)] {z z' : Z.obj (op ⦋0⦌ₛ)} (e : z = z') (h : H)
+    (x : P.P z) : P.cast e (h +ᵥ x) = h +ᵥ P.cast e x := by
+  subst e; rfl
+
 /-- Carrying vertices with generators over them along an injective map `f`, transporting each
 generator, is injective. -/
 lemma sigma_map_cast_injective {α β : Type*} {u : α → Z.obj (op ⦋0⦌ₛ)}
@@ -173,6 +179,28 @@ lemma pullback_gr {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 @[simp]
 lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
     (x : (P.pullback f).P y) : (P.pullback f).a x = P.a (z := f.app _ y) x := (rfl)
+
+section Action
+
+variable {H : Type*} {Y : SemiSSet.{u}} (f : Y ⟶ Z)
+
+/-- An action of `H` on the generators over each vertex of `Z` gives one on the pulled-back
+generators: over a vertex `y`, that on the generators over `f y`. -/
+instance [AddMonoid H] [∀ z, AddAction H (P.P z)] (y : Y.obj (op ⦋0⦌ₛ)) :
+    AddAction H ((P.pullback f).P y) :=
+  inferInstanceAs (AddAction H (P.P (f.app _ y)))
+
+/-- The action of `H` on the pulled-back generators is cancellative when that on the generators
+of `P` is. -/
+instance [AddMonoid H] [∀ z, AddAction H (P.P z)] [∀ z, IsCancelVAdd H (P.P z)]
+    (y : Y.obj (op ⦋0⦌ₛ)) : IsCancelVAdd H ((P.pullback f).P y) :=
+  inferInstanceAs (IsCancelVAdd H (P.P (f.app _ y)))
+
+lemma pullback_vadd [AddMonoid H] [∀ z, AddAction H (P.P z)] (h : H) {y : Y.obj (op ⦋0⦌ₛ)}
+    (p : (P.pullback f).P y) : h +ᵥ p = (h +ᵥ (p : P.P (f.app _ y)) : P.P (f.app _ y)) :=
+  (rfl)
+
+end Action
 
 /-- Transport in the pulled-back generators `P.pullback f` along `h : y = y'` is transport in `P`
 along `f y = f y'`. -/
@@ -440,6 +468,14 @@ lemma n_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.ma
 @[simp]
 lemma σ_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
     (t.map f).σ = f.app _ t.σ := (rfl)
+
+/-- The vertices of `(t.map f).σ` are the images under `f` of those of `t.σ`, a vertex of `t.σ`
+read as one of `(t.map f).σ` through `Fin.cast` along `n_map`. -/
+lemma vertex_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) (v : Fin (t.n + 1)) :
+    vertex (t.map f).σ (Fin.cast (congrArg (· + 1) (n_map f t).symm) v) =
+      f.app _ (vertex t.σ v) :=
+  -- `(t.map f).σ` is `f.app _ t.σ`, a simplex of dimension `t.n`, by the definition of `map`
+  (map_vertex f t.σ v).symm
 
 lemma p_map_heq {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) : (t.map f).p ≍ t.p :=
   Generators.cast_heq (map_vertex f t.σ 0) t.p
@@ -744,20 +780,31 @@ end Identities
 
 /-! #### The embeddings along a map of semisimplicial sets -/
 
-/-- The image under `f` of a face map embeds the vertices as the face map does. -/
+/-- The image under `f` of a face map embeds the vertices as the face map does, the vertices of
+`s'.map f` and `s.map f` read as those of `s'` and `s` through `Fin.cast` along `n_map`. -/
 lemma IsFace.emb_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s' : Triple (P.pullback f)}
-    (h : s.IsFace k s') (i : Fin (s'.n + 1)) : (h.map f).emb i = h.emb i :=
-  (rfl)
+    (h : s.IsFace k s') (i : Fin (s'.n + 1)) :
+    (h.map f).emb (Fin.cast (congrArg (· + 1) (n_map f s').symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.emb i) :=
+  Fin.ext (by simp only [IsFace.val_emb, Fin.val_cast])
 
-/-- The image under `f` of a product map embeds the first source as the product map does. -/
+/-- The image under `f` of a product map embeds the first source as the product map does, the
+vertices of `s₁.map f` and `s.map f` read as those of `s₁` and `s` through `Fin.cast` along
+`n_map`. -/
 lemma IsProd.embLeft_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
-    (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) : (h.map f).embLeft i = h.embLeft i :=
-  (rfl)
+    (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) :
+    (h.map f).embLeft (Fin.cast (congrArg (· + 1) (n_map f s₁).symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.embLeft i) :=
+  Fin.ext (by simp only [IsProd.val_embLeft, Fin.val_cast])
 
-/-- The image under `f` of a product map embeds the second source as the product map does. -/
+/-- The image under `f` of a product map embeds the second source as the product map does, the
+vertices of `s₂.map f` and `s.map f` read as those of `s₂` and `s` through `Fin.cast` along
+`n_map`. -/
 lemma IsProd.embRight_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
-    (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) : (h.map f).embRight i = h.embRight i :=
-  (rfl)
+    (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) :
+    (h.map f).embRight (Fin.cast (congrArg (· + 1) (n_map f s₂).symm) i) =
+      Fin.cast (congrArg (· + 1) (n_map f s).symm) (h.embRight i) :=
+  Fin.ext (by simp only [IsProd.val_embRight, Fin.val_cast, n_map])
 
 end Embeddings
 
