@@ -423,7 +423,7 @@ countability is assumed, as in the plan. `X ⊆ M` is closed and
   `extendByZeroAdjunction`, as in Pardon's proof, and is an isomorphism on
   stalks. `𝔬_M` is written out in the statement and gets no definition
   here: *Virtual fundamental class* defines the orientation sheaves of a
-  manifold with boundary in `OrientationSheaf.lean`, and its design
+  manifold with boundary in `OrientationSheaf/Basic.lean`, and its design
   should define `𝔬_M` by this same expression, so that it can restate the
   duality in its terms.
 
