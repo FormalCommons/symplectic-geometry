@@ -61,8 +61,9 @@ that of its image in `ℝ` (`TauCeti.singularHomologyMap_pathPairHom_localHomolo
 Ceti's `TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom` compares the two in
 `ℝ`. This proof follows that of
 `EuclideanHalfSpace.coe_localOrientationEquiv_toHomologicalOrientation_eq_neg_pathPairHom`
-(in `SymplecticGeometry`) for `[0, ε)`. The cross product is linear, so the two minus signs cancel: the radial collar carries
-`a × [τ]` to the standard local orientation of `E` at `(1 / 2) • w`, with sign `+1`
+(in `SymplecticGeometry`) for `[0, ε)`. The cross product is linear, so the two minus signs
+cancel: the radial collar carries `a × [τ]` to the standard local orientation of `E` at
+`(1 / 2) • w`, with sign `+1`
 (`TauCeti.localHomologyMap_sphereRadialCollar_localHomologyCrossAt_pathPairHom`). This last step
 follows `TauCeti.SmoothCollar.localHomologyMap_localHomologyCross_pathPairHom`, its analogue for a
 smooth collar.
