@@ -28,6 +28,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   inclusion of `s ⊆ t`, or of open sets `V ≤ U`, at a point.
 * `ContinuousMap.mk_val_eq_subtypeVal`: the continuous map built from `Subtype.val` is
   `ContinuousMap.subtypeVal`.
+* `ContinuousMap.subtypeVal_apply_coe`: `ContinuousMap.subtypeVal s` sends `x` to `x.val`, also
+  when `s` is the coercion of an open set.
 
 ## Implementation notes
 
@@ -38,7 +40,10 @@ inclusion given by `V ≤ U` does not match the hypothesis `↑V ⊆ ↑U` up to
 `ContinuousMap.inclusion_apply` and `ContinuousMap.inclusion_apply_of_opens_le` therefore leave
 the types of the coercion out of the simp index, and the latter takes `V ≤ U`. For the same
 reason, `ContinuousMap.mk_val_eq_subtypeVal` leaves its source type `↥s` out of the simp index:
-when `s` is the coercion of an open set `U`, `simp` rewrites that type to `↥U` first.
+when `s` is the coercion of an open set `U`, `simp` rewrites that type to `↥U` first. Mathlib's
+simps lemma `ContinuousMap.subtypeVal_apply` has the same problem, so it does not fire on what
+`ContinuousMap.mk_val_eq_subtypeVal` gives at a point; `ContinuousMap.subtypeVal_apply_coe`
+states it with the types of the coercion out of the simp index.
 -/
 
 public section
@@ -80,6 +85,13 @@ theorem inclusion_apply {s t : Set α} (h : s ⊆ t) (x : s) :
 @[simp]
 theorem mk_val_eq_subtypeVal {s : Set α} (h : Continuous (Subtype.val : s → α)) :
     @ContinuousMap.mk (no_index _) α _ _ Subtype.val h = subtypeVal s :=
+  (rfl)
+
+/-- `ContinuousMap.subtypeVal s` sends `x` to `x.val`. Unlike Mathlib's
+`ContinuousMap.subtypeVal_apply`, `simp` also applies it when `s` is the coercion of an open set. -/
+@[simp]
+theorem subtypeVal_apply_coe {s : Set α} (x : s) :
+    DFunLike.coe (F := no_index _) (α := no_index _) (β := no_index _) (subtypeVal s) x = x.val :=
   (rfl)
 
 section Opens
