@@ -42,6 +42,9 @@ and at any time `T` of linear forward flow of `y` the same holds for `ν ∘ Φ_
   conditions that
   `TauCeti.IsAdaptedPseudoGradient.bijective_comp_mfderiv_pushedMorseCellMap_subtype` asks of a
   linear map.
+* `TauCeti.IsAdaptedPseudoGradient.mdifferentiableAt_normalizedChartTake` and
+  `TauCeti.IsAdaptedPseudoGradient.normalizedChartTake_eq_zero_of_mem_stableSet`: at such a point
+  `y`, `ν` is differentiable, and it vanishes when `y ∈ W^s(x)`.
 
 Hutchings (§2.3) orients the spaces of flow lines by comparing the tangent space of an unstable
 manifold with the normal space of a stable manifold. This file expresses that normal space, in the
@@ -184,6 +187,39 @@ theorem map_ker_mvfderiv_mfderiv_normalizedChartTake_eq_top {y : M}
   refine ⟨v, hv, ?_⟩
   rw [ContinuousLinearMap.coe_coe, mfderiv_normalizedChartTake_apply hφ hy,
     ContinuousLinearMap.coe_coe]
+
+omit hφ in
+/-- **The normalized negative coordinates are differentiable along linear forward orbits.** At a
+point `y` of which `0` is a time of linear forward flow in `φ`, the first `m` normalized
+coordinates of `φ`, `m` the Morse index of `x`, are differentiable. -/
+theorem mdifferentiableAt_normalizedChartTake {m : ℕ} (hm : m ≤ Module.finrank ℝ E)
+    (hmx : manifoldMorseIndex 𝓘(ℝ, E) f x = m) {y : M} (hy : 0 ∈ hX.linearForwardTimes φ y) :
+    MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (φ.normalizedChartTake hm) y := by
+  subst hmx
+  have hd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) φ.toChart y := by
+    have h := (contMDiffAt_one_toChart_comp_flow_of_mem_linearForwardTimes hy).mdifferentiableAt
+      one_ne_zero
+    rwa [Flow.map_zero, Function.comp_id] at h
+  set L : E →L[ℝ] EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x)) :=
+    (φ.negativeNormalizedCoord.toContinuousLinearEquiv : ({i // φ.weight i < 0} → ℝ) →L[ℝ]
+      EuclideanSpace ℝ (Fin (manifoldMorseIndex 𝓘(ℝ, E) f x))).comp
+      (LinearMap.toContinuousLinearMap φ.negativeCoord)
+  have hν : φ.normalizedChartTake hm = L ∘ φ.toChart :=
+    funext fun z ↦ φ.normalizedChartTake_manifoldMorseIndex z
+  rw [hν]
+  exact L.mdifferentiableAt.comp y hd
+
+/-- **The normalized negative coordinates vanish on the stable manifold along linear forward
+orbits.** At a point `y` of `W^s(x)` of which `0` is a time of linear forward flow in `φ`, the
+first `m` normalized coordinates of `φ`, `m` the Morse index of `x`, vanish. -/
+theorem normalizedChartTake_eq_zero_of_mem_stableSet {m : ℕ} (hm : m ≤ Module.finrank ℝ E)
+    (hmx : manifoldMorseIndex 𝓘(ℝ, E) f x = m) {y : M} (hys : y ∈ hX.flow.stableSet x)
+    (hy : 0 ∈ hX.linearForwardTimes φ y) :
+    φ.normalizedChartTake hm y = 0 := by
+  subst hmx
+  have h := negativeCoord_toChart_flow_eq_zero_of_mem_stableSet hφ hys hy
+  rw [Flow.map_zero, id_eq] at h
+  rw [φ.normalizedChartTake_manifoldMorseIndex, h, map_zero]
 
 end IsAdaptedPseudoGradient
 
