@@ -29,10 +29,11 @@ the same cut pairs [Pardon2016, §7.1].
   and its cut pairs are those of `s`; `Stratum.codim_addVertex`: its codimension is one less.
 * `Stratum.addVertexIndex`: the index of the factor of `s` whose vertices surround `v`,
   characterized by `Stratum.addVertexIndex_eq_iff`, and `0` for a stratum with a single factor
-  (`Stratum.val_addVertexIndex_of_m_eq_one`); `Stratum.factors_addVertex` (through a given
-  split: `Stratum.factors_addVertex_of_eq_append`): the factors of `s.addVertex hv` are those of
-  `s`, except at that index, where `Stratum.isFace_factor_addVertex`
-  makes the factor of `s` the source of a face map into the factor of `s.addVertex hv`, its source
+  (`Stratum.val_addVertexIndex_of_m_eq_one`, `Stratum.castSucc_addVertexIndex_of_m_eq_one`);
+  `Stratum.factors_addVertex` (through a given split: `Stratum.factors_addVertex_of_eq_append`):
+  the factors of `s.addVertex hv` are those of `s`, except at that index, where
+  `Stratum.isFace_factor_addVertex` makes the factor of `s` the source of a face map
+  into the factor of `s.addVertex hv`, its source
   `Triple.face` (`Stratum.factor_eq_face_factor_addVertex`).
 * `Stratum.addVertex_comm`: adding two vertices in either order gives the same stratum.
   `Stratum.addVertexIndex_addVertex` and `Stratum.val_indexAbove_addVertex` say how adding one
@@ -221,6 +222,11 @@ lemma indexAbove_le_a_addVertexIndex :
 lemma val_addVertexIndex_of_m_eq_one (hm : s.m = 1) : (s.addVertexIndex hv : ℕ) = 0 := by
   have := (s.addVertexIndex hv).isLt
   omega
+
+/-- On a stratum with a single factor, the factor that receives an added vertex starts at the
+first boundary index: `Stratum.val_addVertexIndex_of_m_eq_one` as an equality in `Fin (s.m + 1)`. -/
+lemma castSucc_addVertexIndex_of_m_eq_one (hm : s.m = 1) : (s.addVertexIndex hv).castSucc = 0 :=
+  Fin.ext (s.val_addVertexIndex_of_m_eq_one hv hm)
 
 /-- The factor `s.addVertexIndex hv` starts below the index of `v`. -/
 lemma a_addVertexIndex_lt_indexAbove :

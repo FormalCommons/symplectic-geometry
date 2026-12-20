@@ -56,8 +56,6 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   map that merges the two factors of the face of that stratum is the product map.
 * `FlowModule.stratumMap_eq_comp_eqToHom`, `FlowModule.stratumMap_eq_eqToHom_comp`: the maps
   between strata, transported along an equality of strata.
-* `FlowModule.stratumMap_of_addVertex_eq`: the map between strata from `s` to a stratum equal to
-  `s.addVertex hv` is `FlowModule.addVertexMap`.
 * `FlowModule.stratumMap_face_face_top`: for face maps `h₁ : t.IsFace k t₁` and
   `h₂ : t₁.IsFace j t₂`, the map between strata from `((top t₂).face h₂).face h₁` to
   `(top t₁).face h₁` is the face map of `h₂`, up to the identifications of the objects along
@@ -282,21 +280,13 @@ theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
       eqToHom (W.totalObj_face h (top t')) ≫ (W.totalObjTopIso t').hom ≫ W.face h := by
   have hv := notMem_vertices_face h (top t')
   have hidx := ((top t').face h).val_addVertexIndex_of_m_eq_one hv (by simp [m_top])
-  have h0 : (((top t').face h).addVertexIndex hv).castSucc = 0 := Fin.ext (by simp [hidx])
+  have h0 := ((top t').face h).castSucc_addVertexIndex_of_m_eq_one hv (by simp [m_top])
   rw [← W.addVertexMap_comp_totalMap _ hv,
     W.addVertexMap_eq_listFaceMap _ hv h (pre := []) (post := []) hidx.symm
       (by rw [h0, a_zero, indexAbove_face_top]; rfl) (by simp [factors_top])
       (by rw [addVertex_face_top, factors_top]; rfl),
     W.totalMap_of_eq_top (addVertex_face_top h)]
   simp [listFaceMap_nil, totalObjTopIso_def]
-
-/-- The map of `W` from `s` to a stratum `s'` equal to `s.addVertex hv` is `W.addVertexMap`,
-followed by the identification of the objects along the two equal strata. -/
-theorem stratumMap_of_addVertex_eq {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
-    (e : s.addVertex hv = s') (h : s ≤ s') :
-    W.stratumMap h = W.addVertexMap s hv ≫ eqToHom (congrArg W.totalObj e) := by
-  subst e
-  simp
 
 /-- For face maps `h₁ : t.IsFace k t₁` and `h₂ : t₁.IsFace j t₂`, the map of `W` from the
 stratum `((top t₂).face h₂).face h₁` of `t` to `(top t₁).face h₁` is the face map `W.face h₂`,
@@ -313,9 +303,9 @@ theorem stratumMap_face_face_top {t₁ t₂ : Triple P} {j k : ℕ} (h₁ : t.Is
     (congrArg (Stratum.face h₁) (addVertex_face_top h₂))
   have hidx :=
     (((top t₂).face h₂).face h₁).val_addVertexIndex_of_m_eq_one hv (by simp [m_top])
-  have h0 : ((((top t₂).face h₂).face h₁).addVertexIndex hv).castSucc = 0 :=
-    Fin.ext (by simp [hidx])
-  rw [W.stratumMap_of_addVertex_eq hv e,
+  have h0 :=
+    (((top t₂).face h₂).face h₁).castSucc_addVertexIndex_of_m_eq_one hv (by simp [m_top])
+  rw [W.stratumMap_eq_comp_eqToHom (Stratum.le_addVertex _ hv) e, stratumMap_addVertex,
     W.addVertexMap_eq_listFaceMap _ hv h₂ (pre := []) (post := []) hidx.symm
       (by rw [h0, a_zero, val_indexAbove_face hw, indexAbove_face_top]; rfl)
       (by simp [factors_top]) (by rw [e, factors_face, factors_top]; rfl)]
@@ -338,8 +328,9 @@ theorem stratumMap_prod_face_top_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd
   have hc : (Stratum.prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
       (embLeft_notMem_vertices_prod_face h h₁ _ _) = ⟨0, by simp⟩ :=
     Fin.ext (addVertexIndex_prod_face_top_left h h₁)
-  rw [W.stratumMap_of_addVertex_eq (embLeft_notMem_vertices_prod_face h h₁ _ _)
-      (addVertex_prod_face_top_left h h₁),
+  rw [W.stratumMap_eq_comp_eqToHom
+      (Stratum.le_addVertex _ (embLeft_notMem_vertices_prod_face h h₁ _ _))
+      (addVertex_prod_face_top_left h h₁), stratumMap_addVertex,
     W.addVertexMap_eq_listFaceMap _ _ h₁ (pre := []) (post := [t₂])
       (by rw [hc]; rfl) (by rw [hc, indexAbove_prod_face_top_left]; simp [a_zero])
       (by rw [factors_prod, factors_face, factors_top, factors_top]; rfl)
@@ -360,8 +351,9 @@ theorem stratumMap_prod_face_top_right {t₂' : Triple P} (h₂ : t₂.IsFace j 
   have hc : (Stratum.prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
       (embRight_notMem_vertices_prod_face h h₂ _ _) = ⟨1, by simp⟩ :=
     Fin.ext (addVertexIndex_prod_face_top_right h h₂)
-  rw [W.stratumMap_of_addVertex_eq (embRight_notMem_vertices_prod_face h h₂ _ _)
-      (addVertex_prod_face_top_right h h₂),
+  rw [W.stratumMap_eq_comp_eqToHom
+      (Stratum.le_addVertex _ (embRight_notMem_vertices_prod_face h h₂ _ _))
+      (addVertex_prod_face_top_right h h₂), stratumMap_addVertex,
     W.addVertexMap_eq_listFaceMap _ _ h₂ (pre := [t₁]) (post := [])
       (by rw [hc]; rfl)
       (by rw [hc, indexAbove_prod_face_top_right, Fin.castSucc_mk,

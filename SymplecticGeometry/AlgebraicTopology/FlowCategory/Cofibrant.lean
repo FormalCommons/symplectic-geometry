@@ -925,7 +925,7 @@ theorem cylinderProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
       FlowModule.boundaryProd_assoc_assoc h₁₂ h h₂₃ h' hm.1 hm.2.1 hm.2.2]
   · have hz {u : Triple P} (hu : u ∉ (M.extend hS).support IsZero) :
         IsZero ((M.extend hS).obj u) :=
-      not_not.1 fun hu' ↦ hu ((M.extend hS).subset_support IsZero hu')
+      (M.extend hS).empty_obj_of_notMem_support IsZero hu
     have : IsZero (((M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂) ⊗ (M.extend hS).obj t₃) := by
       rcases not_and_or.1 hm with h₁ | hm
       · exact (tensorRight _).map_isZero ((tensorRight _).map_isZero (hz h₁))
@@ -947,7 +947,7 @@ theorem face_comp_cylinderFace_eq {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk :
   by_cases h' : t₂ ∈ (M.extend hS).support IsZero
   · rw [cylinderFace_def, cylinderFace_def, ← Category.assoc, ← Category.assoc,
       FlowModule.face_comp_boundaryFace_eq hjk h₁ h₂ h₃ h₄ h']
-  · exact (not_not.1 fun hz ↦ h' ((M.extend hS).subset_support IsZero hz)).eq_of_src _ _
+  · exact ((M.extend hS).empty_obj_of_notMem_support IsZero h').eq_of_src _ _
 
 end PartialFlowModule.Hom
 
