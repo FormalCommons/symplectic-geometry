@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
+import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
 
@@ -522,18 +523,13 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
     exact (norm_fst_apply_le_mul_norm_fst hF.fst_apply_zero_left hF.norm_fst_sub_le hx).trans
       ((mul_le_of_le_one_left (norm_nonneg _) (by exact_mod_cast hk')).trans
         (mem_closedBall_zero_iff.1 hx.1))
-  have hax : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-      x.2 = 0 → (Φ v x).2 = 0 := fun v hv x hx h0 ↦ by
-    obtain ⟨_, _, _, _, _, _, _, _, hF⟩ := hΦs.exists_boxEstimates v hv
-    rw [← Prod.mk.eta (p := x), h0]
-    exact hF.snd_apply_zero_right x.1 hx.1
   have hexp : ∀ v ∈ Ioc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
       x.2 ≠ 0 → ‖x.2‖ < ‖(Φ v x).2‖ := fun v hv x hx h0 ↦ by
     obtain ⟨_, m', _, _, _, hm', hmS', _, hF⟩ := hΦs.exists_boxEstimates v hv
     exact (lt_mul_of_one_lt_left (norm_pos_iff.2 h0) (by exact_mod_cast hm')).trans_le
       (mul_norm_snd_le_norm_snd_apply hF.snd_apply_zero_right hF.norm_snd_sub_sub_le
         (zero_lt_one.trans hm')
-        (hmS'.trans' (by gcongr; exact le_mul_of_one_le_right zero_le le_self_add)) hx)
+        (add_le_of_add_mul_one_add_le hmS') hx)
   obtain ⟨N, hN⟩ := exists_forall_graphIter_lipschitzOnWith hΦ₁ hk hm hmS hS hρ₀ hρ₀r hτ
   refine ⟨N + 1, fun g₀ hg₀ hg₀r t ht ↦ ?_⟩
   -- Write `t = n + s` with `n ≥ N` a natural number and `0 < s ≤ 1`.
@@ -573,7 +569,8 @@ theorem exists_forall_flow_lipschitzOnWith [NormedSpace ℝ Eᵤ] [CompleteSpace
       closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r := by rwa [hws]
   refine ⟨w, hw, ?_, ?_⟩
   · rw [hts]
-    exact forall_mem_box_of_iterate_mem_box hΦ hcont hstab hax hexp hp
+    exact forall_mem_box_of_iterate_mem_box hΦ hcont hstab
+      hΦs.flowConeEstimates.snd_apply_eq_zero hexp hp
       ⟨hs.1.le, hs.2⟩ hbox'
   · rw [hts, flow_natCast_add_eq_iterate hΦ hp hs.1.le hbox' n le_rfl, hws, heq]
 
