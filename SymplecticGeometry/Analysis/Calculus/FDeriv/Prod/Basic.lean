@@ -38,7 +38,7 @@ For the first derivative, see `norm_fderiv_prodMk_le` in
 `Analysis/Calculus/FDeriv/Prod/Norm.lean`.
 
 For `Ψ : 𝕜 × E → F` and `φ : 𝕜 → 𝕜` with derivative `φ'` at `s`, the reparametrization
-`z ↦ Ψ (φ z.1, z.2)` of the first factor has derivative `(a, w) ↦ DΨ(φ s, y) (φ' * a, w)` at
+`Ψ ∘ Prod.map φ id` of the first factor has derivative `(a, w) ↦ DΨ(φ s, y) (φ' * a, w)` at
 `(s, y)` (`HasDerivAt.fderiv_comp_prodMap_id_apply`). This is the normed-space form of
 `HasDerivAt.mfderiv_comp_prodMap_id_apply` in `Geometry/Manifold/MFDeriv/Prod.lean`.
 -/
@@ -133,17 +133,18 @@ variable {𝕜 E F : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E
   [NormedAddCommGroup F] [NormedSpace 𝕜 F]
 
 /-- **Chain rule for a reparametrization of the first factor.** If `φ : 𝕜 → 𝕜` has derivative
-`φ'` at `s` and `Ψ : 𝕜 × E → F` is differentiable at `(φ s, y)`, then the derivative of
-`z ↦ Ψ (φ z.1, z.2)` at `(s, y)` sends `(a, w)` to the derivative of `Ψ` at `(φ s, y)` applied to
-`(φ' * a, w)`. -/
-theorem HasDerivAt.fderiv_comp_prodMap_id_apply {Ψ : 𝕜 × E → F} {φ : 𝕜 → 𝕜} {φ' s : 𝕜} {y : E}
-    (hφ : HasDerivAt φ φ' s) (hΨ : DifferentiableAt 𝕜 Ψ (φ s, y)) (a : 𝕜) (w : E) :
-    fderiv 𝕜 (fun z : 𝕜 × E ↦ Ψ (φ z.1, z.2)) (s, y) (a, w) = fderiv 𝕜 Ψ (φ s, y) (φ' * a, w) := by
-  have hp : HasFDerivAt (fun z : 𝕜 × E ↦ (φ z.1, z.2))
+`φ'` at `s`, with `φ s = t`, and `Ψ : 𝕜 × E → F` is differentiable at `(t, y)`, then the
+derivative of `Ψ ∘ Prod.map φ id` at `(s, y)` sends `(a, w)` to the derivative of `Ψ` at `(t, y)`
+applied to `(φ' * a, w)`. -/
+theorem HasDerivAt.fderiv_comp_prodMap_id_apply {Ψ : 𝕜 × E → F} {φ : 𝕜 → 𝕜} {φ' s t : 𝕜}
+    {y : E} (hφ : HasDerivAt φ φ' s) (ht : φ s = t) (hΨ : DifferentiableAt 𝕜 Ψ (t, y)) (a : 𝕜)
+    (w : E) :
+    fderiv 𝕜 (Ψ ∘ Prod.map φ id) (s, y) (a, w) = fderiv 𝕜 Ψ (t, y) (φ' * a, w) := by
+  subst ht
+  have hp : HasFDerivAt (Prod.map φ id)
       ((φ' • ContinuousLinearMap.fst 𝕜 𝕜 E).prod (ContinuousLinearMap.snd 𝕜 𝕜 E)) (s, y) :=
     (hφ.comp_hasFDerivAt (s, y) hasFDerivAt_fst).prodMk hasFDerivAt_snd
-  have hc : HasFDerivAt (fun z : 𝕜 × E ↦ Ψ (φ z.1, z.2)) _ (s, y) := hΨ.hasFDerivAt.comp (s, y) hp
-  rw [hc.fderiv]
+  rw [(hΨ.hasFDerivAt.comp (s, y) hp).fderiv]
   simp
 
 end Reparam
