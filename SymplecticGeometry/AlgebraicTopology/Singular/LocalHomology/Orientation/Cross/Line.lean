@@ -196,6 +196,8 @@ def localHomologyLinearCross (x : X) (y : Y) (p q : ℕ) :
     TopPair.singularHomologyCoefficientMap (λ_ (𝟙_ (ModuleCat.{w} k))).hom _ _ ≫
     TopPair.singularHomologyMap (TopPair.prodComplSingletonIso x y).hom _ _
 
+/-- The cross product of local homology with coefficients in `k` is the cross product of the pairs,
+followed by the multiplication of the coefficients and the identification of the pairs. -/
 theorem localHomologyLinearCross_def (x : X) (y : Y) (p q : ℕ) :
     localHomologyLinearCross k x y p q =
       TopCat.singularHomologyCrossRelPair (TopCat.of X) (TopCat.of Y) {x}ᶜ {y}ᶜ
