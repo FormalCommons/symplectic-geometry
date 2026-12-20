@@ -14,6 +14,8 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
 import TauCeti.Analysis.Normed.Operator.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Dynamics.Flow.Reverse
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 
 /-!
@@ -381,15 +383,8 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
   have hflow (t : ℝ) (x : M) : negGradientFlow g hf.neg t x = negGradientFlow g hf (-t) x := by
     rw [negGradientFlow_neg hf hf.neg, Flow.reverse_apply]
   -- The range of `1 - P` is the kernel of `P`, and its kernel the range of `P`.
-  have hPl := ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP
-  have hker : LinearMap.ker (P : E →ₗ[ℝ] E) =
-      LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
-    rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one]
-    exact LinearMap.IsIdempotentElem.ker_eq_range_one_sub hPl
-  have hran : LinearMap.range (P : E →ₗ[ℝ] E) =
-      LinearMap.ker ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
-    rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one]
-    exact LinearMap.IsIdempotentElem.range_eq_ker_one_sub hPl
+  have hker := ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub hP
+  have hran := ContinuousLinearMap.IsIdempotentElem.range_eq_ker_one_sub hP
   -- The box-chart property of `q` for `-f` and `1 - P` is that for `f` and `P`, halves exchanged.
   have hPq' : ∀ z ∈ closedBall (0 : E) ρ,
       ((∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
@@ -400,10 +395,9 @@ theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
       simpa using (SetLike.ext_iff.1 hker z).symm
     have h₂ : (1 - P : E →L[ℝ] E) z = 0 ↔ z ∈ range P := by
       simpa using (SetLike.ext_iff.1 hran z).symm
-    simp only [hflow]
-    rw [h₁, h₂, ← (hPq z hz).1, ← (hPq z hz).2]
-    exact ⟨⟨fun h t ht ↦ by simpa using h (-t) (by linarith), fun h t ht ↦ h (-t) (by linarith)⟩,
-      ⟨fun h t ht ↦ by simpa using h (-t) (by linarith), fun h t ht ↦ h (-t) (by linarith)⟩⟩
+    rw [negGradientFlow_neg hf hf.neg, Flow.forall_nonneg_reverse_apply_mem_iff,
+      Flow.forall_nonpos_reverse_apply_mem_iff, h₁, h₂]
+    exact ⟨(hPq z hz).2, (hPq z hz).1⟩
   obtain ⟨F, hF, S, hSA, hest⟩ :=
     exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf.neg hn hfn.neg hc.neg hind' hA'
       hQ hAQ hα hs' hu' hq hcq hqc hqd hρ hr hPq' Eᵤ Eₛ (hker ▸ hEᵤ) (hran ▸ hEₛ)
