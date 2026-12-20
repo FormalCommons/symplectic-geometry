@@ -204,7 +204,7 @@ end circleChains
 
 namespace circleChains
 
-open CochainComplex HomologicalComplex Limits
+open HomologicalComplex Limits
 
 variable {C : Type*} [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZeroObject C]
   [CategoryWithHomology C]
