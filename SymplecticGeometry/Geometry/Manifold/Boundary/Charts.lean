@@ -19,6 +19,8 @@ vanishes. This complements Tau Ceti's `TauCeti.ModelWithCorners.mem_boundary_euc
 
 ## Main results
 
+* `TauCeti.extChartAt_target_subset_halfSpace`: the target of an extended chart lies in the closed
+  half-space where the zeroth coordinate is nonnegative.
 * `TauCeti.extChartAt_symm_mem_boundary_iff`: a point of the target is read as a boundary point
   exactly when its zeroth coordinate vanishes.
 * `TauCeti.extChartAt_symm_mem_interior`: a point of the target with positive zeroth coordinate is
@@ -45,6 +47,14 @@ open scoped Manifold ContDiff
 namespace TauCeti
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+
+/-- The target of an extended chart of a manifold modelled on the half-space `𝓡∂ d` lies in the
+closed half-space `{y | 0 ≤ y 0}`, the range of `𝓡∂ d`. -/
+theorem extChartAt_target_subset_halfSpace {d : ℕ} [NeZero d] {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanHalfSpace d) M] (x : M) :
+    (extChartAt (𝓡∂ d) x).target ⊆ {y | 0 ≤ y 0} := by
+  rw [← range_modelWithCornersEuclideanHalfSpace]
+  exact extChartAt_target_subset_range x
 
 /-- The extended chart of a manifold modelled on the half-space reads a point of its target as a
 boundary point exactly when its zeroth coordinate vanishes. -/

@@ -201,33 +201,10 @@ theorem singularHomologyδ_diskFundamentalClass_eq_uliftSingularHomologyIso_hom 
           (diskBoundaryPair.{max v u} (m + 1)).snd)
         (ULift.up.{u} (((diskBoundaryPair.{v} (m + 1)).singularHomologyδ
           (ModuleCat.of ℤ (ULift.{v} ℤ)) (m + 1) m) (diskFundamentalClass.{v} (m + 1)))) := by
-  have key :
-      TopPair.uliftSingularHomologyMap (diskBoundaryPairULiftHom.{v, u} (m + 1)) (m + 1) ≫
-        (diskBoundaryPair.{max v u} (m + 1)).singularHomologyδ _ (m + 1) m =
-      (ModuleCat.uliftFunctor.{u} ℤ).map ((diskBoundaryPair.{v} (m + 1)).singularHomologyδ
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) (m + 1) m) ≫
-        (TopCat.uliftSingularHomologyIso.{0, v, u} (diskBoundaryPair.{v} (m + 1)).snd
-          (ModuleCat.of ℤ (ULift.{v} ℤ)) m).hom ≫
-        SSet.homologyMap (TopCat.toSSet.map
-          (TopPair.Hom.snd (diskBoundaryPairULiftHom.{v, u} (m + 1)))) _ m ≫
-        ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} ℤ) m).map
-          (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} ℤ).hom).app
-          (diskBoundaryPair.{max v u} (m + 1)).snd := by
-    rw [TopPair.uliftSingularHomologyMap_def, Category.assoc, Category.assoc,
-      ← TopPair.singularHomologyδ_coefficient_naturality]
-    -- The connecting maps land in the singular homology of the boundary spheres, which is the
-    -- homology of their singular simplicial sets only up to unfolding, so the naturality squares
-    -- are composed as terms.
-    refine (congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-      (TopPair.singularHomologyδ_naturality _ (diskBoundaryPairULiftHom.{v, u} (m + 1))
-        (m + 1) m rfl).symm).trans (Category.assoc _ _ _)))).trans ?_
-    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-      (TopPair.map_singularHomologyδ_comp_uliftSingularHomologyIso_hom.{0, v, u}
-        (diskBoundaryPair.{v} (m + 1)) (ModuleCat.of ℤ (ULift.{v} ℤ)) (m + 1) m rfl).symm).trans
-      (Category.assoc _ _ _))
   rw [diskFundamentalClass_eq_uliftSingularHomologyMap.{v, u} (m + 1)]
   refine (ConcreteCategory.comp_apply _ _ _).symm.trans ?_
-  refine (ConcreteCategory.congr_hom key _).trans ?_
+  refine (ConcreteCategory.congr_hom
+    (TopPair.uliftSingularHomologyMap_comp_singularHomologyδ _ (m + 1) m rfl) _).trans ?_
   -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, by definition.
   exact ConcreteCategory.comp_apply _ _ _
 

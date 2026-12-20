@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
+import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
@@ -169,9 +170,8 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
     (p := (b, Finset.restrict₂ h v)) hbI hs
   -- `f'` is the derivative of the fibre coordinate of `s_J`, read in the chart.
   have hD := hasFDerivWithinAt_thickenedSectionInChart hbJ hs v
-  have h0 : 0 ≤ (extChartAt (𝓡∂ (d + 1)) b b) 0 := by
-    have := extChartAt_target_subset_range (I := 𝓡∂ (d + 1)) b (mem_extChartAt_target b)
-    rwa [range_modelWithCornersEuclideanHalfSpace] at this
+  have h0 : 0 ≤ (extChartAt (𝓡∂ (d + 1)) b b) 0 :=
+    TauCeti.extChartAt_target_subset_halfSpace b (mem_extChartAt_target b)
   have hU := ModelWithCorners.uniqueDiffOn
     ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val)) (extChartAt (𝓡∂ (d + 1)) b b, v)
     (by rw [range_modelWithCornersEuclideanHalfSpace_prod]; simpa using h0)

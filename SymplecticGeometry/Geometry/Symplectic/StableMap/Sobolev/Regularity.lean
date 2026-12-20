@@ -21,13 +21,19 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
 * `SymplecticGeometry.StableMap.LinearizationSplitting.surjective_sobolevL_of_isRegularAt`: for
   finitely many components and nodes and `1 < p < ∞`, at a regular point the Sobolev realization
   is onto.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_of_surjective_sobolevL`: for
+  `M` σ-compact, Hausdorff and boundaryless, at a zero of the thickened operator whose map agrees
+  at the nodes, surjectivity of the Sobolev realization gives regularity.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.isRegularAt_iff_surjective_sobolevL`: the
+  two together, the Sobolev form of regularity.
 
 It first reads the variation of a smooth family through `u₀` in the bundles
 `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
 `SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation` says that it
-is a smooth section of `V i`. The translations in the other direction, from smooth
-`V i`-valued `(0,1)`-forms to the smooth antilinear sections along `u₀` that `IsRegularAt`
-reads, are the general ones of `Manifold/AlmostComplex/PullbackFiber`.
+is a smooth section of `V i`. The translations, in both directions, between smooth
+`V i`-valued `(0,1)`-forms and the smooth antilinear sections along `u₀` that `IsRegularAt`
+reads, and between smooth sections of `V i` and of `TM` along `u₀`, are the general ones of
+`Manifold/AlmostComplex/PullbackFiber`.
 
 The proof is that of Pardon's Lemma 9.2.9. The range of `S.sobolevL` is closed, since it is
 Fredholm (`SymplecticGeometry.StableMap.LinearizationSplitting.isFredholm_sobolevL`). A family
@@ -41,10 +47,25 @@ component, so the closed range is everything. The last step is that of the surje
 Ceti's `bijective_torusCauchyRiemannSobolevL_phase` (`Symplectic/JHolomorphic/Normal/Torus/Index`),
 where a closed range contains the dense set of Sobolev forms of smooth forms.
 
+The converse is the other half of the same proof, through smooth range regularity at order
+`k + 1`, the library's
+`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection`
+(`Manifold/VectorBundle/Sobolev/CauchyRiemann/HigherOrder`).
+A smooth antilinear section along `u₀` is read on each component as a smooth `(0,1)`-form `σ i`
+with values in `V i`, and a preimage `(w, ė)` of their Sobolev forms is taken. On `C i`,
+`D i (w i)` is then the Sobolev form of the smooth form `σ i - K i (...)`, so `w i` is the
+Sobolev section of a smooth section, and these agree at the nodes since `w` lies in the node
+subspace. With `ė` they form a realized pair
+(`SymplecticGeometry.StableMap.isRealizedAt_of_contMDiff`), and along a family that realizes it
+the vertical linearization is `σ` by the identity of the splitting
+(`SymplecticGeometry.StableMap.LinearizationSplitting.exists_linearization_eq_of_sobolevL_eq`).
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], proof of Lemma 9.2.9.
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Theorems C.1.10 and C.2.3.
 -/
 
 public section
@@ -152,6 +173,146 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
   rw [LinearMap.coe_range, ContinuousLinearMap.coe_coe] at hclosed
   rw [← range_eq_univ, ← hclosed.closure_eq]
   exact eq_univ_of_univ_subset (hdense.closure_eq ▸ closure_mono hsub)
+
+/-- **Smooth preimages under the Sobolev realization.** On a σ-compact Hausdorff boundaryless
+manifold `M` modelled on a finite-dimensional space, let `u₀` take equal values at the two points
+of each node, and let `1 < p` and `2 < (k + 1) p`. If the Sobolev realization `sobolevL` of a
+splitting at `(u₀, e₀)` sends a pair `x` of the node subspace to the Sobolev forms of smooth
+one-forms `σ i` with values in the bundles `(f i)^*(TM, J)`, then there is a smooth family
+`t ↦ (u t, e t)` through `(u₀, e₀)` whose maps take equal values at the two points of each node,
+along which the vertical linearization on `C i` is `σ i`, read in `TM` through `fiberEquiv`.
+
+By smooth range regularity the sections of `x` are those of smooth sections, which agree at the
+nodes, and the family realizes them with the parameter direction of `x`. -/
+theorem exists_linearization_eq_of_sobolevL_eq [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+    (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hp : 1 < p)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    (σ : ∀ i, Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯)
+    (x : sobolevDomain E A p k d hkp)
+    (hx : ∀ i, (S.sobolevL A p k hkp x i : SobolevSection (A i).tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+        (ContMDiffSection.ofLE ENat.LEInfty.out (σ i))) :
+    ∃ (u : ℝ → (Σ i, C i) → M) (e : ℝ → E), u 0 = u₀ ∧ e 0 = e₀ ∧ IsSmoothFamily I u ∧
+      ContDiff ℝ ∞ e ∧ (∀ t f, u t (NodalGluing.fstPoint d f) = u t (NodalGluing.sndPoint d f)) ∧
+      ∀ i y v, linearization η u e ⟨i, y⟩ v =
+        (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) := by
+  obtain ⟨⟨w, ė⟩, hw⟩ := x
+  -- The argument of the parts `K i` at `x`.
+  set q : (∀ x : S.point, TangentSpace I (u₀ x)) × E :=
+    (fun z : S.point ↦ (sobolevEvalL A p k hkp (z : Σ i, C i) w : TangentSpace I (u₀ z)), ė)
+    with hq
+  -- On each component, `D i (w i)` is the Sobolev form of the smooth form `σ i - K i q`, so by
+  -- smooth range regularity `w i` is the Sobolev section of a smooth section `ξ i`.
+  have hDw (i : ι) : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
+      (S.contMDiffCovariantDerivativeOn i) volume p k (w i) :
+        SobolevSection (A i).tangentHom volume p k) =
+      SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+        ⟨⇑(σ i - S.K i q), (σ i - S.K i q).contMDiff.of_le (by simp)⟩ := by
+    have hi : ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i)
+        (S.contMDiffCovariantDerivativeOn i) volume p k (w i) :
+          SobolevSection (A i).tangentHom volume p k) +
+        SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+          (ContMDiffSection.ofLE (by simp) (S.K i q)) =
+        SobolevSection.ofContMDiffSection (A i).tangentHom volume p k
+          (ContMDiffSection.ofLE ENat.LEInfty.out (σ i)) := by
+      have hi := hx i
+      rwa [sobolevL_apply, Submodule.coe_add, coe_sobolevK] at hi
+    rw [eq_sub_of_add_eq hi, ← map_sub]
+    refine congrArg _ (ContMDiffSection.ext fun y ↦ ?_)
+    simp only [ContMDiffSection.coe_sub, ContMDiffSection.coe_ofLE, ContMDiffSection.coeFn_mk,
+      Pi.sub_apply]
+  choose ξ hξw hξD using fun i ↦
+    IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection
+      (A := A i) (hD := S.isRealCauchyRiemannOperator i)
+      (hDs := S.contMDiffCovariantDerivativeOn i) (p := p) (k := k) hp (η := σ i - S.K i q)
+      (hDw i)
+  -- Read in `TM`, the `ξ i` are the values of `w`, so they agree at the nodes, and with `ė` they
+  -- form a realized pair.
+  have hval (z : Σ i, C i) : sobolevEvalL A p k hkp z w =
+      (J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 (ξ z.1 z.2) := by
+    rw [sobolevEvalL_apply, hξw, SobolevSection.toSection_ofContMDiffSection,
+      SmoothAlmostComplexStructure.pullbackFiberEquivModel_apply, ContMDiffSection.coeFn_mk]
+  obtain ⟨u, e, hu0, he0, hu, he, hnu, hvar, hė⟩ := isRealizedAt_iff.1
+    (isRealizedAt_of_contMDiff (p := (fun z ↦
+        ((J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 (ξ z.1 z.2) :
+          TangentSpace I (u₀ z)), ė)) hn e₀
+      (fun i ↦ (J.contMDiff_pullback_fiberEquiv G (componentMap hu₀ i).contMDiff
+        (ξ i).contMDiff).congr fun y ↦ by rw [componentMap_apply])
+      fun f ↦ (hval _).symm.trans ((mem_sobolevDomain_iff.1 hw f).trans (hval _)))
+  -- Along this family, the linearization is `D i (ξ i) + K i q = σ i`.
+  have hq' : q = (fun x : S.point ↦ (variation I u x : TangentSpace I (u₀ x)), deriv e 0) := by
+    rw [hq, hė]
+    congr 1
+    funext x
+    rw [hvar]
+    exact hval x
+  refine ⟨u, e, hu0, he0, hu, he, hnu, fun i y v ↦ ?_⟩
+  have hK : S.K i q = S.K i (fun x ↦ variation I u x, deriv e 0) := congrArg _ hq'
+  rw [S.linearization_eq u e hu0 he0 hu he hnu i (ξ i) (fun y ↦ (hvar ⟨i, y⟩).symm) y v, ← hK,
+    hξD i, ContMDiffSection.coe_sub, Pi.sub_apply, sub_apply, sub_add_cancel]
+
+/-- **Surjectivity of the Sobolev realization gives regularity.** On a σ-compact Hausdorff
+boundaryless manifold `M` modelled on a finite-dimensional space, let `(u₀, e₀)` be a zero of the
+thickened Cauchy–Riemann operator, with `u₀` taking equal values at the two points of each node,
+and let `1 < p` and `2 < (k + 1) p`. If the Sobolev realization `sobolevL` of a splitting at
+`(u₀, e₀)` is surjective, then `(u₀, e₀)` is a regular point.
+
+This is the other direction of the equivalence in Pardon's proof of Lemma 9.2.9, which works with
+`W^{1,p}`, `p > 2`, the case `k = 0` here. -/
+theorem isRegularAt_of_surjective_sobolevL [I.Boundaryless] [T2Space M] [SigmaCompactSpace M]
+    (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hp : 1 < p)
+    (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f))
+    (h : Function.Surjective (S.sobolevL A p k hkp)) : IsRegularAt d η u₀ e₀ := by
+  refine isRegularAt_iff.2 ⟨hu₀, h0, fun s hsm hsa ↦ ?_⟩
+  -- Read `s` on each component as a smooth `(0,1)`-form with values in `V i`.
+  let σ (i : ι) : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
+      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯ :=
+    ⟨_, J.contMDiff_hom_pullback_fiberEquiv_symm_comp G (componentMap hu₀ i)
+      (s := fun y ↦ s ⟨i, y⟩) ((hsm i).congr fun v ↦ by rw [componentMap_apply])⟩
+  have hσs (i : ι) (y : C i) (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+      (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ i y v) = s ⟨i, y⟩ v :=
+    ContinuousLinearEquiv.apply_symm_apply _ _
+  have hσ (i : ι) (y : C i) :
+      (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm (σ i y) := by
+    have hc : (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
+        _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ i y) :
+          TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩)) = s ⟨i, y⟩ :=
+      ContinuousLinearMap.ext (hσs i y)
+    have ha := hsa ⟨i, y⟩
+    rw [← hc] at ha
+    exact J.isZeroOneForm_of_isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ i)
+      (componentMap_apply hu₀ i y ▸ ha)
+  -- A preimage under `sobolevL` of the Sobolev forms of the `σ i` gives the family.
+  obtain ⟨x, hx⟩ := h fun i ↦
+    ⟨_, ofContMDiffSection_mem_zeroOneSobolevSections (A := A i) (μ := volume) (p := p)
+      (σ := ContMDiffSection.ofLE ENat.LEInfty.out (σ i))
+      (by simpa only [ContMDiffSection.coe_ofLE] using hσ i)⟩
+  obtain ⟨u, e, hu0, he0, hu, he, hnu, hlin⟩ := S.exists_linearization_eq_of_sobolevL_eq A p k hp
+    hkp hn σ x fun i ↦ congrArg (fun F ↦ (F i : SobolevSection (A i).tangentHom volume p k)) hx
+  exact ⟨u, e, hu0, he0, hu, he, hnu, fun ⟨i, y⟩ ↦ ContinuousLinearMap.ext fun v ↦
+    (hlin i y v).trans (hσs i y v)⟩
+
+/-- **Regularity is the surjectivity of the Sobolev realization.** On a σ-compact Hausdorff
+boundaryless manifold `M` modelled on a finite-dimensional space, let `(u₀, e₀)` be a zero of the
+thickened Cauchy–Riemann operator, with finitely many components and nodes and `u₀` taking equal
+values at the two points of each node. For `1 < p < ∞` and `2 < (k + 1) p`, `(u₀, e₀)` is a regular
+point exactly when the Sobolev realization `sobolevL` of a splitting at `(u₀, e₀)`, from the node
+subspace of Sobolev sections of order `k + 1` to the Sobolev `(0,1)`-forms of order `k`, is
+surjective.
+
+This is the equivalence in Pardon's proof of Lemma 9.2.9, which works with `W^{1,p}`, `p > 2`, the
+case `k = 0` here. -/
+theorem isRegularAt_iff_surjective_sobolevL [Finite ι] [Finite Flag] [I.Boundaryless] [T2Space M]
+    [SigmaCompactSpace M] (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hp : 1 < p)
+    (hp_top : p ≠ ⊤) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
+    (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) :
+    IsRegularAt d η u₀ e₀ ↔ Function.Surjective (S.sobolevL A p k hkp) :=
+  ⟨S.surjective_sobolevL_of_isRegularAt A p k hp hp_top hkp,
+    S.isRegularAt_of_surjective_sobolevL A p k hp hkp h0 hn⟩
 
 end LinearizationSplitting
 
