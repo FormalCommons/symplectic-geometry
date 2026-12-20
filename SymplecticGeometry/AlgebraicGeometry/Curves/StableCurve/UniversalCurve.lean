@@ -10,7 +10,11 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
+import SymplecticGeometry.Logic.Embedding.Option
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 
 /-!
 # The fibres of the universal curve
@@ -75,6 +79,17 @@ determines. So the cross ratios of `C.addMark x` determine the projections of `x
 components, and hence `x`
 (`SymplecticGeometry.StableCurve.TreeCurve.eq_of_forall_pointTowardPoint_eq`).
 
+The map `toFiber` is also surjective (`toFiber_surjective`), hence bijective. A point of the
+fibre is the point of a stable tree `D` with labels `Option L` (`exists_crossRatios_eq`).
+Forgetting the mark `none` of `D` gives a stable tree with the cross ratios of `C`, so an
+isomorphism `e` from it to `C`; let `x` be the point to which `e` carries the image of the mark
+`none` under the contraction. For a quadruple of labels, three of them are old labels, and their
+marks project onto some component `u` of `D` at pairwise distinct points. This component is not
+contracted, so it is kept in coordinates in the forgotten tree, with the projections of all
+points, and `e` moves these projections by a Möbius transformation onto a component of `C`.
+There the cross ratio of the quadruple in `C.addMark x` is read off (`crossRatios_addMark`),
+and it is the one in `D` (`crossRatios_addMark_gluedCurveHomeomorph_contraction`).
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -112,6 +127,11 @@ components, and hence `x`
   `SymplecticGeometry.StableCurve.TreeCurve.toFiber_injective`: a point of the glued curve of a
   stable tree is determined by the cross ratios of the tree with the new mark there, so `toFiber`
   is injective.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_gluedCurveHomeomorph_contraction`,
+  `SymplecticGeometry.StableCurve.TreeCurve.toFiber_surjective`,
+  `SymplecticGeometry.StableCurve.TreeCurve.toFiber_bijective`: the new mark at the point that
+  comes from the contraction of a tree `D` gives back the cross ratios of `D`, so `toFiber` is
+  surjective, and bijective.
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
   at a point `x` that is not special, the contraction that forgets the new mark sends it to the
   point that `forgetAddMarkIso` carries to `x`.
@@ -387,6 +407,77 @@ theorem toFiber_injective (hC : C.IsStable) :
   refine eq_of_crossRatios_addMark_eq hC ?_
   rw [← coe_toModuli _ (hC.addMark x), ← coe_toModuli _ (hC.addMark y), ← coe_toFiber hC,
     ← coe_toFiber hC, hxy]
+
+/-! ### Surjectivity of the map to the fibre -/
+
+omit [Fintype L] in
+/-- **The new mark at the image of a mark under the contraction.** Let `D` be a tree of spheres
+with labels `Option L`, and `e` an isomorphism to `C` from the tree obtained by forgetting the
+mark `none` of `D`. Put the new mark on `C` at the point `x` to which `e` carries the image of
+the mark `none` of `D` under the contraction. Then `C.addMark x` has the cross ratios of `D`. -/
+theorem crossRatios_addMark_gluedCurveHomeomorph_contraction
+    {D : TreeCurve (Option L)} (e : (D.forget Function.Embedding.some).Iso C) :
+    (C.addMark (e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
+      (Quotient.mk _ (D.marking.point none))))).crossRatios = D.crossRatios := by
+  funext q
+  -- A position `k` away from which the labels of `q` are old labels.
+  obtain ⟨k, hk⟩ : ∃ k : Fin 4, ∀ j : Fin 3, q (k.succAbove j) ≠ none := by
+    by_cases hn : ∃ k, q k = none
+    · obtain ⟨k, hk⟩ := hn
+      exact ⟨k, fun j h ↦ k.succAbove_ne j (q.injective (h.trans hk.symm))⟩
+    · exact ⟨0, fun j h ↦ hn ⟨_, h⟩⟩
+  obtain ⟨q', hq'⟩ := q.exists_apply_eq_some_of_ne_none Fin.succAbove_right_injective hk
+  -- A component `u` of `D` on which these three labels project to pairwise distinct points.
+  obtain ⟨u, hu⟩ := D.exists_injective_pointToward (q'.trans Function.Embedding.some)
+  have hinj : InjOn (fun m ↦ D.pointToward u (q m)) {k}ᶜ := fun m hm n hn hmn ↦ by
+    obtain ⟨a, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hm)
+    obtain ⟨b, rfl⟩ := Fin.exists_succAbove_eq (mem_compl_singleton_iff.1 hn)
+    simp only [hq'] at hmn
+    rw [hu hmn]
+  -- It is not contracted, so it is a component `w` of the forgotten tree, in coordinates.
+  obtain ⟨w, hw⟩ := (not_isContractedBy_iff Function.Embedding.some).1 fun hc ↦
+    not_exists_injective_pointToward_of_isContractedBy _ hc ⟨q', hu⟩
+  -- `e` acts on `w` by a Möbius transformation.
+  obtain ⟨g, hg⟩ := (e.toIso.componentDiffeomorph w).exists_coe_eq_smul (by simp)
+  -- On the image of `w` in `C`, the projections are those on `u`, moved by this transformation.
+  have hP : (fun m ↦ (q m).elim
+      (C.pointTowardPoint (e.toIso.vertexEquiv w) (e.toIso.gluedCurveHomeomorph
+        (D.contraction Function.Embedding.some (Quotient.mk _ (D.marking.point none)))))
+      (C.pointToward (e.toIso.vertexEquiv w))) =
+      fun m ↦ Matrix.ProjGenLinGroup.mk g • D.pointToward u (q m) := by
+    funext m
+    rcases q m with _ | i
+    · rw [Option.elim_none, e.pointTowardPoint_vertexEquiv,
+        pointTowardPoint_forget_of_contraction_mk_eq _ hw, pointTowardPoint_mk_marking_point, hg]
+      simp
+    · rw [Option.elim_some, e.pointToward_vertexEquiv, pointToward_forget_of_contraction_mk_eq _ hw,
+        hg]
+      simp
+  have hinj' := (MulAction.injective (Matrix.ProjGenLinGroup.mk g)).comp_injOn hinj
+  rw [Function.comp_def, ← hP] at hinj'
+  rw [crossRatios_addMark C _ hinj', hP, OnePoint.crossRatioExtend_smul,
+    crossRatios_eq_crossRatioExtend hinj]
+
+/-- **The map from the glued curve of a stable tree to its fibre of `proj` is surjective.** A
+point of the fibre is the point of a stable tree `D` with labels `Option L`; the tree obtained
+by forgetting the mark `none` of `D` is isomorphic to `C`, and `toFiber` sends the point to which
+this isomorphism carries the image of the mark `none` under the contraction to the point of `D`
+(`crossRatios_addMark_gluedCurveHomeomorph_contraction`). -/
+theorem toFiber_surjective (hC : C.IsStable) : Function.Surjective (toFiber hC) := by
+  have h := C.three_le_card_of_isStable hC
+  rintro ⟨w, hw⟩
+  obtain ⟨D, -, hDw⟩ := exists_crossRatios_eq w.property
+  have hf : (D.forget Function.Embedding.some).crossRatios = C.crossRatios := by
+    funext q
+    rw [crossRatios_forget, hDw, ← proj_apply h, hw, coe_toModuli]
+  obtain ⟨e⟩ := (nonempty_iso_iff_crossRatios_eq (D.isStable_forget _ h) hC).2 hf
+  refine ⟨e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
+    (Quotient.mk _ (D.marking.point none))), Subtype.ext (Subtype.ext ?_)⟩
+  rw [coe_toFiber, coe_toModuli, crossRatios_addMark_gluedCurveHomeomorph_contraction, hDw]
+
+/-- **The map from the glued curve of a stable tree to its fibre of `proj` is bijective.** -/
+theorem toFiber_bijective (hC : C.IsStable) : Function.Bijective (toFiber hC) :=
+  ⟨toFiber_injective hC, toFiber_surjective hC⟩
 
 /-! ### The image of the new mark under the contraction -/
 

@@ -31,7 +31,7 @@ component is the extra obstruction. This is the second alternative of the local 
 The chart is the implicit function theorem on a half-space,
 `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace`, applied to `f_J` and the projection
 `(y, v) ↦ v_(J \ I)`, whose hypotheses are
-`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart` and
+`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart_halfSpace` and
 `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`. It gives a chart of
 the zero set of `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
 `{(y, v) | 0 ≤ y₀}`, which `SectionThickeningIndex.liftHalfSpaceChart` carries back to `X_J`.
@@ -89,8 +89,8 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
     (V := EuclideanSpace ℝ (Fin (d + 1))) (E := fun α ↦ Obstruction α) I J
   have hbJ := (mem_thickening.1 x.val.property).1
   have hsd := hs.mdifferentiableAt one_ne_zero
-  obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart hbJ hs x.val.val.2
-  have hD := hasFDerivWithinAt_thickenedSectionInChart hbJ hsd x.val.val.2
+  obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart_halfSpace hbJ hs x.val.val.2
+  have hD := hasFDerivWithinAt_thickenedSectionInChart_halfSpace hbJ hsd x.val.val.2
   have hsurj := (surjective_prod_sdiffL_of_footprintMap_mem_regLocus h x hx hsd hD).2 hb
   have hsub := thickeningInChart_subset_zeroSet_halfSpace (s := s) (J := J) b
   have hxsrc : x.val ∈ thickeningChartSource s J b :=

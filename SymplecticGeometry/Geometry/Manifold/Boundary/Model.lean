@@ -150,4 +150,14 @@ theorem range_modelWithCornersEuclideanHalfSpace_prod {n : ℕ} (E' : Type*)
   ext p
   simp
 
+/-- The product of the range of `𝓡∂ (n + 1)` with all of `E'` is the half-space
+`{(y, v) | 0 ≤ y₀}`, written with the continuous linear functional
+`SymplecticGeometry.euclideanHalfSpaceProdFunctional`. -/
+theorem range_modelWithCornersEuclideanHalfSpace_prod_univ {n : ℕ} (E' : Type*)
+    [NormedAddCommGroup E'] [NormedSpace ℝ E'] :
+    Set.range (𝓡∂ (n + 1)) ×ˢ (Set.univ : Set E') =
+      {p | 0 ≤ SymplecticGeometry.euclideanHalfSpaceProdFunctional n E' p} := by
+  rw [← range_modelWithCornersEuclideanHalfSpace_prod, ModelWithCorners.range_prod,
+    modelWithCornersSelf_coe, Set.range_id]
+
 end

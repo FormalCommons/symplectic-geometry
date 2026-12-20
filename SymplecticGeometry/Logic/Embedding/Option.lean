@@ -14,6 +14,8 @@ public import Mathlib.Data.Set.Operations
 For an embedding `q : ι ↪ Option α` and a point `i : α`, the map `fun k ↦ (q k).getD i` replaces
 the value `none` by `i`. It can fail to be injective only where `q` takes both values `none` and
 `some i`, and it is injective off the position at which `q` takes the value `none`.
+Where `q` avoids `none` on the image of an injective map `s : κ → ι`, it restricts along `s` to an
+embedding `κ ↪ α`.
 
 In the other direction, an embedding `q : ι ↪ β` that takes at most one value outside a predicate
 `p` gives an embedding `ι ↪ Option {b // p b}`, which sends the position of that value to `none`.
@@ -24,6 +26,8 @@ In the other direction, an embedding `q : ι ↪ β` that takes at most one valu
   is not injective, then `q` takes the values `none` and `some i`.
 * `Function.Embedding.injOn_getD_of_eq_none`: replacing `none` by `i` is injective off the
   position of `none`.
+* `Function.Embedding.exists_apply_eq_some_of_ne_none`: an embedding into `Option α` that avoids
+  `none` along an injective map gives an embedding into `α` along it.
 * `Function.Embedding.exists_option_subtype`: an embedding with at most one value outside `p`
   gives an embedding into `Option {b // p b}`.
 -/
@@ -60,6 +64,14 @@ theorem injOn_getD_of_eq_none {a : ι} (ha : q a = none) :
   obtain ⟨y, hy⟩ := Option.ne_none_iff_exists'.mp fun h ↦ hl (q.injective (h.trans ha.symm))
   simp only [hx, hy, Option.getD_some] at hkl
   exact q.injective (hx.trans (hkl ▸ hy.symm))
+
+/-- If an embedding `q : ι ↪ Option α` takes no value `none` on the image of an injective map
+`s : κ → ι`, then `q ∘ s` is `some ∘ q'` for an embedding `q' : κ ↪ α`. -/
+theorem exists_apply_eq_some_of_ne_none {κ : Type*} {s : κ → ι} (hs : Injective s)
+    (h : ∀ j, q (s j) ≠ none) : ∃ q' : κ ↪ α, ∀ j, q (s j) = some (q' j) :=
+  ⟨⟨fun j ↦ (q (s j)).get (Option.isSome_iff_ne_none.2 (h j)), fun a b hab ↦
+    hs <| q.injective (by simpa only [Option.some_get] using congrArg some hab)⟩,
+    fun j ↦ (Option.some_get _).symm⟩
 
 /-- If an embedding `q : ι ↪ β` takes at most one value outside `p`, then the map that sends `k`
 to `some (q k)` where `p (q k)` holds and to `none` elsewhere is an embedding

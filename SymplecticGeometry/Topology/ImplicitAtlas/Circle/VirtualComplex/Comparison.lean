@@ -19,6 +19,7 @@ public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Absolute
 public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
 import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.AbsoluteDiagram
 import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Cone
 
 /-!
 # The comparison maps of the equivariant virtual complexes
@@ -131,6 +132,14 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   `absoluteComparison`, with its component `absoluteComparison_app`; it commutes with the
   inclusions of the vertex `[B, B]` of the two diagrams
   (`intervalDiagramTotalVertexι_comp_absoluteComparison`).
+* **The relative and the absolute comparison maps.** The comparison maps of the relative and of the
+  absolute complexes commute with the restrictions `virtualComplexToAbsolute` and Tau Ceti's
+  `TauCeti.ImplicitAtlasWithBoundary.virtualComplexToAbsolute`
+  (`virtualComplexToAbsolute_comp_absoluteComparison`). Both restrictions and both comparison maps
+  are maps of flag totals, so this follows from the square of interval diagrams
+  `partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram`, the naturality of
+  `TopCat.KPresheaf.intervalDiagramTotalTruncIso` and that of
+  `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`.
 
 In cochain degree `d + m_B - n` the partial comparison map sends the invariant equivariant chains
 `C^{S¹}_{n-1}` to the invariant chains `C_n`, which Tau Ceti's partial complex has in that degree,
@@ -932,16 +941,16 @@ theorem partialVirtualComplexToAbsolute_comp_absolutePartialComparison :
   -- `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute_app`, as the library's is
   -- by `partialVirtualComplexToAbsolute_app`.
   have hS : 𝒮.partialVirtualComplexToAbsolute I hJB k =
-      (NatTrans.mappingConeInrShortComplex (𝒮.boundaryPartialComplexInclusion I hJB k)).f :=
+      NatTrans.mappingConeInr (𝒮.boundaryPartialComplexInclusion I hJB k) :=
     NatTrans.ext (funext (𝒮.partialVirtualComplexToAbsolute_app I hJB k))
   have hT : 𝒜.partialVirtualComplexToAbsolute k I hJB =
-      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialComplexInclusion k I hJB)).f :=
+      NatTrans.mappingConeInr (𝒜.boundaryPartialComplexInclusion k I hJB) :=
     NatTrans.ext (funext (𝒜.partialVirtualComplexToAbsolute_app k I hJB))
   rw [hS, hT]
   -- `π_*` is precomposition with the preimage functor (`TopCat.KPresheaf.pushforward`), so it
-  -- carries Tau Ceti's inclusion of the mapping cone to the whiskered inclusion.
-  exact (NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap _ _ _).trans
-    (congrArg _ (NatTrans.whiskerLeft_mappingConeInrShortComplex_f _).symm)
+  -- carries the inclusion `NatTrans.mappingConeInr` to the whiskered inclusion.
+  exact (NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ _).trans
+    (congrArg _ (NatTrans.whiskerLeft_mappingConeInr _ _).symm)
 
 variable {I}
 
@@ -1122,6 +1131,35 @@ theorem intervalDiagramTotalVertexι_comp_absoluteComparison :
         _ _ _ _ _).trans
       (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
         _ _ _ _ _)))
+
+/-- **The comparison maps commute with the restrictions from the relative to the absolute virtual
+complexes**: the restriction `virtualComplexToAbsolute` of the equivariant virtual complexes
+followed by the comparison map of the absolute complexes is the comparison map of the relative
+complexes followed by the pushforward along `π : X → X/S¹` of Tau Ceti's restriction
+`TauCeti.ImplicitAtlasWithBoundary.virtualComplexToAbsolute`. The four maps are built from maps of
+flag totals, and the square of interval diagrams under them is
+`partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram`. -/
+@[reassoc]
+theorem virtualComplexToAbsolute_comp_absoluteComparison :
+    𝒮.virtualComplexToAbsolute B k hΓ ≫ 𝒮.absoluteComparison B k hΓ =
+      𝒮.comparison B k hΓ ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.virtualComplexToAbsolute k hΓ B) := by
+  rw [virtualComplexToAbsolute_def, absoluteComparison_def, comparison_def,
+    ImplicitAtlasWithBoundary.virtualComplexToAbsolute_eq_intervalDiagramTotalMap]
+  -- The totals are typed as `virtualComplex` and `absoluteVirtualComplex`, which they are only by
+  -- definition, so `rw` cannot merge the maps of flag totals; the squares are pasted instead.
+  refine Eq.trans ?_ (Category.assoc _ _ _).symm
+  open TopCat.KPresheaf in
+  exact (intervalDiagramTotalMap_comp_assoc ..).symm.trans <|
+    (congrArg (intervalDiagramTotalMap _ · ≫ _)
+      (𝒮.partialVirtualDiagramToAbsolute_comp_absolutePartialComparisonDiagram B k hΓ)).trans <|
+    (intervalDiagramTotalMap_comp_assoc ..).trans <|
+    congrArg (_ ≫ ·) <|
+    (intervalDiagramTotalMap_comp_intervalDiagramTotalTruncIso_hom_assoc ..).trans <|
+    congrArg (_ ≫ ·) <|
+    intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom ..
 
 end Absolute
 
