@@ -12,6 +12,7 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Morrey
 public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
@@ -558,10 +559,6 @@ its continuous representatives (`pointEvalL`), and the smooth forms of `K i` are
 forms (`sobolevK`). -/
 def sobolevL (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p) :
     sobolevDomain E A p k d hkp →L[ℝ] ∀ i, zeroOneSobolevSections (A i) volume p k :=
-  -- Given directly: the search for the group structure of the Sobolev `(0,1)`-forms of the
-  -- pulled back bundles runs out of time.
-  letI (i : ι) : NormedAddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
-    Submodule.normedAddCommGroup _
   (ContinuousLinearMap.pi fun i ↦
     ((S.isRealCauchyRiemannOperator i).sobolevSuccL (A i) (S.contMDiffCovariantDerivativeOn i)
         volume p k ∘L
@@ -628,13 +625,6 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
   rw [sobolevL_apply, Submodule.coe_add, coe_sobolevK, hval,
     IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
     ← hκ, ← map_add, hsum]
-
--- The search for the group structures of the products of Sobolev spaces, and of the spaces of
--- Sobolev `(0,1)`-forms themselves, runs out of time; they are given directly.
-local instance : AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
-local instance (i : ι) : AddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
-  Submodule.addCommGroup _
-local instance : AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
 
 /-- **The Sobolev realization is Fredholm.** For finitely many components and nodes and
 `1 < p < ∞`, the Sobolev realization `sobolevL` of a splitting, from the node subspace of
