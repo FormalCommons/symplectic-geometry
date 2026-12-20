@@ -352,12 +352,12 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
     (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op V) ≫
         (orientationSheaf k N I').presheaf.germ V q hqV ≫
         (orientationSheafInteriorStalkIso k N I' ⟨q, hqI⟩).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (Subtype.val_injective.preimage_singleton (⟨q, hqI⟩ : I'.interior N)).subset
           (Module.finrank ℝ E) =
       (orientationSheaf k M I).presheaf.germ _ _ hpV ≫
         (orientationSheafInteriorStalkIso k M I p).hom ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (Subtype.val_injective.preimage_singleton p).subset (Module.finrank ℝ E) ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {q})
           (fun _ hx ↦ hf.injective ((Set.mem_singleton_iff.1 hx).trans hq.symm))
@@ -373,9 +373,9 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_app_germ_comp_localHomo
   have hloc : TauCeti.localHomologyMap (ModuleCat.of k k) fI.toContinuousMap
         (S := {p}) (T := {fI p}) (fun _ h ↦ Homeomorph.injective _ (Set.mem_singleton_iff.1 h))
         (Module.finrank ℝ E) ≫
-      TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
         (Subtype.val_injective.preimage_singleton (fI p)).subset (Module.finrank ℝ E) =
-      TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+      TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (Subtype.val_injective.preimage_singleton p).subset (Module.finrank ℝ E) ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) f (S := {p.val}) (T := {f p})
           (fun _ hx ↦ hf.injective (Set.mem_singleton_iff.1 hx)) (Module.finrank ℝ E) :=

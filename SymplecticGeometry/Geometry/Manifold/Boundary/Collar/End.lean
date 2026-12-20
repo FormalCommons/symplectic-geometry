@@ -364,9 +364,9 @@ theorem endMap_zero (x : (𝓡∂ (n + 1)).boundary W) : endMap c (0, x) = inclu
 
 /-- The retraction of `c.WithEnd` onto `W`: the identity on `W`, and `(s, x) ↦ x` for `s ≥ 0`. -/
 def retraction : C(c.WithEnd, W) :=
-  GluedAlong.desc c.interiorEndDiffeomorph.toHomeomorph ⟨Subtype.val, continuous_subtypeVal⟩
+  GluedAlong.desc c.interiorEndDiffeomorph.toHomeomorph (ContinuousMap.subtypeVal _)
     ⟨c.endRetract, c.continuous_endRetract⟩ fun q ↦ by
-      rw [ContinuousMap.coe_mk, ContinuousMap.coe_mk, Diffeomorph.coe_toHomeomorph,
+      rw [ContinuousMap.coe_mk, ContinuousMap.subtypeVal_apply, Diffeomorph.coe_toHomeomorph,
         interiorEndDiffeomorph_apply, interiorToEnd_val, endRetract_interiorToEndPt]
 
 private theorem retraction_interiorIncl (p : (𝓡∂ (n + 1)).interior W) :

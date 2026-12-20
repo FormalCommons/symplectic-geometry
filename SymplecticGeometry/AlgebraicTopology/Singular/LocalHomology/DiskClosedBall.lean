@@ -154,7 +154,7 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   have hι : IsOpenEmbedding (inclusion ball_subset_closedBall : U → closedBall _ 1) :=
     .inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal)
   set j : C(closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, EuclideanSpace ℝ (Fin (m + 1))) :=
-    ⟨Subtype.val, continuous_subtypeVal⟩
+    ContinuousMap.subtypeVal _
   have hpre : j ⁻¹' {0} ⊆ {inclusion ball_subset_closedBall c} := fun _ hw ↦ Subtype.ext hw
   have h1 : (localHomologyIsoOfIsOpenEmbedding R hι c (m + 1)).hom ≫
       localHomologyMap R j hpre (m + 1) =
@@ -174,7 +174,7 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
     refine PiLp.ext fun i ↦ ?_
     simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, TopPair.ofSubsetMap_fst_apply,
       ContinuousLinearEquiv.complZeroPairIso_hom_fst_apply, TopCat.hom_ofHom, j,
-      ContinuousMap.coe_mk, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
+      ContinuousMap.subtypeVal_apply, LinearIsometryEquiv.coe_toContinuousLinearEquiv,
       LinearIsometryEquiv.piLpCongrLeft_apply, Equiv.piCongrLeft'_apply]
     rw [diskBoundaryPairIsoClosedBall_hom_fst_apply, diskBoundaryPairToComplZero_fst_apply_ofLp,
       Equiv.ulift_symm_down]
@@ -191,8 +191,9 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   -- The inclusion `B → ℝᵐ⁺¹` is injective on local homology at the centre, since `U` is open in
   -- both.
   have hinj : Function.Injective (localHomologyMap R j hpre (m + 1)) := by
-    have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
-      (j := ⟨_, hι.continuous⟩) hι j U.isOpenEmbedding' c hpre (m + 1)
+    have : IsIso (localHomologyMap R j hpre (m + 1)) :=
+      isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp R
+        (j := ⟨_, hι.continuous⟩) hι j U.isOpenEmbedding' c hpre (m + 1)
     exact (ModuleCat.mono_iff_injective _).1 inferInstance
   refine hinj (h2.trans ?_)
   rw [HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,

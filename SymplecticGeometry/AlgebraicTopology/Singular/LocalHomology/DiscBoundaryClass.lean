@@ -92,7 +92,7 @@ theorem coe_closedBallComplToCircle_apply
 private abbrev R : ModuleCat.{0} ℤ := ModuleCat.of ℤ (ULift.{0} ℤ)
 
 /-- The inclusion of the closed unit disc into `ℂ`. -/
-private abbrev discVal : C(closedBall (0 : ℂ) 1, ℂ) := ⟨Subtype.val, continuous_subtypeVal⟩
+private abbrev discVal : C(closedBall (0 : ℂ) 1, ℂ) := ContinuousMap.subtypeVal _
 
 private abbrev discCenter : openDisc := ⟨0, mem_ball_self one_pos⟩
 
@@ -105,10 +105,10 @@ disc into `ℂ`, a map of pairs from the disc relative to its boundary circle to
 sends the relative fundamental class of the disc to the local orientation of `ℂ` at the origin
 selected by `Complex.orientation`. -/
 theorem localHomologyMap_fundamentalClassRel_closedBall
-    (h : (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : ℂ) 1, ℂ)) ⁻¹' {0} ⊆
+    (h : (ContinuousMap.subtypeVal _ : C(closedBall (0 : ℂ) 1, ℂ)) ⁻¹' {0} ⊆
       range (inclusion (ball_subset_closedBall : ball (0 : ℂ) 1 ⊆ closedBall 0 1))) :
     localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ))
-        (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : ℂ) 1, ℂ)) h 2
+        (ContinuousMap.subtypeVal _ : C(closedBall (0 : ℂ) 1, ℂ)) h 2
         ((complexHomologicalOrientation
             (⟨ball (0 : ℂ) 1, isOpen_ball⟩ : Opens ℂ)).fundamentalClassRel
           Complex.finrank_real_complex

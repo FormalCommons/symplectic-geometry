@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import Mathlib.Topology.Sets.Opens
+public import TauCeti.Topology.Sets.Opens.SubtypeVal
 
 /-!
 # Open sets of an open subspace
@@ -33,15 +33,15 @@ variable {X : Type*} [TopologicalSpace X]
 /-- Two open sets `U` and `V` of `X`, read as open sets of the subspace `U ⊔ V` (their preimages
 under the inclusion `U ⊔ V → X`), cover `U ⊔ V`. -/
 theorem comap_val_sup_comap_val_eq_top (U V : Opens X) :
-    Opens.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(↥(U ⊔ V), X)) U ⊔
-      Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ V = ⊤ := by
+    Opens.comap (U ⊔ V).subtypeVal U ⊔
+      Opens.comap (U ⊔ V).subtypeVal V = ⊤ := by
   rw [← map_sup, eq_top_iff]
   exact fun x _ ↦ x.property
 
 /-- A family `V` of open sets of `X` with union `U`, read as open sets of the subspace `U` (their
 preimages under the inclusion `U → X`), covers `U`. -/
 theorem iSup_comap_val_eq_top {ι : Sort*} {U : Opens X} {V : ι → Opens X} (hU : ⨆ i, V i = U) :
-    ⨆ i, Opens.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)) (V i) = ⊤ := by
+    ⨆ i, Opens.comap U.subtypeVal (V i) = ⊤ := by
   rw [← map_iSup, hU, eq_top_iff]
   exact fun x _ ↦ x.property
 
@@ -51,7 +51,7 @@ indices. The inclusion `U → X` maps the intersection over `s` of the `V i`, re
 theorem image_val_iInf_comap_val {ι : Type*} {U : Opens X} {V : ι → Opens X}
     (hV : ∀ i, V i ≤ U) {s : Finset ι} (hs : s.Nonempty) :
     Subtype.val '' ((⨅ i ∈ s,
-      Opens.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, X)) (V i) : Opens U) : Set U) =
+      Opens.comap U.subtypeVal (V i) : Opens U) : Set U) =
       ⋂ i ∈ s, (V i : Set X) := by
   obtain ⟨j, hj⟩ := hs
   ext z

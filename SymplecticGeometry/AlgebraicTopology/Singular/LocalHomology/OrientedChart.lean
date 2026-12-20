@@ -309,8 +309,9 @@ theorem eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChar
           (fun h ↦ h₁.ne' (congrArg j (Set.mem_singleton_iff.1 h))))
         (ModuleCat.of ℤ (ULift.{0} ℤ)) 1 (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1) := by
   -- Near `x`, `j` is an open embedding, so it induces an isomorphism of local homology at `x`.
-  have := isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp (ModuleCat.of ℤ (ULift.{0} ℤ))
-    ⟨Subtype.val, continuous_subtypeVal⟩ hU.isOpenEmbedding_subtypeVal j hjU ⟨x, hxU⟩ hj 1
+  have : IsIso (localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) j hj 1) :=
+    isIso_localHomologyMap_singleton_of_isOpenEmbedding_comp _
+      (ContinuousMap.subtypeVal _) hU.isOpenEmbedding_subtypeVal j hjU ⟨x, hxU⟩ hj 1
   apply (ConcreteCategory.bijective_of_isIso (localHomologyMap _ j hj 1)).1
   rw [hc, map_neg, ← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
   -- Tau Ceti states the path class as `(cubeRelClass _ ≫ _).hom (ULift.up 1)`.

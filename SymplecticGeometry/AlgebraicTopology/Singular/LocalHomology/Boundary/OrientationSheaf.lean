@@ -283,7 +283,7 @@ theorem orientationSheafRelativeConeIso_hom_app_comp_germ (hE : Module.finrank �
       (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafInteriorStalkIso k M I x).hom ≫
         eqToHom (by rw [hE]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (S := {x}) (T := {x.val})
           (Subtype.val_injective.preimage_singleton x).subset (n + 1) := by
   have h : (orientationSheafRelativeConeIso k hE hI).hom.hom.app (op U) ≫
@@ -424,7 +424,7 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
         (orientationSheafInteriorStalkIso k M _
           ⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩).hom ≫
         eqToHom (by rw [hn]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (S := {⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩})
           (Subtype.val_injective.preimage_singleton
             (⟨c (z, CollarModel.half), hcI _ CollarModel.coe_half_pos⟩ :
@@ -535,7 +535,7 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
       ((orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ U x.val hxU ≫
         (orientationSheafInteriorStalkIso k M _ x).hom ≫
         eqToHom (by rw [hn]) ≫
-        TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        TauCeti.localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset (n + 1))
           s =
         TopPair.singularHomologyMap
@@ -762,13 +762,13 @@ theorem orientationSheafBoundaryMap_germ_homeomorph (hn : Module.finrank ℝ E =
           (hσV (IsCollar.apply_half_mem_collarSegment _ _)) ≫
         (orientationSheafInteriorStalkIso k M' _ ⟨_, hcI' _ CollarModel.coe_half_pos⟩).hom ≫
         eqToHom (by rw [h]) ≫
-        localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (Subtype.val_injective.preimage_singleton
             (⟨_, hcI' (e'.image D z', CollarModel.half) CollarModel.coe_half_pos⟩ :
               (f.halfSpaceModelWithCorners hf).interior M')).subset d =
       (orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.germ _ _ hpU ≫
         (orientationSheafInteriorStalkIso k M _ ⟨_, hpI⟩).hom ≫ eqToHom (by rw [h]) ≫
-        localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (Subtype.val_injective.preimage_singleton
             (⟨_, hpI⟩ : (f.halfSpaceModelWithCorners hf).interior M)).subset d ≫
         localHomologyMap (ModuleCat.of k k) e (S := {c (z', CollarModel.half)})

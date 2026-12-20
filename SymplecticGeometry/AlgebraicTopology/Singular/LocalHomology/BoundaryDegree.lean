@@ -159,7 +159,7 @@ theorem boundaryDegree_eq_zero_of_extend {u : C(↥((range ι)ᶜ : Set X), Circ
     (v : C(X, Circle)) (hv : ∀ z : ↥((range ι)ᶜ : Set X), v z = u z) :
     o.boundaryDegree hn hι hιf hf u = 0 := by
   have hu : TopCat.ofHom u =
-      (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+      (TopCat.ofHom (ContinuousMap.subtypeVal _) :
         TopCat.of ↥((range ι)ᶜ : Set X) ⟶ TopCat.of X) ≫ TopCat.ofHom v := by
     ext z
     exact congrArg _ (hv z).symm
@@ -313,7 +313,7 @@ theorem boundaryDegree_closedBallComplToCircle :
       Complex.finrank_real_complex (.inclusion _ (isOpen_ball.preimage continuous_subtypeVal))
       (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall
       closedBallComplToCircle = 1 := by
-  have hG : (⟨Subtype.val, continuous_subtypeVal⟩ : C(closedBall (0 : ℂ) 1, ℂ)) ⁻¹' {0} ⊆
+  have hG : (ContinuousMap.subtypeVal _ : C(closedBall (0 : ℂ) 1, ℂ)) ⁻¹' {0} ⊆
       range (inclusion (ball_subset_closedBall : ball (0 : ℂ) 1 ⊆ closedBall 0 1)) :=
     fun w hw ↦ ⟨⟨0, mem_ball_self one_pos⟩, Subtype.ext hw.symm⟩
   refine (TauCeti.complexHomologicalOrientation
@@ -322,7 +322,7 @@ theorem boundaryDegree_closedBallComplToCircle :
   · -- The boundary circle has norm `1`, where radial projection is the identity.
     have h := Circle.norm_coe (closedBallComplToCircle w)
     rw [coe_closedBallComplToCircle_apply] at h
-    simp only [ContinuousMap.coe_mk, h, inv_one, one_smul]
+    simp only [ContinuousMap.subtypeVal_apply, h, inv_one, one_smul]
     exact coe_closedBallComplToCircle_apply w
   · rw [localHomologyMap_fundamentalClassRel_closedBall, one_smul]
 

@@ -71,8 +71,8 @@ inclusion on `Z`. -/
 theorem exists_relCWComplex_homotopyEquiv_of_isPushout
     (hY : IsPushout (TopCat.ofHom (ContinuousMap.inclusion hAW))
       (TopCat.ofHom (ContinuousMap.inclusion hAT))
-      (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(W, Y)))
-      (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ : C(T, Y))))
+      (TopCat.ofHom (ContinuousMap.subtypeVal _ : C(W, Y)))
+      (TopCat.ofHom (ContinuousMap.subtypeVal _ : C(T, Y))))
     (hA : HasHomotopyExtensionProperty (range (ContinuousMap.inclusion hAW)))
     {Z : Set Y} [T2Space Z] (hZT : Z ⊆ T) (r : C(T, Z))
     (hr : ∀ z, r (ContinuousMap.inclusion hZT z) = z)

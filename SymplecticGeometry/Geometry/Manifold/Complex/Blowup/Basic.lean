@@ -747,12 +747,12 @@ end Manifold
 and `c.symm ∘ π` on the part of the model over the target of `c`, through `inr`. It sends the
 exceptional divisor to `p₀`. -/
 def blowdown : C(Blowup c, M) :=
-  GluedAlong.desc (gluingHomeomorph c) ⟨Subtype.val, continuous_subtypeVal⟩
+  GluedAlong.desc (gluingHomeomorph c) (ContinuousMap.subtypeVal _)
     ⟨fun y : modelOpens c ↦ c.symm (y : BlowupModel n).blowdown,
       c.continuousOn_symm.comp_continuous (continuous_blowdown.comp continuous_subtypeVal)
         fun y ↦ y.property⟩
     fun x ↦ by
-      rw [ContinuousMap.coe_mk, ContinuousMap.coe_mk, blowdown_gluingHomeomorph]
+      rw [ContinuousMap.coe_mk, ContinuousMap.subtypeVal_apply, blowdown_gluingHomeomorph]
       exact c.left_inv ((mem_puncturedSourceOpens c).1 x.property)
 
 /-- Off the exceptional divisor, the blowdown is the identity of `M \ {p₀}`. -/

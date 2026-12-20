@@ -413,9 +413,9 @@ be an open subset of `M` contained in `S`, whose inclusion into `S` is `C^n`. Th
 `V` that agrees with `Ψ` at each point of `U` is a symplectic frame of `ω` over `U`. -/
 theorem IsSymplecticFrameOn.of_pullback_subtypeVal {W : Type*} [NormedAddCommGroup W]
     [NormedSpace ℝ W] {σ : TauCeti.SymplecticForm W} {S : Set M} [ChartedSpace HN S]
-    {hι : ContMDiff I' I n (⟨Subtype.val, continuous_subtypeVal⟩ : C(S, M))}
+    {hι : ContMDiff I' I n (ContinuousMap.subtypeVal _ : C(S, M))}
     {Ψ : ∀ y : S, W ≃L[ℝ] V y}
-    (hΨ : (ω.pullback (⟨Subtype.val, continuous_subtypeVal⟩ : C(S, M)) hι).IsSymplecticFrameOn
+    (hΨ : (ω.pullback (ContinuousMap.subtypeVal _ : C(S, M)) hι).IsSymplecticFrameOn
       σ Set.univ Ψ)
     {U : TopologicalSpace.Opens M} (hUS : (U : Set M) ⊆ S)
     (hU : ContMDiff I I' n fun x : U ↦ (⟨x, hUS x.property⟩ : S)) {Φ : ∀ x, W ≃L[ℝ] V x}

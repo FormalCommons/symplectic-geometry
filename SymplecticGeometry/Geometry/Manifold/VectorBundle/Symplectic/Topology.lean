@@ -311,7 +311,7 @@ theorem exists_frameCoordinates_eq_frameCoordinates_mpullback_subtypeVal (x : U)
     ∃ (D : Opens M) (_ : (x : M) ∈ D) (hDU : (D : Set M) ⊆ U)
       (hD : (D : Set M) ⊆ (trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
         (fun y : M ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial M ℝ y) (x : M)).baseSet)
-      (hD' : (D.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M)) : Set U) ⊆
+      (hD' : (D.comap (ContinuousMap.subtypeVal _ : C(U, M)) : Set U) ⊆
         (trivializationAt (EB [⋀^Fin 2]→L[ℝ] ℝ)
           (fun y : U ↦ TangentSpace I y [⋀^Fin 2]→L[ℝ] Trivial U ℝ y) x).baseSet),
       ∀ (ω : ContMDiffTwoForm I ⊤ EB (TangentSpace I (M := M))) (z : M) (hz : z ∈ D),
@@ -337,7 +337,7 @@ theorem exists_frameCoordinates_eq_frameCoordinates_mpullback_subtypeVal (x : U)
       y ∈ t ∧ y ∈ eU.baseSet ∧ (y : M) ∈ eM.baseSet := by
     obtain ⟨⟨h₁, h₂⟩, h₃⟩ := (hDs' y).1 hy
     exact ⟨h₁, h₂, h₃⟩
-  have hD' : (D.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, M)) : Set U) ⊆ eU.baseSet :=
+  have hD' : (D.comap (ContinuousMap.subtypeVal _ : C(U, M)) : Set U) ⊆ eU.baseSet :=
     fun y hy ↦ (hsub y (Opens.mem_comap.1 (SetLike.mem_coe.1 hy))).2.1
   have hDU : (D : Set M) ⊆ U := SetLike.coe_subset_coe.2 (Opens.imageVal_le _)
   have hD : (D : Set M) ⊆ eM.baseSet := fun z hz ↦

@@ -98,7 +98,7 @@ private theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_of_eq
       (fst (TopCat.of P) (TopCat.of Q) ⁻¹' ({0}ᶜ : Set (TopCat.of P)))).singularCohomology R k M r)
     (ha : TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (B := {x | x.val.1 ≠ 0})
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+          (TopCat.ofHom (ContinuousMap.subtypeVal _) :
             TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of P ⊗ TopCat.of Q)
           fun _ hw ↦ hw) r a' =
       TopPair.singularCohomologyMap
@@ -144,7 +144,7 @@ private theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap_of_eq
   let ι : TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of (TotalSpace P E) :=
     TopCat.ofHom ⟨e.localChart c S, (isOpenEmbedding_localChart hS hSc hSe).continuous⟩
   let j : TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of P ⊗ TopCat.of Q :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
+    TopCat.ofHom (ContinuousMap.subtypeVal _)
   have hιU : MapsTo ι UW (zeroSectionCompl P E) :=
     (localChart_preimage_zeroSectionCompl hSe).superset
   have hιV : MapsTo ι VW
@@ -234,7 +234,7 @@ theorem localChartLocalHomologyIso_hom_comp_singularRelativeCap (hS : IsOpen S)
       (fst (TopCat.of P) (TopCat.of Q) ⁻¹' ({0}ᶜ : Set (TopCat.of P)))).singularCohomology R k M r)
     (ha : TopPair.singularCohomologyMap
         (TopPair.ofSubsetMap (B := {x | x.val.1 ≠ 0})
-          (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩ :
+          (TopCat.ofHom (ContinuousMap.subtypeVal _) :
             TopCat.of (univ ×ˢ S : Set (P × Q)) ⟶ TopCat.of P ⊗ TopCat.of Q)
           fun _ hw ↦ hw) r a' =
       TopPair.singularCohomologyMap

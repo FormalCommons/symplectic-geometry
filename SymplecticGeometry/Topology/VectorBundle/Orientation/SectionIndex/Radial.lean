@@ -145,7 +145,7 @@ theorem sectionIndex_eq_degree_sphereCone (hn : finrank ℝ E = 2) (hG : finrank
       sphereCone_eq_zero_iff_of_ne_zero (f := u ∘ Circle.homeomorphSphere.symm) fun _ ↦ hu _,
       mul_eq_zero, or_iff_right]
     exact Complex.ofReal_ne_zero.2 hr.ne'
-  let g : C(ball, ℂ) := F.comp ⟨Subtype.val, continuous_subtypeVal⟩
+  let g : C(ball, ℂ) := F.comp (ContinuousMap.subtypeVal _)
   have hg : ∀ w, g w = c (f w) := fun w ↦
     (hF w).trans (congrArg _ (hf w).symm)
   -- In the frame `w ↦ σ (f w)` along `ψ`, the local index of `s` is the local index of `g`.

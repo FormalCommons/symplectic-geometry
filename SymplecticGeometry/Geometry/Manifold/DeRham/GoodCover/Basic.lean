@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.Instances.Icc
+public import TauCeti.Topology.Sets.Opens.SubtypeVal
 import TauCeti.Geometry.Manifold.ContMDiff.LineMap
 import SymplecticGeometry.Geometry.Manifold.IsManifold.ChartBall
 import SymplecticGeometry.Topology.Sets.Opens.Comap
@@ -294,7 +295,7 @@ open subsets of `U`, form a finite good cover of `U`. -/
 theorem isFiniteGoodCover_comap_of_convex {ι : Type*} [Finite ι] {U : Opens E}
     {V : ι → Opens E} (hV : ∀ i, Convex ℝ (V i : Set E)) (hU : ⨆ i, V i = U) :
     IsFiniteGoodCover 𝓘(ℝ, E)
-      fun i ↦ Opens.comap (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, E)) (V i) := by
+      fun i ↦ Opens.comap U.subtypeVal (V i) := by
   refine ⟨Opens.iSup_comap_val_eq_top hU, fun s hs hne ↦ ?_⟩
   have himage := Opens.image_val_iInf_comap_val (fun i ↦ hU ▸ le_iSup V i) hs
   obtain ⟨z, hz⟩ := hne.image Subtype.val

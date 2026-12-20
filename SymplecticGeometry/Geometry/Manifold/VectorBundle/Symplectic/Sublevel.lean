@@ -90,7 +90,7 @@ theorem IsNondegenerate.exists_isSymplecticFrameOn_setOfPred_lt (hω : ω.IsNond
     obtain ⟨x, hx⟩ := hne
     exact ⟨⟨x, le_of_eq hx⟩, hx⟩
   -- Pull `ω` back to `S` and take a global frame there.
-  let ι : C(S, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  let ι : C(S, M) := ContinuousMap.subtypeVal _
   have hι : ContMDiff (𝓡∂ 2) I ((⊤ : ℕ∞) : WithTop ℕ∞) ι :=
     TauCeti.contMDiff_subtypeVal_scalarRegularSublevel hreg hn hm hf
   have := Pullback.contMDiffVectorBundle (E := V) (F := F) hι
