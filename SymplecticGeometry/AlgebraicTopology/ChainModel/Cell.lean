@@ -683,7 +683,7 @@ nonempty subsets `V` of `Fin (n + 1)`, ordered by inclusion; the stratum of a po
 of its weights, so that the closed stratum of `V` is the face spanned by `V`, triangulated by
 `simplex V`, of dimension `V.card - 1`. The body is exposed, and `implicit_reducible` so that
 `(simplex n).Idx` unfolds to `{V // V.Nonempty}` when implicit arguments are unified: then the
-`simplex_*` lemmas and Mathlib's lemmas on subtypes apply to faces written as `⟨V, hV⟩`. -/
+`simplex_*` lemmas on strata, such as `simplex_dim`, apply to faces written as `⟨V, hV⟩`. -/
 @[expose, implicit_reducible]
 def simplex (n : ℕ) : PLCell.{0} where
   carrier := Convexity.StdSimplex ℝ (Fin (n + 1))
