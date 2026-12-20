@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase
+public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.Staircase.Basic
 import Mathlib.Tactic.LinearCombination
 import SymplecticGeometry.Data.Fin.Finset
 import SymplecticGeometry.Data.Finset.Sort

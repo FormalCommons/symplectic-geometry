@@ -1,0 +1,279 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Symplectic.StableMap.Thickening
+public import Mathlib.Data.Finset.Pi
+
+/-!
+# Restricting a thickened map to a subset of its data
+
+For finite sets `A ⊆ B` of thickening data, a `B`-thickened map `x` whose vectors vanish at the
+data of `B \ A` restricts to an `A`-thickened map `x.restrict h hx`
+(`SymplecticGeometry.StableMap.ThickenedMap.restrict`): it keeps the curve, the map and the
+parameter, and for each datum of `A` the vector, the marking, the point of the base and the
+isomorphism to the fibre of `x`. The thickened equation still holds, since the terms of the data
+of `B \ A` vanish (`SymplecticGeometry.StableMap.Datum.pullback_zero`). This is the map of
+thickened maps under Pardon's footprint maps ([Pardon2016], Definition 9.2.4).
+
+* `ThickenedMap.restrictHom`: an arrow of thickened maps gives an arrow of their restrictions,
+  with the same isomorphism of curves; it is functorial, so isomorphic thickened maps have
+  isomorphic restrictions (`ThickenedMap.isIsomorphic_restrict`).
+* `ThickenedMap.restrict_self` and `ThickenedMap.restrict_restrict`: restricting to all the data
+  is the identity, and restricting twice is restricting once; both are equalities.
+* `ThickenedMap.restrict_smul`: the restriction of `γ • x` is `Finset.restrict₂ h γ` acting on the
+  restriction of `x`, again an equality.
+* `ThickenedMap.homOfRestrictEnd`: when `A` is not empty, an endomorphism of the restriction is one
+  of `x`, with the same isomorphism of curves. Such an isomorphism fixes the points of the charts
+  of a datum of `A`, hence the points of the glued curve
+  (`ThickenedMap.chartPoint_eq_chartPoint_iff`), hence the points of the charts of every datum
+  of `B`. It is inverse to `ThickenedMap.restrictHom`, so the endomorphism monoids of `x` and of
+  its restriction are isomorphic (`ThickenedMap.endRestrictMulEquiv`), and `x` has finite
+  automorphism group exactly when its restriction has (`ThickenedMap.finite_aut_restrict_iff`).
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], Definition 9.2.4.
+-/
+
+public noncomputable section
+
+open scoped Manifold ContDiff
+open CategoryTheory TauCeti TauCeti.NodalGluing
+
+namespace SymplecticGeometry
+
+namespace StableMap
+
+namespace ThickenedMap
+
+variable {F H : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ F H} {M : Type} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] {g n : ℕ} {P : Type} {Jfam : P → SmoothAlmostComplexStructure I M}
+  {β : secondHomology M} {A B C : Finset (Datum I M g n)}
+
+/-- **The restriction of a thickened map** to a subset `A` of its data `B`, when its vectors vanish
+at the data of `B \ A`: the `A`-thickened map with the curve, the map and the parameter of `x`,
+and, at each datum of `A`, the vector, the marking, the point of the base and the isomorphism to
+the fibre of `x`. -/
+-- Exposed, as the action of the groups of the data is, so that the curve of the restriction is
+-- that of `x` in the types of its fields and arrows.
+@[expose] def restrict (h : A ⊆ B) (x : ThickenedMap Jfam β B)
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    ThickenedMap Jfam β A :=
+  { x.toSmoothNodalMap with
+    p := x.p
+    e := fun α ↦ x.e ⟨α, h α.property⟩
+    isTransverse := fun α ↦ x.isTransverse ⟨α, h α.property⟩
+    marking := fun α ↦ x.marking ⟨α, h α.property⟩
+    marking_point_inl := fun α ↦ x.marking_point_inl ⟨α, h α.property⟩
+    range_marking_point_inr := fun α ↦ x.range_marking_point_inr ⟨α, h α.property⟩
+    b := fun α ↦ x.b ⟨α, h α.property⟩
+    φ := fun α ↦ x.φ ⟨α, h α.property⟩
+    delbar_add_sum_eq_zero := fun z ↦ by
+      refine Eq.trans ?_ (x.delbar_add_sum_eq_zero z)
+      congr 1
+      refine Fintype.sum_of_injective (fun α : A ↦ (⟨α, h α.property⟩ : B))
+        (fun _ _ hαα' ↦ Subtype.ext (congrArg (fun α : B ↦ α.val) hαα')) _ _ ?_ fun _ ↦ rfl
+      intro α hα
+      have hαA : α.val ∉ A := fun hαA ↦ hα ⟨⟨α, hαA⟩, rfl⟩
+      simp only [hx α hαA, Datum.pullback_zero, map_zero] }
+
+section Fields
+
+variable (h : A ⊆ B) (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0)
+
+@[simp]
+theorem restrict_toSmoothNodalMap : (x.restrict h hx).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+theorem restrict_curve : (x.restrict h hx).curve = x.curve :=
+  (rfl)
+
+@[simp]
+theorem restrict_u : (x.restrict h hx).u = x.u :=
+  (rfl)
+
+@[simp]
+theorem restrict_p : (x.restrict h hx).p = x.p :=
+  (rfl)
+
+@[simp]
+theorem restrict_e (α : A) : (x.restrict h hx).e α = x.e ⟨α, h α.property⟩ :=
+  (rfl)
+
+@[simp]
+theorem restrict_marking (α : A) : (x.restrict h hx).marking α = x.marking ⟨α, h α.property⟩ :=
+  (rfl)
+
+@[simp]
+theorem restrict_b (α : A) : (x.restrict h hx).b α = x.b ⟨α, h α.property⟩ :=
+  (rfl)
+
+@[simp]
+theorem restrict_φ (α : A) : (x.restrict h hx).φ α = x.φ ⟨α, h α.property⟩ :=
+  (rfl)
+
+/-- The point that the restriction assigns to `z` in the chart of a datum of `A` is the point
+that `x` assigns to it. -/
+@[simp]
+theorem chartPoint_restrict (α : A) (z : Σ i, x.curve.X i) :
+    (x.restrict h hx).chartPoint α z = x.chartPoint ⟨α, h α.property⟩ z :=
+  -- The point of the base and the isomorphism of the restriction are those of `x`
+  -- (`restrict_b`, `restrict_φ`); the type of the isomorphism depends on the point, so these
+  -- lemmas cannot rewrite it, and the two sides of `chartPoint_def` are matched up to unfolding.
+  (chartPoint_def (x.restrict h hx) α z).trans (chartPoint_def x ⟨α, h α.property⟩ z).symm
+
+end Fields
+
+/-- Restricting to all the data is the identity. -/
+@[simp]
+theorem restrict_self (x : ThickenedMap Jfam β A) (hx : ∀ α : A, α.val ∉ A → x.e α = 0) :
+    x.restrict (subset_refl A) hx = x :=
+  (rfl)
+
+/-- Restricting twice is restricting once. -/
+@[simp]
+theorem restrict_restrict (hAB : A ⊆ B) (hBC : B ⊆ C) (x : ThickenedMap Jfam β C)
+    (hx : ∀ α : C, α.val ∉ B → x.e α = 0)
+    (hx' : ∀ α : B, α.val ∉ A → (x.restrict hBC hx).e α = 0) :
+    (x.restrict hBC hx).restrict hAB hx' =
+      x.restrict (hAB.trans hBC) fun α hα ↦ by
+        by_cases hαB : α.val ∈ B
+        · exact hx' ⟨α, hαB⟩ hα
+        · exact hx α hαB :=
+  (rfl)
+
+/-- **Restriction commutes with the action**: the restriction of `γ • x` is the restriction of
+`γ` to `A` acting on the restriction of `x`. -/
+theorem restrict_smul (h : A ⊆ B) (γ : (α : B) → α.val.Γ) (x : ThickenedMap Jfam β B)
+    (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    (γ • x).restrict h (fun α hα ↦ by simp [hx α hα]) =
+      Finset.restrict₂ (π := fun α : Datum I M g n ↦ α.Γ) h γ • x.restrict h hx :=
+  (rfl)
+
+/-! ### Arrows of restrictions -/
+
+variable {h : A ⊆ B} {x y z : ThickenedMap Jfam β B} {hx : ∀ α : B, α.val ∉ A → x.e α = 0}
+  {hy : ∀ α : B, α.val ∉ A → y.e α = 0} {hz : ∀ α : B, α.val ∉ A → z.e α = 0}
+
+variable (h hx hy) in
+/-- **An arrow of thickened maps restricts**: an arrow `x ⟶ y` gives an arrow between their
+restrictions to `A`, with the same isomorphism of curves. -/
+def restrictHom (f : x ⟶ y) : x.restrict h hx ⟶ y.restrict h hy :=
+  homMkOfAuxiliaryIso (by rw [restrict_p, restrict_p, p_eq_of_hom f])
+    (funext fun α ↦ by simp [e_eq_of_hom f])
+    (homToElements f).hom (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w)
+    fun α w ↦ (chartPoint_restrict h y hy α _).trans
+      ((chartPoint_map_hom_apply f ⟨α, h α.property⟩ w).trans (chartPoint_restrict h x hx α w).symm)
+
+@[simp]
+theorem homToElements_restrictHom_hom (f : x ⟶ y) :
+    (homToElements (restrictHom h hx hy f)).hom = (homToElements f).hom :=
+  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+
+@[simp]
+theorem restrictHom_id (x : ThickenedMap Jfam β B) (hx : ∀ α : B, α.val ∉ A → x.e α = 0) :
+    restrictHom h hx hx (𝟙 x) = 𝟙 (x.restrict h hx) :=
+  hom_ext (Functor.Elements.Hom.ext (by
+    rw [homToElements_restrictHom_hom, homToElements_id, homToElements_id]
+    -- The identity of `x.curve` is that of `(x.restrict h hx).curve` (`restrict_curve`); the
+    -- curve occurs in the type of the identity, so `restrict_curve` cannot rewrite it.
+    rfl))
+
+@[simp]
+theorem restrictHom_comp (f : x ⟶ y) (f' : y ⟶ z) :
+    restrictHom h hx hz (f ≫ f') = restrictHom h hx hy f ≫ restrictHom h hy hz f' :=
+  hom_ext (Functor.Elements.Hom.ext (by
+    simp only [homToElements_restrictHom_hom, homToElements_comp, Functor.Elements.comp_hom]
+    -- The left composite is taken between the curves of the restrictions, the right one between
+    -- `x.curve`, `y.curve` and `z.curve`; these are the same curves (`restrict_curve`), which
+    -- occur in the types of the arrows, so `restrict_curve` cannot rewrite them.
+    rfl))
+
+/-- An arrow of thickened maps is determined by its restriction. -/
+theorem restrictHom_injective : Function.Injective (restrictHom (x := x) (y := y) h hx hy) :=
+  fun f f' hff' ↦ hom_ext (Functor.Elements.Hom.ext (by
+    rw [← homToElements_restrictHom_hom (h := h) (hx := hx) (hy := hy) f,
+      ← homToElements_restrictHom_hom (h := h) (hx := hx) (hy := hy) f', hff']))
+
+/-- Isomorphic thickened maps have isomorphic restrictions. -/
+theorem isIsomorphic_restrict (hxy : IsIsomorphic x y) :
+    IsIsomorphic (x.restrict h hx) (y.restrict h hy) :=
+  let ⟨e⟩ := hxy
+  ⟨(Groupoid.isoEquivHom _ _).symm (restrictHom h hx hy e.hom)⟩
+
+/-! ### Automorphisms of a restriction -/
+
+variable (hx) in
+/-- **An endomorphism of the restriction is one of the thickened map**, when `A` is not empty:
+its isomorphism of curves fixes the points of the charts of a datum of `A`, hence the points of
+the glued curve, hence the points of the charts of every datum of `B`. -/
+def homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ x.restrict h hx) : x ⟶ x :=
+  homMkOfAuxiliaryIso rfl rfl (homToElements f).hom
+    (funext fun w ↦ SmoothNodalMap.u_map_hom_apply (homToElements f) w) fun α w ↦ by
+      obtain ⟨a, ha⟩ := hA
+      have hw : x.chartPoint ⟨a, h ha⟩ (DFunLike.coe
+          (F := AuxiliaryIso 𝓘(ℂ) ∞ x.curve.marking x.curve.marking) (homToElements f).hom w) =
+          x.chartPoint ⟨a, h ha⟩ w :=
+        (chartPoint_restrict h x hx ⟨a, ha⟩ _).symm.trans
+          ((chartPoint_map_hom_apply f ⟨a, ha⟩ w).trans (chartPoint_restrict h x hx ⟨a, ha⟩ w))
+      exact (x.chartPoint_eq_chartPoint_iff α).mpr ((x.chartPoint_eq_chartPoint_iff _).mp hw)
+
+@[simp]
+theorem homToElements_homOfRestrictEnd_hom (hA : A.Nonempty)
+    (f : x.restrict h hx ⟶ x.restrict h hx) :
+    (homToElements (homOfRestrictEnd hx hA f)).hom = (homToElements f).hom :=
+  homToElements_homMkOfAuxiliaryIso_hom _ _ _ _ _
+
+@[simp]
+theorem restrictHom_homOfRestrictEnd (hA : A.Nonempty) (f : x.restrict h hx ⟶ x.restrict h hx) :
+    restrictHom h hx hx (homOfRestrictEnd hx hA f) = f :=
+  hom_ext (Functor.Elements.Hom.ext (by simp))
+
+@[simp]
+theorem homOfRestrictEnd_restrictHom (hA : A.Nonempty) (f : x ⟶ x) :
+    homOfRestrictEnd hx hA (restrictHom h hx hx f) = f :=
+  restrictHom_injective (restrictHom_homOfRestrictEnd hA _)
+
+variable (h hx) in
+/-- **The endomorphisms of a thickened map are those of its restriction**, when `A` is not empty:
+`restrictHom` is an isomorphism of monoids from `End x` to `End (x.restrict h hx)`, with inverse
+`homOfRestrictEnd`. -/
+def endRestrictMulEquiv (hA : A.Nonempty) : End x ≃* End (x.restrict h hx) where
+  toFun f := .of (restrictHom h hx hx f.asHom)
+  invFun f := .of (homOfRestrictEnd hx hA f.asHom)
+  left_inv f := End.ext (homOfRestrictEnd_restrictHom hA f.asHom)
+  right_inv f := End.ext (restrictHom_homOfRestrictEnd hA f.asHom)
+  map_mul' f f' := End.ext (restrictHom_comp f'.asHom f.asHom)
+
+@[simp]
+theorem asHom_endRestrictMulEquiv (hA : A.Nonempty) (f : End x) :
+    (endRestrictMulEquiv h hx hA f).asHom = restrictHom h hx hx f.asHom :=
+  (rfl)
+
+@[simp]
+theorem asHom_endRestrictMulEquiv_symm (hA : A.Nonempty) (f : End (x.restrict h hx)) :
+    ((endRestrictMulEquiv h hx hA).symm f).asHom = homOfRestrictEnd hx hA f.asHom :=
+  (rfl)
+
+variable (h hx) in
+/-- **Restriction keeps the finiteness of the automorphism group**: if `A` is not empty, a
+thickened map has finite automorphism group exactly when its restriction to `A` has. -/
+theorem finite_aut_restrict_iff (hA : A.Nonempty) :
+    Finite (Aut (x.restrict h hx)) ↔ Finite (Aut x) := by
+  rw [(Aut.isoEquiv.trans ((Groupoid.isoEquivHom _ _).trans End.homEquiv.symm)).finite_iff,
+    (Aut.isoEquiv.trans ((Groupoid.isoEquivHom x x).trans End.homEquiv.symm)).finite_iff]
+  exact (endRestrictMulEquiv h hx hA).toEquiv.finite_iff.symm
+
+end ThickenedMap
+
+end StableMap
+
+end SymplecticGeometry
+
+end
