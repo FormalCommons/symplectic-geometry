@@ -58,6 +58,12 @@ relative cellular chains and the map of pairs of polyhedra in place of the absol
 * `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_naturality`: the
   identification carries the homology map of the relative chain map of `f` to the map of relative
   singular homology induced by `realizationPolyhedronPairMap f h h' hM hL`.
+* `TauCeti.homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom`: for
+  the pair `(L, ⊥)`, the identification composed with the homology map of the quotient map
+  `C(L) ⟶ C(L, ⊥)` is the comparison of the cellular homology of `|L|`, with its absolute CW
+  structure, with its singular homology. The two CW structures on `|L|`, with base `∅` and with
+  base `|⊥|`, which is empty too, are compared by the naturality of the cellular–singular
+  comparison for the identity of `|L|`.
 * `AbstractSimplicialComplex.realizationPolyhedronPairMap_id`,
   `AbstractSimplicialComplex.realizationPolyhedronPairMap_comp`: the maps of pairs of polyhedra
   respect identities and composites of simplicial maps.
@@ -104,6 +110,17 @@ theorem complexBasePair_realizationSubcomplexRelCWComplex :
     (TopPair.ofInclusion_congr _ _ (coe_realizationSubcomplex (K := K) L)
       (coe_realizationSubcomplex (K := K) M))
 
+/-- The pair of the absolute CW structure on the polyhedron of `L`, a subcomplex of `|K|`, and its
+empty base is the pair of polyhedra `(|L|, |⊥|)`: the polyhedron of `⊥` is empty too. -/
+theorem complexBasePair_realizationSubcomplex :
+    letI := realizationCWComplex K
+    complexBasePair (realizationSubcomplex K L : Set (Realization K)) =
+      realizationPolyhedronPair K (bot_le : ⊥ ≤ L) :=
+  letI := realizationCWComplex K
+  (complexBasePair_eq_ofInclusion _).trans
+    (TopPair.ofInclusion_congr _ _ (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+      (coe_realizationSubcomplex (K := K) L))
+
 end AbstractSimplicialComplex
 
 namespace TauCeti
@@ -142,6 +159,55 @@ theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom (n : ℕ) :
         eqToHom (congrArg (fun P : TopPair ↦ P.singularHomology (ModuleCat.of R R) n)
           (K.complexBasePair_realizationSubcomplexRelCWComplex h)) :=
   (rfl)
+
+/-- **The comparison for `(L, ⊥)` through the quotient map is the absolute comparison of `|L|`.**
+The homology map of the quotient map from the chains supported on `L` onto the relative chains
+of `(L, ⊥)`, followed by `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` for
+`(L, ⊥)`, is the homology map of the inverse of the identification
+`TauCeti.cellularChainComplexRealizationSubcomplexIso` of the cellular chains of the polyhedron of
+`L` (with its absolute CW structure, as a subcomplex of `|K|`) with the chains supported on `L`,
+followed by Tau Ceti's cellular–singular comparison `TauCeti.cellularSingularHomologyIso` for that
+structure and the identification of its pair with the pair of polyhedra `(|L|, |⊥|)`. -/
+@[reassoc]
+theorem homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom
+    (n : ℕ) :
+    letI := realizationCWComplex K
+    HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexπ (K := K) R L ⊥) n ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K R (bot_le : ⊥ ≤ L) n).hom =
+      HomologicalComplex.homologyMap (cellularChainComplexRealizationSubcomplexIso K R L).inv n ≫
+        (cellularSingularHomologyIso (realizationSubcomplex K L : Set (Realization K))
+          (ModuleCat.of R R) n).hom ≫
+        eqToHom (congrArg (fun P : TopPair ↦ P.singularHomology (ModuleCat.of R R) n)
+          (K.complexBasePair_realizationSubcomplex (L := L))) := by
+  let := realizationCWComplex K
+  have hchain := cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom K R
+    (bot_le : ⊥ ≤ L)
+  rw [← Iso.eq_comp_inv, Category.assoc, ← Iso.inv_comp_eq] at hchain
+  -- The bases of the two CW structures on `|L|`, the empty set and the polyhedron of `⊥`, are
+  -- both the polyhedron of `⊥`.
+  have hs : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
+      Set (Realization K)) = {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+    RelCWComplex.skeletonLT_zero_eq_base.trans
+      (by ext x; simp [PreAbstractSimplicialComplex.notMem_bot])
+  have hs' : (@RelCWComplex.skeletonLT _ _ _ (realizationSubcomplex K L : Set (Realization K)) _
+      (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L)) 0 : Set (Realization K)) =
+        {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+    (@RelCWComplex.skeletonLT_zero_eq_base _ _ _ _ _
+      (realizationSubcomplexRelCWComplex K (bot_le : ⊥ ≤ L))).trans
+      (coe_realizationSubcomplex (K := K) ⊥)
+  have hpair := TopPair.singularHomologyMap_comp_eqToHom_of_eq (R := ModuleCat.of R R)
+    hs (coe_realizationSubcomplex (K := K) L) hs' (coe_realizationSubcomplex (K := K) L)
+    (@complexBasePairMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K bot_le) _
+      (isCellular_id_realizationSubcomplexRelCWComplex K bot_le))
+    (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L))) (fun _ ↦ by
+      rw [complexBasePairMap_fst, TopPair.Hom.fst_id, ConcreteCategory.id_apply]
+      exact congrArg Subtype.val (ConcreteCategory.id_apply _)) n
+  rw [TopPair.singularHomologyMap_id, Category.comp_id] at hpair
+  rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
+    ← HomologicalComplex.homologyMap_comp_assoc, ← hchain,
+    HomologicalComplex.homologyMap_comp_assoc, cellularSingularHomologyIso_hom_naturality_assoc]
+  -- `hpair` is stated with other proofs of the equalities of pairs inside its `eqToHom`s.
+  exact _ ≫= _ ≫= hpair
 
 end TauCeti
 
