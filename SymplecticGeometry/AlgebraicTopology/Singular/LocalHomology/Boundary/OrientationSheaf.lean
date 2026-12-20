@@ -491,10 +491,9 @@ theorem exists_isCollar_boundary_of_mem_nhds (hn : Module.finrank ℝ E = n + 1)
       exact hx.ne' (hcB x h)
   refine ⟨D, c, hzD, hc, hDB,
     preimage_coe_mem_nhds_subtype.1 (hDo.mem_nhds (show z ∈ Subtype.val ⁻¹' D from hzD)), hcI,
-    ?_, hc.inter_collarSegment_subset_of_disjoint _
+    (IsCollar.collarSegment_subset_range c _).trans hcW,
+    hc.inter_collarSegment_subset_of_disjoint _
       (f.halfSpaceModelWithCorners hf).disjoint_interior_boundary hcI⟩
-  rw [IsCollar.collarSegment_def]
-  exact (image_subset_range _ _).trans hcW
 
 /-- **The boundary map of the orientation sheaf is induced by the connecting map of a triple.**
 Let `Q ⊆ P` be subsets of `M`, `α ∈ H_(n+1)(M, P; k)`, and `β ∈ H_n(∂M, B'; k)` for a subset
