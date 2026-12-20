@@ -47,6 +47,12 @@ subcomplexes.
 * `SymplecticGeometry.PLCell.span_singleton_eq_orientation_iff`: the generators of the
   orientation module.
 * `SymplecticGeometry.PLCell.finrank_orientation`: the orientation module is free of rank one.
+* `SymplecticGeometry.PLCell.mem_and_card_of_mem_support_toFinsetFinsupp_orientation`,
+  `SymplecticGeometry.PLCell.filter_toFinsetFinsupp_orientation`,
+  `SymplecticGeometry.PLCell.filter_toFinsetFinsupp_orientation_eq_zero`: a chain of the
+  orientation module of `s`, as a function on finite sets of vertices, is supported on the faces
+  of `s` with `X.dim s + 1` elements, so it vanishes on the faces of a stratum of smaller
+  dimension.
 * `SymplecticGeometry.PLCell.simplex_orientation`, `SymplecticGeometry.PLCell.circle_orientation`:
   the orientation modules of the standard simplex and of the model circle.
 * `SymplecticGeometry.PLCell.toFinsetFinsupp_orientationProd_tmul`: the value of
@@ -90,6 +96,38 @@ variable {X}
 theorem orientation_def (s : X.Idx) :
     X.orientation s = (X.subcomplex s).relativeTopCycles ℤ (X.dim s) :=
   (rfl)
+
+section Support
+
+open OrderedSimplicialChain Finset
+
+/-- Each set in the support of the function on finite sets of vertices of a chain `z` of the
+orientation module of `s` is a face of the subcomplex of `s` with `X.dim s + 1` elements. -/
+theorem mem_and_card_of_mem_support_toFinsetFinsupp_orientation {s : X.Idx} (z : X.orientation s)
+    {σ : Finset X.triangulation.ι} (hσ : σ ∈ (toFinsetFinsupp ℤ (X.dim s) z.val).support) :
+    σ ∈ X.subcomplex s ∧ #σ = X.dim s + 1 :=
+  mem_and_card_of_mem_support_of_mem_relativeTopCycles ((orientation_def s).le z.property) hσ
+
+/-- The function on finite sets of vertices of a chain `z` of the orientation module of `s` is
+supported on the faces of the subcomplex of `s`. -/
+theorem filter_toFinsetFinsupp_orientation {s : X.Idx} [DecidablePred (· ∈ X.subcomplex s)]
+    (z : X.orientation s) :
+    (toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex s) =
+      toFinsetFinsupp ℤ (X.dim s) z.val :=
+  filter_toFinsetFinsupp_of_mem_relativeTopCycles ((orientation_def s).le z.property)
+
+/-- The function on finite sets of vertices of a chain `z` of the orientation module of `s`
+vanishes on the faces of the subcomplex of a stratum `t` of smaller dimension: it is supported on
+sets with `X.dim s + 1` elements, and the faces of `t` have at most `X.dim t + 1`. -/
+theorem filter_toFinsetFinsupp_orientation_eq_zero {s t : X.Idx}
+    [DecidablePred (· ∈ X.subcomplex t)] (hdim : X.dim t < X.dim s) (z : X.orientation s) :
+    (toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex t) = 0 :=
+  (Finsupp.filter_eq_zero_iff _ _).mpr fun σ hσt ↦ Finsupp.notMem_support_iff.mp fun hσ ↦ by
+    have hσc := (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2
+    have := (X.isPseudomanifold t).isPure.card_le hσt
+    omega
+
+end Support
 
 /-- A chain of the orientation module of a stratum `s` spans it exactly when its coefficient on
 some top simplex of the subcomplex of `s` is a unit, that is `±1`. -/
@@ -147,7 +185,7 @@ def orientationProd (s : X.Idx) (t : Y.Idx) :
 is the signed staircase product of the functions of `z` and `w`. -/
 theorem toFinsetFinsupp_orientationProd_tmul {s : X.Idx} {t : Y.Idx} (z : X.orientation s)
     (w : Y.orientation t) :
-    toFinsetFinsupp ℤ (X.dim s + Y.dim t) (X.orientationProd Y s t (z ⊗ₜ w)).val =
+    toFinsetFinsupp ℤ ((X.prod Y).dim (s, t)) (X.orientationProd Y s t (z ⊗ₜ w)).val =
       SymplecticGeometry.staircaseProd (toFinsetFinsupp ℤ (X.dim s) z.val)
         (toFinsetFinsupp ℤ (Y.dim t) w.val) :=
   IsPseudomanifold.toFinsetFinsupp_relativeTopCyclesTensorEquiv_tmul _ _ z w

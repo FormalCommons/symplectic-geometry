@@ -82,7 +82,9 @@ and of their chains without fixing a sign.
   the incidence map of `X.prod Y` from `(s, t)` to `(u, t)` is `X.incidence ⊗ id`, and from
   `(s, t)` to `(s, v)` it is `(-1) ^ X.dim s • (id ⊗ Y.incidence)`; on pure tensors these are
   `SymplecticGeometry.PLCell.incidence_orientationProd_tmul_left` and
-  `SymplecticGeometry.PLCell.incidence_orientationProd_tmul_right`.
+  `SymplecticGeometry.PLCell.incidence_orientationProd_tmul_right`, both derived from
+  `SymplecticGeometry.PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`, the restricted
+  boundary formula of the shuffle product.
 
 ## References
 
@@ -381,37 +383,43 @@ open TensorProduct
 
 variable {Y : PLCell.{u}}
 
-/-- The function on finite sets of vertices of a chain `z` of the orientation module of `s` is
-supported on the faces of the subcomplex of `s`. -/
-theorem filter_toFinsetFinsupp_orientation [DecidablePred (· ∈ X.subcomplex s)]
-    (z : X.orientation s) :
-    (toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex s) =
-      toFinsetFinsupp ℤ (X.dim s) z.val :=
-  (Finsupp.filter_eq_self_iff _ _).mpr fun _ hσ ↦
-    (mem_and_card_of_mem_support_of_mem_relativeTopCycles ((orientation_def s).le z.property)
-      (Finsupp.mem_support_iff.mpr hσ)).1
-
-/-- The function on finite sets of vertices of a chain `z` of the orientation module of `s`
-vanishes on the faces of the subcomplex of a stratum `t` of smaller dimension: it is supported on
-sets with `X.dim s + 1` elements, and the faces of `t` have at most `X.dim t + 1`. -/
-theorem filter_toFinsetFinsupp_orientation_eq_zero [DecidablePred (· ∈ X.subcomplex t)]
-    (hdim : X.dim t < X.dim s) (z : X.orientation s) :
-    (toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex t) = 0 :=
-  (Finsupp.filter_eq_zero_iff _ _).mpr fun σ hσt ↦ Finsupp.notMem_support_iff.mp fun hσ ↦ by
-    have hσc := (mem_and_card_of_mem_support_of_mem_relativeTopCycles
-      ((orientation_def s).le z.property) hσ).2
-    have := (X.isPseudomanifold t).isPure.card_le hσt
-    omega
+open Classical in
+/-- As a function on finite sets of vertices, the image of `z ⊗ w` (`PLCell.orientationProd`)
+under the incidence map of `X.prod Y` from `(s, t)` to a stratum `(u, v)` below it is the
+restriction to the faces of `(u, v)` of the boundary formula
+`∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of the shuffle product
+(`SymplecticGeometry.flagFaceSum_staircaseProd`), with `f` and `g` the functions of `z` and `w`.
+Restricting a shuffle product to the faces of `(u, v)` is restricting its factors to the faces of
+`u` and of `v` (`PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`). -/
+theorem toFinsetFinsupp_incidence_orientationProd_tmul {s u : X.Idx} {t v : Y.Idx}
+    (h : ((u, v) : (X.prod Y).Idx) < (s, t))
+    (hdim : (X.prod Y).dim (s, t) = (X.prod Y).dim (u, v) + 1) (z : X.orientation s)
+    (w : Y.orientation t) :
+    toFinsetFinsupp ℤ ((X.prod Y).dim (u, v))
+        ((X.prod Y).incidence h hdim (X.orientationProd Y s t (z ⊗ₜ w))).val =
+      staircaseProd
+          ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
+            (· ∈ X.subcomplex u))
+          ((toFinsetFinsupp ℤ (Y.dim t) w.val).filter (· ∈ Y.subcomplex v)) +
+        (-1 : ℤ) ^ X.dim s • staircaseProd
+          ((toFinsetFinsupp ℤ (X.dim s) z.val).filter (· ∈ X.subcomplex u))
+          ((IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (Y.dim t) w.val)).filter
+            (· ∈ Y.subcomplex v)) := by
+  rw [toFinsetFinsupp_incidence, toFinsetFinsupp_orientationProd_tmul,
+    flagFaceSum_staircaseProd fun σ hσ ↦
+      (mem_and_card_of_mem_support_toFinsetFinsupp_orientation z hσ).2,
+    Finsupp.filter_add, Finsupp.filter_smul, prod_subcomplex_mk]
+  -- The vertex type of `X.prod Y` is `X.triangulation.ι ×ₗ Y.triangulation.ι` by definition
+  -- (`PLCell.prod` is exposed), but not syntactically.
+  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
 
 /-- The incidence map of the product cell `X.prod Y` from `(s, t)` to `(u, t)`, for strata
 `u < s` of `X` with `X.dim s = X.dim u + 1`, sends the product `z ⊗ w` of orientations
 (`PLCell.orientationProd`) to the product of the image of `z` under the incidence map of `X` and
 of `w`. With `f` and `g` the functions of `z` and `w`, this is the first term of the boundary
 formula `∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of the shuffle product
-(`SymplecticGeometry.flagFaceSum_staircaseProd`): restricting it to the faces of `(u, t)` is
-restricting the factors to the faces of `u` and of `t`
-(`PreAbstractSimplicialComplex.filter_mem_orderedProdLex_staircaseProd`), and `f` has no face
-on `u`. -/
+(`SymplecticGeometry.flagFaceSum_staircaseProd`), restricted to the faces of `(u, t)`
+(`PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`): `f` has no face on `u`. -/
 theorem incidence_orientationProd_tmul_left {s u : X.Idx} (hus : u < s)
     (hdim : X.dim s = X.dim u + 1) (t : Y.Idx) (z : X.orientation s) (w : Y.orientation t) :
     (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((u, t) : (X.prod Y).Idx))
@@ -420,19 +428,8 @@ theorem incidence_orientationProd_tmul_left {s u : X.Idx} (hus : u < s)
       X.orientationProd Y u t (X.incidence hus hdim z ⊗ₜ w) := by
   classical
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
-  have hf := toFinsetFinsupp_orientationProd_tmul z w
-  have hf' := toFinsetFinsupp_orientationProd_tmul (X.incidence hus hdim z) w
-  rw [toFinsetFinsupp_incidence]
-  -- The vertex type and the dimension of `(s, t)` in `X.prod Y` are those of the staircase
-  -- product by definition (`PLCell.prod` is exposed), but not syntactically.
-  erw [hf, hf']
-  rw [flagFaceSum_staircaseProd fun σ hσ ↦ (mem_and_card_of_mem_support_of_mem_relativeTopCycles
-      ((orientation_def s).le z.property) hσ).2, Finsupp.filter_add, Finsupp.filter_smul,
-    prod_subcomplex_mk]
-  -- As above, the vertex type of `X.prod Y` is `X.triangulation.ι ×ₗ Y.triangulation.ι` by
-  -- definition only.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
-  rw [filter_toFinsetFinsupp_orientation_eq_zero (t := u) (by omega) z,
+  rw [toFinsetFinsupp_incidence_orientationProd_tmul, toFinsetFinsupp_orientationProd_tmul,
+    filter_toFinsetFinsupp_orientation_eq_zero (t := u) (by omega) z,
     filter_toFinsetFinsupp_orientation w, map_zero, LinearMap.zero_apply, smul_zero, add_zero,
     toFinsetFinsupp_incidence]
 
@@ -442,7 +439,8 @@ theorem incidence_orientationProd_tmul_left {s u : X.Idx} (hus : u < s)
 under the incidence map of `Y`. With `f` and `g` the functions of `z` and `w`, this is
 the second term of the boundary formula `∂(f ⊠ g) = ∂f ⊠ g + (-1) ^ X.dim s • (f ⊠ ∂g)` of
 the shuffle product (`SymplecticGeometry.flagFaceSum_staircaseProd`), with the Koszul sign of
-moving the boundary past the first factor. -/
+moving the boundary past the first factor, restricted to the faces of `(s, v)`
+(`PLCell.toFinsetFinsupp_incidence_orientationProd_tmul`): `g` has no face on `v`. -/
 theorem incidence_orientationProd_tmul_right (s : X.Idx) {t v : Y.Idx} (hvt : v < t)
     (hdim : Y.dim t = Y.dim v + 1) (z : X.orientation s) (w : Y.orientation t) :
     (X.prod Y).incidence (s := ((s, t) : (X.prod Y).Idx)) (t := ((s, v) : (X.prod Y).Idx))
@@ -451,19 +449,9 @@ theorem incidence_orientationProd_tmul_right (s : X.Idx) {t v : Y.Idx} (hvt : v 
       (-1 : ℤ) ^ X.dim s • X.orientationProd Y s v (z ⊗ₜ Y.incidence hvt hdim w) := by
   classical
   refine Subtype.ext (toFinsetFinsupp_injective ?_)
-  have hf := toFinsetFinsupp_orientationProd_tmul z w
-  have hf' := toFinsetFinsupp_orientationProd_tmul z (Y.incidence hvt hdim w)
-  rw [toFinsetFinsupp_incidence, Submodule.coe_smul, map_zsmul]
-  -- The vertex type and the dimension of `(s, t)` in `X.prod Y` are those of the staircase
-  -- product by definition (`PLCell.prod` is exposed), but not syntactically.
-  erw [hf, hf']
-  rw [flagFaceSum_staircaseProd fun σ hσ ↦ (mem_and_card_of_mem_support_of_mem_relativeTopCycles
-      ((orientation_def s).le z.property) hσ).2, Finsupp.filter_add, Finsupp.filter_smul,
-    prod_subcomplex_mk]
-  -- As above, the vertex type of `X.prod Y` is `X.triangulation.ι ×ₗ Y.triangulation.ι` by
-  -- definition only.
-  erw [filter_mem_orderedProdLex_staircaseProd, filter_mem_orderedProdLex_staircaseProd]
-  rw [filter_toFinsetFinsupp_orientation_eq_zero (t := v) (by omega) w,
+  rw [Submodule.coe_smul, map_zsmul, toFinsetFinsupp_incidence_orientationProd_tmul,
+    toFinsetFinsupp_orientationProd_tmul,
+    filter_toFinsetFinsupp_orientation_eq_zero (t := v) (by omega) w,
     filter_toFinsetFinsupp_orientation z, map_zero, zero_add, toFinsetFinsupp_incidence]
 
 /-- Read through the product isomorphisms `PLCell.orientationProd`, the incidence map of
