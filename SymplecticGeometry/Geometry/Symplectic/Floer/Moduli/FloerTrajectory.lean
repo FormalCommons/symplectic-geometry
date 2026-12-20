@@ -9,6 +9,7 @@ public import SymplecticGeometry.AlgebraicTopology.Homotopy.Hurewicz.RiemannSphe
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Basic
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLine
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLineHamiltonian
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Iso
 public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
@@ -158,9 +159,9 @@ such that
 
 * on the cylinder `i`, the map `(s, t) ↦ u (D.cylinderPoint i (s, t))` is smooth and solves the
   Floer equation `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, written as the vanishing of
-  Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator` with `Ks = 0` and `Kt = -H_{ℓ i s, t}`: the
-  field `X_{H_t}` of the library is `ω.hamiltonianVectorField (-H_t)`, the convention of
-  `JHSimplex` and `DiscCappedOrbit`;
+  Tau Ceti's `TauCeti.SmoothTwoForm.floerOperator` with `Ks = 0` and `Kt = -H_{ℓ i s, t}`
+  (`σ.flowLineHamiltonian (ℓ i)`): the field `X_{H_t}` of the library is
+  `ω.hamiltonianVectorField (-H_t)`, the convention of `JHSimplex` and `DiscCappedOrbit`;
 * on every component `v` that is not a cylinder, the map `z ↦ u (D.spherePoint _ z)` from the
   Riemann sphere is smooth and pseudoholomorphic for `J_{ℓ i s}`, where `i = D.attachedIndex v` is
   the cylinder to which `v` is attached and `s` the first coordinate of its point of attachment;
@@ -190,7 +191,7 @@ structure Trajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0
   floerOperator_cylinder : ∀ i z, ω.floerOperator
     (fun z x ↦ (σ.J ((flowLine i).curve z.1)).toEndomorphism x)
     (fun _ _ ↦ 0)
-    (fun z ↦ -σ.H ((flowLine i).curve z.1) z.2)
+    (σ.flowLineHamiltonian (flowLine i))
     (fun z ↦ u (domain.cylinderPoint i z)) z = 0
   contMDiff_sphere : ∀ v (hv : v ∉ range domain.cylinders),
     ContMDiff 𝓘(ℝ, ℂ) I (⊤ : ℕ∞) fun z ↦ u (domain.spherePoint hv z)
@@ -275,12 +276,13 @@ theorem contMDiff_cylinderMap (i : Fin (x.domain.length + 1)) :
 
 /-- **The Floer equation on a cylinder.** The map of the cylinder `i` solves
 `∂ₛu + J_{ℓ i s}(u) (∂ₜu - X_{H_{ℓ i s, t}}(u)) = 0`, for the field
-`X_{H_t} = ω.hamiltonianVectorField (-H_t)`. -/
+`X_{H_t} = ω.hamiltonianVectorField (-H_t)`; the term `-H_{ℓ i s, t}` is
+`σ.flowLineHamiltonian (ℓ i) (s, t)`. -/
 theorem floerOperator_cylinderMap (i : Fin (x.domain.length + 1)) (z : ℝ × ℝ) :
     ω.floerOperator
       (fun z y ↦ (σ.J ((x.flowLine i).curve z.1)).toEndomorphism y)
       (fun _ _ ↦ 0)
-      (fun z ↦ -σ.H ((x.flowLine i).curve z.1) z.2)
+      (σ.flowLineHamiltonian (x.flowLine i))
       (x.cylinderMap i) z = 0 := by
   rw [cylinderMap_def]
   exact x.floerOperator_cylinder i z

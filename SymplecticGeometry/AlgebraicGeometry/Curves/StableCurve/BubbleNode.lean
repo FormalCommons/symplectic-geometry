@@ -482,6 +482,17 @@ theorem bubbleNodeData_snd_none : (C.bubbleNodeData f).snd none = some (C.data.s
   simpa only [sndPoint_def, toOptionSigma_fst] using
     congrArg Sigma.fst (C.sndPoint_bubbleNodeData_none f)
 
+/-- The only branches of `C.bubbleNode f` on the new sphere are `(some f, true)`, at its point
+`0`, and `(none, false)`, at its point `∞`. -/
+theorem fst_flagPoint_bubbleNodeData_eq_none_iff (q : Option C.Flag × Bool) :
+    (flagPoint (C.bubbleNodeData f) q).1 = none ↔ q = (some f, true) ∨ q = (none, false) := by
+  rw [flagPoint_bubbleNodeData]
+  obtain ⟨_ | g, _ | _⟩ := q
+  · simp [bubbleNodeFlagPoint]
+  · simp [bubbleNodeFlagPoint]
+  · simp [bubbleNodeFlagPoint]
+  · by_cases hg : g = f <;> simp [bubbleNodeFlagPoint, hg]
+
 /-! ### Special points and stability -/
 
 /-- **Each component of `C` keeps its special points in `C.bubbleNode f`.** -/
