@@ -20,6 +20,7 @@ import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
+import TauCeti.Geometry.Manifold.Complex.Analytic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Prod
 import TauCeti.Geometry.Manifold.Submersion.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Tangent.ProdMap
@@ -1002,6 +1003,15 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
   continuousConstSMulX
 
 variable {g n r : ℕ} (c : CurveChart g n r)
+
+/-- **The components of the normalization of a curve of a chart are real manifolds**, of every
+class `m`: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`), hence a smooth real
+surface, with the same charts. -/
+instance isManifold_real_fibre (b : c.B) (i : (c.fibre b).ι) (m : WithTop ℕ∞) :
+    IsManifold 𝓘(ℝ, ℂ) m ((c.fibre b).X i) := by
+  obtain ⟨_, _, _, _, _, _, -⟩ :=
+    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
+  exact IsManifold.restrictScalars_of_ne_zero m (by simp : (∞ : WithTop ℕ∞) ≠ 0) inferInstance
 
 /-- **The classifying map** of a chart: a point of the base goes to the class of the curve over
 it. -/
