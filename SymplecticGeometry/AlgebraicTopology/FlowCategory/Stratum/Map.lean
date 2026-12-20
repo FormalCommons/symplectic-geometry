@@ -25,14 +25,16 @@ that differ only by a transport along `SemiSSet.map_vertex`.
 * `Stratum.vertices_map`, `Stratum.cuts_map`: the vertices of `s.map f` are those of `s`, and its
   cut pairs are those of `s` with their generators transported, a vertex of `t.σ` read as one of
   `(t.map f).σ` through `Fin.cast` along `Triple.n_map`, so that both sides are well typed
-  without unfolding `(t.map f).n` to `t.n`.
+  without unfolding `(t.map f).n` to `t.n`; `Stratum.j_map`, `Stratum.a_map`, `Stratum.p_map`
+  say the same of each vertex, cut point and generator, their indices read through `Fin.cast`
+  along `Stratum.ℓ_map` and `Stratum.m_map`.
 * `Stratum.mapOrderIso f`: `Stratum.map f` as an order isomorphism, by `Stratum.le_iff`.
 * `Stratum.factor_map`, `Stratum.factors_map`: the factors of `s.map f` are the images under
   `Triple.map f` of those of `s`; `Stratum.codim_map` and `Stratum.map_top`.
 * `Stratum.map_merge`, `Stratum.map_addVertex`: `Stratum.map f` commutes with merging two
   adjacent factors and with adding a vertex; `Stratum.indexAbove_map`,
   `Stratum.addVertexIndex_map`: for an added vertex, the index of the first kept vertex above it
-  and that of the factor that receives it are unchanged.
+  and that of the factor that receives it are unchanged, read through `Fin.cast`.
 * `Stratum.Chain.map f`: the image of a chain of strata of `t` under `Stratum.map f`, a chain of
   strata of `t.map f` with the same steps; `Stratum.Chain.map_append`: it takes a concatenation
   of chains to the concatenation of their images.
@@ -203,7 +205,8 @@ lemma vertices_map :
     (s.map f).vertices = Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) '' s.vertices := by
   rw [vertices_def, vertices_def, ← Set.range_comp,
     ← (finCongr (congrArg (· + 1) (ℓ_map s).symm)).surjective.range_comp]
-  exact congrArg Set.range (funext s.j_map)
+  refine congrArg Set.range (funext fun k ↦ ?_)
+  rw [Function.comp_apply, Function.comp_apply, finCongr_apply, j_map]
 
 /-- A vertex of `t.σ`, read as one of `(t.map f).σ`, is a vertex of `s.map f` exactly when it is
 one of `s`. -/
@@ -312,7 +315,7 @@ lemma map_addVertex {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (by rw [cuts_map, cuts_addVertex, cuts_addVertex, cuts_map])
 
 /-- For a vertex `v` that `s` does not keep, the index of the first kept vertex above `v` is the
-same for `s.map f` as for `s`. -/
+same for `s.map f` as for `s`, read through `Fin.cast` along `ℓ_map`. -/
 lemma indexAbove_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (s.map f).indexAbove (s.cast_mem_vertices_map_iff.not.2 hv) =
       Fin.cast (congrArg (· + 1) (ℓ_map s).symm) (s.indexAbove hv) := by
@@ -322,7 +325,7 @@ lemma indexAbove_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
   exact s.j_lt_iff_lt_indexAbove hv k
 
 /-- The factor of `s.map f` that receives an added vertex `v` has the same index as the factor of
-`s` that receives it. -/
+`s` that receives it, read through `Fin.cast` along `m_map`. -/
 lemma addVertexIndex_map {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
     (s.map f).addVertexIndex (s.cast_mem_vertices_map_iff.not.2 hv) =
       Fin.cast (m_map s).symm (s.addVertexIndex hv) :=
