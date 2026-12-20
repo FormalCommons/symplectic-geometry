@@ -539,7 +539,8 @@ The properties of the Gromov topology, and the hypotheses. Imports
 - `CompactnessHypothesis Jfam g n β` and `GluingHypothesis Jfam g n β`
   (*Decisions*), with the boundary version of the product model when `P`
   is `unitInterval`, and the orientation part stated with the orientation
-  sheaves of *Virtual fundamental class* (`OrientationSheaf.lean`).
+  sheaves of *Virtual fundamental class*
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`).
 
 ### `Stabilization.lean`
 
@@ -647,7 +648,9 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
   nodal curves, and does not use the genus-zero trees.
 - ***Virtual fundamental class* (part 68).** The orientation sheaves of
   manifolds and the virtual orientation sheaf with its characterizing
-  isomorphisms on charts (`OrientationSheaf.lean`); the virtual
+  isomorphisms on charts
+  (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and
+  `Topology/ImplicitAtlas/OrientationSheaf.lean`); the virtual
   fundamental class, the union of two atlases with one index set, and the
   class's disjoint-union and cobordism properties (`VirtualClass/Basic.lean`,
   `Topology/ImplicitAtlas/Union.lean`, `VirtualClass/Properties.lean`).
@@ -675,7 +678,8 @@ In order; each names what it waits for.
    `delbar`, and 4, for the charts.
 7. `Thickening.lean`: the regular locus. Waits for 2 and 6.
 8. `Gromov.lean`. Waits for 7, for the regular loci of the gluing
-   hypothesis, and for `OrientationSheaf.lean` of
+   hypothesis, and for
+   `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` of
    *Virtual fundamental class* for the orientation part of the gluing
    hypothesis.
 9. `Stabilization.lean`. Waits for 3 and 7.

@@ -3490,6 +3490,31 @@ Palais1960.
   its latest arXiv version; and the plan.
 - **Issue:** #17335.
 
+### Symmetries of flow category diagrams obey the laws of an action
+
+- **Kind:** `difference`.
+- **Where:** `21FF4` *Flow category diagram*, statement `C7JTZ@1`, the
+  symmetries; [Pardon2016], Definition 7.2.1.
+- **Difference:** the plan asks, for an equivariant diagram, for
+  compatible maps from the flow space of $(\sigma,p,q)$ to that of
+  $(\sigma,hp,hq)$. This can be read as maps that only commute with the
+  product and face maps, one for each $h$, with no relation between the
+  maps of different elements of $H$. Pardon asks for an action of $H$ on
+  the flow module. The library takes Pardon's reading:
+  `SymplecticGeometry.FlowCategoryDiagram.IsEquivariant` asks that the
+  neutral element act as the identity and a sum as the composite
+  (`iso_zero`, `iso_add`), so that each map is an isomorphism of
+  `CompHaus`, besides the commutation with the product and face maps
+  (`iso_prod`, `iso_face`). It also asks that the maps carry the
+  stratification to the stratification (`stratum_iso`), which neither the
+  plan nor Pardon writes out. Under the weaker reading, a family of maps
+  that commute with the product and face maps but do not compose as an
+  action would make a diagram equivariant in the plan's sense and not in
+  the library's.
+- **Compared with:** [Pardon2016], the LaTeX source of the arXiv e-print
+  1309.2370v6, Definition 7.2.1; and the plan.
+- **Issue:** #19638.
+
 ### Homology groups of flow category diagrams use Pardon's chain models
 
 - **Kind:** `difference`.
