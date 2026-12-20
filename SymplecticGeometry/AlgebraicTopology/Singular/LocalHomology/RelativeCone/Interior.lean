@@ -18,7 +18,9 @@ Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary sub
 `k` a ring. The sheaf `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` on `M` is the sheaf of
 the K-sheaf `K ↦ H⁰(cone(C_(n + 1 - •)(N, N ∖ K) ⟶ C_(n + 1 - •)(M, M ∖ K)))`. This file
 identifies its restriction to the interior `M°` of `M` with the restriction of the orientation
-sheaf `orientationSheaf k M (𝓡∂ (n + 1))`.
+sheaf `orientationSheaf k M I`. Here `I : ModelWithCorners ℝ E H` is any model with
+`[ChartedSpace H M]`, `finrank ℝ E = n + 1` and `N ⊆ I.boundary M`, and `M°` is
+`I.interiorOpens M`; the model `𝓡∂ (n + 1)` is the case `I = 𝓡∂ (n + 1)`.
 
 A compact set `K ⊆ M°` does not meet `N`, which lies in the boundary, so the relative chains
 `C(N, N ∖ K) = C(N, N)` vanish (`SymplecticGeometry.relativeConeSupportOf_eq_empty_iff`). The
@@ -41,7 +43,7 @@ Excision along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identif
   any module `S`, as an isomorphism of K-sheaves with the orientation K-sheaf
   `TauCeti.orientationKSheaf S` of `M°`.
 * `SymplecticGeometry.relativeConeHomologyZeroSheafRestrictIso`: the restrictions to `M°` of
-  `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` and of `orientationSheaf k M (𝓡∂ (n + 1))`
+  `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` and of `orientationSheaf k M I`
   are isomorphic. The lemma
   `SymplecticGeometry.relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict` computes it on
   sections: the component on a compact `L` of the image of a section over an open `V ⊇ L` of `M°`
@@ -51,18 +53,18 @@ Since the orientation sheaf is the pushforward from `M°` of its restriction the
 isomorphism extends to a morphism on all of `M`:
 
 * `SymplecticGeometry.relativeConeHomologyZeroSheafToOrientationSheaf`: the morphism from
-  `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` to `orientationSheaf k M (𝓡∂ (n + 1))`
+  `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` to `orientationSheaf k M I`
   that corresponds to `relativeConeHomologyZeroSheafRestrictIso` under the adjunction between
   restriction to `M°` and pushforward along `M° → M`
   (`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`): the unit of the adjunction
   followed by the pushforward of the isomorphism. Its restriction to `M°` is that isomorphism
   (`SymplecticGeometry.sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf`).
-* Over the open set `W = (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N` of the points of `M°` and
-  of `int N`, the image in `M` of the interior of `N` in `∂M`: outside `W` the stalks of the
-  cohomology sheaf vanish (`SymplecticGeometry.isZero_stalk_relativeConeHomologyZeroSheaf`), and
-  on `W` the comparison map is the restriction of the one above. Read through the identification
+* Over an open set `W` that contains `M°`, such as the set `M° ∪ int N` of the points of `M°`
+  and of the interior of `N` in `∂M` (outside of which the stalks of the cohomology sheaf vanish,
+  `SymplecticGeometry.isZero_stalk_relativeConeHomologyZeroSheaf`): the restriction of the
+  comparison map to `W`, read through the identification
   `SymplecticGeometry.orientationSheafRestrictIsoPushforward` of the restriction of the
-  orientation sheaf to `W` with its pushforward from `M°`, this restriction is the unit along
+  orientation sheaf to `W` with its pushforward from `M°`, is the unit along
   `M° → W` followed by the pushforward of `relativeConeHomologyZeroSheafRestrictIso`
   (`sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso`, for any
   open set containing `M°`).
@@ -71,9 +73,9 @@ For `N = ∅` the sheaf is the orientation sheaf of `M` relative to its boundary
 `SymplecticGeometry.orientationRelBoundarySheafRestrictIso`, the last isomorphism is an instance
 of `SymplecticGeometry.orientationSheafInteriorRestrictIsoOf`.
 
-`orientationSheaf` asks that `M`, the coefficients and the model space lie in one universe, and
-`EuclideanSpace ℝ (Fin (n + 1))` lies in `Type`; so the last two isomorphisms are stated for
-`M : Type`.
+`orientationSheaf` asks that `M`, the coefficients and the model space `E` lie in one universe
+`w`; the K-presheaf comparison `relativeConeHomologyZeroKPresheafPullbackIso` takes `E` in any
+universe.
 
 ## References
 
@@ -100,8 +102,8 @@ variable {n : ℕ} {M : Type w} [TopologicalSpace M]
   {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [ChartedSpace H M]
 
-/-- A compact subset of the interior of `M`, seen in `M`, does not meet a subset `N` of the
-boundary. -/
+/-- For a model `I` of `M`, a compact subset of the interior of `M`, seen in `M`, does not meet a
+subset `N` of the boundary. -/
 lemma disjoint_map_subtypeVal_interiorOpens (hN : N ⊆ I.boundary M)
     (K : Compacts (TopCat.of (I.interiorOpens M))) :
     Disjoint N (Compacts.coeOrderHom (TopCat.of M) (K.map Subtype.val continuous_subtypeVal)) := by
@@ -156,8 +158,9 @@ theorem isIso_relativeConeHomologyZeroInteriorInr (hN : N ⊆ I.boundary M) :
 variable [ChartedSpace (EuclideanHalfSpace (n + 1)) M] [T2Space M]
 
 /-- **The cohomology K-sheaf of the relative cone on the interior.** For a Hausdorff
-`(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and coefficients in a module
-`S`, the pullback to the interior `M°` of the K-sheaf `relativeConeHomologyZeroKSheaf S hN` is
+`(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a model `I` of `M` with
+`N ⊆ I.boundary M` and coefficients in a module `S`, the pullback to the interior
+`M° = I.interiorOpens M` of the K-sheaf `relativeConeHomologyZeroKSheaf S hN` is
 the local homology K-presheaf `K ↦ H_(n+1)(M°, M° ∖ K; S)` of `M°`. On a compact `K ⊆ M°`, the
 relative chains of `N` along `K` vanish, so the cohomology in degree `0` of the cone is that of
 `C_(n + 1 - •)(M, M ∖ K)`, which is `H_(n+1)(M, M ∖ K)`, and excision along `M° → M` identifies
@@ -238,7 +241,7 @@ def relativeConeHomologyZeroKSheafPullbackIso
     (TopCat.KSheaf.pullback (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
         C(I.interiorOpens M, M))) Subtype.val_injective).obj
         (relativeConeHomologyZeroKSheaf S hN) ≅
-      orientationKSheaf S (I.interior M) (E) :=
+      orientationKSheaf S (I.interior M) E :=
   ObjectProperty.isoMk _ (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN ≪≫
     eqToIso (by rw [orientationKSheaf_obj, hE]; rfl))
 
@@ -258,8 +261,9 @@ end KSheaf
 variable (k : Type w) [Ring k]
 
 /-- **The cohomology sheaf of the relative cone is the orientation sheaf on the interior.** For a
-Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and a ring `k`, the
-restrictions to the interior `M°` of the sheaf `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
+Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a ring `k` and a model
+`I` of `M` on a space of dimension `n + 1` with `N ⊆ I.boundary M`, the restrictions to the
+interior `M° = I.interiorOpens M` of the sheaf `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
 of the cohomology in degree `0` of the relative cone and of the orientation sheaf
 `orientationSheaf k M I` are isomorphic. The restriction of the first is the sheaf of
 the pullback of its K-sheaf (`TopCat.Sheaf.sheafEquivKSheafInverseSheafRestrictIso`), which is the
@@ -342,8 +346,9 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
 /-! ### The comparison map with the orientation sheaf on `M` -/
 
 /-- **The comparison map from the cohomology sheaf of the relative cone to the orientation
-sheaf.** For a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N` and a
-ring `k`, the morphism of sheaves on `M` from `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
+sheaf.** For a Hausdorff `(n + 1)`-manifold with boundary `M`, a tame boundary subset `N`, a
+ring `k` and a model `I` of `M` on a space of dimension `n + 1` with `N ⊆ I.boundary M`, the
+morphism of sheaves on `M` from `relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN`
 to `orientationSheaf k M I` that corresponds, under the adjunction between
 restriction to the interior `M°` and pushforward along `M° → M`
 (`TopologicalSpace.Opens.sheafRestrictPushforwardAdjunction`), to the isomorphism

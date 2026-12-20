@@ -459,7 +459,7 @@ below serves both.
 
 **Models and universes.** `RelativeCone.lean` states the K-sheaf of the
 $H^0$ for `M` charted on `EuclideanHalfSpace (n + 1)`, in any universe.
-*Homotopy K-sheaves* compares its sheaf with the orientation sheaf only for
+*Homotopy K-sheaves* compared its sheaf with the orientation sheaf only for
 `M : Type` and the model `𝓡∂ (n + 1)`: `relativeConeHomologyZeroSheafRestrictIso`
 over $M^\circ$ (`RelativeCone/Interior.lean`), the morphism over
 $W=M^\circ\cup\operatorname{int}N$ of #18613 and the isomorphism
@@ -544,7 +544,8 @@ lines; the issues may move a declaration to the file of its topic.
    $M^\circ$ of $\mathcal G$ and of `orientationSheaf k M I`, the morphism
    $\mathcal G|_W\to\mathfrak o|_W$, and the isomorphism
    $\mathcal G|_W\cong\mathfrak o|_W$, with their lemmas. Their proofs do
-   not change: the interior is transported along the hypothesis. Waits for
+   not change. The first two, over $M^\circ$ = `I.interiorOpens M`, take
+   `N ⊆ I.boundary M` in place of the equality of interiors. Waits for
    #18613 and #18615.
 5. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
    `orientationSheafRelativeConeIso : orientationSheaf k M I ≅ 𝒢`, the

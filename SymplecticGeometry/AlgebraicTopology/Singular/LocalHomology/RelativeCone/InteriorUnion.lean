@@ -13,11 +13,16 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.
 
 Let `M` be a Hausdorff `(n + 1)`-manifold with boundary, `N` a tame boundary subset of `M`, `k` a
 ring, `𝒢 = relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` the sheaf of the cohomology in
-degree `0` of the relative cone, and `𝔬 = orientationSheaf k M I`. Let
+degree `0` of the relative cone, and `𝔬 = orientationSheaf k M I` for a model
+`I : ModelWithCorners ℝ E H` with `[ChartedSpace H M]`, `finrank ℝ E = n + 1` and
+`I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M`, such as `I = 𝓡∂ (n + 1)`. Let
 `W = (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N` be the open set of the points of the interior
 `M°` and of the interior `int N` of `N` in `∂M`. This file shows that the comparison map
 `SymplecticGeometry.relativeConeHomologyZeroSheafToOrientationSheaf : 𝒢 ⟶ 𝔬` restricts to an
-isomorphism `𝒢|_W ≅ 𝔬|_W`.
+isomorphism `𝒢|_W ≅ 𝔬|_W`. The hypothesis on the interiors is used only to compare the interior
+`I.interiorOpens M`, over which `𝔬` is defined, with that of `𝓡∂ (n + 1)`, over which the
+stalks of `𝒢` are computed; it also gives `N ⊆ I.boundary M`
+(`ModelWithCorners.boundary_eq_of_interiorOpens_eq`).
 
 The comparison map is the unit `𝒢 ⟶ ι_* (𝒢|_M°)` of the adjunction between restriction to `M°`
 and pushforward along `ι : M° → M`, followed by an isomorphism
