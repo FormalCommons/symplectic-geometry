@@ -5,11 +5,13 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
+import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
 import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
@@ -35,7 +37,11 @@ in the chart by Tau Ceti's `TauCeti.mfderiv_eq_fderiv_comp_mfderiv_extChartAt`.
 For a map `h` from a normed space into the target of the extended chart at `x`, the differential
 of `(extChartAt I x).symm ∘ h` is the derivative of `h` followed by the differential of the
 inverse chart, which is invertible by Tau Ceti's `TauCeti.isInvertible_mfderiv_extChartAt_symm`;
-so it is injective where the derivative of `h` is.
+so it is injective where the derivative of `h` is. Over a model with boundary or corners, the
+inverse chart still has invertible differential at the chart image of an interior point of `M`:
+there the chart target is a neighbourhood, by Tau Ceti's
+`TauCeti.ModelWithCorners.extChartAt_target_mem_nhds_of_isInteriorPoint`, so the differential is
+the one within the target, which Mathlib's `isInvertible_mfderivWithin_extChartAt_symm` inverts.
 
 In the charts of the tangent bundles that Mathlib builds from base charts, the tangent map of
 `f : M → M'` reads as `(z, v) ↦ (f̃ z, Df̃(z) v)`, where
@@ -61,6 +67,9 @@ and `TangentBundle.mem_chart_source_iff`.
   normed space, differentiable at `x`, is the Fréchet derivative at `x` of its reading in the
   chart of the target. It is Tau Ceti's `MDifferentiableAt.fderiv_writtenInExtChartAt` with the
   chart of the source, which is the identity, unfolded.
+* `SymplecticGeometry.isInvertible_mfderiv_extChartAt_symm_of_isInteriorPoint`: the inverse
+  extended chart has invertible differential at the chart image of an interior point, over a
+  model of any kind.
 * `MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a
   normed space `E'`, the derivative of a map read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, within the
   range of the model, is its differential; the chart formulas are Tau Ceti's
@@ -128,6 +137,16 @@ theorem range_mvfderiv_eq_range_fderiv_comp_extChartAt_symm_of_mem_source [IsMan
   rw [show mvfderiv I f y = _ from
     TauCeti.mfderiv_eq_fderiv_comp_mfderiv_extChartAt hy hf, ← hL]
   exact LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr L.surjective)
+
+/-- On a `C¹` manifold over a model of any kind, the inverse of the extended chart at `x` has
+invertible differential at the chart image of an interior point `y` of its source. -/
+theorem isInvertible_mfderiv_extChartAt_symm_of_isInteriorPoint [IsManifold I 1 M]
+    (hy : y ∈ (extChartAt I x).source) (hint : I.IsInteriorPoint y) :
+    (mfderiv 𝓘(𝕜, E) I (extChartAt I x).symm (extChartAt I x y)).IsInvertible := by
+  rw [← mfderivWithin_of_mem_nhds (Filter.mem_of_superset
+    (TauCeti.ModelWithCorners.extChartAt_target_mem_nhds_of_isInteriorPoint one_ne_zero x hy hint)
+    (extChartAt_target_subset_range x))]
+  exact isInvertible_mfderivWithin_extChartAt_symm ((extChartAt I x).map_source hy)
 
 /-- On a boundaryless model, let `h` map a normed space `F` into the target of the extended chart
 at `x`. If `h` has injective derivative at `z`, then the map `w ↦ (extChartAt I x).symm (h w)`
