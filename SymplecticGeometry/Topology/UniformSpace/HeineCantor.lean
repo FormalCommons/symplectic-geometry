@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Topology.UniformSpace.HeineCantor
 
 /-!
@@ -21,11 +22,29 @@ Let `X` be a topological space, `K ⊆ X` compact and `g : ℝ × X → ℝ` con
   (`CompactSpace.uniformEquicontinuous_of_equicontinuous`).
 * `IsCompact.exists_mem_Ioo_forall_abs_sub_lt_of_continuousOn`: as a consequence, `g` stays
   uniformly close to its values on the side `{b} × K` over `[c, b] × K`, for some `c < b`.
+
+The same lemma `IsCompact.mem_uniformity_of_prod` gives a relative form of uniform convergence:
+
+* `IsCompact.tendstoUniformlyOn_nhdsWithin_of_continuousOn`: a family `f p` of functions on a
+  compact set `k`, continuous in `(p, x)` on `s × k`, tends to `f q` uniformly on `k` as `p`
+  tends to `q` within `s`. Its proof adapts that of Tau Ceti's
+  `Continuous.tendstoUniformlyOn_of_tendsto` to a family continuous only on `s × k`.
 -/
 
 public section
 
-open Set
+open Filter Set Topology
+
+/-- A family `f p` of functions on a compact set `k`, continuous in `(p, x)` on `s × k`, tends to
+`f q` uniformly on `k` as `p` tends to a point `q` of `s` within `s`. -/
+theorem IsCompact.tendstoUniformlyOn_nhdsWithin_of_continuousOn {α β γ : Type*}
+    [TopologicalSpace α] [TopologicalSpace β] [UniformSpace γ] {f : α → β → γ} {s : Set α}
+    {k : Set β} (hk : IsCompact k) (hf : ContinuousOn (Function.uncurry f) (s ×ˢ k)) {q : α}
+    (hq : q ∈ s) : TendstoUniformlyOn f (f q) (𝓝[s] q) k := by
+  intro u hu
+  obtain ⟨v, hv, hvu⟩ := hk.mem_uniformity_of_prod hf hq (symm_le_uniformity hu)
+  filter_upwards [hv] with p hp x hx
+  exact hvu p hp x hx
 
 variable {X : Type*} [TopologicalSpace X] {K : Set X} {a b : ℝ} {g : ℝ × X → ℝ}
 

@@ -342,11 +342,12 @@ theorem gluedCurveHomeomorph_contraction_addMark_marking_point
   rw [Function.Embedding.some_apply] at h'
   rw [h, h', Iso.gluedCurveHomeomorph_mk_marking_point]
 
-/-- **Forgetting the new mark on the space of stable curves.** The projection `proj h` that
-forgets the label `none` sends the point of `C.addMark x` to the point of `C`. -/
-theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
-    (h : 3 ≤ Fintype.card L) :
-    proj h ((C.addMark x).toModuli (hC.addMark x)) = C.toModuli hC := by
+/-- **Forgetting the new mark on the space of stable curves.** For a stable tree `C`, the
+projection `proj` that forgets the label `none` sends the point of `C.addMark x` to the point
+of `C`. -/
+theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data) :
+    proj (C.three_le_card_of_isStable hC) ((C.addMark x).toModuli (hC.addMark x)) =
+      C.toModuli hC := by
   ext q
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
 
@@ -392,7 +393,7 @@ of the tree `C.addMark x` with the new mark at `x`; this point lies over the poi
 (`proj_toModuli_addMark`). It is injective (`toFiber_injective`). -/
 def toFiber (hC : C.IsStable) (x : GluedCurve C.data) :
     proj (C.three_le_card_of_isStable hC) ⁻¹' {C.toModuli hC} :=
-  ⟨(C.addMark x).toModuli (hC.addMark x), proj_toModuli_addMark hC x _⟩
+  ⟨(C.addMark x).toModuli (hC.addMark x), proj_toModuli_addMark hC x⟩
 
 /-- The value of `toFiber`: the point of the tree with the new mark at `x`. -/
 @[simp]
