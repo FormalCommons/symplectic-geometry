@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Boundary.Triple
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChartComparison
 public import TauCeti.Topology.Homeomorph.SetCongr
+public import SymplecticGeometry.Topology.Category.TopPair
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
@@ -61,6 +62,8 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` writing it as
   `localHomologyCollarSuspensionIso` followed by the last two steps.
+* `TopPair.singularHomologyMap_ofSubsetComplSingletonSubtypeValMap`: the inclusion of pairs
+  `(Y, Y ∖ {q}) ⟶ (M, M ∖ {q})` of the third step induces `TauCeti.localHomologyMap`.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
   `SymplecticGeometry.CollarChartData.localHomologyIso_inv_coefficient_naturality`: its
   naturality in the coefficients.
@@ -83,6 +86,24 @@ noncomputable section
 open CategoryTheory Limits Metric Set Topology TauCeti
 
 universe w v u
+
+namespace TopPair
+
+/-- For a subset `Y` of `M` and a point `q` of `Y`, the inclusion of pairs
+`TopPair.ofSubsetComplSingletonSubtypeValMap q : (Y, Y ∖ {q}) ⟶ (M, M ∖ {q})` induces in homology
+the map `TauCeti.localHomologyMap` of local homology along the inclusion of `Y` into `M`. -/
+theorem singularHomologyMap_ofSubsetComplSingletonSubtypeValMap
+    {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+    {M : Type w} [TopologicalSpace M] {Y : Set M} (q : Y)
+    (h : ContinuousMap.subtypeVal Y ⁻¹' {(q : M)} ⊆ {q}) (k : ℕ) :
+    TopPair.singularHomologyMap (TopPair.ofSubsetComplSingletonSubtypeValMap q) R k =
+      localHomologyMap R _ h k := by
+  rw [localHomologyMap_def]
+  congr 1
+  exact TopPair.hom_ext_of_fst _ (by
+    rw [TopPair.ofSubsetComplSingletonSubtypeValMap_fst, TopPair.ofSubsetMap_fst])
+
+end TopPair
 
 namespace SymplecticGeometry
 

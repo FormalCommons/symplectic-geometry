@@ -48,7 +48,8 @@ For `k = 0` and the coefficients `e t`, the identity
 reading with the collar suspension of the boundary and brings in the sign `-1`, which comes from
 comparing the connecting map of the triple `(Y, Y \ {q}, Y \ c.segment)` with the one behind
 `closedStratumHomologyIso`. Last, the inclusion `(Y, Y \ {q}) ⟶ (M, M \ {q})` is the middle step
-of `localHomologyIso`. The proof does not use that `q` lies in the stratum `t`.
+of `localHomologyIso` (`TopPair.singularHomologyMap_ofSubsetComplSingletonSubtypeValMap`).
+The proof does not use that `q` lies in the stratum `t`.
 
 ## References
 
@@ -112,13 +113,6 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
   set α := stratifiedChainsAlongHom L d c.inter_segmentFamily_subset (fun _ ↦ {(p : M)})
     (fun _ _ _ ↦ inter_subset_right) c.inter_singleton_subset_segmentFamily h
   have : QuasiIso α := c.quasiIso_stratifiedChainsAlongHom_segmentFamily L d h
-  have hval : TopPair.singularHomologyMap
-      (TopPair.ofSubsetComplSingletonSubtypeValMap (c.collar (c.base, CollarModel.half))) R
-        (j + 1) = localHomologyMap R _ c.subtypeVal_preimage_subset (j + 1) := by
-    rw [localHomologyMap_def]
-    congr 1
-    exact TopPair.hom_ext_of_fst _ (by
-      rw [TopPair.ofSubsetComplSingletonSubtypeValMap_fst, TopPair.ofSubsetMap_fst])
   have T := c.homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap
     p L h hM (d := d) (k := 0) (by simp [htd]) j (e t htd)
   have P := c.homologyMap_stratifiedChainsAlongToCompl_segment_comp_map p L h hM hMd hpB htd e he
@@ -131,17 +125,16 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
     (fun _ _ ↦ inter_subset_right)
   rw [← cancel_epi (homologyMap α (j + 1)), ← homologyMap_comp, ← Category.assoc, N,
     Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom, ← Category.assoc,
-    homologyMap_comp, c.localHomologyIso_hom, ← hval, Preadditive.comp_neg]
+    homologyMap_comp, c.localHomologyIso_hom,
+    ← TopPair.singularHomologyMap_ofSubsetComplSingletonSubtypeValMap, Preadditive.comp_neg]
   rw [show homologyMap (TopPair.singularChainComplexMap _ R) (j + 1) =
       localHomologyRestriction R (singleton_subset_iff.2 c.mem_segment) (j + 1) by
         rw [localHomologyRestriction_def],
     ← c.localHomologyRestriction_segment_comp_localHomologyChartIso_hom R,
     localHomologyRestriction_def, reassoc_of% P]
-  -- `T` is stated in degree `j + 1 + 0`, which is `j + 1` only by unfolding `Nat.add`, so it is
-  -- applied with `erw` and the two sides are then closed by `rfl`
-  erw [reassoc_of% T]
-  simp only [Preadditive.neg_comp, Category.assoc]
-  rfl
+  simp only [Nat.add_zero] at T
+  rw [reassoc_of% T]
+  simp only [Preadditive.neg_comp, Category.assoc, α]
 
 end CollarChartData
 
