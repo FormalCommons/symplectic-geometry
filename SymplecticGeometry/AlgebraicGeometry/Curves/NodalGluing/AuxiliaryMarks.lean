@@ -39,6 +39,8 @@ merge.
 * `TauCeti.NodalGluing.Marking.withAuxiliary`: the marking with the same distinguished marks and
   the auxiliary marks moved to such a tuple. Moving them to where they are gives the marking back
   (`TauCeti.NodalGluing.Marking.withAuxiliary_point_comp_inr`).
+* `TauCeti.NodalGluing.AuxiliaryMarkedCurve.withAuxiliary`: a bundled curve with its auxiliary
+  marks moved to such a tuple.
 -/
 
 public section
@@ -256,6 +258,50 @@ theorem withAuxiliary_point_comp_inr (h : m.point ∘ Sum.inr ∈ m.auxiliaryPos
     m.withAuxiliary (m.point ∘ Sum.inr) h = m :=
   ext fun l ↦ by cases l <;> simp
 
+/-- Reading the moved auxiliary marks back as a tuple gives `x`. -/
+@[simp]
+theorem point_withAuxiliary_comp_inr : (m.withAuxiliary x hx).point ∘ Sum.inr = x :=
+  funext fun _ ↦ point_withAuxiliary_inr ..
+
+/-- Moving the auxiliary marks does not change where they may be moved: the distinguished marks
+and the flag points stay. -/
+@[simp]
+theorem auxiliaryPositions_withAuxiliary :
+    (m.withAuxiliary x hx).auxiliaryPositions = m.auxiliaryPositions := by
+  ext y
+  simp [mem_auxiliaryPositions_iff]
+
 end TauCeti.NodalGluing.Marking
+
+namespace TauCeti.NodalGluing.AuxiliaryMarkedCurve
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
+  {N R : Type*}
+
+/-- **A curve with its auxiliary marks moved** to a position `x` of its auxiliary marks: the
+nodal curve of `C`, with its distinguished marks, and with the auxiliary mark `j` at `x j`
+(`Marking.withAuxiliary`). -/
+@[expose]
+def withAuxiliary (C : AuxiliaryMarkedCurve I n N R) (x : R → Σ i, C.X i)
+    (hx : x ∈ C.marking.auxiliaryPositions) : AuxiliaryMarkedCurve I n N R :=
+  { C with marking := C.marking.withAuxiliary x hx }
+
+variable (C : AuxiliaryMarkedCurve I n N R)
+
+/-- The marks of the curve with its auxiliary marks moved are those of `Marking.withAuxiliary`. -/
+@[simp]
+theorem marking_withAuxiliary (x : R → Σ i, C.X i) (hx : x ∈ C.marking.auxiliaryPositions) :
+    (C.withAuxiliary x hx).marking = C.marking.withAuxiliary x hx :=
+  (rfl)
+
+/-- Moving the auxiliary marks of a curve to where they are gives the curve back. -/
+@[simp]
+theorem withAuxiliary_point_comp_inr
+    (h : C.marking.point ∘ Sum.inr ∈ C.marking.auxiliaryPositions) :
+    C.withAuxiliary (C.marking.point ∘ Sum.inr) h = C := by
+  simp [withAuxiliary]
+
+end TauCeti.NodalGluing.AuxiliaryMarkedCurve
 
 end

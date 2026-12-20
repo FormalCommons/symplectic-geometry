@@ -23,12 +23,12 @@ family that moves marks and leaves the complex structure alone; the universal un
 
 A chart need not be universal in this sense: pulled back along a smooth homeomorphism of its base
 whose inverse is not smooth, a chart is still a chart. So the data are given as structures and
-asked of the charts by the Deligne–Mumford hypothesis.
+asked of the charts by the Deligne–Mumford hypothesis. Two unfoldings at one point agree near
+the present position of the marks on every chart (`CurveChart.unfolding_eventuallyEq`), so this
+need not be asked.
 
 ## Main definitions
 
-* `SymplecticGeometry.CurveChart.remark c b x hx`: the curve over `b` with its auxiliary marks
-  moved to the tuple `x` (`TauCeti.NodalGluing.Marking.withAuxiliary`).
 * `SymplecticGeometry.CurveChart.Unfolding c b`: an unfolding of a chart at `b`: an open set `U`
   of positions of the auxiliary marks of the curve over `b` around their present position, a
   smooth map `base` from `U` to the base of the chart, and for each `x ∈ U` an arrow `iso x` from
@@ -40,13 +40,18 @@ asked of the charts by the Deligne–Mumford hypothesis.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis g n`: the properties of the
   Deligne–Mumford spaces assumed here: charts with unfoldings cover the stable curves, the
   classifying maps of all charts are open, `curveModuli g n 0` is compact and Hausdorff,
-  `curveModuli.forgetStabilize` is continuous, and two unfoldings of a chart at one point agree
-  near the present position of the marks.
+  and `curveModuli.forgetStabilize` is continuous.
 
 ## Main results
 
 * `SymplecticGeometry.CurveChart.Unfolding.base_center`: an unfolding at `b` sends the present
   position of the auxiliary marks to `b`.
+* `SymplecticGeometry.CurveChart.unfolding_eventuallyEq`: two unfoldings of any chart at one
+  point have the same base point and the same arrow near the present position of the auxiliary
+  marks. Uniqueness is not assumed: it follows from the finiteness of the group, the Hausdorff
+  total space, and the stabilizers being the automorphism groups of the fibres, through
+  `SymplecticGeometry.CurveChart.exists_smul_fibreHomeomorph_eq` and
+  `SymplecticGeometry.CurveChart.exists_smul_ne_of_ne_one`.
 * `SymplecticGeometry.StableMap.DeligneMumfordHypothesis.isOpenEmbedding_classifyQuotient`: under
   the Deligne–Mumford hypothesis, each chart induces a homeomorphism from the quotient of its base
   onto an open set of stable curves.
@@ -76,26 +81,6 @@ namespace CurveChart
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
-/-- **The curve over `b` with its auxiliary marks moved** to a position `x` of the auxiliary marks
-of `c.fibre b`: the nodal curve of `c.fibre b`, with its distinguished marks, and with the
-auxiliary mark `j` at `x j`. -/
-@[expose]
-def remark (b : c.B) (x : Fin r → Σ i, (c.fibre b).X i)
-    (hx : x ∈ (c.fibre b).marking.auxiliaryPositions) :
-    AuxiliaryMarkedCurve.{0, 0, 0} 𝓘(ℂ) ∞ (Fin n) (Fin r) where
-  ι := (c.fibre b).ι
-  Flag := (c.fibre b).Flag
-  X := (c.fibre b).X
-  data := (c.fibre b).data
-  marking := (c.fibre b).marking.withAuxiliary x hx
-
-/-- The marks of the remarked curve are those of `Marking.withAuxiliary`. -/
-@[simp]
-theorem remark_marking (b : c.B) (x : Fin r → Σ i, (c.fibre b).X i)
-    (hx : x ∈ (c.fibre b).marking.auxiliaryPositions) :
-    (c.remark b x hx).marking = (c.fibre b).marking.withAuxiliary x hx :=
-  (rfl)
-
 /-- **An unfolding of a chart of stable curves at a point `b` of its base**, for moving the
 auxiliary marks of the curve over `b` ([Pardon2016], §9.1).
 
@@ -121,13 +106,15 @@ structure Unfolding (b : c.B) where
     (c.fibre b).marking.auxiliaryPositions
   /-- The present position of the auxiliary marks is in `U`. -/
   center_mem : (c.fibre b).marking.point ∘ Sum.inr ∈ U
-  /-- The point of the base over which the remarked curve lies. -/
+  /-- The point of the base over which the curve with its auxiliary marks moved lies. -/
   base : U → c.B
   /-- The map `base` is smooth. -/
   contMDiff_base :
     ContMDiff (ModelWithCorners.pi fun _ : Fin r ↦ 𝓘(ℝ, ℂ)) 𝓘(ℝ, CurveChartModel g n r) ∞ base
-  /-- The arrow from the remarked curve to the curve over `base x`. -/
-  iso : ∀ x : U, c.remark b x (subset_auxiliaryPositions x.property) ⟶ c.fibre (base x)
+  /-- The arrow from the curve with its auxiliary marks moved to `x` to the curve over
+  `base x`. -/
+  iso : ∀ x : U,
+    (c.fibre b).withAuxiliary x (subset_auxiliaryPositions x.property) ⟶ c.fibre (base x)
   /-- At the present position of the auxiliary marks, `iso` is the identity, read in the total
   space of the family. -/
   fibreHomeomorph_iso_center : ∀ z,
@@ -208,6 +195,144 @@ def HasUnfoldings.unfolding {c : CurveChart g n r} (h : c.HasUnfoldings) (b : c.
     c.Unfolding b :=
   (h b).some
 
+/-! ### Unfoldings are unique near the present position of the marks -/
+
+/-- **An element of the group of a chart other than the identity moves a point of each fibre off
+the nodes**: some point of the normalization of the curve over `b`, not a flag point, has an
+image in the total space that `δ` moves. Otherwise `δ` would fix the points of the fibre off the
+nodes, hence the whole fibre, which they are dense in; then `δ` would lie in the stabilizer of `b`
+and induce the identity automorphism, so `δ = 1` by `CurveChart.bijective_stabilizerToAut`. -/
+theorem exists_smul_ne_of_ne_one (b : c.B) {δ : c.Γ} (hδ : δ ≠ 1) :
+    ∃ z ∉ flagPointSet (c.fibre b).data, δ • (c.fibreHomeomorph b (Quotient.mk _ z) : c.X) ≠
+      c.fibreHomeomorph b (Quotient.mk _ z) := by
+  by_contra! h
+  have hfix : ∀ p ∈ c.family.fibre b, δ • p = p := by
+    refine fun p hp ↦ closure_minimal (s := c.family.smoothLocus ∩ c.family.fibre b) ?_
+      (isClosed_eq (continuous_const_smul δ) continuous_id)
+      (c.family.fibre_subset_closure_smoothLocus_inter b hp)
+    rintro q ⟨hq, hqb⟩
+    obtain ⟨u, hu⟩ := (c.fibreHomeomorph b).surjective ⟨q, hqb⟩
+    obtain ⟨z, rfl⟩ := Quotient.exists_rep u
+    have hz : z ∉ flagPointSet (c.fibre b).data := by
+      rw [← preimage_nodeSet]
+      intro hz
+      rw [Set.mem_preimage, ← c.fibreHomeomorph_mem_nodes_iff, hu, c.family.nodes_def] at hz
+      exact hz hq
+    simpa [hu] using h z hz
+  have hδb : δ • b = b := by
+    obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
+    have := congrArg c.family.proj (hfix y hy)
+    rwa [c.proj_smul, c.family.mem_fibre_iff.mp hy] at this
+  have h₁ : c.stabilizerToAut b ⟨δ, hδb⟩ = c.stabilizerToAut b 1 := by
+    rw [map_one, c.stabilizerToAut_eq_iff]
+    intro z
+    simpa [AuxiliaryAut.one_def] using hfix _ (c.fibreHomeomorph b z).property
+  exact hδ (congrArg Subtype.val ((c.bijective_stabilizerToAut b).1 h₁))
+
+/-- **An arrow between two curves of a chart that fixes the total space is an identity**: if an
+arrow `f` from the curve over `b` to the curve over `b'` sends each point of the fibre over `b` to
+itself in the total space, then `b = b'` and `f` is the identity, read through `eqToHom`. -/
+theorem exists_eq_eqToHom_of_fibreHomeomorph {b b' : c.B} (f : c.fibre b ⟶ c.fibre b')
+    (hf : ∀ z, (c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) : c.X) =
+      c.fibreHomeomorph b z) :
+    ∃ h : b = b', f = eqToHom (congrArg c.fibre h) := by
+  obtain ⟨y, hy⟩ := c.family.nonempty_fibre b
+  obtain ⟨z, -⟩ := (c.fibreHomeomorph b).surjective ⟨y, hy⟩
+  have h : b' = b := by
+    have := congrArg c.family.proj (hf z)
+    rwa [c.family.mem_fibre_iff.mp (c.fibreHomeomorph b' _).property,
+      c.family.mem_fibre_iff.mp (c.fibreHomeomorph b z).property] at this
+  subst h
+  refine ⟨rfl, ?_⟩
+  rw [eqToHom_refl, AuxiliaryMarkedCurve.id_def]
+  exact c.aut_ext (e := f) (e' := AuxiliaryIso.refl ..) fun z ↦ by simpa using hf z
+
+namespace Unfolding
+
+variable {c} {b : c.B}
+
+/-- **The arrows of an unfolding move a point continuously**: for a point `z` of the normalization
+of the curve over `b`, not a flag point, the image of `iso x z` in the total space depends
+continuously on `x`. -/
+theorem continuous_fibreHomeomorph_iso (w : c.Unfolding b) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    Continuous fun x : w.U ↦
+      (c.fibreHomeomorph (w.base x) (Quotient.mk _ ((w.iso x).toIso z)) : c.X) := by
+  have key : (fun x : w.U ↦
+      (c.fibreHomeomorph (w.base x) (Quotient.mk _ ((w.iso x).toIso z)) : c.X)) =
+      fun x ↦ c.family.incl (c.normalizationLift (w.base x) ((w.iso x).toIso z)) :=
+    funext fun x ↦
+      (c.normalizationLift_spec _ ((Iso.apply_mem_flagPointSet_iff _ z).not.mpr hz)).1.symm
+  rw [key]
+  exact c.family.isOpenEmbedding_incl.continuous.comp
+    (w.contMDiffOn_normalizationLift_iso.continuousOn.comp_continuous
+      (continuous_id.prodMk continuous_const) fun _ ↦ ⟨trivial, hz⟩)
+
+end Unfolding
+
+/-- **Two unfoldings of a chart at one point agree near the present position of the auxiliary
+marks**: for positions `x` near it, they have the same base point and the same arrow to the curve
+over it, up to the `eqToHom` that the equality of base points gives.
+
+At a position `x` in both open sets, the second arrow after the inverse of the first is an arrow
+between the curves over the two base points, hence the action of some `δ` of the group
+(`CurveChart.exists_smul_fibreHomeomorph_eq`). At the present position both arrows are the
+identity, and each `δ ≠ 1` moves the image of some point `z_δ` off the flag points
+(`CurveChart.exists_smul_ne_of_ne_one`). The images of `z_δ` under both arrows depend continuously
+on `x` (`Unfolding.continuous_fibreHomeomorph_iso`) and the total space is Hausdorff, so near the
+present position no `δ ≠ 1` relates them; as the group is finite, only `δ = 1` is left there, and
+then `CurveChart.exists_eq_eqToHom_of_fibreHomeomorph` applies. -/
+theorem unfolding_eventuallyEq {b : c.B} (w w' : c.Unfolding b) :
+    ∀ᶠ x in 𝓝 ((c.fibre b).marking.point ∘ Sum.inr), ∃ (hx : x ∈ w.U) (hx' : x ∈ w'.U)
+      (h : w.base ⟨x, hx⟩ = w'.base ⟨x, hx'⟩),
+      w.iso ⟨x, hx⟩ ≫ eqToHom (congrArg c.fibre h) = w'.iso ⟨x, hx'⟩ := by
+  set W := w.U ⊓ w'.U
+  have h₀ : (c.fibre b).marking.point ∘ Sum.inr ∈ W :=
+    TopologicalSpace.Opens.mem_inf.mpr ⟨w.center_mem, w'.center_mem⟩
+  let i : W → w.U := fun y ↦ ⟨y, (TopologicalSpace.Opens.mem_inf.mp y.property).1⟩
+  let i' : W → w'.U := fun y ↦ ⟨y, (TopologicalSpace.Opens.mem_inf.mp y.property).2⟩
+  have hsep : ∀ δ : c.Γ, ∀ᶠ y in 𝓝 (⟨_, h₀⟩ : W), δ ≠ 1 → ∃ z,
+      δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) ≠
+        c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z)) := by
+    intro δ
+    by_cases hδ : δ = 1
+    · exact .of_forall fun _ h ↦ (h hδ).elim
+    obtain ⟨z, hz, hne⟩ := c.exists_smul_ne_of_ne_one b hδ
+    have h₁ : Continuous fun y : W ↦
+        δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) :=
+      ((w.continuous_fibreHomeomorph_iso hz).comp
+        (continuous_subtypeVal.subtype_mk _)).const_smul δ
+    have h₂ : Continuous fun y : W ↦
+        (c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z)) : c.X) :=
+      (w'.continuous_fibreHomeomorph_iso hz).comp
+        (continuous_subtypeVal.subtype_mk _)
+    refine Filter.eventually_of_mem ((isClosed_eq h₁ h₂).isOpen_compl.mem_nhds ?_)
+      fun y hy _ ↦ ⟨z, hy⟩
+    have e₁ := w.fibreHomeomorph_iso_center z
+    have e₂ := w'.fibreHomeomorph_iso_center z
+    exact fun h ↦ hne (by simp only [i, i', Set.mem_ofPred_eq] at h; rwa [e₁, e₂] at h)
+  have key : ∀ y : W, (∀ δ : c.Γ, δ ≠ 1 → ∃ z,
+      δ • (c.fibreHomeomorph (w.base (i y)) (Quotient.mk _ ((w.iso (i y)).toIso z)) : c.X) ≠
+        c.fibreHomeomorph (w'.base (i' y)) (Quotient.mk _ ((w'.iso (i' y)).toIso z))) →
+      ∃ h : w.base (i y) = w'.base (i' y),
+        w.iso (i y) ≫ eqToHom (congrArg c.fibre h) = w'.iso (i' y) := by
+    intro y hy
+    obtain ⟨δ, -, hδ⟩ := c.exists_smul_fibreHomeomorph_eq (inv (w.iso (i y)) ≫ w'.iso (i' y))
+    obtain rfl : δ = 1 := by
+      by_contra h
+      obtain ⟨z, hz⟩ := hy δ h
+      refine hz ?_
+      rw [hδ, Iso.gluedCurveHomeomorph_mk]
+      simp only [AuxiliaryIso.coe_toIso, AuxiliaryMarkedCurve.comp_def, ← Groupoid.inv_eq_inv,
+        AuxiliaryMarkedCurve.inv_def, AuxiliaryIso.trans_apply, AuxiliaryIso.symm_apply_apply]
+    obtain ⟨hb, he⟩ := c.exists_eq_eqToHom_of_fibreHomeomorph _ fun u ↦
+      ((one_smul c.Γ _).symm.trans (hδ u)).symm
+    exact ⟨hb, by rw [← he, IsIso.hom_inv_id_assoc]⟩
+  have hmap := W.isOpen.isOpenEmbedding_subtypeVal.map_nhds_eq ⟨_, h₀⟩
+  rw [← hmap]
+  exact Filter.eventually_map.2 ((Filter.eventually_all.2 hsep).mono fun y hy ↦
+    ⟨(TopologicalSpace.Opens.mem_inf.mp y.property).1,
+      (TopologicalSpace.Opens.mem_inf.mp y.property).2, key y hy⟩)
 end CurveChart
 
 /-- **The Deligne–Mumford hypothesis** for stable curves of genus `g` with `n` marks: properties
@@ -226,8 +351,6 @@ them needs the deformation theory of nodal curves ([Pardon2016], Definition 9.2.
 * The stable curves without auxiliary marks form a compact Hausdorff space.
 * For every `r`, when `2g + n > 2`, forgetting the auxiliary marks and stabilizing,
   `curveModuli.forgetStabilize : curveModuli g n r → curveModuli g n 0`, is continuous.
-* Two unfoldings of any chart at one point agree near the present position of the auxiliary
-  marks.
 
 The topology and the open-map clause concern all charts. They can hold because a chart's family
 has the local model of a smoothed node at each node (`NodalCurveFamily.exists_nodeChart`):
@@ -249,24 +372,6 @@ structure StableMap.DeligneMumfordHypothesis (g n : ℕ) : Prop where
   continuous. -/
   continuous_forgetStabilize : ∀ r (hr : 2 < 2 * g + n),
     Continuous (curveModuli.forgetStabilize (r := r) hr)
-  /-- **Two unfoldings of a chart at one point agree near the present position of the auxiliary
-  marks**: for positions `x` near it, they have the same base point, and the same arrow to the
-  curve over it, read in the total space of the family.
-
-  The reason to expect it: at a tuple `x` in both open sets, the second arrow after the inverse
-  of the first is an isomorphism between the curves over the two base points, so these lie in one
-  orbit of the group of the chart (`CurveChart.isIsomorphic_fibre_iff`), and up to an element of
-  the stabilizer (`CurveChart.bijective_fibreIso`) the isomorphism is the action of one element
-  `γ` of the group. At the present position both arrows are the identity, and an element other
-  than the identity moves some point of the fibre over `b`. Since the lifts of both arrows depend
-  continuously on `x` (`Unfolding.contMDiffOn_normalizationLift_iso`), the total space is
-  Hausdorff and the group is finite, only `γ = 1` remains near the present position. This clause
-  states the conclusion as an assumption. -/
-  unfolding_eventuallyEq : ∀ {r} (c : CurveChart g n r) {b : c.B} (w w' : c.Unfolding b),
-    ∀ᶠ x in 𝓝 ((c.fibre b).marking.point ∘ Sum.inr), ∃ (hx : x ∈ w.U) (hx' : x ∈ w'.U),
-      w.base ⟨x, hx⟩ = w'.base ⟨x, hx'⟩ ∧ ∀ z,
-        (c.fibreHomeomorph (w.base ⟨x, hx⟩) (Quotient.mk _ ((w.iso ⟨x, hx⟩).toIso z)) : c.X) =
-          c.fibreHomeomorph (w'.base ⟨x, hx'⟩) (Quotient.mk _ ((w'.iso ⟨x, hx'⟩).toIso z))
 
 namespace StableMap.DeligneMumfordHypothesis
 

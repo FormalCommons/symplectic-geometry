@@ -184,6 +184,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
   to it (`CurveChart.finite_auxiliaryAut_of_auxiliaryIso`).
 * `SymplecticGeometry.CurveChart.smul_fibreHomeomorph_of_mem_stabilizer`: an element of the
   stabilizer of `b` acts on the fibre over `b` by the automorphism `stabilizerToAut b γ`.
+* `SymplecticGeometry.CurveChart.exists_smul_fibreHomeomorph_eq`: every arrow from the curve over
+  `b` to the curve over `b'` acts on the total space as an element of the group sending `b` to `b'`.
 * `SymplecticGeometry.curveModuli.isOpen_iff`, `SymplecticGeometry.curveModuli.continuous_iff`:
   open sets of, and continuous maps out of, the stable curves are tested on the charts; in
   particular `SymplecticGeometry.CurveChart.continuous_classify`.
@@ -1096,6 +1098,24 @@ the homomorphism `stabilizerToAut b` is a bijection onto all of
 `TauCeti.NodalGluing.AuxiliaryAut`, whose automorphisms may permute the auxiliary marks. -/
 theorem bijective_stabilizerToAut (b : c.B) : Function.Bijective (c.stabilizerToAut b) :=
   c.bijective_fibreIso b
+
+/-- **Every arrow between two curves of a chart is the action of an element of its group**: for
+an arrow `f` from the curve over `b` to the curve over `b'`, some `δ : Γ` sends `b` to `b'` and
+acts on the fibre over `b` as `f` does. -/
+theorem exists_smul_fibreHomeomorph_eq {b b' : c.B} (f : c.fibre b ⟶ c.fibre b') :
+    ∃ δ : c.Γ, δ • b = b' ∧ ∀ z, δ • (c.fibreHomeomorph b z : c.X) =
+      c.fibreHomeomorph b' (f.toIso.gluedCurveHomeomorph z) := by
+  obtain ⟨γ, hγ⟩ := (c.isIsomorphic_fibre_iff b b').mp ⟨asIso f⟩
+  obtain ⟨σ, hσ⟩ := (c.bijective_stabilizerToAut b).2
+    (f ≫ inv (c.fibreIso γ b ≫ eqToHom (congrArg c.fibre hγ)) : c.fibre b ⟶ c.fibre b)
+  have hf : f = (c.stabilizerToAut b σ : c.fibre b ⟶ c.fibre b) ≫ c.fibreIso γ b ≫
+      eqToHom (congrArg c.fibre hγ) := by
+    rw [hσ, Category.assoc, IsIso.inv_hom_id, Category.comp_id]
+  refine ⟨γ * σ, by rw [mul_smul, MulAction.mem_stabilizer_iff.mp σ.property, hγ], fun z ↦ ?_⟩
+  rw [mul_smul, c.smul_fibreHomeomorph_of_mem_stabilizer, c.smul_fibreHomeomorph, hf,
+    AuxiliaryMarkedCurve.comp_def, AuxiliaryMarkedCurve.comp_def, AuxiliaryIso.toIso_trans,
+    AuxiliaryIso.toIso_trans, Iso.gluedCurveHomeomorph_trans, Iso.gluedCurveHomeomorph_trans,
+    Homeomorph.trans_apply, Homeomorph.trans_apply, c.coe_fibreHomeomorph_eqToHom hγ]
 
 /-- The isomorphism `stabilizerToAut b` from the stabilizer of `b` onto the automorphism group of
 the curve over `b`. -/
