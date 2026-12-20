@@ -246,6 +246,15 @@ theorem deriv_collaredSmoothTransition_pos {s : ℝ}
   rw [hd.deriv, mul_one]
   exact mul_pos (Real.smoothTransition.deriv_pos hs₀ hs₁) two_pos
 
+/-- The derivative of `collaredSmoothTransition` lies in `[0, 4]`. -/
+theorem deriv_collaredSmoothTransition_mem_Icc (s : ℝ) :
+    deriv collaredSmoothTransition s ∈ Set.Icc 0 4 := by
+  refine ⟨monotone_collaredSmoothTransition.deriv_nonneg, ?_⟩
+  have hd := (((hasDerivAt_id' s).const_mul 2).sub_const (1 / 2)).smoothTransition
+    |>.congr_of_eventuallyEq (Eventually.of_forall fun r ↦ collaredSmoothTransition_def r)
+  rw [hd.deriv, mul_one]
+  linarith [Real.smoothTransition.deriv_le_two (2 * s - 1 / 2)]
+
 /-- The derivative of the smooth lower truncation `a + τ((s - a) / (b - a)) (s - a)` is
 `τ'((s - a) / (b - a)) (s - a) / (b - a) + τ((s - a) / (b - a))`. -/
 theorem hasDerivAt_smoothLowerTruncation (a b s : ℝ) :
