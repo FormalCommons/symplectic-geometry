@@ -25,6 +25,12 @@ at `w`, the class of the other point vanishes, so the local orientation at `w` i
 `-sign (w 0)` times the class of the point `w`
 (`TauCeti.coe_diskBoundarySphereOrientation_zero_apply`): the sign `s 0` is `-1`.
 
+The proof adapts Tau Ceti's computation for the coordinate sphere `S⁰` in
+`TauCeti/AlgebraicTopology/Singular/CoordinateSphere.lean` to this sphere, with the same steps: the
+global step follows `TauCeti.reducedSingularHomologyι_coordinateSphereZeroClass`, and the local
+step follows `TauCeti.singularHomologyToLocalHomology_spherePlus_coordinateSphereZeroClass` and
+`TauCeti.singularHomologyToLocalHomology_sphereMinus_coordinateSphereZeroClass`.
+
 This is the boundary of the singular `1`-simplex running from `1` to `-1`, which is the sign
 that Tau Ceti records for the interval (`TauCeti.singularHomologyCubeBoundaryPairIso_one_inv`).
 
@@ -65,12 +71,12 @@ theorem diskBoundarySphereClass_zero (wplus wminus : sphere (0 : EuclideanSpace 
   -- Carried to `S`, the poles are the points with coordinates `1` and `-1`.
   have hp : (Homeomorph.ulift.{0, 0} (X := sphere (0 : EuclideanSpace ℝ (Fin 1)) 1))
       spherePlus = wplus :=
-    Subtype.ext (PiLp.ext fun i ↦ by
-      rw [Subsingleton.elim i 0, hplus]; exact spherePlus_down_apply_zero)
+    congrArg ULift.down (diskBoundary_one_ext.{0} (q := ULift.up wplus)
+      (spherePlus_down_apply_zero.{0}.trans hplus.symm))
   have hm : (Homeomorph.ulift.{0, 0} (X := sphere (0 : EuclideanSpace ℝ (Fin 1)) 1))
       sphereMinus = wminus :=
-    Subtype.ext (PiLp.ext fun i ↦ by
-      rw [Subsingleton.elim i 0, hminus]; exact sphereMinus_down_apply_zero)
+    congrArg ULift.down (diskBoundary_one_ext.{0} (q := ULift.up wminus)
+      (sphereMinus_down_apply_zero.{0}.trans hminus.symm))
   -- The boundary of the disc generator is the standard generator of reduced `H₀(S⁰)`, which is
   -- `[-e₀] - [e₀]`; the homeomorphism `ULift S ≃ₜ S` carries the poles to `w₋` and `w₊`.
   have key : ((singularHomologyDiskBoundaryPairIso (ModuleCat.of ℤ (ULift.{0} ℤ)) 1).inv ≫
@@ -110,10 +116,7 @@ theorem coe_diskBoundarySphereOrientation_zero_apply
     sphereMinus
   have hplus : (wplus : EuclideanSpace ℝ (Fin 1)) 0 = 1 := spherePlus_down_apply_zero
   have hminus : (wminus : EuclideanSpace ℝ (Fin 1)) 0 = -1 := sphereMinus_down_apply_zero
-  have hne : wminus ≠ wplus := fun h ↦ by
-    have := congrArg (fun x : sphere (0 : EuclideanSpace ℝ (Fin 1)) 1 ↦
-      (x : EuclideanSpace ℝ (Fin 1)) 0) h
-    norm_num [hplus, hminus] at this
+  have hne : wminus ≠ wplus := Homeomorph.ulift.injective.ne sphereMinus_ne_spherePlus
   rw [coe_diskBoundarySphereOrientation_apply, diskBoundarySphereClass_zero wplus wminus hplus
     hminus]
   -- As in `TauCeti.HomologicalOrientation.fundamentalClass_ofUnits`, the source of
