@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
+public import SymplecticGeometry.Topology.Sheaves.Stalks
 public import TauCeti.Topology.Sheaves.Functors
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
@@ -35,6 +36,17 @@ orientation K-sheaf of `N°`.
 `orientationSheafPushforwardIsoOfIsHomeomorph_hom_id` say that the transport respects composition
 and the identity. They follow from `orientationSheafPushforwardIso_hom_comp` and
 `orientationSheafPushforwardIso_hom_id`, through `orientationSheafPushforwardIso_congr`.
+
+At each point `x` of `M`, the transport induces an isomorphism
+`SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` from the stalk at `x` of the
+orientation sheaf of `M` to the stalk at `f x` of the orientation sheaf of `N`. It is the
+library's `TopCat.Presheaf.stalkIsoOfPushforwardIso` for the transport, which reads the stalk
+at `x` as the stalk at `f x` of the pushforward along `f` (`f` is inducing) and applies the
+transport there. Its germ lemma `germ_orientationSheafStalkIsoOfIsHomeomorph_hom` and its laws
+`orientationSheafStalkIsoOfIsHomeomorph_hom_id` and
+`orientationSheafStalkIsoOfIsHomeomorph_hom_comp` follow from the general ones for
+`TopCat.Presheaf.stalkIsoOfPushforwardIso` and from the identity and composition laws of the
+transport.
 
 ## References
 
@@ -194,5 +206,67 @@ theorem orientationSheafPushforwardIsoOfIsHomeomorph_hom_id
   -- and the `eqToHom`s below are between objects that agree only up to unfolding
   erw [orientationSheafPushforwardIso_hom_id, CategoryTheory.Functor.map_id, Category.id_comp,
     eqToHom_trans, eqToHom_refl]
+
+/-- For a homeomorphism `f : M → N` and a point `x` of `M`, the stalk at `x` of the orientation
+sheaf of `M` is isomorphic to the stalk at `f x` of the orientation sheaf of `N`: this is
+`TopCat.Presheaf.stalkIsoOfPushforwardIso` for `orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+def orientationSheafStalkIsoOfIsHomeomorph (f : C(M, N)) (hf : IsHomeomorph f) (x : M) :
+    (orientationSheaf k M I).presheaf.stalk x ≅ (orientationSheaf k N I').presheaf.stalk (f x) :=
+  TopCat.Presheaf.stalkIsoOfPushforwardIso (f := TopCat.ofHom f) hf.isInducing
+    ((TopCat.Sheaf.forget _ _).mapIso (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf)) x
+
+theorem orientationSheafStalkIsoOfIsHomeomorph_def (f : C(M, N)) (hf : IsHomeomorph f) (x : M) :
+    orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x =
+      TopCat.Presheaf.stalkIsoOfPushforwardIso (f := TopCat.ofHom f) hf.isInducing
+        ((TopCat.Sheaf.forget _ _).mapIso
+          (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf)) x :=
+  (rfl)
+
+/-- `orientationSheafStalkIsoOfIsHomeomorph` sends the germ at `x` of a section over the preimage
+`f⁻¹ V` of an open set `V` of `N` to the germ at `f x` of its image over `V` under
+`orientationSheafPushforwardIsoOfIsHomeomorph`. -/
+@[reassoc (attr := simp)]
+theorem germ_orientationSheafStalkIsoOfIsHomeomorph_hom (f : C(M, N)) (hf : IsHomeomorph f)
+    (V : Opens N) (x : M) (hx : f x ∈ V) :
+    (orientationSheaf k M I).presheaf.germ ((Opens.map (TopCat.ofHom f)).obj V) x hx ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom =
+      (orientationSheafPushforwardIsoOfIsHomeomorph k I I' f hf).hom.hom.app (Opposite.op V) ≫
+        (orientationSheaf k N I').presheaf.germ V (f x) hx := by
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def]
+  -- `exact`: the component of `(TopCat.Sheaf.forget _ _).mapIso` is that of the sheaf morphism
+  -- only by unfolding
+  exact TopCat.Presheaf.germ_stalkIsoOfPushforwardIso_hom (f := TopCat.ofHom f) _ _ V x hx
+
+/-- **The stalk isomorphism respects the identity.** The stalk isomorphism of the identity of `M`
+is the identity. -/
+@[simp]
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_id (hid : IsHomeomorph (ContinuousMap.id M))
+    (x : M) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I (ContinuousMap.id M) hid x).hom = 𝟙 _ := by
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def]
+  refine TopCat.Presheaf.stalkIsoOfPushforwardIso_hom_id (X := TopCat.of M) _ _ _ ?_ x
+  rw [Functor.mapIso_hom, orientationSheafPushforwardIsoOfIsHomeomorph_hom_id]
+  exact (TopCat.Sheaf.forget _ _).map_id _
+
+/-- **The stalk isomorphism respects composition.** For homeomorphisms `f : M → N` and
+`g : N → P`, the stalk isomorphism of `g ∘ f` at `x` is that of `f` at `x` followed by that of
+`g` at `f x`. -/
+@[reassoc]
+theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
+    [TopologicalSpace P] [T2Space P] {H'' : Type*} [TopologicalSpace H'']
+    (I'' : ModelWithCorners ℝ E H'') [ChartedSpace H'' P] (f : C(M, N)) (hf : IsHomeomorph f)
+    (g : C(N, P)) (hg : IsHomeomorph g) (x : M) :
+    (orientationSheafStalkIsoOfIsHomeomorph k I I'' (g.comp f) (hg.comp hf) x).hom =
+      (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
+        (orientationSheafStalkIsoOfIsHomeomorph k I' I'' g hg (f x)).hom := by
+  rw [orientationSheafStalkIsoOfIsHomeomorph_def, orientationSheafStalkIsoOfIsHomeomorph_def,
+    orientationSheafStalkIsoOfIsHomeomorph_def]
+  refine TopCat.Presheaf.stalkIsoOfPushforwardIso_hom_comp (f := TopCat.ofHom f)
+    (g := TopCat.ofHom g) _ _ _ _ _ _ ?_ x
+  rw [Functor.mapIso_hom,
+    orientationSheafPushforwardIsoOfIsHomeomorph_hom_comp k I I' I'' f hf g hg]
+  -- `exact`: the presheaf of the sheaf pushforward of a morphism is the presheaf pushforward of
+  -- its presheaf only by unfolding
+  exact (TopCat.Sheaf.forget _ _).map_comp _ _
 
 end SymplecticGeometry
