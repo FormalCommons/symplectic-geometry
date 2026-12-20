@@ -49,6 +49,9 @@ the projection is the Borel quotient map `SymplecticGeometry.circleBorel`
   `SymplecticGeometry.circleBorel.lineBundleProj`,
   `SymplecticGeometry.circleBorel.sphereBundleIncl`: the zero section, the projection and the
   inclusion of the unit circle bundle, as natural maps of pairs.
+* `SymplecticGeometry.circleBorel.lineBundlePairToThomPair`: when the subspace $Y'$ is empty, the
+  identity of $L_Y$ as a map of pairs from $(L_Y, \emptyset)$ to Tau Ceti's Thom pair
+  (`SymplecticGeometry.circleBorel.lineBundleSubset_eq_empty`).
 
 ## References
 
@@ -85,6 +88,16 @@ variable {P} in
 theorem mem_lineBundleSubset_iff {v : TotalSpace (ULift.{u} ℂ) (lineBundle P)} :
     v ∈ lineBundleSubset P ↔ v.proj ∈ baseSubset P :=
   Iff.rfl
+
+/-- When the subspace $Y'$ of `P` is empty, so is the part of the Borel line bundle over
+$B(Y')$. -/
+theorem lineBundleSubset_eq_empty [IsEmpty (CirclePair.forget.obj P).snd] :
+    lineBundleSubset P = ∅ :=
+  Set.eq_empty_of_forall_notMem fun v hv ↦ by
+    rw [mem_lineBundleSubset_iff, baseSubset_def] at hv
+    obtain ⟨x, hx, -⟩ := hv
+    obtain ⟨y, -⟩ := (mem_totalSubset_iff x).1 hx
+    exact isEmptyElim y
 
 variable {P}
 
@@ -197,6 +210,23 @@ theorem lineBundleProj_app_fst :
 theorem lineBundleProj_app_fst_apply (v : (lineBundlePair.obj P).fst) :
     TopPair.Hom.fst (lineBundleProj.app P) v = v.proj :=
   (ConcreteCategory.congr_hom (lineBundleProj_app_fst P) v).trans (thomPairProj_apply _ _ v)
+
+/-! ### The map to the Thom pair when the subspace is empty -/
+
+variable (P) in
+/-- **The pair of the Borel line bundle in the Thom pair**, when the subspace $Y'$ of `P` is
+empty: the identity of the total space of $L_Y$ is a map of pairs from $(L_Y, \emptyset)$ to
+Tau Ceti's Thom pair $(L_Y, L_Y \setminus 0)$ (`TauCeti.thomPair`). -/
+def lineBundlePairToThomPair [IsEmpty (CirclePair.forget.obj P).snd] :
+    lineBundlePair.obj P ⟶ thomPair (ULift.{u} ℂ) (lineBundle P) :=
+  TopPair.ofSubsetMap (𝟙 _) (by rw [lineBundleSubset_eq_empty]; exact Set.mapsTo_empty _ _)
+
+variable (P) in
+/-- On total spaces, `lineBundlePairToThomPair P` is the identity. -/
+@[simp]
+theorem lineBundlePairToThomPair_fst [IsEmpty (CirclePair.forget.obj P).snd] :
+    TopPair.Hom.fst (lineBundlePairToThomPair P) = 𝟙 _ :=
+  TopPair.ofSubsetMap_fst _ _
 
 /-- **The zero section followed by the projection is the identity** of the Borel pair
 $(B(Y), B(Y'))$. -/
