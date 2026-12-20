@@ -465,11 +465,10 @@ theorem segmentCofiberDesc_comp_eqToHom :
           (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero])) := by
   rw [segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_comp,
     homotopyCofiber.mapArrowHom_desc_ofEq]
-  ext n
-  rw [homotopyCofiber.desc_ofEq_f, homotopyCofiber.desc_ofEq_f, segmentTripleArrowHom_right]
-  exact congrArg (_ ≫ ·) (HomologicalComplex.congr_hom
-      (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
-        (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm n)
+  refine homotopyCofiber.desc_ofEq_congr _ _ ?_
+  rw [segmentTripleArrowHom_right]
+  exact (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
+    (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm
 
 /-- **The map at the collar point against the connecting map of the triple.** In a Hausdorff
 space, let `χ` be `segmentCofiberDesc`, from the homotopy cofiber of

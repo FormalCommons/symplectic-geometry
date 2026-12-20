@@ -30,8 +30,10 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
 ## Main definitions and results
 
 * `Triple.IsFactorConvex S`: the condition on `S` under which the extension by zero exists.
-  `Triple.isFactorConvex_of_forall_mem_factors`: it holds when `S` contains every factor of every
-  stratum of each of its triples.
+  `Triple.isFactorConvex_of_subset`: it holds when `S` contains the factors of the product maps
+  and the sources of the face maps into its triples whose sources lie in a set `U ⊇ S` closed
+  under these maps; hence `Triple.isFactorConvex_of_forall_mem_factors`: it holds when `S`
+  contains every factor of every stratum of each of its triples.
 * `PartialFlowModule P C S`: a flow module defined on the triples of `S`, with
   `PartialFlowModule.ext`, the restriction `PartialFlowModule.restrict` to a subset, and
   `FlowModule.toPartial`, the restriction of a flow module.
@@ -94,25 +96,40 @@ structure Triple.IsFactorConvex (S : Set (Triple P)) : Prop where
 
 namespace Triple
 
+/-- A criterion for factor-convexity relative to a set `U ⊇ S` of triples that contains the
+target of each product map and face map whose sources lie in `U`: `S` is factor-convex when the
+factors `t₁` and `t₂` of each product `t.IsProd t₁ t₂` with `t ∈ S` and `t₁, t₂ ∈ U` lie in `S`,
+and the source `t'` of each face `t.IsFace k t'` with `t ∈ S` and `t' ∈ U` lies in `S`. The
+triples in the middle of an identity of a flow module lie in `U`, by the closure of `U`, and are
+the factors of a product map or the source of a face map into its target. -/
+theorem isFactorConvex_of_subset {S U : Set (Triple P)} (hSU : S ⊆ U)
+    (hprodU : ∀ {t t₁ t₂ : Triple P}, t.IsProd t₁ t₂ → t₁ ∈ U → t₂ ∈ U → t ∈ U)
+    (hfaceU : ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t' ∈ U → t ∈ U)
+    (hprod : ∀ {t t₁ t₂ : Triple P}, t.IsProd t₁ t₂ → t ∈ S → t₁ ∈ U → t₂ ∈ U →
+      t₁ ∈ S ∧ t₂ ∈ S)
+    (hface : ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t ∈ S → t' ∈ U → t' ∈ S) :
+    IsFactorConvex S where
+  prod_left h h' ht h₁ h₂ h₃ := (hprod h ht (hprodU h' (hSU h₁) (hSU h₂)) (hSU h₃)).1
+  prod_right h h' ht h₁ h₂ h₃ := (hprod h ht (hSU h₁) (hprodU h' (hSU h₂) (hSU h₃))).2
+  face_face h h' ht h₂ := hface h ht (hfaceU h' (hSU h₂))
+  prod_face_left h h' ht h₁' h₂ := (hprod h ht (hfaceU h' (hSU h₁')) (hSU h₂)).1
+  prod_face_right h h' ht h₁ h₂' := (hprod h ht (hSU h₁) (hfaceU h' (hSU h₂'))).2
+  face_prod h h' ht h₁ h₂ := hface h ht (hprodU h' (hSU h₁) (hSU h₂))
+
 /-- A set of triples that contains every factor of every stratum of each of its triples is
 factor-convex: the triples in the middle of an identity are factors of a stratum of its target,
 the product of the top strata of the factors of a product map or the face of the top stratum of
 the source of a face map. -/
 theorem isFactorConvex_of_forall_mem_factors {S : Set (Triple P)}
-    (hS : ∀ t ∈ S, ∀ s : Stratum t, ∀ t' ∈ s.factors, t' ∈ S) : IsFactorConvex S := by
-  have prod_fst {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ S) : t₁ ∈ S :=
-    hS t ht (.prod h (.top t₁) (.top t₂)) t₁ (by simp [Stratum.factors_prod, Stratum.factors_top])
-  have prod_snd {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ S) : t₂ ∈ S :=
-    hS t ht (.prod h (.top t₁) (.top t₂)) t₂ (by simp [Stratum.factors_prod, Stratum.factors_top])
-  have face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : t ∈ S) : t' ∈ S :=
-    hS t ht ((Stratum.top t').face h) t' (by simp [Stratum.factors_face, Stratum.factors_top])
-  exact
-    { prod_left h _ ht _ _ _ := prod_fst h ht
-      prod_right h _ ht _ _ _ := prod_snd h ht
-      face_face h _ ht _ := face h ht
-      prod_face_left h _ ht _ _ := prod_fst h ht
-      prod_face_right h _ ht _ _ := prod_snd h ht
-      face_prod h _ ht _ _ := face h ht }
+    (hS : ∀ t ∈ S, ∀ s : Stratum t, ∀ t' ∈ s.factors, t' ∈ S) : IsFactorConvex S :=
+  isFactorConvex_of_subset (Set.subset_univ S) (fun _ _ _ ↦ Set.mem_univ _)
+    (fun _ _ ↦ Set.mem_univ _)
+    (fun h ht _ _ ↦
+      ⟨hS _ ht (.prod h (.top _) (.top _)) _ (by simp [Stratum.factors_prod, Stratum.factors_top]),
+        hS _ ht (.prod h (.top _) (.top _)) _
+          (by simp [Stratum.factors_prod, Stratum.factors_top])⟩)
+    fun h ht _ ↦
+      hS _ ht ((Stratum.top _).face h) _ (by simp [Stratum.factors_face, Stratum.factors_top])
 
 end Triple
 

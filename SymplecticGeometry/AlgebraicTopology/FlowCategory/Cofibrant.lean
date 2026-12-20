@@ -52,10 +52,14 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryInclusion W empty t : W.boundaryColimit empty t ⟶ W.obj t`, induced by the
   total maps; `FlowModule.ι_boundaryInclusion` says that it restricts to `FlowModule.totalMap`
   on every boundary stratum.
-* `FlowModule.prod_eq_ι_comp_boundaryInclusion`, `FlowModule.face_eq_ι_comp_boundaryInclusion`:
-  a product map or a face map of `W` whose sources lie in the support factors through the
-  boundary inclusion, by the colimit injection at the boundary stratum
-  `FlowModule.prod_top_mem_boundaryStrata` or `FlowModule.face_top_mem_boundaryStrata` gives.
+* `FlowModule.boundaryProd W empty h`, `FlowModule.boundaryFace W empty h`: for `W` with zero
+  morphisms, the maps from the sources of a product map or a face map into `t` to the boundary
+  colimit, by the colimit injection at the boundary stratum that
+  `FlowModule.prod_top_mem_boundaryStrata` or `FlowModule.face_top_mem_boundaryStrata` gives
+  where the sources lie in the support, and `0` elsewhere.
+  `FlowModule.boundaryProd_comp_boundaryInclusion` and
+  `FlowModule.boundaryFace_comp_boundaryInclusion`: followed by the boundary inclusion, they give
+  the product map and the face map of `W` whose sources lie in the support.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
@@ -101,9 +105,9 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   `CochainComplex.mappingCylinder` of this map, with its projection
   `CochainComplex.mappingCylinder.π` to `W.obj t`.
 * `PartialFlowModule.Hom.cylinderProd` and `PartialFlowModule.Hom.cylinderFace`: the product
-  and face maps into the new triple, the colimit injections at the boundary strata of
-  `FlowModule.prod_top_mem_boundaryStrata` and `FlowModule.face_top_mem_boundaryStrata`
-  followed by `CochainComplex.mappingCylinder.ι₀`, and zero where a source lies off the support.
+  and face maps into the new triple, the maps `FlowModule.boundaryProd` and
+  `FlowModule.boundaryFace` of the extension by zero of `M` followed by
+  `CochainComplex.mappingCylinder.ι₀`, so zero where a source lies off the support.
 
 ## Implementation notes
 
@@ -181,30 +185,71 @@ theorem ι_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
 
 section ProdFace
 
-variable {W empty t} {t₁ t₂ t' : Triple P} {k : ℕ}
+variable {W empty t} [HasZeroMorphisms C] [HasColimit (W.boundaryDiagram empty t)]
+  {t₁ t₂ t' : Triple P} {k : ℕ}
+
+variable (W empty) in
+open Classical in
+/-- The map from the source of the product map of `h : t.IsProd t₁ t₂` to the boundary colimit
+of `W` at `t`: for `t₁` and `t₂` in the support of `W`, the identification of
+`W.obj t₁ ⊗ W.obj t₂` with the object along the boundary stratum
+`Stratum.prod h (top t₁) (top t₂)`, followed by the colimit injection there; and `0` otherwise. -/
+noncomputable def boundaryProd (h : t.IsProd t₁ t₂) :
+    W.obj t₁ ⊗ W.obj t₂ ⟶ W.boundaryColimit empty t :=
+  if hm : t₁ ∈ W.support empty ∧ t₂ ∈ W.support empty then
+    (W.obj t₁ ◁ (ρ_ (W.obj t₂)).inv) ≫ eqToHom (W.totalObj_prod_top h).symm ≫
+      colimit.ι (W.boundaryDiagram empty t) ⟨_, prod_top_mem_boundaryStrata h hm.1 hm.2⟩
+  else 0
+
+variable (W empty) in
+open Classical in
+/-- The map from the source of the face map of `h : t.IsFace k t'` to the boundary colimit of `W`
+at `t`: for `t'` in the support of `W`, the identification of `W.obj t'` with the object along the
+boundary stratum `(top t').face h`, followed by the colimit injection there; and `0` otherwise. -/
+noncomputable def boundaryFace (h : t.IsFace k t') : W.obj t' ⟶ W.boundaryColimit empty t :=
+  if hm : t' ∈ W.support empty then
+    (W.totalObjTopIso t').inv ≫ eqToHom (W.totalObj_face h (Stratum.top t')).symm ≫
+      colimit.ι (W.boundaryDiagram empty t) ⟨_, face_top_mem_boundaryStrata h hm⟩
+  else 0
+
+theorem boundaryProd_of_mem (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
+    (h₂ : t₂ ∈ W.support empty) :
+    W.boundaryProd empty h = (W.obj t₁ ◁ (ρ_ (W.obj t₂)).inv) ≫
+      eqToHom (W.totalObj_prod_top h).symm ≫
+        colimit.ι (W.boundaryDiagram empty t) ⟨_, prod_top_mem_boundaryStrata h h₁ h₂⟩ :=
+  dite_eq_left ⟨h₁, h₂⟩
+
+theorem boundaryProd_of_notMem (h : t.IsProd t₁ t₂)
+    (hm : ¬(t₁ ∈ W.support empty ∧ t₂ ∈ W.support empty)) : W.boundaryProd empty h = 0 :=
+  dite_eq_right hm
+
+theorem boundaryFace_of_mem (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
+    W.boundaryFace empty h = (W.totalObjTopIso t').inv ≫
+      eqToHom (W.totalObj_face h (Stratum.top t')).symm ≫
+        colimit.ι (W.boundaryDiagram empty t) ⟨_, face_top_mem_boundaryStrata h h'⟩ :=
+  dite_eq_left h'
+
+theorem boundaryFace_of_notMem (h : t.IsFace k t') (h' : t' ∉ W.support empty) :
+    W.boundaryFace empty h = 0 :=
+  dite_eq_right h'
 
 /-- The product map of `h : t.IsProd t₁ t₂`, for `t₁` and `t₂` in the support of `W`, factors
-through the boundary inclusion at `t`: it is the colimit injection at the boundary stratum
-`Stratum.prod h (top t₁) (top t₂)`, followed by the boundary inclusion, after the
-identification of `W.obj t₁ ⊗ W.obj t₂` with the object along that stratum. -/
-theorem prod_eq_ι_comp_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
-    (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) :
-    W.prod h = (W.obj t₁ ◁ (ρ_ (W.obj t₂)).inv) ≫ eqToHom (W.totalObj_prod_top h).symm ≫
-      colimit.ι (W.boundaryDiagram empty t) ⟨_, prod_top_mem_boundaryStrata h h₁ h₂⟩ ≫
-        W.boundaryInclusion empty t := by
-  rw [ι_boundaryInclusion, totalMap_prod_top]
+through the boundary inclusion at `t`, by `FlowModule.boundaryProd`. -/
+@[reassoc]
+theorem boundaryProd_comp_boundaryInclusion (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
+    (h₂ : t₂ ∈ W.support empty) :
+    W.boundaryProd empty h ≫ W.boundaryInclusion empty t = W.prod h := by
+  rw [boundaryProd_of_mem h h₁ h₂, Category.assoc, Category.assoc, ι_boundaryInclusion,
+    totalMap_prod_top]
   simp
 
 /-- The face map of `h : t.IsFace k t'`, for `t'` in the support of `W`, factors through the
-boundary inclusion at `t`: it is the colimit injection at the boundary stratum
-`(top t').face h`, followed by the boundary inclusion, after the identification of `W.obj t'`
-with the object along that stratum. -/
-theorem face_eq_ι_comp_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
-    (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
-    W.face h = (W.totalObjTopIso t').inv ≫ eqToHom (W.totalObj_face h (Stratum.top t')).symm ≫
-      colimit.ι (W.boundaryDiagram empty t) ⟨_, face_top_mem_boundaryStrata h h'⟩ ≫
-        W.boundaryInclusion empty t := by
-  rw [ι_boundaryInclusion, totalMap_face_top]
+boundary inclusion at `t`, by `FlowModule.boundaryFace`. -/
+@[reassoc]
+theorem boundaryFace_comp_boundaryInclusion (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
+    W.boundaryFace empty h ≫ W.boundaryInclusion empty t = W.face h := by
+  rw [boundaryFace_of_mem h h', Category.assoc, Category.assoc, ι_boundaryInclusion,
+    totalMap_face_top]
   simp
 
 end ProdFace
@@ -409,32 +454,15 @@ that precede it in the order of factors `FlowModule.factorLT W empty` is factor-
 in the middle of an identity of a flow module is in the support, by its closure under the
 product and face maps, and so precedes the target triple. -/
 theorem isFactorConvex_of_subset_support (hT : T ⊆ W.support empty)
-    (hT' : ∀ t ∈ T, ∀ t', W.factorLT empty t' t → t' ∈ T) : Triple.IsFactorConvex T := by
-  have prod_fst {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ T)
-      (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : t₁ ∈ T :=
-    hT' t ht t₁ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
-      (by simp [Stratum.factors_prod, Stratum.factors_top]))
-  have prod_snd {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ T)
-      (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : t₂ ∈ T :=
-    hT' t ht t₂ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
-      (by simp [Stratum.factors_prod, Stratum.factors_top]))
-  have face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : t ∈ T)
-      (h' : t' ∈ W.support empty) : t' ∈ T :=
-    hT' t ht t' (factorLT_of_mem_factors (face_top_mem_boundaryStrata h h')
+    (hT' : ∀ t ∈ T, ∀ t', W.factorLT empty t' t → t' ∈ T) : Triple.IsFactorConvex T :=
+  Triple.isFactorConvex_of_subset hT (W.prod_mem_support empty) (W.face_mem_support empty)
+    (fun h ht h₁ h₂ ↦
+      ⟨hT' _ ht _ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+          (by simp [Stratum.factors_prod, Stratum.factors_top])),
+        hT' _ ht _ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+          (by simp [Stratum.factors_prod, Stratum.factors_top]))⟩)
+    fun h ht h' ↦ hT' _ ht _ (factorLT_of_mem_factors (face_top_mem_boundaryStrata h h')
       (by simp [Stratum.factors_face, Stratum.factors_top]))
-  have prod_mem {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ T) (h₂ : t₂ ∈ T) :
-      t ∈ W.support empty :=
-    W.prod_mem_support empty h (hT h₁) (hT h₂)
-  have face_mem {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : t' ∈ T) :
-      t ∈ W.support empty :=
-    W.face_mem_support empty h (hT h')
-  exact
-    { prod_left h h' ht h₁ h₂ h₃ := prod_fst h ht (prod_mem h' h₁ h₂) (hT h₃)
-      prod_right h h' ht h₁ h₂ h₃ := prod_snd h ht (hT h₁) (prod_mem h' h₂ h₃)
-      face_face h h' ht h₂ := face h ht (face_mem h' h₂)
-      prod_face_left h h' ht h₁' h₂ := prod_fst h ht (face_mem h' h₁') (hT h₂)
-      prod_face_right h h' ht h₁ h₂' := prod_snd h ht (hT h₁) (face_mem h' h₂')
-      face_prod h h' ht h₁ h₂ := face h ht (prod_mem h' h₁ h₂) }
 
 variable (W S t) in
 /-- The conditions under which one step of the cofibrant replacement of `W` [Pardon2016, §7.4]
@@ -591,63 +619,41 @@ variable {R : Type w} [CommRing R] {W : FlowModule P (CochainComplex (ModuleCat.
   (hT : ∀ s ∈ (M.extend hS).boundaryStrata IsZero t, ∀ x ∈ s.factors, x ∈ S)
   [HasColimit ((M.extend hS).boundaryDiagram IsZero t)]
 
-open Classical in
 /-- The product map into the new triple `t` in one step of the cofibrant replacement, whose
-object at `t` is the mapping cylinder of `Hom.boundaryMap`: for `h : t.IsProd t₁ t₂` with `t₁`
-and `t₂` in the support of the extension by zero of `M`, the colimit injection at the boundary
-stratum of the product of the top strata of `t₁` and `t₂`, followed by the inclusion
-`CochainComplex.mappingCylinder.ι₀`; and `0` otherwise, where its source is zero. -/
+object at `t` is the mapping cylinder of `Hom.boundaryMap`: the map `FlowModule.boundaryProd` of
+the extension by zero of `M` into its boundary colimit at `t`, followed by the inclusion
+`CochainComplex.mappingCylinder.ι₀`. -/
 noncomputable def cylinderProd {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
     (M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂ ⟶
       mappingCylinder (f.boundaryMap hS IsZero t hT) :=
-  if hm : t₁ ∈ (M.extend hS).support IsZero ∧ t₂ ∈ (M.extend hS).support IsZero then
-    ((M.extend hS).obj t₁ ◁ (ρ_ _).inv) ≫ eqToHom ((M.extend hS).totalObj_prod_top h).symm ≫
-      colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
-        ⟨_, FlowModule.prod_top_mem_boundaryStrata h hm.1 hm.2⟩ ≫ mappingCylinder.ι₀ _
-  else 0
+  (M.extend hS).boundaryProd IsZero h ≫ mappingCylinder.ι₀ _
 
-open Classical in
 /-- The face map into the new triple `t` in one step of the cofibrant replacement, whose object
-at `t` is the mapping cylinder of `Hom.boundaryMap`: for `h : t.IsFace k t'` with `t'` in the
-support of the extension by zero of `M`, the colimit injection at the boundary stratum of the
-face of the top stratum of `t'`, followed by the inclusion `CochainComplex.mappingCylinder.ι₀`;
-and `0` otherwise, where its source is zero. -/
+at `t` is the mapping cylinder of `Hom.boundaryMap`: the map `FlowModule.boundaryFace` of the
+extension by zero of `M` into its boundary colimit at `t`, followed by the inclusion
+`CochainComplex.mappingCylinder.ι₀`. -/
 noncomputable def cylinderFace {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
     (M.extend hS).obj t' ⟶ mappingCylinder (f.boundaryMap hS IsZero t hT) :=
-  if hm : t' ∈ (M.extend hS).support IsZero then
-    ((M.extend hS).totalObjTopIso t').inv ≫
-      eqToHom ((M.extend hS).totalObj_face h (Stratum.top t')).symm ≫
-      colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
-        ⟨_, FlowModule.face_top_mem_boundaryStrata h hm⟩ ≫ mappingCylinder.ι₀ _
-  else 0
+  (M.extend hS).boundaryFace IsZero h ≫ mappingCylinder.ι₀ _
+
+theorem cylinderProd_def {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    f.cylinderProd hS t hT h = (M.extend hS).boundaryProd IsZero h ≫ mappingCylinder.ι₀ _ :=
+  (rfl)
+
+theorem cylinderFace_def {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    f.cylinderFace hS t hT h = (M.extend hS).boundaryFace IsZero h ≫ mappingCylinder.ι₀ _ :=
+  (rfl)
 
 variable {f hS t hT}
 
-theorem cylinderProd_of_mem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
-    (h₁ : t₁ ∈ (M.extend hS).support IsZero) (h₂ : t₂ ∈ (M.extend hS).support IsZero) :
-    f.cylinderProd hS t hT h =
-      ((M.extend hS).obj t₁ ◁ (ρ_ _).inv) ≫ eqToHom ((M.extend hS).totalObj_prod_top h).symm ≫
-        colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
-          ⟨_, FlowModule.prod_top_mem_boundaryStrata h h₁ h₂⟩ ≫ mappingCylinder.ι₀ _ :=
-  dite_eq_left ⟨h₁, h₂⟩
-
 theorem cylinderProd_of_notMem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
     (hm : ¬(t₁ ∈ (M.extend hS).support IsZero ∧ t₂ ∈ (M.extend hS).support IsZero)) :
-    f.cylinderProd hS t hT h = 0 :=
-  dite_eq_right hm
-
-theorem cylinderFace_of_mem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
-    (h' : t' ∈ (M.extend hS).support IsZero) :
-    f.cylinderFace hS t hT h =
-      ((M.extend hS).totalObjTopIso t').inv ≫
-        eqToHom ((M.extend hS).totalObj_face h (Stratum.top t')).symm ≫
-        colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
-          ⟨_, FlowModule.face_top_mem_boundaryStrata h h'⟩ ≫ mappingCylinder.ι₀ _ :=
-  dite_eq_left h'
+    f.cylinderProd hS t hT h = 0 := by
+  rw [cylinderProd_def, FlowModule.boundaryProd_of_notMem h hm, zero_comp]
 
 theorem cylinderFace_of_notMem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
-    (h' : t' ∉ (M.extend hS).support IsZero) : f.cylinderFace hS t hT h = 0 :=
-  dite_eq_right h'
+    (h' : t' ∉ (M.extend hS).support IsZero) : f.cylinderFace hS t hT h = 0 := by
+  rw [cylinderFace_def, FlowModule.boundaryFace_of_notMem h h', zero_comp]
 
 end PartialFlowModule.Hom
 
