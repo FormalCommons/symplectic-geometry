@@ -36,9 +36,9 @@ the face exactly when its image lies in the subcomplex of that stratum in `X`
 The isomorphisms are also compatible with the isomorphisms of cells
 `SymplecticGeometry.PLCell.faceFaceIso` and `SymplecticGeometry.PLCell.faceTopIso`. Outside
 `Cell.lean` the map of indices of these isomorphisms is not the identity by definition, so the
-orientation modules on the two sides are not the same type, and identifying them needs the
-transport of orientation modules along isomorphisms of cells. We state the compatibility on
-functions on finite sets of vertices of `X` instead, where both sides live in the same type.
+orientation modules on the two sides are not the same type: comparing their elements needs a
+cast along an equality of indices. We state the compatibility on functions on finite sets of
+vertices of `X` instead, where both sides live in the same type.
 
 This is general chain-model infrastructure: it lets orientation data and incidence signs of a
 cell be computed on any face that contains the strata involved.
@@ -181,8 +181,8 @@ theorem toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff {t : (X.face s).Idx
 /-- The isomorphisms `PLCell.faceOrientationEquiv` of the face of `X` at `⊤` are compatible with
 the isomorphism `PLCell.faceTopIso` from that face to `X`. Let `t` be a stratum of the face,
 `z` an element of its orientation module, and `w` an element of the orientation module of `X` at
-the stratum `X.faceTopIso.idxIso t`. The image of `z` and `w` have the same function on finite
-sets of vertices of `X` exactly when the function of `z`, with its vertex sets mapped into the
+the stratum `X.faceTopIso.idxIso t`. The image of `z` has the same function on finite sets of
+vertices of `X` as `w` exactly when the function of `z`, with its vertex sets mapped into the
 vertices of `X`, is that of `w`. -/
 theorem toFinsetFinsupp_faceOrientationEquiv_faceTopIso_iff {t : (X.face ⊤).Idx}
     (z : (X.face ⊤).orientation t) (w : X.orientation (X.faceTopIso.idxIso t)) :
