@@ -623,6 +623,14 @@ def relativeConeHomologyZeroKSheaf (hN : IsTameBoundarySubset n N) :
   have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroKSheaf
 
+/-- `relativeConeHomologyZeroKSheaf S hN` is the K-sheaf
+`TopCat.KPresheaf.IsPure.homologyZeroKSheaf` of the pure relative cone on `M`. -/
+lemma relativeConeHomologyZeroKSheaf_def (hN : IsTameBoundarySubset n N) :
+    relativeConeHomologyZeroKSheaf S hN =
+      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+      (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroKSheaf :=
+  (rfl)
+
 @[simp]
 lemma relativeConeHomologyZeroKSheaf_obj (hN : IsTameBoundarySubset n N) :
     (relativeConeHomologyZeroKSheaf S hN).obj =
@@ -656,18 +664,6 @@ lemma relativeConeHomologyZeroSheaf_def (hN : IsTameBoundarySubset n N) :
       have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf :=
   (rfl)
-
-/-- `relativeConeHomologyZeroSheaf S hN` is the sheaf that corresponds, under the equivalence of
-sheaves and K-sheaves, to the K-sheaf `relativeConeHomologyZeroKSheaf S hN`. -/
-lemma relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
-    (hN : IsTameBoundarySubset n N) :
-    relativeConeHomologyZeroSheaf S hN =
-      have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-      (TopCat.sheafEquivKSheaf (ModuleCat.{w} Λ) (TopCat.of M)).inverse.obj
-        (relativeConeHomologyZeroKSheaf S hN) :=
-  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
-  (relativeConeHomologyZeroSheaf_def S hN).trans
-    (isPure_relativeConeKPresheafOf_coeOrderHom S hN).homologyZeroSheaf_def
 
 /-- The stalk at `x` of `relativeConeHomologyZeroSheaf S hN` is the cohomology in degree `0` of
 the mapping cone of `C_(n + 1 - •)(N, N ∖ {x}) ⟶ C_(n + 1 - •)(M, M ∖ {x})`. -/
@@ -705,10 +701,12 @@ in a module, the stalk of `relativeConeHomologyZeroSheaf S hN` is zero at every 
 neither in the interior of `M` nor in the image of the interior of `N` in `∂M`. -/
 theorem isZero_stalk_relativeConeHomologyZeroSheaf (hN : IsTameBoundarySubset n N) {x : M}
     (hx : x ∉ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
-    IsZero ((relativeConeHomologyZeroSheaf S hN).presheaf.stalk x) :=
-  have h := exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
-    (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0
-  h.isZero_homology.of_iso (relativeConeHomologyZeroSheafStalkIso S hN x)
+    IsZero ((relativeConeHomologyZeroSheaf S hN).presheaf.stalk x) := by
+  have := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
+  rw [relativeConeHomologyZeroSheaf_def]
+  exact (isPure_relativeConeKPresheafOf_coeOrderHom S hN).isZero_stalk_homologyZeroSheaf_of_exactAt
+    (exactAt_relativeConeKPresheafOf_obj_singleton_of_notMem S hN
+      (Compacts.coeOrderHom (TopCat.of M)) x (by rw [Compacts.coeOrderHom_apply]; rfl) hx 0)
 
 end Sheaf
 

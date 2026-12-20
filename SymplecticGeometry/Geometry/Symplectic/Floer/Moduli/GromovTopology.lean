@@ -1,0 +1,432 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
+
+/-!
+# Marked Floer trajectories
+
+The Gromov topology on the moduli space of Floer trajectories is defined through trajectories
+with extra marked points: once the domain carries enough marks to be a stable curve, it is a
+fibre of the universal curve over the space of stable genus-zero curves, and trajectories can be
+compared through their graphs in the product of the universal curve with the target. This file
+introduces these marked trajectories and their moduli set, without topology.
+
+A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
+trajectory together with `r` further marks on its domain, pairwise distinct, distinct from the
+marks `x⁻` and `x⁺` and away from the nodes, such that the domain with all `2 + r` marks is a
+stable tree of spheres. The marks are labelled by `Fin 2 ⊕ Fin r`: the label `inl l` is the mark
+`l` of the trajectory (`x⁻` for `0`, `x⁺` for `1`), and the label `inr i` the `i`-th extra mark.
+The extra marks lie in the punctured domain (`MarkedTrajectory.markPoint`), and stability forces
+`1 ≤ r` (`MarkedTrajectory.one_le`).
+
+The domain with all marks, `MarkedTrajectory.markedDomain`, has the components, nodes and gluing
+data of the domain of the trajectory (`StableCurve.TreeCurve.withMarking`), and forgetting the
+extra marks gives back that domain (`MarkedTrajectory.reindex_inl_markedDomain`). Its glued
+curve is the fibre of the universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` over the
+point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; this gives the map
+`MarkedTrajectory.toCurve`.
+
+## Main definitions
+
+* `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
+  `r` extra marks.
+* `SymplecticGeometry.Floer.MarkedTrajectory.markedDomain`: the domain with all its marks, a
+  stable tree of spheres (the field `MarkedTrajectory.isStable_markedDomain`).
+* `SymplecticGeometry.Floer.MarkedTrajectory.toCurve`: the glued curve of the domain, sent onto
+  the fibre of the universal curve over the point of the marked domain.
+* `SymplecticGeometry.Floer.MarkedTrajectory.Iso`: the isomorphisms of marked trajectories,
+  isomorphisms of trajectories that carry each extra mark to the extra mark of the same label,
+  with the isomorphism of marked domains `Iso.markedDomainIso`. They are the arrows of a
+  groupoid structure on marked trajectories, as for `SymplecticGeometry.Floer.Trajectory`.
+* `SymplecticGeometry.Floer.markedModuli`: the isomorphism classes of marked trajectories, the
+  quotient by `CategoryTheory.isIsomorphicSetoid`, with `markedModuli.mk`, `markedModuli.ind`
+  and `markedModuli.lift`.
+
+## Main results
+
+* `SymplecticGeometry.Floer.MarkedTrajectory.toCurve_injective`,
+  `SymplecticGeometry.Floer.MarkedTrajectory.continuous_toCurve` and
+  `SymplecticGeometry.Floer.MarkedTrajectory.range_toCurve`: `toCurve` is a continuous injection
+  whose range is the fibre of `StableCurve.proj` over the point of the marked domain. It sends
+  each mark to the value of its section of the universal curve
+  (`MarkedTrajectory.toCurve_mk_marking_point`).
+* `SymplecticGeometry.Floer.MarkedTrajectory.Iso.toCurve_gluedCurveHomeomorph`: `toCurve` is
+  compatible with isomorphisms, from
+  `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
+* `SymplecticGeometry.Floer.MarkedTrajectory.Iso.instSubsingleton`: there is at most one
+  isomorphism between two marked trajectories, since a stable tree of spheres has no
+  automorphism but the identity (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`); hence
+  also `MarkedTrajectory.instSubsingletonHom` for the arrows of the groupoid.
+* `SymplecticGeometry.Floer.markedModuli.mk_eq_mk_iff`: two marked trajectories have the same
+  class exactly when they are isomorphic.
+
+## References
+
+* [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
+  pseudo-holomorphic curves*][Pardon2016], §10, for the Gromov topology on spaces of Floer
+  trajectories.
+-/
+
+public noncomputable section
+
+open CategoryTheory Set TauCeti NodalGluing
+
+namespace SymplecticGeometry.Floer
+
+open StableCurve
+open scoped OnePoint
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+  [ChartedSpace H M] [IsManifold I (⊤ : ℕ∞) M] {ω : SmoothTwoForm I M} {n : ℕ}
+
+/-- **A marked Floer trajectory** of type `(σ, p, q)` with `r` extra marks: a stable Floer
+trajectory together with marks on its domain labelled by `Fin 2 ⊕ Fin r`, such that
+
+* the mark of `inl l` is the mark `l` of the domain (`x⁻` for `l = 0`, `x⁺` for `l = 1`);
+* the domain with all these marks is a stable tree of spheres.
+
+Being a `Marking`, the marks are pairwise distinct and none of them is a node point; the extra
+marks `inr i` therefore lie in the punctured domain (`markPoint`). -/
+structure MarkedTrajectory (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1
+    extends Trajectory σ p q where
+  /-- The trajectory is stable. -/
+  isStable : toTrajectory.IsStable
+  /-- The marks of the domain, the two marks of the trajectory and the extra ones. -/
+  marking : Marking domain.data (Fin 2 ⊕ Fin r)
+  /-- The marks of the labels `inl l` are those of the trajectory. -/
+  marking_point_inl : ∀ l, marking.point (.inl l) = domain.marking.point l
+  /-- The domain with all the marks is stable. -/
+  isStable_markedDomain : (domain.toTreeCurve.withMarking marking).IsStable
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} (x : MarkedTrajectory σ p q r)
+
+/-! ### The marked domain -/
+
+/-- **The marked domain** of a marked trajectory: its domain, with the same components, nodes
+and gluing data, and with all `2 + r` marks. It is reducible so that its components and its glued
+curve are seen to be those of the domain. -/
+abbrev markedDomain : TreeCurve (Fin 2 ⊕ Fin r) :=
+  x.domain.toTreeCurve.withMarking x.marking
+
+/-- The marks of the marked domain are the marks of the marked trajectory. -/
+theorem marking_markedDomain : x.markedDomain.marking = x.marking :=
+  (rfl)
+
+/-- Forgetting the extra marks of the marking of a marked trajectory gives the marking of its
+domain. -/
+@[simp]
+theorem marking_reindex_inl :
+    x.marking.reindex .inl = x.domain.marking :=
+  Marking.ext fun l ↦ by rw [Marking.point_reindex, Function.Embedding.inl_apply,
+    x.marking_point_inl]
+
+/-- **Forgetting the extra marks** of the marked domain, without contracting, gives back the
+domain of the trajectory. -/
+@[simp]
+theorem reindex_inl_markedDomain :
+    x.markedDomain.reindex .inl = x.domain.toTreeCurve := by
+  rw [TreeCurve.reindex, marking_markedDomain, marking_reindex_inl]
+
+/-- A marked trajectory has at least one extra mark: a stable tree of spheres has at least three
+marks. -/
+theorem one_le (x : MarkedTrajectory σ p q r) : 1 ≤ r := by
+  have h := x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain
+  simp only [Fintype.card_sum, Fintype.card_fin] at h
+  omega
+
+/-- The point of the domain carrying the `i`-th extra mark is neither the point `0` nor the point
+`∞` of a cylinder: these are the marks `x⁻`, `x⁺` and node points. -/
+theorem marking_point_inr_ne (i : Fin r) (j : Fin (x.domain.length + 1)) :
+    x.marking.point (.inr i) ≠ ⟨x.domain.cylinders j, ((0 : ℂ) : OnePoint ℂ)⟩ ∧
+      x.marking.point (.inr i) ≠ ⟨x.domain.cylinders j, ∞⟩ := by
+  have key {z : OnePoint ℂ} (hz : z ∈ x.domain.marking.specialPoints (x.domain.cylinders j))
+      (h : x.marking.point (.inr i) = ⟨x.domain.cylinders j, z⟩) : False := by
+    rcases Marking.mem_specialPoints_iff.1 hz with hz | ⟨l, hl⟩
+    · exact x.marking.point_notMem_flagPointSet _ (h ▸ hz)
+    · rw [← x.marking_point_inl, ← h] at hl
+      exact Sum.inl_ne_inr (x.marking.point_injective hl)
+  exact ⟨key (x.domain.zero_mem_specialPoints_cylinders j),
+    key (x.domain.infty_mem_specialPoints_cylinders j)⟩
+
+/-- **The `i`-th extra mark**, as a point of the punctured domain. -/
+def markPoint (i : Fin r) : x.domain.punctured :=
+  ⟨Quotient.mk _ (x.marking.point (.inr i)),
+    x.domain.mk_mem_punctured_iff.2 (x.marking_point_inr_ne i)⟩
+
+@[simp]
+theorem coe_markPoint (i : Fin r) :
+    (x.markPoint i : GluedCurve x.domain.data) = Quotient.mk _ (x.marking.point (.inr i)) :=
+  (rfl)
+
+/-- The extra marks are pairwise distinct points of the punctured domain. -/
+theorem markPoint_injective : Function.Injective x.markPoint := fun i j h ↦ by
+  have h' := congrArg Subtype.val h
+  rw [coe_markPoint, coe_markPoint, Marking.mk_eq_mk_point_iff] at h'
+  exact Sum.inr_injective (x.marking.point_injective h')
+
+/-- No extra mark is a node. -/
+theorem markPoint_notMem_nodeSet (i : Fin r) :
+    (x.markPoint i : GluedCurve x.domain.data) ∉ nodeSet x.domain.data := by
+  rw [coe_markPoint, ← Set.mem_preimage, preimage_nodeSet]
+  exact x.marking.point_notMem_flagPointSet _
+
+/-! ### The domain as a fibre of the universal curve -/
+
+/-- **The domain of a marked trajectory in the universal curve.** The glued curve of the domain,
+which is that of the marked domain, sent by `StableCurve.TreeCurve.fiberHomeomorph` onto the fibre
+of the universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` over the point of the marked
+domain (`range_toCurve`): the point `z` goes to the point of the marked domain with one more mark
+at `z`. -/
+def toCurve (z : GluedCurve x.domain.data) : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) :=
+  TreeCurve.fiberHomeomorph x.isStable_markedDomain z
+
+theorem toCurve_def (z : GluedCurve x.domain.data) :
+    x.toCurve z = TreeCurve.fiberHomeomorph x.isStable_markedDomain z :=
+  (rfl)
+
+/-- `toCurve` is `fiberHomeomorph` of the marked domain followed by the inclusion of the fibre. -/
+theorem toCurve_eq_comp :
+    x.toCurve = Subtype.val ∘ TreeCurve.fiberHomeomorph x.isStable_markedDomain :=
+  funext x.toCurve_def
+
+/-- `toCurve` is a closed embedding: `fiberHomeomorph` of the marked domain, followed by the
+inclusion of a fibre of `StableCurve.proj`, which is closed. -/
+theorem isClosedEmbedding_toCurve : Topology.IsClosedEmbedding x.toCurve := by
+  rw [toCurve_eq_comp]
+  exact (Topology.IsClosedEmbedding.subtypeVal
+    (isClosed_singleton.preimage (continuous_proj _))).comp
+    (TreeCurve.fiberHomeomorph x.isStable_markedDomain).isClosedEmbedding
+
+/-- The map `toCurve` is injective. -/
+theorem toCurve_injective : Function.Injective x.toCurve :=
+  x.isClosedEmbedding_toCurve.injective
+
+/-- The map `toCurve` is continuous. -/
+@[fun_prop]
+theorem continuous_toCurve : Continuous x.toCurve :=
+  x.isClosedEmbedding_toCurve.continuous
+
+/-- **The range of `toCurve`** is the fibre of the universal curve over the point of the marked
+domain. -/
+theorem range_toCurve : range x.toCurve =
+    proj (x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain) ⁻¹'
+      {x.markedDomain.toModuli x.isStable_markedDomain} := by
+  rw [toCurve_eq_comp, range_comp, (TreeCurve.fiberHomeomorph _).range_coe, image_univ,
+    Subtype.range_coe]
+
+/-- Every point in the range of `toCurve` lies over the point of the marked domain. -/
+@[simp]
+theorem proj_toCurve (z : GluedCurve x.domain.data) :
+    proj (x.markedDomain.three_le_card_of_isStable x.isStable_markedDomain) (x.toCurve z) =
+      x.markedDomain.toModuli x.isStable_markedDomain :=
+  (TreeCurve.fiberHomeomorph x.isStable_markedDomain z).property
+
+/-- **`toCurve` sends each mark to its section.** The mark of a label `l` goes to the value of
+the section `StableCurve.markSection l` of the universal curve at the point of the marked
+domain. -/
+theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
+    x.toCurve (Quotient.mk _ (x.marking.point l)) =
+      markSection l (x.markedDomain.toModuli x.isStable_markedDomain) :=
+  TreeCurve.fiberHomeomorph_mark x.isStable_markedDomain l
+
+/-! ### Isomorphisms of marked trajectories -/
+
+/-- **An isomorphism of marked trajectories** from `x` to `y`: an isomorphism of the underlying
+trajectories whose isomorphism of domains carries the `i`-th extra mark of `x` to the `i`-th
+extra mark of `y`, for every `i`. It carries the marks `x⁻` and `x⁺` to themselves already, as
+an isomorphism of trajectories. -/
+@[ext]
+structure Iso (x y : MarkedTrajectory σ p q r) : Type where
+  /-- The isomorphism of the underlying trajectories. -/
+  toHom : x.toTrajectory ⟶ y.toTrajectory
+  /-- The isomorphism carries each extra mark to the extra mark of the same label. -/
+  apply_marking_point_inr : ∀ i : Fin r,
+    Trajectory.Iso.domainIso toHom (x.marking.point (.inr i)) = y.marking.point (.inr i)
+
+namespace Iso
+
+variable {x} {y z : MarkedTrajectory σ p q r}
+
+/-- An isomorphism of marked trajectories carries the mark of each label to the mark of the same
+label. -/
+@[simp]
+theorem apply_marking_point (e : x.Iso y) (l : Fin 2 ⊕ Fin r) :
+    Trajectory.Iso.domainIso e.toHom (x.marking.point l) = y.marking.point l := by
+  rcases l with l | i
+  · rw [x.marking_point_inl, y.marking_point_inl]
+    exact TreeCurve.Iso.apply_point _ l
+  · exact e.apply_marking_point_inr i
+
+/-- **The isomorphism of marked domains** of an isomorphism of marked trajectories: the
+isomorphism of domains, which carries every mark of `x` to the mark of the same label of `y`. -/
+def markedDomainIso (e : x.Iso y) : x.markedDomain.Iso y.markedDomain :=
+  TreeCurve.Iso.mk' (Trajectory.Iso.domainIso e.toHom).toIso fun l ↦ by
+    rw [AuxiliaryIso.coe_toIso]
+    exact e.apply_marking_point l
+
+/-- The isomorphism of marked domains has the isomorphism of nodal curves of the isomorphism of
+domains. -/
+@[simp]
+theorem toIso_markedDomainIso (e : x.Iso y) :
+    e.markedDomainIso.toIso = (Trajectory.Iso.domainIso e.toHom).toIso :=
+  TreeCurve.Iso.toIso_mk' ..
+
+/-- **Isomorphisms of marked trajectories are unique.** There is at most one isomorphism between
+two marked trajectories, since their isomorphisms of marked domains are isomorphisms of stable
+trees of spheres (`StableCurve.TreeCurve.Iso.subsingleton_of_isStable`). -/
+instance instSubsingleton : Subsingleton (x.Iso y) where
+  allEq e e' := by
+    have := TreeCurve.Iso.subsingleton_of_isStable (C' := y.markedDomain) x.isStable_markedDomain
+    have h := congrArg AuxiliaryIso.toIso (Subsingleton.elim e.markedDomainIso e'.markedDomainIso)
+    rw [toIso_markedDomainIso, toIso_markedDomainIso] at h
+    exact Iso.ext (Trajectory.hom_ext (AuxiliaryIso.toIso_injective h))
+
+end Iso
+
+section Groupoid
+
+variable {x} {y z : MarkedTrajectory σ p q r}
+
+/-- **The groupoid of marked trajectories** of type `(σ, p, q)` with `r` extra marks: its arrows
+`x ⟶ y` are the isomorphisms of marked trajectories `MarkedTrajectory.Iso x y`, with the
+identities, composites and inverses of the groupoid of trajectories (`toHom_id`, `toHom_comp`,
+`toHom_inv`). There is at most one arrow between two marked trajectories
+(`instSubsingletonHom`). -/
+instance : Groupoid.{0} (MarkedTrajectory σ p q r) where
+  Hom := Iso
+  id x := ⟨𝟙 x.toTrajectory, fun i ↦ by simp⟩
+  comp e e' := ⟨e.toHom ≫ e'.toHom, fun i ↦ by
+    rw [Trajectory.domainIso_comp, AuxiliaryIso.trans_apply, e.apply_marking_point_inr,
+      e'.apply_marking_point_inr]⟩
+  inv e := ⟨inv e.toHom, fun i ↦ by
+    rw [Trajectory.domainIso_inv, ← e.apply_marking_point_inr, AuxiliaryIso.symm_apply_apply]⟩
+  id_comp _ := Subsingleton.elim _ _
+  comp_id _ := Subsingleton.elim _ _
+  assoc _ _ _ := Subsingleton.elim _ _
+  inv_comp _ := Subsingleton.elim _ _
+  comp_inv _ := Subsingleton.elim _ _
+
+/-- There is at most one arrow between two marked trajectories. -/
+instance instSubsingletonHom : Subsingleton (x ⟶ y) :=
+  inferInstanceAs (Subsingleton (x.Iso y))
+
+variable (x) in
+/-- The identity of a marked trajectory is the identity of its trajectory. -/
+@[simp]
+theorem toHom_id : Iso.toHom (𝟙 x) = 𝟙 x.toTrajectory :=
+  (rfl)
+
+/-- A composite of arrows of marked trajectories is the composite of the arrows of
+trajectories. -/
+@[simp]
+theorem toHom_comp (e : x ⟶ y) (e' : y ⟶ z) :
+    Iso.toHom (e ≫ e') = Iso.toHom e ≫ Iso.toHom e' :=
+  (rfl)
+
+/-- The inverse of an arrow of marked trajectories is the inverse of the arrow of
+trajectories. -/
+@[simp]
+theorem toHom_inv (e : x ⟶ y) : Iso.toHom (inv e) = inv (Iso.toHom e) := by
+  rw [← Groupoid.inv_eq_inv]
+  -- `Groupoid.inv e` is the field `inv` of the instance above, whose `toHom` is the inverse.
+  rfl
+
+end Groupoid
+
+namespace Iso
+
+variable {x} {y z : MarkedTrajectory σ p q r}
+
+/-- **`toCurve` is compatible with isomorphisms.** For an isomorphism `e : x ⟶ y` of marked
+trajectories, `toCurve` of `y` at the image of a point `z` of the glued curve of `x` under the
+isomorphism of domains is `toCurve` of `x` at `z`. -/
+@[simp]
+theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
+    y.toCurve ((Trajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
+  rw [toCurve_def, toCurve_def, ← toIso_markedDomainIso]
+  exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph e.markedDomainIso _ _ w
+
+/-- Isomorphic marked trajectories have marked domains with the same point in the space of
+stable curves. -/
+theorem toModuli_markedDomain_eq (e : x ⟶ y) :
+    x.markedDomain.toModuli x.isStable_markedDomain =
+      y.markedDomain.toModuli y.isStable_markedDomain :=
+  TreeCurve.toModuli_eq_of_iso _ e.markedDomainIso _ _
+
+/-- Isomorphic marked trajectories have the same range of `toCurve`, the fibre of the universal
+curve over the common point of their marked domains. -/
+theorem range_toCurve_eq (e : x ⟶ y) : range x.toCurve = range y.toCurve := by
+  rw [range_toCurve, range_toCurve, e.toModuli_markedDomain_eq]
+
+end Iso
+
+end MarkedTrajectory
+
+/-! ### The moduli set of marked trajectories -/
+
+/-- **The moduli set of marked Floer trajectories** of type `(σ, p, q)` with `r` extra marks: the
+isomorphism classes of marked trajectories, whose underlying trajectories are stable: the quotient
+by isomorphism in their groupoid (`CategoryTheory.isIsomorphicSetoid`). It lives in `Type 1`, as
+`trajectoryModuli` does. -/
+def markedModuli (σ : JHSimplex ω n) (p : DiscCappedOrbit ω (σ.vertexH 0))
+    (q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))) (r : ℕ) : Type 1 :=
+  Quotient (isIsomorphicSetoid (MarkedTrajectory σ p q r))
+
+namespace markedModuli
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ}
+
+/-- The class of a marked trajectory. -/
+def mk (x : MarkedTrajectory σ p q r) : markedModuli σ p q r :=
+  Quotient.mk _ x
+
+/-- **Equality of classes.** Two marked trajectories have the same class exactly when they are
+isomorphic. -/
+theorem mk_eq_mk_iff {x y : MarkedTrajectory σ p q r} : mk x = mk y ↔ Nonempty (x ⟶ y) :=
+  Quotient.eq.trans Groupoid.isIsomorphic_iff_nonempty_hom
+
+/-- Isomorphic marked trajectories have the same class. -/
+theorem mk_eq_mk_of_iso {x y : MarkedTrajectory σ p q r} (e : x ⟶ y) : mk x = mk y :=
+  mk_eq_mk_iff.2 ⟨e⟩
+
+/-- **Induction on classes**: a property of all classes holds once it holds for the class of each
+marked trajectory. -/
+@[elab_as_elim, induction_eliminator]
+theorem ind {motive : markedModuli σ p q r → Prop} (h : ∀ x, motive (mk x))
+    (c : markedModuli σ p q r) : motive c :=
+  Quotient.ind h c
+
+/-- Every class is the class of a marked trajectory. -/
+theorem exists_mk_eq (c : markedModuli σ p q r) : ∃ x, mk x = c :=
+  ind (fun x ↦ ⟨x, rfl⟩) c
+
+/-- **Functions on the moduli set**, from functions on marked trajectories that take the same
+value at isomorphic ones. -/
+def lift {β : Sort*} (f : MarkedTrajectory σ p q r → β)
+    (hf : ∀ x y, (x ⟶ y) → f x = f y) : markedModuli σ p q r → β :=
+  Quotient.lift f fun x y ⟨e⟩ ↦ hf x y e.hom
+
+/-- The function `lift f hf` takes the value `f x` at the class of `x`. -/
+@[simp]
+theorem lift_mk {β : Sort*} (f : MarkedTrajectory σ p q r → β)
+    (hf : ∀ x y, (x ⟶ y) → f x = f y) (x : MarkedTrajectory σ p q r) :
+    lift f hf (mk x) = f x :=
+  (rfl)
+
+end markedModuli
+
+end SymplecticGeometry.Floer
+
+end

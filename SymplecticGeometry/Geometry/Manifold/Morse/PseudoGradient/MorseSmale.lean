@@ -16,7 +16,7 @@ import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbatio
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.Family
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.SlabPerturbation.InvariantSets
 import SymplecticGeometry.Geometry.Manifold.Morse.PseudoGradient.UnstableLevel
-import SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent
+import SymplecticGeometry.Geometry.Manifold.Flow.TangentCone
 import TauCeti.Dynamics.Flow.LevelCrossing
 import TauCeti.Dynamics.Flow.Lyapunov
 import TauCeti.MeasureTheory.Measure.Haar.Disintegration
@@ -260,8 +260,9 @@ private theorem AeBelow.step (hX₀ : IsAdaptedPseudoGradient f X₀) (hf : IsMo
   have key := hs₁ hsδ₁ hXs p q hp hq (φ t₀ y) hxC hxu₀ (by
     rw [hφ, hTt]; exact Flow.isInvariant_stableSet φ q _ hy.2)
   rw [hφ, hTt] at key
-  exact (hXs.span_mtangentConeAt_sup_span_mtangentConeAt_flow_apply_eq_top_iff
-    (Flow.isInvariant_unstableSet φ p) (Flow.isInvariant_stableSet φ q) (T + t₀) y).1 key
+  exact (Flow.span_mtangentConeAt_sup_span_mtangentConeAt_apply_eq_top_iff
+    hXs.contMDiff_flow_apply (by simp) (Flow.isInvariant_unstableSet φ p)
+    (Flow.isInvariant_stableSet φ q) (T + t₀) y).1 key
 
 /-- Smale's induction holds below every level, by induction on the number of critical values
 below it. -/
