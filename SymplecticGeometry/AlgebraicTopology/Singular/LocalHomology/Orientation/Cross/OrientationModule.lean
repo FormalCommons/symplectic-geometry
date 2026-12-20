@@ -12,7 +12,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
 
 /-!
-# Naturality of the cross identification of orientation lines
+# Naturality and associativity of the cross identification of orientation lines
 
 For finite-dimensional real normed spaces `E` and `F` and a commutative ring `k`, Tau Ceti
 identifies `(k ⊗ o_E) ⊗ (k ⊗ o_F)` with `k ⊗ o_(E × F)` through the cross product of local
@@ -50,13 +50,34 @@ selected by an orientation to the one selected by its image
 naturality statements above show that `c` does not change when `ω_E`, `ω_F` and `Ω` are replaced
 by their images under `f`, `g` and `f × g`.
 
+**Associativity.** For a third space `G`, the cross identification is associative: identifying
+`((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with `k ⊗ o_(E × (F × G))` through `(E × F) × G` and then
+along `(E × F) × G ≃ E × (F × G)` agrees with reassociating the tensor product and identifying
+through `F × G`
+(`TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
+and `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc` for the linear
+equivalences). It comes from the associativity of the cross product of local homology at the
+origin (`TauCeti.singularHomologyComplZeroPairCross_assoc`), which is that of the cross product of
+pairs (`TopCat.singularHomologyCrossRelPair_assoc`) moved along the identifications
+`complZeroProdPairIso`, as the library's `SymplecticGeometry.localHomologyCrossAt_assoc` does for
+the complements of points. With the coefficients multiplied afterwards
+(`TauCeti.singularHomologyComplZeroPairCross_mul_assoc`) it follows as the library's
+`TopCat.singularHomologyCrossRelPair_mul_assoc` does for pairs. On generators, the coefficients
+`c` above then satisfy `c_(E,F) c_(E × F, G) = c_(F,G) c_(E, F × G)`, the orientation of
+`E × (F × G)` being the image of that of `(E × F) × G`.
+
 ## Main results
 
 * `TauCeti.singularHomologyComplZeroPairCross_naturality`: naturality of the cross product of
   local homology at the origin in continuous linear equivalences.
+* `TauCeti.singularHomologyComplZeroPairCross_assoc`,
+  `TauCeti.singularHomologyComplZeroPairCross_mul_assoc`: its associativity.
 * `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleEquiv`,
   `TauCeti.congr_trans_baseChangeOrientationModuleCrossEquiv`: naturality of the cross
   identification of orientation lines in linear equivalences.
+* `TauCeti.baseChangeOrientationModuleCrossEquiv_tmul_assoc`,
+  `TauCeti.baseChangeOrientationModuleCrossEquiv_assoc`: associativity of
+  the cross identification of orientation lines.
 
 ## References
 
@@ -477,7 +498,7 @@ real normed spaces `E`, `F` and `G`, identifying `((k ⊗ o_E) ⊗ (k ⊗ o_F)) 
 reassociating the tensor product: `a_*((x × y) × z) = x × (y × z)`, where `a_*` is the scalar
 extension to `k` of the identification `o_((E × F) × G) ≃ o_(E × (F × G))`. Every dimension is
 allowed, zero included. -/
-theorem baseChange_orientationModuleEquiv_prodAssoc_baseChangeOrientationModuleCrossEquiv_tmul
+theorem baseChangeOrientationModuleCrossEquiv_tmul_assoc
     (x : k ⊗[ℤ] orientationModule E) (y : k ⊗[ℤ] orientationModule F)
     (z : k ⊗[ℤ] orientationModule G) :
     (LinearEquiv.prodAssoc ℝ E F G).orientationModuleEquiv.baseChange ℤ k _ _
@@ -528,7 +549,7 @@ variable (k) in
 the identification of `((k ⊗ o_E) ⊗ (k ⊗ o_F)) ⊗ (k ⊗ o_G)` with `k ⊗ o_(E × (F × G))` through
 `(E × F) × G`, followed by the identification along `(E × F) × G ≃ E × (F × G)`, is the
 associator of the tensor product followed by the identification through `F × G`. -/
-theorem congr_trans_baseChangeOrientationModuleCrossEquiv_trans_prodAssoc :
+theorem baseChangeOrientationModuleCrossEquiv_assoc :
     ((TensorProduct.congr (baseChangeOrientationModuleCrossEquiv k E F)
         (LinearEquiv.refl k (k ⊗[ℤ] orientationModule G))).trans
         (baseChangeOrientationModuleCrossEquiv k (E × F) G)).trans
@@ -540,7 +561,7 @@ theorem congr_trans_baseChangeOrientationModuleCrossEquiv_trans_prodAssoc :
   refine LinearEquiv.toLinearMap_injective (TensorProduct.ext_threefold fun x y z ↦ ?_)
   simp only [LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply, TensorProduct.congr_tmul,
     LinearEquiv.refl_apply, TensorProduct.assoc_tmul,
-    baseChange_orientationModuleEquiv_prodAssoc_baseChangeOrientationModuleCrossEquiv_tmul]
+    baseChangeOrientationModuleCrossEquiv_tmul_assoc]
 
 end TauCeti
 
