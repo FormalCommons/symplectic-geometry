@@ -617,22 +617,13 @@ theorem gluedCurveHomeomorph_contraction_addMark_nodeOfFlag (hC : C.IsStable) (f
     hb.fst_flags_zero_ne_fst_flags_one hb.point_fst_ne hC
   obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero
     (Fintype.card_ne_zero (α := ((C.bubbleNode f).reindex Function.Embedding.some).V))
-  -- The new mark is the point `1` of the new sphere `none`.
-  rw [bubbleNode_marking, bubbleNodeMarking_point_none]
-  -- Unfold the forgetful tree and the contraction at once: the type of `e` and the point that it
-  -- is applied to both depend on the steps of the stabilization, so neither can be rewritten
-  -- alone. `forget` and `stabilize` unfold by definition, the two maps by their equations.
-  simp only [contraction_def, stabilizeMap_def]
-  change ∀ e : (stabilizeAux (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
-      ((C.bubbleNode f).reindex Function.Embedding.some)).1.Iso C,
-    e.toIso.gluedCurveHomeomorph ((stabilizeAux
-      (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
-      ((C.bubbleNode f).reindex Function.Embedding.some)).2 _) = _
-  generalize hr : stabilizeAux _ ((C.bubbleNode f).reindex Function.Embedding.some) = r
-  rw [hn, stabilizeAux_succ_reindex_bubbleNode f hC hb hs] at hr
-  subst hr
   intro e
-  rw [(Iso.subsingleton_of_isStable hs).elim e (contractBridgeBubbleNodeIso C _ _ _)]
+  -- The new mark is the point `1` of the new sphere `none`.
+  rw [bubbleNode_marking, bubbleNodeMarking_point_none, contraction_def]
+  -- The stabilization contracts the new sphere and stops.
+  refine (gluedCurveHomeomorph_stabilizeMap_of_stabilizeAux_eq
+    (by rw [hn]; exact stabilizeAux_succ_reindex_bubbleNode f hC hb hs n) hs
+    (contractBridgeBubbleNodeIso C _ _ _) e _).trans ?_
   exact gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none C _ _ _ _
 
 end AddMarkNode
