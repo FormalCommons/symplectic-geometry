@@ -94,6 +94,13 @@ For a space charted on the model space `SymplecticGeometry.HalfSpaceOrSelf N` of
 `N`, whose boundary points exist only for `N ≥ 1`, the degree is `N - 1`
 (`orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_eq_zsmul_iff`).
 
+Over a nontrivial ring `k`, the stalks of the orientation sheaf are nontrivial at every point of a
+space charted on `HalfSpaceOrSelf N`, `N = 0` included
+(`SymplecticGeometry.nontrivial_stalk_orientationSheaf_halfSpaceOrSelf`): at an interior point
+through `orientationSheafInteriorStalkIso`, at a boundary point through `orientationSheafStalkIso`
+and `orientationSheafStalkLocalHomologyIso` on `∂M`, after which a chart identifies the local
+homology with `k` (`TauCeti.nontrivial_localHomology_singleton`).
+
 At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
 `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
 under `SymplecticGeometry.orientationSheafRelativeConeIso` is the germ of the section in
@@ -172,6 +179,9 @@ transport by `e` at interior points in local homology
 
 ## References
 
+* [A. Hatcher, *Algebraic Topology*][Hatcher2002]
+  ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 3.3 (local homology of
+  a manifold with coefficients in a ring, for the nontriviality of the stalks).
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*][Pardon2016], Appendix A.6: Definition A.6.2 and Lemma A.6.4
   (Lemma A.6.3 in arXiv:1309.2370v4).
@@ -1119,6 +1129,51 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_halfSpaceOrSelf_hom_comp_eqToHom_
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]; omega) e he z hez c
 
 end HalfSpaceOrSelf
+
+section Nontrivial
+
+/-! ### Nontriviality of the stalks
+
+Over a nontrivial ring `k`, every stalk of the orientation sheaf of a space charted on the
+half-space or on `ℝⁿ` is nontrivial. At an interior point and on a manifold without boundary
+this is `nontrivial_stalk_orientationSheaf_of_mem_interior` and
+`nontrivial_stalk_orientationSheaf_modelWithCornersSelf`. At a boundary point the stalk is the
+stalk of the orientation sheaf of the boundary (`orientationSheafStalkIso`), to which the second
+applies. -/
+
+variable (k : Type w) [Ring k] [Nontrivial k] {M : Type w} [TopologicalSpace M] [T2Space M]
+  {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- Over a nontrivial ring `k`, for `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero
+functional `f` on a space `E` of dimension `n + 1`, the stalk of the orientation sheaf of `M` at a
+boundary point is nontrivial. -/
+theorem nontrivial_stalk_orientationSheaf_of_mem_boundary {n : ℕ} {f : StrongDual ℝ E}
+    (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M] (hn : Module.finrank ℝ E = n + 1)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    Nontrivial ((orientationSheaf k M (f.halfSpaceModelWithCorners hf)).presheaf.stalk z.val) :=
+  haveI := nontrivial_stalk_orientationSheaf_modelWithCornersSelf k
+    (E := LinearMap.ker (f : E →ₗ[ℝ] ℝ)) z
+  (orientationSheafStalkIso k M hf hn z).toLinearEquiv.toEquiv.nontrivial
+
+/-- **The stalks of the orientation sheaf are nontrivial.** Over a nontrivial ring `k`, for a
+space `M` charted on the model space `HalfSpaceOrSelf N` of any dimension `N`, `N = 0` included,
+the stalk of the orientation sheaf of `M` at every point, interior or on the boundary, is
+nontrivial. -/
+theorem nontrivial_stalk_orientationSheaf_halfSpaceOrSelf {N : ℕ}
+    [ChartedSpace (HalfSpaceOrSelf.{w} N) M] (x : M) :
+    Nontrivial ((orientationSheaf k M (modelWithCornersHalfSpaceOrSelf N)).presheaf.stalk x) := by
+  by_cases hx : x ∈ (modelWithCornersHalfSpaceOrSelf.{w} N).interior M
+  · exact nontrivial_stalk_orientationSheaf_of_mem_interior k _ ⟨x, hx⟩
+  rw [← ModelWithCorners.compl_boundary, Set.notMem_compl_iff] at hx
+  -- the model of dimension `0` is boundaryless, so `N ≠ 0`
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := N) (by
+    rintro rfl; simp [ModelWithCorners.Boundaryless.boundary_eq_empty] at hx)
+  rw [modelWithCornersHalfSpaceOrSelf_succ] at hx ⊢
+  exact nontrivial_stalk_orientationSheaf_of_mem_boundary k
+    (halfSpaceFunctionalOrZero_succ_ne_zero m)
+    (by rw [finrank_ulift, finrank_euclideanSpace_fin]) ⟨x, hx⟩
+
+end Nontrivial
 
 end SymplecticGeometry
 
