@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Topology.EMetricSpace.Lipschitz
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Topology.MetricSpace.Lipschitz
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Topology.Compactness.Compact
 
@@ -17,6 +20,10 @@ If a map is Lipschitz on a closed ball of positive radius around each point of a
 then one constant and one radius serve for every point of `K`
 (`IsCompact.exists_forall_lipschitzOnWith_closedBall`). The proof covers `K` by finitely many of
 the open balls of the same radii, and takes half a Lebesgue number of that cover as the radius.
+
+A real function that is `C`-Lipschitz on the closed balls of one radius around the points of a
+compact set is bounded on the union of those balls
+(`IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall`).
 -/
 
 public section
@@ -45,5 +52,22 @@ theorem IsCompact.exists_forall_lipschitzOnWith_closedBall {K : Set α} (hK : Is
   obtain ⟨⟨x, hx⟩, hyx⟩ := hδt y hy
   exact ((hC x (htK x hx)).mono ((closedBall_subset_ball (half_lt_self hδ)).trans
     (hyx.trans ball_subset_closedBall))).weaken (Finset.le_sup hx)
+
+/-- **A function Lipschitz on balls around a compact set is bounded on them.** If a real function
+`f` is `C`-Lipschitz on the closed ball of radius `ρ > 0` around every point of a compact set
+`K`, then `|f|` is bounded on the union of these balls. -/
+theorem IsCompact.exists_bound_of_forall_lipschitzOnWith_closedBall {K : Set α}
+    (hK : IsCompact K) {f : α → ℝ} {C : ℝ≥0} {ρ : ℝ} (hρ : 0 < ρ)
+    (hf : ∀ y ∈ K, LipschitzOnWith C f (closedBall y ρ)) :
+    ∃ R, ∀ y ∈ K, ∀ x ∈ closedBall y ρ, |f x| ≤ R := by
+  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn (f := f) fun y hy ↦
+    ((hf y hy).continuousOn.continuousAt (closedBall_mem_nhds y hρ)).continuousWithinAt
+  refine ⟨M + C * ρ, fun y hy x hx ↦ ?_⟩
+  have h₁ := (hf y hy).dist_le_mul x hx y (mem_closedBall_self hρ.le)
+  have h₂ : C * dist x y ≤ C * ρ := by gcongr; exact hx
+  have h₃ := hM y hy
+  rw [Real.dist_eq] at h₁
+  rw [Real.norm_eq_abs] at h₃
+  linarith [abs_sub_abs_le_abs_sub (f x) (f y)]
 
 end
