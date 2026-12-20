@@ -131,16 +131,11 @@ theorem localHomologyMap_subtypeVal_localHomologyRestriction_fundamentalClassRel
           (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
           finrank_euclideanSpace_fin).val := by
     rintro x _ rfl hq hpre
-    have h1 : (localHomologyIsoOfIsOpenEmbedding R hι x (n + 1)).hom ≫
-        localHomologyMap R j hpre (n + 1) =
-        (localHomologyIsoOfIsOpenEmbedding R U.isOpenEmbedding' x (n + 1)).hom := by
-      rw [localHomologyIsoOfIsOpenEmbedding_hom, localHomologyIsoOfIsOpenEmbedding_hom,
-        localHomologyMap_comp]
-      exact localHomologyMap_congr R rfl _ _
     rw [HomologicalOrientation.localHomologyRestriction_fundamentalClassRel,
       HomologicalOrientation.comap_apply, IsOpenEmbedding.coe_localOrientationEquiv_symm,
-      ← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, h1]
-    simp only [R, Iso.inv_hom_id, ConcreteCategory.id_apply]
+      localHomologyIsoOfIsOpenEmbedding_hom,
+      localHomologyIsoOfIsOpenEmbedding_inv_comp_localHomologyMap_comp_apply R
+        U.isOpenEmbedding' x j _ (fun _ ↦ rfl)]
     -- The rewrite closes the goal: `x` and `j (ι x)` are the same point of `ℝⁿ⁺¹`.
     rw [HomologicalOrientation.euclideanSpace_succ, Manifold.Orientation.euclideanSpace_eq_model,
       Manifold.Orientation.toHomologicalOrientation_model_apply]
