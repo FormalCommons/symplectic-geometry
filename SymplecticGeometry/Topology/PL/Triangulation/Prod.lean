@@ -294,6 +294,40 @@ theorem prod_symm (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
     (f.prod g).symm = f.symm.prod g.symm :=
   toHomeomorph_injective (by simp)
 
+-- `coe_prod` is `@[simp]`, so `simp` turns `(f.prod g).symm (f.prod g p)` into
+-- `Prod.map f.symm g.symm (Prod.map f g p)`, and no `simp` lemma composes the two `Prod.map`s. The
+-- four lemmas below close the round trips in that form, one for each choice of inverted factors:
+-- `prod_symm` and `symm_symm` turn a round trip such as `(f.prod g.symm).symm (f.prod g.symm p)`,
+-- whose factor is itself an inverse, into one of the two mixed forms.
+
+/-- The inverse of a product of piecewise-linear homeomorphisms undoes it, in the form that
+`simp` gives to `(f.prod g).symm (f.prod g p) = p`. -/
+@[simp]
+theorem prodMap_symm_symm_apply_prodMap_apply (f : PLHomeomorph s s') (g : PLHomeomorph t t')
+    (p : M × N) : Prod.map f.symm g.symm (Prod.map f g p) = p :=
+  Prod.ext (f.symm_apply_apply p.1) (g.symm_apply_apply p.2)
+
+/-- A product of piecewise-linear homeomorphisms undoes its inverse, in the form that `simp`
+gives to `f.prod g ((f.prod g).symm p) = p`. -/
+@[simp]
+theorem prodMap_apply_prodMap_symm_symm_apply (f : PLHomeomorph s s') (g : PLHomeomorph t t')
+    (p : M' × N'') : Prod.map f g (Prod.map f.symm g.symm p) = p :=
+  Prod.ext (f.apply_symm_apply p.1) (g.apply_symm_apply p.2)
+
+/-- The round trip through a product of piecewise-linear homeomorphisms whose second factor is
+inverted, in the form that `simp` gives to `(f.prod g.symm).symm (f.prod g.symm p) = p`. -/
+@[simp]
+theorem prodMap_symm_left_apply_prodMap_symm_right_apply (f : PLHomeomorph s s')
+    (g : PLHomeomorph t t') (p : M × N'') : Prod.map f.symm g (Prod.map f g.symm p) = p :=
+  Prod.ext (f.symm_apply_apply p.1) (g.apply_symm_apply p.2)
+
+/-- The round trip through a product of piecewise-linear homeomorphisms whose first factor is
+inverted, in the form that `simp` gives to `(f.symm.prod g).symm (f.symm.prod g p) = p`. -/
+@[simp]
+theorem prodMap_symm_right_apply_prodMap_symm_left_apply (f : PLHomeomorph s s')
+    (g : PLHomeomorph t t') (p : M' × N) : Prod.map f g.symm (Prod.map f.symm g p) = p :=
+  Prod.ext (f.apply_symm_apply p.1) (g.symm_apply_apply p.2)
+
 @[simp]
 theorem refl_prod_refl (s : OrderedTriangulation M) (t : OrderedTriangulation N) :
     (PLHomeomorph.refl s).prod (PLHomeomorph.refl t) = PLHomeomorph.refl (s.prod t) :=
