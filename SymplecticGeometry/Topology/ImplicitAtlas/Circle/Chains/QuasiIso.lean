@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Comparison
 import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.QuasiIso
 import TauCeti.Algebra.Homology.DerivedCategory.MappingCone
+import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 import TauCeti.Algebra.Homology.Embedding.ExtendHomology.Sequence
 import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 import TauCeti.AlgebraicTopology.Singular.Empty
@@ -43,6 +44,40 @@ private def complChainMap :
       (lineBundlePair.obj P).singularChainComplex (ModuleCat.of R R) :=
   SSet.chainComplexMap (TopCat.toSSet.map (thomPair (ULift.{u} ℂ) (lineBundle P)).map) _ ≫
     (lineBundlePair.obj P).singularChainComplexπ _
+
+/-- The zero section on extended chains, from the chains of the Borel pair to those of the Borel
+line bundle pair. -/
+private def zeroSectionMap :
+    (chainsFunctor (ModuleCat.{u} R) 1).obj (ModuleCat.of R R, base.obj P) ⟶
+      ((lineBundlePair.obj P).singularChainComplex (ModuleCat.of R R)).extend
+        (ComplexShape.embeddingUpIntLE 1) :=
+  extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+    TopPair.singularChainComplexMap (lineBundleZeroSection.app P) (ModuleCat.of R R)) _
+
+private theorem borelChainMap_app_comp_zeroSectionMap :
+    (borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ≫ zeroSectionMap R P =
+      extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+        TopPair.singularChainComplexMap (circleBorel.app P ≫ lineBundleZeroSection.app P)
+          (ModuleCat.of R R)) (ComplexShape.embeddingUpIntLE 1) := by
+  rw [borelChainMap_app, chainsFunctor_map_id_prod, zeroSectionMap]
+  refine (extendMap_comp _ _ _).symm.trans (congrArg (extendMap · _) ?_)
+  rw [TopPair.singularChainComplexFunctor_obj_map, TopPair.singularChainComplexMap_comp]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+
+/-- `thomCapMap`, extended to cochain complexes, from the chains of the Borel line bundle pair to
+`baseChains`. -/
+private def thomCapChains :
+    ((lineBundlePair.obj P).singularChainComplex (ModuleCat.of R R)).extend
+        (ComplexShape.embeddingUpIntLE 1) ⟶ (baseChains R).obj P :=
+  extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P) _
+
+private theorem zeroSectionMap_comp_thomCapChains :
+    zeroSectionMap R P ≫ thomCapChains R P = thomComparisonInr R P := by
+  rw [zeroSectionMap, thomCapChains, thomComparisonInr_def]
+  refine (extendMap_comp _ _ _).symm.trans (congrArg (extendMap · _) ?_)
+  rw [TopPair.singularChainComplexFunctor_obj_map]
+  simp only [Category.assoc]
+
 
 variable [IsEmpty (CirclePair.forget.obj P).snd]
 
@@ -130,14 +165,13 @@ private theorem complChainMap_comp_thomCapMap :
   rw [eqToHom_comp_thomCapMap, ← Category.assoc]
   exact ((congrArg (· ≫ _) (thomShortComplex R P).zero).trans zero_comp)
 
-/-- The map from the cone of the chains of the complement of the zero section to the chains of
-the base: zero on the complement, and `thomCapMap` on the line bundle. -/
+
+/-- The map from the cone of the chains of the complement of the zero section to `baseChains`:
+zero on the complement, and `thomCapChains` on the line bundle. -/
 private def complConeDesc :
     CochainComplex.mappingCone (extendMap (complChainMap R P) (ComplexShape.embeddingUpIntLE 1)) ⟶
       (baseChains R).obj P :=
-  CochainComplex.mappingCone.desc _ 0
-    (extendMap (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P)
-      (ComplexShape.embeddingUpIntLE 1))
+  CochainComplex.mappingCone.desc _ 0 (thomCapChains R P)
     ((CochainComplex.HomComplex.δ_zero _ _).trans <|
       (CochainComplex.HomComplex.Cochain.ofHom_zero _ _).symm.trans <| congrArg _ <|
         ((extendMap_zero _ _ _).symm.trans
@@ -152,6 +186,24 @@ private theorem quasiIso_complConeDesc : QuasiIso (complConeDesc R P) := by
     _ (extendMap (thomPairCapMap R P) _) this _
     ((extendMap_comp _ _ _).symm.trans
       (congrArg (extendMap · _) (eqToHom_comp_thomCapMap R P).symm)) _
+
+private theorem inl_v_complConeDesc_f (p q : ℤ) (hpq : p + -1 = q) :
+    (CochainComplex.mappingCone.inl (extendMap (complChainMap R P)
+      (ComplexShape.embeddingUpIntLE 1))).v p q hpq ≫ (complConeDesc R P).f q = 0 :=
+  (CochainComplex.mappingCone.inl_v_desc_f _ _ _ _ _ _ _).trans
+    (CochainComplex.HomComplex.Cochain.zero_v _ _ _)
+
+private theorem inr_f_complConeDesc_f (p : ℤ) :
+    (CochainComplex.mappingCone.inr (extendMap (complChainMap R P)
+      (ComplexShape.embeddingUpIntLE 1))).f p ≫ (complConeDesc R P).f p =
+      (thomCapChains R P).f p :=
+  CochainComplex.mappingCone.inr_f_desc_f _ _ _ _ _
+
+private theorem inr_complConeDesc :
+    CochainComplex.mappingCone.inr (extendMap (complChainMap R P)
+      (ComplexShape.embeddingUpIntLE 1)) ≫ complConeDesc R P = thomCapChains R P :=
+  CochainComplex.mappingCone.inr_desc _ _ _ _
+
 
 private theorem isIso_total_singularChainComplexπ :
     IsIso ((forget.obj (total.obj P)).singularChainComplexπ (ModuleCat.of R R)) :=
@@ -196,6 +248,65 @@ private theorem totalComplMap_comp_complChainMap :
   refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans ((IsIso.inv_comp_eq _).2 ?_))
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans
     (TopPair.singularChainComplexπ_pair_naturality _ _))
+
+/-- The square of the zero section and the inclusion of $E(Y)$ into the complement of the zero
+section commutes up to the chain homotopy of `sphereBundleHomotopy`. -/
+private def squareHomotopy :
+    Homotopy ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P) ≫ zeroSectionMap R P)
+      (extendMap (totalComplMap R P) (ComplexShape.embeddingUpIntLE 1) ≫
+        extendMap (complChainMap R P) (ComplexShape.embeddingUpIntLE 1)) :=
+  (Homotopy.ofEq (borelChainMap_app_comp_zeroSectionMap R P)).trans <|
+    ((((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).compLeft
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _))).extend
+        (ComplexShape.embeddingUpIntLE 1)).trans <|
+      Homotopy.ofEq ((congrArg (extendMap · _) (totalComplMap_comp_complChainMap R P).symm).trans
+        (extendMap_comp _ _ _))
+
+private theorem thomComparison_app_eq :
+    (thomComparison R).app P =
+      CochainComplex.mappingCone.mapOfHomotopy (squareHomotopy R P) ≫ complConeDesc R P := by
+  refine HomologicalComplex.hom_ext _ _ fun p ↦ ?_
+  refine CochainComplex.mappingCone.ext_from
+    ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
+  · rw [thomComparison_app, inl_v_thomComparisonApp_f]
+    conv_rhs => rw [HomologicalComplex.comp_f, CochainComplex.mappingCone.mapOfHomotopy,
+      CochainComplex.mappingCone.inl_v_desc_f_assoc, CochainComplex.HomComplex.Cochain.add_v,
+      CochainComplex.HomComplex.Cochain.zero_cochain_comp_v,
+      CochainComplex.HomComplex.Cochain.comp_zero_cochain_v,
+      CochainComplex.HomComplex.Cochain.ofHom_v, CochainComplex.HomComplex.Cochain.ofHom_v,
+      Preadditive.add_comp, Category.assoc, Category.assoc, inl_v_complConeDesc_f,
+      inr_f_complConeDesc_f, comp_zero, zero_add,
+      CochainComplex.HomComplex.Cochain.equivHomotopy_apply_coe]
+    simp only [CochainComplex.HomComplex.Cochain.ofHomotopy, CochainComplex.HomComplex.Cochain.mk_v,
+      squareHomotopy, Homotopy.trans_hom, Homotopy.ofEq_hom, Pi.zero_apply, zero_add, add_zero]
+    have h := Homotopy.extend_hom_comm
+      (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).compLeft
+        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)))
+      (thomComparisonHomotopy R P) (𝟙 _)
+      (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P)
+      (ComplexShape.embeddingUpIntLE 1) (fun i j ↦ by
+        rw [thomComparisonHomotopy_def, Homotopy.compRight_hom, HomologicalComplex.id_f,
+          Category.id_comp]) (p + 1) p
+    rw [extendMap_id, HomologicalComplex.id_f, Category.id_comp] at h
+    exact h
+  · have h := HomologicalComplex.congr_hom (inr_thomComparison_app R P) p
+    rw [HomologicalComplex.comp_f, inr_def] at h
+    refine h.trans ?_
+    rw [← HomologicalComplex.comp_f, ← Category.assoc,
+      CochainComplex.mappingCone.triangleMapOfHomotopy_comm₂, Category.assoc, inr_complConeDesc,
+      zeroSectionMap_comp_thomCapChains]
+
+/-- **The comparison map is a quasi-isomorphism for circle pairs with empty subspace.** -/
+theorem quasiIso_thomComparison_app : QuasiIso ((thomComparison R).app P) := by
+  have := (quasiIso_extendMap_iff (totalComplMap R P) (ComplexShape.embeddingUpIntLE 1)).2
+    (quasiIso_totalComplMap R P)
+  have : QuasiIso (zeroSectionMap R P) := by
+    have := quasiIso_singularChainComplexMap_lineBundleZeroSection P (ModuleCat.of R R)
+    exact (quasiIso_extendMap_iff _ _).2 (quasiIso_comp _ _ (hφ := quasiIso_of_isIso _))
+  rw [thomComparison_app_eq]
+  exact quasiIso_comp _ _
+    (hφ := CochainComplex.mappingCone.quasiIso_mapOfHomotopy (squareHomotopy R P))
+    (hφ' := quasiIso_complConeDesc R P)
 
 end circleChains
 
