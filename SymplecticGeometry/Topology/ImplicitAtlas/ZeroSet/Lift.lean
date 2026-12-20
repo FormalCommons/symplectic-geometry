@@ -35,6 +35,9 @@ half-space `{(y, v) | 0 ≤ y₀}` (`SectionThickeningIndex.zeroSetInChart_eq_ha
   `OpenPartialHomeomorph.liftOpenEmbedding` along the inverse of
   `SectionThickeningIndex.thickeningChart`; `SectionThickeningIndex.mem_liftZeroSetChart_source`
   puts a point in its source.
+* `SectionThickeningIndex.snd_liftZeroSetChart_eq_kuranishiSdiff`: when the second component of
+  the chart of the zero set is the projection `(y, v) ↦ v_(J \ I)`, that of its lift is the extra
+  obstruction `s_(J \ I)`.
 
 ## References
 
@@ -168,6 +171,23 @@ theorem liftZeroSetChart_thickeningChart_symm (q : thickeningInChart s J b₀) :
       e₀ (inclusion hT q) := by
   rw [liftZeroSetChart, OpenPartialHomeomorph.liftOpenEmbedding_apply,
     OpenPartialHomeomorph.coe_trans, IsOpenEmbedding.toOpenPartialHomeomorph_apply, comp_apply]
+
+/-- Let `I` be a finite set of indices. If the second component of a chart `e₀` of `Z` with values
+in `G × E_(J \ I)` is, on its source, the projection `(y, v) ↦ v_(J \ I)` (Tau Ceti's
+`TauCeti.ImplicitAtlas.ThickeningData.sdiffL`), then the second component of its lift
+`liftZeroSetChart s J b₀ hT hZ e₀` is, on its source, the extra obstruction `s_(J \ I)`. -/
+theorem snd_liftZeroSetChart_eq_kuranishiSdiff [DecidableEq (SectionThickeningIndex IB F V)]
+    {I : Finset (SectionThickeningIndex IB F V)} {G : Type*} [TopologicalSpace G] [Nonempty G]
+    (e₀ : OpenPartialHomeomorph Z (G × ((α : ↥(J \ I)) → Obstruction α.val)))
+    (he₀ : ∀ q ∈ e₀.source, (e₀ q).2 =
+      TauCeti.ImplicitAtlas.ThickeningData.sdiffL (V := EB) (E := fun α ↦ Obstruction α) I J q)
+    {y : thickening s J} (hy : y ∈ (liftZeroSetChart s J b₀ hT hZ e₀).source) :
+    (liftZeroSetChart s J b₀ hT hZ e₀ y).2 = TauCeti.kuranishiSdiff (kuranishi s) I J y := by
+  rw [liftZeroSetChart_source] at hy
+  obtain ⟨q, hq, rfl⟩ := hy
+  rw [liftZeroSetChart_thickeningChart_symm, he₀ _ hq, coe_inclusion]
+  funext α
+  simp [TauCeti.kuranishiSdiff_apply, kuranishi_apply]
 
 end SectionThickeningIndex
 
