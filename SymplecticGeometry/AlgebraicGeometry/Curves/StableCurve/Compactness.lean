@@ -11,6 +11,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Clutch
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
@@ -72,6 +73,8 @@ ratios are `w`. Together with the reconstruction of a stable tree from its cross
   constraints on `w` at quadruples that meet a cluster.
 * `SymplecticGeometry.StableCurve.TreeCurve.exists_crossRatios_eq`: every point of `moduliSet L`
   is the vector of cross ratios of a stable tree of spheres.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_eq`: the same, for points of
+  `Moduli L` and `TreeCurve.toModuli`.
 
 ## References
 
@@ -313,18 +316,17 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
   -- A cluster of at least two labels: those with the normalized coordinate of `a`.
   obtain ⟨a, b, hab, hne⟩ := not_injective_iff.1 hinj
   -- Two labels of `t` lie outside the cluster, since their normalized coordinates are distinct.
-  have ht : Injective fun k ↦ normalizedCoords w t (t k) := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all
+  have ht : Injective fun k ↦ normalizedCoords w t (t k) := Fin.injective_three_iff.2 (by simp)
+  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 ht
   obtain ⟨j₁, j₂, hj, hj₁, hj₂⟩ : ∃ j₁ j₂, j₁ ≠ j₂ ∧ normalizedCoords w t j₁ ≠
       normalizedCoords w t a ∧ normalizedCoords w t j₂ ≠ normalizedCoords w t a := by
     by_cases h0 : normalizedCoords w t (t 0) = normalizedCoords w t a
     · exact ⟨t 1, t 2, t.injective.ne (by decide),
-        fun h ↦ ht.ne (by decide : (1 : Fin 3) ≠ 0) (h.trans h0.symm),
-        fun h ↦ ht.ne (by decide : (2 : Fin 3) ≠ 0) (h.trans h0.symm)⟩
+        fun h ↦ h01 (h0.trans h.symm),
+        fun h ↦ h02 (h0.trans h.symm)⟩
     by_cases h1 : normalizedCoords w t (t 1) = normalizedCoords w t a
     · exact ⟨t 0, t 2, t.injective.ne (by decide), h0,
-        fun h ↦ ht.ne (by decide : (2 : Fin 3) ≠ 1) (h.trans h1.symm)⟩
+        fun h ↦ h12 (h1.trans h.symm)⟩
     exact ⟨t 0, t 1, t.injective.ne (by decide), h0, h1⟩
   have hcard : Fintype.card {l // normalizedCoords w t l = normalizedCoords w t a} +
       Fintype.card {l // ¬normalizedCoords w t l = normalizedCoords w t a} = Fintype.card L := by
@@ -351,6 +353,13 @@ theorem exists_crossRatios_eq {w : (Fin 4 ↪ L) → OnePoint ℂ} (hw : w ∈ m
     crossRatios_reindex_clutch hw rfl hj₁ C₁ C₂ (fun q ↦ by rw [hw₁, forget_apply])
       fun q ↦ by rw [hw₂, forget_apply]⟩
 
+/-- **Every point of `Moduli L` is the point of a stable tree.** Every point `w` of `Moduli L` is
+`C.toModuli hC` for a stable tree of spheres `C` with marks labelled by `L`. -/
+theorem exists_toModuli_eq (w : Moduli L) :
+    ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w := by
+  obtain ⟨C, hC, hCw⟩ := exists_crossRatios_eq w.property
+  exact ⟨C, hC, Subtype.ext ((C.coe_toModuli hC).trans hCw)⟩
+
 /-! ### Isomorphism classes of stable trees -/
 
 variable (L) in
@@ -365,8 +374,8 @@ noncomputable def isoClassEquiv : Quotient (isoSetoid L) ≃ Moduli L :=
     ⟨Quotient.ind₂ fun C C' h ↦ Quotient.sound <| isoSetoid_apply.2
       ((nonempty_iso_iff_crossRatios_eq C.property C'.property).2
         (by simpa using congrArg Subtype.val h)),
-    fun w ↦ let ⟨C, hC, h⟩ := exists_crossRatios_eq w.property
-      ⟨⟦⟨C, hC⟩⟧, Subtype.ext (by simpa using h)⟩⟩
+    fun w ↦ let ⟨C, hC, h⟩ := exists_toModuli_eq w
+      ⟨⟦⟨C, hC⟩⟧, h⟩⟩
 
 /-- The class of a stable tree of spheres goes to its point of `Moduli L`. -/
 @[simp]
