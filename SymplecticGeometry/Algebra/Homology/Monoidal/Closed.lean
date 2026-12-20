@@ -22,7 +22,10 @@ internal Hom complex as internal Hom. The lemmas `CochainComplex.ihom_obj`,
 `CochainComplex.ihom_map`, `CochainComplex.ihom_adjunction`, `CochainComplex.monoidalClosed_curry`
 and `CochainComplex.monoidalClosed_uncurry` identify Mathlib's `ihom`, `curry` and `uncurry` with
 Tau Ceti's internal Hom complex and its currying equivalence
-`TauCeti.tensorObjInternalHomComplexHomEquiv`.
+`TauCeti.tensorObjInternalHomComplexHomEquiv`. Only `ihom_obj` is a simp lemma. In the others the
+two sides have types that agree only after unfolding `ihom K`, so they are rewrite lemmas: used by
+`simp`, they would leave goals on which Mathlib's simp lemmas for `curry` and `uncurry` no longer
+apply.
 
 As a consequence, Mathlib's generic instances show that tensoring on the left with a fixed complex
 `K` preserves all colimits, since `tensorLeft K` is a left adjoint.
@@ -77,7 +80,6 @@ variable (K L : CochainComplex C ℤ)
 lemma ihom_obj : (ihom K).obj L = K.internalHomComplex L := (rfl)
 
 /-- On morphisms, `ihom K` is postcomposition on the internal Hom complex. -/
-@[simp]
 lemma ihom_map {L₁ L₂ : CochainComplex C ℤ} (g : L₁ ⟶ L₂) :
     (ihom K).map g = TauCeti.internalHomComplexPostcomp K g := (rfl)
 
@@ -88,17 +90,17 @@ lemma ihom_adjunction :
 variable {K L} {M : CochainComplex C ℤ}
 
 /-- Currying a morphism `K ⊗ L ⟶ M` of cochain complexes is Tau Ceti's currying equivalence. -/
-@[simp]
 lemma monoidalClosed_curry (f : K ⊗ L ⟶ M) :
     MonoidalClosed.curry f = TauCeti.tensorObjInternalHomComplexHomEquiv K L M f := by
-  -- `rw [ihom_adjunction]` fails: the two adjunctions have types that agree only up to unfolding
-  -- `tensorLeft K` and `ihom K`, so `exact` matches them instead.
+  -- After `rw [ihom_adjunction]`, rewriting with `tensorLeftInternalHomComplexAdjunction_homEquiv`
+  -- finds no occurrence: the adjunction has type `tensorLeft K ⊣ ihom K` here and
+  -- `map₂HomologicalComplex … ⊣ internalHomComplexFunctor …` there, equal only after unfolding.
+  -- `exact` matches the two up to that unfolding.
   rw [← MonoidalClosed.homEquiv_apply_eq]
   exact congrArg (· f) (TauCeti.tensorLeftInternalHomComplexAdjunction_homEquiv K L M)
 
 /-- Uncurrying a morphism `L ⟶ (ihom K).obj M` of cochain complexes is the inverse of Tau Ceti's
 currying equivalence. -/
-@[simp]
 lemma monoidalClosed_uncurry (g : L ⟶ (ihom K).obj M) :
     MonoidalClosed.uncurry g = (TauCeti.tensorObjInternalHomComplexHomEquiv K L M).symm g := by
   rw [← MonoidalClosed.eq_curry_iff, monoidalClosed_curry]
