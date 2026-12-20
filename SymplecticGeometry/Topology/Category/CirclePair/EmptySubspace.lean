@@ -209,45 +209,35 @@ lemma act_fstPair_of (g : Circle) :
 (`forget_map_fstPairOfIsoOfSpace_hom_fst_apply`, `forget_map_fstPairOfIsoOfSpace_inv_fst_apply`).
 Composed with `ofSpaceHom`, it turns a continuous map `Y ⟶ Z` that commutes with the actions of
 `Circle` into a morphism `fstPair (of Y S hS) ⟶ ofSpace Z`. -/
-def fstPairOfIsoOfSpace : fstPair (of Y S hS) ≅ ofSpace Y where
-  hom := homMk (𝟙 (TopPair.ofSubset (∅ : Set Y))) fun g ↦
-    (Category.comp_id _).trans ((act_fstPair_of Y S hS g).trans (Category.id_comp _).symm)
-  inv := homMk (𝟙 (TopPair.ofSubset (∅ : Set Y))) fun g ↦
-    (Category.comp_id _).trans
-      ((act_fstPair_of Y S hS g).symm.trans (Category.id_comp _).symm)
-  hom_inv_id := forget.map_injective <| (forget.map_comp _ _).trans <|
-    (congrArg₂ (· ≫ ·) (forget_map_homMk (P := fstPair (of Y S hS)) (Q := ofSpace Y) _ _)
-      (forget_map_homMk (P := ofSpace Y) (Q := fstPair (of Y S hS)) _ _)).trans <|
-    (Category.comp_id _).trans (forget.map_id (fstPair (of Y S hS))).symm
-  inv_hom_id := forget.map_injective <| (forget.map_comp _ _).trans <|
-    (congrArg₂ (· ≫ ·) (forget_map_homMk (P := ofSpace Y) (Q := fstPair (of Y S hS)) _ _)
-      (forget_map_homMk (P := fstPair (of Y S hS)) (Q := ofSpace Y) _ _)).trans <|
-    (Category.comp_id _).trans (forget.map_id (ofSpace Y)).symm
+def fstPairOfIsoOfSpace : fstPair (of Y S hS) ≅ ofSpace Y :=
+  -- Not `Iso.refl _`: the two pairs agree only after unfolding `mulAction` and
+  -- `TopPair.ofSubsetMap`, which are not exposed.
+  ObjectProperty.isoMk _ <| Action.mkIso (Iso.refl (TopPair.ofSubset (∅ : Set Y))) fun g ↦
+    (Category.comp_id _).trans <| ((act_def _ g).symm.trans <| (act_fstPair_of Y S hS g).trans
+      (act_def _ g)).trans (Category.id_comp _).symm
 
 /-- The map of pairs underlying `fstPairOfIsoOfSpace Y S hS` is the identity of `(Y, ∅)`. -/
 lemma forget_map_fstPairOfIsoOfSpace_hom :
     forget.map (fstPairOfIsoOfSpace Y S hS).hom = 𝟙 (TopPair.ofSubset (∅ : Set Y)) :=
-  forget_map_homMk _ _
+  (rfl)
 
 /-- The map of pairs underlying the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of
 `(Y, ∅)`. -/
 lemma forget_map_fstPairOfIsoOfSpace_inv :
     forget.map (fstPairOfIsoOfSpace Y S hS).inv = 𝟙 (TopPair.ofSubset (∅ : Set Y)) :=
-  forget_map_homMk _ _
+  (rfl)
 
 /-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
 @[simp]
 lemma forget_map_fstPairOfIsoOfSpace_hom_fst_apply (x : Y) :
     TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).hom) x = x :=
-  (congrArg (fun f ↦ TopPair.Hom.fst f x) (forget_map_fstPairOfIsoOfSpace_hom Y S hS)).trans
-    (by rw [TopPair.Hom.fst_id]; exact TopCat.id_app _ x)
+  (rfl)
 
 /-- On ambient spaces, the inverse of `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`. -/
 @[simp]
 lemma forget_map_fstPairOfIsoOfSpace_inv_fst_apply (x : Y) :
     TopPair.Hom.fst (forget.map (fstPairOfIsoOfSpace Y S hS).inv) x = x :=
-  (congrArg (fun f ↦ TopPair.Hom.fst f x) (forget_map_fstPairOfIsoOfSpace_inv Y S hS)).trans
-    (by rw [TopPair.Hom.fst_id]; exact TopCat.id_app _ x)
+  (rfl)
 
 /-- On ambient spaces, `fstPairOfIsoOfSpace Y S hS` is the identity of `Y`, read through
 `ofHomeomorph` and `ofSpaceHomeomorph`. Unlike `forget_map_fstPairOfIsoOfSpace_hom_fst_apply`,
