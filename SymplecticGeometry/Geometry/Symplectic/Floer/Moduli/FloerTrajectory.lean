@@ -116,7 +116,7 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   the dilations `z ↦ e^{2πc} z` preserve `w`
   (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
   only the special points `0` and `∞` they would give infinitely many symmetries
-  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.infinite_isotropy_of_encard_le_two`).
+  (`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
 
 ## Implementation notes
 
@@ -124,7 +124,13 @@ The moduli space is the quotient by `CategoryTheory.isIsomorphicSetoid` of the g
 moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`. The proof of
+`Trajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
+adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
+fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
+`TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
+`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
+not constant on the component.
 
 ## References
 
@@ -958,6 +964,14 @@ theorem normalizationMap_cylinderExp (y₀ : M × AddCircle (1 : ℝ) × orderPo
     (Complex.cylinderExp_ne_zero _))]
   exact congrArg x.map (Subtype.ext (x.domain.coe_cylinderPoint i (s, t)).symm)
 
+/-- At the point `z` of the sphere component `v`, the map `normalizationMap y₀` is the map `w` at
+the point `TrajectoryDomain.spherePoint hv z` of the punctured domain. -/
+theorem normalizationMap_spherePoint (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    x.normalizationMap y₀ ⟨v, z⟩ = x.map (x.domain.spherePoint hv z) := by
+  rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hv z)]
+  exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hv z).symm)
+
 variable {x} in
 /-- **On a trivial cylinder, the dilations preserve `w`.** If the cylinder `i` is trivial, the
 dilation `z ↦ e^{2πc} z` of its component, the translation by `c` in `s`, preserves the map `w`
@@ -989,7 +1003,8 @@ variable {x} in
 group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
 the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
 (Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
-theorem IsTrivialComponent.infinite_isotropy_of_encard_le_two {i : Fin (x.domain.length + 1)}
+theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
+    {i : Fin (x.domain.length + 1)}
     (h : x.IsTrivialComponent (x.domain.cylinders i))
     (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
     (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)).encard ≤ 2) :
@@ -1039,7 +1054,7 @@ the trajectory is stable, each component of its domain on which its data are tri
 constant, and this is Tau Ceti's
 `NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`; on a cylinder, the
 dilations would otherwise give infinitely many symmetries
-(`IsTrivialComponent.infinite_isotropy_of_encard_le_two`). -/
+(`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
 theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
     (hv : x.IsTrivialComponent v) :
     2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
@@ -1049,14 +1064,10 @@ theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
   by_cases hcyl : v ∈ range x.domain.cylinders
   · obtain ⟨i, rfl⟩ := hcyl
     exact lt_of_not_ge fun hs ↦
-      not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_le_two y₀ hs) this
-  · have hpt (z : OnePoint ℂ) :
-        x.normalizationMap y₀ ⟨v, z⟩ = x.map (x.domain.spherePoint hcyl z) := by
-      rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hcyl z)]
-      exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hcyl z).symm)
-    refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
+      not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
+  · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
       (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
-    rw [hpt, hpt, map_spherePoint, map_spherePoint, ← sphereMap_apply, ← sphereMap_apply,
+    simp [normalizationMap_spherePoint x y₀ hcyl, ← sphereMap_apply,
       (x.isTrivialComponent_iff_of_notMem_range hcyl).1 hv z z']
 
 end Trajectory
