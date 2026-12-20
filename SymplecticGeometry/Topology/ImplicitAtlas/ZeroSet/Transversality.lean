@@ -25,10 +25,10 @@ with the projection `P (y, v) = v_(J \ I)` as second map and `ℓ (y, v) = y₀`
 
 ## Main results
 
-* `SectionThickeningIndex.exists_contDiffOn_trivializationAt_thickenedSection_extChartAt_symm`:
+* `SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`:
   for a section `C¹` at `b`, `f_J` is `C¹` on the part of a neighbourhood of `(φ b, v)` in the
   half-space.
-* `SectionThickeningIndex.hasFDerivWithinAt_trivializationAt_thickenedSection_extChartAt_symm`:
+* `SectionThickeningIndex.hasFDerivWithinAt_thickenedSectionInChart`:
   the derivative of `f_J` within the half-space is that of the fibre coordinate of `s_J`.
 * `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`:
   at a point `(b, v)` of `Z_IJ` whose footprint is a regular point of `X_I`, the derivative `f'`
@@ -100,7 +100,7 @@ variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalf
 trivialization of `V` at `b`, the map `f_J (y, v) = e(s_J(φ⁻¹ y, v))`
 (`thickenedSectionInChart s J b`) is `C¹` on the part of a
 neighbourhood of `(φ b, v)` in the half-space `{(y, v) | 0 ≤ y₀}`. -/
-theorem exists_contDiffOn_trivializationAt_thickenedSection_extChartAt_symm
+theorem exists_contDiffOn_thickenedSectionInChart
     {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
     (hb : ∀ α : J, b ∈ α.val.domain)
     (hs : ContMDiffAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
@@ -121,7 +121,7 @@ trivialization of `V` at `b`, the derivative of `f_J (y, v) = e(s_J(φ⁻¹ y, v
 (`thickenedSectionInChart s J b`) at `(φ b, v)`
 within the half-space `{(y, v) | 0 ≤ y₀}` is the derivative of the fibre coordinate
 `q ↦ e(s_J q)` of the thickened section at `(b, v)`. -/
-theorem hasFDerivWithinAt_trivializationAt_thickenedSection_extChartAt_symm
+theorem hasFDerivWithinAt_thickenedSectionInChart
     {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
     (hb : ∀ α : J, b ∈ α.val.domain)
     (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
@@ -172,7 +172,7 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   have hgI := mdifferentiableAt_trivializationAt_thickenedSection (I := I)
     (p := (b, Finset.restrict₂ h v)) hbI hs
   -- `f'` is the derivative of the fibre coordinate of `s_J`, read in the chart.
-  have hD := hasFDerivWithinAt_trivializationAt_thickenedSection_extChartAt_symm hbJ hs v
+  have hD := hasFDerivWithinAt_thickenedSectionInChart hbJ hs v
   have h0 : 0 ≤ (extChartAt (𝓡∂ (d + 1)) b b) 0 := by
     have := extChartAt_target_subset_range (I := 𝓡∂ (d + 1)) b (mem_extChartAt_target b)
     rwa [range_modelWithCornersEuclideanHalfSpace] at this
