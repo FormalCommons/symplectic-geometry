@@ -404,10 +404,6 @@ noncomputable def extendByZeroIsoPushforwardCompExtendByZero :
 /-- Extension by zero along an open embedding preserves finite limits. -/
 instance preservesFiniteLimits_extendByZero [HasFiniteLimits C] :
     PreservesFiniteLimits (hf.extendByZero C) :=
-  -- the pushforward along `X ≅ f(X)` is an equivalence; instance search does not find
-  -- `TopCat.Sheaf.isEquivalence_pushforward_of_isIso` here, so it is applied by hand
-  have : (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).IsEquivalence :=
-    TopCat.Sheaf.isEquivalence_pushforward_of_isIso hf.isoFunctorObjTop.hom C
   comp_preservesFiniteLimits _ _
 
 end Topology.IsOpenEmbedding

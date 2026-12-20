@@ -39,9 +39,10 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   functor of `K`, followed by the functor `CirclePair.forget`, is Tau Ceti's deformation pair
   functor of `K`, by identities: `deformationCirclePairForgetIso`. It commutes with the
   restrictions (`deformationCirclePairRestriction_forgetIso`) and with the comparisons
-  (`deformationCirclePairArrow_forgetIso`). On compact sets of `X/S¹` these isomorphisms form the
-  isomorphism `deformationCirclePairPresheafForgetIso` of the deformation circle pairs of
-  `π⁻¹(K)`, read as pairs, with Tau Ceti's deformation pairs of `π⁻¹(K)`.
+  (`deformationCirclePairArrow_forgetIso`). On compact sets of `X/S¹` these isomorphisms are the
+  components of the isomorphism `deformationCirclePairPresheafForgetIso` of the deformation
+  circle pairs of `π⁻¹(K)`, read as pairs, with Tau Ceti's deformation pairs of `π⁻¹(K)`, an
+  instance of `CirclePair.supportPairPresheafForgetIso`, which gives its naturality.
 * **The comparison of the chains.** `partialVirtualChainsComparison` is the natural
   transformation, in an action of `Γ_B` on a circle pair, from the invariant equivariant chains
   shifted by `-(d + m_B)` to Tau Ceti's invariant chains of the underlying pair in the cochain
@@ -53,7 +54,8 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   signs `(-1)^(q(1 - d - m_B))` of `extendFunctorEmbeddingUpIntLEIsoShift`.
 * **The partial comparison map.** `partialComparison` is `partialVirtualChainsComparison` at the
   deformation circle pairs of `π⁻¹(K)`, read through `deformationCirclePairPresheafForgetIso`.
-  So its naturality in `K` comes from that of the transfer and from the restriction lemma above.
+  So its naturality in `K` comes from that of the transfer and of
+  `CirclePair.supportPairPresheafForgetIso`.
   Its component at `K` is `partialComparison_app`.
 * **Compatibility with the comparisons.** The partial comparison maps form commutative squares
   with the comparisons `partialVirtualComplexMap` of the equivariant partial virtual complexes and
@@ -220,44 +222,73 @@ end Pairs
 
 variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 
+/-- The support `Z_K` in `D_(I,J,B)` of the preimage `π⁻¹(K) ⊆ X` of a compact set `K` of `X/S¹`,
+computed by `deformationSupportHom` on the compact set `π⁻¹(K)`, is the support of the set
+`π⁻¹(K)`: these are the subsets of Tau Ceti's deformation pairs and of the deformation circle
+pairs of `π⁻¹(K)`. -/
+theorem _root_.TauCeti.ImplicitAtlas.Core.deformationSupportHom_properPreimage_orbitRelQuotientMk
+    (𝒞 : ImplicitAtlas.Core Γ E ρ T act X)
+    (K : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) :
+    𝒞.deformationSupportHom I hJB
+        (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K) =
+      𝒞.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) := by
+  rw [Core.deformationSupportHom_apply, Compacts.coe_properPreimage,
+    TopCat.coe_orbitRelQuotientMk, Compacts.carrier_eq_coe]
+
 /-- **The deformation circle pairs of `π⁻¹(K)` are Tau Ceti's deformation pairs of `π⁻¹(K)`**, as
 K-presheaves on `X/S¹`: the K-presheaf of deformation circle pairs, read as pairs through
 `CirclePair.forget`, is isomorphic to Tau Ceti's K-presheaf of deformation pairs on `X`
 pushed forward along the proper quotient map `π : X → X/S¹`
-(`TopCat.KPresheaf.pushforward`), whose value at `K` is the deformation pair of `π⁻¹(K)`. Its
-components are `deformationCirclePairForgetIso`. -/
+(`TopCat.KPresheaf.pushforward`), whose value at `K` is the deformation pair of `π⁻¹(K)`. It is
+`CirclePair.supportPairPresheafForgetIso` for the supports in `D_(I,J,B)`, which agree by
+`deformationSupportHom_properPreimage_orbitRelQuotientMk`; its components are
+`deformationCirclePairForgetIso` (`deformationCirclePairPresheafForgetIso_hom_app`). -/
 def deformationCirclePairPresheafForgetIso :
     𝒮.deformationCirclePairPresheaf I hJB ⋙
         (Functor.whiskeringRight _ _ _).obj CirclePair.forget.{u} ≅
       (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
         (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.deformationPairPresheaf I hJB) :=
-  NatIso.ofComponents
-    (fun K ↦ by
-      exact 𝒮.deformationCirclePairForgetIso (K := Quotient.mk _ ⁻¹' (K.unop : Set _))
-        (MulAction.smul_preimage_orbitRel_mk _) I hJB)
-    fun {K L} h ↦ by
-      rw [Functor.comp_map, Functor.whiskeringRight_obj_map, deformationCirclePairPresheaf_map,
-        TopCat.KPresheaf.pushforward_obj_map, Core.deformationPairPresheaf_map]
-      exact 𝒮.deformationCirclePairRestriction_forgetIso (MulAction.smul_preimage_orbitRel_mk _)
-        (MulAction.smul_preimage_orbitRel_mk _) I hJB
-        (Set.preimage_mono (SetLike.coe_subset_coe.2 (leOfHom h.unop)))
+  letI := 𝒮.deformationMulAction I hJB
+  haveI := 𝒮.deformationContinuousSMul I hJB
+  haveI := 𝒮.deformationSMulCommClass I hJB
+  CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
+    (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
 @[simp]
 theorem deformationCirclePairPresheafForgetIso_hom_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
-        I hJB).hom :=
-  (rfl)
+        I hJB).hom := by
+  let := 𝒮.deformationMulAction I hJB
+  have := 𝒮.deformationContinuousSMul I hJB
+  have := 𝒮.deformationSMulCommClass I hJB
+  ext Y : 2
+  refine ((congrArg (NatTrans.app · Y)
+    (CirclePair.supportPairPresheafForgetIso_hom_app _ _ _ _ _ _ _ _ K)).trans
+    (CirclePair.supportPairPresheafObjForgetIso_hom_app _ _ _ _ _ _ _ _ Y)).trans ?_
+  rw [TopPair.ofSubsetIso_hom, deformationCirclePairForgetIso_hom_app]
+  -- The two supports agree by definition, so the map of pairs induced by the identity of
+  -- `D_(I,J,B)` is the identity of the one pair.
+  exact TopPair.ofSubsetMap_id _
 
 @[simp]
 theorem deformationCirclePairPresheafForgetIso_inv_app
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     (𝒮.deformationCirclePairPresheafForgetIso I hJB).inv.app K =
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk (K.unop : Set _))
-        I hJB).inv :=
-  (rfl)
+        I hJB).inv := by
+  let := 𝒮.deformationMulAction I hJB
+  have := 𝒮.deformationContinuousSMul I hJB
+  have := 𝒮.deformationSMulCommClass I hJB
+  ext Y : 2
+  refine ((congrArg (NatTrans.app · Y)
+    (CirclePair.supportPairPresheafForgetIso_inv_app _ _ _ _ _ _ _ _ K)).trans
+    (CirclePair.supportPairPresheafObjForgetIso_inv_app _ _ _ _ _ _ _ _ Y)).trans ?_
+  rw [TopPair.ofSubsetIso_inv, deformationCirclePairForgetIso_inv_app]
+  -- As in `deformationCirclePairPresheafForgetIso_hom_app`.
+  exact TopPair.ofSubsetMap_id _
 
 /-! ### The comparison of the chains -/
 

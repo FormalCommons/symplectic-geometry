@@ -253,8 +253,14 @@ theorem sheafEquivOfIso_inverse (H : X ≅ Y) (C : Type*) [Category* C] :
     (sheafEquivOfIso H C).inverse = pushforward C H.inv :=
   (rfl)
 
-/-- The pushforward of sheaves along an isomorphism of topological spaces is an equivalence. -/
-instance isEquivalence_pushforward_of_isIso (f : X ⟶ Y) [IsIso f] (C : Type*) [Category* C] :
+/-- The pushforward of sheaves along an isomorphism of topological spaces is an equivalence.
+
+The spaces are written `TopCat.of X` and `TopCat.of Y` so that instance search finds this for
+any two spaces: `TopCat.of X` unifies with every `X : TopCat`, while a space written `TopCat.of Z`
+does not match an instance stated for `X Y : TopCat`, whose key records the carrier of a space
+as a projection. -/
+instance isEquivalence_pushforward_of_isIso {X Y : Type u} [TopologicalSpace X]
+    [TopologicalSpace Y] (f : TopCat.of X ⟶ TopCat.of Y) [IsIso f] (C : Type*) [Category* C] :
     (pushforward C f).IsEquivalence :=
   sheafEquivOfIso_functor (asIso f) C ▸ (sheafEquivOfIso (asIso f) C).isEquivalence_functor
 
