@@ -265,8 +265,9 @@ private theorem exists_left_strip (i : Fin n) :
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
   {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] in
-/-- The glued map is `C^k` wherever the pieces are: if each `h i` is `C^k` at the points of the
-closed strip `ℝ × [τ i, τ (i + 1)]`, then the glued map is `C^k`. -/
+/-- For a strictly monotone subdivision `τ` of `[τ 0, τ 0 + 1]` and pieces that agree along the
+cuts, the glued map is `C^k` as soon as each `h i` is `C^k` at the points of its closed strip
+`ℝ × [τ i, τ (i + 1)]`. -/
 theorem contMDiff_periodicGlue {k : WithTop ℕ∞} (hk : k ≤ ∞)
     (hh : ∀ i r, ∀ t ∈ Icc (τ i.castSucc) (τ i.succ),
       ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I k (h i) (r, t)) :
