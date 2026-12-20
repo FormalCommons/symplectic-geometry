@@ -94,8 +94,10 @@ one-vertex flags and zero on the longer ones, so `totalExtendTruncIso` carries o
   `TauCeti.IntervalDiagram.flagFlipBicomplexRestrictionIso_hom_naturality`: that isomorphism on
   the summands, and its naturality.
 * `TauCeti.IntervalDiagram.flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom`,
+  `TauCeti.IntervalDiagram.flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f`,
   `TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso_hom_naturality`: the isomorphism
-  `flagFlipBicomplexTotalIso` on the summands, with its sign, and its naturality.
+  `flagFlipBicomplexTotalIso` and its inverse on the summands, with their sign, and its
+  naturality.
 * `TauCeti.IntervalDiagram.totalExtendTruncIso_hom_naturality`,
   `TauCeti.IntervalDiagram.πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom`: the naturality
   of `totalExtendTruncIso`, and its compatibility with the inclusions of one-vertex flags.
@@ -476,6 +478,31 @@ lemma flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom
   rw [Nat.cast_mul]
   ring
 
+/-- The inverse of `flagFlipBicomplexTotalIso` on the summand of a flag `s` with `p + 1` vertices
+in the bidegree `(q, -p)`, where `q = N - k`: it is the multiplication by the sign
+`(p * (k + N)).negOnePow` followed by the inclusion of the summand of `s` in the flag total of the
+restricted diagram, in the degree `m = k + p`. This is the inverse form of
+`flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom`. -/
+@[reassoc]
+lemma flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f
+    {s : Finset (LinearExtension S)} (hs : IsFlag s) {p k m : ℕ} (hp : #s = p + 1)
+    (hkm : ComplexShape.π (down ℕ) (down ℕ) (down ℕ) (p, k) = m) {q n : ℤ}
+    (hq : (embeddingUpIntLE N).f k = q) (hn : (embeddingUpIntLE N).f m = n)
+    (h : ComplexShape.π (up ℤ) (up ℤ) (up ℤ) (q, -(p : ℤ)) = n) :
+    A.flagFlipBicomplexι hs hp q ≫ (flagFlipBicomplex A).ιTotal (up ℤ) q (-p) n h ≫
+        (flagFlipBicomplexTotalIso A N).inv.f n =
+      ((p : ℤ) * (k + N)).negOnePow •
+        (((A.obj (op (flagInterval hs))).restrictionXIso _ hq).inv ≫
+          (flagComplexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) hs hp).f k ≫
+          HomologicalComplex₂.ιTotal (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))
+            (down ℕ) p k m hkm ≫
+          ((total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)).extendXIso _ hn).inv) := by
+  rw [← cancel_mono ((flagFlipBicomplexTotalIso A N).hom.f n)]
+  simp only [Category.assoc, ← HomologicalComplex.comp_f, Iso.inv_hom_id,
+    HomologicalComplex.id_f, Category.comp_id, Linear.units_smul_comp,
+    flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom A N hs hp hkm hq hn, Linear.comp_units_smul,
+    smul_smul, Int.units_mul_self, one_smul, Iso.inv_hom_id_assoc]
+
 /-- The isomorphism `flagFlipBicomplexTotalIso` is natural in the interval diagram. -/
 @[reassoc]
 lemma flagFlipBicomplexTotalIso_hom_naturality {A B : IntervalDiagram S (CochainComplex C ℤ)}
@@ -613,42 +640,30 @@ variable {A N} (c : Cocone A) [c.pt.IsStrictlyLE N]
 
 /-- On the summand of a flag `s` with `p + 1` vertices in the bidegree `(q, -p)`, the inverse of
 `flagFlipBicomplexTotalIso` followed by the extension of a chain map `g` out of the flag total and
-the inverse of the projection onto the stupid truncation of `c.pt` is, up to the sign
+the inverse of the projection onto the stupid truncation of `X` is, up to the sign
 `(p * (k + N)).negOnePow`, the inclusion of the summand of `s` in the flag total of the restricted
 diagram, in the degree `m = k + p` with `q = N - k`, followed by `g`. -/
 private lemma flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extendMap
-    (g : total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) ⟶
-      c.pt.restriction (embeddingUpIntLE N))
+    (X : CochainComplex C ℤ) [X.IsStrictlyLE N]
+    (g : total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) ⟶ X.restriction (embeddingUpIntLE N))
     {s : Finset (LinearExtension S)} (hs : IsFlag s) {p k m : ℕ} (hp : #s = p + 1)
     (hkm : ComplexShape.π (down ℕ) (down ℕ) (down ℕ) (p, k) = m) {q n : ℤ}
     (hq : (embeddingUpIntLE N).f k = q) (hn : (embeddingUpIntLE N).f m = n)
     (h : ComplexShape.π (up ℤ) (up ℤ) (up ℤ) (q, -(p : ℤ)) = n) :
     A.flagFlipBicomplexι hs hp q ≫ (flagFlipBicomplex A).ιTotal (up ℤ) q (-p) n h ≫
         ((flagFlipBicomplexTotalIso A N).inv ≫ HomologicalComplex.extendMap g (embeddingUpIntLE N) ≫
-          inv (c.pt.πStupidTrunc (embeddingUpIntLE N))).f n =
+          inv (X.πStupidTrunc (embeddingUpIntLE N))).f n =
       ((p : ℤ) * (k + N)).negOnePow •
         (((A.obj (op (flagInterval hs))).restrictionXIso _ hq).inv ≫
           (flagComplexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) hs hp).f k ≫
           HomologicalComplex₂.ιTotal (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))
             (down ℕ) p k m hkm ≫ g.f m ≫
-          ((c.pt.restriction (embeddingUpIntLE N)).extendXIso _ hn).inv ≫
-          (inv (c.pt.πStupidTrunc (embeddingUpIntLE N))).f n) := by
-  have L := flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom A N hs hp hkm hq hn
-  have hι : A.flagFlipBicomplexι hs hp q ≫ (flagFlipBicomplex A).ιTotal (up ℤ) q (-p) n h =
-      ((p : ℤ) * (k + N)).negOnePow •
-        (((A.obj (op (flagInterval hs))).restrictionXIso _ hq).inv ≫
-          (flagComplexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) hs hp).f k ≫
-          HomologicalComplex₂.ιTotal (flagComplex (A ⋙ (embeddingUpIntLE N).restrictionFunctor C))
-            (down ℕ) p k m hkm ≫
-          ((total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)).extendXIso _ hn).inv ≫
-          (flagFlipBicomplexTotalIso A N).hom.f n) := by
-    rw [L, Linear.comp_units_smul, smul_smul, Int.units_mul_self,
-      one_smul, Iso.inv_hom_id_assoc]
-  rw [reassoc_of% hι, Linear.units_smul_comp]
-  congr 1
-  simp only [Category.assoc, HomologicalComplex.comp_f, ← HomologicalComplex.comp_f_assoc,
-    Iso.hom_inv_id, HomologicalComplex.id_f, Category.id_comp,
-    HomologicalComplex.extendMap_f _ _ hn, Iso.inv_hom_id_assoc]
+          ((X.restriction (embeddingUpIntLE N)).extendXIso _ hn).inv ≫
+          (inv (X.πStupidTrunc (embeddingUpIntLE N))).f n) := by
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
+    flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_assoc A N hs hp hkm hq hn h,
+    Linear.units_smul_comp]
+  simp only [Category.assoc, HomologicalComplex.extendMap_f _ _ hn, Iso.inv_hom_id_assoc]
 
 /-- On the summand of a one-vertex flag `s`, the inverse of `flagFlipBicomplexTotalIso` followed
 by the extension of the map induced by the restriction of `c` and the inverse of the projection
@@ -664,7 +679,7 @@ private lemma flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extend
           inv (c.pt.πStupidTrunc (embeddingUpIntLE N))).f q =
       (c.ι.app (op (flagInterval hs))).f q := by
   have hq : (embeddingUpIntLE N).f (N - q).toNat = q := by simp; omega
-  rw [flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extendMap c _ hs hp
+  rw [flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extendMap c.pt _ hs hp
     (k := (N - q).toNat) (m := (N - q).toNat) (by simp) hq hq h]
   simp only [Nat.cast_zero, zero_mul, Int.negOnePow_zero, one_smul,
     flagComplexι_f_ιTotal_totalDesc_f_assoc, Functor.mapCocone_ι_app,
@@ -684,7 +699,7 @@ private lemma flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extend
             (totalDesc (((embeddingUpIntLE N).restrictionFunctor C).mapCocone c))
             (embeddingUpIntLE N) ≫
           inv (c.pt.πStupidTrunc (embeddingUpIntLE N))).f n = 0 := by
-  rw [flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extendMap c _ hs hp
+  rw [flagFlipBicomplexι_ιTotal_flagFlipBicomplexTotalIso_inv_f_extendMap c.pt _ hs hp
     (k := (N - q).toNat) (m := (N - q).toNat + (p + 1)) (by simp [ComplexShape.π_def]; omega)
     (by simp; omega) (by simp [ComplexShape.π_def] at h ⊢; omega) h]
   simp
