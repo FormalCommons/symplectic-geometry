@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.BoundaryClass
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBoundarySphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
@@ -14,7 +16,7 @@ import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.S
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 
 /-!
-# The disc generator is the relative fundamental class of the closed unit ball
+# The disc generator and the sphere orientation on the closed unit ball
 
 Tau Ceti's disc pair `TauCeti.diskBoundaryPair.{0} n` is the closed unit ball
 `B = closedBall (0 : EuclideanSpace ℝ (Fin n)) 1`, wrapped in `ULift`, relative to its boundary
@@ -47,6 +49,20 @@ disc generator is the relative fundamental class of `B` for that orientation of 
 (`TauCeti.singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`), by
 `TauCeti.HomologicalOrientation.eq_fundamentalClassRel_of_localHomologyRestriction_eq`.
 
+The boundary orientation of `B` then follows by naturality. On the boundary sphere, the isomorphism
+of pairs is the identification of `ULift S` with `S`, for the unit sphere `S`, followed by the
+homeomorphism `Metric.sphereHomeomorphComplRangeInclusionBall` of `S` with `B ∖ range ι`. The
+connecting morphisms of the two pairs commute with these maps, so that homeomorphism carries the
+boundary of the disc generator, `TauCeti.diskBoundarySphereClass m`, to the boundary class of `B`
+(`TauCeti.map_sphereHomeomorphComplRangeInclusionBall_diskBoundarySphereClass`). The boundary class
+is the fundamental class of Tau Ceti's boundary orientation
+(`TauCeti.HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary`), and pulling that
+orientation back along the homeomorphism carries fundamental classes along
+(`TauCeti.HomologicalOrientation.mapFundamentalClass_comap`). So the pulled-back orientation has
+fundamental class `TauCeti.diskBoundarySphereClass m`, and an orientation of the compact sphere is
+determined by its fundamental class: it is `TauCeti.diskBoundarySphereOrientation m`
+(`TauCeti.diskBoundarySphereOrientation_eq_comap_boundary`), for every `m`, `m = 0` included.
+
 ## Main declarations
 
 * `TauCeti.diskBoundaryPairIsoClosedBall`: the disc pair is isomorphic to the closed unit ball
@@ -56,20 +72,24 @@ disc generator is the relative fundamental class of `B` for that orientation of 
   standard local orientation there, for every `m`.
 * `TauCeti.singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`: the disc
   generator, carried to the closed unit ball, is its relative fundamental class, for every `m`.
+* `TauCeti.map_sphereHomeomorphComplRangeInclusionBall_diskBoundarySphereClass`: the sphere
+  class, carried to the complement of the open ball, is the boundary class of the closed unit ball.
+* `TauCeti.diskBoundarySphereOrientation_eq_comap_boundary`: the orientation of the sphere from the
+  disc pair is the boundary orientation of the closed unit ball, for every `m`.
 
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (local homology of
-  `ℝⁿ` and of the disc) and Section 3.3 (local orientations, and the fundamental class of a
-  compact manifold with boundary).
+  `ℝⁿ` and of the disc) and Section 3.3 (local orientations, the fundamental class of a
+  compact manifold with boundary, and its image in the homology of the boundary).
 -/
 
 public section
 
 noncomputable section
 
-open CategoryTheory Metric Set Topology
+open CategoryTheory Metric Set Topology AlgebraicTopology
 
 namespace TauCeti
 
@@ -205,6 +225,115 @@ theorem singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalCla
     (M := (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
       TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1))))) _ _ _ _ _ _
     (localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass m)
+
+
+/-- **The sphere class is the boundary class of the closed unit ball.** In the setting of
+`TauCeti.singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`, the
+homeomorphism `Metric.sphereHomeomorphComplRangeInclusionBall` from the unit sphere
+`S ⊆ EuclideanSpace ℝ (Fin (m + 1))` to the complement `B ∖ range ι` carries the class
+`TauCeti.diskBoundarySphereClass m` to the boundary class
+`TauCeti.HomologicalOrientation.boundaryClass` of `B`, the image of its relative fundamental class
+under the connecting morphism of the pair `(B, B ∖ range ι)`. -/
+theorem map_sphereHomeomorphComplRangeInclusionBall_diskBoundarySphereClass (m : ℕ) :
+    (((singularHomologyFunctor (ModuleCat.{0} ℤ) m).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
+      (TopCat.ofHom (sphereHomeomorphComplRangeInclusionBall
+        (0 : EuclideanSpace ℝ (Fin (m + 1))) 1).toContinuousMap)).hom
+        (diskBoundarySphereClass m) =
+      ((HomologicalOrientation.euclideanSpace (m + 1)).comap
+          (TopologicalSpace.Opens.isOpenEmbedding'
+            (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+              TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1)))))).boundaryClass
+        finrank_euclideanSpace_fin
+        (.inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal))
+        (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall := by
+  set φ := diskBoundaryPairIsoClosedBall (m + 1)
+  -- On the boundary sphere, `φ` forgets the `ULift` and then includes `S` in `B ∖ range ι`.
+  have hsnd : TopPair.Hom.snd φ.hom =
+      TopCat.ofHom (Homeomorph.ulift.{0, 0}
+        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap ≫
+      TopCat.ofHom (sphereHomeomorphComplRangeInclusionBall
+        (0 : EuclideanSpace ℝ (Fin (m + 1))) 1).toContinuousMap := by
+    ext z
+    refine Subtype.ext ((TopPair.Hom.w_apply φ.hom z).trans (Subtype.ext ?_))
+    rw [diskBoundaryPairIsoClosedBall_hom_fst_apply]
+    -- The two sides are those of the lemmas below up to unfolding: the subspace of the disc pair is
+    -- `ULift S`, its embedding is `TopCat.diskBoundaryInclusion` (`TauCeti.diskBoundaryPair_map`),
+    -- and `Homeomorph.ulift` is `ULift.down`, for which Mathlib states no evaluation lemma.
+    exact (TopCat.coe_diskBoundaryInclusion_apply_down _ z).trans
+      (coe_coe_sphereHomeomorphComplRangeInclusionBall_apply _ _ _).symm
+  have hnat := ConcreteCategory.congr_hom
+    (TopPair.singularHomologyδ_naturality (ModuleCat.of ℤ (ULift.{0} ℤ)) φ.hom (m + 1) m rfl)
+    (diskFundamentalClass.{0} (m + 1))
+  rw [hsnd] at hnat
+  have hcomp := ConcreteCategory.congr_hom
+    ((((singularHomologyFunctor (ModuleCat.{0} ℤ) m).obj (ModuleCat.of ℤ (ULift.{0} ℤ)))).map_comp
+      (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+        (X := sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)).toContinuousMap)
+      (TopCat.ofHom (sphereHomeomorphComplRangeInclusionBall
+        (0 : EuclideanSpace ℝ (Fin (m + 1))) 1).toContinuousMap))
+    (((diskBoundaryPair.{0} (m + 1)).singularHomologyδ (ModuleCat.of ℤ (ULift.{0} ℤ))
+      (m + 1) m).hom (diskFundamentalClass.{0} (m + 1)))
+  rw [HomologicalOrientation.boundaryClass_def,
+    ← singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass,
+    diskBoundarySphereClass_def]
+  -- `hnat` states the naturality with `SSet.homologyMap` for the singular homology functor and
+  -- with the subspace of the disc pair for `ULift S`; both agree with the goal by unfolding.
+  exact hcomp.symm.trans hnat
+
+/-- **The disc-pair orientation of the sphere is the boundary orientation of the closed unit
+ball.** Let `B = closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let the open unit ball be
+oriented by the standard orientation `TauCeti.HomologicalOrientation.euclideanSpace (m + 1)`, and
+let the range of its inclusion `ι` in `B` have as complement the collared unit sphere. For any
+charted-space structure on `B ∖ range ι` modelled on `EuclideanSpace ℝ (Fin m)`, the orientation
+`TauCeti.diskBoundarySphereOrientation m` of the unit sphere `S` is Tau Ceti's boundary orientation
+`TauCeti.HomologicalOrientation.boundary` of `B ∖ range ι`, pulled back to `S` along the
+homeomorphism `Metric.sphereHomeomorphComplRangeInclusionBall`: their local orientations agree at
+every point of `S`. This holds for every `m`, including `m = 0`, where `S` is two points. -/
+theorem diskBoundarySphereOrientation_eq_comap_boundary (m : ℕ)
+    [ChartedSpace (EuclideanSpace ℝ (Fin m))
+      ((range (inclusion (ball_subset_closedBall :
+        ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ⊆ closedBall 0 1)))ᶜ :
+          Set (closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1))] :
+    diskBoundarySphereOrientation m =
+      (((HomologicalOrientation.euclideanSpace (m + 1)).comap
+          (TopologicalSpace.Opens.isOpenEmbedding'
+            (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+              TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1)))))).boundary
+        (F := EuclideanSpace ℝ (Fin m)) finrank_euclideanSpace_fin
+        (.inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal))
+        (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall rfl).comap
+        (sphereHomeomorphComplRangeInclusionBall
+          (0 : EuclideanSpace ℝ (Fin (m + 1))) 1).isOpenEmbedding := by
+  set e := sphereHomeomorphComplRangeInclusionBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1
+  set ob := ((HomologicalOrientation.euclideanSpace (m + 1)).comap
+    (TopologicalSpace.Opens.isOpenEmbedding'
+      (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+        TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1)))))).boundary
+    (F := EuclideanSpace ℝ (Fin m)) finrank_euclideanSpace_fin
+    (.inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal))
+    (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall rfl
+  have : CompactSpace ((range (inclusion (ball_subset_closedBall :
+      ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 ⊆ closedBall 0 1)))ᶜ :
+        Set (closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)) :=
+    e.compactSpace
+  have : IsIso (TopCat.ofHom e.toContinuousMap) :=
+    (TopCat.isIso_iff_isHomeomorph _).2 e.isHomeomorph
+  -- The fundamental class of the pulled-back boundary orientation is the sphere class, since `e`
+  -- carries both to the boundary class and is an isomorphism on homology.
+  have hfc : (ob.comap e.isOpenEmbedding).fundamentalClass finrank_euclideanSpace_fin =
+      diskBoundarySphereClass m := by
+    refine (ConcreteCategory.bijective_of_isIso
+      (((singularHomologyFunctor (ModuleCat.{0} ℤ) m).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
+        (TopCat.ofHom e.toContinuousMap))).1 ?_
+    have h := ob.mapFundamentalClass_comap finrank_euclideanSpace_fin e
+    rw [HomologicalOrientation.mapFundamentalClass_def] at h
+    rw [h, map_sphereHomeomorphComplRangeInclusionBall_diskBoundarySphereClass]
+    exact (HomologicalOrientation.boundaryClass_eq_fundamentalClass_boundary
+      (M := (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+        TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1))))) _ _ _ _ _ _).symm
+  refine HomologicalOrientation.ext fun x ↦ Subtype.ext ?_
+  rw [coe_diskBoundarySphereOrientation_apply, ← hfc,
+    HomologicalOrientation.singularHomologyToLocalHomology_fundamentalClass]
 
 end TauCeti
 

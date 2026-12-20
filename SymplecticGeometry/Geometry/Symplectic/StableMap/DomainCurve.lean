@@ -126,7 +126,8 @@ smooth, so the model is stated as a set with a homeomorphism onto it.
 * `SymplecticGeometry.CurveChart.normalizationLift`: a chosen lift of the normalization of a
   fibre to the smooth locus, as in the field `exists_normalizationLift`; its differential is
   vertical off the flag points (`CurveChart.mfderiv_normalizationLift_mem_verticalSpace`), and
-  `CurveChart.verticalDeriv` is that differential with values in the vertical tangent spaces.
+  `CurveChart.verticalDeriv` is that differential with values in the vertical tangent spaces,
+  complex linear off the flag points (`CurveChart.isComplexLinear_verticalDeriv`).
   Both commute with the action of the group of the chart
   (`CurveChart.normalizationLift_fibreIso`, `CurveChart.coe_verticalDeriv_fibreIso`).
 * The topology on `SymplecticGeometry.curveModuli g n r`: the final topology of the classifying
@@ -577,6 +578,11 @@ theorem fibre_def (b : B) : F.fibre b = F.proj ⁻¹' {b} :=
 @[simp]
 theorem mem_fibre_iff {b : B} {x : X} : x ∈ F.fibre b ↔ F.proj x = b :=
   Iff.rfl
+
+/-- A point of the fibre over `b` projects to `b`. -/
+@[simp]
+theorem proj_coe_fibre {b : B} (x : F.fibre b) : F.proj x = b :=
+  x.property
 
 /-- The fibres of the family are compact. -/
 theorem isCompact_fibre (b : B) : IsCompact (F.fibre b) :=
@@ -1151,8 +1157,7 @@ theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type*} {X : ι → Type*}
 @[simp]
 theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.proj (c.family.incl (c.markSection k b)) = b := by
-  rw [c.incl_markSection]
-  exact c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property
+  rw [c.incl_markSection, NodalCurveFamily.proj_coe_fibre]
 
 /-- The marks of the fibres of a chart, as a set of points of its total space: the union of the
 images of the sections `markSection`. -/
@@ -1204,8 +1209,7 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
 theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.proj (c.family.incl (c.normalizationLift b z)) = b := by
-  rw [(c.normalizationLift_spec b hz).1]
-  exact (c.family.mem_fibre_iff).mp (c.fibreHomeomorph b _).property
+  rw [(c.normalizationLift_spec b hz).1, NodalCurveFamily.proj_coe_fibre]
 
 /-- **The differential of the lift of the normalization is vertical** off the flag points: the
 lift stays in one fibre near such a point, so its differential takes values in the tangent
@@ -1230,7 +1234,7 @@ theorem mfderiv_normalizationLift_mem_verticalSpace (b : c.B) {z : Σ i, (c.fibr
 /-- **The vertical differential of the lift of the normalization** at a point `z` of the
 normalization of `c.fibre b`: off the flag points, the differential of
 `CurveChart.normalizationLift`, with values in the vertical tangent space; zero at the flag
-points. -/
+points. Off the flag points it is complex linear (`CurveChart.isComplexLinear_verticalDeriv`). -/
 def verticalDeriv (b : c.B) (z : Σ i, (c.fibre b).X i) :
     TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] c.family.verticalSpace (c.normalizationLift b z) :=
   haveI := Classical.dec
@@ -1239,6 +1243,17 @@ def verticalDeriv (b : c.B) (z : Σ i, (c.fibre b).X i) :
       (mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z :
         TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] _)
       (c.mfderiv_normalizationLift_mem_verticalSpace b hz)
+
+/-- Off the flag points, the vertical differential of the lift of the normalization is complex
+linear, from the complex structure of the normalization to the complex structure
+`NodalCurveFamily.verticalStructure` of the vertical tangent space. -/
+theorem isComplexLinear_verticalDeriv (b : c.B) {z : Σ i, (c.fibre b).X i}
+    (hz : z ∉ flagPointSet (c.fibre b).data) :
+    TauCeti.IsComplexLinear (DistribSMul.toLinearMap ℝ ℂ Complex.I)
+      (c.family.verticalStructure (c.normalizationLift b z)).toLinearMap
+      (c.verticalDeriv b z) := by
+  simp only [verticalDeriv, hz, ↓reduceDIte]
+  exact (c.normalizationLift_spec b hz).2.2.2
 
 /-- Off the flag points, the vertical differential is the differential of the lift. -/
 theorem coe_verticalDeriv_apply (b : c.B) {z : Σ i, (c.fibre b).X i}

@@ -116,9 +116,9 @@ complex into the mapping cone of the boundary chain map on flag totals, on every
 @[reassoc (attr := simp)]
 theorem virtualComplexToAbsolute_comp_absoluteVirtualComplexIsoMappingCone_hom :
     𝒜.virtualComplexToAbsolute k hΓ B ≫ (𝒜.absoluteVirtualComplexIsoMappingCone k hΓ B).hom =
-      (NatTrans.mappingConeInrShortComplex
+      NatTrans.mappingConeInr
         (intervalDiagramTotalMap (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
-          (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B))).f := by
+          (𝒜.boundaryPartialComplexDiagramInclusion k hΓ B)) := by
   have h := intervalDiagramTotalMap_comp_assoc (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
     (𝒜.partialVirtualDiagramToAbsolute k hΓ B)
     (𝒜.absolutePartialVirtualDiagramIsoMappingCone k hΓ B).hom

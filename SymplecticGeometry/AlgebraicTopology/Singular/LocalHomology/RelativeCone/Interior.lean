@@ -8,9 +8,9 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Boundary
-public import TauCeti.Algebra.Homology.HomotopyCategory.ShortExact
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 
 /-!
 # The cohomology sheaf of the relative cone on the interior of a manifold
@@ -25,8 +25,8 @@ sheaf `orientationSheaf k M I`. Here `I : ModelWithCorners ℝ E H` is any model
 
 A compact set `K ⊆ M°` does not meet `N`, which lies in the boundary, so the relative chains
 `C(N, N ∖ K) = C(N, N)` vanish (`SymplecticGeometry.relativeConeSupportOf_eq_empty_iff`). The
-inclusion `C_(n + 1 - •)(M, M ∖ K) ⟶ cone` of the target into the mapping cone (Tau Ceti's
-`CategoryTheory.NatTrans.mappingConeInrShortComplex`) is then an isomorphism
+inclusion `C_(n + 1 - •)(M, M ∖ K) ⟶ cone` of the target into the mapping cone
+(`CategoryTheory.NatTrans.mappingConeInr`) is then an isomorphism
 (`SymplecticGeometry.isIso_inr_relativeConeInclusion_app_of_disjoint`), and the cohomology in
 degree `0` of the relative chains is `H_(n+1)(M, M ∖ K)` (`TauCeti.localChainKPresheafHomologyIso`).
 Excision along `M° → M` (`TauCeti.localHomologyKPresheafPullbackIso`) identifies this with
@@ -154,8 +154,8 @@ def relativeConeHomologyZeroInteriorInr :
   Functor.whiskerRight (Functor.whiskerLeft
     (Compacts.map_mono (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
       C(I.interiorOpens M, M))) continuous_subtypeVal).functor.op
-    (NatTrans.mappingConeInrShortComplex
-    (relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1))).f)
+    (NatTrans.mappingConeInr
+      (relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1))))
     (homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0)
 
 /-- At a compact `K ⊆ M°`, `relativeConeHomologyZeroInteriorInr` is the map on cohomology in
