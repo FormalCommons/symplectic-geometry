@@ -135,6 +135,12 @@ variable (P : CirclePair.{u}) {Q : CirclePair.{u}}
 theorem lineBundlePair_obj : lineBundlePair.obj P = TopPair.ofSubset (lineBundleSubset P) :=
   (rfl)
 
+/-- When the subspace $Y'$ of `P` is empty, so is the subspace of its Borel line bundle pair. -/
+instance isEmpty_lineBundlePair_obj_snd [IsEmpty (CirclePair.forget.obj P).snd] :
+    IsEmpty (lineBundlePair.obj P).snd := by
+  rw [lineBundlePair_obj]
+  exact Set.isEmpty_coe_sort.2 (lineBundleSubset_eq_empty P)
+
 variable {P}
 
 theorem lineBundlePair_map (f : P ⟶ Q) :

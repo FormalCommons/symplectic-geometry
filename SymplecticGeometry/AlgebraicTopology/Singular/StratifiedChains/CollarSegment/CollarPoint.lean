@@ -106,20 +106,17 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
         ((TopPair.singularChainComplexFunctor C).obj R).map
           (TopPair.ofSubsetComplSingletonSubtypeValMap
             (c.collar (c.base, TauCeti.CollarModel.half)))).f n := by
-  -- The restriction lemmas are stated in degree `j + 0`, which is the degree `j` of the goal only
-  -- up to `Nat.add_zero`, so they are applied with `erw`.
   refine stratifiedChainsAlong_hom_ext L d c.inter_segmentFamily_subset h fun s i j hs hn ↦ ?_
   obtain _ | i := i
   · obtain rfl : j = n := by omega
     by_cases hst : s = t
     · subst hst
       rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self (htd := htd)]
-      erw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j hs hn 0 rfl le_rfl]
+      rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
+        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl le_rfl]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_self
           p L h hM c j
-      rw [comp_f] at key
       simp only [zero_mul, pow_zero, one_smul, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
         reassoc_of% key, stratumChainsAlongRestrictPreimageIso_inv]
       simp only [← comp_f]
@@ -137,30 +134,28 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
     · rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_ne _ _ _ _ _ _
         htd _ _ hst]
       by_cases hle : s ≤ t
-      · erw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j hs hn 0 rfl hle]
+      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
+          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl hle]
         have key :=
           stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_of_ne
             p L h hM c hle hst j (by simpa [htd] using hs)
-        rw [comp_f] at key
         simp only [zero_mul, pow_zero, one_smul, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
           reassoc_of% key, zero_comp, comp_zero]
-      · erw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
-          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j hs hn (fun h' ↦ hle h'.1),
+      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
+          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn (fun h' ↦ hle h'.1),
           zero_comp]
   · rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_succ (htd := htd)]
     by_cases hle : s ≤ t
-    · erw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n hs hn (i + 1) rfl hle]
+    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
+        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n n rfl hs hn (i + 1) rfl hle]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_succ
           p L h hM c ⟨s, hle⟩ i j n (by push_cast at hs ⊢; omega) (by omega)
-      rw [comp_f] at key
       simp only [Preadditive.zsmul_comp, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
         reassoc_of% key, zero_comp, comp_zero, smul_zero]
-    · erw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n hs hn (fun h' ↦ hle h'.1),
-        zero_comp]
+    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
+        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n n rfl hs hn
+        (fun h' ↦ hle h'.1), zero_comp]
 
 /-- **The map to the collar point, in homology.** Let `q` be the point of the collar segment at
 depth `1 / 2`, and `t` a stratum of the dimension `d` of `M`. In each degree `n`, the map induced
