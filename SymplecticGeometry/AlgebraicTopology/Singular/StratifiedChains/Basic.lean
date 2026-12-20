@@ -550,9 +550,9 @@ satisfy the sign condition at `p` (`StratumLines.IsTopSignCompatible`). The chai
 stratified chains at `p` to the relative chains of `(M, M \ {p})` with coefficients in `R` is
 the case `K = {p}`, `A = {p}` of `stratifiedChainsAlongToCompl`: it is `stratumChainsToPair` for
 `e t`, along the inclusion of pairs, on the chains of a stratum `t` of codimension `0`, and zero
-on the chains of the strata of codimension at least one. Pardon's proof also shows that it is
-a quasi-isomorphism; this library proves that only when the stratum of `p` is a top stratum
-(`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`). -/
+on the chains of the strata of codimension at least one. When `M` is Hausdorff and `e t` is an
+isomorphism for every stratum `t ≥ σ p` of dimension `d`, it is a quasi-isomorphism
+(`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl`), as in Pardon's proof. -/
 abbrev stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
     (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e) :
