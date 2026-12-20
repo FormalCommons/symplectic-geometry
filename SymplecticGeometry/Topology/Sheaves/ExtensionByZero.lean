@@ -8,6 +8,7 @@ module
 public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import Mathlib.Topology.Sheaves.Functors
+public import SymplecticGeometry.Topology.Category.TopCat.Opens
 import SymplecticGeometry.Topology.Sheaves.KSheaf.OfPresheaf
 import SymplecticGeometry.Topology.Sheaves.Restrict
 import SymplecticGeometry.Topology.Sheaves.Stalks
@@ -47,15 +48,17 @@ are therefore isomorphisms on the stalks at the points of `V`
 
 Finally, the file extends this to an open embedding `f : X ⟶ Y`. Its image `f(X)` is an open
 subset, Mathlib's `hf.isOpenMap.functor.obj ⊤`, and `f` is a homeomorphism onto it
-(`Topology.IsOpenEmbedding.isoFunctorObjTop`). Extension by zero along `f`
+(`Topology.IsOpenEmbedding.isoFunctorObjTop`, from
+`SymplecticGeometry/Topology/Category/TopCat/Opens.lean`). Extension by zero along `f`
 (`Topology.IsOpenEmbedding.extendByZero`) pushes a sheaf forward along this homeomorphism and then
 extends it by zero from the range. For the inclusion of an open subset `U` this is Tau Ceti's
 extension by zero from `U` (`TopologicalSpace.Opens.isOpenEmbeddingExtendByZeroIso`). Its stalk
 at `f x` is the stalk at `x` (`Topology.IsOpenEmbedding.extendByZeroStalkIso`), and its stalks
 outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`). The
 pullback of sheaves along `f`, followed by the pushforward to the range, is restriction to the
-range (Mathlib's `Topology.IsOpenEmbedding.sheafPullbackIso` and
-`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso`). The counit of extension by zero from
+range (Mathlib's `Topology.IsOpenEmbedding.sheafPullbackIso`, then
+`Topology.IsOpenEmbedding.sheafPullbackCompPushforwardIso` from
+`SymplecticGeometry/Topology/Sheaves/Restrict.lean`). The counit of extension by zero from
 the range then gives a morphism `f_! f^* G ⟶ G`, natural in `G`
 (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`), which is an isomorphism when the
 stalks of `G` vanish off the range of `f`
@@ -273,59 +276,8 @@ end TopCat.Sheaf
 
 namespace Topology.IsOpenEmbedding
 
-variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f)
-
-/-- An open embedding `f : X ⟶ Y` is a homeomorphism of `X` onto its image `f(X)`, the open subset
-`hf.isOpenMap.functor.obj ⊤` of `Y`. -/
-noncomputable def isoFunctorObjTop : X ≅ TopCat.of (hf.isOpenMap.functor.obj ⊤) :=
-  TopCat.isoOfHomeo ((Homeomorph.Set.univ X).symm.trans (hf.isEmbedding.homeomorphImage _))
-
-@[simp]
-theorem coe_isoFunctorObjTop_hom_apply (x : X) : (hf.isoFunctorObjTop.hom x : Y) = f x :=
-  (rfl)
-
-/-- The open embedding `f` is the homeomorphism onto its image followed by the inclusion of the
-image. -/
-theorem isoFunctorObjTop_hom_comp_inclusion' :
-    hf.isoFunctorObjTop.hom ≫ (hf.isOpenMap.functor.obj ⊤).inclusion' = f :=
-  (rfl)
-
-/-- For an open subset `V` of the image `f(X)`, the image under `f` of the preimage of `V` under
-the homeomorphism `X ≅ f(X)` is `V`, seen as an open subset of `Y`. -/
-theorem functor_obj_map_isoFunctorObjTop_hom (V : Opens (hf.isOpenMap.functor.obj ⊤)) :
-    hf.isOpenMap.functor.obj ((Opens.map hf.isoFunctorObjTop.hom).obj V) =
-      (hf.isOpenMap.functor.obj ⊤).isOpenEmbedding.isOpenMap.functor.obj V := by
-  ext y
-  simp only [IsOpenMap.coe_functor_obj, Opens.map_coe]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨_, hx, rfl⟩
-  · rintro ⟨z, hz, rfl⟩
-    obtain ⟨x, -, hx⟩ := z.property
-    obtain rfl : hf.isoFunctorObjTop.hom x = z := Subtype.ext hx
-    exact ⟨x, hz, rfl⟩
-
-variable (C : Type*) [Category.{u} C]
-
-/-- For an open embedding `f`, the naive pullback `IsOpenEmbedding.sheafPullback` along `f`,
-followed by the pushforward along the homeomorphism `X ≅ f(X)`, is the restriction of sheaves to
-the open subset `f(X)`. On the sections over an open subset `V` of `f(X)`, both sides are the
-sections over the image of `V` in `Y`. -/
-noncomputable def sheafPullbackCompPushforwardIso :
-    hf.sheafPullback C ⋙ TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom ≅
-      (hf.isOpenMap.functor.obj ⊤).sheafRestrict :=
-  NatIso.ofComponents (fun G ↦ (fullyFaithfulSheafToPresheaf _ C).preimageIso
-    (NatIso.ofComponents (fun V ↦ G.presheaf.mapIso (eqToIso
-      (congrArg op (hf.functor_obj_map_isoFunctorObjTop_hom V.unop)))) fun _ ↦
-      -- both sides are `G` applied to a composite of morphisms between the same two open subsets
-      -- of `Y`; the category of open subsets is thin
-      (G.presheaf.map_comp _ _).symm.trans ((G.presheaf.map_comp
-        (eqToHom (congrArg op (hf.functor_obj_map_isoFunctorObjTop_hom _))) _).trans rfl)))
-    fun α ↦ by
-      ext V
-      exact (α.hom.naturality _).symm
-
-variable [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
+variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) (C : Type*) [Category* C]
+  [HasZeroObject C] [HasZeroMorphisms C] [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- **Extension by zero along an open embedding** `f : X ⟶ Y`: the pushforward of sheaves along
 the homeomorphism `X ≅ f(X)` of `X` with the range of `f`, followed by Tau Ceti's extension by
@@ -343,7 +295,7 @@ end Topology.IsOpenEmbedding
 
 namespace TopologicalSpace.Opens
 
-variable {Y : TopCat.{u}} (C : Type*) [Category.{u} C] [HasZeroObject C] [HasZeroMorphisms C]
+variable {Y : TopCat.{u}} (C : Type*) [Category* C] [HasZeroObject C] [HasZeroMorphisms C]
   [HasSheafify (Opens.grothendieckTopology Y) C]
 
 /-- For equal open subsets `U = V` and a continuous map `g : U ⟶ V` over the identity of `Y`, the
@@ -362,7 +314,8 @@ noncomputable def pushforwardCompExtendByZeroIsoOfEq {U V : Opens Y} (h : U = V)
 (`Topology.IsOpenEmbedding.extendByZero`) is Tau Ceti's extension by zero from `U`. -/
 noncomputable def isOpenEmbeddingExtendByZeroIso (U : Opens Y) :
     U.isOpenEmbedding.extendByZero C ≅ U.extendByZero C :=
-  pushforwardCompExtendByZeroIsoOfEq C (isOpenEmbedding_obj_top U).symm _ fun _ ↦ rfl
+  pushforwardCompExtendByZeroIsoOfEq C (isOpenEmbedding_obj_top U).symm _
+    U.isOpenEmbedding.coe_isoFunctorObjTop_hom_apply
 
 end TopologicalSpace.Opens
 
@@ -378,7 +331,9 @@ variable {X Y : TopCat.{u}} {f : X ⟶ Y} (hf : IsOpenEmbedding f) {C : Type*} [
 of a sheaf `F` along `f` is the stalk of `F` at `x`. -/
 noncomputable def extendByZeroStalkIso (F : X.Sheaf C) (x : X) :
     ((hf.extendByZero C).obj F).presheaf.stalk (f x) ≅ F.presheaf.stalk x :=
-  ((hf.isOpenMap.functor.obj ⊤).extendByZeroCompStalkFunctorIso (hf.isoFunctorObjTop.hom x)).app
+  eqToIso (congrArg _ (hf.coe_isoFunctorObjTop_hom_apply x).symm) ≪≫
+    ((hf.isOpenMap.functor.obj ⊤).extendByZeroCompStalkFunctorIso
+        (hf.isoFunctorObjTop.hom x)).app
       ((TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).obj F) ≪≫
     TopCat.Presheaf.stalkPushforwardIso
       (TopCat.homeoOfIso hf.isoFunctorObjTop).isInducing F.presheaf x
