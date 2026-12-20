@@ -696,8 +696,8 @@ over `A` whose point, like every value of `A`, is strictly supported in degrees 
 degrees `≤ N'`. Restricting `c` along `embeddingUpIntLE N` gives a map from the flag total of the
 restricted diagram to the restriction of `c.pt` (`TauCeti.IntervalDiagram.totalDesc`); extended
 back to `ℤ` and read in `c.pt` through its projection onto the stupid truncation, it is a map from
-the extended flag total formed at `N` to `c.pt`. The isomorphism `totalExtendTruncIso` carries this
-map formed at `N'` to the one formed at `N`. -/
+the extended flag total formed at `N` to `c.pt`. The isomorphism `totalExtendTruncIso A N N'`
+followed by this map formed at `N'` is the map formed at `N`. -/
 @[reassoc]
 theorem totalExtendTruncIso_hom_extendMap_totalDesc :
     (totalExtendTruncIso A N N').hom ≫
