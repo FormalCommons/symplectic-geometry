@@ -326,6 +326,15 @@ theorem pullback_add (α : Datum I M g n) (e e' : α.E) {m : Marking d (Fin n �
   ext v
   simp [pullback_apply]
 
+/-- The pullback of a finite sum of vectors of the obstruction space is the sum of the
+pullbacks. -/
+theorem pullback_sum (α : Datum I M g n) {κ : Type*} (s : Finset κ) (e : κ → α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.pullback (∑ k ∈ s, e k) φ u z = ∑ k ∈ s, α.pullback (e k) φ u z :=
+  map_sum (AddMonoidHom.mk' (fun e ↦ α.pullback e φ u z) fun e e' ↦ α.pullback_add e e' φ u z)
+    e s
+
 /-- The pullback is homogeneous in the vector of the obstruction space. -/
 theorem pullback_smul (α : Datum I M g n) (t : ℝ) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)}
     {b : α.chart.B} (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
