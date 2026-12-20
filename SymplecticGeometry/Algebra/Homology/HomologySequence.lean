@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.HomologySequence
 public import TauCeti.Algebra.Homology.HomologicalComplex.Basic
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import SymplecticGeometry.Algebra.Homology.Additive
+import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import TauCeti.Algebra.Homology.HomologySequenceLemmas
 
 /-!
@@ -69,8 +70,6 @@ theorem δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app :
     (by dsimp; rw [← F.map_comp, h₂]) (F.map a₁)
     (by dsimp; rw [← F.map_comp, ← F.map_comp, h₁]) _ rfl
   dsimp only [ShortComplex.map_X₁, ShortComplex.map_X₃] at h'
-  have e₃ : S.X₃.liftCycles (a₃ ≫ S.X₃.iCycles i) j (c.next_eq' hij) hx₃ = a₃ := by
-    rw [← cancel_mono (S.X₃.iCycles i), liftCycles_i]
   -- the class of the cycle `F (a₃ ≫ iCycles)`, which runs over all classes since `a₃` is onto
   let e := ((F.mapHomologicalComplex c).obj S.X₃).liftCycles (F.map (a₃ ≫ S.X₃.iCycles i)) j
     (c.next_eq' hij) hFx₃ ≫ ((F.mapHomologicalComplex c).obj S.X₃).homologyπ i
@@ -78,7 +77,7 @@ theorem δ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app :
       F.map (a₃ ≫ S.X₃.homologyπ i) := by
     rw [Category.assoc,
       liftCycles_map_comp_homologyπ_comp_mapHomologicalComplexCompHomologyFunctorIso_hom_app
-        F S.X₃ _ j _ hx₃, e₃]
+        F S.X₃ _ j _ hx₃, liftCycles_comp_iCycles]
   have : Epi e := by
     rw [← epi_comp_iff_of_isIso _ ((F.mapHomologicalComplexCompHomologyFunctorIso c i).hom.app
       S.X₃), he]
