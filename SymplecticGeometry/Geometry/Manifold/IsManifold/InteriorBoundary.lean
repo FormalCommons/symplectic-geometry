@@ -218,6 +218,14 @@ theorem interiorOpens_le_interiorUnionInteriorOpens (N : Set M) :
     I.interiorOpens M ≤ I.interiorUnionInteriorOpens M N :=
   fun _ ↦ Or.inl
 
+/-- Two models on finite-dimensional spaces that give `M` the same interior give it the same
+boundary, its complement. -/
+theorem boundary_eq_of_interiorOpens_eq {E' H' : Type*} [NormedAddCommGroup E']
+    [NormedSpace 𝕜 E'] [FiniteDimensional 𝕜 E'] [TopologicalSpace H']
+    {J : ModelWithCorners 𝕜 E' H'} [ChartedSpace H' M]
+    (h : I.interiorOpens M = J.interiorOpens M) : I.boundary M = J.boundary M := by
+  rw [← I.compl_interior, ← J.compl_interior, ← coe_interiorOpens, h, coe_interiorOpens]
+
 end FiniteDimensional
 
 /-- Let `x` be a point of `M` whose extended chart detects interior points: it sends a point of
