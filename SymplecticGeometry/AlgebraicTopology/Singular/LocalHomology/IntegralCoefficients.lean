@@ -8,7 +8,8 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Homeomorph.Action
 import SymplecticGeometry.AlgebraicTopology.Singular.RelativeMapCoefficients
-import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Coefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
+import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 import TauCeti.CategoryTheory.Preadditive.NSMul
 
 /-!
@@ -31,11 +32,10 @@ commutative ring `k`. This file compares the action of `f` on the local homology
   (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
 
 The statement for abelian groups holds because the identification `Hₙ(M, M ∖ {x}; N) ≅ N`
-given by the chart is natural in the coefficients `N`
-(`TauCeti.exists_localHomologyIso_coefficient_naturality`, from Tau Ceti's
-`TauCeti.singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality` and
-`TauCeti.singularHomologyComplSingletonIsoOfFinrankEqZero_hom_coefficient_naturality`), so the
-action of `f` on it is determined by its value on the generator with coefficients `ULift ℤ`.
+given by the chart, `TauCeti.singularHomologyComplSingletonFinrankIso`, is natural in the
+coefficients `N` (`TauCeti.singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality`),
+so the action of `f` on it is determined by its value on the generator with coefficients
+`ULift ℤ`.
 The statement for modules over a ring `k` follows from it by restricting scalars from `k` to
 `ℤ`, which commutes with relative singular homology
 (`TopPair.singularHomologyMapCoefficientsIso`). No flatness of `k` over `ℤ` is needed, unlike
@@ -57,37 +57,12 @@ noncomputable section
 
 open CategoryTheory Limits Module
 
-universe w v u
+universe w
 
 namespace TauCeti
 
 variable {M : Type w} [TopologicalSpace M] [T1Space M] {E : Type w} [NormedAddCommGroup E]
   [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- **Local homology at a point is the coefficient object, naturally.** At a point `x` with a
-chart to a real normed space of dimension `n`, there are isomorphisms
-`θ_R : Hₙ(M, M ∖ {x}; R) ≅ R`, one for each coefficient object `R` of an abelian category, that
-carry the map induced by every morphism of coefficients `ψ : R ⟶ R'` to `ψ`. -/
-theorem exists_localHomologyIso_coefficient_naturality (C : Type u) [Category.{v} C]
-    [HasCoproducts.{w} C] [Abelian C] (φ : OpenPartialHomeomorph M E) {x : M}
-    (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n) :
-    ∃ θ : ∀ N : C, localHomology N ({x} : Set M) n ≅ N,
-      ∀ (N N' : C) (ψ : N ⟶ N'),
-        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ n ≫
-            (θ N').hom = (θ N).hom ≫ ψ := by
-  obtain _ | m := n
-  · exact ⟨fun N ↦ singularHomologyComplSingletonIsoOfFinrankEqZero N φ hx hn,
-      fun _ _ ψ ↦ singularHomologyComplSingletonIsoOfFinrankEqZero_hom_coefficient_naturality
-        ψ φ hx hn⟩
-  · have hF := finrank_euclideanSpace_ulift_fin.{w} (m + 1)
-    let L : E ≃L[ℝ] EuclideanSpace ℝ (ULift.{w} (Fin (m + 1))) :=
-      ContinuousLinearEquiv.ofFinrankEq (hn.trans hF.symm)
-    let ψ' := φ.transHomeomorph L.toHomeomorph
-    have hx' : x ∈ ψ'.source := by simpa [ψ'] using hx
-    let o := (finBasisOfFinrankEq ℝ _ hF).orientation
-    exact ⟨fun N ↦ singularHomologyComplSingletonIsoOfOrientation N ψ' hx' o hF,
-      fun _ _ ψ ↦ singularHomologyComplSingletonIsoOfOrientation_hom_coefficient_naturality
-        ψ ψ' hx' o hF⟩
 
 /-- **Integral coefficients determine all abelian coefficients.** Let `x` be a point with a chart
 to a real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the
@@ -97,21 +72,26 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
     (hx : x ∈ φ.source) {n : ℕ} (hn : finrank ℝ E = n) {f : C(M, M)} (hf : f ⁻¹' {x} ⊆ {x})
     {u : ℤ} (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f hf n = u • 𝟙 _)
     (N : ModuleCat.{w} ℤ) : localHomologyMap N f hf n = u • 𝟙 _ := by
-  obtain ⟨θ, hθ⟩ := exists_localHomologyIso_coefficient_naturality (ModuleCat.{w} ℤ) φ hx hn
+  subst hn
+  let θ (N : ModuleCat.{w} ℤ) := singularHomologyComplSingletonFinrankIso N φ hx
+  have hθ (N N' : ModuleCat.{w} ℤ) (ψ : N ⟶ N') :
+      (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ
+          (finrank ℝ E) ≫ (θ N').hom = (θ N).hom ≫ ψ :=
+    singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality ψ φ hx
   -- The action of `f`, read through `θ`, is natural in the coefficients.
   have hnat : ∀ (N N' : ModuleCat.{w} ℤ) (ψ : N ⟶ N'),
-      ψ ≫ (θ N').inv ≫ localHomologyMap N' f hf n ≫ (θ N').hom =
-        ((θ N).inv ≫ localHomologyMap N f hf n ≫ (θ N).hom) ≫ ψ := by
+      ψ ≫ (θ N').inv ≫ localHomologyMap N' f hf _ ≫ (θ N').hom =
+        ((θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) ≫ ψ := by
     intro N N' ψ
     have hinv : ψ ≫ (θ N').inv = (θ N).inv ≫
-        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ n := by
+        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ _ := by
       rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq, hθ]
     rw [← Category.assoc, hinv, Category.assoc, Category.assoc, Category.assoc,
       localHomologyMap_def, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
       hθ, localHomologyMap_def]
   -- `f` acts as `u • 𝟙` exactly when its conjugate by `θ` does.
   have hc (N : ModuleCat.{w} ℤ) := (θ N).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
-    (g := (θ N).inv ≫ localHomologyMap N f hf n ≫ (θ N).hom) (by rw [Iso.hom_inv_id_assoc]) u
+    (g := (θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) (by rw [Iso.hom_inv_id_assoc]) u
   rw [hc] at h ⊢
   ext r
   -- The coefficient map `ULift ℤ → N` sending `1` to `r`.
@@ -173,12 +153,13 @@ theorem eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul
     (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) f.toContinuousMap
       (Homeomorph.preimage_singleton_subset_of_apply_eq hfx) n = u • 𝟙 _) :
     u = 1 ∨ u = -1 := by
-  obtain ⟨θ, -⟩ := exists_localHomologyIso_coefficient_naturality (ModuleCat.{w} ℤ) φ hx hn
+  subst hn
+  let θ (N : ModuleCat.{w} ℤ) := singularHomologyComplSingletonFinrankIso N φ hx
   let U := ModuleCat.of ℤ (ULift.{w} ℤ)
   have hsymm : f.symm x = x := f.symm_apply_eq.2 hfx.symm
   have hiso := isIso_localHomologyMap_homeomorph U f
     (Homeomorph.preimage_singleton_subset_of_apply_eq hfx)
-    (Homeomorph.preimage_singleton_subset_of_apply_eq hsymm) n
+    (Homeomorph.preimage_singleton_subset_of_apply_eq hsymm) (finrank ℝ E)
   rw [h] at hiso
   -- Read through `θ`, multiplication by `u` is invertible on `ULift ℤ`.
   have hconj : (θ U).inv ≫ (u • 𝟙 _) ≫ (θ U).hom = u • 𝟙 U := by simp
