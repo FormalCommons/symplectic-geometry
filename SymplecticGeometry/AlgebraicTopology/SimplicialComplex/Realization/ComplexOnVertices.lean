@@ -7,6 +7,7 @@ module
 
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 
 /-!
 # A precomplex as a simplicial complex on its own vertices
@@ -26,7 +27,6 @@ whose barycentric coordinates are supported on a face of `P`
 
 ## Main definitions
 
-* `PreAbstractSimplicialComplex.vertices`: the vertices of a precomplex.
 * `PreAbstractSimplicialComplex.toComplexOnVertices`: a precomplex as an abstract simplicial
   complex on its own vertices.
 * `PreAbstractSimplicialComplex.toComplexOnVerticesInclusion`: for `P ≤ Q`, the inclusion of
@@ -47,33 +47,13 @@ namespace PreAbstractSimplicialComplex
 
 variable {ι : Type*}
 
-/-- The vertices of a precomplex: the `v` whose singleton is a face. -/
-def vertices (P : PreAbstractSimplicialComplex ι) : Set ι :=
-  {v | ({v} : Finset ι) ∈ P}
-
-/-- A vertex of a precomplex is a `v` whose singleton is a face. -/
-@[simp]
-theorem mem_vertices {P : PreAbstractSimplicialComplex ι} {v : ι} :
-    v ∈ P.vertices ↔ ({v} : Finset ι) ∈ P :=
-  Iff.rfl
-
-/-- A precomplex with fewer faces has fewer vertices. -/
-theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
-    P.vertices ⊆ Q.vertices :=
-  fun _ hv ↦ h hv
-
-/-- Every vertex of a face of `P` is a vertex of `P`. -/
-theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
-    (σ : Set ι) ⊆ P.vertices :=
-  fun _ hv ↦ singleton_mem_of_mem hσ hv
-
 /-- A precomplex `P` as an abstract simplicial complex on its vertices: its faces are the faces of
 `P`. The restriction of `P` to its vertices contains every singleton, so it is a complex. -/
 def toComplexOnVertices (P : PreAbstractSimplicialComplex ι) :
     AbstractSimplicialComplex P.vertices :=
   toAbstractSimplicialComplex P.vertices (P.restrict P.vertices) fun v ↦ by
     rw [mem_faces, mem_restrict_iff_map, Finset.map_singleton]
-    exact v.property
+    exact mem_vertices.mp v.property
 
 /-- Forgetting singletons, `P.toComplexOnVertices` is the restriction of `P` to its vertices. -/
 @[simp]
@@ -158,16 +138,24 @@ def realizationHomeomorphPolyhedron :
   P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph
     (Function.Embedding.subtype _) (map_val_toComplexOnVertices P) rfl hP
 
+/-- The barycentric coordinates of the image of `x` in the polyhedron of `P` are those of `x`,
+pushed forward along the inclusion of vertices. This is not a `simp` lemma: `simp` proves it from
+`coe_realizationHomeomorphPolyhedron_apply`, `SimplicialMap.realizationMap_val` and
+`coe_verticesInclusion`. -/
+theorem realizationHomeomorphPolyhedron_val (x : Realization P.toComplexOnVertices) :
+    ((realizationHomeomorphPolyhedron hP x : Realization K) : ι →₀ ℝ) =
+      Finsupp.mapDomain Subtype.val x.val :=
+  P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
+    (map_val_toComplexOnVertices P) rfl hP x
+
 /-- The homeomorphism onto the polyhedron of `P` is the realization of the inclusion of
 vertices. -/
 @[simp]
 theorem coe_realizationHomeomorphPolyhedron_apply (x : Realization P.toComplexOnVertices) :
     (realizationHomeomorphPolyhedron hP x : Realization K) =
       (verticesInclusion hP).realizationMap x :=
-  Subtype.ext <|
-    (P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
-      (map_val_toComplexOnVertices P) rfl hP x).trans
-        ((verticesInclusion hP).realizationMap_val x).symm
+  Subtype.ext <| (realizationHomeomorphPolyhedron_val hP x).trans <| by
+    rw [SimplicialMap.realizationMap_val, coe_verticesInclusion]
 
 end PreAbstractSimplicialComplex
 
