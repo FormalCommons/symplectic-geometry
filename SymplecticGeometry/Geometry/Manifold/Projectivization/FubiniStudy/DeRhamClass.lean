@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Geometry.Manifold.Complex.Orientation
 public import SymplecticGeometry.Geometry.Manifold.DeRham.Basic
 public import SymplecticGeometry.Geometry.Manifold.Projectivization.FubiniStudy.Basic
@@ -29,7 +29,7 @@ normalized so that a line has area `π`, and `h = Projectivization.hyperplaneCla
 class, an integral class with `⟨h, [ℂP¹]⟩ = 1` for the complex orientation. This file computes
 the image of the de Rham class `[ω_FS / π]` under Tau Ceti's de Rham homomorphism
 `TauCeti.deRhamHom`: it is **minus** the real image of `h`
-(`TopCat.singularCohomologyRealImageAddMonoidHom`, after reading `h` with values in `ULift ℤ`
+(`TopCat.singularCohomologyIntCastAddMonoidHom`, after reading `h` with values in `ULift ℤ`
 through `TopCat.uliftIntegralCohomologyIso`).
 
 The form, its normalization and `TauCeti.deRhamHom` are the classical ones, and classically
@@ -101,7 +101,7 @@ theorem deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one
     (φ : closedForms 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2)
     (hφ : integralTopForm (complexCurveOrientation (Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ))) φ.val.val = 1) :
     deRhamHom 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2 (deRhamCohomology.mk _ 2 φ) =
-      -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (((TopCat.of (ℙ ℂ (Fin 2 → ℂ))).uliftIntegralCohomologyIso 2).inv
           (hyperplaneClass (Fin 2 → ℂ))) := by
   have hE : finrank ℝ (Fin 1 → ℂ) = 2 := by
@@ -124,7 +124,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
     deRhamHom 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) 2
         (deRhamCohomology.mk _ 2 ⟨(Real.pi)⁻¹ • fubiniStudyForm n,
           ((isSymplectic_fubiniStudyForm n).isClosed.smul _).mem_closedForms⟩) =
-      -(TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).inv
           (hyperplaneClass (Fin (n + 1) → ℂ))) := by
   rcases n with _ | m
@@ -142,7 +142,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_hyperplaneClass (n : ℕ) :
     rw [deRhamCohomology.map_mk] at h
     refine h.symm.trans ?_
     rw [deRhamHom_mk_eq_neg_hyperplaneClass_of_integralTopForm_eq_one, map_neg,
-      ← TopCat.singularCohomologyRealImageAddMonoidHom_naturality]
+      ← TopCat.singularCohomologyIntCastAddMonoidHom_naturality]
     · -- The hyperplane class restricts to the hyperplane class.
       rw [TopCat.uliftIntegralCohomologyIso_inv, TopCat.uliftIntegralCohomologyIso_inv,
         ← TopCat.singularCohomologyValueMap_singularCohomologyMap_apply,
@@ -159,7 +159,7 @@ theorem deRhamHom_fubiniStudyForm_eq_neg_firstChernClass (n : ℕ) :
     deRhamHom 𝓘(ℝ, Fin n → ℂ) (ℙ ℂ (Fin (n + 1) → ℂ)) 2
         (deRhamCohomology.mk _ 2 ⟨((n + 1 : ℝ) / Real.pi) • fubiniStudyForm n,
           ((isSymplectic_fubiniStudyForm n).isClosed.smul _).mem_closedForms⟩) =
-      -(TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (TauCeti.firstChernClass (Fin n → ℂ)
           (TangentSpace 𝓘(ℂ, Fin n → ℂ) : ℙ ℂ (Fin (n + 1) → ℂ) → Type)) := by
   have hc := congrArg ((TopCat.of (ℙ ℂ (Fin (n + 1) → ℂ))).uliftIntegralCohomologyIso 2).inv

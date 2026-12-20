@@ -17,6 +17,7 @@ import SymplecticGeometry.Geometry.Manifold.MFDeriv.Basic
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.ZeroSection
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.TotalSpace.MFDeriv
 import SymplecticGeometry.Topology.VectorBundle.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Normalized tubes
@@ -374,8 +375,6 @@ theorem contMDiff_normalFiberDeriv (f : SmoothEmbedding I J ∞ M N) (hn : (∞ 
             (f.normalFiberDeriv hn hdim Φ p.proj p.snd)) := by
   let := f.normalSpaceFiberBundle hn hdim
   have := f.normalSpaceVectorBundle hn hdim
-  have : IsManifold I (∞ + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
-  have : IsManifold J (∞ + 1) N := by simpa using (inferInstance : IsManifold J ∞ N)
   have := f.normalSpaceContMDiffVectorBundle (m := ∞) hn le_rfl hdim
   -- The normal derivative is the normal class of the velocities of the rays.
   have e : (fun p : TotalSpace P (fun x ↦ f.isImmersion.NormalSpace x hn) ↦ TotalSpace.mk' P

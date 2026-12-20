@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 import Mathlib.Analysis.Calculus.Deriv.Shift
 import Mathlib.Analysis.Calculus.FDeriv.Add
@@ -36,6 +37,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
 * `loopC1Dist_add_one`: for a cylinder and a loop of period one in `t`, the distance has period
   one in `t`, and `tendstoUniformlyOn_loopC1Dist_Icc_add_one` carries its uniform convergence
   to `0` from `[a, b]` over to `[a + 1, b + 1]`.
+* `TendstoLoopC1`: the loops `u (s, ·)` converge to `x` in `C¹` in the extended charts at the
+  points of `x`, as `s` runs along a filter; `tendstoLoopC1_iff` unfolds it.
 
 ## References
 
@@ -157,6 +160,34 @@ theorem tendstoUniformlyOn_loopC1Dist_Icc_add_one (hu : ∀ s t, u (s, t + 1) = 
     simpa using (loopC1Dist_add_one (φ := φ) hu hx s (t - 1)).symm
   have := h.comp (· - 1)
   rwa [hF, Pi.zero_comp, Set.preimage_sub_const_Icc] at this
+
+/-! ### Convergence in `C¹` in the charts at the points of the limit loop -/
+
+section TendstoLoopC1
+
+variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  [TopologicalSpace M] [ChartedSpace H M]
+
+/-- The loops `u (s, ·)` of a cylinder `u : ℝ × ℝ → M` converge to the loop `x : ℝ → M` in `C¹`,
+as `s` runs along the filter `l`, in the extended charts at the points of `x`: for every `t₀`
+there is `ρ > 0` such that, with `φ = extChartAt I (x t₀)`, for `s` far out along `l` every
+`u (s, t)` with `t ∈ [t₀ - ρ, t₀ + ρ]` lies in the source of `φ`, and `loopC1Dist φ u x` tends
+to `0` along `l`, uniformly on `[t₀ - ρ, t₀ + ρ]`. With `l = atBot` or `atTop`, this is the
+form of the convergence at the ends of a Floer trajectory. -/
+def TendstoLoopC1 (I : ModelWithCorners ℝ E H) (u : ℝ × ℝ → M) (x : ℝ → M) (l : Filter ℝ) :
+    Prop :=
+  ∀ t₀, ∃ ρ > 0, (∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ),
+      u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
+    TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l (Set.Icc (t₀ - ρ) (t₀ + ρ))
+
+theorem tendstoLoopC1_iff {I : ModelWithCorners ℝ E H} {l : Filter ℝ} :
+    TendstoLoopC1 I u x l ↔ ∀ t₀, ∃ ρ > 0, (∀ᶠ s in l, ∀ t ∈ Set.Icc (t₀ - ρ) (t₀ + ρ),
+        u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 l
+        (Set.Icc (t₀ - ρ) (t₀ + ρ)) :=
+  Iff.rfl
+
+end TendstoLoopC1
 
 end SymplecticGeometry.Floer
 

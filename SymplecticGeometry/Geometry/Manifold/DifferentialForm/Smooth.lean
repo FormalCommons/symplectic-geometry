@@ -10,6 +10,7 @@ public import TauCeti.Geometry.Manifold.DifferentialForm.Pullback.Smooth
 public import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
 import SymplecticGeometry.Geometry.Manifold.ContMDiffMap.Basic
 import SymplecticGeometry.Geometry.Manifold.DifferentialForm.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Smooth forms: values at a point, bilinear forms of two-forms, function multiples, `0`-forms
@@ -390,7 +391,6 @@ theorem contDiffOn_mpullbackWithin_extChartAt_symm [I.Boundaryless] [IsManifold 
     ContDiffOn ℝ (E := E) (F := E [⋀^Fin k]→L[ℝ] F) ∞
       (mpullbackWithin 𝓘(ℝ, E) I (extChartAt I x).symm (range I) α.val)
       (extChartAt I x).target := by
-  have : IsManifold I (∞ + 1) M := .of_le (n := ∞) (by simp)
   have h := α.isSmoothForm.contDiffOn_inChartAt_interior_target x
   rwa [(isOpen_extChartAt_target x).interior_eq, RoughForm.inChartAt_eq_mpullbackWithin] at h
 
