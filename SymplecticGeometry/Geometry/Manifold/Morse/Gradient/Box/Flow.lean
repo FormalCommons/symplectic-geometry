@@ -120,7 +120,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     simp [hEᵤ, ι]
   -- `Eₛ` and `Eᵤ` are the images under `ι` of the complements `P.range` and `P.ker`.
   have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map ι.toLinearEquiv
-    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
+    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP))
   have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := range P)
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr (fun z hz ↦ (hPq z hz).1) isCompact_Icc
     (K := Icc (-1) 1)

@@ -144,7 +144,7 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
     rw [ContinuousLinearEquiv.ofSubmodules_symm_apply, ContinuousLinearEquiv.symm_symm]
   -- The splitting of `V` into `Eₛ` and `Eᵤ`, read in `E`.
   have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸ Submodule.isCompl_map κ.symm.toLinearEquiv
-    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP))
+    (LinearMap.IsIdempotentElem.isCompl (ContinuousLinearMap.IsIdempotentElem.toLinearMap hP))
   set j : (Eₛ × Eᵤ) ≃L[ℝ] E :=
     (Submodule.prodEquivOfIsCompl Eₛ Eᵤ hE).toContinuousLinearEquiv.trans κ
   have hj (p : Eₛ × Eᵤ) : j p = κ ((p.1 : V) + (p.2 : V)) := by
