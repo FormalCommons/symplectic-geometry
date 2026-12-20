@@ -189,18 +189,11 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     ContinuousLinearMap.ext fun v ↦ by
       rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
   -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
-  have hPᵥι : (Pᵥ : TangentSpace 𝓘(ℝ, E) c → TangentSpace 𝓘(ℝ, E) c) = ι ∘ P ∘ ι.symm :=
-    funext hPᵥ
   have hEₛP : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range Pᵥ := by
-    rw [hEₛ, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
-      ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.coe_range, ContinuousLinearMap.coe_coe,
-      hPᵥι, range_comp, ι.symm.surjective.range_comp]
+    subst hEₛ; ext v
+    simp [hPᵥ, ι, ι.symm.surjective.exists, ContinuousLinearEquiv.eq_symm_apply, eq_comm]
   have hEᵤP : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | Pᵥ v = 0} := by
-    ext v
-    rw [hEᵤ, Submodule.map_coe, LinearEquiv.coe_toLinearMap,
-      ContinuousLinearEquiv.coe_toLinearEquiv, ι.image_eq_preimage_symm, mem_preimage,
-      SetLike.mem_coe, LinearMap.mem_ker, ContinuousLinearMap.coe_coe, mem_ofPred_eq, hPᵥ,
-      ι.map_eq_zero_iff]
+    subst hEᵤ; ext v; simp [hPᵥ, ι, ContinuousLinearEquiv.symm_apply_eq]
   -- The general statement, for `ι ∘ Φ ∘ ι.symm`.
   obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
