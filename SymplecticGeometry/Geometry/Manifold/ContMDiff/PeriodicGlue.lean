@@ -213,25 +213,19 @@ theorem contMDiff_periodicPiecewise (hτ : StrictMono τ) (hl : τ (Fin.last n) 
       ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I k (h i) (r, t)) :
     ContMDiff 𝓘(ℝ, ℝ × ℝ) I k (periodicPiecewise τ h) := by
   obtain ⟨hcut, hwrap⟩ := eq_on_cuts_of_eq_on_bands hl hc hnear hnwrap
-  -- Smoothness at the points of `[τ 0, τ 0 + 1)` suffices, by periodicity.
-  suffices hs : ∀ r s, s ∈ Ico (τ 0) (τ 0 + 1) →
+  -- Smoothness at the points of the half-open strips suffices, by periodicity.
+  suffices hs : ∀ r s (i : Fin n), s ∈ Ico (τ i.castSucc) (τ i.succ) →
       ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I k (periodicPiecewise τ h) (r, s) by
     rintro ⟨r, t⟩
-    set m := toIcoDiv one_pos (τ 0) t
+    obtain ⟨i, m, hm⟩ := exists_sub_intCast_mem_Ico_castSucc_succ hl t
     have hF : periodicPiecewise τ h =
         periodicPiecewise τ h ∘ fun z : ℝ × ℝ ↦ (z.1, z.2 - m) := by
       ext ⟨r', t'⟩
       simpa using (periodicPiecewise_add_intCast (τ := τ) (h := h) r' (t' - m) m)
-    have hmod : t - m = toIcoMod one_pos (τ 0) t := by
-      simpa using self_sub_toIcoDiv_zsmul one_pos (τ 0) t
     rw [hF]
-    refine ContMDiffAt.comp (r, t) ?_
+    exact ContMDiffAt.comp (r, t) (hs r _ i hm)
       (contDiff_fst.prodMk (contDiff_snd.sub contDiff_const)).contMDiff.contMDiffAt
-    simp only
-    rw [hmod]
-    exact hs r _ (toIcoMod_mem_Ico _ _ _)
-  intro r s hs
-  obtain ⟨i, hi⟩ := Fin.exists_mem_Ico_castSucc_succ (τ := τ) hs.1 (hl ▸ hs.2)
+  intro r s i hi
   have hab : τ i.castSucc < τ i.succ := hτ (Fin.castSucc_lt_succ (i := i))
   rcases hi.1.lt_or_eq with hlt | heq
   · -- Inside a strip, the glued map is the piece of the strip.
