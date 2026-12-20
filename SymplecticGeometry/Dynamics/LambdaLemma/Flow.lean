@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
@@ -18,12 +19,11 @@ hyperbolic fixed point, whose time-one map `Φ 1` satisfies the hypotheses of Ta
 maps, `0 < s ≤ 1`, keep both axes, do not expand the stable coordinate and strictly expand the
 unstable one, in the same sense. This file proves the λ-lemma for `Φ` at all real times, uniformly
 over the discs that are graphs of `S`-Lipschitz maps over a ball of `Eᵤ`, with the orbit segment
-of every point used kept in the box, and the same for the reversed flow.
+of every point used kept in the box, and the same for the reversed flow. That `Φ` is a semiflow
+on the box is `SymplecticGeometry.IsBoxSemiflow` (`SymplecticGeometry.Dynamics.Flow.BoxSemiflow`).
 
 ## Main results
 
-* `SymplecticGeometry.IsBoxSemiflow`: `Φ` is a semiflow on the box, `Φ 0` being the identity there
-  and `Φ (a + b) = Φ a ∘ Φ b` for `a, b ≥ 0` at points that `Φ b` keeps in the box.
 * `SymplecticGeometry.FlowConeEstimates`, `SymplecticGeometry.FlowBoxEstimates`: the time-`s` maps,
   `0 < s ≤ 1`, satisfy the box estimates `SymplecticGeometry.BoxEstimates` with a common slope
   bound `S`; the first asks only what keeps the unstable cone, the second also what the λ-lemma
@@ -78,25 +78,6 @@ namespace SymplecticGeometry
 
 variable {Eₛ Eᵤ : Type*} [NormedAddCommGroup Eₛ] [NormedAddCommGroup Eᵤ]
   {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
-
-/-- `Φ` is a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`: `Φ 0` is the identity on the box,
-and `Φ (a + b) x = Φ a (Φ b x)` for all times `a, b ≥ 0` and every point `x` of the box such
-that `Φ b x` also lies in the box. -/
-structure IsBoxSemiflow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Prop where
-  /-- `Φ 0` is the identity on the box. -/
-  map_zero : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x
-  /-- The semigroup law, at points of the box whose image at the inner time lies in the box. -/
-  map_add : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
-    Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)
-
-/-- A semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, conjugated by `Prod.swap`, is a semiflow
-on the box of `Eᵤ × Eₛ` of the same radius. -/
-theorem IsBoxSemiflow.swap (hΦ : IsBoxSemiflow Φ r) :
-    IsBoxSemiflow (fun t (p : Eᵤ × Eₛ) ↦ (Φ t p.swap).swap) r where
-  map_zero x hx := by simp [hΦ.map_zero x.swap ⟨hx.2, hx.1⟩]
-  map_add a ha b hb x hx h := by
-    simp only [Prod.swap_swap]
-    rw [hΦ.map_add a ha b hb x.swap ⟨hx.2, hx.1⟩ ⟨h.2, h.1⟩]
 
 /-- The time-`s` maps of `Φ`, `0 < s ≤ 1`, satisfy the box estimates
 `SymplecticGeometry.BoxEstimates` on the box `‖x‖, ‖y‖ ≤ r` with constants `k`, `m ≥ 1`, `ε` and
