@@ -46,9 +46,11 @@ Let `w` be a Sobolev section of order `k + 1` that the realization sends to the 
 of a smooth form `η`. Regarded as a section of order one (`TauCeti.SectionChartData.toOrderOne`),
 `w` keeps its chart data, so by
 `TauCeti.IsRealCauchyRiemannOperator.chartValuesL_sobolevSuccL_eq_of_chartValuesL_eq` the
-order-one realization also sends it to the Sobolev one-form of `η`. A Sobolev section is
-determined by its chart data (`TauCeti.SobolevSection.eq_of_ae_eq_coord`), so `w` is the Sobolev
-section of the smooth preimage that the case of order one gives.
+order-one realization also sends it to the Sobolev one-form of `η`. The case of order one gives a
+smooth preimage `s` whose Sobolev section of order one is `w` regarded as a section of order one;
+by `TauCeti.SobolevSection.toOrderOne_ofContMDiffSection` that is also the Sobolev section of
+order `k + 1` of `s` regarded as a section of order one, and
+`TauCeti.SectionChartData.toOrderOne_injective` concludes.
 
 The real vector bundle structure of `V` is the restriction of scalars of its complex one, the
 library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
@@ -128,9 +130,8 @@ theorem exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection (hp : 1 < 
     exact SobolevSection.chartValueL_ofContMDiffSection_ae A.tangentHom volume p k _ i
   obtain ⟨s, hs, hsη⟩ :=
     exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection A hD hDs hp hw₁
-  refine ⟨s, SobolevSection.eq_of_ae_eq_coord (s := s) (fun i ↦ ?_) fun i ↦
-    SobolevSection.chartValueL_ofContMDiffSection_ae A volume p (k + 1) _ i, hsη⟩
-  rw [← hval i, hs]
-  exact SobolevSection.chartValueL_ofContMDiffSection_ae A volume p 1 _ i
+  refine ⟨s, A.sectionChartData.toOrderOne_injective volume p k ?_, hsη⟩
+  rw [hs, SobolevSection.toOrderOne_ofContMDiffSection]
+  simp only [ContMDiffSection.coeFn_mk]
 
 end TauCeti.IsRealCauchyRiemannOperator
