@@ -45,6 +45,10 @@ constants `K` and rate `α`, given by a projection `P`, into a contraction by th
   an operator of a Banach space `E` that is symmetric for an inner product carried to `E` by a
   continuous linear equivalence `e`, with the dichotomy for the norm of `E` and the contraction
   for the norm `‖e ·‖`.
+* `ContinuousLinearMap.norm_continuousLinearEquiv_exp_smul_apply_projection_le` and
+  `ContinuousLinearMap.norm_continuousLinearEquiv_exp_neg_smul_apply_sub_projection_le`: the same
+  at every time `s ≥ 0`, for `exp (s • A)` and `exp (-(s • A))`, with the factor
+  `Real.exp (-(α * s))`.
 
 ## Implementation notes
 
@@ -222,5 +226,35 @@ theorem norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le
   simpa only [sub_apply, one_apply_eq_self] using
     norm_continuousLinearEquiv_exp_apply_projection_le e hA' hP.one_sub
       (forward_exponential_bound_neg_one_sub hu) v
+
+/-- **Contraction on the stable subspace at every time, for an inner product transported to
+`E`.** Under the hypotheses of `norm_continuousLinearEquiv_exp_apply_projection_le`, for every
+`s ≥ 0`, `‖e (exp (s • A) (P v))‖ ≤ Real.exp (-(α * s)) * ‖e (P v)‖`. -/
+theorem norm_continuousLinearEquiv_exp_smul_apply_projection_le
+    (hA : ∀ u v, ⟪e (A u), e v⟫_ℝ = ⟪e u, e (A v)⟫_ℝ) (hP : IsIdempotentElem P)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
+    ‖e (exp (s • A) (P v))‖ ≤ Real.exp (-(α * s)) * ‖e (P v)‖ := by
+  -- The bounds of `A` at time `t * s` are those of `s • A` at time `t`, with rate `α * s`.
+  refine norm_continuousLinearEquiv_exp_apply_projection_le e (A := s • A) (K := K)
+    (fun u w ↦ ?_) hP (fun t ht w ↦ ?_) v
+  · simp only [smul_apply, map_smul, real_inner_smul_left, real_inner_smul_right, hA]
+  · rw [smul_smul, show -(α * s) * t = -α * (t * s) by ring]
+    exact hs _ (mul_nonneg ht hs₀) w
+
+/-- **Contraction on the unstable subspace at every time, for an inner product transported to
+`E`.** Under the hypotheses of `norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le`, for
+every `s ≥ 0`, `‖e (exp (-(s • A)) (v - P v))‖ ≤ Real.exp (-(α * s)) * ‖e (v - P v)‖`. -/
+theorem norm_continuousLinearEquiv_exp_neg_smul_apply_sub_projection_le
+    (hA : ∀ u v, ⟪e (A u), e v⟫_ℝ = ⟪e u, e (A v)⟫_ℝ) (hP : IsIdempotentElem P)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {s : ℝ} (hs₀ : 0 ≤ s) (v : E) :
+    ‖e (exp (-(s • A)) (v - P v))‖ ≤ Real.exp (-(α * s)) * ‖e (v - P v)‖ := by
+  -- The bounds of `A` at time `t * s` are those of `s • A` at time `t`, with rate `α * s`.
+  refine norm_continuousLinearEquiv_exp_neg_apply_sub_projection_le e (A := s • A) (K := K)
+    (fun u w ↦ ?_) hP (fun t ht w ↦ ?_) v
+  · simp only [smul_apply, map_smul, real_inner_smul_left, real_inner_smul_right, hA]
+  · rw [smul_smul, show α * s * t = α * (t * s) by ring]
+    exact hu _ (mul_nonpos_of_nonpos_of_nonneg ht hs₀) w
 
 end ContinuousLinearMap

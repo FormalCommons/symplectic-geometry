@@ -43,6 +43,10 @@ come from the faces of `σ` omitting an interior vertex.
   `f : Y ⟶ Z` of semisimplicial sets.
 * `FlowModule.support W empty`: the least set of triples that contains those whose object is
   not `empty` and is closed under the product and face maps.
+  `FlowModule.mem_support_pullback_iff` says that a triple is in the support of `W.pullback f`
+  exactly when its image under `f` is in the support of `W`; for the reverse direction,
+  `Triple.IsProd.exists_of_map` and `Triple.IsFace.exists_of_map` lift the product and face maps
+  into `t.map f` to maps into `t`.
 
 The strata of a triple are in `SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic`.
 
@@ -482,6 +486,34 @@ lemma IsFace.map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t t' : Triple (P.pullback f)}
   rw [map_face]
   exact isFace_face _ _ _ _
 
+/-- The sources of a product map into the image `t.map f` of a triple are the images of the
+sources of a product map into `t`. -/
+lemma IsProd.exists_of_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t : Triple (P.pullback f)}
+    {s₁ s₂ : Triple P} (h : (t.map f).IsProd s₁ s₂) :
+    ∃ t₁ t₂ : Triple (P.pullback f), t.IsProd t₁ t₂ ∧ t₁.map f = s₁ ∧ t₂.map f = s₂ := by
+  obtain ⟨k, hk, q, hl, hr, rfl, rfl⟩ := h
+  have hk' : k ≤ t.n := hk.trans_eq (n_map f t)
+  let q' : (P.pullback f).P (vertex t.σ ⟨k, by omega⟩) :=
+    P.cast (map_vertex f t.σ ⟨k, by omega⟩).symm q
+  have hq : P.cast (map_vertex f t.σ ⟨k, by omega⟩) q' = q :=
+    (Generators.cast_cast _ _ q).trans (Generators.cast_rfl q)
+  have ha : P.a q = (P.pullback f).a q' := (Generators.a_cast _ q).symm
+  have hl' : k = 0 → (P.pullback f).a t.p < (P.pullback f).a q' := fun h0 ↦
+    (a_p_map f t).symm.trans_lt ((hl h0).trans_eq ha)
+  have hr' : k = t.n → (P.pullback f).a q' < (P.pullback f).a t.q := fun hn ↦
+    ha.symm.trans_lt ((hr hn).trans_eq (a_q_map f t))
+  refine ⟨t.prodLeft k hk' q' hl', t.prodRight k hk' q' hr', isProd_prodLeft_prodRight .., ?_, ?_⟩
+  · rw [map_prodLeft]; congr
+  · rw [map_prodRight]; congr
+
+/-- The source of a face map into the image `t.map f` of a triple is the image of the source
+of a face map into `t`. -/
+lemma IsFace.exists_of_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {t : Triple (P.pullback f)}
+    {s : Triple P} {k : ℕ} (h : (t.map f).IsFace k s) :
+    ∃ t' : Triple (P.pullback f), t.IsFace k t' ∧ t'.map f = s := by
+  obtain ⟨h₀, h₁, rfl⟩ := h
+  exact ⟨t.face k h₀ h₁, isFace_face .., map_face ..⟩
+
 section Embeddings
 
 variable {t t₁ t₂ t' : Triple P} {k : ℕ}
@@ -840,6 +872,31 @@ lemma isLeast_support :
       ∀ {t t' : Triple P} {k : ℕ}, t.IsFace k t' → t' ∈ S → t ∈ S} (W.support empty) :=
   ⟨⟨W.subset_support empty, W.prod_mem_support empty, W.face_mem_support empty⟩,
     fun _ ⟨hS, hprod, hface⟩ ↦ W.support_subset empty hS hprod hface⟩
+
+/-- A triple over the pulled-back generators is in the support of the pulled-back flow module
+`W.pullback f` if and only if its image under `f` is in the support of `W`. -/
+lemma mem_support_pullback_iff {Y : SemiSSet.{u}} (f : Y ⟶ Z) (t : Triple (P.pullback f)) :
+    t ∈ (W.pullback f).support empty ↔ t.map f ∈ W.support empty := by
+  refine ⟨fun ht ↦ ?_, fun ht ↦ ?_⟩
+  · induction ht with
+    | of_not_empty h => exact W.subset_support empty h
+    | prod h _ _ ih₁ ih₂ => exact W.prod_mem_support empty (h.map f) ih₁ ih₂
+    | face h _ ih => exact W.face_mem_support empty (h.map f) ih
+  · suffices ∀ s ∈ W.support empty, ∀ t : Triple (P.pullback f), t.map f = s →
+        t ∈ (W.pullback f).support empty from this _ ht t rfl
+    intro s hs
+    induction hs with
+    | of_not_empty h =>
+      rintro t rfl
+      exact (W.pullback f).subset_support empty h
+    | prod h _ _ ih₁ ih₂ =>
+      rintro t rfl
+      obtain ⟨t₁, t₂, h', rfl, rfl⟩ := h.exists_of_map f
+      exact (W.pullback f).prod_mem_support empty h' (ih₁ t₁ rfl) (ih₂ t₂ rfl)
+    | face h _ ih =>
+      rintro t rfl
+      obtain ⟨t', h', rfl⟩ := h.exists_of_map f
+      exact (W.pullback f).face_mem_support empty h' (ih t' rfl)
 
 end FlowModule
 
