@@ -63,7 +63,7 @@ cohomology on `OnePoint X`.
   subset `X` of a Hausdorff `n`-manifold `M` without boundary (dimension `0` included) and
   `m + p = n`, the local homology `Hₘ(M, M ∖ X)` is the compact-cover Čech cohomology in degree
   `p` of the K-presheaf of `f_! i^* 𝔬` on `OnePoint X`, from the purity of the local chains along
-  `X` (`isPure_localChainKPresheaf_relativeConeSupport`), and
+  `X` (`isPure_localChainKPresheaf_onePointSupport`), and
   `SymplecticGeometry.localHomologyIsoCompactCoverCechCohomology_of_boundaryless_cechCohomology`
   the same with open-cover Čech cohomology. The statements above need charts on
   `EuclideanHalfSpace (n + 1)`, so dimension at least `1`.
@@ -351,7 +351,7 @@ compact-cover Čech cohomology in degree `p` of the K-presheaf of the sheaf
 `f : X → OnePoint X` are the inclusions.
 
 The local chains `K ↦ C_(n - •)(M, M ∖ (K ∩ X))` on `OnePoint X` are pure
-(`isPure_localChainKPresheaf_relativeConeSupport`), the cohomology in degree `p` of their global
+(`isPure_localChainKPresheaf_onePointSupport`), the cohomology in degree `p` of their global
 sections is `Hₘ(M, M ∖ X)` (`TauCeti.localChainKPresheafHomologyIsoOf`), and their cohomology in
 degree `0` is the K-presheaf of `f_! i^* 𝔬` (`localChainOnePointHomologyZeroIso`).
 
@@ -370,10 +370,10 @@ def localHomologyIsoCompactCoverCechCohomology_of_boundaryless (hn : Module.finr
   have := ChartedSpace.locallyCompactSpace E M
   have := hX.weaklyLocallyCompactSpace
   eqToIso (congrArg (TauCeti.localHomology (ModuleCat.of k k) · m)
-      relativeConeSupport_top.symm) ≪≫
+      onePointSupport_top.symm) ≪≫
     ((TauCeti.localChainKPresheafHomologyIsoOf (ModuleCat.of k k) (X := TopCat.of (OnePoint X))
-      (relativeConeSupport X) n m (i := p) (by omega)).app (op ⊤)).symm ≪≫
-    (isPure_localChainKPresheaf_relativeConeSupport _ hX hn).homologyIsoCompactCoverCechCohomology
+      (onePointSupport X) n m (i := p) (by omega)).app (op ⊤)).symm ≪≫
+    (isPure_localChainKPresheaf_onePointSupport _ hX hn).homologyIsoCompactCoverCechCohomology
       p ≪≫
     (compactCoverCechCohomology _ _ p).mapIso (localChainOnePointHomologyZeroIso k hX hn)
 
@@ -383,11 +383,11 @@ lemma localHomologyIsoCompactCoverCechCohomology_of_boundaryless_def
       have := ChartedSpace.locallyCompactSpace E M
       have := hX.weaklyLocallyCompactSpace
       eqToIso (congrArg (TauCeti.localHomology (ModuleCat.of k k) · m)
-          relativeConeSupport_top.symm) ≪≫
+          onePointSupport_top.symm) ≪≫
         ((TauCeti.localChainKPresheafHomologyIsoOf (ModuleCat.of k k)
-          (X := TopCat.of (OnePoint X)) (relativeConeSupport X) n m (i := p)
+          (X := TopCat.of (OnePoint X)) (onePointSupport X) n m (i := p)
             (by omega)).app (op ⊤)).symm ≪≫
-        (isPure_localChainKPresheaf_relativeConeSupport _ hX
+        (isPure_localChainKPresheaf_onePointSupport _ hX
           hn).homologyIsoCompactCoverCechCohomology p ≪≫
         (compactCoverCechCohomology _ _ p).mapIso (localChainOnePointHomologyZeroIso k hX hn) :=
   (rfl)
