@@ -7,19 +7,13 @@ module
 
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Stalks
-import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 
 /-!
-# Morphisms and short exact sequences of sheaves on stalks
+# Short exact sequences of sheaves on stalks
 
-For sheaves on a topological space with values in a concrete category whose forgetful functor
-preserves limits and filtered colimits and reflects isomorphisms, such as modules over a ring,
-two morphisms that agree on every stalk are equal
-(`TopCat.Sheaf.hom_ext_of_stalkFunctor_map`): their sections agree on every germ, and Mathlib's
-`TopCat.Presheaf.section_ext` applies.
-
-If the category is also abelian, a short complex of sheaves is short exact if and only if its
-stalks are short exact at every point
+For sheaves on a topological space with values in a concrete abelian category whose forgetful
+functor preserves limits and filtered colimits, such as modules over a ring, a short complex of
+sheaves is short exact if and only if its stalks are short exact at every point
 (`TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`). Exactness in the middle is Mathlib's
 `TopCat.Sheaf.exact_iff_stalkFunctor_map_exact`; that the first map is a monomorphism and the
 second an epimorphism are the exactness of `F₁ ⟶ F₁ ⟶ F₂` and `F₂ ⟶ F₃ ⟶ F₃` with a zero map
@@ -27,8 +21,6 @@ on the outside, which the same result reads on stalks.
 
 ## Main results
 
-* `TopCat.Sheaf.hom_ext_of_stalkFunctor_map`: morphisms of sheaves are determined by their maps on
-  stalks.
 * `TopCat.Sheaf.shortExact_iff_stalkFunctor_map_shortExact`: short exactness of sheaves is short
   exactness on stalks.
 
@@ -50,19 +42,6 @@ variable {C : Type v} [Category.{u} C] [HasColimits C] [HasLimits C]
   {FC : C → C → Type*} {CC : C → Type u} [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)]
   [instCC : ConcreteCategory C FC] [PreservesFilteredColimits (CategoryTheory.forget C)]
   [PreservesLimits (CategoryTheory.forget C)] {X : TopCat.{u}}
-
-include instCC in
-/-- Two morphisms of sheaves with values in a concrete category, whose forgetful functor preserves
-limits and filtered colimits and reflects isomorphisms, are equal if their maps on the stalks at
-every point are. -/
-theorem hom_ext_of_stalkFunctor_map [(CategoryTheory.forget C).ReflectsIsomorphisms]
-    {F G : Sheaf C X} {f g : F ⟶ G}
-    (h : ∀ x : X, (Presheaf.stalkFunctor C x).map f.hom = (Presheaf.stalkFunctor C x).map g.hom) :
-    f = g := by
-  ext U : 3
-  refine ConcreteCategory.hom_ext _ _ fun s ↦ ?_
-  exact Presheaf.section_ext G U.unop _ _ fun x hx ↦ by
-    rw [← Presheaf.stalkFunctor_map_germ_apply, ← Presheaf.stalkFunctor_map_germ_apply, h]
 
 include instCC in
 /-- A short complex of sheaves with values in a concrete abelian category, whose forgetful functor
