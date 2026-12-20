@@ -24,7 +24,7 @@ is the preimage of `range P` when `z` lies in the range of `P`. So in that chart
 the two factors of `E = range P ⊕ ker P` as tangent spaces at each of their points in the ball.
 The chart's properties are taken as hypotheses, so that any chart with them can be used.
 
-Both results apply `TauCeti.span_mtangentConeAt_eq_comap_of_forall_mem_closedBall_iff`
+Both results apply `TauCeti.span_mtangentConeAt_eq_comap_of_eventually_iff`
 (`SymplecticGeometry.Geometry.Manifold.TangentCone.Basic`), which rests on Tau Ceti's
 `TauCeti.IsSliceChart.span_mtangentConeAt_eq_comap`.
 
@@ -76,9 +76,12 @@ theorem span_mtangentConeAt_unstableSet_negGradientFlow_eq_comap_ker
       (LinearMap.ker (P : E →ₗ[ℝ] E)).comap
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap := by
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  exact span_mtangentConeAt_eq_comap_of_forall_mem_closedBall_iff
-    (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq hρq
-    (fun w hw ↦ (hU w hw).trans LinearMap.mem_ker.symm) hz (LinearMap.mem_ker.2 hPz)
+  exact span_mtangentConeAt_eq_comap_of_eventually_iff
+    (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq (Submodule.isClosed_of_finiteDimensional _)
+    (hρq (mem_closedBall_zero_iff.2 hz.le))
+    (Filter.mem_of_superset (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)) fun w hw ↦
+      (hU w (ball_subset_closedBall hw)).trans LinearMap.mem_ker.symm)
+    (LinearMap.mem_ker.2 hPz)
 
 /-- **The tangent spaces of the stable set in a box chart.** Let `c` be a point of `M`, `P` a
 linear map of `E`, `q` a chart of the maximal `C^n` atlas, `n ≥ 1`, and `ρ` a radius such that
@@ -99,9 +102,12 @@ theorem span_mtangentConeAt_stableSet_negGradientFlow_eq_comap_range
       (LinearMap.range (P : E →ₗ[ℝ] E)).comap
         (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q (q.symm z)).toLinearMap := by
   have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
-  exact span_mtangentConeAt_eq_comap_of_forall_mem_closedBall_iff
-    (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq hρq
-    (fun w hw ↦ (hS w hw).trans LinearMap.mem_range.symm) hz (LinearMap.mem_range.2 hPz)
+  exact span_mtangentConeAt_eq_comap_of_eventually_iff
+    (by exact_mod_cast Nat.one_le_iff_ne_zero.1 hn) hq (Submodule.isClosed_of_finiteDimensional _)
+    (hρq (mem_closedBall_zero_iff.2 hz.le))
+    (Filter.mem_of_superset (isOpen_ball.mem_nhds (mem_ball_zero_iff.2 hz)) fun w hw ↦
+      (hS w (ball_subset_closedBall hw)).trans LinearMap.mem_range.symm)
+    (LinearMap.mem_range.2 hPz)
 
 end SymplecticGeometry
 
