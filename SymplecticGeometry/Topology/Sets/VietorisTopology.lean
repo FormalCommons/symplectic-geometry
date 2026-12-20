@@ -18,12 +18,13 @@ The proof restricts to the subtypes `S` and `K` and applies Mathlib's
 `Continuous.nonemptyCompacts_map'` to the constant family `⊤ : NonemptyCompacts K`. When `β` is
 an emetric space, the Vietoris topology is the topology of the Hausdorff distance.
 
-More generally, for any pseudo-emetric on a topological space `Y` that induces its topology, the
-neighbourhoods of a nonempty compact set in the Vietoris topology are those of the Hausdorff
-edistance (`TopologicalSpace.NonemptyCompacts.nhds_eq_comap_hausdorff`,
-`TopologicalSpace.NonemptyCompacts.hasBasis_nhds_hausdorffEDist`), from Mathlib's
-`IsCompact.nhds_hausdorff_eq_nhds_vietoris`. The metric is an explicit argument, so that this
-applies to a space whose topology is not given by a metric instance.
+More generally, for any uniform structure on a topological space `Y` that induces its topology,
+the neighbourhoods of a nonempty compact set in the Vietoris topology are those of the Hausdorff
+uniform structure (`TopologicalSpace.NonemptyCompacts.nhds_eq_comap_hausdorff`), and for a
+pseudo-emetric they have a basis of Hausdorff edistance balls
+(`TopologicalSpace.NonemptyCompacts.hasBasis_nhds_hausdorffEDist`), from Mathlib's
+`IsCompact.nhds_hausdorff_eq_nhds_vietoris`. The uniform structure or metric is an explicit
+argument, so that this applies to a space whose topology is not given by such an instance.
 -/
 
 public section
@@ -59,18 +60,17 @@ section Hausdorff
 
 variable {Y : Type*}
 
-/-- **The Vietoris topology is the topology of the Hausdorff edistance.** For any pseudo-emetric
-`d` on `Y` that induces its topology, the neighbourhoods of a nonempty compact set `K` are the
-preimages of the neighbourhoods of `K` for the Hausdorff edistance of `d`
-(`PseudoEMetricSpace.hausdorff`). The metric is a parameter, so that the statement holds for every
-metric that induces a given topology. -/
-theorem nhds_eq_comap_hausdorff [t : TopologicalSpace Y] (d : PseudoEMetricSpace Y)
-    (h : d.toUniformSpace.toTopologicalSpace = t) (K : NonemptyCompacts Y) :
-    𝓝 K = comap (↑) (@nhds (Set Y)
-      (@PseudoEMetricSpace.hausdorff Y d).toUniformSpace.toTopologicalSpace K) := by
+/-- **The Vietoris topology is the topology of the Hausdorff uniform structure.** For any
+uniform structure `u` on `Y` that induces its topology, the neighbourhoods of a nonempty compact
+set `K` are the preimages of the neighbourhoods of `K` for the Hausdorff uniform structure of `u`
+(`UniformSpace.hausdorff`). The uniform structure is a parameter, so that the statement holds for
+every uniform structure that induces a given topology, such as that of a pseudo-emetric. -/
+theorem nhds_eq_comap_hausdorff [t : TopologicalSpace Y] (u : UniformSpace Y)
+    (h : u.toTopologicalSpace = t) (K : NonemptyCompacts Y) :
+    𝓝 K = comap (↑) (@nhds (Set Y) (@UniformSpace.hausdorff Y u).toTopologicalSpace K) := by
   subst h
   rw [@nhds_induced _ _ (.vietoris Y),
-    @IsCompact.nhds_hausdorff_eq_nhds_vietoris _ d.toUniformSpace _ K.isCompact]
+    @IsCompact.nhds_hausdorff_eq_nhds_vietoris _ u _ K.isCompact]
 
 /-- For any pseudo-emetric `d` on `Y` that induces its topology, the neighbourhoods of a nonempty
 compact set `K` have a basis of the sets of `L` at Hausdorff edistance less than `ε` from `K`, for
@@ -78,7 +78,7 @@ compact set `K` have a basis of the sets of `L` at Hausdorff edistance less than
 theorem hasBasis_nhds_hausdorffEDist [t : TopologicalSpace Y] (d : PseudoEMetricSpace Y)
     (h : d.toUniformSpace.toTopologicalSpace = t) (K : NonemptyCompacts Y) :
     (𝓝 K).HasBasis (fun ε : ℝ≥0∞ ↦ 0 < ε) fun ε ↦ {L | @hausdorffEDist Y d L K < ε} := by
-  rw [nhds_eq_comap_hausdorff d h]
+  rw [nhds_eq_comap_hausdorff d.toUniformSpace h]
   let := @PseudoEMetricSpace.hausdorff Y d
   -- The edistance of `PseudoEMetricSpace.hausdorff` is `hausdorffEDist` by definition.
   exact (nhds_basis_eball (x := (K : Set Y))).comap _

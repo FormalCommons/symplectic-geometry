@@ -506,6 +506,15 @@ theorem toHom_inv (e : x ⟶ y) : Iso.toHom (inv e) = inv (Iso.toHom e) := by
 
 end Groupoid
 
+/-- **`toCurve` is compatible with isomorphisms of marked domains.** For an isomorphism
+`f` from the marked domain of `x` to that of `y`, `toCurve` of `y` at the image of a point `w` of
+the glued curve of `x` under `f` is `toCurve` of `x` at `w`. -/
+theorem toCurve_gluedCurveHomeomorph_of_iso {x y : MarkedTrajectory σ p q r}
+    (f : x.markedDomain.Iso y.markedDomain) (w : GluedCurve x.domain.data) :
+    y.toCurve (f.toIso.gluedCurveHomeomorph w) = x.toCurve w := by
+  rw [toCurve_def, toCurve_def]
+  exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f _ _ w
+
 namespace Iso
 
 variable {x} {y z : MarkedTrajectory σ p q r}
@@ -516,8 +525,8 @@ isomorphism of domains is `toCurve` of `x` at `z`. -/
 @[simp]
 theorem toCurve_gluedCurveHomeomorph (e : x ⟶ y) (w : GluedCurve x.domain.data) :
     y.toCurve ((Trajectory.Iso.domainIso e.toHom).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
-  rw [toCurve_def, toCurve_def, ← toIso_markedDomainIso]
-  exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph e.markedDomainIso _ _ w
+  rw [← toIso_markedDomainIso]
+  exact toCurve_gluedCurveHomeomorph_of_iso _ w
 
 /-- Isomorphic marked trajectories have marked domains with the same point in the space of
 stable curves. -/
@@ -596,10 +605,10 @@ namespace MarkedTrajectory
 variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
   {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))} {r : ℕ} {x y : MarkedTrajectory σ p q r}
 
-/-- **Isomorphic marked trajectories have the same graph**: an isomorphism of marked
-trajectories carries the punctured domain of `x` onto that of `y`
-(`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`. -/
+/-- **Isomorphic marked trajectories have the same graph.** -/
 theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
+  -- The isomorphism carries the punctured domain of `x` onto that of `y`
+  -- (`TrajectoryDomain.puncturedHomeomorph`), compatibly with `toCurve` and with the maps `w`.
   refine TopologicalSpace.NonemptyCompacts.ext ?_
   rw [coe_graph, coe_graph, ← (TrajectoryDomain.puncturedHomeomorph
     (Trajectory.Iso.domainIso e.toHom)).surjective.range_comp]
@@ -608,11 +617,12 @@ theorem Iso.graph_eq [CompactSpace M] (e : x ⟶ y) : x.graph = y.graph := by
     toCurve_gluedCurveHomeomorph, Trajectory.Iso.map_puncturedHomeomorph]
 
 /-- **The projection of the graph** to the universal curve is the range of `toCurve`, for compact
-Hausdorff `M`: over a point of the punctured domain lies its point `(toCurve z, w z)`, and over a
-puncture the loop over it. -/
+Hausdorff `M`. -/
 theorem image_fst_graph [CompactSpace M] [T2Space M] :
     Prod.fst '' (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
       (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) = range x.toCurve := by
+  -- Over a point `z` of the punctured domain lies `(toCurve z, w z)`, and over a puncture the
+  -- loop at it.
   ext c
   constructor
   · rintro ⟨⟨c, y⟩, h, rfl⟩
@@ -652,22 +662,13 @@ private theorem coe_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedD
     ⇑(domainIsoOfMarkedDomainIso f) = f.toIso :=
   TreeCurve.Iso.coe_mk' ..
 
-/-- `toCurve` is compatible with the isomorphism of domains underlying an isomorphism of marked
-domains. -/
-private theorem toCurve_domainIsoOfMarkedDomainIso (f : x.markedDomain.Iso y.markedDomain)
-    (w : GluedCurve x.domain.data) :
-    y.toCurve ((domainIsoOfMarkedDomainIso f).toIso.gluedCurveHomeomorph w) = x.toCurve w := by
-  rw [toCurve_def, toCurve_def, toIso_domainIsoOfMarkedDomainIso]
-  exact TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph f _ _ w
-
-/-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`. Their
-marked domains have the same point in the space of stable curves, so they are isomorphic
-(`StableCurve.TreeCurve.nonempty_iso_iff_crossRatios_eq`), compatibly with `toCurve`; at a point
-`z` of the punctured domain of `x`, the point `(toCurve z, w z)` of the graph of `y` lies over the
-image of `z`, which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value
-`w z` there. -/
+/-- **Marked trajectories with the same graph are isomorphic**, for compact Hausdorff `M`. -/
 theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.graph) :
     Nonempty (x ⟶ y) := by
+  -- The marked domains have the same point in the space of stable curves, so they are
+  -- isomorphic, by an isomorphism `f` compatible with `toCurve`. At a point `z` of the punctured
+  -- domain of `x`, the point `(toCurve z, w z)` of the graph of `y` lies over the image of `z`,
+  -- which is not a puncture, so `mem_graph_iff` gives that `w` of `y` takes the value `w z` there.
   obtain ⟨f⟩ := (TreeCurve.nonempty_iso_iff_crossRatios_eq x.isStable_markedDomain
     y.isStable_markedDomain).2 (by
       simpa only [TreeCurve.coe_toModuli] using
@@ -675,8 +676,9 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
   set ι := domainIsoOfMarkedDomainIso f
   have hmap (z : x.domain.punctured) :
       y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
-    have hc := toCurve_domainIsoOfMarkedDomainIso f z
-    rw [← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
+    have hc := toCurve_gluedCurveHomeomorph_of_iso f z
+    rw [← toIso_domainIsoOfMarkedDomainIso f,
+      ← TrajectoryDomain.coe_puncturedHomeomorph_apply] at hc
     have hz : (x.toCurve z, x.map z) ∈ y.graph := h ▸ x.mem_graph_iff.2 (.inl ⟨z, rfl, rfl⟩)
     rcases y.mem_graph_iff.1 hz with ⟨z', hz', hw⟩ | ⟨j, hj, -⟩
     · rwa [← Subtype.ext (y.toCurve_injective (hz'.trans hc.symm))]
@@ -764,7 +766,8 @@ theorem nhds_eq_hausdorff (d₁ : PseudoEMetricSpace (StableCurve.Moduli (Option
     congrArg₂ (@instTopologicalSpaceProd _ _) h₁ h₂
   rw [isInducing_graph.nhds_eq_comap,
     TopologicalSpace.NonemptyCompacts.nhds_eq_comap_hausdorff _ h, comap_comap]
-  -- `comap_comap` gives the comap along a composite, which is the map of the statement.
+  -- `comap_comap` gives the comap along a composite, which is the map of the statement, and the
+  -- uniform structure of `PseudoEMetricSpace.hausdorff` is `UniformSpace.hausdorff` by definition.
   rfl
 
 end markedModuli
