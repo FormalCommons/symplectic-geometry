@@ -579,6 +579,11 @@ theorem fibre_def (b : B) : F.fibre b = F.proj ⁻¹' {b} :=
 theorem mem_fibre_iff {b : B} {x : X} : x ∈ F.fibre b ↔ F.proj x = b :=
   Iff.rfl
 
+/-- A point of the fibre over `b` projects to `b`. -/
+@[simp]
+theorem proj_coe_fibre {b : B} (x : F.fibre b) : F.proj x = b :=
+  x.property
+
 /-- The fibres of the family are compact. -/
 theorem isCompact_fibre (b : B) : IsCompact (F.fibre b) :=
   F.isProperMap_proj.isCompact_preimage isCompact_singleton
@@ -1152,8 +1157,7 @@ theorem finite_auxiliaryAut_of_auxiliaryIso {ι Flag : Type*} {X : ι → Type*}
 @[simp]
 theorem proj_incl_markSection (k : Fin n ⊕ Fin r) (b : c.B) :
     c.family.proj (c.family.incl (c.markSection k b)) = b := by
-  rw [c.incl_markSection]
-  exact c.family.mem_fibre_iff.mp (c.fibreHomeomorph b _).property
+  rw [c.incl_markSection, NodalCurveFamily.proj_coe_fibre]
 
 /-- The marks of the fibres of a chart, as a set of points of its total space: the union of the
 images of the sections `markSection`. -/
@@ -1205,8 +1209,7 @@ theorem normalizationLift_spec (b : c.B) {z : Σ i, (c.fibre b).X i}
 theorem proj_incl_normalizationLift (b : c.B) {z : Σ i, (c.fibre b).X i}
     (hz : z ∉ flagPointSet (c.fibre b).data) :
     c.family.proj (c.family.incl (c.normalizationLift b z)) = b := by
-  rw [(c.normalizationLift_spec b hz).1]
-  exact (c.family.mem_fibre_iff).mp (c.fibreHomeomorph b _).property
+  rw [(c.normalizationLift_spec b hz).1, NodalCurveFamily.proj_coe_fibre]
 
 /-- **The differential of the lift of the normalization is vertical** off the flag points: the
 lift stays in one fibre near such a point, so its differential takes values in the tangent
