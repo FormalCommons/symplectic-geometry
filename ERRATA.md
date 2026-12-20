@@ -3194,26 +3194,29 @@ Palais1960.
   charts around every curve can be taken universal for moving the
   auxiliary marks of their fibres: moving them a little gives a curve
   isomorphic to a nearby fibre, by an isomorphism that depends smoothly
-  on the marks (`SymplecticGeometry.CurveChart.Unfolding`) and that is
-  unique near the identity on every chart. This is only the part of the
-  universality of the Deligne–Mumford family that moves marks on a fixed
-  curve, not deformations of the complex structure. The source has it
-  from the universal curve and the étaleness of its orbifold charts, and
-  uses it to let the isomorphisms $\phi_\alpha$ follow the extra marks in
-  the definition of the regular locus. Since a chart in this sense need
-  not have such unfoldings, the atlas is indexed only by the thickening
-  data whose chart has an unfolding at every point of its base
-  (`SymplecticGeometry.CurveChart.HasUnfoldings`), not by all of them as
-  in the source; the covering argument uses only such data. This does
-  not weaken `ACZV4@1` (`3Q19D`): every thickening datum of the source
-  is built on an orbifold chart of the Deligne–Mumford space with the
-  pullback of the universal curve, an étale chart, and such a chart has an
-  unfolding at each point of its base by the universality of that family,
-  so the restriction leaves out only charts that the source does not
-  allow. The smooth
-  structure of the orbifold enters only through the smoothness of each
-  chart's family and of these unfoldings. A curve counts as stable when
-  each of its components satisfies $2g_i-2+n_i>0$
+  on the marks (`SymplecticGeometry.CurveChart.Unfolding`). That such an
+  isomorphism is unique near the identity is not assumed: on every chart
+  it follows from the finiteness of the group, the Hausdorff total space
+  and the stabilizers being the automorphism groups of the fibres
+  (`SymplecticGeometry.CurveChart.unfolding_eventuallyEq`). This is only
+  the part of the universality of the Deligne–Mumford family that moves
+  marks on a fixed curve, not deformations of the complex structure. The
+  source has it from the universal curve and the étaleness of its
+  orbifold charts, and uses it to let the isomorphisms $\phi_\alpha$
+  follow the extra marks in the definition of the regular locus. Since a
+  chart in this sense need not have such unfoldings, the atlas is
+  indexed only by the thickening data whose chart has an unfolding at
+  every point of its base (`SymplecticGeometry.CurveChart.HasUnfoldings`),
+  not by all of them as in the source; the covering argument uses only
+  such data. This does not weaken `ACZV4@1` (`3Q19D`): every thickening
+  datum of the source is built on an orbifold chart of the Deligne–Mumford
+  space with the pullback of the universal curve, an étale chart, and
+  such a chart has an unfolding at each point of its base by the
+  universality of that family, so the restriction leaves out only charts
+  that the source does not allow. The smooth structure of the orbifold
+  enters only through the smoothness of each chart's family and of these
+  unfoldings. A curve counts as stable when each of its components
+  satisfies $2g_i-2+n_i>0$
   (`SymplecticGeometry.IsStableDomainCurve`),
   the combinatorial stability of Deligne and Mumford, and not by the
   finiteness of its automorphism group: the classical equivalence of the
@@ -3246,9 +3249,8 @@ Palais1960.
   smooth $t$, a node chart that is only a homeomorphism and coordinates
   holomorphic only on the fibres: that of [RobbinSalamon2006], §§5–6, is
   for holomorphic unfoldings, and a continuous map into $V/G$ need not
-  lift to $V$ where the stabilizer is not trivial. The same step is
-  expected to give the two clauses on unfoldings, the covering clause
-  with `HasUnfoldings` and `unfolding_eventuallyEq` on every chart, from
+  lift to $V$ where the stabilizer is not trivial. The covering clause
+  with `HasUnfoldings` is expected to hold with the orbifold charts, by
   the universality of the Deligne–Mumford family ([RobbinSalamon2006],
   §§5–6, [Pardon2016], §§9.1–9.2).
 - **Compared with:** [Pardon2016], read in the arXiv e-print of
@@ -3260,7 +3262,7 @@ Palais1960.
   accounts in the design of [Pardon2016], Definition 9.2.1, and of the
   universal unfoldings of [RobbinSalamon2006], §§5–6, which were not read
   for this comparison.
-- **Issue:** #17340, #18420, #20034, #20120.
+- **Issue:** #17340, #18420, #20034, #20120, #20158.
 
 ### The gluing proposition for stable maps is a hypothesis
 

@@ -69,7 +69,7 @@ theorem isCompl_stableSubspace_unstableSubspace_of_exponential_bounds {A P : X �
     IsCompl A.stableSubspace A.unstableSubspace := by
   rw [← range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu,
     ← ker_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu]
-  exact LinearMap.IsIdempotentElem.isCompl (IsIdempotentElem.toLinearMap hP)
+  exact IsIdempotentElem.isCompl hP
 
 end Complete
 
