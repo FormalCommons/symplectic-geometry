@@ -35,6 +35,9 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   poset of strata of `t`, with `FlowModule.stratumMap` on its morphisms.
 * `FlowModule.totalMap W s : W.totalObj s ⟶ W.obj t`: the map between strata from `s` to the
   top stratum, followed by `FlowModule.totalObjTopIso`.
+* `FlowModule.stratumMap_comp_totalObjTopIso_hom`: for every `h : s ≤ top t`, the map between
+  strata along `h`, followed by `FlowModule.totalObjTopIso`, is `totalMap W s`; this is the
+  direction in which `simp` rewrites.
 * `FlowModule.totalMap_eq`: the map along every chain from `s` to the top stratum, followed by
   `FlowModule.totalObjTopIso`, is `totalMap W s`.
 * `FlowModule.stratumMap_comp_totalMap`, `FlowModule.chainMap_comp_totalMap`: the map between
@@ -184,6 +187,13 @@ along `s`. -/
 theorem stratumMap_comp_totalMap {s s' : Stratum t} (h : s ≤ s') :
     W.stratumMap h ≫ W.totalMap s' = W.totalMap s := by
   rw [totalMap_def, totalMap_def, stratumMap_trans_assoc]
+
+/-- The map of `W` from `s` to the top stratum, followed by `FlowModule.totalObjTopIso`, is the
+total map along `s`. This is `FlowModule.totalMap_def` read in the direction that `simp` uses. -/
+@[reassoc (attr := simp)]
+theorem stratumMap_comp_totalObjTopIso_hom {s : Stratum t} (h : s ≤ top t) :
+    W.stratumMap h ≫ (W.totalObjTopIso t).hom = W.totalMap s :=
+  (W.totalMap_def s).symm
 
 /-- The map of `W` along a chain from `s` to `s'`, followed by the total map along `s'`, is the
 total map along `s`. -/
