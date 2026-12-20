@@ -38,7 +38,14 @@ this proof are those of Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualTra
 `TauCeti.ImplicitAtlas.Core.globalTrace` and
 `TauCeti.ImplicitAtlas.Core.virtualComplexTopι_app_globalTrace`, which treat the diagram of partial
 virtual complexes, the family of traces and the top vertex; here they are stated for any interval
-diagram, any target and any vertex.
+diagram, any target and any vertex. The map vanishes on the summands of the longer flags, commutes
+with maps out of `T` and is natural in the diagram; these follow from Tau Ceti's
+`TauCeti.IntervalDiagram.ιTotal_totalDesc_f_succ`, `TauCeti.IntervalDiagram.totalDesc_comp` and
+`TauCeti.IntervalDiagram.totalMap_totalDesc`, which state them for interval diagrams of chain
+complexes. The proof of naturality is that of Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.precompose_obj_partialVirtualTraceCocone` and
+`TauCeti.ImplicitAtlas.Core.virtualComplexInclusionTop_comp_globalTrace`, which treat the inclusion
+of the diagrams of partial virtual complexes and the family of traces.
 
 ## Main definitions
 
@@ -54,6 +61,11 @@ diagram, any target and any vertex.
   diagrams of chain complexes.
 * `TopCat.KPresheaf.intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc`: the map induced by
   a compatible family is that family on the summands of the one-vertex flags.
+* `TopCat.KPresheaf.ιTotal_extendXIso_inv_intervalDiagramTotalDesc_f`: it is zero on the summands
+  of the flags with at least two vertices.
+* `TopCat.KPresheaf.intervalDiagramTotalDesc_comp`,
+  `TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc`: it commutes with maps
+  out of the target and with the maps of flag totals induced by maps of diagrams.
 
 ## References
 
@@ -109,6 +121,36 @@ theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ)
     (intervalDiagramRestrictionCocone N K f hf).ι.app x =
       HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N) :=
   (rfl)
+
+/-- Extending the cocone given by a compatible family of maps to `T` by a map `u : T ⟶ T'`, read
+in chain degrees, gives the cocone of the family composed with `u`. -/
+theorem intervalDiagramRestrictionCocone_extend {T' : CochainComplex C ℤ} (u : T ⟶ T') :
+    (intervalDiagramRestrictionCocone N K f hf).extend
+        (HomologicalComplex.restrictionMap u (embeddingUpIntLE N)) =
+      intervalDiagramRestrictionCocone N K (fun x ↦ f x ≫ u)
+        (fun x y g ↦ by rw [← Category.assoc, hf g]) := by
+  -- Both cocones have the point `T'` in chain degrees, so it suffices to compare legs; the legs of
+  -- the extended cocone are composites only once `Cocone.extend` is unfolded.
+  simp only [Cocone.extend, intervalDiagramRestrictionCocone]
+  refine congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ ?_))
+  rw [NatTrans.comp_app, Functor.const_map_app]
+  exact (HomologicalComplex.restrictionMap_comp ..).symm
+
+/-- Precomposing the cocone given by a compatible family of maps out of the values of `D` with a
+map of diagrams `φ : D' ⟶ D`, read in chain degrees, gives the cocone of the family precomposed
+with the components of `φ`. -/
+theorem precompose_obj_intervalDiagramRestrictionCocone
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D' ⟶ D) :
+    (Cocone.precompose ((intervalDiagramRestrictionMap N φ).app K)).obj
+        (intervalDiagramRestrictionCocone N K f hf) =
+      intervalDiagramRestrictionCocone N K (fun x ↦ (φ.app x).app K ≫ f x)
+        (fun x y g ↦ by
+          rw [← Category.assoc, ← NatTrans.comp_app, φ.naturality, NatTrans.comp_app,
+            Category.assoc, hf g]) := by
+  -- Both cocones are built on the point `T` in chain degrees, so it suffices to compare legs.
+  refine congrArg (Cocone.mk _) (NatTrans.ext (funext fun x ↦ ?_))
+  rw [NatTrans.comp_app, intervalDiagramRestrictionMap_app_app]
+  exact (HomologicalComplex.restrictionMap_comp ..).symm
 
 end Cocone
 
@@ -182,7 +224,8 @@ flag total of `D` to `T` induced by maps `f x : D[x](K) ⟶ T` that are compatib
 family gives in chain degrees (`intervalDiagramRestrictionCocone`), extended to cochain degrees and
 read in `T` through the inverse of the isomorphism `HomologicalComplex.πStupidTrunc`. It is `f x`
 on the summand of a one-vertex flag (`intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc`)
-and zero on the summands of the longer flags. -/
+and zero on the summands of the longer flags
+(`ιTotal_extendXIso_inv_intervalDiagramTotalDesc_f`). -/
 def intervalDiagramTotalDesc : (intervalDiagramTotal D N).obj K ⟶ T :=
   HomologicalComplex.extendMap
       (IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K f hf))
@@ -221,6 +264,81 @@ theorem intervalDiagramTotalVertexι_app_intervalDiagramTotalDesc :
   exact (Category.assoc _ _ _).trans ((_ ≫= ((Category.assoc _ _ _).symm.trans (h =≫ _))).trans
     ((Category.assoc _ _ _).symm.trans ((hN =≫ _).trans ((Category.assoc _ _ _).trans
       ((_ ≫= hT).trans (Category.comp_id _))))))
+
+/-- Composing the map out of the flag total induced by a compatible family of maps to `T` with a
+map `u : T ⟶ T'` gives the map induced by the family composed with `u`. -/
+@[reassoc]
+theorem intervalDiagramTotalDesc_comp {T' : CochainComplex C ℤ} [T'.IsStrictlyLE N]
+    (u : T ⟶ T') :
+    intervalDiagramTotalDesc D N K f hf ≫ u =
+      intervalDiagramTotalDesc D N K (fun x ↦ f x ≫ u)
+        (fun x y g ↦ by rw [← Category.assoc, hf g]) := by
+  -- In chain degrees, `u` extends the cocone of `f` to that of the family composed with `u`. The
+  -- point of a cocone occurs in the type of its map out of the total, so the two maps are compared
+  -- through a heterogeneous equality.
+  have h₀ : IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K f hf) ≫
+      HomologicalComplex.restrictionMap u (embeddingUpIntLE N) =
+        IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K (fun x ↦ f x ≫ u) _) :=
+    (IntervalDiagram.totalDesc_comp _ _).trans
+      (eq_of_heq (congr_arg_heq _ (intervalDiagramRestrictionCocone_extend N K f hf u)))
+  have h := (HomologicalComplex.extendMap_comp ..).symm.trans
+    (congrArg (HomologicalComplex.extendMap · (embeddingUpIntLE N)) h₀)
+  -- `πStupidTrunc` is natural, so `u` read through the inverses is the extended restricted map.
+  have hu : (asIso (T.πStupidTrunc (embeddingUpIntLE N))).inv ≫ u =
+      HomologicalComplex.stupidTruncMap u (embeddingUpIntLE N) ≫
+        (asIso (T'.πStupidTrunc (embeddingUpIntLE N))).inv := by
+    rw [Iso.inv_comp_eq, ← Category.assoc, asIso_hom,
+      HomologicalComplex.πStupidTrunc_naturality, Category.assoc, asIso_inv, IsIso.hom_inv_id,
+      Category.comp_id]
+  rw [intervalDiagramTotalDesc_def, intervalDiagramTotalDesc_def]
+  -- As in the vertex lemma above, the intermediate complexes agree only up to unfolding the
+  -- truncations and the cocones, so the two squares are pasted by unification.
+  exact (Category.assoc _ _ _).trans ((_ ≫= hu).trans ((Category.assoc _ _ _).symm.trans (h =≫ _)))
+
+/-- The map out of the flag total of `D` induced by a compatible family of maps, precomposed with
+the map of flag totals induced by a map of diagrams `φ : D' ⟶ D`, is the map out of the flag total
+of `D'` induced by the family precomposed with the components of `φ`. -/
+@[reassoc]
+theorem intervalDiagramTotalMap_app_intervalDiagramTotalDesc
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D' ⟶ D) :
+    (intervalDiagramTotalMap N φ).app K ≫ intervalDiagramTotalDesc D N K f hf =
+      intervalDiagramTotalDesc D' N K (fun x ↦ (φ.app x).app K ≫ f x)
+        (fun x y g ↦ by
+          rw [← Category.assoc, ← NatTrans.comp_app, φ.naturality, NatTrans.comp_app,
+            Category.assoc, hf g]) := by
+  have h₀ : IntervalDiagram.totalMap ((intervalDiagramRestrictionMap N φ).app K) ≫
+      IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K f hf) =
+        IntervalDiagram.totalDesc (intervalDiagramRestrictionCocone N K
+          (fun x ↦ (φ.app x).app K ≫ f x) _) :=
+    -- As above, the cocones are compared through a heterogeneous equality.
+    (IntervalDiagram.totalMap_totalDesc _ _).trans
+      (eq_of_heq (congr_arg_heq _ (precompose_obj_intervalDiagramRestrictionCocone N K f hf φ)))
+  have h := (HomologicalComplex.extendMap_comp ..).symm.trans
+    (congrArg (HomologicalComplex.extendMap · (embeddingUpIntLE N)) h₀)
+  rw [intervalDiagramTotalMap_app, intervalDiagramTotalDesc_def, intervalDiagramTotalDesc_def]
+  -- The goal and `h` agree only up to unfolding the diagrams, so they are matched by unification.
+  exact (Category.assoc _ _ _).symm.trans (h =≫ _)
+
+/-- The map out of the flag total induced by a compatible family of maps vanishes on the summands
+of the flags with at least two vertices: on the column `p + 1` of the flag complex of the diagram
+of `K`, included in the total in chain degree `n` and read in the cochain degree `i = N - n`. -/
+@[reassoc (attr := simp)]
+theorem ιTotal_extendXIso_inv_intervalDiagramTotalDesc_f (p q n : ℕ)
+    (h : ComplexShape.π (ComplexShape.down ℕ) (ComplexShape.down ℕ) (ComplexShape.down ℕ)
+      (p + 1, q) = n) {i : ℤ} (hi : (embeddingUpIntLE N).f n = i) :
+    HomologicalComplex₂.ιTotal ((intervalDiagramRestriction D N).obj K).flagComplex
+        (ComplexShape.down ℕ) (p + 1) q n h ≫
+      (HomologicalComplex.extendXIso ((intervalDiagramRestriction D N).obj K).total
+        (embeddingUpIntLE N) hi).inv ≫
+        (intervalDiagramTotalDesc D N K f hf).f i = 0 := by
+  rw [intervalDiagramTotalDesc_def]
+  -- The target of the extended map out of the total is `T` in chain degrees, extended, which is
+  -- the source of the inverse of `πStupidTrunc` only up to unfolding, so `rw` cannot split the
+  -- component of the composite.
+  refine (congrArg (_ ≫ _ ≫ ·) (HomologicalComplex.comp_f _ _ i)).trans ?_
+  rw [HomologicalComplex.extendMap_f _ _ hi]
+  simp only [Category.assoc]
+  rw [Iso.inv_hom_id_assoc, IntervalDiagram.ιTotal_totalDesc_f_succ_assoc, zero_comp]
 
 end Desc
 
