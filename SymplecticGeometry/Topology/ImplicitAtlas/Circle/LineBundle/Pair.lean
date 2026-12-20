@@ -92,12 +92,9 @@ theorem mem_lineBundleSubset_iff {v : TotalSpace (ULift.{u} ℂ) (lineBundle P)}
 /-- When the subspace $Y'$ of `P` is empty, so is the part of the Borel line bundle over
 $B(Y')$. -/
 theorem lineBundleSubset_eq_empty [IsEmpty (CirclePair.forget.obj P).snd] :
-    lineBundleSubset P = ∅ :=
-  Set.eq_empty_of_forall_notMem fun v hv ↦ by
-    rw [mem_lineBundleSubset_iff, baseSubset_def] at hv
-    obtain ⟨x, hx, -⟩ := hv
-    obtain ⟨y, -⟩ := (mem_totalSubset_iff x).1 hx
-    exact isEmptyElim y
+    lineBundleSubset P = ∅ := by
+  rw [lineBundleSubset, baseSubset_eq_empty]
+  exact Set.preimage_empty
 
 variable {P}
 
