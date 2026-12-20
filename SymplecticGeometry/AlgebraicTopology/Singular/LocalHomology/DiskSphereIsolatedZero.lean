@@ -50,7 +50,8 @@ namespace SymplecticGeometry
 
 /-- Let `w ∈ ℝᵐ⁺¹` and `L : ℝᵐ⁺¹ → ℝᵐ` be continuous linear, and let `M` be the matrix of
 `v ↦ (⟪w, v⟫, L v)` in the standard bases, `ℝ × ℝᵐ` being read as `ℝᵐ⁺¹` by `Fin.cons`. Then
-`det M ≠ 0` if and only if the only `v` with `⟪w, v⟫ = 0` and `L v = 0` is `v = 0`. -/
+`det M ≠ 0` exactly when that map is injective: every `v` orthogonal to `w` with `L v = 0`
+vanishes. -/
 theorem det_finCases_inner_ne_zero_iff {m : ℕ} (w : EuclideanSpace ℝ (Fin (m + 1)))
     (L : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m)) :
     (Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :
