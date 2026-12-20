@@ -6,6 +6,8 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.Functors
+import Mathlib.CategoryTheory.Sites.Equivalence
+import TauCeti.Topology.Sheaves.Homeomorph
 
 /-!
 # Sections of the pushforward of a sheaf
@@ -24,6 +26,11 @@ objects typecheck without unfolding `TopCat.Sheaf.pushforward`.
   (`TopCat.Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom`).
 * `TopCat.Sheaf.pushforwardObjIso`: the identification of the underlying presheaf of `f_* F` with
   the pushforward of the underlying presheaf of `F`.
+* `TopCat.Sheaf.fullyFaithfulPushforwardOfIso`: the pushforward of sheaves along an isomorphism of
+  spaces is fully faithful. It is the functor of Mathlib's equivalence of sheaf categories
+  `CategoryTheory.Equivalence.sheafCongr` for the equivalence of the categories of open subsets
+  given by the homeomorphism, which Tau Ceti's instance `Homeomorph.opensCongr_isDenseSubsite`
+  makes available.
 -/
 
 public section
@@ -90,6 +97,16 @@ theorem pushforward_map_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) {F F
   (Category.comp_id _).trans (Category.id_comp _).symm
 
 end Pushforward
+
+variable {X Y : TopCat.{u}}
+
+/-- The pushforward of sheaves along an isomorphism `H : X ≅ Y` of topological spaces is fully
+faithful. -/
+noncomputable def fullyFaithfulPushforwardOfIso (H : X ≅ Y) (C : Type*) [Category* C] :
+    (pushforward C H.hom).FullyFaithful :=
+  -- the functor of `sheafCongr` for the homeomorphism is the pushforward, by definition
+  ((homeoOfIso H).opensCongr.equivalence.sheafCongr (Opens.grothendieckTopology X)
+    (Opens.grothendieckTopology Y) C).fullyFaithfulFunctor.ofIso (Iso.refl _)
 
 end TopCat.Sheaf
 
