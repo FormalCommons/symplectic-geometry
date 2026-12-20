@@ -9,6 +9,7 @@ public import TauCeti.Geometry.Symplectic.Floer.Chart
 import TauCeti.Geometry.Symplectic.Floer.Compactness.Limit
 import TauCeti.Geometry.Symplectic.Floer.Rotation
 import TauCeti.Topology.ContinuousOn.JointLimit
+import TauCeti.Topology.UniformSpace.LocallyUniformConvergence
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndGradient
 
 /-!
@@ -37,7 +38,8 @@ converge to `x` in `C¹` in the chart, and the limit is the stationary cylinder 
 The limit `x` is continuous, as a joint limit in a regular space (Tau Ceti's
 `TauCeti.continuousOn_of_tendsto_prod`), so `x t` lies in the chart source for `t` close to `t₀`.
 The values then converge uniformly on a compact interval of `t`, since there the joint limit is a
-local uniform limit (Mathlib's `tendstoLocallyUniformlyOn_iff_forall_tendsto`). The derivatives
+local uniform limit (Tau Ceti's
+`IsOpen.tendstoLocallyUniformlyOn_iff_forall_tendsto_of_continuousOn`). The derivatives
 are treated through sequences. For `sₙ` tending to the end, the translates
 `(s, t) ↦ φ (u (s + sₙ, t))` on a box around `(0, t₀)` solve the Floer equation read in the chart,
 have bounded derivatives, and converge pointwise to the stationary cylinder `(s, t) ↦ φ (x t)`. By
@@ -223,16 +225,12 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer [RegularSpace M]
   -- The values: the joint limit, with a continuous limit, is uniform on the compact interval.
   have hv : TendstoUniformlyOn (fun s t ↦ e (u (s, t))) (e ∘ x) l
       (Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)) := by
-    rw [← tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc,
-      tendstoLocallyUniformlyOn_iff_forall_tendsto]
-    intro t ht
-    have hec := continuousAt_extChartAt' (I := I) (hx _ (hz t ht))
-    have hle : l ×ˢ 𝓝[Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)] t ≤ l ×ˢ 𝓝 t :=
-      prod_mono le_rfl nhdsWithin_le_nhds
-    have hsnd : Tendsto (fun p : ℝ × ℝ ↦ p.2)
-        (l ×ˢ 𝓝[Icc (t₀ - r₂ / 4) (t₀ + r₂ / 4)] t) (𝓝 t) := tendsto_snd.mono_left hle
-    exact (((hec.comp hxc.continuousAt).tendsto.comp hsnd).prodMk_nhds
-      (hec.tendsto.comp ((hlim t).mono_left hle))).mono_right (nhds_le_uniformity _)
+    have hs : IsOpen (x ⁻¹' e.source) := (isOpen_extChartAt_source (x t₀)).preimage hxc
+    refine (tendstoLocallyUniformlyOn_iff_tendstoUniformlyOn_of_compact isCompact_Icc).1
+      (((hs.tendstoLocallyUniformlyOn_iff_forall_tendsto_of_continuousOn
+        fun t ht ↦ ((continuousAt_extChartAt' ht).comp hxc.continuousAt).continuousWithinAt).2
+        fun t ht ↦ (continuousAt_extChartAt' ht).tendsto.comp (hlim t)).mono
+        fun t ht ↦ hx _ (hz t ht))
   refine ⟨r₂ / 4, by positivity, hbox₂.mono fun s hs t ht ↦ ?_, ?_⟩
   · simpa using (hs _ (hz t ht)).2.1
   rw [Metric.tendstoUniformlyOn_iff] at hv hd ⊢
@@ -250,9 +248,9 @@ hypotheses of `TauCeti.SmoothTwoForm.IsNondegenerate.exists_forall_floerEnergyDe
 with `M` Hausdorff, let `u` be a smooth finite-energy solution of the Floer equation
 `∂_s u + J_t(u) (∂_t u - X_{H_t}(u)) = 0` (with Tau Ceti's sign, `ι(X_{H_t}) ω = dH_t`) on the
 half-cylinder `(a, ∞) × ℝ`, of period one in `t`, and let `u (s, t') → x t` as `s → ∞` and
-`t' → t`, for every `t`. Then for every `t₀`, with `e = extChartAt I (x t₀)`, there is `ρ > 0`
+`t' → t`, for every `t`. Then for every `t₀`, with `φ = extChartAt I (x t₀)`, there is `ρ > 0`
 such that, for `s` large and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the source of
-`e`, and `‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` as `s → ∞`,
+`φ`, and `‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` as `s → ∞`,
 uniformly in `t ∈ [t₀ - ρ, t₀ + ρ]`. -/
 theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
     [CompactSpace M] [T2Space M] (hω : ω.IsNondegenerate)
@@ -296,9 +294,9 @@ theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop
 /-- **`C¹` convergence in a local chart at the negative end of a Floer half-cylinder.** The
 statement of `exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop` for a
 smooth finite-energy Floer half-cylinder `u` on `(-∞, a) × ℝ`, of period one in `t`, with
-`u (s, t') → x t` as `s → -∞` and `t' → t`: for every `t₀`, with `e = extChartAt I (x t₀)`, there
+`u (s, t') → x t` as `s → -∞` and `t' → t`: for every `t₀`, with `φ = extChartAt I (x t₀)`, there
 is `ρ > 0` such that, for `s` small and `t ∈ [t₀ - ρ, t₀ + ρ]`, the point `u (s, t)` lies in the
-source of `e`, and `‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` as
+source of `φ`, and `‖φ (u (s, t)) - φ (x t)‖ + ‖d(φ ∘ u)(s, t) - dt ⊗ (φ ∘ x)'(t)‖ → 0` as
 `s → -∞`, uniformly in `t ∈ [t₀ - ρ, t₀ + ρ]`. Here `H` has Tau Ceti's sign,
 `ι(X_{H_t}) ω = dH_t`. -/
 theorem exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot
