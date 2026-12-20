@@ -42,11 +42,6 @@ the same cut pairs [Pardon2016, §7.1].
 * `Stratum.indexAbove_face_top`, `Stratum.addVertex_face_top`: for a face map
   `h : t.IsFace k t'`, the first vertex of `(top t').face h` above `k`, which that stratum misses
   by `Stratum.notMem_vertices_face`, has index `k`, and adding `k` gives the top stratum.
-* `Stratum.embLeft_notMem_vertices_prod_face`, `Stratum.indexAbove_prod_face_top_left`,
-  `Stratum.addVertexIndex_prod_face_top_left`, and the same with `right`: for a product map
-  `h : t.IsProd t₁ t₂` and a face map into one of its sources, the stratum
-  `Stratum.prod h ((top t₁').face h₁) (top t₂)` misses the vertex of that face map; the index of
-  the first kept vertex above it, and that of the factor around it.
 * `Stratum.emb_notMem_vertices_face`, `Stratum.val_indexAbove_face`,
   `Stratum.addVertexIndex_face`, `Stratum.addVertex_face`: for a face map `h`, a vertex that
   a stratum `s` misses is carried to one that `s.face h` misses, with the same index and in the
@@ -57,6 +52,12 @@ the same cut pairs [Pardon2016, §7.1].
   `right`: a vertex that one of the strata `s₁`, `s₂` misses is missed by `Stratum.prod h s₁ s₂`,
   with the index above it and the factor around it shifted as the product shifts those of `s₁`
   and `s₂`, and adding it to the product gives the product with the vertex added to that stratum.
+* `Stratum.indexAbove_prod_face_top_left`, `Stratum.addVertexIndex_prod_face_top_left`,
+  `Stratum.addVertex_prod_face_top_left`, and the same with `right`: the lemmas above for
+  `Stratum.prod h ((top t₁').face h₁) (top t₂)`, with `h₁` a face map into the first source of
+  `h` (or the same in the second factor): the first kept vertex above the vertex of `h₁` has
+  the index of that vertex, it lies in the factor `0` (or `1`), and adding it gives
+  `Stratum.prod h (top t₁) (top t₂)`.
 
 ## References
 
@@ -619,115 +620,6 @@ end Stratum
 
 namespace Stratum
 
-/-! ### Adding the missing vertex to a face of a factor of a product -/
-
-variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t₁ t₂ t₁' t₂' : Triple P} {j : ℕ}
-  (h : t.IsProd t₁ t₂)
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, a stratum
-`Stratum.prod h (s₁.face h₁) s₂` does not keep the vertex `j` of `t`. -/
-lemma embLeft_notMem_vertices_prod_face (h₁ : t₁.IsFace j t₁') (s₁ : Stratum t₁')
-    (s₂ : Stratum t₂) :
-    h.embLeft ⟨j, by have := h₁.lt_n; omega⟩ ∉ (prod h (s₁.face h₁) s₂).vertices := by
-  rw [vertices_prod]
-  rintro (⟨x, hx, hxv⟩ | ⟨x, -, hxv⟩)
-  · exact notMem_vertices_face h₁ s₁ (h.embLeft.injective hxv ▸ hx)
-  · have hx := congrArg Fin.val hxv
-    have := h₁.lt_n
-    simp only [h.val_embLeft, h.val_embRight] at hx
-    omega
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, a stratum
-`Stratum.prod h s₁ (s₂.face h₂)` does not keep the vertex `t₁.n + j` of `t`. -/
-lemma embRight_notMem_vertices_prod_face (h₂ : t₂.IsFace j t₂') (s₁ : Stratum t₁)
-    (s₂ : Stratum t₂') :
-    h.embRight ⟨j, by have := h₂.lt_n; omega⟩ ∉ (prod h s₁ (s₂.face h₂)).vertices := by
-  rw [vertices_prod]
-  rintro (⟨x, -, hxv⟩ | ⟨x, hx, hxv⟩)
-  · have hx := congrArg Fin.val hxv
-    have := x.isLt
-    have := h₂.pos
-    simp only [h.val_embLeft, h.val_embRight] at hx
-    omega
-  · exact notMem_vertices_face h₂ s₂ (h.embRight.injective hxv ▸ hx)
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, the first kept
-vertex of `Stratum.prod h ((top t₁').face h₁) (top t₂)` above the vertex `j` has index `j`. -/
-lemma indexAbove_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
-    ((prod h ((top t₁').face h₁) (top t₂)).indexAbove
-      (embLeft_notMem_vertices_prod_face h h₁ _ _) : ℕ) = j := by
-  have := h₁.lt_n
-  have := h₁.n_eq
-  refine congrArg Fin.val (((prod h ((top t₁').face h₁) (top t₂)).indexAbove_eq_iff _
-    ⟨j, by simp; omega⟩).2 fun k' ↦ ?_)
-  rw [Fin.lt_def, Fin.lt_def]
-  by_cases hk : (k' : ℕ) ≤ ((top t₁').face h₁).ℓ
-  · rw [val_j_prod_of_le h _ _ hk]
-    simp only [j_face, h₁.val_emb, val_j_top, Fin.val_cast, h.val_embLeft]
-    simp only [ℓ_face, ℓ_top] at hk
-    split_ifs <;> omega
-  · rw [val_j_prod_of_ge h _ _ (by omega)]
-    simp only [ℓ_face, ℓ_top] at hk
-    simp only [h.val_embLeft]
-    omega
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, the first kept
-vertex of `Stratum.prod h (top t₁) ((top t₂').face h₂)` above the vertex `t₁.n + j` has index
-`t₁.n + j`. -/
-lemma indexAbove_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
-    ((prod h (top t₁) ((top t₂').face h₂)).indexAbove
-      (embRight_notMem_vertices_prod_face h h₂ _ _) : ℕ) = t₁.n + j := by
-  have := h₂.lt_n
-  have := h₂.n_eq
-  have := h.n_eq
-  refine congrArg Fin.val (((prod h (top t₁) ((top t₂').face h₂)).indexAbove_eq_iff _
-    ⟨t₁.n + j, by simp; omega⟩).2 fun k' ↦ ?_)
-  rw [Fin.lt_def, Fin.lt_def]
-  by_cases hk : (k' : ℕ) ≤ (top t₁).ℓ
-  · rw [val_j_prod_of_le h _ _ hk]
-    simp only [ℓ_top] at hk
-    simp only [val_j_top, h.val_embRight]
-  · rw [val_j_prod_of_ge h _ _ (by omega)]
-    simp only [ℓ_top] at hk
-    simp only [j_face, h₂.val_emb, val_j_top, Fin.val_cast, h.val_embRight, ℓ_top]
-    split_ifs <;> omega
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, the vertex `j`
-lies in the first factor of `Stratum.prod h ((top t₁').face h₁) (top t₂)`. -/
-lemma addVertexIndex_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
-    ((prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
-      (embLeft_notMem_vertices_prod_face h h₁ _ _) : ℕ) = 0 := by
-  refine congrArg Fin.val (((prod h ((top t₁').face h₁) (top t₂)).addVertexIndex_eq_iff _
-    ⟨0, by simp⟩).2 ⟨?_, ?_⟩)
-  · rw [Fin.lt_def, indexAbove_prod_face_top_left]
-    simpa [a_zero] using h₁.pos
-  · rw [Fin.le_def, indexAbove_prod_face_top_left, val_a_prod_of_le h _ _ (by simp), val_a_face,
-      val_a_top]
-    have := h₁.n_eq
-    have := h₁.lt_n
-    simp
-    omega
-
-/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, the vertex
-`t₁.n + j` lies in the second factor of `Stratum.prod h (top t₁) ((top t₂').face h₂)`. -/
-lemma addVertexIndex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
-    ((prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
-      (embRight_notMem_vertices_prod_face h h₂ _ _) : ℕ) = 1 := by
-  refine congrArg Fin.val (((prod h (top t₁) ((top t₂').face h₂)).addVertexIndex_eq_iff _
-    ⟨1, by simp⟩).2 ⟨?_, ?_⟩)
-  · rw [Fin.lt_def, indexAbove_prod_face_top_right, val_a_prod_of_ge h _ _ (by simp)]
-    simpa [a_zero] using h₂.pos
-  · rw [Fin.le_def, indexAbove_prod_face_top_right, val_a_prod_of_ge h _ _ (by simp), val_a_face,
-      val_a_top]
-    have := h₂.n_eq
-    have := h₂.lt_n
-    simp
-    omega
-
-end Stratum
-
-namespace Stratum
-
 /-! ### Adding a vertex to one stratum of a product -/
 
 variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t₁ t₂ : Triple P}
@@ -855,6 +747,66 @@ theorem addVertex_prod_right :
     (by simp [cuts_addVertex])
 
 end right
+
+end Stratum
+
+namespace Stratum
+
+/-! ### Adding the missing vertex to a face of one factor of a product of top strata -/
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {t t₁ t₂ t₁' t₂' : Triple P} {j : ℕ}
+  (h : t.IsProd t₁ t₂)
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, the first kept
+vertex of `Stratum.prod h ((top t₁').face h₁) (top t₂)` above the vertex `j` has index `j`. -/
+lemma indexAbove_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
+    ((prod h ((top t₁').face h₁) (top t₂)).indexAbove
+      (embLeft_notMem_vertices_prod h _ (notMem_vertices_face h₁ _)) : ℕ) = j :=
+  (val_indexAbove_prod_left h _ (notMem_vertices_face h₁ _)).trans (indexAbove_face_top h₁)
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, the first kept
+vertex of `Stratum.prod h (top t₁) ((top t₂').face h₂)` above the vertex `t₁.n + j` has index
+`t₁.n + j`. -/
+lemma indexAbove_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
+    ((prod h (top t₁) ((top t₂').face h₂)).indexAbove
+      (embRight_notMem_vertices_prod h _ (notMem_vertices_face h₂ _)) : ℕ) = t₁.n + j := by
+  rw [val_indexAbove_prod_right h _ (notMem_vertices_face h₂ _), indexAbove_face_top, ℓ_top]
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, the vertex `j`
+lies in the first factor of `Stratum.prod h ((top t₁').face h₁) (top t₂)`. -/
+lemma addVertexIndex_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
+    ((prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
+      (embLeft_notMem_vertices_prod h _ (notMem_vertices_face h₁ _)) : ℕ) = 0 :=
+  (val_addVertexIndex_prod_left h _ (notMem_vertices_face h₁ _)).trans
+    (((top t₁').face h₁).val_addVertexIndex_of_m_eq_one (notMem_vertices_face h₁ _)
+      (by rw [m_face, m_top]))
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, the vertex
+`t₁.n + j` lies in the second factor of `Stratum.prod h (top t₁) ((top t₂').face h₂)`. -/
+lemma addVertexIndex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
+    ((prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
+      (embRight_notMem_vertices_prod h _ (notMem_vertices_face h₂ _)) : ℕ) = 1 := by
+  rw [val_addVertexIndex_prod_right h _ (notMem_vertices_face h₂ _),
+    ((top t₂').face h₂).val_addVertexIndex_of_m_eq_one (notMem_vertices_face h₂ _)
+      (by rw [m_face, m_top]), m_top]
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, adding the
+vertex `j` to `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
+    (prod h ((top t₁').face h₁) (top t₂)).addVertex
+        (embLeft_notMem_vertices_prod h _ (notMem_vertices_face h₁ _)) =
+      prod h (top t₁) (top t₂) := by
+  rw [addVertex_prod_left h _ (notMem_vertices_face h₁ _), addVertex_face_top]
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, adding the
+vertex `t₁.n + j` to `Stratum.prod h (top t₁) ((top t₂').face h₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
+    (prod h (top t₁) ((top t₂').face h₂)).addVertex
+        (embRight_notMem_vertices_prod h _ (notMem_vertices_face h₂ _)) =
+      prod h (top t₁) (top t₂) := by
+  rw [addVertex_prod_right h _ (notMem_vertices_face h₂ _), addVertex_face_top]
 
 end Stratum
 
