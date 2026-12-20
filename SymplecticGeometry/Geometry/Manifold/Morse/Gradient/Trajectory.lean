@@ -16,6 +16,7 @@ import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Transversality
 import TauCeti.Geometry.Manifold.IntegralCurve.GlobalFlow
 import TauCeti.Geometry.Manifold.Morse.CriticalPoints
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Trajectories of a negative gradient flow between two points and the levels they cross
@@ -213,7 +214,7 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
   have hzc : z ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦
     mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet_negGradientFlow g hf hab hz
       (mvfderiv_eq_zero_iff.1 (mem_criticalPoints.1 h))
-  exact contMDiffAt_flow_levelCrossingTime hn (g.contMDiff_neg_mgradient_add_one hfn) hcomplete
+  exact contMDiffAt_flow_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hzc c')
     (existsUnique_negGradientFlow_eq_of_mem_unstableSet_inter_stableSet g hf hab hz hc').exists

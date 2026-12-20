@@ -9,6 +9,7 @@ public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 
 /-!
 # Level-crossing times of the negative gradient flow, read in a box chart
@@ -84,7 +85,7 @@ theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, 
     have hback := negGradientFlow_eq_self g hf h (-T)
     rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at hback
     rwa [hback]
-  exact contMDiffAt_levelCrossingTime hn (g.contMDiff_neg_mgradient_add_one hfn) hcomplete
+  exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
     (flowOf_neg_mgradient_eq_negGradientFlow g hf)
     (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
     (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦ hyc (mem_criticalPoints.2

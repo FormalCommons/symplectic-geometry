@@ -12,6 +12,7 @@ public import SymplecticGeometry.Geometry.Manifold.Riemannian.Gradient.Basic
 import SymplecticGeometry.Dynamics.Flow.Stable
 import SymplecticGeometry.Dynamics.Flow.StrictLyapunov.Basic
 import SymplecticGeometry.Geometry.Manifold.Flow.Basic
+import TauCeti.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.Morse.Trajectory
 import TauCeti.Topology.VectorBundle.Riemannian.Basic
 
@@ -272,7 +273,7 @@ theorem contMDiff_negGradientFlow_apply (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2
     ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E) n (negGradientFlow g hf t) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   rw [negGradientFlow]
-  exact contMDiff_globalFlow_apply _ hn (g.contMDiff_neg_mgradient_add_one hfn) t
+  exact contMDiff_globalFlow_apply _ hn (contMDiff_neg_mgradient hfn) t
 
 /-- **The negative gradient flow of `f` is Morse–Smale** for the metric `g`: `f` is smooth, and
 for all critical points `a` and `b` of `f` and each point `y` of the unstable set of `a` and of
