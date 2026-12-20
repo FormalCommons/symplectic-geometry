@@ -178,8 +178,6 @@ theorem quasiIso_singularChainComplexMap [CategoryWithHomology C] (f : P ⟶ P')
 
 section prodRight
 
-open MonoidalCategory
-
 variable (P) {Y : TopCat.{w}}
 
 variable (Y) in
