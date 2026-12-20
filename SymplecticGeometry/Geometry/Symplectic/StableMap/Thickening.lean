@@ -89,6 +89,16 @@ injective (`SymplecticGeometry.StableMap.graph_injective`). The parameter is nee
 map can be holomorphic for every structure of the family. The topology of the thickened spaces is
 not defined here.
 
+For the empty set of data there is nothing to add to a map: a thickened map for no data is
+pseudoholomorphic, its arrows are those of the map groupoid between maps with the same parameter
+(`SymplecticGeometry.StableMap.ThickenedMap.homEquivOfEmpty`), and so its automorphism group is
+the isotropy group of its map
+(`SymplecticGeometry.StableMap.ThickenedMap.autMulEquivIsotropyOfEmpty`). Hence the thickened maps
+for no data with finite automorphism group are the stable maps
+(`SymplecticGeometry.StableMap.ThickenedMap.toStableMap`,
+`SymplecticGeometry.StableMap.toThickenedMap`), and the thickened space of no data is the moduli
+set (`SymplecticGeometry.StableMap.thickenedEmptyEquiv`).
+
 The perturbations take values in all real linear maps from the tangent spaces of the fibres to
 `TM`, not only in the antilinear ones. So a datum does not depend on an almost complex structure
 of `M`, and the same data serve every structure of a family; the thickened equation projects the
@@ -1025,6 +1035,157 @@ theorem kuranishi_act (α : A) (γ : (α : A) → α.val.Γ) (c : thickened Jfam
     kuranishi A α (γ • c) = α.val.ρ (γ α) (kuranishi A α c) := by
   induction c with | h x hx => ?_
   rw [thickened.smul_mk, kuranishi_mk, kuranishi_mk, ThickenedMap.smul_e]
+
+/-! ### The thickened space of no data -/
+
+namespace ThickenedMap
+
+variable {x y : ThickenedMap Jfam β (∅ : Finset (Datum I M g n))}
+
+/-- **For no data, the arrows of thickened maps are those of the map groupoid**: between thickened
+maps for the empty set of data with the same parameter, `homToElements` is a bijection onto the
+arrows of the map groupoid, since there are no vectors and no isomorphisms to charts to match. -/
+def homEquivOfEmpty (h : x.p = y.p) : (x ⟶ y) ≃ (x.toElements ⟶ y.toElements) where
+  toFun := homToElements
+  invFun f := homMk f h (Subsingleton.elim _ _) fun α ↦ isEmptyElim α
+  left_inv _ := hom_ext (homToElements_homMk _ _ _ _)
+  right_inv _ := homToElements_homMk _ _ _ _
+
+@[simp]
+theorem homEquivOfEmpty_apply (h : x.p = y.p) (f : x ⟶ y) :
+    homEquivOfEmpty h f = homToElements f :=
+  (rfl)
+
+/-- Two thickened maps for no data are isomorphic exactly when they have the same parameter and
+isomorphic underlying maps in the map groupoid, as for stable maps
+(`SymplecticGeometry.StableMap.isIsomorphic_iff`). -/
+theorem isIsomorphic_iff_of_empty :
+    IsIsomorphic x y ↔ x.p = y.p ∧ IsIsomorphic x.toElements y.toElements := by
+  rw [isIsomorphic_iff]
+  exact ⟨fun ⟨hp, _, f, _⟩ ↦ ⟨hp, ⟨(Groupoid.isoEquivHom _ _).symm f⟩⟩,
+    fun ⟨hp, ⟨f⟩⟩ ↦ ⟨hp, Subsingleton.elim _ _, f.hom, fun α ↦ isEmptyElim α⟩⟩
+
+variable (x) in
+/-- **The automorphisms of a thickened map for no data are the isotropy group of its map**: the
+automorphisms of the marked curve that intertwine the map
+(`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`). -/
+def autMulEquivIsotropyOfEmpty :
+    Aut x ≃* AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u :=
+  MulEquiv.trans
+    { toEquiv := Aut.isoEquiv.trans <| (Groupoid.isoEquivHom x x).trans <|
+        (homEquivOfEmpty rfl).trans <| (Groupoid.isoEquivHom _ _).symm.trans Aut.isoEquiv.symm
+      map_mul' a b := Aut.ext (Iso.ext (homToElements_comp b.asIso.hom a.asIso.hom)) }
+    (AuxiliaryMarkedCurve.autMulEquivIsotropy x.toElements)
+
+/-- The automorphism of the marked curve of an automorphism of a thickened map for no data is
+that of its arrow of the map groupoid. -/
+@[simp]
+theorem coe_autMulEquivIsotropyOfEmpty_apply (a : Aut x) :
+    (autMulEquivIsotropyOfEmpty x a : AuxiliaryAut 𝓘(ℂ) ∞ x.curve.marking) =
+      (homToElements a.asIso.hom).hom := by
+  rw [autMulEquivIsotropyOfEmpty, MulEquiv.trans_apply,
+    AuxiliaryMarkedCurve.coe_autMulEquivIsotropy_apply]
+  -- What is left holds by the definitions of `Aut.isoEquiv` and `Groupoid.isoEquivHom`.
+  rfl
+
+/-- A thickened map for no data has finite automorphism group exactly when its map has finite
+isotropy group. -/
+theorem finite_aut_iff_of_empty :
+    Finite (Aut x) ↔ Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) :=
+  (autMulEquivIsotropyOfEmpty x).toEquiv.finite_iff
+
+/-- **The stable map of a thickened map for no data** with finite automorphism group: its map and
+parameter, which is pseudoholomorphic (`isPseudoholomorphic_of_eq_empty`) with finite isotropy
+group (`finite_aut_iff_of_empty`). -/
+def toStableMap (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n))) (hx : Finite (Aut x)) :
+    StableMap Jfam g n β where
+  toSmoothNodalMap := x.toSmoothNodalMap
+  p := x.p
+  isPseudoholomorphic := x.isPseudoholomorphic_of_eq_empty rfl
+  finite_isotropy := finite_aut_iff_of_empty.mp hx
+
+@[simp]
+theorem toStableMap_toSmoothNodalMap (hx : Finite (Aut x)) :
+    (x.toStableMap hx).toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+@[simp]
+theorem toStableMap_p (hx : Finite (Aut x)) : (x.toStableMap hx).p = x.p :=
+  (rfl)
+
+end ThickenedMap
+
+/-- **The thickened map for no data of a stable map**: its map and parameter, with no vectors,
+markings or isomorphisms to charts. The thickened equation for no data is the pseudoholomorphy
+of the map. -/
+def toThickenedMap (x : StableMap Jfam g n β) :
+    ThickenedMap Jfam β (∅ : Finset (Datum I M g n)) where
+  toSmoothNodalMap := x.toSmoothNodalMap
+  p := x.p
+  e α := isEmptyElim α
+  isTransverse α := isEmptyElim α
+  marking α := isEmptyElim α
+  marking_point_inl α := isEmptyElim α
+  range_marking_point_inr α := isEmptyElim α
+  b α := isEmptyElim α
+  φ α := isEmptyElim α
+  delbar_add_sum_eq_zero z := by
+    rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero,
+      (forall_delbar_eq_zero_iff fun i ↦ (x.contMDiff i).mdifferentiable (by simp)).mpr
+        x.isPseudoholomorphic z, ContinuousLinearMap.toLinearMap_zero]
+
+@[simp]
+theorem toThickenedMap_toSmoothNodalMap (x : StableMap Jfam g n β) :
+    x.toThickenedMap.toSmoothNodalMap = x.toSmoothNodalMap :=
+  (rfl)
+
+@[simp]
+theorem toThickenedMap_p (x : StableMap Jfam g n β) : x.toThickenedMap.p = x.p :=
+  (rfl)
+
+/-- The thickened map for no data of a stable map has finite automorphism group, its isotropy
+group being finite. -/
+theorem finite_aut_toThickenedMap (x : StableMap Jfam g n β) : Finite (Aut x.toThickenedMap) :=
+  ThickenedMap.finite_aut_iff_of_empty (x := x.toThickenedMap) |>.mpr x.finite_isotropy
+
+/-- **The thickened space of no data is the moduli set of stable maps**: a thickened map for the
+empty set of data with finite automorphism group and a stable map are the same map with the same
+parameter, and they are isomorphic as thickened maps exactly when they are as stable maps.
+The class of a thickened map goes to the class of its stable map (`thickenedEmptyEquiv_mk`), and
+the class of a stable map to the class of its thickened map (`thickenedEmptyEquiv_symm_mk`). -/
+def thickenedEmptyEquiv (Jfam : P → SmoothAlmostComplexStructure I M) (g n : ℕ)
+    (β : secondHomology M) : thickened Jfam g n β ∅ ≃ moduli Jfam g n β where
+  toFun := thickened.lift (fun x hx ↦ moduli.mk (x.toStableMap hx)) fun x _ y _ h ↦ by
+    rw [moduli.mk_eq_mk_iff, StableMap.isIsomorphic_iff]
+    exact ThickenedMap.isIsomorphic_iff_of_empty.mp h
+  invFun := moduli.lift (fun x ↦ thickened.mk x.toThickenedMap x.finite_aut_toThickenedMap)
+    fun x y h ↦ by
+      rw [thickened.mk_eq_mk_iff, ThickenedMap.isIsomorphic_iff_of_empty]
+      exact StableMap.isIsomorphic_iff.mp h
+  left_inv c := by
+    induction c with | h x hx => ?_
+    rw [thickened.lift_mk, moduli.lift_mk, thickened.mk_eq_mk_iff,
+      ThickenedMap.isIsomorphic_iff_of_empty, toThickenedMap_p, ThickenedMap.toStableMap_p,
+      toThickenedMap_toSmoothNodalMap, ThickenedMap.toStableMap_toSmoothNodalMap]
+    exact ⟨rfl, ⟨Iso.refl _⟩⟩
+  right_inv c := by
+    induction c with | h x => ?_
+    rw [moduli.lift_mk, thickened.lift_mk, moduli.mk_eq_mk_iff, StableMap.isIsomorphic_iff,
+      ThickenedMap.toStableMap_p, toThickenedMap_p, ThickenedMap.toStableMap_toSmoothNodalMap,
+      toThickenedMap_toSmoothNodalMap]
+    exact ⟨rfl, ⟨Iso.refl _⟩⟩
+
+@[simp]
+theorem thickenedEmptyEquiv_mk (x : ThickenedMap Jfam β (∅ : Finset (Datum I M g n)))
+    (hx : Finite (Aut x)) :
+    thickenedEmptyEquiv Jfam g n β (thickened.mk x hx) = moduli.mk (x.toStableMap hx) := by
+  rw [thickenedEmptyEquiv, Equiv.coe_fn_mk, thickened.lift_mk]
+
+@[simp]
+theorem thickenedEmptyEquiv_symm_mk (x : StableMap Jfam g n β) :
+    (thickenedEmptyEquiv Jfam g n β).symm (moduli.mk x) =
+      thickened.mk x.toThickenedMap x.finite_aut_toThickenedMap := by
+  rw [thickenedEmptyEquiv, Equiv.coe_fn_symm_mk, moduli.lift_mk]
 
 end ThickenedMap
 
