@@ -65,7 +65,7 @@ noncomputable section
 open CategoryTheory Limits TopPair Set Metric TopologicalSpace Topology
 open scoped ContDiff Manifold
 
-universe u
+universe u v w
 
 namespace TauCeti.MorseOrientation.BandCellChoice
 
@@ -84,6 +84,7 @@ def preimageStableDiscNeighborhoodOpens : Opens (sphere (0 : EuclideanSpace ℝ 
   ⟨(g.hom ∘ ULift.up) ⁻¹' (((↑) : {y | f y ≤ c + D.ε} → M) ⁻¹' D.stableDiscNeighborhood q),
     (D.isOpen_stableDiscNeighborhood q).preimage (g.hom.continuous.comp continuous_uliftUp)⟩
 
+@[simp]
 theorem mem_preimageStableDiscNeighborhoodOpens_iff
     {w : sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1} :
     w ∈ D.preimageStableDiscNeighborhoodOpens q g ↔
@@ -152,7 +153,7 @@ theorem isCompact_preimageNormalMap_preimage_zero :
   exact (((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
     (g.hom.continuous.comp continuous_uliftUp)).isCompact
 
-variable (R : ModuleCat.{u} ℤ)
+variable {A : Type v} [Category.{w} A] [HasCoproducts.{u} A] [Abelian A] (R : A)
 
 /-- **Matching the two excisions.** For `g : ∂Dᵐ⁺¹ ⟶ M_{c+ε}`, let `W ⊆ S` be the open set of
 points that `g` sends to `V_q` and `K` the zeros of `ν_q ∘ g` on `W`. The inverse of the excision
