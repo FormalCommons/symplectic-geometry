@@ -22,7 +22,7 @@ degree `0` of the relative cone, and `𝔬 = orientationSheaf k M I` for a model
 isomorphism `𝒢|_W ≅ 𝔬|_W`. The hypothesis on the interiors is used only to compare the interior
 `I.interiorOpens M`, over which `𝔬` is defined, with that of `𝓡∂ (n + 1)`, over which the
 stalks of `𝒢` are computed; it also gives `N ⊆ I.boundary M`
-(`ModelWithCorners.boundary_eq_of_interiorOpens_eq`).
+(`SymplecticGeometry.IsTameBoundarySubset.subset_boundary_of_interiorOpens_eq`).
 
 The comparison map is the unit `𝒢 ⟶ ι_* (𝒢|_M°)` of the adjunction between restriction to `M°`
 and pushforward along `ι : M° → M`, followed by an isomorphism
@@ -64,6 +64,16 @@ universe w
 
 namespace SymplecticGeometry
 
+/-- A tame boundary subset of `M` lies in the boundary of `M` for every model on a
+finite-dimensional space that gives `M` the interior of `𝓡∂ (n + 1)`. -/
+theorem IsTameBoundarySubset.subset_boundary_of_interiorOpens_eq {n : ℕ} {M : Type*}
+    [TopologicalSpace M]
+    [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M} {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {H : Type*} [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [ChartedSpace H M] (hN : IsTameBoundarySubset n N)
+    (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M) : N ⊆ I.boundary M :=
+  hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge
+
 variable {n : ℕ} {M : Type w} [TopologicalSpace M] [T2Space M]
   [ChartedSpace (EuclideanHalfSpace (n + 1)) M] {N : Set M}
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
@@ -81,9 +91,8 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
     (hN : IsTameBoundarySubset n N) :
     IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.map
       (relativeConeHomologyZeroSheafToOrientationSheaf k hE
-        (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge)
-        hN)) := by
-  have hle := hI.le.trans ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N)
+        (hN.subset_boundary_of_interiorOpens_eq hI) hN)) := by
+  have hle := (𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI N
   -- the unit along `M° → M` is an isomorphism on the stalks at the points of `W`
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
@@ -96,8 +105,7 @@ theorem isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf
   have : IsIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N :
       Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE
-          (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge)
-          hN) ≫
+          (hN.subset_boundary_of_interiorOpens_eq hI) hN) ≫
       (orientationSheafRestrictIsoPushforward k M I _ hle).hom) := by
     rw [sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf_comp_restrictIso]
     infer_instance
@@ -114,8 +122,7 @@ theorem isIso_stalkFunctor_map_relativeConeHomologyZeroSheafToOrientationSheaf
     (hx : x ∈ (𝓡∂ (n + 1)).interiorUnionInteriorOpens M N) :
     IsIso ((TopCat.Presheaf.stalkFunctor (ModuleCat.{w} k) x).map
       (relativeConeHomologyZeroSheafToOrientationSheaf k hE
-        (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge)
-        hN).hom) :=
+        (hN.subset_boundary_of_interiorOpens_eq hI) hN).hom) :=
   haveI := isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf k hE hI hN
   Opens.isIso_stalkFunctor_map_of_isIso_sheafRestrict_map
     ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)) _ hx
@@ -136,7 +143,7 @@ def relativeConeHomologyZeroSheafInteriorUnionRestrictIso (hE : Module.finrank �
   haveI := isIso_sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf k hE hI hN
   asIso (((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.map
     (relativeConeHomologyZeroSheafToOrientationSheaf k hE
-      (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge) hN))
+      (hN.subset_boundary_of_interiorOpens_eq hI) hN))
 
 /-- The morphism of `relativeConeHomologyZeroSheafInteriorUnionRestrictIso` is the restriction to
 `M° ∪ int N` of the comparison map `relativeConeHomologyZeroSheafToOrientationSheaf`. -/
@@ -146,8 +153,7 @@ lemma relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom (hE : Module.fin
     (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN).hom =
       ((𝓡∂ (n + 1)).interiorUnionInteriorOpens M N : Opens (TopCat.of M)).sheafRestrict.map
         (relativeConeHomologyZeroSheafToOrientationSheaf k hE
-          (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge)
-          hN) :=
+          (hN.subset_boundary_of_interiorOpens_eq hI) hN) :=
   (rfl)
 
 /-- **The isomorphism over `M° ∪ int N` restricts to the isomorphism on the interior.** Restricting
@@ -159,16 +165,18 @@ theorem restrictAlongInclusion_relativeConeHomologyZeroSheafInteriorUnionRestric
     (hE : Module.finrank ℝ E = n + 1) (hI : I.interiorOpens M = (𝓡∂ (n + 1)).interiorOpens M)
     (hN : IsTameBoundarySubset n N) :
     (Opens.sheafRestrictionCompositionIso
-          (hI.le.trans ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N))).inv.app
+          ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
+            N)).inv.app
           (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN) ≫
         (Opens.restrictAlongInclusion
-          (hI.le.trans ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N))).map
+          ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
+            N)).map
           (relativeConeHomologyZeroSheafInteriorUnionRestrictIso k hE hI hN).hom ≫
         (Opens.sheafRestrictionCompositionIso
-          (hI.le.trans ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens M N))).hom.app
+          ((𝓡∂ (n + 1)).interiorOpens_le_interiorUnionInteriorOpens_of_interiorOpens_eq hI
+            N)).hom.app
           (orientationSheaf k M I) =
-      (relativeConeHomologyZeroSheafRestrictIso k hE
-        (hN.subset_boundary.trans (ModelWithCorners.boundary_eq_of_interiorOpens_eq hI).ge)
+      (relativeConeHomologyZeroSheafRestrictIso k hE (hN.subset_boundary_of_interiorOpens_eq hI)
         hN).hom := by
   rw [relativeConeHomologyZeroSheafInteriorUnionRestrictIso_hom,
     ← sheafRestrict_map_relativeConeHomologyZeroSheafToOrientationSheaf]
