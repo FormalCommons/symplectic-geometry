@@ -292,8 +292,8 @@ lemma localChainOnePointHomologyZeroKSheafPullbackIso_def (hX : IsClosed X)
 
 /-- The component at a compact `K ⊆ X` of `localChainOnePointHomologyZeroKSheafPullbackIso` is
 the component at `K`, seen in `M`, of Tau Ceti's `TauCeti.localChainKPresheafHomologyIso`, between
-the values at `K` of the two pulled-back K-sheaves. -/
-@[simp]
+the values at `K` of the two pulled-back K-sheaves. It is not `@[simp]`: its right side is not in
+`simp` normal form. -/
 lemma localChainOnePointHomologyZeroKSheafPullbackIso_hom_hom_app (hX : IsClosed X)
     (hn : finrank ℝ E = n) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     have := ChartedSpace.locallyCompactSpace E M
@@ -320,8 +320,8 @@ lemma localChainOnePointHomologyZeroKSheafPullbackIso_hom_hom_app (hX : IsClosed
 /-- The component at a compact `K ⊆ X` of the inverse of
 `localChainOnePointHomologyZeroKSheafPullbackIso` is the component at `K`, seen in `M`, of the
 inverse of Tau Ceti's `TauCeti.localChainKPresheafHomologyIso`, between the values at `K` of the
-two pulled-back K-sheaves. -/
-@[simp]
+two pulled-back K-sheaves. It is not `@[simp]`: its right side is not in `simp` normal form.
+-/
 lemma localChainOnePointHomologyZeroKSheafPullbackIso_inv_hom_app (hX : IsClosed X)
     (hn : finrank ℝ E = n) (K : (Compacts (TopCat.of X))ᵒᵖ) :
     have := ChartedSpace.locallyCompactSpace E M
