@@ -89,13 +89,14 @@ class `q` of `x`, carried along `u` to the disc class `q ⊔ u` of `y`
 
 `∫ E(u) = a⟨x, q⟩ - a⟨y, q ⊔ u⟩ - ∫ R_K(u)`,
 
-where `a` is the action `SymplecticGeometry.Floer.DiscCappedOrbit.action`. For `K = -H_s dt` the
-last term is `+ ∫ ∂_s H_s(u)`.
+where `a` is the action `SymplecticGeometry.Floer.DiscCappedOrbit.action`. For `K = -H_s dt`, the
+last term is `+ ∫ ∂_s H_s(u)` (`TauCeti.SmoothTwoForm.hamiltonianCurvature_zero_left`).
 
 This is Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action` written
-with the classes of discs bounding the orbits, modulo all spheres rather than the spheres of zero
-area and zero Chern number, and with the library's sign of the Hamiltonian and of the action. -/
+with the library's disc classes, a torsor under all spherical classes, in place of Tau Ceti's cap
+classes, which divide by the spheres of zero area and zero Chern number, and with the library's
+sign of the Hamiltonian and of the action. -/
 theorem integral_floerEnergyDensity_eq_action_sub_action (hω : ω.IsNondegenerate)
     (harea : ∀ z b, area (hurewiczIntHom M z 1 b) = sphereIntegralHom z hσ hdσ b)
     (hX₀ : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
