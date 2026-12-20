@@ -35,6 +35,8 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
 * `PartialFlowModule P C S`: a flow module defined on the triples of `S`, with
   `PartialFlowModule.ext`, the restriction `PartialFlowModule.restrict` to a subset, and
   `FlowModule.toPartial`, the restriction of a flow module.
+* `PartialFlowModule.Hom M M'`: the maps of partial flow modules on `S`, with their restriction
+  `PartialFlowModule.Hom.restrict`.
 * `PartialFlowModule.extend M hS`: the extension by zero of `M`, a flow module in a category with
   a zero object whose tensor products preserve zero morphisms in each variable, such as cochain
   complexes of modules (by Tau Ceti's `HomologicalComplex.monoidalPreadditive`). Its objects
@@ -193,6 +195,29 @@ theorem restrict_rfl (M : PartialFlowModule P C S) : M.restrict subset_rfl = M :
 theorem restrict_restrict (M : PartialFlowModule P C S) (hTS : T ⊆ S) (hUT : U ⊆ T) :
     (M.restrict hTS).restrict hUT = M.restrict (hUT.trans hTS) := (rfl)
 
+/-- A map of partial flow modules on `S`: maps between their objects at the triples of `S` that
+commute with the product and face maps. -/
+@[ext]
+structure Hom (M M' : PartialFlowModule P C S) where
+  /-- The map at a triple of `S`. -/
+  app (t : Triple P) (ht : t ∈ S) : M.obj t ht ⟶ M'.obj t ht
+  /-- The maps commute with the product maps. -/
+  prod {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ S) (h₁ : t₁ ∈ S) (h₂ : t₂ ∈ S) :
+    (app t₁ h₁ ⊗ₘ app t₂ h₂) ≫ M'.prod h ht h₁ h₂ = M.prod h ht h₁ h₂ ≫ app t ht
+  /-- The maps commute with the face maps. -/
+  face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : t ∈ S) (h' : t' ∈ S) :
+    app t' h' ≫ M'.face h ht h' = M.face h ht h' ≫ app t ht
+
+attribute [reassoc] Hom.prod Hom.face
+
+/-- The restriction of a map of partial flow modules on `S` to a subset `T` of `S`. -/
+@[expose, simps]
+def Hom.restrict {M M' : PartialFlowModule P C S} (f : M.Hom M') (hTS : T ⊆ S) :
+    (M.restrict hTS).Hom (M'.restrict hTS) where
+  app t ht := f.app t (hTS ht)
+  prod h _ _ _ := f.prod h _ _ _
+  face h _ _ := f.face h _ _
+
 end PartialFlowModule
 
 namespace FlowModule
@@ -200,7 +225,9 @@ namespace FlowModule
 variable {C : Type*} [Category C] [MonoidalCategory C]
 
 /-- The restriction of a flow module to a set `S` of triples, as a partial flow module on `S`. -/
-@[expose, simps]
+-- Reducible, so that its objects are `W.obj t` at reducible transparency, and maps into them
+-- compose with maps out of `W.obj t` in rewriting.
+@[expose, reducible, simps]
 def toPartial (W : FlowModule P C) (S : Set (Triple P)) : PartialFlowModule P C S where
   obj t _ := W.obj t
   prod h _ _ _ := W.prod h

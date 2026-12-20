@@ -14,7 +14,10 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCylinder
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.PartialModule
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Boundary
+public import TauCeti.Algebra.Homology.Monoidal.Preadditive
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
@@ -72,6 +75,34 @@ injective linear map, with projective cokernel.
   with respect to every epimorphism of complexes that is a quasi-isomorphism, by
   `CochainComplex.hasLiftingProperty_of_isStrictlyLE`. These lifts are those of the inductive
   steps of [Pardon2016, Proposition 7.5.5].
+
+### One step of the cofibrant replacement
+
+The cofibrant replacement of `W` [Pardon2016, §7.4] is built one triple at a time. A step starts
+from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` on `S`
+(`PartialFlowModule.Hom M (W.toPartial S)`), and adds a triple `t`.
+
+* `FlowModule.isFactorConvex_of_subset_support`: a set of triples in the support of `W` that
+  contains the predecessors of its triples in the order `FlowModule.factorLT` is factor-convex.
+* `FlowModule.IsNextTriple W S t`: the conditions on `S` and `t` that the recursion over
+  `FlowModule.factorLT W IsZero` supplies. Under them `S` and `insert t S` are factor-convex
+  (`FlowModule.IsNextTriple.isFactorConvex`, `FlowModule.IsNextTriple.isFactorConvex_insert`),
+  and the boundary strata at `t` of the extension by zero of `M` have their factors in `S`
+  (`FlowModule.IsNextTriple.mem_of_mem_boundaryStrata`), as the support of that extension lies
+  in the support of `W` (`PartialFlowModule.support_extend_subset`).
+* `PartialFlowModule.Hom.extendApp f`: the maps from the objects of `M.extend hS` to those of
+  `W`, which commute with the product and face maps on `S`
+  (`PartialFlowModule.Hom.isHomOn_extendApp`).
+* `PartialFlowModule.Hom.boundaryMap f hS empty t hT`: the map from the boundary colimit of
+  `M.extend hS` at `t` to `W.obj t` that is, on each boundary stratum, the map
+  `FlowModule.totalObjFamilyMap` of these maps followed by the total map of `W`
+  (`PartialFlowModule.Hom.ι_boundaryMap`). The object of the new triple is the mapping cylinder
+  `CochainComplex.mappingCylinder` of this map, with its projection
+  `CochainComplex.mappingCylinder.π` to `W.obj t`.
+* `PartialFlowModule.Hom.cylinderProd` and `PartialFlowModule.Hom.cylinderFace`: the product
+  and face maps into the new triple, the colimit injections at the boundary strata of
+  `FlowModule.prod_top_mem_boundaryStrata` and `FlowModule.face_top_mem_boundaryStrata`
+  followed by `CochainComplex.mappingCylinder.ι₀`, and zero where a source lies off the support.
 
 ## Implementation notes
 
@@ -360,6 +391,274 @@ end IsCofibrant
 end Cofibrant
 
 end FlowModule
+
+/-! ### The sets of triples of one step of the cofibrant replacement -/
+
+variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z}
+
+namespace FlowModule
+
+section Step
+
+variable {C : Type*} [Category C] [MonoidalCategory C] {W : FlowModule P C} {empty : C → Prop}
+  {S T : Set (Triple P)} {t : Triple P}
+
+/-- A set of triples in the support of `W` that contains, with each of its triples, the triples
+that precede it in the order of factors `FlowModule.factorLT W empty` is factor-convex: the triple
+in the middle of an identity of a flow module is in the support, by its closure under the
+product and face maps, and so precedes the target triple. -/
+theorem isFactorConvex_of_subset_support (hT : T ⊆ W.support empty)
+    (hT' : ∀ t ∈ T, ∀ t', W.factorLT empty t' t → t' ∈ T) : Triple.IsFactorConvex T := by
+  have prod_fst {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ T)
+      (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : t₁ ∈ T :=
+    hT' t ht t₁ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+      (by simp [Stratum.factors_prod, Stratum.factors_top]))
+  have prod_snd {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (ht : t ∈ T)
+      (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : t₂ ∈ T :=
+    hT' t ht t₂ (factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+      (by simp [Stratum.factors_prod, Stratum.factors_top]))
+  have face {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : t ∈ T)
+      (h' : t' ∈ W.support empty) : t' ∈ T :=
+    hT' t ht t' (factorLT_of_mem_factors (face_top_mem_boundaryStrata h h')
+      (by simp [Stratum.factors_face, Stratum.factors_top]))
+  have prod_mem {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ T) (h₂ : t₂ ∈ T) :
+      t ∈ W.support empty :=
+    W.prod_mem_support empty h (hT h₁) (hT h₂)
+  have face_mem {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : t' ∈ T) :
+      t ∈ W.support empty :=
+    W.face_mem_support empty h (hT h')
+  exact
+    { prod_left h h' ht h₁ h₂ h₃ := prod_fst h ht (prod_mem h' h₁ h₂) (hT h₃)
+      prod_right h h' ht h₁ h₂ h₃ := prod_snd h ht (hT h₁) (prod_mem h' h₂ h₃)
+      face_face h h' ht h₂ := face h ht (face_mem h' h₂)
+      prod_face_left h h' ht h₁' h₂ := prod_fst h ht (face_mem h' h₁') (hT h₂)
+      prod_face_right h h' ht h₁ h₂' := prod_snd h ht (hT h₁) (face_mem h' h₂')
+      face_prod h h' ht h₁ h₂ := face h ht (prod_mem h' h₁ h₂) }
+
+variable (W S t) in
+/-- The conditions under which one step of the cofibrant replacement of `W` [Pardon2016, §7.4]
+adds the triple `t` to the set `S` of the triples where it is already built: `t` is not in `S`;
+`S` and `t` lie in the support of `W` (for `IsZero`); `S` contains, with each of its triples,
+the triples that precede it in the order of factors `FlowModule.factorLT W IsZero`; and it
+contains those that precede `t`. The recursion over `factorLT` supplies them, with `S` the set of
+the predecessors of `t`. -/
+structure IsNextTriple : Prop where
+  /-- The new triple is not in `S`. -/
+  notMem : t ∉ S
+  /-- The new triple is in the support of `W`. -/
+  mem_support : t ∈ W.support IsZero
+  /-- The triples of `S` are in the support of `W`. -/
+  subset_support : S ⊆ W.support IsZero
+  /-- `S` contains the predecessors of its triples. -/
+  mem_of_factorLT_of_mem : ∀ t' ∈ S, ∀ t'', W.factorLT IsZero t'' t' → t'' ∈ S
+  /-- `S` contains the predecessors of the new triple. -/
+  mem_of_factorLT : ∀ t', W.factorLT IsZero t' t → t' ∈ S
+
+namespace IsNextTriple
+
+/-- The set of the triples where one step of the cofibrant replacement starts is factor-convex. -/
+theorem isFactorConvex (hT : W.IsNextTriple S t) : Triple.IsFactorConvex S :=
+  isFactorConvex_of_subset_support hT.subset_support hT.mem_of_factorLT_of_mem
+
+/-- The set of triples after one step of the cofibrant replacement, `insert t S`, is
+factor-convex. -/
+theorem isFactorConvex_insert (hT : W.IsNextTriple S t) : Triple.IsFactorConvex (insert t S) := by
+  refine isFactorConvex_of_subset_support
+    (Set.insert_subset hT.mem_support hT.subset_support) fun t' ht' t'' h ↦ ?_
+  rcases ht' with rfl | ht'
+  · exact Or.inr (hT.mem_of_factorLT t'' h)
+  · exact Or.inr (hT.mem_of_factorLT_of_mem t' ht' t'' h)
+
+end IsNextTriple
+
+end Step
+
+end FlowModule
+
+/-! ### The data at the new triple in one step of the cofibrant replacement -/
+
+namespace PartialFlowModule
+
+open ZeroObject
+
+variable {C : Type*} [Category C] [MonoidalCategory C] [HasZeroObject C] [HasZeroMorphisms C]
+  {S : Set (Triple P)} {M : PartialFlowModule P C S} {W : FlowModule P C}
+
+/-- The support of the extension by zero of a partial flow module on `S` lies in the support
+of every flow module whose support contains `S`. -/
+theorem support_extend_subset (hS : Triple.IsFactorConvex S)
+    [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
+    [∀ X : C, (tensorRight X).PreservesZeroMorphisms] (hSW : S ⊆ W.support IsZero) :
+    (M.extend hS).support IsZero ⊆ W.support IsZero :=
+  (M.extend hS).support_subset IsZero
+    (fun _ ht ↦ hSW (by_contra fun h ↦ ht (M.isZero_extendObj h)))
+    (W.prod_mem_support IsZero) (W.face_mem_support IsZero)
+
+namespace Hom
+
+variable (f : M.Hom (W.toPartial S))
+
+open Classical in
+/-- The maps from the objects of the extension by zero of `M` to those of `W` that a map
+`f : M ⟶ W` on `S` gives: those of `f` on `S`, and `0` off `S`. -/
+noncomputable def extendApp (t : Triple P) : M.extendObj t ⟶ W.obj t :=
+  if ht : t ∈ S then (M.extendObjIso ht).hom ≫ f.app t ht else 0
+
+variable {f} in
+theorem extendApp_of_mem {t : Triple P} (ht : t ∈ S) :
+    f.extendApp t = (M.extendObjIso ht).hom ≫ f.app t ht :=
+  dite_eq_left ht
+
+variable {f} in
+theorem extendApp_of_notMem {t : Triple P} (ht : t ∉ S) : f.extendApp t = 0 :=
+  dite_eq_right ht
+
+variable [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
+  [∀ X : C, (tensorRight X).PreservesZeroMorphisms] (hS : Triple.IsFactorConvex S)
+
+/-- The maps `Hom.extendApp f` commute with the product and face maps of the extension by zero
+of `M` and of `W` whose triples lie in `S`. -/
+theorem isHomOn_extendApp : FlowModule.IsHomOn (W := M.extend hS) f.extendApp S where
+  -- The `change`s state the goals with `M.extendObj`, the objects of `M.extend hS` by definition,
+  -- so that the rewrites by `extendApp_of_mem` give type-correct terms.
+  prod _ _ _ h ht h₁ h₂ := by
+    change (f.extendApp _ ⊗ₘ f.extendApp _) ≫ W.prod h = M.extendProd h ≫ f.extendApp _
+    rw [extendProd_of_mem h ht h₁ h₂, extendApp_of_mem h₁, extendApp_of_mem h₂,
+      extendApp_of_mem ht, Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
+      ← tensorHom_comp_tensorHom_assoc]
+    exact congrArg (_ ≫ ·) (f.prod h ht h₁ h₂)
+  face _ _ _ h ht h' := by
+    change f.extendApp _ ≫ W.face h = M.extendFace h ≫ f.extendApp _
+    rw [extendFace_of_mem h ht h', extendApp_of_mem h', extendApp_of_mem ht]
+    simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    exact congrArg (_ ≫ ·) (f.face h ht h')
+
+section BoundaryMap
+
+variable (empty : C → Prop) (t : Triple P)
+  (hT : ∀ s ∈ (M.extend hS).boundaryStrata empty t, ∀ x ∈ s.factors, x ∈ S)
+
+/-- The map from the boundary colimit of the extension by zero of `M` at `t` to `W.obj t` that
+a map `f : M ⟶ W` on `S` gives, when the boundary strata at `t` have their factors in `S`: on a
+boundary stratum `s`, the map `FlowModule.totalObjFamilyMap` of the maps `Hom.extendApp f`,
+followed by the total map of `W` along `s`. -/
+noncomputable def boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t)] :
+    (M.extend hS).boundaryColimit empty t ⟶ W.obj t :=
+  colimit.desc _
+    { pt := W.obj t
+      ι :=
+        { app s := FlowModule.totalObjFamilyMap f.extendApp s.val ≫ W.totalMap s.val
+          naturality s s' g := by
+            have hS' (r : Stratum t) (hr : s.val ≤ r) (hr' : r ≤ s'.val) :
+                ∀ x ∈ r.factors, x ∈ S :=
+              hT r (FlowModule.mem_boundaryStrata_iff.2
+                ⟨FlowModule.isUpperSet_strata hr (FlowModule.mem_boundaryStrata_iff.1 s.property).1,
+                  ne_top_of_le_ne_top (FlowModule.mem_boundaryStrata_iff.1 s'.property).2 hr'⟩)
+            simp only [Functor.const_obj_map]
+            rw [← FlowModule.totalObjFamilyMap_stratumMap_assoc (f.isHomOn_extendApp hS)
+              (leOfHom g) hS', FlowModule.stratumMap_comp_totalMap]
+            exact (Category.comp_id _).symm } }
+
+/-- The map from the boundary colimit restricts, on a boundary stratum `s`, to the maps
+`Hom.extendApp f` along `s` followed by the total map of `W` along `s`. -/
+@[reassoc (attr := simp)]
+theorem ι_boundaryMap [HasColimit ((M.extend hS).boundaryDiagram empty t)]
+    (s : (M.extend hS).boundaryStrata empty t) :
+    colimit.ι ((M.extend hS).boundaryDiagram empty t) s ≫ f.boundaryMap hS empty t hT =
+      FlowModule.totalObjFamilyMap f.extendApp s.val ≫ W.totalMap s.val :=
+  colimit.ι_desc _ _
+
+end BoundaryMap
+
+end Hom
+
+end PartialFlowModule
+
+/-- In one step of the cofibrant replacement, the boundary strata at the new triple `t` of the
+extension by zero of the partial flow module on `S` have their factors in `S`. -/
+theorem FlowModule.IsNextTriple.mem_of_mem_boundaryStrata {C : Type*} [Category C]
+    [MonoidalCategory C] [HasZeroObject C] [HasZeroMorphisms C]
+    [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
+    [∀ X : C, (tensorRight X).PreservesZeroMorphisms] {S : Set (Triple P)}
+    {M : PartialFlowModule P C S} {W : FlowModule P C} {t : Triple P}
+    (hT : W.IsNextTriple S t) (hS : Triple.IsFactorConvex S) :
+    ∀ s ∈ (M.extend hS).boundaryStrata IsZero t, ∀ x ∈ s.factors, x ∈ S := fun _ hs x hx ↦
+  hT.mem_of_factorLT x (FlowModule.factorLT_of_mem_factors
+    (FlowModule.mem_boundaryStrata_iff.2 ⟨FlowModule.strata_subset_of_support_subset
+      (PartialFlowModule.support_extend_subset hS hT.subset_support)
+      (FlowModule.mem_boundaryStrata_iff.1 hs).1, (FlowModule.mem_boundaryStrata_iff.1 hs).2⟩) hx)
+
+/-! ### The cylinder at the new triple, and the product and face maps into it -/
+
+namespace PartialFlowModule.Hom
+
+open CochainComplex
+
+variable {R : Type w} [CommRing R] {W : FlowModule P (CochainComplex (ModuleCat.{w} R) ℤ)}
+  {S : Set (Triple P)} {M : PartialFlowModule P (CochainComplex (ModuleCat.{w} R) ℤ) S}
+  (f : M.Hom (W.toPartial S)) (hS : Triple.IsFactorConvex S) (t : Triple P)
+  (hT : ∀ s ∈ (M.extend hS).boundaryStrata IsZero t, ∀ x ∈ s.factors, x ∈ S)
+  [HasColimit ((M.extend hS).boundaryDiagram IsZero t)]
+
+open Classical in
+/-- The product map into the new triple `t` in one step of the cofibrant replacement, whose
+object at `t` is the mapping cylinder of `Hom.boundaryMap`: for `h : t.IsProd t₁ t₂` with `t₁`
+and `t₂` in the support of the extension by zero of `M`, the colimit injection at the boundary
+stratum of the product of the top strata of `t₁` and `t₂`, followed by the inclusion
+`CochainComplex.mappingCylinder.ι₀`; and `0` otherwise, where its source is zero. -/
+noncomputable def cylinderProd {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) :
+    (M.extend hS).obj t₁ ⊗ (M.extend hS).obj t₂ ⟶
+      mappingCylinder (f.boundaryMap hS IsZero t hT) :=
+  if hm : t₁ ∈ (M.extend hS).support IsZero ∧ t₂ ∈ (M.extend hS).support IsZero then
+    ((M.extend hS).obj t₁ ◁ (ρ_ _).inv) ≫ eqToHom ((M.extend hS).totalObj_prod_top h).symm ≫
+      colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
+        ⟨_, FlowModule.prod_top_mem_boundaryStrata h hm.1 hm.2⟩ ≫ mappingCylinder.ι₀ _
+  else 0
+
+open Classical in
+/-- The face map into the new triple `t` in one step of the cofibrant replacement, whose object
+at `t` is the mapping cylinder of `Hom.boundaryMap`: for `h : t.IsFace k t'` with `t'` in the
+support of the extension by zero of `M`, the colimit injection at the boundary stratum of the
+face of the top stratum of `t'`, followed by the inclusion `CochainComplex.mappingCylinder.ι₀`;
+and `0` otherwise, where its source is zero. -/
+noncomputable def cylinderFace {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
+    (M.extend hS).obj t' ⟶ mappingCylinder (f.boundaryMap hS IsZero t hT) :=
+  if hm : t' ∈ (M.extend hS).support IsZero then
+    ((M.extend hS).totalObjTopIso t').inv ≫
+      eqToHom ((M.extend hS).totalObj_face h (Stratum.top t')).symm ≫
+      colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
+        ⟨_, FlowModule.face_top_mem_boundaryStrata h hm⟩ ≫ mappingCylinder.ι₀ _
+  else 0
+
+variable {f hS t hT}
+
+theorem cylinderProd_of_mem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+    (h₁ : t₁ ∈ (M.extend hS).support IsZero) (h₂ : t₂ ∈ (M.extend hS).support IsZero) :
+    f.cylinderProd hS t hT h =
+      ((M.extend hS).obj t₁ ◁ (ρ_ _).inv) ≫ eqToHom ((M.extend hS).totalObj_prod_top h).symm ≫
+        colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
+          ⟨_, FlowModule.prod_top_mem_boundaryStrata h h₁ h₂⟩ ≫ mappingCylinder.ι₀ _ :=
+  dite_eq_left ⟨h₁, h₂⟩
+
+theorem cylinderProd_of_notMem {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+    (hm : ¬(t₁ ∈ (M.extend hS).support IsZero ∧ t₂ ∈ (M.extend hS).support IsZero)) :
+    f.cylinderProd hS t hT h = 0 :=
+  dite_eq_right hm
+
+theorem cylinderFace_of_mem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+    (h' : t' ∈ (M.extend hS).support IsZero) :
+    f.cylinderFace hS t hT h =
+      ((M.extend hS).totalObjTopIso t').inv ≫
+        eqToHom ((M.extend hS).totalObj_face h (Stratum.top t')).symm ≫
+        colimit.ι ((M.extend hS).boundaryDiagram IsZero t)
+          ⟨_, FlowModule.face_top_mem_boundaryStrata h h'⟩ ≫ mappingCylinder.ι₀ _ :=
+  dite_eq_left h'
+
+theorem cylinderFace_of_notMem {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+    (h' : t' ∉ (M.extend hS).support IsZero) : f.cylinderFace hS t hT h = 0 :=
+  dite_eq_right h'
+
+end PartialFlowModule.Hom
 
 end SymplecticGeometry
 

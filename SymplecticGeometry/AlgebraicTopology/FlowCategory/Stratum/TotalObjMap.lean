@@ -31,6 +31,14 @@ maps, so that they form a natural transformation between the functors on strata.
   `totalObjMap f s ≫ W'.totalMap s = W.totalMap s ≫ f.app t`.
 * `FlowModule.totalObjFunctorMap f t : W.totalObjFunctor t ⟶ W'.totalObjFunctor t`: the
   natural transformation with the components `totalObjMap f s`.
+* `FlowModule.IsHomOn φ S`: a family of maps `φ t : W.obj t ⟶ W'.obj t` that commutes with
+  the product and face maps whose triples lie in a set `S`, as the components of a map of
+  partial flow modules on `S` do. `FlowModule.totalObjFamilyMap φ s` is the product of the
+  maps `φ` of the factors of `s`, and `FlowModule.totalObjFamilyMap_stratumMap` says that it
+  commutes with the maps between strata `s ≤ s'` when every stratum between them has its
+  factors in `S`. The general forms `FlowModule.listProdMap_naturality_of_comm` and
+  `FlowModule.listFaceMap_naturality_of_comm` of the naturality on lists give both this and
+  the naturality of `totalObjMap`.
 
 ## References
 
@@ -55,21 +63,67 @@ variable {W W' W'' : FlowModule P C} (f : W ⟶ W')
 
 /-! ### Naturality of the one-step maps on lists -/
 
+section Family
+
+variable (φ : ∀ t, W.obj t ⟶ W'.obj t)
+
+/-- A family of maps `φ t : W.obj t ⟶ W'.obj t` between the objects of two flow modules commutes,
+on a set `S` of triples, with the product and face maps of `W` and `W'` whose triples all lie
+in `S`. A map of flow modules does so on every set (`FlowModule.Hom.isHomOn`). -/
+structure IsHomOn (S : Set (Triple P)) : Prop where
+  /-- The maps commute with the product maps whose triples lie in `S`. -/
+  prod ⦃t t₁ t₂ : Triple P⦄ (h : t.IsProd t₁ t₂) : t ∈ S → t₁ ∈ S → t₂ ∈ S →
+    (φ t₁ ⊗ₘ φ t₂) ≫ W'.prod h = W.prod h ≫ φ t
+  /-- The maps commute with the face maps whose triples lie in `S`. -/
+  face ⦃t t' : Triple P⦄ ⦃k : ℕ⦄ (h : t.IsFace k t') : t ∈ S → t' ∈ S →
+    φ t' ≫ W'.face h = W.face h ≫ φ t
+
+/-- The maps of a map of flow modules commute with the product and face maps on every set of
+triples. -/
+lemma Hom.isHomOn (S : Set (Triple P)) : IsHomOn f.app S :=
+  ⟨fun _ _ _ h _ _ _ ↦ f.prod h, fun _ _ _ h _ _ ↦ f.face h⟩
+
+/-- The product of the maps `φ` along a list of triples commutes with the product map on two
+adjacent entries `t₁`, `t₂`, when `φ` commutes with the product map of `t₁` and `t₂`. -/
+@[reassoc]
+lemma listProdMap_naturality_of_comm (pre post : List (Triple P)) {t t₁ t₂ : Triple P}
+    (h : t.IsProd t₁ t₂) (hφ : (φ t₁ ⊗ₘ φ t₂) ≫ W'.prod h = W.prod h ≫ φ t) :
+    listTensorMap φ (pre ++ t₁ :: t₂ :: post) ≫ W'.listProdMap pre post h =
+      W.listProdMap pre post h ≫ listTensorMap φ (pre ++ t :: post) := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listTensorMap_cons, listProdMap_nil, ← tensorHom_id,
+      Category.assoc, associator_inv_naturality_assoc, tensorHom_comp_tensorHom, hφ,
+      Category.comp_id, Category.id_comp]
+  | cons a pre ih =>
+    simp only [List.cons_append, listTensorMap_cons, listProdMap_cons, ← id_tensorHom,
+      tensorHom_comp_tensorHom, ih, Category.comp_id, Category.id_comp]
+
+/-- The product of the maps `φ` along a list of triples commutes with the face map on one entry,
+when `φ` commutes with that face map. -/
+@[reassoc]
+lemma listFaceMap_naturality_of_comm (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ}
+    (h : t.IsFace k t') (hφ : φ t' ≫ W'.face h = W.face h ≫ φ t) :
+    listTensorMap φ (pre ++ t' :: post) ≫ W'.listFaceMap pre post h =
+      W.listFaceMap pre post h ≫ listTensorMap φ (pre ++ t :: post) := by
+  induction pre with
+  | nil =>
+    simp only [List.nil_append, listTensorMap_cons, listFaceMap_nil, ← tensorHom_id,
+      tensorHom_comp_tensorHom, hφ, Category.comp_id, Category.id_comp]
+  | cons a pre ih =>
+    simp only [List.cons_append, listTensorMap_cons, listFaceMap_cons, ← id_tensorHom,
+      tensorHom_comp_tensorHom, ih, Category.comp_id, Category.id_comp]
+
+end Family
+
 /-- The product of the maps `f.app` along a list of triples commutes with the product map on
 two adjacent entries. -/
 @[reassoc]
 lemma listProdMap_naturality (pre post : List (Triple P)) {t t₁ t₂ : Triple P}
     (h : t.IsProd t₁ t₂) :
     listTensorMap f.app (pre ++ t₁ :: t₂ :: post) ≫ W'.listProdMap pre post h =
-      W.listProdMap pre post h ≫ listTensorMap f.app (pre ++ t :: post) := by
-  induction pre with
-  | nil =>
-    simp only [List.nil_append, listTensorMap_cons, listProdMap_nil, ← tensorHom_id,
-      Category.assoc, associator_inv_naturality_assoc, tensorHom_comp_tensorHom, f.prod,
-      Category.comp_id, Category.id_comp]
-  | cons a pre ih =>
-    simp only [List.cons_append, listTensorMap_cons, listProdMap_cons, ← id_tensorHom,
-      tensorHom_comp_tensorHom, ih, Category.comp_id, Category.id_comp]
+      W.listProdMap pre post h ≫ listTensorMap f.app (pre ++ t :: post) :=
+  listProdMap_naturality_of_comm f.app pre post h (f.prod h)
 
 /-- The product of the maps `f.app` along a list of triples commutes with the face map on one
 entry. -/
@@ -77,14 +131,8 @@ entry. -/
 lemma listFaceMap_naturality (pre post : List (Triple P)) {t t' : Triple P} {k : ℕ}
     (h : t.IsFace k t') :
     listTensorMap f.app (pre ++ t' :: post) ≫ W'.listFaceMap pre post h =
-      W.listFaceMap pre post h ≫ listTensorMap f.app (pre ++ t :: post) := by
-  induction pre with
-  | nil =>
-    simp only [List.nil_append, listTensorMap_cons, listFaceMap_nil, ← tensorHom_id,
-      tensorHom_comp_tensorHom, f.face, Category.comp_id, Category.id_comp]
-  | cons a pre ih =>
-    simp only [List.cons_append, listTensorMap_cons, listFaceMap_cons, ← id_tensorHom,
-      tensorHom_comp_tensorHom, ih, Category.comp_id, Category.id_comp]
+      W.listFaceMap pre post h ≫ listTensorMap f.app (pre ++ t :: post) :=
+  listFaceMap_naturality_of_comm f.app pre post h (f.face h)
 
 /-! ### The maps along strata -/
 
@@ -202,6 +250,112 @@ lemma totalObjFunctorMap_comp (g : W' ⟶ W'') :
     totalObjFunctorMap (f ≫ g) t = totalObjFunctorMap f t ≫ totalObjFunctorMap g t := by
   ext s
   exact totalObjMap_comp f g s
+
+/-! ### The maps along strata of a family of maps -/
+
+section Family
+
+variable (φ : ∀ t, W.obj t ⟶ W'.obj t) {S : Set (Triple P)}
+
+/-- The map along a stratum `s` of a family of maps `φ t : W.obj t ⟶ W'.obj t` between the
+objects of two flow modules: the product, in order, of the maps `φ` of the factors of `s`. For
+a map of flow modules this is `FlowModule.totalObjMap` (`FlowModule.totalObjMap_eq`). -/
+def totalObjFamilyMap (s : Stratum t) : W.totalObj s ⟶ W'.totalObj s :=
+  eqToHom (W.totalObj_def s) ≫ listTensorMap φ s.factors ≫ eqToHom (W'.totalObj_def s).symm
+
+lemma totalObjFamilyMap_def (s : Stratum t) :
+    totalObjFamilyMap φ s =
+      eqToHom (W.totalObj_def s) ≫ listTensorMap φ s.factors ≫
+        eqToHom (W'.totalObj_def s).symm :=
+  (rfl)
+
+/-- The map of a map of flow modules along a stratum is the map along it of its family of
+maps. -/
+lemma totalObjMap_eq (s : Stratum t) : totalObjMap f s = totalObjFamilyMap f.app s := (rfl)
+
+/-- The map along a stratum `s` is the product of the maps `φ` along any list equal to the
+factors of `s`. -/
+lemma totalObjFamilyMap_eq_listTensorMap (s : Stratum t) {l : List (Triple P)}
+    (hs : s.factors = l) :
+    totalObjFamilyMap φ s =
+      eqToHom ((W.totalObj_def s).trans (congrArg (listTensor W.obj) hs)) ≫
+        listTensorMap φ l ≫
+        eqToHom ((congrArg (listTensor W'.obj) hs.symm).trans (W'.totalObj_def s).symm) := by
+  subst hs
+  rfl
+
+variable {φ}
+
+/-- When `φ` commutes with the product and face maps on `S`, its maps along strata commute with
+the product maps that merge two factors, for strata whose factors lie in `S`. -/
+@[reassoc]
+lemma totalObjFamilyMap_mergeMap (hφ : IsHomOn φ S) (s : Stratum t) (i : ℕ) (h₀ : 0 < i)
+    (h₁ : i < s.m) (hs : ∀ x ∈ s.factors, x ∈ S)
+    (hs' : ∀ x ∈ (s.merge i h₀ h₁).factors, x ∈ S) :
+    totalObjFamilyMap φ s ≫ W'.mergeMap s i h₀ h₁ =
+      W.mergeMap s i h₀ h₁ ≫ totalObjFamilyMap φ (s.merge i h₀ h₁) := by
+  have hm : (s.merge i h₀ h₁).factor (s.mergeIndex i h₀ h₁) ∈ S :=
+    hs' _ ((s.merge i h₀ h₁).mem_factors.2 ⟨_, rfl⟩)
+  rw [totalObjFamilyMap_eq_listTensorMap φ s
+      (s.take_append_factor_cons_factor_cons_drop i h₀ h₁).symm,
+    totalObjFamilyMap_eq_listTensorMap φ _ (s.factors_merge i h₀ h₁), mergeMap_def,
+    mergeMap_def]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    listProdMap_naturality_of_comm_assoc φ _ _ _ (hφ.prod _ hm
+      (hs _ (s.mem_factors.2 ⟨_, rfl⟩)) (hs _ (s.mem_factors.2 ⟨_, rfl⟩)))]
+
+/-- When `φ` commutes with the product and face maps on `S`, its maps along strata commute with
+the face maps that add a vertex, for strata whose factors lie in `S`. -/
+@[reassoc]
+lemma totalObjFamilyMap_addVertexMap (hφ : IsHomOn φ S) (s : Stratum t) {v : Fin (t.n + 1)}
+    (hv : v ∉ s.vertices) (hs : ∀ x ∈ s.factors, x ∈ S)
+    (hs' : ∀ x ∈ (s.addVertex hv).factors, x ∈ S) :
+    totalObjFamilyMap φ s ≫ W'.addVertexMap s hv =
+      W.addVertexMap s hv ≫ totalObjFamilyMap φ (s.addVertex hv) := by
+  have hm : (s.addVertex hv).factor (s.addVertexIndex hv) ∈ S :=
+    hs' _ ((s.addVertex hv).mem_factors.2 ⟨_, rfl⟩)
+  rw [totalObjFamilyMap_eq_listTensorMap φ s
+      (s.take_append_factor_cons_drop (s.addVertexIndex hv)).symm,
+    totalObjFamilyMap_eq_listTensorMap φ _ (s.factors_addVertex hv), addVertexMap_def,
+    addVertexMap_def]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    listFaceMap_naturality_of_comm_assoc φ _ _ _
+      (hφ.face _ hm (hs _ (s.mem_factors.2 ⟨_, rfl⟩)))]
+
+/-- When `φ` commutes with the product and face maps on `S`, its maps along strata commute with
+the maps of flow modules along a chain from `s` to `s'`, if every stratum between `s` and `s'`
+has its factors in `S`. -/
+@[reassoc]
+lemma totalObjFamilyMap_chainMap (hφ : IsHomOn φ S) {s s' : Stratum t} (c : Stratum.Chain s s')
+    (hS : ∀ r, s ≤ r → r ≤ s' → ∀ x ∈ r.factors, x ∈ S) :
+    totalObjFamilyMap φ s ≫ W'.chainMap c = W.chainMap c ≫ totalObjFamilyMap φ s' := by
+  induction c with
+  | nil => simp
+  | merge i h₀ h₁ c ih =>
+    have hle := Stratum.le_merge _ i h₀ h₁
+    rw [chainMap_merge, chainMap_merge, Category.assoc,
+      totalObjFamilyMap_mergeMap_assoc hφ _ i h₀ h₁ (hS _ le_rfl (hle.trans c.le))
+        (hS _ hle c.le),
+      ih fun r h h' ↦ hS r (hle.trans h) h']
+  | addVertex hv c ih =>
+    have hle := Stratum.le_addVertex _ hv
+    rw [chainMap_addVertex, chainMap_addVertex, Category.assoc,
+      totalObjFamilyMap_addVertexMap_assoc hφ _ hv (hS _ le_rfl (hle.trans c.le))
+        (hS _ hle c.le),
+      ih fun r h h' ↦ hS r (hle.trans h) h']
+
+/-- When `φ` commutes with the product and face maps on `S`, its maps along strata commute with
+the maps of flow modules from `s` to `s'`, if every stratum between `s` and `s'` has its factors
+in `S`. -/
+@[reassoc]
+lemma totalObjFamilyMap_stratumMap (hφ : IsHomOn φ S) {s s' : Stratum t} (h : s ≤ s')
+    (hS : ∀ r, s ≤ r → r ≤ s' → ∀ x ∈ r.factors, x ∈ S) :
+    totalObjFamilyMap φ s ≫ W'.stratumMap h = W.stratumMap h ≫ totalObjFamilyMap φ s' := by
+  obtain ⟨c⟩ := Stratum.nonempty_chain_iff_le.2 h
+  rw [← W.chainMap_eq_stratumMap c, ← W'.chainMap_eq_stratumMap c,
+    totalObjFamilyMap_chainMap hφ c hS]
+
+end Family
 
 end FlowModule
 
