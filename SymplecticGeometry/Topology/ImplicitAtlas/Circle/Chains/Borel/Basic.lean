@@ -54,9 +54,9 @@ For a pair `Q` with pair $(Z, Z')$, on which `Circle` acts trivially, and the pr
 $E(Y \times Z) \cong E(Y) \times Z$ (`circleBorel.totalSpaceProdHomeomorph`), equivariant for the
 action on the factor $E(Y)$. It descends to a homeomorphism $B(Y \times Z) \cong B(Y) \times Z$
 (`circleBorel.baseSpaceProdHomeomorph`), by Tau Ceti's
-`Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map of a group action is open
-(`MulAction.isOpenQuotientMap_quotientMk`), so that its product with the identity of $Z$ is a
-quotient map (`IsOpenQuotientMap.prodMap`), the argument of Tau Ceti's
+`Topology.IsQuotientMap.orbitRelQuotientHomeomorph`: the quotient map $E(Y) \to B(Y)$ is
+open (`circleBorel.isOpenQuotientMap_quotientMap`), so that its product with the identity of
+$Z$ is a quotient map (`IsOpenQuotientMap.prodMap`), the argument of Tau Ceti's
 `TauCeti.MulAction.orbitRelQuotientProdHomeomorph`. Both carry the subspaces onto the unions of
 preimages of Tau Ceti's `TopCat.shufflePair`, which gives the isomorphisms of pairs
 `circleBorel.totalProdIso` and `circleBorel.baseProdIso`. Under them, `circleBorel` and
@@ -782,7 +782,7 @@ on orbit spaces, given by Tau Ceti's `Topology.IsQuotientMap.orbitRelQuotientHom
 noncomputable def baseSpaceProdHomeomorph : baseSpace (prodObj P Q) ≃ₜ baseSpace P × Q.fst :=
   Topology.IsQuotientMap.orbitRelQuotientHomeomorph
     (q := Prod.map (quotientMap P) id ∘ totalSpaceProdHomeomorph P Q)
-    ((MulAction.isOpenQuotientMap_quotientMk.prodMap IsOpenQuotientMap.id).isQuotientMap.comp
+    (((isOpenQuotientMap_quotientMap P).prodMap IsOpenQuotientMap.id).isQuotientMap.comp
       (totalSpaceProdHomeomorph P Q).isQuotientMap)
     (prodMap_quotientMap_comp_totalSpaceProdHomeomorph_eq_iff P Q)
 
