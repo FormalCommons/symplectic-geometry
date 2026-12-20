@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 
 /-!
 # Extension of chain maps along an embedding of complex shapes
@@ -99,5 +100,31 @@ lemma extendFunctorCompEvalIso_inv_app {i : ι} {i' : ι'} (h : e.f i = i')
   (rfl)
 
 end ComplexShape.Embedding
+
+namespace Homotopy
+
+open HomologicalComplex
+
+variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'} (e : c.Embedding c')
+  [e.IsRelIff] {C : Type*} [Category* C] [Preadditive C] [HasZeroObject C]
+  {K₁ L₁ K₂ L₂ : HomologicalComplex C c} {f₁ g₁ : K₁ ⟶ L₁} {f₂ g₂ : K₂ ⟶ L₂}
+
+/-- Extension along an embedding of complex shapes keeps the commutation of homotopies with chain
+maps: if the homotopies `h₁` and `h₂` commute with chain maps `u : K₁ ⟶ K₂` and `v : L₁ ⟶ L₂` in
+each pair of degrees, then so do their extensions with the extensions of `u` and `v`. -/
+lemma extendMap_f_comp_extend_hom (h₁ : Homotopy f₁ g₁) (h₂ : Homotopy f₂ g₂) {u : K₁ ⟶ K₂}
+    {v : L₁ ⟶ L₂} (huv : ∀ i j, u.f i ≫ h₂.hom i j = h₁.hom i j ≫ v.f j) (i' j' : ι') :
+    (extendMap u e).f i' ≫ (h₂.extend e).hom i' j' =
+      (h₁.extend e).hom i' j' ≫ (extendMap v e).f j' := by
+  by_cases hi : ∃ i, e.f i = i'
+  · by_cases hj : ∃ j, e.f j = j'
+    · obtain ⟨i, rfl⟩ := hi
+      obtain ⟨j, rfl⟩ := hj
+      simp only [extendMap_f _ e rfl, extend_hom_eq _ e rfl rfl, Category.assoc,
+        Iso.inv_hom_id_assoc, reassoc_of% huv]
+    · exact (isZero_extend_X _ e j' fun j hj' ↦ hj ⟨j, hj'⟩).eq_of_tgt _ _
+  · exact (isZero_extend_X _ e i' fun i hi' ↦ hi ⟨i, hi'⟩).eq_of_src _ _
+
+end Homotopy
 
 end
