@@ -72,7 +72,8 @@ A model of every dimension `n`, `0` included, is
 is no nonzero functional, so the functional is `0` and the model is the identity of the whole
 one-point space. A point is sent into the interior of the range of the model exactly when `n = 0`
 or the functional is positive at it
-(`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff`), and `ℝⁿ` embeds
+(`SymplecticGeometry.modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff`), and the model of
+dimension `0` is boundaryless (an instance of `ModelWithCorners.Boundaryless`); and `ℝⁿ` embeds
 openly into that interior (`SymplecticGeometry.exists_isOpenEmbedding_halfSpaceOrSelf`), onto a
 ball for `n ≥ 1` (`OpenPartialHomeomorph.univBall`).
 
@@ -487,6 +488,11 @@ theorem modelWithCornersHalfSpaceOrSelf_mem_interior_range_iff {n : ℕ}
     rw [modelWithCornersHalfSpaceOrSelf_succ,
       ContinuousLinearMap.interior_range_halfSpaceModelWithCorners]
     simp
+
+/-- The model of dimension `0` is the inclusion of the whole one-point space, so it is
+boundaryless. -/
+instance : (modelWithCornersHalfSpaceOrSelf.{w} 0).Boundaryless :=
+  ⟨by rw [coe_modelWithCornersHalfSpaceOrSelf, Subtype.range_coe]; ext; simp⟩
 
 /-- The model space contains an open copy of `ℝⁿ` in the interior of the range of the model: the
 whole model space for `n = 0`, and a ball in the open half-space `{x | 0 < x 0}` for `n ≥ 1`. -/

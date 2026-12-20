@@ -49,8 +49,8 @@ sets.
   `SSetPair.isIso_restrictScalarsChainMap` and `SSetPair.isIso_restrictScalarsHomologyMap`).
 * `SSetPair.intCastChainMap k P : C(P; ℤ) ⟶ F (C(P; k))`: for `F` the restriction of scalars
   along `ℤ → k`, the chain map casting the coefficients of integral relative chains to `k`, the
-  change of coefficients along `ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)`, with the
-  same three lemmas.
+  change of coefficients along
+  `ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`, with the same three lemmas.
 * `SSetPair.intCastHomologyMap k P n : Hₙ(P; ℤ) ⟶ F (Hₙ(P; k))`: the induced map on relative
   homology, with `SSetPair.homologyπ_intCastHomologyMap` on classes of relative cycles,
   `SSetPair.relClass_intCastHomologyMap` on relative classes of simplices and
@@ -259,58 +259,59 @@ end RestrictScalars
 
 section IntCast
 
-variable (k : Type) [Ring k]
+variable (k : Type w) [Ring k]
 
 /-- The chain map `C(P; ℤ) ⟶ F (C(P; k))` that casts the coefficients of the integral relative
 chains of a pair `P` of simplicial sets to `k`, the target read as a complex of abelian groups
 through the restriction of scalars `F` along `ℤ → k`: the change of coefficients
 `SSetPair.restrictScalarsChainMap` along the cast `ULift ℤ → k` of integers into the restricted
 `k`-module `k`. -/
-def intCastChainMap (P : SSetPair.{0}) :
-    P.chainComplex (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟶
-      ((ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).mapHomologicalComplex _).obj
+def intCastChainMap (P : SSetPair.{w}) :
+    P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ)) ⟶
+      ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).obj
         (P.chainComplex (ModuleCat.of k k)) :=
   restrictScalarsChainMap (algebraMap ℤ k) (N := ModuleCat.of k k)
-    (ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)) P
+    (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P
 
 variable {k}
 
 /-- The chain map casting integral relative chains to `k` is the change of coefficients
-`SSetPair.restrictScalarsChainMap` along `ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)`,
+`SSetPair.restrictScalarsChainMap` along
+`ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`,
 the cast of integers into the restricted `k`-module `k`. -/
-theorem intCastChainMap_def (P : SSetPair.{0}) :
+theorem intCastChainMap_def (P : SSetPair.{w}) :
     intCastChainMap k P =
       restrictScalarsChainMap (algebraMap ℤ k) (N := ModuleCat.of k k)
-        (ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)) P :=
+        (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P :=
   (rfl)
 
 /-- Casting the coefficients of relative chains to `k` after the quotient map from ambient
 chains is casting the coefficients of the ambient chains, followed by the quotient map. -/
 @[reassoc (attr := simp)]
-theorem chainComplexπ_intCastChainMap (P : SSetPair.{0}) :
-    P.chainComplexπ (ModuleCat.of ℤ (ULift.{0} ℤ)) ≫ intCastChainMap k P =
+theorem chainComplexπ_intCastChainMap (P : SSetPair.{w}) :
+    P.chainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ)) ≫ intCastChainMap k P =
       SSet.intCastChainMap k P.right ≫
-        ((ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).mapHomologicalComplex _).map
+        ((ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).mapHomologicalComplex _).map
           (P.chainComplexπ (ModuleCat.of k k)) := by
   rw [intCastChainMap_def, chainComplexπ_restrictScalarsChainMap, SSet.intCastChainMap_def]
 
 /-- `SSetPair.chainComplexπ_intCastChainMap` in degree `n`. -/
 @[reassoc (attr := simp)]
-theorem chainComplexπ_f_intCastChainMap_f (P : SSetPair.{0}) (n : ℕ) :
-    (P.chainComplexπ (ModuleCat.of ℤ (ULift.{0} ℤ))).f n ≫ (intCastChainMap k P).f n =
+theorem chainComplexπ_f_intCastChainMap_f (P : SSetPair.{w}) (n : ℕ) :
+    (P.chainComplexπ (ModuleCat.of ℤ (ULift.{w} ℤ))).f n ≫ (intCastChainMap k P).f n =
       (SSet.intCastChainMap k P.right).f n ≫
-        (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           ((P.chainComplexπ (ModuleCat.of k k)).f n) := by
   rw [intCastChainMap_def, chainComplexπ_f_restrictScalarsChainMap_f, SSet.intCastChainMap_def]
 
 /-- Casting the coefficients of relative chains to `k` commutes with the chain maps induced by
 maps of pairs of simplicial sets. -/
 @[reassoc]
-theorem chainComplexMap_f_intCastChainMap {P Q : SSetPair.{0}} (h : P ⟶ Q) (n : ℕ) :
-    (SSetPair.chainComplexMap h (ModuleCat.of ℤ (ULift.{0} ℤ))).f n ≫
+theorem chainComplexMap_f_intCastChainMap {P Q : SSetPair.{w}} (h : P ⟶ Q) (n : ℕ) :
+    (SSetPair.chainComplexMap h (ModuleCat.of ℤ (ULift.{w} ℤ))).f n ≫
         (intCastChainMap k Q).f n =
       (intCastChainMap k P).f n ≫
-        (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           ((SSetPair.chainComplexMap h (ModuleCat.of k k)).f n) := by
   rw [intCastChainMap_def, intCastChainMap_def, chainComplexMap_f_restrictScalarsChainMap]
 
@@ -319,30 +320,30 @@ variable (k) in
 of simplicial sets to `k`, the target read as an abelian group through the restriction of scalars
 `F` along `ℤ → k`: the change of coefficients `SSetPair.restrictScalarsHomologyMap` along the
 cast `ULift ℤ → k` of integers into the restricted `k`-module `k`. -/
-def intCastHomologyMap (P : SSetPair.{0}) (n : ℕ) :
-    P.homology (ModuleCat.of ℤ (ULift.{0} ℤ)) n ⟶
-      (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).obj (P.homology (ModuleCat.of k k) n) :=
+def intCastHomologyMap (P : SSetPair.{w}) (n : ℕ) :
+    P.homology (ModuleCat.of ℤ (ULift.{w} ℤ)) n ⟶
+      (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).obj (P.homology (ModuleCat.of k k) n) :=
   restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
-    (ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)) P n
+    (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P n
 
 /-- The map casting integral relative homology to `k` is the change of coefficients
 `SSetPair.restrictScalarsHomologyMap` along
-`ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)`. -/
-theorem intCastHomologyMap_def (P : SSetPair.{0}) (n : ℕ) :
+`ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)`. -/
+theorem intCastHomologyMap_def (P : SSetPair.{w}) (n : ℕ) :
     intCastHomologyMap k P n =
       restrictScalarsHomologyMap (algebraMap ℤ k) (N := ModuleCat.of k k)
-        (ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k)) P n :=
+        (ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k)) P n :=
   (rfl)
 
 /-- The map casting integral relative homology to `k` sends the class of an integral relative
 cycle `z` to the restriction of the class of `z` with its coefficients cast to `k`. -/
 @[reassoc]
-theorem homologyπ_intCastHomologyMap (P : SSetPair.{0}) (n : ℕ) :
-    (P.chainComplex (ModuleCat.of ℤ (ULift.{0} ℤ))).homologyπ n ≫ intCastHomologyMap k P n =
+theorem homologyπ_intCastHomologyMap (P : SSetPair.{w}) (n : ℕ) :
+    (P.chainComplex (ModuleCat.of ℤ (ULift.{w} ℤ))).homologyπ n ≫ intCastHomologyMap k P n =
       HomologicalComplex.cyclesMap (intCastChainMap k P) n ≫
         (((P.chainComplex (ModuleCat.of k k)).sc n).mapCyclesIso
-          (ModuleCat.restrictScalars.{0} (algebraMap ℤ k))).hom ≫
-          (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k))).hom ≫
+          (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
             ((P.chainComplex (ModuleCat.of k k)).homologyπ n) := by
   rw [intCastHomologyMap_def, homologyπ_restrictScalarsHomologyMap, intCastChainMap_def]
 
@@ -350,21 +351,21 @@ theorem homologyπ_intCastHomologyMap (P : SSetPair.{0}) (n : ℕ) :
 `(n + 1)`-simplex `s` whose faces lie in the subcomplex to the relative class of `s` over `k`,
 through the cast of integers to `k` on coefficients. -/
 @[reassoc]
-theorem relClass_intCastHomologyMap {P : SSetPair.{0}} {n : ℕ} (s : P.right _⦋n + 1⦌)
+theorem relClass_intCastHomologyMap {P : SSetPair.{w}} {n : ℕ} (s : P.right _⦋n + 1⦌)
     (t : Fin (n + 2) → P.left _⦋n⦌) (ht : ∀ i, P.right.δ i s = P.hom.app _ (t i)) :
-    SSetPair.relClass (ModuleCat.of ℤ (ULift.{0} ℤ)) s t ht ≫ intCastHomologyMap k P (n + 1) =
-      ModuleCat.uliftUnitToRestrictScalars (algebraMap ℤ k) ≫
-        (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+    SSetPair.relClass (ModuleCat.of ℤ (ULift.{w} ℤ)) s t ht ≫ intCastHomologyMap k P (n + 1) =
+      ModuleCat.uliftUnitToRestrictScalarsMax (algebraMap ℤ k) ≫
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           (SSetPair.relClass (ModuleCat.of k k) s t ht) := by
   rw [intCastHomologyMap_def, relClass_restrictScalarsHomologyMap]
 
 /-- Casting integral relative homology to `k` commutes with the maps induced on relative homology
 by maps of pairs of simplicial sets. -/
 @[reassoc]
-theorem intCastHomologyMap_naturality {P Q : SSetPair.{0}} (h : P ⟶ Q) (n : ℕ) :
-    SSetPair.homologyMap h (ModuleCat.of ℤ (ULift.{0} ℤ)) n ≫ intCastHomologyMap k Q n =
+theorem intCastHomologyMap_naturality {P Q : SSetPair.{w}} (h : P ⟶ Q) (n : ℕ) :
+    SSetPair.homologyMap h (ModuleCat.of ℤ (ULift.{w} ℤ)) n ≫ intCastHomologyMap k Q n =
       intCastHomologyMap k P n ≫
-        (ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).map
+        (ModuleCat.restrictScalars.{w} (algebraMap ℤ k)).map
           (SSetPair.homologyMap h (ModuleCat.of k k) n) := by
   rw [intCastHomologyMap_def, intCastHomologyMap_def, restrictScalarsHomologyMap_naturality]
 

@@ -384,7 +384,7 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom_relClass {p : ℕ}
   -- of a morphism, are the identity on elements, but their evaluation lemmas are stated for the
   -- underlying types, which `rw` does not identify with the carriers here.
   erw [ModuleCat.restrictScalarsAlgebraMapIso_hom_apply, ModuleCat.restrictScalars.map_apply]
-  rw [ModuleCat.uliftUnitToRestrictScalars_apply, ULift.one_down, map_one, ModuleCat.comp_apply]
+  rw [ModuleCat.uliftUnitToRestrictScalarsMax_apply, ULift.one_down, map_one, ModuleCat.comp_apply]
 
 end TopPair
 

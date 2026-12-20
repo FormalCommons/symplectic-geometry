@@ -353,7 +353,7 @@ def deformationBoundaryCirclePairInclusion (I : Finset A) {J B : Finset A} (hJB 
   letI := 𝒮.deformationMulAction I hJB
   haveI := 𝒮.deformationContinuousSMul I hJB
   haveI := 𝒮.deformationSMulCommClass I hJB
-  CirclePair.ofActionFunctorHom (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩)
+  CirclePair.ofActionFunctorHom (TopCat.ofHom (ContinuousMap.subtypeVal _))
     (fun z p ↦ 𝒮.coe_deformationBoundaryCircleAction_apply z p)
     (fun g p ↦ SubMulAction.val_smul g p) fun _ hp ↦ hp
 
@@ -372,7 +372,7 @@ theorem forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply (I : Fin
   have := 𝒮.deformationSMulCommClass I hJB
   exact CirclePair.forget_map_ofActionFunctorHom_app_fst_apply
     (X := TopCat.of (𝒜.deformationBoundary I hJB)) (Y := TopCat.of (𝒜.deformationSpace I hJB))
-    (TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩) _ _ _ Y p
+    (TopCat.ofHom (ContinuousMap.subtypeVal _)) _ _ _ Y p
 
 /-- The inclusion of the boundary circle pairs is the inclusion `∂ₓD ⟶ D_(I,J,B)`, read through
 `deformationBoundaryCirclePairFunctorHomeomorph` and `deformationCirclePairFunctorHomeomorph`.
