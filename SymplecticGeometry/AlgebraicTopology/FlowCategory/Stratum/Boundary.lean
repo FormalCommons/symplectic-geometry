@@ -15,9 +15,9 @@ import SymplecticGeometry.Order.WellFoundedSet
 For a flow module `W`, a predicate `empty` on the objects of its category and a triple `t`, the
 boundary strata of `W` at `t` are the strata of `W` at `t` other than the top stratum; the
 boundary colimit of `W` at `t` is taken over them [Pardon2016, §7.4]. A triple `t'` precedes `t`
-in the order of factors of `W` when it is a factor of a boundary stratum of `W` at `t`. Both the
-cofibrant replacement of a flow module and the flow category diagrams are built by recursion
-along this order [Pardon2016, §7.4].
+in the order of factors of `W` when it is a factor of a boundary stratum of `W` at `t`. The
+cofibrant replacement of a flow module is built by well-founded recursion along this order
+[Pardon2016, §7.4].
 
 ## Main definitions and results
 
