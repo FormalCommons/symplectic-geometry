@@ -48,8 +48,14 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
   `(Y, Y ∖ {q}, Y ∖ c.segment)` is an isomorphism
   (`SymplecticGeometry.CollarChartData.isIso_singularHomologyδOfSubset_compl_preimage_val_segment`),
   by `TauCeti.IsCollar.isIso_singularHomologyδ_collarSegmentTriple` and `preimage_val_segment`.
+* `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso`: the first two steps, an
+  isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(Y, Y ∖ {q})`, with `localHomologyCollarSuspensionIso_hom`
+  stating them, and `localHomologyCollarSuspensionIso_hom_coefficient_naturality` and
+  `localHomologyCollarSuspensionIso_inv_coefficient_naturality`: its naturality in the
+  coefficients.
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
-  `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` stating its four steps.
+  `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` writing it as
+  `localHomologyCollarSuspensionIso` followed by the last two steps.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
   `SymplecticGeometry.CollarChartData.localHomologyIso_inv_coefficient_naturality`: its
   naturality in the coefficients.
@@ -238,36 +244,80 @@ instance isIso_singularHomologyδOfSubset_compl_preimage_val_segment (k : ℕ) :
   intro _
   exact IsCollar.isIso_singularHomologyδ_collarSegmentTriple c.isCollar c.base R k
 
-/-- **The collar suspension through a chart.** The isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`
-given by data `c`: the homeomorphism of `B` with its preimage in `Y`, the collar suspension of
-`Y` at `p` onto the local homology of `Y` at the point `q` of the collar at depth `1 / 2`, the
-inclusion `(Y, Y ∖ {q}) ⟶ (M, M ∖ {q})`, and the comparison of the local homology of `M` at `q`
-and at `p` through the compact set of the chart. -/
-def localHomologyIso (k : ℕ) :
-    localHomology R ({⟨p, c.mem⟩} : Set B) k ≅ localHomology R {p} (k + 1) :=
+/-- **The collar suspension of the boundary in `Y`.** The isomorphism
+`Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(Y, Y ∖ {q})` given by data `c`, for the point `q` of the collar at depth
+`1 / 2`: the homeomorphism of `B` with its preimage in `Y`, followed by the collar suspension
+`TauCeti.IsCollar.localHomologyCollarSuspensionIso` of `Y` at the point over `p`. These are the
+first two steps of `SymplecticGeometry.CollarChartData.localHomologyIso`. -/
+def localHomologyCollarSuspensionIso (k : ℕ) :
+    localHomology R ({⟨p, c.mem⟩} : Set B) k ≅
+      localHomology R {c.collar (c.base, CollarModel.half)} (k + 1) :=
   have := isIso_localHomologyMap_homeomorph R (Homeomorph.Set.preimageVal c.subset).symm
     c.preimageVal_symm_preimage_subset (fun x hx ↦ by
       simp only [mem_preimage, Homeomorph.symm_symm, Homeomorph.Set.preimageVal_apply,
         mem_singleton_iff, Subtype.ext_iff] at hx ⊢
       exact hx.trans c.coe_base.symm) k
+  asIso (localHomologyMap R _ c.preimageVal_symm_preimage_subset k) ≪≫
+    IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
+      c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k
+
+/-- The two steps of `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso`. -/
+lemma localHomologyCollarSuspensionIso_hom (k : ℕ) :
+    (c.localHomologyCollarSuspensionIso R k).hom =
+      localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
+        (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
+          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom :=
+  (rfl)
+
+/-- The collar suspension of the boundary in `Y` is natural in the coefficients: it commutes
+with the maps `TopPair.singularHomologyCoefficientMap ψ` induced by a morphism `ψ : R ⟶ R'` of
+coefficients. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_hom_coefficient_naturality {R R' : A} (ψ : R ⟶ R')
+    (k : ℕ) :
+    (c.localHomologyCollarSuspensionIso R k).hom ≫
+        TopPair.singularHomologyCoefficientMap ψ _ (k + 1) =
+      TopPair.singularHomologyCoefficientMap ψ _ k ≫
+        (c.localHomologyCollarSuspensionIso R' k).hom := by
+  rw [localHomologyCollarSuspensionIso_hom, localHomologyCollarSuspensionIso_hom,
+    Category.assoc, IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality,
+    localHomologyMap_coefficient_naturality_assoc]
+
+/-- The collar suspension of the boundary in `Y` is natural in the coefficients, for its
+inverse. -/
+@[reassoc]
+theorem localHomologyCollarSuspensionIso_inv_coefficient_naturality {R R' : A} (ψ : R ⟶ R')
+    (k : ℕ) :
+    (c.localHomologyCollarSuspensionIso R k).inv ≫
+        TopPair.singularHomologyCoefficientMap ψ _ k =
+      TopPair.singularHomologyCoefficientMap ψ _ (k + 1) ≫
+        (c.localHomologyCollarSuspensionIso R' k).inv := by
+  rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
+    localHomologyCollarSuspensionIso_hom_coefficient_naturality]
+
+/-- **The collar suspension through a chart.** The isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`
+given by data `c`: the collar suspension
+`SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso` of the boundary in `Y` onto
+the local homology of `Y` at the point `q` of the collar at depth `1 / 2`, the inclusion
+`(Y, Y ∖ {q}) ⟶ (M, M ∖ {q})`, and the comparison of the local homology of `M` at `q` and at `p`
+through the compact set of the chart. -/
+def localHomologyIso (k : ℕ) :
+    localHomology R ({⟨p, c.mem⟩} : Set B) k ≅ localHomology R {p} (k + 1) :=
   have : IsIso (localHomologyMap R (ContinuousMap.subtypeVal Y) c.subtypeVal_preimage_subset
       (k + 1)) :=
     isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
       (Subtype.range_coe ▸ c.mem_nhds) c.subtypeVal_preimage_subset (k + 1)
-  asIso (localHomologyMap R _ c.preimageVal_symm_preimage_subset k) ≪≫
-    IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
-      c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k ≪≫
+  c.localHomologyCollarSuspensionIso R k ≪≫
     asIso (localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1)) ≪≫
     localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
       c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
       c.mem_compactSet c.starConvex (k + 1)
 
-/-- The four steps of `SymplecticGeometry.CollarChartData.localHomologyIso`. -/
+/-- The three steps of `SymplecticGeometry.CollarChartData.localHomologyIso`: the collar
+suspension of the boundary in `Y`, the inclusion of `Y` in `M`, and the chart comparison. -/
 lemma localHomologyIso_hom (k : ℕ) :
     (c.localHomologyIso R k).hom =
-      localHomologyMap R _ c.preimageVal_symm_preimage_subset k ≫
-        (IsCollar.localHomologyCollarSuspensionIso c.isCollar c.base c.subset_preimage
-          c.inter_collarSegment_subset R c.domain_mem_nhdsWithin k).hom ≫
+      (c.localHomologyCollarSuspensionIso R k).hom ≫
         localHomologyMap R _ c.subtypeVal_preimage_subset (k + 1) ≫
         (localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
           c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
@@ -282,10 +332,9 @@ theorem localHomologyIso_hom_coefficient_naturality {R R' : A} (ψ : R ⟶ R') (
     (c.localHomologyIso R k).hom ≫ TopPair.singularHomologyCoefficientMap ψ _ (k + 1) =
       TopPair.singularHomologyCoefficientMap ψ _ k ≫ (c.localHomologyIso R' k).hom := by
   rw [localHomologyIso_hom, localHomologyIso_hom, Category.assoc, Category.assoc,
-    Category.assoc, localHomologyChartIso_hom_coefficient_naturality,
+    localHomologyChartIso_hom_coefficient_naturality,
     localHomologyMap_coefficient_naturality_assoc,
-    IsCollar.localHomologyCollarSuspensionIso_hom_coefficient_naturality_assoc,
-    localHomologyMap_coefficient_naturality_assoc]
+    localHomologyCollarSuspensionIso_hom_coefficient_naturality_assoc]
 
 /-- **The collar suspension through a chart is natural in the coefficients**, for its
 inverse. -/

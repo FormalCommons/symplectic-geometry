@@ -115,36 +115,23 @@ include hc
 
 /-- The collar `c` as a map of triples from
 `(D × [0, 1), D × [0, 1) ∖ {(z, 1 / 2)}, (D ∖ {z}) × [0, 1))` to the segment triple
-`(X, X ∖ {c (z, 1 / 2)}, X ∖ c ({z} × [0, 1 / 2]))`. -/
+`(X, X ∖ {c (z, 1 / 2)}, X ∖ c ({z} × [0, 1 / 2]))`: the map of triples
+`TopTriple.ofSubsetMap` given by `c`. -/
 def prodCollarSegmentTripleHom :
     TopTriple.ofSubset (X := TopCat.of (D × Ico (0 : ℝ) 1))
         (A := {(z, CollarModel.half)}ᶜ) (B := Prod.fst ⁻¹' {z}ᶜ)
         (preimage_fst_compl_singleton_subset_compl_singleton z CollarModel.half) ⟶
       collarSegmentTriple c z :=
-  TopTriple.homMk
-    (TopCat.ofHom ⟨fun q ↦ ⟨c q.val, fun h ↦
-      q.property ((apply_mem_collarSegment_iff hc z).1 h).1⟩, by
-        have := hc.isOpenEmbedding.continuous; fun_prop⟩)
-    (TopCat.ofHom ⟨fun q ↦ ⟨c q.val, fun h ↦ q.property (hc.isOpenEmbedding.injective h)⟩, by
-        have := hc.isOpenEmbedding.continuous; fun_prop⟩)
-    (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩) rfl rfl
+  TopTriple.ofSubsetMap _ _ (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
+    (by intro _ hq h; exact hq (hc.isOpenEmbedding.injective h))
+    (by intro _ hq h; exact hq ((apply_mem_collarSegment_iff hc z).1 h).1)
 
-/-- On outer pairs, `TauCeti.IsCollar.prodCollarSegmentTripleHom` is the map of pairs
-`(D × [0, 1), D × [0, 1) ∖ {(z, 1 / 2)}) ⟶ (X, X ∖ {c (z, 1 / 2)})` given by `c`. -/
-lemma outerPair_map_prodCollarSegmentTripleHom :
-    TopTriple.outerPair.map (prodCollarSegmentTripleHom hc z) =
-      TopPair.ofSubsetMap (X := TopCat.of (D × Ico (0 : ℝ) 1)) (Y := TopCat.of X)
-        (B := ({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1)))
-        (B' := {c (z, CollarModel.half)}ᶜ)
-        (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
-        (fun _ hq h ↦ hq (hc.isOpenEmbedding.injective h)) :=
-  TopPair.hom_ext_of_fst _ (TopPair.ofSubsetMap_fst _ _).symm
-
-/-- On inner pairs, `TauCeti.IsCollar.prodCollarSegmentTripleHom` sends `q` to `c q`. -/
-lemma innerPair_map_prodCollarSegmentTripleHom_fst_apply
-    (q : ↥({(z, CollarModel.half)}ᶜ : Set (D × Ico (0 : ℝ) 1))) :
-    (TopPair.Hom.fst (TopTriple.innerPair.map (prodCollarSegmentTripleHom hc z)) q).val =
-      c q.val :=
+/-- `TauCeti.IsCollar.prodCollarSegmentTripleHom` is `TopTriple.ofSubsetMap` of `c`. -/
+lemma prodCollarSegmentTripleHom_def :
+    prodCollarSegmentTripleHom hc z =
+      TopTriple.ofSubsetMap _ _ (TopCat.ofHom ⟨c, hc.isOpenEmbedding.continuous⟩)
+        (by intro _ hq h; exact hq (hc.isOpenEmbedding.injective h))
+        (by intro _ hq h; exact hq ((apply_mem_collarSegment_iff hc z).1 h).1) :=
   (rfl)
 
 end Collar
@@ -166,8 +153,8 @@ lemma slicePairHom_comp_innerPair_map_prodCollarSegmentTripleHom (t : Ico (0 : �
   refine TopPair.hom_ext_of_fst _ ?_
   ext m
   apply Subtype.ext
-  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply,
-    innerPair_map_prodCollarSegmentTripleHom_fst_apply]
+  rw [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, prodCollarSegmentTripleHom_def,
+    TopTriple.innerPair_map_ofSubsetMap_fst_apply]
   exact (congrArg c (slicePairHom_fst_apply z CollarModel.half t _ m)).trans
     (collarSlicePairHom_fst_apply hc z t ht m).symm
 
@@ -287,10 +274,12 @@ theorem singularHomologyδOfSubset_collarSegmentTriple_collarCrossDepthClass (k 
           (ModuleCat.of ℤ (ULift.{0} ℤ)) k a := by
   have ht₀ : (τ 0 : ℝ) ≠ 1 / 2 := h₀.ne
   have ht₁ : (τ 1 : ℝ) ≠ 1 / 2 := h₁.ne'
-  have hnat := ConcreteCategory.congr_hom (TopTriple.singularHomologyδ_naturality
-    (prodCollarSegmentTripleHom hc z) (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1) k rfl)
+  have hsq := TopTriple.singularHomologyδ_naturality
+    (prodCollarSegmentTripleHom hc z) (ModuleCat.of ℤ (ULift.{0} ℤ)) (k + 1) k rfl
+  rw [prodCollarSegmentTripleHom_def, TopTriple.outerPair_map_ofSubsetMap] at hsq
+  have hnat := ConcreteCategory.congr_hom hsq
   simp only [ConcreteCategory.comp_apply] at hnat
-  rw [collarCrossDepthClass_apply, ← outerPair_map_prodCollarSegmentTripleHom]
+  rw [collarCrossDepthClass_apply]
   -- Term-mode steps, not `rw`: the connecting morphisms are written with
   -- `TopTriple.singularHomologyδOfSubset` in the goal and with `TopTriple.singularHomologyδ` in
   -- `hnat`.

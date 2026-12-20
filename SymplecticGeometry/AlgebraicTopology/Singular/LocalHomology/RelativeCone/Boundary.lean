@@ -233,29 +233,17 @@ theorem isIso_relativeConeHomologyZeroδ_app {K : (Compacts Y)ᵒᵖ}
 
 variable {N Z} in
 /-- For a compact set `L` with `Z L` disjoint from `N`, the cohomology in degree `0` of the
-relative cone at `L` is `H_p(M, M ∖ Z L)`, `p = k + 1`: the first term of the cone vanishes, so
-the inclusion of the second term is an isomorphism. -/
+relative cone at `L` is `H_p(M, M ∖ Z L)`, `p = k + 1`: the case `i = 0` of
+`relativeConeKPresheafOfHomologyIsoOfDisjoint`. -/
 def relativeConeHomologyZeroIsoOfDisjoint {L : Compacts Y} (hL : Disjoint N (Z L)) :
     ((relativeConeKPresheafOf R N Z (k + 1)).obj (op L)).homology 0 ≅
       localHomology R (Z L) (k + 1) :=
-  haveI := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
-  (homologyFunctor A (ComplexShape.up ℤ) 0).mapIso
-      (X := (relativeConeKPresheafOf R N Z (k + 1)).obj (op L))
-      (asIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
-        (op L)))).symm ≪≫
-    (localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
-      (by simp)
+  relativeConeKPresheafOfHomologyIsoOfDisjoint R (k + 1) hL (k + 1) (by simp)
 
 variable {N Z} in
 lemma relativeConeHomologyZeroIsoOfDisjoint_def {L : Compacts Y} (hL : Disjoint N (Z L)) :
     relativeConeHomologyZeroIsoOfDisjoint R k hL =
-      haveI := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
-      (homologyFunctor A (ComplexShape.up ℤ) 0).mapIso
-          (X := (relativeConeKPresheafOf R N Z (k + 1)).obj (op L))
-          (asIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z (k + 1)).app
-            (op L)))).symm ≪≫
-        (localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
-          (by simp) :=
+      relativeConeKPresheafOfHomologyIsoOfDisjoint R (k + 1) hL (k + 1) (by simp) :=
   (rfl)
 
 variable {N Z} in
@@ -268,11 +256,8 @@ lemma homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom {L : Compac
         (op L))) 0 ≫ (relativeConeHomologyZeroIsoOfDisjoint R k hL).hom =
       ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
         (by simp)).hom := by
-  have := isIso_inr_relativeConeInclusion_app_of_disjoint R (k + 1) hL
   rw [relativeConeHomologyZeroIsoOfDisjoint_def]
-  -- the values of the cone are mapping cones only once `relativeConeKPresheafOf` is unfolded
-  change homologyMap _ 0 ≫ homologyMap (inv _) 0 ≫ _ = _
-  rw [← homologyMap_comp_assoc, IsIso.hom_inv_id, homologyMap_id, Category.id_comp]
+  exact homologyMap_inr_comp_relativeConeKPresheafOfHomologyIsoOfDisjoint_hom R (k + 1) hL _ _
 
 variable {N Z} in
 /-- **Naturality of `relativeConeHomologyZeroIsoOfDisjoint`.** For compact sets `L' ≤ L` with
@@ -309,12 +294,13 @@ theorem relativeConeHomologyZeroIsoOfDisjoint_hom_naturality {L L' : Compacts Y}
         (homologyMap_comp_assoc _ _ _ _).trans (congrArg (_ ≫ ·)
           (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL'))
     _ = _ := by
-      rw [localChainKPresheaf_map]
-      exact (extendHomologyIso_hom_naturality _ _ _).trans
-        ((congrArg (_ ≫ ·) (homologyMap_localChainRestriction R _ (k + 1))).trans
-          ((congrArg (· ≫ _)
-            (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL).symm).trans
-            (Category.assoc _ _ _)))
+      have hnat := (localChainKPresheafHomologyIsoOf R Z (k + 1) (k + 1) (i := 0)
+        (by simp)).hom.naturality (homOfLE hLL').op
+      rw [localChainKPresheafHomologyIsoOf_hom_app, localChainKPresheafHomologyIsoOf_hom_app,
+        Functor.comp_map, Functor.comp_map, homologyFunctor_map] at hnat
+      exact hnat.trans ((congrArg (· ≫ _)
+        (homologyMap_inr_comp_relativeConeHomologyZeroIsoOfDisjoint_hom R k hL).symm).trans
+          (Category.assoc _ _ _))
 
 variable {N Z} in
 /-- For compact sets `L' ≤ L` with `Z L` disjoint from `N`, the restriction of the cohomology in
@@ -466,8 +452,9 @@ theorem relativeConeHomologyZeroδ_comp_singularHomologyMap {K L : Compacts Y} (
         ((localChainComplex R (Z L)).extendHomologyIso (ComplexShape.embeddingUpIntLE (k + 1))
           (j := k + 1) (by simp)).hom ≫ hS₀.δ (k + 1) k (by simp) := by
         erw [homologyMap_comp]
-        rw [Category.assoc, ← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl, ← hdL]
-        -- the left side is the right side once `relativeConeHomologyZeroIsoOfDisjoint` is unfolded
+        rw [Category.assoc, ← TopTriple.singularHomologyδOfSubset_def R h (k + 1) k rfl, ← hdL,
+          relativeConeHomologyZeroIsoOfDisjoint_def,
+          relativeConeKPresheafOfHomologyIsoOfDisjoint_hom]
         exact congrArg (CategoryStruct.comp _) (Category.assoc _ _ _)
     _ = _ := by
       rw [hchain']
