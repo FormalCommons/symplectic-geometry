@@ -632,14 +632,12 @@ theorem flagPointToward_bubbleNode_some_some (u w : C.V) :
     (C.bubbleNode f).flagPointToward (some u) (some w) = C.flagPointToward u w := by
   obtain rfl | huw := eq_or_ne u w
   · rw [flagPointToward_self, flagPointToward_self]
-  obtain ⟨e, hs, he⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hs he]
-  refine (flagPointToward_eq_flagPoint (C := C.bubbleNode f) (e := (C.bubbleNodeDartEquiv f).symm
-    (.inl e)) ?_ ?_).trans ?_
+  refine (flagPointToward_eq_apply_flagPointToward (C' := C.bubbleNode f) huw
+    (fun e ↦ (C.bubbleNodeDartEquiv f).symm (.inl e)) id (fun e hs _ ↦ ?_)
+    (fun _ _ he ↦ crosses_bubbleNodeData_some_some_iff.2 he) (fun e _ _ ↦ ?_))
   · rw [bubbleNode_data, src_bubbleNodeDartEquiv_symm_inl]
     exact congrArg some ((serreGraph_src e).symm.trans hs)
-  · exact crosses_bubbleNodeData_some_some_iff.2 he
-  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd]
+  · rw [bubbleNode_data, flagPoint_bubbleNodeDartEquiv_symm_inl, toOptionSigma_snd, id_eq]
 
 /-- **Projections onto old components do not change.** The projection of the mark `some j` onto
 `some v` in `C.bubbleNode f` is the projection of the mark `j` onto `v` in `C`. -/
