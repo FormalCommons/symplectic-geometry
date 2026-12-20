@@ -298,6 +298,16 @@ theorem faceVertexEmb_apply (v : (X.face s).triangulation.ι) :
     X.faceVertexEmb s v = Subtype.val (p := (· ∈ (X.subcomplex s).vertices)) v :=
   (rfl)
 
+/-- The inclusion of the vertices of the face of `X` at `s` is the inclusion of the subtype of
+vertices of `X` that are vertices of the subcomplex of `s`. -/
+theorem faceVertexEmb_def :
+    X.faceVertexEmb s = Function.Embedding.subtype (· ∈ (X.subcomplex s).vertices) :=
+  (rfl)
+
+/-- The inclusion of the vertices of the face of `X` at `s` into the vertices of `X` is strictly
+monotone. -/
+theorem strictMono_faceVertexEmb : StrictMono (X.faceVertexEmb s) := Subtype.val_strictMono _
+
 /-- The triangulation of the face of `X` at `s` is the restriction of the triangulation of `X` to
 the subcomplex of `s`. -/
 theorem face_triangulation :

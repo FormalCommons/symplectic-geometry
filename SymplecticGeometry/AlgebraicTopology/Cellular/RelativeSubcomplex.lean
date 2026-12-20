@@ -44,8 +44,9 @@ lies in `E`, hence in every relative skeleton).
 * `Topology.RelCWComplex.Subcomplex.cellularChainBasis_repr_cellularChainGroupMap`: the same in
   coordinates.
 * `Topology.RelCWComplex.Subcomplex.surjective_cellularChainGroupMap`: the map is surjective in
-  each degree, and `Topology.RelCWComplex.Subcomplex.epi_cellularChainComplexMap`: the chain map
-  is an epimorphism.
+  each degree; `Topology.RelCWComplex.Subcomplex.epi_cellularChainComplexMap_f` and
+  `Topology.RelCWComplex.Subcomplex.epi_cellularChainComplexMap`: the chain map is an
+  epimorphism in each degree, and so as a chain map.
 * `Topology.RelCWComplex.Subcomplex.ker_cellularChainGroupMap`: its kernel in each degree is
   spanned by the basis vectors of the cells of `E`.
 * `Topology.RelCWComplex.Subcomplex.cellularIncidence_relCWComplex`: the incidence coefficients
@@ -137,17 +138,23 @@ theorem surjective_cellularChainGroupMap (n : ℕ) :
   rw [cellularChainGroupMap_cellularChainBasis_of_notMem E R (E.relCWComplexCellEquiv n i).property]
   simp
 
-/-- The chain map from the cellular chains of `C` relative to `D` to those relative to a
-subcomplex `E`, induced by the identity, is an epimorphism. -/
-theorem epi_cellularChainComplexMap :
-    Epi (@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
-      E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R)) := by
-  refine HomologicalComplex.epi_of_epi_f _ fun n ↦ ?_
+/-- In each degree `n`, the chain map from the cellular chains of `C` relative to `D` to those
+relative to a subcomplex `E`, induced by the identity, is an epimorphism. -/
+theorem epi_cellularChainComplexMap_f (n : ℕ) :
+    Epi ((@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
+      E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R)).f n) := by
   have : Epi (@cellularChainGroupMap X X _ _ _ _ D E C _ C E.relCWComplex _
       E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R) n) :=
     (ModuleCat.epi_iff_surjective _).2 (E.surjective_cellularChainGroupMap R n)
   rw [cellularChainComplexMap_f]
   infer_instance
+
+/-- The chain map from the cellular chains of `C` relative to `D` to those relative to a
+subcomplex `E`, induced by the identity, is an epimorphism. -/
+theorem epi_cellularChainComplexMap :
+    Epi (@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
+      E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R)) :=
+  HomologicalComplex.epi_of_epi_f _ (E.epi_cellularChainComplexMap_f R)
 
 /-- The kernel in degree `n` of the map from the cellular chains of `C` relative to `D` to those
 relative to a subcomplex `E`, induced by the identity, is spanned by the basis vectors of the
