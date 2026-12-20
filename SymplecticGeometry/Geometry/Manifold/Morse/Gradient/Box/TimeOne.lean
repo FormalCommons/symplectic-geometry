@@ -14,7 +14,8 @@ import SymplecticGeometry.Dynamics.LambdaLemma.Splitting
 import TauCeti.Dynamics.LambdaLemma.ContDiff
 import TauCeti.Analysis.Normed.Operator.Exponential
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import SymplecticGeometry.Analysis.ODE.Linear
+import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
+import TauCeti.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
@@ -185,18 +186,14 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
     ι.conjContinuousAlgEquiv_apply_apply P v
   have hLc : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
       ι.conjContinuousAlgEquiv (exp A) :=
-    ContinuousLinearMap.ext fun v ↦ by
-      rw [ContinuousLinearEquiv.coe_coe, hL, ι.conjContinuousAlgEquiv_apply_apply]
+    (ContinuousLinearMap.coe_expEquiv Aᵥ).trans (ι.exp_conjContinuousAlgEquiv A)
   have hLd : (L : TangentSpace 𝓘(ℝ, E) c →L[ℝ] TangentSpace 𝓘(ℝ, E) c) =
       (ι : E →L[ℝ] TangentSpace 𝓘(ℝ, E) c).comp
         ((exp A).comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E)) :=
     ContinuousLinearMap.ext hL
   -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
-  obtain rfl : Eₛ = Pᵥ.range := by
-    subst hEₛ; ext v
-    simp [hPᵥ, ι, ι.symm.surjective.exists, ContinuousLinearEquiv.eq_symm_apply, eq_comm]
-  obtain rfl : Eᵤ = Pᵥ.ker := by
-    subst hEᵤ; ext v; simp [hPᵥ, ι]
+  obtain rfl : Eₛ = Pᵥ.range := hEₛ.trans (LinearEquiv.range_conj ι.toLinearEquiv P).symm
+  obtain rfl : Eᵤ = Pᵥ.ker := hEᵤ.trans (LinearEquiv.ker_conj ι.toLinearEquiv P).symm
   -- The general statement, for `ι ∘ Φ ∘ ι.symm`.
   obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)

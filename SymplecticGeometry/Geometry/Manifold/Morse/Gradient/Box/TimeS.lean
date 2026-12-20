@@ -14,7 +14,8 @@ import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesL
 import SymplecticGeometry.Analysis.Normed.Operator.NormedSpace
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
-import SymplecticGeometry.Analysis.ODE.Linear
+import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
+import TauCeti.Algebra.Module.Equiv.Basic
 
 /-!
 # The box estimates of the time-`s` maps of the negative gradient flow
@@ -141,13 +142,9 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   let κ : V ≃L[ℝ] E := tangentSpaceCastModel 𝓘(ℝ, E) c
   -- `P` read in `V` through `κ.symm`; `A` and its exponentials are read the same way below.
   let Pᵥ : V →L[ℝ] V := κ.symm.conjContinuousAlgEquiv P
-  have hPᵥ (v : V) : Pᵥ v = κ.symm (P (κ v)) := κ.symm.conjContinuousAlgEquiv_apply_apply P v
   -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
-  obtain rfl : Eₛ = Pᵥ.range := by
-    subst hEₛ; ext v
-    simp [hPᵥ, κ, κ.surjective.exists, ContinuousLinearEquiv.eq_symm_apply, eq_comm]
-  obtain rfl : Eᵤ = Pᵥ.ker := by
-    subst hEᵤ; ext v; simp [hPᵥ, κ]
+  obtain rfl : Eₛ = Pᵥ.range := hEₛ.trans (LinearEquiv.range_conj κ.symm.toLinearEquiv P).symm
+  obtain rfl : Eᵤ = Pᵥ.ker := hEᵤ.trans (LinearEquiv.ker_conj κ.symm.toLinearEquiv P).symm
   have hPᵥi : IsIdempotentElem Pᵥ := hP.map κ.symm.conjContinuousAlgEquiv
   -- The splitting of `V` into the range and the kernel of `Pᵥ`, read in `E`.
   set j : (Pᵥ.range × Pᵥ.ker) ≃L[ℝ] E :=

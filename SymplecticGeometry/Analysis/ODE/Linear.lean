@@ -9,6 +9,7 @@ public import TauCeti.Analysis.ODE.Linear
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import TauCeti.Analysis.Normed.Algebra.Exponential
 import SymplecticGeometry.Analysis.Normed.Operator.Prod
+import SymplecticGeometry.Analysis.Normed.Operator.ExpConj
 
 /-!
 # Stable subspaces of a linear flow
@@ -29,7 +30,6 @@ stable subspace of its linearization at a zero.
 
 ## Main results
 
-* `ContinuousLinearEquiv.exp_conjContinuousAlgEquiv_apply`: `exp (e A e⁻¹) = e (exp A) e⁻¹`.
 * `ContinuousLinearEquiv.apply_mem_stableSubspace_conjContinuousAlgEquiv_iff`: `e v` is stable
   for `e A e⁻¹` if and only if `v` is stable for `A`.
 * `ContinuousLinearEquiv.stableSubspace_conjContinuousAlgEquiv`: the stable subspace of
@@ -59,15 +59,6 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddComm
   [NormedSpace ℝ Y] [CompleteSpace X] [CompleteSpace Y]
 
 namespace ContinuousLinearEquiv
-
-omit [CompleteSpace Y] in
-/-- A continuous linear equivalence `e` conjugates the exponential: `exp (e A e⁻¹)` is
-`e (exp A) e⁻¹`. -/
-theorem exp_conjContinuousAlgEquiv_apply (e : X ≃L[ℝ] Y) (A : X →L[ℝ] X) (w : Y) :
-    exp (e.conjContinuousAlgEquiv A) w = e (exp A (e.symm w)) := by
-  rw [← map_exp_of_mem_ball (𝕂 := ℝ) _ e.conjContinuousAlgEquiv.continuous _
-    ((expSeries_radius_eq_top ℝ (X →L[ℝ] X)).symm ▸ edist_lt_top _ _),
-    conjContinuousAlgEquiv_apply_apply]
 
 /-- A continuous linear equivalence `e` conjugates the flow of `A` to that of `e A e⁻¹`, so `e v`
 is stable for `e A e⁻¹` if and only if `v` is stable for `A`. -/
