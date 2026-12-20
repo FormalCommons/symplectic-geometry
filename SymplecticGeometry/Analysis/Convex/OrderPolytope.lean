@@ -22,7 +22,8 @@ Tau Ceti's `TauCeti.orderPolytope P` is the set of monotone functions `P → ℝ
 (`TauCeti.orderPolytope_eq_Icc_inter`), the form that Tau Ceti's
 `TauCeti.volume_Icc_inter_setOf_monotone` uses; from it, this file shows that it is convex
 (`TauCeti.convex_orderPolytope`), closed and compact in the product topology
-(`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`),
+(`TauCeti.isClosed_orderPolytope`, `TauCeti.isCompact_orderPolytope`, and the
+`CompactSpace` instance on it),
 and, for a finite partial order, that it has nonempty interior
 (`TauCeti.interior_orderPolytope_nonempty`). For `P = Fin n` it is the `n`-simplex in ordered
 coordinates, `0 ≤ x 0 ≤ ⋯ ≤ x (n - 1) ≤ 1`.
@@ -62,6 +63,11 @@ theorem isClosed_orderPolytope : IsClosed (orderPolytope P) := by
 theorem isCompact_orderPolytope : IsCompact (orderPolytope P) := by
   rw [orderPolytope_eq_Icc_inter]
   exact isCompact_Icc.inter_right isClosed_monotone
+
+/-- The order polytope, with the subspace topology of the product topology on `P → ℝ`, is a
+compact space. -/
+instance : CompactSpace (orderPolytope P) :=
+  isCompact_iff_compactSpace.1 isCompact_orderPolytope
 
 /-- The coordinates equal to `1` of a point of the order polytope form an upper set. -/
 theorem isUpperSet_setOfPred_apply_eq_one {x : P → ℝ} (hx : x ∈ orderPolytope P) :
