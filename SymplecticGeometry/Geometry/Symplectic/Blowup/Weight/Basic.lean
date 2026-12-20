@@ -237,6 +237,8 @@ variable (n ε) in
 /-- The overlap on the side of the model: `openNbhd n ε ∖ Z`, as an open subset of the model
 piece. -/
 def modelOverlap : Opens (openNbhdOpens n ε) :=
+  -- Not `Opens.subtypeVal _`: this is the form of the domain of `Diffeomorph.nestedOpen`, from
+  -- which `gluingDiffeomorph` is built, and the two agree only after unfolding.
   Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ (openNbhdComplDivisor n ε)
 
 @[simp]
@@ -248,6 +250,8 @@ theorem mem_modelOverlap_iff {p : openNbhdOpens n ε} :
 /-- The overlap on the side of `M`: `shellImage hψ`, as an open subset of the outer piece. -/
 def outerOverlap (hψ : IsSymplecticBallEmbedding σ (√(l ^ 2 + ε ^ 2)) ψ) :
     Opens (outerPiece hψ) :=
+  -- Not `Opens.subtypeVal _`: this is the form of the domain of `Diffeomorph.nestedOpen`, from
+  -- which `gluingDiffeomorph` is built, and the two agree only after unfolding.
   Opens.comap ⟨Subtype.val, continuous_subtypeVal⟩ (shellImage hψ)
 
 /-- A point of the outer piece lies in the overlap exactly when it is in the image of the open

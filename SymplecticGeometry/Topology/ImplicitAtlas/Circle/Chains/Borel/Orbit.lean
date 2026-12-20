@@ -12,6 +12,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basi
 import Mathlib.Topology.Algebra.Group.OpenMapping
 import Mathlib.Topology.Baire.LocallyCompactRegular
 import SymplecticGeometry.GroupTheory.GroupAction.Orbit
+import SymplecticGeometry.SetTheory.Cardinal.NatCard
 import SymplecticGeometry.Topology.Covering.Quotient
 import TauCeti.Topology.Algebra.ConstMulAction
 import TauCeti.Topology.Algebra.Group.Shear
@@ -203,8 +204,7 @@ theorem subsingleton_singularCohomology_succ_orbit (R : Type u) [CommRing R] (M 
   · have hp := isQuotientCoveringMap_orbit_ulift x
     exact IsQuotientCoveringMap.subsingleton_singularCohomology_succ_of_isUnit_natCard
       (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R M (by rwa [Nat.card_ulift]) n
-  · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
-    have := subsingleton_of_zero_eq_one h
+  · have := Nat.subsingleton_of_isUnit_card h
     exact Module.subsingleton R _
 
 /-- Let `Circle` act continuously on a Hausdorff space, and let $x$ be a point whose stabilizer
@@ -221,8 +221,7 @@ theorem subsingleton_singularHomology_succ_orbit (R : Type u) [CommRing R]
   · have hp := isQuotientCoveringMap_orbit_ulift x
     exact IsQuotientCoveringMap.subsingleton_singularHomology_succ_of_isUnit_natCard
       (p := TopCat.ofHom ⟨_, hp.continuous⟩) hp R (by rwa [Nat.card_ulift]) n
-  · rw [Nat.card_eq_zero_of_infinite, Nat.cast_zero, isUnit_zero_iff] at h
-    have := subsingleton_of_zero_eq_one h
+  · have := Nat.subsingleton_of_isUnit_card h
     exact Module.subsingleton R _
 
 end SymplecticGeometry.circleBorel

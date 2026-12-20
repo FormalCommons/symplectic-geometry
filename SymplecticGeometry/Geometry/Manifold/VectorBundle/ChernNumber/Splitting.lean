@@ -766,7 +766,7 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
   -- On the boundary the new transition is `P⁻¹ Ψ P'`.
   let Pinv : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹).comp
-      ⟨Subtype.val, continuous_subtypeVal⟩
+      (ContinuousMap.subtypeVal _)
   let Pout : C(↥(hg.continuous.sublevelBoundary 0), GLSymplectic κ ℝ) :=
     (⟨P', hP'⟩ : C(g ⁻¹' Ici 0, GLSymplectic κ ℝ)).comp
       ⟨fun z ↦ ⟨_, hg.continuous.mem_preimage_Ici_of_mem_sublevelBoundary z.property⟩,
@@ -781,7 +781,7 @@ theorem symplecticChernNumber_eq_boundaryMaslovIndex
     HomologicalOrientation.sublevelBoundaryMaslovIndex_mul,
     oM.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Iic hn hg h0
       ((⟨P, hP⟩ : C({x | g x ≤ 0}, GLSymplectic κ ℝ))⁻¹) fun _ ↦ by
-        simp only [Pinv, ContinuousMap.comp_apply, ContinuousMap.coe_mk],
+        simp only [Pinv, ContinuousMap.comp_apply, ContinuousMap.subtypeVal_apply],
     oM.sublevelBoundaryMaslovIndex_eq_zero_of_extend_Ici hn hg h0 (Ψ := Pout) ⟨P', hP'⟩ fun _ ↦ by
       simp only [Pout, ContinuousMap.comp_apply, ContinuousMap.coe_mk],
     zero_add, add_zero]

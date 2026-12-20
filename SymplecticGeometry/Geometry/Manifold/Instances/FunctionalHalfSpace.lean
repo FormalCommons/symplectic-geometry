@@ -494,6 +494,14 @@ boundaryless. -/
 instance : (modelWithCornersHalfSpaceOrSelf.{w} 0).Boundaryless :=
   ⟨by rw [coe_modelWithCornersHalfSpaceOrSelf, Subtype.range_coe]; ext; simp⟩
 
+/-- A space charted on the model space `HalfSpaceOrSelf N` has a boundary point only if `N ≠ 0`,
+since the model of dimension `0` is boundaryless. -/
+theorem ne_zero_of_mem_boundary_modelWithCornersHalfSpaceOrSelf {N : ℕ} {M : Type*}
+    [TopologicalSpace M] [ChartedSpace (HalfSpaceOrSelf.{w} N) M] {x : M}
+    (hx : x ∈ (modelWithCornersHalfSpaceOrSelf.{w} N).boundary M) : N ≠ 0 := by
+  rintro rfl
+  simp [ModelWithCorners.Boundaryless.boundary_eq_empty] at hx
+
 /-- The model space contains an open copy of `ℝⁿ` in the interior of the range of the model: the
 whole model space for `n = 0`, and a ball in the open half-space `{x | 0 < x 0}` for `n ≥ 1`. -/
 theorem exists_isOpenEmbedding_halfSpaceOrSelf (n : ℕ) :
