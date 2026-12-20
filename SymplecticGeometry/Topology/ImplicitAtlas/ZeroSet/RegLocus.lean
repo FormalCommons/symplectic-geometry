@@ -13,7 +13,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
 import SymplecticGeometry.Geometry.Manifold.Submersion.Family
-import TauCeti.Geometry.Manifold.RegularValue.Open
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Section.Linearization
 import TauCeti.Topology.Algebra.Module.ExtendByZero
 
 /-!
@@ -60,7 +60,7 @@ for that model only.
 * `SectionThickeningIndex.eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection`:
   for a `C¹` manifold `B` and a section `s` that is `C¹` at `b`, near `(b, v)` the base point
   stays in the base set of the trivialization of `V` at `b` and the fibre coordinate of `s_I` in it
-  is differentiable; both openness proofs start from it.
+  is differentiable; the openness of the regular loci starts from it.
 * `SectionThickeningIndex.exists_sectionLinearization_thickenedSection_zero_eq`: if `s b = 0`,
   `s` is differentiable at `b`, `b ∈ U_β` for every `β ∈ I` and `λ_α(b)` is onto `V b` for
   some `α ∈ I`, the linearization of `s_I` at `(b, 0)` is onto `V b` on the vectors `(0, v)`.
@@ -72,8 +72,8 @@ for that model only.
   the footprint maps `SectionThickeningIndex.mem_transverseLocus_of_footprintMap_mem` and, for a
   model with finite-dimensional model space, finite-dimensionality of `F` as soon as there is a
   transverse point (`SectionThickeningIndex.finiteDimensional_of_mem_transverseLocus`) and
-  openness (`SectionThickeningIndex.isOpen_transverseLocus`, by Tau Ceti's
-  `TauCeti.IsRegularPoint.eventually_isRegularPoint`).
+  openness (`SectionThickeningIndex.isOpen_transverseLocus`, by
+  `TauCeti.eventually_surjective_sectionLinearization`).
 * `SectionThickeningIndex.exists_mk_zero_mem_singleton_of_surjective`: the covering step that
   both covering lemmas use.
 * `SectionThickeningIndex.regLocus`, the transverse points that satisfy the condition over the
@@ -594,9 +594,8 @@ finite-dimensional model space and the section `s` is `C¹`, the transverse locu
 in `X_I`.
 
 In the trivialization of `V` at the base point of a transverse point, the fibre coordinate of
-`s_I` is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), so that it has a regular point
-there, and regular points persist (Tau Ceti's `TauCeti.IsRegularPoint.eventually_isRegularPoint`).
--/
+`s_I` is `C¹` (`contMDiffAt_trivializationAt_thickenedSection`), and surjective linearizations
+persist near a zero (`TauCeti.eventually_surjective_sectionLinearization`). -/
 theorem isOpen_transverseLocus [FiniteDimensional ℝ EB] [IsManifold IB 1 B]
     (hs : ContMDiff IB (IB.prod 𝓘(ℝ, F)) 1 (fun b ↦ TotalSpace.mk' F b (s b)))
     (I : Finset (SectionThickeningIndex IB F V)) :
@@ -604,17 +603,12 @@ theorem isOpen_transverseLocus [FiniteDimensional ℝ EB] [IsManifold IB 1 B]
   refine isOpen_iff_mem_nhds.2 fun x hx ↦ ?_
   have := finiteDimensional_of_mem_transverseLocus hx
   have hb := (mem_thickening.1 x.property).1
-  have hloc := eventually_mem_baseSet_and_mdifferentiableAt_thickenedSection hb
-    (hs _)
-  rw [mem_transverseLocus_iff_of_mem_baseSet _ hloc.self_of_nhds.1 hloc.self_of_nhds.2,
-    ← TauCeti.isRegularPoint_iff_surjective_mvfderiv] at hx
   have hev : ∀ᶠ p in 𝓝 x.val, ∀ hp : p ∈ thickening s I,
       (⟨p, hp⟩ : thickening s I) ∈ transverseLocus s I := by
-    filter_upwards [hx.eventually_isRegularPoint
-      (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) hb (hs _)) le_rfl, hloc]
-      with p hp hpl hpt
-    exact (mem_transverseLocus_iff_of_mem_baseSet _ (x := ⟨p, hpt⟩) hpl.1 hpl.2).2
-      (TauCeti.isRegularPoint_iff_surjective_mvfderiv.1 hp)
+    filter_upwards [TauCeti.eventually_surjective_sectionLinearization continuous_fst
+      (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) hb (hs _))
+      (mem_thickening.1 x.property).2 hx] with p hp hpt
+    exact hp (mem_thickening.1 hpt).2
   exact (mem_nhds_subtype _ _ _).2 ⟨_, hev, fun y hy ↦ hy y.property⟩
 
 end AnyModel

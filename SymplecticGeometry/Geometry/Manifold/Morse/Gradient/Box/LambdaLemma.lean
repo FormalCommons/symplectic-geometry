@@ -9,6 +9,7 @@ public import SymplecticGeometry.Dynamics.LambdaLemma.Flow
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeMap
 public import TauCeti.Geometry.Manifold.Morse.Index
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import TauCeti.Algebra.Module.Equiv.Basic
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Flow
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeS
@@ -159,9 +160,13 @@ theorem exists_flowBoxEstimates_comp_negGradientFlow_comp_symm
             SlabBoxEstimates (fun p : Eᵤ × Eₛ ↦ (Φ (-1) p.swap).swap) δ k ε S := by
   intro Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hE : IsCompl Eₛ Eᵤ := hEₛ ▸ hEᵤ ▸
-    ContinuousLinearMap.IsIdempotentElem.isCompl_map_range_ker hP
-      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm.toLinearEquiv
+  -- `Eₛ` and `Eᵤ` are the range and the kernel of `P` read in the tangent space through `ι`,
+  -- which are complements.
+  let ι : E ≃L[ℝ] TangentSpace 𝓘(ℝ, E) c := (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+  have hE : IsCompl Eₛ Eᵤ := by
+    rw [hEₛ.trans (LinearEquiv.range_conj ι.toLinearEquiv P).symm,
+      hEᵤ.trans (LinearEquiv.ker_conj ι.toLinearEquiv P).symm]
+    exact ContinuousLinearMap.IsIdempotentElem.isCompl (hP.map ι.conjContinuousAlgEquiv)
   obtain ⟨Φ, hΦ⟩ := exists_semiflow_prod_comp_negGradientFlow_comp_symm g hf hc.mem_criticalPoints
     hP hcq hqc hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
   have hsum := hΦ.mono fun δ h ↦ h.2.2.2.2.2.2.1
