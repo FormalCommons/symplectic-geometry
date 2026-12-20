@@ -164,8 +164,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [MonoidalCategory C] [Monoida
 whose first map is the pushout-product of `f` and `g` and whose second map is
 `cokernel.π f ⊗ₘ cokernel.π g`. -/
 def pushoutProductCokernelSplitting :
-    (ShortComplex.pushoutProduct (S₁ := ShortComplex.cokernelSequence f)
-      (S₂ := ShortComplex.cokernelSequence g)
+    (ShortComplex.pushoutProduct (S₁ := .mk f (cokernel.π f) (cokernel.condition f))
+      (S₂ := .mk g (cokernel.π g) (cokernel.condition g))
       (Functor.PushoutObjObj.ofHasPushout _ f g)).Splitting :=
   haveI : Projective (ShortComplex.cokernelSequence f).X₃ := by
     rw [ShortComplex.cokernelSequence_X₃]; infer_instance
@@ -177,8 +177,7 @@ def pushoutProductCokernelSplitting :
 /-- The pushout-product of two monomorphisms with projective cokernels is a monomorphism. -/
 theorem mono_pushoutProduct_hom : Mono (Arrow.mk f □ Arrow.mk g).hom := by
   have := (pushoutProductCokernelSplitting f g).mono_f
-  rw [ShortComplex.pushoutProduct_f (S₁ := ShortComplex.cokernelSequence f)
-    (S₂ := ShortComplex.cokernelSequence g) (Functor.PushoutObjObj.ofHasPushout _ f g)] at this
+  rw [ShortComplex.pushoutProduct_f] at this
   -- `Arrow.mk f □ Arrow.mk g` is `Arrow.mk (Functor.PushoutObjObj.ofHasPushout _ f g).ι` by
   -- `Functor.leibnizPushout_obj_obj`, which cannot be rewritten under `Mono`, whose implicit
   -- arguments depend on it
