@@ -5,21 +5,38 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.Geometry.Diffeomorphism.Action
+public import TauCeti.Geometry.Diffeomorphism.FixingSubgroup.Basic
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
+public import TauCeti.Topology.Compactification.OnePoint.Stabilizer
 
 /-!
-# Biholomorphisms of the Riemann sphere fixing `0` and `∞`
+# Dilations of the projective line and biholomorphisms of the Riemann sphere fixing `0` and `∞`
 
-A biholomorphism of the Riemann sphere `OnePoint ℂ` that fixes `0` and `∞` is a dilation
-`z ↦ a * z` by a unit `a : ℂˣ`. This is the specialization to `b = 0` of Tau Ceti's
-`Diffeomorph.exists_apply_coe_eq_mul_add`, by which a biholomorphism fixing `∞` is affine; the
-group-theoretic counterpart for Möbius transformations is Tau Ceti's
+The dilations `z ↦ a * z` of the projective line `OnePoint 𝕜`, by the units `a : 𝕜ˣ`, are
+analytic diffeomorphisms fixing `0` and `∞`: the dilation by `a` is the Möbius transformation
+`OnePoint.pglFixingZeroInftyEquiv.symm a` of Tau Ceti, acting through
+`Diffeomorph.smulMonoidHom`. Conversely, a biholomorphism of the Riemann sphere `OnePoint ℂ` that
+fixes `0` and `∞` is a dilation `z ↦ a * z` by a unit `a : ℂˣ`. This is the specialization to
+`b = 0` of Tau Ceti's `Diffeomorph.exists_apply_coe_eq_mul_add`, by which a biholomorphism fixing
+`∞` is affine; the group-theoretic counterpart for Möbius transformations is Tau Ceti's
 `OnePoint.pglFixingZeroInftyEquiv`.
+
+## Main definitions
+
+* `OnePoint.dilationFixingZeroInfty`: the homomorphism from `𝕜ˣ` to the `C^n` diffeomorphisms of
+  `OnePoint 𝕜` fixing `0` and `∞`, sending `a` to `z ↦ a * z`.
 
 ## Main results
 
 * `Diffeomorph.exists_apply_coe_eq_mul`: a biholomorphism of the Riemann sphere fixing `0` and
   `∞` is `z ↦ a * z` on `ℂ` for some `a : ℂˣ`.
+* `OnePoint.dilationFixingZeroInfty_apply_coe`,
+  `OnePoint.dilationFixingZeroInfty_symm_apply_coe`, `OnePoint.dilationFixingZeroInfty_injective`:
+  the dilation by `a` sends `z` to `a * z`, its inverse sends `z` to `a⁻¹ * z`, and distinct units
+  give distinct dilations.
+* `OnePoint.dilationFixingZeroInfty_surjective`: over `ℂ`, every biholomorphism fixing `0` and `∞`
+  is a dilation.
 
 ## References
 
@@ -30,7 +47,7 @@ group-theoretic counterpart for Möbius transformations is Tau Ceti's
 public section
 
 open OnePoint
-open scoped Manifold
+open scoped Manifold MatrixGroups
 
 namespace Diffeomorph
 
@@ -46,5 +63,70 @@ theorem exists_apply_coe_eq_mul (f : OnePoint ℂ ≃ₘ^n⟮𝓘(ℂ), 𝓘(ℂ
   exact ⟨Units.mk0 a ha, fun z ↦ by simp [hab, hb]⟩
 
 end Diffeomorph
+
+namespace OnePoint
+
+section Dilation
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] [DecidableEq 𝕜] [ProperSpace 𝕜]
+  {n : WithTop ℕ∞}
+
+variable (𝕜 n) in
+/-- **The dilations of the projective line.** The homomorphism sending a unit `a` to the
+`C^n` diffeomorphism `z ↦ a * z` of `OnePoint 𝕜`, which fixes `0` and `∞`. It is the action of
+the Möbius transformation `pglFixingZeroInftyEquiv.symm a`. -/
+noncomputable def dilationFixingZeroInfty :
+    𝕜ˣ →* Diffeomorph.fixingSubgroup (I := 𝓘(𝕜)) (n := n) {((0 : 𝕜) : OnePoint 𝕜), ∞} :=
+  ((Diffeomorph.smulMonoidHom 𝓘(𝕜) n PGL(2, 𝕜) (OnePoint 𝕜)).comp
+      ((fixingSubgroup PGL(2, 𝕜) {((0 : 𝕜) : OnePoint 𝕜), ∞}).subtype.comp
+        pglFixingZeroInftyEquiv.symm.toMonoidHom)).codRestrict _ fun a ↦
+    Diffeomorph.mem_fixingSubgroup_of_forall fun z hz ↦ by
+      rcases hz with rfl | rfl <;> simp
+
+/-- The dilation by `a` is the diffeomorphism of the Möbius transformation
+`pglFixingZeroInftyEquiv.symm a`. -/
+theorem coe_dilationFixingZeroInfty (a : 𝕜ˣ) :
+    (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) =
+      Diffeomorph.constSmul 𝓘(𝕜) n (pglFixingZeroInftyEquiv.symm a : PGL(2, 𝕜)) :=
+  Diffeomorph.smulMonoidHom_apply _
+
+/-- The dilation by `a` sends `z` to `a * z`. -/
+@[simp]
+theorem dilationFixingZeroInfty_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
+    (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) z =
+      ((a * z : 𝕜) : OnePoint 𝕜) := by
+  rw [coe_dilationFixingZeroInfty, Diffeomorph.constSmul_apply,
+    pglFixingZeroInftyEquiv_symm_smul_coe]
+
+/-- The inverse of the dilation by `a` sends `z` to `a⁻¹ * z`. -/
+@[simp]
+theorem dilationFixingZeroInfty_symm_apply_coe (a : 𝕜ˣ) (z : 𝕜) :
+    (dilationFixingZeroInfty 𝕜 n a : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜).symm z =
+      ((a⁻¹ * z : 𝕜) : OnePoint 𝕜) := by
+  rw [← Diffeomorph.inv_apply, ← Subgroup.coe_inv, ← map_inv, dilationFixingZeroInfty_apply_coe]
+
+/-- Distinct units give distinct dilations, since the dilation by `a` sends `1` to `a`. -/
+theorem dilationFixingZeroInfty_injective :
+    Function.Injective (dilationFixingZeroInfty 𝕜 n) := fun a b hab ↦ by
+  have := congrArg (fun g : Diffeomorph.fixingSubgroup (I := 𝓘(𝕜)) (n := n)
+      {((0 : 𝕜) : OnePoint 𝕜), ∞} ↦ (g : OnePoint 𝕜 ≃ₘ^n⟮𝓘(𝕜), 𝓘(𝕜)⟯ OnePoint 𝕜) (1 : 𝕜)) hab
+  simpa [Units.ext_iff] using this
+
+end Dilation
+
+/-- **Every biholomorphism of the Riemann sphere fixing `0` and `∞` is a dilation**: for an order
+of smoothness `n ≠ 0`, the dilations `dilationFixingZeroInfty ℂ n` exhaust the `C^n`
+diffeomorphisms fixing `0` and `∞`. -/
+theorem dilationFixingZeroInfty_surjective {n : WithTop ℕ∞} (hn : n ≠ 0) :
+    Function.Surjective (dilationFixingZeroInfty ℂ n) := fun f ↦ by
+  have hf := Diffeomorph.mem_fixingSubgroup_iff.1 f.property
+  obtain ⟨a, ha⟩ := Diffeomorph.exists_apply_coe_eq_mul (f : OnePoint ℂ ≃ₘ^n⟮𝓘(ℂ), 𝓘(ℂ)⟯ _) hn
+    (hf _ (by simp)) (hf _ (by simp))
+  refine ⟨a, Subtype.ext (Diffeomorph.ext fun z ↦ ?_)⟩
+  induction z using OnePoint.rec with
+  | infty => simp
+  | coe z => rw [dilationFixingZeroInfty_apply_coe, ha]
+
+end OnePoint
 
 end

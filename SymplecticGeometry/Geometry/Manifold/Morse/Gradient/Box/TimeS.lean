@@ -162,8 +162,7 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The restrictions of `exp (t • A)` to the range and the kernel of `P`, carried to `Eₛ` and
   -- `Eᵤ` by `κ.symm`.
   obtain ⟨S₀, T₀, hS₀, hS₀s, hT₀, hT₀s⟩ :=
-    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hP hAP
-      (Eₛ := P.range) (Eᵤ := P.ker) (LinearMap.coe_range _) (by ext; simp) t
+    ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul hP hAP t
   set Sₜ : Eₛ ≃L[ℝ] Eₛ := (eₛ.symm.trans S₀).trans eₛ
   set Tₜ : Eᵤ ≃L[ℝ] Eᵤ := (eᵤ.symm.trans T₀).trans eᵤ
   have hS (x : Eₛ) : (Sₜ x : V) = κ.symm (exp (t • A) (κ x)) := by
