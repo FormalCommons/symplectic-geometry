@@ -414,10 +414,9 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
     have hdex : ∀ᶠ p : ℝ × ℝ in l ×ˢ 𝓝 t₀, fderiv ℝ (e ∘ (x ∘ Prod.snd)) p =
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) p.2) := by
       filter_upwards [tendsto_snd.eventually (hO.mem_nhds ht₀)] with p hp
-      rw [← Function.comp_assoc,
-        ((hex.differentiableOn one_ne_zero _ hp).differentiableAt (hO.mem_nhds hp)).hasDerivAt
-        |>.hasFDerivAt.comp p hasFDerivAt_snd |>.fderiv]
-      ext <;> simp
+      rw [← Function.comp_assoc]
+      exact ((hex.differentiableOn one_ne_zero _ hp).differentiableAt
+        (hO.mem_nhds hp)).hasDerivAt.hasFDerivAt_comp_snd.fderiv
     have hBc : Tendsto (fun p : ℝ × ℝ ↦
         (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) p.2)) (l ×ˢ 𝓝 t₀)
         (𝓝 ((ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t₀))) := by
@@ -438,10 +437,8 @@ theorem eventually_mem_source_and_norm_partialDiffeomorph_comp_sub_le_of_extChar
             rw [Prod.mk.eta, ← h]; rfl))
     refine h₁.and ((h₂.eventually (eventually_le_nhds hε)).mono fun p hp ↦ ?_)
     have hdΦ : fderiv ℝ ((Φ ∘ x) ∘ Prod.snd) p =
-        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) p.2) := by
-      rw [((hΦx.differentiable one_ne_zero p.2).hasDerivAt.hasFDerivAt.comp p
-        hasFDerivAt_snd).fderiv]
-      ext <;> simp
+        (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (Φ ∘ x) p.2) :=
+      (hΦx.differentiable one_ne_zero p.2).hasDerivAt.hasFDerivAt_comp_snd.fderiv
     rwa [← Function.comp_assoc, hdΦ] at hp
   -- By compactness, it holds on `[0, 1]`, and by periodicity in `t`, everywhere.
   have hall {ε : ℝ} (hε : 0 < ε) : ∀ᶠ s in l, ∀ t, u (s, t) ∈ Φ.source ∧
