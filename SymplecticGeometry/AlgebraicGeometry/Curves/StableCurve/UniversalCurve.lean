@@ -453,6 +453,40 @@ theorem toFiber_injective (hC : C.IsStable) :
 /-! ### Surjectivity of the map to the fibre -/
 
 omit [Fintype L] in
+/-- **The new mark at the image under an isomorphism.** For an isomorphism `f` of trees of
+spheres from `C` to `C'` and a point `x` of the glued curve of `C`, the tree `C'` with the new
+mark at the image of `x` has the cross ratios of `C.addMark x`: on each component, `f` moves the
+projections of `x` and of the marks by one Möbius transformation. -/
+theorem crossRatios_addMark_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C')
+    (x : GluedCurve C.data) :
+    (C'.addMark (f.toIso.gluedCurveHomeomorph x)).crossRatios = (C.addMark x).crossRatios := by
+  funext q
+  by_cases hn : ∃ k, q k = none
+  · obtain ⟨k, hk⟩ := hn
+    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
+    specialize hv x
+    -- `f` acts on `v` by a Möbius transformation.
+    obtain ⟨g, hg⟩ := (f.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
+    have hP : (fun m ↦ (q m).elim
+        (C'.pointTowardPoint (f.toIso.vertexEquiv v) (f.toIso.gluedCurveHomeomorph x))
+        (C'.pointToward (f.toIso.vertexEquiv v))) =
+        fun m ↦ Matrix.ProjGenLinGroup.mk g • (q m).elim (C.pointTowardPoint v x)
+          (C.pointToward v) := by
+      funext m
+      rcases q m with _ | i
+      · rw [Option.elim_none, Option.elim_none, f.pointTowardPoint_vertexEquiv, hg]
+        simp
+      · rw [Option.elim_some, Option.elim_some, f.pointToward_vertexEquiv, hg]
+        simp
+    have hinj' := (MulAction.injective (Matrix.ProjGenLinGroup.mk g)).comp_injOn hv
+    rw [Function.comp_def, ← hP] at hinj'
+    rw [crossRatios_addMark C' _ hinj', hP, OnePoint.crossRatioExtend_smul,
+      crossRatios_addMark C x hv]
+  · push Not at hn
+    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hn
+    rw [crossRatios_addMark_some, crossRatios_addMark_some, crossRatios_eq_of_iso f]
+
+omit [Fintype L] in
 /-- **The new mark at the image of a mark under the contraction.** Let `D` be a tree of spheres
 with labels `Option L`, and `e` an isomorphism to `C` from the tree obtained by forgetting the
 mark `none` of `D`. Put the new mark on `C` at the point `x` to which `e` carries the image of
@@ -479,26 +513,20 @@ theorem crossRatios_addMark_gluedCurveHomeomorph_contraction
   -- It is not contracted, so it is a component `w` of the forgotten tree, in coordinates.
   obtain ⟨w, hw⟩ := (not_isContractedBy_iff Function.Embedding.some).1 fun hc ↦
     not_exists_injective_pointToward_of_isContractedBy _ hc ⟨q', hu⟩
-  -- `e` acts on `w` by a Möbius transformation.
-  obtain ⟨g, hg⟩ := (e.toIso.componentDiffeomorph w).exists_coe_eq_smul (by simp)
-  -- On the image of `w` in `C`, the projections are those on `u`, moved by this transformation.
+  rw [crossRatios_addMark_gluedCurveHomeomorph]
+  -- On `w`, the projections of the image of the mark `none` and of the old marks are those on `u`.
   have hP : (fun m ↦ (q m).elim
-      (C.pointTowardPoint (e.toIso.vertexEquiv w) (e.toIso.gluedCurveHomeomorph
-        (D.contraction Function.Embedding.some (Quotient.mk _ (D.marking.point none)))))
-      (C.pointToward (e.toIso.vertexEquiv w))) =
-      fun m ↦ Matrix.ProjGenLinGroup.mk g • D.pointToward u (q m) := by
+      ((D.forget Function.Embedding.some).pointTowardPoint w
+        (D.contraction Function.Embedding.some (Quotient.mk _ (D.marking.point none))))
+      ((D.forget Function.Embedding.some).pointToward w)) =
+      fun m ↦ D.pointToward u (q m) := by
     funext m
     rcases q m with _ | i
-    · rw [Option.elim_none, e.pointTowardPoint_vertexEquiv,
-        pointTowardPoint_forget_of_contraction_mk_eq _ hw, pointTowardPoint_mk_marking_point, hg]
-      simp
-    · rw [Option.elim_some, e.pointToward_vertexEquiv, pointToward_forget_of_contraction_mk_eq _ hw,
-        hg]
-      simp
-  have hinj' := (MulAction.injective (Matrix.ProjGenLinGroup.mk g)).comp_injOn hinj
-  rw [Function.comp_def, ← hP] at hinj'
-  rw [crossRatios_addMark C _ hinj', hP, OnePoint.crossRatioExtend_smul,
-    crossRatios_eq_crossRatioExtend hinj]
+    · rw [Option.elim_none, pointTowardPoint_forget_of_contraction_mk_eq _ hw,
+        pointTowardPoint_mk_marking_point]
+    · rw [Option.elim_some, pointToward_forget_of_contraction_mk_eq _ hw,
+        Function.Embedding.some_apply]
+  rw [crossRatios_addMark _ _ (by rwa [hP]), hP, crossRatios_eq_crossRatioExtend hinj]
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is surjective.** A
 point of the fibre is the point of a stable tree `D` with labels `Option L`; the tree obtained
@@ -1000,44 +1028,9 @@ theorem crossRatios_addMark_contraction {L' : Type*} [DecidableEq L'] (e : L' �
     rw [crossRatios_addMark _ _ (by rwa [hP]), hP, crossRatios_addMark _ _ hinj]
   · push Not at hn
     obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hn
-    have h : (q'.trans Function.Embedding.some).trans e.optionMap =
-        (q'.trans e).trans Function.Embedding.some := by
-      ext
-      simp
-    rw [crossRatios_addMark_some, h, crossRatios_addMark_some, crossRatios_forget]
-
-/-- **The new mark at the image under an isomorphism.** For an isomorphism `f` of trees of
-spheres from `C` to `C'` and a point `x` of the glued curve of `C`, the tree `C'` with the new
-mark at the image of `x` has the cross ratios of `C.addMark x`: on each component, `f` moves the
-projections of `x` and of the marks by one Möbius transformation. -/
-theorem crossRatios_addMark_gluedCurveHomeomorph {C' : TreeCurve L} (f : C.Iso C')
-    (x : GluedCurve C.data) :
-    (C'.addMark (f.toIso.gluedCurveHomeomorph x)).crossRatios = (C.addMark x).crossRatios := by
-  funext q
-  by_cases hn : ∃ k, q k = none
-  · obtain ⟨k, hk⟩ := hn
-    obtain ⟨v, hv⟩ := C.exists_injOn_compl_pointTowardPoint hk
-    specialize hv x
-    -- `f` acts on `v` by a Möbius transformation.
-    obtain ⟨g, hg⟩ := (f.toIso.componentDiffeomorph v).exists_coe_eq_smul (by simp)
-    have hP : (fun m ↦ (q m).elim
-        (C'.pointTowardPoint (f.toIso.vertexEquiv v) (f.toIso.gluedCurveHomeomorph x))
-        (C'.pointToward (f.toIso.vertexEquiv v))) =
-        fun m ↦ Matrix.ProjGenLinGroup.mk g • (q m).elim (C.pointTowardPoint v x)
-          (C.pointToward v) := by
-      funext m
-      rcases q m with _ | i
-      · rw [Option.elim_none, Option.elim_none, f.pointTowardPoint_vertexEquiv, hg]
-        simp
-      · rw [Option.elim_some, Option.elim_some, f.pointToward_vertexEquiv, hg]
-        simp
-    have hinj' := (MulAction.injective (Matrix.ProjGenLinGroup.mk g)).comp_injOn hv
-    rw [Function.comp_def, ← hP] at hinj'
-    rw [crossRatios_addMark C' _ hinj', hP, OnePoint.crossRatioExtend_smul,
-      crossRatios_addMark C x hv]
-  · push Not at hn
-    obtain ⟨q', rfl⟩ := q.exists_eq_trans_some_of_ne_none hn
-    rw [crossRatios_addMark_some, crossRatios_addMark_some, crossRatios_eq_of_iso f]
+    rw [crossRatios_addMark_some, Function.Embedding.trans_assoc,
+      Function.Embedding.some_trans_optionMap, ← Function.Embedding.trans_assoc,
+      crossRatios_addMark_some, crossRatios_forget]
 
 variable [Fintype L] {C}
 

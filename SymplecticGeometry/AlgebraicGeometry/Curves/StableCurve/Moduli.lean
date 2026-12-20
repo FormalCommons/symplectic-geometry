@@ -361,8 +361,8 @@ theorem proj_forget_optionMap (e : L' ↪ L) (h : 3 ≤ Fintype.card L')
     (h' : 3 ≤ Fintype.card (Option L')) (hL : 3 ≤ Fintype.card L) (w : Moduli (Option L)) :
     proj h (forget e.optionMap h' w) = forget e h (proj hL w) := by
   ext q
-  rw [proj_apply, forget_apply, forget_apply, proj_apply]
-  congr 1
+  rw [proj_apply, forget_apply, forget_apply, proj_apply, Function.Embedding.trans_assoc,
+    Function.Embedding.some_trans_optionMap, Function.Embedding.trans_assoc]
 
 open Classical in
 /-- The vector of cross ratios of the section of the mark `i` at `w`: on a quadruple `q` of labels
