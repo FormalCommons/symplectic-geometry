@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.NormalDegree
 public import TauCeti.Geometry.Manifold.Morse.Stable.Frame
+import SymplecticGeometry.Analysis.InnerProductSpace.Calculus
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskSphereLocalIndex
 import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 import SymplecticGeometry.Geometry.Manifold.Morse.SublevelBoundary.StableNormal

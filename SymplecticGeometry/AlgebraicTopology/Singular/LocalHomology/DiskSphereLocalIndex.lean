@@ -51,8 +51,6 @@ then `M * P` has first row `(1, 0, …, 0)`, since `w` is a unit vector orthogon
 
 ## Main results
 
-* `HasFDerivAt.eventually_nhdsNE_sphere_ne_zero`: a zero `w` on a sphere of a map whose
-  derivative at `w` is injective on `wᗮ` has no other zero on the sphere near it.
 * `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`: the local index
   of a map on an open subset of the sphere `S ⊆ ℝᵐ⁺¹` at a regular zero is
   `(-1) ^ (m + 1) * sign (det M)`.
@@ -172,20 +170,6 @@ private theorem localIndex_diskBoundarySphereOrientation_add_one
     Manifold.Orientation.euclideanSpace_eq_model,
     Manifold.Orientation.toHomologicalOrientation_model_apply,
     ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl]
-
-/-- **A regular zero on a sphere is isolated.** Let `G` have derivative `G'` at a point `w` of the
-sphere of radius `r` about `0` in a finite-dimensional real inner product space, with `G w = 0`,
-and assume that `G'` kills no nonzero vector orthogonal to `w`. Then `G` has no zero on the
-sphere near `w` other than `w`. -/
-theorem _root_.HasFDerivAt.eventually_nhdsNE_sphere_ne_zero {E F : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {G : E → F} {G' : E →L[ℝ] F} {r : ℝ} {w : sphere (0 : E) r} (hG : HasFDerivAt G G' w)
-    (hw : G w = 0) (hG' : ∀ v, ⟪(w : E), v⟫_ℝ = 0 → G' v = 0 → v = 0) :
-    ∀ᶠ z : sphere (0 : E) r in 𝓝[≠] w, G z ≠ 0 := by
-  filter_upwards [(tendsto_subtype_val_nhdsNE w).eventually
-    (hG.eventually_nhdsNE_norm_eq_imp_ne hG')] with z hz
-  rw [← hw]
-  exact hz (by simp [norm_eq_of_mem_sphere])
 
 /-- **The local index on the disc-boundary sphere at a regular zero.** Let
 `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`, `W`
