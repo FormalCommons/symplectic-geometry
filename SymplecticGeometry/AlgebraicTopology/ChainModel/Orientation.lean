@@ -128,13 +128,10 @@ theorem circle_orientation (s : circle.Idx) :
   -- `circle.dim s` is `0 + 1` by definition (`circle_dim`); it is matched by unification, since a
   -- rewrite would change the type of the chains. Likewise `circle.subcomplex s` is the complex
   -- of `standardSuccSimplexBoundary 1` by definition (`circle_subcomplex`).
-  refine (orientation_def s).trans ((relativeTopCycles_succ _ _ 0).trans ?_)
+  refine (orientation_def s).trans ((relativeTopCycles_succ_eq_comap _ _ 0).trans ?_)
   have h : (circle.subcomplex s).pseudomanifoldBoundary (0 + 1) = ⊥ :=
     pseudomanifoldBoundary_standardSuccSimplexBoundary_one
-  have he : {τ : RealizationCell (addSingletons _ (circle.subcomplex s)) 0 |
-      τ.val.val ∈ (⊥ : PreAbstractSimplicialComplex circle.triangulation.ι)} = ∅ :=
-    Set.eq_empty_of_forall_notMem fun τ => notMem_bot (σ := τ.val.val)
-  rw [h, he, Finsupp.supported_empty, Submodule.comap_bot]
+  rw [h, OrderedSimplicialChain.supportedOn_bot, Submodule.comap_bot]
 
 end PLCell
 
