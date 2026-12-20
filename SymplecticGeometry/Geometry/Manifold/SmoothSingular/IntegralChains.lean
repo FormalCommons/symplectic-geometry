@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntegralChains
+public import TauCeti.AlgebraicTopology.Singular.Coefficients.ULift
 public import TauCeti.Geometry.Manifold.SmoothSingular.Period
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
 import SymplecticGeometry.Algebra.Homology.Additive
