@@ -81,6 +81,12 @@ lies in `E`, hence in every relative skeleton).
 * `ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap_of_notMem` and
   `ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap_of_mem`, in the same namespace: the
   map induced by the identity on the coproduct summands of the cells.
+* `Topology.RelCWComplex.Subcomplex.cellularChainGroupSection` and
+  `Topology.RelCWComplex.Subcomplex.cellularChainGroupSection_comp_cellularChainGroupMap`: a
+  section of the map induced by the identity on each cellular chain group, which needs exact
+  coproducts only over the cells of `C` and of the structure relative to `E`;
+  `ι_cellularChainGroupIso_inv_comp_cellularChainGroupSection`, in the same namespace: the
+  section on the coproduct summands of the cells.
 * `Topology.RelCWComplex.Subcomplex.cellularChainGroupSplitting`: a splitting of the short
   complex of cellular chain groups of `(E, D)`, `(C, D)` and `(C, E)` in each degree.
 * `Topology.RelCWComplex.Subcomplex.isSplitEpi_cellularChainGroupMap`: the map induced by the
@@ -287,6 +293,50 @@ theorem ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap_of_mem {n : ℕ}
     Sigma.ι_comp_map'_assoc, Category.id_comp] at h
   exact h.symm
 
+/-- With coefficients `R` in an abelian category, a section of the map from the `n`-th cellular
+chain group of `C` relative to `D` to that relative to a subcomplex `E`, induced by the identity.
+Read through `TauCeti.cellularChainGroupIso` on both sides, it sends the summand of a cell of the
+structure relative to `E` to the summand of the same cell of `C`. -/
+def cellularChainGroupSection (n : ℕ)
+    [HasExactColimitsOfShape (Discrete (cell C n)) A]
+    [HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A] :
+    @cellularChainGroup X _ _ E C E.relCWComplex _ _ _ _ R n ⟶ cellularChainGroup C R n :=
+  (@cellularChainGroupIso X _ _ E C E.relCWComplex _ _ _ _ R n _).hom ≫
+    Sigma.desc (fun i ↦ Sigma.ι (fun _ : cell C n ↦ R) (E.relCWComplexCellEquiv n i)) ≫
+    (cellularChainGroupIso C R n).inv
+
+/-- Read through `TauCeti.cellularChainGroupIso` on both sides,
+`Topology.RelCWComplex.Subcomplex.cellularChainGroupSection` sends the summand of an `n`-cell of
+the structure relative to `E` to the summand of the same cell of `C`. -/
+@[reassoc (attr := simp)]
+theorem ι_cellularChainGroupIso_inv_comp_cellularChainGroupSection {n : ℕ}
+    [HasExactColimitsOfShape (Discrete (cell C n)) A]
+    [HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A]
+    (i : @cell X _ C E E.relCWComplex n) :
+    Sigma.ι (fun _ : @cell X _ C E E.relCWComplex n ↦ R) i ≫
+        (@cellularChainGroupIso X _ _ E C E.relCWComplex _ _ _ _ R n _).inv ≫
+        E.cellularChainGroupSection R n =
+      Sigma.ι (fun _ : cell C n ↦ R) (E.relCWComplexCellEquiv n i) ≫
+        (cellularChainGroupIso C R n).inv := by
+  simp [cellularChainGroupSection]
+
+/-- `Topology.RelCWComplex.Subcomplex.cellularChainGroupSection` is a section of the map from the
+`n`-th cellular chain group of `C` relative to `D` to that relative to a subcomplex `E`, induced by
+the identity. -/
+@[reassoc (attr := simp)]
+theorem cellularChainGroupSection_comp_cellularChainGroupMap (n : ℕ)
+    [HasExactColimitsOfShape (Discrete (cell C n)) A]
+    [HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A] :
+    E.cellularChainGroupSection R n ≫
+        @cellularChainGroupMap X X _ _ _ _ D E C _ C E.relCWComplex _
+          E.isCellular_id_relCWComplex _ _ _ _ R n = 𝟙 _ := by
+  rw [← cancel_epi (@cellularChainGroupIso X _ _ E C E.relCWComplex _ _ _ _ R n _).inv]
+  refine Sigma.hom_ext _ _ fun i ↦ ?_
+  rw [ι_cellularChainGroupIso_inv_comp_cellularChainGroupSection_assoc,
+    ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap_of_notMem E R
+    (E.relCWComplexCellEquiv n i).property]
+  simp
+
 open scoped Classical in
 /-- With coefficients `R` in an abelian category, the short complex of `n`-th cellular chain groups
 `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of a subcomplex `E` of `C` is split. Read through
@@ -303,20 +353,12 @@ def cellularChainGroupSplitting (n : ℕ)
     Sigma.desc (fun i ↦ if hi : i ∈ E.I n then
       Sigma.ι (fun _ : cell (E : Set X) n ↦ R) ⟨i, hi⟩ else 0) ≫
     (cellularChainGroupIso (E : Set X) R n).inv
-  s := (@cellularChainGroupIso X _ _ E C E.relCWComplex _ _ _ _ R n _).hom ≫
-    Sigma.desc (fun i ↦ Sigma.ι (fun _ : cell C n ↦ R) (E.relCWComplexCellEquiv n i)) ≫
-    (cellularChainGroupIso C R n).inv
+  s := E.cellularChainGroupSection R n
   f_r := by
     rw [← cancel_epi (cellularChainGroupIso (E : Set X) R n).inv]
     refine Sigma.hom_ext _ _ fun i ↦ ?_
     simp [E.cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion_assoc]
-  s_g := by
-    rw [← cancel_epi (@cellularChainGroupIso X _ _ E C E.relCWComplex _ _ _ _ R n _).inv]
-    refine Sigma.hom_ext _ _ fun i ↦ ?_
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Sigma.ι_comp_desc_assoc]
-    rw [ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap_of_notMem E R
-      (E.relCWComplexCellEquiv n i).property]
-    simp
+  s_g := E.cellularChainGroupSection_comp_cellularChainGroupMap R n
   id := by
     rw [← cancel_epi (cellularChainGroupIso C R n).inv]
     refine Sigma.hom_ext _ _ fun i ↦ ?_
@@ -341,22 +383,22 @@ theorem shortExact_cellularChainGroupMap (n : ℕ)
       ).ShortExact :=
   (E.cellularChainGroupSplitting R n).shortExact
 
-/-- With coefficients `R` in an abelian category in which coproducts indexed by the `n`-cells are
-exact, the map from the `n`-th cellular chain group of `C` relative to `D` to that relative to a
-subcomplex `E`, induced by the identity, is a split epimorphism. -/
+/-- With coefficients `R` in an abelian category in which coproducts indexed by the `n`-cells of
+`C` and by those of the structure relative to `E` are exact, the map from the `n`-th cellular chain
+group of `C` relative to `D` to that relative to a subcomplex `E`, induced by the identity, is a
+split epimorphism. -/
 theorem isSplitEpi_cellularChainGroupMap (n : ℕ)
-    [HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
     [HasExactColimitsOfShape (Discrete (cell C n)) A]
     [HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A] :
     IsSplitEpi (@cellularChainGroupMap X X _ _ _ _ D E C _ C E.relCWComplex _
       E.isCellular_id_relCWComplex _ _ _ _ R n) :=
-  (E.cellularChainGroupSplitting R n).isSplitEpi_g
+  ⟨⟨E.cellularChainGroupSection R n, E.cellularChainGroupSection_comp_cellularChainGroupMap R n⟩⟩
 
 /-- In each degree `n`, the chain map from the cellular chains of `C` relative to `D` to those
 relative to a subcomplex `E`, induced by the identity, is an epimorphism, with coefficients `R`
-in an abelian category in which coproducts indexed by the `n`-cells are exact. -/
+in an abelian category in which coproducts indexed by the `n`-cells of `C` and by those of the
+structure relative to `E` are exact. -/
 theorem epi_cellularChainComplexMap_f (n : ℕ)
-    [HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
     [HasExactColimitsOfShape (Discrete (cell C n)) A]
     [HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A] :
     Epi ((@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
@@ -401,15 +443,15 @@ theorem shortExact_cellularChainComplexShortComplex
       (E.shortExact_cellularChainGroupMap R n)
 
 /-- The chain map from the cellular chains of `C` relative to `D` to those relative to a
-subcomplex `E`, with coefficients `R` in an abelian category in which coproducts indexed by the
-cells are exact, induced by the identity, is an epimorphism. -/
+subcomplex `E`, induced by the identity, is an epimorphism, with coefficients `R` in an abelian
+category in which coproducts indexed by the cells of `C` and by those of the structure relative to
+`E` are exact. -/
 theorem epi_cellularChainComplexMap
-    [∀ n, HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
     [∀ n, HasExactColimitsOfShape (Discrete (cell C n)) A]
     [∀ n, HasExactColimitsOfShape (Discrete (@cell X _ C E E.relCWComplex n)) A] :
     Epi (@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
       E.isCellular_id_relCWComplex _ _ _ _ R) :=
-  (E.shortExact_cellularChainComplexShortComplex R).epi_g
+  HomologicalComplex.epi_of_epi_f _ fun n ↦ E.epi_cellularChainComplexMap_f R n
 
 end Abelian
 
