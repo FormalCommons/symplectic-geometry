@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Basic
 import Mathlib.Algebra.Category.ModuleCat.Colimits
 import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+import SymplecticGeometry.CategoryTheory.Monoidal.Conj
 import TauCeti.Algebra.Homology.Monoidal.Preadditive
 import TauCeti.CategoryTheory.Monoidal.EqToHom
 
@@ -45,10 +46,9 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
   the components of two maps whose restrictions to an intersection agree.
 * `PartialFlowModule.objOr M X`: the objects of `M` on `S`, completed by `X` off `S`, with the
   identifications `PartialFlowModule.objOrIso` and `PartialFlowModule.objOrIsoOfNotMem`.
-  `PartialFlowModule.objOrIso_prod_assoc`, `PartialFlowModule.objOrIso_face_face`,
-  `PartialFlowModule.objOrIso_prod_face_left` and `PartialFlowModule.objOrIso_prod_face_right`
-  carry the identities of a flow module over to maps conjugated by these identifications; both
-  constructions below rest on them.
+  Both constructions below conjugate the maps of `M` by these identifications, and get the
+  identities of a flow module for them from the lemmas of
+  `SymplecticGeometry.CategoryTheory.Monoidal.Conj`.
 * `PartialFlowModule.InsertData M t`: an object to put at a triple `t`, with product and face
   maps into it from the objects of `M` and the identities of a flow module with target `t`.
   `PartialFlowModule.InsertData.toPartialFlowModule`: the partial flow module on `insert t S`
@@ -374,70 +374,6 @@ theorem objOrIso_face_heq {u' : Triple P} {k : ℕ} (h : u.IsFace k u') (hu : u 
   simp only [objOrIso_hom, objOrIso_inv]
   exact (eqToHom_comp_heq ..).trans (comp_eqToHom_heq ..)
 
-/-! The four lemmas below say that the identities of a flow module, for maps `p`, `p'`, `f`, …
-into an object `W` together with the maps of `M` between triples of `S`, carry over to the maps
-conjugated by the identifications `objOrIso` and composed with `g : W ⟶ Y`. Both the extension
-of `M` across one triple and its extension by zero are built from such conjugated maps. -/
-
-/-- The identity `FlowModule.prod_assoc` for maps `p`, `p'` into `W` carries over to their
-conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
-theorem objOrIso_prod_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} {Y W : C} (g : W ⟶ Y)
-    (h₁₂ : t₁₂.IsProd t₁ t₂) (h₂₃ : t₂₃.IsProd t₂ t₃) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S)
-    (ht₃ : t₃ ∈ S) (ht₁₂ : t₁₂ ∈ S) (ht₂₃ : t₂₃ ∈ S) (p : M.obj t₁₂ ht₁₂ ⊗ M.obj t₃ ht₃ ⟶ W)
-    (p' : M.obj t₁ ht₁ ⊗ M.obj t₂₃ ht₂₃ ⟶ W)
-    (hp : (M.prod h₁₂ ht₁₂ ht₁ ht₂ ▷ M.obj t₃ ht₃) ≫ p =
-      (α_ _ _ _).hom ≫ (M.obj t₁ ht₁ ◁ M.prod h₂₃ ht₂₃ ht₂ ht₃) ≫ p') :
-    ((((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ M.prod h₁₂ ht₁₂ ht₁ ht₂ ≫
-        (M.objOrIso X ht₁₂).inv) ▷ M.objOr X t₃) ≫
-        ((M.objOrIso X ht₁₂).hom ⊗ₘ (M.objOrIso X ht₃).hom) ≫ p ≫ g =
-      (α_ _ _ _).hom ≫ (M.objOr X t₁ ◁ (((M.objOrIso X ht₂).hom ⊗ₘ (M.objOrIso X ht₃).hom) ≫
-        M.prod h₂₃ ht₂₃ ht₂ ht₃ ≫ (M.objOrIso X ht₂₃).inv)) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂₃).hom) ≫ p' ≫ g := by
-  rw [whiskerRight_comp_tensorHom_assoc, whiskerLeft_comp_tensorHom_assoc]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [← tensorHom_comp_whiskerRight_assoc, reassoc_of% hp, associator_naturality_assoc,
-    tensorHom_comp_whiskerLeft_assoc]
-
-/-- The identity `FlowModule.face_face` for maps `f₁`, `f₃` into `W` carries over to their
-conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
-theorem objOrIso_face_face {t₁ t₂ t₃ : Triple P} {j k : ℕ} {Y W : C} (g : W ⟶ Y)
-    (h₂ : t₁.IsFace j t₂) (h₄ : t₃.IsFace k t₂) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht₃ : t₃ ∈ S)
-    (f₁ : M.obj t₁ ht₁ ⟶ W) (f₃ : M.obj t₃ ht₃ ⟶ W)
-    (hf : M.face h₂ ht₁ ht₂ ≫ f₁ = M.face h₄ ht₃ ht₂ ≫ f₃) :
-    ((M.objOrIso X ht₂).hom ≫ M.face h₂ ht₁ ht₂ ≫ (M.objOrIso X ht₁).inv) ≫
-        (M.objOrIso X ht₁).hom ≫ f₁ ≫ g =
-      ((M.objOrIso X ht₂).hom ≫ M.face h₄ ht₃ ht₂ ≫ (M.objOrIso X ht₃).inv) ≫
-        (M.objOrIso X ht₃).hom ≫ f₃ ≫ g := by
-  simp [reassoc_of% hf]
-
-/-- The identity `FlowModule.prod_face_left` for maps `p`, `f` into `W` carries over to their
-conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
-theorem objOrIso_prod_face_left {t₁ t₂ t' t₁' : Triple P} {j : ℕ} {Y W : C} (g : W ⟶ Y)
-    (h₁ : t₁.IsFace j t₁') (h' : t'.IsProd t₁' t₂) (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht' : t' ∈ S)
-    (ht₁' : t₁' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ W) (f : M.obj t' ht' ⟶ W)
-    (hp : (M.face h₁ ht₁ ht₁' ▷ M.obj t₂ ht₂) ≫ p = M.prod h' ht' ht₁' ht₂ ≫ f) :
-    (((M.objOrIso X ht₁').hom ≫ M.face h₁ ht₁ ht₁' ≫ (M.objOrIso X ht₁).inv) ▷ M.objOr X t₂) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ g =
-      (((M.objOrIso X ht₁').hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ M.prod h' ht' ht₁' ht₂ ≫
-        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ g := by
-  rw [whiskerRight_comp_tensorHom_assoc]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
-  rw [← tensorHom_comp_whiskerRight_assoc, reassoc_of% hp]
-
-/-- The identity `FlowModule.prod_face_right` for maps `p`, `f` into `W` carries over to their
-conjugates by `objOrIso` followed by `g : W ⟶ Y`. -/
-theorem objOrIso_prod_face_right {t₁ t₂ t' t₂' : Triple P} {j : ℕ} {Y W : C} (g : W ⟶ Y)
-    (h₂ : t₂.IsFace j t₂') (h' : t'.IsProd t₁ t₂') (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) (ht' : t' ∈ S)
-    (ht₂' : t₂' ∈ S) (p : M.obj t₁ ht₁ ⊗ M.obj t₂ ht₂ ⟶ W) (f : M.obj t' ht' ⟶ W)
-    (hp : (M.obj t₁ ht₁ ◁ M.face h₂ ht₂ ht₂') ≫ p = M.prod h' ht' ht₁ ht₂' ≫ f) :
-    (M.objOr X t₁ ◁ ((M.objOrIso X ht₂').hom ≫ M.face h₂ ht₂ ht₂' ≫ (M.objOrIso X ht₂).inv)) ≫
-        ((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂).hom) ≫ p ≫ g =
-      (((M.objOrIso X ht₁).hom ⊗ₘ (M.objOrIso X ht₂').hom) ≫ M.prod h' ht' ht₁ ht₂' ≫
-        (M.objOrIso X ht').inv) ≫ (M.objOrIso X ht').hom ≫ f ≫ g := by
-  rw [whiskerLeft_comp_tensorHom_assoc]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
-  rw [← tensorHom_comp_whiskerLeft_assoc, reassoc_of% hp]
-
 end ObjOr
 
 /-! ### Adding one triple -/
@@ -546,12 +482,10 @@ theorem insertProd_assoc {t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ : 
   rw [D.insertProd_of_mem h₁₂ ht₁₂, D.insertProd_of_mem h₂₃ ht₂₃]
   by_cases hS : u ∈ S
   · rw [D.insertProd_of_mem h hS, D.insertProd_of_mem h' hS]
-    exact objOrIso_prod_assoc _ h₁₂ h₂₃ ht₁ ht₂ ht₃ ht₁₂ ht₂₃ _ _
-      (M.prod_assoc h₁₂ h h₂₃ h' hS ht₁ ht₂ ht₃ ht₁₂ ht₂₃)
+    exact conj_prod_assoc_assoc (M.prod_assoc h₁₂ h h₂₃ h' hS ht₁ ht₂ ht₃ ht₁₂ ht₂₃) _
   · obtain rfl : u = t := (Set.mem_insert_iff.1 hu).resolve_right hS
     rw [D.insertProd_of_notMem hS h, D.insertProd_of_notMem hS h']
-    exact objOrIso_prod_assoc _ h₁₂ h₂₃ ht₁ ht₂ ht₃ ht₁₂ ht₂₃ _ _
-      (D.prod_assoc h₁₂ h h₂₃ h' ht₁ ht₂ ht₃ ht₁₂ ht₂₃)
+    exact conj_prod_assoc_assoc (D.prod_assoc h₁₂ h h₂₃ h' ht₁ ht₂ ht₃ ht₁₂ ht₂₃) _
 
 /-- The face maps of the extension of `M` across `t` satisfy `FlowModule.face_face`. -/
 theorem insertFace_insertFace {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk : j < k)
@@ -562,11 +496,12 @@ theorem insertFace_insertFace {t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk : j <
   rw [D.insertFace_of_mem h₂ ht₁, D.insertFace_of_mem h₄ ht₃]
   by_cases hS : u ∈ S
   · rw [D.insertFace_of_mem h₁ hS, D.insertFace_of_mem h₃ hS]
-    exact objOrIso_face_face _ h₂ h₄ ht₁ ht₂ ht₃ _ _
-      (M.face_face hjk h₁ h₂ h₃ h₄ hS ht₁ ht₂ ht₃)
+    simp only [Category.assoc]
+    exact conj_comp_eq_conj_comp_assoc (M.face_face hjk h₁ h₂ h₃ h₄ hS ht₁ ht₂ ht₃) _
   · obtain rfl : u = t := (Set.mem_insert_iff.1 hu).resolve_right hS
     rw [D.insertFace_of_notMem hS h₁, D.insertFace_of_notMem hS h₃]
-    exact objOrIso_face_face _ h₂ h₄ ht₁ ht₂ ht₃ _ _ (D.face_face hjk h₁ h₂ h₃ h₄ ht₁ ht₂ ht₃)
+    simp only [Category.assoc]
+    exact conj_comp_eq_conj_comp_assoc (D.face_face hjk h₁ h₂ h₃ h₄ ht₁ ht₂ ht₃) _
 
 /-- The extension of `M` across `t` satisfies `FlowModule.prod_face_left`. -/
 theorem insertFace_whiskerRight_insertProd {t₁ t₂ t' t₁' : Triple P} {j : ℕ}
@@ -578,12 +513,12 @@ theorem insertFace_whiskerRight_insertProd {t₁ t₂ t' t₁' : Triple P} {j : 
   rw [D.insertFace_of_mem h₁ ht₁, D.insertProd_of_mem h' ht']
   by_cases hS : u ∈ S
   · rw [D.insertProd_of_mem h hS, D.insertFace_of_mem hf hS]
-    exact objOrIso_prod_face_left _ h₁ h' ht₁ ht₂ ht' ht₁' _ _
-      (M.prod_face_left h₁ h h' hf hS ht₁ ht₂ ht' ht₁')
+    simp only [Category.assoc]
+    exact conj_whiskerRight_comp_assoc (M.prod_face_left h₁ h h' hf hS ht₁ ht₂ ht' ht₁') _
   · obtain rfl : u = t := (Set.mem_insert_iff.1 hu).resolve_right hS
     rw [D.insertProd_of_notMem hS h, D.insertFace_of_notMem hS hf]
-    exact objOrIso_prod_face_left _ h₁ h' ht₁ ht₂ ht' ht₁' _ _
-      (D.prod_face_left h₁ h h' hf ht₁ ht₂ ht' ht₁')
+    simp only [Category.assoc]
+    exact conj_whiskerRight_comp_assoc (D.prod_face_left h₁ h h' hf ht₁ ht₂ ht' ht₁') _
 
 /-- The extension of `M` across `t` satisfies `FlowModule.prod_face_right`. -/
 theorem whiskerLeft_insertFace_insertProd {t₁ t₂ t' t₂' : Triple P} {j : ℕ}
@@ -596,12 +531,12 @@ theorem whiskerLeft_insertFace_insertProd {t₁ t₂ t' t₂' : Triple P} {j : �
   rw [D.insertFace_of_mem h₂ ht₂, D.insertProd_of_mem h' ht']
   by_cases hS : u ∈ S
   · rw [D.insertProd_of_mem h hS, D.insertFace_of_mem hf hS]
-    exact objOrIso_prod_face_right _ h₂ h' ht₁ ht₂ ht' ht₂' _ _
-      (M.prod_face_right h₂ h h' hf hS ht₁ ht₂ ht' ht₂')
+    simp only [Category.assoc]
+    exact conj_whiskerLeft_comp_assoc (M.prod_face_right h₂ h h' hf hS ht₁ ht₂ ht' ht₂') _
   · obtain rfl : u = t := (Set.mem_insert_iff.1 hu).resolve_right hS
     rw [D.insertProd_of_notMem hS h, D.insertFace_of_notMem hS hf]
-    exact objOrIso_prod_face_right _ h₂ h' ht₁ ht₂ ht' ht₂' _ _
-      (D.prod_face_right h₂ h h' hf ht₁ ht₂ ht' ht₂')
+    simp only [Category.assoc]
+    exact conj_whiskerLeft_comp_assoc (D.prod_face_right h₂ h h' hf ht₁ ht₂ ht' ht₂') _
 
 end Identities
 
@@ -883,8 +818,7 @@ theorem extendProd_assoc {t t₁ t₂ t₃ t₁₂ t₂₃ : Triple P} (h₁₂ 
   have ht₂₃ := hS.prod_right h' h₂₃ ht ht₁ ht₂ ht₃
   rw [extendProd_of_mem h₁₂ ht₁₂ ht₁ ht₂, extendProd_of_mem h ht ht₁₂ ht₃,
     extendProd_of_mem h₂₃ ht₂₃ ht₂ ht₃, extendProd_of_mem h' ht ht₁ ht₂₃]
-  exact objOrIso_prod_assoc _ h₁₂ h₂₃ ht₁ ht₂ ht₃ ht₁₂ ht₂₃ _ _
-    (M.prod_assoc h₁₂ h h₂₃ h' ht ht₁ ht₂ ht₃ ht₁₂ ht₂₃)
+  exact conj_prod_assoc_assoc (M.prod_assoc h₁₂ h h₂₃ h' ht ht₁ ht₂ ht₃ ht₁₂ ht₂₃) _
 
 omit [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
   [∀ X : C, (tensorRight X).PreservesZeroMorphisms] in
@@ -900,7 +834,8 @@ theorem extendFace_extendFace {t t₁ t₂ t₃ : Triple P} {j k : ℕ} (hjk : j
   have ht₃ := hS.face_face h₃ h₄ ht ht₂
   rw [extendFace_of_mem h₁ ht ht₁, extendFace_of_mem h₂ ht₁ ht₂, extendFace_of_mem h₃ ht ht₃,
     extendFace_of_mem h₄ ht₃ ht₂]
-  exact objOrIso_face_face _ h₂ h₄ ht₁ ht₂ ht₃ _ _ (M.face_face hjk h₁ h₂ h₃ h₄ ht ht₁ ht₂ ht₃)
+  simp only [Category.assoc]
+  exact conj_comp_eq_conj_comp_assoc (M.face_face hjk h₁ h₂ h₃ h₄ ht ht₁ ht₂ ht₃) _
 
 /-- The extension by zero satisfies `FlowModule.prod_face_left`. -/
 theorem extendFace_whiskerRight_extendProd {t t₁ t₂ t' t₁' : Triple P} {j : ℕ}
@@ -916,8 +851,8 @@ theorem extendFace_whiskerRight_extendProd {t t₁ t₂ t' t₁' : Triple P} {j 
   have ht' := hS.face_prod hf h' ht ht₁' ht₂
   rw [extendFace_of_mem h₁ ht₁ ht₁', extendProd_of_mem h ht ht₁ ht₂,
     extendProd_of_mem h' ht' ht₁' ht₂, extendFace_of_mem hf ht ht']
-  exact objOrIso_prod_face_left _ h₁ h' ht₁ ht₂ ht' ht₁' _ _
-    (M.prod_face_left h₁ h h' hf ht ht₁ ht₂ ht' ht₁')
+  simp only [Category.assoc]
+  exact conj_whiskerRight_comp_assoc (M.prod_face_left h₁ h h' hf ht ht₁ ht₂ ht' ht₁') _
 
 /-- The extension by zero satisfies `FlowModule.prod_face_right`. -/
 theorem whiskerLeft_extendFace_extendProd {t t₁ t₂ t' t₂' : Triple P} {j : ℕ}
@@ -934,8 +869,8 @@ theorem whiskerLeft_extendFace_extendProd {t t₁ t₂ t' t₂' : Triple P} {j :
   have ht' := hS.face_prod hf h' ht ht₁ ht₂'
   rw [extendFace_of_mem h₂ ht₂ ht₂', extendProd_of_mem h ht ht₁ ht₂,
     extendProd_of_mem h' ht' ht₁ ht₂', extendFace_of_mem hf ht ht']
-  exact objOrIso_prod_face_right _ h₂ h' ht₁ ht₂ ht' ht₂' _ _
-    (M.prod_face_right h₂ h h' hf ht ht₁ ht₂ ht' ht₂')
+  simp only [Category.assoc]
+  exact conj_whiskerLeft_comp_assoc (M.prod_face_right h₂ h h' hf ht ht₁ ht₂ ht' ht₂') _
 
 end Identities
 
