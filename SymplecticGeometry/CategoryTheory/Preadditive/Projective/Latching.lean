@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import SymplecticGeometry.CategoryTheory.Limits.Latching
 import Mathlib.Order.Preorder.Finite
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import SymplecticGeometry.Algebra.Homology.ShortComplex.LiftingProperties
 
 /-!
@@ -170,11 +171,9 @@ theorem projective_colimit_of_mono_of_projective_cokernel [Abelian C] [Finite B]
   refine projective_of_isColimit_of_hasLiftingProperty (fun b _ _ p _ ↦ ?_) (colimit.isColimit F)
   let f := latchingMap F b
   have hf : Mono f := ‹∀ b' : B, Mono (latchingMap F b')› b
-  let S := ShortComplex.cokernelSequence f
-  have : Projective S.X₃ := by rw [ShortComplex.cokernelSequence_X₃]; infer_instance
-  have hS : S.ShortExact := .mk' (ShortComplex.cokernelSequence_exact f)
-    (by rw [ShortComplex.cokernelSequence_f]; exact hf) inferInstance
-  exact hS.hasLiftingProperty_f p
+  have : Projective (ShortComplex.cokernelSequence f).X₃ := by
+    rw [ShortComplex.cokernelSequence_X₃]; infer_instance
+  exact (TauCeti.cokernelSequence_shortExact f).hasLiftingProperty_f p
 
 end CategoryTheory
 

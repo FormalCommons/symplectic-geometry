@@ -8,11 +8,12 @@ module
 public import TauCeti.Topology.ContinuousMap.CodRestrict
 
 /-!
-# Corestriction of bundled continuous maps
+# Corestriction and inclusion of bundled continuous maps
 
 A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, which defines
 `ContinuousMap.codRestrict`: a continuous map `f : C(α, β)` whose values lie in a set
-`s : Set β`, seen as a continuous map `C(α, s)`.
+`s : Set β`, seen as a continuous map `C(α, s)`, and to Mathlib's
+`Mathlib/Topology/ContinuousMap/Basic.lean`, which defines `ContinuousMap.inclusion`.
 
 ## Main results
 
@@ -20,6 +21,8 @@ A complement to Tau Ceti's `TauCeti/Topology/ContinuousMap/CodRestrict.lean`, wh
   `f` is `Set.codRestrict` of `f`, as a function and at each point.
 * `ContinuousMap.comp_codRestrict`: precomposing a corestriction with `g` gives the
   corestriction of `f.comp g`.
+* `ContinuousMap.coe_inclusion`: the bundled inclusion `C(s, t)` of `s ⊆ t` is
+  `Set.inclusion` as a function.
 -/
 
 public section
@@ -40,6 +43,11 @@ theorem coe_codRestrict : ⇑(f.codRestrict s h) = s.codRestrict f h :=
 theorem comp_codRestrict {γ : Type*} [TopologicalSpace γ] (g : C(γ, α)) :
     (f.codRestrict s h).comp g = (f.comp g).codRestrict s (fun x ↦ h (g x)) :=
   ext fun x ↦ Subtype.ext (by simp)
+
+/-- The bundled inclusion of `s ⊆ t` is `Set.inclusion` as a function. -/
+@[simp]
+theorem coe_inclusion {s t : Set α} (h : s ⊆ t) : ⇑(inclusion h) = Set.inclusion h :=
+  (rfl)
 
 end ContinuousMap
 

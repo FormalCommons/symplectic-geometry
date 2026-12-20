@@ -753,7 +753,10 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart
     rw [show (Φ (e.localChart c S y) : X) = f z from congrArg Subtype.val hy, sub_self] at h
     exact Subtype.ext h.symm
   -- `κ`, then `τ`, is the inclusion of `P × S`.
-  have hτκ : τ.comp κ = ⟨Subtype.val, continuous_subtypeVal⟩ :=
+  -- Stated with the map of `(isOpen_univ.prod hS).isOpenEmbedding_subtypeVal`, the form in which
+  -- `localHomologyIsoOfIsOpenEmbedding_hom` gives it.
+  have hτκ : τ.comp κ =
+      ⟨_, ((isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × E)).continuous⟩ :=
     ContinuousMap.ext fun y ↦ ((normalTubeChart Φ z).centeredSourceRestrict_apply _ _).trans (hψ y)
   have hκs : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) κ hκ0 n
       ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
