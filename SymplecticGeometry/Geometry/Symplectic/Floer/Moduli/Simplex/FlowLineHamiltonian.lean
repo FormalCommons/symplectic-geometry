@@ -13,10 +13,10 @@ public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.FlowLi
 
 On the cylinder of a Floer trajectory that follows a flow line `ℓ` on the simplex, a family `σ`
 of Floer data gives the perturbation `K = G dt` with
-`G (s, t) y = -σ.H (ℓ.curve s) t y`, in Tau Ceti's sign convention, as in the Floer equation
-`SymplecticGeometry.Floer.Trajectory.floerOperator_cylinderMap`. This file names `G`,
-`Floer.JHSimplex.flowLineHamiltonian σ ℓ`, and proves the two properties of it that Tau Ceti's
-energy identity on a cylinder,
+`G (s, t) y = -σ.H (ℓ.curve s) t y`, in Tau Ceti's sign convention. This file names `G`,
+`Floer.JHSimplex.flowLineHamiltonian σ ℓ`; the Floer equation on the cylinders of a trajectory,
+the field `SymplecticGeometry.Floer.Trajectory.floerOperator_cylinder`, is stated with it. The
+file proves the two properties of `G` that Tau Ceti's energy identity on a cylinder,
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`,
 asks of the `dt` component of a perturbation: joint smoothness, and agreement with fixed
 Hamiltonians for `s ≤ -c₀` and for `s ≥ c₀`.
