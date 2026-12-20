@@ -555,13 +555,8 @@ theorem puncturedHomeomorph_cylinderPoint (e : x.Iso y) (i : Fin (x.domain.lengt
       Complex.cylinderExp (e.cylinderShift i, 0) := by
     rw [← cylinderCoord_cylinderScaling, Complex.cylinderExp_cylinderCoord (Units.ne_zero _)]
   ext1
-  rw [TrajectoryDomain.coe_puncturedHomeomorph_apply, TrajectoryDomain.coe_cylinderPoint,
-    TrajectoryDomain.coe_cylinderPoint, NodalGluing.Iso.gluedCurveHomeomorph_mk,
-    ← NodalGluing.Iso.mk_componentDiffeomorph_apply,
-    TrajectoryDomain.componentDiffeomorph_cylinders_coe, TrajectoryDomain.vertexEquiv_cylinders,
-    ha, ← Complex.cylinderExp_add]
-  congr 4
-  ext <;> simp [add_comm]
+  rw [TrajectoryDomain.puncturedHomeomorph_cylinderPoint, TrajectoryDomain.coe_cylinderPoint, ha,
+    ← Complex.cylinderExp_add, Prod.mk_add_mk, zero_add, add_comm (e.cylinderShift i)]
 
 /-- The translation in `s` by which an isomorphism of trajectories acts on the `i`-th cylinder is
 the first coordinate of the image of the point with coordinates `(0, 0)` of that cylinder. -/
@@ -575,8 +570,8 @@ variable (x) in
 /-- The identity isomorphism of a trajectory translates each cylinder by `0`. -/
 @[simp]
 theorem cylinderShift_refl (i : Fin (x.domain.length + 1)) : (Iso.refl x).cylinderShift i = 0 := by
-  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_refl, TrajectoryDomain.puncturedHomeomorph_refl,
-    Homeomorph.refl_apply, id_eq, TrajectoryDomain.cylinderCoord_cylinderPoint]
+  rw [cylinderShift_def, domainIso_refl, TrajectoryDomain.cylinderScaling_refl, Units.val_one,
+    Complex.cylinderCoord_fst, norm_one, Real.log_one, zero_div]
 
 /-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
@@ -585,8 +580,9 @@ theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.leng
     (e.trans e').cylinderShift i = e.cylinderShift i +
       e'.cylinderShift
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
-  rw [cylinderShift_eq_fst_cylinderCoord]
-  simp [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.puncturedHomeomorph_trans]
+  rw [cylinderShift_def, cylinderShift_def, cylinderShift_def, domainIso_trans,
+    TrajectoryDomain.cylinderScaling_trans, Units.val_mul,
+    Complex.cylinderCoord_mul (Units.ne_zero _) (Units.ne_zero _), Prod.fst_add]
 
 /-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
 negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/

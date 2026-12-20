@@ -178,6 +178,15 @@ theorem cylinderCoord_mk_cylinders (i : Fin (D.length + 1)) (z : ℂ) :
       Complex.cylinderCoord z := by
   simp
 
+/-- **The nonzero points of a cylinder are distinct in the glued curve**: two points `z, w ≠ 0` of
+the `i`-th cylinder have the same class exactly when they are equal, as their coordinates show
+(`Complex.cylinderCoord_injOn`). -/
+theorem mk_cylinders_coe_inj {i : Fin (D.length + 1)} {z w : ℂ} (hz : z ≠ 0) (hw : w ≠ 0) :
+    Quotient.mk (gluedRelSetoid D.data) ⟨D.cylinders i, (z : OnePoint ℂ)⟩ =
+        Quotient.mk _ ⟨D.cylinders i, (w : OnePoint ℂ)⟩ ↔ z = w := by
+  refine ⟨fun h ↦ Complex.cylinderCoord_injOn hz hw ?_, fun h ↦ h ▸ rfl⟩
+  simpa only [cylinderCoord_mk_cylinders] using congrArg D.cylinderCoord h
+
 /-- **The coordinates on a tree of spheres.** At every point of a component `v` that is not a
 cylinder, the coordinates are those of the point of attachment of `v` on its attached cylinder. -/
 theorem cylinderCoord_mk_of_notMem_range {v : D.V} (hv : v ∉ range D.cylinders)
