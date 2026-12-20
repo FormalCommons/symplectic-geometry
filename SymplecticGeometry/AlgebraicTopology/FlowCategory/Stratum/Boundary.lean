@@ -34,7 +34,9 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
   fewer boundary strata.
 * `FlowModule.factorLT W empty t' t`: `t'` is a factor of a boundary stratum of `W` at `t`.
   `FlowModule.factorLT_of_mem_factors` and `FlowModule.factorLT_factor` give it for the factors
-  of a boundary stratum.
+  of a boundary stratum, and `FlowModule.factorLT_of_isProd_left`,
+  `FlowModule.factorLT_of_isProd_right` and `FlowModule.factorLT_of_isFace` for the sources of a
+  product or face map into `t` that lie in the support.
 * `FlowModule.factorLT_trans`: the order is transitive, by refining a boundary stratum at one of
   its factors (`FlowModule.exists_le_factors_eq_mem_strata`).
 * `FlowModule.factorLT_irrefl`: it is irreflexive, since a factor of a stratum other than the top
@@ -154,6 +156,27 @@ lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty
 lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :
     W.factorLT empty (s.factor i) t :=
   factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
+
+/-- The first source of a product map into `t`, with both sources in the support of `W`, precedes
+`t`: it is a factor of the boundary stratum `prod_top_mem_boundaryStrata`. -/
+lemma factorLT_of_isProd_left {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+    (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : W.factorLT empty t₁ t :=
+  factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+    (by simp [Stratum.factors_prod, Stratum.factors_top])
+
+/-- The second source of a product map into `t`, with both sources in the support of `W`,
+precedes `t`: it is a factor of the boundary stratum `prod_top_mem_boundaryStrata`. -/
+lemma factorLT_of_isProd_right {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+    (h₁ : t₁ ∈ W.support empty) (h₂ : t₂ ∈ W.support empty) : W.factorLT empty t₂ t :=
+  factorLT_of_mem_factors (prod_top_mem_boundaryStrata h h₁ h₂)
+    (by simp [Stratum.factors_prod, Stratum.factors_top])
+
+/-- The source of a face map into `t`, in the support of `W`, precedes `t`: it is the factor of
+the boundary stratum `face_top_mem_boundaryStrata`. -/
+lemma factorLT_of_isFace {t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+    (h' : t' ∈ W.support empty) : W.factorLT empty t' t :=
+  factorLT_of_mem_factors (face_top_mem_boundaryStrata h h')
+    (by simp [Stratum.factors_face, Stratum.factors_top])
 
 /-- The relation `FlowModule.factorLT W empty` is transitive: refining a boundary stratum of `t`
 at a factor `t'` by a boundary stratum of `t'` gives a boundary stratum of `t` that has the

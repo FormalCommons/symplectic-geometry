@@ -15,7 +15,8 @@ restricts to a morphism `TopCat.restrictOfSubsetPreimage f h : TopCat.of B ⟶ T
 `ContinuousMap.restrictPreimage` after the inclusion of `B` into `f ⁻¹' A`. Followed by the
 inclusion of `A`, it is the inclusion of `B` followed by `f`. The restriction of the identity is
 the inclusion `ContinuousMap.inclusion`, restrictions compose along composites of maps, and they
-commute with inclusions of subsets on both sides.
+commute with inclusions of subsets on both sides. The inclusion of a subset, as a morphism of
+`TopCat`, is injective (`TopCat.injective_ofHom_subtypeVal`).
 -/
 
 public section
@@ -25,6 +26,12 @@ open CategoryTheory
 universe u
 
 namespace TopCat
+
+/-- The inclusion `A → Y` of a subset of a topological space, as a morphism of `TopCat`, is
+injective. -/
+lemma injective_ofHom_subtypeVal {Y : Type u} [TopologicalSpace Y] (A : Set Y) :
+    Function.Injective (ofHom (ContinuousMap.subtypeVal A)) :=
+  Subtype.val_injective
 
 variable {X Y : TopCat.{u}}
 

@@ -351,16 +351,17 @@ def stratifiedChainsAlongRestrictIic :
     (stratifiedChainsAlongRestrictIicX L d hK h hk hK' hKK' hK'K)
     (stratifiedChainsAlongRestrictIicX_comm L d hK h hk hK' hKK' hK'K)
 
-/-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, the restriction
-along `K` to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times the inverse of
-`stratumChainsAlongRestrictPreimageIso` followed by the inclusion of the chains of `s`, of
-codimension `i'` in `M^{≤t}`, into degree `n` of the stratified chains of `M^{≤t}` along
+/-- On the degree-`j` chains of a stratum `s ≤ t` of codimension `i' + k` in `M`, in total degree
+`m = n + k`, the restriction along `K` to the closed stratum `M^{≤t}` is `(-1) ^ (k * j)` times
+the inverse of `stratumChainsAlongRestrictPreimageIso` followed by the inclusion of the chains of
+`s`, of codimension `i'` in `M^{≤t}`, into degree `n` of the stratified chains of `M^{≤t}` along
 `K'`. -/
 @[reassoc]
-theorem stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le (s : S) (i j n : ℕ)
-    (hs : dim s = d - i) (hn : i + j = n + k) (i' : ℕ) (hi : i = i' + k) (hst : s ≤ t) :
-    stratifiedChainsAlongι L d hK h s i j (n + k) hs hn ≫
-        (stratifiedChainsAlongRestrictIic L d hK h hk hK' hKK' hK'K).f (n + k) =
+theorem stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le (s : S) (i j n m : ℕ)
+    (hm : n + k = m) (hs : dim s = d - i) (hn : i + j = m) (i' : ℕ) (hi : i = i' + k)
+    (hst : s ≤ t) :
+    stratifiedChainsAlongι L d hK h s i j m hs hn ≫
+        (stratifiedChainsAlongRestrictIic L d hK h hk hK' hKK' hK'K).f m =
       ((-1 : ℤ) ^ (k * j)) •
         ((stratumChainsAlongRestrictPreimageIso σ (IsLowerSet.Iic t) K K' (L.line s)
             ⟨s, hst⟩ (hKK' _) (hK'K _)).inv.f j ≫
@@ -369,18 +370,21 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le (s : S)
             (by push_cast at *; omega) (by omega) ≫
           ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t) hK'
             (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
-              (embeddingDownNatAdd_f k n)).inv) := by
+              ((embeddingDownNatAdd_f k n).trans hm)).inv) := by
+  subst hm
   rw [stratifiedChainsAlongRestrictIic, ChainComplex.liftExtendDownNatAdd_f,
     stratifiedChainsAlongι_stratifiedChainsAlongRestrictIicX_of_le_assoc L d hK h hk hK' hKK' hK'K
       s i j n hs hn i' hi hst, Preadditive.zsmul_comp, Category.assoc]
 
 /-- On the chains of a stratum `s` that is not `≤ t`, or of codimension less than `k`, the
-restriction along `K` to the closed stratum `M^{≤t}` vanishes. -/
+restriction along `K` to the closed stratum `M^{≤t}` vanishes, in each total degree
+`m = n + k`. -/
 @[reassoc]
-theorem stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not (s : S) (i j n : ℕ)
-    (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
-    stratifiedChainsAlongι L d hK h s i j (n + k) hs hn ≫
-      (stratifiedChainsAlongRestrictIic L d hK h hk hK' hKK' hK'K).f (n + k) = 0 := by
+theorem stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not (s : S) (i j n m : ℕ)
+    (hm : n + k = m) (hs : dim s = d - i) (hn : i + j = m) (hst : ¬(s ≤ t ∧ k ≤ i)) :
+    stratifiedChainsAlongι L d hK h s i j m hs hn ≫
+      (stratifiedChainsAlongRestrictIic L d hK h hk hK' hKK' hK'K).f m = 0 := by
+  subst hm
   rw [stratifiedChainsAlongRestrictIic, ChainComplex.liftExtendDownNatAdd_f,
     stratifiedChainsAlongι_stratifiedChainsAlongRestrictIicX_of_not_assoc L d hK h hk hK' hKK'
       hK'K s i j n hs hn hst, zero_comp]
@@ -504,8 +508,8 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : 
             (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
               (embeddingDownNatAdd_f k n)).inv) := by
   rw [← stratifiedChainsAlongRestrictIic_singleton]
-  exact stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le L d _ h hk _ _ _ s i j n hs
-    hn i' hi hst
+  exact stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le L d _ h hk _ _ _ s i j n _
+    rfl hs hn i' hi hst
 
 /-- On the chains of a stratum `s` that is not `≤ t`, or of codimension less than `k`, the
 restriction to the closed stratum `M^{≤t}` vanishes. -/
@@ -514,8 +518,8 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_not (s : S) (i j n :
     (hs : dim s = d - i) (hn : i + j = n + k) (hst : ¬(s ≤ t ∧ k ≤ i)) :
     stratifiedChainsι p.val L d h s i j (n + k) hs hn ≫
       (stratifiedChainsRestrictIic L d h p hk).f (n + k) = 0 :=
-  stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not L d _ h hk _ _ _ s i j n hs hn
-    hst
+  stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not L d _ h hk _ _ _ s i j n _ rfl
+    hs hn hst
 
 /-- **The restriction against the projections onto the column of `σ p`** (Pardon, Example 6.2.1
 and the proof of Proposition 6.2.3). Let `i' = dim t - dim (σ p)`, so that the stratum of `p`
