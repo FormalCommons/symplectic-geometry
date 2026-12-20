@@ -56,7 +56,8 @@ stable factor.
 
 The proof of `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm` carries the
 tangent space of `W^u(c)` along the time-`T` map with `Flow.span_mtangentConeAt_apply`
-(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`), and moves it between the two charts with
+(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`). It passes from `ker P` to that tangent
+space through the differential of `q.symm`, using
 `OpenPartialHomeomorph.map_mfderiv_symm_eq_comap_mfderiv`
 (`SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas`).
 
