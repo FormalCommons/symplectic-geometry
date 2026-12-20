@@ -45,6 +45,11 @@ must be continuous is the ambient space `TopPair.fst`, so the property is stated
 * `SymplecticGeometry.CirclePair.homMk`: the morphism of circle pairs given by an equivariant map
   of the underlying pairs, and `SymplecticGeometry.CirclePair.ofHom`, the morphism
   `of X S hS ⟶ of Y T hT` given by an equivariant continuous map `X → Y` sending `S` into `T`.
+* `SymplecticGeometry.CirclePair.ofSpace X`: the absolute circle pair `of X ∅ _`, with empty
+  subspace, and `SymplecticGeometry.CirclePair.ofSpaceHom`, the morphism
+  `ofSpace X ⟶ ofSpace Y` given by an equivariant continuous map `X → Y`. Its ambient space is
+  read as `X` through `SymplecticGeometry.CirclePair.ofSpaceHomeomorph`, the case of
+  `ofHomeomorph` below.
 * `SymplecticGeometry.CirclePair.point`: the one-point circle pair, a terminal object
   (`SymplecticGeometry.CirclePair.isTerminalPoint`), with the morphisms
   `SymplecticGeometry.CirclePair.toPoint P` to it.
@@ -352,6 +357,103 @@ lemma ofHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g �
   simp
 
 end Of
+
+section OfSpace
+
+variable (X : TopCat.{u}) [MulAction Circle X] [ContinuousSMul Circle X]
+
+/-- The absolute circle pair `(X, ∅)` of a space `X` with a jointly continuous action of
+`Circle`. -/
+@[expose]
+def ofSpace : CirclePair.{u} :=
+  of X ∅ fun _ ↦ Set.mapsTo_empty _ _
+
+lemma ofSpace_def : ofSpace X = of X ∅ fun _ ↦ Set.mapsTo_empty _ _ := (rfl)
+
+lemma forget_obj_ofSpace : forget.obj (ofSpace X) = TopPair.ofSubset (∅ : Set X) := (rfl)
+
+/-- The subspace of the absolute circle pair `(X, ∅)` is empty. -/
+instance isEmpty_forget_obj_ofSpace_snd : IsEmpty (forget.obj (ofSpace X)).snd :=
+  inferInstanceAs (IsEmpty (∅ : Set X))
+
+/-- The ambient space of the circle pair `(X, ∅)` is `X`: the identity of `X`, read as a
+homeomorphism from the ambient space of `forget.obj (ofSpace X)`, as `ofHomeomorph` is for
+`of X S hS`. -/
+def ofSpaceHomeomorph : (forget.obj (ofSpace X)).fst ≃ₜ X :=
+  ofHomeomorph X ∅ fun _ ↦ Set.mapsTo_empty _ _
+
+-- Not `@[simp]`, for the reason given at `ofHomeomorph_apply`.
+lemma ofSpaceHomeomorph_apply (x : (forget.obj (ofSpace X)).fst) : ofSpaceHomeomorph X x = x :=
+  (rfl)
+
+lemma ofSpaceHomeomorph_symm_apply (x : X) : (ofSpaceHomeomorph X).symm x = x :=
+  (rfl)
+
+/-- In the circle pair `(X, ∅)`, an element of `Circle` acts on `X` by `g • ·`. -/
+@[simp]
+lemma ofSpace_act_fst_apply (g : Circle) (x : X) :
+    TopPair.Hom.fst (act (ofSpace X) g) x = g • x :=
+  of_act_fst_apply X ∅ (fun _ ↦ Set.mapsTo_empty _ _) g x
+
+/-- In the circle pair `(X, ∅)`, an element `g` of `Circle` acts on a point `x` of the ambient
+space by `g • ·` on `X`, read through `ofSpaceHomeomorph`. Unlike `ofSpace_act_fst_apply`, this
+applies to `x` typed as a point of the ambient space of `forget.obj (ofSpace X)`. -/
+@[simp]
+lemma ofSpace_act_fst_apply' (g : Circle) (x : (forget.obj (ofSpace X)).fst) :
+    TopPair.Hom.fst (act (ofSpace X) g) x =
+      (ofSpaceHomeomorph X).symm (g • ofSpaceHomeomorph X x) :=
+  ofSpace_act_fst_apply X g x
+
+variable {X} {Y Z : TopCat.{u}} [MulAction Circle Y] [ContinuousSMul Circle Y]
+  [MulAction Circle Z] [ContinuousSMul Circle Z]
+
+/-- The morphism of absolute circle pairs `(X, ∅) ⟶ (Y, ∅)` given by a continuous map
+`f : X → Y` that commutes with the actions of `Circle`. -/
+def ofSpaceHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) :
+    ofSpace X ⟶ ofSpace Y :=
+  ofHom f hf (Set.mapsTo_empty _ _)
+
+lemma ofSpaceHom_def (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) :
+    ofSpaceHom f hf = ofHom f hf (Set.mapsTo_empty _ _) :=
+  (rfl)
+
+-- Not `@[simp]`, for the reason given at `forget_map_ofHom`.
+lemma forget_map_ofSpaceHom (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) :
+    forget.map (ofSpaceHom f hf) = TopPair.ofSubsetMap f (Set.mapsTo_empty _ _) :=
+  (rfl)
+
+/-- On ambient spaces, `ofSpaceHom f hf` is `f`. -/
+@[simp]
+lemma forget_map_ofSpaceHom_fst_apply (f : X ⟶ Y)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) (x : X) :
+    TopPair.Hom.fst (forget.map (ofSpaceHom f hf)) x = f x :=
+  forget_map_ofHom_fst_apply f hf (Set.mapsTo_empty _ _) x
+
+/-- On ambient spaces, `ofSpaceHom f hf` is `f`, read through `ofSpaceHomeomorph`. Unlike
+`forget_map_ofSpaceHom_fst_apply`, this applies to `x` typed as a point of the ambient space of
+`forget.obj (ofSpace X)`. -/
+@[simp]
+lemma forget_map_ofSpaceHom_fst_apply' (f : X ⟶ Y)
+    (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x) (x : (forget.obj (ofSpace X)).fst) :
+    TopPair.Hom.fst (forget.map (ofSpaceHom f hf)) x =
+      (ofSpaceHomeomorph Y).symm (f (ofSpaceHomeomorph X x)) :=
+  forget_map_ofSpaceHom_fst_apply f hf x
+
+@[simp]
+lemma ofSpaceHom_id (hf : ∀ (g : Circle) (x : X), (𝟙 X : X ⟶ X) (g • x) = g • (𝟙 X : X ⟶ X) x) :
+    ofSpaceHom (𝟙 X) hf = 𝟙 (ofSpace X) := by
+  ext x
+  simp
+
+@[reassoc]
+lemma ofSpaceHom_comp (f : X ⟶ Y) (hf : ∀ (g : Circle) (x : X), f (g • x) = g • f x)
+    (f' : Y ⟶ Z) (hf' : ∀ (g : Circle) (y : Y), f' (g • y) = g • f' y) :
+    ofSpaceHom f hf ≫ ofSpaceHom f' hf' =
+      ofSpaceHom (f ≫ f') (fun g x ↦ by simp [hf, hf']) := by
+  ext x
+  simp
+
+end OfSpace
 
 section Point
 
