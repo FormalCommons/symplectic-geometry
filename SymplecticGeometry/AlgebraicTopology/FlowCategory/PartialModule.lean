@@ -41,8 +41,8 @@ its object is `0` off `S`, and its product and face maps are `0` unless all thei
   and maps are `PartialFlowModule.extendObj`, `PartialFlowModule.extendProd` and
   `PartialFlowModule.extendFace`; `PartialFlowModule.extendObjIso`,
   `PartialFlowModule.isZero_extendObj`, `PartialFlowModule.extendProd_of_mem`,
-  `PartialFlowModule.extendProd_of_not_mem`, `PartialFlowModule.extendFace_of_mem` and
-  `PartialFlowModule.extendFace_of_not_mem` give them on and off `S`.
+  `PartialFlowModule.extendProd_of_notMem`, `PartialFlowModule.extendFace_of_mem` and
+  `PartialFlowModule.extendFace_of_notMem` give them on and off `S`.
 * `PartialFlowModule.toPartial_extend`: restricting the extension to a subset `T` of `S` gives
   the restriction of `M` to `T`; hence `PartialFlowModule.toPartial_extend_restrict`: extending
   the restriction to `T` and extending `M` agree on `T`.
@@ -286,12 +286,12 @@ theorem extendFace_of_mem {t t' : Triple P} {k : ℕ} (h : t.IsFace k t') (ht : 
   dite_eq_left ⟨ht, h'⟩
 
 /-- When one of its triples lies off `S`, a product map of the extension by zero is zero. -/
-theorem extendProd_of_not_mem {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
+theorem extendProd_of_notMem {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂)
     (hm : ¬(t ∈ S ∧ t₁ ∈ S ∧ t₂ ∈ S)) : M.extendProd h = 0 :=
   dite_eq_right hm
 
 /-- When one of its triples lies off `S`, a face map of the extension by zero is zero. -/
-theorem extendFace_of_not_mem {t t' : Triple P} {k : ℕ} (h : t.IsFace k t')
+theorem extendFace_of_notMem {t t' : Triple P} {k : ℕ} (h : t.IsFace k t')
     (hm : ¬(t ∈ S ∧ t' ∈ S)) : M.extendFace h = 0 :=
   dite_eq_right hm
 
