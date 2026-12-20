@@ -350,7 +350,7 @@ theorem intervalDiagramTotal_map_intervalDiagramTotalDesc {K' : (Compacts X)ᵒ�
       intervalDiagramTotalDesc D N K' (fun x ↦ (D.obj x).map h ≫ f x)
         (fun x y g ↦ by rw [← Category.assoc, ← (D.map g).naturality, Category.assoc, hf g]) := by
   rw [← Category.comp_id (intervalDiagramTotalDesc D N K' _ _),
-    intervalDiagramTotalDesc_eq_mapCocone, intervalDiagramTotalDesc_eq_mapCocone,
+    intervalDiagramTotalDesc_def, intervalDiagramTotalDesc_def,
     intervalDiagramTotal_map]
   -- The naturality of the induced maps in a map of cocones, along the restrictions of the values of
   -- `D` and with the identity of `T`. The restriction of the diagram of `K'` to that of `K` is, by
