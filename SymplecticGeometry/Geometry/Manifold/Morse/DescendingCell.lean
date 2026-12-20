@@ -8,8 +8,7 @@ module
 public import TauCeti.Geometry.Manifold.Morse.Cell.Map
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
-import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
-import TauCeti.Data.Matrix.DotProduct
+import SymplecticGeometry.Geometry.Manifold.Morse.NormalizedChart
 
 /-!
 # Descending cells of a Morse chart in normalized coordinates
@@ -28,8 +27,6 @@ squares of the Morse index `λ`.
 * `TauCeti.MorseChart.descendingCell_eq`: if the ball of radius `r ≥ 0` lies in the target,
   the descending cell is the set of points of the source whose normalized coordinates `u` have
   `‖u‖² ≤ r² / 2` and `u k = 0` for `k ≥ λ`.
-* `TauCeti.MorseChart.take_normalizedCoord_eq_zero_iff`: when the index is `m`, the first `m`
-  normalized coordinates vanish exactly when the coordinates of negative weight do.
 * `TauCeti.MorseChart.negativeExtend_mem_target_of_negativeDisc_subset`: if the closed disc of
   radius `√ε` in the first `λ` normalized coordinates lies in the target of the normalized
   chart, the closed ball of radius `√(2ε)` in the coordinates of negative weight lies in the
@@ -133,44 +130,6 @@ theorem descendingCell_eq_singleton_of_manifoldMorseIndex_eq_zero
   rw [descendingCell_def, hconst, (Metric.nonempty_closedBall.2 hr).image_const]
 
 variable [FiniteDimensional ℝ E]
-
-/-- The squared norm of the normalized coordinates is half the sum of the squares of the
-coordinates of the Morse chart. -/
-theorem norm_normalizedCoord_sq (v : E) :
-    ‖φ.normalizedCoord v‖ ^ 2 = 2⁻¹ * ∑ i, φ.coord v i ^ 2 := by
-  rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, Matrix.dotProduct_self_eq_sum_sq]
-
-/-- The normalized coordinates of index at least the Morse index vanish exactly when the
-coordinates of positive weight do. -/
-theorem forall_normalizedCoord_eq_zero_iff (v : E) :
-    (∀ k : Fin (Module.finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val →
-        φ.normalizedCoord v k = 0) ↔
-      ∀ i, ¬φ.weight i < 0 → φ.coord v i = 0 := by
-  have hw (k : Fin (Module.finrank ℝ E)) :
-      ¬φ.weight (Tuple.sort φ.weight k) < 0 ↔ manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val := by
-    rw [φ.weight_sort_apply]
-    split_ifs with h <;> norm_num <;> omega
-  simp only [normalizedCoord_apply, mul_eq_zero, inv_eq_zero, Real.sqrt_eq_zero',
-    show ¬(2 : ℝ) ≤ 0 by norm_num, false_or]
-  refine ⟨fun H i hi ↦ ?_, fun H k hk ↦ H _ ((hw k).2 hk)⟩
-  have hi' : Tuple.sort φ.weight ((Tuple.sort φ.weight).symm i) = i :=
-    (Tuple.sort φ.weight).apply_symm_apply i
-  rw [← hi'] at hi ⊢
-  exact H _ ((hw _).1 hi)
-
-/-- When the Morse index is `m`, the first `m` normalized coordinates of a vector vanish exactly
-when its coordinates of negative weight do. -/
-theorem take_normalizedCoord_eq_zero_iff {m : ℕ} (hm : manifoldMorseIndex 𝓘(ℝ, E) f x = m)
-    (hmE : m ≤ Module.finrank ℝ E) (v : E) :
-    EuclideanSpace.take hmE (φ.normalizedCoord v) = 0 ↔
-      ∀ i, φ.weight i < 0 → φ.coord v i = 0 := by
-  subst hm
-  rw [EuclideanSpace.take_eq_zero_iff, ← (Tuple.sort φ.weight).forall_congr_right
-    (q := fun i ↦ φ.weight i < 0 → φ.coord v i = 0)]
-  refine forall_congr' fun j ↦ ?_
-  rw [φ.weight_sort_apply, normalizedCoord_apply, mul_eq_zero, inv_eq_zero,
-    or_iff_right (by positivity)]
-  split_ifs with hj <;> simp [hj]
 
 /-- **The descending cell in normalized coordinates.** If the closed ball of radius `r ≥ 0` in
 the coordinates of negative weight lies in the target of the Morse chart, its image under the
