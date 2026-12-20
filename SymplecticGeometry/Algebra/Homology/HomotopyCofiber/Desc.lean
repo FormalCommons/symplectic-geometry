@@ -109,10 +109,7 @@ theorem desc_congr {K : HomologicalComplex C c} {ψ ψ' : G ⟶ K} (H : Homotopy
     (H' : Homotopy (φ ≫ ψ') 0) (hψ : ψ = ψ') (hH : H.hom = H'.hom) :
     desc φ ψ H = desc φ ψ' H' := by
   subst hψ
-  obtain ⟨_, _, _⟩ := H
-  obtain ⟨_, _, _⟩ := H'
-  cases hH
-  rfl
+  rw [Homotopy.ext hH]
 
 end HomologicalComplex.homotopyCofiber
 
