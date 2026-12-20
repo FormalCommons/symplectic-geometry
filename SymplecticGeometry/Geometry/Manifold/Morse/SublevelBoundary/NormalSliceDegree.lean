@@ -243,46 +243,17 @@ theorem normalSliceMap_diskBoundary_eq_localDegree_smul :
           m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
             localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
               ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
-  set W := D.preimageStableDiscNeighborhoodOpens q g
-  set R := ModuleCat.of ℤ (ULift.{u} ℤ)
-  -- The local-degree formula, with the zero set of `ν_q ∘ g` in `∂Dᵐ⁺¹` written as any set `T`
-  -- equal to it: the excision in it depends on proofs about that set.
-  have h : ∀ (T : Set (TopCat.diskBoundary.{u} (m + 1)))
-      (_ : ULift.down ⁻¹' (Subtype.val '' (D.preimageNormalMap q g ⁻¹' {0})) = T)
-      (h₁ : ULift.map Subtype.val ⁻¹' T = ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0}))
-      (h₂ : IsClosed T) (h₃ : T ⊆ range (ULift.map ((↑) : W → _))),
-      localHomologyMap R
-          (⟨fun x ↦ LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m)) (D.preimageNormalMap q g x.down),
-              by fun_prop⟩ : C(ULift.{u} W, EuclideanSpace ℝ (ULift.{u} (Fin m))))
-          (S := ULift.down ⁻¹' (D.preimageNormalMap q g ⁻¹' {0})) (T := {0})
-          (fun x hx ↦ by simpa using hx) m
-        ((localHomologyIsoOfIsOpenEmbeddingOfPreimage R W.isOpenEmbedding'.uliftMap h₁ h₂ h₃
-            m).inv
-          ((TopPair.ofSubset Tᶜ).singularHomologyπ R m
-            (((diskBoundaryPair.{u} (m + 1)).singularHomologyδ R (m + 1) m)
-              (diskFundamentalClass.{u} (m + 1))))) =
-        ((diskBoundarySphereOrientation m).comap W.isOpenEmbedding').localDegree
-            (HomologicalOrientation.euclideanSpace m) finrank_euclideanSpace_fin
-            (D.preimageNormalMap q g) 0 •
-          TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-              (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))).toLinearIsometry.uliftComplZeroPairHom
-            m (ULift.up.{u} (HomologicalOrientation.euclideanSpace m 0 :
-              localHomology (A := ModuleCat.{0} ℤ) (ModuleCat.of ℤ (ULift.{0} ℤ))
-                ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
-    rintro T rfl _ _ _
-    exact localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul _ _
-      (D.isCompact_preimageNormalMap_preimage_zero q g)
   rw [normalSliceMap_singularHomologyπ_diskBoundary]
-  refine Eq.trans ?_ (h _
-    (congrArg (ULift.down ⁻¹' ·) (D.image_preimageNormalMap_preimage_zero q g))
+  refine Eq.trans ?_ (localHomologyMap_singularHomologyδ_diskFundamentalClass_eq_localDegree_smul
+    _ _ (D.isCompact_preimageNormalMap_preimage_zero q g)
     (D.preimage_uliftMap_preimage_stableDisc q g)
     ((((D.isClosed_stableDisc q).preimage continuous_subtypeVal).preimage
       (g.hom.continuous.comp continuous_uliftUp)).preimage continuous_uliftDown)
     (fun x hx ↦ ⟨ULift.up ⟨x.down, (D.mem_preimageStableDiscNeighborhoodOpens_iff q g).2
       (D.stableDisc_subset_stableDiscNeighborhood q hx)⟩, rfl⟩))
   exact ConcreteCategory.congr_hom
-    (D.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq q g R) _
+    (D.preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq q g
+      (ModuleCat.of ℤ (ULift.{u} ℤ))) _
 
 variable [CompactSpace M] (hX : IsAdaptedPseudoGradient f X) {p : criticalPoints 𝓘(ℝ, E) f}
   (hk : m + 1 ≤ Module.finrank ℝ E) (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = m + 1) {δ : ℝ}
