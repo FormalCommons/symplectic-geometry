@@ -61,6 +61,10 @@ positive: on the zero space, `‖T⁻¹‖₊⁻¹ = 0`.
 * `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_one_comp_symm`: the time-one map
   in the box chart satisfies the box estimates of the λ-lemma in Lipschitz form
   (`ContDiffAt.exists_box_estimates`), with constants chosen from a slope bound.
+* `SymplecticGeometry.exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm`: the same for
+  the time-`(-1)` map, with the two factors exchanged. It is the previous result for `-f`, whose
+  negative gradient flow is that of `f` reversed, with chart derivative `-A` and projection
+  `1 - P`; it needs the Morse index of `c` to be less than `finrank ℝ E`.
 
 ## References
 
@@ -318,6 +322,92 @@ theorem exists_box_estimates_comp_negGradientFlow_one_comp_symm
       hs hu hq hcq hqc hqd hρ hr hPq Eₛ Eᵤ hEₛ hEᵤ
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   exact ⟨F, hF, T, hTA, hFc.exists_box_estimates hFd hFs hFu hS hT⟩
+
+/-- **The box estimates of the λ-lemma for the time-`(-1)` map of the negative gradient flow in
+the box chart, with the factors exchanged.** With the hypotheses and notation of
+`exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm`, except that the Morse index of
+`c` is less than `finrank ℝ E` instead of positive, let `F : Eᵤ × Eₛ → Eᵤ × Eₛ` be the time-`(-1)`
+map `q ∘ φ (-1) ∘ q.symm` read on the images `Eᵤ` and `Eₛ` of the kernel and the range of `P` in
+the tangent space at `c`, with the norm of the metric at `c`, and `S` the restriction of
+`ι ∘ exp (-A) ∘ ι⁻¹` to `Eₛ`. For every slope bound `σ` there are constants `k < 1 < m`, `ε` and
+`L ≥ σ` with `m + ε (1 + L) ≤ ‖S⁻¹‖₊⁻¹` and `k L + ε ≤ m L`, and `r₀ > 0`, such that on every box
+of radius `0 < r ≤ r₀`, `F` satisfies the box estimates
+`SymplecticGeometry.SlabBoxEstimates F r k ε S`. These are the estimates on the time-`(-1)` map
+that `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith` takes, with `B = S`. -/
+theorem exists_box_estimates_comp_negGradientFlow_neg_one_comp_symm
+    (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {n : ℕ} (hn : 1 ≤ n)
+    (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {c : M}
+    (hc : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f c)
+    (hind : manifoldMorseIndex 𝓘(ℝ, E) f c < Module.finrank ℝ E) {A P : E →L[ℝ] E}
+    (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+      (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) c)
+    (hP : IsIdempotentElem P) (hAP : Commute A P) {K α : ℝ} (hα : 0 < α)
+    (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
+    (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
+    {q : OpenPartialHomeomorph M E} (hq : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
+    (hcq : c ∈ q.source) (hqc : q c = 0)
+    (hqd : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) c).symm) (ContinuousLinearMap.id ℝ E)
+      (extChartAt 𝓘(ℝ, E) c c))
+    {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r)
+    (hPq : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        z ∈ range P) ∧
+      ((∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        P z = 0)) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∀ (Eₛ Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)),
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _) →
+      ∃ F : Eᵤ × Eₛ → Eᵤ × Eₛ,
+        (∀ x : Eₛ, ∀ y : Eᵤ, ((F (y, x)).1 : TangentSpace 𝓘(ℝ, E) c) + (F (y, x)).2 =
+          (tangentSpaceCastModel 𝓘(ℝ, E) c).symm ((q ∘ negGradientFlow g hf (-1) ∘ q.symm)
+            (tangentSpaceCastModel 𝓘(ℝ, E) c ((x : TangentSpace 𝓘(ℝ, E) c) + y)))) ∧
+        ∃ S : Eₛ ≃L[ℝ] Eₛ,
+          (∀ x : Eₛ, (S x : TangentSpace 𝓘(ℝ, E) c) =
+            (tangentSpaceCastModel 𝓘(ℝ, E) c).symm
+              (exp (-A) (tangentSpaceCastModel 𝓘(ℝ, E) c x))) ∧
+          ∀ σ : ℝ≥0, ∃ k m ε L : ℝ≥0, k < 1 ∧ 1 < m ∧ σ ≤ L ∧
+            m + ε * (1 + L) ≤ ‖(S.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ ∧ k * L + ε ≤ m * L ∧
+            ∃ r₀ > 0, ∀ r ∈ Ioc 0 r₀, SlabBoxEstimates F r k ε S := by
+  intro Eₛ Eᵤ hEₛ hEᵤ
+  obtain ⟨hA', hQ, hAQ, hs', hu'⟩ :=
+    vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
+  have hind' : 0 < manifoldMorseIndex 𝓘(ℝ, E) (-f) c := by
+    have := hc.manifoldMorseIndex_neg_add_manifoldMorseIndex_eq_finrank
+    omega
+  -- The negative gradient flow of `-f` is the flow of `f` reversed.
+  have hflow (t : ℝ) (x : M) : negGradientFlow g hf.neg t x = negGradientFlow g hf (-t) x := by
+    rw [negGradientFlow_neg hf hf.neg, Flow.reverse_apply]
+  -- The range of `1 - P` is the kernel of `P`, and its kernel the range of `P`.
+  have hPl := ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP
+  have hker : LinearMap.ker (P : E →ₗ[ℝ] E) =
+      LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
+    rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one]
+    exact LinearMap.IsIdempotentElem.ker_eq_range_one_sub hPl
+  have hran : LinearMap.range (P : E →ₗ[ℝ] E) =
+      LinearMap.ker ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) := by
+    rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one]
+    exact LinearMap.IsIdempotentElem.range_eq_ker_one_sub hPl
+  -- The box-chart property of `q` for `-f` and `1 - P` is that for `f` and `P`, halves exchanged.
+  have hPq' : ∀ z ∈ closedBall (0 : E) ρ,
+      ((∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        z ∈ range (1 - P : E →L[ℝ] E)) ∧
+      ((∀ t, t ≤ 0 → negGradientFlow g hf.neg t (q.symm z) ∈ q.symm '' closedBall 0 r) ↔
+        (1 - P : E →L[ℝ] E) z = 0) := fun z hz ↦ by
+    have h₁ : z ∈ range (1 - P : E →L[ℝ] E) ↔ P z = 0 := by
+      simpa using (SetLike.ext_iff.1 hker z).symm
+    have h₂ : (1 - P : E →L[ℝ] E) z = 0 ↔ z ∈ range P := by
+      simpa using (SetLike.ext_iff.1 hran z).symm
+    simp only [hflow]
+    rw [h₁, h₂, ← (hPq z hz).1, ← (hPq z hz).2]
+    exact ⟨⟨fun h t ht ↦ by simpa using h (-t) (by linarith), fun h t ht ↦ h (-t) (by linarith)⟩,
+      ⟨fun h t ht ↦ by simpa using h (-t) (by linarith), fun h t ht ↦ h (-t) (by linarith)⟩⟩
+  obtain ⟨F, hF, S, hSA, hest⟩ :=
+    exists_box_estimates_comp_negGradientFlow_one_comp_symm g hf.neg hn hfn.neg hc.neg hind' hA'
+      hQ hAQ hα hs' hu' hq hcq hqc hqd hρ hr hPq' Eᵤ Eₛ (hker ▸ hEᵤ) (hran ▸ hEₛ)
+  refine ⟨F, fun x y ↦ ?_, S, hSA, hest⟩
+  rw [hF, add_comm (y : TangentSpace 𝓘(ℝ, E) c)]
+  simp only [Function.comp_apply, hflow]
 
 end SymplecticGeometry
 
