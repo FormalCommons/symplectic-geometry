@@ -315,8 +315,11 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   `fiberHomeomorph_symm_mem_nodeSet_iff` (the node locus meets the fibre
   in the image of the nodes).
 - `TreeCurve.forget_fiberHomeomorph` (decision 5).
-- `isOpenMap_proj_restrict_nodeLocusCompl` and
-  `isOpen_setOfPred_forget_injective` (decision 6).
+- `isOpen_setOfPred_forget_injective` (decision 6).
+
+### `ProjOpen.lean`
+
+- `isOpenMap_proj_restrict_nodeLocusCompl` (decision 6).
 
 ## What the part uses
 
@@ -351,7 +354,7 @@ curves*. Sizes are estimates.
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
 | 6 | Forgetting marks on trees and the contraction map | `Forget.lean` | 2, 3 | 300 |
 | 7 | The fibres of the universal curve | `UniversalCurve.lean` | 5, 6 | 400 |
-| 8 | Openness of the projection off the nodes and of the locus where nothing is contracted | `UniversalCurve.lean` | 7 | 350 |
+| 8 | Openness of the projection off the nodes and of the locus where nothing is contracted | `UniversalCurve.lean`, `ProjOpen.lean` | 7 | 350 |
 
 Issue 1 can start at once; issues 3 and 4 can run side by side once
 issue 2 is merged, and issue 6 once issue 3 is.
