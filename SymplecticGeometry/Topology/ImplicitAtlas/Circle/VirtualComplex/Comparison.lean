@@ -514,6 +514,7 @@ def deformationBoundaryCirclePairForgetIso (K' : Compacts (TopCat.of X)) (hK' : 
     (fun _ ↦ TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
       (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _) fun p ↦ by
         rw [ImplicitAtlasWithBoundary.boundarySupportHom_apply, hK']
+        -- The two sides differ only in how the points of `∂ₓD` are typed.
         exact Iff.rfl)
     fun {x y} g ↦ by
       obtain rfl : x = SingleObj.star _ := rfl
