@@ -23,10 +23,11 @@ inclusion `TauCeti.diskBoundaryPairToComplZero.{u} m` into `(ℝᵐ, ℝᵐ ∖ 
 This file shows that the two agree, with sign `+1` in every dimension `m`, including `m = 0`
 (`TauCeti.singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass`): the disk
 generator is the local orientation at `0`, carried to universe `u` by
-`LinearIsometry.uliftComplZeroHomologyMap`, the comparison of relative singular homology across
-universes `TopPair.uliftSingularHomologyIso` followed by the map of pairs of the linear isometry
-`EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (ULift.{u} (Fin m))` that relabels the coordinates
-and by the change of coefficients from `ULift.{u} (ULift.{0} ℤ)` to `ULift.{u} ℤ`.
+`TopPair.uliftSingularHomologyMap` of the map of pairs of the linear isometry
+`EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (ULift.{u} (Fin m))` that relabels the coordinates:
+the comparison of relative singular homology across universes `TopPair.uliftSingularHomologyIso`,
+followed by the map of pairs and by the change of coefficients from `ULift.{u} (ULift.{0} ℤ)` to
+`ULift.{u} ℤ`.
 
 The proof puts together three comparisons, each with sign `+1`:
 
@@ -40,11 +41,12 @@ The proof puts together three comparisons, each with sign `+1`:
 * `TauCeti.HomologicalOrientation.coe_euclideanSpace_succ_apply_zero` and
   `TauCeti.HomologicalOrientation.coe_euclideanSpace_zero_apply_zero` identify the local
   orientation at `0` with the standard generator, relabelled, and with the class of the point `0`;
-* `TauCeti.uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv`
-  and `LinearIsometry.uliftComplZeroHomologyMap_up_localHomologyPointClass_apply` carry the
+* `TauCeti.uliftSingularHomologyMap_up_stdULiftLocalHomologyIso_inv`
+  and `LinearIsometry.uliftSingularHomologyMap_up_localHomologyPointClass_apply` carry the
   standard generator and the class of the point `0` across universes; in dimension `n + 1`,
-  `LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap`
-  absorbs the relabelling of the coordinates into the isometry.
+  `TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap` and
+  `LinearIsometry.uliftFunctor_map_complZeroPairIso_hom_comp_uliftComplZeroPairHom` absorb the
+  relabelling of the coordinates into the isometry.
 
 ## Main results
 
@@ -119,59 +121,65 @@ instance isIso_singularHomologyMap_diskBoundaryPairToComplZero {C : Type*} [Cate
   infer_instance
 
 /-- In dimension `0`, the local orientation at `0` of `euclideanSpace 0`, carried to universe `u`
-by `LinearIsometry.uliftComplZeroHomologyMap`, is the class of the point `0`. -/
-private theorem uliftComplZeroHomologyMap_euclideanSpace_zero :
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-        (Equiv.ulift.symm : Fin 0 ≃ ULift.{u} (Fin 0))).toLinearIsometry.uliftComplZeroHomologyMap 0
+by `TopPair.uliftSingularHomologyMap`, is the class of the point `0`. -/
+private theorem uliftSingularHomologyMap_euclideanSpace_zero :
+    TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+        (Equiv.ulift.symm : Fin 0 ≃ ULift.{u} (Fin 0))).toLinearIsometry.uliftComplZeroPairHom 0
         (ULift.up.{u} (euclideanSpace 0 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin 0))) 0)) =
       localHomologyPointClass (ModuleCat.of ℤ (ULift.{u} ℤ))
         ({0} : Set (EuclideanSpace ℝ (ULift.{u} (Fin 0)))) 0 (ULift.up 1) := by
   rw [coe_euclideanSpace_zero_apply_zero]
-  exact LinearIsometry.uliftComplZeroHomologyMap_up_localHomologyPointClass_apply _
+  exact LinearIsometry.uliftSingularHomologyMap_up_localHomologyPointClass_apply _
 
 /-- In dimension `n + 1`, the local orientation at `0` of `euclideanSpace (n + 1)`, carried to
-universe `u` by `LinearIsometry.uliftComplZeroHomologyMap`, is the generator of Tau Ceti's
+universe `u` by `TopPair.uliftSingularHomologyMap`, is the generator of Tau Ceti's
 standard local orientation `stdULiftLocalHomologyIso` at `1`. -/
-private theorem uliftComplZeroHomologyMap_euclideanSpace_succ (n : ℕ) :
-    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+private theorem uliftSingularHomologyMap_euclideanSpace_succ (n : ℕ) :
+    TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
         (Equiv.ulift.symm : Fin (n + 1) ≃ ULift.{u} (Fin (n + 1)))
-        ).toLinearIsometry.uliftComplZeroHomologyMap (n + 1)
+        ).toLinearIsometry.uliftComplZeroPairHom (n + 1)
         (ULift.up.{u} (euclideanSpace (n + 1) 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin (n + 1))))
           (n + 1))) =
       (stdULiftLocalHomologyIso.{u} (ModuleCat.of ℤ (ULift.{u} ℤ)) n).inv (ULift.up 1) := by
   rw [coe_euclideanSpace_succ_apply_zero n]
+  have h := TopPair.map_singularHomologyMap_comp_uliftSingularHomologyMap (k := ℤ)
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.ulift : ULift.{0} (Fin (n + 1)) ≃ Fin (n + 1))
+      ).toContinuousLinearEquiv.complZeroPairIso.hom
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+      (Equiv.ulift.symm : Fin (n + 1) ≃ ULift.{u} (Fin (n + 1)))
+      ).toLinearIsometry.uliftComplZeroPairHom (n + 1)
+  rw [LinearIsometry.uliftFunctor_map_complZeroPairIso_hom_comp_uliftComplZeroPairHom _ _
+    (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ (Equiv.ulift.trans Equiv.ulift.symm :
+      ULift.{0} (Fin (n + 1)) ≃ ULift.{u} (Fin (n + 1)))).toLinearIsometry
+    (fun x ↦ PiLp.ext fun i ↦ by simp)] at h
   -- The universe lift of a linear map acts on `ULift.up x` as the map on `x`, by definition, so
   -- the steps are composed as terms.
-  exact (ConcreteCategory.congr_hom
-    (LinearIsometry.map_singularHomologyMap_complZeroPairIso_hom_comp_uliftComplZeroHomologyMap
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
-        (Equiv.ulift : ULift.{0} (Fin (n + 1)) ≃ Fin (n + 1))).toContinuousLinearEquiv _ _
-      (fun x ↦ PiLp.ext fun i ↦ by simp) (n + 1)) _).trans
-    (uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv.{0, u} n)
+  exact (ConcreteCategory.congr_hom h _).trans
+    (uliftSingularHomologyMap_up_stdULiftLocalHomologyIso_inv.{0, u} n)
 /-- **The disk generator of `Hₘ(ℝᵐ, ℝᵐ ∖ {0})` is the standard local orientation at `0`.** For
 every `m` and every universe `u`, the image of the fundamental class of the disk pair
 `(Dᵐ, Sᵐ⁻¹)` in `Hₘ(ℝᵐ, ℝᵐ ∖ {0}; ULift.{u} ℤ)`, for `ℝᵐ = EuclideanSpace ℝ (ULift.{u} (Fin m))`,
 is the local orientation at `0` of the standard homological orientation
 `HomologicalOrientation.euclideanSpace m` of `EuclideanSpace ℝ (Fin m)`, carried to universe `u`
-by the map `LinearIsometry.uliftComplZeroHomologyMap` of the linear isometry that relabels the
-coordinates by `Equiv.ulift.symm`. The sign is `+1`. -/
+by the map `TopPair.uliftSingularHomologyMap` of the map of pairs of the linear isometry that
+relabels the coordinates by `Equiv.ulift.symm`. The sign is `+1`. -/
 theorem singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass (m : ℕ) :
     TopPair.singularHomologyMap (diskBoundaryPairToComplZero.{u} m)
         (ModuleCat.of ℤ (ULift.{u} ℤ)) m (diskFundamentalClass.{u} m) =
-      (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
+      TopPair.uliftSingularHomologyMap (LinearIsometryEquiv.piLpCongrLeft 2 ℝ ℝ
           (Equiv.ulift.symm : Fin m ≃ ULift.{u} (Fin m))
-          ).toLinearIsometry.uliftComplZeroHomologyMap m
+          ).toLinearIsometry.uliftComplZeroPairHom m
         (ULift.up.{u} (euclideanSpace m 0 : localHomology (A := ModuleCat.{0} ℤ)
           (ModuleCat.of ℤ (ULift.{0} ℤ)) ({0} : Set (EuclideanSpace ℝ (Fin m))) m)) := by
   cases m with
   | zero =>
     rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_zero,
-      uliftComplZeroHomologyMap_euclideanSpace_zero]
+      uliftSingularHomologyMap_euclideanSpace_zero]
   | succ n =>
     rw [singularHomologyMap_diskBoundaryPairToComplZero_diskFundamentalClass_succ,
-      uliftComplZeroHomologyMap_euclideanSpace_succ]
+      uliftSingularHomologyMap_euclideanSpace_succ]
 
 end TauCeti
 
