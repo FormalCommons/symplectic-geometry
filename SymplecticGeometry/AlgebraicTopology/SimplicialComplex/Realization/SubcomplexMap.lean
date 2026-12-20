@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.CWSubcomplex
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Map
 import SymplecticGeometry.Topology.CWComplex.Subcomplex
 import TauCeti.AlgebraicTopology.SimplicialComplex.Maps
@@ -28,7 +29,7 @@ restricted map and shows that it is cellular, both for the absolute CW structure
 * `AbstractSimplicialComplex.mapsTo_realizationMap_realizationSubcomplex`: `|f|` maps the
   polyhedron of `M` into the polyhedron of `M'`.
 * `AbstractSimplicialComplex.realizationSubcomplexMap f hM`: the restricted map, as a morphism
-  of topological spaces.
+  of topological spaces, built from `f.polyhedronMap hM`.
 * `AbstractSimplicialComplex.realizationSubcomplexMap_comp_inclusion`: followed by the inclusion
   of the polyhedron of `M'` into `|K'|`, it is the inclusion of the polyhedron of `M` followed
   by `|f|`.
@@ -69,12 +70,13 @@ theorem mapsTo_realizationMap_realizationSubcomplex (hM : M.map f ≤ M') :
       (realizationSubcomplex K' M' : Set (Realization K')) := by
   intro x hx
   rw [SetLike.mem_coe, mem_realizationSubcomplex] at hx
-  rw [SetLike.mem_coe, mem_realizationSubcomplex,
-    TauCeti.PreAbstractSimplicialComplex.SimplicialMap.support_realizationMap]
-  exact (PreAbstractSimplicialComplex.SimplicialMap.map_le_iff f).mp hM hx
+  simpa only [SetLike.mem_coe, mem_realizationSubcomplex,
+    PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply] using
+    (f.polyhedronMap hM ⟨x, hx⟩).property
 
 /-- For `M.map f ≤ M'`, the restriction of the realization of the simplicial map `f` to a map
-from the polyhedron of `M` in `|K|` to the polyhedron of `M'` in `|K'|`. -/
+from the polyhedron of `M` in `|K|` to the polyhedron of `M'` in `|K'|`: the map of polyhedra
+`f.polyhedronMap hM`, as a morphism between the polyhedra viewed as CW subcomplexes. -/
 def realizationSubcomplexMap (hM : M.map f ≤ M') :
     letI := realizationCWComplex K
     letI := realizationCWComplex K'
@@ -82,8 +84,22 @@ def realizationSubcomplexMap (hM : M.map f ≤ M') :
       TopCat.of (realizationSubcomplex K' M' : Set (Realization K')) :=
   letI := realizationCWComplex K
   letI := realizationCWComplex K'
-  TopCat.ofHom ⟨(mapsTo_realizationMap_realizationSubcomplex f hM).restrict _ _ _,
-    f.realizationMap.continuous.restrict (mapsTo_realizationMap_realizationSubcomplex f hM)⟩
+  TopCat.ofHom <|
+    (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K') M').ge).comp <|
+      (f.polyhedronMap hM).comp
+        (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K) M).le)
+
+/-- The restricted map `realizationSubcomplexMap f hM` is the map of polyhedra
+`f.polyhedronMap hM`, read through the equalities of the carriers of the subcomplexes with the
+sets of points whose support lies in `M` and in `M'`. -/
+theorem realizationSubcomplexMap_def (hM : M.map f ≤ M') :
+    letI := realizationCWComplex K
+    letI := realizationCWComplex K'
+    realizationSubcomplexMap f hM = TopCat.ofHom
+      ((ContinuousMap.inclusion (coe_realizationSubcomplex (K := K') M').ge).comp <|
+        (f.polyhedronMap hM).comp
+          (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K) M).le)) :=
+  (rfl)
 
 /-- The restricted map `realizationSubcomplexMap f hM` sends a point of the polyhedron of `M` to
 its image under the realization of `f`. -/
@@ -91,8 +107,11 @@ theorem coe_realizationSubcomplexMap_apply (hM : M.map f ≤ M')
     (x : letI := realizationCWComplex K; (realizationSubcomplex K M : Set (Realization K))) :
     letI := realizationCWComplex K
     letI := realizationCWComplex K'
-    (realizationSubcomplexMap f hM x : Realization K') = f.realizationMap x :=
-  (rfl)
+    (realizationSubcomplexMap f hM x : Realization K') = f.realizationMap x := by
+  rw [realizationSubcomplexMap_def, TopCat.ofHom_apply, ContinuousMap.comp_apply,
+    ContinuousMap.comp_apply, ContinuousMap.inclusion_apply_coe,
+    PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply,
+    ContinuousMap.inclusion_apply_coe]
 
 /-- The restricted map `realizationSubcomplexMap f hM` followed by the inclusion of the polyhedron
 of `M'` into `|K'|` is the inclusion of the polyhedron of `M` into `|K|` followed by the
@@ -123,7 +142,7 @@ theorem isCellular_realizationSubcomplexMap (hM : M.map f ≤ M') :
   have hx' := (RelCWComplex.coe_skeletonLT_subcomplex (realizationSubcomplex K M) n).subset hx
   rw [mem_ofPred_eq, ← SetLike.mem_coe, RelCWComplex.coe_skeletonLT_subcomplex,
     coe_realizationSubcomplexMap_apply]
-  exact ⟨(realizationSubcomplexMap f hM x).property,
+  exact ⟨mapsTo_realizationMap_realizationSubcomplex f hM x.property,
     f.mapsTo_realizationMap_skeletonLT n hx'.2⟩
 
 variable {L : PreAbstractSimplicialComplex ι} {L' : PreAbstractSimplicialComplex κ}
@@ -142,7 +161,9 @@ theorem isCellular_realizationSubcomplexMap_relCWComplex (h : L ≤ M) (h' : L' 
   letI := realizationCWComplex K'
   RelCWComplex.Subcomplex.isCellular_relCWComplex (realizationSubcomplexOfLE K h)
     (realizationSubcomplexOfLE K' h') (isCellular_realizationSubcomplexMap f hM)
-    fun _ hx ↦ mapsTo_realizationMap_realizationSubcomplex f hL hx
+    fun x hx ↦ by
+      rw [← SetLike.mem_coe, coe_realizationSubcomplexOfLE, coe_realizationSubcomplexMap_apply]
+      exact mapsTo_realizationMap_realizationSubcomplex f hL hx
 
 end AbstractSimplicialComplex
 
