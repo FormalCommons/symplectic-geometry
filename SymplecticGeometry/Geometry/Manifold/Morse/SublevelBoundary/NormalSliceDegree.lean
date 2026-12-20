@@ -144,6 +144,16 @@ private theorem preimageStableDiscNeighborhoodOpensPairMap_fst_apply
   rw [preimageStableDiscNeighborhoodOpensPairMap]
   exact congrArg Subtype.val (ofSubsetMap_fst_apply (TopCat.ofHom _) _ x)
 
+/-- Followed by the excision map into `(∂Dᵐ⁺¹, ∂Dᵐ⁺¹ ∖ g⁻¹(S_q))`, the map of pairs
+`(ULift W, ULift W ∖ K) ⟶ (g⁻¹(V_q), g⁻¹(V_q) ∖ g⁻¹(S_q))` is the inclusion of `ULift W`. -/
+private theorem preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_apply
+    (x : ULift.{u} (D.preimageStableDiscNeighborhoodOpens q g)) :
+    Hom.fst (D.preimageStableDiscNeighborhoodOpensPairMap q g ≫
+        excisionMap (g ⁻¹' ((↑) ⁻¹' D.stableDiscNeighborhood q))
+          (g ⁻¹' ((↑) ⁻¹' D.stableDisc q))ᶜ) x = ULift.up x.down.val := by
+  rw [Hom.fst_comp, ConcreteCategory.comp_apply, excisionMap_fst_apply,
+    preimageStableDiscNeighborhoodOpensPairMap_fst_apply]
+
 variable [T2Space M]
 
 /-- The zeros of `ν_q ∘ g` on `g⁻¹(V_q)` form a compact set. -/
@@ -191,11 +201,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
             (g ⁻¹' ((↑) ⁻¹' D.stableDiscNeighborhood q)) (g ⁻¹' ((↑) ⁻¹' D.stableDisc q))ᶜ) _
         (by
           ext x
-          refine (ofSubsetMap_fst_apply _ _ x).trans ?_
-          refine Eq.trans ?_ (ConcreteCategory.congr_hom (Hom.fst_comp _ _) x).symm
-          refine Eq.trans ?_ (ConcreteCategory.comp_apply _ _ x).symm
-          refine Eq.trans ?_ (excisionMap_fst_apply _ _ _).symm
-          exact (D.preimageStableDiscNeighborhoodOpensPairMap_fst_apply q g x).symm))))) _) ?_
+          exact (ofSubsetMap_fst_apply _ _ x).trans <|
+            (D.preimageStableDiscNeighborhoodOpensPairMap_comp_excisionMap_fst_apply q g x).symm
+        ))))) _) ?_
   refine (eq_whisker (TopPair.singularHomologyMap_comp _ _ _ _) _).trans <|
     (Category.assoc _ _ _).trans <| (whisker_eq _ ((eq_whisker
       (D.preimageStableDiscExcisionIso_hom q R g m).symm _).trans
@@ -205,11 +213,9 @@ theorem preimageStableDiscExcisionIso_inv_comp_singularHomologyMap_eq :
   refine congrArg (TopPair.singularHomologyMap · R m) (hom_ext_of_fst _ ?_)
   ext x
   refine PiLp.ext fun j ↦ ?_
-  -- The spaces of these pairs agree with those of the lemmas only up to unfolding
-  -- `TopCat.diskBoundary` and `TopCat.of`, so they are rewritten up to that unfolding.
-  erw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
-    negativeCoordPairMap_fst_apply_ofLp, ofSubsetMap_fst_apply, ofSubsetMap_fst_apply,
-    preimageStableDiscPairMap_def, interPairMap_fst_apply]
+  rw [Hom.fst_comp, Hom.fst_comp, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply,
+    negativeCoordPairMap_fst_apply_ofLp, preimageStableDiscPairMap_fst_apply,
+    preimageStableDiscNeighborhoodOpensPairMap_fst_apply]
   simp
 
 variable [IsManifold 𝓘(ℝ, E) ∞ M] (hfs : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) ∞ f)
