@@ -13,6 +13,7 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import TauCeti.Analysis.InnerProductSpace.Orientation
 public import TauCeti.Geometry.Manifold.Instances.Sphere
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.LinearAlgebra.Alternating.Uncurry.Fin
 import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 import TauCeti.Geometry.Manifold.Immersion.Differential
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
@@ -58,6 +59,17 @@ the standard basis to that orthonormal basis
 basis of `E` (`volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`); for
 `E = ℝⁿ⁺²` with its standard orientation, the matrix with these columns has positive
 determinant (`det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos`).
+
+In these coordinates, the radial map `(u, s) ↦ (1 - s) • ψ u` of the sphere times a depth `s`,
+with `ψ` the inverse of the chart read in `E`, has at `(0, t)` the derivative
+`(v, r) ↦ (1 - t) • T v - r • w` (`hasFDerivAt_one_sub_smul_coe_orientedStereographic_symm`).
+For `c > 0`, the vectors `c • T e₀, …, c • T eₙ, -w` form a basis of sign `(-1) ^ n`
+(`neg_one_pow_mul_volumeForm_snoc_smul_fderiv_coe_comp_orientedStereographic_symm_pos`): `w` moves
+from the front to the end, which costs `(-1) ^ (n + 1)` by Mathlib's
+`AlternatingMap.map_insertNth`, and is replaced by `-w`. For `E = ℝⁿ⁺²` and `t < 1`, read
+through an identification `ℝⁿ⁺¹ × ℝ ≃ ℝⁿ⁺²` that puts the depth last, this derivative has
+determinant of sign `(-1) ^ n`
+(`neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos`).
 -/
 
 public section
@@ -290,6 +302,12 @@ theorem orientedStereographic_apply_self : orientedStereographic o w w = 0 := by
     stereographic_neg_apply, Homeomorph.toOpenPartialHomeomorph_apply,
     LinearIsometryEquiv.coe_toHomeomorph, map_zero]
 
+/-- The inverse of the oriented stereographic chart at `w` sends the centre `0` back to `w`. -/
+@[simp]
+theorem orientedStereographic_symm_zero : (orientedStereographic o w).symm 0 = w := by
+  rw [← orientedStereographic_apply_self o w,
+    (orientedStereographic o w).left_inv (mem_orientedStereographic_source o w)]
+
 /-- Read in `E`, the inverse of `orientedStereographic o w` is the inverse `stereoInvFunAux` of
 stereographic projection from `-w`, precomposed with the linear isometry of `ℝⁿ⁺¹` onto `w^⊥`
 given by `orientedStereographicBasis o w`. It is defined on all of `ℝⁿ⁺¹`. -/
@@ -345,6 +363,58 @@ theorem volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos :
   simp_rw [fderiv_coe_comp_orientedStereographic_symm_single]
   exact volumeForm_finCons_orientedStereographicBasis_pos o w
 
+/-- **Radial map in the oriented stereographic chart.** In the coordinates `u` of
+`orientedStereographic o w` on the sphere and a depth `s`, the radial map
+`(u, s) ↦ (1 - s) • ψ u`, with `ψ` the inverse of the chart read in `E`, has at `(0, t)` the
+derivative `(v, r) ↦ (1 - t) • T v - r • w`, where `T` is the derivative of `ψ` at `0`. -/
+theorem hasFDerivAt_one_sub_smul_coe_orientedStereographic_symm (t : ℝ) :
+    HasFDerivAt (fun p : EuclideanSpace ℝ (Fin (n + 1)) × ℝ ↦
+        (1 - p.2) • ((orientedStereographic o w).symm p.1 : E))
+      ((1 - t) • (fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) 0
+          ∘L ContinuousLinearMap.fst ℝ _ ℝ) -
+        (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin (n + 1))) ℝ).smulRight (w : E))
+      (0, t) := by
+  have hψ := hasFDerivAt_coe_comp_orientedStereographic_symm o w
+  rw [orientedStereographic_apply_self] at hψ
+  have h₁ : HasFDerivAt (fun p : EuclideanSpace ℝ (Fin (n + 1)) × ℝ ↦ 1 - p.2)
+      (-ContinuousLinearMap.snd ℝ _ ℝ) ((0 : EuclideanSpace ℝ (Fin (n + 1))), t) :=
+    hasFDerivAt_snd.const_sub 1
+  have h₂ := hψ.comp ((0 : EuclideanSpace ℝ (Fin (n + 1))), t) hasFDerivAt_fst
+  refine (h₁.smul h₂).congr_fderiv ?_
+  ext p <;> simp [hψ.fderiv, sub_eq_add_neg]
+
+/-- For the oriented stereographic chart at `w`, with `T` the derivative at `0` of its inverse
+read in `E`, and `c > 0`, the vectors `c • T e₀, …, c • T eₙ, -w` form a basis of `E` of sign
+`(-1) ^ n` for the orientation `o`: moving `w` from the front to the end costs `(-1) ^ (n + 1)`
+(Mathlib's `AlternatingMap.map_insertNth` at the last position), and replacing it by `-w` one
+more sign. -/
+theorem neg_one_pow_mul_volumeForm_snoc_smul_fderiv_coe_comp_orientedStereographic_symm_pos
+    {c : ℝ} (hc : 0 < c) :
+    0 < (-1) ^ n * o.volumeForm (Fin.snoc (fun k ↦ c •
+      fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) 0
+        (EuclideanSpace.single k 1)) (-(w : E))) := by
+  have h := volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos o w
+  rw [orientedStereographic_apply_self] at h
+  set T := fderiv ℝ (((↑) : sphere (0 : E) 1 → E) ∘ (orientedStereographic o w).symm) 0
+  have hv : (Matrix.vecCons (-(w : E)) fun k ↦ c • T (EuclideanSpace.single k 1) :
+      Fin (n + 1 + 1) → E) = fun i ↦ (Fin.cons (-1 : ℝ) (fun _ ↦ c) : Fin (n + 1 + 1) → ℝ) i •
+        (Fin.cons (w : E) fun k ↦ T (EuclideanSpace.single k 1) : Fin (n + 1 + 1) → E) i := by
+    funext i
+    refine Fin.cases ?_ (fun k ↦ ?_) i <;> simp
+  rw [← Fin.insertNth_last', AlternatingMap.map_insertNth, Fin.val_last, hv,
+    AlternatingMap.map_smul_univ, Fin.prod_univ_succ]
+  simp only [Fin.cons_zero, Fin.cons_succ, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    smul_eq_mul, zsmul_eq_mul]
+  have hsq : (-1 : ℝ) ^ n * (-1) ^ n = 1 := by rw [← mul_pow]; simp
+  have he : (-1 : ℝ) ^ n * (((-1 : ℤ) ^ (n + 1) : ℤ) * (-1 * c ^ (n + 1) *
+      o.volumeForm (Fin.cons (w : E) fun k ↦ T (EuclideanSpace.single k 1)))) =
+      c ^ (n + 1) * o.volumeForm (Fin.cons (w : E) fun k ↦ T (EuclideanSpace.single k 1)) := by
+    push_cast
+    linear_combination (c ^ (n + 1) *
+      o.volumeForm (Fin.cons (w : E) fun k ↦ T (EuclideanSpace.single k 1))) * hsq
+  rw [he]
+  exact mul_pos (pow_pos hc _) h
+
 end OrientedStereographic
 
 section EuclideanSpace
@@ -366,6 +436,51 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
         (EuclideanSpace.single k 1)) := by
   rw [← Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl]
   exact volumeForm_finCons_fderiv_coe_comp_orientedStereographic_symm_pos _ w
+
+/-- For the unit sphere of `ℝⁿ⁺²` with its standard orientation and a depth `t < 1`, the
+derivative `D (v, r) = (1 - t) • T v - r • w` at `(0, t)` of the radial map
+`(u, s) ↦ (1 - s) • ψ u` in the oriented stereographic chart at `w`
+(`hasFDerivAt_one_sub_smul_coe_orientedStereographic_symm`), read as an endomorphism of `ℝⁿ⁺²`
+through a continuous linear equivalence `L : ℝⁿ⁺¹ × ℝ ≃ ℝⁿ⁺²` that sends the standard basis of
+`ℝⁿ⁺¹` to the first `n + 1` standard basis vectors of `ℝⁿ⁺²` and `(0, 1)` to the last, has
+determinant of sign `(-1) ^ n`. -/
+theorem neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos {n : ℕ}
+    (w : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1) {t : ℝ} (ht : t < 1)
+    (L : (EuclideanSpace ℝ (Fin (n + 1)) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1 + 1)))
+    (hL : ∀ k, L (EuclideanSpace.single k 1, 0) = EuclideanSpace.single k.castSucc 1)
+    (hL' : L (0, 1) = EuclideanSpace.single (Fin.last _) 1) :
+    0 < (-1) ^ n * (((1 - t) • (fderiv ℝ
+        (((↑) : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
+            EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘
+          (orientedStereographic (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
+            w).symm) 0 ∘L ContinuousLinearMap.fst ℝ _ ℝ) -
+      (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin (n + 1))) ℝ).smulRight
+        (w : EuclideanSpace ℝ (Fin (n + 1 + 1)))) ∘L L.symm.toContinuousLinearMap).det := by
+  set e := (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis
+  set T := fderiv ℝ (((↑) : sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1 →
+    EuclideanSpace ℝ (Fin (n + 1 + 1))) ∘ (orientedStereographic e.orientation w).symm) 0
+  set D := (1 - t) • (T ∘L ContinuousLinearMap.fst ℝ _ ℝ) -
+    (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin (n + 1))) ℝ).smulRight
+      (w : EuclideanSpace ℝ (Fin (n + 1 + 1)))
+  -- The columns of `D ∘ L⁻¹` in the standard basis are `(1 - t) • T e₀, …, (1 - t) • T eₙ, -w`.
+  have hcols : ⇑(D ∘L L.symm.toContinuousLinearMap) ∘ ⇑e = Fin.snoc
+      (fun k ↦ (1 - t) • T (EuclideanSpace.single k 1))
+      (-(w : EuclideanSpace ℝ (Fin (n + 1 + 1)))) := by
+    funext i
+    refine Fin.lastCases ?_ (fun k ↦ ?_) i
+    · have h : L.symm (EuclideanSpace.single (Fin.last _) 1) = (0, 1) := by
+        rw [L.symm_apply_eq, hL']
+      simp [e, D, h]
+    · have h : L.symm (EuclideanSpace.single k.castSucc 1) = (EuclideanSpace.single k 1, 0) := by
+        rw [L.symm_apply_eq, hL]
+      simp [e, D, h]
+  have h := neg_one_pow_mul_volumeForm_snoc_smul_fderiv_coe_comp_orientedStereographic_symm_pos
+    e.orientation w (sub_pos.2 ht)
+  have hdet := e.det_comp
+    ((D ∘L L.symm.toContinuousLinearMap : _ →L[ℝ] _) : _ →ₗ[ℝ] EuclideanSpace ℝ (Fin (n + 1 + 1))) e
+  rw [ContinuousLinearMap.coe_coe, Basis.det_self, mul_one] at hdet
+  rwa [Orientation.volumeForm_robust _ (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ) rfl,
+    ← hcols, hdet] at h
 
 end EuclideanSpace
 

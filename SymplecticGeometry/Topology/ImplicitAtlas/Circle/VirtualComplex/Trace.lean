@@ -46,7 +46,11 @@ pairs that the trace pushes chains forward along, and the trace.
   obstruction circle pair, in the cochain degrees of the partial complexes. The weights are those
   of Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualTrace`, whose module docstring says why
   they replace Pardon's unweighted pushforward: with them the traces form a cocone over the
-  weighted interval arrows (`partialVirtualComplexArrow_app_comp_partialVirtualTrace`).
+  weighted interval arrows (`partialVirtualComplexArrow_app_comp_partialVirtualTrace`). Followed
+  by the comparison of the chains at the obstruction circle pair, the trace on `R_IJ` is the
+  partial comparison map at the greatest compact set of `X/S¹`, followed by the restriction from
+  its preimage to Tau Ceti's greatest compact set of `X` and Tau Ceti's trace
+  (`partialVirtualTrace_comp_partialVirtualChainsComparison_app`).
 * **The global trace.** The traces are compatible with the weighted interval arrows, and
   `T_B` vanishes above the truncation degree `d + m_B + 1` of the equivariant totals
   (`isStrictlyLE_partialVirtualChainsFunctor_obj`). So they induce a chain map from the flag total
@@ -372,6 +376,54 @@ theorem partialVirtualComplexArrow_app_comp_partialVirtualTrace {I I' J J' : Fin
   rw [partialVirtualComplexArrow_def, NatTrans.app_smul, Linear.smul_comp, h₁,
     partialVirtualTrace_def, ← hw]
   exact smul_smul _ _ _
+
+/-- **The equivariant and ordinary partial traces commute with the comparison.** For `I` and
+`J ⊆ B`, the equivariant trace on `R_IJ` of the greatest compact set of `X/S¹`, followed by the
+comparison of the chains `partialVirtualChainsComparison` at the obstruction circle pair, read in
+Tau Ceti's invariant chains of the obstruction pair through `obstructionCirclePairForgetIso`, is
+the partial comparison map `partialComparison` at that compact set, whose target is Tau Ceti's
+`R_IJ` of its preimage `X`, followed by the restriction to Tau Ceti's greatest compact set of `X`
+and Tau Ceti's trace `TauCeti.ImplicitAtlas.Core.partialVirtualTrace`. Both traces carry the
+weight `|Γ_J|⁻¹`, and the projections agree by
+`deformationCirclePairToObstructionCirclePair_forgetIso`. -/
+@[reassoc]
+theorem partialVirtualTrace_comp_partialVirtualChainsComparison_app (I : Finset A)
+    {J : Finset A} (hJB : J ⊆ B) :
+    𝒮.partialVirtualTrace k hΓ I hJB ≫
+        (partialVirtualChainsComparison ρ k d B).app (obstructionCirclePair ρ B) ≫
+        (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map
+          (obstructionCirclePairForgetIso ρ B).hom =
+      (𝒮.partialComparison I hJB k).app (op ⊤) ≫
+        (𝒜.partialVirtualComplex k d I hJB).map
+          (homOfLE (le_top : (⊤ : Compacts (TopCat.of X)) ≤ Compacts.properPreimage
+            (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤)).op ≫
+        𝒜.partialVirtualTrace k hΓ d I hJB := by
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  have hπ := F.congr_map (𝒮.deformationCirclePairToObstructionCirclePair_forgetIso I hJB)
+  rw [F.map_comp, F.map_comp, F.map_comp] at hπ
+  -- The restriction from the preimage of `⊤` to Tau Ceti's `⊤` is induced by the restriction of
+  -- the deformation pairs; the two sets are the whole space.
+  have hr : (𝒜.partialVirtualComplex k d I hJB).map
+      (homOfLE (le_top : (⊤ : Compacts (TopCat.of X)) ≤ Compacts.properPreimage
+        (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤)).op =
+      F.map (𝒜.deformationPairRestriction I hJB (K := ((⊤ : Compacts (TopCat.of X)) : Set X))
+        (L := Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+          ((⊤ : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) : Set _))
+        Set.subset_preimage_univ) :=
+    Core.partialVirtualComplex_map _ _ _ _ _ _
+  -- The complexes are typed across the readings of the pairs and of the pushforward at `⊤`,
+  -- which agree by definition, so `rw` cannot rewrite the goal; the steps are chained instead.
+  -- First the weights `|Γ_J|⁻¹` come out on both sides.
+  refine ((congrArg (· ≫ _) (𝒮.partialVirtualTrace_def k hΓ I hJB)).trans
+    (Linear.smul_comp _ _ _ _ _ _)).trans (Eq.trans (congrArg (_ • ·) ?_)
+      ((congrArg (_ ≫ _ ≫ ·) (Core.partialVirtualTrace_def hΓ I hJB)).trans
+        ((congrArg (_ ≫ ·) (Linear.comp_smul _ _ _ _ _ _)).trans
+          (Linear.comp_smul _ _ _ _ _ _))).symm)
+  -- Then the naturality of the comparison of the chains moves the projection to Tau Ceti's side.
+  refine ((partialVirtualChainsComparison ρ k d B).naturality_assoc _ _).trans
+    ((congrArg (_ ≫ ·) hπ).trans ?_)
+  rw [partialComparison_app, deformationCirclePairPresheafForgetIso_hom_app]
+  exact (congrArg (_ ≫ _ ≫ · ≫ _) hr.symm).trans (Category.assoc _ _ _).symm
 
 /-! ### The equivariant global trace -/
 
