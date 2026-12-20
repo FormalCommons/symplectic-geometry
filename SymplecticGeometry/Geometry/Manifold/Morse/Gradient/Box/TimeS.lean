@@ -84,34 +84,6 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
   (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
   {f : M → ℝ}
 
-/- The lemmas on the stable and unstable subspaces that the proofs below use, from
-`SymplecticGeometry.Dynamics.LambdaLemma.Splitting` and
-`SymplecticGeometry.Geometry.Manifold.Morse.Linearization`, take subspaces of the tangent space
-whose underlying sets are the range and the zeros of `P`. These two steps give those hypotheses
-from the images under `(tangentSpaceCastModel 𝓘(ℝ, E) c).symm` that the statements below take. -/
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
-private theorem coe_eq_range_of_eq_map {c : M} {P : E →L[ℝ] E}
-    {Eₛ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)}
-    (h : Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _)) :
-    (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P := by
-  subst h; ext v
-  rw [SetLike.mem_coe, Submodule.mem_map_equiv, ContinuousLinearEquiv.toLinearEquiv_symm,
-    LinearEquiv.symm_symm, ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.mem_range]
-  -- The two sides differ by `tangentSpaceCastModel`, which sends each vector to itself.
-  rfl
-
-omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] [CompactSpace M] [T2Space M] in
-private theorem coe_eq_setOf_eq_zero_of_eq_map {c : M} {P : E →L[ℝ] E}
-    {Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) c)}
-    (h : Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) c).symm : E →ₗ[ℝ] _)) :
-    (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} := by
-  subst h; ext v
-  rw [SetLike.mem_coe, Submodule.mem_map_equiv, ContinuousLinearEquiv.toLinearEquiv_symm,
-    LinearEquiv.symm_symm, ContinuousLinearEquiv.coe_toLinearEquiv, LinearMap.mem_ker]
-  -- The two sides differ by `tangentSpaceCastModel`, which sends each vector to itself.
-  rfl
-
 /-- **The time maps of the negative gradient flow approximate their linear part on small boxes.**
 Let `c` be a critical point of a `C²` function `f`, `A` the chart derivative of `-∇f` at `c` for
 the metric `g`, `P` an idempotent commuting with `A`, and `q` a chart of the maximal `C²` atlas
@@ -162,8 +134,10 @@ theorem exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm
   -- The tangent space `V` at `c` is `E` with the norm of `g` at `c`.
   let V := TangentSpace 𝓘(ℝ, E) c
   let κ : V ≃L[ℝ] E := tangentSpaceCastModel 𝓘(ℝ, E) c
-  replace hEₛ := coe_eq_range_of_eq_map hEₛ
-  replace hEᵤ := coe_eq_setOf_eq_zero_of_eq_map hEᵤ
+  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
+    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
+  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
+    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
   -- The splitting of `V` into `Eₛ` and `Eᵤ`, read in `E`.
   have hE : IsCompl Eₛ Eᵤ := ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq hP hEₛ hEᵤ
   set j : (Eₛ × Eᵤ) ≃L[ℝ] E :=
@@ -274,8 +248,10 @@ theorem exists_boxEstimates_comp_negGradientFlow_comp_symm
     (Eₛ := Eₛ) (Eᵤ := Eᵤ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  replace hEₛ := coe_eq_range_of_eq_map hEₛ
-  replace hEᵤ := coe_eq_setOf_eq_zero_of_eq_map hEᵤ
+  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
+    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
+  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
+    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
   have : Nontrivial Eᵤ := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_coe_eq_ker_of_neg_mgradient g hA hP hAP hα hs hu hind hEᵤ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
@@ -341,8 +317,10 @@ theorem exists_boxEstimates_comp_negGradientFlow_neg_comp_symm
     (Eₛ := Eᵤ) (Eᵤ := Eₛ) hα hS
   obtain ⟨r₁, hr₁, happ⟩ := exists_approximatesLinearOn_prodMap_comp_negGradientFlow_comp_symm g
     hf hc.mem_criticalPoints hA hP hAP hq hcq hqc hqd Eₛ Eᵤ hEₛ hEᵤ η₀ hη₀
-  replace hEₛ := coe_eq_range_of_eq_map hEₛ
-  replace hEᵤ := coe_eq_setOf_eq_zero_of_eq_map hEᵤ
+  replace hEₛ : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range P :=
+    hEₛ ▸ coe_map_tangentSpaceCastModel_symm_range c P
+  replace hEᵤ : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | P v = 0} :=
+    hEᵤ ▸ coe_map_tangentSpaceCastModel_symm_ker c P
   have : Nontrivial Eₛ := Submodule.nontrivial_iff_ne_bot.2
     (hc.ne_bot_of_coe_eq_range_of_neg_mgradient g hA hP hAP hα hs hu hind hEₛ)
   refine ⟨r₁, hr₁, fun r hr Φ hΦ hΦs hΦu ↦ ⟨fun s hs₁ ↦ ?_⟩⟩
