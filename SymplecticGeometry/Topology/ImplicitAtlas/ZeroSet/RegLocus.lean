@@ -49,6 +49,8 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.contMDiffAt_trivializationAt_thickenedSection`: for a model `IB` of
   any kind and `n ≤ ∞`, if `s` is `Cⁿ` at `b` and `b ∈ U_α` for every `α ∈ I`, the fibre
   coordinate of `s_I` in the trivialization of `V` at `b` is `Cⁿ` at every point `(b, v)`.
+* `SectionThickeningIndex.contMDiffAt_trivialization_thickenedSection`: the same in any
+  trivialization `e` of the atlas of the `Cⁿ` vector bundle `V` whose base set contains `b`.
 * `SectionThickeningIndex.regLocus`, with `SectionThickeningIndex.mem_regLocus`.
 * `SectionThickeningIndex.mem_regLocus_iff_of_mem_baseSet`: in a trivialization of `V` in which
   the fibre coordinate of `s_I` is differentiable at `x`, regularity is the same condition for the
@@ -222,6 +224,23 @@ theorem contMDiffAt_trivializationAt_thickenedSection {n : WithTop ℕ∞} (hn :
       ((((EuclideanSpace.proj i).comp (ContinuousLinearMap.proj α)).contMDiff.contMDiffAt.comp
         p contMDiffAt_snd).smul ((hg α i).comp p contMDiffAt_fst)))).congr_of_eventuallyEq
     (trivializationAt_thickenedSection_eventuallyEq p)
+
+/-- If `s` is `Cⁿ` at `b`, for some `n ≤ ∞`, and `b ∈ U_α` for every `α ∈ I`, then in every
+trivialization `e` of the atlas of the `Cⁿ` vector bundle `V` whose base set contains `b`, the fibre
+coordinate of the thickened section is `Cⁿ` at every point `(b, v)`. -/
+theorem contMDiffAt_trivialization_thickenedSection {n : WithTop ℕ∞} (hn : n ≤ ∞)
+    [ContMDiffVectorBundle n F V IB] (e : Trivialization F (π F V)) [MemTrivializationAtlas e]
+    {p : B × ((α : I) → Obstruction α.val)} (he : p.1 ∈ e.baseSet)
+    (hb : ∀ α : I, p.1 ∈ α.val.domain)
+    (hs : ContMDiffAt IB (IB.prod 𝓘(ℝ, F)) n (fun b' ↦ TotalSpace.mk' F b' (s b')) p.1) :
+    ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) 𝓘(ℝ, F) n
+      (fun q ↦ (e ⟨q.1, thickenedSection s I q⟩).2) p := by
+  have h : ContMDiffAt (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val)) (IB.prod 𝓘(ℝ, F)) n
+      (fun q : B × ((α : I) → Obstruction α.val) ↦ TotalSpace.mk' F q.1 (thickenedSection s I q))
+      p :=
+    contMDiffAt_totalSpace_iff.2
+      ⟨contMDiffAt_fst, contMDiffAt_trivializationAt_thickenedSection hn hb hs⟩
+  exact ((e.contMDiffAt_iff (e.mem_source.2 he)).1 h).2
 
 /-- If `b ∈ U_α` for every `α ∈ I`, the fibre coordinate of the thickened section in the
 trivialization of `V` at `b` is differentiable at a point `(b, v)` exactly when `s` is
