@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CapClassEnergy
-import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
+public import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
 import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 
 /-!
@@ -50,7 +50,10 @@ reverse of the homotopy `TauCeti.asymptoticLoopHomotopy` behind `transportCylind
 `D` goes back to `D`. Tau Ceti's energy identity at cap classes
 (`TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action`), at the
 cap classes of these two caps, then has no area term, and its actions are those of the raw caps
-(`TauCeti.Floer.SphericalCapClass.action_mk`).
+(`TauCeti.Floer.SphericalCapClass.action_mk`). This step, from an identity at all pairs of cap
+classes to the identity at disc classes, is
+`DiscCappedOrbit.eq_action_sub_action_transportCylinder_of_sphericalCapClass`,
+from which both energy identities follow.
 
 ## References
 
@@ -82,6 +85,61 @@ variable {E G V₀ V₁ : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Top
   {y : contractiblePeriodicSolutions (fun t ↦ ω.hamiltonianVectorField (-H₁ t)) 1}
   {Φ₀ : PartialDiffeomorph I 𝓘(ℝ, V₀) M V₀ ((⊤ : ℕ∞) : WithTop ℕ∞)} {ξ₀ : ℝ → V₀}
   {Φ₁ : PartialDiffeomorph I 𝓘(ℝ, V₁) M V₁ ((⊤ : ℕ∞) : WithTop ℕ∞)} {ξ₁ : ℝ → V₁}
+
+/-- **From cap classes to disc classes.** Let `u` be a continuous map of period one in its second
+coordinate whose loops tend to the orbit `x` of `H₀` as `s → -∞` and to the orbit `y` of `H₁` as
+`s → ∞`, and let `e` and `r` be real numbers. If for all cap classes `κ₀` of `x` and `κ₁` of `y`
+
+`e = A_{-H₁}(y, κ₁) - A_{-H₀}(x, κ₀) + area(κ₁ ⊔_u -ᵥ κ₀) - r`,
+
+where `A` is Tau Ceti's capped action `TauCeti.Floer.SphericalCapClass.action`, `κ₁ ⊔_u` is `κ₁`
+carried back to `x` along `TauCeti.cylinderLoopHomotopy`, and `area` is evaluated on the class
+of that difference (`TauCeti.Floer.PeriodGroup.area`), then for every disc class `q` of `x`,
+carried along `u` to the disc class `q ⊔ u` of `y`,
+
+`e = a⟨x, q⟩ - a⟨y, q ⊔ u⟩ - r`,
+
+where `a` is the action `SymplecticGeometry.Floer.DiscCappedOrbit.action`. This is the step from
+Tau Ceti's energy identities at cap classes to the library's at disc classes. -/
+theorem eq_action_sub_action_transportCylinder_of_sphericalCapClass {e r : ℝ}
+    (harea : ∀ z b, area (hurewiczIntHom M z 1 b) = sphereIntegralHom z hσ hdσ b)
+    (hX₀ : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H₀ p.1) p.2⟩ : TangentBundle I M)))
+    (hX₁ : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent ((⊤ : ℕ∞) : WithTop ℕ∞)
+      (fun p : ℝ × M ↦ (⟨p.2, ω.hamiltonianVectorField (-H₁ p.1) p.2⟩ : TangentBundle I M)))
+    (hu : Continuous u) (hup : ∀ z : ℝ × ℝ, u (z.1, z.2 + 1) = u z)
+    (h₀ : ∀ t : unitInterval, Tendsto u (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop x t)))
+    (h₁ : ∀ t : unitInterval, Tendsto u (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop y t)))
+    (key : ∀ (κ₀ : SphericalCapClass area 0 (orbitLoop x))
+      (κ₁ : SphericalCapClass area 0 (orbitLoop y)),
+      e = SphericalCapClass.action hσ hdσ (harea _) (-H₁) (exists_isSmoothBasedCap_orbitLoop hX₁ y)
+          κ₁ -
+        SphericalCapClass.action hσ hdσ (harea _) (-H₀) (exists_isSmoothBasedCap_orbitLoop hX₀ x)
+          κ₀ +
+        PeriodGroup.area _ _ (SphericalCapClass.transportAlong (cylinderLoopHomotopy hu
+          (apply_mk_zero_eq_apply_mk_one hup)
+          (tendsto_cylinderLoops_of_forall_tendsto hu (γ := (orbitLoop x).toContinuousMap) h₀)
+          (tendsto_cylinderLoops_of_forall_tendsto hu (γ := (orbitLoop y).toContinuousMap) h₁))
+          κ₁ -ᵥ κ₀) - r)
+    (q : DiscClass x) :
+    e = action hX₀ hσ hdσ harea ⟨x, q⟩ -
+      action hX₁ hσ hdσ harea
+        ⟨y, DiscClass.transportCylinder hu (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁ q⟩ - r := by
+  obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
+  rw [DiscClass.transportCylinder_vadd, action_vadd, action_vadd, DiscClass.transportCylinder_mk,
+    action_discClass_mk, action_discClass_mk]
+  -- The identity at the cap classes of `D` and of the cap of `y` carried from `D`.
+  have key := key (SphericalCapClass.mk area 0 D)
+    (SphericalCapClass.mk area 0 (RawCap.transportAlong
+      (asymptoticLoopHomotopy hu (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁) D))
+  -- Carrying that cap back along `u` returns `D`, so the class of `u` relative to the two cap
+  -- classes is zero.
+  rw [SphericalCapClass.transportAlong_mk, cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _
+      _ _ h₀ h₁, RawCap.transportAlong_symm_transportAlong,
+    SphericalCapClass.vsub_eq_zero_iff_eq.2 rfl, map_zero, add_zero, SphericalCapClass.action_mk,
+    SphericalCapClass.action_mk] at key
+  rw [key]
+  ring
 
 /-- **The energy identity of a cylinder at disc classes.** Let `ω` be a closed nondegenerate
 two-form on a compact manifold `M`, and `area` a homomorphism on `H₂(M; ℤ)` which is the integral
@@ -137,29 +195,11 @@ theorem integral_floerEnergyDensity_eq_action_sub_action (hω : ω.IsNondegenera
         action hX₁ hσ hdσ harea
           ⟨y, DiscClass.transportCylinder hu.continuous (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁
             q⟩ -
-        ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z) := by
-  obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
-  rw [DiscClass.transportCylinder_vadd, action_vadd, action_vadd, DiscClass.transportCylinder_mk,
-    action_discClass_mk, action_discClass_mk]
-  have h₀' := tendsto_cylinderLoops_of_forall_tendsto hu.continuous
-    (γ := (orbitLoop x).toContinuousMap) h₀
-  have h₁' := tendsto_cylinderLoops_of_forall_tendsto hu.continuous
-    (γ := (orbitLoop y).toContinuousMap) h₁
-  -- Tau Ceti's identity at the cap classes of `D` and of the cap of `y` carried from `D`.
-  have key := hω.integral_floerEnergyDensity_eq_action_sub_action (H₀ := -H₀) (H₁ := -H₁)
-    (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR h₀' h₁' hξ₀ hξp₀ hξΦ₀ hsrc₀ hconv₀ hξ₁ hξp₁ hξΦ₁
-    hsrc₁ hconv₁ (harea _) (harea _) (exists_isSmoothBasedCap_orbitLoop hX₀ x)
-    (exists_isSmoothBasedCap_orbitLoop hX₁ y) (SphericalCapClass.mk area 0 D)
-    (SphericalCapClass.mk area 0 (RawCap.transportAlong
-      (asymptoticLoopHomotopy hu.continuous (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁) D))
-  -- Carrying that cap back along `u` returns `D`, so the class of `u` relative to the two cap
-  -- classes is zero.
-  rw [SphericalCapClass.transportAlong_mk, cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _
-      _ _ h₀ h₁, RawCap.transportAlong_symm_transportAlong,
-    SphericalCapClass.vsub_eq_zero_iff_eq.2 rfl, map_zero, add_zero, SphericalCapClass.action_mk,
-    SphericalCapClass.action_mk] at key
-  rw [key]
-  ring
+        ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z) :=
+  eq_action_sub_action_transportCylinder_of_sphericalCapClass harea hX₀ hX₁ hu.continuous hup h₀ h₁
+    (fun κ₀ κ₁ ↦ hω.integral_floerEnergyDensity_eq_action_sub_action (H₀ := -H₀) (H₁ := -H₁)
+      (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR _ _ hξ₀ hξp₀ hξΦ₀ hsrc₀ hconv₀ hξ₁ hξp₁ hξΦ₁
+      hsrc₁ hconv₁ (harea _) (harea _) _ _ κ₀ κ₁) q
 
 /-- **The energy identity of a cylinder at disc classes, with local-chart ends.** Under the
 hypotheses of `integral_floerEnergyDensity_eq_action_sub_action`, with its hypotheses on the
@@ -212,36 +252,17 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
           ⟨y, DiscClass.transportCylinder hu.continuous (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁
             q⟩ -
         ∫ z in univ ×ˢ Icc 0 1, ω.hamiltonianCurvature Ks Kt z (u z) := by
-  obtain ⟨h, D, rfl⟩ := DiscClass.exists_vadd_mk q
-  rw [DiscClass.transportCylinder_vadd, action_vadd, action_vadd, DiscClass.transportCylinder_mk,
-    action_discClass_mk, action_discClass_mk]
-  have h₀' := tendsto_cylinderLoops_of_forall_tendsto hu.continuous
-    (γ := (orbitLoop x).toContinuousMap) h₀
-  have h₁' := tendsto_cylinderLoops_of_forall_tendsto hu.continuous
-    (γ := (orbitLoop y).toContinuousMap) h₁
   -- The orbits are smooth loops of period one.
   have hx := contractiblePeriodicSolutions_subset x.property
   have hy := contractiblePeriodicSolutions_subset y.property
-  -- Tau Ceti's identity at the cap classes of `D` and of the cap of `y` carried from `D`, with
-  -- local-chart ends.
-  have key := hω.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (H₀ := -H₀)
-    (H₁ := -H₁) (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR h₀' h₁'
-    (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₀
-      (mem_periodicSolutions.1 hx).1) (periodic_of_mem_periodicSolutions hx) (orbitLoop_apply x)
-    hconv₀
-    (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₁
-      (mem_periodicSolutions.1 hy).1) (periodic_of_mem_periodicSolutions hy) (orbitLoop_apply y)
-    hconv₁ (harea _) (harea _) (exists_isSmoothBasedCap_orbitLoop hX₀ x)
-    (exists_isSmoothBasedCap_orbitLoop hX₁ y) (SphericalCapClass.mk area 0 D)
-    (SphericalCapClass.mk area 0 (RawCap.transportAlong
-      (asymptoticLoopHomotopy hu.continuous (apply_mk_zero_eq_apply_mk_one hup) h₀ h₁) D))
-  -- Carrying that cap back along `u` returns `D`, so the class of `u` relative to the two cap
-  -- classes is zero.
-  rw [SphericalCapClass.transportAlong_mk, cylinderLoopHomotopy_eq_symm_asymptoticLoopHomotopy _ _
-      _ _ h₀ h₁, RawCap.transportAlong_symm_transportAlong,
-    SphericalCapClass.vsub_eq_zero_iff_eq.2 rfl, map_zero, add_zero, SphericalCapClass.action_mk,
-    SphericalCapClass.action_mk] at key
-  rw [key]
-  ring
+  exact eq_action_sub_action_transportCylinder_of_sphericalCapClass harea hX₀ hX₁ hu.continuous
+    hup h₀ h₁ (fun κ₀ κ₁ ↦ hω.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist
+      (H₀ := -H₀) (H₁ := -H₁) (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR _ _
+      (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₀
+        (mem_periodicSolutions.1 hx).1) (periodic_of_mem_periodicSolutions hx) (orbitLoop_apply x)
+      hconv₀
+      (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₁
+        (mem_periodicSolutions.1 hy).1) (periodic_of_mem_periodicSolutions hy) (orbitLoop_apply y)
+      hconv₁ (harea _) (harea _) _ _ κ₀ κ₁) q
 
 end SymplecticGeometry.Floer.DiscCappedOrbit
