@@ -104,8 +104,9 @@ theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap
   have hw : writtenInExtChartAt (IM.prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) x g =
       fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2) := by
     ext p
-    rw [writtenInExtChartAt, extChartAt_model_space_eq_id, extChartAt_prod]
-    rfl
+    simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, extChartAt_prod,
+      PartialEquiv.prod_symm, PartialEquiv.prod_coe, PartialEquiv.refl_coe, PartialEquiv.refl_symm,
+      comp_apply, id_eq]
   rwa [hw, extChartAt_prod, PartialEquiv.prod_coe, extChartAt_model_space_eq_id] at h
 
 /-- Let `g : M × EQ → G` be `C¹` at `x`. In the chart `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the
@@ -121,8 +122,8 @@ theorem ContMDiffAt.exists_contDiffOn_comp_extChartAt_symm_prodMap
   have hg' : g ∘ (extChartAt (IM.prod 𝓘(ℝ, EQ)) x).symm =
       fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2) := by
     ext p
-    rw [extChartAt_prod]
-    rfl
+    simp only [extChartAt_prod, extChartAt_model_space_eq_id, PartialEquiv.prod_symm,
+      PartialEquiv.prod_coe, PartialEquiv.refl_symm, PartialEquiv.refl_coe, comp_apply, id_eq]
   rw [insert_eq_of_mem (extChartAt_target_subset_range x (mem_extChartAt_target x)), hg',
     inter_comm] at hu'
   rw [extChartAt_prod, PartialEquiv.prod_coe, extChartAt_model_space_eq_id] at hxu
