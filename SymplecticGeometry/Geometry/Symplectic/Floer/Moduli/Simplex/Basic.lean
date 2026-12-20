@@ -90,6 +90,9 @@ simplex that index broken trajectories do not involve Floer data, and are in
   (`Floer.JHSimplex.continuous_fderivWithin_extend_H`, from
   `ContMDiffOn.continuousOn_fderivWithin_fst`) and periodic in time, so its values are those it
   takes over one period (`Function.Periodic.isCompact_range_uncurry`).
+* `Floer.JHSimplex.contMDiffOn_extend_H`, `Floer.JHSimplex.contMDiff_H`: the Hamiltonians are
+  smooth along smooth maps into the simplex, the time and `M`, read through the extension of
+  `H` by `0` off the simplex or for a map with values in the simplex.
 
 ## References
 
@@ -202,16 +205,43 @@ theorem tames_symplecticFormAt_vertexJ (σ : JHSimplex ω n) (h : ω.IsNondegene
     (h.symplecticFormAt y).Tames ((σ.vertexJ i).almostComplexStructureAt y) :=
   h.tames_iff.1 (σ.tames_vertexJ i) y
 
+section Smooth
+
+variable {E' H' N : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E'] [TopologicalSpace H']
+  {I' : ModelWithCorners ℝ E' H'} [TopologicalSpace N] [ChartedSpace H' N] {s : Set N}
+  {k : WithTop ℕ∞} {g : N → Fin n → ℝ} {τ : N → ℝ} {f : N → M}
+
+/-- The Hamiltonians of a family, extended by `0` off the simplex, are smooth jointly in the point
+of the simplex, the time and the point of `M`, along maps into the simplex: if `g`, `τ` and `f`
+are `C^k` on `s`, for `k ≤ ∞`, and `g` maps `s` into `orderPolytope (Fin n)`, then
+`p ↦ H (g p) (τ p) (f p)`, for `H` this extension, is `C^k` on `s`. -/
+theorem contMDiffOn_extend_H (σ : JHSimplex ω n) (hk : k ≤ (⊤ : ℕ∞))
+    (hg : ContMDiffOn I' 𝓘(ℝ, Fin n → ℝ) k g s) (hτ : ContMDiffOn I' 𝓘(ℝ) k τ s)
+    (hf : ContMDiffOn I' I k f s) (hgs : MapsTo g s (orderPolytope (Fin n))) :
+    ContMDiffOn I' 𝓘(ℝ) k (fun p ↦ Function.extend Subtype.val σ.H 0 (g p) (τ p) (f p)) s := by
+  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
+  refine ((hH.of_le hk).comp ((hg.prodMk_space hτ).prodMk hf) fun p hp ↦
+    ⟨⟨hgs hp, mem_univ _⟩, mem_univ _⟩).congr fun p hp ↦ ?_
+  rw [Function.comp_apply, Subtype.val_injective.extend_apply σ.H 0 ⟨g p, hgs hp⟩, ← hH']
+
+/-- The Hamiltonians of a family are smooth jointly in the point of the simplex, the time and the
+point of `M`, along maps into the simplex: if `g : N → orderPolytope (Fin n)`, `τ` and `f` are
+`C^k`, for `k ≤ ∞`, then `p ↦ σ.H (g p) (τ p) (f p)` is `C^k`. -/
+theorem contMDiff_H (σ : JHSimplex ω n) (hk : k ≤ (⊤ : ℕ∞)) {g : N → orderPolytope (Fin n)}
+    (hg : ContMDiff I' 𝓘(ℝ, Fin n → ℝ) k fun p ↦ (g p : Fin n → ℝ))
+    (hτ : ContMDiff I' 𝓘(ℝ) k τ) (hf : ContMDiff I' I k f) :
+    ContMDiff I' 𝓘(ℝ) k fun p ↦ σ.H (g p) (τ p) (f p) := by
+  refine contMDiffOn_univ.1 ((σ.contMDiffOn_extend_H hk hg.contMDiffOn hτ.contMDiffOn
+    hf.contMDiffOn fun p _ ↦ (g p).property).congr fun p _ ↦ ?_)
+  rw [Subtype.val_injective.extend_apply]
+
+end Smooth
+
 /-- The Hamiltonian of a family at a vertex is smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
-    ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry (σ.vertexH i)) := by
-  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-  have hg : ContMDiff (𝓘(ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
-      (fun p : ℝ × M ↦ (((simplexVertexPt n i : Fin n → ℝ), p.1), p.2)) :=
-    (contDiff_const.prodMk contDiff_id).contMDiff.prodMap contMDiff_id
-  refine (hH.comp_contMDiff hg fun p ↦
-    ⟨⟨(simplexVertexPt n i).property, mem_univ _⟩, mem_univ _⟩).congr fun ⟨t, y⟩ ↦ ?_
-  rw [Function.uncurry_apply_pair, Function.comp_apply, vertexH_def, ← hH']
+    ContMDiff (𝓘(ℝ).prod I) 𝓘(ℝ) (⊤ : ℕ∞) (Function.uncurry (σ.vertexH i)) :=
+  (σ.contMDiff_H le_rfl (g := fun _ ↦ simplexVertexPt n i) contMDiff_const contMDiff_fst
+    contMDiff_snd).congr fun _ ↦ by rw [Function.uncurry_def, vertexH_def]
 
 /-- The Hamiltonian vector fields `X_{H_t}` of a family at a vertex, with the sign convention of
 `JHSimplex`, are smooth jointly in the time and the point of `M`. -/
@@ -328,14 +358,11 @@ smooth on `orderPolytope (Fin n)`. The partial derivatives within the simplex th
 theorem contDiffOn_extend_H (σ : JHSimplex ω n) (t : ℝ) (y : M) :
     ContDiffOn ℝ (⊤ : ℕ∞) (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
       (orderPolytope (Fin n)) := by
-  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
-  have hg : ContMDiff 𝓘(ℝ, Fin n → ℝ) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
-      (fun x : Fin n → ℝ ↦ ((x, t), y)) :=
-    (contDiff_id.prodMk contDiff_const).contMDiff.prodMk contMDiff_const
-  refine (hH.comp hg.contMDiffOn fun x hx ↦ ⟨⟨hx, mem_univ _⟩, mem_univ _⟩).contDiffOn.congr
-    fun x hx ↦ ?_
+  refine (σ.contMDiffOn_extend_H le_rfl contMDiffOn_id (contMDiffOn_const (c := t))
+    (contMDiffOn_const (c := y))
+    fun _ hx ↦ hx).contDiffOn.congr fun x hx ↦ ?_
   lift x to orderPolytope (Fin n) using hx
-  rw [Subtype.val_injective.extend_apply, Function.comp_apply, ← hH']
+  rw [id, Subtype.val_injective.extend_apply, Subtype.val_injective.extend_apply]
 
 theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
