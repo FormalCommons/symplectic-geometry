@@ -70,6 +70,8 @@ strictly between `f b` and `f a`.
   connecting trajectory where `f` is `C^n` at the crossing point.
 * `TauCeti.IsAdaptedPseudoGradient.ker_mfderiv_levelPoint`: the kernel of its derivative there is
   the line through `X`.
+* `TauCeti.IsAdaptedPseudoGradient.mfderiv_levelPoint_apply`: that derivative is the derivative
+  of the flow at the crossing time plus the derivative of the crossing time times `X`.
 * `TauCeti.IsAdaptedPseudoGradient.range_mfderiv_levelPoint_le_ker`: its derivative takes values
   in the kernel of `df` at the crossing point.
 * `TauCeti.IsAdaptedPseudoGradient.levelSliceDiffeomorph`: the level point is a `C^n`
@@ -274,6 +276,34 @@ theorem ker_mfderiv_levelPoint {a b x : M}
     hX.isCompleteVectorField hX.flowOf_eq_flow (hX.eventually_subsingleton_setOfPred_apply_flow_eq
       (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
     (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
+
+/-- **The derivative of the level point.** Let `x` lie on a trajectory from `a` to `b`, and
+`f b < d < f a`, with `f` `C¹` at the point where the orbit of `x` crosses the level `d`. Write
+`τ` for the crossing time `Flow.levelCrossingTime hX.flow f d`. Then the derivative at `x` of the
+level point `z ↦ Φ_{τ z} z` sends `u` to `dτ u • X + DΦ_{τ x} u`, with `X` taken at `Φ_{τ x} x`, the
+level point of `x`. -/
+theorem mfderiv_levelPoint_apply {a b x : M}
+    (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a)
+    (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 f (hX.levelPoint d x)) (u : TangentSpace 𝓘(ℝ, E) x) :
+    mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.levelPoint d) x u =
+      mvfderiv 𝓘(ℝ, E) (Flow.levelCrossingTime hX.flow f d) x u •
+          X (hX.flow (Flow.levelCrossingTime hX.flow f d x) x) +
+        mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (hX.flow (Flow.levelCrossingTime hX.flow f d x)) x u := by
+  have hab : a ≠ b := by rintro rfl; exact (hbd.trans hda).false
+  have hv : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ, E).tangent 1 (fun y ↦ (⟨y, X y⟩ : TangentBundle 𝓘(ℝ, E) M)) :=
+    hX.contMDiff.of_le (by exact_mod_cast le_top)
+  have hgv := (hX.mvfderiv_levelPoint_apply_lt_zero hx hbd hda).ne
+  rw [hX.levelPoint_def] at hf hgv
+  have hτ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 1 (Flow.levelCrossingTime hX.flow f d) x :=
+    contMDiffAt_levelCrossingTime le_rfl hv hX.isCompleteVectorField hX.flowOf_eq_flow
+      (hX.eventually_subsingleton_setOfPred_apply_flow_eq
+        (hX.mfderiv_ne_zero_of_mem_unstableSet_inter_stableSet hab hx) d)
+      (hX.existsUnique_flow_eq_of_mem_unstableSet_inter_stableSet hx hbd hda).exists hf hgv
+  have h := mfderiv_flowOf_comp_prodMk_apply hv (hτ.mdifferentiableAt one_ne_zero)
+    mdifferentiableAt_id (hX.isCompleteVectorField.mem_flowDomain _ x) u
+  rw [hX.flowOf_eq_flow, mfderiv_id, ContinuousLinearMap.id_apply] at h
+  rw [funext (hX.levelPoint_def d)]
+  exact h
 
 /-- **The derivative of the level point is tangent to the level.** Let `x` lie on a trajectory
 from `a` to `b`, and `f b < d < f a`. Near `x` the level point takes values in the level `d`, so
