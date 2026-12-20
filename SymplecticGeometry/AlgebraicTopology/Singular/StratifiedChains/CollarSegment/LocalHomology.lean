@@ -186,6 +186,9 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
     (by push_cast; omega) j
   simp only [Nat.add_zero] at hR
   have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hM hi j
+  -- The strata `⟨σ p, _⟩` and `(Iio t).restrictPreimage σ p` of the composites agree only by
+  -- definition, so `rw` cannot reach the composites once `hC` is used: the steps are applied as
+  -- terms.
   refine Eq.trans ?_ (Preadditive.zsmul_comp _ _ _)
   refine (Iso.comp_inv_eq _).1 ?_
   simp only [Category.assoc]
@@ -237,8 +240,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
             eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (i + j) ≫
           (c.localHomologyIso R (i + j)).hom) := by
   have hM := h.isManifoldBoundaryPair_univ_preimage_Iio t
-  -- The step in degree `i + 1 + j`, where the two lemmas it combines are stated, transported
-  -- to the degree `i + j + 1` of the identity in degree `(i + j) + 1`.
+  -- The lemma above is stated in degree `i + 1 + j`; it is restated in every degree `n`, to be
+  -- used in degree `i + j + 1`, where `homologyMap_stratifiedChainsToPointCompl_eq_neg` is.
   have key : ∀ n (hn : i + 1 + j = n) (hn' : i + j + 1 = n),
       (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j n (by push_cast; omega) hn).hom ≫
         homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
