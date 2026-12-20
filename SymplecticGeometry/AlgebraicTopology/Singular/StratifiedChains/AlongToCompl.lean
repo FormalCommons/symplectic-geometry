@@ -5,7 +5,8 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Basic
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
 import TauCeti.Topology.Stratification.Dimension
 
@@ -42,9 +43,9 @@ the segment at depth `1 / 2`, the map sees only the summand of `t`.
   `SymplecticGeometry.stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ`). It is natural
   in `A` (`SymplecticGeometry.stratifiedChainsAlongToCompl_comp_map_ofSubsetMap`). For `p ∈ A`
   and `p ∈ K s` for all `s`, its composite with the map of `(M, M \ A) ⟶ (M, M \ {p})` is
-  `SymplecticGeometry.stratifiedChainsAlongToStratifiedChains` followed by
+  `SymplecticGeometry.stratifiedChainsAlongHom` to the constant family `{p}` followed by
   `SymplecticGeometry.stratifiedChainsToPointCompl`
-  (`SymplecticGeometry.stratifiedChainsAlongToStratifiedChains_comp_stratifiedChainsToPointCompl`).
+  (`SymplecticGeometry.stratifiedChainsAlongHom_comp_stratifiedChainsToPointCompl`).
 * For collar data `c` of `M^{<t}` in `Y = M^{≤t}` at `p`, with `dim t = d`, the family
   `c.segmentFamily` and the set `c.segment` satisfy these hypotheses
   (`CollarChartData.segmentFamily_subset_preimage_Ici` and
@@ -134,16 +135,16 @@ theorem stratumPairAlongToCompl_comp_ofSubsetMap {K : S → Set M} {A A' : Set M
     rw [TopPair.Hom.fst_comp, stratumPairAlongToCompl_fst]
     exact (congrArg (_ ≫ ·) (TopPair.ofSubsetMap_fst _ _)).trans (Category.comp_id _))
 
-/-- For `p ∈ K s`, the inclusion `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})` followed by
-the inclusion into `(M, M \ {p})` is the inclusion into `(M, M \ {p})`. -/
+/-- When `M^{≤s} ∩ {p} ⊆ K s`, the inclusion `(M^{≤s}, M^{≤s} \ K s) ⟶ (M^{≤s}, M^{≤s} \ {p})`
+followed by the inclusion into `(M, M \ {p})` is the inclusion into `(M, M \ {p})`. -/
 @[reassoc]
-theorem stratumPairAlongToStratumPair_comp_restrictPreimagePairMap (K : S → Set M) (p : M)
-    {s : S} (hp : p ∈ K s) :
-    stratumPairAlongToStratumPair K p hp ≫
+theorem stratumPairAlongMap_comp_restrictPreimagePairMap (K : S → Set M) (p : M)
+    {s : S} (hp : σ ⁻¹' Iic s ∩ (fun _ : S ↦ ({p} : Set M)) s ⊆ K s) :
+    stratumPairAlongMap K (fun _ ↦ {p}) le_rfl hp ≫
         TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) =
-      stratumPairAlongToCompl K {p} (fun _ hx ↦ (mem_singleton_iff.1 hx.2) ▸ hp) :=
+      stratumPairAlongToCompl K {p} hp :=
   eq_stratumPairAlongToCompl _ _ (by
-    rw [TopPair.Hom.fst_comp, stratumPairAlongToStratumPair_fst,
+    rw [TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
       TopCat.restrictPreimagePairMap_fst]
     exact TopCat.ext fun _ ↦ rfl)
 
@@ -157,14 +158,9 @@ chains of `(M^{≤s}, M^{≤s})`. -/
 theorem stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero (K : S → Set M) {A : Set M}
     {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) (hsA : σ ⁻¹' Iic s ∩ A = ∅) {X R : C} (f : X ⟶ R) :
     stratumChainsAlongToPair K (stratumPairAlongToCompl K A hA) f = 0 := by
-  have hZ : IsZero (((TopPair.singularChainComplexFunctor C).obj R).obj
-      (TopPair.ofInclusion (X := TopCat.of M)
-        (inter_subset_left : σ ⁻¹' Iic s ∩ (Aᶜ : Set M) ⊆ σ ⁻¹' Iic s))) := by
-    rw [TopPair.singularChainComplexFunctor_obj_obj]
-    refine TopPair.isZero_singularChainComplex_of_surjective_map _ _ fun x ↦ ⟨⟨x.val, ?_⟩, rfl⟩
-    exact ⟨x.property, fun hx ↦ (hsA.subset ⟨x.property, hx⟩ : x.val ∈ (∅ : Set M))⟩
-  rw [stratumPairAlongToCompl_def, ← stratumChainsAlongToPair_comp_map]
-  rw [hZ.eq_of_tgt (stratumChainsAlongToPair K _ f) 0, zero_comp]
+  rw [stratumPairAlongToCompl_def, ← stratumChainsAlongToPair_comp_map,
+    (isZero_stratumChainsAlong (K := fun _ ↦ A) hsA R).eq_of_tgt (stratumChainsAlongToPair K _ f) 0,
+    zero_comp]
 
 end Preadditive
 
@@ -244,10 +240,8 @@ theorem stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl
               e t.val (by simpa using t.property))
         else 0 := by
     split_ifs with hst
-    · rw [ι_stratifiedChainsAlongColumnD_π_of_lt_assoc L d hK 0 s t hst, stratumChainsAlongMap_def]
-      simp only [stratumChainsAlongToPair_def, Category.assoc, Functor.map_comp,
-        NatTrans.comp_app]
-      rw [((TopPair.singularChainComplexFunctor C).map _).naturality_assoc, ← Functor.map_comp,
+    · rw [ι_stratifiedChainsAlongColumnD_π_of_lt_assoc L d hK 0 s t hst,
+        stratumChainsAlongMap_comp_stratumChainsAlongToPair,
         stratumPairAlongMap_comp_stratumPairAlongToCompl]
     · rw [ι_stratifiedChainsAlongColumnD_π_of_not_lt_assoc L d hK 0 s t hst, zero_comp]
   simp only [hterm]
@@ -369,29 +363,27 @@ theorem stratifiedChainsAlongToCompl_comp_map_ofSubsetMap {A A' : Set M} (hA'A :
 chain map from the stratified chains along `K` to those at `p`, followed by
 `stratifiedChainsToPointCompl`, is the map to the relative chains of `(M, M \ A)` followed by the
 map of the inclusion `(M, M \ A) ⟶ (M, M \ {p})`. -/
-theorem stratifiedChainsAlongToStratifiedChains_comp_stratifiedChainsToPointCompl
+theorem stratifiedChainsAlongHom_comp_stratifiedChainsToPointCompl
     (hp : ∀ s, p ∈ K s) {A : Set M} (hpA : p ∈ A)
     (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratifiedChainsAlongToStratifiedChains L d hK p hp h ≫
+    stratifiedChainsAlongHom L d hK (fun _ ↦ {p}) (fun _ _ _ ↦ inter_subset_right)
+          (fun s ↦ inter_subset_right.trans (singleton_subset_iff.2 (hp s))) h ≫
         stratifiedChainsToPointCompl p L d h hM hpB e he =
       stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
           (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
-           
             (compl_subset_compl.2 (singleton_subset_iff.2 hpA))) := by
   rw [stratifiedChainsAlongToCompl_comp_map_ofSubsetMap (hA'A := singleton_subset_iff.2 hpA)]
   refine HomologicalComplex.hom_ext _ _ fun n ↦
     stratifiedChainsAlong_hom_ext L d hK h fun s i j hs hn ↦ ?_
   rcases i with _ | i
   · obtain rfl : n = j := by omega
-    rw [HomologicalComplex.comp_f,
-      stratifiedChainsAlongι_stratifiedChainsAlongToStratifiedChains_f_assoc,
+    rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
       stratifiedChainsι_stratifiedChainsToPointCompl_f_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
-      stratumChainsAlongToStratumChains_def, map_comp_stratumChainsToPair,
-      stratumPairAlongToStratumPair_comp_restrictPreimagePairMap]
-  · rw [HomologicalComplex.comp_f,
-      stratifiedChainsAlongι_stratifiedChainsAlongToStratifiedChains_f_assoc,
+      stratumChainsAlongHom_def, map_comp_stratumChainsAlongToPair,
+      stratumPairAlongMap_comp_restrictPreimagePairMap]
+  · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
       stratifiedChainsι_stratifiedChainsToPointCompl_f_succ, comp_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ]
 
@@ -417,14 +409,6 @@ theorem segmentFamily_subset_preimage_Ici (s : S) : c.segmentFamily s ⊆ σ ⁻
   · rw [c.segmentFamily_of_ne hs, mem_singleton_iff] at hx
     exact hx ▸ le_rfl
 
-include c in
-/-- A stratum of the dimension of `t` other than `t` is not above `t`, since the stratum of `t`
-is nonempty: it contains the point of the collar segment at depth `1 / 2`. -/
-theorem not_le_of_dim_eq (h : TauCeti.IsCellLike σ dim) {s : S} (hs : s ≠ t)
-    (hst : dim s = dim t) : ¬t ≤ s := fun hts ↦
-  (h.dim_lt_of_lt (c.apply_collar_half_eq ▸ lt_of_le_of_ne hts (Ne.symm hs))).ne
-    (by rw [c.apply_collar_half_eq, hst])
-
 /-- Every closed stratum of the dimension of `t` meets the collar segment only inside the set of
 its stratum in the family of the collar segment. -/
 theorem preimage_Iic_inter_segment_subset_segmentFamily (h : TauCeti.IsCellLike σ dim) {s : S}
@@ -434,7 +418,9 @@ theorem preimage_Iic_inter_segment_subset_segmentFamily (h : TauCeti.IsCellLike 
     rw [segmentFamily_self]
     exact inter_subset_right
   · rw [c.segmentFamily_of_ne hs]
-    exact c.preimage_Iic_inter_segment_subset (c.not_le_of_dim_eq h hs hst)
+    refine c.preimage_Iic_inter_segment_subset fun hts ↦ hs ?_
+    rw [← c.apply_collar_half_eq] at hts ⊢
+    exact (h.eq_of_le_of_dim_le hts (by rw [c.apply_collar_half_eq, hst])).symm
 
 section Abelian
 
@@ -448,8 +434,8 @@ relative chains of `(M, M \ c.segment)` followed by the map to those of `(M, M \
 point `q` of the segment at depth `1 / 2`, is `e t` followed by the inclusion of pairs
 `(Y, Y \ c.segment) ⟶ (M, M \ {q})`. -/
 theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self (n : ℕ)
-    (ht : dim t = d - ↑(0 : ℕ)) (hn : 0 + n = n) :
-    stratifiedChainsAlongι L d c.inter_segmentFamily_subset h t 0 n n ht hn ≫
+    (hn : 0 + n = n) :
+    stratifiedChainsAlongι L d c.inter_segmentFamily_subset h t 0 n n (by simpa using htd) hn ≫
         (stratifiedChainsAlongToCompl L d c.inter_segmentFamily_subset p h hM hpB
             c.segmentFamily_subset_preimage_Ici c.segment
             (fun _ hs ↦ c.preimage_Iic_inter_segment_subset_segmentFamily h (hs.trans htd.symm))
@@ -485,11 +471,11 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_n
       (singleton_subset_iff.2 c.collar_half_mem_segment),
     stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero,
     stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero, HomologicalComplex.zero_f]
-  refine eq_empty_of_forall_notMem fun x hx ↦
-    c.not_le_of_dim_eq h hs (by rw [htd]; simpa using hsd) ?_
+  refine eq_empty_of_forall_notMem fun x hx ↦ hs ?_
   have hxs := hx.1
-  rw [mem_preimage, mem_singleton_iff.1 hx.2, c.apply_collar_half_eq] at hxs
-  exact hxs
+  rw [mem_preimage, mem_singleton_iff.1 hx.2] at hxs
+  rw [← h.eq_of_le_of_dim_le hxs (by rw [c.apply_collar_half_eq, htd]; simpa using hsd.le),
+    c.apply_collar_half_eq]
 
 /-- On the chains along the collar segment of a stratum of codimension at least one, the map to
 the relative chains of `(M, M \ c.segment)` followed by the map to those of `(M, M \ {q})`
