@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
-import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.BoundarylessChart
+import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.OpenChart
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 
 /-!

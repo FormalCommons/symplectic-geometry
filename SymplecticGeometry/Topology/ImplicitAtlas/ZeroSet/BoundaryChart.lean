@@ -34,7 +34,7 @@ The chart is the implicit function theorem on a half-space,
 `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`. It gives a chart of
 the zero set of `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
 `{(y, v) | 0 ≤ y₀}`, which `SectionThickeningIndex.liftZeroSetChart` carries back to `X_J`.
-The dimension count is `Module.natCast_eq_finrank_sub_add_sum_of_add_finrank_pi_sdiff`, and the
+The dimension count is `Module.finrank_prod_pi_eq_add_finrank_pi_sdiff_add_sum`, and the
 second component of the lift is `SectionThickeningIndex.snd_liftZeroSetChart_eq_kuranishiSdiff`.
 
 ## References
@@ -104,9 +104,9 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
   refine ⟨n, ?_, liftZeroSetChart s J b hsub hH.symm.subset e₀, ?_, ?_, ?_⟩
   · -- `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
-    have hn := natCast_eq_finrank_sub_add_sum_of_add_finrank_pi_sdiff h hdim
-    rw [finrank_euclideanSpace_fin] at hn
-    exact_mod_cast hn
+    rw [finrank_prod_pi_eq_add_finrank_pi_sdiff_add_sum h, finrank_euclideanSpace_fin] at hdim
+    rw [← Nat.cast_sum]
+    omega
   · exact mem_liftZeroSetChart_source b hsub hH.symm.subset e₀ hxsrc hx₀
   · rw [liftZeroSetChart_source]
     rintro _ ⟨q, -, rfl⟩
