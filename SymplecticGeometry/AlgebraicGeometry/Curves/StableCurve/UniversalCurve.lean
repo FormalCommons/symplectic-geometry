@@ -14,6 +14,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import TauCeti.Logic.Function.Update
@@ -179,6 +180,8 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.toFiber_bijective`: the new mark at the point that
   comes from the contraction of a tree `D` gives back the cross ratios of `D`, so `toFiber` is
   surjective, and bijective.
+* `SymplecticGeometry.StableCurve.TreeCurve.exists_toModuli_addMark_eq`: every point of the fibre
+  of `proj` over a stable tree is the point of the tree with a new mark.
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_mk_of_notMem`:
   at a point `x` that is not special, the contraction that forgets the new mark sends it to the
   point that `forgetAddMarkIso` carries to `x`.
@@ -377,19 +380,13 @@ theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 �
     fin_cases m
     exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
       Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
-  have h01 : C.pointToward v (t 0) ≠ C.pointToward v (t 1) := ht.ne (by decide)
-  have h02 : C.pointToward v (t 0) ≠ C.pointToward v (t 2) := ht.ne (by decide)
-  have h12 : C.pointToward v (t 1) ≠ C.pointToward v (t 2) := ht.ne (by decide)
+  have ht' := Fin.injective_three_iff.1 ht
   have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
       t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
-      {3}ᶜ := by
-    intro m hm n hn hmn
-    simp only [mem_compl_iff, mem_singleton_iff] at hm hn
-    simp only [hq] at hmn
-    clear hq
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+      {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 (by simpa [hq] using ht')
   rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
-    simp [hq, h01, h02, h12]
+    simp [hq, ht']
 
 /-! ### Forgetting the new mark -/
 
@@ -460,8 +457,7 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   have h := congrFun hxy
     (Fin.Embedding.snoc (q.trans Function.Embedding.some) q.none_notMem_range_trans_some)
   rw [C.crossRatios_addMark_snoc _ hq, C.crossRatios_addMark_snoc _ hq] at h
-  exact (OnePoint.crossRatio_bijective
-    ⟨hq.ne (by decide), hq.ne (by decide), hq.ne (by decide)⟩).injective h
+  exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hq)).injective h
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj`.** For a stable tree
 of spheres `C`, it sends a point `x` of the glued curve to the point of the space of stable curves
@@ -582,6 +578,15 @@ theorem toFiber_surjective (hC : C.IsStable) : Function.Surjective (toFiber hC) 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is bijective.** -/
 theorem toFiber_bijective (hC : C.IsStable) : Function.Bijective (toFiber hC) :=
   ⟨toFiber_injective hC, toFiber_surjective hC⟩
+
+/-- **Every point of the fibre of `proj` over a stable tree is given by a new mark.** If `w` lies
+over the point of a stable tree of spheres `C`, then `w` is the point of `C.addMark x` for some
+point `x` of the glued curve of `C`. -/
+theorem exists_toModuli_addMark_eq (hC : C.IsStable) {h : 3 ≤ Fintype.card L}
+    {w : Moduli (Option L)} (hw : proj h w = C.toModuli hC) :
+    ∃ x : GluedCurve C.data, (C.addMark x).toModuli (hC.addMark x) = w :=
+  let ⟨x, hx⟩ := toFiber_surjective hC ⟨w, hw⟩
+  ⟨x, (coe_toFiber hC x).symm.trans (congrArg Subtype.val hx)⟩
 
 /-! ### The image of the new mark under the contraction -/
 

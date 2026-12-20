@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fin.Tuple.Embedding
 public import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Coincidence
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Logic.Embedding.Extend
 import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Topology.DiscreteSubset
@@ -476,9 +477,8 @@ omit [Fintype L] in
 /-- The quadruple of labels `(none, some b, some a, some a')` of `Option L`, for pairwise distinct
 labels `b`, `a`, `a'` of `L`. -/
 def optionQuad (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a') : Fin 4 ↪ Option L :=
-  ⟨![none, Option.some b, Option.some a, Option.some a'], by
-    intro m n hmn
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]⟩
+  ⟨![none, Option.some b, Option.some a, Option.some a'], Fin.cons_injective_iff.2
+    ⟨by simp, Fin.injective_three_iff.2 (by simp [hba, hba', haa'])⟩⟩
 
 omit [Fintype L] in
 @[simp]

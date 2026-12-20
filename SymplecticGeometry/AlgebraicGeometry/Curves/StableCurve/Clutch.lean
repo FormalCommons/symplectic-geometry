@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Clutching
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Tree
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 
 /-!
 # Clutching two trees of spheres at a mark
@@ -331,16 +332,15 @@ theorem crossRatios_clutch_eq_crossRatioOfPair {q : Fin 4 ↪ L₁ ⊕ L₂} {k 
   obtain ⟨m, n, hmn, hmk, hml, hnk, hnl, hcover⟩ := hpos k l hkl
   have hab : a ≠ b := fun h ↦ hkl (q.injective (by rw [hk, hl, h]))
   -- A component of `C₁` on which `some a`, `some b` and `none` project to distinct points.
-  let t : Fin 3 ↪ Option L₁ := ⟨![some a, some b, none], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all⟩
+  let t : Fin 3 ↪ Option L₁ :=
+    ⟨![some a, some b, none], Fin.injective_three_iff.2 (by simp [hab])⟩
   obtain ⟨v, hv⟩ := C₁.exists_injective_pointToward t
   have h01 : C₁.pointToward v (some a) ≠ C₁.pointToward v (some b) :=
-    hv.ne (show (0 : Fin 3) ≠ 1 by decide)
+    (Fin.injective_three_iff.1 hv).1
   have h02 : C₁.pointToward v (some a) ≠ C₁.pointToward v none :=
-    hv.ne (show (0 : Fin 3) ≠ 2 by decide)
+    (Fin.injective_three_iff.1 hv).2.1
   have h12 : C₁.pointToward v (some b) ≠ C₁.pointToward v none :=
-    hv.ne (show (1 : Fin 3) ≠ 2 by decide)
+    (Fin.injective_three_iff.1 hv).2.2
   have xo (i : Fin 4) (hik : i ≠ k) (hil : i ≠ l) :
       (C₁.clutch C₂).pointToward (.inl v) (q i) = C₁.pointToward v none := by
     obtain ⟨c, hc⟩ := hr i hik hil
