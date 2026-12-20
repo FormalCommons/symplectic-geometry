@@ -398,6 +398,37 @@ lemma iso_zero_hom (t : Triple D.P) :
     E.iso_zero t, eqToHom_trans, eqToHom_refl]
   exact Triple.translate_zero ..
 
+/-- The action of `h₁ + h₂` is that of `h₂` followed by that of `h₁`, up to `eqToHom` along
+any equalities of triples. -/
+lemma iso_hom_comp_eqToHom_comp_iso_hom (h₁ h₂ : H) (t : Triple D.P) {u v : Triple D.P}
+    (e : E.translate h₂ t = u) (e' : E.translate h₁ u = v) (e'' : E.translate (h₁ + h₂) t = v) :
+    (E.iso h₂ t).hom ≫ eqToHom (congrArg D.X.obj e) ≫ (E.iso h₁ u).hom ≫
+      eqToHom (congrArg D.X.obj e') = (E.iso (h₁ + h₂) t).hom ≫ eqToHom (congrArg D.X.obj e'') := by
+  subst e e'
+  rw [← E.iso_add h₁ h₂ t e''.symm]
+  simp
+
+/-- The isomorphisms commute with the product maps, up to `eqToHom` along any equalities of
+the translated triples. -/
+lemma prod_comp_iso_hom_comp_eqToHom (h : H) {t t₁ t₂ u u₁ u₂ : Triple D.P}
+    (hp : t.IsProd t₁ t₂) (hq : u.IsProd u₁ u₂) (e : E.translate h t = u)
+    (e₁ : E.translate h t₁ = u₁) (e₂ : E.translate h t₂ = u₂) :
+    D.X.prod hp ≫ (E.iso h t).hom ≫ eqToHom (congrArg D.X.obj e) =
+      (((E.iso h t₁).hom ≫ eqToHom (congrArg D.X.obj e₁)) ⊗ₘ
+        ((E.iso h t₂).hom ≫ eqToHom (congrArg D.X.obj e₂))) ≫ D.X.prod hq := by
+  subst e e₁ e₂
+  simpa using E.iso_prod h hp
+
+/-- The isomorphisms commute with the face maps, up to `eqToHom` along any equalities of the
+translated triples. -/
+lemma face_comp_iso_hom_comp_eqToHom (h : H) {t t₁ u u₁ : Triple D.P} {k : ℕ}
+    (hf : t.IsFace k t₁) (hg : u.IsFace k u₁) (e : E.translate h t = u)
+    (e₁ : E.translate h t₁ = u₁) :
+    D.X.face hf ≫ (E.iso h t).hom ≫ eqToHom (congrArg D.X.obj e) =
+      ((E.iso h t₁).hom ≫ eqToHom (congrArg D.X.obj e₁)) ≫ D.X.face hg := by
+  subst e e₁
+  simpa using E.iso_face h hf
+
 end EquivariantStructure
 
 end FlowCategoryDiagram
@@ -427,10 +458,9 @@ noncomputable def pullback : FlowCategoryDiagram.{w, v, u} Y where
     Set.finite_coe_iff.1 (Finite.of_equiv _ (D.X.strataPullbackOrderIso f _ t).toEquiv.symm)
   stratum t x := (D.X.strataPullbackOrderIso f _ t).symm (D.stratum (t.map f) x)
   isStratification_stratum t := TauCeti.isStratification_iff.2 fun s ↦ by
-    have : (fun x ↦ (D.X.strataPullbackOrderIso f _ t).symm (D.stratum (t.map f) x)) ⁻¹'
-        Set.Iic s = D.stratum (t.map f) ⁻¹' Set.Iic (D.X.strataPullbackOrderIso f _ t s) :=
-      Set.ext fun _ ↦ by simp only [Set.mem_preimage, Set.mem_Iic, OrderIso.symm_apply_le]
-    exact (congrArg IsClosed this).mpr (D.isClosed_stratum_preimage_Iic _)
+    have := D.isClosed_stratum_preimage_Iic (D.X.strataPullbackOrderIso f _ t s)
+    rwa [← OrderIso.symm_symm (D.X.strataPullbackOrderIso f _ t), ← OrderIso.preimage_Iic,
+      Set.preimage_preimage] at this
   stratum_prod h x := Stratum.map_injective (f := f) <| by
     rw [Stratum.map_prod]
     simp only [FlowModule.coe_strataPullbackOrderIso_symm_apply, Stratum.map_comap]
@@ -443,11 +473,15 @@ noncomputable def pullback : FlowCategoryDiagram.{w, v, u} Y where
     rw [FlowModule.totalMap_pullback]
     have := D.isClosedEmbedding_totalMap (D.X.strataPullbackOrderIso f _ _ s)
     rw [FlowModule.coe_strataPullbackOrderIso_apply] at this
-    exact CompHaus.isClosedEmbedding_eqToHom_comp _ this
+    exact this.comp (CompHausLike.homeoOfIso (eqToIso _)).isClosedEmbedding
   range_totalMap {t} s := by
-    rw [FlowModule.totalMap_pullback, CompHaus.range_eqToHom_comp,
-      ← FlowModule.coe_strataPullbackOrderIso_apply, D.range_totalMap]
-    exact Set.ext fun _ ↦ by simp only [Set.mem_preimage, Set.mem_Iic, OrderIso.symm_apply_le]
+    rw [FlowModule.totalMap_pullback]
+    refine ((CompHausLike.homeoOfIso (eqToIso _)).surjective.range_comp
+      (D.X.totalMap (Stratum.map f s.val))).trans ?_
+    rw [← FlowModule.coe_strataPullbackOrderIso_apply, D.range_totalMap,
+      ← OrderIso.symm_symm (D.X.strataPullbackOrderIso f _ t), ← OrderIso.preimage_Iic,
+      Set.preimage_preimage]
+    rfl
   finite_lt_action {n} σ p M := by
     refine ((D.finite_lt_action (f.app _ σ) (D.P.cast (map_vertex f σ 0) p) M).preimage
       (Generators.cast_injective (map_vertex f σ (Fin.last n))).injOn).subset ?_
@@ -486,55 +520,19 @@ section Equivariant
 
 variable {H : Type*} [AddGroup H] [∀ z, AddAction H (D.P.P z)] [∀ z, IsCancelVAdd H (D.P.P z)]
 
-/-- The action of `H` on the generators of the pullback over a vertex `y`: that on the generators
-of `D` over `f y`. -/
+/-! Instance search does not see through `(D.pullback f).P` to `D.P.pullback f`, so the
+instances on the pulled-back generators from `FlowCategory/Module.lean` are restated here for the
+generators of the pullback. -/
+
 instance (y : Y.obj (op ⦋0⦌ₛ)) : AddAction H ((D.pullback f).P.P y) :=
-  inferInstanceAs (AddAction H (D.P.P (f.app _ y)))
+  inferInstanceAs (AddAction H ((D.P.pullback f).P y))
 
-/-- The action of `H` on the generators of the pullback is free when that on the generators of
-`D` is. -/
 instance (y : Y.obj (op ⦋0⦌ₛ)) : IsCancelVAdd H ((D.pullback f).P.P y) :=
-  inferInstanceAs (IsCancelVAdd H (D.P.P (f.app _ y)))
-
-omit [∀ z, IsCancelVAdd H (D.P.P z)] in
-lemma pullback_vadd (h : H) {y : Y.obj (op ⦋0⦌ₛ)} (p : (D.pullback f).P.P y) :
-    h +ᵥ p = (h +ᵥ (p : D.P.P (f.app _ y)) : D.P.P (f.app _ y)) :=
-  (rfl)
+  inferInstanceAs (IsCancelVAdd H ((D.P.pullback f).P y))
 
 namespace EquivariantStructure
 
 variable {D} (E : D.EquivariantStructure H)
-
-/-- The action of `h₁ + h₂` is that of `h₂` followed by that of `h₁`, up to `eqToHom` along
-any equalities of triples. -/
-lemma iso_hom_comp_eqToHom_comp_iso_hom (h₁ h₂ : H) (t : Triple D.P) {u v : Triple D.P}
-    (e : E.translate h₂ t = u) (e' : E.translate h₁ u = v) (e'' : E.translate (h₁ + h₂) t = v) :
-    (E.iso h₂ t).hom ≫ eqToHom (congrArg D.X.obj e) ≫ (E.iso h₁ u).hom ≫
-      eqToHom (congrArg D.X.obj e') = (E.iso (h₁ + h₂) t).hom ≫ eqToHom (congrArg D.X.obj e'') := by
-  subst e e'
-  rw [← E.iso_add h₁ h₂ t e''.symm]
-  simp
-
-/-- The isomorphisms commute with the product maps, up to `eqToHom` along any equalities of
-the translated triples. -/
-lemma prod_comp_iso_hom_comp_eqToHom (h : H) {t t₁ t₂ u u₁ u₂ : Triple D.P}
-    (hp : t.IsProd t₁ t₂) (hq : u.IsProd u₁ u₂) (e : E.translate h t = u)
-    (e₁ : E.translate h t₁ = u₁) (e₂ : E.translate h t₂ = u₂) :
-    D.X.prod hp ≫ (E.iso h t).hom ≫ eqToHom (congrArg D.X.obj e) =
-      (((E.iso h t₁).hom ≫ eqToHom (congrArg D.X.obj e₁)) ⊗ₘ
-        ((E.iso h t₂).hom ≫ eqToHom (congrArg D.X.obj e₂))) ≫ D.X.prod hq := by
-  subst e e₁ e₂
-  simpa using E.iso_prod h hp
-
-/-- The isomorphisms commute with the face maps, up to `eqToHom` along any equalities of the
-translated triples. -/
-lemma face_comp_iso_hom_comp_eqToHom (h : H) {t t₁ u u₁ : Triple D.P} {k : ℕ}
-    (hf : t.IsFace k t₁) (hg : u.IsFace k u₁) (e : E.translate h t = u)
-    (e₁ : E.translate h t₁ = u₁) :
-    D.X.face hf ≫ (E.iso h t).hom ≫ eqToHom (congrArg D.X.obj e) =
-      ((E.iso h t₁).hom ≫ eqToHom (congrArg D.X.obj e₁)) ≫ D.X.face hg := by
-  subst e e₁
-  simpa using E.iso_face h hf
 
 /-- Translating a triple over the pulled-back generators and then taking its image under `f` is
 taking its image and then translating it. -/
@@ -584,6 +582,19 @@ noncomputable def pullback : (D.pullback f).EquivariantStructure H where
     refine (D.stratum_eqToHom_heq (E.map_translate f h t).symm ((E.iso h (t.map f)).hom x)).trans ?_
     rw [E.stratum_iso, ← map_pullback_stratum D f t x]
     exact (E.map_translate_stratum_heq f h _).symm
+
+@[simp]
+lemma pullback_gr : (E.pullback f).gr = E.gr := (rfl)
+
+@[simp]
+lemma pullback_a : (E.pullback f).a = E.a := (rfl)
+
+/-- The isomorphism of the pulled-back equivariant structure at a triple `t` is that of `E` at
+`t.map f`, followed by `eqToHom` along `E.map_translate`. -/
+lemma pullback_iso_hom (h : H) (t : Triple (D.pullback f).P) :
+    ((E.pullback f).iso h t).hom =
+      (E.iso h (t.map f)).hom ≫ eqToHom (congrArg D.X.obj (E.map_translate f h t).symm) :=
+  (rfl)
 
 end EquivariantStructure
 
