@@ -83,7 +83,7 @@ variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topologica
 variable (I) in
 /-- On the strip `[0, 1] × [a, b]`, the interpolation, read in the chart `e = extChartAt I p`,
 between the loop `t ↦ u (T, t)` at `r = 0` and the loop `x` at `r = 1`,
-`(1 - r) • e (u (T, t)) + r • e (x t)`, corrected by a term linear in `t` that vanishes at `t = a`
+`(1 - r) • e (u (T, t)) + r • e (x t)`, corrected by a term affine in `t` that vanishes at `t = a`
 and makes the value at `t = b` the point `e (e'.symm ((1 - r) • e' (u (T, b)) + r • e' (x b)))`
 given by the interpolation in a second chart `e' = extChartAt I p'`. -/
 noncomputable def stripInterpolation (p p' : M) (u : ℝ × ℝ → M) (x : ℝ → M) (a b T : ℝ)
