@@ -570,8 +570,7 @@ variable (x) in
 /-- The identity isomorphism of a trajectory translates each cylinder by `0`. -/
 @[simp]
 theorem cylinderShift_refl (i : Fin (x.domain.length + 1)) : (Iso.refl x).cylinderShift i = 0 := by
-  rw [cylinderShift_def, domainIso_refl, TrajectoryDomain.cylinderScaling_refl, Units.val_one,
-    Complex.cylinderCoord_fst, norm_one, Real.log_one, zero_div]
+  simp [cylinderShift_def, Complex.cylinderCoord_fst]
 
 /-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
@@ -580,9 +579,7 @@ theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.leng
     (e.trans e').cylinderShift i = e.cylinderShift i +
       e'.cylinderShift
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
-  rw [cylinderShift_def, cylinderShift_def, cylinderShift_def, domainIso_trans,
-    TrajectoryDomain.cylinderScaling_trans, Units.val_mul,
-    Complex.cylinderCoord_mul (Units.ne_zero _) (Units.ne_zero _), Prod.fst_add]
+  simp [cylinderShift_def, Complex.cylinderCoord_mul]
 
 /-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
 negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
