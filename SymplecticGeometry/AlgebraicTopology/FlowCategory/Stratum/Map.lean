@@ -175,7 +175,6 @@ lemma map_surjective : Function.Surjective (map f : Stratum t → Stratum (t.map
 
 /-- The vertices of `s.map f` are those of `s`, read as vertices of `(t.map f).σ` through
 `Fin.cast` along `Triple.n_map`. -/
-@[simp]
 lemma vertices_map :
     (s.map f).vertices = Fin.cast (congrArg (· + 1) (Triple.n_map f t).symm) '' s.vertices := by
   rw [vertices_def, vertices_def, ← Set.range_comp,
