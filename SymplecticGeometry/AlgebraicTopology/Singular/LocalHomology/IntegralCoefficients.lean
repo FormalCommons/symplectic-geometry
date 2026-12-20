@@ -74,21 +74,15 @@ theorem localHomologyMap_eq_zsmul_of_uliftInt (φ : OpenPartialHomeomorph M E) {
     (N : ModuleCat.{w} ℤ) : localHomologyMap N f hf n = u • 𝟙 _ := by
   subst hn
   let θ (N : ModuleCat.{w} ℤ) := singularHomologyComplSingletonFinrankIso N φ hx
-  have hθ (N N' : ModuleCat.{w} ℤ) (ψ : N ⟶ N') :
-      (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ
-          (finrank ℝ E) ≫ (θ N').hom = (θ N).hom ≫ ψ :=
-    singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality ψ φ hx
   -- The action of `f`, read through `θ`, is natural in the coefficients.
   have hnat : ∀ (N N' : ModuleCat.{w} ℤ) (ψ : N ⟶ N'),
       ψ ≫ (θ N').inv ≫ localHomologyMap N' f hf _ ≫ (θ N').hom =
         ((θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) ≫ ψ := by
     intro N N' ψ
-    have hinv : ψ ≫ (θ N').inv = (θ N).inv ≫
-        (TopPair.ofSubset ({x}ᶜ : Set (TopCat.of M))).singularHomologyCoefficientMap ψ _ := by
-      rw [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq, hθ]
-    rw [← Category.assoc, hinv, Category.assoc, Category.assoc, Category.assoc,
-      localHomologyMap_def, ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
-      hθ, localHomologyMap_def]
+    rw [← Category.assoc, ← singularHomologyComplSingletonFinrankIso_inv_coefficient_naturality,
+      Category.assoc, Category.assoc, Category.assoc, localHomologyMap_def,
+      ← TopPair.singularHomologyMap_singularHomologyCoefficientMap_assoc,
+      singularHomologyComplSingletonFinrankIso_hom_coefficient_naturality, localHomologyMap_def]
   -- `f` acts as `u • 𝟙` exactly when its conjugate by `θ` does.
   have hc (N : ModuleCat.{w} ℤ) := (θ N).eq_zsmul_id_iff_of_comp_hom_eq_hom_comp
     (g := (θ N).inv ≫ localHomologyMap N f hf _ ≫ (θ N).hom) (by rw [Iso.hom_inv_id_assoc]) u
