@@ -29,7 +29,9 @@ Conversely, for a compact set `K` and a cochain complex `T` that vanishes above 
 of maps `f x : D[x](K) ⟶ T` compatible with the arrows of `D` induces a map
 `TopCat.KPresheaf.intervalDiagramTotalDesc D N K f hf` from the value of the flag total on `K` to
 `T`. Read in chain degrees, the family is a cocone over the diagram of `K`
-(`TopCat.KPresheaf.intervalDiagramRestrictionCocone`); its map out of the total
+(`TopCat.KPresheaf.intervalDiagramRestrictionCocone`), the image under the restriction to these
+degrees of the cocone with point `T` and legs `f x`
+(`TopCat.KPresheaf.intervalDiagramRestrictionCocone_eq_mapCocone`); its map out of the total
 (`TauCeti.IntervalDiagram.totalDesc`) is extended to cochain degrees and read in `T` through the
 inverse of the isomorphism `HomologicalComplex.πStupidTrunc`. On the summand of a one-vertex flag
 the map is the member of the family there
@@ -108,6 +110,18 @@ theorem intervalDiagramRestrictionCocone_pt :
 theorem intervalDiagramRestrictionCocone_ι_app (x : (NonemptyInterval S)ᵒᵖ) :
     (intervalDiagramRestrictionCocone N K f hf).ι.app x =
       HomologicalComplex.restrictionMap (f x) (embeddingUpIntLE N) :=
+  (rfl)
+
+/-- The cocone given by a compatible family of maps `f x : D[x](K) ⟶ T` is the image, under the
+restriction to the chain degrees `N - •`, of the cocone over `I ↦ D[I](K)` with point `T` and legs
+the maps `f x`. -/
+theorem intervalDiagramRestrictionCocone_eq_mapCocone :
+    intervalDiagramRestrictionCocone N K f hf =
+      ((embeddingUpIntLE N).restrictionFunctor C).mapCocone
+        (Cocone.mk (F := D ⋙ (evaluation _ _).obj K) T
+          { app := f
+            naturality := fun _ _ g ↦ (hf g).trans (Category.comp_id _).symm }) :=
+  -- `intervalDiagramRestrictionCocone` is built from the restricted legs, as `mapCocone` is.
   (rfl)
 
 end Cocone
