@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Cohomology.RealImage
+public import SymplecticGeometry.AlgebraicTopology.Cohomology.IntCast
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Hermitian.RealChernClass
 public import TauCeti.Geometry.Manifold.Projectivization.Atlas
 public import TauCeti.Geometry.Manifold.SmoothSingular.SingularCohomology
@@ -27,7 +27,7 @@ Let `V` be a smooth complex line bundle with a smooth Hermitian metric `g`, and 
 `SymplecticGeometry.realFirstChernClass` of `P` is a de Rham class, and Tau Ceti's Euler class
 `TauCeti.complexEulerClass` of `V` an integral singular class. Under the library's conventions
 the de Rham homomorphism `TauCeti.deRhamHom` sends the first to **minus** the real image
-(`TopCat.singularCohomologyRealImageAddMonoidHom`) of the second.
+(`TopCat.singularCohomologyIntCastAddMonoidHom`) of the second.
 
 This file proves this over a closed connected orientable surface `M`. Choose an orientation `o`
 of `M`. The real first Chern class is the class of `φ = -(2π)⁻¹ F_α` for a curvature `F_α`
@@ -44,7 +44,7 @@ The identity moves along a smooth map `f : B' → B` between manifolds of any di
 `deRhamHom c₁ + e_ℝ` is natural: the real first Chern class pulls back by
 `Bundle.ContMDiffRiemannianMetric.realFirstChernClass_pullback`, `deRhamHom` commutes with
 pull-backs by `TauCeti.deRhamHom_map`, the Euler class by `TauCeti.complexEulerClass_pullback`,
-and the real image by `TopCat.singularCohomologyRealImageAddMonoidHom_naturality`. So the
+and the real image by `TopCat.singularCohomologyIntCastAddMonoidHom_naturality`. So the
 identity for `V` gives it for `f *ᵖ V`, and conversely when `f^*` is injective on `H²(B; ℝ)`.
 
 A homotopy equivalence induces an isomorphism on singular cohomology, so the identity holds over
@@ -133,7 +133,7 @@ of `V` to minus the real image of the Euler class of `V` in `H²(M; ℝ)`. -/
 theorem deRhamHom_realFirstChernClass_eq_neg_of_connectedSpace [ConnectedSpace M]
     [Orientable (𝓡 2) M] :
     deRhamHom (𝓡 2) M 2 (g.realFirstChernClass hI) =
-      -(TopCat.of M).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F V Fact.out) := by
   rw [ContMDiffRiemannianMetric.realFirstChernClass_def]
   let : ContMDiffHermitianMetric (𝓡 2) ∞ F V := ⟨g, hI⟩
@@ -187,14 +187,14 @@ the real image of the Euler class of `f *ᵖ V` is the pull-back along `f` of th
 theorem deRhamHom_realFirstChernClass_add_realImage_pullback :
     haveI := _root_.Bundle.Pullback.contMDiffVectorBundle (F := F) (E := V) hf
     deRhamHom IB' B' 2 (g''.realFirstChernClass hI'') +
-        (TopCat.of B').singularCohomologyRealImageAddMonoidHom 2
+        (TopCat.of B').singularCohomologyIntCastAddMonoidHom ℝ 2
           (complexEulerClass (r := 0) F ((⇑f) *ᵖ V) Fact.out) =
       TopCat.singularCohomologyMap (TopCat.ofHom f) 2
         (deRhamHom IB B 2 (g.realFirstChernClass hI) +
-          (TopCat.of B).singularCohomologyRealImageAddMonoidHom 2
+          (TopCat.of B).singularCohomologyIntCastAddMonoidHom ℝ 2
             (complexEulerClass (r := 0) F V Fact.out)) := by
   rw [g.realFirstChernClass_pullback hI f hf g'' hI'', deRhamHom_map,
-    complexEulerClass_pullback, TopCat.singularCohomologyRealImageAddMonoidHom_naturality]
+    complexEulerClass_pullback, TopCat.singularCohomologyIntCastAddMonoidHom_naturality]
   exact (map_add _ _ _).symm
 
 
@@ -204,11 +204,11 @@ class of `V`, then the same holds for `f *ᵖ V` along a smooth map `f : B' → 
 Hermitian metric on `f *ᵖ V`. -/
 theorem deRhamHom_realFirstChernClass_pullback_eq_neg
     (h : deRhamHom IB B 2 (g.realFirstChernClass hI) =
-        -(TopCat.of B).singularCohomologyRealImageAddMonoidHom 2
+        -(TopCat.of B).singularCohomologyIntCastAddMonoidHom ℝ 2
           (complexEulerClass (r := 0) F V Fact.out)) :
     haveI := _root_.Bundle.Pullback.contMDiffVectorBundle (F := F) (E := V) hf
     deRhamHom IB' B' 2 (g''.realFirstChernClass hI'') =
-      -(TopCat.of B').singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of B').singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F ((⇑f) *ᵖ V) Fact.out) := by
   refine eq_neg_of_add_eq_zero_left ?_
   rw [deRhamHom_realFirstChernClass_add_realImage_pullback g hI f hf g'' hI'', h]
@@ -225,10 +225,10 @@ theorem deRhamHom_realFirstChernClass_eq_neg_of_pullback
         (TopCat.ofHom f) 2))
     (h : haveI := _root_.Bundle.Pullback.contMDiffVectorBundle (F := F) (E := V) hf
       deRhamHom IB' B' 2 (g''.realFirstChernClass hI'') =
-        -(TopCat.of B').singularCohomologyRealImageAddMonoidHom 2
+        -(TopCat.of B').singularCohomologyIntCastAddMonoidHom ℝ 2
           (complexEulerClass (r := 0) F ((⇑f) *ᵖ V) Fact.out)) :
     deRhamHom IB B 2 (g.realFirstChernClass hI) =
-      -(TopCat.of B).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of B).singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F V Fact.out) := by
   refine eq_neg_of_add_eq_zero_left (hinj ?_)
   rw [← deRhamHom_realFirstChernClass_add_realImage_pullback g hI f hf g'' hI'', map_zero]
@@ -246,7 +246,7 @@ theorem deRhamHom_realFirstChernClass_eq_neg_of_homotopyEquiv {M : Type} [Topolo
     [CompactSpace M] [ConnectedSpace M] [Orientable (𝓡 2) M]
     (φ : ContinuousMap.HomotopyEquiv M B) (hφ : ContMDiff (𝓡 2) IB ∞ φ.toFun) :
     deRhamHom IB B 2 (g.realFirstChernClass hI) =
-      -(TopCat.of B).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of B).singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F V Fact.out) := by
   have : ∀ b, ContinuousSMul ℂ (V b) := VectorBundle.continuousSMul ℂ F V
   let f : C(M, B) := φ.toFun
@@ -282,7 +282,7 @@ sends the real first Chern class of the circle bundle of unitary frames of `V` t
 image of the Euler class of `V` in `H²(ℂP¹; ℝ)`. -/
 theorem deRhamHom_realFirstChernClass_eq_neg_projectiveLine :
     deRhamHom 𝓘(ℝ, Fin 1 → ℂ) (ℙ ℂ (Fin 2 → ℂ)) 2 (g.realFirstChernClass hI) =
-      -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of (ℙ ℂ (Fin 2 → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F V Fact.out) := by
   have := TauCeti.finrank_euclideanSpace_fin_succ_fact 2
   have := connectedSpace_euclideanSphere (ι := Fin 3) (by simp)
@@ -314,7 +314,7 @@ homomorphism sends the real first Chern class of the circle bundle of unitary fr
 minus the real image of the Euler class of `V`. -/
 theorem deRhamHom_realFirstChernClass_eq_neg_projectiveSpace :
     deRhamHom 𝓘(ℝ, Fin N → ℂ) (ℙ ℂ (Fin (N + 1) → ℂ)) 2 (g.realFirstChernClass hI) =
-      -(TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))).singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of (ℙ ℂ (Fin (N + 1) → ℂ))).singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) F V Fact.out) := by
   rcases N with _ | n
   · -- `ℙ ℂ (Fin 1 → ℂ)` is a point, so its second cohomology vanishes.
@@ -361,7 +361,7 @@ theorem deRhamHom_realFirstChernClass_eq_neg {N : ℕ} (f : C(B', ℙ ℂ (Fin (
     haveI := _root_.Bundle.Pullback.contMDiffVectorBundle (F := ℂ)
       (E := (twistCore (𝕜 := ℂ) (n := N) 1).Fiber) hf
     deRhamHom IB' B' 2 (g.realFirstChernClass hI) =
-      -(TopCat.of B').singularCohomologyRealImageAddMonoidHom 2
+      -(TopCat.of B').singularCohomologyIntCastAddMonoidHom ℝ 2
         (complexEulerClass (r := 0) ℂ ((⇑f) *ᵖ (twistCore (𝕜 := ℂ) (n := N) 1).Fiber)
           (finrank_self ℂ)) := by
   obtain ⟨g₀, hI₀⟩ := exists_contMDiffRiemannianMetric_inner_smul_I
