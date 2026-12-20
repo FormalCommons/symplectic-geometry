@@ -30,6 +30,7 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Stalk
 public import SymplecticGeometry.Topology.Sheaves.Stalks
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
 import TauCeti.Geometry.Manifold.Boundary.Invariance
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
@@ -1129,8 +1130,7 @@ theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M
           (Module.finrank ℝ E) ≫
         (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
   rw [orientationSheafRelBoundaryStalkIso_def, Iso.trans_hom, Iso.trans_hom,
-    TauCeti.localHomologyIsoOfIsOpenEmbedding_hom, Iso.symm_hom]
-  simp only [ContinuousMap.mk_val_eq_subtypeVal]
+    TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal, Iso.symm_hom]
 
 /-- On germs, `orientationSheafRelBoundaryStalkIso` followed by
 `orientationRelBoundarySheafStalkIso` takes the component on `{x}` of a section over `U ∩ M°`

@@ -33,6 +33,11 @@ identifications of pushforwards along equal maps, along the identity, and along 
   and `TopCat.Presheaf.Pushforward.comp`. Their components, read through
   `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions of `F`; unlike Mathlib's component
   lemmas, these statements typecheck without unfolding `TopCat.Sheaf.pushforward`.
+* `TopCat.Sheaf.pushforwardCompPushforwardIso`: for a commutative square
+  `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps, the natural isomorphism between the composites
+  `g₁_* ∘ f₁_*` and `g₂_* ∘ f₂_*` of pushforward functors, given by Mathlib's
+  `CategoryTheory.Functor.sheafPushforwardContinuousIso`; its components, read through
+  `TopCat.Sheaf.pushforwardObjObjIso`, are restrictions.
 * `TopCat.Sheaf.sheafEquivOfIso`: the equivalence of sheaf categories given by an isomorphism of
   spaces, the sheaf version of Mathlib's `TopCat.Presheaf.presheafEquivOfIso`. Its functor is the
   pushforward (`TopCat.Sheaf.sheafEquivOfIso_functor`), which is therefore an equivalence, and
@@ -78,6 +83,15 @@ presheaves into `f_* F.obj` without unfolding `TopCat.Sheaf.pushforward`. -/
 def pushforwardObjIso (f : X ⟶ Y) (F : X.Sheaf C) :
     ((pushforward C f).obj F).obj ≅ (Presheaf.pushforward C f).obj F.obj :=
   Iso.refl _
+
+/-- The identification `pushforwardObjIso` is the identity of the presheaf `f_* F.obj`. -/
+theorem pushforwardObjIso_hom_def (f : X ⟶ Y) (F : X.Sheaf C) :
+    (pushforwardObjIso f F).hom = 𝟙 ((Presheaf.pushforward C f).obj F.obj) := (rfl)
+
+/-- The inverse of the identification `pushforwardObjIso` is the identity of the presheaf
+`f_* F.obj`. -/
+theorem pushforwardObjIso_inv_def (f : X ⟶ Y) (F : X.Sheaf C) :
+    (pushforwardObjIso f F).inv = 𝟙 ((Presheaf.pushforward C f).obj F.obj) := (rfl)
 
 /-- On sections over `U`, the identification `TopCat.Sheaf.pushforwardObjIso` is
 `TopCat.Sheaf.pushforwardObjObjIso`. -/
@@ -227,6 +241,65 @@ theorem pushforwardComp_inv_hom_app_comp_pushforwardObjObjIso_hom (f : X ⟶ Y) 
   rw [pushforwardComp, ObjectProperty.isoMk_inv, ObjectProperty.homMk_hom]
   simp only [NatIso.ofComponents_inv_app, Iso.trans_inv, Iso.symm_inv, Functor.mapIso_inv,
     eqToIso.inv, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+variable {Y' : TopCat.{u}}
+
+variable (C) in
+/-- For a commutative square `f₁ ≫ g₁ = f₂ ≫ g₂` of continuous maps out of `X` into `Z`, pushing
+a sheaf forward along `f₁` and then `g₁` is the same as pushing it forward along `f₂` and then
+`g₂`, naturally in the sheaf. It is Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso`
+for the isomorphism `TopologicalSpace.Opens.mapIso` of preimage functors; on sections, it is a
+restriction of the sheaf
+(`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom`). -/
+def pushforwardCompPushforwardIso {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'} {g₂ : Y' ⟶ Z}
+    (h : f₁ ≫ g₁ = f₂ ≫ g₂) :
+    pushforward C f₁ ⋙ pushforward C g₁ ≅ pushforward C f₂ ⋙ pushforward C g₂ :=
+  Functor.sheafPushforwardContinuousIso (Opens.mapIso _ _ h) _ _ _
+
+variable (C) in
+theorem pushforwardCompPushforwardIso_def {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) :
+    pushforwardCompPushforwardIso C h =
+      Functor.sheafPushforwardContinuousIso (Opens.mapIso _ _ h) _ _ _ :=
+  (rfl)
+
+/-- On sections over `W`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the identification
+`pushforwardCompPushforwardIso C h` at a sheaf `F` is the restriction of `F` along
+`f₁⁻¹ (g₁⁻¹ W) = f₂⁻¹ (g₂⁻¹ W)`. -/
+@[reassoc]
+theorem pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) (W : Opens Z) :
+    ((pushforwardCompPushforwardIso C h).hom.app F).hom.app (op W) ≫
+        (pushforwardObjObjIso g₂ _ W).hom ≫ (pushforwardObjObjIso f₂ F _).hom =
+      (pushforwardObjObjIso g₁ _ W).hom ≫ (pushforwardObjObjIso f₁ F _).hom ≫
+        F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) := by
+  -- the component is the restriction along `Opens.mapIso`; any two morphisms of opens agree
+  have e : ((Opens.mapIso _ _ h).inv.app W).op = eqToHom (by rw [h]) :=
+    Subsingleton.elim _ _
+  rw [pushforwardCompPushforwardIso_def, Functor.sheafPushforwardContinuousIso_hom,
+    Functor.sheafPushforwardContinuousNatTrans_app_hom, Functor.whiskerRight_app, NatTrans.op_app,
+    e]
+  simp [pushforwardObjObjIso_hom_def]
+
+/-- On sections over `W`, read through `TopCat.Sheaf.pushforwardObjObjIso`, the inverse of the
+identification `pushforwardCompPushforwardIso C h` at a sheaf `F` is the restriction of `F` along
+`f₂⁻¹ (g₂⁻¹ W) = f₁⁻¹ (g₁⁻¹ W)`. -/
+@[reassoc]
+theorem pushforwardCompPushforwardIso_inv_app_hom_app_comp_pushforwardObjObjIso_hom
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+    {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) (W : Opens Z) :
+    ((pushforwardCompPushforwardIso C h).inv.app F).hom.app (op W) ≫
+        (pushforwardObjObjIso g₁ _ W).hom ≫ (pushforwardObjObjIso f₁ F _).hom =
+      (pushforwardObjObjIso g₂ _ W).hom ≫ (pushforwardObjObjIso f₂ F _).hom ≫
+        F.obj.map (eqToHom (by rw [← Opens.map_comp_obj, ← Opens.map_comp_obj, h])) := by
+  -- the component is the restriction along `Opens.mapIso`; any two morphisms of opens agree
+  have e : ((Opens.mapIso _ _ h).hom.app W).op = eqToHom (by rw [h]) :=
+    Subsingleton.elim _ _
+  rw [pushforwardCompPushforwardIso_def, Functor.sheafPushforwardContinuousIso_inv,
+    Functor.sheafPushforwardContinuousNatTrans_app_hom, Functor.whiskerRight_app, NatTrans.op_app,
+    e]
+  simp [pushforwardObjObjIso_hom_def]
 
 end Pushforward
 
