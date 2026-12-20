@@ -250,7 +250,6 @@ theorem contMDiffAt_levelPoint {a b x : M}
     (hx : x ∈ hX.flow.unstableSet a ∩ hX.flow.stableSet b) (hbd : f b < d) (hda : d < f a)
     {n : ℕ∞} (hn : 1 ≤ n) (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n f (hX.levelPoint d x)) :
     ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (hX.levelPoint d) x := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   have hab : a ≠ b := by rintro rfl; exact (hbd.trans hda).false
   have hgv := (hX.mvfderiv_levelPoint_apply_lt_zero hx hbd hda).ne
   rw [hX.levelPoint_def] at hf hgv

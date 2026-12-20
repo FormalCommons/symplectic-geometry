@@ -108,7 +108,6 @@ theorem contDiffAt_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, E) �
     (hq' : q' ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) n M)
     (t : ℝ) {x : M} (hx : x ∈ q.source) (htx : negGradientFlow g hf t x ∈ q'.source) :
     ContDiffAt ℝ n (q' ∘ negGradientFlow g hf t ∘ q.symm) (q x) := by
-  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   have hchart : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) n (q' ∘ negGradientFlow g hf t) x :=
     ((contMDiffOn_of_mem_maximalAtlas hq').contMDiffAt (q'.open_source.mem_nhds htx)).comp x
       (contMDiff_negGradientFlow_apply g hf (by exact_mod_cast hn) (by exact_mod_cast hfn) t x)
@@ -147,7 +146,6 @@ theorem exists_hasStrictFDerivAt_comp_negGradientFlow_comp_symm
       (D : E →L[ℝ] E) = (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q' (negGradientFlow g hf t x)).comp
         ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).comp
           (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (q x))) := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (by simp)
   let Φ := (negGradientFlow g hf).toDiffeomorph (I := 𝓘(ℝ, E)) (n := 1)
     (contMDiff_negGradientFlow_apply g hf le_rfl hf) t
   have hΦ : (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (negGradientFlow g hf t) x).IsInvertible := by
@@ -203,7 +201,6 @@ theorem hasDerivAt_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(�
           ((q ∘ negGradientFlow g hf s ∘ q.symm) z)).comp
         (fderiv ℝ (q ∘ negGradientFlow g hf s ∘ q.symm) z)) s := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
   have hq1 := IsManifold.maximalAtlas_subset_of_le (m := 1) (by norm_num) hq
   have hd := contDiffAt_comp_negGradientFlow_comp_symm g hf le_rfl hf hq1 hq1 s
     (q.map_target hz) hs
@@ -233,7 +230,6 @@ theorem exists_norm_fderiv_comp_negGradientFlow_comp_symm_sub_exp_smul_le
       DifferentiableAt ℝ (q ∘ negGradientFlow g hf s ∘ q.symm) z ∧
       ‖fderiv ℝ (q ∘ negGradientFlow g hf s ∘ q.symm) z - exp (s • A)‖ ≤ η * |s| := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
   set φ := negGradientFlow g hf
   set W := VectorField.mpullback 𝓘(ℝ, E) 𝓘(ℝ, E) q.symm (-mgradient 𝓘(ℝ, E) f)
   have hq1 : q ∈ IsManifold.maximalAtlas 𝓘(ℝ, E) 1 M :=
