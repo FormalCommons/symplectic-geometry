@@ -656,12 +656,13 @@ theorem nonempty_iso_of_graph_eq [CompactSpace M] [T2Space M] (h : x.graph = y.g
     y.isStable_markedDomain).2 (toModuli_markedDomain_eq_of_graph_eq h)
   -- Forgetting the extra marks, `f` is an isomorphism of the domains of the trajectories, which
   -- `reindex_inl_markedDomain` gives only up to an equality of trees of spheres: build it from
-  -- the same isomorphism of nodal curves.
+  -- the same isomorphism of nodal curves, with the marks condition of `f.reindex .inl`.
   obtain ⟨ι, hι⟩ : ∃ ι : x.domain.toTreeCurve.Iso y.domain.toTreeCurve, ι.toIso = f.toIso :=
     ⟨TreeCurve.Iso.mk' (f.reindex .inl).toIso fun l ↦ by
-      rw [TreeCurve.Iso.toIso_reindex, AuxiliaryIso.coe_toIso, ← x.marking_point_inl,
-        ← y.marking_point_inl]
-      exact f.apply_point (.inl l),
+      have h := (f.reindex .inl).apply_point l
+      simp only [TreeCurve.marking_reindex, marking_reindex_inl, TreeCurve.Iso.toIso_reindex,
+        AuxiliaryIso.coe_toIso, TreeCurve.Iso.coe_reindex] at h ⊢
+      exact h,
     (TreeCurve.Iso.toIso_mk' ..).trans (TreeCurve.Iso.toIso_reindex ..)⟩
   have hmap (z : x.domain.punctured) :
       y.map (TrajectoryDomain.puncturedHomeomorph ι z) = x.map z := by
