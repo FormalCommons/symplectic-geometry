@@ -42,9 +42,9 @@ The construction puts together three steps:
   (`contMDiff_periodicPiecewise`).
 
 `SymplecticGeometry.Floer.exists_endCylinder_tendsto_rectangleIntegral` deduces that the integral
-(`TauCeti.rectangleIntegral_eq_sum_of_periodic`) this integral is the sum of the integrals
-(`TauCeti.rectangleIntegral_comp_add_snd_of_periodic`) this integral is the sum of the integrals
-over the strips, and on each strip it is bounded through the strip's chart
+of a continuous two-form `φ` over `f T` on `[0, 1] × [0, 1]` tends to `0`. By periodicity in `t`
+(`TauCeti.rectangleIntegral_eq_sum_of_periodic`) this integral is the sum of the integrals over the
+strips, and on each strip it is bounded through the strip's chart
 (`TauCeti.norm_rectangleIntegral_le_of_eqOn_extChartAt_symm_comp`) by a bound on `φ` in that chart
 times the bounded `t`-derivative times the `r`-derivative, which tends to `0`. This replaces, for
 ends that converge only in local charts, the estimate that Tau Ceti makes for its blend of a
