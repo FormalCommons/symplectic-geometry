@@ -33,6 +33,13 @@ with the pushforward along the order embedding of the vertices
 the face exactly when its image lies in the subcomplex of that stratum in `X`
 (`SymplecticGeometry.PLCell.mem_face_subcomplex_iff`).
 
+The isomorphisms are also compatible with the isomorphisms of cells
+`SymplecticGeometry.PLCell.faceFaceIso` and `SymplecticGeometry.PLCell.faceTopIso`. Outside
+`Cell.lean` the map of indices of these isomorphisms is not the identity by definition, so the
+orientation modules on the two sides are not the same type, and identifying them needs the
+transport of orientation modules along isomorphisms of cells. We state the compatibility on
+functions on finite sets of vertices of `X` instead, where both sides live in the same type.
+
 This is general chain-model infrastructure: it lets orientation data and incidence signs of a
 cell be computed on any face that contains the strata involved.
 
@@ -47,6 +54,11 @@ cell be computed on any face that contains the strata involved.
   on finite sets of vertices.
 * `SymplecticGeometry.PLCell.faceOrientationEquiv_incidence`: the isomorphism commutes with the
   incidence maps of the face and of `X`.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff`: the
+  isomorphisms of a face of a face and of the corresponding face of `X` agree on functions on
+  finite sets of vertices of `X`.
+* `SymplecticGeometry.PLCell.toFinsetFinsupp_faceOrientationEquiv_faceTopIso_iff`: the same for
+  the face of `X` at its greatest stratum.
 
 ## References
 
@@ -126,6 +138,60 @@ theorem faceOrientationEquiv_incidence {t t' : (X.face s).Idx} (hts : t' < t)
     IntervalDiagram.flagFaceSum_mapDomain_map _ fun σ _ => hmono.strictMonoOn σ,
     Finsupp.filter_mapDomain]
   simp_rw [mem_face_subcomplex_iff]
+
+/-! ### Faces of faces -/
+
+/-- On functions on finite sets of vertices, the isomorphism of a stratum `u` of the face at `t`
+of the face of `X` at `s`, followed by the isomorphism of `u.val`, keeps the coefficient of each
+simplex and maps its vertex set into the vertices of `X` along the two inclusions of vertices. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv {t : (X.face s).Idx}
+    {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u) :
+    toFinsetFinsupp ℤ (X.dim u.val.val)
+        (X.faceOrientationEquiv s u.val ((X.face s).faceOrientationEquiv t u z)).val =
+      Finsupp.mapDomain (Finset.map (((X.face s).faceVertexEmb t).trans (X.faceVertexEmb s)))
+        (toFinsetFinsupp ℤ (((X.face s).face t).dim u) z.val) := by
+  rw [toFinsetFinsupp_faceOrientationEquiv, toFinsetFinsupp_faceOrientationEquiv,
+    ← Finsupp.mapDomain_comp]
+  exact congrArg (Finsupp.mapDomain · _) (funext (Finset.map_map _ _))
+
+/-- The isomorphisms `PLCell.faceOrientationEquiv` are compatible with the isomorphism
+`PLCell.faceFaceIso` from the face at `t` of the face of `X` at `s` to the face of `X` at
+`t.val`. Let `u` be a stratum of the face of the face, `z` an element of its orientation module,
+and `w` an element of the orientation module of the face of `X` at `t.val` at the stratum
+`(X.faceFaceIso s t).idxIso u`. The image of `z` under the isomorphisms of the two faces and the
+image of `w` under the isomorphism of the face at `t.val` have the same function on finite sets
+of vertices of `X` exactly when `z` and `w` have the same such function, once their vertex sets
+are mapped into the vertices of `X` along the inclusions of vertices. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceFaceIso_iff {t : (X.face s).Idx}
+    {u : ((X.face s).face t).Idx} (z : ((X.face s).face t).orientation u)
+    (w : (X.face t.val).orientation ((X.faceFaceIso s t).idxIso u)) :
+    toFinsetFinsupp ℤ (X.dim u.val.val)
+        (X.faceOrientationEquiv s u.val ((X.face s).faceOrientationEquiv t u z)).val =
+      toFinsetFinsupp ℤ (X.dim ((X.faceFaceIso s t).idxIso u).val)
+        (X.faceOrientationEquiv t.val _ w).val ↔
+      Finsupp.mapDomain (Finset.map (((X.face s).faceVertexEmb t).trans (X.faceVertexEmb s)))
+          (toFinsetFinsupp ℤ (((X.face s).face t).dim u) z.val) =
+        Finsupp.mapDomain (Finset.map (X.faceVertexEmb t.val))
+          (toFinsetFinsupp ℤ ((X.face t.val).dim ((X.faceFaceIso s t).idxIso u)) w.val) := by
+  rw [toFinsetFinsupp_faceOrientationEquiv_faceOrientationEquiv,
+    toFinsetFinsupp_faceOrientationEquiv]
+
+/-! ### The face at the greatest stratum -/
+
+/-- The isomorphisms `PLCell.faceOrientationEquiv` of the face of `X` at `⊤` are compatible with
+the isomorphism `PLCell.faceTopIso` from that face to `X`. Let `t` be a stratum of the face,
+`z` an element of its orientation module, and `w` an element of the orientation module of `X` at
+the stratum `X.faceTopIso.idxIso t`. The image of `z` and `w` have the same function on finite
+sets of vertices of `X` exactly when the function of `z`, with its vertex sets mapped into the
+vertices of `X`, is that of `w`. -/
+theorem toFinsetFinsupp_faceOrientationEquiv_faceTopIso_iff {t : (X.face ⊤).Idx}
+    (z : (X.face ⊤).orientation t) (w : X.orientation (X.faceTopIso.idxIso t)) :
+    toFinsetFinsupp ℤ (X.dim t.val) (X.faceOrientationEquiv ⊤ t z).val =
+        toFinsetFinsupp ℤ (X.dim (X.faceTopIso.idxIso t)) w.val ↔
+      Finsupp.mapDomain (Finset.map (X.faceVertexEmb ⊤))
+          (toFinsetFinsupp ℤ ((X.face ⊤).dim t) z.val) =
+        toFinsetFinsupp ℤ (X.dim (X.faceTopIso.idxIso t)) w.val := by
+  rw [toFinsetFinsupp_faceOrientationEquiv]
 
 end PLCell
 
