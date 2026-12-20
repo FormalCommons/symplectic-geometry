@@ -405,13 +405,13 @@ theorem inr_thomComparison_app (P : CirclePair.{u}) :
 
 /-- On the chains of the total pair, from cochain degree `p + 1` to `p`, the comparison map is the
 component of the extended homotopy `thomComparisonHomotopy R P`. -/
-@[simp, reassoc]
+@[reassoc (attr := simp)]
 theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
-    (CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app
-        (ModuleCat.of R R, P))).v (p + 1) p (add_neg_cancel_right p 1) ≫
-        ((thomComparison R).app P).f p =
+    (inl R P).v (p + 1) p (add_neg_cancel_right p 1) ≫ ((thomComparison R).app P).f p =
       ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
-  rw [thomComparison_app, inl_v_thomComparisonApp_f]
+  rw [thomComparison_app, inl_v]
+  -- The two statements differ only in how the objects of the composition are written.
+  exact inl_v_thomComparisonApp_f R P p
 
 end circleChains
 
