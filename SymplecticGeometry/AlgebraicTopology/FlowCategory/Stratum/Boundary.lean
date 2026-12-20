@@ -43,6 +43,11 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
 * `FlowModule.factorLT_irrefl`: it is irreflexive, since a factor of a stratum other than the top
   one is smaller in the lexicographic order of dimension and `a q - a p`
   (`FlowModule.toLex_lt_of_factorLT`); so it is a strict order.
+* `FlowModule.factorIio W empty t`: the triples below `t` in this order, with
+  `FlowModule.mem_factorIio`; they lie in the support (`FlowModule.factorIio_subset_support`,
+  `FlowModule.insert_factorIio_subset_support`), and by transitivity the triples at or below a
+  triple at or below `t` are at or below `t` (`FlowModule.insert_factorIio_subset_factorIio`,
+  `FlowModule.insert_factorIio_subset`).
 * `FlowModule.wellFounded_factorLT`: when `W` has finitely many strata at every triple, the order
   is well-founded, as every triple then has finitely many predecessors
   (`FlowModule.finite_setOf_factorLT`).
@@ -212,6 +217,37 @@ lemma factorLT_irrefl : ¬W.factorLT empty t t :=
 instance : IsStrictOrder (Triple P) (W.factorLT empty) where
   irrefl := factorLT_irrefl W empty
   trans _ _ _ := factorLT_trans
+
+variable (W empty) in
+/-- The triples below `t` in the order of factors `FlowModule.factorLT W empty`. -/
+def factorIio (t : Triple P) : Set (Triple P) :=
+  {t' | W.factorLT empty t' t}
+
+@[simp]
+theorem mem_factorIio : t' ∈ W.factorIio empty t ↔ W.factorLT empty t' t :=
+  Iff.rfl
+
+variable (t) in
+/-- The triples below `t` lie in the support of `W`. -/
+theorem factorIio_subset_support : W.factorIio empty t ⊆ W.support empty :=
+  fun _ h ↦ mem_support_of_factorLT (mem_factorIio.1 h)
+
+/-- A triple of the support and the triples below it lie in the support of `W`. -/
+theorem insert_factorIio_subset_support (ht : t ∈ W.support empty) :
+    insert t (W.factorIio empty t) ⊆ W.support empty :=
+  Set.insert_subset ht (factorIio_subset_support t)
+
+/-- A triple below `t`, and the triples below it, are below `t`. -/
+theorem insert_factorIio_subset_factorIio (ht' : t' ∈ W.factorIio empty t) :
+    insert t' (W.factorIio empty t') ⊆ W.factorIio empty t :=
+  Set.insert_subset ht' fun _ h ↦ mem_factorIio.2 (factorLT_trans (mem_factorIio.1 h) ht')
+
+/-- A triple at or below `t`, and the triples below it, are at or below `t`. -/
+theorem insert_factorIio_subset (ht' : t' ∈ insert t (W.factorIio empty t)) :
+    insert t' (W.factorIio empty t') ⊆ insert t (W.factorIio empty t) := by
+  rcases ht' with rfl | ht'
+  · exact subset_rfl
+  · exact (insert_factorIio_subset_factorIio ht').trans (Set.subset_insert _ _)
 
 variable (t) in
 /-- A triple at which `W` has finitely many strata has finitely many predecessors in the order

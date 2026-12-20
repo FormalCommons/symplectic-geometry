@@ -15,12 +15,12 @@ The cofibrant replacement of a flow module `W` of cochain complexes of modules [
 is built triple by triple, by well-founded recursion over the order of factors
 `FlowModule.factorLT W IsZero`. This file runs that recursion. Since `FlowModule.factorLT` is
 transitive (`FlowModule.factorLT_trans`), the triples below `t` are those of
-`FlowModule.factorIio W IsZero t`, and the value at a triple `t` of the support is a partial flow
-module on `insert t (W.factorIio IsZero t)` with a map to `W`. At `t`, the values at the triples
-below `t` are glued (`PartialFlowModule.glue`, `PartialFlowModule.glueHom`) into a partial flow
-module on `W.factorIio IsZero t` with a map to `W`, which is then extended across `t` by the
-mapping cylinder (`PartialFlowModule.Hom.extendCylinder`,
-`PartialFlowModule.Hom.extendCylinderHom`).
+`FlowModule.factorIio W IsZero t` (`Stratum/Boundary.lean`), and the value at a triple `t` of the
+support is a partial flow module on `insert t (W.factorIio IsZero t)` with a map to `W`. At `t`,
+the values at the triples below `t` are glued (`PartialFlowModule.glue`,
+`PartialFlowModule.glueHom`) into a partial flow module on `W.factorIio IsZero t` with a map to
+`W`, which is then extended across `t` by the mapping cylinder
+(`PartialFlowModule.Hom.extendCylinder`, `PartialFlowModule.Hom.extendCylinderHom`).
 
 The gluing needs the values to agree on the triples below two of them. The recursion does not
 carry this agreement: it glues when the values agree, and takes a value of no use otherwise. A
@@ -31,7 +31,8 @@ taken (`FlowModule.replacementStage_eq_extendCylinder`).
 
 ## Main definitions and results
 
-* `FlowModule.factorIio W empty t`: the triples below `t` in the order of factors.
+* `FlowModule.factorIio_subset_iUnion` and `FlowModule.isDownClosedIn_insert_factorIio`: the
+  sets of the triples at or below the triples below `t` cover them, and are closed downward.
 * `FlowModule.isNextTriple_factorIio`: the conditions `FlowModule.IsNextTriple` of one step of the
   replacement hold for `W.factorIio IsZero t` and a triple `t` of the support.
 * `FlowModule.PartialOver W S`: a partial flow module on `S` with a map to `W` on `S`, with its
@@ -75,34 +76,7 @@ namespace FlowModule
 
 section FactorIio
 
-variable {C : Type*} [Category C] [MonoidalCategory C] (W : FlowModule P C) (empty : C → Prop)
-
-/-- The triples below `t` in the order of factors `FlowModule.factorLT W empty`. -/
-def factorIio (t : Triple P) : Set (Triple P) :=
-  {t' | W.factorLT empty t' t}
-
-variable {W empty}
-
-@[simp]
-theorem mem_factorIio {t t' : Triple P} : t' ∈ W.factorIio empty t ↔ W.factorLT empty t' t :=
-  Iff.rfl
-
-theorem factorIio_subset_support (t : Triple P) : W.factorIio empty t ⊆ W.support empty :=
-  fun _ h ↦ mem_support_of_factorLT (mem_factorIio.1 h)
-
-theorem insert_factorIio_subset_support {t : Triple P} (ht : t ∈ W.support empty) :
-    insert t (W.factorIio empty t) ⊆ W.support empty :=
-  Set.insert_subset ht (factorIio_subset_support t)
-
-theorem insert_factorIio_subset_factorIio {t u : Triple P} (hu : u ∈ W.factorIio empty t) :
-    insert u (W.factorIio empty u) ⊆ W.factorIio empty t :=
-  Set.insert_subset hu fun _ h ↦ mem_factorIio.2 (factorLT_trans (mem_factorIio.1 h) hu)
-
-theorem insert_factorIio_subset {t u : Triple P} (hu : u ∈ insert t (W.factorIio empty t)) :
-    insert u (W.factorIio empty u) ⊆ insert t (W.factorIio empty t) := by
-  rcases hu with rfl | hu
-  · exact subset_rfl
-  · exact (insert_factorIio_subset_factorIio hu).trans (Set.subset_insert _ _)
+variable {C : Type*} [Category C] [MonoidalCategory C] {W : FlowModule P C} {empty : C → Prop}
 
 /-- The triples below `t` are covered by the sets of the triples below or equal to each of them. -/
 theorem factorIio_subset_iUnion (t : Triple P) :
@@ -194,14 +168,8 @@ noncomputable def PartialOver.extendCylinder {S : Set (Triple P)} (X : W.Partial
 theorem PartialOver.restrict_extendCylinder {S : Set (Triple P)} (X : W.PartialOver S)
     {t : Triple P} (hT : W.IsNextTriple S t)
     [HasColimit ((X.module.extend hT.isFactorConvex).boundaryDiagram IsZero t)] :
-    (X.extendCylinder hT).restrict (Set.subset_insert t S) = X := by
-  refine PartialOver.ext (X.hom.restrict_extendCylinder hT) ?_
-  refine (PartialFlowModule.Hom.heq_iff_app_heq (X.hom.restrict_extendCylinder hT) rfl).2
-    fun u hu ↦ ?_
-  rw [PartialOver.restrict_hom, PartialFlowModule.Hom.restrict_app,
-    PartialOver.extendCylinder_hom, PartialFlowModule.Hom.extendCylinderHom_app_of_mem,
-    PartialFlowModule.Hom.extendCylinderObjIso_def, eqToIso.hom]
-  exact eqToHom_comp_heq ..
+    (X.extendCylinder hT).restrict (Set.subset_insert t S) = X :=
+  PartialOver.ext (X.hom.restrict_extendCylinder hT) (X.hom.restrict_extendCylinderHom hT)
 
 variable (W) in
 /-- The values at the triples below `t` glued into a partial flow module on
@@ -272,7 +240,7 @@ variable (W) (hwf : WellFounded (W.factorLT IsZero))
 noncomputable def replacementStage (t : Triple P) :
     W.PartialOver (insert t (W.factorIio IsZero t)) :=
   hwf.fix (C := fun t ↦ W.PartialOver (insert t (W.factorIio IsZero t)))
-    (fun t F ↦ W.replacementStep t fun i ↦ F i.val i.property) t
+    (fun t F ↦ W.replacementStep t fun i ↦ F i.val (mem_factorIio.1 i.property)) t
 
 /-- The unfolding equation of `FlowModule.replacementStage`. -/
 theorem replacementStage_eq (t : Triple P) :
@@ -339,8 +307,8 @@ theorem restrict_replacementStage {t : Triple P} (ht : t ∈ W.support IsZero) {
   have hF : ∀ i j : W.factorIio IsZero t,
       (W.replacementStage hwf i.val).restrict Set.inter_subset_left =
         (W.replacementStage hwf j.val).restrict Set.inter_subset_right := fun i j ↦
-    restrict_inter_of_forall_restrict (fun _ ↦ IH i.val i.property (hmem i))
-      (fun _ ↦ IH j.val j.property (hmem j)) (hmem i)
+    restrict_inter_of_forall_restrict (fun _ ↦ IH i.val (mem_factorIio.1 i.property) (hmem i))
+      (fun _ ↦ IH j.val (mem_factorIio.1 j.property) (hmem j)) (hmem i)
   rw [replacementStage_eq W hwf t, replacementStep_of_mem _ ht hF,
     ← PartialOver.restrict_restrict _ (Set.subset_insert _ _)
       (insert_factorIio_subset_factorIio hu),
