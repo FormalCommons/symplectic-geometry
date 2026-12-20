@@ -326,12 +326,7 @@ distinct and none of them is a flag point or a mark of `m`. -/
 def sumElim (m : Marking d L) (x : R → Σ i, X i) (hx : Function.Injective x)
     (hs : ∀ j, x j ∉ flagPointSet d ∧ ∀ l, x j ≠ m.point l) : Marking d (L ⊕ R) where
   point := Sum.elim m.point x
-  point_injective := by
-    rintro (a | j) (b | k) h
-    · exact congrArg Sum.inl (m.point_injective h)
-    · exact ((hs k).2 a h.symm).elim
-    · exact ((hs j).2 b h).elim
-    · exact congrArg Sum.inr (hx h)
+  point_injective := m.point_injective.sumElim hx fun l j h ↦ (hs j).2 l h.symm
   point_notMem_flagPointSet
     | .inl l => m.point_notMem_flagPointSet l
     | .inr j => (hs j).1
@@ -356,6 +351,7 @@ theorem reindex_inl_sumElim : (m.sumElim x hx hs).reindex .inl = m :=
 
 /-- The special points of a component, after the new marks are added, are those before, together
 with the points `x j` that lie on it. -/
+@[simp]
 theorem specialPoints_sumElim (i : ι) :
     (m.sumElim x hx hs).specialPoints i = m.specialPoints i ∪ Sigma.mk i ⁻¹' range x := by
   ext y
