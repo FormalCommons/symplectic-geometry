@@ -87,6 +87,14 @@ for the cone along any support map and used for both cones.
 * `SymplecticGeometry.relativeConeSupport X`: the monotone map `K ↦ K ∩ X` from the compact
   subsets of `OnePoint X` to the subsets of `M`.
 * `SymplecticGeometry.relativeConeKPresheaf R X N p`: the cone along `relativeConeSupport X`.
+* `SymplecticGeometry.relativeConeKPresheafOfHomologyIsoOfDisjoint`: at a compact set `L` with
+  `Z L` disjoint from `N`, the cohomology in degree `p - m` of the cone is the local homology
+  `Hₘ(M, M ∖ Z L)`, since the first term of the cone vanishes; in degrees above `p` the cone is
+  exact (`SymplecticGeometry.exactAt_relativeConeKPresheafOf_obj_of_disjoint`).
+* `SymplecticGeometry.relativeConeKPresheafEmptyHomologyIso`: for `N = ∅`, the cohomology in
+  degree `p - m` of the global sections of `relativeConeKPresheaf R X ∅ p` is the local homology
+  `Hₘ(M, M ∖ X)`; in degrees above `p` they are exact
+  (`SymplecticGeometry.exactAt_relativeConeKPresheaf_empty_obj_top`).
 * `SymplecticGeometry.relativeConeHomologyZeroKSheaf S hN` and
   `SymplecticGeometry.relativeConeHomologyZeroSheaf S hN`: for a tame boundary subset `N` of a
   Hausdorff `(n + 1)`-manifold with boundary `M` and coefficients in a module, the K-sheaf on `M`
@@ -287,6 +295,44 @@ lemma isZero_relativeConeKPresheafOf_obj_of_eq_empty {L : Compacts Y} (hL : Z L 
   rw [relativeConeKPresheafOf_obj]
   exact (isZero_localChainKPresheaf_obj_of_eq_empty R p hL).of_iso
     (asIso (CochainComplex.mappingCone.inr _)).symm
+
+variable {N Z} in
+/-- **Away from `N`, the relative cone computes local homology.** At a compact set `L` with
+`Z L` disjoint from `N`, and for `m : ℕ` with `p - m = i`, the cohomology in degree `i` of the
+relative cone `(relativeConeKPresheafOf R N Z p).obj L` is the local homology
+`Hₘ(M, M ∖ Z L)`: the first term of the cone vanishes, and the second is
+`C_(p - •)(M, M ∖ Z L)`, whose cohomology `TauCeti.localChainKPresheafHomologyIsoOf` gives. -/
+def relativeConeKPresheafOfHomologyIsoOfDisjoint {L : Compacts Y} (hL : Disjoint N (Z L))
+    (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    ((relativeConeKPresheafOf R N Z p).obj (op L)).homology i ≅ localHomology R (Z L) m :=
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+  (homologyFunctor A _ i).mapIso
+      (asIso (CochainComplex.mappingCone.inr ((relativeConeInclusion R N Z p).app (op L)))).symm ≪≫
+    (localChainKPresheafHomologyIsoOf R Z p m hi).app (op L)
+
+lemma relativeConeKPresheafOfHomologyIsoOfDisjoint_def {L : Compacts Y} (hL : Disjoint N (Z L))
+    (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    relativeConeKPresheafOfHomologyIsoOfDisjoint R p hL m hi =
+      have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+      (homologyFunctor A _ i).mapIso
+          (asIso (CochainComplex.mappingCone.inr
+            ((relativeConeInclusion R N Z p).app (op L)))).symm ≪≫
+        (localChainKPresheafHomologyIsoOf R Z p m hi).app (op L) :=
+  (rfl)
+
+variable {N Z} in
+/-- At a compact set `L` with `Z L` disjoint from `N`, the relative cone
+`(relativeConeKPresheafOf R N Z p).obj L` is exact in every degree `i > p`, where the chains
+`C_(p - •)(M, M ∖ Z L)` vanish. -/
+theorem exactAt_relativeConeKPresheafOf_obj_of_disjoint {L : Compacts Y} (hL : Disjoint N (Z L))
+    {i : ℤ} (hi : p < i) :
+    ((relativeConeKPresheafOf R N Z p).obj (op L)).ExactAt i := by
+  have := isIso_inr_relativeConeInclusion_app_of_disjoint R p hL
+  rw [exactAt_iff_isZero_homology]
+  exact (extend_exactAt _ _ i ((ComplexShape.notMem_range_embeddingUpIntLE_iff p i).2
+    hi)).isZero_homology.of_iso
+      ((homologyFunctor A _ i).mapIso (asIso (CochainComplex.mappingCone.inr
+        ((relativeConeInclusion R N Z p).app (op L))))).symm
 
 variable {Z} [T2Space Y]
 
@@ -812,6 +858,45 @@ lemma relativeConeKPresheafPullbackIso_inv_app (K : (Compacts (TopCat.of X))ᵒ�
   rw [relativeConeKPresheafPullbackIso_def, eqToIso.inv, eqToHom_app]
 
 end Pullback
+
+/-! ### The cone with `N = ∅`
+
+With `N = ∅`, the support `K ∩ X` of the whole of `OnePoint X` is disjoint from `N`, so the
+global sections of the relative cone compute the local homology of `M` along `X`
+(`relativeConeKPresheafOfHomologyIsoOfDisjoint`). -/
+
+section Empty
+
+variable {X}
+
+/-- **The global sections of the relative cone with `N = ∅` compute local homology.** For
+`X ⊆ M`, `p : ℤ` and `m : ℕ` with `p - m = i`, the cohomology in degree `i` of the global
+sections of `relativeConeKPresheaf R X ∅ p` on `OnePoint X` is the local homology
+`Hₘ(M, M ∖ X)`. -/
+def relativeConeKPresheafEmptyHomologyIso (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    ((relativeConeKPresheaf R X ∅ p).obj (op ⊤)).homology i ≅ localHomology R X m :=
+  eqToIso (by rw [relativeConeKPresheaf_def]) ≪≫
+    relativeConeKPresheafOfHomologyIsoOfDisjoint R p (Y := TopCat.of (OnePoint X))
+        (Z := relativeConeSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
+    eqToIso (by rw [relativeConeSupport_top])
+
+lemma relativeConeKPresheafEmptyHomologyIso_def (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    relativeConeKPresheafEmptyHomologyIso R p m hi (X := X) =
+      eqToIso (by rw [relativeConeKPresheaf_def]) ≪≫
+        relativeConeKPresheafOfHomologyIsoOfDisjoint R p (Y := TopCat.of (OnePoint X))
+          (Z := relativeConeSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
+        eqToIso (by rw [relativeConeSupport_top]) :=
+  (rfl)
+
+/-- With `N = ∅`, the global sections of the relative cone K-presheaf
+`relativeConeKPresheaf R X ∅ p` on `OnePoint X` are exact in every degree `i > p`, where the
+chains `C_(p - •)(M, M ∖ X)` vanish. -/
+theorem exactAt_relativeConeKPresheaf_empty_obj_top {i : ℤ} (hi : p < i) :
+    ((relativeConeKPresheaf R X ∅ p).obj (op ⊤)).ExactAt i := by
+  rw [relativeConeKPresheaf_def]
+  exact exactAt_relativeConeKPresheafOf_obj_of_disjoint R p (empty_disjoint _) hi
+
+end Empty
 
 end SymplecticGeometry
 
