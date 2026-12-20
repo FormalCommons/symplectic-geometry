@@ -535,8 +535,9 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
   `Circle/VirtualComplex/Comparison.lean`), and
   the absolute one, induced by the transfer; the map from relative to
   absolute complexes, compatible with them.
-- `𝒮.globalTrace B`, the equivariant $s_*$ into the equivariant chains of
-  $E_B$ with the trivial action, and `𝒮.comparison_globalTrace`: the
+- `𝒮.globalTrace B` (in `Circle/VirtualComplex/Trace.lean`), the
+  equivariant $s_*$ into the equivariant chains of $E_B$ with the trivial
+  action, and `𝒮.comparison_globalTrace`: the
   square with Tau Ceti's `globalTrace` and the transfer commutes.
 - Products with the chains of $E$ for a larger index set, as Tau Ceti's
   virtual complexes have them, compatible with the comparison maps.
