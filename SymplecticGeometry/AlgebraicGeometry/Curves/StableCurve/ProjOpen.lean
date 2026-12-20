@@ -10,6 +10,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Topology.Maps.Closed
+import TauCeti.Topology.Maps.DomRestrict
 
 /-!
 # The projection of the universal curve is open off the node locus
@@ -140,11 +141,9 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
 /-- **The projection of the universal curve is open off the node locus.** The restriction of
 `proj h : Moduli (Option L) → Moduli L` to the complement of `nodeLocus L` is an open map. -/
 theorem isOpenMap_proj_restrict_nodeLocusCompl (h : 3 ≤ Fintype.card L) :
-    IsOpenMap ((nodeLocus L)ᶜ.domRestrict (proj h)) := by
-  refine isOpenMap_iff_nhds_le.2 fun w ↦ ?_
-  rw [domRestrict_eq, ← map_map, map_nhds_subtypeVal_eq_nhds w.property
-    (isClosed_nodeLocus.isOpen_compl.mem_nhds w.property)]
-  exact le_map fun U hU ↦ image_proj_mem_nhds h w.property hU
+    IsOpenMap ((nodeLocus L)ᶜ.domRestrict (proj h)) :=
+  TauCeti.isOpenMap_domRestrict_iff.2 fun _ hw _ ht ↦ image_proj_mem_nhds h hw
+    (inter_mem ht (isClosed_nodeLocus.isOpen_compl.mem_nhds hw))
 
 end SymplecticGeometry.StableCurve
 

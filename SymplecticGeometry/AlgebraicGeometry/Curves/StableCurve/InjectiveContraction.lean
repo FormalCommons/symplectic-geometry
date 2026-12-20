@@ -41,7 +41,8 @@ coordinates being continuous, it defines an open subset of `Moduli L`
 depend on the representing tree either, since two stable trees with the same point are isomorphic
 (`TreeCurve.isStable_reindex_iff_of_toModuli_eq`), and it is an open condition: through the first
 equivalence when at least three labels remain, and never true otherwise
-(`StableCurve.isOpen_setOfPred_isStable_reindex`).
+(`StableCurve.isOpen_reindexStableLocus`). The points where it holds form the set
+`StableCurve.reindexStableLocus`.
 
 ## Main results
 
@@ -57,8 +58,11 @@ equivalence when at least three labels remain, and never true otherwise
 * `SymplecticGeometry.StableCurve.isOpen_setOfPred_injective_contraction`: the set of points of the
   space of stable curves whose representing trees have injective contractions is open.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`,
-  `SymplecticGeometry.StableCurve.isOpen_setOfPred_isStable_reindex`: the same two facts for the
+  `SymplecticGeometry.StableCurve.isOpen_reindexStableLocus`: the same two facts for the
   stability of the tree with only the remaining marks, for any number of remaining labels.
+* `SymplecticGeometry.StableCurve.reindexStableLocus`: the set of points whose stable trees stay
+  stable with only the remaining marks, with `mem_reindexStableLocus_iff_exists`: one such tree
+  is enough.
 
 ## References
 
@@ -183,19 +187,71 @@ theorem isOpen_setOfPred_injective_contraction (e : L' ↪ L) (hL : 3 ≤ Fintyp
   · rwa [TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL,
       ← TreeCurve.coe_toModuli C' hC', hC'w]
 
+/-- **The locus where forgetting marks keeps stability.** For an embedding of labels
+`e : L' ↪ L`, the set of points `w` of the space of stable curves such that `C.reindex e`, the
+tree `C` with only the marks of the labels of `L'`, is stable for every stable tree `C` with
+point `w`. -/
+def reindexStableLocus (e : L' ↪ L) : Set (Moduli L) :=
+  {w | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w → (C.reindex e).IsStable}
+
+theorem reindexStableLocus_def (e : L' ↪ L) : reindexStableLocus e =
+    {w | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w → (C.reindex e).IsStable} :=
+  (rfl)
+
+theorem mem_reindexStableLocus_iff {e : L' ↪ L} {w : Moduli L} :
+    w ∈ reindexStableLocus e ↔
+      ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w → (C.reindex e).IsStable := by
+  rw [reindexStableLocus_def, mem_ofPred_eq]
+
+/-- **The point of a stable tree lies in the locus exactly when the tree stays stable.** For a
+stable tree `C`, its point lies in `reindexStableLocus e` exactly when `C.reindex e` is stable:
+by `TreeCurve.isStable_reindex_iff_of_toModuli_eq`, the other stable trees with the same point
+follow. -/
+@[simp]
+theorem TreeCurve.toModuli_mem_reindexStableLocus_iff {e : L' ↪ L} {C : TreeCurve L}
+    (hC : C.IsStable) : C.toModuli hC ∈ reindexStableLocus e ↔ (C.reindex e).IsStable :=
+  ⟨fun h ↦ mem_reindexStableLocus_iff.1 h C hC rfl, fun h ↦ mem_reindexStableLocus_iff.2
+    fun _ hC' hC'w ↦ (isStable_reindex_iff_of_toModuli_eq e hC hC' hC'w.symm).1 h⟩
+
+/-- **A point lies in the locus exactly when some stable tree of it stays stable.** A point `w`
+lies in `reindexStableLocus e` exactly when `C.reindex e` is stable for some stable tree `C` with
+point `w`. -/
+theorem mem_reindexStableLocus_iff_exists {e : L' ↪ L} {w : Moduli L} :
+    w ∈ reindexStableLocus e ↔
+      ∃ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w ∧ (C.reindex e).IsStable := by
+  refine ⟨fun h ↦ ?_, fun ⟨C, hC, hCw, h⟩ ↦
+    hCw ▸ (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).2 h⟩
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+  exact ⟨C, hC, rfl, (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 h⟩
+
+/-- **Keeping fewer marks stable is a stronger condition.** For embeddings of labels
+`e' : L'' ↪ L'` and `e : L' ↪ L`, a point whose stable trees stay stable with only the marks of
+the labels of `L''` has stable trees that stay stable with only the marks of the labels of `L'`. -/
+theorem reindexStableLocus_trans_subset {L'' : Type*} [Fintype L''] (e' : L'' ↪ L')
+    (e : L' ↪ L) : reindexStableLocus (e'.trans e) ⊆ reindexStableLocus e := fun _ hw ↦
+  mem_reindexStableLocus_iff.2 fun C hC hCw ↦ TreeCurve.IsStable.of_reindex (e := e') <| by
+    simpa only [TreeCurve.reindex_reindex] using mem_reindexStableLocus_iff.1 hw C hC hCw
+
+/-- **The locus is empty when fewer than three labels remain.** If `L'` has fewer than three
+labels, no stable tree stays stable with only the marks of the labels of `L'`. -/
+theorem reindexStableLocus_eq_empty (e : L' ↪ L) (hL : Fintype.card L' < 3) :
+    reindexStableLocus e = ∅ := by
+  refine eq_empty_of_forall_notMem fun w hw ↦ hL.not_ge ?_
+  obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+  exact TreeCurve.three_le_card_of_isStable _
+    ((TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 hw)
+
 /-- **Keeping some marks stable is an open condition.** For an embedding of labels `e : L' ↪ L`,
-the set of points `w` of the space of stable curves such that `C.reindex e` is stable for every
-stable tree `C` with point `w` is open. When fewer than three labels remain it is empty. -/
-theorem isOpen_setOfPred_isStable_reindex (e : L' ↪ L) :
-    IsOpen {w : Moduli L | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex e).IsStable} := by
+the set `reindexStableLocus e` of points of the space of stable curves whose stable trees stay
+stable with only the marks of the labels of `L'` is open. When fewer than three labels remain it
+is empty. -/
+theorem isOpen_reindexStableLocus (e : L' ↪ L) : IsOpen (reindexStableLocus e) := by
   by_cases hL : 3 ≤ Fintype.card L'
-  · simpa only [TreeCurve.injective_contraction_iff_isStable_reindex _ e hL] using
+  · rw [reindexStableLocus_def]
+    simpa only [TreeCurve.injective_contraction_iff_isStable_reindex _ e hL] using
       isOpen_setOfPred_injective_contraction e hL
-  · convert isOpen_empty using 1
-    refine eq_empty_of_forall_notMem fun w hw ↦ hL ?_
-    obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
-    exact TreeCurve.three_le_card_of_isStable _ (hw C hC rfl)
+  · rw [reindexStableLocus_eq_empty e (not_le.1 hL)]
+    exact isOpen_empty
 
 end SymplecticGeometry.StableCurve
 
