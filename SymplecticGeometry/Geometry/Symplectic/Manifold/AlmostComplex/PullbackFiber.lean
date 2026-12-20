@@ -192,6 +192,8 @@ theorem isZeroOneForm_of_isComplexAntilinear_pullback_fiberEquiv_comp
   rw [almostComplexStructureAt_toLinearMap, almostComplexStructureAt_toLinearMap] at hv
   rw [map_neg, Bundle.ContinuousComplexStructure.fiberEquiv_I_smul,
     pullbackComplexStructure_apply]
+  -- As above, the two sides differ from `hv` only in the type of the vector, the fibre of the
+  -- pull-back of `TM` at `x` or the tangent space at `f x`; both are `E'`.
   exact hv
 
 end Translations
