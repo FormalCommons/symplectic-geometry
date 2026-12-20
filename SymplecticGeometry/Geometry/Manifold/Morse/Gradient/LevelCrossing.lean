@@ -7,6 +7,8 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
 public import TauCeti.Dynamics.Flow.LevelCrossing
+public import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
+import Mathlib.Topology.Algebra.Module.Equiv.Submodule
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
 import SymplecticGeometry.Topology.MetricSpace.Lipschitz
@@ -36,6 +38,12 @@ for an unbroken trajectory it is the transit time of
   level.
 * `SymplecticGeometry.NegGradientBoxChart.eventually_addL_mem_target`: small boxes of
   `B.stable × B.unstable` lie, through `(x, y) ↦ x + y`, in the target of the chart of `B`.
+* `SymplecticGeometry.NegGradientBoxChart.stableEquivRange`,
+  `SymplecticGeometry.NegGradientBoxChart.unstableEquivKer`: the stable and unstable subspaces
+  at `c` identified with the range and the kernel of `P` in the model space; through them,
+  `B.addL` is the decomposition of `E` along `P`
+  (`SymplecticGeometry.NegGradientBoxChart.addL_apply_eq_prodEquivOfIsCompl`), so a point read in
+  `B.stable × B.unstable` or in `range P × ker P` is the same point of `M`.
 * `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
   normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
   in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
@@ -114,6 +122,75 @@ theorem addL_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
     (x : B.stable × B.unstable) :
     B.addL x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
   simp [addL]
+
+/-- The reading `tangentSpaceCastModel` of the stable subspace of a box chart is the range of its
+projection `P`. -/
+theorem map_stable : B.stable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
+    LinearMap.range (B.P : E →ₗ[ℝ] E) := by
+  ext v
+  simp [Submodule.mem_map_equiv, mem_stable_iff]
+
+/-- The reading `tangentSpaceCastModel` of the unstable subspace of a box chart is the kernel of
+its projection `P`. -/
+theorem map_unstable : B.unstable.map (tangentSpaceCastModel 𝓘(ℝ, E) c : _ →ₗ[ℝ] E) =
+    LinearMap.ker (B.P : E →ₗ[ℝ] E) := by
+  ext v
+  simp [Submodule.mem_map_equiv, mem_unstable_iff]
+
+/-- The stable subspace of a box chart, in the tangent space at the critical point, is identified
+with the range of the projection `P` in the model space by `tangentSpaceCastModel`. -/
+noncomputable def stableEquivRange [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    B.stable ≃L[ℝ] LinearMap.range (B.P : E →ₗ[ℝ] E) :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).ofSubmodules _ _ B.map_stable
+
+/-- The unstable subspace of a box chart, in the tangent space at the critical point, is identified
+with the kernel of the projection `P` in the model space by `tangentSpaceCastModel`. -/
+noncomputable def unstableEquivKer [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] :
+    B.unstable ≃L[ℝ] LinearMap.ker (B.P : E →ₗ[ℝ] E) :=
+  (tangentSpaceCastModel 𝓘(ℝ, E) c).ofSubmodules _ _ B.map_unstable
+
+@[simp]
+theorem coe_stableEquivRange_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (v : B.stable) :
+    (B.stableEquivRange v : E) = tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c) :=
+  ContinuousLinearEquiv.ofSubmodules_apply _ _ _
+
+@[simp]
+theorem coe_stableEquivRange_symm_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (v : LinearMap.range (B.P : E →ₗ[ℝ] E)) :
+    (B.stableEquivRange.symm v : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
+  ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
+
+@[simp]
+theorem coe_unstableEquivKer_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (v : B.unstable) :
+    (B.unstableEquivKer v : E) = tangentSpaceCastModel 𝓘(ℝ, E) c (v : TangentSpace 𝓘(ℝ, E) c) :=
+  ContinuousLinearEquiv.ofSubmodules_apply _ _ _
+
+@[simp]
+theorem coe_unstableEquivKer_symm_apply [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (v : LinearMap.ker (B.P : E →ₗ[ℝ] E)) :
+    (B.unstableEquivKer.symm v : TangentSpace 𝓘(ℝ, E) c) =
+      (tangentSpaceCastModel 𝓘(ℝ, E) c).symm (v : E) :=
+  ContinuousLinearEquiv.ofSubmodules_symm_apply _ _ _
+
+/-- A pair of a stable and an unstable vector at the critical point is read by the chart of a box
+chart as the sum, in the model space, of their images in the range and the kernel of `P`. -/
+theorem addL_apply_eq_add [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)]
+    (x : B.stable × B.unstable) :
+    B.addL x = (B.stableEquivRange x.1 : E) + B.unstableEquivKer x.2 := by
+  simp
+
+/-- The map `B.addL` from `B.stable × B.unstable` to the model space is the decomposition
+`range P × ker P ≃ E` of the projection `P`, after the identifications `stableEquivRange` and
+`unstableEquivKer`. -/
+theorem addL_apply_eq_prodEquivOfIsCompl
+    [RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)] (x : B.stable × B.unstable) :
+    B.addL x = Submodule.prodEquivOfIsCompl _ _
+      (ContinuousLinearMap.IsIdempotentElem.isCompl B.isIdempotentElem_P)
+      (B.stableEquivRange x.1, B.unstableEquivKer x.2) := by
+  rw [Submodule.coe_prodEquivOfIsCompl', addL_apply_eq_add]
 
 /-- **Small boxes lie in the target of a box chart**: for every small `δ > 0`, the point
 `x.1 + x.2` of every `x` in the box `‖x.1‖, ‖x.2‖ ≤ δ` of `B.stable × B.unstable` lies in the
