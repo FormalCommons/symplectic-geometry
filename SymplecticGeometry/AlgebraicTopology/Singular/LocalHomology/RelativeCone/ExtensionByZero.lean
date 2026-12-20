@@ -212,7 +212,7 @@ def relativeConeOrientationSheafEmptyIso (hf : f ≠ 0)
     (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
       ((TopCat.Sheaf.pullback _ _).mapIso
         (eqToIso (by
-            rw [interiorUnionOrientationSheaf_def,
+            rw [interiorUnionOrientationSheaf_def, interiorOrientationSheaf_def,
               ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
           (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
     eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm
@@ -225,7 +225,7 @@ lemma relativeConeOrientationSheafEmptyIso_def (hf : f ≠ 0)
         (OnePoint.isOpenEmbedding_coeHom.extendByZero _).mapIso
           ((TopCat.Sheaf.pullback _ _).mapIso
             (eqToIso (by
-                rw [interiorUnionOrientationSheaf_def,
+                rw [interiorUnionOrientationSheaf_def, interiorOrientationSheaf_def,
                   ModelWithCorners.interiorUnionInteriorOpens_empty, hI]) ≪≫
               (orientationRelBoundarySheafIso k M hf).symm)) ≪≫
         eqToIso (onePointOrientationRelBoundarySheaf_def X k hf).symm :=
