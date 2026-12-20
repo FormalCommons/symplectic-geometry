@@ -12,6 +12,7 @@ import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 import SymplecticGeometry.Analysis.Calculus.ProjectionGraph
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.StableManifold
 import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
+import SymplecticGeometry.Dynamics.Flow.Reverse
 import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.IdempotentRange
 
 /-!
@@ -247,10 +248,7 @@ theorem exists_mem_maximalAtlas_negGradientFlow_mem_iff (hf : ContMDiff 𝓘(ℝ
       (hδΘ (mem_ball_zero_iff.2 (hsmall P hμP)))
   · have hrev : (∀ t, t ≤ 0 → negGradientFlow g hf t (q.symm z) ∈ S) ↔
         ∀ t, 0 ≤ t → negGradientFlow g hf.neg t (q.symm z) ∈ S := by
-      rw [negGradientFlow_neg hf hf.neg]
-      simp only [Flow.reverse_apply]
-      exact ⟨fun h t ht ↦ h (-t) (by linarith), fun h t ht ↦ by
-        simpa using h (-t) (by linarith)⟩
+      rw [negGradientFlow_neg hf hf.neg, Flow.forall_nonneg_reverse_apply_mem_iff]
     rw [hrev, hSu _ hy (hκy ▸ hzη.trans_le (min_le_right _ _)), hκy, ← hQ,
       exists_eq_add_iff_mem_range hQ' (fun v ↦ by rw [add_comm, hPQ]) hQGu hGs0
         (fun v ↦ by rw [hΘz, add_right_comm]) hzΘ hzs.2
