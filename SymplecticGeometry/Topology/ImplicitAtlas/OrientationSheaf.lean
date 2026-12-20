@@ -14,7 +14,9 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Boundary.Chart
 Let `𝒜` be an implicit atlas with boundary (`TauCeti.ImplicitAtlasWithBoundary`) whose
 thickenings `X_I` live in a universe `Type w`. The group `Γ_I = ∏_(α ∈ I) Γ_α` acts on `X_I` by
 homeomorphisms and maps the regular locus `X_I^reg` to itself, so it acts on `X_I^reg`:
-`TauCeti.ImplicitAtlas.Core.regLocusAct`, stated for the data `TauCeti.ImplicitAtlas.Core` that
+`TauCeti.ImplicitAtlas.Core.regLocusAct`, the restriction `TauCeti.ImplicitAtlas.restrictAct` of
+that action to the regular loci, as Tau Ceti builds `TauCeti.ImplicitAtlas.Core.zeroSetAct`. It is
+stated for the data `TauCeti.ImplicitAtlas.Core` that
 implicit atlases with and without boundary share.
 
 With the charts `TauCeti.ImplicitAtlasWithBoundary.regLocusChartedSpace` of `X_I^reg`, the
@@ -57,27 +59,22 @@ variable {A : Type*} [DecidableEq A] {Γ : A → Type*} [∀ α, Group (Γ α)] 
   {act : ∀ I : Finset A, ((α : I) → Γ α) →* (T I ≃ₜ T I)}
   {X : Type*} [TopologicalSpace X] (𝒜 : ImplicitAtlas.Core Γ E ρ T act X)
 
-/-- Each element of `Γ_I` maps the regular locus `X_I^reg` to itself. -/
-theorem mapsTo_act_regLocus (I : Finset A) (g : (α : I) → Γ α) :
-    Set.MapsTo (act I g) (𝒜.regLocus I) (𝒜.regLocus I) :=
-  fun x hx ↦ 𝒜.act_mem_regLocus I g x hx
-
-/-- The action of `Γ_I` on the regular locus `X_I^reg` by homeomorphisms: the restriction of its
-action on `X_I`, which maps `X_I^reg` to itself. -/
+/-- The action of `Γ_I` on the regular locus `X_I^reg` by homeomorphisms: the restriction
+`TauCeti.ImplicitAtlas.restrictAct` of its action on `X_I`, which maps `X_I^reg` to itself
+(`TauCeti.ImplicitAtlas.Core.act_mem_regLocus`). -/
 def regLocusAct (I : Finset A) : ((α : I) → Γ α) →* (𝒜.regLocus I ≃ₜ 𝒜.regLocus I) :=
-  (act I).restrictHomeomorph (𝒜.regLocus I) fun g ↦ 𝒜.mapsTo_act_regLocus I g
+  restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I
 
 /-- The action of `Γ_I` on `X_I^reg` is the restriction of its action on `X_I`. -/
 theorem regLocusAct_def (I : Finset A) :
-    𝒜.regLocusAct I =
-      (act I).restrictHomeomorph (𝒜.regLocus I) fun g ↦ 𝒜.mapsTo_act_regLocus I g :=
+    𝒜.regLocusAct I = restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I :=
   (rfl)
 
 /-- An element `g` of `Γ_I` acts on `X_I^reg` as it acts on `X_I`. -/
 @[simp]
-theorem regLocusAct_apply_coe (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
+theorem coe_regLocusAct_apply (I : Finset A) (g : (α : I) → Γ α) (x : 𝒜.regLocus I) :
     (𝒜.regLocusAct I g x : T I) = act I g x := by
-  rw [regLocusAct_def, MonoidHom.restrictHomeomorph_apply_coe]
+  rw [regLocusAct_def, coe_restrictAct_apply]
 
 end TauCeti.ImplicitAtlas.Core
 
