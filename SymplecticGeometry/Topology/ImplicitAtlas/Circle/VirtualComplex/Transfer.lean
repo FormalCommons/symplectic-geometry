@@ -78,7 +78,10 @@ lemma diagonalActionTransfer_naturality (L : SingleObj G ⥤ C)
   -- `rw [NatTrans.comp_app]` fails on the left side, whose first map is typed by
   -- `L.prod' P ⋙ bifunctor C` rather than by `diagonalAction L P`.
   refine (NatTrans.comp_app _ _ Y).trans ?_
-  rwa [NatTrans.comp_app, diagonalActionTransfer_app, diagonalActionTransfer_app]
+  rw [bifunctorTransfer_app, bifunctorTransfer_app] at this
+  rwa [NatTrans.comp_app, diagonalActionTransfer_app, diagonalActionTransfer_app,
+    diagonalActionTriangleMor₃_def, diagonalActionTriangleMor₃_def, diagonalActionProjMap_def,
+    diagonalActionProjMap_def]
 
 variable (C) [HasLimitsOfShape (SingleObj G) C] (L : SingleObj G ⥤ C)
 
@@ -134,7 +137,9 @@ lemma invariantTransfer_app_comp_map_π (P : SingleObj G ⥤ CirclePair.{u}) (Y 
   -- `diagonalAction L P`, which agree only after unfolding, so `rw` cannot rewrite in them.
   (Category.assoc _ _ _).trans <|
     (congrArg (lim.map _ ≫ ·) (preservesLimitIso_inv_π _ _ _)).trans <|
-      (limMap_π _ _).trans (congrArg (limit.π _ Y ≫ ·) (diagonalActionTransfer_app L P Y))
+      (limMap_π _ _).trans (congrArg (limit.π _ Y ≫ ·) ((diagonalActionTransfer_app L P Y).trans
+        (by rw [diagonalActionTriangleMor₃_def, diagonalActionProjMap_def]
+            exact (bifunctorTransfer_app C _).symm)))
 
 end circleChains
 

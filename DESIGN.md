@@ -4203,7 +4203,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   a finite poset, its invariance under quasi-isomorphisms of diagrams and
   the quasi-isomorphism from the top vertex, and its agreement with Tau
   Ceti's total on diagrams of $\mathbb N$-graded chain complexes read in
-  degrees $N-\bullet$), `Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`
+  degrees $N-\bullet$), `Algebra/Homology/OrderedCech/IntervalDiagram/Product/Basic.lean`
   (the associative product of flag totals over $\mathcal S$ and
   $\mathcal T$ into the flag total over $\mathcal S\times\mathcal T$), and
   `AlgebraicTopology/Singular/LocalHomology/Duality.lean` (duality between
@@ -4277,7 +4277,7 @@ For §7.4 of `atlas/constructing-symplectic-manifolds.md`.
   and `VirtualCohomology.lean`, `VirtualComplex/Chains.lean` for
   `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`, and the
   enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only
-  `IntervalDiagram/Product.lean`, for `VirtualComplex/Prod.lean`). Tau Ceti has stratifications and cell-like
+  `IntervalDiagram/Product/Basic.lean`, for `VirtualComplex/Prod.lean`). Tau Ceti has stratifications and cell-like
   stratifications (`Topology/Stratification/`), implicit atlases with
   cell-like stratification (`TauCeti.ImplicitAtlasWithBoundary.CellLikeStratification`,
   `Topology/ImplicitAtlas/CellLike/`) and their products.
@@ -4501,7 +4501,7 @@ behind.
 | 2 | *Symplectic blowup* | *Complex blowup* (`Model.lean` for `Model.lean` and `Profile.lean`; `Lift.lean` for `Area.lean`; `Tautological.lean` for `Weight/Basic.lean` and `DivisorNeighborhood.lean`; `Basic.lean` and `AlmostComplex.lean` for `Normalized/`; `ExceptionalClass.lean` and `ChernClass.lean` for the class and the Chern class) |
 | 2 | *Symplectic sums* | *Almost complex spheres* (only for `Pointwise.lean`); the other files can start at once |
 | 2 | *Stein and Weinstein structures* | *Asymptotically holomorphic sections* (only for `Complement/`), *Lefschetz pencils* (only its merged files, for `Complement/`); the other files can start at once |
-| 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`, `Topology/ImplicitAtlas/OrientationSheaf.lean` and `VirtualCohomology.lean`, `VirtualComplex/Chains.lean` for `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`, and the enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only `IntervalDiagram/Product.lean`, for `VirtualComplex/Prod.lean`) |
+| 2 | *Stratified virtual complexes* | *Virtual fundamental class* (only `AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean`, `Topology/ImplicitAtlas/OrientationSheaf.lean` and `VirtualCohomology.lean`, `VirtualComplex/Chains.lean` for `VirtualComplex/Prod.lean` and `VirtualComplex/ProdAssoc.lean`, and the enlargement map for `VirtualComplex/ProdAssoc.lean`); *Homotopy K-sheaves* (only `IntervalDiagram/Product/Basic.lean`, for `VirtualComplex/Prod.lean`) |
 | 2 | *Gromov–Witten atlas* | *Virtual fundamental class*; `Basic.lean` can start at once |
 | 3 | *First Chern number* | *Symplectic vector bundles*, the symplectic-loop issues of *Maslov index* |
 | 3 | *Contact geometry* | *Smooth families* (only `Family.lean` and `Gray.lean`, through `ContMDiff/TimeExtension.lean`, `DifferentialForm/TimeExtension.lean` and `Diffeotopy/Real.lean`); *Symplectic neighbourhoods* (only `LegendrianNeighborhood.lean`, through `Lagrangian.lean`); the other files of the part can start at once |
@@ -4810,7 +4810,7 @@ None is existing in full at the pinned Tau Ceti and Mathlib.
 |---|---|
 | *Cohomology of a pure homotopy sheaf* (`4CXYN`, `JWDR3@1`) | *Homotopy K-sheaves* (`Pure/Complex.lean`). Existing in part: the vanishing in negative degrees and the sheaf property, `TopCat.KPresheaf.IsPure.exactAt_of_neg` and `IsPure.isKSheaf_homology_zero`; the isomorphism with Čech cohomology, `IsPure.homologyIsoCompactCoverCechCohomology`, in Tau Ceti's compact-cover Čech cohomology; the comparison on stalks, `TopCat.KPresheaf.forall_quasiIso_app_iff_forall_quasiIso_app_singleton`. |
 | *Poincaré–Lefschetz duality for closed subsets* (`97HF4`, `7GXWP@1`) | *Homotopy K-sheaves* (`LocalHomology/Duality.lean`). Existing inputs: `TauCeti.isHomotopyKSheaf_localChainKPresheaf_coe`, `TauCeti.isPure_localChainKPresheaf_coe_halfSpace`. |
-| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the homotopy colimit of $\mathbb Z$-graded complexes; `IntervalDiagram/Product.lean`, for the product). Existing in part: the diagrams are `TauCeti.IntervalDiagram`, and the homotopy colimit of diagrams of $\mathbb N$-graded chain complexes, the bounded case, is `TauCeti.IntervalDiagram.total`. |
+| *Homotopy colimit over a finite partially ordered set* (`9J86N`, `6DBAK@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the homotopy colimit of $\mathbb Z$-graded complexes; `IntervalDiagram/Product/Basic.lean`, for the product). Existing in part: the diagrams are `TauCeti.IntervalDiagram`, and the homotopy colimit of diagrams of $\mathbb N$-graded chain complexes, the bounded case, is `TauCeti.IntervalDiagram.total`. |
 | *Gluing pure homotopy sheaves* (`R4NBB`, `TX7RC@1`) | *Homotopy K-sheaves* (`IntervalDiagram/Cochain.lean`, for the first two statements; `Pure/GluingIso.lean`, for the purity and the isomorphism with $H^0$). Existing in part, in the bounded case of diagrams of $\mathbb N$-graded chain complexes: the first two statements are `TauCeti.IntervalDiagram.quasiIso_totalMap` and `TauCeti.IntervalDiagram.quasiIso_vertexι_top`, and the purity in the third is `TopCat.KPresheaf.isPure_comp_intervalDiagramTotalFunctor_comp_extendFunctor_of_inter_subset_sup`. |
 | *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`) | *Virtual fundamental class* (`AlgebraicTopology/Singular/LocalHomology/OrientationSheaf/Basic.lean` and `Topology/ImplicitAtlas/OrientationSheaf.lean`). Existing in part: local orientability is `TauCeti.ImplicitAtlas.IsLocallyOrientable`. |
 | *Virtual cochain complexes* (`XZYGS`, `CF3FA@1`) | *Virtual fundamental class*. Existing in part: the deformation spaces, the complexes and the map $s_*$ are `Topology/ImplicitAtlas/DeformationSpace/`, `TauCeti.ImplicitAtlas.Core.virtualComplex`, `TauCeti.ImplicitAtlasWithBoundary.absoluteVirtualComplex` and `TauCeti.ImplicitAtlas.Core.globalTrace`; the design file checks them against the released statement. |
