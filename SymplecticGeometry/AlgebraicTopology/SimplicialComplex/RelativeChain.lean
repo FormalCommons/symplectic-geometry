@@ -7,12 +7,14 @@ module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.LinearAlgebra.Quotient.Basic
 public import TauCeti.AlgebraicTopology.SimplicialComplex.ChainComplex
 public import TauCeti.AlgebraicTopology.SimplicialComplex.InducedChainMap
 import Mathlib.Algebra.Homology.HomologySequenceLemmas
 import TauCeti.CategoryTheory.Abelian.DiagramLemmas.CokernelComp
+import SymplecticGeometry.Algebra.Homology.ShortComplex.HomologicalComplex
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -95,10 +97,15 @@ to the triple sequence given by the quotient maps (Tau Ceti's
   `M`, and its image of the chains of `K` supported on `M` is all chains of `A` supported on `M`.
 * `TauCeti.OrderedSimplicialChain.supportedOn_eq_bot`: no nonzero `n`-chain is supported on a
   family without faces of `n + 1` vertices.
+* `TauCeti.isZero_relativeOrderedSimplicialChainComplex_X`: so the relative chains of `(M, L)`
+  vanish in each degree `n` in which `M` has no face of `n + 1` vertices.
 * `TauCeti.OrderedSimplicialChain.map_inclusion_injective`: the inclusion of chains `K → A` is
   injective.
 * `TauCeti.relativeOrderedSimplicialChainComplex_d_succ_eq_zero`: the differential of `C(M, L)`
   into degree `n` vanishes when `M` has no face of `n + 2` vertices.
+* `TauCeti.mono_homologyMap_relativeOrderedSimplicialChainComplexMap`: the map
+  `C(M, L) ⟶ C(M', L')` is injective on homology in degree `n` when `M'` has no face of `n + 2`
+  vertices and no face of `M` with `n + 1` vertices lies in `L'` but not in `L`.
 * `TauCeti.orderedSimplicialChainComplexOnMap_comp_ι`,
   `TauCeti.orderedSimplicialChainComplexOnMap_comp_π`: the chain map `C(M) ⟶ C(M')` of a
   simplicial map `f` is the restriction of Tau Ceti's `TauCeti.orderedSimplicialChainComplexMap`
@@ -623,6 +630,17 @@ theorem relativeOrderedSimplicialChainComplex_d_succ_eq_zero {n : ℕ}
     supportedOn_eq_bot (K := K) (R := R) (M := M) (n := n + 1) h ▸ x.property
   simp [hx]
 
+/-- The relative chain complex of `(M, L)` is zero in degree `n` when `M` has no face of `n + 1`
+vertices, since then no nonzero `n`-chain is supported on `M`. -/
+theorem isZero_relativeOrderedSimplicialChainComplex_X {n : ℕ} (h : ∀ σ ∈ M, σ.card ≠ n + 1) :
+    Limits.IsZero ((relativeOrderedSimplicialChainComplex K R M L).X n) := by
+  have : Subsingleton (supportedOn K R M n) :=
+    Submodule.subsingleton_iff_eq_bot.mpr (supportedOn_eq_bot h)
+  have : Subsingleton (RelativeOrderedSimplicialChain K R M L n) :=
+    (Submodule.mkQ_surjective _).subsingleton
+  rw [relativeOrderedSimplicialChainComplex_X]
+  exact ModuleCat.isZero_of_subsingleton _
+
 /-- The quotient map from the chains supported on `M` to the relative chains of `(M, L)`. -/
 def relativeOrderedSimplicialChainComplexπ :
     orderedSimplicialChainComplexOn K R M ⟶ relativeOrderedSimplicialChainComplex K R M L where
@@ -690,6 +708,35 @@ theorem relativeOrderedSimplicialChainComplexMap_comp
       relativeOrderedSimplicialChainComplexMap R (hM.trans hM') (hL.trans hL') := by
   ext n : 1
   exact ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext fun _ ↦ rfl))
+
+variable {M L} in
+/-- The map of relative `n`-chains `C(M, L) ⟶ C(M', L')` is injective when every face of `M` with
+`n + 1` vertices that lies in `L'` lies in `L`. -/
+theorem relativeOrderedSimplicialChainComplexMap_f_injective
+    {M' L' : PreAbstractSimplicialComplex ι} (hM : M ≤ M') (hL : L ≤ L') {n : ℕ}
+    (h : ∀ σ ∈ M, σ.card = n + 1 → σ ∈ L' → σ ∈ L) :
+    Function.Injective ((relativeOrderedSimplicialChainComplexMap (K := K) R hM hL).f n).hom := by
+  refine (injective_iff_map_eq_zero _).mpr fun y hy ↦ ?_
+  obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective _ y
+  rw [Submodule.mkQ_apply, relativeOrderedSimplicialChainComplexMap_f_mk,
+    Submodule.Quotient.mk_eq_zero] at hy
+  refine (Submodule.Quotient.mk_eq_zero _).mpr (mem_supportedOn_iff.mpr fun c hc ↦ ?_)
+  exact h _ (mem_supportedOn_iff.mp x.property c hc) c.property (mem_supportedOn_iff.mp hy c hc)
+
+variable {M L} in
+/-- The map `C(M, L) ⟶ C(M', L')` is injective on homology in degree `n` when `M'` has no face
+of `n + 2` vertices and every face of `M` with `n + 1` vertices that lies in `L'` lies in `L`:
+the homology in degree `n` of both pairs is then their relative cycles. -/
+theorem mono_homologyMap_relativeOrderedSimplicialChainComplexMap
+    {M' L' : PreAbstractSimplicialComplex ι} (hM : M ≤ M') (hL : L ≤ L') {n : ℕ}
+    (hM' : ∀ σ ∈ M', σ.card ≠ n + 2) (h : ∀ σ ∈ M, σ.card = n + 1 → σ ∈ L' → σ ∈ L) :
+    Mono (HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexMap (K := K) R hM hL)
+      n) :=
+  have : Mono ((relativeOrderedSimplicialChainComplexMap (K := K) R hM hL).f n) :=
+    (ModuleCat.mono_iff_injective _).mpr
+      (relativeOrderedSimplicialChainComplexMap_f_injective R hM hL h)
+  HomologicalComplex.mono_homologyMap_of_mono_of_d_eq_zero _ (n + 1) n (by simp)
+    (relativeOrderedSimplicialChainComplex_d_succ_eq_zero R M' L' hM')
 
 variable {M L} in
 /-- The quotient maps commute with the inclusions and the maps of relative chains. Not a `simp`
