@@ -194,17 +194,16 @@ end Pairs
 
 variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 
-variable (𝒜) in
 /-- The support `Z_K` in `D_(I,J,B)` of the preimage `π⁻¹(K) ⊆ X` of a compact set `K` of `X/S¹`,
 computed by `deformationSupportHom` on the compact set `π⁻¹(K)`, is the support of the set
 `π⁻¹(K)`: these are the subsets of Tau Ceti's deformation pairs and of the deformation circle
 pairs of `π⁻¹(K)`. -/
-theorem
-    _root_.TauCeti.ImplicitAtlasWithBoundary.deformationSupportHom_properPreimage_orbitRelQuotientMk
+theorem _root_.TauCeti.ImplicitAtlas.Core.deformationSupportHom_properPreimage_orbitRelQuotientMk
+    (𝒞 : ImplicitAtlas.Core Γ E ρ T act X)
     (K : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) :
-    𝒜.deformationSupportHom I hJB
+    𝒞.deformationSupportHom I hJB
         (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K) =
-      𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) := by
+      𝒞.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) := by
   rw [Core.deformationSupportHom_apply, Compacts.coe_properPreimage,
     TopCat.coe_orbitRelQuotientMk, Compacts.carrier_eq_coe]
 
