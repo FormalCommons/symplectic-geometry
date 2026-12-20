@@ -47,6 +47,13 @@ morphism on `{p}` applied to the germ read through
 a compact `K ∋ p` inside the open set, the connecting morphism on `K` followed by the restriction
 `H_n(N, N ∖ K) → H_n(N, N ∖ {p})`
 (`SymplecticGeometry.relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem`).
+Along a collar `c` of `D ⊆ N`, with `p = c (z, 1 / 2)` and the segment
+`σ = c ({z} × [0, 1 / 2])` meeting `N` only in `z`, the component on `{z}` of the image, sent to
+`H_n(M ∖ p, M ∖ σ)` by the inclusion `TauCeti.IsCollar.boundaryCollarSegmentMap`, is the germ of
+the section at `p`, in `H_(n+1)(M, M ∖ p)`, followed by the connecting morphism of the triple
+`TauCeti.IsCollar.collarSegmentTriple c z`
+(`relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarSegment`), by the
+collar lemma `SymplecticGeometry.relativeConeHomologyZeroδ_collarSegment`.
 At a point off
 `N`, such as an interior point of `M`, the stalk of `i_* 𝔬_N` vanishes, since `N` is closed
 (`SymplecticGeometry.isZero_stalk_pushforward_orientationSheaf_of_notMem`).
@@ -374,6 +381,66 @@ theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem
     rw [localHomologyKPresheaf_map]
     exact key _ _ _ _ hS (Compacts.coe_singleton _) _ h e e'
   exact hG _ (orientationKSheaf_obj _ N E) _ _ _
+
+/-- **The boundary map of the relative cone on germs at a point of `N`, along a collar.** Let
+`c` be a collar of `D ⊆ N` in `M`, `z ∈ D`, `p = c (z, 1 / 2)` and `σ = c ({z} × [0, 1 / 2])`
+with `N ∩ σ ⊆ {z}`, and let `U ⊇ σ` be open. For a section of
+`relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN` over `U`, take the component on `{z}` in
+`H_n(N, N ∖ z; k)` of its image under `relativeConeHomologyZeroSheafBoundaryMap`, read through
+`orientationSheafIso`, and send it to `H_n(M ∖ p, M ∖ σ; k)` by the inclusion
+`TauCeti.IsCollar.boundaryCollarSegmentMap`. The result is the germ of the section at `p`, read in
+`H_(n+1)(M, M ∖ p; k)` (`relativeConeHomologyZeroSheafStalkIso`, then
+`relativeConeHomologyZeroIsoOfDisjoint`, since `p ∉ N`), followed by the connecting morphism of
+the triple `TauCeti.IsCollar.collarSegmentTriple c z`. -/
+theorem relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_collarSegment
+    (hN : IsTameBoundarySubset n N) (hE : Module.finrank ℝ E = n) {D : Set M}
+    {c : D × Ico (0 : ℝ) 1 → M} (hc : IsCollar (Subtype.val : D → M) c) (z : D) (hDN : D ⊆ N)
+    (hNσ : N ∩ IsCollar.collarSegment c z ⊆ {(z : M)}) (U : Opens M)
+    (hσU : IsCollar.collarSegment c z ⊆ U) :
+    haveI := ChartedSpace.locallyCompactSpace E N
+    (relativeConeHomologyZeroSheafBoundaryMap k hN hE).hom.app (op U) ≫
+        (orientationSheafIso k N).hom.hom.app
+          (op ((Opens.map (TopCat.ofHom (ContinuousMap.subtypeVal N))).obj U)) ≫
+        (orientationKSheaf (ModuleCat.of k k) N E).obj.kRestrict _ {⟨z, hDN z.property⟩}
+          (singleton_subset_iff.2 (hσU (hc.coe_mem_collarSegment z))) ≫
+        eqToHom (by rw [orientationKSheaf_obj, hE]; rfl) ≫
+        TopPair.singularHomologyMap (IsCollar.boundaryCollarSegmentMap hc z hDN hNσ)
+          (ModuleCat.of k k) n =
+      (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U
+          (c (z, CollarModel.half)) (hσU (IsCollar.apply_half_mem_collarSegment c z)) ≫
+        (relativeConeHomologyZeroSheafStalkIso (ModuleCat.of k k) hN _).hom ≫
+        (relativeConeHomologyZeroIsoOfDisjoint (ModuleCat.of k k) n (disjoint_singleton_right.2
+          (hc.apply_half_notMem_of_inter_collarSegment_subset z hNσ))).hom ≫
+        (IsCollar.collarSegmentTriple c z).singularHomologyδ (ModuleCat.of k k) (n + 1) n := by
+  have := ChartedSpace.locallyCompactSpace E N
+  set σ : Compacts M := ⟨IsCollar.collarSegment c z, IsCollar.isCompact_collarSegment hc z⟩
+  have hpσ : ({c (z, CollarModel.half)} : Compacts M) ≤ σ :=
+    Compacts.singleton_le_iff.2 (IsCollar.apply_half_mem_collarSegment c z)
+  have h := relativeConeHomologyZeroSheafBoundaryMap_app_kRestrict_singleton_of_mem k
+    hN hE (hDN z.property) U σ hσU (hc.coe_mem_collarSegment z) =≫
+      TopPair.singularHomologyMap (IsCollar.boundaryCollarSegmentMap hc z hDN hNσ)
+        (ModuleCat.of k k) n
+  simp only [Category.assoc] at h
+  refine h.trans ?_
+  have hS := relativeConeSupportOf_coeOrderHom_collarSegment hc z hDN hNσ
+  have key : ∀ (S : Set N) (e : S = {⟨z, hDN z.property⟩}),
+      localHomologyRestriction (ModuleCat.of k k) (e.symm.subset) n =
+        eqToHom (congrArg (fun s ↦ localHomology (ModuleCat.of k k) s n) e) := by
+    rintro _ rfl
+    exact (localHomologyRestriction_refl _ _ n).trans (eqToHom_refl _ _).symm
+  have hcol := relativeConeHomologyZeroδ_collarSegment (ModuleCat.of k k) n hc z hDN hNσ
+  rw [relativeConeTripleInnerMap_collarSegment_eq hc z hDN hNσ] at hcol
+  rw [key _ hS]
+  refine (whisker_eq _ (whisker_eq _ (whisker_eq _
+    ((Category.assoc _ _ _).trans hcol.symm)))).trans ?_
+  rw [germ_relativeConeHomologyZeroSheafStalkIso_hom_assoc,
+    ← (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict_map U (homOfLE hpσ).op
+      hσU, Category.assoc,
+    Functor.congr_hom (relativeConeHomologyZeroKSheaf_obj _ hN) (homOfLE hpσ).op]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+  -- the restriction map of the composite `relativeConeKPresheafOf _ ⋙ homologyFunctor _ _ 0` is
+  -- `homologyMap` of that of the relative cone, by the definition of `Functor.comp`
+  rfl
 
 /-- **The boundary map of the relative cone is an isomorphism on stalks at the points of `N`.**
 At `p ∈ N`, the stalk of the cohomology sheaf of the relative cone is its value on `{p}`, where
