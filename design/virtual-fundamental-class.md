@@ -604,7 +604,7 @@ from the stalks of steps 3 and 5 and from
 
 Milestone line, on `IsLocallyOrientable` and `isLocallyOrientable_iff_stalk`:
 *Virtual orientation sheaf* (`2JTFD`, `TRYF2@1`), the definition of local
-orientability. About 300 lines.
+orientability.
 
 ### `Topology/ImplicitAtlas/OrientationSheaf.lean`
 

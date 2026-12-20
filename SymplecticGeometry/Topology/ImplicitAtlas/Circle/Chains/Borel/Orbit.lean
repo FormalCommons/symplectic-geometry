@@ -96,11 +96,11 @@ quotient covering map for the action of $S$ on $ES^1$. -/
 theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] :
     IsQuotientCoveringMap
       (fun e : circleUniversalSpace ↦
-        quotientMap (CirclePair.of (TopCat.of Y) ∅ fun _ ↦ mapsTo_empty _ _)
-          ((ofHomeomorph (TopCat.of Y) ∅ fun _ ↦ mapsTo_empty _ _).symm y, ULift.up e))
+        quotientMap (CirclePair.ofSpace (TopCat.of Y))
+          ((ofSpaceHomeomorph (TopCat.of Y)).symm y, ULift.up e))
       (stabilizer Circle y) := by
-  set P := CirclePair.of (TopCat.of Y) ∅ fun _ ↦ mapsTo_empty _ _
-  set h := ofHomeomorph (TopCat.of Y) ∅ fun _ ↦ mapsTo_empty _ _
+  set P := CirclePair.ofSpace (TopCat.of Y)
+  set h := ofSpaceHomeomorph (TopCat.of Y)
   -- The point `(a, e)` of `E(Y) = Y × ES¹`.
   let ι : Y → circleUniversalSpace → totalSpace P := fun a e ↦ (h.symm a, ULift.up e)
   -- Unfold the map to `quotientMap P ∘ ι y`, the form in which the steps below are stated.
@@ -108,7 +108,7 @@ theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] 
   have hsmul (g : Circle) (a : Y) (e : circleUniversalSpace) :
       g • ι a e = ι (g • a) (g • e) := by
     refine totalSpace.ext ?_ ?_
-    · rw [smul_fst, of_act_fst_apply']
+    · rw [smul_fst, ofSpace_act_fst_apply']
       exact congrArg (fun b ↦ h.symm (g • b)) (h.apply_symm_apply a)
     · rw [smul_snd]
       exact ULift.ext (ULift.smul_down (ULift.up.{u} e) g)
@@ -166,8 +166,8 @@ quotient covering map for the action of $S$ on $ES^1$. -/
 theorem isQuotientCoveringMap_orbit [Finite (stabilizer Circle x)] :
     IsQuotientCoveringMap
       (fun e : circleUniversalSpace ↦
-        quotientMap (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _)
-          ((ofHomeomorph (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _).symm
+        quotientMap (CirclePair.ofSpace (TopCat.of (orbit Circle x)))
+          ((ofSpaceHomeomorph (TopCat.of (orbit Circle x))).symm
             ⟨x, mem_orbit_self x⟩, ULift.up e))
       (stabilizer Circle x) := by
   have hS : stabilizer Circle (⟨x, mem_orbit_self x⟩ : orbit Circle x) = stabilizer Circle x :=
@@ -183,8 +183,8 @@ action of `ULift` of the stabilizer of $x$. -/
 theorem isQuotientCoveringMap_orbit_ulift [Finite (stabilizer Circle x)] :
     IsQuotientCoveringMap
       (fun e : ULift.{u} circleUniversalSpace ↦
-        quotientMap (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _)
-          ((ofHomeomorph (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _).symm
+        quotientMap (CirclePair.ofSpace (TopCat.of (orbit Circle x)))
+          ((ofSpaceHomeomorph (TopCat.of (orbit Circle x))).symm
             ⟨x, mem_orbit_self x⟩, e))
       (ULift.{u} (stabilizer Circle x)) :=
   ((isQuotientCoveringMap_orbit x).comp_homeomorph Homeomorph.ulift fun _ _ ↦ rfl).ulift
@@ -197,9 +197,8 @@ line bundle of $O$ lives. The stabilizer need not be assumed finite: if it is in
 `Nat.card` is $0$, and the hypothesis makes $R$ the zero ring. -/
 theorem subsingleton_singularCohomology_succ_orbit (R : Type u) [CommRing R] (M : Type u)
     [AddCommGroup M] [Module R M] (h : IsUnit (Nat.card (stabilizer Circle x) : R)) (n : ℕ) :
-    Subsingleton ((baseSpace (CirclePair.of (TopCat.of (orbit Circle x)) ∅
-      fun _ ↦ mapsTo_empty _ _)).singularCohomology (ModuleCat.of R R) R (ModuleCat.of R M)
-        (n + 1)) := by
+    Subsingleton ((baseSpace (CirclePair.ofSpace (TopCat.of (orbit Circle x)))).singularCohomology
+      (ModuleCat.of R R) R (ModuleCat.of R M) (n + 1)) := by
   cases finite_or_infinite (stabilizer Circle x)
   · have hp := isQuotientCoveringMap_orbit_ulift x
     exact IsQuotientCoveringMap.subsingleton_singularCohomology_succ_of_isUnit_natCard
@@ -215,7 +214,7 @@ not be assumed finite. -/
 theorem subsingleton_singularHomology_succ_orbit (R : Type u) [CommRing R]
     (h : IsUnit (Nat.card (stabilizer Circle x) : R)) (n : ℕ) :
     Subsingleton (((TauCeti.singularChains R).obj (baseSpace
-      (CirclePair.of (TopCat.of (orbit Circle x)) ∅ fun _ ↦ mapsTo_empty _ _))).homology
+      (CirclePair.ofSpace (TopCat.of (orbit Circle x))))).homology
         (n + 1)) := by
   cases finite_or_infinite (stabilizer Circle x)
   · have hp := isQuotientCoveringMap_orbit_ulift x
