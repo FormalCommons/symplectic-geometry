@@ -1350,7 +1350,7 @@ tangent bundle of `C i` to that of `M`. A fibrewise linear map of vector bundles
 exactly when it is a smooth section of the bundle of linear maps between them (in local
 trivializations both say that the matrix entries are smooth), so this is the usual smoothness
 of a section of `Hom(TC, u₀*TM)` when `u₀` is smooth on `C i`
-(`SymplecticGeometry.StableMap.contMDiff_hom_section_iff_contMDiff_totalSpace`). The
+(`Bundle.Pullback.contMDiff_hom_section_iff_totalSpace`, for the tangent bundles). The
 smoothness of `u₀` is assumed separately, as in Pardon's
 definition: without it, the condition on sections would hold vacuously at a map that is not
 smooth, since no section along such a map is smooth in this sense.
