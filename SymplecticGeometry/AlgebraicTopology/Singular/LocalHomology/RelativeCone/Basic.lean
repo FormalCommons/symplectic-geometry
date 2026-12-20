@@ -364,6 +364,12 @@ variable {X}
 lemma relativeConeSupport_bot : relativeConeSupport X ⊥ = ∅ := by
   rw [relativeConeSupport_apply, Compacts.coe_bot, preimage_empty, image_empty]
 
+/-- The subset `K ∩ X` of `M` for `K` the whole one-point compactification is `X`. -/
+@[simp]
+lemma relativeConeSupport_top : relativeConeSupport X ⊤ = X := by
+  ext x
+  simp [← SetLike.mem_coe]
+
 @[simp]
 lemma relativeConeSupport_sup (K L : Compacts (OnePoint X)) :
     relativeConeSupport X (K ⊔ L) = relativeConeSupport X K ∪ relativeConeSupport X L := by
