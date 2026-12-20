@@ -530,6 +530,14 @@ theorem apply_symm_apply (f : Iso X Y) (y : Y) : f (f.symm y) = y := by
     OrderedTriangulation.PLHomeomorph.apply_symm_apply]
 
 @[simp]
+theorem symm_comp_self (f : Iso X Y) : ⇑f.symm ∘ ⇑f = id :=
+  funext f.symm_apply_apply
+
+@[simp]
+theorem self_comp_symm (f : Iso X Y) : ⇑f ∘ ⇑f.symm = id :=
+  funext f.apply_symm_apply
+
+@[simp]
 theorem refl_symm (X : PLCell.{u}) : (Iso.refl X).symm = Iso.refl X :=
   ext fun x => by
     rw [coe_refl, id]
@@ -560,6 +568,26 @@ theorem self_trans_symm (f : Iso X Y) : f.trans f.symm = Iso.refl X :=
 @[simp]
 theorem symm_trans_self (f : Iso X Y) : f.symm.trans f = Iso.refl Y :=
   ext fun y => by rw [trans_apply, apply_symm_apply, coe_refl, id]
+
+@[simp]
+theorem trans_symm_cancel_left (e : Iso X Y) (f : Iso X Z) :
+    e.trans (e.symm.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_left (e : Iso X Y) (f : Iso Y Z) :
+    e.symm.trans (e.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
+
+@[simp]
+theorem trans_symm_cancel_right (e : Iso X Y) (f : Iso Z X) :
+    (f.trans e).trans e.symm = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_right (e : Iso X Y) (f : Iso Z Y) :
+    (f.trans e.symm).trans e = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
 
 end Iso
 
