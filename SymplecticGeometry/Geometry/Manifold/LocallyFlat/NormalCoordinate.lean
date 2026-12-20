@@ -45,9 +45,10 @@ The product `F × H'`, with its product charts, with normal coordinate `Prod.fst
 With `𝕜 = ℝ`, as `SymplecticGeometry.orientationSheaf` takes it, this is the setting of the
 slice `Z_IJ = s_(J ∖ I)⁻¹(0)` of the thickening `X_J` of an implicit atlas over the regular locus
 of `X_I` (Pardon, Definition 4.1.3). The local product charts of the atlas
-(`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`) have the normal coordinate `s_(J ∖ I)` as their second factor and the boundary `∂X_J` cut out by their first
-factor, so composed with the swap of the factors they are meant to give normal slice charts of
-the regular locus of `X_J`; this file does not prove that, and gives the example above.
+(`TauCeti.ImplicitAtlasWithBoundary.exists_openPartialHomeomorph`) have the normal coordinate
+`s_(J ∖ I)` as their second factor and the boundary `∂X_J` cut out by their first factor, so
+composed with the swap of the factors they are meant to give normal slice charts of the regular
+locus of `X_J`; this file does not prove that, and gives the example above.
 
 ## References
 
