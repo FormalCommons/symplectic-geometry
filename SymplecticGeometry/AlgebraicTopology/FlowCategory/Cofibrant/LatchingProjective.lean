@@ -27,8 +27,8 @@ of `W` at a triple `t` (for the support of `W` with respect to `IsZero`). When t
   soon as the boundary inclusions of `W` at the factors of `s` are
   (`FlowModule.mono_stratumLatchingMap_f`, `FlowModule.projective_cokernel_stratumLatchingMap_f`).
 
-Both are proved by induction on the number of factors of `s`. With one factor `u`, the latching
-map is the boundary inclusion of `W` at `u`
+Both are proved by induction on the number of factors of `s` (`Stratum.induction_on_factors`).
+With one factor `u`, the latching map is the boundary inclusion of `W` at `u`
 (`FlowModule.stratumLatchingMapArrowIsoBoundaryInclusion`) and `W.totalObj s` is `W.obj u`. With
 more, `s` is the product of a stratum with one factor and a stratum of the remaining factors
 (`Stratum.exists_prod_eq_of_lt`); `W.totalObj s` is the tensor product of their objects
@@ -79,53 +79,47 @@ degree when the objects at the factors of `s` are [Pardon2016, §7.4]. -/
 theorem projective_totalObj_X (s : Stratum t)
     (hproj : ∀ t' ∈ s.factors, ∀ n, Projective ((W.obj t').X n)) (n : ℤ) :
     Projective ((W.totalObj s).X n) := by
-  induction hm : s.m using Nat.strong_induction_on generalizing t n with
-  | _ m ih =>
-  rcases Nat.lt_or_ge 1 m with h1 | h1
-  · obtain ⟨t₁, t₂, h, s₁, s₂, hm₁, rfl⟩ := s.exists_prod_eq_of_lt ⟨1, by omega⟩
-      Nat.one_pos (show 1 < _ by omega)
-    replace hm₁ : s₁.m = 1 := hm₁
-    simp only [Stratum.m_prod] at hm
+  induction s using Stratum.induction_on_factors generalizing n with
+  | one s hm =>
+    obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (s.length_factors.trans hm)
+    exact Projective.of_iso ((HomologicalComplex.eval _ _ n).mapIso
+      (W.totalObjIsoOfFactorsEqSingleton e)).symm (hproj u (by simp [e]) n)
+  | prod h s₁ s₂ _ ih₁ ih₂ =>
     simp only [Stratum.factors_prod, List.mem_append] at hproj
-    have := fun n ↦ ih s₁.m (by omega) s₁ (fun t' ht' ↦ hproj t' (Or.inl ht')) n rfl
-    have := fun n ↦ ih s₂.m (by omega) s₂ (fun t' ht' ↦ hproj t' (Or.inr ht')) n rfl
+    have := ih₁ fun t' ht' ↦ hproj t' (Or.inl ht')
+    have := ih₂ fun t' ht' ↦ hproj t' (Or.inr ht')
     have : Module.Projective R ((W.totalObj s₁ ⊗ W.totalObj s₂).X n) :=
       HomologicalComplex.projective_tensorObj_X _ _ n
     exact Projective.of_iso ((HomologicalComplex.eval _ _ n).mapIso
       (W.totalObjProdIso h s₁ s₂)).symm
       (ModuleCat.projective_of_categoryTheory_projective
         ((W.totalObj s₁ ⊗ W.totalObj s₂).X n))
-  · obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (s.length_factors.trans
-      (by have := s.one_le_m; omega))
-    exact Projective.of_iso ((HomologicalComplex.eval _ _ n).mapIso
-      (W.totalObjIsoOfFactorsEqSingleton e)).symm (hproj u (by simp [e]) n)
 
 variable [∀ t : Triple P, HasColimit (W.boundaryDiagram IsZero t)]
 
 /-- The induction on the number of factors behind `FlowModule.mono_stratumLatchingMap_f` and
-`FlowModule.projective_cokernel_stratumLatchingMap_f`. -/
-private theorem monoWithCokernel_stratumLatchingMap_f (m : ℕ) :
-    ∀ {t : Triple P} (s : W.strata IsZero t) [Finite (Set.Iic s)], s.val.m = m →
-      (∀ t' ∈ s.val.factors, ∀ n,
-        (isProjective _).monoWithCokernel ((W.boundaryInclusion IsZero t').f n)) →
-      ∀ n, (isProjective _).monoWithCokernel ((W.stratumLatchingMap IsZero s).f n) := by
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-  intro t s _ hm hW n
-  rcases Nat.lt_or_ge 1 m with h1 | h1
-  · obtain ⟨t₁, t₂, h, s₁, s₂, hm₁, hs⟩ := s.val.exists_prod_eq_of_lt ⟨1, by omega⟩
-      Nat.one_pos (show 1 < _ by omega)
-    replace hm₁ : s₁.m = 1 := hm₁
+`FlowModule.projective_cokernel_stratumLatchingMap_f`, for a stratum `s` of `W` with underlying
+stratum `r`. -/
+private theorem monoWithCokernel_stratumLatchingMap_f (r : Stratum t) (s : W.strata IsZero t)
+    (hs : s.val = r) [Finite (Set.Iic s)]
+    (hW : ∀ t' ∈ r.factors, ∀ n,
+      (isProjective _).monoWithCokernel ((W.boundaryInclusion IsZero t').f n)) (n : ℤ) :
+    (isProjective _).monoWithCokernel ((W.stratumLatchingMap IsZero s).f n) := by
+  induction r using Stratum.induction_on_factors generalizing n with
+  | one r hm =>
+    obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (r.length_factors.trans hm)
+    subst hs
+    exact ((isProjective _).monoWithCokernel.arrow_iso_iff
+      ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
+        (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm)).1 (hW u (by simp [e]) n)
+  | prod h s₁ s₂ _ ih₁ ih₂ =>
     obtain ⟨h₁, h₂⟩ := (prod_mem_strata_iff h).1 (hs ▸ s.prop)
-    obtain rfl : strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ = s := Subtype.ext hs
-    simp only [Stratum.m_prod] at hm
+    obtain rfl : strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩ = s := Subtype.ext hs.symm
     simp only [Stratum.factors_prod, List.mem_append] at hW
     have := finite_Iic_left_of_finite_Iic_strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩
     have := finite_Iic_right_of_finite_Iic_strataProdMk h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩
-    have h₁' := fun n ↦
-      ih s₁.m (by omega) ⟨s₁, h₁⟩ rfl (fun t' ht' ↦ hW t' (Or.inl ht')) n
-    have h₂' := fun n ↦
-      ih s₂.m (by omega) ⟨s₂, h₂⟩ rfl (fun t' ht' ↦ hW t' (Or.inr ht')) n
+    have h₁' := fun n ↦ ih₁ ⟨s₁, h₁⟩ rfl (fun t' ht' ↦ hW t' (Or.inl ht')) n
+    have h₂' := fun n ↦ ih₂ ⟨s₂, h₂⟩ rfl (fun t' ht' ↦ hW t' (Or.inr ht')) n
     have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₁' n)).1
     have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₁' n)).2
     have := fun n ↦ ((mem_monoWithCokernel_iff _).1 (h₂' n)).1
@@ -135,11 +129,6 @@ private theorem monoWithCokernel_stratumLatchingMap_f (m : ℕ) :
         (W.stratumLatchingMapProdIso IsZero h ⟨s₁, h₁⟩ ⟨s₂, h₂⟩).symm)).1
       ((mem_monoWithCokernel_iff _).2 ⟨HomologicalComplex.mono_pushoutProduct_hom_f _ _ n,
         HomologicalComplex.projective_cokernel_pushoutProduct_hom_f _ _ n⟩)
-  · obtain ⟨u, e⟩ := List.length_eq_one_iff.1 (s.val.length_factors.trans
-      (by have := s.val.one_le_m; omega))
-    exact ((isProjective _).monoWithCokernel.arrow_iso_iff
-      ((HomologicalComplex.eval _ _ n).mapArrow.mapIso
-        (W.stratumLatchingMapArrowIsoBoundaryInclusion IsZero e).symm)).1 (hW u (by simp [e]) n)
 
 section Latching
 

@@ -40,6 +40,8 @@ products and faces of strata that the flow module of strata needs.
   stratum of `t₁` in that splitting has `c` factors; `Stratum.exists_prod_eq_of_lt`: so every
   stratum splits, at each of its interior cut pairs `c`, into a product of a stratum with `c`
   factors and a stratum of the rest.
+* `Stratum.induction_on_factors`: induction on the number of factors of a stratum, with a case
+  for one factor and a case for a product whose first stratum has one factor.
 * `Stratum.prod_assoc`, `Stratum.prod_face_left`, `Stratum.prod_face_right`: the products and
   faces of strata satisfy the identities `FlowModule.prod_assoc`, `FlowModule.prod_face_left`
   and `FlowModule.prod_face_right` of a flow module, with the same hypotheses; these are the
@@ -507,6 +509,26 @@ theorem exists_prod_eq_of_lt (c : Fin (s.m + 1)) (h₀ : 0 < (c : ℕ))
   obtain ⟨s₁, s₂, hm₁, hs⟩ := exists_prod_eq_of_cut_eq _
     ((Triple.IsProd.cut_isProd_prodLeft_prodRight t _ hk (s.p c) hl hr).trans (s.cut_def c).symm)
   exact ⟨_, _, _, s₁, s₂, hm₁, hs⟩
+
+/-- Induction on the number of factors of a stratum: a property of strata at every triple holds
+when it holds for the strata with one factor, and for `prod h s₁ s₂` whenever `s₁` has one factor
+and the property holds for `s₁` and `s₂`. Every stratum with several factors is such a product,
+by splitting off its first factor (`Stratum.exists_prod_eq_of_lt`). -/
+@[elab_as_elim]
+theorem induction_on_factors {motive : ∀ {t : Triple P}, Stratum t → Prop}
+    (one : ∀ {t : Triple P} (s : Stratum t), s.m = 1 → motive s)
+    (prod : ∀ {t t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂),
+      s₁.m = 1 → motive s₁ → motive s₂ → motive (prod h s₁ s₂))
+    {t : Triple P} (s : Stratum t) : motive s := by
+  induction hm : s.m using Nat.strong_induction_on generalizing t with
+  | _ m ih =>
+  rcases Nat.lt_or_ge 1 m with h1 | h1
+  · obtain ⟨t₁, t₂, h, s₁, s₂, hm₁, rfl⟩ :=
+      s.exists_prod_eq_of_lt ⟨1, by omega⟩ Nat.one_pos (show 1 < s.m by omega)
+    replace hm₁ : s₁.m = 1 := hm₁
+    rw [m_prod] at hm
+    exact prod h s₁ s₂ hm₁ (ih _ (by omega) s₁ rfl) (ih _ (by omega) s₂ rfl)
+  · exact one s (by have := s.one_le_m; omega)
 
 /-! ### The identities of products and faces of strata -/
 
