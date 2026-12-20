@@ -51,9 +51,6 @@ theorem hasFDerivAt_extChartAt_comp_negGradientFlow_comp_symm (hf : ContMDiff �
     HasFDerivAt (extChartAt 𝓘(ℝ, E) c ∘ negGradientFlow g hf t ∘ (extChartAt 𝓘(ℝ, E) c).symm)
       (exp (t • A)) (extChartAt 𝓘(ℝ, E) c c) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
-  have : IsManifold 𝓘(ℝ, E) 2 M := IsManifold.of_le (n := ∞) (by simp)
   exact (negGradientFlow g hf).hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero
     ((g.contMDiff_neg_mgradient hf) c) (isMIntegralCurve_negGradientFlow g hf)
     (neg_mgradient_eq_zero_of_mem_criticalPoints hc) hA t

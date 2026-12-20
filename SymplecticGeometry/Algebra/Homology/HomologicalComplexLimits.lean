@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.Limits
+public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 
 /-!
 # Limits and colimits of homological complexes
@@ -24,6 +26,10 @@ short complex in a degree preserves that colimit
 vanishes when it vanishes on every complex of the diagram (`HomologicalComplex.colimit_d_eq_zero`).
 Mathlib's instance for `HomologicalComplex.shortComplexFunctor'` asks for all colimits of the
 shape.
+
+In an abelian category, cokernels of complexes are computed degreewise, so the cokernel of a
+morphism of complexes is projective in each degree where the cokernel of its component is
+(`HomologicalComplex.projective_cokernel_X`).
 -/
 
 public section
@@ -63,6 +69,14 @@ theorem colimit_d_eq_zero {i j : ι} (hF : ∀ k, (F.obj k).d i j = 0) : (colimi
     rw [comp_zero, Hom.comm, hF, zero_comp]
 
 end Colimit
+
+/-- In an abelian category, the cokernel of a morphism of complexes `f` is projective in degree
+`p` if the cokernel of `f.f p` is, since evaluation in degree `p` preserves cokernels. -/
+lemma projective_cokernel_X {C : Type*} [Category* C] [Abelian C] {ι : Type*}
+    {c : ComplexShape ι} {K L : HomologicalComplex C c} (f : K ⟶ L) (p : ι)
+    [Projective (cokernel (f.f p))] : Projective ((cokernel f).X p) :=
+  Projective.of_iso (PreservesCokernel.iso (eval C c p) f).symm
+    (inferInstanceAs (Projective (cokernel (f.f p))))
 
 end HomologicalComplex
 

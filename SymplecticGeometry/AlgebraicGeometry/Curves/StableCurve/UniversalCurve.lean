@@ -220,6 +220,10 @@ whose four projections are distinct, or distinct away from the last two, with cr
   `SymplecticGeometry.StableCurve.TreeCurve.fiberHomeomorph_symm_mem_nodeSet_iff`: the new mark at a
   point of the glued curve of a stable tree is in the node locus exactly at a node, so the node
   locus meets the fibre in the image of the nodes.
+* `SymplecticGeometry.StableCurve.TreeCurve.not_isStable_reindex_some_addMark`,
+  `SymplecticGeometry.StableCurve.notMem_nodeLocus_of_isStable_reindex_some`: forgetting the new
+  mark at a node leaves an unmarked bridge, so a point of the universal curve whose stable trees
+  stay stable with the new mark forgotten is off the node locus.
 
 ## References
 
@@ -1340,9 +1344,41 @@ theorem fiberHomeomorph_symm_mem_nodeSet_iff (hC : C.IsStable)
   conv_rhs => rw [← (fiberHomeomorph hC).apply_symm_apply w]
   rw [fiberHomeomorph_apply, coe_toFiber, toModuli_addMark_mem_nodeLocus_iff hC]
 
+/-- **Forgetting the new mark at a node does not keep the tree stable.** For a node `x` of the
+glued curve of `C`, the tree `C.addMark x` with the mark `none` forgotten is not stable: the new
+sphere becomes a bridge with no mark. -/
+theorem not_isStable_reindex_some_addMark {x : GluedCurve C.data} (hx : x ∈ nodeSet C.data) :
+    ¬ ((C.addMark x).reindex Function.Embedding.some).IsStable := by
+  obtain ⟨f, rfl⟩ := (mem_nodeSet _ x).1 hx
+  rw [addMark_nodeOfFlag]
+  exact fun h ↦ h.not_isUnmarkedBridge none (isUnmarkedBridge_reindex_bubbleNode_none C f)
+
 end NodeLocus
 
 end TreeCurve
+
+section NodeLocus
+
+variable {L : Type*} [Fintype L]
+
+/-- **Where forgetting the moving point keeps the tree stable, the point is not a node.** A point
+`w` of the universal curve `Moduli (Option L)` whose stable trees stay stable with the mark `none`
+forgotten is not in the node locus. -/
+theorem notMem_nodeLocus_of_isStable_reindex_some {w : Moduli (Option L)}
+    (hw : ∀ (C : TreeCurve (Option L)) (hC : C.IsStable), C.toModuli hC = w →
+      (C.reindex Function.Embedding.some).IsStable) :
+    w ∉ nodeLocus L := by
+  classical
+  intro hwn
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq w
+  have hL : 3 ≤ Fintype.card L := by
+    simpa using (C.reindex Function.Embedding.some).three_le_card_of_isStable (hw C hC hCw)
+  obtain ⟨D, hD, hDw⟩ := TreeCurve.exists_toModuli_eq (proj hL w)
+  obtain ⟨x, hx⟩ := TreeCurve.exists_toModuli_addMark_eq hD hDw.symm
+  rw [← hx, TreeCurve.toModuli_addMark_mem_nodeLocus_iff hD] at hwn
+  exact TreeCurve.not_isStable_reindex_some_addMark hwn (hw _ _ hx)
+
+end NodeLocus
 
 end SymplecticGeometry.StableCurve
 

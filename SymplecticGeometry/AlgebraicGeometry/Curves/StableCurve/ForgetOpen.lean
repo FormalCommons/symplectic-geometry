@@ -55,40 +55,7 @@ open Function Set Filter Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.StableCurve
 
-namespace TreeCurve
-
-variable {L L' L'' : Type*}
-
-/-- **Forgetting the new mark at a node does not keep the tree stable.** For a node `x` of the
-glued curve of `C`, the tree `C.addMark x` with the mark `none` forgotten is not stable: the new
-sphere becomes a bridge with no mark. -/
-theorem not_isStable_reindex_some_addMark [DecidableEq L] [Fintype L] {C : TreeCurve L}
-    {x : GluedCurve C.data} (hx : x ∈ nodeSet C.data) :
-    ¬ ((C.addMark x).reindex Function.Embedding.some).IsStable := by
-  obtain ⟨f, rfl⟩ := (mem_nodeSet _ x).1 hx
-  rw [addMark_nodeOfFlag]
-  exact fun h ↦ h.not_isUnmarkedBridge none (isUnmarkedBridge_reindex_bubbleNode_none C f)
-
-end TreeCurve
-
 variable {L L' L'' : Type*} [Fintype L] [Fintype L'] [Fintype L'']
-
-/-- **Where forgetting the moving point keeps the tree stable, the point is not a node.** A point
-`w` of the universal curve `Moduli (Option L)` whose stable trees stay stable with the mark `none`
-forgotten is not in the node locus. -/
-theorem notMem_nodeLocus_of_isStable_reindex_some {w : Moduli (Option L)}
-    (hw : ∀ (C : TreeCurve (Option L)) (hC : C.IsStable), C.toModuli hC = w →
-      (C.reindex Function.Embedding.some).IsStable) :
-    w ∉ nodeLocus L := by
-  classical
-  intro hwn
-  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_toModuli_eq w
-  have hL : 3 ≤ Fintype.card L := by
-    simpa using (C.reindex Function.Embedding.some).three_le_card_of_isStable (hw C hC hCw)
-  obtain ⟨D, hD, hDw⟩ := TreeCurve.exists_toModuli_eq (proj hL w)
-  obtain ⟨x, hx⟩ := TreeCurve.exists_toModuli_addMark_eq hD hDw.symm
-  rw [← hx, TreeCurve.toModuli_addMark_mem_nodeLocus_iff hD] at hwn
-  exact TreeCurve.not_isStable_reindex_some_addMark hwn (hw _ _ hx)
 
 /-- **Forgetting marks keeps the stability of fewer marks.** If the stable trees of a point `w` of
 `Moduli L` stay stable with only the marks of the labels of `L''`, embedded through
