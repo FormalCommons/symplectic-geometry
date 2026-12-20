@@ -16,7 +16,6 @@ import SymplecticGeometry.Topology.FiberBundle.Associated.Torsor
 import TauCeti.Topology.VectorBundle.SphereBundle.Associated
 public import TauCeti.Topology.VectorBundle.Associated.BaseMap
 public import TauCeti.Topology.VectorBundle.Associated.Metric
-import TauCeti.Topology.VectorBundle.EulerClass
 
 /-!
 # The line bundle of the Borel construction
