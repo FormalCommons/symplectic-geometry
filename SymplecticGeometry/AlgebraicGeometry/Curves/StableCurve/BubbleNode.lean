@@ -590,13 +590,10 @@ theorem crosses_bubbleNodeData_some_none_iff {u : C.V} {p : (serreGraph C.data).
         ((C.bubbleNodeDartEquiv f).symm (.inl p)) ↔
       (serreGraph C.data).Crosses u (C.data.fst f) p ∨
         (serreGraph C.data).Crosses u (C.data.snd f) p := by
-  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
-    rw [serreGraph_src, flagPoint_false, fstPoint_def]
-  have ht : (serreGraph C.data).tgt (f, false) = C.data.snd f := by
-    rw [serreGraph_tgt, Bool.not_false, flagPoint_true, sndPoint_def]
   refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
   rw [Equiv.apply_symm_apply]
-  exact (C.isTree.isAcyclic.crosses_subdivide_some_none_iff (f, false)).trans (by rw [hs, ht])
+  exact (C.isTree.isAcyclic.crosses_subdivide_some_none_iff (f, false)).trans
+    (by rw [serreGraph_src_false, serreGraph_tgt_false])
 
 /-- **Crossings from the new sphere toward `C.data.fst f`.** The branch `(some f, true)`, from the
 new sphere to `C.data.fst f`, is crossed from the new sphere to `some w` exactly when the branch
@@ -606,13 +603,11 @@ theorem crosses_bubbleNodeData_none_some_some_self_true_iff {w : C.V} :
       (serreGraph C.data).Crosses (C.data.snd f) w (f, true) := by
   have ho : (serreGraph C.data).subdivideOrigin (f, false) (.inr false) = (f, true) :=
     (SerreGraph.subdivideOrigin_inr _ false).trans (serreGraph_rev _)
-  have hs : (serreGraph C.data).src (f, true) = C.data.snd f := by
-    rw [serreGraph_src, flagPoint_true, sndPoint_def]
   refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
   rw [bubbleNodeDartEquiv_some_self_true]
   have h := C.isTree.isAcyclic.crosses_subdivide_none_some_iff (Γ := serreGraph C.data)
     (f, false) (w := w) false
-  rwa [ho, hs] at h
+  rwa [ho, serreGraph_src_true] at h
 
 /-- **Crossings from the new sphere toward `C.data.snd f`.** The branch `(none, false)`, from the
 new sphere to `C.data.snd f`, is crossed from the new sphere to `some w` exactly when the branch
@@ -622,13 +617,11 @@ theorem crosses_bubbleNodeData_none_some_none_false_iff {w : C.V} :
       (serreGraph C.data).Crosses (C.data.fst f) w (f, false) := by
   have ho : (serreGraph C.data).subdivideOrigin (f, false) (.inr true) = (f, false) :=
     SerreGraph.subdivideOrigin_inr _ true
-  have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
-    rw [serreGraph_src, flagPoint_false, fstPoint_def]
   refine crosses_serreGraph_bubbleNodeData_iff.trans ?_
   rw [bubbleNodeDartEquiv_none_false]
   have h := C.isTree.isAcyclic.crosses_subdivide_none_some_iff (Γ := serreGraph C.data)
     (f, false) (w := w) true
-  rwa [ho, hs] at h
+  rwa [ho, serreGraph_src_false] at h
 
 variable (f)
 
@@ -675,10 +668,9 @@ theorem pointToward_bubbleNode_some_fst_none :
     (C.bubbleNode f).pointToward (some (C.data.fst f)) none = (fstPoint C.data f).2 := by
   -- The branch `(some f, false)` runs from `some (C.data.fst f)` to the new sphere.
   have hs : (serreGraph (C.bubbleNode f).data).src (some f, false) = some (C.data.fst f) := by
-    rw [serreGraph_src, flagPoint_false, bubbleNode_data, fstPoint_def, bubbleNodeData_fst_some]
+    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_some]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (some f, false) = none := by
-    rw [serreGraph_tgt, Bool.not_false, flagPoint_true, bubbleNode_data, sndPoint_def,
-      bubbleNodeData_snd_some_self]
+    rw [bubbleNode_data, serreGraph_tgt_false, bubbleNodeData_snd_some_self]
   rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
     (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
     flagPoint_false, bubbleNode_data, fstPoint_bubbleNodeData_some, toOptionSigma_snd]
@@ -689,10 +681,9 @@ theorem pointToward_bubbleNode_some_snd_none :
     (C.bubbleNode f).pointToward (some (C.data.snd f)) none = (sndPoint C.data f).2 := by
   -- The branch `(none, true)` runs from `some (C.data.snd f)` to the new sphere.
   have hs : (serreGraph (C.bubbleNode f).data).src (none, true) = some (C.data.snd f) := by
-    rw [serreGraph_src, flagPoint_true, bubbleNode_data, sndPoint_def, bubbleNodeData_snd_none]
+    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_none]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (none, true) = none := by
-    rw [serreGraph_tgt, Bool.not_true, flagPoint_false, bubbleNode_data, fstPoint_def,
-      bubbleNodeData_fst_none]
+    rw [bubbleNode_data, serreGraph_tgt_true, bubbleNodeData_fst_none]
   rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
     (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
     flagPoint_true, bubbleNode_data, sndPoint_bubbleNodeData_none, toOptionSigma_snd]
@@ -739,8 +730,7 @@ theorem pointToward_bubbleNode_none_some_of_crosses_true {j : L}
     (h : (serreGraph C.data).Crosses (C.data.snd f) (C.marking.point j).1 (f, true)) :
     (C.bubbleNode f).pointToward none (some j) = ((0 : ℂ) : OnePoint ℂ) := by
   have hs : (serreGraph (C.bubbleNode f).data).src (some f, true) = none := by
-    rw [serreGraph_src, flagPoint_true, bubbleNode_data, sndPoint_def,
-      bubbleNodeData_snd_some_self]
+    rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_some_self]
   rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
     (crosses_bubbleNodeData_none_some_some_self_true_iff.2 h), flagPoint_true, bubbleNode_data,
     sndPoint_bubbleNodeData_some_self]
@@ -753,7 +743,7 @@ theorem pointToward_bubbleNode_none_some_of_crosses_false {j : L}
     (h : (serreGraph C.data).Crosses (C.data.fst f) (C.marking.point j).1 (f, false)) :
     (C.bubbleNode f).pointToward none (some j) = OnePoint.infty := by
   have hs : (serreGraph (C.bubbleNode f).data).src (none, false) = none := by
-    rw [serreGraph_src, flagPoint_false, bubbleNode_data, fstPoint_def, bubbleNodeData_fst_none]
+    rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_none]
   rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
     (crosses_bubbleNodeData_none_some_none_false_iff.2 h), flagPoint_false, bubbleNode_data,
     fstPoint_bubbleNodeData_none]

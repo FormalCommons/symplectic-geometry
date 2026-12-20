@@ -311,8 +311,8 @@ choices.
   Pardon's proof of Lemma 8.7.4 uses.
 - **Products, and where strict associativity lives.** The product of
   cells `M` and `M'` is `M × M'`, triangulated by
-  `AbstractSimplicialComplex.orderedProd` on `ι ×ₗ ι'` through
-  `orderedProdRealizationHomeomorph`, with the products of the strata; the
+  `AbstractSimplicialComplex.orderedProdLex` on `ι ×ₗ ι'` through
+  `orderedProdLexRealizationHomeomorph`, with the products of the strata; the
   lexicographic order is linear and agrees with the coordinatewise one on
   the chains that are the faces. Simplices are the full complexes on
   `Fin (n + 1)`, and the cylinders $M\times[0,1]$ of Pardon's proof of
@@ -570,8 +570,8 @@ For a finite set `B` of indices and `𝒮 : CircleEquivariantAtlas 𝒜`:
 ### `Topology/PL/Triangulation/Prod.lean`
 
 - `OrderedTriangulation.prod`: the triangulation of `M × N` by
-  `AbstractSimplicialComplex.orderedProd` through
-  `orderedProdRealizationHomeomorph`, with the projections PL, and
+  `AbstractSimplicialComplex.orderedProdLex` through
+  `orderedProdLexRealizationHomeomorph`, with the projections PL, and
   `prodAssoc`, `prodComm`: the associator and the symmetry as isomorphisms
   of complexes that keep the order of the vertices of each simplex.
 - The subtraction of `OrderedTriangulation.addCircle` is PL for the product
@@ -759,7 +759,7 @@ by the building issues of the other parts named.
    `Circle/Chains/Basic.lean`: `homologyIso`, the Gysin sequence and the Euler class, the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
-   part 68's `OrientationSheaf.lean`.
+   part 68's `Topology/ImplicitAtlas/OrientationSheaf.lean`.
 5. **Orbits.** `Circle/Orbit.lean`. Blocked by 3 and part 67's duality.
 6. **Equivariant virtual complexes.** `Circle/VirtualComplex.lean`.
    Blocked by 1 and 2.

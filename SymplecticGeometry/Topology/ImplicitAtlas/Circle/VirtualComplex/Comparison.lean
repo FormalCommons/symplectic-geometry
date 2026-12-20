@@ -42,6 +42,13 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   deformation circle pairs of `π⁻¹(K)`, read through `deformationCirclePairPresheafForgetIso`.
   So its naturality in `K` comes from that of the transfer and from the restriction lemma above.
   Its component at `K` is `partialComparison_app`.
+* **Compatibility with the comparisons.** The partial comparison maps form commutative squares
+  with the comparisons `partialVirtualComplexMap` of the equivariant partial virtual complexes and
+  the pushforwards of Tau Ceti's comparisons `TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`
+  (`partialVirtualComplexMap_comp_partialComparison`), by the naturality of
+  `partialVirtualChainsComparison` and `deformationCirclePairArrow_forgetIso`; and so also with the
+  interval arrows on both sides, which carry the same weight `|Γ_(J ∖ J')|⁻¹`
+  (`partialVirtualComplexArrow_comp_partialComparison`).
 
 In cochain degree `d + m_B - n` it sends the invariant equivariant chains `C^{S¹}_{n-1}` to the
 invariant chains `C_n`, which Tau Ceti's partial complex has in that degree, as Pardon's comparison
@@ -274,6 +281,56 @@ theorem partialComparison_app
         (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map
           ((𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K) :=
   (rfl)
+
+/-! ### Compatibility with the comparisons and the interval arrows -/
+
+variable {I}
+
+/-- **The partial comparison maps commute with the comparisons**, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the
+comparison `partialVirtualComplexMap` of the equivariant partial virtual complexes followed by the
+partial comparison map of `(I', J')` is the partial comparison map of `(I, J)` followed by the
+pushforward along `π : X → X/S¹` of Tau Ceti's comparison
+`TauCeti.ImplicitAtlas.Core.partialVirtualComplexMap`. -/
+@[reassoc]
+theorem partialVirtualComplexMap_comp_partialComparison {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.partialVirtualComplexMap hJB k hII' hI'J' hJ'J ≫
+        𝒮.partialComparison I' (hJ'J.trans hJB) k =
+      𝒮.partialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+          (𝒜.partialVirtualComplexMap k d hII' hI'J' hJ'J hJB) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexMap_app, partialComparison_app,
+    partialComparison_app, TopCat.KPresheaf.pushforward_map_app, Core.partialVirtualComplexMap_app,
+    deformationCirclePairPresheafForgetIso_hom_app, deformationCirclePairPresheafForgetIso_hom_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine ((partialVirtualChainsComparison ρ k d B).naturality_assoc _ _).trans
+    ((congrArg (_ ≫ ·) ?_).trans (Category.assoc _ _ _).symm)
+  exact (F.map_comp _ _).symm.trans ((F.congr_map (𝒮.deformationCirclePairArrow_forgetIso
+    (MulAction.smul_preimage_orbitRel_mk _) hII' hI'J' hJ'J hJB)).trans (F.map_comp _ _))
+
+/-- **The partial comparison maps commute with the interval arrows**, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the interval arrow `partialVirtualComplexArrow` of the equivariant partial
+virtual complexes followed by the partial comparison map of `(I', J')` is the partial comparison
+map of `(I, J)` followed by the pushforward along `π : X → X/S¹` of Tau Ceti's interval arrow
+`TauCeti.ImplicitAtlas.Core.partialVirtualComplexArrow`. Both arrows carry the weight
+`|Γ_(J ∖ J')|⁻¹`, so this follows from `partialVirtualComplexMap_comp_partialComparison`. -/
+@[reassoc]
+theorem partialVirtualComplexArrow_comp_partialComparison
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.partialVirtualComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
+        𝒮.partialComparison I' (hJ'J.trans hJB) k =
+      𝒮.partialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+          (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB) := by
+  rw [partialVirtualComplexArrow_def, Core.partialVirtualComplexArrow_def, Linear.smul_comp,
+    partialVirtualComplexMap_comp_partialComparison]
+  ext K : 2
+  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    Linear.comp_smul]
 
 end CircleEquivariantAtlas
 
