@@ -24,6 +24,11 @@ Each stratum of `W` below a boundary stratum is a boundary stratum
 also that of the boundary diagram `FlowModule.boundaryDiagram W empty t` at `s`, by
 `CategoryTheory.Functor.latchingMapArrowIso`.
 
+At a stratum `s` with a single factor `u`, the latching map of `W` is the boundary inclusion of
+`W` at `u`: removing the vertices that `s` misses one at a time by `Stratum.face` carries the
+strata of `u` onto the strata of `t` below `s`, keeping their factors and the maps of `W`
+between them (`FlowModule.stratumMap_face`), and the top stratum of `u` onto `s`.
+
 ## Main definitions and results
 
 * `FlowModule.iicDiagram W empty s`: the functor `s' ↦ W.totalObj s'` on the strata of `W` at `t`
@@ -36,11 +41,23 @@ also that of the boundary diagram `FlowModule.boundaryDiagram W empty t` at `s`,
   `FlowModule.boundaryDiagram W empty t` at `s`, by the identity of `W.totalObj s` on targets
   (`FlowModule.stratumLatchingMapArrowIso_hom_right`), and on latching objects by the colimit
   injections (`FlowModule.ι_stratumLatchingMapArrowIso_hom_left` and its inverse).
+* `FlowModule.exists_orderEmbedding_of_factors_eq_singleton`, `FlowModule.singleFactorEmbedding`:
+  for a stratum `s` of `t` with the single factor `u`, an order embedding of the strata of `u`
+  into those of `t`, onto the strata below `s`, that keeps factors, sends the top stratum to `s`
+  and is compatible with the maps of `W`.
+* `FlowModule.boundaryStrataOrderIsoIio e`: for such a stratum `s` of `W`, the order
+  isomorphism from the boundary strata of `W` at `u` to the strata of `W` strictly below `s`.
+* `FlowModule.stratumLatchingMapArrowIsoBoundaryInclusion W empty e`: the latching map of `W` at
+  such a stratum `s` is isomorphic as an arrow to `FlowModule.boundaryInclusion W empty u`, by
+  `FlowModule.totalObjIsoOfFactorsEqSingleton` (`W.totalObj s ≅ W.obj u`) on targets.
 
 ## Implementation notes
 
 The latching objects are taken under `HasColimit` hypotheses on their diagrams, as the boundary
 colimit is in `FlowCategory/Cofibrant/Basic.lean`.
+
+The induction on the vertices that a stratum with a single factor misses follows the proof of
+`Stratum.exists_le_factors_eq_of_m_eq_one`.
 
 ## References
 
@@ -215,7 +232,8 @@ theorem exists_orderEmbedding_of_factors_eq_singleton {s : Stratum t} {u : Tripl
   · obtain rfl := s.eq_top_of_m_eq_one_of_ℓ_eq hm (le_antisymm s.ℓ_le hℓ)
     rw [Stratum.factors_top, List.singleton_inj] at e
     subst e
-    refine ⟨RelEmbedding.refl _, fun _ ↦ rfl, rfl, fun r _ ↦ ⟨r, rfl⟩, fun _ ↦ ?_⟩
+    refine ⟨RelEmbedding.refl _, fun r ↦ by rw [RelEmbedding.refl_apply], RelEmbedding.refl_apply _ _,
+      fun r _ ↦ ⟨r, RelEmbedding.refl_apply _ _⟩, fun _ ↦ ?_⟩
     -- `RelEmbedding.refl _ r` is `r` only up to unfolding, so the identifications of objects are
     -- the identity by an argument that holds for all proofs of `X = X`.
     have key (a b : Stratum t) (h : a ≤ b) (e₁ : W.totalObj a = W.totalObj a)
@@ -229,14 +247,14 @@ section SingleFactor
 variable {s : Stratum t} {u : Triple P} (e : s.factors = [u])
 
 /-- For a stratum `s` of `t` with the single factor `u`, an order embedding of the strata of `u`
-into the strata of `t` that keeps factors, sends the top stratum of `u` to `s`, has every stratum
+into the strata of `t`, chosen for the flow module `W`, that keeps factors, sends the top stratum of `u` to `s`, has every stratum
 below `s` in its range, and is compatible with the maps of `W` between strata, as
 `FlowModule.exists_orderEmbedding_of_factors_eq_singleton` gives. -/
 noncomputable def singleFactorEmbedding : Stratum u ↪o Stratum t :=
   (exists_orderEmbedding_of_factors_eq_singleton (W := W) e).choose
 
 /-- The object of a flow module along a stratum `s` with the single factor `u` is `W.obj u`. -/
-noncomputable def totalObjIsoOfFactorsEq : W.totalObj s ≅ W.obj u :=
+noncomputable def totalObjIsoOfFactorsEqSingleton : W.totalObj s ≅ W.obj u :=
   eqToIso (W.totalObj_eq_of_factors_eq (e.trans Stratum.factors_top.symm)) ≪≫ W.totalObjTopIso u
 
 variable {W}
@@ -274,11 +292,11 @@ lemma eqToHom_comp_stratumMap_singleFactorEmbedding (r : Stratum u)
     (h : W.singleFactorEmbedding e r ≤ s) :
     eqToHom (W.totalObj_eq_of_factors_eq (factors_singleFactorEmbedding e r)).symm ≫
         W.stratumMap h =
-      W.totalMap r ≫ (W.totalObjIsoOfFactorsEq e).inv := by
+      W.totalMap r ≫ (W.totalObjIsoOfFactorsEqSingleton e).inv := by
   rw [W.stratumMap_eq_comp_eqToHom ((W.singleFactorEmbedding e).le_iff_le.2 (Stratum.le_top r))
       (singleFactorEmbedding_top e) h, stratumMap_singleFactorEmbedding e (Stratum.le_top r),
     ← W.stratumMap_comp_totalObjTopIso_hom (Stratum.le_top r)]
-  simp only [totalObjIsoOfFactorsEq, Iso.trans_inv, eqToIso.inv, Category.assoc,
+  simp only [totalObjIsoOfFactorsEqSingleton, Iso.trans_inv, eqToIso.inv, Category.assoc,
     Iso.hom_inv_id_assoc, eqToHom_trans, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
 
 /-- A commuting square of maps of `W` between strata of `t` and of `u`, with identifications
@@ -329,7 +347,7 @@ lemma coe_boundaryStrataOrderIsoIio_apply (r : W.boundaryStrata empty u) :
 variable (W empty) in
 /-- The latching map of a flow module `W` at a stratum `s` of `W` at `t` with the single factor
 `u` is isomorphic as an arrow to the boundary inclusion of `W` at `u` [Pardon2016, §7.4], by
-`FlowModule.totalObjIsoOfFactorsEq` on targets, and on latching objects by the colimit
+`FlowModule.totalObjIsoOfFactorsEqSingleton` on targets, and on latching objects by the colimit
 injections along `FlowModule.boundaryStrataOrderIsoIio`
 (`FlowModule.ι_stratumLatchingMapArrowIsoBoundaryInclusion_inv_left`). -/
 noncomputable def stratumLatchingMapArrowIsoBoundaryInclusion
@@ -343,12 +361,45 @@ noncomputable def stratumLatchingMapArrowIsoBoundaryInclusion
         fun {_ r₂} f ↦ stratumMap_comp_eqToHom_of_eq
           (e₂ := W.totalObj_eq_of_factors_eq (factors_singleFactorEmbedding e r₂.val))
           (stratumMap_singleFactorEmbedding e (leOfHom f))))
-    (W.totalObjIsoOfFactorsEq e).symm
+    (W.totalObjIsoOfFactorsEqSingleton e).symm
     (colimit.hom_ext fun r ↦ by
       simp only [Arrow.mk_left, Arrow.mk_right, Arrow.mk_hom,
         HasColimit.ι_isoOfEquivalence_hom_assoc, Functor.ι_latchingMap, ι_boundaryInclusion_assoc,
         Iso.symm_hom]
       exact eqToHom_comp_stratumMap_singleFactorEmbedding e r.val _)
+
+section
+
+variable [HasColimit ((W.iicDiagram empty s).latchingDiagram ⊤)]
+  [HasColimit (W.boundaryDiagram empty u)]
+
+@[simp]
+lemma stratumLatchingMapArrowIsoBoundaryInclusion_hom_right :
+    (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).hom.right =
+      (W.totalObjIsoOfFactorsEqSingleton e).hom :=
+  (rfl)
+
+@[simp]
+lemma stratumLatchingMapArrowIsoBoundaryInclusion_inv_right :
+    (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).inv.right =
+      (W.totalObjIsoOfFactorsEqSingleton e).inv :=
+  (rfl)
+
+/-- On the colimit injection at a boundary stratum `r` of `W` at `u`, the inverse map of
+latching objects of `FlowModule.stratumLatchingMapArrowIsoBoundaryInclusion` is the colimit
+injection at the image of `r` under `FlowModule.boundaryStrataOrderIsoIio`, after the
+identification of the objects along `r` and along its image. -/
+@[reassoc (attr := simp)]
+lemma ι_stratumLatchingMapArrowIsoBoundaryInclusion_inv_left (r : W.boundaryStrata empty u) :
+    colimit.ι (W.boundaryDiagram empty u) r ≫
+        (W.stratumLatchingMapArrowIsoBoundaryInclusion empty e).inv.left =
+      eqToHom (W.totalObj_eq_of_factors_eq ((congrArg Stratum.factors
+          (coe_boundaryStrataOrderIsoIio_apply e r)).trans
+            (factors_singleFactorEmbedding e r.val))).symm ≫
+        colimit.ι ((W.iicDiagram empty s).latchingDiagram ⊤) (boundaryStrataOrderIsoIio e r) :=
+  HasColimit.ι_isoOfEquivalence_hom _ _ r
+
+end
 
 end SingleFactor
 
