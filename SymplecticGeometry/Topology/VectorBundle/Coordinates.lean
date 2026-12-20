@@ -9,6 +9,9 @@ public import Mathlib.Topology.VectorBundle.Constructions
 public import Mathlib.Topology.VectorBundle.Hom
 public import SymplecticGeometry.Topology.Algebra.Module.BilinearForm
 
+import TauCeti.Analysis.Normed.Operator.Surjective
+import TauCeti.LinearAlgebra.Prod
+import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Topology.FiberBundle.Basic
 
 /-!
@@ -32,7 +35,16 @@ the coordinate expression of `ϕ` takes the coordinate of each vector `v` to the
 `ϕ v` (`ContinuousLinearMap.inCoordinates_apply_trivializationAt`). For a field of linear maps
 `Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` along maps `b₁`, `b₂` continuous at `x`, this holds near `x`
 in the trivializations at `b₁ x` and `b₂ x`
-(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`). Let
+(`ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt`). Inside the two base
+sets, the coordinate expression of `ϕ` is onto exactly when `ϕ` is
+(`ContinuousLinearMap.surjective_inCoordinates_iff`). So when the target fibre is
+finite-dimensional and the coordinate expression of a field `Φ` is continuous at `x`,
+surjectivity of `Φ x` persists near `x` (`ContinuousAt.eventually_surjective_of_inCoordinates`),
+as surjectivity onto a finite-dimensional space is an open condition (Tau Ceti's
+`TauCeti.isOpen_setOf_surjective`). Of two maps into the same fibre, read in coordinates, the
+map `(a, b) ↦ ϕ' a + ψ' b` is onto exactly when the ranges of the two maps span that fibre
+(`ContinuousLinearMap.surjective_coprod_inCoordinates_iff`), by Tau Ceti's
+`ContinuousLinearMap.range_inCoordinates`. Let
 `L x : E₁ x →L[𝕜] E₂ (g x)` be a field of linear maps that is continuous as a map of total spaces
 over a set `K`. Then `g` is continuous on `K` (`ContinuousOn.continuousOn_of_totalSpace_mk'`),
 and `L`, read in the trivializations at `x₀ ∈ K` and at `g x₀`, is continuous within `K` at `x₀`
@@ -123,6 +135,60 @@ theorem ContinuousLinearMap.eventuallyEq_inCoordinates_apply_trivializationAt
   filter_upwards [hb₁.eventually_mem_baseSet_trivializationAt F₁ E₁,
     hb₂.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy₁ hy₂
   exact inCoordinates_apply_trivializationAt hy₁ hy₂ (Φ y) (t y)
+
+/-- Let `x` lie in the base set of the trivialization of `E₁` at `x₀`, and `y` in that of the
+trivialization of `E₂` at `y₀`. Then a continuous linear map `ϕ : E₁ x →L[𝕜] E₂ y` read in these
+trivializations is onto exactly when `ϕ` is. -/
+theorem ContinuousLinearMap.surjective_inCoordinates_iff {x₀ x : B} {y₀ y : B'}
+    (hx : x ∈ (trivializationAt F₁ E₁ x₀).baseSet)
+    (hy : y ∈ (trivializationAt F₂ E₂ y₀).baseSet) {ϕ : E₁ x →L[𝕜] E₂ y} :
+    Function.Surjective (ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x y₀ y ϕ) ↔
+      Function.Surjective ϕ := by
+  rw [inCoordinates_eq hx hy, coe_comp, coe_comp, ContinuousLinearEquiv.coe_coe,
+    ContinuousLinearEquiv.coe_coe, EquivLike.comp_surjective, EquivLike.surjective_comp]
+
+/-- Let `b₁ : X → B` and `b₂ : X → B'` be continuous at `x`, and let
+`Φ y : E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)` be a field of continuous linear maps, with `F₂`
+finite-dimensional, whose coordinate expression in the trivializations at `b₁ x` and `b₂ x` is
+continuous at `x`. If `Φ x` is onto, then so is `Φ y` for every `y` near `x`. -/
+theorem ContinuousAt.eventually_surjective_of_inCoordinates [CompleteSpace 𝕜]
+    [FiniteDimensional 𝕜 F₂] {X : Type*} [TopologicalSpace X] {b₁ : X → B} {b₂ : X → B'}
+    {x : X} {Φ : ∀ y, E₁ (b₁ y) →L[𝕜] E₂ (b₂ y)}
+    (hΦ : ContinuousAt (fun y ↦ ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ (b₁ x) (b₁ y)
+      (b₂ x) (b₂ y) (Φ y)) x)
+    (hb₁ : ContinuousAt b₁ x) (hb₂ : ContinuousAt b₂ x) (h : Function.Surjective (Φ x)) :
+    ∀ᶠ y in 𝓝 x, Function.Surjective (Φ y) := by
+  have h₀ := (ContinuousLinearMap.surjective_inCoordinates_iff
+    (FiberBundle.mem_baseSet_trivializationAt F₁ E₁ (b₁ x))
+    (FiberBundle.mem_baseSet_trivializationAt F₂ E₂ (b₂ x))).2 h
+  filter_upwards [hΦ.eventually_mem (TauCeti.isOpen_setOf_surjective.mem_nhds h₀),
+    hb₁.eventually_mem_baseSet_trivializationAt F₁ E₁,
+    hb₂.eventually_mem_baseSet_trivializationAt F₂ E₂] with y hy hy₁ hy₂
+  exact (ContinuousLinearMap.surjective_inCoordinates_iff hy₁ hy₂).1 hy
+
+section Coprod
+
+variable {B'' : Type*} [TopologicalSpace B'']
+  {F₃ : Type*} [NormedAddCommGroup F₃] [NormedSpace 𝕜 F₃]
+  {E₃ : B'' → Type*} [∀ x, AddCommMonoid (E₃ x)] [∀ x, Module 𝕜 (E₃ x)]
+  [∀ x, TopologicalSpace (E₃ x)] [TopologicalSpace (TotalSpace F₃ E₃)]
+  [FiberBundle F₃ E₃] [VectorBundle 𝕜 F₃ E₃]
+
+/-- Let `ϕ : E₁ x →L[𝕜] E₂ y` and `ψ : E₃ z →L[𝕜] E₂ y` be continuous linear maps into the same
+fibre, and let `x`, `z` and `y` lie in the base sets of the trivializations at `x₀`, `z₀` and
+`y₀`. Then the map `(a, b) ↦ ϕ' a + ψ' b`, where `ϕ'` and `ψ'` are `ϕ` and `ψ` read in these
+trivializations, is onto exactly when the ranges of `ϕ` and `ψ` span `E₂ y`. -/
+theorem ContinuousLinearMap.surjective_coprod_inCoordinates_iff [∀ y, ContinuousAdd (E₂ y)]
+    {x₀ x : B} {z₀ z : B''} {y₀ y : B'}
+    (hx : x ∈ (trivializationAt F₁ E₁ x₀).baseSet) (hz : z ∈ (trivializationAt F₃ E₃ z₀).baseSet)
+    (hy : y ∈ (trivializationAt F₂ E₂ y₀).baseSet) {ϕ : E₁ x →L[𝕜] E₂ y} {ψ : E₃ z →L[𝕜] E₂ y} :
+    Function.Surjective ((ContinuousLinearMap.inCoordinates F₁ E₁ F₂ E₂ x₀ x y₀ y ϕ).coprod
+        (ContinuousLinearMap.inCoordinates F₃ E₃ F₂ E₂ z₀ z y₀ y ψ)) ↔
+      LinearMap.range (ϕ : E₁ x →ₗ[𝕜] E₂ y) ⊔ LinearMap.range (ψ : E₃ z →ₗ[𝕜] E₂ y) = ⊤ := by
+  rw [← coe_coe, coe_coprod, LinearMap.surjective_coprod_iff, range_inCoordinates hx hy,
+    range_inCoordinates hz hy, ← Submodule.map_sup, Submodule.map_eq_top_iff]
+
+end Coprod
 
 omit [NormedSpace 𝕜 F₂] [VectorBundle 𝕜 F₂ E₂] in
 /-- Let `L x : E₁ x →L[𝕜] E₂ (g x)` be a field of linear maps over a map `g` of the bases, such
