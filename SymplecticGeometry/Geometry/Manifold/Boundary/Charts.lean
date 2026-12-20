@@ -19,12 +19,16 @@ vanishes. This complements Tau Ceti's `TauCeti.ModelWithCorners.mem_boundary_euc
 
 ## Main results
 
+* `TauCeti.extChartAt_target_subset_halfSpace`: the target of an extended chart lies in the closed
+  half-space where the zeroth coordinate is nonnegative.
 * `TauCeti.extChartAt_symm_mem_boundary_iff`: a point of the target is read as a boundary point
   exactly when its zeroth coordinate vanishes.
 * `TauCeti.extChartAt_symm_mem_interior`: a point of the target with positive zeroth coordinate is
   read as an interior point.
 * `TauCeti.extChartAt_self_apply_zero`: the extended chart at a boundary point sends it to the
   hyperplane where the zeroth coordinate vanishes.
+* `TauCeti.extChartAt_self_apply_pos`: the extended chart at an interior point sends it to the
+  open half-space, where the zeroth coordinate is positive.
 * `TauCeti.tangentCoordChange_mem_boundaryTangentSpace`: the tangent coordinate change from the
   chart at a boundary point `p` to the chart at a boundary point `q` of its source sends
   `T_p∂W` into `T_q∂W`.
@@ -45,6 +49,14 @@ open scoped Manifold ContDiff
 namespace TauCeti
 
 variable {n : ℕ} {W : Type*} [TopologicalSpace W] [ChartedSpace (EuclideanHalfSpace (n + 1)) W]
+
+/-- The target of an extended chart of a manifold modelled on the half-space `𝓡∂ d` lies in the
+closed half-space `{y | 0 ≤ y 0}`, the range of `𝓡∂ d`. -/
+theorem extChartAt_target_subset_halfSpace {d : ℕ} [NeZero d] {M : Type*} [TopologicalSpace M]
+    [ChartedSpace (EuclideanHalfSpace d) M] (x : M) :
+    (extChartAt (𝓡∂ d) x).target ⊆ {y | 0 ≤ y 0} := by
+  rw [← range_modelWithCornersEuclideanHalfSpace]
+  exact extChartAt_target_subset_range x
 
 /-- The extended chart of a manifold modelled on the half-space reads a point of its target as a
 boundary point exactly when its zeroth coordinate vanishes. -/
@@ -91,6 +103,12 @@ theorem extChartAt_self_apply_zero {q : W} (hq : q ∈ (𝓡∂ (n + 1)).boundar
     (mem_extChartAt_target (I := 𝓡∂ (n + 1)) q)).1
   rw [extChartAt_to_inv] at h
   exact h hq
+
+/-- The extended chart at an interior point sends it to the open half-space, where the zeroth
+coordinate is positive. -/
+theorem extChartAt_self_apply_pos {q : W} (hq : q ∈ (𝓡∂ (n + 1)).interior W) :
+    0 < extChartAt (𝓡∂ (n + 1)) q q 0 :=
+  (ModelWithCorners.isInteriorPoint_euclideanHalfSpace_iff (mem_chart_source _ q)).1 hq
 
 /-- A point of an open subset `U` of the half-space is an interior point of `U` exactly when its
 zeroth coordinate is positive. -/

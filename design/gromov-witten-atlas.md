@@ -177,7 +177,8 @@ the cobordism argument for the independence of $J$.
   with the Hausdorff distance on a compact metric space
   (`Topology/UniformSpace/Closeds.lean`). This is Pardon's footnote to
   Definition 9.2.4 without a choice of metric, extended to families by the
-  factor `P`; with `P` Hausdorff, it makes these spaces Hausdorff at once.
+  factor `P`; with `P` and `M` Hausdorff, it makes these spaces Hausdorff
+  at once.
 - **The moduli space, $I=\varnothing$.** Pardon defines the Gromov topology
   by a neighbourhood base: add marked points that kill the automorphisms,
   and take the maps whose graphs in $M\times\overline{\mathcal C}_{g,n+\ell}$
@@ -200,7 +201,7 @@ onto the smooth antilinear forms. At a zero of the thickened equation the
 derivative along a smooth family $u_t$ with $\dot u_0=\xi$ depends only on
 $\xi$, so no connection is chosen. `Sobolev/Regularity.lean` proves that this
 surjectivity is equivalent to the $W^{k,p}$ one for every $k\ge1$ and
-$p\in(1,\infty)$ with $kp>2$ (`isRegular_iff_surjective_sobolev`), by
+$p\in(1,\infty)$ with $kp>2$ (`isRegularAt_iff_surjective_sobolevL`), by
 elliptic regularity, as in Pardon's proof of Lemma 9.2.9, at every point
 where the linearization has a `LinearizationSplitting` (*Sobolev
 realization*, below). Every point of a thickened space has one
@@ -463,16 +464,19 @@ These are the analytic inputs of Pardon's Lemma 9.2.9.
 
 Imports `Sobolev/Basic.lean`.
 
-- `isRegular_iff_surjective_sobolev (S : LinearizationSplitting G d η u₀ e₀ hu₀)
-  (A) (hp : 1 < p) (hp_top : p ≠ ⊤) (k : ℕ) (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
+- `LinearizationSplitting.isRegularAt_iff_surjective_sobolevL (A) (p) (k)
+  (S : LinearizationSplitting G d η u₀ e₀ hu₀) (hp : 1 < p) (hp_top : p ≠ ⊤)
+  (hkp : 2 < ((k + 1 : ℕ) : ℝ≥0∞) * p)
   (h0 : ∀ z, delbar J u₀ z + η.toFun u₀ z e₀ = 0)
   (hn : ∀ f, u₀ (fstPoint d f) = u₀ (sndPoint d f)) :
   IsRegularAt d η u₀ e₀ ↔ Function.Surjective (S.sobolevL A p k hkp)`,
-  for `M` compact and boundaryless with finite-dimensional model. From
-  `isRegularAt_iff_forall_mem_range_realizedLinearizationMap` and
-  `mem_realizedPairs_iff`: smooth range regularity
+  for finitely many components and nodes and `M` σ-compact, Hausdorff and
+  boundaryless with finite-dimensional model. From
+  `isRegularAt_iff` and `isRealizedAt_of_contMDiff`: smooth range regularity
   (`TauCeti.IsRealCauchyRiemannOperator.exists_contMDiffSection_of_sobolevL_eq_ofContMDiffSection`
-  and its version of order `k + 1` under `HigherOrder/`) gives one
+  and its version of order `k + 1`,
+  `exists_contMDiffSection_of_sobolevSuccL_eq_ofContMDiffSection` in the
+  library's `Sobolev/CauchyRiemann/HigherOrder.lean`) gives one
   direction, since `K` has smooth values; the closed range and the density
   of smooth forms
   (`TauCeti.dense_ofContMDiffSection_zeroOneSobolevSections`) give the other.
@@ -514,7 +518,9 @@ The thickening data and the thickened spaces. Imports `Basic.lean`,
   (`kuranishi_act`, `kuranishi_footprintMap`, `footprintMap_self`,
   `footprintMap_footprintMap`, `range_footprintMap`), named as Tau Ceti's
   fields so that `ImplicitAtlas.lean` fills them directly. `footprintMap`
-  and its lemmas are in `Thickening/FootprintMap.lean`.
+  and its lemmas are in `Thickening/FootprintMap.lean`; the topologies,
+  `isEmbedding_graph`, `t2Space_thickened`, `act` and the continuity of
+  `kuranishi` are in `Thickening/Topology.lean`.
 - `regLocus I`: trivial automorphism group and `IsRegularAt`
   (Definition 9.2.5); `act_mem_regLocus`. Milestone line for the regular
   locus.
@@ -526,7 +532,7 @@ Imports `Sobolev/Basic.lean` and `Thickening.lean`.
 - `ThickenedMap.linearizationSplitting`: at a point of `thickened I`, a
   `LinearizationSplitting` of the perturbation that `regLocus I` uses,
   with `point` the extra marks (*Sobolev realization*). With
-  `isRegular_iff_surjective_sobolev` it reads `regLocus I` as the plan's
+  `isRegularAt_iff_surjective_sobolevL` it reads `regLocus I` as the plan's
   $W^{k,p}$ condition.
 
 ### `Gromov.lean`
@@ -663,7 +669,7 @@ and its independence of $J$ is an equality of functionals. ERRATA entry:
 In order; each names what it waits for.
 
 1. `Basic.lean`. Tau Ceti only; can start at once.
-2. `Linearization.lean`, without `isRegular_iff_surjective_sobolev` and
+2. `Linearization.lean`, without `isRegularAt_iff_surjective_sobolevL` and
    the Fredholm statements. Waits for 1.
 3. `Sobolev/Basic.lean`, then `Sobolev/Regularity.lean`: the Sobolev
    realization, the Fredholm and cokernel statements, and the Sobolev

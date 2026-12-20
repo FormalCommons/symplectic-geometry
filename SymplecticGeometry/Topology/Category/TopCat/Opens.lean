@@ -38,6 +38,8 @@ universe u
 
 namespace Topology.IsOpenEmbedding
 
+section Compacts
+
 variable {X Y : TopCat.{u}} {f : Y ⟶ X} (hf : IsOpenEmbedding f) (V : Opens Y)
 
 /-- For an open embedding `f : Y ⟶ X` and an open `V ⊆ Y`, taking images along `f` is an order
@@ -63,6 +65,8 @@ theorem coe_compactsInsideOrderIso_apply (L : V.compactsInside) :
 theorem coe_compactsInsideOrderIso_symm_apply (K : (hf.isOpenMap.functor.obj V).compactsInside) :
     (((hf.compactsInsideOrderIso V).symm K : Compacts Y) : Set Y) = f ⁻¹' K.val :=
   (rfl)
+
+end Compacts
 
 section Range
 
