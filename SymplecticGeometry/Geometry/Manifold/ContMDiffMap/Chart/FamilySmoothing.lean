@@ -136,7 +136,6 @@ theorem exists_contMDiff_uncurry_approx_manifoldWeakWhitney
       (∀ᶠ k in 𝓝ˢ C, g k = f k) ∧
       ∀ k, ∀ t ∈ Icc (0 : ℝ) 1, (k, f k + t • (g k - f k)) ∈ O := by
   have : LocallyCompactSpace K := Manifold.locallyCompact_of_finiteDimensional IK
-  have : IsManifold IK r K := IsManifold.of_le (n := ∞) (by exact_mod_cast le_top)
   let L := CompactExhaustion.choice K
   -- On each compact `L n`, one continuous seminorm `q n` controls the slices of `O`.
   choose q hqc hqO using fun n ↦ (L.isCompact n).exists_continuous_seminorm_forall_add_mem ℝ

@@ -224,6 +224,9 @@ theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
         (t := {x | x.val.support ∈ Q}) fun _ hx ↦ h hx := by
   ext x : 2
   rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply]
+  -- Not `rw` or `simp` with `ContinuousMap.inclusion_apply`: the proof `fun _ hx ↦ h hx` of the
+  -- inclusion applies `h : P ≤ Q` as a function, which is type-correct only after unfolding `≤`,
+  -- so the goal does not match the lemma at reducible transparency.
   exact (ContinuousMap.inclusion_apply_coe (s := {y : Realization K | y.val.support ∈ P}) _ x).symm
 
 end PreAbstractSimplicialComplex

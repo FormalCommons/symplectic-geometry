@@ -294,8 +294,8 @@ dimension `d`, in column `i + 1` and degree `j`, followed by the restriction
 `stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
 `HomologicalComplex.extendHomologyIso`) and by `closedStratumHomologyIso` from degree `n` to degree
 `i + j`, is `(-1) ^ (i + j)` times the map induced in degree `j` by the inverse of
-`stratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`, followed
-by `stratifiedChainsHomologyIso` for `M^{<t}` in column `i`. -/
+`pointStratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`,
+followed by `stratifiedChainsHomologyIso` for `M^{<t}` in column `i`. -/
 @[reassoc]
 theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom
     {d : ℤ} (htd : dim t = d) {i : ℕ} (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) {n : ℕ}
@@ -309,8 +309,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
           (ComplexShape.embeddingDownNatAdd_f 0 _)).hom ≫
         (closedStratumHomologyIso p L h n (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
-        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p
-            (L.line ((Iio t).restrictPreimage σ p)) ((Iio t).restrictPreimage σ p)).inv j ≫
+        (homologyMap (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
@@ -320,7 +319,7 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
     (by push_cast; omega) j
   simp only [Nat.add_zero] at hR
   have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hi j
-  -- The strata `⟨σ p, _⟩` and `(Iio t).restrictPreimage σ p` of the composites agree only by
+  -- The strata `⟨σ p, _⟩` of `hC` and `(Iic t).restrictPreimage σ p` of `hR` agree only by
   -- definition, so `rw` cannot reach the composites once `hC` is used: the steps are applied as
   -- terms.
   refine Eq.trans ?_ (Preadditive.zsmul_comp _ _ _)
@@ -330,14 +329,14 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
   refine ((congrArg (_ ≫ _ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
     ((congrArg (_ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
       (Preadditive.comp_zsmul _ _ _))).trans (congrArg (_ • ·) ?_)
-  refine (congrArg (_ ≫ ·) (((reassoc_of% hR) _).trans (Category.assoc _ _ _))).trans
-    ((Iso.hom_inv_id_assoc _ _).trans ?_)
+  refine (congrArg (_ ≫ ·) ((reassoc_of% hR) _)).trans ((Iso.hom_inv_id_assoc _ _).trans ?_)
   exact (homologyMap_comp _ _ _).symm.trans (congrArg (homologyMap · j)
     (by
       rw [closedStratumPieceIso_hom]
       -- `closedStratumPieceIso` writes the strata of `p` as `⟨σ p, _⟩`: unfold the statement's
       -- `restrictPreimage` strata to that form, so that the isomorphisms for `Iic t` cancel.
       obtain ⟨x, hx⟩ := p
+      rw [pointStratumChainsRestrictPreimageIso_def, pointStratumChainsRestrictPreimageIso_def]
       dsimp only [closedStratumPoint, Set.restrictPreimage_mk]
       rw [Iso.inv_hom_id_assoc]))
 
