@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.RelativePushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
@@ -116,33 +117,22 @@ the circle bundle lies in the complement of the zero section. -/
 theorem chainComplexMap_sphereBundleIncl_comp_thomCochain (P : CirclePair.{u}) :
     (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (sphereBundleIncl.app P)))
       (ModuleCat.of R R)).f (finrank ℝ (ULift.{u} ℂ)) ≫ thomCochain R P = 0 := by
-  let g : TopPair.ofSubset (Set.univ : Set (totalSpace P)) ⟶
-      thomPair (ULift.{u} ℂ) (lineBundle P) :=
-    TopPair.ofSubsetMap (sphereBundleInclHom P) fun x _ ↦ by
-      rw [sphereBundleInclHom_apply]
-      exact mem_zeroSectionCompl.2
-        (snd_ne_zero_of_mem_sphereBundle (sphereBundleHomeomorph P x).property)
-  have hg : TopPair.Hom.fst g = TopPair.Hom.fst (sphereBundleIncl.app P) :=
-    (TopPair.ofSubsetMap_fst _ _).trans (sphereBundleIncl_app_fst P).symm
-  have hπ : (TopPair.ofSubset (Set.univ : Set (totalSpace P))).singularChainComplexπ
-      (ModuleCat.of R R) = 0 :=
-    (TopPair.isZero_singularChainComplex_of_surjective_map _ _
-      fun x ↦ ⟨(⟨x, trivial⟩ : (Set.univ : Set (totalSpace P))), rfl⟩).eq_of_tgt _ _
-  have h : (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst g)) (ModuleCat.of R R)).f
-      (finrank ℝ (ULift.{u} ℂ)) ≫ ((thomPair (ULift.{u} ℂ) (lineBundle P)).singularChainComplexπ
-        (ModuleCat.of R R)).f (finrank ℝ (ULift.{u} ℂ)) = 0 := by
-    have := HomologicalComplex.congr_hom
-      (TopPair.singularChainComplexπ_pair_naturality g (ModuleCat.of R R))
-      (finrank ℝ (ULift.{u} ℂ))
-    rw [hπ, zero_comp, zero_f] at this
-    exact (HomologicalComplex.comp_f _ _ _).symm.trans this
-  rw [hg] at h
-  rw [thomCochain]
+  have hr : Set.range (sphereBundleInclHom P) ⊆ zeroSectionCompl (ULift.{u} ℂ) (lineBundle P) := by
+    rintro _ ⟨x, rfl⟩
+    rw [sphereBundleInclHom_apply]
+    exact mem_zeroSectionCompl.2
+      (snd_ne_zero_of_mem_sphereBundle (sphereBundleHomeomorph P x).property)
+  have h := HomologicalComplex.congr_hom
+    (TopPair.chainComplexMap_comp_singularChainComplexπOfSubset_eq_zero_of_range_subset
+      (ModuleCat.of R R) hr) (finrank ℝ (ULift.{u} ℂ))
+  rw [HomologicalComplex.comp_f, zero_f] at h
+  rw [sphereBundleIncl_app_fst, thomCochain]
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans zero_comp)
 
 variable {R} in
 /-- **Naturality of the Thom cochain**: for an equivariant map of circle pairs `f : P ⟶ Q`, the
 pull-back of `thomCochain R Q` along the map of Borel line bundles is `thomCochain R P`. -/
+@[reassoc (attr := simp)]
 theorem chainComplexMap_lineBundlePair_map_comp_thomCochain {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (SSet.chainComplexMap (TopCat.toSSet.map (TopPair.Hom.fst (lineBundlePair.map f)))
       (ModuleCat.of R R)).f (finrank ℝ (ULift.{u} ℂ)) ≫ thomCochain R Q = thomCochain R P := by
@@ -273,6 +263,7 @@ theorem sphereBundleIncl_comp_thomCapMap_eq_zero (P : CirclePair.{u}) :
 variable {R} in
 /-- **Naturality of `thomCapMap`** in equivariant maps of circle pairs `f : P ⟶ Q`: it commutes
 with the chain maps of the map of Borel line bundle pairs and of the map of Borel pairs. -/
+@[reassoc]
 theorem thomCapMap_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     ((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map
         (lineBundlePair.map f) ≫ thomCapMap R Q =
@@ -289,6 +280,7 @@ theorem thomCapMap_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
 
 variable {R} in
 /-- **Naturality of `thomComparisonInr`** in equivariant maps of circle pairs. -/
+@[reassoc]
 theorem thomComparisonInr_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (chainsFunctor (ModuleCat.{u} R) 1).map (𝟙 (ModuleCat.of R R) ×ₘ base.map f) ≫
         thomComparisonInr R Q =
@@ -315,10 +307,22 @@ def thomComparisonApp (P : CirclePair.{u}) :
         (CochainComplex.HomComplex.Cochain.ofHom_zero _ _)).trans <| (sub_zero _).trans
         (congrArg _ (borelChainMap_app_comp_thomComparisonInr R P).symm))
 
+/-- On the chains of the total pair, from cochain degree `p + 1` to `p`, the comparison map
+`thomComparisonApp R P` is the component of the extended homotopy `thomComparisonHomotopy R P`. -/
+@[reassoc]
+theorem inl_v_thomComparisonApp_f (P : CirclePair.{u}) (p : ℤ) :
+    (CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app
+        (ModuleCat.of R R, P))).v (p + 1) p (add_neg_cancel_right p 1) ≫
+        (thomComparisonApp R P).f p =
+      ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
+  rw [thomComparisonApp, CochainComplex.mappingCone.inl_v_desc_f]
+  simp only [CochainComplex.HomComplex.Cochain.ofHomotopy, CochainComplex.HomComplex.Cochain.mk_v]
+
 variable {R} in
 /-- **Naturality of `thomComparisonHomotopy`**: in each pair of degrees, it commutes with the chain
 maps that an equivariant map of circle pairs induces on the relative chains of the total pairs and
 on those of the Borel pairs. -/
+@[reassoc]
 theorem thomComparisonHomotopy_hom_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) (i j : ℕ) :
     (((TopPair.singularChainComplexFunctor (ModuleCat.{u} R)).obj (ModuleCat.of R R)).map
         (CirclePair.forget.map (total.map f))).f i ≫ (thomComparisonHomotopy R Q).hom i j =
@@ -343,6 +347,7 @@ theorem thomComparisonHomotopy_hom_naturality {P Q : CirclePair.{u}} (f : P ⟶ 
 
 variable {R} in
 /-- **Naturality of the comparison map** in equivariant maps of circle pairs. -/
+@[reassoc]
 theorem thomComparisonApp_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
     (circleChains R).map f ≫ thomComparisonApp R Q =
       thomComparisonApp R P ≫ (baseChains R).map f := by
@@ -368,11 +373,8 @@ theorem thomComparisonApp_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
   refine CochainComplex.mappingCone.ext_from
     ((borelChainMap (ModuleCat.{u} R)).app (ModuleCat.of R R, P)) (p + 1) p rfl ?_ ?_
   · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
-      CochainComplex.mappingCone.inl_v_map_f_assoc, thomComparisonApp, thomComparisonApp,
-      CochainComplex.mappingCone.inl_v_desc_f, CochainComplex.mappingCone.inl_v_desc_f_assoc, ha,
-      chainsFunctor_map_id_prod, baseChains_map]
-    simp only [CochainComplex.HomComplex.Cochain.ofHomotopy,
-      CochainComplex.HomComplex.Cochain.mk_v]
+      CochainComplex.mappingCone.inl_v_map_f_assoc, inl_v_thomComparisonApp_f,
+      inl_v_thomComparisonApp_f_assoc, ha, chainsFunctor_map_id_prod, baseChains_map]
     exact Homotopy.extend_hom_comm _ _ _ _ _ (thomComparisonHomotopy_hom_naturality f) _ _
   · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
       CochainComplex.mappingCone.inr_f_map_f_assoc, thomComparisonApp, thomComparisonApp,
@@ -400,6 +402,16 @@ theorem inr_thomComparison_app (P : CirclePair.{u}) :
     inr R P ≫ (thomComparison R).app P = thomComparisonInr R P := by
   rw [thomComparison_app, inr_def, thomComparisonApp]
   exact CochainComplex.mappingCone.inr_desc _ _ _ _
+
+/-- On the chains of the total pair, from cochain degree `p + 1` to `p`, the comparison map is the
+component of the extended homotopy `thomComparisonHomotopy R P`. -/
+@[simp, reassoc]
+theorem inl_v_thomComparison_app_f (P : CirclePair.{u}) (p : ℤ) :
+    (CochainComplex.mappingCone.inl ((borelChainMap (ModuleCat.{u} R)).app
+        (ModuleCat.of R R, P))).v (p + 1) p (add_neg_cancel_right p 1) ≫
+        ((thomComparison R).app P).f p =
+      ((thomComparisonHomotopy R P).extend (ComplexShape.embeddingUpIntLE 1)).hom (p + 1) p := by
+  rw [thomComparison_app, inl_v_thomComparisonApp_f]
 
 end circleChains
 
