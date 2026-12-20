@@ -3417,8 +3417,8 @@ Palais1960.
   homology $H_n(X_I,X_I\setminus x;\mathbb Z)$, and on the boundary it asks
   Tau Ceti's predicate for the boundary atlas, whose local orientation line
   the boundary map of the pair identifies with the stalk of $j_*\mathfrak
-  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, which
-  `isLocallyOrientable_iff_stalk` (#17423) is to state; for the zero ring
+  o$ ([Pardon2016], §A.6). For a nonzero $R$ the two conditions agree, as
+  `isLocallyOrientable_iff_stalk` states (#20668); for the zero ring
   the plan's condition holds for every atlas, while the library's need not.
 - **Compared with:** the plan and [Pardon2016], arXiv:1309.2370v6, the
   LaTeX source of the e-print, Definition 4.1.2.
@@ -4547,15 +4547,21 @@ Palais1960.
   uniqueness, over parameter spaces that are not manifolds. Its form for a
   manifold of parameters and a family that is jointly $C^n$, $n\ge1$, at the
   base point, `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`
-  (same file), also gives only a continuous solution, and so still says
-  less than Lee's theorem there: the smoothness of the solution and its
-  derivative are not proved yet (#20659).
+  (same file), also gives only a continuous solution. For a family that is
+  jointly $C^n$, $n\ge1$, near the base point, a map $\iota$ that is $C^n$
+  near its base point, and a base parameter that is an interior point of a
+  manifold whose model space is complete,
+  `SymplecticGeometry.exists_contMDiffOn_mem_range_continuation` (same file)
+  gives a solution of class $C^n$ on the open neighbourhood, with the same
+  uniqueness, as Lee's theorem does. The formula for the derivative of the
+  solution is not proved yet (#20946).
 - **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
   says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
-- **Issue:** #20741; the form for smooth families, #20730.
+- **Issue:** #20741; the form for smooth families, #20730; the smooth
+  solution, #20945.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
@@ -4702,6 +4708,38 @@ Palais1960.
   the `url` of `references.bib`: Lemma 12.1, Remark 12.2 and Corollary
   12.3 with their proofs.
 - **Issue:** #16361.
+
+### Stability of transversality at one intersection point
+
+- **Kind:** `difference`.
+- **Where:** [GuilleminPollack1974], Chapter 1, §6, the stability theorem,
+  for maps transverse to a closed submanifold.
+- **Difference:** Guillemin and Pollack state that, for a compact source
+  manifold, transversality to a closed submanifold of the target survives
+  every smooth homotopy for small times. The library proves only a local
+  form. `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top`
+  (`Geometry/Manifold/Transversality/Open.lean`) says
+  that if the ranges of the differentials of `f (p₀, ·)` at `z₀` and of `ι`
+  at `y₀` span the tangent space where `f (p₀, z₀) = ι y₀`, then they span at
+  every nearby pair `((p, z), y)` with `f (p, z) = ι y`. It asks no
+  compactness, a parameter that is only a topological space, slice
+  differentials continuous at the base point in tangent coordinates, and a
+  map `ι` that is $C^1$ at `y₀`, injective or not. Two corollaries,
+  `SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top_of_continuousAt`
+  in the same file and
+  `SymplecticGeometry.exists_continuousOn_mem_range_transverse_continuation`
+  (`Geometry/Manifold/Transversality/IntersectionContinuation.lean`), take
+  `ι` inducing and give the spanning along a point that depends on the
+  parameter continuously at `p₀`, among them the continued intersection
+  point. The step from this
+  local form to the global theorem, by a compactness argument over the
+  source and the closedness of the submanifold, is not made. So neither
+  statement contains the other. The issue (#20660) asks only for the local
+  form.
+- **Compared with:** #20660 cites [GuilleminPollack1974], Chapter 1, §6,
+  without stating it; the description of that theorem above is from general
+  knowledge. No copy of [GuilleminPollack1974] was read for this entry.
+- **Issue:** #20660.
 
 ### The constant term of Q in the proof of Proposition 4.33
 

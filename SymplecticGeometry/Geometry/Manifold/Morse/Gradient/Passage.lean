@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Analysis.Calculus.Morse.Gluing.ExitGraph
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.LambdaLemma
 public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelCrossing
+import SymplecticGeometry.Algebra.Order.Ring.Canonical
 import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.LevelTransit
 
 /-!
@@ -38,7 +39,8 @@ gradient flow on `M` reached from the entrance discs by orbit segments inside th
   gradient flow on `M` from a point of the entrance disc along an orbit segment in the chart,
   and, given exit discs too, the closure of the glued pairs is homeomorphic to
   `[0, e ^ (-T)] × Q`, and the time between two levels along the glued orbit of transit time `t`
-  grows with slope near `1` in `t` for large `t`.
+  grows with slope near `1` in `t` for large `t` and differs from `t` by a bounded correction
+  that is continuous along the glued pairs.
 
 ## Implementation notes
 
@@ -118,7 +120,10 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
   `T(t) = t + ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))`, the time from the level
   `a` to the level `a'` along its orbit on `M`. Then for every `θ > 0` there is `T₁` such that
   `|T(t) - T(s) - (t - s)| ≤ θ * |t - s|` for every `p ∈ Q`, all transit times `s, t ≥ T₁` and
-  all glued pairs of `p` of transit times `s` and `t`;
+  all glued pairs of `p` of transit times `s` and `t`. Moreover there are `T₁` and `R` such that
+  the correction `κ x = ℓ' (q.symm (x.2.1 + x.2.2)) - ℓ (q.symm (x.1.1 + x.1.2))`, so that
+  `T(t) = t + κ x`, is continuous on the glued pairs of transit time at least `T₁` of all
+  `p ∈ Q`, and `|κ x| ≤ R` there;
 * let moreover `ρ₀' > 0`, `S'` with `L * S' < 1`, and for `p ∈ Q` let the exit disc be the graph
   `{(z, η p z)}` of an `S'`-Lipschitz map `η p` on the ball of radius `ρ₀'` of `Eₛ` with values in
   the ball of radius `δ`, continuous in `p`. Suppose that `Q` is compact, that two distinct
@@ -130,8 +135,9 @@ in the ball of radius `δ`, continuous in `p` at each point. Then there are `T�
 
 This is `SymplecticGeometry.exists_graph_eq_exits` and
 `SymplecticGeometry.exists_homeomorph_closure_biUnion_boxGluingPairs` for the negative gradient
-flow, and the estimate of the transit time between the levels is
+flow, and the estimates of the transit time between the levels are
 `NegGradientBoxChart.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs`
+and `NegGradientBoxChart.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs`
 for `Φ`. -/
 theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
     (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {c : M}
@@ -198,7 +204,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                 ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (γ p 0, 0)))) = a) →
               (∀ p ∈ Q, B.q.symm (B.addL (0, η p 0)) ∉ criticalPoints 𝓘(ℝ, E) f ∧
                 ∃ u, f (negGradientFlow g hf u (B.q.symm (B.addL (0, η p 0)))) = a') →
-              ∀ θ : ℝ, 0 < θ → ∃ T₁ : ℝ, ∀ p ∈ Q, ∀ s ≥ T₁, ∀ t ≥ T₁,
+              (∀ θ : ℝ, 0 < θ → ∃ T₁ : ℝ, ∀ p ∈ Q, ∀ s ≥ T₁, ∀ t ≥ T₁,
                 ∀ x ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {s} (γ p) (η p),
                 ∀ y ∈ boxGluingPairs Φ δ ρ₀ ρ₀' {t} (γ p) (η p),
                   |(t + Flow.levelCrossingTime (negGradientFlow g hf) f a'
@@ -208,6 +214,15 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
                         (B.q.symm (B.addL x.2)) -
                       Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))) -
                     (t - s)| ≤ θ * |t - s|) ∧
+              ∃ T₁ R : ℝ,
+                ContinuousOn (fun x : (B.stable × B.unstable) × (B.stable × B.unstable) ↦
+                    Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1)))
+                  (⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p)) ∧
+                ∀ x ∈ ⋃ p ∈ Q, boxGluingPairs Φ δ ρ₀ ρ₀' (Ici T₁) (γ p) (η p),
+                  |Flow.levelCrossingTime (negGradientFlow g hf) f a' (B.q.symm (B.addL x.2)) -
+                      Flow.levelCrossingTime (negGradientFlow g hf) f a (B.q.symm (B.addL x.1))| ≤
+                    R) ∧
             ∀ S' : ℝ≥0, L * S' < 1 → ∀ (ρ₀' : ℝ), 0 < ρ₀' → ∀ η : X → B.stable → B.unstable,
               (∀ p ∈ Q, LipschitzOnWith S' (η p) (closedBall 0 ρ₀')) →
               (∀ p ∈ Q, MapsTo (η p) (closedBall 0 ρ₀') (closedBall 0 δ)) →
@@ -246,17 +261,22 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   have hlev :=
     B.eventually_exists_forall_abs_sub_sub_le_mul_abs_sub_of_mem_boxGluingPairs
       hc.mem_criticalPoints
-  filter_upwards [hev, hchart, hsum, hlev] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev ρ₀ hρ₀ hρ₀δ
-    X _ Q γ hγ hγr hγc
+  have hcorr := B.eventually_exists_continuousOn_sub_and_abs_le_of_mem_boxGluingPairs
+  filter_upwards [hev, hchart, hsum, hlev, hcorr] with δ ⟨hΦ, hcont, hΦs, hΦ₁⟩ hδ hδsum hδlev
+    hδcorr ρ₀ hρ₀ hρ₀δ X _ Q γ hγ hγr hγc
   obtain ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue⟩ :=
     exists_graph_eq_exits hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ hγ hγr hγc
+  have h0ρ₀ : (0 : B.unstable) ∈ closedBall 0 ρ₀ := mem_closedBall_self hρ₀.le
   refine ⟨T₀, hT₀, h, hgraph, h0, hsmall, hjoint, hunif, hglue, fun p hp τ hτ z hz ↦ ?_,
-    fun S' ρ₀' hρ₀' η hη hηr hηc hQ ↦
-      hδlev Φ (fun s hs x hx ↦ by
+    fun S' ρ₀' hρ₀' η hη hηr hηc hQ a a' hin hout ↦
+      ⟨hδlev Φ (fun s hs x hx ↦ by
           simpa only [NegGradientBoxChart.addL_apply] using
             hδsum s ⟨by linarith [hs.1], hs.2⟩ x hx)
         hΦ (fun x hx ↦ hcont.uncurry_right (f := Φ) x hx) hΦs hΦ₁ hk hm hmL hL ρ₀ hρ₀ hρ₀δ S' ρ₀'
-        hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc,
+        hρ₀' X Q γ η hQ hγ hγr hγc hη hηr hηc a a' hin hout,
+      hδcorr Φ hΦ hΦ₁.toBoxEstimates hk hm (add_le_of_add_mul_one_add_le hmL) L ρ₀ hρ₀ hρ₀δ S'
+        ρ₀' hρ₀' X Q γ η hQ hγ hγr (hγc 0 h0ρ₀) hη hηr (hηc 0 (mem_closedBall_self hρ₀'.le)) a a'
+        hin hout⟩,
     fun S' hLS' ρ₀' hρ₀' η hη hηr hηc hQ hinj hη0 ↦
       exists_homeomorph_closure_biUnion_boxGluingPairs hΦ hcont hΦs hΦ₁ hk hm hmL hL hρ₀ hρ₀δ
         hLS' hρ₀' hγ hγr hη hηr hγc hηc hQ hinj hη0⟩
