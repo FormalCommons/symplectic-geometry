@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.OrientationHomology
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
 
 /-!
 # Isomorphisms of cells keep the dimensions of strata
@@ -45,7 +45,7 @@ is the same for `X` at `s` and for `Y` at `e.idxIso s`.
   strata. The two facts on the singular homology of the pair that it uses,
   `SymplecticGeometry.PLCell.isZero_singularHomology_closedStratumPair` and
   `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`, are in
-  `ChainModel/OrientationHomology.lean`.
+  `ChainModel/Orientation/Homology.lean`.
 
 ## References
 

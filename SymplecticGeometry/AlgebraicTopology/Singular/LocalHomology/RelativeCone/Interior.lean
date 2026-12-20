@@ -143,17 +143,15 @@ variable (n N I) in
 /-- The inclusion of `C_(n + 1 - •)(M, M ∖ K)` into the relative cone on `M`, on cohomology in
 degree `0`, along the compact subsets `K` of the interior `M°`. -/
 def relativeConeHomologyZeroInteriorInr :
-    (TopCat.KPresheaf.pullback (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-        C(I.interiorOpens M, M)))).obj
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (I.interiorOpens M).subtypeVal)).obj
         (localChainKPresheaf S (Compacts.coeOrderHom (TopCat.of M)) (n + 1) ⋙
           homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0) ⟶
-      (TopCat.KPresheaf.pullback (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-        C(I.interiorOpens M, M)))).obj
+      (TopCat.KPresheaf.pullback (TopCat.ofHom (I.interiorOpens M).subtypeVal)).obj
         (relativeConeKPresheafOf S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1) ⋙
           homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0) :=
   Functor.whiskerRight (Functor.whiskerLeft
-    (Compacts.map_mono (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-      C(I.interiorOpens M, M))) continuous_subtypeVal).functor.op
+    (Compacts.map_mono (TopCat.ofHom (I.interiorOpens M).subtypeVal)
+      continuous_subtypeVal).functor.op
     (NatTrans.mappingConeInr
       (relativeConeInclusion S N (Compacts.coeOrderHom (TopCat.of M)) (n + 1))))
     (homologyFunctor (ModuleCat.{w} Λ) (ComplexShape.up ℤ) 0)
@@ -191,8 +189,8 @@ relative chains of `N` along `K` vanish, so the cohomology in degree `0` of the 
 it with `H_(n+1)(M°, M° ∖ K)`. -/
 def relativeConeHomologyZeroKPresheafPullbackIso
     (hNI : N ⊆ I.boundary M) (hN : IsTameBoundarySubset n N) :
-    (TopCat.KPresheaf.pullback (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-        C(I.interiorOpens M, M)))).obj (relativeConeHomologyZeroKSheaf S hN).obj ≅
+    (TopCat.KPresheaf.pullback (TopCat.ofHom (I.interiorOpens M).subtypeVal)).obj
+        (relativeConeHomologyZeroKSheaf S hN).obj ≅
       localHomologyKPresheaf S (I.interiorOpens M) (n + 1) :=
   haveI := isIso_relativeConeHomologyZeroInteriorInr (n := n) S hNI
   eqToIso (congrArg (TopCat.KPresheaf.pullback _).obj (relativeConeHomologyZeroKSheaf_obj S hN)) ≪≫
@@ -228,8 +226,7 @@ theorem inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app
     (K : Compacts (TopCat.of (I.interiorOpens M))) :
     (relativeConeHomologyZeroInteriorInr n N I S).app (op K) ≫
       eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback
-          (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-            C(I.interiorOpens M, M)))).obj P).obj (op K))
+          (TopCat.ofHom (I.interiorOpens M).subtypeVal)).obj P).obj (op K))
         (relativeConeHomologyZeroKSheaf_obj S hN).symm) ≫
       (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app (op K) =
       ((TopCat.KPresheaf.pullback _).map
@@ -252,18 +249,17 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_comp_localHomologyM
     (hNI : N ⊆ I.boundary M) (hN : IsTameBoundarySubset n N)
     (K : Compacts (TopCat.of (I.interiorOpens M))) :
     eqToHom (congrArg (fun P ↦ ((TopCat.KPresheaf.pullback
-          (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-            C(I.interiorOpens M, M)))).obj P).obj (op K))
+          (TopCat.ofHom (I.interiorOpens M).subtypeVal)).obj P).obj (op K))
         (relativeConeHomologyZeroKSheaf_obj S hN).symm) ≫
       (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app (op K) ≫
-      localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩
+      localHomologyMap S (I.interiorOpens M).subtypeVal
         (T := Subtype.val '' (K : Set (I.interiorOpens M)))
         (Subtype.val_injective.preimage_image _).subset (n + 1) =
       (relativeConeHomologyZeroIsoOfDisjoint S n
         (disjoint_map_subtypeVal_interiorOpens hNI K)).hom := by
   have := isIso_relativeConeHomologyZeroInteriorInr (n := n) S hNI
   refine (cancel_epi ((relativeConeHomologyZeroInteriorInr n N I S).app (op K))).1 ?_
-  have h := congrArg (· ≫ localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩
+  have h := congrArg (· ≫ localHomologyMap S (I.interiorOpens M).subtypeVal
         (T := Subtype.val '' (K : Set (I.interiorOpens M)))
         (Subtype.val_injective.preimage_image _).subset (n + 1))
     (inr_comp_relativeConeHomologyZeroKPresheafPullbackIso_hom_app S hNI hN K)
@@ -288,7 +284,7 @@ theorem relativeConeHomologyZeroKPresheafPullbackIso_hom_app_singleton_comp_loca
     (hNI : N ⊆ I.boundary M) (hN : IsTameBoundarySubset n N) (x : I.interiorOpens M) :
     (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN).hom.app
         (op ({x} : Compacts (TopCat.of (I.interiorOpens M)))) ≫
-      localHomologyMap S ⟨Subtype.val, continuous_subtypeVal⟩ (S := {x}) (T := {x.val})
+      localHomologyMap S (I.interiorOpens M).subtypeVal (S := {x}) (T := {x.val})
         (Subtype.val_injective.preimage_singleton x).subset (n + 1) =
       (relativeConeHomologyZeroKSheaf S hN).obj.map
           (homOfLE (Compacts.map_singleton continuous_subtypeVal x).ge).op ≫
@@ -334,8 +330,8 @@ this is `relativeConeHomologyZeroKPresheafPullbackIso`, as an isomorphism of K-s
 def relativeConeHomologyZeroKSheafPullbackIso
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
     (hN : IsTameBoundarySubset n N) :
-    (TopCat.KSheaf.pullback (TopCat.ofHom (⟨Subtype.val, continuous_subtypeVal⟩ :
-        C(I.interiorOpens M, M))) Subtype.val_injective).obj
+    (TopCat.KSheaf.pullback (TopCat.ofHom (I.interiorOpens M).subtypeVal)
+        Subtype.val_injective).obj
         (relativeConeHomologyZeroKSheaf S hN) ≅
       orientationKSheaf S (I.interior M) E :=
   ObjectProperty.isoMk _ (relativeConeHomologyZeroKPresheafPullbackIso S hNI hN ≪≫
@@ -631,7 +627,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
         (orientationSheaf k M I).presheaf.germ U x.val hx ≫
         (orientationSheafInteriorStalkIso k M I x).hom ≫
         eqToHom (by rw [hE]) ≫
-        localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
+        localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _)
           (S := {x}) (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset
           (n + 1) =
       (relativeConeHomologyZeroSheaf (ModuleCat.of k k) hN).presheaf.germ U x.val hx ≫
@@ -648,7 +644,7 @@ theorem relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_comp_germ
   refine Eq.trans ?_ ((relativeConeHomologyZeroSheafToOrientationSheaf_hom_app_kRestrict k hE hNI hN
     U {x} hL =≫ (eqToHom (congrArg (fun P ↦ P.obj (op ({x} : Compacts (TopCat.of (I.interior M)))))
       (orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫ eqToHom (by rw [hE]; rfl) ≫
-      localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩ (S := {x})
+      localHomologyMap (ModuleCat.of k k) (ContinuousMap.subtypeVal _) (S := {x})
         (T := {x.val}) (Subtype.val_injective.preimage_singleton x).subset (n + 1))).trans ?_)
   · rfl
   rw [relativeConeHomologyZeroKSheafPullbackIso_hom_hom, NatTrans.comp_app, eqToHom_app,
