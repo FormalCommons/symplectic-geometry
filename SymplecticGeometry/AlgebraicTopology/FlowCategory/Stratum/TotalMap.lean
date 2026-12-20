@@ -50,6 +50,12 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
   product of the top strata of the sources of a product map is that product map, and the total
   map along the face of the top stratum of the source of a face map is that face map, up to the
   identifications of the objects along these strata.
+* `FlowModule.stratumMap_of_addVertex_eq`: the map between strata from `s` to a stratum equal to
+  `s.addVertex hv` is `FlowModule.addVertexMap`.
+* `FlowModule.stratumMap_face_face_top`: for face maps `h₁ : t.IsFace k t₁` and
+  `h₂ : t₁.IsFace j t₂`, the map between strata from `((top t₂).face h₂).face h₁` to
+  `(top t₁).face h₁` is the face map of `h₂`, up to the identifications of the objects along
+  these strata.
 
 ## Implementation notes
 
@@ -255,16 +261,44 @@ theorem totalMap_face_top {t' : Triple P} {k : ℕ} (h : t.IsFace k t') :
     W.totalMap ((top t').face h) =
       eqToHom (W.totalObj_face h (top t')) ≫ (W.totalObjTopIso t').hom ≫ W.face h := by
   have hv := notMem_vertices_face h (top t')
-  have hidx : (((top t').face h).addVertexIndex hv : ℕ) = 0 := by
-    have := (((top t').face h).addVertexIndex hv).isLt
-    simp only [m_face, m_top] at this
-    omega
+  have hidx := ((top t').face h).val_addVertexIndex_of_m_eq_one hv (by simp [m_top])
   have h0 : (((top t').face h).addVertexIndex hv).castSucc = 0 := Fin.ext (by simp [hidx])
   rw [← W.addVertexMap_comp_totalMap _ hv,
     W.addVertexMap_eq_listFaceMap _ hv h (pre := []) (post := []) hidx.symm
       (by rw [h0, a_zero, indexAbove_face_top]; rfl) (by simp [factors_top])
       (by rw [addVertex_face_top, factors_top]; rfl),
     W.totalMap_of_eq_top (addVertex_face_top h)]
+  simp [listFaceMap_nil, totalObjTopIso_def]
+
+/-- The map of `W` from `s` to a stratum `s'` equal to `s.addVertex hv` is `W.addVertexMap`,
+followed by the identification of the objects along the two equal strata. -/
+theorem stratumMap_of_addVertex_eq {s s' : Stratum t} {v : Fin (t.n + 1)} (hv : v ∉ s.vertices)
+    (e : s.addVertex hv = s') (h : s ≤ s') :
+    W.stratumMap h = W.addVertexMap s hv ≫ eqToHom (congrArg W.totalObj e) := by
+  subst e
+  simp
+
+/-- For face maps `h₁ : t.IsFace k t₁` and `h₂ : t₁.IsFace j t₂`, the map of `W` from the
+stratum `((top t₂).face h₂).face h₁` of `t` to `(top t₁).face h₁` is the face map `W.face h₂`,
+after the identifications of the objects along these strata with `W.obj t₂` and `W.obj t₁`. -/
+theorem stratumMap_face_face_top {t₁ t₂ : Triple P} {j k : ℕ} (h₁ : t.IsFace k t₁)
+    (h₂ : t₁.IsFace j t₂) :
+    W.stratumMap (face_le_face h₁ ((top t₂).face h₂).le_top) =
+      eqToHom ((W.totalObj_face h₁ _).trans (W.totalObj_face h₂ _)) ≫
+        (W.totalObjTopIso t₂).hom ≫ W.face h₂ ≫ (W.totalObjTopIso t₁).inv ≫
+          eqToHom (W.totalObj_face h₁ _).symm := by
+  have hw := notMem_vertices_face h₂ (top t₂)
+  have hv := emb_notMem_vertices_face (h := h₁) hw
+  have e := (addVertex_face (h := h₁) hw).trans
+    (congrArg (Stratum.face h₁) (addVertex_face_top h₂))
+  have hidx :=
+    (((top t₂).face h₂).face h₁).val_addVertexIndex_of_m_eq_one hv (by simp [m_top])
+  have h0 : ((((top t₂).face h₂).face h₁).addVertexIndex hv).castSucc = 0 :=
+    Fin.ext (by simp [hidx])
+  rw [W.stratumMap_of_addVertex_eq hv e,
+    W.addVertexMap_eq_listFaceMap _ hv h₂ (pre := []) (post := []) hidx.symm
+      (by rw [h0, a_zero, val_indexAbove_face hw, indexAbove_face_top]; rfl)
+      (by simp [factors_top]) (by rw [e, factors_face, factors_top]; rfl)]
   simp [listFaceMap_nil, totalObjTopIso_def]
 
 end FlowModule
