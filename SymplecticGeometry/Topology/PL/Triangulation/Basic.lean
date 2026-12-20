@@ -509,6 +509,14 @@ theorem apply_symm_apply (f : PLHomeomorph s t) (y : N) : f (f.symm y) = y :=
   f.toHomeomorph.apply_symm_apply y
 
 @[simp]
+theorem symm_comp_self (f : PLHomeomorph s t) : ⇑f.symm ∘ ⇑f = id :=
+  funext f.symm_apply_apply
+
+@[simp]
+theorem self_comp_symm (f : PLHomeomorph s t) : ⇑f ∘ ⇑f.symm = id :=
+  funext f.apply_symm_apply
+
+@[simp]
 theorem symm_symm (f : PLHomeomorph s t) : f.symm.symm = f :=
   (rfl)
 
@@ -527,6 +535,26 @@ theorem self_trans_symm (f : PLHomeomorph s t) : f.trans f.symm = PLHomeomorph.r
 @[simp]
 theorem symm_trans_self (f : PLHomeomorph s t) : f.symm.trans f = PLHomeomorph.refl t :=
   ext f.apply_symm_apply
+
+@[simp]
+theorem trans_symm_cancel_left (e : PLHomeomorph s t) (f : PLHomeomorph s r) :
+    e.trans (e.symm.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_left (e : PLHomeomorph s t) (f : PLHomeomorph t r) :
+    e.symm.trans (e.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
+
+@[simp]
+theorem trans_symm_cancel_right (e : PLHomeomorph s t) (f : PLHomeomorph r s) :
+    (f.trans e).trans e.symm = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_right (e : PLHomeomorph s t) (f : PLHomeomorph r t) :
+    (f.trans e.symm).trans e = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
 
 /-- A homeomorphism, as a piecewise-linear homeomorphism onto the transported triangulation. -/
 def ofMap {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulation M) (g : M ≃ₜ N') :
