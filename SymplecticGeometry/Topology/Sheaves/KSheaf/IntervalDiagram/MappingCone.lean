@@ -110,10 +110,9 @@ lemma intervalDiagramMappingCone_map {I J : (NonemptyInterval S)ᵒᵖ} (f : I �
 interval `I`, the inclusion `D'[I] ⟶ mappingConeFunctor (φ.app I)` given on each compact set by
 `mappingCone.inr`. -/
 def intervalDiagramMappingConeInr : D' ⟶ intervalDiagramMappingCone φ where
-  app I := (NatTrans.mappingConeInrShortComplex (φ.app I)).f
+  app I := NatTrans.mappingConeInr (φ.app I)
   naturality _ _ f :=
-    (NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap _ _
-      (φ.naturality f).symm).symm
+    (NatTrans.mappingConeInr_comp_mappingConeFunctorMap _ _ (φ.naturality f).symm).symm
 
 /-- The component of `intervalDiagramMappingConeInr φ` at an interval `I` and a compact set `K`
 is `mappingCone.inr ((φ.app I).app K)`. -/
