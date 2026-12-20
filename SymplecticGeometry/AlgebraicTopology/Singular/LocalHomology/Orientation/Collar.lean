@@ -184,7 +184,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
                 (s : EuclideanHalfSpace 1).val 0) h)))
             (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
             (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
-      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
+      localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) (ContinuousMap.subtypeVal _)
         (fun _ hq ↦ Subtype.ext ((Set.mem_singleton_iff.1 hq).trans
           (c.coe_interiorMap_apply (y, t)).symm)) (m + 1 + 1)
         ((o.restrict ((𝓡∂ (m + 1 + 1)).interiorOpens S)).toInterior.toHomologicalOrientation
@@ -194,6 +194,8 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   rw [Topology.IsOpenEmbedding.coe_localOrientationEquiv,
     localHomologyIsoOfIsOpenEmbedding_hom] at hI
   rw [neg_eq_iff_eq_neg.mp hI.symm, TensorProduct.tmul_neg, _root_.map_neg, _root_.map_neg]
+  -- The bundled `Subtype.val` that `localHomologyIsoOfIsOpenEmbedding_hom` left in `hI`, which
+  -- the rewrite with `hnat` below must match.
   set j : C((𝓡∂ 1).interior (normalIioOpens 1), normalIioOpens 1) :=
     ⟨Subtype.val, continuous_subtypeVal⟩
   have hj : j ⁻¹' {(t : normalIioOpens 1)} ⊆ {t} := fun s hs ↦ Subtype.ext hs
@@ -209,7 +211,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   simp only [ConcreteCategory.comp_apply, ModuleCat.MonoidalCategory.tensorHom_tmul,
     ModuleCat.hom_id, LinearMap.id_coe, id_eq] at hnat
   have hcomp : (⟨c, c.continuous⟩ : C(_, S)).comp ((ContinuousMap.id _).prodMap j) =
-      (⟨Subtype.val, continuous_subtypeVal⟩ : C((𝓡∂ (m + 1 + 1)).interior S, S)).comp
+      (ContinuousMap.subtypeVal ((𝓡∂ (m + 1 + 1)).interior S)).comp
         c.interiorMap :=
     ContinuousMap.ext fun p ↦ (c.coe_interiorMap_apply p).symm
   rw [← hnat, ← ConcreteCategory.comp_apply]
@@ -218,7 +220,7 @@ theorem localHomologyMap_localHomologyCross_pathPairHom (hk : k ≠ 0)
   erw [localHomologyMap_comp]
   rw [localHomologyMap_congr _ hcomp]
   refine (congrArg Neg.neg (ConcreteCategory.congr_hom (localHomologyMap_comp
-    (ModuleCat.of ℤ (ULift.{0} ℤ)) c.interiorMap ⟨Subtype.val, continuous_subtypeVal⟩
+    (ModuleCat.of ℤ (ULift.{0} ℤ)) c.interiorMap (ContinuousMap.subtypeVal _)
     (T := {c.interiorMap (y, t)})
     (fun _ hq ↦ by rw [c.isOpenEmbedding_interiorMap.injective hq]; exact ⟨rfl, rfl⟩)
     (fun _ hq ↦ Subtype.ext ((Set.mem_singleton_iff.1 hq).trans
@@ -400,6 +402,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
                   (s : EuclideanHalfSpace 1).val 0) h)))
               (ModuleCat.of ℤ (ULift.{0} ℤ)) 1
               (cubeRelClass (ModuleCat.of ℤ (ULift.{0} ℤ)) 1))) =
+      -- The bundled `Subtype.val` of `hL` below, which is rewritten into this.
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans
           ((c.coe_interiorMap_apply (y, t)).trans hpq).symm)) (m + 1 + 1)
@@ -415,6 +418,7 @@ theorem localHomologyRestriction_fundamentalClassRel_eq_collarCrossDepthClass [C
           finrank_euclideanSpace_fin).fundamentalClassRel finrank_euclideanSpace_fin
         ((𝓡∂ (m + 1 + 1)).isOpenEmbedding_subtypeVal_interior S)
         (𝓡∂ (m + 1 + 1)).range_subtypeVal_interior c.isCollared) =
+      -- The bundled `Subtype.val` that `localHomologyIsoOfIsOpenEmbedding_hom` leaves, below.
       localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) ⟨Subtype.val, continuous_subtypeVal⟩
         (T := {p})
         (fun _ hq ↦ Subtype.ext ((mem_singleton_iff.1 hq).trans hpx.symm)) (m + 1 + 1)
