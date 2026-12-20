@@ -409,12 +409,12 @@ theorem toFiber_injective (hC : C.IsStable) :
 
 /-! ### Surjectivity of the map to the fibre -/
 
+omit [Fintype L] in
 /-- **The new mark at the image of a mark under the contraction.** Let `D` be a tree of spheres
 with labels `Option L`, and `e` an isomorphism to `C` from the tree obtained by forgetting the
-mark `none` of `D`, with at least three labels left. Put the new mark on `C` at the point `x` to
-which `e` carries the image of the mark `none` of `D` under the contraction. Then `C.addMark x`
-has the cross ratios of `D`. -/
-theorem crossRatios_addMark_gluedCurveHomeomorph_contraction (h : 3 ≤ Fintype.card L)
+mark `none` of `D`. Put the new mark on `C` at the point `x` to which `e` carries the image of
+the mark `none` of `D` under the contraction. Then `C.addMark x` has the cross ratios of `D`. -/
+theorem crossRatios_addMark_gluedCurveHomeomorph_contraction
     {D : TreeCurve (Option L)} (e : (D.forget Function.Embedding.some).Iso C) :
     (C.addMark (e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
       (Quotient.mk _ (D.marking.point none))))).crossRatios = D.crossRatios := by
@@ -435,7 +435,7 @@ theorem crossRatios_addMark_gluedCurveHomeomorph_contraction (h : 3 ≤ Fintype.
     rw [hu hmn]
   -- It is not contracted, so it is a component `w` of the forgotten tree, in coordinates.
   obtain ⟨w, hw⟩ := (not_isContractedBy_iff Function.Embedding.some).1 fun hc ↦
-    (isContractedBy_iff_not_exists_injective_pointToward _ h).1 hc ⟨q', hu⟩
+    not_exists_injective_pointToward_of_isContractedBy _ hc ⟨q', hu⟩
   -- `e` acts on `w` by a Möbius transformation.
   obtain ⟨g, hg⟩ := (e.toIso.componentDiffeomorph w).exists_coe_eq_smul (by simp)
   -- On the image of `w` in `C`, the projections are those on `u`, moved by this transformation.
@@ -472,11 +472,12 @@ theorem toFiber_surjective (hC : C.IsStable) : Function.Surjective (toFiber hC) 
   obtain ⟨e⟩ := (nonempty_iso_iff_crossRatios_eq (D.isStable_forget _ h) hC).2 hf
   refine ⟨e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
     (Quotient.mk _ (D.marking.point none))), Subtype.ext (Subtype.ext ?_)⟩
-  rw [coe_toFiber, coe_toModuli, crossRatios_addMark_gluedCurveHomeomorph_contraction h, hDw]
+  rw [coe_toFiber, coe_toModuli, crossRatios_addMark_gluedCurveHomeomorph_contraction, hDw]
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj` is bijective.** -/
 theorem toFiber_bijective (hC : C.IsStable) : Function.Bijective (toFiber hC) :=
   ⟨toFiber_injective hC, toFiber_surjective hC⟩
+
 /-! ### The image of the new mark under the contraction -/
 
 /-- **The contraction sends the new mark to the point, at a point that is not special.** For a
