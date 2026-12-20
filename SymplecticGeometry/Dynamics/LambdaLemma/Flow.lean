@@ -354,36 +354,21 @@ theorem norm_fst_flow_sub_le_and_norm_snd_sub_le [NormedSpace ℝ Eᵤ]
     (hqt : ∀ u ∈ Icc 0 t, Φ u q ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) :
     ‖(Φ t p).1 - (Φ t q).1‖ ≤ S * ‖(Φ t p).2 - (Φ t q).2‖ ∧
       ‖p.2 - q.2‖ ≤ ‖(Φ t p).2 - (Φ t q).2‖ := by
-  set P : ℝ → Prop := fun u ↦ ‖(Φ u p).1 - (Φ u q).1‖ ≤ S * ‖(Φ u p).2 - (Φ u q).2‖ ∧
-    ‖p.2 - q.2‖ ≤ ‖(Φ u p).2 - (Φ u q).2‖
-  -- One step of length `v ∈ (0, 1]`, from a time `u` with `u + v ≤ t`.
-  have hstep : ∀ u ≥ (0 : ℝ), ∀ v ∈ Ioc (0 : ℝ) 1, u + v ≤ t → P u → P (v + u) := by
-    intro u hu v hv huv ⟨hcone, hmono⟩
-    have hpu := hpt u ⟨hu, by linarith [hv.1]⟩
-    have hqu := hqt u ⟨hu, by linarith [hv.1]⟩
-    obtain ⟨_, m', _, _, hm', hmS', hS', hF⟩ := hΦs.exists_boxEstimates v hv
-    obtain ⟨hy, hx⟩ := hF.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS' hS' hpu hqu hcone
-    have hm1 : (1 : ℝ) ≤ m' := by exact_mod_cast hm'
-    simp only [P, hΦ.map_add v hv.1.le u hu p hp hpu, hΦ.map_add v hv.1.le u hu q hq hqu]
-    exact ⟨hx, hmono.trans ((le_mul_of_one_le_left (norm_nonneg _) hm1).trans hy)⟩
-  -- By induction, `P u` holds at every time `u ∈ [0, t]` with `u ≤ n`.
-  have hind : ∀ n : ℕ, ∀ u ∈ Icc 0 t, u ≤ n → P u := by
-    intro n
-    induction n with
-    | zero =>
-      rintro u ⟨hu0, -⟩ hu
-      obtain rfl : u = 0 := le_antisymm (by simpa using hu) hu0
-      simp only [P, hΦ.map_zero p hp, hΦ.map_zero q hq]
-      exact ⟨hpq, le_rfl⟩
-    | succ n ih =>
-      rintro u ⟨hu0, hut⟩ hu
-      rcases le_or_gt u n with hun | hnu
-      · exact ih u ⟨hu0, hut⟩ hun
-      · have hn : P n := ih n ⟨n.cast_nonneg, by linarith⟩ le_rfl
-        have := hstep n n.cast_nonneg (u - n) ⟨by linarith, by push_cast at hu; linarith⟩
-          (by linarith) hn
-        rwa [sub_add_cancel] at this
-  exact hind ⌈t⌉₊ t ⟨ht, le_rfl⟩ (Nat.le_ceil t)
+  -- Carry the cone and the monotonicity along both orbit segments, in steps of length at most
+  -- one.
+  refine hΦ.forall_mem_Icc_of_step (s := {p, q}) (pair_subset hp hq)
+    (fun x hx ↦ by rcases hx with rfl | rfl; exacts [hpt, hqt])
+    (P := fun u ↦ ‖(Φ u p).1 - (Φ u q).1‖ ≤ S * ‖(Φ u p).2 - (Φ u q).2‖ ∧
+      ‖p.2 - q.2‖ ≤ ‖(Φ u p).2 - (Φ u q).2‖)
+    (by simpa [hΦ.map_zero p hp, hΦ.map_zero q hq] using hpq)
+    (fun u _ v hv _ hx ⟨hcone, hmono⟩ ↦ ?_) t ⟨ht, le_rfl⟩
+  obtain ⟨hpu, hpe⟩ := hx p (mem_insert p _)
+  obtain ⟨hqu, hqe⟩ := hx q (mem_insert_of_mem p (mem_singleton q))
+  obtain ⟨_, m', _, _, hm', hmS', hS', hF⟩ := hΦs.exists_boxEstimates v hv
+  obtain ⟨hy, hx⟩ := hF.mul_norm_snd_sub_le_and_norm_fst_sub_le hmS' hS' hpu hqu hcone
+  have hm1 : (1 : ℝ) ≤ m' := by exact_mod_cast hm'
+  rw [hpe, hqe]
+  exact ⟨hx, hmono.trans ((le_mul_of_one_le_left (norm_nonneg _) hm1).trans hy)⟩
 
 /-- **The λ-lemma in continuous time, uniform in the disc.** Let `Φ` be a semiflow on the box
 `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, continuous in time, whose time-one map satisfies the hypotheses of
