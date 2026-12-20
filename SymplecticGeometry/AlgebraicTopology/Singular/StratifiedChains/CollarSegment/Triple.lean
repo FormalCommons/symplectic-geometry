@@ -47,8 +47,8 @@ triple.
   `seg` only in `p`.
 * `SymplecticGeometry.CollarChartData.closedStratumBoundaryToCollarTriple`: the chain map `g` from
   the stratified chains of `M^{<t}` at `p` to the relative chains of `(Y \ {q}, Y \ seg)`, the map
-  `stratifiedChainsToPointCompl` of `M^{<t}` followed by that inclusion, and its factorization
-  `g ≫ S.f = f'` through the chain sequence `S` of the triple
+  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains` followed by that
+  inclusion, and its factorization `g ≫ S.f = f'` through the chain sequence `S` of the triple
   (`SymplecticGeometry.CollarChartData.closedStratumBoundaryToCollarTriple_comp_f`). The chains
   of `S` are Tau Ceti's `TopPair.singularChainComplex`, which agree with the values of the functor
   `TopPair.singularChainComplexFunctor` in which `f'` is written only up to
@@ -69,8 +69,8 @@ triple.
   `homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoefficientMap` and
   `…_eq_δ`: for a morphism `φ : L.line t ⟶ R`, the map induced by `g`
   followed by the change of coefficients along `φ` is the map induced by
-  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointChains`, followed by the change of
-  coefficients along `φ` and then by the inclusion `closedStratumBoundaryPairToCollarTriple` with
+  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains`, followed by the change
+  of coefficients along `φ` and then by the inclusion `closedStratumBoundaryPairToCollarTriple` with
   coefficients in `R`, or equivalently, in a Hausdorff space, then by
   `localHomologyCollarSuspensionIso` and the connecting map of the triple with coefficients in
   `R`. The change of coefficients passes through maps of pairs by
@@ -108,8 +108,8 @@ triple.
   `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)` is `-1` times the map to the stratified chains of `M` at `p`,
   then the restriction to `M^{≤t}` at `p`, then
   `closedStratumHomologyIso`, then the map induced by
-  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointChains`, the change of coefficients along
-  `φ`, and
+  `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains`, the change of
+  coefficients along `φ`, and
   `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso`. Both sides are compared
   after the connecting map of the triple with coefficients in `R`, which is an isomorphism
   (`SymplecticGeometry.CollarChartData.isIso_singularHomologyδOfSubset_compl_preimage_val_segment`),
@@ -282,22 +282,19 @@ theorem closedStratumBoundaryPairToCollarTriple_fst_apply (x : σ ⁻¹' Iio t) 
 `dim t - 1`, to the relative chains of `(M^{≤t} \ {q}, M^{≤t} \ c.segment)` with coefficients in
 the line of `t`, the first term of the chain sequence of the triple
 `(M^{≤t}, M^{≤t} \ {q}, M^{≤t} \ c.segment)`, for the point `q` of the collar segment at depth
-`1 / 2`: the map `closedStratumBoundaryToBoundaryPointChains`, read in Tau Ceti's relative singular
-chains, followed by the map of relative chains of
-`closedStratumBoundaryPairToCollarTriple`. -/
+`1 / 2`: the map `closedStratumBoundaryToBoundaryPointSingularChains`, followed by the map of
+relative chains of `closedStratumBoundaryPairToCollarTriple`. -/
 def closedStratumBoundaryToCollarTriple :
     stratifiedChains p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
       (TauCeti.TopTriple.singularChainComplexShortComplexOfSubset (L.line t)
         (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).X₁ :=
-  closedStratumBoundaryToBoundaryPointChains p L h ≫
-    eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+  closedStratumBoundaryToBoundaryPointSingularChains p L h ≫
     TopPair.singularChainComplexMap (c.closedStratumBoundaryPairToCollarTriple p) (L.line t)
 
 theorem closedStratumBoundaryToCollarTriple_def :
     c.closedStratumBoundaryToCollarTriple p L h =
-      closedStratumBoundaryToBoundaryPointChains p L h ≫
-        eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) ≫
+      closedStratumBoundaryToBoundaryPointSingularChains p L h ≫
         TopPair.singularChainComplexMap (c.closedStratumBoundaryPairToCollarTriple p) (L.line t) :=
   (rfl)
 
@@ -314,7 +311,8 @@ theorem closedStratumBoundaryToCollarTriple_comp_f :
           (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).f =
       closedStratumBoundaryToSegmentCompl p L h c ≫
         eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _) := by
-  rw [closedStratumBoundaryToCollarTriple_def, closedStratumBoundaryToSegmentCompl_def,
+  rw [closedStratumBoundaryToCollarTriple_def,
+    closedStratumBoundaryToBoundaryPointSingularChains_def, closedStratumBoundaryToSegmentCompl_def,
     boundaryPointChainsRestrictPreimageIso_hom, Category.assoc, Category.assoc, Category.assoc,
     Category.assoc, TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom,
     TopPair.singularChainComplexFunctor_obj_map_comp_eqToHom_assoc,
@@ -376,7 +374,7 @@ theorem singularHomologyMap_closedStratumBoundaryPairToCollarTriple [T2Space M] 
 
 /-- **The map `g` with coefficients `φ`.** For a morphism `φ : L.line t ⟶ R`, the map induced in
 degree `j` by `g = closedStratumBoundaryToCollarTriple`, followed by the change of coefficients
-along `φ`, is the map induced by `closedStratumBoundaryToBoundaryPointChains`, read in Tau Ceti's
+along `φ`, is the map induced by `closedStratumBoundaryToBoundaryPointSingularChains` to the
 relative chains of `(M^{<t}, M^{<t} \ {p})`, followed by the change of coefficients along `φ` and
 by the map of the inclusion of pairs `closedStratumBoundaryPairToCollarTriple` with coefficients
 in `R`. -/
@@ -385,12 +383,10 @@ theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoe
     {R : C} (φ : L.line t ⟶ R) (j : ℕ) :
     homologyMap (c.closedStratumBoundaryToCollarTriple p L h) j ≫
         TopPair.singularHomologyCoefficientMap φ _ j =
-      homologyMap (closedStratumBoundaryToBoundaryPointChains p L h ≫
-          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+      homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) j ≫
         TopPair.singularHomologyCoefficientMap φ _ j ≫
         TopPair.singularHomologyMap (c.closedStratumBoundaryPairToCollarTriple p) R j := by
-  rw [closedStratumBoundaryToCollarTriple_def, ← Category.assoc, homologyMap_comp,
-    Category.assoc]
+  rw [closedStratumBoundaryToCollarTriple_def, homologyMap_comp, Category.assoc]
   -- the homology map of `TopPair.singularChainComplexMap` is `TopPair.singularHomologyMap` only
   -- after unfolding both, so the naturality is applied as a term
   exact congrArg (_ ≫ ·) (TopPair.singularHomologyMap_singularHomologyCoefficientMap φ
@@ -399,7 +395,7 @@ theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoe
 /-- **The map `g` with coefficients `φ`, against the collar suspension.** In a Hausdorff space,
 for a morphism `φ : L.line t ⟶ R`, the map induced in degree `j` by
 `g = closedStratumBoundaryToCollarTriple`, followed by the change of coefficients along `φ`, is
-the map induced by `closedStratumBoundaryToBoundaryPointChains` to the local homology
+the map induced by `closedStratumBoundaryToBoundaryPointSingularChains` to the local homology
 `Hⱼ(M^{<t}, M^{<t} \ {p})` with coefficients in the line of `t`, followed by the change of
 coefficients along `φ`, by
 `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso` (the homeomorphism of
@@ -412,8 +408,7 @@ theorem homologyMap_closedStratumBoundaryToCollarTriple_comp_singularHomologyCoe
     [T2Space M] {R : C} (φ : L.line t ⟶ R) (j : ℕ) :
     homologyMap (c.closedStratumBoundaryToCollarTriple p L h) j ≫
         TopPair.singularHomologyCoefficientMap φ _ j =
-      homologyMap (closedStratumBoundaryToBoundaryPointChains p L h ≫
-          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+      homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) j ≫
         TopPair.singularHomologyCoefficientMap φ _ j ≫
         (c.localHomologyCollarSuspensionIso R j).hom ≫
         TauCeti.TopTriple.singularHomologyδOfSubset R (X := TopCat.of (σ ⁻¹' Iic t))
@@ -610,8 +605,8 @@ This composite is `-1` times the map induced by `stratifiedChainsAlongHom`, to t
 chains of `M` at `p`, followed by the restriction `stratifiedChainsRestrictIic` to the stratified
 chains of `M^{≤t}` at `p`, read through `HomologicalComplex.extendHomologyIso`, by
 `closedStratumHomologyIso` onto degree `j` of the stratified chains of `M^{<t}` at `p`, by the map
-induced by `closedStratumBoundaryToBoundaryPointChains` to `Hⱼ(M^{<t}, M^{<t} \ {p})`, by the change
-of coefficients along `φ`, and by
+induced by `closedStratumBoundaryToBoundaryPointSingularChains` to `Hⱼ(M^{<t}, M^{<t} \ {p})`, by
+the change of coefficients along `φ`, and by
 `SymplecticGeometry.CollarChartData.localHomologyCollarSuspensionIso`: the homeomorphism of
 `M^{<t}` with its preimage in `M^{≤t}`, and the collar suspension onto
 `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)`.
@@ -644,8 +639,7 @@ theorem homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoeffi
             (ComplexShape.embeddingDownNatAdd k)
             (ComplexShape.embeddingDownNatAdd_f k (j + 1))).hom ≫
           (closedStratumHomologyIso p L h (j + 1) j rfl).hom ≫
-          homologyMap (closedStratumBoundaryToBoundaryPointChains p L h ≫
-            eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) j ≫
+          homologyMap (closedStratumBoundaryToBoundaryPointSingularChains p L h) j ≫
           TopPair.singularHomologyCoefficientMap φ _ j ≫
           (c.localHomologyCollarSuspensionIso R j).hom) := by
   rw [← cancel_mono (TauCeti.TopTriple.singularHomologyδOfSubset R
