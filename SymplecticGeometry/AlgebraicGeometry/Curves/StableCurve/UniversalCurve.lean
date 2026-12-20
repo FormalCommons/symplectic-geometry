@@ -59,7 +59,11 @@ unmarked bridge (`isUnmarkedBridge_reindex_bubbleNode_none`). Contracting it
 order of the two flag points of the bridge, by the isomorphism `contractBridgeBubbleNodeIso`
 (built with `TauCeti.NodalGluing.Iso.ofMatching`): it is the identity on the sphere of each
 component of `C`, and it sends the node that replaces the bridge to `f`, so the image of the
-bridge in the contracted curve goes to the node of `f`.
+bridge in the contracted curve goes to the node of `f`. When `C` is stable, no tail is left and
+the new sphere is the only unmarked bridge, so the stabilization makes exactly this one step
+(`stabilizeAux_succ_reindex_bubbleNode`). As isomorphisms between stable trees are unique, the
+contraction forgetting the new mark of `C.addMark x` at the node `x` of `f`, followed by
+`forgetAddMarkIso`, sends the new mark to `x`.
 
 ## Main definitions
 
@@ -98,6 +102,9 @@ bridge in the contracted curve goes to the node of `f`.
 * `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_marking_point`:
   when the new mark is put at a mark of `C`, the contraction forgetting it, followed by
   `forgetAddMarkIso`, sends it to that mark.
+* `SymplecticGeometry.StableCurve.TreeCurve.gluedCurveHomeomorph_contraction_addMark_nodeOfFlag`:
+  at the node of a flag, the contraction forgetting the new mark, followed by `forgetAddMarkIso`,
+  sends it to that node.
 * `SymplecticGeometry.StableCurve.TreeCurve.isUnmarkedBridge_reindex_bubbleNode_none`: the new
   sphere at a node is an unmarked bridge once the new mark is forgotten.
 * `TreeCurve.gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none`:
@@ -583,6 +590,52 @@ theorem stabilizeAux_succ_reindex_bubbleNode (hC : C.IsStable)
     (fun _ hv ↦ eq_none_of_isUnmarkedBridge_reindex_bubbleNode f hC hv) hb hs n
 
 end ForgetBubbleNode
+
+/-! ### The image of the new mark at a node -/
+
+section AddMarkNode
+
+variable [DecidableEq L] [Fintype L] {C}
+
+/-- **The contraction sends the new mark to the node.** For a stable tree of spheres `C` and the
+node `x` of a flag `f`, the isomorphism `forgetAddMarkIso hC x` carries the image of the mark
+`none` under the contraction that forgets it in `C.addMark x` to `x`. -/
+theorem gluedCurveHomeomorph_contraction_addMark_nodeOfFlag (hC : C.IsStable) (f : C.Flag) :
+    (forgetAddMarkIso hC (nodeOfFlag C.data f)).toIso.gluedCurveHomeomorph
+        ((C.addMark (nodeOfFlag C.data f)).contraction Function.Embedding.some
+          (Quotient.mk _ ((C.addMark (nodeOfFlag C.data f)).marking.point none))) =
+      nodeOfFlag C.data f := by
+  -- Any isomorphism to `C` will do, so `C.addMark x` can be replaced by `C.bubbleNode f`.
+  suffices h : ∀ (D : TreeCurve (Option L)), D = C.bubbleNode f →
+      ∀ e : (D.forget Function.Embedding.some).Iso C,
+        e.toIso.gluedCurveHomeomorph (D.contraction Function.Embedding.some
+          (Quotient.mk _ (D.marking.point none))) = nodeOfFlag C.data f from
+    h _ (addMark_nodeOfFlag C f) _
+  rintro D rfl
+  have hb := isUnmarkedBridge_reindex_bubbleNode_none C f
+  have hs := IsStable.contractBridge_reindex_bubbleNode hb.flagPoint_fst_eq_iff
+    hb.fst_flags_zero_ne_fst_flags_one hb.point_fst_ne hC
+  obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero
+    (Fintype.card_ne_zero (α := ((C.bubbleNode f).reindex Function.Embedding.some).V))
+  -- The new mark is the point `1` of the new sphere `none`.
+  rw [bubbleNode_marking, bubbleNodeMarking_point_none]
+  -- Unfold the forgetful tree and the contraction at once: the type of `e` and the point that it
+  -- is applied to both depend on the steps of the stabilization, so neither can be rewritten
+  -- alone. `forget` and `stabilize` unfold by definition, the two maps by their equations.
+  simp only [contraction_def, stabilizeMap_def]
+  change ∀ e : (stabilizeAux (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
+      ((C.bubbleNode f).reindex Function.Embedding.some)).1.Iso C,
+    e.toIso.gluedCurveHomeomorph ((stabilizeAux
+      (Fintype.card ((C.bubbleNode f).reindex Function.Embedding.some).V)
+      ((C.bubbleNode f).reindex Function.Embedding.some)).2 _) = _
+  generalize hr : stabilizeAux _ ((C.bubbleNode f).reindex Function.Embedding.some) = r
+  rw [hn, stabilizeAux_succ_reindex_bubbleNode f hC hb hs] at hr
+  subst hr
+  intro e
+  rw [(Iso.subsingleton_of_isStable hs).elim e (contractBridgeBubbleNodeIso C _ _ _)]
+  exact gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none C _ _ _ _
+
+end AddMarkNode
 
 end TreeCurve
 
