@@ -30,20 +30,9 @@ restriction at a point of Pardon's construction, `SymplecticGeometry.stratifiedC
 which this file defines as that case; the construction is Pardon's, with the pairs
 `(M^{≤s}, M^{≤s} \ {p})` replaced by the pairs `(M^{≤s}, M^{≤s} \ K s)`.
 
-* `SymplecticGeometry.stratumPairAlongRestrictPreimageIso`: for a lower set `T`, `s ∈ T` and
-  a set `K' s` of `σ ⁻¹' T` that meets the closed stratum of `s` in `K s`, the pair of the closed
-  stratum of `s` in `σ ⁻¹' T` and its complement of `K' s` is homeomorphic to the pair
-  `(M^{≤s}, M^{≤s} \ K s)`. It commutes with the inclusions of pairs along two families
-  (`stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap`). For the constant
-  families of a point it is `SymplecticGeometry.stratumPairRestrictPreimageIso`
-  (`SymplecticGeometry.stratumPairAlongRestrictPreimageIso_singleton`).
-* `SymplecticGeometry.stratumChainsAlongRestrictPreimageIso`: the induced isomorphism of relative
-  chains. Its inverse commutes with the stratum maps
-  (`stratumChainsAlongMap_comp_stratumChainsAlongRestrictPreimageIso_inv`) and with the maps
-  `SymplecticGeometry.stratumChainsAlongHom` between two families
-  (`stratumChainsAlongHom_comp_stratumChainsAlongRestrictPreimageIso_inv`). For the constant
-  families of a point it is `SymplecticGeometry.stratumChainsRestrictPreimageIso`
-  (`SymplecticGeometry.stratumChainsAlongRestrictPreimageIso_singleton`).
+The degreewise maps are the inverses of the isomorphisms of chains of closed strata along two
+families, `SymplecticGeometry.stratumChainsAlongRestrictPreimageIso` in `StratifiedRestrict.lean`.
+
 * `SymplecticGeometry.stratifiedChainsAlongRestrictIic`: for `k = d - dim t`, the chain map from
   the stratified chains along `K` to those of `M^{≤t}` along `K'`, of total dimension `dim t`,
   extended by zero along Tau Ceti's `ComplexShape.embeddingDownNatAdd k`, and built from its
@@ -103,201 +92,6 @@ namespace SymplecticGeometry
 
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   {M : Type w} {σ : M → S} [TopologicalSpace M]
-
-section LowerSet
-
-variable (σ) {T : Set S} (hT : IsLowerSet T) (K : S → Set M) (K' : T → Set (σ ⁻¹' T))
-
-section Pairs
-
-include hT in
-/-- For a lower set `T`, `s ∈ T`, and sets `K s` of `M` and `K' s` of `σ ⁻¹' T` that meet the
-closed stratum of `s` in the same points, the isomorphism of the pair of the closed stratum of `s`
-in `σ ⁻¹' T` and its complement of `K' s` with the pair `(M^{≤s}, M^{≤s} \ K s)`, given by the
-inclusion of `σ ⁻¹' T` into `M`. -/
-def stratumPairAlongRestrictPreimageIso (s : T)
-    (hKK' : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K s ⊆ K' s)
-    (hK'K : T.restrictPreimage σ ⁻¹' Iic s ∩ K' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K s) :
-    stratumPairAlong (T.restrictPreimage σ) K' s ≅ stratumPairAlong σ K s where
-  hom := TopPair.ofInclusionMap _ _
-    ⟨fun x ↦ ⟨x.val.val, mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩,
-      by fun_prop⟩
-    fun _ hx ↦ ⟨Subtype.property _, fun hxK ↦ hx.2 (hKK' ⟨hx.1, hxK⟩)⟩
-  inv := TopPair.ofInclusionMap _ _
-    ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
-      (preimage_restrictPreimage_Iic T s).superset (mem_preimage.2 x.property)⟩, by fun_prop⟩
-    fun x hx ↦ ⟨Subtype.property _, fun hxK ↦ hx.2 (hK'K
-      ⟨(preimage_restrictPreimage_Iic T s).superset (mem_preimage.2 x.property), hxK⟩)⟩
-  hom_inv_id := (TopPair.ofInclusionMap_comp ..).symm.trans TopPair.ofInclusionMap_id
-  inv_hom_id := (TopPair.ofInclusionMap_comp ..).symm.trans TopPair.ofInclusionMap_id
-
-variable (s : T) (hKK' : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K s ⊆ K' s)
-  (hK'K : T.restrictPreimage σ ⁻¹' Iic s ∩ K' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K s)
-
-/-- The map of ambient spaces of `SymplecticGeometry.stratumPairAlongRestrictPreimageIso` is the
-inclusion of `σ ⁻¹' T` into `M`, on the closed stratum of `s`. -/
-@[simp]
-theorem stratumPairAlongRestrictPreimageIso_hom_fst :
-    TopPair.Hom.fst (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).hom =
-      TopCat.ofHom
-        ⟨fun x ↦ ⟨x.val.val,
-          mem_preimage.1 ((preimage_restrictPreimage_Iic T s).subset x.property)⟩, by fun_prop⟩ :=
-  TopPair.ofInclusionMap_fst _ _
-
-/-- The map of ambient spaces of the inverse of
-`SymplecticGeometry.stratumPairAlongRestrictPreimageIso` sends a point of the closed stratum of
-`s` in `M` to the same point of `σ ⁻¹' T`. -/
-@[simp]
-theorem stratumPairAlongRestrictPreimageIso_inv_fst :
-    TopPair.Hom.fst (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).inv =
-      TopCat.ofHom ⟨fun x ↦ ⟨⟨x.val, preimage_mono (hT.Iic_subset s.property) x.property⟩,
-        (preimage_restrictPreimage_Iic T s).superset (mem_preimage.2 x.property)⟩,
-        by fun_prop⟩ :=
-  TopPair.ofInclusionMap_fst _ _
-
-/-- `SymplecticGeometry.stratumPairAlongRestrictPreimageIso` is the identity on points. -/
-theorem stratumPairAlongRestrictPreimageIso_hom_fst_apply
-    (x : (T.restrictPreimage σ ⁻¹' Iic s : Set (σ ⁻¹' T))) :
-    (TopPair.Hom.fst (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).hom x).val =
-      x.val.val := by
-  rw [stratumPairAlongRestrictPreimageIso_hom_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
-
-/-- The inverse of `SymplecticGeometry.stratumPairAlongRestrictPreimageIso` is the identity on
-points. -/
-theorem stratumPairAlongRestrictPreimageIso_inv_fst_apply (x : (σ ⁻¹' Iic (s : S) : Set M)) :
-    ((TopPair.Hom.fst (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).inv x).val).val =
-      x.val := by
-  rw [stratumPairAlongRestrictPreimageIso_inv_fst, TopCat.ofHom_apply, ContinuousMap.coe_mk]
-
-/-- For the constant family `{p}` of `M` and the constant family `{p}` of `σ ⁻¹' T`, the
-isomorphism of pairs along a family is `SymplecticGeometry.stratumPairRestrictPreimageIso`. -/
-theorem stratumPairAlongRestrictPreimageIso_singleton (p : σ ⁻¹' T) :
-    stratumPairAlongRestrictPreimageIso σ hT (fun _ ↦ {p.val}) (fun _ ↦ {p}) s
-        (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).subset)
-        (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).superset) =
-      stratumPairRestrictPreimageIso hT p s :=
-  Iso.ext (TopPair.hom_ext_of_fst _ (by
-    rw [stratumPairAlongRestrictPreimageIso_hom_fst, stratumPairRestrictPreimageIso_hom_fst]))
-
-variable {K K'}
-
-/-- The isomorphisms of pairs along families commute with the inclusions of pairs along two
-families `K₁` and `K₂` of `M`, and along two families `K₁'` and `K₂'` of `σ ⁻¹' T`. -/
-@[reassoc]
-theorem stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap {K₁ K₂ : S → Set M}
-    {K₁' K₂' : T → Set (σ ⁻¹' T)} {s t : T}
-    (hKK'₁ : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K₁ s ⊆ K₁' s)
-    (hK'K₁ : T.restrictPreimage σ ⁻¹' Iic s ∩ K₁' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K₁ s)
-    (hKK'₂ : T.restrictPreimage σ ⁻¹' Iic t ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K₂ t ⊆ K₂' t)
-    (hK'K₂ : T.restrictPreimage σ ⁻¹' Iic t ∩ K₂' t ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K₂ t)
-    (hst : s ≤ t) (hK : σ ⁻¹' Iic (s : S) ∩ K₂ t ⊆ K₁ s)
-    (hK' : T.restrictPreimage σ ⁻¹' Iic s ∩ K₂' t ⊆ K₁' s) :
-    (stratumPairAlongRestrictPreimageIso σ hT K₁ K₁' s hKK'₁ hK'K₁).hom ≫
-        stratumPairAlongMap K₁ K₂ (Subtype.coe_le_coe.2 hst) hK =
-      stratumPairAlongMap K₁' K₂' hst hK' ≫
-        (stratumPairAlongRestrictPreimageIso σ hT K₂ K₂' t hKK'₂ hK'K₂).hom := by
-  rw [stratumPairAlongMap_def, stratumPairAlongMap_def]
-  exact TopPair.ofInclusionMap_comp_ofInclusionMap_eq _ _ _ _ _ _ _ _ fun _ ↦ rfl
-
-end Pairs
-
-section Chains
-
-variable [HasCoproducts.{w} C] [Preadditive C]
-
-/-- For a lower set `T`, `s ∈ T`, and sets `K s` of `M` and `K' s` of `σ ⁻¹' T` that meet the
-closed stratum of `s` in the same points, the isomorphism of the relative chains, with
-coefficients in `R`, of the closed stratum of `s` in `σ ⁻¹' T` relative to the complement of
-`K' s` with those of `(M^{≤s}, M^{≤s} \ K s)`, induced by the isomorphism of pairs
-`SymplecticGeometry.stratumPairAlongRestrictPreimageIso`. -/
-def stratumChainsAlongRestrictPreimageIso (R : C) (s : T)
-    (hKK' : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K s ⊆ K' s)
-    (hK'K : T.restrictPreimage σ ⁻¹' Iic s ∩ K' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K s) :
-    stratumChainsAlong C (T.restrictPreimage σ) K' R s ≅ stratumChainsAlong C σ K R s :=
-  ((TopPair.singularChainComplexFunctor C).obj R).mapIso
-    (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K)
-
-variable (R : C) (s : T)
-  (hKK' : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K s ⊆ K' s)
-  (hK'K : T.restrictPreimage σ ⁻¹' Iic s ∩ K' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K s)
-
-theorem stratumChainsAlongRestrictPreimageIso_hom :
-    (stratumChainsAlongRestrictPreimageIso σ hT K K' R s hKK' hK'K).hom =
-      ((TopPair.singularChainComplexFunctor C).obj R).map
-        (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).hom :=
-  (rfl)
-
-theorem stratumChainsAlongRestrictPreimageIso_inv :
-    (stratumChainsAlongRestrictPreimageIso σ hT K K' R s hKK' hK'K).inv =
-      ((TopPair.singularChainComplexFunctor C).obj R).map
-        (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).inv :=
-  (rfl)
-
-/-- For the constant family `{p}` of `M` and the constant family `{p}` of `σ ⁻¹' T`, the
-isomorphism of chains along a family is `SymplecticGeometry.stratumChainsRestrictPreimageIso`. -/
-theorem stratumChainsAlongRestrictPreimageIso_singleton (p : σ ⁻¹' T) :
-    stratumChainsAlongRestrictPreimageIso σ hT (fun _ ↦ {p.val}) (fun _ ↦ {p}) R s
-        (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).subset)
-        (inter_subset_right.trans (Subtype.val_injective.preimage_singleton p).superset) =
-      stratumChainsRestrictPreimageIso hT p R s :=
-  Iso.ext (by
-    rw [stratumChainsAlongRestrictPreimageIso_hom, stratumChainsRestrictPreimageIso_hom,
-      stratumPairAlongRestrictPreimageIso_singleton])
-
-variable {K K'}
-
-/-- The inverses of the isomorphisms of chains along `K` and `K'` commute with the stratum maps
-along `K` of `L` and along `K'` of the restricted lines `L.restrictPreimage T`. -/
-@[reassoc]
-theorem stratumChainsAlongMap_comp_stratumChainsAlongRestrictPreimageIso_inv
-    (L : StratumLines σ dim C) {s t : T}
-    (hKK's : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K s ⊆ K' s)
-    (hK'Ks : T.restrictPreimage σ ⁻¹' Iic s ∩ K' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K s)
-    (hKK't : T.restrictPreimage σ ⁻¹' Iic t ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K t ⊆ K' t)
-    (hK'Kt : T.restrictPreimage σ ⁻¹' Iic t ∩ K' t ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K t)
-    (hst : s < t) (hdim : dim t = dim s + 1)
-    (hK : σ ⁻¹' Iic (s : S) ∩ K t ⊆ K s) (hK' : T.restrictPreimage σ ⁻¹' Iic s ∩ K' t ⊆ K' s) :
-    stratumChainsAlongMap L (Subtype.coe_lt_coe.2 hst) hdim hK ≫
-        (stratumChainsAlongRestrictPreimageIso σ hT K K' (L.line t) t hKK't hK'Kt).inv =
-      (stratumChainsAlongRestrictPreimageIso σ hT K K' (L.line s) s hKK's hK'Ks).inv ≫
-        stratumChainsAlongMap (L.restrictPreimage T) hst hdim hK' := by
-  rw [← cancel_epi (stratumChainsAlongRestrictPreimageIso σ hT K K' (L.line s) s hKK's hK'Ks).hom,
-    Iso.hom_inv_id_assoc]
-  simp only [stratumChainsAlongMap_def, stratumChainsAlongToPair_def,
-    stratumChainsAlongRestrictPreimageIso_hom, stratumChainsAlongRestrictPreimageIso_inv,
-    Category.assoc]
-  rw [NatTrans.naturality_assoc, ← Functor.map_comp, ← Functor.map_comp,
-    stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap_assoc σ hT hKK's hK'Ks hKK't
-      hK'Kt hst.le hK hK',
-    Iso.hom_inv_id, Category.comp_id]
-
-/-- The inverses of the isomorphisms of chains commute with the maps
-`SymplecticGeometry.stratumChainsAlongHom` from the chains along `K₁` to those along `K₂` in `M`
-and from the chains along `K₁'` to those along `K₂'` in `σ ⁻¹' T`. -/
-@[reassoc]
-theorem stratumChainsAlongHom_comp_stratumChainsAlongRestrictPreimageIso_inv {K₁ K₂ : S → Set M}
-    {K₁' K₂' : T → Set (σ ⁻¹' T)}
-    (hKK'₁ : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K₁ s ⊆ K₁' s)
-    (hK'K₁ : T.restrictPreimage σ ⁻¹' Iic s ∩ K₁' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K₁ s)
-    (hKK'₂ : T.restrictPreimage σ ⁻¹' Iic s ∩ ((↑) : σ ⁻¹' T → M) ⁻¹' K₂ s ⊆ K₂' s)
-    (hK'K₂ : T.restrictPreimage σ ⁻¹' Iic s ∩ K₂' s ⊆ ((↑) : σ ⁻¹' T → M) ⁻¹' K₂ s)
-    (hK : ∀ s, σ ⁻¹' Iic s ∩ K₂ s ⊆ K₁ s)
-    (hK' : ∀ s, T.restrictPreimage σ ⁻¹' Iic s ∩ K₂' s ⊆ K₁' s) :
-    stratumChainsAlongHom σ K₁ K₂ hK R s ≫
-        (stratumChainsAlongRestrictPreimageIso σ hT K₂ K₂' R s hKK'₂ hK'K₂).inv =
-      (stratumChainsAlongRestrictPreimageIso σ hT K₁ K₁' R s hKK'₁ hK'K₁).inv ≫
-        stratumChainsAlongHom (T.restrictPreimage σ) K₁' K₂' hK' R s := by
-  rw [← cancel_epi (stratumChainsAlongRestrictPreimageIso σ hT K₁ K₁' R s hKK'₁ hK'K₁).hom,
-    Iso.hom_inv_id_assoc, stratumChainsAlongHom_def, stratumChainsAlongHom_def,
-    stratumChainsAlongRestrictPreimageIso_hom, stratumChainsAlongRestrictPreimageIso_inv,
-    ← Functor.map_comp, ← Functor.map_comp,
-    stratumPairAlongRestrictPreimageIso_hom_comp_stratumPairAlongMap_assoc σ hT hKK'₁ hK'K₁ hKK'₂
-      hK'K₂ le_rfl,
-    Iso.hom_inv_id, Category.comp_id]
-
-end Chains
-
-end LowerSet
 
 /-! ### The restriction to a closed stratum -/
 
@@ -709,8 +503,7 @@ theorem stratifiedChainsι_stratifiedChainsRestrictIic_f_of_le (s : S) (i j n : 
           ((stratifiedChains p (L.restrictPreimage (Iic t)) (dim t)
             (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso (embeddingDownNatAdd k)
               (embeddingDownNatAdd_f k n)).inv) := by
-  rw [← stratifiedChainsAlongRestrictIic_singleton,
-    ← stratumChainsAlongRestrictPreimageIso_singleton σ (IsLowerSet.Iic t) (L.line s) ⟨s, hst⟩ p]
+  rw [← stratifiedChainsAlongRestrictIic_singleton]
   exact stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le L d _ h hk _ _ _ s i j n hs
     hn i' hi hst
 
