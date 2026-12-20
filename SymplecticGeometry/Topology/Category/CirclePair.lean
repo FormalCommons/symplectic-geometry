@@ -383,6 +383,11 @@ morphism to the one-point circle pair. -/
 lemma comp_toPoint {P Q : CirclePair.{u}} (f : P ⟶ Q) : f ≫ toPoint Q = toPoint P :=
   hom_ext_point _ _
 
+/-- The morphism from the one-point circle pair to itself is its identity. -/
+@[simp]
+lemma toPoint_point : toPoint point.{u} = 𝟙 point :=
+  hom_ext_point _ _
+
 end Point
 
 section OfAction

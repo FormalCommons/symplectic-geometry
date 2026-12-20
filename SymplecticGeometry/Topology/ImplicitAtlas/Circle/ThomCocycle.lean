@@ -9,6 +9,7 @@ public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle
 public import TauCeti.Topology.VectorBundle.Thom.FiberwiseEquiv
 import TauCeti.Topology.VectorBundle.Orientation.ThomClass
 import TauCeti.Topology.VectorBundle.Orientation.Complex.Basic
+import TauCeti.Topology.VectorBundle.Thom.Homology
 
 /-!
 # A natural Thom cocycle of the Borel line bundle
@@ -81,15 +82,17 @@ namespace circleBorel
 
 attribute [local instance] CirclePair.mulAction
 
-variable {P Q R : CirclePair.{u}}
+-- The zero of the fibres of `lineBundle P`, which `thomPair` takes, is found through their
+-- additive monoid, as in Tau Ceti's theorems on Thom pairs, which take `AddCommMonoid` and build
+-- `Zero` from it, and not through the default path of `AddCommGroup`, which goes through
+-- `NegZeroClass`. Applied to a cocycle stated with the default path, a theorem such as
+-- `TauCeti.quasiIso_pushforwardCapChainMap_thomPair` has to find its `AddCommMonoid` argument
+-- by unfolding the fibres, and times out; with this path it reads it off (see the `example` at
+-- the end of the file).
+attribute [local instance high] AddZero.toZero AddZeroClass.toAddZero AddMonoid.toAddZeroClass
+  AddCommMonoid.toAddMonoid
 
-/-- The map of total spaces given by the fibrewise real isomorphisms underlying
-`lineBundleMapEquiv f`, over `orbitSpaceMap f`, is continuous: it is `lineBundleMap f`. -/
-theorem continuous_lineBundleMapEquiv (f : P ⟶ Q) :
-    Continuous fun v : TotalSpace (ULift.{u} ℂ) (lineBundle P) ↦
-      TotalSpace.mk' (ULift.{u} ℂ) (E := lineBundle Q) (orbitSpaceMap f v.proj)
-        ((lineBundleMapEquiv f v.proj).restrictScalars ℝ v.snd) :=
-  (continuous_lineBundleMap f).congr fun v ↦ lineBundleMap_eq_lineBundleMapEquiv f v
+variable {P Q R : CirclePair.{u}}
 
 /-- **The map of Thom pairs of Borel line bundles** induced by an equivariant map of circle pairs
 `f : P ⟶ Q`: the map `lineBundleMap f` from the Thom pair of `lineBundle P`, its total space
@@ -135,9 +138,10 @@ theorem thomPairMap_comp (f : P ⟶ Q) (f' : Q ⟶ R) :
 /-- **Thom classes pull back along the maps of Borel line bundles.** For an equivariant map of
 circle pairs `f : P ⟶ Q`, the pull-back along `thomPairMap f` of a Thom class of the Borel line
 bundle of `Q` is a Thom class of the Borel line bundle of `P`. -/
-theorem _root_.TauCeti.IsThomClass.singularCohomologyMap_thomPairMap {k : Type u} [CommRing k]
-    (f : P ⟶ Q) {c : (thomPair (ULift.{u} ℂ) (lineBundle Q)).singularCohomology
-      (ModuleCat.of k k) k (ModuleCat.of k k) (finrank ℝ (ULift.{u} ℂ))}
+theorem _root_.TauCeti.IsThomClass.singularCohomologyMap_thomPairMap {C : Type*} [Category* C]
+    [Limits.HasCoproducts.{u} C] [Abelian C] {R : C} {k : Type*} [Ring k] [Linear k C] {M : C}
+    (f : P ⟶ Q) {c : (thomPair (ULift.{u} ℂ) (lineBundle Q)).singularCohomology R k M
+      (finrank ℝ (ULift.{u} ℂ))}
     (hc : IsThomClass (ULift.{u} ℂ) (lineBundle Q) c) :
     IsThomClass (ULift.{u} ℂ) (lineBundle P)
       (TopPair.singularCohomologyMap (thomPairMap f) _ c) := by
@@ -159,9 +163,7 @@ private theorem exists_isThomClass_homologyπ_point :
   obtain ⟨u, hu⟩ := VectorBundleOrientation.exists_isThomClass
     (by rw [Fintype.card_fin, finrank_real_eq_two_mul_finrank_complex])
     (VectorBundleOrientation.complex (ULift.{u} ℂ) (lineBundle CirclePair.point)) K
-  obtain ⟨φ, rfl⟩ := (ModuleCat.epi_iff_surjective (HomologicalComplex.homologyπ
-    ((thomPair (ULift.{u} ℂ) (lineBundle CirclePair.point)).singularCochainComplex
-      (ModuleCat.of K K) K (ModuleCat.of K K)) (finrank ℝ (ULift.{u} ℂ)))).1 inferInstance u
+  obtain ⟨φ, rfl⟩ := HomologicalComplex.moduleCat_homologyπ_surjective _ _ u
   exact ⟨φ, hu⟩
 
 /-- A cocycle of the Thom pair of the Borel line bundle of the one-point circle pair, of degree
@@ -202,6 +204,12 @@ theorem thomCocycle_def (P : CirclePair.{u}) :
       (finrank ℝ (ULift.{u} ℂ)) (pointThomCocycle K) :=
   (rfl)
 
+/-- The Thom cocycle of the one-point circle pair is `pointThomCocycle K`. -/
+@[simp]
+theorem thomCocycle_point : thomCocycle K CirclePair.point = pointThomCocycle K := by
+  rw [thomCocycle_def, CirclePair.toPoint_point, thomPairMap_id,
+    TopPair.singularCochainComplexMap_id, HomologicalComplex.cyclesMap_id, ModuleCat.id_apply]
+
 /-- **The class of the Thom cocycle is a Thom class** of the Borel line bundle. -/
 theorem isThomClass_thomCocycle (P : CirclePair.{u}) :
     IsThomClass (ULift.{u} ℂ) (lineBundle P)
@@ -215,6 +223,7 @@ theorem isThomClass_thomCocycle (P : CirclePair.{u}) :
 /-- **Naturality of the Thom cocycle.** For an equivariant map of circle pairs `f : P ⟶ Q`, the
 pull-back of the Thom cocycle of `Q` along the map of Thom pairs `thomPairMap f` is the Thom
 cocycle of `P`. -/
+@[simp]
 theorem cyclesMap_thomCocycle (f : P ⟶ Q) :
     HomologicalComplex.cyclesMap (TopPair.singularCochainComplexMap (thomPairMap f))
       (finrank ℝ (ULift.{u} ℂ)) (thomCocycle K Q) = thomCocycle K P := by
@@ -236,6 +245,16 @@ theorem singularCochainComplexMap_f_iCycles_thomCocycle (f : P ⟶ Q) :
 
 /-- The degree `finrank ℝ (ULift ℂ)` of the Thom cocycle is `2`. -/
 example : finrank ℝ (ULift.{u} ℂ) = 2 := by simp
+
+/-- The Thom cocycle has the type that Tau Ceti's homology Thom isomorphism at the chain level
+takes: capping with it is a quasi-isomorphism. -/
+example (P : CirclePair.{u}) :
+    QuasiIso ((thomPair (ULift.{u} ℂ) (lineBundle P)).pushforwardCapChainMap
+      (thomPairProj (ULift.{u} ℂ) (lineBundle P)) (ModuleCat.of K K) (finrank ℝ (ULift.{u} ℂ))
+      (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex (ModuleCat.of K K) K
+        (ModuleCat.of K K)).iCycles (finrank ℝ (ULift.{u} ℂ)) (thomCocycle K P))
+      (ChainComplex.d_comp_linearYonedaObj_iCycles _ _ (thomCocycle K P))) :=
+  quasiIso_pushforwardCapChainMap_thomPair (thomCocycle K P) (isThomClass_thomCocycle K P)
 
 end circleBorel
 
