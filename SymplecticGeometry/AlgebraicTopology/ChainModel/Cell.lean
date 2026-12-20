@@ -241,11 +241,6 @@ theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
 
 /-! ### Faces -/
 
-/-- For `t ≤ s`, every vertex of the subcomplex of `t` is a vertex of the subcomplex of `s`. -/
-theorem mem_vertices_subcomplex_of_le {s t : X.Idx} (hts : t ≤ s) (v : X.triangulation.ι)
-    (hv : ({v} : Finset X.triangulation.ι) ∈ X.subcomplex t) : v ∈ (X.subcomplex s).vertices :=
-  PreAbstractSimplicialComplex.mem_vertices.mpr (X.subcomplex_mono hts hv)
-
 /-- The **face** of a cell `X` at a stratum `s`: the closed stratum `X.stratum ⁻¹' Iic s`,
 triangulated by the restriction of the triangulation of `X` to the subcomplex of `s`, and
 stratified by the strata of `X` below `s`, indexed by `Iic s` (`Set.restrictPreimage`). The
@@ -275,10 +270,13 @@ def face (s : X.Idx) : PLCell.{u} where
   dim t := X.dim t
   isPseudomanifold t :=
     (PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff
-      (X.mem_vertices_subcomplex_of_le t.property)).mpr (X.isPseudomanifold t)
+      fun _ hv => PreAbstractSimplicialComplex.vertices_mono (X.subcomplex_mono t.property)
+        (PreAbstractSimplicialComplex.mem_vertices.mpr hv)).mpr (X.isPseudomanifold t)
   mem_pseudomanifoldBoundary_iff t σ :=
     (SetLike.ext_iff.mp (PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      (k := X.dim t) (X.mem_vertices_subcomplex_of_le t.property)) σ).trans <|
+      (k := X.dim t) fun _ hv => PreAbstractSimplicialComplex.vertices_mono
+        (X.subcomplex_mono t.property) (PreAbstractSimplicialComplex.mem_vertices.mpr hv))
+      σ).trans <|
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).trans <|
       (X.mem_pseudomanifoldBoundary_iff t _).trans
         ⟨fun ⟨u, hu, hσ⟩ => ⟨⟨u, hu.le.trans t.property⟩, Subtype.mk_lt_mk.mpr hu,
