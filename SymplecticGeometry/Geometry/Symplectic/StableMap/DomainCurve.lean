@@ -1004,14 +1004,20 @@ attribute [instance] group finite topologicalSpaceB chartedSpaceB isManifoldB mu
 
 variable {g n r : ℕ} (c : CurveChart g n r)
 
+/-- **The components of the normalization of a curve of a chart are smooth complex
+manifolds**: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`). -/
+instance isManifold_fibre (b : c.B) (i : (c.fibre b).ι) :
+    IsManifold 𝓘(ℂ) ∞ ((c.fibre b).X i) := by
+  obtain ⟨_, _, _, _, _, _, -⟩ :=
+    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
+  infer_instance
+
 /-- **The components of the normalization of a curve of a chart are real manifolds**, of every
 class `m`: each is a complex curve (`CurveChart.isStableDomainCurve_fibre`), hence a smooth real
 surface, with the same charts. -/
 instance isManifold_real_fibre (b : c.B) (i : (c.fibre b).ι) (m : WithTop ℕ∞) :
-    IsManifold 𝓘(ℝ, ℂ) m ((c.fibre b).X i) := by
-  obtain ⟨_, _, _, _, _, _, -⟩ :=
-    isPrestableDomain_iff.mp (c.isStableDomainCurve_fibre b).isPrestableDomain
-  exact IsManifold.restrictScalars_of_ne_zero m (by simp : (∞ : WithTop ℕ∞) ≠ 0) inferInstance
+    IsManifold 𝓘(ℝ, ℂ) m ((c.fibre b).X i) :=
+  IsManifold.restrictScalars_of_ne_zero m (by simp : (∞ : WithTop ℕ∞) ≠ 0) inferInstance
 
 /-- **The classifying map** of a chart: a point of the base goes to the class of the curve over
 it. -/
@@ -1305,6 +1311,22 @@ theorem coe_verticalDeriv_apply (b : c.B) {z : Σ i, (c.fibre b).X i}
       mfderiv 𝓘(ℝ, ℂ) (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b) z v := by
   simp only [verticalDeriv, hz, ↓reduceDIte, LinearMap.codRestrict_apply,
     ContinuousLinearMap.coe_coe]
+
+/-- **The vertical differential after a map into the normalization**: for a map `f` into the
+normalization of the curve over `b`, differentiable at `z` and sending `z` off the flag points,
+the vertical differential at `f z` applied to the differential of `f` at `z`, read in the tangent
+space of the smooth locus, is the differential at `z` of the lift after `f`. -/
+theorem coe_verticalDeriv_mfderiv_apply (b : c.B) {E H M : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M]
+    [ChartedSpace H M] {f : M → Σ i, (c.fibre b).X i} {z : M}
+    (hf : MDifferentiableAt I 𝓘(ℝ, ℂ) f z) (hz : f z ∉ flagPointSet (c.fibre b).data)
+    (v : TangentSpace I z) :
+    (c.verticalDeriv b (f z) (mfderiv I 𝓘(ℝ, ℂ) f z v) :
+        TangentSpace (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ)) (c.normalizationLift b (f z))) =
+      mfderiv I (𝓘(ℝ, CurveChartModel g n r).prod 𝓘(ℝ, ℂ))
+        (c.normalizationLift b ∘ f) z v := by
+  rw [c.coe_verticalDeriv_apply b hz]
+  exact (mfderiv_comp_apply z (c.normalizationLift_spec b hz).2.1 hf v).symm
 
 /-- At the flag points, the vertical differential is zero. -/
 theorem verticalDeriv_of_mem (b : c.B) {z : Σ i, (c.fibre b).X i}
