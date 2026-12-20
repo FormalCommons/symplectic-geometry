@@ -138,7 +138,9 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
   has the mapping cylinder at `t` (`PartialFlowModule.Hom.extendCylinder_obj_self`), with
   the maps `PartialFlowModule.Hom.cylinderProd` and `PartialFlowModule.Hom.cylinderFace` into it
   (`PartialFlowModule.Hom.extendCylinder_prod_self`,
-  `PartialFlowModule.Hom.extendCylinder_face_self`).
+  `PartialFlowModule.Hom.extendCylinder_face_self`), read through the identifications
+  `PartialFlowModule.Hom.extendCylinderObjIso` and
+  `PartialFlowModule.Hom.extendCylinderObjSelfIso` of its objects.
 
 ## Implementation notes
 
@@ -981,7 +983,6 @@ variable {R : Type w} [CommRing R] {W : FlowModule P (CochainComplex (ModuleCat.
 /-- The data at the new triple `t` in one step of the cofibrant replacement: the mapping cylinder
 of `Hom.boundaryMap`, with the maps `Hom.cylinderProd` and `Hom.cylinderFace` into it, read on
 the objects of `M` through the identifications `PartialFlowModule.extendObjIso`. -/
-@[expose]
 noncomputable def cylinderInsertData : M.InsertData t where
   X := mappingCylinder (f.boundaryMap hT.isFactorConvex IsZero t
     (hT.mem_of_mem_boundaryStrata hT.isFactorConvex))
@@ -1038,21 +1039,24 @@ theorem cylinderInsertData_prod {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) 
     (h₂ : t₂ ∈ S) :
     (f.cylinderInsertData hT).prod h h₁ h₂ =
       ((M.extendObjIso hT.isFactorConvex h₁).inv ⊗ₘ (M.extendObjIso hT.isFactorConvex h₂).inv) ≫
-        f.cylinderProd hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h :=
-  (rfl)
+        f.cylinderProd hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h ≫
+        eqToHom (f.cylinderInsertData_X hT).symm := by
+  unfold cylinderInsertData
+  simp only [eqToHom_refl, Category.comp_id]
 
 theorem cylinderInsertData_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : t' ∈ S) :
     (f.cylinderInsertData hT).face h h' =
       (M.extendObjIso hT.isFactorConvex h').inv ≫
-        f.cylinderFace hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h :=
-  (rfl)
+        f.cylinderFace hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h ≫
+        eqToHom (f.cylinderInsertData_X hT).symm := by
+  unfold cylinderInsertData
+  simp only [eqToHom_refl, Category.comp_id]
 
 /-- One step of the cofibrant replacement [Pardon2016, §7.4]: the partial flow module on
 `insert t S` that extends `M` across the new triple `t`, with the mapping cylinder of
 `Hom.boundaryMap` at `t` and the maps `Hom.cylinderProd` and `Hom.cylinderFace` into it. Its
 product and face maps into `t` are well defined because `t` is a source of none of them
 (`FlowModule.IsNextTriple.ne_of_isProd`, `FlowModule.IsNextTriple.ne_of_isFace`). -/
-@[expose]
 noncomputable def extendCylinder :
     PartialFlowModule P (CochainComplex (ModuleCat.{w} R) ℤ) (insert t S) :=
   (f.cylinderInsertData hT).toPartialFlowModule hT.ne_of_isProd hT.ne_of_isFace
@@ -1076,32 +1080,67 @@ theorem extendCylinder_obj_self :
   rw [extendCylinder_def, InsertData.toPartialFlowModule_obj_self _ _ _ hT.notMem,
     cylinderInsertData_X]
 
+/-- On `S`, the object of the partial flow module extended across the new triple `t` is that
+of `M`. -/
+noncomputable def extendCylinderObjIso {u : Triple P} (hu : u ∈ S) :
+    (f.extendCylinder hT).obj u (Set.mem_insert_of_mem t hu) ≅ M.obj u hu :=
+  eqToIso (by rw [extendCylinder_def, InsertData.toPartialFlowModule_obj, objOr_of_mem])
+
+theorem extendCylinderObjIso_def {u : Triple P} (hu : u ∈ S) :
+    f.extendCylinderObjIso hT hu =
+      eqToIso (by rw [extendCylinder_def, InsertData.toPartialFlowModule_obj, objOr_of_mem]) :=
+  (rfl)
+
+/-- At the new triple `t`, the object of the partial flow module extended across `t` is the
+mapping cylinder of `Hom.boundaryMap`. -/
+noncomputable def extendCylinderObjSelfIso :
+    (f.extendCylinder hT).obj t (Set.mem_insert t S) ≅
+      mappingCylinder (f.boundaryMap hT.isFactorConvex IsZero t
+        (hT.mem_of_mem_boundaryStrata hT.isFactorConvex)) :=
+  eqToIso (f.extendCylinder_obj_self hT)
+
+theorem extendCylinderObjSelfIso_def :
+    f.extendCylinderObjSelfIso hT = eqToIso (f.extendCylinder_obj_self hT) :=
+  (rfl)
+
 /-- The product maps into the new triple `t` of the partial flow module extended across `t` are
 the maps `Hom.cylinderProd`, up to the identifications of the objects. -/
 theorem extendCylinder_prod_self {t₁ t₂ : Triple P} (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ S)
     (h₂ : t₂ ∈ S) :
     (f.extendCylinder hT).prod h (Set.mem_insert t S) (Set.mem_insert_of_mem t h₁)
         (Set.mem_insert_of_mem t h₂) =
-      ((M.objOrIso (f.cylinderInsertData hT).X h₁).hom ⊗ₘ
-          (M.objOrIso (f.cylinderInsertData hT).X h₂).hom) ≫
+      ((f.extendCylinderObjIso hT h₁).hom ⊗ₘ (f.extendCylinderObjIso hT h₂).hom) ≫
         ((M.extendObjIso hT.isFactorConvex h₁).inv ⊗ₘ
           (M.extendObjIso hT.isFactorConvex h₂).inv) ≫
         f.cylinderProd hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h ≫
-        (M.objOrIsoOfNotMem (f.cylinderInsertData hT).X hT.notMem).inv :=
-  (InsertData.toPartialFlowModule_prod_self _ hT.ne_of_isProd hT.ne_of_isFace hT.notMem
-    h h₁ h₂).trans
-    (by simp only [cylinderInsertData_prod]; exact congrArg (_ ≫ ·) (Category.assoc _ _ _))
+        (f.extendCylinderObjSelfIso hT).inv := by
+  -- The objects in the types of both sides mention `extendCylinder`, so `extendCylinder_def`
+  -- cannot be rewritten in the left side alone: `change` reads it through that lemma.
+  change (InsertData.toPartialFlowModule _ hT.ne_of_isProd hT.ne_of_isFace).prod h _ _ _ = _
+  rw [InsertData.toPartialFlowModule_prod_self _ hT.ne_of_isProd hT.ne_of_isFace hT.notMem h h₁ h₂,
+    cylinderInsertData_prod]
+  simp only [extendCylinderObjIso_def, extendCylinderObjSelfIso_def, eqToIso.hom, eqToIso.inv,
+    objOrIso_hom, objOrIsoOfNotMem_inv]
+  -- The two sides differ only in the objects that `change` rewrote on the left, `M.objOr` of
+  -- `cylinderInsertData` in place of the objects of `extendCylinder`.
+  rfl
 
 /-- The face maps into the new triple `t` of the partial flow module extended across `t` are the
 maps `Hom.cylinderFace`, up to the identifications of the objects. -/
 theorem extendCylinder_face_self {t' : Triple P} {k : ℕ} (h : t.IsFace k t') (h' : t' ∈ S) :
     (f.extendCylinder hT).face h (Set.mem_insert t S) (Set.mem_insert_of_mem t h') =
-      (M.objOrIso (f.cylinderInsertData hT).X h').hom ≫ (M.extendObjIso hT.isFactorConvex h').inv ≫
+      (f.extendCylinderObjIso hT h').hom ≫ (M.extendObjIso hT.isFactorConvex h').inv ≫
         f.cylinderFace hT.isFactorConvex t (hT.mem_of_mem_boundaryStrata hT.isFactorConvex) h ≫
-        (M.objOrIsoOfNotMem (f.cylinderInsertData hT).X hT.notMem).inv :=
-  (InsertData.toPartialFlowModule_face_self _ hT.ne_of_isProd hT.ne_of_isFace hT.notMem
-    h h').trans
-    (by simp only [cylinderInsertData_face]; exact congrArg (_ ≫ ·) (Category.assoc _ _ _))
+        (f.extendCylinderObjSelfIso hT).inv := by
+  -- As above, `change` reads `extendCylinder` through `extendCylinder_def`.
+  change (InsertData.toPartialFlowModule _ hT.ne_of_isProd hT.ne_of_isFace).face h _ _ = _
+  rw [InsertData.toPartialFlowModule_face_self _ hT.ne_of_isProd hT.ne_of_isFace hT.notMem h h',
+    cylinderInsertData_face]
+  simp only [extendCylinderObjIso_def, extendCylinderObjSelfIso_def, eqToIso.hom, eqToIso.inv,
+    objOrIso_hom, objOrIsoOfNotMem_inv]
+  -- The two sides differ only in the objects that `change` rewrote on the left, `M.objOr` of
+  -- `cylinderInsertData` in place of the objects of `extendCylinder`.
+  rfl
 
 end PartialFlowModule.Hom
 
