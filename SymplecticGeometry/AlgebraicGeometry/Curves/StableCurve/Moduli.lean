@@ -462,6 +462,20 @@ theorem proj_markSection (h : 3 ≤ Fintype.card L) (i : L) (w : Moduli L) :
   rw [proj_apply, markSection_apply_of_injective i w (by simpa using q.injective)]
   simp
 
+omit [Fintype L] in
+/-- The quadruple of labels `(none, some b, some a, some a')` of `Option L`, for pairwise distinct
+labels `b`, `a`, `a'` of `L`. -/
+def optionQuad (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a') : Fin 4 ↪ Option L :=
+  ⟨![none, Option.some b, Option.some a, Option.some a'], by
+    intro m n hmn
+    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]⟩
+
+omit [Fintype L] in
+@[simp]
+theorem coe_optionQuad (b a a' : L) (hba : b ≠ a) (hba' : b ≠ a') (haa' : a ≠ a') :
+    ⇑(optionQuad b a a' hba hba' haa') = ![none, Option.some b, Option.some a, Option.some a'] :=
+  Embedding.coeFn_mk _ _
+
 /-- The sections of distinct marks are disjoint: the cross ratio of the quadruple
 `(none, some i, some j, some k)` is `∞` on the section of `i` and `1` on the section of `j`. -/
 theorem disjoint_range_markSection {i j : L} (hij : i ≠ j) :
@@ -472,11 +486,11 @@ theorem disjoint_range_markSection {i j : L} (hij : i ≠ j) :
   obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {i, j})
     (t := Finset.univ) ((Finset.card_le_two).trans_lt (w.property.1))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  let q : Fin 4 ↪ Option L := ⟨![none, Option.some i, Option.some j, Option.some k], by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [eq_comm]⟩
-  have h₁ := markSection_apply_of_eq_none_of_eq_some i w (q := q) (a := 0) (b := 1) rfl rfl
-  have h₂ := markSection_apply_of_eq_none_of_eq_some j w' (q := q) (a := 0) (b := 2) rfl rfl
+  let q := optionQuad i j k hij (Ne.symm hk.1) (Ne.symm hk.2)
+  have h₁ := markSection_apply_of_eq_none_of_eq_some i w (q := q) (a := 0) (b := 1)
+    (by simp [q]) (by simp [q])
+  have h₂ := markSection_apply_of_eq_none_of_eq_some j w' (q := q) (a := 0) (b := 2)
+    (by simp [q]) (by simp [q])
   rw [← hw, h₂] at h₁
   simp at h₁
 
