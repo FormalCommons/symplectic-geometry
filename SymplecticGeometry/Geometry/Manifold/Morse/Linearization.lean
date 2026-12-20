@@ -702,8 +702,6 @@ theorem inner_apply_comm_neg_mgradient (hf : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) 
       inner ℝ ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm u)
         ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A v)) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := 1)
     (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   -- `A` is the chart derivative of the gradient of `-f`, which is symmetric for `g_p` (Tau Ceti).
@@ -732,8 +730,6 @@ theorem inner_apply_neg_mgradient_eq_neg_fderiv_fderiv (hf : ContMDiffAt 𝓘(�
         ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm (A u)) =
       -fderiv ℝ (fderiv ℝ (f ∘ (extChartAt 𝓘(ℝ, E) p).symm)) (extChartAt 𝓘(ℝ, E) p p) u v := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   have := IsContMDiffRiemannianBundle.toIsContinuousRiemannianBundle (IB := 𝓘(ℝ, E)) (n := 1)
     (F := E) (V := fun x : M ↦ TangentSpace 𝓘(ℝ, E) x)
   -- `A` is the chart derivative of the gradient of `-f`, which raises the Hessian of `-f`.
@@ -795,8 +791,6 @@ theorem _root_.ContMDiffAt.exists_isGradientLike_neg_of_neg_mgradient
       MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E).tangent (fun x ↦ (X x : TangentBundle 𝓘(ℝ, E) M)) p ∧
       A = sectionLinearization (F := E) 𝓘(ℝ, E) id X p := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) 1 E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
-    IsContMDiffRiemannianBundle.of_le (n := ∞) (by simp)
   refine ⟨mgradient 𝓘(ℝ, E) (-f), SymplecticGeometry.isGradientLike_mgradient g (-f),
     mdifferentiableAt_mgradient hf.neg, ContinuousLinearMap.coe_injective ?_⟩
   rw [hA, sectionLinearization_eq_vectorFieldChartDerivative, SymplecticGeometry.mgradient_neg']
