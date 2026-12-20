@@ -44,20 +44,15 @@ namespace CirclePair
 
 variable (P : CirclePair.{u})
 
-/-- On the subspace of a circle pair, `g * h` acts by acting with `h` and then with `g`. -/
-lemma snd_act_mul_apply (g h : Circle) (y : (forget.obj P).snd) :
-    TopPair.Hom.snd (act P (g * h)) y =
-      TopPair.Hom.snd (act P g) (TopPair.Hom.snd (act P h) y) :=
-  (forget.obj P).isEmbedding_map.injective (by simp only [TopPair.Hom.w_apply, act_mul_apply])
-
 /-- The action of `Circle` on the subspace `Y'` of a circle pair with pair `(Y, Y')`, by the maps
-of subspaces of the maps of pairs `act P g`. It is not an instance, as `mulAction P` is not. -/
+of subspaces of the maps of pairs `act P g`; it is an action since the embedding of `Y'` in `Y`
+is injective and commutes with these maps. It is not an instance, as `mulAction P` is not. -/
 @[implicit_reducible]
-def sndMulAction : MulAction Circle (forget.obj P).snd where
-  smul g y := TopPair.Hom.snd (act P g) y
-  one_smul y := (forget.obj P).isEmbedding_map.injective <|
-    (TopPair.Hom.w_apply (act P 1) y).trans (act_one_apply P _)
-  mul_smul := snd_act_mul_apply P
+def sndMulAction : MulAction Circle (forget.obj P).snd :=
+  letI : SMul Circle (forget.obj P).snd := ⟨fun g y ↦ TopPair.Hom.snd (act P g) y⟩
+  letI := mulAction P
+  Function.Injective.mulAction (forget.obj P).map (forget.obj P).isEmbedding_map.injective
+    fun g y ↦ (TopPair.Hom.w_apply (act P g) y).trans (smul_def P g _).symm
 
 lemma sndSmul_def (g : Circle) (y : (forget.obj P).snd) :
     letI := sndMulAction P
@@ -76,15 +71,11 @@ lemma map_sndSmul (g : Circle) (y : (forget.obj P).snd) :
 subspace is embedded in the ambient space, where the action is. -/
 lemma sndContinuousSMul :
     letI := sndMulAction P
-    ContinuousSMul Circle (forget.obj P).snd := by
-  let := sndMulAction P
-  refine ⟨(forget.obj P).isEmbedding_map.isInducing.continuous_iff.2 ?_⟩
-  have h : (forget.obj P).map ∘ (fun p : Circle × (forget.obj P).snd ↦ p.1 • p.2) =
-      (fun p : Circle × (forget.obj P).fst ↦ TopPair.Hom.fst (act P p.1) p.2) ∘
-        Prod.map id (forget.obj P).map :=
-    funext fun p ↦ TopPair.Hom.w_apply (act P p.1) p.2
-  rw [h]
-  exact (continuous_act P).comp (continuous_id.prodMap (forget.obj P).map.hom.continuous)
+    ContinuousSMul Circle (forget.obj P).snd :=
+  letI := sndMulAction P
+  letI := mulAction P
+  letI := continuousSMul P
+  (forget.obj P).isEmbedding_map.isInducing.continuousSMul continuous_id (map_sndSmul P _ _)
 
 /-- The circle pair `(Y, ∅)` of a circle pair with pair `(Y, Y')`: its ambient space with the
 same action of `Circle`, and the empty subspace. -/
@@ -173,11 +164,23 @@ lemma fst_forget_map_sndPairHom :
   exact (congrArg TopPair.Hom.fst (forget_map_ofHom _ (map_sndSmul P) _)).trans
     (TopPair.ofSubsetMap_fst _ _)
 
+/-- On ambient spaces, `sndPairHom P` is an embedding. -/
+lemma isEmbedding_fst_forget_map_sndPairHom :
+    Topology.IsEmbedding (TopPair.Hom.fst (forget.map (sndPairHom P))) := by
+  rw [fst_forget_map_sndPairHom]
+  exact (forget.obj P).isEmbedding_map
+
 /-- On ambient spaces, `fstPairHom P` is the identity. -/
 lemma fst_forget_map_fstPairHom :
     TopPair.Hom.fst (forget.map (fstPairHom P)) = 𝟙 (forget.obj P).fst := by
   exact (congrArg TopPair.Hom.fst (forget_map_homMk (P := fstPair P) (fstPairHomAux P) _)).trans
     (fst_fstPairHomAux P)
+
+/-- On ambient spaces, `fstPairHom P` is a homeomorphism: it is the identity. -/
+instance isIso_fst_forget_map_fstPairHom :
+    IsIso (TopPair.Hom.fst (forget.map (fstPairHom P))) := by
+  rw [fst_forget_map_fstPairHom]
+  exact inferInstanceAs (IsIso (𝟙 (forget.obj P).fst))
 
 /-- On ambient spaces, the composite `(Y', ∅) ⟶ (Y, ∅) ⟶ (Y, Y')` is the embedding of `Y'`. -/
 lemma fst_forget_map_sndPairHom_comp_fstPairHom :

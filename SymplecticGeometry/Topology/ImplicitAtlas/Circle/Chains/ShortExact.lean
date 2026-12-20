@@ -28,9 +28,10 @@ homeomorphisms, and the image of the composite is the subspace $E(Y')$, respecti
 So the relative singular chains of the three pairs form short exact sequences
 (`TopPair.shortExact_singularChainComplexFunctor_obj_map`, from Tau Ceti's
 `TauCeti.TopTriple.shortExact_singularChainComplexShortComplex`). Extension by zero keeps them
-short exact (Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.extend`), which gives the
-statement for `circleChains.baseChains R`. The Borel projection `circleChains.borelChainMap` is a
-morphism from the sequence of the total pairs to that of the orbit pairs, and Tau Ceti's
+short exact (Tau Ceti's `CategoryTheory.ShortComplex.ShortExact.extend`, read through
+`circleChains.chainsFunctor` in `circleChains.shortExact_chainsFunctor_map_id_prod`), which gives
+the statement for `circleChains.baseChains R`. The Borel projection `circleChains.borelChainMap`
+is a morphism from the sequence of the total pairs to that of the orbit pairs, and Tau Ceti's
 `CochainComplex.mappingCone.shortExact_mapShortComplex` makes the sequence of their mapping
 cones, the values of `circleChains R`, short exact.
 
@@ -64,29 +65,50 @@ open scoped CategoryTheory.Prod
 
 namespace circleChains
 
+/-! ### Extended chains of a short exact sequence of relative chains -/
+
+variable {C : Type*} [Category* C] [HasCoproducts.{u} C]
+
+section Preadditive
+
+variable [Preadditive C] [HasZeroObject C]
+
+/-- If maps of pairs `f` and `g` induce maps of relative singular chains whose composite is zero,
+then so do their images under `chainsFunctor C N`, with the identity on coefficients. -/
+lemma chainsFunctor_map_id_prod_comp_map_id_prod_eq_zero (N : ℤ) (M : C)
+    {P₁ P₂ P₃ : TopPair.{u}} {f : P₁ ⟶ P₂} {g : P₂ ⟶ P₃}
+    (w : ((TopPair.singularChainComplexFunctor C).obj M).map f ≫
+      ((TopPair.singularChainComplexFunctor C).obj M).map g = 0) :
+    (chainsFunctor C N).map (𝟙 M ×ₘ f) ≫ (chainsFunctor C N).map (𝟙 M ×ₘ g) = 0 := by
+  rw [chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
+  exact ((ShortComplex.mk _ _ w).map ((ComplexShape.embeddingUpIntLE N).extendFunctor C)).zero
+
+end Preadditive
+
+variable [Abelian C]
+
+/-- If maps of pairs `f` and `g` induce a short exact sequence of relative singular chains, then
+so do their images under `chainsFunctor C N`, with the identity on coefficients: extension by zero
+keeps short exact sequences short exact. -/
+lemma shortExact_chainsFunctor_map_id_prod (N : ℤ) (M : C)
+    {P₁ P₂ P₃ : TopPair.{u}} {f : P₁ ⟶ P₂} {g : P₂ ⟶ P₃}
+    {w : ((TopPair.singularChainComplexFunctor C).obj M).map f ≫
+      ((TopPair.singularChainComplexFunctor C).obj M).map g = 0}
+    (hS : (ShortComplex.mk _ _ w).ShortExact) :
+    (ShortComplex.mk _ _ (chainsFunctor_map_id_prod_comp_map_id_prod_eq_zero N M w)).ShortExact :=
+  ShortComplex.shortExact_of_iso
+    (ShortComplex.isoMk
+      (S₁ := (ShortComplex.mk _ _ w).map ((ComplexShape.embeddingUpIntLE N).extendFunctor C))
+      (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C N M f).trans
+        (Category.comp_id _).symm))
+      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C N M g).trans
+        (Category.comp_id _).symm)))
+    (hS.extend (ComplexShape.embeddingUpIntLE N))
+
 variable (P : CirclePair.{u})
 
 /-! ### The Borel pairs of `(Y', ∅) ⟶ (Y, ∅) ⟶ (Y, Y')` -/
-
-private instance isIso_fst_forget_map_fstPairHom :
-    IsIso (TopPair.Hom.fst (forget.map (fstPairHom P))) := by
-  rw [fst_forget_map_fstPairHom]
-  exact inferInstanceAs (IsIso (𝟙 (forget.obj P).fst))
-
-private lemma isEmbedding_fst_forget_map_sndPairHom :
-    Topology.IsEmbedding (TopPair.Hom.fst (forget.map (sndPairHom P))) := by
-  rw [fst_forget_map_sndPairHom]
-  exact (forget.obj P).isEmbedding_map
-
-private instance isIso_fst_forget_map_total_map_fstPairHom :
-    IsIso (TopPair.Hom.fst (forget.map (total.map (fstPairHom P)))) := by
-  rw [total_map_fst]
-  exact isIso_totalSpaceMap
-
-private instance isIso_fst_base_map_fstPairHom :
-    IsIso (TopPair.Hom.fst (base.map (fstPairHom P))) := by
-  rw [base_map_fst]
-  exact isIso_baseSpaceMap
 
 /-- The image of $E(Y') \to E(Y)$ is $E(Y')$. -/
 private lemma range_fst_forget_map_total_map :
@@ -108,79 +130,35 @@ private lemma range_fst_base_map :
   exact (congrArg (quotientMap P '' ·) (Set.ext fun z ↦ (mem_totalSubset_iff z).symm)).trans
     ((baseSubset_def P).symm.trans (TopPair.range_ofSubset_map (B := baseSubset P)).symm)
 
-variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Abelian C] (M : C)
+variable (C) (M : C)
 
-/-- The relative singular chains of the Borel total pairs form a short complex. -/
-private lemma total_zero :
-    ((TopPair.singularChainComplexFunctor C).obj M).map (forget.map (total.map (sndPairHom P))) ≫
-      ((TopPair.singularChainComplexFunctor C).obj M).map
-        (forget.map (total.map (fstPairHom P))) = 0 := by
-  rw [← Functor.map_comp]
-  exact TopPair.singularChainComplexFunctor_obj_map_eq_zero M _
-    (range_fst_forget_map_total_map P).subset
-
-/-- The relative singular chains of the Borel orbit pairs form a short complex. -/
-private lemma base_zero :
-    ((TopPair.singularChainComplexFunctor C).obj M).map (base.map (sndPairHom P)) ≫
-      ((TopPair.singularChainComplexFunctor C).obj M).map (base.map (fstPairHom P)) = 0 := by
-  rw [← Functor.map_comp]
-  exact TopPair.singularChainComplexFunctor_obj_map_eq_zero M _ (range_fst_base_map P).subset
-
-private lemma shortExact_total : (ShortComplex.mk _ _ (total_zero P C M)).ShortExact :=
+private lemma shortExact_total :
+    (ShortComplex.mk _ _ (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero M
+      (range_fst_forget_map_total_map P).subset)).ShortExact :=
   TopPair.shortExact_singularChainComplexFunctor_obj_map M
     (total_map_fst (sndPairHom P) ▸ isEmbedding_totalSpaceMap
       (isEmbedding_fst_forget_map_sndPairHom P))
-    (fun b ↦ isEmptyElim b) (range_fst_forget_map_total_map P) _
+    (fun b ↦ isEmptyElim b) (range_fst_forget_map_total_map P)
 
-private lemma shortExact_base : (ShortComplex.mk _ _ (base_zero P C M)).ShortExact :=
+private lemma shortExact_base :
+    (ShortComplex.mk _ _ (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero M
+      (range_fst_base_map P).subset)).ShortExact :=
   TopPair.shortExact_singularChainComplexFunctor_obj_map M
     (base_map_fst (sndPairHom P) ▸ isEmbedding_baseSpaceMap
       (isEmbedding_fst_forget_map_sndPairHom P))
-    (fun b ↦ isEmptyElim b) (range_fst_base_map P) _
+    (fun b ↦ isEmptyElim b) (range_fst_base_map P)
 
 /-! ### The sequences of extended chains and their map -/
 
-/-- The extended relative singular chains of the Borel total pairs, as a short complex. -/
-private def totalShortComplex : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.mk ((chainsFunctor C 1).map (𝟙 M ×ₘ forget.map (total.map (sndPairHom P))))
-    ((chainsFunctor C 1).map (𝟙 M ×ₘ forget.map (total.map (fstPairHom P)))) (by
-      rw [chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
-      exact ((ShortComplex.mk _ _ (total_zero P C M)).map
-        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)).zero)
-
-/-- The extended relative singular chains of the Borel orbit pairs, as a short complex. -/
-private def baseShortComplex : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.mk ((chainsFunctor C 1).map (𝟙 M ×ₘ base.map (sndPairHom P)))
-    ((chainsFunctor C 1).map (𝟙 M ×ₘ base.map (fstPairHom P))) (by
-      rw [chainsFunctor_map_id_prod, chainsFunctor_map_id_prod]
-      exact ((ShortComplex.mk _ _ (base_zero P C M)).map
-        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)).zero)
-
-private lemma shortExact_totalShortComplex : (totalShortComplex P C M).ShortExact :=
-  ShortComplex.shortExact_of_iso
-    (ShortComplex.isoMk (S₁ := (ShortComplex.mk _ _ (total_zero P C M)).map
-        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)) (S₂ := totalShortComplex P C M)
-      (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
-        (Category.comp_id _).symm))
-      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
-        (Category.comp_id _).symm)))
-    ((shortExact_total P C M).extend (ComplexShape.embeddingUpIntLE 1))
-
-private lemma shortExact_baseShortComplex : (baseShortComplex P C M).ShortExact :=
-  ShortComplex.shortExact_of_iso
-    (ShortComplex.isoMk (S₁ := (ShortComplex.mk _ _ (base_zero P C M)).map
-        ((ComplexShape.embeddingUpIntLE 1).extendFunctor C)) (S₂ := baseShortComplex P C M)
-      (Iso.refl _) (Iso.refl _) (Iso.refl _)
-      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
-        (Category.comp_id _).symm))
-      ((Category.id_comp _).trans ((chainsFunctor_map_id_prod C 1 M _).trans
-        (Category.comp_id _).symm)))
-    ((shortExact_base P C M).extend (ComplexShape.embeddingUpIntLE 1))
-
-/-- The Borel projection, as a map from the sequence of the total pairs to that of the orbit
-pairs. -/
-private def borelShortComplexMap : totalShortComplex P C M ⟶ baseShortComplex P C M where
+/-- The Borel projection, as a map from the sequence of extended chains of the total pairs to that
+of the orbit pairs. -/
+private def borelShortComplexMap :
+    ShortComplex.mk _ _ (chainsFunctor_map_id_prod_comp_map_id_prod_eq_zero 1 M
+      (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero M
+        (range_fst_forget_map_total_map P).subset)) ⟶
+    ShortComplex.mk _ _ (chainsFunctor_map_id_prod_comp_map_id_prod_eq_zero 1 M
+      (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero M
+        (range_fst_base_map P).subset)) where
   τ₁ := (borelChainMap C).app (M, sndPair P)
   τ₂ := (borelChainMap C).app (M, fstPair P)
   τ₃ := (borelChainMap C).app (M, P)
@@ -200,7 +178,7 @@ variable (R : Type u) [Ring R] (P : CirclePair.{u})
 theorem circleChains_map_sndPairHom_comp_map_fstPairHom :
     (circleChains R).map (sndPairHom P) ≫ (circleChains R).map (fstPairHom P) = 0 :=
   (CochainComplex.mappingCone.mapShortComplex
-    (borelShortComplexMap P (ModuleCat.{u} R) (ModuleCat.of R R))).zero
+    (borelShortComplexMap (ModuleCat.{u} R) P (ModuleCat.of R R))).zero
 
 /-- **Short exact sequence of the cones of a circle pair.** For a circle pair `P` with pair
 $(Y, Y')$, the maps of equivariant chains induced by the equivariant maps of circle pairs
@@ -208,8 +186,9 @@ $(Y', \emptyset) \to (Y, \emptyset) \to (Y, Y')$ form a short exact sequence. -/
 theorem shortExact_circleChains_map_sndPairHom_map_fstPairHom :
     (ShortComplex.mk _ _ (circleChains_map_sndPairHom_comp_map_fstPairHom R P)).ShortExact :=
   CochainComplex.mappingCone.shortExact_mapShortComplex
-    (borelShortComplexMap P (ModuleCat.{u} R) (ModuleCat.of R R))
-    (shortExact_totalShortComplex P _ _) (shortExact_baseShortComplex P _ _)
+    (borelShortComplexMap (ModuleCat.{u} R) P (ModuleCat.of R R))
+    (shortExact_chainsFunctor_map_id_prod 1 _ (shortExact_total _ P _))
+    (shortExact_chainsFunctor_map_id_prod 1 _ (shortExact_base _ P _))
 
 namespace circleChains
 
@@ -219,7 +198,8 @@ variable (R : Type u) [CommRing R] (P : CirclePair.{u})
 (baseChains R).obj P` induced by `(Y', ∅) ⟶ (Y, ∅) ⟶ (Y, Y')` compose to zero. -/
 theorem baseChains_map_sndPairHom_comp_map_fstPairHom :
     (baseChains R).map (sndPairHom P) ≫ (baseChains R).map (fstPairHom P) = 0 :=
-  (((ShortComplex.mk _ _ (base_zero P (ModuleCat.{u} R) (ModuleCat.of R R))).map
+  (((ShortComplex.mk _ _ (TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero
+    (ModuleCat.of R R) (range_fst_base_map P).subset)).map
     ((ComplexShape.embeddingDownNatAdd (Module.finrank ℝ (ULift.{u} ℂ))).extendFunctor _)).map
       ((ComplexShape.embeddingUpIntLE 1).extendFunctor _)).zero
 
@@ -229,7 +209,7 @@ maps of circle pairs $(Y', \emptyset) \to (Y, \emptyset) \to (Y, Y')$ form a sho
 sequence. -/
 theorem shortExact_baseChains_map_sndPairHom_map_fstPairHom :
     (ShortComplex.mk _ _ (baseChains_map_sndPairHom_comp_map_fstPairHom R P)).ShortExact :=
-  ((shortExact_base P (ModuleCat.{u} R) (ModuleCat.of R R)).extend _).extend _
+  ((shortExact_base (ModuleCat.{u} R) P (ModuleCat.of R R)).extend _).extend _
 
 end circleChains
 

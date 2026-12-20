@@ -43,7 +43,8 @@ into the relative chains or the relative homology of `(X, A)` then reassociate b
   `TopPair.shortExact_singularChainComplexFunctor_obj_map`: maps of pairs
   `(X₁, A₁) ⟶ (X₂, A₂) ⟶ (X₃, A₃)` that are, up to isomorphism, the pairs of the triple
   `(X₃, X₁, A₁)` give a short exact sequence of relative chains; for instance the pairs
-  `(A, ∅) ⟶ (X, ∅) ⟶ (X, A)`. `TopPair.singularChainComplexFunctor_obj_map_eq_zero` gives the
+  `(A, ∅) ⟶ (X, ∅) ⟶ (X, A)`. `TopPair.singularChainComplexFunctor_obj_map_eq_zero` and
+  `TopPair.singularChainComplexFunctor_obj_map_comp_map_eq_zero` give the
   vanishing of the composite.
 
 ## References
@@ -195,6 +196,17 @@ lemma singularChainComplexFunctor_obj_map_eq_zero {C : Type u} [Category.{v} C]
     (TopCat.ofHom (Q.liftSnd (Hom.fst h).hom fun x ↦ hh ⟨x, rfl⟩))
     (by ext x; exact Q.map_liftSnd _ _ x), zero_comp, comp_zero]
 
+/-- Maps of pairs `f : (X₁, A₁) ⟶ (X₂, A₂)` and `g : (X₂, A₂) ⟶ (X₃, A₃)` such that the ambient
+map of `f ≫ g` takes values in `A₃` induce maps of relative singular chains whose composite is
+zero. -/
+lemma singularChainComplexFunctor_obj_map_comp_map_eq_zero {C : Type u} [Category.{v} C]
+    [HasCoproducts.{w} C] [Preadditive C] (R : C) {P₁ P₂ P₃ : TopPair.{w}} {f : P₁ ⟶ P₂}
+    {g : P₂ ⟶ P₃} (hfg : Set.range (Hom.fst (f ≫ g)) ⊆ Set.range P₃.map) :
+    ((singularChainComplexFunctor C).obj R).map f ≫
+      ((singularChainComplexFunctor C).obj R).map g = 0 := by
+  rw [← Functor.map_comp]
+  exact singularChainComplexFunctor_obj_map_eq_zero R _ hfg
+
 variable {C : Type u} [Category.{v} C] [HasCoproducts.{w} C] [Abelian C] (R : C)
   {P₁ P₂ P₃ : TopPair.{w}} {f : P₁ ⟶ P₂} {g : P₂ ⟶ P₃}
 
@@ -267,13 +279,13 @@ lemma shortExact_singularChainComplexMap [IsIso (Hom.fst g)]
 through `TopPair.singularChainComplexFunctor`. -/
 lemma shortExact_singularChainComplexFunctor_obj_map [IsIso (Hom.fst g)]
     (hf : Topology.IsEmbedding (Hom.fst f)) (hf' : Function.Surjective (Hom.snd f))
-    (hfg : Set.range (Hom.fst (f ≫ g)) = Set.range P₃.map)
-    (w : ((singularChainComplexFunctor C).obj R).map f ≫
-      ((singularChainComplexFunctor C).obj R).map g = 0) :
-    (ShortComplex.mk _ _ w).ShortExact := by
+    (hfg : Set.range (Hom.fst (f ≫ g)) = Set.range P₃.map) :
+    (ShortComplex.mk _ _
+      (singularChainComplexFunctor_obj_map_comp_map_eq_zero R hfg.subset)).ShortExact := by
   have w' : singularChainComplexMap f R ≫ singularChainComplexMap g R = 0 := by
     simpa [singularChainComplexFunctor_obj_map] using
-      w =≫ eqToHom (singularChainComplexFunctor_obj_obj P₃ R)
+      singularChainComplexFunctor_obj_map_comp_map_eq_zero R hfg.subset =≫
+        eqToHom (singularChainComplexFunctor_obj_obj P₃ R)
   refine ShortComplex.shortExact_of_iso (ShortComplex.isoMk
     (eqToIso (singularChainComplexFunctor_obj_obj P₁ R).symm)
     (eqToIso (singularChainComplexFunctor_obj_obj P₂ R).symm)
