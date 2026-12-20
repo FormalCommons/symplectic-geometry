@@ -72,7 +72,7 @@ theorem mem_toComplexOnVertices_iff {P : PreAbstractSimplicialComplex ι} {σ : 
 /-- Relabeling the faces of `P.toComplexOnVertices` into `ι` gives back `P`. -/
 theorem map_val_toComplexOnVertices [DecidableEq ι] (P : PreAbstractSimplicialComplex ι) :
     P.toComplexOnVertices.toPreAbstractSimplicialComplex.map (Subtype.val : P.vertices → ι) = P :=
-  map_val_restrict fun _ hσ ↦ coe_subset_vertices hσ
+  map_val_restrict_of_vertices_subset subset_rfl
 
 variable {P : PreAbstractSimplicialComplex ι}
 
