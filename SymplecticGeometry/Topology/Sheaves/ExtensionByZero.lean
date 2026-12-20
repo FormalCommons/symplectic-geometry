@@ -63,7 +63,11 @@ subset, Mathlib's `hf.isOpenMap.functor.obj ⊤`, and `f` is a homeomorphism ont
 extends it by zero from the range. For the inclusion of an open subset `U` this is Tau Ceti's
 extension by zero from `U` (`TopologicalSpace.Opens.isOpenEmbeddingExtendByZeroIso`). Its stalk
 at `f x` is the stalk at `x` (`Topology.IsOpenEmbedding.extendByZeroStalkIso`), and its stalks
-outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`).
+outside the range of `f` vanish (`Topology.IsOpenEmbedding.isZero_stalk_extendByZero_obj`). Like
+extension by zero from an open subset (Tau Ceti's
+`TopologicalSpace.Opens.preservesFiniteLimits_extendByZero`), it preserves finite limits
+(`Topology.IsOpenEmbedding.preservesFiniteLimits_extendByZero`), since the pushforward along a
+homeomorphism is an equivalence.
 
 Extension by zero along `f` is left adjoint to Mathlib's naive pullback of sheaves
 `IsOpenEmbedding.sheafPullback` (`Topology.IsOpenEmbedding.extendByZeroAdjunction`); stated with
@@ -83,9 +87,11 @@ Extension by zero along `f` is fully faithful
 Ceti's `TopologicalSpace.Opens.isIso_extendByZeroAdjunction_unit` and
 `TopologicalSpace.Opens.extendByZeroCompSheafRestrictIso` for open subsets. Through Mathlib's
 `Topology.IsOpenEmbedding.sheafPullbackIso`, the counit gives a morphism `f_! f^* G ⟶ G` for the
-sheaf pullback `f^*` (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`), which is an
-isomorphism when the stalks of `G` vanish off the range of `f`
-(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`).
+sheaf pullback `f^*` (`Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`). When the
+stalks of `G` vanish off the range of `f`, `TopologicalSpace.Opens.isoExtendByZeroObj` for the
+range, applied to the identification of `f^* G` with the restriction of `G`, gives an isomorphism
+`f_! f^* G ≅ G` (`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso`) whose morphism is this
+one.
 
 ## References
 
@@ -395,6 +401,15 @@ noncomputable def extendByZeroIsoPushforwardCompExtendByZero :
       (hf.isOpenMap.functor.obj ⊤).extendByZero C :=
   Iso.refl _
 
+/-- Extension by zero along an open embedding preserves finite limits. -/
+instance preservesFiniteLimits_extendByZero [HasFiniteLimits C] :
+    PreservesFiniteLimits (hf.extendByZero C) :=
+  -- the pushforward along `X ≅ f(X)` is an equivalence; instance search does not find
+  -- `TopCat.Sheaf.isEquivalence_pushforward_of_isIso` here, so it is applied by hand
+  have : (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).IsEquivalence :=
+    TopCat.Sheaf.isEquivalence_pushforward_of_isIso hf.isoFunctorObjTop.hom C
+  comp_preservesFiniteLimits _ _
+
 end Topology.IsOpenEmbedding
 
 namespace TopologicalSpace.Opens
@@ -543,34 +558,35 @@ theorem pullbackCompExtendByZeroCounit_def :
       Functor.whiskerRight (sheafPullbackIso C hf).hom _ ≫ (hf.extendByZeroAdjunction C).counit :=
   (rfl)
 
-/-- For an open embedding `f`, the morphism `f_! f^* G ⟶ G` is an isomorphism when the stalks of
-`G` vanish at the points outside the range of `f`. -/
-theorem isIso_pullbackCompExtendByZeroCounit_app {G : Y.Sheaf C}
-    (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
-    IsIso ((hf.pullbackCompExtendByZeroCounit C).app G) := by
-  have := (hf.isOpenMap.functor.obj ⊤).isIso_extendByZeroAdjunction_counit_app
-    fun y hy ↦ hG y fun ⟨x, hx⟩ ↦ hy ⟨x, trivial, hx⟩
-  have : IsIso ((hf.extendByZeroAdjunction C).counit.app G) := by
-    rw [extendByZeroAdjunction_counit]
-    simp only [NatTrans.comp_app]
-    infer_instance
-  rw [pullbackCompExtendByZeroCounit_def, NatTrans.comp_app]
-  infer_instance
-
 /-- **A sheaf supported on the range of an open embedding is the extension by zero of its
 pullback.** For an open embedding `f : X ⟶ Y` and a sheaf `G` on `Y` whose stalks vanish at the
 points outside the range of `f`, the extension by zero `f_! f^* G` of its sheaf pullback is
-isomorphic to `G`, by `Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`. -/
+isomorphic to `G`. It is the inverse of `TopologicalSpace.Opens.isoExtendByZeroObj` for the range
+`f(X)`, applied to the identification of the restriction of `G` to `f(X)` with the pushforward of
+`f^* G` along `X ≅ f(X)`; its morphism is `Topology.IsOpenEmbedding.pullbackCompExtendByZeroCounit`
+(`Topology.IsOpenEmbedding.extendByZeroObjPullbackObjIso_hom`). -/
 noncomputable def extendByZeroObjPullbackObjIso {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
     (hf.extendByZero C).obj ((TopCat.Sheaf.pullback C f).obj G) ≅ G :=
-  have := hf.isIso_pullbackCompExtendByZeroCounit_app hG
-  asIso ((hf.pullbackCompExtendByZeroCounit C).app G)
+  ((hf.isOpenMap.functor.obj ⊤).isoExtendByZeroObj
+    (fun y hy ↦ hG y fun ⟨x, hx⟩ ↦ hy ⟨x, trivial, hx⟩)
+    (((hf.sheafPullbackCompPushforwardIso C).app G).symm ≪≫
+      (TopCat.Sheaf.pushforward C hf.isoFunctorObjTop.hom).mapIso
+        ((sheafPullbackIso C hf).app G).symm)).symm
 
 theorem extendByZeroObjPullbackObjIso_hom {G : Y.Sheaf C}
     (hG : ∀ y ∉ Set.range f, IsZero (G.presheaf.stalk y)) :
-    (hf.extendByZeroObjPullbackObjIso hG).hom = (hf.pullbackCompExtendByZeroCounit C).app G :=
-  (rfl)
+    (hf.extendByZeroObjPullbackObjIso hG).hom = (hf.pullbackCompExtendByZeroCounit C).app G := by
+  rw [extendByZeroObjPullbackObjIso, Iso.symm_hom, Opens.isoExtendByZeroObj_inv,
+    pullbackCompExtendByZeroCounit_def, NatTrans.comp_app, extendByZeroAdjunction_counit]
+  simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app, Iso.trans_inv,
+    Iso.symm_inv, Functor.mapIso_inv, Iso.app_hom, Functor.map_comp, Category.assoc]
+  rw [← Category.assoc ((hf.extendByZero C).map _),
+    (hf.extendByZeroIsoPushforwardCompExtendByZero C).hom.naturality]
+  simp only [extendByZeroIsoPushforwardCompExtendByZero, Iso.refl_hom, NatTrans.id_app]
+  -- the identity is typed at `(hf.extendByZero C).obj _`, which `Category.id_comp` cannot rewrite
+  -- in a composite with a morphism from the unfolded object, so the step goes through `congrArg`
+  exact (congrArg (· ≫ _) (Category.id_comp _)).symm
 
 end Pullback
 
