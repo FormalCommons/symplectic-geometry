@@ -11,7 +11,7 @@ public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 import Mathlib.Geometry.Manifold.ContMDiffMFDeriv
 import TauCeti.Analysis.Normed.Operator.Surjective
 import TauCeti.Geometry.Manifold.VectorBundle.Tangent.Basic
-import TauCeti.LinearAlgebra.Prod
+import SymplecticGeometry.Topology.VectorBundle.Coordinates
 
 /-!
 # Transversality of a family of maps to a map is an open condition
@@ -23,8 +23,10 @@ those of `f (p, ·)` at `z` and of `ι` at `y` for every `((p, z), y)` near `((p
 `f (p, z) = ι y` (`SymplecticGeometry.eventually_range_mfderiv_sup_range_eq_top`). This needs only
 that the slice differentials of `f` be continuous at `(p₀, z₀)` in tangent coordinates: in the
 tangent coordinates at the base point the two differentials form a continuous family of linear
-maps, and surjectivity onto a finite-dimensional space is an open condition (Tau Ceti's
-`TauCeti.isOpen_setOf_surjective`). The proof adapts the library's
+maps, onto exactly when the ranges of the two differentials span
+(`ContinuousLinearMap.surjective_coprod_inCoordinates_iff`, from Tau Ceti's
+`ContinuousLinearMap.range_inCoordinates`), and surjectivity onto a finite-dimensional space is an
+open condition (Tau Ceti's `TauCeti.isOpen_setOf_surjective`). The proof adapts the library's
 `ContMDiffAt.eventually_surjective_mfderiv` from one differential to the coproduct of two. When
 `ι` is inducing, the points of `N` that `ι` sends near `ι y₀` are near `y₀`, so the spanning holds
 along every `ζ` continuous at `p₀` with `ζ p₀ = z₀`
@@ -81,32 +83,10 @@ theorem surjective_coprod_inTangentCoordinates_iff {f : P × X → M} {ι : N �
           (inTangentCoordinates IN J id ι (mfderiv IN J ι) y₀ y)) ↔
       LinearMap.range (mfderiv I J (fun z ↦ f (q.1, z)) q.2 : E →L[𝕜] F).toLinearMap ⊔
         LinearMap.range (mfderiv IN J ι y : E' →L[𝕜] F).toLinearMap = ⊤ := by
-  let e : F ≃L[𝕜] F :=
-    (trivializationAt F (TangentSpace J) (ι y₀)).continuousLinearEquivAt 𝕜 (ι y) hιy
-  let s : E ≃L[𝕜] E :=
-    ((trivializationAt E (TangentSpace I) z₀).continuousLinearEquivAt 𝕜 q.2 hq).symm
-  let s' : E' ≃L[𝕜] E' :=
-    ((trivializationAt E' (TangentSpace IN) y₀).continuousLinearEquivAt 𝕜 y hy).symm
-  let D : E →L[𝕜] F := mfderiv I J (fun z ↦ f (q.1, z)) q.2
-  let D' : E' →L[𝕜] F := mfderiv IN J ι y
-  have hA : inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q =
-        (e : F →L[𝕜] F) ∘L D ∘L (s : E →L[𝕜] E) := by
-    rw [inTangentCoordinates, TauCeti.Manifold.inCoordinates_tangentSpace_congr hfq hfy]
-    exact ContinuousLinearMap.inCoordinates_eq (x₀ := z₀) hq hιy
-  have hB : inTangentCoordinates IN J id ι (mfderiv IN J ι) y₀ y =
-      (e : F →L[𝕜] F) ∘L D' ∘L (s' : E' →L[𝕜] E') :=
-    ContinuousLinearMap.inCoordinates_eq hy hιy
-  have hC : (inTangentCoordinates I J Prod.snd f
-      (fun q ↦ mfderiv I J (fun z ↦ f (q.1, z)) q.2) (p₀, z₀) q).coprod
-        (inTangentCoordinates IN J id ι (mfderiv IN J ι) y₀ y) =
-      (e : F →L[𝕜] F) ∘L D.coprod D' ∘L (s.prodCongr s' : E × E' →L[𝕜] E × E') := by
-    rw [hA, hB]
-    ext a <;> simp
-  rw [hC, ContinuousLinearMap.coe_comp, ContinuousLinearMap.coe_comp,
-    ContinuousLinearEquiv.coe_coe, ContinuousLinearEquiv.coe_coe, EquivLike.comp_surjective,
-    EquivLike.surjective_comp]
-  exact LinearMap.surjective_coprod_iff D.toLinearMap D'.toLinearMap
+  rw [inTangentCoordinates, TauCeti.Manifold.inCoordinates_tangentSpace_congr hfq hfy]
+  -- Both ranges are read in the model space `F`, which every tangent space of `M` is by
+  -- definition, so the general lemma matches the statement.
+  exact ContinuousLinearMap.surjective_coprod_inCoordinates_iff hq hy hιy
 
 variable [CompleteSpace 𝕜] [FiniteDimensional 𝕜 F] [TopologicalSpace P]
 

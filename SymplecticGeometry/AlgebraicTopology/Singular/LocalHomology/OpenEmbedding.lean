@@ -8,6 +8,7 @@ module
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 public import SymplecticGeometry.Topology.OpenPartialHomeomorph.SourceRestrict
 import Mathlib.Topology.LocallyConstant.Basic
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # Local homology along open embeddings
@@ -53,6 +54,8 @@ homology of `M` along compact subsets of the source of `c`.
   embedding whose image is a neighbourhood of the point.
 * `TauCeti.isIso_localHomologyMap_subtypeVal_of_mem_nhds`: the same for the inclusion of a
   neighbourhood of the point.
+* `TauCeti.localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal`: for the inclusion of a subset, the
+  isomorphism at a point is the map induced by `ContinuousMap.subtypeVal`.
 * `TauCeti.localHomologyRestriction_eq_zero_of_isPreconnected_of_isOpenEmbedding`: along an open
   embedding of a manifold, vanishing of the local images of a class propagates over a
   preconnected set.
@@ -138,6 +141,19 @@ theorem isIso_localHomologyMap_subtypeVal_of_mem_nhds [T1Space N] {s : Set N} {x
     IsIso (localHomologyMap R (ContinuousMap.subtypeVal s) h k) :=
   isIso_localHomologyMap_singleton_of_isEmbedding R IsEmbedding.subtypeVal
     (Subtype.range_coe ▸ hs) h k
+
+/-- For the inclusion of a subset `s` of a `T₁` space `N` that is an open embedding, the forward
+map of `TauCeti.localHomologyIsoOfIsOpenEmbedding` at `x : s` is the map
+`Hₖ(s, s ∖ {x}) ⟶ Hₖ(N, N ∖ {x})` induced by `ContinuousMap.subtypeVal s`. This is Tau Ceti's
+`TauCeti.localHomologyIsoOfIsOpenEmbedding_hom` with the inclusion written as
+`ContinuousMap.subtypeVal s`. -/
+lemma localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal [T1Space N] {s : Set N}
+    (hs : IsOpenEmbedding (Subtype.val : s → N)) (x : s) (k : ℕ) :
+    (localHomologyIsoOfIsOpenEmbedding R hs x k).hom =
+      localHomologyMap R (ContinuousMap.subtypeVal s) (S := {x}) (T := {(x : N)})
+        (by rintro y hy; exact Subtype.ext hy) k := by
+  rw [localHomologyIsoOfIsOpenEmbedding_hom]
+  exact localHomologyMap_congr R (ContinuousMap.mk_val_eq_subtypeVal _) _ k
 
 end Excision
 
