@@ -17,18 +17,21 @@ import TauCeti.Topology.ContinuousOn.PuncturedNhds
 /-!
 # The local index on the disc-boundary sphere at a regular zero
 
-Let `S` be the unit sphere of `E = ℝⁿ⁺²`, oriented by
-`TauCeti.diskBoundarySphereOrientation (n + 1)`, and let `g : W → ℝⁿ⁺¹` be a continuous map on
-an open subset `W` of `S` with an isolated zero at `w`, which is the restriction of a map
-`G : E → ℝⁿ⁺¹` differentiable at `w` with derivative `G'`. If the linear map
-`v ↦ (⟪w, v⟫, G' v)` from `E` to `ℝ × ℝⁿ⁺¹ = ℝⁿ⁺²` is invertible, with matrix `M` in the
-standard bases, then the local index of `g` at `w`, for the standard orientation of `ℝⁿ⁺¹`, is
-`(-1) ^ n * sign (det M)`
+Let `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`,
+and let `g : W → ℝᵐ` be a continuous map on an open subset `W` of `S` with an isolated zero at
+`w`, which is the restriction of a map `G : E → ℝᵐ` differentiable at `w` with derivative `G'`.
+If the linear map `v ↦ (⟪w, v⟫, G' v)` from `E` to `ℝ × ℝᵐ = ℝᵐ⁺¹` is invertible, with matrix
+`M` in the standard bases, then the local index of `g` at `w`, for the standard orientation of
+`ℝᵐ`, is `(-1) ^ (m + 1) * sign (det M)`
 (`TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`). In words: up to
-the fixed sign `(-1) ^ n`, the local index says whether the outward normal `w` followed by a basis
-of the tangent space at `w` that `G'` sends to a positive basis is a positive basis of `E`.
+the fixed sign `(-1) ^ (m + 1)`, the local index says whether the outward normal `w` followed by a
+basis of the tangent space at `w` that `G'` sends to a positive basis is a positive basis of `E`.
 
-The proof first extends `g` near `w` to a continuous map on the whole sphere by Tietze's theorem,
+For `m = 0` the sphere has two points, `M` is the `1 × 1` matrix `(w 0)`, and the formula is
+`TauCeti.localIndex_diskBoundarySphereOrientation_zero`, which holds for every map. For
+`m = n + 1` the sign is `(-1) ^ n`, and the proof goes as follows.
+
+We first extend `g` near `w` to a continuous map on the whole sphere by Tietze's theorem,
 as in Tau Ceti's `TauCeti.HomologicalOrientation.exists_eventuallyEq_and_localIndex_comap_eq`, so
 that `TauCeti.HomologicalOrientation.localIndex_comap` computes the local index on `S`. In the
 oriented stereographic chart `φ` at `w`, the local orientation of `S` at `w` is `(-1) ^ n` times
@@ -42,18 +45,11 @@ the chart): if `P` is the matrix with columns `w, T e₀, …, T eₙ`, which ha
 then `M * P` has first row `(1, 0, …, 0)`, since `w` is a unit vector orthogonal to the image of
 `T`, and the minor left after deleting its first row and column is the matrix of `G' ∘ T`.
 
-For a sphere of any dimension `m`, in `E = ℝᵐ⁺¹`, the same formula holds with the fixed sign
-`(-1) ^ (m + 1)`, which is `(-1) ^ n` for `m = n + 1`
-(`TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_succ_mul_sign_det`). For
-`m = 0` the sphere has two points, `M` is the `1 × 1` matrix `(w 0)`, and the formula is
-`TauCeti.localIndex_diskBoundarySphereOrientation_zero`, which holds for every map.
-
 ## Main results
 
 * `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`: the local index
-  of a map on an open subset of the sphere at a regular zero is `(-1) ^ n * sign (det M)`.
-* `TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_succ_mul_sign_det`: the same,
-  for a sphere of any dimension `m`, with the sign `(-1) ^ (m + 1)`.
+  of a map on an open subset of the sphere `S ⊆ ℝᵐ⁺¹` at a regular zero is
+  `(-1) ^ (m + 1) * sign (det M)`.
 
 ## References
 
@@ -75,14 +71,10 @@ variable {n : ℕ}
 
 attribute [local instance] finrank_euclideanSpace_fin_succ_fact
 
-/-- **The local index on the disc-boundary sphere at a regular zero.** Let `S` be the unit sphere
-of `E = ℝⁿ⁺²`, oriented by `TauCeti.diskBoundarySphereOrientation (n + 1)`, `W` an open subset
-of `S`, and `g : W → ℝⁿ⁺¹` a continuous map with `g w = 0` and no other zero near `w`, which is
-the restriction of a map `G : E → ℝⁿ⁺¹` differentiable at `w` with derivative `G'`. Let `M` be the
-matrix of `v ↦ (⟪w, v⟫, G' v)` in the standard bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by
-`Fin.cons`, and assume `det M ≠ 0`. Then the local index of `g` at `w`, for the orientation of
-`W` restricted from `S` and the standard orientation of `ℝⁿ⁺¹`, is `(-1) ^ n * sign (det M)`. -/
-theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det
+/-- The case `m = n + 1` of
+`TauCeti.localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det`, with the sign
+`(-1) ^ n`, which equals `(-1) ^ (m + 1)` there. -/
+private theorem localIndex_diskBoundarySphereOrientation_add_one
     (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (n + 1 + 1))) 1)) (w : W)
     {G : EuclideanSpace ℝ (Fin (n + 1 + 1)) → EuclideanSpace ℝ (Fin (n + 1))}
     {G' : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1))}
@@ -175,7 +167,7 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det
     Manifold.Orientation.toHomologicalOrientation_model_apply,
     ← Orientation.localOrientation_eq_localOrientationOfOrientedChart_refl]
 
-/-- **The local index on the disc-boundary sphere at a regular zero, in every dimension.** Let
+/-- **The local index on the disc-boundary sphere at a regular zero.** Let
 `S` be the unit sphere of `E = ℝᵐ⁺¹`, oriented by `TauCeti.diskBoundarySphereOrientation m`, `W`
 an open subset of `S`, and `g : W → ℝᵐ` a continuous map with `g w = 0` and no other zero near
 `w`, which is the restriction of a map `G : E → ℝᵐ` differentiable at `w` with derivative `G'`.
@@ -183,7 +175,7 @@ Let `M` be the matrix of `v ↦ (⟪w, v⟫, G' v)` in the standard bases, `ℝ 
 `ℝᵐ⁺¹` by `Fin.cons`, and assume `det M ≠ 0`. Then the local index of `g` at `w`, for the
 orientation of `W` restricted from `S` and the standard orientation of `ℝᵐ`, is
 `(-1) ^ (m + 1) * sign (det M)`. For `m = 0`, `M` is the `1 × 1` matrix `(w 0)`. -/
-theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_succ_mul_sign_det {m : ℕ}
+theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det {m : ℕ}
     (W : TopologicalSpace.Opens (sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1)) (w : W)
     {G : EuclideanSpace ℝ (Fin (m + 1)) → EuclideanSpace ℝ (Fin m)}
     {G' : EuclideanSpace ℝ (Fin (m + 1)) →L[ℝ] EuclideanSpace ℝ (Fin m)}
@@ -203,8 +195,7 @@ theorem localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_succ_mul_sign_de
   rcases m with _ | n
   · rw [localIndex_diskBoundarySphereOrientation_zero, Matrix.det_fin_one]
     simp
-  · rw [localIndex_diskBoundarySphereOrientation_eq_neg_one_pow_mul_sign_det W w hG g hgG hgw hg
-      hdet]
+  · rw [localIndex_diskBoundarySphereOrientation_add_one W w hG g hgG hgw hg hdet]
     ring
 
 end TauCeti
