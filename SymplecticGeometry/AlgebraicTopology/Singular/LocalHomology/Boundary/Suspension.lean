@@ -148,6 +148,7 @@ def depthPath : C(I, Ico (0 : ℝ) 1) where
     constructor <;> linarith [unitInterval.nonneg t, unitInterval.le_one t]⟩
   continuous_toFun := by fun_prop
 
+/-- The depth of `TauCeti.IsCollar.depthPath` at time `t` is `1 / 4 + t / 2`. -/
 @[simp]
 lemma coe_depthPath_apply (t : I) : (depthPath t : ℝ) = 1 / 4 + (t : ℝ) / 2 :=
   (rfl)
