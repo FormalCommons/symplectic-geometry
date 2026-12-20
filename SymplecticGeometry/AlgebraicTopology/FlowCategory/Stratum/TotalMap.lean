@@ -25,25 +25,24 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
 
 ## Main definitions and results
 
-* `FlowModule.totalMap W s : W.totalObj s ⟶ W.obj t`: the map along a chosen chain from `s` to
-  the top stratum, followed by `FlowModule.totalObjTopIso`.
-* `FlowModule.totalMap_eq`: the map along every chain from `s` to the top stratum, followed by
-  `FlowModule.totalObjTopIso`, is `totalMap W s`.
-* `FlowModule.chainMap_comp_totalMap`: the map along a chain from `s` to `s'`, followed by
-  `totalMap W s'`, is `totalMap W s`.
-* `FlowModule.mergeMap_comp_totalMap`, `FlowModule.addVertexMap_comp_totalMap`: the same for
-  the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
-  `FlowModule.chainMap_addVertex` have unfolded a chain.
-* `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
 * `FlowModule.stratumMap W (h : s ≤ s')`: the map along a chosen chain from `s` to `s'`, and
   `FlowModule.chainMap_eq_stratumMap`: the map along every such chain is `stratumMap W h`.
-* `FlowModule.stratumMap_refl`, `FlowModule.stratumMap_trans` and
-  `FlowModule.stratumMap_comp_totalMap`: the maps between strata compose, and are compatible
-  with the total maps.
+* `FlowModule.stratumMap_refl`, `FlowModule.stratumMap_trans`: the maps between strata
+  compose.
 * `FlowModule.stratumMap_merge`, `FlowModule.stratumMap_addVertex`: along a single step, the
   map between strata is `FlowModule.mergeMap` or `FlowModule.addVertexMap`.
 * `FlowModule.totalObjFunctor W t : Stratum t ⥤ C`: the functor `s ↦ W.totalObj s` on the
   poset of strata of `t`, with `FlowModule.stratumMap` on its morphisms.
+* `FlowModule.totalMap W s : W.totalObj s ⟶ W.obj t`: the map between strata from `s` to the
+  top stratum, followed by `FlowModule.totalObjTopIso`.
+* `FlowModule.totalMap_eq`: the map along every chain from `s` to the top stratum, followed by
+  `FlowModule.totalObjTopIso`, is `totalMap W s`.
+* `FlowModule.stratumMap_comp_totalMap`, `FlowModule.chainMap_comp_totalMap`: the map between
+  strata, or along a chain, from `s` to `s'`, followed by `totalMap W s'`, is `totalMap W s`.
+* `FlowModule.mergeMap_comp_totalMap`, `FlowModule.addVertexMap_comp_totalMap`: the same for
+  the chains of one step, so that `simp` uses it after `FlowModule.chainMap_merge` and
+  `FlowModule.chainMap_addVertex` have unfolded a chain.
+* `FlowModule.totalMap_top`: on the top stratum, `totalMap` is `FlowModule.totalObjTopIso`.
 
 ## Implementation notes
 
@@ -104,53 +103,6 @@ private lemma chainMap_eq_chainMap {s s' : Stratum t} (c d : Chain s s') :
   rw [hc, hd, ih _ (by omega) c' (e₁.append f) rfl, ih _ (by omega) d' (e₂.append f) rfl,
     chainMap_append, chainMap_append, reassoc_of% H]
 
-/-- The total map of a flow module `W` along a stratum `s` of `t`: the map of `W` along a chain
-of merges and added vertices from `s` to the top stratum, followed by the identification
-`FlowModule.totalObjTopIso` of the object along the top stratum with `W.obj t`. It does not depend
-on the chain (`FlowModule.totalMap_eq`). -/
-noncomputable def totalMap (s : Stratum t) : W.totalObj s ⟶ W.obj t :=
-  W.chainMap (Classical.choice (nonempty_chain_iff_le.2 s.le_top)) ≫ (W.totalObjTopIso t).hom
-
-/-- The full coherence of a flow module: for every chain `c` from a stratum `s` to the top
-stratum, the map of `W` along `c`, followed by `FlowModule.totalObjTopIso`, is the total map
-along `s`. Such a chain composes, in some order, the `m - 1` product maps that merge the `m`
-factors of `s` into one and the `n - ℓ` face maps that add the vertices of `t` that `s` lacks;
-so all these composites agree [Pardon2016, Definition 7.1.4]. -/
-@[reassoc (attr := simp)]
-theorem totalMap_eq {s : Stratum t} (c : Chain s (top t)) :
-    W.chainMap c ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
-  rw [totalMap, W.chainMap_eq_chainMap c]
-
-/-- The map of `W` along a chain from `s` to `s'`, followed by the total map along `s'`, is the
-total map along `s`. -/
-@[reassoc (attr := simp)]
-theorem chainMap_comp_totalMap {s s' : Stratum t} (c : Chain s s') :
-    W.chainMap c ≫ W.totalMap s' = W.totalMap s := by
-  obtain ⟨f⟩ := nonempty_chain_iff_le.2 s'.le_top
-  rw [← W.totalMap_eq f, ← W.totalMap_eq (c.append f), chainMap_append, Category.assoc]
-
-/-- The product map of `W` that merges the factors `i - 1` and `i` of `s`, followed by the
-total map along the merged stratum, is the total map along `s`. -/
-@[reassoc (attr := simp)]
-theorem mergeMap_comp_totalMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
-    W.mergeMap s i h₀ h₁ ≫ W.totalMap (s.merge i h₀ h₁) = W.totalMap s := by
-  simpa only [chainMap_merge, chainMap_nil, Category.comp_id] using
-    W.chainMap_comp_totalMap (.merge i h₀ h₁ (.nil _))
-
-/-- The face map of `W` that adds the vertex `v` to `s`, followed by the total map along the
-enlarged stratum, is the total map along `s`. -/
-@[reassoc (attr := simp)]
-theorem addVertexMap_comp_totalMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
-    W.addVertexMap s hv ≫ W.totalMap (s.addVertex hv) = W.totalMap s := by
-  simpa only [chainMap_addVertex, chainMap_nil, Category.comp_id] using
-    W.chainMap_comp_totalMap (.addVertex hv (.nil _))
-
-/-- On the top stratum, the total map is the identification `FlowModule.totalObjTopIso` of the
-object along the top stratum with `W.obj t`. -/
-@[simp]
-theorem totalMap_top : W.totalMap (top t) = (W.totalObjTopIso t).hom := by
-  rw [← W.totalMap_eq (.nil _), chainMap_nil, Category.id_comp]
-
 /-! ### The maps between strata -/
 
 /-- The map of a flow module `W` between two strata `s ≤ s'` of `t`: the map of `W` along a
@@ -193,22 +145,6 @@ theorem stratumMap_trans {s s' s'' : Stratum t} (h : s ≤ s') (h' : s' ≤ s'')
   rw [← W.chainMap_eq_stratumMap c, ← W.chainMap_eq_stratumMap c',
     ← W.chainMap_eq_stratumMap (c.append c'), chainMap_append]
 
-/-- The map of `W` from `s` to `s'`, followed by the total map along `s'`, is the total map
-along `s`. -/
-@[reassoc (attr := simp)]
-theorem stratumMap_comp_totalMap {s s' : Stratum t} (h : s ≤ s') :
-    W.stratumMap h ≫ W.totalMap s' = W.totalMap s := by
-  obtain ⟨c⟩ := nonempty_chain_iff_le.2 h
-  rw [← W.chainMap_eq_stratumMap c, chainMap_comp_totalMap]
-
-/-- The map of `W` from `s` to the top stratum, followed by `FlowModule.totalObjTopIso`, is the
-total map along `s`. -/
-@[reassoc (attr := simp)]
-theorem stratumMap_comp_totalObjTopIso_hom {s : Stratum t} (h : s ≤ top t) :
-    W.stratumMap h ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
-  obtain ⟨c⟩ := nonempty_chain_iff_le.2 h
-  rw [← W.chainMap_eq_stratumMap c, totalMap_eq]
-
 variable (t) in
 /-- The objects of a flow module `W` along the strata of a triple `t`, as a functor on the
 poset of strata: it sends a stratum `s` to `W.totalObj s`, and `s ≤ s'` to
@@ -217,6 +153,64 @@ poset of strata: it sends a stratum `s` to `W.totalObj s`, and `s ≤ s'` to
 noncomputable def totalObjFunctor : Stratum t ⥤ C where
   obj s := W.totalObj s
   map f := W.stratumMap (leOfHom f)
+
+/-! ### The total map along a stratum -/
+
+/-- The total map of a flow module `W` along a stratum `s` of `t`: the map `FlowModule.stratumMap`
+from `s` to the top stratum, followed by the identification `FlowModule.totalObjTopIso` of the
+object along the top stratum with `W.obj t`. It is the map along any chain of merges and added
+vertices from `s` to the top stratum, followed by that identification
+(`FlowModule.totalMap_eq`). -/
+noncomputable def totalMap (s : Stratum t) : W.totalObj s ⟶ W.obj t :=
+  W.stratumMap s.le_top ≫ (W.totalObjTopIso t).hom
+
+theorem totalMap_def (s : Stratum t) :
+    W.totalMap s = W.stratumMap s.le_top ≫ (W.totalObjTopIso t).hom :=
+  (rfl)
+
+/-- The full coherence of a flow module: for every chain `c` from a stratum `s` to the top
+stratum, the map of `W` along `c`, followed by `FlowModule.totalObjTopIso`, is the total map
+along `s`. Such a chain composes, in some order, the `m - 1` product maps that merge the `m`
+factors of `s` into one and the `n - ℓ` face maps that add the vertices of `t` that `s` lacks;
+so all these composites agree [Pardon2016, Definition 7.1.4]. -/
+@[reassoc (attr := simp)]
+theorem totalMap_eq {s : Stratum t} (c : Chain s (top t)) :
+    W.chainMap c ≫ (W.totalObjTopIso t).hom = W.totalMap s := by
+  rw [W.chainMap_eq_stratumMap c, totalMap_def]
+
+/-- The map of `W` from `s` to `s'`, followed by the total map along `s'`, is the total map
+along `s`. -/
+@[reassoc (attr := simp)]
+theorem stratumMap_comp_totalMap {s s' : Stratum t} (h : s ≤ s') :
+    W.stratumMap h ≫ W.totalMap s' = W.totalMap s := by
+  rw [totalMap_def, totalMap_def, stratumMap_trans_assoc]
+
+/-- The map of `W` along a chain from `s` to `s'`, followed by the total map along `s'`, is the
+total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem chainMap_comp_totalMap {s s' : Stratum t} (c : Chain s s') :
+    W.chainMap c ≫ W.totalMap s' = W.totalMap s := by
+  rw [W.chainMap_eq_stratumMap c, stratumMap_comp_totalMap]
+
+/-- The product map of `W` that merges the factors `i - 1` and `i` of `s`, followed by the
+total map along the merged stratum, is the total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem mergeMap_comp_totalMap (s : Stratum t) (i : ℕ) (h₀ : 0 < i) (h₁ : i < s.m) :
+    W.mergeMap s i h₀ h₁ ≫ W.totalMap (s.merge i h₀ h₁) = W.totalMap s := by
+  rw [← stratumMap_merge, stratumMap_comp_totalMap]
+
+/-- The face map of `W` that adds the vertex `v` to `s`, followed by the total map along the
+enlarged stratum, is the total map along `s`. -/
+@[reassoc (attr := simp)]
+theorem addVertexMap_comp_totalMap (s : Stratum t) {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) :
+    W.addVertexMap s hv ≫ W.totalMap (s.addVertex hv) = W.totalMap s := by
+  rw [← stratumMap_addVertex, stratumMap_comp_totalMap]
+
+/-- On the top stratum, the total map is the identification `FlowModule.totalObjTopIso` of the
+object along the top stratum with `W.obj t`. -/
+@[simp]
+theorem totalMap_top : W.totalMap (top t) = (W.totalObjTopIso t).hom := by
+  rw [totalMap_def, stratumMap_refl, Category.id_comp]
 
 end FlowModule
 
