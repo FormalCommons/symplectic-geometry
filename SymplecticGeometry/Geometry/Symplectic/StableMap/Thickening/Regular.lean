@@ -476,10 +476,9 @@ theorem contMDiffOn_continuousLinearMapAt_comp_pullbackIsoDeriv
   refine ((TauCeti.Manifold.contMDiffAt_mvfderiv_of_contMDiffAt_uncurry hG
     (by simp)).congr_of_eventuallyEq (.of_forall fun q ↦ ?_)).contMDiffWithinAt
   -- The differential of `G q` is that of the pullback followed by the trivialization at `q`.
-  -- The goal's right side is `mvfderiv`, which is `mfderiv` followed by the identity
-  -- `NormedSpace.fromTangentSpace`; no lemma states this, so `exact` sees through it.
-  exact ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).hasMFDerivAt.comp c
-    ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp)).hasMFDerivAt).mfderiv.symm
+  -- The `mfderiv` in `pullbackIsoDeriv` unfolds here to `mvfderiv`, its value in `ℂ →L[ℝ] F`.
+  exact ((ContinuousLinearMap.compL ℝ ℂ F F (T.continuousLinearMapAt ℝ q)).mvfderiv_comp
+    ((α.contMDiff_pullback_iso e w z q).mdifferentiableAt (by simp))).symm
 
 /-- **The antilinear part of the derivative of the pullback along an unfolding is smooth in the
 target point.** For a point `z` of the normalization of the curve over `b` and a direction `v` of
