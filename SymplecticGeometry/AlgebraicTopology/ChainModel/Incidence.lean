@@ -116,7 +116,7 @@ private theorem toFinsetFinsupp_incidenceChain (hdim : X.dim s = X.dim t + 1)
 private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orientation s) :
     incidenceChain hdim z ∈ X.orientation t := by
   classical
-  have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.2)
+  have hz := mem_relativeTopCycles_iff_toFinsetFinsupp.mp ((orientation_def s).le z.property)
   rw [orientation_def, mem_relativeTopCycles_iff_toFinsetFinsupp]
   refine ⟨fun σ hσ => ?_, fun ρ hρ => ?_⟩
   · rw [toFinsetFinsupp_incidenceChain, boundaryRestrict_apply, Finsupp.support_filter,
@@ -127,7 +127,7 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
     · exact ((X.subcomplex t).isRelLowerSet_faces h).1
     · exact singleton_nonempty v
   rw [toFinsetFinsupp_incidenceChain, boundaryRestrict_apply] at hρ
-  set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.1)
+  set F := IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)
   -- `ρ` is a face of `t`, since it lies in a face of `t`.
   have hρt : ρ ∈ X.subcomplex t := by
     by_contra hρt
@@ -219,15 +219,15 @@ private theorem bijective_incidenceHom (hts : t < s) (hdim : X.dim s = X.dim t +
     rw [← hgen, h0, Submodule.span_singleton_eq_bot.mpr rfl, finrank_bot] at this
     exact zero_ne_one this
   refine ⟨(injective_iff_map_eq_zero _).mpr fun x hx => ?_, fun y => ?_⟩
-  · have hx' : x.1 ∈ Submodule.span ℤ {e} := by rw [hspan]; exact x.2
+  · have hx' : x.val ∈ Submodule.span ℤ {e} := by rw [hspan]; exact x.property
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hx'
     obtain rfl : x = c • ⟨e, heo⟩ := Subtype.ext hc.symm
     have hc0 : c • incidenceChain hdim ⟨e, heo⟩ = 0 := by
       rw [← map_smul]
       exact congrArg Subtype.val hx
     rw [(smul_eq_zero.mp hc0).resolve_right hne, zero_smul]
-  · have hy : y.1 ∈ Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} := by
-      rw [hgen]; exact y.2
+  · have hy : y.val ∈ Submodule.span ℤ {incidenceChain hdim ⟨e, heo⟩} := by
+      rw [hgen]; exact y.property
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hy
     exact ⟨c • ⟨e, heo⟩, Subtype.ext (by rw [map_smul]; exact hc)⟩
 
@@ -245,8 +245,8 @@ open Classical in
 face operator applied to the function of `z`, restricted to the faces of the subcomplex of `t`. -/
 theorem toFinsetFinsupp_incidence (hts : t < s) (hdim : X.dim s = X.dim t + 1)
     (z : X.orientation s) :
-    toFinsetFinsupp ℤ (X.dim t) (X.incidence hts hdim z).1 =
-      (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.1)).filter
+    toFinsetFinsupp ℤ (X.dim t) (X.incidence hts hdim z).val =
+      (IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val)).filter
         (· ∈ X.subcomplex t) :=
   toFinsetFinsupp_incidenceChain hdim z
 
@@ -256,9 +256,9 @@ of its vertex set in the boundary of `z`, computed by the face operator, if `τ`
 subcomplex of `t`, and `0` otherwise. -/
 theorem incidence_apply (hts : t < s) (hdim : X.dim s = X.dim t + 1) (z : X.orientation s)
     (τ : RealizationCell (addSingletons X.triangulation.ι (X.subcomplex t)) (X.dim t)) :
-    (X.incidence hts hdim z).1 τ =
+    (X.incidence hts hdim z).val τ =
       if τ.val.val ∈ X.subcomplex t then
-        IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.1) τ.val.val
+        IntervalDiagram.flagFaceSum (toFinsetFinsupp ℤ (X.dim s) z.val) τ.val.val
       else 0 := by
   rw [← toFinsetFinsupp_apply_val, toFinsetFinsupp_incidence, Finsupp.filter_apply]
 
@@ -272,7 +272,7 @@ theorem simplex_incidence {n : ℕ} {V W : (simplex n).Idx} (hVW : V < W)
     ((simplex n).incidence hVW hdim
         ⟨Finsupp.single (simplexTopCell (k := (simplex n).dim W)
           (Nat.sub_add_cancel W.property.card_pos).symm) 1,
-          (simplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).1 =
+          (simplex_orientation W).ge (Submodule.mem_span_singleton_self _)⟩).val =
       (-1 : ℤ) ^ #{j ∈ W.val | j < v} • Finsupp.single (simplexTopCell (k := (simplex n).dim V)
         (Nat.sub_add_cancel V.property.card_pos).symm) 1 := by
   classical
@@ -297,7 +297,7 @@ theorem simplex_incidence {n : ℕ} {V W : (simplex n).Idx} (hVW : V < W)
   split_ifs with hρV
   · rw [IntervalDiagram.flagFaceSum_single_of_two_le hWcard, smul_apply, sum_apply,
       sum_eq_zero, smul_zero]
-    intro w hw
+    intro w _
     rw [smul_apply, Finsupp.single_eq_of_ne, smul_zero]
     rintro rfl
     rcases eq_or_ne w v with rfl | hwv
