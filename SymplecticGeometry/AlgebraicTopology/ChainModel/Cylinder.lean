@@ -639,6 +639,32 @@ theorem cylinder_not_atOne_le_atZero {σ : Face X.triangulation.K} {t : X.Idx} :
   id
 
 @[simp]
+theorem cylinder_interval_lt_interval_iff {s t : X.Idx} :
+    @LT.lt X.cylinder.Idx _ (interval s) (interval t) ↔ s < t :=
+  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp [lt_iff_le_not_ge])
+
+@[simp]
+theorem cylinder_atZero_lt_interval_iff {s t : X.Idx} :
+    @LT.lt X.cylinder.Idx _ (atZero s) (interval t) ↔ s ≤ t :=
+  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp)
+
+@[simp]
+theorem cylinder_atZero_lt_atZero_iff {s t : X.Idx} :
+    @LT.lt X.cylinder.Idx _ (atZero s) (atZero t) ↔ s < t :=
+  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp [lt_iff_le_not_ge])
+
+@[simp]
+theorem cylinder_atOne_lt_interval_iff {σ : Face X.triangulation.K} {t : X.Idx} :
+    @LT.lt X.cylinder.Idx _ (atOne σ) (interval t) ↔ σ.val ∈ X.subcomplex t :=
+  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans (by simp)
+
+@[simp]
+theorem cylinder_atOne_lt_atOne_iff {σ τ : Face X.triangulation.K} :
+    @LT.lt X.cylinder.Idx _ (atOne σ) (atOne τ) ↔ σ.val ⊂ τ.val :=
+  (lt_iff_le_not_ge (α := X.cylinder.Idx)).trans <| by
+    rw [cylinder_atOne_le_atOne_iff, cylinder_atOne_le_atOne_iff, ← Finset.ssubset_def]
+
+@[simp]
 theorem cylinder_interval_inj {s t : X.Idx} :
     @Eq X.cylinder.Idx (interval s) (interval t) ↔ s = t :=
   ⟨interval.inj, congrArg _⟩
@@ -652,36 +678,6 @@ theorem cylinder_atZero_inj {s t : X.Idx} :
 theorem cylinder_atOne_inj {σ τ : Face X.triangulation.K} :
     @Eq X.cylinder.Idx (atOne σ) (atOne τ) ↔ σ = τ :=
   ⟨atOne.inj, congrArg _⟩
-
-@[simp]
-theorem cylinder_interval_ne_atZero {s t : X.Idx} :
-    ¬@Eq X.cylinder.Idx (interval s) (atZero t) :=
-  nofun
-
-@[simp]
-theorem cylinder_atZero_ne_interval {s t : X.Idx} :
-    ¬@Eq X.cylinder.Idx (atZero s) (interval t) :=
-  nofun
-
-@[simp]
-theorem cylinder_interval_ne_atOne {s : X.Idx} {τ : Face X.triangulation.K} :
-    ¬@Eq X.cylinder.Idx (interval s) (atOne τ) :=
-  nofun
-
-@[simp]
-theorem cylinder_atOne_ne_interval {σ : Face X.triangulation.K} {t : X.Idx} :
-    ¬@Eq X.cylinder.Idx (atOne σ) (interval t) :=
-  nofun
-
-@[simp]
-theorem cylinder_atZero_ne_atOne {s : X.Idx} {τ : Face X.triangulation.K} :
-    ¬@Eq X.cylinder.Idx (atZero s) (atOne τ) :=
-  nofun
-
-@[simp]
-theorem cylinder_atOne_ne_atZero {σ : Face X.triangulation.K} {t : X.Idx} :
-    ¬@Eq X.cylinder.Idx (atOne σ) (atZero t) :=
-  nofun
 
 /-- The subcomplexes of the strata of the cylinder of a cell are given by `cylinderSubcomplex`. -/
 theorem cylinder_subcomplex (c : X.cylinder.Idx) :
@@ -888,6 +884,14 @@ example (x : X) (s : X.Idx) :
 example (x : X) (σ : Face X.triangulation.K) :
     X.cylinder.stratum (X.cylinderAtOne x) ≤ (atOne σ : X.CylinderIdx) ↔
       (X.triangulation.e.symm x).val.support ⊆ σ.val := by
+  simp
+
+example (x : X) (s : X.Idx) :
+    X.cylinder.stratum (X.cylinderAtZero x) < (interval s : X.CylinderIdx) ↔ X.stratum x ≤ s := by
+  simp
+
+example (x : X) (s : X.Idx) :
+    X.cylinder.stratum (X.cylinderAtZero x) < (atZero s : X.CylinderIdx) ↔ X.stratum x < s := by
   simp
 
 example (x : X) (s : X.Idx) :
