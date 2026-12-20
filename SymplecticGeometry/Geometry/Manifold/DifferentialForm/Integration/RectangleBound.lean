@@ -28,7 +28,10 @@ so a bound `B` exists on each compact subset of the target, by
 
 Finally, the integral over a strip `[[a, b]] × [[τ 0, τ n]]` is the sum of the integrals over the
 strips `[[a, b]] × [[τ k, τ (k + 1)]]`. This sums Tau Ceti's
-`TauCeti.rectangleIntegral_add_adjacent_snd` over a subdivision.
+`TauCeti.rectangleIntegral_add_adjacent_snd` over a subdivision. For a map that is periodic in the
+second variable, Tau Ceti's `TauCeti.rectangleIntegral_comp_add_snd_of_periodic` moves the integral
+over one period to any other period, so it is the sum over the strips of a subdivision of any
+period.
 
 The estimate adapts the last step of Tau Ceti's collar estimate `norm_rectangleIntegral_blend_le`,
 with its helpers `chartForm` and `norm_chartForm_apply_le`, all private in
@@ -43,6 +46,8 @@ that is differentiable where `g` takes its values.
   inverse of an extended chart, for a map with values in the interior of its target.
 * `TauCeti.sum_rectangleIntegral_adjacent_snd`: additivity over a subdivision of the second
   variable.
+* `TauCeti.rectangleIntegral_eq_sum_of_periodic`: for a map periodic in the second variable, the
+  integral over one period as a sum over the strips of a subdivision of a period.
 -/
 
 public section
@@ -143,6 +148,31 @@ theorem sum_rectangleIntegral_adjacent_snd [IsManifold I 1 M] {φ : RoughForm I 
   | succ n ih =>
     rw [Finset.sum_range_succ, ih]
     exact rectangleIntegral_add_adjacent_snd hφ hu (a, τ 0) (b, τ (n + 1)) (τ n)
+
+/-- **The integral over one period as a sum over strips.** Let `u : ℝ × ℝ → M` be a `C¹` map of
+period `T` in its second variable, and let `τ : Fin (n + 1) → ℝ` satisfy
+`τ (Fin.last n) = τ 0 + T`. Then, for every `c`, the integral of `φ` over `u` on
+`[[a, b]] × [[c, c + T]]` is the sum of its integrals on the strips
+`[[a, b]] × [[τ i, τ (i + 1)]]`. -/
+theorem rectangleIntegral_eq_sum_of_periodic [IsManifold I 1 M] {φ : RoughForm I M F 2}
+    (hφ : IsSmoothForm I 0 φ) {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I 1 u) {T : ℝ}
+    (hT : ∀ z : ℝ × ℝ, u (z.1, z.2 + T) = u z) {n : ℕ} {τ : Fin (n + 1) → ℝ}
+    (hl : τ (Fin.last n) = τ 0 + T) (a b c : ℝ) :
+    rectangleIntegral φ u (a, c) (b, c + T) =
+      ∑ i : Fin n, rectangleIntegral φ u (a, τ i.castSucc) (b, τ i.succ) := by
+  have hmd : MDifferentiable 𝓘(ℝ, ℝ × ℝ) I u := hu.mdifferentiable one_ne_zero
+  -- By periodicity, the integral over `[[c, c + T]]` is that over `[[τ 0, τ 0 + T]]`.
+  have hrot := rectangleIntegral_comp_add_snd_of_periodic φ hmd hT (τ 0 - c) a b c
+  rw [rectangleIntegral_comp_add_right φ hmd] at hrot
+  -- Extend `τ` to `ℕ`, constant after `n`, to apply `sum_rectangleIntegral_adjacent_snd`.
+  have hadd := sum_rectangleIntegral_adjacent_snd hφ hu a b (fun k ↦ τ ⟨min k n, by omega⟩) n
+  rw [← Fin.sum_univ_eq_sum_range] at hadd
+  have h0 : c + (τ 0 - c) = τ 0 := by ring
+  have h1 : c + T + (τ 0 - c) = τ (Fin.last n) := by rw [hl]; ring
+  rw [← hrot, Prod.mk_add_mk, Prod.mk_add_mk, add_zero, add_zero, h0, h1]
+  convert hadd.symm using 4 <;> first
+    | exact Fin.ext (by simp)
+    | exact congrArg τ (Fin.ext (by simp))
 
 end TauCeti
 

@@ -231,8 +231,7 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   rcases le_or_gt (t - s) 1 with hts | hts
   · -- Short steps: the graph of exits at time `s`.
     obtain ⟨g, horb, hlip, hsup⟩ := hT₁ g₀ hg₀ hg₀r s hsT.1
-    have hgraph := image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0
-      fun z hz ↦ mem_boxExits.2 (horb z hz)
+    have hgraph := image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0 horb
     have hexit : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
         (∀ u ∈ Icc 0 s, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
           (Φ s (g₀ w, w)).1 = g (Φ s (g₀ w, w)).2 := fun w hw hseg ↦ by
