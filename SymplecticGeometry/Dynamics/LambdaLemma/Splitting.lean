@@ -12,6 +12,7 @@ import Mathlib.LinearAlgebra.Projection
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # A map at a hyperbolic fixed point, read on the factors of a projection
@@ -111,7 +112,7 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
   -- The splitting of `V` into the range and the kernel of `P`.
   let j :=
     (Submodule.prodEquivOfIsCompl _ _
-      (LinearMap.IsIdempotentElem.isCompl hP')).toContinuousLinearEquiv
+      (ContinuousLinearMap.IsIdempotentElem.isCompl hP)).toContinuousLinearEquiv
   have hj (p : P.range × P.ker) : j p = (p.1 : V) + p.2 := rfl
   have hjs (w : V) : j.symm w = (⟨P w, ⟨w, rfl⟩⟩, ⟨w - P w, by simp [hPP]⟩) :=
     j.symm_apply_eq.2 (by rw [hj, add_sub_cancel])
