@@ -95,8 +95,9 @@ is the tensor product of `F` with the dual of `L`, sectionwise, by Mathlib's `du
   (`EquivariantStructure.pullbackAction_hom_app_germ_stalkPullbackIso_hom`): there `g` acts
   through the equivariant structure of `F`.
 * `SymplecticGeometry.EquivariantStructure.pullback`: for a group `G`, the equivariant structure
-  of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`
-  (`EquivariantStructure.pullback_iso_inv`) and is the action of `g⁻¹` on sections
+  of `f^* F`, whose isomorphism of `g` has inverse `pullbackAction`, read through
+  `TopCat.Sheaf.pushforwardObjIso` (`EquivariantStructure.pullback_iso_inv`), and is the action
+  of `g⁻¹` on sections
   (`EquivariantStructure.pullback_iso_hom_app`).
 * `SymplecticGeometry.EquivariantStructure.restrict`: the restriction of an equivariant sheaf to
   a subset that each `ρ g` maps into itself, for the restricted action `TopCat.restrictAction`
@@ -120,10 +121,13 @@ adapt `ModuleCat.invariantsCone` and `ModuleCat.isLimitInvariantsCone` of Tau Ce
 `TauCeti/Algebra/Category/ModuleCat/Invariants.lean` from modules to sheaves of modules, with the
 same steps.
 
-In the pullback, the objects of a composite of components are often written both through
-`Presheaf.pushforward` and through preimages of opens, which `rw` and `simp` do not identify;
-restrictions along two equalities of opens are then cancelled with
-`TopCat.Presheaf.map_comp_map_eq_id`, applied as a term.
+The sections of a sheaf pushforward `σ(g)_* f^* F` over `V` are those of `f^* F` over
+`σ(g)⁻¹ V` only after unfolding `TopCat.Sheaf.pushforward`. So the components of `pullbackAction`
+are composed with the identification `TopCat.Sheaf.pushforwardObjObjIso` in the statements about
+them, and `pullbackIso` reads `pullbackAction` through `TopCat.Sheaf.pushforwardObjIso`; then
+every statement and every goal of the proofs typechecks without unfolding. The morphisms of
+sheaves between pushforwards that the proofs compare with `pullbackAction` are built from their
+components in the same way.
 
 ## References
 
@@ -151,6 +155,20 @@ that statements that mix them typecheck without unfolding `TopCat.Sheaf.pushforw
 def pushforwardObjObjIso (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
     ((pushforward C f).obj F).obj.obj (op U) ≅ F.obj.obj (op ((Opens.map f).obj U)) :=
   Iso.refl _
+
+/-- The underlying presheaf of the pushforward `f_* F` of a sheaf is the pushforward of the
+underlying presheaf of `F`. The two are equal by definition; the isomorphism names the
+identification, so that a morphism into the sheaf `f_* F` can be composed into a morphism of
+presheaves into `f_* F.obj` without unfolding `TopCat.Sheaf.pushforward`. -/
+def pushforwardObjIso (f : X ⟶ Y) (F : X.Sheaf C) :
+    ((pushforward C f).obj F).obj ≅ (Presheaf.pushforward C f).obj F.obj :=
+  Iso.refl _
+
+/-- On sections over `U`, the identification `TopCat.Sheaf.pushforwardObjIso` is
+`TopCat.Sheaf.pushforwardObjObjIso`. -/
+theorem pushforwardObjIso_hom_app (f : X ⟶ Y) (F : X.Sheaf C) (U : Opens Y) :
+    (pushforwardObjIso f F).hom.app (op U) = (pushforwardObjObjIso f F U).hom :=
+  (rfl)
 
 /-- The identification of the sections of `f_* F` over `U` with those of `F` over `f⁻¹ U` is
 natural: it takes the restriction maps of `f_* F` to those of `F`. -/
@@ -827,6 +845,7 @@ theorem pullbackAction_hom_app_of_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
 /-- The action of `g * h` on the pullback, on sections over `V`, is that of `g` over `V` followed by
 that of `h` over `σ(g)⁻¹ V`, each read through `TopCat.Sheaf.pushforwardObjObjIso`, and the
 restriction along `σ(h)⁻¹ (σ(g)⁻¹ V) = σ(g h)⁻¹ V`. -/
+@[reassoc]
 theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h : G)
     (V : Opens X) :
     (e.pullbackAction f hf (g * h)).hom.app (op V) ≫
@@ -851,8 +870,7 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
           rw [← cancel_mono (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ W'.unop).hom]
           simp only [Category.assoc, Sheaf.pushforwardObjObjIso_hom_naturality,
             Sheaf.pushforwardObjObjIso_hom_naturality_assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc,
-            Category.comp_id,
-            ← Functor.map_comp]
+            Category.comp_id, ← Functor.map_comp]
           exact congrArg (_ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _)) }
   have hγ_app (W : (Opens X)ᵒᵖ) : γ.hom.app W ≫
       (Sheaf.pushforwardObjObjIso (actionHom σ (g * h)) _ W.unop).hom =
@@ -860,6 +878,7 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
           (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom ≫
           ((Sheaf.pullback A f).obj F).obj.map
             (eqToHom (congrArg op (map_actionHom_mul_obj σ g h W.unop).symm)) := by
+    -- the components of `γ` are those of its underlying morphism of presheaves
     simp only [γ, ObjectProperty.homMk_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have hcomp : e.pullbackAction f hf (g * h) =
       e.pullbackAction f hf g ≫
@@ -873,12 +892,12 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     simp only [Category.assoc]
     rw [hγ_app, Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc,
       pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
-      pullbackPushforwardUnit_app_comp_pullbackAction_app, iso_mul_inv_app_assoc]
-    rw [(e.pullbackAction f hf h).hom.naturality_assoc,
+      pullbackPushforwardUnit_app_comp_pullbackAction_app, iso_mul_inv_app_assoc,
+      (e.pullbackAction f hf h).hom.naturality_assoc,
       Sheaf.pushforwardObjObjIso_hom_naturality_assoc]
+    -- the naturality square names the open `f⁻¹ (ρ(g)⁻¹ U)` as `(Opens.map f).op.obj _`
     simp only [Functor.op_obj, Opposite.unop_op]
-    rw [
-      pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
+    rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc,
       (Sheaf.pullbackPushforwardUnit f F).naturality_assoc, Presheaf.pushforward_obj_map]
     simp only [← Functor.map_comp]
     exact congrArg (_ ≫ _ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _))
@@ -886,34 +905,40 @@ theorem pullbackAction_mul_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g h 
     NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc, hγ_app,
     Sheaf.pushforward_map_hom_app_comp_pushforwardObjObjIso_hom_assoc]
 
-/-- For `g * h = 1`, the action of `g` followed by that of `h` identifies the sections of the
-pullback over `V` with those over `σ(h)⁻¹ (σ(g)⁻¹ V) = V`. -/
+/-- For `g * h = 1`, the action of `g` followed by that of `h`, each read through
+`TopCat.Sheaf.pushforwardObjObjIso`, is the restriction of the sections of the pullback over `V`
+to those over `σ(h)⁻¹ (σ(g)⁻¹ V) = V`. -/
+@[reassoc]
 theorem pullbackAction_hom_app_comp_hom_app_of_mul_eq_one (hf : ∀ g x, f (σ g x) = ρ g (f x))
     {g h : G} (hgh : g * h = 1) (V : Opens X) :
     (e.pullbackAction f hf g).hom.app (op V) ≫
-      (e.pullbackAction f hf h).hom.app (op ((Opens.map (actionHom σ g)).obj V)) =
-      ((Sheaf.pullback A f).obj F).obj.map (eqToHom (congrArg op (by
-        rw [← Opens.map_comp_obj, ← actionHom_mul, hgh, actionHom_one]; rfl))) := by
-  have h1 := e.pullbackAction_mul_hom_app f hf g h V
-  rw [e.pullbackAction_hom_app_of_eq_one f hf hgh] at h1
-  simpa [eqToHom_map] using
-    h1.symm =≫ ((Sheaf.pullback A f).obj F).obj.map
-      (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V)))
+      (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom ≫
+      (e.pullbackAction f hf h).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
+      (Sheaf.pushforwardObjObjIso (actionHom σ h) _ _).hom =
+      ((Sheaf.pullback A f).obj F).obj.map (eqToHom (congrArg op
+        ((map_actionHom_obj_of_eq_one σ (by rw [hgh, map_one]) V).symm.trans
+          (map_actionHom_mul_obj σ g h V)))) := by
+  rw [← cancel_mono (((Sheaf.pullback A f).obj F).obj.map
+      (eqToHom (congrArg op (map_actionHom_mul_obj σ g h V).symm))),
+    Category.assoc, Category.assoc, Category.assoc, ← e.pullbackAction_mul_hom_app f hf g h V,
+    e.pullbackAction_hom_app_of_eq_one f hf hgh, ← Functor.map_comp]
+  exact congrArg _ (Subsingleton.elim _ _)
 
 /-- On germs, `g` acts on the pullback through `e`: for a section `s` of `F` over `U` and a point
 `x` with `σ g x ∈ f⁻¹ U`, the germ at `x` of the image under `pullbackAction` of the pullback of
-`s`, read in the stalk of `F` at `f x` through `TopCat.Sheaf.stalkPullbackIso`, is the germ at
-`f x` of the image of `s` under the inverse of the isomorphism of `g` of `e`. -/
+`s`, read as a section over `σ(g)⁻¹ (f⁻¹ U)` through `TopCat.Sheaf.pushforwardObjObjIso` and in
+the stalk of `F` at `f x` through `TopCat.Sheaf.stalkPullbackIso`, is the germ at `f x` of the
+image of `s` under the inverse of the isomorphism of `g` of `e`. -/
 theorem pullbackAction_hom_app_germ_stalkPullbackIso_hom (hf : ∀ g x, f (σ g x) = ρ g (f x))
     (g : G) (U : Opens Y) (x : X)
     (hx : x ∈ (Opens.map (actionHom σ g)).obj ((Opens.map f).obj U)) :
     (Sheaf.pullbackPushforwardUnit f F).app (op U) ≫
       (e.pullbackAction f hf g).hom.app (op ((Opens.map f).obj U)) ≫
+        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ _).hom ≫
         ((Sheaf.pullback A f).obj F).presheaf.germ _ x hx ≫ (Sheaf.stalkPullbackIso f F x).hom =
       (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (f x)
         (by simpa [actionHom, ← hf] using hx) := by
-  -- the continuation `k` of the lemma is typed through the sheaf pushforward along `σ g`
-  erw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
+  rw [pullbackPushforwardUnit_app_comp_pullbackAction_app_assoc]
   -- the restriction followed by the germ is a germ, and its image in the stalk of `F` is a germ
   refine whisker_eq _ (Eq.trans ?_ (Sheaf.germ_stalkPullbackIso_hom f F x _
     (by rwa [map_map_actionHom_obj f hf])))
@@ -1033,52 +1058,57 @@ variable {σ : G →* (X ≃ₜ X)} {ρ : G →* (Y ≃ₜ Y)}
   {F : Y.Sheaf A} (e : EquivariantStructure ρ F) (f : X ⟶ Y)
 
 /-- The isomorphism `σ(g)_* f^* F ≅ f^* F` of the equivariant structure on the pullback: its
-inverse is `pullbackAction` of `g`, and its forward map is the pushforward along `σ g` of
-`pullbackAction` of `g⁻¹`, read through `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
+inverse is `pullbackAction` of `g`, read through `TopCat.Sheaf.pushforwardObjIso`, and on sections
+over `V` its forward map is `pullbackAction` of `g⁻¹` over `σ(g)⁻¹ V`, followed by the restriction
+along `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
 noncomputable def pullbackIso (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
     (Presheaf.pushforward A (actionHom σ g)).obj ((Sheaf.pullback A f).obj F).obj ≅
       ((Sheaf.pullback A f).obj F).obj where
-  hom := (Presheaf.pushforward A (actionHom σ g)).map (e.pullbackAction f hf g⁻¹).hom ≫
-    { app V := ((Sheaf.pullback A f).obj F).obj.map
-        (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V.unop)))
+  hom :=
+    { app V := (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V.unop)) ≫
+        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
+        ((Sheaf.pullback A f).obj F).obj.map
+          (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V.unop)))
       naturality V W i := by
-        simp only [Presheaf.pushforward_obj_obj, Presheaf.pushforward_obj_map,
-          Sheaf.pushforward_obj_val, ← Functor.map_comp]
-        rfl }
-  inv := (e.pullbackAction f hf g).hom
+        rw [Presheaf.pushforward_obj_map, (e.pullbackAction f hf g⁻¹).hom.naturality_assoc,
+          Sheaf.pushforwardObjObjIso_hom_naturality_assoc]
+        simp only [Category.assoc, ← Functor.map_comp]
+        exact congrArg (_ ≫ _ ≫ ·) (congrArg _ (Subsingleton.elim _ _)) }
+  inv := (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom
   hom_inv_id := by
     refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
-    have hφ := (e.pullbackAction f hf g).hom.naturality
-      (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V)))
-    -- the component over `V` of the pushforward along `σ g` is the component over `σ(g)⁻¹ V`;
-    -- stating it so lets the naturality square `hφ` apply
-    change ((e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-      ((Sheaf.pullback A f).obj F).obj.map
-        (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V)))) ≫
-      (e.pullbackAction f hf g).hom.app (op V) = 𝟙 _
-    refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hφ).trans
-      ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-        (pullbackAction_hom_app_comp_hom_app_of_mul_eq_one e f hf (inv_mul_cancel g) _)).trans ?_)))
+    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.id_app, Sheaf.pushforwardObjIso_hom_app]
+    simp only [Category.assoc]
+    rw [(e.pullbackAction f hf g).hom.naturality_assoc,
+      Sheaf.pushforwardObjObjIso_hom_naturality,
+      pullbackAction_hom_app_comp_hom_app_of_mul_eq_one_assoc e f hf (inv_mul_cancel g)]
     exact Presheaf.map_comp_map_eq_id _ _ _
   inv_hom_id := by
     refine NatTrans.ext (funext fun ⟨V⟩ ↦ ?_)
-    -- as in `hom_inv_id`, the component of the pushforward along `σ g` written out
-    change (e.pullbackAction f hf g).hom.app (op V) ≫
-      (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
-      ((Sheaf.pullback A f).obj F).obj.map
-        (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V))) = 𝟙 _
-    refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
-      (pullbackAction_hom_app_comp_hom_app_of_mul_eq_one e f hf (mul_inv_cancel g) _)).trans ?_)
+    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.id_app, Sheaf.pushforwardObjIso_hom_app]
+    simp only [Category.assoc]
+    rw [pullbackAction_hom_app_comp_hom_app_of_mul_eq_one_assoc e f hf (mul_inv_cancel g)]
     exact Presheaf.map_comp_map_eq_id _ _ _
 
 theorem pullbackIso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    (e.pullbackIso f hf g).inv = (e.pullbackAction f hf g).hom := (rfl)
+    (e.pullbackIso f hf g).inv =
+      (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom := (rfl)
+
+/-- On sections over `V`, the inverse of `pullbackIso` of `g` is the action of `g` over `V`,
+read through `TopCat.Sheaf.pushforwardObjObjIso`. -/
+@[reassoc]
+theorem pullbackIso_inv_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
+    (e.pullbackIso f hf g).inv.app (op V) =
+      (e.pullbackAction f hf g).hom.app (op V) ≫
+        (Sheaf.pushforwardObjObjIso (actionHom σ g) _ V).hom := (rfl)
 
 /-- On sections over `V`, the forward map of `pullbackIso` of `g` is the action of `g⁻¹` over
-`σ(g)⁻¹ V`, followed by the restriction along `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
+`σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along
+`σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
 theorem pullbackIso_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
     (e.pullbackIso f hf g).hom.app (op V) =
       (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
+        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
         ((Sheaf.pullback A f).obj F).obj.map
           (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V))) := (rfl)
 
@@ -1091,30 +1121,26 @@ noncomputable def pullback (hf : ∀ g x, f (σ g x) = ρ g (f x)) :
   mk' σ (e.pullbackIso f hf)
     (fun V ↦ by
       rw [← cancel_epi ((e.pullbackIso f hf 1).inv.app (op V)), Iso.inv_hom_id_app,
-        pullbackIso_inv, e.pullbackAction_hom_app_of_eq_one f hf rfl]
+        pullbackIso_inv_app, e.pullbackAction_hom_app_of_eq_one f hf rfl]
       exact (Presheaf.map_comp_map_eq_id _ _ _).symm)
     (fun g h V ↦ by
       rw [← cancel_epi ((e.pullbackIso f hf (g * h)).inv.app (op V)), Iso.inv_hom_id_app,
-        pullbackIso_inv, e.pullbackAction_mul_hom_app f hf g h V]
-      have hh := (e.pullbackIso f hf h).inv_hom_id_app (op ((Opens.map (actionHom σ g)).obj V))
-      have hg := (e.pullbackIso f hf g).inv_hom_id_app (op V)
-      rw [pullbackIso_inv] at hh hg
-      -- the objects of the composite are written both through pushforwards and through preimages,
-      -- so `rw` and `simp` do not see the cancellations; each step is applied as a term
-      refine (hg.symm.trans (whisker_eq _ ?_)).trans (Category.assoc _ _ _).symm
-      refine Eq.trans ?_ (Category.assoc _ _ _).symm
-      exact ((Category.assoc _ _ _).symm.trans ((hh =≫ _).trans (Category.id_comp _))).symm.trans
-        (whisker_eq _
-          (Presheaf.map_comp_map_eq_id_assoc ((Sheaf.pullback A f).obj F).obj _ _ _).symm))
+        pullbackIso_inv_app, Category.assoc, e.pullbackAction_mul_hom_app_assoc f hf g h V]
+      simp only [Presheaf.map_comp_map_eq_id_assoc]
+      rw [← pullbackIso_inv_app_assoc e f hf g, ← pullbackIso_inv_app_assoc e f hf h,
+        Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app])
 
 theorem pullback_iso_inv (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) :
-    ((e.pullback f hf).iso g).inv = (e.pullbackAction f hf g).hom := (rfl)
+    ((e.pullback f hf).iso g).inv =
+      (e.pullbackAction f hf g).hom ≫ (Sheaf.pushforwardObjIso (actionHom σ g) _).hom := (rfl)
 
 /-- On sections over `V`, the isomorphism of `g` of `pullback` is the action of `g⁻¹` over
-`σ(g)⁻¹ V`, followed by the restriction along `σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
+`σ(g)⁻¹ V`, read through `TopCat.Sheaf.pushforwardObjObjIso`, followed by the restriction along
+`σ(g⁻¹)⁻¹ (σ(g)⁻¹ V) = V`. -/
 theorem pullback_iso_hom_app (hf : ∀ g x, f (σ g x) = ρ g (f x)) (g : G) (V : Opens X) :
     ((e.pullback f hf).iso g).hom.app (op V) =
       (e.pullbackAction f hf g⁻¹).hom.app (op ((Opens.map (actionHom σ g)).obj V)) ≫
+        (Sheaf.pushforwardObjObjIso (actionHom σ g⁻¹) _ _).hom ≫
         ((Sheaf.pullback A f).obj F).obj.map
           (eqToHom (congrArg op (map_actionHom_inv_map_actionHom_obj σ g V))) := (rfl)
 
@@ -1133,7 +1159,8 @@ theorem restrict_def (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) :
 
 theorem restrict_iso_inv (Z : Set Y) (hZ : ∀ g, Set.MapsTo (ρ g) Z Z) (g : G) :
     ((e.restrict Z hZ).iso g).inv =
-      (e.pullbackAction _ (ofHom_subtypeVal_restrictAction ρ Z hZ) g).hom := (rfl)
+      (e.pullbackAction _ (ofHom_subtypeVal_restrictAction ρ Z hZ) g).hom ≫
+        (Sheaf.pushforwardObjIso (actionHom (restrictAction ρ Z hZ) g) _).hom := (rfl)
 
 /-- On stalks, `g` acts on the restriction of `F` to `Z` through `e`: for a section `s` of `F`
 over `U` and a point `z` of `Z` with `ρ g z ∈ U`, the germ at `z` of the image of the
@@ -1149,10 +1176,11 @@ theorem restrict_iso_inv_app_germ_stalkPullbackIso_hom (Z : Set Y)
           (op ((Opens.map (ofHom (ContinuousMap.subtypeVal Z))).obj U)) ≫
         ((Sheaf.pullback A (ofHom (ContinuousMap.subtypeVal Z))).obj F).presheaf.germ _ z hz ≫
           (Sheaf.stalkPullbackIso (ofHom (ContinuousMap.subtypeVal Z)) F z).hom =
-      (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U) (z : Y)
+      (e.iso g).inv.app (op U) ≫ F.presheaf.germ ((Opens.map (actionHom ρ g)).obj U)
+        (ofHom (ContinuousMap.subtypeVal Z) z)
         (by rw [← map_map_actionHom_obj _ (ofHom_subtypeVal_restrictAction ρ Z hZ)] at hz
             exact hz) := by
-  rw [restrict_iso_inv]
+  rw [restrict_iso_inv, NatTrans.comp_app, Sheaf.pushforwardObjIso_hom_app, Category.assoc]
   exact e.pullbackAction_hom_app_germ_stalkPullbackIso_hom _ _ g U z hz
 
 end EquivariantStructure
