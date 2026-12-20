@@ -81,20 +81,12 @@ namespace OrderedSimplicialChain
 
 section Supported
 
-variable (R : Type v) [Ring R]
+variable (R : Type v) [Semiring R]
 
 /-- The ordered simplicial `n`-chains of `K` supported on the cells that are faces of `M`. -/
 def supportedOn (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
     Submodule R (OrderedSimplicialChain K R n) :=
   Finsupp.supported R R {c | c.val.val ∈ M}
-
-omit [LinearOrder ι] in
-/-- The additive group of the chains supported on `M`, stated for this type so that instance
-search finds it: Mathlib's `Submodule.addCommGroup` is not found by unification on a submodule of
-`Finsupp`, and the quotients below need it. -/
-instance (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
-    AddCommGroup (supportedOn K R M n) :=
-  Submodule.addCommGroup _
 
 variable {K R}
 
@@ -130,6 +122,22 @@ omit [LinearOrder ι] in
 theorem supportedOn_eq_top {M : PreAbstractSimplicialComplex ι}
     (h : K.toPreAbstractSimplicialComplex ≤ M) (n : ℕ) : supportedOn K R M n = ⊤ :=
   eq_top_iff.mpr fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦ h c.val.property
+
+end Supported
+
+section Boundary
+
+variable (R : Type v) [Ring R]
+
+omit [LinearOrder ι] in
+/-- The additive group of the chains supported on `M`, stated for this type so that instance
+search finds it: Mathlib's `Submodule.addCommGroup` is not found by unification on a submodule of
+`Finsupp`, and the quotients below need it. -/
+instance (M : PreAbstractSimplicialComplex ι) (n : ℕ) :
+    AddCommGroup (supportedOn K R M n) :=
+  Submodule.addCommGroup _
+
+variable {K R}
 
 /-- The boundary of a chain supported on a family closed under nonempty subsets is supported on
 it. -/
@@ -193,7 +201,7 @@ theorem relativeBoundary_comp_relativeBoundary (M L : PreAbstractSimplicialCompl
     (supportedOn K R M n).subtype))
     (LinearMap.congr_fun (boundaryOn_comp_boundaryOn (K := K) (R := R) M n) x)
 
-end Supported
+end Boundary
 
 end OrderedSimplicialChain
 
