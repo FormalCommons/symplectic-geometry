@@ -43,7 +43,8 @@ dimension `dim t - 1`, shifted up by one, and computes this isomorphism on the c
   (`HomologicalComplex.homotopyCofiber.liftCycles_homologyπ_homologyIsoOfAcyclic_hom`).
 * `SymplecticGeometry.closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv`: the
   same identity, stated with the inverses of the two `stratifiedChainsHomologyIso`; the previous
-  one is derived from it.
+  one is derived from it. It is checked on classes, where it reduces to the chain-level formula
+  through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
 
 ## References
 
@@ -122,8 +123,8 @@ local notation "Klt" => stratifiedChainsDoubleComplex p (L.restrictPreimage (Iio
 `SymplecticGeometry.stratifiedChainsHomologyIso_hom_comp_closedStratumHomologyIso_hom`: the
 isomorphism `closedStratumChainsIsoHomotopyCofiber`, followed by the first component of the cone
 and by the projection of the stratified chains of `M^{<t}` onto the chains of the stratum of `p`
-in column `i`, is `(-1) ^ (i + j)` times the projection of the stratified chains of `M^{≤t}` onto
-the chains of the stratum of `p` in column `i + 1`, followed by `closedStratumPieceIso`. -/
+in column `i`, is the projection of the stratified chains of `M^{≤t}` onto the chains of the
+stratum of `p` in column `i + 1`, followed by `(-1) ^ (i + j)` times `closedStratumPieceIso`. -/
 private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
     (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j k n : ℕ) (hk : k + 1 = n) (hj : i + j = k) :
     (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f n ≫
@@ -138,20 +139,20 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
           biproduct.π (fun s : {s : Iio t // dim (s : S) = dim t - 1 - i} ↦
             stratumChains C ((Iio t).restrictPreimage σ) p (L.line s.val.val) s.val)
             ⟨⟨σ p, p.property⟩, by dsimp only; omega⟩).f j =
-      ((-1 : ℤ) ^ (i + j)) •
-        (((Kle).totalToExtendOfDToEqZero (i + 1)
+      ((Kle).totalToExtendOfDToEqZero (i + 1)
           (stratifiedChainsDoubleComplex_d_eq_zero (closedStratumPoint p)
             (L.restrictPreimage (Iic t)) (dim t) (h.restrictPreimage (IsLowerSet.Iic t))
             (by simp; omega))).f n ≫
-          (((Kle).X (i + 1)).extendXIso (ComplexShape.embeddingDownNatAdd (i + 1))
-            (by simp; omega)).hom ≫
-          ((stratifiedChainsDoubleComplexXIso (closedStratumPoint p) (L.restrictPreimage (Iic t))
-            (dim t) (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1)).hom ≫
-            biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - ↑(i + 1)} ↦
-              stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-                (L.line s.val.val) s.val)
-              ⟨⟨σ p, le_of_lt p.property⟩, by dsimp only; push_cast; omega⟩).f j ≫
-          (closedStratumPieceIso p L p.property).hom.f j) := by
+        (((Kle).X (i + 1)).extendXIso (ComplexShape.embeddingDownNatAdd (i + 1))
+          (by simp; omega)).hom ≫
+        ((stratifiedChainsDoubleComplexXIso (closedStratumPoint p) (L.restrictPreimage (Iic t))
+          (dim t) (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1)).hom ≫
+          biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - ↑(i + 1)} ↦
+            stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
+              (L.line s.val.val) s.val)
+            ⟨⟨σ p, le_of_lt p.property⟩, by dsimp only; push_cast; omega⟩).f j ≫
+        (((-1 : ℤ) ^ (i + j)) • (closedStratumPieceIso p L p.property).hom).f j := by
+  simp only [zsmul_f_apply, Preadditive.comp_zsmul]
   refine stratifiedChains_hom_ext _ _ _ _ fun s i₁ j₁ hs hn ↦ ?_
   rw [Preadditive.comp_zsmul]
   rcases i₁ with _ | i₁
@@ -200,60 +201,6 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
         comp_zero, smul_zero, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
           (show i₁ + 1 ≠ i + 1 by omega), zero_comp, smul_zero]
 
-/-- The homology form of `closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp`, with the
-inverses of `stratifiedChainsHomologyIso` written out by `stratifiedChainsHomologyIso_inv_eq` and
-the stratum of `p` written as `⟨σ p, _⟩`. -/
-private theorem closedStratumHomologyIso_hom_comp_homologyMap {i : ℕ}
-    (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
-    (homologyMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom (i + 1 + j) ≫
-        (homotopyCofiber.homologyIsoOfAcyclic _ (fun j ↦ ⟨j + 1, rfl⟩)
-          (acyclic_closedStratumBoundaryToPointCompl_target p h (L.line t)) (i + 1 + j) (i + j)
-          (by simp; omega)).hom) ≫
-        homologyMap ((Klt).totalToExtendOfDToEqZero i
-          (stratifiedChainsDoubleComplex_d_eq_zero p (L.restrictPreimage (Iio t)) (dim t - 1)
-            (h.restrictPreimage (IsLowerSet.Iio t)) (by simp; omega))) (i + j) ≫
-        (((Klt).X i).extendHomologyIso (ComplexShape.embeddingDownNatAdd i)
-          (by simp [add_comm])).hom ≫
-        homologyMap ((stratifiedChainsDoubleComplexXIso p (L.restrictPreimage (Iio t)) (dim t - 1)
-          (h.restrictPreimage (IsLowerSet.Iio t)) i).hom ≫
-          biproduct.π (fun s : {s : Iio t // dim (s : S) = dim t - 1 - i} ↦
-            stratumChains C ((Iio t).restrictPreimage σ) p (L.line s.val.val) s.val)
-            ⟨⟨σ p, p.property⟩, by dsimp only; omega⟩) j =
-      ((-1 : ℤ) ^ (i + j)) •
-        ((homologyMap ((Kle).totalToExtendOfDToEqZero (i + 1)
-          (stratifiedChainsDoubleComplex_d_eq_zero (closedStratumPoint p)
-            (L.restrictPreimage (Iic t)) (dim t) (h.restrictPreimage (IsLowerSet.Iic t))
-            (by simp; omega))) (i + 1 + j) ≫
-          (((Kle).X (i + 1)).extendHomologyIso (ComplexShape.embeddingDownNatAdd (i + 1))
-            (by simp; omega)).hom ≫
-          homologyMap ((stratifiedChainsDoubleComplexXIso (closedStratumPoint p)
-            (L.restrictPreimage (Iic t)) (dim t) (h.restrictPreimage (IsLowerSet.Iic t))
-            (i + 1)).hom ≫
-            biproduct.π (fun s : {s : Iic t // dim (s : S) = dim t - ↑(i + 1)} ↦
-              stratumChains C ((Iic t).restrictPreimage σ) (closedStratumPoint p)
-                (L.line s.val.val) s.val)
-              ⟨⟨σ p, le_of_lt p.property⟩, by dsimp only; push_cast; omega⟩) j) ≫
-          homologyMap (closedStratumPieceIso p L p.property).hom j) := by
-  have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom (i + 1 + j) =
-      (homotopyCofiber (closedStratumBoundaryToPointCompl p L h hM)).liftCycles
-        (iCycles _ _ ≫ (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f (i + 1 + j))
-        (i + j) (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ (by omega)))
-        (by rw [Category.assoc, Hom.comm, iCycles_d_assoc, zero_comp]) := by
-    rw [← cancel_mono (iCycles _ _), cyclesMap_i, liftCycles_i]
-  rw [← cancel_epi (homologyπ _ _), Preadditive.comp_zsmul, Category.assoc,
-    homologyπ_naturality_assoc, hc,
-    homotopyCofiber.liftCycles_homologyπ_homologyIsoOfAcyclic_hom_assoc _ _ _ _ _ _ _ rfl]
-  simp only [Category.assoc, homologyπ_naturality_assoc, homologyπ_extendHomologyIso_hom_assoc,
-    liftCycles_comp_cyclesMap_assoc, homologyπ_naturality]
-  simp only [← Category.assoc]
-  rw [← Preadditive.zsmul_comp]
-  congr 1
-  rw [← cancel_mono (iCycles _ _)]
-  simp only [Category.assoc, cyclesMap_i, liftCycles_i_assoc, extendCyclesIso_hom_iCycles_assoc,
-    Preadditive.zsmul_comp, cyclesMap_i_assoc]
-  rw [closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp p L h hM hi j (i + j) (i + 1 + j)
-    (by omega) rfl, Preadditive.comp_zsmul]
-
 /-- **The homology of a closed stratum against `stratifiedChainsHomologyIso`, inverse form.**
 Let `i` be such that `i + 1 = dim t - dim (σ p)`. Then `closedStratumHomologyIso` from degree
 `i + 1 + j` to degree `i + j`, followed by the inverse of `stratifiedChainsHomologyIso` for `M^{<t}`
@@ -273,9 +220,30 @@ theorem closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv {i : �
           (h.restrictPreimage (IsLowerSet.Iic t)) (i + 1) j
           (by rw [Set.restrictPreimage_coe]; push_cast; omega)).inv ≫
           homologyMap (closedStratumPieceIso p L p.property).hom j) := by
-  rw [closedStratumHomologyIso_hom, stratifiedChainsHomologyIso_inv_eq,
-    stratifiedChainsHomologyIso_inv_eq]
-  exact closedStratumHomologyIso_hom_comp_homologyMap p L h hM hi j
+  have hc : cyclesMap (closedStratumChainsIsoHomotopyCofiber p L h hM).hom (i + 1 + j) =
+      (homotopyCofiber (closedStratumBoundaryToPointCompl p L h hM)).liftCycles
+        (iCycles _ _ ≫ (closedStratumChainsIsoHomotopyCofiber p L h hM).hom.f (i + 1 + j))
+        (i + j) (ComplexShape.next_eq' _ (ComplexShape.down_mk _ _ (by omega)))
+        (by rw [Category.assoc, Hom.comm, iCycles_d_assoc, zero_comp]) := by
+    rw [← cancel_mono (iCycles _ _), cyclesMap_i, liftCycles_i]
+  refine (cancel_epi (homologyπ _ _)).1 ?_
+  rw [closedStratumHomologyIso_hom, Category.assoc, homologyπ_naturality_assoc, hc,
+    homotopyCofiber.liftCycles_homologyπ_homologyIsoOfAcyclic_hom_assoc _ _ _ _ _ _ _ rfl]
+  refine (comp_homologyπ_stratifiedChainsHomologyIso_inv (closedStratumPoint p)
+    (L.restrictPreimage (Iic t)) (dim t) p (L.restrictPreimage (Iio t)) (dim t - 1)
+    (h.restrictPreimage (IsLowerSet.Iic t)) (h.restrictPreimage (IsLowerSet.Iio t)) j
+    (by rw [Set.restrictPreimage_coe]; push_cast; omega) (by rw [Set.restrictPreimage_coe]; omega) _
+    (((-1 : ℤ) ^ (i + j)) • (closedStratumPieceIso p L p.property).hom) ?_).trans ?_
+  · simp only [Category.assoc, liftCycles_i_assoc]
+    -- `exact` rather than `rw`: the strata `(Iic t).restrictPreimage σ (closedStratumPoint p)` and
+    -- `(Iio t).restrictPreimage σ p` of the goal are `⟨σ p, _⟩` only by definition, inside the
+    -- types of the complexes.
+    exact congrArg (iCycles _ _ ≫ ·)
+      (closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp p L h hM hi j (i + j) (i + 1 + j)
+        (by omega) rfl)
+  · -- As above, the steps are applied as terms; `homologyMap` is `(homologyFunctor C _ j).map`.
+    exact congrArg (_ ≫ ·) ((congrArg (_ ≫ ·) ((homologyFunctor C _ j).map_zsmul)).trans
+      (Preadditive.comp_zsmul _ _ _))
 
 /-- **The homology of a closed stratum against `stratifiedChainsHomologyIso`** (Pardon,
 Example 6.2.1 and the proof of Proposition 6.2.3). Let `i` be such that `i + 1 = dim t - dim (σ p)`,

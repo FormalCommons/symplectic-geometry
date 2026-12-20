@@ -14,13 +14,13 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Boundary
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Category.ModuleCat.Colimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.Algebra.Homology.TopDegreeColimits
-import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
 /-!
@@ -31,7 +31,9 @@ triple `t`, the boundary colimit of `W` at `t` is the colimit of the objects `W.
 the strata `s` of `W` at `t` other than the top stratum, along the maps `FlowModule.stratumMap`
 between them [Pardon2016, §7.4]. The total maps
 `FlowModule.totalMap W s : W.totalObj s ⟶ W.obj t` are compatible with these maps, so they induce
-the boundary inclusion from the boundary colimit to `W.obj t`.
+the boundary inclusion from the boundary colimit to `W.obj t`. The boundary strata
+(`FlowModule.boundaryStrata`), and the order of factors `FlowModule.factorLT` along which the
+cofibrant replacement is built, are defined in `FlowCategory/Stratum/Boundary.lean`.
 
 For flow modules of cochain complexes of modules over a commutative ring, with `IsZero` as the
 predicate `empty`, a flow module is cofibrant [Pardon2016, §7.4] when every object is projective
@@ -40,8 +42,6 @@ injective linear map, with projective cokernel.
 
 ## Main definitions and results
 
-* `FlowModule.boundaryStrata W empty t`: the strata of `W` at `t` other than the top stratum;
-  `FlowModule.boundaryStrata_eq_empty_of_notMem`: there are none at a triple outside the support.
 * `FlowModule.boundaryDiagram W empty t`: the functor `s ↦ W.totalObj s` on the boundary strata,
   the restriction of `FlowModule.totalObjFunctor W t`.
 * `FlowModule.boundaryColimit W empty t`: its colimit, with the extensionality lemma
@@ -53,21 +53,12 @@ injective linear map, with projective cokernel.
   a product map or a face map of `W` whose sources lie in the support factors through the
   boundary inclusion, by the colimit injection at the boundary stratum
   `FlowModule.prod_top_mem_boundaryStrata` or `FlowModule.face_top_mem_boundaryStrata` gives.
-* `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
-  fewer boundary strata.
 * `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
   flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
   `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
   injections, `FlowModule.boundaryColimitMap_boundaryInclusion` says that it commutes with the
   boundary inclusions, and `FlowModule.boundaryColimitMap_id` and
   `FlowModule.boundaryColimitMap_comp` that it is functorial.
-* `FlowModule.factorLT W empty t' t`: the relation on triples in which `t'` precedes `t` when it
-  is a factor of a boundary stratum of `W` at `t`, the triples whose objects make up the boundary
-  colimit at `t`. `FlowModule.factorLT_of_mem_factors` and `FlowModule.factorLT_factor` give it
-  for the factors of a boundary stratum, and `FlowModule.factorLT_trans` says that it is
-  transitive, by refining a boundary stratum at one of its factors
-  (`FlowModule.exists_le_factors_eq_mem_strata`). The cofibrant replacement is built by
-  well-founded recursion along this relation.
 * `FlowModule.iSup_range_homologyMap_ι_boundaryColimit`: for flow modules of cochain complexes of
   modules whose objects along the boundary strata are strictly bounded above by `n`, the homology
   of the boundary colimit in degree `n` is spanned by the images of the homology of these
@@ -111,23 +102,6 @@ variable {Z : SemiSSet.{u}} {P : Generators.{v, u} Z} {C : Type*} [Category C]
   [MonoidalCategory C] (W : FlowModule P C) (empty : C → Prop) (t : Triple P)
 
 /-! ### The boundary colimit -/
-
-/-- The boundary strata of a flow module `W` at a triple `t`: the strata of `W` at `t`, those
-whose factors lie in the support of `W`, other than the top stratum of `t`. -/
-def boundaryStrata : Set (Stratum t) :=
-  {s | s ∈ W.strata empty t ∧ s ≠ Stratum.top t}
-
-variable {W empty t} in
-/-- A stratum is a boundary stratum of `W` when it is a stratum of `W` other than the top one. -/
-lemma mem_boundaryStrata_iff {s : Stratum t} :
-    s ∈ W.boundaryStrata empty t ↔ s ∈ W.strata empty t ∧ s ≠ Stratum.top t := Iff.rfl
-
-variable {W empty t} in
-/-- A flow module has no boundary strata at a triple outside its support. -/
-theorem boundaryStrata_eq_empty_of_notMem (ht : t ∉ W.support empty) :
-    W.boundaryStrata empty t = ∅ :=
-  Set.eq_empty_of_forall_notMem fun _ hs ↦ by
-    simpa [strata_eq_empty_iff.2 ht] using (mem_boundaryStrata_iff.1 hs).1
 
 /-- The objects of a flow module `W` along its boundary strata at `t`: the restriction of
 `FlowModule.totalObjFunctor W t` to the poset `FlowModule.boundaryStrata W empty t`. -/
@@ -177,24 +151,6 @@ section ProdFace
 
 variable {W empty t} {t₁ t₂ t' : Triple P} {k : ℕ}
 
-/-- For a product map `h : t.IsProd t₁ t₂` with `t₁` and `t₂` in the support of `W`, the
-product of the top strata of `t₁` and `t₂` is a boundary stratum of `W` at `t`. -/
-theorem prod_top_mem_boundaryStrata (h : t.IsProd t₁ t₂) (h₁ : t₁ ∈ W.support empty)
-    (h₂ : t₂ ∈ W.support empty) :
-    Stratum.prod h (Stratum.top t₁) (Stratum.top t₂) ∈ W.boundaryStrata empty t := by
-  refine ⟨W.prod_mem_strata h (top_mem_strata_iff.2 h₁) (top_mem_strata_iff.2 h₂),
-    fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp [Stratum.codim_prod] at this
-
-/-- For a face map `h : t.IsFace k t'` with `t'` in the support of `W`, the face of the top
-stratum of `t'` is a boundary stratum of `W` at `t`. -/
-theorem face_top_mem_boundaryStrata (h : t.IsFace k t') (h' : t' ∈ W.support empty) :
-    (Stratum.top t').face h ∈ W.boundaryStrata empty t := by
-  refine ⟨W.face_mem_strata h (top_mem_strata_iff.2 h'), fun e ↦ ?_⟩
-  have := congrArg Stratum.codim e
-  simp at this
-
 /-- The product map of `h : t.IsProd t₁ t₂`, for `t₁` and `t₂` in the support of `W`, factors
 through the boundary inclusion at `t`: it is the colimit injection at the boundary stratum
 `Stratum.prod h (top t₁) (top t₂)`, followed by the boundary inclusion, after the
@@ -226,11 +182,6 @@ end ProdFace
 section Map
 
 variable {W W' W'' : FlowModule P C} {empty t}
-
-/-- A flow module whose support lies in the support of another has fewer boundary strata. -/
-theorem boundaryStrata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
-    W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t :=
-  fun _ hs ↦ ⟨strata_subset_of_support_subset h hs.1, hs.2⟩
 
 variable (f : W ⟶ W') (g : W' ⟶ W'') (hf : W.support empty ⊆ W'.support empty)
   (hg : W'.support empty ⊆ W''.support empty)
@@ -293,47 +244,6 @@ theorem boundaryColimitMap_comp [HasColimit (W.boundaryDiagram empty t)]
   simp
 
 end Map
-
-/-! ### The order of factors -/
-
-section FactorLT
-
-variable {W empty t} {t' t'' : Triple P}
-
-variable (W empty) in
-/-- The order on triples by factors of boundary strata: `t'` precedes `t` when `t'` is a factor
-of a boundary stratum of `W` at `t`, a stratum of `W` at `t` other than the top stratum. These
-are the triples whose objects make up the boundary colimit of `W` at `t` [Pardon2016, §7.4]. -/
-def factorLT (t' t : Triple P) : Prop :=
-  ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors
-
-variable (W empty) in
-lemma factorLT_def (t' t : Triple P) :
-    W.factorLT empty t' t ↔ ∃ s ∈ W.boundaryStrata empty t, t' ∈ s.factors := Iff.rfl
-
-/-- Every factor of a boundary stratum of `W` at `t` precedes `t`. -/
-lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
-    (ht' : t' ∈ s.factors) : W.factorLT empty t' t :=
-  ⟨s, hs, ht'⟩
-
-/-- The `i`-th factor of a boundary stratum of `W` at `t` precedes `t`. -/
-lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :
-    W.factorLT empty (s.factor i) t :=
-  factorLT_of_mem_factors hs (s.mem_factors.2 ⟨i, rfl⟩)
-
-/-- The relation `FlowModule.factorLT W empty` is transitive. -/
-lemma factorLT_trans (h₁ : W.factorLT empty t'' t') (h₂ : W.factorLT empty t' t) :
-    W.factorLT empty t'' t := by
-  obtain ⟨s', hs', ht''⟩ := h₁
-  obtain ⟨s, hs, ht'⟩ := h₂
-  obtain ⟨i, rfl⟩ := s.mem_factors.1 ht'
-  obtain ⟨r, hr, hr', hrW⟩ := exists_le_factors_eq_mem_strata hs.1 i hs'.1
-  exact ⟨r, ⟨hrW, ne_top_of_le_ne_top hs.2 hr⟩, by simp [hr', ht'']⟩
-
-instance : IsTrans (Triple P) (W.factorLT empty) :=
-  ⟨fun _ _ _ ↦ factorLT_trans⟩
-
-end FactorLT
 
 /-! ### Homology of the boundary colimit in the top degree -/
 
