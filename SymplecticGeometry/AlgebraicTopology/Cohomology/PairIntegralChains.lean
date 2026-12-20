@@ -119,17 +119,16 @@ theorem singularCochainComplexIntChainsHom_f_apply (p : ℕ)
   (rfl)
 
 /-- Read on ambient chains, the comparison of relative cochains is the comparison of cochains of
-the ambient space `TopCat.singularCochainComplexIntChainsIso`: precomposing with the quotient map
+the ambient space `TopCat.singularCochainComplexIntChainsHom`: precomposing with the quotient map
 from ambient to relative integral chains, it takes `ψ` to the comparison of `ψ` precomposed with
 the quotient map from ambient to relative chains over `k`. -/
 theorem singularChainComplexπ_f_comp_singularCochainComplexIntChainsHom_f (p : ℕ)
     (ψ : (P.singularChainComplex (ModuleCat.of k k)).X p ⟶ ModuleCat.of k k) :
     (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{0} ℤ))).f p ≫
         (P.singularCochainComplexIntChainsHom k).f p ψ =
-      (P.fst.singularCochainComplexIntChainsIso k).hom.f p
+      (P.fst.singularCochainComplexIntChainsHom k).f p
         ((P.singularChainComplexπ (ModuleCat.of k k)).f p ≫ ψ) := by
   rw [singularCochainComplexIntChainsHom_f_apply,
-    TopCat.singularCochainComplexIntChainsIso_hom,
     TopCat.singularCochainComplexIntChainsHom_f_apply,
     SSetPair.chainComplexπ_f_intCastChainMap_f_assoc]
   exact congrArg _ (Functor.map_comp_assoc _ _ _ _).symm
@@ -160,13 +159,13 @@ theorem singularCochainComplexIntChainsHom_naturality {P' : TopPair.{0}} (f : P 
   exact key ψ
 
 /-- The comparison of relative cochains commutes with the maps to the cochains of the ambient
-space, followed there by `TopCat.singularCochainComplexIntChainsIso`. -/
+space, followed there by `TopCat.singularCochainComplexIntChainsHom`. -/
 @[reassoc]
 theorem singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map :
     ((ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).mapHomologicalComplex _).map
         ((ChainComplex.linearYonedaFunctor k (ModuleCat.of k k)).map
           (P.singularChainComplexπ (ModuleCat.of k k)).op) ≫
-      (P.fst.singularCochainComplexIntChainsIso k).hom =
+      P.fst.singularCochainComplexIntChainsHom k =
     P.singularCochainComplexIntChainsHom k ≫
       (ChainComplex.linearYonedaFunctor ℤ (ModuleCat.of ℤ k)).map
         (P.singularChainComplexπ (ModuleCat.of ℤ (ULift.{0} ℤ))).op := by
@@ -184,20 +183,20 @@ instance : IsIso (P.singularCochainComplexIntChainsHom k) := by
       P.singularCochainComplexShortComplex (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
         (ModuleCat.of ℤ k) :=
     { τ₁ := P.singularCochainComplexIntChainsHom k
-      τ₂ := (P.fst.singularCochainComplexIntChainsIso k).hom
-      τ₃ := (P.snd.singularCochainComplexIntChainsIso k).hom
+      τ₂ := P.fst.singularCochainComplexIntChainsHom k
+      τ₃ := P.snd.singularCochainComplexIntChainsHom k
       comm₁₂ := (P.singularCochainComplexIntChainsHom_comp_linearYonedaFunctor_map k).symm
-      comm₂₃ := (TopCat.singularCochainComplexIntChainsIso_hom_naturality k P.map).symm }
+      comm₂₃ := (TopCat.singularCochainComplexIntChainsHom_naturality k P.map).symm }
   have hS₁ := (P.shortExact_singularCochainComplexShortComplex (ModuleCat.of k k) k
     (ModuleCat.of k k)).map_of_exact
       ((ModuleCat.restrictScalars.{0} (algebraMap ℤ k)).mapHomologicalComplex _)
   have hS₂ := P.shortExact_singularCochainComplexShortComplex (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
     (ModuleCat.of ℤ k)
   have : Epi φ.τ₁ := ShortComplex.epi_of_mono_of_epi_of_mono φ hS₁.exact hS₂.mono_f
-    (inferInstanceAs (Epi (P.fst.singularCochainComplexIntChainsIso k).hom))
-    (inferInstanceAs (Mono (P.snd.singularCochainComplexIntChainsIso k).hom))
+    (inferInstanceAs (Epi (P.fst.singularCochainComplexIntChainsHom k)))
+    (inferInstanceAs (Mono (P.snd.singularCochainComplexIntChainsHom k)))
   have := hS₁.mono_f
-  have : IsIso φ.τ₂ := inferInstanceAs (IsIso (P.fst.singularCochainComplexIntChainsIso k).hom)
+  have : IsIso φ.τ₂ := inferInstanceAs (IsIso (P.fst.singularCochainComplexIntChainsHom k))
   have : Mono φ.τ₁ := mono_of_mono_fac φ.comm₁₂
   exact isIso_of_mono_of_epi φ.τ₁
 
