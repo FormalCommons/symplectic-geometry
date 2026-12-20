@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.OpenEmbedding
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.ZeroDim.Basic
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 
 /-!
 # Zero-dimensional homological orientations given by signs
@@ -17,13 +19,17 @@ gives the homological orientation `o.toHomologicalOrientationOfZeroDim`, which i
 sign of the tangent orientation of `o` at each point
 (`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`). When that tangent
 orientation is the positive one at every point, every sign is `+1`
-(`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits_one`).
+(`TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits_one`). Pulling
+`ofUnits hE s` back along an open embedding `j` gives `ofUnits hE (s ∘ j)`
+(`TauCeti.HomologicalOrientation.comap_ofUnits`).
 
 These need no cohomology. The fundamental classes of these orientations are in
 `Orientation/ZeroDim/FundamentalClass.lean`, under `AlgebraicTopology/Singular/LocalHomology/`.
 
 ## Main results
 
+* `TauCeti.HomologicalOrientation.comap_ofUnits`: the pullback of the orientation given by the
+  signs `s` along an open embedding `j` is the one given by the signs `s ∘ j`.
 * `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits`: the homological
   orientation of a zero-dimensional smooth orientation is given by its signs.
 * `TauCeti.Manifold.Orientation.toHomologicalOrientationOfZeroDim_eq_ofUnits_one`: for a smooth
@@ -39,8 +45,26 @@ public section
 
 universe w
 
-open Module
+open CategoryTheory Module Topology
 open scoped Manifold
+
+namespace TauCeti.HomologicalOrientation
+
+variable {M N E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace M] [T2Space M] [ChartedSpace E M] [TopologicalSpace N] [T2Space N]
+  [ChartedSpace E N]
+
+/-- The pullback along an open embedding `j` of the zero-dimensional orientation given by the
+signs `s` is the orientation given by the signs `s ∘ j`. -/
+@[simp]
+theorem comap_ofUnits (hE : finrank ℝ E = 0) (s : N → ℤˣ) {j : M → N} (hj : IsOpenEmbedding j) :
+    (ofUnits hE s).comap hj = ofUnits hE (s ∘ j) := by
+  refine ext fun x ↦ (hj.localOrientationEquiv x 0).injective (Subtype.ext ?_)
+  rw [localOrientationEquiv_comap_apply, IsOpenEmbedding.coe_localOrientationEquiv,
+    coe_ofUnits_apply, coe_ofUnits_apply, map_zsmul, ← ConcreteCategory.comp_apply,
+    localHomologyPointClass_comp_localHomologyIsoOfIsOpenEmbedding_hom, Function.comp_apply]
+
+end TauCeti.HomologicalOrientation
 
 namespace TauCeti.Manifold.Orientation
 
