@@ -55,9 +55,8 @@ families, `SymplecticGeometry.stratumChainsAlongRestrictPreimageIso` in `Stratif
   dimension `d'`, that lowers degrees by `k`. It is
   `SymplecticGeometry.stratifiedChainsAlongRestrict` for the constant families `{p}` of `M` and of
   `σ ⁻¹' T` (`SymplecticGeometry.stratifiedChainsAlongRestrict_singleton`). On the chains of a
-    stratum
-  `s ∈ T` of codimension `i ≥ k` in degree `j` it is `(-1) ^ (k * j)` times the inverse of
-  `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces it is zero
+  stratum `s ∈ T` of codimension `i ≥ k` in degree `j` it is `(-1) ^ (k * j)` times the inverse
+  of `SymplecticGeometry.stratumChainsRestrictPreimageIso`, and on the other pieces it is zero
   (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrict_f_of_le`,
   `SymplecticGeometry.stratifiedChainsι_stratifiedChainsRestrict_f_of_not`).
 * `SymplecticGeometry.stratifiedChainsRestrict_f_comp_totalToExtendOfDToEqZero_f`: the restriction
