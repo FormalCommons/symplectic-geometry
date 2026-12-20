@@ -202,9 +202,9 @@ that:
   for every `0 < ρ₀ ≤ δ` and `τ > 0`, there is a time `t₀` such that for every entrance disc that
   is the graph of an `L`-Lipschitz map `g₀ : Eᵤ → Eₛ` over the ball of radius `ρ₀`, with values in
   the ball of radius `δ`, and every `t ≥ t₀`, the image under `Φ t` of the points of the disc whose
-  orbit segment over `[0, t]` stays in the box contains the graph of a `τ`-Lipschitz map over the
-  ball of radius `δ` of `Eᵤ` with sup norm at most `τ`
-  (`SymplecticGeometry.exists_forall_flow_lipschitzOnWith`);
+  orbit segment over `[0, t]` stays in the box, the set `SymplecticGeometry.boxExits Φ δ ρ₀ t g₀`,
+  contains the graph of a `τ`-Lipschitz map over the ball of radius `δ` of `Eᵤ` with sup norm at
+  most `τ` (`SymplecticGeometry.exists_forall_flow_lipschitzOnWith`);
 * the same for the reversed flow `t ↦ Φ (-t)` and exit discs that are graphs over the ball of
   radius `ρ₀` of `Eₛ` (`SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`). -/
 theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
@@ -224,10 +224,7 @@ theorem exists_forall_flow_lipschitzOnWith_comp_negGradientFlow_comp_symm
         ∀ τ : ℝ≥0, 0 < τ → ∃ t₀ : ℝ, ∀ g₀ : B.unstable → B.stable,
           LipschitzOnWith L g₀ (closedBall 0 ρ₀) →
           MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 δ) → ∀ t ≥ t₀, ∃ g' : B.unstable → B.stable,
-            (∀ z ∈ closedBall (0 : B.unstable) δ, ∃ w ∈ closedBall (0 : B.unstable) ρ₀,
-              (∀ u ∈ Icc 0 t,
-                Φ u (g₀ w, w) ∈ closedBall (0 : B.stable) δ ×ˢ closedBall (0 : B.unstable) δ) ∧
-              Φ t (g₀ w, w) = (g' z, z)) ∧
+            (∀ z ∈ closedBall (0 : B.unstable) δ, (g' z, z) ∈ boxExits Φ δ ρ₀ t g₀) ∧
             LipschitzOnWith τ g' (closedBall 0 δ) ∧
               ∀ z ∈ closedBall (0 : B.unstable) δ, ‖g' z‖ ≤ τ) ∧
       ∀ σ : ℝ≥0, 0 < σ → ∃ L ≥ σ, ∀ᶠ δ in 𝓝[>] 0, ∀ ρ₀ : ℝ, 0 < ρ₀ → ρ₀ ≤ δ →
