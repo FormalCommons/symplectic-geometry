@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ExtraMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ForgetOpen
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
@@ -73,6 +74,13 @@ domain that relabels to its marks, and with which the domain is stable, gives a 
 with more extra marks (`MarkedTrajectory.extendMarks`), from which keeping the old marks gives
 back the first one (`MarkedTrajectory.restrictMarks_extendMarks`).
 
+Every stable trajectory is the trajectory of a marked one
+(`MarkedTrajectory.exists_toTrajectory_eq`): three new marks on every component of its domain,
+away from the nodes and the marks `x⁻`, `x⁺`, make the domain stable
+(`TauCeti.NodalGluing.Marking.exists_reindex_inl_eq_le_encard_specialPoints`). So every class of
+stable trajectories is in the range of `forgetMarks r` for some `r` (`exists_forgetMarks_eq`),
+without any compactness of `M`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -110,6 +118,10 @@ back the first one (`MarkedTrajectory.restrictMarks_extendMarks`).
   marks is an open map on the classes whose kept marks are stable.
 * `SymplecticGeometry.Floer.markedModuli.exists_restrictMarks_eq_and_eq`: two classes with the
   same trajectory are both obtained from one class by keeping some of its extra marks.
+* `SymplecticGeometry.Floer.MarkedTrajectory.exists_toTrajectory_eq`: every stable trajectory is
+  the trajectory of a marked trajectory.
+* `SymplecticGeometry.Floer.exists_forgetMarks_eq`: every class of stable trajectories is the
+  image of a class of marked trajectories under forgetting the marks.
 
 ## References
 
@@ -662,6 +674,36 @@ theorem exists_restrictMarks_eq_and_eq (c : markedModuli σ p q r) (c' : markedM
     exact (mk_eq_mk_of_iso g).symm
 
 end markedModuli
+
+/-! ### Every stable trajectory can be marked -/
+
+namespace MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- **Every stable trajectory can be marked.** A stable trajectory is the trajectory of a marked
+trajectory with some number `r` of extra marks: three new marks on every component of the domain,
+away from its special points, make the domain stable. -/
+theorem exists_toTrajectory_eq {x : Trajectory σ p q} (hx : x.IsStable) :
+    ∃ (r : ℕ) (y : MarkedTrajectory σ p q r), y.toTrajectory = x := by
+  obtain ⟨r, m, hm, h3⟩ := x.domain.marking.exists_reindex_inl_eq_le_encard_specialPoints 3
+  refine ⟨r, ⟨x, hx, m, fun l ↦ ?_, (TreeCurve.isStable_iff_forall_two_lt_encard _).2 fun v ↦
+    lt_of_lt_of_le (by norm_num) (h3 v)⟩, rfl⟩
+  rw [← hm, Marking.point_reindex, Function.Embedding.inl_apply]
+
+end MarkedTrajectory
+
+variable {σ : JHSimplex ω n} {p : DiscCappedOrbit ω (σ.vertexH 0)}
+  {q : DiscCappedOrbit ω (σ.vertexH (Fin.last n))}
+
+/-- **Every class of stable trajectories is in the range of forgetting the marks** of the classes
+of marked trajectories with some number `r` of extra marks. -/
+theorem exists_forgetMarks_eq (c : trajectoryModuli σ p q) :
+    ∃ (r : ℕ) (d : markedModuli σ p q r), forgetMarks r d = c := by
+  induction c using trajectoryModuli.ind with | h x hx => ?_
+  obtain ⟨r, y, rfl⟩ := MarkedTrajectory.exists_toTrajectory_eq hx
+  exact ⟨r, markedModuli.mk y, forgetMarks_mk y⟩
 
 end Floer
 
