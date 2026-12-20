@@ -59,7 +59,8 @@ strata with coboundaries, `SymplecticGeometry.StratumLines σ dim C`, as there.
   Tau Ceti's `TopCat.restrictPreimagePairMap` (`SymplecticGeometry.stratumChainsToPair`;
   `SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_zero`), and on the
   chains of the other strata it is zero
-  (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is the case
+  (`SymplecticGeometry.stratifiedChainsι_stratifiedChainsToPointCompl_f_succ`). It is natural
+  in the coefficients (`SymplecticGeometry.stratifiedChainsToPointCompl_comp`). It is the case
   `K = {p}`, `A = {p}` of `SymplecticGeometry.stratifiedChainsAlongToCompl`, Tau Ceti's
   `HomologicalComplex₂.totalAugmentation` of the map from the column `0`. The morphisms
   `e t` are asked to satisfy a sign condition like `StratumLines.coboundary_comp_coboundary`
@@ -602,6 +603,16 @@ theorem stratifiedChainsι_stratifiedChainsToPointCompl_f_succ (s : S) (i j n : 
   stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ L d _ h hM hpB _ e he {p} _ s i j n
     hs hn
 
+/-- **Naturality in the coefficients.** For a morphism `φ : R ⟶ R'`, the map to the relative
+chains of `(M, M \ {p})` with coefficients in `R'` for the morphisms `e t ≫ φ` is the map for
+the morphisms `e t`, followed by the change of coefficients along `φ`: the case `K = {p}`,
+`A = {p}` of `stratifiedChainsAlongToCompl_comp`. -/
+theorem stratifiedChainsToPointCompl_comp {R' : C} (φ : R ⟶ R') :
+    stratifiedChainsToPointCompl p L d h hM hpB (fun t ht ↦ e t ht ≫ φ) (he.comp φ) =
+      stratifiedChainsToPointCompl p L d h hM hpB e he ≫
+        ((TopPair.singularChainComplexFunctor C).map φ).app _ :=
+  stratifiedChainsAlongToCompl_comp L d _ h hM hpB _ e he φ {p} _
+
 end Abelian
 
 end Interior
@@ -656,16 +667,27 @@ theorem stratumPairToBoundary_fst {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
 
 variable {σ B} in
 /-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
+of pairs `(B, B \ {p}) ⟶ (M, M \ A)` for a set `A` that meets `B` at most in `p`, is the inclusion
+of pairs `(M^{≤s}, M^{≤s} \ {p}) ⟶ (M, M \ A)`. -/
+@[reassoc (attr := simp)]
+theorem stratumPairToBoundary_comp_inclusionToCompl {s : S} (hs : σ ⁻¹' Iic s ⊆ B) {A : Set M}
+    (hA : B ∩ A ⊆ {p}) :
+    stratumPairToBoundary p hs ≫ TopPair.inclusionToCompl hA =
+      TopPair.inclusionToCompl ((inter_subset_inter_left A hs).trans hA) :=
+  TopPair.eq_inclusionToCompl _ _ (by
+    rw [TopPair.Hom.fst_comp, TopPair.inclusionToCompl_fst, stratumPairToBoundary_fst]
+    exact TopCat.ext fun _ ↦ rfl)
+
+variable {σ B} in
+/-- The inclusion of the pair of a closed stratum into `(B, B \ {p})`, followed by the inclusion
 of `(B, B \ {p})` into `(M, M \ {p})`, is the inclusion of the pair of the closed stratum into
 `(M, M \ {p})`. -/
 @[reassoc (attr := simp)]
 theorem stratumPairToBoundary_comp_boundaryPointPairMap {s : S} (hs : σ ⁻¹' Iic s ⊆ B) :
     stratumPairToBoundary p hs ≫ boundaryPointPairMap p B =
-      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) :=
-  TopPair.hom_ext_of_fst _ (by
-    simp only [TopPair.Hom.fst_comp, boundaryPointPairMap_fst, stratumPairToBoundary_fst,
-      TopCat.restrictPreimagePairMap_fst]
-    rfl)
+      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ ({p}ᶜ : Set M) (Iic s) := by
+  rw [boundaryPointPairMap_def, stratumPairToBoundary_comp_inclusionToCompl,
+    TopPair.inclusionToCompl_eq_restrictPreimagePairMap]
 
 variable {σ B} in
 /-- The inclusions of pairs of closed strata into `(B, B \ {p})` are compatible with the

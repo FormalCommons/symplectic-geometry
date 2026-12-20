@@ -14,6 +14,8 @@ public import TauCeti.LinearAlgebra.Complex.LinearPart
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
+import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
 # Thickening data and thickened maps of the Gromov–Witten atlas
@@ -49,6 +51,12 @@ isomorphism `φ α` to a fibre of its chart, such that `u` solves the thickened 
 perturbation of `e α` is pulled back along `φ α`
 (`SymplecticGeometry.StableMap.Datum.pullback`) through the vertical differential of the lift of
 the normalization of a fibre to the smooth locus (`SymplecticGeometry.CurveChart.verticalDeriv`).
+At a point `z` the pullback depends on the map only through its value there
+(`SymplecticGeometry.StableMap.Datum.pullback_eq_pullback_const`), and with `z` fixed it is smooth
+in that value, read in a trivialization of `TM`; so is its antilinear part for an almost complex
+structure of `M`
+(`SymplecticGeometry.StableMap.Datum.contMDiffOn_continuousLinearMapAt_comp_pullback`,
+`Datum.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback`).
 The isomorphisms of thickened maps are the arrows of the map groupoid between thickened maps with
 the same parameter and vectors that intertwine the `φ α`. As for
 `SymplecticGeometry.StableMap`, the groupoid is induced from the product of a discrete groupoid
@@ -380,6 +388,69 @@ theorem pullback_trans_fibreIso (α : Datum I M g n) (γ : α.Γ) (e : α.E)
   exact mfderiv_comp_apply z ((α.chart.fibreIso γ b).toIso.mdifferentiableAt_real (φ z))
     (by simpa only [AuxiliaryIso.coe_toIso] using φ.toIso.mdifferentiableAt_real z) _
 
+/-- The pullback at `z` depends on the map `u` only through its value `u z`: it is the pullback
+for the constant map with that value. -/
+theorem pullback_eq_pullback_const (α : Datum I M g n) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (u : (Σ i, X i) → M)
+    (z : Σ i, X i) : α.pullback e φ u z = α.pullback e φ (fun _ ↦ u z) z := by
+  ext v
+  rw [pullback_apply, pullback_apply]
+
+/-- **The pullback is smooth in the target point.** At a fixed point `z` of the curve, the
+pullback for the constant map with value `y`, read in the trivialization of the tangent bundle of
+`M` at `y₀`, is smooth in `y` on the chart source at `y₀`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_pullback (α : Datum I M g n) (e : α.E)
+    {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
+    ContMDiffOn (M' := ℂ →L[ℝ] F) I 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun y ↦ (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
+        LinearMap.toContinuousLinearMap (α.pullback e φ (fun _ ↦ y) z : ℂ →ₗ[ℝ] TangentSpace I y))
+      (chartAt H y₀).source := by
+  intro y₁ hy₁
+  obtain ⟨A, hA⟩ :=
+    NodalCurveFamily.mem_smoothRelativeForms_iff.mp (α.perturbation_mem_smoothRelativeForms e)
+      (α.chart.normalizationLift b (φ z), y₁)
+  -- The fixed linear map from the tangent space at `z` to the tangent space of the smooth locus
+  -- at the point over `φ z`, through which the pullback reads the perturbation.
+  let K : ℂ →ₗ[ℝ] CurveChartModel g n α.r × ℂ :=
+    (α.chart.family.verticalSpace (α.chart.normalizationLift b (φ z))).subtype ∘ₗ
+      α.chart.verticalDeriv b (φ z) ∘ₗ
+      (mfderiv 𝓘(ℝ, ℂ) 𝓘(ℝ, ℂ) φ z : TangentSpace 𝓘(ℝ, ℂ) z →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) (φ z))
+  have hR := ((A.contMDiffOn_continuousLinearMapAt_comp_tangentHom
+    (α.chart.normalizationLift b (φ z)) y₀).clm_comp
+      (contMDiffOn_const (c := LinearMap.toContinuousLinearMap K))).contMDiffAt
+    ((chartAt H y₀).open_source.mem_nhds hy₁)
+  refine (hR.congr_of_eventuallyEq ?_).contMDiffWithinAt
+  have hc : Continuous fun y : M ↦ (α.chart.normalizationLift b (φ z), y) :=
+    continuous_const.prodMk continuous_id
+  filter_upwards [hc.continuousAt.preimage_mem_nhds hA] with y hy
+  ext v
+  -- Both sides apply the trivialization to the perturbation at `(·, y)` on `K v`. The model
+  -- space `ℂ` stands for the tangent spaces of the curve, so `rw` does not see the coercions of
+  -- `LinearMap.toContinuousLinearMap` and of the compositions; they unfold by definition.
+  exact congrArg _ ((pullback_apply ..).trans (hy _))
+
+/-- **The antilinear part of the pullback is smooth in the target point.** At a fixed point `z`
+of the curve, the complex-antilinear part, for the complex structure of the component of `z` and
+for `J` at `y`, of the pullback for the constant map with value `y`, read in the trivialization of
+the tangent bundle of `M` at `y₀`, is smooth in `y` on the chart source at `y₀`. This is the term
+of the datum in the thickened equation (`ThickenedMap.delbar_add_sum_eq_zero`), with the map
+frozen at `y`. -/
+theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback
+    [∀ i, IsManifold 𝓘(ℂ) ∞ (X i)] (J : SmoothAlmostComplexStructure I M)
+    (α : Datum I M g n) (e : α.E) {m : Marking d (Fin n ⊕ Fin α.r)} {b : α.chart.B}
+    (φ : AuxiliaryIso 𝓘(ℂ) ∞ m (α.chart.fibre b).marking) (z : Σ i, X i) (y₀ : M) :
+    ContMDiffOn (M' := ℂ →L[ℝ] F) I 𝓘(ℝ, ℂ →L[ℝ] F) ∞
+      (fun y ↦ (trivializationAt F (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
+        LinearMap.toContinuousLinearMap (complexAntilinearPart
+          ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
+            z.2).toLinearMap
+          (J.almostComplexStructureAt y).toLinearMap (α.pullback e φ (fun _ ↦ y) z) :
+            ℂ →ₗ[ℝ] TangentSpace I y))
+      (chartAt H y₀).source :=
+  J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart _ _ (by simp)
+    (α.contMDiffOn_continuousLinearMapAt_comp_pullback e φ z y₀)
 end Datum
 
 variable {P : Type}
