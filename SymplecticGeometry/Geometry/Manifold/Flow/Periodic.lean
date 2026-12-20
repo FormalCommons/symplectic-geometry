@@ -1,0 +1,53 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import TauCeti.Geometry.Manifold.Flow.Periodic
+
+/-!
+# Periodic solutions are fixed by the flow over one period
+
+For a `C¹` time-dependent vector field `X` on a boundaryless manifold and a `T`-periodic solution
+`γ` of `X` (Tau Ceti's `TauCeti.periodicSolutions X T`), the flow of `X` from time `s + T` back to
+time `s` fixes `γ s` (`TauCeti.timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions`).
+At `s = 0` this says that the return map `φ_{T, 0}` fixes `γ 0`
+(`TauCeti.timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions`). Tau Ceti's
+`TauCeti.periodicSolutionsEquivFixedPoints` gives the converse correspondence for the forward
+flow of a periodic field; here neither `X` need be periodic nor the flow be complete.
+-/
+
+public section
+
+open scoped Manifold
+
+namespace TauCeti
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+  {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M] [T2Space M]
+  [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
+
+/-- **Flowing back over a period fixes a periodic orbit.** For a `C¹` time-dependent vector
+field `X` and a `T`-periodic solution `γ`, flowing back over one period, from time `s + T` to time
+`s`, fixes `γ s`. -/
+theorem timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) (s : ℝ) :
+    timeDependentFlowOf X (s + T) s (γ s) = γ s := by
+  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX (mem_periodicSolutions.1 hγ).1
+    (s + T) s
+  rwa [periodic_of_mem_periodicSolutions hγ s] at h
+
+/-- **The return map fixes a periodic orbit.** For a `C¹` time-dependent vector field `X` and a
+`T`-periodic solution `γ`, the flow from time `T` back to time `0` fixes `γ 0`. -/
+theorem timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) :
+    timeDependentFlowOf X T 0 (γ 0) = γ 0 := by
+  simpa only [zero_add] using timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions hX hγ 0
+
+end TauCeti

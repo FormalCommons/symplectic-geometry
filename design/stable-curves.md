@@ -315,6 +315,9 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   `fiberHomeomorph_symm_mem_nodeSet_iff` (the node locus meets the fibre
   in the image of the nodes).
 - `TreeCurve.forget_fiberHomeomorph` (decision 5).
+
+### `ProjOpen.lean`
+
 - `isOpenMap_proj_restrict_nodeLocusCompl` (decision 6).
 
 ### `InjectiveContraction.lean`
