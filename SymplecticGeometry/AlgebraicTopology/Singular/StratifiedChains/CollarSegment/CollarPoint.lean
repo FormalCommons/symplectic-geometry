@@ -22,7 +22,7 @@ the relative chains of `(M, M \ {q})`:
   (read in Tau Ceti's relative chains,
   `SymplecticGeometry.stratifiedChainsAlongToComplSingularChains`),
   followed by the inclusion `(M, M \ seg) ⟶ (M, M \ {q})`;
-* the restriction `SymplecticGeometry.stratifiedChainsAlongRestrictIic` to the stratified chains
+* the restriction `SymplecticGeometry.stratifiedChainsAlongRestrict` to the stratified chains
   of `Y` along the preimage of the family, with `k = 0`, then
   `SymplecticGeometry.CollarChartData.segmentChainsIsoHomotopyCofiber` and
   `SymplecticGeometry.CollarChartData.segmentCofiberDesc`, to the chains of `(Y, Y \ {q})` (read in
@@ -86,7 +86,7 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 depth `1 / 2`, and `t` a stratum of the dimension `d` of `M`. In each degree `n`, the map
 `stratifiedChainsAlongToCompl` along the family of the collar segment followed by the map of
 relative chains of `(M, M \ c.segment) ⟶ (M, M \ {q})` is the restriction
-`stratifiedChainsAlongRestrictIic` to `M^{≤t}` (for `k = 0`), read in degree `n` of the
+`stratifiedChainsAlongRestrict` to `M^{≤t}` (for `k = 0`), read in degree `n` of the
 stratified chains of `M^{≤t}`, followed by `segmentChainsIsoHomotopyCofiber`, `segmentCofiberDesc`,
 the change of coefficients along `e t` and the map of relative chains of the inclusion
 `(M^{≤t}, M^{≤t} \ {q}) ⟶ (M, M \ {q})`. -/
@@ -98,7 +98,8 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
       ((TopPair.singularChainComplexFunctor C).obj R).map
         (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
           (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment)))).f n =
-    (stratifiedChainsAlongRestrictIic L d c.inter_segmentFamily_subset h (k := 0)
+    (stratifiedChainsAlongRestrict L d c.inter_segmentFamily_subset h (IsLowerSet.Iic t)
+          (d' := dim t) (k := 0)
           (by simp [htd]) c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (fun _ ↦ inter_subset_right) (fun _ ↦ inter_subset_right)).f n ≫
       ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
@@ -116,8 +117,9 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
     by_cases hst : s = t
     · subst hst
       rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_self (htd := htd)]
-      rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl le_rfl]
+      rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrict_f_of_le_assoc L d
+        c.inter_segmentFamily_subset h (IsLowerSet.Iic s) (d' := dim s) (k := 0) _ _ _ _ s 0 j j j
+          rfl hs hn 0 rfl self_mem_Iic]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_self
           p L h c j
@@ -138,34 +140,37 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
     · rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_of_ne _ _ _ _ _ _
         htd _ _ hst]
       by_cases hle : s ≤ t
-      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl hle]
+      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrict_f_of_le_assoc L d
+          c.inter_segmentFamily_subset h (IsLowerSet.Iic t) (d' := dim t) (k := 0) _ _ _ _ s 0 j j j
+            rfl hs hn 0 rfl (mem_Iic.2 hle)]
         have key :=
           stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_of_ne
             p L h c hle hst j (by simpa [htd] using hs)
         simp only [zero_mul, pow_zero, one_smul, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
           reassoc_of% key, zero_comp, comp_zero]
-      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
-          c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn (fun h' ↦ hle h'.1),
+      · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrict_f_of_not_assoc L d
+          c.inter_segmentFamily_subset h (IsLowerSet.Iic t) (d' := dim t) (k := 0) _ _ _ _ s 0 j j j
+            rfl hs hn (fun h' ↦ hle (mem_Iic.1 h'.1)),
           zero_comp]
   · rw [stratifiedChainsAlongι_stratifiedChainsAlongToCompl_segment_comp_f_succ (htd := htd)]
     by_cases hle : s ≤ t
-    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_le_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n n rfl hs hn (i + 1) rfl hle]
+    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrict_f_of_le_assoc L d
+        c.inter_segmentFamily_subset h (IsLowerSet.Iic t) (d' := dim t) (k := 0) _ _ _ _ s (i + 1) j
+          n n rfl hs hn (i + 1) rfl (mem_Iic.2 hle)]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_succ
           p L h c ⟨s, hle⟩ i j n (by push_cast at hs ⊢; omega) (by omega)
       simp only [Preadditive.zsmul_comp, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
         reassoc_of% key, zero_comp, comp_zero, smul_zero]
-    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
-        c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n n rfl hs hn
-        (fun h' ↦ hle h'.1), zero_comp]
+    · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrict_f_of_not_assoc L d
+        c.inter_segmentFamily_subset h (IsLowerSet.Iic t) (d' := dim t) (k := 0) _ _ _ _ s (i + 1) j
+          n n rfl hs hn (fun h' ↦ hle (mem_Iic.1 h'.1)), zero_comp]
 
 /-- **The map to the collar point, in homology.** Let `q` be the point of the collar segment at
 depth `1 / 2`, and `t` a stratum of the dimension `d` of `M`. In each degree `n`, the map induced
 by `stratifiedChainsAlongToComplSingularChains` along the family of the collar segment, to
 `Hₙ(M, M \ c.segment; R)`, followed by the map of the inclusion `(M, M \ c.segment) ⟶ (M, M \ {q})`,
-is the map induced by the restriction `stratifiedChainsAlongRestrictIic` to `M^{≤t}` (for `k = 0`),
+is the map induced by the restriction `stratifiedChainsAlongRestrict` to `M^{≤t}` (for `k = 0`),
 read through `HomologicalComplex.extendHomologyIso`, followed by the map induced by
 `segmentChainsIsoHomotopyCofiber` and `segmentCofiberDescSingularChains` to
 `Hₙ(M^{≤t}, M^{≤t} \ {q})`, the
@@ -182,7 +187,8 @@ theorem homologyMap_stratifiedChainsAlongToComplSingularChains_segment_comp_map 
       TopPair.singularHomologyMap
         (TopPair.ofSubsetMap (𝟙 (TopCat.of M))
           (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))) R n =
-    homologyMap (stratifiedChainsAlongRestrictIic L d c.inter_segmentFamily_subset h (k := 0)
+    homologyMap (stratifiedChainsAlongRestrict L d c.inter_segmentFamily_subset h
+          (IsLowerSet.Iic t) (d' := dim t) (k := 0)
           (by simp [htd]) c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (fun _ ↦ inter_subset_right) (fun _ ↦ inter_subset_right)) n ≫
       ((stratifiedChainsAlong (L.restrictPreimage (Iic t)) (dim t)
