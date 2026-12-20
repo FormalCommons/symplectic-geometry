@@ -77,6 +77,8 @@ cubical chains induced by a map of pairs: `Submodule.mapQ` of the map of chains.
   `M`, and its image of the chains of `K` supported on `M` is all chains of `A` supported on `M`.
 * `TauCeti.OrderedSimplicialChain.supportedOn_eq_bot`: no nonzero `n`-chain is supported on a
   family without faces of `n + 1` vertices.
+* `TauCeti.isZero_relativeOrderedSimplicialChainComplex_X`: so the relative chains of `(M, L)`
+  vanish in each degree `n` in which `M` has no face of `n + 1` vertices.
 * `TauCeti.OrderedSimplicialChain.map_inclusion_injective`: the inclusion of chains `K → A` is
   injective.
 * `TauCeti.relativeOrderedSimplicialChainComplex_d_succ_eq_zero`: the differential of `C(M, L)`
@@ -603,6 +605,17 @@ theorem relativeOrderedSimplicialChainComplex_d_succ_eq_zero {n : ℕ}
   have hx : x = 0 := Subtype.ext <| (Submodule.mem_bot R).mp <|
     supportedOn_eq_bot (K := K) (R := R) (M := M) (n := n + 1) h ▸ x.property
   simp [hx]
+
+/-- The relative chain complex of `(M, L)` is zero in degree `n` when `M` has no face of `n + 1`
+vertices, since then no nonzero `n`-chain is supported on `M`. -/
+theorem isZero_relativeOrderedSimplicialChainComplex_X {n : ℕ} (h : ∀ σ ∈ M, σ.card ≠ n + 1) :
+    Limits.IsZero ((relativeOrderedSimplicialChainComplex K R M L).X n) := by
+  have : Subsingleton (supportedOn K R M n) :=
+    Submodule.subsingleton_iff_eq_bot.mpr (supportedOn_eq_bot h)
+  have : Subsingleton (RelativeOrderedSimplicialChain K R M L n) :=
+    (Submodule.mkQ_surjective _).subsingleton
+  rw [relativeOrderedSimplicialChainComplex_X]
+  exact ModuleCat.isZero_of_subsingleton _
 
 /-- The quotient map from the chains supported on `M` to the relative chains of `(M, L)`. -/
 def relativeOrderedSimplicialChainComplexπ :
