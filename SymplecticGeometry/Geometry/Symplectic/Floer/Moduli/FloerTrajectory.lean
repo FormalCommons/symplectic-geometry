@@ -702,7 +702,7 @@ finite. The map `w` is defined on the punctured domain only; it is extended to t
 the domain by an arbitrary value `y₀` at the other points (`normalizationMap`). The isotropy group
 does not depend on `y₀` (`isotropy_normalizationMap_eq`), so one value suffices
 (`isStable_iff_finite_isotropy`), and stability is the finiteness of the group of automorphisms of
-the trajectory (`isStable_iff_finite_iso`). -/
+the trajectory (`isStable_iff_finite_aut`). -/
 def IsStable : Prop :=
   ∀ y₀, Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
     (x.normalizationMap y₀))
