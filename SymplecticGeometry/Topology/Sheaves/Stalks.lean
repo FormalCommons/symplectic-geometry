@@ -30,6 +30,10 @@ For a continuous map `f : X ⟶ Y` and a sheaf `F` on `Y`, Mathlib's sheaf pullb
 stalks (Tau Ceti's `TopCat.Presheaf.isIso_stalkFunctor_map_toSheafify`), so the stalk of the sheaf
 pullback at `x` is `F_{f x}` too. The file names that isomorphism and describes it on germs
 through the unit `F ⟶ f_* f^* F` of the adjunction `TopCat.Sheaf.pullbackPushforwardAdjunction`.
+For an inducing `f`, the morphism `f^* F ⟶ G` that this adjunction attaches to a morphism
+`g : F ⟶ f_* G` acts on the stalk at `x` as `g` acts on the stalk at `f x`, read through these
+two isomorphisms of stalks; so it is an isomorphism once `g` is one on the stalks at the points
+of the range of `f`.
 
 A morphism of presheaves that is an isomorphism on a cofinal family of open
 neighbourhoods of `x` is an isomorphism on the stalks at `x`: such a family is final among the
@@ -61,6 +65,10 @@ sheaves of abelian groups, and the proof follows it.
   inverse sends the germ at `f x` of a section of `F` to the germ at `x` of its image under the
   unit, and the isomorphism sends that germ back.
 * `TopCat.Sheaf.stalkPullbackIso_hom_naturality`: the isomorphism is natural in `F`.
+* `TopCat.Sheaf.stalkFunctor_map_homEquiv_symm`: for an inducing `f`, the stalk maps of the
+  transpose `f^* F ⟶ G` of `g : F ⟶ f_* G` are those of `g`, and
+  `TopCat.Sheaf.isIso_homEquiv_symm_of_isIso_stalkFunctor_map`: the transpose is an isomorphism
+  when `g` is one on the stalks at the points of the range of `f`.
 * `TopCat.Presheaf.isIso_stalkFunctor_map_of_forall_exists_isIso_app`: a morphism of presheaves
   whose components are isomorphisms on arbitrarily small open neighbourhoods of `x` induces an
   isomorphism on the stalks at `x`.
@@ -314,6 +322,40 @@ theorem stalkPullbackIso_hom_naturality (f : X ⟶ Y) {F G : Y.Sheaf A} (α : F 
       germ_stalkPullbackIso_inv, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
   rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc, ← reassoc_of% key,
     Iso.inv_hom_id, Category.comp_id]
+
+/-- For an inducing map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to a morphism `g : F ⟶ f_* G` acts on the
+stalks at `x` as `g` does on the stalks at `f x`: through `stalkPullbackIso` on the source and
+`TopCat.Presheaf.stalkPushforwardIso` on the target. -/
+theorem stalkFunctor_map_homEquiv_symm {f : X ⟶ Y} (hf : IsInducing f) {F : Y.Sheaf A}
+    {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G) (x : X) :
+    (Presheaf.stalkFunctor A x).map
+        (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom =
+      (stalkPullbackIso f F x).hom ≫ (Presheaf.stalkFunctor A (f x)).map g.hom ≫
+        (Presheaf.stalkPushforwardIso hf G.presheaf x).hom := by
+  rw [← cancel_epi (stalkPullbackIso f F x).inv, Iso.inv_hom_id_assoc]
+  refine Presheaf.stalk_hom_ext _ fun U hx ↦ ?_
+  have h := congrArg (fun φ ↦ φ.app (op U)) (pullbackPushforwardUnit_comp_homEquiv_symm f g)
+  simp only [NatTrans.comp_app, Presheaf.pushforward_map_app] at h
+  rw [germ_stalkPullbackIso_inv_assoc, Presheaf.stalkFunctor_map_germ, reassoc_of% h]
+  refine Eq.trans ?_ (Presheaf.stalkFunctor_map_germ_assoc _ _ _ _ _).symm
+  exact whisker_eq _ (Presheaf.germ_stalkPushforwardIso_hom hf G.presheaf U x hx).symm
+
+/-- For an inducing map `f : X ⟶ Y`, the morphism `f^* F ⟶ G` that the adjunction
+`TopCat.Sheaf.pullbackPushforwardAdjunction` attaches to `g : F ⟶ f_* G` is an isomorphism as
+soon as `g` induces isomorphisms on the stalks at the points `f x` of the range of `f`. -/
+theorem isIso_homEquiv_symm_of_isIso_stalkFunctor_map {f : X ⟶ Y} (hf : IsInducing f)
+    {F : Y.Sheaf A} {G : X.Sheaf A} (g : F ⟶ (pushforward A f).obj G)
+    (hg : ∀ x : X, IsIso ((Presheaf.stalkFunctor A (f x)).map g.hom)) :
+    IsIso (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g) := by
+  have (x : X) : IsIso ((Presheaf.stalkFunctor A x).map
+      (((pullbackPushforwardAdjunction A f).homEquiv F G).symm g).hom) := by
+    rw [stalkFunctor_map_homEquiv_symm hf]
+    -- `Iso.isIso_hom` is not found by instance search: the stalk is that of the presheaf of
+    -- the sheaf pushforward, which is the presheaf pushforward only by unfolding
+    exact IsIso.comp_isIso' inferInstance
+      (IsIso.comp_isIso' (hg x) (Iso.isIso_hom (Presheaf.stalkPushforwardIso hf G.presheaf x)))
+  exact Presheaf.isIso_of_stalkFunctor_map_iso _
 
 section Zero
 
