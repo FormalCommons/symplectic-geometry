@@ -811,9 +811,9 @@ theorem u_marking_inr_mem_range (k : Fin α.val.r) :
 /-- **The correction of the `k`-th extra mark** of a datum `α`: minus the inverse of the
 transversality isomorphism at that mark (`IsTransverse.mfderivEquivQuotient`), after the quotient
 map, a real linear map from the tangent space of `M` at the image `x.u x_k` of the mark to the
-tangent space of the curve at `x_k`. A displacement `v` of `x.u x_k`, followed by the motion of
-the mark along its value, stays tangent to the divisor: `mfderiv x.u x_k` of the value plus `v`
-is tangent to the divisor (`ThickenedMap.mfderiv_markCorrection_add_mem_range`). -/
+tangent space of the curve at `x_k`. For a displacement `v` of `x.u x_k`, the differential of
+`x.u` at `x_k` applied to the correction of `v`, plus `v`, is tangent to the divisor
+(`ThickenedMap.mfderiv_markCorrection_add_mem_range`). -/
 def markCorrection (k : Fin α.val.r) : F →ₗ[ℝ] ℂ :=
   -(((x.isTransverse α).mfderivEquivQuotient
       α.val.divisor.exists_parametrization.choose_spec.1
