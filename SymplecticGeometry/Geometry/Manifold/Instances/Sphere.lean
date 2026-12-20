@@ -448,25 +448,26 @@ of `u ↦ (⟪w, u⟫, L u)`, with `ℝ × ℝⁿ` read as `ℝⁿ⁺¹` by `Fin
 def innerConsMatrix {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
     (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ :=
-  Matrix.of fun i j ↦ Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i
+  Matrix.of (Matrix.vecCons w.ofLp (Matrix.of.symm (Matrix.toEuclideanLin.symm L.toLinearMap)))
 
-theorem innerConsMatrix_apply {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
-    (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) (i j : Fin (n + 1)) :
-    innerConsMatrix w L i j = Fin.cases (w j) (fun k ↦ L (EuclideanSpace.single j 1) k) i :=
+theorem innerConsMatrix_def {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
+    (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) :
+    innerConsMatrix w L = Matrix.of
+      (Matrix.vecCons w.ofLp (Matrix.of.symm (Matrix.toEuclideanLin.symm L.toLinearMap))) :=
   (rfl)
 
 @[simp]
 theorem innerConsMatrix_apply_zero {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
     (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) (j : Fin (n + 1)) :
     innerConsMatrix w L 0 j = w j := by
-  rw [innerConsMatrix_apply, Fin.cases_zero]
+  simp [innerConsMatrix_def]
 
 @[simp]
 theorem innerConsMatrix_apply_succ {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
     (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n)) (k : Fin n)
     (j : Fin (n + 1)) :
     innerConsMatrix w L k.succ j = L (EuclideanSpace.single j 1) k := by
-  rw [innerConsMatrix_apply, Fin.cases_succ]
+  simp [innerConsMatrix_def, Matrix.toEuclideanLin_eq_toLin_orthonormal, LinearMap.toMatrix_apply]
 
 /-- The matrix `innerConsMatrix w L` sends `u` to `(⟪w, u⟫, L u)`, read in `ℝⁿ⁺¹` by
 `Fin.cons`: it is the matrix of `u ↦ (⟪w, u⟫, L u)` in the standard bases. -/
@@ -474,11 +475,9 @@ theorem innerConsMatrix_mulVec {n : ℕ} (w : EuclideanSpace ℝ (Fin (n + 1)))
     (L : EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (u : EuclideanSpace ℝ (Fin (n + 1))) :
     (innerConsMatrix w L).mulVec u.ofLp = Fin.cons ⟪w, u⟫ (L u).ofLp := by
-  ext i
-  refine Fin.cases ?_ (fun k ↦ ?_) i
-  · simp [Matrix.mulVec, dotProduct, PiLp.inner_apply, mul_comm]
-  · conv_rhs => rw [← (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.sum_repr u]
-    simp [Matrix.mulVec, dotProduct, map_sum, map_smul, mul_comm]
+  rw [innerConsMatrix_def, Matrix.cons_mulVec, Equiv.apply_symm_apply,
+    ← Matrix.ofLp_toLpLin (p := 2) (q := 2), LinearEquiv.apply_symm_apply]
+  simp [PiLp.inner_apply, dotProduct, mul_comm, Matrix.vecCons]
 
 /-- Let `w ∈ ℝⁿ⁺¹` and `L : ℝⁿ⁺¹ → ℝⁿ` be continuous linear. The matrix `innerConsMatrix w L` of
 `v ↦ (⟪w, v⟫, L v)` has nonzero determinant exactly when that map is injective: every `v`
@@ -516,7 +515,8 @@ theorem det_innerConsMatrix_mul_det_finCons {n : ℕ}
       L.toLinearMap) (by simpa using hv)
   rw [Dual.eval_apply, innerₛₗ_apply_apply, real_inner_self_eq_norm_sq, hw, one_pow,
     one_mul] at h
-  -- The entries of the product below are those of `M *ᵥ u` for the columns `u` of the basis.
+  -- The entries of the product below are those of `innerConsMatrix w L *ᵥ u` for the columns `u`
+  -- of the basis.
   have hMu : ∀ (i : Fin (n + 1 + 1)) (u : EuclideanSpace ℝ (Fin (n + 1 + 1))),
       ∑ l, innerConsMatrix w L i l * u l =
         (Fin.cons ⟪w, u⟫ (L u).ofLp : Fin (n + 1 + 1) → ℝ) i := fun i u ↦ by
