@@ -74,8 +74,8 @@ open CategoryTheory Set SymplecticGeometry TensorProduct
 universe w
 
 /-- **An endomorphism fixed by the orientation twist is a sign.** Let `σ` be an endomorphism of a
-module `S` over a commutative ring `k`, and `g` an element of a group acting on a
-finite-dimensional real vector space `V`. If `σ ∘ φ ∘ τ(g⁻¹) = φ` for every `k`-linear map `φ`
+module `S` over a commutative ring `k`, and `g` an element of a group `G` with a real
+representation `ρ` on `V`, of finite dimension. If `σ ∘ φ ∘ τ(g⁻¹) = φ` for every `k`-linear map `φ`
 from the orientation line `k ⊗ o_V` to `S`, where `τ` is the action on the orientation line,
 then `σ` is multiplication by the sign of the determinant of `g` on `V`. -/
 theorem Representation.eq_sign_det_smul_of_forall_comp_baseChange_orientation_eq
@@ -344,8 +344,8 @@ locally orientable if and only if, for every regular zero `x` of `X_I` and every
 `x`, every `k`-linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the stalk at `x` of the
 orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`) satisfies
 `σ_g ∘ φ ∘ τ(g⁻¹) = φ`, where `σ_g` is the endomorphism of the stalk induced by `g` and `τ` the
-action of `Γ_I` on the orientation line. That is, the stabilizers act trivially on the stalks of
-`o_(X_I^reg) ⊗ o_(E_I)^∨`, which is Pardon's definition (Definition 4.1.2).
+action of `Γ_I` on the orientation line. In other words, each stabilizer fixes the stalk at `x`
+of `o_(X_I^reg) ⊗ o_(E_I)^∨`: this is Pardon's definition (Definition 4.1.2).
 
 The forward direction holds over every commutative ring
 (`IsLocallyOrientable.stalkMap_comp_baseChange_orientation_eq`). The hypotheses on `k` are needed
