@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
+public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Lift
 import SymplecticGeometry.Geometry.Manifold.Boundary.Charts
 public import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
@@ -49,6 +49,9 @@ statements the hypotheses of the implicit function theorem on a half-space,
 * `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`:
   on the half-space, at a point `(b, v)` of `Z_IJ` whose footprint is a regular point of `X_I`,
   `(f', P)` is onto, and, if `b` lies in the boundary of `B`, so is its restriction to `ker ℓ`.
+* `SectionThickeningIndex.zeroSetInChart_eq_halfSpace`: on the half-space, the zero set of `f_J`
+  in `range IB ×ˢ univ` (`SectionThickeningIndex.zeroSetInChart`) is the zero set of `f_J` in the
+  half-space `0 ≤ ℓ`.
 
 The boundary clause rests on the condition over the boundary in `SectionThickeningIndex.regLocus`:
 in the chart at `b`, the tangent space of the boundary is the hyperplane `y₀ = 0`
@@ -123,11 +126,9 @@ theorem exists_contDiffOn_thickenedSectionInChart
     (v : (α : J) → Obstruction α.val) :
     ∃ U ∈ 𝓝 (extChartAt IB b b, v),
       ContDiffOn ℝ 1 (thickenedSectionInChart s J b) (U ∩ range IB ×ˢ univ) := by
-  have h := (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
-    hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
-  rw [ModelWithCorners.range_prod, modelWithCornersSelf_coe, range_id] at h
   rw [thickenedSectionInChart_eq_comp]
-  exact h
+  exact (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
+    hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
 
 /-- **The derivative of the thickened section in a chart.** Let `b ∈ U_α` for every `α ∈ J`, and
 let `s` be differentiable at `b`. With `φ` the extended chart of `B` at `b` and `e` the
@@ -143,11 +144,9 @@ theorem hasFDerivWithinAt_thickenedSectionInChart
         (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, v) :
           (EB × ((α : J) → Obstruction α.val)) →L[ℝ] F)
       (range IB ×ˢ univ) (extChartAt IB b b, v) := by
-  have h := (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
-    hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
-  rw [ModelWithCorners.range_prod, modelWithCornersSelf_coe, range_id] at h
   rw [thickenedSectionInChart_eq_comp]
-  exact h
+  exact (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
+    hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
 
 /-- Let `I ⊆ J`, let `x = (b, v)` be a point of `Z_IJ` and let `s` be differentiable at `b`.
 The fibre coordinate `q ↦ e(s_I q)` of the thickened section in the trivialization `e` of `V` at
@@ -317,6 +316,18 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   rw [TauCeti.boundaryTangentSpace_eq_euclideanHalfSpaceBoundary] at hbd
   rw [ker_euclideanHalfSpaceProdFunctional]
   exact surjective_prod_sdiffL_comp_subtypeL_of_hasFDerivWithinAt h x hs hf' _ hbd
+
+omit [VectorBundle ℝ F V] in
+variable (s) in
+/-- For the half-space `𝓡∂ (d + 1)`, the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ` is its
+zero set in the half-space `{(y, v) | 0 ≤ y₀}`, written with the functional
+`euclideanHalfSpaceProdFunctional`. -/
+theorem zeroSetInChart_eq_halfSpace (J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V))
+    (b₀ : B) :
+    zeroSetInChart s J b₀ =
+      {p | 0 ≤ euclideanHalfSpaceProdFunctional d _ p ∧ thickenedSectionInChart s J b₀ p = 0} := by
+  ext p
+  simp [range_modelWithCornersEuclideanHalfSpace]
 
 end HalfSpace
 
