@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationSheaf.Basic
 public import TauCeti.Topology.Sheaves.Functors
 import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 
