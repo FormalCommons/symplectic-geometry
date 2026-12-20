@@ -33,8 +33,9 @@ of Floer trajectories.
   inverse to each other on `ℂ \ {0}`.
 * `Complex.cylinderExp_add`, `Complex.cylinderCoord_mul`: they exchange addition on the
   cylinder and multiplication on `ℂ \ {0}`.
-* `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` translates
-  `s` by `log ‖a‖ / (2π)` and rotates `t` by the class of `arg a / (2π)`.
+* `OnePoint.cylinderCoord_coe_mul`: on the Riemann sphere, the dilation by `a ≠ 0` adds
+  `Complex.cylinderCoord a` to the cylindrical coordinates, translating `s` by `log ‖a‖ / (2π)`
+  and rotating `t` by the class of `arg a / (2π)`.
 * `Complex.continuousOn_cylinderCoord`, `OnePoint.continuousOn_cylinderCoord`: continuity away
   from `0`, and away from `0` and `∞`.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
@@ -250,13 +251,12 @@ theorem continuousOn_cylinderCoord :
     exact Complex.continuousAt_cylinderCoord hz
 
 /-- On the Riemann sphere, the dilation `z ↦ a * z` by `a ≠ 0` acts on the cylindrical coordinates
-of a point `z ≠ 0` by the translation of `s` by `log ‖a‖ / (2π)` and the rotation of `t` by the
-class of `arg a / (2π)`. -/
+of a point `z ≠ 0` by adding the cylindrical coordinates `Complex.cylinderCoord a` of `a`: it
+translates `s` by `log ‖a‖ / (2π)` and rotates `t` by the class of `arg a / (2π)`. -/
 theorem cylinderCoord_coe_mul {a z : ℂ} (ha : a ≠ 0) (hz : z ≠ 0) :
-    cylinderCoord ((a * z : ℂ) : OnePoint ℂ) = cylinderCoord (z : OnePoint ℂ) +
-      (Real.log ‖a‖ / (2 * π), ((Complex.arg a / (2 * π) : ℝ) : AddCircle (1 : ℝ))) := by
-  rw [cylinderCoord_coe, cylinderCoord_coe, Complex.cylinderCoord_mul ha hz, add_comm,
-    Complex.cylinderCoord_def a]
+    cylinderCoord ((a * z : ℂ) : OnePoint ℂ) =
+      cylinderCoord (z : OnePoint ℂ) + Complex.cylinderCoord a := by
+  rw [cylinderCoord_coe, cylinderCoord_coe, Complex.cylinderCoord_mul ha hz, add_comm]
 
 /-- On the Riemann sphere, the first cylindrical coordinate tends to `+∞` at `∞`. -/
 theorem tendsto_cylinderCoord_fst_nhdsNE_infty :

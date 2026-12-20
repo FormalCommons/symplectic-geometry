@@ -10,6 +10,7 @@ public import TauCeti.Topology.ImplicitAtlas.Boundary.Basic
 public import TauCeti.Topology.ImplicitAtlas.Boundary.DeformationSpace
 public import TauCeti.Topology.ImplicitAtlas.DeformationSpace.Basic
 public import TauCeti.Topology.ImplicitAtlas.Subatlas
+public import SymplecticGeometry.Topology.Homeomorph.RestrictAction
 
 /-!
 # Circle-equivariant implicit atlases
@@ -44,10 +45,11 @@ equivariance of the footprint maps
   `SymplecticGeometry.CircleEquivariantAtlas.deformationContinuousSMul`: that action as a
   continuous `MulAction` on `TopCat.of (D_(I,J,B))`, to be used as a local instance, which commutes
   with the action of `Γ_B` (`SymplecticGeometry.CircleEquivariantAtlas.deformationSMulCommClass`).
-* `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryCircleAction`: the restriction of
-  that action to Tau Ceti's physical boundary `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)`,
-  which is invariant since the boundaries of the thickenings are; it is jointly continuous and
-  commutes with Tau Ceti's `deformationBoundaryMap`. As a continuous `MulAction` it is
+* `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryCircleAction`: the restriction
+  (`MonoidHom.restrictHomeomorph`) of that action to Tau Ceti's physical boundary
+  `∂ₓD = 𝒜.deformationBoundary I hJB ⊆ D_(I,J,B)`, which is invariant since the boundaries of the
+  thickenings are; it is jointly continuous and commutes with Tau Ceti's `deformationBoundaryMap`.
+  As a continuous `MulAction` it is
   `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryMulAction`, with
   `SymplecticGeometry.CircleEquivariantAtlas.deformationBoundaryContinuousSMul`, and it commutes
   with the action of `Γ_B`
@@ -332,32 +334,37 @@ theorem deformationCircleAction_mem_deformationBoundary_iff {I J B : Finset A} {
   simp only [ImplicitAtlasWithBoundary.mem_deformationBoundary, val_deformationCircleAction_apply,
     circleAct_mem_boundary_iff]
 
-/-- **The action of the circle on the physical boundary** `∂ₓD ⊆ D_(I,J,B)`: the restriction of
-`deformationCircleAction`. -/
-def deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
-    Circle →* (𝒜.deformationBoundary I hJB ≃ₜ 𝒜.deformationBoundary I hJB) where
-  toFun z := (𝒮.deformationCircleAction I hJB z).subtype fun p ↦
-    (𝒮.deformationCircleAction_mem_deformationBoundary_iff z p).symm
-  map_one' := by
-    ext p : 2
-    simp
-  map_mul' z w := by
-    ext p : 2
-    simp
+/-- **The action of the circle on the physical boundary** `∂ₓD ⊆ D_(I,J,B)`: the restriction
+`MonoidHom.restrictHomeomorph` of `deformationCircleAction` to this invariant subset. -/
+noncomputable def deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    Circle →* (𝒜.deformationBoundary I hJB ≃ₜ 𝒜.deformationBoundary I hJB) :=
+  (𝒮.deformationCircleAction I hJB).restrictHomeomorph _ fun z p hp ↦
+    (𝒮.deformationCircleAction_mem_deformationBoundary_iff z p).2 hp
+
+theorem deformationBoundaryCircleAction_def (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
+    𝒮.deformationBoundaryCircleAction I hJB =
+      (𝒮.deformationCircleAction I hJB).restrictHomeomorph _ fun z p hp ↦
+        (𝒮.deformationCircleAction_mem_deformationBoundary_iff z p).2 hp :=
+  (rfl)
 
 @[simp]
 theorem coe_deformationBoundaryCircleAction_apply {I J B : Finset A} {hJB : J ⊆ B} (z : Circle)
     (p : 𝒜.deformationBoundary I hJB) :
     (𝒮.deformationBoundaryCircleAction I hJB z p : 𝒜.deformationSpace I hJB) =
-      𝒮.deformationCircleAction I hJB z p :=
-  (rfl)
+      𝒮.deformationCircleAction I hJB z p := by
+  rw [deformationBoundaryCircleAction_def]
+  -- `p` is a point of the boundary as a `SubMulAction`, and the lemma takes a point of the
+  -- underlying set as a type: the two types agree only up to unfolding the coercion.
+  exact MonoidHom.restrictHomeomorph_apply_coe _ _ _ z p
 
 /-- The action of the circle on the physical boundary is jointly continuous. -/
 theorem continuous_deformationBoundaryCircleAction (I : Finset A) {J B : Finset A} (hJB : J ⊆ B) :
     Continuous fun q : Circle × 𝒜.deformationBoundary I hJB ↦
-      𝒮.deformationBoundaryCircleAction I hJB q.1 q.2 :=
-  ((𝒮.continuous_deformationCircleAction I hJB).comp
-    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))).subtype_mk _
+      𝒮.deformationBoundaryCircleAction I hJB q.1 q.2 := by
+  refine continuous_induced_rng.2 ?_
+  simp only [Function.comp_def, coe_deformationBoundaryCircleAction_apply]
+  exact (𝒮.continuous_deformationCircleAction I hJB).comp
+    (continuous_fst.prodMk (continuous_subtypeVal.comp continuous_snd))
 
 /-- The comparison map of physical boundary pieces commutes with the action of the circle
 (`deformationMap_deformationCircleAction`). -/
@@ -400,7 +407,11 @@ theorem deformationBoundarySMulCommClass (I : Finset A) {J B : Finset A} (hJB : 
     letI := 𝒮.deformationBoundaryMulAction I hJB
     SMulCommClass ((α : B) → Γ α) Circle (TopCat.of (𝒜.deformationBoundary I hJB)) :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
-  ⟨fun g z p ↦ Subtype.ext (𝒮.deformationCircleAction_deformationAction z g p.val).symm⟩
+  ⟨fun g z p ↦ Subtype.ext <| by
+    rw [SubMulAction.val_smul, 𝒮.deformationBoundary_smul_def, 𝒮.deformationBoundary_smul_def,
+      coe_deformationBoundaryCircleAction_apply, coe_deformationBoundaryCircleAction_apply,
+      SubMulAction.val_smul]
+    exact (𝒮.deformationCircleAction_deformationAction z g p.val).symm⟩
 
 /-- For a set `K` invariant under the circle, the circle preserves the complement of the support
 `Z_K ∩ ∂ₓD` of `K` on the physical boundary. -/
@@ -410,7 +421,8 @@ theorem mapsTo_smul_compl_preimage_deformationSupport {K : Set X}
     Set.MapsTo (z • · : TopCat.of (𝒜.deformationBoundary I hJB) → _)
       (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ
       (Subtype.val ⁻¹' 𝒜.deformationSupport I hJB K)ᶜ :=
-  fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p.val).1 h)
+  fun p hp h ↦ hp ((𝒮.deformationCircleAction_mem_deformationSupport_iff_of_smul_eq hK z p.val).1
+    (by rwa [← coe_deformationBoundaryCircleAction_apply, ← deformationBoundary_smul_def]))
 
 end CircleEquivariantAtlas
 
