@@ -13,6 +13,7 @@ import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
+import TauCeti.Geometry.Manifold.ExtChartAt
 import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
 import TauCeti.Geometry.Manifold.MFDeriv.IsInvertible
 import TauCeti.Geometry.Manifold.VectorBundle.Submersion
@@ -69,6 +70,10 @@ and `TangentBundle.mem_chart_source_iff`.
 * `SymplecticGeometry.isInvertible_mfderiv_extChartAt_symm_of_isInteriorPoint`: the inverse
   extended chart has invertible differential at the chart image of an interior point, over a
   model of any kind.
+* `MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap`: on a product `M × E'` with a
+  normed space `E'`, the derivative of a map read in the chart `(y, v) ↦ (φ⁻¹ y, v)`, within the
+  range of the model, is its differential; the chart formulas are Tau Ceti's
+  `TauCeti.extChartAt_prod_modelSpace_apply` and `TauCeti.extChartAt_prod_modelSpace_symm_apply`.
 * `SymplecticGeometry.injective_mfderiv_extChartAt_symm_comp`: a map into the chart target with
   injective derivative, composed with the inverse chart, has injective differential.
 * `ContinuousAt.extChartAt_tangentMap_extChartAt_symm`: the tangent map of a map continuous at a
@@ -181,6 +186,24 @@ theorem MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt {g : F → M} {x
     (hg : MDifferentiableAt 𝓘(𝕜, F) I g x) :
     mfderiv 𝓘(𝕜, F) I g x = fderiv 𝕜 (writtenInExtChartAt 𝓘(𝕜, F) I x g) x := by
   rw [← hg.fderiv_writtenInExtChartAt, extChartAt_self_apply, modelWithCornersSelf_coe, id_eq]
+
+/-- Let `g : M × E' → F` be differentiable at `x`, for a normed space `E'`. In the chart
+`(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, the derivative of `g`
+within the range of the model at the image of `x` is `mvfderiv` of `g` at `x`. -/
+theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap {E' : Type*}
+    [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {g : M × E' → F} {x : M × E'}
+    (hg : MDifferentiableAt (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) g x) :
+    HasFDerivWithinAt (fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2))
+      (mvfderiv (I.prod 𝓘(𝕜, E')) g x : E × E' →L[𝕜] F) (Set.range (I.prod 𝓘(𝕜, E')))
+      (extChartAt I x.1 x.1, x.2) := by
+  have h := hg.differentiableWithinAt_writtenInExtChartAt.hasFDerivWithinAt
+  rw [← hg.mvfderiv] at h
+  have hw : writtenInExtChartAt (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) x g =
+      fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2) :=
+    funext fun p ↦ by
+      simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
+        Function.comp_apply, id_eq, TauCeti.extChartAt_prod_modelSpace_symm_apply]
+  rwa [hw, TauCeti.extChartAt_prod_modelSpace_apply] at h
 
 section TangentMap
 

@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Atlas
 public import TauCeti.Geometry.Manifold.Boundary.TangentSpace
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Linearization
+public import TauCeti.Topology.ImplicitAtlas.ZeroSet
 import TauCeti.Geometry.Manifold.MFDeriv.ContinuousLinearMap
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.MFDeriv.Prod
@@ -66,6 +67,9 @@ for manifolds modelled on `𝓡∂ (d + 1)`; this is why the regular loci, unlik
 * `SectionThickeningIndex.sectionLinearization_thickenedSection_restrict₂_apply`: for `I ⊆ J`,
   the linearization of `s_I` at `(b, v|_I)` is that of `s_J` at `(b, v)` along the extension by
   zero, when `v` vanishes off `I`; by Tau Ceti's chain rule `TauCeti.sectionLinearization_comp`.
+* `SectionThickeningIndex.mvfderiv_trivializationAt_thickenedSection_restrict₂_apply`: at a zero
+  of `s_J`, the same for the derivatives of the fibre coordinates of `s_I` and `s_J` in the
+  trivialization of `V` at `b`.
 * `SectionThickeningIndex.mem_regLocus_of_footprintMap_mem`: a point of `Z_IJ` whose footprint is
   a regular point of `X_I` is a regular point of `X_J`, the condition over the boundary of `B`
   included.
@@ -349,6 +353,42 @@ theorem sectionLinearization_thickenedSection_restrict₂_apply
     key' (u, w)
   intro t
   rw [key, ContinuousLinearMap.comp_apply, hD, Finset.extendByZero₂_restrict₂ h hz]
+
+/-- **The derivatives in a trivialization along the extension by zero.** Let `I ⊆ J`, and let
+`q = (b, v)` be a zero of `s_J` with `v_α = 0` for `α ∉ I`, `b ∈ U_α` for every `α ∈ J` and `s`
+differentiable at `b`. With `e` the trivialization of `V` at `b`, the derivative of the fibre
+coordinate `q' ↦ e(s_I q')` at `(b, v|_I)` is that of `q' ↦ e(s_J q')` at `(b, v)` composed with
+the extension by zero `TauCeti.ImplicitAtlas.ThickeningData.extendL J`. It is the form of
+`sectionLinearization_thickenedSection_restrict₂_apply` in the trivialization. -/
+theorem mvfderiv_trivializationAt_thickenedSection_restrict₂_apply
+    [DecidableEq (SectionThickeningIndex IB F V)] {J : Finset (SectionThickeningIndex IB F V)}
+    (h : I ⊆ J) {q : B × ((α : J) → Obstruction α.val)} (hb : ∀ α : J, q.1 ∈ α.val.domain)
+    (hz : ∀ α : J, α.val ∉ I → q.2 α = 0) (hq : thickenedSection s J q = 0)
+    (hs : MDifferentiableAt IB (IB.prod 𝓘(ℝ, F)) (fun b' ↦ TotalSpace.mk' F b' (s b')) q.1)
+    (t : EB × ((α : I) → Obstruction α.val)) :
+    mvfderiv (IB.prod 𝓘(ℝ, (α : I) → Obstruction α.val))
+        (fun q' ↦ (trivializationAt F V q.1 ⟨q'.1, thickenedSection s I q'⟩).2)
+        (q.1, Finset.restrict₂ h q.2) t =
+      mvfderiv (IB.prod 𝓘(ℝ, (α : J) → Obstruction α.val))
+        (fun q' ↦ (trivializationAt F V q.1 ⟨q'.1, thickenedSection s J q'⟩).2) q
+        (TauCeti.ImplicitAtlas.ThickeningData.extendL J t) := by
+  obtain ⟨b, v⟩ := q
+  set e := trivializationAt F V b
+  have hbe : b ∈ e.baseSet := mem_baseSet_trivializationAt F V b
+  have hbI : ∀ α : I, b ∈ α.val.domain := fun α ↦ hb ⟨α.val, h α.property⟩
+  have hI0 : thickenedSection s I (b, Finset.restrict₂ h v) = 0 := by
+    rw [← thickenedSection_extendByZero₂ s h, Finset.extendByZero₂_restrict₂ h hz]
+    exact hq
+  have key := sectionLinearization_thickenedSection_restrict₂_apply h (q := (b, v)) hb hz hs
+    t.1 t.2
+  rw [TauCeti.sectionLinearization_eq_symmL_comp continuousAt_fst hbe
+      (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, Finset.restrict₂ h v)) hbI
+        hs) hI0,
+    TauCeti.sectionLinearization_eq_symmL_comp continuousAt_fst hbe
+      (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb hs) hq,
+    ← e.symm_continuousLinearEquivAt_eq' hbe] at key
+  rw [TauCeti.ImplicitAtlas.ThickeningData.extendL_apply]
+  exact (e.continuousLinearEquivAt ℝ b hbe).symm.injective key
 
 end Derivative
 
