@@ -6,7 +6,6 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.StableMap.Sobolev.Basic
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
 
 /-!
@@ -23,14 +22,12 @@ linearization on smooth sections, with the surjectivity of `S.sobolevL`.
   finitely many components and nodes and `1 < p < ∞`, at a regular point the Sobolev realization
   is onto.
 
-Two translations between sections along `u₀`, as `IsRegularAt` reads them, and sections of the
-bundles `V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads them, come first:
-
-* `SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation`: the
-  variation of a smooth family through `u₀`, read in `V i`, is a smooth section of `V i`;
-* `SymplecticGeometry.StableMap.contMDiff_tangentBundle_fiberEquiv_comp` and
-  `SymplecticGeometry.StableMap.isComplexAntilinear_fiberEquiv_comp`: a smooth `V i`-valued
-  `(0,1)`-form, read in `TM`, is smooth and antilinear in the sense of `IsRegularAt`.
+It first reads the variation of a smooth family through `u₀` in the bundles
+`V i = (f i)^*(TM, J)` on the components, as `sobolevL` reads sections:
+`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_fiberEquiv_symm_variation` says that it
+is a smooth section of `V i`. The translations in the other direction, from smooth
+`V i`-valued `(0,1)`-forms to the smooth antilinear sections along `u₀` that `IsRegularAt`
+reads, are the general ones of `Manifold/AlmostComplex/PullbackFiber`.
 
 The proof is that of Pardon's Lemma 9.2.9. The range of `S.sobolevL` is closed, since it is
 Fredholm (`SymplecticGeometry.StableMap.LinearizationSplitting.isFredholm_sobolevL`). A family
@@ -83,67 +80,9 @@ theorem IsSmoothFamily.contMDiff_fiberEquiv_symm_variation {u : ℝ → (Σ i, C
       TotalSpace.mk' G (E := (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber) y
         (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm
           (variation I u ⟨i, y⟩)) := by
-  have hJ (y : C i) := J.contMDiffAt_pullbackComplexStructure ((componentMap hu₀ i).contMDiff y)
   subst hu0
-  have hv : ContMDiff 𝓘(ℝ, ℂ) (I.prod 𝓘(ℝ, E')) ∞ fun y : C i ↦
-      TotalSpace.mk' E' (E := TangentSpace I) (componentMap hu₀ i y) (variation I u ⟨i, y⟩) :=
-    (hu.contMDiff_variation i).congr fun y ↦ by rw [componentMap_apply]
-  exact (J.pullbackComplexStructure (componentMap hu₀ i)).contMDiff_section_fiberEquiv_symm G hJ
-    ((Bundle.Pullback.contMDiff_mk_iff (componentMap hu₀ i) (componentMap hu₀ i).contMDiff).2 hv)
-
-/-- A smooth `(f i)^*(TM, J)`-valued one-form `σ` on `C i`, read in `TM` through `fiberEquiv`, is
-smooth as a map of total spaces from `TC i` to `TM`: the smoothness that `IsRegularAt` asks of a
-section along `u₀`. -/
-theorem contMDiff_tangentBundle_fiberEquiv_comp (i : ι)
-    (σ : Cₛ^∞⟮𝓘(ℝ, ℂ); ℂ →L[ℝ] G, fun y : C i ↦
-      TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y⟯) :
-    ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
-      (⟨u₀ ⟨i, v.proj⟩, (((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv v.proj :
-          _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) v.proj).comp
-        (σ v.proj)) v.snd⟩ : TangentBundle I M) := by
-  have hJ (y : C i) := J.contMDiffAt_pullbackComplexStructure ((componentMap hu₀ i).contMDiff y)
-  have hF (y : C i) :=
-    (J.pullbackComplexStructure (componentMap hu₀ i)).contMDiffAt_hom_fiberEquiv G (hJ y)
-  have hL := (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := TangentSpace 𝓘(ℝ, ℂ))
-    (W := TangentSpace I) (F := ℂ) (G := E') (componentMap hu₀ i)
-    (componentMap hu₀ i).contMDiff
-    (fun y ↦ ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-      _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp (σ y))).1
-    fun y ↦ (hF y).clm_bundle_comp (V₁ := TangentSpace 𝓘(ℝ, ℂ)) (σ.contMDiff y)
-  -- The base points `componentMap hu₀ i v.proj` and `u₀ ⟨i, v.proj⟩` agree, and the vectors are
-  -- the same element of `E'`, read in two fibres that are both `E'`.
-  exact hL.congr fun v ↦ by rw [componentMap_apply]; rfl
-
-omit [FiniteDimensional ℝ E'] in
-/-- A `(0,1)`-form with values in `(f i)^*(TM, J)` at a point `y` of `C i`, read in `TM` through
-`fiberEquiv`, is complex antilinear from `T_y C i` to `T_{u₀ ⟨i, y⟩} M` with its structure `J`:
-the condition that `IsRegularAt` asks of a section along `u₀`. -/
-theorem isComplexAntilinear_fiberEquiv_comp {i : ι} {y : C i}
-    {σ : TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y}
-    (hσ : (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).IsZeroOneForm σ) :
-    IsComplexAntilinear
-      ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).almostComplexStructureAt
-        y).toLinearMap
-      (J.almostComplexStructureAt (u₀ ⟨i, y⟩)).toLinearMap
-      ((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y :
-          _ →L[ℝ] ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y).comp σ :
-        TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] TangentSpace I (u₀ ⟨i, y⟩))).toLinearMap := by
-  refine isComplexAntilinear_of_apply fun v ↦ ?_
-  have hz := SmoothAlmostComplexStructure.isZeroOneForm_iff.1 hσ v
-  beta_reduce at hz
-  rw [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
-    SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap]
-  -- The composite is typed into `TangentSpace I (u₀ ⟨i, y⟩)`, as `IsRegularAt` asks, so
-  -- `ContinuousLinearMap.comp_apply` does not match it syntactically.
-  change (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
-      (σ ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)).toEndomorphism y v)) =
-    -(J.toEndomorphism (u₀ ⟨i, y⟩))
-      ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y (σ v))
-  rw [hz, map_neg, Bundle.ContinuousComplexStructure.fiberEquiv_I_smul,
-    SmoothAlmostComplexStructure.pullbackComplexStructure_apply, componentMap_apply]
-  -- The two sides differ only in the type of the vector: the fibre of the pull-back of `TM` at
-  -- `y` on one side, the tangent space at `u₀ ⟨i, y⟩` on the other; both are `E'`.
-  rfl
+  exact J.contMDiff_pullback_fiberEquiv_symm G (componentMap hu₀ i).contMDiff
+    ((hu.contMDiff_variation i).congr fun y ↦ by rw [componentMap_apply])
 
 section Sobolev
 
@@ -189,8 +128,13 @@ theorem surjective_sobolevL_of_isRegularAt [Finite ι] [Finite Flag]
       (fun z ↦ (((J.pullbackComplexStructure (componentMap hu₀ z.1)).fiberEquiv z.2 :
           _ →L[ℝ] ((componentMap hu₀ z.1 : C z.1 → M) *ᵖ (TangentSpace I)) z.2).comp
         (σ z.1 z.2) : TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I (u₀ z)))
-      (fun i ↦ contMDiff_tangentBundle_fiberEquiv_comp i (σ i))
-      (fun z ↦ isComplexAntilinear_fiberEquiv_comp (hσ z.1 z.2))
+      -- The general lemmas have the base point `componentMap hu₀ i y`, which is `u₀ ⟨i, y⟩` by
+      -- `componentMap_apply`; after that rewrite the vectors are the same element of `E'`, read
+      -- in the fibre of the pull-back of `TM` on one side and in `TM` on the other.
+      (fun i ↦ (J.contMDiff_tangentBundle_pullback_fiberEquiv_comp G (componentMap hu₀ i)
+        (σ i)).congr fun v ↦ by rw [componentMap_apply]; rfl)
+      (fun z ↦ componentMap_apply hu₀ z.1 z.2 ▸
+        J.isComplexAntilinear_pullback_fiberEquiv_comp _ (componentMap hu₀ z.1) (hσ z.1 z.2))
     let ξ (i : ι) : Cₛ^((k + 1 : ℕ) : WithTop ℕ∞)⟮𝓘(ℝ, ℂ); G,
         (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber⟯ :=
       ⟨_, (hu.contMDiff_fiberEquiv_symm_variation hu0 i).of_le (by simp)⟩
