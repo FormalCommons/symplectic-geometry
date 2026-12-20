@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
-import TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
 # Slices of a family of maps read in charts
@@ -20,16 +20,6 @@ model spaces. This file computes the derivatives of the slices `F (p, ·)` and s
 have the properties that an implicit function theorem with a topological parameter, such as
 `SymplecticGeometry.exists_continuousOn_zero_continuation`, asks of them.
 
-At a point `x` of the source of the chart at `x₀` whose chart image is an interior point of
-`range I`, a map `g : X → M` differentiable at `x`, read in the extended charts at `x₀` and `y`,
-has a Fréchet derivative at the chart image of `x`: the differential of `g` at `x` composed with
-the tangent coordinate changes of the two charts
-(`MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm`). This is Tau Ceti's
-`ContinuousAt.fderivWithin_extChartAt_comp_extChartAt_symm`, which computes the derivative within
-`range I`, made a derivative in a neighbourhood. Over a model without boundary every point is
-such a point, and Tau Ceti's `MDifferentiableAt.fderiv_writtenInExtChartAt_eq_inTangentCoordinates`
-gives the derivative in that case.
-
 For the family `f`, and `z₀` an interior point of `X`, it follows that near
 `(p₀, extChartAt I z₀ z₀)` the slice `F (p, ·)` has at `u` the derivative `F' (p, u)`, the
 differential of `f (p, ·)` at `(extChartAt I z₀).symm u` read in the tangent coordinates at
@@ -37,7 +27,8 @@ differential of `f (p, ·)` at `(extChartAt I z₀).symm u` read in the tangent 
 differentials of the slices are continuous at `(p₀, z₀)` in these tangent coordinates, then `F'`
 is continuous at `(p₀, extChartAt I z₀ z₀)`
 (`SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`), and at that point
-it is the differential of `f (p₀, ·)` at `z₀` (`SymplecticGeometry.inTangentCoordinates_self`). If
+it is the differential of `f (p₀, ·)` at `z₀`, by Mathlib's `extChartAt_to_inv` and Tau Ceti's
+`TauCeti.Manifold.inTangentCoordinates_eq_self_of_eq`. If
 `f` is continuous at `(p₀, z₀)` and continuous in `p` near it, then so is `F` in `p` near
 `(p₀, extChartAt I z₀ z₀)` (`SymplecticGeometry.eventually_continuousAt_extChartAt_slice`).
 
@@ -45,12 +36,9 @@ A map `g : X → M` is the case of a family over a one-point parameter space.
 
 ## Main results
 
-* `MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm`: the derivative of a map
-  read in charts, at the chart image of a point that is interior in the model.
 * `SymplecticGeometry.eventually_hasFDerivAt_extChartAt_slice`: the derivatives of the slices of a
   family read in charts.
 * `SymplecticGeometry.continuousAt_inTangentCoordinates_slice_extChartAt_symm`: their continuity.
-* `SymplecticGeometry.inTangentCoordinates_self`: tangent coordinates at the base point.
 * `SymplecticGeometry.eventually_continuousAt_extChartAt_slice`: continuity of the family read in
   charts in the parameter.
 
@@ -72,34 +60,7 @@ variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {M : Type*} [TopologicalSpace M] [ChartedSpace H' M]
   [IsManifold I 1 X] [IsManifold J 1 M]
 
-/-- Let `g : X → M` be differentiable at `x`, a point of the source of the extended chart at
-`x₀` whose chart image is an interior point of `range I`, and let `g x` lie in the source of the
-extended chart at `y`. Then `g` read in these charts has at the chart image of `x` the Fréchet
-derivative `T₂ ∘ dg_x ∘ T₁`, where `T₁` and `T₂` are the tangent coordinate changes at `x` from the
-chart at `x₀` to the chart at `x`, and at `g x` from the chart at `g x` to the chart at `y`. -/
-theorem MDifferentiableAt.hasFDerivAt_extChartAt_comp_comp_extChartAt_symm {g : X → M} {x x₀ : X}
-    {y : M} (hg : MDifferentiableAt I J g x) (hx : x ∈ (extChartAt I x₀).source)
-    (hgx : g x ∈ (extChartAt J y).source) (hint : extChartAt I x₀ x ∈ interior (range I)) :
-    HasFDerivAt (extChartAt J y ∘ g ∘ (extChartAt I x₀).symm)
-      (tangentCoordChange J (g x) y (g x) ∘L mfderiv I J g x ∘L tangentCoordChange I x₀ x x :
-        E →L[𝕜] F) (extChartAt I x₀ x) := by
-  have hd := ((mdifferentiableAt_iff_of_mem_source (by rwa [← extChartAt_source I])
-    (by rwa [← extChartAt_source J])).1 hg).2
-  have h := hd.hasFDerivWithinAt.hasFDerivAt (mem_interior_iff_mem_nhds.1 hint)
-  rwa [hg.continuousAt.fderivWithin_extChartAt_comp_extChartAt_symm hx hgx] at h
-
 namespace SymplecticGeometry
-
-/-- A family of linear maps between tangent spaces, read in the tangent coordinates at its own
-base point, is the map at that point. -/
-@[simp]
-theorem inTangentCoordinates_self {N : Type*} (f : N → X) (g : N → M)
-    (ϕ : Π x : N, TangentSpace I (f x) →L[𝕜] TangentSpace J (g x)) (x₀ : N) :
-    inTangentCoordinates I J f g ϕ x₀ x₀ = ϕ x₀ := by
-  ext v
-  rw [inTangentCoordinates_eq f g ϕ (mem_chart_source H (f x₀)) (mem_chart_source H' (g x₀))]
-  exact ((tangentBundleCore J M).coordChange_self _ _ (mem_achart_source H' (g x₀)) _).trans
-    (congrArg (ϕ x₀) ((tangentBundleCore I X).coordChange_self _ _ (mem_achart_source H (f x₀)) v))
 
 variable {P : Type*} [TopologicalSpace P]
 
