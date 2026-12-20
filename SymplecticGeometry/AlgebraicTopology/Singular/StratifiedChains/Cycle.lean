@@ -106,8 +106,7 @@ private theorem exists_stratifiedCycle_aux (n : ℕ) :
       one_smul]
     simp only [StratumLines.coboundaryPath_nil, Iso.refl_hom, Category.id_comp, Iso.trans_hom,
       asIso_hom, homologyMapIso_hom, eqToIso_refl, Category.comp_id, eqToIso.hom,
-      stratumChainsToPair_def, homologyMap_comp, Category.assoc,
-      g]
+      stratumChainsToPair_def, homologyMap_comp, Category.assoc, g]
     rw [(TopPair.singularChainComplexFunctor C).map_id R, NatTrans.id_app, homologyMap_id,
       Category.id_comp]
   | succ n ih =>
@@ -116,6 +115,7 @@ private theorem exists_stratifiedCycle_aux (n : ℕ) :
     have hlt : σ p < t := hpt.lt_of_ne (by rintro rfl; omega)
     obtain ⟨k, -, ⟨c⟩⟩ := h.exists_collarChartData hM hpB hlt htd
     let p' : σ ⁻¹' Iio t := ⟨p, hlt⟩
+    -- The stratum of `p'` in `M^{<t}` is that of `p` by definition, hence the `change`s below.
     obtain ⟨t', ht', P', ε', Φ', hε', H'⟩ := ih p' (L.restrictPreimage (Iio t)) (dim t - 1)
       (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
       (notMem_empty p') (by change (n : ℤ) = dim t - 1 - dim (σ p); omega)
