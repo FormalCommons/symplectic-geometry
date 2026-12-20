@@ -4483,6 +4483,37 @@ Palais1960.
   89–90 for Propositions 4.33 and 4.34).
 - **Issue:** #16145, #16262.
 
+### Dieudonné's implicit function theorem over a topological parameter, without the derivative
+
+- **Kind:** `difference`.
+- **Where:** [Dieudonne1960], Chapter X, (10.2.1), the implicit function
+  theorem.
+- **Difference:** Dieudonné takes Banach spaces $E$, $F$, $G$ and a
+  continuously differentiable $f$ on an open subset of $E\times F$ with
+  values in $G$, vanishing at $(x_0,y_0)$, with $D_2f(x_0,y_0)$ a linear
+  homeomorphism of $F$ onto $G$. He gets an open neighbourhood $U_0$ of
+  $x_0$ such that on every connected open neighbourhood $U\subseteq U_0$ of
+  $x_0$ there is exactly one continuous solution $u$ with $u(x_0)=y_0$, and
+  this $u$ is continuously differentiable, with derivative
+  $-(D_2f)^{-1}\circ D_1f$ along the graph.
+  `SymplecticGeometry.exists_continuousOn_zero_continuation`
+  (`Analysis/Calculus/ImplicitFunction/TopologicalParameter.lean`) lets the
+  parameter range over any topological space, asks only for a derivative in
+  the unknown, continuous at the base point, and for continuity in the
+  parameter, and takes $G$ normed. It gives a solution that is continuous
+  on an open neighbourhood $V$ inside any given neighbourhood of the base
+  point, and the only zero of each slice in a small closed ball. It says
+  nothing of the derivative of the solution, which has no meaning without a
+  normed space of parameters, nor of uniqueness among continuous solutions
+  on connected neighbourhoods. So neither statement contains the other. The
+  continuation to manifolds that the theorem is for (#20671) needs only
+  continuity and uniqueness in a ball.
+- **Compared with:** [Dieudonne1960] itself, in the 1969 enlarged and
+  corrected printing (*Treatise on Analysis*, vol. I), where (10.2.1) keeps
+  its number: the Digital Library of India scan on the Internet Archive,
+  item `in.ernet.dli.2015.160723`, page 270.
+- **Issue:** #20670.
+
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
 - **Kind:** `difference`.

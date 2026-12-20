@@ -13,8 +13,9 @@ import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 # The boundary of a closed stratum mapped to the chains away from a collar segment
 
 Let `σ : M → S` be a cell-like stratification by a finite poset, `t : S`, and `p` a point of the
-boundary `M^{<t} = σ ⁻¹' Iio t` of the closed stratum `Y = M^{≤t} = σ ⁻¹' Iic t`, with `M^{<t}` a
-manifold without boundary of dimension `dim t - 1`. The chain map
+boundary `M^{<t} = σ ⁻¹' Iio t` of the closed stratum `Y = M^{≤t} = σ ⁻¹' Iic t`, which is a
+manifold without boundary of dimension `dim t - 1` since `σ` is cell-like
+(`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`). The chain map
 `SymplecticGeometry.closedStratumBoundaryToPointCompl` sends the stratified chains of `M^{<t}` at
 `p` to the relative chains of `(Y, Y \ {p})`, and the stratified chains of `Y` at `p` are its
 homotopy cofiber (`SymplecticGeometry.closedStratumChainsIsoHomotopyCofiber`). For collar data `c`
@@ -63,7 +64,6 @@ namespace SymplecticGeometry
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] {σ : M → S}
   {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) (p : M) E)
 
@@ -71,28 +71,28 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 
 /-- The chain map from the stratified chains of the boundary `M^{<t}` of the closed stratum
 `Y = M^{≤t}` at `p`, of dimension `dim t - 1`, to the relative chains of `(Y, Y \ c.segment)` with
-coefficients in the line of `t`, for collar data `c` of `M^{<t}` in `Y` at `p`, when `M^{<t}` is
-a manifold without boundary of dimension `dim t - 1`: the case `A = c.segment` of
-`closedStratumBoundaryToCompl`. It is the map `stratifiedChainsToPointCompl` of `M^{<t}` for the
-coboundaries into the line of `t`, followed by the identification of the relative chains of
-`M^{<t}` with those of `M^{<t}` as a subset of `Y`, and by the map induced by the inclusion of
-pairs into `(Y, Y \ c.segment)` (`closedStratumBoundaryToSegmentCompl_def`). -/
+coefficients in the line of `t`, for collar data `c` of `M^{<t}` in `Y` at `p`: the case
+`A = c.segment` of `closedStratumBoundaryToCompl`. It is the map `stratifiedChainsToPointCompl` of
+`M^{<t}` for the coboundaries into the line of `t`, followed by the identification of the relative
+chains of `M^{<t}` with those of `M^{<t}` as a subset of `Y`, and by the map induced by the
+inclusion of pairs into `(Y, Y \ c.segment)` (`closedStratumBoundaryToSegmentCompl_def`). -/
 def closedStratumBoundaryToSegmentCompl :
     stratifiedChains p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟶
       ((TopPair.singularChainComplexFunctor C).obj (L.line t)).obj
         (TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of (σ ⁻¹' Iic t)))) :=
-  closedStratumBoundaryToCompl p L h hM c.preimage_val_inter_preimage_val_segment_subset
+  closedStratumBoundaryToCompl p L h c.preimage_val_inter_preimage_val_segment_subset
 
 theorem closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl :
-    closedStratumBoundaryToSegmentCompl p L h hM c =
-      closedStratumBoundaryToCompl p L h hM c.preimage_val_inter_preimage_val_segment_subset :=
+    closedStratumBoundaryToSegmentCompl p L h c =
+      closedStratumBoundaryToCompl p L h c.preimage_val_inter_preimage_val_segment_subset :=
   (rfl)
 
 theorem closedStratumBoundaryToSegmentCompl_def :
-    closedStratumBoundaryToSegmentCompl p L h hM c =
+    closedStratumBoundaryToSegmentCompl p L h c =
       stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
-          (h.restrictPreimage (IsLowerSet.Iio t)) hM (notMem_empty p) (L.coboundaryToTop t)
+          (h.restrictPreimage (IsLowerSet.Iio t)) (h.isManifoldBoundaryPair_univ_preimage_Iio t)
+          (notMem_empty p) (L.coboundaryToTop t)
           (L.isTopSignCompatible_coboundaryToTop t p) ≫
         (boundaryPointChainsRestrictPreimageIso p Iio_subset_Iic_self (L.line t)).hom ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
@@ -109,7 +109,7 @@ theorem stratifiedChainsι_closedStratumBoundaryToSegmentCompl_f_zero {s : S} (h
     (n : ℕ) (hs : dim s = dim t - 1 - ↑(0 : ℕ)) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) ⟨s, hst⟩ 0 n n hs (zero_add n) ≫
-        (closedStratumBoundaryToSegmentCompl p L h hM c).f n =
+        (closedStratumBoundaryToSegmentCompl p L h c).f n =
       ((closedStratumPieceIso p L hst).inv ≫
         stratumChainsToPair (closedStratumPoint p)
           (TopPair.inclusionToCompl (B := (Iic t).restrictPreimage σ ⁻¹' Iic ⟨s, hst.le⟩)
@@ -117,18 +117,18 @@ theorem stratifiedChainsι_closedStratumBoundaryToSegmentCompl_f_zero {s : S} (h
               c.preimage_val_inter_preimage_val_segment_subset
                 ⟨lt_of_le_of_lt (show σ x.val ≤ s from hx.1) hst, hx.2⟩)
           (L.coboundary hst (by push_cast at hs; omega)).hom).f n :=
-  stratifiedChainsι_closedStratumBoundaryToCompl_f_zero p L h hM _ hst n hs
+  stratifiedChainsι_closedStratumBoundaryToCompl_f_zero p L h _ hst n hs
 
 /-- The map `closedStratumBoundaryToSegmentCompl`, to the relative chains of
 `(Y, Y \ c.segment)`, followed by the map to the relative chains of `(Y, Y \ {p})`, is
 `closedStratumBoundaryToPointCompl`. -/
 @[reassoc]
 theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
-    closedStratumBoundaryToSegmentCompl p L h hM c ≫
+    closedStratumBoundaryToSegmentCompl p L h c ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
             (compl_subset_compl.2 (singleton_subset_iff.2 c.mem_segment))) =
-      closedStratumBoundaryToPointCompl p L h hM := by
+      closedStratumBoundaryToPointCompl p L h := by
   rw [closedStratumBoundaryToSegmentCompl_eq_closedStratumBoundaryToCompl,
     closedStratumBoundaryToCompl_comp_map_ofSubsetMap,
     closedStratumBoundaryToPointCompl_eq_closedStratumBoundaryToCompl]
@@ -138,7 +138,7 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
 `q` of the collar segment at depth `1 / 2`, vanishes: `M^{<t}` does not contain `q`. -/
 @[reassoc]
 theorem closedStratumBoundaryToSegmentCompl_comp_map_collar_half :
-    closedStratumBoundaryToSegmentCompl p L h hM c ≫
+    closedStratumBoundaryToSegmentCompl p L h c ≫
         ((TopPair.singularChainComplexFunctor C).obj (L.line t)).map
           (TopPair.ofSubsetMap (𝟙 (TopCat.of (σ ⁻¹' Iic t)))
             (compl_subset_compl.2 (singleton_subset_iff.2 c.collar_half_mem_segment))) =
@@ -157,8 +157,8 @@ theorem stratifiedChainsι_closedStratumBoundaryToSegmentCompl_f_succ (s : Iio t
     (hs : dim s = dim t - 1 - ↑(i + 1)) (hn : i + 1 + j = n) :
     stratifiedChainsι p (L.restrictPreimage (Iio t)) (dim t - 1)
         (h.restrictPreimage (IsLowerSet.Iio t)) s (i + 1) j n hs hn ≫
-        (closedStratumBoundaryToSegmentCompl p L h hM c).f n = 0 :=
-  stratifiedChainsι_closedStratumBoundaryToCompl_f_succ p L h hM _ s i j n hs hn
+        (closedStratumBoundaryToSegmentCompl p L h c).f n = 0 :=
+  stratifiedChainsι_closedStratumBoundaryToCompl_f_succ p L h _ s i j n hs hn
 
 end SymplecticGeometry
 

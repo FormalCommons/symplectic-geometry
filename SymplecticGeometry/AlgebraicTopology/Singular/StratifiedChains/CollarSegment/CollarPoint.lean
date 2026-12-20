@@ -69,7 +69,6 @@ namespace CollarChartData
 variable {S : Type} [PartialOrder S] {dim : S → ℤ} {C : Type u} [Category.{v} C]
   [HasCoproducts.{w} C] [Abelian C] [Finite S] {M : Type w} [TopologicalSpace M] {σ : M → S}
   {t : S} (p : σ ⁻¹' Iio t) (L : StratumLines σ dim C) (h : TauCeti.IsCellLike σ dim)
-  (hM : TauCeti.IsManifoldBoundaryPair (univ : Set (σ ⁻¹' Iio t)) ∅ (dim t - 1))
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E]
   (c : CollarChartData (σ ⁻¹' Iic t) (σ ⁻¹' Iio t) (p : M) E)
   {d : ℤ} {R : C} {B : Set M} (hMd : TauCeti.IsManifoldBoundaryPair univ B d)
@@ -101,7 +100,7 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (h.restrictPreimage (IsLowerSet.Iic t))).extendXIso
         (ComplexShape.embeddingDownNatAdd 0) (ComplexShape.embeddingDownNatAdd_f 0 n)).hom ≫
-      ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫ c.segmentCofiberDesc p L h hM ≫
+      ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫ c.segmentCofiberDesc p L h ≫
         ((TopPair.singularChainComplexFunctor C).map (e t htd)).app _ ≫
         ((TopPair.singularChainComplexFunctor C).obj R).map
           (TopPair.ofSubsetComplSingletonSubtypeValMap
@@ -116,7 +115,7 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
         c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl le_rfl]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_self
-          p L h hM c j
+          p L h c j
       simp only [zero_mul, pow_zero, one_smul, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
         reassoc_of% key, stratumChainsAlongRestrictPreimageIso_inv]
       simp only [← comp_f]
@@ -138,7 +137,7 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
           c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s 0 j j j rfl hs hn 0 rfl hle]
         have key :=
           stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_of_ne
-            p L h hM c hle hst j (by simpa [htd] using hs)
+            p L h c hle hst j (by simpa [htd] using hs)
         simp only [zero_mul, pow_zero, one_smul, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
           reassoc_of% key, zero_comp, comp_zero]
       · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
@@ -150,7 +149,7 @@ theorem stratifiedChainsAlongToCompl_segment_comp_map_f (n : ℕ) :
         c.inter_segmentFamily_subset h (k := 0) _ _ _ _ s (i + 1) j n n rfl hs hn (i + 1) rfl hle]
       have key :=
         stratifiedChainsAlongι_segmentChainsIsoHomotopyCofiber_hom_comp_segmentCofiberDesc_f_succ
-          p L h hM c ⟨s, hle⟩ i j n (by push_cast at hs ⊢; omega) (by omega)
+          p L h c ⟨s, hle⟩ i j n (by push_cast at hs ⊢; omega) (by omega)
       simp only [Preadditive.zsmul_comp, Category.assoc, Iso.inv_hom_id_assoc, comp_f,
         reassoc_of% key, zero_comp, comp_zero, smul_zero]
     · rw [stratifiedChainsAlongι_stratifiedChainsAlongRestrictIic_f_of_not_assoc L d
@@ -185,8 +184,8 @@ theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
           c.preimage_Iic_inter_preimage_val_segmentFamily_subset
           (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
         (ComplexShape.embeddingDownNatAdd 0) (ComplexShape.embeddingDownNatAdd_f 0 n)).hom ≫
-      homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h hM).hom ≫
-          c.segmentCofiberDesc p L h hM ≫
+      homologyMap ((c.segmentChainsIsoHomotopyCofiber p L h).hom ≫
+          c.segmentCofiberDesc p L h ≫
             eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) n ≫
       TopPair.singularHomologyCoefficientMap (e t htd) _ n ≫
       TopPair.singularHomologyMap
@@ -196,7 +195,7 @@ theorem homologyMap_stratifiedChainsAlongToCompl_segment_comp_map (n : ℕ) :
     ← homologyMap_comp]
   refine ChainComplex.homologyMap_eq_homologyMap_comp_extendHomologyIso_hom_comp_homologyMap
     _ _ _ n ?_
-  have H := c.stratifiedChainsAlongToCompl_segment_comp_map_f p L h hM hMd hpB htd e he n =≫
+  have H := c.stratifiedChainsAlongToCompl_segment_comp_map_f p L h hMd hpB htd e he n =≫
     (eqToHom (TopPair.singularChainComplexFunctor_obj_obj (C := C)
       (TopPair.ofSubset ({(c.collar (c.base, TauCeti.CollarModel.half) : M)}ᶜ :
         Set (TopCat.of M))) R)).f n
