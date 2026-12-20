@@ -81,6 +81,7 @@ dimension this adds no simplex of the dimension of the orientation.
   each cell to its image cell up to a sign
   (`TauCeti.OrderedSimplicialChain.exists_map_apply_map_eq_units_smul`).
 * `PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict`,
+  `PreAbstractSimplicialComplex.map_val_pseudomanifoldBoundary_restrict_le`,
   `PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff`: the same for the restriction
   `K.restrict S` to a set `S` of vertices that contains every vertex of `K`, ordered as a subset
   of `ι`.
@@ -319,6 +320,15 @@ theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : K.vertices ⊆ S) :
   rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
     ← pseudomanifoldBoundary_map Subtype.val_injective,
     map_val_restrict_of_vertices_subset hS]
+
+/-- If `S` contains every vertex of `K`, the inclusion `Subtype.val : S → ι` sends the faces of
+the boundary subcomplex of `K.restrict S` to faces of the boundary subcomplex of `K`. -/
+theorem map_val_pseudomanifoldBoundary_restrict_le [DecidableEq ι] {S : Set ι}
+    (hS : K.vertices ⊆ S) :
+    ((K.restrict S).pseudomanifoldBoundary k).map (Subtype.val : S → ι) ≤
+      K.pseudomanifoldBoundary k := by
+  rw [pseudomanifoldBoundary_restrict hS]
+  exact map_val_restrict_le _ S
 
 end Map
 

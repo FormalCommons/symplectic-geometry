@@ -32,7 +32,7 @@ Tau Ceti's fundamental classes. This file shows that the pairing gives the perio
 Represent `z` by a smooth integral cycle `z'` (smoothing), and `deRhamHom [φ]` by a real cocycle
 `ψ`. Read through integral chains, `ψ` takes on `z'` its value on the real cycle `z'_ℝ` with the
 same simplices and the coefficients cast to `ℝ`
-(`TopCat.chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f`, with the cycle
+(`TopCat.chainComplexMap_f_singularCochainComplexIntChainsHom_f`, with the cycle
 `SSet.intCastCyclesMap`). On a real smooth cycle, `ψ` gives the integral of `φ`
 (`TauCeti.iCycles_chainComplexMap_ι_eq_integrationCochain`, from Tau Ceti's
 `TauCeti.singularKronecker_deRhamHom_mk_apply` and
@@ -186,8 +186,8 @@ theorem singularKronecker_singularCohomologyIntChainsIso_hom_deRhamHom_mk {p : �
   -- after unfolding, which `rw` does not see.
   erw [HomologicalComplex.mapCyclesIso_inv_comp_cyclesMap_comp_iCycles_apply]
   rw [ConcreteCategory.comp_apply]
-  erw [← TopCat.singularCochainComplexIntChainsIso_hom,
-    TopCat.chainComplexMap_f_singularCochainComplexIntChainsIso_hom_f]
+  -- The same unfolding makes `ψ` a cochain of the restricted complex, so this is `erw` too.
+  erw [TopCat.chainComplexMap_f_singularCochainComplexIntChainsHom_f]
   rw [← ConcreteCategory.comp_apply _ (integrationCochain (R := ℤ) _),
     ← intCastChainMap_f_integrationCochain]
   simp only [ConcreteCategory.comp_apply]
