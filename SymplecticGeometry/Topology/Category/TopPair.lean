@@ -261,12 +261,14 @@ theorem Homotopy.ofHomotopyFst_fst_apply {φ ψ : P ⟶ ofSubset A}
 
 /-- On the subspace of `P`, `TopPair.Homotopy.ofHomotopyFst F hF` sends `(τ, p)` to the point
 of `A` that is `F (τ, P.map p)` in `X`. -/
--- Not `@[simp]`: `simp` first rewrites the hidden codomain `(ofSubset A).snd` of the coercion to
--- `TopCat.of A`, after which this lemma no longer matches.
+-- The codomain of the coercion is spelled `TopCat.of A`, the form to which `simp` rewrites
+-- `(ofSubset A).snd`; with the latter, `simp` could never use the lemma.
+@[simp]
 theorem Homotopy.ofHomotopyFst_snd_apply {φ ψ : P ⟶ ofSubset A}
     (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
     (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) (p : unitInterval × P.snd) :
-    ((Homotopy.ofHomotopyFst F hF).snd p).val = F (p.1, P.map p.2) :=
+    (DFunLike.coe (F := @TopCat.Homotopy P.snd (TopCat.of A) (Hom.snd φ) (Hom.snd ψ))
+      (Homotopy.ofHomotopyFst F hF).snd p).val = F (p.1, P.map p.2) :=
   (rfl)
 
 /-- Two maps of pairs `φ ψ : P ⟶ (X, A)` are homotopic as maps of pairs as soon as their maps of
