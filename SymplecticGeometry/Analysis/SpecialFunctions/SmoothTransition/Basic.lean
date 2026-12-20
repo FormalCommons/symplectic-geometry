@@ -65,9 +65,22 @@ it adds its values `0` at `0` and `1` at `1` (`TauCeti.collaredSmoothTransition_
 (`TauCeti.collaredSmoothTransition_eventuallyEq_zero`,
 `TauCeti.collaredSmoothTransition_eventuallyEq_one`), that it is monotone
 (`TauCeti.monotone_collaredSmoothTransition`), that `(1 - collaredSmoothTransition s) * η` lies in
-`[0, η]` for `η ≥ 0` (`TauCeti.one_sub_collaredSmoothTransition_mul_mem_Icc`), and that its
-derivative is positive at every point where its value is neither `0` nor `1`
-(`TauCeti.deriv_collaredSmoothTransition_pos`).
+`[0, η]` for `η ≥ 0` (`TauCeti.one_sub_collaredSmoothTransition_mul_mem_Icc`), that its
+derivative at `s` is `deriv smoothTransition (2 * s - 1 / 2) * 2`
+(`TauCeti.hasDerivAt_collaredSmoothTransition`), so lies in `[0, 4]`
+(`TauCeti.deriv_collaredSmoothTransition_mem_Icc`), and that it is positive at every point where
+the value is neither `0` nor `1` (`TauCeti.deriv_collaredSmoothTransition_pos`).
+
+From it the file builds the reparametrization `SymplecticGeometry.stripReparam a b` of an
+interval `[a, b]`, the map `t ↦ a + (b - a) ρ ((t - a) / (b - a))` for
+`ρ = collaredSmoothTransition`. It is smooth (`SymplecticGeometry.contDiff_stripReparam`), fixes
+`a` and `b`, and for `a ≤ b` it is monotone with values in `[a, b]`
+(`SymplecticGeometry.monotone_stripReparam`, `SymplecticGeometry.stripReparam_mem_Icc`), equal to
+`a` on the first quarter of `[a, b]` and to `b` on the last
+(`SymplecticGeometry.stripReparam_of_le`, `SymplecticGeometry.stripReparam_of_ge`). Its
+derivative at `t` is that of `ρ` at `(t - a) / (b - a)`
+(`SymplecticGeometry.hasDerivAt_stripReparam`), so lies in `[0, 4]`
+(`SymplecticGeometry.deriv_stripReparam_mem_Icc`).
 
 For Tau Ceti's smooth lower truncation `TauCeti.smoothLowerTruncation a b`, the map
 `s ↦ a + τ((s - a) / (b - a)) (s - a)` that is `a` up to `a` and the identity from `b` on, it
@@ -232,6 +245,14 @@ theorem one_sub_collaredSmoothTransition_mul_mem_Icc {η : ℝ} (hη : 0 ≤ η)
   obtain ⟨h₀, h₁⟩ := collaredSmoothTransition_mem s
   exact ⟨mul_nonneg (sub_nonneg.2 h₁) hη, mul_le_of_le_one_left hη (by linarith)⟩
 
+/-- At `s`, the collared smooth transition `s ↦ smoothTransition (2 * s - 1 / 2)` has derivative
+`deriv smoothTransition (2 * s - 1 / 2) * 2`. -/
+theorem hasDerivAt_collaredSmoothTransition (s : ℝ) :
+    HasDerivAt collaredSmoothTransition (deriv Real.smoothTransition (2 * s - 1 / 2) * 2) s := by
+  have hd := (((hasDerivAt_id' s).const_mul 2).sub_const (1 / 2)).smoothTransition
+    |>.congr_of_eventuallyEq (Eventually.of_forall fun r ↦ collaredSmoothTransition_def r)
+  rwa [mul_one] at hd
+
 /-- Where `collaredSmoothTransition` is neither `0` nor `1`, its derivative is positive. -/
 theorem deriv_collaredSmoothTransition_pos {s : ℝ}
     (h₀ : collaredSmoothTransition s ≠ 0) (h₁ : collaredSmoothTransition s ≠ 1) :
@@ -241,18 +262,14 @@ theorem deriv_collaredSmoothTransition_pos {s : ℝ}
     lt_of_not_ge fun h ↦ h₀ (Real.smoothTransition.zero_of_nonpos h)
   have hs₁ : 2 * s - 1 / 2 < 1 :=
     lt_of_not_ge fun h ↦ h₁ (Real.smoothTransition.one_of_one_le h)
-  have hd := (((hasDerivAt_id' s).const_mul 2).sub_const (1 / 2)).smoothTransition
-    |>.congr_of_eventuallyEq (Eventually.of_forall fun r ↦ collaredSmoothTransition_def r)
-  rw [hd.deriv, mul_one]
+  rw [(hasDerivAt_collaredSmoothTransition s).deriv]
   exact mul_pos (Real.smoothTransition.deriv_pos hs₀ hs₁) two_pos
 
 /-- The derivative of `collaredSmoothTransition` lies in `[0, 4]`. -/
 theorem deriv_collaredSmoothTransition_mem_Icc (s : ℝ) :
     deriv collaredSmoothTransition s ∈ Set.Icc 0 4 := by
   refine ⟨monotone_collaredSmoothTransition.deriv_nonneg, ?_⟩
-  have hd := (((hasDerivAt_id' s).const_mul 2).sub_const (1 / 2)).smoothTransition
-    |>.congr_of_eventuallyEq (Eventually.of_forall fun r ↦ collaredSmoothTransition_def r)
-  rw [hd.deriv, mul_one]
+  rw [(hasDerivAt_collaredSmoothTransition s).deriv]
   linarith [Real.smoothTransition.deriv_le_two (2 * s - 1 / 2)]
 
 /-- The derivative of the smooth lower truncation `a + τ((s - a) / (b - a)) (s - a)` is
@@ -938,6 +955,100 @@ theorem exists_contDiff_antitone_cutoff_mul_abs_deriv_le_deriv_deriv {a b : ℝ}
   rw [hβg.deriv_eq, hβg.deriv.deriv_eq, hddg, congrFun hdg r, abs_div, abs_neg, abs_of_pos hc,
     abs_of_nonneg expNegInvGlue.monotone.deriv_nonneg, mul_div_assoc']
   exact div_le_div_of_nonneg_right (hεs hx) hc.le
+
+/-! ### The reparametrization of an interval with collars -/
+
+section stripReparam
+
+open TauCeti (collaredSmoothTransition collaredSmoothTransition_def
+  contDiff_collaredSmoothTransition
+  collaredSmoothTransition_mem monotone_collaredSmoothTransition
+  collaredSmoothTransition_eq_zero_of_le collaredSmoothTransition_eq_one_of_ge
+  hasDerivAt_collaredSmoothTransition collaredSmoothTransition_eventuallyEq_zero
+  deriv_collaredSmoothTransition_mem_Icc)
+
+/-- The reparametrization `t ↦ a + (b - a) ρ ((t - a) / (b - a))` of the interval `[a, b]`, `ρ`
+the collared smooth transition. For `a ≤ b` it is monotone with values in `[a, b]`, the constant
+`a` on `t ≤ a + (b - a) / 4` and the constant `b` on `b - (b - a) / 4 ≤ t`. -/
+noncomputable def stripReparam (a b t : ℝ) : ℝ :=
+  a + (b - a) * collaredSmoothTransition ((t - a) / (b - a))
+
+theorem stripReparam_def (a b t : ℝ) :
+    stripReparam a b t = a + (b - a) * collaredSmoothTransition ((t - a) / (b - a)) := (rfl)
+
+/-- The reparametrization of a degenerate interval `[a, a]` is the constant `a`. -/
+@[simp]
+theorem stripReparam_self (a t : ℝ) : stripReparam a a t = a := by
+  simp [stripReparam_def]
+
+/-- The reparametrization of an interval is smooth. -/
+theorem contDiff_stripReparam {k : WithTop ℕ∞} (hk : k ≤ ∞) (a b : ℝ) :
+    ContDiff ℝ k (stripReparam a b) :=
+  contDiff_const.add (contDiff_const.mul ((contDiff_collaredSmoothTransition hk).comp
+    ((contDiff_id.sub contDiff_const).div_const _)))
+
+/-- The reparametrization of `[a, b]` takes its values in `[a, b]`. -/
+theorem stripReparam_mem_Icc {a b : ℝ} (hab : a ≤ b) (t : ℝ) :
+    stripReparam a b t ∈ Set.Icc a b := by
+  obtain ⟨h₀, h₁⟩ := collaredSmoothTransition_mem ((t - a) / (b - a))
+  rw [stripReparam_def]
+  constructor <;> nlinarith
+
+/-- The reparametrization of `[a, b]` is monotone. -/
+theorem monotone_stripReparam {a b : ℝ} (hab : a ≤ b) : Monotone (stripReparam a b) :=
+  fun s t hst ↦ by
+    have h₁ : (s - a) / (b - a) ≤ (t - a) / (b - a) :=
+      div_le_div_of_nonneg_right (by linarith) (sub_nonneg.2 hab)
+    have h₂ := mul_le_mul_of_nonneg_left (monotone_collaredSmoothTransition h₁) (sub_nonneg.2 hab)
+    rw [stripReparam_def, stripReparam_def]
+    linarith
+
+@[simp]
+theorem stripReparam_left (a b : ℝ) : stripReparam a b a = a := by
+  simp [stripReparam_def]
+
+@[simp]
+theorem stripReparam_right (a b : ℝ) : stripReparam a b b = b := by
+  rcases eq_or_ne a b with rfl | hab
+  · simp
+  · simp [stripReparam_def, div_self (sub_ne_zero.2 hab.symm)]
+
+/-- On the first quarter of `[a, b]`, the reparametrization of `[a, b]` is the constant `a`. -/
+theorem stripReparam_of_le {a b t : ℝ} (hab : a ≤ b) (ht : t ≤ a + (b - a) / 4) :
+    stripReparam a b t = a := by
+  rw [stripReparam_def, collaredSmoothTransition_eq_zero_of_le, mul_zero, add_zero]
+  exact div_le_of_le_mul₀ (sub_nonneg.2 hab) (by norm_num) (by linarith)
+
+/-- On the last quarter of `[a, b]`, the reparametrization of `[a, b]` is the constant `b`. -/
+theorem stripReparam_of_ge {a b t : ℝ} (hab : a ≤ b) (ht : b - (b - a) / 4 ≤ t) :
+    stripReparam a b t = b := by
+  rcases hab.eq_or_lt with rfl | hab
+  · exact stripReparam_self a t
+  rw [stripReparam_def, collaredSmoothTransition_eq_one_of_ge, mul_one, add_sub_cancel]
+  rw [le_div_iff₀ (sub_pos.2 hab)]
+  linarith
+
+/-- The derivative of the reparametrization of `[a, b]` at `t` is the derivative of the collared
+smooth transition at `(t - a) / (b - a)`. -/
+theorem hasDerivAt_stripReparam (a b t : ℝ) :
+    HasDerivAt (stripReparam a b) (deriv collaredSmoothTransition ((t - a) / (b - a))) t := by
+  rcases eq_or_ne a b with rfl | hab
+  · rw [sub_self, div_zero, collaredSmoothTransition_eventuallyEq_zero.deriv_eq, deriv_const]
+    simpa [funext (stripReparam_self a)] using hasDerivAt_const t a
+  have hba : b - a ≠ 0 := sub_ne_zero.2 hab.symm
+  have h := (((hasDerivAt_collaredSmoothTransition ((t - a) / (b - a))).comp t
+    (((hasDerivAt_id t).sub_const a).div_const (b - a))).const_mul (b - a)).const_add a
+  rw [(hasDerivAt_collaredSmoothTransition _).deriv]
+  convert h using 1
+  · exact funext (stripReparam_def a b)
+  · field_simp
+
+/-- The derivative of the reparametrization of an interval lies in `[0, 4]`. -/
+theorem deriv_stripReparam_mem_Icc (a b t : ℝ) : deriv (stripReparam a b) t ∈ Set.Icc 0 4 := by
+  rw [(hasDerivAt_stripReparam a b t).deriv]
+  exact deriv_collaredSmoothTransition_mem_Icc _
+
+end stripReparam
 
 end SymplecticGeometry
 
