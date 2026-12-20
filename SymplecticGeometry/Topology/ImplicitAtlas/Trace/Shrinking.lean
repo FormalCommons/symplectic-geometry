@@ -126,13 +126,11 @@ complexes, followed by the global trace `C_vir^𝒜(X; B) ⟶ T_B` of `𝒜`, is
 theorem virtualComplexShrinking_comp_globalTrace (B : Finset A) :
     (virtualComplexShrinking S k hΓ d B).app (op ⊤) ≫ 𝒜.globalTrace k hΓ d B =
       𝒜'.globalTrace k hΓ d B := by
-  rw [virtualComplexShrinking_def]
-  -- Both global traces are maps out of flag totals (`globalTrace_eq_intervalDiagramTotalDesc`),
-  -- whose families of traces occur in their types, so `rw` cannot substitute them; the equalities
-  -- are chained instead.
-  refine ((_ ≫= globalTrace_eq_intervalDiagramTotalDesc B).trans
-    (TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc _ _ _ _ _ _)).trans
-      (Eq.trans ?_ (globalTrace_eq_intervalDiagramTotalDesc B).symm)
+  rw [virtualComplexShrinking_def, globalTrace_eq_intervalDiagramTotalDesc,
+    globalTrace_eq_intervalDiagramTotalDesc]
+  -- `rw` does not find the pattern of the naturality lemma, so it is applied by `refine`.
+  refine (TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc
+    _ _ _ _ _ _).trans ?_
   -- The family of traces of `𝒜` precomposed with the map of diagrams is that of `𝒜'`.
   congr 1
   funext x
