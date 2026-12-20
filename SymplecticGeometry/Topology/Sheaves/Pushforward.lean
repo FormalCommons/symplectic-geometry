@@ -249,7 +249,8 @@ variable (C) in
 a sheaf forward along `f₁` and then `g₁` is the same as pushing it forward along `f₂` and then
 `g₂`, naturally in the sheaf. It is Mathlib's `CategoryTheory.Functor.sheafPushforwardContinuousIso`
 for the isomorphism `TopologicalSpace.Opens.mapIso` of preimage functors; on sections, it is a
-restriction of the sheaf (`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app_hom_app`). -/
+restriction of the sheaf
+(`TopCat.Sheaf.pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom`). -/
 def pushforwardCompPushforwardIso {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'} {g₂ : Y' ⟶ Z}
     (h : f₁ ≫ g₁ = f₂ ≫ g₂) :
     pushforward C f₁ ⋙ pushforward C g₁ ≅ pushforward C f₂ ⋙ pushforward C g₂ :=
@@ -266,7 +267,8 @@ theorem pushforwardCompPushforwardIso_def {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f�
 `pushforwardCompPushforwardIso C h` at a sheaf `F` is the restriction of `F` along
 `f₁⁻¹ (g₁⁻¹ W) = f₂⁻¹ (g₂⁻¹ W)`. -/
 @[reassoc]
-theorem pushforwardCompPushforwardIso_hom_app_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+theorem pushforwardCompPushforwardIso_hom_app_hom_app_comp_pushforwardObjObjIso_hom
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
     {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) (W : Opens Z) :
     ((pushforwardCompPushforwardIso C h).hom.app F).hom.app (op W) ≫
         (pushforwardObjObjIso g₂ _ W).hom ≫ (pushforwardObjObjIso f₂ F _).hom =
@@ -284,7 +286,8 @@ theorem pushforwardCompPushforwardIso_hom_app_hom_app {f₁ : X ⟶ Y} {g₁ : Y
 identification `pushforwardCompPushforwardIso C h` at a sheaf `F` is the restriction of `F` along
 `f₂⁻¹ (g₂⁻¹ W) = f₁⁻¹ (g₁⁻¹ W)`. -/
 @[reassoc]
-theorem pushforwardCompPushforwardIso_inv_app_hom_app {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
+theorem pushforwardCompPushforwardIso_inv_app_hom_app_comp_pushforwardObjObjIso_hom
+    {f₁ : X ⟶ Y} {g₁ : Y ⟶ Z} {f₂ : X ⟶ Y'}
     {g₂ : Y' ⟶ Z} (h : f₁ ≫ g₁ = f₂ ≫ g₂) (F : X.Sheaf C) (W : Opens Z) :
     ((pushforwardCompPushforwardIso C h).inv.app F).hom.app (op W) ≫
         (pushforwardObjObjIso g₁ _ W).hom ≫ (pushforwardObjObjIso f₁ F _).hom =
