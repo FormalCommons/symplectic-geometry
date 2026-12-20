@@ -559,23 +559,22 @@ theorem cylinderShift_refl (i : Fin (x.domain.length + 1)) : (Iso.refl x).cylind
 
 /-- A composite of isomorphisms of trajectories translates the `i`-th cylinder by the sum of the
 translations of the two isomorphisms, the second one at the image of that cylinder. -/
+@[simp]
 theorem cylinderShift_trans (e : x.Iso y) (e' : y.Iso z) (i : Fin (x.domain.length + 1)) :
     (e.trans e').cylinderShift i = e.cylinderShift i +
       e'.cylinderShift
         (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) := by
-  rw [cylinderShift_eq_fst_cylinderCoord, domainIso_trans,
-    TrajectoryDomain.puncturedHomeomorph_trans, Homeomorph.trans_apply,
-    puncturedHomeomorph_cylinderPoint, puncturedHomeomorph_cylinderPoint,
-    TrajectoryDomain.cylinderCoord_cylinderPoint, zero_add]
+  rw [cylinderShift_eq_fst_cylinderCoord]
+  simp [puncturedHomeomorph_cylinderPoint, TrajectoryDomain.puncturedHomeomorph_trans]
 
-/-- The inverse of an isomorphism of trajectories translates the image of the `i`-th cylinder by
-the negative of the translation of the isomorphism on that cylinder. -/
-theorem cylinderShift_symm (e : x.Iso y) (i : Fin (x.domain.length + 1)) :
-    e.symm.cylinderShift
-        (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)) i) =
-      -e.cylinderShift i := by
-  have h := e.cylinderShift_trans e.symm i
-  rw [self_trans_symm, cylinderShift_refl] at h
+/-- The inverse of an isomorphism of trajectories translates the `j`-th cylinder of `y` by the
+negative of the translation of the isomorphism on the cylinder of `x` that it comes from. -/
+@[simp]
+theorem cylinderShift_symm (e : x.Iso y) (j : Fin (y.domain.length + 1)) :
+    e.symm.cylinderShift j = -e.cylinderShift
+      (Fin.cast (congrArg (· + 1) (TrajectoryDomain.length_eq_of_iso e.domainIso)).symm j) := by
+  have h := e.symm.cylinderShift_trans e j
+  rw [symm_trans_self, cylinderShift_refl] at h
   linarith
 
 /-- **An isomorphism of trajectories carries the flow lines along the translation in `s`**: the
