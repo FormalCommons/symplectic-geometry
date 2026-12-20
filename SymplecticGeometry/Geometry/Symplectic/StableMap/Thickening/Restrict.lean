@@ -270,6 +270,20 @@ theorem finite_aut_restrict_iff (hA : A.Nonempty) :
     (Aut.isoEquiv.trans ((Groupoid.isoEquivHom x x).trans End.homEquiv.symm)).finite_iff]
   exact (endRestrictMulEquiv h hx hA).toEquiv.finite_iff.symm
 
+variable (h hx) in
+/-- **The restriction of a thickened map with finite automorphism group has finite automorphism
+group**, also when `A` is empty. For `A` not empty this is `finite_aut_restrict_iff`. For `A`
+empty the automorphisms of the restriction are the isotropy group of the map
+(`finite_aut_iff_of_empty`), which is finite when `B` is not empty (`finite_isotropy`), and is
+that of `x` when `B` is empty too. -/
+theorem finite_aut_restrict (hx' : Finite (Aut x)) : Finite (Aut (x.restrict h hx)) := by
+  rcases A.eq_empty_or_nonempty with rfl | hA
+  · rcases B.eq_empty_or_nonempty with rfl | hB
+    · rwa [restrict_self]
+    · rw [finite_aut_iff_of_empty, restrict_toSmoothNodalMap]
+      exact x.finite_isotropy hB
+  · exact (finite_aut_restrict_iff h hx hA).mpr hx'
+
 end ThickenedMap
 
 end StableMap
