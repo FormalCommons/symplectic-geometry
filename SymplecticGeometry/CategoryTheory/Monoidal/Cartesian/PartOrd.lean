@@ -19,9 +19,30 @@ computes pointwise the tensor product of morphisms, the whiskerings, the project
 the unitors, the associator and the braiding, so that identities of monotone maps can be checked
 by `ext` and `simp`.
 
-The binary fan `PartOrd.prodBinaryFan` is reducible, so that the underlying type of `X ⊗ Y`
-unfolds to `X × Y` at reducible transparency. Without that, `simp` would neither apply the
-pointwise lemmas to a pair `(x, y)` nor close a goal `(a, b) = (a, b)` stated in `↑(X ⊗ Y)`.
+The binary fan `PartOrd.prodBinaryFan` is reducible, so that `simp` applies the pointwise
+lemmas to a pair `(x, y)` and closes a goal `(a, b) = (a, b)` stated in `↑(X ⊗ Y)`. The
+underlying type of `X ⊗ Y` is `X × Y` only up to definitional unfolding: it does not unfold to
+`X × Y` at reducible transparency, nor at instance transparency.
+
+## Evaluating named morphisms
+
+For a named morphism `f : PartOrd.of X ⟶ PartOrd.of Y`, such as one defined by `PartOrd.ofHom`,
+`simp` does not use a hand-written `@[simp]` lemma `f x = …` or `f.hom x = …` whose
+statement keeps the carrier `(PartOrd.of X).carrier` in the type arguments of `DFunLike.coe`.
+Lean computes the keys of simp lemmas without reducing projections, so the key of such a lemma
+keeps that projection, while it looks up the goal with projections reduced, where the same
+position reads `X`; the two keys never meet. (`simp -proj` does use the lemma.)
+
+The recommended way is to name the underlying monotone map `g : X →o Y`, with its own
+evaluation lemmas, to define `f := PartOrd.ofHom g`, and to state the `@[simp]` lemma
+`f.hom = g`. Its left side `ConcreteCategory.hom f` has the objects, not their carriers, in its
+key; once `simp` has rewritten it, the evaluation lemmas of `g` apply. The coercion keeps the
+type of the source of `f`, so for a source `PartOrd.of X ⊗ PartOrd.of Y`, whose underlying type
+`simp` does not reduce to `X × Y`, write the domain of `g` as that underlying type.
+
+Another way is `@[simps!]` on `f` (plain `@[simps]` warns here, since `PartOrd.ofHom g` is not
+a constructor application): the evaluation lemma it generates is elaborated with the
+carrier already reduced to `X`, and `simp` uses it.
 
 The construction follows Mathlib's `CartesianMonoidalCategory` instance on `TopCat`
 (`Mathlib/Topology/Category/TopCat/Monoidal.lean`), and the pointwise lemmas are adapted from
@@ -41,8 +62,8 @@ def isTerminalPUnit : IsTerminal (PartOrd.of PUnit.{u + 1}) :=
   IsTerminal.ofUniqueHom (fun X ↦ ofHom (OrderHom.const X PUnit.unit)) fun _ _ ↦ rfl
 
 /-- The binary fan in `PartOrd` given by the product order on `X × Y` and the two monotone
-projections. It is reducible, so that the underlying type of `X ⊗ Y` is `X × Y` up to reducible
-unfolding. -/
+projections. It is reducible, so that `simp` applies the pointwise lemmas below to a pair
+`(x, y)`. -/
 abbrev prodBinaryFan (X Y : PartOrd.{u}) : BinaryFan X Y :=
   BinaryFan.mk (P := PartOrd.of (X × Y)) (ofHom OrderHom.fst) (ofHom OrderHom.snd)
 

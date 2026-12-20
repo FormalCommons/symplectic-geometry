@@ -17,6 +17,10 @@ public import TauCeti.Geometry.Manifold.VectorBundle.Section.Support
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
 import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneFormDensity
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
+import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
+import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
+import SymplecticGeometry.Geometry.Symplectic.StableMap.PerturbationDeriv
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Pullback
 import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder.Fredholm
 
 /-!
@@ -45,6 +49,15 @@ Write `f i` for the restriction of `u₀` to the component `C i`, as a smooth ma
   for `ξ` the variation along `C i` read as a section of `V i`.
   `LinearizationSplitting.K_mem_smoothZeroOneSections`: the values of `K i` lie in Tau Ceti's
   `TauCeti.smoothZeroOneSections`.
+* `SymplecticGeometry.StableMap.LinearizationSplitting.ofDelbarEqZero G h hη`: at a map `u₀` with
+  `∂bar_J u₀ = 0` and the parameter `0`, for a perturbation term with `η u₀ · e` smooth on each
+  component, the splitting with `D i` Tau Ceti's linearized operator
+  `TauCeti.linearizedCauchyRiemannOperator (f i) J`, no points, and `K i (_, ė) = η u₀ · ė` on
+  `C i`, read in `V i`. Its identity comes from the comparison
+  `SymplecticGeometry.StableMap.sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator`
+  and from `SymplecticGeometry.StableMap.Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`: at
+  the parameter `0` the derivative of the perturbation term along a family is `η u₀ · (∂_t e t)`,
+  whatever the variation of the map.
 
 The operators `D i` collect the derivative of `∂bar_J` and the dependence of `η` on the value
 `u z`, and the `K i` its dependence on the parameter and, through finitely many moving points, on
@@ -136,8 +149,7 @@ one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
   `W^{1,p} → L^p`, the whole space (`Codisjoint`). The range is closed of finite codimension,
   and the Sobolev forms of such families are dense
   (`TauCeti.dense_image_smoothZeroOneSectionsToSobolev_disjoint_tsupport` on each component),
-  so `ContinuousLinearMap.IsFredholm.exists_finset_subset_codisjoint_range_span` gives finitely
-  many.
+  so `Submodule.exists_finset_subset_codisjoint_span_of_dense` gives finitely many.
 
 ## References
 
@@ -346,6 +358,140 @@ theorem K_mem_smoothZeroOneSections (S : LinearizationSplitting G d η u₀ e₀
     S.K i p ∈ smoothZeroOneSections G (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber :=
   mem_smoothZeroOneSections_iff.2 (S.isZeroOneForm i p)
 
+/-- If the perturbation term `η u₀ · e` is smooth on the component `C i`, then
+`y ↦ η u₀ ⟨i, y⟩ e`, read in `V i = (f i)^*(TM, J)` through the inverse of `fiberEquiv`, is a
+smooth `V i`-valued one-form on `C i`. -/
+private theorem contMDiff_fiberEquiv_symm_comp_toFun (i : ι) (e : E)
+    (hη : ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞ fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+      (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
+    ContMDiff 𝓘(ℝ, ℂ) (𝓘(ℝ, ℂ).prod 𝓘(ℝ, ℂ →L[ℝ] G)) ∞ fun y : C i ↦
+      TotalSpace.mk' (ℂ →L[ℝ] G) (E := fun y : C i ↦
+        TangentSpace 𝓘(ℝ, ℂ) y →L[ℝ] (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y) y
+        ((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm :
+            ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y →L[ℝ]
+              (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y).comp
+          (η.toFun u₀ ⟨i, y⟩ e)) := by
+  have hJ (y : C i) := J.contMDiffAt_pullbackComplexStructure ((componentMap hu₀ i).contMDiff y)
+  have hI := (J.pullbackComplexStructure (componentMap hu₀ i)).contMDiff_hom_fiberEquiv_symm G hJ
+  -- `SymplecticGeometry.StableMap.contMDiff_hom_section_iff_contMDiff_totalSpace` reads the
+  -- pull-back along `ContinuousMap.mk (fun y ↦ u₀ ⟨i, y⟩) _`, which is `componentMap hu₀ i` only by
+  -- unfolding `componentMap`, whose body is not exposed here; so use the general lemma.
+  have hL := (Bundle.Pullback.contMDiff_hom_section_iff_totalSpace (V := TangentSpace 𝓘(ℝ, ℂ))
+    (W := TangentSpace I) (F := ℂ) (G := E') (componentMap hu₀ i)
+    (componentMap hu₀ i).contMDiff (fun y ↦ η.toFun u₀ ⟨i, y⟩ e)).2
+    (hη.congr fun p ↦ by rw [componentMap_apply])
+  exact fun y ↦ (hI y).clm_bundle_comp (V₁ := TangentSpace 𝓘(ℝ, ℂ)) (hL y)
+
+omit [FiniteDimensional ℝ E'] in
+/-- The one-form of `contMDiff_fiberEquiv_symm_comp_toFun`, read back in `TM`, is
+`η u₀ ⟨i, y⟩ e`. -/
+private theorem fiberEquiv_symm_comp_toFun_apply (i : ι) (e : E) (y : C i)
+    (w : TangentSpace 𝓘(ℝ, ℂ) y) :
+    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
+        (((((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).symm :
+            ((componentMap hu₀ i : C i → M) *ᵖ (TangentSpace I)) y →L[ℝ]
+              (J.pullbackComplexStructure (componentMap hu₀ i)).Fiber y).comp
+          (η.toFun u₀ ⟨i, y⟩ e)) w) =
+      η.toFun u₀ ⟨i, y⟩ e w :=
+  ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).apply_symm_apply _
+
+section OfDelbarEqZero
+
+variable [I.Boundaryless]
+
+variable (G) in
+/-- **The splitting at a zero of `∂bar_J`.** Let `u₀` be smooth on each component and
+pseudoholomorphic, `∂bar_J u₀ = 0`, and let the perturbation term `η u₀ · e` be smooth on each
+component for every parameter `e`. Then at `(u₀, 0)` the vertical linearization splits with
+`D i` Tau Ceti's linearized Cauchy–Riemann operator `D_{f i}` of the restriction `f i` of `u₀` to
+`C i` (`TauCeti.linearizedCauchyRiemannOperator`), no points, and `K i (_, ė)` the one-form
+`η u₀ · ė` on `C i`, read in `(f i)^*(TM, J)`: at the parameter `0` the derivative of the
+perturbation term along a family does not see the variation of the map
+(`SymplecticGeometry.StableMap.Perturbation.sectionDeriv_eq_toFun_deriv_of_eq_zero`).
+
+The operators `D i` are the operator `D_u` of McDuff–Salamon, Proposition 3.1.1, and this is the
+splitting that Pardon's proof of Lemma 9.2.9 uses at a stable map. -/
+def ofDelbarEqZero (h : ∀ z, delbar J u₀ z = 0)
+    (hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+      fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+        (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)) :
+    LinearizationSplitting G d η u₀ 0 hu₀ :=
+  -- Each restriction of `u₀` is pseudoholomorphic.
+  have hf (i : ι) : IsPseudoholomorphic (SmoothAlmostComplexStructure.ofComplexManifold ℂ (C i)) J
+      (componentMap hu₀ i) := by
+    rw [show ⇑(componentMap hu₀ i) = fun y ↦ u₀ ⟨i, y⟩ from funext (componentMap_apply hu₀ i)]
+    exact (forall_delbar_mk_eq_zero_iff ((hu₀ i).mdifferentiable (by simp))).1 fun x ↦ h ⟨i, x⟩
+  { D i := linearizedCauchyRiemannOperator (componentMap hu₀ i) J
+    isRealCauchyRiemannOperator i :=
+      isRealCauchyRiemannOperator_linearizedCauchyRiemannOperator (G := G)
+        (f := componentMap hu₀ i) (J := J) (hf i)
+    contMDiffCovariantDerivativeOn i :=
+      contMDiffCovariantDerivativeOn_linearizedCauchyRiemannOperator (G := G)
+        (f := componentMap hu₀ i) (J := J) (hf i)
+    point := ∅
+    K i :=
+      { toFun e := ⟨_, contMDiff_fiberEquiv_symm_comp_toFun i e (hη i e)⟩
+        map_add' e e' := ContMDiffSection.ext fun y ↦ by
+          simp only [map_add]
+          exact ContinuousLinearMap.comp_add _ _ _
+        map_smul' c e := ContMDiffSection.ext fun y ↦ by
+          simp only [map_smul]
+          exact ContinuousLinearMap.ext fun v ↦ map_smul (((J.pullbackComplexStructure
+            (componentMap hu₀ i)).fiberEquiv y).symm) c _ } ∘ₗ LinearMap.snd ℝ _ E
+    isZeroOneForm i p y := SmoothAlmostComplexStructure.isZeroOneForm_iff.2 fun v ↦ by
+      have ha := (η.isComplexAntilinear u₀ ⟨i, y⟩ p.2).apply v
+      simp only [SmoothAlmostComplexStructure.almostComplexStructureAt_toLinearMap,
+        ContinuousLinearMap.coe_coe] at ha
+      apply ((J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y).injective
+      simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.coe_mk, AddHom.coe_mk,
+        ContMDiffSection.coeFn_mk, map_neg, Bundle.ContinuousComplexStructure.fiberEquiv_I_smul,
+        SmoothAlmostComplexStructure.pullbackComplexStructure_apply]
+      rw [fiberEquiv_symm_comp_toFun_apply, fiberEquiv_symm_comp_toFun_apply, componentMap_apply]
+      exact ha
+    linearization_eq u e hu0 he0 hu he _hn i ξ hξ y v := by
+      subst hu0
+      have hD := sectionDeriv_delbar_eq_fiberEquiv_linearizedCauchyRiemannOperator J hu
+        (h ⟨i, y⟩) (componentMap_apply hu₀ i) hξ v
+      rw [linearization_eq_add η hu he, η.sectionDeriv_eq_toFun_deriv_of_eq_zero hu he he0,
+        map_add, ← hD]
+      simp only [LinearMap.comp_apply, LinearMap.snd_apply, LinearMap.coe_mk, AddHom.coe_mk,
+        ContMDiffSection.coeFn_mk]
+      rw [fiberEquiv_symm_comp_toFun_apply]
+      -- The sum is of maps between tangent spaces, which `add_apply` matches only up to unfolding.
+      exact add_apply _ _ _ }
+
+variable {h : ∀ z, delbar J u₀ z = 0}
+  {hη : ∀ i (e : E), ContMDiff 𝓘(ℝ, ℂ).tangent I.tangent ∞
+    fun v : TangentBundle 𝓘(ℝ, ℂ) (C i) ↦
+      (⟨u₀ ⟨i, v.proj⟩, η.toFun u₀ ⟨i, v.proj⟩ e v.snd⟩ : TangentBundle I M)}
+
+/-- The operators of `ofDelbarEqZero` are Tau Ceti's linearized Cauchy–Riemann operators of the
+restrictions of `u₀`. -/
+@[simp]
+theorem ofDelbarEqZero_D (i : ι) :
+    (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).D i =
+      linearizedCauchyRiemannOperator (componentMap hu₀ i) J :=
+  (rfl)
+
+/-- `ofDelbarEqZero` has no points. -/
+@[simp]
+theorem ofDelbarEqZero_point : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point = ∅ :=
+  (rfl)
+
+/-- The part of finite rank of `ofDelbarEqZero` at `(_, ė)` is the perturbation term `η u₀ · ė`
+on `C i`, read in `(f i)^*(TM, J)`. -/
+@[simp]
+theorem fiberEquiv_ofDelbarEqZero_K_apply (i : ι)
+    (p : (∀ x : (ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).point, TangentSpace I (u₀ x)) × E)
+    (y : C i)
+    (v : TangentSpace 𝓘(ℝ, ℂ) y) :
+    (J.pullbackComplexStructure (componentMap hu₀ i)).fiberEquiv y
+        ((ofDelbarEqZero G (d := d) (hu₀ := hu₀) h hη).K i p y v) =
+      η.toFun u₀ ⟨i, y⟩ p.2 v :=
+  fiberEquiv_symm_comp_toFun_apply i p.2 y v
+
+end OfDelbarEqZero
+
 end LinearizationSplitting
 
 section Sobolev
@@ -499,10 +645,12 @@ theorem sobolevL_ofContMDiffSection (S : LinearizationSplitting G d η u₀ e₀
     IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection _ _ _ _ _ _ hD,
     ← hκ, ← map_add, hsum]
 
--- The search for the group structures of the products of Sobolev spaces, and for the module and
--- topological structures of the Sobolev `(0,1)`-forms, runs out of time; they are
--- given directly.
+-- The search for the group structures of the products of Sobolev spaces, and for the group,
+-- module and topological structures of the spaces of Sobolev `(0,1)`-forms themselves, runs out
+-- of time; they are given directly.
 local instance : AddCommGroup (∀ i, SobolevSection (A i) volume p (k + 1)) := Pi.addCommGroup
+local instance (i : ι) : AddCommGroup (zeroOneSobolevSections (A i) volume p k) :=
+  Submodule.addCommGroup _
 local instance : AddCommGroup (∀ i, zeroOneSobolevSections (A i) volume p k) := Pi.addCommGroup
 local instance (i : ι) : Module ℝ (zeroOneSobolevSections (A i) volume p k) := NormedSpace.toModule
 local instance (i : ι) : IsTopologicalAddGroup (zeroOneSobolevSections (A i) volume p k) :=
@@ -555,10 +703,11 @@ theorem exists_finite_span_cokernel [Finite ι] [Finite Flag]
     intro y hy
     choose σ hσ hσy using fun i ↦ hy i (mem_univ i)
     exact ⟨σ, hσ, funext hσy⟩
-  obtain ⟨t, htD, ht⟩ := hT.exists_finset_subset_codisjoint_range_span hdense
+  have := hT.finite_coker
+  obtain ⟨t, htD, ht⟩ := Submodule.exists_finset_subset_codisjoint_span_of_dense hT.isClosed_range
+    hdense
   obtain ⟨s, hsD, rfl⟩ := Finset.subset_set_image_iff.1 htD
   exact ⟨s, hsD, by rwa [Finset.coe_image] at ht⟩
-
 
 end LinearizationSplitting
 

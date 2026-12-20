@@ -10,11 +10,9 @@ public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import Mathlib.Analysis.Normed.Operator.NormedSpace
 import TauCeti.Analysis.Fredholm.Pi
 import TauCeti.Analysis.Fredholm.SemiFredholm
-import TauCeti.LinearAlgebra.Submodule.Quotient
-import TauCeti.Topology.Algebra.Module.FiniteDimension
 
 /-!
-# Fredholm operators: connected families, projections, products and cokernels
+# Fredholm operators: connected families, projections and products
 
 ## Main results
 
@@ -27,10 +25,6 @@ import TauCeti.Topology.Algebra.Module.FiniteDimension
 * `ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add`: an operator on a closed subspace of
   finite codimension of `(∀ i, X i) × E`, `E` finite-dimensional, that is a finite product of
   Fredholm operators on the first factor plus an operator of finite rank, is Fredholm.
-* `ContinuousLinearMap.IsFredholm.exists_finset_subset_codisjoint_range_span`: finitely many
-  points of a dense set span, together with the range of a Fredholm operator, the whole target. It
-  combines Tau Ceti's `Submodule.sup_eq_top_of_dense` and
-  `Submodule.exists_finset_subset_sup_span_eq_top`.
 
 ## References
 
@@ -104,20 +98,5 @@ theorem isFredholm_of_apply_eq_piMap_fst_add {𝕜 ι E : Type*} {X Y : ι → T
     (hK.comp_right P.subtype) using 1
   ext x i
   simp [hL]
-
-
-/-- **A dense set spans a cokernel of a Fredholm operator.** For a Fredholm operator `T` and a
-dense set `s` in its target, finitely many points of `s` span, together with the range of `T`, the
-whole target. -/
-theorem IsFredholm.exists_finset_subset_codisjoint_range_span {𝕜 E F : Type*}
-    [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
-    [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E]
-    [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F]
-    [ContinuousSMul 𝕜 F] {T : E →L[𝕜] F} (hT : T.IsFredholm) {s : Set F} (hs : Dense s) :
-    ∃ t : Finset F, ↑t ⊆ s ∧ Codisjoint T.range (Submodule.span 𝕜 (t : Set F)) := by
-  have := hT.finite_coker
-  obtain ⟨t, hts, ht⟩ := Submodule.exists_finset_subset_sup_span_eq_top
-    (Submodule.sup_eq_top_of_dense hT.isClosed_range (hs.mono Submodule.subset_span))
-  exact ⟨t, hts, codisjoint_iff.2 ht⟩
 
 end ContinuousLinearMap
