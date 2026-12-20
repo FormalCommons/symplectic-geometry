@@ -1,0 +1,81 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import Mathlib.Analysis.Normed.Group.Basic
+
+/-!
+# Semiflows on a box
+
+Let `Eₛ` and `Eᵤ` be seminormed additive groups and `Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ`. This file defines
+when `Φ` is a semiflow on the box `closedBall 0 r ×ˢ closedBall 0 r`: `Φ 0` is the identity there,
+and the semigroup law `Φ (a + b) = Φ a ∘ Φ b` holds for nonnegative times at the points of the box
+that `Φ b` keeps in the box. The law is asked only there because `Φ` is typically a flow read
+through a chart, which means nothing outside the chart. It is one of the hypotheses on the flow of
+the continuous-time λ-lemma (`SymplecticGeometry.Dynamics.LambdaLemma.Flow`).
+
+## Main definitions
+
+* `SymplecticGeometry.IsBoxSemiflow`: `Φ` is a semiflow on the box of radius `r`.
+
+## Main results
+
+* `SymplecticGeometry.IsBoxSemiflow.swap`: a semiflow on the box, conjugated by `Prod.swap`, is
+  a semiflow on the box of `Eᵤ × Eₛ`.
+* `SymplecticGeometry.isBoxSemiflow_and_isBoxSemiflow_neg`: if `Φ 0` is the identity on the box
+  and the group law holds on the box for all real times, as for a flow read through a chart
+  (`Flow.exists_semiflow_prod_of_isCompl`), then both `Φ` and the reversed `t ↦ Φ (-t)` are
+  semiflows on the box.
+
+## References
+
+* [J. Palis, W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 2,
+  §7.
+-/
+
+public section
+
+open Metric Set
+
+namespace SymplecticGeometry
+
+variable {Eₛ Eᵤ : Type*} [SeminormedAddGroup Eₛ] [SeminormedAddGroup Eᵤ]
+  {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {r : ℝ}
+
+/-- `Φ` is a semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`: `Φ 0` is the identity on the box,
+and `Φ (a + b) x = Φ a (Φ b x)` for all times `a, b ≥ 0` and every point `x` of the box such
+that `Φ b x` also lies in the box. -/
+structure IsBoxSemiflow (Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ) (r : ℝ) : Prop where
+  /-- `Φ 0` is the identity on the box. -/
+  map_zero : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x
+  /-- The semigroup law, at points of the box whose image at the inner time lies in the box. -/
+  map_add : ∀ a ≥ (0 : ℝ), ∀ b ≥ (0 : ℝ), ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+    Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)
+
+/-- A semiflow on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ`, conjugated by `Prod.swap`, is a semiflow
+on the box of `Eᵤ × Eₛ` of the same radius. -/
+theorem IsBoxSemiflow.swap (hΦ : IsBoxSemiflow Φ r) :
+    IsBoxSemiflow (fun t (p : Eᵤ × Eₛ) ↦ (Φ t p.swap).swap) r where
+  map_zero x hx := by simp [hΦ.map_zero x.swap ⟨hx.2, hx.1⟩]
+  map_add a ha b hb x hx h := by
+    simp only [Prod.swap_swap]
+    rw [hΦ.map_add a ha b hb x.swap ⟨hx.2, hx.1⟩ ⟨h.2, h.1⟩]
+
+/-- If `Φ 0` is the identity on the box `‖x‖, ‖y‖ ≤ r` of `Eₛ × Eᵤ` and
+`Φ (a + b) x = Φ a (Φ b x)` for all real times `a`, `b` and every point `x` of the box such that
+`Φ b x` lies in the box, then `Φ` and the reversed `t ↦ Φ (-t)` are both semiflows on the box. -/
+theorem isBoxSemiflow_and_isBoxSemiflow_neg
+    (h₀ : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, Φ 0 x = x)
+    (hadd : ∀ a b : ℝ, ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      Φ b x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r → Φ (a + b) x = Φ a (Φ b x)) :
+    IsBoxSemiflow Φ r ∧ IsBoxSemiflow (fun t ↦ Φ (-t)) r :=
+  ⟨⟨h₀, fun a _ b _ ↦ hadd a b⟩,
+    ⟨fun x hx ↦ by simpa using h₀ x hx, fun a _ b _ x hx hb ↦ by
+      simpa only [neg_add] using hadd (-a) (-b) x hx hb⟩⟩
+
+end SymplecticGeometry
+
+end

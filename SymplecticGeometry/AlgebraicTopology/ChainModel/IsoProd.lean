@@ -62,9 +62,10 @@ theorem prod_toPLHomeomorph (f : Iso X X') (g : Iso Y Y') :
 
 -- `prod_idxIso` is not `@[simp]`: after it, Mathlib's simp lemmas on `OrderIso.prodCongr` do not
 -- apply at the type `(X.prod Y).Idx`, as for `prodComm_idxIso` in `Cell.lean`. `coe_prod` is not
--- `@[simp]` either: with the `@[simp]` lemma `prod_symm` left out, rewriting the coercion first
--- would keep `Iso.symm_apply_apply` from applying. The `@[simp]` lemmas below give the
--- coordinates of the images instead.
+-- `@[simp]` either: `simp` rewrites the inner `f.prod g p` first, and the outer map is then left
+-- facing `Prod.map f g p`, so `Iso.symm_apply_apply` no longer applies. The `@[simp]` lemmas below
+-- give the coordinates of the images instead, and `symm_prod_symm_apply_prod_apply` and
+-- `prod_apply_symm_prod_symm_apply` close the round trips in the form that `prod_symm` leaves.
 
 theorem prod_idxIso (f : Iso X X') (g : Iso Y Y') :
     (f.prod g).idxIso = f.idxIso.prodCongr g.idxIso :=
@@ -109,6 +110,20 @@ theorem prod_symm (f : Iso X X') (g : Iso Y Y') : (f.prod g).symm = f.symm.prod 
   apply toPLHomeomorph_injective
   rw [symm_toPLHomeomorph, prod_toPLHomeomorph, prod_toPLHomeomorph,
     OrderedTriangulation.PLHomeomorph.prod_symm, symm_toPLHomeomorph, symm_toPLHomeomorph]
+
+/-- The inverse of a product of isomorphisms of cells undoes it: the form that the `@[simp]`
+lemma `prod_symm` gives to `(f.prod g).symm (f.prod g p) = p`. -/
+@[simp]
+theorem symm_prod_symm_apply_prod_apply (f : Iso X X') (g : Iso Y Y') (p : X.prod Y) :
+    f.symm.prod g.symm (f.prod g p) = p := by
+  rw [← prod_symm, symm_apply_apply]
+
+/-- A product of isomorphisms of cells undoes its inverse: the form that the `@[simp]` lemma
+`prod_symm` gives to `f.prod g ((f.prod g).symm p) = p`. -/
+@[simp]
+theorem prod_apply_symm_prod_symm_apply (f : Iso X X') (g : Iso Y Y') (p : X'.prod Y') :
+    f.prod g (f.symm.prod g.symm p) = p := by
+  rw [← prod_symm, apply_symm_apply]
 
 @[simp]
 theorem refl_prod_refl (X Y : PLCell.{u}) :
