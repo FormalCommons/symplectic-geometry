@@ -37,6 +37,8 @@ pairs.
   maps of ambient spaces are homotopic through maps sending the subspace of `P` into `A`. It
   combines `TopPair.isoOfSubsetRange_hom_comp_ofSubsetMap` with `TopPair.ofSubsetHomotopy`, so
   that the source may be any pair and not only one of the form `(X, A)`.
+  `TopPair.Homotopy.ofHomotopyFst` is the homotopy of maps of pairs itself, built from the
+  homotopy of ambient spaces, with `TopPair.Homotopy.ofHomotopyFst_fst`.
 * `TopPair.homotopic_of_homotopy_fst_ofInclusion`: the same for maps into a pair `(t, s)` given by
   nested subsets `s ⊆ t`, which `TopPair.ofSubsetPreimageValIso` identifies with a pair of the
   form `(t, A)`.
@@ -184,6 +186,33 @@ theorem homotopic_of_homotopy_fst {φ ψ : P ⟶ ofSubset A}
     Homotopic φ ψ := by
   rw [← isoOfSubsetRange_hom_comp_ofSubsetMap φ, ← isoOfSubsetRange_hom_comp_ofSubsetMap ψ]
   exact ⟨(ofSubsetHomotopy F hF).comp (Homotopy.refl _)⟩
+
+/-- A homotopy `F` of the maps of ambient spaces of two maps of pairs `φ ψ : P ⟶ (X, A)` that
+keeps the subspace of `P` inside `A` at every time is a homotopy of maps of pairs; on the
+subspace of `P` it is `F` restricted. This is the data behind `TopPair.homotopic_of_homotopy_fst`.
+-/
+def Homotopy.ofHomotopyFst {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) : Homotopy φ ψ where
+  fst := F
+  snd :=
+    { toFun p := ⟨F (p.1, P.map p.2), hF p.1 p.2⟩
+      continuous_toFun := (F.continuous.comp
+        (continuous_fst.prodMk (P.map.hom.continuous.comp continuous_snd))).subtype_mk _
+      map_zero_left s := Subtype.ext <| (F.apply_zero _).trans (Hom.w_apply φ s).symm
+      map_one_left s := Subtype.ext <| (F.apply_one _).trans (Hom.w_apply ψ s).symm }
+  -- Both sides send `(s, t)` to `F (t, s)`: the second homotopy is `F` on the subspace.
+  w := by
+    ext p
+    rfl
+
+/-- On ambient spaces, `TopPair.Homotopy.ofHomotopyFst F hF` is `F`. -/
+@[simp]
+theorem Homotopy.ofHomotopyFst_fst {φ ψ : P ⟶ ofSubset A}
+    (F : (Hom.fst φ).hom.Homotopy (Hom.fst ψ).hom)
+    (hF : ∀ (t : unitInterval) (s : P.snd), F (t, P.map s) ∈ A) :
+    (Homotopy.ofHomotopyFst F hF).fst = F :=
+  (rfl)
 
 /-- Two maps of pairs `φ ψ : P ⟶ (t, s)`, for nested subsets `s ⊆ t` of `X`, are homotopic as maps
 of pairs as soon as their maps of ambient spaces are homotopic through maps which send the
