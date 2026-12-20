@@ -527,9 +527,10 @@ def deformationBoundaryCirclePairPresheafForgetIso :
       (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
         (TopCat.isProperMap_orbitRelQuotientMk Circle X)).obj
         (𝒜.boundaryPairPresheaf I hJB) :=
-  @CirclePair.supportPairPresheafForgetIso _ _ _ _ (TopCat.of (𝒜.deformationBoundary I hJB))
-    (𝒮.deformationBoundaryMulAction I hJB) (𝒮.deformationBoundaryContinuousSMul I hJB) _ _
-    (𝒮.deformationBoundarySMulCommClass I hJB) _ _ _ _ _ _ _ _ _ _ _
+  letI := 𝒮.deformationBoundaryMulAction I hJB
+  haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
+  haveI := 𝒮.deformationBoundarySMulCommClass I hJB
+  CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
     (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
 /-- The component of `deformationBoundaryCirclePairPresheafForgetIso` at a compact set `K` of
@@ -543,7 +544,7 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_hom_app_app
     ((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K).app Y =
       (TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
         (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _)
-        (CirclePair.mem_compl_iff_refl_mem_compl_of_eq
+        (CirclePair.supportPairPresheafObjForgetIso_mem_compl_iff
           (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB) K.unop)).hom :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB
@@ -562,7 +563,7 @@ theorem deformationBoundaryCirclePairPresheafForgetIso_inv_app_app
     ((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).inv.app K).app Y =
       (TopPair.ofSubsetIso (X := TopCat.of (𝒜.deformationBoundary I hJB))
         (Y := TopCat.of (𝒜.deformationBoundary I hJB)) (Homeomorph.refl _)
-        (CirclePair.mem_compl_iff_refl_mem_compl_of_eq
+        (CirclePair.supportPairPresheafObjForgetIso_mem_compl_iff
           (𝒜.boundarySupportHom_properPreimage_orbitRelQuotientMk I hJB) K.unop)).inv :=
   letI := 𝒮.deformationBoundaryMulAction I hJB
   haveI := 𝒮.deformationBoundaryContinuousSMul I hJB

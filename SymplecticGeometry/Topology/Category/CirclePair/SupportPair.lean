@@ -28,13 +28,16 @@ identities.
 * `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso`: the isomorphism
   `supportPairPresheaf Y Z hZ hGZ ⋙ (whiskeringRight _ _ _).obj forget ≅
   hf.functor.op ⋙ TauCeti.ImplicitAtlas.supportPairPresheaf Y Z' hZ'`.
-* `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_hom_app_app` and
-  `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_inv_app_app`: its components and
-  their inverses, which are the identity of `Y` on ambient spaces
-  (`SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_hom_app_app_fst` and
-  `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_inv_app_app_fst`).
-* `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_hom_naturality`: the isomorphism
-  commutes with the restrictions of the two families of pairs.
+* `SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso`: its component at one `K`
+  (`SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_hom_app` and
+  `SymplecticGeometry.CirclePair.supportPairPresheafForgetIso_inv_app`).
+* `SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso_hom_app` and
+  `SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso_inv_app`: the components of that
+  isomorphism and their inverses, which are the identity of `Y` on ambient spaces
+  (`SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso_hom_app_fst` and
+  `SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso_inv_app_fst`).
+* `SymplecticGeometry.CirclePair.supportPairPresheafObjForgetIso_hom_naturality`: the components
+  commute with the restrictions of the two families of pairs.
 -/
 
 public section
@@ -56,7 +59,7 @@ variable {Y : Type*} [TopologicalSpace Y] {ι κ : Type*} {Z : ι → Set Y} {Z'
 /-- When `Z'_(f K) = Z_K`, a point lies outside `Z_K` if and only if it lies outside `Z'_(f K)`:
 the condition under which the identity of `Y` is an isomorphism of pairs
 `(Y, Y ∖ Z_K) ≅ (Y, Y ∖ Z'_(f K))`. -/
-lemma mem_compl_iff_refl_mem_compl_of_eq (h : ∀ K, Z' (f K) = Z K) (K : ι) (p : Y) :
+lemma supportPairPresheafObjForgetIso_mem_compl_iff (h : ∀ K, Z' (f K) = Z K) (K : ι) (p : Y) :
     p ∈ (Z K)ᶜ ↔ Homeomorph.refl Y p ∈ (Z' (f K))ᶜ := by
   rw [Homeomorph.refl_apply, id_eq, h]
 
@@ -82,7 +85,8 @@ def supportPairPresheafObjForgetIso (K : ι) :
     (supportPairPresheaf Y Z hZ hGZ).obj (Opposite.op K) ⋙ forget.{u} ≅
       (TauCeti.ImplicitAtlas.supportPairPresheaf Y Z' hZ').obj (Opposite.op (f K)) :=
   NatIso.ofComponents
-    (fun _ ↦ TopPair.ofSubsetIso (Homeomorph.refl Y) (mem_compl_iff_refl_mem_compl_of_eq h K))
+    (fun _ ↦ TopPair.ofSubsetIso (Homeomorph.refl Y)
+      (supportPairPresheafObjForgetIso_mem_compl_iff h K))
     fun {x y} g ↦ by
       obtain rfl : x = SingleObj.star _ := rfl
       obtain rfl : y = SingleObj.star _ := rfl
@@ -99,14 +103,16 @@ def supportPairPresheafObjForgetIso (K : ι) :
 `(Y, Y ∖ Z_K) ≅ (Y, Y ∖ Z'_(f K))` induced by the identity of `Y`. -/
 lemma supportPairPresheafObjForgetIso_hom_app (K : ι) (P : SingleObj ((α : B) → Γ α)) :
     (supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).hom.app P =
-      (TopPair.ofSubsetIso (Homeomorph.refl Y) (mem_compl_iff_refl_mem_compl_of_eq h K)).hom :=
+      (TopPair.ofSubsetIso (Homeomorph.refl Y)
+        (supportPairPresheafObjForgetIso_mem_compl_iff h K)).hom :=
   (rfl)
 
 /-- The inverses of the components of `supportPairPresheafObjForgetIso` are the isomorphisms of
 pairs `(Y, Y ∖ Z'_(f K)) ≅ (Y, Y ∖ Z_K)` induced by the identity of `Y`. -/
 lemma supportPairPresheafObjForgetIso_inv_app (K : ι) (P : SingleObj ((α : B) → Γ α)) :
     (supportPairPresheafObjForgetIso Y Z hZ hGZ Z' hZ' h K).inv.app P =
-      (TopPair.ofSubsetIso (Homeomorph.refl Y) (mem_compl_iff_refl_mem_compl_of_eq h K)).inv :=
+      (TopPair.ofSubsetIso (Homeomorph.refl Y)
+        (supportPairPresheafObjForgetIso_mem_compl_iff h K)).inv :=
   (rfl)
 
 /-- On ambient spaces, the components of `supportPairPresheafObjForgetIso` are the identity of
