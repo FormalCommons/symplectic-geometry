@@ -613,6 +613,21 @@ theorem stratifiedChainsToPointCompl_comp {R' : C} (φ : R ⟶ R') :
         ((TopPair.singularChainComplexFunctor C).map φ).app _ :=
   stratifiedChainsAlongToCompl_comp L d _ h hM hpB _ e he φ {p} _
 
+/-- **Naturality in the coefficients, in homology.** For a morphism `φ : R ⟶ R'`, the map induced
+in homology by `stratifiedChainsToPointCompl` for the morphisms `e t ≫ φ` is the map for the
+morphisms `e t`, followed by the change of coefficients `TopPair.singularHomologyCoefficientMap`
+along `φ`. -/
+theorem homologyMap_stratifiedChainsToPointCompl_comp {R' : C} (φ : R ⟶ R') (n : ℕ) :
+    HomologicalComplex.homologyMap
+        (stratifiedChainsToPointCompl p L d h hM hpB (fun t ht ↦ e t ht ≫ φ) (he.comp φ) ≫
+          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) n =
+      HomologicalComplex.homologyMap (stratifiedChainsToPointCompl p L d h hM hpB e he ≫
+          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) n ≫
+        TopPair.singularHomologyCoefficientMap φ _ n := by
+  rw [stratifiedChainsToPointCompl_comp (he := he), TopPair.singularHomologyCoefficientMap_def,
+    ← HomologicalComplex.homologyMap_comp, TopPair.singularChainComplexFunctor_map_app]
+  simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+
 end Abelian
 
 end Interior
