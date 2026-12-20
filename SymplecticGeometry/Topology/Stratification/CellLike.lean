@@ -41,7 +41,10 @@ strata lie above `s` (`TauCeti.IsCellLikeOn.ncard_Ioi_eq_two_of_le`), and each h
 of the whole space, under `TauCeti.IsCellLike`. For such a stratification of a manifold with
 boundary of dimension `n`, the closed stratum of a point whose stratum has dimension `n` is a
 neighbourhood of that point (`TauCeti.IsCellLike.preimage_Iic_mem_nhds_of_dim_eq`), by Tau Ceti's
-`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`.
+`TauCeti.IsCellLikeOn.dim_eq_iff_preimage_singleton_mem_nhdsWithin`. Every point lies in the
+closed stratum of some stratum of dimension `n` (`TauCeti.IsCellLike.exists_le_and_dim_eq`): a
+stratum maximal among those above the stratum of the point has an open preimage, that of the
+upper set it generates, so it has dimension `n` by the same lemma of Tau Ceti.
 
 **Boundary faces.** Call a stratum of dimension `n - 1` with a point in `B` a boundary face (the
 strata of Pardon's `∂S`), for a stratification by a finite poset cell-like on a manifold with
@@ -377,6 +380,22 @@ theorem preimage_Iic_mem_nhds_of_dim_eq (h : IsCellLike σ dim) {B : Set X} {n :
     (mem_univ x)).1 hdim
   rw [nhdsWithin_univ] at hx
   exact Filter.mem_of_superset hx fun _ hy ↦ (mem_singleton_iff.1 hy).le
+
+/-- **A top stratum above every point.** In a cell-like stratification by a finite poset of a
+manifold with boundary `(X, B)` of dimension `n`, every point `x` lies in the closed stratum of a
+stratum of dimension `n`. -/
+theorem exists_le_and_dim_eq [Finite S] (h : IsCellLike σ dim) {B : Set X} {n : ℤ}
+    (hM : IsManifoldBoundaryPair univ B n) (x : X) : ∃ t, σ x ≤ t ∧ dim t = n := by
+  -- A stratum maximal among those above `σ x` has an open preimage, so it has dimension `n`.
+  obtain ⟨_, ⟨y, hy, rfl⟩, hmax⟩ := (toFinite (σ '' (σ ⁻¹' Ici (σ x)))).exists_maximal
+    ⟨σ x, x, le_refl (σ x), rfl⟩
+  refine ⟨σ y, hy, (h.isCellLikeOn_univ.dim_eq_iff_preimage_singleton_mem_nhdsWithin hM
+    (mem_univ y)).2 ?_⟩
+  rw [nhdsWithin_univ]
+  refine Filter.mem_of_superset
+    ((h.isStratification.isOpen_preimage (IsUpperSet.Ici (σ y))).mem_nhds (mem_Ici.2 le_rfl))
+    fun z hz ↦ ?_
+  exact (hmax ⟨z, le_trans hy hz, rfl⟩ hz).antisymm hz
 
 section BoundaryFace
 
