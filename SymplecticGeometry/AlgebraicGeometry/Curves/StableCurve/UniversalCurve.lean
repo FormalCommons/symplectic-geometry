@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 
 /-!
@@ -45,6 +46,15 @@ Forgetting the new mark of `C.addMark x` gives back a tree isomorphic to `C`, si
 stable with the same cross ratios (`nonempty_iso_iff_crossRatios_eq`), so `proj` sends the class
 of `C.addMark x` to the class of `C`.
 
+At a node the tree is also recovered step by step. In `C.bubbleNode f` with the mark `none`
+forgotten, the new sphere carries no mark and only the two nodes `some f` and `none`, so it is an
+unmarked bridge (`isUnmarkedBridge_reindex_bubbleNode_none`). Contracting it
+(`SymplecticGeometry.StableCurve.TreeCurve.contractBridge`) gives a tree isomorphic to `C`, for any
+order of the two flag points of the bridge, by the isomorphism `contractBridgeBubbleNodeIso`
+(built with `TauCeti.NodalGluing.Iso.ofMatching`): it is the identity on the sphere of each
+component of `C`, and it sends the node that replaces the bridge to `f`, so the image of the
+bridge in the contracted curve goes to the node of `f`.
+
 ## Main definitions
 
 * `SymplecticGeometry.StableCurve.TreeCurve.addMark`: the tree of spheres with a new mark at a
@@ -53,6 +63,8 @@ of `C.addMark x` to the class of `C`.
   `SymplecticGeometry.StableCurve.TreeCurve.eq_forgetAddMarkIso`: for a stable tree `C`,
   forgetting the new mark of `C.addMark x` gives a tree isomorphic to `C`, by a unique
   isomorphism.
+* `SymplecticGeometry.StableCurve.TreeCurve.contractBridgeBubbleNodeIso`: forgetting the new mark
+  of `C.bubbleNode f` and contracting the new sphere gives a tree isomorphic to `C`.
 
 ## Main results
 
@@ -69,6 +81,12 @@ of `C.addMark x` to the class of `C`.
   the new mark, on the old marks and on any quadruple of marks.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.isUnmarkedBridge_reindex_bubbleNode_none`: the new
+  sphere at a node is an unmarked bridge once the new mark is forgotten.
+* `TreeCurve.gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none`:
+  the contracted new sphere goes to the node.
+* `SymplecticGeometry.StableCurve.TreeCurve.IsStable.contractBridge_reindex_bubbleNode`:
+  contracting the new sphere keeps stability.
 
 ## References
 
@@ -238,6 +256,199 @@ theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
   rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
 
 end AddMark
+
+/-! ### Forgetting the new mark at a node and contracting the new sphere -/
+
+section ContractBridgeBubbleNode
+
+open scoped Manifold ContDiff
+
+variable (f : C.Flag)
+
+/-- **The new sphere is an unmarked bridge once the new mark is forgotten.** In `C.bubbleNode f`
+with the mark `none` forgotten, the only flag points on the new sphere `none` are its points `0`
+and `∞`, of the two different nodes `some f` and `none`, and no mark lies on it. -/
+theorem isUnmarkedBridge_reindex_bubbleNode_none :
+    ((C.bubbleNode f).reindex Function.Embedding.some).marking.IsUnmarkedBridge none :=
+  ⟨⟨![(some f, true), (none, false)],
+    fun q ↦ C.fst_flagPoint_bubbleNodeData_eq_none_iff f q, Option.some_ne_none f⟩,
+    fun l ↦ by
+      simp only [marking_point_reindex, Function.Embedding.some_apply, bubbleNodeMarking_point_some,
+        toOptionSigma_fst]
+      exact Option.some_ne_none _⟩
+
+/-- A node of `C.bubbleNode f` that does not start on the new sphere is a node of `C`. -/
+private theorem isSome_of_bubbleNodeData_fst_ne {g : Option C.Flag}
+    (h : (C.bubbleNodeData f).fst g ≠ none) : g.isSome :=
+  Option.ne_none_iff_isSome.1 fun hg ↦ h (by rw [hg, bubbleNodeData_fst_none])
+
+/-- The nodes of `C.bubbleNode f` on neither side of the new sphere are the nodes of `C` other
+than `f`. -/
+private def bubbleNodeFlagEquiv :
+    {g : Option C.Flag // (C.bubbleNodeData f).fst g ≠ none ∧ (C.bubbleNodeData f).snd g ≠ none} ≃
+      {g : C.Flag // g ≠ f} where
+  toFun g := ⟨g.val.get (C.isSome_of_bubbleNodeData_fst_ne f g.property.1), fun h ↦
+    g.property.2 (by
+      rw [← Option.some_get (C.isSome_of_bubbleNodeData_fst_ne f g.property.1), h,
+        bubbleNodeData_snd_some_self])⟩
+  invFun g := ⟨some g.val, by simp [bubbleNodeData_snd_some_of_ne g.property]⟩
+  left_inv g := Subtype.ext (Option.some_get _)
+  right_inv g := rfl
+
+open Classical in
+/-- The nodes after contracting the new sphere are the nodes of `C`: the new node `none` is `f`. -/
+private def contractBridgeBubbleNodeFlagEquiv :
+    Option {g : Option C.Flag //
+      (C.bubbleNodeData f).fst g ≠ none ∧ (C.bubbleNodeData f).snd g ≠ none} ≃ C.Flag :=
+  (Equiv.optionCongr (C.bubbleNodeFlagEquiv f)).trans (Equiv.optionSubtypeNe f)
+
+private theorem contractBridgeBubbleNodeFlagEquiv_none :
+    C.contractBridgeBubbleNodeFlagEquiv f none = f :=
+  (rfl)
+
+private theorem contractBridgeBubbleNodeFlagEquiv_some (g : C.Flag)
+    (hg : (C.bubbleNodeData f).fst (some g) ≠ none ∧ (C.bubbleNodeData f).snd (some g) ≠ none) :
+    C.contractBridgeBubbleNodeFlagEquiv f (some ⟨some g, hg⟩) = g :=
+  (rfl)
+
+variable {f} {p : Fin 2 → Option C.Flag × Bool}
+  (hbridge : ∀ q, (flagPoint ((C.bubbleNode f).reindex Function.Embedding.some).data q).1 =
+    none ↔ q = p 0 ∨ q = p 1)
+  (hp : (p 0).1 ≠ (p 1).1)
+  (hm : ∀ l, (((C.bubbleNode f).reindex Function.Embedding.some).marking.point l).1 ≠ none)
+
+/-- The components other than the new sphere are the components of `C`. -/
+private def contractBridgeBubbleNodeVertexEquiv : {i : Option C.V // i ≠ none} ≃ C.V :=
+  (Equiv.subtypeEquivRight fun _ ↦ Option.ne_none_iff_isSome).trans (Equiv.optionIsSomeEquiv C.V)
+
+private theorem contractBridgeBubbleNodeVertexEquiv_mk (v : C.V) (h : some v ≠ none) :
+    C.contractBridgeBubbleNodeVertexEquiv ⟨some v, h⟩ = v :=
+  (rfl)
+
+/-- A point off the new sphere, seen as a point of `C`. -/
+private theorem sigmaCongr_contractBridgeBubbleNodeVertexEquiv {x : Σ _ : {i : Option C.V //
+    i ≠ none}, OnePoint ℂ} {y : Σ _ : C.V, OnePoint ℂ}
+    (h : Sigma.map Subtype.val (fun _ ↦ id) x = C.toOptionSigma y) :
+    Diffeomorph.sigmaCongr C.contractBridgeBubbleNodeVertexEquiv
+      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) x = y := by
+  obtain ⟨⟨i, hi⟩, z⟩ := x
+  obtain ⟨v, w⟩ := y
+  simp only [Sigma.map, id_eq, toOptionSigma_mk, Sigma.mk.injEq, heq_eq_eq] at h
+  obtain ⟨rfl, rfl⟩ := h
+  rw [Diffeomorph.sigmaCongr_apply, Diffeomorph.coe_refl, id_eq,
+    contractBridgeBubbleNodeVertexEquiv_mk]
+
+/-- The map of the normalizations matches the nodes. -/
+private theorem exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode
+    (q : Option {g : Option C.Flag //
+      (C.bubbleNodeData f).fst g ≠ none ∧ (C.bubbleNodeData f).snd g ≠ none} × Bool) :
+    ∃ b, Diffeomorph.sigmaCongr C.contractBridgeBubbleNodeVertexEquiv
+      (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+        (flagPoint (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge
+          hbridge hp hm).data q) =
+      flagPoint C.data (C.contractBridgeBubbleNodeFlagEquiv f q.1, b) := by
+  obtain ⟨_ | ⟨_ | g, hg⟩, c⟩ := q
+  · -- The new node joins the two attaching points of the bridge, the two points of `f`.
+    set k : Fin 2 := bif c then 1 else 0
+    have hk : (flagPoint (C.bubbleNodeData f) (p k)).1 = none :=
+      (hbridge (p k)).2 (by cases c <;> [exact Or.inl rfl; exact Or.inr rfl])
+    obtain ⟨b, hb⟩ : ∃ b, flagPoint (C.bubbleNodeData f) ((p k).1, !(p k).2) =
+        C.toOptionSigma (flagPoint C.data (f, b)) := by
+      rcases (C.fst_flagPoint_bubbleNodeData_eq_none_iff f (p k)).1 hk with hk | hk <;> rw [hk]
+      · exact ⟨false, by
+          rw [Bool.not_true, flagPoint_false, flagPoint_false, fstPoint_bubbleNodeData_some]⟩
+      · exact ⟨true, by
+          rw [Bool.not_false, flagPoint_true, flagPoint_true, sndPoint_bubbleNodeData_none]⟩
+    refine ⟨b, sigmaCongr_contractBridgeBubbleNodeVertexEquiv C ?_⟩
+    -- `rw [data_contractBridge]` fails here: the bridge `none` is elaborated in `Option C.V` and
+    -- not in the components of the reindexed tree, which are the same type only by unfolding.
+    exact (congrArg _ (flagPoint_contractBridge_none hbridge hp c)).trans
+      ((sigmaMap_bridgeAttachPoint hbridge hp k).trans hb)
+  · exact absurd (bubbleNodeData_fst_none C f) hg.1
+  · -- An old node `g ≠ f` keeps its flag points.
+    have hgf : g ≠ f := fun h ↦ hg.2 (by rw [h, bubbleNodeData_snd_some_self])
+    refine ⟨c, sigmaCongr_contractBridgeBubbleNodeVertexEquiv C
+      ((sigmaMap_flagPoint_contractBridge_some hbridge hp ⟨some g, hg⟩ c).trans ?_)⟩
+    exact flagPoint_bubbleNodeData_some_of_ne hgf c
+
+/-- **Contracting the new sphere gives the tree back.** Forget the new mark `none` of
+`C.bubbleNode f`, the tree with a new sphere inserted at the node `f`; the new sphere is then an
+unmarked bridge (`isUnmarkedBridge_reindex_bubbleNode_none`), and contracting it gives a tree of
+spheres isomorphic to `C`. The isomorphism is the identity of each sphere `some v ↦ v`
+(`contractBridgeBubbleNodeIso_apply`); it sends the new node `none` to `f` and each old node
+`some (some g)` to `g`. -/
+def contractBridgeBubbleNodeIso :
+    (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge hbridge hp hm).Iso C :=
+  Iso.mk' (NodalGluing.Iso.ofMatching C.contractBridgeBubbleNodeVertexEquiv
+    (fun _ ↦ Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞) (C.contractBridgeBubbleNodeFlagEquiv f)
+    (C.exists_sigmaCongr_flagPoint_contractBridge_reindex_bubbleNode hbridge hp hm)) fun l ↦ by
+      -- `rw` cannot rewrite with these two equations here, for the reason given in the proof
+      -- above, so they are applied as terms.
+      refine (congrFun (NodalGluing.Iso.coe_toDiffeomorph _) _).symm.trans ?_
+      refine (DFunLike.congr_fun (NodalGluing.Iso.toDiffeomorph_ofMatching _) _).trans ?_
+      exact sigmaCongr_contractBridgeBubbleNodeVertexEquiv C
+        ((Marking.sigmaMap_point_contractBridge hbridge hp _ hm l).trans
+          (by rw [marking_point_reindex, Function.Embedding.some_apply, bubbleNode_marking,
+            bubbleNodeMarking_point_some]))
+
+/-- The isomorphism `contractBridgeBubbleNodeIso` is the identity of the sphere of each component
+`some v`, onto the sphere of `v`. -/
+@[simp]
+theorem contractBridgeBubbleNodeIso_apply (v : C.V) (z : OnePoint ℂ) :
+    contractBridgeBubbleNodeIso C hbridge hp hm ⟨⟨some v, Option.some_ne_none v⟩, z⟩ = ⟨v, z⟩ := by
+  -- As in the definition, these equations are applied as terms, since `rw` cannot use them.
+  refine (congrFun (Iso.coe_mk' _ _) _).trans ?_
+  refine (congrFun (NodalGluing.Iso.coe_toDiffeomorph _) _).symm.trans ?_
+  refine (DFunLike.congr_fun (NodalGluing.Iso.toDiffeomorph_ofMatching _) _).trans ?_
+  exact sigmaCongr_contractBridgeBubbleNodeVertexEquiv C (toOptionSigma_mk v z).symm
+
+/-- The isomorphism `contractBridgeBubbleNodeIso` sends each component `some v` to `v`. -/
+@[simp]
+theorem vertexEquiv_contractBridgeBubbleNodeIso (v : C.V) :
+    (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.vertexEquiv
+      ⟨some v, Option.some_ne_none v⟩ = v := by
+  have h := congrArg Sigma.fst (contractBridgeBubbleNodeIso_apply C hbridge hp hm v OnePoint.infty)
+  rwa [← AuxiliaryIso.coe_toIso, NodalGluing.Iso.fst_apply] at h
+
+/-- The isomorphism `contractBridgeBubbleNodeIso` sends the new node `none`, which joins the two
+points of `f` once the new sphere is contracted, to `f`. -/
+@[simp]
+theorem edgeEquiv_contractBridgeBubbleNodeIso_none :
+    (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.edgeEquiv none = f :=
+  (congrArg (fun e ↦ NodalGluing.Iso.edgeEquiv e none) (Iso.toIso_mk' _ _)).trans
+    ((DFunLike.congr_fun (NodalGluing.Iso.edgeEquiv_ofMatching _) none).trans
+      (contractBridgeBubbleNodeFlagEquiv_none C f))
+
+/-- The isomorphism `contractBridgeBubbleNodeIso` sends each old node `some (some g)` to `g`. -/
+@[simp]
+theorem edgeEquiv_contractBridgeBubbleNodeIso_some (g : C.Flag)
+    (hg : (C.bubbleNodeData f).fst (some g) ≠ none ∧ (C.bubbleNodeData f).snd (some g) ≠ none) :
+    (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.edgeEquiv (some ⟨some g, hg⟩) = g :=
+  (congrArg (fun e ↦ NodalGluing.Iso.edgeEquiv e _) (Iso.toIso_mk' _ _)).trans
+    ((DFunLike.congr_fun (NodalGluing.Iso.edgeEquiv_ofMatching _) _).trans
+      (contractBridgeBubbleNodeFlagEquiv_some C f g hg))
+
+/-- **The contracted new sphere is the node `f`.** The isomorphism `contractBridgeBubbleNodeIso`
+sends the image of each point `z` of the new sphere under the contraction of the bridge, the new
+node, to the node of `f`. -/
+theorem gluedCurveHomeomorph_contractBridgeBubbleNodeIso_contractBridgeMap_mk_none
+    (z : OnePoint ℂ) :
+    (contractBridgeBubbleNodeIso C hbridge hp hm).toIso.gluedCurveHomeomorph
+      (contractBridgeMap ((C.bubbleNode f).reindex Function.Embedding.some).data hbridge hp
+        (Quotient.mk _ ⟨none, z⟩)) = nodeOfFlag C.data f :=
+  (congrArg _ (contractBridgeMap_mk_of_fst_eq hbridge hp rfl)).trans
+    ((NodalGluing.Iso.gluedCurveHomeomorph_nodeOfFlag _ none).trans
+      (congrArg _ (edgeEquiv_contractBridgeBubbleNodeIso_none C hbridge hp hm)))
+
+variable {C} in
+/-- **Contracting the new sphere keeps stability.** If `C` is stable, so is the tree obtained from
+`C.bubbleNode f` by forgetting the new mark and contracting the new sphere, since it is
+isomorphic to `C` (`contractBridgeBubbleNodeIso`). -/
+theorem IsStable.contractBridge_reindex_bubbleNode [Fintype L] (hC : C.IsStable) :
+    (((C.bubbleNode f).reindex Function.Embedding.some).contractBridge hbridge hp hm).IsStable :=
+  (contractBridgeBubbleNodeIso C hbridge hp hm).isStable_iff.2 hC
+
+end ContractBridgeBubbleNode
 
 end TreeCurve
 
