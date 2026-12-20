@@ -11,8 +11,8 @@ public import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 /-!
 # Lifting against epimorphisms along a monomorphism with projective cokernel
 
-Let `S` be a short exact short complex in an abelian category whose third object `S.X₃` is
-projective. Then `S.f` has the left lifting property with respect to every epimorphism
+Let `S` be a short exact short complex in a balanced preadditive category whose third object
+`S.X₃` is projective. Then `S.f` has the left lifting property with respect to every epimorphism
 (`CategoryTheory.ShortComplex.ShortExact.hasLiftingProperty_f`). This is the property of a
 cofibration in the projective model structure on complexes, taken one degree at a time.
 
@@ -27,10 +27,10 @@ namespace CategoryTheory.ShortComplex.ShortExact
 
 open Preadditive
 
-variable {C : Type*} [Category* C] [Abelian C]
+variable {C : Type*} [Category* C] [Preadditive C] [Balanced C]
 
-/-- In an abelian category, the first map of a short exact short complex whose third object is
-projective has the left lifting property with respect to every epimorphism. -/
+/-- In a balanced preadditive category, the first map of a short exact short complex whose third
+object is projective has the left lifting property with respect to every epimorphism. -/
 theorem hasLiftingProperty_f {S : ShortComplex C} (hS : S.ShortExact) [Projective S.X₃]
     {X Y : C} (p : X ⟶ Y) [Epi p] : HasLiftingProperty S.f p where
   sq_hasLift {t b} sq := by
