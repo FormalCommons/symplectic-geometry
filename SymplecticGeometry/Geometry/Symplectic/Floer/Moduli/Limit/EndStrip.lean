@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Topology.MetricSpace.Thickening
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -273,22 +274,20 @@ variable [IsManifold I ∞ M] [I.Boundaryless]
 source of `e = extChartAt I p` for `t ∈ [a, b]` and `x b` in the source of
 `e' = extChartAt I p'`, and let `u` be smooth at the points of `{s} × [a, b]`, with `u (s, t)` in
 the source of `e` there, for `s` far out along `l`, with
-`‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0` along `l`,
-uniformly in `t ∈ [a, b]`. Then there are a compact set `K` inside the target of `e` and a constant
-`C` such that, for `T` far out, the strip map `g T = stripInterpolation I p p' u x a b T` is
-smooth at each point of `[0, 1] × [a, b]`, takes values in `K` there, and has derivative along `t`
-of norm at most `C` there; and for every `ε > 0`, for `T` far out, its derivative along `r` has
-norm at most `ε` on the strip, and `‖g T (r, t) - e (x t)‖ ≤ ε` there. -/
+`loopC1Dist e u x s t = ‖e (u (s, t)) - e (x t)‖ + ‖d(e ∘ u)(s, t) - dt ⊗ (e ∘ x)'(t)‖ → 0`
+along `l`, uniformly in `t ∈ [a, b]`. Then there are a compact set `K` inside the target of `e`
+and a constant `C` such that, for `T` far out, the strip map
+`g T = stripInterpolation I p p' u x a b T` is smooth at each point of `[0, 1] × [a, b]`, takes
+values in `K` there, and has derivative along `t` of norm at most `C` there; and for every
+`ε > 0`, for `T` far out, its derivative along `r` has norm at most `ε` on the strip, and
+`‖g T (r, t) - e (x t)‖ ≤ ε` there. -/
 theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E] (hab : a < b)
     {l : Filter ℝ} (hx : ContMDiff 𝓘(ℝ) I ∞ x)
     (hxs : ∀ t ∈ Icc a b, x t ∈ (extChartAt I p).source)
     (hxb : x b ∈ (extChartAt I p').source)
     (hu : ∀ᶠ s in l, ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t))
     (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc a b, u (s, t) ∈ (extChartAt I p).source)
-    (hconv : TendstoUniformlyOn (fun s t ↦ ‖extChartAt I p (u (s, t)) - extChartAt I p (x t)‖ +
-        ‖fderiv ℝ (extChartAt I p ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I p ∘ x) t)‖)
-        0 l (Icc a b)) :
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I p) u x) 0 l (Icc a b)) :
     ∃ K, IsCompact K ∧ K ⊆ (extChartAt I p).target ∧ ∃ C,
       (∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
         ContDiffAt ℝ ∞ (stripInterpolation I p p' u x a b T) z ∧
@@ -320,23 +319,15 @@ theorem exists_isCompact_eventually_stripInterpolation [FiniteDimensional ℝ E]
     intro ε hε
     filter_upwards [Metric.tendstoUniformlyOn_iff.1 hconv ε hε] with T hT t ht
     have h := hT t ht
-    rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (by positivity)] at h
-    have hD : fderiv ℝ (e ∘ u) (T, t) (0, 1) - deriv (e ∘ x) t =
-        (fderiv ℝ (e ∘ u) (T, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t)) (0, 1) := by simp
-    have hn := (fderiv ℝ (e ∘ u) (T, t) -
-      (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t)).le_opNorm (0, 1)
-    rw [Prod.norm_def, norm_zero, norm_one, max_eq_right zero_le_one, mul_one] at hn
-    exact ⟨by linarith [norm_nonneg (fderiv ℝ (e ∘ u) (T, t) -
-      (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (e ∘ x) t))], by
-      rw [hD]; linarith [norm_nonneg (e (u (T, t)) - e (x t))]⟩
+    rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg T t)] at h
+    exact ⟨(norm_sub_le_loopC1Dist T t).trans h.le,
+      (norm_fderiv_apply_sub_deriv_le_loopC1Dist T t).trans h.le⟩
   -- The points `u (T, b)` tend to `x b`, so their images in `e'` tend to `X'`.
   have hub : Tendsto (fun T ↦ u (T, b)) l (𝓝 (x b)) :=
     ((chartAt HM p).tendsto_extend_comp_iff (I := I)
       (hsrc.mono fun _ h ↦ by rw [← extChartAt_source I]; exact h b hbI)
       (by rw [← extChartAt_source I]; exact hxs b hbI)).1
-      (tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
-        (fun _ ↦ le_add_of_nonneg_right (norm_nonneg _)) (hconv.tendsto_at hbI)))
+      ((tendstoUniformlyOn_loopC1Dist_iff.1 hconv).1.tendsto_at hbI)
   have hA'b : Tendsto (fun T ↦ e' (u (T, b))) l (𝓝 X') :=
     (continuousAt_extChartAt' hxb).tendsto.comp hub
   -- Near `X'`, the transition map is defined and smooth, with bounded derivative.
@@ -433,10 +424,7 @@ theorem eventually_extChartAt_symm_stripInterpolation_mem [FiniteDimensional ℝ
     (hxb : x b ∈ (extChartAt I p').source)
     (hu : ∀ᶠ s in l, ∀ t ∈ Icc a b, ContMDiffAt 𝓘(ℝ, ℝ × ℝ) I ∞ u (s, t))
     (hsrc : ∀ᶠ s in l, ∀ t ∈ Icc a b, u (s, t) ∈ (extChartAt I p).source)
-    (hconv : TendstoUniformlyOn (fun s t ↦ ‖extChartAt I p (u (s, t)) - extChartAt I p (x t)‖ +
-        ‖fderiv ℝ (extChartAt I p ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I p ∘ x) t)‖)
-        0 l (Icc a b))
+    (hconv : TendstoUniformlyOn (loopC1Dist (extChartAt I p) u x) 0 l (Icc a b))
     {W : Set (M × M)} (hW : W ∈ 𝓝ˢ (diagonal M)) :
     ∀ᶠ T in l, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc a b,
       ((extChartAt I p).symm (stripInterpolation I p p' u x a b T z), x z.2) ∈ W := by

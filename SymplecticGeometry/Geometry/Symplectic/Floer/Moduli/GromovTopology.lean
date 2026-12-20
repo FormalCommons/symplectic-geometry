@@ -7,6 +7,10 @@ module
 
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.UniversalCurve
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.FloerTrajectory
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Punctures
+public import Mathlib.Topology.Sets.Compacts
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import SymplecticGeometry.Order.Filter.Ultrafilter
 
 /-!
 # Marked Floer trajectories
@@ -15,7 +19,7 @@ The Gromov topology on the moduli space of Floer trajectories is defined through
 with extra marked points: once the domain carries enough marks to be a stable curve, it is a
 fibre of the universal curve over the space of stable genus-zero curves, and trajectories can be
 compared through their graphs in the product of the universal curve with the target. This file
-introduces these marked trajectories and their moduli set, without topology.
+introduces these marked trajectories, their graphs and their moduli set, without topology.
 
 A marked trajectory `SymplecticGeometry.Floer.MarkedTrajectory σ p q r` is a stable Floer
 trajectory together with `r` further marks on its domain, pairwise distinct, distinct from the
@@ -32,6 +36,14 @@ curve is the fibre of the universal curve `StableCurve.Moduli (Option (Fin 2 ⊕
 point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; this gives the map
 `MarkedTrajectory.toCurve`.
 
+The graph of a marked trajectory, for compact `M`, is the closure of the points `(toCurve z, w z)`
+for `z` in the punctured domain, with `w = Trajectory.map`. Over the punctures `y_j` of the domain
+(`TrajectoryDomain.puncture`) it adds the loops `Trajectory.punctureLoop j` and nothing else. The
+proof splits a point of the closure by the point of the glued curve below it: off the punctures
+`w` is continuous there, and at a puncture the punctured neighbourhoods are the ends of the
+cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), where the cluster points of `w`
+are the points of the loop.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory`: the marked trajectories of type `(σ, p, q)` with
@@ -40,6 +52,8 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
   stable tree of spheres (the field `MarkedTrajectory.isStable_markedDomain`).
 * `SymplecticGeometry.Floer.MarkedTrajectory.toCurve`: the glued curve of the domain, sent onto
   the fibre of the universal curve over the point of the marked domain.
+* `SymplecticGeometry.Floer.MarkedTrajectory.graph`: the graph of a marked trajectory, a nonempty
+  compact subset of the product of the universal curve with `M × S¹ × Δⁿ`, for compact `M`.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso`: the isomorphisms of marked trajectories,
   isomorphisms of trajectories that carry each extra mark to the extra mark of the same label,
   with the isomorphism of marked domains `Iso.markedDomainIso`. They are the arrows of a
@@ -56,6 +70,10 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
   whose range is the fibre of `StableCurve.proj` over the point of the marked domain. It sends
   each mark to the value of its section of the universal curve
   (`MarkedTrajectory.toCurve_mk_marking_point`).
+* `SymplecticGeometry.Floer.MarkedTrajectory.mem_graph_iff`: for compact Hausdorff `M`, the
+  points of the graph are the points `(toCurve z, w z)` and, over each puncture, the points of the
+  loop over it. `SymplecticGeometry.Floer.MarkedTrajectory.isCompact_graph` gives the compactness
+  that the definition of the graph needs.
 * `SymplecticGeometry.Floer.MarkedTrajectory.Iso.toCurve_gluedCurveHomeomorph`: `toCurve` is
   compatible with isomorphisms, from
   `StableCurve.TreeCurve.coe_fiberHomeomorph_gluedCurveHomeomorph`.
@@ -75,7 +93,7 @@ point of the marked domain, through `StableCurve.TreeCurve.fiberHomeomorph`; thi
 
 public noncomputable section
 
-open CategoryTheory Set TauCeti NodalGluing
+open CategoryTheory Set Filter Topology TauCeti NodalGluing
 
 namespace SymplecticGeometry.Floer
 
@@ -239,6 +257,129 @@ theorem toCurve_mk_marking_point (l : Fin 2 ⊕ Fin r) :
     x.toCurve (Quotient.mk _ (x.marking.point l)) =
       markSection l (x.markedDomain.toModuli x.isStable_markedDomain) :=
   TreeCurve.fiberHomeomorph_mark x.isStable_markedDomain l
+
+/-! ### The graph -/
+
+/-- **The graph of a marked trajectory is compact**, for compact `M`: the closure of the points
+`(toCurve z, w z)`, for `z` in the punctured domain, is a closed subset of the product of the
+universal curve with `M × S¹ × Δⁿ`, which is compact once `M` is. -/
+theorem isCompact_graph [CompactSpace M] :
+    IsCompact (closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))) :=
+  isClosed_closure.isCompact
+
+/-- **The graph of a marked trajectory**, for compact `M`: the closure in the product of the
+universal curve `StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))` with `M × S¹ × Δⁿ` of the points
+`(toCurve z, w z)` for `z` in the punctured domain (`coe_graph`). For Hausdorff `M`, it consists
+of these points and, over each puncture, of the points of the loop over it (`mem_graph_iff`). -/
+def graph [CompactSpace M] : TopologicalSpace.NonemptyCompacts
+    (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n))) where
+  carrier := closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))
+  isCompact' := x.isCompact_graph
+  nonempty' := ⟨_, subset_closure (mem_range_self (x.markPoint ⟨0, x.one_le⟩))⟩
+
+/-- The graph of a marked trajectory, as a set, is the closure of the points `(toCurve z, w z)`. -/
+theorem coe_graph [CompactSpace M] :
+    (x.graph : Set (StableCurve.Moduli (Option (Fin 2 ⊕ Fin r)) ×
+      (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) =
+      closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z)) :=
+  (rfl)
+
+/-- **A point of the graph over a puncture lies on the loop over it.** For Hausdorff `M`, if
+`(toCurve y_j, y)` lies in the closure of the points `(toCurve z, w z)`, for `z` in the punctured
+domain, then `y` lies on the loop `Trajectory.punctureLoop j`. The punctured neighbourhoods of
+`y_j` are the ends of the cylinders that meet there (`TrajectoryDomain.nhdsNE_puncture`), and the
+cluster points of `w` along such an end are the points of the loop
+(`Trajectory.mapClusterPt_map_cylinderPoint_atBot_iff`,
+`Trajectory.mapClusterPt_map_cylinderPoint_atTop_iff`). -/
+theorem mem_range_punctureLoop_of_mem_closure [T2Space M] {j : Fin (x.domain.length + 2)}
+    {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)}
+    (h : (x.toCurve (x.domain.puncture j), y) ∈
+      closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z))) :
+    y ∈ range (x.punctureLoop j) := by
+  rw [mem_closure_iff_clusterPt, ← map_top, ← mapClusterPt_def,
+    mapClusterPt_iff_ultrafilter] at h
+  obtain ⟨U, -, hU⟩ := h
+  have hy : Tendsto x.map U (𝓝 y) := (continuous_snd.tendsto _).comp hU
+  have hne : Tendsto (fun z : x.domain.punctured ↦ (z : GluedCurve x.domain.data)) U
+      (𝓝[≠] (x.domain.puncture j)) :=
+    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
+      (x.isClosedEmbedding_toCurve.isInducing.tendsto_nhds_iff.2
+        ((continuous_fst.tendsto _).comp hU))
+      (.of_forall fun z h ↦ x.domain.puncture_notMem_punctured j (h ▸ z.property))
+  rw [Tendsto, x.domain.nhdsNE_puncture, ← Ultrafilter.coe_map] at hne
+  -- `Ultrafilter.coe_map` goes last: it removes the coercion that the other two lemmas match.
+  simp only [Ultrafilter.le_sup_iff, Ultrafilter.le_iSup_iff] at hne
+  simp only [Ultrafilter.coe_map] at hne
+  -- `U` lies on an end of a cylinder that meets the puncture, so `y` is a cluster point of `w`
+  -- along that end.
+  have hcl {l : Filter (ℝ × ℝ)} {i : Fin (x.domain.length + 1)}
+      (hi : map (fun z : x.domain.punctured ↦ (z : GluedCurve x.domain.data)) U ≤
+        map (fun z ↦ (x.domain.cylinderPoint i z : GluedCurve x.domain.data)) l) :
+      MapClusterPt y l (fun z ↦ x.map (x.domain.cylinderPoint i z)) := by
+    have hi' : (U : Filter x.domain.punctured) ≤ map (x.domain.cylinderPoint i) l :=
+      (map_le_map_iff Subtype.val_injective).1 (by rwa [map_map])
+    exact hy.mapClusterPt.mono ((map_mono hi').trans_eq map_map)
+  rcases hne with ⟨i, rfl, hi⟩ | ⟨i, rfl, hi⟩
+  exacts [(x.mapClusterPt_map_cylinderPoint_atBot_iff i y).1 (hcl hi),
+    (x.mapClusterPt_map_cylinderPoint_atTop_iff i y).1 (hcl hi)]
+
+/-- **The loop over a puncture lies in the graph.** If `y` lies on the loop
+`Trajectory.punctureLoop j`, then `(toCurve y_j, y)` lies in the closure of the points
+`(toCurve z, w z)`, for `z` in the punctured domain: it is their limit along the end at `y_j` of
+a cylinder that meets there. -/
+theorem mem_closure_of_mem_range_punctureLoop {j : Fin (x.domain.length + 2)}
+    {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} (hy : y ∈ range (x.punctureLoop j)) :
+    (x.toCurve (x.domain.puncture j), y) ∈
+      closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z)) := by
+  obtain ⟨t, rfl⟩ := hy
+  -- The limit along an end of the cylinder `i` lies in the closure.
+  have key {l : Filter ℝ} [l.NeBot] {i : Fin (x.domain.length + 1)}
+      {g : GluedCurve x.domain.data} {v : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)}
+      (hc : Tendsto (fun z ↦ (x.domain.cylinderPoint i z : GluedCurve x.domain.data))
+        (l ×ˢ ⊤) (𝓝[≠] g))
+      (hv : Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z)) (l ×ˢ 𝓝 (t : ℝ)) (𝓝 v)) :
+      (x.toCurve g, v) ∈
+        closure (range fun z : x.domain.punctured ↦ (x.toCurve z, x.map z)) :=
+    mem_closure_of_tendsto (((x.continuous_toCurve.tendsto g).comp
+      ((hc.mono_left (prod_mono le_rfl le_top)).mono_right nhdsWithin_le_nhds)).prodMk_nhds hv)
+      (.of_forall fun z ↦ mem_range_self (x.domain.cylinderPoint i z))
+  obtain ⟨i, rfl⟩ | rfl := Fin.eq_castSucc_or_eq_last j
+  · exact key (x.domain.tendsto_cylinderPoint_atBot i) (x.tendsto_map_cylinderPoint_atBot i t)
+  · have := key (x.domain.tendsto_cylinderPoint_atTop (Fin.last _))
+      (x.tendsto_map_cylinderPoint_atTop (Fin.last _) t)
+    rwa [Fin.succ_last] at this
+
+/-- **The points of the graph.** For compact Hausdorff `M`, a point `(c, y)` lies in the graph of
+a marked trajectory exactly when it is `(toCurve z, w z)` for a point `z` of the punctured domain,
+or when `c` is `toCurve` of a puncture and `y` lies on the loop over that puncture
+(`Trajectory.punctureLoop`). The punctures are the marks `x⁻`, `x⁺` and the nodes between
+consecutive cylinders; the two directions over a puncture are
+`mem_range_punctureLoop_of_mem_closure` and `mem_closure_of_mem_range_punctureLoop`. -/
+theorem mem_graph_iff [CompactSpace M] [T2Space M]
+    {c : StableCurve.Moduli (Option (Fin 2 ⊕ Fin r))}
+    {y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)} :
+    (c, y) ∈ x.graph ↔ (∃ z : x.domain.punctured, x.toCurve z = c ∧ x.map z = y) ∨
+      ∃ j, c = x.toCurve (x.domain.puncture j) ∧ y ∈ range (x.punctureLoop j) := by
+  rw [← SetLike.mem_coe, coe_graph]
+  refine ⟨fun h ↦ ?_, ?_⟩
+  · have h' := h
+    rw [mem_closure_iff_clusterPt, ← map_top, ← mapClusterPt_def,
+      mapClusterPt_iff_ultrafilter] at h'
+    obtain ⟨U, -, hU⟩ := h'
+    have h1 := (continuous_fst.tendsto _).comp hU
+    obtain ⟨g, rfl⟩ : c ∈ range x.toCurve :=
+      x.isClosedEmbedding_toCurve.isClosed_range.mem_of_tendsto h1
+        (.of_forall fun z ↦ mem_range_self _)
+    by_cases hgp : g ∈ x.domain.punctured
+    · refine .inl ⟨⟨g, hgp⟩, rfl, tendsto_nhds_unique ((x.continuous_map.tendsto _).comp ?_)
+        ((continuous_snd.tendsto _).comp hU)⟩
+      exact Topology.IsInducing.subtypeVal.tendsto_nhds_iff.2
+        (x.isClosedEmbedding_toCurve.isInducing.tendsto_nhds_iff.2 h1)
+    · obtain ⟨j, rfl⟩ : g ∈ range x.domain.puncture := x.domain.compl_coe_punctured ▸ hgp
+      exact .inr ⟨j, rfl, x.mem_range_punctureLoop_of_mem_closure h⟩
+  · rintro (⟨z, rfl, rfl⟩ | ⟨j, rfl, hy⟩)
+    exacts [subset_closure (mem_range_self z), x.mem_closure_of_mem_range_punctureLoop hy]
 
 /-! ### Isomorphisms of marked trajectories -/
 
