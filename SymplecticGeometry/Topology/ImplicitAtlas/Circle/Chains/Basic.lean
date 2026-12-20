@@ -488,11 +488,11 @@ private lemma mem_range_total_of_mem_range
       y ∈ Set.range (forget.obj P).map) (x : (forget.obj (total.obj P)).fst)
     (hx : TopPair.Hom.fst (forget.map (total.map f)) x ∈ Set.range (forget.obj (total.obj Q)).map) :
     x ∈ Set.range (forget.obj (total.obj P)).map := by
-  -- The pairs of `total` are `TopPair.ofSubset (totalSubset _)` by definition (`forget_obj_total`),
-  -- which `rw` cannot use here, since `x` and the map of pairs are typed by them.
-  have hQ := Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset Q)) _ |>.1 hx
+  -- `rw [range_forget_obj_total_map]` cannot be used here, since `x` and the map of pairs are
+  -- typed by the pairs of `total`.
+  have hQ := Set.ext_iff.1 (range_forget_obj_total_map Q) _ |>.1 hx
   rw [total_map_fst_apply] at hQ
-  exact (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := totalSubset P)) x).2
+  exact (Set.ext_iff.1 (range_forget_obj_total_map P) x).2
     ((mem_totalSubset_iff (P := P) _).2 (hA _ ((mem_totalSubset_iff (P := Q) _).1 hQ)))
 
 private lemma mem_range_base_of_mem_range
@@ -500,15 +500,9 @@ private lemma mem_range_base_of_mem_range
       y ∈ Set.range (forget.obj P).map) (x : (base.obj P).fst)
     (hx : TopPair.Hom.fst (base.map f) x ∈ Set.range (base.obj Q).map) :
     x ∈ Set.range (base.obj P).map := by
-  -- As above, with `base_obj` in place of `forget_obj_total`.
-  have hQ := Set.ext_iff.1 (TopPair.range_ofSubset_map (B := baseSubset Q)) _ |>.1 hx
-  rw [base_map_fst_apply] at hQ
-  refine (Set.ext_iff.1 (TopPair.range_ofSubset_map (B := baseSubset P)) x).2 ?_
-  obtain ⟨x, rfl⟩ := quotientMap_surjective P x
-  rw [baseSpaceMap_quotientMap_apply, quotientMap_mem_baseSubset_iff,
-    mem_totalSubset_iff, totalSpaceMap_apply] at hQ
-  rw [quotientMap_mem_baseSubset_iff, mem_totalSubset_iff]
-  exact hA _ hQ
+  rw [range_base_obj_map, base_map_fst_apply] at hx
+  rw [range_base_obj_map]
+  exact (mem_baseSubset_iff_baseSpaceMap_mem f hA x).2 hx
 
 variable [HasBinaryBiproducts C]
 

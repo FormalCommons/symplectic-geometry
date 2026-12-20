@@ -77,7 +77,6 @@ theorem _root_.Flow.hasFDerivAt_extChartAt_comp_comp_symm_of_eq_zero {ϕ : Flow 
     (hA : (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative I V c) (t : ℝ) :
     HasFDerivAt (extChartAt I c ∘ ϕ t ∘ (extChartAt I c).symm) (exp (t • A))
       (extChartAt I c c) := by
-  have : IsManifold I 1 M := IsManifold.of_le (n := 2) (by norm_num)
   set e := extChartAt I c
   set z := e c
   set ψ : ℝ → E → E := fun u ↦ e ∘ ϕ u ∘ e.symm

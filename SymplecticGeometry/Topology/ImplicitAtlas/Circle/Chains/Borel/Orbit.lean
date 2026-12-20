@@ -150,8 +150,8 @@ theorem isQuotientCoveringMap_of_isPretransitive [Finite (stabilizer Circle y)] 
       obtain ⟨g, rfl⟩ := exists_smul_eq Circle y a
       exact ⟨g⁻¹ • e, by rw [← quotientMap_smul P g, hsmul, smul_inv_smul]⟩
     · exact (quotientMap P).hom.continuous.comp (continuous_const.prodMk continuous_uliftUp)
-    · rw [himage, coe_quotientMap]
-      exact isOpenQuotientMap_quotientMk.isOpenMap _ (hopen _ (isOpen_univ.prod hU))
+    · rw [himage]
+      exact (isOpenQuotientMap_quotientMap P).isOpenMap _ (hopen _ (isOpen_univ.prod hU))
   exact hq.isQuotientMap.isQuotientCoveringMap_of_finite hfib
 
 end Pretransitive
