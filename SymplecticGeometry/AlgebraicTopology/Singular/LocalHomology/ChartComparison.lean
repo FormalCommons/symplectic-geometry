@@ -9,6 +9,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.System
 public import TauCeti.Topology.Stratification.CellLike
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Topology.LocallyConstant.Basic
+import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import TauCeti.Topology.OpenPartialHomeomorph.ClosedBall
 import TauCeti.Topology.Stratification.Dimension
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.NhdsSetColimit
@@ -60,6 +61,22 @@ open-and-closed argument is that of `TauCeti.localHomologyRestriction_eq_zero_of
 for a class along an open set of a `ChartedSpace`, adapted to restrictions along any subset of a
 chart of a Hausdorff space.
 
+Along a path the same compatibility holds with coefficients in any abelian category with
+coproducts, and for any set `S` that contains the path, which need not lie in the chart
+(`TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_path`). The proof uses
+neither elements nor colimits. For a path `γ` from `x` to `y`, the slices `m ↦ (m, t)` of
+`M × I` meet the graph of `γ` only at `(γ t, t)`, so they map `Hₖ(M, M ∖ {γ t})` to the local
+homology of `M × I` along the graph. The homotopy `(τ, m) ↦ (m, τ)` between the slices at `0`
+and `1` keeps every point outside `S` off the graph. By Tau Ceti's homotopy invariance
+`TauCeti.localHomologyMap_eq_of_homotopy`, restricting from `S` to `x` and mapping by the slice
+at `0` agrees with restricting to `y` and mapping by the slice at `1`
+(`TauCeti.localHomologyRestriction_comp_localHomologyMap_prodMk_const_zero`). Applied to `S`
+and to `φ.symm '' L`, this gives the claim, since the slice at `1` is a monomorphism when the
+path lies in the source of the chart (`TauCeti.mono_localHomologyMap_prodMk_const`). For this,
+excise to `φ.source × I` (`TauCeti.isIso_localHomologyMap`); there the map
+`(m, s) ↦ φ m - φ (γ s) + φ (γ t)` sends exactly the graph to `φ (γ t)`, and composed with the
+slice it is the open embedding `φ`, which induces an isomorphism.
+
 ## Main definitions and results
 
 * `TauCeti.localHomologyChartIso`: the isomorphism `Hₖ(M, M ∖ {x}) ≅ Hₖ(M, M ∖ {y})` through a
@@ -68,6 +85,10 @@ chart of a Hausdorff space.
 * `TauCeti.localHomologyChartIso_hom_coefficient_naturality`: its naturality in the coefficients.
 * `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_isPreconnected`: its
   compatibility with restriction along a preconnected set in the chart.
+* `TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_path`: its compatibility
+  with restriction along a set that contains a path in the chart, for any coefficients;
+  `TauCeti.localHomologyRestriction_range_comp_localHomologyChartIso_hom` for the image of the
+  path.
 * `TauCeti.IsManifoldBoundaryPair.exists_closedBall_mem_nhds_of_notMem`: such data near an
   interior point of a manifold with boundary.
 
@@ -84,6 +105,8 @@ public section
 noncomputable section
 
 open CategoryTheory Limits Metric Set Topology
+
+open scoped unitInterval
 
 universe w v u
 
@@ -125,6 +148,105 @@ theorem localHomologyRestriction_coefficient_naturality (ψ : R ⟶ R') {S T : S
     at this
 
 end Coefficients
+
+section Graph
+
+/-! ### Slices into the graph of a path
+
+For a path `γ` in `M`, the slices `m ↦ (m, t)` of `M × I` meet the graph `{p | p.1 = γ p.2}` of
+`γ` in the single point `(γ t, t)`, so they induce maps from `Hₖ(M, M ∖ {γ t})` to the local
+homology of `M × I` along the graph. -/
+
+variable {M : Type w} [TopologicalSpace M] {x y : M}
+
+/-- **The slices at the two ends of a path agree.** Let `γ` be a path from `x` to `y` that runs
+in `S`. Restricting `Hₖ(M, M ∖ S)` to `x` and mapping it by the slice `m ↦ (m, 0)` into the local
+homology of `M × I` along the graph of `γ` is the same as restricting it to `y` and mapping it by
+the slice `m ↦ (m, 1)`. -/
+theorem localHomologyRestriction_comp_localHomologyMap_prodMk_const_zero (γ : Path x y)
+    {S : Set M} (hγS : ∀ t, γ t ∈ S) (hxS : ({x} : Set M) ⊆ S) (hyS : ({y} : Set M) ⊆ S)
+    (h₀ : ContinuousMap.prodMk (.id M) (.const M (0 : I)) ⁻¹' {p : M × I | p.1 = γ p.2} ⊆ {x})
+    (h₁ : ContinuousMap.prodMk (.id M) (.const M (1 : I)) ⁻¹' {p : M × I | p.1 = γ p.2} ⊆ {y})
+    (k : ℕ) :
+    localHomologyRestriction R hxS k ≫
+        localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M (0 : I))) h₀ k =
+      localHomologyRestriction R hyS k ≫
+        localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M (1 : I))) h₁ k := by
+  -- The homotopy `(τ, m) ↦ (m, τ)` sends `m` into the graph only when `m = γ τ ∈ S`.
+  let F : (ContinuousMap.prodMk (.id M) (.const M (0 : I))).Homotopy
+      (ContinuousMap.prodMk (.id M) (.const M (1 : I))) :=
+    { toContinuousMap := .prodSwap
+      map_zero_left := fun _ ↦ rfl
+      map_one_left := fun _ ↦ rfl }
+  rw [localHomologyRestriction_comp_localHomologyMap,
+    localHomologyRestriction_comp_localHomologyMap]
+  refine localHomologyMap_eq_of_homotopy R F (fun τ m hm hF ↦ hm ?_) _ _ k
+  simp only [← ContinuousMap.Homotopy.coe_toContinuousMap, F, ContinuousMap.prodSwap_apply,
+    mem_ofPred_eq] at hF
+  exact hF ▸ hγS τ
+
+variable [T2Space M] {E : Type w} [AddCommGroup E] [TopologicalSpace E]
+  [IsTopologicalAddGroup E] [T1Space E]
+
+/-- **A slice into the graph of a path in a chart is a monomorphism.** Let `γ` be a path that
+runs in the source of an open partial homeomorphism `φ : M → E` into a `T₁` topological additive
+group, and `Γ` its graph. The map `Hₖ(M, M ∖ {z}) ⟶ Hₖ(M × I, M × I ∖ Γ)` induced by the slice
+`m ↦ (m, t)`, for which `z` is necessarily `γ t`, is a monomorphism. -/
+theorem mono_localHomologyMap_prodMk_const (φ : OpenPartialHomeomorph M E) (γ : Path x y)
+    (hγ : ∀ t, γ t ∈ φ.source) {t : I} {z : M}
+    (h : ContinuousMap.prodMk (.id M) (.const M t) ⁻¹' {p : M × I | p.1 = γ p.2} ⊆ {z})
+    (k : ℕ) :
+    Mono (localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M t)) h k) := by
+  obtain rfl : γ t = z := h (by simp)
+  let Γ := {p : M × I | p.1 = γ p.2}
+  -- Excision along the open embedding `φ.source × I → M × I`, which meets the graph in `Γ'`.
+  let ι : C(φ.source × I, M × I) := ⟨Prod.map Subtype.val id, by fun_prop⟩
+  have hι : IsOpenEmbedding ι := φ.open_source.isOpenEmbedding_subtypeVal.prodMap .id
+  have hΓ : IsClosed Γ := isClosed_eq continuous_fst (γ.continuous.comp continuous_snd)
+  have hΓι : Γ ⊆ range ι := fun p (hp : p.1 = γ p.2) ↦ ⟨(⟨p.1, hp ▸ hγ p.2⟩, p.2), rfl⟩
+  have := isIso_localHomologyMap R ι hι rfl hΓ hΓι k
+  let z' : φ.source := ⟨γ t, hγ t⟩
+  let s : C(φ.source, M) := ⟨Subtype.val, continuous_subtypeVal⟩
+  have hs : s ⁻¹' {γ t} ⊆ {z'} := fun m hm ↦ Subtype.ext hm
+  have := isIso_localHomologyMap_singleton_of_isOpenEmbedding R s
+    φ.open_source.isOpenEmbedding_subtypeVal (a := z') rfl hs k
+  let i : C(φ.source, φ.source × I) := .prodMk (.id _) (.const _ t)
+  have hi : i ⁻¹' (ι ⁻¹' Γ) ⊆ {z'} := fun m hm ↦ Subtype.ext hm
+  have hsq : localHomologyMap R s hs k ≫
+        localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M t)) h k =
+      localHomologyMap R i hi k ≫ localHomologyMap R ι subset_rfl k := by
+    rw [localHomologyMap_comp, localHomologyMap_comp]
+    exact localHomologyMap_congr R (ContinuousMap.ext fun _ ↦ by simp [s, i, ι]) _ k
+  -- The left inverse of the slice in `φ.source × I`, through the translation `r`.
+  have hφ : ContinuousOn φ φ.source := φ.continuousOn
+  let r : C(φ.source × I, E) :=
+    ⟨fun p ↦ φ p.1 - φ (γ p.2) + φ (γ t),
+      show Continuous (fun p : φ.source × I ↦ φ p.1 - φ (γ p.2) + φ (γ t)) from
+        ((hφ.domRestrict.comp continuous_fst).sub
+          ((hφ.comp_continuous γ.continuous hγ).comp continuous_snd)).add continuous_const⟩
+  have hr : r ⁻¹' {φ (γ t)} ⊆ ι ⁻¹' Γ := fun p hp ↦ by
+    simp only [mem_preimage, mem_singleton_iff, r, ContinuousMap.coe_mk] at hp
+    simp only [ι, Γ, mem_preimage, mem_ofPred_eq, ContinuousMap.coe_mk, Prod.map_fst,
+      Prod.map_snd, id]
+    exact φ.injOn p.1.property (hγ p.2) (by simpa [sub_eq_zero] using hp)
+  let e : C(φ.source, E) := ⟨φ.source.domRestrict φ, φ.isOpenEmbedding_restrict.continuous⟩
+  have he : e ⁻¹' {φ (γ t)} ⊆ {z'} := fun m hm ↦ Subtype.ext (φ.injOn m.property (hγ t) hm)
+  have : IsIso (localHomologyMap R e he k) :=
+    isIso_localHomologyMap_singleton_of_isOpenEmbedding R e φ.isOpenEmbedding_restrict
+      (a := z') rfl he k
+  have hfac : localHomologyMap R i hi k ≫ localHomologyMap R r hr k =
+      localHomologyMap R e he k := by
+    rw [localHomologyMap_comp]
+    exact localHomologyMap_congr R (ContinuousMap.ext fun m ↦ by simp [r, i, e]) _ k
+  have := mono_of_mono_fac hfac
+  have : Mono (localHomologyMap R s hs k ≫
+      localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M t)) h k) :=
+    hsq ▸ mono_comp _ _
+  rw [← IsIso.inv_hom_id_assoc (localHomologyMap R s hs k)
+    (localHomologyMap R (ContinuousMap.prodMk (.id M) (.const M t)) h k)]
+  exact mono_comp _ _
+
+end Graph
 
 section Chart
 
@@ -266,6 +388,51 @@ theorem localHomologyChartIso_hom_eq_localHomologyTransport [FiniteDimensional �
         (Path.Homotopic.Quotient.mk γ : FundamentalGroupoid.mk x ⟶ FundamentalGroupoid.mk y) :=
   localHomologyChartIso_hom_eq_of_comp R φ hLc hLφ hx hxL _ hy hyL _ _ _ _
     (localHomologyRestriction_comp_localHomologyTransport R φ hL hLc hLφ γ hγ k)
+
+
+/-- **`TauCeti.localHomologyChartIso` agrees with restriction along a path in the chart.** Let
+`γ` be a path from `x` to `y` that runs in a set `S` and in `φ.symm '' L`. Then the restriction
+`Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {x})` followed by the forward map of `TauCeti.localHomologyChartIso`
+from `x` to `y` is the restriction `Hₖ(M, M ∖ S) ⟶ Hₖ(M, M ∖ {y})`, in every degree `k` and for
+coefficients in any abelian category with coproducts. -/
+theorem localHomologyRestriction_comp_localHomologyChartIso_hom_of_path {S : Set M}
+    (γ : Path x y) (hγS : ∀ t, γ t ∈ S) (hγL : ∀ t, γ t ∈ φ.symm '' L) (k : ℕ) :
+    localHomologyRestriction R
+        (singleton_subset_iff.2 (by simpa using hγS 0) : ({x} : Set M) ⊆ S) k ≫
+        (localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k).hom =
+      localHomologyRestriction R
+        (singleton_subset_iff.2 (by simpa using hγS 1) : ({y} : Set M) ⊆ S) k := by
+  have hγφ : ∀ t, γ t ∈ φ.source := fun t ↦
+    ((φ.symm_image_eq_source_inter_preimage hLφ).subset (hγL t)).1
+  have hxK : ({x} : Set M) ⊆ φ.symm '' L := singleton_subset_iff.2 (by simpa using hγL 0)
+  have hyK : ({y} : Set M) ⊆ φ.symm '' L := singleton_subset_iff.2 (by simpa using hγL 1)
+  have h₀ : ContinuousMap.prodMk (.id M) (.const M (0 : I)) ⁻¹' {p : M × I | p.1 = γ p.2} ⊆
+      {x} := fun m hm ↦ by simpa using hm
+  have h₁ : ContinuousMap.prodMk (.id M) (.const M (1 : I)) ⁻¹' {p : M × I | p.1 = γ p.2} ⊆
+      {y} := fun m hm ↦ by simpa using hm
+  have := isIso_localHomologyRestriction_symm_image R φ hLx hLc hLφ hx hxL k
+  have := mono_localHomologyMap_prodMk_const R φ γ hγφ h₁ k
+  -- Through `φ.symm '' L`, the slice at `0` is the chart comparison followed by the slice at `1`;
+  -- the slice at `1` is a monomorphism.
+  have hj : (localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k).hom ≫
+      localHomologyMap R _ h₁ k = localHomologyMap R _ h₀ k := by
+    rw [← cancel_epi (localHomologyRestriction R hxK k),
+      localHomologyRestriction_comp_localHomologyChartIso_hom_assoc,
+      localHomologyRestriction_comp_localHomologyMap_prodMk_const_zero R γ hγL hxK hyK h₀ h₁]
+  rw [← cancel_mono (localHomologyMap R _ h₁ k), Category.assoc, hj,
+    localHomologyRestriction_comp_localHomologyMap_prodMk_const_zero R γ hγS]
+
+/-- **`TauCeti.localHomologyChartIso` agrees with restriction along the image of a path.** For a
+path `γ` from `x` to `y` inside `φ.symm '' L`, the restriction from `Hₖ(M, M ∖ range γ)` to `x`
+followed by the forward map of `TauCeti.localHomologyChartIso` is the restriction to `y`. -/
+theorem localHomologyRestriction_range_comp_localHomologyChartIso_hom (γ : Path x y)
+    (hγL : ∀ t, γ t ∈ φ.symm '' L) (k : ℕ) :
+    localHomologyRestriction R (singleton_subset_iff.2 ⟨0, γ.source⟩ : ({x} : Set M) ⊆ range γ)
+        k ≫ (localHomologyChartIso R φ hLc hLφ hx hxL hLx hy hyL hLy k).hom =
+      localHomologyRestriction R
+        (singleton_subset_iff.2 ⟨1, γ.target⟩ : ({y} : Set M) ⊆ range γ) k :=
+  localHomologyRestriction_comp_localHomologyChartIso_hom_of_path R φ hLc hLφ hx hxL hLx hy hyL
+    hLy γ mem_range_self hγL k
 
 end Chart
 
