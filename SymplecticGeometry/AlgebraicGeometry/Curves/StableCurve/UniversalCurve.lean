@@ -347,7 +347,7 @@ theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
   let p : Fin 4 ↪ Option L := ⟨![some (q 0), some (q 1), some (q 2), none], by
     intro a b hab
     fin_cases a <;> fin_cases b <;> simp_all [q.injective.eq_iff]⟩
-  have hp : ⇑p = ![some (q 0), some (q 1), some (q 2), none] := rfl
+  have hp : ⇑p = ![some (q 0), some (q 1), some (q 2), none] := Function.Embedding.coeFn_mk _ _
   -- Its cross ratio in `C.addMark z` is the cross ratio of the three projections with that of `z`.
   have key (z : GluedCurve C.data) : (C.addMark z).crossRatios p =
       OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
