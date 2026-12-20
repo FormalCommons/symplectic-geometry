@@ -414,32 +414,33 @@ lemma extendXIso_inv_extendIsoTotalOfIsZero_hom_f (j n : ℕ) (h : i₀ + j = n)
 
 variable [CategoryWithHomology C]
 
-/-- The homology of the column `i₀` in degree `j` is the homology in degree `i₀ + j` of the total
-complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish: Mathlib's
+/-- The homology of the column `i₀` in degree `j` is the homology in degree `n = i₀ + j` of the
+total complex of a first-quadrant double complex whose columns `i ≠ i₀` vanish: Mathlib's
 `HomologicalComplex.extendHomologyIso` followed by the map that `extendIsoTotalOfIsZero` induces in
 homology. -/
-noncomputable def homologyIsoTotalOfIsZero (j : ℕ) :
-    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
-  ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).symm ≪≫
-    (HomologicalComplex.homologyFunctor C _ (i₀ + j)).mapIso (K.extendIsoTotalOfIsZero i₀ hK)
+noncomputable def homologyIsoTotalOfIsZero (j n : ℕ) (h : i₀ + j = n) :
+    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology n :=
+  ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).symm ≪≫
+    (HomologicalComplex.homologyFunctor C _ n).mapIso (K.extendIsoTotalOfIsZero i₀ hK)
 
-lemma homologyIsoTotalOfIsZero_hom (j : ℕ) :
-    (K.homologyIsoTotalOfIsZero i₀ hK j).hom =
-      ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).inv ≫
-        HomologicalComplex.homologyMap (K.extendIsoTotalOfIsZero i₀ hK).hom (i₀ + j) := by
+lemma homologyIsoTotalOfIsZero_hom (j n : ℕ) (h : i₀ + j = n) :
+    (K.homologyIsoTotalOfIsZero i₀ hK j n h).hom =
+      ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← h, add_comm])).inv ≫
+        HomologicalComplex.homologyMap (K.extendIsoTotalOfIsZero i₀ hK).hom n := by
   simp [homologyIsoTotalOfIsZero]
 
 /-- The isomorphism `homologyIsoTotalOfIsZero` sends the class of a cycle of the column `i₀` in
 degree `j` to `(-1) ^ (i₀ * j)` times the class of its image under the inclusion of the term
 `(i₀, j)` into the total complex. -/
 @[reassoc (attr := simp)]
-lemma homologyπ_homologyIsoTotalOfIsZero_hom (j : ℕ) :
-    (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfIsZero i₀ hK j).hom =
+lemma homologyπ_homologyIsoTotalOfIsZero_hom (j n : ℕ) (h : i₀ + j = n) :
+    (K.X i₀).homologyπ j ≫ (K.homologyIsoTotalOfIsZero i₀ hK j n h).hom =
       ((-1 : ℤˣ) ^ (i₀ * j)) • ((K.total (down ℕ)).liftCycles
-        ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j (i₀ + j) rfl) _ rfl
+        ((K.X i₀).iCycles j ≫ K.ιTotal (down ℕ) i₀ j n h) _ rfl
         (by rw [Category.assoc,
-          K.iCycles_ιTotal_d i₀ (K.d_sub_one_eq_zero_of_isZero i₀ hK) j _ _ rfl]) ≫
-          (K.total (down ℕ)).homologyπ (i₀ + j)) := by
+          K.iCycles_ιTotal_d i₀ (K.d_sub_one_eq_zero_of_isZero i₀ hK) j _ _ h]) ≫
+          (K.total (down ℕ)).homologyπ n) := by
+  subst h
   rw [homologyIsoTotalOfIsZero_hom, HomologicalComplex.homologyπ_extendHomologyIso_inv_assoc,
     HomologicalComplex.homologyπ_naturality, ← Category.assoc, Units.smul_def,
     ← Preadditive.zsmul_comp]

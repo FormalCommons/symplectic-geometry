@@ -135,23 +135,23 @@ theorem quasiIso_total_map_toSingleOfDToEqZero :
   exact K.quasiIso_total_map_mkHomToSingle i₀ hK _ _
 
 /-- If `K.d (i₀ + 1) i₀ = 0` and the columns `i ≠ i₀` of `K` are acyclic, the homology of the
-column `i₀` in degree `j` is the homology of the total complex of `K` in degree `i₀ + j`. Its
+column `i₀` in degree `j` is the homology of the total complex of `K` in degree `n = i₀ + j`. Its
 inverse is induced by the projection of `K` onto its column `i₀`
 (`homologyIsoTotalOfAcyclicOfDToEqZero_inv`). -/
-noncomputable def homologyIsoTotalOfAcyclicOfDToEqZero (j : ℕ) :
-    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
+noncomputable def homologyIsoTotalOfAcyclicOfDToEqZero (j n : ℕ) (hn : i₀ + j = n) :
+    (K.X i₀).homology j ≅ (K.total (down ℕ)).homology n :=
   have := K.quasiIso_total_map_toSingleOfDToEqZero i₀ hK h
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
-    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
-    (asIso (homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) (i₀ + j))).symm
+    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j n hn ≪≫
+    (asIso (homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) n)).symm
 
 /-- The inverse of `homologyIsoTotalOfAcyclicOfDToEqZero` is the map induced in homology by the
 projection of `K` onto its column `i₀`, followed by the identification of the homology of the
 total complex of that one-column double complex with the homology of the column. -/
-lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
-    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
-      homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) (i₀ + j) ≫
-        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).inv ≫
+lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j n : ℕ) (hn : i₀ + j = n) :
+    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j n hn).inv =
+      homologyMap (total.map (K.toSingleOfDToEqZero i₀ h) (down ℕ)) n ≫
+        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j n hn).inv ≫
           homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).hom j := by
   simp [homologyIsoTotalOfAcyclicOfDToEqZero]
 
@@ -159,10 +159,10 @@ lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv (j : ℕ) :
 projection `totalToExtendOfDToEqZero`, followed by Mathlib's identification
 `HomologicalComplex.extendHomologyIso` of the homology of the extended column with that of
 `K.X i₀`. -/
-lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j : ℕ) :
-    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j).inv =
-      homologyMap (K.totalToExtendOfDToEqZero i₀ h) (i₀ + j) ≫
-        ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [add_comm])).hom := by
+lemma homologyIsoTotalOfAcyclicOfDToEqZero_inv_eq (j n : ℕ) (hn : i₀ + j = n) :
+    (K.homologyIsoTotalOfAcyclicOfDToEqZero i₀ hK h j n hn).inv =
+      homologyMap (K.totalToExtendOfDToEqZero i₀ h) n ≫
+        ((K.X i₀).extendHomologyIso (embeddingDownNatAdd i₀) (by simp [← hn, add_comm])).hom := by
   rw [homologyIsoTotalOfAcyclicOfDToEqZero_inv, totalToExtendOfDToEqZero_eq, homologyMap_comp,
     homologyMap_comp, Category.assoc, Category.assoc, extendHomologyIso_hom_naturality]
   congr 1
@@ -210,7 +210,7 @@ noncomputable def homologyIsoTotalOfAcyclicOfDFromEqZero (j : ℕ) :
     (K.X i₀).homology j ≅ (K.total (down ℕ)).homology (i₀ + j) :=
   have := K.quasiIso_total_map_fromSingleOfDFromEqZero i₀ hK h
   homologyMapIso (singleObjXSelf (down ℕ) i₀ (K.X i₀)).symm j ≪≫
-    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j ≪≫
+    homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j (i₀ + j) rfl ≪≫
     asIso (homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) (i₀ + j))
 
 /-- The isomorphism `homologyIsoTotalOfAcyclicOfDFromEqZero` is the identification of the
@@ -220,7 +220,7 @@ complex into `K`. -/
 lemma homologyIsoTotalOfAcyclicOfDFromEqZero_hom (j : ℕ) :
     (K.homologyIsoTotalOfAcyclicOfDFromEqZero i₀ hK h j).hom =
       homologyMap (singleObjXSelf (down ℕ) i₀ (K.X i₀)).inv j ≫
-        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j).hom ≫
+        (homologyIsoTotalOfIsZero _ i₀ (fun _ ↦ isZero_single_obj_X _ _ _ _) j (i₀ + j) rfl).hom ≫
           homologyMap (total.map (K.fromSingleOfDFromEqZero i₀ h) (down ℕ)) (i₀ + j) := by
   simp [homologyIsoTotalOfAcyclicOfDFromEqZero]
 
