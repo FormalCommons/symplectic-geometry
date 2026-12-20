@@ -9,7 +9,7 @@ public import Mathlib.Topology.Maps.Basic
 import Mathlib.Topology.NhdsWithin
 
 /-!
-# Closed maps that are open at a point
+# Closed maps that are open at a point, and punctured neighbourhoods under closed maps
 
 Let `f : X → Y` be a closed map and `S` a closed subset of `X` that meets every fibre of `f`, and
 meets the fibre of `f` through a point `x₀` only at `x₀`. Then `f` sends every neighbourhood of
@@ -22,6 +22,12 @@ the complement of `S` is an open set that contains that point.
 This is how one shows that the projection of a universal curve is open away from the nodes: the
 set where a coordinate fixing the position of a point on a component of the fibre takes a given
 value plays the role of `S`.
+
+A closed surjection `f` also carries punctured neighbourhoods down: a set whose preimage is a
+punctured neighbourhood of every point of the fibre over `f x` is a punctured neighbourhood of
+`f x` (`IsClosedMap.nhdsNE_le_iSup`), again by `IsClosedMap.eventually_nhds_fiber`. This
+describes the punctured neighbourhoods of a point of a space glued from finitely many pieces by
+those of its representatives.
 -/
 
 public section

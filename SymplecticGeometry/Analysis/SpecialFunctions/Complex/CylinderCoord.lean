@@ -41,6 +41,8 @@ of Floer trajectories.
 * `Complex.tendsto_cylinderCoord_fst_nhdsNE_zero`, `Complex.tendsto_cylinderCoord_fst_cocompact`,
   `OnePoint.tendsto_cylinderCoord_fst_nhdsNE_coe_zero`,
   `OnePoint.tendsto_cylinderCoord_fst_nhdsNE_infty`: `s → -∞` at `0` and `s → +∞` at `∞`.
+* `OnePoint.map_cylinderExp_atBot_prod_top`, `OnePoint.map_cylinderExp_atTop_prod_top`: the ends
+  `s → -∞` and `s → +∞` of the cylinder are the punctured neighbourhoods of `0` and `∞`.
 
 ## References
 

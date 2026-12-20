@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Trajectory.Coordinates
+import SymplecticGeometry.Topology.Constructions.Sigma
 import SymplecticGeometry.Topology.Maps.Closed
 import TauCeti.Topology.Constructions.FiniteGluing
 
@@ -182,14 +183,6 @@ theorem coe_cylinderPoint_eq_comp (i : Fin (D.length + 1)) :
           OnePoint ℂ) :=
   funext fun p ↦ D.coe_cylinderPoint i p
 
-/-- A step of `map_cylinderPoint_atBot` and `map_cylinderPoint_atTop`: on a component, the
-punctured neighbourhoods of a point in the normalization are those in the component. -/
-private theorem map_nhdsNE_sigmaMk (v : D.V) (z : OnePoint ℂ) :
-    map (Quotient.mk (gluedRelSetoid D.data) ∘ Sigma.mk v) (𝓝[≠] z) =
-      map (Quotient.mk (gluedRelSetoid D.data)) (𝓝[≠] (⟨v, z⟩ : Σ _ : D.V, OnePoint ℂ)) := by
-  have h : Sigma.mk v ⁻¹' {(⟨v, z⟩ : Σ _ : D.V, OnePoint ℂ)}ᶜ = {z}ᶜ := by ext; simp
-  rw [← map_map, ← h, Topology.IsOpenEmbedding.sigmaMk.map_nhdsWithin_preimage_eq]
-
 /-- The end `s → -∞` of the cylinder `i`, in the glued curve, is the image of the punctured
 neighbourhoods of the point `0` of the cylinder in the normalization. -/
 theorem map_cylinderPoint_atBot (i : Fin (D.length + 1)) :
@@ -197,7 +190,7 @@ theorem map_cylinderPoint_atBot (i : Fin (D.length + 1)) :
       map (Quotient.mk (gluedRelSetoid D.data))
         (𝓝[≠] (⟨D.cylinders i, ((0 : ℂ) : OnePoint ℂ)⟩ : Σ _ : D.V, OnePoint ℂ)) := by
   rw [coe_cylinderPoint_eq_comp, ← map_map, OnePoint.map_cylinderExp_atBot_prod_top,
-    map_nhdsNE_sigmaMk]
+    Sigma.nhdsNE_mk, map_map]
 
 /-- The end `s → +∞` of the cylinder `i`, in the glued curve, is the image of the punctured
 neighbourhoods of the point `∞` of the cylinder in the normalization. -/
@@ -206,11 +199,11 @@ theorem map_cylinderPoint_atTop (i : Fin (D.length + 1)) :
       map (Quotient.mk (gluedRelSetoid D.data))
         (𝓝[≠] (⟨D.cylinders i, ∞⟩ : Σ _ : D.V, OnePoint ℂ)) := by
   rw [coe_cylinderPoint_eq_comp, ← map_map, OnePoint.map_cylinderExp_atTop_prod_top,
-    map_nhdsNE_sigmaMk]
+    Sigma.nhdsNE_mk, map_map]
 
-/-- A step of `tendsto_cylinderPoint_atBot` and `tendsto_cylinderPoint_atTop`: a filter on the
-points of the cylinder `i` that converges to a puncture converges to it from outside. -/
-private theorem tendsto_cylinderPoint_nhdsNE {i : Fin (D.length + 1)} {l : Filter (ℝ × ℝ)}
+/-- A filter along which the points of the cylinder `i` converge to a puncture makes them converge
+to it from outside, since they lie in the punctured domain. -/
+theorem tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds {i : Fin (D.length + 1)} {l : Filter (ℝ × ℝ)}
     {j : Fin (D.length + 2)}
     (h : Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) l (𝓝 (D.puncture j))) :
     Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) l (𝓝[≠] (D.puncture j)) :=
@@ -221,7 +214,7 @@ private theorem tendsto_cylinderPoint_nhdsNE {i : Fin (D.length + 1)} {l : Filte
 theorem tendsto_cylinderPoint_atBot (i : Fin (D.length + 1)) :
     Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) (atBot ×ˢ ⊤)
       (𝓝[≠] (D.puncture i.castSucc)) := by
-  refine D.tendsto_cylinderPoint_nhdsNE ?_
+  refine D.tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds ?_
   rw [Tendsto, map_cylinderPoint_atBot, puncture_castSucc]
   exact (continuous_quot_mk.tendsto _).mono_left (map_mono nhdsWithin_le_nhds)
 
@@ -230,7 +223,7 @@ theorem tendsto_cylinderPoint_atBot (i : Fin (D.length + 1)) :
 theorem tendsto_cylinderPoint_atTop (i : Fin (D.length + 1)) :
     Tendsto (fun z ↦ (D.cylinderPoint i z : GluedCurve D.data)) (atTop ×ˢ ⊤)
       (𝓝[≠] (D.puncture i.succ)) := by
-  refine D.tendsto_cylinderPoint_nhdsNE ?_
+  refine D.tendsto_cylinderPoint_nhdsNE_of_tendsto_nhds ?_
   rw [Tendsto, map_cylinderPoint_atTop, puncture_succ]
   exact (continuous_quot_mk.tendsto _).mono_left (map_mono nhdsWithin_le_nhds)
 
