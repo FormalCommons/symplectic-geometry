@@ -782,7 +782,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs [FiniteDimensional ℝ 
     obtain ⟨q, hq, rfl⟩ := hx
     exact ⟨⟨q, hq⟩, rfl⟩
   have : CompactSpace D := isCompact_iff_compactSpace.1 (isCompact_Icc.prod hA)
-  -- A continuous bijection from a compact space to a Hausdorff space is a homeomorphism.
+  -- `f` is a continuous bijection, its domain is compact and its target is Hausdorff.
   let e := hf.homeoOfEquivCompactToT2 (f := Equiv.ofBijective f ⟨hfinj, hfsurj⟩)
   -- Both `homeoOfEquivCompactToT2` and `Equiv.ofBijective` keep `f` as the forward map.
   have he (q : D) : (e q).val = F q := rfl
