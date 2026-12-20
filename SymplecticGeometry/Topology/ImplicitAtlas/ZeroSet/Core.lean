@@ -17,8 +17,8 @@ loci, into a `TauCeti.ImplicitAtlas.Core` on the zero set `{b | s b = 0}`, index
 `SectionThickeningIndex IB F V`, with trivial isotropy groups
 (`SymplecticGeometry.sectionZeroSetAtlasCore`). With the regular loci that
 `ZeroSet/SectionAtlas.lean` passes in, it holds the data and axioms of Pardon's implicit atlas on
-the zero set of a section (Definition 5.3.1) other than its local product model, up to the changes
-listed in the docstrings of `SymplecticGeometry.sectionZeroSetAtlas` and
+the zero set of a section (Definition 5.3.1) other than its boundaries and its local product
+model, up to the changes listed in the docstrings of `SymplecticGeometry.sectionZeroSetAtlas` and
 `SymplecticGeometry.sectionZeroSetAtlasOfBoundaryless`; for other loci it is only these data and
 axioms.
 
