@@ -690,19 +690,16 @@ end Identities
 /-! #### The embeddings along a map of semisimplicial sets -/
 
 /-- The image under `f` of a face map embeds the vertices as the face map does. -/
-@[simp]
 lemma IsFace.emb_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s' : Triple (P.pullback f)}
     (h : s.IsFace k s') (i : Fin (s'.n + 1)) : (h.map f).emb i = h.emb i :=
   (rfl)
 
 /-- The image under `f` of a product map embeds the first source as the product map does. -/
-@[simp]
 lemma IsProd.embLeft_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
     (h : s.IsProd s₁ s₂) (i : Fin (s₁.n + 1)) : (h.map f).embLeft i = h.embLeft i :=
   (rfl)
 
 /-- The image under `f` of a product map embeds the second source as the product map does. -/
-@[simp]
 lemma IsProd.embRight_map {Y : SemiSSet.{u}} (f : Y ⟶ Z) {s s₁ s₂ : Triple (P.pullback f)}
     (h : s.IsProd s₁ s₂) (i : Fin (s₂.n + 1)) : (h.map f).embRight i = h.embRight i :=
   (rfl)
