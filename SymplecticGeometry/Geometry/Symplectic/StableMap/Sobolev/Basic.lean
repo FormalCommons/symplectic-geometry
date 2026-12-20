@@ -116,6 +116,16 @@ linearization along the family. Its proof uses
 `TauCeti.IsRealCauchyRiemannOperator.coe_sobolevSuccL_ofContMDiffSection`: the realization of
 `D i` at order `k + 1` agrees with `D i` on `C^{k+1}` sections.
 
+### Implementation notes
+
+The two points of a node may lie on different components, and then the values there lie in
+fibres of different bundles. All of these fibres are tangent spaces of `M`, and so `E'`, by
+definition, and the values are compared in `E'` through
+`TauCeti.SmoothAlmostComplexStructure.pullbackFiberEquivModel`.
+
+The real vector bundle structure of `f^*(TM, J)` is the restriction of scalars of its complex
+one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
+
 ## Fredholm property and the cokernel
 
 * `SymplecticGeometry.StableMap.LinearizationSplitting.isFredholm_sobolevL`: for finitely many
@@ -128,16 +138,6 @@ linearization along the family. Its proof uses
   (`TauCeti.dense_image_smoothZeroOneSectionsToSobolev_disjoint_tsupport` on each component),
   so `ContinuousLinearMap.IsFredholm.exists_finset_subset_codisjoint_range_span` gives finitely
   many.
-
-### Implementation notes
-
-The two points of a node may lie on different components, and then the values there lie in
-fibres of different bundles. All of these fibres are tangent spaces of `M`, and so `E'`, by
-definition, and the values are compared in `E'` through
-`TauCeti.SmoothAlmostComplexStructure.pullbackFiberEquivModel`.
-
-The real vector bundle structure of `f^*(TM, J)` is the restriction of scalars of its complex
-one, the library's scoped instance `VectorBundle.ComplexToReal.vectorBundle`.
 
 ## References
 
