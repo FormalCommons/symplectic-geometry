@@ -77,6 +77,10 @@ and the pushforward `i_*`, the boundary map becomes a morphism `i^* 𝔬_M ⟶ �
 point `z` with the stalk of `𝔬_∂M` at `z`, `SymplecticGeometry.orientationSheafStalkIso`,
 whose forward map is the stalk map of `orientationSheafBoundaryMap`
 (`SymplecticGeometry.orientationSheafStalkIso_hom`).
+It is natural under homeomorphisms `e : M → M'` of spaces charted on the same half-space
+(`SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`):
+checked on germs over the preimages `e⁻¹ V`, which suffice at `z`, this is
+`orientationSheafBoundaryMap_germ_homeomorph`.
 
 At a point `x` of the interior, read in `H_(n+1)(M, M ∖ x)` through
 `SymplecticGeometry.relativeConeHomologyZeroIsoOfDisjoint`, the germ of the image of a section
@@ -146,6 +150,8 @@ transport by `e` at interior points in local homology
   boundary point is that of the orientation sheaf of `∂M`, and
   `SymplecticGeometry.germ_orientationSheafStalkIso_hom`: it sends germs as
   `orientationSheafBoundaryMap` does.
+* `SymplecticGeometry.orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom`:
+  `orientationSheafStalkIso` is natural under homeomorphisms.
 * `SymplecticGeometry.orientationSheaf_shortExact`: the short exact sequence
   `0 ⟶ 𝔬_rel ⟶ 𝔬_M ⟶ i_* 𝔬_∂M ⟶ 0` of orientation sheaves.
 
@@ -920,6 +926,50 @@ theorem germ_orientationSheafStalkIso_hom (hn : Module.finrank ℝ E = n + 1)
     Topology.IsInducing.subtypeVal
     (orientationSheaf k ((f.halfSpaceModelWithCorners hf).boundary M)
       𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))).presheaf U z hz)
+
+section Homeomorph
+
+variable {M} {M' : Type w} [TopologicalSpace M'] [T2Space M'] [ChartedSpace {x : E | 0 ≤ f x} M']
+
+/-- **`orientationSheafStalkIso` is natural under homeomorphisms.** Let `e : M → M'` be a
+homeomorphism of Hausdorff spaces charted on the same half-space `{x | 0 ≤ f x}`, and `z` a
+boundary point of `M`; `e` carries `∂M` onto `∂M'`
+(`IsHomeomorph.preimage_modelWithCorners_boundary`). Then `orientationSheafStalkIso` at `z`
+followed by the stalk isomorphism `orientationSheafStalkIsoOfIsHomeomorph` of the restriction
+`∂M ≃ₜ ∂M'` of `e` equals the stalk isomorphism of `e` from the stalk at `z` to the stalk at `e z`
+of the orientation sheaves of `M` and `M'`, followed by `orientationSheafStalkIso` at `e z`.
+
+This is the compatibility of the boundary isomorphism of [Pardon2016, Definition A.6.2] with
+homeomorphisms; it follows from `orientationSheafBoundaryMap_germ_homeomorph`. -/
+@[reassoc]
+theorem orientationSheafStalkIso_hom_comp_orientationSheafStalkIsoOfIsHomeomorph_hom
+    (hn : Module.finrank ℝ E = n + 1) (e : C(M, M')) (he : IsHomeomorph e)
+    (z : (f.halfSpaceModelWithCorners hf).boundary M) :
+    (orientationSheafStalkIso k M hf hn z).hom ≫
+      (orientationSheafStalkIsoOfIsHomeomorph k 𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          𝓘(ℝ, LinearMap.ker (f : E →ₗ[ℝ] ℝ))
+          ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf)
+              rfl).symm).toContinuousMap
+          (by rw [Homeomorph.coe_toContinuousMap]; exact Homeomorph.isHomeomorph _) z).hom =
+    (orientationSheafStalkIsoOfIsHomeomorph k (f.halfSpaceModelWithCorners hf)
+        (f.halfSpaceModelWithCorners hf) e he z).hom ≫
+      (orientationSheafStalkIso k M' hf hn
+        ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
+            (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm
+          z)).hom := by
+  refine TopCat.Presheaf.stalk_hom_ext_of_isInducing (f := TopCat.ofHom e) he.isInducing _
+    fun V hzV ↦ ?_
+  refine ((germ_orientationSheafStalkIso_hom_assoc k M hf hn _ z hzV _).trans
+    ((orientationSheafBoundaryMap_germ_homeomorph k hf hn e he V z hzV).trans ?_))
+  exact (whisker_eq _ (germ_orientationSheafStalkIso_hom k M' hf hn V
+    ((he.homeomorph e).sets ((he.homeomorph e).isHomeomorph.preimage_modelWithCorners_boundary
+      (f.halfSpaceModelWithCorners hf) (f.halfSpaceModelWithCorners hf) rfl).symm z)
+    hzV)).symm.trans
+    ((Category.assoc _ _ _).symm.trans
+      (germ_orientationSheafStalkIsoOfIsHomeomorph_hom_assoc k _ _ e he V z hzV _).symm)
+
+end Homeomorph
 
 /-- **The composite of the two maps of the short exact sequence of orientation sheaves is zero.**
 The morphism `orientationRelBoundarySheafToOrientationSheaf : 𝔬_rel ⟶ 𝔬_M` followed by the
