@@ -187,11 +187,11 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
         ((exp A).comp (ι.symm : TangentSpace 𝓘(ℝ, E) c →L[ℝ] E)) :=
     ContinuousLinearMap.ext hL
   -- `Eₛ` and `Eᵤ` are the range and the kernel of `Pᵥ`.
-  have hEₛP : (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)) = range Pᵥ := by
+  obtain rfl : Eₛ = Pᵥ.range := by
     subst hEₛ; ext v
     simp [hPᵥ, ι, ι.symm.surjective.exists, ContinuousLinearEquiv.eq_symm_apply, eq_comm]
-  have hEᵤP : (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) c)) = {v | Pᵥ v = 0} := by
-    subst hEᵤ; ext v; simp [hPᵥ, ι, ContinuousLinearEquiv.symm_apply_eq]
+  obtain rfl : Eᵤ = Pᵥ.ker := by
+    subst hEᵤ; ext v; simp [hPᵥ, ι]
   -- The general statement, for `ι ∘ Φ ∘ ι.symm`.
   obtain ⟨F, hF, hFc, S, T, hS, hT, hFST⟩ :=
     ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem (Φ := ι ∘ Φ ∘ ι.symm) (L := L)
@@ -212,7 +212,7 @@ theorem exists_hasFDerivAt_prodMap_comp_negGradientFlow_one_comp_symm
         hLsymm, ι.symm_apply_apply]
       exact IsManifoldNondegenerateCriticalPoint.norm_exp_neg_apply_sub_projection_le_neg_mgradient
         g hc hA hP hu (ι.symm v))
-    hEₛP hEᵤP hEᵤ0
+    hEᵤ0
   exact ⟨F, hF, hFc, S, T, fun x ↦ (hS x).trans (hL x), fun y ↦ (hT y).trans (hL y), hFST⟩
 
 /-- **The λ-lemma for the time-one map of the negative gradient flow in the box chart.** With
