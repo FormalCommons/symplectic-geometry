@@ -137,10 +137,11 @@ theorem chainComplexMap_lineBundleZeroSection_comp_thomCochain (P : CirclePair.{
           (eqToHom (base_obj_fst P) ≫ zeroSectionHom (ULift.{u} ℂ) (lineBundle P))).f _
         (((thomPair (ULift.{u} ℂ) (lineBundle P)).singularCochainComplex
           (ModuleCat.of R R) R (ModuleCat.of R R)).iCycles _ (thomCocycle R P)) := by
-  rw [← eqToHom_comp_zeroSectionHom]
-  -- Both sides precompose the Thom cocycle with the chain map of the zero section; they differ
-  -- only in writing the total space of the bundle as `(lineBundlePair.obj P).fst` or as the
-  -- ambient space of the Thom pair, which agree by definition (`lineBundlePair_obj`).
+  rw [← lineBundleZeroSection_app_fst P]
+  -- Both sides now precompose the Thom cocycle with the chain map of the zero section. They differ
+  -- in writing the total space of the bundle as `(lineBundlePair.obj P).fst` or as the ambient
+  -- space of the Thom pair, which agree by definition (`lineBundlePair_obj`), and in the
+  -- `eqToHom (base_obj_fst P)` in front, the identity since `base_obj_fst` holds by `rfl`.
   rfl
 
 /-- The cochain `thomCochain R P` is a cocycle. -/
