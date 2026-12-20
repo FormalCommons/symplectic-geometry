@@ -31,7 +31,9 @@ proper map.
   (`intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom`).
 * **The pushforward.** For a proper map `f : X ⟶ Y`, the flag total of the diagram pushed forward
   along `f` (Mathlib's `TopCat.KPresheaf.pushforward`) is the pushforward of the flag total:
-  `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities.
+  `TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`, whose components are identities. It is
+  natural in the diagram
+  (`intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom`).
 
 ## References
 
@@ -158,6 +160,35 @@ theorem intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
     ((intervalDiagramTotalVertexι (D ⋙ pushforward f pf) N m).app K)).trans ?_
   rw [pushforward_map_app, intervalDiagramTotalVertexι_app, intervalDiagramTotalVertexι_app]
   -- Both sides are the vertex inclusion of `D` at `f⁻¹(K)`, written for `D ⋙ pushforward f pf`.
+  rfl
+
+/-- The identification of the flag total of the pushed-forward diagram with the pushforward of the
+flag total is natural in the diagram: for a map `φ : D ⟶ D'` of interval diagrams on `X`, it
+carries the map of flag totals of `φ` pushed forward along `f` to the pushforward of the map of
+flag totals of `φ`. -/
+@[reassoc]
+theorem intervalDiagramTotalMap_whiskerRight_comp_intervalDiagramTotalPushforwardIso_hom
+    {D' : IntervalDiagram S (KPresheaf (CochainComplex C ℤ) X)} (φ : D ⟶ D') :
+    intervalDiagramTotalMap N (Functor.whiskerRight φ (pushforward f pf)) ≫
+        (intervalDiagramTotalPushforwardIso f pf D' N).hom =
+      (intervalDiagramTotalPushforwardIso f pf D N).hom ≫
+        (pushforward f pf).map (intervalDiagramTotalMap N φ) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, intervalDiagramTotalPushforwardIso_hom_app,
+    intervalDiagramTotalPushforwardIso_hom_app]
+  -- The identities are typed across the two readings of the values at `K`, which agree by
+  -- definition, so `rw` cannot remove them.
+  refine (Category.comp_id _).trans (Eq.trans ?_ (Category.id_comp _).symm)
+  rw [pushforward_map_app, intervalDiagramTotalMap_app, intervalDiagramTotalMap_app]
+  -- At `K`, the map in chain degrees of the pushed-forward `φ` is that of `φ` at `f⁻¹(K)`: their
+  -- components agree by `intervalDiagramRestrictionMap_app_app`.
+  have h : (intervalDiagramRestrictionMap N (Functor.whiskerRight φ (pushforward f pf))).app K =
+      (intervalDiagramRestrictionMap N φ).app (op (Compacts.properPreimage pf K.unop)) :=
+    NatTrans.ext (funext fun x ↦ (intervalDiagramRestrictionMap_app_app _ _ _ _).trans
+      (intervalDiagramRestrictionMap_app_app N φ (op (Compacts.properPreimage pf K.unop)) x).symm)
+  rw [h]
+  -- The two sides are now the same map, typed through the totals of `D ⋙ pushforward f pf` at `K`
+  -- and of `D` at `f⁻¹(K)`, which agree by definition.
   rfl
 
 end Pushforward
