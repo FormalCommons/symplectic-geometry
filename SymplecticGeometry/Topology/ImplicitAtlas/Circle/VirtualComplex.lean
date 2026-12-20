@@ -628,6 +628,16 @@ abbrev partialVirtualChainsFunctor (d : ℤ) (B : Finset A) :
   circleChains.invariantFunctor (ModuleCat.{u} k) (partialVirtualCoefficients ρ k B) ⋙
     shiftFunctor (CochainComplex (ModuleCat.{u} k) ℤ) (-(d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)))
 
+/-- The complexes of the functor `partialVirtualChainsFunctor ρ k d B` are concentrated in the
+cochain degrees `≤ d + m_B + 1`, `m_B = dim E_B`: the complex of invariant equivariant chains is
+concentrated in the cochain degrees `≤ 1` (`circleChains.isStrictlyLE_invariantFunctor_obj`), and
+the shift by `-(d + m_B)` moves these to the degrees `≤ d + m_B + 1`. -/
+instance isStrictlyLE_partialVirtualChainsFunctor_obj
+    (P : SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u}) :
+    CochainComplex.IsStrictlyLE ((partialVirtualChainsFunctor ρ k d B).obj P)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  CochainComplex.isStrictlyLE_shift _ 1 _ _ (by lia)
+
 variable (I)
 
 /-- **The equivariant partial virtual complex** of a circle-equivariant implicit atlas of virtual
@@ -670,9 +680,8 @@ theorem partialVirtualComplex_map
   (rfl)
 
 /-- The equivariant partial virtual complexes are concentrated in the cochain degrees
-`≤ d + m_B + 1`, `m_B = dim E_B`: the complex of invariant equivariant chains is concentrated in
-the cochain degrees `≤ 1` (`circleChains.isStrictlyLE_invariantFunctor_obj`), and the shift by
-`-(d + m_B)` moves these to the degrees `≤ d + m_B + 1`. So the projection
+`≤ d + m_B + 1`, `m_B = dim E_B`, as all values of `partialVirtualChainsFunctor ρ k d B` are
+(`isStrictlyLE_partialVirtualChainsFunctor_obj`). So the projection
 `HomologicalComplex.πStupidTrunc` onto the extension of their restriction to chain degrees, through
 which `virtualComplexTopι` reads `R_BB`, is an isomorphism (Mathlib's instance for strictly
 supported complexes). -/
@@ -680,7 +689,7 @@ instance isStrictlyLE_partialVirtualComplex_obj
     (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
     CochainComplex.IsStrictlyLE ((𝒮.partialVirtualComplex I hJB k).obj K)
       (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
-  CochainComplex.isStrictlyLE_shift _ 1 _ _ (by lia)
+  isStrictlyLE_partialVirtualChainsFunctor_obj k _
 
 /-- **The equivariant partial virtual complexes vanish above degree `d + m_B + 1`**,
 `m_B = dim E_B` (`isStrictlyLE_partialVirtualComplex_obj`). -/
