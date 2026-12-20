@@ -70,10 +70,9 @@ theorem HasCoveringDimensionLE.isZero_cechCohomology_obj_of_isZero (h : HasCover
   refine isZero_cechCohomology_obj_of_forall_exists_homologyMap_cechComplexMap_eq_zero _ _ n P
     fun V ↦ ?_
   obtain ⟨W, hWo, hWV, hWc, hWm⟩ := h.exists_shrinking (fun x ↦ (V.opens x).isOpen)
-    (Set.eq_univ_of_forall fun x ↦ Set.mem_iUnion.2 ⟨x, V.mem_opens x⟩)
+    V.isOpenCover.iSup_set_eq_univ
   let W' (x : X) : Opens X := ⟨W x, hWo x⟩
-  obtain ⟨V', ⟨ψ⟩⟩ := PointOpenCover.exists_refinement W'
-    (top_unique fun y _ ↦ Opens.mem_iSup.2 (Set.mem_iUnion.1 (hWc ▸ Set.mem_univ y)))
+  obtain ⟨V', ⟨ψ⟩⟩ := PointOpenCover.exists_refinement W' (IsOpenCover.of_sets hWo hWc)
   let φ : FormalCoproduct.mk X W' ⟶ V.toFormalCoproduct := ⟨id, fun x ↦ homOfLE (hWV x)⟩
   let : LinearOrder X := by classical exact linearOrderOfSTO WellOrderingRel
   -- `n + 1` members of `W'` with distinct indices meet nowhere: no point lies in `n + 1` members

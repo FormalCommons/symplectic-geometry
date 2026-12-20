@@ -59,9 +59,10 @@ theorem isZero_cechCohomology_obj_of_forall_exists_homologyMap_cechComplexMap_eq
   obtain ⟨k, hjk, φ, hφ⟩ := h j
   rw [Category.comp_id, comp_zero,
     ← homologyMap_cechComplexMap_comp_cechCohomologyι_app E hE n hjk φ P]
-  -- the source of `(cechCohomologyι E hE n k).app P` is the homology of the Čech complex only
-  -- after unfolding `cechCohomologyDiagram`, so `rw [hφ, zero_comp]` meets a motive that is not
-  -- type-correct; `congrArg` composes `hφ` at the type of the homology itself
-  exact (congrArg (· ≫ _) hφ).trans zero_comp
+  rw [hφ]
+  -- the zero map now has the homology of the Čech complex as its target, which is the source of
+  -- `(cechCohomologyι E hE n k).app P` only after unfolding `cechCohomologyDiagram`; so
+  -- `rw [zero_comp]` finds no `0 ≫ _`, while `exact` sees through the unfolding
+  exact zero_comp
 
 end TauCeti.CategoryTheory
