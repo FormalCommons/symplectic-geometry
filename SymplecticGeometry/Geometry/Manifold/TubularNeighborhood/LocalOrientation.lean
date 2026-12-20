@@ -14,6 +14,7 @@ public import SymplecticGeometry.Topology.VectorBundle.Thom.LocalChart
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Sign
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 import SymplecticGeometry.Geometry.Manifold.LocalDiffeomorph.OpenSubset
+import SymplecticGeometry.Topology.ContinuousMap.Basic
 
 /-!
 # A normalized tube read in a chart, and the orientation it carries
@@ -753,10 +754,7 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart
     rw [show (Φ (e.localChart c S y) : X) = f z from congrArg Subtype.val hy, sub_self] at h
     exact Subtype.ext h.symm
   -- `κ`, then `τ`, is the inclusion of `P × S`.
-  -- Stated with the map of `(isOpen_univ.prod hS).isOpenEmbedding_subtypeVal`, the form in which
-  -- `localHomologyIsoOfIsOpenEmbedding_hom` gives it.
-  have hτκ : τ.comp κ =
-      ⟨_, ((isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × E)).continuous⟩ :=
+  have hτκ : τ.comp κ = ContinuousMap.subtypeVal _ :=
     ContinuousMap.ext fun y ↦ ((normalTubeChart Φ z).centeredSourceRestrict_apply _ _).trans (hψ y)
   have hκs : localHomologyMap (ModuleCat.of ℤ (ULift.{0} ℤ)) κ hκ0 n
       ((localHomologyIsoOfIsOpenEmbedding (ModuleCat.of ℤ (ULift.{0} ℤ))
@@ -764,8 +762,11 @@ theorem localHomologyMap_localChartLocalHomologyIso_hom_of_normalTubeChart
         ⟨(0, 0), mk_mem_prod (mem_univ _) h0⟩ n).inv a) =
       ((ψ.open_source.isOpenEmbedding_subtypeVal.localOrientationEquiv x₀ n).symm u).val := by
     refine hinj ?_
+    -- `localHomologyIsoOfIsOpenEmbedding_hom` gives the inclusion as `⟨Subtype.val, _⟩`.
     rw [ha, ← CategoryTheory.ConcreteCategory.comp_apply, localHomologyMap_comp,
-      localHomologyMap_congr _ hτκ, ← localHomologyIsoOfIsOpenEmbedding_hom]
+      localHomologyMap_congr _ (hτκ.trans (ContinuousMap.mk_val_eq_subtypeVal
+        ((isOpen_univ.prod hS).isOpenEmbedding_subtypeVal (X := P × E)).continuous).symm),
+      ← localHomologyIsoOfIsOpenEmbedding_hom]
     exact CategoryTheory.Iso.inv_hom_id_apply _ _
   rw [Trivialization.localChartLocalHomologyIso_hom _ _ _ _ _ _ _ hpt,
     CategoryTheory.ConcreteCategory.comp_apply,
