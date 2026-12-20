@@ -17,7 +17,6 @@ public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pushforward
 public import TauCeti.Topology.Sheaves.ExtensionByZero
 public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 public import Mathlib.Topology.Sheaves.Stalks
-public import SymplecticGeometry.Topology.Sheaves.KSheaf.Restrict
 public import SymplecticGeometry.Topology.Sheaves.Restrict
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Trivialization
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientationClass

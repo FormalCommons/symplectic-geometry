@@ -73,6 +73,9 @@ on such a `V` the unit is that restriction map.
   unit of `sheafRestrictPushforwardAdjunction` at `F` is an isomorphism on the stalks at `x` when
   the restriction maps of `F` from `V` to `V ⊓ U` are isomorphisms for arbitrarily small open
   neighbourhoods `V` of `x`.
+* `TopologicalSpace.Opens.isIso_sheafRestrict_map_of_isIso_stalkFunctor_map`: for sheaves valued
+  in a concrete category with the usual conditions, a morphism that is an isomorphism on the stalks
+  at the points of `U` restricts to an isomorphism on `U`.
 * `CategoryTheory.Sheaf.isLocallyConstantIn_opensGrothendieckTopology_iff`: a sheaf on `X` is
   locally constant, in the sense of Tau Ceti's `CategoryTheory.Sheaf.IsLocallyConstantIn`, if and
   only if every point has an open neighbourhood `U` on which its restriction is isomorphic to the
@@ -100,6 +103,9 @@ isomorphism, which Tau Ceti obtains from `CategoryTheory.Functor.sheafPullbackCo
 it is built directly by the uniqueness of left adjoints: the constant sheaf functor on `X`
 followed by restriction to `U`, and the constant sheaf functor on `U`, are both left adjoint to
 taking sections over `U`.
+
+The proof of `isIso_sheafRestrict_map_of_isIso_stalkFunctor_map` follows that of Mathlib's
+`TopCat.Presheaf.isIso_of_stalkFunctor_map_iso`, with its steps taken on the opens of `U`.
 -/
 
 public section
@@ -466,6 +472,27 @@ theorem isIso_stalkFunctor_map_sheafRestrictPushforwardAdjunction_unit_app (F : 
   have : IsIso (F.presheaf.map (eqToHom (functor_map_eq_inf U V)).op) := inferInstance
   rw [sheafRestrictPushforwardAdjunction_unit_app_hom_app]
   exact e ▸ IsIso.comp_isIso' hV this
+
+/-- A morphism of sheaves, valued in a concrete category whose forgetful functor reflects
+isomorphisms and preserves limits and filtered colimits, that induces isomorphisms on the stalks at
+all points of an open subset `U` restricts to an isomorphism on `U`. -/
+theorem isIso_sheafRestrict_map_of_isIso_stalkFunctor_map {FC : C → C → Type*} {CC : C → Type v}
+    [∀ X Y, FunLike (FC X Y) (CC X) (CC Y)] [ConcreteCategory.{v} C FC] [Limits.HasLimits C]
+    [Limits.PreservesLimits (forget C)] [(forget C).ReflectsIsomorphisms]
+    [Limits.PreservesFilteredColimits (forget C)] {F G : TopCat.Sheaf C X} (φ : F ⟶ G)
+    (h : ∀ x ∈ U, IsIso ((TopCat.Presheaf.stalkFunctor C x).map φ.hom)) :
+    IsIso (U.sheafRestrict.map φ) := by
+  have : ∀ V : (Opens U)ᵒᵖ, IsIso ((U.sheafRestrict.map φ).hom.app V) := fun V ↦ by
+    rw [Opens.sheafRestrict_map_hom_app]
+    -- `@`: the stalk hypotheses are an instance argument, quantified over the points of an open
+    -- that instance search cannot produce from `h`, so they are given as a goal
+    refine @TopCat.Presheaf.app_isIso_of_stalkFunctor_map_iso _ _ _ _ _ _ _ _ _ _ _ _ _ _ φ _
+      fun x ↦ ?_
+    obtain ⟨y, -, hy⟩ := x.property
+    exact h _ (hy ▸ y.property)
+  have : IsIso ((sheafToPresheaf _ _).map (U.sheafRestrict.map φ)) :=
+    NatIso.isIso_of_isIso_app (U.sheafRestrict.map φ).hom
+  exact isIso_of_fully_faithful (sheafToPresheaf _ _) _
 
 end Stalks
 
