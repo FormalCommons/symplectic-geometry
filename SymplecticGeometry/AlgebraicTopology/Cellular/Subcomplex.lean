@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import TauCeti.AlgebraicTopology.Cellular.Permutation
+public import TauCeti.CategoryTheory.Limits.Shapes.Products
 
 /-!
 # Cellular chains of a subcomplex
@@ -17,11 +18,11 @@ cells of `C` that lie in `E`, with the characteristic maps of `C`. This file sho
 inclusion `E ⟶ C` is a cellular map. With coefficients `R` in an abelian category with coproducts,
 read through `TauCeti.cellularChainGroupIso` its map on the `n`-th cellular chain group is the
 inclusion of the summands of the cells of `E` into the coproduct over the cells of `C`. Such an
-inclusion along an injective map of index sets is a monomorphism (Mathlib's
-`CategoryTheory.Limits.MonoCoprod.mono_map'_of_injective`), so the cellular chain map of the
-inclusion is a monomorphism of chain complexes. With coefficients in a ring, the inclusion sends
-the basis vector of each cell of `E` to the basis vector of the same cell of `C`, and so is
-injective in each degree.
+inclusion along an injective map of index sets is a split monomorphism (Tau Ceti's
+`TauCeti.isSplitMono_sigmaMap'`), so the map on each cellular chain group is a split monomorphism
+and the cellular chain map of the inclusion is a monomorphism of chain complexes. With
+coefficients in a ring, the inclusion sends the basis vector of each cell of `E` to the basis
+vector of the same cell of `C`, and so is injective in each degree.
 
 ## Main results
 
@@ -34,8 +35,10 @@ injective in each degree.
   injective on each cellular chain group.
 * `Topology.RelCWComplex.Subcomplex.cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion`:
   with coefficients in an abelian category, the inclusion is the inclusion of a sub-coproduct.
-* `Topology.RelCWComplex.Subcomplex.mono_cellularChainGroupMap_inclusion`: hence it is a
-  monomorphism on each cellular chain group,
+* `Topology.RelCWComplex.Subcomplex.isSplitMono_cellularChainGroupMap_inclusion`: hence it is a
+  split monomorphism on each cellular chain group,
+* `Topology.RelCWComplex.Subcomplex.mono_cellularChainGroupMap_inclusion`: in particular a
+  monomorphism,
 * `Topology.RelCWComplex.Subcomplex.mono_cellularChainComplexMap_inclusion`: and its cellular
   chain map is a monomorphism.
 
@@ -93,6 +96,7 @@ variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
 /-- With coefficients `R` in an abelian category, and up to `TauCeti.cellularChainGroupIso` on both
 sides, the inclusion of a subcomplex `E` into `C` acts on the `n`-th cellular chain group as the
 inclusion of the summands of the cells of `E` into the coproduct over the cells of `C`. -/
+@[reassoc]
 theorem cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion (n : ℕ)
     [HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
     [HasExactColimitsOfShape (Discrete (cell C n)) A] :
@@ -106,17 +110,25 @@ theorem cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion (n : ℕ)
   -- same characteristic map of `C` by definition.
   exact ι_cellularChainGroupIso_inv_comp_cellularChainGroupMap _ _ _ R fun _ _ _ ↦ rfl
 
+/-- With coefficients `R` in an abelian category, the inclusion of a subcomplex is a split
+monomorphism on each cellular chain group. -/
+theorem isSplitMono_cellularChainGroupMap_inclusion (n : ℕ)
+    [HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
+    [HasExactColimitsOfShape (Discrete (cell C n)) A] :
+    IsSplitMono (cellularChainGroupMap (E : Set X) C E.isCellular_inclusion R n) := by
+  have := isSplitMono_sigmaMap' (fun _ : cell C n ↦ R)
+    (Subtype.val : cell (E : Set X) n → cell C n) Subtype.val_injective
+  rw [(Iso.inv_comp_eq _).1 (E.cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion R n)]
+  infer_instance
+
 /-- With coefficients `R` in an abelian category, the inclusion of a subcomplex is a monomorphism
 on each cellular chain group. -/
 theorem mono_cellularChainGroupMap_inclusion (n : ℕ)
     [HasExactColimitsOfShape (Discrete (cell (E : Set X) n)) A]
     [HasExactColimitsOfShape (Discrete (cell C n)) A] :
-    Mono (cellularChainGroupMap (E : Set X) C E.isCellular_inclusion R n) := by
-  have : Mono (Sigma.map' (f := fun _ : cell C n ↦ R) (g := fun _ : cell (E : Set X) n ↦ R)
-      Subtype.val fun _ ↦ 𝟙 R) :=
-    MonoCoprod.mono_map'_of_injective _ _ Subtype.val_injective
-  rw [(Iso.inv_comp_eq _).1 (E.cellularChainGroupIso_inv_comp_cellularChainGroupMap_inclusion R n)]
-  infer_instance
+    Mono (cellularChainGroupMap (E : Set X) C E.isCellular_inclusion R n) :=
+  have := E.isSplitMono_cellularChainGroupMap_inclusion R n
+  inferInstance
 
 /-- With coefficients `R` in an abelian category, the cellular chain map of the inclusion of a
 subcomplex is a monomorphism of chain complexes. -/
