@@ -13,6 +13,7 @@ public import TauCeti.Geometry.Symplectic.Manifold.CauchyRiemann.Operator
 public import TauCeti.Geometry.Manifold.VectorBundle.CauchyRiemann.ZeroOne.Sections
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.HigherOrder
 public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.Basic
+public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Support
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
@@ -653,19 +654,10 @@ theorem isFredholm_sobolevL [Finite ι] [Finite Flag] (S : LinearizationSplittin
       (S.contMDiffCovariantDerivativeOn i) volume p k).IsFredholm :=
     IsRealCauchyRiemannOperator.isFredholm_sobolevSuccL (A i)
     (S.isRealCauchyRiemannOperator i) (S.contMDiffCovariantDerivativeOn i) hp hp_top k
-  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add_of_normedSpace
+  exact ContinuousLinearMap.isFredholm_of_apply_eq_piMap_fst_add
     (isClosed_sobolevDomain E A p k d hkp) hD
     (K := (ContinuousLinearMap.pi fun i ↦ S.sobolevK A p k i) ∘L S.pointEvalL A p k hkp)
     (LinearMap.HasFiniteRange.of_finite_dom.comp_right _) fun x i ↦ sobolevL_apply A p k S hkp x i
-
--- Given directly for `Submodule.exists_finset_subset_codisjoint_span_of_dense`, stated for
--- topological vector spaces: under the product over the components, the search for the module
--- and topological structures of the spaces of Sobolev `(0,1)`-forms runs out of time.
-local instance (i : ι) : Module ℝ (zeroOneSobolevSections (A i) volume p k) := NormedSpace.toModule
-local instance (i : ι) : IsTopologicalAddGroup (zeroOneSobolevSections (A i) volume p k) :=
-  SeminormedAddCommGroup.toIsTopologicalAddGroup
-local instance (i : ι) : ContinuousSMul ℝ (zeroOneSobolevSections (A i) volume p k) :=
-  NormedSpace.toIsBoundedSMul.continuousSMul
 
 /-- **Finitely many smooth forms supported away from a finite set span a cokernel.** For finitely
 many components and nodes, `2 < p < ∞` and a finite set `Z` of points of the normalization, there
