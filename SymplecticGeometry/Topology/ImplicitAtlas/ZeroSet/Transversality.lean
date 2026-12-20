@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
-public import TauCeti.Topology.ImplicitAtlas.ZeroSet
+public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.Chart
 import SymplecticGeometry.Geometry.Manifold.Boundary.Model
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
@@ -18,7 +17,8 @@ Let `B` be a manifold modelled on the half-space `𝓡∂ (d + 1)`, `V → B` a 
 fibre `F`, and `s` a section of `V`. Fix `b ∈ B`, a finite set `J` of indices of the atlas of `s`
 whose domains contain `b`, the extended chart `φ` of `B` at `b` and the trivialization `e` of `V`
 at `b`. In these coordinates the thickened section `s_J` is the map
-`f_J (y, v) = e(s_J(φ⁻¹ y, v))` on `ℝ^{d+1} × ∏_(α ∈ J) ℝ^{n_α}`, and the points of `B` go to the
+`f_J (y, v) = e(s_J(φ⁻¹ y, v))` on `ℝ^{d+1} × ∏_(α ∈ J) ℝ^{n_α}`, which is
+`SectionThickeningIndex.thickenedSectionInChart s J b`, and the points of `B` go to the
 half-space `{(y, v) | 0 ≤ y₀}`. This file checks, for `f_J`, the hypotheses of the implicit
 function theorem on a half-space, `ContDiffOn.exists_openPartialHomeomorph_zeroSet_halfSpace`,
 with the projection `P (y, v) = v_(J \ I)` as second map and `ℓ (y, v) = y₀`.
@@ -97,7 +97,8 @@ variable {d : ℕ} {B : Type*} [TopologicalSpace B] [ChartedSpace (EuclideanHalf
 
 /-- **The thickened section in a chart is `C¹` on the half-space.** Let `b ∈ U_α` for every
 `α ∈ J`, and let `s` be `C¹` at `b`. With `φ` the extended chart of `B` at `b` and `e` the
-trivialization of `V` at `b`, the map `f_J (y, v) = e(s_J(φ⁻¹ y, v))` is `C¹` on the part of a
+trivialization of `V` at `b`, the map `f_J (y, v) = e(s_J(φ⁻¹ y, v))`
+(`thickenedSectionInChart s J b`) is `C¹` on the part of a
 neighbourhood of `(φ b, v)` in the half-space `{(y, v) | 0 ≤ y₀}`. -/
 theorem exists_contDiffOn_trivializationAt_thickenedSection_extChartAt_symm
     {J : Finset (SectionThickeningIndex (𝓡∂ (d + 1)) F V)} {b : B}
@@ -105,18 +106,19 @@ theorem exists_contDiffOn_trivializationAt_thickenedSection_extChartAt_symm
     (hs : ContMDiffAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F)) 1
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (v : (α : J) → Obstruction α.val) :
     ∃ U ∈ 𝓝 (extChartAt (𝓡∂ (d + 1)) b b, v),
-      ContDiffOn ℝ 1 (fun p : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val) ↦
-        (trivializationAt F V b ⟨(extChartAt (𝓡∂ (d + 1)) b).symm p.1,
-          thickenedSection s J ((extChartAt (𝓡∂ (d + 1)) b).symm p.1, p.2)⟩).2)
+      ContDiffOn ℝ 1 (thickenedSectionInChart s J b)
         (U ∩ {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
           (ContinuousLinearMap.fst ℝ _ _)) p}) := by
-  rw [← range_modelWithCornersEuclideanHalfSpace_prod]
+  rw [show thickenedSectionInChart s J b = _ from
+      funext (thickenedSectionInChart_apply (s := s) (I := J) b),
+    ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (contMDiffAt_trivializationAt_thickenedSection (mod_cast le_top) (p := (b, v)) hb
     hs).exists_contDiffOn_comp_extChartAt_symm_prodMap
 
 /-- **The derivative of the thickened section in a chart.** Let `b ∈ U_α` for every `α ∈ J`, and
 let `s` be differentiable at `b`. With `φ` the extended chart of `B` at `b` and `e` the
-trivialization of `V` at `b`, the derivative of `f_J (y, v) = e(s_J(φ⁻¹ y, v))` at `(φ b, v)`
+trivialization of `V` at `b`, the derivative of `f_J (y, v) = e(s_J(φ⁻¹ y, v))`
+(`thickenedSectionInChart s J b`) at `(φ b, v)`
 within the half-space `{(y, v) | 0 ≤ y₀}` is the derivative of the fibre coordinate
 `q ↦ e(s_J q)` of the thickened section at `(b, v)`. -/
 theorem hasFDerivWithinAt_trivializationAt_thickenedSection_extChartAt_symm
@@ -124,23 +126,23 @@ theorem hasFDerivWithinAt_trivializationAt_thickenedSection_extChartAt_symm
     (hb : ∀ α : J, b ∈ α.val.domain)
     (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) b) (v : (α : J) → Obstruction α.val) :
-    HasFDerivWithinAt
-      (fun p : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val) ↦
-        (trivializationAt F V b ⟨(extChartAt (𝓡∂ (d + 1)) b).symm p.1,
-          thickenedSection s J ((extChartAt (𝓡∂ (d + 1)) b).symm p.1, p.2)⟩).2)
+    HasFDerivWithinAt (thickenedSectionInChart s J b)
       (mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
         (fun q ↦ (trivializationAt F V b ⟨q.1, thickenedSection s J q⟩).2) (b, v) :
           (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F)
       {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp (ContinuousLinearMap.fst ℝ _ _)) p}
       (extChartAt (𝓡∂ (d + 1)) b b, v) := by
-  rw [← range_modelWithCornersEuclideanHalfSpace_prod]
+  rw [show thickenedSectionInChart s J b = _ from
+      funext (thickenedSectionInChart_apply (s := s) (I := J) b),
+    ← range_modelWithCornersEuclideanHalfSpace_prod]
   exact (mdifferentiableAt_trivializationAt_thickenedSection (p := (b, v)) hb
     hs).hasFDerivWithinAt_comp_extChartAt_symm_prodMap
 
 /-- **Transversality of the thickened section in a chart.** Let `I ⊆ J`, let `x = (b, v)` be a
 point of `Z_IJ` whose footprint is a regular point of `X_I`, and let `s` be differentiable at `b`.
 With `φ` the extended chart of `B` at `b` and `e` the trivialization of `V` at `b`, let `f'` be the
-derivative of `f_J (y, v) = e(s_J(φ⁻¹ y, v))` at `(φ b, v)` within the half-space
+derivative of `f_J (y, v) = e(s_J(φ⁻¹ y, v))` (`thickenedSectionInChart s J b`) at `(φ b, v)`
+within the half-space
 `{(y, v) | 0 ≤ y₀}`, and let `P` be the projection `(y, v) ↦ v_(J \ I)` (Tau Ceti's
 `TauCeti.ImplicitAtlas.ThickeningData.sdiffL`). Then `(f', P)` is onto, and, when `b` lies in the
 boundary of `B`, so is its restriction to the hyperplane `y₀ = 0`.
@@ -154,10 +156,7 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
     (hs : MDifferentiableAt (𝓡∂ (d + 1)) ((𝓡∂ (d + 1)).prod 𝓘(ℝ, F))
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.val.1)
     {f' : (EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) →L[ℝ] F}
-    (hf' : HasFDerivWithinAt
-      (fun p : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val) ↦
-        (trivializationAt F V x.val.val.1 ⟨(extChartAt (𝓡∂ (d + 1)) x.val.val.1).symm p.1,
-          thickenedSection s J ((extChartAt (𝓡∂ (d + 1)) x.val.val.1).symm p.1, p.2)⟩).2) f'
+    (hf' : HasFDerivWithinAt (thickenedSectionInChart s J x.val.val.1) f'
       {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp (ContinuousLinearMap.fst ℝ _ _)) p}
       (extChartAt (𝓡∂ (d + 1)) x.val.val.1 x.val.val.1, x.val.val.2)) :
     Surjective (f'.prod (TauCeti.ImplicitAtlas.ThickeningData.sdiffL I J)) ∧
