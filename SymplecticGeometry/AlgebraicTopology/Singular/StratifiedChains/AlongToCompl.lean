@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Category.TopPair
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Along
+import SymplecticGeometry.AlgebraicTopology.Singular.PairMap
 
 /-!
 # The map from the stratified chains along a family of sets to the chains of `(M, M \ A)`
@@ -25,14 +27,14 @@ of Proposition 6.2.3 at a point `p` of a stratum below a top stratum.
 * `SymplecticGeometry.StratumLines.IsTopSignCompatible`: the sign condition at `p`, for a nonempty
   stratum `s` of dimension `d - 1` whose closed stratum contains `p`, on the coboundaries of `s`
   followed by `e t` and `e t'` for distinct strata `t ≠ t'` above it.
-* `SymplecticGeometry.stratumPairAlongToCompl`: the inclusion of pairs
-  `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. For the constant family `A` it
-  is Tau Ceti's `TopCat.restrictPreimagePairMap`
-  (`SymplecticGeometry.stratumPairAlongToCompl_const`). The chains along it vanish when `M^{≤s}`
-  misses `A` (`SymplecticGeometry.stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero`).
+* The inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s` is the
+  case `B = M^{≤s}` of `TopPair.inclusionToCompl`; it commutes with the inclusions of pairs of
+  closed strata along `K` (`SymplecticGeometry.stratumPairAlongMap_comp_inclusionToCompl`), and
+  the chains along it vanish when `M^{≤s}` misses `A`
+  (`SymplecticGeometry.stratumChainsAlongToPair_inclusionToCompl_eq_zero`).
 * `SymplecticGeometry.stratifiedChainsAlongColumnZeroToCompl`: the map from the column of
   codimension `0` of the double complex along `K` to the relative chains of `(M, M \ A)`, given by
-  `e s` and `stratumPairAlongToCompl` on the summand of `s`. On the chains of a stratum `s` of
+  `e s` and `TopPair.inclusionToCompl` on the summand of `s`. On the chains of a stratum `s` of
   codimension `1` whose closed stratum contains `p` and a point off `B`, the first differential
   followed by it vanishes
   (`SymplecticGeometry.ι_stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCompl`):
@@ -102,81 +104,29 @@ theorem StratumLines.isTopSignCompatible_iff (p : M) (d : ℤ) {R : C}
 
 end SignCondition
 
-/-- The inclusion of pairs `(M^{≤s}, M^{≤s} \ K s) ⟶ (M, M \ A)` when `M^{≤s} ∩ A ⊆ K s`. -/
-def stratumPairAlongToCompl (K : S → Set M) (A : Set M) {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratumPairAlong σ K s ⟶ TopPair.ofSubset (Aᶜ : Set (TopCat.of M)) :=
-  stratumPairAlongMap K (fun _ ↦ A) le_rfl hA ≫
-    TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s)
-
-theorem stratumPairAlongToCompl_def (K : S → Set M) (A : Set M) {s : S}
-    (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratumPairAlongToCompl K A hA =
-      stratumPairAlongMap K (fun _ ↦ A) le_rfl hA ≫
-        TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s) :=
-  (rfl)
-
-/-- The map of ambient spaces of `stratumPairAlongToCompl` is the inclusion `M^{≤s} ⊆ M`. -/
-theorem stratumPairAlongToCompl_fst (K : S → Set M) (A : Set M) {s : S}
-    (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    TopPair.Hom.fst (stratumPairAlongToCompl K A hA) =
-      TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' Iic s)) := by
-  rw [stratumPairAlongToCompl_def, TopPair.Hom.fst_comp, stratumPairAlongMap_fst,
-    TopCat.restrictPreimagePairMap_fst]
-  exact TopCat.ext fun _ ↦ rfl
-
-/-- Maps of pairs out of `(M^{≤s}, M^{≤s} \ K s)` into `(M, M \ A)` whose maps of ambient spaces
-are the inclusion `M^{≤s} ⊆ M` are `stratumPairAlongToCompl`. -/
-theorem eq_stratumPairAlongToCompl {K : S → Set M} {A : Set M} {s : S}
-    (hA : σ ⁻¹' Iic s ∩ A ⊆ K s)
-    (g : stratumPairAlong σ K s ⟶ TopPair.ofSubset (Aᶜ : Set (TopCat.of M)))
-    (hg : TopPair.Hom.fst g = TopCat.ofHom (ContinuousMap.subtypeVal (σ ⁻¹' Iic s))) :
-    g = stratumPairAlongToCompl K A hA :=
-  TopPair.hom_ext_of_fst _ (hg.trans (stratumPairAlongToCompl_fst K A hA).symm)
-
-/-- For the constant family `A`, the inclusion of pairs `(M^{≤s}, M^{≤s} \ A) ⟶ (M, M \ A)` is Tau
-Ceti's `TopCat.restrictPreimagePairMap`. -/
-theorem stratumPairAlongToCompl_const (A : Set M) {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ A) :
-    stratumPairAlongToCompl (fun _ ↦ A) A hA =
-      TopCat.restrictPreimagePairMap (X := TopCat.of M) σ (Aᶜ : Set M) (Iic s) :=
-  (eq_stratumPairAlongToCompl hA _ (TopCat.restrictPreimagePairMap_fst _ _ _)).symm
-
 /-- The inclusions of pairs of closed strata along `K`, followed by the inclusion into
 `(M, M \ A)`, are the inclusions into `(M, M \ A)`. -/
 @[reassoc]
-theorem stratumPairAlongMap_comp_stratumPairAlongToCompl {K K' : S → Set M} (A : Set M)
+theorem stratumPairAlongMap_comp_inclusionToCompl {K K' : S → Set M} (A : Set M)
     {s t : S} (hst : s ≤ t) (hK : σ ⁻¹' Iic s ∩ K' t ⊆ K s) (ht : σ ⁻¹' Iic t ∩ A ⊆ K' t)
     (hs : σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratumPairAlongMap K K' hst hK ≫ stratumPairAlongToCompl K' A ht =
-      stratumPairAlongToCompl K A hs :=
-  eq_stratumPairAlongToCompl hs _ (by
-    rw [TopPair.Hom.fst_comp, stratumPairAlongMap_fst, stratumPairAlongToCompl_fst]
+    stratumPairAlongMap K K' hst hK ≫ TopPair.inclusionToCompl ht =
+      TopPair.inclusionToCompl hs :=
+  TopPair.eq_inclusionToCompl hs _ (by
+    rw [TopPair.Hom.fst_comp, stratumPairAlongMap_fst, TopPair.inclusionToCompl_fst]
     exact TopCat.ext fun _ ↦ rfl)
-
-/-- For `A' ⊆ A`, the inclusion of pairs into `(M, M \ A)` followed by the inclusion
-`(M, M \ A) ⟶ (M, M \ A')` is the inclusion into `(M, M \ A')`. -/
-@[reassoc]
-theorem stratumPairAlongToCompl_comp_ofSubsetMap {K : S → Set M} {A A' : Set M} (hA'A : A' ⊆ A)
-    {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) :
-    stratumPairAlongToCompl K A hA ≫
-        TopPair.ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A) =
-      stratumPairAlongToCompl K A' ((inter_subset_inter_right _ hA'A).trans hA) :=
-  eq_stratumPairAlongToCompl _ _ (by
-    rw [TopPair.Hom.fst_comp, stratumPairAlongToCompl_fst]
-    exact (congrArg (_ ≫ ·) (TopPair.ofSubsetMap_fst _ _)).trans (Category.comp_id _))
 
 section Preadditive
 
 variable [HasCoproducts.{w} C] [Preadditive C]
 
 /-- When the closed stratum `M^{≤s}` misses `A`, the map from the chains of `s` along `K` to the
-relative chains of `(M, M \ A)` along `stratumPairAlongToCompl` vanishes: it factors through the
-chains of `(M^{≤s}, M^{≤s})`. -/
-theorem stratumChainsAlongToPair_stratumPairAlongToCompl_eq_zero (K : S → Set M) {A : Set M}
+relative chains of `(M, M \ A)` along the inclusion of pairs `TopPair.inclusionToCompl`
+vanishes. -/
+theorem stratumChainsAlongToPair_inclusionToCompl_eq_zero (K : S → Set M) {A : Set M}
     {s : S} (hA : σ ⁻¹' Iic s ∩ A ⊆ K s) (hsA : σ ⁻¹' Iic s ∩ A = ∅) {X R : C} (f : X ⟶ R) :
-    stratumChainsAlongToPair K (stratumPairAlongToCompl K A hA) f = 0 := by
-  rw [stratumPairAlongToCompl_def, ← stratumChainsAlongToPair_comp_map,
-    (isZero_stratumChainsAlong (K := fun _ ↦ A) hsA R).eq_of_tgt (stratumChainsAlongToPair K _ f) 0,
-    zero_comp]
+    stratumChainsAlongToPair K (TopPair.inclusionToCompl hA) f = 0 := by
+  rw [stratumChainsAlongToPair_def, TopPair.map_inclusionToCompl_eq_zero hA hsA, comp_zero]
 
 end Preadditive
 
@@ -191,21 +141,21 @@ attribute [local instance] Abelian.hasFiniteBiproducts
 chains of `(M, M \ A)` with coefficients in `R`, for a set `A` that every closed stratum of
 dimension `d` meets only inside `K s`: on the chains along `K` of a stratum `s` with `dim s = d`,
 the morphism `e s` on the coefficients followed by the inclusion of pairs
-`stratumPairAlongToCompl`. -/
+`TopPair.inclusionToCompl`. -/
 def stratifiedChainsAlongColumnZeroToCompl (A : Set M)
     (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
     stratifiedChainsAlongColumn K L d 0 ⟶
       ((TopPair.singularChainComplexFunctor C).obj R).obj
         (TopPair.ofSubset (Aᶜ : Set (TopCat.of M))) :=
   biproduct.desc fun s ↦ stratumChainsAlongToPair K
-    (stratumPairAlongToCompl K A (hA s.val (by simpa using s.property)))
+    (TopPair.inclusionToCompl (hA s.val (by simpa using s.property)))
     (e s.val (by simpa using s.property))
 
 theorem stratifiedChainsAlongColumnZeroToCompl_def (A : Set M)
     (hA : ∀ s, dim s = d → σ ⁻¹' Iic s ∩ A ⊆ K s) (e : ∀ t, dim t = d → (L.line t ⟶ R)) :
     stratifiedChainsAlongColumnZeroToCompl L d A hA e =
       biproduct.desc fun (s : {s : S // dim s = d - ↑(0 : ℕ)}) ↦ stratumChainsAlongToPair K
-        (stratumPairAlongToCompl K A (hA s.val (by simpa using s.property)))
+        (TopPair.inclusionToCompl (hA s.val (by simpa using s.property)))
         (e s.val (by simpa using s.property)) :=
   (rfl)
 
@@ -218,7 +168,7 @@ theorem ι_stratifiedChainsAlongColumnZeroToCompl (A : Set M)
     (s : {s : S // dim s = d - ↑(0 : ℕ)}) :
     biproduct.ι _ s ≫ stratifiedChainsAlongColumnZeroToCompl L d A hA e =
       stratumChainsAlongToPair K
-        (stratumPairAlongToCompl K A (hA s.val (by simpa using s.property)))
+        (TopPair.inclusionToCompl (hA s.val (by simpa using s.property)))
         (e s.val (by simpa using s.property)) :=
   biproduct.ι_desc _ _
 
@@ -251,18 +201,18 @@ theorem ι_stratifiedChainsAlongColumnD_comp_stratifiedChainsAlongColumnZeroToCo
   have hterm (t : {t : S // dim t = d - ↑(0 : ℕ)}) :
       biproduct.ι _ s ≫ stratifiedChainsAlongColumnD L d hK 0 ≫ biproduct.π _ t ≫
           stratumChainsAlongToPair K
-            (stratumPairAlongToCompl K A (hA t.val (by simpa using t.property)))
+            (TopPair.inclusionToCompl (hA t.val (by simpa using t.property)))
             (e t.val (by simpa using t.property)) =
         if hst : s.val < t.val then
           stratumChainsAlongToPair K
-            (stratumPairAlongToCompl K A (hAs hst (by simpa using t.property)))
+            (TopPair.inclusionToCompl (hAs hst (by simpa using t.property)))
             ((L.coboundary hst (by have := t.property; push_cast at *; omega)).hom ≫
               e t.val (by simpa using t.property))
         else 0 := by
     split_ifs with hst
     · rw [ι_stratifiedChainsAlongColumnD_π_of_lt_assoc L d hK 0 s t hst,
         stratumChainsAlongMap_comp_stratumChainsAlongToPair,
-        stratumPairAlongMap_comp_stratumPairAlongToCompl]
+        stratumPairAlongMap_comp_inclusionToCompl]
     · rw [ι_stratifiedChainsAlongColumnD_π_of_not_lt_assoc L d hK 0 s t hst, zero_comp]
   simp only [hterm]
   obtain ⟨z, hσz, -⟩ := h.exists_preimage_singleton_notMem hM hxB hxs
@@ -316,7 +266,7 @@ of dimension `d`, satisfy the sign condition at `p`. Let `K` be a family of sets
 of `p` along which the stratum maps are defined, and `A` a set that every closed stratum `M^{≤s}`
 of dimension `d` meets only inside `K s`. The chain map from the stratified chains along `K` to
 the relative chains of `(M, M \ A)` with coefficients in `R` is `e s` followed by the inclusion of
-pairs `stratumPairAlongToCompl` on the chains along `K` of a stratum `s` of codimension `0`, and
+pairs `TopPair.inclusionToCompl` on the chains along `K` of a stratum `s` of codimension `0`, and
 zero on the chains of the strata of codimension at least one. -/
 def stratifiedChainsAlongToCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
     (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
@@ -361,7 +311,7 @@ theorem stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero (A : Set M)
     (hs : dim s = d - ↑(0 : ℕ)) (hn : 0 + n = n) :
     stratifiedChainsAlongι L d hK h s 0 n n hs hn ≫
         (stratifiedChainsAlongToCompl L d hK p h hM hpB hKp A hA e he).f n =
-      (stratumChainsAlongToPair K (stratumPairAlongToCompl K A (hA s (by simpa using hs)))
+      (stratumChainsAlongToPair K (TopPair.inclusionToCompl (hA s (by simpa using hs)))
         (e s (by simpa using hs))).f n := by
   rw [stratifiedChainsAlongι_def, stratifiedChainsAlongToCompl, Category.assoc, Category.assoc,
     HomologicalComplex₂.ιTotal_totalAugmentation_f_zero]
@@ -396,7 +346,7 @@ theorem stratifiedChainsAlongToCompl_comp_map_ofSubsetMap {A A' : Set M} (hA'A :
   · obtain rfl : n = j := by omega
     rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
-      stratumChainsAlongToPair_comp_map, stratumPairAlongToCompl_comp_ofSubsetMap hA'A]
+      stratumChainsAlongToPair_comp_map, TopPair.inclusionToCompl_comp_ofSubsetMap]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, zero_comp]
 
@@ -423,7 +373,7 @@ theorem stratifiedChainsAlongHom_comp_stratifiedChainsAlongToCompl {K' : S → S
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
       stratumChainsAlongHom_def, map_comp_stratumChainsAlongToPair,
-      stratumPairAlongMap_comp_stratumPairAlongToCompl]
+      stratumPairAlongMap_comp_inclusionToCompl]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongHom_f_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, comp_zero,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ]
