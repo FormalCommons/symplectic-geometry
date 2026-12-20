@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.Alo
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.Cofiber
 public import SymplecticGeometry.AlgebraicTopology.Singular.Triple
 public import SymplecticGeometry.Topology.Category.TopTriple
+import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Desc
 import TauCeti.Topology.Stratification.Dimension
 
 /-!
@@ -465,7 +466,7 @@ theorem segmentCofiberDesc_comp_eqToHom :
           (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero])) := by
   rw [segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_comp,
     homotopyCofiber.mapArrowHom_desc_ofEq]
-  refine homotopyCofiber.desc_ofEq_congr _ _ ?_
+  refine homotopyCofiber.desc_congr _ _ _ ?_ rfl
   rw [segmentTripleArrowHom_right]
   exact (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
     (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm
