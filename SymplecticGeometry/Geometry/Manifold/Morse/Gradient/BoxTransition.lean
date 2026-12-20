@@ -44,12 +44,22 @@ proves:
 
 The charts' properties are taken as hypotheses, as in
 `SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Tangent`, so that any charts with them
-can be used. In Tau Ceti's model of the gluing of two boxes,
+can be used. In Tau Ceti's model of the gluing through two boxes,
 `TauCeti.exists_homeomorph_closure_biUnion_splitGluingPairs_corner`
 (`TauCeti.Analysis.Calculus.Morse.Gluing.Corner`), the transition between the boxes is a map
-`Ψ` that is assumed to be strictly differentiable with a derivative transverse to the stable
-factor; this file proves that the transition along the negative gradient flow has these
-properties.
+`Ψ` that is assumed to be strictly differentiable at the broken exit point, with the expanding
+component of its derivative invertible on a space of unstable directions. The results here give
+the corresponding facts for the transition along the negative gradient flow: it is strictly
+differentiable, and its derivative carries the unstable factor to a subspace transverse to the
+stable factor.
+
+The proof of `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm` carries the
+tangent space of `W^u(c)` along the time-`T` map with `Flow.span_mtangentConeAt_apply`
+(`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`). One of its steps, that the
+differential of `q.symm` carries `ker P` onto the preimage of `ker P` under the differential of
+`q`, adapts the proof of Tau Ceti's `PartialDiffeomorph.map_mfderiv_eq_comap_mfderivWithin_symm`
+(`TauCeti.Geometry.Manifold.Distribution.Diffeomorph`) from partial diffeomorphisms to charts of
+the maximal atlas.
 
 ## Main results
 
@@ -67,8 +77,7 @@ properties.
 * [A. Banyaga and D. Hurtubise, *Lectures on Morse Homology*][BanyagaHurtubise2004], Chapter 4
   (the stable manifold theorem for the gradient flow of a Morse function).
 * [K. Wehrheim, *Smooth structures on Morse trajectory spaces, featuring finite ends and
-  associative gluing*][Wehrheim2012], §2 (charts near the critical points, and their
-  transitions along the flow).
+  associative gluing*][Wehrheim2012], §2 (charts near the critical points).
 -/
 
 public section
