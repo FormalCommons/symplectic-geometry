@@ -347,10 +347,10 @@ theorem stratumMap_prod_face_top_left (h₁ : t₁.IsFace j t₁') (h : t.IsProd
       eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
         (W.face h₁ ▷ (W.obj t₂ ⊗ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
   have hc : (Stratum.prod h ((top t₁').face h₁) (top t₂)).addVertexIndex
-      (embLeft_notMem_vertices_prod_face h h₁ _ _) = ⟨0, by simp⟩ :=
+      (embLeft_notMem_vertices_prod h _ (notMem_vertices_face h₁ _)) = ⟨0, by simp⟩ :=
     Fin.ext (addVertexIndex_prod_face_top_left h h₁)
   rw [W.stratumMap_eq_comp_eqToHom
-      (Stratum.le_addVertex _ (embLeft_notMem_vertices_prod_face h h₁ _ _))
+      (Stratum.le_addVertex _ (embLeft_notMem_vertices_prod h _ (notMem_vertices_face h₁ _)))
       (addVertex_prod_face_top_left h h₁), stratumMap_addVertex,
     W.addVertexMap_eq_listFaceMap _ _ h₁ (pre := []) (post := [t₂])
       (by rw [hc]; rfl) (by rw [hc, indexAbove_prod_face_top_left]; simp [a_zero])
@@ -370,10 +370,10 @@ theorem stratumMap_prod_face_top_right {t₂' : Triple P} (h₂ : t₂.IsFace j 
       eqToHom (by rw [totalObj_def, factors_prod, factors_face, factors_top, factors_top]; rfl) ≫
         (W.obj t₁ ◁ (W.face h₂ ▷ 𝟙_ C)) ≫ eqToHom (W.totalObj_prod_top h).symm := by
   have hc : (Stratum.prod h (top t₁) ((top t₂').face h₂)).addVertexIndex
-      (embRight_notMem_vertices_prod_face h h₂ _ _) = ⟨1, by simp⟩ :=
+      (embRight_notMem_vertices_prod h _ (notMem_vertices_face h₂ _)) = ⟨1, by simp⟩ :=
     Fin.ext (addVertexIndex_prod_face_top_right h h₂)
   rw [W.stratumMap_eq_comp_eqToHom
-      (Stratum.le_addVertex _ (embRight_notMem_vertices_prod_face h h₂ _ _))
+      (Stratum.le_addVertex _ (embRight_notMem_vertices_prod h _ (notMem_vertices_face h₂ _)))
       (addVertex_prod_face_top_right h h₂), stratumMap_addVertex,
     W.addVertexMap_eq_listFaceMap _ _ h₂ (pre := [t₁]) (post := [])
       (by rw [hc]; rfl)
