@@ -7,7 +7,11 @@ module
 
 public import TauCeti.AlgebraicTopology.Cellular.Incidence
 public import TauCeti.AlgebraicTopology.Cellular.Map
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import SymplecticGeometry.AlgebraicTopology.Cellular.Subcomplex
 public import SymplecticGeometry.Topology.CWComplex.Subcomplex
+import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import TauCeti.AlgebraicTopology.Cellular.LocalDegree
 import TauCeti.AlgebraicTopology.Cellular.Permutation
 
@@ -31,6 +35,12 @@ cellular form of the quotient map from the chains of `X` onto the chains of the 
 (Hatcher, Section 2.2). As a consequence, the incidence coefficients of the relative structure
 between two cells outside `E` are those of `C`.
 
+Together with the inclusion `E ⟶ C`, whose map on cellular chains is injective in each degree
+with image spanned by the basis vectors of the cells of `E`
+(`SymplecticGeometry.AlgebraicTopology.Cellular.Subcomplex`), this gives a short exact sequence
+`0 ⟶ C(E, D) ⟶ C(C, D) ⟶ C(C, E) ⟶ 0` of cellular chain complexes: the cellular form of the
+short exact sequence of singular chains of the triple `(C, E, D)` (Hatcher, Section 2.1).
+
 The formula on the basis follows from Tau Ceti's `TauCeti.cellularChainGroupMap_cellularChainBasis`
 (for a cell outside `E`, whose characteristic map is the same in both structures) and
 `TauCeti.cellularChainGroupMap_cellularChainBasis_eq_zero` (for a cell of `E`, whose open cell
@@ -51,12 +61,17 @@ lies in `E`, hence in every relative skeleton).
   spanned by the basis vectors of the cells of `E`.
 * `Topology.RelCWComplex.Subcomplex.cellularIncidence_relCWComplex`: the incidence coefficients
   of `(C, E)` are those of `C`.
+* `Topology.RelCWComplex.Subcomplex.shortExact_cellularChainGroupMap`: in each degree, the
+  cellular chain groups of `(E, D)`, `(C, D)` and `(C, E)` form a short exact sequence.
+* `Topology.RelCWComplex.Subcomplex.cellularChainComplexShortComplex` and
+  `Topology.RelCWComplex.Subcomplex.cellularChainComplexShortComplex_shortExact`: the short
+  complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes, and its short exactness.
 
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2, cellular homology
-  of a CW pair.
+  of a CW pair, and Section 2.1, the short exact sequence of chains of a triple.
 -/
 
 public section
@@ -189,5 +204,54 @@ theorem cellularIncidence_relCWComplex {n : ℕ} (i : @cell X _ C E E.relCWCompl
     cellularChainGroupMap_cellularChainBasis_of_notMem E R
       (E.relCWComplexCellEquiv (n + 1) j).property,
     hj]
+
+/-- On the `n`-th cellular chain groups with coefficients in a ring `R`, the map induced by the
+inclusion of a subcomplex `E` into `C`, followed by the map from the chains of `C` relative to
+`D` to those relative to `E` induced by the identity, is zero. -/
+@[reassoc (attr := simp)]
+theorem cellularChainGroupMap_inclusion_comp_cellularChainGroupMap (n : ℕ) :
+    cellularChainGroupMap (E : Set X) C E.isCellular_inclusion (ModuleCat.of R R) n ≫
+        @cellularChainGroupMap X X _ _ _ _ D E C _ C E.relCWComplex _
+          E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R) n = 0 :=
+  ModuleCat.hom_ext <| (cellularChainBasis (E : Set X) R n).ext fun i ↦ by
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply,
+      cellularChainGroupMap_inclusion_cellularChainBasis,
+      cellularChainGroupMap_cellularChainBasis_of_mem E R i.property, ModuleCat.hom_zero,
+      LinearMap.zero_apply]
+
+/-- In each degree `n`, the cellular chain groups with coefficients in a ring `R` of a subcomplex
+`E` relative to `D`, of `C` relative to `D` and of `C` relative to `E` form a short exact
+sequence, whose maps are induced by the inclusion of `E` into `C` and by the identity of `C`. -/
+theorem shortExact_cellularChainGroupMap (n : ℕ) :
+    (ShortComplex.mk _ _ (E.cellularChainGroupMap_inclusion_comp_cellularChainGroupMap R n)
+      ).ShortExact :=
+  ModuleCat.shortComplex_shortExact _
+    (LinearMap.exact_iff.2 <| by
+      rw [ker_cellularChainGroupMap, range_cellularChainGroupMap_inclusion])
+    (E.injective_cellularChainGroupMap_inclusion R n) (E.surjective_cellularChainGroupMap R n)
+
+/-- The short complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes with
+coefficients in a ring `R`, for a subcomplex `E` of `C`: its first map is induced by the
+inclusion of `E` into `C`, and its second by the identity of `C`, from the structure relative to
+`D` to the structure relative to `E`. -/
+abbrev cellularChainComplexShortComplex : ShortComplex (ChainComplex (ModuleCat.{w} R) ℕ) :=
+  ShortComplex.mk (cellularChainComplexMap (E : Set X) C E.isCellular_inclusion (ModuleCat.of R R))
+    (@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
+      E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R)) <| by
+    ext n : 1
+    simp [cellularChainComplexMap_f]
+
+/-- The short complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes of a subcomplex
+`E` of `C`, with coefficients in a ring, is short exact. -/
+theorem cellularChainComplexShortComplex_shortExact :
+    (cellularChainComplexShortComplex E R).ShortExact :=
+  HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦
+    ShortComplex.shortExact_of_iso
+      (ShortComplex.isoMk (eqToIso (cellularChainComplex_X ..).symm)
+        (eqToIso (cellularChainComplex_X ..).symm)
+        (eqToIso (@cellularChainComplex_X _ _ _ _ C E.relCWComplex _ _ _ _ _ n).symm)
+        (by simp [cellularChainComplexMap_f])
+        (by simp [cellularChainComplexMap_f]))
+      (E.shortExact_cellularChainGroupMap R n)
 
 end Topology.RelCWComplex.Subcomplex
