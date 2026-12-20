@@ -378,9 +378,8 @@ private theorem flagPointToward_tail (htail : ∀ p, (flagPoint C.data p).1 = v 
       (C.isTree.nonempty_path v u)).resolve_right fun h ↦ ?_).isBetween_tgt.symm
     exact (isConvex_compl_singleton_of_tail htail).mem_of_isBetween hu
       (fst_flagPoint_ne_of_tail htail) h.isBetween_src ((htail p₀).2 rfl)
-  obtain ⟨e, hue, he⟩ := exists_crosses_of_ne (C := C) huw
-  rw [flagPointToward_eq_flagPoint hue he,
-    flagPointToward_eq_flagPoint hue (hbet.crosses_of_crosses_left he)]
+  exact flagPointToward_eq_apply_flagPointToward huw id id (fun _ h _ ↦ h)
+    (fun _ _ he ↦ hbet.crosses_of_crosses_left he) fun _ _ _ ↦ rfl
 
 /-- **Contracting a tail keeps the projections.** The projection of the mark of `l` onto a
 component `u` of `C.contractTail htail hm` is its projection onto `u` in `C`. -/
