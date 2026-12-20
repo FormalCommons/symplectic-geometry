@@ -71,8 +71,9 @@ In particular the cross ratios of the old marks do not change.
   projections of the new mark onto the old components.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_none`,
   `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_true`,
-  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_false`:
-  the projections onto the new sphere.
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some_of_crosses_false`,
+  `SymplecticGeometry.StableCurve.TreeCurve.pointToward_bubbleNode_none_some`: the projections
+  onto the new sphere.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_bubbleNode_trans_some`: inserting the new
   sphere keeps the cross ratios of the old marks.
 
@@ -774,6 +775,23 @@ theorem pointToward_bubbleNode_none_some_of_crosses_false {j : L}
   rw [pointToward_bubbleNode_none_some_eq, flagPointToward_eq_flagPoint hs
     (crosses_bubbleNodeData_none_some_none_false_iff.2 h), flagPoint_false, bubbleNode_data,
     fstPoint_bubbleNodeData_none]
+
+open Classical in
+/-- **The projections of the old marks onto the new sphere.** In `C.bubbleNode f`, the mark
+`some j` projects onto the new sphere at `0` when the mark of `j` projects onto `C.data.snd f` at
+the point of `f` there, and at `∞` otherwise. -/
+theorem pointToward_bubbleNode_none_some (j : L) :
+    (C.bubbleNode f).pointToward none (some j) =
+      if C.pointToward (C.data.snd f) j = (sndPoint C.data f).2 then ((0 : ℂ) : OnePoint ℂ)
+      else OnePoint.infty := by
+  split_ifs with h
+  · refine pointToward_bubbleNode_none_some_of_crosses_true ?_
+    exact (pointToward_eq_flagPoint_iff (serreGraph_src_true f)).1 (by rwa [flagPoint_true])
+  · have h' := pointToward_eq_flagPointToward_of_pointToward_ne (data_fst_ne_data_snd f).symm
+      (by rwa [flagPointToward_data_snd_data_fst])
+    rw [flagPointToward_data_fst_data_snd] at h'
+    refine pointToward_bubbleNode_none_some_of_crosses_false ?_
+    exact (pointToward_eq_flagPoint_iff (serreGraph_src_false f)).1 (by rwa [flagPoint_false])
 
 /-- **Inserting a new sphere at a node keeps the cross ratios** of the old marks: for a quadruple
 `q` of distinct labels of `C`, the cross ratio of the quadruple of marks `some (q k)` of

@@ -912,12 +912,13 @@ transverse points alone. The file gives:
 - `SectionThickeningIndex.transverseLocus s I` (`ZeroSet/RegLocus.lean`), over
   any model, the points of `X_I` at which the linearization of the thickened
   section is onto (the first clause of `regLocus`), and
-  `sectionZeroSetAtlasOfBoundaryless s hX : TauCeti.ImplicitAtlas`, for a
-  boundaryless model, with the same data, these regular loci and no
-  boundary; it enters the theory through
+  `sectionZeroSetAtlasOfBoundaryless s hs : TauCeti.ImplicitAtlas`
+  (`ZeroSet/SectionAtlas.lean`), for a boundaryless model, with the same
+  data, these regular loci and no boundary; it enters the theory through
   `TauCeti.ImplicitAtlas.toImplicitAtlasWithBoundary`;
-- `isLocallyOrientable_sectionZeroSetAtlas` (`ZeroSet/SectionAtlas.lean`) and
-  `isLocallyOrientable_sectionZeroSetAtlasOfBoundaryless`, from
+- `isLocallyOrientable_sectionZeroSetAtlas` and
+  `isLocallyOrientable_sectionZeroSetAtlasOfBoundaryless`
+  (`ZeroSet/SectionAtlas.lean`), from
   `isLocallyOrientable_of_subsingleton`.
 
 The submersion axiom comes from the proof of Tau Ceti's
