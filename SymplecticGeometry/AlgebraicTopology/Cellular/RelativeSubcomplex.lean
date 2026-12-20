@@ -63,8 +63,11 @@ lies in `E`, hence in every relative skeleton).
   of `(C, E)` are those of `C`.
 * `Topology.RelCWComplex.Subcomplex.shortExact_cellularChainGroupMap`: in each degree, the
   cellular chain groups of `(E, D)`, `(C, D)` and `(C, E)` form a short exact sequence.
+* `Topology.RelCWComplex.Subcomplex.cellularChainComplexMap_inclusion_comp_cellularChainComplexMap`:
+  the maps of cellular chain complexes induced by the inclusion and by the identity compose to
+  zero.
 * `Topology.RelCWComplex.Subcomplex.cellularChainComplexShortComplex` and
-  `Topology.RelCWComplex.Subcomplex.cellularChainComplexShortComplex_shortExact`: the short
+  `Topology.RelCWComplex.Subcomplex.shortExact_cellularChainComplexShortComplex`: the short
   complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes, and its short exactness.
 
 ## References
@@ -230,20 +233,27 @@ theorem shortExact_cellularChainGroupMap (n : ℕ) :
       rw [ker_cellularChainGroupMap, range_cellularChainGroupMap_inclusion])
     (E.injective_cellularChainGroupMap_inclusion R n) (E.surjective_cellularChainGroupMap R n)
 
+/-- On cellular chain complexes with coefficients in a ring `R`, the map induced by the inclusion
+of a subcomplex `E` into `C`, followed by the map from the chains of `C` relative to `D` to those
+relative to `E` induced by the identity, is zero. -/
+@[reassoc (attr := simp)]
+theorem cellularChainComplexMap_inclusion_comp_cellularChainComplexMap :
+    cellularChainComplexMap (E : Set X) C E.isCellular_inclusion (ModuleCat.of R R) ≫
+        @cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
+          E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R) = 0 := by
+  ext n : 1
+  simp [cellularChainComplexMap_f]
+
 /-- The short complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes with
 coefficients in a ring `R`, for a subcomplex `E` of `C`: its first map is induced by the
 inclusion of `E` into `C`, and its second by the identity of `C`, from the structure relative to
 `D` to the structure relative to `E`. -/
 abbrev cellularChainComplexShortComplex : ShortComplex (ChainComplex (ModuleCat.{w} R) ℕ) :=
-  ShortComplex.mk (cellularChainComplexMap (E : Set X) C E.isCellular_inclusion (ModuleCat.of R R))
-    (@cellularChainComplexMap X X _ _ _ _ D E C _ C E.relCWComplex _
-      E.isCellular_id_relCWComplex _ _ _ _ (ModuleCat.of R R)) <| by
-    ext n : 1
-    simp [cellularChainComplexMap_f]
+  ShortComplex.mk _ _ (E.cellularChainComplexMap_inclusion_comp_cellularChainComplexMap R)
 
 /-- The short complex `C(E, D) ⟶ C(C, D) ⟶ C(C, E)` of cellular chain complexes of a subcomplex
 `E` of `C`, with coefficients in a ring, is short exact. -/
-theorem cellularChainComplexShortComplex_shortExact :
+theorem shortExact_cellularChainComplexShortComplex :
     (cellularChainComplexShortComplex E R).ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦
     ShortComplex.shortExact_of_iso
