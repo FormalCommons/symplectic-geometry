@@ -4548,14 +4548,21 @@ Palais1960.
   manifold of parameters and a family that is jointly $C^n$, $n\ge1$, at the
   base point, `SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`
   (same file), also gives only a continuous solution, and so still says
-  less than Lee's theorem there: the smoothness of the solution and its
-  derivative are not proved yet (#20659).
+  less than Lee's theorem there: the smoothness of the solution is not
+  proved yet (#20945). The derivative formula is proved in the same file,
+  `SymplecticGeometry.mfderiv_apply_mfderiv_add_mfderiv_mem_range` and
+  `SymplecticGeometry.mfderiv_eq_neg_equivQuotientOfCodisjointRange_symm`,
+  for a solution that is assumed differentiable at the base point, which
+  Lee's theorem proves; it also asks the submanifold's map to have
+  injective differential at the base point, which transversality and the
+  dimension count give in the second form.
 - **Compared with:** [Dieudonne1960], (10.2.1), read as the entry above
   says. Issues #20729 and #20741 only cite [Lee2013], Theorem C.40, and
   [Pardon2016], §9.2, without describing them; the description of Lee's
   theorem and of its use by Pardon above is from general knowledge. No copy
   of [Lee2013] or of [Pardon2016] was read for this entry.
-- **Issue:** #20741; the form for smooth families, #20730.
+- **Issue:** #20741; the form for smooth families, #20730; the derivative
+  formula, #20946.
 
 ### Milnor's rearrangement theorem in a band of a closed manifold
 
