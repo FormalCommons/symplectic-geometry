@@ -7,6 +7,7 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.GromovTopology
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
+import SymplecticGeometry.Analysis.Convex.OrderPolytope
 
 /-!
 # Forgetting some of the extra marks of marked Floer trajectories
@@ -40,6 +41,16 @@ condition that the kept marks are stable depends only on this point
 (`StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`), and it is an open condition on it
 (`StableCurve.isOpen_setOfPred_isStable_reindex`), so it is open on classes.
 
+Conversely, on `restrictMarksSet e` the Gromov topology is induced by the map that
+sends a class to the class with fewer marks and to the point of its marked domain
+(`markedModuli.isInducing_restrictMarks_markedDomain`). A limit point of the graphs lies over the
+limit point of the marked domains, and forgetting marks sends it into the limit of the graphs
+with fewer marks. Over a point where the kept marks are stable, forgetting the other marks is
+injective on the fibre (`StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`), so the limit
+point lies in the graph of the limit; with the compactness of the universal curve, this gives
+the convergence of the graphs
+(`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`).
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -65,13 +76,16 @@ condition that the kept marks are stable depends only on this point
   the point of its marked domain.
 * `SymplecticGeometry.Floer.markedModuli.continuous_markedDomain`: the point of the marked domain
   depends continuously on the class.
+* `SymplecticGeometry.Floer.markedModuli.isInducing_restrictMarks_markedDomain`: on the classes
+  whose kept marks are stable, the class with fewer marks and the point of the marked domain
+  together induce the Gromov topology.
 
 ## References
 
 * [J. Pardon, *Contact homology and virtual fundamental cycles*][Pardon2019], Lemma 2.26: the step
   of its proof where forgetting some of the added marks is continuous on the open set where the
-  remaining ones keep the domain stable, and the convergence of the domains that the proof starts
-  from.
+  remaining ones keep the domain stable, the convergence of the domains that the proof starts
+  from, and the step where the graphs with all the added marks converge.
 -/
 
 public noncomputable section
@@ -229,14 +243,11 @@ the preimage of `U`, an open condition for the Vietoris topology. -/
 @[fun_prop]
 theorem continuous_markedDomain :
     Continuous (markedDomain : markedModuli σ p q r → Moduli (Fin 2 ⊕ Fin r)) := by
-  refine continuous_def.2 fun U hU ↦ ?_
   rcases Nat.lt_or_ge r 1 with hr | hr
-  · -- Without extra marks there are no marked trajectories.
-    convert isOpen_empty
-    refine eq_empty_of_forall_notMem fun c _ ↦ ?_
-    induction c with | h x => ?_
-    have := x.one_le
-    omega
+  · -- Without extra marks there are no classes, so the domain is empty.
+    obtain rfl : r = 0 := by omega
+    exact continuous_of_discreteTopology
+  refine continuous_def.2 fun U hU ↦ ?_
   have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
     simp only [Fintype.card_sum, Fintype.card_fin]; omega
   have hV : IsOpen (Prod.fst ⁻¹' (proj h₃ ⁻¹' U) :
@@ -347,6 +358,50 @@ theorem continuous_restrictMarks :
   rw [this]
   exact ((continuous_forget _ h').prodMap continuous_id).nonemptyCompacts_map.comp
     (continuous_graph.comp continuous_subtypeVal)
+
+/-- **The kept marks and the domain determine the topology** near a class whose kept marks are
+stable: on the open set `restrictMarksSet e`, the Gromov topology is induced by the map that
+sends a class to the class with only the extra marks `e i` kept and to the point of its marked
+domain. So a family of classes converges as soon as the classes with fewer marks and the points
+of the marked domains converge.
+
+The map is continuous (`continuous_restrictMarks`, `continuous_markedDomain`). Conversely, the
+graphs lie in the fibres of the projection of the universal curve over the points of the marked
+domains (`proj_fst_of_mem_graph`), and forgetting marks, times the identity, carries them onto
+the graphs with fewer marks (`graph_restrictMarks`). Over a point where the kept marks are
+stable this map is injective (`StableCurve.TreeCurve.injOn_forget_of_isStable_reindex`), and the
+universal curve is compact, so the graphs converge
+(`TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn`). -/
+theorem isInducing_restrictMarks_markedDomain :
+    IsInducing fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+      (restrictMarks c, markedDomain (c : markedModuli σ p q r)) := by
+  have h' : 3 ≤ Fintype.card (Option (Fin 2 ⊕ Fin m)) := by
+    simp only [Fintype.card_option, Fintype.card_sum, Fintype.card_fin]; omega
+  have hcont : Continuous fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+      (restrictMarks c, markedDomain (c : markedModuli σ p q r)) :=
+    continuous_restrictMarks.prodMk (continuous_markedDomain.comp continuous_subtypeVal)
+  refine isInducing_iff_nhds.2 fun c ↦ le_antisymm (hcont.tendsto c).le_comap ?_
+  obtain ⟨c, hc⟩ := c
+  induction c with | h x => ?_
+  have h₃ : 3 ≤ Fintype.card (Fin 2 ⊕ Fin r) := by
+    have := x.one_le
+    simp only [Fintype.card_sum, Fintype.card_fin]; omega
+  have hl := Filter.tendsto_comap (f := fun c : restrictMarksSet (σ := σ) (p := p) (q := q) e ↦
+      (restrictMarks c, markedDomain (c : markedModuli σ p q r)))
+    (x := 𝓝 (restrictMarks ⟨mk x, hc⟩, markedDomain (mk x)))
+  have hgraph := (continuous_graph.tendsto _).comp ((continuous_fst.tendsto _).comp hl)
+  simp only [Function.comp_def, graph_restrictMarks h'] at hgraph
+  rw [← Filter.tendsto_id', (isInducing_graph.comp IsInducing.subtypeVal).tendsto_nhds_iff]
+  refine TopologicalSpace.NonemptyCompacts.tendsto_of_tendsto_map_of_injOn _
+    ((continuous_proj h₃).comp continuous_fst) (b := fun c ↦ markedDomain c.val)
+    (Filter.Eventually.of_forall fun c y hy ↦ proj_fst_of_mem_graph h₃ hy)
+    (fun y hy ↦ proj_fst_of_mem_graph h₃ hy)
+    ((continuous_snd.tendsto _).comp hl) hgraph ?_
+  rintro ⟨w, y⟩ hw ⟨w', y'⟩ hw' hww'
+  simp only [Prod.map, Prod.mk.injEq, id] at hww'
+  simp only [mem_preimage, Function.comp_apply, mem_singleton_iff, markedDomain_mk] at hw hw'
+  rw [TreeCurve.injOn_forget_of_isStable_reindex _ x.isStable_markedDomain
+    (mk_mem_restrictMarksSet_iff.1 hc) h₃ h' hw hw' hww'.1, hww'.2]
 
 end markedModuli
 

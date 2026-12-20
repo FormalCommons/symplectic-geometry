@@ -7,14 +7,17 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CoboundaryPath
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ManifoldBoundaryPair
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.CollarSegment.LocalHomology
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedCycle
 import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedExcision
 import SymplecticGeometry.AlgebraicTopology.Singular.StratumCollarSuspension
 import SymplecticGeometry.Topology.Stratification.CellLike
+import TauCeti.CategoryTheory.Preadditive.IsIso
+import TauCeti.Topology.Stratification.Dimension
 
 /-!
-# The map at an interior point, read on the chains of its stratum
+# The map at an interior point: the stratified cycle and the quasi-isomorphism
 
 Let `M` be a Hausdorff manifold with boundary `(univ, B)` of dimension `d`, with a cell-like
 stratification `σ : M → S` by a finite poset, coefficient lines `L` on its strata, and a point
@@ -41,8 +44,10 @@ with the excision `SymplecticGeometry.isIso_homologyMap_stratumChainsToPair_of_d
 Otherwise a stratum `t > σ p` of dimension `d` exists (`TauCeti.IsCellLike.exists_le_and_dim_eq`),
 with
 collar data of `M^{<t}` in `M^{≤t}` at `p` (`TauCeti.IsCellLike.exists_collarChartData`), and
-`CollarChartData.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl`
-reduces the statement for `M` to the one for the boundary `M^{<t}`, a manifold without boundary
+the lemma
+`stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains`
+of the namespace `SymplecticGeometry.CollarChartData` reduces the statement for `M` to the one for
+the boundary `M^{<t}`, a manifold without boundary
 of dimension `d - 1` stratified by `Iio t`, with the coboundaries into the line of `t` followed by
 `e t` as coefficients: the map
 `SymplecticGeometry.closedStratumBoundaryToBoundaryPointSingularChains` followed by the change of
@@ -52,7 +57,20 @@ all spaces, posets, lines and points at once. The chain for `M^{<t}`, read in `S
 (`SymplecticGeometry.StratumLines.restrictPreimage_coboundaryPath`), followed by the arrow into
 `t`, is the chain for `M`; the chains of `σ p` in `M` and in `M^{<t}` agree through
 `SymplecticGeometry.stratumChainsRestrictPreimageIso`, which commutes with the changes of
-coefficients (`stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app`).
+coefficients, as
+`SymplecticGeometry.stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app`
+says.
+
+As a consequence, if `e t` is an isomorphism for every stratum `t ≥ σ p` of dimension `d`, then
+`SymplecticGeometry.stratifiedChainsToPointCompl` is a quasi-isomorphism
+(`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl`): in each degree `m ≥ i` the map
+it induces in homology is, up to isomorphisms and a sign, the map induced by an isomorphism of
+coefficients, and in the degrees `m < i ≤ d` both sides vanish
+(`SymplecticGeometry.isZero_homology_stratifiedChains` and
+`TauCeti.IsManifoldBoundaryPair.exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem`).
+For Hausdorff `M` this covers the case of a point of a top stratum,
+`SymplecticGeometry.quasiIso_stratifiedChainsToPointCompl_of_dim_eq`, which stays because it needs
+no separation axiom on `M`.
 
 ## References
 
@@ -172,8 +190,9 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
             ((L.coboundaryPath P).hom ≫ e t htd)).app _) j := by
       rw [← homologyMap_comp, ← homologyMap_comp,
         stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app]
-    rw [c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl p' L h hM
-      hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
+    rw [← stratifiedChainsToPointComplSingularChains_def (h := h) (hM := hM) (he := he),
+      c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
+        p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
     -- The two sides write the stratum of `p` in `M^{<t}` as `⟨σ p, _⟩` and as
     -- `(Iio t).restrictPreimage σ p'`, which agree only by unfolding `Set.restrictPreimage`; so
     -- `rw` cannot match the composites: they are rewritten by `erw`, and the two sides then agree
@@ -182,6 +201,44 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
       homologyMapIso_hom, Iso.symm_hom, reassoc_of% hρ, Iso.trans_hom, Iso.trans_hom, eqToIso_refl,
       Iso.refl_hom, Category.comp_id, Category.assoc]
     rfl
+
+variable {p R}
+
+/-- **The map to the relative chains is a quasi-isomorphism at an interior point.** Let `M` be a
+Hausdorff manifold with boundary `(univ, B)` of dimension `d` with a cell-like stratification `σ`
+by a finite poset and coefficient lines `L`, let `p ∉ B`, and let `e t : L.line t ⟶ R`, for the
+strata `t` of dimension `d`, satisfy the sign condition at `p`. If `e t` is an isomorphism for
+every stratum `t ≥ σ p` of dimension `d`, then the chain map `stratifiedChainsToPointCompl` from
+the stratified chains at `p` to the relative chains of `(M, M \ {p})` with coefficients in `R` is
+a quasi-isomorphism. This is the local form, at a point off the boundary, of the quasi-isomorphism
+of Pardon's Proposition 6.2.3. -/
+theorem quasiIso_stratifiedChainsToPointCompl (h : TauCeti.IsCellLike σ dim) {B : Set M}
+    (hM : TauCeti.IsManifoldBoundaryPair univ B d) (hpB : p ∉ B)
+    (e : ∀ t, dim t = d → (L.line t ⟶ R)) (he : L.IsTopSignCompatible p d e)
+    (he' : ∀ t (ht : dim t = d), σ p ≤ t → IsIso (e t ht)) :
+    QuasiIso (stratifiedChainsToPointCompl p L d h hM hpB e he) := by
+  rw [quasiIso_iff]
+  intro m
+  rw [quasiIsoAt_iff_isIso_homologyMap]
+  have hle := h.isCellLikeOn_univ.dim_le_of_isManifoldBoundaryPair hM (mem_univ p) le_rfl
+  have hnonneg := h.isCellLikeOn_univ.nonneg (mem_univ p)
+  obtain ⟨i, hi⟩ : ∃ i : ℕ, (i : ℤ) = d - dim (σ p) := ⟨(d - dim (σ p)).toNat, by omega⟩
+  by_cases him : i ≤ m
+  · -- In degrees `m ≥ i`, the map is read on the chains of `σ p` by `exists_stratifiedCycle`.
+    obtain ⟨j, rfl⟩ : ∃ j, m = i + j := ⟨m - i, by omega⟩
+    obtain ⟨t, ht, P, ε, Φ, hε, H⟩ := exists_stratifiedCycle R p L d h hM hpB hi
+    have := he' t ht (DimStep.le_of_path P)
+    have hiso : IsIso (ε j • (homologyMap (((TopPair.singularChainComplexFunctor C).map
+        ((L.coboundaryPath P).hom ≫ e t ht)).app _) j ≫ (Φ j (i + j) rfl).hom)) := by
+      rcases hε j with hε | hε <;> simp only [hε, one_smul, neg_smul] <;> infer_instance
+    rwa [← H e he j (i + j) rfl, homologyMap_comp, isIso_comp_left_iff,
+      isIso_comp_right_iff] at hiso
+  · -- In degrees `m < i ≤ d`, both sides vanish.
+    exact isIso_of_source_target_iso_zero _
+      ((isZero_homology_stratifiedChains p L d h (by omega)).isoZero)
+      (((hM.exactAt_singularChainComplex_ofSubset_compl_singleton_of_notMem R hpB
+        (by omega)).isZero_homology.of_iso
+          (homologyMapIso (eqToIso (TopPair.singularChainComplexFunctor_obj_obj _ _)) m)).isoZero)
 
 end SymplecticGeometry
 

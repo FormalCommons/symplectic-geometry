@@ -144,9 +144,7 @@ theorem exists_invariant_contMDiff_eq_one {K U : Set M} (hK : IsCompact K)
   -- lies in `U`.
   have hKC : K ⊆ (univ : Set G) • K := fun y hy ↦ ⟨1, mem_univ _, y, hy, one_smul G y⟩
   have hC : IsCompact ((univ : Set G) • K) := isCompact_univ.smul_set hK
-  have hCU : (univ : Set G) • K ⊆ U := by
-    rintro _ ⟨a, -, y, hy, rfl⟩
-    exact hKU a y hy
+  have hCU : (univ : Set G) • K ⊆ U := smul_subset_iff.2 fun a _ ↦ hKU a
   have hCinv (g : G) (x : M) (hx : x ∈ (univ : Set G) • K) : g • x ∈ (univ : Set G) • K :=
     (smul_mem_univ_smul_iff g).2 hx
   obtain ⟨ρ, hρ, hρ1, hρc, hρU, hρ01, hρinv⟩ :=
