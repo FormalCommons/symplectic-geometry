@@ -38,6 +38,7 @@ cofibrant replacement of a flow module is built by well-founded recursion along 
   `FlowModule.factorLT_of_isProd_right` and `FlowModule.factorLT_of_isFace` for the sources of a
   product or face map into `t` that lie in the support.
   `FlowModule.mem_support_of_factorLT`: a triple that precedes another lies in the support.
+  `FlowModule.factorLT_of_support_subset`: the order grows with the support.
 * `FlowModule.factorLT_trans`: the order is transitive, by refining a boundary stratum at one of
   its factors (`FlowModule.exists_le_factors_eq_mem_strata`).
 * `FlowModule.factorLT_irrefl`: it is irreflexive, since a factor of a stratum other than the top
@@ -157,6 +158,13 @@ lemma factorLT_def (t' t : Triple P) :
 lemma factorLT_of_mem_factors {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t)
     (ht' : t' ∈ s.factors) : W.factorLT empty t' t :=
   ⟨s, hs, ht'⟩
+
+/-- A triple that precedes `t` in the order of factors of a flow module precedes it in the order
+of factors of every flow module with a larger support. -/
+lemma factorLT_of_support_subset {W' : FlowModule P C} (h : W.support empty ⊆ W'.support empty)
+    (h' : W.factorLT empty t' t) : W'.factorLT empty t' t :=
+  let ⟨_, hs, ht'⟩ := h'
+  ⟨_, boundaryStrata_subset_of_support_subset h hs, ht'⟩
 
 /-- The `i`-th factor of a boundary stratum of `W` at `t` precedes `t`. -/
 lemma factorLT_factor {s : Stratum t} (hs : s ∈ W.boundaryStrata empty t) (i : Fin s.m) :

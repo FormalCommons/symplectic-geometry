@@ -62,6 +62,9 @@ to the positive local orientation of `ℝ` is minus the class of an upward cross
   `f`, alone at `a` in its fibre, whose expression in charts `φ` at `a` and `χ` at `f a` has a
   derivative `f'` of nonzero determinant, carries the local orientation selected by `φ` to
   `sign (det f')` times the one selected by `χ`.
+* `OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart`: the centred chart
+  `x ↦ φ x - φ z` carries the local orientation selected by an orientation `ω` in `φ` to the local
+  orientation of the model at the origin selected by `ω`.
 * `TauCeti.eq_neg_pathPairHom_of_localHomologyMap_eq_localOrientationOfOrientedChart_refl`: a
   class sent to the positive local orientation of `ℝ` by a map `j` that is an open embedding near
   `x` is minus the class of a path crossing `x` upwards in `j`.
@@ -85,6 +88,13 @@ case `U = univ` of Tau Ceti's
 adapts that of Tau Ceti's `OpenPartialHomeomorph.localHomologyMap_localOrientationOfOrientedChart`,
 the case of a map that reads as the identity in the two charts, from
 `TauCeti/AlgebraicTopology/Singular/LocalHomology/Orientation/Smooth.lean`.
+
+`OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart` is the case of the
+identity of the model in
+`OpenPartialHomeomorph.localHomologyMap_chart_localOrientationOfOrientedChart`; its proof follows
+the step of Tau Ceti's
+`TauCeti.localHomologyMap_complexHomologicalOrientation_of_mem_maximalAtlas` that does the same
+inside that proof.
 
 The path classes come from Tau Ceti's
 `TauCeti.coe_localOrientationOfOrientedChart_refl_eq_neg_pathPairHom`, the case of the identity
@@ -281,6 +291,31 @@ theorem localHomologyMap_localOrientationOfOrientedChart_eq_sign_det_smul
     ⟨a, Set.mem_univ a⟩ (φ.localOrientationOfOrientedChart haφ ω hE) fun _ hz ↦ Subtype.ext hz
   rw [← h', ← ConcreteCategory.comp_apply]
   exact (ConcreteCategory.congr_hom (localHomologyMap_comp _ _ f _ h (n + 1)) _).trans key
+
+/-- Let `φ` be a chart of `M` at `z` with values in `E`, and `ω` an orientation of `E`. The
+centred chart `x ↦ φ x - φ z` on the source of `φ` carries the local orientation of `M` at `z`
+selected by `ω` in `φ`, read in the source through excision, to the local orientation of `E` at
+the origin selected by `ω`. -/
+theorem localHomologyMap_sub_localOrientationOfOrientedChart (φ : OpenPartialHomeomorph M E)
+    {z : M} (hz : z ∈ φ.source) :
+    localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ))
+        (⟨fun x : φ.source ↦ φ x - φ z, φ.continuousOn.domRestrict.sub continuous_const⟩ :
+          C(φ.source, E)) (φ.preimage_sub_zero_subset hz) (n + 1)
+        ((φ.open_source.isOpenEmbedding_subtypeVal.localOrientationEquiv ⟨z, hz⟩ (n + 1)).symm
+          (φ.localOrientationOfOrientedChart hz ω hE)).val =
+      (ω.localOrientation hE).val := by
+  -- This is `OpenPartialHomeomorph.localHomologyMap_chart_localOrientationOfOrientedChart` for the
+  -- identity of `E`, whose composite with the centred chart is the centred chart.
+  have hσ : (ContinuousMap.ofClass (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E)).comp
+      ((⟨fun y ↦ y - φ z, by fun_prop⟩ : C(E, E)).comp φ.sourceRestrict) =
+      (⟨fun y : φ.source ↦ φ y - φ z, φ.continuousOn.domRestrict.sub continuous_const⟩ :
+        C(φ.source, E)) :=
+    ContinuousMap.ext fun y ↦ congrArg (fun v ↦ v - φ z) (φ.sourceRestrict_apply y)
+  have h := φ.localHomologyMap_chart_localOrientationOfOrientedChart hz
+    (ContinuousLinearEquiv.refl ℝ E) ω hE hE (by rw [hσ]; exact φ.preimage_sub_zero_subset hz)
+  simp only [hσ] at h
+  simpa only [ContinuousLinearEquiv.toLinearEquiv_refl, Orientation.map_refl, Equiv.refl_apply]
+    using h
 
 end OpenPartialHomeomorph
 

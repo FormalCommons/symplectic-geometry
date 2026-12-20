@@ -540,7 +540,8 @@ Imports `Stratum/Order.lean`.
 
 - `FlowModule.cofibrantReplacement W` (`Q W`) and
   `cofibrantReplacement.π : Q W ⟶ W`, with `isCofibrant_cofibrantReplacement`,
-  `support_cofibrantReplacement`, `quasiIso_π` and `epi_π`, under the
+  `support_cofibrantReplacement`, `cofibrantReplacement.quasiIso_π_app` and
+  `cofibrantReplacement.isSplitEpi_π_app`, under the
   hypotheses of the plan (projective objects, finite strata).
 
 ### `Resolution.lean`
