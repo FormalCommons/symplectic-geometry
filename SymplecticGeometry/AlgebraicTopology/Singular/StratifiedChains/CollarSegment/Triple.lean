@@ -102,9 +102,10 @@ triple.
 * In `SymplecticGeometry.CollarChartData`, the theorem
   `homologyMap_stratifiedChainsAlongRestrictIic_comp_singularHomologyCoefficientMap`: the
   comparison of the summand of `t` at the collar point with the collar suspension of the boundary
-  of `M^{≤t}`. For a morphism `φ : L.line t ⟶ R`, the composite of the first identity's left side
-  without the connecting map, with the change of coefficients along `φ` into
-  `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)`, is `-1` times the restriction to `M^{≤t}` at `p`, then
+  of `M^{≤t}`. For a morphism `φ : L.line t ⟶ R`, the left side of the previous identity with
+  the connecting map replaced by the change of coefficients along `φ` into
+  `Hⱼ₊₁(M^{≤t}, M^{≤t} \ {q}; R)` is `-1` times the map to the stratified chains of `M` at `p`,
+  then the restriction to `M^{≤t}` at `p`, then
   `closedStratumHomologyIso`, then the map induced by `stratifiedChainsToPointCompl` of `M^{<t}`
   for the coboundaries into the line of `t` followed by `φ`, and the first two steps of
   `SymplecticGeometry.CollarChartData.localHomologyIso`. Both sides are compared after the
