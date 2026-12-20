@@ -102,8 +102,6 @@ to the triple sequence given by the quotient maps (Tau Ceti's
   family without faces of `n + 1` vertices.
 * `TauCeti.isZero_relativeOrderedSimplicialChainComplex_X`: so the relative chains of `(M, L)`
   vanish in each degree `n` in which `M` has no face of `n + 1` vertices.
-* `TauCeti.OrderedSimplicialChain.map_inclusion_injective`: the inclusion of chains `K → A` is
-  injective.
 * `TauCeti.relativeOrderedSimplicialChainComplex_d_succ_eq_zero`: the differential of `C(M, L)`
   into degree `n` vanishes when `M` has no face of `n + 2` vertices.
 * `TauCeti.mono_homologyMap_relativeOrderedSimplicialChainComplexMap`: the map
@@ -295,13 +293,6 @@ section Inclusion
 
 variable {R : Type v} [Ring R] {K} {A : AbstractSimplicialComplex ι}
   (h : K.toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex)
-
-/-- The inclusion of `K` into a larger complex `A` is injective on chains. -/
-theorem map_inclusion_injective (n : ℕ) :
-    Function.Injective (map R (PreAbstractSimplicialComplex.SimplicialMap.inclusion h) n) := by
-  rw [map_inclusion_eq_lmapDomain]
-  exact Finsupp.mapDomain_injective (AbstractSimplicialComplex.RealizationCell.map_injective
-    (PreAbstractSimplicialComplex.SimplicialMap.inclusion_injective h))
 
 /-- The chains of a larger complex `A` supported on a family `M` of faces of `K` are the images of
 the chains of `K` supported on `M`. -/
