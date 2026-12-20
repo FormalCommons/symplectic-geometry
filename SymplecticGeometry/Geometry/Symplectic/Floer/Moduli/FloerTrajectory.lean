@@ -39,6 +39,11 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   the coordinates `(s, t)`, and on its spheres.
 * `SymplecticGeometry.Floer.Trajectory.map`: the map `w = (u, t, ℓ(s))` of a trajectory, from its
   punctured domain to `M × S¹ × Δⁿ`.
+* `SymplecticGeometry.Floer.Trajectory.Iso`: the isomorphisms of trajectories, isomorphisms of
+  their domains as trees of spheres with two marks (`SymplecticGeometry.StableCurve.TreeCurve.Iso`,
+  Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`, with their
+  identities, inverses and composites.
+* `SymplecticGeometry.Floer.Trajectory.isoSetoid`: isomorphism of trajectories, as a setoid.
 
 ## Main results
 
@@ -364,6 +369,121 @@ theorem continuous_map : Continuous x.map := by
       (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
   · exact continuousOn_iff_continuous_domRestrict.1 (x.domain.continuousOn_alongCylinders
       fun i ↦ (x.flowLine i).curve.continuous)
+
+/-! #### Isomorphisms of trajectories -/
+
+/-- **An isomorphism of Floer trajectories** `x ≅ y`: an isomorphism `ι` of their domains, as trees
+of spheres with the marks `x⁻` and `x⁺` (so `ι` carries `x⁻` to `x⁻` and `x⁺` to `x⁺`), such that
+`w_y ∘ ι = w_x` on the punctured domain, for the maps `w = (u, t, ℓ(s))` of the two trajectories
+(`Trajectory.map`). On the punctured domains, `ι` acts by the restriction of the homeomorphism of
+glued curves that it induces (`TrajectoryDomain.puncturedHomeomorph`). The isomorphism of domains
+is a `StableCurve.TreeCurve.Iso`, that is Tau Ceti's `NodalGluing.AuxiliaryIso` with no auxiliary
+marks: the notion of isomorphism of *Stable curves*, and the one of Tau Ceti's isotropy groups
+`NodalGluing.AuxiliaryAut.isotropy`. -/
+@[ext]
+structure Iso (x y : Trajectory σ p q) : Type where
+  /-- The isomorphism of the domains. -/
+  domainIso : x.domain.toTreeCurve.Iso y.domain.toTreeCurve
+  /-- The isomorphism intertwines the maps `w` of the two trajectories. -/
+  map_puncturedHomeomorph :
+    ∀ z, y.map (TrajectoryDomain.puncturedHomeomorph domainIso z) = x.map z
+
+attribute [simp] Iso.map_puncturedHomeomorph
+
+namespace Iso
+
+variable {x} {y z : Trajectory σ p q}
+
+/-- An isomorphism of trajectories intertwines their maps `u`. -/
+@[simp]
+theorem u_puncturedHomeomorph (e : x.Iso y) (w : x.domain.punctured) :
+    y.u (TrajectoryDomain.puncturedHomeomorph e.domainIso w) = x.u w := by
+  rw [← fst_map, e.map_puncturedHomeomorph, fst_map]
+
+variable (x) in
+/-- The identity isomorphism of a trajectory. -/
+@[refl]
+protected def refl : x.Iso x where
+  domainIso := NodalGluing.AuxiliaryIso.refl _ _ _
+  map_puncturedHomeomorph w := by simp
+
+/-- The inverse of an isomorphism of trajectories. -/
+@[symm]
+protected def symm (e : x.Iso y) : y.Iso x where
+  domainIso := e.domainIso.symm
+  map_puncturedHomeomorph w := by simp [← e.map_puncturedHomeomorph]
+
+/-- The composite of two isomorphisms of trajectories. -/
+@[trans]
+protected def trans (e : x.Iso y) (e' : y.Iso z) : x.Iso z where
+  domainIso := e.domainIso.trans e'.domainIso
+  map_puncturedHomeomorph w := by simp
+
+variable (x) in
+/-- The identity isomorphism of a trajectory acts on its domain by the identity. -/
+@[simp]
+theorem domainIso_refl : (Iso.refl x).domainIso = NodalGluing.AuxiliaryIso.refl _ _ _ :=
+  (rfl)
+
+/-- The inverse of an isomorphism of trajectories acts on the domains by the inverse. -/
+@[simp]
+theorem domainIso_symm (e : x.Iso y) : e.symm.domainIso = e.domainIso.symm :=
+  (rfl)
+
+/-- A composite of isomorphisms of trajectories acts on the domains by the composite. -/
+@[simp]
+theorem domainIso_trans (e : x.Iso y) (e' : y.Iso z) :
+    (e.trans e').domainIso = e.domainIso.trans e'.domainIso :=
+  (rfl)
+
+@[simp]
+theorem symm_symm (e : x.Iso y) : e.symm.symm = e := by
+  ext1
+  simp
+
+@[simp]
+theorem refl_trans (e : x.Iso y) : (Iso.refl x).trans e = e := by
+  ext1
+  simp
+
+@[simp]
+theorem trans_refl (e : x.Iso y) : e.trans (Iso.refl y) = e := by
+  ext1
+  simp
+
+variable (x) in
+@[simp]
+theorem symm_refl : (Iso.refl x).symm = Iso.refl x := by
+  ext1
+  simp
+
+@[simp]
+theorem self_trans_symm (e : x.Iso y) : e.trans e.symm = Iso.refl x := by
+  ext1
+  simp
+
+@[simp]
+theorem symm_trans_self (e : x.Iso y) : e.symm.trans e = Iso.refl y := by
+  ext1
+  simp
+
+theorem trans_assoc {w : Trajectory σ p q} (e : x.Iso y) (e' : y.Iso z) (e'' : z.Iso w) :
+    (e.trans e').trans e'' = e.trans (e'.trans e'') := by
+  ext1
+  simp [NodalGluing.AuxiliaryIso.trans_assoc]
+
+end Iso
+
+variable (σ p q) in
+/-- **Isomorphism of Floer trajectories**, as a setoid on the trajectories of type `(σ, p, q)`:
+two trajectories are related when there is an isomorphism between them. -/
+def isoSetoid : Setoid (Trajectory σ p q) where
+  r x y := Nonempty (x.Iso y)
+  iseqv := ⟨fun x ↦ ⟨Iso.refl x⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e⟩ ⟨e'⟩ ↦ ⟨e.trans e'⟩⟩
+
+/-- Two trajectories are related by `isoSetoid` exactly when they are isomorphic. -/
+theorem isoSetoid_apply {x y : Trajectory σ p q} : isoSetoid σ p q x y ↔ Nonempty (x.Iso y) :=
+  Iff.rfl
 
 end Trajectory
 
