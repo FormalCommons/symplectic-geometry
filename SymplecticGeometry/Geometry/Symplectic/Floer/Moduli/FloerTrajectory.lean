@@ -14,7 +14,9 @@ public import TauCeti.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
 public import TauCeti.Geometry.Manifold.Complex.AlmostComplexStructure
 public import TauCeti.Geometry.Manifold.Instances.OnePoint.Basic
 public import TauCeti.Geometry.Symplectic.Floer.CovariantLinearization
+import SymplecticGeometry.Dynamics.Flow.Translation
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Dilation
+import TauCeti.Algebra.Order.Floor.Ring
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 
 /-!
@@ -881,34 +883,22 @@ theorem isTrivialComponent_cylinders_of_cylinderMap_add {i : Fin (x.domain.lengt
     have := (x.flowLine i).startVertex_eq_endVertex_iff_forall_apply_eq.1 hconst
     rw [this s, this s']
   · -- `M` is `T1` as a charted space over a Hausdorff model.
-    have : T2Space H := I.isClosedEmbedding.toIsEmbedding.t2Space
-    have := ChartedSpace.t1Space H M
+    have := I.t1Space M
     -- Reduce `t` to `Int.fract t ∈ [0, 1]`, where the limits at the ends are given.
-    have hper (s : ℝ) : Function.Periodic (fun t ↦ x.cylinderMap i (s, t)) 1 :=
-      fun t ↦ x.cylinderMap_add_one i s t
-    have hfract (s : ℝ) : x.cylinderMap i (s, t) = x.cylinderMap i (s, Int.fract t) := by
-      have h := (hper s).sub_int_mul_eq (x := t) ⌊t⌋
-      rw [mul_one, Int.self_sub_floor] at h
-      exact h.symm
+    have hfract (s : ℝ) := (Function.Periodic.apply_fract
+      (f := fun t ↦ x.cylinderMap i (s, t)) (x.cylinderMap_add_one i s) t).symm
     rw [hfract s, hfract s']
     set t₀ : unitInterval := ⟨Int.fract t, Int.fract_nonneg t, (Int.fract_lt_one t).le⟩
-    -- Iterating the period towards the end that it points to, each value is the limit there.
-    have hlim {l : Filter ℝ} {y : M} (h : Tendsto (x.cylinderMap i) (l ×ˢ 𝓝 (t₀ : ℝ)) (𝓝 y))
-        (hk : ∀ s, Tendsto (fun k : ℕ ↦ s + k * c) atTop l) (s : ℝ) :
-        x.cylinderMap i (s, t₀) = y :=
-      tendsto_const_nhds_iff.1 <| ((h.comp (tendsto_id.prodMk tendsto_const_nhds)).comp
-        (hk s)).congr fun k ↦
-          Function.Periodic.nat_mul (f := fun s ↦ x.cylinderMap i (s, t₀)) (hu · t₀) k s
+    -- The map at height `t₀` has the period `c` and converges at both ends.
+    have hper : Function.Periodic (fun s ↦ x.cylinderMap i (s, t₀)) c := (hu · t₀)
+    have hlim {l : Filter ℝ} {y : M} (h : Tendsto (x.cylinderMap i) (l ×ˢ 𝓝 (t₀ : ℝ)) (𝓝 y)) :
+        Tendsto (fun s ↦ x.cylinderMap i (s, t₀)) l (𝓝 y) :=
+      h.comp (tendsto_id.prodMk tendsto_const_nhds)
     rcases hc.lt_or_gt with hc | hc
-    · have hk (s : ℝ) : Tendsto (fun k : ℕ ↦ s + k * c) atTop atBot :=
-        tendsto_atBot_add_const_left _ _
-          (Tendsto.atTop_mul_const_of_neg hc tendsto_natCast_atTop_atTop)
-      rw [hlim (x.tendsto_cylinderMap_atBot i t₀) hk s,
-        hlim (x.tendsto_cylinderMap_atBot i t₀) hk s']
-    · have hk (s : ℝ) : Tendsto (fun k : ℕ ↦ s + k * c) atTop atTop :=
-        tendsto_atTop_add_const_left _ _ (Tendsto.atTop_mul_const hc tendsto_natCast_atTop_atTop)
-      rw [hlim (x.tendsto_cylinderMap_atTop i t₀) hk s,
-        hlim (x.tendsto_cylinderMap_atTop i t₀) hk s']
+    · rw [hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s,
+        hper.eq_of_tendsto_atBot_of_neg hc (hlim (x.tendsto_cylinderMap_atBot i t₀)) s']
+    · rw [hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s,
+        hper.eq_of_tendsto_atTop_of_pos hc (hlim (x.tendsto_cylinderMap_atTop i t₀)) s']
 
 /-- **The automorphisms of a cylinder that preserve `w` are translations in `s`.** Let `φ` be a
 diffeomorphism of the component of the cylinder `i` that fixes the special points of that
