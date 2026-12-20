@@ -107,6 +107,15 @@ namespace TopCat.Presheaf
 
 variable {C : Type u} [Category.{v} C] [Limits.HasColimits.{v} C] {X Y : TopCat.{v}}
 
+/-- For an equality `F = G` of presheaves, taking the germ at `x` commutes with the casts that it
+gives between the sections over `U` and between the stalks at `x`. -/
+@[reassoc]
+theorem germ_eqToHom_stalk {F G : X.Presheaf C} (h : F = G) (U : Opens X) (x : X) (hx : x ∈ U) :
+    F.germ U x hx ≫ eqToHom (congrArg (fun P ↦ P.stalk x) h) =
+      eqToHom (congrArg (fun P ↦ P.obj (Opposite.op U)) h) ≫ G.germ U x hx := by
+  subst h
+  simp
+
 /-- For an inducing map `f : X ⟶ Y`, a presheaf `F` on `X` and a point `x` of `X`, the stalk of
 the pushforward `f_* F` at `f x` is isomorphic to the stalk of `F` at `x`, by Mathlib's comparison
 map `TopCat.Presheaf.stalkPushforward`.
