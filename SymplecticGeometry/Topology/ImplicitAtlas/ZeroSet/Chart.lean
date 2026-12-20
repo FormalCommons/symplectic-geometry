@@ -330,8 +330,9 @@ theorem mem_regLocus_iff_surjective_fderiv_thickenedSectionInChart {d : ℕ}
       (fun b' ↦ TotalSpace.mk' F b' (s b')) x.val.1) :
     x ∈ regLocus s I ↔ Surjective (fderiv ℝ (thickenedSectionInChart s I b₀)
       (extChartAt (𝓡∂ (d + 1)) b₀ x.val.1, x.val.2)) := by
-  rw [mem_regLocus, ← surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
-    x hφ he hint hs]
+  rw [mem_regLocus, mem_transverseLocus,
+    ← surjective_sectionLinearization_iff_surjective_fderiv_thickenedSectionInChart
+      x hφ he hint hs]
   -- `h` says that `b` lies in `(𝓡∂ (d + 1)).boundary B`, which is the set of boundary points.
   exact and_iff_left fun h ↦
     ((ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint _).1 hint h).elim
