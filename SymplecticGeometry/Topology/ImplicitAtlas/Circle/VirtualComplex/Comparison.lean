@@ -5,13 +5,17 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Data.Finset.Interval
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Transfer
 public import TauCeti.Algebra.Homology.Embedding.Restriction.Shift
 public import TauCeti.Topology.Algebra.ProperAction.Basic
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Total
+public import TauCeti.Topology.ImplicitAtlas.VirtualComplex.Basic
+import SymplecticGeometry.Topology.ImplicitAtlas.VirtualComplex.Basic
 
 /-!
-# The partial comparison maps of the equivariant partial virtual complexes
+# The comparison maps of the equivariant virtual complexes
 
 Let `𝒮` be an `S¹`-equivariant structure on an implicit atlas with boundary `𝒜` of virtual
 dimension `d` on a space `X`, and let `π : X → X/S¹` be the quotient map, which is proper since
@@ -20,7 +24,10 @@ builds, for `I ⊆ J ⊆ B`, the map of K-presheaves on `X/S¹`
 `SymplecticGeometry.CircleEquivariantAtlas.partialComparison` from the equivariant partial virtual
 complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib's
 `TopCat.KPresheaf.pushforward`) of Tau Ceti's partial virtual complex
-`𝒜.partialVirtualComplex k d I hJB`.
+`𝒜.partialVirtualComplex k d I hJB`, and from these the comparison map
+`SymplecticGeometry.CircleEquivariantAtlas.comparison` of the relative equivariant virtual complex
+`𝒮.virtualComplex B k hΓ` to the pushforward of Tau Ceti's virtual complex
+`𝒜.virtualComplex k hΓ d B`.
 
 * **The circle pairs as pairs.** For a circle-invariant set `K ⊆ X`, the deformation circle pair
   functor of `K`, followed by the functor `CirclePair.forget`, is Tau Ceti's deformation pair
@@ -49,10 +56,21 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   `partialVirtualChainsComparison` and `deformationCirclePairArrow_forgetIso`; and so also with the
   interval arrows on both sides, which carry the same weight `|Γ_(J ∖ J')|⁻¹`
   (`partialVirtualComplexArrow_comp_partialComparison`).
+* **The comparison map of the totals.** The partial comparison maps form a map of interval
+  diagrams `partialComparisonDiagram`, from `partialVirtualDiagram` to the pushforward of Tau
+  Ceti's diagram of partial virtual complexes. Its map of flag totals
+  (`TopCat.KPresheaf.intervalDiagramTotalMap`) is formed at the truncation degree `d + m_B + 1` of
+  the equivariant total, one above Tau Ceti's `d + m_B`. Tau Ceti's partial complexes vanish above
+  `d + m_B`, so the totals formed at the two degrees agree
+  (`TopCat.KPresheaf.intervalDiagramTotalTruncIso`), and the total of the pushed-forward diagram is
+  the pushforward of the total (`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso`). Composing
+  the three gives `comparison`, with its component `comparison_app`; it commutes with the inclusions
+  of the top partial complexes `virtualComplexTopι` and Tau Ceti's
+  `TauCeti.ImplicitAtlas.Core.virtualComplexTopι` (`virtualComplexTopι_comp_comparison`).
 
-In cochain degree `d + m_B - n` it sends the invariant equivariant chains `C^{S¹}_{n-1}` to the
-invariant chains `C_n`, which Tau Ceti's partial complex has in that degree, as Pardon's comparison
-of the equivariant and the ordinary virtual cochains does.
+In cochain degree `d + m_B - n` the partial comparison map sends the invariant equivariant chains
+`C^{S¹}_{n-1}` to the invariant chains `C_n`, which Tau Ceti's partial complex has in that degree,
+as Pardon's comparison of the equivariant and the ordinary virtual cochains does.
 
 ## References
 
@@ -331,6 +349,128 @@ theorem partialVirtualComplexArrow_comp_partialComparison
   ext K : 2
   simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
     Linear.comp_smul]
+
+
+/-! ### The comparison map of the relative equivariant virtual complexes -/
+
+section VirtualComplex
+
+variable (B) (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
+
+/-- **The partial comparison maps as a map of interval diagrams**, for a finite set `B` of indices:
+on each interval `I ⊆ J` of subsets of `B`, the partial comparison map `partialComparison` from the
+equivariant partial virtual complex `R^{S¹}_IJ` to the pushforward along `π : X → X/S¹` of Tau
+Ceti's `R_IJ`. It is natural in the interval by
+`partialVirtualComplexArrow_comp_partialComparison`. -/
+def partialComparisonDiagram :
+    𝒮.partialVirtualDiagram B k hΓ ⟶
+      𝒜.partialVirtualDiagram k hΓ d B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X)) where
+  app x := 𝒮.partialComparison x.unop.fst.val x.unop.snd.property k
+  naturality _ _ _ := 𝒮.partialVirtualComplexArrow_comp_partialComparison _ k hΓ _ _ _
+
+theorem partialComparisonDiagram_app (x : (NonemptyInterval (Set.Iic B))ᵒᵖ) :
+    (𝒮.partialComparisonDiagram B k hΓ).app x =
+      𝒮.partialComparison x.unop.fst.val x.unop.snd.property k :=
+  (rfl)
+
+/-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
+complexes are concentrated in the cochain degrees `≤ d + m_B`, `m_B = dim E_B`, as Tau Ceti's
+`isStrictlySupported_invariantChainsFunctor_obj` says of its values. -/
+instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (((𝒜.partialVirtualDiagram k hΓ d B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj x).obj
+        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) :=
+  inferInstanceAs (((invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).obj
+    _).IsStrictlySupported (ComplexShape.embeddingUpIntLE _))
+
+/-- The values of the pushforward along `π : X → X/S¹` of Tau Ceti's diagram of partial virtual
+complexes are concentrated in the cochain degrees `≤ d + m_B + 1`, the truncation degree of the
+equivariant virtual complex. -/
+instance isStrictlyLE_partialVirtualDiagram_pushforward_obj_obj_add_one
+    (x : (NonemptyInterval (Set.Iic B))ᵒᵖ)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (((𝒜.partialVirtualDiagram k hΓ d B ⋙
+        TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj x).obj
+        K).IsStrictlyLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) :=
+  CochainComplex.isStrictlyLE_of_le _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ)) _ (by lia)
+
+/-- **The comparison map of the relative equivariant virtual complexes**, for a finite set `B` of
+indices (Pardon, Definition 8.4.2): the map of K-presheaves on `X/S¹` from the equivariant virtual
+cochains relative to the boundary `C_(S¹,vir)(− rel ∂; B)` (`virtualComplex`) to the pushforward
+along the proper quotient map `π : X → X/S¹` of Tau Ceti's virtual cochains `C_vir(− rel ∂; B)`
+(`TauCeti.ImplicitAtlas.Core.virtualComplex`). It is the map of flag totals
+(`TopCat.KPresheaf.intervalDiagramTotalMap`) induced by the partial comparison maps
+`partialComparisonDiagram`, at the truncation degree `d + m_B + 1` of the equivariant total,
+followed by the identification `TopCat.KPresheaf.intervalDiagramTotalTruncIso` with the total at
+Tau Ceti's degree `d + m_B`, which bounds Tau Ceti's partial complexes, and by the identification
+`TopCat.KPresheaf.intervalDiagramTotalPushforwardIso` of the total of the pushed-forward diagram
+with the pushforward of the total. -/
+def comparison :
+    𝒮.virtualComplex B k hΓ ⟶
+      (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+        (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).obj
+        (𝒜.virtualComplex k hΓ d B) :=
+  TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialComparisonDiagram B k hΓ) ≫
+    (TopCat.KPresheaf.intervalDiagramTotalTruncIso _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+      (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).hom ≫
+    (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _ _ _ _).hom
+
+theorem comparison_def :
+    𝒮.comparison B k hΓ =
+      TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialComparisonDiagram B k hΓ) ≫
+        (TopCat.KPresheaf.intervalDiagramTotalTruncIso _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).hom ≫
+        (TopCat.KPresheaf.intervalDiagramTotalPushforwardIso _ _ _ _).hom :=
+  (rfl)
+
+/-- The component of the comparison map at a compact set `K` of `X/S¹`: the map of extended totals
+induced by the partial comparison maps at `K`, followed by the identification
+`TauCeti.IntervalDiagram.totalExtendTruncIso` of the totals formed at `d + m_B + 1` and at
+`d + m_B`. -/
+theorem comparison_app
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    (𝒮.comparison B k hΓ).app K =
+      (TopCat.KPresheaf.intervalDiagramTotalMap _ (𝒮.partialComparisonDiagram B k hΓ)).app K ≫
+        (TopCat.KPresheaf.intervalDiagramTotalTruncIso _ (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)
+          (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).hom.app K := by
+  rw [comparison_def, NatTrans.comp_app, NatTrans.comp_app,
+    TopCat.KPresheaf.intervalDiagramTotalPushforwardIso_hom_app]
+  -- The identity is typed across the two readings of the value at `K`, which agree by definition,
+  -- so `rw` cannot remove it.
+  exact congrArg (_ ≫ ·) (Category.comp_id _)
+
+/-- **The comparison map commutes with the inclusions of the top partial complexes**: the inclusion
+`virtualComplexTopι` of `R^{S¹}_BB` into the equivariant virtual complex, followed by the
+comparison map, is the partial comparison map of `(B, B)` followed by the pushforward along
+`π : X → X/S¹` of Tau Ceti's inclusion `TauCeti.ImplicitAtlas.Core.virtualComplexTopι`. -/
+@[reassoc]
+theorem virtualComplexTopι_comp_comparison :
+    𝒮.virtualComplexTopι B k hΓ ≫ 𝒮.comparison B k hΓ =
+      𝒮.partialComparison B (subset_refl B) k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.ofHom ⟨Quotient.mk _, continuous_quotient_mk'⟩)
+          (MulAction.isProperMap_quotientMk_of_compactSpace (G := Circle) (X := X))).map
+          (𝒜.virtualComplexTopι k hΓ d B) := by
+  rw [virtualComplexTopι_def, comparison_def,
+    Core.virtualComplexTopι_eq_intervalDiagramTotalVertexι]
+  -- The vertex inclusion is typed through the value of `partialVirtualDiagram` at `[⊤, ⊤]`, which
+  -- is `R^{S¹}_BB` only by definition, so `rw` cannot rewrite after it; the squares of the vertex
+  -- inclusion with the three maps are pasted instead. The component of `partialComparisonDiagram`
+  -- at `[⊤, ⊤]` is, by definition, the partial comparison map of `(B, B)`.
+  exact (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalMap_assoc
+      _ _ _ _).trans
+    (congrArg (_ ≫ ·)
+      ((TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalTruncIso_hom_assoc
+        _ _ _ _ _).trans
+      (TopCat.KPresheaf.intervalDiagramTotalVertexι_comp_intervalDiagramTotalPushforwardIso_hom
+        _ _ _ _ _)))
+
+end VirtualComplex
 
 end CircleEquivariantAtlas
 

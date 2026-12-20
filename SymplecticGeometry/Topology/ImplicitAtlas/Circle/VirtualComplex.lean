@@ -12,7 +12,7 @@ public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import TauCeti.Topology.ImplicitAtlas.PartialComplex.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.IntervalDiagram
 import SymplecticGeometry.Algebra.Homology.Embedding.IsSupported
-import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
+public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 import TauCeti.Algebra.BigOperators.Finset.SDiff
 
 /-!
@@ -902,6 +902,13 @@ def virtualComplexTopι :
     𝒮.partialVirtualComplex B (subset_refl B) k ⟶ 𝒮.virtualComplex B k hΓ :=
   TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒮.partialVirtualDiagram B k hΓ)
     (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) ⊤
+
+variable (B) in
+theorem virtualComplexTopι_def :
+    𝒮.virtualComplexTopι B k hΓ =
+      TopCat.KPresheaf.intervalDiagramTotalVertexι (𝒮.partialVirtualDiagram B k hΓ)
+        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1) ⊤ :=
+  (rfl)
 
 /-- The component of the inclusion of the top equivariant partial complex at `K`. -/
 theorem virtualComplexTopι_app

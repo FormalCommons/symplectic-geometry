@@ -53,6 +53,13 @@ vertices in the restricted degree `k` it is the multiplication by `(p * (k + N))
 Koszul sign `(-1) ^ (p * k)` of the flip times the sign `(N * p).negOnePow` by which the tensor
 signs of `down ℕ` and `up ℤ` differ.
 
+Composing the isomorphisms for two degrees `N` and `N'` that both bound the values gives
+`TauCeti.IntervalDiagram.totalExtendTruncIso`, which identifies the extended flag totals formed
+at `N` and at `N'`. The two signs agree, since the cochain degree `q` is `N - k`, so that
+`k + N` has the parity of `q` whatever `N` is; so this isomorphism is the identity on the
+summands, which `πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom` checks for the
+one-vertex flags.
+
 ## Main definitions
 
 * `TauCeti.IntervalDiagram.flagFlipBicomplexFunctor`: the flipped and extended flag complex, as a
@@ -66,6 +73,8 @@ signs of `down ℕ` and `up ℤ` differ.
 * `TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso`: for finite `S` and values strictly
   supported in degrees `≤ N`, the extended flag total of the restricted diagram as the total
   complex of the flipped flag bicomplex.
+* `TauCeti.IntervalDiagram.totalExtendTruncIso`: for finite `S` and values strictly supported in
+  degrees `≤ N` and `≤ N'`, the extended flag totals formed at `N` and at `N'`, identified.
 
 ## Main results
 
@@ -83,6 +92,9 @@ signs of `down ℕ` and `up ℤ` differ.
 * `TauCeti.IntervalDiagram.flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom`,
   `TauCeti.IntervalDiagram.flagFlipBicomplexTotalIso_hom_naturality`: the isomorphism
   `flagFlipBicomplexTotalIso` on the summands, with its sign, and its naturality.
+* `TauCeti.IntervalDiagram.totalExtendTruncIso_hom_naturality`,
+  `TauCeti.IntervalDiagram.πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom`: the naturality
+  of `totalExtendTruncIso`, and its compatibility with the inclusions of one-vertex flags.
 
 ## References
 
@@ -501,6 +513,92 @@ lemma flagFlipBicomplexTotalIso_inv_naturality {A B : IntervalDiagram S (Cochain
           (embeddingUpIntLE N) := by
   rw [Iso.comp_inv_eq, Category.assoc, flagFlipBicomplexTotalIso_hom_naturality,
     Iso.inv_hom_id_assoc]
+
+/-! ### Changing the truncation degree -/
+
+variable (N' : ℤ) [∀ I, (A.obj I).IsStrictlyLE N']
+
+/-- **The flag total does not depend on the truncation degree.** When every value of `A` is
+strictly supported in degrees `≤ N` and in degrees `≤ N'`, the flag totals of the diagrams obtained
+by restricting the values of `A` along `embeddingUpIntLE N` and along `embeddingUpIntLE N'`,
+extended back to `ℤ`, are isomorphic: both are the total complex of the flipped flag bicomplex of
+`A` (`flagFlipBicomplexTotalIso`). The signs `(p * (k + N)).negOnePow` of the two isomorphisms
+agree, since `k + N = 2N - q` and `k' + N' = 2N' - q` have the parity of the cochain degree `q`,
+so the isomorphism carries the summand of each flag to the summand of the same flag without a
+sign; `πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom` states this for the one-vertex
+flags. -/
+def totalExtendTruncIso :
+    (total (A ⋙ (embeddingUpIntLE N).restrictionFunctor C)).extend (embeddingUpIntLE N) ≅
+      (total (A ⋙ (embeddingUpIntLE N').restrictionFunctor C)).extend (embeddingUpIntLE N') :=
+  flagFlipBicomplexTotalIso A N ≪≫ (flagFlipBicomplexTotalIso A N').symm
+
+lemma totalExtendTruncIso_hom :
+    (totalExtendTruncIso A N N').hom =
+      (flagFlipBicomplexTotalIso A N).hom ≫ (flagFlipBicomplexTotalIso A N').inv :=
+  (rfl)
+
+/-- The isomorphism `totalExtendTruncIso` is natural in the interval diagram. -/
+@[reassoc]
+lemma totalExtendTruncIso_hom_naturality {B : IntervalDiagram S (CochainComplex C ℤ)}
+    (α : A ⟶ B) [∀ I, (B.obj I).IsStrictlyLE N] [∀ I, (B.obj I).IsStrictlyLE N'] :
+    HomologicalComplex.extendMap
+        (totalMap (Functor.whiskerRight α ((embeddingUpIntLE N).restrictionFunctor C)))
+        (embeddingUpIntLE N) ≫ (totalExtendTruncIso B N N').hom =
+      (totalExtendTruncIso A N N').hom ≫
+        HomologicalComplex.extendMap
+          (totalMap (Functor.whiskerRight α ((embeddingUpIntLE N').restrictionFunctor C)))
+          (embeddingUpIntLE N') := by
+  rw [totalExtendTruncIso_hom, totalExtendTruncIso_hom,
+    flagFlipBicomplexTotalIso_hom_naturality_assoc, Category.assoc,
+    flagFlipBicomplexTotalIso_inv_naturality]
+
+omit [∀ I, (A.obj I).IsStrictlyLE N'] in
+/-- In the cochain degree `q = N - k`, the inclusion of `A[m, m]` in the extended flag total,
+followed by `flagFlipBicomplexTotalIso`, is the inclusion of the summand of the one-vertex flag
+`m` in the total of the flipped flag bicomplex; it does not depend on `N`. -/
+private lemma πStupidTrunc_extendMap_vertexι_flagFlipBicomplexTotalIso_hom_f (m : S) {k : ℕ}
+    {q : ℤ} (hq : (embeddingUpIntLE N).f k = q) :
+    ((A.obj (op (NonemptyInterval.pure m))).πStupidTrunc (embeddingUpIntLE N) ≫
+        HomologicalComplex.extendMap (vertexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) m)
+          (embeddingUpIntLE N) ≫ (flagFlipBicomplexTotalIso A N).hom).f q =
+      (A.map (homOfLE (flagInterval_singleton_toLinearExtension m).le).op).f q ≫
+        A.flagFlipBicomplexι (IsFlag.singleton (toLinearExtension m)) (card_singleton _) q ≫
+        (flagFlipBicomplex A).ιTotal (up ℤ) q (-((0 : ℕ) : ℤ)) q (by simp) := by
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, HomologicalComplex.πStupidTrunc_f,
+    HomologicalComplex.πStupidTruncf_eq' _ _ hq, HomologicalComplex.extendMap_f _ _ hq]
+  simp only [Category.assoc, Functor.comp_obj, Embedding.restrictionFunctor_obj,
+    Iso.inv_hom_id_assoc]
+  rw [vertexι_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+    flagComplexι_ιTotal_flagFlipBicomplexTotalIso_hom A N (hkn := by simp) (hq := hq) (hn := hq)]
+  subst hq
+  simp [HomologicalComplex.restrictionXIso]
+
+/-- The isomorphism `totalExtendTruncIso` commutes with the inclusions of the value `A[m, m]` on a
+one-point interval in the extended flag totals: in either truncation degree, that inclusion is the
+projection onto the stupid truncation followed by the extension of `vertexι`. -/
+@[reassoc]
+lemma πStupidTrunc_extendMap_vertexι_totalExtendTruncIso_hom (m : S) :
+    (A.obj (op (NonemptyInterval.pure m))).πStupidTrunc (embeddingUpIntLE N) ≫
+        HomologicalComplex.extendMap (vertexι (A ⋙ (embeddingUpIntLE N).restrictionFunctor C) m)
+          (embeddingUpIntLE N) ≫ (totalExtendTruncIso A N N').hom =
+      (A.obj (op (NonemptyInterval.pure m))).πStupidTrunc (embeddingUpIntLE N') ≫
+        HomologicalComplex.extendMap (vertexι (A ⋙ (embeddingUpIntLE N').restrictionFunctor C) m)
+          (embeddingUpIntLE N') := by
+  rw [totalExtendTruncIso_hom]
+  simp only [← Category.assoc]
+  rw [Iso.comp_inv_eq]
+  simp only [Category.assoc]
+  ext q
+  by_cases hq : q ≤ N ∧ q ≤ N'
+  · rw [πStupidTrunc_extendMap_vertexι_flagFlipBicomplexTotalIso_hom_f A N m
+        (k := (N - q).toNat) (by simp; omega),
+      πStupidTrunc_extendMap_vertexι_flagFlipBicomplexTotalIso_hom_f A N' m
+        (k := (N' - q).toNat) (by simp; omega)]
+  · refine IsZero.eq_of_src ?_ _ _
+    rcases not_and_or.1 hq with hq | hq
+    · exact CochainComplex.isZero_of_isStrictlyLE _ N q (by omega)
+    · exact CochainComplex.isZero_of_isStrictlyLE _ N' q (by omega)
+
 
 end Total
 
