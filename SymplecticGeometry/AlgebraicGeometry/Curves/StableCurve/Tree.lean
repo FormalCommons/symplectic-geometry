@@ -651,6 +651,7 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
 
 /-- The flag point on the first end of a node toward its second end is the point of the node on
 the first end. -/
+@[simp]
 theorem flagPointToward_data_fst_data_snd (f : C.Flag) :
     C.flagPointToward (C.data.fst f) (C.data.snd f) = (fstPoint C.data f).2 := by
   have hs : (serreGraph C.data).src (f, false) = C.data.fst f := by
@@ -663,6 +664,7 @@ theorem flagPointToward_data_fst_data_snd (f : C.Flag) :
 
 /-- The flag point on the second end of a node toward its first end is the point of the node on
 the second end. -/
+@[simp]
 theorem flagPointToward_data_snd_data_fst (f : C.Flag) :
     C.flagPointToward (C.data.snd f) (C.data.fst f) = (sndPoint C.data f).2 := by
   have hs : (serreGraph C.data).src (f, true) = C.data.snd f := by

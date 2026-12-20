@@ -115,12 +115,8 @@ over `x`. At a node both points over it give the same value, so this is well def
 of a label `i` it is the projection `C.pointToward v i` of that mark
 (`pointTowardPoint_mk_marking_point`). -/
 def pointTowardPoint (v : C.V) : GluedCurve C.data → OnePoint ℂ :=
-  Quotient.lift (fun p ↦ if p.1 = v then p.2 else C.flagPointToward v p.1) fun p p' h ↦ by
-    obtain rfl | h := (gluedRel_def _ _ _).1 ((gluedRelSetoid_r _ _ _).1 h)
-    · rfl
-    obtain ⟨f, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := (flagRel_def _ _ _).1 h
-    · exact ite_fstPoint_eq_ite_sndPoint v f
-    · exact (ite_fstPoint_eq_ite_sndPoint v f).symm
+  GluedCurve.lift C.data (fun p ↦ if p.1 = v then p.2 else C.flagPointToward v p.1)
+    (ite_fstPoint_eq_ite_sndPoint v)
 
 /-- The projection of the image of a point `p` of the normalization onto a component `v`: the
 position `p.2` when `p` lies on `v`, and otherwise the flag point on `v` toward the component of
@@ -128,7 +124,7 @@ position `p.2` when `p` lies on `v`, and otherwise the flag point on `v` toward 
 theorem pointTowardPoint_mk (v : C.V) (p : Σ _ : C.V, OnePoint ℂ) :
     C.pointTowardPoint v (Quotient.mk _ p) =
       if p.1 = v then p.2 else C.flagPointToward v p.1 :=
-  (rfl)
+  GluedCurve.lift_mk _ _ _ p
 
 /-- The projection onto `v` of the image of a point `z` of `v` is `z`. -/
 @[simp]
@@ -161,11 +157,16 @@ theorem pointTowardPoint_nodeOfFlag_snd (f : C.Flag) :
   rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_self]
 
 /-- The projection of the node of `f` onto a component other than its first end is the flag point
-on it toward the first end; for a component other than both ends, this is also the flag point
-toward the second end (`flagPointToward_data_snd_of_ne`). -/
-theorem pointTowardPoint_nodeOfFlag_of_ne {v : C.V} {f : C.Flag} (h : v ≠ C.data.fst f) :
+on it toward the first end. -/
+theorem pointTowardPoint_nodeOfFlag_of_ne_fst {v : C.V} {f : C.Flag} (h : v ≠ C.data.fst f) :
     C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.fst f) := by
   rw [← mk_fstPoint, fstPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
+
+/-- The projection of the node of `f` onto a component other than its second end is the flag point
+on it toward the second end. -/
+theorem pointTowardPoint_nodeOfFlag_of_ne_snd {v : C.V} {f : C.Flag} (h : v ≠ C.data.snd f) :
+    C.pointTowardPoint v (nodeOfFlag C.data f) = C.flagPointToward v (C.data.snd f) := by
+  rw [← mk_sndPoint, sndPoint_def, pointTowardPoint_mk_of_ne _ (Ne.symm h)]
 
 /-- **A component on which to read the cross ratios with the new mark.** For a quadruple `q` of
 labels of `C.addMark x` that has `none` at the position `k`, there is a component `v` of `C` on
@@ -269,7 +270,7 @@ theorem exists_pointToward_addMark (x : GluedCurve C.data) :
     by_cases hv : v = C.data.fst f
     · subst hv
       rw [pointToward_bubbleNode_some_fst_none, pointTowardPoint_nodeOfFlag_fst]
-    · rw [pointToward_bubbleNode_some_none_of_ne hv, pointTowardPoint_nodeOfFlag_of_ne C hv]
+    · rw [pointToward_bubbleNode_some_none_of_ne hv, pointTowardPoint_nodeOfFlag_of_ne_fst C hv]
   · rw [addMark_mk_marking_point]
     exact ⟨C.bubbleMarkComponent i, fun v ↦ ⟨by rw [pointToward_bubbleMarkComponent_none,
       pointTowardPoint_mk_marking_point], pointToward_bubbleMarkComponent_some C i v⟩⟩
