@@ -106,7 +106,6 @@ theorem HasLeftTrivializedDerivOn.sliceOperator_apply_eq_zero_of_smul_eq {x : M}
     {v : ℝ → E'} {t : ℝ} (hs : s ∈ 𝓝 t) {w : S} (hv : HasDerivAt v (w : TangentSpace I' x) t)
     (hvt : v t ∈ e.chart.target) {q : M} (hq : ∀ u ∈ s, k u • e.chart.symm (v u) = q) :
     sliceOperator IC Gc e S (v t) (ζ t, -w) = 0 := by
-  have : LieGroup IC 1 Gc := LieGroup.of_le (n := ∞) (by norm_num)
   -- The derivative of `u ↦ e.symm (v u)` at `t`.
   have hy := ((e.mdifferentiableAt_chart_symm hvt).hasMFDerivAt.comp t
     (hasMFDerivAt_iff_hasFDerivAt.2 hv.hasFDerivAt)).hasMFDerivWithinAt (s := s)
@@ -221,7 +220,6 @@ theorem eventually_exists_isotropy_of_inv_smul_eq_smul_chart_symm
         e.chart.symm (v t) = ((h t₀)⁻¹ * (g t₀)⁻¹ * g t * h t)⁻¹ • e.chart.symm (v t₀) ∧
         HasDerivAt v (-(isotropyLinearization I' x (ξ t) (v t) +
           (J.toEndomorphism x ∘L isotropyLinearization I' x (η t) : E' →L[ℝ] E') (v t))) t := by
-  have : LieGroup IC 1 Gc := LieGroup.of_le (n := ∞) (by norm_num)
   set 𝔥 := (InfinitesimalAction.fundamental I G I' M).isotropy x
   -- For all times after some `T`, the curves are differentiable, `v` lies in `S`, and `v t` is
   -- close enough to `0` for `eventually_exists_isotropy_of_smul_eq`.
