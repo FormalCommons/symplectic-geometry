@@ -37,11 +37,16 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
 ## Main definitions and results
 
 * `SymplecticGeometry.CollarChartData`: a local collar of `B` in `Y` at `p` and a chart of `M`
-  whose compact set contains `p` and the point of the collar at depth `1 / 2`.
+  whose compact set contains the image of the collar segment from `p` to the point at depth
+  `1 / 2`.
 * `SymplecticGeometry.CollarChartData.segment`: the collar segment from `p` to the point at
   depth `1 / 2`, as a subset of `M`, with `mem_segment_iff`, `preimage_val_segment` (its
   preimage in `Y` is `TauCeti.IsCollar.collarSegment`) and `isCompact_segment`;
-  `SymplecticGeometry.CollarChartData.inter_segment_subset`: it meets `B` only in `p`.
+  `SymplecticGeometry.CollarChartData.inter_segment_subset`: it meets `B` only in `p`;
+  `SymplecticGeometry.CollarChartData.segment_subset_symm_image`: it lies in the chart preimage
+  of the compact set.
+* `SymplecticGeometry.CollarChartData.segmentPath`: a path from the point at depth `1 / 2` to `p`
+  that runs in the collar segment (`segmentPath_mem_segment`).
 * `SymplecticGeometry.CollarChartData.acyclic_singularChainComplex_compl_preimage_val_segment`:
   the relative chains of `(Y, Y ∖ c.segment)` are acyclic, as the local homology of `Y` along the
   collar segment vanishes. The connecting morphism of the triple
@@ -59,6 +64,11 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
   `SymplecticGeometry.CollarChartData.localHomologyIso_inv_coefficient_naturality`: its
   naturality in the coefficients.
+* `CollarChartData.localHomologyRestriction_segment_comp_localHomologyChartIso_hom`:
+  the chart comparison from `q` to `p`, the last step of `localHomologyIso`, agrees with the
+  restrictions from the local homology of `M` along the collar segment, for any coefficients
+  (`TauCeti.localHomologyRestriction_comp_localHomologyChartIso_hom_of_path` along
+  `segmentPath`).
 
 ## References
 
@@ -83,8 +93,8 @@ a local collar `collar` of a part `domain` of the preimage of `B` in the subspac
 at the point `base` over `p` and a neighbourhood of it in that preimage, whose segment from `p`
 to the point at depth `1 / 2` meets that preimage only in `p`, with `Y` a neighbourhood in `M`
 of the point at depth `1 / 2`; and a chart of `M` into `E` with a compact set `compactSet` in its
-target that contains the values of `p` and of the point at depth `1 / 2` and is star-convex about
-both. -/
+target whose preimage under the chart contains that segment, and which is star-convex about the
+values of `p` and of the point at depth `1 / 2`. -/
 structure CollarChartData (Y B : Set M) (p : M) (E : Type w) [NormedAddCommGroup E]
     [NormedSpace ℝ E] where
   /-- The boundary `B` lies in `Y`. -/
@@ -109,11 +119,11 @@ structure CollarChartData (Y B : Set M) (p : M) (E : Type w) [NormedAddCommGroup
   compactSet : Set E
   isCompact_compactSet : IsCompact compactSet
   compactSet_subset_target : compactSet ⊆ chart.target
-  mem_source : p ∈ chart.source
-  mem_compactSet : chart p ∈ compactSet
+  /-- The collar segment from `p` to the point at depth `1 / 2` lies in the preimage of
+  `compactSet` under the chart. -/
+  image_collarSegment_subset :
+    Subtype.val '' IsCollar.collarSegment collar base ⊆ chart.symm '' compactSet
   starConvex : StarConvex ℝ (chart p) compactSet
-  mem_source_collar : ((collar (base, CollarModel.half) : Y) : M) ∈ chart.source
-  mem_compactSet_collar : chart ((collar (base, CollarModel.half) : Y) : M) ∈ compactSet
   starConvex_collar :
     StarConvex ℝ (chart ((collar (base, CollarModel.half) : Y) : M)) compactSet
 
@@ -189,6 +199,57 @@ lemma mem_segment : p ∈ c.segment := by
 lemma collar_half_mem_segment : ((c.collar (c.base, CollarModel.half) : Y) : M) ∈ c.segment := by
   rw [segment_def]
   exact mem_image_of_mem _ (IsCollar.apply_half_mem_collarSegment c.collar c.base)
+
+/-- The collar segment lies in the preimage of the compact set under the chart. -/
+lemma segment_subset_symm_image : c.segment ⊆ c.chart.symm '' c.compactSet := by
+  rw [segment_def]
+  exact c.image_collarSegment_subset
+
+/-- The collar segment lies in the source of the chart, and the chart sends it into the compact
+set. -/
+lemma segment_subset_source_inter_preimage :
+    c.segment ⊆ c.chart.source ∩ c.chart ⁻¹' c.compactSet := by
+  rw [← c.chart.symm_image_eq_source_inter_preimage c.compactSet_subset_target]
+  exact c.segment_subset_symm_image
+
+/-- The point `p` lies in the source of the chart. -/
+lemma mem_source : p ∈ c.chart.source :=
+  (c.segment_subset_source_inter_preimage c.mem_segment).1
+
+/-- The chart sends `p` into the compact set. -/
+lemma mem_compactSet : c.chart p ∈ c.compactSet :=
+  (c.segment_subset_source_inter_preimage c.mem_segment).2
+
+/-- The point of the collar at depth `1 / 2` lies in the source of the chart. -/
+lemma mem_source_collar : ((c.collar (c.base, CollarModel.half) : Y) : M) ∈ c.chart.source :=
+  (c.segment_subset_source_inter_preimage c.collar_half_mem_segment).1
+
+/-- The chart sends the point of the collar at depth `1 / 2` into the compact set. -/
+lemma mem_compactSet_collar :
+    c.chart ((c.collar (c.base, CollarModel.half) : Y) : M) ∈ c.compactSet :=
+  (c.segment_subset_source_inter_preimage c.collar_half_mem_segment).2
+
+/-- The path along the collar segment from the point at depth `1 / 2` down to `p`: at time `s` it
+is the point of the collar over `p` at depth `(1 - s) / 2`. -/
+def segmentPath : Path ((c.collar (c.base, CollarModel.half) : Y) : M) p where
+  toFun s := c.collar (c.base,
+    ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩)
+  continuous_toFun := continuous_subtypeVal.comp <| c.isCollar.isOpenEmbedding.continuous.comp <|
+    continuous_const.prodMk <| by fun_prop
+  source' := congrArg (fun t ↦ ((c.collar (c.base, t) : Y) : M)) (Subtype.ext (by simp))
+  target' := by
+    simp only [Icc.coe_one, sub_self, zero_div]
+    exact (congrArg Subtype.val (c.isCollar.apply_zero c.base)).trans c.coe_base
+
+lemma segmentPath_apply (s : unitInterval) :
+    c.segmentPath s = c.collar (c.base,
+      ⟨(1 - s) / 2, by linarith [unitInterval.le_one s], by linarith [unitInterval.nonneg s]⟩) :=
+  (rfl)
+
+/-- The path along the collar segment runs in the collar segment. -/
+lemma segmentPath_mem_segment (s : unitInterval) : c.segmentPath s ∈ c.segment := by
+  rw [segmentPath_apply, mem_segment_iff]
+  exact ⟨_, by linarith [unitInterval.nonneg s], rfl⟩
 
 /-- The collar segment meets the boundary `B` only in `p`. -/
 lemma inter_segment_subset : B ∩ c.segment ⊆ {p} := by
@@ -344,6 +405,23 @@ theorem localHomologyIso_inv_coefficient_naturality {R R' : A} (ψ : R ⟶ R') (
       TopPair.singularHomologyCoefficientMap ψ _ (k + 1) ≫ (c.localHomologyIso R' k).inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv,
     localHomologyIso_hom_coefficient_naturality]
+
+/-- **The chart comparison agrees with restriction along the collar segment.** The restriction
+`Hₖ(M, M ∖ c.segment) ⟶ Hₖ(M, M ∖ {q})` to the point `q` of the collar at depth `1 / 2`, followed
+by the chart comparison from `q` to `p`, the last step of
+`SymplecticGeometry.CollarChartData.localHomologyIso`, is the restriction
+`Hₖ(M, M ∖ c.segment) ⟶ Hₖ(M, M ∖ {p})`, in every degree `k`. -/
+@[reassoc]
+theorem localHomologyRestriction_segment_comp_localHomologyChartIso_hom (k : ℕ) :
+    localHomologyRestriction R (singleton_subset_iff.2 c.collar_half_mem_segment) k ≫
+        (localHomologyChartIso R c.chart c.isCompact_compactSet c.compactSet_subset_target
+          c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar c.mem_source
+          c.mem_compactSet c.starConvex k).hom =
+      localHomologyRestriction R (singleton_subset_iff.2 c.mem_segment) k :=
+  localHomologyRestriction_comp_localHomologyChartIso_hom_of_path R c.chart c.isCompact_compactSet
+    c.compactSet_subset_target c.mem_source_collar c.mem_compactSet_collar c.starConvex_collar
+    c.mem_source c.mem_compactSet c.starConvex c.segmentPath c.segmentPath_mem_segment
+    (fun s ↦ c.segment_subset_symm_image (c.segmentPath_mem_segment s)) k
 
 end CollarChartData
 
