@@ -51,15 +51,6 @@ namespace Stratum
 
 variable {t : Triple P}
 
-/-- A stratum that does not keep every vertex of `t.σ` misses an interior vertex. -/
-private lemma exists_not_mem_vertices (s : Stratum t) (hℓ : s.ℓ < t.n) :
-    ∃ v : Fin (t.n + 1), v ∉ s.vertices := by
-  by_contra! hv
-  have : Function.Surjective s.j := fun v ↦ (mem_vertices s).1 (hv v)
-  have := Fintype.card_le_of_surjective _ this
-  rw [Fintype.card_fin, Fintype.card_fin] at this
-  omega
-
 /-- Below a stratum `s` of `t` with a single factor lies, for each stratum `s'` of that factor, a
 stratum of `t` with the same factors as `s'`. The factor is given as `u'` with an equation, so
 that the statement can be used where it is only equal to `s.factor i`. -/
@@ -70,11 +61,9 @@ theorem exists_le_factors_eq_of_m_eq_one (s : Stratum t) (hm : s.m = 1) (i : Fin
   induction d using Nat.strong_induction_on generalizing t with
   | _ d ih =>
   rcases Nat.lt_or_ge s.ℓ t.n with hℓ | hℓ
-  · obtain ⟨v, hv⟩ := s.exists_not_mem_vertices hℓ
-    have h₀ : 0 < (v : ℕ) := Nat.pos_of_ne_zero fun h ↦
-      hv (by rw [show v = 0 from Fin.ext h]; exact zero_mem_vertices s)
-    have h₁ : (v : ℕ) < t.n := lt_of_le_of_ne (Nat.lt_succ_iff.1 v.isLt) fun h ↦
-      hv (by rw [show v = Fin.last t.n from Fin.ext h]; exact last_mem_vertices s)
+  · obtain ⟨v, hv⟩ := s.exists_notMem_vertices_of_ℓ_lt hℓ
+    have h₀ : 0 < (v : ℕ) := Fin.pos_iff_ne_zero.2 (s.ne_zero_of_notMem_vertices hv)
+    have h₁ : (v : ℕ) < t.n := Fin.val_lt_last (s.ne_last_of_notMem_vertices hv)
     have hf := Triple.isFace_face t v h₀ h₁
     obtain ⟨s₀, rfl⟩ := (exists_face_eq_iff hf s).2 fun x hx ↦
       hv ((mem_vertices _).2 ⟨x, Fin.ext hx⟩)
