@@ -5,7 +5,6 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.VectorBundle.Complex.RestrictScalars
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Basic
 
 /-!
@@ -29,7 +28,7 @@ of the family then run out of time.
 public section
 
 open MeasureTheory Bundle
-open scoped Manifold ContDiff ENNReal VectorBundle.ComplexToReal
+open scoped Manifold ContDiff ENNReal
 
 namespace TauCeti
 

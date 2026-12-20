@@ -17,7 +17,7 @@ public import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneF
 public import Mathlib.Analysis.Normed.Operator.Fredholm.Basic
 public import TauCeti.Geometry.Manifold.VectorBundle.Section.Support
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.CauchyRiemann.SmoothCokernel
-import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneFormDensity
+import SymplecticGeometry.Geometry.Manifold.VectorBundle.Sobolev.ZeroOneForm.Density
 import SymplecticGeometry.Analysis.Normed.Operator.Fredholm
 import SymplecticGeometry.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Symplectic.StableMap.LinearizedOperator
