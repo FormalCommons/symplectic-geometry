@@ -299,7 +299,8 @@ theorem prod_symm (f : PLHomeomorph s s') (g : PLHomeomorph t t') :
 -- `prod_trans` does for the products themselves; with `self_trans_symm`, `symm_trans_self` and
 -- `coe_refl` this closes the round trips such as `(f.prod g).symm (f.prod g p) = p`, for any
 -- choice of inverted factors, and with the `*_cancel_right` lemmas the nested ones, such as
--- `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`.
+-- `(f'.prod g').symm (f'.prod g' (f.prod g p)) = f.prod g p`. `prodMap_comp_prodMap` does the same
+-- for composites as functions, such as `⇑(f.prod g).symm ∘ ⇑(f.prod g) = id`.
 
 /-- Applying two products of piecewise-linear homeomorphisms in turn is applying the product of
 the composites. -/
@@ -310,6 +311,16 @@ theorem prodMap_apply_prodMap_apply {M'' : Type w'} {N''' : Type u''} [Topologic
     (g' : PLHomeomorph t' t'') (p : M × N) :
     Prod.map f' g' (Prod.map f g p) = Prod.map (f.trans f') (g.trans g') p := by
   rw [coe_trans, coe_trans, Prod.map_map]
+
+/-- The composite of two products of piecewise-linear homeomorphisms, as functions, is the product
+of the composites, as `Prod.map_comp_map` says for any maps. -/
+@[simp]
+theorem prodMap_comp_prodMap {M'' : Type w'} {N''' : Type u''} [TopologicalSpace M'']
+    [TopologicalSpace N'''] {s'' : OrderedTriangulation M''} {t'' : OrderedTriangulation N'''}
+    (f : PLHomeomorph s s') (g : PLHomeomorph t t') (f' : PLHomeomorph s' s'')
+    (g' : PLHomeomorph t' t'') :
+    Prod.map ⇑f' ⇑g' ∘ Prod.map ⇑f ⇑g = Prod.map ⇑(f.trans f') ⇑(g.trans g') := by
+  rw [coe_trans, coe_trans, Prod.map_comp_map]
 
 @[simp]
 theorem refl_prod_refl (s : OrderedTriangulation M) (t : OrderedTriangulation N) :

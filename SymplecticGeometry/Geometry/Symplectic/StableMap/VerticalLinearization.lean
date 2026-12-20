@@ -33,9 +33,13 @@ parameter direction.
   (`SymplecticGeometry.StableMap.IsRealizedAt.contMDiff_tangentBundle`), as the variation of a
   smooth family is (`SymplecticGeometry.StableMap.IsSmoothFamily.contMDiff_variation`). When `M`
   is σ-compact, Hausdorff, boundaryless and modelled on a finite-dimensional space, the realized
-  pairs are also closed under sums (`SymplecticGeometry.StableMap.IsRealizedAt.add`): the sum is
-  realized by following, from each `u₀ z`, a curve with initial velocity the sum of the two vector
-  fields at `z`, given by `SymplecticGeometry.exists_contMDiff_tangentBundle_curves`.
+  pairs are exactly the pairs whose vector field is smooth on each component and agrees at the
+  two points of each node, at a map `u₀` that respects the nodes
+  (`SymplecticGeometry.StableMap.isRealizedAt_of_contMDiff`,
+  `SymplecticGeometry.StableMap.isRealizedAt_iff_contMDiff`): such a pair is realized by
+  following, from each `u₀ z`, a curve with initial velocity the vector field at `z`, given by
+  `SymplecticGeometry.exists_contMDiff_tangentBundle_curves`. So the realized pairs are closed
+  under sums (`SymplecticGeometry.StableMap.IsRealizedAt.add`).
 * `SymplecticGeometry.StableMap.linearizationMap d η u₀ e₀ V hV`: for a submodule `V` of pairs
   each of which is realized (`hV`), the linear map from `V` to sections along `u₀` that sends a
   pair to the vertical linearization along any family that realizes it
@@ -185,6 +189,46 @@ theorem IsRealizedAt.contMDiff_tangentBundle [IsManifold I 1 M]
   obtain ⟨u, e, rfl, -, hu, -, -, hξ, -⟩ := isRealizedAt_iff.1 hp
   simpa only [hξ] using hu.contMDiff_variation i
 
+/-- **Smooth vector fields that agree at the nodes are realized.** On a σ-compact Hausdorff
+boundaryless smooth manifold `M` modelled on a finite-dimensional space, let `u₀` take equal
+values at the two points of each node, and let `ξ` be a vector field along `u₀` that is smooth
+on each component, as a map to the tangent bundle, and agrees at the two points of each node.
+Then `(ξ, ė)` is realized at `(u₀, e₀)` for every `ė`: by the family
+`t ↦ (z ↦ F (t, ξ z), e₀ + t • ė)`, where `F (t, v)` is a curve through the base point of `v`
+with velocity `v` (`SymplecticGeometry.exists_contMDiff_tangentBundle_curves`). -/
+theorem isRealizedAt_of_contMDiff [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold I ∞ M]
+    [T2Space M] [SigmaCompactSpace M] {d : NodalGluing.FlagPairData ι Flag C}
+    {u₀ : (Σ i, C i) → M}
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) (e₀ : E)
+    {p : (∀ w, TangentSpace I (u₀ w)) × E}
+    (hs : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u₀ ⟨i, y⟩, p.1 ⟨i, y⟩⟩ : TangentBundle I M))
+    (hsn : ∀ f, p.1 (NodalGluing.fstPoint d f) = p.1 (NodalGluing.sndPoint d f)) :
+    IsRealizedAt I d u₀ e₀ p := by
+  obtain ⟨F, hF, hF0, hF1⟩ := exists_contMDiff_tangentBundle_curves (I := I) (M := M)
+  refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u₀ z, p.1 z⟩), fun t ↦ e₀ + t • p.2,
+    funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
+    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
+    fun z ↦ (variation_apply _ z).trans (hF1 _), ?_⟩
+  · exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn f) (heq_of_eq (hsn f)))
+  · exact (((hasDerivAt_id (0 : ℝ)).smul_const p.2).const_add e₀).deriv.trans (one_smul _ _)
+
+/-- **Realized pairs are the smooth vector fields that agree at the nodes.** On a σ-compact
+Hausdorff boundaryless smooth manifold `M` modelled on a finite-dimensional space, at a map `u₀`
+that takes equal values at the two points of each node, a pair `(ξ, ė)` is realized at
+`(u₀, e₀)` if and only if `ξ` is smooth on each component, as a map to the tangent bundle, and
+agrees at the two points of each node. -/
+theorem isRealizedAt_iff_contMDiff [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold I ∞ M]
+    [T2Space M] [SigmaCompactSpace M] [∀ i, IsManifold 𝓘(ℝ, ℂ) 1 (C i)]
+    {d : NodalGluing.FlagPairData ι Flag C} {u₀ : (Σ i, C i) → M}
+    (hn : ∀ f, u₀ (NodalGluing.fstPoint d f) = u₀ (NodalGluing.sndPoint d f)) {e₀ : E}
+    {p : (∀ w, TangentSpace I (u₀ w)) × E} :
+    IsRealizedAt I d u₀ e₀ p ↔ (∀ i, ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
+      (⟨u₀ ⟨i, y⟩, p.1 ⟨i, y⟩⟩ : TangentBundle I M)) ∧
+      ∀ f, p.1 (NodalGluing.fstPoint d f) = p.1 (NodalGluing.sndPoint d f) :=
+  ⟨fun hp ↦ ⟨hp.contMDiff_tangentBundle, hp.fst_fstPoint⟩,
+    fun h ↦ isRealizedAt_of_contMDiff hn e₀ h.1 h.2⟩
+
 /-- **The realized pairs are closed under sums.** On a σ-compact Hausdorff boundaryless smooth
 manifold `M` modelled on a finite-dimensional space, if `p` and `q` are realized at `(u₀, e₀)`,
 so is `p + q`. -/
@@ -194,22 +238,10 @@ theorem IsRealizedAt.add [FiniteDimensional ℝ E'] [I.Boundaryless] [IsManifold
     {p q : (∀ w, TangentSpace I (u₀ w)) × E} (hp : IsRealizedAt I d u₀ e₀ p)
     (hq : IsRealizedAt I d u₀ e₀ q) :
     IsRealizedAt I d u₀ e₀ (p + q) := by
-  -- `F (t, v)` is a curve through the base point of `v` with velocity `v`; the sum is realized by
-  -- `t ↦ (z ↦ F (t, (u₀ z, p.1 z + q.1 z)), e₀ + t • (p.2 + q.2))`, which respects the nodes as
-  -- `u₀` and `p.1 + q.1` take equal values at the two points of each node
-  obtain ⟨F, hF, hF0, hF1⟩ := exists_contMDiff_tangentBundle_curves (I := I) (M := M)
   obtain ⟨u, -, rfl, -, -, -, hn, -, -⟩ := isRealizedAt_iff.1 hp
-  have hs : ∀ i, ContMDiff 𝓘(ℝ, ℂ) I.tangent ∞ fun y : C i ↦
-      (⟨u 0 ⟨i, y⟩, (p + q).1 ⟨i, y⟩⟩ : TangentBundle I M) := fun i ↦
-    (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i)
-  refine isRealizedAt_iff.2 ⟨fun t z ↦ F (t, ⟨u 0 z, (p + q).1 z⟩), fun t ↦ e₀ + t • (p + q).2,
-    funext fun z ↦ hF0 _, by simp, isSmoothFamily_iff.2 fun i ↦ hF.comp (contMDiff_fst.prodMk
-    ((hs i).comp contMDiff_snd)), by fun_prop, fun t f ↦ ?_,
-    fun z ↦ (variation_apply _ z).trans (hF1 _), ?_⟩
-  · have hξ : (p + q).1 (NodalGluing.fstPoint d f) = (p + q).1 (NodalGluing.sndPoint d f) :=
-      congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
-    exact congrArg (fun v ↦ F (t, v)) (Bundle.TotalSpace.ext (hn 0 f) (heq_of_eq hξ))
-  · exact (((hasDerivAt_id (0 : ℝ)).smul_const (p + q).2).const_add e₀).deriv.trans (one_smul _ _)
+  exact isRealizedAt_of_contMDiff (hn 0) e₀
+    (fun i ↦ (hp.contMDiff_tangentBundle i).add_sectionAlong (hq.contMDiff_tangentBundle i))
+    fun f ↦ congrArg₂ (· + ·) (hp.fst_fstPoint f) (hq.fst_fstPoint f)
 
 variable (I) in
 /-- The **submodule of realized pairs** at `(u₀, e₀)` for the nodes `d`: the span of the pairs

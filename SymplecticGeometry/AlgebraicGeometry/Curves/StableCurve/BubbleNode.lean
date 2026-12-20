@@ -50,8 +50,9 @@ In particular the cross ratios of the old marks do not change.
 ## Main results
 
 * `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_some`,
-  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_none`: the special
-  points of the components.
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_bubbleNodeMarking_none`,
+  `SymplecticGeometry.StableCurve.TreeCurve.specialPoints_reindex_bubbleNodeMarking_some`: the
+  special points of the components, also once the new mark is forgotten.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_bubbleNode_iff`,
   `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleNode`: inserting the new sphere at a
   node keeps stability.
@@ -507,6 +508,19 @@ theorem specialPoints_bubbleNodeMarking_none :
   simp only [bubbleNodeMarking_point_some, toOptionSigma_ne_mk_none, exists_false, or_false,
     Sigma.mk.injEq, heq_eq_eq, true_and, mem_insert_iff, mem_singleton_iff, or_assoc]
   tauto
+
+/-- **Forgetting the new mark of a sphere inserted at a node keeps the special points of the old
+components.** Once the mark `none` of `C.bubbleNode f` is forgotten, each component `some v` has
+the special points of the component `v` of `C`. -/
+@[simp]
+theorem specialPoints_reindex_bubbleNodeMarking_some (v : C.V) :
+    ((C.bubbleNodeMarking f).reindex Function.Embedding.some).specialPoints (some v) =
+      C.marking.specialPoints v := by
+  rw [← specialPoints_bubbleNodeMarking_some C f]
+  ext z
+  simp only [Marking.mem_specialPoints_iff, Marking.point_reindex, Function.Embedding.some_apply,
+    Option.exists, bubbleNodeMarking_point_none, Sigma.mk.injEq, reduceCtorEq, false_and,
+    false_or]
 
 /-- **Inserting a new sphere at a node keeps stability**, and `C` is stable exactly when
 `C.bubbleNode f` is: the components of `C` keep their special points, and the new sphere has

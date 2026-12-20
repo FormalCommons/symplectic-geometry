@@ -14,6 +14,7 @@ public import Mathlib.Topology.Algebra.Module.Equiv.Basic
 public import SymplecticGeometry.Dynamics.LambdaLemma.GraphTransform
 import SymplecticGeometry.Analysis.Calculus.ContDiff.Lipschitz
 import TauCeti.Analysis.Calculus.ApproximatesLinearOn.Basic
+import SymplecticGeometry.Analysis.Calculus.InverseFunctionTheorem.ApproximatesLinearOn
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
 
@@ -280,6 +281,53 @@ theorem exists_boxEstimates_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 
     have h3 : (S : ℝ) ≤ (1 + α * s / 2) * S :=
       le_mul_of_one_le_left S.coe_nonneg (by linarith [mul_pos hα hs0])
     nlinarith
+
+/-- **The box estimates at time `s` for the reversed flow, in swapped form.** Let `α > 0` and let
+`S > 0` be a slope bound. There is `η₀ > 0`, which does not depend on `s`, `r`, `F`, `B` or `L`,
+with the following property. Let `η ≤ η₀`, `s ∈ (0, 1]`, and let `F` be a map of `Eₛ × Eᵤ` that
+keeps the axis `y = 0` and the axis `x = 0` of the box `‖x‖, ‖y‖ ≤ r` and approximates `B × L`
+on it with constant `η s`, where now `B` expands `Eₛ`, `exp (α s) ≤ ‖B⁻¹‖₊⁻¹`, and `L` contracts
+`Eᵤ`, `‖L‖ ≤ exp (-α s)`. Then there are constants `k' ≤ 1 < m'` and `ε'` with
+`m' + ε' (1 + S) ≤ ‖B⁻¹‖₊⁻¹` and `k' S + ε' ≤ m' S` for which the map
+`(y, x) ↦ (F (x, y)).swap` of `Eᵤ × Eₛ` satisfies the box estimates
+`SymplecticGeometry.BoxEstimates _ r k' ε' B`.
+
+This is `SymplecticGeometry.exists_boxEstimates_of_approximatesLinearOn_prodMap` for the
+conjugate of `F` by `Prod.swap`: these are the conditions on the time-`s` maps of a reversed flow
+in `SymplecticGeometry.exists_forall_flow_neg_lipschitzOnWith`. -/
+theorem exists_boxEstimates_swap_of_approximatesLinearOn_prodMap {α : ℝ} (hα : 0 < α) {S : ℝ≥0}
+    (hS : 0 < S) :
+    ∃ η₀ : ℝ≥0, 0 < η₀ ∧ ∀ η ≤ η₀, ∀ s ∈ Ioc (0 : ℝ) 1, ∀ (r : ℝ) (F : Eₛ × Eᵤ → Eₛ × Eᵤ)
+      (B : Eₛ ≃L[ℝ] Eₛ) (L : Eᵤ →L[ℝ] Eᵤ), ‖L‖ ≤ Real.exp (-(α * s)) →
+      Real.exp (α * s) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ →
+      ApproximatesLinearOn F ((B : Eₛ →L[ℝ] Eₛ).prodMap L)
+        (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) (η * s.toNNReal) →
+      (∀ x ∈ closedBall (0 : Eₛ) r, (F (x, 0)).2 = 0) →
+      (∀ y ∈ closedBall (0 : Eᵤ) r, (F (0, y)).1 = 0) →
+      ∃ k' m' ε' : ℝ≥0, k' ≤ 1 ∧ 1 < m' ∧
+        m' + ε' * (1 + S) ≤ ‖(B.symm : Eₛ →L[ℝ] Eₛ)‖₊⁻¹ ∧ k' * S + ε' ≤ m' * S ∧
+        BoxEstimates (fun p : Eᵤ × Eₛ ↦ (F p.swap).swap) r k' ε' B := by
+  obtain ⟨η₀, hη₀, hbox⟩ := exists_boxEstimates_of_approximatesLinearOn_prodMap
+    (Eₛ := Eᵤ) (Eᵤ := Eₛ) hα hS
+  refine ⟨η₀, hη₀, fun η hη s hs r F B L hL hB hF hFs hFu ↦ hbox η hη s hs r _ L B hL hB ?_
+    (fun y hy ↦ by simpa using hFs y hy) (fun x hx ↦ by simpa using hFu x hx)⟩
+  -- Conjugate the estimate by the isometry `Prod.swap`.
+  have hF' := (hF.comp_linearIsometry (LinearIsometryEquiv.prodComm ℝ Eᵤ Eₛ).toLinearIsometry
+    ).linearIsometry_comp (LinearIsometryEquiv.prodComm ℝ Eₛ Eᵤ).toLinearIsometry
+  have hf : (LinearIsometryEquiv.prodComm ℝ Eₛ Eᵤ).toLinearIsometry ∘ F ∘
+      (LinearIsometryEquiv.prodComm ℝ Eᵤ Eₛ).toLinearIsometry = fun p ↦ (F p.swap).swap := by
+    ext p <;> simp
+  have hf' : (LinearIsometryEquiv.prodComm ℝ Eₛ Eᵤ).toLinearIsometry.toContinuousLinearMap.comp
+      (((B : Eₛ →L[ℝ] Eₛ).prodMap L).comp
+        (LinearIsometryEquiv.prodComm ℝ Eᵤ Eₛ).toLinearIsometry.toContinuousLinearMap) =
+      L.prodMap (B : Eₛ →L[ℝ] Eₛ) := by
+    ext p <;> simp
+  have hs' : (LinearIsometryEquiv.prodComm ℝ Eᵤ Eₛ).toLinearIsometry ⁻¹'
+      (closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) =
+      closedBall (0 : Eᵤ) r ×ˢ closedBall (0 : Eₛ) r := by
+    ext p
+    simp [and_comm]
+  rwa [hf, hf', hs'] at hF'
 
 end SymplecticGeometry
 
