@@ -258,7 +258,7 @@ theorem isOpen_restrictMarksSet :
   have hV : IsOpen (Prod.fst ⁻¹' (proj h₃' ⁻¹' {w | ∀ (C : TreeCurve (Fin 2 ⊕ Fin r))
       (hC : C.IsStable), C.toModuli hC = w → (C.reindex (markLabelEmbedding e)).IsStable}) :
       Set (Moduli (Option (Fin 2 ⊕ Fin r)) × (M × AddCircle (1 : ℝ) × orderPolytope (Fin n)))) :=
-    ((isOpen_setOfPred_isStable_reindex _ h₃).preimage (continuous_proj h₃')).preimage
+    ((isOpen_setOfPred_isStable_reindex _).preimage (continuous_proj h₃')).preimage
       continuous_fst
   convert (TopologicalSpace.NonemptyCompacts.isOpen_subsets_of_isOpen hV).preimage
     continuous_graph using 1
@@ -269,7 +269,7 @@ theorem isOpen_restrictMarksSet :
   simp only [mem_preimage, x.proj_toCurve]
   constructor
   · rintro hx - C hC hCx
-    exact (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx h₃).2 hx
+    exact (TreeCurve.isStable_reindex_iff_of_toModuli_eq _ hC x.isStable_markedDomain hCx).2 hx
   · intro hx
     exact hx (x.markPoint ⟨0, x.one_le⟩) _ x.isStable_markedDomain rfl
 

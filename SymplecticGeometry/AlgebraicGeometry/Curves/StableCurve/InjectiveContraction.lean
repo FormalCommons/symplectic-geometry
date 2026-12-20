@@ -37,9 +37,11 @@ pairwise distinct normalized coordinates with respect to `t`
 depends only on the cross ratios, so it does not depend on the stable tree that represents a point
 of `Moduli L` (`TreeCurve.injective_contraction_iff_of_crossRatios_eq`), and, the normalized
 coordinates being continuous, it defines an open subset of `Moduli L`
-(`StableCurve.isOpen_setOfPred_injective_contraction`). Read through the first equivalence, the
-same holds for the stability of `C.reindex e`
-(`TreeCurve.isStable_reindex_iff_of_toModuli_eq`, `StableCurve.isOpen_setOfPred_isStable_reindex`).
+(`StableCurve.isOpen_setOfPred_injective_contraction`). The stability of `C.reindex e` does not
+depend on the representing tree either, since two stable trees with the same point are isomorphic
+(`TreeCurve.isStable_reindex_iff_of_toModuli_eq`), and it is an open condition: through the first
+equivalence when at least three labels remain, and never true otherwise
+(`StableCurve.isOpen_setOfPred_isStable_reindex`).
 
 ## Main results
 
@@ -56,7 +58,7 @@ same holds for the stability of `C.reindex e`
   space of stable curves whose representing trees have injective contractions is open.
 * `SymplecticGeometry.StableCurve.TreeCurve.isStable_reindex_iff_of_toModuli_eq`,
   `SymplecticGeometry.StableCurve.isOpen_setOfPred_isStable_reindex`: the same two facts for the
-  stability of the tree with only the remaining marks.
+  stability of the tree with only the remaining marks, for any number of remaining labels.
 
 ## References
 
@@ -134,16 +136,14 @@ theorem injective_contraction_iff_of_crossRatios_eq [Fintype L] [Fintype L'] {C'
     injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL, h]
 
 /-- **Stability of the remaining marks does not depend on the representing tree.** If two stable
-trees `C` and `C'` have the same point in the space of stable curves and at least three labels
-remain, `C` with only the marks of the labels of `L'` is stable exactly when `C'` with them is. -/
+trees `C` and `C'` have the same point in the space of stable curves, `C` with only the marks of
+the labels of `L'` is stable exactly when `C'` with them is. The two trees are isomorphic
+(`TreeCurve.nonempty_iso_iff_toModuli_eq`), and the isomorphism carries over to the trees with
+fewer marks. -/
 theorem isStable_reindex_iff_of_toModuli_eq [Fintype L] [Fintype L'] {C' : TreeCurve L}
-    (hC : C.IsStable) (hC' : C'.IsStable) (h : C.toModuli hC = C'.toModuli hC')
-    (hL : 3 ≤ Fintype.card L') :
-    (C.reindex e).IsStable ↔ (C'.reindex e).IsStable := by
-  rw [← injective_contraction_iff_isStable_reindex C e hL,
-    ← injective_contraction_iff_isStable_reindex C' e hL]
-  refine injective_contraction_iff_of_crossRatios_eq e hC hC' ?_ hL
-  rw [← coe_toModuli C hC, ← coe_toModuli C' hC', h]
+    (hC : C.IsStable) (hC' : C'.IsStable) (h : C.toModuli hC = C'.toModuli hC') :
+    (C.reindex e).IsStable ↔ (C'.reindex e).IsStable :=
+  (((nonempty_iso_iff_toModuli_eq hC hC').2 h).some.reindex e).isStable_iff
 
 end TreeCurve
 
@@ -174,14 +174,19 @@ theorem isOpen_setOfPred_injective_contraction (e : L' ↪ L) (hL : 3 ≤ Fintyp
   · rwa [TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL,
       ← TreeCurve.coe_toModuli C' hC', hC'w]
 
-/-- **Keeping some marks stable is an open condition.** For an embedding of labels `e : L' ↪ L`
-with at least three labels in `L'`, the set of points `w` of the space of stable curves such that
-`C.reindex e` is stable for every stable tree `C` with point `w` is open. -/
-theorem isOpen_setOfPred_isStable_reindex (e : L' ↪ L) (hL : 3 ≤ Fintype.card L') :
+/-- **Keeping some marks stable is an open condition.** For an embedding of labels `e : L' ↪ L`,
+the set of points `w` of the space of stable curves such that `C.reindex e` is stable for every
+stable tree `C` with point `w` is open. When fewer than three labels remain it is empty. -/
+theorem isOpen_setOfPred_isStable_reindex (e : L' ↪ L) :
     IsOpen {w : Moduli L | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
       (C.reindex e).IsStable} := by
-  simpa only [TreeCurve.injective_contraction_iff_isStable_reindex _ e hL] using
-    isOpen_setOfPred_injective_contraction e hL
+  by_cases hL : 3 ≤ Fintype.card L'
+  · simpa only [TreeCurve.injective_contraction_iff_isStable_reindex _ e hL] using
+      isOpen_setOfPred_injective_contraction e hL
+  · convert isOpen_empty using 1
+    refine eq_empty_of_forall_notMem fun w hw ↦ hL ?_
+    obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
+    exact TreeCurve.three_le_card_of_isStable _ (hw C hC rfl)
 
 end SymplecticGeometry.StableCurve
 
