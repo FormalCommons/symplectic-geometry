@@ -52,6 +52,10 @@ of `C.addMark x` to the class of `C`.
   point of its glued curve.
 * `SymplecticGeometry.StableCurve.TreeCurve.pointTowardPoint`: the projection of a point of the
   glued curve onto a component.
+* `SymplecticGeometry.StableCurve.TreeCurve.forgetAddMarkIso`,
+  `SymplecticGeometry.StableCurve.TreeCurve.eq_forgetAddMarkIso`: for a stable tree `C`,
+  forgetting the new mark of `C.addMark x` gives a tree isomorphic to `C`, by a unique
+  isomorphism.
 
 ## Main results
 
@@ -66,10 +70,8 @@ of `C.addMark x` to the class of `C`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark`: the cross ratios of the tree with
   the new mark, on the old marks and on any quadruple of marks.
-* `SymplecticGeometry.StableCurve.TreeCurve.forgetAddMarkIso`,
-  `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: forgetting the new mark of a
-  stable tree gives a tree isomorphic to it, and `proj` sends the point of the tree with the new
-  mark to the point of the tree.
+* `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
+  the tree with the new mark to the point of the tree.
 
 ## References
 
@@ -324,14 +326,21 @@ variable [Fintype L] {C}
 
 /-- **Forgetting the new mark gives the tree back.** For a stable tree of spheres `C` and a point
 `x` of its glued curve, forgetting the mark `none` of `C.addMark x` gives a tree isomorphic to
-`C`: both are stable and have the same cross ratios. Any two such isomorphisms are equal
-(`Iso.subsingleton_of_isStable`). -/
+`C`: both are stable and have the same cross ratios. Any such isomorphism is this one
+(`eq_forgetAddMarkIso`). -/
 def forgetAddMarkIso (hC : C.IsStable) (x : GluedCurve C.data) :
     ((C.addMark x).forget Function.Embedding.some).Iso C :=
   Classical.choice <| (nonempty_iso_iff_crossRatios_eq
     ((C.addMark x).isStable_forget _ (C.three_le_card_of_isStable hC)) hC).2 <| by
       funext q
       rw [crossRatios_forget, crossRatios_addMark_some]
+
+/-- The isomorphism `forgetAddMarkIso hC x` is unique: any isomorphism from the tree obtained by
+forgetting the new mark of `C.addMark x` to `C` is equal to it. -/
+theorem eq_forgetAddMarkIso (hC : C.IsStable) (x : GluedCurve C.data)
+    (e : ((C.addMark x).forget Function.Embedding.some).Iso C) : e = forgetAddMarkIso hC x :=
+  (Iso.subsingleton_of_isStable
+    ((C.addMark x).isStable_forget _ (C.three_le_card_of_isStable hC))).elim _ _
 
 /-- **Forgetting the new mark on the space of stable curves.** The projection `proj h` that
 forgets the label `none` sends the point of `C.addMark x` to the point of `C`. -/
