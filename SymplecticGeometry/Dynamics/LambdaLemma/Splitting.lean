@@ -66,8 +66,8 @@ theorem ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq {R M : Type*} [Ri
 
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
 
-/-- **A map close to an operator, read on two complementary subspaces.** Let `Eₛ` and `Eᵤ` be
-complementary subspaces of a finite-dimensional real normed space `V`, with the norm of `V`, and
+/-- **A map close to an operator, read on two complementary subspaces.** Let `V` be a real normed
+space of finite dimension, `Eₛ` and `Eᵤ` complementary subspaces with the norm of `V`, and
 `j : Eₛ × Eᵤ ≃L[ℝ] V` the splitting `(x, y) ↦ x + y`. Let `L` be an operator of `V`, and `S` and
 `T` operators of `Eₛ` and `Eᵤ` that agree with `L`. Let `s` be a convex set of `Eₛ × Eᵤ` and
 `G : V → V` a map that is differentiable at `x + y`, with `‖fderiv ℝ G (x + y) - L‖₊ ≤ δ`, for
