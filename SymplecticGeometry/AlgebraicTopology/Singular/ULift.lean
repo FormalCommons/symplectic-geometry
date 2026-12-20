@@ -35,7 +35,9 @@ For a ring `k : Type`, a map of pairs `f` from the universe lift of `P : TopPair
 `Hₙ(P; ULift.{v} k)` to `Hₙ(Q; ULift.{max v u} k)`: the comparison
 `TopPair.uliftSingularHomologyIso`, the map of `f`, and the change of coefficients
 `ModuleCat.uliftFunctorObjULiftIso` from `ULift.{u} (ULift.{v} k)` to `ULift.{max v u} k`. It
-composes with maps of pairs on both sides, and carries the class of a point `x` of `P` to the class
+composes with maps of pairs on both sides, commutes in every degree with the maps from the homology
+of the ambient spaces (`TopPair.map_singularHomologyπ_comp_uliftSingularHomologyMap`), and carries
+the class of a point `x` of `P` to the class
 of the image of `x` under `f`
 (`TopPair.uliftSingularHomologyMap_up_singularHomology₀Section_singularHomologyπ_apply`).
 
@@ -542,6 +544,29 @@ lemma uliftSingularHomologyMap_comp_singularHomologyMap (f : uliftFunctor.{v, u}
   rw [uliftSingularHomologyMap_def, uliftSingularHomologyMap_def, Category.assoc, Category.assoc,
     ← TopPair.singularHomologyMap_singularHomologyCoefficientMap,
     TopPair.singularHomologyMap_comp_assoc]
+
+/-- `TopPair.uliftSingularHomologyMap` on classes of the ambient space: after the universe lift of
+the map from `Hₙ(P.fst; ULift.{v} k)` to `Hₙ(P; ULift.{v} k)`, it is the comparison
+`TopCat.uliftSingularHomologyIso` of the ambient space, the map in homology of the ambient map of
+`f`, the change of coefficients `ModuleCat.uliftFunctorObjULiftIso`, and the map from
+`Hₙ(Q.fst; ULift.{max v u} k)` to `Hₙ(Q; ULift.{max v u} k)`. -/
+@[reassoc]
+lemma map_singularHomologyπ_comp_uliftSingularHomologyMap (f : uliftFunctor.{v, u}.obj P ⟶ Q)
+    (n : ℕ) :
+    (ModuleCat.uliftFunctor.{u} k).map (P.singularHomologyπ (ModuleCat.of k (ULift.{v} k)) n) ≫
+        uliftSingularHomologyMap f n =
+      (TopCat.uliftSingularHomologyIso.{0, v, u} P.fst (ModuleCat.of k (ULift.{v} k)) n).hom ≫
+        SSet.homologyMap (TopCat.toSSet.map (Hom.fst f)) _ n ≫
+          ((AlgebraicTopology.singularHomologyFunctor (ModuleCat.{max v u} k) n).map
+            (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom).app Q.fst ≫
+            Q.singularHomologyπ (ModuleCat.of k (ULift.{max v u} k)) n := by
+  rw [uliftSingularHomologyMap_def, map_singularHomologyπ_comp_uliftSingularHomologyIso_hom_assoc]
+  -- The singular homology of the lifted ambient space is the source of `singularHomologyπ` only up
+  -- to unfolding, so the two naturality squares are composed as terms.
+  exact congrArg (_ ≫ ·) (((Category.assoc _ _ _).symm.trans
+    (TopPair.singularHomologyπ_naturality_assoc f _ n _).symm).trans ((Category.assoc _ _ _).trans
+      (congrArg (_ ≫ ·) (singularHomologyπFst_coefficient_naturality Q
+        (ModuleCat.uliftFunctorObjULiftIso.{0, v, u} k).hom n).symm)))
 
 /-- `TopPair.uliftSingularHomologyMap` carries the universe lift of the class in
 `H₀(P; ULift.{v} k)` of a point `x` of the ambient space of `P` to the class in
