@@ -19,9 +19,10 @@ computes pointwise the tensor product of morphisms, the whiskerings, the project
 the unitors, the associator and the braiding, so that identities of monotone maps can be checked
 by `ext` and `simp`.
 
-The binary fan `PartOrd.prodBinaryFan` is reducible, so that the underlying type of `X ⊗ Y`
-unfolds to `X × Y` at reducible transparency. Without that, `simp` would neither apply the
-pointwise lemmas to a pair `(x, y)` nor close a goal `(a, b) = (a, b)` stated in `↑(X ⊗ Y)`.
+The binary fan `PartOrd.prodBinaryFan` is reducible, so that `simp` applies the pointwise
+lemmas to a pair `(x, y)` and closes a goal `(a, b) = (a, b)` stated in `↑(X ⊗ Y)`. The
+underlying type of `X ⊗ Y` is `X × Y` only up to definitional unfolding: it does not unfold to
+`X × Y` at reducible transparency, nor at instance transparency.
 
 ## Evaluating named morphisms
 
@@ -39,7 +40,8 @@ key; once `simp` has rewritten it, the evaluation lemmas of `g` apply. The coerc
 type of the source of `f`, so for a source `PartOrd.of X ⊗ PartOrd.of Y`, whose underlying type
 `simp` does not reduce to `X × Y`, write the domain of `g` as that underlying type.
 
-Another way is `@[simps]` on `f`: the evaluation lemma it generates is elaborated with the
+Another way is `@[simps!]` on `f` (plain `@[simps]` warns here, since `PartOrd.ofHom g` is not
+a constructor application): the evaluation lemma it generates is elaborated with the
 carrier already reduced to `X`, and `simp` uses it.
 
 The construction follows Mathlib's `CartesianMonoidalCategory` instance on `TopCat`
@@ -60,8 +62,8 @@ def isTerminalPUnit : IsTerminal (PartOrd.of PUnit.{u + 1}) :=
   IsTerminal.ofUniqueHom (fun X ↦ ofHom (OrderHom.const X PUnit.unit)) fun _ _ ↦ rfl
 
 /-- The binary fan in `PartOrd` given by the product order on `X × Y` and the two monotone
-projections. It is reducible, so that the underlying type of `X ⊗ Y` is `X × Y` up to reducible
-unfolding. -/
+projections. It is reducible, so that `simp` applies the pointwise lemmas below to a pair
+`(x, y)`. -/
 abbrev prodBinaryFan (X Y : PartOrd.{u}) : BinaryFan X Y :=
   BinaryFan.mk (P := PartOrd.of (X × Y)) (ofHom OrderHom.fst) (ofHom OrderHom.snd)
 

@@ -124,7 +124,7 @@ variable (empty : C → Prop) {t t₁ t₂ t₃ t₁₂ t₂₃ t' t₁' t₂' :
 /-- The product of strata along a product map `h : t.IsProd t₁ t₂`, as a monotone map from pairs
 of strata of `W` at `t₁` and `t₂` to the strata of `W` at `t`. Its domain is written as the
 underlying type of the product in `PartOrd`, which is `W.strata empty t₁ × W.strata empty t₂`
-up to unfolding instances: that is the type `simp` sees in the coercion of `strataProd`, so
+up to definitional unfolding: that is the type `simp` sees in the coercion of `strataProd`, so
 `coe_strataProdHom_apply` applies after `hom_strataProd`. -/
 def strataProdHom (h : t.IsProd t₁ t₂) :
     ↑(PartOrd.of (W.strata empty t₁) ⊗ PartOrd.of (W.strata empty t₂)) →o W.strata empty t where
