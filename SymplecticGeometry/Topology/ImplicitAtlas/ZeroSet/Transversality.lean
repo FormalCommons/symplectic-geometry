@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.ZeroSet.RegLocus
 public import TauCeti.Topology.ImplicitAtlas.ZeroSet
+import SymplecticGeometry.Geometry.Manifold.Boundary.Model
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Chart
 
 /-!
 # Transversality of the thickened section in a boundary chart
@@ -82,65 +85,6 @@ theorem surjective_prod_sdiffL_comp_subtypeL (L : (X × ((α : J) → E α)) →
       ContinuousLinearMap.prod_apply, map_add, Prod.snd_add, sdiffL_extendL, add_zero, hw]
 
 end TauCeti.ImplicitAtlas.ThickeningData
-
-
-section Chart
-
-variable {EM HM : Type*} [NormedAddCommGroup EM] [NormedSpace ℝ EM] [TopologicalSpace HM]
-  {IM : ModelWithCorners ℝ EM HM} {M : Type*} [TopologicalSpace M] [ChartedSpace HM M]
-  {EQ : Type*} [NormedAddCommGroup EQ] [NormedSpace ℝ EQ]
-  {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] {g : M × EQ → G} {x : M × EQ}
-
-/-- Let `g : M × EQ → G` be differentiable at `x`. In the chart `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is
-the extended chart of `M` at `x.1`, the derivative of `g` within the range of the model at the
-image of `x` is `mvfderiv` of `g` at `x`. -/
-theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap
-    (hg : MDifferentiableAt (IM.prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) g x) :
-    HasFDerivWithinAt (fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2))
-      (mvfderiv (IM.prod 𝓘(ℝ, EQ)) g x : EM × EQ →L[ℝ] G) (range (IM.prod 𝓘(ℝ, EQ)))
-      (extChartAt IM x.1 x.1, x.2) := by
-  have h := hg.differentiableWithinAt_writtenInExtChartAt.hasFDerivWithinAt
-  rw [← hg.mvfderiv] at h
-  have hw : writtenInExtChartAt (IM.prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) x g =
-      fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2) := by
-    ext p
-    simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, extChartAt_prod,
-      PartialEquiv.prod_symm, PartialEquiv.prod_coe, PartialEquiv.refl_coe, PartialEquiv.refl_symm,
-      comp_apply, id_eq]
-  rwa [hw, extChartAt_prod, PartialEquiv.prod_coe, extChartAt_model_space_eq_id] at h
-
-/-- Let `g : M × EQ → G` be `C¹` at `x`. In the chart `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the
-extended chart of `M` at `x.1`, `g` is `C¹` on the part of a neighbourhood of the image of `x` in
-the range of the model. -/
-theorem ContMDiffAt.exists_contDiffOn_comp_extChartAt_symm_prodMap
-    (hg : ContMDiffAt (IM.prod 𝓘(ℝ, EQ)) 𝓘(ℝ, G) 1 g x) :
-    ∃ U ∈ 𝓝 (extChartAt IM x.1 x.1, x.2),
-      ContDiffOn ℝ 1 (fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2))
-        (U ∩ range (IM.prod 𝓘(ℝ, EQ))) := by
-  have h := contMDiffWithinAt_iff_contDiffWithinAt.1 (contMDiffAt_iff_source.1 hg)
-  obtain ⟨u, hu, hxu, hu'⟩ := h.contDiffOn' le_rfl (by simp)
-  have hg' : g ∘ (extChartAt (IM.prod 𝓘(ℝ, EQ)) x).symm =
-      fun p : EM × EQ ↦ g ((extChartAt IM x.1).symm p.1, p.2) := by
-    ext p
-    simp only [extChartAt_prod, extChartAt_model_space_eq_id, PartialEquiv.prod_symm,
-      PartialEquiv.prod_coe, PartialEquiv.refl_symm, PartialEquiv.refl_coe, comp_apply, id_eq]
-  rw [insert_eq_of_mem (extChartAt_target_subset_range x (mem_extChartAt_target x)), hg',
-    inter_comm] at hu'
-  rw [extChartAt_prod, PartialEquiv.prod_coe, extChartAt_model_space_eq_id] at hxu
-  exact ⟨u, hu.mem_nhds hxu, hu'⟩
-
-/-- The range of the model `𝓡∂ (d + 1) × EQ` is the half-space `{(y, v) | 0 ≤ y₀}`, written with
-the continuous linear functional `(y, v) ↦ y₀`. -/
-theorem range_modelWithCornersEuclideanHalfSpace_prod {d : ℕ} (EQ : Type*)
-    [NormedAddCommGroup EQ] [NormedSpace ℝ EQ] :
-    range ((𝓡∂ (d + 1)).prod 𝓘(ℝ, EQ)) = {p | 0 ≤ ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-      (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin (d + 1))) EQ)) p} := by
-  rw [ModelWithCorners.range_prod, range_modelWithCornersEuclideanHalfSpace,
-    modelWithCornersSelf_coe, range_id]
-  ext p
-  simp
-
-end Chart
 
 namespace SymplecticGeometry
 
@@ -226,7 +170,6 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   have hbe : b ∈ e.baseSet := mem_baseSet_trivializationAt F V b
   have hbJ := (mem_thickening.1 hxJ).1
   have hbI : ∀ α : I, b ∈ α.val.domain := fun α ↦ hbJ ⟨α.val, h α.property⟩
-  have hgJ := mdifferentiableAt_trivializationAt_thickenedSection (I := J) (p := (b, v)) hbJ hs
   have hgI := mdifferentiableAt_trivializationAt_thickenedSection (I := I)
     (p := (b, Finset.restrict₂ h v)) hbI hs
   -- `f'` is the derivative of the fibre coordinate of `s_J`, read in the chart.
@@ -240,8 +183,6 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   rw [range_modelWithCornersEuclideanHalfSpace_prod] at hU
   have hf'eq := hU.eq hf' hD
   subst hf'eq
-  -- The derivative of the fibre coordinate of `s_I` at the footprint is that of `s_J` along the
-  -- extension by zero.
   have hz : ∀ α : J, α.val ∉ I → v α = 0 := fun α hα ↦ by
     simpa using TauCeti.mem_kuranishiZeroSet.1 hxZ α hα
   have hJ0 := (mem_thickening.1 hxJ).2
@@ -250,23 +191,11 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
   generalize footprintMap s h ⟨⟨(b, v), hxJ⟩, hxZ⟩ = y at hx hy
   obtain ⟨y, hyI⟩ := y
   obtain rfl : y = (b, Finset.restrict₂ h v) := hy
-  have hI0 := (mem_thickening.1 hyI).2
-  have hrel : ∀ t : EuclideanSpace ℝ (Fin (d + 1)) × ((α : I) → Obstruction α.val),
-      mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
-        (fun q ↦ (e ⟨q.1, thickenedSection s I q⟩).2) (b, Finset.restrict₂ h v) t =
-      mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : J) → Obstruction α.val))
-        (fun q ↦ (e ⟨q.1, thickenedSection s J q⟩).2) (b, v)
-        (TauCeti.ImplicitAtlas.ThickeningData.extendL J t) := by
-    intro t
-    have key := sectionLinearization_thickenedSection_restrict₂_apply h (q := (b, v)) hbJ hz hs
-      t.1 t.2
-    rw [TauCeti.sectionLinearization_eq_symmL_comp continuousAt_fst hbe hgI hI0,
-      TauCeti.sectionLinearization_eq_symmL_comp continuousAt_fst hbe hgJ hJ0,
-      ← e.symm_continuousLinearEquivAt_eq' hbe] at key
-    rw [TauCeti.ImplicitAtlas.ThickeningData.extendL_apply]
-    exact (e.continuousLinearEquivAt ℝ b hbe).symm.injective key
-  rw [mem_regLocus_iff_of_mem_baseSet e (x := ⟨_, hyI⟩) hbe hgI]
-    at hx
+  -- The derivative of the fibre coordinate of `s_I` at the footprint is that of `s_J` along the
+  -- extension by zero.
+  have hrel := mvfderiv_trivializationAt_thickenedSection_restrict₂_apply h (q := (b, v)) hbJ hz
+    hJ0 hs
+  rw [mem_regLocus_iff_of_mem_baseSet e (x := ⟨_, hyI⟩) hbe hgI] at hx
   have hK : ∀ K : Submodule ℝ (EuclideanSpace ℝ (Fin (d + 1))),
       Surjective ((mvfderiv ((𝓡∂ (d + 1)).prod 𝓘(ℝ, (α : I) → Obstruction α.val))
         (fun q ↦ (e ⟨q.1, thickenedSection s I q⟩).2) (b, Finset.restrict₂ h v)) ∘L
@@ -292,14 +221,9 @@ theorem surjective_prod_sdiffL_of_footprintMap_mem_regLocus
       exact ⟨⟨t, Submodule.mem_prod.2 ⟨Submodule.mem_top, Submodule.mem_top⟩⟩, ht⟩
     obtain ⟨t, ht⟩ := hK ⊤ htop w
     exact ⟨t.val, ht⟩
-  · have hker : ((EuclideanSpace.proj (0 : Fin (d + 1))).comp
-        (ContinuousLinearMap.fst ℝ _ ((α : J) → Obstruction α.val))).ker =
-        (TauCeti.euclideanHalfSpaceBoundary d).prod ⊤ := by
-      ext p
-      simp [TauCeti.mem_euclideanHalfSpaceBoundary]
-    have hbd := hx.2 hb
+  · have hbd := hx.2 hb
     rw [TauCeti.boundaryTangentSpace_eq_euclideanHalfSpaceBoundary] at hbd
-    rw [hker]
+    rw [TauCeti.ker_proj_zero_comp_fst]
     exact hK _ hbd
 
 end SectionThickeningIndex
