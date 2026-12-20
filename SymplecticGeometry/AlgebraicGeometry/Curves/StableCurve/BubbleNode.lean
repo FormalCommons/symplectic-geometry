@@ -671,9 +671,10 @@ theorem pointToward_bubbleNode_some_fst_none :
     rw [bubbleNode_data, serreGraph_src_false, bubbleNodeData_fst_some]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (some f, false) = none := by
     rw [bubbleNode_data, serreGraph_tgt_false, bubbleNodeData_snd_some_self]
-  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
-    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
-    flagPoint_false, bubbleNode_data, fstPoint_bubbleNodeData_some, toOptionSigma_snd]
+  have h := (C.bubbleNode f).flagPointToward_src_tgt (some f, false)
+  rw [hs, ht] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_false, bubbleNode_data,
+    fstPoint_bubbleNodeData_some, toOptionSigma_snd]
 
 /-- **The new mark projects onto `C.data.snd f` at the point of `f`.** -/
 @[simp]
@@ -684,9 +685,10 @@ theorem pointToward_bubbleNode_some_snd_none :
     rw [bubbleNode_data, serreGraph_src_true, bubbleNodeData_snd_none]
   have ht : (serreGraph (C.bubbleNode f).data).tgt (none, true) = none := by
     rw [bubbleNode_data, serreGraph_tgt_true, bubbleNodeData_fst_none]
-  rw [pointToward_bubbleNode_some_none_eq, flagPointToward_eq_flagPoint hs
-    (hs ▸ ht ▸ SerreGraph.crosses_src_tgt (by rw [hs, ht]; exact Option.some_ne_none _)),
-    flagPoint_true, bubbleNode_data, sndPoint_bubbleNodeData_none, toOptionSigma_snd]
+  have h := (C.bubbleNode f).flagPointToward_src_tgt (none, true)
+  rw [hs, ht] at h
+  rw [pointToward_bubbleNode_some_none_eq, h, flagPoint_true, bubbleNode_data,
+    sndPoint_bubbleNodeData_none, toOptionSigma_snd]
 
 variable {f} in
 /-- **The new mark projects onto another old component toward the node.** On a component `v` of
