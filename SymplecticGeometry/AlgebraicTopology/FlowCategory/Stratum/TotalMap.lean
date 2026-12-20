@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Confluence
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
 
 /-!
 # The total map of a flow module along a stratum, and the maps between strata
@@ -59,6 +60,11 @@ the chain either, so that the objects `W.totalObj s` form a functor on the poset
 * `FlowModule.stratumMap_face`: for a face map `h` and strata `s ≤ s'`, the map of `W` from
   `s.face h` to `s'.face h` is the one from `s` to `s'`, up to the identifications
   `FlowModule.totalObj_face` of the objects.
+* `FlowModule.stratumMap_isFaceComposite`: the same for a composite of face maps
+  (`Stratum.IsFaceComposite`), and `FlowModule.stratumMap_singleFactorEmbedding` for
+  `Stratum.singleFactorEmbedding`; `FlowModule.eqToHom_comp_stratumMap_singleFactorEmbedding`
+  gives the maps into the stratum `s` with a single factor `u` through the total maps of `W` at
+  `u`.
 * `FlowModule.stratumMap_face_face_top`: for face maps `h₁ : t.IsFace k t₁` and
   `h₂ : t₁.IsFace j t₂`, the map between strata from `((top t₂).face h₂).face h₁` to
   `(top t₁).face h₁` is the face map of `h₂`, up to the identifications of the objects along
@@ -317,6 +323,48 @@ theorem stratumMap_face {t' : Triple P} {k : ℕ} (h : t.IsFace k t') {s s' : St
         (addVertex_face hv),
       stratumMap_addVertex, stratumMap_addVertex, W.addVertexMap_face h hv]
     simp
+
+/-- For a composite `f` of face maps from the strata of `u` to those of `t`
+(`Stratum.IsFaceComposite`) and strata `r ≤ r'` of `u`, the map of `W` from `f r` to `f r'` is the
+map from `r` to `r'`, after the identifications of the objects along strata with the same
+factors. -/
+theorem stratumMap_isFaceComposite {u : Triple P} {f : Stratum u → Stratum t}
+    (hf : IsFaceComposite f) {r r' : Stratum u} (hle : r ≤ r') :
+    W.stratumMap (hf.monotone hle) =
+      eqToHom (W.totalObj_eq_of_factors_eq (hf.factors_apply r)) ≫ W.stratumMap hle ≫
+        eqToHom (W.totalObj_eq_of_factors_eq (hf.factors_apply r')).symm := by
+  induction hf with
+  | id => simp
+  | face_comp hf h ih =>
+    refine (W.stratumMap_face h (hf.monotone hle)).trans ?_
+    rw [ih]
+    simp
+
+/-- For a stratum `s` of `t` with the single factor `u` and strata `r ≤ r'` of `u`, the map of
+`W` between the images of `r` and `r'` under `Stratum.singleFactorEmbedding` is the map from `r`
+to `r'`, after the identifications of the objects along strata with the same factors. -/
+theorem stratumMap_singleFactorEmbedding {s : Stratum t} {u : Triple P} (e : s.factors = [u])
+    {r r' : Stratum u} (hle : r ≤ r') :
+    W.stratumMap ((singleFactorEmbedding e).le_iff_le.2 hle) =
+      eqToHom (W.totalObj_eq_of_factors_eq (factors_singleFactorEmbedding e r)) ≫
+        W.stratumMap hle ≫
+          eqToHom (W.totalObj_eq_of_factors_eq (factors_singleFactorEmbedding e r')).symm :=
+  W.stratumMap_isFaceComposite (isFaceComposite_singleFactorEmbedding e) hle
+
+/-- For a stratum `s` of `t` with the single factor `u` and a stratum `r` of `u`, the map of `W`
+from the image of `r` under `Stratum.singleFactorEmbedding` to `s` is the total map of `W` along
+`r`, after the identification of the objects along `r` and its image, and
+`FlowModule.totalObjIsoOfFactorsEqSingleton` on the target. -/
+theorem eqToHom_comp_stratumMap_singleFactorEmbedding {s : Stratum t} {u : Triple P}
+    (e : s.factors = [u]) (r : Stratum u) (h : singleFactorEmbedding e r ≤ s) :
+    eqToHom (W.totalObj_eq_of_factors_eq (factors_singleFactorEmbedding e r)).symm ≫
+        W.stratumMap h =
+      W.totalMap r ≫ (W.totalObjIsoOfFactorsEqSingleton e).inv := by
+  rw [W.stratumMap_eq_comp_eqToHom ((singleFactorEmbedding e).le_iff_le.2 r.le_top)
+      (singleFactorEmbedding_top e) h, W.stratumMap_singleFactorEmbedding e r.le_top,
+    totalMap_def, totalObjIsoOfFactorsEqSingleton_inv]
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+    Iso.hom_inv_id_assoc, eqToHom_trans]
 
 /-- For face maps `h₁ : t.IsFace k t₁` and `h₂ : t₁.IsFace j t₂`, the map of `W` from the
 stratum `((top t₂).face h₂).face h₁` of `t` to `(top t₁).face h₁` is the face map `W.face h₂`,

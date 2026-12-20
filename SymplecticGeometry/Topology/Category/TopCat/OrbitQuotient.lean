@@ -22,9 +22,10 @@ statements about orbit spaces can name it without spelling out the quotient by a
 sends a point to its orbit (`TopCat.orbitRelQuotientMk_apply`), is invariant
 (`TopCat.orbitRelQuotientMk_smul`), identifies exactly the points of an orbit
 (`TopCat.orbitRelQuotientMk_eq_orbitRelQuotientMk_iff`), is a surjective quotient map
-(`TopCat.orbitRelQuotientMk_surjective`, `TopCat.isQuotientMap_orbitRelQuotientMk`), and, for a
-continuous action of a compact group, is proper
-(`TopCat.isProperMap_orbitRelQuotientMk`, by Tau Ceti's
+(`TopCat.orbitRelQuotientMk_surjective`, `TopCat.isQuotientMap_orbitRelQuotientMk`), is open when
+each `g • ·` is continuous (`TopCat.isOpenQuotientMap_orbitRelQuotientMk`, by Mathlib's
+`MulAction.isOpenQuotientMap_quotientMk`), and, for a continuous action of a compact group, is
+proper (`TopCat.isProperMap_orbitRelQuotientMk`, by Tau Ceti's
 `MulAction.isProperMap_quotientMk_of_compactSpace`), so that K-presheaves on `X` push forward
 along it (Mathlib's `TopCat.KPresheaf.pushforward`).
 -/
@@ -92,6 +93,13 @@ lemma orbitRelQuotientMk_surjective : Function.Surjective (orbitRelQuotientMk G 
 lemma isQuotientMap_orbitRelQuotientMk : Topology.IsQuotientMap (orbitRelQuotientMk G X) := by
   rw [coe_orbitRelQuotientMk]
   exact isQuotientMap_quotient_mk'
+
+/-- When each `g • ·` is continuous, the quotient map of a group action is an open quotient
+map. -/
+lemma isOpenQuotientMap_orbitRelQuotientMk [ContinuousConstSMul G X] :
+    IsOpenQuotientMap (orbitRelQuotientMk G X) := by
+  rw [coe_orbitRelQuotientMk]
+  exact MulAction.isOpenQuotientMap_quotientMk
 
 /-- **The quotient map of a compact group action is proper**: for a continuous action of a
 compact group `G` on `X`, the morphism `X ⟶ X/G` of `TopCat` is a proper map, so that

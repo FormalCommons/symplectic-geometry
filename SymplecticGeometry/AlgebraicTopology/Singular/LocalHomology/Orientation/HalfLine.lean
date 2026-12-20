@@ -12,6 +12,7 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smoot
 import SymplecticGeometry.Algebra.Group.ULift
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Path
 import TauCeti.Topology.Path.RealCoordinate
@@ -158,9 +159,8 @@ theorem toHomologicalOrientation_apply_eq_localOrientationOfCoordinate {ε : ℝ
       ((ContinuousMap.subtypeVal _).comp γ) h₀ h₁,
     Topology.IsOpenEmbedding.coe_localOrientationEquiv,
     coe_localOrientationOfCoordinate_eq_neg_pathPairHom finrank_euclideanSpace_fin hW _ _ hx γ hγ
-      h₀ h₁, map_neg, localHomologyIsoOfIsOpenEmbedding_hom, ConcreteCategory.comp_apply,
-    ULift.up_one]
-  simp only [ContinuousMap.mk_val_eq_subtypeVal]
+      h₀ h₁, map_neg, localHomologyIsoOfIsOpenEmbedding_hom_subtypeVal,
+    ConcreteCategory.comp_apply, ULift.up_one]
   conv_rhs => rw [← ConcreteCategory.comp_apply, singularHomologyMap_pathPairHom_localHomologyMap]
 
 end SymplecticGeometry.EuclideanHalfSpace
