@@ -28,9 +28,11 @@ structures, with a seam:
   `Floer.timeDependentFlowOf_untwist` recovers `u` from `v`.
 * `Floer.untwist_add_one`: if `H` and `u` are `1`-periodic in `t`, then `v` has the seam
   `v (s, t + 1) = ψ (v (s, t))` for the return map `ψ = φ_{1, 0}`. This map fixes the point `x 0` of
-  every `1`-periodic orbit `x` (`Floer.timeDependentFlowOf_one_zero_apply_zero`), is a
+  every `1`-periodic orbit `x`
+  (`TauCeti.timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions`, with `s = 0`), is a
   diffeomorphism (Tau Ceti's `TauCeti.timeDependentFlowDiffeomorph`), and preserves `σ` when `σ` is
-  symplectic (`Floer.mpullback_timeDependentFlowOf_hamiltonianVectorField`).
+  symplectic
+  (`TauCeti.SmoothTwoForm.IsSymplectic.mpullback_timeDependentFlowOf_hamiltonianVectorField`).
 * `Floer.isComplexLinearMap_mfderiv_untwist_iff`: `u` solves Floer's equation
   `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` at `z` exactly when `dv z` is complex linear for
   `Floer.untwistStructure hc hX J`; `Floer.tames_untwistStructure`: these structures are tamed by
@@ -58,6 +60,44 @@ noncomputable section
 
 open Filter Function Set Topology
 open scoped Manifold ContDiff
+
+namespace TauCeti
+
+variable {E H' M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H']
+  {I : ModelWithCorners ℝ E H'} [TopologicalSpace M] [ChartedSpace H' M]
+
+/-- **Flowing back over a period fixes a periodic orbit.** For a `C¹` time-dependent vector
+field `X` and a `T`-periodic solution `γ`, flowing back over one period, from time `s + T` to time
+`s`, fixes `γ s`. -/
+theorem timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions [T2Space M]
+    [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
+    {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) (s : ℝ) :
+    timeDependentFlowOf X (s + T) s (γ s) = γ s := by
+  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX (mem_periodicSolutions.1 hγ).1
+    (s + T) s
+  rwa [periodic_of_mem_periodicSolutions hγ s] at h
+
+/-- **Hamiltonian flows are symplectic.** For a symplectic `σ` and `C²` Hamiltonians `H t` whose
+Hamiltonian vector fields are jointly `C¹` with a complete suspension, every time map `φ_{s, t}` of
+the time-dependent flow pulls `σ` back to itself. -/
+theorem SmoothTwoForm.IsSymplectic.mpullback_timeDependentFlowOf_hamiltonianVectorField
+    [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
+    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) {H : ℝ → M → ℝ}
+    (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
+    (hc : IsCompleteVectorField
+      (timeDependentSuspensionField fun t ↦ σ.hamiltonianVectorField (H t)))
+    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
+      (fun p : ℝ × M ↦ (⟨p.2, σ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
+    (s t : ℝ) :
+    mpullback I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) s t) σ.val =
+      σ.val :=
+  SmoothTwoForm.mpullback_timeDependentFlowOf_of_isHamiltonianVectorField
+    (fun t ↦ hσ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (H t))
+    hσ.isClosed hH hc hX s t
+
+end TauCeti
 
 namespace SymplecticGeometry.Floer
 
@@ -144,33 +184,6 @@ theorem untwist_add_one (hP : Periodic H 1) {u : ℝ × ℝ → M}
       rw [timeDependentFlowOf_untwist hc hX u (w.1, w.2 + 1), timeDependentFlowOf_untwist hc hX,
         hu w]
   simpa only [zero_add] using h z
-
-omit [FiniteDimensional ℝ E] hc in
-/-- **The return map fixes the orbit.** The return map `ψ = φ_{1, 0}` fixes the initial point
-`x 0` of every `1`-periodic solution `x` of the Hamiltonian vector fields. -/
-theorem timeDependentFlowOf_one_zero_apply_zero
-    (x : periodicSolutions (fun t ↦ σ.hamiltonianVectorField (H t)) 1) :
-    timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 1 0 (x.val 0) = x.val 0 := by
-  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt
-    (X := fun t ↦ σ.hamiltonianVectorField (H t)) hX (mem_periodicSolutions.1 x.property).1 1 0
-  have hx : x.val 1 = x.val 0 := by
-    simpa only [zero_add] using periodic_of_mem_periodicSolutions x.property 0
-  rwa [hx] at h
-
-omit hX [BoundarylessManifold I M] in
-/-- **The return map is symplectic.** For a symplectic `σ` and `C²` Hamiltonians `H t` whose
-Hamiltonian vector fields are jointly `C¹` with a complete suspension, every time map `φ_{s, t}` of
-the flow, the return map `ψ = φ_{1, 0}` among them, pulls `σ` back to itself. -/
-theorem mpullback_timeDependentFlowOf_hamiltonianVectorField [I.Boundaryless] (hσ : σ.IsSymplectic)
-    (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, σ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
-    (s t : ℝ) :
-    mpullback I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) s t) σ.val =
-      σ.val :=
-  SmoothTwoForm.mpullback_timeDependentFlowOf_of_isHamiltonianVectorField
-    (fun t ↦ hσ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (H t))
-    hσ.isClosed hH hc hX s t
 
 /-- **Untwisting Floer's equation.** Let `v = untwist σ H u` be differentiable at `z`. Then `u`
 solves Floer's equation `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` at `z = (s, t)` exactly when
