@@ -85,6 +85,15 @@ theorem isStable_reindex_iff_forall_exists_injective_pointToward [Fintype L'] :
   (C.reindex e).isStable_iff_forall_exists_injective_pointToward.trans <| forall_congr' fun v ↦ by
     simp only [pointToward_reindex C e v]
 
+/-- **A tree stable with some of its marks is stable with all of them.** If the tree `C` with only
+the marks of the labels in the range of `e` is stable, then `C` is stable. -/
+theorem IsStable.of_reindex [Fintype L] [Fintype L'] {C : TreeCurve L} {e : L' ↪ L}
+    (h : (C.reindex e).IsStable) : C.IsStable := by
+  rw [isStable_reindex_iff_forall_exists_injective_pointToward] at h
+  refine isStable_iff_forall_exists_injective_pointToward.2 fun v ↦ ?_
+  obtain ⟨q, hq⟩ := h v
+  exact ⟨q.trans e, hq⟩
+
 /-- **The contraction is injective exactly when nothing needs to be contracted.** When at least
 three labels remain, the contraction map of forgetting the marks outside the range of `e` is
 injective exactly when the tree `C` with only the remaining marks is stable. -/

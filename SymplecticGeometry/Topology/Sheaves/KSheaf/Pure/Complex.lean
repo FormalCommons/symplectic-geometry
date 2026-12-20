@@ -17,6 +17,7 @@ import TauCeti.Topology.Sheaves.KSheaf.Cech.Stalk
 import TauCeti.Topology.Sheaves.KSheaf.Total
 import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.Algebra.Homology.Functor.QuasiIso
+import TauCeti.Algebra.Homology.ShortComplex.ShortExact
 import TauCeti.Topology.Sheaves.KSheaf.Kernel
 import TauCeti.Topology.Sheaves.KSheaf.ShortExact
 import SymplecticGeometry.Algebra.Homology.TotalComplex.Basic
@@ -154,7 +155,7 @@ theorem isHomotopyKSheaf_comp_truncGEFunctor (hF : F.IsPure) :
   have (K : (Compacts X)ᵒᵖ) : Epi (π.app K) :=
     inferInstanceAs (Epi (HomologicalComplex.πTruncGE (F.obj K) (ComplexShape.embeddingUpIntGE 0)))
   have : Epi π := NatTrans.epi_of_epi_app _
-  have hS : (ShortComplex.kernelSequence π).ShortExact := ⟨ShortComplex.kernelSequence_exact _⟩
+  have hS := TauCeti.kernelSequence_shortExact π
   refine hS.isHomotopyKSheaf_X₃ (isHomotopyKSheaf_of_acyclic fun K ↦ ?_) hF.toIsHomotopyKSheaf
   have := hF.quasiIso_πTruncGE_app (op K)
   exact (hS.map_of_exact ((evaluation _ _).obj (op K))).acyclic_X₁ this
