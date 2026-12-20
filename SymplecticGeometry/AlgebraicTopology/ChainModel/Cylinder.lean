@@ -46,12 +46,27 @@ closed stratum is the closure of its open one by
 barycentric coordinates are supported on its subcomplex by
 `SymplecticGeometry.OrderedTriangulation.support_symm_prod_e_mem_orderedProdLex_iff`.
 
+The two ends of the cylinder are the maps `x ↦ (x, 0)` and `x ↦ (x, 1)` from `X`, where `0` and
+`1` are the vertices of `Δ¹`. Each pairs the identity with a constant map, so both are piecewise
+linear by `SymplecticGeometry.OrderedTriangulation.IsPLMap.prodMk`. The end at `0` maps the stratum
+`s` into `s × {0}`, and the end at `1` maps a point `x` into `σ × {1}` for the support `σ` of the
+barycentric coordinates of `x`.
+
 ## Main definitions
 
 * `SymplecticGeometry.PLCell.CylinderIdx`: the poset of strata of the cylinder.
 * `SymplecticGeometry.PLCell.cylinderStratum`, `SymplecticGeometry.PLCell.cylinderSubcomplex`:
   the stratum of each point of `X × Δ¹`, and the subcomplex of each stratum.
 * `SymplecticGeometry.PLCell.cylinder`: the cylinder of a cell, as a cell.
+* `SymplecticGeometry.PLCell.cylinderAtZero`, `SymplecticGeometry.PLCell.cylinderAtOne`: the
+  inclusions of the two ends of the cylinder.
+
+## Main results
+
+* `SymplecticGeometry.PLCell.isPLMap_cylinderAtZero`,
+  `SymplecticGeometry.PLCell.isPLMap_cylinderAtOne`: the two ends are piecewise linear.
+* `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtZero`,
+  `SymplecticGeometry.PLCell.cylinder_stratum_cylinderAtOne`: the strata that the two ends meet.
 
 ## References
 
@@ -673,6 +688,94 @@ theorem cylinder_stratum_eq_atOne_iff {p : X.cylinder} {σ : Face X.triangulatio
     X.cylinder.stratum p = (atOne σ : X.CylinderIdx) ↔
       p.2.weights 0 = 0 ∧ (X.triangulation.e.symm p.1).val.support = σ.val :=
   cylinderStratum_eq_atOne_iff
+
+/-! ### The inclusions of the two ends -/
+
+variable (X)
+
+/-- The inclusion `x ↦ (x, 0)` of a cell `X` into its cylinder, as the end at the vertex `0` of
+`Δ¹`. -/
+noncomputable def cylinderAtZero (x : X) : X.cylinder :=
+  (x, Convexity.StdSimplex.single 0)
+
+/-- The inclusion `x ↦ (x, 1)` of a cell `X` into its cylinder, as the end at the vertex `1` of
+`Δ¹`. -/
+noncomputable def cylinderAtOne (x : X) : X.cylinder :=
+  (x, Convexity.StdSimplex.single 1)
+
+variable {X}
+
+/-- The end at `0` of the cylinder sends `x` to `(x, 0)`. -/
+theorem cylinderAtZero_def (x : X) :
+    X.cylinderAtZero x =
+      ((x, Convexity.StdSimplex.single 0) : X × Convexity.StdSimplex ℝ (Fin 2)) :=
+  (rfl)
+
+/-- The end at `1` of the cylinder sends `x` to `(x, 1)`. -/
+theorem cylinderAtOne_def (x : X) :
+    X.cylinderAtOne x =
+      ((x, Convexity.StdSimplex.single 1) : X × Convexity.StdSimplex ℝ (Fin 2)) :=
+  (rfl)
+
+/-- The first coordinate of the end at `0` is the identity. -/
+@[simp]
+theorem fst_cylinderAtZero (x : X) : (X.cylinderAtZero x).1 = x :=
+  (rfl)
+
+/-- The second coordinate of the end at `0` is the vertex `0` of `Δ¹`. -/
+@[simp]
+theorem snd_cylinderAtZero (x : X) : (X.cylinderAtZero x).2 = Convexity.StdSimplex.single 0 :=
+  (rfl)
+
+/-- The first coordinate of the end at `1` is the identity. -/
+@[simp]
+theorem fst_cylinderAtOne (x : X) : (X.cylinderAtOne x).1 = x :=
+  (rfl)
+
+/-- The second coordinate of the end at `1` is the vertex `1` of `Δ¹`. -/
+@[simp]
+theorem snd_cylinderAtOne (x : X) : (X.cylinderAtOne x).2 = Convexity.StdSimplex.single 1 :=
+  (rfl)
+
+/-- The inclusion of the end at `0` is injective. -/
+theorem cylinderAtZero_injective : Function.Injective X.cylinderAtZero :=
+  fun _ _ h => by simpa using congrArg Prod.fst h
+
+/-- The inclusion of the end at `1` is injective. -/
+theorem cylinderAtOne_injective : Function.Injective X.cylinderAtOne :=
+  fun _ _ h => by simpa using congrArg Prod.fst h
+
+variable (X)
+
+/-- The inclusion of the end at `0` of the cylinder is piecewise linear. -/
+theorem isPLMap_cylinderAtZero :
+    X.triangulation.IsPLMap X.cylinder.triangulation X.cylinderAtZero := by
+  rw [cylinder_triangulation]
+  exact (OrderedTriangulation.isPLMap_id _).prodMk (OrderedTriangulation.isPLMap_const _ _ _)
+
+/-- The inclusion of the end at `1` of the cylinder is piecewise linear. -/
+theorem isPLMap_cylinderAtOne :
+    X.triangulation.IsPLMap X.cylinder.triangulation X.cylinderAtOne := by
+  rw [cylinder_triangulation]
+  exact (OrderedTriangulation.isPLMap_id _).prodMk (OrderedTriangulation.isPLMap_const _ _ _)
+
+variable {X}
+
+/-- The end at `0` of the cylinder sends a point of the stratum `s` of `X` into the stratum
+`s × {0}`. -/
+@[simp]
+theorem cylinder_stratum_cylinderAtZero (x : X) :
+    X.cylinder.stratum (X.cylinderAtZero x) = (atZero (X.stratum x) : X.CylinderIdx) :=
+  cylinder_stratum_eq_atZero_iff.mpr ⟨by simp, rfl⟩
+
+/-- The end at `1` of the cylinder sends a point `x` of `X` to the stratum `σ × {1}`, where `σ` is
+the support of the barycentric coordinates of `x`. -/
+@[simp]
+theorem cylinder_stratum_cylinderAtOne (x : X) :
+    X.cylinder.stratum (X.cylinderAtOne x) =
+      (atOne ⟨(X.triangulation.e.symm x).val.support, AbstractSimplicialComplex.support_mem _ _⟩ :
+        X.CylinderIdx) :=
+  cylinder_stratum_eq_atOne_iff.mpr ⟨by simp, rfl⟩
 
 end Cylinder
 

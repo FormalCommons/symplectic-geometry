@@ -94,8 +94,9 @@ retriangulations have a common refinement.
 * `OrderedTriangulation.compactSpace`, `OrderedTriangulation.t2Space`,
   `OrderedTriangulation.isTriangulable`: a space with an ordered triangulation is compact,
   Hausdorff and triangulable.
-* `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.IsPLMap.comp`,
-  `OrderedTriangulation.IsPLMap.continuous`, `OrderedTriangulation.IsPLMap.symm`.
+* `OrderedTriangulation.isPLMap_id`, `OrderedTriangulation.isPLMap_const`,
+  `OrderedTriangulation.IsPLMap.comp`, `OrderedTriangulation.IsPLMap.continuous`,
+  `OrderedTriangulation.IsPLMap.symm`.
 * `OrderedTriangulation.isPLMap_map_left_iff`, `OrderedTriangulation.isPLMap_map_right_iff`,
   `OrderedTriangulation.isPLMap_map`: piecewise linearity after transport.
 * `OrderedTriangulation.isPLMap_of_locally`: piecewise linearity is a local condition in
@@ -123,8 +124,8 @@ proof, the declarations of the same name in the namespace `TauCeti.PLStructure`:
 * `isPLMap_map_left_iff`, `isPLMap_map_right_iff` and `isPLMap_map`.
 
 The standard simplex `simplex`, `isTriangulable` and `PLHomeomorph` with its API are not taken
-from Tau Ceti, nor are `isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`, the circle and
-`isPLMap_of_locally`.
+from Tau Ceti, nor are `isPLMap_const`, `isPLMap_of_mapDomain`, `isPLMap_of_realizationMap`,
+the circle and `isPLMap_of_locally`.
 
 ## References
 
@@ -279,6 +280,13 @@ theorem isPLMap_iff {s : OrderedTriangulation M} {t : OrderedTriangulation N} {f
 @[simp]
 theorem isPLMap_id (s : OrderedTriangulation M) : s.IsPLMap s id :=
   ⟨id, TauCeti.isPLOn_id _, fun y => by simp⟩
+
+/-- A constant map is piecewise linear between any two ordered triangulations: in barycentric
+coordinates it is a constant map. -/
+theorem isPLMap_const (s : OrderedTriangulation M) (t : OrderedTriangulation N) (y : N) :
+    s.IsPLMap t fun _ => y :=
+  ⟨fun _ => ((t.e.symm y).val : t.ι → ℝ),
+    TauCeti.isPLOn_continuousAffineMap (ContinuousAffineMap.const ℝ _ _) _, fun _ => rfl⟩
 
 /-- Piecewise-linear maps compose. -/
 theorem IsPLMap.comp {s : OrderedTriangulation M} {t : OrderedTriangulation N}
