@@ -7,6 +7,7 @@ module
 
 public import TauCeti.Analysis.ODE.Linear
 import TauCeti.Analysis.ODE.ExponentialDichotomy
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # Exponential dichotomies split the space
@@ -52,11 +53,10 @@ theorem isCompl_stableSubspace_unstableSubspace_of_exponential_bounds {A P : X �
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : X, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : X, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     IsCompl A.stableSubspace A.unstableSubspace := by
-  have h := LinearMap.IsIdempotentElem.isCompl (IsIdempotentElem.toLinearMap hP)
-  rw [LinearMap.IsIdempotentElem.ker_eq_range (IsIdempotentElem.toLinearMap hP)] at h
   rw [← range_eq_stableSubspace_of_exponential_bounds hα hP hAP hs hu,
-    ← range_id_sub_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu]
-  rwa [toLinearMap_sub, coe_id]
+    ← range_id_sub_eq_unstableSubspace_of_exponential_bounds hα hP hAP hs hu, ← one_def,
+    ← IsIdempotentElem.ker_eq_range_one_sub hP]
+  exact LinearMap.IsIdempotentElem.isCompl (IsIdempotentElem.toLinearMap hP)
 
 end Complete
 
