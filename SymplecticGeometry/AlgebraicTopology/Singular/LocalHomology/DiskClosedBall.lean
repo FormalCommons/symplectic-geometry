@@ -10,6 +10,7 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Bounda
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskBoundarySphere
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
 public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+public import SymplecticGeometry.Topology.MetricSpace.Ball
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StandardGenerator
@@ -102,11 +103,15 @@ def diskBoundaryPairIsoClosedBall (n : ℕ) :
         ball (0 : EuclideanSpace ℝ (Fin n)) 1 ⊆ closedBall 0 1)))ᶜ :
           Set (TopCat.of (closedBall (0 : EuclideanSpace ℝ (Fin n)) 1))) :=
   TopPair.isoOfSubsetRange _ ≪≫ TopPair.ofSubsetIso Homeomorph.ulift fun x ↦ by
-    rw [range_inclusion_ball_eq_compl, compl_compl]
+    rw [← Subtype.range_coe (s := (range _)ᶜ),
+      ← (sphereHomeomorphComplRangeInclusionBall _ _).surjective.range_comp]
     -- `Homeomorph.ulift` has no evaluation lemma: it is `ULift.down` by definition, and so is the
     -- inclusion `TopCat.diskBoundaryInclusion` on the underlying points.
-    exact ⟨fun ⟨s, hs⟩ ↦ ⟨s.down, by rw [← hs]; rfl⟩,
-      fun ⟨s, hs⟩ ↦ ⟨ULift.up s, ULift.ext hs⟩⟩
+    refine ⟨fun ⟨s, hs⟩ ↦ ⟨s.down, ?_⟩, fun ⟨s, hs⟩ ↦ ⟨ULift.up s, ULift.ext ?_⟩⟩
+    · rw [← hs]
+      exact Subtype.ext (coe_coe_sphereHomeomorphComplRangeInclusionBall_apply _ _ _)
+    · exact (Subtype.ext (coe_coe_sphereHomeomorphComplRangeInclusionBall_apply _ _ _)).symm.trans
+        hs
 
 /-- The ambient map of `TauCeti.diskBoundaryPairIsoClosedBall` forgets the `ULift`. -/
 lemma diskBoundaryPairIsoClosedBall_hom_fst_apply (n : ℕ) (x : (diskBoundaryPair.{0} n).fst) :
