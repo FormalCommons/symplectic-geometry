@@ -38,8 +38,8 @@ except in the summand of `t`, which is the relative chains of `(M^{≤t}, M^{≤
   an isomorphism; at `t` both ends are acyclic, the chains of `(Y, Y \ c.segment)` for
   `Y = M^{≤t}` because the local homology of `Y` along the collar segment vanishes
   (`CollarChartData.acyclic_stratumChainsAlong_segmentFamily_self`, from
-  `TauCeti.IsCollar.isZero_localHomology_collarSegment`), and those of `(Y, Y \ {p})` by
-  `SymplecticGeometry.acyclic_stratumChains_of_lt`.
+  `CollarChartData.acyclic_singularChainComplex_compl_preimage_val_segment`), and those of
+  `(Y, Y \ {p})` by `SymplecticGeometry.acyclic_stratumChains_of_lt`.
 * The family `c.segmentFamily` lies in the open star of `p`
   (`CollarChartData.segmentFamily_subset_preimage_Ici`), and for a cell-like `σ`, every closed
   stratum of the dimension `d` of `t` meets `c.segment` only inside its set of the family
@@ -162,24 +162,18 @@ variable [HasCoproducts.{w} C] [Abelian C] [T2Space M]
 /-- In a Hausdorff space, the chains along the family of the collar segment of the stratum `t`
 are acyclic: they are the relative chains of `(Y, Y \ c.segment)` for `Y = M^{≤t}`, whose
 homology is the local homology of `Y` along the collar segment, which vanishes
-(`TauCeti.IsCollar.isZero_localHomology_collarSegment`). -/
+(`CollarChartData.acyclic_singularChainComplex_compl_preimage_val_segment`). -/
 theorem acyclic_stratumChainsAlong_segmentFamily_self (R : C) :
     (stratumChainsAlong C σ c.segmentFamily R t).Acyclic := fun j ↦ by
-  rw [HomologicalComplex.exactAt_iff_isZero_homology]
+  have hY := c.acyclic_singularChainComplex_compl_preimage_val_segment R j
+  rw [← TopPair.singularChainComplexFunctor_obj_obj] at hY
   let A : Set (TopCat.of M) := σ ⁻¹' Iic t
-  let e₂ : TopPair.ofSubset (X := TopCat.of A) (Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ)) ≅
+  let e : TopPair.ofSubset ((Subtype.val ⁻¹' c.segment)ᶜ : Set (TopCat.of A)) ≅
       stratumPairAlong σ c.segmentFamily t :=
-    TopPair.ofSubsetPreimageValIso _
-  let e₁ : TopPair.ofSubset ((TauCeti.IsCollar.collarSegment c.collar c.base)ᶜ :
-      Set (TopCat.of A)) ≅ TopPair.ofSubset (X := TopCat.of A)
-        (Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ)) :=
-    TopPair.ofSubsetIso (Homeomorph.refl _) fun x ↦ by
-      rw [mem_compl_iff, ← c.preimage_val_segment]
-      simp [A, segmentFamily_self]
-  exact (TauCeti.IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R j).of_iso
-    ((HomologicalComplex.homologyMapIso
-        (((TopPair.singularChainComplexFunctor C).obj R).mapIso (e₁ ≪≫ e₂)) j).symm ≪≫
-      TopPair.singularChainComplexFunctorHomologyIso _ R j)
+    TopPair.ofSubsetIso (Y := TopCat.of A) (B' := Subtype.val ⁻¹' (A ∩ (c.segmentFamily t)ᶜ))
+        (Homeomorph.refl _) (fun x ↦ by simp [A]) ≪≫
+      TopPair.ofSubsetPreimageValIso _
+  exact hY.of_iso (((TopPair.singularChainComplexFunctor C).obj R).mapIso e)
 
 /-- In a Hausdorff space with a cell-like stratification, the map of the chains along the family
 of the collar segment to the chains at `p` is a quasi-isomorphism on every stratum: an

@@ -330,10 +330,10 @@ theorem segmentCofiberDesc_comp_eqToHom :
           (c.segmentTripleArrowHom p L h hM) ≫
         homotopyCofiber.desc _ (Sq).g
           (Homotopy.ofEq (by rw [Category.assoc, (Sq).zero, comp_zero])) := by
+  rw [segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_comp,
+    homotopyCofiber.mapArrowHom_desc_ofEq]
   ext n
-  rw [comp_f, comp_f, segmentCofiberDesc_def, homotopyCofiber.desc_ofEq_f_assoc,
-    homotopyCofiber.desc_ofEq_f, homotopyCofiber.mapArrowHom_f_sndX_assoc,
-    segmentTripleArrowHom_right]
+  rw [homotopyCofiber.desc_ofEq_f, homotopyCofiber.desc_ofEq_f, segmentTripleArrowHom_right]
   exact congrArg (_ ≫ ·) (HomologicalComplex.congr_hom
       (TauCeti.TopTriple.eqToHom_comp_singularChainComplexShortComplexOfSubset_g (L.line t)
         (X := TopCat.of (σ ⁻¹' Iic t)) c.compl_preimage_val_segment_subset).symm n)

@@ -49,6 +49,14 @@ Finally, let `S` be a short exact sequence of complexes with acyclic middle term
 connecting morphism of `S`, is `-1` times `homologyIsoOfAcyclic` followed by the map induced by
 `g` (`HomologicalComplex.homotopyCofiber.homologyMap_desc_comp_δ`). The sign is that of the
 first component in Mathlib's differential of the cone (`HomologicalComplex.homotopyCofiber.d`).
+
+For maps out of the cone, `homotopyCofiber.desc` with the homotopy `Homotopy.ofEq` commutes with
+composition on the right (`HomologicalComplex.homotopyCofiber.desc_ofEq_comp`) and with the map
+of cones of a morphism of arrows `α`, which turns the map induced by `ψ` into the map induced by
+`α.right ≫ ψ` (`HomologicalComplex.homotopyCofiber.mapArrowHom_desc_ofEq`). Both follow from
+Tau Ceti's description of such maps by components,
+`HomologicalComplex.homotopyCofiber.desc_ofEq_f` and
+`HomologicalComplex.homotopyCofiber.mapArrowHom_f_sndX`.
 -/
 
 public section
@@ -58,6 +66,36 @@ noncomputable section
 open CategoryTheory Limits ZeroObject
 
 namespace HomologicalComplex.homotopyCofiber
+
+section Desc
+
+variable {C ι : Type*} [Category* C] [Preadditive C] {c : ComplexShape ι} [DecidableRel c.Rel]
+  {F G : HomologicalComplex C c} (φ : F ⟶ G) [HasHomotopyCofiber φ]
+
+/-- The map out of the mapping cone of `φ : F ⟶ G` induced by `ψ` with `φ ≫ ψ = 0`, followed by
+`k`, is the map induced by `ψ ≫ k`. -/
+@[reassoc]
+theorem desc_ofEq_comp {K K' : HomologicalComplex C c} (ψ : G ⟶ K) (h : φ ≫ ψ = 0)
+    (k : K ⟶ K') :
+    desc φ ψ (Homotopy.ofEq h) ≫ k =
+      desc φ (ψ ≫ k) (Homotopy.ofEq (by rw [← Category.assoc, h, zero_comp])) := by
+  ext i
+  simp
+
+/-- Let `α` be a morphism of arrows from `φ : F ⟶ G` to `φ' : F' ⟶ G'`, and let `ψ : G' ⟶ K`
+satisfy `φ' ≫ ψ = 0`. The map of cones `mapArrowHom φ φ' hc α`, followed by the map out of the
+cone of `φ'` induced by `ψ`, is the map out of the cone of `φ` induced by `α.right ≫ ψ`. -/
+@[reassoc]
+theorem mapArrowHom_desc_ofEq {F' G' K : HomologicalComplex C c} (φ' : F' ⟶ G')
+    [HasHomotopyCofiber φ'] (hc : ∀ j, ∃ i, c.Rel i j) (α : Arrow.mk φ ⟶ Arrow.mk φ')
+    (ψ : G' ⟶ K) (h : φ' ≫ ψ = 0) :
+    mapArrowHom φ φ' hc α ≫ desc φ' ψ (Homotopy.ofEq h) =
+      desc φ (α.right ≫ ψ) (Homotopy.ofEq (by
+        rw [← Category.assoc, ← Arrow.w_mk α, Category.assoc, h, comp_zero])) := by
+  ext i
+  simp
+
+end Desc
 
 section Cycles
 
