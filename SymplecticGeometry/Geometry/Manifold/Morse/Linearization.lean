@@ -30,6 +30,7 @@ import SymplecticGeometry.Analysis.InnerProductSpace.Symmetric.Contraction
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChartDerivative
 import TauCeti.Geometry.Manifold.Riemannian.Basic
 import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # The linearization of a gradient-like field at a critical point
@@ -865,9 +866,7 @@ theorem finrank_range_one_sub_eq_manifoldMorseIndex_of_neg_mgradient
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖) :
     finrank ℝ (LinearMap.range ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E)) =
       manifoldMorseIndex 𝓘(ℝ, E) f p := by
-  rw [ContinuousLinearMap.toLinearMap_sub, ContinuousLinearMap.toLinearMap_one,
-    ← LinearMap.IsIdempotentElem.ker_eq_range_one_sub
-      ((ContinuousLinearMap.isIdempotentElem_toLinearMap_iff).2 hP)]
+  rw [← ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub hP]
   exact finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hp hA hP hAP hα hs hu
 
 /-- **The Hessian is positive definite on the stable subspace of the negative gradient.** For a
@@ -1040,9 +1039,9 @@ theorem norm_exp_neg_apply_sub_projection_le_neg_mgradient
 Morse index.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical point of
 `f` with positive Morse index, `A` the chart derivative at `p` of the negative gradient of `f`,
 and `P` an exponential dichotomy of `A`, as in
-`exists_projection_exponential_bounds_neg_mgradient`. Then a subspace of the tangent space at `p`
-whose underlying set is the kernel of `P` is nonzero. -/
-theorem ne_bot_of_coe_eq_ker_of_neg_mgradient
+`exists_projection_exponential_bounds_neg_mgradient`. Then the image of the kernel of `P` in the
+tangent space at `p` under `(tangentSpaceCastModel 𝓘(ℝ, E) p).symm` is nonzero. -/
+theorem ne_bot_of_eq_map_ker_of_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
@@ -1050,21 +1049,21 @@ theorem ne_bot_of_coe_eq_ker_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     (hind : 0 < manifoldMorseIndex 𝓘(ℝ, E) f p) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ {Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
-      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) p)) = {v | P v = 0} → Eᵤ ≠ ⊥ := by
-  intro Eᵤ hEᵤ
-  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
-  exact Submodule.one_le_finrank_iff.1
-    ((hp.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu).symm ▸ hind)
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm : E →ₗ[ℝ] _) → Eᵤ ≠ ⊥ := by
+  rintro _ rfl
+  refine Submodule.one_le_finrank_iff.1 ?_
+  rw [LinearEquiv.finrank_map_eq,
+    hp.finrank_ker_eq_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu]
+  exact hind
 
 /-- **The stable subspace of the negative gradient is nonzero at a critical point of Morse index
 less than the dimension.** For a smooth Riemannian metric `g`, let `p` be a nondegenerate critical
 point of `f` whose Morse index is less than the dimension of `E`, `A` the chart derivative at `p`
 of the negative gradient of `f`, and `P` an exponential dichotomy of `A`, as in
-`exists_projection_exponential_bounds_neg_mgradient`. Then a subspace of the tangent space at `p`
-whose underlying set is the range of `P` is nonzero. -/
-theorem ne_bot_of_coe_eq_range_of_neg_mgradient
+`exists_projection_exponential_bounds_neg_mgradient`. Then the image of the range of `P` in the
+tangent space at `p` under `(tangentSpaceCastModel 𝓘(ℝ, E) p).symm` is nonzero. -/
+theorem ne_bot_of_eq_map_range_of_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
       (A : E →ₗ[ℝ] E) = vectorFieldChartDerivative 𝓘(ℝ, E) (-mgradient 𝓘(ℝ, E) f) p)
@@ -1072,19 +1071,20 @@ theorem ne_bot_of_coe_eq_range_of_neg_mgradient
     (hs : ∀ t : ℝ, 0 ≤ t → ∀ v : E, ‖exp (t • A) (P v)‖ ≤ K * Real.exp (-α * t) * ‖v‖)
     (hu : ∀ t : ℝ, t ≤ 0 → ∀ v : E, ‖exp (t • A) (v - P v)‖ ≤ K * Real.exp (α * t) * ‖v‖)
     (hind : manifoldMorseIndex 𝓘(ℝ, E) f p < finrank ℝ E) :
-    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ {Eₛ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
-      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) p)) = range P → Eₛ ≠ ⊥ := by
-  intro Eₛ hEₛ
-  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
-  exact Submodule.one_le_finrank_iff.1
-    ((hp.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs
-      hu).symm ▸ Nat.sub_pos_of_lt hind)
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm : E →ₗ[ℝ] _) → Eₛ ≠ ⊥ := by
+  rintro _ rfl
+  refine Submodule.one_le_finrank_iff.1 ?_
+  rw [LinearEquiv.finrank_map_eq,
+    hp.finrank_range_eq_finrank_sub_manifoldMorseIndex_of_neg_mgradient g hA hP hAP hα hs hu]
+  exact Nat.sub_pos_of_lt hind
 
 /-- **The flow of the negative gradient contracts its stable subspace, as an operator.** Under the
-hypotheses of `norm_exp_smul_apply_projection_le_neg_mgradient`, let `Eₛ` be a subspace of the
-tangent space at `p` whose underlying set is the range of `P`, with the norm of `g` at `p`. Then
-every operator `L` of `Eₛ` that acts as `exp (s • A)`, `s ≥ 0`, has `‖L‖ ≤ Real.exp (-(α * s))`. -/
+hypotheses of `norm_exp_smul_apply_projection_le_neg_mgradient`, let
+`ι = (tangentSpaceCastModel 𝓘(ℝ, E) p).symm` read a vector of `E` in the tangent space at `p`,
+which has the norm of `g` at `p`, and let `Eₛ` be the image under `ι` of the range of `P`. Then
+every operator `L` of `Eₛ` that acts as `ι ∘ exp (s • A) ∘ ι⁻¹`, `s ≥ 0`, has
+`‖L‖ ≤ Real.exp (-(α * s))`. -/
 theorem norm_le_of_coe_apply_eq_exp_smul_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -1094,22 +1094,26 @@ theorem norm_le_of_coe_apply_eq_exp_smul_neg_mgradient
     {s : ℝ} (hs₀ : 0 ≤ s) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ {Eₛ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
-      (Eₛ : Set (TangentSpace 𝓘(ℝ, E) p)) = range P → ∀ {L : Eₛ →L[ℝ] Eₛ},
-      (∀ x : Eₛ, (L x : TangentSpace 𝓘(ℝ, E) p) = exp (s • A) (x : TangentSpace 𝓘(ℝ, E) p)) →
+      Eₛ = P.range.map ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm : E →ₗ[ℝ] _) →
+      ∀ {L : Eₛ →L[ℝ] Eₛ},
+      (∀ x : Eₛ, (L x : TangentSpace 𝓘(ℝ, E) p) = (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
+        (exp (s • A) (tangentSpaceCastModel 𝓘(ℝ, E) p x))) →
       ‖L‖ ≤ Real.exp (-(α * s)) := by
-  intro Eₛ hEₛ L hL
+  rintro _ rfl L hL
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   refine L.opNorm_le_bound (Real.exp_pos _).le fun x ↦ ?_
-  obtain ⟨v, hv⟩ : (x : TangentSpace 𝓘(ℝ, E) p) ∈ range P := by
-    rw [← hEₛ]; exact x.property
-  rw [← Submodule.norm_coe, ← Submodule.norm_coe, hL, ← hv]
+  obtain ⟨_, ⟨v, rfl⟩, hv⟩ := Submodule.mem_map.1 x.property
+  simp only [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv] at hv
+  rw [← Submodule.norm_coe, ← Submodule.norm_coe, hL, ← hv,
+    ContinuousLinearEquiv.apply_symm_apply]
   exact hp.norm_exp_smul_apply_projection_le_neg_mgradient g hA hP hs hs₀ v
 
 /-- **The backward flow of the negative gradient contracts its unstable subspace, as an
 operator.** Under the hypotheses of `norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient`,
-let `Eᵤ` be a subspace of the tangent space at `p` whose underlying set is the kernel of `P`, with
-the norm of `g` at `p`. Then every operator `L` of `Eᵤ` that acts as `exp (-(s • A))`, `s ≥ 0`,
-has `‖L‖ ≤ Real.exp (-(α * s))`. -/
+let `ι = (tangentSpaceCastModel 𝓘(ℝ, E) p).symm` read a vector of `E` in the tangent space at
+`p`, which has the norm of `g` at `p`, and let `Eᵤ` be the image under `ι` of the kernel of `P`.
+Then every operator `L` of `Eᵤ` that acts as `ι ∘ exp (-(s • A)) ∘ ι⁻¹`, `s ≥ 0`, has
+`‖L‖ ≤ Real.exp (-(α * s))`. -/
 theorem norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient
     (hp : IsManifoldNondegenerateCriticalPoint 𝓘(ℝ, E) f p) {A : E →L[ℝ] E}
     (hA : letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
@@ -1119,23 +1123,22 @@ theorem norm_le_of_coe_apply_eq_exp_neg_smul_neg_mgradient
     {s : ℝ} (hs₀ : 0 ≤ s) :
     letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
     ∀ {Eᵤ : Submodule ℝ (TangentSpace 𝓘(ℝ, E) p)},
-      (Eᵤ : Set (TangentSpace 𝓘(ℝ, E) p)) = {v | P v = 0} → ∀ {L : Eᵤ →L[ℝ] Eᵤ},
-      (∀ y : Eᵤ,
-        (L y : TangentSpace 𝓘(ℝ, E) p) = exp (-(s • A)) (y : TangentSpace 𝓘(ℝ, E) p)) →
+      Eᵤ = P.ker.map ((tangentSpaceCastModel 𝓘(ℝ, E) p).symm : E →ₗ[ℝ] _) →
+      ∀ {L : Eᵤ →L[ℝ] Eᵤ},
+      (∀ y : Eᵤ, (L y : TangentSpace 𝓘(ℝ, E) p) = (tangentSpaceCastModel 𝓘(ℝ, E) p).symm
+        (exp (-(s • A)) (tangentSpaceCastModel 𝓘(ℝ, E) p y))) →
       ‖L‖ ≤ Real.exp (-(α * s)) := by
-  intro Eᵤ hEᵤ L hL
+  rintro _ rfl L hL
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   refine L.opNorm_le_bound (Real.exp_pos _).le fun y ↦ ?_
-  have hy : P (y : TangentSpace 𝓘(ℝ, E) p) = 0 := by
-    have := y.property
-    rwa [← SetLike.mem_coe, hEᵤ] at this
-  -- Read `y` in the model space `E`, where the bound on `exp (-(s • A))` is stated.
-  obtain ⟨w, hw⟩ : ∃ w : E, w = tangentSpaceCastModel 𝓘(ℝ, E) p y := ⟨_, rfl⟩
-  rw [tangentSpaceCastModel_apply] at hw
-  have hw0 : P w = 0 := by rw [hw]; exact hy
-  have h := hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₀ w
-  rw [hw0, sub_zero, hw] at h
-  rwa [← Submodule.norm_coe, ← Submodule.norm_coe, hL]
+  obtain ⟨w, hw, hy⟩ := Submodule.mem_map.1 y.property
+  rw [LinearMap.mem_ker] at hw
+  simp only [LinearEquiv.coe_toLinearMap, ContinuousLinearEquiv.coe_toLinearEquiv] at hy
+  rw [ContinuousLinearMap.coe_coe] at hw
+  rw [← Submodule.norm_coe, ← Submodule.norm_coe, hL, ← hy,
+    ContinuousLinearEquiv.apply_symm_apply]
+  simpa only [hw, sub_zero] using
+    hp.norm_exp_neg_smul_apply_sub_projection_le_neg_mgradient g hA hP hu hs₀ w
 
 end TauCeti.IsManifoldNondegenerateCriticalPoint
 

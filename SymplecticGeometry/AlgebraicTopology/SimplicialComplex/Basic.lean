@@ -184,8 +184,7 @@ theorem addSingletonsCellMap_injective (hf : Function.Injective f) (m : ℕ) :
 theorem addSingletonsCellMap_surjective (hf : Function.Injective f) (n : ℕ) :
     Function.Surjective (addSingletonsCellMap (K := K) hf (n + 1)) := by
   intro d
-  obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp
-    (mem_of_mem_addSingletons_of_one_lt_card d.val.property (by rw [d.property]; omega))
+  obtain ⟨σ, hσ, he⟩ := mem_map_iff.mp (val_val_mem_of_realizationCell_addSingletons d)
   refine ⟨⟨⟨σ, (mem_addSingletons K).mpr (Or.inl hσ)⟩, ?_⟩, RealizationCell.ext ?_⟩
   · rw [← Finset.card_image_of_injective σ hf, he, d.property]
   · rw [val_val_addSingletonsCellMap, he]
