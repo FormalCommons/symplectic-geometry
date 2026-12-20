@@ -5,7 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Simplex.Flow
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import SymplecticGeometry.Analysis.SpecialFunctions.Trigonometric.Arctan
 
 /-!
@@ -32,6 +34,12 @@ lines: the first moving coordinate fixes the time, and the ratios carry it to th
 ratios in `(0, 1]` at the places between moving coordinates occur, on the line whose point has
 `tan (π x_k / 2)` equal to the product of the ratios from `k` to the last moving coordinate.
 
+Each coordinate of a flow line solves `ẏ = -π sin (π y)` with `y` in `[0, 1]`, so it decreases
+(`Floer.SimplexFlowLine.antitone_apply`), and the integral of the absolute value of its derivative
+is the drop of that coordinate from the start vertex to the end vertex. If a chain of flow lines
+starts at the vertex `n` and ends at the vertex `0`, each line starting where the one before ends,
+these drops add up to `1` in every coordinate.
+
 ## Main definitions
 
 * `Floer.SimplexFlowLine n`, the line `Floer.SimplexFlowLine.through x hx` through a point of the
@@ -52,6 +60,10 @@ ratios in `(0, 1]` at the places between moving coordinates occur, on the line w
   vertices and the same ratios differ by exactly one translation.
 * `Floer.SimplexFlowLine.exists_startVertex_eq_endVertex_eq_ratio_eq`: for `b < a`, any ratios in
   `(0, 1]` at the places between the coordinates that move are those of a line from `a` to `b`.
+* `Floer.SimplexFlowLine.integral_abs_deriv_apply`: `∫ |ℓ̇_j|` is the difference of the coordinate
+  `j` of the start vertex and of the end vertex;
+  `Floer.SimplexFlowLine.sum_integral_abs_deriv_apply_eq_one`: over a chain of flow lines that
+  starts at the vertex `n` and ends at the vertex `0`, these integrals add up to `1`.
 
 ## References
 
@@ -661,6 +673,94 @@ theorem exists_startVertex_eq_endVertex_eq_ratio_eq {a b : Fin (n + 1)} (hab : b
   simp only [f, j.isLt, ↓reduceDIte]
 
 end Ratio
+
+/-! #### The coordinates along a flow line -/
+
+section Coordinate
+
+open MeasureTheory Real
+
+/-- Each coordinate of a flow line solves `ẏ = -π sin (π y)`. -/
+theorem hasDerivAt_apply (ℓ : SimplexFlowLine n) (j : Fin n) (s : ℝ) :
+    HasDerivAt (fun s ↦ ℓ s j) (-π * sin (π * ℓ s j)) s := by
+  simpa using hasDerivAt_pi.1 (ℓ.hasDerivAt s) j
+
+/-- The derivative of a coordinate of a flow line. -/
+theorem deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) (s : ℝ) :
+    deriv (fun s ↦ ℓ s j) s = -π * sin (π * ℓ s j) :=
+  (ℓ.hasDerivAt_apply j s).deriv
+
+/-- The derivative of a coordinate of a flow line is nonpositive. -/
+theorem deriv_apply_nonpos (ℓ : SimplexFlowLine n) (j : Fin n) (s : ℝ) :
+    deriv (fun s ↦ ℓ s j) s ≤ 0 := by
+  have hj := (mem_orderPolytope.1 (ℓ.apply_mem_orderPolytope s)).1 j
+  rw [ℓ.deriv_apply, neg_mul, neg_nonpos]
+  exact mul_nonneg pi_pos.le (sin_nonneg_of_nonneg_of_le_pi (by nlinarith [pi_pos])
+    (by nlinarith [pi_pos]))
+
+/-- Each coordinate of a flow line is antitone in time. -/
+theorem antitone_apply (ℓ : SimplexFlowLine n) (j : Fin n) : Antitone fun s ↦ ℓ s j :=
+  antitone_of_deriv_nonpos (by fun_prop) (ℓ.deriv_apply_nonpos j)
+
+/-- The derivative of a coordinate of a flow line is continuous. -/
+theorem continuous_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
+    Continuous fun s ↦ deriv (fun s ↦ ℓ s j) s := by
+  simp only [ℓ.deriv_apply]
+  fun_prop
+
+/-- The derivative of a coordinate of a flow line is integrable on `ℝ`. -/
+theorem integrable_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
+    Integrable fun s ↦ deriv (fun s ↦ ℓ s j) s := by
+  have hc := ℓ.continuous_deriv_apply j
+  have hint (a b : ℝ) : ∫ s in a..b, ‖deriv (fun s ↦ ℓ s j) s‖ = ℓ a j - ℓ b j := by
+    simp only [Real.norm_eq_abs, abs_of_nonpos (ℓ.deriv_apply_nonpos j _),
+      intervalIntegral.integral_neg]
+    rw [intervalIntegral.integral_deriv_eq_sub (fun s _ ↦ (ℓ.hasDerivAt_apply j s).differentiableAt)
+      (hc.intervalIntegrable a b), neg_sub]
+  refine integrable_of_intervalIntegral_norm_tendsto
+    (simplexVertex n ℓ.startVertex j - simplexVertex n ℓ.endVertex j)
+    (fun i ↦ hc.integrableOn_Ioc) tendsto_neg_atTop_atBot tendsto_id ?_
+  simp only [hint, id]
+  exact (((continuous_apply j).tendsto _).comp
+    (ℓ.tendsto_atBot.comp tendsto_neg_atTop_atBot)).sub
+    (((continuous_apply j).tendsto _).comp ℓ.tendsto_atTop)
+
+/-- The total variation of a coordinate of a flow line is the change of that coordinate between
+its start vertex and its end vertex. -/
+theorem integral_abs_deriv_apply (ℓ : SimplexFlowLine n) (j : Fin n) :
+    ∫ s, |deriv (fun s ↦ ℓ s j) s| =
+      simplexVertex n ℓ.startVertex j - simplexVertex n ℓ.endVertex j := by
+  simp only [abs_of_nonpos (ℓ.deriv_apply_nonpos j _), integral_neg]
+  rw [integral_of_hasDerivAt_of_tendsto
+    (fun s ↦ (ℓ.hasDerivAt_apply j s).differentiableAt.hasDerivAt)
+    (ℓ.integrable_deriv_apply j) (((continuous_apply j).tendsto _).comp ℓ.tendsto_atBot)
+    (((continuous_apply j).tendsto _).comp ℓ.tendsto_atTop), neg_sub]
+
+/-- Along a chain of flow lines from the vertex `a` to the vertex `b`, each starting where the one
+before ends, the total variations of a coordinate add up to its change from `a` to `b`. -/
+theorem sum_integral_abs_deriv_apply {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
+    {a b : Fin (n + 1)} (h₀ : (ℓ 0).startVertex = a)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = b) (j : Fin n) :
+    ∑ i, ∫ s, |deriv (fun s ↦ ℓ i s j) s| = simplexVertex n a j - simplexVertex n b j := by
+  induction k generalizing a with
+  | zero =>
+    rw [Fin.sum_univ_one, integral_abs_deriv_apply, h₀, ← hlast, Fin.last_zero]
+  | succ k ih =>
+    rw [Fin.sum_univ_succ, ih (fun i ↦ ℓ i.succ) rfl (fun i ↦ hsucc i.succ) hlast,
+      integral_abs_deriv_apply, h₀, hsucc 0]
+    simp
+
+/-- If a chain of flow lines starts at the vertex `n` and ends at the vertex `0`, each line starting
+where the one before ends, the total variations of each coordinate add up to `1`. -/
+theorem sum_integral_abs_deriv_apply_eq_one {k : ℕ} (ℓ : Fin (k + 1) → SimplexFlowLine n)
+    (h₀ : (ℓ 0).startVertex = Fin.last n)
+    (hsucc : ∀ i : Fin k, (ℓ i.succ).startVertex = (ℓ i.castSucc).endVertex)
+    (hlast : (ℓ (Fin.last k)).endVertex = 0) (j : Fin n) :
+    ∑ i, ∫ s, |deriv (fun s ↦ ℓ i s j) s| = 1 := by
+  simp [sum_integral_abs_deriv_apply ℓ h₀ hsucc hlast, simplexVertex_last, simplexVertex_zero]
+
+end Coordinate
 
 end SimplexFlowLine
 
