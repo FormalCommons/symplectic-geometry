@@ -38,7 +38,9 @@ with a *relative* cocycle and lands in the absolute chains of the target, and it
   `f ≫ p = p' ≫ g`, the cocycle being pulled back along `f`.
 * `TopPair.absolutePushforwardCapChainMap_comp_singularChainComplexπ`: for a relative cocycle `φ`
   of `P`, capping with its image in the absolute cochains of `X` is Tau Ceti's
-  `TopPair.pushforwardCapChainMap` followed by the quotient map to the relative chains of `Q`.
+  `TopPair.pushforwardCapChainMap` followed by the quotient map to the relative chains of `Q`;
+  `TopPair.absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ` is the same
+  for the pull-back of that cocycle along a map of pairs `f : P' ⟶ P`.
 * `TopPair.singularChainComplexMap_comp_absolutePushforwardCapChainMap_eq_zero`: the composite
   with the chain map of a map of pairs `g : P' ⟶ P` vanishes when `φ` pulls back to zero along
   `g`.
@@ -178,6 +180,45 @@ theorem absolutePushforwardCapChainMap_comp_singularChainComplexπ
   rw [extendMap_id, Category.comp_id] at h₁
   rw [absolutePushforwardCapChainMap_def, pushforwardCapChainMap_def, ← h₁, h₂]
   simp
+
+/-- **Comparison with Tau Ceti's `TopPair.pushforwardCapChainMap`, through a map of pairs**: let
+`f : P' ⟶ P` and `p' : P' ⟶ Q` be maps of pairs, and `p₀` a map from the ambient space of `P` to
+that of `Q` with `f ≫ p₀ = p'` on ambient spaces. For a *relative* cocycle `φ` of `P`, capping the
+relative chains of `P'` with the pull-back along `f` of the image of `φ` in the cochains of the
+ambient space of `P`, and pushing forward along `p'`, is pushing forward along `f`, capping with
+`φ` and pushing forward along `p₀` (`TopPair.pushforwardCapChainMap`), and then the quotient map to
+the relative chains of `Q`. The map `p₀` need not send the subspace of `P` into that of `Q`. -/
+theorem absolutePushforwardCapChainMap_chainComplexMap_comp_singularChainComplexπ
+    {P' : TopPair.{w}} (f : P' ⟶ P) (p' : P' ⟶ Q) (p₀ : P.fst ⟶ Q.fst)
+    (hp : Hom.fst f ≫ p₀ = Hom.fst p')
+    (φ : (P.singularChainComplex (ModuleCat.of K K)).X n ⟶ ModuleCat.of K K)
+    (hφ : (P.singularChainComplex (ModuleCat.of K K)).d (n + 1) n ≫ φ = 0) :
+    absolutePushforwardCapChainMap p' A n
+        ((SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) (ModuleCat.of K K)).f n ≫
+          (P.singularChainComplexπ (ModuleCat.of K K)).f n ≫ φ)
+        (d_comp_f_comp_eq_zero _ (d_comp_f_comp_eq_zero _ hφ)) =
+      singularChainComplexMap f A ≫ P.pushforwardCapChainMap p₀ A n φ hφ ≫
+        extendMap (Q.singularChainComplexπ A) (embeddingDownNatAdd n) := by
+  -- The pull-back along `f` of the image of `φ` is the image of the pull-back of `φ`.
+  have hπ : (SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst f)) (ModuleCat.of K K)).f n ≫
+      (P.singularChainComplexπ (ModuleCat.of K K)).f n ≫ φ =
+        (P'.singularChainComplexπ (ModuleCat.of K K)).f n ≫
+          (singularChainComplexMap f (ModuleCat.of K K)).f n ≫ φ :=
+    (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ φ) <| (comp_f _ _ n).symm.trans <|
+      (congr_hom (singularChainComplexπ_pair_naturality f (ModuleCat.of K K)) n).trans
+        (comp_f _ _ n)).trans (Category.assoc _ _ _)
+  have hcap : ∀ (φ₁ φ₂ : ((TopCat.toSSet.obj P'.fst).chainComplex (ModuleCat.of K K)).X n ⟶
+      ModuleCat.of K K) h₁ h₂, φ₁ = φ₂ →
+        absolutePushforwardCapChainMap p' A n φ₁ h₁ = absolutePushforwardCapChainMap p' A n φ₂ h₂ :=
+    fun _ _ _ _ h ↦ h ▸ rfl
+  have hY : SSet.chainComplexMap (TopCat.toSSet.map (𝟙 Q.fst)) A = 𝟙 _ := by
+    rw [CategoryTheory.Functor.map_id, SSet.chainComplexMap_id]
+  have h := pushforwardCapChainMap_naturality P p₀ A n f (Hom.fst p') (𝟙 _)
+    (hp.trans (Category.comp_id _).symm) φ hφ
+  rw [hY, extendMap_id, Category.comp_id] at h
+  rw [hcap _ _ _ (d_comp_f_comp_eq_zero _ (d_comp_f_comp_eq_zero _ hφ)) hπ,
+    absolutePushforwardCapChainMap_comp_singularChainComplexπ p' A n _ (d_comp_f_comp_eq_zero _ hφ)]
+  exact (congrArg (· ≫ _) h).symm.trans (Category.assoc _ _ _)
 
 /-- **Vanishing on chains along which the cocycle vanishes**: if the cocycle `φ` of `X` pulls back
 to zero along a map of pairs `g : P' ⟶ P`, then pushing relative chains forward along `g` and then
