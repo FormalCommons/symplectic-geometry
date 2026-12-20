@@ -898,6 +898,12 @@ section Comparison
 variable {f : StrongDual ℝ E} [ChartedSpace {x : E | 0 ≤ f x} M]
   (I : ModelWithCorners ℝ E {x : E | 0 ≤ f x})
 
+/-- The preimage of `{x.val}` under the inclusion of a subtype is contained in `{x}`. -/
+theorem _root_.ContinuousMap.preimage_subtypeVal_singleton_subset {X : Type*} [TopologicalSpace X]
+    {p : X → Prop} (x : Subtype p) :
+    (⟨Subtype.val, continuous_subtypeVal⟩ : C(Subtype p, X)) ⁻¹' {x.val} ⊆ {x} := by
+  rw [ContinuousMap.coe_mk, ← Set.image_singleton, Subtype.val_injective.preimage_image]
+
 /-- At a point `x` of the interior `M°` of `M`, the stalks of the orientation sheaf of `M` and of
 the orientation sheaf relative to the boundary are isomorphic through excision: the map
 `Hₙ(M°, M° ∖ {x}; k) → Hₙ(M, M ∖ {x}; k)` that the inclusion of `M°` induces
@@ -917,8 +923,7 @@ theorem orientationSheafRelBoundaryStalkIso_hom (hf : f ≠ 0) (x : I.interior M
       (orientationSheafInteriorStalkIso k M I x).hom ≫
         TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
           (S := {x}) (T := {x.val})
-          (by
-            rw [ContinuousMap.coe_mk, ← Set.image_singleton, Subtype.val_injective.preimage_image])
+          (ContinuousMap.preimage_subtypeVal_singleton_subset x)
           (Module.finrank ℝ E) ≫
         (orientationRelBoundarySheafStalkIso k M hf x.val).inv := by
   rw [orientationSheafRelBoundaryStalkIso, Iso.trans_hom, Iso.trans_hom,
@@ -942,7 +947,7 @@ theorem germ_orientationSheafRelBoundaryStalkIso_hom_comp (hf : f ≠ 0) (x : I.
         (TauCeti.orientationKSheaf_obj (ModuleCat.of k k) (I.interior M) E)) ≫
       TauCeti.localHomologyMap (ModuleCat.of k k) ⟨Subtype.val, continuous_subtypeVal⟩
           (S := {x}) (T := {x.val})
-        (by rw [ContinuousMap.coe_mk, ← Set.image_singleton, Subtype.val_injective.preimage_image])
+        (ContinuousMap.preimage_subtypeVal_singleton_subset x)
         (Module.finrank ℝ E) := by
   rw [orientationSheafRelBoundaryStalkIso_hom, Category.assoc, Category.assoc, Iso.inv_hom_id,
     Category.comp_id, germ_orientationSheafInteriorStalkIso_hom_assoc]
