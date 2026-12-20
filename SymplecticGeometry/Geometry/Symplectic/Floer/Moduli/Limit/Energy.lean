@@ -302,11 +302,8 @@ theorem energy_eq_action_sub_action_sub_sum_integral :
     rw [x.orbit_last]
   -- The actions telescope along the chain.
   have htel : ∑ i : Fin (x.domain.length + 1), (A (x.orbit i.castSucc) - A (x.orbit i.succ)) =
-      A (x.orbit 0) - A (x.orbit (Fin.last _)) := by
-    have h₁ := Fin.sum_univ_castSucc fun j ↦ A (x.orbit j)
-    have h₂ := Fin.sum_univ_succ fun j ↦ A (x.orbit j)
-    rw [Finset.sum_sub_distrib]
-    linarith
+      A (x.orbit 0) - A (x.orbit (Fin.last _)) :=
+    Fin.sum_univ_castSucc_sub_succ fun j ↦ A (x.orbit j)
   -- The areas of the spheres attached to the cylinders are the energies of the spheres.
   have hsph : ∑ i : Fin (x.domain.length + 1),
       area ↑(∑ᶠ (v) (hv : v ∉ range x.domain.cylinders) (_ : x.domain.attachedIndex v = i),
