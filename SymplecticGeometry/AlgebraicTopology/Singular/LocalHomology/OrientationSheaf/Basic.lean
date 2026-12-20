@@ -33,7 +33,7 @@ import TauCeti.Geometry.Manifold.Boundary.Invariance
 import SymplecticGeometry.Topology.ContinuousMap.Basic
 import SymplecticGeometry.Topology.LocallyConstant.DenseExtend
 import SymplecticGeometry.Topology.Sheaves.LocallyConstant.Pushforward
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TopDegreeCoefficients
 
 /-!
 # The orientation sheaves of a manifold with boundary

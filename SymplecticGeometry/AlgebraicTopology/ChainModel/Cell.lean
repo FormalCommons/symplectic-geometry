@@ -676,6 +676,15 @@ theorem faceFaceVertexEmb_trans_faceVertexEmb (X : PLCell.{u}) (s : X.Idx)
       ((X.face s).faceVertexEmb t).trans (X.faceVertexEmb s) :=
   (rfl)
 
+/-- The inclusion of the vertices of the face at `t` of the face of `X` at `s` into those of the
+face of `X` at `t.val` is strictly monotone. -/
+theorem strictMono_faceFaceVertexEmb (X : PLCell.{u}) (s : X.Idx) (t : (X.face s).Idx) :
+    StrictMono (X.faceFaceVertexEmb s t) := by
+  intro a b hab
+  rw [← (strictMono_faceVertexEmb (s := t.val)).lt_iff_lt, ← Function.Embedding.trans_apply,
+    ← Function.Embedding.trans_apply, faceFaceVertexEmb_trans_faceVertexEmb]
+  exact (strictMono_faceVertexEmb.comp strictMono_faceVertexEmb) hab
+
 /-- The face at `t` of the face of `X` at `s` is isomorphic to the face of `X` at `t`: the map of
 points forgets that a point lies in the closed stratum of `s`, and the map of indices identifies
 the indices below `t` in `Set.Iic s` with those below `t` in `X.Idx`. -/
