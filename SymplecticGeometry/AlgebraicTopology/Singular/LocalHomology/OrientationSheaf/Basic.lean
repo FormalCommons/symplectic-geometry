@@ -283,7 +283,7 @@ def orientationSheafRestrictIsoPushforward (V : Opens (TopCat.of M))
     (hV : I.interiorOpens M ≤ V) :
     V.sheafRestrict.obj (orientationSheaf k M I) ≅
       (TopCat.Sheaf.pushforward (ModuleCat.{w} k)
-          (TopCat.ofHom ⟨Set.inclusion hV, continuous_inclusion hV⟩ :
+          (TopCat.ofHom (ContinuousMap.inclusion hV) :
             TopCat.of (I.interiorOpens M) ⟶ TopCat.of V)).obj
         ((I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.obj (orientationSheaf k M I)) :=
   haveI := ChartedSpace.locallyCompactSpace E (I.interior M)
