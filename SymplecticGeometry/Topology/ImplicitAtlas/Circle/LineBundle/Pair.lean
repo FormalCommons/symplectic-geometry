@@ -5,8 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle
-import TauCeti.Topology.VectorBundle.EulerClass
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.ThomCocycle
 
 /-!
 # The pair of the Borel line bundle
@@ -17,18 +16,20 @@ space, the vectors whose base point lies in `SymplecticGeometry.circleBorel.base
 (`SymplecticGeometry.circleBorel.lineBundleSubset P`). This file makes the pair of the total space
 and this subspace a functor `SymplecticGeometry.circleBorel.lineBundlePair` from circle pairs to
 topological pairs, whose maps are the maps of Borel line bundles
-`SymplecticGeometry.circleBorel.lineBundleMap f`: these lie over `baseSpaceMap f`, so they keep
-the subspaces.
+`SymplecticGeometry.circleBorel.lineBundleMap f`, taken as the maps of Thom pairs
+`SymplecticGeometry.circleBorel.thomPairMap f` on total spaces: these lie over `baseSpaceMap f`,
+so they keep the subspaces, and the functor laws are `thomPairMap_id` and `thomPairMap_comp`.
 
 It relates this pair to the Borel pairs of `Circle/Chains/Borel.lean` by three natural maps of
 pairs:
 
 * the zero section `SymplecticGeometry.circleBorel.lineBundleZeroSection`, from
   `SymplecticGeometry.circleBorel.base`, the map of pairs of Tau Ceti's `TauCeti.zeroSectionHom`;
-  it is natural since the maps of line bundles are linear on fibres
-  (`SymplecticGeometry.circleBorel.lineBundleMap_zeroSection`);
+  it is natural since the maps of line bundles are linear on fibres, by Tau Ceti's
+  `TauCeti.zeroSectionHom_comp_thomPairMapOfFiberwise_fst`;
 * the bundle projection `SymplecticGeometry.circleBorel.lineBundleProj`, to `circleBorel.base`,
-  the map of pairs of Tau Ceti's `TauCeti.thomPairProj`;
+  the map of pairs of Tau Ceti's `TauCeti.thomPairProj`; it is natural by Tau Ceti's
+  `TauCeti.thomPairMapOfFiberwise_fst_comp_thomPairProj`;
 * the inclusion `SymplecticGeometry.circleBorel.sphereBundleIncl` of $E(Y)$ as the unit circle
   bundle of $L_Y$, from `circleBorel.total ⋙ CirclePair.forget`, through
   `SymplecticGeometry.circleBorel.sphereBundleHomeomorph`; it is natural by
@@ -87,42 +88,33 @@ theorem mem_lineBundleSubset_iff {v : TotalSpace (ULift.{u} ℂ) (lineBundle P)}
 
 variable {P}
 
-/-- The map of Borel line bundles, as a morphism of topological spaces. -/
-def lineBundleHom (f : P ⟶ Q) :
-    TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle P)) ⟶
-      TopCat.of (TotalSpace (ULift.{u} ℂ) (lineBundle Q)) :=
-  TopCat.ofHom ⟨lineBundleMap f, continuous_lineBundleMap f⟩
-
-@[simp]
-theorem lineBundleHom_apply (f : P ⟶ Q) (v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) :
-    lineBundleHom f v = lineBundleMap f v :=
-  (rfl)
-
-/-- The map of Borel line bundles keeps the restrictions over $B(Y')$ and $B(Z')$. -/
-theorem mapsTo_lineBundleHom (f : P ⟶ Q) :
-    Set.MapsTo (lineBundleHom f) (lineBundleSubset P) (lineBundleSubset Q) := fun v hv ↦ by
-  rw [lineBundleHom_apply, mem_lineBundleSubset_iff, proj_lineBundleMap, coe_orbitSpaceMap]
-  exact mapsTo_baseSpaceMap f hv
+/-- The map of Thom pairs of Borel line bundles keeps the restrictions over $B(Y')$ and
+$B(Z')$. -/
+theorem mapsTo_thomPairMap_fst (f : P ⟶ Q) :
+    Set.MapsTo (TopPair.Hom.fst (thomPairMap f)) (lineBundleSubset P) (lineBundleSubset Q) :=
+  fun v hv ↦ by
+    rw [thomPairMap_fst_apply, mem_lineBundleSubset_iff, proj_lineBundleMap, coe_orbitSpaceMap]
+    exact mapsTo_baseSpaceMap f hv
 
 end circleBorel
 
 open circleBorel in
 /-- **The pair of the Borel line bundle**: a circle pair `P` with pair $(Y, Y')$ goes to the pair
 of the total space of `circleBorel.lineBundle P` and its part over $B(Y')$, and an equivariant
-map of pairs `f` to the map of pairs given by `circleBorel.lineBundleMap f`. -/
+map of pairs `f` to the map of pairs given on total spaces by `circleBorel.thomPairMap f`, that
+is by `circleBorel.lineBundleMap f`. -/
 -- Exposed so that other files can type `lineBundlePair.obj P` as
 -- `TopPair.ofSubset (lineBundleSubset P)`, as `circleBorel.base` is.
 @[expose]
 def circleBorel.lineBundlePair : CirclePair.{u} ⥤ TopPair.{u} where
   obj P := TopPair.ofSubset (lineBundleSubset P)
-  map f := TopPair.ofSubsetMap (lineBundleHom f) (mapsTo_lineBundleHom f)
+  map f := TopPair.ofSubsetMap (TopPair.Hom.fst (thomPairMap f)) (mapsTo_thomPairMap_fst f)
   map_id P := TopPair.hom_ext_of_fst _ (TopCat.ext fun v ↦ by
-    rw [TopPair.ofSubsetMap_fst_apply, lineBundleHom_apply, lineBundleMap_id, TopPair.Hom.fst_id,
-      TopCat.id_app, id_eq])
-  map_comp f f' := TopPair.hom_ext_of_fst _ (TopCat.ext fun v ↦ by
-    rw [TopPair.ofSubsetMap_fst_apply, TopPair.Hom.fst_comp, TopCat.comp_app,
-      TopPair.ofSubsetMap_fst_apply, TopPair.ofSubsetMap_fst_apply, lineBundleHom_apply,
-      lineBundleHom_apply, lineBundleHom_apply, lineBundleMap_comp, Function.comp_apply])
+    rw [TopPair.ofSubsetMap_fst_apply, thomPairMap_id, TopPair.Hom.fst_id, TopCat.id_app,
+      TopPair.Hom.fst_id, TopCat.id_app])
+  map_comp f f' := TopPair.hom_ext_of_fst _ <| by
+    rw [TopPair.ofSubsetMap_fst, thomPairMap_comp, TopPair.Hom.fst_comp, TopPair.Hom.fst_comp,
+      TopPair.ofSubsetMap_fst, TopPair.ofSubsetMap_fst]
 
 namespace circleBorel
 
@@ -136,14 +128,20 @@ theorem lineBundlePair_obj : lineBundlePair.obj P = TopPair.ofSubset (lineBundle
 variable {P}
 
 theorem lineBundlePair_map (f : P ⟶ Q) :
-    lineBundlePair.map f = TopPair.ofSubsetMap (lineBundleHom f) (mapsTo_lineBundleHom f) :=
+    lineBundlePair.map f =
+      TopPair.ofSubsetMap (TopPair.Hom.fst (thomPairMap f)) (mapsTo_thomPairMap_fst f) :=
   (rfl)
+
+/-- On total spaces, the map of pairs of Borel line bundles is that of the Thom pairs. -/
+theorem lineBundlePair_map_fst (f : P ⟶ Q) :
+    TopPair.Hom.fst (lineBundlePair.map f) = TopPair.Hom.fst (thomPairMap f) :=
+  TopPair.ofSubsetMap_fst _ _
 
 /-- On total spaces, the map of pairs of Borel line bundles is `lineBundleMap f`. -/
 @[simp]
 theorem lineBundlePair_map_fst_apply (f : P ⟶ Q) (v : (lineBundlePair.obj P).fst) :
     TopPair.Hom.fst (lineBundlePair.map f) v = lineBundleMap f v :=
-  (TopPair.ofSubsetMap_fst_apply _ _ v).trans (lineBundleHom_apply f v)
+  (ConcreteCategory.congr_hom (lineBundlePair_map_fst f) v).trans (thomPairMap_fst_apply f v)
 
 /-! ### The zero section -/
 
@@ -156,20 +154,21 @@ def lineBundleZeroSection : base.{u} ⟶ lineBundlePair.{u} where
     exact hb
   naturality P Q f := by
     rw [base_map, lineBundlePair_map]
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (TopCat.ext fun b ↦
-      ((ConcreteCategory.comp_apply _ _ b).trans
-        (zeroSectionHom_apply (ULift.{u} ℂ) (lineBundle Q) _)).trans
-      ((ConcreteCategory.comp_apply _ _ b).trans <| (lineBundleHom_apply f _).trans <|
-        (congrArg (lineBundleMap f) (zeroSectionHom_apply (ULift.{u} ℂ) (lineBundle P) b)).trans <|
-        (lineBundleMap_zeroSection f b).trans <|
-        congrArg (zeroSection (ULift.{u} ℂ) (lineBundle Q))
-          (congrFun (coe_orbitSpaceMap f) b)).symm)
+    refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ ?_
+    rw [thomPairMap_def, baseSpaceMap_def]
+    exact Eq.symm (zeroSectionHom_comp_thomPairMapOfFiberwise_fst _)
+
+variable (P) in
+/-- On total spaces, the zero section of the Borel line bundle is Tau Ceti's `zeroSectionHom`. -/
+theorem lineBundleZeroSection_app_fst :
+    TopPair.Hom.fst (lineBundleZeroSection.app P) = zeroSectionHom (ULift.{u} ℂ) (lineBundle P) :=
+  TopPair.ofSubsetMap_fst _ _
 
 /-- The zero section sends a point `b` of $B(Y)$ to the zero vector of the fibre over `b`. -/
 @[simp]
 theorem lineBundleZeroSection_app_fst_apply (b : (base.obj P).fst) :
     TopPair.Hom.fst (lineBundleZeroSection.app P) b = zeroSection (ULift.{u} ℂ) (lineBundle P) b :=
-  (TopPair.ofSubsetMap_fst_apply _ _ b).trans
+  (ConcreteCategory.congr_hom (lineBundleZeroSection_app_fst P) b).trans
     (zeroSectionHom_apply (ULift.{u} ℂ) (lineBundle P) b)
 
 /-! ### The projection -/
@@ -183,18 +182,21 @@ def lineBundleProj : lineBundlePair.{u} ⟶ base.{u} where
       (mem_lineBundleSubset_iff.1 hv)
   naturality P Q f := by
     rw [base_map, lineBundlePair_map]
-    exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (TopCat.ext fun v ↦
-      ((ConcreteCategory.comp_apply _ _ v).trans ((thomPairProj_apply _ _ _).trans
-        ((congrArg TotalSpace.proj (lineBundleHom_apply f v)).trans
-          ((proj_lineBundleMap f v).trans (congrFun (coe_orbitSpaceMap f) _))))).trans
-        ((ConcreteCategory.comp_apply _ _ v).trans
-          (congrArg (baseSpaceMap f) (thomPairProj_apply _ _ v))).symm)
+    refine TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ ?_
+    rw [thomPairMap_def, baseSpaceMap_def]
+    exact thomPairMapOfFiberwise_fst_comp_thomPairProj _
+
+variable (P) in
+/-- On total spaces, the projection of the Borel line bundle is Tau Ceti's `thomPairProj`. -/
+theorem lineBundleProj_app_fst :
+    TopPair.Hom.fst (lineBundleProj.app P) = thomPairProj (ULift.{u} ℂ) (lineBundle P) :=
+  TopPair.ofSubsetMap_fst _ _
 
 /-- The projection sends a vector of the Borel line bundle to its base point. -/
 @[simp]
 theorem lineBundleProj_app_fst_apply (v : (lineBundlePair.obj P).fst) :
     TopPair.Hom.fst (lineBundleProj.app P) v = v.proj :=
-  (TopPair.ofSubsetMap_fst_apply _ _ v).trans (thomPairProj_apply _ _ v)
+  (ConcreteCategory.congr_hom (lineBundleProj_app_fst P) v).trans (thomPairProj_apply _ _ v)
 
 /-- **The zero section followed by the projection is the identity** of the Borel pair
 $(B(Y), B(Y'))$. -/
@@ -203,9 +205,9 @@ theorem lineBundleZeroSection_comp_lineBundleProj :
     lineBundleZeroSection.{u} ≫ lineBundleProj.{u} = 𝟙 base.{u} := by
   ext P : 2
   refine TopPair.hom_ext_of_fst _ ?_
-  rw [NatTrans.comp_app, TopPair.Hom.fst_comp, NatTrans.id_app, TopPair.Hom.fst_id]
-  exact (congrArg₂ (· ≫ ·) (TopPair.ofSubsetMap_fst _ _) (TopPair.ofSubsetMap_fst _ _)).trans
-    (zeroSectionHom_comp_thomPairProj (ULift.{u} ℂ) (lineBundle P))
+  rw [NatTrans.comp_app, TopPair.Hom.fst_comp, NatTrans.id_app, TopPair.Hom.fst_id,
+    lineBundleZeroSection_app_fst, lineBundleProj_app_fst]
+  exact zeroSectionHom_comp_thomPairProj (ULift.{u} ℂ) (lineBundle P)
 
 /-! ### The unit circle bundle -/
 
@@ -239,7 +241,13 @@ def sphereBundleIncl : total.{u} ⋙ CirclePair.forget ⟶ lineBundlePair.{u} wh
     rw [Functor.comp_map, forget_map_total, lineBundlePair_map]
     exact TopPair.ofSubsetMap_comp_ofSubsetMap_eq _ _ _ _ (TopCat.ext fun x ↦ by
       rw [TopCat.comp_app, TopCat.comp_app, sphereBundleInclHom_apply, sphereBundleInclHom_apply,
-        lineBundleHom_apply, lineBundleMap_sphereBundleHomeomorph])
+        thomPairMap_fst_apply, lineBundleMap_sphereBundleHomeomorph])
+
+variable (P) in
+/-- On total spaces, the inclusion of the unit circle bundle is `sphereBundleInclHom P`. -/
+theorem sphereBundleIncl_app_fst :
+    TopPair.Hom.fst (sphereBundleIncl.app P) = sphereBundleInclHom P :=
+  TopPair.ofSubsetMap_fst _ _
 
 /- Not `@[simp]`: the source of `sphereBundleIncl.app P` is `(total ⋙ forget).obj P`, which
 `simp` rewrites in the types of the left side, as for `circleBorel.app_fst_apply`. -/
@@ -248,7 +256,7 @@ def sphereBundleIncl : total.{u} ⋙ CirclePair.forget ⟶ lineBundlePair.{u} wh
 theorem sphereBundleIncl_app_fst_apply (x : ((total ⋙ CirclePair.forget).obj P).fst) :
     TopPair.Hom.fst (sphereBundleIncl.app P) x =
       (sphereBundleHomeomorph P x : TotalSpace (ULift.{u} ℂ) (lineBundle P)) :=
-  (TopPair.ofSubsetMap_fst_apply _ _ x).trans (sphereBundleInclHom_apply x)
+  (ConcreteCategory.congr_hom (sphereBundleIncl_app_fst P) x).trans (sphereBundleInclHom_apply x)
 
 /-- **The inclusion of the unit circle bundle followed by the projection is the Borel quotient
 map** $\pi : (E(Y), E(Y')) \to (B(Y), B(Y'))$. -/
