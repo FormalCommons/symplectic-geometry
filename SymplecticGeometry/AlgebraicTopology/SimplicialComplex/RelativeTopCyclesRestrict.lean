@@ -137,6 +137,17 @@ theorem relativeTopCyclesRestrictEquiv_apply (hS : K.vertices ⊆ S) {k : ℕ}
         (map_val_pseudomanifoldBoundary_restrict_le hS) z :=
   LinearEquiv.ofBijective_apply _ _
 
+/-- The inverse of `relativeTopCyclesRestrictEquiv` undoes `relativeTopCyclesMap` of the
+inclusion. `simp` needs this form, since `relativeTopCyclesRestrictEquiv_apply` rewrites `e z`
+inside `e.symm (e z)` before `LinearEquiv.symm_apply_apply` can apply. -/
+@[simp]
+theorem relativeTopCyclesRestrictEquiv_symm_relativeTopCyclesMap (hS : K.vertices ⊆ S) {k : ℕ}
+    (z : (K.restrict S).relativeTopCycles R k) :
+    (relativeTopCyclesRestrictEquiv K S R hS k).symm
+        (relativeTopCyclesMap R (map_val_restrict_le K S)
+          (map_val_pseudomanifoldBoundary_restrict_le hS) z) = z :=
+  LinearEquiv.ofBijective_symm_apply_apply _ _
+
 end PreAbstractSimplicialComplex
 
 end
