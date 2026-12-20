@@ -8,6 +8,7 @@ module
 public import Mathlib.Dynamics.Flow
 public import Mathlib.Topology.OpenPartialHomeomorph.Basic
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 import Mathlib.LinearAlgebra.Projection
 import SymplecticGeometry.Dynamics.Flow.Reverse
 import SymplecticGeometry.Dynamics.Flow.Tube
@@ -46,6 +47,10 @@ which is what makes the time maps defined and well behaved near `0`.
   The value of `q` outside its source means nothing, and could lie in the box: with this cut-off,
   `Φ b x` lies in the box only when `φ b` keeps `q.symm (x.1 + x.2)` in the source of `q`, and the
   group law of `φ` gives `Φ (a + b) x = Φ a (Φ b x)` for all real `a` and `b`.
+* Conversely, a semiflow on a box whose time maps for times in `[0, 1]` are, through a map into
+  the target of `q`, those of `φ` read through `q` agrees with the time-`t` map of `φ` read
+  through `q` along every orbit segment of length `t` in the box: by induction in steps of
+  length at most one, the orbit of `φ` stays in the source of `q`, where `q.symm` undoes `q`.
 
 The main example is the negative gradient flow of a function in the box chart at a critical point
 (`SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.TimeOne` and
@@ -60,6 +65,10 @@ The main example is the negative gradient flow of a function in the box chart at
 * `Flow.exists_semiflow_prod_of_isCompl`: a flow fixing `c`, read through `q` on `Eₛ × Eᵤ`, is a
   semiflow on every small box, continuous in time and point together for `|t| ≤ 1`, whose
   time-`s` maps, `|s| ≤ 1`, keep both axes and are the time maps read on `Eₛ × Eᵤ`.
+* `SymplecticGeometry.IsBoxSemiflow.apply_eq_comp_flow_comp_symm`: a semiflow on a box whose
+  time-`s` maps, `0 ≤ s ≤ 1`, read through a map `j` into the target of `q`, are the time maps of
+  `φ` read through `q`, and along which these orbits of `φ` stay in the source of `q`, agrees with
+  `φ` read through `q` along every orbit segment in the box, of any length.
 
 ## References
 
@@ -263,5 +272,44 @@ theorem exists_semiflow_prod_of_isCompl (φ : Flow ℝ M) {c : M}
 end Splitting
 
 end Flow
+
+namespace SymplecticGeometry
+
+/-- **A semiflow on a box that agrees with a flow read in a chart for times in `[0, 1]` agrees
+with it along every orbit segment in the box.** Let `Φ` be a semiflow on the box
+`‖x‖, ‖y‖ ≤ δ` of `Eₛ × Eᵤ`, `φ` a flow on `M`, `q` a partial homeomorphism from `M` to `V` and
+`j : Eₛ × Eᵤ → V` a map sending the box into the target of `q`, such that for `s ∈ [0, 1]` and `x`
+in the box, `φ s (q.symm (j x))` lies in the source of `q` and `j (Φ s x) = q (φ s (q.symm (j x)))`.
+Then the same holds for every `t ≥ 0` and every `x` whose orbit segment under `Φ` over `[0, t]`
+lies in the box. -/
+theorem IsBoxSemiflow.apply_eq_comp_flow_comp_symm {Eₛ Eᵤ M V : Type*} [NormedAddCommGroup Eₛ]
+    [NormedAddCommGroup Eᵤ] [TopologicalSpace M] [TopologicalSpace V]
+    {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {δ : ℝ} (hΦ : IsBoxSemiflow Φ δ) {φ : Flow ℝ M}
+    {q : OpenPartialHomeomorph M V} {j : Eₛ × Eᵤ → V}
+    (hj : ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ, j x ∈ q.target)
+    (hsrc : ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ, ∀ s ∈ Icc (0 : ℝ) 1,
+      φ s (q.symm (j x)) ∈ q.source)
+    (hΦφ : ∀ s ∈ Icc (0 : ℝ) 1, ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ,
+      j (Φ s x) = q (φ s (q.symm (j x))))
+    {t : ℝ} (ht : 0 ≤ t) {x : Eₛ × Eᵤ} (hx : x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ)
+    (hxt : ∀ u ∈ Icc 0 t, Φ u x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ) :
+    j (Φ t x) = q (φ t (q.symm (j x))) := by
+  -- Along the segment, the orbit of `q.symm (j x)` stays in the source of `q`, so `q.symm`
+  -- undoes `q` on it and the agreement passes from `u` to `v + u`, `v ≤ 1`.
+  have key := hΦ.forall_mem_Icc_of_step (s := {x}) (singleton_subset_iff.2 hx)
+    (by rintro y rfl; exact hxt)
+    (P := fun u ↦ φ u (q.symm (j x)) ∈ q.source ∧ j (Φ u x) = q (φ u (q.symm (j x))))
+    ⟨by simpa using hsrc x hx 0 ⟨le_rfl, zero_le_one⟩, by
+      rw [hΦ.map_zero x hx, Flow.map_zero_apply, q.right_inv (hj x hx)]⟩
+    fun u _ v hv _ hsx ⟨hu, hju⟩ ↦ by
+      obtain ⟨hmem, hadd⟩ := hsx x rfl
+      have hq : q.symm (j (Φ u x)) = φ u (q.symm (j x)) := by rw [hju, q.left_inv hu]
+      refine ⟨?_, ?_⟩
+      · rw [Flow.map_add, ← hq]
+        exact hsrc _ hmem v ⟨hv.1.le, hv.2⟩
+      · rw [hadd, hΦφ v ⟨hv.1.le, hv.2⟩ _ hmem, hq, Flow.map_add]
+  exact (key t ⟨ht, le_rfl⟩).2
+
+end SymplecticGeometry
 
 end
