@@ -7,8 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.MetricSpace.Thickening
-public import Mathlib.Topology.UniformSpace.UniformConvergence
-public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.LoopC1Dist
 import SymplecticGeometry.Topology.Instances.Real
 
 /-!
@@ -19,8 +18,8 @@ Let `x : ℝ → M` be a continuous loop in a manifold `M` modelled on `I` witho
 `s → ∞`, in the form of the conclusion of
 `SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atTop`:
 for every `t₀`, on some interval `[t₀ - ρ, t₀ + ρ]`, eventually `u (s, t)` lies in the source of
-`extChartAt I (x t₀)`, and the `C¹` distance between `u (s, ·)` and `x` in that chart tends to `0`
-uniformly.
+`extChartAt I (x t₀)`, and the `C¹` distance `loopC1Dist` between `u (s, ·)` and `x` in that chart
+tends to `0` uniformly.
 
 `SymplecticGeometry.Floer.exists_subdivision_extChartAt_of_tendstoUniformlyOn` chooses, once and
 for all, a subdivision `τ 0 < τ 1 < ⋯ < τ n = τ 0 + 1` of one period, and for each strip
@@ -73,21 +72,13 @@ theorem exists_subdivision_extChartAt_of_tendstoUniformlyOn {x : ℝ → M} (hx 
     {u : ℝ × ℝ → M}
     (hconv : ∀ t₀, ∃ ρ > 0, (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ),
         u (s, t) ∈ (extChartAt I (x t₀)).source) ∧
-      TendstoUniformlyOn (fun s t ↦ ‖extChartAt I (x t₀) (u (s, t)) - extChartAt I (x t₀) (x t)‖ +
-        ‖fderiv ℝ (extChartAt I (x t₀) ∘ u) (s, t) -
-          (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight (deriv (extChartAt I (x t₀) ∘ x) t)‖)
-        0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x t₀)) u x) 0 atTop (Icc (t₀ - ρ) (t₀ + ρ))) :
     ∃ n : ℕ, 0 < n ∧ ∃ τ : Fin (n + 1) → ℝ, StrictMono τ ∧ τ (Fin.last n) = τ 0 + 1 ∧
       ∃ (p a b : Fin n → ℝ) (δ : ℝ), 0 < δ ∧ ∀ i : Fin n,
         a i < τ i.castSucc ∧ τ i.succ < b i ∧
         (∀ᶠ s in atTop, ∀ t ∈ Icc (a i) (b i), u (s, t) ∈ (extChartAt I (x (p i))).source) ∧
         (∀ t ∈ Icc (a i) (b i), x t ∈ (extChartAt I (x (p i))).source) ∧
-        TendstoUniformlyOn
-          (fun s t ↦ ‖extChartAt I (x (p i)) (u (s, t)) - extChartAt I (x (p i)) (x t)‖ +
-            ‖fderiv ℝ (extChartAt I (x (p i)) ∘ u) (s, t) -
-              (ContinuousLinearMap.snd ℝ ℝ ℝ).smulRight
-                (deriv (extChartAt I (x (p i)) ∘ x) t)‖)
-          0 atTop (Icc (a i) (b i)) ∧
+        TendstoUniformlyOn (loopC1Dist (extChartAt I (x (p i))) u x) 0 atTop (Icc (a i) (b i)) ∧
         Metric.cthickening δ (extChartAt I (x (p i)) '' (x '' Icc (a i) (b i))) ⊆
           interior (extChartAt I (x (p i))).target := by
   choose ρ hρ hsrc hunif using hconv
