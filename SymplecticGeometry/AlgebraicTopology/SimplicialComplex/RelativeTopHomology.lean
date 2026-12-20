@@ -9,6 +9,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Pseudomanifold
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 import TauCeti.Algebra.Homology.ModuleCat.HomologyOfDEqZero
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
 /-!
 # Relative top cycles as top-degree relative homology
@@ -118,7 +119,7 @@ theorem eq_of_mk_map_inclusion_eq (hKA : K ≤ A.toPreAbstractSimplicialComplex)
         Submodule.Quotient.mk ⟨_, hb⟩) : a = b := by
   rw [Submodule.Quotient.eq, supportedOn_pseudomanifoldBoundary_eq_bot, Submodule.comap_bot,
     LinearMap.mem_ker, Submodule.subtype_apply, Submodule.coe_sub, sub_eq_zero] at h
-  exact map_inclusion_injective (addSingletons_le_iff.mpr hKA) k h
+  exact map_injective_of_injective R k (SimplicialMap.inclusion_injective _) h
 
 /-- Two relative top cycles with the same class as relative chains are equal. -/
 theorem relativeTopCyclesToRelativeChain_injective (hKA : K ≤ A.toPreAbstractSimplicialComplex)
