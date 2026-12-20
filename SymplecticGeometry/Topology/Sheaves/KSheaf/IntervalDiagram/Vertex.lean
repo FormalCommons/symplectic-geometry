@@ -53,7 +53,7 @@ complexes. Written through the cocone with point `T`
 naturality in a map of cocones is
 `TauCeti.IntervalDiagram.extendMap_totalDesc_comp_inv_πStupidTrunc_naturality`; over the identity
 of the diagram this says that it commutes with maps out of `T`, and with the identity of `T` that
-it is natural in the diagram.
+it is natural in the diagram and in the compact set.
 
 ## Main definitions
 
@@ -74,8 +74,10 @@ it is natural in the diagram.
 * `TopCat.KPresheaf.ιTotal_extendXIso_inv_intervalDiagramTotalDesc_f`: it is zero on the summands
   of the flags with at least two vertices.
 * `TopCat.KPresheaf.intervalDiagramTotalDesc_comp`,
-  `TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc`: it commutes with maps
-  out of the target and with the maps of flag totals induced by maps of diagrams.
+  `TopCat.KPresheaf.intervalDiagramTotalMap_app_intervalDiagramTotalDesc`,
+  `TopCat.KPresheaf.intervalDiagramTotal_map_intervalDiagramTotalDesc`: it commutes with maps
+  out of the target, with the maps of flag totals induced by maps of diagrams, and with the
+  restrictions of the flag total to smaller compact sets.
 
 ## References
 
@@ -337,6 +339,27 @@ theorem intervalDiagramTotalMap_app_intervalDiagramTotalDesc
       (intervalDiagramCocone K _ _)
       (Functor.whiskerRight φ ((evaluation _ _).obj K)) (intervalDiagramCocone K f hf) (𝟙 T)
       fun _ ↦ Category.comp_id _))
+
+/-- The map out of the flag total induced by a compatible family of maps out of the values of `D`
+on `K` is natural in the compact set: precomposed with the restriction of the flag total along
+`h : K' ⟶ K`, it is the map out of the value on `K'` induced by the family precomposed with the
+restrictions `(D.obj x).map h`. -/
+@[reassoc]
+theorem intervalDiagramTotal_map_intervalDiagramTotalDesc {K' : (Compacts X)ᵒᵖ} (h : K' ⟶ K) :
+    (intervalDiagramTotal D N).map h ≫ intervalDiagramTotalDesc D N K f hf =
+      intervalDiagramTotalDesc D N K' (fun x ↦ (D.obj x).map h ≫ f x)
+        (fun x y g ↦ by rw [← Category.assoc, ← (D.map g).naturality, Category.assoc, hf g]) := by
+  rw [← Category.comp_id (intervalDiagramTotalDesc D N K' _ _),
+    intervalDiagramTotalDesc_eq_mapCocone, intervalDiagramTotalDesc_eq_mapCocone,
+    intervalDiagramTotal_map]
+  -- The naturality of the induced maps in a map of cocones, along the restrictions of the values of
+  -- `D` and with the identity of `T`. The restriction of the diagram of `K'` to that of `K` is, by
+  -- definition, that map of diagrams in chain degrees, and `rw` cannot reassociate the goal, so the
+  -- lemma is matched with the goal by unification.
+  exact Eq.symm ((Category.assoc _ _ _).trans
+    (IntervalDiagram.extendMap_totalDesc_comp_inv_πStupidTrunc_naturality (N := N)
+      (intervalDiagramCocone K' _ _) (Functor.whiskerLeft D ((evaluation _ _).map h))
+      (intervalDiagramCocone K f hf) (𝟙 T) fun _ ↦ Category.comp_id _))
 
 /-- The map out of the flag total induced by a compatible family of maps vanishes on the summands
 of the flags with at least two vertices: on the column `p + 1` of the flag complex of the diagram

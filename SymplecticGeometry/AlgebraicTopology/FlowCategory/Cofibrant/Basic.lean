@@ -97,7 +97,8 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
 (`PartialFlowModule.Hom M (W.toPartial S)`), and adds a triple `t`.
 
 * `FlowModule.isFactorConvex_of_subset_support`: a set of triples in the support of `W` that
-  contains the predecessors of its triples in the order `FlowModule.factorLT` is factor-convex.
+  contains the predecessors of its triples in the order `FlowModule.factorLT` is factor-convex;
+  so is the support itself (`FlowModule.isFactorConvex_support`).
 * `FlowModule.IsNextTriple W S t`: the conditions on `S` and `t` that the recursion over
   `FlowModule.factorLT W IsZero` supplies. Under them `S` and `insert t S` are factor-convex
   (`FlowModule.IsNextTriple.isFactorConvex`, `FlowModule.IsNextTriple.isFactorConvex_insert`),
@@ -111,7 +112,9 @@ from a partial flow module `M` on a set `S` of triples with a map `f : M ⟶ W` 
 * `PartialFlowModule.Hom.extendApp f hS`: the maps from the objects of `M.extend hS` to those of
   `W`, which commute with the product and face maps on `S`
   (`PartialFlowModule.Hom.isHomOn_extendApp`), and are those of `f` on `S`
-  (`PartialFlowModule.Hom.extendObjIso_inv_comp_extendApp`).
+  (`PartialFlowModule.Hom.extendObjIso_inv_comp_extendApp`). A family that commutes with the
+  product and face maps on `S`, between flow modules whose objects off `S` are zero, commutes
+  with all of them (`FlowModule.IsHomOn.univ_of_isZero`).
 * `PartialFlowModule.Hom.boundaryMap f hS empty t hT`: the map from the boundary colimit of
   `M.extend hS` at `t` to `W.obj t` that is, on each boundary stratum, the map
   `FlowModule.totalObjFamilyMap` of these maps followed by the total map of `W`
@@ -651,6 +654,11 @@ theorem isFactorConvex_of_subset_support (hT : T ⊆ W.support empty)
       hT' _ ht _ (factorLT_of_isProd_right h h₁ h₂)⟩)
     fun h ht h' ↦ hT' _ ht _ (factorLT_of_isFace h h')
 
+variable (W empty) in
+/-- The support of `W` is factor-convex. -/
+theorem isFactorConvex_support : Triple.IsFactorConvex (W.support empty) :=
+  isFactorConvex_of_subset_support subset_rfl fun _ _ _ h ↦ mem_support_of_factorLT h
+
 variable (W S t) in
 /-- The conditions under which one step of the cofibrant replacement of `W` [Pardon2016, §7.4]
 adds the triple `t` to the set `S` of the triples where it is already built: `t` is not in `S`;
@@ -714,6 +722,35 @@ end Step
 end FlowModule
 
 /-! ### The data at the new triple in one step of the cofibrant replacement -/
+
+namespace FlowModule
+
+variable {C : Type*} [Category C] [MonoidalCategory C] [HasZeroMorphisms C]
+  [∀ X : C, (tensorLeft X).PreservesZeroMorphisms]
+  [∀ X : C, (tensorRight X).PreservesZeroMorphisms]
+
+/-- A family of maps between two flow modules whose objects off `S` are zero commutes with all the
+product and face maps once it commutes with those whose triples lie in `S`: any other such map
+starts or ends at a zero object. -/
+theorem IsHomOn.univ_of_isZero {W W' : FlowModule P C} {φ : ∀ t, W.obj t ⟶ W'.obj t}
+    {S : Set (Triple P)} (hφ : IsHomOn φ S) (hW : ∀ t ∉ S, IsZero (W.obj t))
+    (hW' : ∀ t ∉ S, IsZero (W'.obj t)) : IsHomOn φ Set.univ where
+  prod t t₁ t₂ h _ _ _ := by
+    by_cases ht : t ∈ S
+    · by_cases h₁ : t₁ ∈ S
+      · by_cases h₂ : t₂ ∈ S
+        · exact hφ.prod h ht h₁ h₂
+        · exact ((tensorLeft _).map_isZero (hW t₂ h₂)).eq_of_src _ _
+      · exact ((tensorRight _).map_isZero (hW t₁ h₁)).eq_of_src _ _
+    · exact (hW' t ht).eq_of_tgt _ _
+  face t t' _ h _ _ := by
+    by_cases ht : t ∈ S
+    · by_cases h' : t' ∈ S
+      · exact hφ.face h ht h'
+      · exact (hW t' h').eq_of_src _ _
+    · exact (hW' t ht).eq_of_tgt _ _
+
+end FlowModule
 
 namespace PartialFlowModule
 
