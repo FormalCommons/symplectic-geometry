@@ -25,7 +25,8 @@ is `ψ⁻¹` after an injective linear map, so when `ψ` is a partial diffeomorp
 with injective differential wherever `√ε • (w, 0)` lies in the target. For the normalized chart of
 a Morse chart at a critical point of index `k`, `f` takes the value `f p - ε ‖w‖²` along the cell
 on the closed disc, and since the closed disc has unique derivatives the differential of `f` along
-the cell at a point `w` of the closed unit disc vanishes on `(ℝ ∙ w)ᗮ`.
+the cell at a point `w` of the closed unit disc is `u ↦ -2ε ⟪w, u⟫`; in particular it vanishes on
+`(ℝ ∙ w)ᗮ`.
 
 ## Main results
 
@@ -36,8 +37,10 @@ the cell at a point `w` of the closed unit disc vanishes on `(ℝ ∙ w)ᗮ`.
 * `PartialDiffeomorph.contMDiffAt_morseCellMap` and
   `PartialDiffeomorph.injective_mfderiv_morseCellMap`: the cell of a partial diffeomorphism onto
   an open subset of `ℝⁿ` is smooth with injective differential where it is defined.
-* `TauCeti.MorseChart.mvfderiv_mfderiv_morseCellMap_eq_zero`: along the cell of the normalized
-  chart of a Morse chart, the differential of `f` vanishes on `(ℝ ∙ w)ᗮ` for `‖w‖ ≤ 1`.
+* `TauCeti.MorseChart.mvfderiv_mfderiv_morseCellMap`: along the cell of the normalized chart of a
+  Morse chart, the differential of `f` is `u ↦ -2ε ⟪w, u⟫` at `w` for `‖w‖ ≤ 1`.
+* `TauCeti.MorseChart.mvfderiv_mfderiv_morseCellMap_eq_zero`: in particular it vanishes on
+  `(ℝ ∙ w)ᗮ`.
 
 ## References
 
@@ -118,17 +121,19 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 /-- **The differential of `f` along a Morse cell.** Let `φ` be a Morse chart of `f` at a critical
 point `p` of index `k`, `ψ` its normalized chart and `ε > 0` such that the closed disc of radius
-`√ε` in the first `k` coordinates lies in the target of `ψ`. For `w` in the closed unit disc, the
-differential of `f` at the point `ψ⁻¹(√ε • (w, 0))` vanishes on the image of `(ℝ ∙ w)ᗮ` under the
-differential at `w` of the cell `w ↦ ψ⁻¹(√ε • (w, 0))`. -/
-theorem mvfderiv_mfderiv_morseCellMap_eq_zero
+`√ε` in the first `k` coordinates lies in the target of `ψ`. For `w` in the closed unit disc and
+every `u`, the differential of `f` at the point `ψ⁻¹(√ε • (w, 0))`, applied to the image of `u`
+under the differential at `w` of the cell `w ↦ ψ⁻¹(√ε • (w, 0))`, is `-2ε ⟪w, u⟫`, the differential
+at `w` of `v ↦ f p - ε ‖v‖²`. -/
+theorem mvfderiv_mfderiv_morseCellMap
     (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k) (hε : 0 < ε)
     (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
       φ.normalizedChart.toOpenPartialHomeomorph.target)
-    (hw : ‖w‖ ≤ 1) {u : EuclideanSpace ℝ (Fin k)} (hu : u ∈ (ℝ ∙ w)ᗮ) :
+    (hw : ‖w‖ ≤ 1) (u : EuclideanSpace ℝ (Fin k)) :
     mvfderiv 𝓘(ℝ, E) f (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
       (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
-        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w u) = 0 := by
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w u) =
+      -(2 * ε) * ⟪w, u⟫ := by
   set ψ := φ.normalizedChart.toOpenPartialHomeomorph
   have hquad : ∀ y ∈ ψ.source, f y = f p + ∑ j, (if j.val < k then -1 else 1) * ψ y j ^ 2 :=
     fun y hy ↦ by
@@ -151,13 +156,23 @@ theorem mvfderiv_mfderiv_morseCellMap_eq_zero
       (OpenPartialHomeomorph.apply_morseCellMap_eq_sub_mul_norm_sq hdisc hquad hk hε.le hw)
   have heq := (TauCeti.uniqueDiffOn_closedBall 0 one_pos w
     (mem_closedBall_zero_iff.2 hw)).eq hD.hasFDerivWithinAt hD'
-  have h1 : mvfderiv 𝓘(ℝ, E) f (ψ.morseCellMap hk ε w)
-      (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E) (ψ.morseCellMap hk ε) w u) =
-        fderiv ℝ (f ∘ ψ.morseCellMap hk ε) w u :=
-    (mvfderiv_comp_apply w hf hc u).symm.trans (mvfderiv_eq_fderiv_apply _ w u)
-  rw [h1, heq]
-  rw [Submodule.mem_orthogonal_singleton_iff_inner_right] at hu
-  simp [hu]
+  rw [← mvfderiv_comp_apply w hf hc u, mvfderiv_eq_fderiv_apply _ w u, heq]
+  simp
+  ring
+
+/-- **The differential of `f` along a Morse cell vanishes on `(ℝ ∙ w)ᗮ`.** Under the hypotheses of
+`mvfderiv_mfderiv_morseCellMap`, the differential of `f` at the point `ψ⁻¹(√ε • (w, 0))` vanishes
+on the image of `(ℝ ∙ w)ᗮ` under the differential at `w` of the cell `w ↦ ψ⁻¹(√ε • (w, 0))`. -/
+theorem mvfderiv_mfderiv_morseCellMap_eq_zero
+    (hkp : manifoldMorseIndex 𝓘(ℝ, E) f p = k) (hε : 0 < ε)
+    (hdisc : closedBall 0 √ε ∩ {y | ∀ j : Fin (Module.finrank ℝ E), k ≤ j.val → y j = 0} ⊆
+      φ.normalizedChart.toOpenPartialHomeomorph.target)
+    (hw : ‖w‖ ≤ 1) {u : EuclideanSpace ℝ (Fin k)} (hu : u ∈ (ℝ ∙ w)ᗮ) :
+    mvfderiv 𝓘(ℝ, E) f (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε w)
+      (mfderiv 𝓘(ℝ, EuclideanSpace ℝ (Fin k)) 𝓘(ℝ, E)
+        (φ.normalizedChart.toOpenPartialHomeomorph.morseCellMap hk ε) w u) = 0 := by
+  rw [φ.mvfderiv_mfderiv_morseCellMap hk hkp hε hdisc hw u,
+    Submodule.mem_orthogonal_singleton_iff_inner_right.1 hu, mul_zero]
 
 end TauCeti.MorseChart
 
