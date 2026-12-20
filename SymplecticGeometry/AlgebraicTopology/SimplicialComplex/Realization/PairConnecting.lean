@@ -78,7 +78,7 @@ variable {ι : Type u} [LinearOrder ι] (K : _root_.AbstractSimplicialComplex ι
 cellular from its CW structure as the subcomplex
 `AbstractSimplicialComplex.realizationSubcomplexOfLE K h` of the polyhedron of `M` to its CW
 structure as a subcomplex of `|K|`: both have the characteristic maps of `|K|`. -/
-theorem isCellular_inclusion_realizationSubcomplexOfLE :
+theorem isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex :
     letI := realizationCWComplex K
     IsCellular (realizationSubcomplexOfLE K h : Set (Realization K))
       (realizationSubcomplex K L : Set (Realization K))
@@ -92,7 +92,7 @@ theorem isCellular_inclusion_realizationSubcomplexOfLE :
 cellular from its CW structure as a subcomplex of `|K|` to its CW structure as the subcomplex
 `AbstractSimplicialComplex.realizationSubcomplexOfLE K h` of the polyhedron of `M`: both have the
 characteristic maps of `|K|`. -/
-theorem isCellular_inclusion_toRealizationSubcomplexOfLE :
+theorem isCellular_inclusion_realizationSubcomplex_realizationSubcomplexOfLE :
     letI := realizationCWComplex K
     IsCellular (realizationSubcomplex K L : Set (Realization K))
       (realizationSubcomplexOfLE K h : Set (Realization K))
@@ -114,8 +114,10 @@ def cellularChainComplexRealizationSubcomplexOfLEIso (R : A) :
     cellularChainComplex (realizationSubcomplexOfLE K h : Set (Realization K)) R ≅
       cellularChainComplex (realizationSubcomplex K L : Set (Realization K)) R :=
   letI := realizationCWComplex K
-  { hom := cellularChainComplexMap _ _ (isCellular_inclusion_realizationSubcomplexOfLE K h) R
-    inv := cellularChainComplexMap _ _ (isCellular_inclusion_toRealizationSubcomplexOfLE K h) R
+  { hom := cellularChainComplexMap _ _
+      (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h) R
+    inv := cellularChainComplexMap _ _
+      (isCellular_inclusion_realizationSubcomplex_realizationSubcomplexOfLE K h) R
     hom_inv_id := by
       rw [← cellularChainComplexMap_comp,
         cellularChainComplexMap_congr _ _ _ (isCellular_id _) (by ext; rfl),
@@ -130,7 +132,8 @@ map of the identity of the polyhedron of `L`. -/
 theorem cellularChainComplexRealizationSubcomplexOfLEIso_hom (R : A) :
     letI := realizationCWComplex K
     (cellularChainComplexRealizationSubcomplexOfLEIso K h R).hom =
-      cellularChainComplexMap _ _ (isCellular_inclusion_realizationSubcomplexOfLE K h) R :=
+      cellularChainComplexMap _ _
+        (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h) R :=
   (rfl)
 
 /-- The inverse of `TauCeti.cellularChainComplexRealizationSubcomplexOfLEIso` is the cellular
@@ -138,7 +141,8 @@ chain map of the identity of the polyhedron of `L`. -/
 theorem cellularChainComplexRealizationSubcomplexOfLEIso_inv (R : A) :
     letI := realizationCWComplex K
     (cellularChainComplexRealizationSubcomplexOfLEIso K h R).inv =
-      cellularChainComplexMap _ _ (isCellular_inclusion_toRealizationSubcomplexOfLE K h) R :=
+      cellularChainComplexMap _ _
+        (isCellular_inclusion_realizationSubcomplex_realizationSubcomplexOfLE K h) R :=
   (rfl)
 
 variable {K} (R : Type u) [Ring R]
@@ -191,6 +195,29 @@ def cellularChainComplexShortComplexRealizationIso :
       exact (cellularChainComplexMap_inclusion_comp_cellularChainComplexRealizationSubcomplexIso_hom
         h R).symm)
     (cellularChainComplexMap_comp_cellularChainComplexRealizationPairIso_hom K R h).symm
+
+/-- The first component of `TauCeti.cellularChainComplexShortComplexRealizationIso` is
+`TauCeti.cellularChainComplexRealizationSubcomplexOfLEIso` followed by
+`TauCeti.cellularChainComplexRealizationSubcomplexIso` for `L`. -/
+theorem cellularChainComplexShortComplexRealizationIso_hom_τ₁ :
+    (cellularChainComplexShortComplexRealizationIso K h R).hom.τ₁ =
+      (cellularChainComplexRealizationSubcomplexOfLEIso K h (ModuleCat.of R R)).hom ≫
+        (cellularChainComplexRealizationSubcomplexIso K R L).hom :=
+  (rfl)
+
+/-- The second component of `TauCeti.cellularChainComplexShortComplexRealizationIso` is
+`TauCeti.cellularChainComplexRealizationSubcomplexIso` for `M`. -/
+theorem cellularChainComplexShortComplexRealizationIso_hom_τ₂ :
+    (cellularChainComplexShortComplexRealizationIso K h R).hom.τ₂ =
+      (cellularChainComplexRealizationSubcomplexIso K R M).hom :=
+  (rfl)
+
+/-- The third component of `TauCeti.cellularChainComplexShortComplexRealizationIso` is
+`TauCeti.cellularChainComplexRealizationPairIso`. -/
+theorem cellularChainComplexShortComplexRealizationIso_hom_τ₃ :
+    (cellularChainComplexShortComplexRealizationIso K h R).hom.τ₃ =
+      (cellularChainComplexRealizationPairIso K R h).hom :=
+  (rfl)
 
 /-- **The cellular identifications carry the connecting morphism of a subcomplex to that of the
 relative ordered chains.** For `L ≤ M`, the connecting morphism `Hₙ₊₁(|M|, |L|) ⟶ Hₙ(|L|)` of the
