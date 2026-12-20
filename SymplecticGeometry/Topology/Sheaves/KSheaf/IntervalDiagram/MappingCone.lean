@@ -268,12 +268,12 @@ the map of flag totals induced by `φ`, on every compact set. -/
 lemma intervalDiagramTotalMap_inr_comp_intervalDiagramTotalMappingConeIso_hom :
     intervalDiagramTotalMap N (intervalDiagramMappingConeInr φ) ≫
         (intervalDiagramTotalMappingConeIso φ N).hom =
-      (NatTrans.mappingConeInrShortComplex (intervalDiagramTotalMap N φ)).f := by
+      NatTrans.mappingConeInr (intervalDiagramTotalMap N φ) := by
   ext K : 2
   have := IntervalDiagram.extendMap_totalMap_mappingConeInr_comp_extendTotalMappingConeIso_hom
     (Functor.whiskerRight φ ((evaluation _ _).obj K)) N
   rw [NatTrans.comp_app, intervalDiagramTotalMappingConeIso_hom_app,
-    NatTrans.mappingConeInrShortComplex_f_app, intervalDiagramTotalMap_app_eq_extendMap]
+    NatTrans.mappingConeInr_app, intervalDiagramTotalMap_app_eq_extendMap]
   -- The map of interval diagrams of cochain complexes induced at `K` by
   -- `intervalDiagramMappingConeInr φ` is by definition the inclusion in `this`.
   erw [reassoc_of% this]
