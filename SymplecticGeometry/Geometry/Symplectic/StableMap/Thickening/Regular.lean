@@ -11,7 +11,10 @@ public import SymplecticGeometry.Geometry.Symplectic.StableMap.DeligneMumford
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.AuxiliaryMarks
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Iso.MFDeriv
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.ComplexLinearPart
+import SymplecticGeometry.Geometry.Manifold.MFDeriv.Sigma
+import SymplecticGeometry.Geometry.Manifold.Transversality.IntersectionContinuation
 import TauCeti.Geometry.Manifold.MFDeriv.Parametric.Basic
+import TauCeti.Topology.Homeomorph.Sigma
 import SymplecticGeometry.Geometry.Symplectic.Manifold.AlmostComplex.Inhomogeneous.Basic
 
 /-!
@@ -63,7 +66,17 @@ moving term follows them, for unfoldings `w α` of the charts at the points `x.b
   (`SymplecticGeometry.StableMap.Datum.pullback_trans_eq_of_fibreHomeomorph`).
 
 The moving term is a plain function of the map, not a perturbation term: it has the meaning of
-Pardon's term only near `x.u`.
+Pardon's term only near `x.u`. Near `x.u` the marks can be followed: along a smooth family `u`
+(`SymplecticGeometry.StableMap.IsSmoothFamily`) with `u 0 = x.u`, for `t` near `0` the map `u t`
+follows the extra marks, and its followed marks are positions `ζ t`, continuous at `t = 0`, that
+start at the extra marks
+(`SymplecticGeometry.StableMap.ThickenedMap.exists_continuousAt_followedMarks_eq`,
+`ThickenedMap.eventually_followsMarks`, `ThickenedMap.eventually_followedMarks_mem`). Near each
+mark this is the continuation of a transverse intersection point,
+`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`, applied on the
+component of the mark, where `u` is jointly smooth; on the rest of the closure of the
+neighbourhood of the mark, a compact set that `x.u` sends off the divisor, `u t` stays off the
+divisor for small `t` by joint continuity (Tau Ceti's `continuous_prod_sigma`).
 
 Along an unfolding `w` of a chart at `b`, the pullback at a point `z` of the curve over `b`, off
 its flag points, for the constant map with value `q`, is smooth jointly in the position `y` of the
@@ -782,6 +795,132 @@ theorem movingPullback_u (e : α.val.E) :
   exact key _ ((congrArg (x.φ α).mapPosition (x.followedMarks_u w α)).trans
     (AuxiliaryIso.mapPosition_point_comp_inr _))
 
+/-- The image under `x.u` of the `k`-th extra mark of `α` is the image of a point of the
+parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
+theorem u_marking_inr_mem_range (k : Fin α.val.r) :
+    ∃ y, α.val.divisor.exists_parametrization.choose.ι y = x.u ((x.marking α).point (.inr k)) := by
+  rw [← Set.mem_range, α.val.divisor.exists_parametrization.choose_spec.1]
+  exact x.u_marking_inr_mem_carrier α k
+
+/-! ### Following the marks along a smooth family -/
+
+variable [FiniteDimensional ℝ F] [T2Space M] {u : ℝ → (Σ i, x.curve.X i) → M}
+
+/-- Along a smooth family `u` with `u 0 = x.u`, the `k`-th extra mark of `α` continues to a point
+`ζ t`, continuous at `t = 0`, that is the only point of the `k`-th neighbourhood sent into the
+divisor by `u t`, for `t` near `0`. -/
+private theorem exists_continuousAt_mem_markNbhd_iff (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+    (k : Fin α.val.r) :
+    ∃ ζ : ℝ → Σ i, x.curve.X i, ζ 0 = (x.marking α).point (.inr k) ∧ ContinuousAt ζ 0 ∧
+      ∀ᶠ t in 𝓝 0, ζ t ∈ x.markNbhd w α k ∧
+        ∀ z ∈ x.markNbhd w α k, z ∈ transversePoints (u t) α.val.divisor ↔ z = ζ t := by
+  set D := α.val.divisor
+  set p := D.exists_parametrization.choose
+  have hp : Set.range p.ι = D.carrier := D.exists_parametrization.choose_spec.1
+  set m := (x.marking α).point (.inr k)
+  obtain ⟨y₀, hy₀⟩ := x.u_marking_inr_mem_range α k
+  -- The intersection point `m` of `x.u` with the divisor continues along the family, by the
+  -- implicit function theorem on the component of `m`.
+  have hy₀i : p.J.IsInteriorPoint y₀ := by
+    rw [ModelWithCorners.isInteriorPoint_iff_not_isBoundaryPoint]
+    refine fun hb ↦ (x.isTransverse α).notMem_boundary m ?_
+    rw [← D.exists_parametrization.choose_spec.2, ← hy₀]
+    exact ⟨y₀, hb, rfl⟩
+  have htr : LinearMap.range
+      (mfderiv 𝓘(ℝ, ℂ) I (fun z ↦ u 0 ⟨m.1, z⟩) m.2 : ℂ →L[ℝ] F).toLinearMap ⊔
+      LinearMap.range (mfderiv p.J I p.ι y₀ : p.F →L[ℝ] F).toLinearMap = ⊤ := by
+    have h := (x.isTransverse α).range_mfderiv_sup_range_mfderiv ⟨m.1, m.2⟩ p hp y₀ hy₀
+    rwa [mfderiv_sigma, ← h0] at h
+  obtain ⟨V, hVo, hV0, -, W, hW, ζ, hζ0, hζc, hζ⟩ :=
+    exists_continuousOn_mem_range_continuation_of_contMDiffAt p.ι.isEmbedding.isInducing
+      (p.ι.contMDiff.of_le (by simp)).contMDiffAt (by simpa [h0] using hy₀.symm)
+      (isSmoothFamily_iff.1 hu m.1 (0, m.2))
+      (by simp) BoundarylessManifold.isInteriorPoint hy₀i htr
+      p.finrank_real_complex_add_finrank Set.univ Filter.univ_mem
+  set Z : ℝ → Σ i, x.curve.X i := fun t ↦ ⟨m.1, ζ t⟩
+  have hZ0 : Z 0 = m := congrArg (Sigma.mk m.1) hζ0
+  have hZc : ContinuousAt Z 0 :=
+    continuous_sigmaMk.continuousAt.comp (hζc.continuousAt (hVo.mem_nhds hV0))
+  -- Off a neighbourhood of `m`, the closure of the `k`-th neighbourhood is a compact set that
+  -- `x.u` sends off the closed divisor; by joint continuity, so does `u t` for `t` near `0`.
+  have hW' : Sigma.mk m.1 '' W ∈ 𝓝 m := by
+    rw [← Topology.IsOpenEmbedding.sigmaMk.map_nhds_eq]
+    exact Filter.image_mem_map hW
+  set K := closure (x.markNbhd w α k) \ interior (Sigma.mk m.1 '' W)
+  have hKu : ∀ z ∈ K, x.u z ∉ D.carrier := by
+    rintro z ⟨hzc, hzW⟩ hz
+    rw [← mem_transversePoints, ← x.range_marking_point_inr α] at hz
+    obtain ⟨j, rfl⟩ := hz
+    by_cases hjk : j = k
+    · subst hjk
+      exact hzW (mem_interior_iff_mem_nhds.2 hW')
+    · exact x.point_inr_notMem_closure_markNbhd w α hjk hzc
+  have hcl : IsClosed D.carrier := hp ▸ (isCompact_range (map_continuous p.ι)).isClosed
+  have hK : ∀ᶠ t in 𝓝 (0 : ℝ), ∀ z ∈ K, u t z ∉ D.carrier :=
+    (isClosed_closure.sdiff isOpen_interior).isCompact.eventually_forall_of_forall_eventually
+      fun z hz ↦ (continuous_prod_sigma (F := fun q : ℝ × (Σ i, x.curve.X i) ↦ u q.1 q.2)
+        fun i ↦ (isSmoothFamily_iff.1 hu i).continuous).continuousAt.preimage_mem_nhds
+        (hcl.isOpen_compl.mem_nhds (h0 ▸ hKu z hz))
+  refine ⟨Z, hZ0, hZc, ?_⟩
+  filter_upwards [hVo.mem_nhds hV0, hK, hZc.preimage_mem_nhds
+    ((x.isOpen_markNbhd w α k).mem_nhds (hZ0 ▸ x.point_inr_mem_markNbhd w α k))]
+    with t htV htK htN
+  obtain ⟨-, hζr, hζu⟩ := hζ t htV
+  refine ⟨htN, fun z hz ↦ ⟨fun hzt ↦ ?_, fun hzt ↦ ?_⟩⟩
+  · have hzW : z ∈ interior (Sigma.mk m.1 '' W) := by
+      by_contra h
+      exact htK z ⟨subset_closure hz, h⟩ (mem_transversePoints.1 hzt)
+    obtain ⟨z', hz'W, rfl⟩ := interior_subset hzW
+    rw [mem_transversePoints, ← hp] at hzt
+    exact congrArg (Sigma.mk m.1) (hζu z' hz'W hzt)
+  · rw [hzt, mem_transversePoints, ← hp]
+    exact hζr
+
+variable {x w α}
+
+/-- **The perturbed map follows the extra marks, near their positions.** Let `u` be a smooth
+family of maps from the normalization (`StableMap.IsSmoothFamily`) with `u 0 = x.u`. Then there
+are positions `ζ t` of the extra marks of `α`, with `ζ 0` the extra marks and continuous at
+`t = 0`, such that for `t` near `0` the map `u t` follows the extra marks of `α` and its followed
+marks are `ζ t`.
+
+Near each mark, `ζ t` is the transverse intersection point of `u t` with the divisor that
+continues the mark (`SymplecticGeometry.exists_continuousOn_mem_range_continuation_of_contMDiffAt`),
+since `u` is jointly smooth on `ℝ × C i` for the component `C i` of the mark. In the rest of the
+closure of the neighbourhood of the mark, which is compact since the components are, `x.u` misses
+the divisor, and `u t` is close to `x.u` uniformly there by joint continuity, so it misses the
+divisor too. -/
+theorem exists_continuousAt_followedMarks_eq (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
+    ∃ ζ : ℝ → Fin α.val.r → Σ i, x.curve.X i, ζ 0 = (x.marking α).point ∘ Sum.inr ∧
+      ContinuousAt ζ 0 ∧ ∀ᶠ t in 𝓝 0, ∃ h : x.FollowsMarks w α (u t), followedMarks h = ζ t := by
+  choose ζ hζ0 hζc hζ using fun k ↦ x.exists_continuousAt_mem_markNbhd_iff w α hu h0 k
+  refine ⟨fun t k ↦ ζ k t, funext hζ0, continuousAt_pi.2 hζc, ?_⟩
+  filter_upwards [Filter.eventually_all.2 hζ] with t ht
+  have h : x.FollowsMarks w α (u t) := fun k ↦
+    ⟨ζ k t, ⟨(ht k).1, ((ht k).2 _ (ht k).1).2 rfl⟩, fun z hz ↦ ((ht k).2 z hz.1).1 hz.2⟩
+  exact ⟨h, funext fun k ↦ (eq_followedMarks h (ht k).1 (((ht k).2 _ (ht k).1).2 rfl)).symm⟩
+
+/-- **Small perturbations follow the extra marks**: along a smooth family `u` of maps from the
+normalization with `u 0 = x.u`, the map `u t` follows the extra marks of `α` for `t` near `0`.
+This rests on the joint smoothness of `u` on `ℝ × C i` for each component `C i` and on the
+compactness of the components (`ThickenedMap.exists_continuousAt_followedMarks_eq`). -/
+theorem eventually_followsMarks (hu : IsSmoothFamily I u) (h0 : u 0 = x.u) :
+    ∀ᶠ t in 𝓝 0, x.FollowsMarks w α (u t) := by
+  obtain ⟨ζ, -, -, hζ⟩ := exists_continuousAt_followedMarks_eq (w := w) (α := α) hu h0
+  exact hζ.mono fun t ⟨h, _⟩ ↦ h
+
+/-- **The followed marks tend to the extra marks**: along a smooth family `u` of maps from the
+normalization with `u 0 = x.u`, for each neighbourhood `N` of the tuple of extra marks of `α`,
+the followed marks of `u t` lie in `N` for `t` near `0`. As for
+`ThickenedMap.eventually_followsMarks`, this comes from the joint smoothness of `u` on `ℝ × C i`
+for each component `C i` and from the compactness of the components. -/
+theorem eventually_followedMarks_mem (hu : IsSmoothFamily I u) (h0 : u 0 = x.u)
+    {N : Set (Fin α.val.r → Σ i, x.curve.X i)} (hN : N ∈ 𝓝 ((x.marking α).point ∘ Sum.inr)) :
+    ∀ᶠ t in 𝓝 0, ∀ h : x.FollowsMarks w α (u t), followedMarks h ∈ N := by
+  obtain ⟨ζ, hζ0, hζc, hζ⟩ := exists_continuousAt_followedMarks_eq (w := w) (α := α) hu h0
+  filter_upwards [hζ, hζc.preimage_mem_nhds (hζ0 ▸ hN)] with t ⟨h, ht⟩ htN _
+  exact (congrArg (· ∈ N) ht).mpr htN
+
 end MovingPullback
 
 /-! ### The mark term and the perturbation of the regular locus -/
@@ -789,13 +928,6 @@ end MovingPullback
 section MarkTerm
 
 variable (w : ∀ α : A, α.val.chart.Unfolding (x.b α)) (α : A)
-
-/-- The image under `x.u` of the `k`-th extra mark of `α` is the image of a point of the
-parametrization of the divisor of `α` that `Divisor.exists_parametrization` chooses. -/
-theorem u_marking_inr_mem_range (k : Fin α.val.r) :
-    ∃ y, α.val.divisor.exists_parametrization.choose.ι y = x.u ((x.marking α).point (.inr k)) := by
-  rw [← Set.mem_range, α.val.divisor.exists_parametrization.choose_spec.1]
-  exact x.u_marking_inr_mem_carrier α k
 
 /-- **The correction of the `k`-th extra mark** of a datum `α`: minus the inverse of the
 transversality isomorphism at that mark (`IsTransverse.mfderivEquivQuotient`), after the quotient
