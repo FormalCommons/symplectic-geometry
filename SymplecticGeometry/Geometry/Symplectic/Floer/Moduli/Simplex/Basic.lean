@@ -16,6 +16,7 @@ import SymplecticGeometry.Analysis.Convex.OrderPolytope
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PartialFDerivWithin
 import SymplecticGeometry.Order.ConditionallyCompleteLattice.Indexed
 import SymplecticGeometry.Topology.Compactness.Periodic
+import TauCeti.Geometry.Manifold.Flow.TimeDependent.Complete
 import TauCeti.Geometry.Manifold.Morse.Generic.Basic
 import TauCeti.Geometry.Symplectic.Hamiltonian.ConstantOrbit.Manifold
 import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Polar
@@ -182,14 +183,24 @@ theorem compatible_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     ω.Compatible (σ.vertexJ i) :=
   σ.compatible i
 
-/-- The structure of a family at a vertex is tamed by `ω`. -/
 theorem tames_vertexJ (σ : JHSimplex ω n) (i : Fin (n + 1)) : ω.Tames (σ.vertexJ i) :=
   σ.tames _
 
-/-- The Hamiltonian of a family at a vertex has period `1` in time. -/
 theorem periodic_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
     Function.Periodic (σ.vertexH i) 1 :=
   σ.periodic _
+
+/-- A two-form that carries a family of Floer data is nondegenerate, since it tames the almost
+complex structures of the family. -/
+theorem isNondegenerate (σ : JHSimplex ω n) : ω.IsNondegenerate :=
+  (σ.tames (simplexVertexPt n 0)).isNondegenerate
+
+/-- At each point of `M`, the linear symplectic form of a nondegenerate `ω` tames the almost
+complex structure of a family at a vertex. -/
+theorem tames_symplecticFormAt_vertexJ (σ : JHSimplex ω n) (h : ω.IsNondegenerate)
+    (i : Fin (n + 1)) (y : M) :
+    (h.symplecticFormAt y).Tames ((σ.vertexJ i).almostComplexStructureAt y) :=
+  h.tames_iff.1 (σ.tames_vertexJ i) y
 
 /-- The Hamiltonian of a family at a vertex is smooth jointly in the time and the point of `M`. -/
 theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
@@ -197,10 +208,27 @@ theorem contMDiff_uncurry_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
   obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
   have hg : ContMDiff (𝓘(ℝ).prod I) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
       (fun p : ℝ × M ↦ (((simplexVertexPt n i : Fin n → ℝ), p.1), p.2)) :=
-    ((contDiff_const.prodMk contDiff_id).contMDiff.comp contMDiff_fst).prodMk contMDiff_snd
+    (contDiff_const.prodMk contDiff_id).contMDiff.prodMap contMDiff_id
   refine (hH.comp_contMDiff hg fun p ↦
-    ⟨⟨(simplexVertexPt n i).property, mem_univ _⟩, mem_univ _⟩).congr fun p ↦ ?_
-  rw [Function.uncurry_apply_pair, vertexH_def, ← hH', Function.comp_apply]
+    ⟨⟨(simplexVertexPt n i).property, mem_univ _⟩, mem_univ _⟩).congr fun ⟨t, y⟩ ↦ ?_
+  rw [Function.uncurry_apply_pair, Function.comp_apply, vertexH_def, ← hH']
+
+/-- The Hamiltonian vector fields `X_{H_t}` of a family at a vertex, with the sign convention of
+`JHSimplex`, are smooth jointly in the time and the point of `M`. -/
+theorem contMDiff_hamiltonianVectorField_neg_vertexH (σ : JHSimplex ω n) (i : Fin (n + 1)) :
+    ContMDiff (𝓘(ℝ).prod I) I.tangent (⊤ : ℕ∞) (fun p : ℝ × M ↦
+      (⟨p.2, ω.hamiltonianVectorField ((-σ.vertexH i) p.1) p.2⟩ : TangentBundle I M)) :=
+  σ.isNondegenerate.contMDiff_hamiltonianVectorField_uncurry le_rfl
+    ((σ.contMDiff_uncurry_vertexH i).neg.of_le (by simp))
+
+/-- On a compact manifold, the suspension of the Hamiltonian vector fields `X_{H_t}` of a family
+at a vertex is a complete vector field on `ℝ × M`. -/
+theorem isCompleteVectorField_timeDependentSuspensionField_neg_vertexH [CompactSpace M]
+    [BoundarylessManifold I M] [T2Space M] (σ : JHSimplex ω n) (i : Fin (n + 1)) :
+    IsCompleteVectorField (timeDependentSuspensionField fun t ↦
+      ω.hamiltonianVectorField ((-σ.vertexH i) t)) :=
+  isCompleteVectorField_timeDependentSuspensionField_of_compactSpace
+    ((σ.contMDiff_hamiltonianVectorField_neg_vertexH i).of_le (by simp))
 
 /-- The **pullback** of a family of Floer data over the `n`-simplex along the affine map
 `simplexCoordsMap f.toOrderHom` of a morphism `f : ⦋m⦌ ⟶ ⦋n⦌` of `SimplexCategory`: the family
