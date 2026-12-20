@@ -7,9 +7,9 @@ module
 
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndStrip
 import Mathlib.Analysis.SpecialFunctions.SmoothTransition
+import SymplecticGeometry.Analysis.Calculus.FDeriv.Prod.Basic
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.PeriodicGlue
 import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.EndSubdivision
-import SymplecticGeometry.Order.Fin.Subdivision
 
 /-!
 # Thin smooth cylinders from the far loops of an end to the limit loop
@@ -54,23 +54,6 @@ namespace SymplecticGeometry.Floer
 variable {E HM M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace HM]
   {I : ModelWithCorners ℝ E HM} [TopologicalSpace M] [ChartedSpace HM M]
 
-/-- The derivative of `z ↦ G (σ z.1, z.2)` along `r` is `σ'(r)` times that of `G`, and along
-`t` it is that of `G`. -/
-private theorem fderiv_comp_reparam_fst {σ : ℝ → ℝ} {G : ℝ × ℝ → E} {z : ℝ × ℝ}
-    (hσ : DifferentiableAt ℝ σ z.1) (hG : DifferentiableAt ℝ G (σ z.1, z.2)) :
-    fderiv ℝ (fun z : ℝ × ℝ ↦ G (σ z.1, z.2)) z (1, 0) =
-        deriv σ z.1 • fderiv ℝ G (σ z.1, z.2) (1, 0) ∧
-      fderiv ℝ (fun z : ℝ × ℝ ↦ G (σ z.1, z.2)) z (0, 1) = fderiv ℝ G (σ z.1, z.2) (0, 1) := by
-  have hφ : HasFDerivAt (fun z : ℝ × ℝ ↦ (σ z.1, z.2))
-      ((deriv σ z.1 • ContinuousLinearMap.fst ℝ ℝ ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) z :=
-    (hσ.hasDerivAt.comp_hasFDerivAt z hasFDerivAt_fst).prodMk hasFDerivAt_snd
-  rw [show (fun z : ℝ × ℝ ↦ G (σ z.1, z.2)) = G ∘ fun z : ℝ × ℝ ↦ (σ z.1, z.2) from rfl,
-    (hG.hasFDerivAt.comp z hφ).fderiv]
-  constructor
-  · rw [ContinuousLinearMap.comp_apply, ← map_smul]
-    simp
-  · simp
-
 omit [TopologicalSpace M] in
 /-- The convergence hypotheses on an interval `[a, b]` carry over to `[a + 1, b + 1]` when `u` and
 `x` have period one in `t`. -/
@@ -95,17 +78,37 @@ private theorem convergence_add_one {φ : PartialEquiv M E} {u : ℝ × ℝ → 
     have := hs _ (hmem ht)
     rwa [← loopC1Dist_add_one hu hx, sub_add_cancel] at this
 
-/-- Every real `t` is congruent modulo one to a point of one of the half-open strips
-`[τ i, τ (i + 1))` of a subdivision `τ` of `[τ 0, τ 0 + 1]`. -/
-private theorem exists_sub_intCast_mem_Ico {n : ℕ} {τ : Fin (n + 1) → ℝ}
-    (hl : τ (Fin.last n) = τ 0 + 1) (t : ℝ) :
-    ∃ i : Fin n, ∃ k : ℤ, t - k ∈ Ico (τ i.castSucc) (τ i.succ) := by
-  have hm := toIcoMod_mem_Ico one_pos (τ 0) t
-  obtain ⟨i, hi⟩ := Fin.exists_mem_Ico_castSucc_succ (τ := τ) hm.1 (hl ▸ hm.2)
-  refine ⟨i, toIcoDiv one_pos (τ 0) t, ?_⟩
-  have : t - toIcoDiv one_pos (τ 0) t = toIcoMod one_pos (τ 0) t := by
-    simpa using self_sub_toIcoDiv_zsmul one_pos (τ 0) t
-  rwa [this]
+/-- For a subdivision `τ` of `[τ 0, τ 0 + 1]` with a chart and an interval of convergence around
+each strip, the chart and interval of the strip after the cut `τ (i + 1)`: that of the next strip,
+or at the last cut that of the first strip, translated by one. -/
+private theorem exists_next_extChartAt {n : ℕ} [NeZero n] {τ : Fin (n + 1) → ℝ}
+    (hτ : StrictMono τ) (hl : τ (Fin.last n) = τ 0 + 1) {x : ℝ → M} {u : ℝ × ℝ → M}
+    (huper : ∀ s t, u (s, t + 1) = u (s, t)) (hxper : ∀ t, x (t + 1) = x t)
+    {p a b : Fin n → ℝ}
+    (hP : ∀ i, a i < τ i.castSucc ∧ τ i.succ < b i ∧
+      (∀ᶠ s in atTop, ∀ t ∈ Icc (a i) (b i), u (s, t) ∈ (extChartAt I (x (p i))).source) ∧
+      (∀ t ∈ Icc (a i) (b i), x t ∈ (extChartAt I (x (p i))).source) ∧
+      TendstoUniformlyOn (loopC1Dist (extChartAt I (x (p i))) u x) 0 atTop (Icc (a i) (b i)))
+    (i : Fin n) : ∃ q a' b' : ℝ, a' < τ i.succ ∧ τ i.succ < b' ∧
+      ((∀ᶠ s in atTop, ∀ t ∈ Icc a' b', u (s, t) ∈ (extChartAt I (x q)).source) ∧
+        (∀ t ∈ Icc a' b', x t ∈ (extChartAt I (x q)).source) ∧
+        TendstoUniformlyOn (loopC1Dist (extChartAt I (x q)) u x) 0 atTop (Icc a' b')) ∧
+      (∀ j : Fin n, i.succ = j.castSucc → q = p j) ∧ (i.succ = Fin.last n → q = p 0) := by
+  by_cases hi : i.succ = Fin.last n
+  · obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := hP 0
+    refine ⟨p 0, a 0 + 1, b 0 + 1, ?_, ?_, convergence_add_one huper hxper ⟨h₃, h₄, h₅⟩,
+      fun j hj ↦ absurd (hi ▸ hj) (Fin.castSucc_lt_last j).ne', fun _ ↦ rfl⟩
+    · rw [hi, hl]; simpa using h₁
+    · rw [hi, hl]
+      have h0 := hτ (Fin.castSucc_lt_succ (i := (0 : Fin n)))
+      simp only [Fin.castSucc_zero] at h0
+      linarith
+  · have hlt : (i : ℕ) + 1 < n := by simpa using Fin.val_lt_last hi
+    set j : Fin n := ⟨i + 1, hlt⟩
+    have hj : i.succ = j.castSucc := Fin.ext (by simp [j])
+    obtain ⟨h₁, h₂, h₃, h₄, h₅⟩ := hP j
+    refine ⟨p j, a j, b j, hj ▸ h₁, hj ▸ (hτ Fin.castSucc_lt_succ).trans h₂, ⟨h₃, h₄, h₅⟩,
+      fun j' hj' ↦ by rw [Fin.castSucc_injective n (hj.symm.trans hj')], fun h ↦ absurd h hi⟩
 
 variable [I.Boundaryless] [IsManifold I ∞ M] [FiniteDimensional ℝ E]
 
@@ -120,12 +123,12 @@ inside the targets of the charts `eᵢ = extChartAt I (x (p i))`, and maps `f T 
 `g T i : ℝ × ℝ → E` such that:
 
 * for `T` large, `f T` is smooth, has period one in `t`, is `u (T, t)` for `r ≤ 1 / 4` and `x t`
-  for `r ≥ 3 / 4`; and on each strip `[0, 1] × [τ i, τ (i + 1)]` it is `eᵢ.symm ∘ g T i`, where
+  for `r ≥ 3 / 4`; and on each strip `ℝ × [τ i, τ (i + 1)]` it is `eᵢ.symm ∘ g T i`, where
   `g T i` is smooth near each point of the strip and takes values in `K i`;
 * the derivative of `g T i` along `t` is bounded on the strips uniformly in large `T`, and its
   derivative along `r` tends to `0` uniformly on the strips;
-* `f T` converges to `x` uniformly on `[0, 1] × ℝ`: for every neighbourhood `W` of the diagonal,
-  for `T` large, `(f T (r, t), x t) ∈ W` for all `r ∈ [0, 1]` and all `t`. -/
+* `f T` converges to `x` uniformly on `ℝ × ℝ`: for every neighbourhood `W` of the diagonal,
+  for `T` large, `(f T (r, t), x t) ∈ W` for all `r` and `t`. -/
 theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (hxper : ∀ t, x (t + 1) = x t)
     {u : ℝ × ℝ → M} (hu : ContMDiff 𝓘(ℝ, ℝ × ℝ) I ∞ u)
     (huper : ∀ s t, u (s, t + 1) = u (s, t))
@@ -140,14 +143,14 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
           (∀ r t, f T (r, t + 1) = f T (r, t)) ∧
           (∀ r ≤ 1 / 4, ∀ t, f T (r, t) = u (T, t)) ∧
           (∀ r, 3 / 4 ≤ r → ∀ t, f T (r, t) = x t) ∧
-          ∀ i, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc (τ i.castSucc) (τ i.succ),
+          ∀ i, ∀ z ∈ (univ : Set ℝ) ×ˢ Icc (τ i.castSucc) (τ i.succ),
             f T z = (extChartAt I (x (p i))).symm (g T i z) ∧
             ContDiffAt ℝ ∞ (g T i) z ∧ g T i z ∈ K i) ∧
-        (∃ C, ∀ᶠ T in atTop, ∀ i, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc (τ i.castSucc) (τ i.succ),
+        (∃ C, ∀ᶠ T in atTop, ∀ i, ∀ z ∈ (univ : Set ℝ) ×ˢ Icc (τ i.castSucc) (τ i.succ),
           ‖fderiv ℝ (g T i) z (0, 1)‖ ≤ C) ∧
-        (∀ ε > 0, ∀ᶠ T in atTop, ∀ i, ∀ z ∈ Icc (0 : ℝ) 1 ×ˢ Icc (τ i.castSucc) (τ i.succ),
+        (∀ ε > 0, ∀ᶠ T in atTop, ∀ i, ∀ z ∈ (univ : Set ℝ) ×ˢ Icc (τ i.castSucc) (τ i.succ),
           ‖fderiv ℝ (g T i) z (1, 0)‖ ≤ ε) ∧
-        ∀ W ∈ 𝓝ˢ (diagonal M), ∀ᶠ T in atTop, ∀ r ∈ Icc (0 : ℝ) 1, ∀ t,
+        ∀ W ∈ 𝓝ˢ (diagonal M), ∀ᶠ T in atTop, ∀ r t,
           (f T (r, t), x t) ∈ W := by
   obtain ⟨n, hn, τ, hτ, hl, p, a, b, δ, -, hP⟩ :=
     exists_subdivision_extChartAt_of_tendstoUniformlyOn hx.continuous hconv
@@ -159,27 +162,8 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
     simpa using (Function.Periodic.int_mul (c := 1) (f := fun t ↦ u (s, t)) (huper s) k) t
   -- The chart and interval of the strip after the cut `τ (i + 1)`, translated by one at the
   -- last cut.
-  have hnext (i : Fin n) : ∃ q a' b' : ℝ, a' < τ i.succ ∧ τ i.succ < b' ∧
-      ((∀ᶠ s in atTop, ∀ t ∈ Icc a' b', u (s, t) ∈ (extChartAt I (x q)).source) ∧
-        (∀ t ∈ Icc a' b', x t ∈ (extChartAt I (x q)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x q)) u x) 0 atTop (Icc a' b')) ∧
-      (∀ j : Fin n, i.succ = j.castSucc → q = p j) ∧ (i.succ = Fin.last n → q = p 0) := by
-    by_cases hi : i.succ = Fin.last n
-    · obtain ⟨h₁, -, h₃, h₄, h₅, -⟩ := hP 0
-      refine ⟨p 0, a 0 + 1, b 0 + 1, ?_, ?_, convergence_add_one huper hxper ⟨h₃, h₄, h₅⟩,
-        fun j hj ↦ absurd (hi ▸ hj) (Fin.castSucc_lt_last j).ne', fun _ ↦ rfl⟩
-      · rw [hi, hl]; simpa using h₁
-      · rw [hi, hl]
-        have h0 := hτ (Fin.castSucc_lt_succ (i := (0 : Fin n)))
-        simp only [Fin.castSucc_zero] at h0
-        linarith [(hP 0).2.1]
-    · have hlt : (i : ℕ) + 1 < n := by simpa using Fin.val_lt_last hi
-      set j : Fin n := ⟨i + 1, hlt⟩
-      have hj : i.succ = j.castSucc := Fin.ext (by simp [j])
-      obtain ⟨h₁, h₂, h₃, h₄, h₅, -⟩ := hP j
-      refine ⟨p j, a j, b j, hj ▸ h₁, hj ▸ (hlen j).trans h₂, ⟨h₃, h₄, h₅⟩,
-        fun j' hj' ↦ by rw [Fin.castSucc_injective n (hj.symm.trans hj')], fun h ↦ absurd h hi⟩
-  choose q a' b' ha' hb' hQ hqj hq0 using hnext
+  choose q a' b' ha' hb' hQ hqj hq0 using exists_next_extChartAt hτ hl huper hxper
+    fun i ↦ ⟨(hP i).1, (hP i).2.1, (hP i).2.2.1, (hP i).2.2.2.1, (hP i).2.2.2.2.1⟩
   -- A width `c₀` for the bands around the cuts.
   set c₀ : ℝ := Finset.univ.inf' Finset.univ_nonempty fun i : Fin n ↦
     min (min ((τ i.succ - τ i.castSucc) / 2) (b i - τ i.succ))
@@ -300,14 +284,14 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
     refine ⟨contMDiff_periodicPiecewise hτ hl (by positivity) hTg.1 hTg.2 hTh,
       fun r t ↦ periodicPiecewise_add_one r t, fun r hr t ↦ ?_, fun r hr t ↦ ?_,
       fun i z hz ↦ ⟨?_, hTz i z hz.2⟩⟩
-    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico_castSucc_succ hl t
       have hσ0 : σ r = 0 := stripReparam_of_le zero_le_one (by linarith)
       have hut : u (T, t - k) = u (T, t) := by simpa using (huk T (t - k) k).symm
       rw [hfeq T i k hk]
       simp only [h, g, G, e]
       rw [hσ0, ((hT.2 i).1 (t - k) (by linarith [hk.2])).1,
         (extChartAt I (x (p i))).left_inv (hTs i _ (hA i ⟨hk.1, by linarith [hk.2]⟩)), hut]
-    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+    · obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico_castSucc_succ hl t
       have hσ1 : σ r = 1 := stripReparam_of_ge zero_le_one (by linarith)
       have hxt : x (t - k) = x t := by simpa using (hxk (t - k) k).symm
       rw [hfeq T i k hk]
@@ -323,18 +307,23 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
   · refine ⟨Finset.univ.sup' Finset.univ_nonempty C, ?_⟩
     filter_upwards [eventually_all.2 hreg] with T hT i z hz
     obtain ⟨hc, -, hC⟩ := hT i _ (hbox i hz.2)
+    obtain ⟨r, t⟩ := z
     simp only [g]
-    rw [(fderiv_comp_reparam_fst (hσd z.1) (hc.differentiableAt (by simp))).2]
+    rw [(hσd r).hasDerivAt.fderiv_comp_prodMap_id_apply (hc.differentiableAt (by simp)), mul_zero]
     exact hC.trans (Finset.le_sup' C (Finset.mem_univ i))
   · intro ε hε
-    filter_upwards [eventually_all.2 hreg, eventually_all.2 fun i ↦ hsmall i (ε / 4) (by positivity)]
-      with T hT hT' i z hz
+    filter_upwards [eventually_all.2 hreg,
+      eventually_all.2 fun i ↦ hsmall i (ε / 4) (by positivity)] with T hT hT' i z hz
     obtain ⟨hc, -, -⟩ := hT i _ (hbox i hz.2)
+    obtain ⟨r, t⟩ := z
     simp only [g]
-    rw [(fderiv_comp_reparam_fst (hσd z.1) (hc.differentiableAt (by simp))).1, norm_smul]
-    have hd := deriv_stripReparam_mem_Icc 0 1 z.1
+    rw [(hσd r).hasDerivAt.fderiv_comp_prodMap_id_apply (hc.differentiableAt (by simp)),
+      mul_one, show (deriv σ r, (0 : ℝ)) = deriv σ r • ((1 : ℝ), (0 : ℝ)) by simp, map_smul,
+      norm_smul]
+    have hd := deriv_stripReparam_mem_Icc 0 1 r
     rw [Real.norm_of_nonneg hd.1]
-    calc _ ≤ 4 * (ε / 4) := mul_le_mul hd.2 (hT' i _ (hbox i hz.2)).1 (norm_nonneg _) (by norm_num)
+    calc _ ≤ 4 * (ε / 4) :=
+          mul_le_mul hd.2 (hT' i _ (hbox i hz.2)).1 (norm_nonneg _) (by norm_num)
       _ = ε := by ring
   · intro W hW
     have hW' (i : Fin n) := eventually_extChartAt_symm_stripBlend_mem (p' := x (q i)) (hac i)
@@ -342,8 +331,8 @@ theorem exists_endCylinder {x : ℝ → M} (hx : ContMDiff 𝓘(ℝ) I ∞ x) (h
       (fun t ht ↦ (hQ i).2.1 t (hA' i ht)) (Eventually.of_forall fun s t _ ↦ hu.contMDiffAt)
       ((hP i).2.2.1.mono fun s hs t ht ↦ hs t (hA i ht)) ((hP i).2.2.2.2.1.mono (hA i))
       ((hQ i).1.mono fun s hs t ht ↦ hs t (hA' i ht)) ((hQ i).2.2.mono (hA' i)) hW
-    filter_upwards [eventually_all.2 hW'] with T hT r hr t
-    obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico hl t
+    filter_upwards [eventually_all.2 hW'] with T hT r t
+    obtain ⟨i, k, hk⟩ := exists_sub_intCast_mem_Ico_castSucc_succ hl t
     have hxt : x t = x (t - k) := by simpa using hxk (t - k) k
     rw [hfeq T i k hk, hxt]
     exact hT i (σ r, t - k) (hbox i (z := (r, t - k)) ⟨hk.1, hk.2.le⟩)

@@ -35,6 +35,8 @@ pieces.
 ## Main results
 
 * `SymplecticGeometry.periodicPiecewise_add_intCast`: the glued map has period one in `t`.
+* `SymplecticGeometry.exists_sub_intCast_mem_Ico_castSucc_succ`: every `t` is congruent modulo
+  one to a point of a half-open strip.
 * `SymplecticGeometry.periodicPiecewise_eq_of_mem_Icc`: on each translate of a closed strip the
   glued map is the piece of that strip, translated, when the pieces agree on the cuts.
 * `SymplecticGeometry.contMDiff_periodicPiecewise`: the glued map is `C^k` where the pieces are,
@@ -103,6 +105,18 @@ theorem periodicPiecewise_eq_of_mem_Ico (hτ : Monotone τ) (hl : τ (Fin.last n
       exact this.ne_of_mem hex.choose_spec ht rfl
     rw [hi]
   · exact absurd ⟨i, ht⟩ hex
+
+omit [NeZero n] in
+/-- Every real `t` is congruent modulo one to a point of one of the half-open strips
+`[τ i, τ (i + 1))` of a subdivision `τ` of `[τ 0, τ 0 + 1]`. -/
+theorem exists_sub_intCast_mem_Ico_castSucc_succ (hl : τ (Fin.last n) = τ 0 + 1) (t : ℝ) :
+    ∃ i : Fin n, ∃ k : ℤ, t - k ∈ Ico (τ i.castSucc) (τ i.succ) := by
+  have hm := toIcoMod_mem_Ico one_pos (τ 0) t
+  obtain ⟨i, hi⟩ := Fin.exists_mem_Ico_castSucc_succ (τ := τ) hm.1 (hl ▸ hm.2)
+  refine ⟨i, toIcoDiv one_pos (τ 0) t, ?_⟩
+  have : t - toIcoDiv one_pos (τ 0) t = toIcoMod one_pos (τ 0) t := by
+    simpa using self_sub_toIcoDiv_zsmul one_pos (τ 0) t
+  rwa [this]
 
 /-- On each translate by an integer `k` of a closed strip `[τ i, τ (i + 1)]`, the glued map is
 `(r, t) ↦ h i (r, t - k)`, provided that each piece agrees with the next one on the cut where
