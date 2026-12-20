@@ -119,7 +119,7 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
       {p | thickenedSectionInChart s J b p = 0} ∩ W := by
     ext p
     simp only [mem_inter_iff, mem_ofPred_eq]
-    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨le_of_lt h.2, h.1⟩, h.2⟩⟩
+    exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨by simpa using le_of_lt h.2, h.1⟩, h.2⟩⟩
   -- `e₀` is the chart of the zero set of `f_J` in the half-space near `p₀`.
   obtain ⟨n, hdim, e₀, hx₀, he₀W, hPe⟩ :=
     HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
