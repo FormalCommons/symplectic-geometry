@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 
 /-!
 # The fibres of the universal curve
@@ -41,6 +42,9 @@ the new mark is read on a component of `C` from these projections.
 
 The fibre of the universal curve over the class of a stable tree `C` is to be its glued curve, a
 point `x` of it standing for the class of the stable tree `C.addMark x` with one more mark.
+Forgetting the new mark of `C.addMark x` gives back a tree isomorphic to `C`, since both are
+stable with the same cross ratios (`nonempty_iso_iff_crossRatios_eq`), so `proj` sends the class
+of `C.addMark x` to the class of `C`.
 
 ## Main definitions
 
@@ -62,6 +66,10 @@ point `x` of it standing for the class of the stable tree `C.addMark x` with one
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark`: the cross ratios of the tree with
   the new mark, on the old marks and on any quadruple of marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.forgetAddMarkIso`,
+  `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: forgetting the new mark of a
+  stable tree gives a tree isomorphic to it, and `proj` sends the point of the tree with the new
+  mark to the point of the tree.
 
 ## References
 
@@ -309,6 +317,29 @@ theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v 
     · exact ((hg v).2 i).symm
   rw [h] at hv ⊢
   exact crossRatios_eq_crossRatioExtend hv
+
+/-! ### Forgetting the new mark -/
+
+variable [Fintype L] {C}
+
+/-- **Forgetting the new mark gives the tree back.** For a stable tree of spheres `C` and a point
+`x` of its glued curve, forgetting the mark `none` of `C.addMark x` gives a tree isomorphic to
+`C`: both are stable and have the same cross ratios. Any two such isomorphisms are equal
+(`Iso.subsingleton_of_isStable`). -/
+def forgetAddMarkIso (hC : C.IsStable) (x : GluedCurve C.data) :
+    ((C.addMark x).forget Function.Embedding.some).Iso C :=
+  Classical.choice <| (nonempty_iso_iff_crossRatios_eq
+    ((C.addMark x).isStable_forget _ (C.three_le_card_of_isStable hC)) hC).2 <| by
+      funext q
+      rw [crossRatios_forget, crossRatios_addMark_some]
+
+/-- **Forgetting the new mark on the space of stable curves.** The projection `proj h` that
+forgets the label `none` sends the point of `C.addMark x` to the point of `C`. -/
+theorem proj_toModuli_addMark (hC : C.IsStable) (x : GluedCurve C.data)
+    (h : 3 ≤ Fintype.card L) :
+    proj h ((C.addMark x).toModuli (hC.addMark x)) = C.toModuli hC := by
+  ext q
+  rw [proj_apply, coe_toModuli, coe_toModuli, crossRatios_addMark_some]
 
 end AddMark
 
