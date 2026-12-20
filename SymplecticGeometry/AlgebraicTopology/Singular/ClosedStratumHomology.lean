@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.ClosedStratumCofiber
+public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedChains.AlongRestrict
 public import SymplecticGeometry.AlgebraicTopology.Singular.StratifiedLocalHomology
 public import SymplecticGeometry.Algebra.Homology.HomotopyCofiber.Basic
 import TauCeti.Algebra.Homology.Linear
@@ -46,6 +47,13 @@ dimension `dim t - 1`, shifted up by one, and computes this isomorphism on the c
   same identity, stated with the inverses of the two `stratifiedChainsHomologyIso`; the previous
   one is derived from it. It is checked on classes, where it reduces to the chain-level formula
   through `SymplecticGeometry.comp_homologyπ_stratifiedChainsHomologyIso_inv`.
+* `stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom`:
+  the same identity read from the stratified chains of the whole space `M`, of dimension `d`
+  with `dim t = d`, through the restriction `SymplecticGeometry.stratifiedChainsRestrictIic` to
+  `M^{≤t}`. It combines the previous item with
+  `homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv`;
+  the isomorphisms of `SymplecticGeometry.stratumChainsRestrictPreimageIso` for `Iic t` cancel,
+  and the sign stays `(-1) ^ (i + j)`.
 
 ## References
 
@@ -278,6 +286,54 @@ theorem stratifiedChainsHomologyIso_hom_comp_closedStratumHomologyIso_hom {i : �
   exact (congrArg (_ ≫ ·) (Preadditive.zsmul_comp _ _ _)).trans
     ((Preadditive.comp_zsmul _ _ _).trans (congrArg (_ • ·)
       ((congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans (Iso.hom_inv_id_assoc _ _))))
+
+/-- **The restriction to a closed stratum and the passage to its boundary, against
+`stratifiedChainsHomologyIso`** (Pardon, proof of Proposition 6.2.3). Let `dim t = d`,
+`i + 1 = dim t - dim (σ p)` and `i + 1 + j = n`. Then `stratifiedChainsHomologyIso` for `M`, of
+dimension `d`, in column `i + 1` and degree `j`, followed by the restriction
+`stratifiedChainsRestrictIic` to `M^{≤t}` (with `k = 0`, read through
+`HomologicalComplex.extendHomologyIso`) and by `closedStratumHomologyIso` from degree `n` to degree
+`i + j`, is `(-1) ^ (i + j)` times the map induced in degree `j` by the inverse of
+`stratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`, followed
+by `stratifiedChainsHomologyIso` for `M^{<t}` in column `i`. -/
+@[reassoc]
+theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom
+    {d : ℤ} (htd : dim t = d) {i : ℕ} (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) {n : ℕ}
+    (hn : i + 1 + j = n) :
+    (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j n (by push_cast; omega) hn).hom ≫
+        homologyMap (stratifiedChainsRestrictIic L d h (closedStratumPoint p) (k := 0)
+          (by simp [htd])) n ≫
+        ((stratifiedChains (closedStratumPoint p) (L.restrictPreimage (Iic t)) (dim t)
+            (h.restrictPreimage (IsLowerSet.Iic t))).extendHomologyIso
+          (ComplexShape.embeddingDownNatAdd 0)
+          (ComplexShape.embeddingDownNatAdd_f 0 _)).hom ≫
+        (closedStratumHomologyIso p L h hM n (i + j) (by omega)).hom =
+      ((-1 : ℤ) ^ (i + j)) •
+        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
+            ⟨σ p, p.property⟩).inv j ≫
+          (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
+            (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
+            (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
+  subst hn
+  have hR := homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso_inv L d h
+    (closedStratumPoint p) (k := 0) (by simp [htd]) (i' := i + 1)
+    (by push_cast; omega) j
+  simp only [Nat.add_zero] at hR
+  have hC := closedStratumHomologyIso_hom_comp_stratifiedChainsHomologyIso_inv p L h hM hi j
+  -- The strata `⟨σ p, _⟩` and `(Iio t).restrictPreimage σ p` of the composites agree only by
+  -- definition, so `rw` cannot reach the composites once `hC` is used: the steps are applied as
+  -- terms.
+  refine Eq.trans ?_ (Preadditive.zsmul_comp _ _ _)
+  refine (Iso.comp_inv_eq _).1 ?_
+  simp only [Category.assoc]
+  refine (congrArg (_ ≫ _ ≫ _ ≫ ·) hC).trans ?_
+  refine ((congrArg (_ ≫ _ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
+    ((congrArg (_ ≫ ·) (Preadditive.comp_zsmul _ _ _)).trans
+      (Preadditive.comp_zsmul _ _ _))).trans (congrArg (_ • ·) ?_)
+  refine (congrArg (_ ≫ ·) (((reassoc_of% hR) _).trans (Category.assoc _ _ _))).trans
+    ((Iso.hom_inv_id_assoc _ _).trans ?_)
+  exact (homologyMap_comp _ _ _).symm.trans (congrArg (homologyMap · j)
+    (by rw [closedStratumPieceIso_hom, Iso.inv_hom_id_assoc]))
 
 end Compatibility
 

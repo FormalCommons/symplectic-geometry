@@ -29,6 +29,20 @@ times the composite of
 
 This is `SymplecticGeometry.CollarChartData.homologyMap_stratifiedChainsToPointCompl_eq_neg`.
 
+Read on the chains of the stratum of `p`, this is the step from a closed stratum to its boundary
+(`CollarChartData.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl`).
+Let `i + 1 = dim t - dim (σ p)`. Through `SymplecticGeometry.stratifiedChainsHomologyIso`, the
+homology of the chains of `σ p` in degree `j` is that of the stratified chains of `M` in degree
+`i + j + 1` and that of the stratified chains of `M^{<t}` in degree `i + j`, the chains of `σ p` in
+`M` and in `M^{<t}` agreeing through `SymplecticGeometry.stratumChainsRestrictPreimageIso`. In
+these readings, the map of `M` is `(-1) ^ (i + j + 1)` times the map of `M^{<t}` followed by
+`localHomologyIso`. Besides the identity above, this uses the restriction to `M^{≤t}` and
+`closedStratumHomologyIso` read on the chains of `σ p`
+(`stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom`
+in `ClosedStratumHomology.lean`), which brings in the sign
+`(-1) ^ (i + j)`. That `M^{<t}` is a manifold without boundary of dimension `dim t - 1` is
+`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`.
+
 ## How the proof goes
 
 Both sides are composed on the left with the map from the stratified chains along the collar
@@ -135,6 +149,53 @@ theorem homologyMap_stratifiedChainsToPointCompl_eq_neg (j : ℕ) :
   simp only [Nat.add_zero] at T
   rw [reassoc_of% T]
   simp only [Preadditive.neg_comp, Category.assoc, α]
+
+/-- **The map at an interior point on the chains of its stratum, through the boundary of a top
+closed stratum.** Let `M` be a Hausdorff manifold of dimension `d` with boundary `B` and a
+cell-like stratification `σ` by a finite poset, `p ∉ B`, and `t` a stratum with `σ p < t` and
+`dim t = d`. Let `i + 1 = dim t - dim (σ p)`, and let `c` be collar data of the boundary `M^{<t}`
+in `M^{≤t}` at `p`. Read on the homology of the chains of `σ p` in degree `j` through
+`stratifiedChainsHomologyIso`, the map induced by `stratifiedChainsToPointCompl` for `M` to
+`Hᵢ₊ⱼ₊₁(M, M \ {p}; R)` is `(-1) ^ (i + j + 1)` times: the map induced by the inverse of
+`stratumChainsRestrictPreimageIso`, from the chains of `σ p` in `M` to those in `M^{<t}`; then
+`stratifiedChainsHomologyIso` for `M^{<t}`, a manifold without boundary of dimension `dim t - 1`
+(`TauCeti.IsCellLike.isManifoldBoundaryPair_univ_preimage_Iio`), in column `i`; then the map
+induced by `stratifiedChainsToPointCompl` for `M^{<t}`, with the coboundaries into the line of `t`
+followed by `e t` as coefficients; then the isomorphism `CollarChartData.localHomologyIso` from
+`Hᵢ₊ⱼ(M^{<t}, M^{<t} \ {p}; R)`.
+
+This is the step from a closed stratum to its boundary in Pardon's proof of Proposition 6.2.3,
+for the relative chains at a single point. The sign comes from the sign conventions of the
+library's homotopy cofibers and total complexes. -/
+theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointCompl {i : ℕ}
+    (hi : (i : ℤ) + 1 = dim t - dim (σ p)) (j : ℕ) :
+    (stratifiedChainsHomologyIso (p : M) L d h (i + 1) j (i + j + 1)
+        (by push_cast; omega) (by omega)).hom ≫
+        homologyMap (stratifiedChainsToPointCompl (p : M) L d h hMd hpB e he ≫
+          eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (i + j + 1) =
+      ((-1 : ℤ) ^ (i + j + 1)) •
+        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
+            ⟨σ p, p.property⟩).inv j ≫
+          (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
+            (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
+            (by rw [Set.restrictPreimage_coe]; omega) rfl).hom ≫
+          homologyMap (stratifiedChainsToPointCompl p (L.restrictPreimage (Iio t)) (dim t - 1)
+              (h.restrictPreimage (IsLowerSet.Iio t))
+              (h.isManifoldBoundaryPair_univ_preimage_Iio t) (notMem_empty p)
+              (fun s hs ↦ L.coboundaryToTop t s hs ≫ e t htd)
+              ((L.isTopSignCompatible_coboundaryToTop t p).comp (e t htd)) ≫
+            eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _)) (i + j) ≫
+          (c.localHomologyIso R (i + j)).hom) := by
+  have hM := h.isManifoldBoundaryPair_univ_preimage_Iio t
+  rw [c.homologyMap_stratifiedChainsToPointCompl_eq_neg p L h hM hMd hpB htd e he (i + j),
+    Preadditive.comp_neg,
+    stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomologyIso_hom_assoc p L h
+      hM htd hi j (by omega), pow_succ, mul_neg_one,
+    neg_smul]
+  -- As in the step above, the strata of the composites agree only by definition, so the last
+  -- steps are applied as terms.
+  exact congrArg (-·) ((Preadditive.zsmul_comp _ _ _).trans
+    (congrArg (_ • ·) (Category.assoc _ _ _)))
 
 end CollarChartData
 
