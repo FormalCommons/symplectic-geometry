@@ -129,7 +129,8 @@ theorem singularChainComplexπ_f_comp_singularCochainComplexIntChainsHom_f (p : 
       (P.fst.singularCochainComplexIntChainsIso k).hom.f p
         ((P.singularChainComplexπ (ModuleCat.of k k)).f p ≫ ψ) := by
   rw [singularCochainComplexIntChainsHom_f_apply,
-    TopCat.singularCochainComplexIntChainsIso_hom_f_apply,
+    TopCat.singularCochainComplexIntChainsIso_hom,
+    TopCat.singularCochainComplexIntChainsHom_f_apply,
     SSetPair.chainComplexπ_f_intCastChainMap_f_assoc]
   exact congrArg _ (Functor.map_comp_assoc _ _ _ _).symm
 
