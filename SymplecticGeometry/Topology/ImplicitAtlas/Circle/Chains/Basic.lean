@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 public import Mathlib.CategoryTheory.Products.Basic
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Borel.Basic
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import SymplecticGeometry.Algebra.Homology.HomotopyCategory.MappingCone
 import SymplecticGeometry.AlgebraicTopology.Singular.Subpair
@@ -25,7 +25,7 @@ public import TauCeti.AlgebraicTopology.Singular.Relative
 
 The chain model of `Circle`-equivariant homology used for implicit atlases with a circle action.
 
-It is built on the Borel pairs of `Circle/Chains/Borel.lean`: for a circle pair `P` with pair
+It is built on the Borel pairs of `Circle/Chains/Borel/Basic.lean`: for a circle pair `P` with pair
 $(Y, Y')$, the pair $(E(Y), E(Y'))$ of `circleBorel.total`, with $E(Y) = Y \times ES^1$, the pair
 $(B(Y), B(Y'))$ of its orbit spaces (`circleBorel.base`), and the quotient map
 $\pi : E(Y) \to B(Y)$ between them (`circleBorel`).

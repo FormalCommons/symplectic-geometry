@@ -55,7 +55,10 @@ chains to a closed stratum built from these data,
   (`stratumChainsAlongRestrictPreimageIso_hom_comp_stratumChainsAlongMap`,
   `stratumChainsAlongMap_comp_stratumChainsAlongRestrictPreimageIso_inv`) and with the maps
   `SymplecticGeometry.stratumChainsAlongHom` between two families
-  (`stratumChainsAlongHom_comp_stratumChainsAlongRestrictPreimageIso_inv`).
+  (`stratumChainsAlongHom_comp_stratumChainsAlongRestrictPreimageIso_inv`), and both commute
+  with the changes of coefficients
+  (`stratumChainsAlongRestrictPreimageIso_hom_comp_singularChainComplexFunctor_map_app`,
+  `stratumChainsAlongRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app`).
 * `SymplecticGeometry.stratumPairRestrictPreimageIso` and
   `SymplecticGeometry.stratumChainsRestrictPreimageIso`: for a point `p` of `σ ⁻¹' T`, the same
   isomorphisms for the constant families `{p}` of `M` and of `σ ⁻¹' T`, between the pairs
@@ -275,6 +278,32 @@ theorem stratumChainsAlongRestrictPreimageIso_inv :
         (stratumPairAlongRestrictPreimageIso σ hT K K' s hKK' hK'K).inv :=
   (rfl)
 
+/-- The isomorphisms of chains along families commute with the changes of coefficients along a
+morphism `f : X ⟶ Y`. -/
+@[reassoc]
+theorem stratumChainsAlongRestrictPreimageIso_hom_comp_singularChainComplexFunctor_map_app
+    {X Y : C} (f : X ⟶ Y) :
+    (stratumChainsAlongRestrictPreimageIso σ hT K K' X s hKK' hK'K).hom ≫
+        ((TopPair.singularChainComplexFunctor C).map f).app (stratumPairAlong σ K s) =
+      ((TopPair.singularChainComplexFunctor C).map f).app
+          (stratumPairAlong (T.restrictPreimage σ) K' s) ≫
+        (stratumChainsAlongRestrictPreimageIso σ hT K K' Y s hKK' hK'K).hom := by
+  rw [stratumChainsAlongRestrictPreimageIso_hom, stratumChainsAlongRestrictPreimageIso_hom]
+  exact ((TopPair.singularChainComplexFunctor C).map f).naturality _
+
+/-- The inverses of the isomorphisms of chains along families commute with the changes of
+coefficients along a morphism `f : X ⟶ Y`. -/
+@[reassoc]
+theorem stratumChainsAlongRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
+    {X Y : C} (f : X ⟶ Y) :
+    (stratumChainsAlongRestrictPreimageIso σ hT K K' X s hKK' hK'K).inv ≫
+        ((TopPair.singularChainComplexFunctor C).map f).app
+          (stratumPairAlong (T.restrictPreimage σ) K' s) =
+      ((TopPair.singularChainComplexFunctor C).map f).app (stratumPairAlong σ K s) ≫
+        (stratumChainsAlongRestrictPreimageIso σ hT K K' Y s hKK' hK'K).inv := by
+  rw [stratumChainsAlongRestrictPreimageIso_inv, stratumChainsAlongRestrictPreimageIso_inv]
+  exact ((TopPair.singularChainComplexFunctor C).map f).naturality _
+
 variable {K K'}
 
 /-- The isomorphism of chains along families, followed by the map from the chains of the closed
@@ -436,6 +465,30 @@ theorem stratumChainsRestrictPreimageIso_inv (R : C) (s : T) :
       ((TopPair.singularChainComplexFunctor C).obj R).map
         (stratumPairRestrictPreimageIso hT p s).inv :=
   stratumChainsAlongRestrictPreimageIso_inv ..
+
+/-- The isomorphisms of chains of closed strata commute with the changes of coefficients along a
+morphism `f : X ⟶ Y`. -/
+@[reassoc]
+theorem stratumChainsRestrictPreimageIso_hom_comp_singularChainComplexFunctor_map_app (s : T)
+    {X Y : C} (f : X ⟶ Y) :
+    (stratumChainsRestrictPreimageIso hT p X s).hom ≫
+        ((TopPair.singularChainComplexFunctor C).map f).app (stratumPair σ p.val s) =
+      ((TopPair.singularChainComplexFunctor C).map f).app
+          (stratumPair (T.restrictPreimage σ) p s) ≫
+        (stratumChainsRestrictPreimageIso hT p Y s).hom :=
+  stratumChainsAlongRestrictPreimageIso_hom_comp_singularChainComplexFunctor_map_app ..
+
+/-- The inverses of the isomorphisms of chains of closed strata commute with the changes of
+coefficients along a morphism `f : X ⟶ Y`. -/
+@[reassoc]
+theorem stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app (s : T)
+    {X Y : C} (f : X ⟶ Y) :
+    (stratumChainsRestrictPreimageIso hT p X s).inv ≫
+        ((TopPair.singularChainComplexFunctor C).map f).app
+          (stratumPair (T.restrictPreimage σ) p s) =
+      ((TopPair.singularChainComplexFunctor C).map f).app (stratumPair σ p.val s) ≫
+        (stratumChainsRestrictPreimageIso hT p Y s).inv :=
+  stratumChainsAlongRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app ..
 
 /-- The isomorphism of chains of closed strata, followed by the map from the chains of the closed
 stratum of `s` in `M` along a map of pairs `g` and a morphism `f` of coefficients, is the map from

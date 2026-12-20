@@ -389,7 +389,7 @@ sections of `L` over `U`: the image of `m` is the family of the values at `m`. -
 -- former, and `constHomEquivFlatSubmodule_apply_coe` would then not match after it.
 def constHomEquivFlatSubmodule :
     ((constantFunctor (TopCat.of U)).obj M ⟶
-        (pullback (X := TopCat.of U) (⟨Subtype.val, continuous_subtypeVal⟩ : C(U, Y))).obj L) ≃
+        (pullback (X := TopCat.of U) (ContinuousMap.subtypeVal _ : C(U, Y))).obj L) ≃
       (M →ₗ[k] L.flatSubmodule U) where
   toFun φ :=
     { toFun m := ⟨fun x ↦ φ.app (FundamentalGroupoid.mk x) m, fun x y γ ↦ by
@@ -405,11 +405,10 @@ def constHomEquivFlatSubmodule :
         induction p using Path.Homotopic.Quotient.ind with | mk γ => ?_
         ext m
         have h := transport_flatSubmodule (f m) γ
-        rw [transport_apply,
-          Path.Homotopic.Quotient.mk_map (f := ⟨Subtype.val, continuous_subtypeVal⟩)] at h
+        rw [transport_apply] at h
         simp only [pullback_obj_obj, constantFunctor_obj_obj, constantFunctor_obj_map,
           Category.id_comp, ConcreteCategory.hom_ofHom, pullback_obj_map,
-          FundamentalGroupoid.map_map, ModuleCat.hom_comp]
+          FundamentalGroupoid.map_map, ModuleCat.hom_comp, ← Path.Homotopic.Quotient.mk_map]
         exact h.symm }
   left_inv φ := by ext; rfl
   right_inv f := by ext; rfl

@@ -20,7 +20,7 @@ topological pairs, whose maps are the maps of Borel line bundles
 `SymplecticGeometry.circleBorel.thomPairMap f` on total spaces: these lie over `baseSpaceMap f`,
 so they keep the subspaces, and the functor laws are `thomPairMap_id` and `thomPairMap_comp`.
 
-It relates this pair to the Borel pairs of `Circle/Chains/Borel.lean` by three natural maps of
+It relates this pair to the Borel pairs of `Circle/Chains/Borel/Basic.lean` by three natural maps of
 pairs:
 
 * the zero section `SymplecticGeometry.circleBorel.lineBundleZeroSection`, from

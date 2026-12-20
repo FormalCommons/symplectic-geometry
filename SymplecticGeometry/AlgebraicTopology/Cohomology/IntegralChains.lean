@@ -191,6 +191,7 @@ theorem singularCochainComplexIntChainsIso_hom_f_apply (p : ℕ)
     (congrArg (· ≫ (ModuleCat.restrictScalarsAlgebraMapIso (R := ℤ) (S := k) k).hom)
       (X.restrictScalarsCochainMap_f_apply _ _ p ψ)).trans ?_
   rw [restrictScalarsChainMap_eq_sSet_restrictScalarsChainMap,
+    ← ModuleCat.uliftUnitToRestrictScalarsMax_eq_uliftUnitToRestrictScalars,
     ← SSet.intCastChainMap_def, Category.assoc]
 
 /-- The comparison of cochains takes a cochain `φ` to the integral cochain sending `a σ` to
