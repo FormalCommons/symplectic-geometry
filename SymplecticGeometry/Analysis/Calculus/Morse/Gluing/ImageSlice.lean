@@ -130,9 +130,9 @@ private theorem mapsTo_and_lipschitzOnWith_image_graph_sub {Ψ : Eₛ × Eᵤ �
 stable factor `Eₛ' × {0}` span `Eₛ' × Eᵤ'`; let `W = {x | (x, 0) ∈ V}` and `C` be a complement of
 `W` in `Eₛ'`. Let `h p : Eᵤ → Eₛ`, for `p ∈ A`, be continuous in `p` at each point of the closed
 ball of radius `R` around `u₀`, and, for every `δ > 0`, `δ`-Lipschitz with sup norm at most `δ`
-on that ball for all `p ∈ A` near `p₀`. Then there are a constant `L`, radii `ρ`, `δ > 0`, a
-neighbourhood `U` of `p₀` and maps `γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for `p ∈ U ∩ A`
-and `‖s‖ ≤ δ`:
+on that ball for all `p ∈ A` near `p₀`. Then there are a constant `L`, radii `ρ`, `δ > 0` with
+`ρ ≤ R`, a neighbourhood `U` of `p₀` and maps `γ p s : Eᵤ' → Eₛ'`, for `s ∈ W`, such that for
+`p ∈ U ∩ A` and `‖s‖ ≤ δ`:
 * `γ p s` is `L`-Lipschitz on the closed ball of radius `δ` of `Eᵤ'`;
 * its graph `{(γ p s z, z)}` over that ball lies in the image under `Ψ` of the graph
   `{(h p u, u)}` over the closed ball of radius `ρ` around `u₀`, and in the affine subspace
@@ -157,7 +157,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     {h : P → Eᵤ → Eₛ} (hhc : ∀ u ∈ closedBall u₀ R, ContinuousOn (fun p ↦ h p u) A)
     (hh : ∀ δ : ℝ≥0, 0 < δ → ∀ᶠ p in 𝓝[A] p₀,
       LipschitzOnWith δ (h p) (closedBall u₀ R) ∧ ∀ u ∈ closedBall u₀ R, ‖h p u‖ ≤ δ) :
-    ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
+    ∃ L : ℝ≥0, ∃ ρ > (0 : ℝ), ρ ≤ R ∧ ∃ δ > (0 : ℝ), ∃ U ∈ 𝓝 p₀,
       ∃ γ : P → V.comap (LinearMap.inl ℝ Eₛ' Eᵤ') → Eᵤ' → Eₛ',
       (∀ p ∈ U ∩ A, ∀ s ∈ closedBall (0 : V.comap (LinearMap.inl ℝ Eₛ' Eᵤ')) δ,
         LipschitzOnWith L (γ p s) (closedBall 0 δ)) ∧
@@ -280,7 +280,9 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     · exact hKb hKρ₁ hv
     · rw [hΨg, hfv]
       ext <;> simp [add_comm]
-  refine ⟨‖σ‖₊ + 1, ρ, hρ, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
+  have hρR : ρ ≤ R := (div_le_self hρV.le (by simp)).trans
+    ((div_le_self (by positivity) (by simp)).trans (min_le_right _ _))
+  refine ⟨‖σ‖₊ + 1, ρ, hρ, hρR, ρ₁ * δ₁, by positivity, U, hU, fun p s z ↦ s₀ + γ p s z,
     fun p hp s hs ↦ ?_, hgraph, fun p hp s hs u hu h1 h2 ↦ ?_, continuousOn_const.add hγc,
     fun hp₀ s hs z hz ↦ ?_⟩
   · exact lipschitzOnWith_iff_norm_sub_le.2 fun x hx y hy ↦ by
@@ -300,9 +302,7 @@ theorem exists_lipschitzOnWith_slice_image_graph {Ψ : Eₛ × Eᵤ → Eₛ' ×
     simp [this]
   · obtain ⟨⟨_, ⟨u, hu, rfl⟩, hΨu⟩, -⟩ := hgraph p₀ ⟨mem_of_mem_nhds hU, hp₀⟩ s hs z hz
     have hu0 : h p₀ u = 0 := by
-      have huR : u ∈ closedBall u₀ R := closedBall_subset_closedBall
-        ((div_le_self hρV.le (by simp)).trans ((div_le_self (by positivity) (by simp)).trans
-          (min_le_right _ _))) hu
+      have huR : u ∈ closedBall u₀ R := closedBall_subset_closedBall hρR hu
       refine norm_le_zero_iff.1 (le_of_forall_pos_le_add fun η hη ↦ ?_)
       have := ((hh ⟨η, hη.le⟩ (by exact_mod_cast hη)).self_of_nhdsWithin hp₀).2 u huR
       rw [zero_add]
