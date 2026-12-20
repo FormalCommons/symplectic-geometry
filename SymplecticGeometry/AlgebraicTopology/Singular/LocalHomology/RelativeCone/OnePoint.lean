@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeCone.Basic
+public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
 
 /-!
@@ -198,7 +199,7 @@ def relativeConeOnePointHomologyZeroSheafPullbackIso (hX : IsClosed X)
       (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
     (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheafPullbackIso
       (isPure_relativeConeKPresheafOf_coeOrderHom S hN) OnePoint.coeHom_injective
-      Subtype.val_injective
+      (TopCat.injective_ofHom_subtypeVal X)
       (pullback_obj_relativeConeKPresheafOf_coeOrderHom S X N (n + 1)).symm ≪≫
     (TopCat.Sheaf.pullback _ _).mapIso
       (eqToIso (relativeConeHomologyZeroSheaf_def S hN).symm)
@@ -212,7 +213,7 @@ lemma relativeConeOnePointHomologyZeroSheafPullbackIso_def (hX : IsClosed X)
           (eqToIso (relativeConeOnePointHomologyZeroSheaf_def S hX hN)) ≪≫
         (isPure_relativeConeKPresheaf S hX hN).homologyZeroSheafPullbackIso
           (isPure_relativeConeKPresheafOf_coeOrderHom S hN) OnePoint.coeHom_injective
-          Subtype.val_injective
+          (TopCat.injective_ofHom_subtypeVal X)
           (pullback_obj_relativeConeKPresheafOf_coeOrderHom S X N (n + 1)).symm ≪≫
         (TopCat.Sheaf.pullback _ _).mapIso
           (eqToIso (relativeConeHomologyZeroSheaf_def S hN).symm) :=
