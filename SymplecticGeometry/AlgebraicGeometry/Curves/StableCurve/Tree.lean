@@ -612,21 +612,6 @@ theorem flagPointToward_data_snd_of_ne {v : C.V} {f : C.Flag} (hfst : v ≠ C.da
   exact (((isBetween_iff_flagPointToward_ne hfst hsnd).2 (Ne.symm h)).eq_or_eq_of_dist_le_one
     hd).elim hfst hsnd
 
-/-- **A component away from a branch sees both of its ends in the same direction.** For a
-component `u` that is neither the source nor the target of the branch `e`, the flag point on `u`
-toward the target of `e` is the flag point toward its source. -/
-theorem flagPointToward_tgt_of_ne {u : C.V} {e : (serreGraph C.data).E}
-    (hsrc : u ≠ (serreGraph C.data).src e) (htgt : u ≠ (serreGraph C.data).tgt e) :
-    C.flagPointToward u ((serreGraph C.data).tgt e) =
-      C.flagPointToward u ((serreGraph C.data).src e) := by
-  obtain ⟨f, _ | _⟩ := e
-  · rw [serreGraph_src_false] at hsrc ⊢
-    rw [serreGraph_tgt_false] at htgt ⊢
-    exact flagPointToward_data_snd_of_ne hsrc htgt
-  · rw [serreGraph_src_true] at hsrc ⊢
-    rw [serreGraph_tgt_true] at htgt ⊢
-    exact (flagPointToward_data_snd_of_ne htgt hsrc).symm
-
 variable (C) in
 /-- **The flag point toward the other end of a branch.** The flag point on the source of a branch
 `e` toward its target is the flag point of `e`. -/
@@ -701,6 +686,25 @@ theorem pointTowardPoint_mk_self (v : C.V) (z : OnePoint ℂ) :
 theorem pointTowardPoint_mk_of_ne {v w : C.V} (h : w ≠ v) (z : OnePoint ℂ) :
     C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩) = C.flagPointToward v w := by
   simp only [pointTowardPoint_mk, h, ↓reduceIte]
+
+variable {C} in
+/-- **Projections of points along a map of components.** Let `f` be an injective map from the
+components of `C` to those of `C'`, and `h u` a map of each component `u` of `C` to the sphere
+`f u`, such that the flag point on `f u` toward `f w` is the image under `h u` of the flag point
+on `u` toward `w`, for all `u ≠ w`. Then the projection onto `f v` of the image of the point
+`h w z` of `f w` is the image under `h v` of the projection onto `v` of the image of the point `z`
+of `w`. -/
+theorem pointTowardPoint_mk_map {L' : Type*} {C' : TreeCurve L'} {f : C.V → C'.V}
+    (hf : Function.Injective f) (h : C.V → OnePoint ℂ → OnePoint ℂ)
+    (hflag : ∀ {u w : C.V}, u ≠ w → C'.flagPointToward (f u) (f w) = h u (C.flagPointToward u w))
+    (v w : C.V) (z : OnePoint ℂ) :
+    C'.pointTowardPoint (f v) (Quotient.mk _ ⟨f w, h w z⟩) =
+      h v (C.pointTowardPoint v (Quotient.mk _ ⟨w, z⟩)) := by
+  by_cases hw : w = v
+  · subst hw
+    rw [pointTowardPoint_mk_self, pointTowardPoint_mk_self]
+  · rw [pointTowardPoint_mk_of_ne _ (hf.ne hw), pointTowardPoint_mk_of_ne _ hw,
+      hflag (Ne.symm hw)]
 
 /-- **The projection of a mark onto a component.** For a component `v` and a label `i`,
 `C.pointToward v i` is the position of the mark of `i` when that mark lies on `v`; otherwise it is
@@ -1154,11 +1158,8 @@ theorem Iso.pointTowardPoint_vertexEquiv (e : C.Iso C') (v : C.V) (x : GluedCurv
   | h p =>
     obtain ⟨u, z⟩ := p
     rw [NodalGluing.Iso.gluedCurveHomeomorph_mk, ← e.toIso.mk_componentDiffeomorph_apply]
-    by_cases hu : u = v
-    · subst hu
-      rw [pointTowardPoint_mk_self, pointTowardPoint_mk_self]
-    · rw [pointTowardPoint_mk_of_ne _ hu, pointTowardPoint_mk_of_ne _
-        (e.toIso.vertexEquiv.injective.ne hu), e.flagPointToward_vertexEquiv (Ne.symm hu)]
+    exact pointTowardPoint_mk_map e.toIso.vertexEquiv.injective
+      (fun u ↦ e.toIso.componentDiffeomorph u) e.flagPointToward_vertexEquiv v u z
 
 /-- **An isomorphism carries projections to projections.** For an isomorphism `e : C.Iso C'`, the
 projection of the mark of `i` onto the image `e.toIso.vertexEquiv v` of a component `v` is the

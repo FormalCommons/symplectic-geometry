@@ -12,7 +12,6 @@ public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.ContractBr
 public import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
-import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.SerreGraph
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 
 /-!
@@ -397,50 +396,34 @@ theorem flagPointToward_contractTail {u w : (C.contractTail htail hm).V} (huw : 
 /-- **Contracting a tail keeps the projections of points.** The projection onto a component `u`
 of `C.contractTail htail hm` of the image of a point `x` under Tau Ceti's `contractTailMap` is the
 projection of `x` onto `u` in `C`. -/
+@[simp]
 theorem pointTowardPoint_contractTailMap (u : (C.contractTail htail hm).V)
     (x : GluedCurve C.data) :
     (C.contractTail htail hm).pointTowardPoint u (contractTailMap C.data htail x) =
       C.pointTowardPoint u.val x := by
+  -- A point off the tail stays where it is.
+  have hoff : ∀ q : Σ _ : C.V, OnePoint ℂ, q.1 ≠ v →
+      (C.contractTail htail hm).pointTowardPoint u
+          (contractTailMap C.data htail (Quotient.mk _ q)) =
+        C.pointTowardPoint u.val (Quotient.mk _ q) := fun ⟨w, z⟩ hw ↦ by
+    rw [contractTailMap_mk_of_ne C htail hm hw z]
+    exact (pointTowardPoint_mk_map Subtype.val_injective (fun _ ↦ id)
+      (fun h ↦ (flagPointToward_contractTail h).symm) u ⟨w, hw⟩ z).symm
   induction x using Quotient.inductionOn with
   | h q =>
-    obtain ⟨w, z⟩ := q
-    by_cases hw : w = v
-    · -- The tail goes to the attaching point, on the other end of the node of the tail.
-      subst hw
-      have hp₀ : (serreGraph C.data).tgt (p₀.1, !p₀.2) = w := by
-        rw [serreGraph_tgt, Bool.not_not]
-        exact (htail p₀).2 rfl
-      rw [contractTailMap_mk_of_fst_eq htail (x := ⟨w, z⟩) rfl,
-        pointTowardPoint_mk_of_ne _ (Ne.symm u.property)]
-      refine ((C.contractTail htail hm).pointTowardPoint_mk u _).trans ?_
-      by_cases hu : (attachPoint C.data htail).1 = u
-      · subst hu
-        have h := C.flagPointToward_src_tgt (p₀.1, !p₀.2)
-        rw [hp₀, serreGraph_src] at h
-        refine (ite_eq_left_of_eq_true _ _ (eq_true rfl)).trans <|
-          (congrArg Sigma.snd (sigmaMap_attachPoint htail)).trans ?_
-        exact h.symm.trans
-          (congrArg (C.flagPointToward · w) (congrArg Subtype.val (fst_attachPoint htail))).symm
-      · have h := flagPointToward_tgt_of_ne (C := C) (e := (p₀.1, !p₀.2)) (u := u.val)
-          (fun h ↦ hu (Subtype.ext ((congrArg Subtype.val (fst_attachPoint htail)).trans
-            ((serreGraph_src _).symm.trans h.symm))))
-          (by rw [hp₀]; exact u.property)
-        rw [hp₀, serreGraph_src] at h
-        refine (ite_eq_right_of_eq_false _ _ (eq_false hu)).trans <|
-          (flagPointToward_contractTail (Ne.symm hu)).trans ?_
-        exact (congrArg (C.flagPointToward u.val ·)
-          (congrArg Subtype.val (fst_attachPoint htail))).trans h.symm
-    · -- A point off the tail stays where it is.
-      rw [contractTailMap_mk_of_ne C htail hm hw z]
-      by_cases hu : w = u.val
-      · obtain rfl : (⟨w, hw⟩ : (C.contractTail htail hm).V) = u := Subtype.ext hu
-        rw [pointTowardPoint_mk_self]
-        exact (C.contractTail htail hm).pointTowardPoint_mk_self _ z
-      · have hu' : (⟨w, hw⟩ : (C.contractTail htail hm).V) ≠ u :=
-          fun h ↦ hu (congrArg Subtype.val h)
-        refine ((C.contractTail htail hm).pointTowardPoint_mk_of_ne hu' z).trans ?_
-        rw [pointTowardPoint_mk_of_ne _ hu,
-          flagPointToward_contractTail (Ne.symm hu')]
+    by_cases hq : q.1 = v
+    · -- The tail goes to the image of the flag point `p₀`, which is also the image of the other
+      -- point of its node, off the tail.
+      have hp₀ : (flagPoint C.data p₀).1 = v := (htail p₀).2 rfl
+      have hne : (flagPoint C.data (p₀.1, !p₀.2)).1 ≠ v := fun h ↦ by
+        simpa using congrArg Prod.snd ((htail _).1 h)
+      have hnode : (Quotient.mk _ (flagPoint C.data p₀) : GluedCurve C.data) =
+          Quotient.mk _ (flagPoint C.data (p₀.1, !p₀.2)) := by
+        rw [mk_flagPoint, mk_flagPoint]
+      rw [contractTailMap_mk_of_fst_eq htail hq, ← contractTailMap_mk_of_fst_eq htail hp₀, hnode,
+        hoff _ hne, ← hnode]
+      simp only [pointTowardPoint_mk, hp₀, hq, Ne.symm u.property, ↓reduceIte]
+    · exact hoff q hq
 
 /-- **Contracting a tail keeps the projections.** The projection of the mark of `l` onto a
 component `u` of `C.contractTail htail hm` is its projection onto `u` in `C`. -/
@@ -546,52 +529,36 @@ theorem flagPointToward_contractBridge {u w : (C.contractBridge hbridge hp hm).V
 /-- **Contracting an unmarked bridge keeps the projections of points.** The projection onto a
 component `u` of `C.contractBridge hbridge hp hm` of the image of a point `x` under Tau Ceti's
 `contractBridgeMap` is the projection of `x` onto `u` in `C`. -/
+@[simp]
 theorem pointTowardPoint_contractBridgeMap (u : (C.contractBridge hbridge hp hm).V)
     (x : GluedCurve C.data) :
     (C.contractBridge hbridge hp hm).pointTowardPoint u (contractBridgeMap C.data hbridge hp x) =
       C.pointTowardPoint u.val x := by
+  -- A point off the bridge stays where it is.
+  have hoff : ∀ q : Σ _ : C.V, OnePoint ℂ, q.1 ≠ v →
+      (C.contractBridge hbridge hp hm).pointTowardPoint u
+          (contractBridgeMap C.data hbridge hp (Quotient.mk _ q)) =
+        C.pointTowardPoint u.val (Quotient.mk _ q) := fun ⟨w, z⟩ hw ↦ by
+    rw [contractBridgeMap_mk_of_ne C hbridge hp hm hw z]
+    exact (pointTowardPoint_mk_map Subtype.val_injective (fun _ ↦ id)
+      (fun h ↦ (flagPointToward_contractBridge h).symm) u ⟨w, hw⟩ z).symm
   induction x using Quotient.inductionOn with
   | h q =>
-    obtain ⟨w, z⟩ := q
-    by_cases hw : w = v
-    · -- The bridge goes to the new node, whose first point is the attaching point `0`, on the
-      -- other end of the node `(p 0).1`.
-      subst hw
-      have h0 : (serreGraph C.data).tgt ((p 0).1, !(p 0).2) = w := by
-        rw [serreGraph_tgt, Bool.not_not]
-        exact (hbridge _).2 (.inl rfl)
-      have hfst := flagPoint_contractBridge_none hbridge hp false
-      rw [flagPoint_false, Bool.cond_false] at hfst
-      have hfst' : ((C.contractBridge hbridge hp hm).data.fst none).val =
-          (serreGraph C.data).src ((p 0).1, !(p 0).2) := by
-        rw [serreGraph_src, ← coe_fst_bridgeAttachPoint hbridge hp, ← hfst, fstPoint_def,
-          data_contractBridge]
-      rw [contractBridgeMap_mk_of_fst_eq hbridge hp (x := ⟨w, z⟩) rfl,
-        pointTowardPoint_mk_of_ne _ (Ne.symm u.property)]
-      by_cases hu : u = (C.contractBridge hbridge hp hm).data.fst none
-      · subst hu
-        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_nodeOfFlag_fst none).trans ?_
-        have h := C.flagPointToward_src_tgt ((p 0).1, !(p 0).2)
-        rw [h0] at h
-        rw [hfst', h]
-        exact congrArg Sigma.snd ((congrArg (Sigma.map Subtype.val fun _ ↦ id) hfst).trans
-          (sigmaMap_bridgeAttachPoint hbridge hp 0))
-      · have h := flagPointToward_tgt_of_ne (C := C) (e := ((p 0).1, !(p 0).2)) (u := u.val)
-          (fun h ↦ hu (Subtype.ext (h.trans hfst'.symm))) (by rw [h0]; exact u.property)
-        rw [h0] at h
-        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_nodeOfFlag_of_ne_fst hu).trans ?_
-        rw [flagPointToward_contractBridge hu, hfst', h]
-    · -- A point off the bridge stays where it is.
-      rw [contractBridgeMap_mk_of_ne C hbridge hp hm hw z]
-      by_cases hu : w = u.val
-      · obtain rfl : (⟨w, hw⟩ : (C.contractBridge hbridge hp hm).V) = u := Subtype.ext hu
-        rw [pointTowardPoint_mk_self]
-        exact (C.contractBridge hbridge hp hm).pointTowardPoint_mk_self _ z
-      · have hu' : (⟨w, hw⟩ : (C.contractBridge hbridge hp hm).V) ≠ u :=
-          fun h ↦ hu (congrArg Subtype.val h)
-        refine ((C.contractBridge hbridge hp hm).pointTowardPoint_mk_of_ne hu' z).trans ?_
-        rw [pointTowardPoint_mk_of_ne _ hu,
-          flagPointToward_contractBridge (Ne.symm hu')]
+    by_cases hq : q.1 = v
+    · -- The bridge goes to the new node, the image of the flag point `p 0`, which is also the
+      -- image of the other point of its node, off the bridge.
+      have hp0 : (flagPoint C.data (p 0)).1 = v := (hbridge _).2 (.inl rfl)
+      have hne : (flagPoint C.data ((p 0).1, !(p 0).2)).1 ≠ v := fun h ↦ by
+        rcases (hbridge _).1 h with h | h
+        · simpa using congrArg Prod.snd h
+        · exact hp (congrArg Prod.fst h :)
+      have hnode : (Quotient.mk _ (flagPoint C.data (p 0)) : GluedCurve C.data) =
+          Quotient.mk _ (flagPoint C.data ((p 0).1, !(p 0).2)) := by
+        rw [mk_flagPoint, mk_flagPoint]
+      rw [contractBridgeMap_mk_of_fst_eq hbridge hp hq,
+        ← contractBridgeMap_mk_of_fst_eq hbridge hp hp0, hnode, hoff _ hne, ← hnode]
+      simp only [pointTowardPoint_mk, hp0, hq, Ne.symm u.property, ↓reduceIte]
+    · exact hoff q hq
 
 /-- **Contracting an unmarked bridge keeps the projections.** The projection of the mark of `l`
 onto a component `u` of `C.contractBridge hbridge hp hm` is its projection onto `u` in `C`. -/
