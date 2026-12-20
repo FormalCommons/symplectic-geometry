@@ -660,7 +660,7 @@ theorem relativeOrderedSimplicialChainComplexMap_comp
 
 variable {M L} in
 /-- The quotient maps commute with the inclusions and the maps of relative chains. Not a `simp`
-lemma: its left side does not determine `L`, `L'` and `hL`. -/
+lemma: its left side does not determine `L` and `hL`. -/
 @[reassoc]
 theorem orderedSimplicialChainComplexOnInclusion_comp_π
     {M' L' : PreAbstractSimplicialComplex ι}
@@ -818,7 +818,7 @@ theorem relativeOrderedSimplicialChainComplexSimplicialMap_f_mk (hM : M.map f �
   (rfl)
 
 /-- The quotient maps commute with the chain maps induced by `f`. Not a `simp` lemma: its left
-side does not determine `L`, `L'` and `hL`. -/
+side does not determine `L` and `hL`. -/
 @[reassoc]
 theorem orderedSimplicialChainComplexOnMap_comp_π (hM : M.map f ≤ M') (hL : L.map f ≤ L') :
     orderedSimplicialChainComplexOnMap R f hM ≫ relativeOrderedSimplicialChainComplexπ R M' L' =
