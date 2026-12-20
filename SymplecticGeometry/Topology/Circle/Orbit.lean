@@ -228,9 +228,11 @@ theorem exists_equivariant_retraction_orbit [LocallyCompactSpace X] [T2Space X] 
     exact Subtype.ext (by simp [mul_smul])
   · obtain ⟨z, hz⟩ := hx
     have hpK : p ∈ K := subset_of_mem_nhdsSet hOK (mem_orbit_self p)
-    have hx : x = z • (⟨p, hpK⟩ : K) := Subtype.ext hz.symm
+    have hzp : z • p = ((z • (⟨p, hpK⟩ : K) : K) : X) :=
+      (SubMulAction.val_smul (p := K) z ⟨p, hpK⟩).symm
+    have hx : x = z • (⟨p, hpK⟩ : K) := Subtype.ext (hz.symm.trans hzp)
     rw [ContinuousMap.comp_apply, hx, hf, hfp _ rfl, mul_one, hφ]
-    exact (SubMulAction.val_smul (p := K) z ⟨p, hpK⟩).symm
+    exact hzp
 
 end SymplecticGeometry
 
