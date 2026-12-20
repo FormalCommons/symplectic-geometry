@@ -7,13 +7,14 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.Singular.DiskSphere.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Euclidean
-public import TauCeti.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
+public import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+public import TauCeti.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.DiskGenerator
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.StandardGenerator
-import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.RelativeFundamentalClass
 
 /-!
-# The disc generator on the closed unit ball, at the centre
+# The disc generator is the relative fundamental class of the closed unit ball
 
 Tau Ceti's disc pair `TauCeti.diskBoundaryPair.{0} n` is the closed unit ball
 `B = closedBall (0 : EuclideanSpace ℝ (Fin n)) 1`, wrapped in `ULift`, relative to its boundary
@@ -40,6 +41,12 @@ relabelled standard generator is the standard local orientation at `0`
 `U` and `ℝᵐ⁺¹` follows `SymplecticGeometry.localHomologyMap_fundamentalClassRel_closedBall`, which
 does the same for the closed unit disc of `ℂ`.
 
+Since the open ball is connected and the boundary sphere is collared
+(`Metric.isCollared_inclusion_sphere_closedBall`), agreement at the centre is enough: the carried
+disc generator is the relative fundamental class of `B` for that orientation of `U`
+(`TauCeti.singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`), by
+`TauCeti.HomologicalOrientation.eq_fundamentalClassRel_of_localHomologyRestriction_eq`.
+
 ## Main declarations
 
 * `TauCeti.diskBoundaryPairIsoClosedBall`: the disc pair is isomorphic to the closed unit ball
@@ -47,12 +54,15 @@ does the same for the closed unit disc of `ℂ`.
 * `TauCeti.localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`:
   the disc generator, carried to the closed unit ball and restricted to the centre, is the
   standard local orientation there, for every `m`.
+* `TauCeti.singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass`: the disc
+  generator, carried to the closed unit ball, is its relative fundamental class, for every `m`.
 
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), Section 2.2 (local homology of
-  `ℝⁿ` and of the disc) and Section 3.3 (local orientations).
+  `ℝⁿ` and of the disc) and Section 3.3 (local orientations, and the fundamental class of a
+  compact manifold with boundary).
 -/
 
 public section
@@ -168,6 +178,33 @@ theorem localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundament
   -- The centre `c` of `U` is `⟨0, _⟩`, so its value in `ℝᵐ⁺¹` is `0` by definition; the local
   -- orientations at `c` and at `0` cannot be rewritten into each other, as their types differ.
   rfl
+
+/-- **The disc generator is the relative fundamental class of the closed unit ball.** Let
+`B = closedBall (0 : EuclideanSpace ℝ (Fin (m + 1))) 1`, let `U` be the open unit ball, oriented
+as an open subset of `ℝᵐ⁺¹` by the standard orientation
+`TauCeti.HomologicalOrientation.euclideanSpace (m + 1)`, and let `ι : U → B` be the inclusion,
+whose range is the complement of the collared unit sphere. The fixed generator
+`TauCeti.diskFundamentalClass (m + 1)` of the disc pair, carried by
+`(TauCeti.diskBoundaryPairIsoClosedBall (m + 1)).hom` to `Hₘ₊₁(B, B ∖ range ι; ℤ)`, is the
+relative fundamental class `TauCeti.HomologicalOrientation.fundamentalClassRel` of `B` for this
+orientation of `U`. -/
+theorem singularHomologyMap_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass (m : ℕ) :
+    TopPair.singularHomologyMap (diskBoundaryPairIsoClosedBall (m + 1)).hom
+        (ModuleCat.of ℤ (ULift.{0} ℤ)) (m + 1) (diskFundamentalClass.{0} (m + 1)) =
+      ((HomologicalOrientation.euclideanSpace (m + 1)).comap
+          (TopologicalSpace.Opens.isOpenEmbedding'
+            (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+              TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1)))))).fundamentalClassRel
+        finrank_euclideanSpace_fin
+        (.inclusion ball_subset_closedBall (isOpen_ball.preimage continuous_subtypeVal))
+        (range_inclusion_ball_eq_compl 0 1) isCollared_inclusion_sphere_closedBall := by
+  have : PreconnectedSpace (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+      TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1)))) :=
+    Subtype.preconnectedSpace (convex_ball 0 1).isPreconnected
+  exact HomologicalOrientation.eq_fundamentalClassRel_of_localHomologyRestriction_eq
+    (M := (⟨ball (0 : EuclideanSpace ℝ (Fin (m + 1))) 1, isOpen_ball⟩ :
+      TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (m + 1))))) _ _ _ _ _ _
+    (localHomologyRestriction_diskBoundaryPairIsoClosedBall_hom_diskFundamentalClass m)
 
 end TauCeti
 

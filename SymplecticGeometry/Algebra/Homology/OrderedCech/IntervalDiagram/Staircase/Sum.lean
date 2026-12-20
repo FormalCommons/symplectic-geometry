@@ -177,6 +177,17 @@ lemma flagFaceSum_apply_eq_zero {f : Finset α →₀ ℤ} {ρ : Finset α}
       Finsupp.single_eq_of_ne fun he : ρ = s.erase v => h s hs (he ▸ erase_subset v s), smul_zero]
   · rw [zero_apply, smul_zero]
 
+/-- Filtering `f` by a predicate that holds on every set of its support containing `ρ` does not
+change the face operator at `ρ`. -/
+lemma flagFaceSum_filter_apply {f : Finset α →₀ ℤ} {p : Finset α → Prop} [DecidablePred p]
+    {ρ : Finset α} (h : ∀ s ∈ f.support, ρ ⊆ s → p s) :
+    flagFaceSum (f.filter p) ρ = flagFaceSum f ρ := by
+  conv_rhs => rw [← Finsupp.filter_add_filter_not f p]
+  rw [map_add, add_apply, flagFaceSum_apply_eq_zero (f := f.filter fun s => ¬p s), add_zero]
+  intro s hs hρs
+  rw [Finsupp.support_filter, mem_filter] at hs
+  exact hs.2 (h s hs.1 hρs)
+
 /-- The face operator squares to zero: `∂ ∘ ∂ = 0` on functions on finite sets. -/
 @[simp]
 theorem flagFaceSum_flagFaceSum (f : Finset α →₀ ℤ) : flagFaceSum (flagFaceSum f) = 0 := by
