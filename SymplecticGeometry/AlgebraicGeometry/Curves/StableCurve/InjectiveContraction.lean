@@ -224,7 +224,7 @@ theorem mem_reindexStableLocus_iff_exists {e : L' ↪ L} {w : Moduli L} :
   obtain ⟨C, hC, rfl⟩ := TreeCurve.exists_toModuli_eq w
   exact ⟨C, hC, rfl, (TreeCurve.toModuli_mem_reindexStableLocus_iff hC).1 h⟩
 
-/-- **Keeping fewer marks stable is a weaker condition.** For embeddings of labels
+/-- **Keeping fewer marks stable is a stronger condition.** For embeddings of labels
 `e' : L'' ↪ L'` and `e : L' ↪ L`, a point whose stable trees stay stable with only the marks of
 the labels of `L''` has stable trees that stay stable with only the marks of the labels of `L'`. -/
 theorem reindexStableLocus_trans_subset {L'' : Type*} [Fintype L''] (e' : L'' ↪ L')
