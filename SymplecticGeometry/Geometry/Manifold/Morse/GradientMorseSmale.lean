@@ -216,7 +216,6 @@ gradient flow meets the level `{f = a}` at most once. -/
 theorem eventually_subsingleton_negGradientFlow_eq (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f) {x : M}
     (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (a : ℝ) :
     ∀ᶠ y in 𝓝 x, {t | f (negGradientFlow g hf t y) = a}.Subsingleton := by
-  have : IsManifold 𝓘(ℝ, E) 1 M := IsManifold.of_le (n := ∞) (WithTop.coe_le_coe.2 le_top)
   -- Near `x` there is no critical point, and `f` strictly decreases along the orbit of each
   -- point that is not critical.
   filter_upwards [(isClosed_criticalPoints (hf.of_le one_le_two)).isOpen_compl.mem_nhds hxc]

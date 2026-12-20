@@ -27,7 +27,9 @@ injective (`LinearMap.injective_of_codisjoint_range`), its range is a complement
 (`LinearMap.isCompl_range_of_codisjoint_range`), and `f` followed by the quotient map is a linear
 equivalence of `A` with `V ⧸ P` (`LinearMap.equivQuotientOfCodisjointRange`); its inverse followed
 by `f` differs from the identity of `V` by a vector of `P`
-(`LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem`). Here `P` need not be
+(`LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem`), and if `f a + v ∈ P`, then
+`a` is minus the inverse applied to the class of `v`
+(`LinearMap.eq_neg_equivQuotientOfCodisjointRange_symm_mk_of_add_mem`). Here `P` need not be
 finite-dimensional: when `V` is not, its `finrank` is `0`, so `A` is zero. For a second linear map
 `g`, take `P = range g`.
 -/
@@ -134,6 +136,15 @@ theorem equivQuotientOfCodisjointRange_symm_mk_apply {P : Submodule K V}
     (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) (a : A) :
     (equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk (f a)) = a := by
   rw [LinearEquiv.symm_apply_eq, equivQuotientOfCodisjointRange_apply]
+
+/-- If `f a + v` lies in `P`, then `a` is minus the inverse of
+`LinearMap.equivQuotientOfCodisjointRange` applied to the class of `v`. -/
+theorem eq_neg_equivQuotientOfCodisjointRange_symm_mk_of_add_mem {P : Submodule K V}
+    (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) {a : A} {v : V}
+    (hav : f a + v ∈ P) :
+    a = -(equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk v) := by
+  rw [eq_neg_iff_add_eq_zero, ← equivQuotientOfCodisjointRange_symm_mk_apply h hd a, ← map_add,
+    ← Submodule.Quotient.mk_add, (Submodule.Quotient.mk_eq_zero P).2 hav, map_zero]
 
 /-- The inverse of `LinearMap.equivQuotientOfCodisjointRange`, followed by `f`, differs from the
 identity of `V` by a vector of `P`. -/

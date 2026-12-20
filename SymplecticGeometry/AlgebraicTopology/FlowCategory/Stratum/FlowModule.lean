@@ -23,8 +23,10 @@ These are the maps that the coherence of a flow module composes.
 
 * `FlowModule.Iic_prod_inter_strata`: the strata of `W` (`FlowModule.strata`) below a product
   `Stratum.prod h s₁ s₂` are the products of strata of `W` below `s₁` and below `s₂`.
+* `FlowModule.strataProdMk h s₁ s₂`: the product of two strata of `W`, as a stratum of `W`.
 * `FlowModule.strataProdHom` and `FlowModule.strataFaceHom`: the products and faces of strata
-  of `W`, as monotone maps.
+  of `W`, as monotone maps; `FlowModule.strataProdHom_apply` gives the first by
+  `FlowModule.strataProdMk`.
 * `FlowModule.strataProd` and `FlowModule.strataFace`: the same maps as morphisms of `PartOrd`
   with its cartesian monoidal structure, evaluated by `simp` through
   `FlowModule.hom_strataProd` and `FlowModule.hom_strataFace`; they satisfy the
@@ -130,6 +132,15 @@ section strataFlowModule
 
 variable (empty : C → Prop) {t t₁ t₂ t₃ t₁₂ t₂₃ t' t₁' t₂' : Triple P} {j k : ℕ}
 
+variable {W empty} in
+/-- The product `Stratum.prod h s₁ s₂` of strata of `W` along a product map `h : t.IsProd t₁ t₂`,
+as a stratum of `W`. It is the curried form of `strataProdHom` (`strataProdHom_apply`). Unlike
+`strataProdHom`, whose body is not exposed, it unfolds to the element of the subtype, so that the
+elements of types such as `Set.Iic (strataProdMk h s₁ s₂)` are seen to be strata of `W` at `t`. -/
+abbrev strataProdMk (h : t.IsProd t₁ t₂) (s₁ : W.strata empty t₁) (s₂ : W.strata empty t₂) :
+    W.strata empty t :=
+  ⟨Stratum.prod h s₁.val s₂.val, prod_mem_strata h s₁.prop s₂.prop⟩
+
 /-- The product of strata along a product map `h : t.IsProd t₁ t₂`, as a monotone map from pairs
 of strata of `W` at `t₁` and `t₂` to the strata of `W` at `t`. Its domain is written as the
 underlying type of the product in `PartOrd`, which is `W.strata empty t₁ × W.strata empty t₂`
@@ -137,8 +148,14 @@ up to definitional unfolding: that is the type `simp` sees in the coercion of `s
 `coe_strataProdHom_apply` applies after `hom_strataProd`. -/
 def strataProdHom (h : t.IsProd t₁ t₂) :
     ↑(PartOrd.of (W.strata empty t₁) ⊗ PartOrd.of (W.strata empty t₂)) →o W.strata empty t where
-  toFun x := ⟨Stratum.prod h x.fst.val x.snd.val, prod_mem_strata h x.fst.prop x.snd.prop⟩
+  toFun x := strataProdMk h x.fst x.snd
   monotone' _ _ hx := Stratum.prod_le_prod h hx.1 hx.2
+
+/-- The product of strata of `W` is `strataProdMk` on the two factors. -/
+lemma strataProdHom_apply (h : t.IsProd t₁ t₂)
+    (x : ↑(PartOrd.of (W.strata empty t₁) ⊗ PartOrd.of (W.strata empty t₂))) :
+    W.strataProdHom empty h x = strataProdMk h x.fst x.snd :=
+  (rfl)
 
 /-- The product of strata of `W` sends a pair of strata to their product. -/
 @[simp]
