@@ -67,11 +67,11 @@ The main example is the negative gradient flow of a function in the box chart at
 * `Flow.exists_semiflow_prod_of_isCompl`: a flow fixing `c`, read through `q` on `Eₛ × Eᵤ`, is a
   semiflow on every small box, continuous in time and point together for `|t| ≤ 1`, whose
   time-`s` maps, `|s| ≤ 1`, keep both axes and are the time maps read on `Eₛ × Eᵤ`.
-* `SymplecticGeometry.IsBoxSemiflow.apply_eq_comp_flow_comp_symm`: a semiflow on a box whose
-  time-`s` maps, `0 ≤ s ≤ 1`, read through a map `j`, are the time maps of `φ` read through `q`,
-  and along which these orbits of `φ` stay in the source of `q`, agrees with `φ` read through `q`
-  along every orbit segment in the box of any length from a point that `j` sends into the target
-  of `q`, along which the orbit of `φ` stays in the source of `q`.
+* `SymplecticGeometry.IsBoxSemiflow.flow_mem_source_and_apply_eq_comp_flow_comp_symm`: a
+  semiflow on a box whose time-`s` maps, `0 ≤ s ≤ 1`, read through a map `j`, are the time maps
+  of `φ` read through `q`, and along which these orbits of `φ` stay in the source of `q`, agrees
+  with `φ` read through `q` along every orbit segment in the box of any length from a point that
+  `j` sends into the target of `q`, along which the orbit of `φ` stays in the source of `q`.
 
 ## References
 
@@ -286,8 +286,8 @@ in the source of `q` and `j (Φ s x) = q (φ s (q.symm (j x)))`. Let `t ≥ 0` a
 of the box with `j x` in the target of `q` whose orbit segment under `Φ` over `[0, t]` lies in the
 box. Then `φ t (q.symm (j x))` lies in the source of `q` and
 `j (Φ t x) = q (φ t (q.symm (j x)))`, so that `q.symm (j (Φ t x)) = φ t (q.symm (j x))`. -/
-theorem IsBoxSemiflow.apply_eq_comp_flow_comp_symm {Eₛ Eᵤ M V : Type*} [SeminormedAddGroup Eₛ]
-    [SeminormedAddGroup Eᵤ] [TopologicalSpace M] [TopologicalSpace V]
+theorem IsBoxSemiflow.flow_mem_source_and_apply_eq_comp_flow_comp_symm {Eₛ Eᵤ M V : Type*}
+    [SeminormedAddGroup Eₛ] [SeminormedAddGroup Eᵤ] [TopologicalSpace M] [TopologicalSpace V]
     {Φ : ℝ → Eₛ × Eᵤ → Eₛ × Eᵤ} {δ : ℝ} (hΦ : IsBoxSemiflow Φ δ) {φ : Flow ℝ M}
     {q : OpenPartialHomeomorph M V} {j : Eₛ × Eᵤ → V}
     (hsrc : ∀ x ∈ closedBall (0 : Eₛ) δ ×ˢ closedBall (0 : Eᵤ) δ, ∀ s ∈ Icc (0 : ℝ) 1,

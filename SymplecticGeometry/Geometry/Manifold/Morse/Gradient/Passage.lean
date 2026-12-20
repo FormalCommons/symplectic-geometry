@@ -41,7 +41,8 @@ The glued pairs are those of the semiflow `Φ` on `Eₛ × Eᵤ`, whose time-`s`
 on the box the time-`s` maps of the negative gradient flow read in the chart. Along an orbit
 segment of `Φ` in a small box, of any length `t`, the orbit of the negative gradient flow on `M`
 from the point read in the chart stays in the source of the chart and reaches at time `t` the
-point that `Φ t` gives, by `SymplecticGeometry.IsBoxSemiflow.apply_eq_comp_flow_comp_symm`
+point that `Φ t` gives, by
+`SymplecticGeometry.IsBoxSemiflow.flow_mem_source_and_apply_eq_comp_flow_comp_symm`
 (`SymplecticGeometry.Dynamics.Flow.Chart`), so the glued pairs are pairs of points joined by orbit
 segments of the negative gradient flow. On a small box, the orbits over `[0, 1]` of the points
 read in the chart stay in its source, by `Flow.eventually_forall_apply_mem_of_isCompact`.
@@ -179,7 +180,7 @@ theorem exists_homeomorph_closure_biUnion_boxGluingPairs_comp_negGradientFlow
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hev₁⟩ := hfwd 1 one_pos
   refine ⟨Φ, hsum, ?_, fun σ hσ ↦ ?_⟩
   · filter_upwards [hsum, hbox, hev₁] with δ hδ hδj hδΦ t ht x hx hxt
-    obtain ⟨hmem, heq⟩ := hδΦ.1.apply_eq_comp_flow_comp_symm (j := j)
+    obtain ⟨hmem, heq⟩ := hδΦ.1.flow_mem_source_and_apply_eq_comp_flow_comp_symm (j := j)
       (fun x hx ↦ (hδj x hx).2) (fun s hs x hx ↦ by
         have hs' : s ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hs.1], hs.2⟩
         simp only [j, hδ s hs' x hx, ι, ContinuousLinearEquiv.apply_symm_apply, comp_apply])
