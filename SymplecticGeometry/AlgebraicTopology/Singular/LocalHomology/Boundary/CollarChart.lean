@@ -44,7 +44,9 @@ for the boundary of a closed top stratum (`TauCeti.IsCellLike.exists_collarChart
   `SymplecticGeometry.CollarChartData.inter_segment_subset`: it meets `B` only in `p`.
 * `SymplecticGeometry.CollarChartData.acyclic_singularChainComplex_compl_preimage_val_segment`:
   the relative chains of `(Y, Y ∖ c.segment)` are acyclic, as the local homology of `Y` along the
-  collar segment vanishes.
+  collar segment vanishes. Hence the connecting morphism of the triple
+  `(Y, Y ∖ {q}, Y ∖ c.segment)` is an isomorphism
+  (`SymplecticGeometry.CollarChartData.isIso_singularHomologyδOfSubset_compl_preimage_val_segment`).
 * `SymplecticGeometry.CollarChartData.localHomologyIso`: the isomorphism
   `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`, with `localHomologyIso_hom` stating its four steps.
 * `SymplecticGeometry.CollarChartData.localHomologyIso_hom_coefficient_naturality`,
@@ -220,6 +222,17 @@ theorem acyclic_singularChainComplex_compl_preimage_val_segment :
       R).Acyclic := fun j ↦ by
   rw [HomologicalComplex.exactAt_iff_isZero_homology, c.preimage_val_segment]
   exact IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R j
+
+/-- The connecting morphism `Hₖ₊₁(Y, Y ∖ {q}) ⟶ Hₖ(Y ∖ {q}, Y ∖ c.segment)` of the triple
+`(Y, Y ∖ {q}, Y ∖ c.segment)`, for the point `q` of the collar at depth `1 / 2`, is an
+isomorphism, since the local homology of `Y` along the collar segment vanishes. -/
+instance isIso_singularHomologyδOfSubset_compl_preimage_val_segment (k : ℕ) :
+    IsIso (TopTriple.singularHomologyδOfSubset R (X := TopCat.of Y)
+      c.compl_preimage_val_segment_subset (k + 1) k) :=
+  isIso_singularHomologyδ_ofSubset_compl R (M := Y)
+    (singleton_subset_iff.2 (c.collar_half_mem_segment : _ ∈ Subtype.val ⁻¹' c.segment)) k
+    (c.preimage_val_segment ▸ IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R _)
+    (c.preimage_val_segment ▸ IsCollar.isZero_localHomology_collarSegment c.isCollar c.base R _)
 
 /-- **The collar suspension through a chart.** The isomorphism `Hₖ(B, B ∖ {p}) ≅ Hₖ₊₁(M, M ∖ {p})`
 given by data `c`: the homeomorphism of `B` with its preimage in `Y`, the collar suspension of
