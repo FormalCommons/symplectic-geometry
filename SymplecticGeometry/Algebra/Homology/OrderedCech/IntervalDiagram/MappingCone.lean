@@ -107,15 +107,12 @@ lemma flagFlipBicomplexMappingConeIso_hom :
 followed by `flagFlipBicomplexMappingConeIso`, is the inclusion `mappingCone.inr`. -/
 @[reassoc]
 lemma flagFlipBicomplexFunctor_map_mappingConeInr_comp_flagFlipBicomplexMappingConeIso_hom :
-    (flagFlipBicomplexFunctor S C).map (X := B) (Y := NatTrans.mappingConeFunctor φ)
-        (NatTrans.mappingConeInrShortComplex φ).f ≫ (flagFlipBicomplexMappingConeIso φ).hom =
+    (flagFlipBicomplexFunctor S C).map (NatTrans.mappingConeInr φ) ≫
+        (flagFlipBicomplexMappingConeIso φ).hom =
       mappingCone.inr ((flagFlipBicomplexFunctor S C).map φ) := by
   have h := congrArg (((embeddingUpIntLE 0).extendFunctor C).mapHomologicalComplex (up ℤ)).map
     ((Iso.comp_inv_eq _).1 (inr_flagComplexMappingConeIso_inv φ)).symm
-  -- The source of `(mappingConeInrShortComplex φ).f` is `B` and its target
-  -- `mappingConeFunctor φ` only after unfolding `mappingConeInrShortComplex`, so the composite in
-  -- `h` is split up to that unfolding.
-  erw [Functor.map_comp] at h
+  rw [Functor.map_comp] at h
   rw [flagFlipBicomplexMappingConeIso_hom]
   exact ((reassoc_of% h) _).trans (mappingCone.map_inr _ _)
 
@@ -186,15 +183,13 @@ components `mappingCone.inr (φ.app I)`, followed by `extendTotalMappingConeIso`
 `mappingCone.inr` of the extended map of flag totals induced by `φ`. -/
 @[reassoc]
 lemma extendMap_totalMap_mappingConeInr_comp_extendTotalMappingConeIso_hom :
-    HomologicalComplex.extendMap (totalMap (Functor.whiskerRight (G := B)
-        (H := NatTrans.mappingConeFunctor φ) (NatTrans.mappingConeInrShortComplex φ).f
+    HomologicalComplex.extendMap (totalMap (Functor.whiskerRight (NatTrans.mappingConeInr φ)
         ((embeddingUpIntLE N).restrictionFunctor C))) (embeddingUpIntLE N) ≫
         (extendTotalMappingConeIso φ N).hom =
       mappingCone.inr (HomologicalComplex.extendMap
         (totalMap (Functor.whiskerRight φ ((embeddingUpIntLE N).restrictionFunctor C)))
         (embeddingUpIntLE N)) := by
-  have h := flagFlipBicomplexTotalIso_hom_naturality (A := B)
-    (B := NatTrans.mappingConeFunctor φ) (NatTrans.mappingConeInrShortComplex φ).f N
+  have h := flagFlipBicomplexTotalIso_hom_naturality (NatTrans.mappingConeInr φ) N
   have h₂ := congrArg (HomologicalComplex₂.total.map · (up ℤ))
     (flagFlipBicomplexFunctor_map_mappingConeInr_comp_flagFlipBicomplexMappingConeIso_hom φ)
   rw [HomologicalComplex₂.total.map_comp] at h₂
