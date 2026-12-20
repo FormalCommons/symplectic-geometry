@@ -259,6 +259,21 @@ theorem variation_def (σ : JHSimplex ω n) :
         (orderPolytope (Fin n)) x (Pi.single j 1)| :=
   (rfl)
 
+/-- For fixed `t` and `y`, the function `x ↦ σ.H x t y`, extended by `0` off the simplex, is
+smooth on `orderPolytope (Fin n)`. The partial derivatives within the simplex that
+`Floer.JHSimplex.variation` takes are thus those of a smooth function on it. -/
+theorem contDiffOn_extend_H (σ : JHSimplex ω n) (t : ℝ) (y : M) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (Function.extend Subtype.val (fun z ↦ σ.H z t y) 0)
+      (orderPolytope (Fin n)) := by
+  obtain ⟨H', hH', hH⟩ := σ.exists_contMDiffOn_H
+  have hg : ContMDiff 𝓘(ℝ, Fin n → ℝ) (𝓘(ℝ, (Fin n → ℝ) × ℝ).prod I) (⊤ : ℕ∞)
+      (fun x : Fin n → ℝ ↦ ((x, t), y)) :=
+    (contDiff_id.prodMk contDiff_const).contMDiff.prodMk contMDiff_const
+  refine (hH.comp hg.contMDiffOn fun x hx ↦ ⟨⟨hx, mem_univ _⟩, mem_univ _⟩).contDiffOn.congr
+    fun x hx ↦ ?_
+  lift x to orderPolytope (Fin n) using hx
+  rw [Subtype.val_injective.extend_apply, Function.comp_apply, ← hH']
+
 theorem variation_nonneg (σ : JHSimplex ω n) : 0 ≤ σ.variation :=
   sum_nonneg fun _ _ ↦ Real.iSup_nonneg fun _ ↦ Real.iSup_nonneg fun _ ↦
     Real.iSup_nonneg fun _ ↦ abs_nonneg _
