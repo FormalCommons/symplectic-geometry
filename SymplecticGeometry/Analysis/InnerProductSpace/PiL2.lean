@@ -28,7 +28,8 @@ This file shows that moving the coordinates along `e : m ≃ n`, by Mathlib's
 It proves Cauchy–Schwarz for the Hermitian product `star z ⬝ᵥ v` and for the bilinear form
 `u ⬝ᵥ v` on `ι → 𝕜`, and computes the Hermitian square `star z ⬝ᵥ z` as the squared Euclidean
 norm. It also places
-the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, and shows
+the standard basis vectors of `EuclideanSpace 𝕜 ι` on the unit sphere, finds the two points of
+the sphere of radius `r` about the origin of `ℝ¹`, and shows
 that splitting `EuclideanSpace 𝕜 (ι ⊕ κ)` into two blocks by `EuclideanSpace.sumEquivProd`
 preserves the squared norm, so that each block has norm at most that of the point, and gives
 the coordinates of the inverse map. Tau Ceti's
@@ -65,6 +66,8 @@ isomorphism of the space with `EuclideanSpace 𝕜 (Fin (n + 1))`.
 * `EuclideanSpace.sum_mul_conj_self_eq_norm_sq`: `∑ᵢ zᵢ * conj zᵢ = ‖z‖²` in `ℂ`, Tau Ceti's
   `EuclideanSpace.sum_conj_mul_self` with the factors swapped.
 * `EuclideanSpace.single_one_mem_sphere`: each standard basis vector has norm one.
+* `EuclideanSpace.mem_sphere_zero_fin_one`: a point of `ℝ¹` has norm `r ≥ 0` exactly when its
+  coordinate is `-r` or `r`.
 * `EuclideanSpace.norm_sq_sumEquivProd`: the squared norms of the two blocks of
   `sumEquivProd x` add up to `‖x‖²`.
 * `EuclideanSpace.norm_sumEquivProd_fst_le`, `EuclideanSpace.norm_sumEquivProd_snd_le`: each
@@ -206,6 +209,12 @@ theorem sum_mul_conj_self_eq_norm_sq {ι : Type*} [Fintype ι] (z : EuclideanSpa
 theorem single_one_mem_sphere {𝕜 ι : Type*} [RCLike 𝕜] [Fintype ι] [DecidableEq ι] (i : ι) :
     EuclideanSpace.single i (1 : 𝕜) ∈ Metric.sphere (0 : EuclideanSpace 𝕜 ι) 1 := by
   simp
+
+/-- A point of `ℝ¹` lies on the sphere of radius `r ≥ 0` about the origin exactly when its
+coordinate is `-r` or `r`: Tau Ceti's `EuclideanSpace.mem_sphere_fin_one` for the centre `0`. -/
+theorem mem_sphere_zero_fin_one {x : EuclideanSpace ℝ (Fin 1)} {r : ℝ} (hr : 0 ≤ r) :
+    x ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 1)) r ↔ x 0 = -r ∨ x 0 = r := by
+  rw [mem_sphere_fin_one hr, PiLp.zero_apply, zero_sub, zero_add]
 
 /-- The squared norms of the two blocks of `EuclideanSpace.sumEquivProd x` add up to `‖x‖²`. -/
 theorem norm_sq_sumEquivProd {𝕜 : Type*} [RCLike 𝕜] {ι κ : Type*} [Fintype ι] [Fintype κ]
