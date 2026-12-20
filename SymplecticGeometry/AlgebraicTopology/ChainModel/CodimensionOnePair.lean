@@ -5,7 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
-public import SymplecticGeometry.AlgebraicTopology.ChainModel.OrientationHomology
+public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation.Homology
 import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
 
 /-!
