@@ -58,7 +58,7 @@ the obstruction spaces in one universe `Type w` (the sheaves of
   sections of its pushforward to `V_I`
   (`SymplecticGeometry.EquivariantStructure.invariantPushforward`), with
   `chartOrientationSheaf_def`, and the description of its sections by
-  `chartOrientationSheaf_obj_obj` and
+  `SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv` and
   `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`.
 
 As for the equivariant structure, neither local orientability nor the invertibility of the
@@ -267,7 +267,7 @@ footprint `V_I ⊆ X`: the sheaf of `Γ_I`-invariant sections of the pushforward
 map `Z_I → V_I`, of the sheaf `o_(X_I^reg) ⊗ o_(E_I)^∨` on the regular zero set
 (`regZeroSetOrientationEquivariantStructure`). Its sections over `U` are the sections of
 `o_(X_I^reg) ⊗ o_(E_I)^∨` over the preimage of `U` in `Z_I` that every element of `Γ_I` fixes
-(`chartOrientationSheaf_obj_obj` and
+(`SymplecticGeometry.EquivariantStructure.invariantPushforwardObjEquiv` and
 `mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`). Neither local
 orientability nor the invertibility of the orders of the groups `Γ_α` is assumed. -/
 def chartOrientationSheaf (I : Finset A) :
@@ -281,16 +281,6 @@ theorem chartOrientationSheaf_def (I : Finset A) :
         (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) :=
   (rfl)
 
-/-- The sections of `chartOrientationSheaf 𝒜 k I` over `U` are the sections of
-`o_(X_I^reg) ⊗ o_(E_I)^∨` over the preimage of `U` in `Z_I` that every element of `Γ_I` fixes:
-the elements of `SymplecticGeometry.EquivariantStructure.invariantSubmodule`, described by
-`mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff`. -/
-theorem chartOrientationSheaf_obj_obj (I : Finset A) (U : Opens (TopCat.of (𝒜.footprint I))) :
-    (𝒜.chartOrientationSheaf k I).obj.obj (op U) =
-      ModuleCat.of k ((𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
-        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U) := by
-  rw [chartOrientationSheaf_def, EquivariantStructure.invariantPushforward_obj_obj]
-
 /-- **The sections of the orientation sheaf of the chart at `I`.** Let `U` be open in `V_I`
 and `W` its preimage in `Z_I`. A linear map `φ` from the orientation line `k ⊗ o_(E_I)` to the
 sections over `W` of the restriction to `Z_I` of the orientation sheaf of `X_I^reg`, a section
@@ -303,11 +293,8 @@ theorem mem_invariantSubmodule_regZeroSetOrientationEquivariantStructure_iff (I 
     (φ : ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α)) ⟶
       (𝒜.regZeroSetOrientationSheaf k I).obj.obj
         (op ((Opens.map (ofHom (𝒜.regZeroSetFootprint I))).obj U))) :
-    (Sheaf.pushforwardObjObjIso (ofHom (𝒜.regZeroSetFootprint I))
-        ((sheafCompose _ (ihom (ModuleCat.of k (k ⊗[ℤ] orientationModule ((α : I) → E α))))).obj
-          (𝒜.regZeroSetOrientationSheaf k I)) U).inv φ ∈
-        (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
-          (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U ↔
+    φ ∈ (𝒜.regZeroSetOrientationEquivariantStructure k I).invariantSubmodule
+        (ofHom (𝒜.regZeroSetFootprint I)) (𝒜.regZeroSetFootprint_restrictAction I) U ↔
       ∀ g : (α : I) → Γ α,
         ((((𝒜.regLocusOrientationSheafEquivariantStructure k I).restrict (𝒜.regZeroSet I)
             (𝒜.mapsTo_regLocusAct_regZeroSet I)).iso g).hom.app

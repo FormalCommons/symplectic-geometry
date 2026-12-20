@@ -169,8 +169,10 @@ variable {M N P : Type u} [TopologicalSpace M] [TopologicalSpace N] [Topological
 
 /-- The realization of a complex on a finite, linearly ordered vertex type, triangulated by
 itself. The body is exposed so that the complex of the triangulation is the given complex by
-definition. -/
-@[expose] def ofRealization {ι : Type u} [LinearOrder ι] [Finite ι]
+definition, and `implicit_reducible` so that its vertex type unfolds to `ι` when implicit
+arguments are unified. -/
+@[expose, implicit_reducible]
+def ofRealization {ι : Type u} [LinearOrder ι] [Finite ι]
     (K : AbstractSimplicialComplex ι) : OrderedTriangulation (Realization K) where
   ι := ι
   K := K
@@ -184,8 +186,11 @@ theorem ofRealization_e {ι : Type u} [LinearOrder ι] [Finite ι]
 
 /-- Transport of an ordered triangulation along a homeomorphism `f : M ≃ₜ N`: the same ordered
 complex, triangulating `N` through the triangulation of `M` followed by `f`. The body is exposed
-so that the transported triangulation has the same complex by definition. -/
-@[expose] def map (s : OrderedTriangulation M) (f : M ≃ₜ N) : OrderedTriangulation N where
+so that the transported triangulation has the same complex by definition, and
+`implicit_reducible` so that its vertex type unfolds to `s.ι` when implicit arguments are
+unified. -/
+@[expose, implicit_reducible]
+def map (s : OrderedTriangulation M) (f : M ≃ₜ N) : OrderedTriangulation N where
   ι := s.ι
   K := s.K
   e := s.e.trans f
@@ -208,8 +213,12 @@ end Transport
 /-! ### The standard simplex -/
 
 /-- Mathlib's standard `n`-simplex of nonnegative weights on `Fin (n + 1)` summing to one,
-triangulated by the full complex on `Fin (n + 1)` with its natural order. -/
-@[expose] def simplex (n : ℕ) : OrderedTriangulation (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
+triangulated by the full complex on `Fin (n + 1)` with its natural order. The body is exposed, and
+`implicit_reducible` so that the vertex type unfolds to `Fin (n + 1)` when implicit arguments are
+unified: then instances on `Fin (n + 1)`, such as the membership in
+`PreAbstractSimplicialComplex.simplex`, apply to sets of vertices of `simplex n`. -/
+@[expose, implicit_reducible]
+def simplex (n : ℕ) : OrderedTriangulation (Convexity.StdSimplex ℝ (Fin (n + 1))) :=
   (ofRealization (⊤ : AbstractSimplicialComplex (Fin (n + 1)))).map
     realizationTopHomeomorphStdSimplex
 
@@ -509,6 +518,14 @@ theorem apply_symm_apply (f : PLHomeomorph s t) (y : N) : f (f.symm y) = y :=
   f.toHomeomorph.apply_symm_apply y
 
 @[simp]
+theorem symm_comp_self (f : PLHomeomorph s t) : ⇑f.symm ∘ ⇑f = id :=
+  funext f.symm_apply_apply
+
+@[simp]
+theorem self_comp_symm (f : PLHomeomorph s t) : ⇑f ∘ ⇑f.symm = id :=
+  funext f.apply_symm_apply
+
+@[simp]
 theorem symm_symm (f : PLHomeomorph s t) : f.symm.symm = f :=
   (rfl)
 
@@ -527,6 +544,26 @@ theorem self_trans_symm (f : PLHomeomorph s t) : f.trans f.symm = PLHomeomorph.r
 @[simp]
 theorem symm_trans_self (f : PLHomeomorph s t) : f.symm.trans f = PLHomeomorph.refl t :=
   ext f.apply_symm_apply
+
+@[simp]
+theorem trans_symm_cancel_left (e : PLHomeomorph s t) (f : PLHomeomorph s r) :
+    e.trans (e.symm.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_left (e : PLHomeomorph s t) (f : PLHomeomorph t r) :
+    e.symm.trans (e.trans f) = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
+
+@[simp]
+theorem trans_symm_cancel_right (e : PLHomeomorph s t) (f : PLHomeomorph r s) :
+    (f.trans e).trans e.symm = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, symm_apply_apply]
+
+@[simp]
+theorem symm_trans_cancel_right (e : PLHomeomorph s t) (f : PLHomeomorph r t) :
+    (f.trans e.symm).trans e = f :=
+  ext fun _ => by rw [trans_apply, trans_apply, apply_symm_apply]
 
 /-- A homeomorphism, as a piecewise-linear homeomorphism onto the transported triangulation. -/
 def ofMap {N' : Type u} [TopologicalSpace N'] (s : OrderedTriangulation M) (g : M ≃ₜ N') :

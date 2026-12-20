@@ -141,6 +141,14 @@ theorem mem_pseudomanifoldBoundary {σ : Finset ι} :
 theorem pseudomanifoldBoundary_le : K.pseudomanifoldBoundary k ≤ K :=
   TauCeti.PreAbstractSimplicialComplex.ofGenerators_le_iff.mpr fun _ ht _ => ht.1
 
+variable {K k} in
+/-- The faces of the boundary subcomplex of `K`, as a pseudomanifold of dimension `k`, have at
+most `k` vertices. -/
+theorem card_le_of_mem_pseudomanifoldBoundary {σ : Finset ι}
+    (hσ : σ ∈ K.pseudomanifoldBoundary k) : σ.card ≤ k := by
+  obtain ⟨-, τ, -, hτ, -, hστ⟩ := mem_pseudomanifoldBoundary.mp hσ
+  exact hτ ▸ Finset.card_le_card hστ
+
 /-- Two `k`-simplices of `K` are adjacent when they share a `(k - 1)`-simplex of `K`. -/
 def FacetAdj (σ σ' : Finset ι) : Prop :=
   ∃ τ ∈ K, τ.card = k ∧ σ ∈ K.cofacets k τ ∧ σ' ∈ K.cofacets k τ
