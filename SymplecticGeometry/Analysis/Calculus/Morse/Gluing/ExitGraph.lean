@@ -35,6 +35,9 @@ the place of that derivative.
 * `SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`: for long transit
   times, a map whose graph over the ball is the set of exits of an entrance disc is `δ`-Lipschitz
   with sup norm at most `δ`, uniformly in the disc.
+* `SymplecticGeometry.exists_forall_norm_sub_le_mul_of_image_closedBall_eq`: if the time-`h` maps
+  move a point `(x, y)` of the box by `O(h)` in `Eᵤ` and by `O(h ‖x‖)` in `Eₛ`, then for long
+  transit times the graph of exits moves by at most `η * h` when the transit time grows by `h ≤ 1`.
 * `SymplecticGeometry.exists_graph_eq_exits`: the exits of a continuous family of entrance discs
   form a continuous family of Lipschitz graphs over the ball of `Eᵤ`, with constants tending to
   zero as the transit time tends to infinity, which contains the exit point of every glued pair.
@@ -140,6 +143,91 @@ theorem exists_forall_lipschitzOnWith_of_image_closedBall_eq [CompleteSpace Eᵤ
   refine ⟨fun x hx y hy ↦ ?_, fun z hz ↦ hhg hz ▸ hsup z hz⟩
   rw [hhg hx, hhg hy]
   exact hlip hx hy
+
+/-- **Graphs of exits move slowly with the transit time.** Let `Φ` satisfy the hypotheses of
+`SymplecticGeometry.exists_forall_lipschitzOnWith_of_image_closedBall_eq`, and suppose that for
+`0 ≤ h ≤ 1` the time-`h` map moves a point `(x, y)` of the box by at most `K * h` in the unstable
+factor and by at most `K * h * ‖x‖` in the stable factor. Then for every `η > 0` there is `T` such
+that for every `S`-Lipschitz entrance disc `g₀` over the ball of radius `ρ₀` with values in the
+ball of radius `r`, all `t ≥ T` and `0 ≤ h ≤ 1`, and any maps `h₀`, `h₁` whose graphs over the
+ball of radius `r` are the sets of exits of `g₀` at the transit times `t` and `t + h`, we have
+`‖h₁ z - h₀ z‖ ≤ η * h` on that ball.
+
+The bound on the stable factor vanishes on the unstable axis `x = 0`; for the linear model
+`x' = -x` it is `‖e ^ (-h) • x - x‖ ≤ h * ‖x‖`. -/
+theorem exists_forall_norm_sub_le_mul_of_image_closedBall_eq [CompleteSpace Eᵤ]
+    (hΦ : IsBoxSemiflow Φ r)
+    (hcont : ∀ x ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r,
+      ContinuousOn (fun t ↦ Φ t x) (Icc 0 1))
+    {S : ℝ≥0} (hΦs : FlowBoxEstimates Φ r S)
+    {k ε : ℝ≥0} {B : Eᵤ ≃L[ℝ] Eᵤ} (hΦ₁ : SlabBoxEstimates (Φ 1) r k ε B)
+    {m : ℝ≥0} (hk : k < 1) (hm : 1 < m)
+    (hmS : m + ε * (1 + S) ≤ ‖(B.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹) (hS : k * S + ε ≤ m * S)
+    {ρ₀ : ℝ} (hρ₀ : 0 < ρ₀) (hρ₀r : ρ₀ ≤ r) {K : ℝ≥0}
+    (hKu : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
+      ‖(Φ h p).2 - p.2‖ ≤ K * h)
+    (hKs : ∀ p ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r, ∀ h ∈ Icc (0 : ℝ) 1,
+      ‖(Φ h p).1 - p.1‖ ≤ K * h * ‖p.1‖)
+    {η : ℝ≥0} (hη : 0 < η) :
+    ∃ T : ℝ, ∀ g₀ : Eᵤ → Eₛ, LipschitzOnWith S g₀ (closedBall 0 ρ₀) →
+      MapsTo g₀ (closedBall 0 ρ₀) (closedBall 0 r) → ∀ t ≥ T, ∀ h ∈ Icc (0 : ℝ) 1,
+        ∀ h₀ h₁ : Eᵤ → Eₛ,
+        (fun z ↦ (h₀ z, z)) '' closedBall 0 r =
+          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+            (∀ u ∈ Icc 0 t, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+            Φ t (g₀ w, w) = x} →
+        (fun z ↦ (h₁ z, z)) '' closedBall 0 r =
+          {x | ∃ w ∈ closedBall (0 : Eᵤ) ρ₀,
+            (∀ u ∈ Icc 0 (t + h),
+              Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) ∧
+            Φ (t + h) (g₀ w, w) = x} →
+        ∀ z ∈ closedBall (0 : Eᵤ) r, ‖h₁ z - h₀ z‖ ≤ η * h := by
+  set box := closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r
+  -- Graphs of exits are `δ`-flat after a long transit, with `2 * K * δ ≤ η`.
+  set δ : ℝ≥0 := η / (2 * K + 1)
+  have hδ : 0 < δ := div_pos hη (by positivity)
+  have hKδ : 2 * K * (δ : ℝ) ≤ η := by
+    have h2K : (0 : ℝ) < 2 * K + 1 := by positivity
+    simp only [δ, NNReal.coe_div, NNReal.coe_add, NNReal.coe_mul, NNReal.coe_ofNat,
+      NNReal.coe_one]
+    rw [mul_div_assoc', div_le_iff₀ h2K]
+    nlinarith [η.coe_nonneg]
+  obtain ⟨T, hT⟩ := exists_forall_lipschitzOnWith_of_image_closedBall_eq hΦ hcont hΦs hΦ₁ hk hm
+    hmS hS hρ₀ hρ₀r hδ
+  refine ⟨max T 0, fun g₀ hg₀ hg₀r t ht h hh h₀ h₁ hgraph₀ hgraph₁ z hz ↦ ?_⟩
+  have ht0 : 0 ≤ t := (le_max_right _ _).trans ht
+  obtain ⟨hlip, hsup⟩ := hT g₀ hg₀ hg₀r t ((le_max_left _ _).trans ht) h₀ hgraph₀
+  -- Start from the exit over `z` at time `t + h`, and go back to time `t`.
+  have hmem₁ : (h₁ z, z) ∈ (fun z ↦ (h₁ z, z)) '' closedBall 0 r := ⟨z, hz, rfl⟩
+  rw [hgraph₁] at hmem₁
+  obtain ⟨w, hw, hseg, heq⟩ := hmem₁
+  have hq : Φ t (g₀ w, w) ∈ box := hseg t ⟨ht0, le_add_of_nonneg_right hh.1⟩
+  have hmem₀ : Φ t (g₀ w, w) ∈ (fun z ↦ (h₀ z, z)) '' closedBall 0 r := by
+    rw [hgraph₀]
+    exact ⟨w, hw, fun u hu ↦ hseg u ⟨hu.1, hu.2.trans (le_add_of_nonneg_right hh.1)⟩, rfl⟩
+  obtain ⟨z'', hz'', hq''⟩ := hmem₀
+  replace hq'' : (h₀ z'', z'') = Φ t (g₀ w, w) := hq''
+  have hx : (g₀ w, w) ∈ box :=
+    ⟨hg₀r hw, closedBall_subset_closedBall hρ₀r hw⟩
+  -- The time-`h` map carries the exit `(h₀ z'', z'')` at time `t` to `(h₁ z, z)`.
+  have hflow : Φ h (h₀ z'', z'') = (h₁ z, z) := by
+    rw [hq'', ← heq, add_comm t h, hΦ.map_add h hh.1 t ht0 _ hx hq]
+  have hbox : (h₀ z'', z'') ∈ box := hq'' ▸ hq
+  have hu := hKu _ hbox h hh
+  have hs := hKs _ hbox h hh
+  rw [hflow] at hu hs
+  dsimp only at hu hs
+  have hδz := hlip.dist_le_mul z'' hz'' z hz
+  rw [dist_eq_norm, dist_eq_norm, norm_sub_rev z'' z] at hδz
+  have hsup'' := hsup z'' hz''
+  calc ‖h₁ z - h₀ z‖ ≤ ‖h₁ z - h₀ z''‖ + ‖h₀ z'' - h₀ z‖ := norm_sub_le_norm_sub_add_norm_sub ..
+    _ ≤ K * h * δ + δ * (K * h) := by
+        have h0 := hh.1
+        gcongr
+        · exact hs.trans (by gcongr)
+        · exact hδz.trans (by gcongr)
+    _ = 2 * K * δ * h := by ring
+    _ ≤ η * h := mul_le_mul_of_nonneg_right hKδ hh.1
 
 /-- **The exits of a box as a continuous family of Lipschitz graphs.** Let `Φ` satisfy the
 hypotheses of the continuous-time λ-lemma `SymplecticGeometry.exists_forall_flow_lipschitzOnWith`,
