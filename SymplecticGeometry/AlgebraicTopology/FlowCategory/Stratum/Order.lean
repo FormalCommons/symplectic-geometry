@@ -58,6 +58,10 @@ strictly antitone and the reflexive-transitive closure of the steps is antisymme
   unless it is the factor `i`, where it is shifted by the dimension of the factor `i - 1`
   (`Stratum.indexAbove_sub_a_addVertexIndex_merge_of_ne`,
   `Stratum.indexAbove_sub_a_addVertexIndex_merge_of_eq`).
+* `Stratum.addVertex_eq_of_le`: adding to `s` a vertex that it misses and that a stratum
+  `s' ≥ s` of codimension one less keeps gives `s'`; so `Stratum.addVertex_prod_face_top_left`
+  and `Stratum.addVertex_prod_face_top_right`: adding the missing vertex to
+  `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives `Stratum.prod h (top t₁) (top t₂)`.
 
 ## Implementation notes
 
@@ -581,6 +585,40 @@ theorem face_le_face (hs : s ≤ s') : s.face h ≤ s'.face h := (face_le_face_i
 theorem face_mono : Monotone (face h) := fun _ _ ↦ face_le_face h
 
 end face
+
+/-- If `s ≤ s'`, the vertex `v` that `s` misses is a vertex of `s'`, and `s'` has codimension one
+less than `s`, then adding `v` to `s` gives `s'`. -/
+theorem addVertex_eq_of_le {v : Fin (t.n + 1)} (hv : v ∉ s.vertices) (hle : s ≤ s')
+    (hv' : v ∈ s'.vertices) (hc : s'.codim + 1 = s.codim) : s.addVertex hv = s' :=
+  eq_of_le_of_codim_le (le_iff.2 ⟨by
+      rw [vertices_addVertex]; exact Set.insert_subset hv' (vertices_subset_of_le hle),
+      by rw [cuts_addVertex]; exact cuts_subset_of_le hle⟩)
+    (by have := s.codim_addVertex hv; omega)
+
+section prodFace
+
+variable {t₁ t₂ t₁' t₂' : Triple P} {j : ℕ} (h : t.IsProd t₁ t₂)
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₁ : t₁.IsFace j t₁'`, adding the
+vertex `j` to `Stratum.prod h ((top t₁').face h₁) (top t₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_left (h₁ : t₁.IsFace j t₁') :
+    (prod h ((top t₁').face h₁) (top t₂)).addVertex (embLeft_notMem_vertices_prod_face h h₁ _ _) =
+      prod h (top t₁) (top t₂) :=
+  addVertex_eq_of_le _ (prod_le_prod h (Stratum.le_top _) le_rfl) (by simp [vertices_top])
+    (by simp only [codim_prod, codim_face, codim_top])
+
+/-- For a product map `h : t.IsProd t₁ t₂` and a face map `h₂ : t₂.IsFace j t₂'`, adding the
+vertex `t₁.n + j` to `Stratum.prod h (top t₁) ((top t₂').face h₂)` gives
+`Stratum.prod h (top t₁) (top t₂)`. -/
+theorem addVertex_prod_face_top_right (h₂ : t₂.IsFace j t₂') :
+    (prod h (top t₁) ((top t₂').face h₂)).addVertex
+        (embRight_notMem_vertices_prod_face h h₂ _ _) =
+      prod h (top t₁) (top t₂) :=
+  addVertex_eq_of_le _ (prod_le_prod h le_rfl (Stratum.le_top _)) (by simp [vertices_top])
+    (by simp only [codim_prod, codim_face, codim_top])
+
+end prodFace
 
 end Stratum
 
