@@ -78,9 +78,7 @@ private theorem norm_sub_le_of_mem_boxGluingPairs_add (hΦ : IsBoxSemiflow Φ r)
     {h₀ : Eₛ → Eᵤ} (hh₀ : LipschitzOnWith S' h₀ (closedBall 0 ρ₀'))
     {s : ℝ} (hs : 0 ≤ s) {δ : ℝ≥0} (hδS' : (δ : ℝ) * S' ≤ 1 / 2) {g : Eᵤ → Eₛ}
     (hlip : LipschitzOnWith δ g (closedBall 0 r)) (hsup : ∀ z ∈ closedBall (0 : Eᵤ) r, ‖g z‖ ≤ δ)
-    (hexit : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
-      (∀ u ∈ Icc 0 s, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-        (Φ s (g₀ w, w)).1 = g (Φ s (g₀ w, w)).2)
+    (hexit : ∀ x ∈ boxExits Φ r ρ₀ s g₀, x.1 = g x.2)
     {h : ℝ} (hh : h ∈ Icc (0 : ℝ) 1) {x y : (Eₛ × Eᵤ) × (Eₛ × Eᵤ)}
     (hx : x ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s} g₀ h₀)
     (hy : y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s + h} g₀ h₀) :
@@ -101,8 +99,8 @@ private theorem norm_sub_le_of_mem_boxGluingPairs_add (hΦ : IsBoxSemiflow Φ r)
   have hq : q ∈ box := hseg' s ⟨hs, hsh⟩
   have hflow : Φ h q = (z', h₀ z') := by
     rw [hq_def, ← heq', add_comm s h, hΦ.map_add h hh.1 s hs _ hxt hq]
-  have hqg : q.1 = g q.2 := hexit w' hw' hseg's
-  have hzg : z = g (h₀ z) := by simpa [heq] using hexit w hw hseg
+  have hqg : q.1 = g q.2 := hexit q (mem_boxExits.2 ⟨w', hw', hseg's, rfl⟩)
+  have hzg : z = g (h₀ z) := by simpa [heq] using hexit _ (mem_boxExits.2 ⟨w, hw, hseg, rfl⟩)
   have hu := hKu q hq h hh
   have hsK := hKs q hq h hh
   rw [hflow] at hu hsK
@@ -232,13 +230,9 @@ theorem exists_forall_norm_sub_le_mul_abs_sub_of_mem_boxGluingPairs [CompleteSpa
   · -- Short steps: the graph of exits at time `s`.
     obtain ⟨g, horb, hlip, hsup⟩ := hT₁ g₀ hg₀ hg₀r s hsT.1
     have hgraph := image_closedBall_eq_boxExits hΦ hΦs.flowConeEstimates hρ₀r hg₀ hg₀r hs0 horb
-    have hexit : ∀ w ∈ closedBall (0 : Eᵤ) ρ₀,
-        (∀ u ∈ Icc 0 s, Φ u (g₀ w, w) ∈ closedBall (0 : Eₛ) r ×ˢ closedBall (0 : Eᵤ) r) →
-          (Φ s (g₀ w, w)).1 = g (Φ s (g₀ w, w)).2 := fun w hw hseg ↦ by
-      have hmem : Φ s (g₀ w, w) ∈ (fun z ↦ (g z, z)) '' closedBall 0 r :=
-        hgraph ▸ mem_boxExits.2 ⟨w, hw, hseg, rfl⟩
-      obtain ⟨z, -, hz⟩ := hmem
-      rw [← hz]
+    have hexit : ∀ x ∈ boxExits Φ r ρ₀ s g₀, x.1 = g x.2 := by
+      rw [← hgraph, forall_mem_image]
+      exact fun _ _ ↦ rfl
     have hy' : y ∈ boxGluingPairs Φ r ρ₀ ρ₀' {s + (t - s)} g₀ h₀ := by
       rwa [add_sub_cancel]
     obtain ⟨hent, hex⟩ := norm_sub_le_of_mem_boxGluingPairs_add hΦ hΦs.flowConeEstimates

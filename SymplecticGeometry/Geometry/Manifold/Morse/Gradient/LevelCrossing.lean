@@ -1,0 +1,161 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.Geometry.Manifold.Morse.Gradient.Box.Basic
+public import TauCeti.Dynamics.Flow.LevelCrossing
+import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.Flow.LevelCrossing
+
+/-!
+# Level-crossing times of the negative gradient flow, read in a box chart
+
+Let `φ = SymplecticGeometry.negGradientFlow g hf` be the negative gradient flow of a `C²` function
+`f` on a compact manifold, and `a` a value. This file shows that the time
+`Flow.levelCrossingTime φ f a` at which an orbit crosses the level `{f = a}` is `C^n`, when `f` is
+`C^(n+1)` and `1 ≤ n`, at every point that is not critical and whose orbit meets the level, and
+hence that, read in a box chart `B` at a critical point through `(x, y) ↦ B.q.symm (x + y)` on
+`B.stable × B.unstable`, it is Lipschitz on a closed ball around each such point.
+
+These are the crossing times `ℓ±` of the levels `a±` above and below the critical point which
+turn the box time of a glued orbit into its transit time between the levels: for an orbit that
+meets the level, `Flow.levelCrossingTime_flow` gives `ℓ (φ t x) = ℓ x - t`, so the time from the
+level `a⁺` to the level `a⁻` along the orbit of `x` is `t + ℓ⁻ (φ t x) - ℓ⁺ x` for every `t`, and
+for an unbroken trajectory it is the transit time of
+`SymplecticGeometry.brokenTrajectoryTransitTime_negGradientFlow_eq_ofReal_sub_levelCrossingTime`.
+
+## Main results
+
+* `SymplecticGeometry.contMDiffAt_levelCrossingTime_negGradientFlow`: the crossing time is `C^n`
+  for a `C^(n+1)` function, `1 ≤ n`, at a point that is not critical and whose orbit meets the
+  level.
+* `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_comp_symm`: a map from `M` to a
+  normed space that is `C¹` at a point of the target of a box chart is Lipschitz near it when read
+  in that chart on `B.stable × B.unstable`, by `ContMDiffAt.exists_lipschitzOnWith_comp_symm`.
+* `SymplecticGeometry.NegGradientBoxChart.exists_lipschitzOnWith_levelCrossingTime`: so is the
+  crossing time, at a point that is not critical and whose orbit meets the level.
+
+## Implementation notes
+
+The smoothness is that of `TauCeti.contMDiffAt_levelCrossingTime`
+(`Geometry/Manifold/Flow/LevelCrossing.lean`), applied to `f` itself: near a point that is not
+critical each orbit meets the level at most once
+(`SymplecticGeometry.eventually_subsingleton_negGradientFlow_eq`), and
+`df (-∇f) = -‖∇f‖² ≠ 0` on the level where the orbit crosses it. The Lipschitz bound is
+`ContMDiffAt.exists_lipschitzOnWith_comp_symm`, by Mathlib's `ContDiffAt.exists_lipschitzOnWith`,
+composed with the continuous linear map `(x, y) ↦ x + y`.
+
+## References
+
+* [J. Palis, W. de Melo, *Geometric Theory of Dynamical Systems*][PalisdeMelo1982], Chapter 3,
+  §1 (transversal sections).
+* [M. Audin and M. Damian, *Morse Theory and Floer Homology*][AudinDamian2014], Chapter 3.
+-/
+
+public section
+
+open Bundle Filter Metric Set Topology TauCeti TauCeti.Manifold
+open scoped ContDiff Manifold NNReal
+
+namespace SymplecticGeometry
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  {M : Type*} [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ, E) ∞ M]
+  [CompactSpace M] [T2Space M]
+  (g : ContMDiffRiemannianMetric 𝓘(ℝ, E) ∞ E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x))
+  {f : M → ℝ}
+
+/-- **The crossing time of a level by the negative gradient flow is `C^n`** when `f` is
+`C^(n+1)`, `1 ≤ n`, at a point `x` that is not a critical point of `f` and whose orbit meets the
+level `{f = a}`. -/
+theorem contMDiffAt_levelCrossingTime_negGradientFlow (hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f)
+    {n : ℕ∞} (hn : 1 ≤ n) (hfn : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) (n + 1) f) {a : ℝ} {x : M}
+    (hxc : x ∉ criticalPoints 𝓘(ℝ, E) f) (hx : ∃ t, f (negGradientFlow g hf t x) = a) :
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ) n (Flow.levelCrossingTime (negGradientFlow g hf) f a) x := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  have hle : (n : ℕ∞ω) ≤ ∞ := WithTop.coe_le_coe.2 le_top
+  have : IsContMDiffRiemannianBundle 𝓘(ℝ, E) n E (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) :=
+    IsContMDiffRiemannianBundle.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) n M := IsManifold.of_le (n := ∞) hle
+  have : IsManifold 𝓘(ℝ, E) (n + 1) M :=
+    IsManifold.of_le (n := ∞) (by exact_mod_cast (le_top : n + 1 ≤ ⊤))
+  have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  -- The crossing point is on the orbit of `x`, so it is not critical either: a critical point
+  -- is a rest point, and flowing back from it would give `x` itself.
+  set T := Flow.levelCrossingTime (negGradientFlow g hf) f a x
+  have hyc : negGradientFlow g hf T x ∉ criticalPoints 𝓘(ℝ, E) f := fun h ↦ hxc <| by
+    have hback := negGradientFlow_eq_self g hf h (-T)
+    rw [← Flow.map_add, neg_add_cancel, Flow.map_zero_apply] at hback
+    rwa [hback]
+  exact contMDiffAt_levelCrossingTime hn (contMDiff_neg_mgradient hfn) hcomplete
+    (flowOf_neg_mgradient_eq_negGradientFlow g hf)
+    (eventually_subsingleton_negGradientFlow_eq g hf hxc a) hx ((hfn.of_le le_self_add) _)
+    (mvfderiv_apply_neg_mgradient_lt_zero_iff.2 fun h ↦ hyc (mem_criticalPoints.2
+      (mvfderiv_eq_zero_iff.1 h))).ne
+
+namespace NegGradientBoxChart
+
+variable {g} {hf : ContMDiff 𝓘(ℝ, E) 𝓘(ℝ) 2 f} {c : M} (B : NegGradientBoxChart g hf c)
+
+/-- **A `C¹` map read in a box chart is locally Lipschitz.** Let `B` be a box chart at `c` and
+`x₀ ∈ B.stable × B.unstable` a point whose sum lies in the target of the chart `B.q`. If
+`h : M → F` is `C¹` at the point `B.q.symm (x₀.1 + x₀.2)` of `M`, then
+`x ↦ h (B.q.symm (x.1 + x.2))` is Lipschitz on a closed ball of positive radius around `x₀`. -/
+theorem exists_lipschitzOnWith_comp_symm {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {x₀ : B.stable × B.unstable}
+    (hx₀ : tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2) ∈
+      B.q.target)
+    {h : M → F} (hh : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, F) 1 h
+      (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)))) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K
+      (fun x : B.stable × B.unstable ↦ h (B.q.symm
+        (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))))
+      (closedBall x₀ r) := by
+  let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+  -- The point of `E` is a continuous linear function of `x`.
+  let L : B.stable × B.unstable →L[ℝ] E :=
+    (tangentSpaceCastModel 𝓘(ℝ, E) c).toContinuousLinearMap.comp
+      (B.stable.subtypeL.coprod B.unstable.subtypeL)
+  have hL (x : B.stable × B.unstable) :
+      L x = tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2) := by
+    simp [L]
+  rw [← hL] at hx₀ hh
+  simp_rw [← hL]
+  -- `h ∘ B.q.symm` is Lipschitz near `L x₀`, and `L` is Lipschitz.
+  obtain ⟨K, t, ht, hK⟩ := hh.exists_lipschitzOnWith_comp_symm
+    (IsManifold.maximalAtlas_subset_of_le one_le_two B.mem_maximalAtlas) hx₀
+  obtain ⟨r, hr, hrt⟩ := Metric.mem_nhds_iff.1 (L.continuous.continuousAt.preimage_mem_nhds ht)
+  exact ⟨K * ‖L‖₊, r / 2, half_pos hr, hK.comp L.lipschitzWith.lipschitzOnWith
+    fun _ hx ↦ hrt (closedBall_subset_ball (half_lt_self hr) hx)⟩
+
+/-- **The crossing time of a level, read in a box chart, is locally Lipschitz.** Let `B` be a box
+chart at `c` for the negative gradient flow `φ` of `f`, and `x₀ ∈ B.stable × B.unstable` a point
+whose sum lies in the target of the chart `B.q`, such that `B.q.symm (x₀.1 + x₀.2)` is not a
+critical point of `f` and its orbit meets the level `{f = a}`. Then
+`x ↦ Flow.levelCrossingTime φ f a (B.q.symm (x.1 + x.2))` is Lipschitz on a closed ball of
+positive radius around `x₀`. -/
+theorem exists_lipschitzOnWith_levelCrossingTime {a : ℝ} {x₀ : B.stable × B.unstable}
+    (hx₀ : tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2) ∈
+      B.q.target)
+    (hxc : B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)) ∉
+      criticalPoints 𝓘(ℝ, E) f)
+    (hx : ∃ t, f (negGradientFlow g hf t
+      (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x₀.1 : TangentSpace 𝓘(ℝ, E) c) + x₀.2)))) =
+        a) :
+    letI : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
+    ∃ K : ℝ≥0, ∃ r > 0, LipschitzOnWith K
+      (fun x : B.stable × B.unstable ↦ Flow.levelCrossingTime (negGradientFlow g hf) f a
+        (B.q.symm (tangentSpaceCastModel 𝓘(ℝ, E) c ((x.1 : TangentSpace 𝓘(ℝ, E) c) + x.2))))
+      (closedBall x₀ r) :=
+  B.exists_lipschitzOnWith_comp_symm hx₀
+    (contMDiffAt_levelCrossingTime_negGradientFlow g hf le_rfl hf hxc hx)
+
+end NegGradientBoxChart
+
+end SymplecticGeometry
+
+end
