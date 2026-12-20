@@ -78,7 +78,8 @@ transfer to $E(Y)$ followed by $\pi_*$, which is zero on homology
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
   pseudo-holomorphic curves*, Geom. Topol. 20 (2016), §8.1][Pardon2016]
 * J. W. Milnor, J. D. Stasheff, *Characteristic Classes*, Annals of Mathematics Studies 76,
-  Princeton (1974), §9 (the Euler class, as the Thom class restricted to the zero section).
+  Princeton (1974), §9 (the Euler class, as the Thom class restricted to the zero section), §14
+  (the top Chern class of a complex bundle as its Euler class).
 -/
 
 public noncomputable section
@@ -279,8 +280,9 @@ form of `gysin_eq_capEulerClass` with the canonical Euler class: for a commutati
 circle pair `P` and `j : ℕ`, the Gysin map $H_{j+2}(B(Y), B(Y'); R) \to H_j(B(Y), B(Y'); R)$ is
 the cap product `TopPair.absoluteSingularCap` with the image over `R`
 (`TopCat.singularCohomologyIntCast`) of Tau Ceti's integral Euler class
-`TauCeti.complexEulerClass` of the Borel line bundle $L_Y$ as a complex line bundle, that is with
-$c_1(L_Y)$, read in degree `finrank ℝ (ULift ℂ) = 2` and carried to the cohomology of
+`TauCeti.complexEulerClass` of the Borel line bundle $L_Y$ as a complex line bundle, which is
+$c_1(L_Y)$ as Milnor and Stasheff define it (§14), read in degree `finrank ℝ (ULift ℂ) = 2` and
+carried to the cohomology of
 `(base.obj P).fst` along `circleBorel.base_obj_fst`. The sign is `+1`. -/
 theorem gysin_eq_capComplexEulerClass (P : CirclePair.{u}) (j : ℕ) :
     homologyMap (inr R P) (-((j : ℤ) + 1)) ≫ (homologyIso R j).hom.app P ≫
