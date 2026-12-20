@@ -93,6 +93,18 @@ lemma diskBoundaryPairULiftHom_snd_apply (m : ℕ)
     TopPair.Hom.snd (diskBoundaryPairULiftHom m) s = ULift.up s.down.down :=
   (rfl)
 
+/-- From universe `0`, `TauCeti.diskBoundaryPairULiftHom` on the boundary spheres is the universe
+lift of the homeomorphism `Homeomorph.ulift` from `ULift S` onto the sphere `S`. -/
+lemma diskBoundaryPairULiftHom_snd (m : ℕ) :
+    TopPair.Hom.snd (diskBoundaryPairULiftHom.{0, u} m) =
+      TopCat.uliftFunctor.{u}.map (TopCat.ofHom (Homeomorph.ulift.{0, 0}
+        (X := Metric.sphere (0 : EuclideanSpace ℝ (Fin m)) 1)).toContinuousMap) := by
+  ext x
+  rw [diskBoundaryPairULiftHom_snd_apply]
+  -- Both sides unwrap the two layers of `ULift`, by the definitions of `TopCat.uliftFunctor` and
+  -- `Homeomorph.ulift`.
+  rfl
+
 /-- The inclusion of the disc pair into `(ℝᵐ, ℝᵐ ∖ {0})` after the unwrapping map of pairs is the
 universe lift of the inclusion of universe `v`, followed by the map of pairs of the relabelling of
 coordinates. -/
