@@ -566,12 +566,12 @@ private lemma mapsTo_fst_totalSubset :
 variable (P) in
 /-- The projection $E(Y) \to Y$ to the first factor, as a map of pairs. -/
 private def projPair : forget.obj (total.obj P) ⟶ forget.obj P :=
-  TopPair.ofSubsetMap (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
-    (mapsTo_fst_totalSubset P) ≫ (TopPair.isoOfSubsetRange (forget.obj P)).inv
+  TopPair.ofSubsetLift (TopCat.ofHom (ContinuousMap.fst : C(totalSpace P, (forget.obj P).fst)))
+    (mapsTo_fst_totalSubset P)
 
 private lemma projPair_fst_apply (x : (forget.obj (total.obj P)).fst) :
     TopPair.Hom.fst (projPair P) x = x.1 :=
-  (TopPair.isoOfSubsetRange_inv_fst_apply _ _).trans (TopPair.ofSubsetMap_fst_apply _ _ x)
+  TopPair.ofSubsetLift_fst_apply _ _ x
 
 /-- The projection $E(Y) \to Y$ to the first factor, as a natural map of circle pairs. -/
 def proj : total.{u} ⟶ 𝟭 CirclePair.{u} where

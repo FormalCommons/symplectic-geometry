@@ -30,6 +30,9 @@ pairs.
 * `TopPair.isoOfSubsetRange_hom_naturality`: the naturality of Tau Ceti's
   `TopPair.isoOfSubsetRange` in maps of pairs, and `TopPair.isoOfSubsetRange_hom_ofSubset`, which
   computes it for a pair of the form `(X, A)`.
+* `TopPair.ofSubsetLift`: the map of pairs `(X, B) ⟶ Q` given by a map `f : X ⟶ Q.fst` that sends
+  `B` into the range of the embedding of `Q`; it is `f` on ambient spaces
+  (`TopPair.ofSubsetLift_fst`).
 * `TopPair.Homotopic.comp`: composites of homotopic maps of pairs are homotopic, with the
   one-sided cases `TopPair.Homotopic.comp_left` and `TopPair.Homotopic.comp_right`; these are the
   relations that Mathlib's `TopPair.Homotopy.comp` gives.
@@ -193,6 +196,33 @@ theorem isoOfSubsetRange_hom_ofSubset {X : TopCat.{w}} {A : Set X}
     (h : Set.MapsTo (𝟙 X) A (Set.range (ofSubset A).map)) :
     (isoOfSubsetRange (ofSubset A)).hom = ofSubsetMap (𝟙 X) h :=
   hom_ext_of_fst _ ((isoOfSubsetRange_hom_fst _).trans (ofSubsetMap_fst (𝟙 X) h).symm)
+
+section ofSubsetLift
+
+variable {X : TopCat.{w}} {B : Set X} {Q : TopPair.{w}} (f : X ⟶ Q.fst)
+  (h : Set.MapsTo f B (Set.range Q.map))
+
+/-- The map of pairs `(X, B) ⟶ Q` given by a continuous map `f` from `X` to the ambient space of
+`Q` that sends `B` into the subspace of `Q`, the range of its embedding. It is `f` on ambient
+spaces (`TopPair.ofSubsetLift_fst`). -/
+noncomputable def ofSubsetLift : ofSubset B ⟶ Q :=
+  ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv
+
+theorem ofSubsetLift_def : ofSubsetLift f h = ofSubsetMap f h ≫ (isoOfSubsetRange Q).inv := (rfl)
+
+/-- The map of ambient spaces of `TopPair.ofSubsetLift f h` is `f`. -/
+theorem ofSubsetLift_fst : Hom.fst (ofSubsetLift f h) = f := by
+  rw [ofSubsetLift_def, Hom.fst_comp, isoOfSubsetRange_inv_fst]
+  -- Not a `rw`: as in `TopPair.ofSubsetIso_hom_fst`, the source of `Hom.fst (ofSubsetMap f h)`
+  -- is `(ofSubset B).fst`, which is `X` only after unfolding `TopPair.ofSubset`.
+  exact (Category.comp_id _).trans (ofSubsetMap_fst _ _)
+
+/-- On points of `X`, `TopPair.ofSubsetLift f h` is `f`. -/
+@[simp]
+theorem ofSubsetLift_fst_apply (x : X) : Hom.fst (ofSubsetLift f h) x = f x :=
+  ConcreteCategory.congr_hom (ofSubsetLift_fst f h) x
+
+end ofSubsetLift
 
 variable {P : TopPair.{w}}
 
