@@ -112,16 +112,17 @@ namespace SymplecticGeometry
 /-- The Möbius transformations as diffeomorphisms of the Riemann sphere regarded as a real surface:
 the homomorphism sending `g ∈ PSL(2, ℂ)` to the smooth diffeomorphism `x ↦ g • x`. -/
 noncomputable def mobiusHom : PSL(2, ℂ) →* TauCeti.Diff 𝓘(ℝ, ℂ) (OnePoint ℂ) ∞ :=
-  Diffeomorph.constSmulHom 𝓘(ℝ, ℂ) ∞
+  Diffeomorph.smulMonoidHom 𝓘(ℝ, ℂ) ∞ PSL(2, ℂ) (OnePoint ℂ)
 
-/-- The Möbius homomorphism is `Diffeomorph.constSmulHom` for the action of `PSL(2, ℂ)` on the
-sphere. -/
-theorem mobiusHom_def : mobiusHom = Diffeomorph.constSmulHom 𝓘(ℝ, ℂ) ∞ := (rfl)
+/-- The Möbius homomorphism is Tau Ceti's `Diffeomorph.smulMonoidHom` for the action of
+`PSL(2, ℂ)` on the sphere. -/
+theorem mobiusHom_def :
+    mobiusHom = Diffeomorph.smulMonoidHom 𝓘(ℝ, ℂ) ∞ PSL(2, ℂ) (OnePoint ℂ) := (rfl)
 
 /-- The Möbius transformation of `g` sends `x` to `g • x`. -/
 @[simp]
 theorem mobiusHom_apply (g : PSL(2, ℂ)) (x : OnePoint ℂ) : mobiusHom g x = g • x := by
-  rw [mobiusHom_def, Diffeomorph.constSmulHom_apply, Diffeomorph.constSmul_apply]
+  rw [mobiusHom_def, Diffeomorph.smulMonoidHom_apply_apply]
 
 /-- The Möbius transformation of `g` is the map `x ↦ g • x`. -/
 theorem coe_mobiusHom (g : PSL(2, ℂ)) : ⇑(mobiusHom g) = fun x ↦ g • x :=
@@ -129,7 +130,7 @@ theorem coe_mobiusHom (g : PSL(2, ℂ)) : ⇑(mobiusHom g) = fun x ↦ g • x :
 
 /-- Distinct elements of `PSL(2, ℂ)` give distinct diffeomorphisms of the sphere. -/
 theorem mobiusHom_injective : Function.Injective mobiusHom :=
-  mobiusHom_def ▸ Diffeomorph.constSmulHom_injective
+  mobiusHom_def ▸ Diffeomorph.smulMonoidHom_injective
 
 /-- The Möbius group as a subgroup of the diffeomorphisms of the sphere: the diffeomorphisms `φ`
 that pull the almost complex structure `i` of the Riemann sphere back to itself. -/
