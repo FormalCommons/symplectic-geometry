@@ -736,17 +736,15 @@ def simplex (n : ℕ) : PLCell.{0} where
   isPseudomanifold V := isPseudomanifold_simplex (Nat.sub_add_cancel V.property.card_pos).symm
   mem_pseudomanifoldBoundary_iff V σ := by
     have hV : V.val.card = V.val.card - 1 + 1 := (Nat.sub_add_cancel V.property.card_pos).symm
-    -- `rw` cannot rewrite with `pseudomanifoldBoundary_simplex` here: the vertex type of
-    -- `OrderedTriangulation.simplex n` is `Fin (n + 1)` only by definition.
-    refine (iff_of_eq (congrArg (σ ∈ ·) (pseudomanifoldBoundary_simplex hV))).trans
-      (mem_simplexBoundary.trans
-        ⟨fun ⟨hσ, hσV⟩ => ⟨⟨σ, hσ⟩, hσV, mem_simplex.mpr ⟨hσ, subset_rfl⟩⟩,
+    rw [pseudomanifoldBoundary_simplex hV]
+    exact mem_simplexBoundary.trans
+      ⟨fun ⟨hσ, hσV⟩ => ⟨⟨σ, hσ⟩, hσV, mem_simplex.mpr ⟨hσ, subset_rfl⟩⟩,
         fun ⟨_, hWV, hσW⟩ => ⟨(mem_simplex.mp hσW).1,
-          (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩)
+          (mem_simplex.mp hσW).2.trans_ssubset (Subtype.coe_lt_coe.mpr hWV)⟩⟩
 
 /-- The standard simplex is triangulated by `OrderedTriangulation.simplex n`. As a `dsimp` lemma,
-together with `OrderedTriangulation.simplex_ι`, it puts the vertex type of `simplex n` in the form
-`Fin (n + 1)`, so that `simp` closes `simplex_subcomplex` without unfolding `simplex`. -/
+it rewrites `(simplex n).triangulation` to `OrderedTriangulation.simplex n`, so that the
+`OrderedTriangulation.simplex_*` lemmas apply to it. -/
 @[simp]
 theorem simplex_triangulation (n : ℕ) :
     (simplex n).triangulation = OrderedTriangulation.simplex n :=
@@ -770,35 +768,6 @@ theorem simplex_subcomplex {n : ℕ} (V : (simplex n).Idx) :
 @[simp]
 theorem simplex_dim {n : ℕ} (V : (simplex n).Idx) : (simplex n).dim V = V.val.card - 1 :=
   (rfl)
-
-/-- A set `σ : Finset (Fin (n + 1))` of vertices of the standard simplex is a face of the closed
-stratum of `V` exactly when it is a nonempty subset of `V`. For `σ` on the vertex type
-`(simplex n).triangulation.ι`, as the general `PLCell` API gives it, see
-`simplex_mem_subcomplex_iff'`.
-
-This is a pre-simp lemma (`simp↓`), so that `simp` applies it before `simplex_subcomplex`
-rewrites the subcomplex. After that rewrite the complex is `PreAbstractSimplicialComplex.simplex`
-on `Fin (n + 1)`, but its membership instance is on the vertex type of `simplex n`, which is
-`Fin (n + 1)` only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map`
-and `OrderedTriangulation.ofRealization`. None of these is `implicit_reducible`, so
-`PreAbstractSimplicialComplex.mem_simplex` does not apply. -/
-@[simp↓]
-theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset (Fin (n + 1))} :
-    σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
-  -- `(simplex n).subcomplex V` is `PreAbstractSimplicialComplex.simplex V.val` by definition
-  -- (`simplex_subcomplex`), on the vertex type of `simplex n`, which is `Fin (n + 1)`.
-  PreAbstractSimplicialComplex.mem_simplex
-
-/-- `simplex_mem_subcomplex_iff` for `σ` on the vertex type `(simplex n).triangulation.ι` of the
-standard simplex, the type that the general `PLCell` API gives. That type is `Fin (n + 1)`
-only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map` and
-`OrderedTriangulation.ofRealization`, so `simplex_mem_subcomplex_iff` does not match it. It is a
-pre-simp lemma (`simp↓`) for the same reason. -/
-@[simp↓]
-theorem simplex_mem_subcomplex_iff' {n : ℕ} {V : (simplex n).Idx}
-    {σ : Finset (simplex n).triangulation.ι} :
-    σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
-  PreAbstractSimplicialComplex.mem_simplex
 
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
