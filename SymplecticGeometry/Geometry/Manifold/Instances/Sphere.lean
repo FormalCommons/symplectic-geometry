@@ -443,8 +443,7 @@ theorem det_finCons_fderiv_coe_comp_orientedStereographic_symm_pos {n : ℕ}
 `L : ℝⁿ⁺² → ℝⁿ⁺¹` a continuous linear map. Let `M` be the matrix of `u ↦ (⟪w, u⟫, L u)` in the
 standard bases, `ℝ × ℝⁿ⁺¹` being read as `ℝⁿ⁺²` by `Fin.cons`. Then `det M` times the determinant
 of the vectors `w, v₀, …, vₙ` in the standard basis is the determinant of the matrix with columns
-`L v₀, …, L vₙ`. The proof applies Tau Ceti's `TauCeti.det_cons_of_apply_eq_zero` in the dual of
-`ℝⁿ⁺²`, the vectors being read in the double dual. -/
+`L v₀, …, L vₙ`. -/
 theorem det_finCases_inner_mul_det_finCons {n : ℕ}
     {w : EuclideanSpace ℝ (Fin (n + 1 + 1))} (hw : ‖w‖ = 1)
     (L : EuclideanSpace ℝ (Fin (n + 1 + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)))
