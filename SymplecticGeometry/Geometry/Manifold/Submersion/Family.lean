@@ -126,14 +126,12 @@ theorem ContMDiffAt.eventually_range_mfderiv_comp_sup_span_eq_top {F : P → E �
         Trivialization.symm_continuousLinearEquivAt_eq', TangentBundle.symmL_model_space]
       exact congrArg (_ ∘L ·) (ContinuousLinearMap.comp_id _)
     refine ContinuousLinearMap.inCoordinates_eq_of_forall_apply (by simp) hy fun w ↦ ?_
-    -- The trivialization `τ` on the fibre at `F p.1 p.2`, as a linear equivalence.
-    have hτ (u : TangentSpace J (F p.1 p.2)) :
-        (τ ⟨F p.1 p.2, u⟩).2 = τ.continuousLinearEquivAt 𝕜 _ hy u :=
-      (congrFun (τ.continuousLinearEquivAt_apply 𝕜 _ hy) u).symm
     simp only [B, hA, Φ, ContinuousLinearMap.coprod_apply,
       ContinuousLinearMap.toSpanSingleton_apply, FiberBundle.prod_trivializationAt',
-      Trivial.fiberBundle_trivializationAt', Trivialization.prod_apply]
-    rw [hτ, hτ, map_add, map_smul]
+      Trivial.fiberBundle_trivializationAt', Trivialization.prod_apply,
+      Trivialization.Prod.toFun', Trivial.trivialization_apply]
+    rw [← τ.continuousLinearEquivAt_apply' (R := 𝕜) _ (τ.mem_source.2 hy),
+      ← τ.continuousLinearEquivAt_apply' (R := 𝕜) _ (τ.mem_source.2 hy), map_add, map_smul]
     -- The composite on the right is typed with the tangent space at `p.2`, which is `E` only by
     -- definition, so `comp_apply` does not rewrite it; the two sides agree by definition.
     rfl
