@@ -565,7 +565,7 @@ Definitions 10.2.1–10.2.3):
   over the simplicial set $\mathcal{JH}$ of *Floer trajectories*
   (`Moduli/Simplex/Basic.lean`) whose generators over a vertex $(J,H)$ are the
   capped orbits $\mathcal P_H$ (`Moduli/Orbit.lean`) and whose flow spaces
-  are the stable trajectories of `Moduli/Trajectory.lean` with the Gromov
+  are the stable trajectories of `Moduli/Trajectory/` with the Gromov
   topology (`GromovTopology.lean`), in the structure of a flow category
   diagram of *Flow category diagrams* (`Basic.lean`).
 - The product and face maps, `Floer.trajectoryProduct`,
@@ -582,7 +582,7 @@ The implicit atlas (Pardon, Definitions 10.3.1 and 10.3.2, Lemma 10.3.4,
 Theorem 10.3.5):
 
 - `Floer.trajectoryAtlas ω`: the thickened trajectories of *Floer
-  trajectories* (`Trajectory.lean`) as an implicit atlas on
+  trajectories* (`Trajectory/`) as an implicit atlas on
   `Floer.trajectoryDiagram ω`, in the sense of *Flow category diagrams*
   (`ImplicitAtlas.lean`), built on Tau Ceti's `TauCeti.ImplicitAtlas` as
   the convention *Implicit atlases* of `DESIGN.md` says.
@@ -592,7 +592,7 @@ Theorem 10.3.5):
   (the plan's Step 3, Pardon's Lemma 10.3.4), and the covering axiom that
   follows from it as for stable maps. Both are proved in this file, for
   the thickening data `Floer.ThickeningDatum` that *Floer trajectories*
-  states itself in `Trajectory.lean`; that part leaves the axioms of the
+  states itself in `Trajectory/`; that part leaves the axioms of the
   atlas to this one, and neither part uses *Gromov–Witten atlas*.
 - The openness and submersion axioms, from `Gluing/`.
 
@@ -812,7 +812,7 @@ second is the plan's "in particular".
 - *Floer trajectories* (part 73): $\mathcal{JH}$ and the flow lines on a
   simplex (`Simplex/`), capped orbits, action, grading and the action
   of $\pi$ (`Orbit.lean`), stable and thickened trajectories
-  (`Trajectory.lean`) with their thickening data `Floer.ThickeningDatum`,
+  (`Trajectory/`) with their thickening data `Floer.ThickeningDatum`,
   the Gromov topology, Hausdorffness and compactness. The part does not
   use *Gromov–Witten atlas*.
 - Tau Ceti: implicit atlases (`Topology/ImplicitAtlas/`), the Floer
@@ -839,7 +839,7 @@ replaces them by those issues once they exist. Sizes are estimates.
 | 3 | Morse–Smale negative gradients | `Morse/GradientMorseSmale.lean` | — | 200 |
 | 4 | Stable and unstable manifolds, broken trajectories and orientations of a negative gradient (may be split) | `Morse/GradientTrajectories.lean` | 3 | see its section |
 | 5 | The flow category diagram of trajectories | `Cohomology/Diagram.lean` | P70 `Basic.lean`, P73 | 500 |
-| 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory.lean` | 600 |
+| 6 | Linear theory of the gluing | `Gluing/Linear.lean` | P73 `Trajectory/` | 600 |
 | 7 | Pregluing and the Newton iteration | `Gluing/Pregluing.lean`, `Gluing/Newton.lean` | 6 | 900 |
 | 8 | The local model of the thickenings | `Gluing/LocalModel.lean` | 7, P70 `ImplicitAtlas.lean` | 500 |
 | 9 | The implicit atlas | `Cohomology/Atlas.lean` | 5, 8 | 500 |
