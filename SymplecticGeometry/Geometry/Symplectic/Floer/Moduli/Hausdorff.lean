@@ -11,6 +11,7 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.ForgetOpen
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.InjectiveContraction
 import SymplecticGeometry.Analysis.Convex.OrderPolytope
+import TauCeti.Topology.LiftTendstoCofinite
 
 /-!
 # Forgetting the extra marks of marked Floer trajectories
@@ -89,6 +90,12 @@ lands in the preimage of the image of `U`. Forgetting the marks on the disjoint 
 the spaces of marked trajectories is then continuous, open and onto, so the countable bases of
 these spaces give one of the space of trajectories (`trajectoryModuli.secondCountableTopology`).
 
+Being continuous and open, `forgetMarks r` carries the neighbourhood filter of a class `c` onto
+that of `forgetMarks r c`. Since `markedModuli` has a countable base, a sequence of classes of
+trajectories that tends to `forgetMarks r c` then lifts, for large `ν`, to a sequence of marked
+classes that tends to `c` (`tendsto_nhds_iff_exists_marks`): Tau Ceti's
+`TauCeti.exists_lift_tendsto_cofinite_nhds` chooses the lifts from a shrinking base at `c`.
+
 ## Main definitions
 
 * `SymplecticGeometry.Floer.MarkedTrajectory.restrictMarks`: the marked trajectory with only the
@@ -131,6 +138,9 @@ these spaces give one of the space of trajectories (`trajectoryModuli.secondCoun
 * `SymplecticGeometry.Floer.exists_forgetMarks_eq`: every class of stable trajectories is the
   image of a class of marked trajectories under forgetting the marks.
 * `SymplecticGeometry.Floer.isOpenMap_forgetMarks`: forgetting the marks is an open map.
+* `SymplecticGeometry.Floer.tendsto_nhds_iff_exists_marks`: a sequence of classes of trajectories
+  tends to `forgetMarks r c` exactly when it comes, for large `ν`, from marked classes that tend
+  to `c`.
 * `SymplecticGeometry.Floer.trajectoryModuli.secondCountableTopology`: the moduli space of
   trajectories has a countable base.
 
@@ -755,6 +765,41 @@ theorem isOpenMap_forgetMarks (r : ℕ) :
   rintro _ ⟨d', ⟨d'', hd''U, hd''⟩, rfl⟩
   refine ⟨_, hd''U, ?_⟩
   rw [markedModuli.forgetMarks_restrictMarks, markedModuli.forgetMarks_restrictMarks, hd'']
+
+open Filter in
+/-- **The sequential criterion for convergence of trajectories**, for compact Hausdorff `M`. Let
+`c` be a class of marked trajectories with `r` extra marks. A sequence `x ν` of classes of
+trajectories tends to the class `forgetMarks r c` exactly when there are classes `d ν` of marked
+trajectories with `r` extra marks, with `forgetMarks r (d ν) = x ν` for large `ν`, that tend to
+`c`. Since `forgetMarks r` is continuous and open, it carries the neighbourhoods of `c` onto those
+of `forgetMarks r c`, and a countable base at `c` lets the marks be chosen convergent
+(`TauCeti.exists_lift_tendsto_cofinite_nhds`).
+
+Milestone: *The space of Floer trajectories is Hausdorff* (`F4NH9`, `T14QM@1`), the clause that
+characterizes the convergent sequences. -/
+theorem tendsto_nhds_iff_exists_marks {r : ℕ} {c : markedModuli σ p q r}
+    {x : ℕ → trajectoryModuli σ p q} :
+    Tendsto x atTop (𝓝 (forgetMarks r c)) ↔ ∃ d : ℕ → markedModuli σ p q r,
+      (∀ᶠ ν in atTop, forgetMarks r (d ν) = x ν) ∧ Tendsto d atTop (𝓝 c) := by
+  refine ⟨fun hx ↦ ?_, fun ⟨d, hdx, hdc⟩ ↦ ((continuous_forgetMarks r).tendsto c |>.comp hdc).congr'
+    hdx⟩
+  -- Replace `x` by a sequence in the range of `forgetMarks r`, equal to `x` for large `ν`.
+  classical
+  let g : ℕ → trajectoryModuli σ p q := fun ν ↦
+    if x ν ∈ range (forgetMarks r) then x ν else forgetMarks r c
+  have hgx : ∀ᶠ ν in atTop, g ν = x ν :=
+    (hx.eventually_mem ((isOpenMap_forgetMarks r).isOpen_range.mem_nhds (mem_range_self c))).mono
+      fun ν h ↦ ite_eq_left h
+  have hg : ∀ ν, g ν ∈ range (forgetMarks r) := fun ν ↦ by
+    by_cases h : x ν ∈ range (forgetMarks r)
+    · rwa [show g ν = x ν from ite_eq_left h]
+    · rw [show g ν = forgetMarks r c from ite_eq_right h]
+      exact mem_range_self c
+  obtain ⟨d, hd, hdc⟩ := exists_lift_tendsto_cofinite_nhds (forgetMarks r)
+    ((isOpenMap_forgetMarks r).map_nhds_eq (continuous_forgetMarks r).continuousAt).ge g hg
+    (by rw [Nat.cofinite_eq_atTop]; exact hx.congr' (hgx.mono fun _ h ↦ h.symm))
+  rw [Nat.cofinite_eq_atTop] at hdc
+  exact ⟨d, hgx.mono fun ν h ↦ (hd ν).trans h, hdc⟩
 
 /-- **The moduli space of trajectories has a countable base**, for compact Hausdorff `M`. Forgetting
 the marks, on the disjoint union over `r` of the moduli spaces of marked trajectories, is
