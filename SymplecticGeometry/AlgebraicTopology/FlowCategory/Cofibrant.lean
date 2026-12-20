@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
-public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalMap
+public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 
 /-!
@@ -39,6 +39,14 @@ injective linear map, with projective cokernel.
 * `FlowModule.boundaryInclusion W empty t : W.boundaryColimit empty t ⟶ W.obj t`, induced by the
   total maps; `FlowModule.ι_boundaryInclusion` says that it restricts to `FlowModule.totalMap`
   on every boundary stratum.
+* `FlowModule.boundaryStrata_subset_of_support_subset`: a flow module with a smaller support has
+  fewer boundary strata.
+* `FlowModule.boundaryColimitMap f hf t`: the map between boundary colimits induced by a map of
+  flow modules `f : W ⟶ W'` with `W.support empty ⊆ W'.support empty`, from the maps
+  `FlowModule.totalObjMap f s`; `FlowModule.ι_boundaryColimitMap` gives it on the colimit
+  injections, `FlowModule.boundaryColimitMap_boundaryInclusion` says that it commutes with the
+  boundary inclusions, and `FlowModule.boundaryColimitMap_id` and
+  `FlowModule.boundaryColimitMap_comp` that it is functorial.
 * `FlowModule.IsCofibrant W`: the cofibrant flow modules of cochain complexes of modules, and
   `FlowModule.isCofibrant_of_isZero`: a flow module whose objects are all zero is cofibrant.
 
@@ -128,6 +136,88 @@ theorem ι_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
     (s : W.boundaryStrata empty t) :
     colimit.ι (W.boundaryDiagram empty t) s ≫ W.boundaryInclusion empty t = W.totalMap s.val :=
   colimit.ι_desc _ _
+
+/-! ### Naturality of the boundary colimit -/
+
+section Map
+
+variable {W W' W'' : FlowModule P C} {empty t}
+
+/-- A flow module whose support lies in the support of another has fewer boundary strata. -/
+theorem boundaryStrata_subset_of_support_subset (h : W.support empty ⊆ W'.support empty) :
+    W.boundaryStrata empty t ⊆ W'.boundaryStrata empty t :=
+  fun _ hs ↦ ⟨strata_subset_of_support_subset h hs.1, hs.2⟩
+
+variable (f : W ⟶ W') (g : W' ⟶ W'') (hf : W.support empty ⊆ W'.support empty)
+  (hg : W'.support empty ⊆ W''.support empty)
+
+/-- The map between boundary colimits induced by a map of flow modules `f : W ⟶ W'` whose
+source has its support in that of its target: on the boundary stratum `s` of `W` at `t`, it is
+the map `FlowModule.totalObjMap f s` followed by the colimit injection of `W'` at `s`, which is
+a boundary stratum of `W'` too. -/
+noncomputable def boundaryColimitMap (f : W ⟶ W') (hf : W.support empty ⊆ W'.support empty)
+    (t : Triple P) [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] :
+    W.boundaryColimit empty t ⟶ W'.boundaryColimit empty t :=
+  colimit.desc _
+    { pt := W'.boundaryColimit empty t
+      ι :=
+        { app s := totalObjMap f s.val ≫ colimit.ι (W'.boundaryDiagram empty t)
+            (Set.inclusion (boundaryStrata_subset_of_support_subset hf) s)
+          naturality s s' u := by
+            simp only [boundaryDiagram_map, Functor.const_obj_map]
+            exact ((totalObjMap_stratumMap_assoc f (leOfHom u) _).symm.trans
+              (totalObjMap f s.val ≫= colimit.w (W'.boundaryDiagram empty t)
+                (homOfLE ((Set.inclusion_le_inclusion _).2 (leOfHom u))))).trans
+              (Category.comp_id _).symm } }
+
+/-- The map between boundary colimits restricts, on a boundary stratum `s` of `W`, to
+`FlowModule.totalObjMap f s` followed by the colimit injection of `W'` at `s`. -/
+@[reassoc (attr := simp)]
+theorem ι_boundaryColimitMap [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] (s : W.boundaryStrata empty t) :
+    colimit.ι (W.boundaryDiagram empty t) s ≫ boundaryColimitMap f hf t =
+      totalObjMap f s.val ≫ colimit.ι (W'.boundaryDiagram empty t)
+        (Set.inclusion (boundaryStrata_subset_of_support_subset hf) s) :=
+  colimit.ι_desc _ _
+
+/-- The map between boundary colimits commutes with the boundary inclusions:
+`boundaryColimitMap f hf t ≫ W'.boundaryInclusion empty t =
+W.boundaryInclusion empty t ≫ f.app t`. -/
+@[reassoc (attr := simp)]
+theorem boundaryColimitMap_boundaryInclusion [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] :
+    boundaryColimitMap f hf t ≫ W'.boundaryInclusion empty t =
+      W.boundaryInclusion empty t ≫ f.app t := by
+  ext s
+  rw [← Category.assoc, ι_boundaryColimitMap, ι_boundaryInclusion_assoc]
+  -- `exact`, since the objects of the diagram `W'.boundaryDiagram empty t` are those of
+  -- `W'.totalObjFunctor t` only up to unfolding, which `rw` does not do.
+  exact (Category.assoc _ _ _).trans
+    ((totalObjMap f s.val ≫= ι_boundaryInclusion W' empty t _).trans (totalObjMap_totalMap f s.val))
+
+/-- The identity of a flow module induces the identity of its boundary colimit. -/
+@[simp]
+theorem boundaryColimitMap_id [HasColimit (W.boundaryDiagram empty t)]
+    (h : W.support empty ⊆ W.support empty) :
+    boundaryColimitMap (𝟙 W) h t = 𝟙 _ := by
+  ext s
+  rw [ι_boundaryColimitMap, totalObjMap_id, Category.comp_id]
+  -- `exact`, since `Set.inclusion h s` is `s` only up to unfolding.
+  exact Category.id_comp _
+
+/-- A composite of maps of flow modules induces the composite of their maps between boundary
+colimits. -/
+theorem boundaryColimitMap_comp [HasColimit (W.boundaryDiagram empty t)]
+    [HasColimit (W'.boundaryDiagram empty t)] [HasColimit (W''.boundaryDiagram empty t)] :
+    boundaryColimitMap (f ≫ g) (hf.trans hg) t =
+      boundaryColimitMap f hf t ≫ boundaryColimitMap g hg t := by
+  ext s
+  rw [ι_boundaryColimitMap, ← Category.assoc, ι_boundaryColimitMap, totalObjMap_comp]
+  exact (Category.assoc _ _ _).trans ((totalObjMap f s.val ≫=
+    (ι_boundaryColimitMap g hg (Set.inclusion _ s)).symm).trans (Category.assoc _ _ _).symm)
+
+end Map
 
 /-! ### Cofibrant flow modules -/
 
