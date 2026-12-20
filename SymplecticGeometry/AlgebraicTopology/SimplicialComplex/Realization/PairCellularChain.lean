@@ -33,9 +33,6 @@ differentials because the absolute one does and the cellular quotient map is an 
 
 ## Main definitions and results
 
-* `TauCeti.cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv`: the
-  coefficient of a cell in the image of a cellular chain under the absolute identification of
-  `TauCeti.cellularChainRealizationSubcomplexLinearEquiv` is its cellular coordinate times `sₙ`.
 * `TauCeti.cellularChainRealizationPairLinearEquiv K R h n`: the relative cellular chain group in
   degree `n` is the module of relative ordered `n`-chains of `(M, L)`; on the cellular basis it is
   given by `TauCeti.cellularChainRealizationPairLinearEquiv_cellularChainBasis`.
@@ -69,40 +66,7 @@ namespace TauCeti
 open _root_.AbstractSimplicialComplex OrderedSimplicialChain
 
 variable {ι : Type u} [LinearOrder ι] {K : _root_.AbstractSimplicialComplex ι}
-  {R : Type u} [Ring R]
-
-/-- The coefficient of the cell of `|K|` given by an `n`-cell `j` of the polyhedron of `M`, in the
-image of a cellular chain `x` under `TauCeti.cellularChainRealizationSubcomplexLinearEquiv`, is
-the coordinate of `x` at `j` times `sₙ = TauCeti.realizationChainScale R n`. -/
-theorem cellularChainRealizationSubcomplexLinearEquiv_apply_realizationCellEquiv
-    {M : PreAbstractSimplicialComplex ι} {n : ℕ}
-    (x : letI := realizationCWComplex K
-      (cellularChainGroup (realizationSubcomplex K M : Set (Realization K)) (ModuleCat.of R R) n :
-        ModuleCat R))
-    (j : letI := realizationCWComplex K; (realizationSubcomplex K M).I n) :
-    letI := realizationCWComplex K
-    (cellularChainRealizationSubcomplexLinearEquiv K R M n x : OrderedSimplicialChain K R n)
-        (realizationCellEquiv K n j.val) =
-      (cellularChainBasis (realizationSubcomplex K M : Set (Realization K)) R n).repr x j *
-        realizationChainScale R n := by
-  let := realizationCWComplex K
-  refine LinearMap.congr_fun ((cellularChainBasis _ R n).ext
-    (f₁ := FunLike.evalLinearMap R (OrderedSimplicialChain K R n)
-        (realizationCellEquiv K n j.val) ∘ₗ
-      (supportedOn K R M n).subtype ∘ₗ
-      (cellularChainRealizationSubcomplexLinearEquiv K R M n).toLinearMap)
-    (f₂ := LinearMap.smulRight (FunLike.evalLinearMap R (_ →₀ R) j ∘ₗ
-      (cellularChainBasis (realizationSubcomplex K M : Set (Realization K)) R n).repr.toLinearMap)
-      (realizationChainScale R n : R)) fun i ↦ ?_) x
-  simp only [LinearMap.comp_apply, LinearMap.smulRight_apply, LinearEquiv.coe_toLinearMap,
-    Submodule.subtype_apply, FunLike.evalLinearMap_apply,
-    coe_cellularChainRealizationSubcomplexLinearEquiv_cellularChainBasis, Module.Basis.repr_self,
-    smul_eq_mul]
-  classical
-  simp only [Finsupp.single_apply, (realizationCellEquiv K n).injective.eq_iff, Subtype.ext_iff]
-  split_ifs <;> simp
-
-variable {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
+  {R : Type u} [Ring R] {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
 
 variable (K) in
 /-- The identity of the polyhedron of `M` is cellular from its absolute CW structure to its CW
@@ -182,7 +146,7 @@ def cellularChainRealizationPairLinearEquiv (n : ℕ) :
   (LinearMap.quotKerEquivOfSurjective
       (@cellularChainGroupMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) _
         (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R) n).hom
-      (by exact (realizationSubcomplexOfLE K h).surjective_cellularChainGroupMap R n)).symm
+      ((realizationSubcomplexOfLE K h).surjective_cellularChainGroupMap R n)).symm
     ≪≫ₗ
     Submodule.quotEquivOfEq _ _ (by
       ext x
@@ -212,7 +176,7 @@ theorem cellularChainRealizationPairLinearEquiv_cellularChainGroupMap {n : ℕ}
   have hx : (LinearMap.quotKerEquivOfSurjective
       (@cellularChainGroupMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) _
         (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _ (ModuleCat.of R R) n).hom
-      (by exact (realizationSubcomplexOfLE K h).surjective_cellularChainGroupMap R n)).symm
+      ((realizationSubcomplexOfLE K h).surjective_cellularChainGroupMap R n)).symm
         ((@cellularChainGroupMap _ _ _ _ _ _ _ _ _ _ _ (realizationSubcomplexRelCWComplex K h) _
           (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
             (ModuleCat.of R R) n).hom x) = Submodule.Quotient.mk x := by
@@ -304,14 +268,8 @@ def cellularChainComplexRealizationPairIso :
       have : Epi ((@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
           (realizationSubcomplexRelCWComplex K h) _
           (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
-            (ModuleCat.of R R)).f (n + 1)) := by
-        rw [cellularChainComplexMap_f]
-        have := (ModuleCat.epi_iff_surjective (@cellularChainGroupMap _ _ _ _ _ _ _ _ _ _ _
-          (realizationSubcomplexRelCWComplex K h) _
-          (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
-            (ModuleCat.of R R) (n + 1))).2
-          (by exact (realizationSubcomplexOfLE K h).surjective_cellularChainGroupMap R (n + 1))
-        infer_instance
+            (ModuleCat.of R R)).f (n + 1)) :=
+        (realizationSubcomplexOfLE K h).epi_cellularChainComplexMap_f R (n + 1)
       rw [← cancel_epi ((@cellularChainComplexMap _ _ _ _ _ _ _ _ _ _ _
         (realizationSubcomplexRelCWComplex K h) _
         (isCellular_id_realizationSubcomplexRelCWComplex K h) _ _ _ _
