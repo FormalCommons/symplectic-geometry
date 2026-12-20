@@ -1,0 +1,190 @@
+/-
+Copyright (c) 2026 The FormalCommons contributors. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: The FormalCommons contributors
+-/
+module
+
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Forget
+public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Smoothing
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
+import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
+import TauCeti.Topology.Constructions.Pi
+
+/-!
+# The locus where forgetting marks contracts nothing
+
+For an embedding of labels `e : L' ↪ L` with at least three labels in `L'`, the contraction map
+`C.contraction e` of a tree of spheres `C` is injective exactly when it collapses no component,
+and this is an open condition on the point of `C` in the space of stable curves.
+
+The contraction is injective exactly when `C.reindex e`, the tree `C` with only the marks of the
+labels of `L'`, is already stable (`TreeCurve.injective_contraction_iff_isStable_reindex`). If it
+is, the stabilization takes no step and the contraction is the identity
+(`TreeCurve.stabilizeAux_of_isStable`). If it is not, some component of `C` has no three labels
+of `L'` with pairwise distinct projections onto it, since a component that three labels see has
+three special points (`TreeCurve.isStable_reindex_iff_forall_exists_injective_pointToward`), so
+the contraction collapses its sphere
+(`TreeCurve.isContractedBy_iff_not_exists_injective_pointToward`).
+
+For a stable tree, every component is the median of three labels `t`
+(`TreeCurve.exists_median_eq`), and the projections onto it are read off from the normalized
+coordinates of the cross ratios with respect to `t`
+(`TreeCurve.injective_pointToward_iff_injective_normalizedCoords`). So the contraction is
+injective exactly when, for every three distinct labels `t` of `L`, three labels of `L'` have
+pairwise distinct normalized coordinates with respect to `t`
+(`TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords`). This condition
+depends only on the cross ratios, so it does not depend on the stable tree that represents a point
+of `Moduli L` (`TreeCurve.injective_contraction_iff_of_crossRatios_eq`), and, the normalized
+coordinates being continuous, it defines an open subset of `Moduli L`
+(`StableCurve.isOpen_setOfPred_injective_contraction`).
+
+## Main results
+
+* `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_isStable_reindex`,
+  `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_forall_not_isContractedBy`:
+  when at least three labels remain, the contraction of forgetting marks is injective exactly when
+  the tree with those marks forgotten is stable, and exactly when it collapses no component.
+* `TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords` (in
+  `SymplecticGeometry.StableCurve`): for a stable tree, the same condition in terms of its cross
+  ratios.
+* `SymplecticGeometry.StableCurve.TreeCurve.injective_contraction_iff_of_crossRatios_eq`: stable
+  trees with the same cross ratios have injective contractions together.
+* `SymplecticGeometry.StableCurve.isOpen_setOfPred_injective_contraction`: the set of points of the
+  space of stable curves whose representing trees have injective contractions is open.
+
+## References
+
+* [D. McDuff and D. Salamon, *J-holomorphic Curves and Symplectic Topology*][McDuffSalamon2012],
+  Appendix D.
+-/
+
+public section
+
+open Function Set TauCeti NodalGluing
+
+namespace SymplecticGeometry.StableCurve
+
+namespace TreeCurve
+
+variable {L : Type*} {L' : Type*} (C : TreeCurve L) (e : L' ↪ L)
+
+/-- **An injective contraction collapses no component.** If the contraction map of forgetting the
+marks outside the range of `e` is injective, then no component of `C` is contracted by it. -/
+theorem not_isContractedBy_of_injective_contraction (h : Injective (C.contraction e)) (v : C.V) :
+    ¬ C.IsContractedBy e v := by
+  intro hv
+  obtain ⟨x, hx⟩ := (isContractedBy_iff e).1 hv
+  exact zero_ne_one (OnePoint.coe_injective <| (C.isClosedEmbedding_mk_sigmaMk v).injective <|
+    h ((hx ((0 : ℂ) : OnePoint ℂ)).trans (hx ((1 : ℂ) : OnePoint ℂ)).symm))
+
+/-- **The marks of `L'` keep a tree stable exactly when each component sees three of them.** The
+tree `C` with only the marks of the labels in the range of `e` is stable exactly when, onto every
+component, three labels of `L'` have marks with pairwise distinct projections. -/
+theorem isStable_reindex_iff_forall_exists_injective_pointToward [Fintype L'] :
+    (C.reindex e).IsStable ↔
+      ∀ v : C.V, ∃ q : Fin 3 ↪ L', Injective fun k ↦ C.pointToward v (e (q k)) := by
+  refine ⟨fun h v ↦ ?_, fun h ↦ (C.reindex e).isStable_iff_forall_two_lt_encard.2 fun v ↦ ?_⟩
+  · obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward h v
+    exact ⟨q, by simpa only [pointToward_reindex] using hq⟩
+  · obtain ⟨q, hq⟩ := h v
+    refine (by decide : (2 : ℕ∞) < 3).trans_le
+      (three_le_encard_specialPoints_of_injective_pointToward (C := C.reindex e) (q := q) ?_)
+    convert hq using 2
+    exact pointToward_reindex C e v _
+
+/-- **If no component needs to be contracted, the contraction is injective.** When the tree
+`C` with only the marks of the labels in the range of `e` is stable, the contraction map of
+forgetting the other marks is injective. -/
+theorem injective_contraction_of_isStable_reindex [Fintype L'] (h : (C.reindex e).IsStable) :
+    Injective (C.contraction e) := by
+  have key : ∀ r : Σ C' : TreeCurve L', (GluedCurve (C.reindex e).data → GluedCurve C'.data),
+      r = ⟨C.reindex e, id⟩ → Injective r.2 := by
+    rintro _ rfl
+    exact injective_id
+  rw [contraction_def, stabilizeMap_def]
+  exact key _ (stabilizeAux_of_isStable h _)
+
+/-- **The contraction is injective exactly when nothing needs to be contracted.** When at least
+three labels remain, the contraction map of forgetting the marks outside the range of `e` is
+injective exactly when the tree `C` with only the remaining marks is stable. -/
+theorem injective_contraction_iff_isStable_reindex [Fintype L'] (hL : 3 ≤ Fintype.card L') :
+    Injective (C.contraction e) ↔ (C.reindex e).IsStable :=
+  ⟨fun hi ↦ (C.isStable_reindex_iff_forall_exists_injective_pointToward e).2 fun v ↦
+      by_contra fun hq ↦ C.not_isContractedBy_of_injective_contraction e hi v
+        ((isContractedBy_iff_not_exists_injective_pointToward e hL).2 hq),
+    C.injective_contraction_of_isStable_reindex e⟩
+
+/-- **The contraction is injective exactly when it collapses no component.** When at least three
+labels remain, the contraction map of forgetting the marks outside the range of `e` is injective
+exactly when no component of `C` is contracted by it. -/
+theorem injective_contraction_iff_forall_not_isContractedBy [Fintype L']
+    (hL : 3 ≤ Fintype.card L') :
+    Injective (C.contraction e) ↔ ∀ v : C.V, ¬ C.IsContractedBy e v := by
+  rw [injective_contraction_iff_isStable_reindex C e hL,
+    isStable_reindex_iff_forall_exists_injective_pointToward]
+  simp only [isContractedBy_iff_not_exists_injective_pointToward e hL, not_not]
+
+variable {C}
+
+/-- **The injectivity of the contraction in terms of cross ratios.** For a stable tree `C` and at
+least three remaining labels, the contraction map of forgetting the marks outside the range of `e`
+is injective exactly when, for every three distinct labels `t` of `L`, three labels of `L'` have
+pairwise distinct normalized coordinates with respect to `t` in the cross ratios of `C`. -/
+theorem injective_contraction_iff_forall_exists_injective_normalizedCoords [Fintype L]
+    [Fintype L'] (hC : C.IsStable) (hL : 3 ≤ Fintype.card L') :
+    Injective (C.contraction e) ↔ ∀ t : Fin 3 ↪ L, ∃ q : Fin 3 ↪ L',
+      Injective fun k ↦ normalizedCoords C.crossRatios t (e (q k)) := by
+  rw [injective_contraction_iff_isStable_reindex C e hL,
+    isStable_reindex_iff_forall_exists_injective_pointToward]
+  refine ⟨fun h t ↦ ?_, fun h v ↦ ?_⟩
+  · simpa only [injective_pointToward_iff_injective_normalizedCoords
+      (injective_pointToward_median t)] using h (C.median t)
+  · obtain ⟨t, rfl⟩ := exists_median_eq hC v
+    simpa only [injective_pointToward_iff_injective_normalizedCoords
+      (injective_pointToward_median t)] using h t
+
+/-- **The injectivity of the contraction does not depend on the representing tree.** If two
+stable trees `C` and `C'` have the same cross ratios and at least three labels remain, the
+contraction map of forgetting the marks outside the range of `e` is injective on `C` exactly when
+it is on `C'`. -/
+theorem injective_contraction_iff_of_crossRatios_eq [Fintype L] [Fintype L'] {C' : TreeCurve L}
+    (hC : C.IsStable) (hC' : C'.IsStable) (h : C.crossRatios = C'.crossRatios)
+    (hL : 3 ≤ Fintype.card L') :
+    Injective (C.contraction e) ↔ Injective (C'.contraction e) := by
+  rw [injective_contraction_iff_forall_exists_injective_normalizedCoords e hC hL,
+    injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL, h]
+
+end TreeCurve
+
+variable {L : Type*} {L' : Type*} [Fintype L] [Fintype L']
+
+/-- **Contracting nothing is an open condition.** For an embedding of labels `e : L' ↪ L` with at
+least three labels in `L'`, the set of points `w` of the space of stable curves such that the
+contraction map `C.contraction e` is injective for every stable tree `C` with point `w` is open.
+By `TreeCurve.injective_contraction_iff_of_crossRatios_eq`, the contraction of one such tree is
+injective exactly when that of every such tree is. -/
+theorem isOpen_setOfPred_injective_contraction (e : L' ↪ L) (hL : 3 ≤ Fintype.card L') :
+    IsOpen {w : Moduli L | ∀ (C : TreeCurve L) (hC : C.IsStable), C.toModuli hC = w →
+      Injective (C.contraction e)} := by
+  have hopen : IsOpen {w : Moduli L | ∀ t : Fin 3 ↪ L, ∃ q : Fin 3 ↪ L',
+      Injective fun k ↦ normalizedCoords (w : (Fin 4 ↪ L) → OnePoint ℂ) t (e (q k))} := by
+    simp only [ofPred_forall, ofPred_exists]
+    exact isOpen_iInter_of_finite fun t ↦ isOpen_iUnion fun q ↦ isOpen_setOf_injective.preimage
+      (continuous_pi fun k ↦ (continuous_apply _).comp
+        ((continuous_normalizedCoords t).comp continuous_subtypeVal))
+  convert hopen using 1
+  ext w
+  simp only [mem_ofPred_eq]
+  obtain ⟨C, hC, hCw⟩ := TreeCurve.exists_crossRatios_eq w.property
+  have hw : C.toModuli hC = w := Subtype.ext (by rw [TreeCurve.coe_toModuli, hCw])
+  refine ⟨fun h ↦ ?_, fun h C' hC' hC'w ↦ ?_⟩
+  · rw [← hCw, ← TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC
+      hL]
+    exact h C hC hw
+  · rwa [TreeCurve.injective_contraction_iff_forall_exists_injective_normalizedCoords e hC' hL,
+      ← TreeCurve.coe_toModuli C' hC', hC'w]
+
+end SymplecticGeometry.StableCurve
+
+end

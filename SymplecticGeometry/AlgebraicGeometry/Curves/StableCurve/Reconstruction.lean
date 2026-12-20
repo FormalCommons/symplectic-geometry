@@ -414,6 +414,16 @@ theorem pointToward_eq_pointToward_iff_normalizedCoords_eq {q : Fin 3 ↪ L} {v 
   exact ((OnePoint.crossRatio_bijective ⟨hv.ne (by decide), hv.ne (by decide),
     hv.ne (by decide)⟩).injective.eq_iff).symm
 
+/-- **Families with distinct projections onto the component seen by three labels are read off
+from the cross ratios.** If the marks of `q` project onto `v` to pairwise distinct points, the
+marks of a family `p` of labels project onto `v` to pairwise distinct points exactly when their
+normalized coordinates with respect to `q` are pairwise distinct. -/
+theorem injective_pointToward_iff_injective_normalizedCoords {ι : Type*} {q : Fin 3 ↪ L}
+    {v : C.V} (hv : Injective fun k ↦ C.pointToward v (q k)) (p : ι → L) :
+    (Injective fun k ↦ C.pointToward v (p k)) ↔
+      Injective fun k ↦ normalizedCoords C.crossRatios q (p k) := by
+  simp only [Injective, pointToward_eq_pointToward_iff_normalizedCoords_eq hv]
+
 end NormalizedCoords
 
 /-! ### The component seen by three labels -/
