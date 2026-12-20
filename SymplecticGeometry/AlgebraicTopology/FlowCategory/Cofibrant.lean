@@ -836,9 +836,8 @@ theorem FlowModule.IsNextTriple.mem_of_mem_boundaryStrata {C : Type*} [Category 
     (hT : W.IsNextTriple S t) (hS : Triple.IsFactorConvex S) :
     ∀ s ∈ (M.extend hS).boundaryStrata IsZero t, ∀ x ∈ s.factors, x ∈ S := fun _ hs x hx ↦
   hT.mem_of_factorLT x (FlowModule.factorLT_of_mem_factors
-    (FlowModule.mem_boundaryStrata_iff.2 ⟨FlowModule.strata_subset_of_support_subset
-      (PartialFlowModule.support_extend_subset hS hT.subset_support)
-      (FlowModule.mem_boundaryStrata_iff.1 hs).1, (FlowModule.mem_boundaryStrata_iff.1 hs).2⟩) hx)
+    (FlowModule.boundaryStrata_subset_of_support_subset
+      (PartialFlowModule.support_extend_subset hS hT.subset_support) hs) hx)
 
 /-! ### The cylinder at the new triple, and the product and face maps into it -/
 
