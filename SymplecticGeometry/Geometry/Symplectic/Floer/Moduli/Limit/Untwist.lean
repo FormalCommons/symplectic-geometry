@@ -8,6 +8,8 @@ module
 public import TauCeti.Geometry.Symplectic.Floer.Untwisting.Asymptotic
 public import TauCeti.Geometry.Symplectic.Floer.Untwisting.Basic
 public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Global
+public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
+public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.TimeDependentFlow
 
 /-!
 # Untwisting a Floer half-cylinder by the Hamiltonian flow
@@ -25,18 +27,19 @@ flow. It shows, pointwise, that a Floer solution `u` becomes a pseudoholomorphic
 structures, with a seam:
 
 * `Floer.contMDiff_untwist_iff`: `v` is `C^n` exactly when `u` is, if `X_H` is jointly `C^n`;
-  `Floer.timeDependentFlowOf_untwist` recovers `u` from `v`.
+  `Floer.timeDependentFlowOf_untwist` recovers `u` from `v`, and
+  `Floer.untwist_timeDependentFlowOf` recovers a map `v` from its image under the flow.
 * `Floer.untwist_add_one`: if `H` and `u` are `1`-periodic in `t`, then `v` has the seam
   `v (s, t + 1) = ψ (v (s, t))` for the return map `ψ = φ_{1, 0}`. This map fixes the point `x 0` of
   every `1`-periodic orbit `x`
-  (`TauCeti.timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions`, with `s = 0`), is a
+  (`TauCeti.timeDependentFlowOf_period_zero_apply_of_mem_periodicSolutions`), is a
   diffeomorphism (Tau Ceti's `TauCeti.timeDependentFlowDiffeomorph`), and preserves `σ` when `σ` is
   symplectic
   (`TauCeti.SmoothTwoForm.IsSymplectic.mpullback_timeDependentFlowOf_hamiltonianVectorField`).
 * `Floer.isComplexLinearMap_mfderiv_untwist_iff`: `u` solves Floer's equation
   `∂ₛ u + J_t(u) (∂ₜ u - X_{H t}(u)) = 0` at `z` exactly when `dv z` is complex linear for
-  `Floer.untwistStructure hc hX J`; `Floer.tames_untwistStructure`: these structures are tamed by
-  a symplectic `σ` wherever `J` is.
+  `Floer.untwistStructure hc hX J`; `Floer.tames_untwistStructure`: a symplectic `σ` tames
+  `Floer.untwistStructure hc hX J t` at `y` when it tames `J t` at `φ_{0, t} y`.
 * `Floer.eventually_forall_untwist_mem`: if the loops of `u` converge to the loop of a
   contractible `1`-periodic orbit `x`, then `v (s, t) → x 0` uniformly in `t ∈ [0, 1]`.
 * `Floer.floerEnergyDensity_eq_eval₂_untwist`: for symplectic `σ`, the Floer energy density of `u`
@@ -60,44 +63,6 @@ noncomputable section
 
 open Filter Function Set Topology
 open scoped Manifold ContDiff
-
-namespace TauCeti
-
-variable {E H' M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H']
-  {I : ModelWithCorners ℝ E H'} [TopologicalSpace M] [ChartedSpace H' M]
-
-/-- **Flowing back over a period fixes a periodic orbit.** For a `C¹` time-dependent vector
-field `X` and a `T`-periodic solution `γ`, flowing back over one period, from time `s + T` to time
-`s`, fixes `γ s`. -/
-theorem timeDependentFlowOf_add_period_apply_of_mem_periodicSolutions [T2Space M]
-    [IsManifold I 1 M] [BoundarylessManifold I M] {X : ℝ → (x : M) → TangentSpace I x} {T : ℝ}
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, X p.1 p.2⟩ : TangentBundle I M)))
-    {γ : ℝ → M} (hγ : γ ∈ periodicSolutions X T) (s : ℝ) :
-    timeDependentFlowOf X (s + T) s (γ s) = γ s := by
-  have h := timeDependentFlowOf_eq_of_forall_hasMFDerivAt hX (mem_periodicSolutions.1 hγ).1
-    (s + T) s
-  rwa [periodic_of_mem_periodicSolutions hγ s] at h
-
-/-- **Hamiltonian flows are symplectic.** For a symplectic `σ` and `C²` Hamiltonians `H t` whose
-Hamiltonian vector fields are jointly `C¹` with a complete suspension, every time map `φ_{s, t}` of
-the time-dependent flow pulls `σ` back to itself. -/
-theorem SmoothTwoForm.IsSymplectic.mpullback_timeDependentFlowOf_hamiltonianVectorField
-    [FiniteDimensional ℝ E] [IsManifold I ∞ M] [I.Boundaryless] [T2Space M]
-    {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic) {H : ℝ → M → ℝ}
-    (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
-    (hc : IsCompleteVectorField
-      (timeDependentSuspensionField fun t ↦ σ.hamiltonianVectorField (H t)))
-    (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent 1
-      (fun p : ℝ × M ↦ (⟨p.2, σ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
-    (s t : ℝ) :
-    mpullback I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) s t) σ.val =
-      σ.val :=
-  SmoothTwoForm.mpullback_timeDependentFlowOf_of_isHamiltonianVectorField
-    (fun t ↦ hσ.isNondegenerate.isHamiltonianVectorField_hamiltonianVectorField (H t))
-    hσ.isClosed hH hc hX s t
-
-end TauCeti
 
 namespace SymplecticGeometry.Floer
 
@@ -161,10 +126,18 @@ theorem comp_untwist_eq (u : ℝ × ℝ → M) :
       (untwist σ H u z)) = u :=
   funext (timeDependentFlowOf_untwist hc hX u)
 
+omit [FiniteDimensional ℝ E] in
+/-- Untwisting the image of a map `v` under the flow, `(s, t) ↦ φ_{0, t} (v (s, t))`, gives back
+`v`; this takes Tau Ceti's statements of `Floer/Untwisting/`, which start from `v`, to `untwist`. -/
+theorem untwist_timeDependentFlowOf (v : ℝ × ℝ → M) :
+    untwist σ H (fun z ↦ timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 z.2 (v z)) =
+      v :=
+  funext fun z ↦ timeDependentFlowOf_symm hc hX 0 z.2 (v z)
+
 omit hX in
 /-- **Smoothness of the untwisted map.** If the Hamiltonian vector fields are jointly `C^n`,
 `1 ≤ n`, the untwisted map `v` is `C^n` exactly when `u` is. -/
-theorem contMDiff_untwist_iff {n : ℕ∞} (hn : 1 ≤ n) [IsManifold I n M]
+theorem contMDiff_untwist_iff {n : ℕ∞} (hn : 1 ≤ n)
     (hX : ContMDiff (𝓘(ℝ, ℝ).prod I) I.tangent n
       (fun p : ℝ × M ↦ (⟨p.2, σ.hamiltonianVectorField (H p.1) p.2⟩ : TangentBundle I M)))
     {u : ℝ × ℝ → M} : ContMDiff 𝓘(ℝ, ℝ × ℝ) I n (untwist σ H u) ↔ ContMDiff 𝓘(ℝ, ℝ × ℝ) I n u := by
@@ -205,13 +178,16 @@ theorem isComplexLinearMap_mfderiv_untwist_iff
   exact h
 
 /-- **The carried-back structures stay tame.** For a symplectic `σ` and `C²` Hamiltonians, if `σ`
-tames `J t` at every point, it tames `untwistStructure hc hX J t` at every point. -/
+tames `J t` at the point `φ_{0, t} y`, it tames `untwistStructure hc hX J t` at `y`. -/
 theorem tames_untwistStructure [I.Boundaryless] (hσ : σ.IsSymplectic)
     (hH : ∀ t, ContMDiff I 𝓘(ℝ) 2 (H t))
     {J : ℝ → (x : M) → AlmostComplexStructure (TangentSpace I x)} {t : ℝ}
-    (hJ : ∀ x, (hσ.isNondegenerate.symplecticFormAt x).Tames (J t x)) (y : M) :
+    {y : M}
+    (hJ : (hσ.isNondegenerate.symplecticFormAt
+      (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t y)).Tames
+        (J t (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t y))) :
     (hσ.isNondegenerate.symplecticFormAt y).Tames (untwistStructure hc hX J t y) :=
-  hσ.tames_transport_timeDependentFlowMFDerivEquiv_symm hH hc hX 0 t y (hJ _)
+  hσ.tames_transport_timeDependentFlowMFDerivEquiv_symm hH hc hX 0 t y hJ
 
 /-- **The limit at the fixed point.** If the loops `t ↦ u (s, t)` of a continuous `u` converge along
 a filter `l` to the loop of a contractible `1`-periodic solution `x`, then the untwisted map
@@ -233,8 +209,7 @@ theorem eventually_forall_untwist_mem {u : ℝ × ℝ → M} (hu : Continuous u)
   intro W hW
   obtain ⟨V, hVW, hV, hxV⟩ := mem_nhds_iff.1 hW
   have hmem : ∀ᶠ s in l, MapsTo (cylinderLoops (untwist σ H u) hv s) univ V :=
-    hlim.eventually ((ContinuousMap.isOpen_setOfPred_mapsTo isCompact_univ hV).mem_nhds
-      fun t _ ↦ hxV)
+    hlim.eventually (ContinuousMap.eventually_mapsTo isCompact_univ hV fun _ _ ↦ hxV)
   refine hmem.mono fun s hs t ht ↦ hVW ?_
   simpa only [cylinderLoops_apply] using hs (mem_univ (⟨t, ht⟩ : unitInterval))
 
