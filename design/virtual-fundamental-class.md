@@ -1002,8 +1002,8 @@ In an order in which they can be done, each with what it waits for:
    that `orientationSheaf` takes, from the atlas's charts at `J = I`, the
    dimension `0` and the empty case included.
 - **2. Local orientability with boundary.** The rest of
-   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk`, the
-   one declaration of the file that compares stalks at boundary points.
+   `LocallyOrientable/Boundary.lean`, `isLocallyOrientable_iff_stalk` and the
+   other declarations of the file that compare stalks at boundary points.
    Waits for 1, 2a and 3a: its statement takes the stalks of
    `orientationSheaf` on $X_I^{\rm reg}$, with the charts that 3a gives.
 - **3. The virtual orientation sheaf.** The rest of
