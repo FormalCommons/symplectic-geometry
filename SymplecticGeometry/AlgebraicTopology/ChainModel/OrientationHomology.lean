@@ -49,6 +49,14 @@ coefficientwise (`PreAbstractSimplicialComplex.relativeTopCyclesAddEquiv`).
 * `SymplecticGeometry.PLCell.orientationEquivSingularHomology`: the orientation module of a stratum
   is the relative singular homology of that pair in the dimension of the stratum.
 
+## Main results
+
+* `SymplecticGeometry.PLCell.isZero_singularHomology_closedStratumPair`: the singular homology of
+  the pair of a stratum `s` vanishes in degrees above `X.dim s`, since the subcomplex of `s` has
+  no face with more than `X.dim s + 1` vertices.
+* `SymplecticGeometry.PLCell.nontrivial_singularHomology_closedStratumPair`: it is nonzero in
+  degree `X.dim s`, where it is the orientation module, of rank one.
+
 ## References
 
 * [J. Pardon, *An algebraic approach to virtual fundamental cycles on moduli spaces of
@@ -173,6 +181,28 @@ theorem orientationEquivSingularHomology_apply (s : X.Idx) (z : X.orientation s)
             ((X.subcomplex s).relativeTopCyclesAddEquiv ULift.ringEquiv.symm (X.dim s)
               (LinearEquiv.ofEq _ _ (orientation_def s) z)))) :=
   (rfl)
+
+/-- The singular homology of the pair of a closed stratum `s` and the union of the closed strata
+below it vanishes in every degree above `X.dim s`, with coefficients in any ring. -/
+theorem isZero_singularHomology_closedStratumPair (R : Type u) [Ring R] (s : X.Idx) {n : ℕ}
+    (hn : X.dim s < n) :
+    Limits.IsZero ((X.closedStratumPair s).singularHomology (ModuleCat.of R R) n) :=
+  (ShortComplex.isZero_homology_of_isZero_X₂ _ <|
+    isZero_relativeOrderedSimplicialChainComplex_X R _ _ fun _ hσ ↦ by
+      have := (X.isPseudomanifold s).isPure.card_le hσ
+      omega).of_iso
+    (relativeOrderedSimplicialHomologyIsoSingularHomology X.triangulation.K R
+        ((X.subcomplex s).pseudomanifoldBoundary_le (k := X.dim s)) n ≪≫
+      TopPair.singularHomologyMapIso _ (X.realizationPolyhedronPairIso s) _).symm
+
+/-- The singular homology, with coefficients in `ULift ℤ`, of the pair of a closed stratum `s`
+and the union of the closed strata below it is nonzero in degree `X.dim s`: it is the orientation
+module of `s`, which is free of rank one. -/
+theorem nontrivial_singularHomology_closedStratumPair (s : X.Idx) :
+    Nontrivial ↥((X.closedStratumPair s).singularHomology
+      (ModuleCat.of (ULift.{u} ℤ) (ULift.{u} ℤ)) (X.dim s) : ModuleCat.{u} (ULift.{u} ℤ)) :=
+  have := Module.nontrivial_of_finrank_eq_succ (X.finrank_orientation s)
+  (X.orientationEquivSingularHomology s).symm.nontrivial
 
 end PLCell
 
