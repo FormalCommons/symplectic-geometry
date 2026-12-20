@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleMark
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.BubbleNode
 public import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.MarkAtPoint
+public import SymplecticGeometry.Logic.Embedding.Option
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.DualGraph
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
@@ -15,7 +16,6 @@ import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Compactness
 import SymplecticGeometry.AlgebraicGeometry.Curves.StableCurve.Reconstruction
 import SymplecticGeometry.Data.Fin.Tuple.Injective
 import SymplecticGeometry.Geometry.Manifold.Instances.OnePoint.Quadruple.Cluster
-import SymplecticGeometry.Logic.Embedding.Option
 import TauCeti.Geometry.Manifold.Instances.OnePoint.Automorphism
 import TauCeti.Logic.Function.Update
 
@@ -166,6 +166,9 @@ whose four projections are distinct, or distinct away from the last two, with cr
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_some`,
   `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark`: the cross ratios of the tree with
   the new mark, on the old marks and on any quadruple of marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_addMark_snoc`: the cross ratio of three
+  marks that project onto a component at distinct points, followed by the new mark, is the cross
+  ratio of their projections with that of the point.
 * `SymplecticGeometry.StableCurve.TreeCurve.proj_toModuli_addMark`: `proj` sends the point of
   the tree with the new mark to the point of the tree.
 * `SymplecticGeometry.StableCurve.TreeCurve.eq_of_crossRatios_addMark_eq`,
@@ -361,6 +364,30 @@ theorem crossRatios_addMark (x : GluedCurve C.data) {q : Fin 4 ↪ Option L} {v 
   rw [h] at hv ⊢
   exact crossRatios_eq_crossRatioExtend hv
 
+/-- **The cross ratio of three marks with the new mark.** If the marks of three labels `t`
+project onto a component `v` of `C` at pairwise distinct points, the cross ratio of the quadruple
+`some (t 0), some (t 1), some (t 2), none` in `C.addMark x` is the cross ratio of these three
+projections with the projection of `x` onto `v`. -/
+theorem crossRatios_addMark_snoc (x : GluedCurve C.data) {v : C.V} {t : Fin 3 ↪ L}
+    (ht : Function.Injective fun k ↦ C.pointToward v (t k)) :
+    (C.addMark x).crossRatios
+        (Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some) =
+      OnePoint.crossRatio (C.pointToward v (t 0)) (C.pointToward v (t 1)) (C.pointToward v (t 2))
+        (C.pointTowardPoint v x) := by
+  have hq : ⇑(Fin.Embedding.snoc (t.trans Function.Embedding.some)
+      t.none_notMem_range_trans_some) = ![some (t 0), some (t 1), some (t 2), none] := by
+    ext m : 1
+    fin_cases m
+    exacts [Fin.Embedding.snoc_castSucc (i := 0), Fin.Embedding.snoc_castSucc (i := 1),
+      Fin.Embedding.snoc_castSucc (i := 2), Fin.Embedding.snoc_last]
+  have ht' := Fin.injective_three_iff.1 ht
+  have hinj : InjOn (fun m ↦ (Fin.Embedding.snoc (t.trans Function.Embedding.some)
+      t.none_notMem_range_trans_some m).elim (C.pointTowardPoint v x) (C.pointToward v))
+      {3}ᶜ :=
+    Fin.injOn_compl_singleton_three_iff.2 (by simpa [hq] using ht')
+  rw [C.crossRatios_addMark x hinj, OnePoint.crossRatioExtend_of_pairwise_ne] <;>
+    simp [hq, ht']
+
 /-! ### Forgetting the new mark -/
 
 variable [Fintype L] {C}
@@ -424,31 +451,13 @@ new mark at `x` and at `y` have the same cross ratios, then `x = y`. -/
 theorem eq_of_crossRatios_addMark_eq (hC : C.IsStable) {x y : GluedCurve C.data}
     (hxy : (C.addMark x).crossRatios = (C.addMark y).crossRatios) : x = y := by
   refine C.eq_of_forall_pointTowardPoint_eq fun v ↦ ?_
-  -- Three labels whose marks project onto `v` at pairwise distinct points.
+  -- Three labels whose marks project onto `v` at pairwise distinct points, followed by the new
+  -- mark, have the cross ratio of their projections onto `v` with that of the point.
   obtain ⟨q, hq⟩ := exists_embedding_injective_pointToward hC v
-  obtain ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hq
-  -- The quadruple of these three labels followed by the new mark.
-  let p : Fin 4 ↪ Option L := ⟨![some (q 0), some (q 1), some (q 2), none], by
-    intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [q.injective.eq_iff]⟩
-  have hp : ⇑p = ![some (q 0), some (q 1), some (q 2), none] := Function.Embedding.coeFn_mk _ _
-  -- Its cross ratio in `C.addMark z` is the cross ratio of the three projections with that of `z`.
-  have key (z : GluedCurve C.data) : (C.addMark z).crossRatios p =
-      OnePoint.crossRatio (C.pointToward v (q 0)) (C.pointToward v (q 1))
-        (C.pointToward v (q 2)) (C.pointTowardPoint v z) := by
-    obtain ⟨g, hg⟩ := C.exists_pointToward_addMark z
-    have e0 : (C.addMark z).pointToward (g v) (p 0) = C.pointToward v (q 0) := by
-      simpa [hp] using (hg v).2 (q 0)
-    have e1 : (C.addMark z).pointToward (g v) (p 1) = C.pointToward v (q 1) := by
-      simpa [hp] using (hg v).2 (q 1)
-    have e2 : (C.addMark z).pointToward (g v) (p 2) = C.pointToward v (q 2) := by
-      simpa [hp] using (hg v).2 (q 2)
-    have e3 : (C.addMark z).pointToward (g v) (p 3) = C.pointTowardPoint v z := by
-      simpa [hp] using (hg v).1
-    rw [crossRatios_eq_crossRatio (C := C.addMark z) (q := p) (v := g v) (by rwa [e0, e1])
-      (by rwa [e0, e2]) (by rwa [e1, e2]), e0, e1, e2, e3]
-  exact (OnePoint.crossRatio_bijective ⟨h01, h02, h12⟩).injective
-    ((key x).symm.trans ((congrFun hxy p).trans (key y)))
+  have h := congrFun hxy
+    (Fin.Embedding.snoc (q.trans Function.Embedding.some) q.none_notMem_range_trans_some)
+  rw [C.crossRatios_addMark_snoc _ hq, C.crossRatios_addMark_snoc _ hq] at h
+  exact (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hq)).injective h
 
 /-- **The map from the glued curve of a stable tree to its fibre of `proj`.** For a stable tree
 of spheres `C`, it sends a point `x` of the glued curve to the point of the space of stable curves

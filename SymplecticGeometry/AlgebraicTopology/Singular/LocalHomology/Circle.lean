@@ -98,7 +98,7 @@ the angular form `dθ` is positive. -/
 theorem fundamentalClass_toHomologicalOrientation_circleOrientation
     (hE : finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 0 + 1) :
     (circleOrientation.toHomologicalOrientation hE).fundamentalClass hE =
-      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1) := by
+      (singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1 := by
   -- The circuit `t ↦ [t]` of `ℝ / ℤ`, carried to the circle, is minus the generator.
   have key := AddCircle.ιHomology₁_circuitSimplex_comp_map_toCircle (ModuleCat.of ℤ (ULift.{0} ℤ))
   have hφ : (AddCircle.diffeomorphCircle 1 1).toHomeomorph.toContinuousMap =
@@ -112,7 +112,7 @@ theorem fundamentalClass_toHomologicalOrientation_circleOrientation
     (fun x ↦ by simpa using AddCircle.isOrientationPreservingAt_toCircle 1 x),
     HomologicalOrientation.mapFundamentalClass_def,
     AddCircle.fundamentalClass_toHomologicalOrientation_orientation]
-  have := congr(($key).hom (ULift.up (1 : ℤ)))
+  have := congr(($key).hom 1)
   -- `erw`: the fundamental class of `ℝ / ℤ` lives in `SSet.homology`, and the map it is applied
   -- to is stated on `singularHomologyFunctor`, in degree `0 + 1` against `1`; the two agree
   -- only after unfolding.
@@ -137,7 +137,7 @@ theorem Diffeomorph.map_singularHomologyOneIso_inv_eq_fundamentalClass {k : With
     (hφ : ∀ z, Manifold.Orientation.IsOrientationPreservingAt circleOrientation o φ z) :
     (((singularHomologyFunctor (ModuleCat.{0} ℤ) 1).obj (ModuleCat.of ℤ (ULift.{0} ℤ))).map
         (TopCat.ofHom φ.toHomeomorph.toContinuousMap)).hom
-        ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom (ULift.up 1)) =
+        ((Circle.singularHomologyOneIso (ModuleCat.of ℤ (ULift.{0} ℤ))).inv.hom 1) =
       (o.toHomologicalOrientation hE).fundamentalClass hE := by
   have hS : finrank ℝ (EuclideanSpace ℝ (Fin 1)) = 0 + 1 := by simp
   rw [← φ.mapFundamentalClass_toHomologicalOrientation hS hE circleOrientation o hk hφ,

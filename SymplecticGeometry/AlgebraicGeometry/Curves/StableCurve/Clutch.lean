@@ -332,9 +332,8 @@ theorem crossRatios_clutch_eq_crossRatioOfPair {q : Fin 4 ↪ L₁ ⊕ L₂} {k 
   obtain ⟨m, n, hmn, hmk, hml, hnk, hnl, hcover⟩ := hpos k l hkl
   have hab : a ≠ b := fun h ↦ hkl (q.injective (by rw [hk, hl, h]))
   -- A component of `C₁` on which `some a`, `some b` and `none` project to distinct points.
-  let t : Fin 3 ↪ Option L₁ := ⟨![some a, some b, none], by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all⟩
+  let t : Fin 3 ↪ Option L₁ :=
+    ⟨![some a, some b, none], Fin.injective_three_iff.2 (by simp [hab])⟩
   obtain ⟨v, hv⟩ := C₁.exists_injective_pointToward t
   have h01 : C₁.pointToward v (some a) ≠ C₁.pointToward v (some b) :=
     (Fin.injective_three_iff.1 hv).1
