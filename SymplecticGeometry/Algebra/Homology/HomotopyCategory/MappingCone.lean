@@ -493,7 +493,7 @@ lemma whiskerLeft_mappingConeInrShortComplex_f {E : Type*} [Category* E] (H : E 
 with the inclusions `G ⟶ mappingConeFunctor τ` and `G' ⟶ mappingConeFunctor τ'` of the targets
 (the first maps of `mappingConeInrShortComplex`): their composites are `β` followed by the
 inclusion of `G'`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 lemma mappingConeInrShortComplex_f_comp_mappingConeFunctorMap :
     (mappingConeInrShortComplex τ).f ≫ mappingConeFunctorMap α β comm =
       β ≫ (mappingConeInrShortComplex τ').f := by
