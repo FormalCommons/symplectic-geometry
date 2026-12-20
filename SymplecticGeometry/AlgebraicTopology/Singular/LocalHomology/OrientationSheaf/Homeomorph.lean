@@ -282,6 +282,7 @@ theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp {P : Type w}
 `orientationSheafInteriorStalkIso` at `x` and at the image of `x` in `N°`, is the map
 `Hₙ(M°, M° ∖ {x}) → Hₙ(N°, N° ∖ {f x})` that the restriction `M° → N°` of `f` induces,
 `n = dim E`. -/
+@[reassoc]
 theorem orientationSheafStalkIsoOfIsHomeomorph_hom_comp_orientationSheafInteriorStalkIso_hom
     (f : C(M, N)) (hf : IsHomeomorph f) (x : I.interior M) :
     (orientationSheafStalkIsoOfIsHomeomorph k I I' f hf x).hom ≫
