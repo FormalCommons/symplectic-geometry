@@ -494,6 +494,7 @@ theorem uliftComplZeroHomologyMap_up_stdULiftLocalHomologyIso_inv (n : ℕ) :
     (congrArg _ (ModuleCat.uliftFunctorObjULiftIso_hom_apply ℤ 1)))
 
 end Euclidean
+
 section LocalHomology
 
 open Topology Set
@@ -581,8 +582,8 @@ theorem map_localHomologyMap_comp_uliftLocalHomologyMap (j : C(X, Y)) {S : Set X
   ext x
   simp only [TopPair.Hom.fst_comp, ConcreteCategory.comp_apply]
   -- The lifted space is `ULift X` only up to unfolding `TopCat.uliftFunctor.obj`, so `rw` does not
-  -- see `uliftLocalHomologyPairHom_fst_apply`; the last step is the definition of
-  -- `TopCat.uliftFunctor.map`, which Mathlib states by no lemma.
+  -- see `uliftLocalHomologyPairHom_fst_apply`; the last step holds by the definition of
+  -- `TopCat.uliftFunctor.map`.
   erw [uliftLocalHomologyPairHom_fst_apply, uliftLocalHomologyPairHom_fst_apply]
   simp only [TopPair.ofSubsetMap_fst]
   rfl
