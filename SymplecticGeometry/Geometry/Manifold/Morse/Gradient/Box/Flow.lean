@@ -9,7 +9,7 @@ public import SymplecticGeometry.Dynamics.Flow.BoxSemiflow
 public import SymplecticGeometry.Geometry.Manifold.Morse.GradientMorseSmale
 import SymplecticGeometry.Dynamics.Flow.Chart
 import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
-import Mathlib.LinearAlgebra.Projection
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 
 /-!
 # The negative gradient flow in the box chart as a semiflow on the box
@@ -112,13 +112,7 @@ theorem exists_semiflow_prod_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘
     -- `simp` leaves the right side folded, since `z` is a tangent vector while `q.symm` takes a
     -- vector of `E`; `rfl` closes it through the definitional equality `TangentSpace _ c = E`.
     rfl
-  have hE : IsCompl Eₛ Eᵤ := by
-    have h₁ : Eₛ = (P : E →ₗ[ℝ] E).range :=
-      SetLike.coe_injective (hEₛ.trans (LinearMap.coe_range _).symm)
-    have h₂ : Eᵤ = (P : E →ₗ[ℝ] E).ker := SetLike.coe_injective hEᵤ
-    rw [h₁, h₂]
-    exact LinearMap.IsIdempotentElem.isCompl
-      (ContinuousLinearMap.isIdempotentElem_toLinearMap_iff.2 hP)
+  have hE : IsCompl Eₛ Eᵤ := ContinuousLinearMap.IsIdempotentElem.isCompl_of_coe_eq hP hEₛ hEᵤ
   have hax₁ := φ.eventually_forall_comp_comp_symm_mem (A := (Eₛ : Set (TangentSpace 𝓘(ℝ, E) c)))
     (negGradientFlow_eq_self g hf hc) hcq hqc hρ hr
     (by simpa only [hEₛ] using fun z hz ↦ (hPq z hz).1) isCompact_Icc (K := Icc (-1) 1)
