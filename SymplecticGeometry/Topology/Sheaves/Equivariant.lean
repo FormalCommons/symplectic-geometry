@@ -227,10 +227,15 @@ theorem fixedPointsι_hom_app_apply (U : Opens X) (s : (fixedPoints F φ).obj.ob
     (fixedPointsι F φ).hom.app (op U) s = Subtype.val s :=
   Submodule.ι_hom_app_apply _ U s
 
+/-- The inclusion of the subsheaf of fixed sections takes its values in the fixed sections. -/
+theorem fixedPointsι_hom_app_apply_mem (U : Opens X) (s : (fixedPoints F φ).obj.obj (op U)) :
+    (fixedPointsι F φ).hom.app (op U) s ∈ fixedPointsSubmodule F φ U :=
+  Submodule.ι_hom_app_mem _ U s
+
 theorem fixedPointsι_hom_comp (i : ι) : (fixedPointsι F φ).hom ≫ φ i = (fixedPointsι F φ).hom := by
   ext U s
-  rw [NatTrans.comp_app_apply, fixedPointsι_hom_app_apply]
-  exact (mem_fixedPointsSubmodule_iff.mp s.property) i
+  rw [NatTrans.comp_app_apply]
+  exact mem_fixedPointsSubmodule_iff.mp (fixedPointsι_hom_app_apply_mem F φ U.unop s) i
 
 instance : Mono (fixedPointsι F φ) :=
   inferInstanceAs (Mono (fixedPointsSubsheaf F φ).ι)
@@ -282,7 +287,7 @@ variable {G : Type*} [Monoid G] (J : SingleObj G ⥤ X.Sheaf (ModuleCat.{u} k))
 
 /-- For an action `J` of a monoid `G` on a sheaf of modules, the cone over `J` whose point is the
 subsheaf of the sections that every element of `G` fixes, with its inclusion. -/
-@[expose, simps]
+@[expose, simps, implicit_reducible]
 def fixedPointsCone : Limits.Cone J where
   pt := fixedPoints (J.obj (SingleObj.star G)) fun g : G ↦ (J.map g).hom
   π := SingleObj.natTrans (fixedPointsι _ _) fun g ↦ by
@@ -348,6 +353,10 @@ theorem actionHom_eq_id {g : G} (h : ρ g = 1) : actionHom ρ g = 𝟙 Y := by
   ext y
   simp [actionHom, h]
 
+theorem map_actionHom_obj_of_eq_one {g : G} (h : ρ g = 1) (V : Opens Y) :
+    (Opens.map (actionHom ρ g)).obj V = V := by
+  rw [actionHom_eq_id ρ h, Opens.map_id_obj]
+
 section Invariant
 
 variable {ρ} {X : TopCat.{u}} (p : Y ⟶ X)
@@ -412,8 +421,8 @@ variable {ρ} {F : Y.Sheaf C} (e : EquivariantStructure ρ F)
 theorem iso_one_hom_app (V : Opens Y) :
     (e.iso 1).hom.app (op V) =
       F.obj.map (eqToHom (congrArg op (map_actionHom_one_obj ρ V))) := by
-  rw [e.iso_one]
-  simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.id_hom_app]
+  rw [e.iso_one, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app]
+  -- the component of `Pushforward.id` is an identity only after unfolding the pushforward
   exact Category.comp_id _
 
 /-- The isomorphism of `g * h` on sections over `V` is that of `h` over `ρ(g)⁻¹ V` followed by
@@ -423,12 +432,11 @@ theorem iso_mul_hom_app (g h : G) (V : Opens Y) :
       F.obj.map (eqToHom (congrArg op (map_actionHom_mul_obj ρ g h V))) ≫
         (e.iso h).hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
           (e.iso g).hom.app (op V) := by
-  rw [e.iso_mul]
-  simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
-    Presheaf.Pushforward.comp_hom_app]
-  erw [Category.id_comp]
-  -- the two sides differ only by `unop (op _)` and by the proofs inside `eqToHom`
-  rfl
+  rw [e.iso_mul, NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app,
+    Presheaf.pushforwardEq_hom_app]
+  -- the component of `Pushforward.comp` is an identity only after unfolding the pushforwards,
+  -- and the two sides then differ only by `unop (op _)`
+  exact congrArg (_ ≫ ·) (Category.id_comp _)
 
 /-- The inverse of the isomorphism of `1` maps a section of `F` over `V` to itself, over
 `ρ(1)⁻¹ V = V`. -/
@@ -466,14 +474,14 @@ def mk' (iso : ∀ g : G, (Presheaf.pushforward C (actionHom ρ g)).obj F.obj �
   iso := iso
   iso_one := by
     ext ⟨V⟩
-    simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.id_hom_app]
+    rw [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app]
+    -- the component of `Pushforward.id` is an identity only after unfolding the pushforward
     exact (iso_one_hom_app V).trans (Category.comp_id _).symm
   iso_mul g h := by
     ext ⟨V⟩
-    simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app,
-      Presheaf.Pushforward.comp_hom_app]
-    erw [Category.id_comp]
-    exact iso_mul_hom_app g h V
+    rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, Presheaf.pushforwardEq_hom_app]
+    -- the component of `Pushforward.comp` is an identity only after unfolding the pushforwards
+    exact (iso_mul_hom_app g h V).trans (congrArg (_ ≫ ·) (Category.id_comp _)).symm
 
 @[simp]
 theorem mk'_iso (iso : ∀ g : G, (Presheaf.pushforward C (actionHom ρ g)).obj F.obj ≅ F.obj)
@@ -484,10 +492,10 @@ variable (ρ F) in
 identifies the sections over `ρ(g)⁻¹ V = V` with those over `V`. -/
 def trivial (hρ : ∀ g, ρ g = 1) : EquivariantStructure ρ F :=
   mk' ρ (fun g ↦ NatIso.ofComponents
-      (fun V ↦ F.obj.mapIso (eqToIso (by rw [actionHom_eq_id ρ (hρ g)]; rfl)))
-      fun _ ↦ by
-        simp only [Functor.mapIso_hom, eqToIso.hom, ← Functor.map_comp]
-        exact (F.obj.map_comp _ _).symm.trans (congrArg F.obj.map (Subsingleton.elim _ _)))
+      (fun V ↦ F.obj.mapIso (eqToIso (congrArg op (map_actionHom_obj_of_eq_one ρ (hρ g) V.unop))))
+      -- both sides are restrictions of `F`, along morphisms between the same two opens
+      fun _ ↦ (F.obj.map_comp _ _).symm.trans
+        ((congrArg F.obj.map (Subsingleton.elim _ _)).trans (F.obj.map_comp _ _)))
     (fun _ ↦ rfl) fun g h V ↦ by
       simp only [NatIso.ofComponents_hom_app, Functor.mapIso_hom, eqToIso.hom,
         ← Functor.map_comp]
@@ -521,11 +529,11 @@ theorem pushforwardAction_app (hp : ∀ g y, p (ρ g y) = p y) (g : G) (U : Open
     (e.pushforwardAction p hp g).app (op U) =
       (Sheaf.pushforwardObjObjIso p F U).hom ≫
         F.obj.map (eqToHom (congrArg op (map_actionHom_obj_map_obj p hp g U).symm)) ≫
-        (e.iso g).hom.app (op ((Opens.map p).obj U)) ≫ (Sheaf.pushforwardObjObjIso p F U).inv := by
-  dsimp only [pushforwardAction, Sheaf.pushforward_obj_val]
-  simp only [NatTrans.comp_app, Presheaf.pushforwardEq_hom_app, Presheaf.Pushforward.comp_hom_app]
-  -- `pushforwardObjObjIso` is the identity, and the sides differ by `unop (op _)` and identities
-  rfl
+        (e.iso g).hom.app (op ((Opens.map p).obj U)) ≫ (Sheaf.pushforwardObjObjIso p F U).inv :=
+  -- `pushforwardObjObjIso` and `Pushforward.comp` are identities, and the sides differ by
+  -- `unop (op _)`; a term, since `pushforwardAction` unfolds only to a morphism of presheaves,
+  -- whose sources and targets are those of the sheaf `p_* F` only after unfolding
+  (congrArg (· ≫ _) (Presheaf.pushforwardEq_hom_app _ _ _)).trans rfl
 
 /-- The unit of `G` acts on `p_* F` as the identity. -/
 @[simp]
@@ -618,7 +626,8 @@ def invariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
 def isLimitInvariantPushforwardCone (hp : ∀ g y, p (ρ g y) = p y) :
     Limits.IsLimit (e.invariantPushforwardCone p hp) :=
   -- the two cones have the same point and the same legs, by definition
-  (Sheaf.isLimitFixedPointsCone _).ofIsoLimit (Limits.Cone.ext (Iso.refl _))
+  (Sheaf.isLimitFixedPointsCone _).ofIsoLimit
+    (Limits.Cone.ext (Iso.refl _) fun _ ↦ (Category.id_comp _).symm)
 
 /-- The lift of a cone `s` to the sheaf of invariant sections, followed by the inclusion into
 `p_* F`, is the leg of `s`. -/
@@ -957,11 +966,12 @@ theorem twist_trivial_iso_hom_app_comp (e : EquivariantStructure ρ F) (g : G) (
       (Sheaf.sheafComposeIhomUnitIso F).hom.hom.app (op ((Opens.map (actionHom ρ g)).obj V)) ≫
         (e.iso g).hom.app (op V) := by
   ext φ
-  have h := congrArg (fun f ↦ f 1)
-    (e.twist_iso_hom_app_apply (Representation.trivial k G k) g V φ)
-  simp only [Representation.trivial_apply, LinearMap.comp_apply] at h
-  rw [ModuleCat.comp_apply, ModuleCat.comp_apply, Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply,
-    Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply, h]
+  -- a term: a section of `Hom(k, F)` is a linear map out of `k` only after unfolding, so the
+  -- goals that `rw` would produce do not typecheck without it
+  exact (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).trans
+    ((congrArg (fun f ↦ f 1) (e.twist_iso_hom_app_apply _ g V φ)).trans
+      (congrArg ((e.iso g).hom.app (op V))
+        (Sheaf.sheafComposeIhomUnitIso_hom_hom_app_apply _ _ _).symm))
 
 end Twist
 
