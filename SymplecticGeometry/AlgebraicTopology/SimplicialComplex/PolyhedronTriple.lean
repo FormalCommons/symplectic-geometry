@@ -7,6 +7,9 @@ module
 
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.PairHomology
 public import TauCeti.AlgebraicTopology.Singular.Triple
+import SymplecticGeometry.AlgebraicTopology.Cellular.SubcomplexTriple
+import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.PairConnecting
+import TauCeti.AlgebraicTopology.Cellular.Naturality
 
 /-!
 # The triple of polyhedra and its connecting morphism
@@ -31,6 +34,22 @@ particular through `N' = ⊥`, whose polyhedron is empty: it is the connecting m
 Tau Ceti's `TauCeti.TopTriple.singularHomologyδ_comp_singularHomologyMap_totalToOuter`, with that
 map of pairs written as `AbstractSimplicialComplex.realizationPolyhedronPairMap` of the identity.
 
+For `L ≤ M` and the triple `|⊥| ⊆ |L| ⊆ |M|`, whose last term is empty, the file also shows that
+the identification `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` carries the
+connecting morphism of the short exact sequence `C(L) ⟶ C(M) ⟶ C(M, L)` of ordered chains, followed
+by the quotient map onto `C(L, ⊥)`, to the connecting morphism of that triple. The proof goes
+through cellular homology: the polyhedron of `L` is a subcomplex of the polyhedron of `M`, whose
+CW structure relative to it is the one that defines the identification for `(M, L)`. The cellular
+identifications carry the simplicial connecting morphism to the cellular one
+(`TauCeti.realizationSubcomplexOfLE_δ_comp_homologyMap`), the cellular–singular comparison
+carries that to the connecting morphism of the triple
+(`Topology.RelCWComplex.Subcomplex.cellularSingularHomologyIso_hom_comp_singularHomologyδ`), and
+the comparison for `(L, ⊥)` through the quotient map is the absolute comparison for the polyhedron
+of `L`
+(`TauCeti.homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom`), up to
+the change between its two CW structures, as a subcomplex of `|K|` and of the polyhedron of `M`,
+which Tau Ceti's `TauCeti.cellularSingularHomologyIso_hom_naturality` handles.
+
 ## Main definitions
 
 * `AbstractSimplicialComplex.realizationPolyhedronTriple K hNL hLM`: the triple of polyhedra
@@ -45,12 +64,17 @@ map of pairs written as `AbstractSimplicialComplex.realizationPolyhedronPairMap`
 * `AbstractSimplicialComplex.realizationPolyhedronPairMap_id_eq_totalToOuter`: the map of pairs
   of polyhedra `(|L|, |N'|) ⟶ (|L|, |N|)` of the identity is Tau Ceti's map from the total pair to
   the outer pair of the triple of polyhedra `|N'| ⊆ |N| ⊆ |L|`.
+* `TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHomologyδ`:
+  for `L ≤ M`, the simplicial connecting morphism of `C(L) ⟶ C(M) ⟶ C(M, L)`, followed by the
+  quotient map onto `C(L, ⊥)` and the identification for `(L, ⊥)`, is the identification for
+  `(M, L)` followed by the connecting morphism of the triple of polyhedra `(|M|, |L|, |⊥|)`.
 
 ## References
 
 * [A. Hatcher, *Algebraic Topology*][Hatcher2002]
   ([free copy](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf)), §2.1, the long exact sequence of
-  a triple.
+  a triple; Theorem 2.27 (simplicial and singular homology of pairs agree) and Theorem 2.35
+  (cellular and singular homology agree), with their long exact sequences.
 * [S. Eilenberg and N. Steenrod, *Foundations of Algebraic Topology*][EilenbergSteenrod1952],
   Chapter I, the exact sequence of a triple.
 -/
@@ -114,6 +138,112 @@ theorem realizationPolyhedronTriple_singularHomologyδ_comp_singularHomologyMap 
   exact TopTriple.singularHomologyδ_comp_singularHomologyMap_totalToOuter R
     (fun _ hx ↦ hN'N hx) (fun _ hx ↦ hNL hx) (fun _ hx ↦ hLM hx) n m hm
 
+
 end AbstractSimplicialComplex
+
+namespace TauCeti
+
+open _root_.AbstractSimplicialComplex Topology
+
+variable {ι : Type u} [LinearOrder ι] (K : _root_.AbstractSimplicialComplex ι)
+  (R : Type u) [Ring R] {L M : PreAbstractSimplicialComplex ι} (h : L ≤ M)
+
+/-- **The relative simplicial–singular comparison commutes with the connecting morphism of a
+pair.** For `L ≤ M`, the connecting morphism `Hₙ₊₁(C(M, L)) ⟶ Hₙ(C(L))` of the short exact
+sequence `C(L) ⟶ C(M) ⟶ C(M, L)` of ordered chains, followed by the homology map of the quotient
+map `C(L) ⟶ C(L, ⊥)` and by the identification
+`TauCeti.relativeOrderedSimplicialHomologyIsoSingularHomology` for `(L, ⊥)`, is the
+identification for `(M, L)` followed by the connecting morphism `Hₙ₊₁(|M|, |L|) ⟶ Hₙ(|L|, |⊥|)`
+of the triple of polyhedra `|⊥| ⊆ |L| ⊆ |M|`. The polyhedron of `⊥` is empty, so the target is
+the singular homology of the polyhedron of `L`. -/
+@[reassoc]
+theorem relativeOrderedSimplicialHomologyIsoSingularHomology_hom_comp_singularHomologyδ
+    (n : ℕ) :
+    (relativeOrderedSimplicialChainComplexShortComplex_shortExact (K := K) R h).δ (n + 1) n rfl ≫
+        HomologicalComplex.homologyMap (relativeOrderedSimplicialChainComplexπ (K := K) R L ⊥) n ≫
+        (relativeOrderedSimplicialHomologyIsoSingularHomology K R (bot_le : ⊥ ≤ L) n).hom =
+      (relativeOrderedSimplicialHomologyIsoSingularHomology K R h (n + 1)).hom ≫
+        (realizationPolyhedronTriple K bot_le h).singularHomologyδ (ModuleCat.of R R) (n + 1) n
+          rfl := by
+  let := realizationCWComplex K
+  -- The polyhedron of `L` as a subcomplex of the polyhedron of `M`, with its absolute structure;
+  -- the structure on the polyhedron of `M` relative to it is `realizationSubcomplexRelCWComplex`.
+  set E := realizationSubcomplexOfLE K h
+  -- The simplicial connecting morphism is the cellular one of `E ⊆ |M|`, transported.
+  have h1 : (relativeOrderedSimplicialChainComplexShortComplex_shortExact (K := K) R h).δ
+        (n + 1) n rfl ≫
+        HomologicalComplex.homologyMap (cellularChainComplexRealizationSubcomplexIso K R L).inv n =
+      HomologicalComplex.homologyMap (cellularChainComplexRealizationPairIso K R h).inv (n + 1) ≫
+        (E.shortExact_cellularChainComplexShortComplex (ModuleCat.of R R)).δ (n + 1) n rfl ≫
+        HomologicalComplex.homologyMap
+          (cellularChainComplexRealizationSubcomplexOfLEIso K h (ModuleCat.of R R)).hom n := by
+    have hδ := realizationSubcomplexOfLE_δ_comp_homologyMap K h R n =≫
+      HomologicalComplex.homologyMap (cellularChainComplexRealizationSubcomplexIso K R L).inv n
+    simp only [Category.assoc, ← HomologicalComplex.homologyMap_comp, Iso.hom_inv_id,
+      Category.comp_id] at hδ
+    rw [← cancel_epi (HomologicalComplex.homologyMap
+      (cellularChainComplexRealizationPairIso K R h).hom (n + 1))]
+    simp only [← HomologicalComplex.homologyMap_comp_assoc, Iso.hom_inv_id,
+      HomologicalComplex.homologyMap_id, Category.id_comp]
+    exact hδ.symm
+  -- The comparison for the absolute structure on `|L|` is that for `E`, through the identity,
+  -- which is cellular between the two structures.
+  have h2 := cellularSingularHomologyIso_hom_naturality (E : Set (Realization K))
+    (realizationSubcomplex K L : Set (Realization K))
+    (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h) (ModuleCat.of R R) n
+  have hsE : (RelCWComplex.skeletonLT (E : Set (Realization K)) 0 : Set (Realization K)) =
+      {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+    RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
+  have hsL : (RelCWComplex.skeletonLT (realizationSubcomplex K L : Set (Realization K)) 0 :
+      Set (Realization K)) = {x | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)} :=
+    RelCWComplex.skeletonLT_zero_eq_base.trans (by ext x; simp)
+  have h3 := TopPair.singularHomologyMap_comp_eqToHom_of_eq (R := ModuleCat.of R R)
+    hsE ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)) hsL
+    (coe_realizationSubcomplex (K := K) L)
+    (complexBasePairMap _ _
+      (isCellular_inclusion_realizationSubcomplexOfLE_realizationSubcomplex K h))
+    (𝟙 (realizationPolyhedronPair K (bot_le : ⊥ ≤ L))) (fun _ ↦ by
+      simp only [complexBasePairMap_fst, TopPair.Hom.fst_id, ConcreteCategory.id_apply,
+        TopCat.hom_ofHom]
+      exact ContinuousMap.inclusion_apply_coe _ _) n
+  rw [TopPair.singularHomologyMap_id, Category.comp_id] at h3
+  -- The cellular connecting morphism of `E ⊆ |M|` and the connecting morphism of the triple
+  -- `(|M|, E, ∅)`, which is the triple of polyhedra written with other sets.
+  have h4 := E.cellularSingularHomologyIso_hom_comp_singularHomologyδ (ModuleCat.of R R) n
+  have hpE := congrArg (TopPair.singularHomology · (ModuleCat.of R R) n)
+    (TopPair.ofInclusion_congr (X := TopCat.of (Realization K))
+      (RelCWComplex.skeletonLT (E : Set (Realization K)) 0).subset_complex E.base_subset
+      (RelCWComplex.skeletonLT_zero_eq_base (C := (E : Set (Realization K)))) rfl)
+  have hpL := congrArg (TopPair.singularHomology · (ModuleCat.of R R) n)
+    (TopPair.ofInclusion_congr (X := TopCat.of (Realization K))
+      (s' := {x : Realization K | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)})
+      (t' := {x | x.val.support ∈ L}) E.base_subset (fun _ hx ↦ (bot_le : ⊥ ≤ L) hx)
+      (by ext x; simp) ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L)))
+  have h5 := TopTriple.singularHomologyδ_ofInclusions_congr (Y := TopCat.of (Realization K))
+    (s' := {x : Realization K | x.val.support ∈ (⊥ : PreAbstractSimplicialComplex ι)})
+    (t' := {x | x.val.support ∈ L}) (x' := {x | x.val.support ∈ M})
+    (ModuleCat.of R R) E.base_subset E.subset_complex (fun _ hx ↦ (bot_le : ⊥ ≤ L) hx)
+    (fun _ hx ↦ h hx) (by ext x; simp)
+    ((coe_realizationSubcomplexOfLE K h).trans (coe_realizationSubcomplex L))
+    (coe_realizationSubcomplex (K := K) M) n hpL rfl
+  rw [homologyMap_π_bot_comp_relativeOrderedSimplicialHomologyIsoSingularHomology_hom,
+    reassoc_of% h1, cellularChainComplexRealizationSubcomplexOfLEIso_hom]
+  -- The source of `homologyMap` and the target of the cellular connecting morphism are the same
+  -- object written differently, so `rw` cannot reassociate here; the steps below are
+  -- whiskerings of `h2`, …, `h5`.
+  refine (_ ≫= Category.assoc _ _ _).trans ?_
+  refine (_ ≫= _ ≫= (reassoc_of% h2) _).trans ?_
+  refine (_ ≫= _ ≫= _ ≫= h3).trans ?_
+  refine (_ ≫= _ ≫= _ ≫= (eqToHom_trans hpE hpL).symm).trans ?_
+  refine (_ ≫= (reassoc_of% h4) _).trans ?_
+  refine (_ ≫= _ ≫= _ ≫= h5).trans ?_
+  rw [relativeOrderedSimplicialHomologyIsoSingularHomology_hom]
+  simp only [eqToHom_refl, Category.comp_id, eqToHom_trans_assoc, Category.assoc]
+  -- The two sides differ only in the proofs inside `eqToHom`, in writing the relative structure
+  -- `realizationSubcomplexRelCWComplex K h` as `E.relCWComplex`, which is its definition, and in
+  -- writing the triple of polyhedra as the triple of sets that it abbreviates.
+  rfl
+
+end TauCeti
 
 end
