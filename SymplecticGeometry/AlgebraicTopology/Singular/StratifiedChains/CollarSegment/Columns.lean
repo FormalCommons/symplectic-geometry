@@ -263,8 +263,7 @@ theorem segmentColumnZeroIso_hom_comp_map_ofSubsetMap (h : TauCeti.IsCellLike σ
     closedStratumColumnZeroIso_hom, stratifiedChainsAlongColumnHom_def, biproduct.map_π_assoc,
     stratumChainsAlongHom_def, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
   congr 2
-  rw [TopPair.inclusionToCompl_comp_ofSubsetMap (singleton_subset_iff.2
-    (c.closedStratumPoint_mem_preimage_val_segment p)),
+  rw [TopPair.inclusionToCompl_comp_ofSubsetMap,
     ← TopPair.inclusionToCompl_eq_restrictPreimagePairMap ((Iic t).restrictPreimage σ),
     stratumPairAlongMap_comp_inclusionToCompl]
 

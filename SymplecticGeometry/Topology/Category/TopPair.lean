@@ -391,7 +391,7 @@ theorem inclusionToCompl_fst (hA : B ∩ A ⊆ K) :
     TopCat.ofHom_id]
   exact Category.id_comp _
 
-@[simp]
+/-- The map of ambient spaces of `inclusionToCompl` sends a point of `B` to itself in `M`. -/
 theorem inclusionToCompl_fst_apply (hA : B ∩ A ⊆ K) (x : B) :
     Hom.fst (inclusionToCompl hA) x = x.val := by
   rw [inclusionToCompl_fst, TopCat.ofHom_apply, ContinuousMap.subtypeVal_apply]
@@ -412,12 +412,13 @@ theorem inclusionToCompl_eq_restrictPreimagePairMap {Y : Type*} (π : M → Y) (
       TopCat.restrictPreimagePairMap (X := TopCat.of M) π (Aᶜ : Set M) S :=
   (eq_inclusionToCompl _ _ (TopCat.restrictPreimagePairMap_fst _ _ _)).symm
 
-/-- For `A' ⊆ A`, the inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)` followed by the inclusion
-`(M, M ∖ A) ⟶ (M, M ∖ A')` is the inclusion `(B, B ∖ K) ⟶ (M, M ∖ A')`. -/
+/-- For `M ∖ A ⊆ M ∖ A'`, the inclusion of pairs `(B, B ∖ K) ⟶ (M, M ∖ A)` followed by the
+inclusion `(M, M ∖ A) ⟶ (M, M ∖ A')` is the inclusion `(B, B ∖ K) ⟶ (M, M ∖ A')`. -/
 @[reassoc (attr := simp)]
-theorem inclusionToCompl_comp_ofSubsetMap {A' : Set M} (hA'A : A' ⊆ A) (hA : B ∩ A ⊆ K) :
-    inclusionToCompl hA ≫ ofSubsetMap (𝟙 (TopCat.of M)) (compl_subset_compl.2 hA'A) =
-      inclusionToCompl ((inter_subset_inter_right _ hA'A).trans hA) :=
+theorem inclusionToCompl_comp_ofSubsetMap {A' : Set M} (hA : B ∩ A ⊆ K)
+    (h : (Aᶜ : Set (TopCat.of M)) ⊆ A'ᶜ) :
+    inclusionToCompl hA ≫ ofSubsetMap (𝟙 (TopCat.of M)) h =
+      inclusionToCompl ((inter_subset_inter_right _ (compl_subset_compl.1 h)).trans hA) :=
   eq_inclusionToCompl _ _ (by
     rw [Hom.fst_comp, inclusionToCompl_fst]
     exact (congrArg (_ ≫ ·) (ofSubsetMap_fst _ _)).trans (Category.comp_id _))

@@ -110,7 +110,6 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_singleton :
     boundaryPointChainsMap_def, Category.assoc, Category.assoc, ← Functor.map_comp]
   congr 3
   rw [TopPair.inclusionToCompl_comp_ofSubsetMap, boundaryPointPairMap_def]
-  exact singleton_subset_iff.2 c.mem_segment
 
 /-- The map `closedStratumBoundaryToSegmentCompl`, to the relative chains of
 `(Y, Y \ c.segment)`, followed by the map to the relative chains of `(Y, Y \ {q})`, for the point
@@ -128,7 +127,6 @@ theorem closedStratumBoundaryToSegmentCompl_comp_map_collar_half :
   rw [closedStratumBoundaryToSegmentCompl_def, Category.assoc, Category.assoc, ← Functor.map_comp,
     TopPair.inclusionToCompl_comp_ofSubsetMap, TopPair.map_inclusionToCompl_eq_zero _ hq, comp_zero,
     comp_zero]
-  exact singleton_subset_iff.2 c.collar_half_mem_segment
 
 /-- On the chains of a stratum of codimension at least one of `M^{<t}`, the map
 `closedStratumBoundaryToSegmentCompl` vanishes. -/

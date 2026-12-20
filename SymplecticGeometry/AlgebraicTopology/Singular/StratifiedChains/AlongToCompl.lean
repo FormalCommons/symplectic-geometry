@@ -346,7 +346,7 @@ theorem stratifiedChainsAlongToCompl_comp_map_ofSubsetMap {A A' : Set M} (hA'A :
   · obtain rfl : n = j := by omega
     rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_zero, ← HomologicalComplex.comp_f,
-      stratumChainsAlongToPair_comp_map, TopPair.inclusionToCompl_comp_ofSubsetMap hA'A]
+      stratumChainsAlongToPair_comp_map, TopPair.inclusionToCompl_comp_ofSubsetMap]
   · rw [HomologicalComplex.comp_f, stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ_assoc,
       stratifiedChainsAlongι_stratifiedChainsAlongToCompl_f_succ, zero_comp]
 
