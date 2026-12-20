@@ -161,7 +161,12 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
     let P : Quiver.Path (DimStep.of dim (σ p)) (DimStep.of dim t) :=
       P₁.cons (DimStep.homMk (a := DimStep.of dim (t' : S)) (b := DimStep.of dim t) t'.property
         (by change dim t = dim (t' : S) + 1; have : dim (t' : S) = dim t - 1 := ht'; omega))
-    let ρ := stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p' R ⟨σ p, hlt⟩
+    -- The stratum of `p'` in `M^{<t}` is written `(Iio t).restrictPreimage σ p'`, as in the
+    -- induction hypothesis and in the step from `M` to `M^{<t}`, and its stratum in `S` is written
+    -- `σ p`, as in the statement: the type of `ρ` fixes both, so that `rw` matches the composites.
+    let ρ : stratumChains C ((Iio t).restrictPreimage σ) p' R ((Iio t).restrictPreimage σ p') ≅
+        stratumChains C σ p R (σ p) :=
+      stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p' R _
     refine ⟨t, htd, P, fun j ↦ (-1) ^ (n + j + 1) * ε' j,
       fun j m hm ↦ homologyMapIso ρ.symm j ≪≫ Φ' j (n + j) rfl ≪≫
         c.localHomologyIso R (n + j) ≪≫ eqToIso (by congr 1; omega),
@@ -183,24 +188,33 @@ theorem exists_stratifiedCycle (h : TauCeti.IsCellLike σ dim) {B : Set M}
         (he := L.isTopSignCompatible_coboundaryToTop t p'),
       ← closedStratumBoundaryToBoundaryPointChains_def p' L h,
       ← closedStratumBoundaryToBoundaryPointSingularChains_def p' L h, hcoef] at H
+    -- The coefficients on the right are written as in `H`. Its two sides agree once
+    -- `Set.restrictPreimage` is unfolded, so the last step is applied as a term.
     have hρ : homologyMap (((TopPair.singularChainComplexFunctor C).map
-          ((L.coboundaryPath P).hom ≫ e t htd)).app _) j ≫ homologyMap ρ.inv j =
-        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p' (L.line (σ p))
-          ⟨σ p, hlt⟩).inv j ≫ homologyMap (((TopPair.singularChainComplexFunctor C).map
+          ((L.coboundaryPath P).hom ≫ e t htd)).app (stratumPairAlong σ (fun _ ↦ {p}) (σ p))) j ≫
+          homologyMap ρ.inv j =
+        homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p'
+          (L.line ((Iio t).restrictPreimage σ p')) ((Iio t).restrictPreimage σ p')).inv j ≫
+          homologyMap (((TopPair.singularChainComplexFunctor C).map
+            (X := (L.restrictPreimage (Iio t)).line
+              (DimStep.of (fun s : Iio t ↦ dim s) ((Iio t).restrictPreimage σ p')).stratum)
             ((L.coboundaryPath P).hom ≫ e t htd)).app _) j := by
-      rw [← homologyMap_comp, ← homologyMap_comp,
-        stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app]
+      rw [← homologyMap_comp, ← homologyMap_comp]
+      exact congrArg (homologyMap · j)
+        (stratumChainsRestrictPreimageIso_inv_comp_singularChainComplexFunctor_map_app
+          (IsLowerSet.Iio t) p' ((Iio t).restrictPreimage σ p')
+          ((L.coboundaryPath P).hom ≫ e t htd)).symm
     rw [← stratifiedChainsToPointComplSingularChains_def (h := h) (hM := hM) (he := he),
       c.stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPointComplSingularChains
         p' L h hM hpB htd e he (i := n) (by change (n : ℤ) + 1 = dim t - dim (σ p); omega) j]
-    -- The two sides write the stratum of `p` in `M^{<t}` as `⟨σ p, _⟩` and as
-    -- `(Iio t).restrictPreimage σ p'`, which agree only by unfolding `Set.restrictPreimage`; so
-    -- `rw` cannot match the composites: they are rewritten by `erw`, and the two sides then agree
-    -- up to that unfolding (`rfl`).
-    erw [reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul, Iso.trans_hom,
-      homologyMapIso_hom, Iso.symm_hom, reassoc_of% hρ, Iso.trans_hom, Iso.trans_hom, eqToIso_refl,
-      Iso.refl_hom, Category.comp_id, Category.assoc]
-    rfl
+    rw [reassoc_of% H, Preadditive.zsmul_comp, Preadditive.comp_zsmul, smul_smul]
+    beta_reduce
+    rw [Iso.trans_hom, homologyMapIso_hom, Iso.symm_hom, reassoc_of% hρ, Iso.trans_hom,
+      Iso.trans_hom, eqToIso_refl, Iso.refl_hom, Category.comp_id]
+    -- The coefficients of `H` are typed only up to unfolding `Set.restrictPreimage`, so `rw` and
+    -- `simp` cannot reassociate the composites that contain them: this is done as a term.
+    exact congrArg (_ • ·) ((congrArg (_ ≫ ·) (Category.assoc _ _ _)).trans
+      (Category.assoc _ _ _).symm)
 
 variable {p R}
 

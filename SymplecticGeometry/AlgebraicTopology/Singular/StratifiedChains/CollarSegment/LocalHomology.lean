@@ -173,8 +173,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_homologyMap_stratifiedChainsToPoint
         homologyMap (stratifiedChainsToPointComplSingularChains (p : M) L d h hMd hpB e he)
           (i + j + 1) =
       ((-1 : ℤ) ^ (i + j + 1)) •
-        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
-            ⟨σ p, p.property⟩).inv j ≫
+        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p
+            (L.line ((Iio t).restrictPreimage σ p)) ((Iio t).restrictPreimage σ p)).inv j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom ≫
