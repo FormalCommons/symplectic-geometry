@@ -9,7 +9,7 @@ public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Basic
 
 /-!
-# Erasing a member of a finset, and fibres of a function injective off one point
+# Erasing and inserting members of a finset, and fibres of a function injective off one point
 
 Supplements to `Mathlib/Data/Finset/Card.lean`.
 
