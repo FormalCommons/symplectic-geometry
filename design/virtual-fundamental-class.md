@@ -549,9 +549,9 @@ lines; the issues may move a declaration to the file of its topic.
    #18613 and #18615.
 5. `AlgebraicTopology/Singular/LocalHomology/Boundary/OrientationSheaf.lean`:
    `orientationSheafRelativeConeIso : orientationSheaf k M I ≅ 𝒢`, the
-   inverse of the isomorphism of step 4 at $N=\partial M$ under step 2,
-   where $W$ is all of `M`, read through the restriction to the top open
-   set. Its stalk maps are those of step 4: at interior points those of
+   inverse of the comparison map of step 4 at $N=\partial M$ under step 2,
+   which is an isomorphism since $W$ is all of `M`. Its stalk maps are
+   those of step 4: at interior points those of
    `relativeConeHomologyZeroSheafRestrictIso`, at boundary points those of
    #18615.
 6. Same file: `orientationSheafBoundaryMap`, the isomorphism of step 5
