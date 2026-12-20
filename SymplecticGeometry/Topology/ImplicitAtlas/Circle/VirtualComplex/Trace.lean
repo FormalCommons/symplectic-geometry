@@ -504,12 +504,9 @@ theorem comparison_globalTrace :
             (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤)).op ≫
         𝒜.globalTrace k hΓ d B := by
   -- The cocone of equivariant traces over the diagram of equivariant partial complexes at `⊤`.
-  let c : Cocone (𝒮.partialVirtualDiagram B k hΓ ⋙ (evaluation _ _).obj (op ⊤)) :=
-    Cocone.mk ((partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B))
-      { app x := 𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property
-        naturality _ _ _ :=
-          (𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _).trans
-            (Category.comp_id _).symm }
+  let c := TopCat.KPresheaf.intervalDiagramCocone (D := 𝒮.partialVirtualDiagram B k hΓ) (op ⊤)
+    (fun x ↦ 𝒮.partialVirtualTrace k hΓ x.unop.fst.val x.unop.snd.property)
+    fun _ _ _ ↦ 𝒮.partialVirtualComplexArrow_app_comp_partialVirtualTrace k hΓ _ _ _ _
   let h : (⊤ : Compacts (TopCat.of X)) ⟶ Compacts.properPreimage
       (TopCat.isProperMap_orbitRelQuotientMk Circle X) ⊤ := homOfLE le_top
   -- Tau Ceti's traces, precomposed with the restriction from the preimage of `⊤` to Tau Ceti's
@@ -554,18 +551,12 @@ theorem comparison_globalTrace :
     -- naturality in the compact set is matched with the goal by unification instead.
     exact (TopCat.KPresheaf.intervalDiagramTotal_map_intervalDiagramTotalDesc _ _ _ _ _
       h.op).trans (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..)
-  -- The equivariant global trace is the map induced by `c` in chain degrees.
-  have hG : 𝒮.globalTrace B k hΓ =
-      HomologicalComplex.extendMap (IntervalDiagram.totalDesc
-          (((ComplexShape.embeddingUpIntLE
-            (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)).restrictionFunctor
-              (ModuleCat.{u} k)).mapCocone c))
-        (ComplexShape.embeddingUpIntLE (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1)) ≫
-      inv (c.pt.πStupidTrunc (ComplexShape.embeddingUpIntLE
-        (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ) + 1))) := by
-    exact (𝒮.globalTrace_def B k hΓ).trans
-      (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..)
-  refine (congrArg (· ≫ _) hG).trans ((Category.assoc _ _ _).trans (key.trans ?_))
+  -- The equivariant global trace is the map induced by `c` in chain degrees. Its family is typed
+  -- through the partial complexes, which are the values of the diagram only by definition, so
+  -- `rw` cannot unfold it; the steps are chained instead.
+  refine (congrArg (· ≫ _) ((𝒮.globalTrace_def B k hΓ).trans
+    (TopCat.KPresheaf.intervalDiagramTotalDesc_def ..))).trans
+      ((Category.assoc _ _ _).trans (key.trans ?_))
   refine Eq.trans ?_ (congrArg (· ≫ _) (𝒮.comparison_app B k hΓ (op ⊤))).symm
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
   refine Eq.trans ?_ (congrArg (fun t ↦ _ ≫ _ ≫ t) hT).symm

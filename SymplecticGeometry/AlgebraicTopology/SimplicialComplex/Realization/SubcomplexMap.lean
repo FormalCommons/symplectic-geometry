@@ -85,20 +85,19 @@ def realizationSubcomplexMap (hM : M.map f ≤ M') :
   letI := realizationCWComplex K
   letI := realizationCWComplex K'
   TopCat.ofHom <|
-    (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K') M').ge).comp <|
-      (f.polyhedronMap hM).comp
-        (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K) M).le)
+    (realizationSubcomplexHomeomorph K' M').symm.toContinuousMap.comp <|
+      (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph K M).toContinuousMap
 
 /-- The restricted map `realizationSubcomplexMap f hM` is the map of polyhedra
-`f.polyhedronMap hM`, read through the equalities of the carriers of the subcomplexes with the
-sets of points whose support lies in `M` and in `M'`. -/
+`f.polyhedronMap hM`, conjugated by the homeomorphisms `realizationSubcomplexHomeomorph` of the
+carriers of the subcomplexes with the subtypes of points whose support lies in `M` and in
+`M'`. -/
 theorem realizationSubcomplexMap_def (hM : M.map f ≤ M') :
     letI := realizationCWComplex K
     letI := realizationCWComplex K'
     realizationSubcomplexMap f hM = TopCat.ofHom
-      ((ContinuousMap.inclusion (coe_realizationSubcomplex (K := K') M').ge).comp <|
-        (f.polyhedronMap hM).comp
-          (ContinuousMap.inclusion (coe_realizationSubcomplex (K := K) M).le)) :=
+      ((realizationSubcomplexHomeomorph K' M').symm.toContinuousMap.comp <|
+        (f.polyhedronMap hM).comp (realizationSubcomplexHomeomorph K M).toContinuousMap) :=
   (rfl)
 
 /-- The restricted map `realizationSubcomplexMap f hM` sends a point of the polyhedron of `M` to
@@ -108,10 +107,7 @@ theorem coe_realizationSubcomplexMap_apply (hM : M.map f ≤ M')
     letI := realizationCWComplex K
     letI := realizationCWComplex K'
     (realizationSubcomplexMap f hM x : Realization K') = f.realizationMap x := by
-  rw [realizationSubcomplexMap_def, TopCat.ofHom_apply, ContinuousMap.comp_apply,
-    ContinuousMap.comp_apply, ContinuousMap.inclusion_apply_coe,
-    PreAbstractSimplicialComplex.SimplicialMap.coe_polyhedronMap_apply,
-    ContinuousMap.inclusion_apply_coe]
+  simp [realizationSubcomplexMap_def]
 
 /-- The restricted map `realizationSubcomplexMap f hM` followed by the inclusion of the polyhedron
 of `M'` into `|K'|` is the inclusion of the polyhedron of `M` into `|K|` followed by the
