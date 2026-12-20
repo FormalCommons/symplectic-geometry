@@ -40,6 +40,8 @@ chart of the maximal atlas.
   subset of `M`.
 * `ModelWithCorners.interiorUnionInteriorOpens_inter_boundary_subset`: the open set
   `I.interiorUnionInteriorOpens M N` meets the boundary of `M` inside `N`.
+* `ModelWithCorners.interiorUnionInteriorOpens_boundary`: for `N = ∂M` that open set is all of
+  `M`.
 * `ModelWithCorners.isOpenEmbedding_subtypeVal_interior`: for a finite-dimensional model, the
   inclusion of the interior is an open embedding.
 * `ModelWithCorners.BoundarylessManifold.interior`: the interior of `M`, as an open subset, has no
@@ -217,6 +219,16 @@ variable (I M) in
 theorem interiorOpens_le_interiorUnionInteriorOpens (N : Set M) :
     I.interiorOpens M ≤ I.interiorUnionInteriorOpens M N :=
   fun _ ↦ Or.inl
+
+variable (I M) in
+/-- For `N = ∂M`, the open set `I.interiorUnionInteriorOpens M N` is all of `M`: every point is
+an interior point or a boundary point. -/
+@[simp]
+theorem interiorUnionInteriorOpens_boundary : I.interiorUnionInteriorOpens M (I.boundary M) = ⊤ :=
+  top_unique fun x _ ↦ by
+    rcases (I.interior_union_boundary_eq_univ (M := M)).symm ▸ mem_univ x with h | h
+    · exact Or.inl h
+    · exact Or.inr ⟨⟨x, h⟩, by simp, rfl⟩
 
 /-- Two models on finite-dimensional spaces that give `M` the same interior give it the same
 boundary, its complement. -/

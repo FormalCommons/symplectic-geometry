@@ -387,8 +387,7 @@ theorem isPseudomanifold_simplex (hV : V.card = k + 1) : (simplex V).IsPseudoman
     refine ⟨single e 1, fun σ => ?_, fun τ hτ => ?_⟩
     · have hσ : σ = e := by
         refine AbstractSimplicialComplex.RealizationCell.ext ?_
-        have h := mem_of_mem_addSingletons_of_one_lt_card σ.val.property
-          (by rw [σ.property]; omega)
+        have h := val_val_mem_of_realizationCell_addSingletons σ
         exact Finset.eq_of_subset_of_card_le (mem_simplex.mp h).2 (by
           rw [σ.property]; exact hV.le)
       simp [hσ]
