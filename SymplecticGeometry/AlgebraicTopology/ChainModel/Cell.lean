@@ -275,10 +275,12 @@ def face (s : X.Idx) : PLCell.{u} where
   dim t := X.dim t
   isPseudomanifold t :=
     (PreAbstractSimplicialComplex.isPseudomanifold_restrict_iff
-      (X.mem_vertices_subcomplex_of_le t.property)).mpr (X.isPseudomanifold t)
+      (PreAbstractSimplicialComplex.vertices_mono (X.subcomplex_mono t.property))).mpr
+      (X.isPseudomanifold t)
   mem_pseudomanifoldBoundary_iff t σ :=
     (SetLike.ext_iff.mp (PreAbstractSimplicialComplex.pseudomanifoldBoundary_restrict
-      (k := X.dim t) (X.mem_vertices_subcomplex_of_le t.property)) σ).trans <|
+      (k := X.dim t) (PreAbstractSimplicialComplex.vertices_mono (X.subcomplex_mono t.property)))
+      σ).trans <|
       (PreAbstractSimplicialComplex.mem_restrict_iff_map _ _ σ).trans <|
       (X.mem_pseudomanifoldBoundary_iff t _).trans
         ⟨fun ⟨u, hu, hσ⟩ => ⟨⟨u, hu.le.trans t.property⟩, Subtype.mk_lt_mk.mpr hu,

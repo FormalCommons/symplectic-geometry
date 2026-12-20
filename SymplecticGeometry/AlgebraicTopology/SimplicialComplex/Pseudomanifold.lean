@@ -309,12 +309,12 @@ theorem reflTransGen_facetAdj_map_image_iff (hf : Function.Injective f) {σ σ' 
 
 /-- If `S` contains every vertex of `K`, the boundary subcomplex of `K.restrict S` is the
 restriction of that of `K`. -/
-theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : ∀ v, {v} ∈ K → v ∈ S) :
+theorem pseudomanifoldBoundary_restrict {S : Set ι} (hS : K.vertices ⊆ S) :
     (K.restrict S).pseudomanifoldBoundary k = (K.pseudomanifoldBoundary k).restrict S := by
   classical
   rw [← restrict_map_val ((K.restrict S).pseudomanifoldBoundary k),
     ← pseudomanifoldBoundary_map Subtype.val_injective,
-    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
 
 end Map
 
@@ -461,10 +461,10 @@ theorem isPseudomanifold_zero_iff : K.IsPseudomanifold 0 ↔ ∃ v, K = simplex 
 variable {K} in
 /-- A pseudomanifold of dimension `0` has finitely many vertices. -/
 theorem IsPseudomanifold.finite_vertices_of_zero (h : K.IsPseudomanifold 0) :
-    {v | {v} ∈ K}.Finite := by
+    K.vertices.Finite := by
   obtain ⟨w, rfl⟩ := isPseudomanifold_zero_iff.mp h
   refine (Set.finite_singleton w).subset fun v hv => ?_
-  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp hv).2
+  exact Finset.singleton_subset_singleton.mp (mem_simplex.mp (mem_vertices.mp hv)).2
 
 end Simplex
 
@@ -554,10 +554,10 @@ variable {K k} {S : Set ι}
 
 /-- If `S` contains every vertex of `K`, then `K.restrict S`, with the order of `S` induced from
 `ι`, is a pseudomanifold of dimension `k` exactly when `K` is. -/
-theorem isPseudomanifold_restrict_iff (hS : ∀ v, {v} ∈ K → v ∈ S) :
+theorem isPseudomanifold_restrict_iff (hS : K.vertices ⊆ S) :
     (K.restrict S).IsPseudomanifold k ↔ K.IsPseudomanifold k := by
   rw [← isPseudomanifold_map_iff Subtype.val_injective,
-    map_val_restrict fun τ hτ v hv => hS v (singleton_mem_of_mem hτ hv)]
+    map_val_restrict fun _ hτ => (coe_subset_vertices hτ).trans hS]
 
 end Restrict
 
