@@ -386,13 +386,13 @@ theorem orientationSheafBoundaryMap_germ (hn : Module.finrank ℝ E = n + 1) {D 
     hc z hDB hBσ U hσU
   refine (whisker_eq _ (whisker_eq _ (((Category.assoc _ _ _).trans
     (whisker_eq _ (Category.assoc _ _ _))).trans hA))).trans ?_
+  have hpB := hc.apply_half_notMem_of_inter_collarSegment_subset z hBσ
   have hb := ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M
   have hH := eqToHom_app_germ_relativeConeHomologyZeroIsoOfDisjoint k hb
     (isTameBoundarySubset_boundary (n := n) M)
     (isTameBoundarySubset_boundary_halfSpaceModelWithCorners M hf hn)
     (by congr 1) U (hσU (IsCollar.apply_half_mem_collarSegment c z))
-    (by rw [hb]; exact hc.apply_half_notMem_of_inter_collarSegment_subset z hBσ)
-    (hc.apply_half_notMem_of_inter_collarSegment_subset z hBσ)
+    (by rwa [hb]) hpB
   refine (whisker_eq _ ((reassoc_of% hH) _)).trans ?_
   have hG := orientationSheafRelativeConeIso_hom_app_comp_germ k hn
     (ContinuousLinearMap.interiorOpens_euclideanHalfSpaceChartedSpace hf hn M).symm U
