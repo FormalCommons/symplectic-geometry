@@ -18,16 +18,17 @@ source (`LinearMap.finrank_range_of_sup_range_eq_top`), both maps are injective
 the dimensions of the two ranges add up to at least `dim V`, while they are at most `dim A` and
 `dim B`, so all these inequalities are equalities; in particular `dim A + dim B = dim V`, and
 only the inequality needs to be assumed. No finiteness of `V` is assumed. The two
-ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`),
-and `f` followed by the quotient map is a linear equivalence of `A` with `V ⧸ range g`
-(`LinearMap.equivQuotientRangeOfSupRangeEqTop`); its inverse followed by `f` differs from the
-identity of `V` by a vector of the range of `g`
-(`LinearMap.apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem`).
+ranges are therefore complements of each other (`LinearMap.isCompl_range_of_sup_range_eq_top`).
 
 A subspace `P` with `range f ⊔ P = ⊤`, such as a complement of the range, is the case where `g`
 is the inclusion of `P`: if `A` is finite-dimensional and `dim A + dim P ≤ dim V`, then `f` is
-injective (`LinearMap.injective_of_codisjoint_range`). Here `P` need not be finite-dimensional:
-when `V` is not, its `finrank` is `0`, so `A` is zero.
+injective (`LinearMap.injective_of_codisjoint_range`), its range is a complement of `P`
+(`LinearMap.isCompl_range_of_codisjoint_range`), and `f` followed by the quotient map is a linear
+equivalence of `A` with `V ⧸ P` (`LinearMap.equivQuotientOfCodisjointRange`); its inverse followed
+by `f` differs from the identity of `V` by a vector of `P`
+(`LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem`). Here `P` need not be
+finite-dimensional: when `V` is not, its `finrank` is `0`, so `A` is zero. For a second linear map
+`g`, take `P = range g`.
 -/
 
 public section
@@ -89,36 +90,47 @@ theorem injective_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range
     have := finrank_range_add_finrank_ker f
     omega
 
-/-- If the ranges of `f : A → V` and `g : B → V` span `V` and `dim A + dim B ≤ dim V`, then `f`
-followed by the quotient map onto `V ⧸ range g` is bijective. -/
-theorem bijective_mkQ_comp_of_sup_range_eq_top (h : range f ⊔ range g = ⊤)
-    (hd : finrank K A + finrank K B ≤ finrank K V) : Function.Bijective ((range g).mkQ ∘ₗ f) := by
-  refine ⟨?_, ?_⟩
-  · rw [← ker_eq_bot, ker_comp, Submodule.ker_mkQ, eq_bot_iff]
-    intro a ha
-    have hf := (disjoint_range_of_sup_range_eq_top h hd).le_bot ⟨mem_range_self f a, ha⟩
-    exact (injective_of_sup_range_eq_top h hd).eq_iff' (map_zero f) |>.mp hf
-  · rw [← range_eq_top, range_comp, Submodule.map_mkQ_eq_top, sup_comm, h]
+/-- If `f : A → V` is a linear map out of a finite-dimensional space and `P` is a subspace with
+`range f ⊔ P = ⊤` and `dim A + dim P ≤ dim V`, then the range of `f` and `P` are complements of
+each other. -/
+theorem isCompl_range_of_codisjoint_range {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) : IsCompl (range f) P := by
+  by_cases hV : FiniteDimensional K V
+  · simpa using isCompl_range_of_sup_range_eq_top (g := P.subtype)
+      (by rw [Submodule.range_subtype]; exact h.eq_top) hd
+  · rw [finrank_of_not_finite hV] at hd
+    have hf : range f = ⊥ := by
+      rw [← Submodule.finrank_eq_zero]
+      have := finrank_range_le f
+      omega
+    exact ⟨hf ▸ disjoint_bot_left, h⟩
 
-/-- The linear equivalence `A ≃ V ⧸ range g` induced by `f : A → V`, when the ranges of `f` and
-`g : B → V` span `V` and `dim A + dim B ≤ dim V`. -/
-noncomputable def equivQuotientRangeOfSupRangeEqTop (h : range f ⊔ range g = ⊤)
-    (hd : finrank K A + finrank K B ≤ finrank K V) : A ≃ₗ[K] V ⧸ range g :=
-  .ofBijective _ (bijective_mkQ_comp_of_sup_range_eq_top h hd)
+/-- The linear equivalence `A ≃ V ⧸ P` induced by a linear map `f : A → V` out of a
+finite-dimensional space, when `range f ⊔ P = ⊤` and `dim A + dim P ≤ dim V`: `a` goes to the class
+of `f a`. -/
+noncomputable def equivQuotientOfCodisjointRange {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) : A ≃ₗ[K] V ⧸ P :=
+  (LinearEquiv.ofInjective f (injective_of_codisjoint_range h hd)).trans
+    (P.quotientEquivOfIsCompl (range f) (isCompl_range_of_codisjoint_range h hd).symm).symm
 
 @[simp]
-theorem equivQuotientRangeOfSupRangeEqTop_apply (h : range f ⊔ range g = ⊤)
-    (hd : finrank K A + finrank K B ≤ finrank K V) (a : A) :
-    equivQuotientRangeOfSupRangeEqTop h hd a = Submodule.Quotient.mk (f a) :=
+theorem equivQuotientOfCodisjointRange_apply {P : Submodule K V} (h : Codisjoint (range f) P)
+    (hd : finrank K A + finrank K P ≤ finrank K V) (a : A) :
+    equivQuotientOfCodisjointRange h hd a = Submodule.Quotient.mk (f a) :=
   (rfl)
 
-/-- The inverse of `LinearMap.equivQuotientRangeOfSupRangeEqTop`, followed by `f`, differs from
-the identity of `V` by a vector of the range of `g`. -/
-theorem apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem (h : range f ⊔ range g = ⊤)
-    (hd : finrank K A + finrank K B ≤ finrank K V) (v : V) :
-    f ((equivQuotientRangeOfSupRangeEqTop h hd).symm (Submodule.Quotient.mk v)) - v ∈
-      range g := by
-  rw [← Submodule.Quotient.eq, ← equivQuotientRangeOfSupRangeEqTop_apply h hd,
+@[simp]
+theorem equivQuotientOfCodisjointRange_symm_mk_apply {P : Submodule K V}
+    (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) (a : A) :
+    (equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk (f a)) = a := by
+  rw [LinearEquiv.symm_apply_eq, equivQuotientOfCodisjointRange_apply]
+
+/-- The inverse of `LinearMap.equivQuotientOfCodisjointRange`, followed by `f`, differs from the
+identity of `V` by a vector of `P`. -/
+theorem apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem {P : Submodule K V}
+    (h : Codisjoint (range f) P) (hd : finrank K A + finrank K P ≤ finrank K V) (v : V) :
+    f ((equivQuotientOfCodisjointRange h hd).symm (Submodule.Quotient.mk v)) - v ∈ P := by
+  rw [← Submodule.Quotient.eq, ← equivQuotientOfCodisjointRange_apply h hd,
     LinearEquiv.apply_symm_apply]
 
 end LinearMap

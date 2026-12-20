@@ -88,7 +88,7 @@ continuous maps of compact manifolds meeting in this way have finitely many coin
 For the same reason, at such a coincidence the real differential of `u`, followed by the quotient
 map, identifies the tangent space of the normalization with the tangent space of `M` modulo that
 of `D` (`SymplecticGeometry.StableMap.IsTransverse.mfderivEquivQuotient`, from
-`LinearMap.equivQuotientRangeOfSupRangeEqTop`).
+`LinearMap.equivQuotientOfCodisjointRange`).
 
 The structures `Jfam p` are not asked to be smooth in `p` or tamed by a symplectic form: nothing
 here uses it.
@@ -621,16 +621,27 @@ noncomputable def IsTransverse.mfderivEquivQuotient (h : IsTransverse m u D) {z 
     {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
     (hy : p.ι y = u z) :
     TangentSpace 𝓘(ℝ, ℂ) z ≃ₗ[ℝ] TangentSpace I (u z) ⧸ (mfderiv p.J I p.ι y).range :=
-  LinearMap.equivQuotientRangeOfSupRangeEqTop (h.range_mfderiv_sup_range_mfderiv z p hp y hy)
+  LinearMap.equivQuotientOfCodisjointRange
+    (codisjoint_iff.mpr (h.range_mfderiv_sup_range_mfderiv z p hp y hy))
     -- the tangent spaces for `I`, `𝓘(ℝ, ℂ)` and `p.J` are `E`, `ℂ` and `p.F` by definition
-    p.finrank_real_complex_add_finrank.le
+    ((Nat.add_le_add_left (LinearMap.finrank_range_le (mfderiv p.J I p.ι y).toLinearMap) _).trans
+      p.finrank_real_complex_add_finrank.le)
 
 @[simp]
 theorem IsTransverse.mfderivEquivQuotient_apply (h : IsTransverse m u D) {z : Σ i, X i}
     {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
     (hy : p.ι y = u z) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
     h.mfderivEquivQuotient hp hy v = Submodule.Quotient.mk (mfderiv 𝓘(ℝ, ℂ) I u z v) :=
-  LinearMap.equivQuotientRangeOfSupRangeEqTop_apply _ _ v
+  LinearMap.equivQuotientOfCodisjointRange_apply _ _ v
+
+/-- The inverse of the transversality isomorphism `IsTransverse.mfderivEquivQuotient` sends the
+class of `mfderiv u z v` back to `v`. -/
+@[simp]
+theorem IsTransverse.mfderivEquivQuotient_symm_mk_mfderiv (h : IsTransverse m u D)
+    {z : Σ i, X i} {p : Divisor.Parametrization I M} (hp : range p.ι = D.carrier) {y : p.N}
+    (hy : p.ι y = u z) (v : TangentSpace 𝓘(ℝ, ℂ) z) :
+    (h.mfderivEquivQuotient hp hy).symm (Submodule.Quotient.mk (mfderiv 𝓘(ℝ, ℂ) I u z v)) = v :=
+  LinearMap.equivQuotientOfCodisjointRange_symm_mk_apply _ _ v
 
 /-- The inverse of the transversality isomorphism `IsTransverse.mfderivEquivQuotient`, followed by
 the differential of `u` at `z`, differs from the identity of the tangent space of `M` at `u z` by
@@ -640,7 +651,7 @@ theorem IsTransverse.mfderiv_mfderivEquivQuotient_symm_mk_sub_mem_range
     (hp : range p.ι = D.carrier) {y : p.N} (hy : p.ι y = u z) (w : TangentSpace I (u z)) :
     mfderiv 𝓘(ℝ, ℂ) I u z ((h.mfderivEquivQuotient hp hy).symm (Submodule.Quotient.mk w)) - w ∈
       (mfderiv p.J I p.ι y).range :=
-  LinearMap.apply_equivQuotientRangeOfSupRangeEqTop_symm_mk_sub_mem _ _ w
+  LinearMap.apply_equivQuotientOfCodisjointRange_symm_mk_sub_mem _ _ w
 
 /-! ### Invariance under isomorphisms of curves -/
 
