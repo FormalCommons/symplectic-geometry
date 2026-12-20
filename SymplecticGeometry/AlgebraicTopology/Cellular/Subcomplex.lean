@@ -8,6 +8,8 @@ module
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import TauCeti.AlgebraicTopology.Cellular.Permutation
 public import TauCeti.CategoryTheory.Limits.Shapes.Products
+public import TauCeti.Topology.CWComplex.Classical.Subcomplex
+public import SymplecticGeometry.AlgebraicTopology.Cellular.Map
 
 /-!
 # Cellular chains of a subcomplex
@@ -24,6 +26,12 @@ and the cellular chain map of the inclusion is a monomorphism of chain complexes
 coefficients in a ring, the inclusion sends the basis vector of each cell of `E` to the basis
 vector of the same cell of `C`, and so is injective in each degree, with image spanned by the
 basis vectors of the cells of `E`.
+
+A subcomplex `G` of `E` with the same points as a subcomplex `F` of `C` gives this set two CW
+structures relative to `D`; the main example is Tau Ceti's `Topology.RelCWComplex.Subcomplex.ofLE`
+for `F ≤ E`. Both structures have the cells of `C` that lie in the set, with the characteristic
+maps of `C`, so the identity is cellular in both directions and induces an isomorphism of cellular
+chain complexes.
 
 ## Main results
 
@@ -44,6 +52,12 @@ basis vectors of the cells of `E`.
   monomorphism,
 * `Topology.RelCWComplex.Subcomplex.mono_cellularChainComplexMap_inclusion`: and its cellular
   chain map is a monomorphism.
+* `Topology.RelCWComplex.Subcomplex.isCellular_inclusion_le_of_coe_eq` and
+  `Topology.RelCWComplex.Subcomplex.isCellular_inclusion_ge_of_coe_eq`: for a subcomplex `G` of
+  `E` and a subcomplex `F` of `C` with the same points, the identity is cellular from `G` to `F`
+  and back.
+* `Topology.RelCWComplex.Subcomplex.cellularChainComplexIsoOfCoeEq`: hence the cellular chain
+  complexes of `G` and of `F` are isomorphic.
 
 ## References
 
@@ -156,5 +170,60 @@ theorem mono_cellularChainComplexMap_inclusion
   infer_instance
 
 end Abelian
+
+section CoeEq
+
+variable {E} {G : Subcomplex (E : Set X)} {F : Subcomplex C}
+
+/-- Let `G` be a subcomplex of a subcomplex `E` of `C`, and `F` a subcomplex of `C`, with the same
+points. Then the identity of this set, written as the inclusion of a set into an equal set, is
+cellular from the CW structure of `G` to that of `F`: both have the cells of `C` that lie in the
+set, with the characteristic maps of `C`. -/
+theorem isCellular_inclusion_le_of_coe_eq (hG : (G : Set X) = F) :
+    IsCellular (G : Set X) F (TopCat.ofHom (ContinuousMap.inclusion hG.le)) :=
+  isCellular_of_map_eq _ _ (fun _ hx ↦ hx) fun n i ↦ by
+    obtain ⟨x, hx⟩ := openCell_nonempty (C := C) n i.val.val
+    refine ⟨⟨i.val.val, (F.mem_I_iff_of_mem_openCell hx).2 ?_⟩, fun _ _ _ ↦ rfl⟩
+    rw [← SetLike.mem_coe, ← hG]
+    exact (G.mem_I_iff_of_mem_openCell (E.openCell_eq n i.val ▸ hx)).1 i.property
+
+/-- Let `G` be a subcomplex of a subcomplex `E` of `C`, and `F` a subcomplex of `C`, with the same
+points. Then the identity of this set, written as the inclusion of a set into an equal set, is
+cellular from the CW structure of `F` to that of `G`: both have the cells of `C` that lie in the
+set, with the characteristic maps of `C`. -/
+theorem isCellular_inclusion_ge_of_coe_eq (hG : (G : Set X) = F) :
+    IsCellular (F : Set X) G (TopCat.ofHom (ContinuousMap.inclusion hG.ge)) :=
+  isCellular_of_map_eq _ _ (fun _ hx ↦ hx) fun n i ↦ by
+    obtain ⟨x, hx⟩ := openCell_nonempty (C := C) n i.val
+    have hxG : x ∈ (G : Set X) := hG ▸ F.openCell_subset_of_mem i.property hx
+    let j : E.I n := ⟨i.val, (E.mem_I_iff_of_mem_openCell hx).2 (G.subset_complex hxG)⟩
+    exact ⟨⟨j, (G.mem_I_iff_of_mem_openCell (E.openCell_eq n j ▸ hx)).2 hxG⟩, fun _ _ _ ↦ rfl⟩
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A]
+
+/-- Let `G` be a subcomplex of a subcomplex `E` of `C`, and `F` a subcomplex of `C`, with the same
+points, for instance `G = Topology.RelCWComplex.Subcomplex.ofLE h` for `h : F ≤ E`. Then the
+cellular chain complexes of `G` and of `F` are isomorphic, by the cellular chain maps of the
+identity of their common set in both directions. -/
+noncomputable def cellularChainComplexIsoOfCoeEq (hG : (G : Set X) = F) (R : A) :
+    cellularChainComplex (G : Set X) R ≅ cellularChainComplex (F : Set X) R :=
+  cellularChainComplexMapIso (isCellular_inclusion_le_of_coe_eq hG)
+    (isCellular_inclusion_ge_of_coe_eq hG) (by ext; rfl) (by ext; rfl) R
+
+/-- The morphism of `cellularChainComplexIsoOfCoeEq hG R` is the cellular chain map of the
+identity, from `G` to `F`. -/
+theorem cellularChainComplexIsoOfCoeEq_hom (hG : (G : Set X) = F) (R : A) :
+    (cellularChainComplexIsoOfCoeEq hG R).hom =
+      cellularChainComplexMap _ _ (isCellular_inclusion_le_of_coe_eq hG) R :=
+  cellularChainComplexMapIso_hom _ _ _ _ R
+
+/-- The inverse of `cellularChainComplexIsoOfCoeEq hG R` is the cellular chain map of the
+identity, from `F` to `G`. -/
+theorem cellularChainComplexIsoOfCoeEq_inv (hG : (G : Set X) = F) (R : A) :
+    (cellularChainComplexIsoOfCoeEq hG R).inv =
+      cellularChainComplexMap _ _ (isCellular_inclusion_ge_of_coe_eq hG) R :=
+  cellularChainComplexMapIso_inv _ _ _ _ R
+
+end CoeEq
 
 end Topology.RelCWComplex.Subcomplex
