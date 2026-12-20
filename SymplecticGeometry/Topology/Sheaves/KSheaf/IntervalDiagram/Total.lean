@@ -6,6 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import Mathlib.Topology.Sheaves.KPresheaf
+public import SymplecticGeometry.Algebra.Homology.Embedding.CochainComplex
 public import SymplecticGeometry.Algebra.Homology.OrderedCech.IntervalDiagram.ExtendTotal
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.Vertex
 import SymplecticGeometry.Topology.Sheaves.KSheaf.IntervalDiagram.MappingCone
