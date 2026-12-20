@@ -48,6 +48,8 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   the coordinates `(s, t)`, and on its spheres.
 * `SymplecticGeometry.Floer.Trajectory.map`: the map `w = (u, t, ℓ(s))` of a trajectory, from its
   punctured domain to `M × S¹ × Δⁿ`.
+* `SymplecticGeometry.Floer.Trajectory.punctureLoop`: the loop `t ↦ (γ_j(t), t, e_{v_j})` in
+  `M × S¹ × Δⁿ` over the puncture `j`, from the orbit of `γ j` and the vertex of its Hamiltonian.
 * `SymplecticGeometry.Floer.Trajectory.Iso`: the isomorphisms of trajectories, isomorphisms of
   their domains as trees of spheres with two marks (`SymplecticGeometry.StableCurve.TreeCurve.Iso`,
   Tau Ceti's `TauCeti.NodalGluing.AuxiliaryIso`) that intertwine their maps `w`. They are the
@@ -83,6 +85,13 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   `SymplecticGeometry.Floer.Trajectory.snd_snd_orbit_succ`: the Floer equation on the cylinders,
   the holomorphic spheres, and the disc classes along the chain, through these maps.
 * `SymplecticGeometry.Floer.Trajectory.continuous_map`: the map `w` is continuous.
+* `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atBot_iff` and
+  `SymplecticGeometry.Floer.Trajectory.mapClusterPt_map_cylinderPoint_atTop_iff`: for Hausdorff
+  `M`, the cluster points of `w` at the negative and positive ends of the cylinder `i` are the
+  points of the loops over the punctures `i` and `i + 1`. Along `atBot ×ˢ 𝓝 t` and
+  `atTop ×ˢ 𝓝 t` the map `w` converges to the point at `t` of these loops
+  (`SymplecticGeometry.Floer.Trajectory.tendsto_map_cylinderPoint_atBot` and
+  `SymplecticGeometry.Floer.Trajectory.tendsto_map_cylinderPoint_atTop`).
 * `SymplecticGeometry.Floer.Trajectory.Iso.puncturedHomeomorph_cylinderPoint`,
   `SymplecticGeometry.Floer.Trajectory.Iso.cylinderShift_vadd_flowLine` and
   `SymplecticGeometry.Floer.Trajectory.Iso.cylinderMap_add_cylinderShift`: on each cylinder an
@@ -455,6 +464,119 @@ theorem continuous_map : Continuous x.map := by
       (continuousOn_iff_continuous_domRestrict.1 x.domain.continuousOn_cylinderCoord)
   · exact continuousOn_iff_continuous_domRestrict.1 (x.domain.continuousOn_alongCylinders
       fun i ↦ (x.flowLine i).curve.continuous)
+
+/-! #### The map `w` at the ends of the cylinders -/
+
+/-- **The loop over the puncture `j`**, for `j ≤ k + 1`: the loop
+`t ↦ (γ_j(t), t, e_{v_j})` in `M × S¹ × Δⁿ`, with `γ_j` the loop of the orbit of `γ j`
+(`orbitLoop`) and `e_{v_j}` the vertex of the simplex of its Hamiltonian
+(`simplexVertexPt`). At the negative end of the cylinder `i` the map `w` accumulates exactly on
+the loop over `i`, and at its positive end on the loop over `i + 1`
+(`mapClusterPt_map_cylinderPoint_atBot_iff`, `mapClusterPt_map_cylinderPoint_atTop_iff`). -/
+def punctureLoop (j : Fin (x.domain.length + 2)) :
+    C(unitInterval, M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) where
+  toFun t := (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
+    simplexVertexPt n (x.orbit j).1)
+  continuous_toFun := (orbitLoop (x.orbit j).2.1).continuous.prodMk
+    (((AddCircle.continuous_mk' 1).comp continuous_subtypeVal).prodMk continuous_const)
+
+theorem punctureLoop_apply (j : Fin (x.domain.length + 2)) (t : unitInterval) :
+    x.punctureLoop j t = (orbitLoop (x.orbit j).2.1 t, ((t : ℝ) : AddCircle (1 : ℝ)),
+      simplexVertexPt n (x.orbit j).1) :=
+  (rfl)
+
+/-- The first component of the loop over a puncture is the loop of its orbit. -/
+@[simp]
+theorem fst_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
+    (x.punctureLoop j t).1 = orbitLoop (x.orbit j).2.1 t := by
+  rw [punctureLoop_apply]
+
+/-- The second component of the loop over a puncture is the class of `t` in the circle. -/
+@[simp]
+theorem fst_snd_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
+    (x.punctureLoop j t).2.1 = ((t : ℝ) : AddCircle (1 : ℝ)) := by
+  rw [punctureLoop_apply]
+
+/-- The third component of the loop over a puncture is the vertex of the simplex of the
+Hamiltonian of its orbit. -/
+@[simp]
+theorem snd_snd_punctureLoop (j : Fin (x.domain.length + 2)) (t : unitInterval) :
+    (x.punctureLoop j t).2.2 = simplexVertexPt n (x.orbit j).1 := by
+  rw [punctureLoop_apply]
+
+/-- At `s → -∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
+in `t`, to the loop over the puncture `i`. -/
+theorem tendsto_map_cylinderPoint_atBot (i : Fin (x.domain.length + 1)) (t : unitInterval) :
+    Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z)) (atBot ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (x.punctureLoop i.castSucc t)) := by
+  simp only [map_cylinderPoint, punctureLoop_apply]
+  refine (x.tendsto_atBot i t).prodMk_nhds
+    ((((AddCircle.continuous_mk' 1).tendsto _).comp tendsto_snd).prodMk_nhds ?_)
+  rw [x.fst_orbit_castSucc]
+  exact (x.flowLine i).tendsto_curve_atBot.comp tendsto_fst
+
+/-- At `s → +∞` the map `w` on the cylinder `i`, in the coordinates `(s, t)`, converges, jointly
+in `t`, to the loop over the puncture `i + 1`. -/
+theorem tendsto_map_cylinderPoint_atTop (i : Fin (x.domain.length + 1)) (t : unitInterval) :
+    Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z)) (atTop ×ˢ 𝓝 (t : ℝ))
+      (𝓝 (x.punctureLoop i.succ t)) := by
+  simp only [map_cylinderPoint, punctureLoop_apply]
+  refine (x.tendsto_atTop i t).prodMk_nhds
+    ((((AddCircle.continuous_mk' 1).tendsto _).comp tendsto_snd).prodMk_nhds ?_)
+  rw [x.fst_orbit_succ]
+  exact (x.flowLine i).tendsto_curve_atTop.comp tendsto_fst
+
+/-- **Cluster points of `w` along a filter in `s`.** Let `l` be a nontrivial filter on the
+coordinate `s` such that along `l ×ˢ 𝓝 t` the map `w` on the cylinder `i` converges to the point
+of the loop over the puncture `j` at `t`, for every `t ∈ [0, 1]`. If `M` is Hausdorff, the cluster
+points of `w` on the cylinder `i` along `l`, with `t` arbitrary, are exactly the points of that
+loop. -/
+theorem mapClusterPt_map_cylinderPoint_iff [T2Space M] {l : Filter ℝ} [l.NeBot]
+    (i : Fin (x.domain.length + 1)) (j : Fin (x.domain.length + 2))
+    (h : ∀ t : unitInterval, Tendsto (fun z ↦ x.map (x.domain.cylinderPoint i z))
+      (l ×ˢ 𝓝 (t : ℝ)) (𝓝 (x.punctureLoop j t)))
+    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    MapClusterPt y (l ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
+      y ∈ range (x.punctureLoop j) := by
+  refine ⟨fun hy ↦ ?_, ?_⟩
+  · -- reduce `t` to `[0, 1]` by periodicity, then take a cluster value of `t` by compactness
+    have hfract : (fun z ↦ x.map (x.domain.cylinderPoint i z)) ∘
+        (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) = fun z ↦ x.map (x.domain.cylinderPoint i z) := by
+      ext1 z
+      have hp : Function.Periodic (fun t ↦ x.domain.cylinderPoint i (z.1, t)) 1 :=
+        x.domain.cylinderPoint_add_one i z.1
+      rw [Function.comp_apply, ← Int.self_sub_floor, ← mul_one (⌊z.2⌋ : ℝ),
+        hp.sub_int_mul_eq]
+    have hφ : Tendsto (fun z : ℝ × ℝ ↦ (z.1, Int.fract z.2)) (l ×ˢ ⊤) (l ×ˢ 𝓟 (Icc 0 1)) :=
+      tendsto_fst.prodMk (tendsto_principal.2 (Eventually.of_forall fun z ↦
+        ⟨Int.fract_nonneg _, (Int.fract_lt_one _).le⟩))
+    rw [← hfract] at hy
+    obtain ⟨U, hU, hUy⟩ := mapClusterPt_iff_ultrafilter.1 (hy.of_comp hφ)
+    obtain ⟨t, ht, hUt⟩ := isCompact_Icc.exists_tendsto_of_eventually_mem (u := Prod.snd)
+      (tendsto_principal.1 (le_prod.1 hU).2)
+    exact ⟨⟨t, ht⟩, tendsto_nhds_unique
+      ((h ⟨t, ht⟩).mono_left (le_prod.2 ⟨(le_prod.1 hU).1, hUt⟩)) hUy⟩
+  · rintro ⟨t, rfl⟩
+    exact (((h t).comp (tendsto_id.prodMk tendsto_const_nhds)).mapClusterPt).of_comp
+      (tendsto_id.prodMk tendsto_top)
+
+/-- **Cluster points of `w` at the negative end of a cylinder.** If `M` is Hausdorff, the cluster
+points of the map `w` on the cylinder `i` as `s → -∞`, with `t` arbitrary, are exactly the points
+of the loop over the puncture `i`. -/
+theorem mapClusterPt_map_cylinderPoint_atBot_iff [T2Space M] (i : Fin (x.domain.length + 1))
+    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    MapClusterPt y (atBot ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
+      y ∈ range (x.punctureLoop i.castSucc) :=
+  x.mapClusterPt_map_cylinderPoint_iff i _ (x.tendsto_map_cylinderPoint_atBot i) y
+
+/-- **Cluster points of `w` at the positive end of a cylinder.** If `M` is Hausdorff, the cluster
+points of the map `w` on the cylinder `i` as `s → +∞`, with `t` arbitrary, are exactly the points
+of the loop over the puncture `i + 1`. -/
+theorem mapClusterPt_map_cylinderPoint_atTop_iff [T2Space M] (i : Fin (x.domain.length + 1))
+    (y : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) :
+    MapClusterPt y (atTop ×ˢ ⊤) (fun z ↦ x.map (x.domain.cylinderPoint i z)) ↔
+      y ∈ range (x.punctureLoop i.succ) :=
+  x.mapClusterPt_map_cylinderPoint_iff i _ (x.tendsto_map_cylinderPoint_atTop i) y
 
 /-! #### Isomorphisms of trajectories -/
 
