@@ -58,7 +58,7 @@ The proof of `SymplecticGeometry.map_ker_fderiv_comp_negGradientFlow_comp_symm` 
 tangent space of `W^u(c)` along the time-`T` map with `Flow.span_mtangentConeAt_apply`
 (`SymplecticGeometry.Geometry.Manifold.Flow.TangentCone`). It passes from `ker P` to that tangent
 space through the differential of `q.symm`, using
-`OpenPartialHomeomorph.map_mfderiv_symm_eq_comap_mfderiv`
+`OpenPartialHomeomorph.MDifferentiable.map_mfderiv_symm_eq_comap_mfderiv`
 (`SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas`).
 
 ## Main results
@@ -125,7 +125,8 @@ theorem map_ker_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff 𝓘(ℝ, 
   have hφ := Flow.span_mtangentConeAt_apply (I := 𝓘(ℝ, E))
     (contMDiff_negGradientFlow_apply g hf (n := 1) le_rfl hf) (by simp)
     (Flow.isInvariant_unstableSet (negGradientFlow g hf) c) T (q.symm z)
-  rw [hD, hφ, hTu, ← q.map_mfderiv_symm_eq_comap_mfderiv hq hzt]
+  rw [hD, hφ, hTu,
+    ← (TauCeti.mdifferentiable_of_mem_maximalAtlas hq).map_mfderiv_symm_eq_comap_mfderiv hzt]
   rw [ContinuousLinearMap.toLinearMap_comp, ContinuousLinearMap.toLinearMap_comp]
   exact (Submodule.map_comp _ _ _).trans (congrArg _ (Submodule.map_comp _ _ _))
 
