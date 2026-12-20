@@ -31,14 +31,15 @@ extra obstruction. This is the first alternative of the local product model
 In the extended chart `φ` of `B` at `b` and the trivialization of `V` at `b`, the thickening `X_J`
 near `x` is an open subset of the zero set of
 `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
-(`SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart`). Since `φ b` lies in the
+(`SectionThickeningIndex.isOpenEmbedding_inclusion_thickeningInChart` and
+`SectionThickeningIndex.zeroSetInChart_eq_halfSpace`). Since `φ b` lies in the
 open half-space `{y | 0 < y₀}` (`TauCeti.extChartAt_self_apply_pos`), the map `f_J` is `C¹`
 near `(φ b, v)` (`SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart`), and its
 derivative together with the projection `(y, v) ↦ v_(J \ I)` is onto
 (`SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`). Inside the open
 half-space, the zero set of `f_J` in the half-space is the whole zero set of `f_J`, so the
 implicit function chart `HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq`
-gives a chart of it near `(φ b, v)`, which `SectionThickeningIndex.liftHalfSpaceChart` carries
+gives a chart of it near `(φ b, v)`, which `SectionThickeningIndex.liftZeroSetChart` carries
 back to `X_J`. That chart adapts the
 proof of Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`,
 the same statement for a map on an open subset of a vector space.
@@ -109,13 +110,14 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
   have hfD : HasStrictFDerivAt (thickenedSectionInChart s J b) D p₀ :=
     (hfU.contDiffAt (Filter.inter_mem hU hH)).hasStrictFDerivAt (hD.hasFDerivAt hH)
       one_ne_zero
-  have hsub := thickeningInChart_subset_zeroSet_halfSpace (s := s) (J := J) b
+  have hsub := thickeningInChart_subset_zeroSetInChart (s := s) (J := J) b
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ : p₀ ∈ thickeningInChart s J b := mapsTo_thickeningChartSource b hxsrc
   -- Inside `W`, the zero set of `f_J` in the half-space is the whole zero set of `f_J`.
-  have hHW : zeroSetHalfSpaceInChart s J b ∩ W =
+  have hHW : zeroSetInChart s J b ∩ W =
       {p | thickenedSectionInChart s J b p = 0} ∩ W := by
+    rw [zeroSetInChart_eq_halfSpace]
     ext p
     simp only [mem_inter_iff, mem_ofPred_eq]
     exact ⟨fun h ↦ ⟨h.1.2, h.2⟩, fun h ↦ ⟨⟨by simpa using le_of_lt h.2, h.1⟩, h.2⟩⟩
@@ -124,25 +126,25 @@ theorem exists_openPartialHomeomorph_of_mem_interior [VectorBundle ℝ F V]
     HasStrictFDerivAt.exists_openPartialHomeomorph_zeroSet_of_inter_eq hW hHW ⟨p₀, hsub hp₀⟩
       hpos hfD P.hasStrictFDerivAt hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
-  refine ⟨n, ?_, liftHalfSpaceChart s J b e₀, ?_, ?_, ?_⟩
+  refine ⟨n, ?_, liftZeroSetChart s J b hsub subset_rfl e₀, ?_, ?_, ?_⟩
   · -- The dimension count: `hdim` says that `n + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
     have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
     rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
       Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
     rw [← Nat.cast_sum]
     omega
-  · exact mem_liftHalfSpaceChart_source b e₀ hxsrc hx₀
-  · rw [liftHalfSpaceChart_source, disjoint_left]
+  · exact mem_liftZeroSetChart_source b hsub subset_rfl e₀ hxsrc hx₀
+  · rw [liftZeroSetChart_source, disjoint_left]
     rintro _ ⟨q, hq, rfl⟩ hbd
     have hq0 : (q : EuclideanSpace ℝ (Fin (d + 1)) × ((α : J) → Obstruction α.val)) ∈ W :=
       coe_inclusion _ q ▸ he₀W _ hq
     rw [mem_boundary, coe_coe_thickeningChart_symm_apply,
       TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1] at hbd
     exact (ne_of_gt hq0) hbd
-  · rw [liftHalfSpaceChart_source]
+  · rw [liftZeroSetChart_source]
     rintro _ ⟨q, -, rfl⟩
     dsimp only
-    rw [liftHalfSpaceChart_thickeningChart_symm, hPe, coe_inclusion]
+    rw [liftZeroSetChart_thickeningChart_symm, hPe, coe_inclusion]
     funext α
     simp [P, TauCeti.kuranishiSdiff_apply, kuranishi_apply]
 

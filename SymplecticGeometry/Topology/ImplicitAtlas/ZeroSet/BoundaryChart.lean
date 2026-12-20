@@ -34,7 +34,7 @@ The chart is the implicit function theorem on a half-space,
 `SectionThickeningIndex.exists_contDiffOn_thickenedSectionInChart` and
 `SectionThickeningIndex.surjective_prod_sdiffL_of_footprintMap_mem_regLocus`. It gives a chart of
 the zero set of `f_J = SectionThickeningIndex.thickenedSectionInChart s J b` in the half-space
-`{(y, v) | 0 ≤ y₀}`, which `SectionThickeningIndex.liftHalfSpaceChart` carries back to `X_J`.
+`{(y, v) | 0 ≤ y₀}`, which `SectionThickeningIndex.liftZeroSetChart` carries back to `X_J`.
 The computation of the dimension follows
 Tau Ceti's `TauCeti.ImplicitAtlas.ThickeningData.exists_openPartialHomeomorph_zeroSet`, the
 interior case for a map on an open subset of a vector space.
@@ -92,7 +92,10 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
   obtain ⟨U, hU, hfU⟩ := exists_contDiffOn_thickenedSectionInChart hbJ hs x.val.val.2
   have hD := hasFDerivWithinAt_thickenedSectionInChart hbJ hsd x.val.val.2
   have hsurj := (surjective_prod_sdiffL_of_footprintMap_mem_regLocus h x hx hsd hD).2 hb
-  have hsub := thickeningInChart_subset_zeroSet_halfSpace (s := s) (J := J) b
+  -- `e₀` below is a chart of the zero set of `f_J` in the half-space `{(y, v) | 0 ≤ y₀}`, which
+  -- is the zero set of `f_J` in `range (𝓡∂ (d + 1)) ×ˢ univ`.
+  have hH := zeroSetInChart_eq_halfSpace s J b
+  have hsub := (thickeningInChart_subset_zeroSetInChart (s := s) (J := J) b).trans hH.subset
   have hxsrc : x.val ∈ thickeningChartSource s J b :=
     mem_thickeningChartSource.2 ⟨mem_extChartAt_source b, mem_baseSet_trivializationAt F V b⟩
   have hp₀ := mapsTo_thickeningChartSource b hxsrc
@@ -101,25 +104,25 @@ theorem exists_openPartialHomeomorph_halfSpace_of_mem_boundary [VectorBundle ℝ
       P.contDiff.contDiffOn hU hD P.hasFDerivAt.hasFDerivWithinAt
       (euclideanHalfSpaceProdFunctional_ne_zero d _) hsurj
   have : Nonempty (thickeningInChart s J b) := ⟨⟨_, hp₀⟩⟩
-  refine ⟨n, ?_, liftHalfSpaceChart s J b e₀, ?_, ?_, ?_⟩
+  refine ⟨n, ?_, liftZeroSetChart s J b hsub hH.symm.subset e₀, ?_, ?_, ?_⟩
   · -- The dimension count: `hdim` says that `n + 1 + dim F + dim E_(J \ I) = (d + 1) + dim E_J`.
     have hJ := finrank_pi_sdiff_add_sum (R := ℝ) (M := fun α ↦ Obstruction α) h
     rw [finrank_prod, finrank_euclideanSpace_fin, finrank_pi_fintype (R := ℝ) (ι := J),
       Finset.sum_coe_sort J fun α ↦ finrank ℝ (Obstruction α)] at hdim
     rw [← Nat.cast_sum]
     omega
-  · exact mem_liftHalfSpaceChart_source b e₀ hxsrc hx₀
-  · rw [liftHalfSpaceChart_source]
+  · exact mem_liftZeroSetChart_source b hsub hH.symm.subset e₀ hxsrc hx₀
+  · rw [liftZeroSetChart_source]
     rintro _ ⟨q, -, rfl⟩
     dsimp only
-    rw [liftHalfSpaceChart_thickeningChart_symm, hℓe, mem_boundary,
+    rw [liftZeroSetChart_thickeningChart_symm, hℓe, mem_boundary,
       coe_coe_thickeningChart_symm_apply, euclideanHalfSpaceProdFunctional_apply,
       coe_inclusion hsub]
     exact TauCeti.extChartAt_symm_mem_boundary_iff (mem_thickeningInChart.1 q.property).1
-  · rw [liftHalfSpaceChart_source]
+  · rw [liftZeroSetChart_source]
     rintro _ ⟨q, hq, rfl⟩
     dsimp only
-    rw [liftHalfSpaceChart_thickeningChart_symm, hPe _ hq, coe_inclusion]
+    rw [liftZeroSetChart_thickeningChart_symm, hPe _ hq, coe_inclusion]
     funext α
     simp [P, TauCeti.kuranishiSdiff_apply, kuranishi_apply]
 
