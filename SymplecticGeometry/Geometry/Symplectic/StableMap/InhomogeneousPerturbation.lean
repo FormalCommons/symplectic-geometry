@@ -38,10 +38,13 @@ constructors are:
   `SymplecticGeometry.StableMap.Perturbation.ofPointwise`: the case of terms `T z y` that do not
   depend on the values `ys`, with `η u z e = e • T z (u z)`
   (`SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm.isMultipointTerm`);
-* `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear`: from pointwise terms `T z y e`
-  linear in a parameter `e` of a finite-dimensional space `E`, the perturbation with parameters
-  in `E` given by `η u z e = T z (u z) e`: the sum, over a basis of `E`, of the perturbations of
-  the basis vectors read on the coordinates (`SymplecticGeometry.StableMap.Perturbation.comp`).
+* `SymplecticGeometry.StableMap.Perturbation.ofMultipointLinear`: from multipoint terms
+  `T z y ys e` linear in a parameter `e` of a finite-dimensional space `E`, the perturbation with
+  parameters in `E` given by `η u z e = T z (u z) (fun k ↦ u (q k)) e`: the sum, over a basis of
+  `E`, of the perturbations of the basis vectors read on the coordinates
+  (`SymplecticGeometry.StableMap.Perturbation.comp`);
+* `SymplecticGeometry.StableMap.Perturbation.ofPointwiseLinear`: its case of pointwise terms
+  `T z y e`, with `η u z e = T z (u z) e`.
   Pointwise terms are closed under sums and real multiples
   (`SymplecticGeometry.StableMap.Perturbation.IsPointwiseTerm.add`, `IsPointwiseTerm.smul`,
   `IsPointwiseTerm.sum`).
@@ -413,16 +416,44 @@ theorem sum {κ : Type*} (s : Finset κ)
 
 end IsPointwiseTerm
 
+/-- The **perturbation term of multipoint terms linear in a parameter**: for terms
+`T z y ys : E →ₗ[ℝ] (T_z C →L[ℝ] T_y M)` linear in a parameter `e` of a finite-dimensional space
+`E`, each `e` giving multipoint terms, the perturbation term with parameters in `E` given by
+`η u z e = T z (u z) (fun k ↦ u (q k)) e`. It is the sum, over the basis `Module.finBasis ℝ E`,
+of the perturbation terms of the basis vectors (`Perturbation.ofMultipoint`) read on the
+coordinates. -/
+def ofMultipointLinear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] (q : κ → Σ i, C i)
+    {T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
+      E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : ∀ e, IsMultipointTerm J fun z y ys ↦ T z y ys e) : Perturbation C E J :=
+  ∑ j, (ofMultipoint q (hT (Module.finBasis ℝ E j))).comp
+    (LinearMap.toContinuousLinearMap ((Module.finBasis ℝ E).coord j))
+
+/-- The value of the perturbation term of multipoint terms `T z y ys` linear in a parameter:
+`η u z e = T z (u z) (fun k ↦ u (q k)) e`. -/
+@[simp]
+theorem ofMultipointLinear_toFun_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] (q : κ → Σ i, C i)
+    {T : ∀ (z : Σ i, C i) (y : M) (_ys : κ → M),
+      E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
+    (hT : ∀ e, IsMultipointTerm J fun z y ys ↦ T z y ys e) (u : (Σ i, C i) → M)
+    (z : Σ i, C i) (e : E) :
+    (ofMultipointLinear q hT).toFun u z e = T z (u z) (fun k ↦ u (q k)) e := by
+  set B := Module.finBasis ℝ E
+  conv_rhs => rw [← B.sum_repr e, map_sum]
+  simp [ofMultipointLinear, B, sum_apply]
+
 /-- The **perturbation term of pointwise terms linear in a parameter**: for terms
 `T z y : E →ₗ[ℝ] (T_z C →L[ℝ] T_y M)` linear in a parameter `e` of a finite-dimensional space `E`,
 each `e` giving pointwise terms, the perturbation term with parameters in `E` given by
-`η u z e = T z (u z) e`. It is the sum, over the basis `Module.finBasis ℝ E`, of the perturbation
-terms of the basis vectors (`Perturbation.ofPointwise`) read on the coordinates. -/
+`η u z e = T z (u z) e`. It is the perturbation term of the multipoint terms linear in `e` that
+do not depend on the values `ys`, with no points `q k` (`Perturbation.ofMultipointLinear`). -/
 def ofPointwiseLinear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     {T : ∀ (z : Σ i, C i) (y : M), E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
     (hT : ∀ e, IsPointwiseTerm J fun z y ↦ T z y e) : Perturbation C E J :=
-  ∑ k, (ofPointwise (hT (Module.finBasis ℝ E k))).comp
-    (LinearMap.toContinuousLinearMap ((Module.finBasis ℝ E).coord k))
+  ofMultipointLinear (T := fun z y (_ : Empty → M) ↦ T z y) (Empty.elim : Empty → Σ i, C i)
+    fun e ↦ (hT e).isMultipointTerm Empty
 
 /-- The value of the perturbation term of pointwise terms `T z y` linear in a parameter:
 `η u z e = T z (u z) e`. -/
@@ -432,9 +463,7 @@ theorem ofPointwiseLinear_toFun_apply {E : Type*} [NormedAddCommGroup E] [Normed
     {T : ∀ (z : Σ i, C i) (y : M), E →ₗ[ℝ] TangentSpace 𝓘(ℝ, ℂ) z.2 →L[ℝ] TangentSpace I y}
     (hT : ∀ e, IsPointwiseTerm J fun z y ↦ T z y e) (u : (Σ i, C i) → M) (z : Σ i, C i) (e : E) :
     (ofPointwiseLinear hT).toFun u z e = T z (u z) e := by
-  set B := Module.finBasis ℝ E
-  conv_rhs => rw [← B.sum_repr e, map_sum]
-  simp [ofPointwiseLinear, B, sum_apply]
+  rw [ofPointwiseLinear, ofMultipointLinear_toFun_apply]
 
 /-- The inhomogeneous terms `ν i` on the components `C i` of the normalization, read at the
 points `z = ⟨i, x⟩`, are pointwise terms: `T z y = ν i (x, y)`. -/
