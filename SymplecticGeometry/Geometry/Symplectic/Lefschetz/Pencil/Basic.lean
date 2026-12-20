@@ -552,7 +552,7 @@ theorem exists_isLefschetzPencil (hE : finrank ℝ E = 4) (hE' : finrank ℝ E' 
     {σ : SmoothTwoForm I M} (hσ : σ.IsSymplectic)
     (a : (TopCat.of M).singularCohomology (ModuleCat.of ℤ (ULift.{0} ℤ)) ℤ
       (ModuleCat.of ℤ (ULift.{0} ℤ)) 2)
-    (ha : (TopCat.of M).singularCohomologyRealImageAddMonoidHom 2 a =
+    (ha : (TopCat.of M).singularCohomologyIntCastAddMonoidHom ℝ 2 a =
       deRhamHom I M 2 (deRhamCohomology.mk I 2 ⟨σ, hσ.isClosed.mem_closedForms⟩))
     {J : SmoothAlmostComplexStructure I M} (hJ : σ.Tames J)
     (G : Type*) [NormedAddCommGroup G] [NormedSpace ℂ G] [FiniteDimensional ℂ G]
