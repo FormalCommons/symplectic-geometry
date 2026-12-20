@@ -9,8 +9,8 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.LocalC
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OnePointSupport
 public import SymplecticGeometry.Topology.Category.TopCat.RestrictPreimage
 public import SymplecticGeometry.Topology.Sheaves.KSheaf.Pure.HomologyZero.Pullback
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.PureKSheaf
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 
 /-!
@@ -52,6 +52,9 @@ sheaf, in the proof of [Pardon2016, Lemma A.6.4 (Lemma A.6.3 in arXiv:1309.2370v
 
 ## Main definitions
 
+* `SymplecticGeometry.localChainKPresheafOnePointSupportHomologyIso R p m hi`: for any `X ⊆ M`,
+  the cohomology in degree `p - m` of the global sections of the local chains along `X` on
+  `OnePoint X` is the local homology `Hₘ(M, M ∖ X)`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroKSheaf S hX hn`: the K-sheaf on `OnePoint X`
   of the cohomology in degree `0` of `localChainKPresheaf S (onePointSupport X) n`.
 * `SymplecticGeometry.localChainOnePointHomologyZeroSheaf S hX hn`: the sheaf that corresponds
@@ -110,6 +113,32 @@ theorem pullback_obj_localChainKPresheaf_onePointSupport :
     coeOrderHom_comp_map_subtypeVal_eq_onePointSupport_comp_map_coe]
 
 end Pullback
+
+section GlobalSections
+
+variable {A : Type u} [Category.{v} A] [HasCoproducts.{w} A] [Abelian A] (R : A)
+  {M : Type w} [TopologicalSpace M] {X : Set M} (p : ℤ)
+
+/-- **The global sections of the local chains along `X` compute local homology.** For any
+`X ⊆ M`, `p : ℤ` and `m : ℕ` with `p - m = i`, the cohomology in degree `i` of the global
+sections of the local chains `K ↦ C_(p - •)(M, M ∖ (K ∩ X))` on `OnePoint X` is the local
+homology `Hₘ(M, M ∖ X)`, since the support `K ∩ X` of the whole of `OnePoint X` is `X`
+(`onePointSupport_top`). -/
+def localChainKPresheafOnePointSupportHomologyIso (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    ((localChainKPresheaf (X := TopCat.of (OnePoint X)) R (onePointSupport X) p).obj
+        (op ⊤)).homology i ≅ localHomology R X m :=
+  (localChainKPresheafHomologyIsoOf R (X := TopCat.of (OnePoint X)) (onePointSupport X) p m
+      hi).app (op ⊤) ≪≫
+    eqToIso (congrArg (localHomology R · m) onePointSupport_top)
+
+lemma localChainKPresheafOnePointSupportHomologyIso_def (m : ℕ) {i : ℤ} (hi : p - m = i) :
+    localChainKPresheafOnePointSupportHomologyIso R p m hi (X := X) =
+      (localChainKPresheafHomologyIsoOf R (X := TopCat.of (OnePoint X)) (onePointSupport X) p m
+          hi).app (op ⊤) ≪≫
+        eqToIso (congrArg (localHomology R · m) onePointSupport_top) :=
+  (rfl)
+
+end GlobalSections
 
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] {n : ℕ}
