@@ -10,6 +10,8 @@ public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linea
 public import SymplecticGeometry.Topology.Category.TopCat.Monoidal
 import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.Assoc
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.OrientationModule
+import TauCeti.LinearAlgebra.LinearEquiv.Basic
 
 /-!
 # Naturality and associativity of the cross identification of orientation lines
@@ -269,28 +271,6 @@ variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] [FiniteDimensional 
   [FiniteDimensional ℝ F'] [FiniteDimensional ℝ G]
 
 variable (k) in
-/-- Every element `z` of `k ⊗ o_E` is the multiple, by its value under the trivialization selected
-by an orientation `ω`, of the generator that `ω` selects. -/
-theorem _root_.Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one
-    (ω : Orientation ℝ E (Fin (finrank ℝ E))) (z : k ⊗[ℤ] orientationModule E) :
-    z = Orientation.baseChangeOrientationModuleEquiv k ω z •
-      (Orientation.baseChangeOrientationModuleEquiv k ω).symm 1 := by
-  rw [← map_smul, smul_eq_mul, mul_one, LinearEquiv.symm_apply_apply]
-
-variable (k) in
-/-- A linear equivalence `f : E ≃ₗ[ℝ] E'` carries the element of `k ⊗ o_E` that the trivialization
-selected by `ω` sends to `a` to the element of `k ⊗ o_E'` that the trivialization selected by
-`f_* ω` sends to `a`. -/
-theorem _root_.LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm
-    (f : E ≃ₗ[ℝ] E') (ω : Orientation ℝ E (Fin (finrank ℝ E))) (a : k) :
-    f.orientationModuleEquiv.baseChange ℤ k _ _
-        ((Orientation.baseChangeOrientationModuleEquiv k ω).symm a) =
-      (Orientation.baseChangeOrientationModuleEquiv k (f.mapOrientation ω)).symm a := by
-  rw [LinearEquiv.eq_symm_apply,
-    LinearEquiv.baseChangeOrientationModuleEquiv_baseChange_orientationModuleEquiv,
-    LinearEquiv.apply_symm_apply]
-
-variable (k) in
 /-- The coefficient in `k` of the cross product of the generators of local homology selected by
 orientations `ωE` of `E` and `ωF` of `F`, read through the isomorphism selected by an orientation
 `Ω` of `E × F`. -/
@@ -451,8 +431,8 @@ theorem baseChangeOrientationModuleCrossEquiv_tmul_baseChange_orientationModuleE
   set ωE := (Module.finBasis ℝ E).orientation
   set ωF := (Module.finBasis ℝ F).orientation
   set Ω := (Module.finBasis ℝ (E × F)).orientation
-  rw [Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one k ωE x,
-    Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one k ωF y]
+  rw [← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωE) x,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωF) y]
   simp only [TensorProduct.smul_tmul_smul, map_smul]
   congr 1
   rw [LinearEquiv.baseChange_orientationModuleEquiv_baseChangeOrientationModuleEquiv_symm,
@@ -512,9 +492,9 @@ theorem baseChangeOrientationModuleCrossEquiv_tmul_assoc
   set ΩEF := (Module.finBasis ℝ (E × F)).orientation
   set ΩFG := (Module.finBasis ℝ (F × G)).orientation
   set Ω := (Module.finBasis ℝ ((E × F) × G)).orientation
-  rw [Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one k ωE x,
-    Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one k ωF y,
-    Orientation.eq_baseChangeOrientationModuleEquiv_smul_symm_one k ωG z]
+  rw [← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωE) x,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωF) y,
+    ← LinearEquiv.apply_smul_symm_one (Orientation.baseChangeOrientationModuleEquiv k ωG) z]
   simp only [← TensorProduct.smul_tmul', TensorProduct.tmul_smul,
     map_smul, baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k E F ωE ωF ΩEF,
     baseChangeOrientationModuleCrossEquiv_symm_one_tmul_symm_one k F G ωF ωG ΩFG,
