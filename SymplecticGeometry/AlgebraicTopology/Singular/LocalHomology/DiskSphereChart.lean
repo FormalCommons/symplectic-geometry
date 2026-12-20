@@ -10,6 +10,7 @@ public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Linear.Basic
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ClosedBallCollar
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.DiskClosedBall
+import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OrientedChart
 
 /-!
 # The disc-pair orientation of the sphere in the oriented stereographic chart
@@ -38,10 +39,9 @@ orientation with the depth direction
 the boundary formula for the cross product
 (`TauCeti.IsCollar.singularHomologyToLocalHomology_singularHomologyδ_of_eq_collarCrossDepthClass`)
 makes the local image of `∂[B, ∂B]` equal to `(-1) ^ (n + 2)` times the chart local orientation,
-carried to `∂B`. The pullback along the homeomorphism undoes that carrying. Finally Tau Ceti's
-`OpenPartialHomeomorph.localHomologyMap_chart_localOrientationOfOrientedChart`, for the identity
-of `ℝⁿ⁺¹`, turns the chart local orientation into the local orientation of `ℝⁿ⁺¹` at `0`, as in
-`TauCeti.localHomologyMap_complexHomologicalOrientation_of_mem_maximalAtlas`.
+carried to `∂B`. The pullback along the homeomorphism undoes that carrying. Finally
+`OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart` turns the chart local
+orientation into the local orientation of `ℝⁿ⁺¹` at `0`.
 
 The boundary step follows `TauCeti.SmoothCollar.singularHomologyToLocalHomology_boundaryClass`
 and `TauCeti.SmoothCollar.coe_boundary_apply_eq_neg_one_pow_smul`, which do the same for a smooth
@@ -156,32 +156,10 @@ theorem localHomologyMap_orientedStereographic_sub_diskBoundarySphereOrientation
       (-1 : ℤ) ^ n • (Orientation.localOrientation
         (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
         finrank_euclideanSpace_fin).val := by
-  set φ := orientedStereographic
-    (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation w
-  have hw := mem_orientedStereographic_source
-    (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation w
   rw [IsOpenEmbedding.coe_localOrientationEquiv_symm,
     coe_diskBoundarySphereOrientation_apply_eq_neg_one_pow_smul, map_zsmul, map_zsmul,
-    ← IsOpenEmbedding.coe_localOrientationEquiv_symm]
-  congr 1
-  -- Tau Ceti's chart lemma for the identity of `ℝⁿ⁺¹`.
-  have hσ : (ContinuousMap.ofClass (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin (n + 1))) :
-      EuclideanSpace ℝ (Fin (n + 1)) →L[ℝ] EuclideanSpace ℝ (Fin (n + 1)))).comp
-      ((⟨fun y ↦ y - φ w, by fun_prop⟩ :
-        C(EuclideanSpace ℝ (Fin (n + 1)), EuclideanSpace ℝ (Fin (n + 1)))).comp
-        φ.sourceRestrict) =
-      (⟨fun y : φ.source ↦ φ y - φ w, φ.continuousOn.domRestrict.sub continuous_const⟩ :
-        C(φ.source, EuclideanSpace ℝ (Fin (n + 1)))) :=
-    ContinuousMap.ext fun y ↦ congrArg (fun v ↦ v - φ w) (φ.sourceRestrict_apply y)
-  have h := φ.localHomologyMap_chart_localOrientationOfOrientedChart hw
-    (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin (n + 1))))
-    (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation finrank_euclideanSpace_fin
-    finrank_euclideanSpace_fin (by rw [hσ]; exact φ.preimage_sub_zero_subset hw)
-  simp only [hσ] at h
-  -- `Orientation.map` uses the underlying linear identity, rather than the continuous structure.
-  have hid : (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin (n + 1)))).toLinearEquiv =
-      LinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin (n + 1))) := (rfl)
-  simpa only [hid, Orientation.map_refl, Equiv.refl_apply] using h
+    ← IsOpenEmbedding.coe_localOrientationEquiv_symm,
+    OpenPartialHomeomorph.localHomologyMap_sub_localOrientationOfOrientedChart]
 
 end TauCeti
 
