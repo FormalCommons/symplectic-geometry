@@ -10,6 +10,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.Matching
 import SymplecticGeometry.Combinatorics.Graph.Serre.Between
 import SymplecticGeometry.Combinatorics.Graph.Serre.Leaf
+import SymplecticGeometry.Data.Fin.Tuple.Injective
 import TauCeti.Geometry.Manifold.Instances.OnePoint.BiholomorphismGroup
 import TauCeti.Topology.Compactification.OnePoint.CrossRatio.Basic
 import TauCeti.Topology.Compactification.OnePoint.MultipleTransitivity
@@ -321,9 +322,8 @@ theorem exists_embedding_injective_pointToward [Fintype L] (hC : C.IsStable) (v 
   obtain ⟨i, hi⟩ := exists_pointToward_eq hC (hts (by simp : x ∈ ({x, y, z} : Set _)))
   obtain ⟨j, hj⟩ := exists_pointToward_eq hC (hts (by simp : y ∈ ({x, y, z} : Set _)))
   obtain ⟨k, hk⟩ := exists_pointToward_eq hC (hts (by simp : z ∈ ({x, y, z} : Set _)))
-  have hinj : Injective fun m ↦ C.pointToward v (![i, j, k] m) := by
-    intro m n hmn
-    fin_cases m <;> fin_cases n <;> simp_all [eq_comm]
+  have hinj : Injective fun m ↦ C.pointToward v (![i, j, k] m) :=
+    Fin.injective_three_iff.2 ⟨by simp [hi, hj, hxy], by simp [hi, hk, hxz], by simp [hj, hk, hyz]⟩
   exact ⟨⟨![i, j, k], hinj.of_comp⟩, hinj⟩
 
 /-- **A tree is stable exactly when every component is seen by three labels.** A tree of spheres
@@ -412,9 +412,9 @@ theorem normalizedCoords_crossRatios_eq_crossRatio {q : Fin 3 ↪ L} {v : C.V}
     (hv : Injective fun k ↦ C.pointToward v (q k)) (i : L) :
     normalizedCoords C.crossRatios q i = OnePoint.crossRatio (C.pointToward v (q 0))
       (C.pointToward v (q 1)) (C.pointToward v (q 2)) (C.pointToward v i) :=
+  let ⟨h01, h02, h12⟩ := Fin.injective_three_iff.1 hv
   normalizedCoords_eq_crossRatio (f := C.pointToward v) hv (fun _ hi ↦
-    crossRatios_eq_crossRatio (q := Fin.Embedding.snoc q hi) (hv.ne (by decide))
-      (hv.ne (by decide)) (hv.ne (by decide))) i
+    crossRatios_eq_crossRatio (q := Fin.Embedding.snoc q hi) h01 h02 h12) i
 
 /-- **Projections onto the component seen by three labels are read off from the cross ratios.**
 If the marks of `q` project onto `v` to pairwise distinct points, the marks of `i` and `j` project
@@ -424,8 +424,7 @@ theorem pointToward_eq_pointToward_iff_normalizedCoords_eq {q : Fin 3 ↪ L} {v 
     C.pointToward v i = C.pointToward v j ↔
       normalizedCoords C.crossRatios q i = normalizedCoords C.crossRatios q j := by
   rw [normalizedCoords_crossRatios_eq_crossRatio hv, normalizedCoords_crossRatios_eq_crossRatio hv]
-  exact ((OnePoint.crossRatio_bijective ⟨hv.ne (by decide), hv.ne (by decide),
-    hv.ne (by decide)⟩).injective.eq_iff).symm
+  exact ((OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hv)).injective.eq_iff).symm
 
 /-- **Families with distinct projections onto the component seen by three labels are read off
 from the cross ratios.** If the marks of `q` project onto `v` to pairwise distinct points, the
@@ -686,8 +685,7 @@ theorem exists_diffeomorph_pointToward_componentEquiv (v : C.V) :
     congrFun hg k
   refine ⟨OnePoint.pslContinuousMulEquivDiffeomorph (by simp) g, fun i ↦ ?_⟩
   rw [OnePoint.pslContinuousMulEquivDiffeomorph_apply_apply]
-  refine (OnePoint.crossRatio_bijective ⟨hq'.ne (show (0 : Fin 3) ≠ 1 by decide),
-    hq'.ne (show (0 : Fin 3) ≠ 2 by decide), hq'.ne (show (1 : Fin 3) ≠ 2 by decide)⟩).injective ?_
+  refine (OnePoint.crossRatio_bijective (Fin.injective_three_iff.1 hq')).injective ?_
   have hg' := OnePoint.crossRatio_psl_smul g (C.pointToward v (q 0)) (C.pointToward v (q 1))
     (C.pointToward v (q 2)) (C.pointToward v i)
   rw [hk, hk, hk] at hg'
