@@ -243,11 +243,7 @@ precedes `t` in the order `FlowModule.factorLT W IsZero`, the boundary inclusion
 monomorphism with projective cokernel in each degree [Pardon2016, §7.4].
 
 Unlike `FlowModule.IsCofibrant.projective_boundaryColimit`, this asks nothing of `W` at `t`
-itself. In degree `n`, the boundary colimit is the colimit of the boundary diagram evaluated in
-degree `n`, whose latching maps are monomorphisms with projective cokernels
-(`FlowModule.mono_latchingMap_boundaryDiagram_comp_eval`,
-`FlowModule.projective_cokernel_latchingMap_boundaryDiagram_comp_eval`), so that
-`CategoryTheory.projective_colimit_of_mono_of_projective_cokernel` applies. -/
+itself. -/
 theorem projective_boundaryColimit_X (hfin : (W.strata IsZero t).Finite)
     (hmono : ∀ t', W.factorLT IsZero t' t → ∀ n, Mono ((W.boundaryInclusion IsZero t').f n))
     (hcok : ∀ t', W.factorLT IsZero t' t → ∀ n,
@@ -256,8 +252,6 @@ theorem projective_boundaryColimit_X (hfin : (W.strata IsZero t).Finite)
   have : Finite (W.boundaryStrata IsZero t) :=
     (hfin.subset fun _ hx ↦ (mem_boundaryStrata_iff.1 hx).1).to_subtype
   have := HasColimitsOfShape.of_small.{w, w} (ModuleCat.{w} R) (W.boundaryStrata IsZero t)
-  have (b : W.boundaryStrata IsZero t) :=
-    HasColimitsOfShape.of_small.{w, w} (ModuleCat.{w} R) (Set.Iio b)
   have (b : W.boundaryStrata IsZero t) :=
     mono_latchingMap_boundaryDiagram_comp_eval hfin b
       (fun t' ht' ↦ hmono t' (factorLT_of_mem_factors b.prop ht'))
