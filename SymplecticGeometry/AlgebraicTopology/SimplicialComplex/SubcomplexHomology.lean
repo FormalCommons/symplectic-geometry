@@ -118,10 +118,8 @@ theorem range_map_verticesInclusion (n : ℕ) :
 
 /-- The chain map of the inclusion of the vertices of `P ≤ K` is injective. -/
 theorem map_verticesInclusion_injective (n : ℕ) :
-    Function.Injective (map R (verticesInclusion hP) n) := by
-  rw [map_verticesInclusion]
-  exact mapDomain_injective
-    (RealizationCell.map_injective (coe_verticesInclusion hP ▸ Subtype.val_injective))
+    Function.Injective (map R (verticesInclusion hP) n) :=
+  map_injective_of_injective R n (coe_verticesInclusion hP ▸ Subtype.val_injective)
 
 /-- The `n`-chains of `P.toComplexOnVertices` are the `n`-chains of `K` supported on `P`, by the
 chain map of the inclusion of vertices. -/

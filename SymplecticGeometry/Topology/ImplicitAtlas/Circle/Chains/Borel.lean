@@ -239,6 +239,14 @@ lemma quotientMap_mem_baseSubset_iff {x : totalSpace P} :
     quotientMap P x ∈ baseSubset P ↔ x ∈ totalSubset P :=
   Set.ext_iff.1 (preimage_quotientMap_baseSubset P) x
 
+/-- When the subspace $Y'$ of `P` is empty, so is $E(Y') = Y' \times ES^1$. -/
+lemma totalSubset_eq_empty [IsEmpty (forget.obj P).snd] : totalSubset P = ∅ :=
+  Set.eq_empty_of_forall_notMem fun _ hx ↦ isEmptyElim ((mem_totalSubset_iff _).1 hx).choose
+
+/-- When the subspace $Y'$ of `P` is empty, so is $B(Y')$. -/
+lemma baseSubset_eq_empty [IsEmpty (forget.obj P).snd] : baseSubset P = ∅ := by
+  rw [baseSubset_def, totalSubset_eq_empty, Set.image_empty]
+
 variable {P} {Q R : CirclePair.{u}}
 
 /-- The map $E(Y) \to E(Z)$ induced by a morphism of circle pairs `f`: the map of `f` on the first
