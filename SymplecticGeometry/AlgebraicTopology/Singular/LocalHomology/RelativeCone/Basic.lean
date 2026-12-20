@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.ChainMap
+public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OnePointSupport
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.TameBoundarySubset
 public import SymplecticGeometry.Geometry.Manifold.IsManifold.InteriorBoundary
 public import SymplecticGeometry.Topology.Category.TopCat.OnePoint
@@ -35,8 +36,10 @@ C_(p - k)(M, M ∖ Z K)` in degree `k` on `K`.
 
 Two support maps matter here. For a closed subset `X` of `M`, a compact set `K` of the one-point
 compactification `OnePoint X` meets `M` in the subset `K ∩ X`, the image in `M` of its trace on
-`X` (`SymplecticGeometry.relativeConeSupport`), which takes closed values; the cone along it is
-the *relative cone K-presheaf* (`SymplecticGeometry.relativeConeKPresheaf`) on `OnePoint X`. The
+`X` (`SymplecticGeometry.onePointSupport`, in
+`SymplecticGeometry/AlgebraicTopology/Singular/LocalHomology/OnePointSupport.lean`), which takes
+closed values; the cone along it is the *relative cone K-presheaf*
+(`SymplecticGeometry.relativeConeKPresheaf`) on `OnePoint X`. The
 same cone on `M` itself, indexed by the compact subsets of `M`, is the cone along Tau Ceti's
 `TopologicalSpace.Compacts.coeOrderHom`.
 
@@ -59,11 +62,7 @@ and this argument follow Tau Ceti's absolute partial virtual complexes, the mapp
 chains on the boundary of a deformation space
 (`TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplex` and
 `TauCeti.ImplicitAtlasWithBoundary.isHomotopyKSheaf_absolutePartialVirtualComplex`), with a closed
-subset of a space in place of an implicit atlas. In the same way,
-`SymplecticGeometry.isClosed_relativeConeSupport` and
-`SymplecticGeometry.exists_mem_compactNhds_disjoint_relativeConeSupport` follow
-`TauCeti.ImplicitAtlas.Core.isClosed_deformationSupport` and
-`TauCeti.ImplicitAtlas.Core.exists_mem_compactNhds_disjoint_deformationSupport`. The chains of
+subset of a space in place of an implicit atlas. The chains of
 `N` along its support map `SymplecticGeometry.relativeConeSupportOf N Z`, the preimage of `Z`
 under the inclusion of `N`, form a homotopy K-sheaf by
 `TauCeti.isHomotopyKSheaf_localChainKPresheaf_of_preimage`.
@@ -84,9 +83,7 @@ for the cone along any support map and used for both cones.
   `C_(p - •)(N, N ∖ Z K) ⟶ C_(p - •)(M, M ∖ Z K)` of K-presheaves on `Y` induced by the
   inclusion of `N`.
 * `SymplecticGeometry.relativeConeKPresheafOf R N Z p`: its mapping cone.
-* `SymplecticGeometry.relativeConeSupport X`: the monotone map `K ↦ K ∩ X` from the compact
-  subsets of `OnePoint X` to the subsets of `M`.
-* `SymplecticGeometry.relativeConeKPresheaf R X N p`: the cone along `relativeConeSupport X`.
+* `SymplecticGeometry.relativeConeKPresheaf R X N p`: the cone along `onePointSupport X`.
 * `SymplecticGeometry.relativeConeKPresheafOfHomologyIsoOfDisjoint`: at a compact set `L` with
   `Z L` disjoint from `N`, the cohomology in degree `p - m` of the cone is the local homology
   `Hₘ(M, M ∖ Z L)`, since the first term of the cone vanishes; in degrees above `p` the cone is
@@ -163,7 +160,7 @@ for the cone along any support map and used for both cones.
   back along the inclusion `X → M` and the cone on `OnePoint X` pulled back along
   `X → OnePoint X` are equal, hence isomorphic as K-presheaves on `X`: both are the cone along
   `K ↦ K` seen in `M`
-  (`SymplecticGeometry.coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe`).
+  (`SymplecticGeometry.coeOrderHom_comp_map_subtypeVal_eq_onePointSupport_comp_map_coe`).
 
 ## References
 
@@ -404,84 +401,23 @@ end Cone
 
 variable (p : ℤ)
 
-/-- The subset `K ∩ X` of `M` of a compact subset `K` of the one-point compactification
-`OnePoint X` of a subset `X` of `M`: the image in `M` of the points of `X` that lie in `K`. -/
-def relativeConeSupport : Compacts (OnePoint X) →o Set M :=
-  ⟨fun K ↦ (↑) '' (((↑) : X → OnePoint X) ⁻¹' K), fun _ _ h ↦ image_mono (preimage_mono h)⟩
-
-variable {X} in
-lemma relativeConeSupport_apply (K : Compacts (OnePoint X)) :
-    relativeConeSupport X K = (↑) '' (((↑) : X → OnePoint X) ⁻¹' K) :=
-  (rfl)
-
-variable {X} in
-@[simp]
-lemma mem_relativeConeSupport {K : Compacts (OnePoint X)} {x : M} :
-    x ∈ relativeConeSupport X K ↔ ∃ hx : x ∈ X, ((⟨x, hx⟩ : X) : OnePoint X) ∈ K := by
-  rw [relativeConeSupport_apply]
-  simp
-
 /-- The relative cone K-presheaf on the one-point compactification of `X ⊆ M`, for `N ⊆ M`: on a
 compact set `K`, the mapping cone of the map `C_(p - •)(N, N ∖ K) ⟶ C_(p - •)(M, M ∖ K)` induced
 by the inclusion of `N`, where `K` stands for the subset `K ∩ X` of `M`. Its term in degree `k`
 is `C_(p - 1 - k)(N, N ∖ K) ⊕ C_(p - k)(M, M ∖ K)`. -/
 def relativeConeKPresheaf : TopCat.KPresheaf (CochainComplex A ℤ) (TopCat.of (OnePoint X)) :=
-  relativeConeKPresheafOf R N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X) p
+  relativeConeKPresheafOf R N (Y := TopCat.of (OnePoint X)) (onePointSupport X) p
 
 lemma relativeConeKPresheaf_def :
     relativeConeKPresheaf R X N p =
-      relativeConeKPresheafOf R N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X) p :=
+      relativeConeKPresheafOf R N (Y := TopCat.of (OnePoint X)) (onePointSupport X) p :=
   (rfl)
 
 /-! ### The homotopy K-sheaf axioms -/
 
 section Homotopy
 
-variable {X}
-
-@[simp]
-lemma relativeConeSupport_bot : relativeConeSupport X ⊥ = ∅ := by
-  rw [relativeConeSupport_apply, Compacts.coe_bot, preimage_empty, image_empty]
-
-/-- The subset `K ∩ X` of `M` for `K` the whole one-point compactification is `X`. -/
-@[simp]
-lemma relativeConeSupport_top : relativeConeSupport X ⊤ = X := by
-  ext x
-  simp [← SetLike.mem_coe]
-
-@[simp]
-lemma relativeConeSupport_sup (K L : Compacts (OnePoint X)) :
-    relativeConeSupport X (K ⊔ L) = relativeConeSupport X K ∪ relativeConeSupport X L := by
-  rw [relativeConeSupport_apply, relativeConeSupport_apply, relativeConeSupport_apply,
-    Compacts.coe_sup, preimage_union, image_union]
-
-variable [WeaklyLocallyCompactSpace X] [T2Space X]
-
-@[simp]
-lemma relativeConeSupport_inf (K L : Compacts (OnePoint X)) :
-    relativeConeSupport X (K ⊓ L) = relativeConeSupport X K ∩ relativeConeSupport X L := by
-  rw [relativeConeSupport_apply, relativeConeSupport_apply, relativeConeSupport_apply,
-    Compacts.coe_inf, preimage_inter, image_inter Subtype.val_injective]
-
-/-- The values of `relativeConeSupport` are closed when `X` is. -/
-lemma isClosed_relativeConeSupport (hX : IsClosed X) (K : Compacts (OnePoint X)) :
-    IsClosed (relativeConeSupport X K) :=
-  hX.isClosedMap_subtypeVal _ (K.isCompact.isClosed.preimage OnePoint.continuous_coe)
-
-/-- A compact subset of `M` disjoint from `K ∩ X` is disjoint from `L ∩ X` for some compact
-neighbourhood `L` of `K` in `OnePoint X`, when `X` is closed. -/
-lemma exists_mem_compactNhds_disjoint_relativeConeSupport (hX : IsClosed X)
-    (K : Compacts (OnePoint X)) {T : Set M} (hT : IsCompact T)
-    (hTK : Disjoint T (relativeConeSupport X K)) :
-    ∃ L ∈ K.compactNhds, Disjoint T (relativeConeSupport X L) := by
-  have hT' : IsCompact (((↑) : X → OnePoint X) '' ((↑) ⁻¹' T)) :=
-    (hX.isClosedEmbedding_subtypeVal.isCompact_preimage hT).image OnePoint.continuous_coe
-  rw [relativeConeSupport_apply] at hTK
-  obtain ⟨L, hL, hLT⟩ := K.exists_mem_compactNhds_disjoint hT'.isClosed
-    (disjoint_image_right.2 (disjoint_image_left.1 hTK.symm))
-  refine ⟨L, hL, ?_⟩
-  rw [relativeConeSupport_apply]
-  exact (disjoint_image_left.2 (disjoint_image_right.1 hLT)).symm
+variable {X} [WeaklyLocallyCompactSpace X] [T2Space X]
 
 /-- **The relative cone K-presheaf is a homotopy K-sheaf.** For a closed subset `X` of a space
 `M`, with `X` Hausdorff and weakly locally compact, and any `N ⊆ M`, the K-presheaf on
@@ -492,10 +428,10 @@ theorem isHomotopyKSheaf_relativeConeKPresheaf [HasFilteredColimitsOfSize.{w, w}
     [AB5OfSize.{w, w} A] (hX : IsClosed X) :
     (relativeConeKPresheaf R X N p).IsHomotopyKSheaf := by
   rw [relativeConeKPresheaf_def]
-  exact isHomotopyKSheaf_relativeConeKPresheafOf R N p relativeConeSupport_bot
-    (fun K L ↦ (relativeConeSupport_sup K L).subset)
-    (fun K L ↦ (relativeConeSupport_inf K L).symm.subset) (isClosed_relativeConeSupport hX)
-    fun K _ hT hTK ↦ exists_mem_compactNhds_disjoint_relativeConeSupport hX K hT hTK
+  exact isHomotopyKSheaf_relativeConeKPresheafOf R N p onePointSupport_bot
+    (fun K L ↦ (onePointSupport_sup K L).subset)
+    (fun K L ↦ (onePointSupport_inf K L).symm.subset) (isClosed_onePointSupport hX)
+    fun K _ hT hTK ↦ exists_mem_compactNhds_disjoint_onePointSupport hX K hT hTK
 
 end Homotopy
 
@@ -720,25 +656,10 @@ open scoped Manifold
 
 variable {X N}
 
-/-- At a point of `X`, the support `K ∩ X` of the singleton `{x}` of `OnePoint X` is `{x}`. -/
-@[simp]
-lemma relativeConeSupport_singleton_coe (x : X) :
-    relativeConeSupport X {(x : OnePoint X)} = {(x : M)} := by
-  ext y
-  simp only [mem_relativeConeSupport, Compacts.mem_singleton, OnePoint.coe_eq_coe,
-    Subtype.ext_iff, mem_singleton_iff]
-  exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨h ▸ x.property, h⟩⟩
-
-/-- At the point at infinity, the support `K ∩ X` of the singleton `{∞}` is empty. -/
-@[simp]
-lemma relativeConeSupport_singleton_infty : relativeConeSupport X {OnePoint.infty} = ∅ := by
-  ext y
-  simp
-
 /-- At a point `x` of `X` that lies in `N`, the subset `N ∩ K ∩ X` of `N` for the singleton
 `{x}` of `OnePoint X` is the point `x` of `N`. -/
 lemma relativeConeSupportOf_singleton_coe_of_mem {x : X} (hx : (x : M) ∈ N) :
-    relativeConeSupportOf N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X)
+    relativeConeSupportOf N (Y := TopCat.of (OnePoint X)) (onePointSupport X)
       {(x : OnePoint X)} = {⟨x, hx⟩} := by
   ext
   rw [relativeConeSupportOf_apply]
@@ -747,18 +668,11 @@ lemma relativeConeSupportOf_singleton_coe_of_mem {x : X} (hx : (x : M) ∈ N) :
 /-- At a point `x` of `X` outside `N`, the subset `N ∩ K ∩ X` of `N` for the singleton `{x}`
 of `OnePoint X` is empty. -/
 lemma relativeConeSupportOf_singleton_coe_of_notMem {x : X} (hx : (x : M) ∉ N) :
-    relativeConeSupportOf N (Y := TopCat.of (OnePoint X)) (relativeConeSupport X)
+    relativeConeSupportOf N (Y := TopCat.of (OnePoint X)) (onePointSupport X)
       {(x : OnePoint X)} = ∅ :=
   relativeConeSupportOf_eq_empty_iff.2 <| by
-    rw [relativeConeSupport_singleton_coe]
+    rw [onePointSupport_singleton_coe]
     exact disjoint_singleton_right.2 hx
-
-/-- The support `K ∩ X` of a singleton of `OnePoint X` has at most one point. -/
-lemma subsingleton_relativeConeSupport_singleton (x : OnePoint X) :
-    (relativeConeSupport X {x}).Subsingleton := by
-  induction x using OnePoint.rec with
-  | infty => simp
-  | coe x => simp
 
 variable {n : ℕ} [T2Space M] [ChartedSpace (EuclideanHalfSpace (n + 1)) M]
 
@@ -772,7 +686,7 @@ theorem exactAt_relativeConeKPresheaf_obj_singleton (hN : IsTameBoundarySubset n
     ((relativeConeKPresheaf R X N (n + 1)).obj (op {x})).ExactAt i := by
   rw [relativeConeKPresheaf_def]
   exact exactAt_relativeConeKPresheafOf_obj_singleton (Y := TopCat.of (OnePoint X)) R hN
-    (relativeConeSupport X) x (subsingleton_relativeConeSupport_singleton x) hi
+    (onePointSupport X) x (subsingleton_onePointSupport_singleton x) hi
 
 variable {Λ : Type w} [Ring Λ] (S : ModuleCat.{w} Λ)
 
@@ -796,8 +710,8 @@ theorem isPure_relativeConeKPresheaf (hX : IsClosed X) (hN : IsTameBoundarySubse
   intro _ _
   have hφ := isHomotopyKSheaf_relativeConeKPresheaf S N (n + 1) hX
   rw [relativeConeKPresheaf_def] at hφ ⊢
-  exact isPure_relativeConeKPresheafOf S hN hφ subsingleton_relativeConeSupport_singleton
-    (isClosed_relativeConeSupport hX)
+  exact isPure_relativeConeKPresheafOf S hN hφ subsingleton_onePointSupport_singleton
+    (isClosed_onePointSupport hX)
 
 end Pure
 
@@ -830,29 +744,7 @@ lemma pullback_obj_relativeConeKPresheafOf (Z : Compacts Y →o Set M) (f : Y' �
     Functor.whiskeringLeft_obj_obj, NatTrans.comp_mappingConeFunctor]
   exact congrArg NatTrans.mappingConeFunctor h
 
-/-- For a compact subset `K` of `X ⊆ M`, the support `K' ∩ X` of its image `K'` in `OnePoint X`
-is `K`, seen in `M`. -/
-@[simp]
-lemma relativeConeSupport_map_coe (K : Compacts X) :
-    relativeConeSupport X (K.map ((↑) : X → OnePoint X) OnePoint.continuous_coe) =
-      (↑) '' (K : Set X) := by
-  rw [relativeConeSupport_apply, Compacts.coe_map,
-    preimage_image_eq _ OnePoint.coe_injective]
-
 variable (X N)
-
-/-- The support maps of the two relative cones, pulled back to the compact subsets of `X ⊆ M`,
-agree: both send `K` to `K` seen in `M`, the first through the inclusion `X → M`, the second
-through `X → OnePoint X` and `relativeConeSupport X`. -/
-theorem coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe :
-    (Compacts.coeOrderHom (TopCat.of M)).comp
-        ⟨Compacts.map (TopCat.ofHom (ContinuousMap.subtypeVal X))
-          (TopCat.ofHom (ContinuousMap.subtypeVal X)).hom.continuous, Compacts.map_mono _ _⟩ =
-      (relativeConeSupport X).comp
-        ⟨Compacts.map (OnePoint.coeHom X) (OnePoint.coeHom X).hom.continuous,
-          Compacts.map_mono _ _⟩ := by
-  ext K : 2
-  simp
 
 /-- The relative cone K-presheaf on `M` (along `Compacts.coeOrderHom`), pulled back along the
 inclusion `X → M`, equals the relative cone K-presheaf `relativeConeKPresheaf R X N p` on
@@ -865,7 +757,7 @@ theorem pullback_obj_relativeConeKPresheafOf_coeOrderHom :
         (relativeConeKPresheaf R X N p) := by
   rw [relativeConeKPresheaf_def, pullback_obj_relativeConeKPresheafOf,
     pullback_obj_relativeConeKPresheafOf,
-    coeOrderHom_comp_map_subtypeVal_eq_relativeConeSupport_comp_map_coe]
+    coeOrderHom_comp_map_subtypeVal_eq_onePointSupport_comp_map_coe]
 
 /-- The isomorphism of K-presheaves on `X ⊆ M` between the pullback of the relative cone
 K-presheaf on `M` along the inclusion `X → M` and the pullback of
@@ -922,15 +814,15 @@ def relativeConeKPresheafEmptyHomologyIso (m : ℕ) {i : ℤ} (hi : p - m = i) :
     ((relativeConeKPresheaf R X ∅ p).obj (op ⊤)).homology i ≅ localHomology R X m :=
   eqToIso (by rw [relativeConeKPresheaf_def]) ≪≫
     relativeConeKPresheafOfHomologyIsoOfDisjoint R p (Y := TopCat.of (OnePoint X))
-        (Z := relativeConeSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
-    eqToIso (by rw [relativeConeSupport_top])
+        (Z := onePointSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
+    eqToIso (by rw [onePointSupport_top])
 
 lemma relativeConeKPresheafEmptyHomologyIso_def (m : ℕ) {i : ℤ} (hi : p - m = i) :
     relativeConeKPresheafEmptyHomologyIso R p m hi (X := X) =
       eqToIso (by rw [relativeConeKPresheaf_def]) ≪≫
         relativeConeKPresheafOfHomologyIsoOfDisjoint R p (Y := TopCat.of (OnePoint X))
-          (Z := relativeConeSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
-        eqToIso (by rw [relativeConeSupport_top]) :=
+          (Z := onePointSupport X) (L := ⊤) (empty_disjoint _) m hi ≪≫
+        eqToIso (by rw [onePointSupport_top]) :=
   (rfl)
 
 /-- With `N = ∅`, the global sections of the relative cone K-presheaf
