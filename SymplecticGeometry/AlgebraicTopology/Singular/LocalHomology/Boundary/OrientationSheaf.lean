@@ -985,6 +985,8 @@ theorem orientationSheafStalkEndOfIsHomeomorph_comp_orientationSheafStalkIso_hom
           ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
             (f.halfSpaceModelWithCorners hf) rfl).toContinuousMap
           (Homeomorph.isHomeomorph _) z (Subtype.ext hez) := by
+  -- the second `_def` is given its map and proof: the proof `Homeomorph.isHomeomorph _` states
+  -- `IsHomeomorph` of the restriction and not of its `toContinuousMap`, so `rw` does not find it
   rw [orientationSheafStalkEndOfIsHomeomorph_def, Category.assoc,
     orientationSheafStalkEndOfIsHomeomorph_def k _
       ((he.homeomorph e).restrictModelWithCornersBoundary (f.halfSpaceModelWithCorners hf)
