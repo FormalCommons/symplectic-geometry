@@ -63,8 +63,10 @@ chart of the maximal atlas.
   corners on finite-dimensional spaces of the same dimension, with any two models, sends exactly
   the interior points to interior points. This is Tau Ceti's
   `OpenPartialHomeomorph.isInteriorPoint_iff` for a homeomorphism.
-  `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets, and
-  `IsHomeomorph.preimage_modelWithCorners_boundary` its form for the boundary.
+  `IsHomeomorph.preimage_modelWithCorners_interior` is its form as an equality of sets;
+  `IsHomeomorph.mem_modelWithCorners_boundary_iff` and
+  `IsHomeomorph.preimage_modelWithCorners_boundary` are the same two statements for the
+  boundary.
 * `Homeomorph.restrictModelWithCornersInterior`: such a homeomorphism restricts to a homeomorphism
   of the interiors. This adapts Tau Ceti's `Homeomorph.restrictInterior`, for a single model, to
   two models; the proofs of its lemmas follow those of `Homeomorph.restrictInterior_refl`,
@@ -336,13 +338,20 @@ theorem preimage_modelWithCorners_interior [FiniteDimensional 𝕜 E] [FiniteDim
   Set.ext (hf.mem_modelWithCorners_interior_iff I I' hEE')
 
 /-- **Topological invariance of the boundary.** A homeomorphism `f : M → N` between spaces charted
-with corners on finite-dimensional spaces of the same dimension pulls the boundary of `N` back to
-the boundary of `M`. -/
+with corners on finite-dimensional spaces of the same dimension, with models `I` and `I'`, sends a
+point to the boundary of `N` exactly when the point is in the boundary of `M`. -/
+theorem mem_modelWithCorners_boundary_iff [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
+    {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') (x : M) :
+    f x ∈ I'.boundary N ↔ x ∈ I.boundary M := by
+  rw [← I'.compl_interior, ← I.compl_interior, mem_compl_iff, mem_compl_iff,
+    hf.mem_modelWithCorners_interior_iff I I' hEE']
+
+/-- A homeomorphism `f : M → N` between spaces charted with corners on finite-dimensional spaces of
+the same dimension pulls the boundary of `N` back to the boundary of `M`. -/
 theorem preimage_modelWithCorners_boundary [FiniteDimensional 𝕜 E] [FiniteDimensional 𝕜 E']
     {f : M → N} (hf : IsHomeomorph f) (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
-    f ⁻¹' I'.boundary N = I.boundary M := by
-  rw [← I'.compl_interior, Set.preimage_compl, hf.preimage_modelWithCorners_interior I I' hEE',
-    I.compl_interior]
+    f ⁻¹' I'.boundary N = I.boundary M :=
+  Set.ext (hf.mem_modelWithCorners_boundary_iff I I' hEE')
 
 end IsHomeomorph
 
@@ -413,13 +422,14 @@ theorem restrictModelWithCornersInterior_trans {E'' H'' P : Type*} [NormedAddCom
 
 /-- The restriction `I.boundary M ≃ₜ I'.boundary N` of a homeomorphism `e : M ≃ₜ N` between
 spaces charted with corners on finite-dimensional spaces of the same dimension, with models `I`
-and `I'`: by `IsHomeomorph.preimage_modelWithCorners_boundary`, `e` maps the boundary of `M`
-onto the boundary of `N`. Its body is exposed so that the image of a point `x` is `e x` by
-definition, for statements that need it to be well typed. -/
+and `I'`: by `IsHomeomorph.mem_modelWithCorners_boundary_iff`, `e` maps the boundary of `M`
+onto the boundary of `N`. For a diffeomorphism of manifolds modelled on the half-space, this is
+the homeomorphism underlying Tau Ceti's `Diffeomorph.restrictBoundary`
+(`Diffeomorph.toHomeomorph_restrictBoundary`). Its body is exposed so that the image of a point
+`x` is `e x` by definition, for statements that need it to be well typed. -/
 @[expose] def restrictModelWithCornersBoundary (hEE' : Module.finrank 𝕜 E = Module.finrank 𝕜 E') :
     I.boundary M ≃ₜ I'.boundary N :=
-  e.subtype fun x ↦
-    (Set.ext_iff.1 (e.isHomeomorph.preimage_modelWithCorners_boundary I I' hEE') x).symm
+  e.subtype fun x ↦ (e.isHomeomorph.mem_modelWithCorners_boundary_iff I I' hEE' x).symm
 
 /-- The restriction to the boundaries has the same values as the homeomorphism. -/
 @[simp]
