@@ -569,7 +569,7 @@ theorem deRhamHom_normalizedBlowupForm [SecondCountableTopology M] [SigmaCompact
         (deRhamHom 𝓘(ℝ, Fin (n + 1) → ℂ) M 2
           (deRhamCohomology.mk _ 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) +
       (Real.pi * l ^ 2) •
-        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyRealImageAddMonoidHom 2
+        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyIntCastAddMonoidHom ℝ 2
           (Blowup.exceptionalClass hN.blowupChart) := by
   have hω := (hψ.isSymplectic_normalizedBlowupForm hh hσ).isClosed
   set π' := SmoothForm.mpullback (Blowup.blowdown hN.blowupChart)
@@ -595,7 +595,7 @@ theorem deRhamHom_normalizedBlowupForm [SecondCountableTopology M] [SigmaCompact
   have key : deRhamHom 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart) 2
       (deRhamCohomology.mk _ 2 ⟨hψ.normalizedBlowupForm h - π', (hω.sub hπ').mem_closedForms⟩) =
       (Real.pi * l ^ 2) •
-        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyRealImageAddMonoidHom 2
+        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyIntCastAddMonoidHom ℝ 2
           (Blowup.exceptionalClass hN.blowupChart) := by
     refine hb'.trans ((map_smul _ _ _).trans (congrArg _ ?_))
     refine (TopPair.singularCohomologyπ_singularCohomologyMap_ofSubsetMap _ _ 2 _).trans ?_
@@ -681,7 +681,7 @@ theorem normalizedBlowupForm_spec [SecondCountableTopology M] [SigmaCompactSpace
         (deRhamHom 𝓘(ℝ, Fin (n + 1) → ℂ) M 2
           (deRhamCohomology.mk _ 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) +
       (Real.pi * l ^ 2) •
-        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyRealImageAddMonoidHom 2
+        (TopCat.of (Blowup hN.blowupChart)).singularCohomologyIntCastAddMonoidHom ℝ 2
           (Blowup.exceptionalClass hN.blowupChart) ∧
     (∃ τ : unitInterval → SmoothTwoForm 𝓘(ℝ, Fin (n + 1) → ℂ) (Blowup hN.blowupChart),
       IsSmoothFamily (𝓡∂ 1) τ ∧ (∀ t, (τ t).IsSymplectic) ∧ τ 0 = hψ.normalizedBlowupForm ∧

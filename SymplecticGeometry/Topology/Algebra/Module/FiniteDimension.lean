@@ -5,9 +5,11 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 public import Mathlib.Topology.Algebra.Module.FiniteDimension
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.OneSidedInverse
 import SymplecticGeometry.LinearAlgebra.FiniteDimensional.Submodule
+import SymplecticGeometry.LinearAlgebra.FiniteDimensional.SupRange
 import TauCeti.LinearAlgebra.Submodule.Quotient
 import TauCeti.Topology.Algebra.Module.FiniteDimension
 
@@ -23,6 +25,11 @@ Continuous linear maps `f : M → N` and `g : N → M` between finite free modul
 such as finite-dimensional spaces of the same dimension, satisfy `f ∘ g = id` if and only if
 `g ∘ f = id`. This is `LinearMap.comp_eq_id_comm_of_finrank_eq` for the underlying linear maps,
 and extends Tau Ceti's `ContinuousLinearMap.comp_eq_one_comm`, the case `N = M`.
+
+If the ranges of continuous linear maps `D₁ : E → F` and `D₂ : E' → F` between finite-dimensional
+spaces span `F` and `dim E + dim E' ≤ dim F`, then `(a, b) ↦ D₁ a - D₂ b` is invertible: it is
+injective by `LinearMap.injective_coprod_of_sup_range_eq_top`, the dimensions are then equal, and
+Tau Ceti's `ContinuousLinearMap.isInvertible_iff_injective_of_finrank_eq` applies.
 
 In a finite-dimensional Hausdorff space, every pair of complementary subspaces is a pair of
 topological complements.
@@ -41,6 +48,9 @@ spans the whole space. This combines Tau Ceti's `Submodule.sup_eq_top_of_dense` 
   codimension and the span of some finitely many points of a dense set are codisjoint.
 * `ContinuousLinearMap.comp_eq_id_comm_of_finrank_eq`: between finite free modules of the same
   rank, a one-sided inverse of a continuous linear map is a two-sided inverse.
+* `ContinuousLinearMap.isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top`:
+  `(a, b) ↦ D₁ a - D₂ b` is invertible when the ranges of `D₁` and `D₂` span the target and the
+  dimensions of the sources add up to at most that of the target.
 -/
 
 public section
@@ -108,6 +118,44 @@ theorem comp_eq_id_comm_of_finrank_eq (h : finrank R M = finrank R N) {f : M →
     {g : N →L[R] M} : f ∘L g = .id R N ↔ g ∘L f = .id R M := by
   simp only [← coe_inj, coe_id]
   exact LinearMap.comp_eq_id_comm_of_finrank_eq h
+
+end ContinuousLinearMap
+
+namespace ContinuousLinearMap
+
+variable {𝕜 E E' F : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [AddCommGroup E] [Module 𝕜 E] [TopologicalSpace E] [IsTopologicalAddGroup E]
+  [ContinuousSMul 𝕜 E] [FiniteDimensional 𝕜 E]
+  [AddCommGroup E'] [Module 𝕜 E'] [TopologicalSpace E'] [IsTopologicalAddGroup E']
+  [ContinuousSMul 𝕜 E'] [FiniteDimensional 𝕜 E']
+  [AddCommGroup F] [Module 𝕜 F] [TopologicalSpace F] [IsTopologicalAddGroup F]
+  [ContinuousSMul 𝕜 F] [T2Space F] [FiniteDimensional 𝕜 F]
+
+/-- If the ranges of `D₁ : E →L[𝕜] F` and `D₂ : E' →L[𝕜] F` together span `F` and
+`dim E + dim E' ≤ dim F`, then `(a, b) ↦ D₁ a - D₂ b` is invertible. -/
+theorem isInvertible_comp_fst_sub_comp_snd_of_sup_range_eq_top {D₁ : E →L[𝕜] F} {D₂ : E' →L[𝕜] F}
+    (htr : LinearMap.range D₁.toLinearMap ⊔ LinearMap.range D₂.toLinearMap = ⊤)
+    (hdim : finrank 𝕜 E + finrank 𝕜 E' ≤ finrank 𝕜 F) :
+    (D₁ ∘L fst 𝕜 E E' - D₂ ∘L snd 𝕜 E E').IsInvertible := by
+  -- The dimensions are equal: the two ranges have the dimensions of `E` and `E'`.
+  have hdim' : finrank 𝕜 (E × E') = finrank 𝕜 F := by
+    have hs := Submodule.finrank_sup_add_finrank_inf_eq (LinearMap.range D₁.toLinearMap)
+      (LinearMap.range D₂.toLinearMap)
+    rw [htr, finrank_top, LinearMap.finrank_range_of_sup_range_eq_top htr hdim,
+      LinearMap.finrank_range_of_sup_range_eq_top
+        (sup_comm (LinearMap.range D₁.toLinearMap) _ ▸ htr)
+        ((add_comm (finrank 𝕜 E') _).trans_le hdim)] at hs
+    rw [finrank_prod]
+    omega
+  refine (isInvertible_iff_injective_of_finrank_eq hdim').2 ?_
+  have hinj := LinearMap.injective_coprod_of_sup_range_eq_top (f := D₁.toLinearMap)
+    (g := -D₂.toLinearMap) (by rwa [LinearMap.range_neg]) hdim
+  have heq : ⇑(D₁ ∘L fst 𝕜 E E' - D₂ ∘L snd 𝕜 E E') =
+      ⇑(D₁.toLinearMap.coprod (-D₂.toLinearMap)) := by
+    funext x
+    simp [sub_eq_add_neg]
+  rw [heq]
+  exact hinj
 
 end ContinuousLinearMap
 
