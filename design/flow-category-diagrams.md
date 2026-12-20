@@ -710,7 +710,8 @@ Each is a few hundred lines; each is blocked by the issues it names.
 4. **Implicit atlases on a diagram.** `ImplicitAtlas.lean`. Blocked by 3
    and by `CellLike/Orientation.lean` of *Stratified virtual complexes*.
 5. **Coherent orientations.** `Orientation.lean`. Blocked by 4, by
-   `OrientationSheaf.lean` of *Virtual fundamental class*, and by the issue
+   `Topology/ImplicitAtlas/OrientationSheaf.lean` of *Virtual fundamental
+   class*, and by the issue
    of *Stratified virtual complexes* that adds `Orientation.boundary` to
    `CellLike/Boundary.lean`.
 6. **Augmented complexes.** `Augmented.lean`. Blocked by 4, by

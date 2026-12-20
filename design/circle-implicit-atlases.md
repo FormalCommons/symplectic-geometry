@@ -758,7 +758,7 @@ by the building issues of the other parts named.
    `homologyIso`, the Gysin sequence and the Euler class, the trivial
    action, the homotopy K-sheaf input. Blocked by 2.
 4. **Local $S^1$-orientability.** `Circle/Basic.lean`. Blocked by 1 and
-   part 68's `OrientationSheaf.lean`.
+   part 68's `Topology/ImplicitAtlas/OrientationSheaf.lean`.
 5. **Orbits.** `Circle/Orbit.lean`. Blocked by 3 and part 67's duality.
 6. **Equivariant virtual complexes.** `Circle/VirtualComplex.lean`.
    Blocked by 1 and 2.
