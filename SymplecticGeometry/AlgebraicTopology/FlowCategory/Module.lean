@@ -176,10 +176,9 @@ lemma pullback_a {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y : Y.obj (op ⦋0⦌ₛ)}
 
 /-- Transport in the pulled-back generators `P.pullback f` along `h : y = y'` is transport in `P`
 along `f y = f y'`. -/
-@[simp]
 lemma pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {y y' : Y.obj (op ⦋0⦌ₛ)} (h : y = y')
-    (x : (P.pullback f).P y) : (P.pullback f).cast h x = P.cast (congrArg (f.app _) h) x := by
-  subst h; rfl
+    (x : (P.pullback f).P y) : (P.pullback f).cast h x = P.cast (congrArg (f.app _) h) x :=
+  (rfl)
 
 /-- Transporting a vertex of `Y` with a generator of `P.pullback f` over it along `e`, and then
 carrying it to the generators `P` along `k`, is carrying it to `P` along `k'` and then
@@ -193,12 +192,9 @@ lemma sigma_map_cast_sigma_map_pullback_cast {Y : SemiSSet.{u}} (f : Y ⟶ Z) {�
     Sigma.map (β₂ := fun d ↦ P.P (v' d)) k (fun b ↦ P.cast (hk b))
         (Sigma.map e (fun a ↦ (P.pullback f).cast (he a)) x) =
       Sigma.map e' (fun c ↦ P.cast (he' c))
-        (Sigma.map (β₂ := fun c ↦ P.P (u' c)) k' (fun a ↦ P.cast (hk' a)) x) := by
-  rw [show (fun a ↦ (P.pullback f).cast (he a)) = fun a ↦ P.cast (congrArg (f.app _) (he a)) from
-    funext fun a ↦ funext (pullback_cast f (he a))]
-  -- The type of `x` still says `(P.pullback f).P (u a)`, which `rw` cannot match with
-  -- `P.P (f.app _ (u a))`; the two agree by `pullback_P`, which is `rfl`, so `exact` takes it.
-  exact (sigma_map_cast_sigma_map_cast (v := fun b ↦ f.app _ (v b)) (fun a ↦ congrArg _ (he a)) hk
+        (Sigma.map (β₂ := fun c ↦ P.P (u' c)) k' (fun a ↦ P.cast (hk' a)) x) :=
+  -- `(P.pullback f).cast` agrees with `P.cast` by the definition of `Generators.pullback`.
+  (sigma_map_cast_sigma_map_cast (v := fun b ↦ f.app _ (v b)) (fun a ↦ congrArg _ (he a)) hk
     (fun _ ↦ rfl) x).trans (sigma_map_cast_sigma_map_cast hk' he' (fun a ↦ (h a).symm) x).symm
 
 /-- The generators with no generator over any vertex. -/
