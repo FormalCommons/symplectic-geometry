@@ -154,30 +154,18 @@ theorem isLocallyOrientable_of_subsingleton [∀ α, Subsingleton (Γ α)]
     (𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d) : 𝒜.IsLocallyOrientable :=
   isLocallyOrientable_of_forall_eq_one fun _ _ _ _ _ _ ↦ Subsingleton.elim _ _
 
--- The name of the comparison on the boundary is too long to write on one line in a proof.
-open ImplicitAtlasWithBoundary renaming
-orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul_of_mem_boundary
-  → stalkMap_eq_intCast_smul_of_mem_boundary in
 /-- **The stabilizer action on the stalks of the orientation sheaf of `X_I^reg`.** In a locally
 orientable atlas with boundary, let `x` be a regular zero of `X_I`, on the boundary `∂X_I` or off
-it, and `g ∈ Γ_I` an element fixing `x`. Then the endomorphism of the stalk at `x` of the
-orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`, with coefficients in a
-commutative ring `k`) given by the homeomorphism by which `g` acts on `X_I^reg`, followed by the
-identification of the stalks at `g x = x`, is multiplication by the sign of the determinant of
-the action of `g` on `E_I`. -/
+it, and `g ∈ Γ_I` an element fixing `x`. Then the endomorphism `regLocusStalkMap k x g hg` of
+the stalk at `x` of the orientation sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`,
+with coefficients in a commutative ring `k`) that `g` induces is multiplication by the sign of
+the determinant of the action of `g` on `E_I`. -/
 theorem IsLocallyOrientable.stalkMap_eq_sign_smul
     {𝒜 : ImplicitAtlasWithBoundary Γ E ρ T act X bd d} (h : 𝒜.IsLocallyOrientable)
     (k : Type w) [CommRing k] {I : Finset A} (x : 𝒜.regLocus I)
     (hx₀ : (x : T I) ∈ kuranishiZeroSet 𝒜.kuranishi ∅ I) (g : (α : I) → Γ α)
     (hg : act I g x = x) :
-    letI := 𝒜.regLocusChartedSpace I
-    (orientationSheafStalkIsoOfIsHomeomorph k (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (ImplicitAtlas.restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I g).toContinuousMap
-        (Homeomorph.isHomeomorph _) x).hom ≫
-      eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
-        (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg))) =
+    𝒜.regLocusStalkMap k x g hg =
       ((SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) : ℤ) :
         k) • 𝟙 _ := by
   by_cases hxb : (x : T I) ∈ 𝒜.boundary I
@@ -186,23 +174,23 @@ theorem IsLocallyOrientable.stalkMap_eq_sign_smul
       rw [regLocus_boundaryAtlas]
       exact x.property
     have hn := 𝒜.boundaryAtlas.nonneg_of_mem_regLocus hxreg
-    exact stalkMap_eq_intCast_smul_of_mem_boundary 𝒜 k x hxb g hg
+    exact 𝒜.regLocusStalkMap_eq_intCast_smul_of_mem_boundary k x hxb g hg
       (n := (d - 1 + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by omega)
       (h.boundaryAtlas.localHomologyMap_eq hxreg (𝒜.mem_kuranishiZeroSet_boundaryAtlas.2 hx₀)
         (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg)) (by omega))
   · -- off the boundary
     have hn := 𝒜.nonneg_of_mem_regLocus x.property
-    exact 𝒜.orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul
-      k x hxb g hg (n := (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by omega)
+    exact 𝒜.regLocusStalkMap_eq_intCast_smul k x hxb g hg
+      (n := (d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)).toNat) (by omega)
       (h.localHomologyMap_eq x.property hxb hx₀ hg (by omega))
 
 /-- **The stabilizers fix the stalks of `o_(X_I^reg) ⊗ o_(E_I)^∨`.** In a locally orientable
 atlas with boundary, let `x` be a regular zero of `X_I` and `g ∈ Γ_I` an element fixing `x`. Let
-`σ_g` be the endomorphism of the stalk at `x` of the orientation sheaf of `X_I^reg` (for the
-charts `regLocusChartedSpace I`, with coefficients in a commutative ring `k`) that `g` induces,
-and `τ` the action of `Γ_I` on the orientation line `k ⊗ o_(E_I)` of `E_I`. Then every `k`-linear
-map `φ` from that orientation line to the stalk satisfies `σ_g ∘ φ ∘ τ(g⁻¹) = φ`: `g` fixes `φ`
-for the action of the twist by the orientation line
+`σ_g = regLocusStalkMap k x g hg` be the endomorphism of the stalk at `x` of the orientation
+sheaf of `X_I^reg` (for the charts `regLocusChartedSpace I`, with coefficients in a commutative
+ring `k`) that `g` induces, and `τ` the action of `Γ_I` on the orientation line `k ⊗ o_(E_I)` of
+`E_I`. Then every `k`-linear map `φ` from that orientation line to the stalk satisfies
+`σ_g ∘ φ ∘ τ(g⁻¹) = φ`: `g` fixes `φ` for the action of the twist by the orientation line
 (`SymplecticGeometry.EquivariantStructure.twist_iso_hom_app_apply`).
 
 This is one direction of the comparison of `IsLocallyOrientable` with Pardon's condition
@@ -219,14 +207,7 @@ theorem IsLocallyOrientable.stalkMap_comp_baseChange_orientation_eq
         (orientationSheaf k (𝒜.regLocus I)
           (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk x) :
     letI := 𝒜.regLocusChartedSpace I
-    ((orientationSheafStalkIsoOfIsHomeomorph k
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))
-        (ImplicitAtlas.restrictAct act 𝒜.regLocus 𝒜.act_mem_regLocus I g).toContinuousMap
-        (Homeomorph.isHomeomorph _) x).hom ≫
-      eqToHom (congrArg (orientationSheaf k (𝒜.regLocus I)
-          (modelWithCornersHalfSpaceOrSelf (𝒜.regLocusDim I))).presheaf.stalk
-        (Subtype.ext ((ImplicitAtlas.coe_restrictAct_apply _ _).trans hg)))).hom ∘ₗ φ ∘ₗ
+    (𝒜.regLocusStalkMap k x g hg).hom ∘ₗ φ ∘ₗ
       ((Representation.externalPi fun α : I ↦ ρ α).orientation).baseChange k g⁻¹ = φ := by
   let := 𝒜.regLocusChartedSpace I
   have hsign : (SignType.sign (LinearMap.det (Representation.externalPi (fun α : I ↦ ρ α) g)) :

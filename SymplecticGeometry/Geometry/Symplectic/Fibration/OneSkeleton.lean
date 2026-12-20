@@ -480,7 +480,7 @@ def MapsTorsionToFluxGroup
     (hU : (U : Set B) ⊆ Φ.baseSet) (a : deRhamCohomology IM M 2) (b₀ : U) {S : Set B}
     (hS : S ⊆ U) : Prop :=
   ∀ z : ((singularChains ℤ).obj (TopCat.of S)).homology 1,
-    ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+    ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.subtypeVal _) z ∈
         AddCommGroup.torsion _ →
       Φ.transgressionHom hΦ hU a b₀
           (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hS) z) ∈
@@ -492,7 +492,7 @@ theorem mapsTorsionToFluxGroup_def
     (hS : S ⊆ U) :
     Φ.MapsTorsionToFluxGroup hΦ hU a b₀ hS ↔
       ∀ z : ((singularChains ℤ).obj (TopCat.of S)).homology 1,
-        ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z ∈
+        ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.subtypeVal _) z ∈
             AddCommGroup.torsion _ →
           Φ.transgressionHom hΦ hU a b₀
               (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hS) z) ∈
@@ -546,6 +546,9 @@ theorem transgressionHom_mem_fluxGroup_iff (hA : A.IsContMDiff ∞ IB IF IM)
         (deRhamCohomology.mk IM 2 ⟨τ, SmoothForm.mem_closedForms_iff_isClosed.2 hτ⟩) b₀ w ∈
       fluxGroup σ ↔
     hD.holonomyFluxHom hA hG hσ hL hτ hr b₁
+      -- Not `Opens.subtypeVal U`: with it, `ContinuousMap.singularHomologyMap_loopClass` gives a
+      -- loop at `U.subtypeVal (γ 0)`, and `loopTransgression_mk_mem_fluxGroup_iff_mem_ker` one at
+      -- `↑(γ 0)`, which agree only after unfolding `Opens.subtypeVal`.
       (ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ w) = 0 := by
   -- Every class of `H₁(U; ℤ)` is the Hurewicz class of a smooth loop in `U` at `b₀`.
   obtain ⟨γ, hγ, hγp, q, hq, rfl⟩ :=
@@ -618,9 +621,10 @@ theorem forall_loopTransgression_mem_fluxGroup_iff_transgressionHom_skeleton
   -- since every class of `H₁(B; ℤ)` comes from `B₁`.
   rw [forall_loopTransgression_mem_fluxGroup_iff_torsion_le_ker (hD := hD) hA hG hσ hL hτ hr b₀,
     Bundle.Trivialization.mapsTorsionToFluxGroup_def]
+  -- The inclusion of `U` stays the bundled `Subtype.val` of `transgressionHom_mem_fluxGroup_iff`.
   have hj (z) : ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩
       (ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.inclusion hK) z) =
-      ContinuousMap.singularHomologyMap ℤ 1 ⟨Subtype.val, continuous_subtypeVal⟩ z :=
+      ContinuousMap.singularHomologyMap ℤ 1 (ContinuousMap.subtypeVal _) z :=
     (ContinuousMap.singularHomologyMap_comp _ _ z).symm
   refine ⟨fun h z hz ↦ (transgressionHom_mem_fluxGroup_iff (hD := hD) hA hG hσ hL hτ hr b₀ hΦ hU
       b₀ _).2 ((hj z).symm ▸ h hz), fun h x hx ↦ ?_⟩
