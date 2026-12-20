@@ -258,6 +258,15 @@ def Hom.restrict {M M' : PartialFlowModule P C S} (f : M.Hom M') (hTS : T ⊆ S)
   prod h _ _ _ := f.prod h _ _ _
   face h _ _ := f.face h _ _
 
+/-- Maps from equal partial flow modules to the same partial flow module are equal up to the
+identification of their types exactly when their components are. -/
+theorem Hom.heq_iff_app_heq {M₁ M₂ M' : PartialFlowModule P C S} (hM : M₁ = M₂) {f₁ : M₁.Hom M'}
+    {f₂ : M₂.Hom M'} : f₁ ≍ f₂ ↔ ∀ t ht, f₁.app t ht ≍ f₂.app t ht := by
+  subst hM
+  refine ⟨fun h ↦ by rw [eq_of_heq h]; exact fun _ _ ↦ .rfl, fun h ↦ heq_of_eq ?_⟩
+  ext t ht
+  exact eq_of_heq (h t ht)
+
 /-! ### Objects off `S` -/
 
 section ObjOr
