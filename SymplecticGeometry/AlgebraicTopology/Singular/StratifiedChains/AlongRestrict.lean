@@ -561,7 +561,9 @@ theorem stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f {i' : ℕ}
           (embeddingDownNatAdd (i' + k)) (by simp [← hn]; omega)).hom ≫
         ((stratifiedChainsDoubleComplexXIso p.val L d h (i' + k)).hom ≫
           biproduct.π (fun s : {s : S // dim s = d - ↑(i' + k)} ↦
-            stratumChains C σ p.val (L.line s.val) s.val) ⟨σ p, by push_cast; omega⟩).f j ≫
+            stratumChains C σ p.val (L.line s.val) s.val)
+            ⟨((Iic t).restrictPreimage σ p : S), by
+              rw [Set.restrictPreimage_coe]; push_cast; omega⟩).f j ≫
         (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) p
           (L.line ((Iic t).restrictPreimage σ p)) ((Iic t).restrictPreimage σ p)).inv.f j := by
   subst hn
@@ -629,6 +631,10 @@ theorem homologyMap_stratifiedChainsRestrictIic_comp_stratifiedChainsHomologyIso
   simp only [Category.assoc, cyclesMap_i_assoc, extendCyclesIso_hom_iCycles_assoc,
     stratifiedChainsRestrictIic_f_comp_totalToExtendOfDToEqZero_f L d h p hk hi' j (i' + k + j)
       (by omega)]
+  -- The two sides differ only in the index of the summand: `↑((Iic t).restrictPreimage σ p)`
+  -- against `σ ↑p`, at which `comp_homologyπ_stratifiedChainsHomologyIso_inv` projects.
+  obtain ⟨x, hx⟩ := p
+  dsimp only [Set.restrictPreimage_mk]
 
 /-- **The restriction along a family against the restriction at a point** (Pardon, proof of
 Proposition 6.2.3). Let `p` be a point of the closed stratum `M^{≤t}` that lies in `K s` for every
