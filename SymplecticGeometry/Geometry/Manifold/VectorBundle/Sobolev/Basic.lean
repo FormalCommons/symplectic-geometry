@@ -8,14 +8,19 @@ module
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Basic
 
 /-!
-# Norms of Sobolev sections of chart data
+# Sobolev sections of chart data: group structure and norms
 
-Basic facts about the norm on `TauCeti.SectionChartData.sobolevSections`, the space of chart data
-of Sobolev sections of a vector bundle, with the maximum over the charts of the `W^{k,p}` norms of
-the chart parts as its norm.
+The additive group structure of `TauCeti.SectionChartData.sobolevSections`, the space of chart
+data of Sobolev sections of a vector bundle, and basic facts about its norm, the maximum over the
+charts of the `W^{k,p}` norms of the chart parts.
 
 ## Main results
 
+* `TauCeti.SectionChartData.sobolevSections.instAddCommGroup`: the additive group structure of
+  the Sobolev sections of chart data, given directly as `Submodule.addCommGroup`. Found through
+  `Submodule.addCommGroup`, it needs the group structure of the ambient space of tuples of chart
+  parts, a nested product; under a further product over an index type, such as the families of
+  Sobolev sections of bundles over the components of a nodal curve, that search runs out of time.
 * `TauCeti.SectionChartData.norm_coe_apply_le`: the chart-`i` part of an element of the Sobolev
   sections of chart data has norm at most that of the element. Tau Ceti's
   `TauCeti.SectionChartData.norm_component_le` is the same bound for a single coordinate of the
@@ -37,6 +42,11 @@ variable {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDi
   [MeasurableSpace E] [BorelSpace E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
   [FiniteDimensional ℝ F] {S : Type*} [AddCommGroup S] [Module ℝ S] {C : SectionChartData E F S}
   {μ : Measure E} [μ.IsAddHaarMeasure] {p : ℝ≥0∞} [Fact (1 ≤ p)] {k : ℕ}
+
+/-- The Sobolev sections of chart data form an additive group, as a submodule of the tuples of
+chart parts. -/
+noncomputable instance sobolevSections.instAddCommGroup : AddCommGroup (C.sobolevSections μ p k) :=
+  Submodule.addCommGroup _
 
 /-- The chart-`i` part of an element of the Sobolev sections has norm at most the norm of the
 element, the maximum over the charts. -/

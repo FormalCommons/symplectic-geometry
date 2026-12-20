@@ -9,6 +9,7 @@ public import Mathlib.CategoryTheory.Idempotents.Basic
 public import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Range
 public import TauCeti.Analysis.Normed.Operator.IdempotentRange
 import SymplecticGeometry.Topology.VectorBundle.FiniteRank.Basic
+import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import SymplecticGeometry.Topology.VectorBundle.Core.Basic
 
 /-!
@@ -134,11 +135,9 @@ theorem finrank_range_one_sub_fiberMap (hP : P ≫ P = P) (x : X) :
     Module.finrank 𝕜 ((𝟙 E - P).fiberMap x).range =
       E.rank - Module.finrank 𝕜 (P.fiberMap x).range := by
   have hrk := LinearMap.finrank_range_add_finrank_ker (P.fiberMap x).toLinearMap
-  rw [Module.finrank_fin_fun, LinearMap.IsIdempotentElem.ker_eq_range_one_sub
-    (ContinuousLinearMap.IsIdempotentElem.toLinearMap (isIdempotentElem_fiberMap hP x))] at hrk
-  have h1 : ((𝟙 E - P).fiberMap x).toLinearMap = 1 - (P.fiberMap x).toLinearMap := by
-    ext v; simp
-  rw [h1]
+  rw [Module.finrank_fin_fun, ContinuousLinearMap.IsIdempotentElem.ker_eq_range_one_sub
+    (isIdempotentElem_fiberMap hP x)] at hrk
+  rw [fiberMap_sub, fiberMap_id, ← ContinuousLinearMap.one_def]
   omega
 
 variable [CompleteSpace 𝕜]
