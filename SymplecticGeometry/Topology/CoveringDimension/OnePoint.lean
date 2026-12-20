@@ -7,20 +7,24 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import TauCeti.Topology.Dimension.Covering
+import SymplecticGeometry.Topology.Compactification.OnePoint.Basic
 
 /-!
 # The covering dimension of the one-point compactification of a compact space
 
-For a compact space `X`, the point `∞` of `OnePoint X` is isolated, so `OnePoint X` is the union
-of the two closed sets `range (↑)`, homeomorphic to `X`, and `{∞}`, a point. By Tau Ceti's sum
-theorem `TauCeti.hasCoveringDimensionLE_of_iUnion_eq_univ`, `OnePoint X` then has covering
-dimension at most `d` whenever `X` has.
+For a compact space `X`, the one-point compactification `OnePoint X` has covering dimension at
+most `d` if and only if `X` has.
+
+`X` is a closed subspace of `OnePoint X` (`OnePoint.isClosedEmbedding_coe`), which gives one
+direction by Tau Ceti's `Topology.IsClosedEmbedding.hasCoveringDimensionLE`. For the other,
+`OnePoint X` is the union of the two closed sets `range (↑)`, homeomorphic to `X`, and `{∞}`, a
+point, and Tau Ceti's sum theorem `TauCeti.hasCoveringDimensionLE_of_iUnion_eq_univ` combines
+them.
 
 ## Main declarations
 
-* `OnePoint.isClosed_range_coe`: for compact `X`, the image of `X` in `OnePoint X` is closed.
-* `OnePoint.hasCoveringDimensionLE`: for compact `X`, a bound on the covering dimension of `X`
-  holds for `OnePoint X`.
+* `OnePoint.hasCoveringDimensionLE_iff`: for compact `X`, `OnePoint X` and `X` have the same
+  bounds on their covering dimension.
 
 ## References
 
@@ -36,16 +40,11 @@ namespace OnePoint
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- For a compact space `X`, the image of `X` in its one-point compactification is closed; that
-is, the point `∞` is isolated. -/
-theorem isClosed_range_coe [CompactSpace X] : IsClosed (range ((↑) : X → OnePoint X)) := by
-  rw [isClosed_iff_of_notMem infty_notMem_range_coe]
-  simp [isCompact_univ]
-
-/-- If a compact space `X` has covering dimension at most `d`, then so does its one-point
-compactification. -/
-theorem hasCoveringDimensionLE [CompactSpace X] {d : ℕ} (h : HasCoveringDimensionLE X d) :
-    HasCoveringDimensionLE (OnePoint X) d := by
+/-- For a compact space `X`, its one-point compactification has covering dimension at most `d`
+if and only if `X` has. -/
+theorem hasCoveringDimensionLE_iff [CompactSpace X] {d : ℕ} :
+    HasCoveringDimensionLE (OnePoint X) d ↔ HasCoveringDimensionLE X d := by
+  refine ⟨fun h => isClosedEmbedding_coe.hasCoveringDimensionLE h, fun h => ?_⟩
   refine hasCoveringDimensionLE_of_iUnion_eq_univ
     (F := fun b : Bool => cond b (range ((↑) : X → OnePoint X)) {∞})
     (fun b => by cases b <;> simp [isClosed_range_coe, isClosed_infty])

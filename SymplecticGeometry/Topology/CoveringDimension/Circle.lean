@@ -17,8 +17,9 @@ The unit circle `Circle` in `ℂ` has covering dimension at most `1`
 (`TauCeti.HasCoveringDimensionLE Circle 1`), and so has every space homeomorphic to it.
 
 Mathlib charts `Circle` on `EuclideanSpace ℝ (Fin 1)`, and `Circle` is compact and Hausdorff, so
-the bound is `IsCompact.hasCoveringDimensionLE_finrank_of_chartedSpace` applied to `univ`, moved
-to `Circle` itself by Tau Ceti's `IsHomeomorph.hasCoveringDimensionLE_iff`.
+the bound is the library's compact-manifold bound
+`TauCeti.hasCoveringDimensionLE_finrank_of_compactSpace`. Tau Ceti's
+`IsHomeomorph.hasCoveringDimensionLE_iff` moves it to spaces homeomorphic to `Circle`.
 
 ## Main declarations
 
@@ -32,14 +33,12 @@ to `Circle` itself by Tau Ceti's `IsHomeomorph.hasCoveringDimensionLE_iff`.
 
 public section
 
-open Set TauCeti
+open TauCeti
 open scoped Manifold
 
 /-- The unit circle has covering dimension at most `1`. -/
 theorem Circle.hasCoveringDimensionLE_one : HasCoveringDimensionLE Circle 1 := by
-  have h := (isCompact_univ (X := Circle)).hasCoveringDimensionLE_finrank_of_chartedSpace (𝓡 1)
-  rw [finrank_euclideanSpace_fin] at h
-  exact (Homeomorph.Set.univ Circle).isHomeomorph.hasCoveringDimensionLE_iff.1 h
+  simpa using hasCoveringDimensionLE_finrank_of_compactSpace (𝓡 1) (M := Circle)
 
 /-- A space homeomorphic to the unit circle has covering dimension at most `1`. -/
 theorem Homeomorph.hasCoveringDimensionLE_one_of_circle {X : Type*} [TopologicalSpace X]
