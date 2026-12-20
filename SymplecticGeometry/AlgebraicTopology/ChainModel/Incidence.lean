@@ -8,6 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.Orientation
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.OrderedChainFinset
 public import SymplecticGeometry.AlgebraicTopology.ChainModel.StratumDim
+import SymplecticGeometry.Data.Finset.Card
 
 /-!
 # The incidence maps of a cell
@@ -147,25 +148,22 @@ private theorem incidenceChain_mem (hdim : X.dim s = X.dim t + 1) (z : X.orienta
     rw [Finsupp.support_filter, mem_filter] at hσ
     exact ((X.subcomplex t).isRelLowerSet_faces hσ.2).2 hρσ hρne
   by_contra hρb
-  -- The part of `F` off `t` does not contribute at `ρ`.
-  have h0 : IntervalDiagram.flagFaceSum (F.filter (· ∉ X.subcomplex t)) ρ = 0 := by
-    refine IntervalDiagram.flagFaceSum_apply_eq_zero fun σ hσ hρσ => ?_
-    rw [Finsupp.support_filter, mem_filter] at hσ
-    obtain ⟨t', ⟨hts', hσt'⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσ.1)
-      (mem_and_card_of_mem_support_flagFaceSum _ hσ.1).2
+  -- The faces of `F` that contain `ρ` lie on `t`, so the part of `F` off `t` does not
+  -- contribute at `ρ`.
+  have h0 : ∀ σ ∈ F.support, ρ ⊆ σ → σ ∈ X.subcomplex t := fun σ hσ hρσ => by
+    obtain ⟨t', ⟨hts', hσt'⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσ)
+      (mem_and_card_of_mem_support_flagFaceSum _ hσ).2
     have hdim' := X.dim_add_one_eq_of_lt_of_mem_subcomplex hts' hσt'
-      (mem_and_card_of_mem_support_flagFaceSum _ hσ.1).2
+      (mem_and_card_of_mem_support_flagFaceSum _ hσ).2
     have hle := X.le_of_notMem_pseudomanifoldBoundary_of_mem_subcomplex hρt hρb
       (((X.subcomplex t').isRelLowerSet_faces hσt').2 hρσ hρne)
     obtain rfl : t = t' := hle.eq_or_lt.resolve_right fun hlt => by
       have := X.dim_strictMono hlt
       omega
-    exact hσ.2 hσt'
-  have h1 := congrArg (· ρ) (congrArg IntervalDiagram.flagFaceSum
-    (Finsupp.filter_add_filter_not F (· ∈ X.subcomplex t)))
-  simp only [map_add, add_apply, h0, add_zero, F,
-    flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply] at h1
-  exact Finsupp.mem_support_iff.mp hρ h1
+    exact hσt'
+  refine Finsupp.mem_support_iff.mp hρ ?_
+  rw [IntervalDiagram.flagFaceSum_filter_apply h0]
+  simp only [F, flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply]
 
 /-- The incidence map, as a linear map between the orientation modules. -/
 private def incidenceHom (hdim : X.dim s = X.dim t + 1) :
@@ -197,21 +195,18 @@ private theorem span_incidenceChain (hts : t < s) (hdim : X.dim s = X.dim t + 1)
   obtain ⟨v, hvτ, rfl⟩ := exists_eq_insert_iff.mpr ⟨hτρ, by omega⟩
   set f := toFinsetFinsupp ℤ (X.dim s) e
   -- No other top simplex of `s` contains `τ`.
-  have hf : IntervalDiagram.flagFaceSum (f.filter fun x => ¬insert v τ = x) τ = 0 := by
-    refine IntervalDiagram.flagFaceSum_apply_eq_zero fun σ' hσ' hτσ' => ?_
-    rw [Finsupp.support_filter, mem_filter] at hσ'
+  have hf : ∀ σ' ∈ f.support, τ ⊆ σ' → insert v τ = σ' := fun σ' hσ' hτσ' => by
     obtain ⟨hσ'K, hσ'c⟩ :=
-      mem_range_toFinsetFinsupp_iff.mp (LinearMap.mem_range_self _ e) σ' hσ'.1
+      mem_range_toFinsetFinsupp_iff.mp (LinearMap.mem_range_self _ e) σ' hσ'
     have hσ'mem : σ' ∈ (X.subcomplex s).cofacets (X.dim s) τ :=
       mem_cofacets.mpr ⟨mem_of_mem_addSingletons_of_one_lt_card hσ'K (by omega), hσ'c, hτσ'⟩
     rw [hρ, Set.mem_singleton_iff] at hσ'mem
-    exact hσ'.2 hσ'mem.symm
-  have h := congrArg (· τ) (congrArg IntervalDiagram.flagFaceSum
-    (Finsupp.filter_add_filter_not f (insert v τ = ·)))
+    exact hσ'mem.symm
+  have h := IntervalDiagram.flagFaceSum_filter_apply hf
   have hface := IntervalDiagram.flagFaceSum_single_apply_erase (s := insert v τ) (by omega)
     (mem_insert_self v τ) (f (insert v τ))
   rw [erase_insert hvτ] at hface
-  simp only [map_add, add_apply, Finsupp.filter_eq, hf, add_zero, hface] at h
+  rw [Finsupp.filter_eq, hface] at h
   rw [← h, show f (insert v τ) = e ⟨⟨insert v τ, Or.inl hρK⟩, hρc⟩ from
     toFinsetFinsupp_apply_val e ⟨⟨insert v τ, Or.inl hρK⟩, hρc⟩]
   exact (isUnit_one.neg.pow _).mul (he _ hρK)
@@ -299,20 +294,16 @@ private theorem sum_flagFaceSum_filter_apply {r s : X.Idx} [Fintype (Set.Ioo r s
     · rw [ite_eq_right hq]
       exact sum_eq_zero fun t _ => ite_eq_right fun h => hq ⟨t, h⟩
   rw [← _root_.sum_apply, ← map_sum, hsum]
-  -- A face of `∂z` on no stratum strictly between `r` and `s` does not contain `ρ`.
-  have h0 : IntervalDiagram.flagFaceSum (F.filter fun σ => ¬q σ) ρ = 0 := by
-    refine IntervalDiagram.flagFaceSum_apply_eq_zero fun σ hσ hρσ => ?_
-    rw [Finsupp.support_filter, mem_filter] at hσ
-    have hσc := (mem_and_card_of_mem_support_flagFaceSum _ hσ.1).2
-    obtain ⟨t', ⟨hts', hσt'⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσ.1) hσc
+  -- Every face of `∂z` that contains `ρ` lies on a stratum strictly between `r` and `s`.
+  have h0 : ∀ σ ∈ F.support, ρ ⊆ σ → q σ := fun σ hσ hρσ => by
+    have hσc := (mem_and_card_of_mem_support_flagFaceSum _ hσ).2
+    obtain ⟨t', ⟨hts', hσt'⟩, -⟩ := X.existsUnique_lt_mem_subcomplex (hz.2 σ hσ) hσc
     have hdim' := X.dim_add_one_eq_of_lt_of_mem_subcomplex hts' hσt' hσc
     have hle := X.le_of_card_eq_of_mem_subcomplex hρr hρc
       (((X.subcomplex t').isRelLowerSet_faces hσt').2 hρσ hρne)
-    exact hσ.2 ⟨⟨t', hle.lt_of_ne (by rintro rfl; omega), hts'⟩, hσt'⟩
-  have h1 := congrArg (· ρ) (congrArg IntervalDiagram.flagFaceSum
-    (Finsupp.filter_add_filter_not F q))
-  simpa only [map_add, add_apply, h0, add_zero, F, flagFaceSum_flagFaceSum_toFinsetFinsupp,
-    zero_apply] using h1
+    exact ⟨⟨t', hle.lt_of_ne (by rintro rfl; omega), hts'⟩, hσt'⟩
+  rw [IntervalDiagram.flagFaceSum_filter_apply h0]
+  simp only [F, flagFaceSum_flagFaceSum_toFinsetFinsupp, zero_apply]
 
 /-- If the dimensions of two strata `r` and `s` of a cell differ by two, then for every `z` in
 the orientation module of `s`, the sum over the strata `t` strictly between `r` and `s` of the
@@ -410,39 +401,7 @@ theorem simplex_mem_Ioo_iff {n : ℕ} {V W t : (simplex n).Idx} {a b : Fin (n + 
     (hab : a ≠ b) (ha : a ∉ V.val) (hb : b ∉ V.val) (hW : W.val = insert a (insert b V.val)) :
     t ∈ Set.Ioo V W ↔ t.val = insert a V.val ∨ t.val = insert b V.val := by
   rw [Set.mem_Ioo, ← Subtype.coe_lt_coe, ← Subtype.coe_lt_coe, hW]
-  constructor
-  · rintro ⟨hVt, htW⟩
-    obtain ⟨c, hct, hc⟩ := exists_of_ssubset hVt
-    have hcW := htW.subset hct
-    obtain ⟨d, hd, hdt⟩ := exists_of_ssubset htW
-    simp only [mem_insert] at hcW hd
-    have key : ∀ x ∈ t.val, x = a ∨ x = b ∨ x ∈ V.val := fun x hx => by
-      simpa only [mem_insert] using htW.subset hx
-    rcases hcW with rfl | rfl | hcV
-    · left
-      refine Subset.antisymm (fun x hx => ?_) (insert_subset hct hVt.subset)
-      rcases key x hx with rfl | rfl | hx'
-      · exact mem_insert_self _ _
-      · rcases hd with rfl | rfl | hdV
-        · exact absurd hct hdt
-        · exact absurd hx hdt
-        · exact absurd (hVt.subset hdV) hdt
-      · exact mem_insert_of_mem hx'
-    · right
-      refine Subset.antisymm (fun x hx => ?_) (insert_subset hct hVt.subset)
-      rcases key x hx with rfl | rfl | hx'
-      · rcases hd with rfl | rfl | hdV
-        · exact absurd hx hdt
-        · exact absurd hct hdt
-        · exact absurd (hVt.subset hdV) hdt
-      · exact mem_insert_self _ _
-      · exact mem_insert_of_mem hx'
-    · exact absurd hcV hc
-  · rintro (h | h) <;> rw [h]
-    · refine ⟨ssubset_insert ha, ?_⟩
-      rw [insert_comm]
-      exact ssubset_insert (by simp [hab.symm, hb])
-    · exact ⟨ssubset_insert hb, ssubset_insert (by simp [hab, ha])⟩
+  exact ssubset_and_ssubset_insert_insert_iff hab ha hb
 
 /-- The relation in codimension two on the standard simplex: for `W = insert a (insert b V)`, the
 two ways of removing `a` and `b` from `W` give opposite signs. -/
