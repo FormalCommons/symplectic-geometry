@@ -241,11 +241,6 @@ theorem stratum_surjective : Function.Surjective X.stratum := fun s => by
 
 /-! ### Faces -/
 
-/-- For `t ≤ s`, every vertex of the subcomplex of `t` is a vertex of the subcomplex of `s`. -/
-theorem mem_vertices_subcomplex_of_le {s t : X.Idx} (hts : t ≤ s) (v : X.triangulation.ι)
-    (hv : ({v} : Finset X.triangulation.ι) ∈ X.subcomplex t) : v ∈ (X.subcomplex s).vertices :=
-  PreAbstractSimplicialComplex.mem_vertices.mpr (X.subcomplex_mono hts hv)
-
 /-- The **face** of a cell `X` at a stratum `s`: the closed stratum `X.stratum ⁻¹' Iic s`,
 triangulated by the restriction of the triangulation of `X` to the subcomplex of `s`, and
 stratified by the strata of `X` below `s`, indexed by `Iic s` (`Set.restrictPreimage`). The
