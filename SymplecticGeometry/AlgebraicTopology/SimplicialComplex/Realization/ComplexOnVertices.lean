@@ -182,6 +182,7 @@ theorem verticesInclusion_comp_toComplexOnVerticesMap (h : P.map f ≤ P') :
   DFunLike.ext _ _ fun _ ↦ by
     simp only [SimplicialMap.comp_apply, coe_verticesInclusion, coe_toComplexOnVerticesMap_apply]
 
+omit [DecidableEq ι] [DecidableEq P'.vertices] in
 /-- For a simplicial map `f : K → K'` and families of faces `P` of `K` and `P'` of `K'` with
 `P.map f ≤ P'`, the realization of `f` sends the polyhedron of `P` into that of `P'`: this is the
 restricted continuous map. -/
@@ -219,9 +220,11 @@ end Map
 theorem SimplicialMap.polyhedronMap_id {Q : PreAbstractSimplicialComplex ι}
     (hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q) (h : P ≤ Q) :
     (SimplicialMap.id K.toPreAbstractSimplicialComplex).polyhedronMap hid =
-      ⟨Subtype.map _root_.id fun _ hx ↦ h hx, continuous_id.subtype_map _⟩ := by
+      ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
+        (t := {x | x.val.support ∈ Q}) fun _ hx ↦ h hx := by
   ext x : 2
-  simp
+  rw [coe_polyhedronMap_apply, realizationMap_id, ContinuousMap.id_apply]
+  exact (ContinuousMap.inclusion_apply_coe (s := {y : Realization K | y.val.support ∈ P}) _ x).symm
 
 end PreAbstractSimplicialComplex
 
