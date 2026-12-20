@@ -20,12 +20,13 @@ with coefficients in a commutative ring `k`. The homeomorphism of `X_I^reg` by w
 induces, through `SymplecticGeometry.orientationSheafStalkIsoOfIsHomeomorph` and `g x = x`, an
 endomorphism of the stalk at `x` of that sheaf.
 
-Tau Ceti's local orientability (`TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable`, at a
-point off the boundary) is a condition on the action of `g` on the integral local homology
+At a point off the boundary, the library's local orientability of an atlas with boundary
+(`TauCeti.ImplicitAtlasWithBoundary.IsLocallyOrientable`) asks for Tau Ceti's condition
+(`TauCeti.ImplicitAtlas.IsLocallyOrientable`) on the action of `g` on the integral local homology
 `Hₙ(X_I, X_I ∖ {x}; ULift ℤ)`, `n = d + dim E_I`, while Pardon's is a condition on the stalks of
 the orientation sheaf. This file compares the two: the theorem
-`orientationSheafStalkIsoOfIsHomeomorph_restrictAct_eq_intCast_smul`, in the namespace
-`TauCeti.ImplicitAtlasWithBoundary`,
+`orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul`, in the
+namespace `TauCeti.ImplicitAtlasWithBoundary`,
 says that if `g` acts on the integral local homology as multiplication by an integer `u`, it acts
 on the stalk as multiplication by the image of `u` in `k`. Such a `u` is `1` or `-1`
 (`TauCeti.eq_one_or_eq_neg_one_of_localHomologyMap_uliftInt_eq_zsmul`).
@@ -69,8 +70,8 @@ endomorphism of the stalk at `x` of the orientation sheaf of `X_I^reg` (for the 
 `regLocusChartedSpace I`) given by the homeomorphism by which `g` acts on `X_I^reg`, followed by
 the identification of the stalks at `g x = x`, is multiplication by the image of `u` in the
 commutative ring `k`. -/
-theorem orientationSheafStalkIsoOfIsHomeomorph_restrictAct_eq_intCast_smul (k : Type w)
-    [CommRing k] {I : Finset A} (x : 𝒜.regLocus I) (hxb : (x : T I) ∉ 𝒜.boundary I)
+theorem orientationSheafStalkIsoOfIsHomeomorph_restrictAct_hom_comp_eqToHom_eq_intCast_smul
+    (k : Type w) [CommRing k] {I : Finset A} (x : 𝒜.regLocus I) (hxb : (x : T I) ∉ 𝒜.boundary I)
     (g : (α : I) → Γ α) (hg : act I g x = x) {n : ℕ}
     (hn : (n : ℤ) = d + ∑ α ∈ I, (Module.finrank ℝ (E α) : ℤ)) {u : ℤ}
     (h : localHomologyMap (ModuleCat.of ℤ (ULift.{w} ℤ)) (act I g).toContinuousMap
