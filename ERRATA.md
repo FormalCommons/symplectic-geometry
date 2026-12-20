@@ -3389,6 +3389,11 @@ Palais1960.
   groups are trivial, as in the atlas of a section (`TDZSB@1`). The virtual
   class (`K62P0@1`) is read off from this map, with $[E_B]\mapsto1$ as in
   the plan; the maps for larger atlases keep $J$, so they commute with it.
+  The equivariant $s_*$ of `JD0AN` (`C5AZ4@1`), built from the equivariant
+  virtual cochains as the plan builds $s_*$ from the ordinary ones, has the
+  same defect and the same fix:
+  `SymplecticGeometry.CircleEquivariantAtlas.globalTrace` weights the
+  pushforward on $(I,J)$ by $1/\#\Gamma_J$.
 - **Compared with:** [Pardon2016], arXiv:1309.2370, Definition 4.2.6, and
   Tau Ceti's docstring of `Topology/ImplicitAtlas/Trace/Basic.lean`, which
   notes the same defect.

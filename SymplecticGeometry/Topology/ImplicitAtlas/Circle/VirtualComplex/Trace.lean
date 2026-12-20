@@ -327,7 +327,7 @@ whole space to the obstruction circle pair
 (`deformationCirclePairToObstructionCirclePair`), weighted by `|Γ_J|⁻¹ = ∏_(α ∈ J) |Γ_α|⁻¹`, as
 Tau Ceti's `TauCeti.ImplicitAtlas.Core.partialVirtualTrace` is. The target `T_B` is the complex
 of `Γ_B`-invariant equivariant chains of the obstruction circle pair, in the cochain degrees of
-the partial complexes. -/
+the partial complexes. Pardon pushes forward without the weight. -/
 def partialVirtualTrace (I : Finset A) {J : Finset A} (hJB : J ⊆ B) :
     (𝒮.partialVirtualComplex I hJB k).obj (op ⊤) ⟶
       (partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B) :=
@@ -416,7 +416,9 @@ complex `R_II` of each one-vertex flag `(I)` by the trace `|Γ_I|⁻¹ · pr_e*`
 cocone of traces (`TauCeti.IntervalDiagram.totalDesc`) in chain degrees, extended to cochain
 degrees and read in `T_B`, which vanishes above degree `d + m_B + 1`
 (`isStrictlyLE_partialVirtualChainsFunctor_obj`), as Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.globalTrace` is. -/
+`TauCeti.ImplicitAtlas.Core.globalTrace` is. It differs from Pardon's map, which is the
+unweighted pushforward on the one-vertex flags and is not a chain map once a group `Γ_α` is
+nontrivial, by the weights `|Γ_I|⁻¹`. -/
 def globalTrace :
     (𝒮.virtualComplex B k hΓ).obj (op ⊤) ⟶
       (partialVirtualChainsFunctor ρ k d B).obj (obstructionCirclePair ρ B) :=
