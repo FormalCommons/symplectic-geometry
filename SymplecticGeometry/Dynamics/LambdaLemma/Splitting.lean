@@ -12,7 +12,6 @@ import Mathlib.LinearAlgebra.Projection
 import TauCeti.Analysis.Normed.Operator.Exponential
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Idempotent
 import Mathlib.Topology.Algebra.Module.Equiv.Submodule
-import SymplecticGeometry.Topology.Algebra.Module.ContinuousLinearMap.Basic
 
 /-!
 # A map at a hyperbolic fixed point, read on the factors of a projection
@@ -25,7 +24,9 @@ fixes `0`, is `C¹` there with derivative `S × T`, keeps both axes near `0`, an
 normed space `V` with derivative `L` at `0`, given an idempotent `P` commuting with `L` whose
 range and kernel `Φ` keeps near `0`, with `L` contracting the range of `P` and `L⁻¹` its kernel.
 The product is that of the range and the kernel of `P`, with the norm of `V` on each, through the
-splitting `Submodule.prodEquivOfIsCompl`.
+splitting `Submodule.prodEquivOfIsCompl`. Both results are stated on the submodules `P.range` and
+`P.ker` themselves, so a caller whose subspaces are given otherwise identifies them with these
+first.
 
 The exponentials of an operator commuting with `P` restrict to the range and the kernel of `P`,
 by the same invariance that gives the restrictions of `L` here.
@@ -49,21 +50,17 @@ open Filter Function Set Topology
 open scoped NNReal
 
 /-- **The restrictions of `exp (t • A)` to the range and the kernel of a commuting idempotent.**
-Let `A` and `P` be commuting operators of a Banach space `V`, with `P` idempotent, and `Eₛ` and
-`Eᵤ` subspaces whose underlying sets are the range and the zeros of `P`. Then for every `t`,
-`exp (t • A)` restricts to continuous linear automorphisms `Sₜ` of `Eₛ` and `Tₜ` of `Eᵤ`, whose
-inverses are the restrictions of `exp (-(t • A))`. -/
+Let `A` and `P` be commuting operators of a Banach space `V`, with `P` idempotent. Then for every
+`t`, `exp (t • A)` restricts to continuous linear automorphisms `Sₜ` of the range of `P` and `Tₜ`
+of the kernel of `P`, whose inverses are the restrictions of `exp (-(t • A))`. -/
 theorem ContinuousLinearMap.exists_continuousLinearEquiv_coe_apply_eq_exp_smul {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V] {A P : V →L[ℝ] V}
-    (hP : IsIdempotentElem P) (hAP : Commute A P) {Eₛ Eᵤ : Submodule ℝ V}
-    (hEₛ : (Eₛ : Set V) = range P) (hEᵤ : (Eᵤ : Set V) = {v | P v = 0}) (t : ℝ) :
-    ∃ (Sₜ : Eₛ ≃L[ℝ] Eₛ) (Tₜ : Eᵤ ≃L[ℝ] Eᵤ),
-      (∀ x : Eₛ, (Sₜ x : V) = NormedSpace.exp (t • A) x) ∧
-      (∀ x : Eₛ, (Sₜ.symm x : V) = NormedSpace.exp (-(t • A)) x) ∧
-      (∀ y : Eᵤ, (Tₜ y : V) = NormedSpace.exp (t • A) y) ∧
-      (∀ y : Eᵤ, (Tₜ.symm y : V) = NormedSpace.exp (-(t • A)) y) := by
-  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
-  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
+    (hP : IsIdempotentElem P) (hAP : Commute A P) (t : ℝ) :
+    ∃ (Sₜ : P.range ≃L[ℝ] P.range) (Tₜ : P.ker ≃L[ℝ] P.ker),
+      (∀ x : P.range, (Sₜ x : V) = NormedSpace.exp (t • A) x) ∧
+      (∀ x : P.range, (Sₜ.symm x : V) = NormedSpace.exp (-(t • A)) x) ∧
+      (∀ y : P.ker, (Tₜ y : V) = NormedSpace.exp (t • A) y) ∧
+      (∀ y : P.ker, (Tₜ.symm y : V) = NormedSpace.exp (-(t • A)) y) := by
   let : NormedAlgebra ℚ (V →L[ℝ] V) := NormedAlgebra.restrictScalars ℚ ℝ _
   -- `exp (t • A)` keeps the range and the kernel of `P`, since it commutes with `P`.
   obtain ⟨hr, hk⟩ := (ContinuousLinearMap.IsIdempotentElem.commute_iff_of_isUnit
@@ -96,19 +93,16 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
     (hΦs : ∀ᶠ z in 𝓝 0, z ∈ range P → Φ z ∈ range P)
     (hΦu : ∀ᶠ z in 𝓝 0, P z = 0 → P (Φ z) = 0) {k : ℝ} (hk : k < 1)
     (hLs : ∀ v, ‖L (P v)‖ ≤ k * ‖P v‖) (hLu : ∀ v, ‖L.symm (v - P v)‖ ≤ k * ‖v - P v‖)
-    {Eₛ Eᵤ : Submodule ℝ V} (hEₛ : (Eₛ : Set V) = range P) (hEᵤ : (Eᵤ : Set V) = {v | P v = 0})
-    (hEᵤ0 : Eᵤ ≠ ⊥) :
-    ∃ F : Eₛ × Eᵤ → Eₛ × Eᵤ,
-      (∀ x : Eₛ, ∀ y : Eᵤ, ((F (x, y)).1 : V) + (F (x, y)).2 = Φ (x + y)) ∧
+    (hP0 : P.ker ≠ ⊥) :
+    ∃ F : P.range × P.ker → P.range × P.ker,
+      (∀ x : P.range, ∀ y : P.ker, ((F (x, y)).1 : V) + (F (x, y)).2 = Φ (x + y)) ∧
       ContDiffAt ℝ 1 F 0 ∧
-      ∃ (S : Eₛ →L[ℝ] Eₛ) (T : Eᵤ ≃L[ℝ] Eᵤ),
-        (∀ x : Eₛ, (S x : V) = L x) ∧ (∀ y : Eᵤ, (T y : V) = L y) ∧
-        HasFDerivAt F (S.prodMap (T : Eᵤ →L[ℝ] Eᵤ)) 0 ∧
-        (∀ᶠ y in 𝓝 (0 : Eᵤ), (F (0, y)).1 = 0) ∧ (∀ᶠ x in 𝓝 (0 : Eₛ), (F (x, 0)).2 = 0) ∧
-        ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : Eᵤ →L[ℝ] Eᵤ)‖₊⁻¹ := by
-  -- Pass from `Eₛ` and `Eᵤ` to the range and the kernel of `P`.
-  obtain rfl := ContinuousLinearMap.eq_range_of_coe_eq hEₛ
-  obtain rfl := ContinuousLinearMap.eq_ker_of_coe_eq hEᵤ
+      ∃ (S : P.range →L[ℝ] P.range) (T : P.ker ≃L[ℝ] P.ker),
+        (∀ x : P.range, (S x : V) = L x) ∧ (∀ y : P.ker, (T y : V) = L y) ∧
+        HasFDerivAt F (S.prodMap (T : P.ker →L[ℝ] P.ker)) 0 ∧
+        (∀ᶠ y in 𝓝 (0 : P.ker), (F (0, y)).1 = 0) ∧
+        (∀ᶠ x in 𝓝 (0 : P.range), (F (x, 0)).2 = 0) ∧
+        ‖S‖₊ < 1 ∧ 1 < ‖(T.symm : P.ker →L[ℝ] P.ker)‖₊⁻¹ := by
   have hP' : IsIdempotentElem (P : V →ₗ[ℝ] V) :=
     ContinuousLinearMap.IsIdempotentElem.toLinearMap hP
   have hPₛ (x : P.range) : P x = x := (LinearMap.IsIdempotentElem.mem_range_iff hP').1 x.property
@@ -171,7 +165,7 @@ theorem ContDiffAt.exists_hasFDerivAt_prodMap_of_isIdempotentElem {Φ : V → V}
     obtain ⟨w, hw⟩ := hx ⟨x, by rw [hj, Submodule.coe_zero, add_zero, hPₛ]⟩
     rw [hjs₂, Submodule.coe_zero, ← hw, hPP, sub_self]
   · exact hlt S fun x ↦ by simpa [hS, hPₛ] using hLs x
-  · have : Nontrivial P.ker := Submodule.nontrivial_iff_ne_bot.2 hEᵤ0
+  · have : Nontrivial P.ker := Submodule.nontrivial_iff_ne_bot.2 hP0
     rw [one_lt_inv₀ T.nnNorm_symm_pos]
     exact hlt (T.symm : P.ker →L[ℝ] P.ker) fun y ↦ by simpa [hT', hPᵤ] using hLu y
 
