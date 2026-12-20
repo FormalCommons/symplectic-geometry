@@ -21,6 +21,9 @@ import TauCeti.Algebra.Order.Floor.Ring
 public import TauCeti.Geometry.Symplectic.Manifold.JHolomorphic
 import Mathlib.CategoryTheory.IsomorphismClasses
 import SymplecticGeometry.CategoryTheory.Conj
+import SymplecticGeometry.AlgebraicGeometry.Curves.NodalGluing.MapGroupoid
+import TauCeti.Geometry.Manifold.Instances.OnePoint.Moebius
+import TauCeti.Topology.Compactification.OnePoint.Stabilizer
 
 /-!
 # Floer trajectories
@@ -109,6 +112,12 @@ and the spherical classes `SymplecticGeometry.sphericalClass` of the attached sp
   `SymplecticGeometry.Floer.Trajectory.eq_one_of_normalizationMap_eq`: a diffeomorphism of a
   cylinder that fixes its special points and preserves `w` is a translation in `s`, and it is the
   identity unless the cylinder is trivial.
+* `SymplecticGeometry.Floer.Trajectory.IsStable.two_lt_encard_specialPoints`: on a stable
+  trajectory every trivial component carries more than two special points. On a trivial cylinder
+  the dilations `z ↦ e^{2πc} z` preserve `w`
+  (`SymplecticGeometry.Floer.Trajectory.IsTrivialComponent.normalizationMap_exp_mul`), so with
+  only the special points `0` and `∞` they would give infinitely many symmetries
+  (`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`).
 
 ## Implementation notes
 
@@ -116,7 +125,13 @@ The moduli space is the quotient by `CategoryTheory.isIsomorphicSetoid` of the g
 moduli space of stable maps is (`SymplecticGeometry.StableMap`), and conjugation of automorphisms
 along an isomorphism is Mathlib's `CategoryTheory.Iso.conjAut`. The proof of
 `SymplecticGeometry.Floer.Trajectory.autMulEquivIsotropy` follows that of Tau Ceti's
-`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`.
+`TauCeti.NodalGluing.AuxiliaryMarkedCurve.autMulEquivIsotropy`. The proof of
+`Trajectory.IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`
+adapts that of Tau Ceti's `Diffeomorph.infinite_fixingSubgroup_of_encard_le_two` to the dilations
+fixing `0` and `∞`, and its injectivity step adapts Tau Ceti's private
+`TauCeti.NodalGluing.AuxiliaryAut.injective_ofComponent_isotropy`, which proves
+`TauCeti.NodalGluing.AuxiliaryAut.infinite_isotropy_of_infinite_fixingSubgroup`, to a map that is
+not constant on the component.
 
 ## References
 
@@ -938,6 +953,124 @@ theorem eq_one_of_normalizationMap_eq (y₀ : M × AddCircle (1 : ℝ) × orderP
     rw [StableCurve.TreeCurve.specialPoints_markingSumEmpty]
     exact x.domain.infty_mem_specialPoints_cylinders i
   | coe z => simp [hc]
+
+/-- At the point of the cylinder `i` with cylindrical coordinates `(s, t)`, given by
+`z = e^{2π(s + i t)}`, the map `normalizationMap y₀` is the map `w` at the point
+`TrajectoryDomain.cylinderPoint i (s, t)` of the punctured domain. -/
+theorem normalizationMap_cylinderExp (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (i : Fin (x.domain.length + 1)) (s t : ℝ) :
+    x.normalizationMap y₀ ⟨x.domain.cylinders i,
+        ((Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) : ℂ) : OnePoint ℂ)⟩ =
+      x.map (x.domain.cylinderPoint i (s, t)) := by
+  rw [x.normalizationMap_of_mem y₀ (x.domain.mk_coe_mem_punctured _
+    (Complex.cylinderExp_ne_zero _))]
+  exact congrArg x.map (Subtype.ext (x.domain.coe_cylinderPoint i (s, t)).symm)
+
+/-- At the point `z` of the sphere component `v`, the map `normalizationMap y₀` is the map `w` at
+the point `TrajectoryDomain.spherePoint hv z` of the punctured domain. -/
+theorem normalizationMap_spherePoint (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    {v : x.domain.V} (hv : v ∉ range x.domain.cylinders) (z : OnePoint ℂ) :
+    x.normalizationMap y₀ ⟨v, z⟩ = x.map (x.domain.spherePoint hv z) := by
+  rw [x.normalizationMap_of_mem y₀ (x.domain.mk_mem_punctured_of_notMem_range hv z)]
+  exact congrArg x.map (Subtype.ext (x.domain.coe_spherePoint hv z).symm)
+
+variable {x} in
+/-- **On a trivial cylinder, the dilations preserve `w`.** If the cylinder `i` is trivial, the
+dilation `z ↦ e^{2πc} z` of its component, the translation by `c` in `s`, preserves the map `w`
+extended to the normalization by any value `y₀`. -/
+theorem IsTrivialComponent.normalizationMap_exp_mul {i : Fin (x.domain.length + 1)}
+    (h : x.IsTrivialComponent (x.domain.cylinders i))
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n)) (c : ℝ) (z : ℂ) :
+    x.normalizationMap y₀
+        ⟨x.domain.cylinders i, ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ)⟩ =
+      x.normalizationMap y₀ ⟨x.domain.cylinders i, (z : OnePoint ℂ)⟩ := by
+  rcases eq_or_ne z 0 with rfl | hz
+  · rw [mul_zero]
+  obtain ⟨t, ht⟩ := QuotientAddGroup.mk_surjective (Complex.cylinderCoord z).2
+  set s := (Complex.cylinderCoord z).1
+  have hzst : z = Complex.cylinderExp (s, (t : AddCircle (1 : ℝ))) := by
+    rw [← Complex.cylinderExp_cylinderCoord hz]
+    exact congrArg Complex.cylinderExp (Prod.ext rfl ht.symm)
+  have hc : Complex.cylinderExp (c, 0) = Real.exp (2 * Real.pi * c) := by
+    rw [Complex.cylinderExp_def, AddCircle.toCircle_zero, Circle.coe_one, mul_one]
+  have hmul : (Real.exp (2 * Real.pi * c) : ℂ) * z =
+      Complex.cylinderExp (s + c, (t : AddCircle (1 : ℝ))) := by
+    rw [hzst, ← hc, mul_comm, ← Complex.cylinderExp_add, Prod.mk_add_mk, add_zero]
+  rw [hmul, hzst, normalizationMap_cylinderExp, normalizationMap_cylinderExp,
+    IsTrivialComponent.map_cylinderPoint_add x h]
+
+variable {x} in
+/-- **A trivial cylinder with two special points has infinitely many symmetries.** If the cylinder
+`i` is trivial and carries at most two special points, so that they are `0` and `∞`, the isotropy
+group of its map `w`, extended to the normalization by any value `y₀`, is infinite: it contains
+the dilations `z ↦ e^{2πc} z` of the cylinder, extended by the identity on the other components
+(Tau Ceti's `NodalGluing.AuxiliaryAut.ofComponent`), one for each real `c`. -/
+theorem IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two
+    {i : Fin (x.domain.length + 1)}
+    (h : x.IsTrivialComponent (x.domain.cylinders i))
+    (y₀ : M × AddCircle (1 : ℝ) × orderPolytope (Fin n))
+    (hs : (x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)).encard ≤ 2) :
+    Infinite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) := by
+  set S := x.domain.toTreeCurve.markingSumEmpty.specialPoints (x.domain.cylinders i)
+  -- The special points of the cylinder are exactly `0` and `∞`.
+  have hS : ({((0 : ℂ) : OnePoint ℂ), OnePoint.infty} : Set (OnePoint ℂ)) = S := by
+    have h0 := x.domain.zero_mem_specialPoints_cylinders i
+    have hinf := x.domain.infty_mem_specialPoints_cylinders i
+    rw [← StableCurve.TreeCurve.specialPoints_markingSumEmpty] at h0 hinf
+    exact (Set.toFinite _).eq_of_subset_of_encard_le
+      (Set.insert_subset h0 (Set.singleton_subset_iff.2 hinf))
+      (hs.trans (Set.encard_pair (OnePoint.coe_ne_infty 0)).ge)
+  -- The dilation by `e^{2πc}`, as a diffeomorphism fixing the special points.
+  let a (c : ℝ) : ℂˣ := Units.mk0 (Real.exp (2 * Real.pi * c) : ℂ)
+    (Complex.ofReal_ne_zero.2 (Real.exp_pos _).ne')
+  let φ (c : ℝ) : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S :=
+    ⟨Diffeomorph.constSmul 𝓘(ℂ) ∞
+        (OnePoint.pglFixingZeroInftyEquiv.symm (a c) : Matrix.ProjGenLinGroup (Fin 2) ℂ),
+      Diffeomorph.mem_fixingSubgroup_of_forall fun z hz ↦ by
+        rw [← hS] at hz
+        rcases hz with rfl | rfl <;> simp [a]⟩
+  have hφ (c : ℝ) (z : ℂ) : (φ c : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) z =
+      ((Real.exp (2 * Real.pi * c) * z : ℂ) : OnePoint ℂ) := by
+    simp [φ, a]
+  have hmem (c : ℝ) : (NodalGluing.AuxiliaryAut.ofComponent
+      (m := x.domain.toTreeCurve.markingSumEmpty) (x.domain.cylinders i) (φ c)).val ∈
+        NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+          (x.normalizationMap y₀) := by
+    refine (NodalGluing.AuxiliaryAut.ofComponent_mem_isotropy_iff _).2 fun z ↦ ?_
+    induction z using OnePoint.rec with
+    | infty => rw [Diffeomorph.apply_eq_of_mem_fixingSubgroup (φ c).property (hS ▸ by simp)]
+    | coe z => rw [hφ, h.normalizationMap_exp_mul]
+  refine Infinite.of_injective (fun c ↦ ⟨_, hmem c⟩) fun c c' hcc' ↦ ?_
+  have := congrArg (fun g : Diffeomorph.fixingSubgroup (I := 𝓘(ℂ)) (n := ∞) S ↦
+      (g : OnePoint ℂ ≃ₘ^∞⟮𝓘(ℂ), 𝓘(ℂ)⟯ OnePoint ℂ) (1 : ℂ))
+    (NodalGluing.AuxiliaryAut.ofComponent_injective _ (Subtype.ext (Subtype.mk.inj hcc')))
+  simp only [hφ, mul_one, OnePoint.coe_injective.eq_iff, Complex.ofReal_inj,
+    Real.exp_eq_exp] at this
+  have hπ : (2 * Real.pi) ≠ 0 := by positivity
+  simpa [mul_assoc, hπ] using this
+
+/-- **On a stable trajectory, every trivial component carries three or more special points.** If
+the trajectory is stable, each component of its domain on which its data are trivial
+(`IsTrivialComponent`), sphere or cylinder, has more than two special points. On a sphere, `w` is
+constant, and this is Tau Ceti's
+`NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy`; on a cylinder, the
+dilations would otherwise give infinitely many symmetries
+(`IsTrivialComponent.infinite_isotropy_of_encard_specialPoints_le_two`). -/
+theorem IsStable.two_lt_encard_specialPoints (hx : x.IsStable) {v : x.domain.V}
+    (hv : x.IsTrivialComponent v) :
+    2 < (x.domain.toTreeCurve.markingSumEmpty.specialPoints v).encard := by
+  let y₀ := x.map ⟨_, x.domain.mk_coe_mem_punctured (x.domain.cylinders 0) one_ne_zero⟩
+  have : Finite (NodalGluing.AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.domain.toTreeCurve.markingSumEmpty
+      (x.normalizationMap y₀)) := hx y₀
+  by_cases hcyl : v ∈ range x.domain.cylinders
+  · obtain ⟨i, rfl⟩ := hcyl
+    exact lt_of_not_ge fun hs ↦
+      not_finite_iff_infinite.2 (hv.infinite_isotropy_of_encard_specialPoints_le_two y₀ hs) this
+  · refine NodalGluing.AuxiliaryAut.two_lt_encard_specialPoints_of_finite_isotropy
+      (u := x.normalizationMap y₀) (fun z z' ↦ ?_) (Diffeomorph.refl 𝓘(ℂ) (OnePoint ℂ) ∞)
+    simp [normalizationMap_spherePoint x y₀ hcyl, ← sphereMap_apply,
+      (x.isTrivialComponent_iff_of_notMem_range hcyl).1 hv z z']
 
 end Trajectory
 
