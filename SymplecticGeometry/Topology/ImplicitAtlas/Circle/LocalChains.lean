@@ -6,7 +6,7 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.GroupTheory.GroupAction.Blocks
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import TauCeti.Topology.Sheaves.KSheaf.Homotopy
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 import TauCeti.GroupTheory.GroupAction.Orbit.Invariant
