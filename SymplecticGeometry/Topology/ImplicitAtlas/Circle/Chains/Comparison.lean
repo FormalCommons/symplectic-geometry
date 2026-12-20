@@ -290,6 +290,13 @@ def thomComparisonHomotopy (P : CirclePair.{u}) :
       (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _))).compRight
     (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P)
 
+theorem thomComparisonHomotopy_def (P : CirclePair.{u}) :
+    thomComparisonHomotopy R P =
+      (((sphereBundleHomotopy P).singularChainComplexMap (ModuleCat.of R R)).compLeft
+          (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _))).compRight
+        (eqToHom (TopPair.singularChainComplexFunctor_obj_obj _ _).symm ≫ thomCapMap R P) :=
+  (rfl)
+
 /-- The Borel projection followed by the comparison map on the chains of the orbit pair is the
 extension of the first chain map of `thomComparisonHomotopy`. -/
 theorem borelChainMap_app_comp_thomComparisonInr (P : CirclePair.{u}) :

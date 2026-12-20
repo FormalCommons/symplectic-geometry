@@ -198,10 +198,10 @@ the space with isomorphism classes of stable trees, and the universal curve.
    map, where `nodeLocus L` is the set of points of `Moduli (Option L)`
    whose tree carries `none` on a component with no other mark and two
    nodes (the images of nodes under `fiberHomeomorph`). The second is
-   `isOpen_setOfPred_forget_injective`: the set of `w : Moduli L` over which
-   the contraction of a representing tree is injective (no component is
-   contracted) is open. The metrics, graphs and Hausdorff distances of the
-   Gromov topology are *Floer trajectories*' own.
+   `isOpen_setOfPred_injective_contraction`: the set of `w : Moduli L`
+   over which the contraction of a representing tree is injective (no
+   component is contracted) is open. The metrics, graphs and Hausdorff
+   distances of the Gromov topology are *Floer trajectories*' own.
 7. **Folder.** The spaces have no manifold structure in this part, so the
    folder is not `Geometry/Manifold/`. They are built from Tau Ceti's
    `AlgebraicGeometry/Curves/NodalGluing/` and `DualGraph/`, whose analytic
@@ -315,11 +315,14 @@ All files are under `SymplecticGeometry/AlgebraicGeometry/Curves/StableCurve/`.
   `fiberHomeomorph_symm_mem_nodeSet_iff` (the node locus meets the fibre
   in the image of the nodes).
 - `TreeCurve.forget_fiberHomeomorph` (decision 5).
-- `isOpen_setOfPred_forget_injective` (decision 6).
 
 ### `ProjOpen.lean`
 
 - `isOpenMap_proj_restrict_nodeLocusCompl` (decision 6).
+
+### `InjectiveContraction.lean`
+
+- `isOpen_setOfPred_injective_contraction` (decision 6).
 
 ## What the part uses
 
@@ -333,7 +336,7 @@ maps and `NodalGluing`. It uses no other part.
   `TreeCurve` with `IsStable`, `toModuli`, `isoClassEquiv`,
   `fiberHomeomorph`, `forget_fiberHomeomorph`, `contraction`, compactness
   and metrizability, `isOpenMap_proj_restrict_nodeLocusCompl` and
-  `isOpen_setOfPred_forget_injective`. A marked trajectory's curve, with
+  `isOpen_setOfPred_injective_contraction`. A marked trajectory's curve, with
   $x^\pm$ and the points $P$, is a `TreeCurve (Fin 2 ⊕ Fin r)`, and its
   graph lies in `Moduli (Option (Fin 2 ⊕ Fin r))` times the target through
   `fiberHomeomorph`.
@@ -354,7 +357,7 @@ curves*. Sizes are estimates.
 | 5 | Every point of the space comes from a stable tree | `Compactness.lean` | 3, 4 | 450 |
 | 6 | Forgetting marks on trees and the contraction map | `Forget.lean` | 2, 3 | 300 |
 | 7 | The fibres of the universal curve | `UniversalCurve.lean` | 5, 6 | 400 |
-| 8 | Openness of the projection off the nodes and of the locus where nothing is contracted | `UniversalCurve.lean`, `ProjOpen.lean` | 7 | 350 |
+| 8 | Openness of the projection off the nodes and of the locus where nothing is contracted | `UniversalCurve.lean` | 7 | 350 |
 
 Issue 1 can start at once; issues 3 and 4 can run side by side once
 issue 2 is merged, and issue 6 once issue 3 is.
