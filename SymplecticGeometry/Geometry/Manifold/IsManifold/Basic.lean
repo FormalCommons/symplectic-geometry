@@ -34,6 +34,10 @@ In the same way, `tangentSpaceCastModel_apply` and `tangentSpaceCastModel_symm_a
 Mathlib's `tangentSpaceCastModel I x`, which identifies the tangent space at `x` with the model
 space, and its inverse.
 
+For a product model `I.prod J` whose second factor has no boundary, such as `I.prod 𝓘(𝕜, E')`,
+`ModelWithCorners.range_prod_of_boundaryless` writes its range as `range I ×ˢ univ`, from
+Mathlib's `ModelWithCorners.range_prod` and `ModelWithCorners.range_eq_univ`.
+
 Last, three instances compare smoothness exponents in `ℕ∞ω` as a `Fact`: `ENat.fact_le_refl`
 (`m ≤ m`), `ENat.fact_le_infty` (`m ≤ ∞`, from Mathlib's `ENat.LEInfty m`) and
 `ENat.fact_le_omega` (`m ≤ ω`). They let an instance that gives a `C^m` structure from a `C^n` one
@@ -56,6 +60,20 @@ instance instIsNormableSpace (x : M) : IsNormableSpace 𝕜 (TangentSpace I x) :
   instIsNormableSpaceTangentSpace I x
 
 end TangentSpace
+
+namespace ModelWithCorners
+
+variable {𝕜 : Type*} [NontriviallyNormedField 𝕜] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace 𝕜 E] {H : Type*} [TopologicalSpace H] {E' : Type*} [NormedAddCommGroup E']
+  [NormedSpace 𝕜 E'] {H' : Type*} [TopologicalSpace H']
+
+/-- The range of a product model `I.prod J` whose second factor `J` has no boundary, such as
+`I.prod 𝓘(𝕜, E')`, is the range of `I` times the whole model space of `J`. -/
+theorem range_prod_of_boundaryless (I : ModelWithCorners 𝕜 E H) (J : ModelWithCorners 𝕜 E' H')
+    [J.Boundaryless] : Set.range (I.prod J) = Set.range I ×ˢ Set.univ := by
+  rw [ModelWithCorners.range_prod, J.range_eq_univ]
+
+end ModelWithCorners
 
 section tangentSpaceCast
 

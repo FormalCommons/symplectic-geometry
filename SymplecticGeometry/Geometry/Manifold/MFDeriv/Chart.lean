@@ -10,6 +10,7 @@ public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 public import SymplecticGeometry.Geometry.Manifold.C1CloseInCharts
 import SymplecticGeometry.Analysis.Calculus.FDeriv.Perturbation
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.Atlas
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import SymplecticGeometry.Geometry.Manifold.MFDeriv.Atlas
 import TauCeti.Geometry.Manifold.Boundary.Basic
 import TauCeti.Geometry.Manifold.ContMDiff.Atlas
@@ -189,12 +190,13 @@ theorem MDifferentiableAt.mfderiv_eq_fderiv_writtenInExtChartAt {g : F → M} {x
 
 /-- Let `g : M × E' → F` be differentiable at `x`, for a normed space `E'`. In the chart
 `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, the derivative of `g`
-within the range of the model at the image of `x` is `mvfderiv` of `g` at `x`. -/
+within the range `range I ×ˢ univ` of the product model at the image of `x` is `mvfderiv` of
+`g` at `x`. -/
 theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap {E' : Type*}
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {g : M × E' → F} {x : M × E'}
     (hg : MDifferentiableAt (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) g x) :
     HasFDerivWithinAt (fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2))
-      (mvfderiv (I.prod 𝓘(𝕜, E')) g x : E × E' →L[𝕜] F) (Set.range (I.prod 𝓘(𝕜, E')))
+      (mvfderiv (I.prod 𝓘(𝕜, E')) g x : E × E' →L[𝕜] F) (Set.range I ×ˢ Set.univ)
       (extChartAt I x.1 x.1, x.2) := by
   have h := hg.differentiableWithinAt_writtenInExtChartAt.hasFDerivWithinAt
   rw [← hg.mvfderiv] at h
@@ -203,7 +205,8 @@ theorem MDifferentiableAt.hasFDerivWithinAt_comp_extChartAt_symm_prodMap {E' : T
     funext fun p ↦ by
       simp only [writtenInExtChartAt, extChartAt_model_space_eq_id, PartialEquiv.refl_coe,
         Function.comp_apply, id_eq, TauCeti.extChartAt_prod_modelSpace_symm_apply]
-  rwa [hw, TauCeti.extChartAt_prod_modelSpace_apply] at h
+  rwa [hw, TauCeti.extChartAt_prod_modelSpace_apply,
+    ModelWithCorners.range_prod_of_boundaryless] at h
 
 section TangentMap
 

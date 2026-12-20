@@ -7,6 +7,7 @@ module
 
 public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
 import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+import SymplecticGeometry.Geometry.Manifold.IsManifold.Basic
 import TauCeti.Geometry.Manifold.ExtChartAt
 
 /-!
@@ -81,20 +82,20 @@ theorem ContMDiffOn.contDiffOn_comp_extChartAt_symm
 
 /-- Let `g : M × E' → F` be `C¹` at `x`, for a normed space `E'`. In the chart
 `(y, v) ↦ (φ⁻¹ y, v)`, where `φ` is the extended chart of `M` at `x.1`, `g` is `C¹` on the part of
-a neighbourhood of the image of `x` in the range of the model. -/
+a neighbourhood of the image of `x` in the range `range I ×ˢ univ` of the product model. -/
 theorem ContMDiffAt.exists_contDiffOn_comp_extChartAt_symm_prodMap {E' : Type*}
     [NormedAddCommGroup E'] [NormedSpace 𝕜 E'] {g : M × E' → F} {x : M × E'}
     (hg : ContMDiffAt (I.prod 𝓘(𝕜, E')) 𝓘(𝕜, F) 1 g x) :
     ∃ U ∈ 𝓝 (extChartAt I x.1 x.1, x.2),
       ContDiffOn 𝕜 1 (fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2))
-        (U ∩ Set.range (I.prod 𝓘(𝕜, E'))) := by
+        (U ∩ Set.range I ×ˢ Set.univ) := by
   have h := contMDiffWithinAt_iff_contDiffWithinAt.1 (contMDiffAt_iff_source.1 hg)
   obtain ⟨u, hu, hxu, hu'⟩ := h.contDiffOn' le_rfl (by simp)
   have hg' : g ∘ (extChartAt (I.prod 𝓘(𝕜, E')) x).symm =
       fun p : E × E' ↦ g ((extChartAt I x.1).symm p.1, p.2) :=
     funext fun p ↦ by rw [Function.comp_apply, TauCeti.extChartAt_prod_modelSpace_symm_apply]
   rw [Set.insert_eq_of_mem (extChartAt_target_subset_range x (mem_extChartAt_target x)), hg',
-    Set.inter_comm] at hu'
+    Set.inter_comm, ModelWithCorners.range_prod_of_boundaryless] at hu'
   rw [TauCeti.extChartAt_prod_modelSpace_apply] at hxu
   exact ⟨u, hu.mem_nhds hxu, hu'⟩
 
