@@ -68,6 +68,10 @@ not compare them, nor rewrite them by Tau Ceti's `flagPoint_false` and `flagPoin
   the new component, `some i` projects to `0`, `none` to `1`, and the other marks to `∞`.
 * `SymplecticGeometry.StableCurve.TreeCurve.crossRatios_bubbleMark_some`: bubbling off a mark
   keeps the cross ratios of the old marks.
+* `SymplecticGeometry.StableCurve.TreeCurve.isContractedBy_bubbleMarkNewComponent`,
+  `SymplecticGeometry.StableCurve.TreeCurve.contraction_bubbleMark_mk_marking_point_none`: with
+  at least three labels, forgetting the new mark contracts the new component, so it sends the
+  marks `none` and `some i` to the same point.
 * `SymplecticGeometry.StableCurve.TreeCurve.IsStable.bubbleMark`: `C.bubbleMark i` is stable when
   `C` is.
 
@@ -508,6 +512,44 @@ theorem crossRatios_bubbleMark_some (q : Fin 4 ↪ L) :
   C.crossRatios_eq_of_pointToward_eq (C' := C.bubbleMark i) (C.bubbleMarkComponent i)
     fun v k ↦ pointToward_bubbleMarkComponent_some C i v (q k)
 
+/-- **Forgetting the new mark contracts the new component.** When there are at least three
+labels, the new component of `C.bubbleMark i` is contracted by forgetting the mark `none`: the
+marks `some j` project onto it at two points only, `0` for `j = i` and `∞` otherwise. -/
+theorem isContractedBy_bubbleMarkNewComponent [Fintype L] (h : 3 ≤ Fintype.card L) :
+    (C.bubbleMark i).IsContractedBy Function.Embedding.some (C.bubbleMarkNewComponent i) := by
+  rw [isContractedBy_iff_not_exists_injective_pointToward _ h]
+  rintro ⟨q, hq⟩
+  -- Two of the three labels differ from `i`, so their marks both project to `∞`.
+  have hne {a b : Fin 3} (hab : a ≠ b) (ha : q a ≠ i) (hb : q b ≠ i) : False :=
+    hab <| hq <| by
+      simp only [Function.Embedding.some_apply,
+        pointToward_bubbleMarkNewComponent_some_of_ne C i ha,
+        pointToward_bubbleMarkNewComponent_some_of_ne C i hb]
+  by_cases h0 : q 0 = i
+  · exact hne (a := 1) (b := 2) (by decide) (fun h1 ↦ by simp [← h0] at h1)
+      (fun h2 ↦ by simp [← h0] at h2)
+  · by_cases h1 : q 1 = i
+    · exact hne (a := 0) (b := 2) (by decide) h0 (fun h2 ↦ by simp [← h1] at h2)
+    · exact hne (a := 0) (b := 1) (by decide) h0 h1
+
+/-- **Forgetting the new mark of a bubbled mark joins it to the old mark.** When there are at
+least three labels, the contraction that forgets the mark `none` of `C.bubbleMark i` sends the
+mark `none` where it sends the mark `some i`: both lie on the new component, which it collapses
+to a point (`isContractedBy_bubbleMarkNewComponent`). -/
+theorem contraction_bubbleMark_mk_marking_point_none [Fintype L] (h : 3 ≤ Fintype.card L) :
+    (C.bubbleMark i).contraction Function.Embedding.some
+        (Quotient.mk _ ((C.bubbleMark i).marking.point none)) =
+      (C.bubbleMark i).contraction Function.Embedding.some
+        (Quotient.mk _ ((C.bubbleMark i).marking.point (some i))) := by
+  obtain ⟨y, hy⟩ := (isContractedBy_iff _).1 (C.isContractedBy_bubbleMarkNewComponent i h)
+  have hmk (l : Option L)
+      (hl : ((C.bubbleMark i).marking.point l).1 = C.bubbleMarkNewComponent i) :
+      (C.bubbleMark i).contraction Function.Embedding.some
+        (Quotient.mk _ ((C.bubbleMark i).marking.point l)) = y := by
+    -- The mark is `⟨(…).1, (…).2⟩` by eta for the sigma type.
+    rw [← hy ((C.bubbleMark i).marking.point l).2, ← hl]
+  rw [hmk none (fst_marking_point_bubbleMark_none C i),
+    hmk (some i) (fst_marking_point_bubbleMark_some_self C i)]
 end PointToward
 
 /-! ### Stability -/
