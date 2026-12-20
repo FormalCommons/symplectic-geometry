@@ -418,7 +418,8 @@ instance (H : Type*) [AddMonoid H] (z : Z.obj (op ⦋0⦌ₛ)) :
   left_cancel' _ p := p.elim
   right_cancel' _ _ p := p.elim
 
-/-- The equivariant structure of the empty flow category diagram, for any group. -/
+/-- An equivariant structure on the empty flow category diagram, for any group, with `gr` and
+`a` zero. -/
 noncomputable def equivariantStructureEmpty (Z : SemiSSet.{u}) (H : Type*) [AddGroup H] :
     (empty.{w, v, u} Z).EquivariantStructure H where
   gr := 0
