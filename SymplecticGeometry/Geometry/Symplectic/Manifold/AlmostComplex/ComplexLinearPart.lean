@@ -33,11 +33,11 @@ coordinates (`ContMDiffAt.inTangentCoordinates_comp`).
 
 The same holds for the `J`-antilinear part `½ (L + J ∘ L ∘ j)` of Tau Ceti's
 `TauCeti.complexAntilinearPart`, for a family `L y : V → T_y M` and any endomorphism `j` of a
-finite-dimensional space `V`, read in the trivialization of the tangent bundle at a fixed point
-`y₀` on the chart source there
+finite-dimensional space `V`, read in a trivialization of the tangent bundle from its atlas, on
+the base set of that trivialization
 (`SmoothAlmostComplexStructure.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart`):
 there `J` is read through Tau Ceti's `Bundle.Trivialization.almostComplexCoordinates`, which is
-smooth on the base set of the trivialization.
+smooth on that base set.
 
 ## References
 
@@ -83,33 +83,30 @@ theorem inv_two_smul_sub_comp_smulIEquiv_eq_self {x : M} {C : G →L[ℝ] Tangen
   module
 
 /-- Let `V` be a real normed space of finite dimension with an endomorphism `j`, and
-`L y : V → T_y M` a family of real-linear maps. If the reading
-`y ↦ T_{y₀}(y) ∘ L y` of `L` in the trivialization of the tangent bundle of `M` at `y₀` is `Cⁿ`
-on a subset `s` of the chart source at `y₀`, then so is the reading of the complex-antilinear
-part `½ (L y + J y ∘ L y ∘ j)` of `L y` for `j` and `J` at `y`
-(`TauCeti.complexAntilinearPart`). -/
+`L y : V → T_y M` a family of real-linear maps. If the reading `y ↦ e(y) ∘ L y` of `L` in a
+trivialization `e` of the tangent bundle of `M` from its atlas is `Cⁿ` on a subset `s` of the
+base set of `e`, then so is the reading of the complex-antilinear part `½ (L y + J y ∘ L y ∘ j)`
+of `L y` for `j` and `J` at `y` (`TauCeti.complexAntilinearPart`). -/
 theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] (j : V →ₗ[ℝ] V)
-    {L : ∀ y : M, V →ₗ[ℝ] TangentSpace I y} {n : ℕ∞} {y₀ : M} {s : Set M}
-    (hs : s ⊆ (chartAt H y₀).source)
+    {L : ∀ y : M, V →ₗ[ℝ] TangentSpace I y} {n : ℕ∞}
+    (e : Trivialization E (TotalSpace.proj : TangentBundle I M → M)) [MemTrivializationAtlas e]
+    {s : Set M} (hs : s ⊆ e.baseSet)
     (hL : ContMDiffOn I 𝓘(ℝ, V →L[ℝ] E) n
-      (fun y ↦ (trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
-        LinearMap.toContinuousLinearMap (L y)) s) :
+      (fun y ↦ e.continuousLinearMapAt ℝ y ∘L LinearMap.toContinuousLinearMap (L y)) s) :
     ContMDiffOn I 𝓘(ℝ, V →L[ℝ] E) n
-      (fun y ↦ (trivializationAt E (TangentSpace I) y₀).continuousLinearMapAt ℝ y ∘L
-        LinearMap.toContinuousLinearMap
-          (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s := by
+      (fun y ↦ e.continuousLinearMapAt ℝ y ∘L LinearMap.toContinuousLinearMap
+        (complexAntilinearPart j (J.almostComplexStructureAt y).toLinearMap (L y))) s := by
   -- On `s`, the reading is `½ (R y + J' y ∘ R y ∘ j)`, with `R` the reading of `L` and `J'` the
   -- reading of `J` in the same trivialization, which is smooth on its base set.
-  have hJ := ((trivializationAt E (TangentSpace I) y₀).contMDiffOn_almostComplexCoordinates
-    (J.toContMDiff n)).mono (hs.trans_eq (by simp))
+  have hJ := (e.contMDiffOn_almostComplexCoordinates (J.toContMDiff n)).mono hs
   refine ((contMDiffOn_const (I' := 𝓘(ℝ)) (c := (2⁻¹ : ℝ))).smul (hL.add
     ((hJ.clm_comp hL).clm_comp (contMDiffOn_const (c := LinearMap.toContinuousLinearMap j))))).congr
     fun y hy ↦ ?_
-  have hy' : y ∈ (trivializationAt E (TangentSpace I) y₀).baseSet := by simpa using hs hy
   ext v
   simp [Trivialization.almostComplexCoordinates_apply, -Trivialization.continuousLinearMapAt_apply,
-    Trivialization.symmL_continuousLinearMapAt _ hy']
+    Trivialization.symmL_continuousLinearMapAt _ (hs hy)]
+
 end TauCeti.SmoothAlmostComplexStructure
 
 open TauCeti ContinuousLinearMap

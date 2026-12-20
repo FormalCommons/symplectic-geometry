@@ -449,7 +449,7 @@ theorem contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart_pullback
           (J.almostComplexStructureAt y).toLinearMap (α.pullback e φ (fun _ ↦ y) z) :
             ℂ →ₗ[ℝ] TangentSpace I y))
       (chartAt H y₀).source :=
-  J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart _ subset_rfl
+  J.contMDiffOn_continuousLinearMapAt_comp_complexAntilinearPart _ _ (by simp)
     (α.contMDiffOn_continuousLinearMapAt_comp_pullback e φ z y₀)
 end Datum
 
