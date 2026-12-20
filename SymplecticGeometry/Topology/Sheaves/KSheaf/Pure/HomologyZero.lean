@@ -25,6 +25,9 @@ This file bundles it as a K-sheaf and as the sheaf on `X` that corresponds to it
   cohomology in degree `0` of `F {x}` (`TopCat.KSheaf.stalkIso`);
   `TopCat.KPresheaf.IsPure.germ_homologyZeroSheafStalkIso_hom` says that it sends a germ to the
   restriction of its section to `{x}`.
+* `TopCat.KPresheaf.IsPure.homologyZeroIsoOfSheafIso hF e`: an isomorphism of sheaves
+  `e : hF.homologyZeroSheaf ≅ 𝒮` read as an isomorphism of K-presheaves `F ⋙ H⁰ ≅ 𝒮`, through the
+  equivalence of sheaves and K-sheaves.
 
 ## References
 
@@ -87,6 +90,29 @@ lemma germ_homologyZeroSheafStalkIso_hom (x : X) (U : Opens X) (hx : x ∈ U) :
   -- the presheaves agree by definition, so the `eqToHom` is an identity
   (KSheaf.germ_stalkIso_hom hF.homologyZeroKSheaf x U hx).trans
     ((Category.id_comp _).trans (Category.comp_id _)).symm
+
+/-- An isomorphism of sheaves `e : hF.homologyZeroSheaf ≅ 𝒮` gives an isomorphism of K-presheaves
+from the cohomology in degree `0` of `F`, `K ↦ H⁰(F K)`, to the K-presheaf of `𝒮`: the image of
+`e` under the equivalence `TopCat.sheafEquivKSheaf` of sheaves and K-sheaves, composed with the
+inverse of the counit of that equivalence at `hF.homologyZeroKSheaf`. -/
+def homologyZeroIsoOfSheafIso {𝒮 : Sheaf (ModuleCat.{w} R) X} (e : hF.homologyZeroSheaf ≅ 𝒮) :
+    F ⋙ homologyFunctor (ModuleCat.{w} R) (ComplexShape.up ℤ) 0 ≅ 𝒮.presheaf.toKPresheaf :=
+  eqToIso hF.homologyZeroKSheaf_obj.symm ≪≫
+    (ObjectProperty.ι _).mapIso
+      (((sheafEquivKSheaf _ _).counitIso.app hF.homologyZeroKSheaf).symm ≪≫
+        (sheafEquivKSheaf _ _).functor.mapIso (eqToIso hF.homologyZeroSheaf_def.symm ≪≫ e)) ≪≫
+    eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _)
+
+lemma homologyZeroIsoOfSheafIso_def {𝒮 : Sheaf (ModuleCat.{w} R) X}
+    (e : hF.homologyZeroSheaf ≅ 𝒮) :
+    hF.homologyZeroIsoOfSheafIso e =
+      eqToIso hF.homologyZeroKSheaf_obj.symm ≪≫
+        (ObjectProperty.ι _).mapIso
+          (((sheafEquivKSheaf _ _).counitIso.app hF.homologyZeroKSheaf).symm ≪≫
+            (sheafEquivKSheaf _ _).functor.mapIso
+              (eqToIso hF.homologyZeroSheaf_def.symm ≪≫ e)) ≪≫
+        eqToIso (sheafEquivKSheaf_functor_obj_obj _ _ _) :=
+  (rfl)
 
 end TopCat.KPresheaf.IsPure
 
