@@ -484,12 +484,7 @@ Nothing is asked of the vectors `e α`. -/
 theorem finite_isotropy (x : ThickenedMap Jfam β A) (hA : A.Nonempty) :
     Finite (AuxiliaryAut.isotropy 𝓘(ℂ) ∞ x.curve.marking x.u) := by
   obtain ⟨α⟩ := hA.coe_sort
-  let C : AuxiliaryMarkedCurve 𝓘(ℂ) ∞ (Fin n) (Fin α.val.r) :=
-    ⟨x.curve.ι, x.curve.Flag, x.curve.X, x.curve.data, x.marking α⟩
-  -- The automorphisms of a curve are its endomorphisms in the groupoid of curves.
-  let e : C ≅ α.val.chart.fibre (x.b α) := (Groupoid.isoEquivHom _ _).symm (x.φ α)
-  have : Finite (AuxiliaryAut 𝓘(ℂ) ∞ (x.marking α)) :=
-    Finite.of_equiv (AuxiliaryAut 𝓘(ℂ) ∞ (α.val.chart.fibre (x.b α)).marking) (e.homCongr e).symm
+  have := α.val.chart.finite_auxiliaryAut_of_auxiliaryIso (x.φ α)
   exact Finite.of_injective _ (x.isotropyToAuxiliaryAut_injective α)
 
 /-- The point of the total space of the chart of a datum `α` that the isomorphism `φ α` assigns
