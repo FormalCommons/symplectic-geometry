@@ -7,7 +7,7 @@ module
 
 public import SymplecticGeometry.Algebra.Homology.Monoidal.MappingCone
 public import SymplecticGeometry.Algebra.Homology.Monoidal.Extend
-public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.AlgebraicTopology.Singular.Kunneth.ShufflePairFunctor
 import SymplecticGeometry.Algebra.Homology.Embedding.Extend
 import TauCeti.Algebra.Homology.Monoidal.Basic
@@ -111,7 +111,7 @@ projection $E(Y) \to Y$ times the identity of $Z$, and the shuffle map is natura
 ## Implementation notes
 
 Maps of pairs, such as `𝟙 (ModuleCat.of R R) ×ₘ f'`, are written with `×ₘ` (`Prod.mkHom`), for
-the reason that the implementation note of `Circle/Chains.lean` gives.
+the reason that the implementation note of `Circle/Chains/Basic.lean` gives.
 
 ## References
 
