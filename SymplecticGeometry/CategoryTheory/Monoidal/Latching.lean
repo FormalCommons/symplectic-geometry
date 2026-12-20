@@ -8,18 +8,19 @@ module
 public import Mathlib.CategoryTheory.Limits.Preserves.Bifunctor
 public import Mathlib.CategoryTheory.Monoidal.PushoutProduct
 public import SymplecticGeometry.CategoryTheory.Limits.Latching
-import SymplecticGeometry.Order.Prod.Basic
+public import SymplecticGeometry.Order.Prod.PosetProd
 
 /-!
 # Latching maps of external products over products of posets
 
 Given diagrams `F : I ⥤ C` and `G : J ⥤ C` over partial orders with greatest elements, in a
 monoidal category `C`, their external product `(i, j) ↦ F.obj i ⊗ G.obj j` is the diagram
-`F.externalProductDiagram G` over the partial order `I × J`, whose greatest element is `(⊤, ⊤)`.
-On objects it agrees with Mathlib's `F ⊠ G` (`CategoryTheory.MonoidalCategory.externalProduct`),
-which is a functor on the product category `I × J` rather than on the partial order `I × J`; since
-`I × J ⥤ C` elaborates with the product category, the type of `externalProductDiagram` names the
-category of the preorder `I × J` explicitly. Its latching diagram, object and map at `(⊤, ⊤)` are
+`F.externalProductDiagram G : PosetProd I J ⥤ C` over the partial order `I × J`, whose greatest
+element is `(⊤, ⊤)`. On objects it agrees with Mathlib's `F ⊠ G`
+(`CategoryTheory.MonoidalCategory.externalProduct`), which is a functor on the product category
+`I × J` rather than on the partial order `I × J`. Since on `I × J` the instance search finds that
+product category, the diagram is defined on the type synonym `SymplecticGeometry.PosetProd I J`,
+whose only category is that of the preorder. Its latching diagram, object and map at `(⊤, ⊤)` are
 those of `SymplecticGeometry.CategoryTheory.Limits.Latching`. The main result of this file is
 that, when tensoring on either side preserves the colimits defining the latching objects of `F`
 and `G`, the latching object of `F.externalProductDiagram G` at `(⊤, ⊤)` exists and its latching
@@ -60,7 +61,7 @@ of the Leibniz construction discussed in [RiehlVerity2014].
 
 public section
 
-open CategoryTheory Limits MonoidalCategory
+open CategoryTheory Limits MonoidalCategory SymplecticGeometry
 
 universe v u
 
@@ -73,33 +74,21 @@ section Diagram
 variable {I J : Type*} [Preorder I] [Preorder J]
 
 /-- The external product `(i, j) ↦ F.obj i ⊗ G.obj j` of `F` and `G`, as a diagram over the
-preorder `I × J` with the coordinatewise order. On objects it agrees with Mathlib's `F ⊠ G`,
-which is a functor on the product category `I × J` instead. -/
+preorder `I × J` with the coordinatewise order, written `PosetProd I J`. On objects it agrees with
+Mathlib's `F ⊠ G`, which is a functor on the product category `I × J` instead. -/
 @[simps]
-abbrev externalProductDiagram (F : I ⥤ C) (G : J ⥤ C) :
-    @Functor (I × J) (Preorder.smallCategory (I × J)) C _ :=
-  letI := Preorder.smallCategory (I × J)
-  { obj x := F.obj x.1 ⊗ G.obj x.2
-    map f := F.map (homOfLE (Prod.le_def.mp (leOfHom f)).1) ⊗ₘ
-      G.map (homOfLE (Prod.le_def.mp (leOfHom f)).2)
-    map_id _ := by simp
-    map_comp _ _ := by simp [← Functor.map_comp] }
+abbrev externalProductDiagram (F : I ⥤ C) (G : J ⥤ C) : PosetProd I J ⥤ C where
+  obj x := F.obj x.fst ⊗ G.obj x.snd
+  map f := F.map (homOfLE (PosetProd.le_def.mp (leOfHom f)).1) ⊗ₘ
+    G.map (homOfLE (PosetProd.le_def.mp (leOfHom f)).2)
+  map_id _ := by simp
+  map_comp _ _ := by simp [← Functor.map_comp]
 
 end Diagram
 
 section ExternalProduct
 
 variable {I J : Type*} [PartialOrder I] [OrderTop I] [PartialOrder J] [OrderTop J]
-
-/-- The components of a cocone over the latching diagram of `F.externalProductDiagram G` at
-`⊤ = (⊤, ⊤)` are compatible with the maps `F.map _ ⊗ₘ G.map _`. -/
-theorem map_tensorHom_map_comp_ι_app_externalProductDiagram {F : I ⥤ C}
-    {G : J ⥤ C} (c : Cocone ((F.externalProductDiagram G).latchingDiagram ⊤)) {i i' : I}
-    {j j' : J} (hi : i ≤ i') (hj : j ≤ j') (h' : (i', j') < ⊤) :
-    (F.map (homOfLE hi) ⊗ₘ G.map (homOfLE hj)) ≫ c.ι.app ⟨(i', j'), h'⟩ =
-      c.ι.app ⟨(i, j), (Prod.mk_le_mk.mpr ⟨hi, hj⟩).trans_lt h'⟩ :=
-  c.w (homOfLE (show (⟨(i, j), (Prod.mk_le_mk.mpr ⟨hi, hj⟩).trans_lt h'⟩ :
-    Set.Iio (⊤ : I × J)) ≤ ⟨(i', j'), h'⟩ from Prod.mk_le_mk.mpr ⟨hi, hj⟩))
 
 variable (F : I ⥤ C) (G : J ⥤ C) [HasColimit (F.latchingDiagram ⊤)]
   [HasColimit (G.latchingDiagram ⊤)] [HasPushouts C]
@@ -108,7 +97,7 @@ variable (F : I ⥤ C) (G : J ⥤ C) [HasColimit (F.latchingDiagram ⊤)]
 `F.obj ⊤ ⊗ G.latchingObj ⊤` and `F.latchingObj ⊤ ⊗ G.obj ⊤` over
 `F.latchingObj ⊤ ⊗ G.latchingObj ⊤`: through the second when `i < ⊤`, and through the first
 otherwise. -/
-noncomputable def externalProductLatchingPushoutι (x : Set.Iio (⊤ : I × J)) :
+noncomputable def externalProductLatchingPushoutι (x : Set.Iio (⊤ : PosetProd I J)) :
     F.obj x.val.fst ⊗ G.obj x.val.snd ⟶
       pushout (F.latchingMap ⊤ ▷ G.latchingObj ⊤) (F.latchingObj ⊤ ◁ G.latchingMap ⊤) :=
   open Classical in
@@ -116,15 +105,17 @@ noncomputable def externalProductLatchingPushoutι (x : Set.Iio (⊤ : I × J)) 
     (colimit.ι (F.latchingDiagram ⊤) ⟨x.val.fst, h⟩ ⊗ₘ G.map (homOfLE le_top)) ≫ pushout.inr _ _
   else
     (F.map (homOfLE le_top) ⊗ₘ colimit.ι (G.latchingDiagram ⊤)
-      ⟨x.val.snd, Prod.snd_lt_snd_of_lt_of_not_fst_lt x.property h⟩) ≫ pushout.inl _ _
+      ⟨x.val.snd, (PosetProd.lt_top_iff.mp x.property).resolve_left h⟩) ≫ pushout.inl _ _
 
-theorem externalProductLatchingPushoutι_of_fst {x : Set.Iio (⊤ : I × J)} (h : x.val.fst < ⊤) :
+theorem externalProductLatchingPushoutι_of_fst {x : Set.Iio (⊤ : PosetProd I J)}
+    (h : x.val.fst < ⊤) :
     externalProductLatchingPushoutι F G x =
       (colimit.ι (F.latchingDiagram ⊤) ⟨x.val.fst, h⟩ ⊗ₘ G.map (homOfLE le_top)) ≫
         pushout.inr _ _ := by
   simp [externalProductLatchingPushoutι, h]
 
-theorem externalProductLatchingPushoutι_of_snd {x : Set.Iio (⊤ : I × J)} (h : x.val.snd < ⊤) :
+theorem externalProductLatchingPushoutι_of_snd {x : Set.Iio (⊤ : PosetProd I J)}
+    (h : x.val.snd < ⊤) :
     externalProductLatchingPushoutι F G x =
       (F.map (homOfLE le_top) ⊗ₘ colimit.ι (G.latchingDiagram ⊤) ⟨x.val.snd, h⟩) ≫
         pushout.inl _ _ := by
@@ -151,17 +142,17 @@ noncomputable def externalProductLatchingPushoutCocone :
   ι :=
     { app := externalProductLatchingPushoutι F G
       naturality x y f := by
-        have h := Prod.le_def.mp (leOfHom f)
+        have h := PosetProd.le_def.mp (leOfHom f)
         by_cases hy : y.val.fst < ⊤
         · dsimp
-          rw [externalProductLatchingPushoutι_of_fst F G hy,
-            externalProductLatchingPushoutι_of_fst F G (h.left.trans_lt hy), Category.comp_id,
+          rw [Category.comp_id, externalProductLatchingPushoutι_of_fst F G hy,
+            externalProductLatchingPushoutι_of_fst F G (h.left.trans_lt hy),
             tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← G.map_comp,
             homOfLE_comp]
-        · have hy' := Prod.snd_lt_snd_of_lt_of_not_fst_lt y.property hy
+        · have hy' := (PosetProd.lt_top_iff.mp y.property).resolve_left hy
           dsimp
-          rw [externalProductLatchingPushoutι_of_snd F G hy',
-            externalProductLatchingPushoutι_of_snd F G (h.right.trans_lt hy'), Category.comp_id,
+          rw [Category.comp_id, externalProductLatchingPushoutι_of_snd F G hy',
+            externalProductLatchingPushoutι_of_snd F G (h.right.trans_lt hy'),
             tensorHom_comp_tensorHom_assoc, map_comp_ι_latchingDiagram, ← F.map_comp,
             homOfLE_comp] }
 
@@ -177,13 +168,14 @@ private noncomputable def descInr (s : Cocone ((F.externalProductDiagram G).latc
   (isColimitOfPreserves (tensorRight (G.obj ⊤)) (colimit.isColimit (F.latchingDiagram ⊤))).desc
     { pt := s.pt
       ι :=
-        { app i := s.ι.app ⟨(i.val, ⊤), Prod.mk_lt_mk_of_lt_of_le i.property le_top⟩
+        { app i := s.ι.app ⟨PosetProd.mk i.val ⊤, PosetProd.mk_lt_top_iff.mpr (.inl i.property)⟩
           naturality i i' f := by
             simp only [Functor.comp_map]
             rw [Subsingleton.elim ((Set.principalSegIio ⊤).monotone.functor.map f)
               (homOfLE (Subtype.coe_le_coe.mpr (leOfHom f)))]
-            simpa using map_tensorHom_map_comp_ι_app_externalProductDiagram s (leOfHom f)
-              (le_refl (⊤ : J)) (Prod.mk_lt_mk_of_lt_of_le i'.property le_top) } }
+            simpa using (F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+              (PosetProd.mk_le_mk.mpr ⟨leOfHom f, le_refl (⊤ : J)⟩)
+              (PosetProd.mk_lt_top_iff.mpr (.inl i'.property)) } }
 
 omit [HasColimit (G.latchingDiagram ⊤)] [HasPushouts C]
   [∀ X, PreservesColimit (G.latchingDiagram ⊤) (tensorLeft X)] in
@@ -191,7 +183,7 @@ private theorem whiskerRight_comp_descInr
     (s : Cocone ((F.externalProductDiagram G).latchingDiagram ⊤))
     (i : Set.Iio (⊤ : I)) :
     colimit.ι (F.latchingDiagram ⊤) i ▷ G.obj ⊤ ≫ descInr s =
-      s.ι.app ⟨(i.val, ⊤), Prod.mk_lt_mk_of_lt_of_le i.property le_top⟩ :=
+      s.ι.app ⟨PosetProd.mk i.val ⊤, PosetProd.mk_lt_top_iff.mpr (.inl i.property)⟩ :=
   (isColimitOfPreserves (tensorRight (G.obj ⊤)) (colimit.isColimit (F.latchingDiagram ⊤))).fac _ i
 
 /-- The map `F.obj ⊤ ⊗ G.latchingObj ⊤ ⟶ s.pt` induced by the components of `s` at the
@@ -201,13 +193,14 @@ private noncomputable def descInl (s : Cocone ((F.externalProductDiagram G).latc
   (isColimitOfPreserves (tensorLeft (F.obj ⊤)) (colimit.isColimit (G.latchingDiagram ⊤))).desc
     { pt := s.pt
       ι :=
-        { app j := s.ι.app ⟨(⊤, j.val), Prod.mk_lt_mk_of_le_of_lt le_top j.property⟩
+        { app j := s.ι.app ⟨PosetProd.mk ⊤ j.val, PosetProd.mk_lt_top_iff.mpr (.inr j.property)⟩
           naturality j j' f := by
             simp only [Functor.comp_map]
             rw [Subsingleton.elim ((Set.principalSegIio ⊤).monotone.functor.map f)
               (homOfLE (Subtype.coe_le_coe.mpr (leOfHom f)))]
-            simpa using map_tensorHom_map_comp_ι_app_externalProductDiagram s
-              (le_refl (⊤ : I)) (leOfHom f) (Prod.mk_lt_mk_of_le_of_lt le_top j'.property) } }
+            simpa using (F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+              (PosetProd.mk_le_mk.mpr ⟨le_refl (⊤ : I), leOfHom f⟩)
+              (PosetProd.mk_lt_top_iff.mpr (.inr j'.property)) } }
 
 omit [HasColimit (F.latchingDiagram ⊤)] [HasPushouts C]
   [∀ X, PreservesColimit (F.latchingDiagram ⊤) (tensorRight X)] in
@@ -215,7 +208,7 @@ private theorem whiskerLeft_comp_descInl
     (s : Cocone ((F.externalProductDiagram G).latchingDiagram ⊤))
     (j : Set.Iio (⊤ : J)) :
     F.obj ⊤ ◁ colimit.ι (G.latchingDiagram ⊤) j ≫ descInl s =
-      s.ι.app ⟨(⊤, j.val), Prod.mk_lt_mk_of_le_of_lt le_top j.property⟩ :=
+      s.ι.app ⟨PosetProd.mk ⊤ j.val, PosetProd.mk_lt_top_iff.mpr (.inr j.property)⟩ :=
   (isColimitOfPreserves (tensorLeft (F.obj ⊤)) (colimit.isColimit (G.latchingDiagram ⊤))).fac _ j
 
 omit [HasPushouts C] in
@@ -235,30 +228,34 @@ private theorem descInl_condition (s : Cocone ((F.externalProductDiagram G).latc
     _ = (F.obj i.val ◁ G.map (homOfLE le_top)) ≫
         colimit.ι (F.latchingDiagram ⊤) i ▷ G.obj ⊤ ≫ descInr s := by
         rw [whiskerLeft_comp_descInl, whiskerRight_comp_descInr]
-        simpa using (map_tensorHom_map_comp_ι_app_externalProductDiagram s
-            (le_top : i.val ≤ ⊤) (le_refl j.val)
-            (Prod.mk_lt_mk_of_le_of_lt le_top j.property)).trans
-          (map_tensorHom_map_comp_ι_app_externalProductDiagram s (le_refl i.val)
-            (le_top : j.val ≤ ⊤) (Prod.mk_lt_mk_of_lt_of_le i.property le_top)).symm
+        simpa using ((F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+            (PosetProd.mk_le_mk.mpr ⟨(le_top : i.val ≤ ⊤), (le_refl j.val)⟩)
+            (PosetProd.mk_lt_top_iff.mpr (.inr j.property))).trans
+          ((F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+            (PosetProd.mk_le_mk.mpr ⟨le_refl i.val, (le_top : j.val ≤ ⊤)⟩)
+            (PosetProd.mk_lt_top_iff.mpr (.inl i.property))).symm
     _ = _ := by
         simp only [← tensorHom_id, ← id_tensorHom, tensorHom_comp_tensorHom_assoc,
           Category.comp_id, Category.id_comp, ι_latchingMap]
   simpa [tensorHom_def] using key
 
 private theorem externalProductLatchingPushoutι_comp_desc
-    (s : Cocone ((F.externalProductDiagram G).latchingDiagram ⊤)) (x : Set.Iio (⊤ : I × J)) :
+    (s : Cocone ((F.externalProductDiagram G).latchingDiagram ⊤))
+    (x : Set.Iio (⊤ : PosetProd I J)) :
     externalProductLatchingPushoutι F G x ≫
         pushout.desc (descInl s) (descInr s) (descInl_condition s) = s.ι.app x := by
   by_cases h : x.val.fst < ⊤
   · rw [externalProductLatchingPushoutι_of_fst F G h, Category.assoc, pushout.inr_desc,
       tensorHom_def', Category.assoc, whiskerRight_comp_descInr]
-    simpa using map_tensorHom_map_comp_ι_app_externalProductDiagram s (le_refl x.val.fst)
-      (le_top : x.val.snd ≤ ⊤) (Prod.mk_lt_mk_of_lt_of_le h le_top)
-  · have h' := Prod.snd_lt_snd_of_lt_of_not_fst_lt x.property h
+    simpa using (F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+      (PosetProd.mk_le_mk.mpr ⟨le_refl x.val.fst, (le_top : x.val.snd ≤ ⊤)⟩)
+      (PosetProd.mk_lt_top_iff.mpr (.inl h))
+  · have h' := (PosetProd.lt_top_iff.mp x.property).resolve_left h
     rw [externalProductLatchingPushoutι_of_snd F G h', Category.assoc, pushout.inl_desc,
       tensorHom_def, Category.assoc, whiskerLeft_comp_descInl]
-    simpa using map_tensorHom_map_comp_ι_app_externalProductDiagram s (le_top : x.val.fst ≤ ⊤)
-      (le_refl x.val.snd) (Prod.mk_lt_mk_of_le_of_lt le_top h')
+    simpa using (F.externalProductDiagram G).map_comp_ι_app_latchingDiagram s
+      (PosetProd.mk_le_mk.mpr ⟨(le_top : x.val.fst ≤ ⊤), le_refl x.val.snd⟩)
+      (PosetProd.mk_lt_top_iff.mpr (.inr h'))
 
 variable (F G)
 
@@ -273,10 +270,10 @@ noncomputable def isColimitExternalProductLatchingPushoutCocone :
     refine pushout.hom_ext ?_ ?_
     · refine (isColimitOfPreserves (tensorLeft (F.obj ⊤))
         (colimit.isColimit (G.latchingDiagram ⊤))).hom_ext fun ⟨j, hj⟩ => ?_
-      have := hm ⟨(⊤, j), Prod.mk_lt_mk_of_le_of_lt le_top hj⟩
+      have := hm ⟨PosetProd.mk ⊤ j, PosetProd.mk_lt_top_iff.mpr (.inr hj)⟩
       rw [externalProductLatchingPushoutCocone_ι_app,
         externalProductLatchingPushoutι_of_snd F G
-          (x := ⟨(⊤, j), _⟩) (Set.mem_Iio.mp hj)] at this
+          (x := ⟨PosetProd.mk ⊤ j, _⟩) (Set.mem_Iio.mp hj)] at this
       rw [show ∀ h : (⊤ : I) ≤ ⊤, homOfLE h = 𝟙 _ from homOfLE_refl, F.map_id,
         id_tensorHom] at this
       exact ((Category.assoc _ _ _).symm.trans this).trans
@@ -284,10 +281,10 @@ noncomputable def isColimitExternalProductLatchingPushoutCocone :
           (pushout.inl_desc (descInl s) (descInr s) (descInl_condition s)).symm))
     · refine (isColimitOfPreserves (tensorRight (G.obj ⊤))
         (colimit.isColimit (F.latchingDiagram ⊤))).hom_ext fun ⟨i, hi⟩ => ?_
-      have := hm ⟨(i, ⊤), Prod.mk_lt_mk_of_lt_of_le hi le_top⟩
+      have := hm ⟨PosetProd.mk i ⊤, PosetProd.mk_lt_top_iff.mpr (.inl hi)⟩
       rw [externalProductLatchingPushoutCocone_ι_app,
         externalProductLatchingPushoutι_of_fst F G
-          (x := ⟨(i, ⊤), _⟩) (Set.mem_Iio.mp hi)] at this
+          (x := ⟨PosetProd.mk i ⊤, _⟩) (Set.mem_Iio.mp hi)] at this
       rw [show ∀ h : (⊤ : J) ≤ ⊤, homOfLE h = 𝟙 _ from homOfLE_refl, G.map_id,
         tensorHom_id] at this
       exact ((Category.assoc _ _ _).symm.trans this).trans
@@ -300,7 +297,7 @@ instance hasColimit_latchingDiagram_externalProductDiagram :
 
 omit [∀ X, PreservesColimit (F.latchingDiagram ⊤) (tensorRight X)]
   [∀ X, PreservesColimit (G.latchingDiagram ⊤) (tensorLeft X)] in
-private theorem externalProductLatchingPushoutι_comp_ι (x : Set.Iio (⊤ : I × J)) :
+private theorem externalProductLatchingPushoutι_comp_ι (x : Set.Iio (⊤ : PosetProd I J)) :
     externalProductLatchingPushoutι F G x ≫
         (Arrow.mk (F.latchingMap ⊤) □ Arrow.mk (G.latchingMap ⊤)).hom =
       F.map (homOfLE le_top) ⊗ₘ G.map (homOfLE le_top) := by
@@ -315,9 +312,10 @@ private theorem externalProductLatchingPushoutι_comp_ι (x : Set.Iio (⊤ : I �
       (Functor.PushoutObjObj.ofHasPushout (curriedTensor C) (F.latchingMap ⊤)
         (G.latchingMap ⊤)).inr_ι).trans e)
   · rw [externalProductLatchingPushoutι_of_snd F G
-      (Prod.snd_lt_snd_of_lt_of_not_fst_lt x.property h)]
+      ((PosetProd.lt_top_iff.mp x.property).resolve_left h)]
     have e : (F.map (homOfLE (le_top (a := x.val.fst))) ⊗ₘ colimit.ι (G.latchingDiagram ⊤)
-        ⟨x.val.snd, Prod.snd_lt_snd_of_lt_of_not_fst_lt x.property h⟩) ≫ F.obj ⊤ ◁ G.latchingMap ⊤ =
+        ⟨x.val.snd, (PosetProd.lt_top_iff.mp x.property).resolve_left h⟩) ≫
+          F.obj ⊤ ◁ G.latchingMap ⊤ =
           F.map (homOfLE (le_top (a := x.val.fst))) ⊗ₘ
             G.map (homOfLE (le_top (a := x.val.snd))) := by
       rw [← id_tensorHom, tensorHom_comp_tensorHom, ι_latchingMap, Category.comp_id]
@@ -351,7 +349,7 @@ theorem externalProductLatchingMapIso_inv_right :
   (rfl)
 
 @[reassoc (attr := simp)]
-theorem ι_externalProductLatchingMapIso_hom_left (x : Set.Iio (⊤ : I × J)) :
+theorem ι_externalProductLatchingMapIso_hom_left (x : Set.Iio (⊤ : PosetProd I J)) :
     colimit.ι ((F.externalProductDiagram G).latchingDiagram ⊤) x ≫
         (externalProductLatchingMapIso F G).hom.left = externalProductLatchingPushoutι F G x :=
   (colimit.isColimit _).comp_coconePointUniqueUpToIso_hom

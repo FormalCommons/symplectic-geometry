@@ -28,6 +28,8 @@ are Mathlib's `(Set.principalSegIio b).monotone.functor ⋙ F` and
 
 * `CategoryTheory.Functor.ι_latchingMap`: the latching map restricts to `F.obj i ⟶ F.obj b` on
   each colimit injection.
+* `CategoryTheory.Functor.map_comp_ι_app_latchingDiagram`: the components of any cocone over
+  `F.latchingDiagram b` are compatible with the maps `F.obj i ⟶ F.obj i'`.
 -/
 
 public section
@@ -58,6 +60,14 @@ theorem ι_latchingMap (F : I ⥤ C) (b : I) [HasColimit (F.latchingDiagram b)] 
     colimit.ι (F.latchingDiagram b) i ≫ F.latchingMap b = F.map (homOfLE i.property.le) :=
   (colimit.ι_desc _ _).trans (PrincipalSeg.cocone_ι_app _ _ _)
 
+/-- The components of a cocone over `F.latchingDiagram b` are compatible with the maps
+`F.obj i ⟶ F.obj i'`. -/
+@[reassoc]
+theorem map_comp_ι_app_latchingDiagram (F : I ⥤ C) {b : I} (c : Cocone (F.latchingDiagram b))
+    {i i' : I} (h : i ≤ i') (hi' : i' < b) :
+    F.map (homOfLE h) ≫ c.ι.app ⟨i', hi'⟩ = c.ι.app ⟨i, h.trans_lt hi'⟩ :=
+  c.w (homOfLE (show (⟨i, h.trans_lt hi'⟩ : Set.Iio b) ≤ ⟨i', hi'⟩ from h))
+
 /-- The colimit injections of `F.latchingDiagram b` are compatible with the maps
 `F.obj i ⟶ F.obj i'`. -/
 @[reassoc (attr := simp)]
@@ -65,8 +75,7 @@ theorem map_comp_ι_latchingDiagram (F : I ⥤ C) {b : I} [HasColimit (F.latchin
     {i i' : I} (h : i ≤ i') (hi' : i' < b) :
     F.map (homOfLE h) ≫ colimit.ι (F.latchingDiagram b) ⟨i', hi'⟩ =
       colimit.ι (F.latchingDiagram b) ⟨i, h.trans_lt hi'⟩ :=
-  colimit.w (F.latchingDiagram b)
-    (homOfLE (show (⟨i, h.trans_lt hi'⟩ : Set.Iio b) ≤ ⟨i', hi'⟩ from h))
+  F.map_comp_ι_app_latchingDiagram (colimit.cocone _) h hi'
 
 end CategoryTheory.Functor
 
