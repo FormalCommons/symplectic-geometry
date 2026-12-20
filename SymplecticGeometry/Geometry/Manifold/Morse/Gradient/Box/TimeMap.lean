@@ -209,7 +209,7 @@ theorem hasDerivAt_fderiv_comp_negGradientFlow_comp_symm (hf : ContMDiff ùìò(‚Ñ
     (q.map_target hz) hs
   rw [q.right_inv hz] at hd
   exact (negGradientFlow g hf).hasDerivAt_fderiv_comp_comp_symm_of_mem_maximalAtlas
-    (isMIntegralCurve_negGradientFlow g hf) hq hz hs ((g.contMDiff_neg_mgradient hf) _)
+    (isMIntegralCurve_negGradientFlow g hf) hq hz hs ((contMDiff_neg_mgradient_one hf) _)
     (hd.differentiableAt one_ne_zero)
 
 /-- **The derivative of the time maps of the negative gradient flow near a critical point.** Let

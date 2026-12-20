@@ -203,7 +203,7 @@ theorem contMDiffAt_negGradientFlow_levelCrossingTime (hf : ContMDiff 𝓘(ℝ, 
       (fun y ↦ negGradientFlow g hf (Flow.levelCrossingTime (negGradientFlow g hf) f c' y) y)
       z := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
-  have hcomplete := isCompleteVectorField_of_compactSpace (g.contMDiff_neg_mgradient hf)
+  have hcomplete := isCompleteVectorField_of_compactSpace (contMDiff_neg_mgradient_one hf)
   -- Points of `Wᵘ(a) ∩ Wˢ(b)` are not critical, so `df (-∇f) < 0` there.
   have hgv {y : M} (hy : y ∈ (negGradientFlow g hf).unstableSet a ∩
       (negGradientFlow g hf).stableSet b) :

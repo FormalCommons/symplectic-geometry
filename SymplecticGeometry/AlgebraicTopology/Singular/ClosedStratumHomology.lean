@@ -309,8 +309,8 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
           (ComplexShape.embeddingDownNatAdd_f 0 _)).hom ≫
         (closedStratumHomologyIso p L h n (i + j) (by omega)).hom =
       ((-1 : ℤ) ^ (i + j)) •
-        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p (L.line (σ p))
-            ⟨σ p, p.property⟩).inv j ≫
+        (homologyMap (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p
+            (L.line ((Iio t).restrictPreimage σ p)) ((Iio t).restrictPreimage σ p)).inv j ≫
           (stratifiedChainsHomologyIso p (L.restrictPreimage (Iio t)) (dim t - 1)
             (h.restrictPreimage (IsLowerSet.Iio t)) i j (i + j)
             (by rw [Set.restrictPreimage_coe]; omega) rfl).hom) := by
@@ -333,7 +333,13 @@ theorem stratifiedChainsHomologyIso_hom_comp_restrictIic_comp_closedStratumHomol
   refine (congrArg (_ ≫ ·) (((reassoc_of% hR) _).trans (Category.assoc _ _ _))).trans
     ((Iso.hom_inv_id_assoc _ _).trans ?_)
   exact (homologyMap_comp _ _ _).symm.trans (congrArg (homologyMap · j)
-    (by rw [closedStratumPieceIso_hom, Iso.inv_hom_id_assoc]))
+    (by
+      rw [closedStratumPieceIso_hom]
+      -- `closedStratumPieceIso` writes the strata of `p` as `⟨σ p, _⟩`: unfold the statement's
+      -- `restrictPreimage` strata to that form, so that the isomorphisms for `Iic t` cancel.
+      obtain ⟨x, hx⟩ := p
+      dsimp only [closedStratumPoint, Set.restrictPreimage_mk]
+      rw [Iso.inv_hom_id_assoc]))
 
 end Compatibility
 
