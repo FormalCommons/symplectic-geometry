@@ -8,9 +8,11 @@ module
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.NumberTheory.Real.Irrational
 import TauCeti.Analysis.Contour.Crossing.Windows
+import TauCeti.Order.Interval.Set.RealGrid
+import TauCeti.Topology.MetricSpace.Lebesgue
 
 /-!
-# Points of the real line in open intervals
+# Points and subdivisions of the real line
 
 `Set.Finite.exists_ball_subset_Ioo_forall_lt_abs_sub`: for a finite set `A ⊆ ℝ` and `a < b`,
 there is a ball `Metric.ball x ρ`, `ρ > 0`, that keeps a distance `ρ` from both ends of
@@ -30,11 +32,18 @@ different `n` are disjoint since `√2` is irrational (`irrational_sqrt_two`).
 `b : ℕ → ℝ` tending to infinity is the center of an interval `(x - w, x + w)`, `0 < w ≤ ε`, that
 contains no term of `b`. Only finitely many terms lie below `x + 1`, and these keep a positive
 distance from `x`.
+
+`Real.exists_strictMono_subdivision_Icc_subset`: if each point of `[c, d]` has a neighbourhood
+among the sets `U j`, then `[c, d]` has a strictly monotone subdivision each of whose pieces lies
+in the interior of a closed interval contained in one `U j`. A Lebesgue number `l` of the family
+on `[c, d]` (Tau Ceti's `TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds`) and a subdivision
+of mesh less than `l / 2` (Tau Ceti's `Real.exists_strictMono_subdivision_mesh_lt`) give it: each
+piece, widened by `l / 4` on both sides, lies in the ball of radius `l` about its left end.
 -/
 
 public section
 
-open Set Function Filter
+open Set Function Filter Topology
 
 /-- For a finite set `A` of reals and `a < b`, there are `x` and `ρ > 0` such that the ball
 `Metric.ball x ρ` lies in `Ioo (a + ρ) (b - ρ)` and each of its points is more than `ρ` away from
@@ -93,6 +102,23 @@ theorem exists_injective_forall_mem_Ioo {ι : Type*} [Countable ι] {a b : ι �
   push_cast
   rw [eq_div_iff hne']
   linear_combination hij
+
+/-- If each point of `[c, d]`, `c < d`, has a neighbourhood among the sets `U j`, then there is a
+strictly monotone subdivision `c = τ 0 < τ 1 < ⋯ < τ (k + 1) = d` such that each piece
+`[τ i, τ (i + 1)]` lies in the interior of a closed interval `[a, b]` contained in some `U j`. -/
+theorem exists_strictMono_subdivision_Icc_subset {ι : Sort*} {c d : ℝ} (hcd : c < d)
+    {U : ι → Set ℝ} (hU : ∀ t ∈ Icc c d, ∃ j, U j ∈ 𝓝 t) :
+    ∃ (k : ℕ) (τ : Fin (k + 2) → ℝ), StrictMono τ ∧ τ 0 = c ∧ τ (Fin.last (k + 1)) = d ∧
+      ∀ i : Fin (k + 1), ∃ a b j, a < τ i.castSucc ∧ τ i.succ < b ∧ Icc a b ⊆ U j := by
+  obtain ⟨l, hl, hlU⟩ := TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds isCompact_Icc hU
+  obtain ⟨k, τ, hτ, hτ0, hτ1, hmesh⟩ := exists_strictMono_subdivision_mesh_lt hcd (half_pos hl)
+  refine ⟨k, τ, hτ, hτ0, hτ1, fun i ↦ ?_⟩
+  obtain ⟨j, hj⟩ := hlU (τ i.castSucc)
+    ⟨hτ0 ▸ hτ.monotone (Fin.zero_le _), hτ1 ▸ hτ.monotone (Fin.le_last _)⟩
+  refine ⟨τ i.castSucc - l / 4, τ i.succ + l / 4, j, by linarith, by linarith, fun t ht ↦ hj ?_⟩
+  have := hmesh i
+  rw [Metric.mem_ball, Real.dist_eq, abs_sub_lt_iff]
+  constructor <;> linarith [ht.1, ht.2]
 
 end Real
 

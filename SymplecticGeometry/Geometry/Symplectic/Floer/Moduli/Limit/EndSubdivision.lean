@@ -9,8 +9,7 @@ public import Mathlib.Geometry.Manifold.IsManifold.ExtChartAt
 public import Mathlib.Topology.MetricSpace.Thickening
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-import TauCeti.Topology.MetricSpace.Lebesgue
-import TauCeti.Order.Interval.Set.RealGrid
+import SymplecticGeometry.Topology.Instances.Real
 
 /-!
 # A subdivision of the limit loop of an end into strips, each read in one chart
@@ -31,13 +30,10 @@ which `x` stays in the source of `eᵢ`, and such that the image of `x` on it un
 distance `δ > 0`, the same for all strips, from the complement of the target of `eᵢ`.
 
 Around each `t₀`, the interval of the hypothesis, cut down to where `x` stays in the source of the
-chart at `x t₀`, is a neighbourhood of `t₀`. The subdivision comes from a Lebesgue number `l` of
-the cover of `[0, 1]` by these neighbourhoods (Tau Ceti's
-`TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds`) and a subdivision of `[0, 1]` with steps
-shorter than `l / 2` (Tau Ceti's `Real.exists_strictMono_subdivision_mesh_lt`): each strip,
-widened by `l / 4` on both sides, lies in the ball of radius `l` about its left end. The margin
-`δ` comes from the compactness of each image `eᵢ '' (x '' [a i, b i])` inside the target of
-`eᵢ`, which is open since the model has no boundary.
+chart at `x t₀`, is a neighbourhood of `t₀`. The subdivision of `[0, 1]` and the intervals around
+its strips come from `Real.exists_strictMono_subdivision_Icc_subset`, applied to these
+neighbourhoods. The margin `δ` comes from the compactness of each image `eᵢ '' (x '' [a i, b i])`
+inside the target of `eᵢ`, which is open since the model has no boundary.
 
 This is the first step of the construction of thin cylinders from the far loops of an end to the
 limit loop, strip by strip, as in the proof that the energy of a Floer trajectory is the drop of the
@@ -101,21 +97,10 @@ theorem exists_subdivision_extChartAt_of_tendstoUniformlyOn {x : ℝ → M} (hx 
   have hU (t₀ : ℝ) : U t₀ ∈ 𝓝 t₀ :=
     Filter.inter_mem (Icc_mem_nhds (by linarith [hρ t₀]) (by linarith [hρ t₀]))
       (hx.continuousAt.preimage_mem_nhds (extChartAt_source_mem_nhds (x t₀)))
-  obtain ⟨l, hl, hlU⟩ := TauCeti.lebesgue_number_lemma_of_metric_of_mem_nhds (c := U)
-    (isCompact_Icc (a := (0 : ℝ)) (b := 1)) fun t _ ↦ ⟨t, hU t⟩
-  obtain ⟨k, τ, hτ, hτ0, hτ1, hmesh⟩ :=
-    Real.exists_strictMono_subdivision_mesh_lt zero_lt_one (half_pos hl)
-  -- For each strip, a point `p i` whose interval contains the strip with a margin `l / 4`.
-  have hmem (i : Fin (k + 1)) : τ i.castSucc ∈ Icc (0 : ℝ) 1 :=
-    ⟨hτ0 ▸ hτ.monotone (Fin.zero_le _), hτ1 ▸ hτ.monotone (Fin.le_last _)⟩
-  choose p hp using fun i ↦ hlU _ (hmem i)
-  set a : Fin (k + 1) → ℝ := fun i ↦ τ i.castSucc - l / 4 with ha
-  set b : Fin (k + 1) → ℝ := fun i ↦ τ i.succ + l / 4 with hb
-  have hJ (i : Fin (k + 1)) : Icc (a i) (b i) ⊆ U (p i) := fun t ht ↦ hp i (by
-    have := hmesh i
-    simp only [ha, hb, mem_Icc] at ht
-    rw [Metric.mem_ball, Real.dist_eq, abs_sub_lt_iff]
-    constructor <;> linarith [ht.1, ht.2, hl])
+  obtain ⟨k, τ, hτ, hτ0, hτ1, hsub⟩ :=
+    Real.exists_strictMono_subdivision_Icc_subset zero_lt_one fun t _ ↦ ⟨t, hU t⟩
+  -- For each strip, a point `p i` whose set `U (p i)` contains a closed interval around it.
+  choose a b p hab hba hJ using hsub
   -- A margin `δ i` for each strip, by compactness.
   have hmargin (i : Fin (k + 1)) : ∃ δ > 0, Metric.cthickening δ
       (extChartAt I (x (p i)) '' (x '' Icc (a i) (b i))) ⊆
@@ -133,7 +118,7 @@ theorem exists_subdivision_extChartAt_of_tendstoUniformlyOn {x : ℝ → M} (hx 
   have hne : (Finset.univ : Finset (Fin (k + 1))).Nonempty := Finset.univ_nonempty
   refine ⟨k + 1, k.succ_pos, τ, hτ, by rw [hτ0, hτ1, zero_add], p, a, b,
     Finset.univ.inf' hne δ, (Finset.lt_inf'_iff hne).2 fun i _ ↦ hδ i,
-    fun i ↦ ⟨by simp only [ha]; linarith, by simp only [hb]; linarith, ?_, fun t ht ↦ (hJ i ht).2,
+    fun i ↦ ⟨hab i, hba i, ?_, fun t ht ↦ (hJ i ht).2,
       (hunif (p i)).mono fun t ht ↦ (hJ i ht).1, ?_⟩⟩
   · filter_upwards [hsrc (p i)] with s hs t ht
     exact hs t (hJ i ht).1
