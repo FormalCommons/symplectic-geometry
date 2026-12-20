@@ -27,6 +27,8 @@ the form in which the convergence at the ends of a Floer trajectory is stated.
   nonnegative, and bounds the distance of the values and that of the derivatives.
 * `norm_fderiv_apply_sub_deriv_le_loopC1Dist`: it bounds the distance between the derivatives
   along `t`, `∂_t (φ ∘ u) (s, t)` and `(φ ∘ x)'(t)`.
+* `eventually_norm_sub_le_and_norm_fderiv_apply_sub_le`: uniform convergence of the distance to `0`
+  makes both of these distances eventually small, uniformly in `t`.
 * `tendstoUniformlyOn_loopC1Dist_iff`: the distance tends to `0` uniformly on `S` if and only if
   the values `φ (u (s, t))` and the derivatives `d(φ ∘ u)(s, t)` converge uniformly on `S`.
 
@@ -82,6 +84,20 @@ theorem norm_fderiv_apply_sub_deriv_le_loopC1Dist (s t : ℝ) :
   rw [← TauCeti.stdComplexLineImag_eq]
   exact ((fderiv ℝ (φ ∘ u) (s, t)).norm_apply_stdComplexLineImag_sub_le _).trans
     (norm_fderiv_sub_le_loopC1Dist s t)
+
+/-- If the `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly
+on `S`, then for every `ε > 0`, for `s` far out along `l`, the distances
+`‖φ (u (s, t)) - φ (x t)‖` and `‖∂_t (φ ∘ u) (s, t) - (φ ∘ x)'(t)‖` are at most `ε` for all
+`t ∈ S`. -/
+theorem eventually_norm_sub_le_and_norm_fderiv_apply_sub_le {l : Filter ℝ} {S : Set ℝ}
+    (h : TendstoUniformlyOn (loopC1Dist φ u x) 0 l S) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ s in l, ∀ t ∈ S, ‖φ (u (s, t)) - φ (x t)‖ ≤ ε ∧
+      ‖fderiv ℝ (φ ∘ u) (s, t) (0, 1) - deriv (φ ∘ x) t‖ ≤ ε := by
+  filter_upwards [Metric.tendstoUniformlyOn_iff.1 h ε hε] with s hs t ht
+  have h := hs t ht
+  rw [Pi.zero_apply, dist_zero_left, Real.norm_of_nonneg (loopC1Dist_nonneg s t)] at h
+  exact ⟨(norm_sub_le_loopC1Dist s t).trans h.le,
+    (norm_fderiv_apply_sub_deriv_le_loopC1Dist s t).trans h.le⟩
 
 /-- The `C¹` distance through `φ` between `u (s, ·)` and `x` tends to `0` along `l`, uniformly on
 `S`, if and only if, along `l` and uniformly on `S`, the values `φ (u (s, t))` converge to
