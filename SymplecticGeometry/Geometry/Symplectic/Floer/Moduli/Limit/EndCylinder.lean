@@ -33,10 +33,11 @@ The construction puts together three steps:
   `Real.smoothTransition` into the interpolation in the chart of the next strip. At the last cut
   the next strip is the first one, translated by one; `loopC1Dist_add_one` carries the
   convergence over. `exists_isCompact_eventually_stripBlend` gives the estimates on each strip.
-* The variable `r` is reparametrized by `stripReparam 0 1`, which takes values in `[0, 1]` and is
-  constant near `r ≤ 1 / 4` and `r ≥ 3 / 4`. This gives collars on which `f T` does not depend
-  on `r`, and makes every piece meaningful for all `r`. Near each cut the pieces agree, read on
-  `M`, so `periodicPiecewise` glues them to a smooth map (`contMDiff_periodicPiecewise`).
+* The variable `r` is reparametrized by `stripReparam 0 1`, which takes values in `[0, 1]`, is `0`
+  for `r ≤ 1 / 4` and is `1` for `r ≥ 3 / 4`. This gives collars on which `f T` does not
+  depend on `r`, and lets the estimates on `[0, 1]` hold for every `r`. Near each cut the pieces
+  agree, read on `M`, so `periodicPiecewise` glues them to a smooth map
+  (`contMDiff_periodicPiecewise`).
 
 ## References
 
