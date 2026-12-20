@@ -914,19 +914,20 @@ theorem partialVirtualComplexToAbsolute_comp_absolutePartialComparison :
         (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
           (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.partialVirtualComplexToAbsolute k I hJB) := by
-  ext K : 2
-  -- Tau Ceti's restriction is not exposed: its component at `π⁻¹(K)` is `mappingCone.inr` by
-  -- `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute_app`.
-  have h : ((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-      (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-        (𝒜.partialVirtualComplexToAbsolute k I hJB)).app K =
-      CochainComplex.mappingCone.inr (((TopCat.KPresheaf.pushforward
-        (TopCat.orbitRelQuotientMk Circle X) (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-          (𝒜.boundaryPartialComplexInclusion k I hJB)).app K) :=
-    𝒜.partialVirtualComplexToAbsolute_app k I hJB _
-  rw [NatTrans.comp_app, NatTrans.comp_app, partialVirtualComplexToAbsolute_app,
-    absolutePartialComparison_app, h]
-  exact CochainComplex.mappingCone.inr_desc _ _ _ _
+  -- Tau Ceti's restriction is not exposed: it is the inclusion of the mapping cone by
+  -- `TauCeti.ImplicitAtlasWithBoundary.partialVirtualComplexToAbsolute_app`, as the library's is
+  -- by `partialVirtualComplexToAbsolute_app`.
+  have hS : 𝒮.partialVirtualComplexToAbsolute I hJB k =
+      (NatTrans.mappingConeInrShortComplex (𝒮.boundaryPartialComplexInclusion I hJB k)).f :=
+    NatTrans.ext (funext (𝒮.partialVirtualComplexToAbsolute_app I hJB k))
+  have hT : 𝒜.partialVirtualComplexToAbsolute k I hJB =
+      (NatTrans.mappingConeInrShortComplex (𝒜.boundaryPartialComplexInclusion k I hJB)).f :=
+    NatTrans.ext (funext (𝒜.partialVirtualComplexToAbsolute_app k I hJB))
+  rw [hS, hT]
+  -- `π_*` is precomposition with the preimage functor (`TopCat.KPresheaf.pushforward`), so it
+  -- carries Tau Ceti's inclusion of the mapping cone to the whiskered inclusion.
+  exact (NatTrans.mappingConeInrShortComplex_f_comp_mappingConeFunctorMap _ _ _).trans
+    (congrArg _ (NatTrans.whiskerLeft_mappingConeInrShortComplex_f _).symm)
 
 variable {I}
 
@@ -948,47 +949,24 @@ theorem absolutePartialVirtualComplexArrow_comp_absolutePartialComparison
         (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
           (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
           (𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB) := by
-  ext K : 2
-  -- Tau Ceti's interval arrow is not exposed: its component at `π⁻¹(K)` is the map of mapping
-  -- cones of `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app`.
-  have hsq :=
-    ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow
-      (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J hJB
-  have h : ((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-      (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-        (𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB)).app K =
-      CochainComplex.mappingCone.map
-        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-            (𝒜.boundaryPartialComplexInclusion k I hJB)).app K)
-        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-            (𝒜.boundaryPartialComplexInclusion k I' (hJ'J.trans hJB))).app K)
-        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-            (𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB)).app K)
-        (((TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
-          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
-            (𝒜.partialVirtualComplexArrow k hΓ d hII' hI'J' hJ'J hJB)).app K)
-        (by rw [← NatTrans.comp_app, ← NatTrans.comp_app, ← Functor.map_comp,
-          ← Functor.map_comp, hsq])
-      :=
-    ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J
-      hJB _
-  rw [NatTrans.comp_app, NatTrans.comp_app, h]
-  -- The components of the equivariant maps are maps of mapping cones too. They are replaced through
-  -- `congrArg₂`: `rw` with `absolutePartialVirtualComplexArrow_app` gives a motive that is not type
-  -- correct, since the composites are typed through the values of the absolute complexes.
-  refine (congrArg₂ (· ≫ ·) (𝒮.absolutePartialVirtualComplexArrow_app hJB k hΓ hII' hI'J' hJ'J K)
-      (𝒮.absolutePartialComparison_app I' (hJ'J.trans hJB) k K)).trans
-    ((CochainComplex.mappingCone.map_comp ..).symm.trans
-      ((Eq.trans ?_ (CochainComplex.mappingCone.map_comp ..)).trans
-        (congrArg (· ≫ _) (𝒮.absolutePartialComparison_app I hJB k K).symm)))
+  -- Tau Ceti's interval arrow is not exposed: it is the map of mapping cone functors of
+  -- `boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow` by
+  -- `TauCeti.ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app`.
+  have hT : 𝒜.absolutePartialVirtualComplexArrow k hΓ hII' hI'J' hJ'J hJB =
+      NatTrans.mappingConeFunctorMap _ _
+        (ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion_comp_partialVirtualComplexArrow
+          (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J hJB) :=
+    NatTrans.ext (funext (ImplicitAtlasWithBoundary.absolutePartialVirtualComplexArrow_app
+      (𝒜 := 𝒜) hΓ hII' hI'J' hJ'J hJB))
+  rw [absolutePartialVirtualComplexArrow_def, hT]
+  -- `π_*` is precomposition with the preimage functor (`TopCat.KPresheaf.pushforward`), so it
+  -- carries Tau Ceti's map of mapping cone functors to the whiskered one.
+  refine (NatTrans.mappingConeFunctorMap_comp ..).symm.trans (Eq.trans ?_
+    ((NatTrans.mappingConeFunctorMap_comp ..).trans
+      (congrArg _ (NatTrans.whiskerLeft_mappingConeFunctorMap ..).symm)))
   congr 1
-  · exact NatTrans.congr_app
-      (𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComparison hJB k hΓ hII' hI'J' hJ'J) K
-  · exact NatTrans.congr_app
-      (𝒮.partialVirtualComplexArrow_comp_partialComparison hJB k hΓ hII' hI'J' hJ'J) K
+  · exact 𝒮.boundaryPartialComplexArrow_comp_boundaryPartialComparison hJB k hΓ hII' hI'J' hJ'J
+  · exact 𝒮.partialVirtualComplexArrow_comp_partialComparison hJB k hΓ hII' hI'J' hJ'J
 
 variable (B) (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k))
 
