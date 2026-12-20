@@ -20,6 +20,8 @@ a given face.
 
 ## Main results
 
+* `AbstractSimplicialComplex.setOf_support_mem_mono`: for precomplexes `P ≤ Q`, the polyhedron of
+  `P`, the set of points whose support is a face of `P`, lies in that of `Q`.
 * `AbstractSimplicialComplex.closure_setOf_support_eq`: the closure of the set of points with
   support `σ` is the set of points with support in `σ`.
 
@@ -36,6 +38,13 @@ open Set TauCeti.SetLike
 namespace AbstractSimplicialComplex
 
 variable {ι : Type*}
+
+/-- For precomplexes `P ≤ Q`, the points of the realization of `K` whose barycentric support is a
+face of `P` form a subset of those whose support is a face of `Q`. -/
+theorem setOf_support_mem_mono {K : AbstractSimplicialComplex ι}
+    {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
+    {x : Realization K | x.val.support ∈ P} ⊆ {x | x.val.support ∈ Q} :=
+  Set.ofPred_subset_ofPred_of_imp fun _ hx ↦ mem_of_le_of_mem h hx
 
 /-- The carrier of a point `x` of the realization of `K` lies in a face `σ` exactly when the
 barycentric coordinates of `x` are supported in `σ`. -/

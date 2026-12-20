@@ -297,7 +297,7 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
           (ModuleCat.of R R)).map
           (TopCat.ofHom (ContinuousMap.inclusion (s := {x : Realization K | x.val.support ∈ P})
             (t := {x | x.val.support ∈ Q})
-            (Set.ofPred_subset_ofPred.mpr fun _ hx ↦ mem_of_le_of_mem h hx))) := by
+            (setOf_support_mem_mono h))) := by
   have hid : P.map (SimplicialMap.id K.toPreAbstractSimplicialComplex) ≤ Q := by
     rw [SimplicialMap.coe_id, PreAbstractSimplicialComplex.map_id]
     exact h
