@@ -362,7 +362,8 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
     (hVU : W.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V ≤ U) (L : Compacts W)
     (hL : (L : Set W) ⊆ V) :
     (relativeConeHomologyZeroSheaf S hN).obj.map (homOfLE hVU).op ≫
-      (W.sheafRestrict.map (eqToHom (relativeConeHomologyZeroSheaf_def S hN))).hom.app (op V) ≫
+      (W.sheafRestrict.map (eqToHom
+        (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj S hN))).hom.app (op V) ≫
       (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict
         (W.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
         (L.map _ continuous_subtypeVal) (Set.image_mono hL) =
@@ -382,7 +383,7 @@ lemma relativeConeHomologyZeroSheaf_map_comp_sheafRestrict_map_comp_kRestrict
       eqToHom (by rw [hF]; rfl) ≫
         (relativeConeHomologyZeroKSheaf S hN).obj.kRestrict U (L.map _ continuous_subtypeVal)
           ((Set.image_mono hL).trans hVU) from
-    this _ (relativeConeHomologyZeroSheaf_def S hN)
+    this _ (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj S hN)
   rintro _ rfl
   simp only [eqToHom_refl, CategoryTheory.Functor.map_id, ObjectProperty.FullSubcategory.id_hom,
     NatTrans.id_app]
@@ -410,7 +411,8 @@ def relativeConeHomologyZeroSheafRestrictIso
         (orientationSheaf k M I) :=
   haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
   (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-      (eqToIso (relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN)) ≪≫
+      (eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+        (ModuleCat.of k k) hN)) ≪≫
     orientationSheafInteriorRestrictIsoOf k M I
       (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN)
       (relativeConeHomologyZeroKSheafPullbackIso (ModuleCat.of k k) hE hNI hN)
@@ -424,7 +426,8 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
     relativeConeHomologyZeroSheafRestrictIso k hE hNI hN =
       haveI := Manifold.locallyCompact_of_finiteDimensional (𝓡∂ (n + 1)) (M := M)
       (I.interiorOpens M : Opens (TopCat.of M)).sheafRestrict.mapIso
-          (eqToIso (relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN)) ≪≫
+          (eqToIso (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+            (ModuleCat.of k k) hN)) ≪≫
         orientationSheafInteriorRestrictIsoOf k M I
           (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN)
           (relativeConeHomologyZeroKSheafPullbackIso (ModuleCat.of k k) hE hNI hN) :=
@@ -435,8 +438,8 @@ lemma relativeConeHomologyZeroSheafRestrictIso_def
 `relativeConeHomologyZeroSheafRestrictIso`, read the result, through `orientationSheaf_def` and
 `TopologicalSpace.Opens.sheafRestrictPushforwardIso`, as a section of the sheaf of the orientation
 K-sheaf of `M°`, and take its component on a compact `L ⊆ V`. The result is the component of the
-given section, read through `relativeConeHomologyZeroSheaf_def`, on `L` seen as a compact subset
-of `M`, followed by the K-sheaf isomorphism
+given section, read through `relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj`, on
+`L` seen as a compact subset of `M`, followed by the K-sheaf isomorphism
 `relativeConeHomologyZeroKSheafPullbackIso` at `L`. -/
 theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
     (hE : Module.finrank ℝ E = n + 1) (hNI : N ⊆ I.boundary M)
@@ -459,7 +462,8 @@ theorem relativeConeHomologyZeroSheafRestrictIso_hom_app_kRestrict
         (orientationKSheaf (ModuleCat.of k k) (I.interior M)
           (E)).obj.kRestrict V L hL =
       (U.sheafRestrict.map
-          (eqToHom (relativeConeHomologyZeroSheaf_def (ModuleCat.of k k) hN))).hom.app (op V) ≫
+          (eqToHom (relativeConeHomologyZeroSheaf_eq_sheafEquivKSheaf_inverse_obj
+            (ModuleCat.of k k) hN))).hom.app (op V) ≫
         (relativeConeHomologyZeroKSheaf (ModuleCat.of k k) hN).obj.kRestrict
           (U.isOpenEmbedding_ofHom_val.isOpenMap.functor.obj V)
           (L.map _ continuous_subtypeVal) (Set.image_mono hL) ≫
