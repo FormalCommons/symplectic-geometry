@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Dynamics.Flow
 public import TauCeti.Geometry.Manifold.TangentCone.Basic
+import SymplecticGeometry.Dynamics.Flow.Invariant
+import TauCeti.Dynamics.Flow.Diffeomorph
+import TauCeti.Geometry.Manifold.TangentCone.Diffeomorph
 import TauCeti.LinearAlgebra.Dimension.RankNullity
 
 /-!
@@ -14,7 +17,9 @@ import TauCeti.LinearAlgebra.Dimension.RankNullity
 
 Let `Φ` be a flow on a manifold `M` whose orbits are integral curves of a vector field `X`, and
 `S` a set invariant under `Φ`. This file shows that `X` is tangent to `S`, and draws the
-consequence for the levels of a function `f` whose differential does not vanish on `X`.
+consequence for the levels of a function `f` whose differential does not vanish on `X`. It also
+shows that when the time maps of `Φ` are `C^n`, `n ≠ 0`, their differentials carry the tangent
+space of `S` at a point onto its tangent space at the image of that point.
 
 ## Main results
 
@@ -25,11 +30,14 @@ In the namespace `Flow`:
 * `span_mtangentConeAt_sup_ker_eq_top_of_isInvariant`: if `df_y (X y) ≠ 0`, then the tangent
   space of `S` at `y` and the kernel of `df_y` span the tangent space of `M`;
 * `finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant`: if `df_y (X y) ≠ 0`, cutting the
-  tangent space of `S` at `y` by the kernel of `df_y` drops one dimension.
+  tangent space of `S` at `y` by the kernel of `df_y` drops one dimension;
+* `span_mtangentConeAt_apply`: if the time maps of `Φ` are `C^n`, `n ≠ 0`, the differential of
+  `Φ t` at `y` carries the tangent space of `S` at `y` onto its tangent space at `Φ t y`.
 
 ## Implementation notes
 
-These are the statements, for any flow whose orbits are integral curves of `X`, of Tau Ceti's
+The first three are the statements, for any flow whose orbits are integral curves of `X`, of Tau
+Ceti's
 `TauCeti.IsBottAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`,
 `TauCeti.IsBottAdaptedPseudoGradient.span_mtangentConeAt_sup_ker_eq_top_of_isInvariant` and
 `TauCeti.IsBottAdaptedPseudoGradient.finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant`
@@ -37,6 +45,13 @@ These are the statements, for any flow whose orbits are integral curves of `X`, 
 adapted Morse–Bott pseudo-gradient; the proofs are theirs. The first is also
 `TauCeti.IsAdaptedPseudoGradient.mem_mtangentConeAt_of_isInvariant`
 (`TauCeti.Geometry.Manifold.Morse.Stable.Transversality`), for an adapted pseudo-gradient.
+
+`span_mtangentConeAt_apply` is the manifold form of Tau Ceti's `Flow.span_tangentConeAt_apply`
+(`TauCeti.Dynamics.Flow.TangentCone`), which is stated on a normed space. Its proof is that of the
+library's `TauCeti.IsBottAdaptedPseudoGradient.span_mtangentConeAt_flow_apply`
+(`SymplecticGeometry.Geometry.Manifold.Morse.Stable.Tangent`), stated there for the flow of an
+adapted Morse–Bott pseudo-gradient: Tau Ceti's `Diffeomorph.map_span_mtangentConeAt_preimage`
+applied to the time diffeomorphism `Flow.toDiffeomorph`.
 -/
 
 public section
@@ -82,6 +97,20 @@ theorem finrank_span_mtangentConeAt_inf_ker_add_one_of_isInvariant [FiniteDimens
       Module.finrank ℝ (Submodule.span ℝ (mtangentConeAt I S y)) :=
   LinearMap.finrank_inf_ker_add_one_of_apply_ne_zero _
     (Submodule.subset_span (R := ℝ) (mem_mtangentConeAt_of_isInvariant hΦ hS hy)) hf
+
+omit [IsManifold I 1 M] in
+/-- **The time maps carry the tangent spaces of an invariant set along the flow.** If the time
+maps of `Φ` are `C^n` with `n ≠ 0` and `S` is invariant under `Φ`, then the differential of `Φ t`
+at `y` carries the span of the tangent cone of `S` at `y` onto the span of the tangent cone of `S`
+at `Φ t y`. -/
+theorem span_mtangentConeAt_apply {n : WithTop ℕ∞} (hΦd : ∀ t, ContMDiff I I n (Φ t))
+    (hn : n ≠ 0) (hS : IsInvariant Φ S) (t : ℝ) (y : M) :
+    Submodule.span ℝ (mtangentConeAt I S (Φ t y)) =
+      (Submodule.span ℝ (mtangentConeAt I S y)).map
+        ((mfderiv I I (Φ t) y).toLinearMap : E →ₗ[ℝ] E) := by
+  have h := (Φ.toDiffeomorph hΦd t).map_span_mtangentConeAt_preimage hn S y
+  rw [Flow.coe_toDiffeomorph, hS.preimage_flow_eq t] at h
+  exact h.symm
 
 end Flow
 
