@@ -40,8 +40,6 @@ the incoming differential vanishes, is read off from the cycles by Tau Ceti's
 
 ## Main results
 
-* `PreAbstractSimplicialComplex.relativeTopCycles_le_supportedOn`: the relative top cycles are
-  supported on `K`.
 * `PreAbstractSimplicialComplex.eq_of_mk_map_inclusion_eq`: two chains of `addSingletons ι K`
   supported on `K` whose images in `A` have the same class as relative `k`-chains are equal.
 * `PreAbstractSimplicialComplex.relativeTopCyclesToRelativeChain_injective`,
@@ -70,21 +68,6 @@ namespace PreAbstractSimplicialComplex
 
 variable {ι : Type u} [LinearOrder ι] {K : PreAbstractSimplicialComplex ι}
   {A : AbstractSimplicialComplex ι} (R : Type v) [Ring R]
-
-/-- In dimension `0`, the relative top cycles of `K` are the `0`-chains of `addSingletons ι K`
-supported on `K`. -/
-theorem relativeTopCycles_zero_eq_supportedOn :
-    K.relativeTopCycles R 0 = supportedOn (addSingletons ι K) R K 0 :=
-  (relativeTopCycles_zero K R).trans
-    (OrderedSimplicialChain.supportedOn_def (K := addSingletons ι K) K 0).symm
-
-/-- The relative top cycles of `K` are chains of `addSingletons ι K` supported on `K`. In
-positive dimension every cell of `addSingletons ι K` is a face of `K`. -/
-theorem relativeTopCycles_le_supportedOn :
-    (k : ℕ) → K.relativeTopCycles R k ≤ supportedOn (addSingletons ι K) R K k
-  | 0 => (relativeTopCycles_zero_eq_supportedOn R).le
-  | _ + 1 => fun _ _ ↦ mem_supportedOn_iff.mpr fun c _ ↦
-      val_val_mem_of_realizationCell_addSingletons c
 
 omit [LinearOrder ι] in
 /-- In degree `k`, only the zero chain is supported on the boundary subcomplex of `K` as a
@@ -159,7 +142,7 @@ theorem mem_range_relativeTopCyclesToRelativeChain_iff
   obtain rfl : x = ⟨_, (map_inclusion_mem_supportedOn_iff hB).mpr hz⟩ := Subtype.ext hzx.symm
   cases k with
   | zero =>
-    rw [← relativeTopCycles_zero_eq_supportedOn] at hz
+    rw [← relativeTopCycles_zero] at hz
     refine iff_of_true ⟨⟨z, hz⟩, rfl⟩ ?_
     rw [ChainComplex.next_nat_zero, HomologicalComplex.shape _ _ _ (by simp), ModuleCat.hom_zero]
     exact LinearMap.zero_apply _
