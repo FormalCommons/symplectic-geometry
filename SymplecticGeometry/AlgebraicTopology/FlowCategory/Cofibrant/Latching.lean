@@ -204,9 +204,7 @@ variable {W empty} {u : Triple P} (hu : u ∈ W.support empty)
 /-- For a triple `u` in the support of `W`, the boundary strata of `W` at `u` are the strata of
 `W` at `u` strictly below the top stratum `Stratum.top u`: an order isomorphism to the elements
 of `Set.Iic (Stratum.top u)` below its top element. -/
--- Exposed, so that the objects of `W` along a boundary stratum and along its image are the same
--- by definition, as `FlowModule.boundaryInclusionArrowIsoStratumLatchingMap` uses.
-@[expose] def boundaryStrataOrderIsoIioTop :
+def boundaryStrataOrderIsoIioTop :
     W.boundaryStrata empty u ≃o Set.Iio (⊤ : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 hu⟩ :
       W.strata empty u)) where
   toFun r := ⟨⟨⟨r.val, (mem_boundaryStrata_iff.1 r.property).1⟩, Stratum.le_top _⟩,
@@ -279,32 +277,35 @@ lemma boundaryInclusionArrowIsoStratumLatchingMap_inv_right :
 
 /-- On the colimit injection at a boundary stratum `r` of `W` at `u`, the map of colimits of
 `FlowModule.boundaryInclusionArrowIsoStratumLatchingMap` is the colimit injection at `r` as a
-stratum of `W` strictly below the top stratum. -/
+stratum of `W` strictly below the top stratum, after the identification of the objects along `r`
+and along its image under `FlowModule.boundaryStrataOrderIsoIioTop`. -/
 @[reassoc (attr := simp)]
 lemma ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left (r : W.boundaryStrata empty u) :
     colimit.ι (W.boundaryDiagram empty u) r ≫
         (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).hom.left =
-      colimit.ι ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)
-        (boundaryStrataOrderIsoIioTop hu r) :=
-  (HasColimit.ι_isoOfEquivalence_hom _ _ r).trans (Category.id_comp _)
+      eqToHom (congrArg W.totalObj (coe_boundaryStrataOrderIsoIioTop_apply hu r).symm) ≫
+        colimit.ι
+          ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)
+          (boundaryStrataOrderIsoIioTop hu r) :=
+  HasColimit.ι_isoOfEquivalence_hom _ _ r
 
 /-- On the colimit injection at a stratum `j` of `W` strictly below the top stratum of `u`, the
 inverse map of colimits of `FlowModule.boundaryInclusionArrowIsoStratumLatchingMap` is the
-colimit injection at `j` as a boundary stratum. -/
+colimit injection at `j` as a boundary stratum, after the identification of the objects along `j`
+and along its preimage under `FlowModule.boundaryStrataOrderIsoIioTop`. -/
 @[reassoc (attr := simp)]
 lemma ι_boundaryInclusionArrowIsoStratumLatchingMap_inv_left
     (j : Set.Iio (⊤ : Set.Iic (⟨Stratum.top u, top_mem_strata_iff.2 hu⟩ : W.strata empty u))) :
     colimit.ι ((W.iicDiagram empty ⟨Stratum.top u, top_mem_strata_iff.2 hu⟩).latchingDiagram ⊤)
           j ≫
         (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).inv.left =
-      colimit.ι (W.boundaryDiagram empty u) ((boundaryStrataOrderIsoIioTop hu).symm j) :=
-  -- Stated through `.trans`, since `boundaryStrataOrderIsoIioTop hu` sends
-  -- `(boundaryStrataOrderIsoIioTop hu).symm j` to `j` only by unfolding it, which `rw` does not do.
-  (cancel_mono (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).hom.left).1 <|
-    (Category.assoc _ _ _).trans <|
-      ((congrArg (colimit.ι _ j ≫ ·) (Arrow.inv_hom_id_left _)).trans (Category.comp_id _)).trans
-        (ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left hu
-          ((boundaryStrataOrderIsoIioTop hu).symm j)).symm
+      eqToHom (congrArg W.totalObj (coe_boundaryStrataOrderIsoIioTop_symm_apply hu j).symm) ≫
+        colimit.ι (W.boundaryDiagram empty u) ((boundaryStrataOrderIsoIioTop hu).symm j) := by
+  rw [← cancel_mono (W.boundaryInclusionArrowIsoStratumLatchingMap empty hu).hom.left]
+  simp only [Arrow.mk_left, Category.assoc, Arrow.inv_hom_id_left, Category.comp_id,
+    ι_boundaryInclusionArrowIsoStratumLatchingMap_hom_left, eqToHom_trans_assoc]
+  rw [← colimit.w _ (eqToHom ((boundaryStrataOrderIsoIioTop hu).apply_symm_apply j).symm),
+    eqToHom_map]
 
 end
 
