@@ -37,13 +37,13 @@ circle pairs that the trace pushes chains forward along.
   (`deformationCirclePairToObstructionCirclePair_forgetIso`), and it commutes with the comparisons
   of deformation circle pairs
   (`deformationCirclePairArrow_comp_deformationCirclePairToObstructionCirclePair`), as Tau Ceti's
-  projection does
+  projection does, by the same pointwise proof
   (`TauCeti.ImplicitAtlas.Core.deformationPairArrow_comp_deformationPairToObstructionPair`).
 
 The map underlying the projection is Tau Ceti's projection, preceded by the restriction from the
 preimage of `⊤` to Tau Ceti's `⊤`, both the identity of `D_(I,J,B)` on points; this file only adds
-that it commutes with the circle. The two sets are the whole space
-(`TopologicalSpace.Compacts.coe_top_subset_preimage_coe_top`).
+that it commutes with the circle. The two sets are the whole space, so the first lies in the
+second by `Set.subset_preimage_univ`.
 
 ## References
 
@@ -59,13 +59,6 @@ open CategoryTheory TopologicalSpace TauCeti TauCeti.ImplicitAtlas
 universe u
 
 namespace SymplecticGeometry
-
-/-- The greatest compact set of a compact space `X` lies in the preimage of the greatest compact
-set of a compact space `Y` under any map `f : X → Y`: both are the whole space. -/
-theorem _root_.TopologicalSpace.Compacts.coe_top_subset_preimage_coe_top {X Y : Type*}
-    [TopologicalSpace X] [TopologicalSpace Y] [CompactSpace X] [CompactSpace Y] (f : X → Y) :
-    ((⊤ : Compacts X) : Set X) ⊆ f ⁻¹' ((⊤ : Compacts Y) : Set Y) := by
-  simp
 
 namespace CircleEquivariantAtlas
 
@@ -86,9 +79,32 @@ functor `SingleObj Γ_B ⥤ CirclePair`. -/
 def obstructionCirclePair (B : Finset A) : SingleObj ((α : B) → Γ α) ⥤ CirclePair.{u} :=
   obstructionPair ρ B ⋙ CirclePair.trivial
 
+/-- The obstruction circle pair is Tau Ceti's obstruction pair with the trivial action of the
+circle. -/
 lemma obstructionCirclePair_obj (B : Finset A) (Y : SingleObj ((α : B) → Γ α)) :
     (obstructionCirclePair ρ B).obj Y = CirclePair.trivial.obj ((obstructionPair ρ B).obj Y) :=
   (rfl)
+
+/-- The element `g` of `Γ_B` acts on the obstruction circle pair by the map of Tau Ceti's
+obstruction pair. -/
+-- Not `@[simp]`: the pointwise lemma below is the simp lemma, as for
+-- `forget_map_deformationCirclePairFunctor_map`.
+theorem forget_map_obstructionCirclePair_map (B : Finset A) (g : (α : B) → Γ α) :
+    CirclePair.forget.map ((obstructionCirclePair ρ B).map (X := SingleObj.star _)
+      (Y := SingleObj.star _) g) =
+      (obstructionPair ρ B).map (X := SingleObj.star _) (Y := SingleObj.star _) g :=
+  CirclePair.forget_map_trivial_map _
+
+/-- The element `g` of `Γ_B` acts on the obstruction circle pair by the external direct sum of
+the obstruction representations. -/
+@[simp]
+theorem forget_map_obstructionCirclePair_map_fst_apply (B : Finset A) (g : (α : B) → Γ α)
+    (x : (α : B) → E α) :
+    TopPair.Hom.fst (CirclePair.forget.map ((obstructionCirclePair ρ B).map
+      (X := SingleObj.star _) (Y := SingleObj.star _) g)) x =
+      Representation.externalPi (fun α : B ↦ ρ α) g x := by
+  rw [forget_map_obstructionCirclePair_map]
+  exact Representation.complZeroPairAction_map_fst_apply _ g x
 
 /-- The circle acts trivially on the obstruction circle pair. -/
 @[simp]
@@ -146,17 +162,20 @@ def deformationCirclePairToObstructionCirclePair (I : Finset A) {J B : Finset A}
   app Y := CirclePair.homMkTrivial
     -- The pair underlying the deformation circle pair is Tau Ceti's deformation pair by
     -- definition (`deformationCirclePairForgetIso` is made of identities).
-    ((𝒜.deformationPairRestriction I hJB (Compacts.coe_top_subset_preimage_coe_top
-        (Quotient.mk (MulAction.orbitRel Circle X)))).app Y ≫
-      (𝒜.deformationPairToObstructionPair I hJB).app Y :
+    ((𝒜.deformationPairRestriction I hJB (K := ((⊤ : Compacts (TopCat.of X)) : Set X))
+        Set.subset_preimage_univ).app Y ≫ (𝒜.deformationPairToObstructionPair I hJB).app Y :
       CirclePair.forget.obj ((𝒮.deformationCirclePairFunctor
         (MulAction.smul_preimage_orbitRel_mk _) I hJB).obj Y) ⟶ (obstructionPair ρ B).obj Y)
     fun z ↦ TopPair.hom_ext_of_fst _ <| ConcreteCategory.hom_ext _ _ fun p ↦ by
-      -- The value at a point of the composite of Tau Ceti's maps, typed as Tau Ceti's.
+      -- The value at a point of the composite of Tau Ceti's maps, typed as Tau Ceti's. This is
+      -- `forget_map_deformationCirclePairToObstructionCirclePair_app_fst_apply`, which needs this
+      -- definition.
       have h (q : 𝒜.deformationSpace I hJB) :
           TopPair.Hom.fst
-            ((𝒜.deformationPairRestriction I hJB (Compacts.coe_top_subset_preimage_coe_top
-              (Quotient.mk (MulAction.orbitRel Circle X)))).app Y ≫
+            ((𝒜.deformationPairRestriction I hJB (K := ((⊤ : Compacts (TopCat.of X)) : Set X))
+              (L := Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+                ((⊤ : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) : Set _))
+              Set.subset_preimage_univ).app Y ≫
               (𝒜.deformationPairToObstructionPair I hJB).app Y) q = q.val.1 :=
         -- The value of a composite is the value of the second map at that of the first, by
         -- definition; the types of the points differ by unfolding, so `rw` cannot see it.
@@ -182,6 +201,36 @@ def deformationCirclePairToObstructionCirclePair (I : Finset A) {J B : Finset A}
     exact ((𝒜.deformationPairRestriction I hJB _).naturality_assoc g _).trans
       (congrArg _ ((𝒜.deformationPairToObstructionPair I hJB).naturality g))
 
+/-- The projection of the deformation circle pairs to the obstruction circle pair is the
+restriction of Tau Ceti's deformation pairs from the preimage of the greatest compact set of `X/S¹`
+to the greatest compact set of `X`, followed by Tau Ceti's projection
+`TauCeti.ImplicitAtlas.Core.deformationPairToObstructionPair`. -/
+-- Not `@[simp]`: the pair underlying the right side is typed as Tau Ceti's, so that Tau Ceti's
+-- pointwise lemmas no longer match after it; the pointwise lemma below is the simp lemma.
+theorem forget_map_deformationCirclePairToObstructionCirclePair_app (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α)) :
+    CirclePair.forget.map ((𝒮.deformationCirclePairToObstructionCirclePair I hJB).app Y) =
+      (𝒜.deformationPairRestriction I hJB (K := ((⊤ : Compacts (TopCat.of X)) : Set X))
+        (L := Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+          ((⊤ : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) : Set _))
+        Set.subset_preimage_univ).app Y ≫ (𝒜.deformationPairToObstructionPair I hJB).app Y :=
+  CirclePair.forget_map_homMkTrivial _ _
+
+/-- The projection of the deformation circle pairs to the obstruction circle pair is
+`(e, t, x) ↦ e` on `D_(I,J,B)`. -/
+@[simp]
+theorem forget_map_deformationCirclePairToObstructionCirclePair_app_fst_apply (I : Finset A)
+    {J B : Finset A} (hJB : J ⊆ B) (Y : SingleObj ((α : B) → Γ α))
+    (p : 𝒜.deformationSpace I hJB) :
+    TopPair.Hom.fst (CirclePair.forget.map
+      ((𝒮.deformationCirclePairToObstructionCirclePair I hJB).app Y)) p = p.val.1 := by
+  rw [forget_map_deformationCirclePairToObstructionCirclePair_app]
+  -- As in `deformationCirclePairToObstructionCirclePair`, the points are typed across the two
+  -- readings of the pair, so `rw` cannot see the value of the composite.
+  exact (congrArg (TopPair.Hom.fst ((𝒜.deformationPairToObstructionPair I hJB).app Y))
+    (𝒜.deformationPairRestriction_app_fst_apply I hJB _ Y p)).trans
+    (Core.deformationPairToObstructionPair_app_fst_apply I hJB Y p)
+
 /-- **The projection is Tau Ceti's projection**: read as pairs through
 `deformationCirclePairForgetIso` and `obstructionCirclePairForgetIso`, the projection of the
 deformation circle pairs to the obstruction circle pair is the restriction of Tau Ceti's
@@ -193,8 +242,10 @@ theorem deformationCirclePairToObstructionCirclePair_forgetIso (I : Finset A) {J
     Functor.whiskerRight (𝒮.deformationCirclePairToObstructionCirclePair I hJB)
           CirclePair.forget ≫ (obstructionCirclePairForgetIso ρ B).hom =
       (𝒮.deformationCirclePairForgetIso (MulAction.smul_preimage_orbitRel_mk _) I hJB).hom ≫
-        𝒜.deformationPairRestriction I hJB
-          (Compacts.coe_top_subset_preimage_coe_top (Quotient.mk (MulAction.orbitRel Circle X))) ≫
+        𝒜.deformationPairRestriction I hJB (K := ((⊤ : Compacts (TopCat.of X)) : Set X))
+          (L := Quotient.mk (MulAction.orbitRel Circle X) ⁻¹'
+            ((⊤ : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) : Set _))
+          Set.subset_preimage_univ ≫
         𝒜.deformationPairToObstructionPair I hJB := by
   ext Y : 2
   rw [NatTrans.comp_app, NatTrans.comp_app, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -202,34 +253,30 @@ theorem deformationCirclePairToObstructionCirclePair_forgetIso (I : Finset A) {J
   -- As in `deformationCirclePairForgetIso`, the identities are typed across the two readings of
   -- the pairs, so `rw` cannot remove them.
   exact (Category.comp_id _).trans
-    ((CirclePair.forget_map_homMkTrivial _ _).trans (Category.id_comp _).symm)
+    ((forget_map_deformationCirclePairToObstructionCirclePair_app _ _ _ _).trans
+      (Category.id_comp _).symm)
 
 /-- **The comparisons of deformation circle pairs commute with the projections to the obstruction
 circle pair**: for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`, the comparison map does not change the obstruction
-coordinate `e`. This is Tau Ceti's
-`TauCeti.ImplicitAtlas.Core.deformationPairArrow_comp_deformationPairToObstructionPair` read
-through `deformationCirclePairToObstructionCirclePair_forgetIso`. -/
+coordinate `e`, as for Tau Ceti's
+`TauCeti.ImplicitAtlas.Core.deformationPairArrow_comp_deformationPairToObstructionPair`, whose
+proof this one follows pointwise. -/
 @[reassoc]
 theorem deformationCirclePairArrow_comp_deformationCirclePairToObstructionCirclePair
     {I I' J J' B : Finset A} (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) (hJB : J ⊆ B) :
     𝒮.deformationCirclePairArrow (MulAction.smul_preimage_orbitRel_mk _) hII' hI'J' hJ'J hJB ≫
         𝒮.deformationCirclePairToObstructionCirclePair I' (hJ'J.trans hJB) =
       𝒮.deformationCirclePairToObstructionCirclePair I hJB := by
-  refine NatTrans.ext (funext fun Y ↦ CirclePair.forget.map_injective ?_)
-  -- As in `deformationCirclePairToObstructionCirclePair`, the maps are typed across the two
-  -- readings of the pairs, so `rw` cannot rewrite them.
-  refine (Functor.map_comp _ _ _).trans ((congrArg₂ (· ≫ ·)
-    (𝒮.forget_map_deformationCirclePairArrow_app _ hII' hI'J' hJ'J hJB Y)
-    (CirclePair.forget_map_homMkTrivial _ _)).trans (Eq.trans ?_
-      (CirclePair.forget_map_homMkTrivial _ _).symm))
-  have h := congrArg (fun τ ↦ (NatTrans.app τ Y))
-    (𝒜.deformationPairRestriction_comp_deformationPairArrow hII' hI'J' hJ'J hJB
-      (Compacts.coe_top_subset_preimage_coe_top (Quotient.mk (MulAction.orbitRel Circle X))))
-  have h' := congrArg (fun τ ↦ (NatTrans.app τ Y))
-    (𝒜.deformationPairArrow_comp_deformationPairToObstructionPair hII' hI'J' hJ'J hJB)
-  simp only [NatTrans.comp_app] at h h'
-  exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h.symm).trans
-    ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·) h')))
+  refine NatTrans.ext (funext fun Y ↦ CirclePair.forget.map_injective (TopPair.hom_ext_of_fst _
+    (ConcreteCategory.hom_ext _ _ fun p ↦ funext fun α ↦ ?_)))
+  have h := 𝒮.forget_map_deformationCirclePairArrow_app_fst_apply
+    (MulAction.smul_preimage_orbitRel_mk
+      ((⊤ : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) : Set _))
+    hII' hI'J' hJ'J hJB Y p
+  have h' := 𝒮.forget_map_deformationCirclePairToObstructionCirclePair_app_fst_apply I hJB Y p
+  rw [NatTrans.comp_app, Functor.map_comp, TopPair.Hom.fst_comp, ConcreteCategory.comp_apply, h,
+    forget_map_deformationCirclePairToObstructionCirclePair_app_fst_apply, h']
+  exact Core.val_deformationMap_fst_of_mem p 0 α α.property
 
 end Projection
 
