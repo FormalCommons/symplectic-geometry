@@ -523,9 +523,8 @@ theorem orientationSheafBoundaryMap_germ_eq_of_singularHomologyδOfSubset
       by_contra h
       rw [← mem_compl_iff, ModelWithCorners.compl_interior] at h
       exact hx.ne' (hcB x h)
-  have hσV : IsCollar.collarSegment c z' ⊆ V := by
-    rw [IsCollar.collarSegment_def]
-    exact (image_subset_range _ _).trans hcV
+  have hσV : IsCollar.collarSegment c z' ⊆ V :=
+    (IsCollar.collarSegment_subset_range c z').trans hcV
   have hσU : IsCollar.collarSegment c z' ⊆ U := fun x hx ↦ (hσV hx).1
   have hBσ : (f.halfSpaceModelWithCorners hf).boundary M ∩ IsCollar.collarSegment c z' ⊆
       {(z' : M)} :=

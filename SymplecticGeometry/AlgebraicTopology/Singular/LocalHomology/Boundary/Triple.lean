@@ -240,6 +240,11 @@ lemma mem_collarSegment_iff {x : X} :
 lemma collarSegment_eq_image_segment : collarSegment c z = c '' CollarModel.segment z :=
   (rfl)
 
+/-- The segment of a collar lies in the range of the collar. -/
+lemma collarSegment_subset_range : collarSegment c z ⊆ range c := by
+  rw [collarSegment_def]
+  exact image_subset_range _ _
+
 /-- The point `c (z, 1 / 2)` is the top of the segment `c ({z} × [0, 1 / 2])`. -/
 lemma apply_half_mem_collarSegment : c (z, CollarModel.half) ∈ collarSegment c z :=
   (mem_collarSegment_iff c z).2 ⟨CollarModel.half, le_of_eq CollarModel.coe_half, rfl⟩
