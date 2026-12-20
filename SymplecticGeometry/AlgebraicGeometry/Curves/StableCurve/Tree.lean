@@ -123,6 +123,8 @@ the previous paragraph.
   isomorphism from a stable tree of spheres to another tree of spheres.
 * `SymplecticGeometry.StableCurve.TreeCurve.Iso.gluedCurveHomeomorph_mk_marking_point`: the map
   of glued curves of an isomorphism carries each mark to the mark with the same label.
+* `SymplecticGeometry.StableCurve.TreeCurve.Iso.isStable_iff`: isomorphic trees of spheres are
+  stable together.
 * `SymplecticGeometry.StableCurve.TreeCurve.arithmeticGenus_dualGraph`: a tree of spheres has
   arithmetic genus `0`.
 * `SymplecticGeometry.StableCurve.TreeCurve.isClosedEmbedding_mk_sigmaMk`: the sphere of each
@@ -364,6 +366,12 @@ theorem Iso.coe_mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
     (hf : ∀ l, f (C.marking.point l) = C'.marking.point l) : ⇑(Iso.mk' f hf) = f :=
   AuxiliaryIso.coe_ofIsEmpty ..
 
+/-- The underlying isomorphism of nodal curves of the isomorphism built from `f` is `f`. -/
+@[simp]
+theorem Iso.toIso_mk' (f : NodalGluing.Iso 𝓘(ℂ) ∞ C.data C'.data)
+    (hf : ∀ l, f (C.marking.point l) = C'.marking.point l) : (Iso.mk' f hf).toIso = f :=
+  AuxiliaryIso.toIso_ofIsEmpty ..
+
 /-- An isomorphism carries the mark of each label to the mark of the same label. -/
 @[simp]
 theorem Iso.apply_point (e : C.Iso C') (l : L) : e (C.marking.point l) = C'.marking.point l := by
@@ -389,6 +397,13 @@ is the identity (`subsingleton_ordered_of_isStable`). -/
 theorem Iso.subsingleton_of_isStable [Fintype L] (hC : C.IsStable) : Subsingleton (C.Iso C') := by
   have := C.subsingleton_ordered_of_isStable hC
   infer_instance
+
+/-- **Isomorphic trees of spheres are stable together.** An isomorphism `C ≅ C'` induces an
+isomorphism of their dual graphs (Tau Ceti's `TauCeti.NodalGluing.Iso.toDualGraphIso`). -/
+theorem Iso.isStable_iff [Fintype L] (e : C.Iso C') : C.IsStable ↔ C'.IsStable := by
+  rw [isStable_def, isStable_def]
+  exact (e.toIso.toDualGraphIso (g := fun _ ↦ 0) (g' := fun _ ↦ 0) (fun _ ↦ rfl) fun l ↦ by
+    rw [AuxiliaryIso.coe_toIso, Iso.apply_point]).isStable_iff
 
 variable (L) in
 /-- **Isomorphism of stable trees of spheres**, as a setoid on the stable trees with marks labelled
