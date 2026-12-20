@@ -339,13 +339,6 @@ abbrev ofInclusionInclusion (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht :
     ofInclusion h ⟶ ofInclusion h' :=
   ofInclusionMap h h' (ContinuousMap.inclusion ht) fun _ hx ↦ hs hx
 
-/-- The inclusion `TopPair.ofInclusionInclusion` fixes every point of the ambient space. -/
-@[simp]
-theorem coe_ofInclusionInclusion_fst_apply (h : s ⊆ t) (h' : s' ⊆ t') (hs : s ⊆ s') (ht : t ⊆ t')
-    (x : t) : (Hom.fst (ofInclusionInclusion h h' hs ht) x).val = x.val := by
-  rw [ofInclusionMap_fst_apply]
-  rfl
-
 /-- A map of pairs `(t, s) ⟶ (t', s')` of nested subsets of `X` that fixes every point is the
 inclusion `TopPair.ofInclusionInclusion`. -/
 theorem eq_ofInclusionInclusion {h : s ⊆ t} {h' : s' ⊆ t'} (hs : s ⊆ s') (ht : t ⊆ t')
