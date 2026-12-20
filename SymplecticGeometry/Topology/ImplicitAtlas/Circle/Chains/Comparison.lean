@@ -8,7 +8,7 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Cohomology.Cap.RelativePushforward
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.LineBundle.Homotopy
-import SymplecticGeometry.Algebra.Homology.Embedding.Extend
+import TauCeti.Algebra.Homology.Embedding.HomotopyEquiv
 
 /-!
 # The comparison map from the cone of the Borel projection to the chains of the orbit pair
@@ -372,8 +372,7 @@ theorem thomComparisonApp_naturality {P Q : CirclePair.{u}} (f : P ⟶ Q) :
       chainsFunctor_map_id_prod, baseChains_map]
     simp only [CochainComplex.HomComplex.Cochain.ofHomotopy,
       CochainComplex.HomComplex.Cochain.mk_v]
-    exact Homotopy.extendMap_f_comp_extend_hom _ _ _
-      (thomComparisonHomotopy_hom_naturality f) _ _
+    exact Homotopy.extend_hom_comm _ _ _ _ _ (thomComparisonHomotopy_hom_naturality f) _ _
   · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f,
       CochainComplex.mappingCone.inr_f_map_f_assoc, thomComparisonApp, thomComparisonApp,
       CochainComplex.mappingCone.inr_f_desc_f, CochainComplex.mappingCone.inr_f_desc_f_assoc, hb,
