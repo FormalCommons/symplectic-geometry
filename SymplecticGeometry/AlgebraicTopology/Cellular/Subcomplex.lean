@@ -212,6 +212,7 @@ noncomputable def cellularChainComplexIsoOfCoeEq (hG : (G : Set X) = F) (R : A) 
 
 /-- The morphism of `cellularChainComplexIsoOfCoeEq hG R` is the cellular chain map of the
 identity, from `G` to `F`. -/
+@[simp]
 theorem cellularChainComplexIsoOfCoeEq_hom (hG : (G : Set X) = F) (R : A) :
     (cellularChainComplexIsoOfCoeEq hG R).hom =
       cellularChainComplexMap _ _ (isCellular_inclusion_le_of_coe_eq hG) R :=
@@ -219,6 +220,7 @@ theorem cellularChainComplexIsoOfCoeEq_hom (hG : (G : Set X) = F) (R : A) :
 
 /-- The inverse of `cellularChainComplexIsoOfCoeEq hG R` is the cellular chain map of the
 identity, from `F` to `G`. -/
+@[simp]
 theorem cellularChainComplexIsoOfCoeEq_inv (hG : (G : Set X) = F) (R : A) :
     (cellularChainComplexIsoOfCoeEq hG R).inv =
       cellularChainComplexMap _ _ (isCellular_inclusion_ge_of_coe_eq hG) R :=
