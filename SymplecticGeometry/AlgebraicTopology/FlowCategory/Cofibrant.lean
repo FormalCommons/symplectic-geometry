@@ -16,10 +16,8 @@ public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
 public import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.TotalObjMap
 import Mathlib.Algebra.Category.ModuleCat.Projective
-import Mathlib.Algebra.Homology.HomologicalComplexLimits
 import SymplecticGeometry.Algebra.Homology.ModelCategory.Projective
 import SymplecticGeometry.AlgebraicTopology.FlowCategory.Stratum.Refine
-import TauCeti.Algebra.Homology.Embedding.CochainComplex
 import TauCeti.CategoryTheory.ObjectProperty.Resolving.Basic
 
 /-!
@@ -401,26 +399,15 @@ theorem projective_boundaryColimit (n : ℤ) : Projective ((W.boundaryColimit Is
 
 /-- The boundary inclusion of a cofibrant flow module at a triple `t` whose object `W.obj t` is
 bounded above has the left lifting property with respect to every morphism of complexes that
-is an epimorphism and a quasi-isomorphism. Its cokernel is a quotient of `W.obj t`, hence
-bounded above, and projective in each degree, so
-`CochainComplex.hasLiftingProperty_of_isStrictlyLE` applies. -/
+is an epimorphism and a quasi-isomorphism. This is
+`CochainComplex.hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f`, since the boundary
+inclusion is a monomorphism with projective cokernel in each degree. -/
 theorem hasLiftingProperty_boundaryInclusion {X Y : CochainComplex (ModuleCat.{w} R) ℤ}
     (p : X ⟶ Y) [Epi p] [QuasiIso p] (d : ℤ) [(W.obj t).IsStrictlyLE d] :
-    HasLiftingProperty (W.boundaryInclusion IsZero t) p := by
-  let i := W.boundaryInclusion IsZero t
-  have : Mono i := HomologicalComplex.mono_of_mono_f _ (hW.mono_boundaryInclusion t)
-  -- in each degree, the cokernel of `i` is the cokernel of `i.f n`
-  have hQ (n : ℤ) : IsColimit (CokernelCofork.ofπ ((cokernel.π i).f n)
-      (by rw [← HomologicalComplex.comp_f, cokernel.condition, HomologicalComplex.zero_f])) :=
-    (CokernelCofork.isColimitMapCoconeEquiv _ _).toFun
-      (isColimitOfPreserves (HomologicalComplex.eval _ _ n) (cokernelIsCokernel i))
-  have (n : ℤ) : Projective ((cokernel i).X n) :=
-    .of_iso ((hQ n).coconePointUniqueUpToIso (cokernelIsCokernel (i.f n))).symm
-      (hW.projective_cokernel t n)
-  have (n : ℤ) : Epi ((cokernel.π i).f n) := Cofork.IsColimit.epi (hQ n)
-  have := CochainComplex.isStrictlyLE_of_epi (cokernel.π i) d
-  exact CochainComplex.hasLiftingProperty_of_isStrictlyLE i p (cokernelIsCokernel i)
-    (hπ := cokernel.condition i) d
+    HasLiftingProperty (W.boundaryInclusion IsZero t) p :=
+  have := hW.mono_boundaryInclusion t
+  have := hW.projective_cokernel t
+  CochainComplex.hasLiftingProperty_of_isStrictlyLE_of_projective_cokernel_f _ p d
 
 end IsCofibrant
 
