@@ -9,6 +9,7 @@ public import TauCeti.Analysis.InnerProductSpace.PiL2
 public import TauCeti.Geometry.Manifold.Morse.NormalizedChart
 public import TauCeti.Geometry.Manifold.Morse.Stable.Manifold
 import SymplecticGeometry.Analysis.InnerProductSpace.PiL2
+import TauCeti.Data.Matrix.DotProduct
 
 /-!
 # The first coordinates of a normalized Morse chart
@@ -26,7 +27,8 @@ weight, negative weights first, and divide them by `√2`. Restricted to the vec
 coordinates of positive weight vanish, they identify the space `{i // φ.weight i < 0} → ℝ` of
 coordinates of negative weight with `EuclideanSpace ℝ (Fin λ)`. This file names that
 identification, through which the first `λ` normalized coordinates read the coordinates of
-negative weight of `φ`.
+negative weight of `φ`. It also gives the squared norm of the normalized coordinates, and says
+when the normalized coordinates below or from index `λ` vanish.
 
 ## Main declarations
 
@@ -37,6 +39,14 @@ negative weight of `φ`.
   `TauCeti.MorseChart.normalizedCoord_negativeExtend`: it is the restriction of the normalized
   coordinates, and `TauCeti.MorseChart.normalizedCoord_symm_piLpExtendByZero`: the same, solved
   for the inverse of the normalized coordinates.
+* `TauCeti.MorseChart.norm_normalizedCoord_sq`: the squared norm of the normalized coordinates is
+  half the sum of the squares of the coordinates of `φ`.
+* `TauCeti.MorseChart.forall_normalizedCoord_eq_zero_iff`: the normalized coordinates of index at
+  least `λ` vanish exactly when the coordinates of positive weight do.
+* `TauCeti.MorseChart.take_normalizedCoord_manifoldMorseIndex`: the first `λ` normalized
+  coordinates of a vector are its coordinates of negative weight, read in
+  `EuclideanSpace ℝ (Fin λ)`; so they vanish exactly when those do
+  (`TauCeti.MorseChart.take_normalizedCoord_eq_zero_iff`).
 * `TauCeti.MorseChart.normalizedChartTake`: the map `y ↦ (ψ y)_{< m}`.
 * `TauCeti.MorseChart.normalizedChartTake_manifoldMorseIndex`: when `m = λ`, it sends `y` to the
   coordinates of negative weight of `φ y`, read in `EuclideanSpace ℝ (Fin λ)`.
@@ -129,7 +139,53 @@ theorem normalizedCoord_symm_piLpExtendByZero [FiniteDimensional ℝ E]
   rw [ContinuousLinearEquiv.symm_apply_eq, normalizedCoord_negativeExtend,
     LinearEquiv.apply_symm_apply]
 
-variable [FiniteDimensional ℝ E] {m : ℕ} (hm : m ≤ finrank ℝ E)
+variable [FiniteDimensional ℝ E]
+
+/-- The squared norm of the normalized coordinates is half the sum of the squares of the
+coordinates of the Morse chart. -/
+theorem norm_normalizedCoord_sq (v : E) :
+    ‖φ.normalizedCoord v‖ ^ 2 = 2⁻¹ * ∑ i, φ.coord v i ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, inner_normalizedCoord, Matrix.dotProduct_self_eq_sum_sq]
+
+/-- The normalized coordinates of index at least the Morse index vanish exactly when the
+coordinates of positive weight do. -/
+theorem forall_normalizedCoord_eq_zero_iff (v : E) :
+    (∀ k : Fin (finrank ℝ E), manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val →
+        φ.normalizedCoord v k = 0) ↔
+      ∀ i, ¬φ.weight i < 0 → φ.coord v i = 0 := by
+  have hw (k : Fin (finrank ℝ E)) :
+      ¬φ.weight (Tuple.sort φ.weight k) < 0 ↔ manifoldMorseIndex 𝓘(ℝ, E) f x ≤ k.val := by
+    rw [φ.weight_sort_apply]
+    split_ifs with h <;> norm_num <;> omega
+  simp only [normalizedCoord_apply, mul_eq_zero, inv_eq_zero, Real.sqrt_eq_zero',
+    show ¬(2 : ℝ) ≤ 0 by norm_num, false_or]
+  refine ⟨fun H i hi ↦ ?_, fun H k hk ↦ H _ ((hw k).2 hk)⟩
+  have hi' : Tuple.sort φ.weight ((Tuple.sort φ.weight).symm i) = i :=
+    (Tuple.sort φ.weight).apply_symm_apply i
+  rw [← hi'] at hi ⊢
+  exact H _ ((hw _).1 hi)
+
+/-- The first `k` normalized coordinates of a vector `v`, `k` being the Morse index, are its
+coordinates of negative weight read in `ℝᵏ` by `φ.negativeNormalizedCoord`. -/
+theorem take_normalizedCoord_manifoldMorseIndex (v : E) :
+    EuclideanSpace.take manifoldMorseIndex_le_finrank (φ.normalizedCoord v) =
+      φ.negativeNormalizedCoord (φ.negativeCoord v) := by
+  ext j
+  rw [EuclideanSpace.take_apply, normalizedCoord_apply, negativeNormalizedCoord_apply,
+    φ.negativeCoord_apply, coe_negativeWeightEquiv]
+
+/-- When the Morse index is `m`, the first `m` normalized coordinates of a vector vanish exactly
+when its coordinates of negative weight do. -/
+theorem take_normalizedCoord_eq_zero_iff {m : ℕ} (hm : manifoldMorseIndex 𝓘(ℝ, E) f x = m)
+    (hmE : m ≤ finrank ℝ E) (v : E) :
+    EuclideanSpace.take hmE (φ.normalizedCoord v) = 0 ↔
+      ∀ i, φ.weight i < 0 → φ.coord v i = 0 := by
+  subst hm
+  rw [take_normalizedCoord_manifoldMorseIndex, LinearEquiv.map_eq_zero_iff, funext_iff,
+    Subtype.forall]
+  simp [MorseBottChart.negativeCoord_apply]
+
+variable {m : ℕ} (hm : m ≤ finrank ℝ E)
 
 /-- The first `m` coordinates of the normalized chart of a Morse chart `φ`, for `m ≤ dim M`. When
 `m` is the Morse index of the critical point, these are the coordinates of negative weight
@@ -153,9 +209,7 @@ negative weight in the chart `φ`, read in `ℝᵏ` by `φ.negativeNormalizedCoo
 theorem normalizedChartTake_manifoldMorseIndex (y : M) :
     φ.normalizedChartTake manifoldMorseIndex_le_finrank y =
       φ.negativeNormalizedCoord (φ.negativeCoord (φ.toChart y)) := by
-  ext j
-  rw [normalizedChartTake_apply, normalizedChart_apply, normalizedCoord_apply,
-    negativeNormalizedCoord_apply, φ.negativeCoord_apply, coe_negativeWeightEquiv]
+  rw [normalizedChartTake_def, normalizedChart_apply, take_normalizedCoord_manifoldMorseIndex]
 
 /-- The first `m` normalized coordinates vanish at `y` exactly when the coordinates of `ψ y` of
 index below `m` vanish. -/
