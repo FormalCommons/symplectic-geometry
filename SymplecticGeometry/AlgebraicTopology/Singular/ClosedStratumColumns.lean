@@ -137,12 +137,20 @@ def closedStratumPointPieceIso :
 
 theorem closedStratumPointPieceIso_hom :
     (closedStratumPointPieceIso p L).hom =
-      (stratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p)
-          (L.line ((Iic t).restrictPreimage σ (closedStratumPoint p)))
-          ((Iic t).restrictPreimage σ (closedStratumPoint p))).hom ≫
-        (stratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p
-          (L.line ((Iio t).restrictPreimage σ p)) ((Iio t).restrictPreimage σ p)).inv :=
-  (rfl)
+      (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) L).hom ≫
+        (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv := by
+  rw [pointStratumChainsRestrictPreimageIso_def, pointStratumChainsRestrictPreimageIso_def]
+  -- The two sides differ only in writing the stratum of `p` through `Set.restrictPreimage`.
+  exact closedStratumPieceIso_hom p L p.property
+
+theorem closedStratumPointPieceIso_inv :
+    (closedStratumPointPieceIso p L).inv =
+      (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).hom ≫
+        (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p)
+          L).inv := by
+  rw [pointStratumChainsRestrictPreimageIso_def, pointStratumChainsRestrictPreimageIso_def]
+  -- As in `closedStratumPointPieceIso_hom`.
+  exact closedStratumPieceIso_inv p L p.property
 
 /-- The inverse of `pointStratumChainsRestrictPreimageIso` for `Iic t`, from the chains of the
 stratum of `p` in `M` to those in `M^{≤t}`, followed by
@@ -153,11 +161,7 @@ theorem pointStratumChainsRestrictPreimageIso_inv_comp_closedStratumPointPieceIs
     (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iic t) (closedStratumPoint p) L).inv ≫
         (closedStratumPointPieceIso p L).hom =
       (pointStratumChainsRestrictPreimageIso (IsLowerSet.Iio t) p L).inv := by
-  rw [closedStratumPointPieceIso_hom, pointStratumChainsRestrictPreimageIso_def,
-    pointStratumChainsRestrictPreimageIso_def]
-  -- The middle objects write the stratum of `p` in `M` as `σ p` and as the value of its
-  -- `restrictPreimage` forms, equal only by unfolding, so `rw` does not see the cancellation.
-  exact Iso.inv_hom_id_assoc _ _
+  rw [closedStratumPointPieceIso_hom, Iso.inv_hom_id_assoc]
 
 /-- The isomorphisms of chains of closed strata of `M^{≤t}` and `M^{<t}` commute with the stratum
 maps of the restricted lines. -/

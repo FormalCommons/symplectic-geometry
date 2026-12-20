@@ -210,7 +210,8 @@ private theorem closedStratumChainsIsoHomotopyCofiber_hom_f_fstX_comp {i : ℕ}
         -- unfold the statement's `restrictPreimage` strata to that form.
         obtain ⟨x, hx⟩ := p
         dsimp only [closedStratumPoint, Set.restrictPreimage_mk]
-        simp [closedStratumPointPieceIso_hom, closedStratumPieceIso_hom]
+        simp [closedStratumPointPieceIso_hom, pointStratumChainsRestrictPreimageIso_def,
+          closedStratumPieceIso_hom]
       · simp [Subtype.ext_iff, hsp]
     · rw [stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _ hii, zero_comp,
         comp_zero, smul_zero, stratifiedChainsι_totalToExtendOfDToEqZero_f_of_ne_assoc _ _ _ _ _
