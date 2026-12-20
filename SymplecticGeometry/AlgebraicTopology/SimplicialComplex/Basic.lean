@@ -23,6 +23,8 @@ Supplementary API for Mathlib's abstract simplicial complexes.
   `addSingletons ι K` with at least two vertices is a face of `K`.
 * `PreAbstractSimplicialComplex.addSingletonsCell`: a face of `K` with `k + 1` vertices, as a
   `k`-cell of `addSingletons ι K`.
+* `PreAbstractSimplicialComplex.addSingletons_le_iff`: `addSingletons ι K` lies in an abstract
+  simplicial complex exactly when `K` does.
 * `PreAbstractSimplicialComplex.restrict_map_val`: relabeling a precomplex on a set `S` into the
   ambient type and restricting back to `S` gives it back; Tau Ceti's
   `PreAbstractSimplicialComplex.map_val_restrict` is the other composite.
@@ -126,6 +128,17 @@ def addSingletonsCell {K : PreAbstractSimplicialComplex ι} {σ : Finset ι} {k 
 theorem addSingletonsCell_val_val {K : PreAbstractSimplicialComplex ι} {σ : Finset ι} {k : ℕ}
     (hσ : σ ∈ K) (hσc : σ.card = k + 1) : (addSingletonsCell hσ hσc).val.val = σ :=
   (rfl)
+
+/-- `addSingletons ι K` lies in an abstract simplicial complex `A` exactly when `K` does, since `A`
+has every singleton. -/
+theorem addSingletons_le_iff {K : PreAbstractSimplicialComplex ι}
+    {A : AbstractSimplicialComplex ι} :
+    (addSingletons ι K).toPreAbstractSimplicialComplex ≤ A.toPreAbstractSimplicialComplex ↔
+      K ≤ A.toPreAbstractSimplicialComplex := by
+  refine ⟨fun h σ hσ ↦ h ((mem_addSingletons K).mpr (Or.inl hσ)), fun h σ hσ ↦ ?_⟩
+  rcases (mem_addSingletons K).mp hσ with hσ | ⟨v, rfl⟩
+  · exact h hσ
+  · exact A.singleton_mem v
 
 /-- Relabeling a precomplex on `S` into `ι` and restricting back to `S` gives it back. -/
 @[simp]

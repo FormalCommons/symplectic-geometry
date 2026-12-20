@@ -5,6 +5,7 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.Topology.Algebra.Group.Pi
 public import TauCeti.Geometry.Manifold.VectorBundle.Sobolev.Basic
 
 /-!
@@ -21,16 +22,20 @@ charts of the `W^{k,p}` norms of the chart parts.
   `Submodule.addCommGroup`, it needs the group structure of the ambient space of tuples of chart
   parts, a nested product; under a further product over an index type, such as the families of
   Sobolev sections of bundles over the components of a nodal curve, that search runs out of time.
-* Shortcut instances `sobolevSections.instAddGroup`, `instAddZeroClass`, `instNeg`, `instSub`,
-  `instSMul`, `instDistribSMul`, `instIsTopologicalAddGroup`, `instContinuousAdd`,
-  `instContinuousNeg`, `instT2Space` and `instContinuousSMul`. For a family of these spaces
+* Shortcut instances `sobolevSections.instAddGroup`, `instAddZeroClass`, `instAdd`, `instZero`,
+  `instAddMonoid`, `instAddCommMonoid`, `instAddCommMagma`, `instNeg`, `instSub`, `instSMul`,
+  `instModule`, `instDistribMulAction`, `instMulAction`, `instSMulZeroClass`, `instDistribSMul`,
+  `instIsTopologicalAddGroup`, `instContinuousAdd`, `instContinuousNeg`, `instContinuousSub`,
+  `instT2Space` and `instContinuousSMul`. For a family of these spaces
   indexed by a type, a search such as `AddGroup (∀ i, X i)` reduces to `∀ i, AddGroup (X i)`, and
   Lean tries the ring and field classes for the factor before the path through `AddCommGroup`;
   under the binder `i` that exploration runs out of time. Even for a single space, the instances
   for subtypes and submodules, such as `AddSubmonoidClass.toAddZeroClass` and
   `instTopologicalSpaceSubtype`, are tried first, and they send the search to the nested product
   of chart parts, where the same exploration repeats. An instance stated for the class itself is
-  tried first, so these searches end at once.
+  tried first, so these searches end at once. The file imports `Pi.continuousSub`, without
+  which `ContinuousSub` on such a family is searched through `IndiscreteTopology` on each factor
+  first.
 * `TauCeti.SectionChartData.norm_coe_apply_le`: the chart-`i` part of an element of the Sobolev
   sections of chart data has norm at most that of the element. Tau Ceti's
   `TauCeti.SectionChartData.norm_component_le` is the same bound for a single coordinate of the
@@ -66,6 +71,28 @@ noncomputable instance sobolevSections.instAddGroup : AddGroup (C.sobolevSection
 noncomputable instance sobolevSections.instAddZeroClass : AddZeroClass (C.sobolevSections μ p k) :=
   AddMonoid.toAddZeroClass
 
+/-- Addition on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instAdd : Add (C.sobolevSections μ p k) :=
+  AddZeroClass.toAdd
+
+/-- The zero of the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instZero : Zero (C.sobolevSections μ p k) :=
+  AddZeroClass.toZero
+
+/-- The additive monoid structure of the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instAddMonoid : AddMonoid (C.sobolevSections μ p k) :=
+  SubNegMonoid.toAddMonoid
+
+/-- The additive commutative monoid structure of the Sobolev sections of chart data, given
+directly. -/
+noncomputable instance sobolevSections.instAddCommMonoid :
+    AddCommMonoid (C.sobolevSections μ p k) :=
+  AddCommGroup.toAddCommMonoid
+
+/-- Addition on the Sobolev sections of chart data is commutative, given directly. -/
+noncomputable instance sobolevSections.instAddCommMagma : AddCommMagma (C.sobolevSections μ p k) :=
+  AddCommSemigroup.toAddCommMagma
+
 /-- Negation on the Sobolev sections of chart data, given directly. -/
 noncomputable instance sobolevSections.instNeg : Neg (C.sobolevSections μ p k) :=
   SubNegMonoid.toNeg
@@ -82,6 +109,25 @@ noncomputable instance sobolevSections.instSMul : SMul ℝ (C.sobolevSections μ
 noncomputable instance sobolevSections.instDistribSMul : DistribSMul ℝ (C.sobolevSections μ p k) :=
   inferInstance
 
+/-- The real module structure of the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instModule : Module ℝ (C.sobolevSections μ p k) :=
+  Submodule.module _
+
+/-- The real distributive action on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instDistribMulAction :
+    DistribMulAction ℝ (C.sobolevSections μ p k) :=
+  (Submodule.module _).toDistribMulAction
+
+/-- The real multiplicative action on the Sobolev sections of chart data, given directly. -/
+noncomputable instance sobolevSections.instMulAction : MulAction ℝ (C.sobolevSections μ p k) :=
+  DistribMulAction.toMulAction
+
+/-- Real scalar multiplication on the Sobolev sections of chart data fixes zero, given
+directly. -/
+noncomputable instance sobolevSections.instSMulZeroClass :
+    SMulZeroClass ℝ (C.sobolevSections μ p k) :=
+  DistribSMul.toSMulZeroClass
+
 /-- The Sobolev sections of chart data are a topological group, as a submodule of a topological
 group. -/
 instance sobolevSections.instIsTopologicalAddGroup :
@@ -95,6 +141,10 @@ instance sobolevSections.instContinuousAdd : ContinuousAdd (C.sobolevSections μ
 /-- Negation on the Sobolev sections of chart data is continuous. -/
 instance sobolevSections.instContinuousNeg : ContinuousNeg (C.sobolevSections μ p k) :=
   IsTopologicalAddGroup.toContinuousNeg
+
+/-- Subtraction on the Sobolev sections of chart data is continuous. -/
+instance sobolevSections.instContinuousSub : ContinuousSub (C.sobolevSections μ p k) :=
+  IsTopologicalAddGroup.to_continuousSub
 
 /-- The Sobolev sections of chart data are a Hausdorff space, as a subspace of a Hausdorff
 space. -/
