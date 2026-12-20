@@ -5,10 +5,9 @@ Authors: The FormalCommons contributors
 -/
 module
 
+public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices
 public import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.RelativeChain
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.CWComplex.Naturality
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Realization.Relabel.Basic
-public import TauCeti.AlgebraicTopology.SimplicialComplex.Restriction
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Basic
 import SymplecticGeometry.AlgebraicTopology.SimplicialComplex.InducedChainMap
 
@@ -23,28 +22,23 @@ singular homology of the polyhedron of `P`, the subspace of the realization of `
 whose barycentric coordinates are supported on a face of `P`, in every degree, and shows that the
 identification commutes with the maps induced by an inclusion `P ≤ Q` of subcomplexes.
 
-The subcomplex is first made a complex of its own: its vertices are the `v` with `{v} ∈ P`, and
-its faces are those of `P` (`PreAbstractSimplicialComplex.toComplexOnVertices`). Its vertex type
-has to shrink to these vertices, since every vertex of an `AbstractSimplicialComplex` is a face.
-Its realization is the polyhedron of `P`, by Tau Ceti's
-`PreAbstractSimplicialComplex.realizationRelabelingHomeomorph` along the inclusion of the
-vertices, and its ordered chain complex is the complex of chains of `K` supported on `P`, by the
-chain map of the inclusion of vertices, which is increasing and injective. Tau Ceti's comparison
+The subcomplex is first made a complex of its own,
+`PreAbstractSimplicialComplex.toComplexOnVertices`
+of `SymplecticGeometry.AlgebraicTopology.SimplicialComplex.Realization.ComplexOnVertices`, whose
+realization is the polyhedron of `P`
+(`PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`). Its ordered chain complex is the
+complex of chains of `K` supported on `P`, by the chain map of the inclusion of vertices, which is
+increasing and injective. Tau Ceti's comparison
 `TauCeti.orderedSimplicialHomologyIsoSingularHomology` of ordered simplicial and singular homology
 then gives the isomorphism, and its naturality
 `TauCeti.OrderedSimplicialComplexCat.homologyIsoSingularHomology` gives the compatibility with
-inclusions. The same complex on the vertices of a subcomplex is the one that the library's
-`SymplecticGeometry.OrderedTriangulation.restrict` builds for the restriction of a
-triangulation.
+inclusions. The proof of that compatibility adapts the proof of Tau Ceti's
+`IsSimplicialApproximation.orderedSimplicialHomologyIsoSingularHomology_hom_naturality`, in the
+namespace `PreAbstractSimplicialComplex.SimplicialMap`, which applies the same naturality to the
+simplicial map of a simplicial approximation.
 
 ## Main definitions
 
-* `PreAbstractSimplicialComplex.toComplexOnVertices`: a precomplex as an abstract simplicial
-  complex on its own vertices.
-* `PreAbstractSimplicialComplex.verticesInclusion`: for `P ≤ K`, the inclusion of vertices, as a
-  simplicial map into `K`.
-* `PreAbstractSimplicialComplex.realizationHomeomorphPolyhedron`: the realization of
-  `P.toComplexOnVertices` is the polyhedron of `P` in the realization of `K`.
 * `TauCeti.orderedSimplicialChainComplexToComplexOnVerticesIso`: the ordered chain complex of
   `P.toComplexOnVertices` is the complex of the chains of `K` supported on `P`.
 * `TauCeti.orderedSimplicialHomologyOnIsoSingularHomology`: the homology of the chains of `K`
@@ -70,133 +64,6 @@ open CategoryTheory Finsupp AbstractSimplicialComplex
 
 universe u
 
-namespace PreAbstractSimplicialComplex
-
-variable {ι : Type*}
-
-/-- The vertices of a precomplex: the `v` whose singleton is a face. -/
-def vertices (P : PreAbstractSimplicialComplex ι) : Set ι :=
-  {v | ({v} : Finset ι) ∈ P}
-
-/-- A vertex of a precomplex is a `v` whose singleton is a face. -/
-@[simp]
-theorem mem_vertices {P : PreAbstractSimplicialComplex ι} {v : ι} :
-    v ∈ P.vertices ↔ ({v} : Finset ι) ∈ P :=
-  Iff.rfl
-
-/-- A precomplex with fewer faces has fewer vertices. -/
-theorem vertices_mono {P Q : PreAbstractSimplicialComplex ι} (h : P ≤ Q) :
-    P.vertices ⊆ Q.vertices :=
-  fun _ hv ↦ h hv
-
-/-- Every vertex of a face of `P` is a vertex of `P`. -/
-theorem coe_subset_vertices {P : PreAbstractSimplicialComplex ι} {σ : Finset ι} (hσ : σ ∈ P) :
-    (σ : Set ι) ⊆ P.vertices :=
-  fun _ hv ↦ singleton_mem_of_mem hσ hv
-
-/-- A precomplex `P` as an abstract simplicial complex on its vertices: its faces are the faces of
-`P`. The restriction of `P` to its vertices contains every singleton, so it is a complex. -/
-def toComplexOnVertices (P : PreAbstractSimplicialComplex ι) :
-    AbstractSimplicialComplex P.vertices :=
-  toAbstractSimplicialComplex P.vertices (P.restrict P.vertices) fun v ↦ by
-    rw [mem_faces, mem_restrict_iff_map, Finset.map_singleton]
-    exact v.property
-
-/-- Forgetting singletons, `P.toComplexOnVertices` is the restriction of `P` to its vertices. -/
-@[simp]
-theorem toComplexOnVertices_toPreAbstractSimplicialComplex (P : PreAbstractSimplicialComplex ι) :
-    P.toComplexOnVertices.toPreAbstractSimplicialComplex = P.restrict P.vertices :=
-  (rfl)
-
-/-- The faces of `P.toComplexOnVertices` are the faces of `P`, read on its vertices. -/
-theorem mem_toComplexOnVertices_iff {P : PreAbstractSimplicialComplex ι} {σ : Finset P.vertices} :
-    σ ∈ P.toComplexOnVertices ↔ σ.map (Function.Embedding.subtype _) ∈ P := by
-  rw [← AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-    toComplexOnVertices_toPreAbstractSimplicialComplex]
-  exact mem_restrict_iff_map _ _ σ
-
-/-- Relabeling the faces of `P.toComplexOnVertices` into `ι` gives back `P`. -/
-theorem map_val_toComplexOnVertices [DecidableEq ι] (P : PreAbstractSimplicialComplex ι) :
-    P.toComplexOnVertices.toPreAbstractSimplicialComplex.map (Subtype.val : P.vertices → ι) = P :=
-  map_val_restrict fun _ hσ ↦ coe_subset_vertices hσ
-
-variable {P : PreAbstractSimplicialComplex ι}
-
-/-- Each face of `P` is the vertex set of a face of `P.toComplexOnVertices`. -/
-theorem exists_mem_toComplexOnVertices_map_eq {σ : Finset ι} (hσ : σ ∈ P) :
-    ∃ τ ∈ P.toComplexOnVertices, τ.map (Function.Embedding.subtype _) = σ := by
-  classical
-  have h := Finset.subtype_map_of_mem fun _ hv ↦ coe_subset_vertices hσ hv
-  exact ⟨σ.subtype (· ∈ P.vertices), mem_toComplexOnVertices_iff.mpr (h.symm ▸ hσ), h⟩
-
-variable {Q : PreAbstractSimplicialComplex ι} [DecidableEq Q.vertices]
-
-/-- For precomplexes `P ≤ Q`, the inclusion of the vertices of `P` into those of `Q`, as a
-simplicial map from `P.toComplexOnVertices` to `Q.toComplexOnVertices`. -/
-def toComplexOnVerticesInclusion (h : P ≤ Q) :
-    SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
-      Q.toComplexOnVertices.toPreAbstractSimplicialComplex where
-  toFun := Set.inclusion (vertices_mono h)
-  map_face' σ hσ := by
-    classical
-    rw [AbstractSimplicialComplex.mem_toPreAbstractSimplicialComplex,
-      mem_toComplexOnVertices_iff, Finset.map_eq_image, Finset.image_image,
-      Function.Embedding.coe_subtype, Set.val_comp_inclusion, ← Function.Embedding.coe_subtype,
-      ← Finset.map_eq_image]
-    exact h (mem_toComplexOnVertices_iff.mp hσ)
-
-/-- The inclusion of vertices of `P ≤ Q` is `Set.inclusion`. -/
-@[simp]
-theorem coe_toComplexOnVerticesInclusion (h : P ≤ Q) :
-    ⇑(toComplexOnVerticesInclusion h) = Set.inclusion (vertices_mono h) :=
-  (rfl)
-
-variable [DecidableEq ι] {K : AbstractSimplicialComplex ι}
-  (hP : P ≤ K.toPreAbstractSimplicialComplex)
-
-/-- For a subcomplex `P ≤ K`, the inclusion of the vertices of `P` into those of `K`, as a
-simplicial map from `P.toComplexOnVertices` to `K`. -/
-def verticesInclusion :
-    SimplicialMap P.toComplexOnVertices.toPreAbstractSimplicialComplex
-      K.toPreAbstractSimplicialComplex where
-  toFun := Subtype.val
-  map_face' σ hσ := hP (by
-    rw [← Function.Embedding.coe_subtype (· ∈ P.vertices), ← Finset.map_eq_image]
-    exact mem_toComplexOnVertices_iff.mp hσ)
-
-/-- The inclusion of the vertices of `P ≤ K` is `Subtype.val`. -/
-@[simp]
-theorem coe_verticesInclusion : ⇑(verticesInclusion hP) = Subtype.val :=
-  (rfl)
-
-/-- Including `P` into `Q` and then `Q` into `K` is including `P` into `K`. -/
-@[simp]
-theorem verticesInclusion_comp_toComplexOnVerticesInclusion
-    (hQ : Q ≤ K.toPreAbstractSimplicialComplex) (h : P ≤ Q) :
-    (verticesInclusion hQ).comp (toComplexOnVerticesInclusion h) = verticesInclusion hP :=
-  DFunLike.ext _ _ fun x ↦ SimplicialMap.comp_apply _ _ x
-
-/-- The **polyhedron of a subcomplex**. For `P ≤ K`, the realization of `P.toComplexOnVertices`
-is homeomorphic to the subspace of the realization of `K` of the points whose barycentric
-coordinates are supported on a face of `P`. -/
-def realizationHomeomorphPolyhedron :
-    Realization P.toComplexOnVertices ≃ₜ {x : Realization K // x.val.support ∈ P} :=
-  P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph
-    (Function.Embedding.subtype _) (map_val_toComplexOnVertices P) rfl hP
-
-/-- The homeomorphism onto the polyhedron of `P` is the realization of the inclusion of
-vertices. -/
-@[simp]
-theorem coe_realizationHomeomorphPolyhedron_apply (x : Realization P.toComplexOnVertices) :
-    (realizationHomeomorphPolyhedron hP x : Realization K) =
-      (verticesInclusion hP).realizationMap x :=
-  Subtype.ext <|
-    (P.toComplexOnVertices.toPreAbstractSimplicialComplex.realizationRelabelingHomeomorph_val _
-      (map_val_toComplexOnVertices P) rfl hP x).trans
-        ((verticesInclusion hP).realizationMap_val x).symm
-
-end PreAbstractSimplicialComplex
-
 namespace TauCeti
 
 open _root_.PreAbstractSimplicialComplex OrderedSimplicialChain
@@ -214,7 +81,7 @@ namespace OrderedSimplicialChain
 /-- The inclusion of the vertices of a subcomplex is increasing. -/
 private theorem strictMonoOn_verticesInclusion (σ : Finset P.vertices) :
     StrictMonoOn (verticesInclusion hP) (σ : Set P.vertices) :=
-  fun _ _ _ _ h ↦ h
+  coe_verticesInclusion hP ▸ fun _ _ _ _ h ↦ h
 
 /-- The map on cells of the inclusion of the vertices of `P ≤ K`. -/
 private abbrev verticesInclusionCell (n : ℕ) (c : RealizationCell P.toComplexOnVertices n) :
@@ -228,7 +95,8 @@ private theorem range_verticesInclusionCell (n : ℕ) :
   constructor
   · rintro ⟨d, rfl⟩
     rw [Set.mem_ofPred_eq, RealizationCell.val_val_map]
-    exact (map_val_toComplexOnVertices P).le (mem_map_iff.mpr ⟨_, d.val.property, rfl⟩)
+    exact (map_val_toComplexOnVertices P).le
+      (mem_map_iff.mpr ⟨_, d.val.property, by rw [coe_verticesInclusion]⟩)
   · intro hc
     obtain ⟨τ, hτ, hτc⟩ := exists_mem_toComplexOnVertices_map_eq hc
     refine ⟨⟨⟨τ, hτ⟩, ?_⟩, RealizationCell.ext ?_⟩
@@ -252,7 +120,8 @@ theorem range_map_verticesInclusion (n : ℕ) :
 theorem map_verticesInclusion_injective (n : ℕ) :
     Function.Injective (map R (verticesInclusion hP) n) := by
   rw [map_verticesInclusion]
-  exact mapDomain_injective (RealizationCell.map_injective Subtype.val_injective)
+  exact mapDomain_injective
+    (RealizationCell.map_injective (coe_verticesInclusion hP ▸ Subtype.val_injective))
 
 /-- The `n`-chains of `P.toComplexOnVertices` are the `n`-chains of `K` supported on `P`, by the
 chain map of the inclusion of vertices. -/
@@ -289,12 +158,6 @@ private theorem toComplexOnVerticesXIso_hom_comp_ι_f (n : ℕ) :
   -- The remaining components agree by `coe_verticesInclusionLinearEquiv_apply`, which holds by
   -- definition, so `congr 1` closes the goal.
   congr 1
-
-private instance (n : ℕ) : Mono ((orderedSimplicialChainComplexOnι (K := K) R P).f n) := by
-  rw [orderedSimplicialChainComplexOnι_f]
-  have : Mono (ModuleCat.ofHom (supportedOn K R P n).subtype) :=
-    (ModuleCat.mono_iff_injective _).mpr (Submodule.injective_subtype _)
-  infer_instance
 
 /-- For a subcomplex `P ≤ K`, the ordered chain complex of `P.toComplexOnVertices` is the complex
 of the ordered chains of `K` supported on `P`, by the chain map of the inclusion of vertices
@@ -333,7 +196,7 @@ theorem orderedSimplicialChainComplexMap_comp_toComplexOnVerticesIso_hom
     orderedSimplicialChainComplexOnInclusion_comp_ι,
     orderedSimplicialChainComplexToComplexOnVerticesIso_hom_comp_ι,
     ← orderedSimplicialChainComplexMap_comp,
-    verticesInclusion_comp_toComplexOnVerticesInclusion hP]
+    verticesInclusion_comp_toComplexOnVerticesInclusion]
 
 /-- **Ordered simplicial homology of a subcomplex is singular homology of its polyhedron.** For a
 subcomplex `P ≤ K`, the homology of the ordered chains of `K` supported on `P` is, in each degree,
@@ -403,7 +266,7 @@ theorem orderedSimplicialHomologyOnIsoSingularHomology_hom_naturality
       ContinuousMap.coe_mk, Homeomorph.coe_toContinuousMap, Subtype.map_coe, id_eq,
       coe_realizationHomeomorphPolyhedron_apply]
     rw [← ContinuousMap.comp_apply, ← SimplicialMap.realizationMap_comp,
-      verticesInclusion_comp_toComplexOnVerticesInclusion hP]
+      verticesInclusion_comp_toComplexOnVerticesInclusion]
   rw [orderedSimplicialHomologyOnIsoSingularHomology_hom,
     orderedSimplicialHomologyOnIsoSingularHomology_hom, ← HomologicalComplex.homologyMap_comp_assoc,
     hchain, HomologicalComplex.homologyMap_comp_assoc, reassoc_of% htop, ← Functor.map_comp,
