@@ -37,13 +37,14 @@ hold for the action of the generators.
   translated generators, for maps `h +ᵥ ·` of the generators that add `a h` to their action.
   For an action, translating by `0` and by a sum obeys the laws of an action
   (`Triple.translate_zero`, `Triple.translate_translate`).
-* `FlowCategoryDiagram.IsEquivariant D H`: for a free action of an additive group `H` on the
-  generators (`AddAction`, `IsCancelVAdd`), its compatibility with the grading and the action
-  through homomorphisms `gr : H →+ ℤ` and `a : H →+ ℝ`, together with isomorphisms of flow spaces
-  `X t ≅ X (h +ᵥ t)` that obey the laws of an action and commute with the product and face maps
-  and with the stratification.
+* `FlowCategoryDiagram.EquivariantStructure D H`: the data that make `D` equivariant under a
+  free action of an additive group `H` on the generators (`AddAction`, `IsCancelVAdd`): its
+  compatibility with the grading and the action through homomorphisms `gr : H →+ ℤ` and
+  `a : H →+ ℝ`, together with isomorphisms of flow spaces `X t ≅ X (h +ᵥ t)` that obey the laws
+  of an action and commute with the product and face maps and with the stratification.
 * `FlowCategoryDiagram.empty Z`: the diagram with no generators, an example of a flow category
-  diagram, equivariant for every group (`FlowCategoryDiagram.isEquivariantEmpty`).
+  diagram, with an equivariant structure for every group
+  (`FlowCategoryDiagram.equivariantStructureEmpty`).
 
 ## Implementation notes
 
@@ -326,10 +327,10 @@ namespace FlowCategoryDiagram
 
 variable {Z : SemiSSet.{u}}
 
-/-- A flow category diagram is equivariant under an additive group `H` acting freely on the
-generators over each vertex (`AddAction`, `IsCancelVAdd`), with homomorphisms `gr : H →+ ℤ` and
-`a : H →+ ℝ` [Pardon2016, Definition 7.2.1], when `h` adds `gr h` to the grading and `a h` to
-the action of every generator, and `H` acts on the flow spaces by isomorphisms
+/-- An equivariant structure on a flow category diagram, for an additive group `H` acting freely
+on the generators over each vertex (`AddAction`, `IsCancelVAdd`) [Pardon2016, Definition 7.2.1]:
+homomorphisms `gr : H →+ ℤ` and `a : H →+ ℝ` such that `h` adds `gr h` to the grading and `a h`
+to the action of every generator, and an action of `H` on the flow spaces by isomorphisms
 (homeomorphisms) `X t ≅ X (h +ᵥ t)` such that
 
 * `0` acts as the identity and `h₁ + h₂` as `h₂` followed by `h₁` (`iso_zero`, `iso_add`);
@@ -338,7 +339,7 @@ the action of every generator, and `H` acts on the flow spaces by isomorphisms
   `x` is the translate of the stratum of `x` (`stratum_iso`).
 
 Milestone: *Flow category diagram* (`21FF4`, `C7JTZ@1`), the symmetries. -/
-structure IsEquivariant (D : FlowCategoryDiagram.{w, v, u} Z) (H : Type*) [AddGroup H]
+structure EquivariantStructure (D : FlowCategoryDiagram.{w, v, u} Z) (H : Type*) [AddGroup H]
     [∀ z, AddAction H (D.P.P z)] [∀ z, IsCancelVAdd H (D.P.P z)] where
   /-- The shift of the grading: `h` adds `gr h` to the grading of every generator. -/
   gr : H →+ ℤ
@@ -369,10 +370,10 @@ structure IsEquivariant (D : FlowCategoryDiagram.{w, v, u} Z) (H : Type*) [AddGr
   stratum_iso (h : H) (t : Triple D.P) (x : D.X.obj t) :
     (D.stratum _ ((iso h t).hom x)).val = (D.stratum t x).val.translate a a_vadd h
 
-namespace IsEquivariant
+namespace EquivariantStructure
 
 variable {D : FlowCategoryDiagram.{w, v, u} Z} {H : Type*} [AddGroup H]
-  [∀ z, AddAction H (D.P.P z)] [∀ z, IsCancelVAdd H (D.P.P z)] (E : D.IsEquivariant H)
+  [∀ z, AddAction H (D.P.P z)] [∀ z, IsCancelVAdd H (D.P.P z)] (E : D.EquivariantStructure H)
 
 /-- The translate of a triple by an element of the group. -/
 abbrev translate (h : H) (t : Triple D.P) : Triple D.P :=
@@ -385,7 +386,7 @@ lemma iso_zero_hom (t : Triple D.P) :
     E.iso_zero t, eqToHom_trans, eqToHom_refl]
   exact Triple.translate_zero ..
 
-end IsEquivariant
+end EquivariantStructure
 
 /-! ### The empty diagram -/
 
@@ -417,9 +418,10 @@ instance (H : Type*) [AddMonoid H] (z : Z.obj (op ⦋0⦌ₛ)) :
   left_cancel' _ p := p.elim
   right_cancel' _ _ p := p.elim
 
-/-- The empty flow category diagram is equivariant for every group. -/
-noncomputable def isEquivariantEmpty (Z : SemiSSet.{u}) (H : Type*) [AddGroup H] :
-    (empty.{w, v, u} Z).IsEquivariant H where
+/-- An equivariant structure on the empty flow category diagram, for any group, with `gr` and
+`a` zero. -/
+noncomputable def equivariantStructureEmpty (Z : SemiSSet.{u}) (H : Type*) [AddGroup H] :
+    (empty.{w, v, u} Z).EquivariantStructure H where
   gr := 0
   a := 0
   gr_vadd _ _ p := p.elim
