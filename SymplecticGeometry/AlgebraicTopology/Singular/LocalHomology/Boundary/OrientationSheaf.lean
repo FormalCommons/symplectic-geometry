@@ -17,7 +17,6 @@ public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orient
 import Mathlib.Topology.Sheaves.Stalks
 import SymplecticGeometry.Geometry.Manifold.Boundary.Collar.Chart
 import TauCeti.CategoryTheory.Preadditive.NSMul
-import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.IntegralCoefficients
 
 /-!
 # The orientation sheaf as the cohomology sheaf of the relative cone at `N = ∂M`
@@ -1136,31 +1135,14 @@ section Nontrivial
 /-! ### Nontriviality of the stalks
 
 Over a nontrivial ring `k`, every stalk of the orientation sheaf of a space charted on the
-half-space or on `ℝⁿ` is nontrivial. At an interior point the stalk is local homology of the
-interior (`orientationSheafInteriorStalkIso`), at a boundary point it is the stalk of the
-orientation sheaf of the boundary (`orientationSheafStalkIso`), which is local homology of the
-boundary (`orientationSheafStalkLocalHomologyIso`); in both cases a chart makes the local homology
-a copy of `k` (`TauCeti.nontrivial_localHomology_singleton`). -/
+half-space or on `ℝⁿ` is nontrivial. At an interior point and on a manifold without boundary
+this is `nontrivial_stalk_orientationSheaf_of_mem_interior` and
+`nontrivial_stalk_orientationSheaf_modelWithCornersSelf`. At a boundary point the stalk is the
+stalk of the orientation sheaf of the boundary (`orientationSheafStalkIso`), to which the second
+applies. -/
 
 variable (k : Type w) [Ring k] [Nontrivial k] {M : Type w} [TopologicalSpace M] [T2Space M]
   {E : Type w} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- Over a nontrivial ring `k`, the stalk of the orientation sheaf of `M` at a point of the
-interior `M°` is nontrivial. -/
-theorem nontrivial_stalk_orientationSheaf_of_mem_interior {H : Type*} [TopologicalSpace H]
-    (I : ModelWithCorners ℝ E H) [ChartedSpace H M] (x : I.interior M) :
-    Nontrivial ((orientationSheaf k M I).presheaf.stalk x.val) :=
-  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
-    (mem_chart_source E x) rfl
-  (orientationSheafInteriorStalkIso k M I x).toLinearEquiv.toEquiv.nontrivial
-
-/-- Over a nontrivial ring `k`, every stalk of the orientation sheaf of a manifold `M` without
-boundary, charted on `E`, is nontrivial. -/
-theorem nontrivial_stalk_orientationSheaf_modelWithCornersSelf [ChartedSpace E M] (x : M) :
-    Nontrivial ((orientationSheaf k M 𝓘(ℝ, E)).presheaf.stalk x) :=
-  haveI := TauCeti.nontrivial_localHomology_singleton (ModuleCat.of k k) (chartAt E x)
-    (mem_chart_source E x) rfl
-  (orientationSheafStalkLocalHomologyIso k M x).toLinearEquiv.toEquiv.nontrivial
 
 /-- Over a nontrivial ring `k`, for `M` charted on the half-space `{x | 0 ≤ f x}` of a nonzero
 functional `f` on a space `E` of dimension `n + 1`, the stalk of the orientation sheaf of `M` at a
@@ -1186,9 +1168,7 @@ theorem nontrivial_stalk_orientationSheaf_halfSpaceOrSelf {N : ℕ}
   -- the model of dimension `0` is boundaryless, so `N ≠ 0`
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := N) (by
     rintro rfl; simp [ModelWithCorners.Boundaryless.boundary_eq_empty] at hx)
-  revert hx
-  rw [modelWithCornersHalfSpaceOrSelf_succ]
-  intro hx
+  rw [modelWithCornersHalfSpaceOrSelf_succ] at hx ⊢
   exact nontrivial_stalk_orientationSheaf_of_mem_boundary k
     (halfSpaceFunctionalOrZero_succ_ne_zero m)
     (by rw [finrank_ulift, finrank_euclideanSpace_fin]) ⟨x, hx⟩
