@@ -12,6 +12,8 @@ public import TauCeti.Geometry.Manifold.Flow.TimeDependent.Global
 public import SymplecticGeometry.Geometry.Manifold.Flow.Periodic
 public import SymplecticGeometry.Geometry.Symplectic.Hamiltonian.TimeDependentFlow
 import Mathlib.Analysis.Normed.Ring.Units
+import TauCeti.Topology.Algebra.Module.ContinuousLinearMap.Invertible
+import TauCeti.Topology.VectorBundle.Coordinates
 import SymplecticGeometry.Geometry.Manifold.ContMDiff.MFDeriv
 
 /-!
@@ -47,11 +49,19 @@ structures, with a seam:
   contractible `1`-periodic orbit `x`, then `v (s, t) → x 0` uniformly in `t ∈ [0, 1]`.
 * `Floer.floerEnergyDensity_eq_eval₂_untwist`: for symplectic `σ`, the Floer energy density of `u`
   is the area density `σ(∂ₛ v, ∂ₜ v)` of `v`.
+* `Floer.continuousOn_almostComplexInChartAt_untwistStructure`: if `J` is continuous in the chart
+  at every point over a set `S` of times, then so is `Floer.untwistStructure hc hX J`. In the chart
+  at `p` it is `J` read in a chart at `q` around `φ_{0, t} x`, conjugated by the differential of
+  `φ_{0, t}` in these charts (`Floer.almostComplexInChartAt_untwistStructure`), which is
+  invertible (`Floer.isUnit_inCoordinates_mfderiv_timeDependentFlowOf`) and continuous in the
+  time and the point, as the flow is jointly `C¹` (Tau Ceti's
+  `TauCeti.contMDiff_timeDependentFlowOf`).
 
-Each statement is Tau Ceti's dictionary of `Floer/Untwisting/Basic.lean` and
-`Floer/Untwisting/Asymptotic.lean`, read from the side of `u`: Tau Ceti moves a given `v` by the
-flow, while here `v` is defined from `u`. These are the hypotheses on a seamed pseudoholomorphic
-half-cylinder that the energy estimate at the end of a Floer trajectory starts from.
+Apart from this continuity, each statement is Tau Ceti's dictionary of
+`Floer/Untwisting/Basic.lean` and `Floer/Untwisting/Asymptotic.lean`, read from the side of `u`:
+Tau Ceti moves a given `v` by the flow, while here `v` is defined from `u`. These are the
+hypotheses on a seamed pseudoholomorphic half-cylinder that the energy estimate at the end of a
+Floer trajectory starts from.
 
 ## References
 
@@ -237,25 +247,10 @@ theorem isUnit_inCoordinates_mfderiv_timeDependentFlowOf {p q x : M} {t : ℝ}
     IsUnit (ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q
       (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x)
       (mfderiv I I (timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t) x)) := by
-  set F := timeDependentFlowOf (fun t ↦ σ.hamiltonianVectorField (H t)) 0 t x
-  set D := timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x
-  have hx' : x ∈ (trivializationAt E (TangentSpace I) p).baseSet := hx
-  have hF : F ∈ (trivializationAt E (TangentSpace I) q).baseSet := hq
-  rw [← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x]
-  set A := ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) p x q F
-    (D : TangentSpace I x →L[ℝ] TangentSpace I F)
-  -- the inverse is the inverse of the differential, read in the same tangent coordinates
-  set B := ContinuousLinearMap.inCoordinates E (TangentSpace I) E (TangentSpace I) q F p x
-    (D.symm : TangentSpace I F →L[ℝ] TangentSpace I x)
-  refine ⟨⟨A, B, ?_, ?_⟩, rfl⟩ <;> ext v <;>
-    simp only [A, B, ContinuousLinearMap.mul_def, ContinuousLinearMap.one_def,
-      ContinuousLinearMap.id_apply, ContinuousLinearMap.inCoordinates,
-      ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
-      Trivialization.symmL_continuousLinearMapAt _ hx',
-      Trivialization.symmL_continuousLinearMapAt _ hF,
-      ContinuousLinearEquiv.apply_symm_apply, ContinuousLinearEquiv.symm_apply_apply,
-      Trivialization.continuousLinearMapAt_symmL _ hx',
-      Trivialization.continuousLinearMapAt_symmL _ hF]
+  rw [← ContinuousLinearMap.isInvertible_iff_isUnit,
+    ContinuousLinearMap.isInvertible_inCoordinates_iff hx hq,
+    ← coe_timeDependentFlowMFDerivEquiv hc le_rfl hX 0 t x]
+  exact ⟨_, rfl⟩
 
 /-- **The carried-back structures in a chart.** Let `y` be a coordinate of the chart at `p`, and
 `x = (extChartAt I p).symm y`. If `φ_{0, t} x` lies in the chart at `q`, the structure

@@ -35,6 +35,12 @@ Let `f : P → N` be `C¹` at a point `x₀` and let `w` be a field of tangent v
 `(v, t) ↦ df_x v + t • w x`, from `T_x P × 𝕜` to `T_{f x} N`, form a map of total spaces that is
 continuous over `x₀`, and so over any open set on which these hypotheses hold.
 
+## The differential of a family in a fixed tangent chart
+
+For a family `f : P → N → M` that is jointly `C¹` and a continuous `g : P → N`, the differential
+`x ↦ mfderiv I I' (f x) (g x)` read in the tangent coordinates at fixed base points is continuous,
+for any source base point whose chart contains `g x₀`, not only `g x₀` itself.
+
 ## Main results
 
 * `ContMDiffAt.fderiv_left`: the counterpart, for the first factor, of Tau Ceti's
@@ -50,6 +56,9 @@ continuous over `x₀`, and so over any open set on which these hypotheses hold.
   trivial line bundle to the tangent bundle of `N` is continuous over a point `x₀`, if `f` is
   `C¹` at `x₀` and `x ↦ (f x, w x)` is continuous at `x₀`, and over an open set `W` on which
   both hold.
+* `ContMDiffWithinAt.continuousWithinAt_inCoordinates_mfderiv`: the differential of a jointly
+  `C¹` family, read in the tangent coordinates at a base point `p` of the source and at
+  `f x₀ (g x₀)`, is continuous within a set at `x₀` when the chart at `p` contains `g x₀`.
 
 The proof of `ContMDiffAt.fderiv_left` swaps the two factors and applies
 `ContMDiffAt.fderiv_right`, as the proof of Tau Ceti's `ContMDiffAt.deriv_uncurry` does for a
@@ -57,7 +66,10 @@ scalar parameter. The push-forward lemmas apply Tau Ceti's
 `ContMDiffWithinAt.mfderiv_apply_sectionAlong` and then change the base point of the image.
 The continuity of `(v, t) ↦ df_x v + t • w x` adds Mathlib's tangent map of `f`, read on the
 first component of the product bundle, to `t • w x`, read on the second, by Tau Ceti's
-`ContinuousAt.add_totalSpace`.
+`ContinuousAt.add_totalSpace`. The continuity of the differential in a fixed tangent chart applies
+Mathlib's `ContMDiffWithinAt.mfderivWithin`, which reads it in the tangent coordinates at `g x₀`,
+and composes with the tangent coordinate change from `p` to `g x₀`, continuous by Mathlib's
+`continuousOn_tangentCoordChange`.
 -/
 
 public section
