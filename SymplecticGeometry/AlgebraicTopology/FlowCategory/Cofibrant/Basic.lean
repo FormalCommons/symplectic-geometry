@@ -957,9 +957,9 @@ is projective, so the sequence splits and the boundary colimit is a retract of t
 `(W.obj t).X n`. -/
 theorem projective_boundaryColimit (n : ℤ) : Projective ((W.boundaryColimit IsZero t).X n) := by
   have := hW.mono_boundaryInclusion t n
-  let S := ShortComplex.mk _ _ (cokernel.condition ((W.boundaryInclusion IsZero t).f n))
-  have hS : S.ShortExact := .mk' (S.exact_of_g_is_cokernel (cokernelIsCokernel _)) inferInstance
-    inferInstance
+  have hS : (ShortComplex.cokernelSequence ((W.boundaryInclusion IsZero t).f n)).ShortExact :=
+    .mk' (ShortComplex.cokernelSequence_exact _) (by rwa [ShortComplex.cokernelSequence_f])
+      inferInstance
   exact ObjectProperty.IsARResolving.prop_X₁_of_shortExact (P := isProjective _) hS
     (hW.projective_obj t n) (hW.projective_cokernel t n)
 
