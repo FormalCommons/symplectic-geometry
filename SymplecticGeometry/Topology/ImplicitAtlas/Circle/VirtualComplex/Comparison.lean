@@ -8,6 +8,7 @@ module
 public import Mathlib.Data.Finset.Interval
 public import Mathlib.Topology.Sheaves.KPresheaf
 public import SymplecticGeometry.Topology.Category.CirclePair.SupportPair
+public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Absolute
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Boundary
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.VirtualComplex.Transfer
 public import TauCeti.Algebra.Homology.Embedding.Restriction.Shift
@@ -87,6 +88,19 @@ complex `𝒮.partialVirtualComplex I hJB k` to the pushforward `π_*` (Mathlib'
   the pushforward of Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplex` is
   `partialVirtualChainsComparison` read through this isomorphism, as `partialComparison` is; its
   component at `K` is `boundaryPartialComparison_app`.
+* **Compatibility of the boundary comparison maps.** On pairs, the isomorphisms
+  `deformationBoundaryCirclePairPresheafForgetIso` and `deformationCirclePairPresheafForgetIso`
+  turn the inclusions of the boundary circle pairs into Tau Ceti's
+  `TauCeti.ImplicitAtlasWithBoundary.boundaryPairInclusion`
+  (`deformationBoundaryCirclePairInclusion_forgetIso`), and the comparisons of boundary circle
+  pairs into Tau Ceti's `TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`
+  (`deformationBoundaryCirclePairArrow_forgetIso`). By the naturality of
+  `partialVirtualChainsComparison`, the comparison maps then form commutative squares with the
+  inclusions of the boundary chains `boundaryPartialComplexInclusion` and `partialComparison`
+  (`boundaryPartialComplexInclusion_comp_partialComparison`), with the comparisons
+  `boundaryPartialComplexMap` (`boundaryPartialComplexMap_comp_boundaryPartialComparison`), and
+  with the interval arrows `boundaryPartialComplexArrow`, which carry the same weight
+  `|Γ_(J ∖ J')|⁻¹` on both sides (`boundaryPartialComplexArrow_comp_boundaryPartialComparison`).
 
 In cochain degree `d + m_B - n` the partial comparison map sends the invariant equivariant chains
 `C^{S¹}_{n-1}` to the invariant chains `C_n`, which Tau Ceti's partial complex has in that degree,
@@ -654,6 +668,140 @@ theorem boundaryPartialComparison_app
         (invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))).map
           ((𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K) :=
   (rfl)
+
+/-! ### Compatibility of the boundary comparison maps -/
+
+/-- The identifications of the boundary circle pairs and of the deformation circle pairs of
+`π⁻¹(K)` with Tau Ceti's pairs commute with the inclusions: the inclusion of the boundary circle
+pairs, read as pairs, followed by `deformationCirclePairPresheafForgetIso`, is
+`deformationBoundaryCirclePairPresheafForgetIso` followed by Tau Ceti's inclusion of the physical
+boundary pairs `TauCeti.ImplicitAtlasWithBoundary.boundaryPairInclusion`. -/
+@[reassoc]
+theorem deformationBoundaryCirclePairInclusion_forgetIso
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    Functor.whiskerRight ((𝒮.deformationBoundaryCirclePairPresheafInclusion I hJB).app K)
+          CirclePair.forget ≫
+        (𝒮.deformationCirclePairPresheafForgetIso I hJB).hom.app K =
+      (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K ≫
+        (𝒜.boundaryPairInclusion I hJB).app
+          ((Compacts.properPreimage_mono
+            (TopCat.isProperMap_orbitRelQuotientMk Circle X)).functor.op.obj K) := by
+  ext Y : 2
+  refine TopPair.hom_ext_of_fst _ ?_
+  simp only [NatTrans.comp_app, TopPair.Hom.fst_comp,
+    deformationCirclePairPresheafForgetIso_hom_app,
+    deformationBoundaryCirclePairPresheafInclusion_app,
+    deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst]
+  -- On ambient spaces both composites are the inclusion `∂ₓD ⟶ D_(I,J,B)`. The identities left on
+  -- both sides are typed across the two readings of the pairs, which agree by definition, so
+  -- neither `rw` nor `simp` removes them; `exact` checks the composites up to that identification.
+  exact ConcreteCategory.hom_ext _ _ fun p ↦
+    (𝒮.forget_map_deformationBoundaryCirclePairInclusion_app_fst_apply _ I hJB Y p).trans
+      (𝒜.boundaryPairInclusion_app_app_fst_apply I hJB _ Y p).symm
+
+/-- **The boundary comparison maps commute with the inclusions of the boundary chains**: the
+inclusion `boundaryPartialComplexInclusion` of the equivariant boundary complex followed by the
+partial comparison map is the comparison map of the boundary complexes followed by the
+pushforward along `π : X → X/S¹` of Tau Ceti's inclusion of the boundary chains
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion`. -/
+@[reassoc]
+theorem boundaryPartialComplexInclusion_comp_partialComparison :
+    𝒮.boundaryPartialComplexInclusion I hJB k ≫ 𝒮.partialComparison I hJB k =
+      𝒮.boundaryPartialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.boundaryPartialComplexInclusion k I hJB) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialComplexInclusion_app,
+    ← deformationBoundaryCirclePairPresheafInclusion_app,
+    partialComparison_app, boundaryPartialComparison_app, TopCat.KPresheaf.pushforward_map_app,
+    ImplicitAtlasWithBoundary.boundaryPartialComplexInclusion_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine ((partialVirtualChainsComparison ρ k d B).naturality_assoc _ _).trans
+    ((congrArg (_ ≫ ·) ?_).trans (Category.assoc _ _ _).symm)
+  exact (F.map_comp _ _).symm.trans
+    ((F.congr_map (𝒮.deformationBoundaryCirclePairInclusion_forgetIso I hJB K)).trans
+      (F.map_comp _ _))
+
+variable {I}
+
+/-- The identification `deformationBoundaryCirclePairPresheafForgetIso` of the boundary circle
+pairs with Tau Ceti's physical boundary pairs commutes with the comparisons, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the comparison of the boundary circle pairs, read as pairs, corresponds to
+Tau Ceti's comparison of the physical boundary pairs
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPairArrow`. -/
+@[reassoc]
+theorem deformationBoundaryCirclePairArrow_forgetIso {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J)
+    (K : (Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)))ᵒᵖ) :
+    Functor.whiskerRight ((𝒮.deformationBoundaryCirclePairPresheafArrow hJB hII' hI'J' hJ'J).app K)
+          CirclePair.forget ≫
+        (𝒮.deformationBoundaryCirclePairPresheafForgetIso I' (hJ'J.trans hJB)).hom.app K =
+      (𝒮.deformationBoundaryCirclePairPresheafForgetIso I hJB).hom.app K ≫
+        (𝒜.boundaryPairArrow hII' hI'J' hJ'J hJB).app
+          ((Compacts.properPreimage_mono
+            (TopCat.isProperMap_orbitRelQuotientMk Circle X)).functor.op.obj K) := by
+  ext Y : 2
+  refine TopPair.hom_ext_of_fst _ ?_
+  simp only [NatTrans.comp_app, TopPair.Hom.fst_comp,
+    deformationBoundaryCirclePairPresheafForgetIso_hom_app_app_fst,
+    deformationBoundaryCirclePairPresheafArrow_app]
+  -- On ambient spaces both composites are the comparison map of physical boundary pieces. As in
+  -- `deformationBoundaryCirclePairInclusion_forgetIso`, the identities left on both sides are typed
+  -- across the two readings of the pairs, and `exact` checks the composites up to that.
+  exact ConcreteCategory.hom_ext _ _ fun p ↦
+    (𝒮.forget_map_deformationBoundaryCirclePairArrow_app_fst_apply _ hII' hI'J' hJ'J hJB Y p).trans
+      (𝒜.boundaryPairArrow_app_app_fst_apply hII' hI'J' hJ'J hJB _ Y p).symm
+
+/-- **The boundary comparison maps commute with the comparisons**, for `I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the
+comparison `boundaryPartialComplexMap` of the equivariant boundary complexes followed by the
+comparison map of the boundary complexes of `(I', J')` is the comparison map of the boundary
+complexes of `(I, J)` followed by the pushforward along `π : X → X/S¹` of Tau Ceti's comparison
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexMap`. -/
+@[reassoc]
+theorem boundaryPartialComplexMap_comp_boundaryPartialComparison {I' J' : Finset A}
+    (hII' : I ⊆ I') (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.boundaryPartialComplexMap hJB k hII' hI'J' hJ'J ≫
+        𝒮.boundaryPartialComparison I' (hJ'J.trans hJB) k =
+      𝒮.boundaryPartialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.boundaryPartialComplexMap k hII' hI'J' hJ'J hJB) := by
+  ext K : 2
+  rw [NatTrans.comp_app, NatTrans.comp_app, boundaryPartialComplexMap_app,
+    ← deformationBoundaryCirclePairPresheafArrow_app, boundaryPartialComparison_app,
+    boundaryPartialComparison_app, TopCat.KPresheaf.pushforward_map_app,
+    ImplicitAtlasWithBoundary.boundaryPartialComplexMap_app]
+  let F := invariantChainsFunctor ρ k B (d + ∑ α ∈ B, (finrank ℝ (E α) : ℤ))
+  refine ((partialVirtualChainsComparison ρ k d B).naturality_assoc _ _).trans
+    ((congrArg (_ ≫ ·) ?_).trans (Category.assoc _ _ _).symm)
+  exact (F.map_comp _ _).symm.trans
+    ((F.congr_map (𝒮.deformationBoundaryCirclePairArrow_forgetIso hJB hII' hI'J' hJ'J K)).trans
+      (F.map_comp _ _))
+
+/-- **The boundary comparison maps commute with the interval arrows**, for
+`I ⊆ I' ⊆ J' ⊆ J ⊆ B`: the interval arrow `boundaryPartialComplexArrow` of the equivariant
+boundary complexes followed by the comparison map of the boundary complexes of `(I', J')` is the
+comparison map of the boundary complexes of `(I, J)` followed by the pushforward along
+`π : X → X/S¹` of Tau Ceti's interval arrow
+`TauCeti.ImplicitAtlasWithBoundary.boundaryPartialComplexArrow`. Both arrows carry the weight
+`|Γ_(J ∖ J')|⁻¹`, so this follows from `boundaryPartialComplexMap_comp_boundaryPartialComparison`.
+-/
+@[reassoc]
+theorem boundaryPartialComplexArrow_comp_boundaryPartialComparison
+    (hΓ : ∀ α, IsUnit (Nat.card (Γ α) : k)) {I' J' : Finset A} (hII' : I ⊆ I')
+    (hI'J' : I' ⊆ J') (hJ'J : J' ⊆ J) :
+    𝒮.boundaryPartialComplexArrow hJB k hΓ hII' hI'J' hJ'J ≫
+        𝒮.boundaryPartialComparison I' (hJ'J.trans hJB) k =
+      𝒮.boundaryPartialComparison I hJB k ≫
+        (TopCat.KPresheaf.pushforward (TopCat.orbitRelQuotientMk Circle X)
+          (TopCat.isProperMap_orbitRelQuotientMk Circle X)).map
+          (𝒜.boundaryPartialComplexArrow k hΓ hII' hI'J' hJ'J hJB) := by
+  rw [boundaryPartialComplexArrow_def, ImplicitAtlasWithBoundary.boundaryPartialComplexArrow_def,
+    Linear.smul_comp, boundaryPartialComplexMap_comp_boundaryPartialComparison]
+  ext K : 2
+  simp only [NatTrans.app_smul, NatTrans.comp_app, TopCat.KPresheaf.pushforward_map_app,
+    Linear.comp_smul]
 
 end Boundary
 
