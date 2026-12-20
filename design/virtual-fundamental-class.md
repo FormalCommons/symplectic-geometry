@@ -557,9 +557,11 @@ lines; the issues may move a declaration to the file of its topic.
 6. Same file: `orientationSheafBoundaryMap`, the isomorphism of step 5
    followed by the map of step 3, with `orientationSheafBoundaryMap_def`,
    and the lemma on germs `orientationSheafBoundaryMap_germ`: for `z ∈ ∂M`,
-   a collar `c` of an open `D ⊆ ∂M` with `z ∈ D` whose points of positive
-   depth are interior, and a section `s` over an open `U ⊇ σ`, the germ at
-   `z` of the image of `s`, read in $H_n(D,D\setminus z)$, is the inverse
+   a collar `c` of a neighbourhood `D` of `z` in `∂M` whose points of
+   positive depth are interior, and a section `s` over an open `U ⊇ σ`, the
+   germ at `z` of the image of `s`, in $H_n(\partial M,\partial M\setminus z)$,
+   is the image under the excision $H_n(D,D\setminus z)\to H_n(\partial M,
+   \partial M\setminus z)$ of the inverse
    of `collarSegmentTripleInnerMap` applied to the connecting morphism of
    `collarSegmentTriple` on the value of `s` at $p$ in
    $H_{n+1}(M,M\setminus p)$ (its germ at $p$ through
