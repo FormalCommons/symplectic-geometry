@@ -23,8 +23,6 @@ with the integral coefficients `ULift ℤ`, while orientation sheaves take their
 commutative ring `k`. This file compares the action of `f` on the local homology
 `Hₙ(M, M ∖ {x})` with the two kinds of coefficients:
 
-* with nontrivial coefficients, `Hₙ(M, M ∖ {x})` is nontrivial
-  (`TauCeti.nontrivial_localHomology_singleton`);
 * `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by a unique integer
   (`TauCeti.existsUnique_localHomologyMap_uliftInt_eq_zsmul`);
 * if `f` acts on `Hₙ(M, M ∖ {x}; ULift ℤ)` as multiplication by an integer `u`, it acts as
@@ -47,9 +45,8 @@ The statement for modules over a ring `k` follows from it by restricting scalars
 for the flat base change `TauCeti.singularHomologyTensorIso`.
 The integer by which `f` acts with coefficients `ULift ℤ` comes from that identification and
 Tau Ceti's `CategoryTheory.Iso.existsUnique_eq_zsmul_id_of_uliftInt`.
-The nontriviality of the local homology transports that of the coefficients along the same
-identification, as in a step of the proof of Tau Ceti's
-`TauCeti.IsFundamentalClass.singularHomologyToLocalHomology_ne_zero`, here for any chart.
+That `Hₙ(M, M ∖ {x})` is nontrivial with nontrivial coefficients is
+`TauCeti.nontrivial_localHomology_singleton`, in `LocalHomology/TopDegreeCoefficients.lean`.
 
 ## References
 
@@ -146,14 +143,6 @@ theorem localHomologyMap_eq_intCast_smul_of_uliftInt (k : Type w) [CommRing k]
     localHomologyMap (ModuleCat.of k k) f hf n = (u : k) • 𝟙 _ := by
   rw [Int.cast_smul_eq_zsmul]
   exact localHomologyMap_eq_zsmul_of_uliftInt_of_ring k φ hx hn hf h _
-
-/-- **The local homology at a point with a chart is nontrivial** in the top degree `n`, with
-nontrivial coefficients: through the chart, `Hₙ(M, M ∖ {x}; N)` is a copy of `N`. -/
-theorem nontrivial_localHomology_singleton {R : Type*} [Ring R] (N : ModuleCat.{w} R)
-    [Nontrivial N] (φ : OpenPartialHomeomorph M E) {x : M} (hx : x ∈ φ.source) {n : ℕ}
-    (hn : finrank ℝ E = n) : Nontrivial (localHomology N ({x} : Set M) n : ModuleCat.{w} R) := by
-  subst hn
-  exact (singularHomologyComplSingletonFinrankIso N φ hx).toLinearEquiv.toEquiv.nontrivial
 
 /-- **A self-map acts on integral local homology by an integer.** Let `x` be a point with a chart
 to a real normed space of dimension `n`, and let `f` be a continuous self-map for which `x` is the
