@@ -8,7 +8,6 @@ module
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Orbit
 public import SymplecticGeometry.Geometry.Symplectic.Floer.Moduli.Limit.CapClassEnergy
 public import SymplecticGeometry.Topology.Homotopy.CylinderLoopHomotopy
-import TauCeti.Geometry.Manifold.Flow.TimeDependent.Regularity
 
 /-!
 # The energy identity of one cylinder at disc classes
@@ -28,7 +27,7 @@ That theorem asks for the convergence at each end in one partial diffeomorphism 
 contains the whole orbit; its counterpart
 `DiscCappedOrbit.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist`
 asks only for the convergence in the charts at the points of the orbit, in the form that
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot`
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atBot`
 and `..._atTop` give at the ends of a Floer cylinder, and has the same proof, through the
 cap-class identity of `Limit/CapClassEnergy.lean`.
 
@@ -212,7 +211,7 @@ every `t₀` there is `ρ > 0` such that, with `e` the extended chart at `x t₀
 `∫ E(u) = a⟨x, q⟩ - a⟨y, q ⊔ u⟩ - ∫ R_K(u)`.
 
 The end hypotheses are those that
-`SymplecticGeometry.Floer.exists_pos_tendstoUniformlyOn_extChartAt_comp_of_floer_of_tendsto_atBot`
+`SymplecticGeometry.Floer.tendstoLoopC1_of_floer_of_tendsto_atBot`
 and `..._atTop` give at the ends of a Floer cylinder, also where no chart contains a whole orbit.
 It is Tau Ceti's
 `TauCeti.SmoothTwoForm.IsNondegenerate.integral_floerEnergyDensity_eq_action_sub_action` with
@@ -237,14 +236,8 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
     (hR : IntegrableOn (fun z ↦ ω.hamiltonianCurvature Ks Kt z (u z)) (univ ×ˢ Icc 0 1))
     (h₀ : ∀ t : unitInterval, Tendsto u (atBot ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop x t)))
     (h₁ : ∀ t : unitInterval, Tendsto u (atTop ×ˢ 𝓝 (t : ℝ)) (𝓝 (orbitLoop y t)))
-    (hconv₀ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atBot, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (x.val t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (x.val t₀)) u x.val) 0 atBot
-          (Icc (t₀ - ρ) (t₀ + ρ)))
-    (hconv₁ : ∀ t₀, ∃ ρ > 0,
-      (∀ᶠ s in atTop, ∀ t ∈ Icc (t₀ - ρ) (t₀ + ρ), u (s, t) ∈ (extChartAt I (y.val t₀)).source) ∧
-        TendstoUniformlyOn (loopC1Dist (extChartAt I (y.val t₀)) u y.val) 0 atTop
-          (Icc (t₀ - ρ) (t₀ + ρ)))
+    (hconv₀ : TendstoLoopC1 I u x.val atBot)
+    (hconv₁ : TendstoLoopC1 I u y.val atTop)
     (q : DiscClass x) :
     ∫ z in univ ×ˢ Icc 0 1, ω.floerEnergyDensity Ks Kt u z =
       action hX₀ hσ hdσ harea ⟨x, q⟩ -
@@ -258,11 +251,9 @@ theorem integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist (hω : ω
   exact eq_action_sub_action_transportCylinder_of_sphericalCapClass harea hX₀ hX₁ hu.continuous
     hup h₀ h₁ (fun κ₀ κ₁ ↦ hω.integral_floerEnergyDensity_eq_action_sub_action_of_loopC1Dist
       (H₀ := -H₀) (H₁ := -H₁) (c := 0) hKs hKt hK₀ hK₁ hu hup hKsu hE hR _ _
-      (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₀
-        (mem_periodicSolutions.1 hx).1) (periodic_of_mem_periodicSolutions hx) (orbitLoop_apply x)
-      hconv₀
-      (contMDiff_of_contMDiff_of_forall_hasMFDerivAt_timeDependent hX₁
-        (mem_periodicSolutions.1 hy).1) (periodic_of_mem_periodicSolutions hy) (orbitLoop_apply y)
-      hconv₁ (harea _) (harea _) _ _ κ₀ κ₁) q
+      (contMDiff_contractiblePeriodicSolutions_val hX₀ x) (periodic_of_mem_periodicSolutions hx)
+      (orbitLoop_apply x) hconv₀ (contMDiff_contractiblePeriodicSolutions_val hX₁ y)
+      (periodic_of_mem_periodicSolutions hy) (orbitLoop_apply y) hconv₁ (harea _) (harea _) _ _
+      κ₀ κ₁) q
 
 end SymplecticGeometry.Floer.DiscCappedOrbit
