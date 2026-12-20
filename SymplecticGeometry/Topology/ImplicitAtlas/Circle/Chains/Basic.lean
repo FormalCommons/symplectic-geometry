@@ -111,11 +111,12 @@ variable (C : Type*) [Category* C] [HasCoproducts.{u} C] [Preadditive C] [HasZer
 
 /-- The relative singular chains, as a functor of the coefficient object and the pair, with chain
 degree $n$ read in cochain degree $N - n$. -/
--- A `def` rather than an `abbrev`, so that `@[reassoc]` keeps `chainsFunctor` in the lemmas it
--- generates. Exposed so that its values are definitionally extensions of singular chains:
--- the statements of `chainsFunctor_map` and of the products in `Circle/CrossProduct.lean`
--- typecheck only then.
-@[expose]
+-- A `def`, so that `@[reassoc]` keeps it in its lemmas; exposed, since `chainsFunctor_map` and the
+-- products in `Circle/CrossProduct.lean` typecheck only then. Implicitly reducible, so that `simp`
+-- matches values with their unfoldings as implicit arguments: in `NatTrans.naturality`, and in a
+-- leading `id_comp`. For `comp_id`, see `comp_id_extend_singularChainComplex` and
+-- `comp_id_chainsFunctor_obj`.
+@[expose, implicit_reducible]
 noncomputable def chainsFunctor (N : ℤ) : C × TopPair.{u} ⥤ CochainComplex C ℤ :=
   Functor.uncurry.obj (TopPair.singularChainComplexFunctor C) ⋙
     (ComplexShape.embeddingUpIntLE N).extendFunctor C
@@ -125,17 +126,22 @@ lemma chainsFunctor_def (N : ℤ) :
       (ComplexShape.embeddingUpIntLE N).extendFunctor C :=
   (rfl)
 
+/-- The value of `chainsFunctor C N` at a coefficient object and a pair is the complex of relative
+singular chains of the pair with those coefficients, extended along
+`ComplexShape.embeddingUpIntLE N`. -/
 lemma chainsFunctor_obj (N : ℤ) (X : C × TopPair.{u}) :
     (chainsFunctor C N).obj X =
       (((TopPair.singularChainComplexFunctor C).obj X.1).obj X.2).extend
         (ComplexShape.embeddingUpIntLE N) :=
-  (rfl)
+  rfl
 
+/-- The image under `chainsFunctor C N` of a map of coefficient objects and pairs is the extension,
+along `ComplexShape.embeddingUpIntLE N`, of the map of relative singular chains that it induces. -/
 lemma chainsFunctor_map (N : ℤ) {X Y : C × TopPair.{u}} (f : X ⟶ Y) :
     (chainsFunctor C N).map f = HomologicalComplex.extendMap
       ((Functor.uncurry.obj (TopPair.singularChainComplexFunctor C)).map f)
       (ComplexShape.embeddingUpIntLE N) :=
-  (rfl)
+  rfl
 
 /-- With the identity on coefficients, `chainsFunctor` sends a map of pairs `g` to the extension of
 the map of relative singular chains that `g` induces. -/
@@ -160,19 +166,33 @@ noncomputable def sectRCompChainsFunctorIso (N : ℤ) (M : C) :
 @[simp]
 lemma sectRCompChainsFunctorIso_hom_app (N : ℤ) (M : C) (P : TopPair.{u}) :
     (sectRCompChainsFunctorIso C N M).hom.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
-  simp [sectRCompChainsFunctorIso]
-  -- `simp` leaves `𝟙 X = 𝟙 Y`, where `X` and `Y` are the same complex written as a value of
-  -- `chainsFunctor` and as an extended complex, in categories whose instances agree only after
-  -- unfolding; `rw [chainsFunctor_obj]` cannot reach `X` inside `𝟙`, whose type depends on it.
-  rfl
+  simp [sectRCompChainsFunctorIso, chainsFunctor_obj]
 
-/-- The components of the inverse of `sectRCompChainsFunctorIso` are identities. -/
+/-- The components of the inverse of `sectRCompChainsFunctorIso` are identities of their sources. -/
 @[simp]
 lemma sectRCompChainsFunctorIso_inv_app (N : ℤ) (M : C) (P : TopPair.{u}) :
-    (sectRCompChainsFunctorIso C N M).inv.app P = 𝟙 ((chainsFunctor C N).obj (M, P)) := by
+    (sectRCompChainsFunctorIso C N M).inv.app P =
+      𝟙 ((((TopPair.singularChainComplexFunctor C).obj M).obj P).extend
+        (ComplexShape.embeddingUpIntLE N)) := by
   simp [sectRCompChainsFunctorIso]
-  -- As in `sectRCompChainsFunctorIso_hom_app`.
-  rfl
+
+/-- A map into a value of `chainsFunctor C N`, followed by the identity of the extended complex of
+relative singular chains that this value unfolds to, is the map itself. -/
+@[reassoc (attr := simp)]
+lemma comp_id_extend_singularChainComplex (N : ℤ) (M : C) (P : TopPair.{u})
+    {Y : CochainComplex C ℤ} (f : Y ⟶ (chainsFunctor C N).obj (M, P)) :
+    f ≫ 𝟙 ((((TopPair.singularChainComplexFunctor C).obj M).obj P).extend
+      (ComplexShape.embeddingUpIntLE N)) = f :=
+  Category.comp_id f
+
+/-- A map into the extended complex of relative singular chains, followed by the identity of the
+value of `chainsFunctor C N` that unfolds to it, is the map itself. -/
+@[reassoc (attr := simp)]
+lemma comp_id_chainsFunctor_obj (N : ℤ) (M : C) (P : TopPair.{u}) {Y : CochainComplex C ℤ}
+    (f : Y ⟶ (((TopPair.singularChainComplexFunctor C).obj M).obj P).extend
+      (ComplexShape.embeddingUpIntLE N)) :
+    f ≫ 𝟙 ((chainsFunctor C N).obj (M, P)) = f :=
+  Category.comp_id f
 
 /-- The complexes of `chainsFunctor C N`, with chain degree $n$ in cochain degree $N - n$, are zero
 in the cochain degrees above `N`. -/

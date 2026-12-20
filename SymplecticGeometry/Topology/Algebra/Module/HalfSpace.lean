@@ -34,6 +34,8 @@ uniquely to the closed one (`LocallyConstant.comap_bijective_of_isPreconnected_i
 ## Main results
 
 * `ContinuousLinearMap.dense_openHalfSpace`: the open half-space is dense in the closed one.
+* `ContinuousLinearMap.isPreconnected_ball_halfSpace`: a ball of the closed half-space is
+  preconnected.
 * `ContinuousLinearMap.isPreconnected_ball_inter_openHalfSpace`: the trace on the open
   half-space of a ball of the closed one is preconnected.
 * `ContinuousLinearMap.exists_isPreconnected_inter_openHalfSpace`: every point of the closed
@@ -72,6 +74,13 @@ theorem image_coe_openHalfSpace :
 in the closed half-space `{x | 0 ≤ f x}`. -/
 theorem dense_openHalfSpace (hf : f ≠ 0) : Dense (f.openHalfSpace : Set {x : E | 0 ≤ f x}) := by
   rw [Subtype.dense_iff, image_coe_openHalfSpace, closure_setOfPred_pos f hf]
+
+/-- A ball of the closed half-space `{x | 0 ≤ f x}` is preconnected: its image in `E` is the
+intersection of a ball with the half-space `f ≥ 0`, which is convex. -/
+theorem isPreconnected_ball_halfSpace (x : {x : E | 0 ≤ f x}) (r : ℝ) :
+    IsPreconnected (Metric.ball x r) := by
+  rw [← IsInducing.subtypeVal.isPreconnected_image, Subtype.image_ball]
+  exact ((convex_ball _ _).inter (convex_halfSpace_ge f.isLinear 0)).isPreconnected
 
 /-- The trace on the open half-space of a ball of the closed half-space `{x | 0 ≤ f x}` is
 preconnected: its image in `E` is the intersection of a ball with the half-spaces `f ≥ 0` and

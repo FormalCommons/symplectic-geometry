@@ -180,7 +180,7 @@ part adds these.
   complexes is about Tau Ceti's atlases, with no stratification, so it is in
   `Topology/ImplicitAtlas/VirtualComplex/Prod.lean`, in the namespace
   `TauCeti.ImplicitAtlas.Core`. It is the product of flag totals of
-  *Homotopy K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Product.lean`)
+  *Homotopy K-sheaves* (`Algebra/Homology/OrderedCech/IntervalDiagram/Product/Basic.lean`)
   applied to a product of the partial complexes. Its associativity compares
   the product atlases $(A_1\sqcup A_2)\sqcup A_3$ and
   $A_1\sqcup(A_2\sqcup A_3)$. These live on $(X_1\times X_2)\times X_3$
@@ -363,7 +363,7 @@ virtual dimension `d`, a finite `B` and units `hΓ`:
   (`VirtualComplex/Enlarge.lean`), for `VirtualComplex/ProdAssoc.lean`
   only.
 - *Homotopy K-sheaves*: the product of flag totals
-  (`IntervalDiagram/Product.lean`), for `VirtualComplex/Prod.lean` only.
+  (`IntervalDiagram/Product/Basic.lean`), for `VirtualComplex/Prod.lean` only.
 - The chain-level associativity of the shuffle map (#17530), for
   `IndexedChains.Product.singular` and `singular_isAssoc`.
 - Tau Ceti and Mathlib, as listed above.
@@ -396,7 +396,7 @@ Each is a few hundred lines; each is blocked by the issues it names.
    `VirtualCohomology.lean`.
 9. **The product of virtual complexes.** `VirtualComplex/Prod.lean`. About
    350 lines. Blocked by the issue of *Homotopy K-sheaves* that builds
-   `IntervalDiagram/Product.lean` and by the issue of *Virtual fundamental
+   `IntervalDiagram/Product/Basic.lean` and by the issue of *Virtual fundamental
    class* that builds `VirtualComplex/Chains.lean`, and by #17530.
 10. **Associativity and enlargement.** `VirtualComplex/ProdAssoc.lean`.
     Transports one product atlas along `Homeomorph.prodAssoc`

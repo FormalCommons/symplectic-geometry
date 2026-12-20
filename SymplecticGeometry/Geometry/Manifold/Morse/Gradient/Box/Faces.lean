@@ -7,7 +7,6 @@ module
 
 public import SymplecticGeometry.Geometry.Manifold.Morse.Linearization
 import SymplecticGeometry.Analysis.Calculus.FDeriv.SecondOrder
-import SymplecticGeometry.Analysis.Normed.Module.FiniteDimension
 import SymplecticGeometry.Geometry.Manifold.VectorField.Chart
 
 /-!
@@ -21,7 +20,8 @@ the stable subspace of `A` and its kernel the unstable one. Let `q` be a chart a
 chart of `SymplecticGeometry.exists_mem_maximalAtlas_negGradientFlow_mem_iff`. Measure the two
 components `P z` and `(1 - P) z` of a point `z` by arbitrary norms on the range and on the kernel
 of `P`, given as `‖L₁ (P z)‖` and `‖L₂ ((1 - P) z)‖` for continuous linear maps `L₁`, `L₂` that
-are injective there. This file shows that for some `r₀ > 0` and `δ > 0`, and every
+are bounded below there: `‖P v‖ ≤ C₁ * ‖L₁ (P v)‖` and `‖(1 - P) v‖ ≤ C₂ * ‖L₂ ((1 - P) v)‖`
+for every `v`. This file shows that for some `r₀ > 0` and `δ > 0`, and every
 `0 < r ≤ r₀`, the value of `f` at `q.symm z` is above `f a` when the first component has size `r`
 and the second at most `δ * r`, and below `f a` when the second has size `r` and the first at most
 `δ * r`. These are the entrance and exit faces of the box `{‖L₁ (P z)‖ ≤ r, ‖L₂ ((1-P) z)‖ ≤ r}`,
@@ -75,8 +75,8 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
     {q : OpenPartialHomeomorph M E} (haq : a ∈ q.source) (hqa : q a = 0)
     (hq : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) a).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) a a))
-    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
-    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) :
+    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) {C₁ C₂ : ℝ} (hC₁ : ∀ v, ‖P v‖ ≤ C₁ * ‖L₁ (P v)‖)
+    (hC₂ : ∀ v, ‖(1 - P) v‖ ≤ C₂ * ‖L₂ ((1 - P) v)‖) :
     ∃ r₀ > 0, ∃ δ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ z,
       ‖L₁ (P z)‖ = r → ‖L₂ ((1 - P) z)‖ ≤ δ * r → f a < f (q.symm z) := by
   set e := extChartAt 𝓘(ℝ, E) a
@@ -115,25 +115,19 @@ private theorem exists_pos_forall_lt_comp_symm {a : M}
       rw [(chartAt E a).left_inv hz']
     rw [← hfa, ← hfz]
     simp [H, e]
-  -- The comparison of the two norms with the norm of `E`.
-  obtain ⟨C₁, hC₁, hC₁L⟩ := (L₁ : E →ₗ[ℝ] F₁).exists_norm_apply_le_mul_norm_apply_apply
-    (P : E →ₗ[ℝ] E) (by simpa using hL₁)
-  obtain ⟨C₂, -, hC₂L⟩ := (L₂ : E →ₗ[ℝ] F₂).exists_norm_apply_le_mul_norm_apply_apply
-    ((1 - P : E →L[ℝ] E) : E →ₗ[ℝ] E) (by simpa using hL₂)
-  have hC₁P (z : E) : ‖P z‖ ≤ C₁ * ‖L₁ (P z)‖ := by simpa using hC₁L z
-  have hC₂P (z : E) : ‖(1 - P) z‖ ≤ C₂ * ‖L₂ ((1 - P) z)‖ := by simpa using hC₂L z
-  set C := max ‖L₁‖ (max C₁ C₂)
+  -- One positive constant for the comparison of the two norms with the norm of `E`.
+  set C := max 1 (max ‖L₁‖ (max C₁ C₂))
+  have hLC : ‖L₁‖ ≤ C := (le_max_left _ _).trans (le_max_right _ _)
+  have hC₁C : C₁ ≤ C := ((le_max_left _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
+  have hC₂C : C₂ ≤ C := ((le_max_right _ _).trans (le_max_right _ _)).trans (le_max_right _ _)
   have hB (z : E) : c / 2 * ‖P z‖ ^ 2 ≤ ((2⁻¹ : ℝ) • H) (P z) (P z) := by
     rw [smul_apply, smul_apply, smul_eq_mul]
     linarith [hcH z]
   obtain ⟨r₀, hr₀, δ, hδ, h⟩ := hΦ.exists_pos_forall_pos_of_mul_norm_sq_le (half_pos hc) hB
-    (lt_max_of_lt_right (lt_max_of_lt_left hC₁))
-    (ν₁ := fun z ↦ ‖L₁ (P z)‖) (ν₂ := fun z ↦ ‖L₂ ((1 - P) z)‖)
-    (fun z ↦ (L₁.le_opNorm _).trans (by gcongr; exact le_max_left _ _))
-    (fun z ↦ (hC₁P z).trans
-      (mul_le_mul_of_nonneg_right ((le_max_left _ _).trans (le_max_right _ _)) (norm_nonneg _)))
-    (fun z ↦ (hC₂P z).trans
-      (mul_le_mul_of_nonneg_right ((le_max_right _ _).trans (le_max_right _ _)) (norm_nonneg _)))
+    (lt_max_of_lt_left one_pos) (ν₁ := fun z ↦ ‖L₁ (P z)‖) (ν₂ := fun z ↦ ‖L₂ ((1 - P) z)‖)
+    (fun z ↦ (L₁.le_opNorm _).trans (mul_le_mul_of_nonneg_right hLC (norm_nonneg _)))
+    (fun z ↦ (hC₁ z).trans (mul_le_mul_of_nonneg_right hC₁C (norm_nonneg _)))
+    (fun z ↦ (hC₂ z).trans (mul_le_mul_of_nonneg_right hC₂C (norm_nonneg _)))
   exact ⟨r₀, hr₀, δ, hδ, fun r hr hrr₀ z h1 h2 ↦ sub_pos.1 (h r hr hrr₀ z h1 h2)⟩
 
 /-- **The face inequalities of a box at a critical point.** For a smooth Riemannian metric `g`,
@@ -143,9 +137,9 @@ exponentially forward in time and the kernel of `P` exponentially backward in ti
 chart with `a` in its source, `q a = 0`, and derivative the identity at `a` when read in the
 extended chart at `a`, as the chart of `exists_mem_maximalAtlas_negGradientFlow_mem_iff` is.
 Measure `P z` and `(1 - P) z` by `‖L₁ (P z)‖` and `‖L₂ ((1 - P) z)‖`, for continuous linear
-maps `L₁` and `L₂` that vanish on no nonzero vector of the range of `P` and of the range of
-`1 - P` respectively; every norm on these ranges arises in this way. Then there are `r₀ > 0` and
-`δ > 0` such that for every `0 < r ≤ r₀` and every `z`:
+maps `L₁` and `L₂` with `‖P v‖ ≤ C₁ * ‖L₁ (P v)‖` and `‖(1 - P) v‖ ≤ C₂ * ‖L₂ ((1 - P) v)‖`
+for every `v`; every norm on the ranges of `P` and of `1 - P` arises in this way. Then there
+are `r₀ > 0` and `δ > 0` such that for every `0 < r ≤ r₀` and every `z`:
 
 * if `‖L₁ (P z)‖ = r` and `‖L₂ ((1 - P) z)‖ ≤ δ * r`, then `f a < f (q.symm z)`;
 * if `‖L₂ ((1 - P) z)‖ = r` and `‖L₁ (P z)‖ ≤ δ * r`, then `f (q.symm z) < f a`.
@@ -163,20 +157,19 @@ theorem exists_pos_forall_lt_comp_symm_and_comp_symm_lt {a : M}
     {q : OpenPartialHomeomorph M E} (haq : a ∈ q.source) (hqa : q a = 0)
     (hq : HasFDerivAt (q ∘ (extChartAt 𝓘(ℝ, E) a).symm) (ContinuousLinearMap.id ℝ E)
       (extChartAt 𝓘(ℝ, E) a a))
-    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) (hL₁ : ∀ v, L₁ (P v) = 0 → P v = 0)
-    (hL₂ : ∀ v, L₂ ((1 - P) v) = 0 → (1 - P) v = 0) :
+    (L₁ : E →L[ℝ] F₁) (L₂ : E →L[ℝ] F₂) {C₁ C₂ : ℝ} (hC₁ : ∀ v, ‖P v‖ ≤ C₁ * ‖L₁ (P v)‖)
+    (hC₂ : ∀ v, ‖(1 - P) v‖ ≤ C₂ * ‖L₂ ((1 - P) v)‖) :
     ∃ r₀ > 0, ∃ δ > 0, ∀ r, 0 < r → r ≤ r₀ → ∀ z,
       (‖L₁ (P z)‖ = r → ‖L₂ ((1 - P) z)‖ ≤ δ * r → f a < f (q.symm z)) ∧
       (‖L₂ ((1 - P) z)‖ = r → ‖L₁ (P z)‖ ≤ δ * r → f (q.symm z) < f a) := by
   let : RiemannianBundle (fun x : M ↦ TangentSpace 𝓘(ℝ, E) x) := ⟨g.toRiemannianMetric⟩
   obtain ⟨r₁, hr₁, δ₁, hδ₁, h₁⟩ :=
-    exists_pos_forall_lt_comp_symm g ha hA hP hAP hα hs hu haq hqa hq L₁ L₂ hL₁ hL₂
+    exists_pos_forall_lt_comp_symm g ha hA hP hAP hα hs hu haq hqa hq L₁ L₂ hC₁ hC₂
   -- The exit face is the entrance face for `-f`, `-A` and `1 - P`.
   obtain ⟨hA', hP', hAP', hs', hu'⟩ :=
     vectorFieldChartDerivative_neg_mgradient_neg_and_one_sub g hA hP hAP hs hu
   obtain ⟨r₂, hr₂, δ₂, hδ₂, h₂⟩ := exists_pos_forall_lt_comp_symm g ha.neg hA' hP' hAP' hα hs'
-    hu' haq hqa hq L₂ L₁ hL₂
-    (fun v ↦ by simpa using hL₁ v)
+    hu' haq hqa hq L₂ L₁ hC₂ (fun v ↦ by simpa using hC₁ v)
   refine ⟨min r₁ r₂, lt_min hr₁ hr₂, min δ₁ δ₂, lt_min hδ₁ hδ₂, fun r hr hrr₀ z ↦
     ⟨fun hz1 hz2 ↦ h₁ r hr (hrr₀.trans (min_le_left _ _)) z hz1
       (hz2.trans (by gcongr; exact min_le_left _ _)), fun hz1 hz2 ↦ ?_⟩⟩

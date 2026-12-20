@@ -6,14 +6,17 @@ Authors: The FormalCommons contributors
 module
 
 public import SymplecticGeometry.Topology.ImplicitAtlas.Circle.Chains.Basic
-public import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Power
 public import TauCeti.Topology.FiberBundle.Associated.BaseMap
+public import TauCeti.Topology.VectorBundle.SphereBundle.Basic
 import TauCeti.Topology.VectorBundle.SphereBundle.LocallyTrivial
+import SymplecticGeometry.Topology.VectorBundle.Associated.Circle.Character
+public import SymplecticGeometry.Analysis.InnerProductSpace.ULift
 import SymplecticGeometry.Topology.FiberBundle.Associated.MapFiber
 import SymplecticGeometry.Topology.FiberBundle.Associated.Torsor
-import TauCeti.Topology.FiberBundle.Associated.Map
+import TauCeti.Topology.VectorBundle.SphereBundle.Associated
 public import TauCeti.Topology.VectorBundle.Associated.BaseMap
-import TauCeti.Topology.VectorBundle.Associated.Metric
+public import TauCeti.Topology.VectorBundle.Associated.Metric
+import TauCeti.Topology.VectorBundle.EulerClass
 
 /-!
 # The line bundle of the Borel construction
@@ -28,30 +31,28 @@ fibres of an orbit projection, `SymplecticGeometry.OrbitFiber`, described on poi
 `SymplecticGeometry.OrbitFiber.coe_op_smul`.
 
 It then defines the complex line bundle $L_Y = E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$,
-`SymplecticGeometry.circleBorel.lineBundle P`, as the bundle of weight one
-`SymplecticGeometry.PowerBundle` of this principal bundle: Tau Ceti's associated bundle
-`TauCeti.AssociatedBundle` with model fibre Tau Ceti's character line `𝕃 1`
-(`TauCeti.CharacterLine` of the identity character of `Circle`). Its point `[x, z]`, for `x` in
-the fibre of $\pi$ over `b` and `z : 𝕃 1`, satisfies `[x · g, z] = g • [x, z]`
-(`SymplecticGeometry.PowerBundle.mk_op_smul`). Its Thom isomorphism and
-Euler class are what relate the homology of the equivariant chains `circleChains` to that of
-$B(Y)$.
+`SymplecticGeometry.circleBorel.lineBundle P`, as Tau Ceti's associated bundle
+`TauCeti.AssociatedBundle` of this principal bundle for the action of `Circle` on `ℂ` by
+multiplication. Its point `[x, z]`, for `x` in the fibre of $\pi$ over `b`, satisfies
+`[x · g, z] = [x, g z]` (`TauCeti.AssociatedBundle.mk_smul`). The model fibre is `ULift ℂ`, the
+complex line lifted to the universe of $B(Y)$, with Mathlib's norm, action and scalars on a lift
+and the inner product of `SymplecticGeometry/Analysis/InnerProductSpace/ULift.lean`: the base and
+the fibres then lie in one universe, as Tau Ceti's Thom pair `TauCeti.thomPair` asks, for a
+circle pair in any universe. Its Thom isomorphism and Euler class are what relate the homology of
+the equivariant chains `circleChains` to that of $B(Y)$.
 
 Its unit circle bundle is $E(Y)$ itself: `SymplecticGeometry.circleBorel.sphereBundleHomeomorph P`
 sends a point `x` of $E(Y)$ to the class `[x, 1]` over its orbit, a homeomorphism onto the unit
 sphere bundle `TauCeti.sphereBundle` of `lineBundle P` that lies over the quotient map
 (`SymplecticGeometry.circleBorel.proj_sphereBundleHomeomorph`); its inverse sends `[x, z]`, for a
-unit vector `z` of `𝕃 1`, to `g • x`, where `g : Circle` is `z` read as a complex number
+unit vector `z` of `ULift ℂ`, to `g • x`, where `g : Circle` is `z` as a complex number
 (`SymplecticGeometry.circleBorel.sphereBundleHomeomorph_symm_mk`). It is the composite of three
 maps: Tau Ceti's `TauCeti.MapFiber.totalSpaceHomeomorph`, from $E(Y)$ to the total space of the
 fibres of $\pi$; the homeomorphism `TauCeti.AssociatedBundle.principalHomeomorph` of the
-principal bundle with its associated bundle whose fibre is the unit circle of `𝕃 1`, on which
-`Circle` acts simply transitively (`TauCeti.CharacterLine.isHomeomorph_smul_sphere`); and the
-embedding induced by the inclusion of that circle in `𝕃 1`
-(`TauCeti.AssociatedBundle.isEmbedding_totalSpaceMap`), whose image is the unit sphere bundle.
-The last two steps follow Tau Ceti's `TauCeti.AssociatedBundle.sphereBundleHomeomorph` and
-`TauCeti.AssociatedBundle.range_totalSpaceMap_subtypeMulActionHom`, which ask the base and the model
-fibre to lie in one universe and so do not apply to $B(Y)$ in an arbitrary universe.
+principal bundle with its associated bundle whose fibre is the unit circle of `ULift ℂ`, on which
+`Circle` acts simply transitively (`Circle.isHomeomorph_smul_sphere_ulift`); and Tau Ceti's
+`TauCeti.AssociatedBundle.sphereBundleHomeomorph`, from that bundle onto the unit sphere bundle
+of `lineBundle P`.
 
 The construction is natural in equivariant maps of circle pairs `f : P ⟶ Q`. The map
 `SymplecticGeometry.circleBorel.totalSpaceMap f` is equivariant, so it sends fibres of $\pi$ to
@@ -72,7 +73,7 @@ subspace.
 
 The examples at the end check that the structures of Tau Ceti's associated bundles apply to it:
 real and complex vector bundle, Hermitian fibres with continuous norm, complex rank one, and the
-local triviality of its unit sphere bundle `TauCeti.sphereBundle`.
+local triviality of its unit sphere bundle `TauCeti.sphereBundle`, and its Thom pair.
 
 ## Main definitions
 
@@ -125,64 +126,40 @@ instance : PrincipalBundle Circle (fiber P) :=
   isPrincipal P
 
 /-- The **line bundle of the Borel construction** of a circle pair `P` with ambient space $Y$:
-the complex line bundle $E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$, the bundle of weight one of
-the principal `Circle`-bundle $E(Y) \to B(Y)$. -/
-abbrev lineBundle : MulAction.orbitRel.Quotient Circle (totalSpace P) → Type _ :=
-  PowerBundle (fiber P) 1
+the complex line bundle $E(Y) \times_{S^1} \mathbb{C}$ over $B(Y)$, the bundle associated with the
+principal `Circle`-bundle $E(Y) \to B(Y)$ and the action of `Circle` on `ℂ` by multiplication
+(`Circle.instMulAction`). The model fibre is `ℂ` lifted to the universe `u` of $B(Y)$, so that the
+fibres lie in that universe too, as Tau Ceti's Thom pair `TauCeti.thomPair` asks. -/
+abbrev lineBundle : MulAction.orbitRel.Quotient Circle (totalSpace P) → Type u :=
+  AssociatedBundle Circle (fiber P) (ULift.{u} ℂ)
 
 /-! ### $E(Y)$ as the unit circle bundle of `lineBundle P` -/
 
 section SphereBundle
 
--- The action of `Circle` on the unit sphere of `𝕃 1` is the one by isometries of `𝕃 1`, for which
--- the inclusion of the sphere is equivariant (`TauCeti.Sphere.subtypeMulActionHom`), and not its
--- weight one action as a sphere of a complex normed space, `Circle.instMulActionSphere`. The
--- instance is needed for `TauCeti.Sphere.subtypeMulActionHom` to apply.
+-- The action of `Circle` on the unit sphere of `ULift ℂ` is the one by isometries, for which the
+-- inclusion of the sphere is equivariant (`TauCeti.Sphere.subtypeMulActionHom`), as in Tau Ceti's
+-- `TauCeti.AssociatedBundle.sphereBundleHomeomorph` and in `Circle.isHomeomorph_smul_sphere_ulift`.
 attribute [local instance high] Sphere.instMulActionOfIsIsometricSMul
+attribute [-instance] Sphere.instSMulOfIsIsometricSMul
 
-/-- The unit vector `1` of `𝕃 1`, whose orbit map identifies `Circle` with the unit circle of
-`𝕃 1`. -/
-private def sphereOne : Metric.sphere (0 : 𝕃 1) 1 :=
-  ⟨(CharacterLine.toComplex _).symm 1, by
-    rw [mem_sphere_zero_iff_norm, CharacterLine.norm_toComplex_symm, norm_one]⟩
+/-- The unit vector `1` of `ULift ℂ`, whose orbit map identifies `Circle` with the unit circle of
+`ULift ℂ`. -/
+private def sphereOne : Metric.sphere (0 : ULift.{u} ℂ) 1 :=
+  ⟨ULift.up 1, by rw [mem_sphere_zero_iff_norm, ULift.norm_up, norm_one]⟩
 
-private theorem coe_sphereOne : (sphereOne : 𝕃 1) = (CharacterLine.toComplex _).symm 1 :=
+private theorem coe_sphereOne : (sphereOne.{u} : ULift.{u} ℂ) = ULift.up 1 :=
   (rfl)
-
-/-- The map `x ↦ [x, 1]` from $E(Y)$ to the total space of `lineBundle P`, through the bundle
-associated with the unit circle of `𝕃 1`. -/
-private def toLineBundle : totalSpace P → TotalSpace (𝕃 1) (lineBundle P) :=
-  AssociatedBundle.totalSpaceMap (Sphere.subtypeMulActionHom Circle (𝕃 1) 1) ∘
-    AssociatedBundle.principalHomeomorph (CharacterLine.isHomeomorph_smul_sphere sphereOne) ∘
-      (MapFiber.totalSpaceHomeomorph Circle _).symm
-
-private theorem toLineBundle_apply (x : totalSpace P) :
-    toLineBundle P x = ⟨Quotient.mk _ x, AssociatedBundle.mk Circle
-      (⟨x, rfl⟩ : fiber P (Quotient.mk _ x)) ((CharacterLine.toComplex _).symm 1)⟩ := by
-  simp only [toLineBundle, Function.comp_apply, MapFiber.totalSpaceHomeomorph_symm_apply,
-    AssociatedBundle.principalHomeomorph_apply, AssociatedBundle.totalSpaceMap_mk,
-    Sphere.coe_subtypeMulActionHom, coe_sphereOne]
-
-private theorem isEmbedding_toLineBundle : Topology.IsEmbedding (toLineBundle P) :=
-  (AssociatedBundle.isEmbedding_totalSpaceMap _ Sphere.isEmbedding_subtypeMulActionHom).comp
-    ((Homeomorph.isEmbedding _).comp (Homeomorph.isEmbedding _))
-
-private theorem range_toLineBundle :
-    Set.range (toLineBundle P) = sphereBundle (𝕃 1) (lineBundle P) := by
-  rw [toLineBundle, Set.range_comp, Set.range_comp, Homeomorph.range_coe, Set.image_univ,
-    Homeomorph.range_coe, Set.image_univ]
-  ext ⟨b, w⟩
-  obtain ⟨p, v, rfl⟩ := AssociatedBundle.exists_mk w
-  rw [AssociatedBundle.mk_mem_range_totalSpaceMap_iff, Sphere.coe_subtypeMulActionHom,
-    Subtype.range_coe, mem_sphereBundle, AssociatedBundle.norm_mk, mem_sphere_zero_iff_norm]
 
 /-- **$E(Y)$ is the unit circle bundle of the Borel line bundle.** For a circle pair `P` with
 ambient space $Y$, the map sending a point `x` of $E(Y)$ to the class `[x, 1]` over its orbit
 (`SymplecticGeometry.circleBorel.coe_sphereBundleHomeomorph_apply`) is a homeomorphism from
 $E(Y)$ onto the unit sphere bundle of `lineBundle P`, lying over the quotient map
 $E(Y) \to B(Y)$ (`SymplecticGeometry.circleBorel.proj_sphereBundleHomeomorph`). -/
-def sphereBundleHomeomorph : totalSpace P ≃ₜ sphereBundle (𝕃 1) (lineBundle P) :=
-  (isEmbedding_toLineBundle P).toHomeomorph.trans (Homeomorph.setCongr (range_toLineBundle P))
+def sphereBundleHomeomorph : totalSpace P ≃ₜ sphereBundle (ULift.{u} ℂ) (lineBundle P) :=
+  (MapFiber.totalSpaceHomeomorph Circle _).symm.trans
+    ((AssociatedBundle.principalHomeomorph (Circle.isHomeomorph_smul_sphere_ulift sphereOne)).trans
+      (AssociatedBundle.sphereBundleHomeomorph Circle (fiber P) (ULift.{u} ℂ)))
 
 variable {P}
 
@@ -190,60 +167,57 @@ variable {P}
 `x`. -/
 @[simp]
 theorem coe_sphereBundleHomeomorph_apply (x : totalSpace P) :
-    (sphereBundleHomeomorph P x : TotalSpace (𝕃 1) (lineBundle P)) =
+    (sphereBundleHomeomorph P x : TotalSpace (ULift.{u} ℂ) (lineBundle P)) =
       ⟨quotientMap P x, AssociatedBundle.mk Circle
-        (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x))
-        ((CharacterLine.toComplex _).symm 1)⟩ :=
-  (toLineBundle_apply P x).trans
-    (AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
-      (B := MulAction.orbitRel.Quotient Circle (totalSpace P)) (p₁ := ⟨x, rfl⟩)
-      (p₂ := ⟨x, (quotientMap_apply P x).symm⟩) rfl _)
+        (⟨x, (quotientMap_apply P x).symm⟩ : fiber P (quotientMap P x)) (ULift.up 1)⟩ := by
+  rw [sphereBundleHomeomorph, Homeomorph.trans_apply, Homeomorph.trans_apply,
+    MapFiber.totalSpaceHomeomorph_symm_apply, AssociatedBundle.principalHomeomorph_apply,
+    AssociatedBundle.coe_sphereBundleHomeomorph_mk, coe_sphereOne]
+  exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
+    (B := MulAction.orbitRel.Quotient Circle (totalSpace P)) (p₁ := ⟨x, rfl⟩)
+    (p₂ := ⟨x, (quotientMap_apply P x).symm⟩) rfl _
 
 /-- The homeomorphism `sphereBundleHomeomorph` lies over the quotient map $E(Y) \to B(Y)$. -/
 theorem proj_sphereBundleHomeomorph (x : totalSpace P) :
-    (sphereBundleHomeomorph P x : TotalSpace (𝕃 1) (lineBundle P)).proj = quotientMap P x := by
+    (sphereBundleHomeomorph P x : TotalSpace (ULift.{u} ℂ) (lineBundle P)).proj =
+      quotientMap P x := by
   rw [coe_sphereBundleHomeomorph_apply]
 
 /-- The inverse of `sphereBundleHomeomorph` sends the class `[p, z]` of a point `p` of $E(Y)$ and
-of a unit vector `z` of `𝕃 1` to `g • p`, where `g : Circle` is `z` read as a complex number. -/
+of a unit vector `z` of `ULift ℂ` to `g • p`, where `g : Circle` is `z` as a complex number of
+norm one. -/
 @[simp]
 theorem sphereBundleHomeomorph_symm_mk {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
-    (p : fiber P b) (z : 𝕃 1)
-    (hz : (⟨b, AssociatedBundle.mk Circle p z⟩ : TotalSpace (𝕃 1) (lineBundle P)) ∈
-      sphereBundle (𝕃 1) (lineBundle P)) :
+    (p : fiber P b) (z : ULift.{u} ℂ)
+    (hz : (⟨b, AssociatedBundle.mk Circle p z⟩ : TotalSpace (ULift.{u} ℂ) (lineBundle P)) ∈
+      sphereBundle (ULift.{u} ℂ) (lineBundle P)) :
     (sphereBundleHomeomorph P).symm ⟨_, hz⟩ =
-      HSMul.hSMul (α := Circle) ⟨CharacterLine.toComplex _ z, mem_sphere_zero_iff_norm.2 (by
-        rw [CharacterLine.norm_toComplex]; rwa [mem_sphereBundle, AssociatedBundle.norm_mk] at hz)⟩
+      HSMul.hSMul (α := Circle) ⟨z.down, mem_sphere_zero_iff_norm.2 (by
+        rw [← ULift.norm_def]; rwa [mem_sphereBundle, AssociatedBundle.norm_mk] at hz)⟩
         (p : totalSpace P) := by
-  rw [Homeomorph.symm_apply_eq]
-  obtain ⟨x, rfl⟩ := p
-  set g : Circle := ⟨CharacterLine.toComplex _ z, _⟩
-  have hgz : z = (CharacterLine.toComplex _).symm g :=
-    ((CharacterLine.toComplex _).symm_apply_apply z).symm
-  -- The point `g • x` of the fibre over its orbit is `x · g` in the fibre over the orbit of `x`.
-  have hx : (⟨quotientMap P (g • x), ⟨g • x, (quotientMap_apply P _).symm⟩⟩ :
-      TotalSpace Circle (fiber P)) = ⟨Quotient.mk _ x, MulOpposite.op g • ⟨x, rfl⟩⟩ :=
-    (MapFiber.totalSpaceHomeomorph Circle _).injective (by
-      rw [MapFiber.totalSpaceHomeomorph_apply, MapFiber.totalSpaceHomeomorph_apply,
-        OrbitFiber.coe_op_smul])
-  refine Subtype.ext ((coe_sphereBundleHomeomorph_apply _).trans ?_).symm
-  refine (congrArg (fun y : TotalSpace Circle (fiber P) ↦ (⟨y.proj, AssociatedBundle.mk Circle y.snd
-    ((CharacterLine.toComplex _).symm 1)⟩ : TotalSpace (𝕃 1) (lineBundle P))) hx).trans ?_
-  dsimp only
-  rw [AssociatedBundle.mk_smul, hgz]
-  congr 2
-  refine (CharacterLine.toComplex _).injective ?_
-  rw [CharacterLine.toComplex_smul_id_zpow, ContinuousLinearEquiv.apply_symm_apply,
-    ContinuousLinearEquiv.apply_symm_apply, mul_one]
-  exact zpow_one _
+  set g : Circle := ⟨z.down, _⟩
+  -- The unit vector `z` is `g • 1`.
+  have hg : (⟨z, mem_sphere_zero_iff_norm.2 (by
+      rwa [mem_sphereBundle, AssociatedBundle.norm_mk] at hz)⟩ :
+      Metric.sphere (0 : ULift.{u} ℂ) 1) = g • sphereOne := by
+    refine Subtype.ext (ULift.ext ?_)
+    rw [Sphere.coe_smul_of_isIsometricSMul, coe_sphereOne, Circle.smul_def, ULift.smul_down,
+      smul_eq_mul, mul_one]
+  rw [sphereBundleHomeomorph, Homeomorph.symm_trans_apply, Homeomorph.symm_trans_apply,
+    AssociatedBundle.sphereBundleHomeomorph_symm_mk, hg,
+    AssociatedBundle.principalHomeomorph_symm_mk_smul, Homeomorph.symm_symm,
+    MapFiber.totalSpaceHomeomorph_apply, OrbitFiber.coe_op_smul]
+  -- `g` is the circle element of the statement: `set` does not abstract it there, since the
+  -- proof that `z.down` has norm one is elaborated apart in each.
+  rfl
 
 -- Not `@[simp]`: the left side is a point of `baseSpace P`, while `.proj` is typed as a point of
 -- `MulAction.orbitRel.Quotient Circle (totalSpace P)`, so after a rewrite with this lemma `simp`
 -- leaves an equation of two `.proj` that it does not close, as for `totalSpaceMap_apply`.
 /-- The inverse of `sphereBundleHomeomorph` lies over the quotient map $E(Y) \to B(Y)$. -/
-theorem quotientMap_sphereBundleHomeomorph_symm (y : sphereBundle (𝕃 1) (lineBundle P)) :
+theorem quotientMap_sphereBundleHomeomorph_symm (y : sphereBundle (ULift.{u} ℂ) (lineBundle P)) :
     quotientMap P ((sphereBundleHomeomorph P).symm y) =
-      (y : TotalSpace (𝕃 1) (lineBundle P)).proj := by
+      (y : TotalSpace (ULift.{u} ℂ) (lineBundle P)).proj := by
   conv_rhs => rw [← (sphereBundleHomeomorph P).apply_symm_apply y, proj_sphereBundleHomeomorph]
 
 end SphereBundle
@@ -262,7 +236,7 @@ where `f(x)` is `circleBorel.totalSpaceMap f x`. It lies over `orbitSpaceMap f`
 (`circleBorel.proj_lineBundleMap`) and is complex linear on fibres
 (`circleBorel.lineBundleMap_eq_lineBundleMapEquiv`). -/
 def lineBundleMap (f : P ⟶ Q) :
-    TotalSpace (𝕃 1) (lineBundle P) → TotalSpace (𝕃 1) (lineBundle Q) :=
+    TotalSpace (ULift.{u} ℂ) (lineBundle P) → TotalSpace (ULift.{u} ℂ) (lineBundle Q) :=
   AssociatedBundle.totalSpaceBaseMap (orbitSpaceMap f)
     (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f))
     (OrbitFiber.map_op_smul _ (orbitSpaceMap_mk f))
@@ -280,7 +254,7 @@ theorem lineBundleMap_def (f : P ⟶ Q) :
 `orbitSpaceMap f b`, the point `baseSpaceMap f b`. -/
 @[simp]
 theorem lineBundleMap_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
-    (x : fiber P b) (z : 𝕃 1) :
+    (x : fiber P b) (z : ULift.{u} ℂ) :
     lineBundleMap f ⟨b, AssociatedBundle.mk Circle x z⟩ =
       ⟨orbitSpaceMap f b,
         AssociatedBundle.mk Circle
@@ -290,7 +264,7 @@ theorem lineBundleMap_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (
 /-- The map of Borel line bundles lies over `orbitSpaceMap f`, the continuous map of orbit spaces
 that `baseSpaceMap f` bundles. -/
 @[simp]
-theorem proj_lineBundleMap (f : P ⟶ Q) (v : TotalSpace (𝕃 1) (lineBundle P)) :
+theorem proj_lineBundleMap (f : P ⟶ Q) (v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) :
     (lineBundleMap f v).proj = orbitSpaceMap f v.proj := by
   rw [lineBundleMap_def, AssociatedBundle.totalSpaceBaseMap_proj]
 
@@ -316,7 +290,7 @@ theorem lineBundleMapEquiv_def (f : P ⟶ Q) (b : MulAction.orbitRel.Quotient Ci
 /-- The linear isomorphism of fibres sends `[x, z]` to `[f(x), z]`. -/
 @[simp]
 theorem lineBundleMapEquiv_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
-    (x : fiber P b) (z : 𝕃 1) :
+    (x : fiber P b) (z : ULift.{u} ℂ) :
     lineBundleMapEquiv f b (AssociatedBundle.mk Circle x z) =
       AssociatedBundle.mk Circle
         (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z :=
@@ -326,7 +300,7 @@ theorem lineBundleMapEquiv_mk (f : P ⟶ Q) {b : MulAction.orbitRel.Quotient Cir
 @[simp]
 theorem lineBundleMapEquiv_symm_mk (f : P ⟶ Q)
     {b : MulAction.orbitRel.Quotient Circle (totalSpace P)}
-    (x : fiber P b) (z : 𝕃 1) :
+    (x : fiber P b) (z : ULift.{u} ℂ) :
     (lineBundleMapEquiv f b).symm
         (AssociatedBundle.mk Circle
           (OrbitFiber.map (totalSpaceMulActionHom f) (orbitSpaceMap_mk f) b x) z) =
@@ -335,7 +309,8 @@ theorem lineBundleMapEquiv_symm_mk (f : P ⟶ Q)
 
 /-- The map of Borel line bundles is the linear isomorphism `lineBundleMapEquiv f b` on the
 fibre over each point `b`. -/
-theorem lineBundleMap_eq_lineBundleMapEquiv (f : P ⟶ Q) (v : TotalSpace (𝕃 1) (lineBundle P)) :
+theorem lineBundleMap_eq_lineBundleMapEquiv (f : P ⟶ Q)
+    (v : TotalSpace (ULift.{u} ℂ) (lineBundle P)) :
     lineBundleMap f v = ⟨orbitSpaceMap f v.proj, lineBundleMapEquiv f v.proj v.snd⟩ := by
   obtain ⟨b, w⟩ := v
   obtain ⟨x, z, rfl⟩ := AssociatedBundle.exists_mk w
@@ -372,7 +347,7 @@ theorem lineBundleMap_comp (f : P ⟶ Q) (f' : Q ⟶ R) :
 Borel line bundles induced by `f` restricts to `circleBorel.totalSpaceMap f`. -/
 theorem lineBundleMap_sphereBundleHomeomorph (f : P ⟶ Q) (x : totalSpace P) :
     lineBundleMap f (sphereBundleHomeomorph P x) =
-      (sphereBundleHomeomorph Q (totalSpaceMap f x) : TotalSpace (𝕃 1) (lineBundle Q)) := by
+      (sphereBundleHomeomorph Q (totalSpaceMap f x) : TotalSpace (ULift.{u} ℂ) (lineBundle Q)) := by
   rw [coe_sphereBundleHomeomorph_apply, coe_sphereBundleHomeomorph_apply]
   refine (lineBundleMap_mk f (b := quotientMap P x) _ _).trans ?_
   exact AssociatedBundle.totalSpaceMk_mk_eq_of_coe_eq
@@ -392,25 +367,32 @@ end Naturality
 
 /-! The structures of Tau Ceti's associated bundles apply to `lineBundle P`. -/
 
-example : FiberBundle (𝕃 1) (lineBundle P) := inferInstance
+example : FiberBundle (ULift.{u} ℂ) (lineBundle P) := inferInstance
 
-example : VectorBundle ℝ (𝕃 1) (lineBundle P) := inferInstance
+example : VectorBundle ℝ (ULift.{u} ℂ) (lineBundle P) := inferInstance
 
-example : VectorBundle ℂ (𝕃 1) (lineBundle P) := inferInstance
+example : VectorBundle ℂ (ULift.{u} ℂ) (lineBundle P) := inferInstance
 
 example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
     InnerProductSpace ℂ (lineBundle P b) := inferInstance
 
-example : ContinuousFiberNorm (𝕃 1) (lineBundle P) := inferInstance
+example : ContinuousFiberNorm (ULift.{u} ℂ) (lineBundle P) := inferInstance
 
 example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
-    Module.finrank ℂ (lineBundle P b) = 1 :=
-  PowerBundle.finrank_eq_one _ 1 b
+    Module.finrank ℂ (lineBundle P b) = 1 := by
+  rw [AssociatedBundle.finrank_eq ℂ Circle _ (fiber P) b, finrank_ulift, Module.finrank_self]
 
 example (b : MulAction.orbitRel.Quotient Circle (totalSpace P)) :
-    ∃ e : Trivialization (Metric.sphere (0 : 𝕃 1) 1) (sphereBundleProj (𝕃 1) (lineBundle P)),
-      b ∈ e.baseSet :=
-  exists_trivialization_sphereBundleProj (𝕃 1) (lineBundle P) ContinuousFiberNorm.continuous_norm b
+    ∃ e : Trivialization (Metric.sphere (0 : ULift.{u} ℂ) 1)
+      (sphereBundleProj (ULift.{u} ℂ) (lineBundle P)), b ∈ e.baseSet :=
+  exists_trivialization_sphereBundleProj (ULift.{u} ℂ) (lineBundle P)
+    ContinuousFiberNorm.continuous_norm b
+
+/-! The base and the fibres of `lineBundle P` lie in the universe of `P`, so that Tau Ceti's Thom
+pair of the bundle, the pair of its total space and the complement of its zero section, is defined
+for every circle pair. -/
+
+example : TopPair.{u} := thomPair (ULift.{u} ℂ) (lineBundle P)
 
 end circleBorel
 
