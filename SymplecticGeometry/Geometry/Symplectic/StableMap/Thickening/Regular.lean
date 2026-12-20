@@ -85,18 +85,16 @@ and a vector `e` is the antilinear part, for the complex structure of the compon
 `J` at `u z`, of the pullback of the perturbation of `e` along `φ`
 (`Datum.pullbackPerturbation_toFun_apply`). It is the perturbation term of the pointwise terms of
 `Datum.isPointwiseTerm_complexAntilinearPart_pullback`, which are linear in `e`
-(`Perturbation.ofPointwiseLinear`). -/
+(`Perturbation.ofPointwiseLinear`), as the composite of `Datum.pullbackₗ` at the constant map with
+the antilinear part. -/
 def pullbackPerturbation : Perturbation X α.E J :=
   Perturbation.ofPointwiseLinear (T := fun z y ↦
-    { toFun e := LinearMap.toContinuousLinearMap (complexAntilinearPart
+    LinearMap.toContinuousLinearMap.toLinearMap ∘ₗ complexAntilinearPart
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
           z.2).toLinearMap
-        (J.almostComplexStructureAt y).toLinearMap (α.pullback e φ (fun _ ↦ y) z) :
-          ℂ →ₗ[ℝ] TangentSpace I y)
-      map_add' e e' := by simp only [pullback_add, map_add]
-      map_smul' t e := by simp only [pullback_smul, map_smul, RingHom.id_apply] })
+        (J.almostComplexStructureAt y).toLinearMap ∘ₗ α.pullbackₗ φ (fun _ ↦ y) z)
     fun e ↦ by
-      simpa only [LinearMap.coe_mk, AddHom.coe_mk] using
+      simpa only [LinearMap.comp_apply, pullbackₗ_apply, LinearEquiv.coe_toLinearMap] using
         α.isPointwiseTerm_complexAntilinearPart_pullback J φ e
 
 /-- The value of the perturbation term of a datum along `φ`: the antilinear part, for the complex
@@ -109,8 +107,9 @@ theorem pullbackPerturbation_toFun_apply (u : (Σ i, X i) → M) (z : Σ i, X i)
         ((SmoothAlmostComplexStructure.ofComplexManifold ℂ (X z.1)).almostComplexStructureAt
           z.2).toLinearMap
         (J.almostComplexStructureAt (u z)).toLinearMap (α.pullback e φ u z)) := by
-  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply, LinearMap.coe_mk,
-    AddHom.coe_mk, ← α.pullback_eq_pullback_const e φ u z]
+  rw [pullbackPerturbation, Perturbation.ofPointwiseLinear_toFun_apply, LinearMap.comp_apply,
+    LinearMap.comp_apply, pullbackₗ_apply, LinearEquiv.coe_toLinearMap,
+    ← α.pullback_eq_pullback_const e φ u z]
 
 end Datum
 
