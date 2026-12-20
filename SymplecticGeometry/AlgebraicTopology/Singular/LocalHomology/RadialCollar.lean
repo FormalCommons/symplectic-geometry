@@ -8,6 +8,8 @@ module
 public import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.Orientation.Cross.Basic
 public import SymplecticGeometry.Geometry.Manifold.Instances.Sphere
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.Boundary.FundamentalClass
+import SymplecticGeometry.Analysis.InnerProductSpace.OrthogonalLast
+import SymplecticGeometry.Analysis.Normed.Module.Ball.Collar
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Prod.Cross
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Orientation.Smooth
 import TauCeti.Analysis.Normed.MulAction
@@ -33,8 +35,9 @@ the `-1`:
 * Tau Ceti's `TauCeti.localHomologyCross_localOrientationOfOrientedChart` writes the cross product
   as `(-1) ^ (n + 1)` times the local orientation of the product chart, read in `E` through an
   identification `L : ℝⁿ⁺¹ × ℝ ≃ E` and oriented by the image of the product orientation under
-  `L`. Here `L` sends the standard basis of `ℝⁿ⁺¹ × ℝ`, ordered with the sphere factor first, to
-  the standard basis of `E`, so that this orientation is the standard one.
+  `L`. Here `L` is `OrthonormalBasis.prodEquivOfBasis`, which sends the standard basis of
+  `ℝⁿ⁺¹ × ℝ`, ordered with the sphere factor first, to the standard basis of `E`
+  (`OrthonormalBasis.map_prodEquivOfBasis`), so that this orientation is the standard one.
 * In the product chart, `r` reads as `(u, s) ↦ (1 - s) • ψ u` with `ψ` the inverse of the
   stereographic chart, whose derivative at `(0, 1 / 2)` read through `L` has determinant of sign
   `(-1) ^ n`
@@ -126,6 +129,22 @@ theorem coe_depthChart_symm_apply {s : ℝ} (hs : s ∈ depthChart.target) :
     (depthChart.symm s : ℝ) = s := by
   rw [← depthChart_apply (depthChart.map_target hs), depthChart.right_inv hs]
 
+theorem depthChart_target : depthChart.target = Ioo (0 : ℝ) 1 := by
+  ext s
+  constructor
+  · intro hs
+    have h := mem_depthChart_source_iff.1 (depthChart.map_target hs)
+    rw [coe_depthChart_symm_apply hs] at h
+    exact ⟨h, coe_depthChart_symm_apply hs ▸ (depthChart.symm s).property.2⟩
+  · intro hs
+    have ht : (⟨s, hs.1.le, hs.2⟩ : Ico (0 : ℝ) 1) ∈ depthChart.source :=
+      mem_depthChart_source_iff.2 hs.1
+    have h := depthChart.map_source ht
+    rwa [depthChart_apply ht] at h
+
+theorem mem_depthChart_target_iff {s : ℝ} : s ∈ depthChart.target ↔ s ∈ Ioo (0 : ℝ) 1 := by
+  rw [depthChart_target]
+
 end CollarModel
 
 open CollarModel
@@ -136,26 +155,20 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 variable (E) in
 /-- The radial collar `S × [0, 1) → E`, `(z, t) ↦ (1 - t) • z`, of the unit sphere `S` of a real
-normed space `E`. -/
+normed space `E`: the homeomorphism `SymplecticGeometry.homeomorphUnitSphereProdIco` for `c = -1`,
+onto the closed unit ball minus its centre, followed by the inclusion into `E`. -/
 def sphereRadialCollar : C(sphere (0 : E) 1 × Ico (0 : ℝ) 1, E) :=
-  ⟨fun p ↦ (1 - (p.2 : ℝ)) • (p.1 : E), by fun_prop⟩
+  ⟨Subtype.val ∘ homeomorphUnitSphereProdIco le_rfl (by norm_num : (-1 : ℝ) ≠ 0),
+    continuous_subtypeVal.comp (homeomorphUnitSphereProdIco _ _).continuous⟩
 
 @[simp]
 theorem sphereRadialCollar_apply (p : sphere (0 : E) 1 × Ico (0 : ℝ) 1) :
-    sphereRadialCollar E p = (1 - (p.2 : ℝ)) • (p.1 : E) :=
-  (rfl)
+    sphereRadialCollar E p = (1 - (p.2 : ℝ)) • (p.1 : E) := by
+  simp [sphereRadialCollar, sub_eq_add_neg]
 
-/-- The radial collar of the unit sphere is injective: the depth `t` is `1 - ‖(1 - t) • z‖`. -/
-theorem sphereRadialCollar_injective : Function.Injective (sphereRadialCollar E) := by
-  intro p q h
-  rw [sphereRadialCollar_apply, sphereRadialCollar_apply] at h
-  have hp : 0 < 1 - (p.2 : ℝ) := sub_pos.2 p.2.property.2
-  have hq : 0 < 1 - (q.2 : ℝ) := sub_pos.2 q.2.property.2
-  have ht : (1 - (p.2 : ℝ)) = 1 - (q.2 : ℝ) := by
-    rw [← norm_smul_of_mem_sphere hp.le p.1, ← norm_smul_of_mem_sphere hq.le q.1, h]
-  rw [ht] at h
-  exact Prod.ext (Subtype.ext (smul_right_injective E hq.ne' h))
-    (Subtype.ext (by linarith))
+/-- The radial collar of the unit sphere is injective. -/
+theorem sphereRadialCollar_injective : Function.Injective (sphereRadialCollar E) :=
+  Subtype.val_injective.comp (homeomorphUnitSphereProdIco _ _).injective
 
 /-- The radial collar sends the depth `1 / 2` over `w` to `(1 / 2) • w`. -/
 theorem sphereRadialCollar_half (w : sphere (0 : E) 1) :
@@ -171,47 +184,6 @@ theorem sphereRadialCollar_preimage_half (w : sphere (0 : E) 1) :
 end RadialCollar
 
 variable {n : ℕ}
-
-/-- The basis of `ℝⁿ⁺¹ × ℝ` made of the standard basis of `ℝⁿ⁺¹`, followed by `(0, 1)`. -/
-private def snocBasis (n : ℕ) : Basis (Fin (n + 1 + 1)) ℝ (EuclideanSpace ℝ (Fin (n + 1)) × ℝ) :=
-  ((EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.prod
-    (Basis.singleton (Fin 1) ℝ)).reindex finSumFinEquiv
-
-/-- The identification `ℝⁿ⁺¹ × ℝ ≃ ℝⁿ⁺²` sending `snocBasis n` to the standard basis. -/
-private def snocEquivL (n : ℕ) :
-    (EuclideanSpace ℝ (Fin (n + 1)) × ℝ) ≃L[ℝ] EuclideanSpace ℝ (Fin (n + 1 + 1)) :=
-  ((snocBasis n).equiv (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis
-    (Equiv.refl _)).toContinuousLinearEquiv
-
-private lemma snocEquivL_snocBasis (i : Fin (n + 1 + 1)) :
-    snocEquivL n (snocBasis n i) = EuclideanSpace.single i 1 := by
-  simp [snocEquivL, Basis.equiv_apply]
-
-private lemma snocEquivL_single (k : Fin (n + 1)) :
-    snocEquivL n (EuclideanSpace.single k 1, 0) = EuclideanSpace.single k.castSucc 1 := by
-  have h : snocBasis n k.castSucc = (EuclideanSpace.single k 1, 0) := by
-    simp [snocBasis, Fin.castSucc, finSumFinEquiv_symm_apply_castAdd]
-  rw [← h, snocEquivL_snocBasis]
-
-private lemma snocEquivL_last :
-    snocEquivL n (0, 1) = EuclideanSpace.single (Fin.last _) 1 := by
-  have h : snocBasis n (Fin.last _) = (0, 1) := by
-    have e : (Fin.last (n + 1) : Fin (n + 1 + 1)) = Fin.natAdd (n + 1) (0 : Fin 1) := rfl
-    simp [snocBasis, e, finSumFinEquiv_symm_apply_natAdd]
-  rw [← h, snocEquivL_snocBasis]
-
-/-- The product of the standard orientations of `ℝⁿ⁺¹` and `ℝ`, carried to `ℝⁿ⁺²` by
-`snocEquivL`, is the standard orientation. -/
-private lemma map_snocEquivL_prod :
-    ((EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation.prod
-        (Basis.singleton (Fin 1) ℝ).orientation finrank_euclideanSpace_fin
-        (finrank_self ℝ)).map _ (snocEquivL n).toLinearEquiv =
-      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation := by
-  rw [Orientation.prod_basis_orientation, ← Basis.orientation_map]
-  congr 1
-  refine Basis.eq_of_apply_eq fun i ↦ ?_
-  rw [Basis.map_apply]
-  exact (snocEquivL_snocBasis i).trans (by simp)
 
 attribute [local instance] finrank_euclideanSpace_fin_succ_fact
 
@@ -242,7 +214,8 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
   set E := EuclideanSpace ℝ (Fin (n + 1 + 1))
   set o := (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).toBasis.orientation
   set φ := orientedStereographic o w
-  set L := snocEquivL n
+  set L := (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ).prodEquivOfBasis
+    (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis
   set Φ := (φ.prod depthChart).transHomeomorph L.toHomeomorph
   have hxy : (w, half) ∈ Φ.source := by
     simp only [Φ, OpenPartialHomeomorph.transHomeomorph_source, OpenPartialHomeomorph.prod_source]
@@ -252,7 +225,8 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
     (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis.orientation
     (Basis.singleton (Fin 1) ℝ).orientation finrank_euclideanSpace_fin (finrank_self ℝ) L
     (by simp) hxy
-  rw [map_snocEquivL_prod] at hcross
+  rw [Orientation.prod_basis_orientation, ← Basis.orientation_map,
+    OrthonormalBasis.map_prodEquivOfBasis] at hcross
   rw [localHomologyCrossAt_eq_localHomologyCross_comp_localHomologyRestriction,
     ConcreteCategory.comp_apply, hcross, map_zsmul]
   -- In the product chart, the radial collar reads as `G ∘ L⁻¹`, `G (u, s) = (1 - s) • ψ u`.
@@ -273,9 +247,16 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
       OpenPartialHomeomorph.prod_target, mem_preimage, mem_prod] at hy
     have h2 : (L.symm y).2 ∈ depthChart.target := hy.2
     simp [Φ, G, coe_depthChart_symm_apply h2]
+  have hL (k : Fin (n + 1)) :
+      L (EuclideanSpace.single k 1, 0) = EuclideanSpace.single k.castSucc 1 := by
+    have h := congr($(OrthonormalBasis.map_prodEquivOfBasis
+      (EuclideanSpace.basisFun (Fin (n + 1 + 1)) ℝ)
+      (EuclideanSpace.basisFun (Fin (n + 1)) ℝ).toBasis) (finSumFinEquiv (Sum.inl k)))
+    rw [show k.castSucc = Fin.castAdd 1 k from rfl]
+    simpa [L, Basis.prod_apply] using h
   have hpos : 0 < (-1) ^ n * (D ∘L (L.symm : E →L[ℝ] _)).det :=
     neg_one_pow_mul_det_one_sub_smul_coe_orientedStereographic_symm_pos w (t := 1 / 2)
-      (by norm_num) L snocEquivL_single snocEquivL_last
+      (by norm_num) L hL (by simp [L])
   have hdet : (D ∘L (L.symm : E →L[ℝ] _)).det ≠ 0 := by
     rintro h
     rw [h] at hpos
@@ -284,10 +265,10 @@ theorem localHomologyMap_sphereRadialCollar_localHomologyCrossAt
     rcases Nat.even_or_odd n with h | h
     · rw [h.neg_one_pow, one_mul] at hpos
       rw [h.neg_one_pow, sign_pos hpos]
-      rfl
+      exact SignType.coe_one
     · rw [h.neg_one_pow, neg_one_mul, neg_pos] at hpos
       rw [h.neg_one_pow, sign_neg hpos]
-      rfl
+      exact SignType.coe_neg_one
   -- The collar carries the local orientation of the product chart to `(-1) ^ n` times the
   -- standard one.
   have key := Φ.localHomologyMap_restrict_localOrientationOfOrientedChart o
