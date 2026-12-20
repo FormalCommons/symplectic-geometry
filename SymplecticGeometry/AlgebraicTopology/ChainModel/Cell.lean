@@ -681,8 +681,10 @@ open PreAbstractSimplicialComplex in
 (`OrderedTriangulation.simplex n`) and stratified by its faces. The strata are indexed by the
 nonempty subsets `V` of `Fin (n + 1)`, ordered by inclusion; the stratum of a point is the support
 of its weights, so that the closed stratum of `V` is the face spanned by `V`, triangulated by
-`simplex V`, of dimension `V.card - 1`. -/
-@[expose]
+`simplex V`, of dimension `V.card - 1`. The body is exposed, and `implicit_reducible` so that
+`(simplex n).Idx` unfolds to `{V // V.Nonempty}` when implicit arguments are unified: then the
+`simplex_*` lemmas on strata, such as `simplex_dim`, apply to faces written as `⟨V, hV⟩`. -/
+@[expose, implicit_reducible]
 def simplex (n : ℕ) : PLCell.{0} where
   carrier := Convexity.StdSimplex ℝ (Fin (n + 1))
   triangulation := OrderedTriangulation.simplex n
@@ -741,20 +743,6 @@ theorem simplex_subcomplex {n : ℕ} (V : (simplex n).Idx) :
 theorem simplex_dim {n : ℕ} (V : (simplex n).Idx) : (simplex n).dim V = V.val.card - 1 :=
   (rfl)
 
-/-- `simplex_subcomplex` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
-`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
-@[simp]
-theorem simplex_subcomplex_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
-    (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) = PreAbstractSimplicialComplex.simplex V :=
-  simplex_subcomplex _
-
-/-- `simplex_dim` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
-`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
-@[simp]
-theorem simplex_dim_mk {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty) :
-    (simplex n).dim (⟨V, hV⟩ : (simplex n).Idx) = V.card - 1 :=
-  simplex_dim _
-
 /-- A set `σ : Finset (Fin (n + 1))` of vertices of the standard simplex is a face of the closed
 stratum of `V` exactly when it is a nonempty subset of `V`. For `σ` on the vertex type
 `(simplex n).triangulation.ι`, as the general `PLCell` API gives it, see
@@ -763,8 +751,9 @@ stratum of `V` exactly when it is a nonempty subset of `V`. For `σ` on the vert
 This is a pre-simp lemma (`simp↓`), so that `simp` applies it before `simplex_subcomplex`
 rewrites the subcomplex. After that rewrite the complex is `PreAbstractSimplicialComplex.simplex`
 on `Fin (n + 1)`, but its membership instance is on the vertex type of `simplex n`, which is
-`Fin (n + 1)` only after unfolding `simplex`; then `PreAbstractSimplicialComplex.mem_simplex`
-does not apply. -/
+`Fin (n + 1)` only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map`
+and `OrderedTriangulation.ofRealization`. None of these is `implicit_reducible`, so
+`PreAbstractSimplicialComplex.mem_simplex` does not apply. -/
 @[simp↓]
 theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset (Fin (n + 1))} :
     σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
@@ -772,32 +761,16 @@ theorem simplex_mem_subcomplex_iff {n : ℕ} {V : (simplex n).Idx} {σ : Finset 
   -- (`simplex_subcomplex`), on the vertex type of `simplex n`, which is `Fin (n + 1)`.
   PreAbstractSimplicialComplex.mem_simplex
 
-/-- `simplex_mem_subcomplex_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose
-type `{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`, and
-`σ : Finset (Fin (n + 1))`. It is a pre-simp lemma (`simp↓`) for the same reason. -/
-@[simp↓]
-theorem simplex_mem_subcomplex_mk_iff {n : ℕ} {V σ : Finset (Fin (n + 1))} (hV : V.Nonempty) :
-    σ ∈ (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) ↔ σ.Nonempty ∧ σ ⊆ V :=
-  simplex_mem_subcomplex_iff
-
 /-- `simplex_mem_subcomplex_iff` for `σ` on the vertex type `(simplex n).triangulation.ι` of the
-standard simplex, the type that the general `PLCell` API gives. That type is `Fin (n + 1)` only
-after unfolding `simplex`, so `simplex_mem_subcomplex_iff` does not match it. It is a pre-simp
-lemma (`simp↓`) for the same reason. -/
+standard simplex, the type that the general `PLCell` API gives. That type is `Fin (n + 1)`
+only after unfolding `OrderedTriangulation.simplex`, `OrderedTriangulation.map` and
+`OrderedTriangulation.ofRealization`, so `simplex_mem_subcomplex_iff` does not match it. It is a
+pre-simp lemma (`simp↓`) for the same reason. -/
 @[simp↓]
 theorem simplex_mem_subcomplex_iff' {n : ℕ} {V : (simplex n).Idx}
     {σ : Finset (simplex n).triangulation.ι} :
     σ ∈ (simplex n).subcomplex V ↔ σ.Nonempty ∧ σ ⊆ V.val :=
   PreAbstractSimplicialComplex.mem_simplex
-
-/-- `simplex_mem_subcomplex_iff'` for a face given by the anonymous constructor `⟨V, hV⟩`, with
-`σ` on the vertex type `(simplex n).triangulation.ι`. It is a pre-simp lemma (`simp↓`) for the
-same reason. -/
-@[simp↓]
-theorem simplex_mem_subcomplex_mk_iff' {n : ℕ} {V : Finset (Fin (n + 1))} (hV : V.Nonempty)
-    {σ : Finset (simplex n).triangulation.ι} :
-    σ ∈ (simplex n).subcomplex (⟨V, hV⟩ : (simplex n).Idx) ↔ σ.Nonempty ∧ σ ⊆ V :=
-  simplex_mem_subcomplex_iff'
 
 /-- The top stratum of the standard `n`-simplex has dimension `n`. -/
 theorem simplex_dim_top {n : ℕ} : (simplex n).dim ⊤ = n := by
@@ -823,24 +796,6 @@ its weights is `V`. -/
 theorem simplex_stratum_eq_iff {n : ℕ} {x : simplex n} {V : (simplex n).Idx} :
     (simplex n).stratum x = V ↔ (Convexity.StdSimplex.weights x).support = V.val :=
   (simplex_stratum x).symm ▸ Subtype.ext_iff
-
-/-- `simplex_stratum_le_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
-`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
-@[simp]
-theorem simplex_stratum_le_mk_iff {n : ℕ} {x : simplex n} {V : Finset (Fin (n + 1))}
-    {hV : V.Nonempty} :
-    (simplex n).stratum x ≤ (⟨V, hV⟩ : (simplex n).Idx) ↔
-      (Convexity.StdSimplex.weights x).support ⊆ V :=
-  simplex_stratum_le_iff
-
-/-- `simplex_stratum_eq_iff` for a face given by the anonymous constructor `⟨V, hV⟩`, whose type
-`{V // V.Nonempty}` is `(simplex n).Idx` only after unfolding `simplex`. -/
-@[simp]
-theorem simplex_stratum_eq_mk_iff {n : ℕ} {x : simplex n} {V : Finset (Fin (n + 1))}
-    {hV : V.Nonempty} :
-    (simplex n).stratum x = (⟨V, hV⟩ : (simplex n).Idx) ↔
-      (Convexity.StdSimplex.weights x).support = V :=
-  simplex_stratum_eq_iff
 
 /-! ### The model circle -/
 
