@@ -7,8 +7,8 @@ module
 
 public import TauCeti.AlgebraicTopology.Singular.LocalHomology.HomotopyKSheaf
 public import TauCeti.Geometry.Manifold.Boundary.Charts
+public import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.AlgebraicTopology.Singular.LocalHomology.OpenEmbedding
-import SymplecticGeometry.Geometry.Manifold.Instances.FunctionalHalfSpace
 import SymplecticGeometry.Topology.Constructions.ULift
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.Closed
 import TauCeti.AlgebraicTopology.Singular.LocalHomology.HalfSpace
@@ -33,7 +33,9 @@ homology of `N` that the purity of the relative cone K-presheaf
   `(n + 1)`-manifold with boundary which, read in a suitable chart of the boundary near any
   boundary point, is empty, a closed half-space or the whole chart. The empty set and the whole
   boundary are examples (`SymplecticGeometry.isTameBoundarySubset_empty`,
-  `SymplecticGeometry.isTameBoundarySubset_boundary`).
+  `SymplecticGeometry.isTameBoundarySubset_boundary`), and so is the boundary of a space charted
+  on the half-space `{x | 0 ≤ f x}` of a nonzero functional, for the half-space model
+  (`SymplecticGeometry.isTameBoundarySubset_boundary_halfSpaceModelWithCorners`).
 
 ## Main results
 
@@ -124,6 +126,28 @@ theorem isTameBoundarySubset_boundary : IsTameBoundarySubset n ((𝓡∂ (n + 1)
     Or.inr <| Or.inr fun y _ ↦ iff_of_true (mem_univ _) y.property⟩
 
 end Tame
+
+section HalfSpace
+
+open scoped Manifold
+
+variable {n : ℕ} (M : Type*) [TopologicalSpace M] {E : Type*} [NormedAddCommGroup E]
+  [NormedSpace ℝ E] {f : StrongDual ℝ E} (hf : f ≠ 0) [ChartedSpace {x : E | 0 ≤ f x} M]
+
+/-- **The boundary of a space charted on a half-space is a tame boundary subset.** For `M`
+charted on the half-space `{x | 0 ≤ f x}` of a nonzero functional `f` on a space of dimension
+`n + 1`, read in `EuclideanHalfSpace (n + 1)` through
+`ContinuousLinearMap.euclideanHalfSpaceChartedSpace`, the boundary for the half-space model
+`f.halfSpaceModelWithCorners hf` is a tame boundary subset. -/
+theorem isTameBoundarySubset_boundary_halfSpaceModelWithCorners
+    (hn : Module.finrank ℝ E = n + 1) :
+    letI := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+    IsTameBoundarySubset n ((f.halfSpaceModelWithCorners hf).boundary M) := by
+  let := ContinuousLinearMap.euclideanHalfSpaceChartedSpace hf hn M
+  rw [← ContinuousLinearMap.boundary_euclideanHalfSpaceChartedSpace hf hn M]
+  exact isTameBoundarySubset_boundary n M
+
+end HalfSpace
 
 /-! ### Local models of a tame boundary subset -/
 
