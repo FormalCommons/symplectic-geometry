@@ -194,13 +194,27 @@ end Pairs
 
 variable (I : Finset A) {J B : Finset A} (hJB : J ⊆ B)
 
+variable (𝒜) in
+/-- The support `Z_K` in `D_(I,J,B)` of the preimage `π⁻¹(K) ⊆ X` of a compact set `K` of `X/S¹`,
+computed by `deformationSupportHom` on the compact set `π⁻¹(K)`, is the support of the set
+`π⁻¹(K)`: these are the subsets of Tau Ceti's deformation pairs and of the deformation circle
+pairs of `π⁻¹(K)`. -/
+theorem
+    _root_.TauCeti.ImplicitAtlasWithBoundary.deformationSupportHom_properPreimage_orbitRelQuotientMk
+    (K : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X))) :
+    𝒜.deformationSupportHom I hJB
+        (Compacts.properPreimage (TopCat.isProperMap_orbitRelQuotientMk Circle X) K) =
+      𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K) := by
+  rw [Core.deformationSupportHom_apply, Compacts.coe_properPreimage,
+    TopCat.coe_orbitRelQuotientMk, Compacts.carrier_eq_coe]
+
 /-- **The deformation circle pairs of `π⁻¹(K)` are Tau Ceti's deformation pairs of `π⁻¹(K)`**, as
 K-presheaves on `X/S¹`: the K-presheaf of deformation circle pairs, read as pairs through
 `CirclePair.forget`, is isomorphic to Tau Ceti's K-presheaf of deformation pairs on `X`
 pushed forward along the proper quotient map `π : X → X/S¹`
 (`TopCat.KPresheaf.pushforward`), whose value at `K` is the deformation pair of `π⁻¹(K)`. It is
-`CirclePair.supportPairPresheafForgetIso` for the supports in `D_(I,J,B)`, which agree since
-`Compacts.properPreimage` is the preimage; its components are
+`CirclePair.supportPairPresheafForgetIso` for the supports in `D_(I,J,B)`, which agree by
+`deformationSupportHom_properPreimage_orbitRelQuotientMk`; its components are
 `deformationCirclePairForgetIso` (`deformationCirclePairPresheafForgetIso_hom_app`). -/
 def deformationCirclePairPresheafForgetIso :
     𝒮.deformationCirclePairPresheaf I hJB ⋙
@@ -211,14 +225,8 @@ def deformationCirclePairPresheafForgetIso :
   letI := 𝒮.deformationMulAction I hJB
   haveI := 𝒮.deformationContinuousSMul I hJB
   haveI := 𝒮.deformationSMulCommClass I hJB
-  CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _ fun K ↦ by
-    rw [Core.deformationSupportHom_apply, Compacts.coe_properPreimage,
-      TopCat.coe_orbitRelQuotientMk, Compacts.carrier_eq_coe]
-    -- The supports of the circle pairs are an `OrderHom` built in place, which `rw` cannot
-    -- evaluate since its monotonicity proof depends on the function.
-    exact (congrFun (OrderHom.coe_mk
-      (fun K : Compacts (TopCat.of (MulAction.orbitRel.Quotient Circle X)) ↦
-        𝒜.deformationSupport I hJB (Quotient.mk (MulAction.orbitRel Circle X) ⁻¹' K)) _) K).symm
+  CirclePair.supportPairPresheafForgetIso _ _ _ _ _ _ _
+    (𝒜.deformationSupportHom_properPreimage_orbitRelQuotientMk I hJB)
 
 @[simp]
 theorem deformationCirclePairPresheafForgetIso_hom_app
