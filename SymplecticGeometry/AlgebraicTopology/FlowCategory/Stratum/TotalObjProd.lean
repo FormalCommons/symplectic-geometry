@@ -35,6 +35,10 @@ maps of `FlowModule.totalObjFunctor` on the strata below a product stratum (`Str
   `FlowModule.totalObjProdIso` followed by `FlowModule.totalObjTopIso` on each side is the
   identification `FlowModule.totalObj_prod_top` followed by a right unitor, so that
   `FlowModule.totalObjProdIso_hom_comp_prod` writes `FlowModule.totalMap_prod_top` through it.
+* `FlowModule.totalMap_prod`: the total map along `Stratum.prod h s₁ s₂` is the tensor product
+  of the total maps along `s₁` and `s₂`, through `FlowModule.totalObjProdIso`, followed by the
+  product map `W.prod h`. This is the main result about `FlowModule.totalMap`; it is proved from
+  the top case `FlowModule.totalObjProdIso_hom_comp_prod` and `FlowModule.stratumMap_prod_le_prod`.
 
 ## Implementation notes
 
@@ -340,6 +344,18 @@ theorem totalObjProdIso_hom_comp_prod (h : t.IsProd t₁ t₂) :
         ((W.totalObjTopIso t₁).hom ⊗ₘ (W.totalObjTopIso t₂).hom) ≫ W.prod h =
       W.totalMap (Stratum.prod h (top t₁) (top t₂)) := by
   rw [reassoc_of% W.totalObjProdIso_hom_tensorHom_totalObjTopIso h, totalMap_prod_top]
+
+/-- The total map of `W` along the product `Stratum.prod h s₁ s₂` of strata `s₁` of `t₁` and `s₂`
+of `t₂` is the tensor product of the total maps along `s₁` and `s₂`, after
+`FlowModule.totalObjProdIso`, followed by the product map `W.prod h`. -/
+theorem totalMap_prod (h : t.IsProd t₁ t₂) (s₁ : Stratum t₁) (s₂ : Stratum t₂) :
+    W.totalMap (Stratum.prod h s₁ s₂) =
+      (W.totalObjProdIso h s₁ s₂).hom ≫ (W.totalMap s₁ ⊗ₘ W.totalMap s₂) ≫ W.prod h := by
+  rw [← W.stratumMap_comp_totalMap (prod_le_prod h s₁.le_top s₂.le_top),
+    ← totalObjProdIso_hom_comp_prod,
+    reassoc_of% W.stratumMap_prod_le_prod h s₁.le_top s₂.le_top,
+    tensorHom_comp_tensorHom_assoc]
+  simp
 
 end FlowModule
 
