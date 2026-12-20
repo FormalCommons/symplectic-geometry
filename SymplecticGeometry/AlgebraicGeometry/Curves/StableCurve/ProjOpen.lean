@@ -38,7 +38,9 @@ cross ratio of the three projections onto `v` with that of `y`
   (`SymplecticGeometry.StableCurve.TreeCurve.eq_mk_of_pointTowardPoint_eq`).
 
 Since `proj` is a closed map, from a compact space to a Hausdorff one, it sends each
-neighbourhood of `w` to a neighbourhood of `proj h w` (`IsClosedMap.image_mem_nhds_of_surjOn`).
+neighbourhood of `w` to a neighbourhood of `proj h w`: apply
+`IsClosedMap.image_mem_nhds_of_isClosed` to the closed set where the coordinate takes its value
+at `w`.
 
 ## Main results
 
@@ -163,10 +165,12 @@ theorem image_proj_mem_nhds (h : 3 ≤ Fintype.card L) {w : Moduli (Option L)}
   set q := Fin.Embedding.snoc (t.trans Function.Embedding.some) t.none_notMem_range_trans_some
   have hφ : Continuous fun w' : Moduli (Option L) ↦ (w' : (Fin 4 ↪ Option L) → OnePoint ℂ) q :=
     (continuous_apply q).comp continuous_subtypeVal
-  refine (continuous_proj h).isClosedMap.image_mem_nhds_of_surjOn hφ (fun w' _ ↦ ?_) ?_ hU
+  refine (continuous_proj h).isClosedMap.image_mem_nhds_of_isClosed
+    ((isClosed_singleton (x := (w : _ → OnePoint ℂ) q)).preimage hφ) (fun w' _ ↦ ?_) ?_ hU
   · obtain ⟨w'', hw'', hc⟩ := exists_proj_eq_apply_snoc_eq h t w' ((w : _ → OnePoint ℂ) q)
     exact ⟨w'', hc, hw''⟩
-  · intro w' hw' hq'
+  · intro w' hq' hw'
+    rw [mem_preimage, mem_singleton_iff] at hq'
     obtain ⟨y, hy⟩ := TreeCurve.toFiber_surjective hC ⟨w', hw'.trans hCw'.symm⟩
     replace hy : (C.addMark y).toModuli (hC.addMark y) = w' :=
       (TreeCurve.coe_toFiber hC y).symm.trans (congrArg Subtype.val hy)
