@@ -129,7 +129,7 @@ theorem exists_symplectic_class_firstChernClass [SecondCountableTopology M] [Sig
           (deRhamHom 𝓘(ℝ, Fin (n + 1) → ℂ) M 2
             (deRhamCohomology.mk _ 2 ⟨σ, hσ.isClosed.mem_closedForms⟩)) +
         (Real.pi * l ^ 2) •
-          (TopCat.of (Blowup hN.blowupChart)).singularCohomologyRealImageAddMonoidHom 2
+          (TopCat.of (Blowup hN.blowupChart)).singularCohomologyIntCastAddMonoidHom ℝ 2
             (Blowup.exceptionalClass hN.blowupChart) ∧
       hτ.isNondegenerate.firstChernClass G =
         TopCat.singularCohomologyMap (TopCat.ofHom (Blowup.blowdown hN.blowupChart)) 2

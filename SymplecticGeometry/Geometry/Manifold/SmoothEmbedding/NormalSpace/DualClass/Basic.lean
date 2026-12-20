@@ -285,7 +285,7 @@ variable [I.Boundaryless] [J.Boundaryless] [T2Space X] [SecondCountableTopology 
 `u = o.canonicalThomClass hr`, with coefficients `ULift ℤ`.
 
 Its sign against McDuff–Salamon's Poincaré dual is explained at `dualClass`: in rank two its
-real image `realRelDualClass` (`realRelDualClass_eq_singularCohomologyRealImage`) pairs to `-1`
+real image `realRelDualClass` (`realRelDualClass_eq_singularCohomologyIntCast`) pairs to `-1`
 with a disc that meets `f(Z)` once, transversally at a point `f x`, and whose orientation, read in
 the normal space, is `o x`
 (`singularKronecker_realRelDualClass_relClass_of_hasFDerivAt_of_eq_comp`). -/
@@ -432,7 +432,7 @@ orientations (`bijective_thomMap_and_dualClass_cap_fundamentalClass`). The sign 
 McDuff–Salamon concerns only their geometric normalization of the Poincaré dual, by its pairing
 with a transverse disc: in rank two, in that normalization, this class is minus the Poincaré dual.
 The real relative dual class `realRelDualClass`, the real image of
-`relDualClass f hn hdim hf o hr` (`realRelDualClass_eq_singularCohomologyRealImage`), pairs to
+`relDualClass f hn hdim hf o hr` (`realRelDualClass_eq_singularCohomologyIntCast`), pairs to
 `-1` with a disc that meets `f(Z)` once, transversally at a point `f x`, and whose orientation,
 read in the normal space, is `o x`
 (`singularKronecker_realRelDualClass_relClass_of_hasFDerivAt_of_eq_comp`). Both hold because
