@@ -22,7 +22,10 @@ The proof reduces to the absolute case, Tau Ceti's
 `TopCat.Homotopy.singularChainComplexFunctorObjMap_hom_comm`, which it applies to the ambient
 homotopies: the quotient maps from ambient to relative chains are epimorphisms, and the chain
 homotopies of pairs and the relative chain maps are the absolute ones on the quotients
-(`TopPair.Homotopy.singularChainComplexMap_hom`, `TopPair.singularChainComplexπ_pair_naturality`).
+(`TopPair.Homotopy.singularChainComplexπFst_f_comp_singularChainComplexMap_hom`,
+`TopPair.singularChainComplexπFst_f_pair_naturality`, the forms of Tau Ceti's
+`TopPair.Homotopy.singularChainComplexMap_hom` and `TopPair.singularChainComplexπ_pair_naturality`
+with the quotient maps written as `TopPair.singularChainComplexπFst`).
 
 This is the naturality of the prism operator, in its relative form.
 
@@ -44,6 +47,21 @@ namespace TopPair.Homotopy
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
   {P P' Q Q' : TopPair.{w}} {f g : P ⟶ P'} {f' g' : Q ⟶ Q'}
 
+/-- The chain homotopy of a homotopy `H` of maps of pairs `P ⟶ P'` is, on the quotients, the chain
+homotopy of the ambient homotopy `H.fst`: it commutes, in each pair of degrees `p` and `q`, with
+the quotient maps from the chains of the ambient spaces to the relative chains.
+
+This is Tau Ceti's `TopPair.Homotopy.singularChainComplexMap_hom`, with the quotient maps written
+as `TopPair.singularChainComplexπFst`, so that it and its `reassoc` form rewrite composites with
+chain maps into the chains of `P.fst`. -/
+@[reassoc]
+lemma singularChainComplexπFst_f_comp_singularChainComplexMap_hom (H : Homotopy f g) (R : C)
+    (p q : ℕ) :
+    (P.singularChainComplexπFst R).f p ≫ (H.singularChainComplexMap R).hom p q =
+      (H.fst.toSSet.chainComplexMap R).hom p q ≫ (P'.singularChainComplexπFst R).f q :=
+  -- The two statements differ only in how the sources of the quotient maps are written.
+  H.singularChainComplexMap_hom R p q
+
 /-- The chain homotopies of homotopies `H` and `H'` of maps of pairs which form a commutative
 square, on the ambient spaces, with maps of pairs `u : P ⟶ Q` and `v : P' ⟶ Q'`, that is,
 `H' (u x, t) = v (H (x, t))`, commute with the relative singular chain maps of `u` and `v`. -/
@@ -55,25 +73,11 @@ lemma singularChainComplexMap_hom_comm (H : Homotopy f g) (H' : Homotopy f' g') 
       (H.singularChainComplexMap R).hom p q ≫ (P'.singularChainComplexMap v R).f q := by
   have : Epi ((P.singularChainComplexπFst R).f p) :=
     inferInstanceAs (Epi (((TopPair.toSSetPair.obj P).chainComplexπ R).f p))
-  -- The quotient maps are written with `singularChainComplexπFst`, whose source is the chains of
-  -- the ambient space, so that their composites with chain maps reassociate by `rw`.
-  have hu : SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst u)) R ≫
-      Q.singularChainComplexπFst R =
-        P.singularChainComplexπFst R ≫ P.singularChainComplexMap u R :=
-    singularChainComplexπ_pair_naturality u R
-  have hv : SSet.chainComplexMap (TopCat.toSSet.map (Hom.fst v)) R ≫
-      Q'.singularChainComplexπFst R =
-        P'.singularChainComplexπFst R ≫ P'.singularChainComplexMap v R :=
-    singularChainComplexπ_pair_naturality v R
-  have hH : (P.singularChainComplexπFst R).f p ≫ (H.singularChainComplexMap R).hom p q =
-      (H.fst.toSSet.chainComplexMap R).hom p q ≫ (P'.singularChainComplexπFst R).f q :=
-    H.singularChainComplexMap_hom R p q
-  have hH' : (Q.singularChainComplexπFst R).f p ≫ (H'.singularChainComplexMap R).hom p q =
-      (H'.fst.toSSet.chainComplexMap R).hom p q ≫ (Q'.singularChainComplexπFst R).f q :=
-    H'.singularChainComplexMap_hom R p q
-  rw [← cancel_epi ((P.singularChainComplexπFst R).f p), ← Category.assoc,
-    ← HomologicalComplex.comp_f, ← hu, HomologicalComplex.comp_f, Category.assoc, hH',
-    reassoc_of% hH, ← HomologicalComplex.comp_f, ← hv, HomologicalComplex.comp_f]
+  rw [← cancel_epi ((P.singularChainComplexπFst R).f p),
+    ← singularChainComplexπFst_f_pair_naturality_assoc,
+    singularChainComplexπFst_f_comp_singularChainComplexMap_hom,
+    singularChainComplexπFst_f_comp_singularChainComplexMap_hom_assoc,
+    ← singularChainComplexπFst_f_pair_naturality]
   -- The absolute square for the ambient homotopies, followed by the quotient onto `Q'`.
   have h := H.fst.singularChainComplexFunctorObjMap_hom_comm_assoc H'.fst huv R p q
     ((Q'.singularChainComplexπFst R).f q)
